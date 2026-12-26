@@ -6,6 +6,8 @@ Diez con la voz ruidosa de Lumi y dos con la voz de su otra cuenta. Las ruidosas
 
 **Cuándo.** Con una por semana alcanza. Funciona bien en la noche, ya tarde, y a las 3:04 es el mejor chiste de todos: cualquier red deja programar.
 
+**Mientras tanto.** Doce publicaciones no llenan medio año. Para las otras semanas: una captura y una frase del juego, nada más. Las de `../art/screenshots.es.md` y las del paquete de prensa se pueden usar todas.
+
 ---
 
 ## La cuenta ruidosa

@@ -6,6 +6,8 @@ Ten in Lumi's loud voice, two in the voice of her other account. Every loud one 
 
 **When.** One post a week is plenty. Late evening works, and 3:04 at night is the best joke of all: every site can schedule posts.
 
+**In between.** Twelve posts do not fill half a year. For the other weeks take one screenshot and one line from the game, nothing else. The lines in `../art/screenshots.en.md` and in the press kit are free to use.
+
 ---
 
 ## The loud account
