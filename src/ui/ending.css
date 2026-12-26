@@ -13,7 +13,7 @@
 .en-logo { position: absolute; right: 52px; top: 818px; } .en-logo svg { display: block; }
 .en-no { position: absolute; left: -44px; top: -26px; width: 400px; height: 88px; transform: rotate(-5deg); } .en-no svg { position: absolute; left: 0; top: 0; } .en-no b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--num); font-size: 48px; letter-spacing: .02em; padding-bottom: 4px; }
 .en-pin { position: absolute; right: 26px; top: 4px; width: 64px; height: 64px; }
-.en-new { position: absolute; right: -78px; top: 62px; width: 300px; height: 172px; background-size: 100% 100%; transform: rotate(9deg); display: grid; place-items: center; } .en-new i { position: absolute; left: 0; top: 0; } .en-new b { position: relative; font-family: var(--num); font-size: 78px; line-height: 1; letter-spacing: .05em; color: #d9155a; padding-bottom: 6px; }
+.en-new { position: absolute; right: -78px; top: 112px; width: 300px; height: 172px; background-size: 100% 100%; transform: rotate(9deg); display: grid; place-items: center; } .en-new i { position: absolute; left: 0; top: 0; } .en-new b { position: relative; font-family: var(--num); font-size: 78px; line-height: 1; letter-spacing: .05em; color: #d9155a; padding-bottom: 6px; }
 .en-moth { position: absolute; left: 846px; top: -44px; width: 100px; height: 100px; transform: rotate(8deg); animation: en-land .7s backwards cubic-bezier(.2,.9,.3,1); }
 .en-moth i { position: absolute; inset: 0; animation: en-flap 3.4s infinite; } .en-moth .l { clip-path: inset(0 44% 0 0); transform-origin: 50% 50%; } .en-moth .r { clip-path: inset(0 0 0 44%); transform-origin: 50% 50%; }
 @keyframes en-flap { 0%, 64%, 72%, 80%, 100% { transform: none } 68%, 76% { transform: scaleX(.35) } }

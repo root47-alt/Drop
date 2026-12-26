@@ -13,10 +13,11 @@ import { clock, farMoth } from './props.ts';
 export interface At { x: number; y: number; k: number; r: number; a: number }
 /** One thing on the stage. x and y are its middle. */
 export class Prop {
-  at: At; private left = false;
+  at: At; private left = false; private moves = 0; private owner: Partial<Record<keyof At, number>> = {};
   constructor(readonly g: Game, readonly el: HTMLElement, at: Partial<At> = {}) { this.at = { x: 960, y: 540, k: 1, r: 0, a: 1, ...at }; this.set({}); }
   set(o: Partial<At>): this { Object.assign(this.at, o); const { x, y, k, r, a } = this.at; this.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${r}deg) scale(${k})`; this.el.style.opacity = String(a); return this; }
-  to(o: Partial<At>, ms = 320, ease: Ease = outBack, last = false): Promise<void> { if (this.left && !last) return Promise.resolve(); const f = { ...this.at }, keys = Object.keys(o) as (keyof At)[]; return this.g.dir.tween(this.g.ui.fast ? Math.min(ms, 120) : ms, (t) => { if (this.left && !last) return; const n: Partial<At> = {}; for (const k of keys) n[k] = f[k] + (o[k]! - f[k]) * t; this.set(n); }, ease); }
+  /** The newest movement wins: a slow one that is still under way when the player clicks on would otherwise put the thing back where it was. */
+  to(o: Partial<At>, ms = 320, ease: Ease = outBack, last = false): Promise<void> { if (this.left && !last) return Promise.resolve(); const f = { ...this.at }, me = ++this.moves, keys = Object.keys(o) as (keyof At)[]; for (const k of keys) this.owner[k] = me; return this.g.dir.tween(this.g.ui.fast ? Math.min(ms, 120) : ms, (t) => { if (this.left && !last) return; const n: Partial<At> = {}; for (const k of keys) if (this.owner[k] === me) n[k] = f[k] + (o[k]! - f[k]) * t; this.set(n); }, ease); }
   async out(o: Partial<At> = {}, ms = 240): Promise<void> { if (this.left) return; this.left = true; await this.to({ a: 0, ...o }, ms, inOutQuad, true); this.el.remove(); }
 }
 export interface Panel extends Prop { inner: HTMLElement }

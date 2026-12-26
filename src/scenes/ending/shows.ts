@@ -123,7 +123,7 @@ const bzzt: Show = {
   cues: {
     'fx:plug': async (s) => { s.g.snd.sfx('plug'); await s.g.wait(420); zap7!.el.innerHTML = zapper(true); zap(s); s.L.gaze = null; return true; }, 'BZZT!': (s) => { zap(s); s.g.snd.sfx('flop'); }, 'It was blue': (s) => { void zap7!.to({ r: 4 }, 300).then(() => zap7!.to({ r: 0 }, 900)); },
     'The first time': (s) => { bit7 = true; void (async () => { await kick(s, 160); await s.said(0.5); if (!bit7) return; await leg7?.to({ y: 1190, r: -4 }, 200, inOutQuad); await s.said(0.62); if (bit7) await kick(s, 900, true); })(); }, 'pose:sit': (s) => { bit7 = false; void s.g.wait(260).then(() => leg7!.to({ y: 1190 }, 200, inOutQuad)); s.w.look(0, -50, 1.14); },
-    'who is it for?': (s) => { s.L.gaze = { x: -0.8, y: -0.2 }; }, 'You said mosquitoes': (s) => { s.L.gaze = { x: 0, y: 0 }; }, 'fx:window': (s) => { s.w.look(0, 0, 1); },
+    'who is it for?': (s) => { s.L.gaze = { x: -0.8, y: -0.2 }; }, 'You said mosquitoes': (s) => { s.L.gaze = { x: 0, y: 0 }; }, 'fx:window': (s) => { s.w.look(0, 0, 1); }, 'fx:window#2': done, // it shuts when her ID is out as well
     'She took her ID': (s) => { const p = s.id({ x: 700, y: 720, k: 0.5, r: -10 }); s.g.snd.sfx('page'); void p.to({ x: 930, y: 380, k: 0.2, r: 200, a: 0.9 }, 760, inOutCubic).then(async () => { await p.out({}, 90); s.g.snd.sfx('window_close'); s.w.windowOpen = false; s.w.shake(0.2); await s.g.wait(520); s.g.snd.sfx('window_close', { rate: 1.2, vol: 0.6 }); s.w.shake(0.1); }); },
   },
   leave: async (s) => { await s.g.wait(300); zap7!.el.innerHTML = zapper(false); s.g.snd.sfx('bulb_off'); await s.g.wait(300); }, rest: (s) => s.room(),
