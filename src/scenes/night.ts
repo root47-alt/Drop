@@ -88,7 +88,7 @@ export function worn(g: Game): void { const h = hiddenBy(g.run!); g.world.lumi.c
 /** Lights out, dust, what was a lie and what was not. */
 async function after(g: Game, d: Duel, end: HandEnd, ready: Ready): Promise<Outcome> {
   const r = g.run!, w = g.world, special = ready.plan.special; const o = settleHand(r, end.s, ready.burning, end.wool); g.tally('hands'); g.tally(o.won ? 'won' : o.nobody ? 'nobody' : 'lost'); if (o.won && r.seen.won === 1) g.unlock('first-win');
-  const quiet = special === 'practice' || special === 'candle' || special === 'quiet'; if (!quiet) { d.hud.show(false); await resultSheet(g, end, o, facts(end.belief), d.sym); }
+  const quiet = special === 'practice' || special === 'candle' || special === 'quiet'; if (!quiet && o.won && r.bulbs.filter((b) => b.on).length + o.burnt.length === 1) g.unlock('one-light'); if (!quiet) { d.hud.show(false); await resultSheet(g, end, o, facts(end.belief), d.sym); }
   d.say(o.won ? 'won' : 'lost', 2.2); await g.wait(500);
   if (o.out.length) await kissed(g, o.out, end.s.cfg.mouth !== 'none'); if (o.burnt.length) { for (const i of o.burnt) { g.snd.sfx('bulb_flicker'); w.snuff(i, false); await g.wait(260); } g.ui.toast(S.burnt); } if (o.saved) { g.ui.toast(S.moon); g.snd.hum('sulk'); w.setBulbs(r.bulbs, false); await g.wait(900); } if (o.dust) { g.ui.toast(S.plusDust, { n: o.dust }); g.snd.sfx('dust'); }
   g.tuneMusic(); await g.wait(420); if (!quiet) { await g.ui.next(); g.ui.hush(); g.ui.top.replaceChildren(); } return o;

@@ -5,7 +5,7 @@ import { newRun, type Run } from '../game/run.ts';
 import { credits, falseCredits, news, type Roll } from '../scenes/credits.ts';
 import { PRESETS } from '../scenes/draw.ts';
 import { draw, hang } from '../scenes/ending/poster.ts';
-import { finish } from '../scenes/week.ts';
+import { finish, noLight, week } from '../scenes/week.ts';
 
 /**
  * Developer switch: ?ending=moonrise starts an ending with the kind of week that leads to it.
@@ -28,5 +28,5 @@ export function showEnding(g: Game): void {
   if (at === 'poster' || at === 'wall') { g.flow(async (x) => { x.world.lumi.pose({ body: 'sit' }); x.world.setBulbs(x.run!.bulbs); const fresh = !x.data.endings.includes(id); if (fresh) x.data.endings.push(id); await hang(x, e, { fresh, wall: true }); }); return; }
   if (at === 'picture') { void draw(g, e).then((c) => { c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; g.ui.layer.append(c); }); return; }
   if (at === 'credits' || at === 'news' || at === 'false') { g.flow(async (x) => { before(x, at === 'false' ? 'winner' : id); if (at === 'false') { x.world.clearCards(); x.world.lumi.hands = 'arms'; await falseCredits(x); } else if (at === 'news') await news(x); else await credits(x, (x.q.get('roll') ?? 'room') as Roll); x.spot = 'over'; }); return; }
-  g.flow(async (x) => { before(x, id); await finish(x, id); });
+  g.flow(async (x) => { before(x, id); if (id !== 'lightsout') await finish(x, id); else if (await noLight(x)) await week(x); });
 }

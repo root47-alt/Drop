@@ -20,6 +20,6 @@ export async function insomniac(g: Game, hand = 0): Promise<void> {
 }
 /** The last light is gone, and that is all right. */
 async function dawnForTwo(g: Game): Promise<void> {
-  const r = g.run!, best = r.night > g.data.best; g.data.best = Math.max(g.data.best, r.night); g.snd.music(null, undefined, 0.5); g.snd.sfx('power_down'); g.snd.ambience('dark'); await play(g, insomnia.over); g.ui.hush(); g.run = null; g.checkpoint(); await toBlack(g, 500);
+  const r = g.run!, best = r.night > g.data.best; g.data.best = Math.max(g.data.best, r.night); g.snd.music(null, undefined, 0.5); g.snd.sfx('power_down'); g.snd.ambience('dark'); g.tally('dark'); g.unlock('dark'); await play(g, insomnia.over); g.ui.hush(); g.run = null; g.checkpoint(); await toBlack(g, 500);
   const card = h('div.card', null, h('div.name', null, g.tr(S.lasted)), h('div.clock', null, g.tr(S.night, { n: r.night })), h('div.name.small', null, g.tr(best ? S.newBest : S.best, { n: g.data.best }))); g.ui.top.append(card); g.snd.sfx(best ? 'reward' : 'page'); card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: 'forwards' }); await skippable(g, 5200); g.flow(title);
 }

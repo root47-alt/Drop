@@ -66,6 +66,8 @@ export class World {
   // ------------------------------------------------------------ lights
   /** Copies the state of the string without any show. */
   setBulbs(list: readonly Bulb[], snap = true): void { this.bulbs.forEach((b, i) => { const s = list[i]; b.there = s ? 1 : 0; b.on = !!s?.on; if (s) b.kind = s.kind; if (s?.on) b.kissed = false; b.glow.to = b.on ? 1 : 0; if (snap) b.glow.snap(b.glow.to); }); }
+  /** A cut behind a black screen: the light of the last scene does not glide into the next one. */
+  cut(): void { this.candleNow = this.candle; this.noonNow = this.noon; this.dawnNow = this.dawn; this.duskNow = this.dusk; this.hushNow = this.hush; this.rainNow = this.rain; this.moonNow = this.moon * (1 - Math.max(this.dawn, this.noon)); this.tableNow = this.showTable; this.bulbsNow = this.showBulbs; }
   /** What her mouth leaves on glass: a kiss, or on the nights when you drew it for her, exactly your line. */
   private lips(): Tex | null { const d = this.lumi.drawn; if (!d?.length) return null; if (d !== this.inked) { this.inked = d; this.inkedTex = this.g.tex(lipPrint(d), true); } return this.inkedTex; } private inked: unknown = null; private inkedTex: Tex | null = null;
   plug(i: number, kind: BulbId): void { const b = this.bulbs[i]; b.there = 1; b.on = true; b.kind = kind; b.kissed = false; b.glow.to = 1; b.glow.kick(9); b.swing.kick(0.7); this.burst('dot', ...this.bulbAt(i), 10, GLOW[kind]); }

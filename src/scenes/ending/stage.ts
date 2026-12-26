@@ -22,16 +22,17 @@ export class Prop {
 export interface Panel extends Prop { inner: HTMLElement }
 
 export class Stage {
-  readonly box = h('div.en-stage'); /** The button that skips the scene. */ corner: HTMLElement | null = null; /** The player has had enough of this scene. */ over = false; private closed = false; private undos: (() => void)[] = []; private seed = 1; private strips: Prop[] = []; readonly w; readonly L;
+  readonly box = h('div.en-stage'); /** The button that skips the scene. */ corner: HTMLElement | null = null; /** The player has had enough of this scene. */ over = false; private closed = false; private undos: (() => void)[] = []; private runs = new Set<() => void>(); private d; private seed = 1; private strips: Prop[] = []; readonly w; readonly L;
   /** Her handwriting at the moment: letters in the air, a page of her guest book, or the words under a picture. */ hand: 'air' | 'page' | 'post' = 'air';
   constructor(readonly g: Game, readonly o: PlayOpt = {}) {
-    this.w = g.world; this.L = g.world.lumi; g.ui.hud.append(this.box); const d = g.dir; const look = (): void => { if (this.closed) return; if (g.dir !== d) this.close(); else requestAnimationFrame(look); }; requestAnimationFrame(look);
+    this.w = g.world; this.L = g.world.lumi; g.ui.hud.append(this.box); this.d = g.dir; const look = (): void => { if (this.closed) return; if (g.dir !== this.d) this.close(); else requestAnimationFrame(look); }; requestAnimationFrame(look);
   }
   /** Runs at the end of the scene, and also when the player leaves it through the menu. */
   undo(f: () => void): void { this.undos.push(f); }
-  close(): void { if (this.closed) return; this.closed = true; this.write('air'); for (const f of this.undos.reverse()) f(); this.L.aside.x.snap(0); this.L.aside.y.snap(0); this.box.remove(); }
+  close(): void { if (this.closed) return; if (this.g.dir === this.d) for (const e of [...this.runs]) e(); this.runs.clear(); this.closed = true; this.write('air'); for (const f of this.undos.reverse()) f(); this.L.aside.x.snap(0); this.L.aside.y.snap(0); this.box.remove(); }
   tick(f: (dt: number) => void): () => void { this.g.ticks.add(f); const off = (): void => { this.g.ticks.delete(f); }; this.undo(off); return off; }
-  tween(ms: number, f: (k: number) => void, ease: Ease = inOutQuad): Promise<void> { return this.g.dir.tween(this.g.ui.fast ? Math.min(ms, 160) : ms, f, ease); }
+  /** Belongs to the scene: what still runs when the scene ends jumps to its end, so that a slow sunrise never shines into the next scene. */
+  tween(ms: number, f: (k: number) => void, ease: Ease = inOutQuad): Promise<void> { let on = true; const end = (): void => { if (on) { on = false; f(ease(1)); } }; this.runs.add(end); return this.g.dir.tween(this.g.ui.fast ? Math.min(ms, 160) : ms, (k) => { if (on) f(k); }, ease).then(() => { on = false; this.runs.delete(end); }); }
   /** Until the line that is being written is written. */
   typed(): Promise<void> { return this.g.dir.until(() => !Object.values(this.g.ui.lines).some((l) => l.typing)); }
 
@@ -42,11 +43,11 @@ export class Stage {
   /** The room as it is when the picture comes up. Without `her` nobody is in it. */
   room(o: { bulbs?: readonly Bulb[] | number; dawn?: number; noon?: number; dusk?: number; candle?: number; moon?: number; open?: boolean; table?: number; wear?: number; her?: Pose; peek?: Pose } = {}): void {
     const { w, L } = this, r = this.g.run; w.clearCards(); w.ritual = 0; w.finger = null; w.holding = -1; w.hush = 0; w.clutter = 0; w.dawn = o.dawn ?? 0; w.noon = o.noon ?? 0; w.dusk = o.dusk ?? 0; w.candle = o.candle ?? 0; w.moon = o.moon ?? 0; w.fly = -1; w.rain = 0; w.windowOpen = !!o.open; w.showTable = o.table ?? 1; w.showBulbs = 1; const list = r?.bulbs ?? []; w.setBulbs(typeof o.bulbs === 'number' ? list.map((b, i) => ({ ...b, on: i < (o.bulbs as number) })) : (o.bulbs ?? list), true); for (const b of w.bulbs) { b.stake = 0; b.hold = 0; b.hot = 0; }
-    L.hands = 'arms'; L.hang = 0; L.handSmile = 0; L.smear = 0; L.mouthAlpha = 1; L.gaze = null; L.still = false; L.blush = 0; L.wet = 0; L.costume = null; L.drawn = null; L.tilt(0); L.wear = o.wear ?? 5 - (r?.wings ?? 5); w.outside = !o.her; w.peek = !!o.peek; L.pose({ body: o.her ? 'sit' : 'gone', eyes: 'calm', mouth: 'smile', ant: 'calm', wings: 'calm', ...(o.her ?? o.peek) }); if (o.peek) L.show = 1; L.snap(); w.look(0, 0, 1, true);
+    L.hands = 'arms'; L.hang = 0; L.handSmile = 0; L.smear = 0; L.mouthAlpha = 1; L.gaze = null; L.still = false; L.blush = 0; L.wet = 0; L.costume = null; L.drawn = null; L.tilt(0); L.wear = o.wear ?? 5 - (r?.wings ?? 5); w.outside = !o.her; w.peek = !!o.peek; L.pose({ body: o.her ? 'sit' : 'gone', eyes: 'calm', mouth: 'smile', ant: 'calm', wings: 'calm', ...(o.her ?? o.peek) }); if (o.peek) L.show = 1; L.snap(); w.look(0, 0, 1, true); if (w.black) w.cut();
   }
   /** Black until something lifts it. */
   dark(): void { this.w.black = true; this.g.gfx.post.fade = 1; }
-  async lift(ms = 700): Promise<void> { const p = this.g.gfx.post; if (!this.w.black && p.fade <= 0) return; this.w.black = false; const f = p.fade; await this.tween(ms, (k) => { p.fade = f * (1 - k); }); }
+  async lift(ms = 700): Promise<void> { const p = this.g.gfx.post; if (!this.w.black && p.fade <= 0) return; this.w.black = false; const f = p.fade; await this.g.dir.tween(this.g.ui.fast ? Math.min(ms, 160) : ms, (k) => { if (!this.closed && !this.w.black) p.fade = f * (1 - k); }, inOutQuad); }
   lids(to: number, ms = 900): Promise<void> { const p = this.g.gfx.post, f = p.lids; return this.tween(ms, (k) => { p.lids = f + (to - f) * k; }); }
   flash(k = 0.8, c: [number, number, number] = [1, 1, 1], ms = 500): void { const p = this.g.gfx.post, q = this.g.data.settings.flash ? k : k * 0.25; p.flash = c; p.flashK = q; void this.g.dir.tween(ms, (t) => { p.flashK = q * (1 - t); }, outCubic); }
   /** Puts another picture where the room is, for as long as the scene lasts. */
