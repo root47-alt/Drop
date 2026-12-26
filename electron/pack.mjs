@@ -16,14 +16,15 @@ import path from 'node:path';
 import { extractFile, listPackage } from '@electron/asar';
 import { flipFuses, FuseV1Options as F, FuseVersion } from '@electron/fuses';
 import { packager } from '@electron/packager';
+import { config as names } from './names.mjs';
 
-const require = createRequire(import.meta.url), config = require('./config.cjs'), pkg = require('../package.json');
+const require = createRequire(import.meta.url), pkg = require('../package.json');
 const top = path.join(import.meta.dirname, '..'), from = (...p) => path.join(top, ...p);
 const [platform = process.platform, arch = 'x64'] = process.argv.slice(2).filter((a) => !a.startsWith('--')), steam = process.argv.includes('--steam');
+const config = names(steam && !process.argv.includes('--anyway')); // a build for Steam needs your own names and numbers. With 480, a test game by Valve, Steam would start that one instead
 /** Chromium's own languages: the few words it says itself, and without them it would not tell the game what the computer speaks. All 55 of them would be 51 MB on Windows, these eight are 5. */
 const KEEP = ['en-US', 'es', 'es-419', 'pt-BR', 'pt-PT', 'zh-CN', 'zh-TW', 'ja'];
 
-if (steam && config.appId === 480 && !process.argv.includes('--anyway')) { console.error('A build for Steam needs your own AppID: put it into electron/config.cjs. (480 is a test game by Valve, and Steam would start that one instead.)'); process.exit(1); }
 if (!fs.existsSync(from('dist/index.html'))) { console.error('There is no game yet: npm run build'); process.exit(1); }
 
 // ---------------------------------------------------------------- what goes in
@@ -31,7 +32,7 @@ const out = steam ? from('release/steam') : from('release'), stage = from('relea
 fs.rmSync(stage, { recursive: true, force: true }); fs.mkdirSync(stage, { recursive: true });
 const copy = (what, to = what, ok = () => true) => fs.cpSync(from(what), path.join(stage, to), { recursive: true, filter: (f) => ok(f.replaceAll('\\', '/')) });
 copy('dist', 'dist', (f) => !f.endsWith('.map'));
-for (const f of ['main', 'preload', 'config', 'steam', 'saves', 'pads']) copy(`electron/${f}.cjs`);
+for (const f of ['main', 'preload', 'config', 'steam', 'saves', 'starts', 'pads']) copy(`electron/${f}.cjs`);
 fs.writeFileSync(path.join(stage, 'package.json'), JSON.stringify({ name: pkg.name, productName: config.game, version: pkg.version, author: config.studio, main: pkg.main, steamBuild: steam }, null, 1));
 if (platform === 'linux') copy('build-res/icon.png');
 

@@ -40,10 +40,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Is the AppID there?
-        if: contains(inputs.what, 'Steam')
-        run: |
-          node -e "if (require('./electron/config.cjs').appId === 480) { console.log('::error::The game still has the test number 480. Put your own AppID into electron/config.cjs first, see steam/README.md, step 1.'); process.exit(1); }"
+      # First of all, because this file is changed by hand: what is wrong with it, in words, before ten minutes have passed.
+      - name: Are the names and numbers in electron/config.cjs all right?
+        run: node electron/names.mjs ${{ contains(inputs.what, 'Steam') && 'steam' || '' }}
       - run: npm ci --ignore-scripts
       - name: Put the numbers of electron/config.cjs into the files for Steam
         run: npm run steam:files
@@ -89,6 +88,7 @@ jobs:
         run: |
           {
             echo '### Windows'
+            [ -d release/MothGirlBlackout-win32-x64 ] || { echo 'Nothing was made this time. The reason stands under "Annotations", on this page.'; exit 0; }
             echo '**MothGirlBlackout-Windows**, further down: download it on a Windows computer, right click, "Extract All", then start `MothGirlBlackout.exe`.'
             echo 'Windows does not know the program and may say "Windows protected your PC": More info, Run anyway.'
             [ "$STEAM" = true ] && printf '\n%s\n' '**Upload-to-Steam**: the same way, then start `steam\upload.bat`. More in steam/README.md, step 8.'
@@ -140,6 +140,7 @@ jobs:
         run: |
           {
             echo '### Linux'
+            [ -d release/MothGirlBlackout-linux-x64 ] || { echo 'Nothing was made this time. The reason stands under "Annotations", on this page.'; exit 0; }
             echo '**MothGirlBlackout-Linux.tar.gz**, further down: unpack it, then start `MothGirlBlackout --no-sandbox`. On a Steam Deck the Windows package is the better one.'
             printf '\nWhat a computer at GitHub saw when it played (pictures in **check-Linux**):\n```\n'; cat check/check.txt 2>/dev/null || echo 'It did not get that far.'; printf '```\n'
           } >> "$GITHUB_STEP_SUMMARY"

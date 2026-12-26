@@ -5,10 +5,14 @@
  * takes its name. So a power cut or a full disk can cost the newest version, but never the week.
  * "There is no save" and "the save cannot be opened" are two answers. The second one is an error, always: a game that took it for the first
  * would start an empty week and write it over the real one.
+ * If a later version of the game keeps its saves in another form: give them another name ("save2") and read "save" only when there is no "save2" yet.
+ * Then an older version, on a computer without updates, cannot write over the new ones.
  * No Electron in here, so that tests/desktop.test.ts can run it.
  */
 const fs = require('node:fs'); const path = require('node:path');
 const NAME = /^[a-z0-9_-]{1,40}$/;                         // a name from the page can never become a path
+/** What the file of a deleted save says. It stays, because Steam brings a newer file to the player's other computers, but does not promise to take away one that is missing here: the deleted save would come back. */
+const GONE = 'null';
 
 const pause = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 /** A virus scanner or a sync program can hold a file for a moment, on Windows above all. So: ask again for a second and a half, then give up with the error. */
@@ -40,10 +44,10 @@ exports.folder = (root, account, last) => {
 exports.open = (dir, log = () => {}, trouble = () => {}) => {
   const waiting = new Map(), good = new Set(); let timer = null, fails = 0;
   const file = (n) => { if (!NAME.test(n)) throw new Error(`bad save name: ${n}`); return path.join(dir, `${n}.json`); };
-  const sound = (n) => { try { return good.has(n) || whole(text(file(n), 0) ?? ''); } catch { return false; } };
+  const sound = (n) => { try { if (good.has(n)) return true; const raw = text(file(n), 0) ?? ''; return raw !== GONE && whole(raw); } catch { return false; } };
   const write = (n, raw) => {
     const f = file(n), tmp = `${f}.tmp`;
-    if (!raw) { for (const p of [f, `${f}.bak`]) fs.rmSync(p, { force: true }); good.delete(n); return; }
+    if (!raw) { exports.put(f, GONE); good.delete(n); fs.rmSync(`${f}.bak`, { force: true }); return; }
     fill(tmp, raw); if (sound(n)) try { fs.copyFileSync(f, `${f}.bak`); } catch (e) { log('save: no .bak', String(e)); }
     fs.renameSync(tmp, f); good.add(n);
   };
@@ -59,20 +63,23 @@ exports.open = (dir, log = () => {}, trouble = () => {}) => {
   };
   return {
     flush,
-    /** null: there is no save. Throws if there is one that cannot be opened. */
+    /**
+     * null: there is no save. Throws if there is one that cannot be opened. The copy does not stand in for it then: Steam only carries the save from
+     * computer to computer, so the copy here can be weeks older, and the next save would put those old weeks over the new ones.
+     */
     load(n) {
-      const f = file(n); if (waiting.has(n)) return waiting.get(n) || null; let shut = null;
+      const f = file(n); if (waiting.has(n)) return waiting.get(n) || null;
       for (const p of [f, `${f}.bak`]) {
-        let raw; try { raw = text(p); } catch (e) { shut ??= e; log('save: cannot be opened', path.basename(p), String(e)); continue; } if (raw === null) continue;
+        let raw; try { raw = text(p); } catch (e) { log('save: cannot be opened', path.basename(p), String(e)); throw e; } if (raw === null) continue; if (raw === GONE) return null;
         if (whole(raw)) { if (p !== f) log('save: main file gone or broken, the copy before it is used', n); return raw; }
         good.delete(n); try { fs.renameSync(p, `${p}.broken`); } catch { /* it stays, and the next save replaces it */ } log('save: broken file', path.basename(p), `${raw.length} characters`);
       }
-      if (shut) throw shut; return null;
+      return null;
     },
     /** '' deletes the save and its copy. */
     save(n, raw) {
       file(n); if (typeof raw !== 'string' || (raw && !whole(raw))) { log('save: refused, not a save', n); return; }
-      waiting.set(n, raw); timer ??= setTimeout(flush, 30);
+      waiting.delete(n); waiting.set(n, raw); timer ??= setTimeout(flush, 30); // two saves reach the disk in the order in which the game made them
     },
   };
 };
