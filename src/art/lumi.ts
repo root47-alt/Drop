@@ -65,7 +65,7 @@ export class Lumi {
   restore(): void { this.faceTex = this.g.tex(this.canvas); this.sig = ''; }
 
   // ---------------------------------------------------------------- posing
-  pose(p: Pose): void { this.last = { ...this.last, ...p }; if (p.eyes) this.eyes(p.eyes); if (p.mouth) this.mouth(p.mouth); if (p.ant) this.antennae(p.ant); if (p.wings) this.wings(p.wings); if (p.body) this.sit(p.body); }
+  pose(p: Pose): void { this.last = { ...this.last, ...p }; if (p.eyes) this.eyes(p.eyes === 'happy' && p.mouth === 'laugh' ? 'laugh' : p.eyes); if (p.mouth) this.mouth(p.mouth); if (p.ant) this.antennae(p.ant); if (p.wings) this.wings(p.wings); if (p.body) this.sit(p.body); }
   eyes(e: Eyes | EyeName): void { if (e === 'away') { this.setEye('half'); this.gazeBias = [-0.95, -0.15]; } else { this.gazeBias = null; this.setEye(e); } }
   private gazeBias: [number, number] | null = null;
   private setEye(n: EyeName, ms = 150): void { if (n === this.eyeName) return; this.eyeWas = this.eyeK < 0.4 ? this.eyeWas : this.eyeName; this.eyeName = n; this.eyeK = 0; this.eyeMs = ms; if (n === 'wide' || n === 'fluster') { this.squash.kick(-2.6); this.pupil.kick(-3); } }
