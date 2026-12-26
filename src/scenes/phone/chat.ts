@@ -7,7 +7,7 @@ import { iconUrl } from '../../art/icons.ts';
 import { scroller } from '../../ui/nav.ts';
 import { P } from '../../ui/strings_phone.ts';
 import { INK, LIP, PINK, blobPts, dot, g as grp, heartPts, lined, ln, path, pen, poly, ring, rnd, sh, sheet, svg, uri, wob } from './draw.ts';
-import { blotch, bubble, gone, loud, ready, skin, strip, type App, type Live, type Phone } from './shell.ts';
+import { NERVOUS, blotch, bubble, gone, loud, ready, skin, strip, type App, type Live, type Phone } from './shell.ts';
 import { feeler, heart } from './things.ts';
 
 /** The chat: her messages come in one after the other, you answer once, she answers back. Noa and the unknown number have their own threads. */
@@ -119,10 +119,10 @@ export class Chat implements App {
 
   // ------------------------------------------------------------ the unknown number
   /** It costs a week, so it takes two taps that belong together. */
-  private offer: HTMLElement | null = null; private armed = 0;
+  private offer: HTMLElement | null = null; private armed = 0; private at = 0;
   private stranger(): void {
     const u = this.o.script.unknown!, t = this.threads.get('them')!; this.heads.get('them')!.classList.remove('off'); t.say(u.t, 'them', 0.1);
-    const b = h('button.ph-offer', { onclick: () => { if (!this.o.canPay()) { this.g.snd.sfx('ui_deny'); b.animate([{ transform: 'translateX(-9px)' }, { transform: 'translateX(9px)' }, { transform: 'none' }], { duration: 160 }); this.price(); return; } if (!this.armed) { this.armed = 9; this.g.snd.sfx('ui_ok', { rate: 0.7 }); this.price(); return; } if (this.armed < 8.74) this.o.onOffer(); } }, h('b'), h('span.cost', null, h('i', { style: { backgroundImage: iconUrl('dust', 120) } }), String(u.cost)), h('small')); this.offer = b; this.phone.over.append(b); this.live.do(() => this.price()); this.layout(); this.count();
+    const b = h('button.ph-offer', { onclick: (e: MouseEvent) => { if (!this.o.canPay()) { this.g.snd.sfx('ui_deny'); b.animate([{ transform: 'translateX(-9px)' }, { transform: 'translateX(9px)' }, { transform: 'none' }], { duration: 160 }); this.price(); return; } if (!this.armed) { this.armed = 9; this.at = e.timeStamp; this.g.snd.sfx('ui_ok', { rate: 0.7 }); this.price(); return; } if (e.timeStamp - this.at >= NERVOUS) this.o.onOffer(); } }, h('b'), h('span.cost', null, h('i', { style: { backgroundImage: iconUrl('dust', 120) } }), String(u.cost)), h('small')); this.offer = b; this.phone.over.append(b); this.live.do(() => this.price()); this.layout(); this.count();
   }
   private price(): void { const b = this.offer, can = this.o.canPay(); if (!b) return; if (!can) this.armed = 0; b.classList.toggle('armed', this.armed > 0); b.classList.toggle('poor', !can); b.firstElementChild!.textContent = tr(this.o.script.unknown!.offer); b.lastElementChild!.textContent = !can ? tr(P.poor) : this.armed ? tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more) : ''; skin(b, (w, hh) => tag(w, hh)); }
   end(): void { this.strips.remove(); this.offer?.remove(); }

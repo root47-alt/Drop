@@ -35,6 +35,8 @@ export type AppId = 'chat' | 'glows' | 'nolights' | 'shop';
  */
 export const gone = (el: HTMLElement, on: boolean): void => { el.classList.toggle('ph-gone', on); };
 export const ready = (e: HTMLElement): boolean => !e.closest('.ph-gone, .ph-dead');
+/** Two taps closer than this are one nervous finger. Compare `timeStamp` of the events, which is the time of the finger: a slow phone works off two calm taps in one go. */
+export const NERVOUS = 260;
 export interface App { readonly id: AppId; readonly el: HTMLElement; /** It has come to the front. */ shown?(): void; hidden?(): void; step?(dt: number): void; /** A tap: finish what is running. True when there was something to finish. */ hurry?(): boolean }
 const TAB: Record<AppId, { c: string; icon: () => string }> = {
   chat: { c: '#ff8fb8', icon: () => lined([[-40, -30], [0, -38], [40, -30], [44, 4], [26, 26], [-4, 28], [-24, 46], [-24, 25], [-44, 8]], '#fff6e4', 7, 3) + grp(lined(heartPts, PINK, 9, 2), 'translate(0 -4) scale(.5)') },
