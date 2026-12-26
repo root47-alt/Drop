@@ -39,7 +39,7 @@ Si no es problema:
 - Está en español de Latinoamérica y en inglés.
 - Puedes mostrarlo completo y ganar dinero con eso. Está por escrito aquí: [ENLACE AL PAQUETE DE PRENSA]
 
-El juego completo sale el 13 de julio. Si quieres una clave en junio, con una palabra me basta. No espero nada a cambio, ni un video ni elogios.
+El juego completo sale en julio. Si quieres una clave en junio, con una palabra me basta. No espero nada a cambio, ni un video ni elogios.
 
 Que te vaya bien en la próxima transmisión.
 [TU NOMBRE O ESTUDIO]

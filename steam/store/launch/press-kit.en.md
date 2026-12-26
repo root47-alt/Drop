@@ -14,9 +14,9 @@ Everything below the line can be copied to a page of its own or into a shared fo
 |---|---|
 | What it is | Comedy card game for one player |
 | Developer and publisher | [STUDIO NAME] |
-| Release | 13 July 2027 [IF PLAN B] |
+| Release | July 2027 [FROM 14 MAY ON: 13 July 2027] |
 | Demo | Free, from 4 May 2027 |
-| Price | 4.99 US dollars, 10% less until 27 July 2027 |
+| Price | 4.99 US dollars, 10% less in the first two weeks |
 | Where | Steam: [LINK] |
 | System | Windows 10 and 11, 64 bit |
 | Languages | English and Latin American Spanish. No spoken words, she hums |

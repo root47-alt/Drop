@@ -14,9 +14,9 @@ Todo lo que está debajo de la línea se puede copiar a una página propia o a u
 |---|---|
 | Qué es | Comedia de cartas para una sola persona |
 | Desarrollo y edición | [NOMBRE DEL ESTUDIO] |
-| Estreno | 13 de julio de 2027 [SI ES EL PLAN B] |
+| Estreno | Julio de 2027 [DESDE EL 14 DE MAYO: 13 de julio de 2027] |
 | Demo | Gratis, desde el 4 de mayo de 2027 |
-| Precio | 4.99 dólares, 10% menos hasta el 27 de julio de 2027. En varios países la tienda muestra un precio local |
+| Precio | 4.99 dólares, 10% menos las dos primeras semanas. En varios países la tienda muestra un precio local |
 | Dónde | Steam: [ENLACE] |
 | Sistema | Windows 10 y 11, 64 bits |
 | Idiomas | Español de Latinoamérica e inglés. Nadie habla en voz alta, ella tararea |

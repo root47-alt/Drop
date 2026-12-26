@@ -39,7 +39,7 @@ If not:
 - It is in English and in Latin American Spanish.
 - You may show all of it and earn money with it. That is in writing here: [LINK TO THE PRESS KIT]
 
-The full game comes out on 13 July. If you want a key in June, one word is enough. I expect nothing for it, no video and no compliments.
+The full game comes out in July. If you want a key in June, one word is enough. I expect nothing for it, no video and no compliments.
 
 Have a good stream,
 [YOUR NAME OR STUDIO]

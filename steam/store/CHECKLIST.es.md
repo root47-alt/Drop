@@ -251,7 +251,7 @@ La guía técnica, [`steam/README.md`](../README.md), está en inglés y trae ca
 
 ## Paso 12. Los últimos 60 días
 
-- [ ] Viernes 14 de mayo: en "Specified release date" cambia "Q3 2027" por la fecha exacta, 13 de julio de 2027. Con 60 días o más, el juego puede salir en el calendario personal de Steam.
+- [ ] Viernes 14 de mayo: en "Specified release date" cambia "Q3 2027" por la fecha exacta, 13 de julio de 2027. Con 60 días o más, el juego puede salir en el calendario personal de Steam. Hasta ese día, ningún texto nuestro dice la fecha, solo "julio". Ahora ponla también en el paquete de prensa.
 - [ ] **TÚ** Mediados de junio: aprieta "Request Steam Product Keys" y pide unas 50 claves del tipo "Release State Override", para gente que puede jugar antes del estreno. Solo las puede descargar la cuenta que las pidió. Mándalas a la prensa y a quienes les gustó la demo. **COPIAR** [`launch/mails.es.md`](launch/mails.es.md)
 - [ ] **COPIAR** También a mediados de junio: Curator Connect, en la página del juego en Steamworks. Hasta 100 curadores de Steam reciben el juego, sin claves. Texto: [`launch/mails.es.md`](launch/mails.es.md#4-para-curadores-de-steam), número 4.
 - [ ] Martes 29 de junio: desde aquí la fecha ya no se toca. Un retraso de más de 24 horas saca al juego del calendario. **COPIAR** Tercer diario: [`launch/devlogs.es.md`](launch/devlogs.es.md#diario-3)

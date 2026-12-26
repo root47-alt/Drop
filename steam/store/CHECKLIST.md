@@ -294,7 +294,7 @@ The technical guide, [`steam/README.md`](../README.md), has every box and every 
 
 ## Step 12. The last 60 days
 
-- [ ] Fri 14 May: under "Specified release date" switch from "Q3 2027" to the exact date, 13 July 2027. With 60 days or more the game can appear in Steam's personal calendar.
+- [ ] Fri 14 May: under "Specified release date" switch from "Q3 2027" to the exact date, 13 July 2027. With 60 days or more the game can appear in Steam's personal calendar. Until this day no text of ours names the day, only "July". Now write it into the press kit too.
 - [ ] **YOU** Mid June: press "Request Steam Product Keys" and ask for about 50 of the kind "Release State Override", for people who may play before the release. Only the account that asked can download them. Send them to those who liked the demo, and to press. **COPY** [`launch/mails.en.md`](launch/mails.en.md)
 - [ ] **COPY** Mid June as well: Curator Connect on the Steamworks page of the game. Up to 100 Steam curators get the game, without keys. Text: [`launch/mails.en.md`](launch/mails.en.md#4-for-steam-curators), number 4.
 - [ ] Tue 29 June: from now on the date stands. A delay of more than 24 hours throws the game out of the calendar. **COPY** Third devlog: [`launch/devlogs.en.md`](launch/devlogs.en.md#devlog-3)
