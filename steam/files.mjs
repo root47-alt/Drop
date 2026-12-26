@@ -22,9 +22,14 @@ import { LAYOUT, STEAM } from '../src/engine/shell.ts';
 const require = createRequire(import.meta.url), config = names(), { version } = require('../package.json'), here = path.dirname(fileURLToPath(import.meta.url));
 /** English and Spanish stand in the scripts, every other language has a book in src/content/lang. Without one the game does not speak it, and then Steam hears nothing of it either. */
 const books = {}; for (const { id } of LANGS) { const f = path.join(here, `../src/content/lang/${id}.ts`); if (fs.existsSync(f)) books[id] = (await import(pathToFileURL(f).href)).default; }
-const say = (t, l) => t[l] ?? books[l][`${t.en}|${t.es}`] ?? books[l][t.en] ?? t.en;
+const find = (t, l) => t[l] ?? books[l][`${t.en}|${t.es}`] ?? books[l][t.en];
+/** Loud words stand *like this* in languages without capitals. Steam knows no loud words. */
+const say = (t, l) => (l === 'en' || l === 'es' ? t[l] : find(t, l).replaceAll('*', ''));
+/** A book that is still being written: Steam hears of a language when every name in here has been translated. Language -> how many are missing. */
+const all = [...achievements.flatMap((a) => [a.name, a.desc]), ...Object.values(PAD)];
+export const waiting = Object.fromEntries(Object.keys(books).map((l) => [l, all.filter((t) => find(t, l) === undefined).length]).filter(([, n]) => n));
 /** The languages of the game by their names in Steam. These are the ones to tick in Steamworks. (Players from Portugal or Taiwan get the nearest one, but that is not a language of its own.) */
-export const languages = ['english', 'latam', 'spanish', 'brazilian', 'schinese', 'japanese'].filter((s) => STEAM[s] === 'en' || STEAM[s] === 'es' || books[STEAM[s]]);
+export const languages = ['english', 'latam', 'spanish', 'brazilian', 'schinese', 'japanese'].filter((s) => STEAM[s] === 'en' || STEAM[s] === 'es' || (books[STEAM[s]] && !waiting[STEAM[s]]));
 
 // ---------------------------------------------------------------- Valve's own text format
 /** [name, value or list, note] */
@@ -48,15 +53,16 @@ const depotBuild = (p) => head + vdf([['DepotBuild', [
 const cell = (s) => (/[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s), csv = (rows) => `${rows.map((r) => r.map(cell).join(',')).join('\n')}\n`, api = (a) => config.achievement(a.id);
 const definitions = () => csv([['api_name', 'setid', 'permission', 'spoiler', 'archived', 'progress_stat_name', 'progress_stat_min', 'progress_stat_max'], ...achievements.map((a) => [api(a), '', 'Client', String(!!a.hidden), 'false', '', '', ''])]);
 const texts = () => csv([['api_name', 'field', ...languages], ...achievements.flatMap((a) => [[api(a), 'name', ...languages.map((l) => say(a.name, STEAM[l]))], [api(a), 'description', ...languages.map((l) => say(a.desc, STEAM[l]))]])]);
+const mine = LANGS.filter(({ id }) => languages.some((s) => STEAM[s] === id));
 const table = () => `# The ${achievements.length} achievements
 
 Written by \`npm run steam:files\` from \`src/content/achievements.ts\`. To read, not to type: the two .csv files next to this one hold the same for the import (steam/README.md, step 11).
 
 Every achievement needs a picture of its own, 256 x 256, called \`NAME_ACHIEVED.png\`, for example \`${api(achievements[0])}_ACHIEVED.png\`. Steam makes the grey one by itself.
 
-| Name for the program | Hidden | English | Español |
-|---|---|---|---|
-${achievements.map((a) => `| \`${api(a)}\` | ${a.hidden ? 'yes' : ''} | **${a.name.en}**<br>${a.desc.en} | **${a.name.es}**<br>${a.desc.es} |`).join('\n')}
+| Name for the program | Hidden | ${mine.map((l) => l.name).join(' | ')} |
+|---|---|${mine.map(() => '---|').join('')}
+${achievements.map((a) => `| \`${api(a)}\` | ${a.hidden ? 'yes' : ''} | ${mine.map(({ id }) => `**${say(a.name, id)}**<br>${say(a.desc, id)}`).join(' | ')} |`).join('\n')}
 `;
 
 // ---------------------------------------------------------------- pads
@@ -94,5 +100,6 @@ export const files = () => ({
 });
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   for (const [f, text] of Object.entries(files())) { const p = path.join(here, f); fs.mkdirSync(path.dirname(p), { recursive: true }); const old = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null; if (old !== text) { fs.writeFileSync(p, text); console.log(old === null ? 'new      ' : 'changed  ', `steam/${f}`); } }
+  for (const [l, n] of Object.entries(waiting)) console.log(`left out: ${l}, ${n} of ${all.length} texts have no translation yet`);
   console.log(config.appId === 480 ? 'Still with the test number 480: put your AppID into electron/config.cjs before the upload.' : `For AppID ${config.appId}.`);
 }

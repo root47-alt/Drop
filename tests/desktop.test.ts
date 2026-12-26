@@ -85,7 +85,7 @@ const vdf = (text: string): Node[] => {
   return list(false);
 };
 const all = (list: Node[], ...names: string[]): (string | Node[])[] => names.reduce<(string | Node[])[]>((at, name) => at.flatMap((x) => (typeof x === 'string' ? [] : x.filter(([k]) => k === name).map(([, v]) => v))), [list]);
-const made = await import(/* @vite-ignore */ new URL('../steam/files.mjs', import.meta.url).href) as { files(): Record<string, string>; languages: string[] }, steam = made.files();
+const made = await import(/* @vite-ignore */ new URL('../steam/files.mjs', import.meta.url).href) as { files(): Record<string, string>; languages: string[]; waiting: Record<string, number> }, steam = made.files();
 
 describe('after a start that went wrong', () => {
   type Mine = { starts: number; spared: boolean; careful: string }; const starts = require('../electron/starts.cjs') as { careful(m: Mine, version: string): boolean; fine(m: Mine, careful: boolean): boolean };
@@ -125,7 +125,7 @@ describe('files for Steam', () => {
     for (const r of texts) { expect(r.length, r.join()).toBe(head!.length); expect(names).toContain(r[0]); expect(['name', 'description']).toContain(r[1]); for (const c of r) expect(c.trim()).not.toBe(''); }
     const [top2, ...defs] = rows('achievements/achievements-definitions.csv'); expect(top2![0]).toBe('api_name'); expect(defs.map((r) => r[0])).toEqual(names); expect(defs.filter((r) => r[3] === 'true').length).toBe(achievements.filter((a) => a.hidden).length);
   });
-  it('every language of the game is known to Steam, and only what the game speaks is told to Steam', () => { expect(new Set(Object.values(STEAM))).toEqual(new Set(LANGS.map((l) => l.id))); expect(new Set(made.languages.map((l) => STEAM[l]))).toEqual(new Set(spoken.map((l) => l.id))); });
+  it('every language of the game is known to Steam, and only what the game speaks is told to Steam', () => { expect(new Set(Object.values(STEAM))).toEqual(new Set(LANGS.map((l) => l.id))); expect(new Set(made.languages.map((l) => STEAM[l]))).toEqual(new Set(spoken.map((l) => l.id).filter((l) => !made.waiting[l]))); }); // a book that is still being written waits
   it('pads: every button of the game is on every pad, and Steam finds a name for it in every language', () => {
     const word: Record<string, string> = { PageUp: 'PAGE_UP', PageDown: 'PAGE_DOWN', Home: 'HOME', End: 'END' }, keys = Object.keys(LAYOUT).map((c) => word[c] ?? c).sort();
     const pads = all(vdf(steam['controller_config/actions.vdf']!), 'Action Manifest', 'configurations')[0] as [string, Node[]][]; expect(pads.length).toBeGreaterThan(8);
