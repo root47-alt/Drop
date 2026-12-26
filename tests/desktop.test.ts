@@ -39,7 +39,15 @@ describe('save files', () => {
     fs.writeFileSync(f, ''); fs.writeFileSync(`${f}.bak`, 'x'); expect(saves.open(d).load('save')).toBeNull();
   });
   it('takes no half save and no path from the page', () => { const d = dir(), s = saves.open(d); s.save('save', '{"half'); expect(s.load('save')).toBeNull(); for (const bad of ['../x', 'a/b', 'a\\b', '', 'A', 'x.json']) { expect(() => s.save(bad, '{}')).toThrow(); expect(() => s.load(bad)).toThrow(); } expect(fs.readdirSync(d)).toEqual([]); });
-  it('an empty text deletes the save and its copy', () => { const d = dir(), s = saves.open(d); for (const t of ['{"i":1}', '{"i":2}', '']) { s.save('save', t); s.flush(); } expect(fs.readdirSync(d)).toEqual([]); expect(s.load('save')).toBeNull(); });
+  it('an empty text deletes the save and its copy, also for the other computers of this player', () => {
+    const d = dir(), f = path.join(d, 'save.json'), s = saves.open(d); for (const t of ['{"i":1}', '{"i":2}', '']) { s.save('save', t); s.flush(); } expect(s.load('save')).toBeNull(); expect(read(f)).toBe('null'); expect(fs.existsSync(`${f}.bak`)).toBe(false);
+    fs.writeFileSync(`${f}.bak`, '{"i":1}'); const other = saves.open(d); expect(other.load('save')).toBeNull(); // there Steam has brought the new file, and an old copy still lies about
+    other.save('save', '{"i":3}'); other.flush(); expect(other.load('save')).toBe('{"i":3}'); expect(read(`${f}.bak`)).toBe('{"i":1}');
+  });
+  it('two saves reach the disk in the order in which they were made', () => {
+    const d = dir(), s = saves.open(d), order: string[] = [], real = fs.renameSync; s.save('save', '{"i":1}'); s.save('aside', '{"i":1}'); s.save('save', '{"i":2}');
+    vi.spyOn(fs, 'renameSync').mockImplementation((a, b) => { order.push(path.basename(String(b))); real(a, b); }); s.flush(); vi.restoreAllMocks(); expect(order).toEqual(['aside.json', 'save.json']);
+  });
   it('a disk that refuses: nothing is lost, and flush says so', () => { const d = dir(), log: unknown[] = [], s = saves.open(path.join(d, 'gone'), (...a) => log.push(a)); s.save('save', '{"i":1}'); expect(s.flush(true)).toBe(false); expect(log.length).toBeGreaterThan(0); fs.mkdirSync(path.join(d, 'gone')); expect(s.flush(true)).toBe(true); expect(read(path.join(d, 'gone/save.json'))).toBe('{"i":1}'); });
   it('every Steam account has its own folder, the one of nobody moves in with the first', () => {
     const d = dir(), none = saves.folder(d, null); fs.writeFileSync(path.join(none, 'save.json'), '{"i":1}'); const a = saves.folder(d, '111', null); expect(read(path.join(a, 'save.json'))).toBe('{"i":1}'); expect(fs.readdirSync(none)).toEqual([]);
@@ -56,7 +64,7 @@ describe('save files', () => {
   });
   it('a save that cannot be opened is not "no save": an error, and nothing is written over it', () => {
     const d = dir(), f = path.join(d, 'save.json'), s = saves.open(d); fs.writeFileSync(f, '{"i":1}'); hold(/save\.json$/); expect(() => s.load('save')).toThrow(/EBUSY/); expect(s.load('other')).toBeNull(); vi.restoreAllMocks(); expect(s.load('save')).toBe('{"i":1}');
-    fs.writeFileSync(`${f}.bak`, '{"i":0}'); hold(/save\.json$/); expect(saves.open(d).load('save')).toBe('{"i":0}'); // the copy can be opened: better one hand less than no evening
+    fs.writeFileSync(`${f}.bak`, '{"i":0}'); hold(/save\.json$/); expect(() => saves.open(d).load('save')).toThrow(/EBUSY/); // not the copy either: after an evening on another computer it is that much older
   });
   it('a disk that refuses for seconds: the player hears of it, and the save arrives when it gives in', async () => {
     const d = dir(), f = path.join(d, 'save.json'); let heard = 0; const s = saves.open(d, () => {}, () => heard++); fs.writeFileSync(f, '{"i":1}'); hold(/save\.json$/); vi.useFakeTimers(); s.save('save', '{"i":2}');
@@ -90,7 +98,7 @@ describe('after a start that went wrong', () => {
 
 const names = await import(/* @vite-ignore */ new URL('../electron/names.mjs', import.meta.url).href) as { wrong(c: object, steam?: boolean, text?: string): [number, string][]; slip(text: string, stack: string): [number, string] };
 describe('the file with the names and numbers', () => {
-  const mine = { ...config, studio: "Moth's Den", studioFolder: 'MothsDen', appId: 3123450, depots: { win32: 3123451, linux: 482, darwin: 483 } }, says = (c: object, steam = true): string => names.wrong({ ...mine, ...c }, steam).map(([, w]) => w).join(' ');
+  const mine = { ...config, studio: "Moth's Den", studioFolder: 'MothsDen', appId: 3123450, upload: ['win32'], depots: { win32: 3123451, linux: 482, darwin: 483 } }, says = (c: object, steam = true): string => names.wrong({ ...mine, ...c }, steam).map(([, w]) => w).join(' ');
   it('as it is, it is good enough to try the game out', () => { expect(names.wrong(config)).toEqual([]); expect(says({})).toBe(''); });
   it('what does not work is said in words', () => {
     expect(says({ appId: '3123450' })).toContain('without quotes'); expect(says({ appId: 480 })).toContain('test number 480'); expect(says({ depots: { win32: 481 } })).toContain('test game'); expect(says({ depots: { win32: 3123450 } })).toContain('is the AppID');

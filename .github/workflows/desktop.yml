@@ -88,6 +88,7 @@ jobs:
         run: |
           {
             echo '### Windows'
+            [ -d release/MothGirlBlackout-win32-x64 ] || { echo 'Nothing was made this time. The reason stands under "Annotations", on this page.'; exit 0; }
             echo '**MothGirlBlackout-Windows**, further down: download it on a Windows computer, right click, "Extract All", then start `MothGirlBlackout.exe`.'
             echo 'Windows does not know the program and may say "Windows protected your PC": More info, Run anyway.'
             [ "$STEAM" = true ] && printf '\n%s\n' '**Upload-to-Steam**: the same way, then start `steam\upload.bat`. More in steam/README.md, step 8.'
@@ -139,6 +140,7 @@ jobs:
         run: |
           {
             echo '### Linux'
+            [ -d release/MothGirlBlackout-linux-x64 ] || { echo 'Nothing was made this time. The reason stands under "Annotations", on this page.'; exit 0; }
             echo '**MothGirlBlackout-Linux.tar.gz**, further down: unpack it, then start `MothGirlBlackout --no-sandbox`. On a Steam Deck the Windows package is the better one.'
             printf '\nWhat a computer at GitHub saw when it played (pictures in **check-Linux**):\n```\n'; cat check/check.txt 2>/dev/null || echo 'It did not get that far.'; printf '```\n'
           } >> "$GITHUB_STEP_SUMMARY"

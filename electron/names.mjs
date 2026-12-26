@@ -14,8 +14,8 @@ const line = (text, what) => text.split('\n').findIndex((l) => what.test(l)) + 1
 /** The file does not even open. Node names a line, but its words ("Invalid or unexpected token") help nobody. */
 export const slip = (text, stack) => {
   const code = text.split('\n'), at = Number(/config\.cjs:(\d+)/.exec(stack)?.[1] ?? 0), curly = code.findIndex((l) => CURLY.test(l.replace(/\/\/.*|^\s*\*.*/, ''))) + 1, n = curly || at;
-  return [n, `${n ? `Line ${n} is not right: ${code[n - 1].trim()}  ` : ''}${curly ? "The quotes there are curly ones. Phones like to do that. They have to be straight, like in 'this'."
-    : "Every name needs a straight quote before and after it, and every line a comma at the end. If the name itself has an apostrophe, a \\ goes before that one: 'Moth\\'s Den'."}`];
+  return [n, `${n ? `This is not right:  ${code[n - 1].trim()}  ` : ''}${curly ? "The quotes are curly ones. Phones like to do that. They have to be straight, like in 'this'."
+    : "Every name needs a straight quote before and after it, and every line a comma at the end: look at the line above it, too. If the name itself has an apostrophe, a \\ goes before that one: 'Moth\\'s Den'."}`];
 };
 
 /** Everything that is wrong with the names and numbers, as [line, sentence]. */
@@ -39,7 +39,7 @@ export const wrong = (c, steam = false, text = '') => {
 /** The checked file. If it is not all right, the reasons, and the end. GitHub shows them on the first page of the run. */
 export const config = (steam = false) => {
   const text = fs.readFileSync(file, 'utf8'); let c = null, list; try { c = createRequire(import.meta.url)('./config.cjs'); list = wrong(c, steam, text); } catch (e) { list = [slip(text, String(e.stack))]; }
-  for (const [n, words] of list) console.error(process.env.GITHUB_ACTIONS ? `::error file=electron/config.cjs${n ? `,line=${n}` : ''},title=electron/config.cjs::${words}` : `electron/config.cjs${n ? `, line ${n}` : ''}: ${words}`);
+  for (const [n, words] of list) console.error(process.env.GITHUB_ACTIONS ? `::error file=electron/config.cjs${n ? `,line=${n}` : ''},title=electron/config.cjs::${words.replaceAll('%', '%25')}` : `electron/config.cjs${n ? `, line ${n}` : ''}: ${words}`);
   if (list.length) process.exit(1); return c;
 };
 

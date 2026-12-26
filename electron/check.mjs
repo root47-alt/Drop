@@ -16,8 +16,9 @@ import { createServer } from 'node:net';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
+import { config as names } from './names.mjs';
 
-const require = createRequire(import.meta.url), config = require('./config.cjs'), args = process.argv.slice(2), opt = Object.fromEntries(args.filter((a) => a.includes('=')).map((a) => a.split(/=(.*)/s)));
+const require = createRequire(import.meta.url), config = names(), args = process.argv.slice(2), opt = Object.fromEntries(args.filter((a) => a.includes('=')).map((a) => a.split(/=(.*)/s)));
 const linux = process.platform === 'linux', dev = args.includes('dev'), folder = path.resolve(args.find((a) => !a.includes('=') && a !== 'dev') ?? path.join(import.meta.dirname, '../release', `${config.exe}-${process.platform}-${process.arch}`));
 const exe = dev ? require('electron') : process.platform === 'darwin' ? path.join(folder, `${config.exe}.app/Contents/MacOS/${config.exe}`) : path.join(folder, config.exe + (process.platform === 'win32' ? '.exe' : ''));
 const first = [...(dev ? [path.join(import.meta.dirname, '..')] : []), ...(linux ? ['--no-sandbox', '--ozone-platform=x11'] : [])]; // these two only matter without a real screen

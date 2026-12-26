@@ -127,7 +127,7 @@ Why: the computer that uploads remembers the login of this account. Should someb
 1. For an update: open `package.json`, tap the pencil, and count up the line `"version"`, for example from `0.1.0` to `0.1.1`.
 2. On the page of the project: **Actions** > **Desktop packages** > **Run workflow**. Choose `the package to send to Steam`. Press the green button.
 3. Wait until the line has a green tick. Open it. At the bottom, under **Artifacts**, are the downloads:
-   - **Upload-to-Steam**: for step 8. The game in there only starts through Steam. Double-clicked it closes again at once, or Steam opens its own copy. That is right.
+   - **Upload-to-Steam**: for step 8. The game in there belongs to Steam: double-clicked it closes again at once, and Steam opens the copy it has installed, or says that there is none. That is right.
    - **MothGirlBlackout-Windows**: the same game to try out, without Steam. For yourself and for friends.
    - **check-Windows**: pictures and notes from a computer at GitHub that started the game and played it.
 
@@ -310,7 +310,7 @@ Right-click the ZIP > **Extract All**, then double-click `MothGirlBlackout.exe`.
 | Steam installs, but the folder is empty | The depot is not in the package: step 4 |
 | `Invalid content configuration` | No build is live yet (step 9), or the launch option is wrong (step 2) |
 | Steam says that the executable is missing | The name in step 2 is not exactly `MothGirlBlackout.exe` |
-| The game closes again at once, without a word | It is the one from **Upload-to-Steam**, and that one only starts through Steam. To try the game take **MothGirlBlackout-Windows**. If it closes like that when Steam starts it: the AppID in step 1 is not the number of this game. Correct it, then steps 7 to 9 |
+| The game closes again at once, without a word | It is the one from **Upload-to-Steam**: it hands over to Steam and goes. To try the game take **MothGirlBlackout-Windows**. If it closes like that when Steam starts it: the AppID in step 1 is not the number of this game. Correct it, then steps 7 to 9 |
 | The game shows a message and closes | The message says why. No 3D picture: a new driver for the graphics card. A folder or a save that cannot be opened: another program holds it, mostly a virus scanner, a backup or OneDrive. The details are in `game.log` |
 | No achievements, `game.log` says `steam not there` | Visual C++ is missing (step 2), or the game was started without Steam |
 | `game.log` says `steam: does not know these achievements` | They are not published yet (step 11) |
