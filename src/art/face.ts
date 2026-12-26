@@ -78,7 +78,7 @@ function iris(c: CanvasRenderingContext2D, k: 0 | 1, x: number, y: number, rx: n
 }
 
 function eye(c: CanvasRenderingContext2D, k: 0 | 1, f: FaceLook): void {
-  const mood = MOODS[f.eyes], e = (EYE_INK[mood.ink] ?? EYE_INK.calm)[k], b = Math.min(1, Math.max(0, f.blink)), seed = f.seed; let at: Fill | undefined;
+  const mood = MOODS[f.eyes], e = (EYE_INK[mood.ink] ?? EYE_INK.calm)[k], b = f.eyes === 'closed' && !EYE_INK.closed ? 1 : Math.min(1, Math.max(0, f.blink)), seed = f.seed; let at: Fill | undefined; // until closed eyes are painted they are a blink that stays shut
   if (e.open && e.iris) {
     const L = lids(e); const wide = L.x1 - L.x0, near = k ? L.x0 + wide * 0.13 : L.x1 - wide * 0.13; at = b > 0.004 ? (x, y) => { if (k ? x < near : x > near) return [x, y + (edge(L, L.lo, near) - edge(L, L.up, near)) * b * (1 - 0.35 * b * Math.min(1, Math.abs(x - near) / 14))]; const u = edge(L, L.up, x), l = edge(L, L.lo, x); return [x, y <= u ? y + (l - u) * b : y < l ? l - (l - y) * (1 - b) : y]; } : undefined;
     if (b < 0.94) {

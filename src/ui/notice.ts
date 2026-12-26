@@ -8,29 +8,32 @@ import './notice.css';
 
 /**
  * An achievement: a stroke of ink comes in at the top with a bell on it. It cannot be touched, waits its turn, waits until nothing is being read, and never lies on a button.
+ * When a new screen comes up under it, it flutters to the nearest free spot; it leaves early only when there is none.
  * It belongs to no scene and has its own clock, because an achievement often comes at the moment one scene ends and another begins.
  */
 const H = 148, HOLD = 3.4, LEFT = 172, RIGHT = 78;
 const rays = (): string => svg(150, 150, `<g>${[...Array(9).keys()].map((i) => { const a = (i / 9) * Math.PI * 2 + 0.3, r = i % 2 ? 72 : 64; return line([[75 + Math.cos(a) * 50, 75 + Math.sin(a) * 50, 2], [75 + Math.cos(a) * r, 75 + Math.sin(a) * r, 8]] as P3[], i % 3 ? WARM : PINK, i + 1); }).join('')}</g>`);
 export function notice(g: Game): (id: string) => void {
-  const queue: string[] = []; let now: { el: HTMLElement; bell: HTMLElement; star: HTMLElement; t: number; x: number; W: number; look: number } | null = null, calm = 0, last = 0, on = false;
+  const queue: string[] = []; let now: { el: HTMLElement; bell: HTMLElement; star: HTMLElement; t: number; x: number; to: number; W: number; look: number } | null = null, calm = 0, last = 0, on = false;
   /** Would it lie on something that can be pressed, or on something that wants to be seen just now (data-clear)? Measured with a real box, so that it also holds when the picture is turned on a phone. */
   const free = (x: number, W: number, what: string): boolean => {
     const probe = h('div', { style: { position: 'absolute', left: `${x - W / 2}px`, top: '0', width: `${W}px`, height: `${H + 26}px`, visibility: 'hidden' } }); g.ui.root.append(probe); const p = probe.getBoundingClientRect(); probe.remove();
     return x - W / 2 > 10 && x + W / 2 < 1910 && ![...g.ui.root.querySelectorAll<HTMLElement>(what)].some((e) => { if (!e.offsetWidth || e.closest('.off')) return false; const q = e.getBoundingClientRect(); return q.left < p.right && q.right > p.left && q.top < p.bottom && q.bottom > p.top; });
   };
-  const BUTTONS = 'button, .choice, .corner, [data-go]', place = (W: number): number | undefined => { const spots = [960, 900, 830, 760, 690, 620, 1050, 1150, 1250]; return spots.find((x) => free(x, W, `${BUTTONS}, [data-clear]`)) ?? spots.find((x) => free(x, W, BUTTONS)); };
+  const BUTTONS = 'button, .choice, .corner, [data-go]', ALL = `${BUTTONS}, [data-clear]`, SPOTS = [960, 900, 830, 760, 690, 620, 1050, 1150, 1250, 1350, 1450, 1550];
+  const place = (W: number): number | undefined => SPOTS.find((x) => free(x, W, ALL)) ?? SPOTS.find((x) => free(x, W, BUTTONS)), near = (at: number, W: number): number | undefined => [...SPOTS].sort((a, b) => Math.abs(a - at) - Math.abs(b - at)).find((x) => free(x, W, ALL));
   const quiet = (): boolean => !g.paused && !g.ui.waiting && !g.ui.choosing && !g.ui.top.childElementCount && !g.world.black;
   /** Returns false when there is no room for it at the moment. */
   const make = (id: string): boolean => {
     const a = achievements.find((q) => q.id === id); if (!a) return true; const name = h('b', null, g.tr(a.name)), text = h('div', null, h('small', null, g.tr(AWARD)), name), el = h('div.notice', { style: { height: `${H}px`, visibility: 'hidden' } }, text); g.ui.root.append(el); let s = 50; while (name.offsetWidth > 660 && s > 38) name.style.fontSize = `${(s -= 2)}px`; const W = Math.max(500, Math.ceil(name.offsetWidth) + LEFT + RIGHT), x = place(W); if (x === undefined) { el.remove(); return false; }
-    const bell = h('i.nt-bell', { style: { backgroundImage: g.world.art.urls.bell } }), star = h('i.nt-rays', { html: rays() }); el.prepend(h('i.nt-ink', { html: svg(W, H, swipe(W, H, id.length + id.charCodeAt(0), INK, 0.12) + line([[92, H - 17, 3], [W * 0.5, H - 11, 9], [W - 84, H - 20, 2]] as P3[], PINK, 4)) }), h('i.nt-round', { html: svg(150, 150, spot(75, 75, 47, '#fff3dc', 3, 0.94)) }), star, bell); el.style.cssText = `left:${x - W / 2}px;width:${W}px;height:${H}px`; now = { el, bell, star, t: 0, x, W, look: 0.5 }; g.snd.sfx('award'); return true;
+    const bell = h('i.nt-bell', { style: { backgroundImage: g.world.art.urls.bell } }), star = h('i.nt-rays', { html: rays() }); el.prepend(h('i.nt-ink', { html: svg(W, H, swipe(W, H, id.length + id.charCodeAt(0), INK, 0.12) + line([[92, H - 17, 3], [W * 0.5, H - 11, 9], [W - 84, H - 20, 2]] as P3[], PINK, 4)) }), h('i.nt-round', { html: svg(150, 150, spot(75, 75, 47, '#fff3dc', 3, 0.94)) }), star, bell); el.style.cssText = `left:${x - W / 2}px;width:${W}px;height:${H}px`; now = { el, bell, star, t: 0, x, to: x, W, look: 0.5 }; g.snd.sfx('award'); return true;
   };
   const frame = (ms: number): void => {
-    const dt = Math.min(0.05, (ms - last) / 1000) * (g.robot || g.q.has('fast') ? 5 : 1); last = ms;
+    const dt = Math.min(0.1, (ms - last) / 1000) * (g.robot || g.q.has('fast') ? 5 : 1); last = ms;
     if (now) { const n = now; n.t += dt; // A new screen has come up under it: it makes room.
-      if (n.t < HOLD && (n.look -= dt) < 0) { n.look = 0.2; if (!free(n.x, n.W, n.t > 1.6 ? `${BUTTONS}, [data-clear]` : BUTTONS)) n.t = HOLD + 0.34; }
-      const a = clamp(n.t / 0.34), z = clamp((n.t - 0.34 - HOLD) / 0.26), y = (outBack(a) - 1) * (H + 60) - z * z * (H + 60); n.el.style.transform = `translateY(${y}px) rotate(${-1.4 + 3 * (1 - a) - 3 * z}deg)`; const swing = Math.exp(-n.t * 1.5) * 26 * Math.sin(n.t * 15); n.bell.style.transform = `rotate(${swing}deg)`; n.star.style.transform = `scale(${0.4 + 0.6 * outBack(clamp((n.t - 0.2) / 0.3))}) rotate(${n.t * 9}deg)`; if (z >= 1) { n.el.remove(); now = null; calm = 0.2; } }
+      if (n.t < HOLD && (n.look -= dt) < 0) { n.look = 0.2; if (!free(n.to, n.W, ALL)) { const to = near(n.to, n.W); if (to !== undefined) n.to = to; else if (n.t > 2.4 || !free(n.to, n.W, BUTTONS)) n.t = HOLD + 0.34; } }
+      const way = n.to - n.x; n.x += way * (1 - Math.exp(-dt * 7)); n.el.style.left = `${n.x - n.W / 2}px`;
+      const a = clamp(n.t / 0.34), z = clamp((n.t - 0.34 - HOLD) / 0.26), y = (outBack(a) - 1) * (H + 60) - z * z * (H + 60); n.el.style.transform = `translateY(${y}px) rotate(${-1.4 + 3 * (1 - a) - 3 * z + clamp(way / 90, -5, 5)}deg)`; const swing = Math.exp(-n.t * 1.5) * 26 * Math.sin(n.t * 15); n.bell.style.transform = `rotate(${swing}deg)`; n.star.style.transform = `scale(${0.4 + 0.6 * outBack(clamp((n.t - 0.2) / 0.3))}) rotate(${n.t * 9}deg)`; if (z >= 1) { n.el.remove(); now = null; calm = 0.2; } }
     else if (queue.length) { calm = quiet() ? calm + dt : 0; if (calm > 0.5) { if (make(queue[0])) queue.shift(); else calm = 0.2; } }
     if (now || queue.length) requestAnimationFrame(frame); else on = false;
   };

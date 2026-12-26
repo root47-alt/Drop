@@ -5,6 +5,8 @@ import { newRun, type Run } from '../game/run.ts';
 import { credits, falseCredits, news, type Roll } from '../scenes/credits.ts';
 import { PRESETS } from '../scenes/draw.ts';
 import { draw, hang } from '../scenes/ending/poster.ts';
+import { shows } from '../scenes/ending/shows.ts';
+import { Stage } from '../scenes/ending/stage.ts';
 import { finish, noLight, week } from '../scenes/week.ts';
 
 /**
@@ -26,7 +28,7 @@ function before(g: Game, id: EndingId): void {
 }
 export function showEnding(g: Game): void {
   if (g.q.has('name')) g.data.name = g.q.get('name')!; const id = (find(g.q.get('ending') as EndingId)?.id ?? 'moonrise') as EndingId, e = find(id)!, at = g.q.get('at'); if (g.q.has('have')) g.data.endings = endings.slice(0, Number(g.q.get('have'))).map((x) => x.id); g.run = weekFor(g, id);
-  if (at === 'poster' || at === 'wall') { g.flow(async (x) => { x.world.lumi.pose({ body: 'sit' }); x.world.setBulbs(x.run!.bulbs); const fresh = !x.data.endings.includes(id); if (fresh) x.data.endings.push(id); await hang(x, e, { fresh, wall: true }); }); return; }
+  if (at === 'poster' || at === 'wall') { g.flow(async (x) => { x.world.lumi.pose({ body: 'sit' }); x.world.setBulbs(x.run!.bulbs); const s = new Stage(x); s.close(); shows[id].rest(s); /* the room as the scene leaves it */ if (at === 'wall') void x.wait(1500).then(() => document.querySelector<HTMLElement>('.en-side .dark')?.click()); const fresh = !x.data.endings.includes(id); if (fresh) x.data.endings.push(id); await hang(x, e, { fresh, wall: true }); }); return; }
   if (at === 'picture') { void draw(g, e).then((c) => { c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; g.ui.layer.append(c); }); return; }
   if (at === 'credits' || at === 'news' || at === 'false') { g.flow(async (x) => { before(x, at === 'false' ? 'winner' : id); if (at === 'false') { x.world.clearCards(); x.world.lumi.hands = 'arms'; await falseCredits(x); } else if (at === 'news') await news(x); else await credits(x, (x.q.get('roll') ?? 'room') as Roll); x.spot = 'over'; }); return; }
   g.flow(async (x) => { before(x, id); if (id !== 'lightsout') await finish(x, id); else if (await noLight(x)) await week(x); });
