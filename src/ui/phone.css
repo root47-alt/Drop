@@ -1,5 +1,6 @@
 /* The evening: your phone on the desk and three papers next to it. Shapes come from src/scenes/phone/draw.ts, this file only places them. */
-.ph-root { position: absolute; inset: 0; overflow: hidden; color: #17101f; }
+/* `isolation` keeps the layers in here: without it the pink label lies on top of the pause menu. */
+.ph-root { position: absolute; inset: 0; overflow: hidden; isolation: isolate; color: #17101f; }
 .ph-root button { text-align: left; }
 .ph-back { position: absolute; inset: 0; width: 100%; height: 100%; transition: opacity .35s; } .ph-back.clear { opacity: 0; }
 .ph-ink { position: absolute; inset: 0; transition: opacity .35s; } .ph-ink.clear { opacity: 0; } .ph-ink svg { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -59,7 +60,7 @@
 .ph-post .txt { position: absolute; top: 40px; width: 424px; min-height: 230px; padding: 26px 34px 28px 40px; background-size: 100% 100%; } .ph-post.l .txt { left: 346px; transform: rotate(1.2deg); z-index: 1; } .ph-post.r .txt { left: 18px; top: 30px; transform: rotate(-1.4deg); padding: 26px 40px 28px 34px; } .ph-post p { font-size: 40px; line-height: 1.08; } .ph-post p b { font-family: var(--num); color: var(--lip); font-size: 1.12em; letter-spacing: .01em; }
 .ph-post .at { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 32px; line-height: 1; color: #7a2350; } .ph-post .at i { width: 32px; height: 40px; flex: none; } .ph-post .at svg { width: 32px; height: 40px; display: block; } .ph-post .by { display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 30px; line-height: 1; color: #7a2350; } .ph-post .by i { width: 40px; height: 38px; flex: none; } .ph-post .by svg { width: 40px; height: 38px; display: block; }
 .ph-post.sel .shot { filter: drop-shadow(0 0 10px #fff); } .ph-post.l.sel .shot { transform: rotate(-6deg) scale(1.03); } .ph-post.r.sel .shot { transform: rotate(5deg) scale(1.03); } .ph-post .like { position: absolute; pointer-events: none; z-index: 2; }
-.glows .none { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font-size: 44px; color: #7d4a60; } .glows .empty { left: 182px; top: 320px; }
+.glows .none { position: absolute; left: 70px; right: 90px; top: 640px; text-align: center; text-wrap: balance; font-size: 44px; color: #7d4a60; } .glows .empty { left: 182px; top: 320px; }
 
 /* ---- @nolights ---- */
 .ph-app.nolights { color: #e4ebca; } .nolights .top { position: absolute; left: 40px; top: 58px; right: 170px; display: flex; align-items: center; gap: 26px; } .nolights .nm { font-family: var(--hand); font-size: 58px; line-height: 1; } .nolights .fol { display: flex; align-items: center; gap: 6px; font-size: 30px; line-height: 1; color: #a99cd6; margin-top: 2px; } .nolights .fol i, .nolights .fol svg { display: block; width: 36px; height: 36px; }
