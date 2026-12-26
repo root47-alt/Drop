@@ -52,7 +52,7 @@ export class Phone {
   add(a: App): void {
     this.apps.set(a.id, a); a.el.classList.add('ph-app', a.id); a.el.toggleAttribute('inert', a.id !== this.app); this.screen.append(a.el); const T0 = TAB[a.id], i = this.apps.size - 1;
     const b = h('button.ph-tab', { onclick: () => this.open(a.id), onpick: () => { if (this.g.input.mode === 'keys' && this.app !== a.id) this.open(a.id); }, style: { top: `${132 + i * 166}px` } }, h('i.off0', { html: svg(176, 160, tabShape(T0.c, i + 2) + grp(T0.icon(), 'translate(72 80)')) }), h('span.ph-badge.off')); this.live.do(() => { b.title = tr(P.app[a.id]); });
-    this.tabs.set(a.id, b); this.el.insertBefore(b, this.el.firstChild); b.classList.toggle('on', a.id === this.app); this.badge(a.id, this.count.get(a.id) ?? 0);
+    this.tabs.set(a.id, b); this.el.insertBefore(b, this.el.firstChild); b.classList.toggle('on', a.id === this.app); this.badge(a.id, this.count.get(a.id) ?? 0); a.hidden?.();
   }
   open(id: AppId): void {
     const a = this.apps.get(id); if (!a) return; const old = this.apps.get(this.app), was = this.app; this.app = id; if (id !== was) { this.g.snd.sfx('ui_open', { vol: 0.5 }); old?.el.toggleAttribute('inert', true); old?.hidden?.(); a.el.animate([{ transform: 'translateY(60px) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 190, easing: 'cubic-bezier(.2,1.4,.4,1)' }); this.r.kick(id > was ? 14 : -14); }
@@ -78,6 +78,7 @@ export class Phone {
   leave(): void { this.y.to = 1320; this.r.to = 12; this.dismiss(); }
   /** Lies in the middle, lit, while the two of you write. The clock on it runs. */
   aside(k = 0.66): void { this.x.to = 486; this.y.to = k > 0.7 ? -40 : 24; this.r.to = 3; this.s.to = k; this.dismiss(); this.banners = []; this.el.classList.add('aside'); }
+  set time(t: string) { this.mins = 0; this.now = -1; this.clock.textContent = t; }
   /** Lets the clock run to a later hour, in minutes from now. */
   run(mins: number): void { this.mins = mins; } private mins = 0; private now = -1;
   private tock(dt: number): void { if (this.mins <= 0) return; if (this.now < 0) { const [a, b] = this.clock.textContent!.split(':').map(Number); this.now = a * 60 + b; } const d = Math.min(this.mins, dt * 46); this.mins -= d; this.now += d; const m = Math.floor(this.now) % 1440, s = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; if (s !== this.clock.textContent) this.clock.textContent = s; }
@@ -99,7 +100,7 @@ function decorate(level: number): { back: string; front: string } {
   if (level < 1) return { back: '', front: at(glue(2), 70, 84, -18, 1.2) + at(glue(5), 838, 640, 30) };
   f += at(kiss(LIP, 1), 74, 80, -20, 1.24);
   if (level > 1) f += at(heartSticker(PINK, 2), 842, 566, 14, 0.8) + at(starSticker(WARM, 1), 236, 40, -12, 0.66); if (level > 2) { f += grp(scratched(es, true), 'translate(884 486) skewY(9) scale(.86 1.02)') + at(kiss('#ff5a92', 5), 866, 936, 62, 1.05); b += at(feeler(-1, LIP, 3), 330, 26, -34, 1.1) + at(feeler(1, LIP, 6), 520, 24, 30, 1.1); }
-  if (level > 3) { f += at(plaster(), 812, 98) + at(heartSticker('#ff7fb0', 4), 40, 700, -16, 0.62) + at(eyeSticker(2), 40, 470, -10, 0.7) + scribbles(); } if (level > 4) for (const [x, y, r, k] of [[46, 268, -20, 0.8], [852, 330, 12, 1], [44, 930, 10, 1.1], [420, 40, -4, 0.8], [622, 34, 9, 0.6]]) f += at(eyeSticker(x), x, y, r, k);
+  if (level > 3) { f += at(plaster(), 812, 98) + at(heartSticker('#ff7fb0', 4), 30, 852, -16, 0.62) + at(eyeSticker(2), 28, 470, -10, 0.7) + scribbles(); } if (level > 4) for (const [x, y, r, k] of [[30, 268, -20, 0.8], [858, 330, 12, 1], [14, 962, 10, 1.1], [420, 40, -4, 0.8], [622, 34, 9, 0.6]]) f += at(eyeSticker(x), x, y, r, k);
   return { back: b, front: f };
 }
 /** Little hearts in lipstick all along the frame. */

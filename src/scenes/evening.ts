@@ -4,6 +4,7 @@ import { clear } from '../engine/dom.ts';
 import type { Game } from '../game.ts';
 import { MAX_TRICKS, SOCKETS, apply, lights, newRun, shop, sleepless, topUp, train, type EveningPlan, type Run } from '../game/run.ts';
 import { Nav } from '../ui/nav.ts';
+import { S } from '../ui/strings.ts';
 import { P } from '../ui/strings_phone.ts';
 import { options } from './night.ts';
 import { photo, type PhotoOpt } from './photo.ts';
@@ -46,7 +47,7 @@ export async function evening(g: Game): Promise<EndingId | null> {
     onNote: (t) => { feed.note(t); phone.notify(t, () => phone.open('nolights')); }, canPay: () => r.dust >= (e.unknown?.cost ?? 0), onOffer: () => { r.dust -= e.unknown!.cost; end = e.unknown!.ending; g.snd.sfx('pay'); },
   });
   phone.add(chat); phone.add(new Glows(g, phone, live, e, face)); phone.add(feed); if (e.watt) phone.add(store(g, desk, phone, e.watt, () => plans));
-  const plans = new Plans(g, live, papers(g, day)); desk.root.append(plans.el, phone.el); live.again(); const nav = drive(g, desk, phone, chat);
+  const plans = new Plans(g, live, papers(g, day), () => g.tr(P.once)); desk.root.append(plans.el, phone.el); live.again(); const nav = drive(g, desk, phone, chat);
   g.playMusic('phone'); g.snd.ambience('evening'); void lift(g, 500); const step = (dt: number): void => { desk.step(dt); phone.step(dt); plans.step(dt); }; g.ticks.add(step); await g.wait(260); desk.cover(); phone.enter(); plans.enter(); g.snd.sfx('page', { vol: 0.5 }); g.snd.sfx('ui_open', { delay: 120 });
   void before; await g.dir.until(() => !!plans.chosen || !!end); nav.on = false;
 
@@ -56,7 +57,7 @@ export async function evening(g: Game): Promise<EndingId | null> {
   const x = await play(g, e[k], options(g)); if (k === 'write') r.stayed++; g.tally(k); if (x) return finish(g, desk, nav, step, x);
   // The sixth evening: you said no, and she keeps to it. The same paper still lies on the phone, in case you meant something else.
   if (refused) {
-    g.ui.hush(); phone.leave(); w.dusk = 0; g.snd.music(null, undefined, 1.2); await g.wait(500); await play(g, quietNight, options(g)); g.ui.hush(); chat.once(); phone.aside(0.8); phone.buzz(0.6); nav.on = true; await g.dir.until(() => !refused); nav.on = false; await g.wait(300); await g.dir.until(() => chat.calm); await g.wait(1500);
+    g.ui.hush(); phone.leave(); w.dusk = 0; g.snd.music(null, undefined, 1.2); await g.wait(500); await play(g, quietNight, options(g)); g.ui.hush(); chat.once(); phone.time = '3:04'; phone.aside(0.8); phone.buzz(0.6); nav.on = true; await g.dir.until(() => !refused); nav.on = false; await g.wait(300); await g.dir.until(() => chat.calm); await g.wait(1500);
   }
   g.ui.hush(); phone.leave(); await toBlack(g, 700); return finish(g, desk, nav, step, null);
 }
@@ -87,8 +88,8 @@ function drive(g: Game, desk: Desk, phone: Phone, chat: Chat | null): Nav {
 
 /** Only Watt's shop, for Insomnia. He is awake as well, but it costs. */
 export async function lampShop(g: Game): Promise<void> {
-  const r = g.run!, w = g.world; room(g, false); const desk = new Desk(g), phone = new Phone(g, desk.live, { level: levelOf(r.att), battery: 1 + ((r.night * 37) % 99), clock: '3:59' }); const line = evenings[[2, 5, 3][r.night % 3]].watt ?? evenings[1].watt!;
-  const plans = new Plans(g, desk.live, [{ id: 'sleep', title: P.sleep, gain: () => ({ en: '', es: '' }), why: P.sleepWhy, draw: drawSleep(), paper: { fill: '#dcd3f7', torn: 'tr', amp: 11, boil: true }, at: { x: 14, y: 470, r: -1.6, w: 806, h: 290 } }], false); const s = store(g, desk, phone, line, () => plans); phone.app = 'shop'; phone.add(s); desk.root.append(plans.el, phone.el); desk.live.again(); const nav = drive(g, desk, phone, null);
+  const r = g.run!, w = g.world; room(g, false); const desk = new Desk(g), phone = new Phone(g, desk.live, { level: levelOf(r.att), battery: 1 + ((r.night * 37) % 99), clock: '3:03' }); const line = evenings[[2, 5, 3][r.night % 3]].watt ?? evenings[1].watt!;
+  const plans = new Plans(g, desk.live, [{ id: 'sleep', title: P.sleep, gain: () => ({ en: '', es: '' }), why: P.sleepWhy, draw: drawSleep(), paper: { fill: '#dcd3f7', torn: 'tr', amp: 11, boil: true }, at: { x: 14, y: r.rules.length ? 748 : 470, r: -1.6, w: 806, h: 290 } }], () => g.tr(S.night, { n: r.night + 1 }), r.rules); const s = store(g, desk, phone, line, () => plans); phone.app = 'shop'; phone.add(s); desk.root.append(plans.el, phone.el); desk.live.again(); const nav = drive(g, desk, phone, null);
   g.playMusic('phone'); void lift(g, 400); const step = (dt: number): void => { desk.step(dt); phone.step(dt); plans.step(dt); }; g.ticks.add(step); await g.wait(160); desk.cover(); phone.enter(); plans.enter(); phone.open('shop'); await g.dir.until(() => !!plans.chosen); nav.on = false; plans.go(); phone.leave(); desk.clear(); void w; await toBlack(g, 600); finish(g, desk, nav, step, null);
 }
 
