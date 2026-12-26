@@ -1,0 +1,56 @@
+import { bulbUrl, iconUrl } from '../../art/icons.ts';
+import { items } from '../../content/index.ts';
+import type { ItemText, T } from '../../content/types.ts';
+import { h } from '../../engine/dom.ts';
+import { Spring } from '../../engine/ease.ts';
+import { tr } from '../../engine/i18n.ts';
+import type { Game } from '../../game.ts';
+import { buy, canBuy, costOf, type Ware } from '../../game/run.ts';
+import { P } from '../../ui/strings_phone.ts';
+import { CREAM, INK, LIP, MINT, PINK, WARM, dot, drift, g as grp, lined, ln, path, poly, rnd, sh, sheet, svg, uri, wob } from './draw.ts';
+import { drawn, skin, strip, type App, type Live, type Phone } from './shell.ts';
+import { kiss } from './things.ts';
+
+/** Watt's lamp shop: four things on hooks, a jar with your dust, and one thing that is not for sale. First tap: what it does. Second tap: yours. */
+interface Slot { w: Ware; el: HTMLElement; sold: boolean }
+export class Shop implements App {
+  readonly id = 'shop'; readonly el = h('div'); private slots: Slot[] = []; private sel: Slot | null = null; private card = h('div.card'); private buyB = h('button.buy', { onclick: () => this.pay() }); private jar = h('div.jar'); private level = new Spring(1, 1, 60, 0.35); private full: number; private seen = -1; private num = h('b');
+  /** `onBuy` hears about every sale, with the thing that has to fly out of the phone. */
+  constructor(readonly g: Game, readonly phone: Phone, readonly live: Live, readonly line: T, wares: Ware[], readonly onBuy: (w: Ware, from: HTMLElement) => void) {
+    this.full = Math.max(6, g.run!.dust); this.level.snap(this.fill()); this.el.append(h('div.watt', null, h('img', { src: 'art/post/shop.webp', alt: '', draggable: false })), drawn(784, 980, front(), 'front'), h('div.sign', null, 'WATT', h('small')));
+    live.do(() => { this.el.querySelector('.sign small')!.textContent = tr(P.lamps); }); this.el.append(this.relic(), this.jar, this.num, this.card, this.buyB); wares.forEach((w, i) => this.hang(w, i)); live.do(() => this.show()); this.paintJar();
+  }
+  private text(w: Ware): ItemText { return w.kind === 'bulb' ? items.bulbs[w.id] : items.tricks[w.id]; }
+  private hang(w: Ware, i: number): void {
+    const s: Slot = { w, sold: false, el: h('button.ware', { onclick: () => this.tap(s), style: { left: `${20 + i * 188}px`, top: `${492 + (i % 2) * 16}px` }, title: tr(this.text(w).name) }, h('i.hook', { html: svg(60, 80, ln([[30, 0, 7], [31, 30, 8], [20, 46, 8], [24, 62, 7], [38, 62, 6], [44, 50, 3]], INK, i + 2) + ln([[29, 2, 2], [30, 30, 2.6], [19, 46, 2.6]], '#8d84ab', i)) }), h('i.pic', { style: { backgroundImage: w.kind === 'bulb' ? bulbUrl(w.id, true, 260) : iconUrl(w.id, 260) } }), h('span.tag')) }; this.slots.push(s); this.el.append(s.el); this.live.do(() => this.price(s));
+  }
+  private price(s: Slot): void { const e = s.el.querySelector<HTMLElement>('.tag')!; if (s.sold) e.textContent = tr(P.sold); else e.replaceChildren(String(costOf(this.g.run!, s.w)), h('i', { style: { backgroundImage: iconUrl('dust', 90) } })); s.el.classList.toggle('sold', s.sold); s.el.classList.toggle('poor', !s.sold && canBuy(this.g.run!, s.w) !== 'ok'); s.el.toggleAttribute('data-go', !s.sold && canBuy(this.g.run!, s.w) === 'ok'); if (s.el.dataset.go !== undefined) s.el.dataset.go = 'ware'; skin(e, (w, hh) => tagShape(w, hh, this.slots.indexOf(s) + 1, s.sold ? '#cfc6da' : CREAM)); }
+  /** The dead bulb with the faded kiss. */
+  private relic(): HTMLElement { const b = h('button.relic', { onclick: () => { this.g.snd.sfx('ui_deny', { vol: 0.4 }); b.animate([{ transform: 'rotate(-7deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(-3deg)' }, { transform: 'none' }], { duration: 700, easing: 'ease-in-out' }); this.sel = null; this.show(true); } }, h('i.hook', { html: svg(60, 80, ln([[30, 0, 5], [31, 40, 5], [28, 78, 5]], INK, 3)) }), h('i.pic', { style: { backgroundImage: bulbUrl('warm', false, 200) } }), h('i.lip', { html: svg(120, 120, grp(kiss('#b5587e', 3), 'translate(60 60) rotate(-12) scale(.62)').replace('opacity=".94"', 'opacity=".55"')) }), h('span.tag')); this.live.do(() => { const e = b.querySelector<HTMLElement>('.tag')!; e.textContent = tr(P.notForSale); skin(e, (w, hh) => tagShape(w, hh, 9, CREAM)); }); return b; }
+  private tap(s: Slot): void { if (s.sold) { this.g.snd.sfx('ui_deny', { vol: 0.5 }); return; } if (this.sel === s) { this.pay(); return; } this.sel = s; this.g.snd.sfx(s.w.kind === 'bulb' ? 'bulb_squeak' : 'trick', { vol: 0.5 }); s.el.animate([{ transform: 'rotate(-10deg)' }, { transform: 'rotate(7deg)' }, { transform: 'rotate(-3deg)' }, { transform: 'none' }], { duration: 520, easing: 'ease-in-out' }); this.show(); }
+  /** The paper on the counter: his one line, or what the thing does. */
+  private show(relic = false): void {
+    const s = this.sel, r = this.g.run!; for (const x of this.slots) { x.el.classList.toggle('on', x === s); this.price(x); } this.card.classList.toggle('talk', !s); this.buyB.classList.toggle('off', !s || s.sold); this.buyB.toggleAttribute('data-go', false);
+    if (!s) this.card.replaceChildren(h('img', { src: 'art/av/watt.webp', alt: '', draggable: false }), h('p', null, tr(this.line)));
+    else { const x = this.text(s.w), can = canBuy(r, s.w); this.card.replaceChildren(h('b', null, tr(x.name)), h('p', null, tr(x.rule)), ...(can === 'ok' || s.sold ? [] : [h('small', null, tr(can === 'dust' ? P.poor : s.w.kind === 'trick' ? P.noPocket : P.noSocket))])); this.buyB.textContent = tr(P.buy); this.buyB.classList.toggle('poor', can !== 'ok'); if (can === 'ok') this.buyB.dataset.go = 'buy'; skin(this.buyB, (w, hh) => strip(w, hh, 5, can === 'ok' ? PINK : '#8d8499', 7)); }
+    skin(this.card, (w, hh) => sheet(w, hh, s ? 14 + this.slots.indexOf(s) : 13, { torn: s ? 'b' : '', fill: s ? CREAM : '#f1e6cf', ink: 6, amp: 7 })); this.card.animate([{ transform: 'translateY(16px) rotate(1.4deg)' }, { transform: 'none' }], { duration: 170, easing: 'cubic-bezier(.2,1.6,.4,1)' }); if (relic) this.card.animate([{ transform: 'rotate(-1.4deg)' }, { transform: 'rotate(1.2deg)' }, { transform: 'none' }], { duration: 260 });
+  }
+  private pay(): void {
+    const s = this.sel; if (!s || s.sold) return; const r = this.g.run!; if (canBuy(r, s.w) !== 'ok') { this.g.snd.sfx('ui_deny'); this.buyB.animate([{ transform: 'translateX(-9px)' }, { transform: 'translateX(9px)' }, { transform: 'none' }], { duration: 170 }); this.jar.animate([{ transform: 'rotate(-5deg)' }, { transform: 'rotate(5deg)' }, { transform: 'none' }], { duration: 240 }); return; }
+    buy(r, s.w); this.g.tally('bought'); this.g.snd.sfx('pay'); this.level.to = this.fill(); const pic = s.el.querySelector<HTMLElement>('.pic')!; this.onBuy(s.w, pic); if (s.w.kind === 'bulb' && s.w.id === 'warm') pic.animate([{ transform: 'translateY(-160px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, delay: 260, easing: 'cubic-bezier(.2,1.5,.4,1)', fill: 'backwards' }); else s.sold = true; this.show();
+  }
+  private fill(): number { const d = this.g.run!.dust; return d <= 0 ? 0 : 0.12 + 0.88 * Math.min(1, d / this.full); }
+  /** The dust in the jar settles after every sale. */
+  private paintJar(): void { const y = 158 - 104 * Math.max(0, this.level.x), top: [number, number][] = Array.from({ length: 9 }, (_, i) => [22 + i * 13.6, y + 4 * drift(i * 0.7, 3) + (i % 2 ? 3 : -3) * this.level.v * 0.6]); const n = this.level.x > 0.02; this.jar.innerHTML = svg(156, 190, sh([[20, 40], [134, 38], [142, 66], [140, 168], [18, 170], [14, 66]], '#cfe4f0', true, 'opacity=".42"') + (n ? path(poly([...top, [132, 160], [24, 162]]), '#cfe7a0') + [0, 1, 2, 3, 4, 5].map((i) => { const yy = y + 12 + rnd(i, 2) * Math.max(4, 146 - y); return grp(sh([[0, -9], [2, -2], [9, 0], [2, 2], [0, 9], [-2, 2], [-9, 0], [-2, -2]], i % 2 ? '#fff' : '#9fd05a', false), `translate(${34 + i * 17} ${yy.toFixed(1)})`); }).join('') : '') + lined([[20, 42], [16, 66], [18, 168], [78, 176], [138, 168], [142, 64], [134, 40]], 'none', 8, 4) + lined([[24, 16], [130, 12], [134, 38], [20, 42]], '#7a55c7', 7, 6, { smooth: false }) + ln([[30, 66, 3], [28, 100, 8], [32, 128, 3]], '#fff', 2)); this.num.textContent = String(this.g.run?.dust ?? 0); }
+  step(dt: number): void { this.level.step(dt); const k = Math.round(this.level.x * 200); if (k !== this.seen) { this.seen = k; this.paintJar(); } }
+  shown(): void { this.g.snd.sfx('shop', { vol: 0.7 }); this.show(); }
+  get first(): HTMLElement { return this.slots[0].el; }
+}
+/** A price tag: cut corners on one side, a hole, a bit of string. */
+const tagShape = (w: number, hh: number, seed: number, c: string): string => { const p: [number, number][] = [[6, 10], [w - 24 + 3 * wob(1, seed), 7], [w - 7, 20], [w - 8, hh - 24], [w - 24, hh - 9], [8, hh - 8]]; return path(poly(p.map(([x, y]) => [x + 4, y + 7])), INK, 'opacity=".5"') + lined(p, c, 5, seed, { smooth: false }); };
+/** The awning, the counter with its planks, the rail for the hooks. */
+function front(): string {
+  let s = ''; const n = 9, w = 784 / n; for (let i = 0; i < n; i++) { const x = i * w, c = i % 2 ? '#fff0c9' : '#7a55c7'; const p: [number, number][] = [[x, 34], [x + w, 34], [x + w + 1, 118], [x + w * 0.76, 142 + 5 * wob(i, 2)], [x + w * 0.5, 150 + 4 * wob(i, 3)], [x + w * 0.24, 142 + 4 * wob(i, 4)], [x - 1, 118]]; s += sh(p.map(([a, b]) => [a + 3, b + 11] as [number, number]), INK, false, 'opacity=".45"') + sh(p, c, false) + ln([[x, 36, 4], [x + 1, 116, 6]], INK, i, 0.6, 3) + ln([[x, 118, 5], [x + w * 0.24, 143, 7], [x + w * 0.5, 151, 7], [x + w * 0.76, 143, 7], [x + w, 118, 5]], INK, i + 3); }
+  s += sh([[-10, 474], [300, 466], [800, 476], [800, 1000], [-10, 1000]], '#5b3a52') + sh([[-10, 474], [300, 466], [800, 476], [800, 502], [-10, 500]], '#a8738a', false) + ln([[-10, 470, 9], [300, 463, 12], [560, 468, 8], [800, 472, 11]], INK, 4) + ln([[-10, 502, 5], [380, 498, 8], [800, 504, 5]], INK, 6); for (const [x, y0] of [[196, 506], [398, 510], [596, 506]]) s += ln([[x, y0, 4], [x + 6, 700, 6], [x - 2, 990, 5]], '#3c2338', x); for (let i = 0; i < 12; i++) { const x = rnd(i, 3) * 760, y = 530 + rnd(i, 4) * 420; s += ln([[x, y, 1], [x + 14, y + 40, 4], [x + 6, y + 90, 1]], i % 2 ? '#472b41' : '#74506a', i); } return s;
+}
+export { LIP, MINT, WARM, uri };

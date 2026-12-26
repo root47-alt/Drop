@@ -1,0 +1,51 @@
+import { bulbUrl, iconUrl } from '../../art/icons.ts';
+import type { T } from '../../content/types.ts';
+import { h } from '../../engine/dom.ts';
+import { tr } from '../../engine/i18n.ts';
+import type { Game } from '../../game.ts';
+import { MAX_TRICKS, SOCKETS, lights } from '../../game/run.ts';
+import { P } from '../../ui/strings_phone.ts';
+import { INK, PINK, dot, g as grp, lined, ln, pen, ring, path, sh, sheet, svg, tape, wob, type Sheet } from './draw.ts';
+import { blotch, box, skin, type Live } from './shell.ts';
+
+/** Beside the phone: what you have, and the one decision of the evening on torn papers. The first tap lifts a paper, the second one means it. */
+export interface Plan { id: string; title: T; /** What you get. */ gain: () => T; /** What it does to the two of you. */ why: T; warn?: T | null; draw: string; paper: Sheet; at: { x: number; y: number; r: number; w: number; h: number }; /** The drawing sits left or right. */ left?: boolean }
+export class Plans {
+  readonly el = h('div.ph-side'); private bulbs: HTMLElement[] = []; private dust = h('div.ph-dust', null, h('i', { style: { backgroundImage: iconUrl('dust', 140) } }), h('b')); private pockets = h('div.ph-pockets'); private string = h('div.ph-string'); private papers = new Map<string, HTMLElement>(); private armed = ''; private at = 0; private lead = h('div.ph-lead', null, h('span')); chosen = ''; private time = 0;
+  constructor(readonly g: Game, live: Live, readonly plans: Plan[], once = true) {
+    this.string.innerHTML = svg(850, 150, cord()); for (let i = 0; i < SOCKETS; i++) { const [x, y] = socket(i), b = h('i.bulb', { style: { left: `${x - 46}px`, top: `${y - 6}px` } }, h('i.glow'), h('i.pic')); if (!i) b.append(h('i.shade', { html: svg(110, 70, SHADE) })); this.bulbs.push(b); this.string.append(b); }
+    this.el.append(this.string, this.dust, this.pockets); if (once) { this.el.append(this.lead); live.do(() => { this.lead.firstElementChild!.textContent = tr(P.once); skin(this.lead, (w, hh) => tape(w, hh, 4, '#ff9cc4', 'dots')); }); } for (const p of plans) this.paper(p, live); this.refresh(true);
+  }
+  private paper(p: Plan, live: Live): void {
+    const { x, y, r, w, h: hh } = p.at, b = h('button.ph-plan', { onclick: () => this.tap(p), onpick: () => { if (this.armed && this.armed !== p.id) this.arm(''); }, 'data-go': p.id, style: { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${hh}px` } }, h('div.skin', { html: svg(w, hh, sheet(w, hh, p.id.length * 3 + 5, p.paper)) }), h('div.mark', { html: svg(w, hh, MARK(w, hh)) }), h('div.pic', { html: svg(300, 260, grp(p.draw, 'translate(150 130)')) }), h('div.tx', null, h('div.t'), h('div.e'), h('div.y')), h('div.go', null, h('span'))); b.style.setProperty('--r', `${r}deg`); if (p.left) b.classList.add('left'); this.papers.set(p.id, b); this.el.append(b);
+    live.do(() => { b.querySelector('.t')!.textContent = tr(p.title); b.querySelector('.y')!.textContent = tr(p.warn ?? p.why); this.gains(); const go = b.querySelector<HTMLElement>('.go')!; go.firstElementChild!.textContent = tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more); }); b.querySelector('.y')!.classList.toggle('warn', !!p.warn);
+  }
+  private gains(): void { for (const p of this.plans) { const e = this.papers.get(p.id)?.querySelector('.e'); if (e) e.textContent = tr(p.gain()); } }
+  private tap(p: Plan): void { if (this.chosen) return; const now = performance.now(); if (this.armed !== p.id) { this.arm(p.id); this.at = now; return; } if (now - this.at < 260 && !this.g.ui.fast) return; this.chosen = p.id; this.g.snd.sfx('stamp'); }
+  /** One paper is in your hand, the others step back. */
+  arm(id: string): void { this.armed = id; this.time = 0; if (id) this.g.snd.sfx('page'); for (const [k, b] of this.papers) { const on = k === id; b.classList.toggle('armed', on); b.classList.toggle('dim', !!id && !on); b.toggleAttribute('data-go', !id || on); if (!id || on) b.dataset.go = k; if (on) { const s = b.querySelector<HTMLElement>('.go span')!; s.textContent = tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more); skin(b.querySelector<HTMLElement>('.go')!, (w, hh) => GO(w, hh)); } } }
+  get holding(): boolean { return !!this.armed; }
+  step(dt: number): void { if (this.armed && !this.chosen && (this.time += dt) > 9) this.arm(''); }
+  /** Copies lights, dust and tricks from the run. */
+  refresh(quiet = false): void {
+    const r = this.g.run!; this.bulbs.forEach((b, i) => { const s = r.bulbs[i], was = b.dataset.k ?? '', k = s ? `${s.kind}${s.on ? 1 : 0}` : ''; if (k === was && !quiet) return; b.dataset.k = k; b.classList.toggle('on', !!s?.on); b.classList.toggle('none', !s); b.querySelector<HTMLElement>('.pic')!.style.backgroundImage = s ? bulbUrl(s.kind, s.on, 200) : ''; b.style.setProperty('--c', s ? HUE[s.kind] : '#000'); if (!quiet && s?.on) b.animate([{ transform: 'rotate(-26deg) scale(1.5)' }, { transform: 'rotate(18deg) scale(1.12)' }, { transform: 'rotate(-8deg)' }, { transform: 'none' }], { duration: 700, easing: 'ease-out' }); });
+    const n = this.dust.lastElementChild!; if (n.textContent !== String(r.dust)) { n.textContent = String(r.dust); if (!quiet) this.dust.animate([{ transform: 'scale(1.35) rotate(-6deg)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,1.7,.4,1)' }); } const had = this.pockets.childElementCount ? this.pockets.querySelectorAll('.has').length : -1;
+    this.pockets.replaceChildren(...Array.from({ length: MAX_TRICKS }, (_, i) => { const t = r.tricks[i]; return h(`i${t ? '.has' : ''}`, { html: svg(84, 84, t ? blotch(42, 38, i + 2, '#fff6e4') : ln(ring(42, 42, 33, 33, 5, i + 2, 6.8), '#8d7bb5', i, 0.8)) }, t ? h('i.pic', { style: { backgroundImage: iconUrl(t, 140) } }) : null); })); if (!quiet && had >= 0 && r.tricks.length > had) this.pockets.children[r.tricks.length - 1]?.animate([{ transform: 'scale(1.7) rotate(18deg)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,1.7,.4,1)' }); this.gains();
+  }
+  /** Where a bought thing lands. */
+  target(kind: 'bulb' | 'trick', i: number): HTMLElement { return kind === 'bulb' ? this.bulbs[i] : (this.pockets.children[i] as HTMLElement); }
+  get count(): number { return lights(this.g.run!); }
+  /** The chosen paper goes into your pocket, the rest falls off the desk. */
+  go(): void { const i0 = [...this.papers.keys()].indexOf(this.chosen); [...this.papers.values()].forEach((b, i) => { b.inert = true; const c = getComputedStyle(b).transform, m = c === 'none' ? '' : c; if (i === i0) b.animate([{ transform: m || 'none' }, { transform: `${m} scale(1.12) rotate(-3deg)`, offset: 0.35 }, { transform: `${m} translate(-420px, 500px) rotate(-26deg) scale(.5)`, opacity: 0 }], { duration: 620, easing: 'ease-in', fill: 'forwards' }); else b.animate([{ transform: m || 'none' }, { transform: `${m} translate(${wob(i, 4) * 160 + 120}px, 1000px) rotate(${wob(i, 7) * 40}deg)` }], { duration: 480 + i * 60, easing: 'ease-in', fill: 'forwards' }); }); for (const e of [this.string, this.dust, this.pockets, this.lead]) e.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-260px)', opacity: 1 }], { duration: 380, easing: 'ease-in', fill: 'forwards' }); }
+  enter(): void { [...this.papers.values()].forEach((b, i) => b.animate([{ transform: `translate(${900 + i * 60}px, ${60 - i * 40}px) rotate(${14 - i * 9}deg)` }, { transform: `rotate(${this.plans[i].at.r}deg)` }], { duration: 420, delay: 120 + i * 90, easing: 'cubic-bezier(.2,1.25,.4,1)', fill: 'backwards' })); for (const [i, e] of [this.string, this.lead, this.dust, this.pockets].entries()) e.animate([{ transform: 'translateY(-280px)' }, { transform: 'none' }], { duration: 420, delay: i * 50, easing: 'cubic-bezier(.2,1.4,.4,1)', fill: 'backwards' }); }
+  first(): HTMLElement | undefined { return this.papers.get(this.plans[0].id); }
+}
+const HUE = { warm: '#ffb35c', rose: '#ff5c99', mint: '#73ffad', violet: '#9e73ff', night: '#5999ff', gold: '#ffbd1a', moon: '#ccdbff' } as const;
+const socket = (i: number): [number, number] => [58 + i * 105, 22 + 20 * Math.sin(((i + 0.5) / SOCKETS) * 3.1416) + (i % 2 ? 7 : 0)];
+/** The same string that hangs over the table, laid out straight. */
+function cord(): string { const p = Array.from({ length: SOCKETS }, (_, i) => socket(i)); let s = ln([[-20, 4, 6], ...p.map(([x, y], i) => [x, y, 6 + (i % 3)] as [number, number, number]), [870, 0, 6]], INK, 3) + ln([[-20, 1, 1.4], ...p.map(([x, y]) => [x, y - 3, 1.8] as [number, number, number]), [870, -3, 1.2]], '#6a4aa0', 3); p.forEach(([x, y], i) => { s += lined([[x - 15, y - 3], [x + 14, y - 4], [x + 17, y + 23], [x - 17, y + 24]], '#2b2440', 6, i + 2, { smooth: false }); }); return s; }
+const SHADE = lined([[34, 6], [78, 5], [104, 56], [8, 58]], '#f0709f', 7, 3, { smooth: false }) + sh([[36, 9], [50, 9], [36, 54], [14, 54]], '#ff9dc0', false) + [18, 38, 58, 78, 96].map((x, i) => ln([[x, 57, 3], [x + 1, 68, 4]], '#ffd0e0', i, 0.5, 2)).join('');
+/** A pink scribble around the paper you hold. */
+const MARK = (w: number, hh: number): string => path(pen(ring(w / 2, hh / 2, w * 0.515, hh * 0.56, 15, 4, 12.2, -2.2), 3, 1.4), PINK) + dot(0, 0, 0.1);
+const GO = (w: number, hh: number): string => { const p: [number, number][] = [[10, 16], [w * 0.4, 8], [w - 16, 12], [w - 8, hh * 0.5], [w - 18, hh - 14], [w * 0.5, hh - 9], [14, hh - 12], [6, hh * 0.45]]; return sh(p.map(([x, y]) => [x + 5, y + 7] as [number, number]), INK) + lined(p, PINK, 6, 4); };
+export { box };

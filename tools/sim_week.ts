@@ -26,7 +26,7 @@ for (const bot of ['blind', 'casual', 'reason', 'notes', 'logic'] as Bot[]) {
         }
         if (!dead) break; t.dark++; died++;
       }
-      R.apply(run, { att: rng.pick([1, 1, 0, -1]) }); R.spendEvening(run, bot === 'blind' ? rng.pick(['write', 'visit', 'fix']) : R.lights(run) < 6 || run.stayed >= 2 ? 'fix' : rng.pick(['write', 'visit']));
+      R.topUp(run, n + 1); R.apply(run, { att: rng.pick([1, 1, 0, -1]) }); R.spendEvening(run, bot === 'blind' ? rng.pick(['write', 'visit', 'fix']) : R.lights(run) < 6 || run.stayed >= 2 ? 'fix' : rng.pick(['write', 'visit']));
       if (n >= 2) for (let k = 0; k < 4; k++) { const w = R.shop(run)[bot === 'casual' || bot === 'blind' || R.lights(run) < 6 ? 0 : rng.int(4)]; if (R.canBuy(run, w) === 'ok') R.buy(run, w); }
       const e = R.early(run); if (e) { ends[e] = (ends[e] ?? 0) + 1; over = true; }
     }

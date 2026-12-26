@@ -23,7 +23,7 @@ export interface Run {
   tricks: TrickId[]; rules: RuleId[];
   reader: ReaderState; acting: Part[];
   /** The part she trained today, for @nolights. */
-  practised: Part;
+  practised: Part; /** The night she has trained for. */ trained?: number;
   asked: string[]; dared: string[];
   /** The mouths you drew on nights 3 and 7. */
   mouth3: Drawn | null; mouth7: Drawn | null;
@@ -96,9 +96,11 @@ function endlessPlan(r: Run, hand: number): HandPlan { const n = r.night; return
 export const CLIMB = { base: 2, every: 2, price: 2 };
 export const costOf = (r: Run, w: Ware): number => w.cost + (r.endless ? Math.floor((r.night - 1) / CLIMB.price) : 0);
 
+/** Screws in warm bulbs until night `n` can begin. The evening does it for the coming night before you choose anything: every bulb you add there is then a real gain. */
+export function topUp(r: Run, n = r.night): number { let added = 0; if (!r.endless) while (lights(r) < Math.min(SOCKETS, MIN_LIGHTS[n] + (n === r.night ? r.retry : 0))) { if (!addBulb(r)) break; added++; } return added; }
 /** Call once when a night begins. Tops the lights up to what the night needs. */
 export function startNight(r: Run): { added: number } {
-  r.hand = 0; let added = 0; if (!r.endless) while (lights(r) < Math.min(SOCKETS, MIN_LIGHTS[r.night] + r.retry)) { if (!addBulb(r)) break; added++; }
+  r.hand = 0; const added = topUp(r);
   r.acting = rehearsedToday(r, r.night === 1 && !r.endless ? 0 : actingFor(glare(r), hiddenBy(r))); return { added };
 }
 /** Who acts in the first bright hand: the part she trained today, then others by chance. @nolights is always right about this. */
@@ -198,5 +200,7 @@ export const ruleDue = (r: Run): boolean => r.endless || r.night === 3 || r.nigh
 export function addRule(r: Run, id: RuleId): RuleId | null { r.rules.push(id); return r.endless && r.rules.length > MAX_RULES ? r.rules.shift()! : null; }
 const hiding = (x: RuleId): boolean => x === 'mask' || x === 'hat' || x === 'blanket';
 
-/** After the last hand: the day turns, and she picks what to train. */
-export function nextNight(r: Run): void { r.night++; r.hand = 0; r.retry = 0; if (!r.endless) r.rules = []; else if (r.night % 2) meter(r, 'wings', 1); r.practised = roll(r, (g) => g.pick(LIVE)); }
+/** She picks what to train for the coming night. The evening asks first, because @nolights writes about it; asking again changes nothing. */
+export function train(r: Run): Part { if (r.trained !== r.night + 1) { r.practised = roll(r, (g) => g.pick(LIVE)); r.trained = r.night + 1; } return r.practised; }
+/** After the last hand: the day turns. */
+export function nextNight(r: Run): void { train(r); r.night++; r.hand = 0; r.retry = 0; if (!r.endless) r.rules = []; else if (r.night % 2) meter(r, 'wings', 1); }

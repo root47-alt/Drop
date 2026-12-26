@@ -1,0 +1,87 @@
+import type { EveningScript, Post, T } from '../../content/types.ts';
+import { h } from '../../engine/dom.ts';
+import { damp } from '../../engine/ease.ts';
+import { tr } from '../../engine/i18n.ts';
+import type { Game } from '../../game.ts';
+import type { Part } from '../../game/talk.ts';
+import { scroller } from '../../ui/nav.ts';
+import { P } from '../../ui/strings_phone.ts';
+import { BLUSH, CREAM, INK, LIP, MINT, PINK, WARM, blobPts, dot, g as grp, heartPts, lined, ln, path, pen, poly, ring, rnd, sh, sheet, svg, tape, uri, wob } from './draw.ts';
+import { drawn, loud, skin, type App, type Live, type Phone } from './shell.ts';
+import { feeler, heart, kiss, starSticker } from './things.ts';
+
+/** Her two accounts. The loud one is a wall of stickers, the quiet one is a page in the dark that opens line by line. */
+const picture = (name: string): HTMLImageElement => h('img', { src: `art/post/${name}.webp`, alt: '', draggable: false });
+const place = (live: Live, at: T): HTMLElement => { const e = h('div.at', null, h('i', { html: svg(40, 48, lined([[20, 44], [6, 22], [8, 8], [20, 3], [33, 9], [34, 22]], PINK, 5, 3) + dot(20, 18, 5, CREAM)) }), h('span')); live.do(() => { e.lastElementChild!.textContent = tr(at); }); return e; };
+
+// ---------------------------------------------------------------- @lumi.glows
+export class Glows implements App {
+  readonly id = 'glows'; readonly el = h('div'); private likes = 0;
+  constructor(readonly g: Game, readonly phone: Phone, live: Live, e: EveningScript, face: HTMLCanvasElement) {
+    this.el.style.backgroundImage = rays(e.day > 5); const pic = document.createElement('canvas'); pic.width = pic.height = 200; pic.getContext('2d')!.drawImage(face, 0, 0, 200, 200);
+    this.el.append(h('div.top', null, h('div.me', null, pic, h('i', { html: svg(170, 170, ringOf(e.day > 5)) })), h('div.nm', null, 'lumi.glows'), e.day > 5 ? null : drawn(784, 190, sparkles(), 'spark')));
+    // The sixth evening: she has nothing to announce. The wall is still pink, and there is nobody on it.
+    if (e.day > 5) { const n = h('div.none'); live.do(() => { n.textContent = tr(e.glows[0].t); }); this.el.append(n, drawn(420, 300, grp(ln([[40, 40, 3], [180, 46, 6], [372, 34, 3]], '#c98fab', 2) + ln([[60, 250, 2], [220, 256, 5], [350, 244, 2]], '#c98fab', 3) + grp(kiss('#e7a5c0', 4), 'translate(210 150) rotate(-10) scale(1.7)')), 'empty')); return; }
+    e.glows.forEach((p, i) => this.post(p, i, `d${e.day}${'ab'[i]}`, live));
+  }
+  private post(p: Post, i: number, pic: string, live: Live): void {
+    const like = h('span'), say = h('p'), b = h('button.ph-post', { onclick: () => this.like(b, i) }, h('div.shot', { html: svg(350, 372, sheet(350, 372, i + 31, { torn: '', fill: '#fffaf2', ink: 7, amp: 5 })) }, picture(pic), h('i.tape', { html: svg(170, 52, tape(170, 52, i + 3, i ? '#ffd873' : '#ff9cc4', i ? 'bars' : 'dots')) })), h('div.txt', null, say, p.at ? place(live, p.at) : null, h('div.by', null, h('i', { html: svg(60, 56, grp(heart(LIP, 3, 9), 'translate(30 28) scale(.56)')) }), like))); b.classList.add(i % 2 ? 'r' : 'l'); this.el.append(b);
+    live.do(() => { say.replaceChildren(...loud(tr(p.t))); like.textContent = tr(P.liked); skin(b.querySelector<HTMLElement>('.txt')!, (w, hh) => sheet(w, hh, i + 41, { torn: i ? 'l' : 'r', fill: '#fff6e4', ink: 5, amp: 7, shadow: 0.7 })); });
+  }
+  /** Hearts by nobody. She adds one herself, at once. */
+  private like(b: HTMLElement, i: number): void {
+    const s = drawn(120, 120, grp(kiss(LIP, ++this.likes), 'translate(60 60) scale(.92)'), 'like'); s.style.left = `${(i ? 420 : 40) + rnd(this.likes, 2) * 200}px`; s.style.top = `${30 + rnd(this.likes, 5) * 200}px`; const r = wob(this.likes, 8) * 30; s.style.transform = `rotate(${r}deg)`; b.append(s); s.animate([{ transform: `rotate(${r - 20}deg) scale(2.2)`, opacity: 0 }, { transform: `rotate(${r}deg) scale(.9)`, opacity: 1, offset: 0.6 }, { transform: `rotate(${r}deg)` }], { duration: 230 }); this.g.snd.sfx('bulb_kiss', { vol: 0.5, rate: 1 + this.likes * 0.03 }); if (b.querySelectorAll('.like').length > 6) b.querySelector('.like')!.remove();
+  }
+}
+const ringOf = (soft: boolean): string => path(poly(blobPts(85, 85, 80, 3, 14, 0.03)) + poly([...blobPts(85, 85, 66, 5, 12, 0.03)].reverse()), INK, 'fill-rule="evenodd"') + path(poly(blobPts(85, 85, 75, 3, 14, 0.03)) + poly([...blobPts(85, 85, 66, 5, 12, 0.03)].reverse()), soft ? '#e7a5c0' : WARM, 'fill-rule="evenodd"');
+const sparkles = (): string => grp(starSticker(WARM, 1), 'translate(706 132) rotate(14) scale(.7)') + [[640, 40, 1], [560, 168, 0.6], [196, 28, 0.7], [742, 40, 0.5]].map(([x, y, k], i) => grp(sh([[0, -26], [5, -5], [24, 0], [5, 5], [0, 26], [-5, 5], [-24, 0], [-5, -5]], i % 2 ? '#fff' : WARM, false), `translate(${x} ${y}) scale(${k})`)).join('') + grp(heart('#fff', 2, 9), 'translate(604 128) rotate(-16) scale(.5)');
+/** Pink on pink, straight out of a magazine for lamps. */
+function rays(soft: boolean): string { const a = soft ? '#f3bdd1' : '#ff4f95', b = soft ? '#eeb0c8' : '#ff78ae'; let s = sh([[0, 0], [784, 0], [784, 980], [0, 980]], a, false); for (let i = 0; i < 15; i++) { const t = (i / 15) * 6.283 + 0.1 * wob(i, 2), u = t + 0.2 + 0.05 * wob(i, 5); s += path(`M392 420L${(392 + Math.cos(t) * 1100).toFixed(0)} ${(420 + Math.sin(t) * 1100).toFixed(0)}L${(392 + Math.cos(u) * 1100).toFixed(0)} ${(420 + Math.sin(u) * 1100).toFixed(0)}Z`, b); } if (!soft) for (let i = 0; i < 8; i++) s += grp(path(pen([...heartPts, heartPts[0]].map((p) => [p[0], p[1], 9] as const), i, 0.8), '#ffb0cf'), `translate(${(60 + rnd(i, 3) * 670).toFixed(0)} ${(250 + i * 86).toFixed(0)}) rotate(${(wob(i, 4) * 40).toFixed(0)}) scale(${(0.4 + rnd(i, 6) * 0.5).toFixed(2)})`); return uri(784, 980, s); }
+
+// ---------------------------------------------------------------- @nolights
+interface Shut { trust: number; post: Post; el: HTMLElement; open: boolean }
+export class NoLights implements App {
+  readonly id = 'nolights'; readonly el = h('div'); private list = h('div.ph-notes.hit'); private inner = h('div.in'); private shuts: Shut[] = []; private writing: { cs: HTMLElement[]; n: number; at: number } | null = null; private chain = h('div.ph-chain'); private ready = 0; private goal: number | null = null;
+  constructor(readonly g: Game, readonly phone: Phone, readonly live: Live, readonly e: EveningScript, readonly part: Part, readonly trust: () => number) {
+    const fol = h('span'); live.do(() => { fol.textContent = tr(P.follower); }); this.el.append(drawn(784, 980, dark()), h('div.top', null, h('div.nm', null, '@nolights'), h('div.fol', null, h('i', { html: svg(44, 44, grp(ln([[-14, 16, 3], [-10, 2, 6], [0, -2, 6], [10, 2, 6], [14, 16, 3]], MINT, 2) + dot(0, -12, 8, MINT, 2), 'translate(22 22)')) }), fol)), this.chain, this.list); this.list.append(this.inner); scroller(g, this.list);
+    e.nolights.forEach((p, i) => this.post(p, e.day === 3 && i === 1 ? 'd3c' : e.day === 6 && i === 2 ? 'd6a' : '')); if (e.practised) this.post(e.practised[part as 'eyes'], '', part); for (const s of e.secret ?? []) this.shut(s.trust, s.post); this.draw();
+  }
+  private post(p: Post, pic = '', part?: Part, top = false): HTMLElement {
+    const say = h('p'), el = h('div.ph-line', null, part ? h('i.part', { html: svg(150, 150, grp(PRACTICE[part as 'eyes'](), 'translate(75 75)')) }) : null, h('div.tx', null, say, p.at ? h('small') : null, pic ? h('div.pic', { html: svg(250, 250, path(poly([[0, 0], [250, 0], [250, 250], [0, 250]]) + poly([[14, 16], [16, 232], [234, 236], [238, 12]]), '#0a0812', 'fill-rule="evenodd"') + ln([[15, 16, 3], [238, 12, 4], [238, 12, 4], [234, 236, 3], [234, 236, 3], [16, 232, 4], [16, 232, 4], [15, 16, 3]], MINT, 3, 0.8, 1)) }, picture(pic)) : null)); live2(this.live, () => { say.textContent = tr(p.t); const at = el.querySelector('small'); if (at && p.at) at.textContent = `@ ${tr(p.at)}`; });
+    if (top) this.inner.prepend(el); else this.inner.append(el); return el;
+  }
+  /** What she says about you while you chat ends up here as well. */
+  note(t: T): void { const el = this.post({ t: { en: t.en.replace(/^@nolights:\s*/, ''), es: t.es.replace(/^@nolights:\s*/, '') } }, '', undefined, true); el.classList.add('new'); if (this.phone.app !== 'nolights') this.phone.badge('nolights', ++this.ready); }
+  private shut(trust: number, post: Post): void { const el = h('button.ph-shut', null, h('i.lock'), h('div.bar'), h('small')); const s: Shut = { trust, post, el, open: false }; el.addEventListener('click', () => this.tap(s)); this.shuts.push(s); this.inner.append(el); this.live.do(() => this.paint(s)); }
+  private paint(s: Shut): void { if (s.open) return; const can = this.trust() >= s.trust; s.el.classList.toggle('can', can); s.el.toggleAttribute('data-go', can); if (can) s.el.dataset.go = 'open'; const bar = s.el.querySelector<HTMLElement>('.bar')!; bar.innerHTML = svg(560, 96, scribble(s.trust * 7 + this.shuts.indexOf(s), can ? '#4d3f86' : '#2c2450')); s.el.querySelector('.lock')!.innerHTML = svg(110, 120, padlock(false, can ? WARM : '#7d74a6')); s.el.querySelector('small')!.textContent = tr(can ? P.open : P.shut); }
+  /** Six links. One breaks for every step of trust. */
+  private draw(): void { const n = this.trust(); let s = ''; for (let i = 0; i < 6; i++) { const free = n >= i + 1, half = !free && n > i; s += grp(free ? link(i, MINT, true) : link(i, half ? '#b3aad8' : '#5d5488', false), `translate(${36 + i * 62} ${free ? 36 : 28})`); } this.chain.innerHTML = svg(390, 74, s); const k = this.shuts.filter((x) => !x.open && this.trust() >= x.trust).length; for (const x of this.shuts) this.paint(x); if (this.phone.app !== 'nolights') this.phone.badge('nolights', (this.ready = Math.max(this.ready, this.e.nolights.length + (this.e.practised ? 1 : 0) + k))); }
+  refresh(): void { this.draw(); }
+  shown(): void { this.ready = 0; for (const [i, e] of [...this.inner.children].entries()) e.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 60 + i * 90, fill: 'backwards' }); }
+  private tap(s: Shut): void {
+    if (s.open) return; if (this.trust() < s.trust) { this.g.snd.sfx('ui_deny', { vol: 0.6 }); s.el.animate([{ transform: 'translateX(-7px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-4px)' }, { transform: 'none' }], { duration: 200 }); return; }
+    // The lock gives way, the scribble is wiped off, and the line writes itself.
+    s.open = true; this.g.snd.sfx('bulb_squeak', { vol: 0.5, rate: 1.3 }); this.g.snd.sfx('scratch', { delay: 260, vol: 0.5 }); this.phone.r.kick(5); const lock = s.el.querySelector<HTMLElement>('.lock')!, bar = s.el.querySelector<HTMLElement>('.bar')!; lock.innerHTML = svg(110, 120, padlock(true, WARM)); lock.animate([{ transform: 'rotate(-14deg) scale(1.3)' }, { transform: 'rotate(8deg) scale(1.1)', offset: 0.4 }, { transform: 'translateY(160px) rotate(60deg)', opacity: 0 }], { duration: 620, easing: 'ease-in', fill: 'forwards' }); bar.animate([{ clipPath: 'inset(-10px -10px -10px 0)' }, { clipPath: 'inset(-10px -10px -10px 100%)' }], { duration: 520, delay: 160, easing: 'ease-in-out', fill: 'forwards' });
+    const e = this.post(s.post); s.el.after(e); e.classList.add('told'); s.el.inert = true; const p = e.querySelector('p')!; const cs = [...tr(s.post.t)].map((c) => h('span', null, c)); p.replaceChildren(...cs); for (const c of cs) c.style.opacity = '0'; this.writing = { cs, n: 0, at: -0.45 }; this.goal = Math.max(0, e.offsetTop + e.offsetHeight - this.list.clientHeight + 40); s.el.classList.add('gone'); if (this.g.input.mode === 'keys') this.g.navs.at(-1)?.focus(this.list, true);
+  }
+  step(dt: number): void {
+    const w = this.writing; if (w) { w.at += dt * (this.g.ui.fast ? 20 : 1); while (w.n < w.cs.length && w.at > 0) { w.cs[w.n++].style.opacity = '1'; w.at -= 0.034; } if (w.n >= w.cs.length) this.writing = null; }
+    if (this.goal !== null) { this.list.scrollTop = damp(this.list.scrollTop, this.goal, 0.08, dt); if (Math.abs(this.list.scrollTop - this.goal) < 2) this.goal = null; }
+  }
+  hurry(): boolean { const w = this.writing; if (!w) return false; for (; w.n < w.cs.length; w.n++) w.cs[w.n].style.opacity = '1'; this.writing = null; return true; }
+  get first(): HTMLElement { return this.shuts.find((s) => !s.open && this.trust() >= s.trust)?.el ?? this.list; }
+}
+const live2 = (l: Live, f: () => void): void => l.do(f);
+/** Night, seen from a tree. */
+function dark(): string { let s = sh([[0, 0], [784, 0], [784, 980], [0, 980]], '#0c0916', false); for (let i = 0; i < 26; i++) s += dot(rnd(i, 1) * 784, rnd(i, 2) * 980, 1.6 + rnd(i, 3) * 2.4, i % 5 ? '#4a4170' : MINT, i); s += ln([[800, 190, 26], [700, 214, 18], [600, 196, 11], [520, 214, 5]], '#1a1430', 2) + ln([[690, 210, 9], [650, 250, 6], [640, 290, 2]], '#1a1430', 3) + [[590, 178], [552, 226], [628, 262], [664, 176], [520, 200]].map(([x, y], i) => sh([[x, y - 15], [x + 13, y], [x, y + 16], [x - 10, y]], i % 2 ? '#241c42' : '#1f1838')).join(''); return s; }
+const padlock = (open: boolean, c: string): string => ln(open ? [[34, 56, 9], [33, 34, 10], [54, 16, 11], [78, 26, 10], [82, 40, 5]] : [[34, 58, 9], [33, 36, 10], [55, 18, 11], [76, 36, 10], [77, 58, 9]], INK, 2) + ln(open ? [[34, 54, 3], [34, 36, 4], [54, 21, 4], [76, 29, 3]] : [[34, 56, 3], [34, 37, 4], [55, 23, 4], [75, 37, 4], [76, 56, 3]], c, 3) + lined([[20, 54], [90, 52], [93, 104], [18, 106]], c, 7, 4, { smooth: false }) + dot(55, 74, 8, INK, 2) + ln([[55, 76, 7], [56, 93, 4]], INK, 1);
+const link = (i: number, c: string, broken: boolean): string => { const r = ring(0, 0, 25, 14, 9, i + 1, broken ? 5 : 6.7, broken ? 0.9 : -2); return grp(ln(r.map(([x, y, w]) => [x, y, w + 6] as const), INK, i) + ln(r, c, i), `rotate(${broken ? 20 + wob(i, 3) * 26 : wob(i, 3) * 6})`); };
+/** A line that has been crossed out so well that nobody can read it. */
+function scribble(seed: number, c: string): string { let s = ''; for (let r = 0; r < 2; r++) { const p: [number, number, number][] = []; const w = r ? 380 + 120 * rnd(seed, 1) : 540, y = 28 + r * 42; for (let i = 0; i <= 26; i++) p.push([6 + (i / 26) * (w - 12), y + (i % 2 ? 13 : -12) + 4 * wob(i, seed + r), 7 + 5 * rnd(i, seed)]); s += ln(p, c, seed + r, 0.8, 4) + ln(p.map(([x, y0, t], i) => [x + 9, y + (i % 2 ? -9 : 11) * rnd(i, seed + 3), t * 0.7] as const), c, seed + r + 9, 0.8, 4); } return s; }
+/** What she trained today, as a doodle in the margin. */
+const PRACTICE: Record<'eyes' | 'antennae' | 'wings', () => string> = {
+  eyes: () => ln([[-46, 2, 3], [-24, -20, 7], [4, -26, 8], [30, -16, 7], [48, 6, 3]], MINT, 1) + ln([[-40, 6, 2], [-10, 26, 5], [24, 20, 5], [46, 6, 2]], MINT, 2) + ln(ring(2, -1, 17, 17, 6, 3, 9), PINK, 2) + ln([[-24, -22, 4], [-34, -38, 1]], MINT) + ln([[4, -28, 4], [4, -46, 1]], MINT) + ln([[30, -18, 4], [42, -34, 1]], MINT),
+  antennae: () => grp(feeler(-1, MINT, 2) + feeler(1, PINK, 5), 'translate(0 52) scale(.86)'),
+  wings: () => ln([[0, -20, 5], [2, 34, 7]], MINT) + ln([[-4, -8, 4], [-34, -40, 7], [-58, -22, 7], [-40, 6, 5], [-6, 8, 3]], MINT, 2) + ln([[-6, 10, 3], [-40, 20, 6], [-34, 42, 6], [-6, 24, 3]], MINT, 3) + ln([[6, -8, 4], [36, -42, 7], [60, -22, 7], [40, 6, 5], [6, 8, 3]], MINT, 4) + ln([[8, 10, 3], [42, 20, 6], [34, 44, 6], [8, 24, 3]], MINT, 5) + ln(ring(-38, -18, 6, 6, 4, 2, 7), PINK) + ln(ring(40, -18, 6, 6, 4, 4, 7), PINK),
+};
+export { BLUSH };
