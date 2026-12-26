@@ -3,7 +3,7 @@ import type { EndingId, Reply, T } from '../content/types.ts';
 import { clear } from '../engine/dom.ts';
 import type { Key } from '../engine/input.ts';
 import type { Game } from '../game.ts';
-import { MAX_TRICKS, SOCKETS, apply, lights, newRun, shop, sleepless, topUp, train, type EveningPlan, type Run } from '../game/run.ts';
+import { MAX_TRICKS, SOCKETS, apply, newRun, shop, sleepless, topUp, train, type EveningPlan, type Run } from '../game/run.ts';
 import { Nav } from '../ui/nav.ts';
 import { S } from '../ui/strings.ts';
 import { P } from '../ui/strings_phone.ts';
@@ -73,7 +73,7 @@ function finish(g: Game, desk: Desk, nav: Nav, step: (dt: number) => void, e: En
 
 /** The three papers of the week. What stands on them is what happens, also when your pockets or the sockets are full. */
 function papers(g: Game, day: number): Plan[] {
-  const r = g.run!, full = (): boolean => r.tricks.length >= MAX_TRICKS, lit = (): boolean => lights(r) >= SOCKETS, gain = (): T => (day === 1 || full() ? P.plusDust : P.plusTrick), mark = (): string => (day === 1 || full() ? GAIN.dust() : GAIN.trick()), note = (): T | null => (day > 1 && full() ? P.pockets : null);
+  const r = g.run!, full = (): boolean => r.tricks.length >= MAX_TRICKS, lit = (): boolean => r.bulbs.length >= SOCKETS && r.bulbs.every((b) => b.on), /* A moon lamp takes a socket too, although it is not one of your lights. */ gain = (): T => (day === 1 || full() ? P.plusDust : P.plusTrick), mark = (): string => (day === 1 || full() ? GAIN.dust() : GAIN.trick()), note = (): T | null => (day > 1 && full() ? P.pockets : null);
   return [
     { id: 'write', title: P.write, gain, mark, note, why: P.writeWhy, warn: r.stayed >= 3 ? P.tired : null, draw: drawWrite(), extra: r.stayed >= 3 ? '' : grp(kiss('#ff5a92', 3), 'translate(404 226) rotate(-9) scale(.8)'), paper: { fill: '#ffd3e2', torn: 'br', amp: 11, boil: true }, at: { x: 14, y: 214, r: -1.8, w: 806, h: 288 } },
     { id: 'visit', title: P.visit, gain, mark, note, why: P.visitWhy, draw: drawVisit(), left: true, extra: coffee(), paper: { fill: '#fff0bf', torn: 'tl', amp: 11, grid: '#e6cf8c', boil: true }, at: { x: 34, y: 484, r: 1.4, w: 812, h: 290 } },
