@@ -197,7 +197,7 @@ const reply: Cue = async (s, b) => { if (!('tell' in b)) return false; const m =
 /** She looks at both sides of her hands. */
 const palms = (s: Stage): void => { s.L.gaze = { x: -0.3, y: 1 }; void s.g.wait(1100).then(() => { if (s.over) return; s.L.gaze = { x: 0.3, y: 1 }; s.L.tilt(0.05); }); };
 const moonrise: Show = {
-  enter: (s) => { s.L.hands = 'arms'; s.w.windowOpen = false; s.w.showBulbs = 1; fog12 = id12 = spoon12 = leaf12 = phone12 = null; },
+  enter: (s) => { s.L.hands = 'arms'; s.w.windowOpen = false; s.w.showBulbs = 1; fog12 = id12 = spoon12 = leaf12 = phone12 = null; fall12 = false; },
   cues: {
     'Her hands are empty': palms, 'She puts the cards down': (s) => { s.g.snd.sfx('card_place'); palms(s); }, 'oh. i won.': (s) => { s.L.gaze = null; s.L.tilt(0); }, 'i did win.': (s) => { s.L.gaze = null; s.L.tilt(0); s.L.nod(0.4); }, 'This is where she puts out': (s) => { void s.tween(3000, (k) => { s.L.gaze = { x: -1 + 2 * k, y: -1 }; }).then(() => { s.L.gaze = null; }); },
     // Only now, when she turns round, does the week's tune begin, and it begins with her alone.
@@ -211,15 +211,15 @@ const moonrise: Show = {
     'Dark, and quiet': (s) => { s.w.dusk = 0; s.w.look(0, 0, 1); }, 'The fridge starts to hum': (s) => { s.g.snd.hum('sing', { vol: 0.42, rate: 0.52 }); }, 'One floor down': (s) => { s.g.snd.hum('sing_dark', { vol: 0.5, rate: 0.66 }); s.w.shake(0.05); }, 'You close your eyes': (s) => { void s.typed().then(() => s.lids(1, 1800)); },
     'fx:black': async (s) => { s.g.ui.hush(); await s.lids(1, 420); s.dark(); s.g.gfx.post.lids = 0; return true; }, 'fx:dawn': (s) => { s.room({ noon: 1, bulbs: 0, open: true }); s.dark(); s.w.showBulbs = 0; s.g.snd.ambience('day'); return s.g.wait(300).then(done); }, 'fx:light': async (s) => { s.g.gfx.post.lids = 1; s.g.gfx.post.fade = 0; s.w.black = false; await s.lids(0.5, 900); await s.lids(0.8, 300); await s.lids(0, 900); return true; },
     'You wake at noon': (s) => { s.id({ x: 300, y: 772, k: 0.5, r: -11 }); }, // the deposit is still here
-    'There is a leaf': (s) => { const p = s.put(leaf(), { x: 1180, y: -120, r: -40, k: 1.05 }); void s.tween(1900, (k) => { p.set({ x: 1180 - k * 520 + Math.sin(k * 9) * 90 * (1 - k), y: -120 + k * 860, r: -40 + Math.sin(k * 8) * 50 * (1 - k) + k * 32 }); }, (k) => k).then(() => s.g.snd.sfx('card_place', { vol: 0.3 })); void s.typed().then(() => { if (s.over) return; const q = s.drop(spoons(), { x: 1430, y: -160 }, { x: 1430, y: 170, r: -2, k: 1.1 }, 420); s.g.snd.sfx('bell', { vol: 0.25, rate: 1.7 }); void s.g.wait(1).then(() => { spoon12 = q; leaf12 = p; }); }); },
-    'Six messages from Noa': async (s, b) => { void spoon12?.out({ y: -200 }, 260); void leaf12?.to({ x: 150, y: 950, k: 0.72 }, 400); phone12 = s.drop(phone(), { x: 1640, y: 1500, r: 18 }, { x: 1610, y: 520, r: 6, k: 0.9 }, 460, 'en-buzz'); return buzz(s, b); }, '10:15:': buzz, '11:31:': buzz, '11:32:': buzz,
+    'There is a leaf': (s) => { const p = s.put(leaf(), { x: 1180, y: -120, r: -40, k: 1.05 }); leaf12 = p; fall12 = true; void s.tween(1900, (k) => { if (fall12) p.set({ x: 1180 - k * 520 + Math.sin(k * 9) * 90 * (1 - k), y: -120 + k * 860, r: -40 + Math.sin(k * 8) * 50 * (1 - k) + k * 32 }); }, (k) => k).then(() => { if (fall12) s.g.snd.sfx('card_place', { vol: 0.3 }); }); void s.typed().then(() => { if (s.over || !fall12) return; spoon12 = s.drop(spoons(), { x: 1430, y: -160 }, { x: 1430, y: 170, r: -2, k: 1.1 }, 420); s.g.snd.sfx('bell', { vol: 0.25, rate: 1.7 }); }); },
+    'Six messages from Noa': async (s, b) => { fall12 = false; /* Somebody who taps fast gets here while the leaf is still in the air. */ void spoon12?.out({ y: -200 }, 260); void leaf12?.to({ x: 150, y: 950, k: 0.72 }, 400); phone12 = s.drop(phone(), { x: 1640, y: 1500, r: 18 }, { x: 1610, y: 520, r: 6, k: 0.9 }, 460, 'en-buzz'); return buzz(s, b); }, '10:15:': buzz, '11:31:': buzz, '11:32:': buzz,
     'Noa: "who is this"': reply, 'Noa: "how much"': reply, 'Noa: "with your WIRING': reply,
     'And one new post': (s) => { s.clear(); void phone12?.out({ y: 1500 }, 300); void leaf12?.out(); const p = s.post('art/post/moon.webp', '12:09', { x: 960 }, true); void s.g.wait(500).then(() => p.to({ k: 1.03, r: -1.2 }, 9000, inOutQuad)); s.g.snd.music(null); s.g.playMusic('moonrise', 1.2); }, "it's so big out here": (s) => { s.g.ui.hush('tell'); },
   },
   picked: (s, first, answer) => { if (first === 'I slept.') { s.strip(answer, '12:06', { mine: true }); return s.g.wait(500); } },
   leave: (s) => s.g.wait(300), rest: (s) => { s.room({ noon: 1, bulbs: 0, open: true }); s.w.showBulbs = 0; },
 };
-let fog12: Prop | null = null, id12: Prop | null = null, spoon12: Prop | null = null, leaf12: Prop | null = null, phone12: Prop | null = null;
+let fog12: Prop | null = null, id12: Prop | null = null, spoon12: Prop | null = null, leaf12: Prop | null = null, phone12: Prop | null = null, fall12 = false;
 
 // ================================================================ 13 KNOCK KNOCK
 let hall13: HTMLElement | null = null, leaf13: HTMLElement | null = null, open13 = false, plate13: Prop | null = null, bread13: HTMLElement[] = [];
