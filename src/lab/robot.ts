@@ -41,7 +41,7 @@ export function brain(skill: Skill, rnd: () => number): Robot {
 
 /** Which button it presses. Reads the open question and picks, a little at random but not blindly. */
 function chooser(g: Game, rnd: () => number, tally: Record<string, number>, script: number[]): (o: Option[], pick: (i: number) => void) => void {
-  return (opts, pick) => { const open = opts.map((o, i) => (o.off ? -1 : i)).filter((i) => i >= 0); if (!open.length) return; let i = script.length ? script.shift()! : open[Math.floor(rnd() * open.length)]; if (!open.includes(i)) i = open[0]; const label = g.tr(opts[i].t); tally[label] = (tally[label] ?? 0) + 1; void Promise.resolve().then(() => pick(i)); };
+  return (opts, pick) => { const open = opts.map((o, i) => (o.off ? -1 : i)).filter((i) => i >= 0); if (!open.length) return; const kind = open.filter((i) => !opts[i].dark), from = kind.length && rnd() < 0.92 ? kind : open; /* a dark button is a last warning */ let i = script.length ? script.shift()! : from[Math.floor(rnd() * from.length)]; if (!open.includes(i)) i = open[0]; const label = g.tr(opts[i].t); tally[label] = (tally[label] ?? 0) + 1; void Promise.resolve().then(() => pick(i)); };
 }
 
 const tick = (() => { const c = new MessageChannel(); const q: (() => void)[] = []; c.port1.onmessage = () => q.shift()?.(); return () => new Promise<void>((r) => { q.push(r); c.port2.postMessage(0); }); })();
