@@ -19,7 +19,7 @@ export const achievements: Achievement[] = [
   { id: 'end.stairs', name: t('Good Step', 'Buen escalón'), desc: t('Ending 11: THE STAIRS.', 'Final 11: LAS ESCALERAS.'), hidden: true },
   { id: 'end.moonrise', name: t('There Was a Light On', 'Había una luz encendida'), desc: t('Ending 12: MOONRISE.', 'Final 12: SALE LA LUNA.'), hidden: true },
   { id: 'end.knock', name: t('You Had a Door', 'Tenías puerta'), desc: t('Ending 13: KNOCK KNOCK.', 'Final 13: TOC TOC.'), hidden: true },
-  { id: 'end.oldmaids', name: t('Since the Second Fridge', 'Desde el segundo refrigerador'), desc: t('Ending 14: OLD MAIDS.', 'Final 14: SOLTERONAS.'), hidden: true },
+  { id: 'end.oldmaids', name: t('Since the Second Fridge', 'Desde el segundo refrigerador'), desc: t('Ending 14: OLD MAIDS.', 'Final 14: LA SOLTERONA.'), hidden: true },
 
   { id: 'first-win', name: t("That One Didn't Count", 'Esa no cuenta'), desc: t('Win your first hand.', 'Gana tu primera mano.') },
   { id: 'called', name: t('Like a Cereal Box', 'Como caja de cereal'), desc: t('Take a harmless card that an acting part of her was pushing.', 'Toma una carta inofensiva que una parte que actúa quería venderte.') },

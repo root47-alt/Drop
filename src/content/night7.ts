@@ -53,8 +53,9 @@ export const night7: NightScript = {
     { write: t('it says twenty-four hours. we only need one.', 'dice veinticuatro horas. nos alcanza con una.') },
     { write: t("draw me one that's having a good time.", 'dibújame una que la esté pasando bien.'), pose: { eyes: 'closed', body: 'lean' } },
     { fx: 'camera' }, { pose: { body: 'sit', eyes: 'wide', mouth: 'smile', ant: 'up' }, ms: 600 },
+    { show: 'spoon' },
     { tell: t('She looks at it in a spoon. It takes a while. It is a small spoon.', 'Se mira en una cuchara. Tarda un rato. Es una cuchara chica.') },
-    { fx: 'music' }, { pose: { body: 'sit', eyes: 'wide', mouth: 'laugh', ant: 'up', wings: 'open' }, ms: 300 },
+    { show: null }, { fx: 'music' }, { pose: { body: 'sit', eyes: 'wide', mouth: 'laugh', ant: 'up', wings: 'open' }, ms: 300 },
     { say: t('I look like a BUS. I LOVE it.', 'Parezco un AUTOBÚS. Me ENCANTA.') },
     { ask: [
       { t: t('Which bus?', '¿Qué autobús?'), then: [{ say: t('The NINE. It stops right at your window.', 'El NUEVE. Para justo en tu ventana.'), pose: { eyes: 'happy', mouth: 'grin', wings: 'flap' } }] },

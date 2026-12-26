@@ -45,9 +45,11 @@ export const night4: NightScript = {
       ] },
     ] },
     { fx: 'page' },
+    { show: 'report' },
     { tell: t('She has written a report about you. On toilet paper. It reaches the door.', 'Escribió un informe sobre ti. En papel higiénico. Llega hasta la puerta.') },
     { write: t('1:10. opens the fridge for the ninth time. takes nothing. just looks at her.', '1:10. abre el refrigerador por novena vez. no saca nada. solo la mira a ella.'), pose: { eyes: 'cross', ant: 'flat', wings: 'calm' } },
     { write: t("1:55. falls asleep for six minutes. says 'hm'. i nearly answered.", "1:55. se duerme seis minutos. dice 'hm'. casi le contesto."), pose: { eyes: 'away', ant: 'droop' } },
+    { show: null },
     { say: t('You only trust me when I LIE. New plan.', 'Solo confías en mí cuando MIENTO. Plan nuevo.'), pose: { eyes: 'sly', ant: 'up', body: 'lean' } },
     { pose: { body: 'turn', ant: 'calm' }, ms: 700 },
     { tell: t('She turns round. Taking off the line you drew is the slow part.', 'Se da la vuelta. Lo más lento es quitarse la línea que le dibujaste.') },
@@ -65,8 +67,9 @@ export const night4: NightScript = {
     { tell: t('She lands next to it.', 'Ella cae al lado.') },
     { say: t('You KNEW! Who told you?', '¡Lo SABÍAS! ¿Quién te dijo?') },
     { tell: t('One of her wings has been hanging in front of the clock since supper.', 'Una de sus alas cuelga delante del reloj desde la cena.') },
-    { fx: 'page' },
+    { fx: 'page' }, { show: 'report' },
     { write: t("new report. 1:10. the fridge again. i'm trying to be nice about it.", 'informe nuevo. 1:10. otra vez el refrigerador. estoy tratando de tomarlo bien.'), pose: { body: 'sit', eyes: 'closed', mouth: 'flat', ant: 'flat', wings: 'fold' } },
+    { show: null },
     { say: t("You take the Blackout first. I've had it since last WEEK.", 'Toma tú primero el Apagón. Yo lo tengo desde la semana PASADA.'), pose: { eyes: 'sly', mouth: 'grin', ant: 'droop' } },
   ],
   before: [
@@ -75,6 +78,7 @@ export const night4: NightScript = {
       { say: t('Chapter two. Your HANDS.', 'Capítulo dos. Tus MANOS.'), pose: { body: 'lean', eyes: 'sly', mouth: 'smirk', ant: 'up' } },
       { if: { again: true }, then: [
         { write: t("still holds the cards like a sandwich. it's a better sandwich now.", 'sigue agarrando las cartas como un sándwich. ahora es un sándwich mejor.'), pose: { body: 'sit', eyes: 'calm', ant: 'calm' } },
+        { write: t('{habit}', '{habit}') },
         { write: t("looks at me before picking one. every time. i've stopped turning round.", 'me mira antes de elegir. siempre. ya no me doy la vuelta.'), pose: { eyes: 'away', ant: 'droop' } },
         { say: t("Don't look at me NOW. I'm reading about you looking.", 'No me mires AHORA. Estoy leyendo cómo me miras.'), pose: { eyes: 'wide', mouth: 'wobble', ant: 'up', wings: 'flap' } },
         { ask: [
@@ -90,6 +94,7 @@ export const night4: NightScript = {
         ] },
       ], else: [
         { write: t('holds the cards with both hands, like a sandwich.', 'agarra las cartas con las dos manos, como un sándwich.'), pose: { body: 'sit', eyes: 'calm', ant: 'calm' } },
+        { write: t('{habit}', '{habit}') },
         { write: t('looks at me before picking one. every time. i turned round to see what was behind me.', 'me mira antes de elegir. siempre. me di la vuelta para ver qué había detrás.'), pose: { eyes: 'away', ant: 'droop' } },
         { ask: [
           { t: t('I was looking at you.', 'Te miraba a ti.'), do: { att: 1 }, then: [

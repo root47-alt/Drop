@@ -61,7 +61,7 @@ export async function runNight(g: Game, from = 0): Promise<NightResult> {
       ready, belief, old: old && !special ? old.s.cfg.acting : null, barks: special === 'candle' ? extra.candle : special === 'quiet' ? extra.quiet : s.barks, notes: !special || special === 'smile', practice: special === 'practice', candle: special === 'candle', quiet: special === 'quiet', asks: (r.endless || n === 4 || (n >= 5 && !special) || special === 'smile') && n !== 7,
       ...(special === 'candle' ? { tells: extra.tells } : {}), ...(special === 'smile' ? { middle: async (x: Duel) => { await play(g, extra.smile, o); w.lumi.handSmile = 1; x.setBarks(extra.quiet); w.lumi.pose({ mouth: 'none' }); return wipeMouth(x.s); } } : {}), ...(special === 'final' ? { last: (x: Duel) => lastCards(g, x) } : {}),
     });
-    if (h === 0 && g.track !== trackOf(r)) g.playMusic(trackOf(r)); g.tuneMusic(); const end = await d.play(); if (end.stopped) { const e = g.finale; if (e) return { end: e }; }
+    if (h === 0 && g.track !== trackOf(r)) g.playMusic(trackOf(r)); g.tuneMusic(); const end = await d.play(); if (special === 'final' && !end.stopped) await lastCards(g, d, true); if (special === 'final' || end.stopped) { const e = g.finale; if (e) return { end: e }; }
     old = { s: end.s, ready }; const o2 = await after(g, d, end, ready); if (o2.dark) { await d.tidy(); return { end: null, dark: true }; }
     if (special === 'candle') await play(g, end.lied ? extra.lied : extra.toldTruth, o); if (special === 'quiet' && end.noticed) await play(g, extra.noticed, o);
     await d.tidy(); if (o2.rewards) for (let i = 0; i < o2.rewards; i++) { const e = await choosePrize(g, i > 0); if (e) return { end: e }; }

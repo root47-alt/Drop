@@ -419,7 +419,7 @@ export const endings: Ending[] = [
   {
     // Two people who let the lamp go out years ago and stayed at the table. No mouth, no "say".
     id: 'oldmaids', n: 14,
-    name: t('OLD MAIDS', 'SOLTERONAS'),
+    name: t('OLD MAIDS', 'LA SOLTERONA'),
     hint: t('Insomnia, night 12. Nobody gets up.', 'Insomnio, noche 12. Nadie se levanta.'),
     beats: [
       { fx: 'silence' }, { pose: { body: 'sit', eyes: 'calm', mouth: 'none', ant: 'droop', wings: 'fold' }, ms: 700 },

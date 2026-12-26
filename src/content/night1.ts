@@ -50,7 +50,7 @@ export const night1: NightScript = {
     { say: t('I know all your faces now, lampy. All FOUR.', 'Ya me sé todas tus caras, lamparita. Las CUATRO.'), pose: { body: 'lean', eyes: 'sly', mouth: 'smirk', ant: 'twitch', wings: 'open' } },
   ],
   before: [null, [
-    { fx: 'toast' },
+    { fx: 'toast' }, { show: 'toast' },
     { tell: t("In the kitchen the toast pops up. You had forgotten about it. She hadn't.", 'En la cocina salta el pan. A ti ya se te había olvidado. A ella no.') },
     { if: { again: true },
       then: [{ say: t("Is that TOAST? Last week's was a nine. Start at the edges.", '¿Eso es PAN TOSTADO? El de la semana pasada fue un nueve. Empieza por los bordes.'), pose: { body: 'lean', eyes: 'wide', mouth: 'smile', ant: 'up', wings: 'calm' } }],
@@ -63,13 +63,15 @@ export const night1: NightScript = {
         { tell: t('She holds the plate for you. With both hands.', 'Te sostiene el plato. Con las dos manos.') },
       ] },
     ] },
+    { show: null },
     { say: t("Mmm. I'm so FULL. Deal!", 'Mmm. Quedé LLENÍSIMA. ¡Reparte!'), pose: { body: 'back', eyes: 'wide', mouth: 'smile', ant: 'droop', wings: 'calm' } },
   ], [
-    { fx: 'fridge' },
+    { fx: 'fridge' }, { show: 'fridge' },
     { if: { again: true },
       then: [
         { pose: { body: 'turn', eyes: 'cross', mouth: 'flat', ant: 'flat', wings: 'fold' } },
         { tell: t('She opens your fridge, looks the little light in the eye and closes it again.', 'Abre tu refrigerador, mira a la lucecita a los ojos y lo vuelve a cerrar.') },
+        { show: null },
         { say: t('She knows what she DID.', 'Ella sabe lo que HIZO.'), pose: { body: 'sit', eyes: 'away', mouth: 'pout', ant: 'up' } },
       ],
       else: [
@@ -80,6 +82,7 @@ export const night1: NightScript = {
           { t: t("We've been together six years.", 'Llevamos seis años de relación.'), then: [{ say: t('Six YEARS? And you still open the door for her?', '¿SEIS años? ¿Y todavía le abres la puerta?'), pose: { eyes: 'wide', mouth: 'open', ant: 'flat', wings: 'open' } }] },
           { t: t('She goes out if you shut it.', 'Se apaga si cierras la puerta.'), then: [{ say: t('You leave her in the dark? With the BUTTER?', '¿La dejas a oscuras? ¿Con la MANTEQUILLA?'), pose: { eyes: 'wide', mouth: 'wobble', ant: 'up', wings: 'calm' } }] },
         ] },
+        { show: null },
         { say: t("Fine. She's pretty. In a DAIRY way.", 'Bueno. Es linda. En un estilo muy LÁCTEO.'), pose: { body: 'sit', eyes: 'away', mouth: 'pout', ant: 'up', wings: 'fold' } },
         { tell: t('When she sits down again there is a note on the fridge door.', 'Cuando vuelve a sentarse, hay una nota en la puerta del refrigerador.') },
         { write: t("she's cold. just saying.", 'es fría. yo solo digo.') },

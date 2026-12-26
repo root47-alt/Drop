@@ -113,6 +113,7 @@ export const night2: NightScript = {
     ] },
     { say: t("SIXTH floor. The ground one doesn't count. I'm LEARNING.", 'SEXTO piso. La planta baja no cuenta. Estoy APRENDIENDO.'), pose: { body: 'back', eyes: 'happy', mouth: 'smile', ant: 'right', wings: 'open' } },
     { fx: 'window' }, { pose: { body: 'gone' }, ms: 700 },
+    { show: 'leaf' },
     { tell: t('There is a leaf on your table. You look around to see what she bought.', 'Hay una hoja de árbol en tu mesa. Miras alrededor, a ver qué compró.') },
     { write: t("about the pigeon. he walked off in the middle. you didn't.", 'lo de la paloma. se fue a la mitad. tú no.') },
   ],
@@ -139,7 +140,7 @@ export const night2: NightScript = {
       { say: t("Good luck reading me. I'm wearing a CURTAIN.", 'A ver cómo me lees. Llevo puesta una CORTINA.'), pose: { eyes: 'closed', mouth: 'smirk', ant: 'up', wings: 'flap' } },
     ],
     last: [
-      { say: t("Your hand's shaking, lampy. Me or the coffee? Say ME.", 'Te tiembla la mano, lamparita. ¿Soy yo o el café? Di que YO.'), pose: { body: 'lean', eyes: 'wide', ant: 'twitch', wings: 'flap' } },
+      { say: t("Your hand's shaking, lampy. Me or the coffee? Say ME.", 'Te tiembla la mano, lamparita. ¿Soy yo o el café? Di que YO.'), pose: { body: 'lean', eyes: 'wide', ant: 'twitch', wings: 'flap' }, fx: 'tremble' },
       { say: t("Two cards left, and I'm only scared of ONE.", 'Quedan dos cartas, y solo UNA me da miedo.'), pose: { eyes: 'away', ant: 'up', wings: 'fold' } },
       { say: t('I practised this bit in the spoon. The SPOON lost.', 'Esta parte la practiqué con la cuchara. Perdió la CUCHARA.'), pose: { eyes: 'sly', ant: 'droop', wings: 'calm' } },
       { say: t('Quietly, please. OUR neighbour is trying to sleep.', 'Sin ruido, por favor. NUESTRO vecino quiere dormir.'), pose: { body: 'low', eyes: 'wide', ant: 'up', wings: 'flap' } },

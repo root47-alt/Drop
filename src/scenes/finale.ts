@@ -13,14 +13,15 @@ export const STAIRS = 2;
 export const moonOr = (g: Game): EndingId => (g.run!.wings <= STAIRS ? 'stairs' : 'moonrise');
 const alight = (g: Game): number[] => g.world.bulbs.map((b, i) => (b.on ? i : -1)).filter((i) => i >= 0);
 
-/** Night 7, two cards left. Every light can be put out, by hand. Takes over until the week is decided. */
-export async function lastCards(g: Game, d: Duel): Promise<boolean> {
+/** Night 7, two cards left. Every light can be put out, by hand. Takes over until the week is decided.
+ * `lost`: she got rid of her last pair before it came to that (you were holding the Blackout). Then only the lights are left to decide. */
+export async function lastCards(g: Game, d: Duel, lost = false): Promise<boolean> {
   const w = g.world, L = w.lumi, c = lastChoice; let said = 0, nudged = false; const end = (e: EndingId): true => { g.finale = e; g.ui.hush(); d.hud.show(false); return true; };
-  d.hud.masks(0); d.hud.tricks([], () => false); d.setRitual(true); d.say('last', 3); await g.wait(1900); g.ui.hush('speech'); const first = await play(g, c.offer); if (first) return end(first);
+  d.hud.masks(0); d.hud.tricks([], () => false); if (!lost) { d.setRitual(true); d.say('last', 3); await g.wait(1900); g.ui.hush('speech'); const first = await play(g, c.offer); if (first) return end(first); }
 
   /** One bulb goes out. The last one is hard to do. */
   const out = async (i: number): Promise<void> => { putOut(g.run!, i); w.snuff(i, false); g.snd.sfx('bulb_off', { rate: 1 - 0.05 * said }); vibrate(20); g.tuneMusic(0.8); L.jump(0.15); const left = alight(g).length, line = c.bulbs[Math.min(c.bulbs.length - 1, Math.max(0, c.bulbs.length - 1 - left))]; said++; if (line) { g.ui.put('tell', line); g.ui.fadeAfter('tell', 3); } if (left === 0) { d.hud.canFeed(false); d.hud.feeding(0); await nightfall(); } };
-  const nightfall = async (): Promise<void> => { g.snd.music(null, undefined, 0.6); g.snd.ambience('dark'); g.snd.sfx('power_down', { vol: 0.5 }); L.gaze = null; void pose(g, { eyes: 'calm', wings: 'calm' }); g.ui.hush(); await g.wait(1300); g.snd.hum('sing_dark'); await play(g, c.dark); };
+  const nightfall = async (): Promise<void> => { g.snd.music(null, undefined, 0.6); g.snd.ambience('dark'); g.snd.sfx('power_down', { vol: 0.5 }); L.gaze = null; void pose(g, { eyes: 'calm', wings: 'calm' }); g.ui.hush(); await g.wait(1300); g.snd.hum('sing_dark'); await play(g, c.dark.slice(0, -1)); lean(); await play(g, c.dark.slice(-1)); };
   const lean = (): void => { const odd = d.s.lumi.find((x) => x.sym === 'blackout'); if (!odd || !w.hers.includes(odd.id)) return; L.antennaeTo(w.hers.indexOf(odd.id) === 0 ? -1 : 1); };
 
   /** Your draw. Resolves with a card, or -1 when only the lights matter. */
@@ -46,12 +47,13 @@ export async function lastCards(g: Game, d: Duel): Promise<boolean> {
     });
   };
 
+  const lose = async (): Promise<true> => { const e = await play(g, c.lostLit); if (e) return end(e); await decide(false); return end(moonOr(g)); };
+  if (lost) return lose();
   for (;;) {
     d.setRitual(true); const id = await decide(true), dark = !alight(g).length; await d.takeCard(id, false);
     if (d.s.over) { if (!dark) { await d.close(); return end('winner'); } L.hands = 'none'; const e = await play(g, c.wonDark); return end(e === 'moonrise' || !e ? moonOr(g) : e); }
     if (!dark) {
-      await d.hers(); if (!d.s.over) continue; await d.close(); const e = await play(g, c.lostLit); if (e) return end(e);
-      await decide(false); return end(moonOr(g));
+      await d.hers(); if (!d.s.over) continue; await d.close(); return lose();
     }
     await play(g, c.tookIt); const odd = d.s.you.find((x) => x.sym === 'blackout')!.id, other = d.s.you.find((x) => x.id !== odd)!.id; await d.hover(odd); const asked = await play(g, c.asks); if (asked) return end(asked);
     const hold = g.robot ? true : (await g.ui.choose([{ t: S.hold }, { t: S.let }], { cols: 2, cls: 'side' })) === 0; g.ui.hush();

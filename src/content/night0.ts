@@ -19,7 +19,9 @@ const inside: Beat[] = [
   { fx: 'page' },
   { tell: t('She takes the notebook from your table and finds a clean page.', 'Toma la libreta de tu mesa y busca una hoja en blanco.') },
   { write: t('lumi, 26. here for: the lamp.', 'lumi, 26. motivo de la visita: la lámpara.') },
+  { show: 'id' },
   { tell: t('She leaves her ID as a deposit. In the photo she is holding toast in front of her mouth.', 'Deja su credencial como depósito. En la foto tiene un pan tostado delante de la boca.') },
+  { show: null },
   { say: t('Why is your light on? Everyone else is ASLEEP.', '¿Por qué tienes la luz encendida? Todo el mundo está DORMIDO.'), pose: { eyes: 'calm', mouth: 'smile', body: 'lean' } },
   { id: 'why', ask: [
     { t: t("I can't sleep.", 'No puedo dormir.'), do: { why: 'sleep' }, then: [{ say: t("Sleep is overrated. I've never once been AWAKE for it.", 'Dormir está sobrevalorado. Siempre que duermo, me lo PIERDO.'), pose: { eyes: 'sly', mouth: 'smirk' } }] },
@@ -27,6 +29,7 @@ const inside: Beat[] = [
     { t: t('I was waiting for something.', 'Estaba esperando algo.'), do: { why: 'waiting' }, then: [{ say: t('Well! Here I am! You can STOP now!', '¡Pues aquí estoy! ¡Ya puedes DEJAR de esperar!'), pose: { eyes: 'happy', mouth: 'grin', wings: 'open' } }] },
   ] },
   { say: t("Do you play cards? I play cards. I'm TERRIFYING at cards.", '¿Juegas a las cartas? Yo sí. Doy MIEDO jugando a las cartas.'), pose: { eyes: 'sly', mouth: 'grin', ant: 'droop' } },
+  { show: 'tin' },
   { tell: t('She puts a tin on the table. The cards are soft at the corners. She has been practising on somebody. Possibly a wall.', 'Pone una lata en la mesa. Las cartas tienen las esquinas gastadas. Estuvo practicando con alguien. Quizá con una pared.') },
   { paper: t('BLACKOUT. Match the pairs. Do not be left with the odd card. Paper never lies.', 'APAGÓN. Junta las parejas. No te quedes con la carta sola. El papel nunca miente.') },
   { say: t("It's like Old Maid, but nobody calls ME an old maid.", 'Es como la Solterona, pero a MÍ nadie me dice solterona.'), pose: { eyes: 'cross', mouth: 'pout' } },
