@@ -48,13 +48,13 @@ export const endings: Ending[] = [
       { wait: 900 },
       { pose: { body: 'sit', eyes: 'calm', mouth: 'none', ant: 'calm', wings: 'calm' }, ms: 900 },
       { tell: t('The sentence does not come back. Two eyes do.', 'La frase no vuelve. Dos ojos, sí.') },
-      { tell: t('There is only the moon left to see by. Her colour comes back. She looks better than she has all week.', 'Solo queda la luna para ver. Le vuelve el color. Se ve mejor que en toda la semana.') },
+      { tell: t('There is only the moon left to see by. Her colour comes back. It suits her better than the pink did.', 'Ya solo alumbra la luna. A Lumi le vuelve el color. Le queda mejor que el rosa.') },
       { tell: t('She puts the cards back in the tin and pulls the blanket over your feet. You have never heard her do anything quietly.', 'Guarda las cartas en la lata y te tapa los pies con la cobija. Nunca la habías oído hacer algo en silencio.') },
       { pose: { body: 'turn', ant: 'right' }, ms: 700 },
       { fx: 'window' }, { fx: 'wind' },
       { tell: t('The window opens. You feel along the wall for the switch.', 'Se abre la ventana. Buscas el interruptor por la pared, a tientas.') },
     ],
-    closer: t('It was dark for one minute. She was halfway out of the window when you found the switch.', 'Estuvo oscuro un minuto. Ya tenía medio cuerpo afuera de la ventana cuando encontraste el interruptor.'),
+    closer: t('It was dark for one minute. She was halfway out of the window when you found the switch.', 'Estuvo oscuro un minuto. Cuando encontraste el interruptor, ella ya tenía medio cuerpo fuera de la ventana.'),
   },
   {
     id: 'wrapped', n: 3,
@@ -68,9 +68,9 @@ export const endings: Ending[] = [
       { tell: t('She hums while she works. She is fast, and very good at corners.', 'Tararea mientras trabaja. Es rápida, y muy buena para las esquinas.') },
       { say: t('I spent a whole WINTER in one of these. No landlord. Arms in!', 'Pasé un INVIERNO entero en uno de estos. Sin casero. ¡Brazos adentro!'), pose: { body: 'sit', eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'open' } },
       { tell: t('Your phone rings. It is on the outside.', 'Suena tu teléfono. Está del lado de afuera.') },
-      { say: t("Nod if it's too tight. You can't nod? PERFECT.", 'Si aprieta, mueve la cabeza. ¿No se mueve? PERFECTO.'), pose: { body: 'lean', eyes: 'closed', mouth: 'smile', ant: 'calm', wings: 'fold' } },
+      { say: t("Nod if it's too tight. You can't nod? PERFECT.", 'Si aprieta, mueve la cabeza. ¿No puedes? PERFECTO.'), pose: { body: 'lean', eyes: 'closed', mouth: 'smile', ant: 'calm', wings: 'fold' } },
     ],
-    closer: t('You are very warm. She asks you not to hatch.', 'Ya no tienes nada de frío. Te pide que no eclosiones.'),
+    closer: t('You are very warm. She asks you not to hatch.', 'Ya no tienes nada de frío. Te pide que no salgas del capullo.'),
   },
   {
     id: 'window', n: 4,
@@ -98,7 +98,7 @@ export const endings: Ending[] = [
       { say: t("My wings? At the CLEANER'S. Back on Thursday!", '¿Mis alas? En la TINTORERÍA. ¡Me las dan el jueves!'), pose: { body: 'sit', eyes: 'away', mouth: 'grin', ant: 'droop', wings: 'droop' } },
       { tell: t('Thursday comes. So does the next one.', 'Llega el jueves. Llega también el siguiente.') },
       { fx: 'black' },
-      { tell: t("There is somebody new behind the counter at Watt's. Cardigan, lipstick, a badge that says TRAINEE.", 'Hay alguien nuevo en el mostrador de Watt. Suéter, labial y un gafete que dice APRENDIZ.') },
+      { tell: t("There is somebody new behind the counter at Watt's. Cardigan, lipstick, a badge that says TRAINEE.", 'Hay alguien nuevo en el mostrador de Watt. Suéter, labial y una plaquita que dice APRENDIZ.') },
       { say: t('I get a LUNCH break! I spend it looking at the BULBS!', '¡Tengo hora de COMER! ¡La uso para mirar los FOCOS!'), pose: { eyes: 'happy', mouth: 'grin', ant: 'droop' } },
       { tell: t('Behind her Watt has a small brush, a pot of glue, and all the dust you ever sold him.', 'Detrás de ella, Watt tiene un pincel, un frasco de pegamento y todo el polvo que le vendiste.') },
       { tell: t('"Fourteen years," he says. It is nearly a wing.', '"Catorce años", dice. Ya casi es un ala.') },
@@ -108,12 +108,12 @@ export const endings: Ending[] = [
   {
     id: 'specimen', n: 6,
     name: t('SPECIMEN', 'EJEMPLAR'),
-    hint: t('Evening 4. The unknown number has an offer. Take it.', 'Tarde 4. El número desconocido tiene una oferta. Acéptala.'),
+    hint: t('Evening 4. The unknown number has an offer. Take it.', 'Cuarta tarde. El número desconocido tiene una oferta. Acéptala.'),
     beats: [
       { fx: 'thud' },
       { tell: t('It takes two men to bring it up. Glass, a velvet cushion, a small brass light, a label.', 'La suben entre dos. Vidrio, un cojín de terciopelo, una lucecita de latón y una etiqueta.') },
       { say: t('For ME? With its own LIGHT?', '¿Para MÍ? ¿Y con LUZ propia?'), pose: { body: 'lean', eyes: 'wide', mouth: 'grin', ant: 'up', wings: 'open' } },
-      { tell: t('She is inside before you find the instructions. She waves. She tries three poses.', 'Se mete antes de que encuentres el instructivo. Saluda. Prueba tres poses.') },
+      { tell: t('She is inside before you find the instructions. She waves. She tries three poses.', 'Se mete antes de que encuentres las instrucciones. Saluda. Prueba tres poses.') },
       { tell: t('The label faces outwards. It takes her a minute to read it backwards.', 'La etiqueta mira hacia afuera. Tarda un minuto en leerla al revés.') },
       { say: t("CLOTHES moth? I've never even TOUCHED a cardigan!", '¿Polilla de la ROPA? ¡Yo jamás he TOCADO un suéter!'), pose: { body: 'back', eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' } },
       { fx: 'page' },
@@ -127,7 +127,7 @@ export const endings: Ending[] = [
     // The noise is hers and so is the bit. The third time is only a face.
     id: 'bzzt', n: 7,
     name: t('BZZT', 'BZZT'),
-    hint: t('Evening 5. The unknown number again. It says "silent".', 'Tarde 5. Otra vez el número desconocido. Dice "silenciosa".'),
+    hint: t('Evening 5. The unknown number again. It says "silent".', 'Quinta tarde. Otra vez el número desconocido. Dice "silenciosa".'),
     beats: [
       { fx: 'plug' },
       { say: t('BZZT!', '¡BZZT!'), pose: { body: 'flop', eyes: 'closed', mouth: 'open', ant: 'twitch', wings: 'droop' } },
@@ -140,7 +140,7 @@ export const endings: Ending[] = [
       { fx: 'window' }, { pose: { body: 'gone', eyes: 'closed' }, ms: 600 }, { fx: 'window' }, // open, out, shut
       { tell: t('She took her ID out of your notebook and closed the window from the outside. That is not easy.', 'Sacó su credencial de tu libreta y cerró la ventana desde afuera. No es fácil.') },
     ],
-    closer: t('It came with a five-year guarantee. It never caught anything.', 'Traía cinco años de garantía. Nunca atrapó nada.'),
+    closer: t('It came with a five-year guarantee. It never caught anything.', 'Venía con cinco años de garantía. Nunca atrapó nada.'),
   },
   {
     id: 'sleep', n: 8,
@@ -195,7 +195,7 @@ export const endings: Ending[] = [
     beats: [
       { fx: 'silence' }, { fx: 'far' },
       { pose: { body: 'turn', eyes: 'calm', mouth: 'none', ant: 'right', wings: 'open' }, ms: 1200 },
-      { tell: t('Her hands are empty. She turns round to the moon and opens her wings. There is not enough of them.', 'Tiene las manos vacías. Se vuelve hacia la luna y abre las alas. No alcanzan.') },
+      { tell: t('She turns round to the moon and opens her wings. There is not enough of them left.', 'Se vuelve hacia la luna y abre las alas. Ya no alcanzan.') },
       { write: t('is there a lift?', '¿hay ascensor?'), pose: { body: 'sit', eyes: 'calm', ant: 'calm', wings: 'fold' } },
       { tell: t('There is. It has a light in it.', 'Hay. Tiene una luz adentro.') },
       { pose: { eyes: 'closed', ant: 'up' }, ms: 900 },
@@ -206,7 +206,7 @@ export const endings: Ending[] = [
       { fx: 'black' }, { wait: 1600 }, { fx: 'dawn' }, { fx: 'light' },
       { write: t('outside. the moon waited. buses never do', 'afuera. la luna esperó. los autobuses nunca esperan') },
     ],
-    closer: t('You were asleep by the second floor.', 'Para el segundo piso ya dormías.'),
+    closer: t('You were asleep by the second floor.', 'Cuando llegó al segundo piso, ya dormías.'),
   },
   {
     // Always ends at noon, in daylight, with Noa and with a post from outside. Nobody is gone, somebody is on the way.
@@ -216,15 +216,23 @@ export const endings: Ending[] = [
     beats: [
       { fx: 'silence' }, { fx: 'far' },
       { pose: { body: 'sit', eyes: 'calm', mouth: 'none', ant: 'calm', wings: 'calm' }, ms: 900 },
-      { tell: t('Her hands are empty. She looks at both sides of them.', 'Tiene las manos vacías. Se las mira por los dos lados.') },
-      { write: t('oh. i won.', 'ah. gané.'), pose: { eyes: 'wide', ant: 'up' } },
+      // If you went to the lights after a lost hand, her mouth has already shouted that she won, and she still holds the pack.
+      { if: { flag: 'switch' },
+        then: [
+          { tell: t('She puts the cards down and looks at both sides of her hands.', 'Deja las cartas y se mira las manos por los dos lados.') },
+          { write: t('i did win. that part was true.', 'sí gané. esa parte era cierta.'), pose: { eyes: 'wide', ant: 'up' } },
+        ],
+        else: [
+          { tell: t('Her hands are empty. She looks at both sides of them.', 'Tiene las manos vacías. Se las mira por los dos lados.') },
+          { write: t('oh. i won.', 'ah. gané.'), pose: { eyes: 'wide', ant: 'up' } },
+        ] },
       { tell: t('This is where she puts out a light. She looks along the string for one. You have saved her the trouble.', 'Aquí es donde apaga una luz. Busca una en la tira. Ya le ahorraste el trabajo.') },
       { fx: 'hum' },
       { pose: { body: 'turn', eyes: 'calm', ant: 'right' }, ms: 1600 },
-      { tell: t('For the first time in seven nights, she turns round.', 'Por primera vez en siete noches, se da la vuelta.') },
+      { tell: t('For the first time in seven nights, she turns round and looks up.', 'Por primera vez en siete noches, se da la vuelta y mira hacia arriba.') },
       { wait: 900 },
       { tell: t('The moon. It has been there all week, right behind her, being very polite about it.', 'La luna. Estuvo ahí toda la semana, justo detrás de ella, sin decir nada, por educación.') },
-      { tell: t('She lifts a finger to write on the window. The glass is clear. She looks at you.', 'Levanta un dedo para escribir en la ventana. El vidrio está limpio. Te mira.') },
+      { tell: t('She lifts a finger to write on the window. The glass is clear. She looks at you.', 'Levanta un dedo para escribir en la ventana. El vidrio no está empañado. Te mira.') },
       { ask: [
         breathe,
         { t: t('Open the window', 'Abrir la ventana'), then: [
@@ -254,15 +262,15 @@ export const endings: Ending[] = [
       { tell: t('You hold out her ID. She pushes it back across the table. It is a deposit.', 'Le das su credencial. Ella te la devuelve. Es un depósito.') },
       { write: t("about the dark. there's a moon in it. i checked.", 'sobre la oscuridad. tiene luna. ya me fijé.'), pose: { body: 'back', eyes: 'happy', ant: 'calm' } },
       { fx: 'wind' }, { pose: { body: 'gone', eyes: 'closed' }, ms: 900 },
-      { tell: t('She gets smaller. She waves until she is the size of a crumb.', 'Se va haciendo chiquita. Saluda hasta que es del tamaño de una miga.') },
+      { tell: t('She gets smaller. She waves until she is the size of a crumb.', 'Se va haciendo chiquita. Saluda hasta quedar del tamaño de una miga.') },
       { fx: 'hum' },
-      { tell: t('You can hear her humming for longer than you can see her. Then that stops too.', 'Su tarareo se oye más tiempo del que se la ve. Después, eso tampoco.') },
+      { tell: t('You can hear her humming for longer than you can see her. Then that stops too.', 'La oyes tararear más tiempo del que la ves. Después, ni eso.') },
       { fx: 'silence' }, { wait: 1600 },
       { tell: t('Dark, and quiet. This is the part you keep a lamp for.', 'Oscuridad y silencio. Para esto tenías la lámpara.') },
       { wait: 1200 }, { fx: 'fridge' },
       { tell: t('The fridge starts to hum. It has the tune nearly right.', 'El refrigerador empieza a zumbar. La melodía casi le sale.') },
       { tell: t('One floor down, your neighbour hums the next bit. He would never admit it.', 'Un piso más abajo, tu vecino tararea lo que sigue. Jamás lo admitiría.') },
-      { tell: t('You close your eyes, only to listen.', 'Cierras los ojos, nada más para oír.') },
+      { tell: t('You close your eyes, only to listen.', 'Cierras los ojos, solo para oír.') },
       { fx: 'black' }, { wait: 1800 }, { fx: 'dawn' }, { fx: 'light' },
       { tell: t('You wake at noon.', 'Despiertas al mediodía.') },
       // The answer of night 0 comes back once more.
@@ -290,6 +298,7 @@ export const endings: Ending[] = [
      * Nine days after MOONRISE. No bulb is lit, the window is shut, there is nothing here for her but you.
      * She wears the mouth the player drew on night 7. From the first pose on, never name 'none': it would hide the drawing.
      * She speaks once, at the very end. {name} is what the player typed. In "write" it should be lowercase, like all her writing.
+     * Flag 'named': set by the code when a name is already kept from an earlier week. Then she knows it and does not ask again.
      */
     id: 'knock', n: 13,
     name: t('KNOCK KNOCK', 'TOC TOC'),
@@ -321,7 +330,7 @@ export const endings: Ending[] = [
       { tell: t('She is still wearing the mouth you drew. The box said twenty-four hours. It has been nine days.', 'Todavía lleva la boca que le dibujaste. La caja decía veinticuatro horas. Van nueve días.') },
       { tell: t('It has rained for most of them. Her umbrella is soaked. The mouth is dry.', 'Llovió casi todos. El paraguas está empapado. La boca está seca.') },
       { tell: t("She keeps it shut. She knows what it's like. She has brought pages, written in advance.", 'La tiene bien cerrada. Ya sabe cómo es. Trae unas hojas escritas desde antes.') },
-      { write: t('your light was off. i came anyway.', 'tu luz estaba apagada. vine igual.'), pose: { eyes: 'calm', ant: 'calm' } },
+      { write: t('your light was off. i came anyway.', 'tu luz estaba apagada. aun así vine.'), pose: { eyes: 'calm', ant: 'calm' } },
       { write: t('can i come in?', '¿puedo pasar?'), pose: { ant: 'up' } },
       { write: t('you can say no.', 'puedes decir que no.'), pose: { ant: 'calm' } },
       { ask: [
@@ -350,7 +359,7 @@ export const endings: Ending[] = [
         then: [{ write: t('rule four. next time, use the door.', 'regla cuatro. la próxima vez usa la puerta.') }],
         else: [{ write: t('you had one of these all week.', 'tuviste una de estas toda la semana.') }] },
       { write: t('hi, gorgeous.', 'hola, preciosidad.'), pose: { eyes: 'happy' } },
-      { tell: t("You look round at the lamp. She doesn't.", 'Volteas a ver la lámpara. Ella no.') },
+      { tell: t("You look round at the lamp. She doesn't.", 'Miras hacia la lámpara. Ella no.') },
       { ask: [
         { t: t('How was the moon?', '¿Qué tal la luna?'), then: [
           { write: t('no landlords. no toast either.', 'ningún casero. tampoco pan tostado.'), pose: { eyes: 'away', ant: 'droop' } },
@@ -390,28 +399,33 @@ export const endings: Ending[] = [
       { fx: 'toast' }, { fx: 'far' },
       { tell: t('The second slice is nothing like the first.', 'El segundo pan no se parece en nada al primero.') },
       { wait: 1200 }, { fx: 'page' },
-      { tell: t('Later she finds the paper that came in under the door and smooths it flat. The pen stops after "here for".', 'Más tarde encuentra el papel que entró por debajo de la puerta y lo alisa. El bolígrafo se detiene después de "motivo de la visita".') },
-      { write: t("what's your name?", '¿cómo te llamas?'), pose: { eyes: 'calm', ant: 'up', wings: 'calm' } },
-      { ask: [{ t: t('(tell her)', '(decírselo)') }], id: 'name' },
+      { tell: t('Later she finds the paper that came in under the door and smooths it flat. The pen stops after "here for".', 'Más tarde encuentra el papel que entró por debajo de la puerta y lo alisa. Se corta después de "motivo de la visita".') },
+      { if: { flag: 'named' },
+        then: [{ write: t('i know how this one ends.', 'esta ya sé cómo termina.'), pose: { eyes: 'sly', ant: 'up', wings: 'calm' } }],
+        else: [
+          { write: t("what's your name?", '¿cómo te llamas?'), pose: { eyes: 'calm', ant: 'up', wings: 'calm' } },
+          { ask: [{ t: t('(tell her)', '(decírselo)') }], id: 'name' },
+        ] },
       { write: t('lumi, 26. here for: {name}.', 'lumi, 26. motivo de la visita: {name}.'), pose: { eyes: 'happy', ant: 'calm' } },
       { tell: t('She puts the pen away. She does not need it for the next part.', 'Guarda el bolígrafo. Para lo que sigue no le hace falta.') },
       { fx: 'silence' }, { fx: 'near' }, { wait: 900 },
       { tell: t('The mouth you drew opens. You know what it is going to call you.', 'La boca que le dibujaste se abre. Ya sabes cómo te va a decir.') },
       { say: t('{name}.', '{name}.'), pose: { eyes: 'calm', mouth: 'open', ant: 'calm', wings: 'calm' } },
-      { tell: t('It is the first true thing that mouth has ever said.', 'Es la primera verdad que dice esa boca.') },
+      { wait: 1400 },
+      { tell: t('You put in two more slices.', 'Pones dos panes más.') },
     ],
     closer: t('You had four slices of toast. So did she.', 'Comiste cuatro panes tostados. Ella también.'),
   },
   {
     // Two people who let the lamp go out years ago and stayed at the table. No mouth, no "say".
     id: 'oldmaids', n: 14,
-    name: t('OLD MAIDS', 'SOLTERONAS'),
+    name: t('OLD MAIDS', 'LA SOLTERONA'),
     hint: t('Insomnia, night 12. Nobody gets up.', 'Insomnio, noche 12. Nadie se levanta.'),
     beats: [
       { fx: 'silence' }, { pose: { body: 'sit', eyes: 'calm', mouth: 'none', ant: 'droop', wings: 'fold' }, ms: 700 },
-      { tell: t('Hand four thousand and something. You both stopped counting around the second fridge.', 'Mano cuatro mil y pico. Dejaron de contar por ahí del segundo refrigerador.') },
-      { tell: t("The cards are so worn that you can see through them. You both pretend you can't.", 'Las cartas están tan gastadas que se transparentan. Hacen como que no.') },
-      { write: t("take your time. you've only been looking at it since march.", 'tómate tu tiempo. apenas la estás mirando desde marzo.'), pose: { eyes: 'sly', ant: 'calm' } },
+      { tell: t('Hand four thousand and something. You both stopped counting around the second fridge.', 'Mano cuatro mil y tantas. Dejaron de contar en la época del segundo refrigerador.') },
+      { tell: t("The cards are so worn that you can see through them. You both pretend you can't.", 'Las cartas están tan gastadas que se transparentan. Ustedes hacen como que no.') },
+      { write: t("take your time. you've only been looking at it since march.", 'tómate tu tiempo. solo llevas mirándola desde marzo.'), pose: { eyes: 'sly', ant: 'calm' } },
       { tell: t('The window is open. It has been open for years. Some nights she goes to the moon. She is always back for her turn.', 'La ventana está abierta. Lleva años abierta. Algunas noches ella va a la luna. Siempre vuelve para su turno.') },
       { fx: 'hum' },
       { tell: t('She hums the tune. You do the part she forgets.', 'Ella tararea la melodía. Tú haces la parte que se le olvida.') },
@@ -446,7 +460,7 @@ export const lastChoice: LastChoice = {
     t('"Not THAT one," says the mouth. It is going to say this every time.', '"ESA no", dice la boca. Va a decir lo mismo de todas.'),
     t('Her wings stop agreeing. They fold up, one after the other.', 'Las alas dejan de decir que sí. Se cierran, una tras otra.'),
     t('The 9 goes by, empty, all lit up. She does not look at it.', 'Pasa el 9, vacío, todo iluminado. Ella no lo mira.'),
-    t('The wall was never pink. It is grey, with one nail in it and a bit of moon.', 'La pared nunca fue rosa. Es gris, con un clavo y un poquito de luna.'),
+    t('The wall is getting its own colour back. It has a nail in it, and a bit of moon.', 'La pared va recuperando su color. Tiene un clavo y un poquito de luna.'),
     t('The mouth is still talking. Nobody is listening, and that includes her.', 'La boca sigue hablando. Nadie la escucha, ni ella.'),
     t('It is still warm.', 'Todavía está tibia.'),
   ],

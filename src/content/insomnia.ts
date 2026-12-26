@@ -43,8 +43,8 @@ export const insomnia: InsomniaText = {
   barks: {
     deal: [
       { say: t('Cut the cards, lampy. No. With your HANDS. Put the scissors down.', 'Corta las cartas, lamparita. No. Con la MANO. Baja las tijeras.'), pose: { body: 'back', eyes: 'wide', mouth: 'open', ant: 'up' } },
-      { say: t("I have a new SYSTEM. It's mostly blinking.", 'Tengo un SISTEMA nuevo. Es más que nada parpadear.'), pose: { eyes: 'closed', mouth: 'smirk', ant: 'twitch', wings: 'calm' } },
-      { say: t("I'm wide AWAKE. Wake me when it's my turn.", 'Estoy DESPIERTÍSIMA. Avísame cuando me toque.'), pose: { body: 'flop', eyes: 'closed', mouth: 'flat', wings: 'droop' } },
+      { say: t("I have a new SYSTEM. It's mostly blinking.", 'Tengo un SISTEMA nuevo. Casi todo es parpadear.'), pose: { eyes: 'closed', mouth: 'smirk', ant: 'twitch', wings: 'calm' } },
+      { say: t("I'm wide AWAKE. Wake me when it's my turn.", 'Estoy DESPIERTÍSIMA. Despiértame cuando me toque.'), pose: { body: 'flop', eyes: 'closed', mouth: 'flat', wings: 'droop' } },
       { say: t('Is it still TONIGHT? Good. Deal.', '¿Todavía es HOY? Qué bien. Reparte.'), pose: { eyes: 'happy', mouth: 'smile', ant: 'droop', wings: 'fold' } },
       { say: t('I count cards, you know. There are SEVERAL.', 'Yo sé contar cartas, ¿eh? Hay VARIAS.'), pose: { body: 'low', eyes: 'sly', mouth: 'smirk', ant: 'droop', wings: 'fold' } },
       { say: t("These are the worst cards I've ever been so HAPPY about.", 'Nunca unas cartas tan malas me habían puesto tan FELIZ.'), pose: { eyes: 'cross', mouth: 'grin', ant: 'up', wings: 'open' } },
@@ -53,13 +53,13 @@ export const insomnia: InsomniaText = {
       { say: t("You've reached Lumi. Please take a card after the TONE.", 'Te comunicaste con Lumi. Toma una carta después del TONO.'), pose: { eyes: 'closed', ant: 'twitch', wings: 'fold' } },
       { say: t("I've forgotten which is which. HONESTLY. Look how much I've forgotten.", 'Ya no sé cuál es cuál. En SERIO. Mira cuánto se me olvidó.'), pose: { eyes: 'wide', ant: 'up', wings: 'flap' } },
       { say: t("Flip a coin. I'll hold the coin and tell you what it SAID.", 'Lanza una moneda. Yo la guardo y te digo qué SALIÓ.'), pose: { body: 'lean', eyes: 'sly', wings: 'calm' } },
-      { say: t('Eeny, meeny. Stop. Go back. No, go ON. I said nothing.', 'De tin, marín. Para. Regresa. No, SIGUE. Yo no dije nada.'), pose: { eyes: 'away', ant: 'twitch', wings: 'open' } },
+      { say: t('Eeny, meeny. Stop. Go back. No, go ON. I said nothing.', 'De tin marín. Para. Regresa. No, SIGUE. Yo no dije nada.'), pose: { eyes: 'away', ant: 'twitch', wings: 'open' } },
       { say: t("If you pick the good one I'll be HAPPY for you. Eventually.", 'Si eliges la buena, me voy a ALEGRAR por ti. Algún día.'), pose: { eyes: 'cross', ant: 'flat', wings: 'droop' } },
-      { say: t("Quick. I can't hold my breath AND my face.", 'Rápido. No puedo aguantar la respiración Y la cara.'), pose: { body: 'low', eyes: 'wide', ant: 'up', wings: 'fold' } },
+      { say: t("Quick. I can't hold my breath AND my face.", 'Rápido. O aguanto la respiración o aguanto la CARA.'), pose: { body: 'low', eyes: 'wide', ant: 'up', wings: 'fold' } },
     ],
     youTook: [
-      { say: t("Don't get up. I just need something from the kitchen. A victory LAP.", 'No te levantes. Voy a la cocina por algo. Por una vuelta OLÍMPICA.'), pose: { body: 'turn', ant: 'up', wings: 'flap' } },
-      { say: t('Was that THE one? I had no idea. I had some idea. I had the whole idea.', '¿Era ESA? No tenía ni idea. Tenía una idea. Tenía la idea completa.'), pose: { eyes: 'sly', mouth: 'laugh', ant: 'up' } },
+      { say: t("Don't get up. I just need something from the kitchen. A victory LAP.", 'No te levantes. Voy a la cocina un momento. A dar la vuelta OLÍMPICA.'), pose: { body: 'turn', ant: 'up', wings: 'flap' } },
+      { say: t('Was that THE one? I had no idea. I had the WHOLE idea.', '¿Era ESA? No tenía ni idea. Tenía la idea COMPLETA.'), pose: { eyes: 'sly', mouth: 'laugh', ant: 'up' } },
       { say: t('It gets homesick. So whatever you do, do NOT send it home.', 'Extraña mucho su casa. Por NADA del mundo la mandes de vuelta.'), pose: { body: 'lean', eyes: 'sad', mouth: 'smirk', ant: 'up' } },
       { say: t('That card brings out the PANIC in your eyes.', 'Esa carta te resalta el PÁNICO de los ojos.'), pose: { body: 'back', eyes: 'happy', mouth: 'grin', wings: 'open' } },
       { say: t("Shall I take your COAT? You'll be here a while.", '¿Te guardo el ABRIGO? Vas a estar aquí un buen rato.'), pose: { body: 'low', eyes: 'happy', mouth: 'grin', ant: 'twitch', wings: 'calm' } },
@@ -99,11 +99,11 @@ export const insomnia: InsomniaText = {
     ],
     won: [
       { say: t('Fine. Best of nine THOUSAND.', 'Bueno. Al mejor de nueve MIL.'), pose: { eyes: 'closed', mouth: 'smile', ant: 'flat', wings: 'fold' } },
-      { say: t("You've won before. Let somebody ELSE have a go.", 'Tú ya habías ganado antes. Deja ganar a ALGUIEN más.'), pose: { eyes: 'away', mouth: 'pout', ant: 'up' } },
+      { say: t("You've won before. Let somebody ELSE have a go.", 'Tú ya ganaste otras veces. Deja que gane ALGUIEN más.'), pose: { eyes: 'away', mouth: 'pout', ant: 'up' } },
       { say: t("I'm not tired. I'm losing HORIZONTALLY.", 'No tengo sueño. Estoy perdiendo en HORIZONTAL.'), pose: { body: 'flop', eyes: 'closed', mouth: 'flat', ant: 'droop', wings: 'droop' } },
       { say: t('You won the hand. I won the CHAIR. Nobody move me.', 'Tú ganaste la mano. Yo gané la SILLA. De aquí no me mueven.'), pose: { body: 'low', eyes: 'cross', mouth: 'smile', ant: 'droop', wings: 'fold' } },
-      { say: t("Look away. I'm being GRACIOUS.", 'No mires. Estoy sabiendo PERDER.'), pose: { body: 'turn', ant: 'flat', wings: 'fold' } },
-      { say: t('This table leans. I have SAID that this table leans.', 'Esta mesa está chueca. YA había dicho que está chueca.'), pose: { body: 'lean', eyes: 'wide', mouth: 'pout', ant: 'twitch' } },
+      { say: t("Look away. I'm being GRACIOUS.", 'No mires. Esto es saber PERDER.'), pose: { body: 'turn', ant: 'flat', wings: 'fold' } },
+      { say: t('This table leans. I have SAID that this table leans.', 'Esta mesa cojea. YA había dicho que cojea.'), pose: { body: 'lean', eyes: 'wide', mouth: 'pout', ant: 'twitch' } },
     ],
     lost: [
       { say: t("That's what it gets for being SHINY near me.", 'Eso le pasa por BRILLAR cerca de mí.'), pose: { eyes: 'sad', mouth: 'grin', ant: 'right', wings: 'calm' } },

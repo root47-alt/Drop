@@ -187,7 +187,7 @@ Last draw, two cards. The mouth you drew: "ONE MORE AFTER THIS, LAMPY!" Eyes agr
 | 11 | THE STAIRS | See 5.5. | "She can't fly, so she takes the stairs. It takes all night." |
 | 12 | MOONRISE | See 5.5. | "sorry i'm late. there was a light on." Ends at noon, in daylight. |
 | 13 | KNOCK KNOCK | See 5.5. | the door. "your light was off. i came anyway. can i come in? you can say no." Then she asks your name. |
-| 14 | OLD MAIDS (Spanish: SOLTERONAS) | Insomnia, night 12. | "The last bulb went years ago. Neither of you noticed." |
+| 14 | OLD MAIDS (Spanish: LA SOLTERONA) | Insomnia, night 12. | "The last bulb went years ago. Neither of you noticed." |
 
 ## 6. After the first ending
 - **Album:** ending pictures with hints, Truths, the mouths you drew. In every photo of her something is in front of her mouth.

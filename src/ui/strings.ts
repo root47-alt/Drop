@@ -11,7 +11,7 @@ export const S = {
   acting: t('ACTING', 'ACTÚA'), real: t('REAL', 'REAL'), unknown: t('?', '?'),
   nAct0: t('Body: all REAL', 'Cuerpo: todo REAL'), nAct: t('Body: {n} ACTING', 'Cuerpo: {n} ACTÚAN'), nAct1: t('Body: 1 ACTING', 'Cuerpo: 1 ACTÚA'),
   stake: t('At stake: {n}', 'En juego: {n}'), free: t('No lights at stake', 'Sin luces en juego'),
-  called: t('CALLED IT!', '¡TE CACHÉ!'), blackout: t('BLACKOUT', 'APAGÓN'),
+  called: t('CALLED IT!', '¡LO SABÍA!'), blackout: t('BLACKOUT', 'APAGÓN'),
   win: t('Hand won', 'Mano ganada'), lose: t('Hand lost', 'Mano perdida'), nobody: t('Nobody loses', 'Nadie pierde'),
   wasActing: t('was ACTING', 'ACTUABA'), wasReal: t('was REAL', 'era REAL'),
   pay1: t('She puts out 1 light.', 'Apaga 1 luz.'), payN: t('She puts out {n} lights.', 'Apaga {n} luces.'), pay0: t('You lose no lights.', 'No pierdes luces.'),

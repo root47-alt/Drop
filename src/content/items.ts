@@ -14,7 +14,7 @@ export const bulbs: Record<BulbId, ItemText> = {
   rose: {
     name: t('Rose bulb', 'Foco rosa'),
     rule: t('Her eyes cannot act for one hand, then it burns out.', 'Sus ojos no pueden actuar durante una mano, y luego se funde.'),
-    lumi: t("Pink! So FLATTERING. Look, I'm winking. Why am I not winking?", '¡Rosa! Qué FAVORECEDOR. Mira, te guiño el ojo. ¿Por qué no se guiña?'),
+    lumi: t("Pink! So FLATTERING. Look, I'm winking. Why am I not winking?", '¡Rosa! Qué FAVORECEDOR. Mira, te guiño el ojo. ¿Por qué no me sale?'),
   },
   mint: {
     name: t('Mint bulb', 'Foco menta'),
@@ -53,7 +53,7 @@ export const tricks: Record<TrickId, ItemText> = {
     name: t('Photo', 'Foto'),
     rule: t('The parts that stayed quiet speak too, even at the last two cards.', 'Las partes que se quedaron calladas también hablan, incluso con las dos últimas cartas.'),
     // The screen shouts SAY CHEESE! in English and ¡SONRÍE! in Spanish, so the answers differ.
-    lumi: t('Say WHAT? Cheese? On toast?', '¿Que sonría? Si ya la traigo PUESTA.'),
+    lumi: t('Say WHAT? Cheese? On toast?', '¿Que sonría? Si ya la tengo PUESTA.'),
   },
   sugar: {
     name: t('Sugar water', 'Agua con azúcar'),
@@ -101,7 +101,7 @@ export const rules: Record<RuleId, ItemText> = {
   blanket: {
     name: t('Cold night', 'Noche fría'),
     rule: t('She is wrapped in your blanket, so her wings never speak.', 'Está envuelta en tu cobija, así que sus alas nunca hablan.'),
-    lumi: t("This is MY blanket now. We've been through a lot.", 'Esta cobija ya es MÍA. Hemos pasado por mucho.'),
+    lumi: t("This is MY blanket now. We've been through a lot.", 'Esta cobija ya es MÍA. Hemos pasado muchas cosas juntas.'),
   },
   hot: {
     name: t('Hot seat', 'Silla caliente'),
@@ -116,7 +116,7 @@ export const rules: Record<RuleId, ItemText> = {
   two: {
     name: t('Two Blackouts', 'Dos apagones'),
     rule: t('You each start with a Blackout: bring them together and nobody loses.', 'Cada quien empieza con un Apagón: si los juntan, nadie pierde.'),
-    lumi: t("There are TWO of them! They should meet. I'm not crying, it's dust.", '¡Son DOS! Tendrían que conocerse. No estoy llorando, es polvo.'),
+    lumi: t('TWO of them! They should MEET. What do I wear?', '¡Son DOS! Tendrían que CONOCERSE. ¿Qué me pongo?'),
   },
   long: {
     name: t('Long game', 'Partida larga'),

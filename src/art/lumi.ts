@@ -1,7 +1,7 @@
 import { Spring, clamp, damp, lerp, smooth } from '../engine/ease.ts';
 import { Mesh, apply, mul, place, type Gfx, type Mat, type RGB, type Rim, type Tex } from '../engine/gfx.ts';
 import type { Ant, Body, Eyes, MouthShape, Pose, Wings } from '../content/types.ts';
-import { EYES, FACE_BOX, drawEyes, drawMouth, mixEye, type EyeName, type EyeShape, type FaceLook, type Strokes } from './face.ts';
+import { FACE_BOX, drawEyes, drawMouth, type EyeName, type FaceLook, type Strokes } from './face.ts';
 
 /** Where every cut-out sits in the master drawing (1152 x 896). Written by art-src/cut.py. */
 export interface Piece { file: string; x: number; y: number; w: number; h: number; /** pivot, in master units */ px?: number; py?: number }
@@ -14,6 +14,8 @@ export const MID = { x: 566, y: 430 };
 const NECK = { x: 566, y: 520 };
 const ANT_ROOT = [{ x: 474, y: 168 }, { x: 664, y: 162 }] as const;
 const WING_ROOT = [{ x: 420, y: 470 }, { x: 722, y: 462 }] as const;
+/** Seen from behind they grow out of the middle of her back, over her hair. */
+const BACK_ROOT = [{ x: 528, y: 600 }, { x: 604, y: 598 }] as const;
 
 const ANTS: Record<Ant, [aL: number, bL: number, aR: number, bR: number]> = {
   // base angle from straight up (outward is positive), then how much it bends on the way to the tip
@@ -36,7 +38,7 @@ export class Lumi {
   private wing = [new Spring(0.72, 0.72, 90, 0.5), new Spring(0, 0, 80, 0.55)];
   /** A step away from her chair, in units of the drawing. The endings use it to show what is behind her. */ readonly aside = { x: new Spring(0, 0, 30, 0.95), y: new Spring(0, 0, 30, 0.95) };
   private swing = new Spring(0, 0, 26, 0.32); private flap = 0; private twitch = 0;
-  private eyeFrom: EyeShape = EYES.calm; private eyeTo: EyeShape = EYES.calm; private eyeK = 1; private eyeName: EyeName = 'calm';
+  private eyeWas: EyeName = 'calm'; private eyeK = 1; private eyeName: EyeName = 'calm';
   private blink = 0; private blinkAt = 2; private gx = 0; private gy = 0; private pupil = new Spring(1, 1, 240, 0.5); private blushNow = 0; private wetNow = 0;
   private mouthNow: MouthShape = 'smile'; private mouthNext: MouthShape = 'smile'; private mouthK = 1; private talkNow = 0;
   private bodyMesh: Mesh; private faceMesh = new Mesh(FACE_BOX.w, FACE_BOX.h, 8, 6); private antMesh = [new Mesh(1, 1, 3, 14), new Mesh(1, 1, 3, 14)]; private wingMesh = [new Mesh(1, 1, 8, 8), new Mesh(1, 1, 8, 8)]; private handMesh = [new Mesh(1, 1, 2, 2), new Mesh(1, 1, 2, 2)];
@@ -67,9 +69,10 @@ export class Lumi {
   pose(p: Pose): void { this.last = { ...this.last, ...p }; if (p.eyes) this.eyes(p.eyes); if (p.mouth) this.mouth(p.mouth); if (p.ant) this.antennae(p.ant); if (p.wings) this.wings(p.wings); if (p.body) this.sit(p.body); }
   eyes(e: Eyes | EyeName): void { if (e === 'away') { this.setEye('half'); this.gazeBias = [-0.95, -0.15]; } else { this.gazeBias = null; this.setEye(e); } }
   private gazeBias: [number, number] | null = null;
-  private setEye(n: EyeName, ms = 130): void { if (n === this.eyeName) return; this.eyeFrom = mixEye(this.eyeFrom, this.eyeTo, this.eyeEase()); this.eyeTo = EYES[n]; this.eyeName = n; this.eyeK = 0; this.eyeMs = ms; if (n === 'wide' || n === 'fluster') { this.squash.kick(-2.6); this.pupil.kick(-3); } }
-  private eyeMs = 130;
-  private eyeEase(): number { const t = clamp(this.eyeK); return 1 - (1 - t) ** 3; }
+  private setEye(n: EyeName, ms = 150): void { if (n === this.eyeName) return; this.eyeWas = this.eyeK < 0.4 ? this.eyeWas : this.eyeName; this.eyeName = n; this.eyeK = 0; this.eyeMs = ms; if (n === 'wide' || n === 'fluster') { this.squash.kick(-2.6); this.pupil.kick(-3); } }
+  private eyeMs = 150;
+  /** One drawn expression becomes the next behind a half-closed lid, the way it is done by hand: which one shows now, and how far the lid is down. */
+  private eyeStep(): [EyeName, number] { const k = clamp(this.eyeK), a = 0.4, shut = (n: EyeName) => n === 'closed' || n === 'laugh', top = shut(this.eyeName) || shut(this.eyeWas) ? 0.96 : 0.72; return k >= 1 ? [this.eyeName, 0] : k < a ? [this.eyeWas, (k / a) * top] : [this.eyeName, top * (1 - (k - a) / (1 - a)) ** 2]; }
   mouth(m: MouthShape): void { if (m === this.mouthNext) return; this.mouthNext = m; this.mouthK = 0; }
   antennae(a: Ant): void { const v = ANTS[a]; v.forEach((x, i) => { this.ant[i].to = x; }); if (a === 'twitch') this.twitch = 0.9; if (a === 'up') { this.ant[1].kick(-7); this.ant[3].kick(-7); } }
   /** Both antennae lean toward a point on the stage side: -1 left .. 1 right. */
@@ -118,8 +121,8 @@ export class Lumi {
 
   // ---------------------------------------------------------------- drawing
   private face(): void {
-    const glow = 1 - smooth(0.04, 0.3, this.light.lit); const e = mixEye(this.eyeFrom, this.eyeTo, this.eyeEase()); const seed = this.still ? 1 : 1 + (Math.floor(this.t * 5) % 3); const mk = clamp(this.mouthK), sy = mk < 0.5 ? 1 - mk * 1.5 : 0.25 + (mk - 0.5) * 1.5;
-    const f: FaceLook = { eyes: e, blink: this.blink, gx: this.gx, gy: this.gy, pupil: clamp(this.pupil.x, 0.4, 1.7), blush: this.blushNow, wet: this.wetNow, glow, seed };
+    const glow = 1 - smooth(0.04, 0.3, this.light.lit); const [e, dip] = this.eyeStep(); const seed = this.still ? 1 : 1 + (Math.floor(this.t * 5) % 3); const mk = clamp(this.mouthK), sy = mk < 0.5 ? 1 - mk * 1.5 : 0.25 + (mk - 0.5) * 1.5;
+    const f: FaceLook = { eyes: e, blink: Math.max(this.blink, dip), gx: this.gx, gy: this.gy, pupil: clamp(this.pupil.x, 0.4, 1.7), blush: this.blushNow, wet: this.wetNow, glow, seed };
     const sig = [this.eyeName, clamp(this.eyeK).toFixed(2), this.blink.toFixed(2), this.gx.toFixed(2), this.gy.toFixed(2), f.pupil.toFixed(2), f.blush.toFixed(2), f.wet.toFixed(2), glow.toFixed(2), seed, this.mouthNow, mk.toFixed(2), this.talkNow.toFixed(2), this.smear.toFixed(2), this.mouthAlpha.toFixed(2), this.drawn?.length ?? 0].join();
     if (sig === this.sig) return; this.sig = sig; const c = this.ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.canvas.width, this.canvas.height); c.setTransform(3, 0, 0, 3, -FACE_BOX.x * 3, -FACE_BOX.y * 3);
     drawEyes(c, f); drawMouth(c, { shape: this.mouthNow, talk: this.talkNow, drawn: this.drawn, smear: this.smear, alpha: this.mouthAlpha * (1 - glow), seed }, 1 + (1 - sy) * 0.15, sy); this.g.update(this.faceTex, this.canvas);
@@ -145,18 +148,19 @@ export class Lumi {
     if (this.showNow < 0.01) return; const g = this.g, m = this.matrix(cam), R = this.rig, T = this.tex; this.face(); const o = { x: 0, y: 0 };
     const flap = this.flap > 0 ? Math.sin(this.t * 34) * 0.3 * clamp(this.flap * 3) : 0, idle = this.still ? 0 : Math.sin(this.t * 0.9) * 0.025;
     const wi = clamp(Math.round(this.wear), 0, T.wing.length - 1), wp = R.wing[wi], wt = T.wing[wi];
-    for (const k of [0, 1] as const) {
-      const root = WING_ROOT[k], dir = k ? 1 : -1, open = clamp(this.wing[0].x + flap + idle, 0.12, 1.15), tilt = this.wing[1].x + flap * 0.25, mesh = this.wingMesh[k], ct = Math.cos(tilt), st = Math.sin(tilt); this.warp(root.x, root.y, o); const ox = o.x, oy = o.y;
+    const turned = this.body === 'turn', wings = (): void => { for (const k of [0, 1] as const) {
+      const root = turned ? BACK_ROOT[k] : WING_ROOT[k], dir = k ? 1 : -1, open = clamp(this.wing[0].x + flap + idle, 0.12, 1.15), tilt = this.wing[1].x + flap * 0.25, mesh = this.wingMesh[k], ct = Math.cos(tilt), st = Math.sin(tilt); this.warp(root.x, root.y, o); const ox = o.x, oy = o.y;
       mesh.deform((u, v, q) => { const lx = wp.x + u * wp.w - (wp.px ?? 0), ly = wp.y + v * wp.h - (wp.py ?? 0); const far = clamp(lx / wp.w); const X = lx * open, Y = ly * (1 + (1 - open) * 0.05) + (1 - open) * far * -30 + Math.sin(this.t * 1.2 + far * 2) * far * 3; q.x = ox + dir * (X * ct - Y * st); q.y = oy + X * st + Y * ct; });
       g.mesh(wt, mesh, m, this.look(this.hot.wings, 0.8));
-    }
+    } };
+    if (!turned) wings();
     const ap = R.ant, len = ap.h * 0.78, wide = ap.w;
     for (const k of [0, 1] as const) {
       const root = ANT_ROOT[k], dir = k ? 1 : -1, a = this.ant[k * 2].x + (this.still ? 0 : Math.sin(this.t * 1.1 + k * 1.7) * 0.03), b = this.ant[k * 2 + 1].x, mesh = this.antMesh[k]; this.warp(root.x, root.y, o); const ox = o.x, oy = o.y, tw = this.hr.x;
       mesh.deform((u, v, q) => { const t = 1 - v; let x = 0, y = 0; const n = 6; for (let i = 0; i < n; i++) { const p = a + b * (((i + 0.5) / n) * t) ** 1.15; x += (Math.sin(p) * t * len) / n; y -= (Math.cos(p) * t * len) / n; } const p = a + b * t ** 1.15, off = (u - (ap.px ?? wide / 2) / wide) * wide; const X = dir * (x + Math.cos(p) * off), Y = y + Math.sin(p) * off; q.x = ox + X * Math.cos(tw) - Y * Math.sin(tw); q.y = oy + X * Math.sin(tw) + Y * Math.cos(tw); });
       g.mesh(T.ant, mesh, m, this.look(this.hot.antennae, 0.7));
     }
-    if (this.body === 'turn') { this.piece(T.back, R.back, m); return; }
+    if (turned) { this.piece(T.back, R.back, m); wings(); return; }
     if (this.handsK < 1) this.piece(...this.torso(this.handsWas), m); this.piece(...this.torso(this.handsNow), m, this.handsK);
     this.faceMesh.deform((x, y, q) => this.warp(FACE_BOX.x + x, FACE_BOX.y + y, q)); const d = 1 - this.light.lit;
     g.mesh(this.faceTex, this.faceMesh, m, { alpha: this.showNow, tint: d > 0.75 ? [1.25, 1.1, 1.25] : (this.light.tint.map((v) => lerp(v, 1, 0.4) * 0.92) as RGB), glow: [this.hot.eyes * 0.12, 0, this.hot.eyes * 0.06] });

@@ -1,12 +1,12 @@
-import { EYES, FACE_BOX, drawEyes, drawMouth, type EyeName } from '../art/face.ts';
+import { FACE_BOX, MOODS, drawEyes, drawMouth, type EyeName } from '../art/face.ts';
 import type { MouthShape } from '../content/types.ts';
-const c = (document.getElementById('c') as HTMLCanvasElement).getContext('2d')!; c.fillStyle = '#fff'; c.fillRect(0, 0, 1920, 1200);
-const mouths: MouthShape[] = ['smile', 'laugh', 'open', 'smirk', 'smile', 'wobble', 'pout', 'grin', 'pout', 'flat', 'grin', 'smile'];
-const names = Object.keys(EYES) as EyeName[]; const cols = 4, k = 1.55;
-names.forEach((n, i) => {
-  c.save(); c.translate((i % cols) * 480 + 10, Math.floor(i / cols) * 340 + 20); c.fillStyle = '#e5e9d1'; c.fillRect(0, 0, 460, 320); c.beginPath(); c.ellipse(230, 150, 185, 165, 0, 0, 7); c.fillStyle = '#fff'; c.fill();
-  c.scale(k, k); c.translate(-FACE_BOX.x, -FACE_BOX.y);
-  drawEyes(c, { eyes: EYES[n], blink: 0, gx: n === 'half' ? -0.9 : 0, gy: 0, pupil: 1, blush: n === 'fluster' || n === 'laugh' ? 1 : 0, wet: n === 'sad' ? 1 : 0, glow: 0, seed: 1 });
-  drawMouth(c, { shape: mouths[i], talk: n === 'cross' ? 0 : 0, seed: 1 }); c.restore(); c.fillStyle = '#a00'; c.font = '20px sans-serif'; c.fillText(`${n} / ${mouths[i]}`, (i % cols) * 480 + 20, Math.floor(i / cols) * 340 + 42);
+/** Every pair of eyes and every mouth on her real head. ?talk=0..1 &blink=0..1 &gx= &gy= &dark=1 &only=name &k=scale */
+const q = new URLSearchParams(location.search), num = (k: string, d: number) => Number(q.get(k) ?? d); const el = document.getElementById('c') as HTMLCanvasElement; const c = el.getContext('2d')!;
+const eyes = (q.get('only')?.split(',') ?? Object.keys(MOODS)) as EyeName[], mouths: MouthShape[] = (q.get('mouths')?.split(',') as MouthShape[] | undefined) ?? ['smile', 'grin', 'open', 'smirk', 'smirk', 'wobble', 'smile', 'laugh', 'pout', 'wobble', 'flat', 'smile'];
+const img = new Image(); img.src = 'art/lumi/body.webp'; await img.decode(); const cols = num('cols', 4), k = num('k', 1.5), W = FACE_BOX.w * k, H = FACE_BOX.h * k; el.width = cols * W; el.height = Math.ceil(eyes.length / cols) * H; el.style.width = `${el.width}px`; el.style.height = `${el.height}px`; c.fillStyle = '#2a1644'; c.fillRect(0, 0, el.width, el.height);
+eyes.forEach((n, i) => {
+  c.save(); c.translate((i % cols) * W, Math.floor(i / cols) * H); c.beginPath(); c.rect(0, 0, W - 4, H - 4); c.clip(); c.scale(k, k); c.translate(-FACE_BOX.x, -FACE_BOX.y); if (!q.has('dark')) c.drawImage(img, 15.25, 40, 1100, 856);
+  drawEyes(c, { eyes: n, blink: num('blink', 0), gx: num('gx', 0), gy: num('gy', 0), pupil: num('pupil', 1), blush: num('blush', n === 'fluster' || n === 'laugh' ? 1 : 0), wet: num('wet', n === 'sad' ? 1 : 0), glow: q.has('dark') ? 1 : 0, seed: num('seed', 1) });
+  if (!q.has('dark')) drawMouth(c, { shape: mouths[i % mouths.length], talk: num('talk', 0), seed: num('seed', 1), color: q.get('lip') ? `#${q.get('lip')}` : undefined }); c.restore(); c.fillStyle = '#a00'; c.font = '20px sans-serif'; c.fillText(`${n} / ${mouths[i % mouths.length]}`, (i % cols) * W + 10, Math.floor(i / cols) * H + 22);
 });
 (window as unknown as { __ready: boolean }).__ready = true;
