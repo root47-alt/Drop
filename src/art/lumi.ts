@@ -5,8 +5,9 @@ import { EYES, FACE_BOX, drawEyes, drawMouth, mixEye, type EyeName, type EyeShap
 
 /** Where every cut-out sits in the master drawing (1152 x 896). Written by art-src/cut.py. */
 export interface Piece { file: string; x: number; y: number; w: number; h: number; /** pivot, in master units */ px?: number; py?: number }
-export interface RigFile { body: Piece; arms: Piece; back: Piece; handL: Piece; handR: Piece; wing: Piece[]; ant: Piece }
-export interface RigTex { body: Tex; arms: Tex; back: Tex; handL: Tex; handR: Tex; wing: Tex[]; ant: Tex }
+/** `body` has empty hands for the real cards, `arms` lie folded on the table and `front` is the part of them in front of its edge, `fan` holds a few cards of her own. */
+export interface RigFile { body: Piece; arms: Piece; front?: Piece; fan?: Piece; back: Piece; handL: Piece; handR: Piece; wing: Piece[]; ant: Piece }
+export interface RigTex { body: Tex; arms: Tex; front?: Tex; fan?: Tex; back: Tex; handL: Tex; handR: Tex; wing: Tex[]; ant: Tex }
 
 /** Middle of her face in master units: the anchor for scale and camera. */
 export const MID = { x: 566, y: 430 };
@@ -25,7 +26,7 @@ const BODY: Record<Body, { x: number; y: number; s: number; r: number; pitch: nu
 };
 
 export interface LumiLight { /** 0 dark, 1 fully lit */ lit: number; /** colour of the lit side */ tint: RGB; /** light from behind */ rims: Rim[]; /** colour she sinks into in the dark */ shade: RGB }
-export type Hands = 'cards' | 'arms' | 'none';
+export type Hands = 'cards' | 'arms' | 'fan' | 'none';
 
 export class Lumi {
   // springs, all in master units or radians
@@ -51,6 +52,7 @@ export class Lumi {
   /** Night 6: the smile came off on the back of her hand. */ handSmile = 0;
   /** Where her eyes rest when no scene directs them, -1..1. The game lets them follow the pointer. */ follow: { x: number; y: number } | null = null;
   body: Body = 'sit';
+  /** The change from one pair of hands to the other. */ private handsNow: Hands = 'arms'; private handsWas: Hands = 'arms'; private handsK = 1;
   /** Half the width of the fan she holds, so that her hands reach its ends. */
   spread = 90;
   light: LumiLight = { lit: 1, tint: [1, 1, 1], rims: [], shade: [0.055, 0.02, 0.1] };
@@ -80,7 +82,7 @@ export class Lumi {
   jump(v = 1): void { this.hop.kick(-420 * v); this.squash.kick(3 * v); this.swing.kick(2 * v); }
   nod(v = 1): void { this.pitch.kick(9 * v); }
   shake(v = 1): void { this.yaw.kick(12 * v); this.hr.kick(1.2 * v); }
-  snap(): void { for (const s of [this.bx, this.by, this.bs, this.br, this.hr, this.yaw, this.pitch, this.hop, this.squash, ...this.ant, ...this.wing, this.swing, this.pupil]) s.snap(s.to); this.eyeK = 1; this.mouthNow = this.mouthNext; this.mouthK = 1; this.showNow = this.show; }
+  snap(): void { for (const s of [this.bx, this.by, this.bs, this.br, this.hr, this.yaw, this.pitch, this.hop, this.squash, ...this.ant, ...this.wing, this.swing, this.pupil]) s.snap(s.to); this.eyeK = 1; this.mouthNow = this.mouthNext; this.mouthK = 1; this.showNow = this.show; this.handsNow = this.handsWas = this.hands; this.handsK = 1; }
   /** Something has caught her eye: the pupils tighten. */
   focus(): void { this.pupil.kick(-3.4); }
   /** Joy she cannot hide: big pupils and a small hop. */
@@ -97,6 +99,7 @@ export class Lumi {
     const g = this.gaze ?? this.follow; const gx = this.gazeBias ? this.gazeBias[0] : g ? clamp(g.x, -1, 1) : Math.sin(t * 0.37) * 0.12, gy = this.gazeBias ? this.gazeBias[1] : g ? clamp(g.y, -1, 1) : 0.05;
     this.gx = damp(this.gx, gx, 0.045, dt); this.gy = damp(this.gy, gy, 0.045, dt);
     const idle = this.still ? 0 : 1; this.yaw.to = this.gx * 0.75 + idle * Math.sin(t * 0.43) * 0.16; this.pitch.to = this.gy * 0.7 + this.pitchPose + idle * Math.sin(t * 0.61) * 0.1; this.yaw.step(dt); this.pitch.step(dt); this.hr.step(dt);
+    if (this.hands !== this.handsNow) { this.handsWas = this.handsNow; this.handsNow = this.hands; this.handsK = this.showNow < 0.05 ? 1 : 0; } this.handsK = Math.min(1, this.handsK + dt * 6.5);
     this.swing.to = -this.yaw.x * 0.5 - this.bx.v * 0.002; this.swing.step(dt);
     if (this.twitch > 0) { this.twitch -= dt; if (Math.floor(t * 22) !== Math.floor((t - dt) * 22)) { const i = Math.random() < 0.5 ? 1 : 3; this.ant[i].kick((Math.random() - 0.5) * 26 * clamp(this.twitch * 2 + 0.3)); } }
     else if (idle && Math.random() < dt * 0.35) this.ant[Math.random() < 0.5 ? 1 : 3].kick((Math.random() - 0.5) * 9);
@@ -153,11 +156,16 @@ export class Lumi {
       g.mesh(T.ant, mesh, m, this.look(this.hot.antennae, 0.7));
     }
     if (this.body === 'turn') { this.piece(T.back, R.back, m); return; }
-    this.piece(this.hands === 'arms' ? T.arms : T.body, this.hands === 'arms' ? R.arms : R.body, m);
+    if (this.handsK < 1) this.piece(...this.torso(this.handsWas), m); this.piece(...this.torso(this.handsNow), m, this.handsK);
     this.faceMesh.deform((x, y, q) => this.warp(FACE_BOX.x + x, FACE_BOX.y + y, q)); const d = 1 - this.light.lit;
     g.mesh(this.faceTex, this.faceMesh, m, { alpha: this.showNow, tint: d > 0.75 ? [1.25, 1.1, 1.25] : (this.light.tint.map((v) => lerp(v, 1, 0.4) * 0.92) as RGB), glow: [this.hot.eyes * 0.12, 0, this.hot.eyes * 0.06] });
   }
-  private piece(t: Tex, p: Piece, m: Mat): void { this.bodyMesh.deform((x, y, q) => this.warp(p.x + x * (p.w / this.bodyMesh.w), p.y + y * (p.h / this.bodyMesh.h), q)); this.g.mesh(t, this.bodyMesh, m, this.look()); }
+  private torso(h: Hands): [Tex, Piece] { const T = this.tex, R = this.rig; return (h === 'fan' || this.hang) && T.fan && R.fan ? [T.fan, R.fan] : h === 'arms' ? [T.arms, R.arms] : [T.body, R.body]; }
+  private piece(t: Tex, p: Piece, m: Mat, alpha = 1, rim = 1): void { this.bodyMesh.deform((x, y, q) => this.warp(p.x + x * (p.w / this.bodyMesh.w), p.y + y * (p.h / this.bodyMesh.h), q)); const l = this.look(0, rim); l.alpha *= alpha; this.g.mesh(t, this.bodyMesh, m, l); }
+  /** Her folded arms lie on the table: the scene draws this after the table. They slip off when she ducks. */
+  onTable(cam: Mat): void {
+    const p = this.rig.front, t = this.tex.front; if (!p || !t || this.showNow < 0.01 || this.hang || this.body === 'turn') return; const a = (this.handsNow === 'arms' ? this.handsK : this.handsWas === 'arms' ? 1 - this.handsK : 0) * (1 - smooth(50, 110, Math.abs(this.by.x))); if (a > 0.01) this.piece(t, p, this.matrix(cam), a, 0);
+  }
   /** Hands and cuffs, over the cards. dx and dy move them with the fan (master units). */
   front(cam: Mat, lift = [0, 0]): void {
     if (this.hands !== 'cards' || this.showNow < 0.01 || this.body === 'turn') return; const m = this.matrix(cam); const o = { x: 0, y: 0 };
