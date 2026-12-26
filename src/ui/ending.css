@@ -50,7 +50,7 @@
 .en-cal { position: relative; width: 380px; height: 430px; } .en-cal b { position: absolute; left: 0; right: 0; top: 118px; bottom: 20px; display: grid; place-items: center; font-family: var(--num); font-size: 186px; line-height: 1; color: #17101f; }
 .en-tag { width: 236px; height: 92px; background-size: 100% 100%; display: grid; place-items: center; } .en-tag b { font-family: var(--num); font-size: 46px; line-height: 1; color: #b3123f; padding-bottom: 6px; }
 .en-label { position: relative; } .en-label i { position: absolute; } .en-label b { position: absolute; inset: 0 0 12px; display: grid; place-items: center; font-family: var(--num); font-size: 62px; line-height: 1; letter-spacing: .02em; color: #3c2408; white-space: nowrap; }
-.en-swap, .en-hands { position: relative; width: 620px; height: 520px; } .en-swap i, .en-hands i { position: absolute; left: 0; top: 0; } .en-swap i:last-child, .en-swap.b i:first-child { visibility: hidden; } .en-swap.b i:last-child { visibility: visible; } .en-hands { width: 760px; height: 860px; }
+.en-swap, .en-hands { position: relative; width: 620px; height: 520px; } .en-swap i, .en-hands i { position: absolute; left: 0; top: 0; } .en-swap i:last-child, .en-swap.b i:first-child { visibility: hidden; } .en-swap.b i:last-child { visibility: visible; } .en-hands { width: 760px; height: 1300px; }
 .en-glow { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: rgba(255,224,150,.34); clip-path: polygon(45% 14%, 54% 14%, 84% 79%, 15% 79%); animation: en-in .3s; } .en-glow.dim { opacity: .5; }
 .en-behind { position: absolute; left: 0; top: 0; width: 1920px; height: 846px; overflow: hidden; }
 .en-hangs > svg, .en-hangs { transform-origin: 50% -10%; }
