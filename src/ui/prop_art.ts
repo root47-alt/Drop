@@ -1,4 +1,4 @@
-import { CREAM, INK, LIP, PINK, WARM, area, at, blob, clip, dice, hatch, ink, line, paper, poly, rim, ring, spot, tape, wob } from './scrawl.ts';
+import { CREAM, INK, LIP, PINK, WARM, area, at, blob, clip, dice, hatch, ink, line, paper, poly, rim, ring, solid, spot, tape, wob } from './scrawl.ts';
 import type { P2, P3 } from '../art/brush.ts';
 
 /** What she wears on the title screen while you were not looking. */
@@ -6,8 +6,6 @@ export type PropId = 'shade' | 'nose' | 'bulb' | 'bag' | 'party' | 'zzz' | 'cuto
 /** Box of the drawing, the point in it that sits on her, and that point in her master drawing. */
 export interface Prop { w: number; h: number; ax: number; ay: number; x: number; y: number; art: () => string; /** Follows the tilt of her head. */ tilt?: boolean; /** Smaller than life. */ k?: number }
 
-/** A solid thing the way she is drawn: one flat colour, light and shade as hard steps inside it, and an outline that swells on the side away from the lamp. */
-const solid = (p: P2[], fill: string, inner = '', w = 11, seed = 1, dx = 0.5, dy = 0.8): string => { const d = blob(p); return at(d, fill) + (inner ? clip(d, inner) : '') + rim(p, w, dx, dy, seed); };
 const lines = (p: P3[][], c = INK, s = 1): string => p.map((q, i) => line(q, c, s + i)).join('');
 /** A stroke with an ink edge: for thin bright things in front of her hair. */
 const lined = (p: P3[], c: string, s = 1, e = 6): string => line(p.map(([x, y, w]) => [x, y, w + e] as P3), INK, s) + line(p, c, s);
@@ -68,6 +66,13 @@ function party(): string {
   const bits = Array.from({ length: 26 }, (_, i) => { const x = 20 + 640 * dice(i, 2), y = 96 + 400 * dice(i, 5), a = dice(i, 8) * 6.3, l = 7 + 8 * dice(i, 9), c = [PINK, WARM, CREAM, '#8d7fe0', '#ff9dc0'][i % 5]; return Math.abs(x - 340) < 150 && y > 190 ? '' : i % 3 ? lined([[x - Math.cos(a) * l, y - Math.sin(a) * l, 3], [x + Math.sin(a) * 3, y - Math.cos(a) * 3, 9], [x + Math.cos(a) * l, y + Math.sin(a) * l, 3]], c, i, 5) : spot(x, y, 9, INK, i) + spot(x - 0.6, y - 0.6, 6, c, i); }).join('');
   const curl = (x: number, y: number, c: string, s: number, f: number): string => { const p: P3[] = Array.from({ length: 15 }, (_, i) => [x + f * Math.sin(i * 0.95) * (15 + i * 0.8), y + i * 15, 9 - Math.abs(i - 7) * 0.6]); return lined(p, c, s, 8); };
   return curl(96, 196, PINK, 3, 1) + curl(590, 168, WARM, 5, -1) + curl(552, 236, '#ff9dc0', 7, 1) + bits + `<g transform="translate(66 48) rotate(-16 180 250) scale(.8)">${hat}</g>`;
+}
+
+/** A clothes peg on her nose and two cheeks full of air, 260 x 200. The nose is at (130, 26). */
+export function breath(): string {
+  const jaw = (f: number): string => solid(([[1, 0], [12, 2], [17, 40], [25, 84], [33, 128], [27, 138], [13, 136], [6, 92], [1, 46]] as P2[]).map(([x, y]) => [130 + f * x, 14 + y] as P2), '#f2c88f', area(f > 0 ? [[141, 6], [158, 50], [172, 158], [152, 158], [148, 90], [138, 50]] : [[129, 8], [124, 60], [118, 100], [112, 158], [122, 158], [134, 80]], '#c98f52') + line([[130 + f * 13, 98, 0], [130 + f * 18, 118, 4], [130 + f * 22, 140, 0]], '#8a5a2c', 3), 7, f > 0 ? 3 : 6);
+  const cheek = (f: number): string => spot(130 + f * 70, 66, 25, '#ff9dc0', f > 0 ? 3 : 5, 0.72) + line([[130 + f * 84, 22, 1], [130 + f * 108, 50, 6], [130 + f * 104, 84, 7], [130 + f * 76, 104, 1]], INK, f > 0 ? 4 : 7) + [0, 1, 2].map((i) => line([[130 + f * (62 + i * 11), 60 + i, 0], [130 + f * (58 + i * 11), 68 + i, 4], [130 + f * (55 + i * 11), 75 + i, 0]], '#d9155a', i)).join('');
+  return cheek(-1) + cheek(1) + jaw(-1) + jaw(1) + [0, 1, 2].map((i) => line([[103 - i, 58 + i * 9, 6], [130, 64 + i * 9, 11], [157 + i, 57 + i * 9, 6]], INK, i + 2) + line([[106 - i, 58 + i * 9, 2], [130, 63 + i * 9, 5], [154 + i, 57 + i * 9, 2]], '#cfc7e4', i + 2)).join('') + line([[157, 62, 5], [172, 52, 6], [178, 42, 2]], INK, 8);
 }
 
 /** Sleep, in three sizes. */

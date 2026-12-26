@@ -8,8 +8,8 @@ import { lights, newRun, sleepless, type Bulb, type Run } from '../game/run.ts';
 import { LOGO, sign } from '../ui/logo.ts';
 import { Nav } from '../ui/nav.ts';
 import { ask, btn, doodlePic, flip, lettering, mothArt, pic, round } from '../ui/parts.ts';
-import { CREAM, INK, PINK, area, at, blob, clip, hatch, ink, line, paper, poly, ring, spot, svg, swash, tape, type Doodle } from '../ui/scrawl.ts';
-import { BACK, DARK, HELLO, IDLE, M, PLEA, THREE, WAITING } from '../ui/strings_menu.ts';
+import { CREAM, INK, PINK, area, at, blob, clip, hatch, ink, line, paper, poly, ring, solid, spot, svg, swash, tape, type Doodle } from '../ui/scrawl.ts';
+import { BACK, DARK, HELLO, IDLE, M, NEW, PLEA, THREE, WAITING } from '../ui/strings_menu.ts';
 import { album, type Tab } from './album.ts';
 import { insomniac } from './insomnia.ts';
 import { openOptions } from './options.ts';
@@ -65,7 +65,7 @@ class Title {
   }
   private async greet(): Promise<void> {
     const g = this.g, hour = new Date().getHours(), at3 = (hour === 3 || g.q.get('clock') === '3') && !seen3; await g.wait(1500); if (this.dark || this.leaving || this.said || !this.nav?.on) return; if (at3) { seen3 = true; g.world.lumi.jump(0.7); g.snd.hum('gasp'); return this.say(THREE, 4.5); }
-    const l = g.run ? WAITING : g.data.endings.length ? HELLO : null; if (l) { const x = g.bag('title.hello', l); if (x) { g.snd.hum(g.run ? 'sly' : 'happy'); this.say(x, 3.4); } }
+    const l = g.run ? WAITING : g.data.endings.length ? HELLO : g.data.nights.length ? null : NEW; if (l) { const x = g.bag('title.hello', l); if (x) { g.snd.hum(g.run ? 'sly' : 'happy'); this.say(x, 3.4); } }
   }
   private say(x: { en: string; es: string }, secs = 3): void { if (!this.nav?.on || this.leaving) return; this.said++; this.g.ui.put('speech', x); this.g.ui.fadeAfter('speech', secs); }
 
@@ -76,9 +76,9 @@ class Title {
       e.append(h('span.sw', { html: svg(760, 116, swash(760, 116, { seed: s + 4, fill: PINK, edge: INK, dry: 13 }), 'preserveAspectRatio="none"') }), doodlePic(o.icon, o.small ? 50 : 62, 'currentColor', 12, s, 'ic'), h('span.tx', null, lettering(text, s)));
       if (o.sub) e.append(h('small', null, o.sub, o.bulbs ? h('span.count', { html: count(o.bulbs) }) : null)); e.addEventListener('pick', () => { this.idle = 0; this.perch(e); if (!this.dark && !this.busy && !this.takeOff && o.look) g.world.lumi.pose(o.look); }); (o.small ? low : m).append(e); return e;
     };
-    const low = h('div.low'); m.classList.toggle('many', done); m.classList.toggle('few', !done);
+    const low = h('div.low'); m.classList.toggle('many', done); m.classList.toggle('few', !done); const never = !r && !done && !d.nights.length; m.classList.toggle('first', never);
     if (r) add(g.tr(M.cont), () => this.go(r, true), { icon: 'cards', go: 'continue', bulbs: r, sub: about(g, r), look: { eyes: 'happy', ant: 'up', wings: 'open' } });
-    add(g.tr(r || d.endings.length || d.nights.length ? M.newWeek : M.first), () => void this.fresh(() => newRun(seed())), { icon: 'moon', go: 'new', look: { eyes: r ? 'cross' : 'happy', ant: r ? 'flat' : 'up', wings: 'calm' } });
+    add(g.tr(never ? M.first : M.newWeek), () => void this.fresh(() => newRun(seed())), { icon: 'moon', go: 'new', look: { eyes: r ? 'cross' : 'happy', ant: r ? 'flat' : 'up', wings: 'calm' } });
     if (done) { add(g.tr(M.again), () => void this.fresh(() => newRun(seed(), true)), { icon: 'lips', go: 'again', look: { eyes: 'sly', ant: 'calm', wings: 'fold' } }); add(g.tr(M.insomnia), () => void this.fresh(() => sleepless(seed())), { icon: 'eye', go: 'insomnia', sub: d.best ? g.tr(M.insomniaBest, { n: d.best }) : g.tr(M.insomniaNew), look: { eyes: 'wide', ant: 'twitch', wings: 'calm' } }); }
     m.append(low); if (done) add(g.tr(M.album), () => void this.over(() => album(g)), { icon: 'heart', go: 'album', small: true, look: { eyes: 'calm', ant: 'calm', wings: 'open' } });
     add(g.tr(M.options), () => void this.over(() => openOptions(g)), { icon: 'bulb', go: 'options', small: true, look: { eyes: 'calm', ant: 'left', wings: 'calm' } });
@@ -206,12 +206,13 @@ async function welcome(g: Game): Promise<void> {
   const w = g.world, s = g.data.settings; w.outside = true; w.peek = true; w.setBulbs([{ kind: 'warm', on: true }], true); w.showTable = 0; w.showBulbs = 0; w.dusk = 0.5; w.look(-470, -96, 1.7, true); w.lumi.pose({ eyes: 'wide', ant: 'up', wings: 'open', body: 'sit' }); w.lumi.snap(); g.gfx.post.fade = 0; g.snd.ambience('night');
   const root = h('div.tm.tm-hello'), W = 1010, H = 850; g.ui.hud.append(root); let done: () => void = () => {}; const over = new Promise<void>((r) => { done = r; }); let nav: Nav | null = null;
   const draw = (): void => {
-    root.replaceChildren(h('div.sheet0', { html: svg(W, H, paper(W, H, { seed: 21, torn: 'b', drop: 16, line: 6.5, cup: [850, 700, 92], ear: 'tr' })) }, h('div.tp', { html: svg(230, 64, tape(230, 64, 7)) }), h('h1', null, lettering(g.tr(M.before), 5)),
+    root.replaceChildren(h('div.sheet0', { html: svg(W, H, paper(W, H, { seed: 21, torn: 'b', drop: 16, line: 6.5, eaten: 'br', bites: [[846, 664, 17], [742, 772, 11]] })) }, h('div.tp', { html: svg(230, 64, tape(230, 64, 7)) }), h('h1', null, lettering(g.tr(M.before), 5)),
       h('div.langs', null, ...(['en', 'es'] as const).map((l) => h(`button.lang${s.lang === l ? '.yes' : ''}`, { 'data-lang': l, onclick: () => { if (s.lang !== l) { s.lang = l; g.apply(); draw(); nav?.focus(root.querySelector<HTMLElement>(`[data-lang="${l}"]`), true); } g.snd.sfx('stamp'); g.snd.sfx('pencil'); } }, h('span', { html: s.lang === l ? svg(400, 120, swash(400, 120, { seed: l === 'en' ? 3 : 8, fill: PINK, edge: INK, run: 0.25 })) : '' }), lettering(l === 'en' ? 'English' : 'Español', l === 'en' ? 2 : 4)))),
       row(flip(() => s.flash, (v) => { s.flash = v; g.apply(); if (v) { w.flicker(0.5); } }, g.tr(M.flash), g, 2), g.tr(M.flashSub)), row(flip(() => s.shake, (v) => { s.shake = v; g.apply(); if (v) { w.shake(0.7); root.firstElementChild?.animate([{ transform: 'translate(-9px,4px) rotate(-2deg)' }, { transform: 'translate(8px,-5px) rotate(-.6deg)' }, { transform: 'rotate(-1.4deg)' }], { duration: 260 }); } }, g.tr(M.shake), g, 3), g.tr(M.shakeSub)),
-      h('p.phones', null, pic(phones(), 110, 100), h('span', null, g.tr(M.phones)))), h('p.later', null, g.tr(M.later)), btn(g.tr(M.go), () => { g.first('start'); g.store(); g.snd.sfx('ui_ok'); done(); }, { seed: 7, fill: INK, edge: PINK, go: 'start', cls: 'start' }));
+      h('p.phones', null, pic(phones(), 128, 122), h('span', null, g.tr(M.phones))), h('p.later', null, g.tr(M.later))), btn(g.tr(M.go), () => { g.first('start'); g.store(); g.snd.sfx('ui_ok'); done(); }, { seed: 7, fill: INK, edge: PINK, go: 'start', cls: 'start' }));
   };
   const row = (x: HTMLElement, sub: string): HTMLElement => { x.querySelector('.lb')!.append(h('small', null, sub)); return x; };
-  draw(); nav = new Nav(g, root, { first: () => root.querySelector<HTMLElement>(`[data-lang="${s.lang}"]`) }); root.animate([{ transform: 'translateY(900px) rotate(6deg)' }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,1.2,.4,1)' }); await over; nav.end(); g.snd.sfx('window_open'); root.animate([{ transform: 'none' }, { transform: 'translateY(1100px) rotate(-7deg)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' }); await g.dir.tween(420, (k) => { g.gfx.post.fade = k; }); root.remove(); w.outside = w.peek = false; w.showTable = w.showBulbs = 1; w.dusk = 0;
+  const eyes = (): void => { const p = g.input.p; w.lumi.gaze = p.x > -999 ? { x: (p.x - 1360) / 900, y: (p.y - 330) / 600 } : { x: -0.5, y: 0.3 }; }; g.ticks.add(eyes);
+  draw(); nav = new Nav(g, root, { first: () => root.querySelector<HTMLElement>(`[data-lang="${s.lang}"]`) }); root.animate([{ transform: 'translateY(900px) rotate(6deg)' }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,1.2,.4,1)' }); await over; nav.end(); g.snd.sfx('window_open'); root.animate([{ transform: 'none' }, { transform: 'translateY(1100px) rotate(-7deg)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' }); await g.dir.tween(420, (k) => { g.gfx.post.fade = k; }); root.remove(); g.ticks.delete(eyes); w.outside = w.peek = false; w.showTable = w.showBulbs = 1; w.dusk = 0;
 }
-const phones = (): string => line([[14, 62, 7], [16, 30, 10], [54, 10, 11], [92, 30, 10], [96, 62, 7]], INK, 2) + `<path d="M8 56L30 54L32 92L12 92Z M80 54L102 56L98 92L78 92Z" fill="${PINK}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>` + line([[14, 62, 2], [18, 74, 4], [16, 86, 2]], '#ffb3cf', 3);
+const phones = (): string => { const cup = (f: number): string => solid(([[2, 60], [18, 54], [27, 62], [28, 92], [20, 104], [4, 100], [-4, 80]] as P2[]).map(([x, y]) => [64 + f * (30 + x), y] as P2), PINK, area([[f > 0 ? 112 : 34, 50], [f > 0 ? 130 : 52, 60], [f > 0 ? 124 : 46, 110], [f > 0 ? 100 : 24, 110]], '#a3215f') + line([[64 + f * 38, 66, 0], [64 + f * 34, 78, 6], [64 + f * 38, 92, 0]], '#ffb3cf', 3), 8, f > 0 ? 3 : 6); return line([[26, 66, 9], [25, 36, 13], [62, 13, 15], [103, 34, 14], [103, 66, 10]], INK, 2) + line([[28, 44, 0], [46, 24, 4], [70, 17, 0]], '#b7a9d6', 3) + cup(-1) + cup(1) + line([[20, 106, 4], [18, 116, 5], [34, 118, 5], [44, 112, 1]], INK, 5); };

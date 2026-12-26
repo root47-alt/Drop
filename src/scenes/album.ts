@@ -87,9 +87,9 @@ function replay(g: Game, id: EndingId): void {
 // ---------------------------------------------------------------- truths
 let truthAt = 0;
 function truthsPage(p: Page): void {
-  const { g, leaf } = p, per = 8, of = Math.max(1, Math.ceil(truths.length / per)); truthAt = Math.min(truthAt, of - 1); const heard = truths.filter((t) => g.data.truths.includes(t.id)).length; leaf.append(head(g.tr(M.truths), heard, truths.length, 5), h('span.ink.d1', { html: svg(120, 120, doodle('lips', PINK, 6, 2)) }));
+  const { g, leaf } = p, per = 6, of = Math.max(1, Math.ceil(truths.length / per)); truthAt = Math.min(truthAt, of - 1); const heard = truths.filter((t) => g.data.truths.includes(t.id)).length; leaf.append(head(g.tr(M.truths), heard, truths.length, 5), h('span.ink.d1', { html: svg(120, 120, doodle('lips', PINK, 6, 2)) }));
   truths.slice(truthAt * per, truthAt * per + per).forEach((t, i) => {
-    const yes = g.data.truths.includes(t.id), c = i % 2, r = Math.floor(i / 2), says = t.a.flatMap((b) => ('write' in b && b.write ? [g.tr(b.write)] : [])); leaf.append(h(`div.truth${yes ? '' : '.no'}`, { style: `left:${104 + c * 762}px;top:${148 + r * 204}px;--r:${(wob(i, 8) * 0.35).toFixed(2)}deg` }, h('p.q', null, yes ? g.tr(t.q) : '???'), yes ? h('div.a', null, ...says.map((s) => h('p', null, s))) : h('span', { html: svg(420, 70, scribble(380, 46, '#cbbfe0', { turns: 9, width: 4, seed: i + 3 })) })));
+    const yes = g.data.truths.includes(t.id), c = i % 2, r = Math.floor(i / 2), says = t.a.flatMap((b) => ('write' in b && b.write ? [g.tr(b.write)] : [])); leaf.append(h(`div.truth${yes ? '' : '.no'}`, { style: `left:${104 + c * 762}px;top:${148 + r * 255}px;--r:${(wob(i, 8) * 0.35).toFixed(2)}deg` }, h('p.q', null, yes ? g.tr(t.q) : '???'), yes ? h('div.a', null, ...says.map((s) => h('p', null, s))) : h('span', { html: svg(420, 70, scribble(380, 46, '#cbbfe0', { turns: 9, width: 4, seed: i + 3 })) })));
   }); corners(p, truthAt, of, (i) => { truthAt = i; });
 }
 

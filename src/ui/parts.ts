@@ -2,7 +2,7 @@ import { h } from '../engine/dom.ts';
 import type { Lang, T } from '../engine/i18n.ts';
 import type { Game } from '../game.ts';
 import { Nav } from './nav.ts';
-import { CREAM, INK, PINK, at, dice, doodle, drift, line, paper, peg, poly, scribble, edges, spot, svg, swash, tape, uri, wob, type Doodle, type Sheet } from './scrawl.ts';
+import { CREAM, INK, PINK, area, at, dice, doodle, drift, line, paper, peg, poly, scribble, edges, solid, spot, svg, swash, tape, uri, wob, type Doodle, type Sheet } from './scrawl.ts';
 import type { P2, P3 } from '../art/brush.ts';
 import { M } from './strings_menu.ts';
 
@@ -71,19 +71,26 @@ export function ask(g: Game, text: string, yes: string, no: string, o: { danger?
 // ---------------------------------------------------------------- the controls of the options page
 /** A lamp switch. In a `panel` several of them stand side by side with the word below. */
 export function flip(on: () => boolean, set: (v: boolean) => void, label: string, g: Game, seed = 1, panel = false): HTMLElement {
-  const face = h('span.sw'); const draw = (): void => { const v = on(); face.innerHTML = svg(118, 84, switchArt(v, seed)); e.classList.toggle('yes', v); e.setAttribute('aria-pressed', String(v)); state.textContent = g.tr(v ? M.on : M.off); }; const state = h('em');
+  const face = h('span.sw'); const draw = (): void => { const v = on(); face.innerHTML = svg(154, 104, switchArt(v, seed)); e.classList.toggle('yes', v); e.setAttribute('aria-pressed', String(v)); state.textContent = g.tr(v ? M.on : M.off); }; const state = h('em');
   const e = h(`button.tm-flip${panel ? '.panel' : ''}`, { onclick: () => { set(!on()); g.snd.sfx(on() ? 'bulb_on' : 'bulb_off', { vol: 0.5 }); draw(); face.animate([{ transform: 'scale(1.18) rotate(-4deg)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,1.7,.4,1)' }); }, ...(panel ? {} : { 'data-lr': '' }) }, h('span.lb', null, label), face, state) as HTMLElement; e.addEventListener('lr', (ev) => { if (((ev as CustomEvent<number>).detail > 0) !== on()) e.click(); }); draw(); return e;
 }
+/** A small lamp whose cap is at (x, 0). */
+function lampArt(x: number, on: boolean, s: number): string {
+  const glass: P2[] = [[x - 10, 20], [x - 24, 34], [x - 29, 52], [x - 20, 72], [x, 80], [x + 20, 72], [x + 29, 52], [x + 24, 34], [x + 10, 20]];
+  return at(poly([[x - 12, 2], [x + 12, 1], [x + 11, 23], [x - 11, 23]]), INK, `stroke="${INK}" stroke-width="7" stroke-linejoin="round"`) + line([[x - 11, 7, 3], [x, 9, 6], [x + 11, 6, 3]], '#b7a9d6', s) + line([[x - 10, 16, 3], [x, 18, 6], [x + 10, 15, 3]], '#8d7fb8', s + 1)
+    + solid(glass, on ? '#ffc94f' : '#8d84ab', area([[x + 6, 14], [x + 40, 30], [x + 40, 86], [x - 20, 86], [x + 10, 70], [x + 18, 46]], on ? '#f2992c' : '#6a6090') + (on ? spot(x - 4, 50, 15, '#fff3b8', s, 1.1) : '') + line([[x - 7, 22, 1.4], [x - 11, 46, 3], [x - 5, 54, 3], [x - 1, 42, 3], [x + 4, 54, 3], [x + 10, 45, 3], [x + 7, 22, 1.4]], on ? '#d9551e' : '#4d4470', s) + line([[x - 16, 60, 0], [x - 19, 46, 6], [x - 10, 32, 0]], on ? '#fff' : '#cfc7e4', s), 7, s);
+}
+/** A lamp on a stroke of the brush: pushed to the right it is lit. */
 function switchArt(on: boolean, s: number): string {
-  const plate = paper(118, 84, { seed: s, fill: on ? '#ffe08f' : '#cfc4dd', drop: 6, line: 4.5, bow: 0.5 }); const x = on ? 72 : 36;
-  return plate + line([[30, 43, 15], [58, 41, 16], [88, 43, 15]], INK, s) + (on ? line([[34, 43, 6], [58, 41, 7], [80, 43, 6]], PINK, s + 1) : '') + spot(x, 42, 20, INK, s + 2) + spot(x - 1, 40, 15, on ? CREAM : '#8d84ab', s + 3) + (on ? spot(x - 5, 35, 4, '#fff', s) : '');
+  const x = on ? 110 : 42, track = (w: number, c: string, q: number, k = 0): string => line([[22 + k, 61 + wob(s, 6) * 2, w * 0.7], [34 + k, 60, w], [76, 62 + wob(s, 2) * 2, w * 0.94], [120 - k, 60, w], [132 - k, 61 + wob(s, 4) * 2, w * 0.68]], c, q, 0.9);
+  return (on ? spot(x, 60, 44, '#ffe7a3', s + 5) : '') + track(48, INK, s) + track(33, on ? PINK : '#b7a9d6', s, 4) + line([[28, 52, 0], [60, 49, 6], [on ? 74 : 122, 51, 0]], on ? '#ff9dc0' : '#e0d8ee', s + 3) + `<g transform="translate(0 10)">${lampArt(x, on, s)}</g>`;
 }
 /** An ink line with a moth on it. The nearer she is to the lamp, the brighter the lamp. */
 export function slider(get: () => number, set: (v: number) => void, label: string, g: Game, seed = 1, done: () => void = () => {}): HTMLElement {
-  const W = 470, X0 = 24, X1 = 384, fill = h('span.fill'), knob = h('span.knob', { html: svg(92, 92, mothArt(seed)) }), lamp = h('span.lamp', { html: `<svg viewBox="-6 -6 112 112" width="84" height="84">${spot(50, 36, 30, '#ffd976', 2)}${doodle('bulb', INK, 6, 2)}</svg>` }), num = h('em');
+  const W = 470, X0 = 24, X1 = 384, fill = h('span.fill'), knob = h('span.knob', { html: svg(92, 92, mothArt(seed)) }), lit = h('i', { html: svg(110, 110, `<g transform="translate(55 6)">${spot(0, 50, 47, '#ffe7a3', seed)}${lampArt(0, true, seed)}</g>`) }), lamp = h('span.lamp', null, h('i', { html: svg(110, 110, `<g transform="translate(55 6)">${lampArt(0, false, seed)}</g>`) }), lit), num = h('em');
   const rail = h('span.rail', { html: svg(W, 92, line([[14, 50, 3], [120, 47, 8], [260, 51, 8], [390, 48, 4]], INK, seed) + [0, 1, 2, 3, 4].map((i) => line([[X0 + i * 90, 60, 2], [X0 + i * 90 + wob(i, seed) * 2, 72, 5]], INK, i)).join('')) }, fill, lamp, knob);
   const e = h('button.tm-slide', { 'data-lr': '' }, h('span.lb', null, label), rail, num) as HTMLElement;
-  const draw = (): void => { const v = get(), x = X0 + v * (X1 - X0); knob.style.transform = `translate(${x - 46}px, ${-8 - Math.sin(v * 3.14) * 5}px) rotate(${8 + v * 14}deg)`; fill.style.width = `${x - 12}px`; lamp.style.opacity = String(0.28 + v * 0.72); lamp.style.filter = v > 0.02 ? `drop-shadow(0 0 ${Math.round(v * 16)}px #ffb030)` : 'grayscale(1)'; num.textContent = String(Math.round(v * 10)); };
+  const draw = (): void => { const v = get(), x = X0 + v * (X1 - X0); knob.style.transform = `translate(${x - 46}px, ${-8 - Math.sin(v * 3.14) * 5}px) rotate(${8 + v * 14}deg)`; fill.style.width = `${x - 12}px`; lit.style.opacity = v > 0.02 ? String(0.25 + v * 0.75) : '0'; num.textContent = String(Math.round(v * 10)); };
   const put = (v: number, quiet = false): void => { const q = Math.round(Math.max(0, Math.min(1, v)) * 20) / 20; if (q === get()) return; set(q); draw(); if (!quiet) { g.snd.sfx('ui_move', { vol: 0.5, rate: 0.8 + q * 0.6 }); done(); } };
   e.addEventListener('lr', (ev) => put(get() + (ev as CustomEvent<number>).detail * 0.1)); let id = -1; const at = (ev: PointerEvent): number => { const b = rail.getBoundingClientRect(), s = g.stage, a = s.map(b.left, b.top), c = s.map(b.right, b.bottom), p = s.map(ev.clientX, ev.clientY); return (p.x - Math.min(a.x, c.x) - X0) / (X1 - X0); };
   rail.addEventListener('pointerdown', (ev) => { id = ev.pointerId; try { rail.setPointerCapture(id); } catch { /* fine without */ } knob.classList.add('hold'); put(at(ev)); ev.preventDefault(); }); rail.addEventListener('pointermove', (ev) => { if (ev.pointerId === id) put(at(ev)); }); const end = (ev: PointerEvent): void => { if (ev.pointerId !== id) return; id = -1; knob.classList.remove('hold'); done(); }; rail.addEventListener('pointerup', end); rail.addEventListener('pointercancel', end); draw(); return e;

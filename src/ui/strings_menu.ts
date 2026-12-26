@@ -12,7 +12,7 @@ export const M = {
   before: t('Before she gets here', 'Antes de que llegue'), flash: t('Flashes', 'Destellos'), flashSub: t('Lights flicker and go out.', 'Las luces parpadean y se apagan.'), shake: t('Screen shake', 'Temblor'), shakeSub: t('She bumps into things.', 'Ella choca con las cosas.'), phones: t('Headphones are nice.', 'Mejor con audífonos.'), later: t('You can change all of this later.', 'Todo esto se puede cambiar luego.'), go: t('Open the window', 'Abrir la ventana'),
   on: t('on', 'sí'), off: t('off', 'no'),
   // ---- pause
-  pause: t('Pause', 'Pausa'), pauseSub: t('She is holding her breath.', 'Ella aguanta la respiración.'), resume: t('Continue', 'Continuar'), rules: t('Rules', 'Reglas'), toTitle: t('Back to title', 'Volver al inicio'), saved: t('Saved after every hand. The hand you are in starts over.', 'Se guarda después de cada mano. La mano que estás jugando vuelve a empezar.'), leave: t('Leave the table?', '¿Dejar la mesa?'), leaveYes: t('Leave', 'Dejarla'), leaveNo: t('Stay', 'Quedarme'),
+  pause: t('Pause', 'Pausa'), pauseSub: t('She is holding her breath.', 'Ella aguanta la respiración.'), where: t('Night {n}, hand {k}', 'Noche {n}, mano {k}'), whereEndless: t('Insomnia. Night {n}, hand {k}', 'Insomnio. Noche {n}, mano {k}'), resume: t('Continue', 'Continuar'), rules: t('Rules', 'Reglas'), toTitle: t('Back to title', 'Volver al inicio'), saved: t('Saved after every hand. The hand you are in starts over.', 'Se guarda después de cada mano. La mano que estás jugando vuelve a empezar.'), leave: t('Leave the table?', '¿Dejar la mesa?'), leaveYes: t('Leave', 'Dejarla'), leaveNo: t('Stay', 'Quedarme'),
   // ---- options
   noteVoice: t('please leave my voice on', 'no me bajes la voz'),
   language: t('Language', 'Idioma'), master: t('Everything', 'Todo'), music: t('Music', 'Música'), sfx: t('Sounds', 'Sonidos'), voice: t('Her voice', 'Su voz'), amb: t('The room', 'El cuarto'),
@@ -45,6 +45,8 @@ export const BACK = [
 /** What appears in the dark. Always true. */
 export const DARK = [t('i can still see you', 'yo sí te veo'), t('hi', 'hola'), t('i am right here', 'aquí estoy'), t('it is quiet like this', 'así hay silencio'), t('take your time', 'tómate tu tiempo'), t('i like this part too', 'esta parte también me gusta'), t('your room looks bigger now', 'tu cuarto se ve más grande ahora')];
 export const IDLE = [t('HEY. Is this thing on?', 'OYE. ¿Esta cosa está prendida?'), t('Are you a PAINTING now?', '¿Ahora eres un CUADRO?'), t('Blink if you want to play cards.', 'Parpadea si quieres jugar cartas.'), t('I can see my reflection in you. I look GREAT.', 'Me veo reflejada en ti. Me veo GENIAL.')];
+/** To somebody she has never met. */
+export const NEW = [t("Can't sleep? PERFECT. Is that lamp TAKEN?", '¿No puedes dormir? PERFECTO. ¿Esa lámpara está OCUPADA?')];
 export const HELLO = [t('Same table? SAME table.', '¿La misma mesa? La MISMA mesa.'), t('I kept your chair warm. With my FEET.', 'Te calenté la silla. Con los PIES.'), t('You came BACK. I had a bet with the clock.', 'VOLVISTE. Hice una apuesta con el reloj.')];
 export const WAITING = [t('Your cards are getting COLD.', 'Se te ENFRÍAN las cartas.'), t('I did NOT look at your cards.', 'NO miré tus cartas.'), t('We were in the middle of something. I was WINNING.', 'Estábamos en medio de algo. Yo iba GANANDO.')];
 export const THREE = t("It's 3 AM where you are TOO? We match!", '¿También son las 3 allá? ¡Combinamos!');

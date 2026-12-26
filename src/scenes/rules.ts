@@ -4,7 +4,7 @@ import type { Game } from '../game.ts';
 import { lights } from '../game/run.ts';
 import type { P3 } from '../art/brush.ts';
 import { backArt, btn, cutout, doodlePic, keyed, lettering, win } from '../ui/parts.ts';
-import { INK, LIP, PINK, line, spot, svg, swash } from '../ui/scrawl.ts';
+import { INK, LIP, PINK, line, spot, svg, swash, wob } from '../ui/scrawl.ts';
 import { M } from '../ui/strings_menu.ts';
 import { photo } from './photo.ts';
 
@@ -20,7 +20,7 @@ export function openRules(g: Game): Promise<void> {
   const ink = (inner: string): HTMLElement => h('span.ink', { html: svg(1800, 1036, inner) });
   // Her face is a cut-out, glued into the middle of the page.
   const face = photo(g, { pose: { eyes: 'sly', mouth: 'grin', ant: 'twitch', wings: 'open' }, drawn: r && r.night >= 3 ? g.world.lumi.drawn : null, zoom: 1.5, y: 46, back: [1, 0.24, 0.52] }, 1000, 820), hide = photo(g, { pose: { eyes: 'wide', mouth: 'none', ant: 'up', wings: 'fold' }, zoom: 1.95, y: 96, back: [0.3, 0.17, 0.52] }, 520, 440);
-  const row = (k: number, y: number, a: string, b: string, masks: number, on: boolean): HTMLElement => h(`div.lamp${on ? '.now' : ''}`, { style: `top:${y}px` }, h('span.bul', { html: svg(204, 62, Array.from({ length: k }, (_, i) => { const x = 18 + (i % 4) * (k > 3 ? 38 : 44) + (i > 3 ? 14 : 0), z = k > 3 ? 18 + Math.floor(i / 4) * 27 : 30; return spot(x, z, 15, INK, i) + spot(x, z - 1, 10.5, '#ffc861', i + 2) + spot(x - 3, z - 5, 3, '#fff', i); }).join('')) }), h('span.much', null, a), h('span.who', null, ...Array.from({ length: masks }, (_, i) => h('i.icon', { style: `position:static;width:52px;height:52px;margin-right:${i < masks - 1 ? -12 : 6}px;background-image:${iconUrl('mask')}` })), b));
+  const row = (k: number, y: number, a: string, b: string, masks: number, on: boolean): HTMLElement => h(`div.lamp${on ? '.now' : ''}`, { style: `top:${y}px` }, h('span.bul', { html: svg(204, 62, Array.from({ length: k }, (_, i) => { const [x, z] = k > 5 ? [18 + (i % 4) * 38 + wob(i, 3) * 2, 16 + Math.floor(i / 4) * 31] : [17 + i * (k > 3 ? 31.5 : 38), 31 + wob(i, 5) * 3]; return spot(x, z, 14.5, INK, i) + spot(x, z - 0.6, 10.6, '#ffc861', i + 2) + spot(x + 4, z + 4, 4.6, '#f2992c', i + 4) + spot(x - 3, z - 4, 3.2, '#fff', i); }).join('')) }), h('span.much', null, a), h('span.who', null, ...Array.from({ length: masks }, (_, i) => h('i.icon', { style: `position:static;width:48px;height:48px;margin-right:${i < masks - 1 ? -14 : 6}px;background-image:${iconUrl('mask')}` })), b));
   w.page.append(h('h1', null, lettering(g.tr(M.rules), 4), doodlePic('cards', 92, PINK, 6, 3, 'd1')),
     // ---- left: a hand
     back(96, 196, -13), back(150, 184, -2), back(204, 194, 10), ink(arrow([[322, 262, 3], [366, 236, 8], [410, 250, 7]], PINK, 3)), card('cake', 430, 186, -9, 108), card('cake', 492, 196, 8, 108), p(g.tr(M.rPairs), 96, 350, 520),
