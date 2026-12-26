@@ -1,0 +1,23 @@
+Notas para quien revisa (solo para que sepas qué dice; en Steamworks se pega la versión en inglés)
+
+MOTH GIRL BLACKOUT es una comedia de cartas para una sola persona. Una mujer con alas de polilla te visita de noche y juegas con ella a juntar parejas. Lo que está en juego son focos.
+
+Abrir: botón Jugar de Steam. Sin cuentas, sin programa aparte, sin internet. Abre en pantalla completa, con F11 pasa a ventana. Si la imagen se queda negra, hay que abrirlo con --safe-graphics.
+Salir: Esc (o el botón de arriba a la izquierda) > Volver al inicio > Salir. Lumi te pide una vez que te quedes, y el botón cambia a "Salir igual". Se aprieta. Alt+F4 funciona siempre.
+Idioma: Opciones > Idioma, en la pantalla de inicio y en la pausa. Inglés y español de Latinoamérica. Los dos están completos.
+Se juega con: mouse, pantalla táctil o teclado. [CONTROL: ESCRIBE LO QUE DECLARASTE EN LA PÁGINA]
+
+Primer logro: gana cualquier mano de la primera noche, unos cinco minutos después de empezar ("Esa no cuenta").
+Primer final: al principio elige "Fingir que duermes", "Roncar un poquito", "Taparte la cabeza con la cobija". Toma unos dos minutos y da el logro "Mejor actuación bajo una cobija".
+Contenido avanzado: [CÓMO SALTAR: PARTIDA GUARDADA, RAMA BETA CON CONTRASEÑA U OPCIÓN DE INICIO]
+
+Momentos un poco inquietantes: unos ojos en la ventana (al principio), golpes desde adentro de un ropero (noche 3), baja del techo (noche 4), un apagón (noche 5). En dos escenas opcionales un número desconocido ofrece una vitrina y una lámpara antiinsectos. Si las compras, ella se da cuenta, se ofende y se va. No le pasa nada.
+No hay violencia, sangre, desnudos, contenido sexual, groserías, alcohol, tabaco, drogas ni apuestas con dinero.
+Destellos: un flash de cámara, relámpagos y lámparas que se encienden. En las opciones hay un interruptor que los suaviza, y el juego pregunta por eso antes de la primera noche.
+
+IA: imágenes, música, sonidos, textos, traducción y programa se hicieron con ayuda de herramientas de IA generativa durante el desarrollo, y está declarado en la encuesta. El juego no genera nada mientras se juega.
+
+Guardado: el juego guarda solo. Los archivos están en %APPDATA%\[CARPETA DEL ESTUDIO]\MothGirlBlackout\saves. [STEAM CLOUD: SÍ O NO]
+Se puede dibujar una boca y escribir hasta 12 letras. Las dos cosas se guardan con la partida. Nadie más las ve.
+
+Contacto durante la revisión: [CORREO DE SOPORTE]
