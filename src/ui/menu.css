@@ -81,7 +81,7 @@
 .tm-rules .card, .tm-rules .icon { position: absolute; background: center / 100% 100% no-repeat; font-style: normal; } .tm-rules .card { filter: drop-shadow(5px 6px 0 rgba(7,5,11,.8)); } .tm-rules .ink { position: absolute; left: 0; top: 0; pointer-events: none; }
 .tm-rules .face { position: absolute; left: 690px; top: 56px; width: 500px; height: 410px; transform: rotate(-2deg); } .tm-rules .hide { position: absolute; left: 1238px; top: 440px; width: 260px; height: 220px; transform: rotate(-3deg); } .tm-rules .lipnote { position: absolute; left: 640px; top: 914px; width: 600px; } .tm-rules .lipnote p { left: 0; top: 0; text-align: center; text-wrap: balance; }
 .tm-rules .lamp { position: absolute; left: 1238px; width: 500px; height: 72px; display: flex; align-items: center; font: 400 44px/1 var(--num); color: #17101f; white-space: nowrap; } .tm-rules .bul { width: 172px; } .tm-rules .much { width: 194px; } .tm-rules .who { display: flex; align-items: center; } .tm-rules .loop { position: absolute; left: -34px; top: -10px; } .tm-rules .lamp > :not(.loop) { position: relative; }
-.tm-rules .give { position: absolute; left: 1396px; top: 672px; transform: rotate(12deg); } .tm-rules .end { position: absolute; right: 56px; bottom: 38px; min-width: 340px; }
+.tm-rules .give { position: absolute; left: 1362px; top: 672px; transform: rotate(12deg); } .tm-rules .end { position: absolute; right: 56px; bottom: 38px; min-width: 340px; }
 
 /* ---- options ---- */
 .tm-options h1 { left: 116px; top: 74px; } .tm-options .under { position: absolute; left: 112px; top: 176px; }
