@@ -148,13 +148,13 @@ type Cel = readonly [name: Lip, w: number, h: number, dx: number, dy: number, tu
 const CELS: Record<Exclude<MouthShape, 'none'>, readonly [Cel, Cel, Cel]> = {
   smile: [['smile', 0.62, 0.62, 0, 1, 0], ['half', 0.84, 0.92, 0, 1, 0], ['open', 0.68, 0.7, 0, 1, 0]],
   smirk: [['smile', 0.52, 0.5, 6, 0, -0.16], ['half', 0.86, 0.95, 5, 0, -0.18], ['open', 0.58, 0.56, 6, 0, -0.14]],
-  grin: [['smile', 0.84, 0.72, 0, -1, 0], ['open', 0.84, 0.52, 0, 0, 0], ['shout', 0.9, 0.7, 0, -2, 0]],
+  grin: [['grin', 0.76, 0.8, 0, 0, 0], ['grin', 0.74, 0.9, 0, 1, 0], ['shout', 0.9, 0.7, 0, -2, 0]],
   laugh: [['open', 0.88, 0.86, 0, 0, 0], ['shout', 0.92, 0.82, 0, -2, 0], ['shout', 0.98, 0.98, 0, -2, 0]],
-  open: [['half', 0.62, 1, 0, 2, 0.04], ['half', 0.62, 1.2, 0, 3, 0.04], ['half', 0.62, 1.4, 0, 4, 0.04]],
+  open: [['oh', 0.78, 1, 0, 2, 0], ['oh', 0.76, 1.2, 0, 3, 0], ['shout', 0.72, 0.84, 0, 0, 0]],
   kiss: [['kiss', 0.72, 0.86, 0, 1, 0], ['kiss', 0.72, 0.86, 0, 1, 0], ['kiss', 0.72, 0.86, 0, 1, 0]],
-  pout: [['half', 0.62, 0.72, 0, 3, 0], ['half', 0.62, 0.9, 0, 3, 0], ['half', 0.66, 1.1, 0, 3, 0]],
-  flat: [['half', 0.8, 0.5, 0, 0, -0.05], ['half', 0.8, 0.7, 0, 0, -0.05], ['half', 0.8, 0.95, 0, 0, -0.05]],
-  wobble: [['half', 0.86, 0.6, 0, 0, 0, 1.6], ['half', 0.86, 0.8, 0, 0, 0, 1.6], ['half', 0.86, 1, 0, 0, 0, 1.6]],
+  pout: [['sulk', 0.6, 0.78, 0, 3, 0], ['sulk', 0.62, 0.95, 0, 3, 0], ['half', 0.66, 1.15, 0, 3, 0]],
+  flat: [['sulk', 0.78, 0.56, 0, 1, 0.05], ['sulk', 0.78, 0.76, 0, 1, 0.05], ['half', 0.8, 0.95, 0, 1, 0.05]],
+  wobble: [['sulk', 0.8, 0.64, 0, 1, 0, 1.3], ['sulk', 0.8, 0.84, 0, 1, 0, 1.3], ['half', 0.84, 1, 0, 1, 0, 1.3]],
 };
 /** `sx` and `sy` squash the mouth around its middle while it changes. */
 export function drawMouth(c: CanvasRenderingContext2D, m: MouthLook, sx = 1, sy = 1): void {
