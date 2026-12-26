@@ -26,7 +26,9 @@ export class Glows implements App {
   }
   private post(p: Post, i: number, pic: string, live: Live): void {
     const like = h('span'), say = h('p'), b = h('button.ph-post', { onclick: () => this.like(b, i) }, h('div.shot', { html: svg(350, 372, sheet(350, 372, i + 31, { torn: '', fill: '#fffaf2', ink: 7, amp: 5 })) }, picture(pic), h('i.tape', { html: svg(170, 52, tape(170, 52, i + 3, i ? '#ffd873' : '#ff9cc4', i ? 'bars' : 'dots')) })), h('div.txt', null, say, p.at ? place(live, p.at) : null, h('div.by', null, h('i', { html: svg(60, 56, grp(heart(LIP, 3, 9), 'translate(30 28) scale(.56)')) }), like))); b.classList.add(i % 2 ? 'r' : 'l'); this.el.append(b);
-    live.do(() => { say.replaceChildren(...loud(tr(p.t))); like.textContent = tr(P.liked); skin(b.querySelector<HTMLElement>('.txt')!, (w, hh) => sheet(w, hh, i + 41, { torn: i ? 'l' : 'r', fill: '#fff6e4', ink: 5, amp: 7, shadow: 0.7 })); });
+    const x = b.querySelector<HTMLElement>('.txt')!;
+    // A long text starts higher, so that nothing covers who likes it.
+    live.do(() => { say.replaceChildren(...loud(tr(p.t))); like.textContent = tr(P.liked); x.style.top = `${Math.max(2, (i ? 30 : 40) - Math.max(0, x.offsetHeight - 318))}px`; skin(x, (w, hh) => sheet(w, hh, i + 41, { torn: i ? 'l' : 'r', fill: '#fff6e4', ink: 5, amp: 7, shadow: 0.7 })); });
   }
   /** Hearts by nobody. She adds one herself, at once. */
   private like(b: HTMLElement, i: number): void {
