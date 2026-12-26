@@ -13,7 +13,8 @@ import { Chat } from './phone/chat.ts';
 import { Desk } from './phone/desk.ts';
 import { Glows, NoLights } from './phone/feeds.ts';
 import { GAIN, Plans, box, type Plan } from './phone/plans.ts';
-import { Phone, type AppId } from './phone/shell.ts';
+import { Phone } from './phone/shell.ts';
+import { away, bus, stairs } from './phone/props.ts';
 import { Shop } from './phone/shop.ts';
 import { PINK, g as grp, paint } from './phone/draw.ts';
 import { coffee, drawFix, drawSleep, drawVisit, drawWrite, heartSticker, holes, kiss } from './phone/things.ts';
@@ -22,7 +23,7 @@ import { coffee, drawFix, drawSleep, drawVisit, drawWrite, heartSticker, holes, 
  * The hour between two nights: your phone, the lamp shop, and one decision on torn paper.
  * Nothing here has to be done except the decision, and nothing here waits for anything else: a player in a hurry taps one paper twice.
  */
-const BATTERY = [84, 71, 58, 46, 12, 100], CLOCK = '20:47';
+const BATTERY = [84, 71, 58, 46, 12, 100], CLOCK = '20:47', /** How long you write, in minutes: until the last bus, until half past one, until 2:40 ... */ LATE = [225, 283, 353, 265, 313, 253];
 /** How far she has moved in, 0 to 5. It decides what is stuck on the phone and how close her picture is. */
 export const levelOf = (att: number): number => (att < 2 ? 0 : att < 4 ? 1 : att < 6 ? 2 : att < 8 ? 3 : att < 9 ? 4 : 5);
 /** Her profile picture. Shy at first, then every evening a little nearer to the camera. There is always something in front of her mouth: a sticker, or the edge of the picture. */
@@ -37,7 +38,7 @@ function room(g: Game, warm: boolean): void { const w = g.world, r = g.run!; g.u
 export async function evening(g: Game): Promise<EndingId | null> {
   const r = g.run!, w = g.world, day = Math.max(1, Math.min(6, r.night)), e = evenings[day - 1], again = r.again ? eveningsAgain[day] : undefined;
   // She decides now what to train for the coming night, so that @nolights tells the truth about it. And the empty sockets are filled now, so that a bulb you add tonight is really one more.
-  const part = train(r); const before = r.bulbs.map((b) => b.on); topUp(r, r.night + 1); const level = levelOf(r.att); room(g, true); const face = portrait(g, level, day); room(g, true);
+  const part = train(r), old = r.bulbs.map((b) => ({ ...b })); topUp(r, r.night + 1); const filled = r.bulbs.map((b, i) => (old[i]?.on === b.on ? null : old[i])); const level = levelOf(r.att), face = portrait(g, level, day); room(g, true);
   const desk = new Desk(g), live = desk.live, phone = new Phone(g, live, { level: day === 6 ? Math.min(level, 3) : level, battery: BATTERY[day - 1], clock: CLOCK });
   let refused = false, end: EndingId | null = null; const feed = new NoLights(g, phone, live, e, part, () => r.trust);
   const does = (x: Reply['do']): void => { apply(r, x); feed.refresh(); plans.refresh(); };
@@ -47,14 +48,14 @@ export async function evening(g: Game): Promise<EndingId | null> {
     onNote: (t) => { feed.note(t); phone.notify(t, () => phone.open('nolights')); }, canPay: () => r.dust >= (e.unknown?.cost ?? 0), onOffer: () => { r.dust -= e.unknown!.cost; end = e.unknown!.ending; g.snd.sfx('pay'); },
   });
   phone.add(chat); phone.add(new Glows(g, phone, live, e, face)); phone.add(feed); if (e.watt) phone.add(store(g, desk, phone, e.watt, () => plans));
-  const plans = new Plans(g, live, papers(g, day), () => g.tr(P.once)); desk.root.append(plans.el, phone.el); live.again(); const nav = drive(g, desk, phone, chat);
+  const plans = new Plans(g, live, papers(g, day), () => g.tr(P.once), [], filled); desk.root.append(plans.el, phone.el); live.again(); const nav = drive(g, desk, phone, chat);
   g.playMusic('phone'); g.snd.ambience('evening'); void lift(g, 500); const step = (dt: number): void => { desk.step(dt); phone.step(dt); plans.step(dt); }; g.ticks.add(step); await g.wait(260); desk.cover(); phone.enter(); plans.enter(); g.snd.sfx('page', { vol: 0.5 }); g.snd.sfx('ui_open', { delay: 120 });
-  void before; await g.dir.until(() => !!plans.chosen || !!end); nav.on = false;
+  await g.dir.until(() => !!plans.chosen || !!end); nav.on = false;
 
   // ---------------------------------------------------------------- the decision, played in the room
   if (end) { phone.leave(); plans.go(); await toBlack(g, 700); return finish(g, desk, nav, step, end); }
-  const k = plans.chosen as EveningPlan; plans.go(); desk.clear(); w.look(0, 0, 1); if (k === 'write') { phone.aside(); chat.late(); phone.run(368); w.dusk = 0.25; } else phone.leave(); await g.wait(620);
-  const x = await play(g, e[k], options(g)); if (k === 'write') r.stayed++; g.tally(k); if (x) return finish(g, desk, nav, step, x);
+  const k = plans.chosen as EveningPlan; plans.go(); desk.clear(); w.look(0, 0, 1); let props: HTMLElement[] = []; if (k === 'write') { phone.aside(); chat.late(day); phone.run(LATE[day - 1]); w.dusk = 0.25; } else { phone.leave(); props = k === 'visit' ? bus(desk.root, e.visit) : stairs(desk.root, day); } await g.wait(620);
+  const x = await play(g, e[k], options(g)); if (k === 'write') r.stayed++; g.tally(k); away(props); if (x) return finish(g, desk, nav, step, x);
   // The sixth evening: you said no, and she keeps to it. The same paper still lies on the phone, in case you meant something else.
   if (refused) {
     g.ui.hush(); phone.leave(); w.dusk = 0; g.snd.music(null, undefined, 1.2); await g.wait(500); await play(g, quietNight, options(g)); g.ui.hush(); chat.once(); phone.time = '3:04'; phone.aside(0.8); phone.buzz(0.6); nav.on = true; await g.dir.until(() => !refused); nav.on = false; await g.wait(300); await g.dir.until(() => chat.calm); await g.wait(1500);
@@ -67,7 +68,7 @@ function finish(g: Game, desk: Desk, nav: Nav, step: (dt: number) => void, e: En
 function papers(g: Game, day: number): Plan[] {
   const r = g.run!, full = (): boolean => r.tricks.length >= MAX_TRICKS, lit = (): boolean => lights(r) >= SOCKETS, gain = (): T => (day === 1 || full() ? P.plusDust : P.plusTrick), mark = (): string => (day === 1 || full() ? GAIN.dust() : GAIN.trick()), note = (): T | null => (day > 1 && full() ? P.pockets : null);
   return [
-    { id: 'write', title: P.write, gain, mark, note, why: P.writeWhy, warn: r.stayed >= 3 ? P.tired : null, draw: drawWrite(), extra: grp(kiss('#ff5a92', 3), 'translate(404 226) rotate(-9) scale(.8)'), paper: { fill: '#ffd3e2', torn: 'br', amp: 11, boil: true }, at: { x: 14, y: 214, r: -1.8, w: 806, h: 288 } },
+    { id: 'write', title: P.write, gain, mark, note, why: P.writeWhy, warn: r.stayed >= 3 ? P.tired : null, draw: drawWrite(), extra: r.stayed >= 3 ? '' : grp(kiss('#ff5a92', 3), 'translate(404 226) rotate(-9) scale(.8)'), paper: { fill: '#ffd3e2', torn: 'br', amp: 11, boil: true }, at: { x: 14, y: 214, r: -1.8, w: 806, h: 288 } },
     { id: 'visit', title: P.visit, gain, mark, note, why: P.visitWhy, draw: drawVisit(), left: true, extra: coffee(), paper: { fill: '#fff0bf', torn: 'tl', amp: 11, grid: '#e6cf8c', boil: true }, at: { x: 34, y: 484, r: 1.4, w: 812, h: 290 } },
     { id: 'fix', title: P.fix, gain: () => (lit() ? P.plusDust : P.plusLight), mark: () => (lit() ? GAIN.dust() : GAIN.light()), note: () => (lit() ? P.string : null), why: P.fixWhy, draw: drawFix(), extra: holes(), paper: { fill: '#fff6e4', torn: 'tr', amp: 11, rule: '#b9c8e8', boil: true }, at: { x: 8, y: 764, r: -1.1, w: 806, h: 290 } },
   ];
@@ -88,10 +89,10 @@ function drive(g: Game, desk: Desk, phone: Phone, chat: Chat | null): Nav {
 
 /** Only Watt's shop, for Insomnia. He is awake as well, but it costs. */
 export async function lampShop(g: Game): Promise<void> {
-  const r = g.run!, w = g.world; room(g, false); const desk = new Desk(g), phone = new Phone(g, desk.live, { level: levelOf(r.att), battery: 1 + ((r.night * 37) % 99), clock: '3:03' }); const line = evenings[[2, 5, 3][r.night % 3]].watt ?? evenings[1].watt!;
+  const r = g.run!; room(g, false); const desk = new Desk(g), phone = new Phone(g, desk.live, { level: levelOf(r.att), battery: 1 + ((r.night * 37) % 99), clock: '3:03' }); const line = evenings[[2, 5, 3][r.night % 3]].watt ?? evenings[1].watt!;
   const plans = new Plans(g, desk.live, [{ id: 'sleep', title: P.sleep, gain: () => ({ en: '', es: '' }), why: P.sleepWhy, draw: drawSleep(), paper: { fill: '#dcd3f7', torn: 'tr', amp: 11, boil: true }, at: { x: 14, y: r.rules.length ? 748 : 470, r: -1.6, w: 806, h: 290 } }], () => g.tr(S.night, { n: r.night + 1 }), r.rules); const s = store(g, desk, phone, line, () => plans); phone.app = 'shop'; phone.add(s); desk.root.append(plans.el, phone.el); desk.live.again(); const nav = drive(g, desk, phone, null);
-  g.playMusic('phone'); void lift(g, 400); const step = (dt: number): void => { desk.step(dt); phone.step(dt); plans.step(dt); }; g.ticks.add(step); await g.wait(160); desk.cover(); phone.enter(); plans.enter(); phone.open('shop'); await g.dir.until(() => !!plans.chosen); nav.on = false; plans.go(); phone.leave(); desk.clear(); void w; await toBlack(g, 600); finish(g, desk, nav, step, null);
+  g.playMusic('phone'); void lift(g, 400); const step = (dt: number): void => { desk.step(dt); phone.step(dt); plans.step(dt); }; g.ticks.add(step); await g.wait(160); desk.cover(); phone.enter(); plans.enter(); phone.open('shop'); await g.dir.until(() => !!plans.chosen); nav.on = false; plans.go(); phone.leave(); desk.clear(); await toBlack(g, 600); finish(g, desk, nav, step, null);
 }
 
 /** For the test tools: window.eve(3, { att: 7, trust: 4 }) goes straight to an evening, day 0 to the shop of Insomnia. */
-if (import.meta.env.DEV) Object.assign(window, { eve: (day: number, o: Partial<Run> & { app?: AppId } = {}) => { const g = (window as unknown as { game: Game }).game, { app, ...more } = o, r = day ? newRun(7, !!o.again) : sleepless(7); void app; Object.assign(r, { night: day || 5 }, more); g.run = r; g.flow(async (x) => { x.world.black = true; x.gfx.post.fade = 1; Object.assign(window, { __eve: null }); const e = day ? await evening(x) : await lampShop(x); Object.assign(window, { __eve: e ?? 'done' }); }); } });
+if (import.meta.env.DEV) Object.assign(window, { eve: (day: number, o: Partial<Run> = {}) => { const g = (window as unknown as { game: Game }).game, r = day ? newRun(7, !!o.again) : sleepless(7); Object.assign(r, { night: day || 5 }, o); g.run = r; g.flow(async (x) => { x.world.black = true; x.gfx.post.fade = 1; Object.assign(window, { __eve: null }); const e = day ? await evening(x) : await lampShop(x); Object.assign(window, { __eve: e ?? 'done' }); }); } });
