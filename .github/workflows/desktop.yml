@@ -13,6 +13,7 @@ on:
       what:
         description: What do you need?
         type: choice
+        default: the game to try out, for Windows and Linux
         options:
           - the game to try out, for Windows and Linux
           - the game to try out, only for Windows

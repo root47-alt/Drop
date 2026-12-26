@@ -253,6 +253,8 @@ You do not need Steamworks for the first part, only **MothGirlBlackout-Windows**
 
 **Without Steam**
 
+Right-click the ZIP > **Extract All**, then double-click `MothGirlBlackout.exe`. If Windows says that it protected your PC: **More info** > **Run anyway**. It says that about every program that was downloaded and has no signature. Through Steam it does not ask.
+
 - [ ] It starts. There is no white flash, no black window, no error message.
 - [ ] It fills the screen. F11 makes a window out of it, F11 again fills the screen.
 - [ ] There is sound.
@@ -304,6 +306,7 @@ You do not need Steamworks for the first part, only **MothGirlBlackout-Windows**
 | The game starts Spacewar | The package was made with the number 480: steps 1 and 7 |
 | No achievements, `game.log` says `steam not there` | Visual C++ is missing (step 2), or the game was started without Steam |
 | `game.log` says `steam: does not know these achievements` | They are not published yet (step 11) |
+| Windows 11 blocks the game and offers no button to run it anyway | **Smart App Control** is switched on there. It refuses programs without a signature that it has never seen, even when they come from Steam. The way out is a signature, which costs money every year: `docs/steam/desktop-shell.md`, section 14. Steam does not ask for one |
 | The picture stays black | Start with `--safe-graphics` and send `game.log` |
 | Shift+Tab does nothing, everything else works | Not nice, but not a reason for Valve to refuse the game. Send `game.log` |
 
