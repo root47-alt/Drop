@@ -1,6 +1,7 @@
 import { evenings, eveningsAgain, quietNight, secondThought } from '../content/index.ts';
 import type { EndingId, Reply, T } from '../content/types.ts';
 import { clear } from '../engine/dom.ts';
+import type { Key } from '../engine/input.ts';
 import type { Game } from '../game.ts';
 import { MAX_TRICKS, SOCKETS, apply, lights, newRun, shop, sleepless, topUp, train, type EveningPlan, type Run } from '../game/run.ts';
 import { Nav } from '../ui/nav.ts';
@@ -58,7 +59,7 @@ export async function evening(g: Game): Promise<EndingId | null> {
   const x = await play(g, e[k], options(g)); if (k === 'write') r.stayed++; g.tally(k); away(props); if (x) return finish(g, desk, nav, step, x);
   // The sixth evening: you said no, and she keeps to it. The same paper still lies on the phone, in case you meant something else.
   if (refused) {
-    g.ui.hush(); phone.leave(); w.dusk = 0; g.snd.music(null, undefined, 1.2); await g.wait(500); await play(g, quietNight, options(g)); g.ui.hush(); chat.once(); phone.time = '3:04'; phone.aside(0.8); phone.buzz(0.6); nav.on = true; await g.dir.until(() => !refused); nav.on = false; await g.wait(300); await g.dir.until(() => chat.calm); await g.wait(1500);
+    g.ui.hush(); phone.leave(); w.dusk = 0; g.snd.music(null, undefined, 1.2); await g.wait(500); await play(g, quietNight, options(g)); g.ui.hush(); chat.once(); phone.time = '3:04'; phone.aside(0.8, true); phone.buzz(0.6); nav.on = true; await g.dir.until(() => !refused); nav.on = false; await g.wait(300); await g.dir.until(() => chat.calm); await g.wait(1500);
   }
   g.ui.hush(); phone.leave(); await toBlack(g, 700); return finish(g, desk, nav, step, null);
 }
@@ -81,10 +82,15 @@ function store(g: Game, desk: Desk, phone: Phone, line: T, plans: () => Plans): 
     fly.onfinish = () => { f.remove(); plans().refresh(); if (w.kind === 'bulb') { g.snd.sfx('bulb_on'); if (i >= 0) g.world.plug(i, w.id); } else g.snd.sfx('trick'); }; if (w.kind === 'bulb') g.snd.sfx('bulb_squeak', { delay: 200 });
   }); return s;
 }
-/** Keys, pad and taps beside the phone. The shoulder button (or N) turns to the next app. */
+/** Keys, pad and taps beside the phone. The shoulder button (or N) turns to the next app; left of everything are the tabs, and up and down stay on them. */
 function drive(g: Game, desk: Desk, phone: Phone, chat: Chat | null): Nav {
-  const nav = new Nav(g, desk.root, { key: (k) => { if (k === 'note') { phone.turn(1); return true; } if (k === 'back' && phone.app !== 'chat') { phone.open('chat'); return true; } return false; }, first: () => (phone.app === 'chat' && chat ? chat.firstReply() ?? chat.log : phone.tab(phone.app)) });
-  g.listen({ down: () => phone.apps.get(phone.app)?.hurry?.() ?? false }); const end = nav.end.bind(nav); nav.end = () => { end(); desk.end(); }; return nav;
+  const inside = (): HTMLElement | null | undefined => (phone.app === 'chat' && chat ? chat.firstReply() ?? chat.log : ['.ph-shut.can', '.ware:not(.sold)', '.ph-post', '.hit'].map((q) => phone.apps.get(phone.app)!.el.querySelector<HTMLElement>(q)).find((e) => !!e) ?? phone.tab(phone.app));
+  const key = (k: Key): boolean => {
+    if (k === 'note') { phone.turn(1); return true; } if (k === 'back' && phone.app !== 'chat') { phone.open('chat'); return true; } const e = nav.el; if (!e || !phone.el.contains(e) || !nav.open(e)) return false;
+    if (e.classList.contains('ph-tab')) { if (k === 'up' || k === 'down') { const l = [...phone.apps.keys()]; nav.focus(phone.tab(l[l.indexOf(phone.app) + (k === 'up' ? -1 : 1)]) ?? e); return true; } if (k === 'left') return true; if (k !== 'right' && k !== 'ok') return false; nav.focus(inside()); return true; }
+    if (k === 'left' && !e.matches('.ware:not(:first-of-type), .ph-buy, .ph-face')) { nav.focus(phone.tab(phone.app)); return true; } return false;
+  };
+  const nav: Nav = new Nav(g, desk.root, { key, first: inside }); g.listen({ down: () => nav.on && (phone.apps.get(phone.app)?.hurry?.() ?? false) }); const end = nav.end.bind(nav); nav.end = () => { end(); desk.end(); }; return nav;
 }
 
 /** Only Watt's shop, for Insomnia. He is awake as well, but it costs. */

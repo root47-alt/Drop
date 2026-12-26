@@ -1,6 +1,6 @@
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
-import { INK, NIGHT, dot, drift, hatch, ln, path, pen, rnd, svg, wob } from './draw.ts';
+import { INK, NIGHT, PINK, dot, drift, g as grp, hatch, heartPts, lined, ln, path, pen, rnd, svg, uri, wob } from './draw.ts';
 import { Live } from './shell.ts';
 
 /**
@@ -9,7 +9,7 @@ import { Live } from './shell.ts';
  */
 export class Desk {
   readonly root = h('div.ph-root'); readonly live = new Live(); private still = document.createElement('canvas'); private ink = h('div.ph-ink.clear', { html: svg(1920, 1080, frame()) }); private left = -1; private offs: (() => void)[] = [];
-  constructor(readonly g: Game) { this.still.className = 'ph-back clear'; this.still.width = 480; this.still.height = 270; this.root.append(this.still, this.ink); g.ui.hud.append(this.root); }
+  constructor(readonly g: Game) { this.still.className = 'ph-back clear'; this.still.width = 480; this.still.height = 270; this.root.append(this.still, this.ink); this.root.style.setProperty('--heart', uri(100, 100, grp(lined(heartPts, PINK, 11, 2), 'translate(50 50) rotate(-14)'))); g.ui.hud.append(this.root); }
   /** Takes the picture of the room and lays it over the room. */
   cover(): void {
     this.wake(); const g = this.g, post = g.gfx.post, fade = post.fade; post.fade = 0; g.world.draw(); post.fade = fade; const c = this.still.getContext('2d')!, a = document.createElement('canvas'), k = a.getContext('2d')!; a.width = 480; a.height = 270; k.drawImage(g.gfx.canvas, 0, 0, 480, 270);

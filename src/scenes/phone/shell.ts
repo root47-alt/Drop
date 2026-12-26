@@ -75,16 +75,16 @@ export class Phone {
   /** In front of you. */
   enter(): void { this.x.to = STAGE.x; this.y.to = STAGE.y; this.r.to = STAGE.r; this.s.to = 1; }
   /** Down and out of sight. */
-  leave(): void { this.y.to = 1320; this.r.to = 12; this.dismiss(); }
-  /** Lies in the middle, lit, while the two of you write. The clock on it runs. */
-  aside(k = 0.66): void { this.x.to = 486; this.y.to = k > 0.7 ? -40 : 24; this.r.to = 3; this.s.to = k; this.dismiss(); this.banners = []; this.el.classList.add('aside'); }
+  leave(): void { this.y.to = 1320; this.r.to = 12; this.dismiss(); this.el.inert = this.asleep = true; } /** Out of sight nobody writes. */ private asleep = false;
+  /** Lies in the middle, lit, while the two of you write. The clock on it runs. With `open` you can still answer. */
+  aside(k = 0.66, open = false): void { this.asleep = false; this.el.inert = !open; for (const b of this.tabs.values()) b.inert = true; this.open('chat'); this.x.to = 486; this.y.to = k > 0.7 ? -40 : 24; this.r.to = 3; this.s.to = k; this.dismiss(); this.banners = []; this.el.classList.add('aside'); }
   set time(t: string) { this.mins = 0; this.now = -1; this.clock.textContent = t; }
   /** Lets the clock run to a later hour, in minutes from now. */
   run(mins: number): void { this.mins = mins; } private mins = 0; private now = -1;
   private tock(dt: number): void { if (this.mins <= 0) return; if (this.now < 0) { const [a, b] = this.clock.textContent!.split(':').map(Number); this.now = a * 60 + b; } const d = Math.min(this.mins, dt * 130); this.mins -= d; this.now += d; const m = Math.floor(this.now) % 1440, s = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; if (s !== this.clock.textContent) this.clock.textContent = s; }
   snap(): void { for (const s of [this.x, this.y, this.r, this.s]) s.snap(s.to); this.place(); }
   step(dt: number): void {
-    this.t += dt; this.tock(dt); for (const s of [this.x, this.y, this.r, this.s]) s.step(dt); this.buzzing = Math.max(0, this.buzzing - dt); this.sw.kick(((this.y.x - this.lastY) * 0.02 + this.r.v * 0.003) * Math.min(1, dt * 60)); this.lastY = this.y.x; this.sw.step(dt); this.place(); for (const a of this.apps.values()) a.step?.(dt);
+    this.t += dt; this.tock(dt); for (const s of [this.x, this.y, this.r, this.s]) s.step(dt); this.buzzing = Math.max(0, this.buzzing - dt); this.sw.kick(((this.y.x - this.lastY) * 0.02 + this.r.v * 0.003) * Math.min(1, dt * 60)); this.lastY = this.y.x; this.sw.step(dt); this.place(); if (!this.asleep) for (const a of this.apps.values()) a.step?.(dt);
     if (this.banner) { if ((this.banner.left -= dt * (this.g.ui.fast ? 20 : 1)) <= 0) this.dismiss(); } else if (this.banners.length && this.y.x < 400) this.next();
   }
   private place(): void { const q = this.g.data.settings.shake && this.buzzing > 0 ? Math.sin(this.t * 95) * 5 * (this.buzzing / 0.32) : 0; this.el.style.transform = `translate(${(this.x.x + q).toFixed(2)}px, ${this.y.x.toFixed(2)}px) rotate(${(this.r.x + q * 0.05).toFixed(3)}deg) scale(${this.s.x.toFixed(4)})`; this.swing.style.transform = `rotate(${(-this.r.x + this.sw.x * 14 + 1.4 * Math.sin(this.t * 1.3)).toFixed(2)}deg)`; }

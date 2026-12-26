@@ -20,10 +20,10 @@ class Thread {
   say(lines: readonly T[], by: By = this.who, wait = 0.35): void { if (!this.queue.length && !this.dots) this.left = wait; this.queue.push(...lines.map((t) => ({ by, t }))); }
   get idle(): boolean { return !this.queue.length && !this.dots; }
   /** A tap shows what is being typed at once. */
-  hurry(): boolean { if (this.idle) return false; this.left = Math.min(this.left, 0.02); if (!this.dots && this.queue.length) this.rush = 1; return true; } private rush = 0;
+  hurry(): boolean { if (!this.queue.length) return false; this.left = Math.min(this.left, 0.02); if (!this.dots && this.queue.length) this.rush = 1; return true; } private rush = 0;
   step(dt: number): void {
     if (this.follow) { const to = this.el.scrollHeight - this.el.clientHeight; if (Math.abs(to - this.el.scrollTop) > 1) this.el.scrollTop = damp(this.el.scrollTop, to + 2, 0.045, dt); } this.busy = !!this.dots;
-    if (this.idle || (this.left -= dt * (this.g.ui.fast ? 12 : this.g.ui.speed > 4 ? 4 : 1)) > 0) return; const l = this.queue[0];
+    if (!this.queue.length || (this.left -= dt * (this.g.ui.fast ? 12 : this.g.ui.speed > 4 ? 4 : 1)) > 0) return; const l = this.queue[0];
     if (isNote(l.t)) { this.queue.shift(); this.o.onNote(l.t); this.left = 0.5; return; }
     if (!this.dots && l.by !== 'you' && !this.rush) { this.dot(l.by); this.left = 0.45 + Math.min(1.25, tr(l.t).length * 0.017); return; }
     this.queue.shift(); this.dots?.remove(); this.dots = null; this.rush = 0; this.put(l.by, l.t); this.left = 0.55; if (!this.o.seen()) this.unread++; this.o.onLine();
@@ -37,7 +37,7 @@ class Thread {
     const row = h(`div.ph-row.${you ? 'you' : 'lumi'}`, null, h('div.ph-b.raw', { style: { width: `${w}px`, height: `${hh}px` }, html: svg(w, hh, s) })); this.inner.append(row); row.animate([{ transform: 'translateY(40px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 200, easing: 'cubic-bezier(.2,1.6,.4,1)' }); while (this.inner.childElementCount > 14) { const h0 = this.el.scrollHeight; this.inner.firstElementChild!.remove(); this.el.scrollTop -= h0 - this.el.scrollHeight; } this.follow = true;
   }
   /** The three dots, without a word behind them. */
-  think(on: boolean): void { if (on === !!this.dots) return; if (on) this.dot('lumi'); else { this.dots?.remove(); this.dots = null; } this.busy = on; this.left = 9e9; }
+  think(on: boolean): void { if (on === !!this.dots) return; if (on) this.dot('lumi'); else { this.dots?.remove(); this.dots = null; } this.busy = on; }
   private dot(by: By): void { this.dots = h(`div.ph-row.${by}.wait`, null, h('div.ph-b', { html: svg(150, 80, (this.soft ? '' : bubble(150, 80, 3, COLOR[by].fill, COLOR[by])) + [46, 78, 110].map((x, i) => grp(dot(x, 42, 8, by === 'lumi' ? PINK : INK, i), '', `d${i}`)).join('')) })); this.inner.append(this.dots); this.follow = true; }
   put(by: By, t: T): HTMLElement {
     const b = h('div.ph-b'), row = h(`div.ph-row.${by}${this.soft && by === 'lumi' ? '.soft' : ''}`, null, b), n = ++this.n; this.inner.append(row); this.live.do(() => { b.replaceChildren(...(by === 'lumi' && !this.soft ? loud(tr(t)) : [tr(t)])); if (this.soft && by === 'lumi') return; skin(b, (w, hh) => by === 'you' ? strip(w, hh, n + 2) : by === 'them' ? label(w, hh, n) : bubble(w, hh, n, COLOR[by].fill, COLOR[by])); });
@@ -77,17 +77,17 @@ export class Chat implements App {
   shown(): void { this.count(); this.layout(); }
   hidden(): void { this.layout(); }
   /** The strips are there when it is your turn, and only over her chat. */
-  private layout(): void { const on = this.phone.app === 'chat' && this.who === 'lumi' && this.strips.childElementCount > 0, off = this.phone.app === 'chat' && this.who === 'them' && !!this.offer; this.strips.classList.toggle('away', !on); this.offer?.classList.toggle('away', !off); this.threads.get('lumi')!.el.classList.toggle('short', on && this.strips.childElementCount > 2); this.threads.get('lumi')!.el.classList.toggle('mid', on && this.strips.childElementCount < 3); }
+  private layout(): void { const on = this.phone.app === 'chat' && this.who === 'lumi' && this.strips.childElementCount > 0, off = this.phone.app === 'chat' && this.who === 'them' && !!this.offer; this.strips.classList.toggle('away', !on); this.strips.inert = !on || this.up; if (this.offer) { this.offer.classList.toggle('away', !off); this.offer.inert = !off; } this.threads.get('lumi')!.el.classList.toggle('short', on && this.strips.childElementCount > 2); this.threads.get('lumi')!.el.classList.toggle('mid', on && this.strips.childElementCount < 3); }
 
   step(dt: number): void {
-    for (const t of this.threads.values()) t.step(dt); this.status(); const L = this.threads.get('lumi')!; if (this.night >= 0) { this.through(dt, L); return; }
+    for (const t of this.threads.values()) t.step(dt); this.status(); const L = this.threads.get('lumi')!; if (this.up) { this.through(dt, L); return; }
     if (L.idle && !this.shownStrips && !this.answered) this.offerReplies();
     // Noa and the stranger write once she has said her first words. They do not wait for your answer.
     if (this.shownStrips || this.answered) { this.later += dt * (this.g.ui.fast ? 12 : 1); if (this.later > 1.6 && !this.offered) { this.offered = true; const n = this.threads.get('noa')!; for (const x of this.o.noa) n.say([x], 'noa', 0.1); } if (this.later > 6 && this.o.script.unknown && !this.offer) this.stranger(); }
   }
   hurry(): boolean { return this.threads.get(this.who)!.hurry(); }
   /** You stay up. The papers are gone, the two of you write until the clock is ashamed. */
-  late(day: number): void { this.select('lumi', true); this.night = 0; this.day = day; this.strips.classList.add('gone'); const L = this.threads.get('lumi')!; L.flush(); L.el.classList.remove('short', 'mid'); } private night = -1; private nights = 0; private day = 0;
+  late(day: number): void { this.up = true; this.select('lumi', true); this.night = 0; this.day = day; this.strips.classList.add('gone'); const L = this.threads.get('lumi')!; L.flush(); L.el.classList.remove('short', 'mid'); } private up = false; private night = 0; private nights = 0; private day = 0;
   /** It goes differently every time, the way the story tells it: nineteen pictures of one lamp, eleven minutes of dots, or nothing left to say. */
   private through(dt: number, L: Thread): void {
     if ((this.night -= dt) > 0 || this.day === 6) return; const n = this.nights++; if (this.day === 5) { this.night = n % 2 ? 0.8 : 1.2 + rnd(n, 3); L.think(!(n % 2)); return; } if (this.day === 1 && n > 18) return;
@@ -96,9 +96,9 @@ export class Chat implements App {
   /** Nothing is being typed any more. */
   get calm(): boolean { return this.threads.get('lumi')!.idle; }
   /** Back to the one paper that still lies there. */
-  once(): void { this.night = -1; this.select('lumi', true); this.strips.classList.remove('gone'); }
+  once(): void { this.up = false; this.select('lumi', true); this.strips.classList.remove('gone'); }
   get log(): HTMLElement { return this.threads.get(this.who)!.el; }
-  firstReply(): HTMLElement | null { return this.strips.classList.contains('away') ? null : this.strips.querySelector('button'); }
+  firstReply(): HTMLElement | null { return this.strips.inert ? null : this.strips.querySelector('button'); }
 
   // ------------------------------------------------------------ your turn
   private offerReplies(): void {
