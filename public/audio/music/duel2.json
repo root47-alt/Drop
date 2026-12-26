@@ -1,0 +1,19 @@
+{
+ "len": 64.0,
+ "pre": 0.5,
+ "stems": {
+  "bass": "music/duel2_bass.mp3",
+  "drums": "music/duel2_drums.mp3",
+  "keys": "music/duel2_keys.mp3",
+  "pluck": "music/duel2_pluck.mp3",
+  "bells": "music/duel2_bells.mp3",
+  "pad": "music/duel2_pad.mp3",
+  "hum": "music/duel2_hum.mp3",
+  "tension": "music/duel2_tension.mp3"
+ },
+ "bpm": 120,
+ "meter": "4/4",
+ "bars": 32,
+ "key": "A minor",
+ "swing": 0.6
+}

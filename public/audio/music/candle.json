@@ -1,0 +1,13 @@
+{
+ "len": 56.45369614512472,
+ "pre": 0.5,
+ "stems": {
+  "music": "music/candle_music.mp3",
+  "hum": "music/candle_hum.mp3"
+ },
+ "bpm": 80,
+ "meter": "3/4",
+ "bars": 24,
+ "key": "A minor",
+ "swing": 0.5
+}

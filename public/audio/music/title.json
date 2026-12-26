@@ -1,0 +1,14 @@
+{
+ "len": 53.333333333333336,
+ "pre": 0.5,
+ "stems": {
+  "bed": "music/title_bed.mp3",
+  "keys": "music/title_keys.mp3",
+  "hum": "music/title_hum.mp3"
+ },
+ "bpm": 72,
+ "meter": "4/4",
+ "bars": 16,
+ "key": "A minor",
+ "swing": 0.64
+}

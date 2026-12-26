@@ -1,0 +1,12 @@
+{
+ "len": 38.095238095238095,
+ "pre": 0.5,
+ "stems": {
+  "all": "music/gone_all.mp3"
+ },
+ "bpm": 63,
+ "meter": "4/4",
+ "bars": 10,
+ "key": "A minor",
+ "swing": 0.5
+}

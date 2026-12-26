@@ -1,0 +1,13 @@
+{
+ "len": 41.73913832199546,
+ "pre": 0.5,
+ "stems": {
+  "bed": "music/phone_bed.mp3",
+  "keys": "music/phone_keys.mp3"
+ },
+ "bpm": 92,
+ "meter": "4/4",
+ "bars": 16,
+ "key": "F major / A minor",
+ "swing": 0.62
+}

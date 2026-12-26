@@ -1,0 +1,14 @@
+{
+ "len": 98.2027664399093,
+ "pre": 0.5,
+ "stems": {
+  "all": "music/moonrise_all.mp3"
+ },
+ "bpm": 68,
+ "meter": "4/4",
+ "bars": 26,
+ "key": "A minor, ends in A major",
+ "swing": 0.56,
+ "ninth_note_at": 71.126,
+ "from": 83.183992
+}
