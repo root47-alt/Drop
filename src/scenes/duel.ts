@@ -134,7 +134,7 @@ export class Duel {
   private dodge(): void { if (Math.random() < 0.75 || this.draws === 1) this.say('youDodged'); else pose(this.g, { eyes: 'cross', ant: 'flat', wings: 'fold' }); }
   /** Only the first bluff you catch in a hand shakes dust loose. */ private caught = false;
   private async called(): Promise<void> {
-    const { g, r } = this, L = g.world.lumi, first = !this.caught; this.caught = true; if (first) r.dust++; r.seen.called++; g.tally('called'); g.snd.sfx('called'); g.ui.shout(S.called, 'small'); g.world.burst('star', 960, 420, 14); if (first) { g.world.dust(8); g.ui.toast(S.plusDust, { n: 1 }); } await g.wait(420); L.eyes('fluster'); L.antennae('twitch'); L.wings('flap'); L.blush = 1; L.jump(0.7); await g.wait(160); this.say('called');
+    const { g, r } = this, L = g.world.lumi, first = !this.caught; this.caught = true; if (first) r.dust++; r.seen.called++; g.tally('called'); g.snd.sfx('called'); g.ui.shout(S.called, 'small'); g.world.burst('star', 960, 420, 14); if (first) { g.world.dust(8); g.ui.toast(S.plusDust, { n: 1 }); } await g.wait(420); L.eyes('fluster'); L.mouth('hey'); L.antennae('twitch'); L.wings('flap'); L.blush = 1; L.jump(0.7); await g.wait(160); this.say('called');
   }
   /** The Blackout reaches you. */
   private async gotIt(id: number, united: boolean): Promise<void> {
