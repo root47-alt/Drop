@@ -4,7 +4,7 @@ import type { Game } from '../game.ts';
 import { lights } from '../game/run.ts';
 import type { P3 } from '../art/brush.ts';
 import { backArt, btn, cutout, doodlePic, keyed, lettering, win } from '../ui/parts.ts';
-import { INK, LIP, PINK, line, spot, svg, swash, wob } from '../ui/scrawl.ts';
+import { INK, PINK, line, spot, svg, swash, wob } from '../ui/scrawl.ts';
 import { M } from '../ui/strings_menu.ts';
 import { photo } from './photo.ts';
 
@@ -36,4 +36,4 @@ export function openRules(g: Game): Promise<void> {
   const cur = w.page.querySelector<HTMLElement>('.lamp.now'); if (cur) cur.prepend(h('span.loop', { html: svg(580, 92, swash(580, 92, { seed: 4, fill: '#ffd873', edge: '#ffd873', dry: 11, run: 0.22 })) })); g.snd.sfx('page'); return w.done;
 }
 const bulbLine = (dead: boolean): string => line([[38, 72, 5], [36, 60, 5], [21, 44, 5.5], [24, 21, 6], [44, 8, 6], [69, 13, 6], [79, 34, 6], [68, 56, 5.5], [62, 70, 5]], INK, 1) + line([[36, 74, 5], [62, 72, 6]], INK, 2) + line([[38, 83, 5], [62, 81, 6]], INK, 3) + line([[42, 60, 3], [38, 42, 3.4], [48, 50, 3], [56, 40, 3.4], [56, 60, 3]], dead ? '#8d84ab' : '#c25a12', 4);
-const lipsMark = (): string => `<path d="M4 50C20 30 38 24 50 34C62 24 80 30 96 50C80 78 62 84 50 84C38 84 20 78 4 50Z" fill="${LIP}"/>` + line([[8, 51, 3], [30, 48, 7], [50, 54, 7], [70, 48, 7], [92, 51, 3]], '#7a0b35', 2);
+const lipsMark = (): string => `<path d="M4 50C20 30 38 24 50 34C62 24 80 30 96 50C80 78 62 84 50 84C38 84 20 78 4 50Z" fill="#d8679f"/>` + line([[8, 51, 3], [30, 48, 7], [50, 54, 7], [70, 48, 7], [92, 51, 3]], '#4a3d66', 2);
