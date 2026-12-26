@@ -61,7 +61,7 @@ export function bill(g: Game, host: HTMLElement, list: readonly Line[], words: R
     e.style.transform = `rotate(${r * 0.5}deg)`; inner.append(e); rows.push({ id, el: e, y: 0 });
   }
   host.append(el); const height = el.offsetHeight; for (const r of rows) r.y = r.el.offsetTop + r.el.offsetHeight / 2; const hole = rows.find((r) => r.id === 'hole');
-  const bites = hole ? [bite(BILL - 118, hole.y - 16, 56, 3), bite(BILL - 206, hole.y + 44, 17, 5), bite(BILL - 62, hole.y + 74, 13, 8)] : []; el.prepend(h('i.en-roll2', { html: paper(BILL, height, bites) }));
+  const bites = hole ? [bite(BILL - 104, hole.y - 28, 50, 3), bite(BILL - 70, hole.y + 48, 16, 5), bite(BILL - 112, hole.y + 76, 11, 8)] : []; el.prepend(h('i.en-roll2', { html: paper(BILL, height, bites) }));
   // The cable leaves the bill and goes where it always goes.
   const plug = rows.find((r) => r.id === 'plug'); if (plug) { const y = plug.el.offsetTop + 88; el.append(h('i.en-cable', { style: { top: `${y - 20}px` }, html: svg(260, 330, L([[238, 10, 10], [214, 70, 12], [150, 66, 12], [120, 130, 13], [60, 150, 13], [-10, 250, 13], [-60, 330, 13]], INK, 4) + L([[238, 10, 4], [214, 70, 5], [150, 66, 5], [120, 130, 5], [60, 150, 5], [-10, 250, 5], [-60, 330, 5]], '#7a55c0', 4)) })); }
   return { el, rows, height };
