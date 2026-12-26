@@ -1,5 +1,6 @@
 import type { Bark, Beat, Effects, EndingId, Fx, Pose } from '../content/types.ts';
 import { outCubic, inOutQuad } from '../engine/ease.ts';
+import { vibrate } from '../engine/input.ts';
 import type { Game } from '../game.ts';
 import { apply, holds, lights } from '../game/run.ts';
 import { items } from '../content/index.ts';
@@ -51,6 +52,7 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'light': if (g.run?.night === 5 && !g.run.endless && !w.showBulbs) { s.sfx('match'); s.ambience('candle'); w.candle = 1; } await lift(g); return;
     case 'dawn': w.dawn = 1; if (g.run?.night !== 3) s.ambience('dawn'); await g.wait(500); return;
     case 'shake': w.shake(1); return;
+    case 'tremble': for (const id of w.you) w.cards.get(id)!.shake = 1.5; vibrate(60); return; // Your hand, not hers.
     case 'hum': s.hum(w.lit < 0.35 ? 'sing_dark' : 'sing'); await g.wait(500); return;
     case 'silence': s.music(null, undefined, 0.25); w.lumi.still = true; await g.wait(300); w.lumi.still = false; return;
     case 'music': o.music?.(); return;
@@ -87,6 +89,6 @@ export async function play(g: Game, beats: readonly Beat[] | null | undefined, o
 
 /** A line during a hand. It does not stop the game: it stays for a moment and leaves by itself. */
 export function bark(g: Game, b: Bark | null, hold = 0): void {
-  if (!b) return; if (b.pose) void pose(g, b.pose); if (b.say) { humFor(g, b.pose, 0.8); g.ui.put('speech', b.say); g.ui.fadeAfter('speech', hold || 2.2); } else if (b.write) { g.snd.sfx('scratch', { vol: 0.4 }); g.ui.put('writing', b.write); g.ui.fadeAfter('writing', hold || 2.6); }
+  if (!b) return; if (b.fx) { const f = b.fx; if (b.late) void g.dir.wait(b.late).then(() => fx(g, f)); else void fx(g, f); } if (b.pose) void pose(g, b.pose); if (b.say) { humFor(g, b.pose, 0.8); g.ui.put('speech', b.say); g.ui.fadeAfter('speech', hold || 2.2); } else if (b.write) { g.snd.sfx('scratch', { vol: 0.4 }); g.ui.put('writing', b.write); g.ui.fadeAfter('writing', hold || 2.6); }
 }
 export const lit = (g: Game): number => (g.run ? lights(g.run) : 1);

@@ -48,7 +48,12 @@ export class Game {
   apply(): void { const s = this.data.settings; setLang(s.lang); document.documentElement.lang = s.lang; for (const k of ['master', 'music', 'sfx', 'voice', 'amb'] as const) this.snd.setVol(k, s[k]); this.ui.speed = this.q.has('fast') ? 9 : s.text; this.ui.auto = s.auto ? 1.1 : 0; if (this.world) this.world.shakeOk = s.shake; }
   /** Freezes the scene: nothing moves, waits do not run on. Windows over the game (menu, album) use it. */
   pause(on: boolean): void { this.paused = on; this.ui.fast = false; this.snd.muffle(on ? 0.62 : 0, 0.4); }
-  store(): void { this.data.run = this.run; save('save', this.data); }
+  /** Writes the save file: settings, album, counters. The running week in it stays as it was at the last checkpoint, so that closing the game in the middle of a hand neither costs nor wins anything. */
+  store(): void { save('save', this.data); }
+  /** Saves the week as it stands now: when a night begins, after every hand, after an evening. With `run = null` it forgets the saved week. */
+  checkpoint(): void { this.data.run = this.run && (JSON.parse(JSON.stringify(this.run)) as Run); this.store(); }
+  /** A fresh copy of the saved week, to go on with. */
+  recall(): Run | null { return this.data.run && (JSON.parse(JSON.stringify(this.data.run)) as Run); }
 
   private loop = (t: number): void => {
     requestAnimationFrame(this.loop); const raw = (t - this.last) / 1000; this.last = t; const dt = Math.min(0.05, Math.max(0.001, raw)); this.input.poll(t / 1000); if (this.paused) return; this.step(dt); this.world.draw();

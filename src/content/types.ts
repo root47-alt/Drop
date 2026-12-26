@@ -21,7 +21,7 @@ export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wing
 
 export type Fx =
   | 'tap' | 'knock' | 'thud' | 'fall' | 'fridge' | 'flicker' | 'thunder' | 'power-off' | 'power-on' | 'dust' | 'kiss' | 'bulb' | 'plug' | 'sparkle' | 'camera' | 'page' | 'door' | 'window' | 'toast' | 'wind' | 'click'
-  | 'near' | 'far' | 'black' | 'light' | 'dawn' | 'shake' | 'hum' | 'silence' | 'music';
+  | 'near' | 'far' | 'black' | 'light' | 'dawn' | 'shake' | 'tremble' | 'hum' | 'silence' | 'music';
 
 export type TrickId = 'flashlight' | 'photo' | 'sugar' | 'takeback' | 'sweater' | 'letter';
 export type BulbId = 'warm' | 'rose' | 'mint' | 'violet' | 'night' | 'gold' | 'moon';
@@ -57,7 +57,7 @@ export type Beat =
   | { if: Cond; then: Beat[]; else?: Beat[] };
 
 /** One short line during a hand, with the body note that contradicts it. */
-export interface Bark { say?: T; write?: T; pose?: Pose }
+export interface Bark { say?: T; write?: T; pose?: Pose; /** Something that happens with the line, or `late` milliseconds after it. */ fx?: Fx; late?: number }
 /**
  * When she talks during a hand:
  * deal       right after the cards are dealt
