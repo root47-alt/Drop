@@ -65,7 +65,7 @@ const wind = (s: Stage, batch: number): void => {
 const wrapped: Show = {
   cut: true, enter: (s) => { s.room({ her: { body: 'lean', eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'calm' } }); void s.lift(600); },
   cues: {
-    'It starts with your feet': (s) => wind(s, 0), "It's only a LITTLE": (s) => { s.w.look(0, 60, 1.04); }, 'She hums while she works': (s) => { wind(s, 1); s.L.flutter(0.9); void s.tween(2600, (k) => { s.L.aside.x.to = Math.sin(k * 12.5) * 210 * (1 - k); }); }, 'I spent a whole WINTER': (s) => { s.w.look(0, -20, 1.06); s.L.aside.x.to = 0; wind(s, 2); },
+    'It starts with your feet': (s) => wind(s, 0), "It's only a LITTLE": (s) => { s.w.look(0, 60, 1.05); }, 'She hums while she works': (s) => { wind(s, 1); s.L.flutter(0.9); void s.tween(2600, (k) => { s.L.aside.x.to = Math.sin(k * 12.5) * 210 * (1 - k); }); }, 'I spent a whole WINTER': (s) => { s.w.look(0, -20, 1.06); s.L.aside.x.to = 0; wind(s, 2); },
     'Your phone rings': (s) => { const p = s.drop(phone(), { x: 1660, y: 1300, r: 24 }, { x: 1650, y: 520, r: 11, k: 0.62 }, 420, 'en-buzz'); s.box.prepend(p.el); p.el.append(h('div.en-call', null, h('img', { src: 'art/av/noa.webp', alt: '' }), h('b', null, s.g.tr(E.noa)))); s.g.snd.sfx('phone_buzz'); void s.g.wait(900).then(() => s.g.snd.sfx('phone_buzz')); void s.g.wait(1800).then(() => s.g.snd.sfx('phone_buzz')); }, "Nod if it's too tight": (s) => { wind(s, 3); s.w.look(0, -46, 1.16); },
   },
   leave: async (s) => { s.L.blush = 0.7; s.L.nod(0.7); s.g.snd.hum('happy', { vol: 0.7 }); await s.g.wait(900); }, rest: (s) => s.room({ her: { body: 'sit', eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' } }),

@@ -42,7 +42,7 @@ function sheetOf(g: Game, e: Ending, fresh: boolean): HTMLElement {
 
 /** Shows the picture of an ending, then the wall with all of them. Resolves with the button that was pressed. */
 export async function hang(g: Game, e: Ending, o: { fresh?: boolean; ways?: Way[]; wall?: boolean } = {}): Promise<string> {
-  const fresh = !!o.fresh, ways = o.ways ?? [{ id: 'on', t: E.cont, go: true, dark: true }], w = g.world; g.ui.hush(); g.spot = ''; w.look(-600, -26, 1); w.lumi.gaze = { x: -0.9, y: 0.1 };
+  const fresh = !!o.fresh, ways = o.ways ?? [{ id: 'on', t: E.cont, go: true, dark: true }], w = g.world; g.ui.hush(); g.spot = ''; w.look(-600, ways.length > 1 ? 40 : -26, ways.length > 1 ? 1.03 : 1); /* with three buttons she peeks over the top one */ w.lumi.gaze = { x: -0.9, y: 0.1 };
   const wash = art('div.en-wash', svg(1650, 1290, swipe(1650, 1290, 4))); const P = sheetOf(g, e, fresh), roll = h('div.en-roll', { style: { backgroundImage: back(PW + 40, 92, sheet(PW + 40, 92, { seed: 9, line: 5, drop: 12, flecks: 0 }) + line([[30, 62, 2], [PW / 2, 66, 9], [PW, 60, 2]] as P3[], '#dcc9b0', 3)) } });
   const side = h('div.en-side'), root = h('div.en-wall', null, wash, P, roll, side); let res!: (id: string) => void; const pressed = new Promise<string>((r) => { res = r; }); let made: Promise<Blob | null> | null = null, busy = false;
   const save = async (b: HTMLButtonElement): Promise<void> => { if (busy) return; busy = true; const say = (t: T): void => { b.querySelector('.t')!.textContent = g.tr(t); }; say(E.saving); const ok = await keep(g, e, made ?? compose(g, e)); say(ok ? E.saved : E.failed); if (ok) g.snd.sfx('t_photo'); busy = false; setTimeout(() => { if (b.isConnected && !busy) say(E.save); }, 2600); };
