@@ -19,23 +19,33 @@ app.setPath('userData', root); app.setPath('sessionData', at('webdata')); app.se
 const log = (...a) => { const l = `${new Date().toISOString()} ${a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')}\n`; try { fs.appendFileSync(at('game.log'), l); } catch { /* no log is no reason to stop */ } if (!app.isPackaged) process.stdout.write(l); };
 /** Belongs to this computer, not to the player, and so not to the cloud: a Deck and a PC want different windows. */
 const mine = { full: true, account: null, /** starts in a row that never reached the title */ starts: 0, /** the version that needs careful graphics here */ careful: '' };
-const keep = () => { try { fs.writeFileSync(at('settings.json'), JSON.stringify(mine)); } catch (e) { log('settings', String(e)); } };
+const keep = () => { try { files.put(at('settings.json'), JSON.stringify(mine)); } catch (e) { log('settings', String(e)); } };
 
 /** For the moments when there is no page that could say it. English, Spanish, Portuguese, Chinese, Japanese: by Steam's language, else by the one of the computer. */
 const WORDS = {
   start: ['The game could not start.', 'El juego no pudo arrancar.', 'O jogo não conseguiu iniciar.', '游戏无法启动。', 'ゲームを起動できませんでした。'],
+  card: ['The game could not start: this computer gives it no 3D picture. A new driver for the graphics card often helps.', 'El juego no pudo arrancar: esta computadora no le da imagen en 3D. Suele ayudar un controlador nuevo para la tarjeta gráfica.', 'O jogo não conseguiu iniciar: este computador não oferece imagem 3D. Um driver novo para a placa de vídeo costuma ajudar.', '游戏无法启动：这台电脑无法显示3D画面。更新显卡驱动程序通常会有帮助。', 'ゲームを起動できませんでした。このコンピューターでは3D画面を表示できません。グラフィックドライバーを更新すると直ることがあります。'],
   stop: ['The game stopped working. Your last save is safe.', 'El juego dejó de funcionar. Tu última partida guardada está a salvo.', 'O jogo parou de funcionar. O que foi salvo por último não se perdeu.', '游戏停止运行了。上次的存档没有丢失。', 'ゲームが動作を停止しました。最後のセーブデータは無事です。'],
   save: ['Your progress could not be saved. Is the disk full?', 'No se pudo guardar tu progreso. ¿Estará lleno el disco?', 'Não foi possível salvar o seu progresso. Será que o disco está cheio?', '无法保存进度。磁盘是不是满了？', '進行状況を保存できませんでした。ディスクの空き容量を確認してください。'],
+  read: ['Your saved game is there, but the computer will not open it right now. Another program may be holding it. Please try again in a moment.', 'Tu partida guardada está ahí, pero ahora mismo no se puede abrir. Puede que otro programa la esté usando. Inténtalo de nuevo en un momento.', 'O seu progresso salvo está lá, mas agora não dá para abrir. Talvez outro programa esteja usando o arquivo. Tente de novo daqui a pouco.', '存档还在，但现在无法打开，可能正被其他程序占用。请稍后再试。', 'セーブデータは残っていますが、今は開けません。ほかのプログラムが使用中かもしれません。少し待ってから、もう一度お試しください。'],
+  folder: ['The game is not allowed to write into this folder, so it could not save anything:', 'El juego no tiene permiso para escribir en esta carpeta, así que no podría guardar nada:', 'O jogo não tem permissão para gravar nesta pasta, então não conseguiria salvar nada:', '游戏无法写入这个文件夹，因此无法保存进度：', 'このフォルダーに書き込めないため、進行状況を保存できません：'],
   log: ['What happened is written down here:', 'Lo que pasó está anotado aquí:', 'O que aconteceu está anotado aqui:', '发生的情况记录在这里：', '何が起きたかは、このファイルに記録されています：'],
 };
-const tell = (w) => { const l = steam.info().language ?? app.getLocale(), i = [/^(es|spanish|latam)/i, /^(pt|portuguese|brazilian)/i, /^(zh|[st]chinese)/i, /^ja/i].findIndex((r) => r.test(l)) + 1; dialog.showErrorBox(config.game, `${WORDS[w][i]}\n\n${WORDS.log[i]}\n${at('game.log')}`); };
+const tell = (w) => {
+  const l = steam.info().language || app.getLocale() || app.getPreferredSystemLanguages()[0] || '', i = [/^(es|spanish|latam)/i, /^(pt|portuguese|brazilian)/i, /^(zh|[st]chinese)/i, /^ja/i].findIndex((r) => r.test(l)) + 1;
+  dialog.showErrorBox(config.game, `${WORDS[w][i]}\n\n${w === 'folder' ? root : `${WORDS.log[i]}\n${at('game.log')}`}`);
+};
 
 let win = null, saves = null, up = false, greet = () => {};
+/** It cannot go on. The player hears why, and the window does not stand in front of the message. */
+const leave = (w) => { if (win && !win.isDestroyed()) win.hide(); tell(w); app.exit(1); };
 /** Without this, a mistake at the start would leave a program without a window that Steam shows as "running" for ever. Later mistakes are only written down. */
-const oops = (e) => { log(up ? 'error' : 'fatal', String(e?.stack || e)); if (up) return; tell('start'); app.exit(1); };
+const oops = (e) => { log(up ? 'error' : 'fatal', String(e?.stack || e)); if (!up) leave('start'); };
 process.on('uncaughtException', oops); process.on('unhandledRejection', oops);
 
-fs.mkdirSync(root, { recursive: true }); try { if (fs.statSync(at('game.log')).size > 1e6) fs.renameSync(at('game.log'), at('game.old.log')); } catch { /* there is none yet */ }
+/** Can anything be written here? If not, the lock further down would fail as well, and that looks like "already running": the program would go without a word. */
+{ const f = at(`try-${process.pid}`); try { fs.mkdirSync(root, { recursive: true }); fs.writeFileSync(f, ''); } catch (e) { leave(e.code === 'ENOSPC' ? 'save' : 'folder'); } try { fs.rmSync(f, { force: true }); } catch { /* somebody looks at it: it is empty, it may stay */ } }
+try { if (fs.statSync(at('game.log')).size > 1e6) fs.renameSync(at('game.log'), at('game.old.log')); } catch { /* there is none yet */ }
 try { Object.assign(mine, JSON.parse(fs.readFileSync(at('settings.json'), 'utf8'))); } catch { /* first start */ }
 crashReporter.start({ uploadToServer: false });           // crash files stay on the player's computer
 
@@ -70,14 +80,16 @@ const listen = (channel, f) => ipcMain.on(channel, (e, ...a) => { if (e.senderFr
 app.whenReady().then(() => {
   steam.init(log); const who = steam.info(); if (who.account) { mine.account = who.account; keep(); }
   log('start', app.getVersion(), { electron: process.versions.electron, system: `${process.platform} ${os.release()}`, careful, steamBuild: steam.steamBuild, args: process.argv.slice(1).filter((a) => a.startsWith('--')) });
-  saves = files.open(files.folder(at('saves'), who.account, mine.account), log);
+  /** There is a save, but the computer does not hand it out. To go on without it would mean an empty week, and with the next save the loss of the real one. */
+  const shut = (e) => { log('fatal', 'the save cannot be opened', String(e)); mine.starts = 0; keep(); leave('read'); };
+  try { saves = files.open(files.folder(at('saves'), who.account, mine.account), log, () => send('trouble')); } catch (e) { shut(e); return; }
   protocol.handle('game', serve); session.defaultSession.setPermissionRequestHandler((_w, _what, answer) => answer(false));
 
   listen('info', (e) => { e.returnValue = { version: app.getVersion(), steam: who.ok, deck: who.deck, language: who.language, full: mine.full }; });
-  listen('load', (e, name) => { let raw = null; try { raw = saves.load(name); } catch (x) { log('load', String(x)); } e.returnValue = raw; });
+  listen('load', (e, name) => { let raw = null; try { raw = saves.load(name); } catch (x) { if (x.code) shut(x); else log('load', String(x)); } e.returnValue = raw; });
   listen('save', (_e, name, raw) => { try { saves.save(name, raw); } catch (x) { log('save', String(x)); } });
   listen('unlock', (_e, id) => steam.unlock(id)); listen('store', () => steam.openStore()); listen('setFull', (_e, v) => setFull(v)); listen('quit', () => win.close());
-  listen('ready', (_e, card) => { log(up ? 'the page is back' : `ready after ${Date.now() - born} ms`, `drawn by ${String(card).slice(0, 200)}`); up = true; if (mine.starts) { mine.starts = 0; keep(); } greet(); });
+  listen('ready', (_e, card) => { log(up ? 'the page is back' : `ready after ${Date.now() - born} ms`, `drawn by ${String(card).slice(0, 200)}`); up = true; watch(0); if (mine.starts) { mine.starts = 0; keep(); } greet(); });
 
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }]) : null); // no menu: no Ctrl+R, no Ctrl+W, no zoom keys. On a Mac Cmd+Q stays
   const area = screen.getPrimaryDisplay().workAreaSize, k = Math.max(60, Math.min(area.width / 16, area.height / 9) * 0.8);
@@ -95,12 +107,12 @@ app.whenReady().then(() => {
   let lamp = null; const awake = (v) => { if (v && lamp === null) lamp = powerSaveBlocker.start('prevent-display-sleep'); if (!v && lamp !== null) { powerSaveBlocker.stop(lamp); lamp = null; } }; // a pad does not count as a sign of life for the screen saver
   win.on('focus', () => awake(true)); win.on('blur', () => awake(false));
   // The page must keep running while another window (the Steam overlay, a stream) covers it. Put away, it may sleep: the game then stops its music.
-  win.on('minimize', () => page.setBackgroundThrottling(true)); win.on('restore', () => page.setBackgroundThrottling(false));
+  win.on('minimize', () => page.setBackgroundThrottling(true)); win.on('restore', () => { page.setBackgroundThrottling(false); win.focus(); }); // on Linux it comes back without the keyboard, and then pads are not heard either
   // The overlay only moves when the game shows a new picture, and an open menu stands still.
   if (windows && who.ok && !careful) setInterval(() => { if (!page.isDestroyed() && win.isFocused()) page.invalidate(); }, 33);
 
   /** Closing waits for the saves that are still on their way (Alt+F4 in the second after a hand), but never longer than a moment: a page that hangs must not keep the window open. */
-  let closing = false; const gone = () => { if (win.isDestroyed()) return; mine.starts = 0; keep(); if (!saves.flush(true)) tell('save'); win.destroy(); };
+  let closing = false, done = false; const gone = () => { if (done || win.isDestroyed()) return; done = true; watch(0); if (up || (!torn && Date.now() - born < 15000)) mine.starts = 0; keep(); if (!saves.flush(true)) tell('save'); win.destroy(); }; // who closes a black window after a while has seen a start that went wrong
   win.on('close', (e) => { e.preventDefault(); if (closing) return; closing = true; log('closing'); ipcMain.once('flushed', gone); setTimeout(gone, 1200); send('flush'); });
   win.on('session-end', () => saves.flush(true));               // Windows shuts down: no time for questions
 
@@ -112,15 +124,21 @@ app.whenReady().then(() => {
   });
   page.setWindowOpenHandler(({ url }) => { if (/^https:\/\//.test(url)) void shell.openExternal(url); return { action: 'deny' }; });
   page.on('will-navigate', (e) => { if (!e.url.startsWith('game://app/')) e.preventDefault(); });
-  let said = 0; page.on('console-message', (e) => { if ((e.level === 'error' || e.level === 'warning') && said++ < 200) log('page', e.level, String(e.message).slice(0, 600), `${e.sourceId}:${e.lineNumber}`); });
+  /** The page says 'ready' with its first picture. If that never comes (no 3D on this computer, a file is missing), the window would stay black for ever and nobody would know why. After an error in the page it gets a quarter of a minute, without one a minute and a half: an old disk is slow, too. */
+  let wait = null, torn = false; const watch = (ms, why = 'start') => { clearTimeout(wait); wait = ms ? setTimeout(() => { log('fatal', 'no picture'); saves.flush(true); if (why === 'card') { mine.starts = 2; keep(); } leave(up ? 'stop' : why); }, ms) : null; };
+  page.on('did-start-navigation', (e) => { if (e.isMainFrame && !e.isSameDocument) { torn = false; watch(90000); } }); page.on('did-fail-load', (_e, code, what, _url, main) => { if (main && code !== -3) { log('load', code, what); torn = true; watch(1); } }); // -3: another load came in between
+  let said = 0; page.on('console-message', (e) => {
+    if ((e.level === 'error' || e.level === 'warning') && said++ < 200) log('page', e.level, String(e.message).slice(0, 600), `${e.sourceId}:${e.lineNumber}`);
+    if (wait && !torn && e.level === 'error' && String(e.message).startsWith('Uncaught')) { torn = true; if (/webgl2/.test(e.message)) watch(1500, 'card'); else watch(15000); } // gfx.ts says webgl2 when it gets no 3D: waiting does not help then, the careful way at the next start may
+  });
   let last = 0; page.on('render-process-gone', (_e, d) => {     // the game saves after every hand, so starting the page again costs one hand
     log('page gone', d); if (d.reason === 'clean-exit' || win.isDestroyed()) return; const soon = Date.now() - last < 60000; last = Date.now();
-    if (soon) { saves.flush(true); tell('stop'); app.exit(1); } else page.reload();
+    if (soon) { saves.flush(true); leave('stop'); } else page.reload();
   });
 
   greet = pads.start({ awake: () => !win.isDestroyed() && win.isFocused(), send: (m) => send('pad', m), kind: steam.pad, log, test: tests ? process.env.MGB_XINPUT : null, careful: mine.careful === app.getVersion() });
-  void win.loadURL(HOME).catch((e) => log('load', String(e)));
+  void win.loadURL(HOME).catch(() => {}); // 'did-fail-load' has heard it
 }).catch(oops);
 app.on('child-process-gone', (_e, d) => log('helper gone', d));
-app.on('second-instance', () => { if (!win) return; log('second start: showing the window'); if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
+app.on('second-instance', () => { if (!win || win.isDestroyed()) return; log('second start: showing the window'); if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
 app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => saves?.flush(true));

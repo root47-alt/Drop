@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { achievements } from '../src/content/achievements.ts';
 import { LANGS } from '../src/engine/i18n.ts';
 import { spoken } from '../src/engine/langs.ts';
@@ -14,11 +14,19 @@ interface Saves { load(name: string): string | null; save(name: string, raw: str
 interface Config { appId: number; exe: string; studioFolder: string; gameFolder: string; depots: Record<string, number>; upload: string[]; achievement(id: string): string }
 type Node = [string, string | Node[]];
 const require = createRequire(import.meta.url), top = path.join(import.meta.dirname, '..'), config = require('../electron/config.cjs') as Config;
-const saves = require('../electron/saves.cjs') as { folder(root: string, account: string | null, last?: string | null): string; open(dir: string, log?: (...a: unknown[]) => void): Saves };
+const saves = require('../electron/saves.cjs') as { folder(root: string, account: string | null, last?: string | null): string; open(dir: string, log?: (...a: unknown[]) => void, trouble?: () => void): Saves; put(f: string, raw: string): void };
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'mgb-test-')); let n = 0; const dir = (): string => fs.mkdtempSync(path.join(work, `${n++}-`)), read = (f: string): string => fs.readFileSync(f, 'utf8');
 afterAll(() => fs.rmSync(work, { recursive: true, force: true }));
 
 describe('save files', () => {
+  /** A virus scanner: these files are there, but nobody may open or move them. `after`: it lets go when it has been asked that often. */
+  const real = { open: fs.openSync, read: fs.readFileSync, move: fs.renameSync }; let asked = 0;
+  const hold = (which: RegExp, after = Infinity): void => {
+    asked = 0; const no = (f: unknown): void => { if (which.test(String(f)) && fs.existsSync(String(f)) && ++asked <= after) throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' }); };
+    vi.spyOn(fs, 'readFileSync').mockImplementation(((f: string, o: 'utf8') => { no(f); return real.read(f, o); }) as typeof fs.readFileSync);
+    vi.spyOn(fs, 'renameSync').mockImplementation((a, b) => { no(a); no(b); real.move(a, b); });
+  };
+  afterEach(() => { vi.restoreAllMocks(); });
   it('the last one wins, and is there at once, before it is on the disk', () => {
     const d = dir(), s = saves.open(d); for (let i = 0; i < 9; i++) s.save('save', `{"i":${i}}`); expect(s.load('save')).toBe('{"i":8}'); expect(fs.existsSync(path.join(d, 'save.json'))).toBe(false);
     expect(s.flush(true)).toBe(true); expect(read(path.join(d, 'save.json'))).toBe('{"i":8}'); expect(saves.open(d).load('save')).toBe('{"i":8}'); expect(saves.open(d).load('other')).toBeNull();
@@ -38,6 +46,28 @@ describe('save files', () => {
     fs.writeFileSync(path.join(none, 'save.json'), '{"i":2}'); expect(read(path.join(saves.folder(d, '111'), 'save.json'))).toBe('{"i":1}');
     expect(saves.folder(d, null, '111')).toBe(a); expect(path.basename(saves.folder(d, '222', '111'))).toBe('222'); // a day without Steam: the last account's saves
   });
+  it('a day without Steam, and nobody remembers the account: the folder that was played in last', () => {
+    const d = dir(), put = (who: string, day: number): void => { fs.mkdirSync(path.join(d, who)); fs.writeFileSync(path.join(d, who, 'save.json'), '{}'); fs.utimesSync(path.join(d, who, 'save.json'), day * 86400, day * 86400); };
+    expect(path.basename(saves.folder(d, null))).toBe('local'); put('111', 1000); expect(path.basename(saves.folder(d, null))).toBe('111'); put('222', 1200); put('333', 1100); fs.mkdirSync(path.join(d, 'other')); fs.writeFileSync(path.join(d, 'other/save.json'), '{}');
+    expect(path.basename(saves.folder(d, null))).toBe('222'); fs.writeFileSync(path.join(d, 'local/save.json'), '{}'); expect(path.basename(saves.folder(d, null))).toBe('local');
+  });
+  it('a save that is held for a moment is waited for', () => {
+    const d = dir(), f = path.join(d, 'save.json'), log: unknown[] = []; fs.writeFileSync(f, '{"i":1}'); fs.writeFileSync(`${f}.bak`, '{"i":0}'); hold(/save\.json/, 5); expect(saves.open(d, (...a) => log.push(a)).load('save')).toBe('{"i":1}'); expect(asked).toBe(6); expect(log).toEqual([]);
+  });
+  it('a save that cannot be opened is not "no save": an error, and nothing is written over it', () => {
+    const d = dir(), f = path.join(d, 'save.json'), s = saves.open(d); fs.writeFileSync(f, '{"i":1}'); hold(/save\.json$/); expect(() => s.load('save')).toThrow(/EBUSY/); expect(s.load('other')).toBeNull(); vi.restoreAllMocks(); expect(s.load('save')).toBe('{"i":1}');
+    fs.writeFileSync(`${f}.bak`, '{"i":0}'); hold(/save\.json$/); expect(saves.open(d).load('save')).toBe('{"i":0}'); // the copy can be opened: better one hand less than no evening
+  });
+  it('a disk that refuses for seconds: the player hears of it, and the save arrives when it gives in', async () => {
+    const d = dir(), f = path.join(d, 'save.json'); let heard = 0; const s = saves.open(d, () => {}, () => heard++); fs.writeFileSync(f, '{"i":1}'); hold(/save\.json$/); vi.useFakeTimers(); s.save('save', '{"i":2}');
+    await vi.advanceTimersByTimeAsync(1000); expect(heard).toBe(0); await vi.advanceTimersByTimeAsync(4000); expect(heard).toBe(1); await vi.advanceTimersByTimeAsync(60000); expect(heard).toBe(2); expect(s.load('save')).toBe('{"i":2}'); expect(real.read(f, 'utf8')).toBe('{"i":1}');
+    vi.restoreAllMocks(); await vi.advanceTimersByTimeAsync(6000); vi.useRealTimers(); expect(read(f)).toBe('{"i":2}'); expect(read(`${f}.bak`)).toBe('{"i":1}');
+  });
+  it('the first day with Steam: what cannot be moved now stays an error, it is not left behind', () => {
+    const d = dir(), none = saves.folder(d, null); fs.writeFileSync(path.join(none, 'save.json'), '{"i":1}'); fs.writeFileSync(path.join(none, 'save.json.bak'), '{"i":0}'); hold(/local.save\.json$/); expect(() => saves.folder(d, '111')).toThrow(/EBUSY/); vi.restoreAllMocks();
+    hold(/local.save\.json\.bak$/); const a = saves.folder(d, '111'); vi.restoreAllMocks(); expect(saves.open(a).load('save')).toBe('{"i":1}');
+  });
+  it('a small file is replaced whole or not at all', () => { const f = path.join(dir(), 'settings.json'); saves.put(f, '{"a":1}'); saves.put(f, '{"a":2}'); expect(read(f)).toBe('{"a":2}'); hold(/settings\.json$/); expect(() => saves.put(f, '{"a":3}')).toThrow(); expect(real.read(f, 'utf8')).toBe('{"a":2}'); });
 });
 
 /** A strict reader for Valve's text format: what this one refuses, steamcmd may read wrongly. */

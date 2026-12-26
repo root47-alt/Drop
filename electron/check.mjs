@@ -48,6 +48,11 @@ async function launch(who, more = {}, extra = []) {
   await p.ready(); p.took = Date.now() - born; return p;
 }
 const steam = (o) => ({ MGB_FAKE_STEAM: JSON.stringify({ user: '76561190000000001', ...o }) }), pageErrors = (who) => who.log().split('\n').filter((l) => / page error /.test(l));
+/** Starts it knowing that it cannot reach the title: does it say why? A message then waits for somebody to press OK, so it is stopped from here. */
+async function refuses(who, word, extra = []) {
+  const mark = who.log().length, child = spawn(exe, [...first, ...extra], { env: { ...process.env, ...who.env }, stdio: 'ignore' }), over = new Promise((r) => child.once('exit', r)); let ok = true;
+  try { await until(word, () => who.log().slice(mark).includes(word), 30000); } catch { ok = false; } await sleep(400); ok &&= child.exitCode === null; child.kill('SIGKILL'); await over; await sleep(300); return ok;
+}
 /** Plays with the buttons of a pad (the keys of our Steam Input layout) until `done` says so. */
 async function play(p, done, ms = 150000) {
   await until('the next hand', async () => {
@@ -93,6 +98,17 @@ const checks = {
     const t = Date.now(), two = spawn(exe, first, { env: { ...process.env, ...me.env }, stdio: 'ignore' }), end = await Promise.race([new Promise((r) => two.once('exit', r)), sleep(15000).then(() => 'still running')]);
     await sleep(200); say(end === 0 && /second start: showing the window/.test(me.log()) && p.code === null, 'a second start shows the window of the first and goes', `${Date.now() - t} ms`); if (two.exitCode === null) two.kill('SIGKILL');
     p.ask('Page.crash').catch(() => {}); await until('the crash', () => / page gone /.test(me.log()), 10000); await sleep(400); await p.ready(); say((await p.run('game.data.name')) === 'before' && p.code === null, 'the page crashes: it starts again by itself, with the save'); await p.shot('after-crash'); await p.quit();
+  },
+  async trouble(me) {
+    // The disk refuses: a folder stands where the new file wants to go. The player has to hear of it while playing, not only when closing.
+    const file = me.at('saves/local/save.json'), name = () => JSON.parse(read(file) || '{}').name; let p = await launch(me); await p.run('(() => { game.data.name = "one"; game.store(); })()'); await sleep(300); fs.mkdirSync(`${file}.tmp`);
+    await p.run('(() => { game.data.name = "two"; game.store(); })()'); await until('the notice', () => p.run('!!document.querySelector(".toast")'), 20000); await sleep(200); await p.shot('trouble'); say(name() === 'one', 'the disk refuses the save: a notice in the game, and the save before it is whole');
+    fs.rmdirSync(`${file}.tmp`); await until('the save', () => name() === 'two', 9000); say(true, 'and when the disk gives in, the save arrives by itself'); await p.quit();
+    // The save is there, but nobody can open it (a virus scanner holds it). A folder in its place does the same. An empty week would be written over the real one.
+    fs.rmSync(`${file}.bak`, { force: true }); fs.renameSync(file, `${file}.real`); fs.mkdirSync(file); say((await refuses(me, 'fatal the save cannot be opened')) && fs.statSync(file).isDirectory(), 'a save that cannot be opened: a message, not an empty week'); fs.rmdirSync(file); fs.renameSync(`${file}.real`, file);
+    // No 3D at all: a message instead of a black window, and the next start is a careful one.
+    say(await refuses(me, 'fatal no picture', ['--disable-gpu', '--disable-software-rasterizer']), 'a computer without 3D: a message, not a black window'); const mark = me.log().length; p = await launch(me);
+    say(/"careful":true/.test(me.log().slice(mark)) && (await p.run('game.data.name')) === 'two', 'the start after that is a careful one, with the save'); await p.quit();
   },
   async steam(me) {
     const p = await launch(me, steam({ language: 'schinese', done: ['FIRST_LIGHT'], busy: 3 })); say((await p.run('document.documentElement.lang')) === 'en', 'a language the game does not speak: English');
