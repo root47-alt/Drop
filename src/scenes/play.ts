@@ -3,6 +3,7 @@ import { outCubic, inOutQuad } from '../engine/ease.ts';
 import { vibrate } from '../engine/input.ts';
 import type { Game } from '../game.ts';
 import { apply, holds, lights } from '../game/run.ts';
+import { habit } from '../content/habits.ts';
 import { items } from '../content/index.ts';
 import { S } from '../ui/strings.ts';
 
@@ -71,7 +72,7 @@ export async function play(g: Game, beats: readonly Beat[] | null | undefined, o
   for (let i = 0; i < beats.length; i++) {
     const b = beats[i];
     if ('say' in b) { if (b.pose) void pose(g, b.pose); humFor(g, b.pose); await ui.line('speech', b.say); }
-    else if ('write' in b) { if (b.pose) void pose(g, b.pose); g.snd.sfx(w.candle || w.lit < 0.4 ? 'scratch' : 'pencil', { vol: 0.5 }); const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { ui.put('writing', b.write); await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.line('writing', b.write); }
+    else if ('write' in b) { const own = b.write.en === '{habit}' && g.run ? habit(g.run) : b.write; if (b.pose) void pose(g, b.pose); g.snd.sfx(w.candle || w.lit < 0.4 ? 'scratch' : 'pencil', { vol: 0.5 }); const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { ui.put('writing', own); await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.line('writing', own); }
     else if ('paper' in b) { g.snd.sfx('page', { vol: 0.6 }); await ui.line('paper', b.paper); }
     else if ('tell' in b) await ui.line('tell', b.tell);
     else if ('ask' in b) {
