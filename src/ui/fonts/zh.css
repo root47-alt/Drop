@@ -1,0 +1,15 @@
+/* Simplified Chinese. The .woff2 files are made by tools/fonts.mjs: run it again when a text has changed.
+   How the numbers come about: ascent-override and descent-override put the middle of a sign exactly where the middle of a Latin capital stands in the font that it replaces, and their sum is the line height of that font.
+   size-adjust makes both look equally big. So the drawn buttons and papers need no measures of their own. (Chromium takes both overrides from the size after size-adjust.)
+   unicode-range: Latin letters and numbers stay those of the game. Those inside the Chinese fonts are thin, and a clock or a price keeps its width this way. The space has to come from the Chinese font: whoever has the space decides about the line.
+   Her handwriting is one pen, so there the Latin letters come from the same font. */
+@import '../cjk.css';
+@font-face { font-family: 'Moth Body ZH'; src: url('./zh-body.woff2') format('woff2'); font-weight: 400 700; font-display: block; unicode-range: U+20, U+2000-10FFFF; size-adjust: 100%; ascent-override: 99.4%; descent-override: 20.6%; line-gap-override: 0%; } /* ZCOOL KuaiLe for Itim */
+@font-face { font-family: 'Moth Hand ZH'; src: url('./zh-hand.woff2') format('woff2'); font-weight: 400 700; font-display: block; size-adjust: 114%; ascent-override: 87%; descent-override: 23.5%; line-gap-override: 0%; } /* Long Cang for Caveat Brush */
+@font-face { font-family: 'Moth Num ZH'; src: url('./zh-num.woff2') format('woff2'); font-weight: 400 700; font-display: block; unicode-range: U+20, U+2000-10FFFF; size-adjust: 100%; ascent-override: 95%; descent-override: 23.3%; line-gap-override: 0%; } /* ZCOOL QingKe HuangYou for Londrina Solid */
+@font-face { font-family: 'Moth Title ZH'; src: url('./zh-num.woff2') format('woff2'); font-weight: 400 700; font-display: block; unicode-range: U+20, U+2000-10FFFF; size-adjust: 92%; ascent-override: 122.8%; descent-override: 38.1%; line-gap-override: 0%; } /* the same for Grenze Gotisch */
+@font-face { font-family: 'Moth Rest ZH'; src: url('./zh-rest.woff2') format('woff2'); font-weight: 400 700; font-display: block; size-adjust: 94%; ascent-override: 104.2%; descent-override: 23.4%; line-gap-override: 0%; } /* RocknRoll One: hearts, notes and stars, which the others leave out */
+
+/* The last names are fonts of the system. Only a player's name can have signs that none of our files has. */
+html:lang(zh-Hans) { --thick: .03em; --rest: 'Moth Rest ZH', 'Moth Names', 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC', sans-serif;
+  --body: 'Moth Body ZH', 'Itim', var(--rest); --hand: 'Moth Hand ZH', 'Caveat Brush', var(--rest); --num: 'Moth Num ZH', 'Londrina Solid', var(--rest); --title: 'Moth Title ZH', 'Grenze Gotisch', var(--rest); }

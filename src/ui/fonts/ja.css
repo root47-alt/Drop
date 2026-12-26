@@ -1,0 +1,9 @@
+/* Japanese. The .woff2 files are made by tools/fonts.mjs: run it again when a text has changed. zh.css says how the numbers come about and why most Latin letters come from the other fonts. */
+@import '../cjk.css';
+@font-face { font-family: 'Moth Body JA'; src: url('./ja-body.woff2') format('woff2'); font-weight: 400 700; font-display: block; unicode-range: U+20, U+2000-10FFFF; size-adjust: 96%; ascent-override: 102.5%; descent-override: 22.5%; line-gap-override: 0%; } /* Yusei Magic for Itim */
+@font-face { font-family: 'Moth Hand JA'; src: url('./ja-hand.woff2') format('woff2'); font-weight: 400 700; font-display: block; size-adjust: 102%; ascent-override: 98.9%; descent-override: 24.6%; line-gap-override: 0%; } /* Yomogi for Caveat Brush */
+@font-face { font-family: 'Moth Num JA'; src: url('./ja-num.woff2') format('woff2'); font-weight: 400 700; font-display: block; unicode-range: U+20, U+2000-10FFFF; size-adjust: 92%; ascent-override: 101.5%; descent-override: 27.1%; line-gap-override: 0%; } /* RocknRoll One for Londrina Solid */
+@font-face { font-family: 'Moth Title JA'; src: url('./ja-title.woff2') format('woff2'); font-weight: 400 700; font-display: block; unicode-range: U+20, U+2000-10FFFF; size-adjust: 90%; ascent-override: 125.8%; descent-override: 38.6%; line-gap-override: 0%; } /* Reggae One for Grenze Gotisch */
+
+html:lang(ja) { --thick: .032em; word-break: auto-phrase; /* a line ends between phrases, not in the middle of a word */ --rest: 'Moth Num JA', 'Moth Names', 'Yu Gothic UI', 'Meiryo', 'Hiragino Sans', 'Noto Sans CJK JP', 'Noto Sans JP', sans-serif;
+  --body: 'Moth Body JA', 'Itim', var(--rest); --hand: 'Moth Hand JA', 'Caveat Brush', var(--rest); --num: 'Moth Num JA', 'Londrina Solid', var(--rest); --title: 'Moth Title JA', 'Grenze Gotisch', var(--rest); }
