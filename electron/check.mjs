@@ -116,7 +116,7 @@ const checks = {
   },
   async pads(me) {
     // A pad that only Windows knows. On Linux a small library plays the part of XInput: it reads what is pressed from a file.
-    const lib = path.join(work, 'fake-xinput.so'), pad = path.join(work, 'pad.txt'), hold = (t) => (t === null ? fs.rmSync(pad, { force: true }) : fs.writeFileSync(pad, t)); if (!linux) { const p = await launch(me); await sleep(700); say(/xinput: listening/.test(me.log()), 'Windows answers questions about pads'); await p.quit(); return; }
+    const lib = path.join(work, 'fake-xinput.so'), pad = path.join(work, 'pad.txt'), hold = (t) => (t === null ? fs.rmSync(pad, { force: true }) : fs.writeFileSync(pad, t)); if (!linux) { const p = await launch(me); await sleep(700); say(/xinput: listening/.test(me.log()), 'Windows answers questions about pads', (/xinput.*/.exec(me.log()) ?? ['no word about it in the log'])[0]); await p.quit(); return; }
     const code = `#include <stdio.h>\n#include <stdlib.h>\n#include <string.h>\nstruct S { unsigned n; unsigned short b; unsigned char lt, rt; short lx, ly, rx, ry; };\nunsigned XInputGetState(unsigned slot, struct S *s) { static unsigned n; unsigned b = 0; int x = 0, y = 0; FILE *f = slot == 2 ? fopen(getenv("MGB_PAD"), "r") : 0; if (!f) return 1167; if (fscanf(f, "%x %d %d", &b, &x, &y) < 3) b = x = y = 0; fclose(f); memset(s, 0, sizeof *s); s->n = ++n; s->b = b; s->lx = x; s->ly = y; return 0; }\n`;
     try { fs.writeFileSync(`${lib}.c`, code); execFileSync('cc', ['-shared', '-fPIC', '-o', lib, `${lib}.c`]); } catch { console.log('--    left out: no C compiler here for the pretend pad'); return; }
     if (!fs.existsSync(path.join(import.meta.dirname, '../node_modules/koffi'))) { console.log('--    left out: koffi is not here'); return; }
