@@ -102,7 +102,7 @@ export class Chat implements App {
 
   // ------------------------------------------------------------ your turn
   private offerReplies(): void {
-    this.shownStrips = true; this.o.script.replies.forEach((r, i) => this.strip(r.t, i, () => this.answer(r, i))); const b = h('button.ph-onread', { onclick: () => this.leave() }, h('i', { html: svg(74, 44, TICKS('#57a8ff')) }), h('span')); this.live.do(() => { b.lastElementChild!.textContent = tr(P.onRead); }); this.strips.append(b); this.enter(b, 3); this.layout();
+    this.shownStrips = true; this.o.script.replies.forEach((r, i) => this.strip(r.t, i, () => this.answer(r, i))); const b = h('button.ph-onread', { onclick: () => this.leave() }, h('i', { html: svg(74, 44, TICKS('#57a8ff')) }), h('span')); this.strips.append(b); this.live.do(() => { b.lastElementChild!.textContent = tr(P.onRead); skin(b, (w, hh) => bubble(w, hh, 8, INK, { tail: 0, edge: '#3b6fb0' })); }); this.enter(b, 3); this.layout();
   }
   private strip(t: T, i: number, fn: () => void): HTMLElement { const b = h('button.ph-strip', { onclick: fn, 'data-go': 'reply' }, h('span')); this.strips.append(b); this.live.do(() => { b.firstElementChild!.textContent = tr(t); skin(b, (w, hh) => strip(w, hh, i + 11, '#fff6e4', 6)); }); this.enter(b, i); return b; }
   private enter(b: HTMLElement, i: number): void { b.animate([{ transform: `translate(${i % 2 ? 60 : -60}px, 260px) rotate(${i % 2 ? 9 : -9}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, delay: i * 60, easing: 'cubic-bezier(.2,1.35,.4,1)', fill: 'backwards' }); if (!i) this.g.snd.sfx('page', { vol: 0.5 }); }
