@@ -1,7 +1,8 @@
-import { iconUrl, type Icon } from '../../art/icons.ts';
-import type { Beat } from '../../content/types.ts';
+import { iconUrl } from '../../art/icons.ts';
+import type { Beat, TrickId } from '../../content/types.ts';
 import { h } from '../../engine/dom.ts';
 import { BLUSH, CREAM, INK, LIP, WARM, dot, g as grp, hatch, lined, ln, path, pen, poly, rnd, sh, sheet, svg, tape, tone, wob } from './draw.ts';
+import { GIFTS, beam, ticket } from './gifts.ts';
 import { drawVisit, kiss } from './things.ts';
 
 /** What you see in the room while the decision of the evening is told: the bus and what comes home with you, or the paper on the stairs of the fifth floor. */
@@ -13,13 +14,19 @@ export const away = (l: HTMLElement[]): void => { for (const [i, e] of l.entries
 /** The bus drives over your table. When it has gone by, Noa's present lies there. */
 export function bus(root: HTMLElement, beats: readonly Beat[]): HTMLElement[] {
   const b = put(root, 'bus', 0, 476, 520, 450, `<div>${svg(300, 260, grp(drawVisit(), 'translate(150 130)'))}</div>`); b.animate([{ transform: 'translateX(-600px)' }, { transform: 'translateX(700px)', offset: 0.5 }, { transform: 'translateX(2000px)' }], { duration: 3000, delay: 150, easing: 'linear', fill: 'both' });
-  let id: Icon | null = null, dust = false; for (const x of beats) if ('do' in x) { if (x.do.trick && x.do.trick !== 'any') id = x.do.trick; else if (x.do.dust) dust = true; } if (!id && !dust) return [b];
+  let id: TrickId | null = null, dust = false; for (const x of beats) if ('do' in x) { if (x.do.trick && x.do.trick !== 'any') id = x.do.trick; else if (x.do.dust) dust = true; } if (!id && !dust) return [b];
   // It stands on the table, so the table gets a shadow, but only once it has landed.
-  const under = put(root, 'under', 770, 812, 440, 90, svg(440, 90, path(poly([[40, 46], [120, 28], [260, 24], [372, 34], [420, 50], [380, 64], [250, 74], [120, 70]]), INK, 'opacity=".62"') + hatch(330, 30, 100, 46, 7, 3, INK, 5, -1.6) + hatch(6, 40, 60, 30, 4, 5, INK, 4, -1.6))); under.animate([{ opacity: 0, transform: 'scale(1.5, .6)' }, { opacity: 1, transform: 'none' }], { duration: 150, delay: 2580, fill: 'both' });
-  const p = put(root, 'gift', 832, 566, 310, 310, id ? '' : svg(400, 400, bag())); if (id) p.style.backgroundImage = iconUrl(id, 400); drop(p, -5, 2300); return [p, under];
+  const land = (e: HTMLElement, delay: number): HTMLElement => { e.animate([{ opacity: 0, transform: 'scale(1.5, .6)' }, { opacity: 1, transform: 'none' }], { duration: 150, delay, fill: 'both' }); return e; }; const under = land(put(root, 'under', 716, 806, 520, 96, svg(440, 90, path(poly([[40, 46], [120, 28], [260, 24], [372, 34], [420, 50], [380, 64], [250, 74], [120, 70]]), INK, 'opacity=".62"') + hatch(330, 30, 100, 46, 7, 3, INK, 5, -1.6) + hatch(6, 40, 60, 30, 4, 5, INK, 4, -1.6))), 2580);
+  const draw = id ? GIFTS[id] : bag, p = put(root, 'gift', 770, 474, 400, 400, draw ? svg(400, 400, draw()) : ''); if (id && !draw) p.style.backgroundImage = iconUrl(id, 400); drop(p, -3, 2300); const l = [p, under, land(put(root, 'ticket', 560, 800, 150, 92, svg(116, 82, ticket())), 2760)];
+  if (id === 'flashlight') { const e = put(root, 'beam', 706, -94, 540, 640, svg(540, 640, beam())); e.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0.35, offset: 0.5 }, { opacity: 1 }], { duration: 420, delay: 3050, fill: 'both' }); l.push(e); } return l;
 }
 /** EXHIBIT A: a sandwich bag, and what the lint roller found. */
-const bag = (): string => sh([[60, 66], [338, 58], [350, 350], [52, 356]], '#d9f0ff', false, 'opacity=".5"') + sh([[60, 306], [110, 266], [200, 286], [280, 258], [326, 282], [336, 336], [200, 348], [62, 344]], '#cfe7a0') + Array.from({ length: 9 }, (_, i) => star(90 + rnd(i, 2) * 230, 150 + rnd(i, 5) * 170, 7 + 13 * rnd(i, 8), i)).join('') + ln([[56, 62, 8], [200, 54, 12], [342, 56, 9]], '#5fa8e8', 2) + ln([[56, 84, 4], [200, 78, 6], [342, 78, 4]], INK, 3) + lined([[52, 50], [340, 44], [352, 352], [46, 360]], 'none', 9, 4, { smooth: false }) + ln([[82, 110, 3], [78, 200, 9], [84, 250, 3]], '#fff', 5) + grp(sheet(150, 86, 3, { torn: '', ink: 5, amp: 4 }) + word(26, 46, 60, 2) + ln([[106, 62, 4], [116, 26, 7], [128, 60, 5]], INK, 2, 0.5, 1) + ln([[108, 50, 4], [126, 48, 4]], INK, 3), 'translate(196 176) rotate(-8)');
+const bag = (): string => {
+  const pile: [number, number][] = [[62, 300], [104, 262], [150, 276], [196, 250], [240, 268], [286, 244], [334, 280], [342, 344], [204, 358], [58, 350]];
+  return sh([[56, 64], [342, 56], [354, 352], [48, 360]], '#cfe3fa', false, 'opacity=".5"') + sh([[262, 60], [342, 56], [354, 352], [250, 356], [292, 250], [286, 140]], '#7f8fc0', false, 'opacity=".34"') + sh(pile, '#cfe7a0') + sh([[340, 290], [342, 344], [204, 358], [58, 350], [64, 326], [160, 338], [250, 330], [304, 306], [318, 270]], '#93b45c') + Array.from({ length: 22 }, (_, i) => dot(74 + rnd(i, 2) * 254, 284 + rnd(i, 5) * 62, 2 + 2.6 * rnd(i, 8), i % 3 ? '#7f9f4a' : '#f4ffdc', i)).join('') + ln([[70, 296, 2], [106, 266, 6], [148, 278, 3]], '#f0ffcf', 3) + ln([[190, 256, 2], [214, 254, 5], [238, 268, 2]], '#f0ffcf', 5) + Array.from({ length: 10 }, (_, i) => star(86 + rnd(i, 2) * 236, 130 + rnd(i, 5) * 150, 8 + 14 * rnd(i, 8), i)).join('')
+    + sh([[44, 34], [352, 26], [350, 74], [48, 82]], '#5fa8e8', false) + sh([[46, 62], [351, 54], [350, 74], [48, 82]], '#2f6fb5', false) + ln([[60, 44, 2], [180, 38, 6], [300, 36, 2]], '#d5ecff', 4) + lined([[44, 34], [352, 26], [350, 74], [48, 82]], 'none', 8, 3, { smooth: false }) + lined([[48, 82], [348, 74], [358, 354], [204, 372], [44, 364]], 'none', 12, 4, { smooth: false }) + ln([[78, 108, 3], [72, 180, 12], [80, 244, 3]], '#fff', 5) + ln([[96, 120, 2], [92, 160, 6], [96, 186, 2]], '#fff', 7) + ln([[322, 100, 2], [328, 150, 5], [322, 190, 2]], INK, 6) + ln([[300, 330, 2], [326, 322, 5], [340, 300, 2]], INK, 7)
+    + grp(sheet(168, 92, 3, { torn: '', fill: CREAM, ink: 6, amp: 4, folds: 0 }) + word(28, 50, 66, 2) + ln([[118, 68, 4], [130, 28, 8], [144, 66, 5]], INK, 2, 0.5, 1) + ln([[121, 54, 4], [142, 51, 5]], INK, 3) + grp(tape(60, 28, 3, '#ffc861', 'bars'), 'translate(54 -14) rotate(-3)'), 'translate(186 150) rotate(-8)');
+};
 const star = (x: number, y: number, r: number, i: number): string => sh([[x, y - r], [x + r * 0.22, y - r * 0.22], [x + r, y], [x + r * 0.22, y + r * 0.22], [x, y + r], [x - r * 0.22, y + r * 0.22], [x - r, y], [x - r * 0.22, y - r * 0.22]], i % 3 ? '#eaffc4' : '#fff', false) + (i % 3 ? '' : dot(x + r, y + r, 2.4, INK, i));
 
 // ---------------------------------------------------------------- the paper on the stairs

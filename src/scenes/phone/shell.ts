@@ -89,6 +89,8 @@ export class Phone {
   buzz(k = 1): void { this.buzzing = 0.32; this.sw.kick(2.4 * k); this.g.snd.sfx('phone_buzz', { vol: 0.5 * k }); if (this.g.data.settings.shake) vibrate(Math.round(26 * k)); }
   /** The other account says something. It slides out of the frame and leaves by itself. */
   notify(text: T, tap: () => void): void { this.banners.push({ text, tap }); }
+  /** You are reading something else now. It is written down in her feed anyway. */
+  brief(): void { if (this.banner) this.banner.left = Math.min(this.banner.left, 1); }
   private next(): void {
     const b = this.banners.shift(); if (!b) return; const born = performance.now(), e = h('button.ph-banner', { onclick: (ev: MouseEvent) => { if (ev.timeStamp - born < 450 || arriving(e)) return; b.tap(); this.dismiss(); } }, h('i', { html: svg(100, 100, grp(TAB.nolights.icon(), 'translate(50 50) scale(.95)')) }), h('b', null, '@nolights'), h('span', null, tr(b.text).replace(/^@nolights:\s*/, ''))); this.el.append(e); skin(e, (w, hh) => bubble(w, hh, 4, '#0d0a18', { tail: 0, edge: '#5a4b8c' })); e.animate([{ transform: 'translateY(-240px) rotate(-3deg)' }, { transform: 'translateY(12px) rotate(1deg)', offset: 0.7 }, { transform: 'none' }], { id: 'in', duration: 420, easing: 'ease-out' }); this.g.snd.sfx('phone_post'); this.sw.kick(1.6); this.banner = { el: e, left: 4.2 + tr(b.text).length * 0.045 };
   }
