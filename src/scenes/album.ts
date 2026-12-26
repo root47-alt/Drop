@@ -3,6 +3,7 @@ import type { Pose } from '../content/types.ts';
 import { achievements, endings, nights, truths } from '../content/index.ts';
 import type { Achievement, EndingId, Ending } from '../content/types.ts';
 import { h } from '../engine/dom.ts';
+import type { P3 } from '../art/brush.ts';
 import { save } from '../engine/store.ts';
 import type { Game } from '../game.ts';
 import { newRun, type Drawn, type Run } from '../game/run.ts';
@@ -10,7 +11,7 @@ import { cornerArt, house, lampArt, receipt, sagging, tabArt, windowArt } from '
 import { logo } from '../ui/logo.ts';
 import { Nav } from '../ui/nav.ts';
 import { btn, doodlePic, lettering, paint, print, win } from '../ui/parts.ts';
-import { BLUSH, CREAM, INK, PINK, WARM, dice, doodle, edges, line, paper, peg, scribble, spot, svg, swash, tape, wob, type Doodle, type Sheet } from '../ui/scrawl.ts';
+import { BLUSH, CREAM, INK, PINK, WARM, at, dice, doodle, edges, hatch, line, paper, peg, poly, scribble, spot, svg, swash, tape, wob, type Doodle, type Sheet } from '../ui/scrawl.ts';
 import { M } from '../ui/strings_menu.ts';
 import { ending } from './ending.ts';
 import { photo } from './photo.ts';
@@ -45,7 +46,7 @@ export function album(g: Game, at: Tab = last): Promise<void> {
       if (same) PAGES[id](page); else requestAnimationFrame(() => { if (mine === turn) PAGES[id](page); }); if (!same) { g.snd.sfx('page', { rate: 0.95 + to * 0.04 }); book.animate([{ transform: `perspective(2600px) rotateY(${from < to ? -24 : 16}deg) translateX(${from < to ? -40 : 30}px)`, filter: 'brightness(.7)' }, { transform: 'perspective(2600px) rotateY(0deg)', filter: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,1.1,.4,1)' }); }
     };
     TABS.forEach((t, i) => tabs.append(h('button.tab', { style: `top:${34 + i * 152}px;color:${t.ink}`, html: svg(304, 146, tabArt(304, 146, i + 2, t.fill)), 'data-go': `tab.${t.id}`, onclick: () => show(t.id) }, h('span.in', null, doodlePic(t.icon, 58, t.ink, 7, i + 1), h(`span${g.tr(M[t.id]).length > 10 ? '.long' : ''}`, null, g.tr(M[t.id]))))));
-    root.append(h('div.tm-dim', { style: '--dim:.7' }), tabs, book, btn(g.tr(M.back), () => { g.snd.sfx('ui_back'); close(); }, { seed: 9, fill: PINK, edge: INK, go: 'back', cls: 'big.end' })); g.ui.root.append(root);
+    root.append(h('div.tm-dim', { style: '--dim:.7' }), tabs, book, btn(g.tr(M.back), () => { g.snd.sfx('ui_back'); close(); }, { seed: 9, fill: PINK, edge: INK, go: 'back', cls: 'big.end', run: 0.1 })); g.ui.root.append(root);
     const step = (d: number): boolean => { const i = TABS.findIndex((t) => t.id === now), j = (i + d + TABS.length) % TABS.length; show(TABS[j].id); nav.focus(tabs.children[j] as HTMLElement, true); return true; };
     const nav: Nav = new Nav(g, root, { modal: true, back: () => { g.snd.sfx('ui_back'); close(); }, first: () => tabs.querySelector<HTMLElement>('.yes'), key: (k) => (k === 'light' ? step(-1) : k === 'trick' || k === 'skip' ? step(1) : false) });
     show(at); if (g.input.mode === 'keys') nav.focus(tabs.querySelector<HTMLElement>('.yes'), true);
@@ -68,12 +69,12 @@ function endingsPage(p: Page): void {
 }
 /** Moths on the wall of her page, so thin that nobody looks at them twice. */
 const wallpaper = (): string => Array.from({ length: 28 }, (_, i) => { const x = 60 + (i % 7) * 232 + (Math.floor(i / 7) % 2) * 110, y = 60 + Math.floor(i / 7) * 262; return `<g transform="translate(${x} ${y}) rotate(${Math.round(wob(i, 2) * 24)}) scale(.62)" opacity=".5">${doodle('moth', '#8d2a69', 6, i % 5)}</g>`; }).join('');
-const unknown = (s: number): string => line([[34, 40, 8], [44, 18, 14], [70, 10, 17], [92, 28, 17], [86, 54, 15], [64, 70, 14], [60, 88, 9]], INK, s) + line([[34, 40, 4], [44, 18, 8], [70, 10, 10], [92, 28, 10], [86, 54, 9], [64, 70, 8], [60, 88, 4]], CREAM, s) + line([[60, 108, 17], [63, 112, 17]], INK, s) + line([[60, 108, 10], [63, 112, 10]], CREAM, s);
+const unknown = (s: number): string => { const Q: P3[] = [[33, 42, 5], [38, 24, 10], [54, 12, 13], [74, 11, 14], [89, 23, 14], [91, 42, 13], [80, 57, 12], [66, 68, 11], [60, 80, 9], [59, 90, 4]], D: P3[] = [[60, 108, 13], [63, 111, 13]], fat = (p: P3[]): P3[] => p.map(([x, y, w]) => [x, y, w + 7]); return line(fat(Q), INK, s, 0.3) + line(fat(D), INK, s, 0.3) + line(Q, CREAM, s, 0.3) + line(D, CREAM, s, 0.3); };
 /** A drawing in the margin. On a picture that is still dark it is one more hint. */
 const SIGN: Partial<Record<EndingId, Doodle>> = { goodnight: 'zzz', lightsout: 'bulb', wrapped: 'heart', window: 'eye', threadbare: 'moth', specimen: 'letter', bzzt: 'star', sleep: 'zzz', winner: 'crown', onemore: 'cards', stairs: 'arrow', moonrise: 'moon', knock: 'toast', oldmaids: 'cat' };
 function bigEnding(p: Page, e: Ending): void {
   const { g } = p, yes = g.data.endings.includes(e.id), im = h('img', { src: art(e.id), alt: '', draggable: false }); g.snd.sfx('page'); p.nav.on = false;
-  const w = win(g, { w: 1740, h: 990, y: 40, rot: 0.6, cls: 'tm-bigend', sheet: { seed: e.n + 20, torn: 'r', ear: 'bl', drop: 18 }, dim: 0.72, first: (q) => q.querySelector<HTMLElement>('.tm-btn'), onClose: () => { p.nav.on = true; } });
+  const w = win(g, { w: 1740, h: 990, y: 40, rot: 0.6, cls: 'tm-bigend', tape: false, sheet: { seed: e.n + 20, torn: 'r', ear: 'bl', drop: 18 }, dim: 0.72, first: (q) => q.querySelector<HTMLElement>('.tm-btn'), onClose: () => { p.nav.on = true; } });
   w.page.append(h(`div.shot1${yes ? '' : '.no'}`, null, print(im, 1090, 623, { seed: e.n, pad: 20, foot: 22 }), yes ? null : h('span.what', { html: svg(120, 130, unknown(e.n)) }), h('span.tp1', { html: svg(230, 66, tape(230, 66, 5)) })), h('div.banner', null, lettering(yes ? g.tr(e.name) : g.tr(M.locked), e.n, 0.8)), h('p.closer', null, g.tr(yes ? e.closer : e.hint)),
     h('p.no1', null, `${e.n}/${endings.length}`), h('span.sign', { html: svg(120, 120, `<g transform="translate(10 10)">${doodle(SIGN[e.id] ?? 'moth', yes ? PINK : '#b9add6', 5.5, e.n)}</g>`) }), h('div.stack', null, yes ? btn(g.tr(M.watch), () => { g.snd.sfx('ui_ok'); w.close(); p.leave(); replay(g, e.id); }, { seed: 4, fill: PINK, edge: INK, icon: 'eye', go: 'watch', cls: 'big' }) : null, btn(g.tr(M.back), () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 6, go: 'back', cls: 'big' })));
   const ban = w.page.querySelector<HTMLElement>('.banner')!; paint(ban, (a, b) => swash(a, b, { seed: e.n + 3, fill: INK, edge: PINK, run: 0.25 }));
@@ -96,28 +97,30 @@ function truthsPage(p: Page): void {
 // ---------------------------------------------------------------- mouths
 let mouthAt = 0; const shots = new WeakMap<Drawn, HTMLCanvasElement>();
 const MOOD: readonly Pose[] = [{ eyes: 'happy', ant: 'up', wings: 'open' }, { eyes: 'sly', ant: 'calm', wings: 'fold' }, { eyes: 'wide', ant: 'twitch', wings: 'calm' }, { eyes: 'closed', ant: 'droop', wings: 'calm' }, { eyes: 'calm', ant: 'left', wings: 'open' }, { eyes: 'away', ant: 'flat', wings: 'fold' }, { eyes: 'cross', ant: 'flat', wings: 'calm' }];
+/** Film that has not developed yet. */
+const film = (seed: number): string => `<svg viewBox="0 0 292 292">${at(poly([[0, 0], [292, 0], [292, 292], [0, 292]]), '#22143f')}${hatch(-20, 180, 340, 120, '#33205c', { gap: 26, lean: 0.8, width: 9, seed })}<g transform="translate(86 84) scale(1.2)">${doodle('lips', '#4a3180', 8, seed)}</g></svg>`;
 function mouthsPage(p: Page): void {
   const { g, leaf } = p, all = [...g.data.mouths].reverse(), per = 8, of = Math.max(1, Math.ceil(all.length / per)), alive = p.turn(); mouthAt = Math.min(mouthAt, of - 1);
   leaf.append(h('span.ink', { html: svg(W, H, Array.from({ length: 20 }, (_, i) => `<g transform="translate(${70 + (i % 5) * 330 + (Math.floor(i / 5) % 2) * 150} ${70 + Math.floor(i / 5) * 262}) rotate(${Math.round(wob(i, 6) * 30)}) scale(.9)" opacity=".7">${doodle('lips', '#ff8fb9', 5, i % 4)}</g>`).join('')) }), h('h1', null, lettering(g.tr(M.mouths), 6), h('small', null, String(all.length))));
-  if (!all.length) { leaf.append(h('div.none', null, print(h('div.dark'), 420, 420, { seed: 3, cap: '?', foot: 90 }), h('p', null, g.tr(M.noMouths)))); return; }
+  if (!all.length) { leaf.append(h('div.none', null, print(h('div.film', { html: film(4) }), 420, 420, { seed: 3, cap: '?', foot: 90 }), h('p', null, g.tr(M.noMouths)))); return; }
   const jobs: (() => void)[] = []; all.slice(mouthAt * per, mouthAt * per + per).forEach((m, i) => {
-    const n = all.length - (mouthAt * per + i), slot = h('div.film'), b = h('button.mug', { 'data-go': 'mouth', style: `left:${64 + (i % 4) * 392 + wob(i, 3) * 10}px;top:${146 + Math.floor(i / 4) * 424}px;--r:${(wob(i, 9) * 5).toFixed(1)}deg;--i:${i}`, onclick: () => bigMouth(p, m, n, all.length) }, print(slot, 292, 292, { seed: n + 2, pad: 14, foot: 58, cap: g.tr(M.mouthNo, { n, k: all.length }) })); leaf.append(b); const old = shots.get(m);
+    const n = all.length - (mouthAt * per + i), slot = h('div.film', { html: film(n) }), b = h('button.mug', { 'data-go': 'mouth', style: `left:${64 + (i % 4) * 392 + wob(i, 3) * 10}px;top:${146 + Math.floor(i / 4) * 424}px;--r:${(wob(i, 9) * 5).toFixed(1)}deg;--i:${i}`, onclick: () => bigMouth(p, m, n, all.length) }, print(slot, 292, 292, { seed: n + 2, pad: 14, foot: 58, cap: g.tr(M.mouthNo, { n, k: all.length }) })); leaf.append(b); const old = shots.get(m);
     if (old) slot.append(old); else jobs.push(() => { const c = photo(g, { pose: { ...MOOD[n % MOOD.length] }, drawn: m, zoom: 2.6, y: 128, back: 'night', hands: 'none' }, 440, 440); shots.set(m, c); slot.append(c); slot.classList.add('new'); g.snd.sfx('pencil', { vol: 0.15 }); });
   }); corners(p, mouthAt, of, (i) => { mouthAt = i; }); later(jobs, alive);
 }
 /** Pictures are taken one after the other, so that the page opens at once. */
 function later(jobs: (() => void)[], alive: () => boolean): void { const step = (): void => { if (!alive()) return; const j = jobs.shift(); if (!j) return; j(); setTimeout(() => requestAnimationFrame(step), 24); }; setTimeout(() => requestAnimationFrame(step), 260); }
 function bigMouth(p: Page, m: Drawn, n: number, of: number): void {
-  const { g } = p, slot = h('div.film'); g.snd.sfx('page'); p.nav.on = false; let pic: HTMLCanvasElement | null = null; const w = win(g, { w: 1560, h: 1010, y: 34, rot: -0.7, cls: 'tm-bigmouth', sheet: { seed: 17, fill: '#fff6e4', ear: 'tr', drop: 18 }, dim: 0.72, first: (q) => q.querySelector<HTMLElement>('.tm-btn'), onClose: () => { p.nav.on = true; } });
+  const { g } = p, slot = h('div.film'); g.snd.sfx('page'); p.nav.on = false; let pic: HTMLCanvasElement | null = null; const w = win(g, { w: 1560, h: 1010, y: 34, rot: -0.7, cls: 'tm-bigmouth', tape: false, sheet: { seed: 17, fill: '#fff6e4', ear: 'tr', drop: 18 }, dim: 0.72, first: (q) => q.querySelector<HTMLElement>('.tm-btn'), onClose: () => { p.nav.on = true; } });
   const keep = btn(g.tr(M.save), () => void (async () => { if (!pic) return; g.snd.sfx('t_photo'); g.snd.sfx('stamp'); if (g.robot || g.q.has('monkey') || !(await handOut(pic, `moth-girl-mouth-${n}.png`))) return; keep.querySelector('.tx')!.replaceChildren(lettering(g.tr(M.savedPic), 2, 0.6)); keep.classList.add('done'); })(), { seed: 4, fill: PINK, edge: INK, icon: 'heart', go: 'save', cls: 'big.keep' });
   w.page.append(h('div.shot1', null, slot), h('div.side', null, h('p.no1', null, g.tr(M.mouthNo, { n, k: of })), h('p.hand', null, g.tr(M.mouthMe)), keep, btn(g.tr(M.back), () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 6, go: 'back', cls: 'big' }), h('span.kiss', { html: kiss(m) })));
   setTimeout(() => void poster(g, m, n).then((c) => { pic = c; slot.append(c); slot.classList.add('new'); }), 300);
 }
-/** The same mouth pressed on the page: one good print and a weak one beside it, with the fine creases that lipstick leaves on paper. */
+/** The same mouth on the page: once with a full lipstick and once with a dry one. The paper shows through where the stick has skipped. */
 function kiss(m: Drawn): string {
   const p = m.flat(), x0 = Math.min(...p.map((q) => q[0])), x1 = Math.max(...p.map((q) => q[0])), y0 = Math.min(...p.map((q) => q[1])), y1 = Math.max(...p.map((q) => q[1])), k = Math.min(250 / Math.max(20, x1 - x0), 130 / Math.max(10, y1 - y0), 4.4); let lips = '', dry = '';
   m.forEach((a, i) => { const q = a.map(([x, y, w], n): [number, number, number] => [(x - (x0 + x1) / 2) * k, (y - (y0 + y1) / 2) * k, Math.min(30, 5 + w * k * 0.62) * (0.4 + 0.6 * Math.sin(Math.PI * Math.min(1, (n + 0.3) / (a.length - 0.4))))]); lips += line(q, '#e8276a', i + 3, 1);
-    for (let n = 1; n < q.length; n++) { const [ax, ay, aw] = q[n - 1], [bx, by, bw] = q[n], l = Math.hypot(bx - ax, by - ay) || 1, ux = (by - ay) / l, uy = (ax - bx) / l; for (let d = 5; d < l; d += 8 + 5 * dice(d, i + n)) { const t = d / l, r = ((aw + (bw - aw) * t) / 2) * (0.7 + 0.5 * dice(d, n + 9)), o = wob(d, i + 2) * 2.4, X = ax + (bx - ax) * t, Y = ay + (by - ay) * t; dry += line([[X - ux * r + o, Y - uy * r, 0.6], [X, Y, 1.9], [X + ux * r - o, Y + uy * r, 0.6]], '#fff6e4', n); } } });
+    for (let n = 1; n < q.length; n++) { const [ax, ay, aw] = q[n - 1], [bx, by, bw] = q[n], l = Math.hypot(bx - ax, by - ay) || 1, ux = (bx - ax) / l, uy = (by - ay) / l; for (let d = 6 * dice(n, i); d < l; d += 13 + 16 * dice(d, i + n)) { const t = d / l, r = ((aw + (bw - aw) * t) / 2) * 0.8 * wob(d, n + 9), o = 6 + 13 * dice(d, i + 2), X = ax + (bx - ax) * t - uy * r, Y = ay + (by - ay) * t + ux * r; dry += line([[X - ux * o, Y - uy * o, 0], [X, Y, 1.2 + 2 * dice(d, n)], [X + ux * o, Y + uy * o, 0]], '#fff6e4', n); } } });
   return svg(460, 290, `<g transform="translate(268 176) rotate(10) scale(.94)" opacity=".22">${lips}</g><g transform="translate(190 112) rotate(-7)">${lips}${dry}</g>`);
 }
 /** The picture to save and to share, 1080 x 1080: a taped photo, one line in her hand, the logo in the corner. */
@@ -126,7 +129,7 @@ export async function poster(g: Game, m: Drawn, n = 1): Promise<HTMLCanvasElemen
   const shot = photo(g, { pose: { ...MOOD[n % MOOD.length], wings: 'open' }, drawn: m, zoom: 1.42, y: 30, back: 'night' }, 960, 860); await draw(`<rect width="${S}" height="${S}" fill="#ff5c9b"/>` + Array.from({ length: 16 }, (_, i) => `<g transform="translate(${(i % 4) * 280 - 20 + (Math.floor(i / 4) % 2) * 120} ${Math.floor(i / 4) * 280 - 10}) rotate(${Math.round(wob(i, 6) * 30)}) scale(1.1)">${doodle(i % 2 ? 'moth' : 'lips', '#ff7fb2', 5, i % 4)}</g>`).join('') + `<g transform="translate(34 24) rotate(-1.2 500 500)">${paper(1012, 1030, { seed: 5, fill: '#fffaf0', drop: 16, line: 7, bow: 0.5 })}</g>`);
   x.save(); x.translate(S / 2, S / 2); x.rotate(-0.021); x.translate(-S / 2, -S / 2); x.drawImage(shot, 74, 66, 932, 835); x.restore();
   await draw(`<g transform="rotate(-1.2 540 540)">${edges([[73, 65], [1007, 67], [1006, 901], [74, 902]], 9, 4, 12)}</g><g transform="translate(420 2) rotate(2)">${tape(240, 66, 5)}</g><g transform="translate(664 846) rotate(-3) scale(${384 / 1360})">${logo({ lit: true, wire: false })}</g>`);
-  try { await document.fonts.load("72px 'Caveat Brush'"); } catch { /* the default hand will do */ } x.save(); x.translate(92, 988); x.rotate(-0.035); x.font = "68px 'Caveat Brush', cursive"; x.fillStyle = INK; x.fillText(g.tr(M.mouthPic), 0, 0, 590); x.restore(); return c;
+  try { await document.fonts.load("72px 'Caveat Brush'"); } catch { /* the default hand will do */ } x.save(); x.translate(92, 988); x.rotate(-0.035); x.font = "64px 'Caveat Brush', cursive"; x.fillStyle = INK; x.fillText(g.tr(M.mouthPic), 0, 0, 530); x.restore(); return c;
 }
 /** On a phone the share sheet, everywhere else a download. True if the file went to the downloads. */
 async function handOut(c: HTMLCanvasElement, name: string): Promise<boolean> {

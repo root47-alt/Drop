@@ -22,17 +22,24 @@ export const INK = '#07050b', CREAM = '#fff6e4', PAPER = '#fff3dc', PINK = '#ff3
 // ---------------------------------------------------------------- lines and areas
 /** Written as steps from point to point: half as long as places. The steps are taken between rounded places, so that nothing drifts. */
 export const poly = (p: readonly (readonly number[])[], shut = true): string => { let x = 0, y = 0, s = ''; p.forEach((q, i) => { const a = Math.round(q[0] * 10), b = Math.round(q[1] * 10); s += (i ? (i > 1 ? ' ' : 'l') : 'M') + (a - x) / 10 + ' ' + (b - y) / 10; x = a; y = b; }); return s + (shut ? 'Z' : ''); };
+/** The same as one soft curve. Every place pulls the line towards itself, so that no edge is left at any size. As short as straight lines: `t` guesses the pull from the step before. It is told again now and then, so that rounding does not add up. */
+export function flow(p: readonly (readonly number[])[]): string {
+  const m = p.length, at = (i: number): readonly number[] => p[i % m]; let x = Math.round(5 * (at(0)[0] + at(1)[0])), y = Math.round(5 * (at(0)[1] + at(1)[1])), s = `M${x / 10} ${y / 10}`;
+  for (let i = 1; i <= m; i++) { const a = at(i), b = at(i + 1), u = Math.round(5 * (a[0] + b[0])), v = Math.round(5 * (a[1] + b[1])), full = i % 10 === 1; s += (full ? `q${(Math.round(a[0] * 10) - x) / 10} ${(Math.round(a[1] * 10) - y) / 10} ` : i % 10 === 2 ? 't' : ' ') + (u - x) / 10 + ' ' + (v - y) / 10; x = u; y = v; } return s + 'Z';
+}
 /** Soft closed shape through a few points. */
-export const blob = (p: readonly P2[], n = 7): string => poly(curve(p, n, true));
+export const blob = (p: readonly P2[], n = 7): string => flow(curve(p, n, true));
 /** One brush stroke through (x, y, width): swells, tapers, and its edges are not quite parallel. */
-export function ink(p: readonly P3[], seed = 1, rough = 0.45, n = 8): string {
-  const s = curve(p, n), m = s.length; if (m < 2) return ''; const L: number[][] = [], R: number[][] = [];
+export function ink(p: readonly P3[], seed = 1, rough = 0.45, n = 0, bends = 0): string {
+  // Short strokes need fewer places: the curve between them is soft anyway, and a drawing has hundreds of them.
+  if (!n) { let l = 0; for (let i = 1; i < p.length; i++) l += Math.abs(p[i][0] - p[i - 1][0]) + Math.abs(p[i][1] - p[i - 1][1]); n = Math.max(3, Math.min(8, Math.ceil(l / (p.length - 1) / 9))); }
+  const s = curve(p, n), m = s.length, b0 = bends || 3.1 / n; if (m < 2) return ''; const L: number[][] = [], R: number[][] = [];
   for (let i = 0; i < m; i++) {
     const a = s[Math.max(0, i - 1)], b = s[Math.min(m - 1, i + 1)]; let dx = b[0] - a[0], dy = b[1] - a[1]; const l = Math.hypot(dx, dy) || 1; dx /= l; dy /= l; const w = Math.max(0.2, s[i][2]) / 2, j = rough * Math.min(1.6, 0.35 + w * 0.16);
-    const u = w + drift(i / 2.6, seed) * j, v = w + drift(i / 2.6, seed + 31) * j; L.push([s[i][0] - dy * u, s[i][1] + dx * u]); R.push([s[i][0] + dy * v, s[i][1] - dx * v]);
+    const u = w + drift(i * b0, seed) * j, v = w + drift(i * b0, seed + 31) * j; L.push([s[i][0] - dy * u, s[i][1] + dx * u]); R.push([s[i][0] + dy * v, s[i][1] - dx * v]);
     if (i === 0 && w > 0.9) L.unshift([s[0][0] - dx * w * 0.8, s[0][1] - dy * w * 0.8]); if (i === m - 1 && w > 0.9) L.push([s[i][0] + dx * w * 0.8, s[i][1] + dy * w * 0.8]);
   }
-  return poly([...L, ...R.reverse()]);
+  return flow([...L, ...R.reverse()]);
 }
 export const at = (d: string, fill: string, more = ''): string => `<path d="${d}" fill="${fill}"${more ? ' ' + more : ''}/>`;
 export const line = (p: readonly P3[], c = INK, seed = 1, rough = 0.45): string => at(ink(p, seed, rough), c);
@@ -58,7 +65,7 @@ export function scribble(w: number, h: number, c = PINK, o: { turns?: number; wi
 
 /** The outline of a soft closed shape in one go, heavier on the side that looks to (dx, dy): that is what makes it ink and not a border. */
 export function rim(p: readonly P2[], w: number, dx = 0.4, dy = 0.8, seed = 1, c = INK): string {
-  const q = curve(p, 8, true), n = q.length, P = q.map((z, i) => { const a = q[(i + n - 1) % n], b = q[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [z[0], z[1], w * (1 + 0.6 * (((b[1] - a[1]) / l) * dx - ((b[0] - a[0]) / l) * dy))] as P3; }); return line([...P, P[0]], c, seed, 0.2);
+  const q = curve(p, 6, true), n = q.length, P = q.map((z, i) => { const a = q[(i + n - 1) % n], b = q[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [z[0], z[1], w * (1 + 0.6 * (((b[1] - a[1]) / l) * dx - ((b[0] - a[0]) / l) * dy))] as P3; }); return at(ink([...P, P[0]], seed, 0.2, 1, 0.5), c);
 }
 
 /** A solid thing the way she is drawn: one flat colour, light and shade as hard steps inside it, and an outline that swells on the side away from the lamp. */

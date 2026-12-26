@@ -49,5 +49,5 @@ export const IDLE = [t('HEY. Is this thing on?', 'OYE. ¿Esta cosa está prendid
 export const NEW = [t("Can't sleep? PERFECT. Is that lamp TAKEN?", '¿No puedes dormir? PERFECTO. ¿Esa lámpara está OCUPADA?')];
 export const HELLO = [t('Same table? SAME table.', '¿La misma mesa? La MISMA mesa.'), t('I kept your chair warm. With my FEET.', 'Te calenté la silla. Con los PIES.'), t('You came BACK. I had a bet with the clock.', 'VOLVISTE. Hice una apuesta con el reloj.')];
 export const WAITING = [t('Your cards are getting COLD.', 'Se te ENFRÍAN las cartas.'), t('I did NOT look at your cards.', 'NO miré tus cartas.'), t('We were in the middle of something. I was WINNING.', 'Estábamos en medio de algo. Yo iba GANANDO.')];
-export const THREE = t("It's 3 AM where you are TOO? We match!", '¿También son las 3 allá? ¡Combinamos!');
+export const THREE = t('Three in the morning at YOURS too? We match!', '¿Allá también son las TRES? ¡Combinamos!');
 export const PLEA = [t("WAIT. One more hand? I'll let you shuffle.", 'ESPERA. ¿Una mano más? Te dejo barajar.'), t('But I JUST got comfortable.', 'Pero si APENAS me acomodé.'), t('The door is STUCK. I checked. Play cards?', 'La puerta está TRABADA. Ya revisé. ¿Cartas?')];

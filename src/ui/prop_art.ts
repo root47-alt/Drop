@@ -1,5 +1,5 @@
 import { CREAM, INK, LIP, PINK, WARM, area, at, blob, clip, dice, hatch, ink, line, paper, poly, rim, ring, solid, spot, tape, wob } from './scrawl.ts';
-import type { P2, P3 } from '../art/brush.ts';
+import { curve, type P2, type P3 } from '../art/brush.ts';
 
 /** What she wears on the title screen while you were not looking. */
 export type PropId = 'shade' | 'nose' | 'bulb' | 'bag' | 'party' | 'zzz' | 'cutout';
@@ -89,3 +89,21 @@ export const PROPS: Record<PropId, Prop> = {
   shade: { w: 648, h: 330, ax: 322, ay: 262, x: 564, y: 330, tilt: true, art: shade }, nose: { w: 472, h: 330, ax: 235, ay: 122, x: 561, y: 386, tilt: true, art: nose }, bulb: { w: 404, h: 270, ax: 201, ay: 116, x: 563, y: 462, tilt: true, art: bulb },
   bag: { w: 570, h: 570, ax: 278, ay: 309, x: 561, y: 382, tilt: true, art: bag }, party: { w: 680, h: 520, ax: 340, ay: 250, x: 566, y: 236, tilt: true, art: party }, zzz: { w: 330, h: 340, ax: 0, ay: 340, x: 690, y: 250, art: zzz }, cutout: { w: 620, h: 780, ax: 310, ay: 390, x: 566, y: 424, k: 0.82, art: cutout },
 };
+/** One part of a figure: its outline is a row of strokes that follow each other, and the colour lies inside them. */
+const part = (S: readonly (readonly P3[])[], fill: string, inner = '', seed = 1): string => { const d = poly(S.flatMap((s) => curve(s, 6).map((q) => [q[0], q[1]]))); return at(d, fill) + (inner ? clip(d, inner) : '') + S.map((s, i) => line(s, INK, seed + i, 0.35)).join(''); };
+/** Her hand on your screen, seen from the inside: one finger up, the thumb over the others, lace at the wrist. 460 x 640. */
+export function hand(): string {
+  const skin = '#f3f0f0', rose = '#dfbbb9', lace = '#c4cbd6';
+  const pinky = part([[[60, 452, 5], [50, 414, 9], [62, 376, 13]], [[62, 376, 10], [80, 352, 14], [100, 352, 9]], [[100, 352, 8], [116, 372, 11], [124, 430, 7]], [[124, 430, 4], [112, 458, 9], [84, 466, 9], [60, 452, 5]]], skin, area([[92, 340], [112, 360], [134, 470], [40, 480], [62, 440], [98, 424], [104, 390]], rose), 3);
+  const ring = part([[[106, 432, 5], [100, 380, 9], [112, 336, 14]], [[112, 336, 11], [134, 312, 16], [160, 314, 9]], [[160, 314, 8], [176, 340, 12], [184, 410, 8]], [[184, 410, 4], [168, 440, 10], [130, 448, 9], [106, 432, 5]]], skin, area([[150, 300], [172, 330], [196, 460], [96, 470], [116, 420], [156, 402], [164, 360]], rose), 13);
+  const middle = part([[[168, 416, 5], [160, 356, 9], [172, 312, 14]], [[172, 312, 11], [200, 286, 17], [230, 292, 9]], [[230, 292, 8], [246, 330, 12], [252, 404, 8]], [[252, 404, 4], [230, 430, 9], [190, 434, 9], [168, 416, 5]]], skin, area([[222, 276], [240, 320], [262, 460], [160, 460], [180, 402], [224, 384], [234, 340]], rose), 23);
+  const palm = part([[[52, 436, 6], [58, 496, 12], [92, 552, 9], [108, 620, 5]], [[108, 640, 1], [210, 640, 1], [306, 640, 1]], [[306, 620, 5], [318, 560, 9], [352, 508, 14], [362, 448, 7]], [[362, 448, 1], [320, 380, 1], [240, 330, 1], [160, 380, 1], [52, 436, 1]]], skin, area([[52, 430], [250, 430], [300, 470], [292, 520], [226, 500], [150, 486], [108, 520], [122, 640], [80, 640]], rose) + line([[120, 520, 0], [170, 540, 7], [214, 586, 0]], INK, 5), 33);
+  const index = part([[[240, 396, 6], [232, 330, 10], [220, 262, 8]], [[220, 262, 8], [208, 252, 5], [204, 196, 11], [192, 138, 8]], [[192, 138, 8], [180, 124, 5], [176, 80, 12], [188, 18, 5]], [[188, 18, 7], [214, 34, 15], [236, 84, 17], [246, 130, 9]], [[246, 130, 10], [254, 140, 7], [266, 196, 18], [276, 246, 10]], [[276, 246, 10], [288, 258, 8], [304, 330, 19], [322, 396, 8]]], skin,
+    area([[210, 10], [234, 70], [226, 130], [246, 190], [250, 250], [272, 310], [282, 400], [350, 420], [330, 250], [260, 60]], rose) + area([[184, 30], [200, 30], [216, 66], [214, 96], [196, 110], [178, 96]], '#eccfcd'), 43)
+    + line([[196, 142, 0], [218, 134, 8], [242, 136, 0]], INK, 51) + line([[222, 268, 0], [246, 256, 9], [274, 256, 0]], INK, 52) + line([[228, 282, 0], [244, 276, 5], [258, 274, 0]], INK, 53);
+  const thumb = part([[[362, 500, 4], [366, 440, 14], [338, 396, 12]], [[338, 396, 12], [306, 372, 15], [262, 374, 10]], [[262, 374, 10], [216, 388, 13], [176, 416, 6]], [[176, 416, 6], [172, 432, 8], [196, 444, 9]], [[196, 444, 9], [240, 442, 12], [274, 452, 8], [292, 484, 4]], [[292, 484, 1], [320, 520, 1], [362, 500, 1]]], skin, area([[160, 430], [196, 422], [250, 424], [296, 434], [330, 470], [340, 530], [280, 530], [270, 460], [190, 460]], rose) + line([[262, 378, 0], [270, 392, 6], [266, 408, 0]], INK, 2), 63);
+  // Lace: every fold is a pointed flap, white on the side of the lamp, blue where it turns away.
+  const flap = (x: number, y: number, w: number, h: number, tip: number, sd: number): string => part([[[x, y, 5], [x - w * 0.12, y - h * 0.5, 10], [x + w * tip * 0.7, y - h * 0.92, 7]], [[x + w * tip * 0.7, y - h * 0.92, 6], [x + w * tip, y - h, 9], [x + w * 0.86, y - h * 0.74, 8]], [[x + w * 0.86, y - h * 0.74, 7], [x + w * 1.06, y - h * 0.4, 13], [x + w * 0.96, y, 6]]], skin, area([[x + w * 0.5, y - h * 1.1], [x + w * 0.62, y - h * 0.5], [x + w * 0.5, y + 8], [x + w * 1.4, y + 8], [x + w * 1.4, y - h]], lace) + line([[x + w * 0.34, y, 7], [x + w * 0.4, y - h * 0.4, 5], [x + w * 0.52, y - h * 0.7, 0]], INK, sd) + line([[x + w * 0.72, y, 5], [x + w * 0.74, y - h * 0.3, 4], [x + w * 0.82, y - h * 0.52, 0]], INK, sd + 1), sd);
+  const cuff = flap(36, 640, 84, 96, 0.3, 71) + flap(286, 640, 86, 104, 0.62, 74) + flap(92, 646, 82, 86, 0.5, 77) + flap(226, 646, 84, 92, 0.6, 80) + flap(156, 650, 86, 98, 0.45, 83);
+  return palm + pinky + ring + middle + index + thumb + cuff;
+}
