@@ -12,10 +12,10 @@ const WINE = '#5e0d24', WHITE = '#ffffff', COOL = '#d5cdec', IRIS = '#ff5cb0', I
 
 export type EyeName = Exclude<Eyes, 'away'> | 'laugh' | 'half' | 'fluster';
 /** What is not in the paintings' ink: brows (over her hair) and how the eye behaves. Brow points belong to her right eye, measured from its middle; x grows toward the nose. */
-interface Mood { ink: string; brow: P3[]; /** second, thinner brow line */ thin?: number; /** iris size */ iris?: number; /** white sparkle 0..1 */ hi?: number; /** starts with the lid this far down */ lid?: number; /** lines under the eye without any blush */ hatch?: number }
+interface Mood { ink: string; brow: P3[]; /** iris size */ iris?: number; /** white sparkle 0..1 */ hi?: number }
 export const MOODS: Record<EyeName, Mood> = {
   calm: { ink: 'calm', brow: [[-28, -50, 0.5], [-8, -53, 3.2], [14, -49, 2.6], [36, -40, 0.4]] },
-  happy: { ink: 'happy', brow: [[-36, -58, 0.6], [-14, -66, 3], [10, -63, 2.4], [32, -52, 0.4]], hi: 1, iris: 1.06 },
+  happy: { ink: 'wide', brow: [[-38, -62, 0.6], [-16, -75, 3], [9, -75, 2.4], [32, -64, 0.4]], hi: 1, iris: 1.1 },
   wide: { ink: 'wide', brow: [[-34, -66, 0.6], [-14, -74, 3], [10, -73, 2.4], [32, -63, 0.4]], iris: 0.86 },
   sly: { ink: 'sly', brow: [[-38, -50, 0.6], [-14, -52, 3.6], [12, -43, 3], [36, -29, 0.4]] },
   half: { ink: 'half', brow: [[-36, -45, 0.6], [-14, -52, 3], [10, -51, 2.4], [32, -44, 0.4]] },
@@ -89,7 +89,7 @@ function eye(c: CanvasRenderingContext2D, k: 0 | 1, f: FaceLook): void {
       // the flat shadow the lid throws on the eye
       c.beginPath(); for (let x = L.x0; x <= L.x1; x += 3) { const u = edge(L, L.up, x), l = edge(L, L.lo, x), y = u + (l - u) * b; if (x === L.x0) c.moveTo(x, y - 3); else c.lineTo(x, y - 3); } for (let x = L.x1; x >= L.x0; x -= 3) { const u = edge(L, L.up, x), l = edge(L, L.lo, x), t = (x - L.x0) / (L.x1 - L.x0); c.lineTo(x, u + (l - u) * b + 8.5 * Math.sin(Math.PI * (k ? 0.96 - 0.9 * t : 0.06 + 0.9 * t) ** 0.8 * 1) + Math.sin(x * 0.4) * 0.6); } c.closePath(); c.globalCompositeOperation = 'multiply'; c.fillStyle = COOL; c.fill(); c.globalCompositeOperation = 'source-over';
       const hi = mood.hi ?? 0; if (hi) { c.fillStyle = '#fff'; shape(c, [[ix + gx - 13, iy + gy - 9], [ix + gx - 8, iy + gy - 15], [ix + gx - 2, iy + gy - 12], [ix + gx - 5, iy + gy - 4], [ix + gx - 11, iy + gy - 3]], '#fff'); shape(c, [[ix + gx + 8, iy + gy + 9], [ix + gx + 12, iy + gy + 6], [ix + gx + 13, iy + gy + 10], [ix + gx + 9.5, iy + gy + 13]], '#fff'); }
-      if (f.wet > 0.02) { c.globalAlpha = f.wet * (1 - 0.45 * f.glow); c.beginPath(); for (let x = L.x0; x <= L.x1; x += 2) { const y = edge(L, L.lo, x); if (x === L.x0) c.moveTo(x, y + 2); else c.lineTo(x, y + 2); } for (let x = L.x1; x >= L.x0; x -= 2) c.lineTo(x, edge(L, L.lo, x) - 5.5 - 1.8 * Math.sin(x * 0.34 + seed)); c.closePath(); c.fillStyle = '#d3efff'; c.fill(); c.globalAlpha = 1; }
+      if (f.wet > 0.02) { c.globalAlpha = f.wet * (1 - 0.65 * f.glow); c.beginPath(); for (let x = L.x0; x <= L.x1; x += 2) { const y = edge(L, L.lo, x); if (x === L.x0) c.moveTo(x, y + 2); else c.lineTo(x, y + 2); } for (let x = L.x1; x >= L.x0; x -= 2) c.lineTo(x, edge(L, L.lo, x) - 5.5 - 1.8 * Math.sin(x * 0.34 + seed)); c.closePath(); c.fillStyle = '#d3efff'; c.fill(); c.globalAlpha = 1; }
       c.restore();
     }
   }
@@ -138,7 +138,8 @@ export function drawMouth(c: CanvasRenderingContext2D, m: MouthLook, sx = 1, sy 
     case 'smirk': if (pose === 1) cut(c, [[[560, 459], [572, 457.6], [584, 453.4], [594, 446.6]], [[594, 446.6], [590.6, 456.8], [581, 463.4], [570, 464], [560, 459]]], s, { fang: [586, 453] }, col); else if (pose) cut(c, [[[560, 457], [572, 455.6], [584, 451.6], [595, 444.4]], [[595, 444.4], [593, 457], [584, 467.4], [574, 470], [565, 465.4], [560, 457]]], s, { fang: [586.6, 451], tongue: [578, 465, 8] }, col); else bold(c, MOUTH_INK.smirk, col, s); break;
     // a paper-thin crescent, all corners and one tooth
     case 'grin': cut(c, [[[530, 444.6], [545, 452.6], [565, 456.2], [586, 452.4], [606, 438.4]], [[606, 438.4], [597, 455.4 + pose], [580, 465 + pose * 2.6], [561, 467 + pose * 3], [543, 459.6 + pose * 1.6], [530, 444.6]]], s, { fang: [588.6, 453.6], ...(pose === 2 ? { tongue: [569, 467, 10] as [number, number, number] } : {}) }, col); line([[603, 434.6, 0.3], [607.4, 438.4, 1.8], [609, 443.6, 0.3]], 2); line([[527, 447, 0.3], [529.4, 443.4, 1.5], [533, 441, 0.3]], 3); break;
-    case 'laugh': cut(c, [[[538, 446.4], [553, 447.6], [572, 445], [597, 437.6]], [[597, 437.6], [598, 451], [591, 466 + pose * 1.4], [577, 478 + pose * 2.4], [566, 480 + pose * 2.6], [552, 471 + pose * 1.6], [543, 458.6], [538, 446.4]]], s, { fang: [587, 446.4], tongue: [568, 468 + pose * 2, 17] }, col); break;
+    // her painted laugh; it opens downward from the line of the upper lip
+    case 'laugh': { const at: Fill = (x, y) => [x, y < 447 ? y : 447 + (y - 447) * (0.86 + pose * 0.1)], M = MOUTH_INK.laugh; bold(c, M.lip.map((q) => q.map((v, i) => (i % 2 && v > 4470 ? 4470 + (v - 4470) * (0.86 + pose * 0.1) : v))), col, s, 0.5); ink(c, M.black, INSIDE, s, at); ink(c, M.tongue, TONGUE, s, at); ink(c, M.teeth, WHITE, s); } break;
     case 'open': cut(c, [[[557.4, 451.6], [566, 450.6], [575.6, 450]], [[575.6, 450], [577, 457], [573.4, 466 + pose * 2.4], [567.8, 471 + pose * 3], [562, 467.4 + pose * 2.6], [557.4, 451.6]]], s, {}, col); break;
     case 'pout': if (pose) cut(c, [[[557, 461.4], [562, 456.2], [568, 454.8], [575.6, 459.8]], [[575.6, 459.8], [573, 463 + pose * 2.4], [566, 464.4 + pose * 2.8], [557, 461.4]]], s, {}, col); else { line([[553.6, 462.4, 0.5], [559, 457.6, 2.3], [566, 455.6, 1.5], [573, 457.2, 2.4], [579.4, 461.8, 0.5]]); line([[561, 467.6, 0.3], [566.6, 468.8, 1.2], [572, 467.4, 0.3]], 3); } break;
     case 'flat': if (pose) cut(c, [[[557, 456.4], [567, 455.4], [578.4, 453.8]], [[578.4, 453.8], [577, 459 + pose * 2.6], [568, 460.6 + pose * 3.4], [557, 456.4]]], s, {}, col); else line([[549, 459, 0.5], [558.6, 457.4, 2.5], [571, 457.4, 1.3], [583, 455.4, 2.4], [589, 453.6, 0.4]]); break;

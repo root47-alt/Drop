@@ -8,6 +8,7 @@ import type { Game } from '../game.ts';
 import { facts, newBelief, rehearsed, revealed, type Belief } from '../game/infer.ts';
 import { addRule, doubleOffered, handsIn, hiddenBy, offerRules, prepareHand, reward, ruleDue, settleHand, startNight, type Outcome, type Ready, type RewardKind, type Run } from '../game/run.ts';
 import { wipeMouth } from '../game/tricks.ts';
+import { warmCutins } from '../ui/cutin.ts';
 import { S, TEACH } from '../ui/strings.ts';
 import { Duel, type HandEnd } from './duel.ts';
 import { play, pose, toBlack, type PlayOpt } from './play.ts';
@@ -43,7 +44,7 @@ export function skippable(g: Game, ms: number): Promise<void> { return new Promi
 export type NightResult = { end: EndingId } | { end: null; dark: boolean };
 export async function runNight(g: Game, from = 0): Promise<NightResult> {
   const r = g.run!, n = r.endless ? -1 : r.night, s = nightOf(r), w = g.world, o = options(g); let old: { s: HandEnd['s']; ready: Ready } | null = null;
-  if (from === 0 && !r.met) {
+  warmCutins(); if (from === 0 && !r.met) {
     if (!r.endless) g.data.nights[n] = copy({ ...r, retry: 0 }); startNight(r); g.checkpoint(); dress(g, true); await titleCard(g);
     const e = await play(g, r.again && s.enterAgain ? s.enterAgain : s.enter, o); if (e) return { end: e }; r.met = true; g.data.open = copy(r); g.checkpoint(); if (ruleDue(r)) await houseRule(g);
   } else { // Coming back in the middle of a night, or trying it again: the same lights as before, no top-up.
