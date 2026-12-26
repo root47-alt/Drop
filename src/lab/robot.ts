@@ -72,7 +72,7 @@ export async function monkey(g: Game, secs: number, seed: number): Promise<Repor
   g.snd.setMuted(true); const t0 = performance.now(), w = window as unknown as { __error?: string }; const keys: Key[] = ['left', 'right', 'up', 'down', 'ok', 'ok', 'ok', 'back', 'menu', 'light', 'trick', 'note'];
   while (performance.now() - t0 < secs * 1000) {
     await new Promise((r) => requestAnimationFrame(r)); const k = rnd();
-    if (k < 0.3) { const l = [...g.stage.ui.querySelectorAll<HTMLButtonElement>('button:not([disabled])')].filter((e) => e.getClientRects().length && !e.closest('.off')); if (l.length) { const e = pick(l); const n = (e.textContent || e.className).slice(0, 26); rep.choices[n] = (rep.choices[n] ?? 0) + 1; e.click(); } }
+    if (k < 0.3) { const l = [...g.stage.ui.querySelectorAll<HTMLButtonElement>('button:not([disabled])')].filter((e) => e.getClientRects().length && !e.closest('.off, [data-danger]')); if (l.length) { const e = pick(l); const n = (e.textContent || e.className).slice(0, 26); rep.choices[n] = (rep.choices[n] ?? 0) + 1; e.click(); } }
     else if (k < 0.6) { const x = pick(keys); g.input.press(x); } else if (k < 0.8) g.input.tap({ x: rnd() * 1920, y: rnd() * 1080 });
     if (w.__error) { rep.errors.push(w.__error); w.__error = undefined; }
   }
