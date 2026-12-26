@@ -13,6 +13,8 @@ import { PHONE, charm, crack, eyeSticker, feeler, glue, heartSticker, kiss, phon
 // ---------------------------------------------------------------- helpers for everything on the desk
 /** Gives an element its hand-cut shape. It has to have its size already. */
 export function skin(el: HTMLElement, f: (w: number, h: number) => string): void { const w = el.offsetWidth, hh = el.offsetHeight; if (w && hh) el.style.backgroundImage = uri(w, hh, f(w, hh)); }
+/** A torn strip is as long as what is written on it. The browser alone would keep the full width as soon as a text has two lines. */
+export function snug(el: HTMLElement, text: HTMLElement): void { el.style.width = ''; const w = text.offsetWidth, hh = el.offsetHeight; if (!w) return; const c = getComputedStyle(el); el.style.width = `${Math.ceil(w + parseFloat(c.paddingLeft) + parseFloat(c.paddingRight)) + 8}px`; if (el.offsetHeight > hh) el.style.width = ''; }
 /** Her words in capitals are the painted mouth at work: louder and pink. */
 export function loud(text: string): (Node | string)[] { return text.split(/(\s+)/).map((w) => { const bare = w.replace(/[^\p{L}\p{N}]/gu, ''); return bare.length > 1 && bare === bare.toUpperCase() && /\p{L}{2}/u.test(bare) ? h('b', null, w) : w; }); }
 /** Things that are drawn again when the language changes, and once more when they are on the desk and have a size. */
@@ -63,16 +65,16 @@ export class Phone {
   readonly el = h('div.ph-phone'); readonly screen = h('div.ph-screen'); /** Lies over the frame: paper strips that are too long for the screen. */ readonly over = h('div.ph-over');
   app: AppId = 'chat'; readonly apps = new Map<AppId, App>(); private clock = h('span.clock'); private tabs = new Map<AppId, HTMLElement>(); private count = new Map<AppId, number>(); private swing = h('div.ph-charm'); private sw = new Spring(0, 0, 26, 0.07);
   readonly x = new Spring(STAGE.x, STAGE.x, 90, 0.72); readonly y = new Spring(1240, 1240, 90, 0.72); readonly r = new Spring(9, 9, 80, 0.6); readonly s = new Spring(1, 1, 90, 0.8); private buzzing = 0; private t = 0; private lastY = 1240;
-  private banners: { text: T; tap: () => void }[] = []; private banner: { el: HTMLElement; left: number } | null = null;
+  private banners: { text: T; tap: () => void }[] = []; private banner: { el: HTMLElement; left: number; write: () => void } | null = null;
 
   constructor(readonly g: Game, readonly live: Live, o: { level: number; battery: number; clock: string; wear?: boolean }) {
     this.clock.textContent = o.clock; const deco = h('div.ph-deco'), marks = decorate(o.level); this.el.append(drawn(PHONE.w, PHONE.h, phoneBack() + marks.back, 'case'), this.screen, drawn(PHONE.w, PHONE.h, phoneFront() + crack(), 'glass'), deco, this.over, this.swing);
     this.screen.append(h('div.ph-bar', null, this.clock, h('span.bat', { html: svg(120, 40, battery(o.battery)) }, null), h('span.pct', null, `${o.battery}`)));
-    live.do(() => { deco.innerHTML = svg(PHONE.w, PHONE.h, decorate(o.level).front); }); this.swing.innerHTML = `<svg viewBox="-110 -10 220 240" width="220" height="240">${charm(o.level)}</svg>`; this.place();
+    live.do(() => { deco.innerHTML = svg(PHONE.w, PHONE.h, decorate(o.level).front); this.banner?.write(); }); this.swing.innerHTML = `<svg viewBox="-110 -10 220 240" width="220" height="240">${charm(o.level)}</svg>`; this.place();
   }
   add(a: App): void {
     this.apps.set(a.id, a); a.el.classList.add('ph-app', a.id); gone(a.el, a.id !== this.app); this.screen.append(a.el); const T0 = TAB[a.id], i = this.apps.size - 1;
-    const b = h('button.ph-tab', { onclick: () => this.open(a.id), onpick: () => { if (this.g.input.mode === 'keys' && this.app !== a.id) this.open(a.id); }, style: { top: `${132 + i * 166}px` } }, h('i.off0', { html: svg(176, 160, tabShape(T0.c, i + 2) + grp(T0.icon(), 'translate(72 80)')) }), h('span.ph-badge.off')); this.live.do(() => { b.title = tr(P.app[a.id]); });
+    const b = h('button.ph-tab', { onclick: () => this.open(a.id), onpick: () => { if (this.g.input.mode === 'keys' && this.app !== a.id) this.open(a.id); }, style: { top: `${132 + i * 166}px` } }, h('i.off0', { html: svg(176, 160, tabShape(T0.c, i + 2) + grp(T0.icon(), 'translate(72 80)')) }), h('span.ph-badge.off')); this.live.do(() => { b.ariaLabel = tr(P.app[a.id]); });
     this.tabs.set(a.id, b); this.el.insertBefore(b, this.el.firstChild); b.classList.toggle('on', a.id === this.app); this.badge(a.id, this.count.get(a.id) ?? 0); a.hidden?.();
   }
   open(id: AppId): void {
@@ -92,7 +94,9 @@ export class Phone {
   /** You are reading something else now. It is written down in her feed anyway. */
   brief(): void { if (this.banner) this.banner.left = Math.min(this.banner.left, 1); }
   private next(): void {
-    const b = this.banners.shift(); if (!b) return; const born = performance.now(), e = h('button.ph-banner', { onclick: (ev: MouseEvent) => { if (ev.timeStamp - born < 450 || arriving(e)) return; b.tap(); this.dismiss(); } }, h('i', { html: svg(100, 100, grp(TAB.nolights.icon(), 'translate(50 50) scale(.95)')) }), h('b', null, '@nolights'), h('span', null, tr(b.text).replace(/^@nolights:\s*/, ''))); this.el.append(e); skin(e, (w, hh) => bubble(w, hh, 4, '#0d0a18', { tail: 0, edge: '#5a4b8c' })); e.animate([{ transform: 'translateY(-240px) rotate(-3deg)' }, { transform: 'translateY(12px) rotate(1deg)', offset: 0.7 }, { transform: 'none' }], { id: 'in', duration: 420, easing: 'ease-out' }); this.g.snd.sfx('phone_post'); this.sw.kick(1.6); this.el.classList.add('note'); this.banner = { el: e, left: 4.2 + tr(b.text).length * 0.045 };
+    const b = this.banners.shift(); if (!b) return; const born = performance.now(), say = h('span'), e = h('button.ph-banner', { onclick: (ev: MouseEvent) => { if (ev.timeStamp - born < 450 || arriving(e)) return; b.tap(); this.dismiss(); } }, h('i', { html: svg(100, 100, grp(TAB.nolights.icon(), 'translate(50 50) scale(.95)')) }), h('b', null, '@nolights'), say); this.el.append(e);
+    const write = (): void => { say.textContent = tr(b.text).replace(/^@nolights:\s*/, ''); skin(e, (w, hh) => bubble(w, hh, 4, '#0d0a18', { tail: 0, edge: '#5a4b8c' })); this.el.style.setProperty('--push', `${e.offsetHeight - 140}px`); }; write();
+    e.animate([{ transform: 'translateY(-240px) rotate(-3deg)' }, { transform: 'translateY(12px) rotate(1deg)', offset: 0.7 }, { transform: 'none' }], { id: 'in', duration: 420, easing: 'ease-out' }); this.g.snd.sfx('phone_post'); this.sw.kick(1.6); this.el.classList.add('note'); this.banner = { el: e, left: 4.2 + tr(b.text).length * 0.045, write };
   }
   private dismiss(): void { const b = this.banner; if (!b) return; this.banner = null; this.el.classList.remove('note'); b.el.inert = true; const a = b.el.animate([{ transform: 'none' }, { transform: 'translateY(-260px) rotate(-2deg)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }); a.onfinish = () => b.el.remove(); }
   /** In front of you. */
