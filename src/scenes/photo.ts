@@ -18,7 +18,7 @@ export function photo(g: Game, o: PhotoOpt = {}, w = 480, h = 480): HTMLCanvasEl
   L.pose({ body: 'sit', eyes: 'calm', mouth: 'smile', ant: 'calm', wings: 'calm', ...o.pose }); for (let i = 0; i < 40; i++) L.update(0.05); L.snap(); L.update(0.001); L.redraw();
   const z = 1.12 * (o.zoom ?? 1), cam = place(W / 2 + (o.x ?? 0), H / 2 + (o.y ?? 0), o.tilt ?? 0, z, z, MID.x, MID.y + 90 / (o.zoom ?? 1)); const b = o.back ?? [0.13, 0.07, 0.24]; f.begin(typeof b === 'string' ? [0, 0, 0] : b);
   if (typeof b === 'string') { const t: Tex = g.world.tex[b], s = Math.max(W / t.w, H / t.h) * 1.1; f.sprite(t, place(W / 2, H / 2, 0, s, s, t.w / 2, t.h / 2), { tint: b === 'noon' ? [1, 1, 1] : [0.62, 0.55, 0.68] }); } else { const t = g.world.art.glow; f.sprite(t, place(W / 2, H * 0.42, 0, 1500 / t.w, 1500 / t.h, t.w / 2, t.h / 2), { tint: [1, 0.32, 0.6], alpha: 0.42 * lit, blend: 'add' }); }
-  L.draw(cam); L.front(cam, [0, 0]); f.end();
+  L.draw(cam); L.front(cam); f.end();
   const c = document.createElement('canvas'); c.width = w; c.height = h; const k = f.canvas.width / W, sw = Math.min(W, (H * w) / h), sh = Math.min(H, (W * h) / w); c.getContext('2d')!.drawImage(f.canvas, ((W - sw) / 2) * k, ((H - sh) / 2) * k, sw * k, sh * k, 0, 0, w, h);
   f.post = keep; g.world.draw(); return c;
 }

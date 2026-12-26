@@ -58,8 +58,8 @@ export class Lumi {
   /** The change from one pair of hands to the other. */ private handsNow: Hands = 'arms'; private handsWas: Hands = 'arms'; private handsK = 1;
   /** How far each hand has let go of the cards to point at one of yours, 0..1. */
   readonly away: [number, number] = [0, 0];
-  /** Half the width of the fan she holds, so that her hands reach its ends. */
-  spread = 90;
+  /** Where her fingers pinch the fan, in units of the drawing: how far from the middle, how high, and how far the hands turn with the outer cards. */
+  hold = { x: 56, y: 655, r: 0 }; private holdNow = { x: 56, y: 655, r: 0 };
   light: LumiLight = { lit: 1, tint: [1, 1, 1], rims: [], shade: [0.055, 0.02, 0.1] };
 
   constructor(private g: Gfx, readonly rig: RigFile, readonly tex: RigTex) {
@@ -102,6 +102,7 @@ export class Lumi {
   // ---------------------------------------------------------------- time
   update(dt: number): void {
     this.t += dt; const t = this.t; for (const s of [this.bx, this.by, this.bs, this.br, this.hop, this.squash, this.pupil, this.aside.x, this.aside.y]) s.step(dt);
+    for (const k of ['x', 'y', 'r'] as const) this.holdNow[k] = damp(this.holdNow[k], this.hold[k], 0.09, dt);
     const g = this.gaze ?? this.follow; const gx = this.gazeBias ? this.gazeBias[0] : g ? clamp(g.x, -1, 1) : Math.sin(t * 0.37) * 0.12, gy = this.gazeBias ? this.gazeBias[1] : g ? clamp(g.y, -1, 1) : 0.05;
     this.gx = damp(this.gx, gx, 0.045, dt); this.gy = damp(this.gy, gy, 0.045, dt);
     const idle = this.still ? 0 : 1; this.yaw.to = this.gx * 0.75 + idle * Math.sin(t * 0.43) * 0.16; this.pitch.to = this.gy * 0.7 + this.pitchPose + idle * Math.sin(t * 0.61) * 0.1; this.yaw.step(dt); this.pitch.step(dt); this.hr.step(dt);
@@ -174,9 +175,9 @@ export class Lumi {
     const p = this.rig.front, t = this.tex.front; if (!p || !t || this.showNow < 0.01 || this.hang || this.body === 'turn') return; const a = (this.handsNow === 'arms' ? this.handsK : this.handsWas === 'arms' ? 1 - this.handsK : 0) * (1 - smooth(50, 110, Math.abs(this.by.x))); if (a > 0.01) this.piece(t, p, this.matrix(cam), a, 0);
   }
   /** Hands and cuffs, over the cards. dx and dy move them with the fan (master units). */
-  front(cam: Mat, lift = [0, 0]): void {
+  front(cam: Mat): void {
     if (this.hands !== 'cards' || this.showNow < 0.01 || this.body === 'turn') return; const m = this.matrix(cam); const o = { x: 0, y: 0 };
-    ([['handL', -1], ['handR', 1]] as const).forEach(([n, dir], k) => { const p = this.rig[n], dx = dir * (this.spread - 90), dy = lift[k]; this.warp(p.x + p.w / 2, p.y + p.h / 2, o); const sx = o.x - (p.x + p.w / 2), sy = o.y - (p.y + p.h / 2); this.handMesh[k].deform((u, v, q) => { q.x = p.x + u * p.w + dx + sx; q.y = p.y + v * p.h + dy + sy; }); const l = this.look(); l.alpha *= 1 - this.away[k]; this.g.mesh(this.tex[n], this.handMesh[k], m, l); if (k === 0 && this.handSmile > 0) { const t2 = (this.smileTex ??= this.g.tex(handSmile())); this.g.sprite(t2, mul(m, place(p.x + p.w * 0.6 + dx + sx, p.y + p.h * 0.205 + dy + sy, -0.1, 0.5, 0.56, 100, 50)), { ...l, alpha: l.alpha * this.handSmile }); } });
+    ([['handL', -1], ['handR', 1]] as const).forEach(([n, dir], k) => { const p = this.rig[n], h = this.holdNow, alone = this.away[1 - k], px = MID.x + dir * 56, hx = MID.x + dir * lerp(h.x, 26, alone * 0.7), hy = h.y; this.warp(p.x + p.w / 2, p.y + p.h / 2, o); const sx = o.x - (p.x + p.w / 2), sy = o.y - (p.y + p.h / 2), a = dir * h.r * (1 - alone), ca = Math.cos(a), sa = Math.sin(a); const put = (x: number, y: number): [number, number] => [hx + (x - px) * ca - (y - 655) * sa + sx, hy + (x - px) * sa + (y - 655) * ca + sy]; this.handMesh[k].deform((u, v, q) => { [q.x, q.y] = put(p.x + u * p.w, p.y + v * p.h); }); const l = this.look(); l.alpha *= 1 - this.away[k]; this.g.mesh(this.tex[n], this.handMesh[k], m, l); if (k === 0 && this.handSmile > 0) { const t2 = (this.smileTex ??= this.g.tex(handSmile())); this.g.sprite(t2, mul(m, place(...put(p.x + p.w * 0.6, p.y + p.h * 0.205), a - 0.1, 0.5, 0.56, 100, 50)), { ...l, alpha: l.alpha * this.handSmile }); } });
   }
 }
 

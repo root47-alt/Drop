@@ -129,6 +129,9 @@ export interface EveningScript {
   unknown?: { t: T[]; offer: T; cost: number; ending: EndingId };
 }
 
+/** The same evening in the second week and every week after it, when she remembers. What is missing here is taken from the first week. */
+export type AgainScript = Pick<EveningScript, 'chat' | 'noa'> & Partial<Pick<EveningScript, 'glows' | 'nolights' | 'secret' | 'practised' | 'watt'>>;
+
 export interface Truth { id: string; /** First night it can come up. */ from: number; q: T; a: Beat[] }
 export interface Dare { id: string; from: number; t: T; beats: Beat[] }
 export interface Ending { id: EndingId; n: number; name: T; /** Hint on the wall while it is still locked. */ hint: T; beats: Beat[]; /** The last dry line on the ending picture. */ closer: T }

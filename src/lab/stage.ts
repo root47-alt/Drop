@@ -8,7 +8,7 @@ const q = new URLSearchParams(location.search), num = (k: string, d: number) => 
 const stage = new Stage(document.body), g = new Gfx(stage.canvas); const { rig, tex } = await loadRig(g); const lumi = new Lumi(g, rig, tex);
 const room = q.get('room') ? await texture(g, q.get('room')!) : null;
 lumi.pose({ eyes: q.get('eyes') ?? 'calm', mouth: q.get('mouth') ?? 'smile', ant: q.get('ant') ?? 'calm', wings: q.get('wings') ?? 'calm', body: q.get('body') ?? 'sit' } as Pose); lumi.hands = (q.get('hands') ?? 'none') as Lumi['hands']; lumi.snap(); lumi.blush = num('blush', 0); lumi.wet = num('wet', 0);
-if (q.has('gx')) lumi.gaze = { x: num('gx', 0), y: num('gy', 0) }; if (q.has('tilt')) lumi.tilt(num('tilt', 0)); lumi.talk = num('talk', 0); lumi.spread = num('spread', 90); lumi.wear = num('wear', 0);
+if (q.has('gx')) lumi.gaze = { x: num('gx', 0), y: num('gy', 0) }; if (q.has('tilt')) lumi.tilt(num('tilt', 0)); lumi.talk = num('talk', 0); lumi.wear = num('wear', 0);
 const lit = num('lit', 1), pink: RGB = [1, 0.3, 0.62]; lumi.light = { lit, tint: [1, 1, 1], rims: [{ x: -7, y: -6, color: pink, k: 0.95 }, { x: 7, y: -6, color: pink, k: 0.95 }], shade: [0.05, 0.02, 0.09] };
 const s = num('s', 1.25), cam = place(W / 2, num('y', 0), 0, s, s, MID.x, 0); const step = 1 / 60;
 const frame = () => {
