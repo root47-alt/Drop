@@ -8,7 +8,7 @@ import '../ui/ending.css';
 import { options } from './night.ts';
 import { effects, humFor, play, pose, toBlack } from './play.ts';
 import { hang, type Way } from './ending/poster.ts';
-import { nameOf, shows, type Cue, type Show } from './ending/shows.ts';
+import { UNDER, nameOf, shows, type Cue, type Show } from './ending/shows.ts';
 import { Stage } from './ending/stage.ts';
 
 /** Finds the cue of a beat: the n-th 'fx:window' first, then any 'fx:window', and words by how they begin. */
@@ -52,6 +52,6 @@ export async function ending(g: Game, id: EndingId, o: EndOpt = {}): Promise<str
   let left!: () => void; const skipped = new Promise<void>((r) => { left = r; }), skip = g.ui.corner('skip', () => { if (s.over || g.ui.root.querySelector('.letters')) return; s.over = true; g.snd.sfx('page'); left(); }); skip.classList.add('en-solid'); s.corner = skip; s.undo(() => skip.remove());
   const all = (async () => { await show.enter?.(s); if (s.over) return never; await perform(g, s, show, e.beats, {}); g.ui.hush(); if (!s.over) await show.leave?.(s); })(); await Promise.race([all, skipped]); skip.remove();
   if (s.over) { g.ui.hush(); g.ui.closeChoice(); g.dir.rush(); await g.dir.frame(); await g.dir.frame(); g.dir.hold(); g.gfx.post.lids = 0; await toBlack(g, 160); s.close(); show.rest(s); g.world.black = false; g.gfx.post.fade = 0; } else { s.over = true; s.close(); }
-  g.ui.hush(); clear(g.ui.top); const way = await hang(g, e, { fresh, ...(o.ways ? { ways: o.ways } : {}), ...(o.wall === undefined ? {} : { wall: o.wall }) });
+  g.ui.hush(); clear(g.ui.top); const [tune, air] = UNDER[id]; g.snd.ambience(air); if (tune) g.playMusic(tune, 3); else g.snd.music(null, undefined, 1.2); const way = await hang(g, e, { fresh, ...(o.ways ? { ways: o.ways } : {}), ...(o.wall === undefined ? {} : { wall: o.wall }) });
   g.finale = null; g.run = o.keep ? kept : null; if (o.keep || !kept) g.store(); else g.checkpoint(); return way;
 }
