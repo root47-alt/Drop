@@ -55,7 +55,7 @@ function ink(c: CanvasRenderingContext2D, list: readonly number[][], color: stri
 }
 
 /** The same with a little more weight, for thin lines that must hold at a distance. */
-function bold(c: CanvasRenderingContext2D, list: readonly number[][], color: string, seed: number, w = 0.7): void { ink(c, list, color, seed); c.strokeStyle = color; c.lineWidth = w; c.lineJoin = 'round'; c.stroke(); }
+function bold(c: CanvasRenderingContext2D, list: readonly number[][], color: string, seed: number, w = 0.7, at?: Fill): void { ink(c, list, color, seed, at); c.strokeStyle = color; c.lineWidth = w; c.lineJoin = 'round'; c.stroke(); }
 
 /** Upper and lower edge of the open eye for every whole x. */
 interface Lids { x0: number; x1: number; up: number[]; lo: number[] }
@@ -118,11 +118,10 @@ export function drawEyes(c: CanvasRenderingContext2D, f: FaceLook): void {
 /** Player-drawn mouths and painted ones share this format: strokes of (x, y, width) in face units around (566, 456). */
 export type Strokes = readonly (readonly P3[])[];
 
-/** An open mouth is one solid shape cut by hand, darker than ink: no even outline, only lipstick that does not quite fit the edge, like a badly aligned print. Every part is a smooth line and the parts meet in corners. */
-function cut(c: CanvasRenderingContext2D, parts: P2[][], seed: number, o: { tongue?: [number, number, number]; fang?: P2 } = {}, col = LIP): void {
-  const p = parts.flatMap((s) => curve(s, 7)); const go = (dx: number, dy: number, w = 0): void => { c.beginPath(); p.forEach(([x, y], i) => { const X = x + dx + 0.35 * Math.sin(y * 0.5 + seed * 2) + (x - 566) * w, Y = y + dy + 0.35 * Math.sin(x * 0.4 + seed * 3) + (y - 458) * w; if (i) c.lineTo(X, Y); else c.moveTo(X, Y); }); c.closePath(); };
-  go(-0.7, 1, 0.035); c.fillStyle = col; c.fill(); go(0, 0); c.fillStyle = INSIDE; c.fill();
-  c.save(); c.clip(); if (o.tongue) { const [x, y, r] = o.tongue; shape(c, [[x - r, y + 5], [x - r * 0.55, y - 1.4], [x + r * 0.2, y - 3], [x + r * 0.95, y + 0.6], [x + r, y + 7], [x, y + 12]], TONGUE); } if (o.fang) { const [x, y] = o.fang; shape(c, [[x - 3.6, y - 4], [x + 4.4, y - 5.6], [x + 1.6, y + 5.4]], WHITE, false); } c.restore();
+/** A painted open mouth, set down with its middle at (x, y): `w` times as wide, `h` times as high, turned by `r`, trembling by `k`. The lip keeps its weight however small the mouth gets. With a negative `h` it stands on its head: wide at the top, no teeth. */
+function gape(c: CanvasRenderingContext2D, M: { lip: number[][]; black: number[][]; teeth: number[][]; tongue: number[][] }, x: number, y: number, w: number, h: number, seed: number, col: string, r = 0, k = 0): void {
+  const my = M === MOUTH_INK.laugh ? 459 : 456, cs = Math.cos(r), sn = Math.sin(r), at: Fill = (px, py) => { const u = (px - 567) * w, v = (py - my) * h + k * Math.sin(px * 0.42); return [x + u * cs - v * sn, y + u * sn + v * cs]; };
+  bold(c, M.lip, col, seed, 0.5 + 1.1 * (1 - Math.min(1, (w + Math.abs(h)) / 2)), at); ink(c, M.black, INSIDE, seed, at); if (h < 0) return; ink(c, M.tongue, TONGUE, seed, at); ink(c, M.teeth, WHITE, seed, at);
 }
 
 export interface MouthLook { shape: MouthShape; /** 0..1: opens and closes while she talks. */ talk: number; /** Drawn by the player: replaces every closed shape. */ drawn?: Strokes | null; /** 0..1, wiped off to the side. */ smear?: number; alpha?: number; seed: number; color?: string }
@@ -133,17 +132,18 @@ export function drawMouth(c: CanvasRenderingContext2D, m: MouthLook, sx = 1, sy 
   // Talking is drawn in poses, not in between them: shut, half open, open.
   const t = m.talk, pose = t < 0.22 ? 0 : t < 0.58 ? 1 : 2; const line = (p: readonly P3[], z = 0): void => stroke(c, p, col, 0.35, s + z);
   if (m.drawn?.length) { c.translate(0, pose); for (const [i, k] of m.drawn.entries()) stroke(c, k.map(([x, y, w]) => [x, y + (y > 456 ? pose * 2.6 : -pose), w * 1.15] as P3), col, 0.4, s + i); c.restore(); return; }
+  const L = MOUTH_INK.laugh, G = MOUTH_INK.gape;
   switch (m.shape) {
-    case 'smile': if (pose === 1) cut(c, [[[554, 454], [563, 455.6], [574, 454], [583, 449.6]], [[583, 449.6], [579.6, 458.6], [571, 464.4], [562, 462.6], [554, 454]]], s, { fang: [576, 454.6] }, col); else if (pose) cut(c, [[[553.6, 451.6], [563, 453], [574, 451.4], [584, 447]], [[584, 447], [583, 458], [575.6, 468.6], [567.6, 473], [560, 467.4], [553.6, 451.6]]], s, { fang: [576.6, 451.8], tongue: [569, 466, 8] }, col); else bold(c, MOUTH_INK.smile, col, s); break;
-    case 'smirk': if (pose === 1) cut(c, [[[560, 459], [572, 457.6], [584, 453.4], [594, 446.6]], [[594, 446.6], [590.6, 456.8], [581, 463.4], [570, 464], [560, 459]]], s, { fang: [586, 453] }, col); else if (pose) cut(c, [[[560, 457], [572, 455.6], [584, 451.6], [595, 444.4]], [[595, 444.4], [593, 457], [584, 467.4], [574, 470], [565, 465.4], [560, 457]]], s, { fang: [586.6, 451], tongue: [578, 465, 8] }, col); else bold(c, MOUTH_INK.smirk, col, s); break;
-    // a paper-thin crescent, all corners and one tooth
-    case 'grin': cut(c, [[[530, 444.6], [545, 452.6], [565, 456.2], [586, 452.4], [606, 438.4]], [[606, 438.4], [597, 455.4 + pose], [580, 465 + pose * 2.6], [561, 467 + pose * 3], [543, 459.6 + pose * 1.6], [530, 444.6]]], s, { fang: [588.6, 453.6], ...(pose === 2 ? { tongue: [569, 467, 10] as [number, number, number] } : {}) }, col); line([[603, 434.6, 0.3], [607.4, 438.4, 1.8], [609, 443.6, 0.3]], 2); line([[527, 447, 0.3], [529.4, 443.4, 1.5], [533, 441, 0.3]], 3); break;
+    case 'smile': if (pose) gape(c, L, 568, pose === 1 ? 455 : 457.6, 0.5 + pose * 0.04, pose === 1 ? 0.44 : 0.74, s, col, -0.07); else bold(c, MOUTH_INK.smile, col, s); break;
+    case 'smirk': if (pose) gape(c, L, 577, pose === 1 ? 454.6 : 456.4, 0.44 + pose * 0.03, pose === 1 ? 0.38 : 0.64, s, col, -0.24); else bold(c, MOUTH_INK.smirk, col, s); break;
+    // from ear to ear, as thin as she can
+    case 'grin': gape(c, L, 567, 455 + pose * 1.6, 1.04, 0.44 + pose * 0.13, s, col, -0.05); break;
     // her painted laugh; it opens downward from the line of the upper lip
-    case 'laugh': { const at: Fill = (x, y) => [x, y < 447 ? y : 447 + (y - 447) * (0.86 + pose * 0.1)], M = MOUTH_INK.laugh; bold(c, M.lip.map((q) => q.map((v, i) => (i % 2 && v > 4470 ? 4470 + (v - 4470) * (0.86 + pose * 0.1) : v))), col, s, 0.5); ink(c, M.black, INSIDE, s, at); ink(c, M.tongue, TONGUE, s, at); ink(c, M.teeth, WHITE, s); } break;
-    case 'open': cut(c, [[[557.4, 451.6], [566, 450.6], [575.6, 450]], [[575.6, 450], [577, 457], [573.4, 466 + pose * 2.4], [567.8, 471 + pose * 3], [562, 467.4 + pose * 2.6], [557.4, 451.6]]], s, {}, col); break;
-    case 'pout': if (pose) cut(c, [[[557, 461.4], [562, 456.2], [568, 454.8], [575.6, 459.8]], [[575.6, 459.8], [573, 463 + pose * 2.4], [566, 464.4 + pose * 2.8], [557, 461.4]]], s, {}, col); else { bold(c, MOUTH_INK.pout, col, s, 0.9); line([[561, 468.6, 0.3], [566.6, 469.8, 1.2], [572, 468.4, 0.3]], 3); } break;
-    case 'flat': if (pose) cut(c, [[[557, 456.4], [567, 455.4], [578.4, 453.8]], [[578.4, 453.8], [577, 459 + pose * 2.6], [568, 460.6 + pose * 3.4], [557, 456.4]]], s, {}, col); else line([[549, 459, 0.5], [558.6, 457.4, 2.5], [571, 457.4, 1.3], [583, 455.4, 2.4], [589, 453.6, 0.4]]); break;
-    case 'wobble': if (pose) cut(c, [[[550, 459], [555.6, 453.6], [562, 456.6], [569.6, 452.6], [576, 455.8], [584, 452.6]], [[584, 452.6], [583, 460 + pose], [575, 464.6 + pose * 2], [568, 461 + pose * 1.6], [559, 465 + pose * 1.8], [550, 459]]], s, {}, col); else line([[544, 458.6, 0.5], [550.4, 454.4, 2.2], [557.4, 459.8, 1.4], [564.4, 454.4, 2.3], [571.6, 459.8, 1.4], [578.6, 454.4, 2.3], [588, 457.4, 0.5]]); break;
+    case 'laugh': { const f = 0.86 + pose * 0.1, at: Fill = (x, y) => [x, y < 447 ? y : 447 + (y - 447) * f]; bold(c, L.lip, col, s, 0.5, at); ink(c, L.black, INSIDE, s, at); ink(c, L.tongue, TONGUE, s, at); ink(c, L.teeth, WHITE, s); } break;
+    case 'open': gape(c, G, 566.6, 459 + pose * 1.6, 0.46 - pose * 0.02, -0.96 - pose * 0.2, s, col, 0.1); break;
+    case 'pout': if (pose) gape(c, G, 566.6, 461 + pose, 0.44, 0.26 + pose * 0.14, s, col); else { bold(c, MOUTH_INK.pout, col, s, 0.9); line([[561, 468.6, 0.3], [566.6, 469.8, 1.2], [572, 468.4, 0.3]], 3); } break;
+    case 'flat': if (pose) gape(c, G, 568, 456.6 + pose, 0.52, 0.18 + pose * 0.16, s, col, -0.08); else line([[549, 459, 0.5], [558.6, 457.4, 2.5], [571, 457.4, 1.3], [583, 455.4, 2.4], [589, 453.6, 0.4]]); break;
+    case 'wobble': if (pose) gape(c, G, 566.6, 457 + pose, 0.84, 0.3 + pose * 0.14, s, col, 0, 1.5); else line([[544, 458.6, 0.5], [550.4, 454.4, 2.2], [557.4, 459.8, 1.4], [564.4, 454.4, 2.3], [571.6, 459.8, 1.4], [578.6, 454.4, 2.3], [588, 457.4, 0.5]]); break;
   }
   c.restore();
 }
