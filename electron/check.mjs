@@ -109,6 +109,9 @@ const checks = {
     // No 3D at all: a message instead of a black window, and the next start is a careful one.
     say(await refuses(me, 'fatal no picture', ['--disable-gpu', '--disable-software-rasterizer']), 'a computer without 3D: a message, not a black window'); const mark = me.log().length; p = await launch(me);
     say(/"careful":true/.test(me.log().slice(mark)) && (await p.run('game.data.name')) === 'two', 'the start after that is a careful one, with the save'); await p.quit();
+    // The graphics took the program down before the first picture, without a word: one careful start, then the usual one again.
+    fs.writeFileSync(me.at('settings.json'), JSON.stringify({ full: false, account: null, starts: 1, careful: '' })); const care = []; for (let i = 0; i < 2; i++) { const from = me.log().length; p = await launch(me); care.push(/"careful":(true|false)/.exec(me.log().slice(from))?.[1]); await p.quit(); }
+    say(care.join() === 'true,false', 'after a start that went down: a careful one, and then the usual way again', care.join());
   },
   async steam(me) {
     const p = await launch(me, steam({ language: 'schinese', done: ['FIRST_LIGHT'], busy: 3 })); say((await p.run('document.documentElement.lang')) === 'en', 'a language the game does not speak: English');
@@ -142,7 +145,8 @@ const checks = {
     hold('1000 0 0'); await wait(); hold('0 0 0'); await wait(); const a = await heard(); say(a === 'ok -ok', 'plugged in while the game runs: A arrives once', a); say((await p.run('document.documentElement.dataset.pad')) === 'ps', 'Steam says it is a PlayStation pad: its signs are shown');
     hold('0 -30000 0'); await wait(900); hold('0 0 0'); await wait(); const b = await heard(); say(/^left left/.test(b) && / -left$/.test(b), 'the stick walks on while it is held', b);
     hold('1000 0 0'); await p.press('F1'); hold('0 0 0'); await wait(); const c = await heard(); say(c === 'ok -ok', 'the same button through Steam and through Windows counts once', c);
-    hold('1000 0 0'); await wait(); hold(null); await wait(); const d = await heard(); say(d === 'ok -ok', 'unplugged with a button down: nothing stays pressed', d); await p.quit();
+    hold('1000 0 0'); await wait(); hold(null); await wait(); const d = await heard(); say(d === 'ok -ok', 'unplugged with a button down: nothing stays pressed', d);
+    hold('0 0 0'); await until('the pad again', () => me.log().split('xinput: pad in slot 2').length === 3, 8000); hold('2000 0 0'); await wait(); hold('0 0 0'); await wait(); const f = await heard(); say(f === 'back -back', 'plugged in again: it plays on', f); await p.quit();
   },
 };
 

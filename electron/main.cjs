@@ -7,18 +7,20 @@
  */
 const { app, BrowserWindow, Menu, crashReporter, dialog, ipcMain, net, powerSaveBlocker, protocol, screen, session, shell } = require('electron');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'); const { pathToFileURL } = require('node:url');
-const config = require('./config.cjs'), steam = require('./steam.cjs'), files = require('./saves.cjs'), pads = require('./pads.cjs');
+const config = require('./config.cjs'), steam = require('./steam.cjs'), files = require('./saves.cjs'), pads = require('./pads.cjs'), starts = require('./starts.cjs');
 const born = Date.now(), has = (flag) => process.argv.includes(flag), windows = process.platform === 'win32', tests = !steam.steamBuild;
 
 // ---------------------------------------------------------------- folders, before anything touches them
+/** Windows cannot always name this folder: at some schools and offices it lies on another computer. Then the usual place is taken, and the first test of writing below says what is wrong. */
+const roaming = () => { try { return app.getPath('appData'); } catch { return process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'); } };
 /** On Linux ~/.local/share: Steam Cloud has a name for that one, but none for ~/.config, where Electron would go. Tests (check.mjs) bring a folder of their own. */
-const base = (tests && process.env.MGB_DATA) || (process.platform === 'linux' ? process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local/share') : app.getPath('appData'));
+const base = (tests && process.env.MGB_DATA) || (process.platform === 'linux' ? process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local/share') : roaming());
 const root = path.join(base, config.studioFolder, config.gameFolder), at = (f) => path.join(root, f);
 app.setPath('userData', root); app.setPath('sessionData', at('webdata')); app.setPath('crashDumps', at('crashes')); // Chromium's own files stay away from the saves
 
 const log = (...a) => { const l = `${new Date().toISOString()} ${a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')}\n`; try { fs.appendFileSync(at('game.log'), l); } catch { /* no log is no reason to stop */ } if (!app.isPackaged) process.stdout.write(l); };
 /** Belongs to this computer, not to the player, and so not to the cloud: a Deck and a PC want different windows. */
-const mine = { full: true, account: null, /** starts in a row that never reached the title */ starts: 0, /** the version that needs careful graphics here */ careful: '' };
+const mine = { full: true, account: null, starts: 0, spared: false, careful: '' }; // the last three: starts.cjs
 const keep = () => { try { files.put(at('settings.json'), JSON.stringify(mine)); } catch (e) { log('settings', String(e)); } };
 
 /** For the moments when there is no page that could say it. English, Spanish, Portuguese, Chinese, Japanese: by Steam's language, else by the one of the computer. */
@@ -53,9 +55,8 @@ if (steam.relaunch()) { log('Steam starts the game again'); app.exit(0); }
 if (!app.requestSingleInstanceLock()) { log('already running'); app.exit(0); }
 
 // ---------------------------------------------------------------- graphics, before the program is ready
-/** A bad driver can take the program down before the first picture. After two such starts it takes the careful way by itself, until the next version. */
-if (mine.starts >= 2) { mine.careful = app.getVersion(); mine.starts = 0; }
-const careful = has('--safe-graphics') || mine.careful === app.getVersion(); if (!careful) mine.starts++; keep();
+/** Without the switches below, and without asking Windows for pads: after a start that went wrong (starts.cjs), or because the player wants it. */
+const careful = has('--safe-graphics') || starts.careful(mine, app.getVersion()); keep();
 const on = (k, v) => (v ? app.commandLine.appendSwitch(k, v) : app.commandLine.appendSwitch(k));
 if (windows && !careful) { on('in-process-gpu'); if (!has('--keep-dcomp')) on('disable-direct-composition'); } // so that the Steam overlay finds the process that shows the picture
 on('ignore-gpu-blocklist'); on('enable-unsafe-swiftshader');   // old drivers: slow is better than black
@@ -81,7 +82,7 @@ app.whenReady().then(() => {
   steam.init(log); const who = steam.info(); if (who.account) { mine.account = who.account; keep(); }
   log('start', app.getVersion(), { electron: process.versions.electron, system: `${process.platform} ${os.release()}`, careful, steamBuild: steam.steamBuild, args: process.argv.slice(1).filter((a) => a.startsWith('--')) });
   /** There is a save, but the computer does not hand it out. To go on without it would mean an empty week, and with the next save the loss of the real one. */
-  const shut = (e) => { log('fatal', 'the save cannot be opened', String(e)); mine.starts = 0; keep(); leave('read'); };
+  const shut = (e) => { log('fatal', 'the save cannot be opened', String(e)); if (starts.fine(mine, careful)) keep(); leave('read'); };
   try { saves = files.open(files.folder(at('saves'), who.account, mine.account), log, () => send('trouble')); } catch (e) { shut(e); return; }
   protocol.handle('game', serve); session.defaultSession.setPermissionRequestHandler((_w, _what, answer) => answer(false));
 
@@ -89,7 +90,7 @@ app.whenReady().then(() => {
   listen('load', (e, name) => { let raw = null; try { raw = saves.load(name); } catch (x) { if (x.code) shut(x); else log('load', String(x)); } e.returnValue = raw; });
   listen('save', (_e, name, raw) => { try { saves.save(name, raw); } catch (x) { log('save', String(x)); } });
   listen('unlock', (_e, id) => steam.unlock(id)); listen('store', () => steam.openStore()); listen('setFull', (_e, v) => setFull(v)); listen('quit', () => win.close());
-  listen('ready', (_e, card) => { log(up ? 'the page is back' : `ready after ${Date.now() - born} ms`, `drawn by ${String(card).slice(0, 200)}`); up = true; watch(0); if (mine.starts) { mine.starts = 0; keep(); } greet(); });
+  listen('ready', (_e, card) => { log(up ? 'the page is back' : `ready after ${Date.now() - born} ms`, `drawn by ${String(card).slice(0, 200)}`); up = true; watch(0); if (starts.fine(mine, careful)) keep(); greet(); });
 
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }]) : null); // no menu: no Ctrl+R, no Ctrl+W, no zoom keys. On a Mac Cmd+Q stays
   const area = screen.getPrimaryDisplay().workAreaSize, k = Math.max(60, Math.min(area.width / 16, area.height / 9) * 0.8);
@@ -112,8 +113,9 @@ app.whenReady().then(() => {
   if (windows && who.ok && !careful) setInterval(() => { if (!page.isDestroyed() && win.isFocused()) page.invalidate(); }, 33);
 
   /** Closing waits for the saves that are still on their way (Alt+F4 in the second after a hand), but never longer than a moment: a page that hangs must not keep the window open. */
-  let closing = false, done = false; const gone = () => { if (done || win.isDestroyed()) return; done = true; watch(0); if (up || (!torn && Date.now() - born < 15000)) mine.starts = 0; keep(); if (!saves.flush(true)) tell('save'); win.destroy(); }; // who closes a black window after a while has seen a start that went wrong
-  win.on('close', (e) => { e.preventDefault(); if (closing) return; closing = true; log('closing'); ipcMain.once('flushed', gone); setTimeout(gone, 1200); send('flush'); });
+  let closing = false, done = false; const gone = () => { if (done || win.isDestroyed()) return; done = true; watch(0); if (up || (!torn && Date.now() - born < 15000)) starts.fine(mine, careful); keep(); if (!saves.flush(true)) tell('save'); win.destroy(); }; // who closes a black window after a while has seen a start that went wrong
+  // Hidden first: a slow graphics card finishes the pictures that are still in its queue, and until then a window without life would stand there.
+  win.on('close', (e) => { e.preventDefault(); if (closing) return; closing = true; log('closing'); win.hide(); ipcMain.once('flushed', gone); setTimeout(gone, 1200); send('flush'); });
   win.on('session-end', () => saves.flush(true));               // Windows shuts down: no time for questions
 
   // ---------------------------------------------------------------- the page
@@ -136,7 +138,7 @@ app.whenReady().then(() => {
     if (soon) { saves.flush(true); leave('stop'); } else page.reload();
   });
 
-  greet = pads.start({ awake: () => !win.isDestroyed() && win.isFocused(), send: (m) => send('pad', m), kind: steam.pad, log, test: tests ? process.env.MGB_XINPUT : null, careful: mine.careful === app.getVersion() });
+  greet = pads.start({ awake: () => !win.isDestroyed() && win.isFocused(), send: (m) => send('pad', m), kind: steam.pad, log, test: tests ? process.env.MGB_XINPUT : null, careful: careful && !has('--safe-graphics') });
   void win.loadURL(HOME).catch(() => {}); // 'did-fail-load' has heard it
 }).catch(oops);
 app.on('child-process-gone', (_e, d) => log('helper gone', d));

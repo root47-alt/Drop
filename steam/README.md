@@ -6,7 +6,7 @@ Signing up, the fee, the store page, the reviews and the release day have their 
 - Steps 1 to 6 you do **once**. Steps 7 to 10 every time you send a new version. Steps 11 to 13 once, whenever you like before the review.
 - A phone is enough for steps 1, 7 and 9. For the rest a computer is nicer, for step 8 you need one with Windows.
 - The names of buttons and boxes come from Valve's documentation, December 2026. If one is called a little differently by now, it is still the same box.
-- **Honest warning:** nobody has started this program on Windows yet, and nobody has sent it to Steam. It was built and played on Linux. The list "The first hour on a real Windows computer" below is therefore not a formality.
+- **Honest warning:** nobody has started this program on a real Windows computer yet, and nobody has sent it to Steam. It was built and played on Linux. Its Windows version was tried with Wine, which plays the part of Windows there: the game starts, saves and asks for controllers and for Steam as it should. Windows' own graphics, sound and Steam itself are not in that. The list "The first hour on a real Windows computer" below is therefore not a formality.
 
 The way to almost every box: `partner.steamgames.com` > your game > **Edit Steamworks Settings**. In there are the menus **Application**, **Installation**, **SteamPipe**, **Stats & Achievements** and **Publish**.
 
@@ -42,7 +42,13 @@ Open the file `electron/config.cjs` on GitHub and tap the pencil. Change these l
 | `appId` | the number of your game (the AppID), instead of `480` |
 | `depots`, the number behind `win32` | the number of your depot. Usually the AppID plus 1. Step 3 shows it |
 
-Then **Commit changes**. Everything else takes its numbers from this one file.
+Change only what stands between the quotes, and leave the quotes and the comma at the end of the line. Three things that go wrong easily:
+
+- The quotes have to be straight, `'`. Phones like to make curly ones. On an iPhone hold the quote key down and choose the straight one.
+- An apostrophe in the name itself needs a `\` in front of it: `'Moth\'s Den'`.
+- The two numbers have no quotes.
+
+Then **Commit changes**. Everything else takes its numbers from this one file. If something in it is not right, step 7 says so after a minute, in words and with the line.
 
 **Decide on `studioFolder` once and never again.** It is the name of the folder where the saves are. If it changes after the release, the game looks into a new, empty folder, and every player starts from zero. The name in `studio` may change whenever you like.
 
@@ -68,7 +74,7 @@ Only this one. With two, Steam asks every player at every start which one they w
 
 Press **Save**.
 
-*For later, if players write that the picture stays black:* they can right-click the game in Steam > **Properties** > **Launch options** and type `--safe-graphics`. If it is many of them, make a second launch option: Executable `MothGirlBlackout.exe`, Arguments `--safe-graphics`, Description `Safe mode (if the picture stays black)`. The program also switches to this by itself after two starts that went wrong.
+*For later, if players write that the picture stays black:* they can right-click the game in Steam > **Properties** > **Launch options** and type `--safe-graphics`. If it is many of them, make a second launch option: Executable `MothGirlBlackout.exe`, Arguments `--safe-graphics`, Description `Safe mode (if the picture stays black)`. After a start that went wrong the program tries this by itself.
 
 **Installation > Redistributables**
 
@@ -121,7 +127,7 @@ Why: the computer that uploads remembers the login of this account. Should someb
 1. For an update: open `package.json`, tap the pencil, and count up the line `"version"`, for example from `0.1.0` to `0.1.1`.
 2. On the page of the project: **Actions** > **Desktop packages** > **Run workflow**. Choose `the package to send to Steam`. Press the green button.
 3. Wait until the line has a green tick. Open it. At the bottom, under **Artifacts**, are the downloads:
-   - **Upload-to-Steam**: for step 8.
+   - **Upload-to-Steam**: for step 8. The game in there only starts through Steam. Double-clicked it closes again at once, or Steam opens its own copy. That is right.
    - **MothGirlBlackout-Windows**: the same game to try out, without Steam. For yourself and for friends.
    - **check-Windows**: pictures and notes from a computer at GitHub that started the game and played it.
 
@@ -297,13 +303,15 @@ Right-click the ZIP > **Extract All**, then double-click `MothGirlBlackout.exe`.
 
 | What you see | What it is |
 |---|---|
+| GitHub: a red cross after a minute | Open the run. The first page says what is wrong, mostly a slip in `electron/config.cjs`, with the line. Step 1 again |
 | upload: `Failed to get application info for app` | The AppID in step 1 is wrong, the account from step 6 has no rights, or nothing was published yet (step 5) |
 | upload: `Failed 'DepotBuild for ...' - status = 6` | No rights for this game, or the folder `release\steam` is not where it was. Unpack the ZIP again |
 | upload: login denied | The code from the mail or the phone was old. Start it again |
 | Steam installs, but the folder is empty | The depot is not in the package: step 4 |
 | `Invalid content configuration` | No build is live yet (step 9), or the launch option is wrong (step 2) |
 | Steam says that the executable is missing | The name in step 2 is not exactly `MothGirlBlackout.exe` |
-| The game starts Spacewar | The package was made with the number 480: steps 1 and 7 |
+| The game closes again at once, without a word | It is the one from **Upload-to-Steam**, and that one only starts through Steam. To try the game take **MothGirlBlackout-Windows**. If it closes like that when Steam starts it: the AppID in step 1 is not the number of this game. Correct it, then steps 7 to 9 |
+| The game shows a message and closes | The message says why. No 3D picture: a new driver for the graphics card. A folder or a save that cannot be opened: another program holds it, mostly a virus scanner, a backup or OneDrive. The details are in `game.log` |
 | No achievements, `game.log` says `steam not there` | Visual C++ is missing (step 2), or the game was started without Steam |
 | `game.log` says `steam: does not know these achievements` | They are not published yet (step 11) |
 | Windows 11 blocks the game and offers no button to run it anyway | **Smart App Control** is switched on there. It refuses programs without a signature that it has never seen, even when they come from Steam. The way out is a signature, which costs money every year: `docs/steam/desktop-shell.md`, section 14. Steam does not ask for one |

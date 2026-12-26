@@ -79,6 +79,29 @@ const vdf = (text: string): Node[] => {
 const all = (list: Node[], ...names: string[]): (string | Node[])[] => names.reduce<(string | Node[])[]>((at, name) => at.flatMap((x) => (typeof x === 'string' ? [] : x.filter(([k]) => k === name).map(([, v]) => v))), [list]);
 const made = await import(/* @vite-ignore */ new URL('../steam/files.mjs', import.meta.url).href) as { files(): Record<string, string>; languages: string[] }, steam = made.files();
 
+describe('after a start that went wrong', () => {
+  type Mine = { starts: number; spared: boolean; careful: string }; const starts = require('../electron/starts.cjs') as { careful(m: Mine, version: string): boolean; fine(m: Mine, careful: boolean): boolean };
+  const fresh = (): Mine => ({ starts: 0, spared: false, careful: '' });
+  /** What the player sees, start after start. N: the usual one, C: a careful one, x: gone without a word. `bad`: without care this one goes down. */
+  const life = (n: number, bad: (i: number) => boolean, m = fresh(), version = '1'): string => Array.from({ length: n }, (_, i) => { const c = starts.careful(m, version); if (!c && bad(i)) return 'x'; starts.fine(m, c); return c ? 'C' : 'N'; }).join('');
+  it('the next one is careful, and the game never goes down twice in a row', () => { const m = fresh(); expect(life(7, () => true, m)).toBe('xCxCCCC'); expect(life(3, () => false, m, '2')).toBe('NNN'); });
+  it('an accident is forgotten again', () => { expect(life(5, (i) => i === 0)).toBe('xCNNN'); expect(life(4, () => false)).toBe('NNNN'); });
+});
+
+const names = await import(/* @vite-ignore */ new URL('../electron/names.mjs', import.meta.url).href) as { wrong(c: object, steam?: boolean, text?: string): [number, string][]; slip(text: string, stack: string): [number, string] };
+describe('the file with the names and numbers', () => {
+  const mine = { ...config, studio: "Moth's Den", studioFolder: 'MothsDen', appId: 3123450, depots: { win32: 3123451, linux: 482, darwin: 483 } }, says = (c: object, steam = true): string => names.wrong({ ...mine, ...c }, steam).map(([, w]) => w).join(' ');
+  it('as it is, it is good enough to try the game out', () => { expect(names.wrong(config)).toEqual([]); expect(says({})).toBe(''); });
+  it('what does not work is said in words', () => {
+    expect(says({ appId: '3123450' })).toContain('without quotes'); expect(says({ appId: 480 })).toContain('test number 480'); expect(says({ depots: { win32: 481 } })).toContain('test game'); expect(says({ depots: { win32: 3123450 } })).toContain('is the AppID');
+    expect(says({ studioFolder: "Moth's Den" })).toContain('only have the letters'); expect(says({ studioFolder: 'StudioName' })).toContain('can never change again'); expect(says({ studioFolder: 'StudioName' }, false)).toBe(''); expect(says({ upload: [] })).toContain('win32');
+  });
+  it('a slip of the pen is found by its line', () => {
+    const [a, curly] = names.slip("module.exports = {\n  // it's fine\n  studio: \u2018Moth\u2019,\n};", 'config.cjs:3'); expect(a).toBe(3); expect(curly).toContain('curly');
+    const [b, words] = names.slip("module.exports = {\n  studio: 'Moth's Den',\n};", '/x/config.cjs:2\n  studio'); expect(b).toBe(2); expect(words).toContain('apostrophe');
+  });
+});
+
 describe('files for Steam', () => {
   it('are up to date (if not: npm run steam:files)', () => { for (const [f, text] of Object.entries(steam)) expect(read(path.join(top, 'steam', f)).replaceAll('\r', ''), f).toBe(text); });
   it('the upload knows every depot and finds its folder', () => {

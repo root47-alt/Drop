@@ -40,10 +40,9 @@ jobs:
         with:
           node-version: 24
           cache: npm
-      - name: Is the AppID there?
-        if: contains(inputs.what, 'Steam')
-        run: |
-          node -e "if (require('./electron/config.cjs').appId === 480) { console.log('::error::The game still has the test number 480. Put your own AppID into electron/config.cjs first, see steam/README.md, step 1.'); process.exit(1); }"
+      # First of all, because this file is changed by hand: what is wrong with it, in words, before ten minutes have passed.
+      - name: Are the names and numbers in electron/config.cjs all right?
+        run: node electron/names.mjs ${{ contains(inputs.what, 'Steam') && 'steam' || '' }}
       - run: npm ci --ignore-scripts
       - name: Put the numbers of electron/config.cjs into the files for Steam
         run: npm run steam:files

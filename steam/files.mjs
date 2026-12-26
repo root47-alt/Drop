@@ -13,12 +13,13 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { config as names } from '../electron/names.mjs';
 import { achievements } from '../src/content/achievements.ts';
 import { PAD } from '../src/content/pad.ts';
 import { LANGS } from '../src/engine/i18n.ts';
 import { LAYOUT, STEAM } from '../src/engine/shell.ts';
 
-const require = createRequire(import.meta.url), config = require('../electron/config.cjs'), { version } = require('../package.json'), here = path.dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url), config = names(), { version } = require('../package.json'), here = path.dirname(fileURLToPath(import.meta.url));
 /** English and Spanish stand in the scripts, every other language has a book in src/content/lang. Without one the game does not speak it, and then Steam hears nothing of it either. */
 const books = {}; for (const { id } of LANGS) { const f = path.join(here, `../src/content/lang/${id}.ts`); if (fs.existsSync(f)) books[id] = (await import(pathToFileURL(f).href)).default; }
 const say = (t, l) => t[l] ?? books[l][`${t.en}|${t.es}`] ?? books[l][t.en] ?? t.en;

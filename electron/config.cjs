@@ -4,7 +4,8 @@
  * WHAT TO CHANGE BEFORE THE FIRST UPLOAD
  *   studio, studioFolder, bundleId, copyright   your name or the name of your studio
  *   appId, depots                               the numbers that Steamworks gives you
- * The files in steam/ take their numbers from here: `npm run steam:files` writes them. (On GitHub, "Desktop packages" does that by itself.)
+ * The quotes have to be straight ones, and an apostrophe in a name needs a \ before it: 'Moth\'s Den'. `node electron/names.mjs` says what is wrong.
+ * The files in steam/ take their numbers from here: `npm run steam:files` writes them. (On GitHub, "Desktop packages" does both by itself.)
  *
  * NEVER CHANGE `studioFolder` OR `gameFolder` AFTER THE GAME IS OUT. They are the folder of the saves:
  *   Windows  %APPDATA%\StudioName\MothGirlBlackout\saves
