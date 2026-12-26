@@ -34,4 +34,5 @@ export function cutin(g: Game, name: CutName | null): void {
   g.ui.hud.append(el); g.snd.sfx(p.sfx, { vol: 0.6 }); el.animate([{ opacity: 0, transform: `rotate(${p.r * 3 + 5}deg) translateY(90px) scale(1.06)` }, { opacity: 1, transform: `rotate(${p.r - 1.5}deg) translateY(-10px) scale(1)`, offset: 0.7 }, { opacity: 1, transform: `rotate(${p.r}deg)` }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1)' }); shown = el;
 }
 /** Loads the paintings before they are needed. */
-export function warmCutins(): void { for (const n of Object.keys(PLACE)) new Image().src = `art/cut/${n}.webp`; }
+let warm = false;
+export function warmCutins(): void { if (warm) return; warm = true; for (const n of Object.keys(PLACE)) new Image().src = `art/cut/${n}.webp`; }
