@@ -1,0 +1,30 @@
+MOTH GIRL BLACKOUT: PRIVACY
+
+Last changed: [DATE]
+
+In one sentence: the game collects nothing and sends nothing.
+
+What the game does not do
+The game has no account, no advertising, no statistics and no online features. It does not connect to the internet.
+
+What stays on your computer
+Your progress, your settings and everything you draw or type in the game are saved in a folder on your own computer:
+%APPDATA%\[STUDIO NAME]\[GAME TITLE]
+Inside there is a folder for each Steam account, named after its Steam number. If the game crashes, a crash file is written on your computer as well. It is not sent anywhere.
+
+What Steam does
+You buy, download and start the game through Steam. Steam keeps your purchase, your play time and your achievements. If you use Steam Cloud, Steam also keeps a copy of your saved game. Valve is responsible for that. Its privacy policy is on store.steampowered.com under "Privacy Policy". We see sales and play time as totals, without names.
+
+If you write to us
+We read your message and your address, and we use them only to answer you. We do not pass them on. We delete old messages after [12 MONTHS]. If you want yours deleted earlier, tell us.
+
+How to delete everything
+Switch off Steam Cloud for the game (right-click the game, Properties). Uninstall it. Delete the folder named above.
+
+Children
+The game collects nothing from anybody, so it collects nothing from children.
+
+Contact
+[SUPPORT EMAIL]
+
+If this ever changes, the new text will stand here with a new date before the change reaches the game.

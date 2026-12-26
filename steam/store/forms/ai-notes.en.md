@@ -1,0 +1,75 @@
+# AI disclosure: notes
+
+The text to paste is in `ai.en.txt` and `ai.es.txt`.
+
+## Where it goes
+
+Content Survey, part 3. Steam shows the text on the store page, under "About This Game". It can be translated and changed at any time.
+
+| Question in the form | Answer |
+|---|---|
+| Does this game use generative AI to make content, for the game, the store page or marketing? | **Yes**, then paste the text |
+| Does the game generate content or code while it is played? | **No** |
+
+The demo is a separate app. It gets the same answers and the same text.
+
+## What the text covers
+
+| Part | Made with AI tools | Not from AI tools |
+|---|---|---|
+| Pictures | Lumi, the room, the cards, the ending pictures, the icons | Five open-source fonts |
+| Music and sounds | The melodies and the scripts that play them, the effects, the humming | The instruments come from free sample libraries. No person and no voice model was recorded |
+| Texts | Story, messages, buttons, store page, posts | |
+| Translation | Both languages | |
+| Program | Yes. Valve does not ask about code. We say it anyway, because somebody will ask | |
+
+If something in this table changes, change the text as well.
+
+## "By hand" is a promise
+
+The text says that a person chose, edited and tested the results. So before you submit it:
+
+- [ ] Play the whole first week once in English and once in Spanish.
+- [ ] Note every line, picture and sound that is not good enough, and have it changed or take it out.
+- [ ] Look at every picture at full size once: hands, eyes, wings, letters.
+- [ ] Look for pictures that remind you of a known character. If you find one, it goes out.
+
+When that is done, the sentence is true and nobody can take it from you.
+
+## If a person paints the capsule
+
+Add one line at the end:
+
+> The cover picture was painted by a person: [HANDLE, WITH THEIR PERMISSION].
+
+> La portada la pintó una persona: [USUARIO, CON SU PERMISO].
+
+## Answers for comments
+
+Somebody will ask. Answer once, kindly, then let it be. Long threads help nobody.
+
+**"Is this AI?"**
+> Yes, and the page says so: pictures, music, texts and program were made with AI tools. I picked, corrected and tested all of it. If that is a no for you, I understand, and thanks for looking.
+
+**"Why didn't you pay an artist?"**
+> This is a hobby project with a hobby budget. [ONLY IF TRUE: The cover was painted by a person, and they were paid.] The page says how the game was made, so you can decide.
+
+**"AI games are garbage."**
+> Fair, there is a lot of it. There is a free demo. If you don't laugh once in the first ten minutes, I'll believe you.
+
+**From a streamer: "Will my chat be angry?"**
+> Maybe a few people. It is written on the page and in the first lines of my mail, so nobody finds out in the middle of a stream.
+
+## Please don't
+
+- Don't write "only a little AI". Somebody will check.
+- Don't write "hand-drawn", in no text and no tag.
+- Don't defend AI in general. Talk about the game.
+- Don't delete polite questions. Insults may go.
+- Don't enter festivals or awards that exclude AI work. Read the rules before you apply.
+
+## Good to know
+
+In October 2026 about half of all new games on Steam carried this note. Games with it get slightly fewer good reviews on average (77 against 83 percent, among games with at least 50 reviews). That does not prove a cause, but plan for some comments that are about the tools and not about Lumi.
+
+Not settled: how far pictures and music made with AI tools are protected by copyright. That differs by country. Valve only wants you to promise that you may use everything and that nothing copies somebody else's work.

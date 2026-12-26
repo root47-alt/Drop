@@ -1,0 +1,23 @@
+Notas para quien revisa (solo para que sepas qué dice; en Steamworks se pega la versión en inglés)
+
+MOTH GIRL BLACKOUT es una comedia de cartas para una sola persona. Una mujer con alas de polilla te visita de noche y juegas con ella a juntar parejas. Lo que está en juego son focos.
+
+Abrir: botón Jugar de Steam. Sin cuentas, sin programa aparte, sin internet.
+Salir: menú (Esc o el botón de arriba a la izquierda) > Salir. [REVISAR]
+Idioma: menú > Ajustes > Idioma. Inglés y español de Latinoamérica. Los dos están completos.
+Se juega con: mouse, pantalla táctil o teclado. [CONTROL: ESCRIBE LO QUE DECLARASTE EN LA PÁGINA]
+
+Primer logro: gana cualquier mano de la primera noche, unos cinco minutos después de empezar ("Esa no cuenta").
+Primer final: al principio elige "Fingir que duermes", "Roncar un poquito", "Taparte la cabeza con la cobija". Toma unos dos minutos y da el logro "Mejor actuación bajo una cobija".
+Contenido avanzado: [CÓMO SALTAR: PARTIDA GUARDADA, RAMA BETA CON CONTRASEÑA U OPCIÓN DE INICIO]
+
+Momentos un poco inquietantes: unos ojos en la ventana (al principio), golpes desde adentro de un ropero (noche 3), baja del techo (noche 4), un apagón (noche 5). En dos escenas opcionales un número desconocido ofrece una vitrina y una lámpara antiinsectos. Si las compras, ella se da cuenta, se ofende y se va. No le pasa nada.
+No hay violencia, sangre, desnudos, contenido sexual, groserías, alcohol, tabaco, drogas ni apuestas con dinero.
+Destellos: un flash de cámara, relámpagos y lámparas que se encienden. En Ajustes hay un interruptor que los suaviza.
+
+IA: imágenes, música, sonidos, textos, traducción y programa se hicieron con ayuda de herramientas de IA generativa durante el desarrollo, y está declarado en la encuesta. El juego no genera nada mientras se juega.
+
+Guardado: el juego guarda solo. Los archivos están en %APPDATA%\[NOMBRE DEL ESTUDIO]\[TÍTULO DEL JUEGO]. [STEAM CLOUD: SÍ O NO]
+Se puede dibujar una boca y escribir hasta 12 letras. Las dos cosas se quedan en la computadora.
+
+Contacto durante la revisión: [CORREO DE SOPORTE]

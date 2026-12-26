@@ -1,0 +1,23 @@
+Notes for the reviewer
+
+MOTH GIRL BLACKOUT is a single-player comedy card game. A woman with moth wings visits you at night and you play a pair-matching game with her. The stake is light bulbs.
+
+Start: press Play in Steam. No account, no launcher, no internet connection.
+Quit: menu (Esc or the button top left) > Quit. [CHECK]
+Language: menu > Settings > Language. English and Spanish - Latin America. Both are complete.
+Input: mouse, touch screen or keyboard. [CONTROLLER: WRITE WHAT YOU DECLARED ON THE PAGE]
+
+First achievement: win any hand on the first night, about five minutes after the start ("That One Didn't Count").
+First ending: at the start choose "Pretend to sleep", "Snore a little", "Pull the blanket over your head". It takes about two minutes and unlocks "Best Performance in a Blanket".
+Late content: [HOW TO JUMP: SAVE FILE, BETA BRANCH WITH PASSWORD, OR LAUNCH OPTION]
+
+Mildly eerie moments: eyes at the window (start), knocks from inside a wardrobe (night 3), she climbs down from the ceiling (night 4), a power cut (night 5). In two optional scenes an unknown number offers the player a display case and a bug zapper. If the player buys them, she notices, is offended and leaves. She is not hurt.
+There is no violence, blood, nudity, sexual content, strong language, alcohol, tobacco, drugs or gambling for money.
+Flashing light: a camera flash, lightning and lamps switching on. Menu > Settings has a switch that turns it down.
+
+AI: pictures, music, sounds, texts, translation and program were made with the help of generative AI tools during development and are disclosed in the survey. The game generates nothing while it runs.
+
+Saving: the game saves by itself. Files are in %APPDATA%\[STUDIO NAME]\[GAME TITLE]. [STEAM CLOUD: YES OR NO]
+The player can draw a mouth and type up to 12 letters. Both stay on the computer.
+
+Contact during review: [SUPPORT EMAIL]
