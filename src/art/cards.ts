@@ -22,15 +22,13 @@ function base(paper: string): [HTMLCanvasElement, CanvasRenderingContext2D] { co
 
 function face(img: ImageBitmap | null, name: string): HTMLCanvasElement {
   const [e, c] = base('#fff4e0'); c.save(); c.globalAlpha = 0.5; stroke(c, loop(outline(13, 9, 0.6), 1.6), '#d9a3b8', 0.5, 4); c.restore();
-  if (img) { const fit = (x: number, y: number, w: number, h: number) => { const k = Math.min(w / img.width, h / img.height); c.drawImage(img, x - (img.width * k) / 2, y - (img.height * k) / 2, img.width * k, img.height * k); }; fit(CW / 2 + 4, CH / 2 + 16, 132, 150); fit(33, 38, 36, 42); }
+  if (img) { const fit = (x: number, y: number, w: number, h: number) => { const k = Math.min(w / img.width, h / img.height); c.drawImage(img, x - (img.width * k) / 2, y - (img.height * k) / 2, img.width * k, img.height * k); }; fit(CW / 2, CH / 2, 142, 186); }
   else { c.fillStyle = INK; c.font = '22px sans-serif'; c.textAlign = 'center'; c.fillText(name, CW / 2, CH / 2); }
   stroke(c, loop(outline(5, 15, 0.8), 6), INK, 0.7, 2); return e;
 }
 function blackout(img: ImageBitmap | null): HTMLCanvasElement {
   const [e, c] = base('#120a24'); if (img) { c.save(); c.beginPath(); outline(9, 12, 0.4).forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath(); c.clip(); const k = Math.max(CW / img.width, CH / img.height); c.drawImage(img, (CW - img.width * k) / 2, (CH - img.height * k) / 2, img.width * k, img.height * k); c.restore(); }
   else { c.beginPath(); c.arc(CW / 2, 84, 40, 0, 7); c.fillStyle = '#fff6cf'; c.fill(); for (const x of [64, 112]) { c.beginPath(); c.arc(x, 176, 9, 0, 7); c.fillStyle = '#ff4fa0'; c.fill(); } }
-  // corner sign, so that it can be found in a closed fan
-  c.beginPath(); c.arc(31, 34, 15, 0, 7); c.fillStyle = '#fff6cf'; c.fill(); c.beginPath(); c.arc(38, 29, 12, 0, 7); c.fillStyle = '#120a24'; c.fill();
   stroke(c, loop(outline(5, 15, 0.8), 7), INK, 0.7, 2); stroke(c, loop(outline(11, 11, 0.5), 2.2), '#ff3d8b', 0.6, 5); return e;
 }
 function back(img: ImageBitmap | null): HTMLCanvasElement {
