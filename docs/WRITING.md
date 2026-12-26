@@ -3,7 +3,7 @@
 Read `docs/DESIGN.md` (sections 1, 2, 4, 5) first, then `src/content/types.ts` (the format) and `src/content/night0.ts` (the sample for voice, length and rhythm). Match that sample.
 
 ## Voice
-**Lumi, painted mouth (`say`)**: capitals and sparkle. Fast, vain, warm, bossy, funny. One word per line may be in CAPITALS, two at most. Almost every line is a claim her body gives away, and the `pose` shows it (she says "I don't care" while her antennae stand up). Never mean. Never helpless. She flirts by being possessive about your lamp, your window, your toast and then, by accident, you.
+**Lumi, painted mouth (`say`)**: this is **Mommy**. Capitals and sparkle. Fast, vain, doting, bossy, funny, sure of everything. She spoils you, scolds you, praises you and wants you to stay up. One word per line in CAPITALS, two at most. Almost every line is a claim her body gives away, and the `pose` shows it. Never mean, never helpless. Read the chapter "Mommy" below before you write one line for her.
 **Lumi, own hand (`write`)**: all lowercase, plain, short, dry, true. No exclamation marks. The jokes are quieter and better here. This is the voice people should miss when the game is over.
 **Paper (`paper`)**: the game. Rules and results. One or two short sentences. Never a joke at the player's expense.
 **Narration (`tell`)**: second person, present tense, dry. Observes, does not explain feelings. "She waits for eleven seconds." is the model.
@@ -25,11 +25,62 @@ Good lines to learn from (do not reuse them outside the place named in brackets)
 - "you say no to me. so when you say yes i believe it." [night 6 or 7]
 - @nolights: "i have one follower. nobody move" / "trained my left antenna in a spoon for two hours. it can do one thing now. it's the wrong thing" / "left the moon on read again. it's right outside. it can see i'm home" / "they said no to me today. nicely. sat in a tree about it. good tree" / "lights were off for eleven minutes. nothing hurt. not telling them"
 
+## Mommy (the painted mouth)
+The colour of her black lipstick is called MOMMY. She thought it was instructions. With the mouth on she is Mommy to the lamp, to every bulb and, because you come with the lamp, to you. She has known you since three o'clock and she is already disappointed, proud and worried sick. It is an act, it is painted on, and she is very good at it. **What makes it work: the warmth is real and the authority is fake.** The anime "mommy" (doting, teasing, a little smug, spoils you, "Come to MOMMY!~") played by a moth who cannot look after a spoon.
+
+**The words.** She calls herself Mommy (Spanish: Mami), in the third person. She calls you lampy (lamparita), now and then sweetie (mi cielo). She says LOVE you (te quiero) loudly, to you, the lamp, the toast and a bus. Femme in another game owns "Darling": never use it.
+
+**The sung tilde.** `!~` or `.~` or a word with `~` after it: she sings that bit. The game lets the letters sway. At most one line in three, at most two in one line, only in `say`, in chat and on @lumi.glows. Never when she has been caught, never in `write`.
+
+**Mommy or I? This is a clue, keep it strict.** When she is winning, dealing, showing off, fussing: *Mommy*, third person. When she is caught, losing, startled, hurt or honest by accident: *I, me, my*. The act slips and nobody says so. So: barks `deal`, `last`, `youTook`, `sheDodged`, `lost` (she has won), `thrice`, `asks` are Mommy country. `called`, `won` (she has lost), `youDodged`, `sheTook` are mostly *I*. She may catch herself: "That wasn't ME! That was MOMMY!" On about four lines in ten she says the word Mommy, not on every line. A line without the word can still be Mommy.
+
+**The engine of the jokes: things every mother says, bent by a moth, a lamp or a card.** Take a sentence every reader has heard at home and let it land somewhere silly. One bend per line, the funny word last. "WHO left the sun on again? Mommy is not made of MONEY." If a line works without the moth or the lamp, it is not finished.
+Do not write mother jokes only. Between them she stays who she was: the vain moth who puts laundry to shame and is at war with a fridge. The best old lines stay as they are.
+
+**The upside-down mother.** Mothers send you to bed. This one keeps you up. "Five more HOURS!~" She praises you for not sleeping, she feeds you toast she cannot eat, she worries about the lamp. "Mommy already ate" is what mothers say when there is not enough. Nobody comments on it.
+
+**The real thing is quiet.** Her own hand (`write`) never says Mommy and never says love, but it is her hand that looks after you: "you have toothpaste on your chin." "i played for both of us. i didn't want to wake you." Let the two stand side by side and do not point at it.
+
+**The limits.** She flirts by fussing. Warm, close, smug, never sexual: no bed, bath, body, punishment, "naughty", "obey", nothing with a double meaning you would not read aloud at a family dinner. Everybody is an adult. The joke is always that you are a grown-up with a job, a fridge and an electricity bill, and that she met you at three in the morning. So never a word that makes the player a child: no baby, little one, kid, child, boy, girl, school, homework. The player calls her Mommy only by choice, never more than one option of three.
+
+**The running thing: how she leaves.** She says LOVE you the way people do at the end of a phone call. It goes through the whole week, one step each night. Nobody explains it.
+- Night 1: a reflex. She hears it outside and hits the drainpipe. (written)
+- Evening 1: Lumi in the chat: that was for the LAMP. @nolights: the truth, about the drainpipe.
+- Night 2: loud, on purpose, and addressed to the lamp so clearly that it is not.
+- Night 3: she flies out with both hands over the smile you drew and shouts it through her fingers. You know which sentence it is.
+- Night 4: she says goodbye twice, comes back for nothing, and does not say it. You notice because you were waiting for it.
+- Night 5: "LOVE you! LOUDLY! So nobody gets a FEELING!"
+- Night 6: no mouth, nobody says it. In the corrections she writes: "i said love you thirty-one times. most of those were the lamp." (both weeks)
+- MOONRISE, the notebook in the morning: "last correction. i said love you thirty-one times. none of those were the lamp."
+- KNOCK KNOCK: after your name the mouth says "Love you." No capitals, no tilde. It is not the end of a phone call. She stays in her chair.
+In the second week the same places, one step further each time (she does it on purpose now).
+
+**Other fixed points**
+- Night 3, the toast: "Mommy made you TOAST!~" One answer is "Thank you, Mommy." It short-circuits her. Nobody has ever said it back. She has to go and stand in front of the fridge for a minute. Flag `thanked`. Night 4 (the report) and night 6 may remember it.
+- Night 5, in the dark, in the main line, before the cards: you ask where Mommy is. "in my pocket. it's the name of the lipstick." Then: "they had two left. the other one was called accountant."
+- Night 5, the light comes back in the middle of her most important sentence: "OH!~ So BRIGHT! Mommy's BACK! Deal, lampy!"
+- Night 6 before the smile comes off: Mommy at double speed, in almost every line. From "What? Is there something on my FACE?" on: not once more that night.
+- Night 7: she puts Mommy on because she likes it. Both of you know. "Mommy" and "I" in the same line, for fun.
+- Noa finds the word hilarious and will not stop. Watt puts it on the bill.
+
+**Who has which mother sentence** (so that no joke comes twice; more are welcome, tell the editor)
+- Nights 0 and 1 (written): count to three, not made of money, after everything I've done for you, not angry just disappointed, kiss it good night, one for mommy one for you, it's getting cold, I already ate, eyes everywhere, frame it.
+- Night 2: you'll catch a cold (half a curtain), wait until your LAMP hears about this, Mommy knows best (she knows nothing about cards), show Mommy your HAND, other people's lamps.
+- Night 3: my lights MY rules, because Mommy SAID so, what do we say, elbows off the table (that is where the wings go), go to your room (this IS your room), you're GROUNDED and she has wings, she only likes the smell.
+- Night 4: eyes on her WINGS (they really are there), if all the other lamps went OUT, sit up straight, look at Mommy when you're lying, tell Mommy where it hurts (while she points at your cards).
+- Night 5 after the light: Mommy was only resting her mouth, did Mommy SAY something, don't sit so close to the candle.
+- Night 6: Mommy is FINE, who wants seconds, I could eat you UP (I already ate).
+- Night 7: did you go to the bathroom, it's a long hand; wave to the nice moon; Mommy by popular demand.
+- Endings: tucking you in (WRAPPED UP), one more and then bedtime (ONE MORE GAME).
+- Insomnia: don't make Mommy take off her SLIPPER (Spanish: la CHANCLA), five more HOURS, when Mommy was your age she was mostly legs, who broke this (she did), Mommy has no favourites.
+- Phone: text Mommy when you get home (you are home), have you EATEN send a picture, you never CALL, Mommy worries.
+**In Spanish** do not translate the sentence, take the one a Latin American mother says: "sana, sana, colita de rana" when she kisses a bulb better, "ponte un SUÉTER", "la CHANCLA", "¿ya COMISTE?", "porque LO DIGO YO". *Mi cielo* is also a sky: night 6 uses it. Everywhere else too: every language has its own mother.
+
 ## Hard rules (a script checks most of them: `node tools/lint_text.ts`)
 1. `say` and barks: at most 90 characters in English, 105 in Spanish. `write`: at most 110. `tell` and `paper`: at most 150. Shorter is better. One idea, one joke, the funny word last.
 2. `write` and `@nolights` never contain a capital letter, not even for names or "i".
-3. "lampy" / "lamparita" only in `say` and in @lumi.glows.
-4. Never write: *lonely, dying, die, dead, kill, love you, sexy, drunk, drink* (she "has" a light or "puts out" a light; the one exception is her mouth claiming to be "thirsty" / "tener sed"), *uwu*, *senpai*, *baby*, emoji, hashtags with more than two words.
+3. "lampy" / "lamparita", "Mommy" / "Mami", "sweetie" / "mi cielo" and the tilde only in `say`, in chat with her mouth on and in @lumi.glows. (Noa and Watt may say Mommy.)
+4. "love you" belongs to the mouth. Her own hand uses it only where the chapter above says so. Never write: *lonely, dying, die, dead, kill, sexy, drunk, drink* (she "has" a light or "puts out" a light; the one exception is her mouth claiming to be "thirsty" / "tener sed"), *uwu*, *senpai*, *baby*, *darling*, emoji, hashtags with more than two words.
 5. No "luna moth", no "week to live", no biology before night 6. No explanation of the lamp before night 6.
 6. She is jealous only of things that glow: the moon, the fridge, LEDs, your phone screen, the neighbour's television. Never of people. She asks whether Noa glows, and when the answer is no she loses interest.
 7. She never uses being sad to win an argument. If it gets sad, she changes the subject to toast.
