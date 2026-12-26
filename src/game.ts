@@ -1,0 +1,80 @@
+import { loadCards } from './art/cards.ts';
+import { loadRig, texture } from './art/load.ts';
+import { Lumi } from './art/lumi.ts';
+import type { EndingId } from './content/types.ts';
+import { Sound } from './engine/audio.ts';
+import { Director } from './engine/director.ts';
+import { Gfx } from './engine/gfx.ts';
+import { guessLang, setLang, tr, type Lang, type T } from './engine/i18n.ts';
+import { Input } from './engine/input.ts';
+import { Stage } from './engine/stage.ts';
+import { load, save } from './engine/store.ts';
+import { lights, type Drawn, type Run } from './game/run.ts';
+import type { Robot } from './scenes/duel.ts';
+import { World } from './scenes/world.ts';
+import { Ui } from './ui/ui.ts';
+
+export interface Settings { lang: Lang; master: number; music: number; sfx: number; voice: number; amb: number; /** 0.7 slow, 1 normal, 1.6 fast, 9 at once */ text: number; shake: boolean; flash: boolean; full: boolean; auto: boolean; /** seconds a bulb must be held; 0 = a click is enough */ hold: number }
+/** Everything that survives a week. The running week itself is `run`; `nights` keeps how every night began. */
+export interface SaveData {
+  v: 1; settings: Settings; run: Run | null; nights: (Run | null)[]; endings: EndingId[]; done: string[]; truths: string[]; dares: string[]; mouths: Drawn[]; taught: string[]; bags: Record<string, number[]>; best: number; weeks: number; name: string;
+  /** Counters for achievements and the statistics page. */ n: Record<string, number>;
+}
+const fresh = (): SaveData => ({ v: 1, settings: { lang: guessLang(), master: 0.9, music: 0.7, sfx: 0.85, voice: 0.9, amb: 0.7, text: 1, shake: true, flash: true, full: false, auto: false, hold: 0.6 }, run: null, nights: [], endings: [], done: [], truths: [], dares: [], mouths: [], taught: [], bags: {}, best: 0, weeks: 0, name: '', n: {} });
+
+/** Holds the parts of the program together. Scenes are plain async functions that receive it. */
+export class Game {
+  stage!: Stage; gfx!: Gfx; input!: Input; snd = new Sound(); world!: World; ui!: Ui; data: SaveData = fresh(); dir = new Director();
+  /** Developer switches from the address bar: ?jump=3&hand=1&lang=es&seed=5&fast=1 */
+  readonly q = new URLSearchParams(location.search);
+  run: Run | null = null; /** How the last hand of the week was decided. */ finale: EndingId | null = null; /** Set by the test tools: plays instead of a person. */ robot: Robot | null = null;
+  private tense = false; /** What the game is waiting for, for the test tools: 'draw', 'offer', 'lights'. */ spot = '';
+  /** Runs every frame while set. Scenes use it for things that follow the pointer. */
+  readonly ticks = new Set<(dt: number) => void>();
+  private last = 0; paused = false; onUnlock: (id: string) => void = () => {}; private slow = 0;
+
+  async boot(host: HTMLElement, step: (k: number) => void = () => {}): Promise<void> {
+    const d = load<SaveData>('save'); if (d?.v === 1) { this.data = { ...fresh(), ...d, settings: { ...fresh().settings, ...d.settings } }; } const lang = this.q.get('lang') as Lang | null; if (lang) this.data.settings.lang = lang; setLang(this.data.settings.lang); document.documentElement.lang = this.data.settings.lang;
+    this.stage = new Stage(host); this.gfx = new Gfx(this.stage.canvas); this.input = new Input(this.stage); this.ui = new Ui(this.stage.ui, this.input); step(0.1); const g = this.gfx;
+    const fonts = ['400 40px Itim', '400 40px "Caveat Brush"', '400 40px "Londrina Solid"', '700 40px "Grenze Gotisch"'].map((f) => document.fonts.load(f).catch(() => null)); const opt = (p: string) => texture(g, p).catch(() => null);
+    const [rig, cards, night, noon, glass, table, tableNoon] = await Promise.all([loadRig(g), loadCards(g), texture(g, 'room/night.webp'), opt('room/noon.webp'), opt('room/window.webp'), opt('room/table.webp'), opt('room/table_noon.webp'), this.snd.init('audio/'), ...fonts]); step(0.9);
+    const lumi = new Lumi(g, rig.rig, rig.tex); this.world = new World(g, cards, { night, noon: noon ?? night, window: glass, table, tableNoon }, lumi); g.onRestore = () => location.reload(); this.apply();
+    this.input.onAny = () => { this.snd.unlock(); }; this.ui.onSound = (n) => this.snd.sfx(n, { vol: 0.6 }); let hum = 0;
+    this.ui.onChar = (k) => { if (k === 'speech' && ++hum % 3 === 0) this.snd.sfx('ui_type', { vol: 0.35, rate: 1.25, vary: 0.12 }); else if (k === 'writing' && ++hum % 3 === 0) this.snd.sfx('ui_type', { vol: 0.25, rate: 0.8 }); else if (k === 'tell' && ++hum % 4 === 0) this.snd.sfx('ui_type', { vol: 0.16 }); };
+    addEventListener('visibilitychange', () => this.snd.sleep(document.hidden)); this.input.add({ key: (k) => { if (k === 'skip') { this.ui.fast = true; return true; } }, keyUp: (k) => { if (k === 'skip') this.ui.fast = false; } }); if (this.q.has('fast')) { this.ui.speed = 9; this.dir.speed = 4; }
+    step(1); requestAnimationFrame((t) => { this.last = t; this.loop(t); });
+  }
+  apply(): void { const s = this.data.settings; setLang(s.lang); document.documentElement.lang = s.lang; for (const k of ['master', 'music', 'sfx', 'voice', 'amb'] as const) this.snd.setVol(k, s[k]); this.ui.speed = this.q.has('fast') ? 9 : s.text; this.ui.auto = s.auto ? 1.1 : 0; if (this.world) this.world.shakeOk = s.shake; }
+  store(): void { this.data.run = this.run; save('save', this.data); }
+
+  private loop = (t: number): void => {
+    requestAnimationFrame(this.loop); const raw = (t - this.last) / 1000; this.last = t; const dt = Math.min(0.05, Math.max(0.001, raw)); this.input.poll(t / 1000); if (this.paused) return; this.step(dt); this.world.draw();
+    // Slow machine: draw fewer pixels instead of dropping frames.
+    if (raw > 0.026 && !document.hidden) { if (++this.slow > 90 && this.stage.quality > 0.5) { this.stage.quality *= 0.82; this.stage.fit(); this.slow = 0; } } else this.slow = Math.max(0, this.slow - 1);
+  };
+  step(dt: number): void { this.dir.update(dt); for (const f of [...this.ticks]) f(dt); this.ui.update(dt); this.world.update(dt); }
+
+  // ---------------------------------------------------------------- music that follows the lights
+  track = 'duel';
+  /** Each pair of lit bulbs adds a layer. In the dark only her hum is left. */
+  levels(): Record<string, number> { const n = this.run ? lights(this.run) : 1, k = Math.ceil(n / 2), order = ['bass', 'pluck', 'keys', 'drums', 'bells']; const l: Record<string, number> = { pad: n ? 0.7 : 0.25, hum: n <= 2 ? 0.8 : 0.35, tension: 0 }; order.forEach((x, i) => { l[x] = i <= k ? 1 : 0; }); if (this.tense) { for (const x of order) l[x] = x === 'bass' ? 0.25 : 0; l.pad = 0.3; l.hum = 0; l.tension = 1; } return l; }
+  playMusic(name = this.track, fade = 1.4): void { this.track = name; this.snd.music(name, this.levels(), fade); }
+  tuneMusic(secs = 1.2): void { for (const [k, v] of Object.entries(this.levels())) this.snd.layer(k, v, secs); }
+  tension(on: boolean): void { this.tense = on; this.tuneMusic(on ? 0.5 : 1); }
+
+  /** Starts a new flow of scenes and silently ends the old one. */
+  flow(fn: (g: Game) => Promise<void>): void { const speed = this.dir.speed; this.dir.kill(); this.dir = new Director(); this.dir.speed = speed; this.ticks.clear(); this.layers.forEach((f) => f()); this.layers = []; this.ui.reset(); this.world.reset(); this.tense = false; this.stage.root.style.cursor = ''; void fn(this).catch((e) => { console.error(e); (window as unknown as { __error?: string }).__error = String((e as Error)?.stack ?? e); }); }
+  private layers: (() => void)[] = [];
+  /** An input layer that ends with the flow. */
+  listen(l: Parameters<Input['add']>[0]): () => void { const off = this.input.add(l); this.layers.push(off); return () => { off(); this.layers = this.layers.filter((x) => x !== off); }; }
+  wait(ms: number): Promise<void> { return this.ui.fast ? this.dir.wait(Math.min(ms, 40)) : this.dir.wait(ms); }
+
+  // ---------------------------------------------------------------- memory of small things
+  /** True only the first time. */
+  first(k: string): boolean { if (this.data.taught.includes(k)) return false; this.data.taught.push(k); return true; }
+  /** Draws from a bag, so that nothing repeats until everything has been said. */
+  bag<A>(name: string, list: readonly A[]): A | null { if (!list.length) return null; let b = (this.data.bags[name] ?? []).filter((i) => i < list.length); if (!b.length) { b = list.map((_, i) => i); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } } const i = b.pop()!; this.data.bags[name] = b; return list[i]; }
+  tally(k: string, d = 1): number { return (this.data.n[k] = (this.data.n[k] ?? 0) + d); }
+  unlock(id: string): void { if (this.data.done.includes(id)) return; this.data.done.push(id); this.onUnlock(id); this.store(); }
+  tr(t: T | string, v?: Record<string, string | number>): string { return tr(t, v); }
+}

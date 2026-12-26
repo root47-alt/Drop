@@ -75,7 +75,7 @@ export function addBulb(r: Run, kind: BulbId = 'warm'): boolean {
 }
 /** She takes the plain bright ones first and leaves what you care about for last. */
 const TASTE: BulbId[] = ['warm', 'rose', 'mint', 'violet', 'gold', 'night'];
-export function nextOut(r: Run, n: number): number[] { const on = r.bulbs.map((b, i) => ({ b, i })).filter((x) => x.b.on && x.b.kind !== 'moon'); on.sort((a, b) => TASTE.indexOf(a.b.kind) - TASTE.indexOf(b.b.kind) || a.i - b.i); return on.slice(0, n).map((x) => x.i); }
+export function nextOut(r: Run, n: number): number[] { const on = r.bulbs.map((b, i) => ({ b, i })).filter((x) => x.b.on && x.b.kind !== 'moon'); on.sort((a, b) => TASTE.indexOf(a.b.kind) - TASTE.indexOf(b.b.kind) || b.i - a.i); return on.slice(0, n).map((x) => x.i); }
 export const putOut = (r: Run, i: number): void => { if (r.bulbs[i]) r.bulbs[i].on = false; };
 /** Returns the sockets that went dark. `saved` when the moon lamp stepped in. */
 export function loseLights(r: Run, n: number): { out: number[]; saved: boolean; dark: boolean } {
@@ -108,12 +108,12 @@ export function prepareHand(r: Run, double: boolean): Ready {
   const want = Math.min(open.length, plan.act ?? Math.min(2, actingFor(glare(r), hidden) + (r.rules.includes('open') ? 1 : 0)));
   if (plan.act !== undefined) { r.acting = plan.act >= 3 ? [...LIVE] : []; if (r.hand > 0) change = plan.act ? 'more' : 'less'; }
   else if (r.hand > 0 || r.acting.length !== want || r.acting.some((p) => !open.includes(p))) { const x = roll(r, (g) => rehearse(r.acting.filter((p) => open.includes(p)), want, g, [...hidden, ...calm])); r.acting = x.acting; if (r.hand > 0) change = x.change; }
-  const late = r.endless || r.night >= 4 || r.again; const none = plan.special === 'candle' || plan.special === 'quiet';
+  const late = r.endless || r.night >= 4 || r.again; const practice = plan.special === 'practice', none = practice || plan.special === 'candle' || plan.special === 'quiet';
   const cfg: HandCfg = {
     ...defaultHand, pairs: plan.pairs, odd: r.rules.includes('two') ? { you: 1, lumi: 1 } : plan.you ? { you: 1, lumi: 0 } : { you: 0, lumi: 1 },
     // Who begins depends on the number of pairs, so that every hand comes down to two last cards.
-    first: (plan.pairs % 2 === 1) === !plan.you ? 'you' : 'lumi',
-    mouth: none ? 'none' : late ? 'paint' : 'act', acting: [...r.acting], voices: plan.special === 'practice' ? 4 : plan.special === 'quiet' ? 3 : r.rules.includes('open') ? 3 : 2, hidden, always: [], quiet: r.rules.includes('shy') ? 0.35 : 0,
+    first: practice || (plan.pairs % 2 === 1) === !plan.you ? 'you' : 'lumi',
+    mouth: none ? 'none' : late ? 'paint' : 'act', acting: [...r.acting], voices: practice || plan.special === 'quiet' ? 3 : r.rules.includes('open') ? 3 : 2, hidden, always: [], quiet: r.rules.includes('shy') ? 0.35 : 0,
     bow: r.rules.includes('bow'), lucky: r.rules.includes('lucky'), readSkill: r.rules.includes('mask') ? 0 : r.night >= 4 || r.endless ? 1.4 : 1, baseStake: plan.base === 0 ? 0 : plan.base + (r.again ? 1 : 0) + (r.rules.includes('hot') ? 1 : 0), double, soft: false,
   };
   return { cfg, plan, change, burning: plan.special ? [] : r.bulbs.map((b, i) => (b.on && TINT_OF[b.kind] ? i : -1)).filter((i) => i >= 0) };

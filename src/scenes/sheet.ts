@@ -1,0 +1,27 @@
+import { CH, CW } from '../art/cards.ts';
+import { STAMP, iconUrl } from '../art/icons.ts';
+import { clear, h } from '../engine/dom.ts';
+import type { Game } from '../game.ts';
+import type { Sym } from '../game/duel.ts';
+import type { Outcome } from '../game/run.ts';
+import { price } from '../game/run.ts';
+import { PARTS, type Part } from '../game/talk.ts';
+import { paperShape } from '../ui/ink.ts';
+import { S } from '../ui/strings.ts';
+import type { HandEnd } from './duel.ts';
+void CH; void CW;
+
+/** After a hand the paper tells everything: who pointed at what, who was acting. Stamps come down one by one. */
+export async function resultSheet(g: Game, e: HandEnd, o: Outcome, known: Record<Part, 'real' | 'acting' | '?'>, sym: ReadonlyMap<number, Sym>): Promise<void> {
+  const s = e.s, hidden = s.cfg.hidden; const rows = PARTS.filter((p) => !hidden.includes(p) && !(p === 'mouth' && s.cfg.mouth === 'none')); const sheet = h('div.sheet'); clear(g.ui.top); g.ui.top.append(sheet);
+  sheet.append(h('h2', { class: o.won ? 'won' : o.nobody ? '' : 'lost' }, g.tr(o.won ? S.win : o.nobody ? S.nobody : S.lose))); const stamps: { el: HTMLElement; acting: boolean }[] = []; const lies: HTMLElement[] = [];
+  const box = h('div.rows'); sheet.append(box); const wrong = s.evidence.find((x) => x.blackout && x.voices.some((v) => v.card !== null && v.card !== x.oddId && (v.part === 'mouth' || s.cfg.acting.includes(v.part))));
+  for (const p of rows) {
+    const acting = p === 'mouth' || s.cfg.acting.includes(p); const ev = s.evidence.filter((x) => x.voices.some((v) => v.part === p && v.card !== null)).slice(-6);
+    const row = h('div.r', null, h('span.ic', { style: `background-image:${iconUrl(p, 96, STAMP[p])}` }), h('span.cards', null, ...ev.map((x) => { const v = x.voices.find((y) => y.part === p)!, k: Sym = v.card === x.oddId ? 'blackout' : sym.get(v.card!) ?? 'blackout'; const el = h(`span.th${k === 'blackout' ? '.odd' : ''}`, { style: `background-image:${g.world.art.urls[k]}` }); if (x === wrong && acting && v.card !== x.oddId) lies.push(el); return el; })));
+    const st = h(`span.st${acting ? '.acting' : '.real'}`, null, g.tr(acting ? S.acting : S.real)); if (known[p] !== '?' && p !== 'mouth') st.classList.add('known'); row.append(st); box.append(row); stamps.push({ el: st, acting });
+  }
+  const n = price(s); sheet.append(h('div.pay', null, o.won ? (o.dust ? g.tr(S.plusDust, { n: o.dust }) : ' ') : o.nobody ? ' ' : e.wool || n === 0 ? g.tr(S.pay0) : n === 1 ? g.tr(S.pay1) : g.tr(S.payN, { n }))); sheet.style.backgroundImage = paperShape(sheet.offsetWidth, sheet.offsetHeight, 4); g.snd.sfx('page'); await g.wait(420);
+  for (const x of stamps) { x.el.classList.add('on'); g.snd.sfx('stamp', { rate: x.acting ? 0.92 : 1.1 }); g.world.shake(0.07); await g.wait(190); }
+  if (!o.won && !o.nobody && lies.length) { await g.wait(160); g.snd.sfx('reveal', { vol: 0.8 }); lies.forEach((x) => x.classList.add('lie')); sheet.append(h('div.lie-note', null, g.tr(S.lie))); await g.wait(700); }
+}

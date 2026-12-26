@@ -1,0 +1,92 @@
+import type { Bark, Beat, Effects, EndingId, Fx, Pose } from '../content/types.ts';
+import { outCubic, inOutQuad } from '../engine/ease.ts';
+import type { Game } from '../game.ts';
+import { apply, holds, lights } from '../game/run.ts';
+import { items } from '../content/index.ts';
+import { S } from '../ui/strings.ts';
+
+/** Plays what the writers wrote: lines, poses, sounds, choices. Returns an ending when a choice leads to one. */
+export interface PlayOpt { /** What { fx: 'camera' } does here. On nights 3 and 7 the player draws her mouth. */ camera?: () => Promise<void>; /** A choice with { id: 'name' } opens the letters. */ name?: () => Promise<string>; /** Night music, for { fx: 'music' }. */ music?: () => void }
+
+const HUM: Record<string, string> = { happy: 'happy', sly: 'sly', wide: 'gasp', sad: 'sad', closed: 'sleepy', away: 'hmm', cross: 'sulk', calm: 'curious' };
+/** The hum she makes with a line. She cannot speak, so this is her voice. */
+export function humFor(g: Game, p?: Pose, loud = 1): void { const L = g.world.lumi; const m = p?.mouth === 'laugh' ? 'giggle' : p?.mouth === 'grin' && p.eyes !== 'sly' ? 'proud' : HUM[p?.eyes ?? L.lastPose.eyes ?? 'calm'] ?? 'happy'; g.snd.hum(m, { vol: loud }); }
+
+/** Poses that move her in or out of the room also move the darkness. */
+export async function pose(g: Game, p: Pose, ms = 0): Promise<void> {
+  const w = g.world, L = w.lumi, before = L.body; if (p.body) { w.outside = p.body === 'gone'; w.peek = p.body === 'gone' && !!p.eyes && p.eyes !== 'closed'; if (w.black) void lift(g); }
+  L.pose(p); if (p.body === 'gone' && w.peek) L.show = 1; if (p.body === 'sit' && before === 'gone') { L.snapIn(); g.snd.sfx('wing_flap', { vol: 0.7 }); } if (p.wings === 'flap' || p.wings === 'open') g.snd.sfx(p.wings === 'flap' ? 'wing_flap' : 'wing_open', { vol: 0.45 }); else if (p.wings === 'fold') g.snd.sfx('wing_fold', { vol: 0.4 }); if (p.ant === 'twitch') g.snd.sfx('ant_twitch', { vol: 0.5 });
+  if (ms) await g.wait(ms);
+}
+export async function lift(g: Game, ms = 900): Promise<void> { const w = g.world; if (!w.black) return; w.black = false; const from = g.gfx.post.fade; await g.dir.tween(ms, (k) => { g.gfx.post.fade = from * (1 - k); }, inOutQuad); }
+export async function toBlack(g: Game, ms = 500): Promise<void> { const w = g.world; w.black = true; const from = g.gfx.post.fade; await g.dir.tween(ms, (k) => { g.gfx.post.fade = from + (1 - from) * k; }, outCubic); }
+
+export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
+  const w = g.world, s = g.snd, post = g.gfx.post, flash = (k: number, c: [number, number, number], ms: number) => { if (!g.data.settings.flash) k *= 0.25; post.flash = c; post.flashK = k; void g.dir.tween(ms, (t) => { post.flashK = k * (1 - t); }, outCubic); };
+  switch (f) {
+    case 'tap': s.sfx('tap', { pan: -0.1 }); await g.wait(380); return;
+    case 'knock': s.sfx('knock'); w.shake(0.12); await g.wait(420); return;
+    case 'thud': s.sfx('thud'); w.shake(0.5); await g.wait(500); return;
+    case 'fall': s.sfx('crash'); w.shake(1); await g.wait(700); return;
+    case 'fridge': s.sfx('fridge'); flash(0.22, [0.7, 0.85, 1], 1600); await g.wait(400); return;
+    case 'flicker': s.sfx('bulb_flicker'); w.flicker(0.7); await g.wait(500); return;
+    case 'thunder': flash(0.5, [0.86, 0.88, 1], 700); s.sfx('thunder', { delay: 350 }); await g.wait(500); return;
+    case 'power-off': s.sfx('power_down'); s.music(null, undefined, 0.3); s.ambience('dark'); w.showBulbs = 0; await g.wait(700); return;
+    case 'power-on': s.sfx('power_up'); w.candle = 0; w.showBulbs = 1; w.flicker(0.9); flash(0.5, [1, 0.93, 0.8], 900); s.ambience('room'); w.shake(0.4); await g.wait(500); return;
+    case 'dust': s.sfx('dust'); w.dust(); await g.wait(260); return;
+    case 'kiss': s.sfx('bulb_kiss'); await g.wait(300); return;
+    case 'bulb': { const i = w.bulbs.map((b, k) => (b.on ? k : -1)).filter((k) => k >= 0).pop(); if (i !== undefined && w.count > 1) { s.sfx('bulb_off'); w.snuff(i, false); } await g.wait(620); return; }
+    case 'plug': { s.sfx('plug'); w.showBulbs = 1; await g.wait(260); const list = g.run?.bulbs ?? []; for (let i = 0; i < list.length; i++) if (list[i].on && !w.bulbs[i].on) { s.sfx('bulb_on', { rate: 0.94 + i * 0.05 }); w.plug(i, list[i].kind); await g.wait(130); } w.flicker(0.4); await g.wait(400); return; }
+    case 'sparkle': s.sfx('dust'); w.burst('star', 960, 330, 18); return;
+    case 'camera': if (o.camera) return o.camera(); s.sfx('t_photo'); flash(0.8, [1, 1, 1], 500); await g.wait(300); return;
+    case 'page': s.sfx('page'); await g.wait(240); return;
+    case 'door': s.sfx('door'); await g.wait(420); return;
+    case 'window': s.sfx(w.windowOpen ? 'window_close' : 'window_open'); w.windowOpen = !w.windowOpen; w.shake(0.12); await g.wait(420); return;
+    case 'toast': s.sfx('toast'); w.shake(0.1); await g.wait(420); return;
+    case 'wind': s.sfx('wind', { vol: 0.8 }); w.lumi.sway(3); w.blow(); await g.wait(420); return;
+    case 'click': s.sfx('lipstick'); await g.wait(320); return;
+    case 'near': w.look(0, -72, 1.2); await g.wait(260); return;
+    case 'far': w.look(0, 0, 1); await g.wait(260); return;
+    case 'black': await toBlack(g, 420); return;
+    case 'light': await lift(g); return;
+    case 'dawn': w.dawn = 1; s.ambience('dawn'); await g.wait(500); return;
+    case 'shake': w.shake(1); return;
+    case 'hum': s.hum(w.lit < 0.35 ? 'sing_dark' : 'sing'); await g.wait(500); return;
+    case 'silence': s.music(null, undefined, 0.25); w.lumi.still = true; await g.wait(300); w.lumi.still = false; return;
+    case 'music': o.music?.(); return;
+  }
+}
+
+/** Applies what a choice changed and shows the parts that are not secret. */
+export function effects(g: Game, e: Effects): EndingId | null {
+  const r = g.run; if (!r) return e.ending ?? null; const a = apply(r, e);
+  if (a.trick) { g.ui.toast(S.plusTrick, { x: g.tr(items.tricks[a.trick]?.name ?? a.trick) }); g.snd.sfx('trick'); } else if (e.trick && a.trick === null) g.ui.toast(S.full); if (a.dust > 0) { g.ui.toast(S.plusDust, { n: a.dust }); g.snd.sfx('dust'); }
+  if (a.bulbs) { g.world.setBulbs(r.bulbs, false); g.snd.sfx('bulb_on'); g.ui.toast(S.plusLight); } return a.ending ?? null;
+}
+
+export async function play(g: Game, beats: readonly Beat[] | null | undefined, o: PlayOpt = {}): Promise<EndingId | null> {
+  const ui = g.ui, w = g.world; if (!beats) return null;
+  for (let i = 0; i < beats.length; i++) {
+    const b = beats[i];
+    if ('say' in b) { if (b.pose) void pose(g, b.pose); humFor(g, b.pose); await ui.line('speech', b.say); }
+    else if ('write' in b) { if (b.pose) void pose(g, b.pose); g.snd.sfx(w.candle || w.lit < 0.4 ? 'scratch' : 'pencil', { vol: 0.5 }); await ui.line('writing', b.write); }
+    else if ('paper' in b) { g.snd.sfx('page', { vol: 0.6 }); await ui.line('paper', b.paper); }
+    else if ('tell' in b) await ui.line('tell', b.tell);
+    else if ('ask' in b) {
+      ui.hush('tell', 'paper'); if (b.id === 'name' && o.name) { const n = await o.name(); if (g.run) g.run.words.name = n; g.data.name = n; g.store(); continue; }
+      ui.fast = g.input.held.has('skip'); const k = await ui.choose(b.ask.map((c) => ({ t: c.t }))); const c = b.ask[k]; ui.hush(); if (g.run && b.id) g.run.words[b.id] = String(k); if (c.do) { const e = effects(g, c.do); if (e) return e; } const e = await play(g, c.then, o); if (e) return e;
+    }
+    else if ('pose' in b) await pose(g, b.pose, b.ms);
+    else if ('fx' in b) await fx(g, b.fx, o);
+    else if ('wait' in b) { if (b.wait >= 900) ui.hush(); await g.wait(b.wait); }
+    else if ('do' in b) { const e = effects(g, b.do); if (e) return e; }
+    else if ('if' in b) { const e = await play(g, g.run && holds(g.run, b.if) ? b.then : b.else, o); if (e) return e; }
+  }
+  return null;
+}
+
+/** A line during a hand. It does not stop the game: it stays for a moment and leaves by itself. */
+export function bark(g: Game, b: Bark | null, hold = 0): void {
+  if (!b) return; if (b.pose) void pose(g, b.pose); if (b.say) { humFor(g, b.pose, 0.8); g.ui.put('speech', b.say); g.ui.fadeAfter('speech', hold || 2.2); } else if (b.write) { g.snd.sfx('scratch', { vol: 0.4 }); g.ui.put('writing', b.write); g.ui.fadeAfter('writing', hold || 2.6); }
+}
+export const lit = (g: Game): number => (g.run ? lights(g.run) : 1);

@@ -1,0 +1,16 @@
+import type { Gfx, Tex } from '../engine/gfx.ts';
+import type { Piece, RigFile, RigTex } from './lumi.ts';
+
+/** Pictures are decoded off the main thread and stay in memory as bitmaps, so a lost graphics context can be refilled. */
+const base = new URL('art/', document.baseURI).href;
+export async function bitmap(path: string): Promise<ImageBitmap> {
+  const r = await fetch(base + path); if (!r.ok) throw new Error(`${path}: ${r.status}`);
+  return createImageBitmap(await r.blob(), { premultiplyAlpha: 'premultiply', colorSpaceConversion: 'none' });
+}
+export async function texture(g: Gfx, path: string): Promise<Tex> { return g.tex(await bitmap(path), true); }
+
+export async function loadRig(g: Gfx): Promise<{ rig: RigFile; tex: RigTex }> {
+  const rig = (await (await fetch(base + 'lumi/rig.json')).json()) as RigFile; const get = (p: Piece) => texture(g, 'lumi/' + p.file);
+  const [body, arms, back, handL, handR, ant, wing] = await Promise.all([get(rig.body), get(rig.arms), get(rig.back), get(rig.handL), get(rig.handR), get(rig.ant), Promise.all(rig.wing.map(get))]);
+  return { rig, tex: { body, arms, back, handL, handR, ant, wing } };
+}

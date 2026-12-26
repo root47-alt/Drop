@@ -16,9 +16,9 @@ const WING_ROOT = [{ x: 420, y: 470 }, { x: 722, y: 462 }] as const;
 
 const ANTS: Record<Ant, [aL: number, bL: number, aR: number, bR: number]> = {
   // base angle from straight up (outward is positive), then how much it bends on the way to the tip
-  calm: [0.62, 0.75, 0.62, 0.75], up: [0.2, 0.25, 0.2, 0.25], flat: [1.25, 0.95, 1.25, 0.95], droop: [0.85, 1.75, 0.85, 1.75], left: [1.05, 0.6, 0.02, -0.55], right: [0.02, -0.55, 1.05, 0.6], twitch: [0.5, 0.6, 0.5, 0.6],
+  calm: [0.82, 0.62, 0.82, 0.62], up: [0.42, 0.5, 0.42, 0.5], flat: [1.25, 0.95, 1.25, 0.95], droop: [0.85, 1.75, 0.85, 1.75], left: [1.12, 0.5, 0.2, -0.75], right: [0.2, -0.75, 1.12, 0.5], twitch: [0.74, 0.6, 0.74, 0.6],
 };
-const WING: Record<Wings, [open: number, tilt: number]> = { calm: [0.72, 0], open: [1, -0.16], fold: [0.36, 0.16], flap: [0.9, -0.1], droop: [0.62, 0.42] };
+const WING: Record<Wings, [open: number, tilt: number]> = { calm: [0.78, 0.02], open: [1.04, -0.12], fold: [0.36, 0.16], flap: [0.9, -0.1], droop: [0.62, 0.42] };
 const BODY: Record<Body, { x: number; y: number; s: number; r: number; pitch: number }> = {
   sit: { x: 0, y: 0, s: 1, r: 0, pitch: 0 }, lean: { x: 0, y: 34, s: 1.1, r: 0.02, pitch: 0.4 }, back: { x: 0, y: -8, s: 0.93, r: -0.015, pitch: -0.4 }, low: { x: 0, y: 290, s: 1, r: 0, pitch: -0.5 },
   flop: { x: -30, y: 330, s: 1.04, r: -0.2, pitch: 0.7 }, turn: { x: 0, y: 0, s: 0.98, r: 0, pitch: 0 }, gone: { x: 0, y: 40, s: 0.96, r: 0, pitch: 0 },
@@ -33,17 +33,20 @@ export class Lumi {
   private hr = new Spring(0, 0, 90, 0.62); private yaw = new Spring(0, 0, 70, 0.75); private pitch = new Spring(0, 0, 80, 0.7); private hop = new Spring(0, 0, 210, 0.42); private squash = new Spring(0, 0, 260, 0.38);
   private ant = [0, 1, 2, 3].map((i) => new Spring(ANTS.calm[i], ANTS.calm[i], i % 2 ? 120 : 160, i % 2 ? 0.28 : 0.38));
   private wing = [new Spring(0.72, 0.72, 90, 0.5), new Spring(0, 0, 80, 0.55)];
-  private sway = new Spring(0, 0, 26, 0.32); private flap = 0; private twitch = 0;
+  private swing = new Spring(0, 0, 26, 0.32); private flap = 0; private twitch = 0;
   private eyeFrom: EyeShape = EYES.calm; private eyeTo: EyeShape = EYES.calm; private eyeK = 1; private eyeName: EyeName = 'calm';
   private blink = 0; private blinkAt = 2; private gx = 0; private gy = 0; private pupil = new Spring(1, 1, 240, 0.5); private blushNow = 0; private wetNow = 0;
   private mouthNow: MouthShape = 'smile'; private mouthNext: MouthShape = 'smile'; private mouthK = 1; private talkNow = 0;
   private bodyMesh: Mesh; private faceMesh = new Mesh(FACE_BOX.w, FACE_BOX.h, 8, 6); private antMesh = [new Mesh(1, 1, 3, 14), new Mesh(1, 1, 3, 14)]; private wingMesh = [new Mesh(1, 1, 8, 8), new Mesh(1, 1, 8, 8)]; private handMesh = [new Mesh(1, 1, 2, 2), new Mesh(1, 1, 2, 2)];
   private canvas = document.createElement('canvas'); private ctx: CanvasRenderingContext2D; private faceTex: Tex; private sig = '';
   private t = 0; private showNow = 1; private last: Pose = {};
+  get lastPose(): Pose { return this.last; }
   /** What the scene sets directly. */
   show = 1; talk = 0; gaze: { x: number; y: number } | null = null; blush = 0; wet = 0; drawn: Strokes | null = null; smear = 0; mouthAlpha = 1; wear = 0; hands: Hands = 'arms'; still = false; breathe = 1;
   /** Extra light on one part while it speaks, 0..1. */
   hot = { eyes: 0, antennae: 0, wings: 0, mouth: 0 };
+  /** House rules that cover a part of her. */
+  costume: 'mask' | 'hat' | 'blanket' | null = null;
   body: Body = 'sit';
   /** Half the width of the fan she holds, so that her hands reach its ends. */
   spread = 90;
@@ -71,10 +74,18 @@ export class Lumi {
   sit(b: Body): void { this.body = b; const p = BODY[b]; this.bx.to = p.x; this.by.to = p.y; this.bs.to = p.s; this.br.to = p.r; this.pitchPose = p.pitch; this.show = b === 'gone' ? 0 : 1; }
   private pitchPose = 0;
   tilt(r: number): void { this.hr.to = r; }
-  jump(v = 1): void { this.hop.kick(-420 * v); this.squash.kick(3 * v); this.sway.kick(2 * v); }
+  jump(v = 1): void { this.hop.kick(-420 * v); this.squash.kick(3 * v); this.swing.kick(2 * v); }
   nod(v = 1): void { this.pitch.kick(9 * v); }
   shake(v = 1): void { this.yaw.kick(12 * v); this.hr.kick(1.2 * v); }
-  snap(): void { for (const s of [this.bx, this.by, this.bs, this.br, this.hr, this.yaw, this.pitch, this.hop, this.squash, ...this.ant, ...this.wing, this.sway, this.pupil]) s.snap(s.to); this.eyeK = 1; this.mouthNow = this.mouthNext; this.mouthK = 1; this.showNow = this.show; }
+  snap(): void { for (const s of [this.bx, this.by, this.bs, this.br, this.hr, this.yaw, this.pitch, this.hop, this.squash, ...this.ant, ...this.wing, this.swing, this.pupil]) s.snap(s.to); this.eyeK = 1; this.mouthNow = this.mouthNext; this.mouthK = 1; this.showNow = this.show; }
+  /** Something has caught her eye: the pupils tighten. */
+  focus(): void { this.pupil.kick(-3.4); }
+  /** Joy she cannot hide: big pupils and a small hop. */
+  pop(): void { this.pupil.kick(7); this.hop.kick(-120); }
+  /** Wind in her hair. */
+  sway(v: number): void { this.swing.kick(v); }
+  /** She comes in: from the side and a little above, wings first. */
+  snapIn(): void { this.by.snap(-140); this.by.to = BODY[this.body].y; this.bs.snap(0.9); this.bs.to = BODY[this.body].s; this.flap = 0.8; this.swing.kick(3); }
   get eyeNow(): EyeName { return this.eyeName; }
 
   // ---------------------------------------------------------------- time
@@ -83,7 +94,7 @@ export class Lumi {
     const g = this.gaze; const gx = this.gazeBias ? this.gazeBias[0] : g ? clamp(g.x, -1, 1) : Math.sin(t * 0.37) * 0.12, gy = this.gazeBias ? this.gazeBias[1] : g ? clamp(g.y, -1, 1) : 0.05;
     this.gx = damp(this.gx, gx, 0.045, dt); this.gy = damp(this.gy, gy, 0.045, dt);
     const idle = this.still ? 0 : 1; this.yaw.to = this.gx * 0.75 + idle * Math.sin(t * 0.43) * 0.16; this.pitch.to = this.gy * 0.7 + this.pitchPose + idle * Math.sin(t * 0.61) * 0.1; this.yaw.step(dt); this.pitch.step(dt); this.hr.step(dt);
-    this.sway.to = -this.yaw.x * 0.5 - this.bx.v * 0.002; this.sway.step(dt);
+    this.swing.to = -this.yaw.x * 0.5 - this.bx.v * 0.002; this.swing.step(dt);
     if (this.twitch > 0) { this.twitch -= dt; if (Math.floor(t * 22) !== Math.floor((t - dt) * 22)) { const i = Math.random() < 0.5 ? 1 : 3; this.ant[i].kick((Math.random() - 0.5) * 26 * clamp(this.twitch * 2 + 0.3)); } }
     else if (idle && Math.random() < dt * 0.35) this.ant[Math.random() < 0.5 ? 1 : 3].kick((Math.random() - 0.5) * 9);
     for (const s of this.ant) s.step(dt); this.wing[0].step(dt); this.wing[1].step(dt); if (this.flap > 0) this.flap -= dt;
@@ -94,6 +105,8 @@ export class Lumi {
   }
   private blinkT = 9;
   shut(): void { this.blinkT = 0; }
+  /** The drawn mouth has changed: paint the face again. */
+  redraw(): void { this.sig = ''; }
 
   // ---------------------------------------------------------------- drawing
   private face(): void {
@@ -108,7 +121,7 @@ export class Lumi {
     const head = smooth(700, 455, y), side = (x - NECK.x) / 440, r = this.hr.x * head, c = Math.cos(r), s = Math.sin(r); let px = NECK.x + (x - NECK.x) * c - (y - NECK.y) * s, py = NECK.y + (x - NECK.x) * s + (y - NECK.y) * c;
     const near = Math.exp(-(((x - NECK.x) / 190) ** 2)) * Math.exp(-(((y - 390) / 210) ** 2)); px += this.yaw.x * (4 * head + 12 * near); py += this.pitch.x * (4 * head + 9 * near);
     const br = (this.still ? 0 : Math.sin(this.t * 1.75)) * this.breathe; py -= br * 2.6 * smooth(930, 600, y); px += br * 1.6 * side * smooth(420, 700, y) * smooth(900, 760, y);
-    const loose = smooth(430, 860, y) * Math.min(1, Math.abs(side)) ** 1.3; px += loose * (this.sway.x * 26 + Math.sin(this.t * 1.35 + y * 0.011 + side * 2.2) * 3.4); py += loose * Math.cos(this.t * 1.1 + x * 0.012) * 2.2;
+    const loose = smooth(430, 860, y) * Math.min(1, Math.abs(side)) ** 1.3; px += loose * (this.swing.x * 26 + Math.sin(this.t * 1.35 + y * 0.011 + side * 2.2) * 3.4); py += loose * Math.cos(this.t * 1.1 + x * 0.012) * 2.2;
     o.x = px; o.y = py;
   };
   /** Her own placement in the room: feet of the picture stay behind the table. */
@@ -117,7 +130,7 @@ export class Lumi {
   at(cam: Mat, x: number, y: number): [number, number] { const o = { x, y }; this.warp(x, y, o); return apply(this.matrix(cam), o.x, o.y); }
 
   private look(extra = 0, rimK = 1): { tint: RGB; flat: { color: RGB; k: number }; rims: Rim[]; alpha: number; glow: RGB } {
-    const L = this.light, d = 1 - L.lit; return { tint: L.tint, flat: { color: L.shade, k: clamp(d * 0.93) }, rims: L.rims.map((r) => ({ ...r, k: r.k * rimK })), alpha: this.showNow, glow: [extra * 0.34, extra * 0.1, extra * 0.2] };
+    const L = this.light; return { tint: [L.tint[0] * 0.92, L.tint[1] * 0.92, L.tint[2] * 0.92], flat: { color: L.shade, k: 0.96 * (1 - smooth(0, 0.46, L.lit)) }, rims: L.rims.map((r) => ({ ...r, k: r.k * rimK })), alpha: this.showNow, glow: [extra * 0.15, extra * 0.04, extra * 0.09] };
   }
   /** Wings, antennae, body and face. Cards are drawn by the scene after this, then `front`. */
   draw(cam: Mat): void {
@@ -129,7 +142,7 @@ export class Lumi {
       mesh.deform((u, v, q) => { const lx = wp.x + u * wp.w - (wp.px ?? 0), ly = wp.y + v * wp.h - (wp.py ?? 0); const far = clamp(lx / wp.w); const X = lx * open, Y = ly * (1 + (1 - open) * 0.05) + (1 - open) * far * -30 + Math.sin(this.t * 1.2 + far * 2) * far * 3; q.x = ox + dir * (X * ct - Y * st); q.y = oy + X * st + Y * ct; });
       g.mesh(wt, mesh, m, this.look(this.hot.wings, 0.8));
     }
-    const ap = R.ant, len = ap.h, wide = ap.w;
+    const ap = R.ant, len = ap.h * 0.78, wide = ap.w;
     for (const k of [0, 1] as const) {
       const root = ANT_ROOT[k], dir = k ? 1 : -1, a = this.ant[k * 2].x + (this.still ? 0 : Math.sin(this.t * 1.1 + k * 1.7) * 0.03), b = this.ant[k * 2 + 1].x, mesh = this.antMesh[k]; this.warp(root.x, root.y, o); const ox = o.x, oy = o.y, tw = this.hr.x;
       mesh.deform((u, v, q) => { const t = 1 - v; let x = 0, y = 0; const n = 6; for (let i = 0; i < n; i++) { const p = a + b * (((i + 0.5) / n) * t) ** 1.15; x += (Math.sin(p) * t * len) / n; y -= (Math.cos(p) * t * len) / n; } const p = a + b * t ** 1.15, off = (u - (ap.px ?? wide / 2) / wide) * wide; const X = dir * (x + Math.cos(p) * off), Y = y + Math.sin(p) * off; q.x = ox + X * Math.cos(tw) - Y * Math.sin(tw); q.y = oy + X * Math.sin(tw) + Y * Math.cos(tw); });
@@ -138,7 +151,7 @@ export class Lumi {
     if (this.body === 'turn') { this.piece(T.back, R.back, m); return; }
     this.piece(this.hands === 'arms' ? T.arms : T.body, this.hands === 'arms' ? R.arms : R.body, m);
     this.faceMesh.deform((x, y, q) => this.warp(FACE_BOX.x + x, FACE_BOX.y + y, q)); const d = 1 - this.light.lit;
-    g.mesh(this.faceTex, this.faceMesh, m, { alpha: this.showNow, tint: d > 0.75 ? [1.25, 1.1, 1.25] : (this.light.tint.map((v) => lerp(v, 1, 0.4)) as RGB), glow: [this.hot.eyes * 0.12, 0, this.hot.eyes * 0.06] });
+    g.mesh(this.faceTex, this.faceMesh, m, { alpha: this.showNow, tint: d > 0.75 ? [1.25, 1.1, 1.25] : (this.light.tint.map((v) => lerp(v, 1, 0.4) * 0.92) as RGB), glow: [this.hot.eyes * 0.12, 0, this.hot.eyes * 0.06] });
   }
   private piece(t: Tex, p: Piece, m: Mat): void { this.bodyMesh.deform((x, y, q) => this.warp(p.x + x * (p.w / this.bodyMesh.w), p.y + y * (p.h / this.bodyMesh.h), q)); this.g.mesh(t, this.bodyMesh, m, this.look()); }
   /** Hands and cuffs, over the cards. dx and dy move them with the fan (master units). */

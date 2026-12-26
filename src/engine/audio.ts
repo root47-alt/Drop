@@ -54,6 +54,8 @@ export class Sound {
   }
   /** One hummed syllable. Moods come from the manifest: happy, sad, curious, giggle, sulk, gasp, sleepy, sing... */
   hum(mood: string, o: SfxOpt = {}): void { const files = this.man.hum[mood] ?? this.man.hum.happy; if (files?.length) this.shot(files[this.pickVar('hum' + mood, files.length)], { vary: 0.05, ...o }, 'voice'); }
+  /** Her fan played like a keyboard: one note for each card. */
+  note(i: number, vol = 1): void { const f = this.man.hum.note; if (f?.length && i >= 0) this.shot(f[Math.min(f.length - 1, i)], { vol: 0.55 * vol, vary: 0 }, 'voice'); }
   private shot(file: string, o: SfxOpt, bus: Bus): void {
     const go = (b: AudioBuffer | null) => {
       if (!b || !this.ctx) return; const c = this.ctx, s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = (o.rate ?? 1) * (1 + (Math.random() * 2 - 1) * (o.vary ?? 0.03));

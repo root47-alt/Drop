@@ -11,6 +11,11 @@
     "test": "vitest run"
   },
   "devDependencies": {
+    "@fontsource/caveat-brush": "^6.0.0",
+    "@fontsource/grenze-gotisch": "^6.0.0",
+    "@fontsource/itim": "^6.0.0",
+    "@fontsource/londrina-solid": "^6.0.0",
+    "@fontsource/new-rocker": "^6.0.0",
     "@types/node": "^26.6.12",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",

@@ -1,5 +1,6 @@
 import type { Eyes, MouthShape } from '../content/types.ts';
 import { INK, curve, mixPts, shape, stroke, type P2, type P3 } from './brush.ts';
+const ink = stroke;
 
 /**
  * Lumi's face, drawn as ink on canvas in the units of the master drawing (1152 x 896).
@@ -118,8 +119,8 @@ export interface MouthLook { shape: MouthShape; /** 0..1: opens and closes while
 /** Squash used when the shape changes, around the middle of the mouth. */
 export function drawMouth(c: CanvasRenderingContext2D, m: MouthLook, sx = 1, sy = 1): void {
   if (m.shape === 'none' || m.alpha === 0) return; const s = m.seed; c.save(); c.globalAlpha = m.alpha ?? 1; c.translate(566, 456); c.scale(sx, sy); c.translate(-566, -456);
-  if (m.smear) { c.globalAlpha *= 1 - 0.35 * m.smear; for (let i = 0; i < 6; i++) stroke(c, [[548 + i * 4, 452 + i * 1.6, 5], [585 + i * 9, 449 - i * 2.4, 7], [606 + 30 * m.smear + i * 5, 440 - i * 3.4, 1]], i % 2 ? 'rgba(217,21,90,.38)' : 'rgba(255,92,150,.3)', 0.9, s + i); }
-  const t = m.talk;
+  if (m.smear) { c.globalAlpha *= 1 - 0.35 * m.smear; for (let i = 0; i < 6; i++) ink(c, [[548 + i * 4, 452 + i * 1.6, 5], [585 + i * 9, 449 - i * 2.4, 7], [606 + 30 * m.smear + i * 5, 440 - i * 3.4, 1]], i % 2 ? 'rgba(217,21,90,.38)' : 'rgba(255,92,150,.3)', 0.9, s + i); }
+  const t = m.talk; const stroke = (k: CanvasRenderingContext2D, p: readonly P3[], col = LIP, r = 0.35, z = 1): void => ink(k, p.map(([x, y, w]) => [x, y, w * 1.35] as P3), col, r, z);
   if (m.drawn?.length) { c.translate(0, t * 2); c.scale(1, 1); for (const [i, k] of m.drawn.entries()) stroke(c, k.map(([x, y, w]) => [x, y + (y > 456 ? t * 6 : -t * 2), w] as P3), m.color ?? LIP, 0.4, s + i); c.restore(); return; }
   switch (m.shape) {
     case 'smile': if (t > 0.35) open(c, [[545, 449], [566, 454], [589, 447]], [[545, 449], [566, 461 + 9 * t], [589, 447]], 3, 0.7, s, [[581, 450]]); else { stroke(c, [[533, 445, 3.6], [541, 453, 3.4], [554, 458, 1]], LIP, 0.4, s); stroke(c, [[560, 460, 1.2], [576, 459, 3], [592, 452, 3.6], [604, 440, 1.4]], LIP, 0.4, s + 1); fang(c, 590, 454, 9, s); } break;

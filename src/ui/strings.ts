@@ -1,0 +1,64 @@
+import { t } from '../content/t.ts';
+import type { BulbId, RuleId, TrickId } from '../content/types.ts';
+import type { Part } from '../game/talk.ts';
+
+/** Every word of the interface that is not story. Paper is always true, plain and short. */
+export const S = {
+  title: t('Moth Girl Blackout', 'Moth Girl Blackout'),
+  take: t('TAKE IT', 'TOMARLA'), go: t('YOUR TURN', 'TE TOCA'), pick: t('LET HER PICK', 'QUE ELIJA'),
+  hold: t('HOLD ON', 'NO SOLTAR'), let: t('LET GO', 'SOLTAR'), yes: t('YES', 'SÍ'), no: t('NO', 'NO'),
+  light: t('Give her a light', 'Regálale una luz'), lightHold: t('hold', 'mantén'),
+  acting: t('ACTING', 'ACTÚA'), real: t('REAL', 'REAL'), unknown: t('?', '?'),
+  nAct0: t('Body: all REAL', 'Cuerpo: todo REAL'), nAct: t('Body: {n} ACTING', 'Cuerpo: {n} ACTÚAN'), nAct1: t('Body: 1 ACTING', 'Cuerpo: 1 ACTÚA'),
+  stake: t('At stake: {n}', 'En juego: {n}'), free: t('No lights at stake', 'Sin luces en juego'),
+  called: t('CALLED IT!', '¡TE CACHÉ!'), blackout: t('BLACKOUT', 'APAGÓN'),
+  win: t('Hand won', 'Mano ganada'), lose: t('Hand lost', 'Mano perdida'), nobody: t('Nobody loses', 'Nadie pierde'),
+  wasActing: t('was ACTING', 'ACTUABA'), wasReal: t('was REAL', 'era REAL'),
+  pay1: t('She puts out 1 light.', 'Apaga 1 luz.'), payN: t('She puts out {n} lights.', 'Apaga {n} luces.'), pay0: t('You lose no lights.', 'No pierdes luces.'),
+  dust: t('dust', 'polvo'), plusDust: t('+{n} dust', '+{n} de polvo'), plusLight: t('+1 light', '+1 luz'), plusTrick: t('New trick: {x}', 'Truco nuevo: {x}'), full: t('Your pockets are full: +1 dust', 'Tus bolsillos están llenos: +1 de polvo'),
+  pickReward: t('You won. Pick one.', 'Ganaste. Elige una cosa.'), again: t('And one more.', 'Y una más.'),
+  truth: t('Truth', 'Verdad'), truthSub: t('She answers one question in writing.', 'Responde una pregunta por escrito.'),
+  dare: t('Dare', 'Reto'), dareSub: t('She does something silly. You get a trick.', 'Hace una tontería. Te llevas un truco.'), dareSub0: t('She does something silly. +1 dust.', 'Hace una tontería. +1 de polvo.'),
+  dustPick: t('Dust', 'Polvo'), dustSub: t('+3 dust from her wings.', '+3 de polvo de sus alas.'), wingsLeft: t('Her wings: {n} of 5', 'Sus alas: {n} de 5'),
+  ask: t('Ask her one thing', 'Pregúntale una cosa'),
+  rule: t('House rule for tonight', 'Regla de la casa para esta noche'),
+  double: t('TWO LIGHTS?', '¿DOS LUCES?'), doubleYes: t('Double: one more light, two rewards', 'Doble: una luz más, dos premios'), doubleNo: t('Keep it small', 'Mejor normal'),
+  change: { swap: t('She changed one thing. The paper will not say which.', 'Cambió una sola cosa. El papel no dice cuál.'), less: t('Less light. One part of her stopped acting.', 'Hay menos luz. Una parte de ella dejó de actuar.'), more: t('More light. One more part of her is acting.', 'Hay más luz. Una parte más de ella actúa.'), same: t('She changed nothing.', 'No cambió nada.') },
+  dark: t('LIGHTS OUT', 'SIN LUZ'), relight: t('Turn the lights back on', 'Volver a encender las luces'), relightSub: t('The same night again, with one more light.', 'La misma noche otra vez, con una luz más.'),
+  moon: t('She would not put out the moon.', 'La luna no la quiso apagar.'), burnt: t('A coloured bulb burnt out.', 'Se fundió un foco de color.'),
+  night: t('Night {n}', 'Noche {n}'), next: t('Continue', 'Seguir'), skip: t('Skip', 'Saltar'), back: t('Back', 'Atrás'), menu: t('Menu', 'Menú'),
+  stat: { left: t('You hide it on the left. {a} times out of {b}.', 'La escondes a la izquierda. {a} de {b} veces.'), middle: t('You hide it in the middle. {a} times out of {b}.', 'La escondes en el centro. {a} de {b} veces.'), right: t('You hide it on the right. {a} times out of {b}.', 'La escondes a la derecha. {a} de {b} veces.'), lifted: t('You lift it up. {a} times out of {b}.', 'Es la que levantas. {a} de {b} veces.') },
+  why: { free: t('She does not have the Blackout. You do.', 'Ella no tiene el Apagón. Lo tienes tú.'), last: t('Not at the last two cards.', 'Con las dos últimas cartas, no.'), none: t('It would do nothing now.', 'Ahora no serviría de nada.'), turn: t('Not now.', 'Ahora no.'), used: t('Already in use.', 'Ya está en uso.') },
+  done: t('Done', 'Listo'), wipe: t('Wipe it off', 'Borrar'), drawHere: t('Draw her mouth.', 'Dibújale la boca.'), drawKeys: t('Choose a mouth. OK when you like it.', 'Elige una boca. OK cuando te guste.'), putOut: t('Put out a light', 'Apagar una luz'), lie: t('That was the lie.', 'Esa fue la mentira.'),
+  look: t('LOOK', 'MIRAR'), torch: t('Choose a card to look at.', 'Elige una carta para mirarla.'), cheese: t('SAY CHEESE!', '¡SONRÍE!'), wool: t('If you lose this hand, you lose no lights.', 'Si pierdes esta mano, no pierdes luces.'), liftFirst: t('Lift the card first.', 'Primero levanta la carta.'),
+  noLight: t('You need at least two lights for that.', 'Para eso necesitas al menos dos luces.'),
+} as const;
+
+/** The lessons. Each is shown once, on paper, when the player is in that situation. */
+export const TEACH = {
+  point: t('Point at a card. Watch her. Click to take it.', 'Apunta a una carta. Mírala a ella. Haz clic para tomarla.'),
+  pointTouch: t('Slide your thumb down here. Watch her. Then press TAKE.', 'Desliza el pulgar por aquí abajo. Mírala a ella. Luego pulsa TOMARLA.'),
+  pointKeys: t('Move left and right. Watch her. Press OK to take a card.', 'Muévete a los lados. Mírala a ella. Pulsa OK para tomar una carta.'),
+  tookIt: t('The Blackout. She was happy because that was the bad one.', 'El Apagón. Estaba contenta porque esa era la mala.'),
+  notOver: t('It is not over. Now she has to take a card from you.', 'Esto no ha terminado. Ahora ella tiene que tomar una de las tuyas.'),
+  lift: t('Tap a card to lift it. She loves a card that sticks out.', 'Toca una carta para levantarla. Le encantan las cartas que sobresalen.'),
+  counts: t('This one counts. If you lose, she puts out a light.', 'Esta cuenta. Si pierdes, apaga una luz.'),
+  mouth: t('Her mouth is painted on. Her mouth is always ACTING.', 'La boca es pintada. La boca siempre ACTÚA.'),
+  body: t('Her body is REAL tonight: it perks up at the Blackout.', 'Esta noche su cuerpo es REAL: se anima con el Apagón.'),
+  stamp: t('Each part that likes a card leaves its mark on it.', 'Cada parte que quiere una carta le deja su marca.'),
+  last: t('Last two cards. She hides her mouth. Trust her body.', 'Las dos últimas cartas. Se tapa la boca. Fíjate en el cuerpo.'),
+  notes: t('Your notes. Pencil: last hand. Ink: proven in this hand.', 'Tus notas. Lápiz: la mano pasada. Tinta: probado en esta mano.'),
+  parts: t('One part of her body is acting tonight. ACTING means: ignore it.', 'Una parte de su cuerpo actúa esta noche. ACTÚA quiere decir: no le hagas caso.'),
+  less: t('Less light, less acting. 1 to 3 lights: nobody. 4 or 5: one part. 6 or more: two.', 'Con menos luz actúa menos. De 1 a 3 luces: nadie. 4 o 5: una parte. 6 o más: dos.'),
+  light: t('Hold a bulb to give it to her. For this draw, everything she shows is REAL.', 'Mantén pulsado un foco para regalárselo. En este turno, todo lo que muestre es REAL.'),
+  heavy: t('Every time the Blackout comes back to you, one more light is at stake.', 'Cada vez que el Apagón vuelve a tus manos, hay una luz más en juego.'),
+  trick: t('Tricks work once. Tap one to use it.', 'Los trucos sirven una vez. Toca uno para usarlo.'),
+  double: t('Double: one more light at stake, and two rewards if you win.', 'Doble: una luz más en juego y dos premios si ganas.'),
+  hold: t('She rests a finger on a card and asks. HOLD ON or LET GO. Then she decides.', 'Pone un dedo en una carta y pregunta. NO SOLTAR o SOLTAR. Después decide ella.'),
+  paint: t('From tonight her mouth is painted before the deal. It knows nothing.', 'Desde esta noche se pinta la boca antes de repartir. La boca no sabe nada.'),
+  believes: t('She believes whatever you say.', 'Se cree todo lo que digas.'),
+  mean: t('Everything she shows now is REAL.', 'Todo lo que muestra ahora es REAL.'),
+} as const;
+
+export const PART: Record<Part, ReturnType<typeof t>> = { mouth: t('Mouth', 'Boca'), eyes: t('Eyes', 'Ojos'), antennae: t('Antennae', 'Antenas'), wings: t('Wings', 'Alas') };
+export type Named = BulbId | TrickId | RuleId;

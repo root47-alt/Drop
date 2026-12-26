@@ -96,7 +96,7 @@ Take a harmless card that an acting part pushed: 1 dust shakes loose, and she is
 |---|---|
 | Flashlight | See the face of one of her cards. |
 | Photo | "Say cheese!" The parts that stayed quiet speak too. |
-| Sugar water | One acting part stops acting for this hand. You see which. |
+| Sugar water | One acting part stops acting for this hand. You see which. Works only while two parts are acting. |
 | Take-backsies | You just took the Blackout? Put it back in her hand and draw again. |
 | Wool sweater | If you lose this hand, you lose no lights. She is too offended. |
 | Love letter | On her turn she takes the card you lifted, for certain. |

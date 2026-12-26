@@ -17,7 +17,8 @@ describe('a week', () => {
   });
   it('changes exactly one thing between two hands', () => { for (let seed = 1; seed < 80; seed++) { const r = at(3, seed); const a = R.prepareHand(r, false).cfg.acting; r.hand = 1; const h = R.prepareHand(r, false); expect(h.change).toBe('swap'); expect(h.cfg.acting.filter((p) => !a.includes(p)).length).toBe(1); } });
   it('lets every hand come down to two last cards', () => {
-    for (const [n, hands] of R.WEEK.entries()) hands.forEach((_, i) => { const r = at(n || 1); r.night = n; r.hand = i; let s = deal(R.prepareHand(r, false).cfg, 40 + i); let last = 0; const holder = s.you.some((c) => c.sym === 'blackout') ? 'you' : 'lumi';
+    // The practice hand (night 0) is made to end in a win, so it is left out here.
+    for (const [n, hands] of R.WEEK.entries()) if (n) hands.forEach((_, i) => { const r = at(n); r.night = n; r.hand = i; let s = deal(R.prepareHand(r, false).cfg, 40 + i); let last = 0; const holder = s.you.some((c) => c.sym === 'blackout') ? 'you' : 'lumi';
       while (!s.over) { const from = s.turn === 'you' ? s.lumi : s.you; if (isRisky(s)) last = from.length; const safe = from.find((c) => c.sym !== 'blackout')!; if (s.turn === 'you') s = take(s, safe.id).state; else { const x = { ...s, you: s.you.filter((c) => c.id !== safe.id), lumi: s.lumi.filter((c) => c.sym !== safe.sym), turn: 'you' as const }; s = x.you.length && x.lumi.length ? x : { ...x, over: { winner: holder === 'you' ? 'lumi' : 'you' } }; } }
       expect(last, `night ${n} hand ${i + 1}`).toBe(2); });
   });

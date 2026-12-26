@@ -49,7 +49,7 @@ export interface Post {
   exposure: number; saturation: number; tint: RGB; flash: RGB; flashK: number; fade: number; fadeColor: RGB; lids: number; wave: number; zoom: number; zx: number; zy: number;
 }
 export const defaultPost = (): Post => ({
-  bloom: 0.55, bloomAt: 0.62, vignette: 0.5, vignetteColor: [0.03, 0.01, 0.05], grain: 0.05, paper: 0.35, aberration: 0, exposure: 1, saturation: 1,
+  bloom: 0.5, bloomAt: 0.93, vignette: 0.5, vignetteColor: [0.03, 0.01, 0.05], grain: 0.05, paper: 0.35, aberration: 0, exposure: 1, saturation: 1,
   tint: [1, 1, 1], flash: [1, 1, 1], flashK: 0, fade: 0, fadeColor: [0.02, 0.01, 0.03], lids: 0, wave: 0, zoom: 1, zx: W / 2, zy: H / 2,
 });
 
@@ -90,7 +90,7 @@ const PVS = `#version 300 es
 in vec2 aPos; out vec2 vUv; void main(){ vUv = aPos * .5 + .5; gl_Position = vec4(aPos, 0., 1.); }`;
 const DOWN = `#version 300 es
 precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uTex; uniform vec2 uPx; uniform float uAt;
-void main(){ vec3 c = vec3(0.); for (int i = 0; i < 4; i++) { vec2 d = vec2(float(i & 1), float(i >> 1)) * 2. - 1.; vec3 s = texture(uTex, vUv + d * uPx).rgb; if (uAt > 0.) { float l = max(s.r, max(s.g, s.b)); s *= smoothstep(uAt, uAt + .3, l); } c += s; } o = vec4(c * .25, 1.); }`;
+void main(){ vec3 c = vec3(0.); for (int i = 0; i < 4; i++) { vec2 d = vec2(float(i & 1), float(i >> 1)) * 2. - 1.; vec3 s = texture(uTex, vUv + d * uPx).rgb; if (uAt > 0.) { float l = max(s.r, max(s.g, s.b)); s *= smoothstep(uAt, uAt + .06, l); } c += s; } o = vec4(c * .25, 1.); }`;
 const BLUR = `#version 300 es
 precision highp float; in vec2 vUv; out vec4 o; uniform sampler2D uTex; uniform vec2 uPx;
 void main(){ vec3 c = texture(uTex, vUv).rgb * .227; c += (texture(uTex, vUv + uPx * 1.385).rgb + texture(uTex, vUv - uPx * 1.385).rgb) * .316; c += (texture(uTex, vUv + uPx * 3.231).rgb + texture(uTex, vUv - uPx * 3.231).rgb) * .0703; o = vec4(c, 1.); }`;

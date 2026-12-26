@@ -1,0 +1,342 @@
+import { t } from './t.ts';
+import type { Barks, Beat, NightScript } from './types.ts';
+
+/** Middle of hand 2. The player makes her laugh, and the smile comes off. After this she only writes. */
+export const smile: Beat[] = [
+  { tell: t('It has been quiet for three seconds. You can see her counting them.', 'Llevan tres segundos de silencio. Se nota que ella los está contando.') },
+  { ask: [
+    { t: t('Do an impression of her', 'Imitarla'), then: [{ tell: t('You put up two fingers for antennae. "I\'m UNREADABLE," you say.', 'Te pones dos dedos de antenas. "Soy INDESCIFRABLE", dices.') }] },
+    { t: t('Drop a card. Say sorry to it.', 'Tirar una carta y pedirle perdón'), then: [{ tell: t('You drop a card on the floor. You tell it you are sorry, and you mean it.', 'Se te cae una carta. Le pides perdón, y en serio.') }] },
+    { t: t('Pose like in her photos', 'Posar como en sus fotos'), then: [{ tell: t('You hold a card in front of your mouth and look mysterious. She does it in every photo.', 'Te tapas la boca con una carta y pones cara de misterio. Ella lo hace en todas las fotos.') }] },
+  ] },
+  { pose: { eyes: 'closed', mouth: 'laugh', ant: 'twitch', wings: 'flap' }, ms: 900 },
+  { tell: t('She laughs. The real one. It is mostly wings.', 'Se ríe. La risa de verdad. Es casi toda de alas.') },
+  { say: t("Stop! STOP it! I can't keep my face on!", '¡Ya! ¡BASTA! ¡Se me va a caer la cara!'), pose: { eyes: 'closed', mouth: 'laugh', wings: 'flap' } },
+  { tell: t('She wipes her eyes with the back of her hand. Then the rest of her face.', 'Se seca los ojos con el dorso de la mano. Después, el resto de la cara.') },
+  { pose: { eyes: 'happy', mouth: 'none', ant: 'up', wings: 'calm' }, ms: 800 },
+  { say: t('What? Is there something on my FACE?', '¿Qué? ¿Tengo algo en la CARA?') },
+  { tell: t('There is nothing on her face.', 'No tiene nada en la cara.') },
+  { fx: 'silence' }, { fx: 'near' }, { wait: 1400 },
+  { tell: t('The smile is on the back of her hand. It is still smiling.', 'La sonrisa está en el dorso de su mano. Sigue sonriendo.') },
+  { wait: 1200 },
+  { pose: { eyes: 'wide', ant: 'flat', wings: 'fold' }, ms: 1400 },
+  { tell: t('She looks at it. Then she turns the hand over, so that it smiles at the table.', 'La mira. Después voltea la mano, para que le sonría a la mesa.') },
+  { wait: 2200 },
+  { tell: t('You count eleven seconds.', 'Cuentas once segundos.') },
+  { fx: 'toast' },
+  { tell: t('The toast pops up. So do both of you.', 'Salta el pan. Ustedes también.') },
+  { wait: 600 },
+  { write: t('your toast is ready.', 'ya está tu pan.'), pose: { eyes: 'away', ant: 'droop' } },
+  { ask: [
+    { t: t('Do you want to stop?', '¿Quieres parar?'), then: [{ write: t('no. i have good cards.', 'no. tengo buenas cartas.'), pose: { eyes: 'calm', ant: 'calm' } }] },
+    { t: t('Does it hurt?', '¿Te duele?'), then: [{ write: t("no. it's lipstick. it was always lipstick.", 'no. es labial. siempre fue labial.'), pose: { eyes: 'calm', ant: 'calm' } }] },
+    { t: t('Look at your cards for a while', 'Mirar tus cartas un buen rato'), then: [
+      { tell: t('You study your cards. Nobody has ever studied cards like this.', 'Estudias tus cartas. Nadie ha estudiado unas cartas así.') },
+      { write: t('thank you. you can look now.', 'gracias. ya puedes mirar.'), pose: { eyes: 'calm', ant: 'calm' } },
+    ] },
+  ] },
+  { if: { again: true },
+    then: [{ write: t("i'm writing to the company again.", 'voy a escribirle otra vez a la empresa.'), pose: { eyes: 'closed' } }],
+    else: [{ write: t('it said twenty-four hours on the box.', 'la caja decía veinticuatro horas.'), pose: { eyes: 'closed' } }] },
+  { paper: t('She has stopped acting. Every sign she gives is true now.', 'Dejó de actuar. Ahora todas sus señales son verdaderas.') },
+  { fx: 'far' }, { pose: { eyes: 'calm', wings: 'calm' } },
+];
+
+/** After the smile has come off: the rest of hand 2 and all of hand 3. Nothing acts, so there is no "called". */
+export const quiet: Barks = {
+  deal: [
+    { write: t('you can look. i mind a little. look anyway.', 'puedes mirar. me importa un poco. mira igual.'), pose: { eyes: 'away', ant: 'droop', wings: 'fold' } },
+    { write: t("be nice to the bicycle light. it's going home tonight.", 'trata bien a la luz de la bici. hoy vuelve a su casa.'), pose: { eyes: 'calm', ant: 'up' } },
+    { write: t("it's very quiet. i can hear you blink.", 'hay mucho silencio. te oigo parpadear.'), pose: { eyes: 'wide', ant: 'calm' } },
+    { write: t('i used to talk all over this part. listen to the cards.', 'esta parte siempre la tapaba hablando. escucha las cartas.'), pose: { eyes: 'closed', ant: 'up', wings: 'calm' } },
+  ],
+  last: [
+    { write: t("there's nothing to hide back here. i still like it back here.", 'aquí atrás ya no hay nada que esconder. igual me gusta.'), pose: { eyes: 'calm', ant: 'calm' } },
+    { write: t("i'm not nervous. you can check.", 'no estoy nerviosa. puedes revisar.'), pose: { eyes: 'closed', ant: 'calm', wings: 'calm' } },
+    { write: t('you know which one it is. the whole street knows.', 'ya sabes cuál es. toda la calle lo sabe.'), pose: { eyes: 'away', wings: 'open' } },
+    { write: t('two cards. no speech. enjoy it.', 'dos cartas. sin discurso. disfrútalo.'), pose: { eyes: 'sly', wings: 'fold' } },
+  ],
+  youTook: [
+    { write: t("careful. there's a moon in that one.", 'cuidado. esa trae una luna.'), pose: { eyes: 'calm', ant: 'right' } },
+    { write: t('i was pointing at it with everything i have.', 'te la estaba señalando con todo lo que tengo.'), pose: { eyes: 'wide', ant: 'droop', wings: 'droop' } },
+    { write: t('you can give it back if it gets heavy.', 'si te pesa, me la devuelves.'), pose: { eyes: 'calm', ant: 'calm', body: 'lean' } },
+    { write: t('oh. all right. hold it by the edges.', 'ah. bueno. agárrala por los bordes.'), pose: { eyes: 'wide', ant: 'up', wings: 'fold' } },
+  ],
+  youDodged: [
+    { write: t('you could at least make it look difficult.', 'podrías hacer como que te cuesta.'), pose: { eyes: 'away', ant: 'droop' } },
+    { write: t("you looked at me first, then at the card. that's the right way round.", 'primero me miraste a mí y después a la carta. ese es el orden.'), pose: { eyes: 'happy', ant: 'up' } },
+    { write: t('fine. be sensible.', 'bueno. haz lo sensato.'), pose: { eyes: 'closed', wings: 'calm' } },
+    { write: t("one of us is smiling about it. it's the hand.", 'una de las dos está sonriendo. es la mano.'), pose: { eyes: 'calm', ant: 'calm', body: 'back' } },
+  ],
+  sheTook: [
+    { write: t('there you are.', 'ahí estás.'), pose: { eyes: 'calm', ant: 'droop' } },
+    { write: t("i can look at this moon. it's small.", 'esta luna sí la puedo mirar. es chiquita.'), pose: { eyes: 'calm', ant: 'up', body: 'low' } },
+    { write: t('well. somebody has to have it.', 'bueno. alguien la tiene que tener.'), pose: { eyes: 'closed', wings: 'fold' } },
+  ],
+  sheDodged: [
+    { write: t('i still like it when they match.', 'todavía me gusta cuando hacen pareja.'), pose: { eyes: 'happy', wings: 'open' } },
+    { write: t("you always look at the one you're worried about. don't fix it.", 'siempre miras la que te preocupa. no lo corrijas.'), pose: { eyes: 'calm', ant: 'up' } },
+    { write: t('you let go very politely.', 'la soltaste con mucha educación.'), pose: { eyes: 'sly', ant: 'calm' } },
+  ],
+  won: [
+    { write: t('you win. no comment.', 'ganaste. sin comentarios.'), pose: { eyes: 'calm', ant: 'calm' } },
+    { write: t('look closely. this is me smiling.', 'fíjate bien. así sonrío yo.'), pose: { eyes: 'calm', ant: 'up', wings: 'open' } },
+    { write: t("well played. i can only say it when it's true now.", 'bien jugado. ahora solo puedo decirlo si es cierto.'), pose: { eyes: 'closed', wings: 'calm' } },
+  ],
+  lost: [
+    { write: t("my hand says it's thirsty. i'm fine.", 'mi mano dice que tiene sed. yo estoy bien.'), pose: { eyes: 'away', ant: 'right' } },
+    { write: t("you lose. you've still got toast. i'd call that even.", 'perdiste. pero tienes pan. para mí es empate.'), pose: { eyes: 'calm', ant: 'up' } },
+    { write: t('you lose very nicely.', 'pierdes con mucho estilo.'), pose: { eyes: 'happy', ant: 'calm' } },
+    { write: t('i usually cheer here. you can imagine it.', 'aquí suelo gritar. imagínatelo.'), pose: { eyes: 'closed', wings: 'fold' } },
+  ],
+  fed: [
+    { write: t("that's better. i don't know why that's better.", 'así está mejor. no sé por qué está mejor.'), pose: { eyes: 'away', ant: 'up', wings: 'open' } },
+    { write: t("you didn't have to. i was already telling the truth.", 'no hacía falta. ya estaba diciendo la verdad.'), pose: { eyes: 'calm', ant: 'calm' } },
+  ],
+  thrice: [
+    { write: t("you're being careful with me. take the card.", 'me estás cuidando. toma la carta.'), pose: { eyes: 'calm', ant: 'calm', body: 'lean' } },
+    { write: t("go on. it won't come off on you.", 'anda. no mancha.'), pose: { eyes: 'sly', ant: 'up' } },
+  ],
+  asks: [
+    { write: t('can i have this one?', '¿me das esta?'), pose: { eyes: 'calm', ant: 'up' } },
+    { write: t('this one? you can say no.', '¿esta? puedes decir que no.'), pose: { eyes: 'calm', ant: 'calm', wings: 'fold' } },
+    { write: t("i'm asking. last night i said i wasn't. i was.", 'estoy preguntando. anoche dije que no, y sí.'), pose: { eyes: 'away', ant: 'droop' } },
+    { write: t("hold on to it if you like. i won't pull.", 'quédatela si quieres. no te la voy a arrancar.'), pose: { eyes: 'wide', wings: 'calm' } },
+  ],
+};
+
+/** Last hand: the player saw where the Blackout was and took it all the same. */
+export const noticed: Beat[] = [
+  { pose: { eyes: 'wide', ant: 'up', wings: 'calm' }, ms: 1200 },
+  { write: t('you saw. you took it anyway.', 'la viste. la tomaste igual.') },
+  { do: { trust: 1, flag: 'noticed' } },
+  { tell: t('Both antennae go up. One of them comes down again, to think.', 'Se le levantan las dos antenas. Una vuelve a bajar, para pensar.') },
+  { write: t('why?', '¿por qué?') },
+  { ask: [
+    { t: t('Someone has to hold it.', 'Alguien la tiene que tener.'), then: [{ write: t("people don't usually say that. they usually say ha.", 'la gente no suele decir eso. suele decir ja.'), pose: { eyes: 'calm', ant: 'up' } }] },
+    { t: t('My hand slipped.', 'Se me fue la mano.'), then: [{ write: t("no it didn't.", 'no se te fue nada.'), pose: { eyes: 'sly', ant: 'calm' } }] },
+    { t: t("It's a nice picture.", 'Es un lindo dibujo.'), then: [{ write: t('it is. hardly anyone looks.', 'sí. casi nadie lo mira.'), pose: { eyes: 'happy', ant: 'calm' } }] },
+  ] },
+];
+
+const toast: Beat[] = [
+  { tell: t('The toast has gone cold. It has been a long hand for everybody.', 'El pan se enfrió. Fue una mano larga para todo el mundo.') },
+  { tell: t('She does not ask you to describe it.', 'Ella no te pide que lo describas.') },
+  { ask: [
+    { t: t('Start at the edges', 'Empezar por los bordes'), do: { att: 1 }, then: [
+      { tell: t('You tell her about the crust and work your way in. She closes her eyes at the butter.', 'Le cuentas la corteza y vas hacia adentro. Al llegar a la mantequilla, ella cierra los ojos.') },
+      { write: t('that was a good one.', 'ese estuvo bueno.'), pose: { eyes: 'closed', ant: 'up', wings: 'open' } },
+    ] },
+    { t: t('Hide the plate', 'Esconder el plato'), then: [
+      { write: t('put it back. i was looking at that.', 'ponlo donde estaba. lo estaba mirando.'), pose: { eyes: 'cross', ant: 'up' } },
+      { tell: t('You put it back. You start at the edges.', 'Lo pones donde estaba. Empiezas por los bordes.') },
+      { pose: { eyes: 'closed', ant: 'calm' }, ms: 600 },
+    ] },
+  ] },
+];
+
+export const night6: NightScript = {
+  id: 6,
+  title: t('The smile', 'La sonrisa'),
+  clock: '3:04',
+  // Body 'gone' with open eyes: she is outside, looking in.
+  enter: [
+    { pose: { body: 'gone', eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'open' } },
+    { tell: t('3:04. No tap. She is standing outside, very straight, like someone who has come to read the meter.', 'Las 3:04. Nadie toca. Está de pie afuera, muy derecha, como quien viene a leer el medidor de la luz.') },
+    { tell: t('She is waiting for you to open. She is not very good at it.', 'Está esperando a que le abras. No le sale muy bien.') },
+    { ask: [
+      { t: t('Open the window', 'Abrir la ventana'), then: [{ tell: t('You open it. She looks amazed that you live here.', 'La abres. Pone cara de sorpresa, como si no supiera que vives aquí.') }] },
+      { t: t('Tap on the glass from your side', 'Tocar el vidrio desde adentro'), then: [
+        { fx: 'tap' }, { say: t('Who IS it?', '¿QUIÉN es?'), pose: { eyes: 'wide', mouth: 'open', ant: 'twitch' } },
+        { tell: t('You open the window. It is you.', 'Abres la ventana. Eres tú.') },
+      ] },
+      { t: t('Wait and see', 'Esperar a ver qué hace'), then: [
+        { pose: { body: 'gone' }, ms: 900 }, { pose: { body: 'gone', eyes: 'away', ant: 'calm' }, ms: 600 },
+        { tell: t('She flies off and arrives again, more casually. You open before she can do it a third time.', 'Se va volando y vuelve a llegar, con más naturalidad. Abres antes de que haya una tercera vez.') },
+      ] },
+    ] },
+    { fx: 'window' }, { fx: 'wind' },
+    { pose: { body: 'sit', eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'flap' }, ms: 300 },
+    { say: t("Hi! Hello! Good EVENING! I couldn't decide!", '¡Hola! ¡Qué tal! ¡Buenas NOCHES! ¡No me pude decidir!'), pose: { body: 'lean', wings: 'open' } },
+    { tell: t('Every part of her is smiling. It looks like a lot of work.', 'Le sonríe todo el cuerpo. Se ve que da mucho trabajo.') },
+    { say: t('New lipstick! TWENTY-FOUR hours! It says so on the box!', '¡Labial nuevo! ¡VEINTICUATRO horas! ¡Lo dice la caja!'), pose: { eyes: 'wide', mouth: 'laugh', wings: 'flap' } },
+    { fx: 'click' },
+    { tell: t('She holds out a red bicycle light. Some of the bicycle is still attached.', 'Te ofrece una luz roja de bicicleta. Todavía trae un pedazo de bicicleta.') },
+    { say: t('For you! I FOUND it! It was parked.', '¡Para ti! ¡Me la ENCONTRÉ! Estaba estacionada.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'open' } },
+    { say: t('Also, there was no last night. I CHECKED.', 'Y anoche no existió. Ya REVISÉ.'), pose: { eyes: 'away', mouth: 'smile', ant: 'up' } },
+    { ask: [
+      { t: t("I didn't say anything.", 'Yo no dije nada.'), then: [{ say: t('GOOD! Keep not saying it!', '¡BIEN! ¡Sigue sin decirlo!'), pose: { eyes: 'happy', mouth: 'grin', ant: 'twitch', wings: 'flap' } }] },
+      { t: t('You were telling me something.', 'Me estabas contando algo.'), do: { trust: 1 }, then: [{ say: t('Me? I hardly ever TALK.', '¿Yo? Si yo casi no HABLO.'), pose: { eyes: 'wide', mouth: 'laugh', ant: 'up' } }] },
+      { t: t("You don't have to do all this.", 'No hace falta que hagas todo esto.'), do: { att: 1 }, then: [{ say: t('All WHAT? This is my resting face.', '¿Todo QUÉ? Esta es mi cara de descanso.'), pose: { eyes: 'wide', mouth: 'grin', ant: 'up', wings: 'flap' } }] },
+    ] },
+    { say: t('CARDS! Quick! Before it gets quiet!', '¡CARTAS! ¡Rápido! ¡Antes de que haya silencio!'), pose: { eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'open' } },
+  ],
+  enterAgain: [
+    { pose: { body: 'gone', eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'open' } },
+    { tell: t('3:04. She is outside, very straight. This time there is more bicycle.', 'Las 3:04. Está afuera, muy derecha. Esta vez hay más bicicleta.') },
+    { fx: 'window' }, { fx: 'wind' }, { pose: { body: 'sit', wings: 'flap' }, ms: 300 },
+    { say: t('SAME lipstick! I wrote to the company! Twenty-four hours! They swore!', '¡El MISMO labial! ¡Le escribí a la empresa! ¡Veinticuatro horas! ¡Lo juraron!'), pose: { body: 'lean', wings: 'open' } },
+    { tell: t('Every part of her is smiling. One antenna keeps an eye on the back of her hand.', 'Le sonríe todo el cuerpo. Una antena no le quita el ojo al dorso de su mano.') },
+    { say: t('And there was STILL no last night! I checked twice!', '¡Y anoche SIGUE sin existir! ¡Ya revisé dos veces!'), pose: { eyes: 'away', mouth: 'smile', ant: 'up' } },
+    { say: t("I remember how tonight goes. It WON'T.", 'Me acuerdo de lo que pasa hoy. Hoy NO pasa.'), pose: { eyes: 'wide', mouth: 'grin', ant: 'twitch', wings: 'open' } },
+  ],
+  before: [null, [
+    { say: t("TOAST! I'm making you toast! I already had mine. SEVEN slices!", '¡PAN TOSTADO! ¡Te hago uno! Yo ya comí. ¡SIETE rebanadas!'), pose: { body: 'lean', eyes: 'happy', mouth: 'grin', ant: 'droop', wings: 'flap' } },
+    { fx: 'click' },
+    { tell: t('She leans over the toaster to see if it is done. Her whole face turns orange.', 'Se asoma a la tostadora para ver si ya está. Se le pone toda la cara anaranjada.') },
+    { say: t('Heating. Two beds. Is this a HOTEL?', 'Calefacción. Dos camas. ¿Esto es un HOTEL?'), pose: { eyes: 'wide', mouth: 'open', ant: 'up', wings: 'calm' } },
+    { tell: t('You have to say her name twice before she looks up.', 'Tienes que decir su nombre dos veces para que levante la vista.') },
+    { say: t('Cards! Yes! Where were we? WHO were we?', '¡Cartas! ¡Sí! ¿En qué íbamos? ¿QUIÉNES éramos?'), pose: { body: 'sit', eyes: 'happy', mouth: 'laugh', ant: 'twitch', wings: 'flap' } },
+  ], [
+    { pose: { body: 'sit', eyes: 'calm', mouth: 'none', ant: 'calm', wings: 'calm' }, ms: 400 },
+    { tell: t('The bicycle light goes on blinking. Nobody has told it.', 'La luz de la bicicleta sigue parpadeando. Nadie le ha avisado.') },
+    { if: { again: true }, then: [
+      { write: t('some corrections. the list is getting shorter.', 'unas correcciones. la lista va bajando.'), pose: { eyes: 'calm', ant: 'calm' } },
+      { write: t("it's mostly bicycle.", 'casi todo es bicicleta.') },
+    ], else: [
+      { write: t('some corrections.', 'unas correcciones.'), pose: { eyes: 'calm', ant: 'calm' } },
+      { write: t('the bicycle light was stolen. so was the string of lights.', 'la luz de la bicicleta es robada. la tira de luces también.') },
+      { write: t('leaves are not money.', 'las hojas de árbol no son dinero.'), pose: { eyes: 'away' } },
+      { write: t('i have nothing against the fridge.', 'no tengo nada contra el refrigerador.') },
+    ] },
+    { write: t('there was a last night.', 'anoche sí existió.'), pose: { eyes: 'calm', ant: 'droop' } },
+    { wait: 900 },
+    { if: { flag: 'liedByCandle' }, then: [
+      { write: t('anything from your side?', '¿algo de tu parte?'), pose: { ant: 'calm' } },
+      { ask: [
+        { t: t('I lied about the card.', 'Te mentí con la carta.'), do: { trust: 1 }, then: [{ write: t('i know. i was holding it.', 'ya sé. la tenía yo.'), pose: { eyes: 'happy', ant: 'up' } }] },
+        { t: t('No corrections.', 'Ninguna corrección.'), then: [
+          { write: t('ok.', 'ok.'), pose: { eyes: 'calm' } },
+          { tell: t('One antenna stays up a little longer than the other.', 'Una antena se queda arriba un poco más que la otra.') },
+        ] },
+      ] },
+    ], else: [{ write: t('none from you. not for last night, anyway.', 'de tu parte, ninguna. al menos de anoche.'), pose: { eyes: 'calm', ant: 'up' } }] },
+    { tell: t('She puts two fingers where the smile was.', 'Se pone dos dedos donde estaba la sonrisa.') },
+    { write: t('i used to have one.', 'antes tenía una.'), pose: { eyes: 'away', ant: 'calm' } },
+    { write: t('i went to bed with a mouth and woke up with wings.', 'me dormí con boca y desperté con alas.') },
+    { write: t("nobody tells you it's a trade.", 'nadie te avisa que es un trueque.') },
+    { if: { wingsAtMost: 2 },
+      then: [{ write: t('they were very good wings. from the left they still are.', 'eran muy buenas alas. del lado izquierdo todavía lo son.'), pose: { eyes: 'calm', wings: 'open' } }],
+      else: [{ write: t("they're very good wings, though.", 'eso sí, son muy buenas alas.'), pose: { eyes: 'happy', wings: 'open' } }] },
+    { write: t("no mouth, so i can't refill. what i have is what i have.", 'sin boca no puedo recargar. lo que tengo es lo que tengo.'), pose: { eyes: 'calm', wings: 'calm' } },
+    { write: t("i spent some of it on a landlord. i'd like that part back.", 'gasté una parte en un casero. esa sí me gustaría recuperarla.'), pose: { eyes: 'closed' } },
+    { write: t('anyway. cards. no bets.', 'en fin. cartas. sin apuestas.'), pose: { eyes: 'calm', ant: 'up' } },
+  ]],
+  won: [null, toast, null],
+  // Night 1 said: "The light goes out. The kiss stays on the glass." True for any number of lights, also none (sweater).
+  lost: [null, [
+    { pose: { body: 'lean', eyes: 'wide', ant: 'right' }, ms: 300 },
+    { tell: t('Out of habit, she leaned in to kiss the bulbs. With what?', 'Por costumbre, se inclinó a besar los focos. ¿Con qué?') },
+    { tell: t('There is no kiss on the glass. You both look for it.', 'En el vidrio no hay ningún beso. Igual lo buscan.') },
+    { pose: { body: 'sit', eyes: 'calm', ant: 'droop' }, ms: 300 },
+    ...toast,
+  ], null],
+  leave: [
+    { fx: 'page' },
+    { tell: t('She takes a folded page out of her sleeve. Your moth guide is missing one just like it.', 'Se saca de la manga una hoja doblada. A tu guía de polillas le falta una igualita.') },
+    { tell: t('It says: "Luna moth. Adults have no mouth. They live for about a week."', 'Dice: "Polilla luna. Los adultos no tienen boca. Viven más o menos una semana."') },
+    { wait: 900 },
+    { write: t("that's my cousin in the photo. it's not her best side.", 'la de la foto es mi prima. no es su mejor perfil.'), pose: { eyes: 'away', ant: 'calm' } },
+    { tell: t('You count on your fingers. She lets you get to six. Then she taps the margin.', 'Cuentas con los dedos. Te deja llegar a seis. Después toca el margen de la hoja.') },
+    { write: t('they counted the ones under lamps. nobody counted the ones who left.', 'contaron a las que estaban bajo las lámparas. nadie contó a las que se fueron.'), pose: { eyes: 'calm', ant: 'up' } },
+    { wait: 1200 },
+    { write: t('we keep our backs to the sky so we know which way is up.', 'volamos de espaldas al cielo. así sabemos dónde es arriba.'), pose: { ant: 'calm' } },
+    { tell: t('You look up at the string of lights.', 'Miras hacia arriba, a la tira de luces.') },
+    { write: t('you and i hung one in your bedroom.', 'tú y yo colgamos uno en tu cuarto.') },
+    { wait: 900 },
+    { write: t("it's a nice sky. it's a bit low.", 'es un lindo cielo. está un poco bajo.'), pose: { eyes: 'closed', wings: 'open' } },
+    { fx: 'window' }, { pose: { body: 'turn', eyes: 'calm', ant: 'right', wings: 'calm' }, ms: 400 },
+    { tell: t('She picks up the bicycle light. On the sill she stops.', 'Toma la luz de la bicicleta. En la ventana se detiene.') },
+    { write: t("there's one more correction. i can't finish it.", 'falta una corrección. no me sale.'), pose: { eyes: 'away', ant: 'droop', wings: 'calm' } },
+    { wait: 900 },
+    { write: t("if i don't have a mouth, what have i been doing to your lights?", 'si no tengo boca, ¿qué les he estado haciendo a tus luces?'), pose: { body: 'sit', eyes: 'calm', ant: 'calm' } },
+    { wait: 2600 },
+    { tell: t('She does not wait for an answer. You do not have one.', 'No espera la respuesta. Tú tampoco la tienes.') },
+    { pose: { body: 'gone' }, ms: 900 },
+    { tell: t('Down in the street a small red light finds its bicycle. Somebody switches it off.', 'Abajo, en la calle, una lucecita roja encuentra su bicicleta. Alguien la apaga.') },
+    { tell: t('You start putting out your own lights, one by one.', 'Empiezas a apagar tus luces, una por una.') },
+    { fx: 'bulb' }, { fx: 'bulb' }, { fx: 'bulb' }, { fx: 'bulb' }, { fx: 'bulb' }, // only for the eyes: tomorrow they are all back
+    { tell: t('You get as far as the last.', 'Llegas hasta la última.') },
+    { ask: [
+      { t: t('Put out the last one', 'Apagar la última'), then: [{ tell: t('A quarter turn would do it. Your hand does not do it.', 'Basta un cuarto de vuelta. Tu mano no lo hace.') }] },
+      { t: t('Leave it on', 'Dejarla encendida'), then: [{ tell: t('You leave it on. It is not for her.', 'La dejas encendida. No es por ella.') }] },
+    ] },
+  ],
+  leaveAgain: [
+    { fx: 'page' },
+    { tell: t('She gives you the page again. The folds have gone soft.', 'Te da la hoja otra vez. Los dobleces ya están gastados.') },
+    { write: t('still my cousin. still not her best side.', 'sigue siendo mi prima. sigue sin ser su mejor perfil.'), pose: { eyes: 'away', ant: 'calm' } },
+    { tell: t('You both look up at the lights. Neither of you writes anything.', 'Miran las luces al mismo tiempo. Nadie escribe nada.') },
+    { write: t('i know how it ends now. i still want to see what you pick.', 'ya sé cómo termina. igual quiero ver qué eliges.'), pose: { body: 'turn', eyes: 'calm', ant: 'right' } },
+    { fx: 'window' }, { pose: { body: 'gone' }, ms: 900 },
+    { tell: t('Down in the street somebody puts a bicycle back together. It takes until dawn.', 'Abajo, en la calle, alguien vuelve a armar una bicicleta. Tarda hasta el amanecer.') },
+    { tell: t('You put your hand on the last bulb. It is steadier than last week. The bulb stays on.', 'Pones la mano en el último foco. Tiembla menos que la semana pasada. El foco sigue encendido.') },
+  ],
+  /** Hand 1 and the start of hand 2: everything about her is acting, at double speed. */
+  barks: {
+    deal: [
+      { say: t('No PAUSES tonight! Pauses are where people think!', '¡Hoy sin PAUSAS! ¡En las pausas la gente piensa!'), pose: { eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'flap' } },
+      { say: t("I'm being completely NORMAL tonight. I practised.", 'Hoy estoy completamente NORMAL. Lo practiqué.'), pose: { eyes: 'wide', mouth: 'smile', ant: 'twitch', wings: 'open' } },
+      { say: t("Look how fast I deal! I can't feel my HANDS!", '¡Mira qué rápido reparto! ¡No siento las MANOS!'), pose: { eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'flap' } },
+      { say: t("Ready? I'm ready! I've been ready on your ROOF since sunset!", '¿Empezamos? ¡Yo ya! ¡Llevo lista en tu TECHO desde el atardecer!'), pose: { eyes: 'happy', mouth: 'grin', ant: 'up', body: 'lean' } },
+    ],
+    last: [
+      { say: t("I'm smiling behind these. Take my WORD for it.", 'Aquí atrás estoy sonriendo. Tienes mi PALABRA.'), pose: { eyes: 'wide', ant: 'up', wings: 'open' } },
+      { say: t('Quick! If it goes quiet I start MEANING things!', '¡Rápido! ¡Si hay silencio empiezo a hablar en SERIO!'), pose: { eyes: 'away', ant: 'twitch', wings: 'flap' } },
+      { say: t("Two cards! I'm so relaxed I'm VIBRATING!", '¡Dos cartas! ¡De tan tranquila, VIBRO!'), pose: { eyes: 'happy', ant: 'twitch', wings: 'flap' } },
+      { say: t("That's the CANDLE look. Put it away.", 'Esa es la mirada de la VELA. Guárdala.'), pose: { eyes: 'away', ant: 'up', wings: 'fold' } },
+    ],
+    youTook: [
+      { say: t('YES! I mean no! I mean poor YOU! Yes!', '¡SÍ! ¡Digo, no! ¡Digo, pobre de TI! ¡Sí!'), pose: { eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'open' } },
+      { say: t("I'm devastated for you. Look at my DEVASTATED wings.", 'Me parte el alma. Mira mis alas, DESTROZADAS.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'flap' } },
+      { say: t("Two presents in one NIGHT! I'm spoiling you!", '¡Dos regalos en una NOCHE! ¡Te estoy malacostumbrando!'), pose: { eyes: 'sly', mouth: 'smile', ant: 'up', body: 'lean' } },
+      { say: t('Cheer up! The bicycle light is WINKING at you!', '¡Arriba ese ánimo! ¡La luz de la bici te guiña el OJO!'), pose: { eyes: 'wide', mouth: 'grin', ant: 'twitch', wings: 'open' } },
+    ],
+    youDodged: [
+      { say: t("Nervous? That's DEW. I was outside.", '¿Nervios? Es ROCÍO. Estuve afuera.'), pose: { eyes: 'wide', mouth: 'wobble', ant: 'twitch' } },
+      { say: t('Keep it! I have better ones at HOME!', '¡Quédatela! ¡En mi CASA tengo mejores!'), pose: { eyes: 'away', mouth: 'grin', ant: 'droop' } },
+      { say: t('Nothing bothers me! Ask me what bothers me! NOTHING!', '¡A mí nada me molesta! ¡Pregúntame qué me molesta! ¡NADA!'), pose: { eyes: 'cross', mouth: 'laugh', ant: 'flat', wings: 'fold' } },
+      { say: t('That was a TEST! You passed! I hate tests!', '¡Era una PRUEBA! ¡La pasaste! ¡Odio las pruebas!'), pose: { eyes: 'closed', mouth: 'smile', wings: 'fold' } },
+    ],
+    called: [
+      { say: t('You caught ONE of us. The others are furious.', 'Atrapaste a UNA de nosotras. Las demás están furiosas.'), pose: { eyes: 'cross', mouth: 'wobble', ant: 'flat', wings: 'flap' } },
+      { say: t("I'm not overdoing it! THIS is overdoing it!", '¡No estoy exagerando! ¡ESTO es exagerar!'), pose: { eyes: 'wide', mouth: 'laugh', ant: 'twitch', wings: 'flap' } },
+      { say: t("That part is new. It's still in TRAINING.", 'Esa parte es nueva. Sigue en ENTRENAMIENTO.'), pose: { eyes: 'away', mouth: 'smirk', wings: 'fold' } },
+    ],
+    sheTook: [
+      { say: t('I MEANT that! I mean everything! All the time!', '¡Fue a PROPÓSITO! ¡Todo es a propósito! ¡Siempre!'), pose: { eyes: 'wide', mouth: 'grin', ant: 'droop' } },
+      { say: t('Perfect. It goes with my other good DECISIONS.', 'Perfecto. Va con mis otras buenas DECISIONES.'), pose: { eyes: 'away', mouth: 'smile', wings: 'droop' } },
+      { say: t("One more for my COLLECTION! It's the same one!", '¡Otra para mi COLECCIÓN! ¡Es la misma!'), pose: { eyes: 'closed', mouth: 'smirk', ant: 'flat' } },
+    ],
+    sheDodged: [
+      { say: t("Effortless! I'm EXHAUSTED!", '¡Sin esfuerzo! ¡Estoy AGOTADA!'), pose: { eyes: 'happy', mouth: 'laugh', ant: 'droop', wings: 'flap' } },
+      { say: t('Did you see that? DESCRIBE it. Slowly.', '¿Viste eso? DESCRÍBELO. Despacio.'), pose: { eyes: 'wide', mouth: 'open', ant: 'up', body: 'lean' } },
+      { say: t("I'd take a bow, but something might come OFF.", 'Haría una reverencia, pero se me puede CAER algo.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'open' } },
+    ],
+    won: [
+      { say: t('Winning looks good on you. Now give it BACK.', 'Ganar te queda bien. Ahora DEVUÉLVELO.'), pose: { eyes: 'sly', mouth: 'grin', ant: 'flat', wings: 'fold' } },
+      { say: t("I'm clapping on the INSIDE. It's very loud in here.", 'Estoy aplaudiendo por DENTRO. Aquí hay mucho ruido.'), pose: { eyes: 'closed', mouth: 'smile', ant: 'twitch', wings: 'fold' } },
+      { say: t('You won? When? I was busy being FINE.', '¿Ganaste? ¿Cuándo? Yo estaba ocupada estando BIEN.'), pose: { eyes: 'away', mouth: 'grin', ant: 'droop' } },
+    ],
+    lost: [
+      { say: t("Delicious! Don't ask me to DESCRIBE it!", '¡Deliciosa! ¡No me pidas que te la DESCRIBA!'), pose: { eyes: 'wide', mouth: 'grin', ant: 'right', wings: 'open' } },
+      { say: t("So THIRSTY! Look how much I'm enjoying this!", '¡Qué SED! ¡Mira cómo lo disfruto!'), pose: { eyes: 'away', mouth: 'laugh', ant: 'right', wings: 'droop' } },
+      { say: t("YUM! That's what people say, isn't it? YUM!", '¡ÑAM! Así dice la gente, ¿no? ¡ÑAM!'), pose: { eyes: 'wide', mouth: 'open', ant: 'right', body: 'lean' } },
+      { say: t('Come here, gorgeous. Not YOU, lampy. Well.', 'Ven acá, preciosa. TÚ no, lamparita. Bueno.'), pose: { eyes: 'sly', mouth: 'smile', ant: 'right', body: 'lean' } },
+    ],
+    fed: [
+      { write: t('sorry about the noise. that was me.', 'perdón por el ruido. era yo.'), pose: { eyes: 'calm', mouth: 'flat', ant: 'calm', wings: 'calm' } },
+      { write: t('thank you. i was stuck on high.', 'gracias. me había trabado en el máximo.'), pose: { eyes: 'closed', mouth: 'flat', ant: 'droop', wings: 'calm' } },
+    ],
+    thrice: [
+      { say: t("When's the WEDDING? I'm giving you a TOASTER!", '¿Para cuándo la BODA? ¡Les regalo una TOSTADORA!'), pose: { eyes: 'cross', mouth: 'grin', ant: 'flat', wings: 'flap' } },
+      { say: t('The OTHER cards can see you, you know!', '¡Las OTRAS cartas te están viendo, eh!'), pose: { eyes: 'wide', mouth: 'laugh', ant: 'twitch', wings: 'open' } },
+    ],
+    asks: [
+      { say: t("Blink if it's bad. TWICE if you're proud of me.", 'Parpadea si es mala. DOS veces si soy tu orgullo.'), pose: { eyes: 'wide', mouth: 'grin', ant: 'up', body: 'lean' } },
+      { say: t("Is it th... NO. We don't ask like that any more.", '¿Es...? NO. Ya no preguntamos así.'), pose: { eyes: 'away', mouth: 'wobble', ant: 'droop' } },
+      { say: t("I'm just TOUCHING it. People touch cards. It's normal.", 'Solo la estoy TOCANDO. La gente toca cartas. Es normal.'), pose: { eyes: 'happy', mouth: 'smile', ant: 'twitch', wings: 'flap' } },
+      { say: t("Hold on or let go! I'm no good at BETWEEN!", '¡O la agarras o la sueltas! ¡Lo de en MEDIO no se me da!'), pose: { eyes: 'wide', mouth: 'open', ant: 'up', wings: 'flap' } },
+    ],
+  },
+};

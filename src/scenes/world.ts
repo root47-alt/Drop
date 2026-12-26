@@ -1,0 +1,169 @@
+import { CH, CW, type CardArt } from '../art/cards.ts';
+import { stroke, shape, type P3 } from '../art/brush.ts';
+import { Lumi, MID } from '../art/lumi.ts';
+import { Spring, clamp, damp, lerp, smooth } from '../engine/ease.ts';
+import { apply, invert, mul, place, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
+import { H, W, type Pt } from '../engine/stage.ts';
+import type { BulbId } from '../content/types.ts';
+import type { Card, Sym } from '../game/duel.ts';
+import type { Bulb } from '../game/run.ts';
+import type { Part } from '../game/talk.ts';
+
+/** Sockets in the order they fill up: your own lamp first, then pairs left and right, hugging her like a mirror frame. */
+export const SOCKETS: readonly [number, number][] = [[606, 62], [1314, 62], [468, 138], [1452, 138], [378, 262], [1542, 262], [344, 402], [1576, 402]];
+/** How big she stands in the room. */
+const SIZE = 1.16;
+const LEVEL = [0, 0.56, 0.66, 0.75, 0.82, 0.88, 0.93, 0.97, 1];
+const GLOW: Record<BulbId, RGB> = { warm: [1, 0.66, 0.28], rose: [1, 0.36, 0.6], mint: [0.45, 1, 0.68], violet: [0.62, 0.45, 1], night: [0.35, 0.6, 1], gold: [1, 0.74, 0.1], moon: [0.8, 0.86, 1] };
+const PINK: RGB = [1, 0.3, 0.62], BLUE: RGB = [0.45, 0.6, 1];
+const mixc = (a: RGB, b: RGB, t: number): RGB => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+
+export type Zone = 'lumi' | 'fly' | 'you' | 'pile';
+export interface Mark { part: Part; k: Spring; wrong: boolean }
+export class CardView {
+  x = new Spring(W / 2, W / 2, 190, 0.78); y = new Spring(-200, -200, 190, 0.78); r = new Spring(0, 0, 170, 0.7); s = new Spring(1, 1, 230, 0.62);
+  /** 0 back, 1 face. */ flip = new Spring(0, 0, 150, 0.85);
+  zone: Zone = 'fly'; alpha = 1; hot = 0; hotNow = 0; marks: Mark[] = []; bow = false; z = 0; shake = 0; dim = 0; /** You have looked at it: its face stays pinned to the back. */ seen = false;
+  constructor(readonly id: number, readonly sym: Sym) {}
+  to(x: number, y: number, r = 0, s = 1): this { this.x.to = x; this.y.to = y; this.r.to = r; this.s.to = s; return this; }
+  jump(x: number, y: number, r = 0, s = 1): this { this.x.snap(x); this.y.snap(y); this.r.snap(r); this.s.snap(s); return this; }
+  step(dt: number): void { this.x.step(dt); this.y.step(dt); this.r.step(dt); this.s.step(dt); this.flip.step(dt); this.hotNow = damp(this.hotNow, this.hot, 0.05, dt); for (const m of this.marks) m.k.step(dt); this.shake = Math.max(0, this.shake - dt); }
+}
+class BulbView { glow = new Spring(0, 0, 160, 0.55); swing = new Spring(0, 0, 40, 0.16); there = 0; on = false; kind: BulbId = 'warm'; kissed = false; stake = 0; stakeNow = 0; hold = 0; flick = 0; hot = 0; hotNow = 0 }
+interface Bit { t: Tex; x: number; y: number; vx: number; vy: number; g: number; r: number; vr: number; s: number; life: number; max: number; c: RGB; add: boolean; sway: number }
+
+export interface WorldTex { night: Tex; noon: Tex; /** The window frame with the glass cut out: things outside are drawn behind it. */ window: Tex | null; table: Tex | null; tableNoon: Tex | null }
+/** Where the window frame sits in the room picture (2304 x 1317). */
+const PANE = { x: 566, y: 69, w: 2304, h: 1317 };
+export type Sky = 'night' | 'noon';
+
+/** The bedroom, the lights, Lumi, the table and every card. It has no rules: scenes tell it what to show. */
+export class World {
+  readonly lumi: Lumi; readonly cards = new Map<number, CardView>(); readonly bulbs = SOCKETS.map(() => new BulbView());
+  cam = { x: new Spring(0, 0, 46, 0.95), y: new Spring(0, 0, 46, 0.95), z: new Spring(1, 1, 46, 0.95) }; private quake = 0; shakeOk = true;
+  /** 0..1: candle on the table, daylight, held breath, curtain of black in front of the room only. */
+  candle = 0; private candleNow = 0; noon = 0; private noonNow = 0; hush = 0; private hushNow = 0; /** Light from outside, for the hour before dawn. */ dawn = 0; private dawnNow = 0;
+  /** She is not in the room. With `peek` her eyes shine behind the window. */ outside = false; peek = false; windowOpen = false; black = false;
+  lit = 0; t = 0; private bits: Bit[] = []; private shadeTex: Tex; private cable: Tex; private table: Tex; private motes: { x: number; y: number; z: number; p: number }[] = Array.from({ length: 26 }, (_, i) => ({ x: (i * 397) % W, y: (i * 263) % 900, z: 0.4 + ((i * 7) % 10) / 14, p: i * 1.7 }));
+  /** 1 while she hides behind her last two cards. */ ritual = 0; showBulbs = 1; showTable = 1; private tableNow = 1; private bulbsNow = 1; readonly you: number[] = []; readonly hers: number[] = []; selected = -1; liftedYou = -1; hoverYou = -1; private drift = { x: 0, y: 0 }; private handLift = [0, 0];
+  /** Where her finger rests on your cards, or null. */ finger: { x: number; y: number } | null = null; private fingerNow = { x: W / 2, y: 500, a: 0 };
+  /** While someone holds a bulb. */ holding = -1;
+
+  constructor(readonly g: Gfx, readonly art: CardArt, readonly tex: WorldTex, lumi: Lumi) { this.lumi = lumi; this.shadeTex = g.tex(lampShade(), true); this.cable = g.tex(cable(), true); this.table = tex.table ?? g.tex(tableTop(), true); }
+
+  // ------------------------------------------------------------ camera
+  view(par = 1): Mat { const z = 1 + (this.cam.z.x - 1) * par, q = this.shakeOk ? this.quake : 0; const sx = q * Math.sin(this.t * 61) * 13, sy = q * Math.cos(this.t * 53) * 11; return place(W / 2 - this.cam.x.x * par + sx, H / 2 - this.cam.y.x * par + sy, 0, z, z, W / 2, H / 2); }
+  /** Moves the camera: x, y in stage pixels around the middle, zoom. */
+  look(x: number, y: number, z: number, snap = false): void { this.cam.x.to = x * z; this.cam.y.to = y * z; this.cam.z.to = z; if (snap) for (const s of [this.cam.x, this.cam.y, this.cam.z]) s.snap(s.to); }
+  shake(k = 1): void { this.quake = Math.min(1.6, this.quake + k); }
+  get lumiCam(): Mat { return mul(this.view(1), place(W / 2, 1045 - 896 * SIZE, 0, SIZE, SIZE, MID.x, 0)); }
+
+  // ------------------------------------------------------------ lights
+  /** Copies the state of the string without any show. */
+  setBulbs(list: readonly Bulb[], snap = true): void { this.bulbs.forEach((b, i) => { const s = list[i]; b.there = s ? 1 : 0; b.on = !!s?.on; if (s) b.kind = s.kind; if (s?.on) b.kissed = false; b.glow.to = b.on ? 1 : 0; if (snap) b.glow.snap(b.glow.to); }); }
+  plug(i: number, kind: BulbId): void { const b = this.bulbs[i]; b.there = 1; b.on = true; b.kind = kind; b.kissed = false; b.glow.to = 1; b.glow.kick(9); b.swing.kick(0.7); this.burst('dot', ...this.bulbAt(i), 10, GLOW[kind]); }
+  snuff(i: number, kiss = true): void { const b = this.bulbs[i]; b.on = false; b.kissed = kiss; b.glow.to = 0; b.stake = 0; b.swing.kick((i % 2 ? -1 : 1) * 1.1); this.burst('dot', ...this.bulbAt(i), 8, GLOW[b.kind]); }
+  flicker(s = 0.5): void { for (const b of this.bulbs) if (b.on) b.flick = s * (0.6 + Math.random() * 0.8); }
+  bulbAt(i: number): [number, number] { const [x, y] = SOCKETS[i]; return apply(this.view(1.06), x, y + 62); }
+  bulbHit(p: Pt): number { let best = -1, d = 78; this.bulbs.forEach((b, i) => { if (!b.there) return; const [x, y] = this.bulbAt(i); const q = Math.hypot(p.x - x, p.y - y); if (q < d) { d = q; best = i; } }); return best; }
+  get count(): number { return this.bulbs.filter((b) => b.on).length; }
+
+  // ------------------------------------------------------------ cards
+  add(c: Card, zone: Zone): CardView { const v = new CardView(c.id, c.sym); v.zone = zone; this.cards.set(c.id, v); return v; }
+  clearCards(): void { this.cards.clear(); this.you.length = 0; this.hers.length = 0; this.selected = -1; this.liftedYou = -1; this.hoverYou = -1; this.finger = null; }
+  /** Puts every card where its place in the fan is. */
+  layout(): void {
+    const n = this.hers.length, gap = Math.min(124, 770 / Math.max(1, n - 1)), sel = this.hers.indexOf(this.selected);
+    this.hers.forEach((id, i) => { const v = this.cards.get(id)!; v.zone = 'lumi'; v.z = i; const t = i - (n - 1) / 2, on = i === sel, push = sel >= 0 && !on ? Math.sign(i - sel) * 15 : 0; if (this.ritual) v.to(W / 2 + t * 176 + push * 0.6, 632 - (on ? 14 : 0), t * 0.05, on ? 0.99 : 0.92); else v.to(W / 2 + t * gap + push, 712 + t * t * gap * 0.018 - (on ? 24 : 0), t * 0.042 * (n > 6 ? 0.8 : 1), on ? 0.94 : 0.86); v.hot = on ? 1 : 0; v.flip.to = 0; });
+    this.lumi.spread = 90 + ((gap * Math.max(0, n - 1)) / 2 - 22 - 83) / SIZE;
+    const m = this.you.length, g2 = Math.min(140, 800 / Math.max(1, m - 1)); this.you.forEach((id, i) => { const v = this.cards.get(id)!; v.zone = 'you'; v.z = i; const t = i - (m - 1) / 2, up = id === this.liftedYou, on = id === this.hoverYou; v.to(W / 2 + t * g2, 1000 + t * t * g2 * 0.02 - (up ? 74 : on ? 16 : 0), t * 0.032, on || up ? 1.05 : 1); v.flip.to = 1; v.hot = up ? 0.7 : on ? 0.35 : 0; });
+  }
+  cardAt(p: Pt, whose: 'hers' | 'you'): number { const ids = whose === 'hers' ? this.hers : this.you; const y0 = whose === 'hers' ? (this.ritual ? 440 : 500) : 830, y1 = whose === 'hers' ? 838 : 1080; const q = whose === 'hers' ? apply(invert(this.view(1)), p.x, p.y) : [p.x, p.y]; if (q[1] < y0 || q[1] > y1) return -1; let best = -1, d = 1e9; for (const id of ids) { const v = this.cards.get(id)!; const k = Math.abs(q[0] - v.x.to); if (k < d) { d = k; best = id; } } return d < 96 ? best : -1; }
+  /** Stage position of a card, for effects. */
+  cardPos(id: number): [number, number] { const v = this.cards.get(id); if (!v) return [W / 2, H / 2]; return v.zone === 'lumi' ? apply(this.view(1), v.x.x + this.drift.x, v.y.x + this.drift.y) : [v.x.x, v.y.x]; }
+  mark(id: number, part: Part): boolean { const v = this.cards.get(id); if (!v || v.marks.some((m) => m.part === part)) return false; v.marks.push({ part, k: new Spring(2.4, 1, 320, 0.55), wrong: false }); return true; }
+  unmark(): void { for (const v of this.cards.values()) v.marks = []; }
+
+  // ------------------------------------------------------------ little things that fly
+  burst(kind: 'dot' | 'star', x: number, y: number, n: number, c: RGB = [1, 1, 1], o: { v?: number; g?: number; s?: number; life?: number } = {}): void { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (o.v ?? 260) * (0.3 + Math.random()); const life = (o.life ?? 0.8) * (0.6 + Math.random() * 0.7); this.bits.push({ t: kind === 'star' ? this.art.star : this.art.dot, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, g: o.g ?? 260, r: Math.random() * 6, vr: (Math.random() - 0.5) * 6, s: (o.s ?? (kind === 'star' ? 0.5 : 0.22)) * (0.5 + Math.random() * 0.8), life, max: life, c, add: kind === 'dot', sway: 0 }); } }
+  /** Wind through the open window. */
+  blow(): void { for (let i = 0; i < 26; i++) { const life = 0.9 + Math.random() * 1.1; this.bits.push({ t: this.art.dot, x: 900 + (Math.random() - 0.5) * 500, y: 160 + Math.random() * 460, vx: (Math.random() < 0.5 ? -1 : 1) * (380 + Math.random() * 700), vy: (Math.random() - 0.3) * 130, g: 30, r: 0, vr: 0, s: 0.05 + Math.random() * 0.13, life, max: life, c: [0.86, 0.9, 1], add: true, sway: 60 }); } }
+  /** Dust that comes off her wings and sinks slowly. */
+  dust(n = 26): void { for (let i = 0; i < n; i++) { const side = i % 2 ? 1 : -1; const life = 1.6 + Math.random() * 1.6; this.bits.push({ t: Math.random() < 0.3 ? this.art.star : this.art.dot, x: W / 2 + side * (220 + Math.random() * 330), y: 180 + Math.random() * 380, vx: -side * Math.random() * 50, vy: 20 + Math.random() * 40, g: 26, r: 0, vr: 1, s: 0.1 + Math.random() * 0.24, life, max: life, c: [0.9, 1, 0.72], add: true, sway: 26 }); } }
+
+  reset(): void { this.clearCards(); this.bits = []; this.candle = this.noon = this.hush = this.dawn = 0; this.outside = this.peek = this.windowOpen = this.black = false; this.ritual = 0; this.holding = -1; this.showTable = 1; this.showBulbs = 1; for (const b of this.bulbs) { b.stake = 0; b.hold = 0; b.hot = 0; } this.look(0, 0, 1); const L = this.lumi; L.hands = 'arms'; L.talk = 0; L.gaze = null; L.drawn = null; L.smear = 0; L.blush = 0; L.wet = 0; L.mouthAlpha = 1; L.hot = { eyes: 0, antennae: 0, wings: 0, mouth: 0 }; L.still = false; this.g.post.fade = 0; this.g.post.flashK = 0; this.g.post.lids = 0; this.g.post.aberration = 0; this.g.post.wave = 0; }
+
+  // ------------------------------------------------------------ time
+  update(dt: number): void {
+    this.t += dt; this.g.time = this.t; for (const s of [this.cam.x, this.cam.y, this.cam.z]) s.step(dt); this.quake = Math.max(0, this.quake - dt * 2.6);
+    let sum = 0; for (const b of this.bulbs) { b.glow.step(dt); b.swing.step(dt); b.stakeNow = damp(b.stakeNow, b.stake, 0.08, dt); b.hotNow = damp(b.hotNow, b.hot, 0.06, dt); if (b.flick > 0) b.flick -= dt; if (Math.random() < dt * 0.05) b.swing.kick((Math.random() - 0.5) * 0.12); sum += clamp(this.bulbLevel(b)); }
+    this.candleNow = damp(this.candleNow, this.candle, 0.25, dt); this.noonNow = damp(this.noonNow, this.noon, 0.4, dt); this.hushNow = damp(this.hushNow, this.hush, 0.1, dt); this.dawnNow = damp(this.dawnNow, this.dawn, 0.8, dt); this.tableNow = damp(this.tableNow, this.showTable, 0.12, dt); this.bulbsNow = damp(this.bulbsNow, this.showBulbs, 0.15, dt);
+    const i = Math.floor(sum), f = sum - i; const lv = lerp(LEVEL[Math.min(8, i)], LEVEL[Math.min(8, i + 1)], f) * this.bulbsNow; const fl = 0.92 + 0.05 * Math.sin(this.t * 9.1) + 0.04 * Math.sin(this.t * 14.7 + 2);
+    this.lit = Math.max(lv, this.candleNow * 0.58 * fl, this.noonNow, this.dawnNow * 0.55) * (1 - 0.55 * this.hushNow);
+    const L = this.lumi, k = this.lit; const warm = clamp(1 - this.noonNow - this.dawnNow); let tint = mixc([0.42, 0.36, 0.78], mixc([1, 0.92, 0.86], [1, 1, 1], smooth(0.55, 0.95, k)), smooth(0.05, 0.8, k)); if (this.candleNow > 0.01) tint = mixc(tint, [1, 0.8 * fl, 0.56], this.candleNow * 0.75); if (this.dawnNow > 0.01) tint = mixc(tint, [0.92, 0.86, 1], this.dawnNow * 0.7);
+    L.light = { lit: k, tint, shade: [0.045, 0.02, 0.1], rims: this.noonNow > 0.5 ? [{ x: -5, y: -6, color: [1, 0.96, 0.8], k: 0.5 }] : [{ x: -7, y: -6, color: mixc(BLUE, PINK, smooth(0.1, 0.6, k)), k: 0.28 + 0.62 * k * warm }, { x: 7, y: -6, color: mixc(BLUE, PINK, smooth(0.1, 0.6, k)), k: 0.28 + 0.62 * k * warm }] };
+    L.update(dt); for (const c of this.cards.values()) c.step(dt);
+    const o = L.at([1, 0, 0, 1, 0, 0], 566, 660); this.drift.x = damp(this.drift.x, clamp((o[0] - 566) * SIZE, -60, 60), 0.06, dt); this.drift.y = damp(this.drift.y, clamp((o[1] - 660) * SIZE, -30, 60), 0.06, dt);
+    const hl = this.ritual ? -70 : 0; this.handLift[0] = damp(this.handLift[0], hl, 0.09, dt); this.handLift[1] = damp(this.handLift[1], hl, 0.1, dt);
+    if (this.finger) { this.fingerNow.x = damp(this.fingerNow.x, this.finger.x, 0.07, dt); this.fingerNow.y = damp(this.fingerNow.y, this.finger.y, 0.07, dt); } this.fingerNow.a = damp(this.fingerNow.a, this.finger ? 1 : 0, 0.07, dt);
+    for (const b of this.bits) { b.life -= dt; b.vy += b.g * dt; b.vx *= 1 - dt * 1.4; b.x += b.vx * dt + (b.sway ? Math.sin(this.t * 2 + b.y * 0.02) * b.sway * dt : 0); b.y += b.vy * dt; b.r += b.vr * dt; } this.bits = this.bits.filter((b) => b.life > 0);
+  }
+  private bulbLevel(b: BulbView): number { let v = b.glow.x; if (b.flick > 0) v *= Math.sin(this.t * 70 + b.swing.x * 9) > -0.2 ? 1 : 0.25; return v * (1 - 0.45 * b.hold); }
+
+  // ------------------------------------------------------------ drawing
+  draw(): void {
+    const g = this.g, A = this.art, k = this.lit, n = this.noonNow; g.begin([0.02, 0.012, 0.04]);
+    const R = (t: Tex, tint: RGB, alpha: number) => { const s = Math.max(W / t.w, H / t.h) * 1.06; g.sprite(t, mul(this.view(0.55), place(W / 2, H / 2, 0, s, s, t.w / 2, t.h / 2)), { tint, alpha }); };
+    if (n < 0.99) { let c = mixc([0.1, 0.1, 0.23], [0.66, 0.58, 0.7], smooth(0, 1, k)); if (this.candleNow > 0.01) c = mixc(c, [0.62, 0.4, 0.3], this.candleNow * 0.6); if (this.dawnNow > 0.01) c = mixc(c, [0.72, 0.68, 0.86], this.dawnNow); R(this.tex.night, c, 1); } if (n > 0.01) R(this.tex.noon, [1, 1, 1], n); if (this.outside && this.peek) this.outsideHer();
+    const glow = (x: number, y: number, s: number, c: RGB, a: number, par = 1) => g.sprite(A.glow, mul(this.view(par), place(x, y, 0, s / A.glow.w, s / A.glow.h, A.glow.w / 2, A.glow.h / 2)), { tint: c, alpha: a, blend: 'add' });
+    if (n < 0.5) glow(W / 2, 330, 1900, mixc([0.5, 0.18, 0.62], [1, 0.62, 0.36], this.candleNow), 0.1 + 0.3 * k * (1 - this.dawnNow), 0.8);
+    const cam = this.lumiCam; if (!this.outside) this.lumi.draw(cam);
+    const order = [...this.cards.values()].sort((a, b) => a.z - b.z); for (const c of order) if (c.zone === 'lumi' && c.hotNow < 0.5) this.card(c, this.view(1), true); for (const c of order) if (c.zone === 'lumi' && c.hotNow >= 0.5) this.card(c, this.view(1), true);
+    if (!this.outside) this.lumi.front(cam, this.handLift); if (this.bulbsNow > 0.01 && n < 0.9) this.string(); if (this.tableNow > 0.01) this.tabletop();
+    for (const m of this.motes) { const a = 0.13 * k * m.z * (0.6 + 0.4 * Math.sin(this.t * 0.7 + m.p)); g.sprite(A.dot, mul(this.view(1.2), place((m.x + this.t * 9 * m.z + Math.sin(this.t * 0.3 + m.p) * 40) % W, (m.y + Math.sin(this.t * 0.21 + m.p * 2) * 50 + this.t * 4) % 1000, 0, 0.13 * m.z)), { tint: mixc([1, 0.8, 0.6], [1, 1, 1], n), alpha: a * (1 - 0.6 * n), blend: 'add' }); }
+    for (const z of ['pile', 'you', 'fly'] as const) { for (const c of order) if (c.zone === z) this.card(c, z === 'you' || z === 'fly' ? [1, 0, 0, 1, 0, 0] : this.view(1.15), false); if (z === 'you') this.hand(); }
+    for (const b of this.bits) { const a = clamp(b.life / b.max * 1.8); g.sprite(b.t, place(b.x, b.y, b.r, b.s, b.s, b.t.w / 2, b.t.h / 2), { tint: b.c, alpha: a, blend: b.add ? 'add' : 'normal' }); }
+    g.post.bloom = 0.5 + 0.25 * (1 - k); g.post.saturation = 0.82 + 0.2 * k; g.end();
+  }
+  /** Two eyes and a shape on the other side of the glass. */
+  private outsideHer(): void {
+    const g = this.g, L = this.lumi, t = this.tex.window, s = Math.max(W / PANE.w, H / PANE.h) * 1.06, room = mul(this.view(0.55), place(W / 2, H / 2, 0, s, s, PANE.w / 2, PANE.h / 2)); const keep = L.light; L.light = { lit: 0.02, tint: [0.5, 0.5, 0.8], shade: [0.03, 0.025, 0.09], rims: [{ x: -4, y: -7, color: [0.75, 0.8, 1], k: 0.75 }] }; L.draw(mul(this.view(0.55), place(934, 372, 0, 0.86, 0.86, MID.x, MID.y))); L.light = keep;
+    if (t) { const k = this.lit, c = mixc([0.1, 0.1, 0.23], [0.66, 0.58, 0.7], smooth(0, 1, k)); g.sprite(t, mul(room, place(PANE.x, PANE.y)), { tint: c }); }
+  }
+  private card(c: CardView, m: Mat, hers: boolean): void {
+    if (c.alpha < 0.01) return; const g = this.g, f = Math.cos(clamp(c.flip.x) * Math.PI), front = f < 0, t = front ? this.art.face[c.sym] : this.art.back; const sx = Math.max(0.03, Math.abs(f)); const dx = hers ? this.drift.x : 0, dy = hers ? this.drift.y : 0, q = c.shake > 0 ? Math.sin(this.t * 60) * 7 * Math.min(1, c.shake * 3) : 0;
+    const L = hers ? 0.35 + 0.65 * this.lit : 0.55 + 0.45 * this.lit; const at = mul(m, place(c.x.x + dx + q, c.y.x + dy, c.r.x, c.s.x, c.s.x)); const base = mul(at, place(0, 0, 0, sx * 0.5, 0.5, t.w / 2, t.h / 2));
+    g.sprite(t, mul(mul(m, place(c.x.x + dx + q + 6, c.y.x + dy + 10, c.r.x, c.s.x, c.s.x)), place(0, 0, 0, sx * 0.5, 0.5, t.w / 2, t.h / 2)), { flat: { color: [0, 0, 0], k: 1 }, alpha: 0.38 * c.alpha });
+    if (c.hotNow > 0.02) g.sprite(this.art.glow, mul(at, place(0, 0, 0, (CW * 2.1) / 256, (CH * 1.9) / 256, 128, 128)), { tint: [1, 0.3, 0.62], alpha: 0.42 * c.hotNow * c.alpha, blend: 'add' });
+    g.sprite(t, base, { alpha: c.alpha, tint: [L, L * 0.985, L * 1.03].map((v) => Math.min(1.1, v * (1 - c.dim * 0.5) + c.hotNow * 0.06)) as RGB });
+    if (c.bow && !front) g.sprite(this.art.bow, mul(at, place(0, -CH / 2 + 4, -0.08, 0.58, 0.58, 64, 64)), { alpha: c.alpha, tint: [L, L, L] });
+    if (c.seen && !front) { const f2 = this.art.face[c.sym]; g.sprite(f2, mul(at, place(0, CH / 2 - 62, 0.05, 0.19, 0.19, f2.w / 2, f2.h / 2)), { alpha: c.alpha, tint: [L, L, L] }); }
+    const n = c.marks.length; c.marks.forEach((k, i) => { const t2 = this.art.stamp[k.part], s = (n > 2 ? 0.46 : 0.52) * k.k.x, row = n > 2 ? Math.floor(i / 2) : 0, col = n > 2 ? (i % 2) - 0.5 : i - (n - 1) / 2; g.sprite(t2, mul(at, place(col * 66, -CH / 2 + 46 + row * 62 + (c.bow ? 40 : 0), (i % 2 ? 0.12 : -0.1), s, s, 66, 66)), { alpha: c.alpha * clamp(2.6 - k.k.x), tint: [0.7 + 0.3 * L, 0.7 + 0.3 * L, 0.7 + 0.3 * L] }); });
+  }
+  private string(): void {
+    const g = this.g, A = this.art, v = this.view(1.06), a = this.bulbsNow; g.sprite(this.cable, v, { alpha: a });
+    this.bulbs.forEach((b, i) => {
+      const [x, y] = SOCKETS[i]; if (!b.there) { if (i) g.sprite(A.bulbOff, mul(v, place(x, y - 4, 0, 0.5, 0.5, 110, 12)), { alpha: a, uv: undefined, wipe: 0.26 }); return; } const l = clamp(this.bulbLevel(b), 0, 1.4), c = GLOW[b.kind], h = b.hold, q = h > 0 ? Math.sin(this.t * 55) * 0.05 * h : 0, s = 0.56 * (1 + 0.16 * h + 0.1 * b.hotNow), m = mul(v, place(x, y, b.swing.x * 0.22 + q, s, s, 110, 10));
+      if (l > 0.02) { const [gx, gy] = apply(m, 110, 135); for (const [sz, al] of [[560, 0.26], [230, 0.6]]) g.sprite(A.glow, place(gx, gy, 0, (sz * (1 + 0.2 * h)) / 256, (sz * (1 + 0.2 * h)) / 256, 128, 128), { tint: c, alpha: al * l * a, blend: 'add' }); }
+      g.sprite(A.bulbOff, m, { alpha: a, tint: [0.6 + 0.4 * this.lit, 0.6 + 0.4 * this.lit, 0.7 + 0.3 * this.lit] }); if (l > 0.02) g.sprite(A.bulbOn[b.kind], m, { alpha: clamp(l) * a, tint: [1.02, 1, 0.98] });
+      if (i === 0) g.sprite(this.shadeTex, mul(m, place(110, 66, 0, 0.98, 0.98, 150, 92)), { alpha: a, tint: mixc([0.4, 0.34, 0.6], [1, 1, 1], clamp(l)), glow: [0.2 * l, 0.07 * l, 0.06 * l] });
+      if (b.kissed && !b.on) g.sprite(A.kiss, mul(m, place(116, 146, 0.1, 0.72, 0.72, 64, 64)), { alpha: a }); else if (b.stakeNow > 0.02) g.sprite(A.kiss, mul(m, place(112, 142, 0.1, 0.8 * (1 + 0.06 * Math.sin(this.t * 6)), 0.8 * (1 + 0.06 * Math.sin(this.t * 6)), 64, 64)), { alpha: b.stakeNow * a * 0.92 });
+    });
+  }
+  private tabletop(): void {
+    const t = this.table, k = this.lit, y = (1 - this.tableNow) * 420; const v = this.view(1.12); const s = 2060 / t.w; let c = mixc([0.2, 0.17, 0.4], [0.98, 0.94, 0.98], smooth(0, 1, k)); if (this.candleNow > 0.01) c = mixc(c, [1, 0.72, 0.5], this.candleNow * 0.5); this.g.sprite(t, mul(v, place(W / 2, 800 + y, 0, s, s, t.w / 2, 0)), { tint: c });
+    if (this.candleNow > 0.02) { const q = this.candleNow, f = 1 + 0.06 * Math.sin(this.t * 11) + 0.05 * Math.sin(this.t * 17); const [x, z] = apply(v, 520, 806 + y); const A = this.art.glow; this.g.sprite(A, place(x, z - 96, 0, (760 * f) / 256, (760 * f) / 256, 128, 128), { tint: [1, 0.55, 0.2], alpha: 0.42 * q, blend: 'add' }); this.g.rect(x - 19, z - 62, 38, 96, [0.96, 0.9, 0.8], q); this.g.sprite(this.art.dot, place(x + Math.sin(this.t * 7) * 2, z - 84, 0, 0.42, 1.0 * f, 32, 32), { tint: [1, 0.78, 0.3], alpha: q, blend: 'add' }); this.g.sprite(this.art.dot, place(x, z - 76, 0, 0.22, 0.5 * f, 32, 32), { tint: [1, 1, 0.9], alpha: q, blend: 'add' }); }
+  }
+  /** Her finger over your cards. */
+  private hand(): void { const f = this.fingerNow; if (f.a < 0.02) return; const t = this.art.finger; if (t) { const s = 330 / t.h; this.g.sprite(t, place(f.x, f.y, 0, s, s, t.w / 2, t.h), { alpha: f.a, tint: [0.6 + 0.4 * this.lit, 0.58 + 0.42 * this.lit, 0.7 + 0.3 * this.lit] }); } else this.g.sprite(this.art.glow, place(f.x, f.y - 20, 0, 0.5, 0.5, 128, 128), { alpha: f.a, tint: [0.9, 1, 0.75], blend: 'add' }); }
+}
+
+// ---------------------------------------------------------------- things drawn once with the brush
+const cv = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] => { const e = document.createElement('canvas'); e.width = w; e.height = h; return [e, e.getContext('2d')!]; };
+function cable(): HTMLCanvasElement { const [e, c] = cv(W, 520); for (const s of [0, 1]) { const f = (x: number) => (s ? W - x : x); const p = SOCKETS.filter((_, i) => i % 2 === s).map(([x, y]) => [x, y + 6] as [number, number]); stroke(c, [[f(700), -20, 6], [p[0][0], p[0][1] - 4, 7], [p[1][0], p[1][1] - 2, 7], [p[2][0], p[2][1], 7], [p[3][0], p[3][1], 6], [f(300), 470, 5], [f(290), 500, 3]] as P3[], '#0a0614', 0.5, 5 + s); stroke(c, [[f(700), -22, 1], [p[0][0], p[0][1] - 7, 1.6], [p[1][0], p[1][1] - 5, 1.6], [p[2][0] + 2, p[2][1] - 3, 1.4], [p[3][0] + 2, p[3][1], 1]] as P3[], '#57407f', 0.4, 9); } return e; }
+function lampShade(): HTMLCanvasElement { const [e, c] = cv(300, 190); shape(c, [[96, 12], [204, 12], [282, 150], [18, 150]], '#f0709f', false); shape(c, [[96, 12], [132, 12], [92, 150], [18, 150]], '#ff9dc0', false); shape(c, [[182, 12], [204, 12], [282, 150], [222, 150]], '#bd4577', false); stroke(c, [[96, 12, 8], [18, 151, 9], [150, 158, 8], [282, 151, 9], [204, 12, 8], [96, 12, 7]], '#07050b', 0.7, 3); stroke(c, [[30, 138, 3], [150, 145, 4], [270, 138, 3]], '#ffe3ee', 0.5, 4); for (let i = 0; i < 9; i++) { const x = 32 + i * 29.5; stroke(c, [[x, 154, 4], [x + Math.sin(i) * 3, 176, 5], [x, 184, 2]], '#ffd0e0', 0.5, i); } return e; }
+function tableTop(): HTMLCanvasElement {
+  const w = 2060, [e, c] = cv(w, 320); const top = (x: number) => 64 - 54 * Math.sin((x / w) * Math.PI); const pts: [number, number][] = []; for (let i = 0; i <= 24; i++) pts.push([(i / 24) * w, top((i / 24) * w)]); shape(c, [...pts, [w, 320], [0, 320]], '#4a3050', false);
+  shape(c, [...pts, ...[...pts].reverse().map(([x, y]) => [x, y + 20 + 8 * Math.sin(x * 0.01)] as [number, number])], '#7b4d70', false); for (let i = 0; i < 16; i++) { const x = 60 + ((i * 251) % (w - 220)), y = top(x) + 48 + ((i * 53) % 210), l = 120 + ((i * 97) % 260); stroke(c, [[x, y, 0.8], [x + l * 0.3, y - 3, 4], [x + l * 0.7, y + 3, 3], [x + l, y, 0.6]], i % 3 ? '#2b1b38' : '#6a4164', 0.9, i); }
+  stroke(c, pts.map(([x, y], i) => [x, y, 8 + 3 * Math.sin(i * 1.3)] as P3), '#07050b', 1, 4); return e;
+}
