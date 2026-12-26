@@ -1,5 +1,6 @@
 import { CH, CW, type CardArt } from '../art/cards.ts';
 import { stroke, shape, type P3 } from '../art/brush.ts';
+import { LIP, smudge } from '../art/face.ts';
 import { Lumi, MID } from '../art/lumi.ts';
 import { Spring, clamp, damp, lerp, smooth } from '../engine/ease.ts';
 import { apply, invert, mul, place, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
@@ -182,7 +183,7 @@ export class World {
       if (l > 0.02) { const [gx, gy] = apply(m, 110, 135); for (const [sz, al] of [[560, 0.26], [230, 0.6]]) g.sprite(A.glow, place(gx, gy, 0, (sz * (1 + 0.2 * h)) / 256, (sz * (1 + 0.2 * h)) / 256, 128, 128), { tint: c, alpha: al * l * a, blend: 'add' }); }
       g.sprite(A.bulbOff, m, { alpha: a, tint: [0.6 + 0.4 * this.lit, 0.6 + 0.4 * this.lit, 0.7 + 0.3 * this.lit] }); if (l > 0.02) g.sprite(A.bulbOn[b.kind], m, { alpha: clamp(l) * a, tint: [1.02, 1, 0.98] });
       if (i === 0 && !this.bare) g.sprite(this.shadeTex, mul(m, place(110, 66, 0, 0.98, 0.98, 150, 92)), { alpha: a, tint: mixc([0.4, 0.34, 0.6], [1, 1, 1], clamp(l)), glow: [0.2 * l, 0.07 * l, 0.06 * l] });
-      if (b.kissed && !b.on) g.sprite(b.print ?? A.kiss, mul(m, place(116, 146, 0.1, 0.72, 0.72, 64, 64)), { alpha: a }); else if (b.stakeNow > 0.02) g.sprite(this.lips() ?? A.kiss, mul(m, place(112, 142, 0.1, 0.8 * (1 + 0.06 * Math.sin(this.t * 6)), 0.8 * (1 + 0.06 * Math.sin(this.t * 6)), 64, 64)), { alpha: b.stakeNow * a * 0.92 });
+      if (b.kissed && !b.on) g.sprite(b.print ?? A.kissOff, mul(m, place(116, 146, 0.1, 0.72, 0.72, 64, 64)), { alpha: a }); else if (b.stakeNow > 0.02) g.sprite(this.lips() ?? A.kiss, mul(m, place(112, 142, 0.1, 0.8 * (1 + 0.06 * Math.sin(this.t * 6)), 0.8 * (1 + 0.06 * Math.sin(this.t * 6)), 64, 64)), { alpha: b.stakeNow * a * 0.92 });
     });
   }
   private tabletop(): void {
@@ -203,7 +204,7 @@ export class World {
 const cv = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] => { const e = document.createElement('canvas'); e.width = w; e.height = h; return [e, e.getContext('2d')!]; };
 function cable(): HTMLCanvasElement { const [e, c] = cv(W, 520); for (const s of [0, 1]) { const f = (x: number) => (s ? W - x : x); const p = SOCKETS.filter((_, i) => i % 2 === s).map(([x, y]) => [x, y + 6] as [number, number]); stroke(c, [[f(700), -20, 6], [p[0][0], p[0][1] - 4, 7], [p[1][0], p[1][1] - 2, 7], [p[2][0], p[2][1], 7], [p[3][0], p[3][1], 6], [f(300), 470, 5], [f(290), 500, 3]] as P3[], '#0a0614', 0.5, 5 + s); stroke(c, [[f(700), -22, 1], [p[0][0], p[0][1] - 7, 1.6], [p[1][0], p[1][1] - 5, 1.6], [p[2][0] + 2, p[2][1] - 3, 1.4], [p[3][0] + 2, p[3][1], 1]] as P3[], '#57407f', 0.4, 9); } return e; }
 /** The line you drew, as a print on a bulb. */
-function lipPrint(d: readonly (readonly (readonly number[])[])[]): HTMLCanvasElement { const [e, c] = cv(128, 128), p = d.flat(), x = p.map((q) => q[0]), y = p.map((q) => q[1]), w = Math.max(40, Math.max(...x) - Math.min(...x)), k = Math.min(1.5, 104 / w), mx = (Math.min(...x) + Math.max(...x)) / 2, my = (Math.min(...y) + Math.max(...y)) / 2; for (const s of d) if (s.length > 1) stroke(c, s.map((q) => [64 + (q[0] - mx) * k, 64 + (q[1] - my) * k, Math.max(5, q[2] * k * 1.7)] as P3), '#e01e63', 0.5, 5); return e; }
+function lipPrint(d: readonly (readonly (readonly number[])[])[]): HTMLCanvasElement { const [e, c] = cv(128, 128), p = d.flat(), x = p.map((q) => q[0]), y = p.map((q) => q[1]), w = Math.max(40, Math.max(...x) - Math.min(...x)), k = Math.min(1.5, 104 / w), mx = (Math.min(...x) + Math.max(...x)) / 2, my = (Math.min(...y) + Math.max(...y)) / 2; for (const s of d) if (s.length > 1) smudge(c, s.map((q) => [64 + (q[0] - mx) * k, 64 + (q[1] - my) * k, Math.max(6, q[2] * k * 2)] as P3), LIP, 5, 'rgba(255,240,215,.9)'); return e; }
 /** Rain as somebody with a brush would draw it: a few thin strokes that swell in the middle. */
 function rainArt(g: Gfx): { veil: Tex; streaks: Tex } {
   const v = document.createElement('canvas'); v.width = v.height = 8; const a = v.getContext('2d')!; a.fillStyle = '#fff'; a.fillRect(0, 0, 8, 8);
