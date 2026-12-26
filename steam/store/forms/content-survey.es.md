@@ -30,7 +30,7 @@ Los campos se llenan en inglés. Los textos para pegar están en `content-survey
 | Datos personales | No se recopilan | |
 | Discriminación, política, religión | No hay | |
 | Delitos | Robos pequeños, en broma | Se lleva prestadas unas lucecitas, una cuchara, media cortina. Deja una hoja de árbol. |
-| Luces que destellan | Sí, breves | Flash de cámara, relámpagos, lámparas. En los ajustes se pueden suavizar. |
+| Luces que destellan | Sí, breves | Flash de cámara, relámpagos, lámparas. En las opciones se pueden suavizar, y el juego pregunta antes de la primera noche. |
 
 "No hay" en apuestas es mi lectura, y en algunos países el tema se mira con lupa. Si preguntan "¿hay un juego de casino simulado?", la respuesta es no. Si preguntan "¿se puede apostar algo?", di: focos, nunca dinero.
 

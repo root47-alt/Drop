@@ -230,6 +230,7 @@ La guía técnica, `steam/README.md`, está una carpeta más arriba, en inglés,
 
 - [ ] Viernes 14 de mayo: muestra la fecha exacta, 13 de julio de 2027. Con 60 días o más, el juego puede salir en el calendario personal de Steam.
 - [ ] Mediados de junio: pídele a Steam unas 50 claves del tipo "Release State Override", para gente que puede jugar antes del estreno. Mándalas a quienes les gustó la demo y a la prensa. **COPIAR** `launch/mails.es.md`
+- [ ] **COPIAR** También a mediados de junio: Curator Connect, en la página del juego en Steamworks. Hasta 100 curadores de Steam reciben el juego, sin claves. Texto: `launch/mails.es.md`, número 4.
 - [ ] Martes 29 de junio: desde aquí la fecha ya no se toca. Un retraso de más de 24 horas saca al juego del calendario. **COPIAR** Tercer diario: `launch/devlogs.es.md`
 - [ ] ¿Está puesto el descuento de estreno?
 - [ ] En los últimos tres días no toques los tráilers. Mientras uno se está convirtiendo, el juego no puede salir.

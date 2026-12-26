@@ -1,8 +1,9 @@
-# Dos correos y una respuesta
+# Correos
 
 1. Para alguien que transmite en un canal chico, el día que sale la demo (martes 4 de mayo). No hace falta clave.
 2. La respuesta para quien dijo que sí, con clave (mediados de junio).
 3. Para la prensa (mediados de junio).
+4. Cuatro líneas para los curadores de Steam (mediados de junio). No es un correo, las entrega Steam.
 
 **Cómo mandarlos**
 
@@ -14,7 +15,7 @@
 - Claves solo a la dirección que aparece en el canal mismo. Muchos "streamers" que las piden por correo las revenden. Si dudas, manda la demo.
 - Una lista con nombre, dirección, fecha y respuesta. A quien no quiera correos lo borras ese mismo día.
 
-**Antes del primero:** sube el paquete de prensa (`press-kit.es.md`) a una página o a una carpeta compartida. Los tres correos llevan ahí.
+**Antes del primero:** sube el paquete de prensa (`press-kit.es.md`) a una página o a una carpeta compartida. Todos los correos llevan ahí.
 
 ---
 
@@ -84,3 +85,13 @@ Dos datos antes de que abras un enlace. Las imágenes, la música y los textos s
 Gracias por tu tiempo.
 [TU NOMBRE O ESTUDIO]
 [CORREO DE SOPORTE]
+
+---
+
+## 4. Para curadores de Steam
+
+Steamworks, página del juego > Marketing > **Curator Connect**. Eliges hasta 100 curadores y Steam les pone el juego en la biblioteca, sin claves. Busca por nuestras etiquetas, y a gente que escriba frases completas. Esto va en el cuadro del mensaje (en inglés para quien escriba en inglés):
+
+Una comedia de cartas para una sola persona. Señalas una carta, una mujer polilla reacciona con todo el cuerpo y tú averiguas qué parte está actuando. La primera semana cabe en una sola noche, y hay 14 finales. En español de Latinoamérica y en inglés.
+
+Hecho con ayuda de IA generativa, la página de la tienda lo dice. Preguntas: [CORREO DE SOPORTE]

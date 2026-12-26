@@ -32,7 +32,7 @@ Which card do you not touch?
 
 The fourth. A real part gets excited about the bad card, because she would love you to take it. An acting part picks some harmless card and gets excited about that one instead. So the second card is safe, by the way. Take it, and she needs a moment.
 
-In the first version of the rules, the paper on the table said that her mouth was LYING. That word made trouble. When somebody lies to you, you believe the opposite, and with four cards there is no opposite. Now the paper says ACTING. It means: ignore this, look at the rest of her.
+In the first draft of the rules her mouth was LYING. That word made trouble. When somebody lies to you, you believe the opposite, and with four cards there is no opposite. Now the paper on the table says ACTING. It means: ignore this, look at the rest of her.
 
 Every night another part of her learns to act, so it stays this easy for exactly one evening.
 

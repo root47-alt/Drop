@@ -166,7 +166,7 @@ No: dificultad ajustable, guardar cuando quieras (el juego guarda solo, en momen
 
 ## 10. Las tres imágenes dentro de "Acerca de este juego"
 
-Pestaña Description > Upload Custom Image. 1170 píxeles de ancho, menos de 5 MB cada una, animaciones de 12 segundos como máximo y sin palabras adentro, para que un solo archivo sirva en los dos idiomas. La línea `[img]{STEAM_APP_IMAGE}/extras/…[/img]` marca el lugar en el texto. Ese código se ve en otras páginas, pero los documentos de Valve no lo explican: si la vista previa lo muestra como texto, borra la línea y mete ahí la imagen subida con el botón.
+Pestaña Description > Upload Custom Image. 1170 píxeles de ancho, menos de 5 MB cada una y 15 MB en total, animaciones de 12 segundos como máximo y sin palabras adentro, para que un solo archivo sirva en los dos idiomas. La línea `[img]{STEAM_APP_IMAGE}/extras/…[/img]` marca el lugar en el texto. Ese código se ve en otras páginas, pero los documentos de Valve no lo explican: si la vista previa lo muestra como texto, borra la línea y mete ahí la imagen subida con el botón.
 
 **01_point** (imagen fija o animación de 6 segundos)
 Tu puntero recorre cuatro cartas oscuras. En una se le disparan las antenas; en otra abre las alas.

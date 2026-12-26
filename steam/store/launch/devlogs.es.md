@@ -32,7 +32,7 @@ Esta noche se saben dos cosas. Su boca actúa. Sus antenas son sinceras.
 
 La cuarta. Cuando una parte de ella es sincera, se emociona con la carta mala, porque le encantaría que te la llevaras tú. Cuando una parte actúa, escoge cualquier carta inofensiva y hace su numerito con esa. O sea que la segunda es segura. Tómala y vas a ver que ella necesita un minuto.
 
-En la primera versión de las reglas, el papel de la mesa decía que su boca MENTÍA. Esa palabra enredaba todo. Cuando alguien te miente, piensas que la verdad es lo contrario, y entre cuatro cartas no hay ningún contrario. Ahora el papel dice ACTÚA. Quiere decir: a esta parte no le hagas caso, mira las demás.
+En el primer borrador de las reglas su boca MENTÍA. Esa palabra enredaba todo. Cuando alguien te miente, piensas que la verdad es lo contrario, y entre cuatro cartas no hay ningún contrario. Ahora el papel de la mesa dice ACTÚA. Quiere decir: a esta parte no le hagas caso, mira las demás.
 
 Cada noche otra parte de ella aprende a actuar, así que lo fácil dura exactamente una noche.
 

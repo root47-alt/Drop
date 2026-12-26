@@ -27,6 +27,8 @@ Respuesta automática para ese correo:
 
 Los dos los ve todo el mundo. Aquí se puede usar un nombre de estudio. El nombre legal de tus papeles solo va en el contrato, los impuestos y el banco.
 
+En dos textos vas a encontrar [CARPETA DEL ESTUDIO]. Es el nombre del estudio sin espacios ni acentos, igual que en `electron/config.cjs`.
+
 ---
 
 ## 3. Líneas legales
@@ -41,10 +43,9 @@ En español:
 
 > © 2027 [NOMBRE DEL ESTUDIO]. Toda la música se hizo para este juego. Instrumentos: VCSL y VSCO 2 Community Edition de Versilian Studios (CC0), MuseScore_General y FluidR3 (licencia MIT). Tipografías: Caveat Brush, Grenze Gotisch, Itim, Londrina Solid y New Rocker (SIL Open Font License 1.1).
 
-Los textos completos de las licencias también tienen que ir en la carpeta del juego: (revisar)
-- [ ] `LICENSES.txt` de los instrumentos, ya existe en `public/audio`
-- [ ] la licencia de las cinco tipografías
-- [ ] los archivos de licencia que trae Electron, el programa que envuelve al juego
+Los textos completos de las licencias también tienen que ir en la carpeta del juego. El paquete para Steam los pone ahí solo. Abre la carpeta una vez y mira: (revisar)
+- [ ] `LICENSES.txt`: Electron, la parte que habla con Steam, las tipografías, los instrumentos
+- [ ] `LICENSES.chromium.html`: el navegador que va dentro del programa
 
 ---
 
@@ -75,7 +76,7 @@ La versión larga es `privacy.es.txt`. No encontré ningún campo de Steam que l
 Esto solo es cierto mientras nadie agregue estadísticas, reportes de fallas o marcadores en línea. Pregunta antes de aceptar una herramienta que "nada más cuenta jugadores". Steam ya te da números sin nombres.
 
 - [ ] (revisar) Juega diez minutos con el Wi-Fi apagado. Todo tiene que funcionar.
-- [ ] (revisar) Quien arma la versión final confirma que bloquea las conexiones hacia afuera.
+- [ ] (revisar) Quien arma la versión final confirma que bloquea las conexiones hacia afuera. La versión de escritorio del 26 de diciembre lo hace.
 
 ---
 

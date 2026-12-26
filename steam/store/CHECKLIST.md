@@ -230,6 +230,7 @@ The technical guide, `steam/README.md`, one folder up from here, has every box a
 
 - [ ] Fri 14 May: show the exact date, 13 July 2027. With 60 days or more the game can appear in Steam's personal calendar.
 - [ ] Mid June: ask Steam for about 50 keys of the kind "Release State Override", for people who may play before the release. Send them to those who liked the demo, and to press. **COPY** `launch/mails.en.md`
+- [ ] **COPY** Mid June as well: Curator Connect on the Steamworks page of the game. Up to 100 Steam curators get the game, without keys. Text: `launch/mails.en.md`, number 4.
 - [ ] Tue 29 June: from now on the date stands. A delay of more than 24 hours throws the game out of the calendar. **COPY** Third devlog: `launch/devlogs.en.md`
 - [ ] Is the launch discount set?
 - [ ] In the last three days do not touch the trailers. While one is being converted, the game cannot come out.

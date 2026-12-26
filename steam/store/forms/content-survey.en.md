@@ -28,7 +28,7 @@ Three rules:
 | Personal data | None collected | |
 | Discrimination, politics, religion | None | |
 | Crime | Petty theft as a joke | She borrows string lights, a spoon, half a curtain. She leaves a leaf. |
-| Flashing light | Yes, short | Camera flash, lightning, lamps. A switch in the settings turns it down. |
+| Flashing light | Yes, short | Camera flash, lightning, lamps. A switch in the options turns it down, and the game asks about it before the first evening. |
 
 "None" for gambling is my reading, and the topic is strict in some countries. If the form asks "Is there a simulated casino game?", the answer is no. If it asks "Can the player wager anything?", say: light bulbs, never money.
 

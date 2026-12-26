@@ -34,7 +34,7 @@ Neither may go on a capsule picture. Valve allows only the art and the name ther
 | 7 kinds of bulb, 6 tricks | counted |
 | 10 house rules, 4 only in Insomnia | counted |
 | 16 questions she answers in writing, 10 dares | counted |
-| About 15,800 English words | counted, will change |
+| About 16,000 English words | counted, will change |
 | **Length of a first week** | **check.** The estimate from the texts is 55 to 80 minutes. "About two hours" is not supported. Time it with a person who has never played. Until then the page says "fits into one evening", which is true either way |
 | You draw her mouth on night 3 and she keeps it on | seen in the game on 26 December |
 | Album with hints, second week, Insomnia, evening messages, lamp shop | check: all of them must be in the build that players get |
@@ -77,7 +77,7 @@ Edit Store Page > Basic Info > Tags > Tag Wizard. The first five describe the ga
 | 14 | 2D | True, and a useful filter. |
 | 15 | Atmospheric | One room, seven kinds of light. |
 | 16 | Short | Honest, and it saves refunds. |
-| 17 | Dialogue Heavy | About 15,800 words. |
+| 17 | Dialogue Heavy | About 16,000 words. |
 | 18 | Casual | Rules in four lines. |
 | 19 | Replay Value | Endings, second week, Insomnia. |
 | 20 | Singleplayer | Common, so it stays last. |
@@ -166,7 +166,7 @@ No: Adjustable Difficulty, Save Anytime (the game saves by itself at fixed point
 
 ## 10. The three pictures inside "About this game"
 
-Description tab > Upload Custom Image. 1170 pixels wide, under 5 MB each, loops at most 12 seconds, no words in them, so that one file serves both languages. The line `[img]{STEAM_APP_IMAGE}/extras/…[/img]` in the text marks the place. That code is known from other pages and not described in Valve's documents: if the preview shows it as text, delete the line and insert the uploaded picture there with the button.
+Description tab > Upload Custom Image. 1170 pixels wide, under 5 MB each and 15 MB together, loops at most 12 seconds, no words in them, so that one file serves both languages. The line `[img]{STEAM_APP_IMAGE}/extras/…[/img]` in the text marks the place. That code is known from other pages and not described in Valve's documents: if the preview shows it as text, delete the line and insert the uploaded picture there with the button.
 
 **01_point** (still, or a loop of 6 seconds)
 Your pointer goes along four dark cards. At one of them her antennae shoot up, at another her wings open.

@@ -27,6 +27,8 @@ Automatic answer for that mailbox:
 
 Both are visible to everybody. A studio name is fine here. The legal name from your papers is only for the contract, the tax form and the bank.
 
+In two texts you will find [STUDIO FOLDER]. That is the studio name without spaces and accents, exactly as it stands in `electron/config.cjs`.
+
 ---
 
 ## 3. Legal lines
@@ -35,10 +37,9 @@ Edit Store Page > Basic Info > Legal Lines. Plain text, no links, no EULA in her
 
 > © 2027 [STUDIO NAME]. All music was made for this game. Instruments: VCSL and VSCO 2 Community Edition by Versilian Studios (CC0), MuseScore_General and FluidR3 (MIT License). Fonts: Caveat Brush, Grenze Gotisch, Itim, Londrina Solid and New Rocker (SIL Open Font License 1.1).
 
-The full licence texts have to be inside the game folder as well: (check)
-- [ ] `LICENSES.txt` for the instruments, it exists in `public/audio`
-- [ ] the licence text of the five fonts
-- [ ] the licence files that come with Electron, the program around the game
+The full licence texts have to be inside the game folder as well. The package for Steam puts them there by itself. Open the folder once and look: (check)
+- [ ] `LICENSES.txt`: Electron, the part that talks to Steam, the fonts, the instruments
+- [ ] `LICENSES.chromium.html`: the browser inside the program
 
 ---
 
@@ -69,7 +70,7 @@ The long version is `privacy.en.txt`. I found no field on Steam that asks for it
 This is only true as long as nobody adds statistics, crash reports or online scores. Ask before you say yes to a tool that "just counts players". Steam already gives you numbers without names.
 
 - [ ] (check) Play for ten minutes with the network cable out or the Wi-Fi off. Everything has to work.
-- [ ] (check) Whoever builds the final version confirms that it blocks connections to the outside.
+- [ ] (check) Whoever builds the final version confirms that it blocks connections to the outside. The desktop version of 26 December does.
 
 ---
 

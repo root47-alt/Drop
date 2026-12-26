@@ -1,8 +1,9 @@
-# Two mails and one answer
+# Mails
 
 1. To a small streamer, on the day the demo comes out (Tue 4 May). No key needed.
 2. The answer to those who say yes, with a key (mid June).
 3. To the press (mid June).
+4. Four lines for Steam curators (mid June). No mail, Steam delivers them.
 
 **How to send them**
 
@@ -14,7 +15,7 @@
 - Keys only to an address that stands on the channel itself. Many "streamers" who ask by mail resell keys. When in doubt, send the demo.
 - A list with name, address, date, answer. Whoever does not want mail comes off it the same day.
 
-**Before the first one:** put the press kit online (`press-kit.en.md`), as a page or as a shared folder. All three mails link to it.
+**Before the first one:** put the press kit online (`press-kit.en.md`), as a page or as a shared folder. All mails link to it.
 
 ---
 
@@ -84,3 +85,13 @@ Two facts before you open a link. The pictures, music and texts were made with t
 Thank you for your time,
 [YOUR NAME OR STUDIO]
 [SUPPORT EMAIL]
+
+---
+
+## 4. For Steam curators
+
+Steamworks, page of the game > Marketing > **Curator Connect**. You pick up to 100 curators, and Steam puts the game into their library, without keys. Look for our tags, and for people who write whole sentences. This goes into the message box:
+
+A comedy card game for one player. You point at a card, a moth lady reacts with her whole body, and you work out which part of her is acting. The first week fits into one evening, and there are 14 endings. In English and Latin American Spanish.
+
+Made with the help of generative AI, the store page says so. Questions: [SUPPORT EMAIL]

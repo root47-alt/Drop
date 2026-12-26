@@ -6,7 +6,7 @@
 
 ## La imagen
 
-Lumi se asoma por una ventana oscura. A la izquierda, a la altura de sus ojos, cuelga un foco pelón que le ilumina la cara desde ahí. Sostiene un abanico de cartas violeta oscuro delante de la boca. **Mira el foco, no a nosotros**, y las antenas también apuntan hacia él. Atrás está la luna, grande y fría, y ella le da la espalda. Ese es el chiste de todo el juego: el foco, los ojos, la luna ignorada.
+Lumi se asoma por una ventana oscura. A la izquierda, a la altura de sus ojos, cuelga un foco sin pantalla que le ilumina la cara desde ahí. Sostiene un abanico de cartas violeta oscuro delante de la boca. **Mira el foco, no a nosotros**, y las antenas también apuntan hacia él. Atrás está la luna, grande y fría, y ella le da la espalda. Ese es el chiste de todo el juego: el foco, los ojos, la luna ignorada.
 
 - La parte de abajo de la cara va detrás de las cartas en todas las versiones. Es importante para la historia.
 - Los ojos y las antenas son las formas más fuertes. Las alas la enmarcan y se pueden salir del cuadro.
