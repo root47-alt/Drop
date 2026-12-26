@@ -92,6 +92,9 @@ export async function play(g: Game, beats: readonly Beat[] | null | undefined, o
 
 /** A line during a hand. It does not stop the game: it stays for a moment and leaves by itself. */
 export function bark(g: Game, b: Bark | null, hold = 0): void {
-  if (!b) return; if (b.fx) { const f = b.fx; if (b.late) void g.dir.wait(b.late).then(() => fx(g, f)); else void fx(g, f); } if (b.pose) void pose(g, b.pose); if (b.say) { humFor(g, b.pose, 0.8); g.ui.put('speech', b.say); g.ui.fadeAfter('speech', hold || 2.2); } else if (b.write) { g.snd.sfx('scratch', { vol: 0.4 }); g.ui.put('writing', b.write); g.ui.fadeAfter('writing', hold || 2.6); }
+  if (!b) return; if (b.fx) { const f = b.fx; if (b.late) void g.dir.wait(b.late).then(() => fx(g, f)); else void fx(g, f); }
+  // With cards in her hands she cannot turn her back: they would lie on it. She ducks instead, and comes up again.
+  const L = g.world.lumi; if (b.pose?.body === 'turn') { void pose(g, { ...b.pose, body: 'low' }); void g.dir.wait((hold || 2.2) * 1000 + 200).then(() => { if (L.body === 'low') void pose(g, { body: 'sit' }); }); } else if (b.pose) void pose(g, b.pose);
+  if (b.say) { humFor(g, b.pose, 0.8); g.ui.put('speech', b.say); g.ui.fadeAfter('speech', hold || 2.2); } else if (b.write) { g.snd.sfx('scratch', { vol: 0.4 }); g.ui.put('writing', b.write); g.ui.fadeAfter('writing', hold || 2.6); }
 }
 export const lit = (g: Game): number => (g.run ? lights(g.run) : 1);
