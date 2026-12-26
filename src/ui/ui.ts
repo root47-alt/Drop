@@ -19,7 +19,7 @@ class Line {
     // Words in capitals are her mouth putting on a show: bigger and brighter. On paper they are terms.
     const mark = h('span.mark'), show = this.kind !== 'writing' && this.kind !== 'tell', lang = getLang(); this.slow = spaceless(lang) ? 0.5 : 1; for (const w of words(text, lang)) { if (w.space) { this.body.append(' '); continue; } const e = h(`span.w${w.loud && show ? '.loud' : ''}`); for (const ch of w.s) { const c = h('span.c', null, ch); this.cs.push(c); e.append(c); } this.body.append(e); } (this.body.lastElementChild ?? this.body).append(mark);
     this.el.classList.remove('on', 'ready', 'dim'); void this.el.offsetWidth; this.el.classList.add('on'); const r = this.el.getBoundingClientRect(); void r;
-    const w = this.el.offsetWidth, hh = this.el.offsetHeight; if (this.kind === 'speech' || this.kind === 'tell') this.el.style.backgroundImage = brushShape(w, hh, seed % 7 + 1); else if (this.kind === 'paper') this.el.style.backgroundImage = paperShape(w, hh, seed % 9 + 1);
+    const w = this.el.offsetWidth, hh = this.el.offsetHeight; if (this.kind === 'tell') this.el.style.top = hh > 176 ? `${1066 - hh}px` : ''; /* three lines grow upwards, not over the edge */ if (this.kind === 'speech' || this.kind === 'tell') this.el.style.backgroundImage = brushShape(w, hh, seed % 7 + 1); else if (this.kind === 'paper') this.el.style.backgroundImage = paperShape(w, hh, seed % 9 + 1);
   }
   update(dt: number, fast: boolean, speed: number): void {
     if (!this.typing) return; if (fast) { this.finish(); return; } if ((this.pause -= dt) > 0) return; this.at += dt * CPS[this.kind] * speed * this.slow;
