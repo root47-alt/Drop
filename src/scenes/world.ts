@@ -32,7 +32,7 @@ export class CardView {
 class BulbView { glow = new Spring(0, 0, 160, 0.55); swing = new Spring(0, 0, 40, 0.16); there = 0; on = false; kind: BulbId = 'warm'; kissed = false; print: Tex | null = null; stake = 0; stakeNow = 0; hold = 0; flick = 0; hot = 0; hotNow = 0 }
 interface Bit { t: Tex; x: number; y: number; vx: number; vy: number; g: number; r: number; vr: number; s: number; life: number; max: number; c: RGB; add: boolean; sway: number }
 
-export interface WorldTex { night: Tex; noon: Tex; /** The window frame with the glass cut out: things outside are drawn behind it. */ window: Tex | null; table: Tex | null; tableNoon: Tex | null }
+export interface WorldTex { night: Tex; noon: Tex; /** The window frame with the glass cut out: things outside are drawn behind it. */ window: Tex | null; /** Painted wood grain, only the ink of it, laid over the table. */ grain: Tex | null }
 /** Where the window frame sits in the room picture (2304 x 1317). */
 const PANE = { x: 566, y: 69, w: 2304, h: 1317 };
 /** The panes, in the same pixels. */
@@ -54,7 +54,7 @@ export class World {
   /** Where her finger rests on your cards, or null. */ finger: { x: number; y: number } | null = null; private fingerNow = { x: W / 2, y: 500, a: 0 };
   /** While someone holds a bulb. */ holding = -1;
 
-  constructor(readonly g: Gfx, readonly art: CardArt, readonly tex: WorldTex, lumi: Lumi) { this.lumi = lumi; this.shadeTex = g.tex(lampShade(), true); this.cable = g.tex(cable(), true); this.table = tex.table ?? g.tex(tableTop(), true); }
+  constructor(readonly g: Gfx, readonly art: CardArt, readonly tex: WorldTex, lumi: Lumi) { this.lumi = lumi; this.shadeTex = g.tex(lampShade(), true); this.cable = g.tex(cable(), true); this.table = g.tex(tableTop(!tex.grain), true); }
 
   // ------------------------------------------------------------ camera
   view(par = 1): Mat { const z = 1 + (this.cam.z.x - 1) * par, q = this.shakeOk ? this.quake : 0; const sx = q * Math.sin(this.t * 61) * 13, sy = q * Math.cos(this.t * 53) * 11; return place(W / 2 - this.cam.x.x * par + sx, H / 2 - this.cam.y.x * par + sy, 0, z, z, W / 2, H / 2); }
@@ -170,7 +170,7 @@ export class World {
     });
   }
   private tabletop(): void {
-    const t = this.table, k = this.lit, y = (1 - this.tableNow) * 420; const v = this.view(1.12); const s = 2060 / t.w; let c = mixc([0.2, 0.17, 0.4], [0.98, 0.94, 0.98], smooth(0, 1, k)); if (this.candleNow > 0.01) c = mixc(c, [1, 0.72, 0.5], this.candleNow * 0.5); if (this.moonNow > 0.01) c = mixc(c, [0.42, 0.5, 1], this.moonNow); this.g.sprite(t, mul(v, place(W / 2, 800 + y, 0, s, s, t.w / 2, 0)), { tint: c }); if (this.moonNow > 0.01) this.g.sprite(this.art.glow, mul(v, place(W / 2, 960, 0, 1500 / 256, 300 / 256, 128, 128)), { tint: [0.3, 0.42, 1], alpha: 0.42 * this.moonNow, blend: 'add' });
+    const t = this.table, k = this.lit, y = (1 - this.tableNow) * 420; const v = this.view(1.12); const s = 2060 / t.w; let c = mixc([0.2, 0.17, 0.4], [0.98, 0.94, 0.98], smooth(0, 1, k)); if (this.candleNow > 0.01) c = mixc(c, [1, 0.72, 0.5], this.candleNow * 0.5); if (this.moonNow > 0.01) c = mixc(c, [0.42, 0.5, 1], this.moonNow); this.g.sprite(t, mul(v, place(W / 2, 800 + y, 0, s, s, t.w / 2, 0)), { tint: c }); const gr = this.tex.grain; if (gr) this.g.sprite(gr, mul(v, place(W / 2, 800 + y, 0, 2060 / gr.w, 2060 / gr.w, gr.w / 2, 0)), { tint: c }); if (this.moonNow > 0.01) this.g.sprite(this.art.glow, mul(v, place(W / 2, 960, 0, 1500 / 256, 300 / 256, 128, 128)), { tint: [0.3, 0.42, 1], alpha: 0.42 * this.moonNow, blend: 'add' });
     if (this.candleNow > 0.02) { const q = this.candleNow, f = 1 + 0.06 * Math.sin(this.t * 11) + 0.05 * Math.sin(this.t * 17); const [x, z] = apply(v, 520, 806 + y); const A = this.art.glow; this.g.sprite(A, place(x, z - 96, 0, (760 * f) / 256, (760 * f) / 256, 128, 128), { tint: [1, 0.55, 0.2], alpha: 0.42 * q, blend: 'add' }); const wax = (this.wax[this.candleNo] ??= this.g.tex(numberCandle(this.candleNo), true)); const fx = x + 7, fy = z - 172; this.g.sprite(A, place(fx, fy, 0, 1.1 * f, 1.1 * f, 128, 128), { tint: [1, 0.5, 0.16], alpha: 0.5 * q, blend: 'add' }); this.g.sprite(wax, place(x, z + 40, 0.03, 0.62, 0.62, 110, 320), { alpha: q, tint: [1, 0.93, 0.86] }); this.g.sprite(this.art.dot, place(fx + Math.sin(this.t * 7) * 2, fy - 8, Math.sin(this.t * 5) * 0.05, 0.52, 1.15 * f, 32, 32), { tint: [1, 0.72, 0.26], alpha: q, blend: 'add' }); this.g.sprite(this.art.dot, place(fx, fy + 4, 0, 0.27, 0.6 * f, 32, 32), { tint: [1, 1, 0.9], alpha: q, blend: 'add' }); }
   }
   /** Her finger over your cards. */
@@ -198,8 +198,8 @@ function numberCandle(n: 8 | 9): HTMLCanvasElement {
   stroke(c, [[84, 74, 3], [98, 62, 7], [116, 58, 4]], '#ffffff', 0.4, 8); return e;
 }
 function lampShade(): HTMLCanvasElement { const [e, c] = cv(300, 190); shape(c, [[96, 12], [204, 12], [282, 150], [18, 150]], '#f0709f', false); shape(c, [[96, 12], [132, 12], [92, 150], [18, 150]], '#ff9dc0', false); shape(c, [[182, 12], [204, 12], [282, 150], [222, 150]], '#bd4577', false); stroke(c, [[96, 12, 8], [18, 151, 9], [150, 158, 8], [282, 151, 9], [204, 12, 8], [96, 12, 7]], '#07050b', 0.7, 3); stroke(c, [[30, 138, 3], [150, 145, 4], [270, 138, 3]], '#ffe3ee', 0.5, 4); for (let i = 0; i < 9; i++) { const x = 32 + i * 29.5; stroke(c, [[x, 154, 4], [x + Math.sin(i) * 3, 176, 5], [x, 184, 2]], '#ffd0e0', 0.5, i); } return e; }
-function tableTop(): HTMLCanvasElement {
+function tableTop(grain: boolean): HTMLCanvasElement {
   const w = 2060, [e, c] = cv(w, 320); const top = (x: number) => 64 - 54 * Math.sin((x / w) * Math.PI); const pts: [number, number][] = []; for (let i = 0; i <= 24; i++) pts.push([(i / 24) * w, top((i / 24) * w)]); shape(c, [...pts, [w, 320], [0, 320]], '#4a3050', false);
-  shape(c, [...pts, ...[...pts].reverse().map(([x, y]) => [x, y + 20 + 8 * Math.sin(x * 0.01)] as [number, number])], '#7b4d70', false); for (let i = 0; i < 16; i++) { const x = 60 + ((i * 251) % (w - 220)), y = top(x) + 48 + ((i * 53) % 210), l = 120 + ((i * 97) % 260); stroke(c, [[x, y, 0.8], [x + l * 0.3, y - 3, 4], [x + l * 0.7, y + 3, 3], [x + l, y, 0.6]], i % 3 ? '#2b1b38' : '#6a4164', 0.9, i); }
+  shape(c, [...pts, ...[...pts].reverse().map(([x, y]) => [x, y + 20 + 8 * Math.sin(x * 0.01)] as [number, number])], '#7b4d70', false); if (grain) for (let i = 0; i < 16; i++) { const x = 60 + ((i * 251) % (w - 220)), y = top(x) + 48 + ((i * 53) % 210), l = 120 + ((i * 97) % 260); stroke(c, [[x, y, 0.8], [x + l * 0.3, y - 3, 4], [x + l * 0.7, y + 3, 3], [x + l, y, 0.6]], i % 3 ? '#2b1b38' : '#6a4164', 0.9, i); }
   stroke(c, pts.map(([x, y], i) => [x, y, 8 + 3 * Math.sin(i * 1.3)] as P3), '#07050b', 1, 4); return e;
 }
