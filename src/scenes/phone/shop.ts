@@ -7,7 +7,7 @@ import { tr } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import { buy, canBuy, costOf, type Ware } from '../../game/run.ts';
 import { P } from '../../ui/strings_phone.ts';
-import { CREAM, INK, LIP, MINT, PINK, WARM, dot, drift, g as grp, lined, ln, path, poly, rnd, sh, sheet, svg, uri, wob } from './draw.ts';
+import { CREAM, INK, LIP, MINT, PINK, WARM, dot, drift, g as grp, hatch, lined, ln, path, poly, rnd, sh, sheet, svg, tone, uri, wob } from './draw.ts';
 import { NERVOUS, drawn, skin, strip, type App, type Live, type Phone } from './shell.ts';
 import { kiss } from './things.ts';
 
@@ -22,7 +22,7 @@ export class Shop implements App {
   }
   private text(w: Ware): ItemText { return w.kind === 'bulb' ? items.bulbs[w.id] : items.tricks[w.id]; }
   private hang(w: Ware, i: number): void {
-    const s: Slot = { w, sold: false, el: h('button.ware', { onclick: (e: MouseEvent) => this.tap(s, e.timeStamp), style: { left: `${20 + i * 188}px`, top: `${448 + (i % 2) * 14}px` }, title: tr(this.text(w).name) }, h('i.hook', { html: svg(60, 80, ln([[30, 0, 7], [31, 30, 8], [20, 46, 8], [24, 62, 7], [38, 62, 6], [44, 50, 3]], INK, i + 2) + ln([[29, 2, 2], [30, 30, 2.6], [19, 46, 2.6]], '#8d84ab', i)) }), h('i.pic', { style: { backgroundImage: w.kind === 'bulb' ? bulbUrl(w.id, true, 260) : iconUrl(w.id, 260) } }), h('span.tag')) }; this.slots.push(s); this.el.append(s.el); this.live.do(() => this.price(s));
+    const s: Slot = { w, sold: false, el: h('button.ware', { onclick: (e: MouseEvent) => this.tap(s, e.timeStamp), style: { left: `${20 + i * 188}px`, top: `${436 + (i % 2) * 12}px` }, title: tr(this.text(w).name) }, h('i.hook', { html: svg(60, 80, ln([[30, 0, 7], [31, 30, 8], [20, 46, 8], [24, 62, 7], [38, 62, 6], [44, 50, 3]], INK, i + 2) + ln([[29, 2, 2], [30, 30, 2.6], [19, 46, 2.6]], '#8d84ab', i)) }), h('i.pic', { style: { backgroundImage: w.kind === 'bulb' ? bulbUrl(w.id, true, 260) : iconUrl(w.id, 260) } }), h('span.tag')) }; this.slots.push(s); this.el.append(s.el); this.live.do(() => this.price(s));
   }
   private price(s: Slot): void { const e = s.el.querySelector<HTMLElement>('.tag')!; if (s.sold) e.textContent = tr(P.sold); else e.replaceChildren(String(costOf(this.g.run!, s.w)), h('i', { style: { backgroundImage: iconUrl('dust', 90) } })); s.el.classList.toggle('sold', s.sold); s.el.classList.toggle('poor', !s.sold && canBuy(this.g.run!, s.w) !== 'ok'); s.el.toggleAttribute('data-go', !s.sold && canBuy(this.g.run!, s.w) === 'ok'); if (s.el.dataset.go !== undefined) s.el.dataset.go = 'ware'; skin(e, (w, hh) => tagShape(w, hh, this.slots.indexOf(s) + 1, s.sold ? '#cfc6da' : CREAM)); }
   /** The dead bulb with the faded kiss. */
@@ -52,9 +52,18 @@ export class Shop implements App {
 }
 /** A price tag: cut corners on one side, a hole, a bit of string. */
 const tagShape = (w: number, hh: number, seed: number, c: string): string => { const p: [number, number][] = [[6, 10], [w - 24 + 3 * wob(1, seed), 7], [w - 7, 20], [w - 8, hh - 24], [w - 24, hh - 9], [8, hh - 8]]; return path(poly(p.map(([x, y]) => [x + 4, y + 7])), INK, 'opacity=".5"') + lined(p, c, 5, seed, { smooth: false }); };
-/** The awning, the counter with its planks, the rail for the hooks. */
+/** The awning, the board with his name, the counter with its planks and the rail for the hooks. The awning keeps the light out, so everything right under an edge is dark. */
 function front(): string {
-  let s = ''; const n = 9, w = 784 / n; for (let i = 0; i < n; i++) { const x = i * w, c = i % 2 ? '#fff0c9' : '#7a55c7'; const p: [number, number][] = [[x, 34], [x + w, 34], [x + w + 1, 118], [x + w * 0.76, 142 + 5 * wob(i, 2)], [x + w * 0.5, 150 + 4 * wob(i, 3)], [x + w * 0.24, 142 + 4 * wob(i, 4)], [x - 1, 118]]; s += sh(p.map(([a, b]) => [a + 3, b + 11] as [number, number]), INK, false, 'opacity=".45"') + sh(p, c, false) + ln([[x, 36, 4], [x + 1, 116, 6]], INK, i, 0.6, 3) + ln([[x, 118, 5], [x + w * 0.24, 143, 7], [x + w * 0.5, 151, 7], [x + w * 0.76, 143, 7], [x + w, 118, 5]], INK, i + 3); }
-  s += sh([[-10, 430], [300, 422], [800, 432], [800, 1210], [-10, 1210]], '#5b3a52') + sh([[-10, 430], [300, 422], [800, 432], [800, 458], [-10, 456]], '#a8738a', false) + ln([[-10, 426, 9], [300, 419, 12], [560, 424, 8], [800, 428, 11]], INK, 4) + ln([[-10, 458, 5], [380, 454, 8], [800, 460, 5]], INK, 6); for (const [x, y0] of [[196, 462], [398, 466], [596, 462]]) s += ln([[x, y0, 4], [x + 6, 700, 6], [x - 2, 990, 5]], '#3c2338', x); for (let i = 0; i < 12; i++) { const x = rnd(i, 3) * 760, y = 486 + rnd(i, 4) * 420; s += ln([[x, y, 1], [x + 14, y + 40, 4], [x + 6, y + 90, 1]], i % 2 ? '#472b41' : '#74506a', i); } return s;
+  let s = path(poly([[-10, 60], [800, 60], [800, 196], [640, 184], [470, 200], [300, 186], [140, 202], [-10, 190]]), INK, 'opacity=".42"'); const n = 9, w = 784 / n;
+  for (let i = 0; i < n; i++) {
+    const x = i * w, c = i % 2 ? '#f3e2bb' : '#6a48b5', p: [number, number][] = [[x, 34], [x + w, 34], [x + w + 1, 116], [x + w * 0.78, 140 + 5 * wob(i, 2)], [x + w * 0.5, 149 + 4 * wob(i, 3)], [x + w * 0.22, 140 + 4 * wob(i, 4)], [x - 1, 116]];
+    s += sh(p.map(([a, b]) => [a + 3, b + 9] as [number, number]), INK, false) + sh(p, c, false) + path(poly([[x + w * 0.62, 36], [x + w, 36], [x + w, 116], [x + w * 0.78, 138], [x + w * 0.5, 147], [x + w * 0.3, 142], [x + w * 0.55, 116]]), tone(c)) + hatch(x + w * 0.38, 54, w * 0.3, 70, 4, i + 2, tone(c), 6, 0.2) + ln([[x, 36, 3], [x + 1, 116, 6]], INK, i, 0.6, 3) + ln([[x, 117, 4], [x + w * 0.24, 141, 7], [x + w * 0.5, 150, 9], [x + w * 0.76, 141, 8], [x + w, 117, 4]], INK, i + 3);
+  }
+  // The counter: one long board on top, and what is left of a wardrobe below.
+  const wood = '#5b3a52', top = '#b07c8c'; s += sh([[-10, 440], [800, 440], [800, 1210], [-10, 1210]], wood, false); let x0 = -10; for (const [i, x1] of [192, 394, 590, 800].entries()) { s += path(poly([[x1 - 26, 460], [x1, 460], [x1, 1200], [x1 - 14 - 10 * rnd(i, 3), 1200], [x1 - 34, 900], [x1 - 18, 700]]), tone(wood), 'opacity=".8"') + ln([[x1, 460, 5], [x1 + 5 * wob(i, 2), 720, 8], [x1 - 3, 1000, 6]], '#24132a', i); for (let k = 0; k < 3; k++) { const x = x0 + 30 + rnd(k, i + 4) * 120, y = 620 + k * 150 + 60 * rnd(k, i); s += ln([[x, y, 1], [x + 12 * wob(k, i), y + 60, 5], [x + 9, y + 130, 1]], '#442a42', k + i) + ln([[x + 15, y + 26, 1], [x + 19, y + 60, 3], [x + 14, y + 100, 1]], '#7a5673', k + i + 5); } x0 = x1; }
+  s += path(poly([[-10, 456], [800, 456], [800, 494], [690, 504], [560, 490], [420, 508], [270, 492], [120, 506], [-10, 494]]), INK, 'opacity=".55"') + sh([[-10, 428], [250, 422], [540, 427], [800, 423], [800, 460], [500, 464], [220, 459], [-10, 463]], top, false) + path(poly([[-10, 450], [230, 446], [520, 452], [800, 447], [800, 461], [500, 465], [220, 460], [-10, 464]]), tone(top)) + ln([[-10, 429, 3], [250, 423, 5], [540, 428, 4], [800, 424, 5]], '#e3b8bd', 4) + ln([[40, 440, 1], [210, 437, 4], [330, 441, 1]], tone(top), 3) + ln([[470, 442, 1], [600, 440, 4], [720, 443, 1]], tone(top), 5) + ln([[-10, 425, 5], [300, 419, 7], [560, 424, 6], [800, 419, 7]], INK, 4) + ln([[-10, 464, 7], [380, 465, 12], [800, 461, 8]], INK, 6);
+  // His board hangs from two chains and has been painted over more than once.
+  for (const x of [62, 398]) s += ln([[x, 36, 4], [x + 3, 66, 5], [x, 96, 4]], INK, x) + ln([[x, 38, 1.6], [x + 3, 66, 2], [x, 94, 1.6]], '#8d84ab', x);
+  return s + sh([[30, 100], [442, 89], [450, 195], [36, 208]], INK, false, 'opacity=".6"') + lined([[22, 88], [434, 77], [440, 181], [28, 194]], '#241636', 8, 5, { smooth: false, shade: 12, tone: '#140b20' }) + ln([[40, 104, 1], [200, 98, 4], [416, 93, 1]], '#4b3266', 3) + ln([[44, 172, 1], [220, 166, 4], [420, 163, 1]], '#3b2654', 5) + dot(44, 106, 5, '#8d84ab', 2) + dot(418, 95, 5, '#8d84ab', 3) + dot(46, 174, 5, '#8d84ab', 4) + dot(422, 164, 5, '#8d84ab', 5);
 }
 export { LIP, MINT, WARM, uri };

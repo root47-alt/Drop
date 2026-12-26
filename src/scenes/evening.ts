@@ -27,11 +27,17 @@ import { coffee, drawFix, drawSleep, drawVisit, drawWrite, heartSticker, holes, 
 const BATTERY = [84, 71, 58, 46, 12, 100], CLOCK = '20:47', /** How long you write, in minutes: until the last bus, until half past one, until 2:40 ... */ LATE = [225, 283, 353, 265, 313, 253];
 /** How far she has moved in, 0 to 5. It decides what is stuck on the phone and how close her picture is. */
 export const levelOf = (att: number): number => (att < 2 ? 0 : att < 4 ? 1 : att < 6 ? 2 : att < 8 ? 3 : att < 9 ? 4 : 5);
+/** A camera on one point of her. */
+const at = (px: number, py: number, zoom: number, pose: PhotoOpt['pose'], tilt = 0): PhotoOpt => { const z = 1.12 * zoom; return { pose, tilt, zoom, x: (566 - px) * z, y: (430 + 90 / zoom - py) * z }; };
 /** Her profile picture. Shy at first, then every evening a little nearer to the camera. There is always something in front of her mouth: a sticker, or the edge of the picture. */
 export function portrait(g: Game, level: number, day: number): HTMLCanvasElement {
-  const r = g.run!, at = (px: number, py: number, zoom: number, pose: PhotoOpt['pose'], tilt = 0): PhotoOpt => { const z = 1.12 * zoom; return { pose, tilt, zoom, x: (566 - px) * z, y: (430 + 90 / zoom - py) * z }; };
-  const o = day === 6 ? at(566, 410, 1.6, { eyes: 'calm', mouth: 'none', ant: 'calm' }) : [at(712, 452, 1.3, { eyes: 'away', mouth: 'none', ant: 'droop' }, 0.2), at(560, 420, 1.45, { eyes: 'happy', mouth: 'smile', ant: 'up' }, -0.06), at(560, 408, 1.9, { eyes: 'sly', mouth: 'smile', ant: 'up' }, 0.1), at(562, 300, 3.3, { eyes: 'happy', mouth: 'smile' }, -0.05), at(562, 336, 4.8, { eyes: 'wide', mouth: 'grin' }, 0.04), at(632, 374, 7.6, { eyes: 'wide', mouth: 'grin' })][level];
+  const r = g.run!, o = day === 6 ? at(566, 410, 1.6, { eyes: 'calm', mouth: 'none', ant: 'calm' }) : [at(712, 452, 1.3, { eyes: 'away', mouth: 'none', ant: 'droop' }, 0.2), at(560, 420, 1.45, { eyes: 'happy', mouth: 'smile', ant: 'up' }, -0.06), at(560, 408, 1.9, { eyes: 'sly', mouth: 'smile', ant: 'up' }, 0.1), at(562, 300, 3.3, { eyes: 'happy', mouth: 'smile' }, -0.05), at(562, 336, 4.8, { eyes: 'wide', mouth: 'grin' }, 0.04), at(632, 374, 7.6, { eyes: 'wide', mouth: 'grin' })][level];
   const c = photo(g, { ...o, wear: 5 - r.wings, back: day === 6 ? [0.16, 0.11, 0.3] : [0.62, 0.16, 0.36] }, 480, 480); if (day < 6 && (level === 1 || level === 2)) paint(c.getContext('2d')!, heartSticker(PINK, 2), level === 1 ? 243 : 254, level === 1 ? 266 : 290, 0.24, level === 1 ? 0.86 : 1.06); return c;
+}
+/** From the third step on she is also your wallpaper: the same face in four pinks, printed by somebody who had no other colours left. Her eyes look over the edge of your answers. */
+function poster(g: Game, level: number): HTMLCanvasElement | null {
+  if (level < 3) return null; const c = photo(g, { ...[at(562, 292, 2.7, { eyes: 'happy', mouth: 'smile' }, -0.05), at(562, 312, 3.5, { eyes: 'wide', mouth: 'grin' }, 0.04), at(626, 356, 6.2, { eyes: 'wide', mouth: 'grin' })][level - 3], wear: 5 - g.run!.wings, back: [0.5, 0.2, 0.36] }, 620, 810), k = c.getContext('2d')!, d = k.getImageData(0, 0, 620, 810), q = d.data;
+  const pinks = [[168, 30, 86], [214, 78, 134], [234, 122, 168], [250, 170, 201]]; for (let i = 0; i < q.length; i += 4) { const l = q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11, p = pinks[l < 38 ? 0 : l < 96 ? 1 : l < 158 ? 2 : 3]; q[i] = p[0]; q[i + 1] = p[1]; q[i + 2] = p[2]; } k.putImageData(d, 0, 0); return c;
 }
 /** Nobody is there. The sun has just gone behind the house across the street. */
 function room(g: Game, warm: boolean): void { const w = g.world, r = g.run!; g.ui.hush(); clear(g.ui.hud); clear(g.ui.top); w.clearCards(); w.outside = true; w.peek = false; w.candle = 0; w.noon = 0; w.dawn = 0; w.windowOpen = false; w.dusk = warm ? 1 : 0.4; w.showBulbs = 1; w.showTable = 1; w.clutter = Math.round(r.att * 0.8); w.look(0, 26, 1.07, true); w.setBulbs(r.bulbs, true); for (let i = 0; i < 60; i++) w.update(0.05); }
@@ -44,7 +50,7 @@ export async function evening(g: Game): Promise<EndingId | null> {
   let refused = false, end: EndingId | null = null; const feed = new NoLights(g, phone, live, e, part, () => r.trust);
   const does = (x: Reply['do']): void => { apply(r, x); feed.refresh(); plans.refresh(); };
   const chat = new Chat(g, phone, live, {
-    script: e, chat: again?.chat ?? e.chat, noa: again?.noa ?? e.noa, soft: day === 6, level, face,
+    script: e, chat: again?.chat ?? e.chat, noa: again?.noa ?? e.noa, soft: day === 6, level, face, poster: day === 6 ? null : poster(g, level),
     onReply: (x) => { does(x.do); g.tally('replies'); if (day === 6 && x.kind === 'no' && secondThought) { refused = true; void chat.second(secondThought).then(() => { refused = false; }); } }, onRead: () => { does(e.onRead.do); g.tally('read'); },
     onNote: (t) => { feed.note(t); phone.notify(t, () => phone.open('nolights')); }, canPay: () => r.dust >= (e.unknown?.cost ?? 0), onOffer: () => { r.dust -= e.unknown!.cost; end = e.unknown!.ending; g.snd.sfx('pay'); },
   });
