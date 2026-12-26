@@ -3,7 +3,7 @@ import numpy as np
 
 from sfx_core import Mix, N, SR, T, bp, burst, colour, curve, db, decay, drift, fades, grains, hp, hz, lp, modes, norm, peak, pulse, resonate, rms, room, sat, shelf, stereo, svf, tap, white
 from sfx_cards import FX, fx, near
-from sfx_matter import air, bell, cloth, crackle, crumple, filament, finger, flutter, friction, glass, leather, musicbox, smack, snap, spring, switch, wood
+from sfx_matter import air, bell, cloth, crackle, crumple, filament, finger, flutter, friction, glass, leather, musicbox, shutter, smack, snap, spring, switch, wood
 
 
 def speaker(x):
@@ -171,17 +171,6 @@ def t_flashlight(v, r):
     return near(m.out, -18)
 
 
-def shutter(r):
-    """A plastic leaf shutter: two clicks and a spring, all of it cheap."""
-    m = Mix(.16)
-    m.add(switch(r, 1.35, .05, .004), 0, -9)                                                           # the button
-    for t, g, p in ((.013, 0, 1.25), (.030, -1.5, 1.02)):                                               # the blade goes, the blade comes back
-        m.add(norm(burst(.05, r, [-46, -34, -20, -10, -5, -2, 0, -1], [18, 18, 15, 12, 9, 7, 6, 4], rise=.00005)), t, g)
-        m.add(switch(r, p, .07, .003), t, g - 3)
-    m.add(norm(modes(N(.12), [612, 905, 1430, 2260, 3300], [.040, .035, .024, .015, .010], [.7, 1, .8, .5, .4])), .014, -12)
-    return norm(m.out)
-
-
 @fx('t_photo', peak=-6, loud=-18, floor=-52)
 def t_photo(v, r):
     """Say cheese. Click, the flash goes pff, then the thumb wheel, and the flash charging up again like a tiny mosquito."""
@@ -189,8 +178,8 @@ def t_photo(v, r):
     m.add(shutter(r), 0, 0)
     n = N(.22)
     pf = colour(n, r, [(120, -9), (350, 0), (1200, -3), (3500, -5), (9000, -14), (15000, -26)]) * np.clip(T(n) / .0015, 0, 1) * decay(n, .13)
-    m.add(norm(pf), .006, -5, .1)
-    m.add(norm(crackle(N(.12), r, 500, decay(N(.12), .08), 2500, 9000)), .008, -16, .1)
+    m.add(norm(pf), .034, -9, .1)
+    m.add(norm(crackle(N(.12), r, 500, decay(N(.12), .08), 2500, 9000)), .036, -18, .1)
     for t0, k, rate in ((.33, 9, 58.0), (.60, 11, 63.0), (.88, 7, 66.0)):                               # krrk, krrrk, krk
         t = t0
         for i in range(k):

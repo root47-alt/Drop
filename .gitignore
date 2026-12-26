@@ -9,3 +9,8 @@ out/
 coverage/
 # local-only art sources and model caches
 art-src/tmp/
+__pycache__/
+*.pyc
+*.nbi
+*.nbc
+dist-phone/

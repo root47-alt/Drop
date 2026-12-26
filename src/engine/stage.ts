@@ -13,6 +13,8 @@ export class Stage {
   turned = false;
   /** Multiplier for the canvas resolution, lowered automatically on slow machines. */
   quality = 1;
+  /** A new size emptied the canvas: draw once more, even in a pause. */
+  empty = false;
   private left = 0;
   private top = 0;
   onResize: () => void = () => {};
@@ -44,7 +46,7 @@ export class Stage {
     }
     const k = Math.min(2, Math.max(0.5, this.scale * Math.min(devicePixelRatio || 1, 3))) * this.quality;
     const cw = Math.round(W * k), ch = Math.round(H * k);
-    if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; }
+    if (this.canvas.width !== cw || this.canvas.height !== ch) { this.canvas.width = cw; this.canvas.height = ch; this.empty = true; }
     this.onResize();
   }
 

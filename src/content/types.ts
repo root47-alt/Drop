@@ -21,13 +21,15 @@ export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wing
 
 export type Fx =
   | 'tap' | 'knock' | 'thud' | 'fall' | 'fridge' | 'flicker' | 'thunder' | 'power-off' | 'power-on' | 'dust' | 'kiss' | 'bulb' | 'plug' | 'sparkle' | 'camera' | 'page' | 'door' | 'window' | 'toast' | 'wind' | 'click'
-  | 'near' | 'far' | 'black' | 'light' | 'dawn' | 'shake' | 'hum' | 'silence' | 'music';
+  | 'near' | 'far' | 'black' | 'light' | 'dawn' | 'shake' | 'tremble' | 'hum' | 'silence' | 'music';
 
 export type TrickId = 'flashlight' | 'photo' | 'sugar' | 'takeback' | 'sweater' | 'letter';
 export type BulbId = 'warm' | 'rose' | 'mint' | 'violet' | 'night' | 'gold' | 'moon';
 export type RuleId = 'open' | 'bow' | 'mask' | 'hat' | 'blanket' | 'hot' | 'lucky' | 'two' | 'long' | 'shy';
 export type EndingId = 'goodnight' | 'lightsout' | 'wrapped' | 'window' | 'threadbare' | 'specimen' | 'bzzt' | 'sleep' | 'winner' | 'onemore' | 'stairs' | 'moonrise' | 'knock' | 'oldmaids';
 
+/** Pictures for { show: … }. Their places are in src/ui/cutin.ts. */
+export type CutName = 'id' | 'tin' | 'hand' | 'report' | 'guide' | 'bike' | 'leaf' | 'toast' | 'spoon' | 'fridge';
 /** What a choice changes. Positive or negative numbers. */
 export interface Effects {
   att?: number; trust?: number; wings?: number; dust?: number; light?: number;
@@ -53,11 +55,13 @@ export type Beat =
   | { pose: Pose; ms?: number }
   | { fx: Fx }
   | { wait: number }
+  /** Lays a small picture on the table, or takes it away with null. It also leaves when a hand starts or she goes. */
+  | { show: CutName | null }
   | { do: Effects }
   | { if: Cond; then: Beat[]; else?: Beat[] };
 
 /** One short line during a hand, with the body note that contradicts it. */
-export interface Bark { say?: T; write?: T; pose?: Pose }
+export interface Bark { say?: T; write?: T; pose?: Pose; /** Something that happens with the line, or `late` milliseconds after it. */ fx?: Fx; late?: number }
 /**
  * When she talks during a hand:
  * deal       right after the cards are dealt

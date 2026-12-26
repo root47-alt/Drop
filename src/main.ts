@@ -1,5 +1,5 @@
 import { backView } from './art/back.ts';
-import { newRun, sleepless } from './game/run.ts';
+import { newRun, sleepless, startNight } from './game/run.ts';
 import { Game } from './game.ts';
 import { week } from './scenes/week.ts';
 import { insomniac } from './scenes/insomnia.ts';
@@ -16,6 +16,6 @@ if (bot !== null) { const { robot } = await import('./lab/robot.ts'); const q = 
 else if (import.meta.env.DEV && g.q.has('monkey')) { const { monkey } = await import('./lab/robot.ts'); if (jump !== null) { const r = newRun(7); r.night = Number(jump); g.run = r; g.flow((x) => week(x)); } else g.flow(title); void monkey(g, Number(g.q.get('monkey')) || 30, Number(g.q.get('seed') ?? 1)); }
 else if (import.meta.env.DEV && g.q.has('ending')) { const { showEnding } = await import('./lab/ending.ts'); showEnding(g); }
 else if (jump !== null && g.q.has('endless')) { g.run = sleepless(Number(g.q.get('seed') ?? 7)); g.run.night = Math.max(1, Number(jump)); g.flow((x) => insomniac(x, Number(g.q.get('hand') ?? 0))); }
-else if (jump !== null) { const r = newRun(Number(g.q.get('seed') ?? 7), g.q.has('again')); r.night = Number(jump); if (r.night > 2) { r.flags['met'] = true; } g.run = r; g.flow((x) => week(x, Number(g.q.get('hand') ?? 0))); }
+else if (jump !== null) { const r = newRun(Number(g.q.get('seed') ?? 7), g.q.has('again')); r.night = Number(jump); if (r.night > 2) r.flags['met'] = true; startNight(r); g.run = r; g.flow((x) => week(x, Number(g.q.get('hand') ?? 0))); }
 else g.flow(title);
 Object.assign(window, { __ready: true });

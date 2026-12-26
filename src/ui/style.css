@@ -7,7 +7,7 @@ html, body { position: fixed; inset: 0; overflow: hidden; background: #050308; c
 .stage-ui { position: absolute; inset: 0; pointer-events: none; font-size: 40px; line-height: 1.22; }
 .stage-ui .hit, .stage-ui button { pointer-events: auto; cursor: pointer; }
 button { font: inherit; color: inherit; background: none; border: 0; }
-.off { display: none !important; }
+.off { display: none !important; } .blank { visibility: hidden; } /* keeps its place */
 b, .loud { font-weight: 400; }
 
 /* ---- the voices ---- */
@@ -28,6 +28,7 @@ b, .loud { font-weight: 400; }
 .writing .c { filter: blur(3px); transform: none; } .writing .c.in { filter: none; transition: opacity .22s, filter .22s; }
 .writing.center { left: 480px; top: 850px; width: 960px; text-align: center; transform: rotate(-1deg); }
 .paper { left: 50px; top: 440px; width: 570px; padding: 40px 46px 44px 48px; color: #17101f; font-size: 40px; line-height: 1.16; transform: rotate(-1.6deg); transform-origin: 0 50%; }
+.stage-ui:has(.lipbar) .paper { top: 84px; left: 40px; width: auto; max-width: 470px; }
 .paper.on { animation: slip .3s cubic-bezier(.2,1.2,.4,1); } @keyframes slip { from { transform: translateX(-640px) rotate(-7deg) } to { transform: rotate(-1.6deg) } }
 .paper .loud { font-family: var(--num); font-size: 1.08em; letter-spacing: .02em; }
 .tell { display: grid; align-content: center; left: 330px; top: 868px; width: 1260px; min-height: 128px; padding: 34px 90px 36px; text-align: center; color: var(--cream); font-size: 42px; }
@@ -99,8 +100,15 @@ b, .loud { font-weight: 400; }
 
 /* ---- drawing her mouth ---- */
 .lipbar { position: absolute; left: 0; right: 0; bottom: 30px; display: grid; justify-items: center; gap: 16px; } .lipbar .row { display: flex; gap: 20px; align-items: stretch; }
-.lipbar .choice { min-width: 250px; min-height: 120px; animation: none; text-align: center; } .lipbar .choice.arrow { min-width: 120px; padding: 20px; font-size: 48px; } .lipbar .choice.off { opacity: .35; pointer-events: none; }
-.lips { width: 480px; height: 18px; border: 5px solid var(--ink); border-radius: 12px; background: #3a2030; overflow: hidden; } .lips i { display: block; height: 100%; background: #d9155a; }
+.lipbar .choice { min-width: 250px; min-height: 120px; animation: none; text-align: center; } .lipbar .choice.arrow { min-width: 120px; padding: 20px; font-size: 48px; }
+/* What is left of the lipstick: a stub that gets shorter. */
+.lips { position: relative; width: 560px; height: 46px; background-size: 100% 100%; } .lips i { display: block; height: 100%; background-size: 420px 100%; background-repeat: no-repeat; background-position: 100% 0; margin-left: 118px; }
 /* ---- letters ---- */
 .letters { position: absolute; left: 0; right: 0; bottom: 24px; display: grid; justify-items: center; gap: 12px; } .letters .name { min-width: 560px; min-height: 90px; text-align: center; font-family: var(--hand); font-size: 84px; line-height: 1; color: #f3f8dc; text-shadow: 0 0 6px #07050b, 0 4px 0 #07050b, 0 0 26px rgba(223,229,200,.55); }
 .letters .krow { display: flex; gap: 10px; } .key { width: 122px; height: 104px; font-family: var(--num); font-size: 52px; color: #17101f; background-size: 100% 100%; } .key.wide { width: 280px; } .key.off { opacity: .4; } .key.sel, .key:hover { transform: translateY(-6px) scale(1.05); filter: drop-shadow(0 0 12px var(--pink)); }
+
+/* Pictures that the story lays on the table (cutin.ts) */
+.cutin { position: absolute; filter: drop-shadow(9px 11px 0 rgba(7, 5, 11, .6)); transform-origin: 50% 60%; pointer-events: none; } .cutin > img { display: block; width: 100%; height: auto; }
+.ci-card { position: relative; display: flex; gap: 26px; width: 660px; height: 430px; padding: 40px 36px 34px 40px; background-size: 100% 100%; color: #17101f; } .ci-photo { flex: 0 0 244px; height: 300px; margin-top: 18px; overflow: hidden; background: #b9c6d8; border: 5px solid var(--ink); border-radius: 4px 9px 5px 12px; transform: rotate(-1.2deg); } .ci-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 22%; }
+.ci-rows { flex: 1; display: grid; align-content: space-between; } .ci-row small { display: block; font-size: 28px; line-height: 1; color: #8a4a66; } .ci-row b { display: block; font: 400 36px/1.05 var(--num); letter-spacing: .01em; } .ci-row.sign { position: relative; height: 62px; } .ci-kiss { position: absolute; right: 6px; top: -34px; width: 150px; transform: rotate(-9deg); }
+.ci-page { position: relative; } .ci-page > img { display: block; width: 100%; height: auto; } .ci-print { position: absolute; left: 11%; right: 11%; bottom: 5.5%; text-align: center; color: #2a2330; } .ci-print b { font: 700 46px/1 var(--title); display: block; } .ci-print i { font-size: 28px; color: #6b5f66; } .ci-print p { margin: 8px 0 0; font-size: 29px; line-height: 1.12; }

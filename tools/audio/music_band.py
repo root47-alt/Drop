@@ -55,9 +55,9 @@ def s_harp(): return sampler(f'{W}/Chordophones/Composite Chordophones/Folk Harp
 def s_glock(): return sampler(f'{W}/Idiophones/Struck Idiophones/Glockenspiel', r'glock_(?P<v>\w+)_(?P<n>[A-G]#?\d)_', 1)
 def s_vibes(): return sampler(f'{W}/Idiophones/Struck Idiophones/Vibraphone/Soft Mallets', r'soft_(?P<n>[A-G]#?\d)_v(?P<v>\d)', 1)
 def s_bowvibes(): return sampler(f'{W}/Idiophones/Struck Idiophones/Vibraphone/Bowed', r'bowed_(?P<n>[A-G]#?\d)_', 1)
-def s_chimes(): return sampler(f'{W}/Idiophones/Struck Idiophones/Hand Chimes', r'sus_(?P<n>[A-G]#?\d)_', 1)
 def s_glass(): return sampler(f'{W}/Idiophones/Friction Idiophones/Wine Glasses/Sustains/Slow', r'glass\d_(?P<n>[A-G]#?\d)_', 1)
-def s_piano(): return sampler(f'{W}/Chordophones/Zithers/Upright Piano, Knight/Sustains', r'vl(?P<v>\d)_rr1_(?P<n>[A-G]#?-?\d)', 1)
+def s_piano(): return sampler(f'{W}/Chordophones/Zithers/Upright Piano, Knight/Sustains', r'vl(?P<v>\d)_rr1_(?P<n>[A-G]#?-?\d)', 1, only=r'rr1_[A-G]#?[1-5]\.wav')
+def s_xylo(): return sampler(f'{W}/Idiophones/Struck Idiophones/Xylophone/Medium Mallets', r'Medium_(?P<n>[A-G]#?\d)_(?P<v>pp|ff)_', 1)
 def s_clarinet(): return sampler(f'{V}/Woodwinds/Clarinet/susLong', r'susLong_(?P<n>[A-G]#?\d)_v(?P<v>\d)', 1)
 def s_clar_stac(): return sampler(f'{V}/Woodwinds/Clarinet/stac', r'stac_(?P<n>[A-G]#?\d)_v(?P<v>\d)', 1)
 def s_bassoon(): return sampler(f'{V}/Woodwinds/Bassoon/stac', r'Bassoon_(?P<n>[A-G]#?\d)_v(?P<v>\d)', 1)
@@ -125,6 +125,23 @@ def pizz(notes, n, seed=0, late=.009, solo=.55, wet=.3, section=1.0, spark=.25, 
     p = [x.copy(m=x.m + 12, pan=.3, v=x.v * .8) for x in q if x.m + 12 >= 69]
     if spark and p: out += spark * fold(s_psaltery().play(p, n, rel=.25, curve=1.3, bright=(1500, 9000), seed=seed + 2, width=.5), n)
     y = around(out, lambda z: eq(hp(z, 150, 2), (380, -2.0, .8), (1500, 1.5, .8), (3200, 2.0, .9))); y = around(y, lambda z: comp(z, -19, 2.2, .006, .1)); return space(pan(y, side), wet, 'bedroom', lo=220)
+
+
+def piano(notes, n, seed=0, late=.004, wet=.16, hall=.08, bright=1.0, rel=.26, curve=1.2, gain=1.0, w=.7):
+    """An upright piano that has been in the family for a while: close, a bit of felt, the room around it."""
+    q = feel(ornament(notes, .058), 'piano', late=late, jitter=.006, vj=.05, accent=(.02, -.03), roll=.021, seed=seed); y = fold(s_piano().play(q, n, rel=rel, curve=curve, bright=(1500 * bright, 11000 * bright), seed=seed, width=w), n)
+    y = around(y, lambda z: eq(hp(z, 85, 2), (260, -2.5, .8), (520, -2, .9), (2700, 2.0 * bright, .8), ('hi', 7500, 2.0 * bright))); y = around(y, lambda z: comp(z, -20, 2.2, .006, .12)); y = sat(y * 1.8, 1.0, .12) / 1.8 * gain
+    y = space(y, wet, 'bedroom', lo=220); return space(y, hall, 'hall', lo=350) if hall else y
+
+
+def vibes(notes, n, seed=0, late=.006, trem=4.3, depth=.20, rel=.7, wet=.14, hall=.22, gain=1.0):
+    """Soft mallets, the motor turning slowly."""
+    q = feel(notes, 'vibes', late=late, jitter=.007, vj=.05, roll=.02, seed=seed); y = fold(s_vibes().play(q, n, rel=rel, curve=1.15, bright=(1600, 9000), seed=seed, width=.8), n); y = around(y, lambda z: eq(hp(z, 160, 2), (420, -1.5, .8), (2600, 2, .8)))
+    k = max(1, round(trem * n / SR)); m = np.sin(np.arange(n) / n * 2 * np.pi * k); y = y * np.stack([1 + depth * m, 1 - depth * .7 * m], 1) * gain; y = space(y, wet, 'bedroom', lo=300); return space(y, hall, 'hall', lo=400)
+
+
+def harp(notes, n, seed=0, late=.008, rel=1.2, roll=.042, wet=.2, hall=.18, gain=1.0):
+    q = feel(notes, 'harp', late=late, jitter=.008, vj=.05, roll=roll, seed=seed); y = fold(s_harp().play(q, n, rel=rel, curve=1.25, bright=(1200, 7500), seed=seed, width=.9), n); y = around(y, lambda z: eq(hp(z, 110, 2), (240, -2.5, .8), (2500, 1.5, .8))) * gain; y = space(y, wet, 'bedroom', lo=200); return space(y, hall, 'hall', lo=300)
 
 
 # ------------------------------------------------------------------ synthetic toys
@@ -236,7 +253,8 @@ def kit():
     s.add('g', f'{I}/Guiro/guiro_short*.wav', .2, 600, 8000, .3) if glob.glob(str(SMP / I / 'Guiro/guiro_short*.wav')) else None
     s.add('f', f'{I}/Flexatone/flexatone1.wav', .1, 600, 9000, .8).add('Z', f'{I}/Vibraslap/*.wav', .12, 500, 9000, 1.2) if glob.glob(str(SMP / I / 'Vibraslap/*.wav')) else s.add('f', f'{I}/Flexatone/flexatone1.wav', .1, 600, 9000, .8)
     s.add('q', f'{I}/Ratchet/Ratchet1_Slow*.wav', .16, 700, 9000, .35)
-    s.add('y', f'{I}/Suspended Cymbal 1/susCymb1_hit_pp1.wav', .10, 3000, 12500, 1.3).add('Y', f'{I}/Suspended Cymbal 1/susCymb1_cresc_1.5s.wav', .15, 700, 9000, 2.4)
+    s.add('y', f'{I}/Suspended Cymbal 1/susCymb1_hit_stick_[pm]p1.wav', 1, None, 11000, 1.25).add('Y', f'{I}/Suspended Cymbal 1/susCymb1_cresc_1.5s.wav', 1, None, 9000, 2.4)
+    for q, f, g in (('y', 2600, .11), ('Y', 1500, .15)): s.put(q, [z / np.abs(z).max() * g for z in (hp(x, f, 6) for x in s.g[q])])       # a cymbal is also a gong: only the air of it is wanted, the gong would hum in a key of its own
     s.add('u', f'{P}/Bass Drum 1/BDrumNew_hit_v2*.wav', .5, 35, 700, 1.2)                        # far, big, soft
     cl = Shots().add('a', f'{I}/Claps/Clap_rr*.wav', .25, 700, 7000, .2).add('b', f'{I}/Claps/SoloClap_vl[12]*.wav', .25, 900, 7500, .12).g; s.put('a', cl['a'])
     fi = []                                                   # finger snap: two clicks of flesh and a short whistle of air

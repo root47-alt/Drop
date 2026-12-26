@@ -80,7 +80,7 @@ export const tricks: Record<TrickId, ItemText> = {
 export const rules: Record<RuleId, ItemText> = {
   open: {
     name: t('Open book', 'Libro abierto'),
-    rule: t('Three parts speak instead of two, and one more of them is acting.', 'Hablan tres partes en vez de dos, y actúa una más.'),
+    rule: t('Three parts speak instead of two, and one more of them is acting, two at most.', 'Hablan tres partes en vez de dos, y actúa una más, dos como máximo.'),
     lumi: t("I'm an open BOOK. Don't skip to the end.", 'Soy un LIBRO abierto. No te saltes al final.'),
   },
   bow: {
