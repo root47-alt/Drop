@@ -77,10 +77,10 @@ export class Chat implements App {
   shown(): void { this.count(); this.layout(); }
   hidden(): void { this.layout(); }
   /** The strips are there when it is your turn, and only over her chat. */
-  private layout(): void { const on = this.phone.app === 'chat' && this.who === 'lumi' && this.strips.childElementCount > 0, off = this.phone.app === 'chat' && this.who === 'them' && !!this.offer; this.strips.classList.toggle('away', !on); this.strips.inert = !on || this.up; if (this.offer) { this.offer.classList.toggle('away', !off); this.offer.inert = !off; } this.threads.get('lumi')!.el.classList.toggle('short', on && this.strips.childElementCount > 2); this.threads.get('lumi')!.el.classList.toggle('mid', on && this.strips.childElementCount < 3); }
+  private layout(): void { const on = this.phone.app === 'chat' && this.who === 'lumi' && this.strips.childElementCount > 0, off = this.phone.app === 'chat' && this.who === 'them' && !!this.offer; this.strips.classList.toggle('away', !on); this.strips.inert = !on || this.up; if (this.offer) { this.offer.classList.toggle('away', !off); this.offer.inert = !off; this.armed = 0; this.price(); } this.threads.get('lumi')!.el.classList.toggle('short', on && this.strips.childElementCount > 2); this.threads.get('lumi')!.el.classList.toggle('mid', on && this.strips.childElementCount < 3); }
 
   step(dt: number): void {
-    for (const t of this.threads.values()) t.step(dt); this.status(); const L = this.threads.get('lumi')!; if (this.up) { this.through(dt, L); return; }
+    if (this.armed && (this.armed = Math.max(0, this.armed - dt)) === 0) this.price(); for (const t of this.threads.values()) t.step(dt); this.status(); const L = this.threads.get('lumi')!; if (this.up) { this.through(dt, L); return; }
     if (L.idle && !this.shownStrips && !this.answered) this.offerReplies();
     // Noa and the stranger write once she has said her first words. They do not wait for your answer.
     if (this.shownStrips || this.answered) { this.later += dt * (this.g.ui.fast ? 12 : 1); if (this.later > 1.6 && !this.offered) { this.offered = true; const n = this.threads.get('noa')!; for (const x of this.o.noa) n.say([x], 'noa', 0.1); } if (this.later > 6 && this.o.script.unknown && !this.offer) this.stranger(); }
@@ -118,11 +118,13 @@ export class Chat implements App {
   second(r: Reply): Promise<void> { this.secondLeft = r; return new Promise((done) => { const b = this.strip(r.t, 0, () => { this.answer(r, 0); done(); }); b.classList.add('second'); this.layout(); }); }
 
   // ------------------------------------------------------------ the unknown number
-  private offer: HTMLElement | null = null;
+  /** It costs a week, so it takes two taps that belong together. */
+  private offer: HTMLElement | null = null; private armed = 0;
   private stranger(): void {
-    const u = this.o.script.unknown!, t = this.threads.get('them')!; this.heads.get('them')!.classList.remove('off'); t.say(u.t, 'them', 0.1); let armed = false; const b = h('button.ph-offer', { onclick: () => { if (!this.o.canPay()) { this.g.snd.sfx('ui_deny'); b.animate([{ transform: 'translateX(-9px)' }, { transform: 'translateX(9px)' }, { transform: 'none' }], { duration: 160 }); say(); return; } if (!armed) { armed = true; b.classList.add('armed'); this.g.snd.sfx('ui_ok', { rate: 0.7 }); say(); return; } this.o.onOffer(); } }, h('b'), h('span.cost', null, h('i', { style: { backgroundImage: iconUrl('dust', 120) } }), String(u.cost)), h('small'));
-    const say = (): void => { b.classList.toggle('poor', !this.o.canPay()); b.firstElementChild!.textContent = tr(u.offer); b.lastElementChild!.textContent = !this.o.canPay() ? tr(P.poor) : armed ? tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more) : ''; skin(b, (w, hh) => tag(w, hh)); }; this.offer = b; this.phone.over.append(b); this.live.do(say); this.layout(); this.count();
+    const u = this.o.script.unknown!, t = this.threads.get('them')!; this.heads.get('them')!.classList.remove('off'); t.say(u.t, 'them', 0.1);
+    const b = h('button.ph-offer', { onclick: () => { if (!this.o.canPay()) { this.g.snd.sfx('ui_deny'); b.animate([{ transform: 'translateX(-9px)' }, { transform: 'translateX(9px)' }, { transform: 'none' }], { duration: 160 }); this.price(); return; } if (!this.armed) { this.armed = 9; this.g.snd.sfx('ui_ok', { rate: 0.7 }); this.price(); return; } if (this.armed < 8.74) this.o.onOffer(); } }, h('b'), h('span.cost', null, h('i', { style: { backgroundImage: iconUrl('dust', 120) } }), String(u.cost)), h('small')); this.offer = b; this.phone.over.append(b); this.live.do(() => this.price()); this.layout(); this.count();
   }
+  private price(): void { const b = this.offer, can = this.o.canPay(); if (!b) return; if (!can) this.armed = 0; b.classList.toggle('armed', this.armed > 0); b.classList.toggle('poor', !can); b.firstElementChild!.textContent = tr(this.o.script.unknown!.offer); b.lastElementChild!.textContent = !can ? tr(P.poor) : this.armed ? tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more) : ''; skin(b, (w, hh) => tag(w, hh)); }
   end(): void { this.strips.remove(); this.offer?.remove(); }
 }
 /** A paper tag with a hole and a pin through it. */
