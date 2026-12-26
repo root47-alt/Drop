@@ -1,20 +1,20 @@
 #!/usr/bin/env python3
-"""AMBIENCES. Seven places that breathe. Everything here is synthesis: noise with a drawn spectrum, and small events placed on a ring, so no loop has an end.
+"""AMBIENCES. Eight places that breathe. Everything here is synthesis: noise with a drawn spectrum, and small events placed on a ring, so no loop has an end.
 
     python music_amb.py                 all of them
     python music_amb.py dark evening    only these
 
 room      the fridge, a cheap clock, far city, the bulbs                    rain      night 3, on the glass and in the gutter
 dark      no electricity: somebody breathing, wood, wind in the frame        candle    a flame that trembles, thunder that is going away
-dawn      first birds, a dove, the first bus somewhere                      day       noon, window open, sparrows, a bicycle
-evening   half past six: a tram, plates in another flat, a television through the wall
+dawn      first birds, the first bus somewhere                              day       noon, window open, sparrows, a bicycle
+evening   half past six: a tram, plates in another flat, a television through the wall      night      outside, on her side of the glass (the very first screen)
 Loops have odd lengths on purpose: together with the music they never line up twice in the same way.
 """
 from music_kitchen import *
 from music_band import *
 
-LOUD = {'room': -33.0, 'rain': -28.0, 'dark': -36.0, 'candle': -33.0, 'dawn': -30.0, 'day': -28.5, 'evening': -31.0}
-SECS = {'room': 37, 'rain': 31, 'dark': 38, 'candle': 40, 'dawn': 39, 'day': 35, 'evening': 40}
+LOUD = {'room': -33.0, 'rain': -28.0, 'dark': -36.0, 'candle': -33.0, 'dawn': -30.0, 'day': -28.5, 'evening': -31.0, 'night': -33.0}
+SECS = {'room': 37, 'rain': 31, 'dark': 38, 'candle': 40, 'dawn': 39, 'day': 35, 'evening': 40, 'night': 34}
 
 
 def pn(n, r, pts):
@@ -70,36 +70,47 @@ def notes_(r, seq):
     return y
 
 
+def syrinx(r, seq, trill, rough, rate, jump, h2, h3, attack):
+    """seq as in notes_, but alive: every note falls from `jump` octaves above in its first 10 ms, wobbles by `trill` octaves and trembles by `rough`, `rate` times a second and never evenly.
+    (As clean sines the great tit was a smoke alarm, and the blackbird a theremin.)"""
+    y = np.zeros(N(max(a + b for a, b, *_ in seq) + .05))
+    for t0, d, f0, f1, bend, g in seq:
+        L = N(d); x = np.linspace(0, 1, L); t = np.arange(L) / SR; k = max(3, int(d * 40)); p = 2 * np.pi * np.cumsum(rate * r.uniform(.85, 1.15) * (1 + .25 * np.interp(t, np.linspace(0, d, k), r.normal(0, 1, k)))) / SR
+        ph = 2 * np.pi * np.cumsum(f0 * (f1 / f0) ** x * 2 ** (bend * np.sin(np.pi * x) + jump * np.exp(-t / .010) + trill * np.sin(p))) / SR; i = N(t0)
+        y[i:i + L] += (np.sin(ph) + h2 * np.sin(2 * ph + .4) + h3 * np.sin(3 * ph + 1)) * np.minimum(1, x / attack) ** .7 * np.minimum(1, (1 - x) / .35) ** 1.1 * (1 - rough * (.5 + .5 * np.sin(p + 1.3))) * g
+    return y
+
+
 def blackbird(r):
-    """Low, lazy, flute-like, then he forgets the end and mumbles something high."""
-    t = 0; s = []; f = r.uniform(1900, 2400)
-    for _ in range(int(r.integers(4, 7))): d = r.uniform(.09, .26); g = f * 2 ** r.uniform(-.30, .30); s.append((t, d, f, np.clip(g, 1550, 3000), r.uniform(-.10, .12), r.uniform(.7, 1))); f = float(np.clip(g * 2 ** r.uniform(-.25, .25), 1600, 2900)); t += d + r.uniform(.015, .07)
-    for _ in range(int(r.integers(5, 9))): d = r.uniform(.02, .05); f = r.uniform(4200, 6400); s.append((t, d, f, f * r.uniform(.8, 1.25), 0, r.uniform(.12, .3))); t += d + r.uniform(.01, .03)
-    return notes_(r, s)
+    """Low, flute-like, then he forgets the end and mumbles something high. He hops from one level note to the next (long slides are a car alarm)."""
+    t = 0; s = []; q = []; f = r.uniform(1900, 2400)
+    for _ in range(int(r.integers(5, 9))): d = r.uniform(.05, .11); g = f * 2. ** r.uniform(-.12, .12); s.append((t, d, f, np.clip(g, 1500, 3100), r.uniform(-.08, .08), r.uniform(.6, 1))); f = float(np.clip(g * 2. ** (float(r.choice([-1, 1])) * r.uniform(.12, .5)), 1550, 3000)); t += d + r.uniform(.01, .035)
+    for _ in range(int(r.integers(7, 14))): d = r.uniform(.016, .045); f = r.uniform(3800, 7000); q.append((t, d, f, f * r.uniform(.65, 1.4), r.uniform(-.2, .2), r.uniform(.15, .42))); t += d + r.uniform(.004, .022)
+    a = syrinx(r, s, .02, .25, 28, .12, .10, .03, .12); b = syrinx(r, q, .05, .3, 120, .2, .08, 0, .15); b[:len(a)] += a[:len(b)]; return b
 
 
 def tit(r, k=4):
-    """Two notes, over and over, like a small pump."""
-    a, b = r.uniform(4300, 4700), r.uniform(3300, 3600); return notes_(r, [x for i in range(k) for x in ((i * .30, .11, a, a * .98, .02, .9), (i * .30 + .14, .12, b, b * .98, -.02, 1))])
+    """Two notes, over and over, like a small pump that needs oil."""
+    a, b = r.uniform(4500, 5000), r.uniform(3300, 3700); s = []; t = 0
+    for _ in range(k): s += [(t, .085, a * r.uniform(.985, 1.015), a * .90, .06, r.uniform(.6, .75)), (t + .125, .12, b * r.uniform(1.005, 1.035), b * .93, .05, 1)]; t += .29 * r.uniform(.95, 1.03)
+    return syrinx(r, s, .05, .5, 95, .35, .10, .04, .08)
 
 
 def robin(r):
+    """Silver paper: short runs that never come twice, and now and then one note that he likes."""
     t = 0; s = []
-    for _ in range(int(r.integers(3, 5))):
-        f = r.uniform(3200, 5800); k = int(r.integers(3, 8)); q = 2 ** r.uniform(-.12, .10); d = r.uniform(.035, .075)
-        for _ in range(k): s.append((t, d, f, f * 2 ** r.uniform(-.25, .25), r.uniform(-.1, .1), r.uniform(.5, 1))); t += d * 1.25; f = float(np.clip(f * q, 2600, 6800))
-        t += r.uniform(.03, .12)
-    return notes_(r, s)
+    for _ in range(int(r.integers(3, 6))):
+        f = r.uniform(3000, 6200); k = int(r.integers(2, 7)); q = 2 ** r.uniform(-.16, .12); d = r.uniform(.028, .075)
+        for _ in range(k): e = d * r.uniform(.7, 1.4); s.append((t, e, f * r.uniform(.94, 1.06), f * 2 ** r.uniform(-.35, .35), r.uniform(-.2, .2), r.uniform(.35, 1))); t += e * r.uniform(1.05, 1.5); f = float(np.clip(f * q, 2600, 7000))
+        if r.random() < .6: g = r.uniform(2700, 4200); e = r.uniform(.10, .20); s.append((t, e, g, g * 2 ** r.uniform(-.3, .1), r.uniform(-.12, .12), .8)); t += e
+        t += r.uniform(.04, .20)
+    return syrinx(r, s, .025, .3, 75, .18, .08, .02, .10)
 
 
 def sparrow(r, k=3):
     s = []; t = 0
     for _ in range(k): f = r.uniform(3000, 3900); d = r.uniform(.06, .11); s += [(t, d, f * 1.25, f * .95, .22, 1), (t + d * .4, d * .6, f * 1.9, f * 1.5, .1, .25)]; t += r.uniform(.17, .42)
     return notes_(r, s)
-
-
-def dove(r):
-    y = notes_(r, [(0, .32, 470, 520, .03, .6), (.42, .70, 560, 500, .05, 1), (1.24, .30, 480, 465, 0, .55)]); t = np.arange(len(y)) / SR; return y * (1 + .25 * np.sin(2 * np.pi * 27 * t))
 
 
 # ------------------------------------------------------------------ the places
@@ -168,7 +179,9 @@ def dawn_(n, r):
     for t in (4.1, 9.3, 15.4, 21.0, 27.6, 32.9): q.put(blackbird(r), t + r.uniform(-.3, .3), .0065 * r.uniform(.7, 1.1), .75)                                                                                  # and one three streets away who answers
     for t, k in ((8.6, 4), (20.2, 5), (31.6, 3)): q.put(tit(r, k), t, .0050, .35)
     for t in (13.6, 26.0, 37.6): q.put(robin(r), t, .0052, .05)
-    e = Ring(n); e.put(dove(r), 12.2, .013, .3); e.put(dove(r), 14.3, .012, .3); e.put(dove(r), 30.6, .010, .3); return air + c.x + far(b.x, .8) + far(q.x, 1.4, 5200) + around(space(e.x, 1.0, 'hall', lo=250), lambda z: lp(z, 1600, 1))
+    e = Ring(n)
+    for t, k in ((12.2, 2), (13.1, 4), (14.6, 1), (30.6, 3), (31.9, 2)): e.put(sparrow(r, k), t, .0050, .3)          # and somebody under the roof is awake as well (a dove would be nicer, but made of sines she is a steam whistle)
+    return air + c.x + far(b.x, .8) + far(q.x, 1.4, 5200) + far(e.x, .6, 6500)
 
 
 def day_(n, r):
@@ -176,7 +189,7 @@ def day_(n, r):
     for t, d, s, g, k in ((1, 8, 1, .0095, .6), (7.5, 6, -1, .0070, .4), (12.5, 9, 1, .0110, .9), (20, 7, -1, .0085, .6), (26, 9, -1, .0065, .3), (31, 7, 1, .0090, .7)): c.put(passing(r, d, k, 110, 950, s), t, g)
     leaf = wide(n, r, [(900, -30), (2200, -6), (4200, 0), (7500, -4), (12000, -16), (18000, -50)], .1) * (.0034 * np.clip(.30 + .8 * lfo(n, r, .35), 0, 1) ** 1.5 * (.75 + .25 * lfo(n, r, 9, 4)))[:, None]; b = Ring(n); q = Ring(n); t = .3
     while t < n / SR - .8: b.put(sparrow(r, int(r.integers(1, 5))), t, .0095 * r.uniform(.4, 1.1), r.choice([-.55, -.4, .6, .7])); t += r.exponential(.9) + .25                                         # an argument in a hedge
-    q.put(dove(r), 9.7, .0042, .7); q.put(blackbird(r), 23.6, .0040, -.8); y = np.zeros(N(1.4)); L = N(1.2)                                                                                               # one bicycle with a bell, two flats down
+    q.put(tit(r, 3), 9.7, .0032, .7); q.put(blackbird(r), 23.6, .0040, -.8); y = np.zeros(N(1.4)); L = N(1.2)                                                                                               # one bicycle with a bell, two flats down
     for i in range(8): j = N(.045 * i); z = ringing(1.2, [2380, 2452, 4710, 6890], [.55, .50, .28, .14], [1, .8, .45, .2], r)[:L]; m = min(L, len(y) - j); y[j:j + m] += z[:m] * r.uniform(.6, 1)
     q.put(y, 12.2, .0070, -.3); q.put(y, 12.9, .0055, -.25); f = Ring(n); L = N(1.6); w = shaped(L, r, 500, 3800, 1); f.put(w / w.std() * hump(L, .4, 1.8) * np.clip(.4 + np.interp(np.arange(L), np.linspace(0, L, 40), r.uniform(-.4, .9, 40)), 0, 1), 5.6, .0030, .1); f.put(w[::-1] / w.std() * hump(L, .5, 1.8), 28.3, .0022, .0); f.put(ringing(.1, [900, 1650, 2900], [.05, .03, .02], [1, .6, .3], r), 6.7, .006, .2)       # the curtain, and one of its rings
     return air + c.x + leaf + far(b.x, .45, 8500) + far(q.x, 1.0, 6000) + space(f.x, .25, 'bedroom')
@@ -210,13 +223,32 @@ def evening_(n, r):
     tram = around(space(m.x, .5, 'night', lo=120, hi=3000), lambda z: lp(z, 2600, 1)) + far(g.x, 1.6, 3600, 500); return air + c.x + tv + pl + space(p2.x, .4, 'hall', lo=300) + tram
 
 
-PLACES = {'room': room_, 'rain': rain_, 'dark': dark_, 'candle': candle_, 'dawn': dawn_, 'day': day_, 'evening': evening_}
+def night_(n, r):
+    """Sixth floor, on her side of the glass: wind on the ledge, a city that has almost stopped, one cricket in somebody's flower pot, wings against the pane. And inside a lamp is on."""
+    T = n / SR; x = np.arange(n) / SR; air = wide(n, r, [(25, -26), (55, -8), (120, -2), (300, -1), (800, -8), (2200, -18), (6000, -27), (14000, -46)], .15) * (.0030 * (1 + .25 * lfo(n, r, .2)))[:, None]; c = Ring(n)
+    for t, d, s, g in ((2, 12, 1, .0022), (17, 10, -1, .0018), (25.5, 9, 1, .0014)): c.put(passing(r, d, .0, 75, 400, s), t, g)
+    gust = np.clip(.42 + .6 * lfo(n, r, .2), 0, 1) ** 1.8; w = wide(n, r, [(90, -16), (220, -2), (420, 0), (900, -7), (2200, -20), (6000, -34)], .15) * (.0062 * gust)[:, None]
+    f = 610 * 2 ** (.3 * lfo(n, r, .3)); cum = np.cumsum(f); cum *= round(cum[-1] / SR) * SR / cum[-1]; ph = 2 * np.pi * cum / SR; wh = (np.cos(ph) * pn(n, r, [(2, 0), (9, -3), (30, -30)]) + np.sin(ph) * pn(n, r, [(2, 0), (9, -3), (30, -30)])) * gust ** 1.5 * .0009
+    k = Ring(n); t = .7; left = 9                                                  # the cricket counts to nine or so, then listens whether anybody is coming
+    while t < T - .5:
+        for i, g in enumerate((.5, .8, 1, .7, .6)[:int(r.integers(4, 6))]): L = N(.011); u = np.arange(L) / SR; ph = 2 * np.pi * 4400 * (1 - .9 * u) * u; k.put((np.sin(ph) + .1 * np.sin(2 * ph)) * np.sin(np.pi * u / .011) ** .8 * g, t + .018 * i, .0130, .6)      # quick teeth and hardly an echo: slower and with echo it is a smoke alarm
+        left -= 1; t += .50 * r.uniform(.97, 1.03)
+        if left <= 0: t += r.uniform(1.6, 4.5); left = int(r.integers(5, 13))
+    m = Ring(n)                                                                    # she sits down, thinks about it, moves up
+    for t, d, g in ((6.8, .50, .8), (7.55, .28, .6), (19.4, .85, 1), (28.6, .34, .7)):
+        L = N(d); u = np.arange(L) / SR; y = shaped(L, r, 650, 4200, 1); m.put(y / y.std() * hump(L, .4, 1.0) * np.clip(np.sin(2 * np.pi * (27 + 5 * u) * u), 0, 1) ** 1.5, t, .0062 * g, -.2)
+        for o in (.06, d * .7): m.put(ringing(.12, [520, 1180, 2390, 3620], [.05, .045, .03, .018], [.8, 1, .6, .35], r), t + o * r.uniform(.8, 1.2), .0060 * g * r.uniform(.5, 1), -.2)
+    b = buzz([Note(0, T, midi('A2'), .5, -.3), Note(0, T, midi('E3'), .35, .35)], n, 3, flick=.0); b = around(b, lambda z: lp(z, 360, 2)); b = b * db(-58 - lufs(b))
+    return air + c.x + w + pan(np.repeat(wh[:, None], 2, 1), .5) + space(k.x, .15, 'night', lo=900) + space(m.x, .25, 'night', lo=300) + b
+
+
+PLACES = {'room': room_, 'rain': rain_, 'dark': dark_, 'candle': candle_, 'dawn': dawn_, 'day': day_, 'evening': evening_, 'night': night_}
 
 
 def render(name_, write=True):
     n = N(SECS[name_]); y = PLACES[name_](n, rng('amb', name_)); y = around(y, lambda z: hp(z, 28, 2)); y = y - y.mean(0); y = y * db(LOUD[name_] - lufs(y)); y = limit(y, -8.0); y = y + (rng('dither', name_).random((n, 2)) - .5) * 2 ** -16
     print(f'{name_:8s} {n / SR:.3f} s  {lufs(y):.1f} LUFS  tp {truepeak(y):.1f}  side/mid {10 * np.log10(((y[:, 0] - y[:, 1]) ** 2).mean() / ((y[:, 0] + y[:, 1]) ** 2).mean()):.1f}  {bands(y)}', flush=True)
-    if write: encode(y, OUT / 'amb' / f'{name_}.mp3', 112); sidecar('amb', name_, dict(len=n / SR, pre=PRE, stems={'all': f'amb/{name_}.mp3'}))
+    if write: sidecar('amb', name_, dict(len=encode(y, OUT / 'amb' / f'{name_}.mp3', 4) / SR, pre=PRE, stems={'all': f'amb/{name_}.mp3'}))
     return y
 
 

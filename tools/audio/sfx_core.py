@@ -434,8 +434,12 @@ def master(x, peak_db=-6.0, loud_db=None, fin=0.0008, fout=0.012, floor=-60, low
     return x * g
 
 
+SHORTEST = 0.2         # seconds. ffmpeg (and every browser built on it) wants to see seven mp3 frames before it is sure that a file is an mp3; silence costs nothing
+
+
 def save(x, rel, kbps=112):
     """Write public/audio/<rel>.mp3 (and a wav next to the scratch files for measuring)."""
+    x = np.pad(x, ((0, max(0, N(SHORTEST) - len(x))),) + ((0, 0),) * (x.ndim - 1))
     w = TMP / (rel + '.wav')
     w.parent.mkdir(parents=True, exist_ok=True)
     sf.write(w, x, SR, subtype='FLOAT')

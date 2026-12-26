@@ -70,7 +70,7 @@ def ui_deny(v, r):
     return m.out
 
 
-@fx('ui_open', peak=-14)
+@fx('ui_open', peak=-17)
 def ui_open(v, r):
     """A folded note is opened."""
     m = Mix(.3)
@@ -201,12 +201,12 @@ def card_shuffle(v, r):
             u = t / .5
             g = -13 + 6 * np.sin(np.pi * u) + r.normal(0, 1.4)
             m.add(snap(r, .25 + .25 * u, r.uniform(.72, 1.0), low=2, sec=.045), t, g, (-1) ** i * .22)
-            t += (.030 - .015 * np.sin(np.pi * min(1, u * 1.1)) + .004 * u) * r.uniform(.8, 1.2)
+            t += (.024 - .012 * np.sin(np.pi * min(1, u * 1.1)) + .004 * u) * r.uniform(.35, 1.65)              # two hands, never even
             i += 1
         n = N(.52)
         m.add(norm(friction(n, r, curve([(0, .2), (.25, .6), (.5, .2), (.52, 0)], n), soft=.6)), 0, -21)
         n = N(.25)
-        m.add(norm(flutter(n, r, curve([(0, 96), (.25, 48)], n), pulse(n, .08, .08, .17), .5)), .55, -10)
+        m.add(norm(hp(flutter(n, r, curve([(0, 60), (.25, 135)], n), pulse(n, .08, .08, .17), .5), 800, 2)), .55, -15)
         ends = ((.86, -4, .45), (.99, -2, .5))
     else:                                                      # overhand: little packets falling, soft old corners
         for t, g in ((.0, -9), (.135, -6), (.255, -7), (.385, -4), (.50, -6), (.63, -5)):

@@ -30,51 +30,50 @@ def tap_(v, r):
 
 @fx('knock', 2, peak=-6)
 def knock(v, r):
-    """One polite knock on a wooden door. Three of them make a visitor."""
+    """One polite knock on a wooden door. Three of them make a visitor. (Knuckles speak between 300 and 1500 Hz and are gone in 80 ms. Lower and longer, as it was, it is a drum.)"""
     p, h = ((1.0, .85), (1.045, .95))[v - 1]
-    m = Mix(.6, 2)
-    n = N(.35)
-    door_ = modes(n, np.array([112, 187, 262, 355, 468, 610, 835, 1150]) * p * r.uniform(.985, 1.015, 8), [.13, .12, .11, .09, .07, .05, .035, .025], [.32, .6, .9, 1, .95, .8, .6, .4]) * np.clip(T(n) / .0012, 0, 1)
-    m.add(norm(door_), 0, -1)
-    m.add(wood(r, h, 1.55 * p, .2), 0, -3)
-    m.add(finger(r), .001, -11)
-    m.add(norm(burst(.12, r, [-34, -26, -14, -5, 0, 0, -6, -15], [26, 24, 20, 15, 11, 7, 5, 3])), 0, -10)
-    m.add(wood(r, .7, 1.9 * p, .1), .031, -24)                                                        # the latch heard it too
-    return room(m.out, -13, 'hall' if v == 1 else 'bedroom', trim=-55)
+    m = Mix(.5, 2)
+    f = np.array([217, 304, 412, 543, 708, 969, 1334, 1763, 2378]) * p * r.uniform(.985, 1.015, 9)
+    m.add(norm(resonate(tap(.0011, N(.30), h), f, [.077, .072, .063, .054, .045, .034, .025, .018, .013], [.25, .45, .75, 1, 1, .9, .75, .5, .3])), 0, -1)
+    m.add(norm(burst(.10, r, [-26, -18, -9, -2, 0, -3, -10, -20], [30, 28, 24, 18, 13, 8, 5, 3], rise=.0002)), 0, -4)
+    m.add(wood(r, h, 1.9 * p, .12), 0, -8)
+    m.add(finger(r, .08), .001, -14)
+    m.add(wood(r, .7, 2.3 * p, .06), .031, -27)                                                       # the latch heard it too
+    return room(m.out, -17, 'hall' if v == 1 else 'bedroom', trim=-50)
 
 
-def hinge(r, d, pitch, grip=.0, tone=1.0):
-    """A dry hinge. It sticks and slips a few hundred times a second, so it sings, badly, with twenty harmonics.
-    pitch: curve in Hz over 0..1. grip: how much of the beginning is still single clicks (slow stick, big slip)."""
+def hinge(r, d, pitch, tone=1.0, am=.15, wobble=.004, breath=.02):
+    """A dry hinge. Real ones do not rattle, they sing: clean harmonics that slide through the fixed colours of the wood, with sudden steps.
+    (The first version was a rough buzz. Everybody would have laughed, but at the wrong moment.) pitch: curve in Hz over 0..1."""
     n = N(d)
     u = T(n) / d
-    f = np.broadcast_to(np.asarray(pitch(u), dtype=float), n) * (1 + .016 * drift(n, r, 22, 1) + .02 * drift(n, r, 6, 1))
-    slow = np.clip((grip - u) / max(grip, 1e-3) * 3, 0, 1) if grip else np.zeros(n)                      # while it grips, only every tenth slip happens
-    ph = np.cumsum(f * (1 - .90 * slow)) / SR
-    i = np.nonzero(np.diff(np.floor(ph)) > 0)[0]
-    x = np.zeros(n)
-    amp = r.uniform(.72, 1, len(i)) * (1 + .22 * (np.arange(len(i)) % 2))                                # every second one a little harder: that is the rust
-    x[i] = amp * (1 + 2.2 * slow[i])
-    y = resonate(x, np.array([640, 1180, 1850, 2700, 3650, 5200, 7600]) * tone * r.uniform(.96, 1.04, 7), [.0055, .0048, .0040, .0032, .0024, .0017, .0012], [.7, 1, 1, .95, .8, .5, .3])
-    h = svf(white(n, r), 3000 * tone, .7, 'band') * np.clip(np.convolve(x, np.hanning(N(.0016)))[:n], 0, 1)
-    y = norm(y) + .22 * norm(h)
-    e = np.sin(np.pi * np.clip(u, 0, 1) ** .8) ** .45 * (1 + .22 * drift(n, r, 9, 1)).clip(.3, 1.6)
-    return norm(y * e)
+    f = np.broadcast_to(np.asarray(pitch(u), dtype=float), n) * (1 + wobble * drift(n, r, 24, 1) + .018 * drift(n, r, 4, 1))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    hz_, g = np.array([(200, -10), (500, -4), (900, 0), (1300, -5), (1900, 1), (2500, -6), (3200, -2), (4300, -10), (5600, -14), (8000, -24), (12000, -40)], float).T
+    y = np.zeros(n)
+    for k in range(1, 18):
+        if f.min() * k > 11000:
+            break
+        y += db(np.interp(np.log(np.clip(f * k / tone, 60, 12000)), np.log(hz_), g + 2.5 * r.normal(0, 1, len(g)))) * (f * k < 11500) * np.cos(k * ph + r.uniform(0, 2 * np.pi))
+    e = np.sin(np.pi * np.clip(u, 0, 1) ** .8) ** .55 * np.clip(1 + am * drift(n, r, 11, 1), .3, 1.6)
+    return norm(norm(y * e) + breath * norm(svf(white(n, r), 3000, .7, 'band') * e))
 
 
-@fx('door', peak=-7)
+@fx('door', peak=-7, loud=-20)
 def door(v, r):
     """Handle, latch, and a hinge with a question."""
-    m = Mix(1.5, 2)
+    m = Mix(1.9, 2)
     m.add(norm(modes(N(.12), [640, 1180, 1870, 2900, 4400], [.05, .04, .025, .015, .009], [.7, 1, .8, .6, .4])), 0, -10, .2)
     n = N(.12)
     m.add(norm(friction(n, r, pulse(n, .05, .05, .07), soft=.6)), .01, -22, .2)
     m.add(switch(r, .62, .12, .021), .13, -5, .2)
     m.add(wood(r, .7, 1.25, .25), .135, -12, .2)
-    m.add(stereo(hinge(r, .78, lambda u: 395 - 95 * np.sin(np.pi * np.clip(u / .62, 0, 1)) + 330 * np.clip((u - .58) / .42, 0, 1) ** 1.5, .22), curve([(0, .2), (.78, -.35)], N(.78))), .22, 0)
+    sec = 1.05
+    whine = curve([(0, 880), (.105, 640), (.315, 520), (.546, 590), (.588, 700), (.84, 640), (sec, 930)], N(sec), .012)
+    m.add(stereo(hinge(r, sec, lambda u: whine), curve([(0, .2), (sec, -.35)], N(sec))), .24, -9)
     n = N(.7)
-    m.add(norm(air(n, r, 260 + 120 * pulse(n, .3, .3, .4), pulse(n, .3, .3, .4), .7, .6)), .26, -21, -.2)
-    m.add(wood(r, .3, .85, .3), 1.03, -13, -.35)
+    m.add(norm(air(n, r, 260 + 120 * pulse(n, .3, .3, .4), pulse(n, .3, .3, .4), .7, .6)), .30, -21, -.2)
+    m.add(wood(r, .3, .85, .3), 1.32, -12, -.35)
     return room(m.out, -13, 'hall', trim=-55)
 
 
@@ -104,7 +103,7 @@ def window_open(v, r):
     m.add(pane(r, .4, 1.15), .217, -6)
     for t, g in ((.05, -15), (.085, -18), (.13, -21)):
         m.add(pane(r, .6, .95, .15), .217 + t, g, r.uniform(-.3, .3))                                  # putty rattle
-    m.add(stereo(hinge(r, .34, lambda u: 520 + 210 * u, .25, 1.15), .1), .26, -17)
+    m.add(stereo(hinge(r, .34, lambda u: 520 + 210 * u, 1.15), .1), .26, -17)
     n = N(1.65)
     e = curve([(0, 0), (.22, .55), (.55, 1), (.95, .55), (1.2, .7), (1.65, 0)], n, .10)
     m.add(gust(n, r, e, 330, .05), .24, -10)
@@ -120,7 +119,7 @@ def window_close(v, r):
     n = N(.36)
     e = curve([(0, .55), (.12, .8), (.33, 1), (.352, .0), (.36, 0)], n, .006)
     m.add(gust(n, r, e, 420, .06), 0, -13)
-    m.add(stereo(hinge(r, .22, lambda u: 690 - 190 * u, 0, 1.15), .1), .06, -18)
+    m.add(stereo(hinge(r, .22, lambda u: 690 - 190 * u, 1.15), .1), .06, -18)
     at = .335
     m.add(wood(r, .5, .80, .45, 1.35), at, 0)
     m.add(pane(r, .5, 1.12), at + .001, -3)
@@ -202,27 +201,28 @@ def fridge(v, r):
 
 @fx('thunder', 3, peak=-6, loud=-17, floor=-46, fout=.25, low=28)
 def thunder(v, r):
-    """Far away and in no hurry. The low mids carry it on small speakers."""
-    L = (3.6, 3.1, 4.0)[v - 1]
-    shape = ([(0, 0), (.10, .5), (.35, 1), (.75, .45), (1.15, .8), (1.7, .35), (2.3, .42), (3.6, 0)],
-             [(0, 0), (.04, .9), (.12, .5), (.4, 1), (.9, .5), (1.4, .55), (2.2, .2), (3.1, 0)],
-             [(0, 0), (.5, .28), (1.1, .5), (1.5, 1), (1.9, .6), (2.5, .7), (3.2, .25), (4.0, 0)])[v - 1]
+    """Far away and in no hurry. Real thunder at that distance sits between 125 and 350 Hz (small speakers can carry that), moves slowly, and there is always some rain between here and there:
+    without the rain, and with a quick roll, it was only wind."""
+    L = (4.2, 3.6, 4.6)[v - 1]
+    shape = ([(0, 0), (.10, .45), (.38, 1), (.80, .55), (1.2, .85), (1.8, .42), (2.5, .50), (3.2, .2), (4.2, 0)],
+             [(0, 0), (.05, .8), (.16, .6), (.42, 1), (1.0, .55), (1.6, .50), (2.5, .22), (3.6, 0)],
+             [(0, 0), (.6, .30), (1.2, .55), (1.6, 1), (2.1, .62), (2.8, .72), (3.6, .28), (4.6, 0)])[v - 1]
     n = N(L)
-    e = curve(shape, n, .05)
+    e = curve(shape, n, .06)
     out = []
     mono = np.random.default_rng(r.integers(1 << 31))
-    roll = db(4.2 * drift(n, mono, 4.5, 1).clip(-2.2, 2.2) + 2.4 * drift(n, mono, 13, 1).clip(-2.2, 2.2))
+    roll = db(.85 * drift(n, mono, 4.5, 1).clip(-2.2, 2.2) + .5 * drift(n, mono, 13, 1).clip(-2.2, 2.2))
     for ch in (0, 1):
-        x = colour(n, r, [(28, -8), (55, 0), (120, -2), (260, -8), (520, -15), (1100, -25), (2500, -42)])
-        y = svf(x, 160 + 1500 * e ** 2, .6, 'low')
-        z = colour(n, r, [(150, -8), (320, 0), (700, -4), (1500, -14), (4000, -34)])
-        y = norm(y) + (.30 if v != 2 else .36) * norm(svf(z, 420 + 1700 * e ** 2.5, .7, 'low') * e)
+        x = colour(n, r, [(28, -24), (55, -10), (110, -2), (170, 0), (320, 0), (520, -8), (1000, -15), (2000, -18), (5000, -30)])
+        y = svf(x, 260 + 2600 * e ** 1.6, .55, 'low')
+        z = colour(n, r, [(300, -20), (900, -6), (2200, 0), (5000, -3), (9000, -6), (15000, -14)])
+        y = y / rms(y) + db(-19) * z / rms(z) * (.35 + .65 * e ** .5) / np.maximum(e, .12)
         out.append(y * e * roll)
     y = np.stack(out, axis=1)
     if v == 2:                                                 # a dry crack first, two valleys away
-        c = burst(.5, r, [-12, -6, -2, 0, -4, -11, -22, -38], [260, 230, 190, 150, 100, 60, 30, 10], rise=.004)
+        c = burst(.6, r, [-16, -7, -1, 0, -3, -8, -16, -26], [300, 280, 240, 190, 130, 80, 45, 20], rise=.004)
         y[:len(c)] += norm(c)[:, None] * .5 * np.abs(y).max()
-    y = sat(y / np.abs(y).max() * 1.5, 1.0)
+    y = sat(y / np.abs(y).max() * 1.6, 1.0)
     return y / np.abs(y).max()
 
 
@@ -273,28 +273,35 @@ def blow(v, r):
 
 @fx('toast', peak=-5)
 def toast(v, r):
-    """Ka-CHUNK: a catch lets go, a carriage flies up inside a tin box, two slices hop, and the spring is proud of itself."""
-    m = Mix(1.1, 2)
-    tin = np.array([331, 517, 842, 1290, 1960, 2880, 4150, 6000, 8400])
-    m.add(switch(r, .8, .08, .010), 0, -7)                                                             # catch
-    n = N(.050)
-    m.add(norm(friction(n, r, curve([(0, .4), (.045, 1.2), (.05, 0)], n, .003), soft=0, grain=.9)), .004, -13)
-    for t, g in ((.052, 0), (.071, -9)):                                                               # carriage hits the stop, and once more
-        x = resonate(tap(.00016, N(.3), .3), tin * r.uniform(.985, 1.015, 9), [.10, .09, .07, .055, .04, .028, .02, .013, .008], [.35, .6, .9, 1, 1, 1, .95, .85, .7])
-        c = burst(.3, r, [-34, -22, -13, -8, -5, -2, 0, 0], [60, 50, 40, 32, 26, 21, 16, 11], rise=.00005)
-        m.add(norm(.8 * norm(x) + norm(c)), t, g)
-    m.add(wood(r, .6, 1.1, .25), .053, -10)
-    n = N(.42)
-    t = T(n)
-    f = 262 * (1 + .20 * np.exp(-t / .045)) * (1 + .06 * np.exp(-t / .16) * np.sin(2 * np.pi * np.cumsum(25 - 9 * t) / SR))
-    ph = 2 * np.pi * np.cumsum(f) / SR
-    sp = sum(a * np.sin(k * ph) * np.exp(-t / (.085 / k ** .25)) for k, a in ((1, .7), (2.76, .8), (5.4, .7), (8.9, .5), (13.3, .35), (18.6, .2)))
-    m.add(norm(sp * np.clip((.42 - t) / .2, 0, 1)), .054, -13, .1)
-    for t0, g, p in ((.262, -7, -.25), (.291, -8, .25), (.372, -16, -.2)):                             # crust on wire
-        m.add(norm(burst(.07, r, [-30, -15, -5, -1, 0, -2, -5, -10], [40, 32, 24, 17, 12, 9, 6, 4], rise=.0004)), t0, g, p)
-        m.add(norm(resonate(tap(.0002, N(.1)), [642, 1105, 1720, 2850, 4600], [.045, .035, .025, .015, .009], [.7, 1, .8, .6, .4])), t0, g - 4, p)
-    m.add(crumple(N(.10), r, 260, decay(N(.10), .08), 1.3), .264, -15)
-    return near(m.out, -18)
+    """Ka-ka-CHUNK: a catch lets go, a carriage flies up its rails, a tin box shakes, two slices land, crumbs. Three hard clacks at crooked distances make a toaster.
+    (One clack and a singing spring made a burp.)"""
+    m = Mix(1.2, 2)
+    tin = np.array([204, 268, 337, 521, 846, 1290, 1960, 2880, 4150, 6000, 8400])
+    wire = np.array([910, 1480, 2230, 3310, 4720, 6900, 9800])
+
+    def clank(t, lv, p, soft=0.0):
+        x = resonate(tap(.0002, N(.25), .3), tin * r.uniform(.94, 1.06) * r.uniform(.97, 1.03, 11), np.array([.15, .15, .165, .15, .135, .11, .09, .067, .045, .03, .02]),
+                     np.array([.3, .4, .6, .8, 1, 1, 1, 1, .95, .85, .7]) * r.uniform(.3, 1, 11))
+        c = burst(.25, r, np.array([-17, -9, -3, -2, -3, -1, -1, -3]) + r.normal(0, 1.5, 8) - soft * np.linspace(0, 8, 8), np.array([70, 64, 55, 47, 40, 32, 24, 18]) * r.uniform(.8, 1.2), rise=.00006)
+        m.add(norm(.1 * norm(x) + norm(c)), t, lv, p)
+
+    m.add(switch(r, .8, .08, .010), 0, -12)                                                            # catch
+    top = .106                                                                                         # and here the carriage hits the stop
+    n = N(top + .13)
+    e = curve([(0, .12), (top * .95, .9), (top, 1), (top + .13, 0)], n, .003) * np.clip(1 + .5 * drift(n, r, 45, 1), .1, 2)
+    g = grains(n, r, .8 * (400 + 2600 * e), e, 2.2)
+    rub = resonate(g, np.concatenate([wire, tin[3:7]]), [.016, .014, .011, .009, .006, .004, .003, .025, .02, .017, .014], [.6, .8, 1, 1, 1, .9, .7, .5, .6, .6, .6])
+    hiss = colour(n, r, [(300, -12), (900, -4), (2500, 0), (6000, -1), (11000, -4), (16000, -12)]) * e
+    m.add(norm(norm(rub) + .4 * norm(hiss)), .002, -12)
+    for t, lv, p in ((0, -8, -.2), (.056, -5, .2), (top, 0, -.2), (.150, -4, .2)):
+        clank(t + .001, lv, p)
+    m.add(wood(r, .5, 1.0, .25), top, -8)
+    for t, g_, p in ((.339, -15, -.25), (.376, -18, .25)):                                             # crust on wire
+        m.add(norm(burst(.09, r, [-18, -8, -2, 0, -3, -7, -11, -18], [40, 34, 26, 19, 13, 9, 6, 4], rise=.0006)), t, g_, p)
+        clank(t + .002, g_ - 6, p, 1.0)
+    for t in np.sort(r.uniform(.24, .60, 5)):                                                          # crumbs
+        m.add(norm(resonate(tap(.0002, N(.05)), wire[2:] * r.uniform(.8, 1.2), [.008, .007, .005, .004, .003], r.uniform(.3, 1, 5))), t, -22 - r.uniform(0, 6), r.uniform(-.4, .4))
+    return near(m.out, -17)
 
 
 @fx('wind', peak=-9, loud=-21, floor=-46, fout=.3, fin=.02)

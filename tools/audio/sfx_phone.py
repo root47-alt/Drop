@@ -95,61 +95,59 @@ def phone_post(v, r):
 
 
 # ---------------------------------------------------------------- the lamp shop
+def cup(r, f, hits, sec, ratio, amps, t60):
+    """A small brass cup, struck: one low note that stays and a handful of notes far above it that do not. (Eight partials side by side, struck in an even beat, make a telephone.)"""
+    n = N(sec)
+    y = np.zeros((n, 2))
+    beat = .0011 * np.array([1, .6, -.8, .5, -.4])
+    for t, g in hits:
+        i = N(t)
+        w = np.array(amps) * r.uniform(.55, 1, 5) * g
+        w[0] = amps[0] * g
+        ex = tap(.00010 + .00008 * (1 - g), n - i, .3)
+        for c in (0, 1):
+            y[i:, c] += resonate(ex, np.array(ratio) * f * (1 + beat * (1 if c else -1)), t60, w)
+    return norm(y)
+
+
 @fx('shop', peak=-7, loud=-20, floor=-52)
 def shop(v, r):
-    """A door, and a brass bell on a spring that has been waiting all day."""
-    m = Mix(1.8, 2)
+    """A door, and a brass bell on a spring that has been waiting all day. It swings as it likes."""
+    m = Mix(2.1, 2)
     m.add(switch(r, .55, .1, .018), 0, -13, -.2)
     m.add(wood(r, .3, .8, .3, 1.3), .012, -12, -.2)
-    f = np.array([1, 1.19, 1.52, 2.01, 2.55, 2.98, 3.93, 5.2]) * 1318.5 * .994                          # a small cast bell on E, a hair flat
-    amps = np.array([.9, .35, .6, .9, .6, .8, .7, .55])
-    n = N(1.75)
-    y = np.zeros((n, 2))
-    t, gap, g = .055, .145, 1.0
-    side = 1
-    while t < 1.05:
-        for c in (0, 1):
-            y[:, c] += resonate(_at(n, t, tap(.00012, None, .3)), f * (1 + .0011 * side * (1 if c else -1)), .62 / (1 + .24 * np.arange(8)), amps * g * r.uniform(.6, 1, 8))
-        t += gap * r.uniform(.92, 1.08)
-        gap = max(.085, gap * .955)
-        g *= .77
-        side = -side
-    m.add(y / np.abs(y).max(), 0, -1)
+    m.add(cup(r, 1740, ((.06, 1.0), (.215, .55), (.365, .8), (.60, .45), (.98, .22)), 2.0, (1, 3.17, 3.36, 5.39, 6.46), (.35, .75, 1, .4, .35), [1.44, .72, .68, .36, .25]), 0, -1)
     s = spring(r, 190, 11, .10, .8, 1.0, .02)                                                          # the coil it hangs from
-    m.add(norm(peak(s, 900, 5, 1)), .06, -24, .1)
-    return room(m.out, -13, 'shop', trim=-54)
-
-
-def _at(n, t, x):                                              # a tap somewhere in a longer buffer
-    y = np.zeros(n)
-    i = int(t * SR)
-    y[i:i + len(x)] = x[:max(0, n - i)]
-    return y
+    m.add(norm(peak(s, 900, 5, 1)), .06, -26, .1)
+    return room(m.out, -14, 'shop', trim=-54)
 
 
 @fx('pay', peak=-8, loud=-21)
 def pay(v, r):
-    """A pinch of dust on a brass scale. The scale thinks. A till that is older than you agrees."""
-    m = Mix(1.2, 2)
-    pan = np.array([2130, 3410, 4980, 6900]) * r.uniform(.99, 1.01, 4)
-    n = N(.30)
-    e = pulse(n, .07, .07, .23)
+    """A pinch of dust on a brass scale, and a till that is older than you agrees: a crank with teeth, a drawer, one long bell on E, and the coins inside get a fright."""
+    m = Mix(2.2, 2)
+    n = N(.20)
+    e = pulse(n, .05, .05, .15)
     g = grains(n, r, 620 * e, e, 2.5)                                                                  # grains landing on brass
-    m.add(norm(resonate(g, np.append(pan, 9600), [.05, .035, .022, .012, .006], [.8, .8, .8, .7, .5])), 0, -10, -.25)
-    m.add(norm(friction(n, r, e * .7, soft=.0)), 0, -20, -.25)
-    for t, f, a in ((.245, 1.0, -7), (.355, .84, -10), (.43, .985, -15)):                                # the pans rock: tink, tonk
-        m.add(norm(modes(N(.35), pan * f, [.20, .13, .08, .05], [1, .7, .6, .4]) * np.clip(T(N(.35)) / .0002, 0, 1)), t, a, -.3 if f > .9 else .25)
-        m.add(norm(burst(.02, r, [-60, -46, -32, -20, -12, -5, 0, -1], [8, 8, 7, 6, 5, 4, 3, 2], rise=.00004)), t, a - 10, -.3 if f > .9 else .25)
-    at = .50                                                                                           # ka-ching, but shy
-    k = N(.045)                                                                                        # the little lever, the drawer, the bell
-    m.add(norm(crackle(k, r, 420, pulse(k, .03, .03, .015), 1800, 9000)), at - .040, -13, .15)
-    m.add(switch(r, .72, .1, .028), at, -3, .15)
-    m.add(wood(r, .5, 1.05, .2), at + .028, -10, .15)
-    m.add(bell(r, 2637 * .995, .60, ((0, 1.0), (.031, .5)), .65, .5), at + .046, -5, .2)
-    k = N(.13)
-    m.add(norm(friction(k, r, pulse(k, .05, .05, .08), soft=.7)), at + .06, -20, .15)
-    m.add(wood(r, .35, .8, .2), at + .175, -13, .15)
-    return room(m.out, -16, 'shop', trim=-56)
+    m.add(norm(resonate(g, np.append(np.array([2130, 3410, 4980, 6900]) * r.uniform(.99, 1.01, 4), 9600), [.05, .035, .022, .012, .006], [.8, .8, .8, .7, .5])), 0, -13, -.25)
+    at, t = .303, .138
+    tin = np.array([380, 640, 1010, 1490, 2270, 3150, 4420, 6300])
+    k = N(.05)
+    for i in range(11):                                                                                # teeth
+        x = resonate(tap(.0002, k, .3), tin * r.uniform(.95, 1.05, 8), [.03, .03, .028, .024, .018, .013, .009, .006], r.uniform(.3, 1, 8))
+        c = burst(.05, r, [-22, -14, -9, -5, -2, 0, -1, -4], [16, 15, 13, 11, 9, 7, 5, 4], rise=.00006)
+        m.add(norm(.5 * norm(x) + norm(c)), t, -11 - r.uniform(0, 6), .1)
+        t += .0136 * r.uniform(.6, 1.4)
+    k = N(.17)
+    m.add(norm(colour(k, r, [(300, -8), (900, -2), (2500, 0), (6000, -2), (12000, -10)]) * pulse(k, .12, .12, .04) * np.clip(1 + .6 * drift(k, r, 60, 1), .1, 2)), at - .16, -11, .1)
+    m.add(norm(burst(.3, r, [-7, -1, 0, -1, -3, -4, -5, -9], [90, 80, 60, 45, 34, 26, 18, 12], rise=.0001)), at, -3, .1)      # the drawer
+    m.add(wood(r, .5, .9, .3), at, -5, .1)
+    m.add(cup(r, 1318.5, ((0, 1.0), (.075, .35)), 1.6, (1, 3.93, 4.25, 5.6, 7.6), (.45, 1, .6, .4, .25), [1.17, .68, .54, .36, .22]), at + .006, -6, .2)
+    k = N(.30)
+    q = decay(k, .22)
+    m.add(norm(resonate(grains(k, r, 130 * q + 6, q, 1.4), [2890, 4210, 5330, 7100, 9300], [.05, .045, .035, .02, .012], [.6, 1, 1, .8, .6])), at + .03, -17, -.1)
+    m.add(norm(burst(.12, r, [-14, -6, 0, -1, -4, -6, -9, -15], [50, 44, 34, 24, 17, 12, 8, 6], rise=.0002)), at + .235, -13, .15)       # and it stops
+    return room(m.out, -17, 'shop', trim=-56)
 
 
 # ---------------------------------------------------------------- tricks

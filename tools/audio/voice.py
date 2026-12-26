@@ -10,7 +10,7 @@
   python voice.py happy sly  render some moods
 """
 import sys
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 from numba import njit
@@ -314,8 +314,17 @@ def _pts(p, n, lead, smooth=0.02):
     return curve([(a + lead, b) for a, b in p], n, smooth)
 
 
+# Her throat, added to every curve. Without it the band from 700 to 1400 Hz stands 5 dB higher than in recordings of real women humming at this pitch, and the voice honks.
+WIDE, NARROW, AIR, SOFT, LOOSE = .7, -.2, 4.0, .12, 1.3        # throat wider, nostrils narrower, more air (dB), softer glottis (Rd), more wander in the pitch
+
+
+def _more(p, d, lo=-1e9, hi=1e9):
+    return [(t, min(hi, max(lo, v + d))) for t, v in p]
+
+
 def sing(h, r, bright=0.0):
     """Dry mono voice. Returns (signal, seconds of lead-in before time 0)."""
+    h = replace(h, throat=_more(h.throat, WIDE), nostril=_more(h.nostril, NARROW, .3, 1), asp=_more(h.asp, AIR, hi=-8), rd=_more(h.rd, SOFT), drift=h.drift * LOOSE)
     lead = max([0.03] + [-b[0] + 0.02 for b in h.breath])
     last = h.end or h.amp[-1][0]
     n = N(lead + max([last] + [b[0] + b[1] for b in h.breath]) + 0.16)
@@ -379,6 +388,7 @@ def sing(h, r, bright=0.0):
     y = hp(y, 90)
     y = peak(y, 1010, -4.0, 1.1)                              # less honk
     y = shelf(lp(y, 9500, 1), 4300, -5.0)                     # skin and distance
+    y = shelf(peak(y, 520, 4.5, .8), 6000, -4.0)              # the second overtone is what a phone can play of her
     if bright:
         y = shelf(y, 1400, bright)
     return y, lead
@@ -501,7 +511,7 @@ def moods():
             P((0, .25, [(0, 2.6), (.2, 3), (1, -5)], 0, 'stop', 'puff'), rd=.96),
             P((0, .33, [(0, 1.6), (.35, 1.2), (1, -4.8)], 0, 'stop', 'cut'), rd=.88, tongue=[(0, .5), (.3, .9)]),
             P((0, .11, [(0, 2), (1, .4)], -4, 'stop', 'open'), (.15, .25, [(0, 3.6), (.25, 3.2), (1, -4)], 0, 'stop', 'puff'), rd=.92),
-            P((0, .46, [(0, -.6), (.3, -1), (.7, -3.6), (1, -5.4)], 0, 'stop', 'puff'), rd=.9, fry=[(0, 0), (.30, 0), (.40, .6), (.46, .7)], tongue=[(0, .8), (.4, .4)]),
+            P((0, .44, [(0, 1.0), (.3, .6), (.7, -2.2), (1, -4.6)], 0, 'stop', 'puff'), rd=1.0, tongue=[(0, .8), (.4, .4)]),
         ],
         # small minor falls, breathy, a little unsteady
         'sad': [
@@ -554,6 +564,13 @@ def moods():
             P((0, .085, [(0, 1), (.45, 9), (1, 14.5)], 0, 'stop', 'cut'), (.33, .19, [(0, 4), (.3, 5.4), (1, 2.6)], -8, 'h', 'open'), rd=.95, round=.012, breath=[(-.035, .060, -18, 'gasp')]),
             P((0, .070, [(0, 3), (.5, 11), (1, 16)], 0, 'stop', 'cut'), rd=.92, round=.010, breath=[(-.030, .055, -16, 'gasp'), (.20, .20, -24, 'out')]),
             P((0, .075, [(0, 2), (.5, 9.6), (1, 14)], -1, 'stop', 'cut'), (.30, .060, [(0, 3), (.5, 9), (1, 12)], -5, 'stop', 'cut'), rd=.95, round=.011, breath=[(-.032, .055, -18, 'gasp'), (.270, .050, -22, 'gasp')]),
+        ],
+        # yoo-hoo: the two notes every mother calls with, high and a minor third lower (for lines that end in ~)
+        'coo': [
+            P((0, .21, [(0, 8.6), (.3, 10.1), (1, 9.9)], -1, 'h', 'open'), (.21, .46, [(0, 9), (.16, 7), (.8, 7), (1, 6.4)], 0, 'v', 'fade'), rd=1.02, vib=(.36, 26, 5.8)),
+            P((0, .13, [(0, 5.8), (.5, 7.1), (1, 7)], -4, 'soft', 'open'), (.13, .20, [(0, 8), (.25, 10.1), (1, 9.9)], 0, 'v', 'open'), (.33, .44, [(0, 9), (.16, 7), (.8, 7), (1, 6.2)], -1, 'v', 'fade'), rd=1.02, vib=(.48, 24, 6.0)),
+            P((0, .74, [(0, 6.4), (.12, 7.4), (.30, 10.1), (.48, 10), (.62, 7.1), (.85, 7), (1, 6.4)], 0, 'soft', 'fade'), rd=1.06, vib=(.46, 28, 5.7), tongue=[(0, .3), (.3, .05), (.7, .3)]),
+            P((0, .17, [(0, 9), (.35, 10.1), (1, 9.8)], -1, 'h', 'open'), (.17, .19, [(0, 8.6), (.25, 7), (1, 7)], -2, 'v', 'open'), (.36, .40, [(0, 7.6), (.3, 10), (.75, 10.1), (1, 11.6)], 0, 'v', 'open'), rd=1.0),
         ],
         # a rising turn with the nose in the air
         'proud': [
@@ -662,8 +679,8 @@ def takes():
     return out
 
 
-# dB on top of the common level. A gasp is all air, and air is loud on a phone. High notes are too.
-TRIM = {'gasp': -3.5, 'sad': 1.5, 'sleepy': 1.8, 'note_1': 1.5, 'note_2': 1.2, 'note_3': 1.0, 'note_4': .5, 'note_6': -.8, 'note_7': -1.8, 'note_8': -3.0}
+# dB on top of the common level. A gasp is all air, and air is loud on a phone. High notes are too. (The moods stay within 3 dB of each other: tools/audio/check.py level)
+TRIM = {'gasp': -1.1, 'sad': .3, 'sleepy': .3, 'note_1': 1.5, 'note_2': 1.2, 'note_3': 1.0, 'note_4': .5, 'note_6': -.8, 'note_7': -1.8, 'note_8': -3.0}
 
 
 def _head(x, at=-38):
@@ -672,8 +689,16 @@ def _head(x, at=-38):
     return x[max(0, int(np.argmax(a > a.max() * db(at))) - N(.004)):]
 
 
-def finish(y, kind='room'):
+# A soft voice has few overtones, and a phone plays nothing else: dB above 700 Hz instead of more level
+LIFT = {'sad': 2.5, 'sleepy': 3.0}
+
+
+def finish(y, kind='room', mood=''):
     """A little of her room around the voice, then the level. dark: right at your ear."""
+    if mood in LIFT:
+        y = shelf(y, 700, LIFT[mood])
+    if mood == 'gasp':
+        y = peak(y, 4300, -3.0, .8)                            # the edge that would hurt at this level
     if kind == 'dark':
         x = room(shelf(y, 260, 2.5, high=False), -25, 'dark')
         return master(_head(x), -7, -20, fin=.008, fout=.08, floor=-58, low=80)
@@ -690,7 +715,7 @@ def render(names=None):
         if names and k not in names and mood not in names:
             continue
         y, _ = sing(h, r)
-        done.append(save(finish(y, kind) * db(TRIM.get(k, TRIM.get(mood, 0))), f'hum/{k}'))
+        done.append(save(finish(y, kind, mood) * db(TRIM.get(k, TRIM.get(mood, 0))), f'hum/{k}'))
     return done
 
 

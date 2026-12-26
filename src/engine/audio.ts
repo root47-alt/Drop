@@ -1,6 +1,6 @@
 /** Web Audio mixer: buses, sound effects with variations, layered music that stays in sync, and Lumi's humming voice. */
 export type Bus = 'music' | 'sfx' | 'voice' | 'amb';
-export interface Track { len: number; pre: number; stems: Record<string, string>; /** The light set for phones mixes several layers into one file: file name → the layers in it. */ groups?: Record<string, string[]> }
+export interface Track { len: number; pre: number; /** Seconds into the track: after the first time only the part from here on repeats. */ from?: number; stems: Record<string, string>; /** The light set for phones mixes several layers into one file: file name → the layers in it. */ groups?: Record<string, string[]> }
 export interface Manifest { sfx: Record<string, string[]>; music: Record<string, Track>; amb: Record<string, Track>; hum: Record<string, string[]>; /** Small files glued together: name → [file, start, bytes]. */ pack?: Record<string, [string, number, number]> }
 export interface SfxOpt { vol?: number; rate?: number; vary?: number; pan?: number; delay?: number; bus?: Bus }
 
@@ -28,7 +28,7 @@ export class Sound {
   unlock(): void {
     if (!this.ctx) {
       const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext; if (!AC) return;
-      const c = (this.ctx = new AC({ latencyHint: 'interactive' })); this.master = c.createGain(); const comp = c.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.18;
+      const c = (this.ctx = new AC({ latencyHint: 'interactive', sampleRate: 44100 }) /* as in the files: less memory, exact loops */); this.master = c.createGain(); const comp = c.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.18;
       this.master.connect(comp); comp.connect(c.destination); this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 20000; this.lp.connect(this.master);
       for (const b of ['music', 'sfx', 'voice', 'amb'] as Bus[]) { const g = c.createGain(); this.bus[b] = g; g.connect(b === 'music' || b === 'amb' ? this.lp : this.master); } this.applyVols();
       const w = this.want; this.want = []; for (const x of w) void this.start(x.slot, x.name, x.layers, x.fade);
@@ -79,7 +79,7 @@ export class Sound {
     for (const kind of ['music', 'amb'] as const) for (const t of Object.values(this.man[kind])) for (const f of Object.values(t.stems)) if (!keep.has(f)) { this.buf.delete(f); this.ready.delete(f); }
     const bufs = await Promise.all(Object.entries(tr.stems).map(async ([k, f]) => [k, await this.fetchBuf(f)] as const)); if (this.cur[slot] !== p) return;
     const at = c.currentTime + 0.06;
-    for (const [k, b] of bufs) { if (!b) continue; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = tr.pre; s.loopEnd = Math.min(b.duration, tr.pre + tr.len); const g = c.createGain(); g.gain.value = this.levelOf(p, tr, k); s.connect(g); g.connect(out); s.start(at, tr.pre); p.layers.set(k, { g, s }); }
+    for (const [k, b] of bufs) { if (!b) continue; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = tr.pre + (tr.from ?? 0); s.loopEnd = Math.min(b.duration, tr.pre + tr.len); const g = c.createGain(); g.gain.value = this.levelOf(p, tr, k); s.connect(g); g.connect(out); s.start(at, tr.pre); p.layers.set(k, { g, s }); }
     out.gain.setValueAtTime(0, at); out.gain.linearRampToValueAtTime(1, at + fade);
   }
   /** Change the level of one layer of the running track. */

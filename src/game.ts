@@ -43,7 +43,7 @@ export class Game {
     const [rig, cards, night, noon, glass, grain] = await Promise.all([loadRig(g), loadCards(g), texture(g, 'room/night.webp'), opt('room/noon.webp'), opt('room/window.webp'), opt('room/grain.webp'), this.snd.init('audio/'), words, ...fonts]); step(0.9);
     const lumi = new Lumi(g, rig.rig, rig.tex); this.world = new World(g, cards, { night, noon: noon ?? night, window: glass, grain }, lumi); g.onRestore = () => location.reload(); this.apply();
     this.input.onAny = () => { this.snd.unlock(); }; this.ui.onSound = (n) => this.snd.sfx(n, { vol: 0.6 }); let hum = 0;
-    this.ui.onChar = (k) => { if (k === 'speech' && ++hum % 3 === 0) this.snd.sfx('ui_type', { vol: 0.35, rate: 1.25, vary: 0.12 }); else if (k === 'writing' && ++hum % 3 === 0) this.snd.sfx('ui_type', { vol: 0.25, rate: 0.8 }); else if (k === 'tell' && ++hum % 4 === 0) this.snd.sfx('ui_type', { vol: 0.16 }); };
+    this.ui.onChar = (k) => { if (k === 'speech' && ++hum % 3 === 0) this.snd.sfx('ui_type', { vol: 0.5, rate: 1.25, vary: 0.12 }); else if (k === 'writing' && ++hum % 3 === 0) this.snd.sfx('ui_type', { vol: 0.4, rate: 0.8 }); else if (k === 'tell' && ++hum % 4 === 0) this.snd.sfx('ui_type', { vol: 0.34 }); };
     addEventListener('visibilitychange', () => this.snd.sleep(document.hidden)); this.input.add({ key: (k) => { if (k === 'skip') { this.ui.fast = true; return true; } if (k === 'menu') { this.onMenu(); return true; } }, keyUp: (k) => { if (k === 'skip') this.ui.fast = false; } }); if (this.q.has('fast')) { this.ui.speed = 9; this.dir.speed = 4; }
     connect(this); step(1); requestAnimationFrame((t) => { this.last = t; this.loop(t); });
   }
@@ -69,8 +69,10 @@ export class Game {
   track = 'duel';
   /** Each pair of lit bulbs adds a layer. In the dark only her hum is left. */
   levels(): Record<string, number> { const n = this.run ? lights(this.run) : 1, k = Math.ceil(n / 2), order = ['bass', 'pluck', 'keys', 'drums', 'bells']; const l: Record<string, number> = { pad: n ? 0.7 : 0.25, hum: n <= 2 ? 0.8 : 0.35, tension: 0 }; order.forEach((x, i) => { l[x] = i <= k ? 1 : 0; }); if (this.tense) { for (const x of order) l[x] = x === 'bass' ? 0.25 : 0; l.pad = 0.3; l.hum = 0; l.tension = 1; } return l; }
-  playMusic(name = this.track, fade = 1.4): void { this.track = name; this.snd.music(name, this.levels(), fade); }
-  tuneMusic(secs = 1.2): void { for (const [k, v] of Object.entries(this.levels())) this.snd.layer(k, v, secs); }
+  /** Only the music of the card table is built in layers that follow the lights. Everything else plays as it was written. */
+  private get layered(): boolean { return this.track === 'duel' || this.track === 'duel2' || this.track === 'last'; }
+  playMusic(name = this.track, fade = 1.4): void { this.track = name; this.snd.music(name, this.layered ? this.levels() : undefined, fade); }
+  tuneMusic(secs = 1.2): void { if (this.layered) for (const [k, v] of Object.entries(this.levels())) this.snd.layer(k, v, secs); }
   tension(on: boolean): void { this.tense = on; this.tuneMusic(on ? 0.5 : 1); }
 
   /** Starts a new flow of scenes and silently ends the old one. */

@@ -85,47 +85,49 @@ def bulb_buzz(v, r):
 
 @fx('bulb_kiss', 2, peak=-6, loud=-20)
 def bulb_kiss(v, r):
-    """A kiss. A fizz, like a drop on a hot plate. The filament says goodbye."""
-    m = Mix(1.35, 2)
-    n = N(.42)
-    hum = curve([(0, 0), (.03, .7), (.09, .9), (.40, .5), (.42, .4)], n, .01)
-    m.add(norm(swell(n, r, hum, buzz=.2, tilt=1.2, open_=1800)), 0, -28)
-    h = phrase((0, .072, ((0, 3), (.5, 5), (1, 2.4)) if v == 1 else ((0, 5), (.5, 6.6), (1, 4)), 0, 'soft', 'cut'), rd=1.3, air=-30)      # m-
-    m.add(norm(sing(h, r)[0]), 0, -8, -.05)
-    m.add(smack(r, (1.0, 1.1)[v - 1]), .046, 5, -.05)                                                 # -wick
-    m.add(glass(r, (2650, 2950)[v - 1], .07, .2, .7, .3), .124, -16, .1)
-    at = .152
-    n = N(.62)
-    e = decay(n, (.62, .52)[v - 1]) * np.clip(T(n) / .012, 0, 1)
-    fizz = colour(n, r, [(300, -34), (1200, -20), (3500, -5), (6500, 0), (10000, -5), (16000, -20)])
-    m.add(stereo(norm(fizz * e * np.maximum(1 + .55 * drift(n, r, 70, 1), .05)), .15 * drift(n, r, 4, 1).clip(-1, 1)), at, -13)
-    m.add(norm(crackle(n, r, 420 * e + 8, e ** .6, 2200, 8000)), at, -11, .12)
-    t = at + (.34, .29)[v - 1]                                 # tink, and the light sags
-    m.add(filament(r, .5, (1320, 1180)[v - 1], 38, .32), t, -15, -.1)
-    m.add(glass(r, 3300, .09, .25, .8, .8), t, -13, .1)
-    n = N(.34)
-    f = MAINS * 2 ** (-curve([(0, 0), (.05, .2), (.34, 1.4)], n, .02))
-    m.add(norm(swell(n, r, curve([(0, 1), (.04, 1), (.34, 0)], n, .01), f, buzz=.25, tilt=1.15, open_=curve([(0, 2200), (.34, 220)], n))), t, -15)
+    """A kiss. A fizz, like a drop on a hot plate. The filament says goodbye, quietly: when it rang, the whole thing was a spring."""
+    m = Mix(1.2, 2)
+    n = N(.36)
+    e = curve([(0, 0), (.03, .7), (.09, .9), (.33, .5), (.36, .35)], n, .01)
+    m.add(norm(swell(n, r, e, buzz=.2, tilt=1.2, open_=1800)), 0, -31)
+    h = phrase((0, .066, ((0, 3), (.5, 5), (1, 2.4)) if v == 1 else ((0, 5), (.5, 6.6), (1, 4)), 0, 'soft', 'cut'), rd=1.5, air=-24)      # m-
+    m.add(norm(sing(h, r)[0]), 0, -20, -.05)
+    m.add(smack(r, (1.0, 1.1)[v - 1], .040), .046, 5, -.05)                                           # -wick
+    at = .126
+    n = N(.52)
+    e = decay(n, (.55, .46)[v - 1]) * np.clip(T(n) / .010, 0, 1)
+    fizz = colour(n, r, [(300, -34), (1200, -20), (3500, -5), (6500, 0), (10000, -4), (16000, -18)])
+    m.add(stereo(norm(fizz * e * np.maximum(1 + .6 * drift(n, r, 70, 1), .05)), .15 * drift(n, r, 4, 1).clip(-1, 1)), at, -7)
+    m.add(norm(crackle(n, r, 520 * e + 8, e ** .6, 2200, 9000)), at, -6, .12)
+    t = at + (.30, .26)[v - 1]                                # tink, and the light sags
+    m.add(glass(r, (3300, 3600)[v - 1], .10, .25, .8, .8), t, -18, .1)
+    n = N(.30)
+    f = MAINS * 2 ** (-curve([(0, 0), (.05, .15), (.30, 1.2)], n, .02))
+    m.add(norm(swell(n, r, curve([(0, .6), (.05, 1), (.30, 0)], n, .012), f, buzz=.08, tilt=1.5, open_=curve([(0, 900), (.30, 160)], n))), t - .02, -28)
     return near(m.out, -20)
 
 
 @fx('bulb_flicker', 2, peak=-8, loud=-21)
 def bulb_flicker(v, r):
-    """A loose contact cannot make up its mind."""
-    on = (((0, .05), (.09, .035), (.16, .13), (.34, .03), (.40, .06), (.51, .24)), ((0, .11), (.15, .03), (.21, .035), (.33, .09), (.46, .025), (.52, .03), (.60, .16)))[v - 1]
+    """A loose contact cannot make up its mind: bzt, bzzzt. An arc strikes twice in every swing of the mains, never twice with the same force, and it lives above 2 kHz. (Hum alone was a fire alarm.)"""
+    on = (((0, .06), (.10, .04), (.18, .14), (.36, .035), (.42, .07), (.53, .24)), ((0, .12), (.16, .035), (.22, .04), (.34, .10), (.47, .03), (.53, .035), (.61, .16)))[v - 1]
     m = Mix(.95, 2)
     n = N(.9)
-    x = norm(mains(n, r, MAINS, .95, .8, .25))
-    g = np.zeros(n)
+    e = np.zeros(n)
+    ph = np.cumsum(2 * MAINS * (1 + .02 * drift(n, r, 40, 1))) / SR
+    p = (np.diff(np.floor(ph), prepend=0) > 0) * r.uniform(.1, 1, n)
     for t, d in on:
-        g[N(t):N(t + d)] = r.uniform(.65, 1)
-    m.add(norm(x * lag(g, .003)), 0, -9)
+        e[N(t):N(t + d)] = np.linspace(1, .5, N(t + d) - N(t)) * r.uniform(.7, 1)
+    spark = np.convolve(p, np.exp(-np.arange(N(.009)) / N(.0028)))[:n] * white(n, r) + .75 * grains(n, r, 2500, 1, 2.0)
+    arc = hp(sum(g * svf(spark, f, 1.0, 'band') for f, g in ((1800, .5), (3300, .9), (5600, 1), (8800, .8), (12500, .4))), 1440, 3)
+    m.add(norm(arc * lag(e, .0012)), 0, 0)
+    h = mains(n, r, MAINS, .95, .8, .25)
+    m.add(norm(h * lag(e, .004)), 0, -26)
+    m.add(norm(h * np.clip(T(n) / .02, 0, 1) * np.clip((.9 - T(n)) / .06, 0, 1)), 0, -34)              # it never quite goes out
     for t, d in on:
-        for q, lv in ((t, -5), (t + d, -10)):
-            m.add(switch(r, r.uniform(1.15, 1.7), .04, .004), q, lv + r.normal(0, 1.5), r.uniform(-.15, .15))
-            m.add(norm(crackle(N(.03), r, 900, decay(N(.03), .03), 2500, 12000)), q, lv - 9)
-        m.add(filament(r, .2, 1500 * r.uniform(.93, 1.07), 50, .14), t, -12)
-    return near(m.out)
+        m.add(switch(r, r.uniform(1.15, 1.6), .04, .004), t, -12 + r.normal(0, 1.2), r.uniform(-.15, .15))
+        m.add(norm(crackle(N(.02), r, 900, decay(N(.02), .02), 2500, 11000)), t + d, -15)
+    return near(m.out, -20)
 
 
 def beads(r, times, f=5200.0, hard=1.0):

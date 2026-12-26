@@ -5,24 +5,27 @@ MOTH GIRL BLACKOUT, sound and music: where everything comes from
 ---------------
 All melodies, harmonies, arrangements, sound effects and the humming voice were made for this game.
 The voice is a mathematical model of a throat and a nose (tools/audio/voice.py); no person was recorded and no
-voice model was used. Sound effects are synthesised (tools/audio/sfx*.py). There are no recordings of other music,
-no lyrics and no loops from sample packs. Everything can be rendered again with the scripts in tools/audio/.
+voice model was used. Sound effects (tools/audio/sfx*.py) and ambiences (tools/audio/music_amb.py: the room, rain,
+thunder, birds, the tram, the neighbours and their television) are pure synthesis; there are no field recordings in
+them and nobody says a real word. There are no recordings of other music, no lyrics and no loops from sample packs.
+Everything can be rendered again with the scripts in tools/audio/.
 
 2. Instruments that were played by those scripts
 ------------------------------------------------
-The files in public/audio/music and public/audio/amb contain music performed with the sample libraries below. The
-libraries themselves are not part of the game. All of them may be used in commercial works without payment.
+The files in public/audio/music contain music performed with the sample libraries below, layered with our own
+synthesis. The libraries themselves are not part of the game. All of them may be used in commercial works without
+payment, and the licence file of each was read before it was used.
 
 a) VCSL, the Versilian Community Sample Library
    Versilian Studios LLC, Sam Gossner and contributors. https://github.com/sgossner/VCSL
    CC0 1.0 Universal (public domain dedication), https://creativecommons.org/publicdomain/zero/1.0/
-   Used for: harpsichords, psaltery, glockenspiel, vibraphone, wine glasses, upright piano, folk harp, hand
-   percussion, cymbals.
+   Used for: harpsichords, psaltery, glockenspiel, vibraphone, xylophone, wine glasses, upright piano, folk harp,
+   claps, drums and hand percussion, cymbals.
 
 b) VSCO 2 Community Edition, the Versilian Studios Chamber Orchestra
    Versilian Studios LLC, Sam Gossner, Simon Dalzell, Elan Hickler. https://github.com/sgossner/VSCO-2-CE
    CC0 1.0 Universal (public domain dedication), https://creativecommons.org/publicdomain/zero/1.0/
-   Used for: double bass, plucked and bowed strings, clarinet, bassoon, trumpet.
+   Used for: double bass, plucked and bowed strings, clarinet, bassoon, muted trumpet.
 
 c) MuseScore_General SoundFont (MIT, parts public domain or CC0)
    Adaptation for MuseScore_General   Copyright (c) 2018-2021 S. Christian Collins

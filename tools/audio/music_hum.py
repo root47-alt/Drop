@@ -60,12 +60,12 @@ def hum_phrase(p, style='lead', seed=0, breath=True, free=9.0):
 
 def hum(notes, n, style='lead', seed=0, double=.32, wet=.16, hall=.24, breath=True, gain=1.0, pan_=0.0, octave=0.0, kind='hall', room_='bedroom'):
     """The whole line on a loop of n samples. Notes may carry style=... to change her mood for a breath."""
-    out = np.zeros((n + N(4), 2)); tk = [(0, 0.0, 1.0)] + ([(1, -.55, double), (2, .55, double)] if double else [])
+    ph = phrases(notes); T = n / SR; tk = [(0, 0.0, 1.0)] + ([(1, -.55, double), (2, .55, double)] if double else [])
+    out = np.zeros((n + N(max(p[-1].t + p[-1].d - p[0].t for p in ph) + 3), 2))             # a phrase on the first beat starts with a breath before the loop point, so it is sung from the end of the loop: all of it needs room there
     for take, pn, g in tk:
-        ph = phrases(notes); T = n / SR
         for i, p in enumerate(ph):
             last = ph[i - 1][-1]; free = (p[0].t - last.t - last.d) % T if len(ph) > 1 else 9.0
             sty = p[0].x.get('style', style); pp = [q.copy(m=q.m + (0 if take == 0 else (.05, -.06)[take - 1]), t=q.t + (0 if take == 0 else rng('dbl', seed, take, i).normal(.012, .008))) for q in p]; y, t = hum_phrase(pp, sty, seed + 31 * take + i, breath and take == 0, free); at = N(t); at += n if at < 0 else 0; p_ = float(np.clip(pan_ + pn, -1, 1)); z = y[:, None] * [np.cos((p_ + 1) * np.pi / 4) * 1.4142, np.sin((p_ + 1) * np.pi / 4) * 1.4142] * g; k = min(len(z), len(out) - at); out[at:at + k] += z[:k]
-    if octave: out += octave * hum([q.copy(m=q.m - 12) for q in notes], len(out), 'soft', seed + 77, 0, 0, 0, False)
+    if octave: out[:n] += octave * hum([q.copy(m=q.m - 12) for q in notes], n, 'soft', seed + 77, 0, 0, 0, False)
     y = fold(out, n) * gain * .075; y = around(y, lambda z: eq(hp(z, 120, 2), (260, -1.5, .7), (700, 1.5, .8), (1900, 2.5, .8), ('hi', 6500, -2))); y = around(y, lambda z: comp(z, -24, 2.4, .012, .16)); y = sat(y * 2.0, 1.0, .12) / 2.0
     y = space(y, wet, room_, lo=200, hi=7000) if wet else y; return space(y, hall, kind, lo=250, hi=6500, predip=-2) if hall else y

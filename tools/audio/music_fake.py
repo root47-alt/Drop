@@ -124,5 +124,5 @@ def all_():
     return around(sat(y * 3.0, 1.0, .10) / 3.0, lambda v: eq(hp(v, 45, 2), (350, -1.5, .8), (2600, 1.5, .8)))
 
 
-T = Track('fake', G, {'all': (all_, -18.0)}, tape=(5.0, 1.4), chords=CHORDS, key='A major, half a step up at bar 13', kbps=128, info={'swing': .60})
+T = Track('fake', G, {'all': (all_, -18.0)}, tape=(5.0, 1.4), chords=CHORDS, key='A major, half a step up at bar 13', quality=3, info={'swing': .60})
 if __name__ == '__main__': main(T)
