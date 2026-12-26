@@ -56,9 +56,10 @@ export class Game {
   recall(): Run | null { return this.data.run && (JSON.parse(JSON.stringify(this.data.run)) as Run); }
 
   private loop = (t: number): void => {
-    requestAnimationFrame(this.loop); const raw = (t - this.last) / 1000; this.last = t; const dt = Math.min(0.05, Math.max(0.001, raw)); this.input.poll(t / 1000); if (this.paused) return; this.step(dt); this.world.draw();
-    // Slow machine: draw fewer pixels instead of dropping frames.
+    requestAnimationFrame(this.loop); const raw = (t - this.last) / 1000; this.last = t; const dt = Math.min(0.05, Math.max(0.001, raw)); this.input.poll(t / 1000); if (this.paused) { if (this.stage.empty) { this.stage.empty = false; this.world.draw(); } return; }
+    // Slow machine: draw fewer pixels instead of dropping frames. Before drawing, because a new size empties the picture.
     if (raw > 0.026 && !document.hidden) { if (++this.slow > 90 && this.stage.quality > 0.5) { this.stage.quality *= 0.82; this.stage.fit(); this.slow = 0; } } else this.slow = Math.max(0, this.slow - 1);
+    this.step(dt); this.world.draw(); this.stage.empty = false;
   };
   step(dt: number): void { const L = this.world.lumi, p = this.input.p; L.talk = this.ui.lines.speech.typing && this.ui.lines.speech.on ? 1 : 0; L.follow = this.input.mode === 'mouse' && p.x > -999 ? { x: (p.x - 960) / 1100, y: (p.y - 470) / 700 } : null; this.dir.update(dt); for (const f of [...this.ticks]) f(dt); this.ui.update(dt); this.world.update(dt); }
 
