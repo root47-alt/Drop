@@ -1,0 +1,145 @@
+name: Desktop packages
+
+# Makes the game for Windows and Linux on GitHub's computers, starts it there and plays it. Nobody has to install anything.
+# Only by hand, and that also works on a phone:  Actions > Desktop packages > Run workflow.
+# About a quarter of an hour later the page of the finished run has the downloads at the bottom, under "Artifacts".
+#
+# It can only read this repository and knows no passwords. The upload to Steam happens on your own computer (steam/README.md).
+# A download has about 170 MB and stays for a week. A private repository without a paid plan has room for 500 MB: delete old runs when it is full.
+
+on:
+  workflow_dispatch:
+    inputs:
+      what:
+        description: What do you need?
+        type: choice
+        default: the game to try out, for Windows and Linux
+        options:
+          - the game to try out, for Windows and Linux
+          - the game to try out, only for Windows
+          - the package to send to Steam
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+# The long numbers behind the actions are exact versions: a version that is changed later cannot slip in.
+jobs:
+  windows:
+    name: Windows
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - name: Is the AppID there?
+        if: contains(inputs.what, 'Steam')
+        run: |
+          node -e "if (require('./electron/config.cjs').appId === 480) { console.log('::error::The game still has the test number 480. Put your own AppID into electron/config.cjs first, see steam/README.md, step 1.'); process.exit(1); }"
+      - run: npm ci --ignore-scripts
+      - name: Put the numbers of electron/config.cjs into the files for Steam
+        run: npm run steam:files
+      - name: Try the save files and the upload script
+        run: npx vitest run tests/desktop.test.ts
+      - name: Make the package
+        run: npm run pack:win
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: MothGirlBlackout-Windows
+          path: release/MothGirlBlackout-win32-x64
+          if-no-files-found: error
+          retention-days: 7
+      # A computer without a graphics card and without a pad: what fails here is worth a look, but the download is there all the same.
+      - name: Start it and play
+        continue-on-error: true
+        run: |
+          mkdir -p check
+          node electron/check.mjs pictures=check 2>&1 | tee check/check.txt
+      - name: Make the package for Steam
+        if: contains(inputs.what, 'Steam')
+        run: npm run pack:win -- --steam
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: contains(inputs.what, 'Steam')
+        with:
+          name: Upload-to-Steam
+          path: |
+            steam
+            release/steam
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: check-Windows
+          path: check
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: What to do with it
+        if: always()
+        env:
+          STEAM: ${{ contains(inputs.what, 'Steam') }}
+        run: |
+          {
+            echo '### Windows'
+            echo '**MothGirlBlackout-Windows**, further down: download it on a Windows computer, right click, "Extract All", then start `MothGirlBlackout.exe`.'
+            echo 'Windows does not know the program and may say "Windows protected your PC": More info, Run anyway.'
+            [ "$STEAM" = true ] && printf '\n%s\n' '**Upload-to-Steam**: the same way, then start `steam\upload.bat`. More in steam/README.md, step 8.'
+            printf '\nWhat a computer at GitHub saw when it played (pictures in **check-Windows**):\n```\n'; cat check/check.txt 2>/dev/null || echo 'It did not get that far.'; printf '```\n'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  linux:
+    name: Linux
+    if: contains(inputs.what, 'Linux')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Put the numbers of electron/config.cjs into the files for Steam
+        run: npm run steam:files
+      - name: Tests
+        run: npm run typecheck && npm test
+      - name: Make the package
+        run: npm run pack:linux && tar -czf MothGirlBlackout-Linux.tar.gz -C release MothGirlBlackout-linux-x64
+      # One file, because a ZIP forgets that the game is a program that may be started.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: MothGirlBlackout-Linux.tar.gz
+          archive: false
+          if-no-files-found: error
+          retention-days: 7
+      - name: Start it and play
+        continue-on-error: true
+        run: |
+          mkdir -p check
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends xvfb openbox libgtk-3-0t64 libnss3 libasound2t64 libgbm1
+          xvfb-run -a -s '-screen 0 1920x1080x24' bash -c 'openbox & sleep 1; node electron/check.mjs pictures=check' 2>&1 | tee check/check.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: check-Linux
+          path: check
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: What to do with it
+        if: always()
+        run: |
+          {
+            echo '### Linux'
+            echo '**MothGirlBlackout-Linux.tar.gz**, further down: unpack it, then start `MothGirlBlackout --no-sandbox`. On a Steam Deck the Windows package is the better one.'
+            printf '\nWhat a computer at GitHub saw when it played (pictures in **check-Linux**):\n```\n'; cat check/check.txt 2>/dev/null || echo 'It did not get that far.'; printf '```\n'
+          } >> "$GITHUB_STEP_SUMMARY"
