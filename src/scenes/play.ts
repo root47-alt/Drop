@@ -1,6 +1,8 @@
 import type { Bark, Beat, Effects, EndingId, Fx, Pose } from '../content/types.ts';
 import { outCubic, inOutQuad } from '../engine/ease.ts';
+import { getLang } from '../engine/i18n.ts';
 import { vibrate } from '../engine/input.ts';
+import { small } from '../engine/words.ts';
 import type { Game } from '../game.ts';
 import { apply, holds, lights } from '../game/run.ts';
 import { habit } from '../content/habits.ts';
@@ -69,7 +71,7 @@ export function effects(g: Game, e: Effects): EndingId | null {
 }
 
 export async function play(g: Game, beats: readonly Beat[] | null | undefined, o: PlayOpt = {}): Promise<EndingId | null> {
-  const ui = g.ui, w = g.world; if (!beats) return null; const you = g.data.name ? { name: g.data.name } : undefined, soft = you && { name: you.name.toLowerCase() }; // she writes your name small, she says it with a capital
+  const ui = g.ui, w = g.world; if (!beats) return null; const you = g.data.name ? { name: g.data.name } : undefined, soft = you && { name: small(you.name, getLang()) }; // she writes your name small, she says it with a capital
   for (let i = 0; i < beats.length; i++) {
     const b = beats[i];
     if ('say' in b) { if (b.pose) void pose(g, b.pose); humFor(g, b.pose); await ui.line('speech', b.say, you); }

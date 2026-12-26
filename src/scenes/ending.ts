@@ -2,6 +2,8 @@ import { ending as find } from '../content/index.ts';
 import type { Beat, EndingId } from '../content/types.ts';
 import { clear } from '../engine/dom.ts';
 import { inOutQuad } from '../engine/ease.ts';
+import { getLang } from '../engine/i18n.ts';
+import { small } from '../engine/words.ts';
 import type { Game } from '../game.ts';
 import { holds, newRun } from '../game/run.ts';
 import '../ui/ending.css';
@@ -28,7 +30,7 @@ async function perform(g: Game, s: Stage, show: Show, beats: readonly Beat[], co
       const k = await g.ui.choose(b.ask.map((c) => ({ t: c.t }))), c = b.ask[k]; if (s.over) return never; g.ui.hush(); await show.picked?.(s, b.ask[0].t.en, g.tr(c.t)); if (s.over) return never; if (c.do) effects(g, c.do); if (c.then) await perform(g, s, show, c.then, count);
     } else if (('say' in b && b.say.en.includes('{name}')) || ('write' in b && b.write.en.includes('{name}'))) {
       // Her own writing is always lowercase, also when she writes your name.
-      const name = g.run?.words.name || g.data.name || 'Robin'; if (b.pose) void pose(g, b.pose); if ('say' in b) { humFor(g, b.pose, 0.5); await g.ui.line('speech', b.say, { name }); } else { s.leaf(41); g.snd.sfx('pencil', { vol: 0.5 }); await g.ui.line('writing', b.write, { name: name.toLowerCase() }); }
+      const name = g.run?.words.name || g.data.name || 'Robin'; if (b.pose) void pose(g, b.pose); if ('say' in b) { humFor(g, b.pose, 0.5); await g.ui.line('speech', b.say, { name }); } else { s.leaf(41); g.snd.sfx('pencil', { vol: 0.5 }); await g.ui.line('writing', b.write, { name: small(name, getLang()) }); }
     } else { if ('write' in b && s.hand === 'page' && !cue) s.leaf(); await play(g, [b], s.o); }
     if (s.over) return never; await cueOf(show, b, count, true)?.(s, b);
   }

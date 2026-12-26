@@ -2,12 +2,14 @@ import type { EveningScript, Reply, T } from '../../content/types.ts';
 import { clear, h } from '../../engine/dom.ts';
 import { damp } from '../../engine/ease.ts';
 import { tr } from '../../engine/i18n.ts';
+import { weigh } from '../../engine/words.ts';
 import type { Game } from '../../game.ts';
 import { iconUrl } from '../../art/icons.ts';
+import { caps, loud } from '../../ui/loud.ts';
 import { scroller } from '../../ui/nav.ts';
 import { P } from '../../ui/strings_phone.ts';
 import { INK, LIP, PINK, blobPts, dot, g as grp, hatch, heartPts, lined, ln, path, pen, poly, ring, rnd, sh, sheet, svg, tone, uri, wob } from './draw.ts';
-import { NERVOUS, arriving, blotch, bubble, gone, loud, ready, skin, strip, type App, type Live, type Phone } from './shell.ts';
+import { NERVOUS, arriving, blotch, bubble, gone, ready, skin, strip, type App, type Live, type Phone } from './shell.ts';
 import { feeler, heart } from './things.ts';
 
 /** The chat: her messages come in one after the other, you answer once, she answers back. Noa and the unknown number have their own threads. */
@@ -25,7 +27,7 @@ class Thread {
     if (this.follow) { const to = this.el.scrollHeight - this.el.clientHeight; if (Math.abs(to - this.el.scrollTop) > 1) this.el.scrollTop = damp(this.el.scrollTop, to + 2, 0.045, dt); } this.busy = !!this.dots;
     if (!this.queue.length || (this.left -= dt * (this.g.ui.fast ? 12 : this.g.ui.speed > 4 ? 4 : 1)) > 0) return; const l = this.queue[0];
     if (isNote(l.t)) { this.queue.shift(); this.o.onNote(l.t); this.left = 0.5; return; }
-    if (!this.dots && l.by !== 'you' && !this.rush) { this.dot(l.by); this.left = 0.45 + Math.min(1.25, tr(l.t).length * 0.017); return; }
+    if (!this.dots && l.by !== 'you' && !this.rush) { this.dot(l.by); this.left = 0.45 + Math.min(1.25, weigh(tr(l.t)) * 0.017); return; }
     this.queue.shift(); this.dots?.remove(); this.dots = null; this.rush = 0; this.put(l.by, l.t); this.left = 0.55; if (!this.o.seen()) this.unread++; this.o.onLine();
   }
   /** Everything that was still on its way is there. */
@@ -40,7 +42,7 @@ class Thread {
   think(on: boolean): void { if (on === !!this.dots) return; if (on) this.dot('lumi'); else { this.dots?.remove(); this.dots = null; } this.busy = on; }
   private dot(by: By): void { this.dots = h(`div.ph-row.${by}.wait`, null, h('div.ph-b', { html: svg(150, 80, (this.soft ? '' : bubble(150, 80, 3, COLOR[by].fill, COLOR[by])) + [46, 78, 110].map((x, i) => grp(dot(x, 42, 8, by === 'lumi' ? PINK : INK, i), '', `d${i}`)).join('')) })); this.inner.append(this.dots); this.follow = true; }
   put(by: By, t: T): HTMLElement {
-    const b = h('div.ph-b'), row = h(`div.ph-row.${by}${this.soft && by === 'lumi' ? '.soft' : ''}`, null, b), n = ++this.n; this.inner.append(row); this.live.do(() => { b.replaceChildren(...(by === 'lumi' && !this.soft ? loud(tr(t)) : [tr(t)])); if (this.soft && by === 'lumi') return; skin(b, (w, hh) => by === 'you' ? strip(w, hh, n + 2) : by === 'them' ? label(w, hh, n) : bubble(w, hh, n, COLOR[by].fill, COLOR[by])); });
+    const b = h('div.ph-b'), row = h(`div.ph-row.${by}${this.soft && by === 'lumi' ? '.soft' : ''}`, null, b), n = ++this.n; this.inner.append(row); this.live.do(() => { b.replaceChildren(...(by === 'lumi' ? (this.soft ? [tr(t)] : loud(t)) : caps(t))); if (this.soft && by === 'lumi') return; skin(b, (w, hh) => by === 'you' ? strip(w, hh, n + 2) : by === 'them' ? label(w, hh, n) : bubble(w, hh, n, COLOR[by].fill, COLOR[by])); });
     b.style.transform = `rotate(${(wob(n, by.length) * 1.1).toFixed(2)}deg)`; if (by !== 'you') row.animate([{ transform: 'translate(-30px, 34px) scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,1.7,.4,1)' }); this.follow = true; this.last = row; return row;
   }
   /** Two blue ticks under her last words. */

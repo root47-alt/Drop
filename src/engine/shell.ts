@@ -12,6 +12,7 @@ export interface Shell {
   /** Steam is running and shows achievements itself: no notices from the game. */ readonly steam: boolean;
   readonly deck: boolean;
   /** Steam's word for the language: "english", "spanish", "latam"... null without Steam. */ readonly language: string | null;
+  /** What the player calls himself on Steam. */ readonly name?: string | null;
   quit(): void;
   setFullscreen(on: boolean): void; isFullscreen(): boolean;
   /** Also after F11 and Alt+Enter. */ onFullscreen(f: (on: boolean) => void): void;

@@ -20,6 +20,14 @@ export function guessLang(can: readonly Lang[] = ['en', 'es']): Lang { const s =
 /** Fill {name} slots. */
 export const fill = (s: string, v?: Record<string, string | number>): string => (v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s);
 const other = (t: T): string => { const b = books[lang]; return b ? (b[`${t.en}|${t.es}`] ?? b[t.en] ?? t.en) : t.en; };
-export const tr = (t: T | string, v?: Record<string, string | number>): string => fill(typeof t === 'string' ? t : lang === 'en' ? t.en : lang === 'es' ? t.es : other(t), v);
+/** A star that somebody typed, in a name for example. It must not make words loud, so it travels as this sign. words() turns it back. */
+export const STAR = '\uE000';
+/** Stands before every word of a name: whoever is called ROBIN on Steam is not loud. words() takes it away. */
+export const QUIET = '\uE001';
+const given = (k: string, x: string | number): string => { const s = String(x).replaceAll('*', STAR); return k === 'name' ? s.replace(/\S+/g, `${QUIET}$&`) : s; };
+/** The text as it can be shown anywhere. Languages without capitals mark loud words *like this*: the stars are gone here. */
+export const tr = (t: T | string, v?: Record<string, string | number>): string => fill(typeof t === 'string' ? t : lang === 'en' ? t.en : lang === 'es' ? t.es : other(t).replaceAll('*', ''), v);
+/** The text with its stars. Only for those who cut it with words() and draw the loud ones loud: the typed lines, and loud() in ui/loud.ts. A plain string is finished: a star in it is a star. */
+export const marked = (t: T | string, v?: Record<string, string | number>): string => fill(typeof t === 'string' ? t.replaceAll('*', STAR) : lang === 'en' || lang === 'es' ? tr(t) : other(t), v && Object.fromEntries(Object.entries(v).map(([k, x]) => [k, given(k, x)])));
 /** Plural helper: n === 1 picks the first form. */
 export const plural = (n: number, one: string, many: string): string => fill(n === 1 ? one : many, { n });

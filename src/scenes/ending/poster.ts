@@ -7,6 +7,7 @@ import { words } from '../../engine/words.ts';
 import type { Game, SaveData } from '../../game.ts';
 import { brushShape, paperShape } from '../../ui/ink.ts';
 import { logo } from '../../ui/logo.ts';
+import { face } from '../../ui/loud.ts';
 import { Nav } from '../../ui/nav.ts';
 import { CREAM, INK, LILAC, PINK, WARM, back, data, doodle, group, line, outline, peg, pin, scribble, sheet, sheetBack, stampFrame, svg, swipe, tape, type P3 } from '../../ui/scrap.ts';
 import { E } from '../../ui/strings_ending.ts';
@@ -89,8 +90,6 @@ async function gallery(g: Game, root: HTMLElement, P: HTMLElement, e: Ending): P
 }
 
 // ---------------------------------------------------------------- a picture to keep
-/** The letters of the chosen language: a canvas does not know CSS variables. */
-const face = (v: 'title' | 'num' | 'body'): string => getComputedStyle(document.documentElement).getPropertyValue(`--${v}`).trim() || 'serif';
 const load = (src: string): Promise<HTMLImageElement | null> => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 /** The same poster as a 1920 x 1080 picture: the painting over the whole sheet, a torn strip with the words. */
 export async function draw(g: Game, e: Ending): Promise<HTMLCanvasElement> {

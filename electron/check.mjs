@@ -64,10 +64,10 @@ async function play(p, done, ms = 150000) {
 
 const checks = {
   async start(me) {
-    const p = await launch(me, steam({ language: 'latam', deck: false })); const inside = Number(/ready after (\d+) ms/.exec(me.log())?.[1]);
+    const p = await launch(me, steam({ language: 'latam', deck: false, name: 'Robin' })); const inside = Number(/ready after (\d+) ms/.exec(me.log())?.[1]);
     say(!(await p.run('window.__error ?? ""')) && !pageErrors(me).length, 'starts without errors', `${p.took} ms from the click to the title, ${inside} ms by its own clock`); for (const l of pageErrors(me)) console.log(l);
     say((await p.run('document.documentElement.lang')) === 'es', 'very first start: Steam speaks Latin American Spanish, the game too');
-    const s = await p.run('({ version: shell.version, steam: shell.steam, deck: shell.deck, language: shell.language })'); say(s.steam && s.version === require('../package.json').version && s.language === 'latam', 'window.shell answers', JSON.stringify(s));
+    const s = await p.run('({ version: shell.version, steam: shell.steam, deck: shell.deck, language: shell.language, name: shell.name })'); say(s.steam && s.version === require('../package.json').version && s.language === 'latam' && s.name === 'Robin', 'window.shell answers', JSON.stringify(s));
     await p.press('F1'); await sleep(900); say((await p.run('game.snd.ctx?.state')) === 'running', 'sound runs after the first button'); await p.shot('start');
     const doors = await p.run(`(async () => ({ node: typeof require + typeof process + typeof module, net: await fetch('https://example.com/').then(() => 'open', () => 'shut'), file: await fetch('file:///etc/hosts').then(() => 'open', () => 'shut'), out: await fetch('game://app/../electron/main.cjs').then((r) => r.status), win: String(window.open('https://example.invalid/')) }))()`).catch((e) => ({ e: String(e) }));
     say(doors.node === 'undefinedundefinedundefined' && doors.net === 'shut' && doors.file === 'shut' && doors.out !== 200, 'the page reaches neither Node nor files nor the internet', JSON.stringify(doors));
@@ -115,11 +115,12 @@ const checks = {
     say(care.join() === 'true,false', 'after a start that went down: a careful one, and then the usual way again', care.join());
   },
   async steam(me) {
-    const p = await launch(me, steam({ language: 'schinese', done: ['FIRST_LIGHT'], busy: 3 })); say((await p.run('document.documentElement.lang')) === 'en', 'a language the game does not speak: English');
+    const p = await launch(me, steam({ language: 'german', done: ['FIRST_LIGHT'], busy: 3 })); say((await p.run('document.documentElement.lang')) === 'en', 'a language the game does not speak: English');
     const { achievements } = await import('../src/content/achievements.ts'), [a, b] = achievements; await p.run(`(() => { game.unlock(${JSON.stringify(a.id)}); game.store(); })()`); await until('the achievement', () => me.log().includes(`steam: achievement ${config.achievement(a.id)}`), 20000); say(true, 'an achievement reaches Steam, also when Steam is slow', config.achievement(a.id)); await p.quit();
     const file = me.at('saves/76561190000000001/save.json'), d = JSON.parse(read(file)); d.done = [a.id, b.id]; fs.writeFileSync(file, JSON.stringify(d)); const mark = me.log().length; const q = await launch(me, steam({ language: 'english', done: [config.achievement(a.id)] })); await until('the missing one', () => me.log().slice(mark).includes(`steam: achievement ${config.achievement(b.id)}`), 20000); await sleep(300);
     say(!me.log().slice(mark).includes(`steam: achievement ${config.achievement(a.id)}`), 'after the start only what Steam does not have is sent again', config.achievement(b.id)); await q.quit();
     const r = await launch(me, {}, ['--no-steam']); say((await r.run('shell.steam')) === false && (await r.run('game.data.done.length')) === 2, 'a day without Steam: same saves, no achievements, no error'); await r.quit();
+    if (fs.existsSync(path.join(import.meta.dirname, '../src/content/lang/zh.ts'))) { const z = await launch(player('letters'), steam({ language: 'schinese' })), got = await z.run('({ lang: document.documentElement.lang, fonts: [...document.fonts].filter((f) => / ZH\\W*$/.test(f.family)).map((f) => f.status) })'); say(got.lang === 'zh-Hans' && got.fonts.length > 3 && got.fonts.every((x) => x === 'loaded'), 'Steam speaks Chinese: the game too, and its letters are in the package', JSON.stringify(got)); await z.shot('chinese'); await z.quit(); }
   },
   async window(me) {
     let p = await launch(me); const full = () => p.run('({ full: shell.isFullscreen(), fills: innerWidth >= screen.width && innerHeight >= screen.height, w: innerWidth, h: innerHeight })'), kept = () => JSON.parse(read(me.at('settings.json'))).full; let s = await full();

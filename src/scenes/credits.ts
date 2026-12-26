@@ -1,7 +1,7 @@
 import { clear, h } from '../engine/dom.ts';
 import { inOutQuad, outBack } from '../engine/ease.ts';
-import { getLang } from '../engine/i18n.ts';
-import { words } from '../engine/words.ts';
+import { getLang, marked } from '../engine/i18n.ts';
+import { weigh, words } from '../engine/words.ts';
 import type { Game } from '../game.ts';
 import { PRESETS } from './draw.ts';
 import { PINK, doodle, form, group, line, pin, sheetBack, spot, svg, type P3 } from '../ui/scrap.ts';
@@ -83,9 +83,9 @@ export async function falseCredits(g: Game, o: { host?: HTMLElement; over?: () =
     () => { L.pose({ body: 'lean', eyes: 'sly', mouth: 'grin', ant: 'up', wings: 'open' }); snd.hum('proud', { vol: 0.6 }); }, () => { L.pose({ body: 'sit', eyes: 'happy', mouth: 'laugh' }); w.burst('star', 1400, 330, 16); L.pop(); }, () => { L.pose({ eyes: 'happy', mouth: 'smile' }); L.gaze = { x: 1, y: -1 }; w.flicker(0.4); snd.sfx('bulb_flicker', { vol: 0.4 }); }, () => { L.gaze = null; L.pose({ body: 'back', eyes: 'closed', mouth: 'grin' }); snd.sfx('tap', { vol: 0.6 }); }, () => { L.pose({ body: 'sit', eyes: 'happy', mouth: 'laugh', wings: 'flap' }); w.dust(20); snd.sfx('wing_flap'); },
     () => { L.pose({ eyes: 'wide', mouth: 'open' }); L.jump(1.3); w.shake(0.35); snd.sfx('flop', { vol: 0.6 }); }, () => { L.pose({ eyes: 'closed', mouth: 'open', ant: 'up' }); snd.hum('sing', { vol: 0.7 }); snd.sfx('fridge', { vol: 0.35 }); }, () => { L.pose({ eyes: 'happy', mouth: 'grin', wings: 'open' }); w.flicker(0.5); for (const b of w.bulbs) if (b.on) b.glow.kick(5); snd.sfx('bulb_on'); }, () => { L.pose({ body: 'lean', eyes: 'happy', mouth: 'smile', ant: 'up' }); L.gaze = { x: 0, y: 0 }; L.blush = 0.5; snd.hum('yes', { vol: 0.6 }); },
   ];
-  L.pose({ body: 'sit', eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'open' }); L.jump(0.8); await write(g.tr(FAKE.title), 620, { big: true, r: -7, gem: 'heart' }); w.burst('star', 700, 420, 18); snd.sfx('bell', { vol: 0.5 }); await wait(700);
-  const R = [-3.5, 2, -1.5, 3, -2.5, 1.5, -3, 2.5, -1.5]; for (let i = 0; i < FAKE.lines.length; i++) { acts[i]?.(); const text = g.tr(FAKE.lines[i]); await write(text, 260 + text.length * 14, { r: R[i], ...(i === 1 ? { gem: 'star' as const } : i === 4 ? { gem: 'moth' as const } : i === 8 ? { gem: 'heart' as const } : {}) }); await wait(1430 - 260 - text.length * 14); }
-  L.gaze = null; L.pose({ body: 'sit', eyes: 'closed', mouth: 'laugh', ant: 'up', wings: 'open' }); await write(g.tr(FAKE.last), 1150, { r: 1.5 });
+  L.pose({ body: 'sit', eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'open' }); L.jump(0.8); await write(marked(FAKE.title), 620, { big: true, r: -7, gem: 'heart' }); w.burst('star', 700, 420, 18); snd.sfx('bell', { vol: 0.5 }); await wait(700);
+  const R = [-3.5, 2, -1.5, 3, -2.5, 1.5, -3, 2.5, -1.5]; for (let i = 0; i < FAKE.lines.length; i++) { acts[i]?.(); const text = marked(FAKE.lines[i]), ms = 260 + weigh(text) * 14; await write(text, ms, { r: R[i], ...(i === 1 ? { gem: 'star' as const } : i === 4 ? { gem: 'moth' as const } : i === 8 ? { gem: 'heart' as const } : {}) }); await wait(1430 - ms); }
+  L.gaze = null; L.pose({ body: 'sit', eyes: 'closed', mouth: 'laugh', ant: 'up', wings: 'open' }); await write(marked(FAKE.last), 1150, { r: 1.5 });
   // It breaks off here. Nobody had planned any further.
   snd.music(null, undefined, 0.02); snd.sfx('press', { vol: 0.7, rate: 1.4 }); L.still = true; L.pose({ eyes: 'wide', mouth: 'open', ant: 'flat' }); pen.classList.add('snap'); await wait(1700); if (over()) return never; pen.classList.remove('on'); L.still = false; L.pose({ eyes: 'calm', mouth: 'smile', ant: 'right', wings: 'droop' }); L.gaze = { x: -0.2, y: 0.9 }; await wait(1500);
   box.classList.add('wiped'); snd.sfx('dust', { vol: 0.6 }); await wait(620); box.remove(); L.gaze = null; L.aside.x.to = 0; w.look(0, 0, 1); await wait(300); await g.ui.line('paper', E.after); if (over()) return never; g.ui.hush();

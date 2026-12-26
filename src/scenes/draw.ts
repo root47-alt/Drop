@@ -1,6 +1,8 @@
 import { h } from '../engine/dom.ts';
 import { clamp } from '../engine/ease.ts';
 import { apply, invert } from '../engine/gfx.ts';
+import type { Lang } from '../engine/i18n.ts';
+import type { Key } from '../engine/input.ts';
 import type { Pt } from '../engine/stage.ts';
 import type { Game } from '../game.ts';
 import type { Drawn } from '../game/run.ts';
@@ -43,16 +45,28 @@ export async function drawMouth(g: Game): Promise<void> {
 /** Fewer points for the save file. */
 function thin(s: [number, number, number][]): [number, number, number][] { return s.filter((_, i) => i === 0 || i === s.length - 1 || i % 2 === 0).map(([x, y, q]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10, Math.round(q * 10) / 10]); }
 
-const ROWS: Record<string, string[]> = { en: ['ABCDEFGHI', 'JKLMNOPQR', 'STUVWXYZ'], es: ['ABCDEFGHI', 'JKLMNÑOPQ', 'RSTUVWXYZ'] };
+/** What stands on the keys. A space is a hole: the Japanese table has some, and every reader of Japanese knows where. */
+export const ROWS: Record<Lang, string[]> = {
+  en: ['ABCDEFGHI', 'JKLMNOPQR', 'STUVWXYZ'], es: ['ABCDEFGHI', 'JKLMNÑOPQ', 'RSTUVWXYZ'], pt: ['ABCDEFGHI', 'JKLMNOPQR', 'STUVWXYZ', 'ÁÂÃÇÉÊÍÓÔÕÚ'], zh: ['ABCDEFGHI', 'JKLMNOPQR', 'STUVWXYZ'],
+  ja: ['アカサタナハマヤラワァャー', 'イキシチニヒミ リ ィュ゛', 'ウクスツヌフムユルヲゥョ゜', 'エケセテネヘメ レ ェッ・', 'オコソトノホモヨロンォ  '],
+};
+/** The two marks change the sign before them: カ ゛ is ガ, ハ ゜ is パ, and once more takes the mark off again. Null if there is no such sign. */
+export function marks(name: string, mark: '゛' | '゜'): string | null { const l = name.slice(-1), base = l.normalize('NFD')[0] ?? '', x = (base + (mark === '゛' ? '\u3099' : '\u309a')).normalize('NFC'); return !base || x.length > 1 || x > 'ヴ' ? null : name.slice(0, -1) + (x === l ? base : x); }
+const MOST = 12, signs = (s: string): string[] => [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)].map((x) => x.segment);
+/** The player's name on Steam as it is, but no longer than the line on her page. Signs that nobody can see are left out. */
+export const steamName = (s: string | null | undefined): string => signs((s ?? '').replace(/[\p{Cc}\p{Co}\u200e\u200f\u202a-\u202e\u2066-\u2069]/gu, '').replace(/\s+/g, ' ').trim()).slice(0, MOST).join('').trim();
 /** She asks for your name. Works with a thumb, a mouse, a keyboard and a controller. */
 export function letters(g: Game): Promise<string> {
   if (g.robot) return Promise.resolve('ROBIN');
   return new Promise((done) => {
-    let name = '', r = 0, c = 0; const rows = ROWS[g.data.settings.lang] ?? ROWS.en; const out = h('div.name', null, '_'); const keys: HTMLButtonElement[][] = []; const show = () => { out.textContent = name || '_'; ok.classList.toggle('blank', !name); };
-    const type = (x: string) => { if (name.length >= 12) { g.snd.sfx('ui_deny'); return; } name += x; g.snd.sfx('scratch', { vol: 0.5 }); show(); }, del = () => { name = name.slice(0, -1); g.snd.sfx('ui_move'); show(); }, end = () => { if (!name) { g.snd.sfx('ui_deny'); return; } off(); removeEventListener('keydown', typed, true); box.remove(); g.snd.sfx('ui_ok'); done(name[0] + name.slice(1).toLowerCase()); };
-    const key = (t: string, f: () => void, cls = '') => h(`button.key${cls}`, { onclick: f }, t) as HTMLButtonElement; const grid = rows.map((row) => { const k = [...row].map((x) => key(x, () => type(x))); keys.push(k); return h('div.krow', null, ...k); }); const bk = key('←', del, '.wide'), ok = key(g.tr(S.done), end, '.wide'); keys.push([bk, ok]);
-    const box = h('div.letters', null, out, ...grid, h('div.krow', null, bk, ok)); g.ui.layer.append(box); for (const k of keys.flat()) k.style.backgroundImage = paperShape(k.offsetWidth, k.offsetHeight, k.textContent!.charCodeAt(0) % 9); const mark = () => keys.flat().forEach((k) => k.classList.toggle('sel', k === keys[r][c]));
-    const typed = (e: KeyboardEvent) => { if (/^\p{L}$/u.test(e.key)) { type(e.key.toUpperCase()); e.preventDefault(); e.stopPropagation(); } else if (e.key === 'Backspace') { del(); e.preventDefault(); e.stopPropagation(); } }; addEventListener('keydown', typed, true);
-    const off = g.listen({ key: (k) => { if (k === 'ok') { keys[r][c].click(); return true; } if (k === 'back') { del(); return true; } if (k === 'up' || k === 'down') { const n = clamp(r + (k === 'up' ? -1 : 1), 0, keys.length - 1); c = Math.round((c / Math.max(1, keys[r].length - 1)) * (keys[n].length - 1)); r = n; } else if (k === 'left' || k === 'right') c = clamp(c + (k === 'left' ? -1 : 1), 0, keys[r].length - 1); else return false; g.snd.sfx('ui_move'); mark(); return true; } }); if (g.input.mode === 'keys') mark(); show();
+    let name = '', r = 0, c = 0, whole = false; /* the name from Steam, which keeps its capitals and its small letters */ const rows = ROWS[g.data.settings.lang], own = steamName(window.shell?.name), out = h('div.name', null, '_'), keys: (HTMLButtonElement | null)[][] = []; const show = () => { out.textContent = name || '_'; if (!name) whole = false; ok.classList.toggle('blank', !name); }, no = () => g.snd.sfx('ui_deny');
+    const type = (x: string) => { if (x === '゛' || x === '゜') { const y = marks(name, x); if (y === null) { no(); return; } name = y; } else if (signs(name).length >= MOST) { no(); return; } else name += x; g.snd.sfx('scratch', { vol: 0.5 }); show(); }, del = () => { name = signs(name).slice(0, -1).join(''); g.snd.sfx('ui_move'); show(); }, end = () => { name = name.trim(); if (!name) { no(); return; } off(); removeEventListener('keydown', typed, true); box.remove(); g.snd.sfx('ui_ok'); const [a, ...b] = signs(name); done(whole ? name : a + b.join('').toLowerCase()); };
+    const key = (t: string, f: () => void, cls = '') => h(`button.key${cls}`, { onclick: f }, t) as HTMLButtonElement; const grid = rows.map((row) => { const k = [...row].map((x, i) => (x === ' ' ? null : key(x, () => type(x), `${i > 9 && rows.length > 4 ? '.side' : ''}${/[゛゜]/.test(x) ? '.mark' : ''}`))); keys.push(k); return h('div.krow', null, ...k.map((b) => b ?? h('i.key'))); });
+    const bk = key('←', del, '.wide'), ok = key(g.tr(S.done), end, '.wide'), mine = own ? key(own, () => { name = own; whole = true; g.snd.sfx('scratch', { vol: 0.5 }); show(); }, '.own') : null, last = mine ? [bk, mine, ok] : [bk, ok]; keys.push(last);
+    const box = h(`div.letters${rows.length > 3 ? '.tall' : ''}`, null, out, ...grid, h('div.krow', null, ...last)); g.ui.layer.append(box); for (const k of keys.flat()) if (k) k.style.backgroundImage = paperShape(k.offsetWidth, k.offsetHeight, k.textContent!.charCodeAt(0) % 9, k.classList.contains('side') ? '#e6dcff' : k === mine ? '#ffd9e6' : undefined); const mark = () => keys.flat().forEach((k) => k?.classList.toggle('sel', k === keys[r][c]));
+    const typed = (e: KeyboardEvent) => { if (e.ctrlKey || e.metaKey || e.isComposing) return; if (/^\p{L}$/u.test(e.key)) { type(e.key.toUpperCase()); e.preventDefault(); e.stopPropagation(); } else if (e.key === 'Backspace') { del(); e.preventDefault(); e.stopPropagation(); } }; addEventListener('keydown', typed, true);
+    // Up and down keep the place if the row is as long, and the direction if it is not. A hole is stepped over.
+    const near = (row: (HTMLButtonElement | null)[], at: number): number => row.reduce((b, k, i) => (k && (b < 0 || Math.abs(i - at) < Math.abs(b - at)) ? i : b), -1), walk = (k: Key): void => { if (k === 'up' || k === 'down') { const n = clamp(r + (k === 'up' ? -1 : 1), 0, keys.length - 1); c = near(keys[n], keys[n].length === keys[r].length ? c : (c / Math.max(1, keys[r].length - 1)) * (keys[n].length - 1)); r = n; } else { const d = k === 'left' ? -1 : 1; let i = c + d; while (keys[r][i] === null) i += d; if (keys[r][i]) c = i; } g.snd.sfx('ui_move'); mark(); };
+    const off = g.listen({ key: (k) => { if (k === 'ok') keys[r][c]?.click(); else if (k === 'back') del(); else if (k === 'up' || k === 'down' || k === 'left' || k === 'right') walk(k); else return false; return true; } }); if (g.input.mode === 'keys') mark(); show();
   });
 }

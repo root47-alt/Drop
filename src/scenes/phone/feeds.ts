@@ -4,10 +4,12 @@ import { damp } from '../../engine/ease.ts';
 import { tr } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import type { Part } from '../../game/talk.ts';
+import { loud } from '../../ui/loud.ts';
 import { scroller } from '../../ui/nav.ts';
 import { P } from '../../ui/strings_phone.ts';
+import { pace } from '../../ui/ui.ts';
 import { BLUSH, CREAM, INK, LIP, MINT, PINK, WARM, blobPts, dot, g as grp, heartPts, lined, ln, path, pen, poly, ring, rnd, sh, shade, sheet, svg, tape, tone, uri, wob } from './draw.ts';
-import { drawn, loud, skin, type App, type Live, type Phone } from './shell.ts';
+import { bare, drawn, skin, type App, type Live, type Phone } from './shell.ts';
 import { feeler, heart, kiss, starSticker } from './things.ts';
 
 /** Her two accounts. The loud one is a wall of stickers, the quiet one is a page in the dark that opens line by line. */
@@ -28,7 +30,7 @@ export class Glows implements App {
     const like = h('span'), say = h('p'), b = h('button.ph-post', { onclick: () => this.like(b, i) }, h('div.shot', { html: svg(350, 372, sheet(350, 372, i + 31, { torn: '', fill: '#fffaf2', ink: 7, amp: 5 })) }, picture(pic), h('i.tape', { html: svg(170, 52, tape(170, 52, i + 3, i ? '#ffd873' : '#ff9cc4', i ? 'bars' : 'dots')) })), h('div.txt', null, say, p.at ? place(live, p.at) : null, h('div.by', null, h('i', { html: svg(60, 56, grp(heart(LIP, 3, 9), 'translate(30 28) scale(.56)')) }), like))); b.classList.add(i % 2 ? 'r' : 'l'); this.el.append(b);
     const x = b.querySelector<HTMLElement>('.txt')!;
     // A long text starts higher, so that nothing covers who likes it.
-    live.do(() => { say.replaceChildren(...loud(tr(p.t))); like.textContent = tr(P.liked); x.style.top = `${Math.max(2, (i ? 30 : 40) - Math.max(0, x.offsetHeight - 318))}px`; skin(x, (w, hh) => sheet(w, hh, i + 41, { torn: i ? 'l' : 'r', fill: '#fff6e4', ink: 5, amp: 7, shadow: 0.7 })); });
+    live.do(() => { say.replaceChildren(...loud(p.t)); like.textContent = tr(P.liked); x.style.top = `${Math.max(2, (i ? 30 : 40) - Math.max(0, x.offsetHeight - 318))}px`; skin(x, (w, hh) => sheet(w, hh, i + 41, { torn: i ? 'l' : 'r', fill: '#fff6e4', ink: 5, amp: 7, shadow: 0.7 })); });
   }
   /** Hearts by nobody. She adds one herself, at once. */
   private like(b: HTMLElement, i: number): void {
@@ -50,7 +52,7 @@ export class NoLights implements App {
     if (e.practised) this.post(e.practised[part as 'eyes'], '', part); e.nolights.forEach((p, i) => this.post(p, e.day === 3 && i === 1 ? 'd3c' : e.day === 6 && i === 2 ? 'd6a' : '')); for (const s of e.secret ?? []) this.shut(s.trust, s.post); this.draw();
   }
   private post(p: Post, pic = '', part?: Part, top = false): HTMLElement {
-    const say = h('p'), el = h(`div.ph-line${part ? '.part' : pic ? '.has' : ''}`, null, part ? h('i.doodle', { html: svg(150, 150, grp(PRACTICE[part as 'eyes'](), 'translate(75 75)')) }) : null, h('div.tx', null, pic ? h('div.pic', { html: svg(230, 246, print()) }, picture(pic)) : null, say, p.at ? h('small') : null)); this.live.do(() => { say.textContent = tr(p.t).replace(/^@nolights:\s*/, ''); const at = el.querySelector('small'); if (at && p.at) at.textContent = `@ ${tr(p.at)}`; });
+    const say = h('p'), el = h(`div.ph-line${part ? '.part' : pic ? '.has' : ''}`, null, part ? h('i.doodle', { html: svg(150, 150, grp(PRACTICE[part as 'eyes'](), 'translate(75 75)')) }) : null, h('div.tx', null, pic ? h('div.pic', { html: svg(230, 246, print()) }, picture(pic)) : null, say, p.at ? h('small') : null)); this.live.do(() => { say.textContent = bare(p.t); const at = el.querySelector('small'); if (at && p.at) at.textContent = `@ ${tr(p.at)}`; });
     if (top) this.inner.prepend(el); else this.inner.append(el); return el;
   }
   /** What she says about you while you chat ends up here as well. */
@@ -71,7 +73,7 @@ export class NoLights implements App {
     const e = this.post(s.post); s.el.after(e); e.classList.add('told'); s.el.inert = true; const p = e.querySelector('p')!; const cs = [...tr(s.post.t)].map((c) => h('span', null, c)); p.replaceChildren(...cs); for (const c of cs) c.style.opacity = '0'; this.writing = { cs, n: 0, at: -0.45 }; this.goal = Math.max(0, e.offsetTop + e.offsetHeight - this.list.clientHeight + 40); s.el.classList.add('gone'); if (this.g.input.mode === 'keys') this.g.navs.at(-1)?.focus(this.list, true);
   }
   step(dt: number): void {
-    const w = this.writing; if (w) { w.at += dt * (this.g.ui.fast ? 20 : 1); while (w.n < w.cs.length && w.at > 0) { w.cs[w.n++].style.opacity = '1'; w.at -= 0.034; } if (w.n >= w.cs.length) this.writing = null; }
+    const w = this.writing; if (w) { w.at += dt * (this.g.ui.fast ? 20 : 1); while (w.n < w.cs.length && w.at > 0) { w.cs[w.n++].style.opacity = '1'; w.at -= 1 / pace('writing'); } if (w.n >= w.cs.length) this.writing = null; }
     if (this.goal !== null) { this.list.scrollTop = damp(this.list.scrollTop, this.goal, 0.08, dt); if (Math.abs(this.list.scrollTop - this.goal) < 2) this.goal = null; }
   }
   hurry(): boolean { const w = this.writing; if (!w) return false; for (; w.n < w.cs.length; w.n++) w.cs[w.n].style.opacity = '1'; this.writing = null; return true; }

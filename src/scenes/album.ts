@@ -3,12 +3,15 @@ import type { Pose } from '../content/types.ts';
 import { achievements, endings, nights, truths } from '../content/index.ts';
 import type { Achievement, EndingId, Ending } from '../content/types.ts';
 import { h } from '../engine/dom.ts';
+import { getLang } from '../engine/i18n.ts';
 import type { P3 } from '../art/brush.ts';
 import { save } from '../engine/store.ts';
+import { glue, weigh } from '../engine/words.ts';
 import type { Game } from '../game.ts';
 import { newRun, type Drawn, type Run } from '../game/run.ts';
 import { cornerArt, house, lampArt, receipt, sagging, tabArt, windowArt } from '../ui/album_art.ts';
 import { logo } from '../ui/logo.ts';
+import { face, thick } from '../ui/loud.ts';
 import { Nav } from '../ui/nav.ts';
 import { btn, doodlePic, lettering, paint, print, win } from '../ui/parts.ts';
 import { BLUSH, CREAM, INK, PINK, WARM, at, dice, doodle, edges, hatch, line, paper, peg, poly, scribble, spot, svg, swash, tape, wob, type Doodle, type Sheet } from '../ui/scrawl.ts';
@@ -45,7 +48,7 @@ export function album(g: Game, at: Tab = last): Promise<void> {
       // The sheet turns at once. What is drawn on it follows one frame later, so that slow phones answer right away too.
       if (same) PAGES[id](page); else requestAnimationFrame(() => { if (mine === turn) PAGES[id](page); }); if (!same) { g.snd.sfx('page', { rate: 0.95 + to * 0.04 }); book.animate([{ transform: `perspective(2600px) rotateY(${from < to ? -24 : 16}deg) translateX(${from < to ? -40 : 30}px)`, filter: 'brightness(.7)' }, { transform: 'perspective(2600px) rotateY(0deg)', filter: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,1.1,.4,1)' }); }
     };
-    TABS.forEach((t, i) => tabs.append(h('button.tab', { style: `top:${34 + i * 152}px;color:${t.ink}`, html: svg(304, 146, tabArt(304, 146, i + 2, t.fill)), 'data-go': `tab.${t.id}`, onclick: () => show(t.id) }, h('span.in', null, doodlePic(t.icon, 58, t.ink, 7, i + 1), h(`span${g.tr(M[t.id]).length > 10 ? '.long' : ''}`, null, g.tr(M[t.id]))))));
+    TABS.forEach((t, i) => tabs.append(h('button.tab', { style: `top:${34 + i * 152}px;color:${t.ink}`, html: svg(304, 146, tabArt(304, 146, i + 2, t.fill)), 'data-go': `tab.${t.id}`, onclick: () => show(t.id) }, h('span.in', null, doodlePic(t.icon, 58, t.ink, 7, i + 1), h(`span${weigh(g.tr(M[t.id])) > 10 ? '.long' : ''}`, null, g.tr(M[t.id]))))));
     root.append(h('div.tm-dim', { style: '--dim:.7' }), tabs, book, btn(g.tr(M.back), () => { g.snd.sfx('ui_back'); close(); }, { seed: 9, fill: PINK, edge: INK, go: 'back', cls: 'big.end', run: 0.1 })); g.ui.root.append(root);
     const step = (d: number): boolean => { const i = TABS.findIndex((t) => t.id === now), j = (i + d + TABS.length) % TABS.length; show(TABS[j].id); nav.focus(tabs.children[j] as HTMLElement, true); return true; };
     const nav: Nav = new Nav(g, root, { modal: true, back: () => { g.snd.sfx('ui_back'); close(); }, first: () => tabs.querySelector<HTMLElement>('.yes'), key: (k) => (k === 'light' ? step(-1) : k === 'trick' || k === 'skip' ? step(1) : false) });
@@ -129,7 +132,7 @@ export async function poster(g: Game, m: Drawn, n = 1): Promise<HTMLCanvasElemen
   const shot = photo(g, { pose: { ...MOOD[n % MOOD.length], wings: 'open' }, drawn: m, zoom: 1.42, y: 30, back: 'night' }, 960, 860); await draw(`<rect width="${S}" height="${S}" fill="#ff5c9b"/>` + Array.from({ length: 16 }, (_, i) => `<g transform="translate(${(i % 4) * 280 - 20 + (Math.floor(i / 4) % 2) * 120} ${Math.floor(i / 4) * 280 - 10}) rotate(${Math.round(wob(i, 6) * 30)}) scale(1.1)">${doodle(i % 2 ? 'moth' : 'lips', '#ff7fb2', 5, i % 4)}</g>`).join('') + `<g transform="translate(34 24) rotate(-1.2 500 500)">${paper(1012, 1030, { seed: 5, fill: '#fffaf0', drop: 16, line: 7, bow: 0.5 })}</g>`);
   x.save(); x.translate(S / 2, S / 2); x.rotate(-0.021); x.translate(-S / 2, -S / 2); x.drawImage(shot, 74, 66, 932, 835); x.restore();
   await draw(`<g transform="rotate(-1.2 540 540)">${edges([[73, 65], [1007, 67], [1006, 901], [74, 902]], 9, 4, 12)}</g><g transform="translate(420 2) rotate(2)">${tape(240, 66, 5)}</g><g transform="translate(664 846) rotate(-3) scale(${384 / 1360})">${logo({ lit: true, wire: false })}</g>`);
-  try { await document.fonts.load("72px 'Caveat Brush'"); } catch { /* the default hand will do */ } x.save(); x.translate(92, 988); x.rotate(-0.035); x.font = "64px 'Caveat Brush', cursive"; x.fillStyle = INK; x.fillText(g.tr(M.mouthPic), 0, 0, 530); x.restore(); return c;
+  const said = g.tr(M.mouthPic), pen = `64px ${face('hand')}`; try { await document.fonts.load(pen, said); } catch { /* the default hand will do */ } x.save(); x.translate(92, 988); x.rotate(-0.035); x.font = pen; x.fillStyle = x.strokeStyle = INK; x.lineWidth = 64 * thick(); x.fillText(said, 0, 0, 530); if (x.lineWidth && thick()) x.strokeText(said, 0, 0, 530); x.restore(); return c;
 }
 /** On a phone the share sheet, everywhere else a download. True if the file went to the downloads. */
 async function handOut(c: HTMLCanvasElement, name: string): Promise<boolean> {
@@ -155,6 +158,6 @@ function nightsPage(p: Page): void {
 }
 function bigNight(p: Page, n: number, r: Run): void {
   const { g } = p, saved = g.data.run; g.snd.sfx('window_open'); g.snd.sfx('page'); p.nav.on = false; const w = win(g, { w: 1540, h: saved ? 760 : 680, rot: 0.8, cls: 'tm-bignight', sheet: { seed: 8, torn: 'b', drop: 18 }, dim: 0.72, first: (q) => q.querySelector<HTMLElement>('.stay'), onClose: () => { p.nav.on = true; } });
-  w.page.append(h('div.pane', { html: svg(336, 300, windowArt(n, true, r.bulbs.map((b) => ({ c: GLOW[b.kind] ?? WARM, on: b.on })), false).replaceAll(`tmW${n}`, `tmX${n}`)) }), h('div.side', null, h('p.no1', null, `${n ? g.tr(M.night, { n }) : g.tr(M.contFirst)}  ·  ${nights[n].clock}`), h('h2', null, lettering(g.tr(nights[n].title), n + 3, 0.7)), h('p.closer', null, g.tr(M.nightSub)), saved ? h('p.warn', null, `${saved.night ? g.tr(M.over, { n: saved.night }) : ''} ${g.tr(M.overSub)}`.trim()) : null),
+  w.page.append(h('div.pane', { html: svg(336, 300, windowArt(n, true, r.bulbs.map((b) => ({ c: GLOW[b.kind] ?? WARM, on: b.on })), false).replaceAll(`tmW${n}`, `tmX${n}`)) }), h('div.side', null, h('p.no1', null, `${n ? g.tr(M.night, { n }) : g.tr(M.contFirst)}  ·  ${nights[n].clock}`), h('h2', null, lettering(g.tr(nights[n].title), n + 3, 0.7)), h('p.closer', null, g.tr(M.nightSub)), saved ? h('p.warn', null, glue(getLang(), saved.night ? g.tr(M.over, { n: saved.night }) : '', g.tr(M.overSub))) : null),
     h('div.row', null, btn(g.tr(M.play), () => { g.snd.sfx('ui_ok'); g.snd.sfx('bulb_on'); w.close(); p.leave(); const c = copy(r); c.hand = 0; g.run = c; g.flow((x) => week(x)); }, { seed: 4, fill: PINK, edge: INK, icon: 'moon', go: 'play', cls: 'big' }), btn(g.tr(M.back), () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 6, go: 'back', cls: 'big.stay' })));
 }

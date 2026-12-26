@@ -12,7 +12,7 @@ ipcRenderer.on('flush', () => ipcRenderer.send('flushed'));
 
 contextBridge.exposeInMainWorld('__bridge', { load: (name) => ipcRenderer.sendSync('load', String(name)), save: (name, data) => ipcRenderer.send('save', String(name), String(data)) });
 contextBridge.exposeInMainWorld('shell', {
-  version: info.version, steam: info.steam, deck: info.deck, language: info.language,
+  version: info.version, steam: info.steam, deck: info.deck, language: info.language, name: info.name,
   quit: () => ipcRenderer.send('quit'),
   setFullscreen: (on) => { if (!!on !== full) { full = !!on; ipcRenderer.send('setFull', full); } }, isFullscreen: () => full, onFullscreen: (f) => { onFull.push(f); },
   unlock: (id) => ipcRenderer.send('unlock', String(id)), openStore: () => ipcRenderer.send('store'),

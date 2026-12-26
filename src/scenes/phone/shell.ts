@@ -3,6 +3,7 @@ import { clear, h } from '../../engine/dom.ts';
 import { Spring, damp } from '../../engine/ease.ts';
 import { onLang, tr, type T } from '../../engine/i18n.ts';
 import { vibrate } from '../../engine/input.ts';
+import { weigh } from '../../engine/words.ts';
 import type { Game } from '../../game.ts';
 import { P } from '../../ui/strings_phone.ts';
 import { BLUSH, INK, LIP, MINT, NIGHT, PINK, WARM, dot, drift, g as grp, hatch, heartPts, lined, ln, path, poly, rnd, sh, shade, svg, tape, tone, uri, wob } from './draw.ts';
@@ -13,8 +14,8 @@ import { PHONE, charm, crack, eyeSticker, feeler, glue, heartSticker, kiss, phon
 // ---------------------------------------------------------------- helpers for everything on the desk
 /** Gives an element its hand-cut shape. It has to have its size already. */
 export function skin(el: HTMLElement, f: (w: number, h: number) => string): void { const w = el.offsetWidth, hh = el.offsetHeight; if (w && hh) el.style.backgroundImage = uri(w, hh, f(w, hh)); }
-/** Her words in capitals are the painted mouth at work: louder and pink. */
-export function loud(text: string): (Node | string)[] { return text.split(/(\s+)/).map((w) => { const bare = w.replace(/[^\p{L}\p{N}]/gu, ''); return bare.length > 1 && bare === bare.toUpperCase() && /\p{L}{2}/u.test(bare) ? h('b', null, w) : w; }); }
+/** What @nolights says, without her name in front of it. */
+export const bare = (t: T): string => tr(t).replace(/^@nolights\s*[:：]\s*/, '');
 /** Things that are drawn again when the language changes, and once more when they are on the desk and have a size. */
 export class Live { private all: (() => void)[] = []; private off = onLang(() => this.again()); again(): void { for (const f of [...this.all]) f(); } do(f: () => void): void { this.all.push(f); f(); } end(): void { this.off(); this.all = []; } }
 export const box = (e: Element): DOMRect => e.getBoundingClientRect();
@@ -92,7 +93,7 @@ export class Phone {
   /** You are reading something else now. It is written down in her feed anyway. */
   brief(): void { if (this.banner) this.banner.left = Math.min(this.banner.left, 1); }
   private next(): void {
-    const b = this.banners.shift(); if (!b) return; const born = performance.now(), e = h('button.ph-banner', { onclick: (ev: MouseEvent) => { if (ev.timeStamp - born < 450 || arriving(e)) return; b.tap(); this.dismiss(); } }, h('i', { html: svg(100, 100, grp(TAB.nolights.icon(), 'translate(50 50) scale(.95)')) }), h('b', null, '@nolights'), h('span', null, tr(b.text).replace(/^@nolights:\s*/, ''))); this.el.append(e); skin(e, (w, hh) => bubble(w, hh, 4, '#0d0a18', { tail: 0, edge: '#5a4b8c' })); e.animate([{ transform: 'translateY(-240px) rotate(-3deg)' }, { transform: 'translateY(12px) rotate(1deg)', offset: 0.7 }, { transform: 'none' }], { id: 'in', duration: 420, easing: 'ease-out' }); this.g.snd.sfx('phone_post'); this.sw.kick(1.6); this.banner = { el: e, left: 4.2 + tr(b.text).length * 0.045 };
+    const b = this.banners.shift(); if (!b) return; const born = performance.now(), e = h('button.ph-banner', { onclick: (ev: MouseEvent) => { if (ev.timeStamp - born < 450 || arriving(e)) return; b.tap(); this.dismiss(); } }, h('i', { html: svg(100, 100, grp(TAB.nolights.icon(), 'translate(50 50) scale(.95)')) }), h('b', null, '@nolights'), h('span', null, bare(b.text))); this.el.append(e); skin(e, (w, hh) => bubble(w, hh, 4, '#0d0a18', { tail: 0, edge: '#5a4b8c' })); e.animate([{ transform: 'translateY(-240px) rotate(-3deg)' }, { transform: 'translateY(12px) rotate(1deg)', offset: 0.7 }, { transform: 'none' }], { id: 'in', duration: 420, easing: 'ease-out' }); this.g.snd.sfx('phone_post'); this.sw.kick(1.6); this.banner = { el: e, left: 4.2 + weigh(tr(b.text)) * 0.045 };
   }
   private dismiss(): void { const b = this.banner; if (!b) return; this.banner = null; b.el.inert = true; const a = b.el.animate([{ transform: 'none' }, { transform: 'translateY(-260px) rotate(-2deg)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }); a.onfinish = () => b.el.remove(); }
   /** In front of you. */
