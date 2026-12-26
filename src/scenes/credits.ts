@@ -4,7 +4,7 @@ import { getLang } from '../engine/i18n.ts';
 import { words } from '../engine/words.ts';
 import type { Game } from '../game.ts';
 import { PRESETS } from './draw.ts';
-import { PINK, doodle, form, group, line, pin, sheetBack, spot, svg, type P3 } from '../ui/scrap.ts';
+import { PINK, doodle, form, group, line, outline, pin, sheetBack, spot, svg, type P2, type P3 } from '../ui/scrap.ts';
 import { Nav } from '../ui/nav.ts';
 import { CORRECTION, CREDITS, E, FAKE, NEWS } from '../ui/strings_ending.ts';
 import '../ui/ending.css';
@@ -61,8 +61,14 @@ export async function credits(g: Game, kind: Roll = 'room'): Promise<void> {
 function lettering(text: string): HTMLElement {
   const e = h('div.en-lip'); for (const w of words(text, getLang())) { if (w.space) { e.append(' '); continue; } const b = h(w.loud ? 'b' : 'span'); for (const c of w.s) b.append(h('i', null, c)); e.append(b); } return e;
 }
-const stick = (): string => svg(150, 330, form([[44, 96], [50, 40], [92, 8], [104, 40], [104, 98]], '#ff2f6e', 8, 3) + `<g fill="#ff9dc0">${line([[62, 84, 3], [66, 46, 8], [84, 26, 2]], '#ff9dc0', 3)}</g>` + form([[38, 92], [112, 92], [114, 152], [36, 152]], '#d8b45a', 8, 4, false) + form([[28, 148], [122, 148], [126, 316], [24, 316]], '#1b1230', 9, 5, false) + line([[44, 168, 2], [42, 236, 8], [46, 300, 2]], '#6d56a0', 6));
-const gem = (k: 'heart' | 'star' | 'moth'): string => `<div style="filter:drop-shadow(0 4px 0 #a80f45)">${svg(100, 100, `<g fill="none">${k === 'heart' ? line([[50, 88, 7], [14, 52, 9], [14, 24, 8], [32, 12, 8], [50, 32, 7], [70, 12, 9], [90, 28, 8], [84, 56, 8], [50, 88, 4]], '#ff2f6e', 3) : k === 'star' ? line([[50, 8, 6], [68, 86, 8], [8, 38, 8], [94, 36, 8], [28, 88, 8], [50, 8, 4]], '#ff2f6e', 4, 0.7) : line([[50, 50, 7], [84, 14, 8], [92, 46, 8], [54, 56, 7], [80, 86, 8], [50, 60, 7], [22, 88, 8], [46, 56, 7], [8, 48, 8], [16, 14, 8], [50, 50, 6]], '#ff2f6e', 5)}</g>`)}</div>`;
+const TIP: P2[] = [[44, 96], [50, 40], [92, 8], [104, 40], [104, 98]];
+const stick = (): string => svg(150, 330, outline(TIP, 24, 'var(--rim)', 3) + form(TIP, 'var(--pen)', 8, 3) + line([[62, 84, 3], [66, 46, 8], [84, 26, 2]], '#8f7f9c', 3) + form([[38, 92], [112, 92], [114, 152], [36, 152]], '#d8b45a', 8, 4, false) + form([[28, 148], [122, 148], [126, 316], [24, 316]], '#1b1230', 9, 5, false) + line([[44, 168, 2], [42, 236, 8], [46, 300, 2]], '#6d56a0', 6));
+/** Small drawings in the same lipstick: the edge first, then the black. */
+const SCRAWL: Record<'heart' | 'star' | 'moth', P3[]> = {
+  heart: [[50, 88, 7], [14, 52, 9], [14, 24, 8], [32, 12, 8], [50, 32, 7], [70, 12, 9], [90, 28, 8], [84, 56, 8], [50, 88, 4]], star: [[50, 8, 6], [68, 86, 8], [8, 38, 8], [94, 36, 8], [28, 88, 8], [50, 8, 4]],
+  moth: [[50, 50, 7], [84, 14, 8], [92, 46, 8], [54, 56, 7], [80, 86, 8], [50, 60, 7], [22, 88, 8], [46, 56, 7], [8, 48, 8], [16, 14, 8], [50, 50, 6]],
+};
+const gem = (k: 'heart' | 'star' | 'moth'): string => { const s = k === 'heart' ? 3 : k === 'star' ? 4 : 5, l = (add: number, col: string): string => line(SCRAWL[k].map(([x, y, w]) => [x, y, w + add] as P3), col, s, k === 'star' ? 0.7 : 0.5); return svg(100, 100, l(9, 'var(--rim)') + l(0, 'var(--pen)')); };
 
 /**
  * WINNER: the credits she has written herself. Every role is Lumi. After about a quarter of a minute they stop in the middle of a word, and it is very quiet.
@@ -78,12 +84,14 @@ export async function falseCredits(g: Game, o: { host?: HTMLElement; over?: () =
     pen.classList.add('on'); let n = 0; await g.dir.tween(ms, (k) => { const m = Math.ceil(k * c.length); for (; n < m; n++) { c[n].classList.add('in'); tip(c[n]); } }, (k) => k); if (over()) return never; if (how.gem) { const m = h('i.en-gem', { html: gem(how.gem) }); e.append(m); m.animate([{ transform: 'scale(0) rotate(-40deg)' }, {}], { duration: 220, easing: 'cubic-bezier(.2,1.7,.4,1)' }); snd.sfx('lipstick', { vol: 0.35, rate: 1.5 }); }
   };
   const wait = async (ms: number): Promise<void> => { await g.wait(ms); if (over()) return never; };
+  /** A handful of drawn hearts and stars jumps out from behind her title. */
+  const pop = (x: number, y: number, n: number): void => { for (let i = 0; i < n; i++) { const a = ((i + Math.random() * 0.6) / n) * Math.PI * 2, d = 380 + Math.random() * 260, X = Math.cos(a) * d * 1.25, Y = Math.sin(a) * d * 0.7, r = (Math.random() - 0.5) * 200, m = h('i.en-pop', { html: gem(i % 3 ? 'star' : 'heart') }); box.prepend(m); m.animate([{ transform: `translate(${x}px, ${y}px) scale(.3)`, easing: 'cubic-bezier(.1,.8,.3,1)' }, { transform: `translate(${x + X * 0.86}px, ${y + Y * 0.9 - 40}px) rotate(${r * 0.7}deg) scale(${0.7 + Math.random() * 0.7})`, opacity: 1, offset: 0.45, easing: 'ease-in' }, { transform: `translate(${x + X}px, ${y + Y + 120}px) rotate(${r}deg) scale(.5)`, opacity: 0 }], { duration: 1100 + Math.random() * 400, fill: 'forwards' }).onfinish = () => m.remove(); } };
   // One pose and one small act for every line, on the beat.
   const acts: (() => void)[] = [
-    () => { L.pose({ body: 'lean', eyes: 'sly', mouth: 'grin', ant: 'up', wings: 'open' }); snd.hum('proud', { vol: 0.6 }); }, () => { L.pose({ body: 'sit', eyes: 'happy', mouth: 'laugh' }); w.burst('star', 1400, 330, 16); L.pop(); }, () => { L.pose({ eyes: 'happy', mouth: 'smile' }); L.gaze = { x: 1, y: -1 }; w.flicker(0.4); snd.sfx('bulb_flicker', { vol: 0.4 }); }, () => { L.gaze = null; L.pose({ body: 'back', eyes: 'closed', mouth: 'grin' }); snd.sfx('tap', { vol: 0.6 }); }, () => { L.pose({ body: 'sit', eyes: 'happy', mouth: 'laugh', wings: 'flap' }); w.dust(20); snd.sfx('wing_flap'); },
+    () => { L.pose({ body: 'lean', eyes: 'sly', mouth: 'grin', ant: 'up', wings: 'open' }); snd.hum('proud', { vol: 0.6 }); }, () => { L.pose({ body: 'sit', eyes: 'happy', mouth: 'laugh' }); L.pop(); }, () => { L.pose({ eyes: 'happy', mouth: 'smile' }); L.gaze = { x: 1, y: -1 }; w.flicker(0.4); snd.sfx('bulb_flicker', { vol: 0.4 }); }, () => { L.gaze = null; L.pose({ body: 'back', eyes: 'closed', mouth: 'grin' }); snd.sfx('tap', { vol: 0.6 }); }, () => { L.pose({ body: 'sit', eyes: 'happy', mouth: 'laugh', wings: 'flap' }); w.dust(20); snd.sfx('wing_flap'); },
     () => { L.pose({ eyes: 'wide', mouth: 'open' }); L.jump(1.3); w.shake(0.35); snd.sfx('flop', { vol: 0.6 }); }, () => { L.pose({ eyes: 'closed', mouth: 'open', ant: 'up' }); snd.hum('sing', { vol: 0.7 }); snd.sfx('fridge', { vol: 0.35 }); }, () => { L.pose({ eyes: 'happy', mouth: 'grin', wings: 'open' }); w.flicker(0.5); for (const b of w.bulbs) if (b.on) b.glow.kick(5); snd.sfx('bulb_on'); }, () => { L.pose({ body: 'lean', eyes: 'happy', mouth: 'smile', ant: 'up' }); L.gaze = { x: 0, y: 0 }; L.blush = 0.5; snd.hum('yes', { vol: 0.6 }); },
   ];
-  L.pose({ body: 'sit', eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'open' }); L.jump(0.8); await write(g.tr(FAKE.title), 620, { big: true, r: -7, gem: 'heart' }); w.burst('star', 700, 420, 18); snd.sfx('bell', { vol: 0.5 }); await wait(700);
+  L.pose({ body: 'sit', eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'open' }); L.jump(0.8); await write(g.tr(FAKE.title), 620, { big: true, r: -7, gem: 'heart' }); pop(590, 590, 11); snd.sfx('bell', { vol: 0.5 }); await wait(700);
   const R = [-3.5, 2, -1.5, 3, -2.5, 1.5, -3, 2.5, -1.5]; for (let i = 0; i < FAKE.lines.length; i++) { acts[i]?.(); const text = g.tr(FAKE.lines[i]); await write(text, 260 + text.length * 14, { r: R[i], ...(i === 1 ? { gem: 'star' as const } : i === 4 ? { gem: 'moth' as const } : i === 8 ? { gem: 'heart' as const } : {}) }); await wait(1430 - 260 - text.length * 14); }
   L.gaze = null; L.pose({ body: 'sit', eyes: 'closed', mouth: 'laugh', ant: 'up', wings: 'open' }); await write(g.tr(FAKE.last), 1150, { r: 1.5 });
   // It breaks off here. Nobody had planned any further.
