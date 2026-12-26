@@ -193,22 +193,38 @@ def leather(n, r, rate, amp, tone=1.0):
     return norm(y) * np.broadcast_to(amp, n)
 
 
-def smack(r, size=1.0):
-    """Lips on something smooth: a small tick when they meet, a bright squeak of air while they hold, and a pop when they let go."""
-    n = N(.17)
+def wet_rush(m, r, hold, rate, q, size=1.0, dry=.35):
+    """Many tiny clicks, faster and faster, through five narrow bands from 1.4 to 8 kHz. Lips letting go of glass, and also a shutter."""
+    t = T(m)
+    u = np.clip(t / hold, 0, 1)
+    ph = np.cumsum(rate[0] + (rate[1] - rate[0]) * u * (1 + .15 * drift(m, r, 90, 1))) / SR
+    p = (np.diff(np.floor(ph), prepend=0) > 0) * r.uniform(.35, 1, m)
+    ex = p * 8 + white(m, r) * dry * (.4 + .6 * np.convolve(p, np.hanning(N(.002)), 'same'))
+    y = sum(5 * g * svf(ex, f * size * (1 + .18 * u), q, 'band') for f, g in ((1450, .8), (2500, 1), (3700, 1), (5400, .9), (8200, .75))) + .5 * hp(ex, 1500)
+    e = np.clip(t / .004, 0, 1) * (.45 + .55 * u ** .7) * np.clip((hold + .012 - t) / .012, 0, 1) ** 1.5
+    return norm(y * e)
+
+
+def smack(r, size=1.0, hold=.045):
+    """A kiss on something smooth: a small tick when the lips arrive, then they let go in a wet little rush. (The old one, with a pop, sounded like a cork.)"""
+    n = N(.018 + hold + .03)
     y = np.zeros(n)
-    k = norm(burst(.02, r, [-50, -40, -26, -12, -4, 0, -4, -12], [9, 9, 8, 6, 4, 3, 2.5, 2], rise=.00008))
-    y[:len(k)] += k * .30
-    a, b = N(.020), N(.078)
-    m = b - a
-    ph = np.cumsum(curve([(0, 230), (.040, 360), (.058, 620)], m) * (1 + .10 * drift(m, r, 90, 1))) / SR           # wet little pulses, faster and faster
-    p = (np.diff(np.floor(ph), prepend=0) > 0) * r.uniform(.5, 1, m)
-    s = norm(resonate(p, np.array([1350, 2350, 3500, 5200, 7800]) * size, [.0035, .003, .0022, .0016, .0012], [.8, 1, .9, .7, .5]))
-    h = norm(svf(white(m, r), curve([(0, 2300), (.058, 5600)], m) * size, 1.1, 'band') + .5 * svf(white(m, r), 8200, .9, 'band'))
-    y[a:b] += (s + .7 * h) * curve([(0, 0), (.022, .28), (.048, .55), (.056, .75), (.058, 0)], m, .0015)
-    q = N(.09)
-    pop = modes(q, np.array([610, 1240, 1990]) * size, [.032, .017, .010], [1, .55, .25], glide=.62 + .75 * (1 - np.exp(-T(q) / .011)))
-    y[b:b + q] += norm(pop) * .9 + norm(burst(.09, r, [-40, -30, -16, -7, -1, 0, -2, -7], [14, 14, 13, 11, 8, 6, 5, 4], rise=.00015)) * .55
+    k = norm(burst(.02, r, [-50, -40, -28, -14, -5, -1, 0, -3], [7, 7, 6, 5, 3.5, 2.5, 2, 1.6], rise=.00006))
+    y[:len(k)] += k * .15
+    m = N(hold + .012)
+    y[N(.018):N(.018) + m] += wet_rush(m, r, hold, (500, 1400), 9, 1.12 * size)
+    return norm(y)
+
+
+def shutter(r, size=1.0):
+    """A cheap camera: the button gives, the curtain runs, the little plastic box is hollow."""
+    n = N(.16)
+    y = np.zeros(n)
+    k = norm(burst(.02, r, [-50, -40, -28, -14, -5, -1, 0, -3], [7, 7, 6, 5, 3.5, 2.5, 2, 1.6], rise=.00006))
+    y[:len(k)] += k * .5
+    m = N(.048)
+    y[N(.018):N(.018) + m] += wet_rush(m, r, .036, (400, 1100), 5, size)
+    y += .30 * norm(resonate(tap(.0004, n) + .8 * np.roll(tap(.0004, n), N(.052)), np.array([420, 760, 1180, 1930]) * size, [.035, .028, .02, .012], [.7, 1, .8, .5]))
     return norm(y)
 
 

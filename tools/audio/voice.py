@@ -17,13 +17,10 @@ from numba import njit
 from scipy import signal
 from scipy.interpolate import PchipInterpolator
 
-from sfx_core import SR, MAINS, N, T, colour, curve, db, drift, fades, hook, hp, hz, lag, lp, lufs, master, peak, rng, room, save, shelf, stereo, svf, tail_cut, true_peak, white
+from sfx_core import SR, MAINS, N, T, colour, curve, db, drift, fades, hook, hp, hz, lag, lp, lufs, master, peak, rms, rng, room, save, shelf, stereo, svf, tail_cut, true_peak, white
 
 REF = 220.0          # A3: everything in semitones is counted from here
 OS = 4               # oversampling of the glottis
-# how restless flesh is: factors on jitter and shimmer, flutter of the pitch (semitones, at 11 and 38 Hz), of the loudness (dB), of the
-# pressing of the vocal folds (Rd), of tongue, throat and nose (share of their way), and air added to the voice (dB)
-ALIVE = dict(jit=1.0, shim=1.0, flutter=.018, fast=0.0, level=.10, press=.05, press2=0.0, posture=0.0, air=0.0)
 
 # ---------------------------------------------------------------- glottis
 RD = np.arange(0.4, 3.61, 0.05)
@@ -257,6 +254,21 @@ def _through(parts, post):
     return out[:n]
 
 
+# ---------------------------------------------------------------- sudden air
+def gasp(sec, r, throat=(560, 680, 520)):
+    """Air torn inwards. The throat is wide open and stiff for a moment, so it rings: thin lines in the hiss near 600, 1700, 3000 and 4100 Hz.
+    (With soft, wide formants it is only noise. That was measured on real gasps.)"""
+    k = N(sec + .10)
+    t = T(k)
+    e = np.clip(t / .028, 0, 1) ** .8 * 10 ** (-2.2 * np.clip((t - (sec - .05)) / .15, 0, 1)) * np.clip((sec + .10 - t) / .02, 0, 1)
+    f = curve([(0, throat[0]), (sec * .45, throat[1]), (sec, throat[2]), (sec + .10, throat[2] * .95)], k, min(.02, sec / 4)) * (1 + .02 * drift(k, r, 14, 1))
+    y = .33 * colour(k, r, [(150, -30), (400, -8), (900, -2), (2500, 0), (5000, 0), (9000, -5), (14000, -16)])
+    for at, q, g in ((f, 22, 1.0), (1720 + 1.1 * (f - 600), 14, .55), (2950 + .6 * (f - 600), 16, .38), (4100 + 0 * f, 12, .5), (5600 + 0 * f, 8, .45)):
+        b = svf(white(k, r), at, q, 'band')
+        y += g * b / rms(b)
+    return y * e * (1 + .08 * drift(k, r, 30, 1)) / rms(y) * .36
+
+
 # ---------------------------------------------------------------- one hum
 @dataclass
 class Hum:
@@ -285,9 +297,7 @@ def pitch_curve(h, n, r, lead):
     p = np.array(h.st, dtype=float)
     c = PchipInterpolator(p[:, 0], p[:, 1])(np.clip(t, p[0, 0], p[-1, 0])) if len(p) > 1 else np.full(n, p[0, 1])
     c = lag(c, h.round)
-    c = c + drift(n, r, 3.0, h.drift / 100) + drift(n, r, 11.0, ALIVE['flutter'])
-    if ALIVE['fast']:
-        c = c + drift(n, r, 38.0, ALIVE['fast'])
+    c = c + drift(n, r, 3.0, h.drift / 100) + drift(n, r, 11.0, 0.018)
     at, depth, rate = h.vib
     if depth:
         k = np.clip((t - at) / 0.28, 0, 1)
@@ -314,7 +324,7 @@ def sing(h, r, bright=0.0):
     fry = np.clip(_pts(h.fry, n, lead, 0.03), 0, 1)
     f0 = f0 * (1 - fry) + fry * np.minimum(f0, 78 + 9 * drift(n, r, 6, 1.0))
     a = _pts(h.amp, n, lead, 0.016)
-    a = a + drift(n, r, 2.6, 0.7) + drift(n, r, 14, ALIVE['level']) + h._vib * 0.018
+    a = a + drift(n, r, 2.6, 0.7) + drift(n, r, 14, 0.10) + h._vib * 0.018
     t = T(n) - lead
     g = db(a)
     g = np.where((t < h.amp[0][0]) | (t > last), 0.0, g)
@@ -322,19 +332,19 @@ def sing(h, r, bright=0.0):
         shut = np.clip(np.minimum((t - at) / 0.010 + 1, (at + ln - t) / 0.014 + 1), 0, 1)
         g = g * (1 - (0.5 - 0.5 * np.cos(np.pi * shut)))
     g = lag(g, 0.008)
-    rd = _pts(h.rd, n, lead, 0.03) + ALIVE['press'] * drift(n, r, 3, 1.0) + (ALIVE['press2'] * drift(n, r, 13, 1.0) if ALIVE['press2'] else 0)
+    rd = _pts(h.rd, n, lead, 0.03) + 0.05 * drift(n, r, 3, 1.0)
     # glottis at four times the rate, then down again
     m = n * OS
     up = lambda x: np.interp(np.arange(m) / OS, np.arange(n), x)
     cyc = int(n / SR * 900) + 50
     on = (g > 1e-4)
     f0v = np.where(on, f0, 0)
-    e, fl = _glottis(up(f0v), up(g), np.clip(up(rd), 0.5, 3.5), up(ALIVE['jit'] * h.jit * (1 + 1.5 * fry)), up(ALIVE['shim'] * h.shim * (1 + 2 * fry)), up(fry), lf(), RD[0], RD[1] - RD[0], np.clip(r.standard_normal(cyc), -2.5, 2.5), np.clip(r.standard_normal(cyc), -2.5, 2.5), r.standard_normal(cyc), float(SR * OS))
+    e, fl = _glottis(up(f0v), up(g), np.clip(up(rd), 0.5, 3.5), up(h.jit * (1 + 1.5 * fry)), up(h.shim * (1 + 2 * fry)), up(fry), lf(), RD[0], RD[1] - RD[0], np.clip(r.standard_normal(cyc), -2.5, 2.5), np.clip(r.standard_normal(cyc), -2.5, 2.5), r.standard_normal(cyc), float(SR * OS))
     e = signal.resample_poly(e, 1, OS)[:n]
     fl = np.clip(signal.resample_poly(fl, 1, OS)[:n], 0, 1.2)
     # air rides on the open glottis
     air = colour(n, r, [(100, -26), (300, -12), (900, -2), (2500, 0), (5000, -3), (9000, -10), (14000, -22)])
-    asp = db(_pts(h.asp, n, lead, 0.02) + ALIVE['air']) * g * (0.25 + 0.95 * fl) * air * 1.6
+    asp = db(_pts(h.asp, n, lead, 0.02)) * g * (0.25 + 0.95 * fl) * air * 1.6
     # little throat clicks at glottal stops
     for at, ln, cl in h.stops:
         if cl > -60:
@@ -342,7 +352,7 @@ def sing(h, r, bright=0.0):
             k = N(0.004)
             e[i:i + k] += -np.hanning(2 * k)[k:][:len(e[i:i + k])] * db(cl) * 0.6
     # breath through the nose
-    puff = np.zeros(n)
+    puff, burst = np.zeros(n), np.zeros(n)
     for at, ln, lv, way in h.breath:
         i = N(at + lead) if at + lead > 0 else 0
         k = min(N(ln), n - i)
@@ -352,9 +362,9 @@ def sing(h, r, bright=0.0):
             c = colour(k, r, [(100, -14), (260, -3), (520, 0), (900, -3), (1500, -2), (2600, -6), (4200, -11), (7000, -20), (12000, -34)])
             c = c * .75 + svf(c, 700 + 1100 * env, 1.6, 'band') * 1.1
         elif way == 'gasp':
-            env = np.where(u < .84, .05 + .95 * (u / .84) ** 1.5, np.cos(np.pi / 2 * np.clip((u - .84) / .16, 0, 1)))
-            c = colour(k, r, [(100, -20), (260, -6), (520, 0), (900, -4), (1500, -1), (2600, -4), (4200, -9), (7000, -16), (12000, -30)])
-            c = c * .6 + svf(c, 800 + 1500 * env, 2.2, 'band') * 1.3
+            x = db(lv) * gasp(ln, r)
+            burst[i:i + len(x)] += x[:n - i]
+            continue
         else:
             env = np.minimum(u / 0.10, 1) * (1 - u) ** 1.7
             c = colour(k, r, [(100, -8), (300, 0), (900, -2), (1800, -4), (4000, -11), (7000, -19), (12000, -28)])
@@ -362,11 +372,10 @@ def sing(h, r, bright=0.0):
     hop = 176
     nf = n // hop + 2
     at = np.minimum(np.arange(nf) * hop, n - 1)
-    wob = lambda w: ALIVE['posture'] * w * (drift(n, r, 3.5, .8) + drift(n, r, 9, .5))[at] if ALIVE['posture'] else 0.0
-    step = lambda p, q, w: np.maximum(np.round((_pts(p, n, lead, 0.04)[at] + wob(w)) * 200 / q) * q / 2, q)
+    step = lambda p, q: np.round(_pts(p, n, lead, 0.04)[at] * 200 / q) * q / 2
     hi = np.clip(1 - 0.0035 * (np.convolve(st, np.ones(441) / 441, 'same')[at] - 2), 0.93, 1.05) * 92.5      # the larynx climbs with the pitch
-    post = np.stack([step(h.tongue, 4, .35), step(h.throat, 5, .22), step(h.nostril, 4, .12), step(h.palate, 5, .30), np.round(hi * 4) / 4], axis=1)
-    y = _through([(e + asp, 0), (puff, 1)], post)
+    post = np.stack([step(h.tongue, 4), step(h.throat, 5), step(h.nostril, 4), step(h.palate, 5), np.round(hi * 4) / 4], axis=1)
+    y = _through([(e + asp, 0), (puff, 1)], post) + burst
     y = hp(y, 90)
     y = peak(y, 1010, -4.0, 1.1)                              # less honk
     y = shelf(lp(y, 9500, 1), 4300, -5.0)                     # skin and distance
@@ -383,7 +392,7 @@ TEST = {
 
 
 # ---------------------------------------------------------------- drawing gestures
-ONSET = {'soft': (.060, 2.1, -30), 'h': (.034, 1.9, -26), 'firm': (.020, 1.2, -40), 'stop': (.009, .95, -42)}     # rise time, Rd, air
+ONSET = {'soft': (.060, 2.1, -30), 'h': (.034, 1.9, -26), 'v': (.045, 2.4, -13), 'firm': (.020, 1.2, -40), 'stop': (.009, .95, -42)}     # rise time, Rd, air
 ENDING = {'fade': (.120, 2.3), 'open': (.065, 1.9), 'cut': (.018, 1.2), 'puff': (.040, 1.8), 'hang': (.200, 2.1)}
 
 
@@ -405,15 +414,16 @@ def phrase(*syls, rd=1.1, air=-42, swell=(.45, 3.0, 2.2), **kw):
             rdc[-1:] = []
             amp += [(t + .03, lv - .5)]
         else:
-            amp += [(t, -56), (t + up * .45, lv - 9), (t + up, lv - swell[2])]
+            amp += [(t, lv - 16 if on == 'v' else -56), (t + up * .45, lv - 9), (t + up, lv - swell[2])]
         rdc += [(t, r0), (t + max(up * 1.6, .05), rd)]
         asp += [(t, a0), (t + max(up * 1.6, .05), air)]
         top = min(max(t + d * swell[0], t + up + .008), t + d - dn - .004)
-        amp += [(max(top, t + up + .006), lv), (max(t + d - dn, t + up + .012), lv - swell[1]), (t + d - dn * .35, lv - 13), (t + d, -56)]
-        rdc += [(t + d - dn, rd + .05), (t + d, r1)]
-        asp += [(t + d - dn, air), (t + d, max(air, -30))]
-        if on == 'h':
-            br.append((t - .062, .095, lv - 25, 'out'))
+        on_ = i + 1 < len(syls) and syls[i + 1][4] == 'v'       # the next one starts with a voiced h: the voice opens but does not stop
+        amp += [(max(top, t + up + .006), lv), (max(t + d - dn, t + up + .012), lv - swell[1]), (t + d - dn * .35, lv - (10 if on_ else 13)), (t + d, lv - 17 if on_ else -56)]
+        rdc += [(t + d - dn, rd + .05), (t + d, 2.4 if on_ else r1)]
+        asp += [(t + d - dn, air), (t + d, -13 if on_ else max(air, -30))]
+        if on in 'hv':
+            br.append((t - .062, .095, lv - (25 if on == 'h' else 28), 'out'))
         if on == 'stop':
             stops.append((t - .012, .012, lv - 22))
         if off == 'puff':
@@ -453,16 +463,16 @@ def moods():
     return {
         # up, and pleased about it
         'happy': [
-            P((0, .13, [(0, 1.5), (1, 3)], -4, 'soft', 'open'), (.15, .40, [(0, 5), (.25, 9.6), (.6, 9), (1, 7.6)], 0, 'h', 'fade'), rd=.98),
+            P((0, .13, [(0, .5), (1, 2)], -4, 'soft', 'open'), (.165, .40, [(0, 4), (.25, 8), (.6, 7.4), (1, 5.4)], 0, 'v', 'fade'), rd=1.0),
             P((0, .64, [(0, .5), (.14, 2.2), (.42, 9.4), (.62, 8.6), (1, 4.8)], 0, 'soft', 'fade'), rd=1.0, vib=(.34, 26, 6.1)),
-            P((0, .12, [(0, 2), (.6, 3.3), (1, 3)], -3, 'firm', 'open'), (.145, .12, [(0, 5.4), (.6, 7.3), (1, 7)], -2, 'soft', 'open'), (.29, .36, [(0, 8), (.3, 10.4), (.7, 10), (1, 8.4)], 0, 'soft', 'fade'), rd=1.0),
+            P((0, .13, [(0, 0), (.6, 1.3), (1, 1)], -3, 'firm', 'open'), (.165, .13, [(0, 3), (.6, 4.9), (1, 4.6)], -2, 'v', 'open'), (.33, .38, [(0, 5.4), (.3, 8), (.7, 7.4), (1, 5)], 0, 'v', 'fade'), rd=1.02),
             P((0, .92, [(0, 1.4), (.1, 3), (.34, 3.2), (.5, 7.2), (.82, 7), (1, 8.6)], 0, 'soft', 'fade'), rd=1.08, vib=(.52, 30, 5.7), tongue=[(0, .3), (.4, .05), (.9, .2)]),
         ],
         # a question rises
         'curious': [
             P((0, .40, [(0, -.6), (.28, -1.8), (.45, -1), (.72, 7.4), (.9, 10.6), (1, 11)], 0, 'h', 'open'), rd=1.05, swell=(.62, 5, 3)),
             P((0, .62, [(0, .4), (.32, -1), (.52, -1.4), (.76, 6.6), (.92, 10), (1, 10.4)], 0, 'soft', 'open'), rd=1.08, swell=(.7, 4.5, 2), tongue=[(0, .1), (.35, .1), (.6, .5)]),
-            P((0, .13, [(0, 2), (1, .6)], -5, 'soft', 'open'), (.20, .42, [(0, -1), (.28, -1.6), (.62, 5.4), (.86, 10), (1, 10.6)], 0, 'h', 'open'), rd=1.05, swell=(.6, 4.5, 2.5)),
+            P((0, .13, [(0, 1.4), (1, 0)], -5, 'soft', 'open'), (.19, .42, [(0, -1.4), (.28, -2), (.62, 4.6), (.86, 9), (1, 9.6)], 0, 'v', 'open'), rd=1.05, swell=(.6, 4.5, 2.5)),
             P((0, .90, [(0, 2.4), (.28, -1.4), (.5, -2.2), (.72, 3), (.9, 8.6), (1, 9)], 0, 'soft', 'open'), rd=1.12, swell=(.7, 4, 3), breath=[(-.30, .26, -25, 'in')], tongue=[(0, 0), (.4, .7), (.9, .1)]),
         ],
         # slides down and ends in a creak
@@ -474,21 +484,21 @@ def moods():
         ],
         # a chain of short pulses through the nose
         'giggle': [
-            P(*[(t, d, [(0, p - 1), (.35, p + .8), (1, p - 2)], g, 'h', 'open') for t, d, p, g in ((0, .085, 8.6, -2), (.142, .085, 7.9, 0), (.281, .08, 6.2, -2), (.43, .10, 4.2, -5))], rd=1.35, air=-34),
-            P(*[(t, d, [(0, p - 1.5), (.4, p + .6), (1, p - 2)], g, 'h', 'open') for t, d, p, g in ((0, .09, 4.8, -4), (.165, .10, 9.4, 0), (.335, .13, 6.6, -3))], rd=1.3, air=-34),
-            P(*[(t, d, [(0, p - .8), (.35, p + .7), (1, p - 1.8)], g, 'h', 'open') for t, d, p, g in ((0, .07, 9.8, -4), (.118, .07, 10.2, -1), (.236, .07, 8.8, 0), (.36, .07, 7.0, -3), (.495, .09, 4.6, -7))], rd=1.4, air=-33, breath=[(.60, .24, -23, 'in')]),
-            P((.13, .075, [(0, 7), (.4, 8.6), (1, 6)], -3, 'h', 'open'), (.255, .075, [(0, 6.6), (.4, 8), (1, 5.4)], -2, 'h', 'open'), (.405, .075, [(0, 5), (.4, 6.4), (1, 4)], -5, 'h', 'open'), (.60, .20, [(0, 4), (.4, 7), (1, 11.5)], -1, 'h', 'open'), rd=1.3, air=-34, breath=[(0, .11, -12, 'out')]),
+            P(*[(t, d, [(0, p - 1), (.35, p + .8), (1, p - 2)], g, o, 'open') for t, d, p, g, o in ((0, .095, 7.0, -2, 'h'), (.150, .095, 6.3, 0, 'v'), (.300, .09, 4.8, -2, 'v'), (.455, .12, 2.6, -5, 'v'))], rd=1.35, air=-32),
+            P(*[(t, d, [(0, p - 1.5), (.4, p + .6), (1, p - 2)], g, o, 'open') for t, d, p, g, o in ((0, .10, 3.2, -4, 'h'), (.165, .11, 7.6, 0, 'v'), (.335, .14, 4.8, -3, 'v'))], rd=1.3, air=-32),
+            P(*[(t, d, [(0, p - .8), (.35, p + .7), (1, p - 1.8)], g, o, 'open') for t, d, p, g, o in ((0, .075, 7.6, -4, 'h'), (.125, .075, 8.0, -1, 'v'), (.250, .075, 6.8, 0, 'v'), (.378, .075, 5.2, -3, 'h'), (.515, .10, 3.0, -7, 'h'))], rd=1.4, air=-31, breath=[(.63, .24, -23, 'in')]),
+            P((.13, .08, [(0, 5), (.4, 6.6), (1, 4)], -3, 'h', 'open'), (.260, .08, [(0, 4.6), (.4, 6), (1, 3.4)], -2, 'v', 'open'), (.405, .08, [(0, 3), (.4, 4.4), (1, 2)], -5, 'v', 'open'), (.60, .21, [(0, 2), (.4, 5), (1, 9.5)], -1, 'h', 'open'), rd=1.3, air=-32, breath=[(0, .11, -12, 'out')]),
         ],
         # mostly air
         'gasp': [
-            P((.19, .13, [(0, 5), (.5, 9.6), (1, 10.4)], -12, 'soft', 'cut'), rd=1.7, air=-20, breath=[(-.04, .31, -4, 'gasp')]),
-            P((0, .07, [(0, 4), (1, 8.6)], -7, 'stop', 'open'), (.27, .10, [(0, 8), (1, 10)], -13, 'soft', 'cut'), rd=1.7, air=-22, breath=[(.05, .29, -4, 'gasp')]),
-            P((.30, .11, [(0, 7), (.5, 10.6), (1, 11)], -11, 'soft', 'cut'), rd=1.7, air=-20, breath=[(-.02, .13, -9, 'gasp'), (.13, .26, -3, 'gasp')]),
-            P((.235, .15, [(0, 7.4), (.35, 8), (1, 4)], -8, 'stop', 'open'), rd=1.7, air=-24, breath=[(-.05, .26, -4, 'gasp'), (.36, .24, -20, 'out')]),
+            P((.215, .13, [(0, 4), (.5, 8.6), (1, 9.4)], -11, 'soft', 'cut'), rd=1.7, air=-20, breath=[(0, .19, 0, 'gasp')]),
+            P((0, .060, [(0, 3), (1, 7.6)], -6, 'stop', 'open'), (.31, .10, [(0, 7), (1, 9)], -14, 'soft', 'cut'), rd=1.7, air=-22, breath=[(.075, .22, 0, 'gasp')]),
+            P((.36, .11, [(0, 6), (.5, 9.6), (1, 10)], -12, 'soft', 'cut'), rd=1.7, air=-20, breath=[(0, .085, -6, 'gasp'), (.135, .20, 0, 'gasp')]),
+            P((.29, .17, [(0, 6.4), (.35, 7), (1, 2.6)], -8, 'h', 'open'), rd=1.7, air=-24, breath=[(0, .25, 0, 'gasp'), (.46, .24, -20, 'out')]),
         ],
         # short, falls, ends in a huff
         'sulk': [
-            P((0, .24, [(0, 4.4), (.2, 4.8), (1, -3.4)], 0, 'stop', 'puff'), rd=.92),
+            P((0, .25, [(0, 2.6), (.2, 3), (1, -5)], 0, 'stop', 'puff'), rd=.96),
             P((0, .33, [(0, 1.6), (.35, 1.2), (1, -4.8)], 0, 'stop', 'cut'), rd=.88, tongue=[(0, .5), (.3, .9)]),
             P((0, .11, [(0, 2), (1, .4)], -4, 'stop', 'open'), (.15, .25, [(0, 3.6), (.25, 3.2), (1, -4)], 0, 'stop', 'puff'), rd=.92),
             P((0, .46, [(0, -.6), (.3, -1), (.7, -3.6), (1, -5.4)], 0, 'stop', 'puff'), rd=.9, fry=[(0, 0), (.30, 0), (.40, .6), (.46, .7)], tongue=[(0, .8), (.4, .4)]),
@@ -507,19 +517,19 @@ def moods():
             P((0, .34, [(0, -1.4), (.4, .4), (1, -1.6)], -3, 'soft', 'open'), (.46, .56, [(0, -2.6), (.3, -1.6), (1, -5.4)], -2, 'soft', 'hang'), rd=1.8, air=-27, throat=[(0, 1.3)]),
             P((.40, .62, [(0, -4), (.35, -2.4), (.7, -3), (1, -5)], -2, 'soft', 'hang'), rd=1.9, air=-25, breath=[(-.05, .42, -17, 'in'), (.92, .40, -21, 'out')]),
         ],
-        # mm-hm: low, high, a little air between
+        # mm-hm: low, high, and the voice opens in between without stopping
         'yes': [
-            P((0, .17, [(0, 0), (.4, -.6), (1, -1.4)], -3, 'soft', 'open'), (.235, .27, [(0, 3), (.3, 5.8), (.7, 6), (1, 5.2)], 0, 'h', 'open'), rd=1.02),
-            P((0, .12, [(0, 2.4), (1, 1.4)], -3, 'firm', 'open'), (.175, .20, [(0, 5), (.4, 8.2), (1, 7.4)], 0, 'h', 'open'), rd=.98),
-            P((0, .23, [(0, -1), (.4, -2), (1, -2.4)], -3, 'soft', 'open'), (.305, .38, [(0, .6), (.35, 4.6), (.7, 5.2), (1, 6.4)], 0, 'h', 'fade'), rd=1.1, tongue=[(0, .3), (.5, .05)]),
-            P((0, .13, [(0, 3), (1, 3.4)], -4, 'firm', 'open'), (.19, .25, [(0, 7.4), (.25, 9.4), (1, 4.4)], 0, 'h', 'open'), rd=.95),
+            P((0, .17, [(0, 0), (.4, -.6), (1, -1.4)], -3, 'soft', 'open'), (.225, .28, [(0, 1.6), (.3, 4.4), (.7, 4.8), (1, 4)], 0, 'v', 'open'), rd=1.05),
+            P((0, .12, [(0, 1.4), (1, .4)], -3, 'firm', 'open'), (.165, .21, [(0, 3), (.4, 6.2), (1, 5.4)], 0, 'v', 'open'), rd=1.0),
+            P((0, .23, [(0, -1.4), (.4, -2.4), (1, -2.8)], -3, 'soft', 'open'), (.295, .36, [(0, -.4), (.35, 3.4), (.7, 4.4), (1, 6)], 0, 'v', 'open'), rd=1.12, tongue=[(0, .3), (.5, .05)]),
+            P((0, .13, [(0, 1.6), (1, 2)], -4, 'firm', 'open'), (.18, .27, [(0, 5), (.25, 7.2), (1, 1.6)], 0, 'v', 'open'), rd=.98),
         ],
         # mm-mm: high, low, the throat shuts between
         'no': [
-            P((0, .15, [(0, 6.4), (.5, 6.8), (1, 5.6)], -1, 'stop', 'cut'), (.215, .26, [(0, 2.2), (.4, 1.6), (1, -.6)], 0, 'stop', 'open'), rd=.95),
-            P((0, .18, [(0, 3.4), (.5, 4), (1, 3)], -1, 'stop', 'cut'), (.255, .33, [(0, -.6), (.4, -1), (1, -2.6)], 0, 'stop', 'open'), rd=.95, tongue=[(0, .4), (.5, .1)]),
-            P((0, .14, [(0, 4.6), (1, 4.4)], -2, 'stop', 'cut'), (.195, .14, [(0, 1.4), (1, 1)], -2, 'stop', 'cut'), (.39, .30, [(0, 4), (.3, 5), (1, 2.6)], 0, 'stop', 'open'), rd=.98),
-            P((0, .11, [(0, 8), (1, 7)], -1, 'stop', 'cut'), (.165, .24, [(0, 3.6), (.3, 3), (1, -1.4)], 0, 'stop', 'puff'), rd=.92),
+            P((0, .15, [(0, 4.6), (.5, 5), (1, 3.8)], -1, 'firm', 'cut'), (.205, .28, [(0, .8), (.4, 0), (1, -2.4)], 0, 'stop', 'fade'), rd=1.02),
+            P((0, .19, [(0, 2.2), (.5, 2.8), (1, 1.4)], -1, 'soft', 'cut'), (.255, .34, [(0, -1.4), (.4, -2), (1, -4)], 0, 'stop', 'fade'), rd=1.0, tongue=[(0, .4), (.5, .1)]),
+            P((0, .13, [(0, 3), (1, 2.6)], -2, 'firm', 'cut'), (.185, .13, [(0, 0), (1, -.6)], -2, 'stop', 'cut'), (.37, .32, [(0, 2.4), (.3, 3), (1, -.6)], 0, 'stop', 'fade'), rd=1.02),
+            P((0, .11, [(0, 6), (1, 5)], -1, 'firm', 'cut'), (.165, .24, [(0, 2), (.3, 1.4), (1, -3)], 0, 'stop', 'puff'), rd=.96),
         ],
         # thinking: level, long, undecided
         'hmm': [
@@ -541,15 +551,15 @@ def moods():
         ],
         # mhk! Her chest jumps, the throat shuts on it, and she hopes nobody heard (the game asks for this one when a dead bulb comes back)
         'hiccup': [
-            P((0, .085, [(0, 1), (.45, 9), (1, 14.5)], 0, 'stop', 'cut'), (.33, .19, [(0, 4), (.3, 5.4), (1, 2.6)], -8, 'h', 'open'), rd=.95, round=.012, breath=[(-.035, .060, -11, 'gasp')]),
-            P((0, .070, [(0, 3), (.5, 11), (1, 16)], 0, 'stop', 'cut'), rd=.92, round=.010, breath=[(-.030, .055, -9, 'gasp'), (.20, .20, -24, 'out')]),
-            P((0, .075, [(0, 2), (.5, 9.6), (1, 14)], -1, 'stop', 'cut'), (.30, .060, [(0, 3), (.5, 9), (1, 12)], -5, 'stop', 'cut'), rd=.95, round=.011, breath=[(-.032, .055, -11, 'gasp'), (.270, .050, -15, 'gasp')]),
+            P((0, .085, [(0, 1), (.45, 9), (1, 14.5)], 0, 'stop', 'cut'), (.33, .19, [(0, 4), (.3, 5.4), (1, 2.6)], -8, 'h', 'open'), rd=.95, round=.012, breath=[(-.035, .060, -18, 'gasp')]),
+            P((0, .070, [(0, 3), (.5, 11), (1, 16)], 0, 'stop', 'cut'), rd=.92, round=.010, breath=[(-.030, .055, -16, 'gasp'), (.20, .20, -24, 'out')]),
+            P((0, .075, [(0, 2), (.5, 9.6), (1, 14)], -1, 'stop', 'cut'), (.30, .060, [(0, 3), (.5, 9), (1, 12)], -5, 'stop', 'cut'), rd=.95, round=.011, breath=[(-.032, .055, -18, 'gasp'), (.270, .050, -22, 'gasp')]),
         ],
         # a rising turn with the nose in the air
         'proud': [
             P((0, .80, [(0, 1.6), (.08, 3), (.2, 5), (.3, 3.1), (.4, 2), (.55, 7.6), (.85, 7.1), (1, 7.4)], 0, 'firm', 'fade'), rd=.95, vib=(.42, 34, 5.9), round=.024, nostril=[(0, .7), (.4, .9)]),
-            P((0, .16, [(0, -.8), (.5, 0), (1, 0)], -4, 'firm', 'open'), (.18, .16, [(0, 3), (.5, 4), (1, 4)], -2, 'soft', 'open'), (.36, .62, [(0, 5.4), (.18, 7.4), (.7, 7), (1, 8.4)], 0, 'soft', 'fade'), rd=.95, vib=(.52, 36, 5.8), round=.026, nostril=[(0, .7), (.5, .95)]),
-            P((0, .64, [(0, 4), (.1, 5), (.24, 7.2), (.36, 5), (.6, 10.4), (.85, 10), (1, 9.4)], 0, 'firm', 'fade'), rd=.92, vib=(.38, 28, 6.2), round=.022, nostril=[(0, .8), (.4, .95)]),
+            P((0, .17, [(0, -1.6), (.5, -.4), (1, .8)], -4, 'firm', 'open'), (.17, .80, [(0, 1), (.12, 3), (.24, 2.6), (.45, 6.2), (.8, 5.6), (1, 6.6)], 0, 'soft', 'fade'), rd=.98, vib=(.58, 30, 5.8), round=.032, nostril=[(0, .7), (.5, .95)]),
+            P((0, .66, [(0, 2), (.1, 3), (.24, 5.4), (.36, 3.6), (.6, 8.2), (.85, 7.8), (1, 6.4)], 0, 'firm', 'fade'), rd=.96, vib=(.40, 26, 6.2), round=.030, nostril=[(0, .8), (.4, .95)]),
             P((0, 1.02, [(0, 1), (.08, 2.8), (.32, 3), (.42, 5), (.5, 3), (.56, 2), (.68, 7.4), (.9, 7), (1, 7.2)], 0, 'soft', 'fade'), rd=1.0, vib=(.70, 40, 5.6), round=.026, tongue=[(0, .4), (.6, .05)]),
         ],
     }
@@ -635,8 +645,8 @@ def notes():
     for i, m in enumerate(hook()['scale']['midi'], 1):
         s0 = m - 57
         hi = max(0, s0 - 7) / 7
-        yield f'note_{i}', Hum(st=[(0, s0 - .9), (.045, s0 + .1), (.12, s0), (.30, s0 - .25)], amp=[(0, -30), (.012, -9), (.03, -1.5), (.075, 0), (.15, -5), (.25, -15), (.32, -40)],
-                               rd=[(0, 1.6), (.05, 1.25 + .35 * hi), (.2, 1.6 + .3 * hi), (.32, 2.4)], asp=[(0, -30), (.06, -38), (.3, -28)], drift=5, tongue=[(0, .1 + .05 * i)])
+        yield f'note_{i}', Hum(st=[(0, s0 - 2.0), (.050, s0 - .1), (.10, s0 + .10), (.20, s0 - .1), (.33, s0 - 1.3)], amp=[(0, -36), (.012, -13), (.036, -4), (.078, 0), (.15, -3), (.25, -12), (.33, -40)],
+                               rd=[(0, 2.2), (.055, 1.25 + .35 * hi), (.2, 1.5 + .3 * hi), (.33, 2.5)], asp=[(0, -15), (.05, -34), (.2, -32), (.33, -18)], breath=[(-.020, .060, -24, 'out')], drift=9, tongue=[(0, .1 + .05 * i)])
 
 
 def takes():
@@ -652,23 +662,35 @@ def takes():
     return out
 
 
+# dB on top of the common level. A gasp is all air, and air is loud on a phone. High notes are too.
+TRIM = {'gasp': -3.5, 'note_1': 1.5, 'note_2': 1.2, 'note_3': 1.0, 'note_4': .5, 'note_6': -.8, 'note_7': -1.8, 'note_8': -3.0}
+
+
+def _head(x, at=-38):
+    """A hum that swells in from nothing starts where you begin to hear it."""
+    a = np.abs(x).max(axis=1)
+    return x[max(0, int(np.argmax(a > a.max() * db(at))) - N(.004)):]
+
+
 def finish(y, kind='room'):
     """A little of her room around the voice, then the level. dark: right at your ear."""
     if kind == 'dark':
         x = room(shelf(y, 260, 2.5, high=False), -25, 'dark')
-        return master(x, -7, -20, fin=.02, fout=.08, floor=-58, low=80)
+        return master(_head(x), -7, -20, fin=.008, fout=.08, floor=-58, low=80)
+    y = shelf(y, 330, 2.2, high=False)                         # chest
     if kind == 'note':
-        return master(room(y, -20, 'bedroom'), -9, -21, fin=.002, fout=.03, floor=-52, low=80)
-    return master(room(y, -21, 'bedroom'), -7, -16.5, fin=.003, fout=.03, floor=-56, low=80)
+        return master(_head(room(y, -25, 'bedroom')), -9, -21, fin=.002, fout=.03, floor=-52, low=80)
+    return master(_head(room(y, -23.5, 'bedroom')), -7, -16.5, fin=.003, fout=.03, floor=-56, low=80)
 
 
 def render(names=None):
     done = []
     for k, (h, r, kind) in takes().items():
-        if names and k not in names and k.rsplit('_', 1)[0] not in names:
+        mood = k.rsplit('_', 1)[0]
+        if names and k not in names and mood not in names:
             continue
         y, _ = sing(h, r)
-        done.append(save(finish(y, kind), f'hum/{k}'))
+        done.append(save(finish(y, kind) * db(TRIM.get(k, TRIM.get(mood, 0))), f'hum/{k}'))
     return done
 
 
