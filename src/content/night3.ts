@@ -35,7 +35,7 @@ export const night3: NightScript = {
       ] },
       { t: t('No eating my clothes.', 'No te comas mi ropa.'), do: { flag: 'ruleClothes' }, then: [
         { say: t("That's CLOTHES moths. We don't speak to that side of the family.", 'Esas son las polillas de la ROPA. Con ese lado de la familia no hablamos.') },
-        { tell: t('She says this from between your sweaters.', 'Lo dice desde en medio de tus suéteres.') },
+        { tell: t('She says this from between your sweaters.', 'Lo dice metida entre tus suéteres.') },
       ] },
       { t: t('Come back tomorrow.', 'Vuelve mañana.'), do: { att: 1, flag: 'ruleTomorrow' }, then: [
         { say: t("That isn't a RULE.", 'Eso no es una REGLA.') },
@@ -108,6 +108,17 @@ export const night3: NightScript = {
       { tell: t('You gasp at the socks. You gasp at the four electricians.', 'Te asustas con los calcetines. Te asustas con los cuatro electricistas.') },
       { write: t('i flew past his window this week. no lights.', 'esta semana pasé volando por su ventana. ninguna luz.'), pose: { body: 'sit', eyes: 'away', ant: 'droop', wings: 'calm' } },
       { write: t('he was just sitting there with the radio on. i stayed for a song.', 'estaba sentado nada más, con la radio puesta. me quedé una canción.'), pose: { eyes: 'calm', ant: 'calm' } },
+      { ask: [
+        { t: t('Which song?', '¿Qué canción?'), do: { att: 1 }, then: [
+          { write: t('one with whistling in it. he whistled along. badly.', 'una con silbidos. él también silbaba. mal.'), pose: { eyes: 'closed', ant: 'up' } },
+        ] },
+        { t: t('Did he see you?', '¿Te vio?'), then: [
+          { write: t("he turned it up a little. he didn't say who for.", 'le subió un poquito al volumen. no dijo para quién.'), pose: { eyes: 'away', ant: 'droop' } },
+        ] },
+        { t: t('You put his lights out.', 'Tú le apagaste las luces.'), do: { trust: 1 }, then: [
+          { write: t('i know. i put one back. the fourth electrician says it was him.', 'ya sé. le devolví una. el cuarto electricista dice que fue él.'), pose: { eyes: 'sly', ant: 'flat' } },
+        ] },
+      ] },
     ], else: [
       { pose: { ant: 'left', body: 'lean', eyes: 'closed' }, ms: 700 },
       { tell: t('Her antennae go along your sleeve, down to the cuff. She relaxes.', 'Sus antenas te recorren la manga hasta el puño. Se relaja.') },
@@ -125,7 +136,7 @@ export const night3: NightScript = {
       { say: t('I made you TOAST. Rule three! SLOWLY!', 'Te hice pan TOSTADO. ¡Regla tres! ¡DESPACIO!'), pose: { eyes: 'wide', ant: 'up', body: 'lean' } },
       { ask: [
         { t: t("It's really good.", 'Está muy bueno.'), then: [
-          { say: t('Good once? Or good and then good AGAIN?', '¿Bueno una vez? ¿O bueno y luego bueno OTRA VEZ?'), pose: { eyes: 'happy', ant: 'twitch' } },
+          { say: t('Good like a hug, or good like a DISCOUNT?', '¿Bueno como un abrazo o bueno como un DESCUENTO?'), pose: { eyes: 'happy', ant: 'twitch' } },
         ] },
         { t: t("It's burnt.", 'Está quemado.'), do: { trust: 1 }, then: [
           { say: t('What does burnt taste like? Is it LOUD?', '¿A qué sabe lo quemado? ¿Es RUIDOSO?'), pose: { eyes: 'calm', ant: 'left' } },

@@ -47,6 +47,9 @@ export class Lumi {
   hot = { eyes: 0, antennae: 0, wings: 0, mouth: 0 };
   /** House rules that cover a part of her. */
   costume: 'mask' | 'hat' | 'blanket' | null = null;
+  /** Night 4: she hangs from your ceiling, upside down. */ hang = 0;
+  /** Night 6: the smile came off on the back of her hand. */ handSmile = 0;
+  /** Where her eyes rest when no scene directs them, -1..1. The game lets them follow the pointer. */ follow: { x: number; y: number } | null = null;
   body: Body = 'sit';
   /** Half the width of the fan she holds, so that her hands reach its ends. */
   spread = 90;
@@ -91,7 +94,7 @@ export class Lumi {
   // ---------------------------------------------------------------- time
   update(dt: number): void {
     this.t += dt; const t = this.t; for (const s of [this.bx, this.by, this.bs, this.br, this.hop, this.squash, this.pupil]) s.step(dt);
-    const g = this.gaze; const gx = this.gazeBias ? this.gazeBias[0] : g ? clamp(g.x, -1, 1) : Math.sin(t * 0.37) * 0.12, gy = this.gazeBias ? this.gazeBias[1] : g ? clamp(g.y, -1, 1) : 0.05;
+    const g = this.gaze ?? this.follow; const gx = this.gazeBias ? this.gazeBias[0] : g ? clamp(g.x, -1, 1) : Math.sin(t * 0.37) * 0.12, gy = this.gazeBias ? this.gazeBias[1] : g ? clamp(g.y, -1, 1) : 0.05;
     this.gx = damp(this.gx, gx, 0.045, dt); this.gy = damp(this.gy, gy, 0.045, dt);
     const idle = this.still ? 0 : 1; this.yaw.to = this.gx * 0.75 + idle * Math.sin(t * 0.43) * 0.16; this.pitch.to = this.gy * 0.7 + this.pitchPose + idle * Math.sin(t * 0.61) * 0.1; this.yaw.step(dt); this.pitch.step(dt); this.hr.step(dt);
     this.swing.to = -this.yaw.x * 0.5 - this.bx.v * 0.002; this.swing.step(dt);
@@ -103,6 +106,7 @@ export class Lumi {
     this.blinkT += dt; const b = this.blinkT; this.blink = b < 0.06 ? b / 0.06 : b < 0.1 ? 1 : b < 0.21 ? 1 - (b - 0.1) / 0.11 : 0; if (['closed', 'laugh'].includes(this.eyeName) || this.still) this.blink = 0;
     this.blushNow = damp(this.blushNow, this.blush, 0.12, dt); this.wetNow = damp(this.wetNow, this.wet, 0.2, dt); this.talkNow = damp(this.talkNow, this.talk > 0 ? this.talk * (0.35 + 0.65 * Math.abs(Math.sin(t * 13.5) * Math.sin(t * 5.1 + 1))) : 0, 0.02, dt); this.showNow = damp(this.showNow, this.show, 0.12, dt);
   }
+  private smileTex: Tex | null = null;
   private blinkT = 9;
   shut(): void { this.blinkT = 0; }
   /** The drawn mouth has changed: paint the face again. */
@@ -157,6 +161,9 @@ export class Lumi {
   /** Hands and cuffs, over the cards. dx and dy move them with the fan (master units). */
   front(cam: Mat, lift = [0, 0]): void {
     if (this.hands !== 'cards' || this.showNow < 0.01 || this.body === 'turn') return; const m = this.matrix(cam); const o = { x: 0, y: 0 };
-    ([['handL', -1], ['handR', 1]] as const).forEach(([n, dir], k) => { const p = this.rig[n], dx = dir * (this.spread - 90), dy = lift[k]; this.warp(p.x + p.w / 2, p.y + p.h / 2, o); const sx = o.x - (p.x + p.w / 2), sy = o.y - (p.y + p.h / 2); this.handMesh[k].deform((u, v, q) => { q.x = p.x + u * p.w + dx + sx; q.y = p.y + v * p.h + dy + sy; }); this.g.mesh(this.tex[n], this.handMesh[k], m, this.look()); });
+    ([['handL', -1], ['handR', 1]] as const).forEach(([n, dir], k) => { const p = this.rig[n], dx = dir * (this.spread - 90), dy = lift[k]; this.warp(p.x + p.w / 2, p.y + p.h / 2, o); const sx = o.x - (p.x + p.w / 2), sy = o.y - (p.y + p.h / 2); this.handMesh[k].deform((u, v, q) => { q.x = p.x + u * p.w + dx + sx; q.y = p.y + v * p.h + dy + sy; }); this.g.mesh(this.tex[n], this.handMesh[k], m, this.look()); if (k === 0 && this.handSmile > 0) { const t2 = (this.smileTex ??= this.g.tex(handSmile())); this.g.sprite(t2, mul(m, place(p.x + p.w * 0.5 + dx + sx, p.y + p.h * 0.42 + dy + sy, -0.42, 0.62, 0.62, 100, 50)), { ...this.look(), alpha: this.showNow * this.handSmile }); } });
   }
 }
+
+/** The painted smile after it came off: a little smeared, still smiling. */
+function handSmile(): HTMLCanvasElement { const e = document.createElement('canvas'); e.width = 200; e.height = 100; const c = e.getContext('2d')!; c.scale(2, 2); c.translate(-516, -431); drawMouth(c, { shape: 'smile', talk: 0, seed: 3, smear: 0.3, drawn: [[[541, 445, 2], [551, 456, 4], [566, 460, 5], [583, 455, 4], [595, 441, 2]]] }); return e; }

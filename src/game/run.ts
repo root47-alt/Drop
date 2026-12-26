@@ -94,8 +94,10 @@ function endlessPlan(r: Run, hand: number): HandPlan { const n = r.night; return
 /** Call once when a night begins. Tops the lights up to what the night needs. */
 export function startNight(r: Run): { added: number } {
   r.hand = 0; let added = 0; if (!r.endless) while (lights(r) < Math.min(SOCKETS, MIN_LIGHTS[r.night] + r.retry)) { if (!addBulb(r)) break; added++; }
-  const want = r.night === 1 && !r.endless ? 0 : actingFor(glare(r), hiddenBy(r)); r.acting = want ? [r.practised, ...roll(r, (g) => g.sample(LIVE.filter((p) => p !== r.practised), want - 1))] : []; r.acting = LIVE.filter((p) => r.acting.includes(p) && !hiddenBy(r).includes(p)); return { added };
+  r.acting = rehearsedToday(r, r.night === 1 && !r.endless ? 0 : actingFor(glare(r), hiddenBy(r))); return { added };
 }
+/** Who acts in the first bright hand: the part she trained today, then others by chance. @nolights is always right about this. */
+function rehearsedToday(r: Run, want: number): Part[] { const a = want ? [r.practised, ...roll(r, (g) => g.sample(LIVE.filter((p) => p !== r.practised), want - 1))] : []; return LIVE.filter((p) => a.includes(p) && !hiddenBy(r).includes(p)); }
 export const hiddenBy = (r: Run): Part[] => [...(r.rules.includes('mask') ? ['eyes'] : []), ...(r.rules.includes('hat') ? ['antennae'] : []), ...(r.rules.includes('blanket') ? ['wings'] : [])] as Part[];
 /** Coloured bulbs that burn now: these parts cannot act during the next hand. */
 export const calmedBy = (r: Run): Part[] => r.bulbs.filter((b) => b.on && TINT_OF[b.kind]).map((b) => TINT_OF[b.kind]!);
@@ -107,6 +109,7 @@ export function prepareHand(r: Run, double: boolean): Ready {
   const open = LIVE.filter((p) => !hidden.includes(p) && !calm.includes(p)); // An open book speaks with three voices, so one more of them has to lie.
   const want = Math.min(open.length, plan.act ?? Math.min(2, actingFor(glare(r), hidden) + (r.rules.includes('open') ? 1 : 0)));
   if (plan.act !== undefined) { r.acting = plan.act >= 3 ? [...LIVE] : []; if (r.hand > 0) change = plan.act ? 'more' : 'less'; }
+  else if (r.hand > 0 && !r.endless && WEEK[r.night][r.hand - 1].special === 'candle') { r.acting = rehearsedToday(r, want).filter((p) => open.includes(p)); if (r.acting.length < want) r.acting = LIVE.filter((p) => r.acting.includes(p) || (open.includes(p) && !r.acting.length)).slice(0, want); change = want ? 'more' : 'same'; }
   else if (r.hand > 0 || r.acting.length !== want || r.acting.some((p) => !open.includes(p))) { const x = roll(r, (g) => rehearse(r.acting.filter((p) => open.includes(p)), want, g, [...hidden, ...calm])); r.acting = x.acting; if (r.hand > 0) change = x.change; }
   const late = r.endless || r.night >= 4 || r.again; const practice = plan.special === 'practice', none = practice || plan.special === 'candle' || plan.special === 'quiet';
   const cfg: HandCfg = {
@@ -139,7 +142,7 @@ export function giveTrick(r: Run, id: TrickId | 'any'): TrickId | null {
   const t = id === 'any' ? roll(r, (g) => g.pick(ALL_TRICKS.filter((x) => !r.tricks.includes(x)))) : id; r.tricks.push(t); return t;
 }
 export function reward(r: Run, k: RewardKind): TrickId | null {
-  if (k === 'truth') { meter(r, 'trust', 1); return null; } if (k === 'dust') { r.dust += 3; meter(r, 'wings', -1); return null; }
+  if (k === 'truth') { trusts(r, 1); return null; } if (k === 'dust') { r.dust += 3; meter(r, 'wings', -1); return null; }
   warm(r, 1); if (r.endless || r.night >= 3) return giveTrick(r, 'any'); r.dust++; return null;
 }
 
@@ -148,9 +151,11 @@ const LIMIT = { att: [0, 10], trust: [0, 6], wings: [0, 5] } as const;
 export function meter(r: Run, k: keyof typeof LIMIT, d: number): void { r[k] = Math.max(LIMIT[k][0], Math.min(LIMIT[k][1], r[k] + d)); }
 /** Getting close is slow, pushing away is quicker. Texts give whole numbers, this sets how much they weigh. */
 export const warm = (r: Run, d: number): void => meter(r, 'att', d > 0 ? d * 0.4 : d * 0.7);
+/** Trust is earned in halves and lost whole. */
+export const trusts = (r: Run, d: number): void => meter(r, 'trust', d > 0 ? d * 0.5 : d);
 export interface Applied { trick?: TrickId | null; bulbs: number; dust: number; ending?: EndingId }
 export function apply(r: Run, e: Effects): Applied {
-  const a: Applied = { bulbs: 0, dust: 0 }; if (e.att) warm(r, e.att); if (e.trust) meter(r, 'trust', e.trust); if (e.wings) meter(r, 'wings', e.wings);
+  const a: Applied = { bulbs: 0, dust: 0 }; if (e.att) warm(r, e.att); if (e.trust) trusts(r, e.trust); if (e.wings) meter(r, 'wings', e.wings);
   if (e.dust) { r.dust = Math.max(0, r.dust + e.dust); a.dust = e.dust; } if (e.light) for (let i = 0; i < e.light; i++) if (addBulb(r)) a.bulbs++; else { r.dust++; a.dust++; }
   if (e.no) r.noes += e.no; if (e.flag) r.flags[e.flag] = true; if (e.why) r.why = e.why; if (e.trick) a.trick = giveTrick(r, e.trick); if (e.ending) a.ending = e.ending; return a;
 }
@@ -160,6 +165,7 @@ export function early(r: Run): EndingId | null { return r.wings <= 0 ? 'threadba
 
 // ------------------------------------------------------------------ evening
 export type EveningPlan = 'write' | 'visit' | 'fix';
+/** What an evening is worth. In the game the written scenes carry the effects themselves and only `stayed` is counted here; the simulation uses all of it. */
 export function spendEvening(r: Run, w: EveningPlan): Applied {
   if (w === 'write') { r.stayed++; return apply(r, { att: 2, trick: 'any' }); }
   if (w === 'visit') return apply(r, { att: -1, trust: 1, ...(r.night % 2 ? { dust: 1 } : { trick: 'any' as const }) });

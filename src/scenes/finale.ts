@@ -17,7 +17,7 @@ const alight = (g: Game): number[] => g.world.bulbs.map((b, i) => (b.on ? i : -1
 /** Night 7, two cards left. Every light can be put out, by hand. Takes over until the week is decided. */
 export async function lastCards(g: Game, d: Duel): Promise<boolean> {
   const w = g.world, L = w.lumi, c = lastChoice; let said = 0, nudged = false; const end = (e: EndingId): true => { g.finale = e; g.ui.hush(); d.hud.show(false); return true; };
-  const total = alight(g).length; d.hud.masks(0); d.hud.tricks([], () => false); const first = await play(g, c.offer); if (first) return end(first);
+  const total = alight(g).length; d.hud.masks(0); d.hud.tricks([], () => false); d.setRitual(true); d.say('last', 3); await g.wait(1900); g.ui.hush('speech'); const first = await play(g, c.offer); if (first) return end(first);
 
   /** One bulb goes out. The last one is hard to do. */
   const out = async (i: number): Promise<void> => { putOut(g.run!, i); w.snuff(i, false); g.snd.sfx('bulb_off', { rate: 1 - 0.05 * said }); vibrate(20); g.tuneMusic(0.8); L.jump(0.15); const left = alight(g).length, line = c.bulbs[Math.min(c.bulbs.length - 1, Math.max(0, c.bulbs.length - 1 - left))]; said++; if (line) { g.ui.put('tell', line); g.ui.fadeAfter('tell', 3); } if (left === 0) await nightfall(); };

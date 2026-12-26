@@ -15,7 +15,7 @@ export function humFor(g: Game, p?: Pose, loud = 1): void { const L = g.world.lu
 /** Poses that move her in or out of the room also move the darkness. */
 export async function pose(g: Game, p: Pose, ms = 0): Promise<void> {
   const w = g.world, L = w.lumi, before = L.body; if (p.body) { w.outside = p.body === 'gone'; w.peek = p.body === 'gone' && !!p.eyes && p.eyes !== 'closed'; if (w.black) void lift(g); }
-  L.pose(p); if (p.body === 'gone' && w.peek) L.show = 1; if (p.body === 'sit' && before === 'gone') { L.snapIn(); g.snd.sfx('wing_flap', { vol: 0.7 }); } if (p.wings === 'flap' || p.wings === 'open') g.snd.sfx(p.wings === 'flap' ? 'wing_flap' : 'wing_open', { vol: 0.45 }); else if (p.wings === 'fold') g.snd.sfx('wing_fold', { vol: 0.4 }); if (p.ant === 'twitch') g.snd.sfx('ant_twitch', { vol: 0.5 });
+  L.pose(p); if (p.body === 'gone' && w.peek) L.show = 1; if (p.mouth === 'wobble' && g.run?.night === 3 && !g.run.endless && !g.run.mouth3) L.smear = 0.85; if (p.body === 'sit' && before === 'gone') { L.snapIn(); g.snd.sfx('wing_flap', { vol: 0.7 }); } if (p.wings === 'flap' || p.wings === 'open') g.snd.sfx(p.wings === 'flap' ? 'wing_flap' : 'wing_open', { vol: 0.45 }); else if (p.wings === 'fold') g.snd.sfx('wing_fold', { vol: 0.4 }); if (p.ant === 'twitch') g.snd.sfx('ant_twitch', { vol: 0.5 });
   if (ms) await g.wait(ms);
 }
 export async function lift(g: Game, ms = 900): Promise<void> { const w = g.world; if (!w.black) return; w.black = false; const from = g.gfx.post.fade; await g.dir.tween(ms, (k) => { g.gfx.post.fade = from * (1 - k); }, inOutQuad); }
@@ -26,7 +26,7 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
   switch (f) {
     case 'tap': s.sfx('tap', { pan: -0.1 }); await g.wait(380); return;
     case 'knock': s.sfx('knock'); w.shake(0.12); await g.wait(420); return;
-    case 'thud': s.sfx('thud'); w.shake(0.5); await g.wait(500); return;
+    case 'thud': s.sfx('thud'); if (w.lumi.hang) { w.lumi.hang = 0; w.lumi.pose({ body: 'flop' }); w.lumi.jump(1.2); w.dust(18); } w.shake(0.5); await g.wait(500); return;
     case 'fall': s.sfx('crash'); w.shake(1); await g.wait(700); return;
     case 'fridge': s.sfx('fridge'); flash(0.22, [0.7, 0.85, 1], 1600); await g.wait(400); return;
     case 'flicker': s.sfx('bulb_flicker'); w.flicker(0.7); await g.wait(500); return;
@@ -44,12 +44,12 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'window': s.sfx(w.windowOpen ? 'window_close' : 'window_open'); w.windowOpen = !w.windowOpen; w.shake(0.12); await g.wait(420); return;
     case 'toast': s.sfx('toast'); w.shake(0.1); await g.wait(420); return;
     case 'wind': s.sfx('wind', { vol: 0.8 }); w.lumi.sway(3); w.blow(); await g.wait(420); return;
-    case 'click': s.sfx('lipstick'); await g.wait(320); return;
+    case 'click': s.sfx('lipstick'); if (g.run?.night === 4) w.lumi.drawn = null; await g.wait(320); return;
     case 'near': w.look(0, -72, 1.2); await g.wait(260); return;
     case 'far': w.look(0, 0, 1); await g.wait(260); return;
     case 'black': await toBlack(g, 420); return;
-    case 'light': await lift(g); return;
-    case 'dawn': w.dawn = 1; s.ambience('dawn'); await g.wait(500); return;
+    case 'light': if (g.run?.night === 5 && !g.run.endless && !w.showBulbs) { s.sfx('match'); s.ambience('candle'); w.candle = 1; } await lift(g); return;
+    case 'dawn': w.dawn = 1; if (g.run?.night !== 3) s.ambience('dawn'); await g.wait(500); return;
     case 'shake': w.shake(1); return;
     case 'hum': s.hum(w.lit < 0.35 ? 'sing_dark' : 'sing'); await g.wait(500); return;
     case 'silence': s.music(null, undefined, 0.25); w.lumi.still = true; await g.wait(300); w.lumi.still = false; return;
@@ -69,7 +69,7 @@ export async function play(g: Game, beats: readonly Beat[] | null | undefined, o
   for (let i = 0; i < beats.length; i++) {
     const b = beats[i];
     if ('say' in b) { if (b.pose) void pose(g, b.pose); humFor(g, b.pose); await ui.line('speech', b.say); }
-    else if ('write' in b) { if (b.pose) void pose(g, b.pose); g.snd.sfx(w.candle || w.lit < 0.4 ? 'scratch' : 'pencil', { vol: 0.5 }); await ui.line('writing', b.write); }
+    else if ('write' in b) { if (b.pose) void pose(g, b.pose); g.snd.sfx(w.candle || w.lit < 0.4 ? 'scratch' : 'pencil', { vol: 0.5 }); const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { ui.put('writing', b.write); await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.line('writing', b.write); }
     else if ('paper' in b) { g.snd.sfx('page', { vol: 0.6 }); await ui.line('paper', b.paper); }
     else if ('tell' in b) await ui.line('tell', b.tell);
     else if ('ask' in b) {

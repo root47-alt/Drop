@@ -56,7 +56,7 @@ export class World {
   /** Moves the camera: x, y in stage pixels around the middle, zoom. */
   look(x: number, y: number, z: number, snap = false): void { this.cam.x.to = x * z; this.cam.y.to = y * z; this.cam.z.to = z; if (snap) for (const s of [this.cam.x, this.cam.y, this.cam.z]) s.snap(s.to); }
   shake(k = 1): void { this.quake = Math.min(1.6, this.quake + k); }
-  get lumiCam(): Mat { return mul(this.view(1), place(W / 2, 1045 - 896 * SIZE, 0, SIZE, SIZE, MID.x, 0)); }
+  get lumiCam(): Mat { const m = place(W / 2, 1045 - 896 * SIZE, 0, SIZE, SIZE, MID.x, 0); return mul(this.view(1), this.lumi.hang ? mul(place(W / 2, 470, Math.PI, 1, 1, W / 2, 522), m) : m); }
 
   // ------------------------------------------------------------ lights
   /** Copies the state of the string without any show. */

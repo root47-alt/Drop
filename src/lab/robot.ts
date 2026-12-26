@@ -1,0 +1,64 @@
+import type { TrickId } from '../content/types.ts';
+import { Director } from '../engine/director.ts';
+import type { Game } from '../game.ts';
+import { canFeed, isRisky } from '../game/duel.ts';
+import { blackoutOdds, newBelief } from '../game/infer.ts';
+import { lights, newRun, price } from '../game/run.ts';
+import { beliefs, type Cue } from '../game/reader.ts';
+import { usable } from '../game/tricks.ts';
+import type { Act, Duel, Robot } from '../scenes/duel.ts';
+import type { Option } from '../ui/ui.ts';
+import { week } from '../scenes/week.ts';
+
+/**
+ * Plays the real game without a person: ?robot=notes&weeks=5
+ * It clicks through every scene, plays the cards with the knowledge a person has, and writes down what happened.
+ * Time is not real: the clock is stepped as fast as the scenes can follow, and pictures are only drawn when asked for.
+ */
+export type Skill = 'blind' | 'reason' | 'notes';
+export interface Log { week: number; end: string; nights: number; dark: number; dust: number; att: number; trust: number; wings: number; error?: string }
+export interface Report { logs: Log[]; errors: string[]; choices: Record<string, number>; seconds: number; done: boolean }
+
+export function brain(skill: Skill, rnd: () => number): Robot {
+  const least = (v: number[]): number => { const m = Math.min(...v); const l = v.map((_, i) => i).filter((i) => v[i] <= m + 1e-9); return l[Math.floor(rnd() * l.length)]; };
+  const odds = (d: Duel): number[] => blackoutOdds(skill === 'notes' ? d.belief : newBelief(d.s.cfg.acting.length, d.s.cfg.hidden), d.s);
+  return {
+    point(d): Act {
+      const s = d.s, ids = s.lumi.map((c) => c.id); if (skill === 'blind' || !isRisky(s)) return { take: ids[Math.floor(rnd() * ids.length)] };
+      const ctx = { before: d.before, wool: d.wool, letter: d.letter, lifted: null }; const o = odds(d), sign = s.cfg.lucky ? -1 : 1; const v = o.map((x, i) => (d.peeked(ids[i]) && !s.cfg.lucky ? (s.lumi[i].sym === 'blackout' ? 9 : -1) : x * sign)); const best = Math.min(...v);
+      if (d.torch) return { take: ids[v.indexOf(Math.max(...v))] };
+      if (best > 0.3) for (const t of ['photo', 'sugar', 'flashlight'] as TrickId[]) if (d.g.run!.tricks.includes(t) && usable(s, t, ctx) === 'ok') return { trick: t };
+      if (!d.o.practice && !d.o.candle && !d.o.quiet && d.g.run!.night >= 2 && best > 0.3 && canFeed(s, lights(d.g.run!)) && lights(d.g.run!) > price(s) + 1 && rnd() < 0.6) return { feed: d.g.world.bulbs.findIndex((b) => b.on) };
+      return { take: ids[least(v)] };
+    },
+    lift(d) { const ids = d.s.you.map((c) => c.id), odd = d.s.you.find((c) => c.sym === 'blackout')!.id; if (d.o.practice || rnd() < 0.55) return odd; return rnd() < 0.4 ? ids[Math.floor(rnd() * ids.length)] : -1; },
+    hold(d, asked) { const r = d.g.run!.reader, ids = d.g.world.you, odd = d.s.you.find((c) => c.sym === 'blackout')!.id; const mk = (grip: number): Cue[] => ids.map((id, i) => ({ id, x: ids.length < 2 ? 0.5 : i / (ids.length - 1), lifted: id === d.g.world.liftedYou, grip: id === asked ? grip : 0 })); const at = ids.indexOf(odd); return beliefs(r, mk(1))[at] < beliefs(r, mk(-1))[at]; },
+    honest() { return rnd() < 0.5; },
+  };
+}
+
+/** Which button it presses. Reads the open question and picks, a little at random but not blindly. */
+function chooser(g: Game, rnd: () => number, tally: Record<string, number>, script: number[]): (o: Option[], pick: (i: number) => void) => void {
+  return (opts, pick) => { const open = opts.map((o, i) => (o.off ? -1 : i)).filter((i) => i >= 0); if (!open.length) return; let i = script.length ? script.shift()! : open[Math.floor(rnd() * open.length)]; if (!open.includes(i)) i = open[0]; const label = g.tr(opts[i].t); tally[label] = (tally[label] ?? 0) + 1; void Promise.resolve().then(() => pick(i)); };
+}
+
+const tick = (() => { const c = new MessageChannel(); const q: (() => void)[] = []; c.port1.onmessage = () => q.shift()?.(); return () => new Promise<void>((r) => { q.push(r); c.port2.postMessage(0); }); })();
+
+export async function robot(g: Game, o: { skill: Skill; weeks: number; seed: number; again?: boolean; endless?: boolean; from?: number; script?: number[]; fast?: boolean; limit?: number }): Promise<Report> {
+  let s = (o.seed * 2654435761) >>> 0; const rnd = (): number => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const rep: Report = { logs: [], errors: [], choices: {}, seconds: 0, done: false }; Object.assign(window, { __report: rep }); const t0 = performance.now(); const w = window as unknown as { __error?: string };
+  addEventListener('error', (e) => rep.errors.push(String(e.message))); addEventListener('unhandledrejection', (e) => rep.errors.push(String((e as PromiseRejectionEvent).reason?.stack ?? (e as PromiseRejectionEvent).reason)));
+  g.snd.setMuted(true); g.robot = brain(o.skill, rnd); g.ui.onChoice = chooser(g, rnd, rep.choices, [...(o.script ?? [])]); if (o.fast !== false) { g.paused = true; g.ui.speed = 50; }
+  for (let k = 0; k < o.weeks; k++) {
+    const before = [...g.data.endings]; let dark = 0, over = false; w.__error = undefined; g.data.endings = []; const n0 = g.data.n.dark ?? 0; g.run = newRun(o.seed * 1000 + k, !!o.again, !!o.endless); g.run.night = o.from ?? (o.endless ? 1 : 0); g.finale = null; let nights = 0, last = { dust: 0, att: 0, trust: 0, wings: 0 };
+    g.flow(async (x) => { await week(x); }); const flow = g.dir as Director; let stuck = performance.now(), mark = '';
+    while (!over) {
+      if (o.fast !== false) { g.ui.fast = true; g.step(0.05); await tick(); } else await new Promise((r) => requestAnimationFrame(r)); if (g.dir !== flow) { over = true; break; } if (g.run) { nights = Math.max(nights, g.run.night); last = { dust: g.run.dust, att: Math.round(g.run.att * 10) / 10, trust: g.run.trust, wings: g.run.wings }; }
+      const now = `${g.run?.night}/${g.run?.hand}/${g.data.n.hands}/${Object.values(g.ui.lines).map((l) => l.text).join('|').length}/${Object.keys(rep.choices).length}/${g.world.cards.size}/${g.run?.dust}`; if (now !== mark) { mark = now; stuck = performance.now(); }
+      if (w.__error) { rep.errors.push(`week ${k}: ${w.__error}`); over = true; } if (performance.now() - stuck > (o.limit ?? 6000)) { rep.errors.push(`week ${k}: stuck at night ${g.run?.night} hand ${g.run?.hand} spot "${g.spot}" text "${g.ui.lines.speech.text}" / "${g.ui.lines.tell.text}" / "${g.ui.lines.paper.text}"`); over = true; }
+      if (g.dir !== flow) over = true;
+    }
+    dark = (g.data.n.dark ?? 0) - n0; rep.logs.push({ week: k, end: g.data.endings.at(-1) ?? '?', nights, dark, ...last, ...(w.__error ? { error: w.__error } : {}) }); g.data.endings = [...new Set([...before, ...g.data.endings])]; g.dir.kill();
+  }
+  rep.seconds = (performance.now() - t0) / 1000; rep.done = true; return rep;
+}

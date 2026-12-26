@@ -77,6 +77,17 @@ export const night4: NightScript = {
         { write: t("still holds the cards like a sandwich. it's a better sandwich now.", 'sigue agarrando las cartas como un sándwich. ahora es un sándwich mejor.'), pose: { body: 'sit', eyes: 'calm', ant: 'calm' } },
         { write: t("looks at me before picking one. every time. i've stopped turning round.", 'me mira antes de elegir. siempre. ya no me doy la vuelta.'), pose: { eyes: 'away', ant: 'droop' } },
         { say: t("Don't look at me NOW. I'm reading about you looking.", 'No me mires AHORA. Estoy leyendo cómo me miras.'), pose: { eyes: 'wide', mouth: 'wobble', ant: 'up', wings: 'flap' } },
+        { ask: [
+          { t: t('Read it again.', 'Léelo otra vez.'), do: { att: 1 }, then: [
+            { write: t('looks at me before picking one. every time. this time too.', 'me mira antes de elegir. siempre. esta vez también.'), pose: { eyes: 'calm', mouth: 'flat', ant: 'calm', wings: 'calm' } },
+          ] },
+          { t: t('You look at me too.', 'Tú también me miras.'), do: { trust: 1 }, then: [
+            { say: t("That's RESEARCH. It's only forty SQUARES.", 'Eso es INVESTIGACIÓN. Son apenas cuarenta CUADRITOS.'), pose: { eyes: 'away', mouth: 'pout', ant: 'up', wings: 'fold' } },
+          ] },
+          { t: t('What was behind you?', '¿Qué había detrás de ti?'), then: [
+            { say: t('The FRIDGE. Imagine my evening.', 'El REFRIGERADOR. Imagínate mi noche.'), pose: { eyes: 'cross', mouth: 'flat', ant: 'flat' } },
+          ] },
+        ] },
       ], else: [
         { write: t('holds the cards with both hands, like a sandwich.', 'agarra las cartas con las dos manos, como un sándwich.'), pose: { body: 'sit', eyes: 'calm', ant: 'calm' } },
         { write: t('looks at me before picking one. every time. i turned round to see what was behind me.', 'me mira antes de elegir. siempre. me di la vuelta para ver qué había detrás.'), pose: { eyes: 'away', ant: 'droop' } },
@@ -167,7 +178,7 @@ export const night4: NightScript = {
         { say: t('The SUN will be there. Make it three.', 'Va a estar el SOL. Mejor a las tres.'), pose: { eyes: 'cross', mouth: 'pout', ant: 'flat' } },
       ] },
       { t: t('Three is perfect.', 'A las tres es perfecto.'), then: [
-        { say: t('Three-oh-FOUR. I like to keep people waiting.', 'Tres con CUATRO. Me gusta hacerme esperar.'), pose: { eyes: 'closed', mouth: 'smirk', ant: 'up', wings: 'open' } },
+        { say: t('Three-oh-FOUR. I like to keep people waiting.', 'Tres y CUATRO. Me gusta hacerme esperar.'), pose: { eyes: 'closed', mouth: 'smirk', ant: 'up', wings: 'open' } },
       ] },
       { t: t('No. Go and get some air.', 'No. Sal a tomar un poco de aire.'), do: { no: 1, trust: 1, att: -1 }, then: [
         { say: t('Fine.', 'Está bien.'), pose: { eyes: 'calm', mouth: 'flat', ant: 'droop', wings: 'calm' } },
@@ -216,14 +227,14 @@ export const night4: NightScript = {
     youTook: [
       { say: t("Hold that face. I'm DRAWING it.", 'No muevas la cara. La estoy DIBUJANDO.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'up', body: 'low' } },
       { say: t("'Look sorry.' Oh. I wasn't supposed to read that OUT.", "'Poner cara de pena.' Ay. Eso no se leía en VOZ ALTA."), pose: { eyes: 'wide', mouth: 'grin', ant: 'up', wings: 'flap' } },
-      { say: t("I'm not FLOATING. Your chair got shorter.", 'No estoy FLOTANDO. Se encogió tu silla.'), pose: { eyes: 'closed', mouth: 'smirk', ant: 'up', wings: 'flap' } },
+      { say: t("Your chair got shorter. I haven't MOVED.", 'Se encogió tu silla. Yo no me he MOVIDO.'), pose: { eyes: 'closed', mouth: 'smirk', ant: 'up', wings: 'flap' } },
       { say: t("Was I obvious? I was obvious. I don't CARE.", '¿Se me notó? Se me notó. No me IMPORTA.'), pose: { eyes: 'happy', mouth: 'laugh', ant: 'twitch', wings: 'open' } },
     ],
     youDodged: [
       { say: t("You've ruined a whole METRE of research.", 'Me arruinaste un METRO entero de investigación.'), pose: { eyes: 'wide', mouth: 'flat', ant: 'twitch' } },
       { say: t("I'm crossing out square six. And the DRAWING.", 'Voy a tachar el cuadrito seis. Y el DIBUJO.'), pose: { eyes: 'cross', mouth: 'pout', ant: 'flat', body: 'low' } },
       { say: t('You did that for ATTENTION. It worked.', 'Lo hiciste para llamar la ATENCIÓN. Funcionó.'), pose: { eyes: 'away', mouth: 'pout', ant: 'up' } },
-      { say: t('I hung there for SEVEN hours. For THIS?', 'Estuve SIETE horas colgada. ¿Para ESTO?'), pose: { eyes: 'cross', mouth: 'open', ant: 'droop', wings: 'fold' } },
+      { say: t('SEVEN hours upside down. For THIS?', 'SIETE horas de cabeza. ¿Para ESTO?'), pose: { eyes: 'cross', mouth: 'open', ant: 'droop', wings: 'fold' } },
     ],
     called: [
       { say: t("Stop that. You're making my ELBOWS nervous.", 'Ya basta. Me pones nerviosos los CODOS.'), pose: { eyes: 'away', mouth: 'wobble', ant: 'flat', wings: 'fold' } },
