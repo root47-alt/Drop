@@ -1,0 +1,67 @@
+import { bulbUrl, iconUrl } from '../../art/icons.ts';
+import { items } from '../../content/index.ts';
+import type { RuleId, T } from '../../content/types.ts';
+import { h } from '../../engine/dom.ts';
+import { tr } from '../../engine/i18n.ts';
+import type { Game } from '../../game.ts';
+import { MAX_TRICKS, SOCKETS, type Bulb } from '../../game/run.ts';
+import { P } from '../../ui/strings_phone.ts';
+import { INK, PINK, dot, g as grp, lined, ln, outline, pen, ring, path, sh, sheet, svg, tape, wob, type Sheet } from './draw.ts';
+import { NERVOUS, blotch, box, skin, type Live } from './shell.ts';
+import { pocket } from './things.ts';
+
+/** Beside the phone: what you have, and the one decision of the evening on torn papers. The first tap lifts a paper, the second one means it. */
+export interface Plan { id: string; title: T; /** What you get. */ gain: () => T; /** The small picture in front of it. */ mark?: () => string; /** Why it is something else than usual. */ note?: () => T | null; /** What it does to the two of you. */ why: T; warn?: T | null; draw: string; /** Tape, holes, stains: drawn over the paper in its own size. */ extra?: string; paper: Sheet; at: { x: number; y: number; r: number; w: number; h: number }; /** The drawing sits left or right. */ left?: boolean }
+export class Plans {
+  readonly el = h('div.ph-side'); private bulbs: HTMLElement[] = []; private dust = h('div.ph-dust', null, h('i', { style: { backgroundImage: iconUrl('dust', 140) } }), h('b')); private pockets = h('div.ph-pockets'); private string = h('div.ph-string'); private papers = new Map<string, HTMLElement>(); private armed = ''; private at = 0; private lead = h('div.ph-lead'); chosen = ''; private time = 0;
+    /** Sockets that you have filled since last night, and what was in them before. They light up one after the other. */
+  private held = new Map<number, Bulb | undefined>(); private due = 1.15;
+  constructor(readonly g: Game, live: Live, readonly plans: Plan[], lead: () => string[], rules: readonly RuleId[] = [], filled: readonly (Bulb | undefined | null)[] = []) {
+    // Before the second evening there are no tricks, so there is nothing to ask about yet.
+    const r = g.run!; if (r.night < 2 && !r.tricks.length && !r.endless && !r.again) this.el.classList.add('bare');
+    this.string.innerHTML = svg(850, 150, cord()); for (let i = 0; i < SOCKETS; i++) { const [x, y] = socket(i), b = h('i.bulb', { style: { left: `${x - 42}px`, top: `${y - 6}px` } }, h('i.glow'), h('i.pic')); if (!i) b.append(h('i.shade', { html: svg(110, 70, SHADE) })); this.bulbs.push(b); this.string.append(b); }
+    filled.forEach((old, i) => { if (old !== null) this.held.set(i, old); }); this.el.append(this.string, this.dust, this.pockets, this.lead); live.do(() => { const [big, small] = lead(); this.lead.replaceChildren(h('b', null, big), ...(small ? [h('small', null, small)] : [])); skin(this.lead, (w, hh) => tape(w, hh, 4, '#ff9cc4')); }); rules.forEach((id, i) => this.rule(id, i, live)); for (const p of plans) this.paper(p, live); this.refresh(true);
+  }
+  /** Insomnia: what already hangs on the wall, so that you know what you are buying for. */
+  private rule(id: RuleId, i: number, live: Live): void { const b = h('div.ph-rule', { style: { left: `${20 + (i % 2) * 404 + 8 * wob(i, 2)}px`, top: `${236 + (i >> 1) * 236 + 14 * wob(i, 5)}px`, transform: `rotate(${(2.6 * wob(i, 7)).toFixed(1)}deg)` } }, h('i', { style: { backgroundImage: iconUrl(id, 200) } }), h('span')); this.el.append(b); live.do(() => { b.lastElementChild!.textContent = tr(items.rules[id].name); skin(b, (w, hh) => sheet(w, hh, i + 51, { torn: 'b', fill: ['#fff6e4', '#e7dcff', '#fff0bf', '#ffd3e2'][i % 4], ink: 5, amp: 7 }) + grp(tape(120, 40, i + 2, '#dfe5c8', 'bars'), `translate(${w / 2 - 60} -14) rotate(${3 * wob(i, 9)})`)); }); }
+  private paper(p: Plan, live: Live): void {
+    const { x, y, r, w, h: hh } = p.at, b = h('button.ph-plan', { onclick: (e: MouseEvent) => this.tap(p, e.timeStamp), onpick: () => { if (this.armed && this.armed !== p.id) this.arm(''); }, 'data-go': p.id, style: { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${hh}px` } }, h('div.skin', { html: svg(w, hh, sheet(w, hh, p.id.length * 3 + 5, p.paper)) }), h('div.mark', { html: svg(w, hh, MARK(w, hh)) }), h('div.pic', { html: svg(300, 260, grp(p.draw, 'translate(150 130)')) }), h('div.tx', null, h('div.t'), h('div.e'), h('div.y'), h('div.y.warn')), h('div.extra', { html: svg(w, hh, p.extra ?? '') }), h('div.shade', { html: svg(w, hh, path(outline(w, hh, p.id.length * 3 + 5, p.paper), '#1c0f38', 'opacity=".66"')) }), h('div.go', null, h('span'))); b.style.setProperty('--r', `${r}deg`); if (p.left) b.classList.add('left'); this.papers.set(p.id, b); this.el.append(b);
+    live.do(() => { b.querySelector('.t')!.textContent = tr(p.title); b.querySelector('.y')!.textContent = tr(p.why); b.querySelector('.warn')!.textContent = p.warn ? tr(p.warn) : ''; this.gains(); const go = b.querySelector<HTMLElement>('.go')!; go.firstElementChild!.textContent = tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more); });
+  }
+  private gains(): void { for (const p of this.plans) { const e = this.papers.get(p.id)?.querySelector('.e'); if (e) { const n = p.note?.(); e.replaceChildren(...(p.mark ? [h('i', { html: p.mark() })] : []), tr(p.gain()), ...(n ? [h('small', null, tr(n))] : [])); } } }
+  private tap(p: Plan, now: number): void { if (this.chosen) return; if (this.armed !== p.id) { this.arm(p.id); this.at = now; return; } if (now - this.at < NERVOUS && !this.g.ui.fast) return; this.chosen = p.id; this.g.snd.sfx('stamp'); }
+  /** One paper is in your hand, the others step back. */
+  arm(id: string): void { this.armed = id; this.time = 0; if (id) this.g.snd.sfx('page'); for (const [k, b] of this.papers) { const on = k === id; b.classList.toggle('armed', on); b.classList.toggle('dim', !!id && !on); b.toggleAttribute('data-go', !id || on); if (!id || on) b.dataset.go = k; if (on) { const s = b.querySelector<HTMLElement>('.go span')!; s.textContent = tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more); skin(b.querySelector<HTMLElement>('.go')!, (w, hh) => GO(w, hh)); } } }
+  get holding(): boolean { return !!this.armed; }
+  step(dt: number): void {
+    if (this.armed && !this.chosen && (this.time += dt) > 9) this.arm(''); if (this.held.size && !this.chosen && (this.due -= dt) <= 0) { const i = Math.min(...this.held.keys()); this.held.delete(i); this.due = 0.17; this.g.snd.sfx('bulb_on', { vol: 0.3, rate: 0.94 + 0.05 * i }); this.refresh(); }
+  }
+  /** Copies lights, dust and tricks from the run. */
+  refresh(quiet = false): void {
+    const r = this.g.run!; this.bulbs.forEach((b, i) => { const s = this.held.has(i) ? this.held.get(i) : r.bulbs[i], was = b.dataset.k ?? '', k = s ? `${s.kind}${s.on ? 1 : 0}` : ''; if (k === was && !quiet) return; b.dataset.k = k; b.classList.toggle('on', !!s?.on); b.classList.toggle('none', !s); b.querySelector<HTMLElement>('.pic')!.style.backgroundImage = s ? bulbUrl(s.kind, s.on, 200) : ''; b.style.setProperty('--c', s ? HUE[s.kind] : '#000'); if (!quiet && s?.on) b.animate([{ transform: 'rotate(-26deg) scale(1.5)' }, { transform: 'rotate(18deg) scale(1.12)' }, { transform: 'rotate(-8deg)' }, { transform: 'none' }], { duration: 700, easing: 'ease-out' }); });
+    const n = this.dust.lastElementChild!; if (n.textContent !== String(r.dust)) { n.textContent = String(r.dust); if (!quiet) this.dust.animate([{ transform: 'scale(1.35) rotate(-6deg)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,1.7,.4,1)' }); } const had = this.pockets.childElementCount ? this.pockets.querySelectorAll('.has').length : -1;
+    this.pockets.replaceChildren(...Array.from({ length: MAX_TRICKS }, (_, i) => { const t = r.tricks[i]; return h(`i${t ? '.has' : ''}`, t ? { html: svg(90, 100, grp(blotch(38, 37, i + 2, '#fff6e4'), 'translate(7 0)')) } : null, t ? h('i.pic', { style: { backgroundImage: iconUrl(t, 140) } }) : null, h('i.rim', { html: svg(90, 100, pocket(i, !!t)) })); })); if (!quiet && had >= 0 && r.tricks.length > had) this.pockets.children[r.tricks.length - 1]?.animate([{ transform: 'scale(1.7) rotate(18deg)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,1.7,.4,1)' }); this.gains();
+  }
+  /** Where a bought thing lands. */
+  target(kind: 'bulb' | 'trick', i: number): HTMLElement { return kind === 'bulb' ? this.bulbs[i] : (this.pockets.children[i] as HTMLElement); }
+  /** The chosen paper goes into your pocket, the rest falls off the desk. */
+  go(): void { const i0 = [...this.papers.keys()].indexOf(this.chosen); [...this.papers.values()].forEach((b, i) => { b.inert = true; const c = getComputedStyle(b).transform, m = c === 'none' ? '' : c; if (i === i0) b.animate([{ transform: m || 'none' }, { transform: `${m} scale(1.12) rotate(-3deg)`, offset: 0.35 }, { transform: `${m} translate(-420px, 500px) rotate(-26deg) scale(.5)`, opacity: 0 }], { duration: 620, easing: 'ease-in', fill: 'forwards' }); else b.animate([{ transform: m || 'none' }, { transform: `${m} translate(${wob(i, 4) * 160 + 120}px, 1000px) rotate(${wob(i, 7) * 40}deg)` }], { duration: 480 + i * 60, easing: 'ease-in', fill: 'forwards' }); }); for (const e of [this.string, this.dust, this.pockets, this.lead, ...this.el.querySelectorAll('.ph-rule')]) e.animate([{ translate: '0 0' }, { translate: '0 -760px' }], { duration: 420, easing: 'ease-in', fill: 'forwards' }); }
+  enter(): void { [...this.papers.values()].forEach((b, i) => b.animate([{ transform: `translate(${900 + i * 60}px, ${60 - i * 40}px) rotate(${14 - i * 9}deg)` }, { transform: `rotate(${this.plans[i].at.r}deg)` }], { duration: 420, delay: (this.plans.length > 1 ? 420 : 120) + i * 120, easing: 'cubic-bezier(.2,1.25,.4,1)', fill: 'backwards' })); for (const [i, e] of [this.string, this.lead, this.dust, this.pockets, ...this.el.querySelectorAll('.ph-rule')].entries()) e.animate([{ translate: '0 -760px' }, { translate: '0 0' }], { duration: 420, delay: i * 50, easing: 'cubic-bezier(.2,1.4,.4,1)', fill: 'backwards' }); }
+  first(): HTMLElement | undefined { return this.papers.get(this.plans[0].id); }
+}
+const HUE = { warm: '#ffb35c', rose: '#ff5c99', mint: '#73ffad', violet: '#9e73ff', night: '#5999ff', gold: '#ffbd1a', moon: '#ccdbff' } as const;
+const socket = (i: number): [number, number] => [58 + i * 105, 12 + 15 * Math.sin(((i + 0.5) / SOCKETS) * 3.1416) + (i % 2 ? 6 : 0)];
+/** The same string that hangs over the table, laid out straight. */
+function cord(): string { const p = Array.from({ length: SOCKETS }, (_, i) => socket(i)); let s = ln([[-20, 4, 6], ...p.map(([x, y], i) => [x, y, 6 + (i % 3)] as [number, number, number]), [870, 0, 6]], INK, 3) + ln([[-20, 1, 1.4], ...p.map(([x, y]) => [x, y - 3, 1.8] as [number, number, number]), [870, -3, 1.2]], '#6a4aa0', 3); p.forEach(([x, y], i) => { s += lined([[x - 15, y - 3], [x + 14, y - 4], [x + 17, y + 23], [x - 17, y + 24]], '#2b2440', 6, i + 2, { smooth: false }); }); return s; }
+const SHADE = lined([[34, 6], [78, 5], [104, 56], [8, 58]], '#f0709f', 7, 3, { smooth: false }) + sh([[36, 9], [50, 9], [36, 54], [14, 54]], '#ff9dc0', false) + [18, 38, 58, 78, 96].map((x, i) => ln([[x, 57, 3], [x + 1, 68, 4]], '#ffd0e0', i, 0.5, 2)).join('');
+/** A pink scribble around the paper you hold. */
+const MARK = (w: number, hh: number): string => path(pen(ring(w / 2, hh / 2, w * 0.515, hh * 0.56, 15, 4, 12.2, -2.2), 3, 1.4), PINK) + dot(0, 0, 0.1);
+const GO = (w: number, hh: number): string => { const p: [number, number][] = [[10, 16], [w * 0.4, 8], [w - 16, 12], [w - 8, hh * 0.5], [w - 18, hh - 14], [w * 0.5, hh - 9], [14, hh - 12], [6, hh * 0.45]]; return sh(p.map(([x, y]) => [x + 5, y + 7] as [number, number]), INK) + lined(p, PINK, 6, 4); };
+/** Small pictures of what you get: a trick is a surprise, dust glitters, a bulb is a bulb. */
+export const GAIN = {
+  trick: (): string => svg(60, 60, blotTo(30, 27, '#fff') + ln([[20, 23, 4], [24, 13, 6], [36, 13, 7], [38, 25, 6], [30, 33, 6], [30, 39, 4]], INK, 2) + dot(30, 47, 4, INK, 1)),
+  dust: (): string => svg(60, 60, [[24, 32, 1], [44, 16, 0.55], [47, 44, 0.42]].map(([x, y, k], i) => grp(lined([[0, -24], [5, -5], [22, 0], [5, 5], [0, 24], [-5, 5], [-22, 0], [-5, -5]], '#cfe7a0', 5, i + 2, { smooth: false }), `translate(${x} ${y}) scale(${k})`)).join('')),
+  light: (): string => svg(60, 60, lined([[22, 14], [22, 20], [10, 32], [14, 48], [30, 55], [46, 48], [50, 32], [38, 20], [38, 14]], '#ffc861', 5, 3) + lined([[21, 3], [39, 2], [40, 17], [20, 18]], '#5a4b7e', 4, 2, { smooth: false }) + ln([[24, 30, 2], [27, 42, 3], [30, 33, 2.4], [34, 42, 3], [36, 30, 2]], '#d8701e', 2, 0.4, 1)),
+};
+const blotTo = (c: number, r: number, fill: string): string => blotch(c, r, 3, fill);
+export { box };
