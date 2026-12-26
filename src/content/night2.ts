@@ -85,7 +85,7 @@ export const night2: NightScript = {
     { pose: { body: 'turn', eyes: 'calm', mouth: 'smile', ant: 'right', wings: 'calm' }, ms: 900 },
     { tell: t('She takes out your spoon and checks her lipstick. The spoon is full of moon.', 'Saca tu cuchara y se revisa el labial. La cuchara está llena de luna.') },
     { wait: 700 },
-    { say: t('What? I had something in my TEETH. Deal!', '¿Qué? Tenía algo en los DIENTES. ¡Reparte!'), pose: { body: 'sit', eyes: 'wide', mouth: 'grin', ant: 'right', wings: 'fold' } },
+    { say: t('What? I had something in my TEETH. Deal!', '¿Qué? Tenía algo en los DIENTES. ¡Reparte!'), near: 'shout', pose: { body: 'sit', eyes: 'wide', mouth: 'grin', ant: 'right', wings: 'fold' } },
   ]],
   won: [
     [{ say: t('Great. You found the lie. Now I have to MOVE it.', 'Genial. Encontraste la mentira. Ahora la tengo que MUDAR.'), pose: { eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' } }],

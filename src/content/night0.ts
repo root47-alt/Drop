@@ -85,7 +85,7 @@ export const night0: NightScript = {
     { fx: 'click' },
     { tell: t('She turns to the dark window and uses it as a mirror. Something clicks. A lipstick.', 'Se vuelve hacia la ventana oscura y la usa de espejo. Algo hace clic. Un labial.') },
     { pose: { body: 'sit', eyes: 'sly', mouth: 'grin', ant: 'up', wings: 'open' }, ms: 500 },
-    { say: t("There. Now I'm UNREADABLE.", 'Listo. Ahora soy INDESCIFRABLE.') },
+    { say: t("There. Now I'm UNREADABLE.", 'Listo. Ahora soy INDESCIFRABLE.'), near: 'smile' },
   ]],
   leave: [],
   barks: {},

@@ -26,7 +26,7 @@ export const night1: NightScript = {
     { fx: 'hum' },
     { tell: t('She looks up at them for nine seconds. You cough, to exist.', 'Las mira durante nueve segundos. Toses, para existir.') },
     { say: t('Sorry, lampy! Keep glowing. TALKING. Keep talking.', '¡Perdón, lamparita! Sigue brillando. HABLANDO. Sigue hablando.'), pose: { body: 'lean', eyes: 'happy', mouth: 'grin', ant: 'up' } },
-    { say: t("This mouth has never told a lie. It's four MINUTES old.", 'Esta boca nunca ha dicho una mentira. Tiene cuatro MINUTOS.'), pose: { body: 'sit', eyes: 'away', mouth: 'smile', ant: 'twitch', wings: 'fold' } },
+    { say: t("This mouth has never told a lie. It's four MINUTES old.", 'Esta boca nunca ha dicho una mentira. Tiene cuatro MINUTOS.'), near: 'smile', pose: { body: 'sit', eyes: 'away', mouth: 'smile', ant: 'twitch', wings: 'fold' } },
     { say: t("If I win, I get one of those lights. I'm THIRSTY.", 'Si gano, me quedo con una de esas luces. Tengo SED.'), pose: { eyes: 'away', mouth: 'grin', ant: 'right', wings: 'open' } },
     { ask: [
       { t: t('And if I win?', '¿Y si gano yo?'), then: [{ say: t("Then you get to ask me ONE thing. I'll hate it.", 'Entonces puedes preguntarme UNA cosa. Lo voy a odiar.'), pose: { eyes: 'cross', mouth: 'pout', ant: 'up', wings: 'flap' } }] },
@@ -42,7 +42,7 @@ export const night1: NightScript = {
     { say: t('He LOCKED them up! He remembers me!', '¡Les puso CANDADO! ¡Se acuerda de mí!'), pose: { eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'flap' } },
     { fx: 'plug' }, { fx: 'light' }, { fx: 'music' },
     { say: t('Last week I took one light a hand. I was being SHY.', 'La semana pasada me llevaba una sola luz por mano. Por TIMIDEZ.'), pose: { eyes: 'away', mouth: 'smirk', ant: 'right', wings: 'open' } },
-    { say: t("I painted the mouth on FIRST tonight. Even I don't know what it'll say.", 'Hoy me pinté la boca ANTES. Ni yo sé qué va a decir.'), pose: { eyes: 'wide', mouth: 'grin', ant: 'twitch', wings: 'calm' } },
+    { say: t("I painted the mouth on FIRST tonight. Even I don't know what it'll say.", 'Hoy me pinté la boca ANTES. Ni yo sé qué va a decir.'), near: 'laugh', pose: { eyes: 'wide', mouth: 'grin', ant: 'twitch', wings: 'calm' } },
     { ask: [
       { t: t("Didn't you give those back?", '¿No las habías devuelto?'), then: [{ say: t('I DID! And he hung them up again. He wants to PLAY.', '¡SÍ! Y él las volvió a colgar. Quiere JUGAR.'), pose: { eyes: 'wide', mouth: 'grin', ant: 'twitch', wings: 'open' } }] },
       { t: t('I missed you.', 'Te extrañé.'), do: { att: 1 }, then: [{ say: t('I know. The lamp told me EVERYTHING.', 'Ya sé. La lámpara me contó TODO.'), pose: { eyes: 'away', mouth: 'smirk', ant: 'up', wings: 'flap' } }] },

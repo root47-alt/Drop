@@ -46,8 +46,10 @@ export interface Effects {
 export interface Cond { flag?: string; not?: string; again?: boolean; why?: 'sleep' | 'dark' | 'waiting'; trust?: number; att?: number; wingsAtMost?: number }
 export interface Choice { t: T; then?: Beat[]; do?: Effects }
 
+/** Her lips from very near, in a panel of their own, while she says it. */
+export type Near = 'smile' | 'laugh' | 'shout' | 'oh' | 'kiss';
 export type Beat =
-  | { say: T; pose?: Pose }
+  | { say: T; pose?: Pose; near?: Near }
   | { write: T; pose?: Pose }
   | { paper: T }
   | { tell: T }

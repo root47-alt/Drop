@@ -9,6 +9,7 @@ import { facts, newBelief, rehearsed, revealed, type Belief } from '../game/infe
 import { addRule, doubleOffered, handsIn, hiddenBy, offerRules, prepareHand, reward, ruleDue, settleHand, startNight, type Outcome, type Ready, type RewardKind, type Run } from '../game/run.ts';
 import { wipeMouth } from '../game/tricks.ts';
 import { warmCutins } from '../ui/cutin.ts';
+import { closeUp, warmClose } from '../ui/closeup.ts';
 import { S, TEACH } from '../ui/strings.ts';
 import { Duel, type HandEnd } from './duel.ts';
 import { play, pose, toBlack, type PlayOpt } from './play.ts';
@@ -44,7 +45,7 @@ export function skippable(g: Game, ms: number): Promise<void> { return new Promi
 export type NightResult = { end: EndingId } | { end: null; dark: boolean };
 export async function runNight(g: Game, from = 0): Promise<NightResult> {
   const r = g.run!, n = r.endless ? -1 : r.night, s = nightOf(r), w = g.world, o = options(g); let old: { s: HandEnd['s']; ready: Ready } | null = null;
-  warmCutins(); if (from === 0 && !r.met) {
+  warmCutins(); warmClose(); if (from === 0 && !r.met) {
     if (!r.endless) g.data.nights[n] = copy({ ...r, retry: 0 }); startNight(r); g.checkpoint(); dress(g, true); await titleCard(g);
     const e = await play(g, r.again && s.enterAgain ? s.enterAgain : s.enter, o); if (e) return { end: e }; r.met = true; g.data.open = copy(r); g.checkpoint(); if (ruleDue(r)) await houseRule(g);
   } else { // Coming back in the middle of a night, or trying it again: the same lights as before, no top-up.
@@ -94,11 +95,13 @@ async function after(g: Game, d: Duel, end: HandEnd, ready: Ready): Promise<Outc
   if (o.out.length) await kissed(g, o.out, end.s.cfg.mouth !== 'none'); if (o.burnt.length) { for (const i of o.burnt) { g.snd.sfx('bulb_flicker'); w.snuff(i, false); await g.wait(260); } g.ui.toast(S.burnt); } if (o.saved) { g.ui.toast(S.moon); g.snd.hum('sulk'); w.setBulbs(r.bulbs, false); await g.wait(900); } if (o.dust) { g.ui.toast(S.plusDust, { n: o.dust }); g.snd.sfx('dust'); }
   g.tuneMusic(); await g.wait(420); if (!quiet) { await g.ui.next(); g.ui.hush(); g.ui.top.replaceChildren(); } return o;
 }
+let kissedOn = -1;
 /** She kisses the bulbs out, faster and faster. Without a mouth there is no kiss on the glass. Her antennae lean to the window every time. */
 export async function kissed(g: Game, out: number[], kiss = true): Promise<void> {
-  const w = g.world, L = w.lumi, beat = [500, 350, 250, 150]; void pose(g, { eyes: 'closed', ant: 'right', wings: 'open' }); const hick = kiss && out.length >= 3 ? 1 + Math.floor(Math.random() * (out.length - 1)) : -1;
-  for (let i = 0; i < out.length; i++) { L.jump(0.6); L.gaze = { x: w.bulbAt(out[i])[0] < 960 ? -0.9 : 0.9, y: -1 }; if (kiss) g.snd.sfx('bulb_kiss'); g.snd.sfx('bulb_off', { delay: kiss ? 90 : 0, rate: 1 + i * 0.05 }); w.snuff(out[i], kiss); w.shake(0.1); vibrate(18); await g.wait(beat[Math.min(3, i)]); if (i === hick) { g.snd.hum('hiccup'); w.bulbs[out[i]].on = true; w.flicker(0.35); await g.wait(330); w.snuff(out[i], true); g.snd.sfx('bulb_off', { rate: 1.2 }); await g.wait(200); } }
-  L.gaze = null; if (kiss && out.length > 1) g.snd.hum('happy', { vol: 0.7 });
+  const w = g.world, L = w.lumi, beat = [500, 350, 250, 150]; const lips = L.mouthShape; void pose(g, { eyes: 'closed', ...(kiss ? { mouth: 'kiss' as const } : {}), ant: 'right', wings: 'open' }); const hick = kiss && out.length >= 3 ? 1 + Math.floor(Math.random() * (out.length - 1)) : -1;
+  const near = kiss && out.length > 0 && !g.ui.fast && (out.length > 1 || kissedOn !== g.run?.night); if (near) { kissedOn = g.run?.night ?? -1; closeUp(g, 'kiss'); await g.wait(360); }
+  for (let i = 0; i < out.length; i++) { if (near && i === 1) closeUp(g, null); L.jump(0.6); L.gaze = { x: w.bulbAt(out[i])[0] < 960 ? -0.9 : 0.9, y: -1 }; if (kiss) g.snd.sfx('bulb_kiss'); g.snd.sfx('bulb_off', { delay: kiss ? 90 : 0, rate: 1 + i * 0.05 }); w.snuff(out[i], kiss); w.shake(0.1); vibrate(18); await g.wait(beat[Math.min(3, i)]); if (i === hick) { g.snd.hum('hiccup'); w.bulbs[out[i]].on = true; w.flicker(0.35); await g.wait(330); w.snuff(out[i], true); g.snd.sfx('bulb_off', { rate: 1.2 }); await g.wait(200); } }
+  if (near) { if (out.length < 2) await g.wait(260); closeUp(g, null); } L.gaze = null; if (kiss) L.mouth(lips === 'kiss' ? 'smirk' : lips); if (kiss && out.length > 1) g.snd.hum('happy', { vol: 0.7 });
 }
 
 // ================================================================ prizes

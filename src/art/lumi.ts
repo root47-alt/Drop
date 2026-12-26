@@ -119,6 +119,10 @@ export class Lumi {
   private smileTex: Tex | null = null;
   private blinkT = 9;
   shut(): void { this.blinkT = 0; }
+  /** 0..1: how far her mouth is open right now. */
+  get talkLevel(): number { return this.talkNow; }
+  /** Which mouth she is wearing, or about to wear. */
+  get mouthShape(): MouthShape { return this.mouthNext; }
   /** The drawn mouth has changed: paint the face again. */
   redraw(): void { this.sig = ''; }
 

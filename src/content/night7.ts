@@ -56,7 +56,7 @@ export const night7: NightScript = {
     { show: 'spoon' },
     { tell: t('She looks at it in a spoon. It takes a while. It is a small spoon.', 'Se mira en una cuchara. Tarda un rato. Es una cuchara chica.') },
     { show: null }, { fx: 'music' }, { pose: { body: 'sit', eyes: 'wide', mouth: 'laugh', ant: 'up', wings: 'open' }, ms: 300 },
-    { say: t('I look like a BUS. I LOVE it.', 'Parezco un AUTOBÚS. Me ENCANTA.') },
+    { say: t('I look like a BUS. I LOVE it.', 'Parezco un AUTOBÚS. Me ENCANTA.'), near: 'smile' },
     { ask: [
       { t: t('Which bus?', '¿Qué autobús?'), then: [{ say: t('The NINE. It stops right at your window.', 'El NUEVE. Para justo en tu ventana.'), pose: { eyes: 'happy', mouth: 'grin', wings: 'flap' } }] },
       { t: t("It's a bit crooked.", 'Quedó un poco torcida.'), then: [{ say: t("Crooked? It's going round a CORNER.", '¿Torcida? Está dando la VUELTA.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'up' } }] },
@@ -80,7 +80,7 @@ export const night7: NightScript = {
     { write: t('lumi, 26. here for: the toast. still.', 'lumi, 26. motivo de la visita: el pan tostado. todavía.') },
     { write: t('the one you drew lasted longer than the box said. same person, please. different bus.', 'la que dibujaste duró más de lo que decía la caja. la misma persona, por favor. otro autobús.'), pose: { eyes: 'closed', body: 'lean', ant: 'calm' } },
     { fx: 'camera' }, { pose: { body: 'sit', eyes: 'wide', mouth: 'laugh', ant: 'up', wings: 'open' }, ms: 400 }, { fx: 'music' },
-    { say: t('Ooh! This one goes to the BEACH!', '¡Uy! ¡Este va a la PLAYA!') },
+    { say: t('Ooh! This one goes to the BEACH!', '¡Uy! ¡Este va a la PLAYA!'), near: 'smile' },
     { say: t('Seven pairs. You know how it ends. No SPOILERS.', 'Siete parejas. Ya sabes cómo termina. No me CUENTES.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'right', wings: 'open' } },
   ],
   won: [null],
