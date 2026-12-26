@@ -2,7 +2,7 @@ MOTH GIRL BLACKOUT: PRIVACIDAD
 
 Último cambio: [FECHA]
 
-En una frase: el juego no recopila nada y no envía nada.
+En una frase: el juego no recopila nada y no nos manda nada.
 
 Lo que el juego no hace
 El juego no tiene cuentas, ni anuncios, ni estadísticas, ni funciones en línea. No se conecta a internet.
@@ -10,7 +10,7 @@ El juego no tiene cuentas, ni anuncios, ni estadísticas, ni funciones en línea
 Lo que se queda en tu computadora
 Tu avance, tus ajustes y todo lo que dibujas o escribes en el juego se guardan en una carpeta de tu propia computadora:
 %APPDATA%\[CARPETA DEL ESTUDIO]\MothGirlBlackout
-Ahí, la carpeta "saves" tiene una carpeta por cada cuenta de Steam, con su número de Steam como nombre. El archivo "game.log" anota cuándo se abrió el juego, tu versión de Windows y tu tarjeta gráfica, para que nos lo puedas mandar si algo no funciona. Si el juego falla y se cierra, también se escribe un archivo sobre la falla. Nada de esto se envía solo a ninguna parte.
+Ahí, la carpeta "saves" tiene una carpeta por cada cuenta de Steam, con su número de Steam como nombre. El archivo "game.log" anota cuándo se abrió el juego, tu versión de Windows, tu tarjeta gráfica y los errores que hubo, para que nos lo puedas mandar si algo no funciona. En un error puede aparecer la ruta de una carpeta, y en ella tu nombre de usuario de Windows. Si el juego falla y se cierra, también queda un archivo sobre la falla. Nada de esto se manda solo.
 
 Lo que hace Steam
 Compras, descargas y abres el juego con Steam. Steam guarda tu compra, tu tiempo de juego y tus logros. Si usas Steam Cloud, Steam guarda también una copia de tu partida. De eso responde Valve. Su política de privacidad está en store.steampowered.com, en "Política de Privacidad". Nosotros vemos ventas y tiempo de juego en totales, sin nombres.

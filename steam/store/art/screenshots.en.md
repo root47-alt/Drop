@@ -1,10 +1,10 @@
 # Eight screenshots, in this order
 
-**Rules from Valve:** at least five, 1920 x 1080 or larger, 16:9, real pictures from the game. No slogans on them, no prizes, no painted extras. Mark at least five as "suitable for all ages"; all eight of ours are.
+**Rules from Valve:** at least five, 1920 x 1080 or larger, 16:9, real pictures from the game. No slogans on them, no prizes, no painted extras. Every picture has two marks, and all eight of ours get both: "gameplay" and "suitable for all ages".
 
 **Language.** Every picture twice, English and Spanish, taken at the same moment. The interface stays on: the speech boxes are half of the joke. Upload the English one first, then drop the Spanish one onto the same small picture. The ending of the file name tells Steam the language: `01_point_latam.png`. The same file can go in once more as `_spanish`.
 
-**Order.** In lists and in the hover window people see the first four. So the first four have to do the whole job: what you do, what nobody else has, how it begins, how odd it gets.
+**Order.** Wherever else the game shows up in the store, Steam takes the first five that are marked as gameplay. So the first five have to do the whole job: what you do, what nobody else has, how it begins, how odd it gets, and that there is a real rule behind it.
 
 ---
 
@@ -34,14 +34,14 @@ Night 4. Upside down, wide eyes.
 - EN: What DAY is it?
 - ES: ¿Qué DÍA es hoy?
 
-*Why:* shows that the nights are different. In the hover window it is the last picture, so it gets the best joke.
+*Why:* shows that no two nights are alike. And it is the joke that needs the fewest words.
 
 **5 · What was true** (`05_sheet`)
 A lost hand on night 2. The sheet with four stamps: ACTING, REAL, ACTING, REAL. Behind it a bulb that has just gone out, with a kiss on it.
 - EN: I was only checking that it WORKS. It doesn't.
 - ES: Solo quería ver si FUNCIONA. Ya no.
 
-*Why:* the second half of the rule. For people who want to know if there is a game in it.
+*Why:* the second half of the rule: some of her was acting. For people who want to know if there is a game in it.
 
 **6 · Your phone** (`06_phone`)
 The first evening, the pink page. On the right the three papers for the evening: write to her, see Noa, fix a bulb.
@@ -72,7 +72,7 @@ Night 5, a dark city, one candle, her cards.
 
 ## Where to find them
 
-The endings for the address work in the browser version for builders. Tested on 26 December 2026, except 6, 7 and 8, where the pictures were still being worked on. `&lang=es` for Spanish.
+Add these to the end of the address, in the browser version for builders. Tested on 26 December 2026, except 6, 7 and 8, where the pictures were still being worked on. `&lang=es` for Spanish.
 
 | No. | Start | Then |
 |---|---|---|

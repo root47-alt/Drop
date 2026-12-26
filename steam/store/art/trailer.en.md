@@ -114,7 +114,7 @@ Shot 8 also works alone as an eight-second clip. It is the moment people will se
 - Move the pointer slowly and rest on a card for about 0.7 seconds, or her reaction is cut off.
 - The project has a tool that films exact frames, however slow the computer is: `docs/BUILD.md`, look for "film".
 
-**Where each shot starts.** These endings for the address work in the browser version for builders. Tested on 26 December 2026; if the texts or rules change, try another number after `seed=`.
+**Where each shot starts.** Add these to the end of the address, in the browser version for builders. Tested on 26 December 2026; if the texts or rules change, try another number after `seed=`.
 
 | Shot | Start | Then |
 |---|---|---|

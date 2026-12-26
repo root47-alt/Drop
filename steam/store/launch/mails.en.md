@@ -74,9 +74,9 @@ Hello [NAME],
 
 on 13 July a small comedy comes out on Steam in which your health bar is a string of light bulbs and your opponent is a moth.
 
-MOTH GIRL BLACKOUT is a card game for one player. Point at one of Lumi's cards and parts of her body react. Some of them are acting. The more light there is in the room, the more of her acts, and when you lose a hand, she kisses a bulb out. 7 nights, 14 endings, one evening for the first week, 4.99 dollars, Windows.
+MOTH GIRL BLACKOUT is a card game for one player. Point at one of Lumi's cards and parts of her body react. Some of them are acting. The more light there is in the room, the more of her acts, and when you lose a hand, she kisses your bulbs out. 7 nights, 14 endings, one evening for the first week, 4.99 dollars, Windows.
 
-Two facts before you open a link. The pictures, music and texts were made with the help of generative AI, then chosen, edited and tested by a person. And it is my first game on Steam.
+Two facts before you open a link. The pictures, music, texts and program were made with the help of generative AI, under the direction of one person. And it is my first game on Steam.
 
 - Demo, about 20 minutes, no key: [LINK TO THE DEMO]
 - Pictures, trailer, facts: [LINK TO THE PRESS KIT]

@@ -1,10 +1,10 @@
 # Ocho capturas, en este orden
 
-**Reglas de Valve:** mínimo cinco, 1920 x 1080 o más, 16:9, imágenes reales del juego. Sin frases de venta encima, sin premios, sin nada pintado aparte. Marca al menos cinco como "apta para todas las edades"; las ocho nuestras lo son.
+**Reglas de Valve:** mínimo cinco, 1920 x 1080 o más, 16:9, imágenes reales del juego. Sin frases de venta encima, sin premios, sin nada pintado aparte. Cada imagen lleva dos marcas, y las ocho nuestras llevan las dos: "gameplay" y "suitable for all ages" (apta para todas las edades).
 
 **Idioma.** Cada imagen va dos veces, en español y en inglés, tomada en el mismo momento. La interfaz se queda: los globos son la mitad del chiste. Sube primero la de inglés y luego suelta la de español encima de esa miniatura. El final del nombre le dice a Steam el idioma: `01_point_latam.png`. El mismo archivo puede entrar otra vez como `_spanish`.
 
-**Orden.** En las listas y en la ventanita que sale al pasar el mouse se ven las primeras cuatro. Esas cuatro tienen que hacer todo el trabajo: qué haces, qué no tiene nadie más, cómo empieza y qué tan raro se pone.
+**Orden.** Cuando el juego aparece en otras partes de la tienda, Steam usa las primeras cinco que tengan la marca "gameplay". Esas cinco tienen que hacer todo el trabajo: qué haces, qué no tiene nadie más, cómo empieza, qué tan raro se pone, y que atrás hay una regla de verdad.
 
 ---
 
@@ -34,14 +34,14 @@ Noche 4. De cabeza, con los ojos muy abiertos.
 - ES: ¿Qué DÍA es hoy?
 - EN: What DAY is it?
 
-*Por qué:* enseña que las noches no son iguales. En la ventanita es la última, así que le toca el mejor chiste.
+*Por qué:* enseña que no hay dos noches iguales. Y es el chiste que menos palabras necesita.
 
 **5 · Lo que era cierto** (`05_sheet`)
 Una mano perdida en la noche 2. La hoja con cuatro sellos: ACTÚA, REAL, ACTÚA, REAL. Atrás, un foco recién apagado con un beso en el vidrio.
 - ES: Solo quería ver si FUNCIONA. Ya no.
 - EN: I was only checking that it WORKS. It doesn't.
 
-*Por qué:* es la otra mitad de la regla. Para quien quiere saber si ahí hay un juego.
+*Por qué:* es la otra mitad de la regla: una parte de ella estaba actuando. Para quien quiere saber si ahí hay un juego.
 
 **6 · Tu teléfono** (`06_phone`)
 La primera tarde, la página rosa. A la derecha, los tres papeles de la tarde: escribirle, ir a ver a Noa, cambiar un foco.
@@ -60,19 +60,19 @@ Ganaste la mano y elegiste "Verdad". Su respuesta escrita a mano; ella mira la l
 **8 · La vela** (`08_candle`)
 Noche 5, la ciudad a oscuras, una vela, sus cartas.
 
-*Por qué va al final:* es la más tranquila y la más oscura. Si no se sube un fondo de página, Steam lo arma con la última captura. **Elige un momento en que las cartas le tapen la mitad de abajo de la cara.** Y no escribas en ningún lado por qué.
+*Por qué va al final:* es la más tranquila y la más oscura. Si no subes un fondo para la página, Steam lo arma con la última captura. **Elige un momento en que las cartas le tapen la mitad de abajo de la cara.** Y no escribas en ningún lado por qué.
 
 ---
 
 **De reserva:** las dos últimas cartas (noche 4), SIN LUZ, el mostrador de la tienda de lámparas, las tres voces en una sola pantalla.
 
-**Estas no:** nada posterior a la quinta noche, ningún final y tampoco la pantalla del título. Valve quiere ver el juego, no el menú.
+**Estas no:** nada de lo que pasa después de la quinta noche, ningún final y tampoco la pantalla del título. Valve quiere ver el juego, no el menú.
 
 ---
 
 ## Dónde están
 
-Los finales de dirección funcionan en la versión de navegador para quien programa. Probado el 26 de diciembre de 2026, menos la 6, la 7 y la 8, porque esas imágenes todavía estaban en obra.
+Esto se agrega al final de la dirección, en la versión de navegador para quien programa. Probado el 26 de diciembre de 2026, menos la 6, la 7 y la 8, porque esas imágenes todavía no estaban terminadas.
 
 | N.º | Inicio | Después |
 |---|---|---|

@@ -39,7 +39,7 @@ Hoy califico faroles. El de la esquina: linda altura, luz cálida, PÉSIMO para 
 **5 · En la noche, ya tarde.** Imagen: dos ojos en la ventana oscura.
 
 ```
-Dice tu LÁMPARA que estás leyendo esto en la cama. Nosotras HABLAMOS.
+Dice tu LÁMPARA que estás leyendo esto en la cama. Nos CONTAMOS todo.
 ```
 
 **6 · Luna llena.** Imagen: ella, de espaldas a la luna.

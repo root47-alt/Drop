@@ -2,7 +2,7 @@
 
 *Manda todo lo que está arriba de la línea "Para ti". Lo de abajo es solo tuyo.*
 
-**El juego.** MOTH GIRL BLACKOUT es una comedia de cartas, chiquita, para Steam. Lumi, una mujer polilla de 26 años, entra por tu ventana a las 3 de la mañana, saluda a tu lámpara y reparte. No sabe disimular. Cuando pierdes, besa uno de tus focos y lo apaga. El tono: con la luz encendida, un encanto; a oscuras, la verdad. Primero da risa, después inquieta un poquito. Terror, nunca.
+**El juego.** MOTH GIRL BLACKOUT es una comedia de cartas, chiquita, para Steam. Lumi, una mujer polilla de 26 años, entra por tu ventana a las 3 de la mañana, saluda a tu lámpara y reparte. No sabe disimular. Cuando pierdes, te apaga los focos a besos. El tono: con la luz encendida, un encanto; a oscuras, la verdad. Primero da risa, después inquieta un poquito. Terror, nunca.
 
 ## La imagen
 
@@ -48,7 +48,7 @@ Capas (PSD o KRA): fondo, luna, Lumi, cartas y manos, foco, resplandor del foco.
 
 **Esto lo hacemos nosotros con el título:** la portada chica (462 x 174; Steam la reduce a 184 x 69 y 120 x 45), el *library logo* (PNG transparente, 1280 de ancho) y el icono (icono de la app 184 x 184 JPG, acceso directo 256 x 256).
 
-## Por favor, no
+## Por favor, esto no
 
 - Ningún otro texto: ni frases de prensa, ni premios, ni fechas, ni flechas. Steam lo rechaza.
 - Sin sangre, sin dientes amenazantes, sin más piel que cara, cuello y manos.
@@ -62,6 +62,8 @@ Capas (PSD o KRA): fondo, luna, Lumi, cartas y manos, foco, resplandor del foco.
 ---
 
 # Para ti
+
+**Antes de mandarlo:** alguien tiene que guardar el título como archivos, en SVG y en PNG transparente, encendido y apagado. Hoy lo dibuja el propio código del juego (`src/ui/logo.ts`; se ve en la página de prueba `lab-logo.html`).
 
 ## Precio y tiempo
 

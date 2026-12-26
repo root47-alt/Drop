@@ -43,7 +43,7 @@ En español:
 
 > © 2027 [NOMBRE DEL ESTUDIO]. Toda la música se hizo para este juego. Instrumentos: VCSL y VSCO 2 Community Edition de Versilian Studios (CC0), MuseScore_General y FluidR3 (licencia MIT). Tipografías: Caveat Brush, Grenze Gotisch, Itim, Londrina Solid y New Rocker (SIL Open Font License 1.1).
 
-Los textos completos de las licencias también tienen que ir en la carpeta del juego. El paquete para Steam los pone ahí solo. Abre la carpeta una vez y mira: (revisar)
+Los textos completos de las licencias también tienen que ir en la carpeta del juego. El paquete para Steam ya los trae. Abre la carpeta una vez y mira:
 - [ ] `LICENSES.txt`: Electron, la parte que habla con Steam, las tipografías, los instrumentos
 - [ ] `LICENSES.chromium.html`: el navegador que va dentro del programa
 
@@ -69,14 +69,14 @@ Te haría falta una si algún día agregas mods, marcadores en línea o un edito
 
 **Versión corta**, para un sitio web, un mensaje fijado o la respuesta a un correo:
 
-> El juego no recopila nada. Nunca se conecta a internet. Lo que dibujas y escribes se queda en tu computadora.
+> El juego no recopila nada y no se conecta a internet. Lo que dibujas y escribes se guarda en tu computadora y, si la usas, en la nube de tu cuenta de Steam.
 
 La versión larga es `privacy.es.txt`. No encontré ningún campo de Steam que la pida. Guárdala para tu sitio web y para otras tiendas; algunas exigen un enlace.
 
 Esto solo es cierto mientras nadie agregue estadísticas, reportes de fallas o marcadores en línea. Pregunta antes de aceptar una herramienta que "nada más cuenta jugadores". Steam ya te da números sin nombres.
 
-- [ ] (revisar) Juega diez minutos con el Wi-Fi apagado. Todo tiene que funcionar.
-- [ ] (revisar) Quien arma la versión final confirma que bloquea las conexiones hacia afuera. La versión de escritorio del 26 de diciembre lo hace.
+- [ ] Juega diez minutos con el Wi-Fi apagado. Todo tiene que funcionar.
+- [ ] Quien arma la versión final confirma que bloquea las conexiones hacia afuera. La versión de escritorio del 26 de diciembre lo hace.
 
 ---
 
@@ -88,4 +88,4 @@ Esto solo es cierto mientras nadie agregue estadísticas, reportes de fallas o m
 - [ ] Busca el título completo en la web, entre comillas.
 - [ ] Mira en el buscador de marcas de tu país, que es gratis, y en la Global Brand Database de la OMPI.
 
-Si el título completo está libre, adelante. Si aparece algo parecido, pregunta antes de seguir: después de la primera revisión, el nombre solo lo cambia el soporte de Steam.
+Si el título completo está libre, adelante. Si aparece algo parecido, pregunta antes de seguir: después de la revisión de la página, solo Valve puede cambiar el nombre, y va a querer saber por qué.

@@ -2,7 +2,7 @@
 
 *Send everything above the line "For the client". The rest is for the client only.*
 
-**The game.** MOTH GIRL BLACKOUT is a small comedy card game for Steam. Lumi, a moth lady of 26, climbs through your window at 3 AM, says hello to your lamp and deals the cards. She cannot keep a straight face. When you lose, she kisses one of your light bulbs and it goes out. Mood: cute with the lights on, honest in the dark. Funny first, a little eerie second, never horror.
+**The game.** MOTH GIRL BLACKOUT is a small comedy card game for Steam. Lumi, a moth lady of 26, climbs through your window at 3 AM, says hello to your lamp and deals the cards. She cannot keep a straight face. When you lose, she kisses your light bulbs out. Mood: cute with the lights on, honest in the dark. Funny first, a little eerie second, never horror.
 
 ## The picture
 
@@ -62,6 +62,8 @@ Layers (PSD or KRA): background, moon, Lumi, cards and hands, bulb, glow of the 
 ---
 
 # For the client
+
+**Before you send it:** somebody has to save the title as files, SVG and transparent PNG, lit and unlit. The game draws it with its own code (`src/ui/logo.ts`, the test page `lab-logo.html` shows it).
 
 ## Price and time
 

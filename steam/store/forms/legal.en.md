@@ -37,7 +37,7 @@ Edit Store Page > Basic Info > Legal Lines. Plain text, no links, no EULA in her
 
 > © 2027 [STUDIO NAME]. All music was made for this game. Instruments: VCSL and VSCO 2 Community Edition by Versilian Studios (CC0), MuseScore_General and FluidR3 (MIT License). Fonts: Caveat Brush, Grenze Gotisch, Itim, Londrina Solid and New Rocker (SIL Open Font License 1.1).
 
-The full licence texts have to be inside the game folder as well. The package for Steam puts them there by itself. Open the folder once and look: (check)
+The full licence texts have to be inside the game folder as well. The package for Steam puts them there by itself. Open the folder once and look:
 - [ ] `LICENSES.txt`: Electron, the part that talks to Steam, the fonts, the instruments
 - [ ] `LICENSES.chromium.html`: the browser inside the program
 
@@ -63,14 +63,14 @@ You would need one if you add mods, online scores or an editor later. Then ask a
 
 **Short version**, for a website, a pinned post or an answer to a mail:
 
-> The game collects nothing. It never goes online. What you draw and type stays on your computer.
+> The game collects nothing and does not go online. What you draw and type is saved on your computer and, if you use it, in the Steam Cloud of your own account.
 
-The long version is `privacy.en.txt`. I found no field on Steam that asks for it. Keep it for your website and for other shops, some of them insist on a link.
+The long version is `privacy.en.txt`. I found no field on Steam that asks for it. Keep it for your website and for other shops. Some of them insist on a link.
 
 This is only true as long as nobody adds statistics, crash reports or online scores. Ask before you say yes to a tool that "just counts players". Steam already gives you numbers without names.
 
-- [ ] (check) Play for ten minutes with the network cable out or the Wi-Fi off. Everything has to work.
-- [ ] (check) Whoever builds the final version confirms that it blocks connections to the outside. The desktop version of 26 December does.
+- [ ] Play for ten minutes with the network cable out or the Wi-Fi off. Everything has to work.
+- [ ] Whoever builds the final version confirms that it blocks connections to the outside. The desktop version of 26 December does.
 
 ---
 
@@ -82,4 +82,4 @@ This is only true as long as nobody adds statistics, crash reports or online sco
 - [ ] Search the web for the full title in quotation marks.
 - [ ] Look in the free trademark search of your country, and in WIPO's Global Brand Database.
 
-If the full title is free, fine. If you find something close, ask before you go on: after the first review the name can only be changed by Steam Support.
+If the full title is free, fine. If you find something close, ask before you go on: after the review of the page, only Valve can change the name, and they will want to know why.

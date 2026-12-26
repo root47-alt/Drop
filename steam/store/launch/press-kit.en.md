@@ -20,7 +20,7 @@ Everything below the line can be copied to a page of its own or into a shared fo
 | Where | Steam: [LINK] |
 | System | Windows 10 and 11, 64 bit |
 | Languages | English and Latin American Spanish. No spoken words, she hums |
-| Length | 7 nights. The first week fits into one evening: [60 TO 80 MINUTES, CHECK] |
+| Length | 7 nights. The first week fits into one evening, about [MINUTES] minutes |
 | Endings | 14 |
 | More | A second week in which she remembers the first, and an endless mode called Insomnia |
 | Achievements | 26 |
@@ -30,11 +30,11 @@ Everything below the line can be copied to a page of its own or into a shared fo
 
 ## In 30 words
 
-A moth lady climbs through your window at 3 AM to play cards for your light bulbs. Point at a card and work out which part of her is acting.
+At 3 AM a moth lady climbs in through your window and plays you for your light bulbs. One card is bad. Her antennae know which. Sometimes they are acting.
 
 ## In 100 words
 
-MOTH GIRL BLACKOUT is a comedy card game for one player. At 3 AM a moth lady called Lumi climbs through your window. She greets your lamp, then you, and deals the cards. Lose a hand and she puts out one of your light bulbs with a kiss. Her poker face is terrible, so she practises. Point at a card and her eyes, antennae and wings react. Some of that is acting. A bright room keeps you in the game, a dark one keeps her honest. Seven nights, fourteen endings, one lipstick, and a lamp that gets all the compliments.
+MOTH GIRL BLACKOUT is a comedy card game for one player. At 3 AM a moth lady called Lumi climbs in through your window. She greets your lamp, then you, and deals the cards. Point at one and parts of her react: mouth, eyes, antennae, wings. Some of that is acting. Lose a hand, and she kisses your light bulbs out. A bright room keeps you in the game, a dark one keeps her honest. Her poker face is terrible, so she practises. There are seven nights, fourteen endings, one lipstick, and a lamp that gets all of the compliments.
 
 ## What is odd about it
 
@@ -56,7 +56,7 @@ MOTH GIRL BLACKOUT is a comedy card game for one player. At 3 AM a moth lady cal
 
 ## How it was made
 
-The pictures, music, sounds, story texts, translation and program were made with the help of generative AI tools. A person chose, edited and tested the results by hand. Nothing is generated while you play. The store page says the same.
+The pictures, music, sounds, story texts, translation and program were made with the help of generative AI tools, under the direction of one person. Nothing is generated while you play. The store page says the same.
 
 ## Videos and streams
 
@@ -86,7 +86,7 @@ You may use all of them in articles, videos and posts about the game.
 
 | | |
 |---|---|
-| Idea, direction, selection, editing, testing | [NAME OR STUDIO] |
+| Idea and direction | [NAME OR STUDIO] |
 | Cover picture | [ILLUSTRATOR, WITH THEIR PERMISSION. OR DELETE THIS LINE] |
 | Test players | [FIRST NAMES, WITH THEIR PERMISSION] |
 | Tools | Generative AI for pictures, music, sounds, texts, translation and program |

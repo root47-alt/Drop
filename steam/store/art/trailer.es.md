@@ -1,6 +1,6 @@
 # Tráiler: 14 tomas, 58 segundos
 
-Todo lo que se ve es el juego de verdad. Nadie explica nada: alguien toca una ventana, saluda a una lámpara, se da cuenta de que existes y reparte las cartas. Tiene que entenderse también sin sonido.
+Todo lo que se ve es el juego de verdad. Nadie explica nada: alguien toca a la ventana, saluda a una lámpara, se da cuenta de que existes y reparte las cartas. También se tiene que entender sin sonido.
 
 **Las palabras.** Casi todas son los globos del propio juego, así que ya están ahí. Solo se agregan las cinco líneas marcadas con **papel**, sobre el papel blanco del juego. Dos versiones, español e inglés, con los cortes en el mismo cuadro.
 
@@ -32,7 +32,7 @@ Entra la música. Cuatro cartas oscuras. Tu puntero las recorre. En la primera, 
 - **papel** EN: Point at a card. Watch her.
 
 **5 · 0:16 a 0:19**
-Clic en la cuarta. La carta se voltea: tu propia ventana, a oscuras, con una luna encima. Saltan todas las luces del cuarto. Ella baila con los ojos cerrados.
+Clic en la cuarta. La carta se voltea: tu propia ventana, a oscuras, con una luna encima. Todas las luces del cuarto dan un brinco. Ella baila con los ojos cerrados.
 - ES: ¿Bailando? No. Es un CALAMBRE.
 - EN: Dancing? No. It's a CRAMP.
 
@@ -67,7 +67,7 @@ Una mano perdida, con el cuarto bien iluminado. La hoja se llena renglón por re
 - **papel** EN: Some of her is acting.
 
 **12 · 0:44 a 0:48**
-Sostienes un foco hasta que se apaga. Vuela el polvo. Los ojos, las antenas y las alas saltan con la misma carta.
+Dejas apretado un foco hasta que se apaga. Vuela el polvo. Los ojos, las antenas y las alas saltan con la misma carta.
 - **papel** ES: Menos luz, menos teatro.
 - **papel** EN: Less light, less acting.
 
@@ -110,11 +110,11 @@ La toma 8 también sirve sola, como clip de ocho segundos. Es el momento que la 
 - 1920 x 1080, 60 cuadros por segundo. Los dos idiomas con la misma lista de tomas.
 - La interfaz se queda. Los globos son las palabras del tráiler, y a Valve le gusta ver la pantalla real.
 - Sin interfaz, para las tomas 1 y 13 y para las tres imágenes del texto de la tienda: abre la consola de la versión de navegador y escribe `game.stage.ui.style.visibility = 'hidden'`. Para que vuelva: `'visible'`.
-- El juego puede mostrar solo las cinco líneas de papel: `game.ui.put('paper', { en: 'Lose a hand, lose a light.', es: 'Pierdes la mano, pierdes una luz.' })`
+- Las cinco líneas de papel las puede mostrar el juego mismo: `game.ui.put('paper', { en: 'Lose a hand, lose a light.', es: 'Pierdes la mano, pierdes una luz.' })`
 - Mueve el puntero despacio y quédate unos 0.7 segundos en cada carta. Si no, la reacción sale cortada.
 - El proyecto tiene una herramienta que filma cuadro por cuadro, aunque la computadora sea lenta: `docs/BUILD.md`, busca "film".
 
-**Dónde empieza cada toma.** Estos finales de dirección funcionan en la versión de navegador para quien programa. Probado el 26 de diciembre de 2026; si cambian los textos o las reglas, prueba otro número después de `seed=`.
+**Dónde empieza cada toma.** Esto se agrega al final de la dirección, en la versión de navegador para quien programa. Probado el 26 de diciembre de 2026; si cambian los textos o las reglas, prueba otro número después de `seed=`.
 
 | Toma | Inicio | Después |
 |---|---|---|
@@ -140,7 +140,7 @@ Los números del puntero se cuentan en un escenario de 1920 x 1080.
 - En Steamworks es un solo tráiler con dos idiomas: el inglés es la base y el español va en Advanced Settings.
 - Imagen fija: un cuadro de la toma 4 con las antenas arriba, 1920 x 1080, sin línea de papel.
 - Categoría "Gameplay", casilla "Visible on Store" y luego Publish. Steam tarda unas horas en convertirlo.
-- Steam corta solo seis segundos sueltos del primer tráiler para las vistas chiquitas. Por eso ninguna toma es puro texto.
+- Para las vistas chiquitas, Steam saca por su cuenta seis segundos sueltos del primer tráiler. Por eso ninguna toma es puro texto.
 
 **Antes de subirlo**
 

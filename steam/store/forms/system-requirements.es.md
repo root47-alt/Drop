@@ -2,7 +2,7 @@
 
 Edit Store Page > System Requirements. Un valor por campo. Primero llena los campos en inglés con `system-requirements.en.md` y luego los de español con este archivo.
 
-Lo que está entre [CORCHETES] hay que medirlo antes. Después se quitan los corchetes.
+Lo que está entre [CORCHETES] es una suposición hasta que alguien lo mida (última sección). Entonces pon el valor real y quita los corchetes.
 
 ## Windows, mínimo
 
@@ -11,9 +11,9 @@ Lo que está entre [CORCHETES] hay que medirlo antes. Después se quitan los cor
 | Campo | Texto para pegar |
 |---|---|
 | SO | Windows 10 de 64 bits |
-| Procesador | [Cualquier procesador de 64 bits con dos núcleos, de 2013 en adelante] |
+| Procesador | [Cualquier procesador con dos núcleos, de 2015 en adelante] |
 | Memoria | [4 GB de RAM] |
-| Gráficos | [Intel HD Graphics 520 o algo más nuevo, con DirectX 11 y WebGL 2] |
+| Gráficos | [Intel HD Graphics 520 o algo más nuevo, con DirectX 11] |
 | DirectX | Versión 11 |
 | Red | vacío |
 | Almacenamiento | 1 GB de espacio disponible |
@@ -35,11 +35,11 @@ Si el control funciona sin mouse (mira `../page/fields.es.md`, sección 7), agre
 
 ## macOS y Linux
 
-Se dejan vacíos y sin marcar. Entregamos una versión para Windows. En Steam Deck y en Linux se abre con Proton, el traductor de Steam. Valve prueba el Deck por su cuenta después del estreno y pone el resultado en la página.
+Se dejan vacíos y sin marcar. Entregamos una versión para Windows. En Steam Deck y en Linux el juego se abre con Proton, el traductor de Steam. Valve prueba los juegos en el Deck a su propio ritmo, muchas veces bastante después del estreno, y pone el resultado en la página. No tienes que pedirlo.
 
 ## Lo que hay que medir antes de publicar los números
 
-- [ ] **Espacio.** Instala desde Steam, clic derecho en el juego > Propiedades > Archivos instalados. Hoy: unos 315 MB del programa que lo envuelve y 31 MB de imágenes y sonido. Con 1 GB queda lugar para actualizaciones.
+- [ ] **Espacio.** Instala desde Steam, clic derecho en el juego > Propiedades > Archivos instalados. La versión para Windows del 26 de diciembre ocupa unos 350 MB. Con 1 GB queda lugar para actualizaciones.
 - [ ] **Memoria.** Juega 30 minutos, abre el Administrador de tareas y suma todas las entradas del juego. Hoy solo se midió el programa vacío: unos 360 MB, y en Linux.
 - [ ] **Gráficos.** Juega la noche 4 con ocho luces en la laptop más débil que consigas. En pantalla completa se tiene que sentir fluido. Esa laptop es el mínimo: copia a la tabla su procesador y su chip gráfico reales.
 - [ ] **Un Windows 10 limpio.** Ábrelo en una computadora que nunca haya tenido el juego ni herramientas de programación.

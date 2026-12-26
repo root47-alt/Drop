@@ -27,7 +27,7 @@ Hola, [NOMBRE]:
 
 [UNA FRASE CIERTA SOBRE UNA TRANSMISIÓN SUYA QUE HAYAS VISTO.]
 
-Voy a sacar en Steam un juego de cartas chiquito. Una mujer polilla se mete por tu ventana a las 3 de la mañana y te juega los focos. Señalas una carta, ella reacciona con todo el cuerpo y tú averiguas qué parte está actuando. Tu chat va a tener algo que decir.
+Voy a sacar en Steam un juego de cartas chiquito. Una mujer polilla se mete por tu ventana a las 3 de la mañana, reparte cartas, y lo que se juegan son tus focos. Señalas una carta, ella reacciona con todo el cuerpo y tú averiguas qué parte está actuando. Tu chat va a opinar.
 
 Primero lo importante, para que nadie se entere a media transmisión: se hizo con ayuda de IA generativa, también las imágenes y la música. La página de la tienda lo dice. Si para ti o para tu chat eso es un no, lo entiendo, y gracias por leer hasta aquí.
 
@@ -68,15 +68,15 @@ Si algo falla en vivo va a dar risa, pero cuéntamelo también a mí.
 
 ## 3. Para la prensa
 
-**Asunto:** Juego de cartas, 13 de julio: una mujer polilla te juega los focos
+**Asunto:** Juego de cartas, 13 de julio: te juegas los focos contra una mujer polilla
 
 Buen día, [NOMBRE]:
 
 El 13 de julio sale en Steam una comedia chiquita en la que tu barra de vida es una hilera de focos y tu rival es una polilla.
 
-MOTH GIRL BLACKOUT es un juego de cartas para una sola persona. Señalas una de las cartas de Lumi y reaccionan partes de su cuerpo. Algunas están actuando. Mientras más luz hay en el cuarto, más partes actúan, y cuando pierdes una mano, ella te apaga un foco de un beso. 7 noches, 14 finales, una noche tuya para la primera semana, 4.99 dólares, Windows.
+MOTH GIRL BLACKOUT es un juego de cartas para una sola persona. Señalas una de las cartas de Lumi y reaccionan partes de su cuerpo. Algunas están actuando. Mientras más luz hay en el cuarto, más partes actúan, y cuando pierdes una mano, ella te apaga los focos a besos. 7 noches, 14 finales, una noche tuya para la primera semana, 4.99 dólares, Windows.
 
-Dos datos antes de que abras un enlace. Las imágenes, la música y los textos se hicieron con ayuda de IA generativa, y una persona los eligió, los corrigió y los probó. Y es mi primer juego en Steam.
+Dos datos antes de que abras un enlace. Las imágenes, la música, los textos y el programa se hicieron con ayuda de IA generativa, bajo la dirección de una sola persona. Y es mi primer juego en Steam.
 
 - Demo de unos 20 minutos, sin clave: [ENLACE A LA DEMO]
 - Imágenes, tráiler y datos: [ENLACE AL PAQUETE DE PRENSA]

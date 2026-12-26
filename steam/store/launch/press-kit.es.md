@@ -20,7 +20,7 @@ Todo lo que está debajo de la línea se puede copiar a una página propia o a u
 | Dónde | Steam: [ENLACE] |
 | Sistema | Windows 10 y 11, 64 bits |
 | Idiomas | Español de Latinoamérica e inglés. Nadie habla en voz alta, ella tararea |
-| Duración | 7 noches. La primera semana cabe en una sola noche tuya: [DE 60 A 80 MINUTOS, REVISAR] |
+| Duración | 7 noches. La primera semana cabe en una sola noche tuya, unos [MINUTOS] minutos |
 | Finales | 14 |
 | Además | Una segunda semana en la que ella se acuerda de la primera, y un modo sin fin que se llama Insomnio |
 | Logros | 26 |
@@ -30,11 +30,11 @@ Todo lo que está debajo de la línea se puede copiar a una página propia o a u
 
 ## En 30 palabras
 
-Una mujer polilla entra por tu ventana a las 3 de la mañana para jugar cartas por tus focos. Señala una carta y averigua qué parte de ella está actuando.
+A las 3 de la mañana una mujer polilla se te mete por la ventana a jugarse tus focos. Una carta es mala. Sus antenas saben cuál. A veces actúan.
 
 ## En 100 palabras
 
-MOTH GIRL BLACKOUT es una comedia de cartas para una sola persona. A las 3 de la mañana una mujer polilla llamada Lumi se mete por tu ventana. Saluda a la lámpara, después a ti, y reparte. Si pierdes una mano, te apaga un foco de un beso. Su cara de póker es malísima, así que ensaya. Señala una carta y mírale los ojos, las antenas y las alas: algo de eso es actuado. Con mucha luz aguantas más. Con poca, ella es más sincera. Siete noches, catorce finales, un labial y una lámpara que se lleva todos los piropos.
+MOTH GIRL BLACKOUT es una comedia de cartas para una sola persona. A las 3 de la mañana, una mujer polilla llamada Lumi se te mete por la ventana. Saluda a la lámpara, después a ti, y reparte. Señala una carta y algo en ella se mueve: boca, ojos, antenas, alas. Una parte es teatro. Si pierdes la mano, te apaga los focos a besos. Con mucha luz aguantas más. Con poca, ella es más sincera. Su cara de póker es malísima, así que ensaya. Siete noches, catorce finales, un labial y una lámpara que se lleva todos los piropos.
 
 ## Lo raro del juego
 
@@ -56,7 +56,7 @@ MOTH GIRL BLACKOUT es una comedia de cartas para una sola persona. A las 3 de la
 
 ## Cómo se hizo
 
-Las imágenes, la música, los sonidos, los textos de la historia, la traducción y el programa se hicieron con ayuda de herramientas de IA generativa. Una persona eligió, corrigió y probó los resultados a mano. Mientras juegas no se genera nada. La página de la tienda dice lo mismo.
+Las imágenes, la música, los sonidos, los textos de la historia, la traducción y el programa se hicieron con ayuda de herramientas de IA generativa, bajo la dirección de una sola persona. Mientras juegas no se genera nada. La página de la tienda dice lo mismo.
 
 ## Videos y transmisiones
 
@@ -86,7 +86,7 @@ Se pueden usar en artículos, videos y publicaciones sobre el juego.
 
 | | |
 |---|---|
-| Idea, dirección, selección, corrección, pruebas | [NOMBRE O ESTUDIO] |
+| Idea y dirección | [NOMBRE O ESTUDIO] |
 | Portada | [ILUSTRADORA O ILUSTRADOR, CON SU PERMISO. O BORRA ESTA LÍNEA] |
 | Quienes lo probaron | [NOMBRES, CON SU PERMISO] |
 | Herramientas | IA generativa para imágenes, música, sonidos, textos, traducción y programa |

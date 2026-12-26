@@ -2,7 +2,7 @@
 
 Short posts for the news on your Steam page. Each one explains one thing, shows one picture and ends with a question. The answers are worth more than the clicks.
 
-**Where.** Steamworks, page of the game > Hub Admin > new post, a category for news. The bold line is the title. Where it says [PICTURE], press the picture button instead. Every post also needs a cover of 800 x 450 pixels: a screenshot from `../art/screenshots.en.md`, made smaller.
+**Where.** Steamworks, page of the game > Hub Admin > new event or announcement, a category for news. The bold line is the title. The name and picture of your own Steam account stand under every post, so look at your profile before the first one. Where it says [PICTURE], press the picture button instead. Every post also needs a cover of 800 x 450 pixels: a screenshot from `../art/screenshots.en.md`, made smaller.
 
 **Languages.** One post, several languages. The window has a language switch. Paste the texts from `devlogs.es.md` there, once under Spanish - Latin America and once under Spanish - Spain.
 
@@ -34,7 +34,7 @@ The fourth. A real part gets excited about the bad card, because she would love 
 
 In the first draft of the rules her mouth was LYING. That word made trouble. When somebody lies to you, you believe the opposite, and with four cards there is no opposite. Now the paper on the table says ACTING. It means: ignore this, look at the rest of her.
 
-Every night another part of her learns to act, so it stays this easy for exactly one evening.
+Tomorrow she starts to rehearse, and then it is not only the mouth any more. So it stays this easy for exactly one evening.
 
 A question for you: when somebody you know is bluffing, what gives them away? The hands? The eyebrows? I will read it all to Lumi. She will not listen.
 
@@ -44,7 +44,7 @@ A question for you: when somebody you know is bluffing, what gives them away? Th
 
 **The light is good for you and bad for you**
 
-Your health hangs on a string above the table. It is made of light bulbs. Lose a hand, and Lumi kisses one out. With none left you play the night again.
+Your health hangs on a string above the table. It is made of light bulbs. Lose a hand, and Lumi starts kissing them out. With none left you play the night again.
 
 So you want many. The trouble is that Lumi needs light to act.
 

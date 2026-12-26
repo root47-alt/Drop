@@ -2,7 +2,7 @@
 
 Son notas cortas para las noticias de tu página en Steam. Cada una explica una cosa, enseña una imagen y termina con una pregunta. Las respuestas valen más que los clics.
 
-**Dónde.** Steamworks, página del juego > Hub Admin > publicación nueva, en una categoría de noticias. La línea en negritas es el título. Donde dice [IMAGEN], usa el botón de imagen. Cada nota necesita además una portada de 800 x 450 píxeles: una captura de `../art/screenshots.es.md`, más chica.
+**Dónde.** Steamworks, página del juego > Hub Admin > evento o anuncio nuevo, en una categoría de noticias. La línea en negritas es el título. Debajo de cada nota salen el nombre y la foto de tu propia cuenta de Steam, así que revisa tu perfil antes de la primera. Donde dice [IMAGEN], usa el botón de imagen. Cada nota necesita además una portada de 800 x 450 píxeles: una captura de `../art/screenshots.es.md`, más chica.
 
 **Idiomas.** Una sola nota con varios idiomas. La ventana tiene un selector. Pega estos textos en Spanish - Latin America y otra vez en Spanish - Spain. Los de inglés están en `devlogs.en.md`.
 
@@ -34,7 +34,7 @@ La cuarta. Cuando una parte de ella es sincera, se emociona con la carta mala, p
 
 En el primer borrador de las reglas su boca MENTÍA. Esa palabra enredaba todo. Cuando alguien te miente, piensas que la verdad es lo contrario, y entre cuatro cartas no hay ningún contrario. Ahora el papel de la mesa dice ACTÚA. Quiere decir: a esta parte no le hagas caso, mira las demás.
 
-Cada noche otra parte de ella aprende a actuar, así que lo fácil dura exactamente una noche.
+Mañana se pone a ensayar, y entonces ya no es nada más la boca. O sea que lo fácil dura exactamente una noche.
 
 Te pregunto algo: cuando alguien que conoces está fingiendo, ¿en qué se le nota? ¿En las manos? ¿En las cejas? Le voy a leer todo a Lumi. No va a hacer caso.
 
@@ -44,7 +44,7 @@ Te pregunto algo: cuando alguien que conoces está fingiendo, ¿en qué se le no
 
 **La luz te salva y te complica**
 
-Tu salud cuelga de un cable arriba de la mesa y está hecha de focos. Cuando pierdes una mano, Lumi besa uno y lo apaga. Si ya no queda ninguno, la noche vuelve a empezar.
+Tu salud cuelga de un cable arriba de la mesa y está hecha de focos. Cuando pierdes una mano, Lumi los va apagando a besos. Si ya no queda ninguno, la noche vuelve a empezar.
 
 Entonces conviene tener muchos. El detalle es que Lumi necesita luz para actuar.
 
