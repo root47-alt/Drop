@@ -12,6 +12,11 @@ describe('a week', () => {
   it('starts every night with enough lights, and a retry with one more', () => {
     for (let n = 1; n <= 7; n++) { expect(R.lights(at(n))).toBeGreaterThanOrEqual(R.MIN_LIGHTS[n]); const r = R.newRun(3); r.night = n; r.retry = 1; R.startNight(r); expect(R.lights(r)).toBe(Math.min(8, R.MIN_LIGHTS[n] + 1)); }
   });
+  it('tries a night again after its opening scene: one more light, other cards, and what she told you stays told', () => {
+    const r = at(3); r.met = true; r.trust = 2; const from: R.Run = JSON.parse(JSON.stringify(r)); R.prepareHand(r, false); r.asked.push('age'); r.seen.hands = 4; R.loseLights(r, 8); expect(R.lights(r)).toBe(0);
+    const x = R.tryAgain(from, r); expect(x.met).toBe(true); expect(x.hand).toBe(0); expect(x.retry).toBe(1); expect(x.trust).toBe(2); expect(x.asked).toContain('age'); expect(x.seen.hands).toBe(4); expect(R.lights(x)).toBe(R.MIN_LIGHTS[3] + 1); expect(x.rng).not.toEqual(from.rng); expect(x.acting).toContain(x.practised); expect(from.retry).toBe(0);
+    const y = R.tryAgain(x, x); expect(y.retry).toBe(2); expect(R.lights(y)).toBe(R.MIN_LIGHTS[3] + 2); R.nextNight(y); expect(y.met).toBe(false);
+  });
   it('shows as many acting parts as the light allows, and trains the part @nolights talks about', () => {
     for (let seed = 1; seed < 60; seed++) { const a = at(2, seed); expect(R.prepareHand(a, false).cfg.acting).toEqual([a.practised]); const b = at(4, seed); const h = R.prepareHand(b, false); expect(h.cfg.acting.length).toBe(2); expect(h.cfg.acting).toContain(b.practised); }
   });

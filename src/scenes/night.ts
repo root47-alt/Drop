@@ -1,5 +1,6 @@
 import { dares, extra, insomnia, items, nights, silentDares, truths } from '../content/index.ts';
 import type { EndingId, NightScript, RuleId } from '../content/types.ts';
+import { relight } from '../content/relight.ts';
 import { iconUrl } from '../art/icons.ts';
 import { outCubic } from '../engine/ease.ts';
 import { vibrate } from '../engine/input.ts';
@@ -42,11 +43,12 @@ export function skippable(g: Game, ms: number): Promise<void> { return new Promi
 export type NightResult = { end: EndingId } | { end: null; dark: boolean };
 export async function runNight(g: Game, from = 0): Promise<NightResult> {
   const r = g.run!, n = r.endless ? -1 : r.night, s = nightOf(r), w = g.world, o = options(g); let old: { s: HandEnd['s']; ready: Ready } | null = null;
-  if (from === 0) {
+  if (from === 0 && !r.met) {
     if (!r.endless) g.data.nights[n] = copy({ ...r, retry: 0 }); startNight(r); g.checkpoint(); dress(g, true); await titleCard(g);
-    const e = await play(g, r.again && s.enterAgain ? s.enterAgain : s.enter, o); if (e) return { end: e }; if (ruleDue(r)) await houseRule(g);
-  } else { // Coming back in the middle of a night: the same lights as before, no top-up.
-    r.hand = from; dress(g); if (n === 4) w.lumi.drawn = null; if (n === 6 && from >= 2) w.lumi.handSmile = 1; w.outside = false; w.lumi.pose({ body: 'sit', eyes: 'calm', mouth: w.lumi.handSmile ? 'none' : 'smile', ant: 'calm', wings: 'calm' }); w.lumi.snap(); w.black = false; g.gfx.post.fade = 0; if (n === 5) { w.candle = 1; w.showBulbs = 0; } o.music?.(); }
+    const e = await play(g, r.again && s.enterAgain ? s.enterAgain : s.enter, o); if (e) return { end: e }; r.met = true; g.data.open = copy(r); g.checkpoint(); if (ruleDue(r)) await houseRule(g);
+  } else { // Coming back in the middle of a night, or trying it again: the same lights as before, no top-up.
+    r.hand = from; dress(g); if (n === 4) w.lumi.drawn = null; if (n === 6 && from >= 2) w.lumi.handSmile = 1; w.outside = false; w.lumi.pose({ body: 'sit', eyes: 'calm', mouth: w.lumi.handSmile ? 'none' : 'smile', ant: 'calm', wings: 'calm' }); w.lumi.snap(); w.black = false; g.gfx.post.fade = 0; if (n === 5) { w.candle = 1; w.showBulbs = 0; } o.music?.();
+    if (from === 0 && r.retry) { if (n === 5) g.snd.sfx('match'); else { g.snd.sfx('power_up'); w.flicker(0.9); } await g.wait(500); await play(g, relight[Math.min(relight.length - 1, r.retry > 2 ? 4 : (n + r.retry) % 4)], o); g.ui.hush(); } if (from === 0 && ruleDue(r)) await houseRule(g); }
 
   while (r.hand < handsIn(r)) {
     const h = r.hand; if (h > 0) { const e = await play(g, s.before?.[h], o); if (e) return { end: e }; } g.ui.hush();
