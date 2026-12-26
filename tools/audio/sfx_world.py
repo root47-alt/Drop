@@ -228,24 +228,28 @@ def thunder(v, r):
 
 @fx('match', peak=-7, loud=-20)
 def match(v, r):
-    """Scratch, a small sun, then a quiet flame."""
-    m = Mix(1.6, 2)
-    n = N(.17)
-    e = curve([(0, .3), (.03, .9), (.13, 1.1), (.17, .4)], n, .008)
-    m.add(norm(friction(n, r, e, soft=0, grain=.9, fibre=.8)), 0, -4, -.15)
-    m.add(norm(svf(white(n, r), 9000, .6, 'band') * e * np.maximum(1 + .8 * drift(n, r, 160, 1), .05)), 0, -8, -.15)
-    m.add(norm(resonate(grains(n, r, 900, e), [1100, 2100, 3600, 6200], [.006, .004, .003, .002], [1, 1, .8, .6])), 0, -8, -.15)
-    at = .135
-    n = N(1.3)
+    """The head rubs along the box, faster and brighter, a small sun, then a quiet flame that breathes. (Loud from the first moment, it was only radio noise.)"""
+    m = Mix(1.7, 2)
+    sec = .24
+    n = N(sec)
+    u = T(n) / sec
+    e = db(-22 + 22 * u ** .8) * np.clip((1 - u) / .08, 0, 1) * np.clip(T(n) / .004, 0, 1)
+    g = grains(n, r, curve([(0, 900), (sec, 1800)], n, .01), e)
+    rub = svf(colour(n, r, [(300, -10), (900, 0), (2500, -1), (6000, -2), (12000, -5), (16000, -12)]), curve([(0, 1400), (sec, 3200)], n, .02), .6, 'band')
+    box = resonate(g, [310, 540, 880], [.02, .015, .01], [1, .8, .5])
+    m.add(norm(norm(rub * e * (1 + .1 * drift(n, r, 95, 1))) + .1 * norm(resonate(g, [1350, 2300, 3900, 6400, 9800], [.005, .004, .003, .002, .0015], [.8, 1, 1, .9, .7])) + .4 * norm(box)), 0, -3, -.12)
+    at, sec = sec - .012, 1.15
+    n = N(sec)
     t = T(n)
-    e = np.clip(t / .035, 0, 1) * (.10 + .90 * np.exp(-t / .11)) * np.clip((1.3 - t) / .5, 0, 1)
-    fl = np.maximum(1 + .45 * drift(n, r, 22, 1) * np.clip(t / .1, .3, 1), .05)
-    for pan in (-.3, .3):
-        x = colour(n, r, [(90, -9), (260, -2), (900, -3), (2600, -3), (6000, -5), (12000, -12), (17000, -22)])
-        m.add(norm(svf(x, 1100 + 15000 * np.exp(-t / .16), .7, 'low') * e * fl), at, -4, pan)
-    m.add(norm(crackle(n, r, 30 + 500 * np.exp(-t / .10), e ** .5, 2000, 7500)), at, -11, .1)
-    m.add(norm(lp(white(n, r), 160) * e * fl), at, -13)
-    return near(m.out, -20)
+    e = np.clip(t / .010, 0, 1) * (np.exp(-t / .030) + db(-22) * np.clip((t - .03) / .10, 0, 1) * (1 + .6 * np.exp(-t / .25))) * np.clip((sec - t) / .40, 0, 1) ** 1.2
+    fl = np.maximum(1 + .21 * drift(n, r, 9, 1) + .15 * drift(n, r, 40, 1), .10)
+    for pan in (-.25, .25):
+        x = colour(n, r, [(150, -14), (500, -5), (1200, -2), (3000, 0), (7000, 0), (12000, -1), (16000, -9)])
+        m.add(norm(x * e * np.where(t < .06, 1, fl)), at, 0, pan)
+    m.add(norm(svf(white(n, r), 500 + 900 * np.exp(-t / .10), .8, 'band') * np.clip(t / .03, 0, 1) * np.exp(-t / .10)), at, -8)      # whoof
+    m.add(norm(crackle(n, r, 8, np.clip((t - .1) / .05, 0, 1) * np.clip((sec - t) / .3, 0, 1), 2500, 9000)), at, -32, .1)
+    m.add(norm(lp(white(n, r), 200) * e * fl), at, -20)
+    return near(m.out, -22)
 
 
 @fx('blow', peak=-9, loud=-21)

@@ -35,6 +35,8 @@ interface Bit { t: Tex; x: number; y: number; vx: number; vy: number; g: number;
 export interface WorldTex { night: Tex; noon: Tex; /** The window frame with the glass cut out: things outside are drawn behind it. */ window: Tex | null; table: Tex | null; tableNoon: Tex | null }
 /** Where the window frame sits in the room picture (2304 x 1317). */
 const PANE = { x: 566, y: 69, w: 2304, h: 1317 };
+/** The panes, in the same pixels. */
+const GLASS = { x: 860, y: 176, w: 562, h: 640 };
 export type Sky = 'night' | 'noon';
 
 /** The bedroom, the lights, Lumi, the table and every card. It has no rules: scenes tell it what to show. */
@@ -42,7 +44,7 @@ export class World {
   readonly lumi: Lumi; readonly cards = new Map<number, CardView>(); readonly bulbs = SOCKETS.map(() => new BulbView());
   cam = { x: new Spring(0, 0, 46, 0.95), y: new Spring(0, 0, 46, 0.95), z: new Spring(1, 1, 46, 0.95) }; private quake = 0; shakeOk = true;
   /** 0..1: candle on the table, daylight, held breath, curtain of black in front of the room only. */
-  candle = 0; private candleNow = 0; /** A birthday candle, the kind that is a number. */ candleNo: 8 | 9 = 9; private wax: Partial<Record<8 | 9, Tex>> = {}; noon = 0; private noonNow = 0; hush = 0; private hushNow = 0; /** Light from outside, for the hour before dawn. */ dawn = 0; private dawnNow = 0; /** The end of the afternoon, for the phone scene. */ dusk = 0; private duskNow = 0; /** How many of her things lie about in your room, 0 to 8. */ clutter = 0;
+  candle = 0; private candleNow = 0; /** A birthday candle, the kind that is a number. */ candleNo: 8 | 9 = 9; private wax: Partial<Record<8 | 9, Tex>> = {}; noon = 0; private noonNow = 0; hush = 0; private hushNow = 0; /** Light from outside, for the hour before dawn. */ dawn = 0; private dawnNow = 0; /** The end of the afternoon, for the phone scene. */ dusk = 0; private duskNow = 0; /** How many of her things lie about in your room, 0 to 8. */ clutter = 0; /** Rain on the window: the moon goes behind clouds. */ rain = 0; private rainNow = 0; private wetTex: { veil: Tex; streaks: Tex } | null = null;
   /** She is not in the room. With `peek` her eyes shine behind the window. */ outside = false; peek = false; windowOpen = false; black = false;
   lit = 0; t = 0; private bits: Bit[] = []; private shadeTex: Tex; private cable: Tex; private table: Tex; private motes: { x: number; y: number; z: number; p: number }[] = Array.from({ length: 26 }, (_, i) => ({ x: (i * 397) % W, y: (i * 263) % 900, z: 0.4 + ((i * 7) % 10) / 14, p: i * 1.7 }));
   /** 1 while she hides behind her last two cards. */ ritual = 0; showBulbs = 1; showTable = 1; private tableNow = 1; private bulbsNow = 1; readonly you: number[] = []; readonly hers: number[] = []; selected = -1; liftedYou = -1; hoverYou = -1; private drift = { x: 0, y: 0 }; private handLift = [0, 0];
@@ -93,13 +95,13 @@ export class World {
   /** Dust that comes off her wings and sinks slowly. */
   dust(n = 26): void { for (let i = 0; i < n; i++) { const side = i % 2 ? 1 : -1; const life = 1.6 + Math.random() * 1.6; this.bits.push({ t: Math.random() < 0.3 ? this.art.star : this.art.dot, x: W / 2 + side * (220 + Math.random() * 330), y: 180 + Math.random() * 380, vx: -side * Math.random() * 50, vy: 20 + Math.random() * 40, g: 26, r: 0, vr: 1, s: 0.1 + Math.random() * 0.24, life, max: life, c: [0.9, 1, 0.72], add: true, sway: 26 }); } }
 
-  reset(): void { this.clearCards(); this.bits = []; this.candle = this.noon = this.hush = this.dawn = this.dusk = this.clutter = 0; this.outside = this.peek = this.windowOpen = this.black = false; this.ritual = 0; this.holding = -1; this.showTable = 1; this.showBulbs = 1; for (const b of this.bulbs) { b.stake = 0; b.hold = 0; b.hot = 0; } this.look(0, 0, 1); const L = this.lumi; L.hands = 'arms'; L.talk = 0; L.gaze = null; L.drawn = null; L.smear = 0; L.blush = 0; L.wet = 0; L.mouthAlpha = 1; L.hot = { eyes: 0, antennae: 0, wings: 0, mouth: 0 }; L.still = false; this.g.post.fade = 0; this.g.post.flashK = 0; this.g.post.lids = 0; this.g.post.aberration = 0; this.g.post.wave = 0; }
+  reset(): void { this.clearCards(); this.bits = []; this.candle = this.noon = this.hush = this.dawn = this.dusk = this.clutter = this.rain = 0; this.outside = this.peek = this.windowOpen = this.black = false; this.ritual = 0; this.holding = -1; this.showTable = 1; this.showBulbs = 1; for (const b of this.bulbs) { b.stake = 0; b.hold = 0; b.hot = 0; } this.look(0, 0, 1); const L = this.lumi; L.hands = 'arms'; L.talk = 0; L.gaze = null; L.drawn = null; L.smear = 0; L.blush = 0; L.wet = 0; L.mouthAlpha = 1; L.hot = { eyes: 0, antennae: 0, wings: 0, mouth: 0 }; L.still = false; this.g.post.fade = 0; this.g.post.flashK = 0; this.g.post.lids = 0; this.g.post.aberration = 0; this.g.post.wave = 0; }
 
   // ------------------------------------------------------------ time
   update(dt: number): void {
     this.t += dt; this.g.time = this.t; for (const s of [this.cam.x, this.cam.y, this.cam.z]) s.step(dt); this.quake = Math.max(0, this.quake - dt * 2.6);
     let sum = 0; for (const b of this.bulbs) { b.glow.step(dt); b.swing.step(dt); b.stakeNow = damp(b.stakeNow, b.stake, 0.08, dt); b.hotNow = damp(b.hotNow, b.hot, 0.06, dt); if (b.flick > 0) b.flick -= dt; if (Math.random() < dt * 0.05) b.swing.kick((Math.random() - 0.5) * 0.12); sum += clamp(this.bulbLevel(b)); }
-    this.candleNow = damp(this.candleNow, this.candle, 0.25, dt); this.noonNow = damp(this.noonNow, this.noon, 0.4, dt); this.hushNow = damp(this.hushNow, this.hush, 0.1, dt); this.dawnNow = damp(this.dawnNow, this.dawn, 0.8, dt); this.duskNow = damp(this.duskNow, this.dusk, 0.5, dt); this.tableNow = damp(this.tableNow, this.showTable, 0.12, dt); this.bulbsNow = damp(this.bulbsNow, this.showBulbs, 0.15, dt);
+    this.candleNow = damp(this.candleNow, this.candle, 0.25, dt); this.noonNow = damp(this.noonNow, this.noon, 0.4, dt); this.hushNow = damp(this.hushNow, this.hush, 0.1, dt); this.dawnNow = damp(this.dawnNow, this.dawn, 0.8, dt); this.duskNow = damp(this.duskNow, this.dusk, 0.5, dt); this.rainNow = damp(this.rainNow, this.rain, 0.6, dt); this.tableNow = damp(this.tableNow, this.showTable, 0.12, dt); this.bulbsNow = damp(this.bulbsNow, this.showBulbs, 0.15, dt);
     const i = Math.floor(sum), f = sum - i; const lv = lerp(LEVEL[Math.min(8, i)], LEVEL[Math.min(8, i + 1)], f) * this.bulbsNow; const fl = 0.92 + 0.05 * Math.sin(this.t * 9.1) + 0.04 * Math.sin(this.t * 14.7 + 2);
     this.lit = Math.max(lv, this.candleNow * 0.58 * fl, this.noonNow, this.dawnNow * 0.55, this.duskNow * 0.8) * (1 - 0.55 * this.hushNow);
     const L = this.lumi, k = this.lit; const warm = clamp(1 - this.noonNow - this.dawnNow); let tint = mixc([0.42, 0.36, 0.78], mixc([1, 0.92, 0.86], [1, 1, 1], smooth(0.55, 0.95, k)), smooth(0.05, 0.8, k)); if (this.candleNow > 0.01) tint = mixc(tint, [1, 0.8 * fl, 0.56], this.candleNow * 0.75); if (this.dawnNow > 0.01) tint = mixc(tint, [0.92, 0.86, 1], this.dawnNow * 0.7); if (this.duskNow > 0.01) tint = mixc(tint, [1, 0.86, 0.84], this.duskNow * 0.7);
@@ -116,7 +118,7 @@ export class World {
   draw(): void {
     const g = this.g, A = this.art, k = this.lit, n = this.noonNow; g.begin([0.02, 0.012, 0.04]);
     const R = (t: Tex, tint: RGB, alpha: number) => { const s = Math.max(W / t.w, H / t.h) * 1.06; g.sprite(t, mul(this.view(0.55), place(W / 2, H / 2, 0, s, s, t.w / 2, t.h / 2)), { tint, alpha }); };
-    if (n < 0.99) { let c = mixc([0.1, 0.1, 0.23], [0.66, 0.58, 0.7], smooth(0, 1, k)); if (this.candleNow > 0.01) c = mixc(c, [0.62, 0.4, 0.3], this.candleNow * 0.6); if (this.dawnNow > 0.01) c = mixc(c, [0.72, 0.68, 0.86], this.dawnNow); if (this.duskNow > 0.01) c = mixc(c, [1.02, 0.72, 0.74], this.duskNow); R(this.tex.night, c, 1); } if (n > 0.01) R(this.tex.noon, [1, 1, 1], n); if (this.outside && this.peek) this.outsideHer();
+    let paint: RGB = [1, 1, 1]; if (n < 0.99) { let c = mixc([0.1, 0.1, 0.23], [0.66, 0.58, 0.7], smooth(0, 1, k)); if (this.candleNow > 0.01) c = mixc(c, [0.62, 0.4, 0.3], this.candleNow * 0.6); if (this.dawnNow > 0.01) c = mixc(c, [0.72, 0.68, 0.86], this.dawnNow); if (this.duskNow > 0.01) c = mixc(c, [1.02, 0.72, 0.74], this.duskNow); paint = c; R(this.tex.night, c, 1); } const wet = this.rainNow > 0.01 && n < 0.5 && !!this.tex.window, her = this.outside && this.peek; if (wet || her) this.behindGlass(paint, wet, her); if (n > 0.01) R(this.tex.noon, [1, 1, 1], n);
     const glow = (x: number, y: number, s: number, c: RGB, a: number, par = 1) => g.sprite(A.glow, mul(this.view(par), place(x, y, 0, s / A.glow.w, s / A.glow.h, A.glow.w / 2, A.glow.h / 2)), { tint: c, alpha: a, blend: 'add' });
     if (n < 0.5) glow(W / 2, 330, 1900, mixc([0.5, 0.18, 0.62], [1, 0.62, 0.36], this.candleNow), 0.1 + 0.3 * k * (1 - this.dawnNow), 0.8);
     const cam = this.lumiCam; if (!this.outside) this.lumi.draw(cam);
@@ -127,10 +129,19 @@ export class World {
     for (const b of this.bits) { const a = clamp(b.life / b.max * 1.8); g.sprite(b.t, place(b.x, b.y, b.r, b.s, b.s, b.t.w / 2, b.t.h / 2), { tint: b.c, alpha: a, blend: b.add ? 'add' : 'normal' }); }
     g.post.bloom = 0.5 + 0.25 * (1 - k); g.post.saturation = 0.82 + 0.2 * k; g.end();
   }
-  /** Two eyes and a shape on the other side of the glass. */
+  /** Everything on the other side of the glass: clouds and rain, or two eyes and a shape. The painted window frame goes on top. */
+  private behindGlass(paint: RGB, wet: boolean, her: boolean): void {
+    const g = this.g, t = this.tex.window, s = Math.max(W / PANE.w, H / PANE.h) * 1.06, room = mul(this.view(0.55), place(W / 2, H / 2, 0, s, s, PANE.w / 2, PANE.h / 2)), q = this.rainNow; const T = wet ? (this.wetTex ??= rainArt(g)) : null; const pale = mixc([0.3, 0.32, 0.62], [0.66, 0.64, 0.92], smooth(0, 1, this.lit));
+    if (T) g.sprite(T.veil, mul(room, place(GLASS.x, GLASS.y, 0, GLASS.w / 8, GLASS.h / 8)), { flat: { color: [paint[0] * 0.13, paint[1] * 0.12, paint[2] * 0.27], k: 1 }, alpha: 0.84 * q });
+    if (her) this.outsideHer();
+    if (T) {
+      for (let i = 0; i < 26; i++) { const near = i % 3 === 0, v = near ? 1900 : 1350, h = GLASS.h - 150, y = (i * 211.7 + this.t * v) % h, x = GLASS.x + ((i * 137.3 + Math.floor((i * 211.7 + this.t * v) / h) * 89.1) % (GLASS.w - 60)) - (y / h) * 40; g.sprite(T.streaks, mul(room, place(x + 30, GLASS.y + 8 + y, 0, near ? 1.15 : 0.8, near ? 1.1 : 0.85)), { tint: pale, alpha: (near ? 0.62 : 0.36) * q, blend: 'add' }); }
+      for (let i = 0; i < 16; i++) { const f = this.t * (0.05 + (i % 5) * 0.02) + i * 0.37, u = f % 1, y = u + 0.035 * Math.sin(f * 60) * (i % 2), x = GLASS.x + 24 + ((i * 97.7 + Math.floor(f) * 61) % (GLASS.w - 48)); g.sprite(this.art.dot, mul(room, place(x + Math.sin(y * 22 + i) * 5, GLASS.y + 20 + clamp(y) * (GLASS.h - 60), 0, 0.11, 0.17, 32, 32)), { tint: pale, alpha: 0.85 * q * Math.min(1, u * 8, (1 - u) * 8) }); }
+    }
+    if (t) g.sprite(t, mul(room, place(PANE.x, PANE.y)), { tint: paint });
+  }
   private outsideHer(): void {
-    const g = this.g, L = this.lumi, t = this.tex.window, s = Math.max(W / PANE.w, H / PANE.h) * 1.06, room = mul(this.view(0.55), place(W / 2, H / 2, 0, s, s, PANE.w / 2, PANE.h / 2)); const keep = L.light; L.light = { lit: 0.02, tint: [0.5, 0.5, 0.8], shade: [0.03, 0.025, 0.09], rims: [{ x: -4, y: -7, color: [0.75, 0.8, 1], k: 0.75 }] }; L.draw(mul(this.view(0.55), place(934, 372, 0, 0.86, 0.86, MID.x, MID.y))); L.light = keep;
-    if (t) { const k = this.lit, c = mixc([0.1, 0.1, 0.23], [0.66, 0.58, 0.7], smooth(0, 1, k)); g.sprite(t, mul(room, place(PANE.x, PANE.y)), { tint: c }); }
+    const L = this.lumi, keep = L.light; L.light = { lit: 0.02, tint: [0.5, 0.5, 0.8], shade: [0.03, 0.025, 0.09], rims: [{ x: -4, y: -7, color: [0.75, 0.8, 1], k: 0.75 }] }; L.draw(mul(this.view(0.55), place(934, 372, 0, 0.86, 0.86, MID.x, MID.y))); L.light = keep;
   }
   private card(c: CardView, m: Mat, hers: boolean): void {
     if (c.alpha < 0.01) return; const g = this.g, f = Math.cos(clamp(c.flip.x) * Math.PI), front = f < 0, t = front ? this.art.face[c.sym] : this.art.back; const sx = Math.max(0.03, Math.abs(f)); const dx = hers ? this.drift.x : 0, dy = hers ? this.drift.y : 0, q = c.shake > 0 ? Math.sin(this.t * 60) * 7 * Math.min(1, c.shake * 3) : 0;
@@ -165,6 +176,12 @@ const cv = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D]
 function cable(): HTMLCanvasElement { const [e, c] = cv(W, 520); for (const s of [0, 1]) { const f = (x: number) => (s ? W - x : x); const p = SOCKETS.filter((_, i) => i % 2 === s).map(([x, y]) => [x, y + 6] as [number, number]); stroke(c, [[f(700), -20, 6], [p[0][0], p[0][1] - 4, 7], [p[1][0], p[1][1] - 2, 7], [p[2][0], p[2][1], 7], [p[3][0], p[3][1], 6], [f(300), 470, 5], [f(290), 500, 3]] as P3[], '#0a0614', 0.5, 5 + s); stroke(c, [[f(700), -22, 1], [p[0][0], p[0][1] - 7, 1.6], [p[1][0], p[1][1] - 5, 1.6], [p[2][0] + 2, p[2][1] - 3, 1.4], [p[3][0] + 2, p[3][1], 1]] as P3[], '#57407f', 0.4, 9); } return e; }
 /** The line you drew, as a print on a bulb. */
 function lipPrint(d: readonly (readonly (readonly number[])[])[]): HTMLCanvasElement { const [e, c] = cv(128, 128), p = d.flat(), x = p.map((q) => q[0]), y = p.map((q) => q[1]), w = Math.max(40, Math.max(...x) - Math.min(...x)), k = Math.min(1.5, 104 / w), mx = (Math.min(...x) + Math.max(...x)) / 2, my = (Math.min(...y) + Math.max(...y)) / 2; for (const s of d) if (s.length > 1) stroke(c, s.map((q) => [64 + (q[0] - mx) * k, 64 + (q[1] - my) * k, Math.max(5, q[2] * k * 1.7)] as P3), '#e01e63', 0.5, 5); return e; }
+/** Rain as somebody with a brush would draw it: a few thin strokes that swell in the middle. */
+function rainArt(g: Gfx): { veil: Tex; streaks: Tex } {
+  const v = document.createElement('canvas'); v.width = v.height = 8; const a = v.getContext('2d')!; a.fillStyle = '#fff'; a.fillRect(0, 0, 8, 8);
+  const c = document.createElement('canvas'); c.width = 120; c.height = 140; const x = c.getContext('2d')!; x.fillStyle = '#fff'; for (const [px, py, l, w] of [[22, 6, 84, 2.6], [47, 52, 60, 1.8], [70, 20, 104, 3], [92, 0, 46, 1.6], [108, 66, 70, 2.4]] as const) { x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px - l * 0.05 + w, py + l * 0.5, px - l * 0.12, py + l); x.quadraticCurveTo(px - l * 0.05 - w * 0.4, py + l * 0.5, px, py); x.fill(); }
+  return { veil: g.tex(v, true), streaks: g.tex(c, true) };
+}
 /** Pink wax with white stripes, on a saucer. She takes the 9 for the 9 bus. */
 function numberCandle(n: 8 | 9): HTMLCanvasElement {
   const [e, c] = cv(220, 330), loop = (x: number, y: number, rx: number, ry: number, w: number, a0 = 0): P3[] => Array.from({ length: 13 }, (_, i) => { const a = a0 + (i / 12) * Math.PI * 2; return [x + Math.cos(a) * rx, y + Math.sin(a) * ry, w] as P3; });

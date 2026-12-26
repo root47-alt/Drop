@@ -663,7 +663,7 @@ def takes():
 
 
 # dB on top of the common level. A gasp is all air, and air is loud on a phone. High notes are too.
-TRIM = {'gasp': -3.5, 'note_1': 1.5, 'note_2': 1.2, 'note_3': 1.0, 'note_4': .5, 'note_6': -.8, 'note_7': -1.8, 'note_8': -3.0}
+TRIM = {'gasp': -3.5, 'sad': 1.5, 'sleepy': 1.8, 'note_1': 1.5, 'note_2': 1.2, 'note_3': 1.0, 'note_4': .5, 'note_6': -.8, 'note_7': -1.8, 'note_8': -3.0}
 
 
 def _head(x, at=-38):
