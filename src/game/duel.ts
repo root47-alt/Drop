@@ -1,44 +1,33 @@
 import { Rng, type RngState } from './rng.ts';
-import { honestTells, partsWith, rollTells, type Mood, type Part, type Tell, type Tells } from './tells.ts';
+import { honestVoices, rollVoices, speakers, type Part, type TalkCfg, type Voice } from './talk.ts';
 import { choose, learn, type Cue, type Reading, type ReaderState } from './reader.ts';
 
 export type Side = 'you' | 'lumi';
 export const other = (s: Side): Side => (s === 'you' ? 'lumi' : 'you');
 export const SYMBOLS = ['lamp', 'key', 'teacup', 'spool', 'bell', 'snail', 'umbrella', 'perfume', 'scissors', 'sweater', 'cake', 'cat'] as const;
 export type Sym = (typeof SYMBOLS)[number] | 'blackout';
-export interface Card { id: number; sym: Sym; gold: boolean; mark: boolean }
+export interface Card { id: number; sym: Sym; bow: boolean }
 
-export interface HandCfg {
+export interface HandCfg extends TalkCfg {
   pairs: number;
-  golds: number;
-  /** Blackouts dealt to each side. Normally one, to Lumi. A second Blackout is its partner: whoever unites them ends the danger for both. */
+  /** Blackouts dealt to each side. Normally one, to Lumi. Two Blackouts are a pair: whoever unites them ends the danger for both. */
   odd: { you: 0 | 1; lumi: 0 | 1 };
-  /** Who draws first. */
   first: Side;
-  /** Live masks for this hand (the mouth is always one unless mouthless). */
-  masks: Part[];
-  mouthless: boolean;
-  leak: number;
-  act: number;
-  doubleBluff: number;
-  bluffPerCall: number;
-  sync: number;
-  fakeTreasure: number;
-  maskDelay: number;
-  /** Whoever ends with the Blackout wins. */
+  /** One of her cards wears a bow on each of your draws: worth more if it is harmless. She ties it without looking. */
+  bow: boolean;
+  /** Whoever ends with the Blackout wins. She perks DOWN at it then, because she wants to keep it. */
   lucky: boolean;
-  /** Every reaction is shown reversed. */
-  opposite: boolean;
   readSkill: number;
   baseStake: number;
+  /** The first time the Blackout comes back to you costs nothing extra. */
+  soft: boolean;
 }
 export const defaultHand: HandCfg = {
-  pairs: 5, golds: 1, odd: { you: 0, lumi: 1 }, first: 'you', masks: [], mouthless: false, leak: 0.75, act: 0.8, doubleBluff: 0.25, bluffPerCall: 0.08, sync: 0,
-  fakeTreasure: 0.2, maskDelay: 260, lucky: false, opposite: false, readSkill: 1, baseStake: 1,
+  pairs: 5, odd: { you: 0, lumi: 1 }, first: 'you', mouth: 'act', acting: [], voices: 2, hidden: [], always: [], quiet: 0, bow: false, lucky: false, readSkill: 1, baseStake: 1, soft: false,
 };
 
-/** What was visible and what was true for one of your risky draws. Feeds the notes and the recap. */
-export interface Evidence { up: Part[]; down: Part[]; lied: Part[]; honest: Part[]; blackout: boolean; k: number }
+/** One risky draw of yours, kept for the notes, the lie replay and the paper after the hand. */
+export interface Evidence { voices: Voice[]; took: number; blackout: boolean; k: number; fed: boolean; cards: number[]; oddId: number }
 
 export interface HandState {
   rng: RngState;
@@ -46,142 +35,94 @@ export interface HandState {
   you: Card[];
   lumi: Card[];
   turn: Side;
-  tells: Tells | null;
-  /** She was fed a light: everything she shows on this draw is true. */
+  /** What her parts say on your risky draw. Null on every other turn. */
+  voices: Voice[] | null;
+  spoke: Part[];
   fed: boolean;
   /** Times the Blackout has reached your hand. Each return makes the hand heavier. */
   came: number;
   /** Times it has reached hers after the deal. */
   gave: number;
   flustered: boolean;
-  calls: number;
   pairsYou: Card[];
   pairsLumi: Card[];
-  goldYou: number;
-  goldLumi: number;
   evidence: Evidence[];
   over: null | { winner: Side | 'nobody' };
 }
 
 const hasOdd = (h: readonly Card[]) => h.some((c) => c.sym === 'blackout');
 export const isRisky = (s: HandState): boolean => hasOdd(s.turn === 'you' ? s.lumi : s.you);
-/** Bulbs she drinks if you lose now. */
-export const stake = (s: HandState): number => s.cfg.baseStake + Math.max(0, s.came - 1);
-/** Reward weight if you win now. */
-export const prize = (s: HandState): number => 1 + Math.max(0, s.gave - s.cfg.odd.you);
+/** Lights she puts out if you lose now. */
+export const stake = (s: HandState): number => s.cfg.baseStake + Math.max(0, s.came - 1 - (s.cfg.soft ? 1 : 0));
 
-export function deal(cfg: HandCfg, seed: number | RngState, calls = 0): HandState {
-  const rng = new Rng(seed);
-  const syms = rng.sample(SYMBOLS, cfg.pairs);
-  let id = 0;
-  const mk = (sym: Sym, gold = false): Card => ({ id: id++, sym, gold, mark: false });
-  const you: Card[] = [], lumi: Card[] = [];
-  syms.forEach((s, i) => { const g = i < cfg.golds; you.push(mk(s, g)); lumi.push(mk(s, g)); });
-  if (cfg.odd.you) you.push(mk('blackout'));
-  if (cfg.odd.lumi) lumi.push(mk('blackout'));
+export function deal(cfg: HandCfg, seed: number | RngState): HandState {
+  const rng = new Rng(seed); const syms = rng.sample(SYMBOLS, cfg.pairs); let id = 0;
+  const mk = (sym: Sym): Card => ({ id: id++, sym, bow: false }); const you: Card[] = [], lumi: Card[] = [];
+  for (const s of syms) { you.push(mk(s)); lumi.push(mk(s)); }
+  if (cfg.odd.you) you.push(mk('blackout')); if (cfg.odd.lumi) lumi.push(mk('blackout'));
   rng.shuffle(you); rng.shuffle(lumi);
-  const s: HandState = {
-    rng: rng.s, cfg, you, lumi, turn: cfg.first, tells: null, fed: false, came: cfg.odd.you, gave: 0, flustered: false, calls,
-    pairsYou: [], pairsLumi: [], goldYou: 0, goldLumi: 0, evidence: [], over: null,
-  };
-  return startTurn(s);
+  return startTurn({
+    rng: rng.s, cfg, you, lumi, turn: cfg.first, voices: null, spoke: [], fed: false, came: cfg.odd.you, gave: 0, flustered: false, pairsYou: [], pairsLumi: [], evidence: [], over: null,
+  });
 }
 
-const asTell = (c: Card) => ({ id: c.id, blackout: c.sym === 'blackout', gold: c.gold });
+const asTalk = (c: Card) => ({ id: c.id, blackout: c.sym === 'blackout' });
 
-/** Rolls her reactions when it is your turn. Her cards are already fixed: only what she shows is decided here. */
+/** Decides what she shows on your next risky draw. Her cards are already fixed: nothing here can move the Blackout. */
 export function startTurn(s: HandState): HandState {
-  if (s.over || s.turn !== 'you') return { ...s, tells: null, fed: false };
-  const rng = new Rng(s.rng);
-  const cards = s.lumi.map(asTell);
-  let masks: Part[] = s.cfg.masks.filter((m) => m !== 'mouth');
-  if (s.flustered && masks.length) masks = masks.filter((_, i) => i !== rng.int(masks.length));
-  if (!s.cfg.mouthless) masks = ['mouth', ...masks];
-  const rules = {
-    masks, leak: s.cfg.leak, act: s.cfg.act, sync: s.cfg.sync, fakeTreasure: s.cfg.fakeTreasure, maskDelay: s.cfg.maskDelay,
-    doubleBluff: Math.min(0.55, s.cfg.doubleBluff + s.cfg.bluffPerCall * s.calls),
-  };
-  return { ...s, tells: rollTells(cards, rules, rng), fed: false, flustered: false, rng: rng.s };
+  if (s.over || s.turn !== 'you' || !isRisky(s)) return { ...s, voices: null, fed: false };
+  const rng = new Rng(s.rng); const who = speakers(s.cfg, s.spoke, rng); const voices = rollVoices(s.lumi.map(asTalk), s.cfg, who, s.flustered, rng);
+  const tie = s.cfg.bow && s.lumi.length > 1 ? rng.int(s.lumi.length) : -1;
+  return { ...s, lumi: s.lumi.map((c, i) => ({ ...c, bow: i === tie })), voices, spoke: who, fed: false, flustered: false, rng: rng.s };
 }
 
-/** What the player sees on one part, after house rules that change how reactions are displayed. */
-export function shown(s: HandState, t: Tell): Mood {
-  let m: number = t.mood;
-  if (s.cfg.lucky && m === 1) m = -1; // the Blackout is precious now, so she is sad to lose it
-  if (s.cfg.opposite) m = -m;
-  return (m === 0 ? 0 : m) as Mood;
-}
+export const canFeed = (s: HandState, lit: number): boolean => !s.over && s.turn === 'you' && !!s.voices && !s.fed && lit >= 2;
+/** Give her a light (the caller removes the bulb). For this draw everything she shows is real. */
+export const feed = (s: HandState): HandState => ({ ...s, fed: true, voices: honestVoices(s.lumi.map(asTalk), s.cfg.hidden) });
 
-export const canFeed = (s: HandState, lit: number): boolean => !s.over && s.turn === 'you' && !s.fed && isRisky(s) && lit >= 2;
-/** Feed her a light (the caller removes the bulb). She shows the truth for this draw. */
-export function feed(s: HandState): HandState { return { ...s, fed: true, tells: honestTells(s.lumi.map(asTell)) }; }
-
-export interface Took { state: HandState; card: Card; pair: Card | null; blackout: boolean; called: Part[]; gold: boolean }
+export interface Took { state: HandState; card: Card; pair: Card | null; blackout: boolean; called: Part[]; bow: boolean }
 
 function settle(s: HandState): HandState {
   if (s.you.length && s.lumi.length) return s;
-  const y = hasOdd(s.you), l = hasOdd(s.lumi);
-  if (!y && !l) return s.you.length + s.lumi.length === 0 ? { ...s, over: { winner: 'nobody' } } : { ...s, over: { winner: s.you.length ? 'lumi' : 'you' } };
-  const stuck: Side = y ? 'you' : 'lumi';
-  return { ...s, over: { winner: s.cfg.lucky ? stuck : other(stuck) } };
+  const y = hasOdd(s.you), l = hasOdd(s.lumi); if (!y && !l) return { ...s, over: { winner: 'nobody' } };
+  const stuck: Side = y ? 'you' : 'lumi'; return { ...s, over: { winner: s.cfg.lucky ? stuck : other(stuck) } };
 }
 
 function move(s: HandState, from: Side, id: number): { s: HandState; card: Card; pair: Card | null } {
-  const src = [...s[from]]; const i = src.findIndex((c) => c.id === id);
-  if (i < 0) throw new Error(`card ${id} is not in ${from}'s hand`);
-  const [card] = src.splice(i, 1); const to = other(from); const dst = [...s[to]];
-  const j = dst.findIndex((c) => c.sym === card.sym); let pair: Card | null = null;
+  const src = [...s[from]]; const i = src.findIndex((c) => c.id === id); if (i < 0) throw new Error(`card ${id} is not in ${from}'s hand`);
+  const [raw] = src.splice(i, 1); const card = { ...raw, bow: false }; const to = other(from); const dst = [...s[to]]; const j = dst.findIndex((c) => c.sym === card.sym); let pair: Card | null = null;
   const next: HandState = { ...s };
-  if (j >= 0) {
-    [pair] = dst.splice(j, 1);
-    if (to === 'you') { next.pairsYou = [...s.pairsYou, card, pair]; if (card.gold) next.goldYou = s.goldYou + 1; } else { next.pairsLumi = [...s.pairsLumi, card, pair]; if (card.gold) next.goldLumi = s.goldLumi + 1; }
-  } else { const rng = new Rng(s.rng); dst.splice(rng.int(dst.length + 1), 0, card); next.rng = rng.s; }
-  next[from] = src; next[to] = dst;
-  return { s: next, card, pair };
+  if (j >= 0) { [pair] = dst.splice(j, 1); if (to === 'you') next.pairsYou = [...s.pairsYou, card, pair]; else next.pairsLumi = [...s.pairsLumi, card, pair]; }
+  else { const rng = new Rng(s.rng); dst.splice(rng.int(dst.length + 1), 0, card); next.rng = rng.s; }
+  next[from] = src; next[to] = dst; return { s: next, card, pair };
 }
 
 /** You take a card from Lumi. */
 export function take(s: HandState, id: number): Took {
   if (s.over) throw new Error('hand is over'); if (s.turn !== 'you') throw new Error('not your turn');
-  const risky = isRisky(s); const t = s.tells?.[id];
-  const { s: n, card, pair } = move(s, 'lumi', id);
-  const blackout = card.sym === 'blackout';
-  let called: Part[] = [];
-  let next = n;
-  if (risky && t && s.tells) {
-    const bad = s.cfg.lucky ? !blackout : blackout;
-    called = !bad && !s.fed ? partsWith(t, 1).filter((p) => t[p].mask) : [];
-    const lied = new Set<Part>(), honest = new Set<Part>();
-    // Only what this draw proves: a part that pushed the card you took was right or wrong about it.
-    for (const p of partsWith(t, 1)) (blackout ? honest : lied).add(p);
-    if (s.lumi.length === 2) { const o = s.lumi.find((c) => c.id !== id)!; for (const p of partsWith(s.tells[o.id], 1)) (o.sym === 'blackout' ? honest : lied).add(p); }
-    next = { ...next, evidence: [...s.evidence, { up: partsWith(t, 1), down: partsWith(t, -1), lied: [...lied], honest: [...honest], blackout, k: s.lumi.length }] };
-    if (called.length) next = { ...next, flustered: true, calls: s.calls + 1 }; else if (!blackout) next = { ...next, calls: Math.max(0, s.calls - 0.5) };
+  const risky = isRisky(s); const { s: n, card, pair } = move(s, 'lumi', id); const blackout = card.sym === 'blackout'; const bow = !!s.lumi.find((c) => c.id === id)?.bow; let next = n; let called: Part[] = [];
+  if (risky && s.voices) {
+    const good = s.cfg.lucky ? blackout : !blackout;
+    called = good && !s.fed ? s.voices.filter((v) => v.card === id && !v.real).map((v) => v.part) : [];
+    next = { ...next, flustered: called.length > 0, evidence: [...s.evidence, { voices: s.voices, took: id, blackout, k: s.lumi.length, fed: s.fed, cards: s.lumi.map((c) => c.id), oddId: s.lumi.find((c) => c.sym === 'blackout')!.id }] };
   }
   if (blackout && !pair) next = { ...next, came: s.came + 1 };
-  next = settle({ ...next, turn: 'lumi', tells: null, fed: false });
-  return { state: next, card, pair, blackout, called, gold: !!pair && card.gold };
+  next = settle({ ...next, turn: 'lumi', voices: null, fed: false });
+  return { state: next, card, pair, blackout, called, bow: bow && !blackout };
 }
 
-/** Lumi decides which of your cards to take. On a free draw she just grabs one. */
+/** Lumi decides which of your cards to go for. On a free draw she just grabs one. */
 export function plan(s: HandState, reader: ReaderState, cues: readonly Cue[], skill = s.cfg.readSkill): { state: HandState; id: number; reading: Reading | null } {
-  const rng = new Rng(s.rng);
-  if (!isRisky(s)) { const id = rng.pick(s.you).id; return { state: { ...s, rng: rng.s }, id, reading: null }; }
-  const reading = choose(reader, cues, skill, rng, !s.cfg.lucky);
-  return { state: { ...s, rng: rng.s }, id: cues[reading.index].id, reading };
+  const rng = new Rng(s.rng); if (!isRisky(s)) { const id = rng.pick(s.you).id; return { state: { ...s, rng: rng.s }, id, reading: null }; }
+  const reading = choose(reader, cues, skill, rng, !s.cfg.lucky); return { state: { ...s, rng: rng.s }, id: cues[reading.index].id, reading };
 }
 
 /** Lumi takes a card from you. Pass the cues she saw so that she can learn from the result. */
 export function give(s: HandState, id: number, reader: ReaderState, cues: readonly Cue[] = []): Took & { reader: ReaderState } {
   if (s.over) throw new Error('hand is over'); if (s.turn !== 'lumi') throw new Error('not her turn');
-  const risky = isRisky(s);
-  const odd = cues.findIndex((c) => s.you.find((y) => y.id === c.id)?.sym === 'blackout');
-  const { s: n, card, pair } = move(s, 'you', id);
-  const blackout = card.sym === 'blackout';
-  let next: HandState = blackout && !pair ? { ...n, gave: s.gave + 1 } : n;
-  next = settle({ ...next, turn: 'you' });
-  if (!next.over) next = startTurn(next);
+  const risky = isRisky(s); const odd = cues.findIndex((c) => s.you.find((y) => y.id === c.id)?.sym === 'blackout'); const { s: n, card, pair } = move(s, 'you', id); const blackout = card.sym === 'blackout';
+  let next: HandState = blackout && !pair ? { ...n, gave: s.gave + 1 } : n; next = settle({ ...next, turn: 'you' }); if (!next.over) next = startTurn(next);
   // She only learns when the truth shows itself: she drew it, or just one other card was left.
   const known = risky && cues.length > 1 && (blackout || s.you.length === 2);
-  return { state: next, card, pair, blackout, called: [], gold: !!pair && card.gold, reader: known ? learn(reader, cues, odd) : reader };
+  return { state: next, card, pair, blackout, called: [], bow: false, reader: known ? learn(reader, cues, odd) : reader };
 }

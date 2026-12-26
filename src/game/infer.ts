@@ -1,72 +1,49 @@
 import { isRisky, type HandState } from './duel.ts';
-import { LIVE_PARTS, PARTS, type Part, type Tells } from './tells.ts';
+import { LIVE, type Change, type Part, type Voice } from './talk.ts';
 
-/** What a careful player could work out from what has been visible. Used by the balance bots and by the optional hints. */
-export interface Belief { hyps: { masks: Part[]; w: number }[] }
+/** What a careful player can work out from what has been shown. Drives the field notes, the optional hints and the balance bots. */
+export interface Belief { h: { acting: Part[]; w: number }[] }
+const key = (a: readonly Part[]) => LIVE.filter((p) => a.includes(p)).join();
+export function subsets(n: number): Part[][] { const out: Part[][] = []; const go = (i: number, a: Part[]) => { if (a.length === n) { out.push(a); return; } for (let j = i; j < LIVE.length; j++) go(j + 1, [...a, LIVE[j]]); }; go(0, []); return out; }
+const norm = (h: Belief['h']): Belief => { const z = h.reduce((s, x) => s + x.w, 0); return { h: z > 0 ? h.map((x) => ({ ...x, w: x.w / z })) : h.map((x) => ({ ...x, w: 1 / h.length })) }; };
 
-export function subsets(n: number, pool: readonly Part[]): Part[][] {
-  const out: Part[][] = [];
-  const go = (i: number, a: Part[]) => { if (a.length === n) { out.push(a); return; } for (let j = i; j < pool.length; j++) go(j + 1, [...a, pool[j]]); };
-  go(0, []); return out;
-}
+/** n = how many live parts are acting (she shows one paper mask on the lights for each). */
+export const newBelief = (n: number): Belief => norm(subsets(n).map((acting) => ({ acting, w: 1 })));
 
-/** n = number of live masks tonight. knowsMouth: the player has understood that the mouth is never real. */
-export function newBelief(n: number, knowsMouth = true): Belief {
-  const h = knowsMouth ? subsets(n, LIVE_PARTS).map((s) => ['mouth', ...s] as Part[]) : subsets(n + 1, PARTS);
-  return { hyps: h.map((masks) => ({ masks, w: 1 / h.length })) };
-}
-
-/** Chance of the visible pattern if these parts are masks and the Blackout is card i. */
-function likelihood(t: Tells, ids: number[], masks: readonly Part[], i: number, r: { leak: number; act: number; sync: number; bluff: number }): number {
-  const k = ids.length; let l = 1;
-  const target = (p: Part) => ids.findIndex((id) => t[id][p].mood === 1);
-  for (const p of PARTS) {
-    if (masks.includes(p)) continue;
-    const g = target(p); if (g >= 0 && g !== i) return 0; // a reflex never lies
-    l *= g >= 0 ? r.leak : 1 - r.leak;
+/** Chance of these voices if `acting` are acting and the Blackout is card `odd`. */
+function like(voices: readonly Voice[], s: HandState, acting: readonly Part[], odd: number): number {
+  const k = s.lumi.length; let l = 1;
+  for (const v of voices) {
+    if (v.part === 'mouth') { l *= s.cfg.mouth === 'paint' ? 1 / k : v.card === odd ? 0 : 1 / (k - 1); continue; }
+    if (acting.includes(v.part)) l *= v.card === null || v.card === odd ? 0 : 1 / (k - 1); else l *= v.card === null ? s.cfg.quiet : v.card === odd ? 1 - s.cfg.quiet : 0;
+    if (v.late && !acting.includes(v.part)) return 0;
   }
-  const tp = (j: number) => (j === i ? r.bluff : (1 - r.bluff) / Math.max(1, k - 1));
-  let act = 0;
-  for (let lead = 0; lead < k; lead++) {
-    let v = tp(lead);
-    for (const p of masks) {
-      const g = target(p);
-      if (p === 'mouth') v *= g >= 0 ? (g === lead ? r.act : 0) : 1 - r.act;
-      else v *= g >= 0 ? r.act * ((g === lead ? r.sync : 0) + (1 - r.sync) * tp(g)) : 1 - r.act;
-    }
-    act += v;
-  }
-  return l * act;
+  return l;
 }
-
-const rates = (s: HandState) => ({ leak: s.cfg.leak, act: s.cfg.act, sync: s.cfg.sync, bluff: Math.min(0.55, s.cfg.doubleBluff + s.cfg.bluffPerCall * s.calls) });
-
 /** Probability that each of her cards (in hand order) is the Blackout. */
 export function blackoutOdds(b: Belief, s: HandState): number[] {
-  const ids = s.lumi.map((c) => c.id); const n = ids.length;
-  if (!s.tells || !isRisky(s)) return ids.map(() => 0);
-  if (s.fed) return s.lumi.map((c) => (s.tells![c.id].eyes.mood === 1 ? 1 : 0));
-  const r = rates(s); const p = new Array<number>(n).fill(0);
-  for (const h of b.hyps) if (h.w > 0) for (let i = 0; i < n; i++) p[i] += h.w * likelihood(s.tells, ids, h.masks, i, r);
-  const z = p.reduce((a, x) => a + x, 0);
-  return z > 0 ? p.map((x) => x / z) : p.map(() => 1 / n);
+  if (!s.voices || !isRisky(s)) return s.lumi.map(() => 0);
+  if (s.fed) return s.lumi.map((c) => (s.voices!.some((v) => v.card === c.id) ? 1 : 0));
+  const p = s.lumi.map((c) => b.h.reduce((a, x) => a + x.w * like(s.voices!, s, x.acting, c.id), 0)); const z = p.reduce((a, x) => a + x, 0); return z > 0 ? p.map((x) => x / z) : p.map(() => 1 / p.length);
 }
-
 /** Update after taking card `id` in state s. */
 export function observe(b: Belief, s: HandState, id: number): Belief {
-  if (!s.tells || !isRisky(s) || s.fed) return b;
-  const ids = s.lumi.map((c) => c.id); const took = s.lumi.findIndex((c) => c.id === id); const hit = s.lumi[took].sym === 'blackout'; const r = rates(s);
-  const hyps = b.hyps.map((h) => { let l = 0; for (let i = 0; i < ids.length; i++) if (hit ? i === took : i !== took) l += likelihood(s.tells!, ids, h.masks, i, r); return { masks: h.masks, w: h.w * l }; });
-  const z = hyps.reduce((a, h) => a + h.w, 0);
-  return z > 0 ? { hyps: hyps.map((h) => ({ masks: h.masks, w: h.w / z })) } : { hyps: b.hyps.map((h) => ({ masks: h.masks, w: 1 / b.hyps.length })) };
+  if (!s.voices || !isRisky(s) || s.fed) return b; const hit = s.lumi.find((c) => c.id === id)!.sym === 'blackout';
+  return norm(b.h.map((x) => ({ acting: x.acting, w: x.w * s.lumi.reduce((a, c) => a + ((c.id === id) === hit ? like(s.voices!, s, x.acting, c.id) : 0), 0) })));
 }
-
-/** She may have swapped a mask: loosen what we think we know. */
-export function loosen(b: Belief, p: number): Belief { const u = 1 / b.hyps.length; return { hyps: b.hyps.map((h) => ({ masks: h.masks, w: (1 - p) * h.w + p * u })) }; }
-
-/** Chance that each part is a mask right now. */
-export function maskOdds(b: Belief): Record<Part, number> {
-  const o: Record<Part, number> = { mouth: 0, eyes: 0, antennae: 0, wings: 0 };
-  for (const h of b.hyps) for (const p of h.masks) o[p] += h.w;
-  return o;
+/** After the hand the paper shows exactly who was acting. */
+export const revealed = (acting: readonly Part[]): Belief => ({ h: [{ acting: LIVE.filter((p) => acting.includes(p)), w: 1 }] });
+/** She changed one thing, and we only know what kind of change it was. */
+export function rehearsed(b: Belief, change: Change, want: number): Belief {
+  if (change === 'same') return b; const m = new Map<string, { acting: Part[]; w: number }>(); const add = (a: Part[], w: number) => { const k = key(a); const e = m.get(k); if (e) e.w += w; else m.set(k, { acting: LIVE.filter((p) => a.includes(p)), w }); };
+  for (const x of b.h) { const real = LIVE.filter((p) => !x.acting.includes(p));
+    if (change === 'swap') for (const o of x.acting) for (const i of real) add([...x.acting.filter((p) => p !== o), i], x.w / (x.acting.length * real.length));
+    else { const n = subsets(want).filter((a) => (change === 'less' ? a.every((p) => x.acting.includes(p)) : x.acting.every((p) => a.includes(p)))); for (const a of n) add(a, x.w / n.length); } }
+  return norm([...m.values()]);
+}
+export type Fact = 'real' | 'acting' | '?';
+/** Only what is certain. */
+export function facts(b: Belief): Record<Part, Fact> {
+  const f = {} as Record<Part, Fact>; f.mouth = 'acting'; const live = b.h.filter((x) => x.w > 1e-9);
+  for (const p of LIVE) f[p] = live.every((x) => x.acting.includes(p)) ? 'acting' : live.every((x) => !x.acting.includes(p)) ? 'real' : '?'; return f;
 }

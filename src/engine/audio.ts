@@ -1,0 +1,89 @@
+/** Web Audio mixer: buses, sound effects with variations, layered music that stays in sync, and Lumi's humming voice. */
+export type Bus = 'music' | 'sfx' | 'voice' | 'amb';
+export interface Track { len: number; pre: number; stems: Record<string, string> }
+export interface Manifest { sfx: Record<string, string[]>; music: Record<string, Track>; amb: Record<string, Track>; hum: Record<string, string[]> }
+export interface SfxOpt { vol?: number; rate?: number; vary?: number; pan?: number; delay?: number; bus?: Bus }
+
+interface Playing { name: string; out: GainNode; layers: Map<string, { g: GainNode; s: AudioBufferSourceNode }>; level: Record<string, number> }
+
+export class Sound {
+  ctx: AudioContext | null = null;
+  private vols: Record<Bus | 'master', number> = { master: 0.9, music: 0.7, sfx: 0.9, voice: 0.9, amb: 0.7 };
+  private bus = {} as Record<Bus, GainNode>;
+  private master!: GainNode;
+  private lp!: BiquadFilterNode;
+  private man: Manifest = { sfx: {}, music: {}, amb: {}, hum: {} };
+  private buf = new Map<string, Promise<AudioBuffer | null>>();
+  private ready = new Map<string, AudioBuffer>();
+  private last = new Map<string, number>();
+  private now = new Map<string, number>();
+  private cur: Partial<Record<'music' | 'amb', Playing>> = {};
+  private want: { slot: 'music' | 'amb'; name: string; layers?: Record<string, number>; fade: number }[] = [];
+  muted = false;
+  base = 'audio/';
+
+  async init(base = 'audio/'): Promise<void> { this.base = base; try { const r = await fetch(base + 'manifest.json'); if (r.ok) this.man = await r.json(); } catch { /* silent game is still a game */ } }
+
+  /** Browsers only allow sound after a tap or key. Safe to call many times. */
+  unlock(): void {
+    if (!this.ctx) {
+      const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext; if (!AC) return;
+      const c = (this.ctx = new AC({ latencyHint: 'interactive' })); this.master = c.createGain(); const comp = c.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.18;
+      this.master.connect(comp); comp.connect(c.destination); this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 20000; this.lp.connect(this.master);
+      for (const b of ['music', 'sfx', 'voice', 'amb'] as Bus[]) { const g = c.createGain(); this.bus[b] = g; g.connect(b === 'music' || b === 'amb' ? this.lp : this.master); } this.applyVols();
+      const w = this.want; this.want = []; for (const x of w) void this.start(x.slot, x.name, x.layers, x.fade);
+    }
+    if (this.ctx.state !== 'running') void this.ctx.resume();
+  }
+  setVol(k: Bus | 'master', v: number): void { this.vols[k] = v; this.applyVols(); }
+  private applyVols(): void { if (!this.ctx) return; const t = this.ctx.currentTime; this.master.gain.setTargetAtTime(this.muted ? 0 : this.vols.master ** 2 * 1.2, t, 0.03); for (const b of Object.keys(this.bus) as Bus[]) this.bus[b].gain.setTargetAtTime(this.vols[b] ** 2 * 1.2, t, 0.03); }
+  setMuted(m: boolean): void { this.muted = m; this.applyVols(); }
+
+  private fetchBuf(file: string): Promise<AudioBuffer | null> {
+    let p = this.buf.get(file);
+    if (!p) { p = (async () => { try { const r = await fetch(this.base + file); const a = await r.arrayBuffer(); const b = await this.ctx!.decodeAudioData(a); this.ready.set(file, b); return b; } catch { return null; } })(); this.buf.set(file, p); }
+    return p;
+  }
+  /** Load effects ahead of time so the first play is not late. */
+  async preload(names?: string[]): Promise<void> { if (!this.ctx) return; const f = (names ?? Object.keys(this.man.sfx)).flatMap((n) => this.man.sfx[n] ?? []); for (let i = 0; i < f.length; i += 6) await Promise.all(f.slice(i, i + 6).map((x) => this.fetchBuf(x))); }
+
+  private pickVar(key: string, n: number): number { if (n < 2) return 0; const l = this.last.get(key) ?? -1; let i = Math.floor(Math.random() * (n - (l >= 0 ? 1 : 0))); if (l >= 0 && i >= l) i++; this.last.set(key, i); return i; }
+  sfx(name: string, o: SfxOpt = {}): void {
+    const files = this.man.sfx[name]; if (!files?.length || !this.ctx) return; const t = performance.now(); if (t - (this.now.get(name) ?? -99) < 28) return; this.now.set(name, t);
+    this.shot(files[this.pickVar(name, files.length)], o, o.bus ?? 'sfx');
+  }
+  /** One hummed syllable. Moods come from the manifest: happy, sad, curious, giggle, sulk, gasp, sleepy, sing... */
+  hum(mood: string, o: SfxOpt = {}): void { const files = this.man.hum[mood] ?? this.man.hum.happy; if (files?.length) this.shot(files[this.pickVar('hum' + mood, files.length)], { vary: 0.05, ...o }, 'voice'); }
+  private shot(file: string, o: SfxOpt, bus: Bus): void {
+    const go = (b: AudioBuffer | null) => {
+      if (!b || !this.ctx) return; const c = this.ctx, s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = (o.rate ?? 1) * (1 + (Math.random() * 2 - 1) * (o.vary ?? 0.03));
+      const g = c.createGain(); g.gain.value = o.vol ?? 1; s.connect(g); let n: AudioNode = g; if (o.pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = o.pan; g.connect(p); n = p; } n.connect(this.bus[bus]); s.start(c.currentTime + (o.delay ?? 0) / 1000);
+    };
+    const r = this.ready.get(file); if (r) go(r); else void this.fetchBuf(file).then(go);
+  }
+
+  /** Cross-fade to a track. Layers not mentioned play at full level. */
+  music(name: string | null, layers?: Record<string, number>, fade = 1.6): void { void this.start('music', name ?? '', layers, fade); }
+  ambience(name: string | null, layers?: Record<string, number>, fade = 2): void { void this.start('amb', name ?? '', layers, fade); }
+  private async start(slot: 'music' | 'amb', name: string, layers: Record<string, number> | undefined, fade: number): Promise<void> {
+    if (!this.ctx) { this.want = this.want.filter((w) => w.slot !== slot); if (name) this.want.push({ slot, name, layers, fade }); return; }
+    const old = this.cur[slot]; if (old?.name === name) { if (layers) for (const [k, v] of Object.entries(layers)) this.layer(k, v, fade, slot); return; }
+    const c = this.ctx; if (old) { old.out.gain.setTargetAtTime(0, c.currentTime, fade / 3); setTimeout(() => { for (const l of old.layers.values()) { try { l.s.stop(); } catch { /* already stopped */ } } old.out.disconnect(); }, fade * 1000 + 600); }
+    delete this.cur[slot]; const tr = this.man[slot === 'music' ? 'music' : 'amb'][name]; if (!tr) return;
+    const out = c.createGain(); out.gain.value = 0; out.connect(this.bus[slot]); const p: Playing = { name, out, layers: new Map(), level: { ...layers } }; this.cur[slot] = p;
+    const keep = new Set(Object.values(this.cur).flatMap((x) => (x ? Object.values(this.man[x === this.cur.music ? 'music' : 'amb'][x.name]?.stems ?? {}) : [])));
+    for (const kind of ['music', 'amb'] as const) for (const t of Object.values(this.man[kind])) for (const f of Object.values(t.stems)) if (!keep.has(f)) { this.buf.delete(f); this.ready.delete(f); }
+    const bufs = await Promise.all(Object.entries(tr.stems).map(async ([k, f]) => [k, await this.fetchBuf(f)] as const)); if (this.cur[slot] !== p) return;
+    const at = c.currentTime + 0.06;
+    for (const [k, b] of bufs) { if (!b) continue; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = tr.pre; s.loopEnd = Math.min(b.duration, tr.pre + tr.len); const g = c.createGain(); g.gain.value = p.level[k] ?? 1; s.connect(g); g.connect(out); s.start(at, tr.pre); p.layers.set(k, { g, s }); }
+    out.gain.setValueAtTime(0, at); out.gain.linearRampToValueAtTime(1, at + fade);
+  }
+  /** Change the level of one layer of the running track. */
+  layer(name: string, level: number, secs = 1.2, slot: 'music' | 'amb' = 'music'): void { const p = this.cur[slot]; if (!p || !this.ctx) return; p.level[name] = level; p.layers.get(name)?.g.gain.setTargetAtTime(level, this.ctx.currentTime, secs / 3); }
+  /** Muffle music and ambience (0 clear, 1 under water). Used for held breaths and the dark. */
+  muffle(k: number, secs = 0.3): void { if (this.ctx) this.lp.frequency.setTargetAtTime(20000 * (320 / 20000) ** k, this.ctx.currentTime, secs / 3); }
+  /** Dip the music for a moment. */
+  duck(level: number, secs: number): void { const p = this.cur.music; if (!p || !this.ctx) return; const t = this.ctx.currentTime; p.out.gain.cancelScheduledValues(t); p.out.gain.setTargetAtTime(level, t, 0.05); p.out.gain.setTargetAtTime(1, t + secs, 0.5); }
+  /** Pause everything while the window is hidden. */
+  sleep(on: boolean): void { if (this.ctx) void (on ? this.ctx.suspend() : this.ctx.resume()); }
+}
