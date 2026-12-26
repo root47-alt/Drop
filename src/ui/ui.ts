@@ -1,7 +1,8 @@
 import '@fontsource/itim/latin-400.css'; import '@fontsource/itim/latin-ext-400.css'; import '@fontsource/caveat-brush/latin-400.css'; import '@fontsource/caveat-brush/latin-ext-400.css';
 import '@fontsource/londrina-solid/latin-400.css'; import '@fontsource/grenze-gotisch/latin-700.css'; import '@fontsource/grenze-gotisch/latin-ext-700.css'; import './style.css';
 import { clear, h } from '../engine/dom.ts';
-import { tr, type T } from '../engine/i18n.ts';
+import { getLang, tr, type T } from '../engine/i18n.ts';
+import { spaceless, words } from '../engine/words.ts';
 import type { Input, Key } from '../engine/input.ts';
 import { blotShape, brushShape, paperShape } from './ink.ts';
 import { S } from './strings.ts';
@@ -11,18 +12,18 @@ export interface Option { t: T | string; sub?: T | string; big?: boolean; dark?:
 const CPS: Record<Voice, number> = { speech: 44, writing: 30, paper: 90, tell: 62 };
 
 class Line {
-  readonly el: HTMLElement; private body = h('span'); private cs: HTMLElement[] = []; private n = 0; private at = 0; private pause = 0; typing = false; text = '';
+  readonly el: HTMLElement; private body = h('span'); private cs: HTMLElement[] = []; private n = 0; private at = 0; private pause = 0; private slow = 1; typing = false; text = '';
   constructor(readonly kind: Voice, private onChar: (k: Voice, ch: string) => void) { this.el = h(`div.line.${kind}`, null, this.body); }
   set(text: string, seed: number): void {
     this.text = text; clear(this.body); this.cs = []; this.n = 0; this.at = 0; this.pause = 0; this.typing = true;
     // Words in capitals are her mouth putting on a show: bigger and brighter. On paper they are terms.
-    const mark = h('span.mark'); text.split(/(\s+)/).forEach((w) => { if (!w) return; if (/^\s+$/.test(w)) { this.body.append(' '); return; } const bare = w.replace(/[^\p{L}\p{N}]/gu, ''); const loud = this.kind !== 'writing' && this.kind !== 'tell' && bare.length > 1 && bare === bare.toUpperCase() && /\p{L}{2}/u.test(bare); const e = h(`span.w${loud ? '.loud' : ''}`); for (const ch of w) { const c = h('span.c', null, ch); this.cs.push(c); e.append(c); } this.body.append(e); }); (this.body.lastElementChild ?? this.body).append(mark);
+    const mark = h('span.mark'), show = this.kind !== 'writing' && this.kind !== 'tell', lang = getLang(); this.slow = spaceless(lang) ? 0.5 : 1; for (const w of words(text, lang)) { if (w.space) { this.body.append(' '); continue; } const e = h(`span.w${w.loud && show ? '.loud' : ''}`); for (const ch of w.s) { const c = h('span.c', null, ch); this.cs.push(c); e.append(c); } this.body.append(e); } (this.body.lastElementChild ?? this.body).append(mark);
     this.el.classList.remove('on', 'ready', 'dim'); void this.el.offsetWidth; this.el.classList.add('on'); const r = this.el.getBoundingClientRect(); void r;
     const w = this.el.offsetWidth, hh = this.el.offsetHeight; if (this.kind === 'speech' || this.kind === 'tell') this.el.style.backgroundImage = brushShape(w, hh, seed % 7 + 1); else if (this.kind === 'paper') this.el.style.backgroundImage = paperShape(w, hh, seed % 9 + 1);
   }
   update(dt: number, fast: boolean, speed: number): void {
-    if (!this.typing) return; if (fast) { this.finish(); return; } if ((this.pause -= dt) > 0) return; this.at += dt * CPS[this.kind] * speed;
-    while (this.n < this.cs.length && this.n < this.at) { const c = this.cs[this.n++]; c.classList.add('in'); const ch = c.textContent!; if (this.n % 2 && /[\p{L}\p{N}]/u.test(ch)) this.onChar(this.kind, ch); if (this.kind !== 'paper' && /[.!?…,:]/.test(ch) && this.n < this.cs.length) { this.pause = ch === ',' || ch === ':' ? 0.1 : 0.22; this.at = this.n; break; } }
+    if (!this.typing) return; if (fast) { this.finish(); return; } if ((this.pause -= dt) > 0) return; this.at += dt * CPS[this.kind] * speed * this.slow;
+    while (this.n < this.cs.length && this.n < this.at) { const c = this.cs[this.n++]; c.classList.add('in'); const ch = c.textContent!; if ((this.n % 2 || this.slow < 1) && /[\p{L}\p{N}]/u.test(ch)) this.onChar(this.kind, ch); if (this.kind !== 'paper' && /[.!?…,:。！？，、：]/.test(ch) && this.n < this.cs.length) { this.pause = /[,:，、：]/.test(ch) ? 0.1 : 0.22; this.at = this.n; break; } }
     if (this.n >= this.cs.length) this.finish();
   }
   finish(): void { for (; this.n < this.cs.length; this.n++) this.cs[this.n].classList.add('in'); this.typing = false; }
