@@ -54,6 +54,9 @@ export const svg = (w: number, h: number, inner: string, more = ''): string => `
 /** The same for a background that is stretched with the element. */
 export const uri = (w: number, h: number, inner: string): string => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n1(w)} ${n1(h)}" preserveAspectRatio="none">${inner}</svg>`)}")`;
 
+/** The outline of something with corners: every side is its own stroke and shoots a little past the end. */
+export const edges = (p: readonly P2[], w: number, seed: number, over = 6, c = INK): string => p.map((a, i) => { const b = p[(i + 1) % p.length], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, k = over * (0.3 + dice(i, seed)); return line([[a[0] - ux * k, a[1] - uy * k, w * 0.5], [(a[0] + b[0]) / 2 - uy * wob(i, seed) * 3, (a[1] + b[1]) / 2 + ux * wob(i, seed) * 3, w * (1.1 + 0.3 * wob(i, seed + 2))], [b[0] + ux * k, b[1] + uy * k, w * 0.4]], c, seed + i, 0.4); }).join('');
+
 // ---------------------------------------------------------------- paper
 export interface Sheet {
   seed?: number; fill?: string; ink?: string; /** Sides that were torn instead of cut: any of t r b l. */ torn?: string; /** Distance of the ruled lines. */ ruled?: number; /** Squared paper. */ grid?: number;
@@ -83,7 +86,7 @@ export function paper(w: number, h: number, o: Sheet = {}): string {
   const marks: string[] = []; if (o.ruled) for (let y = m + o.ruled * 1.5, i = 0; y < h - m - 14; y += o.ruled, i++) marks.push(line([[m + 12, y + wob(i, s) * 2, 1.6], [w * 0.5, y + wob(i, s + 1) * 3, 2.4], [w - m - 12, y + wob(i, s + 2) * 2, 1.4]], '#b9add6', s + i, 0.3));
   if (o.grid) { for (let y = m + o.grid, i = 0; y < h - m - 6; y += o.grid, i++) marks.push(line([[m + 5, y + wob(i, s), 1.2], [w - m - 5, y + wob(i, s + 2), 1.2]], '#d5cde8', s + i, 0.3)); for (let x = m + o.grid, i = 0; x < w - m - 6; x += o.grid, i++) marks.push(line([[x + wob(i, s + 4), m + 5, 1.2], [x + wob(i, s + 6), h - m - 5, 1.2]], '#d5cde8', s + i, 0.3)); }
   if (o.cup) { const [x, y, k] = o.cup; marks.push(`<g opacity=".3">${ring(x, y, k, k * 0.1, '#b0703c', s + 2, 5.6, 0.4)}${ring(x + 3, y + 1, k * 0.9, k * 0.035, '#b0703c', s + 3, 4.2, 2.2)}</g>`); } if (marks.length) r += clip(d, marks.join(''));
-  if (o.holes) { const L = o.holes === 'l' ? h : w, n = Math.max(2, Math.round(L / 150)); for (let i = 0; i < n; i++) { const p = L * ((i + 0.5) / n) + wob(i, s) * 4, x = o.holes === 'l' ? m + 27 : p, y = o.holes === 'l' ? p : m + 27; r += spot(x, y, 11, c, s + i) + ring(x + 1, y + 1, 12.5, 2.4, '#b9add6', s + i); } }
+  if (o.holes) { const L = o.holes === 'l' ? h : w, n = Math.max(2, Math.round(L / 150)); for (let i = 0; i < n; i++) { const p = L * ((i + 0.5) / n) + wob(i, s) * 4, x = o.holes === 'l' ? m + 27 : p, y = o.holes === 'l' ? p : m + 27; if (o.ear && Math.hypot(x - (o.ear.includes('r') ? w : 0), y - (o.ear.includes('b') ? h : 0)) < 130) continue; r += spot(x, y, 11, c, s + i) + ring(x + 1, y + 1, 12.5, 2.4, '#b9add6', s + i); } }
   // Every side is its own stroke and shoots a little past the corner, the way a hand draws a box.
   S.forEach((p, i) => {
     const rip = torn.includes('trbl'[i]), a = p[0], b = p[p.length - 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, ws = lw * (i === 1 || i === 2 ? 1.3 : 0.85); const pts = rip ? p.filter((_, j) => j % 2 === 0 || j === p.length - 1) : p;
@@ -121,7 +124,7 @@ export function peg(seed = 1, c = '#e8b878'): string {
 export function pin(c = PINK): string { return spot(23, 26, 16, INK, 3) + spot(20, 22, 16, c, 2) + spot(15, 16, 4.6, '#fff', 4) + line([[8, 30, 2], [22, 37, 5], [35, 28, 2]], INK, 2); }
 
 // ---------------------------------------------------------------- doodles, each in a box of 100 x 100
-export type Doodle = 'moth' | 'bulb' | 'star' | 'moon' | 'heart' | 'spiral' | 'arrow' | 'toast' | 'lips' | 'eye' | 'cup' | 'zzz' | 'cat' | 'bus' | 'cards' | 'cross' | 'tick' | 'note' | 'crown';
+export type Doodle = 'moth' | 'bulb' | 'star' | 'moon' | 'heart' | 'spiral' | 'arrow' | 'toast' | 'lips' | 'eye' | 'cup' | 'zzz' | 'cat' | 'bus' | 'cards' | 'cross' | 'tick' | 'note' | 'crown' | 'letter';
 export function doodle(k: Doodle, c = INK, w = 4, seed = 1): string {
   const l = (p: P3[], s = 0, q = c): string => line(p.map(([x, y, z]) => [x, y, z * w] as P3), q, seed + s, 0.5);
   switch (k) {
@@ -143,6 +146,7 @@ export function doodle(k: Doodle, c = INK, w = 4, seed = 1): string {
     case 'cross': return l([[14, 14, 0.8], [48, 52, 1.8], [88, 86, 0.9]]) + l([[86, 12, 0.8], [50, 50, 1.9], [12, 88, 0.8]], 1);
     case 'tick': return l([[10, 54, 0.9], [36, 84, 2], [58, 44, 1.6], [92, 10, 0.7]]);
     case 'note': return l([[34, 78, 1], [34, 18, 1.1], [78, 10, 1.6], [78, 68, 1]]) + spot(24, 80, 11, c, seed, 0.8) + spot(68, 70, 11, c, seed + 1, 0.8);
+    case 'letter': return l([[20, 12, 0.9], [22, 50, 1.1], [18, 92, 0.9]]) + l([[20, 13, 0.8], [48, 11, 1.1], [80, 14, 0.8]], 1) + l([[79, 13, 1], [81, 50, 1.3], [78, 92, 1]], 2) + l([[18, 91, 0.9], [48, 93, 1.3], [79, 90, 0.9]], 3) + l([[32, 32, 0.6], [50, 30, 1], [66, 32, 0.5]], 4) + l([[32, 49, 0.6], [46, 47, 1], [68, 50, 0.5]], 5) + l([[32, 67, 0.6], [44, 65, 1], [56, 67, 0.5]], 6);
     case 'crown': return l([[10, 78, 1], [6, 28, 1.1], [30, 52, 1], [50, 14, 1.2], [70, 52, 1], [94, 28, 1.1], [90, 78, 1.1], [10, 79, 1.2]]) + spot(50, 10, 5, c, seed) + spot(5, 23, 4, c, seed) + spot(95, 23, 4, c, seed);
   }
 }

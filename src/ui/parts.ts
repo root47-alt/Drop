@@ -2,7 +2,8 @@ import { h } from '../engine/dom.ts';
 import type { Lang, T } from '../engine/i18n.ts';
 import type { Game } from '../game.ts';
 import { Nav } from './nav.ts';
-import { CREAM, INK, PINK, dice, doodle, line, paper, peg, scribble, spot, svg, swash, tape, uri, wob, type Doodle, type Sheet } from './scrawl.ts';
+import { CREAM, INK, PINK, at, dice, doodle, drift, line, paper, peg, poly, scribble, edges, spot, svg, swash, tape, uri, wob, type Doodle, type Sheet } from './scrawl.ts';
+import type { P2, P3 } from '../art/brush.ts';
 import { M } from './strings_menu.ts';
 
 /** Pieces that the title, the pause sheet, the options and the album are built from. All of them are ink, none of them is a box. */
@@ -18,6 +19,25 @@ export const stripe = (e: HTMLElement, seed: number, fill = INK, edge: string | 
 export const note = (e: HTMLElement, o: Sheet): void => paint(e, (w, hh) => paper(w, hh, o));
 export const pic = (inner: string, w: number, hh: number, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: svg(w, hh, inner), 'aria-hidden': 'true' });
 export const doodlePic = (k: Doodle, size: number, c = INK, w = 5, seed = 1, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: `<svg viewBox="-6 -6 112 112" width="${size}" height="${size}">${doodle(k, c, w, seed)}</svg>`, 'aria-hidden': 'true' });
+
+/** The words that carry the rules stand out: REAL is green, ACTING is red, the Blackout is black. */
+export function keyed(text: string): HTMLElement {
+  const e = h('span'); for (const w of text.split(/(\p{Lu}{3,})/u)) { if (!w) continue; const k = /^(REAL)$/.test(w) ? 'real' : /^ACT/.test(w) ? 'acting' : /^\p{Lu}{3,}$/u.test(w) ? 'odd' : ''; e.append(k ? h(`b.key.${k}`, null, w) : w); } return e;
+}
+/** A photo on its own sheet of paper, with a line of handwriting below. `body` is a canvas or a picture. */
+export function print(body: HTMLElement, w: number, hh: number, o: { seed?: number; cap?: string; pad?: number; foot?: number; cls?: string; fill?: string } = {}): HTMLElement {
+  const s = o.seed ?? 1, p = o.pad ?? 20, f = o.foot ?? 78, W = w + p * 2 + 32, H = hh + p + f + 32; const edge: P2[] = []; const run = (a: P2, b: P2, q: number): void => { for (let i = 0; i < 6; i++) { const t = i / 6; edge.push([a[0] + (b[0] - a[0]) * t + drift(t * 3 + q, s) * 2.6, a[1] + (b[1] - a[1]) * t + drift(t * 3 + q, s + 4) * 2.6]); } }; run([3, 3], [w - 3, 2], 1); run([w - 3, 2], [w - 2, hh - 3], 5); run([w - 2, hh - 3], [2, hh - 2], 9); run([2, hh - 2], [3, 3], 13);
+  body.style.cssText += `;position:absolute;left:0;top:0;width:${w}px;height:${hh}px;clip-path:polygon(${edge.map((q) => `${q[0].toFixed(1)}px ${q[1].toFixed(1)}px`).join(',')})`;
+  return h(`div.tm-print${o.cls ? '.' + o.cls : ''}`, { style: `width:${W}px;height:${H}px` }, h('span.sheet1', { html: svg(W, H, paper(W, H, { seed: s, fill: o.fill ?? '#fffaf0', drop: 9, line: 4.5, bow: 0.5 })) }), h('span.shot', { style: `left:${p + 16}px;top:${p + 16}px` }, body, h('span.rim', { html: svg(w, hh, edges([[3, 3], [w - 3, 2], [w - 2, hh - 3], [2, hh - 2]], Math.max(4.5, Math.min(8, w / 90)), s, 4)) })), o.cap !== undefined ? h('span.cap', { style: `height:${f}px` }, o.cap) : null);
+}
+/** Cut out of a magazine with bad scissors: a pale edge, an ink line, a shadow. */
+export function cutout(body: HTMLElement, w: number, hh: number, seed = 1, fill = '#fffaf0'): HTMLElement {
+  const n = 15, ring = (k: number): P2[] => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.283 + 0.2, c = Math.cos(a), z = Math.sin(a), q = 1 / Math.max(Math.abs(c), Math.abs(z)) ** 0.62; return [w / 2 + c * q * (w / 2) * (0.82 + 0.1 * dice(i, seed)) * k, hh / 2 + z * q * (hh / 2) * (0.82 + 0.1 * dice(i, seed + 7)) * k] as P2; });
+  const inner = ring(0.94), outer = ring(1.06), o3 = [...outer, outer[0]].map((q, i) => [q[0], q[1], 5 + 3 * dice(i, seed + 3)] as P3); body.style.cssText += `;position:absolute;left:0;top:0;width:${w}px;height:${hh}px;clip-path:polygon(${inner.map((q) => `${q[0].toFixed(1)}px ${q[1].toFixed(1)}px`).join(',')})`;
+  return h('span.tm-cut', { style: `width:${w}px;height:${hh}px` }, h('span', { html: svg(w, hh, at(poly(outer), INK, 'transform="translate(9 12)"') + at(poly(outer), fill) + line(o3, INK, seed, 0.6)) }), body);
+}
+/** The back of one of her cards, small. */
+export const backArt = (w: number, hh: number, seed = 1): string => paper(w, hh, { seed, fill: '#2a1c55', drop: 5, line: 5, bow: 0.5 }) + `<g transform="translate(${w * 0.2} ${hh * 0.3}) scale(${(w * 0.6) / 100})">${doodle('moth', '#c9b8f2', 7, seed)}</g>`;
 
 export interface BtnOpt { seed?: number; /** Colour of the brush stroke. */ fill?: string; edge?: string; color?: string; icon?: Doodle; go?: string; danger?: boolean; cls?: string; sub?: string; /** Paper instead of a brush stroke. */ paper?: boolean; off?: boolean }
 /** A button that is one stroke of ink (or one scrap of paper) with crooked letters on it. */

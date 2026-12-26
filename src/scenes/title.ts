@@ -2,7 +2,7 @@ import '../ui/menu.css';
 import type { P3 } from '../art/brush.ts';
 import type { Pose } from '../content/types.ts';
 import { h } from '../engine/dom.ts';
-import { load } from '../engine/store.ts';
+import { erase, load } from '../engine/store.ts';
 import type { Game, SaveData } from '../game.ts';
 import { lights, newRun, sleepless, type Bulb, type Run } from '../game/run.ts';
 import { LOGO, logo } from '../ui/logo.ts';
@@ -10,7 +10,7 @@ import { Nav } from '../ui/nav.ts';
 import { ask, btn, doodlePic, flip, lettering, mothArt, pic } from '../ui/parts.ts';
 import { CREAM, INK, PINK, ink, line, paper, ring, spot, svg, swash, tape, type Doodle } from '../ui/scrawl.ts';
 import { BACK, DARK, HELLO, IDLE, M, PLEA, THREE, WAITING } from '../ui/strings_menu.ts';
-import { album } from './album.ts';
+import { album, type Tab } from './album.ts';
 import { insomniac } from './insomnia.ts';
 import { openOptions } from './options.ts';
 import '../engine/shell.ts';
@@ -36,12 +36,12 @@ let seen3 = false;
 const copy = <A>(x: A): A => JSON.parse(JSON.stringify(x)) as A;
 const seed = (): number => Date.now() % 2 ** 31;
 
-/** The title: she is already at the table. The lamp cord works. */
-export async function title(g: Game): Promise<void> {
+/** The title: she is already at the table. The lamp cord works. `open` shows the album at once: after an ending that was watched again. */
+export async function title(g: Game, open?: Tab): Promise<void> {
   const old = load<SaveData>('save'); if (import.meta.env.DEV && g.q.has('state')) (await import('../lab/states.ts')).prepare(g, g.q.get('state')!); else if (old) g.data.run = old.run;
   // What lies on the table is what was saved after the last hand. Without this line the next save on this screen would throw the week away.
-  g.run = g.data.run; const L = g.world.lumi; L.costume = null; L.hang = 0; L.handSmile = 0; L.wear = g.run ? 5 - g.run.wings : 0; if (!old && !g.q.has('state')) await welcome(g);
-  await new Title(g).run();
+  const aside = load<{ run: Run | null }>('aside'); if (aside) { g.data.run = aside.run; erase('aside'); } g.run = g.data.run; if (aside) g.store(); const L = g.world.lumi; L.costume = null; L.hang = 0; L.handSmile = 0; L.wear = g.run ? 5 - g.run.wings : 0; if (!old && !g.q.has('state')) await welcome(g);
+  await new Title(g).run(open);
 }
 
 class Title {
@@ -54,12 +54,12 @@ class Title {
     if (import.meta.env.DEV) Object.assign(window, { __title: this, __silly: SILLY }); const sign = h('div.tm-sign', { style: `left:${SIGN.x}px;top:${SIGN.y}px;width:${SIGN.w}px` }, this.offSign, this.onSign); this.cord = new Cord(g, () => void this.pull());
     this.root.append(h('div.tm-mass', { html: svg(1100, 1080, mass()) }), litter(g), this.menu, this.cord.el, sign, this.moth); g.ui.hud.append(this.root); g.ui.top.append(this.night);
   }
-  async run(): Promise<void> {
+  async run(open?: Tab): Promise<void> {
     const g = this.g, w = g.world, L = w.lumi; w.setBulbs(this.bulbs, true); L.drawn = g.data.mouths.at(-1) ?? null; L.pose({ eyes: 'happy', mouth: 'smile', ant: 'calm', wings: 'calm', body: 'lean' }); L.snap(); w.showTable = 1; w.look(SEAT.x, SEAT.y, SEAT.z + 0.16, true); w.look(SEAT.x, SEAT.y, SEAT.z); w.dust(16);
     g.playMusic('title', 0.8); g.snd.ambience('room'); this.fill(); g.ticks.add((dt) => this.tick(dt)); g.gfx.post.fade = 1; void g.dir.tween(420, (k) => { g.gfx.post.fade = 1 - k; });
     this.root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'backwards' }); this.onSign.parentElement!.animate([{ transform: 'translate(-60px,-140px) rotate(-9deg) scale(1.12)' }, { transform: 'rotate(-3deg)' }], { duration: 520, easing: 'cubic-bezier(.2,1.5,.35,1)' });
     this.nav = new Nav(g, this.root, { key: (k) => { this.idle = 0; if (k === 'light') { this.cord.tug(); return true; } }, first: () => this.menu.querySelector<HTMLElement>('button') }); const off = g.listen({ move: () => { this.idle = 0; }, down: (p) => { this.idle = 0; if (g.input.mode === 'touch') { L.gaze = { x: (p.x - 1330) / 900, y: (p.y - 430) / 600 }; this.left = Math.max(this.left, 0.01); } } });
-    void this.greet(); await new Promise<void>((r) => { this.leave = r; }); off();
+    if (open) void this.over(() => album(g, open)); else void this.greet(); await new Promise<void>((r) => { this.leave = r; }); off();
   }
   private async greet(): Promise<void> {
     const g = this.g, hour = new Date().getHours(), at3 = (hour === 3 || g.q.get('clock') === '3') && !seen3; await g.wait(1500); if (this.dark || this.leaving || this.said) return; if (at3) { seen3 = true; g.world.lumi.jump(0.7); g.snd.hum('gasp'); return this.say(THREE, 4.5); }

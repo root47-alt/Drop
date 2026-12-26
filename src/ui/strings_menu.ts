@@ -14,6 +14,7 @@ export const M = {
   // ---- pause
   pause: t('Pause', 'Pausa'), pauseSub: t('She is holding her breath.', 'Ella aguanta la respiración.'), resume: t('Continue', 'Continuar'), rules: t('Rules', 'Reglas'), toTitle: t('Back to title', 'Volver al inicio'), saved: t('Saved after every hand. The hand you are in starts over.', 'Se guarda después de cada mano. La mano que estás jugando vuelve a empezar.'), leave: t('Leave the table?', '¿Dejar la mesa?'), leaveYes: t('Leave', 'Dejarla'), leaveNo: t('Stay', 'Quedarme'),
   // ---- options
+  noteVoice: t('please leave my voice on', 'no me bajes la voz'),
   language: t('Language', 'Idioma'), master: t('Everything', 'Todo'), music: t('Music', 'Música'), sfx: t('Sounds', 'Sonidos'), voice: t('Her voice', 'Su voz'), amb: t('The room', 'El cuarto'),
   text: t('Text speed', 'Texto'), slow: t('slow', 'lento'), normal: t('normal', 'normal'), fast: t('fast', 'rápido'), once: t('at once', 'ya'), auto: t('Text goes on by itself', 'El texto avanza solo'), full: t('Full screen', 'Pantalla completa'),
   hold: t('Hold a bulb', 'Sostener un foco'), hold6: t('0.6 s', '0.6 s'), hold3: t('0.3 s', '0.3 s'), hold0: t('just a click', 'solo un clic'), sample: t('She reads at this speed.', 'Ella lee a esta velocidad.'),
@@ -21,17 +22,18 @@ export const M = {
   // ---- rules, one page. Has to agree with the lessons in strings.ts
   rPairs: t('Take a card from her. Lay down pairs. Then she takes one from you.', 'Toma una carta de ella. Baja las parejas. Luego ella toma una tuya.'),
   rBlackout: t('One card has no pair: the BLACKOUT. Whoever is left with it loses the hand.', 'Una carta no tiene pareja: el APAGÓN. Quien se queda con él pierde la mano.'),
-  rLose: t('If you lose, she puts out your lights. Each time the BLACKOUT comes back to you costs one more.', 'Si pierdes, ella apaga tus luces. Cada vez que el APAGÓN vuelve a ti cuesta una más.'),
+  rLose: t('If you lose, she puts out lights. One more for each time the BLACKOUT came back to you.', 'Si pierdes, ella apaga luces. Una más por cada vez que el APAGÓN volvió a ti.'),
   rReal: t('A part that is REAL perks up at the BLACKOUT.', 'Una parte REAL se anima con el APAGÓN.'),
-  rActing: t('A part that is ACTING perks up at a harmless card.', 'Una parte que ACTÚA se anima con una carta cualquiera.'),
-  rMouth: t('Her mouth is painted on. It is always ACTING.', 'La boca es pintada. Siempre ACTÚA.'),
-  rLight: t('Parts of her body that are ACTING:', 'Partes de su cuerpo que ACTÚAN:'), r13: t('1 to 3 lights', '1 a 3 luces'), r45: t('4 or 5 lights', '4 o 5 luces'), r68: t('6 or more', '6 o más'), r0p: t('nobody', 'nadie'), r1p: t('one', 'una'), r2p: t('two', 'dos'),
-  rLast: t('The last two cards: she hides her mouth. Trust her body.', 'Las dos últimas cartas: se tapa la boca. Fíjate en su cuerpo.'),
-  rGive: t('Hold a bulb to give it to her. For that draw everything she shows is REAL.', 'Sostén un foco para regalárselo. En ese turno todo lo que muestra es REAL.'),
-  got: t('Got it', 'Entendido'),
+  rActing: t('A part that is ACTING perks up at a harmless card.', 'Una parte que ACTÚA se anima con otra carta.'),
+  rIgnore: t('Ignore it.', 'Ignórala.'),
+  rMouth: t('Her mouth is painted on. It is always ACTING.', 'La boca es pintada. Siempre ACTÚA.'), rMouth4: t('Her mouth is painted on before the deal. It may point anywhere.', 'Se pinta la boca antes de repartir. Puede apuntar a cualquier carta.'),
+  rLight: t('Lights on: how much of her body is ACTING', 'Luces prendidas: cuánto de su cuerpo ACTÚA'), r13: t('1 to 3', '1 a 3'), r45: t('4 or 5', '4 o 5'), r68: t('6 or more', '6 o más'), r0p: t('nobody', 'nadie'), r1p: t('one', 'una'), r2p: t('two', 'dos'),
+  rLast: t('The last two cards: no mouth. Trust her body.', 'Las dos últimas cartas: sin boca. Fíjate en el cuerpo.'),
+  rGive: t('Hold a bulb to give it to her. For that draw everything she shows is REAL.', 'Sostén un foco para dárselo. Ese turno, todo lo que muestra es REAL.'),
+  rNow: t('now', 'ahora'), rBasics: t('the game', 'el juego'), rHer: t('her', 'ella'), rBulbs: t('the lights', 'las luces'), got: t('Got it', 'Entendido'),
   // ---- album
   endings: t('Endings', 'Finales'), truths: t('Truths', 'Verdades'), mouths: t('Mouths', 'Bocas'), feats: t('Achievements', 'Logros'), nights: t('Nights', 'Noches'),
-  watch: t('Watch it again', 'Verlo otra vez'), locked: t('Not yet', 'Todavía no'), noMouths: t('You have not drawn her a mouth yet. Night 3.', 'Todavía no le dibujas una boca. Noche 3.'), save: t('Save the picture', 'Guardar la foto'), savedPic: t('It is in your downloads.', 'Está en tus descargas.'), secret: t('Secret', 'Secreto'), secretSub: t('You will know when it happens.', 'Cuando pase, lo sabrás.'), play: t('Play this night', 'Jugar esta noche'), notReached: t('You have not been here yet.', 'Aquí todavía no llegas.'), nightSub: t('It starts the way it started for you.', 'Empieza como empezó para ti.'), mouthNo: t('Mouth {n} of {k}', 'Boca {n} de {k}'), truthNo: t('{n} of {k}', '{n} de {k}'), unasked: t('You have not asked this yet.', 'Esto todavía no lo preguntas.'),
+  watch: t('Watch it again', 'Verlo otra vez'), locked: t('Not yet', 'Todavía no'), noMouths: t('You have not drawn her a mouth yet. Night 3.', 'Todavía no le dibujas una boca. Noche 3.'), save: t('Save the picture', 'Guardar la foto'), savedPic: t('It is in your downloads.', 'Está en tus descargas.'), secret: t('Secret', 'Secreto'), secretSub: t('You will know when it happens.', 'Cuando pase, lo sabrás.'), play: t('Play this night', 'Jugar esta noche'), nightSub: t('It starts the way it started for you.', 'Empieza como empezó para ti.'), night: t('Night {n}', 'Noche {n}'), mouthMe: t('i wore it all night', 'la usé toda la noche'), mouthPic: t('drawn by you. worn by me.', 'la hiciste tú. la uso yo.'), mouthNo: t('Mouth {n} of {k}', 'Boca {n} de {k}'), truthNo: t('{n} of {k}', '{n} de {k}'),
   stats: { weeks: t('Weeks', 'Semanas'), hands: t('Hands', 'Manos'), won: t('Won', 'Ganadas'), dark: t('Lights out', 'Sin luz'), best: t('Insomnia', 'Insomnio'), cord: t('Cord pulled', 'Jalones') },
 } as const;
 
