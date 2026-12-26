@@ -41,7 +41,7 @@ export const TEACH = {
   pointKeys: t('Move left and right. Watch her. Press OK to take a card.', 'Muévete a los lados. Mírala a ella. Pulsa OK para tomar una carta.'),
   tookIt: t('The Blackout. She was happy because that was the bad one.', 'El Apagón. Estaba contenta porque esa era la mala.'),
   notOver: t('It is not over. Now she has to take a card from you.', 'Esto no ha terminado. Ahora ella tiene que tomar una de las tuyas.'),
-  lift: t('Tap a card to lift it. She loves a card that sticks out.', 'Toca una carta para levantarla. Le encantan las cartas que sobresalen.'),
+  lift: t('Tap the Blackout to lift it. She loves a card that sticks out.', 'Toca el Apagón para levantarlo. Le encantan las cartas que sobresalen.'),
   counts: t('This one counts. If you lose, she puts out a light.', 'Esta cuenta. Si pierdes, apaga una luz.'),
   mouth: t('Her mouth is painted on. Her mouth is always ACTING.', 'La boca es pintada. La boca siempre ACTÚA.'),
   body: t('Her body is REAL tonight: it perks up at the Blackout.', 'Esta noche su cuerpo es REAL: se anima con el Apagón.'),

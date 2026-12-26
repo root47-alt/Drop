@@ -1,4 +1,4 @@
-import type { Achievement, Bark, Barks, Beat, BulbId, Dare, Ending, EndingId, EveningScript, InsomniaText, ItemText, LastChoice, NightScript, Reply, RuleId, T, TrickId, Truth } from './types.ts';
+import type { Achievement, AgainScript, Bark, Barks, Beat, BulbId, Dare, Ending, EndingId, EveningScript, InsomniaText, ItemText, LastChoice, NightScript, Reply, RuleId, T, TrickId, Truth } from './types.ts';
 
 /** Everything that is written, in one place. Files are found by name, so a missing chapter never stops the rest from working. */
 const files = import.meta.glob<Record<string, unknown>>(['./night*.ts', './evenings.ts', './truths.ts', './dares.ts', './endings.ts', './items.ts', './achievements.ts', './insomnia.ts'], { eager: true });
@@ -10,7 +10,7 @@ export const nights: NightScript[] = Array.from({ length: 8 }, (_, i) => get(`ni
 /** Night 5 by candle and night 6 without a mouth have their own pieces. */
 export const extra = { candle: get<Barks>('candle', {}), /** By candle she shows you where it is. */ tells: get<Bark[]>('tells', []), lied: get<Beat[]>('lied', []), toldTruth: get<Beat[]>('toldTruth', []), quiet: get<Barks>('quiet', {}), smile: get<Beat[]>('smile', []), noticed: get<Beat[]>('noticed', []) };
 export const evenings: EveningScript[] = get('evenings', []);
-export const eveningsAgain: Partial<Record<number, { chat: T[]; noa: T[] }>> = get('eveningsAgain', {});
+export const eveningsAgain: Partial<Record<number, AgainScript>> = get('eveningsAgain', {});
 /** Evening 6: the no stays a no, but one more reply is offered. */
 export const secondThought: Reply | null = get<Reply | null>('secondThought', null);
 export const quietNight: Beat[] = get('quietNight', []);

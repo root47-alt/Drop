@@ -66,7 +66,7 @@ export class Duel {
   private marksBow(): void { for (const c of this.s.lumi) { const v = this.g.world.cards.get(c.id); if (v) v.bow = c.bow; } }
   private buttons(on: boolean): void { const { g } = this, feedOk = on && !this.o.practice && !this.o.candle && !this.o.quiet && (g.run!.night >= 2 || g.run!.endless) && canFeed(this.s, lights(this.r)); this.hud.canFeed(feedOk); this.hud.canTake(on && g.input.mode === 'touch' && this.sel >= 0, this.torch ? S.look : S.take); this.hud.tricks(this.r.tricks, (id) => on && usable(this.s, id, this.ctx()) === 'ok'); }
   private ctx() { return { before: this.before, wool: this.wool, letter: this.letter, lifted: this.g.world.liftedYou >= 0 ? this.g.world.liftedYou : null }; }
-  private lookAt(id: number): { x: number; y: number } { const [x, y] = this.g.world.cardPos(id); return { x: clamp((x - 960) / 330, -1, 1), y: clamp((y - 430) / 260, 0.2, 1) }; }
+  private lookAt(id: number): { x: number; y: number } { const [x, y] = this.g.world.cardSpot(id); return { x: clamp((x - 960) / 330, -1, 1), y: clamp((y - 430) / 260, 0.2, 1) }; }
 
   /** Select a card: her eyes jump at once, her body answers after a short rest. */
   private select(id: number, sound = true): void {
@@ -94,7 +94,7 @@ export class Duel {
       const grab = () => { if (this.sel >= 0 && performance.now() - born > 160) end({ take: this.sel }); };
       const may = () => !this.hud.feed.classList.contains('off'); const start = (i: number) => { if (i < 0 || !w.bulbs[i].on || !may()) return false; hold = i; held = 0; g.snd.sfx('bulb_squeak', { vol: 0.7 }); return true; }; const stop = () => { if (hold < 0) return; w.bulbs[hold].hold = 0; hold = -1; w.hush = 0; this.hud.feeding(0); };
       const tick = (dt: number) => { if (hold < 0) return; held += dt; const need = Math.max(0.05, g.data.settings.hold), k = clamp(held / need); w.bulbs[hold].hold = k; w.hush = k; this.hud.feeding(k); if (k >= 1) { const i = hold; hold = -1; end({ feed: i }); } };
-      const near = (p: Pt): number => { let best = -1, d = 1e9; for (const id of w.hers) { const [x] = w.cardPos(id); const q = Math.abs(p.x - x); if (q < d) { d = q; best = id; } } return best; };
+      const near = (p: Pt): number => { let best = -1, d = 1e9; for (const id of w.hers) { const [x] = w.cardSpot(id); const q = Math.abs(p.x - x); if (q < d) { d = q; best = id; } } return best; };
       const tryTrick = (id: TrickId) => { const why = usable(this.s, id, this.ctx()); if (why === 'ok') end({ trick: id }); else { g.snd.sfx('ui_deny'); g.ui.toast(S.why[why]); } };
       const off = g.listen({
         move: (p, touch) => { if (touch) { if (!inp.down) return; if (Math.hypot(p.x - from.x, p.y - from.y) > 22) moved = true; if (hold >= 0) { if (moved) stop(); return; } if (from.y > 480) this.select(near(p)); return true; } const id = w.cardAt(p, 'hers'); if (id >= 0) this.select(id); const b = may() ? w.bulbHit(p) : -1; w.bulbs.forEach((x, i) => { x.hot = i === b && x.on ? 1 : 0; }); if (hold >= 0 && b !== hold) stop(); g.stage.root.style.cursor = id >= 0 || (b >= 0 && w.bulbs[b].on) ? 'pointer' : ''; },
@@ -205,11 +205,11 @@ export class Duel {
     });
   }
   /** Her finger comes down on one of your cards. */
-  async hover(id: number): Promise<void> { const { g } = this, w = g.world, [x, y] = w.cardPos(id); w.finger = { x, y: y - 92 }; w.lumi.gaze = this.lookAt(id); g.snd.note(w.you.indexOf(id), 0.8); await g.wait(420); }
+  async hover(id: number): Promise<void> { const { g } = this, w = g.world, [x, y] = w.above(id); w.finger = { x, y }; w.lumi.gaze = this.lookAt(id); g.snd.note(w.you.indexOf(id), 0.8); await g.wait(420); }
   /** She walks along your cards before she decides. */
   private async wander(id: number, asked: number): Promise<void> {
     const { g } = this, w = g.world, last = this.s.you.length === 2; if (last) { g.snd.sfx('rise', { vol: 0.7 }); g.snd.sfx('heartbeat', { vol: 0.8 }); } if (asked === id && !last) { await g.wait(160); return; } const path = asked < 0 || last ? [...w.you].sort((a, b) => (a === id ? 1 : b === id ? -1 : w.you.indexOf(a) - w.you.indexOf(b))).slice(-Math.min(4, w.you.length)) : [id];
-    for (const x of path) { const [px, py] = w.cardPos(x); w.finger = { x: px, y: py - 92, to: w.cardPos(id)[0] }; w.lumi.gaze = this.lookAt(x); g.snd.note(w.you.indexOf(x), 0.8); await g.wait(last ? 420 : 190); } if (last) await g.wait(420);
+    for (const x of path) { const [px, py] = w.above(x); w.finger = { x: px, y: py, to: w.above(id)[0] }; w.lumi.gaze = this.lookAt(x); g.snd.note(w.you.indexOf(x), 0.8); await g.wait(last ? 420 : 190); } if (last) await g.wait(420);
   }
   /** Night 5: "is it this one?" She believes you. */
   private async believes(): Promise<number> {
