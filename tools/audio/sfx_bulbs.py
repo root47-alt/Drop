@@ -4,6 +4,7 @@ import numpy as np
 from sfx_core import MAINS, Mix, N, SR, T, burst, colour, curve, db, decay, drift, fades, grains, hp, hz, lag, lp, bp, modes, norm, peak, pulse, resonate, rms, rng, room, sat, shelf, stereo, svf, tap, tail_cut, white
 from sfx_cards import FX, fx, near
 from sfx_matter import air, bell, crackle, filament, finger, friction, glass, leather, mains, musicbox, smack, snap, squeak, switch, wood
+from voice import phrase, sing
 
 
 def swell(n, r, level, f=MAINS, buzz=.5, tilt=1.05, open_=None):
@@ -88,22 +89,24 @@ def bulb_kiss(v, r):
     m = Mix(1.35, 2)
     n = N(.42)
     hum = curve([(0, 0), (.03, .7), (.09, .9), (.40, .5), (.42, .4)], n, .01)
-    m.add(norm(swell(n, r, hum, buzz=.2, tilt=1.2, open_=1800)), 0, -23)
-    m.add(smack(r, (1.0, 1.1)[v - 1]), .004, 2, -.05)
-    m.add(glass(r, (2650, 2950)[v - 1], .07, .2, .7, .3), .083, -12, .1)
-    at = .115
+    m.add(norm(swell(n, r, hum, buzz=.2, tilt=1.2, open_=1800)), 0, -28)
+    h = phrase((0, .072, ((0, 3), (.5, 5), (1, 2.4)) if v == 1 else ((0, 5), (.5, 6.6), (1, 4)), 0, 'soft', 'cut'), rd=1.3, air=-30)      # m-
+    m.add(norm(sing(h, r)[0]), 0, -8, -.05)
+    m.add(smack(r, (1.0, 1.1)[v - 1]), .046, 5, -.05)                                                 # -wick
+    m.add(glass(r, (2650, 2950)[v - 1], .07, .2, .7, .3), .124, -16, .1)
+    at = .152
     n = N(.62)
     e = decay(n, (.62, .52)[v - 1]) * np.clip(T(n) / .012, 0, 1)
     fizz = colour(n, r, [(300, -34), (1200, -20), (3500, -5), (6500, 0), (10000, -5), (16000, -20)])
-    m.add(stereo(norm(fizz * e * np.maximum(1 + .55 * drift(n, r, 70, 1), .05)), .15 * drift(n, r, 4, 1).clip(-1, 1)), at, -11)
-    m.add(norm(crackle(n, r, 420 * e + 8, e ** .6, 2200, 8000)), at, -7, .12)
+    m.add(stereo(norm(fizz * e * np.maximum(1 + .55 * drift(n, r, 70, 1), .05)), .15 * drift(n, r, 4, 1).clip(-1, 1)), at, -13)
+    m.add(norm(crackle(n, r, 420 * e + 8, e ** .6, 2200, 8000)), at, -11, .12)
     t = at + (.34, .29)[v - 1]                                 # tink, and the light sags
-    m.add(filament(r, .5, (1320, 1180)[v - 1], 38, .32), t, -9, -.1)
-    m.add(glass(r, 3300, .09, .25, .8, .8), t, -7, .1)
+    m.add(filament(r, .5, (1320, 1180)[v - 1], 38, .32), t, -15, -.1)
+    m.add(glass(r, 3300, .09, .25, .8, .8), t, -13, .1)
     n = N(.34)
     f = MAINS * 2 ** (-curve([(0, 0), (.05, .2), (.34, 1.4)], n, .02))
     m.add(norm(swell(n, r, curve([(0, 1), (.04, 1), (.34, 0)], n, .01), f, buzz=.25, tilt=1.15, open_=curve([(0, 2200), (.34, 220)], n))), t, -15)
-    return near(m.out, -17)
+    return near(m.out, -20)
 
 
 @fx('bulb_flicker', 2, peak=-8, loud=-21)
@@ -157,7 +160,7 @@ def cord(v, r):
     at = d + .003                                              # k ... chk
     m.add(switch(r, (.80, .74)[v - 1], second=(.017, .021)[v - 1]), at, -1)
     m.add(wood(r, .55, 1.55, .16), at, -8)
-    m.add(norm(modes(N(.22), np.array([590, 962, 1610, 2480, 3790]) * (1, .95)[v - 1], [.085, .075, .055, .04, .022], [.8, 1, .7, .5, .3])), at + (.017, .021)[v - 1], -8, -.05)      # the socket is a small cup
+    m.add(norm(modes(N(.22), np.array([590, 962, 1610, 2480, 3790]) * (1, .95)[v - 1], [.050, .045, .036, .028, .018], [.5, .9, 1, .8, .5])), at + (.017, .021)[v - 1], -12, -.05)      # the socket is a small cup
     b0, back, t = at + .070, [], 0.0                           # the hand lets go and the chain runs home
     while t < .058:
         back.append((t + .001, (1 - t / .075) * r.uniform(.6, 1.0)))

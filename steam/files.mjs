@@ -5,20 +5,25 @@
  *
  *   app_build.vdf, depot_build_*.vdf   what is uploaded (upload.bat, upload.sh)     from electron/config.cjs
  *   achievements/                      two tables for the import, one to read       from src/content/achievements.ts
- *   controller_config/                 what the buttons of a pad do, Steam Input    from LAYOUT in src/engine/shell.ts
+ *   controller_config/                 what the buttons of a pad do, Steam Input    from LAYOUT in src/engine/shell.ts and src/content/pad.ts
  *
- * Run it when one of these three has changed, and commit the result. tests/desktop.test.ts notices when somebody forgot.
+ * Run it when one of these has changed or when the game has learned a language, and commit the result. tests/desktop.test.ts notices when somebody forgot.
  */
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { achievements } from '../src/content/achievements.ts';
+import { PAD } from '../src/content/pad.ts';
+import { LANGS } from '../src/engine/i18n.ts';
 import { LAYOUT, STEAM } from '../src/engine/shell.ts';
 
 const require = createRequire(import.meta.url), config = require('../electron/config.cjs'), { version } = require('../package.json'), here = path.dirname(fileURLToPath(import.meta.url));
-/** Steam's names of the languages the game speaks, English first. */
-const languages = Object.keys(STEAM).sort((a, b) => Number(b === 'english') - Number(a === 'english'));
+/** English and Spanish stand in the scripts, every other language has a book in src/content/lang. Without one the game does not speak it, and then Steam hears nothing of it either. */
+const books = {}; for (const { id } of LANGS) { const f = path.join(here, `../src/content/lang/${id}.ts`); if (fs.existsSync(f)) books[id] = (await import(pathToFileURL(f).href)).default; }
+const say = (t, l) => t[l] ?? books[l][`${t.en}|${t.es}`] ?? books[l][t.en] ?? t.en;
+/** The languages of the game by their names in Steam. These are the ones to tick in Steamworks. (Players from Portugal or Taiwan get the nearest one, but that is not a language of its own.) */
+export const languages = ['english', 'latam', 'spanish', 'brazilian', 'schinese', 'japanese'].filter((s) => STEAM[s] === 'en' || STEAM[s] === 'es' || books[STEAM[s]]);
 
 // ---------------------------------------------------------------- Valve's own text format
 /** [name, value or list, note] */
@@ -41,7 +46,7 @@ const depotBuild = (p) => head + vdf([['DepotBuild', [
 // ---------------------------------------------------------------- achievements
 const cell = (s) => (/[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s), csv = (rows) => `${rows.map((r) => r.map(cell).join(',')).join('\n')}\n`, api = (a) => config.achievement(a.id);
 const definitions = () => csv([['api_name', 'setid', 'permission', 'spoiler', 'archived', 'progress_stat_name', 'progress_stat_min', 'progress_stat_max'], ...achievements.map((a) => [api(a), '', 'Client', String(!!a.hidden), 'false', '', '', ''])]);
-const texts = () => csv([['api_name', 'field', ...languages], ...achievements.flatMap((a) => [[api(a), 'name', ...languages.map((l) => a.name[STEAM[l]])], [api(a), 'description', ...languages.map((l) => a.desc[STEAM[l]])]])]);
+const texts = () => csv([['api_name', 'field', ...languages], ...achievements.flatMap((a) => [[api(a), 'name', ...languages.map((l) => say(a.name, STEAM[l]))], [api(a), 'description', ...languages.map((l) => say(a.desc, STEAM[l]))]])]);
 const table = () => `# The ${achievements.length} achievements
 
 Written by \`npm run steam:files\` from \`src/content/achievements.ts\`. To read, not to type: the two .csv files next to this one hold the same for the import (steam/README.md, step 11).
@@ -56,12 +61,6 @@ ${achievements.map((a) => `| \`${api(a)}\` | ${a.hidden ? 'yes' : ''} | **${a.na
 // ---------------------------------------------------------------- pads
 /** Our layout presses keys. A pad inside Steam looks different to every program; a key always arrives. */
 const KEYS = { PageUp: 'PAGE_UP', PageDown: 'PAGE_DOWN', Home: 'HOME', End: 'END' }, key = (game) => { const code = Object.keys(LAYOUT).find((c) => LAYOUT[c] === game); if (!code) throw new Error(`no key for ${game} in LAYOUT`); return KEYS[code] ?? code; };
-/** What Steam's own controller screen writes next to each button. */
-const SAYS = {
-  title: [config.game, config.game], description: ['Made for this game. Every button does what the game says it does.', 'Hecho para este juego. Cada botón hace lo que dice el juego.'],
-  ok: ['Choose, go on', 'Elegir, seguir'], back: ['Back', 'Volver'], light: ['Give a light (hold)', 'Regalar una luz (mantener)'], trick: ['Tricks', 'Trucos'], note: ['House rules', 'Reglas de la casa'], skip: ['Skip text (hold)', 'Pasar el texto (mantener)'],
-  menu: ['Menu', 'Menú'], up: ['Up', 'Arriba'], down: ['Down', 'Abajo'], left: ['Left', 'Izquierda'], right: ['Right', 'Derecha'],
-};
 const press = (what) => [['activators', [['Full_Press', [['bindings', [['binding', what]]]]]]], ['disabled_activators', []]], button = (name, game) => [name, press(`key_press ${key(game)}, #${game}`)];
 const CROSS = [button('dpad_north', 'up'), button('dpad_south', 'down'), button('dpad_east', 'right'), button('dpad_west', 'left')], MOUSE = [['click', press('mouse_button LEFT')]];
 /** The kinds of pad Steam knows by name. What is not in the list gets the nearest of these from Steam. `extra` is what some have on top. */
@@ -79,7 +78,7 @@ const layout = (type, extra) => {
   return vdf([['controller_mappings', [
     ['version', 3], ['revision', 1], ['title', '#title'], ['description', '#description'], ['controller_type', type], ['major_revision', 0], ['minor_revision', 0],
     ['actions', [['Preset_1000001', [['title', config.game], ['legacy_set', 1]]]]], ['action_layers', []],
-    ['localization', languages.map((l) => [l, Object.entries(SAYS).map(([k, v]) => [k, v[STEAM[l] === 'es' ? 1 : 0]])])],
+    ['localization', languages.map((l) => [l, [['title', config.game], ...Object.entries(PAD).map(([k, v]) => [k, say(v, STEAM[l])])]])],
     ...groups.map(([, mode, inputs, settings], i) => ['group', [['id', i], ['mode', mode], ['name', ''], ['description', ''], ['inputs', inputs], ...(settings ? [['settings', settings]] : [])]]),
     ['preset', [['id', 0], ['name', 'Preset_1000001'], ['group_source_bindings', groups.map(([source], i) => [i, `${source} active`])]]], ['settings', [['left_trackpad_mode', 0], ['right_trackpad_mode', 0]]],
   ]]]);

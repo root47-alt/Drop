@@ -101,7 +101,7 @@ Take a harmless card that an acting part pushed: 1 dust shakes loose, and she is
 | Wool sweater | If you lose this hand, you lose no lights. She is too offended. |
 | Love letter | On her turn she takes the card you lifted, for certain. |
 
-| House rule (from night 3, choose 1 of 2) | Rule |
+| House rule (nights 3 and 4, and in Insomnia; choose 1 of 2) | Rule |
 |---|---|
 | Open book | Three parts speak instead of two, and one more of them is acting. |
 | Pretty bow | On each draw one of her cards wears a bow. If it is harmless, it is worth 1 dust. She ties it without looking. |

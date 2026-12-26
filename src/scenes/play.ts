@@ -3,7 +3,9 @@ import { outCubic, inOutQuad } from '../engine/ease.ts';
 import { vibrate } from '../engine/input.ts';
 import type { Game } from '../game.ts';
 import { apply, holds, lights } from '../game/run.ts';
+import { habit } from '../content/habits.ts';
 import { items } from '../content/index.ts';
+import { cutin } from '../ui/cutin.ts';
 import { S } from '../ui/strings.ts';
 
 /** Plays what the writers wrote: lines, poses, sounds, choices. Returns an ending when a choice leads to one. */
@@ -15,8 +17,8 @@ export function humFor(g: Game, p?: Pose, loud = 1): void { const L = g.world.lu
 
 /** Poses that move her in or out of the room also move the darkness. */
 export async function pose(g: Game, p: Pose, ms = 0): Promise<void> {
-  const w = g.world, L = w.lumi, before = L.body; if (p.body) { w.outside = p.body === 'gone'; w.peek = p.body === 'gone' && !!p.eyes && p.eyes !== 'closed'; if (w.black) void lift(g); }
-  L.pose(p); if (p.body === 'gone' && w.peek) L.show = 1; if (p.mouth === 'wobble' && g.run?.night === 3 && !g.run.endless && !g.run.mouth3) L.smear = 0.85; if (p.body === 'sit' && before === 'gone') { L.snapIn(); g.snd.sfx('wing_flap', { vol: 0.7 }); } if (p.wings === 'flap' || p.wings === 'open') g.snd.sfx(p.wings === 'flap' ? 'wing_flap' : 'wing_open', { vol: 0.45 }); else if (p.wings === 'fold') g.snd.sfx('wing_fold', { vol: 0.4 }); if (p.ant === 'twitch') g.snd.sfx('ant_twitch', { vol: 0.5 });
+  const w = g.world, L = w.lumi, before = L.body; if (p.body === 'turn' && !w.count && !w.candle && g.run?.night === 7 && !g.run.endless && !w.moon) { w.moon = 1; g.snd.sfx('rise', { vol: 0.35 }); } if (p.body === 'gone' && before !== 'gone' && w.moon && g.finale !== 'stairs') { w.fly = 0; p = { ...p, wings: 'flap' }; } if (p.body === 'gone' && before !== 'gone') cutin(g, null); if (p.body) { w.outside = p.body === 'gone'; w.peek = p.body === 'gone' && !!p.eyes && p.eyes !== 'closed'; if (w.black) void lift(g); }
+  L.pose(p); if (p.body === 'gone' && (w.peek || w.fly >= 0)) L.show = 1; if (p.mouth === 'wobble' && g.run?.night === 3 && !g.run.endless && !g.run.mouth3) L.smear = 0.85; if (p.body === 'sit' && before === 'gone') { L.snapIn(); g.snd.sfx('wing_flap', { vol: 0.7 }); } if (p.wings === 'flap' || p.wings === 'open') g.snd.sfx(p.wings === 'flap' ? 'wing_flap' : 'wing_open', { vol: 0.45 }); else if (p.wings === 'fold') g.snd.sfx('wing_fold', { vol: 0.4 }); if (p.ant === 'twitch') g.snd.sfx('ant_twitch', { vol: 0.5 });
   if (ms) await g.wait(ms);
 }
 export async function lift(g: Game, ms = 900): Promise<void> { const w = g.world; if (!w.black) return; w.black = false; const from = g.gfx.post.fade; await g.dir.tween(ms, (k) => { g.gfx.post.fade = from * (1 - k); }, inOutQuad); }
@@ -48,7 +50,7 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'click': s.sfx('lipstick'); if (g.run?.night === 4) w.lumi.drawn = null; await g.wait(320); return;
     case 'near': w.look(0, -72, 1.2); await g.wait(260); return;
     case 'far': w.look(0, 0, 1); await g.wait(260); return;
-    case 'black': await toBlack(g, 420); return;
+    case 'black': await toBlack(g, 420); if (w.fly >= 0) { w.fly = -1; w.lumi.show = 0; } return;
     case 'light': if (g.run?.night === 5 && !g.run.endless && !w.showBulbs) { s.sfx('match'); s.ambience('candle'); w.candle = 1; } await lift(g); return;
     case 'dawn': w.dawn = 1; if (g.run?.night !== 3) s.ambience('dawn'); await g.wait(500); return;
     case 'shake': w.shake(1); return;
@@ -71,7 +73,7 @@ export async function play(g: Game, beats: readonly Beat[] | null | undefined, o
   for (let i = 0; i < beats.length; i++) {
     const b = beats[i];
     if ('say' in b) { if (b.pose) void pose(g, b.pose); humFor(g, b.pose); await ui.line('speech', b.say); }
-    else if ('write' in b) { if (b.pose) void pose(g, b.pose); g.snd.sfx(w.candle || w.lit < 0.4 ? 'scratch' : 'pencil', { vol: 0.5 }); const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { ui.put('writing', b.write); await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.line('writing', b.write); }
+    else if ('write' in b) { const own = b.write.en === '{habit}' && g.run ? habit(g.run) : b.write; if (b.pose) void pose(g, b.pose); g.snd.sfx(w.candle || w.lit < 0.4 ? 'scratch' : 'pencil', { vol: 0.5 }); const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { ui.put('writing', own); await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.line('writing', own); }
     else if ('paper' in b) { g.snd.sfx('page', { vol: 0.6 }); await ui.line('paper', b.paper); }
     else if ('tell' in b) await ui.line('tell', b.tell);
     else if ('ask' in b) {
@@ -81,6 +83,7 @@ export async function play(g: Game, beats: readonly Beat[] | null | undefined, o
     else if ('pose' in b) await pose(g, b.pose, b.ms);
     else if ('fx' in b) await fx(g, b.fx, o);
     else if ('wait' in b) { if (b.wait >= 900) ui.hush(); await g.wait(b.wait); }
+    else if ('show' in b) cutin(g, b.show);
     else if ('do' in b) { const e = effects(g, b.do); if (e) return e; }
     else if ('if' in b) { const e = await play(g, g.run && holds(g.run, b.if) ? b.then : b.else, o); if (e) return e; }
   }
@@ -89,6 +92,9 @@ export async function play(g: Game, beats: readonly Beat[] | null | undefined, o
 
 /** A line during a hand. It does not stop the game: it stays for a moment and leaves by itself. */
 export function bark(g: Game, b: Bark | null, hold = 0): void {
-  if (!b) return; if (b.fx) { const f = b.fx; if (b.late) void g.dir.wait(b.late).then(() => fx(g, f)); else void fx(g, f); } if (b.pose) void pose(g, b.pose); if (b.say) { humFor(g, b.pose, 0.8); g.ui.put('speech', b.say); g.ui.fadeAfter('speech', hold || 2.2); } else if (b.write) { g.snd.sfx('scratch', { vol: 0.4 }); g.ui.put('writing', b.write); g.ui.fadeAfter('writing', hold || 2.6); }
+  if (!b) return; if (b.fx) { const f = b.fx; if (b.late) void g.dir.wait(b.late).then(() => fx(g, f)); else void fx(g, f); }
+  // With cards in her hands she cannot turn her back: they would lie on it. She ducks instead, and comes up again.
+  const L = g.world.lumi; if (b.pose?.body === 'turn') { void pose(g, { ...b.pose, body: 'low' }); void g.dir.wait((hold || 2.2) * 1000 + 200).then(() => { if (L.body === 'low') void pose(g, { body: 'sit' }); }); } else if (b.pose) void pose(g, b.pose);
+  if (b.say) { humFor(g, b.pose, 0.8); g.ui.put('speech', b.say); g.ui.fadeAfter('speech', hold || 2.2); } else if (b.write) { g.snd.sfx('scratch', { vol: 0.4 }); g.ui.put('writing', b.write); g.ui.fadeAfter('writing', hold || 2.6); }
 }
 export const lit = (g: Game): number => (g.run ? lights(g.run) : 1);

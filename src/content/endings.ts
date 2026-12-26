@@ -7,6 +7,7 @@ import type { Choice, Ending, LastChoice } from './types.ts';
  * Every early ending tells a piece of the truth without saying so: in the dark she looks better (2), a dimmer across the street
  * was enough (4), Watt is gluing wings together (5), she likes a lamp more than a label (6). Nobody is hurt in any of them.
  * Body note: ant 'right' means her antennae lean to the window, as on the other nights.
+ * Every ending expects the window to be shut when it starts: { fx: 'window' } opens it, a second one shuts it.
  *
  * What the long ones answer:
  * - the guest book. Night 0: "the lamp". Night 7: "the toast". KNOCK KNOCK: nothing, and later your name.
@@ -131,13 +132,12 @@ export const endings: Ending[] = [
       { fx: 'plug' },
       { say: t('BZZT!', '¡BZZT!'), pose: { body: 'flop', eyes: 'closed', mouth: 'open', ant: 'twitch', wings: 'droop' } },
       { tell: t('It was blue and it looked like a lamp. It was silent, as promised. The noise was her.', 'Era azul y parecía una lámpara. Era silenciosa, como prometieron. El ruido lo hacía ella.') },
-      { tell: t('The first time, she did a bit. One leg in the air and everything.', 'La primera vez hizo un numerito. Con una pierna al aire y todo.') },
-      { tell: t('The second time, she did the same bit. The leg was a little late.', 'La segunda vez hizo el mismo numerito. La pierna llegó un poco tarde.') },
+      { tell: t('The first time, she did a bit. One leg in the air and everything. The second time, she did the same bit. The leg was a little late.', 'La primera vez hizo un numerito, con una pierna al aire y todo. La segunda vez hizo el mismo numerito. La pierna llegó un poco tarde.') },
       { pose: { body: 'sit', eyes: 'calm', mouth: 'flat', ant: 'flat', wings: 'fold' }, ms: 900 },
       { tell: t("The third time, she didn't do the bit.", 'La tercera vez no hizo el numerito.') },
       { write: t('who is it for?', '¿para quién es?') },
       { tell: t('You said mosquitoes. You live on the sixth floor.', 'Dijiste que para los mosquitos. Vives en un sexto piso.') },
-      { fx: 'window' }, { pose: { body: 'gone', eyes: 'closed' }, ms: 600 },
+      { fx: 'window' }, { pose: { body: 'gone', eyes: 'closed' }, ms: 600 }, { fx: 'window' }, // open, out, shut
       { tell: t('She took her ID out of your notebook and closed the window from the outside. That is not easy.', 'Sacó su credencial de tu libreta y cerró la ventana desde afuera. No es fácil.') },
     ],
     closer: t('It came with a five-year guarantee. It never caught anything.', 'Traía cinco años de garantía. Nunca atrapó nada.'),
@@ -198,12 +198,11 @@ export const endings: Ending[] = [
       { tell: t('Her hands are empty. She turns round to the moon and opens her wings. There is not enough of them.', 'Tiene las manos vacías. Se vuelve hacia la luna y abre las alas. No alcanzan.') },
       { write: t('is there a lift?', '¿hay ascensor?'), pose: { body: 'sit', eyes: 'calm', ant: 'calm', wings: 'fold' } },
       { tell: t('There is. It has a light in it.', 'Hay. Tiene una luz adentro.') },
-      { write: t('stairs, then.', 'entonces por la escalera.'), pose: { eyes: 'closed', ant: 'up' } },
+      { pose: { eyes: 'closed', ant: 'up' }, ms: 900 },
       { fx: 'door' }, { pose: { body: 'gone', eyes: 'closed' }, ms: 700 },
       { tell: t("She can't fly, so she takes the stairs. It takes all night. @nolights reports from every landing.", 'No puede volar, así que baja por las escaleras. Tarda toda la noche. @nolights informa desde cada descanso.') },
       { write: t('fifth floor. a note said knock. so i knocked', 'quinto piso. un papel decía que tocara. toqué') },
       { write: t('third floor. sat down. good step', 'tercer piso. me senté. buen escalón') },
-      { tell: t('You decide to stay awake for the second.', 'Decides quedarte en vela hasta el segundo.') },
       { fx: 'black' }, { wait: 1600 }, { fx: 'dawn' }, { fx: 'light' },
       { write: t('outside. the moon waited. buses never do', 'afuera. la luna esperó. los autobuses nunca esperan') },
     ],
@@ -424,7 +423,8 @@ export const endings: Ending[] = [
 
 /**
  * Night 7, two cards left. The pieces that src/scenes/finale.ts puts together. Every way through them ends in an ending.
- * - bulbs is read from the end: line 7 belongs to the last light, line 6 to the one before. With six lights you see 2 to 6.
+ * - bulbs is read from the end: line 7 belongs to the last light, line 6 to the one before. With six lights that is 2 to 7.
+ *   Line 7 needs a moment of its own before everything goes quiet.
  * - dark also plays when the hand is already lost and the player goes to the lights (flag 'switch'): then there are no cards.
  * - tookIt can play twice, because after LET GO the hand goes on (flag 'tookIt').
  * - In the dark she only writes. No { fx: 'black' } here: the code puts out the lights.
@@ -436,7 +436,8 @@ export const lastChoice: LastChoice = {
     { tell: t('Her eyes agree. Her wings agree. Her antennae lean to the window.', 'Sus ojos dicen que sí. Sus alas dicen que sí. Sus antenas se inclinan hacia la ventana.') },
   ],
   nudge: [
-    { tell: t('Her antennae have not moved.', 'Las antenas no se han movido.') },
+    { pose: { ant: 'right' }, ms: 400 }, // choosing a card has made them straight, so they have to lean again
+    { tell: t('Her antennae keep going back to the window.', 'Las antenas siempre regresan a la ventana.') },
     { paper: t('No rule says the lights have to stay on.', 'Ninguna regla dice que las luces tengan que seguir encendidas.') },
   ],
   bulbs: [
@@ -450,6 +451,7 @@ export const lastChoice: LastChoice = {
     t('It is still warm.', 'Todavía está tibia.'),
   ],
   shake: [
+    { fx: 'tremble' },
     { tell: t('The last one. Last night it stayed on. Your hand is shaking.', 'La última. Anoche se quedó encendida. Te tiembla la mano.') },
     { if: { why: 'dark' },
       then: [{ write: t('you hate the dark.', 'odias la oscuridad.'), pose: { eyes: 'calm', ant: 'calm' } }],
@@ -462,7 +464,7 @@ export const lastChoice: LastChoice = {
     { tell: t('There is no lamp for them to look at. They look at you.', 'Ya no hay lámpara que mirar. Te miran a ti.') },
     { if: { not: 'switch' },
       then: [{ tell: t('Her antennae lean to one of the two cards. All week that meant run.', 'Sus antenas se inclinan hacia una de las dos cartas. Toda la semana eso quiso decir: huye.') }],
-      else: [{ tell: t('The hand is over. Her antennae go on pointing at the window.', 'La mano ya terminó. Sus antenas siguen apuntando a la ventana.') }] },
+      else: [{ pose: { ant: 'right' }, ms: 500 }, { tell: t('The hand is over. Her antennae go back to the window.', 'La mano ya terminó. Sus antenas vuelven a la ventana.') }] },
   ],
   tookIt: [
     { if: { not: 'tookIt' }, then: [

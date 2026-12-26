@@ -11,6 +11,6 @@ export async function texture(g: Gfx, path: string): Promise<Tex> { return g.tex
 
 export async function loadRig(g: Gfx): Promise<{ rig: RigFile; tex: RigTex }> {
   const rig = (await (await fetch(base + 'lumi/rig.json')).json()) as RigFile; const get = (p: Piece) => texture(g, 'lumi/' + p.file);
-  const [body, arms, back, handL, handR, ant, wing] = await Promise.all([get(rig.body), get(rig.arms), get(rig.back), get(rig.handL), get(rig.handR), get(rig.ant), Promise.all(rig.wing.map(get))]);
-  return { rig, tex: { body, arms, back, handL, handR, ant, wing } };
+  const opt = (p?: Piece) => (p ? get(p) : undefined); const [body, arms, front, fan, back, handL, handR, ant, wing] = await Promise.all([get(rig.body), get(rig.arms), opt(rig.front), opt(rig.fan), get(rig.back), get(rig.handL), get(rig.handR), get(rig.ant), Promise.all(rig.wing.map(get))]);
+  return { rig, tex: { body, arms, front, fan, back, handL, handR, ant, wing } };
 }

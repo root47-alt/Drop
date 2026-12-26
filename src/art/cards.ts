@@ -45,7 +45,8 @@ function back(img: ImageBitmap | null): HTMLCanvasElement {
   stroke(c, loop(outline(5, 15, 0.8), 6.5), INK, 0.7, 2); return e;
 }
 function radial(size: number, stops: [number, string][]): HTMLCanvasElement { const [e, c] = cv(size, size); const g = c.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2); for (const [o, k] of stops) g.addColorStop(o, k); c.fillStyle = g; c.fillRect(0, 0, size, size); return e; }
-function kiss(): HTMLCanvasElement { const [e, c] = cv(128, 128); c.translate(64, 64); c.rotate(-0.25); c.scale(0.92, 0.92); c.translate(-50, -50); c.globalAlpha = 0.92; const L = '#e01e63'; shape(c, [[10, 46], [30, 30], [42, 28], [50, 36], [58, 28], [71, 30], [92, 45], [70, 43], [50, 46], [30, 44]], L); shape(c, [[14, 53], [32, 52], [50, 55], [70, 51], [88, 52], [74, 68], [52, 75], [30, 69]], L); c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 9; i++) stroke(c, [[20 + i * 7.6, 30, 0.5], [18 + i * 8.2, 48, 2.2], [22 + i * 7.4, 74, 0.5]], '#000', 0.5, i); return e; }
+/** The print of her lipstick. */
+export function kiss(): HTMLCanvasElement { const [e, c] = cv(128, 128); c.translate(64, 64); c.rotate(-0.25); c.scale(0.92, 0.92); c.translate(-50, -50); c.globalAlpha = 0.92; const L = '#e01e63'; shape(c, [[10, 46], [30, 30], [42, 28], [50, 36], [58, 28], [71, 30], [92, 45], [70, 43], [50, 46], [30, 44]], L); shape(c, [[14, 53], [32, 52], [50, 55], [70, 51], [88, 52], [74, 68], [52, 75], [30, 69]], L); c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 9; i++) stroke(c, [[20 + i * 7.6, 30, 0.5], [18 + i * 8.2, 48, 2.2], [22 + i * 7.4, 74, 0.5]], '#000', 0.5, i); return e; }
 
 export async function loadCards(g: Gfx): Promise<CardArt> {
   const get = (n: string) => bitmap(`cards/${n}.webp`).catch(() => null); const [bk, bl, fg, ...pics] = await Promise.all([get('back'), get('blackout'), get('finger'), ...SYMBOLS.map(get)]);

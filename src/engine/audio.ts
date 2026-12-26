@@ -1,7 +1,7 @@
 /** Web Audio mixer: buses, sound effects with variations, layered music that stays in sync, and Lumi's humming voice. */
 export type Bus = 'music' | 'sfx' | 'voice' | 'amb';
-export interface Track { len: number; pre: number; stems: Record<string, string> }
-export interface Manifest { sfx: Record<string, string[]>; music: Record<string, Track>; amb: Record<string, Track>; hum: Record<string, string[]> }
+export interface Track { len: number; pre: number; stems: Record<string, string>; /** The light set for phones mixes several layers into one file: file name → the layers in it. */ groups?: Record<string, string[]> }
+export interface Manifest { sfx: Record<string, string[]>; music: Record<string, Track>; amb: Record<string, Track>; hum: Record<string, string[]>; /** Small files glued together: name → [file, start, bytes]. */ pack?: Record<string, [string, number, number]> }
 export interface SfxOpt { vol?: number; rate?: number; vary?: number; pan?: number; delay?: number; bus?: Bus }
 
 interface Playing { name: string; out: GainNode; layers: Map<string, { g: GainNode; s: AudioBufferSourceNode }>; level: Record<string, number> }
@@ -39,9 +39,11 @@ export class Sound {
   private applyVols(): void { if (!this.ctx) return; const t = this.ctx.currentTime; this.master.gain.setTargetAtTime(this.muted ? 0 : this.vols.master ** 2 * 1.2, t, 0.03); for (const b of Object.keys(this.bus) as Bus[]) this.bus[b].gain.setTargetAtTime(this.vols[b] ** 2 * 1.2, t, 0.03); }
   setMuted(m: boolean): void { this.muted = m; this.applyVols(); }
 
+  private packs = new Map<string, Promise<ArrayBuffer>>();
+  private async bytes(file: string): Promise<ArrayBuffer> { const get = async (f: string) => (await fetch(this.base + f)).arrayBuffer(); const p = this.man.pack?.[file]; if (!p) return get(file); let a = this.packs.get(p[0]); if (!a) this.packs.set(p[0], (a = get(p[0]))); return (await a).slice(p[1], p[1] + p[2]); }
   private fetchBuf(file: string): Promise<AudioBuffer | null> {
     let p = this.buf.get(file);
-    if (!p) { p = (async () => { try { const r = await fetch(this.base + file); const a = await r.arrayBuffer(); const b = await this.ctx!.decodeAudioData(a); this.ready.set(file, b); return b; } catch { return null; } })(); this.buf.set(file, p); }
+    if (!p) { p = (async () => { try { const b = await this.ctx!.decodeAudioData(await this.bytes(file)); this.ready.set(file, b); return b; } catch { return null; } })(); this.buf.set(file, p); }
     return p;
   }
   /** Load effects ahead of time so the first play is not late. */
@@ -77,11 +79,12 @@ export class Sound {
     for (const kind of ['music', 'amb'] as const) for (const t of Object.values(this.man[kind])) for (const f of Object.values(t.stems)) if (!keep.has(f)) { this.buf.delete(f); this.ready.delete(f); }
     const bufs = await Promise.all(Object.entries(tr.stems).map(async ([k, f]) => [k, await this.fetchBuf(f)] as const)); if (this.cur[slot] !== p) return;
     const at = c.currentTime + 0.06;
-    for (const [k, b] of bufs) { if (!b) continue; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = tr.pre; s.loopEnd = Math.min(b.duration, tr.pre + tr.len); const g = c.createGain(); g.gain.value = p.level[k] ?? 1; s.connect(g); g.connect(out); s.start(at, tr.pre); p.layers.set(k, { g, s }); }
+    for (const [k, b] of bufs) { if (!b) continue; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = tr.pre; s.loopEnd = Math.min(b.duration, tr.pre + tr.len); const g = c.createGain(); g.gain.value = this.levelOf(p, tr, k); s.connect(g); g.connect(out); s.start(at, tr.pre); p.layers.set(k, { g, s }); }
     out.gain.setValueAtTime(0, at); out.gain.linearRampToValueAtTime(1, at + fade);
   }
   /** Change the level of one layer of the running track. */
-  layer(name: string, level: number, secs = 1.2, slot: 'music' | 'amb' = 'music'): void { const p = this.cur[slot]; if (!p || !this.ctx) return; p.level[name] = level; p.layers.get(name)?.g.gain.setTargetAtTime(level, this.ctx.currentTime, secs / 3); }
+  layer(name: string, level: number, secs = 1.2, slot: 'music' | 'amb' = 'music'): void { const p = this.cur[slot]; if (!p || !this.ctx) return; p.level[name] = level; const tr = this.man[slot][p.name]; for (const [k, l] of p.layers) if (k === name || tr?.groups?.[k]?.includes(name)) l.g.gain.setTargetAtTime(this.levelOf(p, tr, k), this.ctx.currentTime, secs / 3); }
+  private levelOf(p: Playing, tr: Track | undefined, k: string): number { const g = tr?.groups?.[k]; return g ? g.reduce((a, x) => a + (p.level[x] ?? 1), 0) / g.length : p.level[k] ?? 1; }
   /** Muffle music and ambience (0 clear, 1 under water). Used for held breaths and the dark. */
   muffle(k: number, secs = 0.3): void { if (this.ctx) this.lp.frequency.setTargetAtTime(20000 * (320 / 20000) ** k, this.ctx.currentTime, secs / 3); }
   /** Dip the music for a moment. */

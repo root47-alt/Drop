@@ -20,8 +20,8 @@ import { packager } from '@electron/packager';
 const require = createRequire(import.meta.url), config = require('./config.cjs'), pkg = require('../package.json');
 const top = path.join(import.meta.dirname, '..'), from = (...p) => path.join(top, ...p);
 const [platform = process.platform, arch = 'x64'] = process.argv.slice(2).filter((a) => !a.startsWith('--')), steam = process.argv.includes('--steam');
-/** Languages of Chromium's own few texts (the window for saving a picture). Each one more costs half a megabyte; all of them are 49. */
-const KEEP = ['en-US', 'es', 'es-419'];
+/** Chromium's own languages: the few words it says itself, and without them it would not tell the game what the computer speaks. All 55 of them would be 51 MB on Windows, these eight are 5. */
+const KEEP = ['en-US', 'es', 'es-419', 'pt-BR', 'pt-PT', 'zh-CN', 'zh-TW', 'ja'];
 
 if (steam && config.appId === 480 && !process.argv.includes('--anyway')) { console.error('A build for Steam needs your own AppID: put it into electron/config.cjs. (480 is a test game by Valve, and Steam would start that one instead.)'); process.exit(1); }
 if (!fs.existsSync(from('dist/index.html'))) { console.error('There is no game yet: npm run build'); process.exit(1); }

@@ -32,8 +32,8 @@ export function fillScreen(on: boolean): void {
   try { if (on) void document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); } catch { /* the same */ }
 }
 
-/** What the game speaks for a player of Steam in this language. Everybody else gets English. A new language of the game needs a line here. */
-export const STEAM: Record<string, Lang> = { english: 'en', latam: 'es', spanish: 'es' };
+/** What the game speaks for a player of Steam in this language, as soon as there is a book for it (langs.ts). Everybody else gets English. A new language of the game needs a word here. */
+export const STEAM: Record<string, Lang> = { english: 'en', latam: 'es', spanish: 'es', brazilian: 'pt', portuguese: 'pt', schinese: 'zh', tchinese: 'zh', japanese: 'ja' };
 
 /**
  * The keys that our Steam Input layout sends for the buttons of a pad (steam/controller_config, made from this table by `npm run steam:files`).

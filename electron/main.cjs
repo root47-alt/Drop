@@ -21,11 +21,14 @@ const log = (...a) => { const l = `${new Date().toISOString()} ${a.map((x) => (t
 const mine = { full: true, account: null, /** starts in a row that never reached the title */ starts: 0, /** the version that needs careful graphics here */ careful: '' };
 const keep = () => { try { fs.writeFileSync(at('settings.json'), JSON.stringify(mine)); } catch (e) { log('settings', String(e)); } };
 
+/** For the moments when there is no page that could say it. English, Spanish, Portuguese, Chinese, Japanese: by Steam's language, else by the one of the computer. */
 const WORDS = {
-  start: ['The game could not start.', 'El juego no pudo arrancar.'], stop: ['The game stopped working. Your last save is safe.', 'El juego dejó de funcionar. Tu última partida guardada está a salvo.'],
-  save: ['Your progress could not be saved. Is the disk full?', 'No se pudo guardar tu progreso. ¿Estará lleno el disco?'], log: ['What happened is written down here:', 'Lo que pasó está anotado aquí:'],
+  start: ['The game could not start.', 'El juego no pudo arrancar.', 'O jogo não conseguiu iniciar.', '游戏无法启动。', 'ゲームを起動できませんでした。'],
+  stop: ['The game stopped working. Your last save is safe.', 'El juego dejó de funcionar. Tu última partida guardada está a salvo.', 'O jogo parou de funcionar. O que foi salvo por último não se perdeu.', '游戏停止运行了。上次的存档没有丢失。', 'ゲームが動作を停止しました。最後のセーブデータは無事です。'],
+  save: ['Your progress could not be saved. Is the disk full?', 'No se pudo guardar tu progreso. ¿Estará lleno el disco?', 'Não foi possível salvar o seu progresso. Será que o disco está cheio?', '无法保存进度。磁盘是不是满了？', '進行状況を保存できませんでした。ディスクの空き容量を確認してください。'],
+  log: ['What happened is written down here:', 'Lo que pasó está anotado aquí:', 'O que aconteceu está anotado aqui:', '发生的情况记录在这里：', '何が起きたかは、このファイルに記録されています：'],
 };
-const tell = (w) => { const i = /^(es|spanish|latam)/i.test(steam.info().language ?? app.getLocale()) ? 1 : 0; dialog.showErrorBox(config.game, `${WORDS[w][i]}\n\n${WORDS.log[i]}\n${at('game.log')}`); };
+const tell = (w) => { const l = steam.info().language ?? app.getLocale(), i = [/^(es|spanish|latam)/i, /^(pt|portuguese|brazilian)/i, /^(zh|[st]chinese)/i, /^ja/i].findIndex((r) => r.test(l)) + 1; dialog.showErrorBox(config.game, `${WORDS[w][i]}\n\n${WORDS.log[i]}\n${at('game.log')}`); };
 
 let win = null, saves = null, up = false, greet = () => {};
 /** Without this, a mistake at the start would leave a program without a window that Steam shows as "running" for ever. Later mistakes are only written down. */

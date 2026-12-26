@@ -28,6 +28,7 @@ export interface Run {
   /** The mouths you drew on nights 3 and 7. */
   mouth3: Drawn | null; mouth7: Drawn | null;
   retry: number;
+  /** The opening scene of tonight has been played: a retry, or a game that was closed after it, starts at the cards. */ met?: boolean;
   /** For the paper on night 4 and the statistics page. */
   seen: { left: number; middle: number; right: number; lifted: number; held: number; hands: number; won: number; called: number; fed: number; lost: number };
 }
@@ -100,6 +101,10 @@ export const costOf = (r: Run, w: Ware): number => w.cost + (r.endless ? Math.fl
 export function startNight(r: Run): { added: number } {
   r.hand = 0; let added = 0; if (!r.endless) while (lights(r) < Math.min(SOCKETS, MIN_LIGHTS[r.night] + r.retry)) { if (!addBulb(r)) break; added++; }
   r.acting = rehearsedToday(r, r.night === 1 && !r.endless ? 0 : actingFor(glare(r), hiddenBy(r))); return { added };
+}
+/** The same night once more after the lights went out: one more light and other cards. What she has already told you stays told. `from` is the run as it was at the start of the night or after its opening scene. */
+export function tryAgain(from: Run, lost: Run): Run {
+  const r = JSON.parse(JSON.stringify(from)) as Run, both = (a: string[], b: string[]) => [...new Set([...a, ...b])]; r.retry = Math.min(3, lost.retry + 1); r.rng = [...lost.rng]; r.asked = both(r.asked, lost.asked); r.dared = both(r.dared, lost.dared); r.seen = { ...lost.seen }; if (r.met) startNight(r); return r;
 }
 /** Who acts in the first bright hand: the part she trained today, then others by chance. @nolights is always right about this. */
 function rehearsedToday(r: Run, want: number): Part[] { const a = want ? [r.practised, ...roll(r, (g) => g.sample(LIVE.filter((p) => p !== r.practised), want - 1))] : []; return LIVE.filter((p) => a.includes(p) && !hiddenBy(r).includes(p)); }
@@ -199,4 +204,4 @@ export function addRule(r: Run, id: RuleId): RuleId | null { r.rules.push(id); r
 const hiding = (x: RuleId): boolean => x === 'mask' || x === 'hat' || x === 'blanket';
 
 /** After the last hand: the day turns, and she picks what to train. */
-export function nextNight(r: Run): void { r.night++; r.hand = 0; r.retry = 0; if (!r.endless) r.rules = []; else if (r.night % 2) meter(r, 'wings', 1); r.practised = roll(r, (g) => g.pick(LIVE)); }
+export function nextNight(r: Run): void { r.night++; r.hand = 0; r.retry = 0; r.met = false; if (!r.endless) r.rules = []; else if (r.night % 2) meter(r, 'wings', 1); r.practised = roll(r, (g) => g.pick(LIVE)); }

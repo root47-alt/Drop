@@ -1,5 +1,6 @@
 import { dares, extra, insomnia, items, nights, silentDares, truths } from '../content/index.ts';
 import type { EndingId, NightScript, RuleId } from '../content/types.ts';
+import { relight } from '../content/relight.ts';
 import { iconUrl } from '../art/icons.ts';
 import { outCubic } from '../engine/ease.ts';
 import { vibrate } from '../engine/input.ts';
@@ -29,7 +30,7 @@ export function options(g: Game): PlayOpt {
 }
 /** Prepares the room for a night: bulbs, wings, light, sound. */
 export function dress(g: Game, first = false): void {
-  const r = g.run!, w = g.world, L = w.lumi, n = r.night; w.noon = 0; w.dawn = 0; w.dusk = 0; w.clutter = 0; w.candle = 0; w.candleNo = r.again ? 8 : 9; w.setBulbs(n === 1 && !r.endless && first ? r.bulbs.slice(0, 1) : r.bulbs, true); w.showBulbs = 1; w.showTable = 1; L.wear = 5 - r.wings; L.hands = 'arms'; L.drawn = r.endless ? null : n === 7 ? r.mouth7 : n === 3 || (n === 4 && !r.again) ? r.mouth3 : null; L.hang = n === 4 && !r.again && !r.endless && first ? 1 : 0; L.handSmile = 0; w.windowOpen = n === 7 && !r.endless; L.smear = 0; L.mouthAlpha = 1; w.outside = true; L.pose({ body: 'gone', eyes: 'calm', mouth: n === 0 ? 'none' : 'smile', ant: 'calm', wings: 'fold' }); worn(g); g.snd.ambience(n === 3 && !r.endless ? 'rain' : 'room');
+  const r = g.run!, w = g.world, L = w.lumi, n = r.night; w.noon = 0; w.dawn = 0; w.dusk = 0; w.clutter = 0; w.candle = 0; w.candleNo = r.again ? 8 : 9; w.setBulbs(n === 1 && !r.endless && first ? r.bulbs.slice(0, 1) : r.bulbs, true); w.showBulbs = 1; w.showTable = 1; L.wear = 5 - r.wings; L.hands = 'arms'; L.drawn = r.endless ? null : n === 7 ? r.mouth7 : n === 3 || (n === 4 && !r.again) ? r.mouth3 : null; L.hang = n === 4 && !r.again && !r.endless && first ? 1 : 0; L.handSmile = 0; w.windowOpen = n === 7 && !r.endless; L.smear = 0; L.mouthAlpha = 1; w.outside = true; L.pose({ body: 'gone', eyes: 'calm', mouth: n === 0 ? 'none' : 'smile', ant: 'calm', wings: 'fold' }); worn(g); const rain = r.endless ? n > 1 && n % 4 === 3 : n === 3; w.rain = rain ? 1 : 0; g.snd.ambience(rain ? 'rain' : 'room');
 }
 /** The clock and the name of the night, on black. */
 export async function titleCard(g: Game): Promise<void> {
@@ -42,11 +43,12 @@ export function skippable(g: Game, ms: number): Promise<void> { return new Promi
 export type NightResult = { end: EndingId } | { end: null; dark: boolean };
 export async function runNight(g: Game, from = 0): Promise<NightResult> {
   const r = g.run!, n = r.endless ? -1 : r.night, s = nightOf(r), w = g.world, o = options(g); let old: { s: HandEnd['s']; ready: Ready } | null = null;
-  if (from === 0) {
+  if (from === 0 && !r.met) {
     if (!r.endless) g.data.nights[n] = copy({ ...r, retry: 0 }); startNight(r); g.checkpoint(); dress(g, true); await titleCard(g);
-    const e = await play(g, r.again && s.enterAgain ? s.enterAgain : s.enter, o); if (e) return { end: e }; if (ruleDue(r)) await houseRule(g);
-  } else { // Coming back in the middle of a night: the same lights as before, no top-up.
-    r.hand = from; dress(g); if (n === 4) w.lumi.drawn = null; if (n === 6 && from >= 2) w.lumi.handSmile = 1; w.outside = false; w.lumi.pose({ body: 'sit', eyes: 'calm', mouth: w.lumi.handSmile ? 'none' : 'smile', ant: 'calm', wings: 'calm' }); w.lumi.snap(); w.black = false; g.gfx.post.fade = 0; if (n === 5) { w.candle = 1; w.showBulbs = 0; } o.music?.(); }
+    const e = await play(g, r.again && s.enterAgain ? s.enterAgain : s.enter, o); if (e) return { end: e }; r.met = true; g.data.open = copy(r); g.checkpoint(); if (ruleDue(r)) await houseRule(g);
+  } else { // Coming back in the middle of a night, or trying it again: the same lights as before, no top-up.
+    r.hand = from; dress(g); if (n === 4) w.lumi.drawn = null; if (n === 6 && from >= 2) w.lumi.handSmile = 1; w.outside = false; w.lumi.pose({ body: 'sit', eyes: 'calm', mouth: w.lumi.handSmile ? 'none' : 'smile', ant: 'calm', wings: 'calm' }); w.lumi.snap(); w.black = false; g.gfx.post.fade = 0; if (n === 5) { w.candle = 1; w.showBulbs = 0; } o.music?.();
+    if (from === 0 && r.retry) { if (n === 5) g.snd.sfx('match'); else { g.snd.sfx('power_up'); w.flicker(0.9); } await g.wait(500); await play(g, relight[Math.min(relight.length - 1, r.retry > 2 ? 4 : (n + r.retry) % 4)], o); g.ui.hush(); } if (from === 0 && ruleDue(r)) await houseRule(g); }
 
   while (r.hand < handsIn(r)) {
     const h = r.hand; if (h > 0) { const e = await play(g, s.before?.[h], o); if (e) return { end: e }; } g.ui.hush();
@@ -100,7 +102,7 @@ export async function kissed(g: Game, out: number[], kiss = true): Promise<void>
 
 // ================================================================ prizes
 async function choosePrize(g: Game, more: boolean): Promise<EndingId | null> {
-  const r = g.run!, L = g.world.lumi; g.ui.hush(); g.ui.put('paper', more ? S.again : S.pickReward); const k = await g.ui.choose([{ t: S.truth, sub: S.truthSub, big: true }, { t: S.dare, sub: r.endless || r.night >= 3 ? S.dareSub : S.dareSub0, big: true }, { t: S.dustPick, sub: r.wings < 1 ? S.wingsNone : g.tr(S.dustSub) + ' ' + g.tr(r.wings === 1 ? S.wingsLast : S.wingsLeft, { n: r.wings }), big: true, off: r.wings < 1, dark: r.wings === 1 }], { cols: 3, cls: 'wide' }); g.ui.hush(); const kind = (['truth', 'dare', 'dust'] as RewardKind[])[k]; g.tally('prize.' + kind);
+  const r = g.run!, L = g.world.lumi; g.ui.hush(); if (L.body !== 'sit') void pose(g, { body: 'sit' }); g.ui.put('paper', more ? S.again : S.pickReward); const k = await g.ui.choose([{ t: S.truth, sub: S.truthSub, big: true }, { t: S.dare, sub: r.endless || r.night >= 3 ? S.dareSub : S.dareSub0, big: true }, { t: S.dustPick, sub: r.wings < 1 ? S.wingsNone : g.tr(S.dustSub) + ' ' + g.tr(r.wings === 1 ? S.wingsLast : S.wingsLeft, { n: r.wings }), big: true, off: r.wings < 1, dark: r.wings === 1 }], { cols: 3, cls: 'wide' }); g.ui.hush(); const kind = (['truth', 'dare', 'dust'] as RewardKind[])[k]; g.tally('prize.' + kind);
   if (kind === 'truth') { const e = await truth(g); reward(r, 'truth'); return e; }
   if (kind === 'dare') { const e = await dare(g); const t = reward(r, 'dare'); if (t) { g.ui.toast(S.plusTrick, { x: g.tr(items.tricks[t]?.name ?? t) }); g.snd.sfx('trick'); } else { g.ui.toast(S.plusDust, { n: 1 }); g.snd.sfx('dust'); } return e; }
   g.snd.sfx('dust'); void pose(g, { eyes: 'closed', ant: 'droop', wings: 'open' }); g.world.dust(40); L.flutter(1); await g.wait(500); reward(r, 'dust'); L.wear = 5 - r.wings; g.ui.toast(S.plusDust, { n: 3 }); await g.wait(700); L.pose({ wings: 'droop', eyes: 'away' }); await g.wait(500); return null;

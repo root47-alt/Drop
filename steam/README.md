@@ -176,7 +176,7 @@ There are 26. The list to read is `achievements/achievements.md`.
 You need: the two `.csv` files in `steam/achievements/`, and 26 pictures, 256 x 256 pixels, PNG. A picture is called like the achievement with `_ACHIEVED` behind it, for example `END_GOODNIGHT_ACHIEVED.png`. Valve accepts no placeholders.
 
 1. **Stats & Achievements > Achievements**. Click the banner at the top: it opens the new editor.
-2. Tab **Bulk Import/Export** > **Configure Languages**: tick English, Spanish - Spain and Spanish - Latin America. This comes first, or the texts have nowhere to go.
+2. Tab **Bulk Import/Export** > **Configure Languages**: tick English, Spanish - Spain and Spanish - Latin America. If the game has learned more languages by then, tick those too: the first line of `achievements-localization.csv` names all of them. This comes first, or the texts have nowhere to go.
 3. Drag both `.csv` files and all pictures onto the upload box. Tick **Automatically generate unachieved icons**: that makes the grey ones.
 4. Under **Pending Changes** it has to say 26 new ones. Press **Save imported data**. Before that nothing is saved.
 5. Publish (step 5).
@@ -184,7 +184,7 @@ You need: the two `.csv` files in `steam/achievements/`, and 26 pictures, 256 x 
 
 To try them again: type `steam://open/console` into the browser, and in Steam's console `reset_all_stats` and your AppID.
 
-If a text in the game changes: `npm run steam:files`, then import the `achievements-localization.csv` again. The names in capitals must never change after the release, or players lose what they have earned.
+If a text in the game changes or a language is added: `npm run steam:files`, then import the `achievements-localization.csv` again. The names in capitals must never change after the release, or players lose what they have earned.
 
 ### Step 12. Steam Cloud
 
@@ -319,5 +319,5 @@ Valve's own help: `partner.steamgames.com/doc/sdk/uploading`. Its video "Buildin
 | `app_build.vdf`, `depot_build_*.vdf` | what is sent where |
 | `achievements/` | two tables for step 11 and one to read |
 | `controller_config/` | the controllers. The package has a copy of it |
-| `files.mjs` | writes all of these from `electron/config.cjs`, the achievements and the keys of the game: `npm run steam:files`. Do not change them by hand |
+| `files.mjs` | writes all of these from `electron/config.cjs`, the achievements, the keys and the languages of the game: `npm run steam:files`. Do not change them by hand |
 | `store/` | texts, pictures and forms for the store page |

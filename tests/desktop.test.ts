@@ -6,6 +6,7 @@ import path from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { achievements } from '../src/content/achievements.ts';
 import { LANGS } from '../src/engine/i18n.ts';
+import { spoken } from '../src/engine/langs.ts';
 import { LAYOUT, STEAM } from '../src/engine/shell.ts';
 
 /** What the desktop program does without a window: the save files, and everything in steam/. The window itself is tried by electron/check.mjs. */
@@ -46,7 +47,7 @@ const vdf = (text: string): Node[] => {
   return list(false);
 };
 const all = (list: Node[], ...names: string[]): (string | Node[])[] => names.reduce<(string | Node[])[]>((at, name) => at.flatMap((x) => (typeof x === 'string' ? [] : x.filter(([k]) => k === name).map(([, v]) => v))), [list]);
-const steam = (await import(/* @vite-ignore */ new URL('../steam/files.mjs', import.meta.url).href) as { files(): Record<string, string> }).files();
+const made = await import(/* @vite-ignore */ new URL('../steam/files.mjs', import.meta.url).href) as { files(): Record<string, string>; languages: string[] }, steam = made.files();
 
 describe('files for Steam', () => {
   it('are up to date (if not: npm run steam:files)', () => { for (const [f, text] of Object.entries(steam)) expect(read(path.join(top, 'steam', f)).replaceAll('\r', ''), f).toBe(text); });
@@ -59,18 +60,18 @@ describe('files for Steam', () => {
   it('achievements: names that Steam takes, each one once, texts in every language', () => {
     const names = achievements.map((a) => config.achievement(a.id)); expect(new Set(names).size).toBe(names.length); for (const x of names) expect(x).toMatch(/^[A-Z0-9_]{1,60}$/); expect(names.length).toBeLessThanOrEqual(100);
     const rows = (f: string): string[][] => steam[f]!.trimEnd().split('\n').map((l) => [...l.matchAll(/("(?:[^"]|"")*"|[^,]*)(?:,|$)/g)].slice(0, l.endsWith(',') ? undefined : -1).map((m) => m[1]!.replace(/^"|"$/g, '').replaceAll('""', '"')));
-    const [head, ...texts] = rows('achievements/achievements-localization.csv'); expect(head).toEqual(['api_name', 'field', ...Object.keys(STEAM).sort((a, b) => Number(b === 'english') - Number(a === 'english'))]); expect(texts.length).toBe(names.length * 2);
+    const [head, ...texts] = rows('achievements/achievements-localization.csv'); expect(head).toEqual(['api_name', 'field', ...made.languages]); expect(texts.length).toBe(names.length * 2);
     for (const r of texts) { expect(r.length, r.join()).toBe(head!.length); expect(names).toContain(r[0]); expect(['name', 'description']).toContain(r[1]); for (const c of r) expect(c.trim()).not.toBe(''); }
     const [top2, ...defs] = rows('achievements/achievements-definitions.csv'); expect(top2![0]).toBe('api_name'); expect(defs.map((r) => r[0])).toEqual(names); expect(defs.filter((r) => r[3] === 'true').length).toBe(achievements.filter((a) => a.hidden).length);
   });
-  it('every language of the game is known to Steam', () => { expect(new Set(Object.values(STEAM))).toEqual(new Set(LANGS.map((l) => l.id))); });
+  it('every language of the game is known to Steam, and only what the game speaks is told to Steam', () => { expect(new Set(Object.values(STEAM))).toEqual(new Set(LANGS.map((l) => l.id))); expect(new Set(made.languages.map((l) => STEAM[l]))).toEqual(new Set(spoken.map((l) => l.id))); });
   it('pads: every button of the game is on every pad, and Steam finds a name for it in every language', () => {
     const word: Record<string, string> = { PageUp: 'PAGE_UP', PageDown: 'PAGE_DOWN', Home: 'HOME', End: 'END' }, keys = Object.keys(LAYOUT).map((c) => word[c] ?? c).sort();
     const pads = all(vdf(steam['controller_config/actions.vdf']!), 'Action Manifest', 'configurations')[0] as [string, Node[]][]; expect(pads.length).toBeGreaterThan(8);
     for (const [type, list] of pads) {
       const file = String(all(list, '0', 'path')[0]), [m] = all(vdf(steam[`controller_config/${file}`]!), 'controller_mappings') as Node[][], binds = all(m!, 'group', 'inputs').flatMap((x) => (x as [string, Node[]][]).flatMap(([, i]) => all(i, 'activators', 'Full_Press', 'bindings', 'binding'))) as string[];
       expect(all(m!, 'controller_type')).toEqual([type]); expect([...new Set(binds.flatMap((b) => /^key_press (\w+)/.exec(b)?.[1] ?? []))].sort(), file).toEqual(keys);
-      const marks = new Set([...binds.flatMap((b) => /#(\w+)/.exec(b)?.[1] ?? []), 'title', 'description']); for (const l of Object.keys(STEAM)) { const words = new Map(all(m!, 'localization', l)[0] as [string, string][]); for (const k of marks) expect(words.get(k), `${file} ${l} ${k}`).toBeTruthy(); }
+      const marks = new Set([...binds.flatMap((b) => /#(\w+)/.exec(b)?.[1] ?? []), 'title', 'description']); for (const l of made.languages) { const words = new Map(all(m!, 'localization', l)[0] as [string, string][]); for (const k of marks) expect(words.get(k), `${file} ${l} ${k}`).toBeTruthy(); }
       const groups = all(m!, 'group', 'id'); expect((all(m!, 'preset', 'group_source_bindings')[0] as [string, string][]).map(([id]) => id)).toEqual(groups);
     }
   });
