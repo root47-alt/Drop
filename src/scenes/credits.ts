@@ -4,7 +4,7 @@ import { getLang } from '../engine/i18n.ts';
 import { words } from '../engine/words.ts';
 import type { Game } from '../game.ts';
 import { PRESETS } from './draw.ts';
-import { PINK, doodle, form, group, line, pin, sheetBack, spot, svg, type P3 } from '../ui/scrap.ts';
+import { PINK, doodle, form, group, line, outline, pin, sheetBack, spot, svg, type P2, type P3 } from '../ui/scrap.ts';
 import { Nav } from '../ui/nav.ts';
 import { CORRECTION, CREDITS, E, FAKE, NEWS } from '../ui/strings_ending.ts';
 import '../ui/ending.css';
@@ -61,8 +61,14 @@ export async function credits(g: Game, kind: Roll = 'room'): Promise<void> {
 function lettering(text: string): HTMLElement {
   const e = h('div.en-lip'); for (const w of words(text, getLang())) { if (w.space) { e.append(' '); continue; } const b = h(w.loud ? 'b' : 'span'); for (const c of w.s) b.append(h('i', null, c)); e.append(b); } return e;
 }
-const stick = (): string => svg(150, 330, form([[44, 96], [50, 40], [92, 8], [104, 40], [104, 98]], '#ff2f6e', 8, 3) + `<g fill="#ff9dc0">${line([[62, 84, 3], [66, 46, 8], [84, 26, 2]], '#ff9dc0', 3)}</g>` + form([[38, 92], [112, 92], [114, 152], [36, 152]], '#d8b45a', 8, 4, false) + form([[28, 148], [122, 148], [126, 316], [24, 316]], '#1b1230', 9, 5, false) + line([[44, 168, 2], [42, 236, 8], [46, 300, 2]], '#6d56a0', 6));
-const gem = (k: 'heart' | 'star' | 'moth'): string => `<div style="filter:drop-shadow(0 4px 0 #a80f45)">${svg(100, 100, `<g fill="none">${k === 'heart' ? line([[50, 88, 7], [14, 52, 9], [14, 24, 8], [32, 12, 8], [50, 32, 7], [70, 12, 9], [90, 28, 8], [84, 56, 8], [50, 88, 4]], '#ff2f6e', 3) : k === 'star' ? line([[50, 8, 6], [68, 86, 8], [8, 38, 8], [94, 36, 8], [28, 88, 8], [50, 8, 4]], '#ff2f6e', 4, 0.7) : line([[50, 50, 7], [84, 14, 8], [92, 46, 8], [54, 56, 7], [80, 86, 8], [50, 60, 7], [22, 88, 8], [46, 56, 7], [8, 48, 8], [16, 14, 8], [50, 50, 6]], '#ff2f6e', 5)}</g>`)}</div>`;
+const TIP: P2[] = [[44, 96], [50, 40], [92, 8], [104, 40], [104, 98]];
+const stick = (): string => svg(150, 330, outline(TIP, 24, 'var(--rim)', 3) + form(TIP, 'var(--pen)', 8, 3) + line([[62, 84, 3], [66, 46, 8], [84, 26, 2]], '#8f7f9c', 3) + form([[38, 92], [112, 92], [114, 152], [36, 152]], '#d8b45a', 8, 4, false) + form([[28, 148], [122, 148], [126, 316], [24, 316]], '#1b1230', 9, 5, false) + line([[44, 168, 2], [42, 236, 8], [46, 300, 2]], '#6d56a0', 6));
+/** Small drawings in the same lipstick: the edge first, then the black. */
+const SCRAWL: Record<'heart' | 'star' | 'moth', P3[]> = {
+  heart: [[50, 88, 7], [14, 52, 9], [14, 24, 8], [32, 12, 8], [50, 32, 7], [70, 12, 9], [90, 28, 8], [84, 56, 8], [50, 88, 4]], star: [[50, 8, 6], [68, 86, 8], [8, 38, 8], [94, 36, 8], [28, 88, 8], [50, 8, 4]],
+  moth: [[50, 50, 7], [84, 14, 8], [92, 46, 8], [54, 56, 7], [80, 86, 8], [50, 60, 7], [22, 88, 8], [46, 56, 7], [8, 48, 8], [16, 14, 8], [50, 50, 6]],
+};
+const gem = (k: 'heart' | 'star' | 'moth'): string => { const s = k === 'heart' ? 3 : k === 'star' ? 4 : 5, l = (add: number, col: string): string => line(SCRAWL[k].map(([x, y, w]) => [x, y, w + add] as P3), col, s, k === 'star' ? 0.7 : 0.5); return svg(100, 100, l(9, 'var(--rim)') + l(0, 'var(--pen)')); };
 
 /**
  * WINNER: the credits she has written herself. Every role is Lumi. After about a quarter of a minute they stop in the middle of a word, and it is very quiet.
