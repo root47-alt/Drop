@@ -100,6 +100,7 @@ Archivo y línea son del 26 de diciembre de 2026, carpeta `src/content`. Si una 
 - strings.ts:25 y 56 (carpeta `src/ui`) · "¿DOS LUCES?" Un foco más en juego, dos premios.
 - night1.ts:131 · "Esta es mi cara de póker. Necesita DOS cartas."
 - night6.ts:223 · "cartas. sin apuestas."
+- strings_menu.ts (carpeta `src/ui`), un saludo en la pantalla del título · "VOLVISTE. Hice una apuesta con el reloj."
 - insomnia.ts:55 · "Lanza una moneda."
 
 **Solo para quien revisa, porque cuenta parte de la historia**

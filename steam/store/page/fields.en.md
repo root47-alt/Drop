@@ -36,9 +36,10 @@ Neither may go on a capsule picture. Valve allows only the art and the name ther
 | 16 questions she answers in writing, 10 dares | counted |
 | About 15,800 English words | counted, will change |
 | **Length of a first week** | **check.** The estimate from the texts is 55 to 80 minutes. "About two hours" is not supported. Time it with a person who has never played. Until then the page says "fits into one evening", which is true either way |
+| You draw her mouth on night 3 and she keeps it on | seen in the game on 26 December |
 | Album with hints, second week, Insomnia, evening messages, lamp shop | check: all of them must be in the build that players get |
 | No time limits | check: none found in the program |
-| Separate volume for music, effects, her voice and the room; switches for flashing light and shaking picture | check |
+| Separate volume for music, effects, her voice and the room; switches for flashing light and shaking picture | they exist in the options page, check in the final build |
 
 ---
 
@@ -47,7 +48,8 @@ Neither may go on a capsule picture. Valve allows only the art and the name ther
 > Safe to stream: no nudity, no licensed songs, no timer while you read chat. Lumi keeps her dress on. So does the lamp.
 
 Answers if somebody asks:
-- **Where do I put my camera?** Top right. Only a small "skip" button sits there, and only while somebody talks. Top left holds the menu and, from night 3, the house rules. Bottom left is the notebook, bottom right the button for giving her a light. (check in the final build)
+- **Where do I put my camera?** Top right. Only a small "skip" button sits there, and only while somebody talks. Top left holds the menu and, from night 3, the house rules. Bottom left is the notebook, bottom right the button for giving her a light. In the evening your dust and your tricks are counted top right: move the camera for that minute or make it small. (check in the final build)
+- **What will my chat want to do?** Draw her mouth, on the third night. She wears it for the rest of the night, whatever it is. Decide beforehand how you deal with chat's ideas.
 - **Can I earn money with my videos?** Yes. The permission is written down in `../launch/press-kit.en.md`.
 - **For you:** if you ever publish the soundtrack, tell the distributor to switch Content ID off. Otherwise streamers get claims for music we promised is free.
 
@@ -139,7 +141,9 @@ Tick only what works in the build you upload. Reviewers test every tick.
 | Spanish - Latin America | yes | no | no |
 
 - Nobody speaks, so there is nothing to subtitle. Many text games tick "Subtitles" as well. If a reviewer asks for it, tick it.
-- Do **not** tick "Spanish - Spain". It is a separate entry, and the text says *tú, cobija, refrigerador* and *foco*.
+- Do **not** tick "Spanish - Spain" in this table. It is a separate entry, and the text says *tú, cobija, refrigerador* and *foco*.
+- The **texts of the page** are another matter: paste the Spanish ones under "Spanish - Latin America" and again under "Spanish - Spain". In November 2026 about 4.7% of Steam users had the Spanish of Spain, 0.9% the Latin American one, and many of the first group live in Latin America.
+- For the same reason the game itself has to start in Spanish for both settings. It does in the desktop version of 26 December (Steam calls them `latam` and `spanish`). (check)
 - For each new language: a row here, both big texts, the pictures with words, and all 26 achievements. An unfinished language stays off the list.
 
 ---
@@ -160,7 +164,7 @@ No: Adjustable Difficulty, Save Anytime (the game saves by itself at fixed point
 
 ---
 
-## 10. The two pictures inside "About this game"
+## 10. The three pictures inside "About this game"
 
 Description tab > Upload Custom Image. 1170 pixels wide, under 5 MB each, loops at most 12 seconds, no words in them, so that one file serves both languages. The line `[img]{STEAM_APP_IMAGE}/extras/…[/img]` in the text marks the place. That code is known from other pages and not described in Valve's documents: if the preview shows it as text, delete the line and insert the uploaded picture there with the button.
 
@@ -171,5 +175,9 @@ Alt text: *Lumi, a woman with moth wings and pink feathery antennae, holds four 
 **02_lights** (still, or a loop of 6 seconds)
 She kisses a light bulb. It goes out, the print of her lips stays on the glass, the room gets darker.
 Alt text: *Lumi leans towards a string of light bulbs. One has gone out and carries a lipstick kiss.*
+
+**03_mouth** (a loop of 6 seconds, the best one of the three)
+Her face, very close. A red line draws itself: a wobbly zigzag. She blushes and looks down at it.
+Alt text: *Close-up of Lumi. Somebody is drawing a crooked zigzag mouth on her face with a lipstick. She blushes.*
 
 How to record without interface: `../art/trailer.en.md`, section "Recording".

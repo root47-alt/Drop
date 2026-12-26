@@ -36,9 +36,10 @@ Ninguno va en las imágenes de portada. Valve solo permite el dibujo y el nombre
 | 16 preguntas que contesta por escrito, 10 retos | contado |
 | Unas 15 mil palabras en español | contado, va a cambiar |
 | **Duración de la primera semana** | **revisar.** Según los textos, entre 55 y 80 minutos. "Unas dos horas" no tiene respaldo. Que la juegue alguien que no la conozca y mide el tiempo. Mientras tanto la página dice "cabe en una sola noche tuya", que es cierto en los dos casos |
+| En la noche 3 le dibujas la boca y ella se la deja puesta | visto en el juego el 26 de diciembre |
 | Álbum con pistas, segunda semana, Insomnio, mensajes por la tarde, tienda de lámparas | revisar: todo tiene que estar en la versión que reciben los jugadores |
 | Sin límites de tiempo | revisar: en el programa no aparece ninguno |
-| Volumen aparte para música, efectos, la voz de ella y el cuarto; interruptores para los destellos y para el temblor de la imagen | revisar |
+| Volumen aparte para música, efectos, la voz de ella y el cuarto; interruptores para los destellos y para el temblor de la imagen | ya están en la página de opciones, revisar en la versión final |
 
 ---
 
@@ -47,7 +48,8 @@ Ninguno va en las imágenes de portada. Valve solo permite el dibujo y el nombre
 > Se puede transmitir completo: sin desnudos, sin canciones con derechos de otra gente y sin reloj mientras lees el chat. Lumi no se quita el vestido. La lámpara tampoco.
 
 Respuestas por si preguntan:
-- **¿Dónde pongo la cámara?** Arriba a la derecha. Ahí solo hay un botoncito para saltar, y nada más mientras alguien habla. Arriba a la izquierda están el menú y, desde la noche 3, las reglas de la casa. Abajo a la izquierda, la libreta. Abajo a la derecha, el botón para regalarle una luz. (revisar en la versión final)
+- **¿Dónde pongo la cámara?** Arriba a la derecha. Ahí solo hay un botoncito para saltar, y nada más mientras alguien habla. Arriba a la izquierda están el menú y, desde la noche 3, las reglas de la casa. Abajo a la izquierda, la libreta. Abajo a la derecha, el botón para regalarle una luz. Por la tarde, arriba a la derecha se cuentan tu polvo y tus trucos: mueve la cámara ese minuto o hazla chiquita. (revisar en la versión final)
+- **¿Qué va a querer hacer mi chat?** Dibujarle la boca, en la tercera noche. La usa el resto de la noche, sea lo que sea. Decide antes qué haces con las ideas del chat.
 - **¿Puedo ganar dinero con mis videos?** Sí. El permiso está escrito en `../launch/press-kit.es.md`.
 - **Para ti:** si algún día publicas la banda sonora, pide a la distribuidora que deje apagado el Content ID. Si no, a quienes transmiten les van a reclamar una música que prometimos libre.
 
@@ -139,7 +141,9 @@ Marca solo lo que funciona en la versión que subes. Quien revisa prueba cada ca
 | Español - Latinoamérica | sí | no | no |
 
 - Nadie habla, así que no hay nada que subtitular. Muchos juegos de puro texto marcan también "Subtítulos". Si quien revisa lo pide, márcalo.
-- **No** marques "Español - España". Es una entrada aparte, y el texto dice *tú, cobija, refrigerador* y *foco*.
+- En esta tabla **no** marques "Español - España". Es una entrada aparte, y el texto dice *tú, cobija, refrigerador* y *foco*.
+- Los **textos de la página** son otra cosa: pega los de español en "Spanish - Latin America" y otra vez en "Spanish - Spain". En noviembre de 2026 cerca del 4.7% de la gente en Steam tenía el español de España y el 0.9% el de Latinoamérica, y muchos de los primeros viven en Latinoamérica.
+- Por lo mismo, el juego tiene que arrancar en español con los dos ajustes. La versión de escritorio del 26 de diciembre ya lo hace (Steam los llama `latam` y `spanish`). (revisar)
 - Cada idioma nuevo pide: una fila aquí, los dos textos grandes, las imágenes que tienen palabras y los 26 logros. Un idioma a medias se queda fuera de la lista.
 
 ---
@@ -160,7 +164,7 @@ No: dificultad ajustable, guardar cuando quieras (el juego guarda solo, en momen
 
 ---
 
-## 10. Las dos imágenes dentro de "Acerca de este juego"
+## 10. Las tres imágenes dentro de "Acerca de este juego"
 
 Pestaña Description > Upload Custom Image. 1170 píxeles de ancho, menos de 5 MB cada una, animaciones de 12 segundos como máximo y sin palabras adentro, para que un solo archivo sirva en los dos idiomas. La línea `[img]{STEAM_APP_IMAGE}/extras/…[/img]` marca el lugar en el texto. Ese código se ve en otras páginas, pero los documentos de Valve no lo explican: si la vista previa lo muestra como texto, borra la línea y mete ahí la imagen subida con el botón.
 
@@ -171,5 +175,9 @@ Texto alternativo: *Lumi, una mujer con alas de polilla y antenas rosadas de plu
 **02_lights** (imagen fija o animación de 6 segundos)
 Besa un foco. El foco se apaga, la marca de los labios queda en el vidrio y el cuarto se oscurece.
 Texto alternativo: *Lumi se inclina hacia una guirnalda de focos. Uno está apagado y tiene un beso de labial.*
+
+**03_mouth** (animación de 6 segundos, la mejor de las tres)
+Su cara, muy cerca. Se va dibujando una línea roja: un zigzag chueco. Se le ponen rojas las mejillas y baja los ojos para verlo.
+Texto alternativo: *Lumi de muy cerca. Alguien le dibuja con labial una boca en zigzag, toda chueca. Ella se sonroja.*
 
 Cómo grabar sin la interfaz: `../art/trailer.es.md`, sección "Grabación".

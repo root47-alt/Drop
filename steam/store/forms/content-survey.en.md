@@ -98,6 +98,7 @@ File and line are from 26 December 2026, folder `src/content`. If a line has mov
 - strings.ts:25 and 56 (folder `src/ui`) · "TWO LIGHTS?" One more bulb at stake, two rewards.
 - night1.ts:131 · "This is my poker face. It takes TWO cards."
 - night6.ts:223 · "cards. no bets."
+- strings_menu.ts (folder `src/ui`), a greeting on the title screen · "You came BACK. I had a bet with the clock."
 - insomnia.ts:55 · "Flip a coin."
 
 **For the reviewer only, it spoils the story**

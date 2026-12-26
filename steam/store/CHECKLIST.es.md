@@ -92,6 +92,7 @@ En noviembre de 2026 Valve escribió que las inscripciones tardan más de lo nor
 
 - [ ] **TÚ** Juega una semana completa en español y una en inglés. Anota todo lo que te moleste.
 - [ ] **TÚ** Pídeles a dos personas que no conozcan el juego que lo prueben. No digas nada, solo mira. Anota cuánto duró la primera semana. La página necesita ese número.
+- [ ] **TÚ** Arranca el juego en una computadora real con Windows. Nadie lo ha hecho todavía (26 de diciembre), y se puede desde hoy, sin Steam y sin AppID: `steam/README.md`, paso 7 y la lista "The first hour". Ninguna otra hora de todo este camino vale tanto.
 - [ ] **TÚ** Busca a alguien que ilustre la portada. Instrucciones y primer mensaje: `art/capsule-brief.es.md`. Tarda de dos a cuatro semanas.
 - [ ] **JUEGO** Capturas y tráiler. Las listas de tomas están en `art/`.
 - [ ] **JUEGO** La demo.
@@ -143,7 +144,7 @@ Desde ese día cuenta tres semanas. Entonces ya puedes pedir claves para quienes
 - [ ] ¿Falta algo? Te escriben qué es. Se arregla y se aprieta otra vez. Le pasa a mucha gente, no es un drama.
 - [ ] **TÚ** Aprobada: aprieta el botón verde **Post as Coming Soon**. La página no sale sola.
 - [ ] Mírala en una ventana privada del navegador. Pídele a alguien que la agregue a su lista de deseados.
-- [ ] **COPIAR** Publica el primer diario de desarrollo: `launch/devlogs.es.md`
+- [ ] **COPIAR** Publica el primer diario de desarrollo, `launch/devlogs.es.md`, y la número 1 de `launch/posts.es.md`.
 
 Lo mínimo es que la página esté dos semanas a la vista. En el plan B van a ser cinco meses, y cada semana suma.
 
@@ -151,32 +152,38 @@ Lo mínimo es que la página esté dos semanas a la vista. En el plan B van a se
 
 ## Paso 7. Subir el juego
 
-*Una tarde (PC)*
+*Una tarde la primera vez, diez minutos las siguientes (PC con Windows)*
 
-- [ ] **JUEGO** La carpeta terminada para Windows, con tu AppID adentro.
-- [ ] **JUEGO** Los archivos para subirla, con tus números reales. Plantillas: `docs/steam/requirements.md`, sección 7.
-- [ ] Un depósito (*depot*) para Windows, idioma "All Languages". Tiene que estar en **dos** paquetes: el de la tienda y "Developer Comp". Olvidar uno es la razón clásica por la que Steam no instala nada.
-- [ ] Opción de inicio (*launch option*): el nombre del `.exe`.
-- [ ] Redistribuibles: marca lo que pida el juego, o que no hace falta nada.
-- [ ] Aprieta **Publish** en Steamworks. Sin eso, Steam dice "invalid app config".
-- [ ] **TÚ** Entra con la cuenta de subir archivos y arranca la subida. También hay una versión con ventanas y botones, SteamPipeGUI.
-- [ ] **TÚ** App Admin > SteamPipe > Builds: pon la versión nueva en la rama `default`.
-- [ ] **TÚ** En una computadora que nunca haya tenido el juego: instálalo desde Steam, aprieta el botón verde de Jugar y juega cinco minutos. Steam revisa que alguien lo haya hecho en los últimos 7 días.
-- [ ] Los 26 logros existen con nombre, texto e imagen en los dos idiomas, y uno ya saltó de verdad.
-- [ ] Nube: desmarca "Cloud support for developers only", juega en una computadora y sigue en otra. Si no se probó, no se marca en la página.
-- [ ] Control: una noche entera sin tocar el mouse, incluido salir. Si no se probó, no se marca.
+La guía técnica, `steam/README.md`, está una carpeta más arriba, en inglés, y trae cada casilla con su valor. Los números entre paréntesis son sus pasos.
+
+- [ ] **TÚ** El nombre del estudio y el AppID van en un solo archivo (1). Ese archivo también le da nombre a la carpeta de las partidas guardadas. Después del estreno, ese nombre ya no se cambia nunca.
+- [ ] La opción de inicio (*launch option*) es `MothGirlBlackout.exe`, y hay que marcar **Visual C++** (2). Sin esa marca no hay logros en un Windows recién instalado.
+- [ ] Un depósito (*depot*), todos los idiomas (3). Tiene que estar en el paquete de la tienda **y** en "Developer Comp" (4). Olvidar uno es la razón clásica por la que Steam no instala nada.
+- [ ] Aprieta **Publish** en Steamworks (5). Sin eso, Steam dice "invalid app config".
+- [ ] **JUEGO** GitHub arma el paquete que se sube (7). Lo puedes arrancar desde el teléfono.
+- [ ] **TÚ** Entra con la cuenta de subir archivos y arranca la subida con `upload.bat` (8).
+- [ ] **TÚ** SteamPipe > Builds: pon la versión nueva en la rama `default` (9).
+- [ ] **TÚ** En una computadora que nunca haya tenido el juego: instálalo desde Steam, aprieta el botón verde de Jugar y juega cinco minutos (10). Steam revisa que alguien lo haya hecho en los últimos 7 días.
+- [ ] **JUEGO** Una imagen para cada uno de los 26 logros, de 256 x 256. Valve no acepta imágenes provisionales.
+- [ ] Los 26 están en Steam, en los dos idiomas, y uno ya saltó de verdad (11).
+- [ ] Nube: juega en una computadora y sigue en otra (12). Si no se probó, no se marca en la página.
+- [ ] Control: una noche entera sin tocar el mouse, incluido salir (13). Si no se probó, no se marca.
+- [ ] **TÚ** Toda la lista "The first hour on a real Windows computer" de esa guía, ahora con Steam.
 
 ---
 
 ## Paso 8. La demo
 
+- [ ] **JUEGO** Primero hay que hacer la demo. El 26 de diciembre de 2026 todavía no existe: el programa tiene que saber que termina antes, y lleva su propio número.
 - [ ] **TÚ** Página del juego en Steamworks > "All associated packages, DLC, demos and tools" > **Add Demo**. Es una app chiquita aparte: su número, su subida, su revisión.
-- [ ] **JUEGO** Qué trae: las dos primeras noches y el primer minuto de la tercera, hasta que algo toca desde adentro de tu ropero. Unos 17 minutos según mi estimación. Si la gente real tarda menos de 15, que la tercera noche llegue hasta el final.
+- [ ] **JUEGO** Qué trae: las dos primeras noches y el principio de la tercera. Algo toca desde adentro de tu ropero, ella sale, le dibujas la boca y se mira en una cuchara. Ahí termina. Unos 19 minutos según mi estimación. Si la gente real tarda menos de 15, que la tercera noche llegue hasta el final.
+- [ ] **JUEGO** Por qué justo ahí: la gente se va a enseñar la boca que dibujó. Por eso la última imagen la muestra, con un botón para guardarla.
 - [ ] **JUEGO** Al final, un botón para la lista de deseados; en el menú, un botón para opinar; sin logros.
 - [ ] **COPIAR** Otra vez la encuesta de contenido y el texto de IA. Las mismas respuestas.
 - [ ] No hace falta una página aparte para la demo. Edit Store Page > Special Settings: marca "display above purchase options" para que el botón de la demo quede arriba.
 - [ ] Entrégala el martes 13 de abril y hazla pública el martes 4 de mayo. No el último día.
-- [ ] **COPIAR** Ese día: el correo para quienes transmiten, `launch/mails.es.md`. La demo no necesita clave.
+- [ ] **TÚ** Antes de eso: sube el paquete de prensa, `launch/press-kit.es.md` con las imágenes, a una página o a una carpeta compartida. Los correos llevan ahí.
+- [ ] **COPIAR** El día que sale: el correo para quienes transmiten, `launch/mails.es.md`, y el segundo diario, `launch/devlogs.es.md`. La demo no necesita clave.
 - [ ] **TÚ** En los 14 días siguientes puedes mandar **un** aviso a todos los que tienen el juego en su lista de deseados. Mándalo cuando la demo lleve unos días sin fallar.
 
 ---
@@ -223,7 +230,7 @@ Lo mínimo es que la página esté dos semanas a la vista. En el plan B van a se
 
 - [ ] Viernes 14 de mayo: muestra la fecha exacta, 13 de julio de 2027. Con 60 días o más, el juego puede salir en el calendario personal de Steam.
 - [ ] Mediados de junio: pídele a Steam unas 50 claves del tipo "Release State Override", para gente que puede jugar antes del estreno. Mándalas a quienes les gustó la demo y a la prensa. **COPIAR** `launch/mails.es.md`
-- [ ] Martes 29 de junio: desde aquí la fecha ya no se toca. Un retraso de más de 24 horas saca al juego del calendario.
+- [ ] Martes 29 de junio: desde aquí la fecha ya no se toca. Un retraso de más de 24 horas saca al juego del calendario. **COPIAR** Tercer diario: `launch/devlogs.es.md`
 - [ ] ¿Está puesto el descuento de estreno?
 - [ ] En los últimos tres días no toques los tráilers. Mientras uno se está convirtiendo, el juego no puede salir.
 - [ ] **COPIAR** Deja el anuncio listo como borrador: `launch/announcement.es.txt`
@@ -248,7 +255,7 @@ Un martes en horario de oficina de Steam, para que haya alguien si un botón no 
 - [ ] Una hora antes: precio, descuento, versión final en `default`, teléfono cargado.
 - [ ] **TÚ** Aprieta **Release App**, luego **Publish Now** y luego **Release Now**. Nadie lo hace por ti, tampoco a medianoche.
 - [ ] Diez minutos después: mira la página en una ventana privada. Pídele a alguien que lo compre y te diga si abre.
-- [ ] **COPIAR** Publica el anuncio y la publicación de estreno.
+- [ ] **COPIAR** Publica el anuncio y la número 10 de `launch/posts.es.md`.
 - [ ] Quédate dos horas para las preguntas. Después come algo.
 
 ---

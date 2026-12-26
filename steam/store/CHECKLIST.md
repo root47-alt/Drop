@@ -92,6 +92,7 @@ In November 2026 Valve wrote that sign-ups take longer than usual, in December t
 
 - [ ] **YOU** Play one whole week in English and one in Spanish. Write down everything that bothers you.
 - [ ] **YOU** Let two people play who have never seen it. Say nothing, only watch. Write down how long the first week took. The store page needs that number.
+- [ ] **YOU** Start the game on a real Windows computer. Nobody has done that yet (26 December), and it works today, without Steam and without an AppID: `steam/README.md`, step 7 and the list "The first hour". No other hour of this whole way is worth as much.
 - [ ] **YOU** Look for an illustrator. Brief and first message: `art/capsule-brief.en.md`. Takes two to four weeks.
 - [ ] **BUILD** Screenshots and trailer. Shot lists: `art/`.
 - [ ] **BUILD** The demo.
@@ -143,7 +144,7 @@ From this day on, count three weeks. Then you can ask for keys for streamers.
 - [ ] Something is missing? They write what. Fix it, press again. This happens to many people and is no drama.
 - [ ] **YOU** Approved: press the green button **Post as Coming Soon**. The page does not go up by itself.
 - [ ] Look at it in a private browser window. Ask a friend to put it on the wishlist.
-- [ ] **COPY** Post the first devlog: `launch/devlogs.en.md`
+- [ ] **COPY** Post the first devlog, `launch/devlogs.en.md`, and number 1 from `launch/posts.en.md`.
 
 The page has to be public for two weeks at the very least. In plan B it will be five months, and every week counts.
 
@@ -151,32 +152,38 @@ The page has to be public for two weeks at the very least. In plan B it will be 
 
 ## Step 7. Upload the game
 
-*One afternoon (PC)*
+*One afternoon the first time, ten minutes later on (PC with Windows)*
 
-- [ ] **BUILD** The finished Windows folder, with your AppID inside.
-- [ ] **BUILD** The upload scripts with your real numbers. Templates: `docs/steam/requirements.md`, section 7.
-- [ ] One depot for Windows, language "All Languages". It has to be in **two** packages: the store package and "Developer Comp". Forgetting one is the classic reason why Steam installs nothing.
-- [ ] Launch option: the name of the `.exe`.
-- [ ] Redistributables: tick what the build needs, or "nothing needed".
-- [ ] Press **Publish** in Steamworks. Without that, Steam says "invalid app config".
-- [ ] **YOU** Log in with the upload account and start the script. There is also a version with windows and buttons, SteamPipeGUI.
-- [ ] **YOU** App Admin > SteamPipe > Builds: put the new build on the branch `default`.
-- [ ] **YOU** On a computer that never had the game: install from Steam, press the green Play button, play for five minutes. Steam checks that somebody did this during the last 7 days.
-- [ ] All 26 achievements exist with name, text and picture in both languages, and one has popped up for real.
-- [ ] Cloud: untick "Cloud support for developers only", play on one computer, go on playing on another. Not tried means not ticked on the page.
-- [ ] Controller: a whole night without touching the mouse, quitting included. Not tried means not ticked.
+The technical guide, `steam/README.md`, one folder up from here, has every box and every value for this step. The numbers in brackets are its steps.
+
+- [ ] **YOU** Studio name and AppID go into one file (1). That file also names the folder with the saves. After the release this folder name must never change again.
+- [ ] The launch option is `MothGirlBlackout.exe`, and **Visual C++** gets a tick (2). Without the tick there are no achievements on a fresh Windows.
+- [ ] One depot, all languages (3). It has to be in the store package **and** in "Developer Comp" (4). Forgetting one is the classic reason why Steam installs nothing.
+- [ ] Press **Publish** in Steamworks (5). Without that, Steam says "invalid app config".
+- [ ] **BUILD** GitHub makes the package to upload (7). You can start that on the phone.
+- [ ] **YOU** Log in with the upload account and start the upload with `upload.bat` (8).
+- [ ] **YOU** SteamPipe > Builds: put the new build on the branch `default` (9).
+- [ ] **YOU** On a computer that never had the game: install from Steam, press the green Play button, play for five minutes (10). Steam checks that somebody did this during the last 7 days.
+- [ ] **BUILD** A picture for each of the 26 achievements, 256 x 256. Valve refuses placeholders.
+- [ ] All 26 are in Steam, in both languages, and one has popped up for real (11).
+- [ ] Cloud: play on one computer, go on playing on another (12). Not tried means not ticked on the page.
+- [ ] Controller: a whole night without touching the mouse, quitting included (13). Not tried means not ticked.
+- [ ] **YOU** Everything in the guide's list "The first hour on a real Windows computer", now with Steam.
 
 ---
 
 ## Step 8. The demo
 
+- [ ] **BUILD** The demo has to be made first. On 26 December 2026 it does not exist yet: the program has to know that it ends early, and it gets a number of its own.
 - [ ] **YOU** Page of the game in Steamworks > "All associated packages, DLC, demos and tools" > **Add Demo**. It is a small app of its own: own number, own upload, own review.
-- [ ] **BUILD** What is in it: the first two nights and the first minute of the third, until something knocks from inside your wardrobe. About 17 minutes by my estimate. If real people need less than 15, let the third night run to its end.
-- [ ] **BUILD** At the end a button for the wishlist, in the menu a button for feedback, no achievements.
+- [ ] **BUILD** What is in it: the first two nights and the opening of the third. Something knocks from inside your wardrobe, she comes out, you draw her mouth, she looks at it in a spoon. Stop there. About 19 minutes by my estimate. If real people need less than 15, let the third night run to its end.
+- [ ] **BUILD** Why stop right there: people will show each other the mouth they drew. So the last picture shows it, with a button to save it.
+- [ ] **BUILD** Next to it a button for the wishlist, in the menu a button for feedback, no achievements.
 - [ ] **COPY** Content survey and AI text again. Same answers.
 - [ ] A separate store page for the demo is not needed. Edit Store Page > Special Settings: tick "display above purchase options", so that the demo button sits at the top.
 - [ ] Hand it in on Tue 13 April, make it public on Tue 4 May. Not on the last day.
-- [ ] **COPY** On that day: the mail to streamers, `launch/mails.en.md`. The demo needs no key.
+- [ ] **YOU** Before that: put the press kit online, `launch/press-kit.en.md` with the pictures, as a page or as a shared folder. The mails link to it.
+- [ ] **COPY** On the day it goes public: the mail to streamers, `launch/mails.en.md`, and the second devlog, `launch/devlogs.en.md`. The demo needs no key.
 - [ ] **YOU** Within 14 days after that you can send **one** message to everybody with the game on the wishlist. Do it when the demo has run for a few days without crashing.
 
 ---
@@ -223,7 +230,7 @@ The page has to be public for two weeks at the very least. In plan B it will be 
 
 - [ ] Fri 14 May: show the exact date, 13 July 2027. With 60 days or more the game can appear in Steam's personal calendar.
 - [ ] Mid June: ask Steam for about 50 keys of the kind "Release State Override", for people who may play before the release. Send them to those who liked the demo, and to press. **COPY** `launch/mails.en.md`
-- [ ] Tue 29 June: from now on the date stands. A delay of more than 24 hours throws the game out of the calendar.
+- [ ] Tue 29 June: from now on the date stands. A delay of more than 24 hours throws the game out of the calendar. **COPY** Third devlog: `launch/devlogs.en.md`
 - [ ] Is the launch discount set?
 - [ ] In the last three days do not touch the trailers. While one is being converted, the game cannot come out.
 - [ ] **COPY** Prepare the announcement as a draft: `launch/announcement.en.txt`
@@ -248,7 +255,7 @@ A Tuesday during the office hours of Steam, so that somebody is there if a butto
 - [ ] One hour before: price, discount, final build on `default`, phone charged.
 - [ ] **YOU** Press **Release App**, then **Publish Now**, then **Release Now**. Nobody does it for you, also not at midnight.
 - [ ] Ten minutes later: look at the page in a private window. Ask a friend to buy it and to tell you if it starts.
-- [ ] **COPY** Publish the announcement and the release post.
+- [ ] **COPY** Publish the announcement, and number 10 from `launch/posts.en.md`.
 - [ ] Stay two hours for questions. Then eat something.
 
 ---
