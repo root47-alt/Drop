@@ -35,9 +35,12 @@ export interface TalkCard { id: number; blackout: boolean }
 
 export const isActing = (p: Part, c: Pick<TalkCfg, 'mouth' | 'acting'>): boolean => p === 'mouth' || c.acting.includes(p);
 
-/** Which parts speak on this draw. Avoids the same group twice in a row when it can. */
-export function speakers(c: TalkCfg, last: readonly Part[], rng: Rng): Part[] {
-  const pool = PARTS.filter((p) => !c.hidden.includes(p) && !(p === 'mouth' && c.mouth === 'none'));
+/**
+ * Which parts speak on this draw. Avoids the same group twice in a row when it can.
+ * At the last two cards she hides her mouth behind them, so only her body argues.
+ */
+export function speakers(c: TalkCfg, last: readonly Part[], cards: number, rng: Rng): Part[] {
+  const pool = PARTS.filter((p) => !c.hidden.includes(p) && !(p === 'mouth' && (c.mouth === 'none' || cards <= 2)));
   const n = Math.min(c.voices, pool.length); const fixed = pool.filter((p) => c.always.includes(p)).slice(0, n); const rest = pool.filter((p) => !fixed.includes(p));
   let out: Part[] = [];
   for (let i = 0; i < 8; i++) { out = [...fixed, ...rng.sample(rest, n - fixed.length)]; if (out.length !== last.length || out.some((p) => !last.includes(p))) break; }
@@ -61,16 +64,16 @@ export function honestVoices(cards: readonly TalkCard[], hidden: readonly Part[]
   return LIVE.filter((p) => !hidden.includes(p)).map((part) => ({ part, card: odd?.id ?? null, real: true, late: false }));
 }
 
-/** More light, more acting. */
-export const actingFor = (lit: number): 0 | 1 | 2 => (lit <= 3 ? 0 : lit <= 5 ? 1 : 2);
+/** More light, more acting. At least one living part you can see is always real. */
+export const actingFor = (lit: number, hidden: readonly Part[] = []): number => Math.min(lit <= 3 ? 0 : lit <= 5 ? 1 : 2, LIVE.filter((p) => !hidden.includes(p)).length - 1);
 
 export type Change = 'same' | 'swap' | 'less' | 'more';
 /** Between hands she changes exactly one thing. The game says what kind of change it was, never which part. */
-export function rehearse(acting: readonly Part[], want: number, rng: Rng): { acting: Part[]; change: Change } {
-  let a = [...acting]; const real = () => LIVE.filter((p) => !a.includes(p));
+export function rehearse(acting: readonly Part[], want: number, rng: Rng, hidden: readonly Part[] = []): { acting: Part[]; change: Change } {
+  const live = LIVE.filter((p) => !hidden.includes(p)); let a = acting.filter((p) => live.includes(p)); const real = () => live.filter((p) => !a.includes(p));
   if (want < a.length) { a = rng.sample(a, want); return { acting: LIVE.filter((p) => a.includes(p)), change: 'less' }; }
   if (want > a.length) { a = [...a, ...rng.sample(real(), want - a.length)]; return { acting: LIVE.filter((p) => a.includes(p)), change: 'more' }; }
-  if (a.length === 0 || a.length === LIVE.length) return { acting: a, change: 'same' };
+  if (a.length === 0 || a.length === live.length) return { acting: a, change: 'same' };
   const out = rng.pick(a), inn = rng.pick(real()); a = [...a.filter((p) => p !== out), inn];
   return { acting: LIVE.filter((p) => a.includes(p)), change: 'swap' };
 }

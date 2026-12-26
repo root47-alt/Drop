@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canFeed, deal, defaultHand, feed, give, isRisky, plan, stake, take, type HandCfg, type HandState } from '../src/game/duel.ts';
+import { canFeed, deal, defaultHand, feed, give, isRisky, plan, stake, take, trusting, type HandCfg, type HandState } from '../src/game/duel.ts';
 import { actingFor, LIVE, PARTS, rehearse, type Part } from '../src/game/talk.ts';
 import { beliefs, choose, learn, newReader, type Cue } from '../src/game/reader.ts';
 import { blackoutOdds, facts, newBelief, observe, rehearsed, revealed } from '../src/game/infer.ts';
@@ -49,7 +49,7 @@ describe('the card game', () => {
 describe('two parts of her argue', () => {
   const each = (over: Partial<HandCfg>, fn: (s: HandState, acting: Part[]) => void) => { for (let seed = 1; seed < 500; seed++) { const acting = actingOf(seed); playRandom({ ...defaultHand, ...over, acting }, seed, (s) => { if (s.turn === 'you' && s.voices) fn(s, acting); }); } };
   const oddId = (s: HandState) => s.lumi.find((c) => c.sym === 'blackout')!.id;
-  it('exactly two parts speak on every risky draw', () => each({}, (s) => { expect(s.voices!.length).toBe(2); expect(new Set(s.voices!.map((v) => v.part)).size).toBe(2); }));
+  it('exactly two parts speak on every risky draw, and never her mouth at the last two cards', () => { let last = 0; each({}, (s) => { expect(s.voices!.length).toBe(2); expect(new Set(s.voices!.map((v) => v.part)).size).toBe(2); if (s.lumi.length === 2) { last++; expect(s.voices!.some((v) => v.part === 'mouth')).toBe(false); } }); expect(last).toBeGreaterThan(200); });
   it('real parts always perk up at the Blackout and acting parts never do', () => each({}, (s, a) => { for (const v of s.voices!) { const acting = v.part === 'mouth' || a.includes(v.part); expect(v.real).toBe(!acting); expect(v.card === oddId(s)).toBe(!acting); } }));
   it('a painted mouth knows nothing', () => { let hit = 0, n = 0, want = 0; each({ mouth: 'paint' }, (s) => { const m = s.voices!.find((v) => v.part === 'mouth'); if (m) { n++; want += 1 / s.lumi.length; if (m.card === oddId(s)) hit++; } }); expect(Math.abs(hit - want) / n).toBeLessThan(0.05); });
   it('without a mouth or with a mask on, that part never speaks', () => { each({ mouth: 'none' }, (s) => expect(s.voices!.some((v) => v.part === 'mouth')).toBe(false)); each({ hidden: ['eyes'] }, (s) => expect(s.voices!.some((v) => v.part === 'eyes')).toBe(false)); });
@@ -67,12 +67,19 @@ describe('two parts of her argue', () => {
 });
 
 describe('between hands', () => {
-  it('more light, more acting', () => { expect([1, 3, 4, 5, 6, 8].map(actingFor)).toEqual([0, 0, 1, 1, 2, 2]); });
+  it('more light, more acting', () => { expect([1, 3, 4, 5, 6, 8].map((n) => actingFor(n))).toEqual([0, 0, 1, 1, 2, 2]); });
   it('she changes exactly one thing', () => {
     const rng = new Rng(4); let a: Part[] = ['eyes'];
     for (let i = 0; i < 200; i++) { const r = rehearse(a, a.length, rng); expect(r.change).toBe('swap'); expect(r.acting.length).toBe(a.length); expect(r.acting.filter((p) => !a.includes(p)).length).toBe(1); a = r.acting; if (i === 100) { const m = rehearse(a, 2, rng); expect(m.change).toBe('more'); expect(m.acting).toEqual(expect.arrayContaining(a)); a = m.acting; } }
+    for (let i = 0; i < 100; i++) { const r = rehearse(['wings'], 1, rng, ['eyes']); expect(r.acting).toEqual(['antennae']); }
+    expect(actingFor(8, ['eyes'])).toBe(1); expect(actingFor(2, ['eyes'])).toBe(0);
     const l = rehearse(['eyes', 'wings'], 0, rng); expect(l).toEqual({ acting: [], change: 'less' }); expect(rehearse([], 0, rng).change).toBe('same');
   });
+});
+
+describe('in the dark she believes you', () => {
+  it('takes the card unless you say it is the Blackout', () => { const s = deal({ ...defaultHand, odd: { you: 1, lumi: 0 }, first: 'lumi' }, 9); const odd = s.you.find((c) => c.sym === 'blackout')!.id, ok = s.you.find((c) => c.sym !== 'blackout')!.id; expect(trusting(s, odd, false).id).toBe(odd); expect(trusting(s, ok, false).id).toBe(ok); for (let i = 0; i < 20; i++) expect(trusting({ ...s, rng: [i, 2, 3, 4] as HandState['rng'] }, odd, true).id).not.toBe(odd); });
+  it('double means one more light', () => { expect(stake(deal({ ...defaultHand, double: true, baseStake: 2 }, 3))).toBe(3); });
 });
 
 describe('field notes only state what is certain', () => {

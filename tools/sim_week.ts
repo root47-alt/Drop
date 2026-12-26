@@ -7,18 +7,18 @@ import { blackoutOdds, newBelief, observe, rehearsed, revealed, type Belief } fr
 import { beliefs, newReader, type Cue, type ReaderState } from '../src/game/reader.ts';
 
 type Who = 'random' | 'casual' | 'notes' | 'logic';
-interface HandPlan { pairs: number; you?: boolean; cfg?: Partial<HandCfg>; act?: number }
+interface HandPlan { pairs: number; you?: boolean; cfg?: Partial<HandCfg>; act?: number; stake?: number }
 interface NightPlan { name: string; min: number; mouth: HandCfg['mouth']; skill: number; hands: HandPlan[] }
 export const WEEK: NightPlan[] = [
-  { name: 'N1 only light on', min: 3, mouth: 'act', skill: 1, hands: [{ pairs: 3 }, { pairs: 3 }, { pairs: 5 }] },
-  { name: 'N2 practice    ', min: 4, mouth: 'act', skill: 1, hands: [{ pairs: 3 }, { pairs: 5 }, { pairs: 5 }] },
-  { name: 'N3 house rules ', min: 5, mouth: 'act', skill: 1, hands: [{ pairs: 5 }, { pairs: 5 }, { pairs: 5 }] },
-  { name: 'N4 watching you', min: 6, mouth: 'paint', skill: 1.4, hands: [{ pairs: 5, you: true }, { pairs: 5 }, { pairs: 5 }, { pairs: 5 }] },
-  { name: 'N5 power cut   ', min: 5, mouth: 'paint', skill: 0.4, hands: [{ pairs: 5, act: 0, cfg: { mouth: 'none', quiet: 0.35 } }, { pairs: 5, act: 2 }] },
-  { name: 'N6 no mouth    ', min: 6, mouth: 'paint', skill: 1, hands: [{ pairs: 5, act: 3 }, { pairs: 5 }, { pairs: 5, act: 0, cfg: { mouth: 'none', quiet: 0.4, voices: 1 } }] },
-  { name: 'N7 last hand   ', min: 6, mouth: 'paint', skill: 1.4, hands: [{ pairs: 7 }] },
+  { name: 'N1 only light on', min: 3, mouth: 'act', skill: 1, hands: [{ pairs: 3 }, { pairs: 3 }, { pairs: 4 }] },
+  { name: 'N2 practice    ', min: 4, mouth: 'act', skill: 1, hands: [{ pairs: 3 }, { pairs: 4 }, { pairs: 5, stake: 2 }] },
+  { name: 'N3 house rules ', min: 5, mouth: 'act', skill: 1, hands: [{ pairs: 5 }, { pairs: 5, stake: 2 }, { pairs: 5, stake: 3 }] },
+  { name: 'N4 watching you', min: 6, mouth: 'paint', skill: 1.4, hands: [{ pairs: 5, you: true }, { pairs: 5, stake: 2 }, { pairs: 5, stake: 3 }] },
+  { name: 'N5 power cut   ', min: 5, mouth: 'paint', skill: 0.4, hands: [{ pairs: 5, act: 0, stake: 2, cfg: { mouth: 'none', quiet: 0.35 } }, { pairs: 5, act: 2, stake: 3 }] },
+  { name: 'N6 no mouth    ', min: 6, mouth: 'paint', skill: 1, hands: [{ pairs: 5, act: 3, stake: 2 }, { pairs: 5, stake: 3 }, { pairs: 5, act: 0, stake: 3, cfg: { mouth: 'none', quiet: 0.4, voices: 1 } }] },
+  { name: 'N7 last hand   ', min: 6, mouth: 'paint', skill: 1.4, hands: [{ pairs: 7, stake: 3 }] },
 ];
-const GAIN = Number(process.env.GAIN ?? 1), CAP = 8, RETRY = Number(process.env.RETRY ?? 1);
+const GAIN = Number(process.env.GAIN ?? 1), CAP = 8, RETRY = Number(process.env.RETRY ?? 1), STAKE = Number(process.env.STAKE ?? 0);
 const least = (v: number[], rng: Rng) => { const m = Math.min(...v); return rng.pick(v.map((x, i) => [x, i]).filter((x) => x[0] <= m + 1e-9).map((x) => x[1])); };
 
 function pick(who: Who, s: HandState, b: Belief, rng: Rng): { id: number; risk: number } {
@@ -57,7 +57,7 @@ if (process.argv[1]?.endsWith('sim_week.ts')) {
           n.hands.forEach((h, hi) => {
             if (!alive) return; const want = h.act ?? actingFor(lit);
             if (hi > 0) { b = revealed(acting); const r = rehearse(acting, want, rng); acting = r.acting; b = rehearsed(b, r.change, want); } else if (h.act !== undefined) { acting = rng.sample(LIVE, h.act); b = newBelief(h.act); }
-            const cfg: HandCfg = { ...defaultHand, mouth: n.mouth, readSkill: n.skill, ...h.cfg, pairs: h.pairs, acting, odd: h.you ? { you: 1, lumi: 0 } : { you: 0, lumi: 1 }, first: h.you ? 'lumi' : 'you' };
+            const cfg: HandCfg = { ...defaultHand, mouth: n.mouth, readSkill: n.skill, baseStake: Math.max(1, (h.stake ?? 1) + STAKE), ...h.cfg, pairs: h.pairs, acting, odd: h.you ? { you: 1, lumi: 0 } : { you: 0, lumi: 1 }, first: h.you ? 'lumi' : 'you' };
             const r = playHand(who, cfg, b, reader, lit, rng); reader = r.reader; t.hands++; t.fed += r.fed; t.called += r.called; t.fin += r.fin; t.finOk += r.finOk; t.her += r.her; t.herOk += r.herOk; t.draws += r.draws; lit -= r.fed;
             if (r.s.over!.winner === 'you') t.wins++; else { const l = stake(r.s); t.lost += Math.min(l, lit); lit -= l; } if (lit <= 0) alive = false;
           });

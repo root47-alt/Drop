@@ -7,8 +7,8 @@ const key = (a: readonly Part[]) => LIVE.filter((p) => a.includes(p)).join();
 export function subsets(n: number): Part[][] { const out: Part[][] = []; const go = (i: number, a: Part[]) => { if (a.length === n) { out.push(a); return; } for (let j = i; j < LIVE.length; j++) go(j + 1, [...a, LIVE[j]]); }; go(0, []); return out; }
 const norm = (h: Belief['h']): Belief => { const z = h.reduce((s, x) => s + x.w, 0); return { h: z > 0 ? h.map((x) => ({ ...x, w: x.w / z })) : h.map((x) => ({ ...x, w: 1 / h.length })) }; };
 
-/** n = how many live parts are acting (she shows one paper mask on the lights for each). */
-export const newBelief = (n: number): Belief => norm(subsets(n).map((acting) => ({ acting, w: 1 })));
+/** n = how many live parts are acting (she shows one paper mask on the lights for each). Hidden parts never act. */
+export const newBelief = (n: number, hidden: readonly Part[] = []): Belief => norm(subsets(n).filter((a) => !a.some((p) => hidden.includes(p))).map((acting) => ({ acting, w: 1 })));
 
 /** Chance of these voices if `acting` are acting and the Blackout is card `odd`. */
 function like(voices: readonly Voice[], s: HandState, acting: readonly Part[], odd: number): number {

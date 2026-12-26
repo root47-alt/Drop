@@ -19,11 +19,13 @@ export interface HandCfg extends TalkCfg {
   lucky: boolean;
   readSkill: number;
   baseStake: number;
+  /** "Two lights?" One more light at stake, one more reward if you win. */
+  double: boolean;
   /** The first time the Blackout comes back to you costs nothing extra. */
   soft: boolean;
 }
 export const defaultHand: HandCfg = {
-  pairs: 5, odd: { you: 0, lumi: 1 }, first: 'you', mouth: 'act', acting: [], voices: 2, hidden: [], always: [], quiet: 0, bow: false, lucky: false, readSkill: 1, baseStake: 1, soft: false,
+  pairs: 5, odd: { you: 0, lumi: 1 }, first: 'you', mouth: 'act', acting: [], voices: 2, hidden: [], always: [], quiet: 0, bow: false, lucky: false, readSkill: 1, baseStake: 1, double: false, soft: false,
 };
 
 /** One risky draw of yours, kept for the notes, the lie replay and the paper after the hand. */
@@ -53,7 +55,7 @@ export interface HandState {
 const hasOdd = (h: readonly Card[]) => h.some((c) => c.sym === 'blackout');
 export const isRisky = (s: HandState): boolean => hasOdd(s.turn === 'you' ? s.lumi : s.you);
 /** Lights she puts out if you lose now. */
-export const stake = (s: HandState): number => s.cfg.baseStake + Math.max(0, s.came - 1 - (s.cfg.soft ? 1 : 0));
+export const stake = (s: HandState): number => s.cfg.baseStake + (s.cfg.double ? 1 : 0) + Math.max(0, s.came - 1 - (s.cfg.soft ? 1 : 0));
 
 export function deal(cfg: HandCfg, seed: number | RngState): HandState {
   const rng = new Rng(seed); const syms = rng.sample(SYMBOLS, cfg.pairs); let id = 0;
@@ -71,7 +73,7 @@ const asTalk = (c: Card) => ({ id: c.id, blackout: c.sym === 'blackout' });
 /** Decides what she shows on your next risky draw. Her cards are already fixed: nothing here can move the Blackout. */
 export function startTurn(s: HandState): HandState {
   if (s.over || s.turn !== 'you' || !isRisky(s)) return { ...s, voices: null, fed: false };
-  const rng = new Rng(s.rng); const who = speakers(s.cfg, s.spoke, rng); const voices = rollVoices(s.lumi.map(asTalk), s.cfg, who, s.flustered, rng);
+  const rng = new Rng(s.rng); const who = speakers(s.cfg, s.spoke, s.lumi.length, rng); const voices = rollVoices(s.lumi.map(asTalk), s.cfg, who, s.flustered, rng);
   const tie = s.cfg.bow && s.lumi.length > 1 ? rng.int(s.lumi.length) : -1;
   return { ...s, lumi: s.lumi.map((c, i) => ({ ...c, bow: i === tie })), voices, spoke: who, fed: false, flustered: false, rng: rng.s };
 }
@@ -117,12 +119,16 @@ export function plan(s: HandState, reader: ReaderState, cues: readonly Cue[], sk
   const reading = choose(reader, cues, skill, rng, !s.cfg.lucky); return { state: { ...s, rng: rng.s }, id: cues[reading.index].id, reading };
 }
 
+/** Night 5, in the dark: she asks "is it this one?" and believes whatever you say. */
+export function trusting(s: HandState, asked: number, saidItIsTheBlackout: boolean): { state: HandState; id: number } {
+  const rng = new Rng(s.rng); const rest = s.you.filter((c) => c.id !== asked); const id = saidItIsTheBlackout && rest.length ? rng.pick(rest).id : asked; return { state: { ...s, rng: rng.s }, id };
+}
+
 /** Lumi takes a card from you. Pass the cues she saw so that she can learn from the result. */
 export function give(s: HandState, id: number, reader: ReaderState, cues: readonly Cue[] = []): Took & { reader: ReaderState } {
   if (s.over) throw new Error('hand is over'); if (s.turn !== 'lumi') throw new Error('not her turn');
   const risky = isRisky(s); const odd = cues.findIndex((c) => s.you.find((y) => y.id === c.id)?.sym === 'blackout'); const { s: n, card, pair } = move(s, 'you', id); const blackout = card.sym === 'blackout';
   let next: HandState = blackout && !pair ? { ...n, gave: s.gave + 1 } : n; next = settle({ ...next, turn: 'you' }); if (!next.over) next = startTurn(next);
-  // She only learns when the truth shows itself: she drew it, or just one other card was left.
-  const known = risky && cues.length > 1 && (blackout || s.you.length === 2);
-  return { state: next, card, pair, blackout, called: [], bow: false, reader: known ? learn(reader, cues, odd) : reader };
+  // After every hand all cards are turned over, so she may learn from each time she had to read you.
+  return { state: next, card, pair, blackout, called: [], bow: false, reader: risky && cues.length > 1 ? learn(reader, cues, odd) : reader };
 }
