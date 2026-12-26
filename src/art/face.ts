@@ -1,14 +1,15 @@
 import type { Eyes, MouthShape } from '../content/types.ts';
 import { INK, curve, shape, stroke, type P2, type P3 } from './brush.ts';
 import { CORNER_INK, EYE_INK, MOUTH_INK, RING_INK, type InkEye } from './faceink.ts';
+import { LIP_PX, LIP_SHEET } from './lipsheet.ts';
 
 /**
  * Lumi's face in the units of the master drawing (1152 x 896). Lids, lashes, rings and mouths are the real ink of her
  * paintings, traced into shapes (faceink.ts), so that a hand-made line can still blink, look around and talk.
- * Her eyes are ink. Her mouth is the only line on her face that is lipstick: a clue in plain sight.
+ * Her eyes are ink. Her mouth is the only thing on her face that is painted on, with a brush and black lipstick: a clue in plain sight.
  */
-export const LIP = '#a30d3e';
-const WINE = '#5e0d24', WHITE = '#ffffff', COOL = '#d5cdec', IRIS = '#ff5cb0', IRIS_LOW = '#ff83c6', INSIDE = '#26040f', TONGUE = '#f2587f', HATCH = '#ef3f6b';
+export const LIP = '#08040a';
+const WINE = '#5e0d24', WHITE = '#ffffff', COOL = '#d5cdec', IRIS = '#ff5cb0', IRIS_LOW = '#ff83c6', HATCH = '#ef3f6b';
 
 export type EyeName = Exclude<Eyes, 'away'> | 'laugh' | 'half' | 'fluster';
 /** What is not in the paintings' ink: brows (over her hair) and how the eye behaves. Brow points belong to her right eye, measured from its middle; x grows toward the nose. */
@@ -115,37 +116,53 @@ export function drawEyes(c: CanvasRenderingContext2D, f: FaceLook): void {
   c.beginPath(); c.ellipse(618.4, 419.6, 1.2, 1.5, 0.3, 0, 7); c.fillStyle = INK; c.fill(); // the mole
 }
 
-/** Player-drawn mouths and painted ones share this format: strokes of (x, y, width) in face units around (566, 456). */
+/** Player-drawn mouths: strokes of (x, y, width) in face units around (566, 456). */
 export type Strokes = readonly (readonly P3[])[];
 
-/** A painted open mouth, set down with its middle at (x, y): `w` times as wide, `h` times as high, turned by `r`, trembling by `k`. The lip keeps its weight however small the mouth gets. With a negative `h` it stands on its head: wide at the top, no teeth. */
-function gape(c: CanvasRenderingContext2D, M: { lip: number[][]; black: number[][]; teeth: number[][]; tongue: number[][] }, x: number, y: number, w: number, h: number, seed: number, col: string, r = 0, k = 0): void {
-  const my = M === MOUTH_INK.laugh ? 459 : 456, cs = Math.cos(r), sn = Math.sin(r), at: Fill = (px, py) => { const u = (px - 567) * w, v = (py - my) * h + k * Math.sin(px * 0.42); return [x + u * cs - v * sn, y + u * sn + v * cs]; };
-  bold(c, M.lip, col, seed, 0.5 + 1.1 * (1 - Math.min(1, (w + Math.abs(h)) / 2)), at); ink(c, M.black, INSIDE, seed, at); if (h < 0) return; ink(c, M.tongue, TONGUE, seed, at); ink(c, M.teeth, WHITE, seed, at);
+/** Her mouths, painted in black lipstick with a dry brush (art/lumi/lips.webp). Loaded together with the rest of her. */
+export const lipstick: { sheet: CanvasImageSource | null } = { sheet: null };
+export type Lip = keyof typeof LIP_SHEET; let shaky: HTMLCanvasElement | null = null;
+/** One painted mouth with its middle at (x, y): `w` times as wide, `h` times as high, tipped by `turn`, trembling by `wave` units. */
+export function lips(c: CanvasRenderingContext2D, name: Lip, x: number, y: number, w = 1, h = w, turn = 0, seed = 0, wave = 0): void {
+  const img = lipstick.sheet; if (!img) return; const [sx, sy, sw, sh, ox, oy] = LIP_SHEET[name], u = 1 / LIP_PX; c.save(); c.imageSmoothingQuality = 'high'; c.translate(x, y); c.rotate(turn + (seed && 0.007 * Math.sin(seed * 2.4))); c.scale(w * (1 + 0.006 * Math.sin(seed * 1.7)), h * (1 + 0.012 * Math.sin(seed * 3.1)));
+  if (!wave) c.drawImage(img, sx, sy, sw, sh, ox, oy, sw * u, sh * u);
+  else { const w2 = 8, k = (shaky ??= document.createElement('canvas')), pad = 14; k.width = sw; k.height = sh + pad * 2; const q = k.getContext('2d')!; for (let i = 0; i < sw; i += w2) q.drawImage(img, sx + i, sy, Math.min(w2, sw - i), sh, i, pad + Math.round(wave * LIP_PX * Math.sin(i * 0.062 + seed)), Math.min(w2, sw - i), sh); c.drawImage(k, ox, oy - pad * u, sw * u, k.height * u); }
+  c.restore();
+}
+
+/** One pull of the lipstick: solid where it is pressed on, frayed at both ends, with fine gaps where it runs dry. */
+export function smudge(c: CanvasRenderingContext2D, p: readonly P3[], color: string, seed = 1, skin = '#fdf9fb'): void {
+  const s = curve(p, 8), n = s.length; if (n < 2) return; const nx: number[] = [], ny: number[] = []; let len = 0; const at: number[] = [0];
+  for (let i = 0; i < n; i++) { const a = s[Math.max(0, i - 1)], b = s[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; nx.push(-(b[1] - a[1]) / l); ny.push((b[0] - a[0]) / l); if (i) at.push((len += Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]))); }
+  const hair = (off: number, from: number, to: number, w: number, col: string): void => { c.beginPath(); let on = false; for (let i = 0; i < n; i++) { if (at[i] < from || at[i] > to) continue; const r = (s[i][2] / 2) * off, x = s[i][0] + nx[i] * r, y = s[i][1] + ny[i] * r; if (on) c.lineTo(x, y); else c.moveTo(x, y); on = true; } if (!on) return; c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); };
+  const wild = (i: number): number => { const q = Math.sin(i * 12.9898 + (seed % 3) * 4.1 + p.length) * 43758.5453; return q - Math.floor(q); }; const big = Math.max(...p.map((q) => q[2]));
+  stroke(c, p, color, 0.55, seed); for (let i = 0; i < 9; i++) { const o = (i / 8) * 2 - 1; hair(o * 1.12, wild(i) * 3 - 1.5, len + wild(i + 9) * 3 - 2.4 * Math.abs(o), Math.max(0.5, big * 0.2), color); }
+  if (big > 2.6) for (let i = 0; i < 4; i++) { const a = len * (0.42 + 0.3 * wild(i + 21)); hair(0.86 - i * 0.42 + 0.2 * wild(i + 33), a, a + len * (0.12 + 0.2 * wild(i + 40)), 0.32 + 0.3 * wild(i + 50), skin); }
 }
 
 export interface MouthLook { shape: MouthShape; /** 0..1: opens and closes while she talks. */ talk: number; /** Drawn by the player: replaces every closed shape. */ drawn?: Strokes | null; /** 0..1, wiped off to the side. */ smear?: number; alpha?: number; seed: number; color?: string }
+/** The study pictures are painted from very near. This size reads from the other side of the table. */
+const SIZE = 1.1;
+/** What she shows with her mouth shut, half open and open: which painting, how wide, how high, where, how tipped, how it trembles. */
+type Cel = readonly [name: Lip, w: number, h: number, dx: number, dy: number, turn: number, wave?: number];
+const CELS: Record<Exclude<MouthShape, 'none'>, readonly [Cel, Cel, Cel]> = {
+  smile: [['smile', 0.62, 0.62, 0, 1, 0], ['open', 0.62, 0.44, 0, 1, 0], ['open', 0.68, 0.7, 0, 1, 0]],
+  smirk: [['smile', 0.52, 0.5, 6, 0, -0.16], ['half', 0.86, 0.95, 5, 0, -0.18], ['open', 0.58, 0.56, 6, 0, -0.14]],
+  grin: [['smile', 0.84, 0.72, 0, -1, 0], ['open', 0.84, 0.52, 0, 0, 0], ['open', 0.86, 0.68, 0, 0, 0]],
+  laugh: [['open', 0.9, 0.86, 0, 0, 0], ['open', 0.92, 0.94, 0, 0, 0], ['open', 0.94, 1.02, 0, 0, 0]],
+  open: [['half', 0.62, 1, 0, 2, 0.04], ['half', 0.62, 1.2, 0, 3, 0.04], ['half', 0.62, 1.4, 0, 4, 0.04]],
+  pout: [['half', 0.62, 0.72, 0, 3, 0], ['half', 0.62, 0.9, 0, 3, 0], ['half', 0.66, 1.1, 0, 3, 0]],
+  flat: [['half', 0.8, 0.5, 0, 0, -0.05], ['half', 0.8, 0.7, 0, 0, -0.05], ['half', 0.8, 0.95, 0, 0, -0.05]],
+  wobble: [['half', 0.86, 0.6, 0, 0, 0, 1.6], ['half', 0.86, 0.8, 0, 0, 0, 1.6], ['half', 0.86, 1, 0, 0, 0, 1.6]],
+};
 /** `sx` and `sy` squash the mouth around its middle while it changes. */
 export function drawMouth(c: CanvasRenderingContext2D, m: MouthLook, sx = 1, sy = 1): void {
   if (m.shape === 'none' || m.alpha === 0) return; const s = m.seed, col = m.color ?? LIP; c.save(); c.globalAlpha = m.alpha ?? 1; c.translate(566, 456); c.scale(sx, sy); c.translate(-566, -456);
-  if (m.smear) { const a = c.globalAlpha; c.globalAlpha = a * (1 - 0.35 * m.smear); for (let i = 0; i < 7; i++) stroke(c, [[548 + i * 4, 453 + i * 1.7, 2 + (i % 3)], [585 + i * 9, 450 - i * 2.4, 4 + (i % 2) * 2], [606 + 30 * m.smear + i * 5, 440 - i * 3.4, 0.6]], i % 2 ? 'rgba(184,15,69,.42)' : 'rgba(255,92,150,.3)', 0.9, s + i); }
+  if (m.smear) { const a = c.globalAlpha; for (let i = 0; i < 8; i++) { c.globalAlpha = a * (0.16 + 0.09 * (i % 3)) * Math.min(1, m.smear * 1.6); smudge(c, [[548 + i * 4, 452 + i * 1.8, 3 + (i % 3)], [584 + i * 8, 451 - i * 2, 5 + (i % 2) * 2], [604 + 34 * m.smear + i * 5, 441 - i * 3.3, 1]], col, s + i); } c.globalAlpha = a * (1 - 0.35 * m.smear); }
   // Talking is drawn in poses, not in between them: shut, half open, open.
-  const t = m.talk, pose = t < 0.22 ? 0 : t < 0.58 ? 1 : 2; const line = (p: readonly P3[], z = 0): void => stroke(c, p, col, 0.35, s + z);
-  if (m.drawn?.length) { c.translate(0, pose); for (const [i, k] of m.drawn.entries()) stroke(c, k.map(([x, y, w]) => [x, y + (y > 456 ? pose * 2.6 : -pose), w * 1.15] as P3), col, 0.4, s + i); c.restore(); return; }
-  const L = MOUTH_INK.laugh, G = MOUTH_INK.gape;
-  switch (m.shape) {
-    case 'smile': if (pose) gape(c, L, 568, pose === 1 ? 455 : 457.6, 0.5 + pose * 0.04, pose === 1 ? 0.44 : 0.74, s, col, -0.07); else bold(c, MOUTH_INK.smile, col, s); break;
-    case 'smirk': if (pose) gape(c, L, 577, pose === 1 ? 454.6 : 456.4, 0.44 + pose * 0.03, pose === 1 ? 0.38 : 0.64, s, col, -0.24); else bold(c, MOUTH_INK.smirk, col, s); break;
-    // from ear to ear, as thin as she can
-    case 'grin': gape(c, L, 567, 455 + pose * 1.6, 1.04, 0.44 + pose * 0.13, s, col, -0.05); break;
-    // her painted laugh; it opens downward from the line of the upper lip
-    case 'laugh': { const f = 0.86 + pose * 0.1, at: Fill = (x, y) => [x, y < 447 ? y : 447 + (y - 447) * f]; bold(c, L.lip, col, s, 0.5, at); ink(c, L.black, INSIDE, s, at); ink(c, L.tongue, TONGUE, s, at); ink(c, L.teeth, WHITE, s); } break;
-    case 'open': gape(c, G, 566.6, 459 + pose * 1.6, 0.46 - pose * 0.02, -0.96 - pose * 0.2, s, col, 0.1); break;
-    case 'pout': if (pose) gape(c, G, 566.6, 461 + pose, 0.44, 0.26 + pose * 0.14, s, col); else { bold(c, MOUTH_INK.pout, col, s, 0.9); line([[561, 468.6, 0.3], [566.6, 469.8, 1.2], [572, 468.4, 0.3]], 3); } break;
-    case 'flat': if (pose) gape(c, G, 568, 456.6 + pose, 0.52, 0.18 + pose * 0.16, s, col, -0.08); else line([[549, 459, 0.5], [558.6, 457.4, 2.5], [571, 457.4, 1.3], [583, 455.4, 2.4], [589, 453.6, 0.4]]); break;
-    case 'wobble': if (pose) gape(c, G, 566.6, 457 + pose, 0.84, 0.3 + pose * 0.14, s, col, 0, 1.5); else line([[544, 458.6, 0.5], [550.4, 454.4, 2.2], [557.4, 459.8, 1.4], [564.4, 454.4, 2.3], [571.6, 459.8, 1.4], [578.6, 454.4, 2.3], [588, 457.4, 0.5]]); break;
-  }
-  c.restore();
+  const t = m.talk, pose = t < 0.22 ? 0 : t < 0.58 ? 1 : 2;
+  if (m.drawn?.length) { c.translate(0, pose); for (const [i, k] of m.drawn.entries()) smudge(c, k.map(([x, y, w]) => [x, y + (y > 456 ? pose * 2.6 : -pose), w * 1.3] as P3), col, s + i); c.restore(); return; }
+  const [n, w, h, dx, dy, turn, wave] = CELS[m.shape][pose]; lips(c, n, 566 + dx, 456 + dy, w * SIZE, h * SIZE, turn, s, wave); c.restore();
 }
 /** Bounds in face units that the face texture covers. */
 export const FACE_BOX = { x: 400, y: 288, w: 320, h: 208 };
