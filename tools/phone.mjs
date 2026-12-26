@@ -1,7 +1,7 @@
 // Builds the light version for a phone browser: node tools/phone.mjs [outdir=dist-phone]
 // Same game, but music with 8 layers becomes 3 mono files (decoded sound is what fills a phone's memory) and all short effects travel in one file.
 import { execFileSync as run } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';
-const out = path.resolve(process.argv[2] ?? 'dist-phone'), src = path.resolve('public/audio'), tmp = path.join(out, 'audio'); const ff = (...a) => run('ffmpeg', ['-v', 'error', '-y', ...a]);
+const out = path.resolve(process.argv[2] ?? 'dist-phone'), src = path.resolve(process.env.AUDIO ?? 'public/audio'), tmp = path.join(out, 'audio'); const ff = (...a) => run('ffmpeg', ['-v', 'error', '-y', ...a]);
 run('npx', ['vite', 'build', '--outDir', out, '--emptyOutDir'], { stdio: 'inherit', env: { ...process.env, VITE_PHONE: '1' } }); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
 const m = JSON.parse(fs.readFileSync(path.join(src, 'manifest.json'), 'utf8')); const GROUPS = { low: ['bass', 'drums', 'tension'], mid: ['keys', 'pluck', 'bells'], high: ['pad', 'hum'] };
 for (const slot of ['music', 'amb']) for (const [name, t] of Object.entries(m[slot])) {
