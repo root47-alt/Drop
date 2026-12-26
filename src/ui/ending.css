@@ -78,3 +78,4 @@
 .en-flip { position: relative; width: 230px; height: 280px; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.3,1.4,.5,1); transform: perspective(900px) rotateY(180deg); } .en-flip i { position: absolute; left: 0; top: 0; backface-visibility: hidden; } .en-flip i:last-child { transform: rotateY(180deg); } .en-flip.on { transform: perspective(900px); } .en-prop.on > .en-flip { transform: perspective(900px); }
 .en-plate { position: relative; width: 520px; height: 150px; } .en-toast { position: absolute; left: 135px; top: -164px; transform-origin: 50% 90%; }
 .en-up { box-shadow: 0 -640px 0 #2b1c55; } .en-low { box-shadow: 0 640px 0 #2b1c55; }
+.corner.off { visibility: hidden; }
