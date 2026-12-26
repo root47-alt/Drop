@@ -5,6 +5,7 @@ import type { Game } from '../game.ts';
 import { apply, holds, lights } from '../game/run.ts';
 import { habit } from '../content/habits.ts';
 import { items } from '../content/index.ts';
+import { cutin } from '../ui/cutin.ts';
 import { S } from '../ui/strings.ts';
 
 /** Plays what the writers wrote: lines, poses, sounds, choices. Returns an ending when a choice leads to one. */
@@ -16,7 +17,7 @@ export function humFor(g: Game, p?: Pose, loud = 1): void { const L = g.world.lu
 
 /** Poses that move her in or out of the room also move the darkness. */
 export async function pose(g: Game, p: Pose, ms = 0): Promise<void> {
-  const w = g.world, L = w.lumi, before = L.body; if (p.body) { w.outside = p.body === 'gone'; w.peek = p.body === 'gone' && !!p.eyes && p.eyes !== 'closed'; if (w.black) void lift(g); }
+  const w = g.world, L = w.lumi, before = L.body; if (p.body === 'gone' && before !== 'gone') cutin(g, null); if (p.body) { w.outside = p.body === 'gone'; w.peek = p.body === 'gone' && !!p.eyes && p.eyes !== 'closed'; if (w.black) void lift(g); }
   L.pose(p); if (p.body === 'gone' && w.peek) L.show = 1; if (p.mouth === 'wobble' && g.run?.night === 3 && !g.run.endless && !g.run.mouth3) L.smear = 0.85; if (p.body === 'sit' && before === 'gone') { L.snapIn(); g.snd.sfx('wing_flap', { vol: 0.7 }); } if (p.wings === 'flap' || p.wings === 'open') g.snd.sfx(p.wings === 'flap' ? 'wing_flap' : 'wing_open', { vol: 0.45 }); else if (p.wings === 'fold') g.snd.sfx('wing_fold', { vol: 0.4 }); if (p.ant === 'twitch') g.snd.sfx('ant_twitch', { vol: 0.5 });
   if (ms) await g.wait(ms);
 }
@@ -82,6 +83,7 @@ export async function play(g: Game, beats: readonly Beat[] | null | undefined, o
     else if ('pose' in b) await pose(g, b.pose, b.ms);
     else if ('fx' in b) await fx(g, b.fx, o);
     else if ('wait' in b) { if (b.wait >= 900) ui.hush(); await g.wait(b.wait); }
+    else if ('show' in b) cutin(g, b.show);
     else if ('do' in b) { const e = effects(g, b.do); if (e) return e; }
     else if ('if' in b) { const e = await play(g, g.run && holds(g.run, b.if) ? b.then : b.else, o); if (e) return e; }
   }

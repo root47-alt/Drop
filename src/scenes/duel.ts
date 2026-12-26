@@ -10,6 +10,7 @@ import { lights, nextOut, price, putOut, roll, type Ready } from '../game/run.ts
 import { LIVE, type Part } from '../game/talk.ts';
 import { photo, sugar, takeback, usable } from '../game/tricks.ts';
 import { S, TEACH } from '../ui/strings.ts';
+import { cutin } from '../ui/cutin.ts';
 import { Hud } from './hud.ts';
 import { bark, pose } from './play.ts';
 
@@ -41,7 +42,7 @@ export class Duel {
   }
   private async deal(): Promise<void> {
     const { g, r } = this, w = g.world, L = w.lumi, s = deal(this.cfg, roll(r, (x) => x.int(2 ** 31))); this.s = s; for (const c of [...s.you, ...s.lumi]) this.sym.set(c.id, c.sym);
-    w.clearCards(); L.hands = 'cards'; L.gaze = { x: 0, y: 0.7 }; g.snd.sfx('card_shuffle'); this.hud.masks(s.cfg.acting.length); this.hud.write(this.belief, s, this.o.old); this.hud.price(price(s)); if (this.o.notes) this.hud.show(true); this.hud.tricks(r.tricks, () => false); this.stakes();
+    cutin(g, null); w.clearCards(); L.hands = 'cards'; L.gaze = { x: 0, y: 0.7 }; g.snd.sfx('card_shuffle'); this.hud.masks(s.cfg.acting.length); this.hud.write(this.belief, s, this.o.old); this.hud.price(price(s)); if (this.o.notes) this.hud.show(true); this.hud.tricks(r.tricks, () => false); this.stakes();
     for (const c of [...s.you, ...s.lumi]) { const v = w.add(c, 'fly'); v.jump(960, 790, 0, 0.5); v.z = -1; } await g.wait(260);
     const a = [...s.lumi], b = [...s.you]; while (a.length || b.length) { const x = a.shift(); if (x) { w.hers.push(x.id); w.layout(); g.snd.sfx('card_deal', { vol: 0.6 }); await g.wait(52); } const y = b.shift(); if (y) { w.you.push(y.id); w.layout(); g.snd.sfx('card_deal', { vol: 0.7, rate: 1.1 }); await g.wait(52); } }
     await g.wait(320); L.gaze = null; this.say('deal');
