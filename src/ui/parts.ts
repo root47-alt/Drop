@@ -15,7 +15,7 @@ export function lettering(text: string, seed = 1, k = 1): HTMLElement {
 /** Paints the background of an element once it has a size. Elements that are not on screen yet are painted with the given size. */
 export function paint(e: HTMLElement, f: (w: number, h: number) => string, w0 = 0, h0 = 0): void { const w = e.offsetWidth || w0, hh = e.offsetHeight || h0; if (w && hh) e.style.backgroundImage = uri(w, hh, f(w, hh)); }
 /** The black or pink brush stroke behind a word. */
-export const stripe = (e: HTMLElement, seed: number, fill = INK, edge: string | undefined = PINK, dry?: number): void => paint(e, (w, hh) => swash(w, hh, { seed, fill, edge, dry, run: 0.3 }));
+export const stripe = (e: HTMLElement, seed: number, fill = INK, edge: string | undefined = PINK, dry?: number, run = 0.3): void => paint(e, (w, hh) => swash(w, hh, { seed, fill, edge, dry, run }));
 export const note = (e: HTMLElement, o: Sheet): void => paint(e, (w, hh) => paper(w, hh, o));
 export const pic = (inner: string, w: number, hh: number, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: svg(w, hh, inner), 'aria-hidden': 'true' });
 export const doodlePic = (k: Doodle, size: number, c = INK, w = 5, seed = 1, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: `<svg viewBox="-6 -6 112 112" width="${size}" height="${size}">${doodle(k, c, w, seed)}</svg>`, 'aria-hidden': 'true' });
@@ -39,11 +39,11 @@ export function cutout(body: HTMLElement, w: number, hh: number, seed = 1, fill 
 /** The back of one of her cards, small. */
 export const backArt = (w: number, hh: number, seed = 1): string => paper(w, hh, { seed, fill: '#2a1c55', drop: 5, line: 5, bow: 0.5 }) + `<g transform="translate(${w * 0.2} ${hh * 0.3}) scale(${(w * 0.6) / 100})">${doodle('moth', '#c9b8f2', 7, seed)}</g>`;
 
-export interface BtnOpt { seed?: number; /** Colour of the brush stroke. */ fill?: string; edge?: string; color?: string; icon?: Doodle; go?: string; danger?: boolean; cls?: string; sub?: string; /** Paper instead of a brush stroke. */ paper?: boolean; off?: boolean }
+export interface BtnOpt { seed?: number; /** Colour of the brush stroke. */ fill?: string; edge?: string; color?: string; icon?: Doodle; go?: string; danger?: boolean; cls?: string; sub?: string; /** Paper instead of a brush stroke. */ paper?: boolean; /** How far back the brush runs dry, for narrow buttons. */ run?: number; off?: boolean }
 /** A button that is one stroke of ink (or one scrap of paper) with crooked letters on it. */
 export function btn(text: string, fn: (e: HTMLElement) => void, o: BtnOpt = {}): HTMLElement {
   const s = o.seed ?? 1, b = h(`button.tm-btn${o.paper ? '.scrap' : ''}${o.cls ? '.' + o.cls : ''}`, { onclick: () => fn(b), disabled: !!o.off, ...(o.go !== undefined ? { 'data-go': o.go } : {}), ...(o.danger ? { 'data-danger': '' } : {}) }, o.icon ? doodlePic(o.icon, 56, o.paper ? INK : CREAM, 7, s, 'ic') : null, h('span.tx', null, lettering(text, s)), o.sub ? h('small', null, o.sub) : null);
-  if (o.color) b.style.color = o.color; requestAnimationFrame(() => { if (o.paper) note(b, { seed: s + 2, fill: o.fill ?? CREAM, drop: 7, line: 4.5, bow: 0.8 }); else stripe(b, s, o.fill ?? INK, o.edge ?? PINK); }); return b;
+  if (o.color) b.style.color = o.color; requestAnimationFrame(() => { if (o.paper) note(b, { seed: s + 2, fill: o.fill ?? CREAM, drop: 7, line: 4.5, bow: 0.8 }); else stripe(b, s, o.fill ?? INK, o.edge ?? PINK, undefined, o.run ?? 0.16); }); return b;
 }
 
 /** A sheet of paper over the frozen game. Resolves when it is closed. */
