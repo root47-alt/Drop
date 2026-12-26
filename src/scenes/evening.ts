@@ -14,7 +14,7 @@ import { Chat } from './phone/chat.ts';
 import { Desk } from './phone/desk.ts';
 import { Glows, NoLights } from './phone/feeds.ts';
 import { GAIN, Plans, box, type Plan } from './phone/plans.ts';
-import { Phone } from './phone/shell.ts';
+import { Phone, ready } from './phone/shell.ts';
 import { away, bus, stairs } from './phone/props.ts';
 import { Shop } from './phone/shop.ts';
 import { PINK, g as grp, paint } from './phone/draw.ts';
@@ -90,7 +90,7 @@ function drive(g: Game, desk: Desk, phone: Phone, chat: Chat | null): Nav {
     if (e.classList.contains('ph-tab')) { if (k === 'up' || k === 'down') { const l = [...phone.apps.keys()]; nav.focus(phone.tab(l[l.indexOf(phone.app) + (k === 'up' ? -1 : 1)]) ?? e); return true; } if (k === 'left') return true; if (k !== 'right' && k !== 'ok') return false; nav.focus(inside()); return true; }
     if (k === 'left' && !e.matches('.ware:not(:first-of-type), .ph-buy, .ph-face')) { nav.focus(phone.tab(phone.app)); return true; } return false;
   };
-  const nav: Nav = new Nav(g, desk.root, { key, first: inside }); g.listen({ down: () => nav.on && (phone.apps.get(phone.app)?.hurry?.() ?? false) }); const end = nav.end.bind(nav); nav.end = () => { end(); desk.end(); }; return nav;
+  const nav: Nav = new Nav(g, desk.root, { key, first: inside }); g.listen({ down: () => nav.on && (phone.apps.get(phone.app)?.hurry?.() ?? false) }); const end = nav.end.bind(nav), open = nav.open.bind(nav); nav.end = () => { end(); desk.end(); }; nav.open = (e) => ready(e) && open(e); return nav;
 }
 
 /** Only Watt's shop, for Insomnia. He is awake as well, but it costs. */

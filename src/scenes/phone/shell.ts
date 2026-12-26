@@ -29,6 +29,12 @@ export function bubble(w: number, hh: number, seed: number, fill: string, o: { e
 export const strip = (w: number, hh: number, seed: number, fill = '#fff6e4', ink = 5): string => { const p: [number, number][] = [], n = Math.max(3, Math.round(w / 90)), at = (x: number, y: number, i: number, k: number): void => { p.push([x + 2.5 * wob(i, seed + k), y + 2.6 * wob(i, seed + k + 4)]); }; for (let i = 0; i <= n; i++) at(10 + ((w - 24) * i) / n, 9, i, 1); for (let i = 1; i < 5; i++) p.push([w - 13 + (i % 2 ? 5 : -5) + 4 * wob(i, seed), 9 + ((hh - 22) * i) / 5]); for (let i = n; i >= 0; i--) at(10 + ((w - 24) * i) / n, hh - 13, i, 7); const d = poly(p); return path(d, INK, 'opacity=".5" transform="translate(6 9)"') + path(d, fill) + ln([...p, p[0], p[1]].map(([x, y], i) => [x, y, ink * (0.65 + 0.6 * rnd(i, seed))] as const), INK, seed, 0.6, 1); };
 
 export type AppId = 'chat' | 'glows' | 'nolights' | 'shop';
+/**
+ * Takes a part of the phone away or brings it back. Never with `inert` or `visibility` on a parent: Chromium (seen in 159) can leave a child that is or was animated
+ * with the old inherited value, and then a paper stays invisible or cannot be pressed for the rest of the evening. A clip is not inherited. The keys ask `ready`.
+ */
+export const gone = (el: HTMLElement, on: boolean): void => { el.classList.toggle('ph-gone', on); };
+export const ready = (e: HTMLElement): boolean => !e.closest('.ph-gone, .ph-dead');
 export interface App { readonly id: AppId; readonly el: HTMLElement; /** It has come to the front. */ shown?(): void; hidden?(): void; step?(dt: number): void; /** A tap: finish what is running. True when there was something to finish. */ hurry?(): boolean }
 const TAB: Record<AppId, { c: string; icon: () => string }> = {
   chat: { c: '#ff8fb8', icon: () => lined([[-40, -30], [0, -38], [40, -30], [44, 4], [26, 26], [-4, 28], [-24, 46], [-24, 25], [-44, 8]], '#fff6e4', 7, 3) + grp(lined(heartPts, PINK, 9, 2), 'translate(0 -4) scale(.5)') },
@@ -50,13 +56,13 @@ export class Phone {
     live.do(() => { deco.innerHTML = svg(PHONE.w, PHONE.h, decorate(o.level).front); }); this.swing.innerHTML = `<svg viewBox="-110 -10 220 240" width="220" height="240">${charm(o.level)}</svg>`; this.place();
   }
   add(a: App): void {
-    this.apps.set(a.id, a); a.el.classList.add('ph-app', a.id); a.el.toggleAttribute('inert', a.id !== this.app); this.screen.append(a.el); const T0 = TAB[a.id], i = this.apps.size - 1;
+    this.apps.set(a.id, a); a.el.classList.add('ph-app', a.id); gone(a.el, a.id !== this.app); this.screen.append(a.el); const T0 = TAB[a.id], i = this.apps.size - 1;
     const b = h('button.ph-tab', { onclick: () => this.open(a.id), onpick: () => { if (this.g.input.mode === 'keys' && this.app !== a.id) this.open(a.id); }, style: { top: `${132 + i * 166}px` } }, h('i.off0', { html: svg(176, 160, tabShape(T0.c, i + 2) + grp(T0.icon(), 'translate(72 80)')) }), h('span.ph-badge.off')); this.live.do(() => { b.title = tr(P.app[a.id]); });
     this.tabs.set(a.id, b); this.el.insertBefore(b, this.el.firstChild); b.classList.toggle('on', a.id === this.app); this.badge(a.id, this.count.get(a.id) ?? 0); a.hidden?.();
   }
   open(id: AppId): void {
-    const a = this.apps.get(id); if (!a) return; const old = this.apps.get(this.app), was = this.app; this.app = id; if (id !== was) { this.g.snd.sfx('ui_open', { vol: 0.5 }); old?.el.toggleAttribute('inert', true); old?.hidden?.(); a.el.animate([{ transform: 'translateY(60px) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 190, easing: 'cubic-bezier(.2,1.4,.4,1)' }); this.r.kick(id > was ? 14 : -14); }
-    a.el.toggleAttribute('inert', false); for (const [k, b] of this.tabs) b.classList.toggle('on', k === id); if (id !== 'chat') this.badge(id, 0); if (id === 'nolights') { this.banners = []; this.dismiss(); } a.shown?.();
+    const a = this.apps.get(id); if (!a) return; const old = this.apps.get(this.app), was = this.app; this.app = id; if (id !== was) { this.g.snd.sfx('ui_open', { vol: 0.5 }); if (old) gone(old.el, true); old?.hidden?.(); a.el.animate([{ transform: 'translateY(60px) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 190, easing: 'cubic-bezier(.2,1.4,.4,1)' }); this.r.kick(id > was ? 14 : -14); }
+    gone(a.el, false); for (const [k, b] of this.tabs) b.classList.toggle('on', k === id); if (id !== 'chat') this.badge(id, 0); if (id === 'nolights') { this.banners = []; this.dismiss(); } a.shown?.();
   }
   /** To the next tab, for the pad. */
   turn(d: number): void { const l = [...this.apps.keys()]; this.open(l[(l.indexOf(this.app) + d + l.length) % l.length]); }
@@ -74,10 +80,12 @@ export class Phone {
   private dismiss(): void { const b = this.banner; if (!b) return; this.banner = null; b.el.inert = true; const a = b.el.animate([{ transform: 'none' }, { transform: 'translateY(-260px) rotate(-2deg)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }); a.onfinish = () => b.el.remove(); }
   /** In front of you. */
   enter(): void { this.x.to = STAGE.x; this.y.to = STAGE.y; this.r.to = STAGE.r; this.s.to = 1; }
+  /** Taps go through it to the story. */
+  private dead(on: boolean): void { this.el.classList.toggle('ph-dead', on); }
   /** Down and out of sight. */
-  leave(): void { this.y.to = 1320; this.r.to = 12; this.dismiss(); this.el.inert = this.asleep = true; } /** Out of sight nobody writes. */ private asleep = false;
+  leave(): void { this.y.to = 1320; this.r.to = 12; this.dismiss(); this.asleep = true; this.dead(true); } /** Out of sight nobody writes. */ private asleep = false;
   /** Lies in the middle, lit, while the two of you write. The clock on it runs. With `open` you can still answer. */
-  aside(k = 0.66, open = false): void { this.asleep = false; this.el.inert = !open; for (const b of this.tabs.values()) b.inert = true; this.open('chat'); this.x.to = 486; this.y.to = k > 0.7 ? -40 : 24; this.r.to = 3; this.s.to = k; this.dismiss(); this.banners = []; this.el.classList.add('aside'); }
+  aside(k = 0.66, open = false): void { this.asleep = false; this.dead(!open); for (const b of this.tabs.values()) b.inert = true; this.open('chat'); this.x.to = 486; this.y.to = k > 0.7 ? -40 : 24; this.r.to = 3; this.s.to = k; this.dismiss(); this.banners = []; this.el.classList.add('aside'); }
   set time(t: string) { this.mins = 0; this.now = -1; this.clock.textContent = t; }
   /** Lets the clock run to a later hour, in minutes from now. */
   run(mins: number): void { this.mins = mins; } private mins = 0; private now = -1;

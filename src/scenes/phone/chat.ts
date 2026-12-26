@@ -7,7 +7,7 @@ import { iconUrl } from '../../art/icons.ts';
 import { scroller } from '../../ui/nav.ts';
 import { P } from '../../ui/strings_phone.ts';
 import { INK, LIP, PINK, blobPts, dot, g as grp, heartPts, lined, ln, path, pen, poly, ring, rnd, sh, sheet, svg, uri, wob } from './draw.ts';
-import { blotch, bubble, loud, skin, strip, type App, type Live, type Phone } from './shell.ts';
+import { blotch, bubble, gone, loud, ready, skin, strip, type App, type Live, type Phone } from './shell.ts';
 import { feeler, heart } from './things.ts';
 
 /** The chat: her messages come in one after the other, you answer once, she answers back. Noa and the unknown number have their own threads. */
@@ -70,14 +70,14 @@ export class Chat implements App {
   private first = true;
   private count(): void { let n = 0; for (const [w, t] of this.threads) { const b = this.heads.get(w)!.querySelector<HTMLElement>('.ph-badge')!; if (this.phone.app === 'chat' && this.who === w) t.unread = 0; b.classList.toggle('off', !t.unread); b.textContent = String(t.unread); if (t.unread) b.style.backgroundImage = uri(72, 72, blotch(36, 34, 7)); n += t.unread; } this.phone.badge('chat', n); }
   select(w: Who, quiet = false): void {
-    if (!quiet) this.g.snd.sfx('ui_move', { vol: 0.6 }); this.who = w; let k = 0; for (const [x, b] of this.heads) { b.classList.remove('s0', 's1', 's2'); b.classList.add(x === w ? 's0' : `s${++k}`); } for (const [x, t] of this.threads) t.el.toggleAttribute('inert', x !== w); this.el.dataset.who = w; this.names(); this.count(); this.layout();
+    if (!quiet) this.g.snd.sfx('ui_move', { vol: 0.6 }); this.who = w; let k = 0; for (const [x, b] of this.heads) { b.classList.remove('s0', 's1', 's2'); b.classList.add(x === w ? 's0' : `s${++k}`); } for (const [x, t] of this.threads) gone(t.el, x !== w); this.el.dataset.who = w; this.names(); this.count(); this.layout();
   }
   private names(): void { this.name.textContent = this.who === 'lumi' ? 'Lumi' : this.who === 'noa' ? 'Noa' : tr(P.stranger); this.name.classList.toggle('long', this.who === 'them'); this.status(); }
   private status(): void { const t = this.threads.get(this.who)!, s = this.who === 'them' ? '' : tr(t.busy ? P.typing : P.online); if (this.state.textContent !== s) this.state.textContent = s; this.state.classList.toggle('typing', t.busy); }
   shown(): void { this.count(); this.layout(); }
   hidden(): void { this.layout(); }
   /** The strips are there when it is your turn, and only over her chat. */
-  private layout(): void { const on = this.phone.app === 'chat' && this.who === 'lumi' && this.strips.childElementCount > 0, off = this.phone.app === 'chat' && this.who === 'them' && !!this.offer; this.strips.classList.toggle('away', !on); this.strips.inert = !on || this.up; if (this.offer) { this.offer.classList.toggle('away', !off); this.offer.inert = !off; this.armed = 0; this.price(); } this.threads.get('lumi')!.el.classList.toggle('short', on && this.strips.childElementCount > 2); this.threads.get('lumi')!.el.classList.toggle('mid', on && this.strips.childElementCount < 3); }
+  private layout(): void { const on = this.phone.app === 'chat' && this.who === 'lumi' && this.strips.childElementCount > 0, off = this.phone.app === 'chat' && this.who === 'them' && !!this.offer; gone(this.strips, !on || this.up); if (this.offer) { gone(this.offer, !off); this.armed = 0; this.price(); } this.threads.get('lumi')!.el.classList.toggle('short', on && this.strips.childElementCount > 2); this.threads.get('lumi')!.el.classList.toggle('mid', on && this.strips.childElementCount < 3); }
 
   step(dt: number): void {
     if (this.armed && (this.armed = Math.max(0, this.armed - dt)) === 0) this.price(); for (const t of this.threads.values()) t.step(dt); this.status(); const L = this.threads.get('lumi')!; if (this.up) { this.through(dt, L); return; }
@@ -87,7 +87,7 @@ export class Chat implements App {
   }
   hurry(): boolean { return this.threads.get(this.who)!.hurry(); }
   /** You stay up. The papers are gone, the two of you write until the clock is ashamed. */
-  late(day: number): void { this.up = true; this.select('lumi', true); this.night = 0; this.day = day; this.strips.classList.add('gone'); const L = this.threads.get('lumi')!; L.flush(); L.el.classList.remove('short', 'mid'); } private up = false; private night = 0; private nights = 0; private day = 0;
+  late(day: number): void { this.up = true; this.select('lumi', true); this.night = 0; this.day = day; const L = this.threads.get('lumi')!; L.flush(); L.el.classList.remove('short', 'mid'); } private up = false; private night = 0; private nights = 0; private day = 0;
   /** It goes differently every time, the way the story tells it: nineteen pictures of one lamp, eleven minutes of dots, or nothing left to say. */
   private through(dt: number, L: Thread): void {
     if ((this.night -= dt) > 0 || this.day === 6) return; const n = this.nights++; if (this.day === 5) { this.night = n % 2 ? 0.8 : 1.2 + rnd(n, 3); L.think(!(n % 2)); return; } if (this.day === 1 && n > 18) return;
@@ -96,9 +96,9 @@ export class Chat implements App {
   /** Nothing is being typed any more. */
   get calm(): boolean { return this.threads.get('lumi')!.idle; }
   /** Back to the one paper that still lies there. */
-  once(): void { this.up = false; this.select('lumi', true); this.strips.classList.remove('gone'); }
+  once(): void { this.up = false; this.select('lumi', true); }
   get log(): HTMLElement { return this.threads.get(this.who)!.el; }
-  firstReply(): HTMLElement | null { return this.strips.inert ? null : this.strips.querySelector('button'); }
+  firstReply(): HTMLElement | null { return ready(this.strips) ? this.strips.querySelector('button') : null; }
 
   // ------------------------------------------------------------ your turn
   private offerReplies(): void {
