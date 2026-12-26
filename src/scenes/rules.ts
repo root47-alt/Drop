@@ -3,8 +3,8 @@ import { h } from '../engine/dom.ts';
 import type { Game } from '../game.ts';
 import { lights } from '../game/run.ts';
 import type { P3 } from '../art/brush.ts';
-import { backArt, btn, cutout, doodlePic, keyed, lettering, loop, win } from '../ui/parts.ts';
-import { INK, LIP, PINK, line, spot, svg } from '../ui/scrawl.ts';
+import { backArt, btn, cutout, doodlePic, keyed, lettering, win } from '../ui/parts.ts';
+import { INK, LIP, PINK, line, spot, svg, swash } from '../ui/scrawl.ts';
 import { M } from '../ui/strings_menu.ts';
 import { photo } from './photo.ts';
 
@@ -33,7 +33,7 @@ export function openRules(g: Game): Promise<void> {
     p(g.tr(M.rLight), 1278, 92, 400), row(3, 188, g.tr(M.r13), g.tr(M.r0p), 0, now > 0 && now < 4), row(5, 266, g.tr(M.r45), g.tr(M.r1p), 1, now === 4 || now === 5), row(8, 344, g.tr(M.r68), g.tr(M.r2p), 2, now > 5),
     h('div.hide', null, cutout(hide, 260, 220, 11), back(50, 104, -9, 86), back(130, 100, 8, 86)), p(g.tr(M.rLast), 1512, 456, 256), h('i.icon', { style: 'left:1290px;top:700px;width:150px;height:150px;transform:rotate(-14deg)', html: `<svg viewBox="-6 -6 112 112" width="150" height="150"><circle cx="50" cy="36" r="46" fill="#ffc861" opacity=".28"/>${spot(50, 36, 31, '#ffd05f', 2)}${bulbLine(false)}</svg>` }), doodlePic('heart', 62, PINK, 9, 2, 'give'), p(g.tr(M.rGive), 1456, 688, 312),
     btn(g.tr(M.got), () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 9, fill: PINK, edge: INK, go: 'back', cls: 'big.end' }));
-  const cur = w.page.querySelector<HTMLElement>('.lamp.now'); if (cur) cur.prepend(h('span.loop', { html: svg(536, 94, loop(536, 94, 4)) })); g.snd.sfx('page'); return w.done;
+  const cur = w.page.querySelector<HTMLElement>('.lamp.now'); if (cur) cur.prepend(h('span.loop', { html: svg(580, 92, swash(580, 92, { seed: 4, fill: '#ffd873', edge: '#ffd873', dry: 11, run: 0.22 })) })); g.snd.sfx('page'); return w.done;
 }
 const bulbLine = (dead: boolean): string => line([[38, 72, 5], [36, 60, 5], [21, 44, 5.5], [24, 21, 6], [44, 8, 6], [69, 13, 6], [79, 34, 6], [68, 56, 5.5], [62, 70, 5]], INK, 1) + line([[36, 74, 5], [62, 72, 6]], INK, 2) + line([[38, 83, 5], [62, 81, 6]], INK, 3) + line([[42, 60, 3], [38, 42, 3.4], [48, 50, 3], [56, 40, 3.4], [56, 60, 3]], dead ? '#8d84ab' : '#c25a12', 4);
 const lipsMark = (): string => `<path d="M4 50C20 30 38 24 50 34C62 24 80 30 96 50C80 78 62 84 50 84C38 84 20 78 4 50Z" fill="${LIP}"/>` + line([[8, 51, 3], [30, 48, 7], [50, 54, 7], [70, 48, 7], [92, 51, 3]], '#7a0b35', 2);
