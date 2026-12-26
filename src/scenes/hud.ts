@@ -39,7 +39,8 @@ export class Hud {
   price(n: number): void { this.stake.textContent = this.g.tr(n > 0 ? S.stake : S.free, { n }); this.stake.classList.toggle('hot', n >= 3); }
   /** The last two cards: no numbers now. */
   close(on: boolean): void { this.stake.style.opacity = on ? '0' : ''; }
-  hint(html: string): void { this.keys.innerHTML = html; }
+  /** Each key also carries the button that does the same on a pad; style.css shows whichever was used last. */
+  hint(html: string): void { this.keys.innerHTML = html.replace(/<kbd>(OK|F|E)</g, (_m, k: string) => `<kbd data-b="${{ OK: 'A', F: 'X', E: 'Y' }[k]}">${k}<`); }
   canFeed(on: boolean, label = S.light): void { this.feed.classList.toggle('off', !on); const e = this.feed.querySelector('.label'); if (e) e.textContent = this.g.tr(label); }
   feeding(k: number): void { this.bar.style.width = `${Math.round(k * 420)}px`; }
   canTake(on: boolean, label = S.take): void { this.take.classList.toggle('off', !on); this.take.textContent = this.g.tr(label); }

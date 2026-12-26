@@ -1,3 +1,5 @@
+import { STEAM } from './shell.ts';
+
 export type Lang = 'en' | 'es';
 export const LANGS: readonly { id: Lang; name: string }[] = [{ id: 'en', name: 'English' }, { id: 'es', name: 'Español' }];
 /** A text in every language. */
@@ -8,7 +10,8 @@ const subs = new Set<() => void>();
 export const getLang = (): Lang => lang;
 export function setLang(l: Lang): void { if (l === lang) return; lang = l; document.documentElement.lang = l; for (const f of [...subs]) f(); }
 export const onLang = (f: () => void): (() => void) => { subs.add(f); return () => subs.delete(f); };
-export function guessLang(): Lang { return (navigator.languages ?? [navigator.language]).some((l) => l?.toLowerCase().startsWith('es')) && !(navigator.language ?? '').toLowerCase().startsWith('en') ? 'es' : 'en'; }
+/** For the very first start: Steam's language for the game, else the language of the browser or the system. */
+export function guessLang(): Lang { const s = window.shell?.language; if (s) return STEAM[s] ?? 'en'; return (navigator.languages ?? [navigator.language]).some((l) => l?.toLowerCase().startsWith('es')) && !(navigator.language ?? '').toLowerCase().startsWith('en') ? 'es' : 'en'; }
 
 /** Fill {name} slots. */
 export const fill = (s: string, v?: Record<string, string | number>): string => (v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s);
