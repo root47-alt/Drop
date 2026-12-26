@@ -1,9 +1,9 @@
-[h2]3:04 de la mañana. Alguien toca el vidrio.[/h2]
+[h2]3:04 de la mañana. Algo toca el vidrio.[/h2]
 Vives en un sexto piso.
 
-Se llama Lumi. Tiene 26 años, un par de alas que apenas caben por la ventana y un solo asunto pendiente: tu lámpara. A ella la saluda primero. Después te ve a ti, pone una lata con cartas en la mesa y avisa que jugando da MIEDO.
+Se llama Lumi. Tiene 26 años, unas alas que apenas caben por la ventana, y viene por la lámpara. A ella la saluda primero. Después te ve a ti, pone una lata en la mesa, saca las cartas y avisa que jugando da MIEDO.
 
-No da miedo. Cuando acercas el dedo a la carta mala, se le levantan las antenas como si hubiera llegado el camión de los helados. Ella ya se dio cuenta. Por eso cada noche le enseña a disimular a otra parte de su cuerpo. Ensaya con palomas.
+No da miedo. Cuando acercas el dedo a la carta mala, se le levantan las antenas como si hubiera llegado el camión de los helados. Ella ya se dio cuenta. Por eso se pasa el día dándole clases de actuación a su propio cuerpo, parte por parte. Ensaya con una paloma.
 
 [img]{STEAM_APP_IMAGE}/extras/01_point.png[/img]
 
@@ -11,23 +11,26 @@ No da miedo. Cuando acercas el dedo a la carta mala, se le levantan las antenas 
 [olist]
 [*]Se juntan parejas. Una carta no tiene pareja: tu propia ventana, a oscuras. Quien se queda con ella pierde la mano.
 [*]Señala una de sus cartas y mírala a ella. Reaccionan dos partes: la boca, los ojos, las antenas o las alas.
-[*]La parte REAL se emociona con la carta mala. La parte que ACTÚA se emociona con una inofensiva.
-[*]Toma una carta. Si pierdes la mano, ella besa uno de tus focos y el foco se apaga.
+[*]La parte REAL se emociona con la carta mala. La parte que ACTÚA se emociona con una inofensiva. Decide a cuál le crees y toma una carta.
+[*]Luego le toca a ella quitarte una. Ella también se fija: se acuerda de qué lado escondes la mala.
+[*]Si pierdes la mano, te apaga los focos a besos. Uno la primera noche, más conforme avanza la semana.
 [/olist]
 
-El problema es este. Con todas las luces encendidas, casi todo en ella es teatro. Con tres luces ya no queda teatro, salvo en la boca, que no descansa nunca. Tú quieres luz. También quieres la verdad.
+El problema es este. Con todas las luces encendidas, casi todo en ella es teatro. Con tres ya no queda teatro, salvo en la boca. La boca es puro labial y dice lo que se le antoja. Tú quieres luz. También quieres la verdad.
 
-Si te quedas sin focos, la misma noche vuelve a empezar con uno más. No pierdes otra cosa.
+Cuando ya no aguantes la duda, apaga tú uno de tus focos. A cambio recibes un momento de sinceridad.
+
+Si te quedas sin focos, juegas otra vez la misma noche. No pierdes nada más.
 
 [img]{STEAM_APP_IMAGE}/extras/02_lights.png[/img]
 
 [h2]Qué trae[/h2]
 [list]
 [*][b]7 noches[/b], desde el primer golpecito en el vidrio hasta la última mano. La primera semana entera cabe en una sola noche tuya.
-[*][b]14 finales.[/b] El álbum te da una pista de cada uno que te falta.
-[*][b]Un premio por cada mano que ganas:[/b] una respuesta sincera, escrita por ella, un reto o polvo de sus alas.
+[*][b]14 finales.[/b] El álbum te da una pista de los que te faltan.
+[*][b]Ganas una mano, eliges el premio:[/b] una respuesta sincera de su puño y letra, un reto que ella tiene que cumplir o polvo de sus alas.
 [*][b]Un labial.[/b] En la tercera noche le dibujas la boca tú. La usa hasta que amanece, haya quedado como haya quedado.
-[*][b]Una tienda de lámparas[/b] que acepta ese polvo. 7 tipos de foco y 6 trucos para guardar en la manga.
+[*][b]Una tienda de lámparas[/b] que acepta ese polvo. 7 tipos de foco y 6 trucos para llevar bajo la manga.
 [*][b]Mensajes por la tarde.[/b] Lumi tiene dos cuentas. Una brilla. A la otra la sigue una sola persona.
 [*][b]Una segunda semana[/b] en la que ella se acuerda de la primera.
 [*][b]Insomnio[/b], un modo que sigue hasta que te quedas sin luz.

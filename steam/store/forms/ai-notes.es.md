@@ -25,16 +25,20 @@ La demo es una app aparte. Lleva las mismas respuestas y el mismo texto.
 
 Si algo de esta tabla cambia, cambia también el texto.
 
-## "A mano" es una promesa
+## Una frase más, en cuanto sea cierta
 
-El texto dice que una persona eligió, corrigió y probó los resultados. Entonces, antes de enviarlo:
+El texto dice solo lo que hoy es seguro. Haz estas cuatro cosas y después agrega la frase de abajo, antes de "Mientras juegas no se genera nada":
 
 - [ ] Juega la primera semana completa una vez en inglés y una vez en español.
 - [ ] Anota cada línea, imagen y sonido que no esté a la altura, y pide que se cambie o que se quite.
 - [ ] Mira cada imagen una vez en grande: manos, ojos, alas, letras.
 - [ ] Busca imágenes que te recuerden a un personaje conocido. Si aparece una, se va.
 
-Cuando termines, la frase es cierta y nadie te la puede quitar.
+> That person has played all of it and decided what stays.
+
+> Esa persona lo jugó todo y decidió qué se queda.
+
+Entonces es cierta y nadie te la puede quitar.
 
 ## Si una persona pinta la portada
 
@@ -49,7 +53,7 @@ Agrega una línea al final:
 Alguien va a preguntar. Contesta una vez, con amabilidad, y ya. Las discusiones largas no le sirven a nadie.
 
 **"¿Esto es IA?"**
-> Sí, y lo dice la página: imágenes, música, textos y programa se hicieron con herramientas de IA. Yo elegí, corregí y probé todo. Si por eso no te interesa, lo entiendo. Gracias por pasar a ver.
+> Sí, y lo dice la página: imágenes, música, textos y programa se hicieron con herramientas de IA. Yo dije qué quería, lo jugué todo y decidí qué se quedaba. Si por eso no te interesa, lo entiendo. Gracias por pasar a ver.
 
 **"¿Por qué no le pagaste a un artista?"**
 > Es un proyecto de pasatiempo, con presupuesto de pasatiempo. [SOLO SI ES CIERTO: La portada la pintó una persona, y cobró por ella.] La página cuenta cómo se hizo el juego para que cada quien decida.

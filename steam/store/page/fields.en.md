@@ -2,7 +2,7 @@
 
 The two big texts are in `short.en.txt` and `about.en.txt`. Everything else for the page is here, in the order of the Steamworks tabs.
 
-Marks: **counted** = counted in the game's files on 26 December 2026. **check** = nobody has seen it work in the final build yet. Do not publish a line with **check** before somebody has looked.
+Every number was counted in the game's files on 26 December 2026. What somebody still has to see in the finished game stands in one place only: **VERIFY BEFORE RELEASE**, at the top of `../CHECKLIST.md`.
 
 Section 5 names other games. It is for you. Never copy it to the page: Valve forbids it and so does good manners.
 
@@ -24,22 +24,24 @@ Neither may go on a capsule picture. Valve allows only the art and the name ther
 
 ---
 
-## 2. Feature bullets and where each number comes from
+## 2. The facts on the page and where they come from
 
-| Fact | State |
+| Fact | Where it comes from |
 |---|---|
-| 7 nights | counted. A short night 0 opens the game and belongs to night 1 |
-| 14 endings | counted |
+| 7 nights | counted. The practice hand at the start is called night 0 in the files and belongs to the first visit |
+| 14 endings | counted. Every one of them has a hint in the album |
 | 26 achievements, 13 of them hidden | counted |
 | 7 kinds of bulb, 6 tricks | counted |
 | 10 house rules, 4 only in Insomnia | counted |
 | 16 questions she answers in writing, 10 dares | counted |
-| About 16,000 English words | counted, will change |
-| **Length of a first week** | **check.** The estimate from the texts is 55 to 80 minutes. "About two hours" is not supported. Time it with a person who has never played. Until then the page says "fits into one evening", which is true either way |
-| You draw her mouth on night 3 and she keeps it on | seen in the game on 26 December |
-| Album with hints, second week, Insomnia, evening messages, lamp shop | check: all of them must be in the build that players get |
-| No time limits | check: none found in the program |
-| Separate volume for music, effects, her voice and the room; switches for flashing light and shaking picture | they exist in the options page, check in the final build |
+| About 16,000 English words | counted, will change a little |
+| The first week fits into one evening | estimated from the texts: 55 to 80 minutes. Do not write "two hours", nothing supports that. A number may follow when people who have never played have been timed |
+| You draw her mouth on night 3 and she keeps it on until she leaves | seen in the game on 26 December |
+| One light the first time you lose, more later | the table of nights: 1 on the first night, up to 2 on the second, up to 3 from the third on. Plus 1 for each time the Blackout comes back to you |
+| She remembers on which side you keep it | she writes it into her notebook: left, middle, right, lifted |
+| Album with hints, second week, Insomnia, evening messages, lamp shop | in the texts and in the program, partly still being put together |
+| No time limits | none found in the program |
+| Separate volume for music, effects, her voice and the room; switches for flashing light and shaking picture | seen on the options page |
 
 ---
 
@@ -48,7 +50,7 @@ Neither may go on a capsule picture. Valve allows only the art and the name ther
 > Safe to stream: no nudity, no licensed songs, no timer while you read chat. Lumi keeps her dress on. So does the lamp.
 
 Answers if somebody asks:
-- **Where do I put my camera?** Top right. Only a small "skip" button sits there, and only while somebody talks. Top left holds the menu and, from night 3, the house rules. Bottom left is the notebook, bottom right the button for giving her a light. In the evening your dust and your tricks are counted top right: move the camera for that minute or make it small. (check in the final build)
+- **Where do I put my camera?** Top right. Only a small "skip" button sits there, and only while somebody talks. Top left holds the menu and, from night 3, the house rules. Bottom left is the notebook, bottom right the button for giving her a light, and your tricks. In the evening your dust and your tricks are counted top right: move the camera for that minute or make it small.
 - **What will my chat want to do?** Draw her mouth, on the third night. She wears it for the rest of the night, whatever it is. Decide beforehand how you deal with chat's ideas.
 - **Can I earn money with my videos?** Yes. The permission is written down in `../launch/press-kit.en.md`.
 - **For you:** if you ever publish the soundtrack, tell the distributor to switch Content ID off. Otherwise streamers get claims for music we promised is free.
@@ -77,7 +79,7 @@ Edit Store Page > Basic Info > Tags > Tag Wizard. The first five describe the ga
 | 14 | 2D | True, and a useful filter. |
 | 15 | Atmospheric | One room, seven kinds of light. |
 | 16 | Short | Honest, and it saves refunds. |
-| 17 | Dialogue Heavy | About 16,000 words. |
+| 17 | Dialogue Heavy | About 16,000 words. She does not stop. |
 | 18 | Casual | Rules in four lines. |
 | 19 | Replay Value | Endings, second week, Insomnia. |
 | 20 | Singleplayer | Common, so it stays last. |
@@ -125,9 +127,9 @@ Primary: **Casual**. Also: **Adventure**, **Indie**. The closest neighbour uses 
 Tick only what works in the build you upload. Reviewers test every tick.
 
 - [ ] **Single-player:** yes.
-- [ ] **Steam Achievements:** yes, once all 26 exist in Steamworks with name, text and icon in both languages and one has popped up in a real Steam install. (check)
-- [ ] **Steam Cloud:** only after a save has moved from one computer to another. (check)
-- [ ] **Controller:** "Full" only if the whole game works through Steam without a mouse, quitting included. Works partly: "Partial". Not tested: leave it empty. (check, this is the feature most likely to fail)
+- [ ] **Steam Achievements:** yes, once all 26 exist in Steamworks with name, text and icon in both languages and one has popped up in a real Steam install.
+- [ ] **Steam Cloud:** only after a save has moved from one computer to another.
+- [ ] **Controller:** "Full" only if the whole game works through Steam without a mouse, quitting included. Works partly: "Partial". Not tested: leave it empty. This is the feature most likely to fail.
 - **Family Sharing:** Steam adds it by itself.
 - **Leave empty:** trading cards (new games cannot have them yet), leaderboards, Workshop, Remote Play Together, "captions available" (nobody speaks), HDR, VR.
 
@@ -143,7 +145,7 @@ Tick only what works in the build you upload. Reviewers test every tick.
 - Nobody speaks, so there is nothing to subtitle. Many text games tick "Subtitles" as well. If a reviewer asks for it, tick it.
 - Do **not** tick "Spanish - Spain" in this table. It is a separate entry, and the text says *tú, cobija, refrigerador* and *foco*.
 - The **texts of the page** are another matter: paste the Spanish ones under "Spanish - Latin America" and again under "Spanish - Spain". In November 2026 about 4.7% of Steam users had the Spanish of Spain, 0.9% the Latin American one, and many of the first group live in Latin America.
-- For the same reason the game itself has to start in Spanish for both settings. It does in the desktop version of 26 December (Steam calls them `latam` and `spanish`). (check)
+- For the same reason the game itself has to start in Spanish for both settings. It does in the desktop version of 26 December (Steam calls them `latam` and `spanish`).
 - For each new language: a row here, both big texts, the pictures with words, and all 26 achievements. An unfinished language stays off the list.
 
 ---
@@ -158,15 +160,17 @@ Yes, after a look at the final build:
 - Mouse Only Option
 - Keyboard Only Option (when you have to draw, ready-made mouths can be picked with the keys)
 
-Maybe: Color Alternatives. ACTING and REAL are words, not only colours. Check the coloured bulbs and the cards with a colour-blind filter first.
+Maybe:
+- Color Alternatives. ACTING and REAL are words, not only colours. Look at the coloured bulbs and the cards through a colour-blind filter first.
+- Touch Only Option, after a whole night on a touch screen.
 
-No: Adjustable Difficulty, Save Anytime (the game saves by itself at fixed points), Adjustable Text Size, Narrated Menus, Captions, Playable without Vision.
+No: Adjustable Difficulty, Save Anytime (Valve means saving by hand at any point; ours saves by itself after every hand), Adjustable Text Size, Narrated Game Menus, Captions, Playable without Vision.
 
 ---
 
 ## 10. The three pictures inside "About this game"
 
-Description tab > Upload Custom Image. 1170 pixels wide, under 5 MB each and 15 MB together, loops at most 12 seconds, no words in them, so that one file serves both languages. The line `[img]{STEAM_APP_IMAGE}/extras/…[/img]` in the text marks the place. That code is known from other pages and not described in Valve's documents: if the preview shows it as text, delete the line and insert the uploaded picture there with the button.
+Description tab > Upload Custom Image. 1170 pixels wide, under 5 MB each and 15 MB together, loops at most 12 seconds, no words in them, so that one file serves both languages. The line `[img]{STEAM_APP_IMAGE}/extras/…[/img]` in the text marks the place. That code is known from other pages and not described in Valve's documents: if the preview shows it as text, delete the line and insert the uploaded picture there with the button. If you upload a loop instead of a still, its name ends differently (`.gif`, `.webm`, `.mp4`): change the ending in both texts too.
 
 **01_point** (still, or a loop of 6 seconds)
 Your pointer goes along four dark cards. At one of them her antennae shoot up, at another her wings open.

@@ -25,16 +25,20 @@ The demo is a separate app. It gets the same answers and the same text.
 
 If something in this table changes, change the text as well.
 
-## "By hand" is a promise
+## One more sentence, as soon as it is true
 
-The text says that a person chose, edited and tested the results. So before you submit it:
+The text says only what is certain today. Do these four things, then add the sentence below in front of "Nothing is generated":
 
 - [ ] Play the whole first week once in English and once in Spanish.
 - [ ] Note every line, picture and sound that is not good enough, and have it changed or take it out.
 - [ ] Look at every picture at full size once: hands, eyes, wings, letters.
 - [ ] Look for pictures that remind you of a known character. If you find one, it goes out.
 
-When that is done, the sentence is true and nobody can take it from you.
+> That person has played all of it and decided what stays.
+
+> Esa persona lo jugó todo y decidió qué se queda.
+
+Then it is true, and nobody can take it from you.
 
 ## If a person paints the capsule
 
@@ -49,7 +53,7 @@ Add one line at the end:
 Somebody will ask. Answer once, kindly, then let it be. Long threads help nobody.
 
 **"Is this AI?"**
-> Yes, and the page says so: pictures, music, texts and program were made with AI tools. I picked, corrected and tested all of it. If that is a no for you, I understand, and thanks for looking.
+> Yes, and the page says so: pictures, music, texts and program were made with AI tools. I said what it should be, played all of it and decided what stays. If that is a no for you, I understand, and thanks for looking.
 
 **"Why didn't you pay an artist?"**
 > This is a hobby project with a hobby budget. [ONLY IF TRUE: The cover was painted by a person, and they were paid.] The page says how the game was made, so you can decide.

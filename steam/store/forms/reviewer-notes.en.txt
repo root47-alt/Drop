@@ -3,8 +3,8 @@ Notes for the reviewer
 MOTH GIRL BLACKOUT is a single-player comedy card game. A woman with moth wings visits you at night and you play a pair-matching game with her. The stake is light bulbs.
 
 Start: press Play in Steam. No account, no launcher, no internet connection. It opens in full screen, F11 makes it a window. If the picture stays black, start it with --safe-graphics.
-Quit: Esc (or the button top left) > Back to title > Quit. Lumi asks you once to stay; press Quit again. Alt+F4 works at any time. [CHECK]
-Language: Options > Language, on the title screen and in the pause menu. English and Spanish - Latin America. Both are complete. [CHECK]
+Quit: Esc (or the button top left) > Back to title > Quit. Lumi asks you once to stay, and the button changes to "Quit anyway". Press it. Alt+F4 works at any time.
+Language: Options > Language, on the title screen and in the pause menu. English and Spanish - Latin America. Both are complete.
 Input: mouse, touch screen or keyboard. [CONTROLLER: WRITE WHAT YOU DECLARED ON THE PAGE]
 
 First achievement: win any hand on the first night, about five minutes after the start ("That One Didn't Count").

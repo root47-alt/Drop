@@ -58,55 +58,55 @@ Si de todos modos te piden una descripción, pega `mature.en.txt`. La versión e
 
 **Esta lista cuenta escenas y partes de algunos finales.** Para llenar el formulario no hace falta. Si quieres jugar primero la semana, salta a "Clasificación que puedes esperar".
 
-Archivo y línea son del 26 de diciembre de 2026, carpeta `src/content`. Si una línea se movió, busca sus palabras.
+Leído el 26 de diciembre de 2026 en la carpeta `src/content`. Para encontrar una línea, busca sus palabras dentro del archivo.
 
 **Inquietantes**
-- night0.ts:46 · "Dos ojos. No te miran a ti. Miran tu lámpara."
-- night0.ts:52 · "¿HOLA? Te veo respirar."
-- night3.ts:21 y 23 · Le pones el seguro a la ventana. Tres golpes muy educados salen de tu ropero.
-- night4.ts:16 · Título de la noche 4: "Te he estado observando"
-- night4.ts:22 · Baja del techo, despacio y de cabeza.
-- night4.ts:50 · Su informe sobre ti: "1:55. se duerme seis minutos. dice 'hm'. casi le contesto."
-- night4.ts:225 · "RESPIRA. Alguien tiene que hacerlo."
-- night5.ts:115 · Se va la luz. "Afuera, a oscuras, algo cambia de rumbo."
-- endings.ts:157 · En un final despiertas con una boca pintada con labial en la mano.
+- night0.ts · "Dos ojos. No te miran a ti. Miran tu lámpara."
+- night0.ts · "¿HOLA? Te veo respirar."
+- night3.ts · Le pones el seguro a la ventana. Tres golpes muy educados salen de tu ropero.
+- night4.ts · Título de la noche 4: "Te he estado observando"
+- night4.ts · Baja del techo, despacio y de cabeza.
+- night4.ts · Su informe sobre ti: "1:55. se duerme seis minutos. dice 'hm'. casi le contesto."
+- night4.ts · "RESPIRA. Alguien tiene que hacerlo."
+- night5.ts · Se va la luz. "Afuera, a oscuras, algo cambia de rumbo."
+- endings.ts · En un final despiertas con una boca pintada con labial en la mano.
 
 **Peligro, en broma**
-- evenings.ts:242 · Un número desconocido ofrece "Una vitrina. De vidrio. Tamaño dama. Incluye etiqueta." Si la compras, ella se mete solita, lee la etiqueta, se ofende y se va.
-- evenings.ts:312 · El mismo número ofrece "Una lámpara antiinsectos. Silenciosa." Si la compras, ella finge que le da la corriente, entiende para quién era y se va. No le pasa nada.
-- endings.ts:59 a 73 · Te envuelve en seda como si fuera una cobija. "Si aprieta, mueve la cabeza. ¿No se mueve? PERFECTO."
-- endings.ts:95 a 106 · Vendiste todo el polvo de sus alas. Ahora trabaja en una tienda.
-- night3.ts:125 · "Mi último casero ponía naftalina. ¡Y yo le PAGABA!"
-- truths.ts:30 y 31 · Su amistad: "un murciélago. me quiere comer. nunca cancela."
-- truths.ts:47 · A qué le tiene miedo: "a un vaso boca abajo con una postal debajo."
-- items.ts:89 · "Es un regalo o una trampa."
-- insomnia.ts:45 · "Baja las tijeras." Las tijeras también son uno de los dibujos de las cartas.
+- evenings.ts · Un número desconocido ofrece "Una vitrina. De vidrio. Tamaño dama. Incluye etiqueta." Si la compras, ella se mete solita, lee la etiqueta, se ofende y se va.
+- evenings.ts · El mismo número ofrece "Una lámpara antiinsectos. Silenciosa." Si la compras, ella finge que le da la corriente, entiende para quién era y se va. No le pasa nada.
+- endings.ts · Te envuelve en seda como si fuera una cobija. "Si aprieta, mueve la cabeza. ¿No se mueve? PERFECTO."
+- endings.ts · Vendiste todo el polvo de sus alas. Ahora trabaja en una tienda.
+- night3.ts · "Mi último casero ponía naftalina. ¡Y yo le PAGABA!"
+- truths.ts · Su amistad: "un murciélago. me quiere comer. nunca cancela."
+- truths.ts · A qué le tiene miedo: "a un vaso boca abajo con una postal debajo."
+- items.ts · "Es un regalo o una trampa."
+- insomnia.ts · "Baja las tijeras." Las tijeras también son uno de los dibujos de las cartas.
 
 **Coqueteo**
-- night1.ts:89 · "Bueno, quédate con tus luces. Ya LAMÍ dos."
-- night1.ts:94 · "El beso se queda en el vidrio." (de un foco)
-- night2.ts:82 · Sobre la luna: "Mírale la PIEL. No. NO la mires."
-- night2.ts:190 · "Ya tocaste esa carta tres veces. Invítala a CENAR."
-- night3.ts:52 · Le dibujas una sonrisa en la cara con su labial.
-- night3.ts:139 · "¿Bueno como un abrazo o bueno como un DESCUENTO?"
-- night3.ts:267 · "Ven acá, PRECIOSA. Tú no, lamparita." (al foco)
-- night4.ts:252 · Sus apuntes: "Respira raro cuando me acerco."
-- night6.ts:332 · "¿Para cuándo la BODA? ¡Les regalo una TOSTADORA!"
+- night1.ts · "Bueno, quédate con tus luces. Ya LAMÍ dos."
+- night1.ts · "El beso se queda en el vidrio." (de un foco)
+- night2.ts · Sobre la luna: "Mírale la PIEL. No. NO la mires."
+- night2.ts · "Ya tocaste esa carta tres veces. Invítala a CENAR."
+- night3.ts · Le dibujas una sonrisa en la cara con su labial.
+- night3.ts · "¿Bueno como un abrazo o bueno como un DESCUENTO?"
+- night3.ts · "Ven acá, PRECIOSA. Tú no, lamparita." (al foco)
+- night4.ts · Sus apuntes: "Respira raro cuando me acerco."
+- night6.ts · "¿Para cuándo la BODA? ¡Les regalo una TOSTADORA!"
 
 **Cosas que se lleva**
-- night1.ts:19 y 20 · Las lucecitas del balcón de tu vecino. "Robar es cuando NO dejas una hoja de árbol."
-- night1.ts:104 · Se lleva una cuchara y tu recibo de la luz.
-- night2.ts:102 · Media cortina, también del vecino.
+- night1.ts · Las lucecitas del balcón de tu vecino. "Robar es cuando NO dejas una hoja de árbol."
+- night1.ts · Se lleva una cuchara y tu recibo de la luz.
+- night2.ts · Media cortina, también del vecino.
 
 **Lo que está en juego**
-- strings.ts:25 y 56 (carpeta `src/ui`) · "¿DOS LUCES?" Un foco más en juego, dos premios.
-- night1.ts:131 · "Esta es mi cara de póker. Necesita DOS cartas."
-- night6.ts:223 · "cartas. sin apuestas."
+- strings.ts (carpeta `src/ui`) · "¿DOS LUCES?" Un foco más en juego, dos premios.
+- night1.ts · "Esta es mi cara de póker. Necesita DOS cartas."
+- night6.ts · "cartas. sin apuestas."
 - strings_menu.ts (carpeta `src/ui`), un saludo en la pantalla del título · "VOLVISTE. Hice una apuesta con el reloj."
-- insomnia.ts:55 · "Lanza una moneda."
+- insomnia.ts · "Lanza una moneda."
 
 **Solo para quien revisa, porque cuenta parte de la historia**
-- night6.ts:237 · Una página de una guía de polillas dice cuánto viven algunas polillas. En el juego nadie se muere, y ningún final está escrito como una muerte.
+- night6.ts · Una página de una guía de polillas dice cuánto viven algunas polillas. En el juego nadie se muere, y ningún final está escrito como una muerte.
 
 ---
 
@@ -118,9 +118,9 @@ Con la encuesta, Steam calcula tres clasificaciones: Brasil, Alemania, Indonesia
 |---|---|---|
 | Brasil | L a 10, como mucho 12 | Balatro L, Burn With Me 10, Coffee Talk 12, Drunken Goddess Reflux 12 |
 | Alemania | 6 a 12 | Balatro 0, Burn With Me 12, Coffee Talk 12, Drunken Goddess Reflux 16 |
-| Indonesia | 3+ a 13+ | los escalones son 3, 7, 13, 15, 18 |
+| Indonesia | difícil de decir, de 3+ a 18 | Demon Bluff, un juego de cartas con demonios, sacó 18 aquí, pero 10 en Brasil y 6 en Alemania |
 
-Los vecinos salen más altos por el alcohol, las groserías y la sangre. Aquí no hay nada de eso. Si el resultado sale mucho más alto que esta tabla, lo más probable es que una respuesta se haya entendido mal: escríbele al soporte de Steam con este archivo.
+Casi todos los vecinos salen más altos por el alcohol, las groserías y la sangre. Aquí no hay nada de eso. Si Brasil o Alemania salen mucho más altos que esta tabla, lo más probable es que una respuesta se haya entendido mal: repasa el formulario y después escríbele al soporte de Steam con este archivo. Un número alto solo en Indonesia no es para alarmarse.
 
 Nunca escribas a mano una clasificación alemana USK. Valve solo acepta la que viene de un examen directo de la USK; las de otras tiendas no cuentan.
 
