@@ -54,6 +54,8 @@ If a reviewer still wants a description, paste `mature.en.txt`.
 
 ## Every line a careful reader might ask about
 
+**This list gives away scenes and parts of some endings.** You do not need it for the form. If you want to play the week first, jump to "Ratings to expect".
+
 File and line are from 26 December 2026, folder `src/content`. If a line has moved, search for its words.
 
 **Uneasy**

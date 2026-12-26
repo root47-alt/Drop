@@ -56,6 +56,8 @@ Si de todos modos te piden una descripción, pega `mature.en.txt`. La versión e
 
 ## Todas las líneas por las que podrían preguntar
 
+**Esta lista cuenta escenas y partes de algunos finales.** Para llenar el formulario no hace falta. Si quieres jugar primero la semana, salta a "Clasificación que puedes esperar".
+
 Archivo y línea son del 26 de diciembre de 2026, carpeta `src/content`. Si una línea se movió, busca sus palabras.
 
 **Inquietantes**
