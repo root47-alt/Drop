@@ -14,6 +14,8 @@ export const MID = { x: 566, y: 430 };
 const NECK = { x: 566, y: 520 };
 const ANT_ROOT = [{ x: 474, y: 168 }, { x: 664, y: 162 }] as const;
 const WING_ROOT = [{ x: 420, y: 470 }, { x: 722, y: 462 }] as const;
+/** Seen from behind they grow out of the middle of her back, over her hair. */
+const BACK_ROOT = [{ x: 528, y: 600 }, { x: 604, y: 598 }] as const;
 
 const ANTS: Record<Ant, [aL: number, bL: number, aR: number, bR: number]> = {
   // base angle from straight up (outward is positive), then how much it bends on the way to the tip
@@ -145,18 +147,19 @@ export class Lumi {
     if (this.showNow < 0.01) return; const g = this.g, m = this.matrix(cam), R = this.rig, T = this.tex; this.face(); const o = { x: 0, y: 0 };
     const flap = this.flap > 0 ? Math.sin(this.t * 34) * 0.3 * clamp(this.flap * 3) : 0, idle = this.still ? 0 : Math.sin(this.t * 0.9) * 0.025;
     const wi = clamp(Math.round(this.wear), 0, T.wing.length - 1), wp = R.wing[wi], wt = T.wing[wi];
-    for (const k of [0, 1] as const) {
-      const root = WING_ROOT[k], dir = k ? 1 : -1, open = clamp(this.wing[0].x + flap + idle, 0.12, 1.15), tilt = this.wing[1].x + flap * 0.25, mesh = this.wingMesh[k], ct = Math.cos(tilt), st = Math.sin(tilt); this.warp(root.x, root.y, o); const ox = o.x, oy = o.y;
+    const turned = this.body === 'turn', wings = (): void => { for (const k of [0, 1] as const) {
+      const root = turned ? BACK_ROOT[k] : WING_ROOT[k], dir = k ? 1 : -1, open = clamp(this.wing[0].x + flap + idle, 0.12, 1.15), tilt = this.wing[1].x + flap * 0.25, mesh = this.wingMesh[k], ct = Math.cos(tilt), st = Math.sin(tilt); this.warp(root.x, root.y, o); const ox = o.x, oy = o.y;
       mesh.deform((u, v, q) => { const lx = wp.x + u * wp.w - (wp.px ?? 0), ly = wp.y + v * wp.h - (wp.py ?? 0); const far = clamp(lx / wp.w); const X = lx * open, Y = ly * (1 + (1 - open) * 0.05) + (1 - open) * far * -30 + Math.sin(this.t * 1.2 + far * 2) * far * 3; q.x = ox + dir * (X * ct - Y * st); q.y = oy + X * st + Y * ct; });
       g.mesh(wt, mesh, m, this.look(this.hot.wings, 0.8));
-    }
+    } };
+    if (!turned) wings();
     const ap = R.ant, len = ap.h * 0.78, wide = ap.w;
     for (const k of [0, 1] as const) {
       const root = ANT_ROOT[k], dir = k ? 1 : -1, a = this.ant[k * 2].x + (this.still ? 0 : Math.sin(this.t * 1.1 + k * 1.7) * 0.03), b = this.ant[k * 2 + 1].x, mesh = this.antMesh[k]; this.warp(root.x, root.y, o); const ox = o.x, oy = o.y, tw = this.hr.x;
       mesh.deform((u, v, q) => { const t = 1 - v; let x = 0, y = 0; const n = 6; for (let i = 0; i < n; i++) { const p = a + b * (((i + 0.5) / n) * t) ** 1.15; x += (Math.sin(p) * t * len) / n; y -= (Math.cos(p) * t * len) / n; } const p = a + b * t ** 1.15, off = (u - (ap.px ?? wide / 2) / wide) * wide; const X = dir * (x + Math.cos(p) * off), Y = y + Math.sin(p) * off; q.x = ox + X * Math.cos(tw) - Y * Math.sin(tw); q.y = oy + X * Math.sin(tw) + Y * Math.cos(tw); });
       g.mesh(T.ant, mesh, m, this.look(this.hot.antennae, 0.7));
     }
-    if (this.body === 'turn') { this.piece(T.back, R.back, m); return; }
+    if (turned) { this.piece(T.back, R.back, m); wings(); return; }
     if (this.handsK < 1) this.piece(...this.torso(this.handsWas), m); this.piece(...this.torso(this.handsNow), m, this.handsK);
     this.faceMesh.deform((x, y, q) => this.warp(FACE_BOX.x + x, FACE_BOX.y + y, q)); const d = 1 - this.light.lit;
     g.mesh(this.faceTex, this.faceMesh, m, { alpha: this.showNow, tint: d > 0.75 ? [1.25, 1.1, 1.25] : (this.light.tint.map((v) => lerp(v, 1, 0.4) * 0.92) as RGB), glow: [this.hot.eyes * 0.12, 0, this.hot.eyes * 0.06] });
