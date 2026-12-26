@@ -9,7 +9,7 @@ await p.goto(`${process.env.BASE ?? 'http://127.0.0.1:5173'}/${q}`, { waitUntil:
 const at = (x, y) => p.evaluate(([x, y]) => { const s = window.game.stage, r = s.root.getBoundingClientRect(); void r; const e = s.canvas.getBoundingClientRect(); return s.turned ? [e.right - (y / 1080) * e.width, e.top + (x / 1920) * e.height] : [e.left + (x / 1920) * e.width, e.top + (y / 1080) * e.height]; }, [x, y]);
 const press = async (x, y, ms = 40) => { const [X, Y] = await at(x, y); if (touch) { await p.touchscreen.tap(X, Y); } else { await p.mouse.move(X, Y); await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up(); } };
 for (const s of steps) {
-  const [k, ...r] = s.split(':'), v = r.join(':'); if (/^\d+$/.test(s)) await p.waitForTimeout(+s); else if (k === 'waitfor') await p.waitForFunction(v || 'window.__there', null, { timeout: 60000, polling: 30 }).catch(() => console.log('never came', v));
+  const [k, ...r] = s.split(':'), v = r.join(':'); if (/^\d+$/.test(s)) await p.waitForTimeout(+s); else if (k === 'waitfor') await p.waitForFunction(v || 'window.__there', null, { timeout: +(process.env.WAIT ?? 60000), polling: 30 }).catch(() => console.log('never came', v));
   else if (k === 'tap') await press(...v.split(',').map(Number)); else if (k === 'move') { const [X, Y] = await at(...v.split(',').map(Number)); await p.mouse.move(X, Y); }
   else if (k === 'hold') { const [x, y, ms] = v.split(',').map(Number); await press(x, y, ms); } else if (k === 'key') await p.keyboard.press(v);
   else if (k === 'next') for (let i = 0; i < +v; i++) { await press(960, 160); await p.waitForTimeout(160); }

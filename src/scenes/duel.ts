@@ -123,10 +123,10 @@ export class Duel {
   async takeCard(id: number, free: boolean): Promise<void> {
     const { g, r } = this, w = g.world, L = w.lumi, prev = this.s, v = w.cards.get(id)!; this.tok++; this.draws += free ? 0 : 1; if (!free) { this.belief = observe(this.belief, prev, id); g.ui.hush('paper'); }
     const sure = !free && this.o.quiet && prev.voices!.some((x) => x.card === id) && (this.visited.get(id) ?? 0) > 0; const x = take(prev, id); this.s = x.state; const [px, py] = w.cardPos(id); v.zone = 'fly'; v.z = 50; v.jump(px, py, v.r.x, v.s.x); v.marks = []; v.bow = false; w.hers.splice(w.hers.indexOf(id), 1); w.selected = -1; this.sel = -1; w.layout(); L.still = false; for (const p of ['eyes', 'antennae', 'wings', 'mouth'] as const) L.hot[p] = 0; L.blush = 0;
-    g.snd.sfx('card_take'); v.to(960, 640, 0, free ? 1.05 : 1.35); L.gaze = { x: 0, y: 0.8 }; await g.wait(free ? 170 : 330); v.flip.to = 1; g.snd.sfx('card_flip'); await g.wait(free ? 170 : x.blackout ? 210 : 330);
+    g.snd.sfx('card_take'); v.to(960, free ? 760 : 700, 0, free ? 1 : 1.25); L.gaze = { x: 0, y: 0.8 }; /* her eyes stay in sight above the card */ await g.wait(free ? 170 : 330); v.flip.to = 1; g.snd.sfx('card_flip'); await g.wait(free ? 170 : x.blackout ? 210 : 330);
     if (x.blackout) await this.gotIt(v.id, !!x.pair);
     else {
-      if (!free) { this.hud.write(this.belief, prev, this.o.old); if (x.called.length) await this.called(); else if (!this.ritual || !this.s.over) this.dodge(); if (x.bow) { r.dust++; g.ui.toast(S.plusDust, { n: 1 }); g.snd.sfx('dust'); } }
+      if (!free) { this.hud.write(this.belief, prev, this.o.old); v.to(960, 850, -0.03, 0.96); if (x.called.length) await this.called(); else if (!this.ritual || !this.s.over) this.dodge(); if (x.bow) { r.dust++; g.ui.toast(S.plusDust, { n: 1 }); g.snd.sfx('dust'); } }
       await this.pair(id, x.pair!.id, 'you', free);
     }
     if (x.pair && x.blackout) await this.pair(id, x.pair.id, 'you', false); if (!free) { w.unmark(); this.hud.talk([]); } this.before = x.blackout && !x.pair ? prev : null; if (sure && x.blackout) this.noticed = true; if (this.ritual && !this.s.over) this.setRitual(false);
@@ -139,13 +139,13 @@ export class Duel {
   /** The Blackout reaches you. */
   private async gotIt(id: number, united: boolean): Promise<void> {
     const { g } = this, w = g.world, L = w.lumi, post = g.gfx.post, v = w.cards.get(id)!; if (united) { g.snd.sfx('blackout_give'); return; } vibrate([30, 40, 60]); g.snd.sfx('blackout_take'); g.snd.muffle(1, 0.05); w.flicker(0.5); w.shake(0.55); v.s.kick(6);
-    if (g.data.settings.flash) void g.dir.tween(650, (k) => { post.aberration = 1.6 * (1 - k); post.exposure = 0.55 + 0.45 * k; }, outCubic); L.jump(1.1); this.say('youTook', 2.4); if (!this.barks.youTook?.length) pose(g, { eyes: 'happy', ant: 'up', wings: 'open' }); await g.wait(760); g.snd.muffle(0, 0.6);
+    if (g.data.settings.flash) void g.dir.tween(650, (k) => { post.aberration = 1.6 * (1 - k); post.exposure = 0.55 + 0.45 * k; }, outCubic); L.jump(1.1); await g.wait(260); v.to(960, 850, 0.03, 1); this.say('youTook', 2.4); if (!this.barks.youTook?.length) pose(g, { eyes: 'happy', ant: 'up', wings: 'open' }); await g.wait(620); g.snd.muffle(0, 0.6);
     if (this.o.practice && this.g.first('t.tookIt')) { await g.ui.line('paper', TEACH.tookIt); await g.ui.line('paper', TEACH.notOver); g.ui.hush('paper'); }
     w.you.splice(this.s.you.findIndex((c) => c.id === id), 0, id); w.layout(); g.snd.sfx('card_place'); if (!this.o.practice && this.s.cfg.baseStake && this.s.came > 1) { g.snd.sfx('bulb_kiss', { vol: 0.5, delay: 200 }); this.stakes(); this.teach('heavy'); } else this.stakes(); await g.wait(340);
   }
   /** Two equal cards meet and leave the table. */
   private async pair(a: number, b: number, who: 'you' | 'lumi', free: boolean): Promise<void> {
-    const { g } = this, w = g.world, va = w.cards.get(a)!, vb = w.cards.get(b)!; const out = who === 'you' ? w.you : w.hers; const i = out.indexOf(b); if (i >= 0) { const [x, y] = w.cardPos(b); out.splice(i, 1); vb.jump(x, y, vb.r.x, vb.s.x); } vb.zone = 'fly'; vb.z = 49; vb.marks = []; vb.hot = 0; va.hot = 0; vb.flip.to = 1; va.flip.to = 1; w.layout(); const y = who === 'you' ? 700 : 600, s = free ? 0.95 : 1.15; va.to(960 - 78 * s, y, -0.07, s); vb.to(960 + 78 * s, y + 6, 0.08, s);
+    const { g } = this, w = g.world, va = w.cards.get(a)!, vb = w.cards.get(b)!; const out = who === 'you' ? w.you : w.hers; const i = out.indexOf(b); if (i >= 0) { const [x, y] = w.cardPos(b); out.splice(i, 1); vb.jump(x, y, vb.r.x, vb.s.x); } vb.zone = 'fly'; vb.z = 49; vb.marks = []; vb.hot = 0; va.hot = 0; vb.flip.to = 1; va.flip.to = 1; w.layout(); const y = who === 'you' ? 808 : 772, s = free ? 0.86 : 1; /* below her chin: her face is the news */ va.to(960 - 78 * s, y, -0.07, s); vb.to(960 + 78 * s, y + 6, 0.08, s);
     await g.wait(free ? 210 : 300); g.snd.sfx('card_pair', { vol: free ? 0.55 : 0.9 }); va.s.kick(3); vb.s.kick(3); w.burst('star', 960, y - 30, free ? 5 : 12, [1, 1, 1], { v: 340 }); await g.wait(free ? 150 : 420); const k = who === 'you' ? this.s.pairsYou.length / 2 : this.s.pairsLumi.length / 2, bx = who === 'you' ? 498 : 1420, by = who === 'you' ? 936 - k * 5 : 884 - k * 4; va.to(bx - 10, by, -0.12 + k * 0.05, 0.3); vb.to(bx + 12, by - 4, 0.1 - k * 0.03, 0.3); va.z = -20 + k; vb.z = -19 + k; await g.wait(free ? 60 : 160); va.zone = vb.zone = 'pile'; const inv = 1; void inv;
   }
 
@@ -217,10 +217,10 @@ export class Duel {
     const x = trusting(this.s, asked, yes); this.s = x.state; if (x.id !== asked) await this.hover(x.id); void w; return x.id;
   }
   private async goBack(): Promise<void> {
-    const { g } = this, w = g.world, odd = this.s.you.find((c) => c.sym === 'blackout')!.id; this.s = takeback(this.before!); this.before = null; w.finger = null; const v = w.cards.get(odd)!; const i = w.you.indexOf(odd); w.you.splice(i, 1); v.zone = 'fly'; v.z = 50; v.flip.to = 0; v.to(960, 640, 0, 1); pose(g, { eyes: 'cross', mouth: this.cfg.mouth === 'none' ? 'none' : 'pout', ant: 'flat', wings: 'fold' }); g.snd.sfx('card_shuffle'); await g.wait(420); w.hers.length = 0; w.hers.push(...this.s.lumi.map((c) => c.id)); w.layout(); this.stakes(); await g.wait(480); if (this.ritual) this.setRitual(false);
+    const { g } = this, w = g.world, odd = this.s.you.find((c) => c.sym === 'blackout')!.id; this.s = takeback(this.before!); this.before = null; w.finger = null; const v = w.cards.get(odd)!; const i = w.you.indexOf(odd); w.you.splice(i, 1); v.zone = 'fly'; v.z = 50; v.flip.to = 0; v.to(960, 720, 0, 1); pose(g, { eyes: 'cross', mouth: this.cfg.mouth === 'none' ? 'none' : 'pout', ant: 'flat', wings: 'fold' }); g.snd.sfx('card_shuffle'); await g.wait(420); w.hers.length = 0; w.hers.push(...this.s.lumi.map((c) => c.id)); w.layout(); this.stakes(); await g.wait(480); if (this.ritual) this.setRitual(false);
   }
   async giveCard(id: number, cues: Cue[], free: boolean): Promise<void> {
-    const { g, r } = this, w = g.world, L = w.lumi, prevLast = this.s.you.length === 2; const x = give(this.s, id, r.reader, cues); this.s = x.state; r.reader = x.reader; const v = w.cards.get(id)!; this.before = null; w.finger = null; const i = w.you.indexOf(id); w.you.splice(i, 1); w.liftedYou = -1; w.hoverYou = -1; v.zone = 'fly'; v.z = 50; v.hot = 0; w.layout(); g.snd.sfx('card_take', { rate: 1.08 }); v.to(960, 610, 0.03, free ? 0.95 : 1.15); if (!free) { L.gaze = { x: 0, y: 0.5 }; L.eyes('wide'); }
+    const { g, r } = this, w = g.world, L = w.lumi, prevLast = this.s.you.length === 2; const x = give(this.s, id, r.reader, cues); this.s = x.state; r.reader = x.reader; const v = w.cards.get(id)!; this.before = null; w.finger = null; const i = w.you.indexOf(id); w.you.splice(i, 1); w.liftedYou = -1; w.hoverYou = -1; v.zone = 'fly'; v.z = 50; v.hot = 0; w.layout(); g.snd.sfx('card_take', { rate: 1.08 }); v.to(960, free ? 740 : 712, 0.03, free ? 0.9 : 1); if (!free) { L.gaze = { x: 0, y: 0.5 }; L.eyes('wide'); }
     await g.wait(free ? 190 : prevLast ? 620 : 380);
     if (x.blackout && !x.pair) { v.flip.to = 0; g.snd.sfx('blackout_give'); vibrate(16); w.shake(0.2); pose(g, { eyes: 'wide', ant: 'droop', wings: 'droop' }); L.jump(-0.5); await g.wait(240); this.say('sheTook', 2); w.hers.splice(this.s.lumi.findIndex((c) => c.id === id), 0, id); w.layout(); g.snd.sfx('card_place'); await g.wait(420); }
     else { if (!free && !this.s.over) this.say('sheDodged'); await this.pair(id, x.pair!.id, 'lumi', free); }
@@ -233,7 +233,7 @@ export class Duel {
   }
   async close(): Promise<void> {
     const { g } = this, w = g.world; const o = this.s.over!; if (this.ritual) this.setRitual(false); this.hud.talk([]); this.hud.canFeed(false); this.hud.canTake(false); this.hud.hint(''); w.finger = null; g.ui.hush('paper');
-    const left = [...this.s.lumi, ...this.s.you].find((c) => c.sym === 'blackout'); if (left && this.s.lumi.includes(left)) { const v = w.cards.get(left.id)!; const [x, y] = w.cardPos(left.id); w.hers.splice(w.hers.indexOf(left.id), 1); v.zone = 'fly'; v.jump(x, y, 0, v.s.x); v.to(960, 600, 0, 1.2); v.flip.to = 1; g.snd.sfx('card_flip'); await g.wait(420); }
+    const left = [...this.s.lumi, ...this.s.you].find((c) => c.sym === 'blackout'); if (left && this.s.lumi.includes(left)) { const v = w.cards.get(left.id)!; const [x, y] = w.cardPos(left.id); w.hers.splice(w.hers.indexOf(left.id), 1); v.zone = 'fly'; v.jump(x, y, 0, v.s.x); v.to(960, 780, 0, 1.08); v.flip.to = 1; g.snd.sfx('card_flip'); await g.wait(420); }
     if (o.winner === 'you') { g.snd.sfx('win'); g.ui.shout(S.win); w.burst('star', 960, 420, 26, [1, 1, 1], { v: 520 }); pose(g, { eyes: 'cross', ant: 'flat', wings: 'fold', ...(this.s.cfg.mouth === 'none' ? {} : { mouth: 'pout' as const }) }); }
     else if (o.winner === 'lumi') { g.snd.sfx('lose'); g.ui.shout(S.lose, 'cold'); pose(g, { eyes: 'happy', ant: 'up', wings: 'open', ...(this.s.cfg.mouth === 'none' ? {} : { mouth: 'laugh' as const }) }); w.lumi.jump(1); } else { g.snd.sfx('reveal'); g.ui.shout(S.nobody, 'small'); }
     await g.wait(1150);
