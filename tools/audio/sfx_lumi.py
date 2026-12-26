@@ -151,3 +151,30 @@ def dust(v, r):
     if v == 3:
         m.add(finger(r, .06), .002, -20)
     return near(m.out, -15)
+
+@fx('award', peak=-9, loud=-22, firm=0, floor=-54, fout=.08)
+def award(v, r):
+    """An achievement. The bell on her bow taps twice, she breathes some dust at it, and two glass notes stop one step before home."""
+    m = Mix(1.75, 2)
+    m.add(bell(r, BELL, .55, ((0, .6), (.118, 1.0), (.176, .28)), 1.0, .8), 0, 1, -.05)
+    for t, nte, g, p in ((.002, 76, -14, -.18), (.120, 83, -12, .18)):                                  # E, B
+        for c, h in ((0, 0), (4, -6)):
+            m.add(musicbox(hz(nte) * 2 ** (c / 1200), 1.25, 1, r, soft=.85), t, g + h, p)
+        m.add(musicbox(hz(nte - 12), 1.1, 1, r, soft=.95), t, g - 7, p * .3)
+    at, d = .20, .62                                           # fff
+    n = N(d)
+    e = pulse(n, .13, .13, d - .13, 1.5)
+    x = colour(n, r, [(180, -20), (450, -7), (1000, -1), (2200, 0), (4200, -5), (8000, -13), (13000, -26)])
+    for pan in (-.5, .5):
+        y = svf(x if pan < 0 else np.roll(x, 611), 900 + 2600 * e, .8, 'band') + .22 * x
+        m.add(norm(y * e * np.maximum(1 + .22 * drift(n, r, 40, 1), .1)), at, -20, pan)
+    scale = np.array([88, 91, 95, 98, 100, 103, 107, 110])                                             # and what flies up catches the light
+    for i in range(34):
+        u = float(np.clip(r.beta(1.4, 2.3), 0, 1))
+        k = int(np.clip(1.2 + 6.2 * u + r.normal(0, 1.2), 0, 7))
+        f = hz(scale[k]) * 2 ** (r.normal(0, 18) / 1200)
+        dd = r.uniform(.05, .18)
+        q = N(dd * 1.4)
+        g = modes(q, [f, f * 2.32], [dd, dd * .5], [1, .22]) * np.clip(T(q) / .0006, 0, 1)
+        m.add(fades(g, .0003, .006), at + .03 + u * .95, -21 - 6 * u - r.exponential(3.5), (.15 + .75 * u) * r.choice([-1, 1]))
+    return near(m.out, -15)

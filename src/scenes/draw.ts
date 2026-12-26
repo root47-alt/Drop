@@ -1,5 +1,5 @@
 import { h } from '../engine/dom.ts';
-import { clamp, damp } from '../engine/ease.ts';
+import { clamp } from '../engine/ease.ts';
 import { apply, invert } from '../engine/gfx.ts';
 import type { Pt } from '../engine/stage.ts';
 import type { Game } from '../game.ts';
@@ -24,7 +24,7 @@ const LIPSTICK = 420;
 export async function drawMouth(g: Game): Promise<void> {
   const r = g.run!, w = g.world, L = w.lumi; g.ui.hush(); L.sit('sit'); L.pose({ mouth: 'none', eyes: 'calm', ant: 'calm', wings: 'calm' }); L.drawn = null; L.smear = 0; L.mouthAlpha = 1; L.gaze = { x: 0, y: 0.35 };
   const strokes: Drawn = []; let left = LIPSTICK, cur: [number, number, number][] | null = null, preset = -1, last: Pt = { x: 0, y: 0 }, done!: () => void; const ready = new Promise<void>((ok) => { done = ok; });
-  const zoom = () => { const [x, y] = L.at(w.lumiCam, 566, 458); void x; void y; w.look(6, -26, 3.1); }; zoom(); L.still = true; L.breathe = 0.2; g.snd.sfx('lipstick'); await g.wait(900);
+  w.look(6, -26, 3.1); L.still = true; L.breathe = 0.2; g.snd.sfx('lipstick'); await g.wait(900);
   const show = () => { L.drawn = strokes.length ? strokes : null; L.mouth(strokes.length ? 'smile' : 'none'); L.redraw(); ok.classList.toggle('off', !strokes.length); bar.style.width = `${clamp(left / LIPSTICK) * 100}%`; };
   const face = (p: Pt): [number, number] => { const o = { x: 0, y: 0 }; const m = invert(L.matrix(w.lumiCam)); const q = apply(m, p.x, p.y); L.warp(q[0], q[1], o); return [q[0] * 2 - o.x, q[1] * 2 - o.y]; };
   const wipe = () => { strokes.length = 0; left = LIPSTICK; preset = -1; g.snd.sfx('card_place', { rate: 0.7 }); L.shut(); show(); }; const finish = () => { if (!strokes.length) return; g.snd.sfx('ui_ok'); done(); };
@@ -53,4 +53,3 @@ export function letters(g: Game): Promise<string> {
     const off = g.listen({ key: (k) => { if (k === 'ok') { keys[r][c].click(); return true; } if (k === 'back') { del(); return true; } if (k === 'up' || k === 'down') { const n = clamp(r + (k === 'up' ? -1 : 1), 0, keys.length - 1); c = Math.round((c / Math.max(1, keys[r].length - 1)) * (keys[n].length - 1)); r = n; } else if (k === 'left' || k === 'right') c = clamp(c + (k === 'left' ? -1 : 1), 0, keys[r].length - 1); else return false; g.snd.sfx('ui_move'); mark(); return true; } }); if (g.input.mode === 'keys') mark(); show();
   });
 }
-void damp;

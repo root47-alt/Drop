@@ -80,6 +80,10 @@ b, .loud { font-weight: 400; }
 .keys kbd { display: inline-block; min-width: 44px; padding: 2px 12px; margin: 0 6px; border: 3px solid var(--cream); border-radius: 10px; font: inherit; text-align: center; }
 .choices.side { left: auto; right: 24px; bottom: 214px; width: 640px; padding: 0; gap: 16px; flex-wrap: nowrap; justify-content: flex-end; } .choices.side .choice { min-width: 290px; padding: 26px 20px 28px; font-family: var(--num); font-size: 50px; text-align: center; }
 
+.wall { position: absolute; left: 146px; top: 20px; display: flex; gap: 12px; } .rule { width: 104px; height: 104px; background-size: 100% 100%; position: relative; transition: transform .12s; } .rule:nth-child(odd) { transform: rotate(-4deg); } .rule:hover { transform: scale(1.08); } .rule i { position: absolute; inset: 16px; background: center / contain no-repeat; }
+.tip.atwall { left: 146px; right: auto; top: 136px; bottom: auto; }
+.card .name.small { font-family: var(--body); font-weight: 400; font-size: 48px; margin-top: 26px; color: var(--blush); }
+
 /* ---- after a hand ---- */
 .choices.wide .choice { flex: 1 1 0; max-width: 600px; text-align: center; padding: 22px 34px 26px; }
 .choices.wide .choice .pic { background: center / contain no-repeat; height: 132px; margin: 0 auto 6px; }

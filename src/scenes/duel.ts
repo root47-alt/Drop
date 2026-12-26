@@ -102,7 +102,7 @@ export class Duel {
         key: (k: Key) => {
           if (walking) { if (k === 'left' || k === 'right') this.hud.walk(this.r.tricks, k === 'left' ? -1 : 1); else if (k === 'ok') tryTrick(this.r.tricks[this.hud.trickAt]); else { walking = false; this.hud.leaveTricks(); } return true; }
           if (k === 'left' || k === 'right') { const n = w.hers.length, i = w.hers.indexOf(this.sel); this.select(w.hers[i < 0 ? (k === 'left' ? 0 : n - 1) : clamp(i + (k === 'left' ? -1 : 1), 0, n - 1)]); return true; }
-          if (k === 'ok' || k === 'up') { grab(); return true; } if (k === 'light') { start(nextOut(this.r, 1)[0] ?? -1); return true; } if (k === 'trick') { if (this.r.tricks.length) { walking = true; this.hud.walk(this.r.tricks, 0); } return true; } return false;
+          if (k === 'ok' || k === 'up') { grab(); return true; } if (k === 'light') { start(nextOut(this.r, 1)[0] ?? -1); return true; } if (k === 'trick') { if (this.r.tricks.length) { walking = true; this.hud.walk(this.r.tricks, 0); } return true; } if (k === 'note' && this.r.rules.length) { this.hud.ruleTip(); return true; } return false;
         },
         keyUp: (k) => { if (k === 'light') stop(); },
       });
@@ -131,8 +131,9 @@ export class Duel {
     if (x.pair && x.blackout) await this.pair(id, x.pair.id, 'you', false); if (!free) { w.unmark(); this.hud.talk([]); } this.before = x.blackout && !x.pair ? prev : null; if (sure && x.blackout) this.noticed = true; if (this.ritual && !this.s.over) this.setRitual(false);
   }
   private dodge(): void { if (Math.random() < 0.75 || this.draws === 1) this.say('youDodged'); else pose(this.g, { eyes: 'cross', ant: 'flat', wings: 'fold' }); }
+  /** Only the first bluff you catch in a hand shakes dust loose. */ private caught = false;
   private async called(): Promise<void> {
-    const { g, r } = this, L = g.world.lumi; r.dust++; r.seen.called++; g.tally('called'); g.snd.sfx('called'); g.ui.shout(S.called, 'small'); g.world.burst('star', 960, 420, 14); g.world.dust(8); await g.wait(420); L.eyes('fluster'); L.antennae('twitch'); L.wings('flap'); L.blush = 1; L.jump(0.7); await g.wait(160); this.say('called');
+    const { g, r } = this, L = g.world.lumi, first = !this.caught; this.caught = true; if (first) r.dust++; r.seen.called++; g.tally('called'); g.snd.sfx('called'); g.ui.shout(S.called, 'small'); g.world.burst('star', 960, 420, 14); if (first) { g.world.dust(8); g.ui.toast(S.plusDust, { n: 1 }); } await g.wait(420); L.eyes('fluster'); L.antennae('twitch'); L.wings('flap'); L.blush = 1; L.jump(0.7); await g.wait(160); this.say('called');
   }
   /** The Blackout reaches you. */
   private async gotIt(id: number, united: boolean): Promise<void> {

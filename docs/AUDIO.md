@@ -33,10 +33,11 @@ Two people write to this file: build it with `tools/audio/manifest.py`, which sc
 | `last` | bass, drums, keys, pluck, bells, pad, hum, tension | Night 7. The same material grown up, warm, a little too bright. |
 | `moonrise` | all | Ending 12, about 90 seconds, starts with the hum alone, opens up, **the ninth note lands**. Loops quietly on the last chord. |
 | `knock` | all | Ending 13. Daylight. The hook as a small happy walk, resolved. |
+| `fake` | all | WINNER: false credits in lipstick. A far too cheerful little variety-show version of the hook, 20 to 30 s loop, toy trumpet and claps. It is cut off in the middle of a bar by the game. |
 | `gone` | all | LIGHTS OUT and other odd endings. Bulbs buzzing in the harmony of the hook. |
 
 ## Ambience (loops, 20 to 40 s)
-`room` (fridge hum, a clock, far city), `rain`, `dark` (room without electricity, breath, wood), `candle` (flame, distant thunder rumble), `dawn` (first birds, far traffic), `day` (open window, noon).
+`room` (fridge hum, a clock, far city), `rain`, `dark` (room without electricity, breath, wood), `candle` (flame, distant thunder rumble), `dawn` (first birds, far traffic), `day` (open window, noon), `evening` (half past six: a tram far away, plates in another flat, somebody else's television through the wall).
 
 ## Effects (number = how many variations)
 Interface: `ui_move` 3, `ui_ok` 2, `ui_back`, `ui_deny`, `ui_open`, `ui_type` 4 (soft tick for text)
@@ -45,7 +46,7 @@ The Blackout: `blackout_take` (a small cold blackout: buzz, drop, silence), `bla
 Bulbs: `bulb_on` 3, `bulb_off` 3, `bulb_squeak` 2 (unscrewing), `bulb_buzz` (1.2 s), `bulb_kiss` 2 (a kiss, a fizz, the filament dies), `bulb_flicker` 2, `plug`, `power_down`, `power_up`
 Lumi: `wing_flap` 3, `wing_open`, `wing_fold`, `ant_twitch` 3 (tiny spring), `bell` 3 (the bell on her bow), `flop` (face on the table), `dust` 3 (shimmer)
 Reading her: `press` 3 (an icon is stamped on a card), `mask` 2 (a paper mask falls), `reveal`, `real`, `acting`
-Results: `win` and `lose` (under 2.5 s, made from the hook), `called` (caught!), `reward`, `trick`, `double`
+Results: `win` and `lose` (under 2.5 s, made from the hook), `called` (caught!), `reward`, `trick`, `double`, `stamp` 2 (rubber stamp on paper, used for ACTING / REAL on the result sheet), `award` (an achievement: the tiny bell and a breath of dust), `poster` (a sheet of paper unrolls and is pinned to the wall), `cord` 2 (the pull cord of a lamp: a bead chain, a click)
 World: `tap` 3 (fingernail on glass), `knock` 2, `door`, `window_open`, `window_close`, `thud`, `crash`, `fridge`, `thunder` 3, `page` 3, `pencil` 3, `lipstick`, `draw` (0.8 s of lipstick on skin or paper), `match`, `blow`, `toast`, `wind`, `scratch`
 Phone: `phone_buzz`, `phone_send`, `phone_get`, `phone_post`, `shop` (door bell of the lamp shop), `pay`
 Tricks: `t_flashlight`, `t_photo`, `t_sugar`, `t_takeback`, `t_sweater`, `t_letter`

@@ -12,6 +12,7 @@ import { load, save } from './engine/store.ts';
 import { lights, type Drawn, type Run } from './game/run.ts';
 import type { Robot } from './scenes/duel.ts';
 import { World } from './scenes/world.ts';
+import type { Nav } from './ui/nav.ts';
 import { Ui } from './ui/ui.ts';
 
 export interface Settings { lang: Lang; master: number; music: number; sfx: number; voice: number; amb: number; /** 0.7 slow, 1 normal, 1.6 fast, 9 at once */ text: number; shake: boolean; flash: boolean; full: boolean; auto: boolean; /** seconds a bulb must be held; 0 = a click is enough */ hold: number }
@@ -31,7 +32,7 @@ export class Game {
   private tense = false; /** What the game is waiting for, for the test tools: 'draw', 'offer', 'lights'. */ spot = '';
   /** Runs every frame while set. Scenes use it for things that follow the pointer. */
   readonly ticks = new Set<(dt: number) => void>();
-  private last = 0; paused = false; onUnlock: (id: string) => void = () => {}; private slow = 0;
+  private last = 0; paused = false; /** Open HTML screens, the newest last. */ navs: Nav[] = []; /** The menu key or the corner button. Set by the menu. */ onMenu: () => void = () => {}; onUnlock: (id: string) => void = () => {}; private slow = 0;
 
   async boot(host: HTMLElement, step: (k: number) => void = () => {}): Promise<void> {
     const d = load<SaveData>('save'); if (d?.v === 1) { this.data = { ...fresh(), ...d, settings: { ...fresh().settings, ...d.settings } }; } const lang = this.q.get('lang') as Lang | null; if (lang) this.data.settings.lang = lang; setLang(this.data.settings.lang); document.documentElement.lang = this.data.settings.lang;
@@ -41,10 +42,12 @@ export class Game {
     const lumi = new Lumi(g, rig.rig, rig.tex); this.world = new World(g, cards, { night, noon: noon ?? night, window: glass, table, tableNoon }, lumi); g.onRestore = () => location.reload(); this.apply();
     this.input.onAny = () => { this.snd.unlock(); }; this.ui.onSound = (n) => this.snd.sfx(n, { vol: 0.6 }); let hum = 0;
     this.ui.onChar = (k) => { if (k === 'speech' && ++hum % 3 === 0) this.snd.sfx('ui_type', { vol: 0.35, rate: 1.25, vary: 0.12 }); else if (k === 'writing' && ++hum % 3 === 0) this.snd.sfx('ui_type', { vol: 0.25, rate: 0.8 }); else if (k === 'tell' && ++hum % 4 === 0) this.snd.sfx('ui_type', { vol: 0.16 }); };
-    addEventListener('visibilitychange', () => this.snd.sleep(document.hidden)); this.input.add({ key: (k) => { if (k === 'skip') { this.ui.fast = true; return true; } }, keyUp: (k) => { if (k === 'skip') this.ui.fast = false; } }); if (this.q.has('fast')) { this.ui.speed = 9; this.dir.speed = 4; }
+    addEventListener('visibilitychange', () => this.snd.sleep(document.hidden)); this.input.add({ key: (k) => { if (k === 'skip') { this.ui.fast = true; return true; } if (k === 'menu') { this.onMenu(); return true; } }, keyUp: (k) => { if (k === 'skip') this.ui.fast = false; } }); if (this.q.has('fast')) { this.ui.speed = 9; this.dir.speed = 4; }
     step(1); requestAnimationFrame((t) => { this.last = t; this.loop(t); });
   }
   apply(): void { const s = this.data.settings; setLang(s.lang); document.documentElement.lang = s.lang; for (const k of ['master', 'music', 'sfx', 'voice', 'amb'] as const) this.snd.setVol(k, s[k]); this.ui.speed = this.q.has('fast') ? 9 : s.text; this.ui.auto = s.auto ? 1.1 : 0; if (this.world) this.world.shakeOk = s.shake; }
+  /** Freezes the scene: nothing moves, waits do not run on. Windows over the game (menu, album) use it. */
+  pause(on: boolean): void { this.paused = on; this.ui.fast = false; this.snd.muffle(on ? 0.62 : 0, 0.4); }
   store(): void { this.data.run = this.run; save('save', this.data); }
 
   private loop = (t: number): void => {
@@ -63,7 +66,7 @@ export class Game {
   tension(on: boolean): void { this.tense = on; this.tuneMusic(on ? 0.5 : 1); }
 
   /** Starts a new flow of scenes and silently ends the old one. */
-  flow(fn: (g: Game) => Promise<void>): void { const speed = this.dir.speed; this.dir.kill(); this.dir = new Director(); this.dir.speed = speed; this.ticks.clear(); this.layers.forEach((f) => f()); this.layers = []; this.ui.reset(); this.world.reset(); this.tense = false; this.stage.root.style.cursor = ''; void fn(this).catch((e) => { console.error(e); (window as unknown as { __error?: string }).__error = String((e as Error)?.stack ?? e); }); }
+  flow(fn: (g: Game) => Promise<void>): void { for (const n of [...this.navs]) n.end(); const speed = this.dir.speed; this.dir.kill(); this.dir = new Director(); this.dir.speed = speed; this.ticks.clear(); this.layers.forEach((f) => f()); this.layers = []; this.ui.reset(); this.world.reset(); this.tense = false; this.stage.root.style.cursor = ''; void fn(this).catch((e) => { console.error(e); (window as unknown as { __error?: string }).__error = String((e as Error)?.stack ?? e); }); }
   private layers: (() => void)[] = [];
   /** An input layer that ends with the flow. */
   listen(l: Parameters<Input['add']>[0]): () => void { const off = this.input.add(l); this.layers.push(off); return () => { off(); this.layers = this.layers.filter((x) => x !== off); }; }

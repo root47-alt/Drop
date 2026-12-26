@@ -1,13 +1,15 @@
 import type { TrickId } from '../content/types.ts';
 import { Director } from '../engine/director.ts';
+import type { Key } from '../engine/input.ts';
 import type { Game } from '../game.ts';
 import { canFeed, isRisky } from '../game/duel.ts';
 import { blackoutOdds, newBelief } from '../game/infer.ts';
-import { lights, newRun, price } from '../game/run.ts';
+import { lights, newRun, price, sleepless } from '../game/run.ts';
 import { beliefs, type Cue } from '../game/reader.ts';
 import { usable } from '../game/tricks.ts';
 import type { Act, Duel, Robot } from '../scenes/duel.ts';
 import type { Option } from '../ui/ui.ts';
+import { insomniac } from '../scenes/insomnia.ts';
 import { week } from '../scenes/week.ts';
 
 /**
@@ -50,15 +52,29 @@ export async function robot(g: Game, o: { skill: Skill; weeks: number; seed: num
   addEventListener('error', (e) => rep.errors.push(String(e.message))); addEventListener('unhandledrejection', (e) => rep.errors.push(String((e as PromiseRejectionEvent).reason?.stack ?? (e as PromiseRejectionEvent).reason)));
   g.snd.setMuted(true); g.robot = brain(o.skill, rnd); g.ui.onChoice = chooser(g, rnd, rep.choices, [...(o.script ?? [])]); if (o.fast !== false) { g.paused = true; g.ui.speed = 50; }
   for (let k = 0; k < o.weeks; k++) {
-    const before = [...g.data.endings]; let dark = 0, over = false; w.__error = undefined; g.data.endings = []; const n0 = g.data.n.dark ?? 0; g.run = newRun(o.seed * 1000 + k, !!o.again, !!o.endless); g.run.night = o.from ?? (o.endless ? 1 : 0); g.finale = null; let nights = 0, last = { dust: 0, att: 0, trust: 0, wings: 0 };
-    g.flow(async (x) => { await week(x); }); const flow = g.dir as Director; let stuck = performance.now(), mark = '';
+    const before = [...g.data.endings]; let dark = 0, over = false; w.__error = undefined; g.data.endings = []; const n0 = g.data.n.dark ?? 0; g.run = o.endless ? sleepless(o.seed * 1000 + k) : newRun(o.seed * 1000 + k, !!o.again); g.run.night = o.from ?? (o.endless ? 1 : 0); g.finale = null; let nights = 0, last = { dust: 0, att: 0, trust: 0, wings: 0 };
+    g.flow(o.endless ? insomniac : (x) => week(x)); const flow = g.dir as Director; let stuck = performance.now(), mark = '', beat = 0;
     while (!over) {
-      if (o.fast !== false) { g.ui.fast = true; g.step(0.05); await tick(); } else await new Promise((r) => requestAnimationFrame(r)); if (g.dir !== flow) { over = true; break; } if (g.run) { nights = Math.max(nights, g.run.night); last = { dust: g.run.dust, att: Math.round(g.run.att * 10) / 10, trust: g.run.trust, wings: g.run.wings }; }
+      if (o.fast !== false) { g.ui.fast = true; g.step(0.05); await tick(); } else await new Promise((r) => requestAnimationFrame(r)); if (g.dir !== flow) { over = true; break; } const nav = g.navs.at(-1); if (nav?.on && !g.ui.choosing && !g.ui.waiting && ++beat % 6 === 0) { const l = nav.auto(rnd); if (l) { rep.choices[l] = (rep.choices[l] ?? 0) + 1; stuck = performance.now(); } } if (g.run) { nights = Math.max(nights, g.run.night); last = { dust: g.run.dust, att: Math.round(g.run.att * 10) / 10, trust: g.run.trust, wings: g.run.wings }; }
       const now = `${g.run?.night}/${g.run?.hand}/${g.data.n.hands}/${Object.values(g.ui.lines).map((l) => l.text).join('|').length}/${Object.keys(rep.choices).length}/${g.world.cards.size}/${g.run?.dust}`; if (now !== mark) { mark = now; stuck = performance.now(); }
       if (w.__error) { rep.errors.push(`week ${k}: ${w.__error}`); over = true; } if (performance.now() - stuck > (o.limit ?? 6000)) { rep.errors.push(`week ${k}: stuck at night ${g.run?.night} hand ${g.run?.hand} spot "${g.spot}" text "${g.ui.lines.speech.text}" / "${g.ui.lines.tell.text}" / "${g.ui.lines.paper.text}"`); over = true; }
       if (g.dir !== flow) over = true;
     }
-    dark = (g.data.n.dark ?? 0) - n0; rep.logs.push({ week: k, end: g.data.endings.at(-1) ?? '?', nights, dark, ...last, ...(w.__error ? { error: w.__error } : {}) }); g.data.endings = [...new Set([...before, ...g.data.endings])]; g.dir.kill();
+    dark = (g.data.n.dark ?? 0) - n0; rep.logs.push({ week: k, end: g.data.endings.at(-1) ?? (o.endless ? 'slept' : '?'), nights, dark, ...last, ...(w.__error ? { error: w.__error } : {}) }); g.data.endings = [...new Set([...before, ...g.data.endings])]; g.dir.kill();
+  }
+  rep.seconds = (performance.now() - t0) / 1000; rep.done = true; return rep;
+}
+
+/** Mashes buttons: random clicks, taps and keys on whatever is open, menus included. ?monkey=30 (seconds). Finds crashes and dead ends that a careful robot never sees. */
+export async function monkey(g: Game, secs: number, seed: number): Promise<Report> {
+  let s = seed >>> 0; const rnd = (): number => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; const pick = <A>(l: readonly A[]): A => l[Math.floor(rnd() * l.length)];
+  const rep: Report = { logs: [], errors: [], choices: {}, seconds: 0, done: false }; Object.assign(window, { __report: rep }); addEventListener('error', (e) => rep.errors.push(String(e.error?.stack ?? e.message))); addEventListener('unhandledrejection', (e) => rep.errors.push(String((e as PromiseRejectionEvent).reason?.stack ?? (e as PromiseRejectionEvent).reason)));
+  g.snd.setMuted(true); const t0 = performance.now(), w = window as unknown as { __error?: string }; const keys: Key[] = ['left', 'right', 'up', 'down', 'ok', 'ok', 'ok', 'back', 'menu', 'light', 'trick', 'note'];
+  while (performance.now() - t0 < secs * 1000) {
+    await new Promise((r) => requestAnimationFrame(r)); const k = rnd();
+    if (k < 0.3) { const l = [...g.stage.ui.querySelectorAll<HTMLButtonElement>('button:not([disabled])')].filter((e) => e.getClientRects().length && !e.closest('.off')); if (l.length) { const e = pick(l); const n = (e.textContent || e.className).slice(0, 26); rep.choices[n] = (rep.choices[n] ?? 0) + 1; e.click(); } }
+    else if (k < 0.6) { const x = pick(keys); g.input.press(x); } else if (k < 0.8) g.input.tap({ x: rnd() * 1920, y: rnd() * 1080 });
+    if (w.__error) { rep.errors.push(w.__error); w.__error = undefined; }
   }
   rep.seconds = (performance.now() - t0) / 1000; rep.done = true; return rep;
 }

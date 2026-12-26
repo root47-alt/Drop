@@ -1,7 +1,7 @@
 import { STAMP, iconUrl, bulbUrl } from '../art/icons.ts';
 import { h, clear } from '../engine/dom.ts';
 import { items } from '../content/index.ts';
-import type { TrickId } from '../content/types.ts';
+import type { RuleId, TrickId } from '../content/types.ts';
 import type { Game } from '../game.ts';
 import type { HandState } from '../game/duel.ts';
 import { facts, type Belief, type Fact } from '../game/infer.ts';
@@ -12,14 +12,14 @@ import { PART, S } from '../ui/strings.ts';
 /** Notebook, tricks and buttons around the table. */
 export class Hud {
   private notes = h('div.notes.away'); private head = h('div.head'); private rows = new Map<Part, { row: HTMLElement; em: HTMLElement; now: string }>();
-  private bag = h('div.tricks'); private stake = h('div.stakebox'); private tip = h('div.tip.off'); private keys = h('div.keys');
+  private bag = h('div.tricks'); private stake = h('div.stakebox'); private tip = h('div.tip.off'); private keys = h('div.keys'); private wall = h('div.wall'); private wallAt = -1;
   readonly feed: HTMLButtonElement; readonly take: HTMLButtonElement; private bar = h('span.bar'); private tipFor: TrickId | null = null; trickAt = -1;
   onTrick: (id: TrickId) => void = () => {}; onFeed: (down: boolean) => void = () => {}; onTake: () => void = () => {};
 
   constructor(private g: Game) {
     const hud = g.ui.hud; this.notes.append(this.head, ...PARTS.map((p) => { const em = h('em'), row = h('div.row', null, h('i', { style: { backgroundImage: iconUrl(p, 108, STAMP[p]) } }), em); this.rows.set(p, { row, em, now: '' }); return row; }));
     this.feed = h('button.feed.off', { onpointerdown: () => this.onFeed(true), onpointerup: () => this.onFeed(false), onpointerleave: () => this.onFeed(false), onpointercancel: () => this.onFeed(false) }, h('i', { style: { backgroundImage: bulbUrl('warm') } }), h('span.label', null, g.tr(S.light)), h('small', null, g.tr(S.lightHold)), this.bar) as HTMLButtonElement;
-    this.take = h('button.takeit.off', { onclick: () => this.onTake() }, g.tr(S.take)) as HTMLButtonElement; hud.append(this.notes, this.stake, this.bag, this.feed, this.take, this.tip, this.keys);
+    this.take = h('button.takeit.off', { onclick: () => this.onTake() }, g.tr(S.take)) as HTMLButtonElement; hud.append(this.notes, this.stake, this.bag, this.feed, this.take, this.tip, this.keys, this.wall); this.rules(g.run?.rules ?? []);
     this.notes.style.backgroundImage = paperShape(378, 330, 4, '#fff6e4', '#0b0712', true); this.feed.style.backgroundImage = brushShape(470, 96, 3, '#07050b', '#ffc861'); this.take.style.backgroundImage = brushShape(400, 150, 2, '#d9155a', '#07050b'); clear(this.keys);
   }
   // ---------------------------------------------------------------- notebook
@@ -51,6 +51,12 @@ export class Hud {
   /** Keyboard and pad: walk through the tricks. */
   walk(list: readonly TrickId[], d: number): void { if (!list.length) return; this.trickAt = this.trickAt < 0 ? 0 : (this.trickAt + d + list.length) % list.length; [...this.bag.children].forEach((e, i) => e.classList.toggle('sel', i === this.trickAt)); this.showTip(list[this.trickAt], this.bag.children[this.trickAt] as HTMLElement); this.g.snd.sfx('ui_move'); }
   leaveTricks(): void { this.trickAt = -1; for (const e of this.bag.children) e.classList.remove('sel'); this.hideTip(); }
-  private showTip(id: TrickId, _at: HTMLElement): void { const x = items.tricks[id]; this.tipFor = id; clear(this.tip); this.tip.append(h('b', null, this.g.tr(x?.name ?? id)), h('span', null, this.g.tr(x?.rule ?? ''))); this.tip.classList.remove('off'); this.tip.style.backgroundImage = paperShape(520, this.tip.offsetHeight, 6); }
-  hideTip(): void { this.tipFor = null; this.tip.classList.add('off'); }
+  private showTip(id: TrickId, _at: HTMLElement): void { this.hideTip(); const x = items.tricks[id]; this.tipFor = id; clear(this.tip); this.tip.append(h('b', null, this.g.tr(x?.name ?? id)), h('span', null, this.g.tr(x?.rule ?? ''))); this.tip.classList.remove('off'); this.tip.style.backgroundImage = paperShape(520, this.tip.offsetHeight, 6); }
+  /** The house rules that hold tonight, on the wall next to the menu. */
+  rules(list: readonly RuleId[]): void {
+    clear(this.wall); list.forEach((id, i) => { const b = h('button.rule', { onpointerenter: (e: Event) => { if ((e as PointerEvent).pointerType === 'mouse') this.ruleTip(i); }, onpointerleave: (e: Event) => { if ((e as PointerEvent).pointerType === 'mouse') this.hideTip(); }, onclick: () => (this.wallAt === i && this.g.input.mode === 'touch' ? this.hideTip() : this.ruleTip(i)) }, h('i', { style: { backgroundImage: iconUrl(id, 140, '#17101f') } })); b.style.backgroundImage = paperShape(104, 104, i + 5); this.wall.append(b); });
+  }
+  /** Without a number: the next one, then none. For the notes key. */
+  ruleTip(i = this.wallAt + 1): void { const list = this.g.run?.rules ?? []; if (i >= list.length) { this.hideTip(); return; } this.wallAt = i; const x = items.rules[list[i]]; clear(this.tip); this.tip.append(h('b', null, this.g.tr(x?.name ?? list[i])), h('span', null, this.g.tr(x?.rule ?? ''))); this.tip.classList.remove('off'); this.tip.classList.add('atwall'); this.tip.style.backgroundImage = paperShape(520, this.tip.offsetHeight, 6); }
+  hideTip(): void { this.wallAt = -1; this.tip.classList.remove('atwall'); this.tipFor = null; this.tip.classList.add('off'); }
 }

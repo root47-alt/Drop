@@ -1,0 +1,25 @@
+import { insomnia } from '../content/index.ts';
+import { h } from '../engine/dom.ts';
+import type { Game } from '../game.ts';
+import { nextNight } from '../game/run.ts';
+import { S } from '../ui/strings.ts';
+import { ending } from './ending.ts';
+import { lampShop } from './evening.ts';
+import { runNight, skippable } from './night.ts';
+import { play, toBlack } from './play.ts';
+import { title } from './title.ts';
+
+/** Endless nights: house rules pile up, lights carry over, and Watt charges a little more every time you wake him. Start it with `g.run = sleepless(seed); g.flow(insomniac)`. */
+export async function insomniac(g: Game, hand = 0): Promise<void> {
+  const r = g.run!; if (r.night === 1 && !hand && !r.seen.hands) { g.world.outside = true; g.world.setBulbs([], true); await play(g, insomnia.intro); g.ui.hush(); }
+  for (;;) {
+    const x = await runNight(g, hand); hand = 0; if (x.end) { await ending(g, x.end); return void g.flow(title); } if (x.dark) return dawnForTwo(g);
+    g.data.best = Math.max(g.data.best, r.night); g.tally('sleepless'); if (r.night >= 5) g.unlock('insomnia-5'); if (r.night >= 12) g.unlock('insomnia-12'); g.store();
+    if (r.night === 12) { await ending(g, 'oldmaids', { keep: true }); g.run = r; } await lampShop(g); nextNight(r); g.store();
+  }
+}
+/** The last light is gone, and that is all right. */
+async function dawnForTwo(g: Game): Promise<void> {
+  const r = g.run!, best = r.night > g.data.best; g.data.best = Math.max(g.data.best, r.night); g.snd.music(null, undefined, 0.5); g.snd.sfx('power_down'); g.snd.ambience('dark'); await play(g, insomnia.over); g.ui.hush(); g.run = null; g.store(); await toBlack(g, 500);
+  const card = h('div.card', null, h('div.name', null, g.tr(S.lasted)), h('div.clock', null, g.tr(S.night, { n: r.night })), h('div.name.small', null, g.tr(best ? S.newBest : S.best, { n: g.data.best }))); g.ui.top.append(card); g.snd.sfx(best ? 'reward' : 'page'); card.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: 'forwards' }); await skippable(g, 5200); g.flow(title);
+}

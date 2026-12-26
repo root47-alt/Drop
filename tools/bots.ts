@@ -14,7 +14,7 @@ const least = (v: number[], rng: Rng) => { const m = Math.min(...v); return rng.
 export function choose(bot: Bot, s: HandState, b: Belief, rng: Rng, seen: Map<number, boolean> = new Map()): { id: number; risk: number } {
   if (!isRisky(s) || !s.voices || bot === 'blind') return { id: rng.pick(s.lumi).id, risk: 1 / s.lumi.length };
   if (s.cfg.lucky) { const o = blackoutOdds(bot === 'notes' || bot === 'logic' ? b : newBelief(s.cfg.acting.length, s.cfg.hidden), s); const i = least(o.map((x) => -x + (bot === 'logic' ? 0 : rng.range(0, 0.4))), rng); return { id: s.lumi[i].id, risk: 0 }; }
-  const known = [...seen].find(([id, odd]) => odd && s.lumi.some((c) => c.id === id)); if (known) { const id = rng.pick(s.lumi.filter((c) => c.id !== known[0])).id; return { id, risk: 0 }; }
+  const known = [...seen].find(([id, odd]) => odd && s.lumi.some((c) => c.id === id)); if (known && s.lumi.length > 1) { const id = rng.pick(s.lumi.filter((c) => c.id !== known[0])).id; return { id, risk: 0 }; }
   const safe = s.lumi.find((c) => seen.get(c.id) === false); if (safe) return { id: safe.id, risk: 0 };
   const count = (all: boolean) => s.lumi.map((c) => s.voices!.filter((v) => v.card === c.id && (all || v.part !== 'mouth')).length); let v: number[];
   if (bot === 'avoid') v = count(true); else if (bot === 'follow') v = count(true).map((x) => -x);

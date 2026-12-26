@@ -539,6 +539,12 @@ def moods():
             murmur((.09, 1.2, -3, 0), (.09, 2.4, -3, 8), (.12, .4, -2, 9), (.25, 5.8, 0, 11), end='open'),
             murmur((.21, 2.6, 0, 0), (.19, 1.0, -1, 11), (.28, -1.6, -2, 11), rd=1.05),
         ],
+        # mhk! Her chest jumps, the throat shuts on it, and she hopes nobody heard (the game asks for this one when a dead bulb comes back)
+        'hiccup': [
+            P((0, .085, [(0, 1), (.45, 9), (1, 14.5)], 0, 'stop', 'cut'), (.33, .19, [(0, 4), (.3, 5.4), (1, 2.6)], -8, 'h', 'open'), rd=.95, round=.012, breath=[(-.035, .060, -11, 'gasp')]),
+            P((0, .070, [(0, 3), (.5, 11), (1, 16)], 0, 'stop', 'cut'), rd=.92, round=.010, breath=[(-.030, .055, -9, 'gasp'), (.20, .20, -24, 'out')]),
+            P((0, .075, [(0, 2), (.5, 9.6), (1, 14)], -1, 'stop', 'cut'), (.30, .060, [(0, 3), (.5, 9), (1, 12)], -5, 'stop', 'cut'), rd=.95, round=.011, breath=[(-.032, .055, -11, 'gasp'), (.270, .050, -15, 'gasp')]),
+        ],
         # a rising turn with the nose in the air
         'proud': [
             P((0, .80, [(0, 1.6), (.08, 3), (.2, 5), (.3, 3.1), (.4, 2), (.55, 7.6), (.85, 7.1), (1, 7.4)], 0, 'firm', 'fade'), rd=.95, vib=(.42, 34, 5.9), round=.024, nostril=[(0, .7), (.4, .9)]),

@@ -59,6 +59,8 @@ export function newRun(seed: number, again = false, endless = false): Run {
     reader: newReader(), acting: [], practised: rng.pick(LIVE), asked: [], dared: [], mouth3: null, mouth7: null, retry: 0, seen: { left: 0, middle: 0, right: 0, lifted: 0, held: 0, hands: 0, won: 0, called: 0, fed: 0, lost: 0 }, rng: rng.s,
   };
 }
+/** Insomnia starts with a string of lights and nothing else. */
+export function sleepless(seed: number): Run { const r = newRun(seed, false, true); r.night = 1; r.bulbs = Array.from({ length: 5 }, () => ({ kind: 'warm', on: true })); r.dust = 2; return r; }
 /** Use the run's own dice, so that a saved night always plays out the same way. */
 export function roll<T>(r: Run, f: (rng: Rng) => T): T { const g = new Rng(r.rng); const v = f(g); r.rng = g.s; return v; }
 
@@ -89,7 +91,10 @@ export const planOf = (r: Run, hand = r.hand): HandPlan => r.endless ? endlessPl
 export const handsIn = (r: Run): number => (r.endless ? 2 : WEEK[r.night].length);
 export const doubleOffered = (r: Run): boolean => { const p = planOf(r); return (r.endless || r.night >= 3) && p.base > 0 && !p.special; };
 /** Endless nights: five pairs, and the price climbs. */
-function endlessPlan(r: Run, hand: number): HandPlan { const n = r.night; return H(r.rules.includes('long') ? 7 : hand === 0 ? 4 : 5, 1 + Math.floor((n - 1) / 4) + hand, { you: hand === 0 && n % 3 === 0 }); }
+function endlessPlan(r: Run, hand: number): HandPlan { const n = r.night; return H(r.rules.includes('long') ? 7 : hand === 0 ? 4 : 5, CLIMB.base + Math.floor((n - 1) / CLIMB.every) + hand, { you: hand === 0 && n % 3 === 0 }); }
+/** How Insomnia gets harder: what a hand costs, and what Watt charges at that hour. */
+export const CLIMB = { base: 2, every: 2, price: 2 };
+export const costOf = (r: Run, w: Ware): number => w.cost + (r.endless ? Math.floor((r.night - 1) / CLIMB.price) : 0);
 
 /** Call once when a night begins. Tops the lights up to what the night needs. */
 export function startNight(r: Run): { added: number } {
@@ -178,16 +183,20 @@ export function shop(r: Run): Ware[] {
   return roll(r, (g) => { const fancy = g.sample(['rose', 'mint', 'violet', 'night', 'gold', 'moon'] as BulbId[], 2); const trick = g.pick(ALL_TRICKS); return [{ kind: 'bulb', id: 'warm', cost: BULB_COST.warm }, ...fancy.map((id): Ware => ({ kind: 'bulb', id, cost: BULB_COST[id] })), { kind: 'trick', id: trick, cost: TRICK_COST[trick] }]; });
 }
 export function canBuy(r: Run, w: Ware): 'ok' | 'dust' | 'full' {
-  if (r.dust < w.cost) return 'dust'; if (w.kind === 'trick') return r.tricks.length >= MAX_TRICKS ? 'full' : 'ok';
+  if (r.dust < costOf(r, w)) return 'dust'; if (w.kind === 'trick') return r.tricks.length >= MAX_TRICKS ? 'full' : 'ok';
   return r.bulbs.length < SOCKETS || r.bulbs.some((b) => !b.on) ? 'ok' : 'full';
 }
-export function buy(r: Run, w: Ware): boolean { if (canBuy(r, w) !== 'ok') return false; r.dust -= w.cost; if (w.kind === 'bulb') addBulb(r, w.id); else r.tricks.push(w.id); return true; }
+export function buy(r: Run, w: Ware): boolean { if (canBuy(r, w) !== 'ok') return false; r.dust -= costOf(r, w); if (w.kind === 'bulb') addBulb(r, w.id); else r.tricks.push(w.id); return true; }
 
 export const WEEK_RULES: RuleId[] = ['open', 'bow', 'mask', 'hat', 'blanket', 'hot'];
 export const NIGHT_RULES: RuleId[] = [...WEEK_RULES, 'lucky', 'two', 'long', 'shy'];
 /** Two house rules to choose from. Rules that would hide everything she says never meet. */
 export function offerRules(r: Run): RuleId[] { const have = r.rules, pool = (r.endless ? NIGHT_RULES : WEEK_RULES).filter((x) => !have.includes(x) && !(hiding(x) && have.some(hiding)) && !(x === 'lucky' && have.includes('two')) && !(x === 'two' && have.includes('lucky'))); return roll(r, (g) => g.sample(pool, 2)); }
+/** The house rules of the story last one night. In Insomnia they pile up: four at most, then the oldest one falls off the wall. */
+export const MAX_RULES = 4;
+export const ruleDue = (r: Run): boolean => r.endless || r.night === 3 || r.night === 4;
+export function addRule(r: Run, id: RuleId): RuleId | null { r.rules.push(id); return r.endless && r.rules.length > MAX_RULES ? r.rules.shift()! : null; }
 const hiding = (x: RuleId): boolean => x === 'mask' || x === 'hat' || x === 'blanket';
 
 /** After the last hand: the day turns, and she picks what to train. */
-export function nextNight(r: Run): void { r.night++; r.hand = 0; r.retry = 0; if (!r.endless) r.rules = []; r.practised = roll(r, (g) => g.pick(LIVE)); }
+export function nextNight(r: Run): void { r.night++; r.hand = 0; r.retry = 0; if (!r.endless) r.rules = []; else if (r.night % 2) meter(r, 'wings', 1); r.practised = roll(r, (g) => g.pick(LIVE)); }

@@ -1,4 +1,3 @@
-import { CH, CW } from '../art/cards.ts';
 import { STAMP, iconUrl } from '../art/icons.ts';
 import { clear, h } from '../engine/dom.ts';
 import type { Game } from '../game.ts';
@@ -9,7 +8,6 @@ import { PARTS, type Part } from '../game/talk.ts';
 import { paperShape } from '../ui/ink.ts';
 import { S } from '../ui/strings.ts';
 import type { HandEnd } from './duel.ts';
-void CH; void CW;
 
 /** After a hand the paper tells everything: who pointed at what, who was acting. Stamps come down one by one. */
 export async function resultSheet(g: Game, e: HandEnd, o: Outcome, known: Record<Part, 'real' | 'acting' | '?'>, sym: ReadonlyMap<number, Sym>): Promise<void> {

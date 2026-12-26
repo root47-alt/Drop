@@ -125,6 +125,58 @@ def bulb_flicker(v, r):
     return near(m.out)
 
 
+def beads(r, times, f=5200.0, hard=1.0):
+    """A bead chain: every bead is a tiny hollow ball of brass that ticks. times: (seconds, loudness)."""
+    L = max(t for t, _ in times) + .12
+    n = N(L)
+    y = np.zeros(n)
+    for t, a in times:
+        i = N(t) - 1
+        k = N(.05)
+        fs = np.array([f * .46, f, f * 1.57, f * 2.23]) * r.uniform(.93, 1.07)
+        b = modes(k, fs, np.array([.011, .017, .011, .007]) * r.uniform(.8, 1.3), [.40, 1, .6, .35 * hard], r.uniform(0, 1.2, 4)) * np.clip(T(k) / .00025, 0, 1)
+        y[i:i + k] += b[:n - i] * a
+    return y / (np.abs(y).max() + 1e-9)
+
+
+@fx('cord', 2, peak=-7, loud=-22)
+def cord(v, r):
+    """The pull cord of a lamp: the bead chain runs out through its little brass mouth, k-chk, lets go, and goes on talking to itself."""
+    m = Mix(1.05, 2)
+    d = (.092, .125)[v - 1]
+    run, t = [], .001
+    while t < d:                                               # faster and faster until the spring says stop
+        u = t / d
+        run.append((t, (.30 + .70 * u) * r.uniform(.7, 1.1)))
+        t += (.0135 - .0062 * u) * r.uniform(.86, 1.16)
+    m.add(beads(r, run, 4900), 0, -8, .04)
+    n = N(d)
+    e = curve([(0, .3), (d * .8, 1), (d, .3)], n)
+    m.add(norm(friction(n, r, e, soft=.1, grain=.9, fibre=.7)), 0, -19)
+    m.add(norm(resonate(white(n, r) * e, [930, 1720, 2650], [.012, .009, .006], [1, .8, .5])), 0, -20)          # the brass mouth hums along
+    at = d + .003                                              # k ... chk
+    m.add(switch(r, (.80, .74)[v - 1], second=(.017, .021)[v - 1]), at, -1)
+    m.add(wood(r, .55, 1.55, .16), at, -8)
+    m.add(norm(modes(N(.22), np.array([590, 962, 1610, 2480, 3790]) * (1, .95)[v - 1], [.085, .075, .055, .04, .022], [.8, 1, .7, .5, .3])), at + (.017, .021)[v - 1], -8, -.05)      # the socket is a small cup
+    b0, back, t = at + .070, [], 0.0                           # the hand lets go and the chain runs home
+    while t < .058:
+        back.append((t + .001, (1 - t / .075) * r.uniform(.6, 1.0)))
+        t += .0068 * r.uniform(.8, 1.25)
+    m.add(beads(r, back, 5300), b0, -15, .08)
+    m.add(norm(modes(N(.05), [1450, 2350], [.016, .010], [1, .6])), b0 + .060, -16)
+    sw, t, a, g = [], .055, 1.0, (.082, .098)[v - 1]            # it swings and clicks against the lamp, tired quickly
+    while t < (.52, .60)[v - 1] and a > .05:
+        for q in range(int(r.integers(1, 4))):
+            sw.append((t + .011 * q * r.uniform(.6, 1.3) + .001, a * r.uniform(.45, 1) * (1 - .22 * q)))
+        t += g * r.uniform(.72, 1.25)
+        a *= .66
+    m.add(beads(r, sorted(sw), 5600, .8), b0 + .05, -16, .22)
+    if v == 2:                                                 # the last bead finds the glass
+        m.add(glass(r, 3650, .10, .28, .7, .7), b0 + .118, -19, .28)
+        m.add(glass(r, 3650, .08, .22, .6, .5), b0 + .262, -26, .28)
+    return near(m.out, -18)
+
+
 # ---------------------------------------------------------------- the wall
 @fx('plug', peak=-6)
 def plug(v, r):

@@ -1,0 +1,62 @@
+# Builders' guide
+
+MOTH GIRL BLACKOUT. TypeScript + Vite, no framework, own WebGL2 renderer, DOM on top. Read `DESIGN.md` first (what the game is), then this (how it is built).
+
+## 1. How the program works
+- `src/main.ts` makes one `Game` (`src/game.ts`). It holds everything: `stage, gfx, input, snd, world, ui, data (save), run (the running week), dir (time)`.
+- **Scenes are async functions** `(g: Game) => Promise<…>`. `g.flow(scene)` starts a new one and silently kills the old one: pending `g.wait`, `g.dir.tween`, `ui.line`, `ui.choose` never resolve any more, `g.ticks`, `g.listen` layers and `Nav`s are removed, `ui` and `world` are reset. HTML that you put into `ui.layer`, `ui.hud` or `ui.top` is cleared; anything you put elsewhere you remove yourself.
+- **Never use `setTimeout` for the flow.** `await g.wait(ms)`, `await g.dir.tween(ms, (k) => …, ease)`, `await g.dir.until(() => test)`, `g.ticks.add((dt) => …)`. They respect skipping, pausing and the robot (which runs the clock 100 times faster).
+- `g.pause(true)` freezes everything (used by windows over the game). While paused `g.wait` does not run: use CSS or the Web Animations API there.
+- Flow of the game: `title` → `week` → `runNight` (0 to 7) → `evening` → … → `ending` → `title`. Insomnia: `insomniac` with `lampShop` between nights. The first ending unlocks the rest.
+
+### The parts
+| | |
+|---|---|
+| `Game` | `flow, wait, listen(layer)→off, store(), apply() (settings → everything), pause(on), playMusic(name, fade), tuneMusic(), first(key)` true only once in a lifetime`, bag(name, list)` no repeats until all were used`, tally(key, d), unlock(id), tr(text, vars), run, data, navs` |
+| `SaveData` | `settings{lang master music sfx voice amb text(0.7/1/1.6/9) shake flash full auto hold}, run, nights[], endings[], done[] (achievements), truths[], dares[], mouths[] (drawn lines), taught[], bags, best, weeks, name, n{} (counters)` |
+| `Run` (`src/game/run.ts`) | `night hand bulbs[{kind,on}] dust att(0..10) trust(0..6) wings(5..0) noes stayed flags words why tricks[] rules[] practised again endless mouth3 mouth7 seen{}`; helpers `lights(r), newRun(seed, again), sleepless(seed), shop(r), costOf(r, ware), canBuy→'ok'|'dust'|'full', buy, nextNight, apply` |
+| `Ui` (`src/ui/ui.ts`) | the four voices `line(kind, text, vars)` (waits for the player), `put` (does not), `fadeAfter`, `hush()`; `choose([{t, sub, big, dark, off, html}], {cols, high, cls: 'wide' | 'side'})→index`; `toast(text, vars)`, `shout(text, 'stay small cold')`, `title(clock, name)`, `corner('menu' | 'skip', fn)`; layers `hud, layer, top, root` |
+| `play(g, beats, options(g))` | plays what the writers wrote and returns an ending or null. `options` comes from `night.ts`. |
+| `World` | `lumi, look(x, y, zoom), setBulbs(list, snap), plug, snuff, flicker, showBulbs, showTable, candle, noon, dawn, dusk (evening light), clutter (0..8 of her things in your room), outside, peek, windowOpen, black, burst('dot' | 'star', x, y, n, color), dust(n), shake(k), reset()` |
+| `Lumi` | `pose({eyes, mouth, ant, wings, body})`, fields `drawn` (a line the player drew), `wear` 0..4 (torn wings), `hands`, `gaze`, `follow`, `blush`, `still`, `costume`; `jump, nod, shake, flutter, tilt, snap` |
+| `photo(g, {pose, drawn, zoom, tilt, lit, back, wear}, w, h)` | a canvas with a picture of the puppet: profile pictures, album, pictures to save. About 100 ms each: make them once, before the screen appears, not every frame. |
+| `Nav` (`src/ui/nav.ts`) | keyboard, pad, mouse and robot for HTML screens. Read its comment. **Every screen made of HTML needs one.** `scroller(g, el)` for long lists. |
+| `Sound` | `g.snd.sfx(name, {vol, rate, delay}), hum(mood), music, ambience, muffle, duck`. Names: `docs/AUDIO.md`. A missing sound is silent, never an error. |
+| `ink.ts` | `paperShape(w, h, seed, fill, ink, lined)`, `brushShape(w, h, seed, fill, edge)`, `blotShape(size, seed, fill, edge)` return CSS `url(…)` backgrounds with a hand-inked outline. Measure the element first, then set `backgroundImage` with `background-size: 100% 100%`. |
+| `icons.ts` | `iconUrl(name, size, color)` tricks, rules, parts of her body; `bulbUrl(kind)` |
+| `dom.ts` | `h('button.big#go', {onclick, style, html}, kids…)`, `clear(el)`, `show(el, on)` |
+| `i18n.ts` | `t('English', 'Español')` makes a text, `g.tr(text, {n: 3})` prints it, `onLang(fn)` |
+
+## 2. Interface rules
+- Stage is always 1920 × 1080 and scaled; portrait phones turn it a quarter. Use `stage.map` for pointer positions, never raw client coordinates.
+- Important text 40 px or more, **nothing under 28 px**, nothing you tap smaller than 120 px in one direction and 96 px in the other. Imagine it on a 6 inch phone.
+- Works with mouse, touch, keyboard and pad. Never need hover, never need a keyboard. `.sel` is the one style for hover and focus. No text fields.
+- Everything can be skipped or hurried from the first viewing.
+- Both languages, always: strings live next to the scene in their own `strings_*.ts` with `t('…', '…')`. Spanish is Latin American, "tú", and the player has no gender ("listo", "solo" are wrong). No em dashes in texts, no exclamation inflation, plain words.
+- Look: ink, not "app". Loose uneven brush lines, solid blacks, flat colour, paper, lipstick pink `--pink`, one warm bulb yellow `--warm`. Fonts by role: `--title` (Grenze Gotisch) big names only, `--num` (Londrina Solid) numbers, buttons, labels, `--body` (Itim) speech and reading, `--hand` (Caveat Brush) her handwriting. No gradients that look like a web page, no rounded cards with shadows, no emoji, no default system look.
+- Things move: they slip in, wobble, land. 120 to 350 ms, with a little overshoot. Respect `data.settings.flash` and `shake`.
+- Every action answers within 100 ms: a sound and a movement.
+- Lumi's painted mouth speaks in Capitals and may lie. lowercase handwriting is always true. White paper is the game and always true. Never explain that; never write "she is lying".
+- She is an adult woman (26) in a black gothic dress, fully clothed. Flirty, vain, clingy, funny. Never sexual, no fan service.
+
+## 3. Code rules
+- Dense but readable, like the files that exist: `.ts` in imports, no semicolon-free style, short names inside, a comment that says *why* on top of each file and at each surprise. Strict TypeScript, no `any`, no new packages.
+- Your own CSS file, imported by your own scene file. Prefix classes with your screen (`.ph-…`, `.tm-…`, `.en-…`).
+- Do not change files that are not yours (section 5). If you must, make the smallest possible change and list it in your report.
+- Pictures live in `public/art/…` and are loaded with a relative path `art/…`. At the moment many are labelled **placeholders** with the right size and name: the paintings arrive one by one and replace them. Do not touch or hide them, and do not judge them.
+
+## 4. Testing
+- Your own copy of the project and your own server: `NOHMR=1 npx vite --host 127.0.0.1 --port <yours>` (run it in the background).
+- `BASE=http://127.0.0.1:<yours> node tools/play.mjs "?jump=2&hand=0&seed=5&fast=1" size=1280x720 <steps>`; steps `500` (ms), `tap:x,y`, `move:x,y`, `key:Enter`, `next:3` (skip lines), `pick:0` (choice), `shot:/path/x.png`, `until:text`, `js:code`. Look at the pictures with the Read tool. Without `?jump` the title starts. `lang=es` for Spanish, `touch` for a phone: `size=844x390 touch`.
+- `window.game` is the Game: `js:game.data.endings=['goodnight'];game.store()` prepares any state.
+- `BASE=… V=1 C=1 LIMIT=60 node tools/robot.mjs "robot=notes&weeks=2&seed=1"` plays whole weeks. The robot answers `ui.choose` by itself; in `Nav` screens it presses random buttons that carry `data-go`. `?monkey=30` mashes everything (`…robot.mjs "monkey=30&seed=2"`, add `&jump=3` for a night).
+- Before you finish: `npx tsc --noEmit`, `npx vitest run`, robot and monkey without errors, every state photographed at 1280×720 and 844×390, in both languages.
+- The machine has 4 cores and is painting pictures and rendering music at the same time. One browser at a time, no command over 90 seconds, close what you open. Software rendering is slow: a 1280×720 picture takes a few seconds. That is the machine, not your code.
+
+## 5. Who owns what
+| Part | Files |
+|---|---|
+| A. Evening | `src/scenes/evening.ts`, `src/scenes/phone/*`, `src/ui/phone.css`, `src/ui/strings_phone.ts` |
+| B. Title, pause, options, album | `src/scenes/title.ts`, `menu.ts`, `album.ts`, `src/ui/logo.ts`, `src/ui/menu.css`, `src/ui/strings_menu.ts` |
+| C. Endings, credits, achievements | `src/scenes/ending.ts`, `credits.ts`, `week.ts`, `src/game/achieve.ts`, `src/ui/ending.css`, `src/ui/strings_ending.ts` |
+| Lead | everything else |

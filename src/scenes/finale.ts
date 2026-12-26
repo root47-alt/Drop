@@ -1,9 +1,8 @@
 import { lastChoice } from '../content/index.ts';
 import type { EndingId } from '../content/types.ts';
-import { clamp, outCubic } from '../engine/ease.ts';
+import { clamp } from '../engine/ease.ts';
 import { vibrate } from '../engine/input.ts';
 import type { Game } from '../game.ts';
-import { give, take } from '../game/duel.ts';
 import { putOut } from '../game/run.ts';
 import { S } from '../ui/strings.ts';
 import type { Duel } from './duel.ts';
@@ -17,7 +16,7 @@ const alight = (g: Game): number[] => g.world.bulbs.map((b, i) => (b.on ? i : -1
 /** Night 7, two cards left. Every light can be put out, by hand. Takes over until the week is decided. */
 export async function lastCards(g: Game, d: Duel): Promise<boolean> {
   const w = g.world, L = w.lumi, c = lastChoice; let said = 0, nudged = false; const end = (e: EndingId): true => { g.finale = e; g.ui.hush(); d.hud.show(false); return true; };
-  const total = alight(g).length; d.hud.masks(0); d.hud.tricks([], () => false); d.setRitual(true); d.say('last', 3); await g.wait(1900); g.ui.hush('speech'); const first = await play(g, c.offer); if (first) return end(first);
+  d.hud.masks(0); d.hud.tricks([], () => false); d.setRitual(true); d.say('last', 3); await g.wait(1900); g.ui.hush('speech'); const first = await play(g, c.offer); if (first) return end(first);
 
   /** One bulb goes out. The last one is hard to do. */
   const out = async (i: number): Promise<void> => { putOut(g.run!, i); w.snuff(i, false); g.snd.sfx('bulb_off', { rate: 1 - 0.05 * said }); vibrate(20); g.tuneMusic(0.8); L.jump(0.15); const left = alight(g).length, line = c.bulbs[Math.min(c.bulbs.length - 1, Math.max(0, c.bulbs.length - 1 - left))]; said++; if (line) { g.ui.put('tell', line); g.ui.fadeAfter('tell', 3); } if (left === 0) await nightfall(); };
@@ -46,7 +45,6 @@ export async function lastCards(g: Game, d: Duel): Promise<boolean> {
       d.hud.onFeed = (on) => { if (on) start(alight(g).pop() ?? -1); else stop(); }; d.hud.onTake = () => { if (sel >= 0) finish(sel); }; d.hud.canFeed(alight(g).length > 0, S.putOut); g.ticks.add(tick); g.spot = 'lights'; if (!alight(g).length) lean();
     });
   };
-  void total;
 
   for (;;) {
     d.setRitual(true); const id = await decide(true), dark = !alight(g).length; await d.takeCard(id, false);
@@ -61,4 +59,3 @@ export async function lastCards(g: Game, d: Duel): Promise<boolean> {
     await play(g, c.letGo); await d.giveCard(odd, [], false);
   }
 }
-void give; void take; void outCubic;
