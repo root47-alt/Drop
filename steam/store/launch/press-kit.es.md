@@ -46,11 +46,11 @@ MOTH GIRL BLACKOUT es una comedia de cartas para una sola persona. A las 3 de la
 
 ## Frases del juego que puedes citar
 
-> No soy LADRONA, eh. Las ladronas no se registran.
+> No soy LADRONA, ¿eh? Las ladronas no se registran.
 
 > Esta boca nunca ha dicho una mentira. Tiene cuatro MINUTOS.
 
-> De este lado no hay manija. He sido muy PRODUCTIVA.
+> De este lado no hay manija. Estuve muy PRODUCTIVA.
 
 > me sigue una persona. que nadie se mueva
 

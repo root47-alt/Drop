@@ -18,6 +18,6 @@ Flashing light: a camera flash, lightning and lamps switching on. A switch in th
 AI: pictures, music, sounds, texts, translation and program were made with the help of generative AI tools during development and are disclosed in the survey. The game generates nothing while it runs.
 
 Saving: the game saves by itself. Files are in %APPDATA%\[STUDIO FOLDER]\MothGirlBlackout\saves. [STEAM CLOUD: YES OR NO]
-The player can draw a mouth and type up to 12 letters. Both stay on the computer.
+The player can draw a mouth and type up to 12 letters. Both are saved with the game. Nobody else can see them.
 
 Contact during review: [SUPPORT EMAIL]

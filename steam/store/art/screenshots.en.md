@@ -39,7 +39,7 @@ Night 4. Upside down, wide eyes.
 **5 · What was true** (`05_sheet`)
 A lost hand on night 2. The sheet with four stamps: ACTING, REAL, ACTING, REAL. Behind it a bulb that has just gone out, with a kiss on it.
 - EN: I was only checking that it WORKS. It doesn't.
-- ES: Solo quería ver si FUNCIONA. Ya no.
+- ES: Solo quería ver si FUNCIONABA. Ya no.
 
 *Why:* the second half of the rule: some of her was acting. For people who want to know if there is a game in it.
 

@@ -26,7 +26,7 @@ Los campos se llenan en inglés. Los textos para pegar están en `content-survey
 | Apuestas | No hay | Es un juego de juntar parejas de cartas. Se juegan focos. Sin dinero, sin fichas, sin juegos de casino y sin nada que comprar. Se puede poner un foco más en juego a cambio de un segundo premio. |
 | Compras, cajas sorpresa, anuncios | No hay | |
 | Juego en línea, chat, compartir | No hay | El juego nunca se conecta a internet. |
-| Contenido creado por quien juega | Se queda en la computadora | Se puede dibujar una boca y escribir hasta 12 letras. Nadie más lo ve. |
+| Contenido creado por quien juega | Nadie más lo ve | Se puede dibujar una boca y escribir hasta 12 letras. Se guardan con la partida. |
 | Datos personales | No se recopilan | |
 | Discriminación, política, religión | No hay | |
 | Delitos | Robos pequeños, en broma | Se lleva prestadas unas lucecitas, una cuchara, media cortina. Deja una hoja de árbol. |
@@ -62,7 +62,7 @@ Leído el 26 de diciembre de 2026 en la carpeta `src/content`. Para encontrar un
 
 **Inquietantes**
 - night0.ts · "Dos ojos. No te miran a ti. Miran tu lámpara."
-- night0.ts · "¿HOLA? Te veo respirar."
+- night0.ts · "¿HOLA? Te estoy viendo respirar."
 - night3.ts · Le pones el seguro a la ventana. Tres golpes muy educados salen de tu ropero.
 - night4.ts · Título de la noche 4: "Te he estado observando"
 - night4.ts · Baja del techo, despacio y de cabeza.
@@ -74,10 +74,10 @@ Leído el 26 de diciembre de 2026 en la carpeta `src/content`. Para encontrar un
 **Peligro, en broma**
 - evenings.ts · Un número desconocido ofrece "Una vitrina. De vidrio. Tamaño dama. Incluye etiqueta." Si la compras, ella se mete solita, lee la etiqueta, se ofende y se va.
 - evenings.ts · El mismo número ofrece "Una lámpara antiinsectos. Silenciosa." Si la compras, ella finge que le da la corriente, entiende para quién era y se va. No le pasa nada.
-- endings.ts · Te envuelve en seda como si fuera una cobija. "Si aprieta, mueve la cabeza. ¿No se mueve? PERFECTO."
+- endings.ts · Te envuelve en seda como si fuera una cobija. "Si aprieta, mueve la cabeza. ¿No puedes? PERFECTO."
 - endings.ts · Vendiste todo el polvo de sus alas. Ahora trabaja en una tienda.
 - night3.ts · "Mi último casero ponía naftalina. ¡Y yo le PAGABA!"
-- truths.ts · Su amistad: "un murciélago. me quiere comer. nunca cancela."
+- truths.ts · Si tiene amigos: "un murciélago. me quiere comer. nunca cancela."
 - truths.ts · A qué le tiene miedo: "a un vaso boca abajo con una postal debajo."
 - items.ts · "Es un regalo o una trampa."
 - insomnia.ts · "Baja las tijeras." Las tijeras también son uno de los dibujos de las cartas.

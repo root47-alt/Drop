@@ -18,6 +18,6 @@ Destellos: un flash de cámara, relámpagos y lámparas que se encienden. En las
 IA: imágenes, música, sonidos, textos, traducción y programa se hicieron con ayuda de herramientas de IA generativa durante el desarrollo, y está declarado en la encuesta. El juego no genera nada mientras se juega.
 
 Guardado: el juego guarda solo. Los archivos están en %APPDATA%\[CARPETA DEL ESTUDIO]\MothGirlBlackout\saves. [STEAM CLOUD: SÍ O NO]
-Se puede dibujar una boca y escribir hasta 12 letras. Las dos cosas se quedan en la computadora.
+Se puede dibujar una boca y escribir hasta 12 letras. Las dos cosas se guardan con la partida. Nadie más las ve.
 
 Contacto durante la revisión: [CORREO DE SOPORTE]

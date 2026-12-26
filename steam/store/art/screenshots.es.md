@@ -38,7 +38,7 @@ Noche 4. De cabeza, con los ojos muy abiertos.
 
 **5 · Lo que era cierto** (`05_sheet`)
 Una mano perdida en la noche 2. La hoja con cuatro sellos: ACTÚA, REAL, ACTÚA, REAL. Atrás, un foco recién apagado con un beso en el vidrio.
-- ES: Solo quería ver si FUNCIONA. Ya no.
+- ES: Solo quería ver si FUNCIONABA. Ya no.
 - EN: I was only checking that it WORKS. It doesn't.
 
 *Por qué:* es la otra mitad de la regla: una parte de ella estaba actuando. Para quien quiere saber si ahí hay un juego.

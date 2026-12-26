@@ -24,7 +24,7 @@ Three rules:
 | Gambling | None | A pair-matching card game. The stake is light bulbs. No money, no chips, no casino game, nothing to buy. The player may raise the stake by one bulb for a second reward. |
 | Purchases, loot boxes, ads | None | |
 | Online play, chat, sharing | None | The game never goes online. |
-| Content made by players | Stays on the computer | The player can draw a mouth and type up to 12 letters. Nobody else sees it. |
+| Content made by players | Nobody else sees it | The player can draw a mouth and type up to 12 letters. Both are saved with the game. |
 | Personal data | None collected | |
 | Discrimination, politics, religion | None | |
 | Crime | Petty theft as a joke | She borrows string lights, a spoon, half a curtain. She leaves a leaf. |
