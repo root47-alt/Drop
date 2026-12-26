@@ -278,6 +278,7 @@ Right-click the ZIP > **Extract All**, then double-click `MothGirlBlackout.exe`.
 - [ ] A whole night with an Xbox controller, a whole night with a PlayStation controller. With the second one the hints show the signs of PlayStation.
 - [ ] Somebody whose Steam is in Spanish starts it for the very first time: the game speaks Spanish.
 - [ ] Switch off the internet: the game still starts and has your week.
+- [ ] Quit. The green Play button is back within a second or two, five times in a row.
 - [ ] The Cloud, with two computers (step 12).
 
 **On a Steam Deck,** if you know somebody who has one
@@ -303,6 +304,7 @@ Right-click the ZIP > **Extract All**, then double-click `MothGirlBlackout.exe`.
 
 | What you see | What it is |
 |---|---|
+| GitHub: no **Desktop packages** under Actions, or no button **Run workflow** | It only shows up when the game is on the main branch of the project (GitHub calls it the default branch). If it is missing in GitHub's app on the phone, open the page in the browser |
 | GitHub: a red cross after a minute | Open the run. The first page says what is wrong, mostly a slip in `electron/config.cjs`, with the line. Step 1 again |
 | upload: `Failed to get application info for app` | The AppID in step 1 is wrong, the account from step 6 has no rights, or nothing was published yet (step 5) |
 | upload: `Failed 'DepotBuild for ...' - status = 6` | No rights for this game, or the folder `release\steam` is not where it was. Unpack the ZIP again |

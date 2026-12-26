@@ -38,9 +38,17 @@ const tell = (w) => {
   dialog.showErrorBox(config.game, `${WORDS[w][i]}\n\n${w === 'folder' ? root : `${WORDS.log[i]}\n${at('game.log')}`}`);
 };
 
-let win = null, saves = null, up = false, greet = () => {};
+let win = null, saves = null, up = false, greet = () => {}, inside = false;
+/**
+ * The end, when everything is on the disk. If the graphics driver works inside this process (`inside`, see "graphics"), the usual way out waits for it: seconds for a slow one,
+ * for ever for one that hangs. Nobody would see that program any more, but Steam would call it "running". So Windows ends it at once, whatever its other threads are doing.
+ */
+const end = (code) => {
+  if (inside) { try { require('koffi').load('kernel32.dll').func('int __stdcall TerminateProcess(intptr_t process, uint32 code)')(-1, code); } catch (e) { log('end', String(e)); } process.kill(process.pid, 'SIGKILL'); } // -1: this process
+  app.exit(code);
+};
 /** It cannot go on. The player hears why, and the window does not stand in front of the message. */
-const leave = (w) => { if (win && !win.isDestroyed()) win.hide(); tell(w); app.exit(1); };
+const leave = (w) => { if (win && !win.isDestroyed()) win.hide(); tell(w); end(1); };
 /** Without this, a mistake at the start would leave a program without a window that Steam shows as "running" for ever. Later mistakes are only written down. */
 const oops = (e) => { log(up ? 'error' : 'fatal', String(e?.stack || e)); if (!up) leave('start'); };
 process.on('uncaughtException', oops); process.on('unhandledRejection', oops);
@@ -58,7 +66,7 @@ if (!app.requestSingleInstanceLock()) { log('already running'); app.exit(0); }
 /** Without the switches below, and without asking Windows for pads: after a start that went wrong (starts.cjs), or because the player wants it. */
 const careful = has('--safe-graphics') || starts.careful(mine, app.getVersion()); keep();
 const on = (k, v) => (v ? app.commandLine.appendSwitch(k, v) : app.commandLine.appendSwitch(k));
-if (windows && !careful) { on('in-process-gpu'); if (!has('--keep-dcomp')) on('disable-direct-composition'); } // so that the Steam overlay finds the process that shows the picture
+if (windows && !careful) { inside = true; on('in-process-gpu'); if (!has('--keep-dcomp')) on('disable-direct-composition'); } // so that the Steam overlay finds the process that shows the picture
 on('ignore-gpu-blocklist'); on('enable-unsafe-swiftshader');   // old drivers: slow is better than black
 on('disable-features', 'HardwareMediaKeyHandling');            // the play key of a keyboard must not stop the music of the game
 if (!tests) for (const k of ['remote-debugging-port', 'remote-debugging-pipe', 'remote-debugging-address']) app.commandLine.removeSwitch(k);
@@ -103,7 +111,7 @@ app.whenReady().then(() => {
   page.setZoomMode('disabled');
 
   // ---------------------------------------------------------------- the window
-  const show = () => { if (win.isDestroyed() || win.isVisible()) return; if (mine.full) win.setFullScreen(true); win.show(); win.focus(); }; win.once('ready-to-show', show); setTimeout(show, 8000); // black until the page has painted itself black: no white flash
+  const show = () => { if (closing || win.isDestroyed() || win.isVisible()) return; if (mine.full) win.setFullScreen(true); win.show(); win.focus(); }; win.once('ready-to-show', show); setTimeout(show, 8000); // black until the page has painted itself black: no white flash
   win.on('enter-full-screen', () => send('full', true)); win.on('leave-full-screen', () => send('full', false));
   let lamp = null; const awake = (v) => { if (v && lamp === null) lamp = powerSaveBlocker.start('prevent-display-sleep'); if (!v && lamp !== null) { powerSaveBlocker.stop(lamp); lamp = null; } }; // a pad does not count as a sign of life for the screen saver
   win.on('focus', () => awake(true)); win.on('blur', () => awake(false));
@@ -113,7 +121,7 @@ app.whenReady().then(() => {
   if (windows && who.ok && !careful) setInterval(() => { if (!page.isDestroyed() && win.isFocused()) page.invalidate(); }, 33);
 
   /** Closing waits for the saves that are still on their way (Alt+F4 in the second after a hand), but never longer than a moment: a page that hangs must not keep the window open. */
-  let closing = false, done = false; const gone = () => { if (done || win.isDestroyed()) return; done = true; watch(0); if (up || (!torn && Date.now() - born < 15000)) starts.fine(mine, careful); keep(); if (!saves.flush(true)) tell('save'); win.destroy(); }; // who closes a black window after a while has seen a start that went wrong
+  let closing = false, done = false; const gone = () => { if (done || win.isDestroyed()) return; done = true; watch(0); if (up || (!torn && Date.now() - born < 15000)) starts.fine(mine, careful); keep(); if (!saves.flush(true)) tell('save'); if (inside) end(0); win.destroy(); }; // who closes a black window after a while has seen a start that went wrong
   // Hidden first: a slow graphics card finishes the pictures that are still in its queue, and until then a window without life would stand there.
   win.on('close', (e) => { e.preventDefault(); if (closing) return; closing = true; log('closing'); win.hide(); ipcMain.once('flushed', gone); setTimeout(gone, 1200); send('flush'); });
   win.on('session-end', () => saves.flush(true));               // Windows shuts down: no time for questions
