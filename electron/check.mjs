@@ -70,10 +70,10 @@ const checks = {
     const t = Date.now(); say((await p.quit()) === 0, 'closes by itself', `${Date.now() - t} ms`);
   },
   async saves(me) {
-    // A night in the middle, played with the buttons of a pad only.
-    let p = await launch(me, steam({ language: 'latam' })); await p.run(`location.href = 'game://app/index.html?jump=2&hand=1&seed=5&fast=1'`).catch(() => {}); await sleep(300); await p.ready();
+    // The first hand of a night, played with the buttons of a pad only. The week has to be saved after it: in the middle of the night, not only at its end.
+    let p = await launch(me, steam({ language: 'latam' })); await p.run(`location.href = 'game://app/index.html?jump=2&hand=0&seed=5&fast=1'`).catch(() => {}); await sleep(300); await p.ready();
     await play(p, 'game.spot === "draw"'); await p.press('End'); await sleep(500); const hint = await p.run('({ pad: document.documentElement.dataset.pad, keys: [...document.querySelectorAll(".keys kbd[data-b]")].map((k) => getComputedStyle(k, "::before").content).join() })'); say(hint.pad === 'xbox' && hint.keys.includes('A'), 'the hints show the buttons of a pad', JSON.stringify(hint)); await p.shot('pad-hints');
-    const hand = await p.run('game.run.hand'); await play(p, `!!game.data.run && (game.data.run.hand > ${hand} || game.data.run.night !== 2)`); const run = await p.run('JSON.stringify(game.data.run)'); say(true, 'a hand can be played with the pad alone, and the night is saved after it', `night ${JSON.parse(run).night}, hand ${JSON.parse(run).hand}`);
+    const hand = await p.run('game.run.hand'); await play(p, `!!game.data.run && (game.data.run.hand > ${hand} || game.data.run.night !== 2)`); const run = await p.run('JSON.stringify(game.data.run)'), at = JSON.parse(run); say(at.night === 2 && at.hand === hand + 1, 'a hand can be played with the pad alone, and the night is saved after it', `night ${at.night}, hand ${at.hand}`);
     // Saved and closed in the same moment, like Alt+F4 right after a hand.
     await sleep(200); void p.run('(() => { for (let i = 0; i < 20; i++) { game.data.name = "mark" + i; game.store(); } shell.quit(); })()').catch(() => {}); const code = await Promise.race([p.over, sleep(6000).then(() => 'still running')]), file = me.at('saves/76561190000000001/save.json'), kept = JSON.parse(read(file) || '{}');
     say(code === 0 && kept.name === 'mark19' && JSON.stringify(kept.run) === run && fs.existsSync(`${file}.bak`), 'closed in the same moment: the last of twenty saves is on the disk, the one before it as .bak');
@@ -84,8 +84,8 @@ const checks = {
     // The power goes out a moment after a save.
     await p.run('(() => { game.data.name = "dark"; game.store(); })()'); await sleep(150); p.child.kill('SIGKILL'); await p.over; await sleep(300); say(JSON.parse(read(file)).name === 'dark', 'killed 150 ms after a save: the save is there');
     // A broken file.
-    const whole = read(file); fs.copyFileSync(file, `${file}.bak`); fs.writeFileSync(file, whole.slice(0, whole.length >> 1)); p = await launch(me, steam({ language: 'english' }));
-    say((await p.run('JSON.stringify(game.data.run)')) === run && fs.existsSync(`${file}.broken`), 'broken save file: the copy before it is used, and the broken one is kept'); say(!pageErrors(me).length, 'no errors in the log');
+    const whole = read(file), last = JSON.stringify(JSON.parse(whole).run); fs.copyFileSync(file, `${file}.bak`); fs.writeFileSync(file, whole.slice(0, whole.length >> 1)); p = await launch(me, steam({ language: 'english' }));
+    say((await p.run('JSON.stringify(game.data.run)')) === last && fs.existsSync(`${file}.broken`), 'broken save file: the copy before it is used, and the broken one is kept'); say(!pageErrors(me).length, 'no errors in the log');
     await p.quit(); fs.writeFileSync(file, 'x'); fs.writeFileSync(`${file}.bak`, ''); p = await launch(me, steam({ language: 'english' })); say((await p.run('game.data.run')) === null && !(await p.run('window.__error ?? ""')), 'both files broken: a fresh start, not a black window'); await p.quit();
   },
   async accidents(me) {
