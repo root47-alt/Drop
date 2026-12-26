@@ -47,15 +47,15 @@ export async function evening(g: Game): Promise<EndingId | null> {
   // She decides now what to train for the coming night, so that @nolights tells the truth about it. And the empty sockets are filled now, so that a bulb you add tonight is really one more.
   const part = train(r), old = r.bulbs.map((b) => ({ ...b })); topUp(r, r.night + 1); const filled = r.bulbs.map((b, i) => (old[i]?.on === b.on ? null : old[i])); const level = levelOf(r.att), face = portrait(g, level, day); room(g, true);
   const desk = new Desk(g), live = desk.live, phone = new Phone(g, live, { level: day === 6 ? Math.min(level, 3) : level, battery: BATTERY[day - 1], clock: CLOCK });
-  let refused = false, end: EndingId | null = null; const feed = new NoLights(g, phone, live, e, part, () => r.trust);
+  let refused = false, end: EndingId | null = null, nav: Nav | null = null; const feed = new NoLights(g, phone, live, e, part, () => r.trust);
   const does = (x: Reply['do']): void => { apply(r, x); feed.refresh(); plans.refresh(); };
   const chat = new Chat(g, phone, live, {
     script: e, chat: again?.chat ?? e.chat, noa: again?.noa ?? e.noa, soft: day === 6, level, face, poster: day === 6 ? null : poster(g, level),
     onReply: (x) => { does(x.do); g.tally('replies'); if (day === 6 && x.kind === 'no' && secondThought) { refused = true; void chat.second(secondThought).then(() => { refused = false; }); } }, onRead: () => { does(e.onRead.do); g.tally('read'); },
-    onNote: (t) => { feed.note(t); phone.notify(t, () => phone.open('nolights')); }, canPay: () => r.dust >= (e.unknown?.cost ?? 0), onOffer: () => { r.dust -= e.unknown!.cost; end = e.unknown!.ending; g.snd.sfx('pay'); },
+    onNote: (t) => { feed.note(t); phone.notify(t, () => phone.open('nolights')); }, canPay: () => r.dust >= (e.unknown?.cost ?? 0), turn: (mine) => { if (g.input.mode !== 'keys' || !nav?.on || (mine ? nav.el && nav.el !== chat.log : nav.el && nav.open(nav.el))) return; nav.focus(mine ? chat.firstReply() : chat.log, true); }, onOffer: () => { r.dust -= e.unknown!.cost; end = e.unknown!.ending; g.snd.sfx('pay'); },
   });
   phone.add(chat); phone.add(new Glows(g, phone, live, e, face)); phone.add(feed); if (e.watt) phone.add(store(g, desk, phone, e.watt, () => plans));
-  const plans = new Plans(g, live, papers(g, day), () => [g.tr(P.once), g.tr(P.before)], [], filled); desk.root.append(plans.el, phone.el); live.again(); const nav = drive(g, desk, phone, chat);
+  const plans = new Plans(g, live, papers(g, day), () => [g.tr(P.once), g.tr(P.before)], [], filled); desk.root.append(plans.el, phone.el); live.again(); nav = drive(g, desk, phone, chat);
   g.playMusic('phone'); g.snd.ambience('evening'); void lift(g, 500); const step = (dt: number): void => { desk.step(dt); phone.step(dt); plans.step(dt); }; g.ticks.add(step); await g.wait(260); desk.cover(); phone.enter(); plans.enter(); g.snd.sfx('page', { vol: 0.5 }); g.snd.sfx('ui_open', { delay: 120 });
   await g.dir.until(() => !!plans.chosen || !!end); nav.on = false;
 
@@ -92,8 +92,12 @@ function store(g: Game, desk: Desk, phone: Phone, line: T, plans: () => Plans): 
 function drive(g: Game, desk: Desk, phone: Phone, chat: Chat | null): Nav {
   const inside = (): HTMLElement | null | undefined => (phone.app === 'chat' && chat ? chat.firstReply() ?? chat.log : ['.ph-shut.can', '.ware:not(.sold)', '.ph-post', '.hit'].map((q) => phone.apps.get(phone.app)!.el.querySelector<HTMLElement>(q)).find((e) => !!e) ?? phone.tab(phone.app));
   const key = (k: Key): boolean => {
-    if (k === 'note') { phone.turn(1); return true; } if (k === 'back' && phone.app !== 'chat') { phone.open('chat'); return true; } const e = nav.el; if (!e || !phone.el.contains(e) || !nav.open(e)) return false;
-    if (e.classList.contains('ph-tab')) { if (k === 'up' || k === 'down') { const l = [...phone.apps.keys()]; nav.focus(phone.tab(l[l.indexOf(phone.app) + (k === 'up' ? -1 : 1)]) ?? e); return true; } if (k === 'left') return true; if (k !== 'right' && k !== 'ok') return false; nav.focus(inside()); return true; }
+    if (k === 'note') { phone.turn(1); return true; } if (k === 'back' && phone.app !== 'chat') { phone.open('chat'); return true; } const e = nav.el; if (!e || !nav.open(e)) return false; const up = k === 'up' ? -1 : k === 'down' ? 1 : 0;
+    // The three papers are a list of their own: down from the last one leads nowhere.
+    if (e.matches('.ph-plan')) { if (!up) return false; const l = [...desk.root.querySelectorAll<HTMLElement>('.ph-plan')], to = l[l.indexOf(e) + up]; if (to) nav.focus(to); return true; } if (!phone.el.contains(e)) return false;
+    if (e.classList.contains('ph-tab')) { if (up) { const l = [...phone.apps.keys()]; nav.focus(phone.tab(l[l.indexOf(phone.app) + up]) ?? e); return true; } if (k === 'left') return true; if (k !== 'right' && k !== 'ok') return false; nav.focus(inside()); return true; }
+    // Something to read moves under the frame. Only when there is no more of it the focus goes on.
+    if (e.matches('.ph-log, .ph-notes') && up) { const t = e.scrollTop, s = up < 0 ? t : e.scrollHeight - e.clientHeight - t; if (s > 4) { e.scrollTop = t + up * Math.min(s, 220); return true; } if (e.matches('.ph-log') && up > 0) { const r = chat?.firstReply(); if (r) nav.focus(r); return true; } if (up < 0 && !e.matches('.ph-log')) return true; }
     if (k === 'left' && !e.matches('.ware:not(:first-of-type), .ph-buy, .ph-face')) { nav.focus(phone.tab(phone.app)); return true; } return false;
   };
   const nav: Nav = new Nav(g, desk.root, { key, first: inside }); g.listen({ down: () => nav.on && (phone.apps.get(phone.app)?.hurry?.() ?? false) }); const end = nav.end.bind(nav), open = nav.open.bind(nav); nav.end = () => { end(); desk.end(); }; nav.open = (e) => ready(e) && open(e); return nav;
