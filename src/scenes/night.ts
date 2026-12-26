@@ -62,13 +62,13 @@ export async function runNight(g: Game, from = 0): Promise<NightResult> {
     old = { s: end.s, ready }; const o2 = await after(g, d, end, ready); if (o2.dark) { await d.tidy(); return { end: null, dark: true }; }
     if (special === 'candle') await play(g, end.lied ? extra.lied : extra.toldTruth, o); if (special === 'quiet' && end.noticed) await play(g, extra.noticed, o);
     await d.tidy(); if (o2.rewards) for (let i = 0; i < o2.rewards; i++) { const e = await choosePrize(g, i > 0); if (e) return { end: e }; }
-    const e = await play(g, o2.won ? s.won?.[h] : o2.nobody ? null : s.lost?.[h], o); if (e) return { end: e }; g.ui.hush(); g.store();
+    const e = await play(g, o2.won ? s.won?.[h] : o2.nobody ? null : s.lost?.[h], o); if (e) return { end: e }; g.ui.hush(); r.hand = h + 1; g.store(); r.hand = h;
   }
   if (n === 7) return { end: g.finale ?? 'goodnight' };
   const e = await play(g, r.again && s.leaveAgain ? s.leaveAgain : s.leave, o); if (e) return { end: e }; g.ui.hush(); await toBlack(g, 900); await g.wait(200); return { end: null, dark: false };
 }
 /** Coming back in the middle of a night: the same lights as before, no top-up. */
-function startNightQuiet(g: Game): void { const r = g.run!, h = r.hand; startNight(r); r.hand = h; }
+function startNightQuiet(g: Game): void { const r = g.run!, h = r.hand; if (!r.seen.hands) startNight(r); r.hand = h; }
 /** What the player may know about the next hand: everything was shown after the last one, then she changed one thing. */
 function carry(r: Game['run'], old: { s: HandEnd['s']; ready: Ready } | null, ready: Ready): Belief { const c = ready.cfg; return !old || r!.hand === 0 || c.hidden.length || ready.burning.length || !ready.change || ready.plan.act !== undefined ? newBelief(c.acting.length, c.hidden) : rehearsed(revealed(old.s.cfg.acting), ready.change, c.acting.length); }
 

@@ -1,0 +1,79 @@
+import { h } from '../engine/dom.ts';
+import type { Lang, T } from '../engine/i18n.ts';
+import type { Game } from '../game.ts';
+import { Nav } from './nav.ts';
+import { CREAM, INK, PINK, dice, doodle, line, paper, peg, scribble, spot, svg, swash, tape, uri, wob, type Doodle, type Sheet } from './scrawl.ts';
+import { M } from './strings_menu.ts';
+
+/** Pieces that the title, the pause sheet, the options and the album are built from. All of them are ink, none of them is a box. */
+
+/** Hand lettering: every letter stands a little crooked. */
+export function lettering(text: string, seed = 1, k = 1): HTMLElement {
+  const e = h('span.tm-let', { 'aria-label': text }); let n = 0; for (const [i, w] of text.split(' ').entries()) { if (i) e.append(' '); const b = h('span.tm-w', { 'aria-hidden': 'true' }); for (const ch of w) { const s = n++ + seed * 17; b.append(h('i', { style: `transform:translateY(${(wob(s, 3) * 0.035 * k).toFixed(3)}em) rotate(${(wob(s, 5) * 3.4 * k).toFixed(1)}deg)` }, ch)); } e.append(b); } return e;
+}
+/** Paints the background of an element once it has a size. Elements that are not on screen yet are painted with the given size. */
+export function paint(e: HTMLElement, f: (w: number, h: number) => string, w0 = 0, h0 = 0): void { const w = e.offsetWidth || w0, hh = e.offsetHeight || h0; if (w && hh) e.style.backgroundImage = uri(w, hh, f(w, hh)); }
+/** The black or pink brush stroke behind a word. */
+export const stripe = (e: HTMLElement, seed: number, fill = INK, edge: string | undefined = PINK, dry?: number): void => paint(e, (w, hh) => swash(w, hh, { seed, fill, edge, dry, run: 0.3 }));
+export const note = (e: HTMLElement, o: Sheet): void => paint(e, (w, hh) => paper(w, hh, o));
+export const pic = (inner: string, w: number, hh: number, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: svg(w, hh, inner), 'aria-hidden': 'true' });
+export const doodlePic = (k: Doodle, size: number, c = INK, w = 5, seed = 1, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: `<svg viewBox="-6 -6 112 112" width="${size}" height="${size}">${doodle(k, c, w, seed)}</svg>`, 'aria-hidden': 'true' });
+
+export interface BtnOpt { seed?: number; /** Colour of the brush stroke. */ fill?: string; edge?: string; color?: string; icon?: Doodle; go?: string; danger?: boolean; cls?: string; sub?: string; /** Paper instead of a brush stroke. */ paper?: boolean; off?: boolean }
+/** A button that is one stroke of ink (or one scrap of paper) with crooked letters on it. */
+export function btn(text: string, fn: (e: HTMLElement) => void, o: BtnOpt = {}): HTMLElement {
+  const s = o.seed ?? 1, b = h(`button.tm-btn${o.paper ? '.scrap' : ''}${o.cls ? '.' + o.cls : ''}`, { onclick: () => fn(b), disabled: !!o.off, ...(o.go !== undefined ? { 'data-go': o.go } : {}), ...(o.danger ? { 'data-danger': '' } : {}) }, o.icon ? doodlePic(o.icon, 56, o.paper ? INK : CREAM, 7, s, 'ic') : null, h('span.tx', null, lettering(text, s)), o.sub ? h('small', null, o.sub) : null);
+  if (o.color) b.style.color = o.color; requestAnimationFrame(() => { if (o.paper) note(b, { seed: s + 2, fill: o.fill ?? CREAM, drop: 7, line: 4.5, bow: 0.8 }); else stripe(b, s, o.fill ?? INK, o.edge ?? PINK); }); return b;
+}
+
+/** A sheet of paper over the frozen game. Resolves when it is closed. */
+export interface Pane { el: HTMLElement; page: HTMLElement; nav: Nav; close: () => void; done: Promise<void> }
+export interface WinOpt { w: number; h: number; x?: number; y?: number; rot?: number; sheet?: Sheet; cls?: string; tape?: boolean; back?: () => void; /** Where the focus starts. Asked again once the page has been filled by the caller. */ first?: (page: HTMLElement) => HTMLElement | null; key?: (k: string) => boolean | void; dim?: number; from?: 'left' | 'right' | 'top' | 'bottom'; onClose?: () => void }
+export function win(g: Game, o: WinOpt): Pane {
+  const x = o.x ?? (1920 - o.w) / 2, y = o.y ?? (1080 - o.h) / 2, r = o.rot ?? -1, page = h('div.tm-page', { style: `left:${x}px;top:${y}px;width:${o.w}px;height:${o.h}px;--r:${r}deg;--fx:${{ left: -140, right: 140, top: 0, bottom: 0 }[o.from ?? 'bottom']}%;--fy:${{ left: 6, right: 6, top: -130, bottom: 130 }[o.from ?? 'bottom']}%` });
+  const back = h('div.tm-paper', { html: svg(o.w, o.h, paper(o.w, o.h, { seed: 3, drop: 14, line: 6, ...o.sheet })) }); page.append(back); if (o.tape !== false) page.append(h('div.tm-tape', { html: svg(210, 62, tape(210, 62, 4)), style: `left:${o.w / 2 - 105}px;top:-24px;transform:rotate(2deg)` }));
+  const el = h(`div.tm.tm-win${o.cls ? '.' + o.cls : ''}`, null, h('div.tm-dim', { style: `--dim:${o.dim ?? 0.62}` }), page); g.ui.root.append(el); let open = true, res: () => void = () => {}; const done = new Promise<void>((d) => { res = d; });
+  const close = (): void => { if (!open) return; open = false; nav.end(); el.classList.add('out'); g.snd.sfx('page', { vol: 0.5, rate: 0.9 }); o.onClose?.(); res(); setTimeout(() => el.remove(), 260); };
+  const nav: Nav = new Nav(g, el, { modal: true, back: o.back ?? close, first: () => o.first?.(page) ?? null, key: o.key }); queueMicrotask(() => { if (open && !nav.el && g.input.mode === 'keys') nav.focus(o.first?.(page) ?? nav.list()[0], true); }); return { el, page, nav, close, done };
+}
+/** One question, two answers. True means yes. The careful answer is chosen first. */
+export function ask(g: Game, text: string, yes: string, no: string, o: { danger?: boolean; sub?: string } = {}): Promise<boolean> {
+  return new Promise((r) => {
+    let v = false; const w = win(g, { w: 980, h: 470, rot: 1.4, cls: 'tm-ask', sheet: { seed: 9, torn: 'b', drop: 16 }, dim: 0.5, first: (p) => p.querySelector<HTMLElement>('.stay'), onClose: () => r(v) }); const stay = btn(no, () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 5, go: 'stay', cls: 'big.stay' });
+    w.page.append(h('p.q', null, text), o.sub ? h('p.s', null, o.sub) : '', h('div.row', null, btn(yes, () => { v = true; g.snd.sfx('ui_ok'); w.close(); }, { seed: 8, fill: PINK, edge: INK, danger: o.danger, go: o.danger ? undefined : 'yes', cls: 'big' }), stay)); g.snd.sfx('page', { vol: 0.7 });
+  });
+}
+
+// ---------------------------------------------------------------- the controls of the options page
+/** A lamp switch. In a `panel` several of them stand side by side with the word below. */
+export function flip(on: () => boolean, set: (v: boolean) => void, label: string, g: Game, seed = 1, panel = false): HTMLElement {
+  const face = h('span.sw'); const draw = (): void => { const v = on(); face.innerHTML = svg(118, 84, switchArt(v, seed)); e.classList.toggle('yes', v); e.setAttribute('aria-pressed', String(v)); state.textContent = g.tr(v ? M.on : M.off); }; const state = h('em');
+  const e = h(`button.tm-flip${panel ? '.panel' : ''}`, { onclick: () => { set(!on()); g.snd.sfx(on() ? 'bulb_on' : 'bulb_off', { vol: 0.5 }); draw(); face.animate([{ transform: 'scale(1.18) rotate(-4deg)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,1.7,.4,1)' }); }, ...(panel ? {} : { 'data-lr': '' }) }, h('span.lb', null, label), face, state) as HTMLElement; e.addEventListener('lr', (ev) => { if (((ev as CustomEvent<number>).detail > 0) !== on()) e.click(); }); draw(); return e;
+}
+function switchArt(on: boolean, s: number): string {
+  const plate = paper(118, 84, { seed: s, fill: on ? '#ffe08f' : '#cfc4dd', drop: 6, line: 4.5, bow: 0.5 }); const x = on ? 72 : 36;
+  return plate + line([[30, 43, 15], [58, 41, 16], [88, 43, 15]], INK, s) + (on ? line([[34, 43, 6], [58, 41, 7], [80, 43, 6]], PINK, s + 1) : '') + spot(x, 42, 20, INK, s + 2) + spot(x - 1, 40, 15, on ? CREAM : '#8d84ab', s + 3) + (on ? spot(x - 5, 35, 4, '#fff', s) : '');
+}
+/** An ink line with a moth on it. The nearer she is to the lamp, the brighter the lamp. */
+export function slider(get: () => number, set: (v: number) => void, label: string, g: Game, seed = 1, done: () => void = () => {}): HTMLElement {
+  const W = 470, X0 = 24, X1 = 384, fill = h('span.fill'), knob = h('span.knob', { html: svg(92, 92, mothArt(seed)) }), lamp = h('span.lamp', { html: `<svg viewBox="-6 -6 112 112" width="84" height="84">${spot(50, 36, 30, '#ffd976', 2)}${doodle('bulb', INK, 6, 2)}</svg>` }), num = h('em');
+  const rail = h('span.rail', { html: svg(W, 92, line([[14, 50, 3], [120, 47, 8], [260, 51, 8], [390, 48, 4]], INK, seed) + [0, 1, 2, 3, 4].map((i) => line([[X0 + i * 90, 60, 2], [X0 + i * 90 + wob(i, seed) * 2, 72, 5]], INK, i)).join('')) }, fill, lamp, knob);
+  const e = h('button.tm-slide', { 'data-lr': '' }, h('span.lb', null, label), rail, num) as HTMLElement;
+  const draw = (): void => { const v = get(), x = X0 + v * (X1 - X0); knob.style.transform = `translate(${x - 46}px, ${-8 - Math.sin(v * 3.14) * 5}px) rotate(${8 + v * 14}deg)`; fill.style.width = `${x - 12}px`; lamp.style.opacity = String(0.28 + v * 0.72); lamp.style.filter = v > 0.02 ? `drop-shadow(0 0 ${Math.round(v * 16)}px #ffb030)` : 'grayscale(1)'; num.textContent = String(Math.round(v * 10)); };
+  const put = (v: number, quiet = false): void => { const q = Math.round(Math.max(0, Math.min(1, v)) * 20) / 20; if (q === get()) return; set(q); draw(); if (!quiet) { g.snd.sfx('ui_move', { vol: 0.5, rate: 0.8 + q * 0.6 }); done(); } };
+  e.addEventListener('lr', (ev) => put(get() + (ev as CustomEvent<number>).detail * 0.1)); let id = -1; const at = (ev: PointerEvent): number => { const b = rail.getBoundingClientRect(), s = g.stage, a = s.map(b.left, b.top), c = s.map(b.right, b.bottom), p = s.map(ev.clientX, ev.clientY); return (p.x - Math.min(a.x, c.x) - X0) / (X1 - X0); };
+  rail.addEventListener('pointerdown', (ev) => { id = ev.pointerId; try { rail.setPointerCapture(id); } catch { /* fine without */ } knob.classList.add('hold'); put(at(ev)); ev.preventDefault(); }); rail.addEventListener('pointermove', (ev) => { if (ev.pointerId === id) put(at(ev)); }); const end = (ev: PointerEvent): void => { if (ev.pointerId !== id) return; id = -1; knob.classList.remove('hold'); done(); }; rail.addEventListener('pointerup', end); rail.addEventListener('pointercancel', end); draw(); return e;
+}
+/** One of a few words. The chosen one is circled. */
+export function picker<A>(items: readonly { v: A; t: string; danger?: boolean }[], get: () => A, set: (v: A) => void, label: string, g: Game, seed = 1): HTMLElement {
+  const row = h('span.opts'); const e = h('div.tm-pick', null, h('span.lb', null, label), row); const bs = items.map((x, i) => h('button.tm-opt', { onclick: () => { set(x.v); g.snd.sfx('pencil', { vol: 0.7 }); draw(); } }, lettering(x.t, seed + i, 0.6)) as HTMLElement); row.append(...bs);
+  const draw = (): void => bs.forEach((b, i) => { const on = items[i].v === get(); b.classList.toggle('yes', on); b.setAttribute('aria-pressed', String(on)); if (on) requestAnimationFrame(() => paint(b, (w, hh) => loop(w, hh, seed + i))); else b.style.backgroundImage = ''; }); draw(); return e;
+}
+/** A word circled in one go with a red pen. */
+export const loop = (w: number, hh: number, seed = 1, c = '#d9155a'): string => line(Array.from({ length: 17 }, (_, i) => { const t = i / 16, a = -2.5 + t * 6.9, kx = w / 2 - 9 - 5 * dice(i, seed), ky = hh / 2 - 9 - 5 * dice(i, seed + 3); return [w / 2 + Math.cos(a) * (kx - t * 3), hh / 2 + Math.sin(a) * (ky - t * 4), 3 + 3.4 * Math.sin(t * 3.1)] as [number, number, number]; }), c, seed);
+export function mothArt(s = 1, wing = '#dfe5c8'): string {
+  const P = (p: number[][]): string => p.map((q, i) => `${i ? 'L' : 'M'}${q[0]} ${q[1]}`).join('') + 'Z'; const l = P([[45, 48], [30, 24], [10, 14], [5, 32], [16, 48], [32, 54], [20, 64], [24, 80], [36, 74], [45, 58]]), r = P([[48, 48], [62, 24], [82, 13], [88, 31], [77, 48], [61, 54], [73, 64], [70, 80], [57, 74], [48, 58]]);
+  return `<g class="wl"><path d="${l}" fill="${INK}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/><path d="${l}" fill="${wing}"/>${spot(20, 32, 6, PINK, s)}</g><g class="wr"><path d="${r}" fill="${INK}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/><path d="${r}" fill="${wing}"/>${spot(73, 32, 6, PINK, s + 1)}</g>` + line([[46, 34, 8], [46.5, 50, 12], [47, 72, 4]], INK, s) + line([[45, 33, 2.6], [40, 20, 2.6], [30, 10, 1.6]], INK, s) + line([[48, 33, 2.6], [54, 20, 2.6], [63, 9, 1.6]], INK, s + 1);
+}
+export { doodle, line, paper, peg, scribble, spot, svg, swash, tape };
+export type { Lang, T };
