@@ -1,4 +1,4 @@
-import { bulbUrl, iconUrl } from '../../art/icons.ts';
+import { iconUrl } from '../../art/icons.ts';
 import { items } from '../../content/index.ts';
 import type { ItemText, T } from '../../content/types.ts';
 import { h } from '../../engine/dom.ts';
@@ -9,6 +9,7 @@ import { buy, canBuy, costOf, type Ware } from '../../game/run.ts';
 import { P } from '../../ui/strings_phone.ts';
 import { CREAM, INK, LIP, MINT, PINK, WARM, dot, drift, g as grp, hatch, lined, ln, path, poly, rnd, sh, sheet, svg, tone, uri, wob } from './draw.ts';
 import { NERVOUS, drawn, skin, strip, type App, type Live, type Phone } from './shell.ts';
+import { wareUrl } from './gifts.ts';
 import { kiss } from './things.ts';
 
 /** Watt's lamp shop: four things on hooks, a jar with your dust, and one thing that is not for sale. First tap: what it does. Second tap: yours. */
@@ -22,11 +23,11 @@ export class Shop implements App {
   }
   private text(w: Ware): ItemText { return w.kind === 'bulb' ? items.bulbs[w.id] : items.tricks[w.id]; }
   private hang(w: Ware, i: number): void {
-    const s: Slot = { w, sold: false, el: h('button.ware', { onclick: (e: MouseEvent) => this.tap(s, e.timeStamp), style: { left: `${20 + i * 188}px`, top: `${436 + (i % 2) * 12}px` }, title: tr(this.text(w).name) }, h('i.hook', { html: svg(60, 80, ln([[30, 0, 7], [31, 30, 8], [20, 46, 8], [24, 62, 7], [38, 62, 6], [44, 50, 3]], INK, i + 2) + ln([[29, 2, 2], [30, 30, 2.6], [19, 46, 2.6]], '#8d84ab', i)) }), h('i.pic', { style: { backgroundImage: w.kind === 'bulb' ? bulbUrl(w.id, true, 260) : iconUrl(w.id, 260) } }), h('span.tag')) }; this.slots.push(s); this.el.append(s.el); this.live.do(() => this.price(s));
+    const s: Slot = { w, sold: false, el: h('button.ware', { onclick: (e: MouseEvent) => this.tap(s, e.timeStamp), style: { left: `${20 + i * 188}px`, top: `${436 + (i % 2) * 12}px` }, title: tr(this.text(w).name) }, h('i.hook', { html: svg(60, 80, ln([[30, 0, 7], [31, 30, 8], [20, 46, 8], [24, 62, 7], [38, 62, 6], [44, 50, 3]], INK, i + 2) + ln([[29, 2, 2], [30, 30, 2.6], [19, 46, 2.6]], '#8d84ab', i)) }), h('i.pic', { style: { backgroundImage: wareUrl(w.id) } }), h('span.tag')) }; this.slots.push(s); this.el.append(s.el); this.live.do(() => this.price(s));
   }
   private price(s: Slot): void { const e = s.el.querySelector<HTMLElement>('.tag')!; if (s.sold) e.textContent = tr(P.sold); else e.replaceChildren(String(costOf(this.g.run!, s.w)), h('i', { style: { backgroundImage: iconUrl('dust', 90) } })); s.el.classList.toggle('sold', s.sold); s.el.classList.toggle('poor', !s.sold && canBuy(this.g.run!, s.w) !== 'ok'); s.el.toggleAttribute('data-go', !s.sold && canBuy(this.g.run!, s.w) === 'ok'); if (s.el.dataset.go !== undefined) s.el.dataset.go = 'ware'; skin(e, (w, hh) => tagShape(w, hh, this.slots.indexOf(s) + 1, s.sold ? '#cfc6da' : CREAM)); }
   /** The dead bulb with the faded kiss. */
-  private relic(): HTMLElement { const b = h('button.relic', { onclick: () => { this.g.snd.sfx('ui_deny', { vol: 0.4 }); b.animate([{ transform: 'rotate(-7deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(-3deg)' }, { transform: 'none' }], { duration: 700, easing: 'ease-in-out' }); this.sel = null; this.show(true); } }, h('i.hook', { html: svg(60, 80, ln([[30, 0, 5], [31, 40, 5], [28, 78, 5]], INK, 3)) }), h('i.pic', { style: { backgroundImage: bulbUrl('warm', false, 200) } }), h('i.lip', { html: svg(120, 120, grp(kiss('#b5587e', 3), 'translate(60 60) rotate(-12) scale(.62)').replace('opacity=".94"', 'opacity=".55"')) }), h('span.tag')); this.live.do(() => { const e = b.querySelector<HTMLElement>('.tag')!; e.textContent = tr(P.notForSale); skin(e, (w, hh) => tagShape(w, hh, 9, CREAM)); }); return b; }
+  private relic(): HTMLElement { const b = h('button.relic', { onclick: () => { this.g.snd.sfx('ui_deny', { vol: 0.4 }); b.animate([{ transform: 'rotate(-7deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(-3deg)' }, { transform: 'none' }], { duration: 700, easing: 'ease-in-out' }); this.sel = null; this.show(true); } }, h('i.hook', { html: svg(60, 80, ln([[30, 0, 5], [31, 40, 5], [28, 78, 5]], INK, 3)) }), h('i.pic', { style: { backgroundImage: wareUrl('warm', false) } }), h('i.lip', { html: svg(120, 120, grp(kiss('#b5587e', 3), 'translate(60 60) rotate(-12) scale(.62)').replace('opacity=".94"', 'opacity=".55"')) }), h('span.tag')); this.live.do(() => { const e = b.querySelector<HTMLElement>('.tag')!; e.textContent = tr(P.notForSale); skin(e, (w, hh) => tagShape(w, hh, 9, CREAM)); }); return b; }
   private at = 0; /** The warm bulb never sells out, so a double click must not take two. */ private paid = -9999;
   private tap(s: Slot, now: number): void { if (s.sold) { this.g.snd.sfx('ui_deny', { vol: 0.5 }); return; } if (this.sel === s) { if (now - this.at >= NERVOUS || this.g.ui.fast) this.pay(now); else this.at = now; return; } this.sel = s; this.at = now; this.g.snd.sfx(s.w.kind === 'bulb' ? 'bulb_squeak' : 'trick', { vol: 0.5 }); s.el.animate([{ transform: 'rotate(-10deg)' }, { transform: 'rotate(7deg)' }, { transform: 'rotate(-3deg)' }, { transform: 'none' }], { duration: 520, easing: 'ease-in-out' }); this.show(); }
   /** The paper on the counter: his one line, or what the thing does. */
