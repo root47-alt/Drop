@@ -50,6 +50,11 @@ export function scribble(w: number, h: number, c = PINK, o: { turns?: number; wi
   const n = o.turns ?? Math.max(3, Math.round(w / 60)), s = o.seed ?? 1, p: P3[] = []; for (let i = 0; i <= n * 2; i++) { const t = i / (n * 2); p.push([w * (0.03 + 0.94 * t) + wob(i, s) * w * 0.014, h * (i % 2 ? 0.24 + 0.14 * dice(i, s) : 0.7 + 0.18 * dice(i, s + 3)), (o.width ?? 6) * (0.65 + 0.5 * dice(i, s + 5))]); } return line(p, c, s, 0.7);
 }
 
+/** The outline of a soft closed shape in one go, heavier on the side that looks to (dx, dy): that is what makes it ink and not a border. */
+export function rim(p: readonly P2[], w: number, dx = 0.4, dy = 0.8, seed = 1, c = INK): string {
+  const q = curve(p, 8, true), n = q.length, P = q.map((z, i) => { const a = q[(i + n - 1) % n], b = q[(i + 1) % n], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [z[0], z[1], w * (1 + 0.6 * (((b[1] - a[1]) / l) * dx - ((b[0] - a[0]) / l) * dy))] as P3; }); return line([...P, P[0]], c, seed, 0.2);
+}
+
 // ---------------------------------------------------------------- wrapping
 export const svg = (w: number, h: number, inner: string, more = ''): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n1(w)} ${n1(h)}" width="${n1(w)}" height="${n1(h)}" ${more}>${inner}</svg>`;
 /** The same for a background that is stretched with the element. */
