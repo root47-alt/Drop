@@ -8,7 +8,8 @@ import { lights, newRun, sleepless, type Bulb, type Run } from '../game/run.ts';
 import { LOGO, sign } from '../ui/logo.ts';
 import { Nav } from '../ui/nav.ts';
 import { ask, btn, doodlePic, flip, lettering, mothArt, pic, round } from '../ui/parts.ts';
-import { CREAM, INK, PINK, area, at, blob, clip, hatch, ink, line, paper, poly, ring, solid, spot, svg, swash, tape, type Doodle } from '../ui/scrawl.ts';
+import { hand } from '../ui/prop_art.ts';
+import { CREAM, INK, PINK, area, at, clip, ink, line, paper, poly, ring, solid, spot, svg, swash, tape, type Doodle } from '../ui/scrawl.ts';
 import { BACK, DARK, HELLO, IDLE, M, NEW, PLEA, THREE, WAITING } from '../ui/strings_menu.ts';
 import { album, type Tab } from './album.ts';
 import { insomniac } from './insomnia.ts';
@@ -125,8 +126,8 @@ class Title {
   private seen: [number, number] = [0, 0];
   /** Nobody touches anything: she taps on the glass between you and her. Once. */
   private async knock(): Promise<void> {
-    const g = this.g, w = g.world, L = w.lumi; this.busy = true; L.pose({ eyes: 'wide', ant: 'up', wings: 'calm', body: 'lean' }); w.look(SEAT.x + 26, SEAT.y - 34, 1.62); g.snd.hum('curious'); await g.wait(620); const f = h('div.tm-finger', { html: svg(460, 640, finger()) }), glass = h('div.tm-glass'); this.root.append(glass, f); await g.wait(260);
-    for (let i = 0; i < 2; i++) { f.animate([{ transform: 'translate(0,0) rotate(-14deg)' }, { transform: 'translate(-34px,-40px) rotate(-17deg) scale(1.05)', offset: 0.45 }, { transform: 'translate(0,0) rotate(-14deg)' }], { duration: 260, easing: 'ease-in-out' }); await g.wait(120); g.snd.sfx('tap', { vol: 1 }); w.shake(0.35); glass.append(h('i', { html: svg(360, 360, ripples(i)) })); await g.wait(240); }
+    const g = this.g, w = g.world, L = w.lumi; this.busy = true; L.pose({ eyes: 'wide', ant: 'up', wings: 'calm', body: 'lean' }); w.look(SEAT.x + 26, SEAT.y - 34, 1.62); g.snd.hum('curious'); await g.wait(620); const f = h('div.tm-finger', { html: svg(460, 640, hand()) }), glass = h('div.tm-glass'); this.root.append(glass, f); await g.wait(260);
+    for (let i = 0; i < 2; i++) { f.animate([{ transform: 'rotate(-9deg) scale(.94)' }, { transform: 'translate(-6px,14px) rotate(-12deg)', offset: 0.45 }, { transform: 'rotate(-9deg) scale(.94)' }], { duration: 260, easing: 'ease-in-out' }); await g.wait(120); g.snd.sfx('tap', { vol: 1 }); w.shake(0.35); glass.append(h('i', { html: svg(360, 360, ripples(i)) })); await g.wait(240); }
     const l = g.bag('title.idle', IDLE); if (l) this.say(l, 4); await g.wait(1500); f.classList.add('away'); await g.wait(1800); f.remove(); glass.remove(); w.look(SEAT.x, SEAT.y, SEAT.z); L.pose(REST); this.busy = false;
   }
 }
@@ -147,17 +148,6 @@ function curtain(): string {
 }
 /** What is left on the table from last time: a pair and the odd one. They lie flat, so they are seen from the side. */
 function litter(g: Game): HTMLElement { const u = g.world.art.urls as Record<string, string>, k = Object.keys(u).filter((x) => x !== 'blackout'), one = k[3 % k.length]; const card = (n: string, x: number, y: number, r: number): HTMLElement => h('i', { style: `left:${x}px;top:${y}px;transform:perspective(900px) rotateX(58deg) rotate(${r}deg);background-image:${u[n]}` }); return h('div.tm-litter', null, card(one, 836, 834, -26), card(one, 890, 852, -10), card('blackout', 1016, 842, 19)); }
-/** Her finger on your screen: the pad pressed flat, a pointed pink nail behind it, two more fingers folded away. */
-function finger(): string {
-  const skin = '#ece9e9', shade = '#c4b7c9', dim = '#a897b5', b = (p: P2[]): string => blob(p, 5); const C = b([[380, 650], [372, 470], [368, 398], [392, 366], [424, 376], [446, 430], [462, 540], [468, 650]]), B = b([[300, 650], [292, 470], [282, 368], [296, 322], [334, 306], [370, 326], [392, 380], [410, 470], [420, 560], [424, 650]]);
-  const T = b([[232, 650], [222, 560], [198, 462], [180, 398], [168, 352], [140, 286], [116, 226], [92, 166], [84, 122], [98, 88], [130, 72], [164, 80], [188, 112], [208, 158], [232, 214], [262, 270], [288, 330], [312, 404], [336, 500], [350, 580], [356, 650]]);
-  return '<g transform="translate(40 0) scale(.86 1)">' + at(C, shade) + line([[372, 650, 6], [370, 500, 9], [366, 402, 11], [390, 364, 14], [426, 376, 15], [450, 436, 16], [466, 540, 15], [470, 650, 10]], INK, 5)
-    + at(B, skin) + clip(B, area([[340, 300], [372, 390], [386, 500], [392, 660], [440, 660], [430, 360]], shade) + hatch(306, 430, 60, 110, dim, { gap: 17, width: 5, lean: 0.4, seed: 3 })) + line([[296, 650, 7], [290, 480, 9], [280, 370, 11], [296, 320, 13], [336, 303, 14], [372, 324, 15], [396, 384, 16], [414, 470, 16], [424, 560, 14], [428, 650, 10]], INK, 7) + line([[318, 372, 2], [344, 362, 7], [364, 368, 3]], INK, 8)
-    + area([[90, 112], [78, 70], [66, 22], [104, 40], [146, 60], [160, 82], [128, 74], [104, 88]], PINK) + line([[88, 122, 5], [76, 72, 9], [64, 16, 7]], INK, 9) + line([[64, 16, 6], [106, 36, 9], [150, 58, 9], [170, 84, 5]], INK, 10) + line([[82, 44, 2], [92, 62, 6], [98, 80, 2]], '#ffd3e3', 11)
-    + at(T, skin) + clip(T, area([[206, 100], [218, 190], [244, 268], [270, 340], [292, 430], [310, 540], [318, 660], [380, 660], [370, 400], [270, 180]], shade) + area([[92, 118], [112, 94], [148, 96], [172, 128], [168, 164], [138, 178], [108, 164]], '#ffc3d6') + area([[108, 122], [126, 108], [146, 118], [140, 138], [116, 142]], '#fff') + hatch(214, 300, 50, 56, dim, { gap: 14, width: 4.5, lean: 0.5, seed: 5 }) + hatch(262, 480, 50, 90, dim, { gap: 15, width: 5, lean: 0.4, seed: 9 }))
-    + line([[230, 650, 6], [220, 556, 9], [196, 460, 8], [178, 396, 10], [167, 352, 7], [138, 286, 10], [114, 226, 8], [90, 166, 10], [82, 122, 9], [97, 86, 10], [130, 70, 12], [166, 78, 11]], INK, 1) + line([[160, 76, 6], [190, 110, 15], [211, 157, 13], [235, 213, 17], [265, 268, 13], [292, 330, 18], [316, 403, 15], [340, 499, 18], [354, 580, 15], [360, 650, 10]], INK, 2)
-    + line([[152, 246, 2], [176, 238, 8], [198, 226, 3]], INK, 3) + line([[160, 262, 1], [178, 257, 5], [194, 248, 1]], INK, 4) + line([[196, 392, 2], [226, 380, 9], [256, 362, 3]], INK, 5) + line([[206, 410, 1], [230, 402, 5], [250, 390, 1]], INK, 6) + '</g>';
-}
 const ripples = (s: number): string => ring(180, 180, 60, 9, CREAM, s + 1, 4.8, 0.4) + ring(180, 180, 104, 6, CREAM, s + 3, 4.2, 1.7) + ring(180, 180, 148, 3.6, CREAM, s + 5, 3.6, 3.1);
 
 /** The cord: a tassel on a line that gives a little. When the line is slack it bows to one side, so it never folds, whatever anybody does to it. */
