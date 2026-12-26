@@ -1,17 +1,23 @@
-export type Lang = 'en' | 'es';
-export const LANGS: readonly { id: Lang; name: string }[] = [{ id: 'en', name: 'English' }, { id: 'es', name: 'Español' }];
-/** A text in every language. */
-export type T = Record<Lang, string>;
-let lang: Lang = 'en';
-const subs = new Set<() => void>();
+export type Lang = 'en' | 'es' | 'pt' | 'zh' | 'ja';
+export const LANGS: readonly { id: Lang; name: string }[] = [{ id: 'en', name: 'English' }, { id: 'es', name: 'Español' }, { id: 'pt', name: 'Português' }, { id: 'zh', name: '简体中文' }, { id: 'ja', name: '日本語' }];
+/** A text as the writers wrote it, in two languages. The others are looked up by it in src/content/lang (see langs.ts). */
+export type T = Record<'en' | 'es', string>;
+let lang: Lang = 'en'; const subs = new Set<() => void>();
+const books: Partial<Record<Lang, Record<string, string>>> = {};
+/** What a page has to say about its language, so that the right shapes and line breaks are used. */
+const HTML: Record<Lang, string> = { en: 'en', es: 'es', pt: 'pt-BR', zh: 'zh-Hans', ja: 'ja' };
 
 export const getLang = (): Lang => lang;
-export function setLang(l: Lang): void { if (l === lang) return; lang = l; document.documentElement.lang = l; for (const f of [...subs]) f(); }
+export function setLang(l: Lang): void { document.documentElement.lang = HTML[l]; if (l === lang) return; lang = l; for (const f of [...subs]) f(); }
 export const onLang = (f: () => void): (() => void) => { subs.add(f); return () => subs.delete(f); };
-export function guessLang(): Lang { return (navigator.languages ?? [navigator.language]).some((l) => l?.toLowerCase().startsWith('es')) && !(navigator.language ?? '').toLowerCase().startsWith('en') ? 'es' : 'en'; }
+/** The words of a language. A key is the English text, or English|Spanish where the same English means two things. */
+export function setBook(l: Lang, book: Record<string, string>): void { books[l] = book; }
+/** For the very first start: the first language of the browser or the system that the game speaks. */
+export function guessLang(can: readonly Lang[] = ['en', 'es']): Lang { for (const l of navigator.languages ?? [navigator.language]) { const k = l?.toLowerCase().slice(0, 2) as Lang; if (can.includes(k)) return k; } return 'en'; }
 
 /** Fill {name} slots. */
 export const fill = (s: string, v?: Record<string, string | number>): string => (v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s);
-export const tr = (t: T | string, v?: Record<string, string | number>): string => fill(typeof t === 'string' ? t : (t[lang] ?? t.en), v);
+const other = (t: T): string => { const b = books[lang]; return b ? (b[`${t.en}|${t.es}`] ?? b[t.en] ?? t.en) : t.en; };
+export const tr = (t: T | string, v?: Record<string, string | number>): string => fill(typeof t === 'string' ? t : lang === 'en' ? t.en : lang === 'es' ? t.es : other(t), v);
 /** Plural helper: n === 1 picks the first form. */
 export const plural = (n: number, one: string, many: string): string => fill(n === 1 ? one : many, { n });
