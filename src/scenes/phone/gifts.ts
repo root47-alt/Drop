@@ -1,6 +1,6 @@
 import type { P2 } from '../../art/brush.ts';
-import type { TrickId } from '../../content/types.ts';
-import { CREAM, INK, LIP, PINK, WARM, blobPts, dot, g as grp, hatch, heartPts, lined, ln, path, poly, rnd, ring, sh, sheet, tone, wob } from './draw.ts';
+import type { BulbId, TrickId } from '../../content/types.ts';
+import { CREAM, INK, LIP, PINK, WARM, blobPts, dot, g as grp, hatch, heartPts, lined, ln, path, poly, rnd, ring, sh, sheet, tone, uri, wob } from './draw.ts';
 
 /** What Noa sends home with you. In your pocket it is an icon, on your table it is a thing: it has a weight, a dark side, and a history. Box of 400 x 400, it stands on y = 380. */
 const at = (s: string, x: number, y: number, r = 0, k = 1): string => grp(s, `translate(${x} ${y}) rotate(${r}) scale(${k})`);
@@ -47,16 +47,45 @@ const jar = (): string => {
     + lined(glass, 'none', 11, 3) + at(sheet(150, 104, 5, { torn: '', fill: '#fff0b4', ink: 5, amp: 5, folds: 0 }) + at(ln([[0, -14, 5], [0, 20, 7]], INK) + ln([[0, -6, 3], [-30, -24, 6], [-36, 4, 6], [0, 8, 3]], INK, 2) + ln([[0, -6, 3], [30, -24, 6], [36, 4, 6], [0, 8, 3]], INK, 3) + ln([[0, 8, 3], [-20, 26, 5], [-4, 24, 3]]) + ln([[0, 8, 3], [20, 26, 5], [4, 24, 3]]) + ln([[-2, -16, 3], [-14, -30, 3]]) + ln([[2, -16, 3], [14, -30, 3]]), 74, 54, -5, 1.02), 92, 208, -4)
     + lined([[92, 78], [200, 68], [310, 76], [316, 128], [200, 138], [86, 130]], '#8d84ab', 11, 5, { smooth: false, shade: 14, tone: '#4f4372' }) + ln([[108, 92, 2], [180, 84, 7], [260, 86, 2]], '#d8d0ea', 3) + ribs([104, 126], [300, 124], [0, -22], 12, INK, 4) + ln([[98, 180, 3], [92, 250, 12], [98, 322, 4]], '#fff', 5) + ln([[112, 342, 2], [122, 352, 7], [140, 358, 2]], '#fff', 6);
 };
-/** One line, three sheets. */
-const letter = (): string => {
+/** One line, three sheets. Only the good one hangs in the shop. */
+const letter = (table = true): string => {
   const ball = (x: number, y: number, r: number, s: number): string => lined(blobPts(x, y, r, s, 9, 0.16), CREAM, 9, s, { smooth: false, shade: 14 }) + ln([[x - r * 0.6, y - r * 0.2, 2], [x - 4, y + 4, 4], [x + r * 0.2, y - r * 0.6, 2]], INK, s) + ln([[x - 4, y + 4, 3], [x + r * 0.3, y + r * 0.6, 2]], INK, s + 1) + ln([[x - r * 0.4, y + r * 0.4, 2], [x - r * 0.1, y + r * 0.62, 3]], INK, s + 2);
-  return ball(6, 350, 34, 3) + ball(400, 354, 28, 6) + sh([[46, 122], [356, 106], [372, 326], [60, 346]], INK, false, 'opacity=".5"') + lined([[34, 112], [346, 94], [360, 312], [50, 332]], CREAM, 12, 4, { smooth: false, shade: 20 }) + ln([[42, 322, 5], [130, 230, 8], [176, 202, 5]], INK, 5) + ln([[352, 304, 5], [262, 222, 8], [226, 198, 5]], INK, 6)
+  return (table ? ball(6, 350, 34, 3) + ball(400, 354, 28, 6) : '') + sh([[46, 122], [356, 106], [372, 326], [60, 346]], INK, false, 'opacity=".5"') + lined([[34, 112], [346, 94], [360, 312], [50, 332]], CREAM, 12, 4, { smooth: false, shade: 20 }) + ln([[42, 322, 5], [130, 230, 8], [176, 202, 5]], INK, 5) + ln([[352, 304, 5], [262, 222, 8], [226, 198, 5]], INK, 6)
     + sh([[40, 118], [340, 100], [300, 164], [206, 234], [186, 236], [96, 174]], INK, true, 'opacity=".22"') + lined([[36, 112], [190, 100], [344, 95], [276, 160], [204, 218], [186, 220], [112, 166]], '#fffaf0', 10, 7, { smooth: false, shade: 14 }) + hatch(300, 214, 40, 70, 6, 4, '#d6c4a6', 6, 0.3)
     + at(path(poly(heartPts.map(([x, y]) => [x * 1.02 + 5, y * 1.02 + 8])), INK, 'opacity=".5"') + lined(heartPts, PINK, 9, 3, { shade: 12, tone: LIP }) + ln([[-26, -6, 2], [-24, -20, 7], [-12, -26, 2]], '#ffd0e3', 2), 198, 206, -6, 1.02)
-    + at(lined([[0, 0], [16, -9], [206, -13], [207, 12], [16, 10]], WARM, 8, 3, { smooth: false, shade: 7, tone: '#c9793a' }) + sh([[0, 0], [16, -8], [17, 9]], '#f3dcb6', false) + dot(3, 0, 4, INK, 2) + sh([[190, -11], [206, -12], [207, 11], [190, 11]], PINK, false) + ln([[190, -12, 4], [190, 11, 5]], INK, 3), 96, 366, 3);
+    + (table ? at(lined([[0, 0], [16, -9], [206, -13], [207, 12], [16, 10]], WARM, 8, 3, { smooth: false, shade: 7, tone: '#c9793a' }) + sh([[0, 0], [16, -8], [17, 9]], '#f3dcb6', false) + dot(3, 0, 4, INK, 2) + sh([[190, -11], [206, -12], [207, 11], [190, 11]], PINK, false) + ln([[190, -12, 4], [190, 11, 5]], INK, 3), 96, 366, 3) : '');
 };
 /** The bus that brought you home still sticks to it. */
 export const ticket = (): string => sh([[8, 22], [104, 8], [112, 62], [18, 78]], INK, false, 'opacity=".5"') + lined([[2, 14], [16, 12], [98, 0], [104, 14], [100, 26], [108, 38], [104, 52], [12, 68], [14, 52], [6, 42], [10, 28]], '#ffd873', 7, 4, { smooth: false, shade: 8 }) + ln([[60, 20, 4], [44, 22, 6], [42, 36, 6], [56, 38, 5], [62, 26, 5], [60, 44, 6], [48, 56, 4]], LIP, 3) + dot(86, 20, 6, INK, 2) + ln([[24, 26, 2], [32, 25, 3]], INK, 4) + ln([[24, 38, 2], [34, 37, 3]], INK, 5);
 /** The light of the flashlight, up to where nobody sits today. */
 export const beam = (): string => path(poly([[204, 640], [336, 636], [560, -20], [-20, -20]]), '#ffc64a', 'opacity=".34"') + path(poly([[224, 640], [316, 636], [452, -20], [86, -20]]), '#ffe48f', 'opacity=".36"') + Array.from({ length: 14 }, (_, i) => dot(120 + rnd(i, 3) * 300, 40 + rnd(i, 7) * 520, 2.4 + 3 * rnd(i, 5), '#fff6cf', i)).join('');
-export const GIFTS: Partial<Record<TrickId, () => string>> = { sweater, photo: camera, flashlight: torch, sugar: jar, letter };
+/** Back where it came from. The arrow has more confidence than you. */
+const back = (): string => {
+  const arc: [number, number, number][] = [[312, 262, 20], [342, 196, 48], [322, 122, 52], [252, 74, 52], [176, 74, 50], [132, 104, 46]];
+  return at(sh([[92, 128], [262, 118], [274, 372], [104, 382]], INK, false, 'opacity=".5"') + lined([[78, 118], [250, 108], [262, 358], [90, 370]], CREAM, 12, 4, { smooth: false, shade: 14 }) + lined([[98, 138], [232, 130], [242, 338], [108, 348]], '#1b1428', 6, 6, { smooth: false }) + lined([[150, 172], [186, 170], [188, 196], [212, 226], [206, 266], [172, 284], [136, 268], [128, 230], [150, 198]], '#3a2f55', 7, 5, { shade: 10, ink: '#8d84ab' }) + ln([[150, 184, 3], [170, 188, 5], [188, 182, 3]], '#8d84ab', 3) + ln([[158, 232, 5], [178, 246, 5]], CREAM, 2) + ln([[176, 230, 5], [160, 248, 5]], CREAM, 4) + ln([[196, 214, 2], [184, 226, 5], [192, 238, 4], [180, 256, 2]], '#8d84ab', 6) + ln([[118, 160, 2], [116, 220, 5], [120, 268, 2]], '#4b3a72', 3), 20, 6, -4)
+    + ln(arc.map(([x, y, w]) => [x + 5, y + 8, w + 4]), INK, 3) + ln(arc, INK, 3) + ln(arc.map(([x, y, w]) => [x, y, w * 0.62]), PINK, 3) + ln([[330, 176, 3], [316, 130, 9], [254, 86, 9], [190, 84, 3]], '#ff93bd', 5) + lined([[58, 106], [168, 44], [176, 176]], PINK, 12, 5, { smooth: false, shade: 14, tone: LIP }) + ln([[84, 104, 2], [130, 78, 8], [154, 64, 2]], '#ff93bd', 4);
+};
+export const GIFTS: Record<TrickId, (table?: boolean) => string> = { sweater, photo: camera, flashlight: torch, sugar: jar, letter, takeback: back };
+
+// ---------------------------------------------------------------- Watt's bulbs
+const GLASS: Record<BulbId, [string, string, string]> = { warm: ['#ffbf4d', '#c56a22', '#fff0b4'], rose: ['#ff7fae', '#b32d68', '#ffe0ec'], mint: ['#86dcae', '#2f8a6a', '#e4ffef'], violet: ['#a583f2', '#5a36ad', '#ebe0ff'], night: ['#6fa6ee', '#2f4fa8', '#dcebff'], gold: ['#ffb400', '#b25f00', '#fff3a8'], moon: ['#dfe5fb', '#8a94cc', '#ffffff'] };
+/** What glows inside. Rose, mint and violet show what they calm: her eyes, her antennae, her wings. */
+const WIRE: Record<BulbId, (c: string) => string> = {
+  warm: (c) => ln([[178, 150, 6], [160, 236, 8], [178, 286, 8], [198, 240, 7], [214, 288, 8], [238, 234, 8], [222, 150, 6]], c, 3, 0.6, 5),
+  rose: (c) => ln([[136, 252, 4], [164, 222, 10], [200, 212, 11], [238, 222, 10], [266, 250, 4]], c, 2) + ln([[136, 252, 3], [166, 280, 7], [202, 288, 8], [240, 278, 7], [266, 250, 3]], c, 3) + dot(201, 250, 20, c, 4) + dot(195, 243, 6, '#fff', 3) + ln([[162, 220, 5], [150, 200, 2]], c, 2) + ln([[200, 210, 6], [200, 186, 2]], c, 3) + ln([[240, 220, 5], [252, 200, 2]], c, 4),
+  mint: (c) => [-1, 1].map((f) => { const X = (x: number): number => 200 + f * x; return ln([[X(6), 314, 5], [X(18), 262, 8], [X(46), 216, 7], [X(70), 200, 2]], c, 3 + f) + [[14, 284, 34, 270], [20, 258, 48, 256], [30, 238, 62, 236], [44, 220, 74, 220]].map(([a, b, d, e], i) => ln([[X(a), b, 5], [X(d), e, 2]], c, i)).join('') + [[16, 270, 2, 250], [28, 242, 14, 220], [44, 218, 34, 194]].map(([a, b, d, e], i) => ln([[X(a), b, 5], [X(d), e, 2]], c, i + 4)).join(''); }).join(''),
+  violet: (c) => ln([[200, 204, 5], [200, 304, 8]], c, 2) + [-1, 1].map((f) => { const X = (x: number): number => 200 + f * x; return ln([[X(4), 236, 4], [X(40), 196, 9], [X(76), 204, 9], [X(66), 246, 8], [X(8), 262, 5]], c, 4 + f) + ln([[X(8), 266, 4], [X(48), 272, 8], [X(44), 306, 8], [X(8), 288, 4]], c, 7 + f) + dot(X(50), 222, 7, c, 3); }).join(''),
+  night: (c) => ln([[162, 214, 5], [200, 212, 8], [166, 256, 7], [208, 254, 5]], c, 2, 0.6, 2) + ln([[208, 268, 4], [240, 266, 7], [212, 302, 6], [246, 300, 4]], c, 3, 0.6, 2),
+  gold: (c) => [[200, 254, 52], [252, 208, 22], [150, 306, 20]].map(([x, y, r], i) => sh([[x, y - r], [x + r * 0.2, y - r * 0.2], [x + r * 0.8, y], [x + r * 0.2, y + r * 0.2], [x, y + r], [x - r * 0.2, y + r * 0.2], [x - r * 0.8, y], [x - r * 0.2, y - r * 0.2]], i ? '#fff' : c, false)).join('') + dot(200, 254, 9, '#fff', 3),
+  moon: (c) => lined([[222, 186], [166, 204], [146, 256], [170, 306], [226, 318], [250, 300], [206, 290], [186, 250], [198, 212]], '#fff3c4', 8, 4, { shade: 9, tone: '#d8b86a', ink: c }),
+};
+/** A bulb that hangs from a hook, cap up. A dead one is dark, and its wire is broken. */
+export const lamp = (k: BulbId, on = true): string => {
+  const [c, d, hi] = on ? GLASS[k] : ['#4d4568', '#292142', '#5f567d'], g0: P2[] = [[164, 108], [160, 146], [112, 192], [90, 252], [108, 318], [156, 358], [202, 366], [248, 356], [294, 316], [310, 250], [288, 190], [242, 146], [236, 108]];
+  const wire = on ? WIRE[k](k === 'moon' ? '#5b66a8' : tone(d, 1.1)) : ln([[178, 150, 6], [160, 236, 8], [172, 272, 5]], '#191229', 3, 0.6, 5) + ln([[222, 150, 6], [240, 226, 8], [226, 262, 7], [206, 246, 4]], '#191229', 5, 0.6, 5) + ln([[182, 300, 2], [200, 312, 6], [222, 306, 3]], '#191229', 6);
+  return lined(g0, c, 14, 4, { shade: 36, tone: d }) + sh([[166, 170], [214, 166], [252, 200], [264, 250], [244, 300], [200, 318], [154, 302], [130, 256], [140, 204]], hi, true, `opacity="${on ? '.82' : '.5'}"`) + wire + ln([[128, 214, 3], [112, 258, 15], [128, 304, 4]], on ? '#fff' : '#a99cd6', 5) + ln([[146, 324, 2], [160, 336, 8], [178, 342, 2]], on ? '#fff' : '#a99cd6', 6) + ln([[276, 214, 2], [288, 252, 6], [280, 288, 2]], c, 7)
+    + sh([[178, 22], [222, 20], [230, 44], [172, 46]], INK) + lined([[156, 42], [246, 38], [248, 112], [154, 116]], '#6a5a94', 12, 5, { smooth: false, shade: 18 }) + [58, 78, 98].map((y, i) => ln([[150, y + 3, 5], [200, y + 6, 9], [252, y - 2, 6]], INK, i)).join('') + [50, 69, 89].map((y, i) => ln([[164, y + 2, 1.6], [186, y + 4, 5], [206, y + 3, 1.6]], '#c3b5ea', i)).join('');
+};
+/** The same drawings as pictures for a background, each made once. */
+const made = new Map<string, string>();
+export const wareUrl = (id: BulbId | TrickId, on = true): string => { const key = `${id}${on}`; let u = made.get(key); if (!u) made.set(key, u = uri(400, 400, id in GLASS ? lamp(id as BulbId, on) : GIFTS[id as TrickId](false))); return u; };

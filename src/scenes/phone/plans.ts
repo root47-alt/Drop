@@ -1,4 +1,4 @@
-import { bulbUrl, iconUrl } from '../../art/icons.ts';
+import { iconUrl } from '../../art/icons.ts';
 import { items } from '../../content/index.ts';
 import type { RuleId, T } from '../../content/types.ts';
 import { h } from '../../engine/dom.ts';
@@ -8,6 +8,7 @@ import { MAX_TRICKS, SOCKETS, type Bulb } from '../../game/run.ts';
 import { P } from '../../ui/strings_phone.ts';
 import { INK, PINK, dot, g as grp, lined, ln, outline, pen, ring, path, sh, sheet, svg, tape, wob, type Sheet } from './draw.ts';
 import { NERVOUS, blotch, box, skin, type Live } from './shell.ts';
+import { wareUrl } from './gifts.ts';
 import { pocket } from './things.ts';
 
 /** Beside the phone: what you have, and the one decision of the evening on torn papers. The first tap lifts a paper, the second one means it. */
@@ -38,9 +39,9 @@ export class Plans {
   }
   /** Copies lights, dust and tricks from the run. */
   refresh(quiet = false): void {
-    const r = this.g.run!; this.bulbs.forEach((b, i) => { const s = this.held.has(i) ? this.held.get(i) : r.bulbs[i], was = b.dataset.k ?? '', k = s ? `${s.kind}${s.on ? 1 : 0}` : ''; if (k === was && !quiet) return; b.dataset.k = k; b.classList.toggle('on', !!s?.on); b.classList.toggle('none', !s); b.querySelector<HTMLElement>('.pic')!.style.backgroundImage = s ? bulbUrl(s.kind, s.on, 200) : ''; b.style.setProperty('--c', s ? HUE[s.kind] : '#000'); if (!quiet && s?.on) b.animate([{ transform: 'rotate(-26deg) scale(1.5)' }, { transform: 'rotate(18deg) scale(1.12)' }, { transform: 'rotate(-8deg)' }, { transform: 'none' }], { duration: 700, easing: 'ease-out' }); });
+    const r = this.g.run!; this.bulbs.forEach((b, i) => { const s = this.held.has(i) ? this.held.get(i) : r.bulbs[i], was = b.dataset.k ?? '', k = s ? `${s.kind}${s.on ? 1 : 0}` : ''; if (k === was && !quiet) return; b.dataset.k = k; b.classList.toggle('on', !!s?.on); b.classList.toggle('none', !s); b.querySelector<HTMLElement>('.pic')!.style.backgroundImage = s ? wareUrl(s.kind, s.on) : ''; b.style.setProperty('--c', s ? HUE[s.kind] : '#000'); if (!quiet && s?.on) b.animate([{ transform: 'rotate(-26deg) scale(1.5)' }, { transform: 'rotate(18deg) scale(1.12)' }, { transform: 'rotate(-8deg)' }, { transform: 'none' }], { duration: 700, easing: 'ease-out' }); });
     const n = this.dust.lastElementChild!; if (n.textContent !== String(r.dust)) { n.textContent = String(r.dust); if (!quiet) this.dust.animate([{ transform: 'scale(1.35) rotate(-6deg)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,1.7,.4,1)' }); } const had = this.pockets.childElementCount ? this.pockets.querySelectorAll('.has').length : -1;
-    this.pockets.replaceChildren(...Array.from({ length: MAX_TRICKS }, (_, i) => { const t = r.tricks[i]; return h(`i${t ? '.has' : ''}`, t ? { html: svg(90, 100, grp(blotch(38, 37, i + 2, '#fff6e4'), 'translate(7 0)')) } : null, t ? h('i.pic', { style: { backgroundImage: iconUrl(t, 140) } }) : null, h('i.rim', { html: svg(90, 100, pocket(i, !!t)) })); })); if (!quiet && had >= 0 && r.tricks.length > had) this.pockets.children[r.tricks.length - 1]?.animate([{ transform: 'scale(1.7) rotate(18deg)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,1.7,.4,1)' }); this.gains();
+    this.pockets.replaceChildren(...Array.from({ length: MAX_TRICKS }, (_, i) => { const t = r.tricks[i]; return h(`i${t ? '.has' : ''}`, null, t ? h('i.pic', { style: { backgroundImage: wareUrl(t) } }) : null, h('i.rim', { html: svg(90, 100, pocket(i, !!t)) })); })); if (!quiet && had >= 0 && r.tricks.length > had) this.pockets.children[r.tricks.length - 1]?.animate([{ transform: 'scale(1.7) rotate(18deg)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,1.7,.4,1)' }); this.gains();
   }
   /** Where a bought thing lands. */
   target(kind: 'bulb' | 'trick', i: number): HTMLElement { return kind === 'bulb' ? this.bulbs[i] : (this.pockets.children[i] as HTMLElement); }
