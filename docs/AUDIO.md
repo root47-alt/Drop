@@ -37,14 +37,14 @@ Two people write to this file: build it with `tools/audio/manifest.py`, which sc
 | `gone` | all | LIGHTS OUT and other odd endings. Bulbs buzzing in the harmony of the hook. |
 
 ## Ambience (loops, 20 to 40 s)
-`room` (fridge hum, a clock, far city), `rain`, `dark` (room without electricity, breath, wood), `candle` (flame, distant thunder rumble), `dawn` (first birds, far traffic), `day` (open window, noon), `evening` (half past six: a tram far away, plates in another flat, somebody else's television through the wall).
+`room` (fridge hum, a clock, far city), `rain`, `dark` (room without electricity, breath, wood), `candle` (flame, distant thunder rumble), `dawn` (first birds, far traffic), `day` (open window, noon), `evening` (half past six: a tram far away, plates in another flat, somebody else's television through the wall)., `night` (the first start screen: a window left open, one cricket)
 
 ## Effects (number = how many variations)
 Interface: `ui_move` 3, `ui_ok` 2, `ui_back`, `ui_deny`, `ui_open`, `ui_type` 4 (soft tick for text)
 Cards: `card_deal` 4, `card_hover` 4, `card_lift` 2, `card_take` 3, `card_place` 3, `card_pair` 3 (satisfying), `card_shuffle` 2, `card_flip` 3
 The Blackout: `blackout_take` (a small cold blackout: buzz, drop, silence), `blackout_give` (relief), `heartbeat`, `rise` (3 s of held breath)
 Bulbs: `bulb_on` 3, `bulb_off` 3, `bulb_squeak` 2 (unscrewing), `bulb_buzz` (1.2 s), `bulb_kiss` 2 (a kiss, a fizz, the filament dies), `bulb_flicker` 2, `plug`, `power_down`, `power_up`
-Lumi: `wing_flap` 3, `wing_open`, `wing_fold`, `ant_twitch` 3 (tiny spring), `bell` 3 (the bell on her bow), `flop` (face on the table), `dust` 3 (shimmer)
+Lumi: `wing_flap` 3, `wing_open`, `wing_fold`, `ant_twitch` 3 (tiny spring), `bell` 3 (the bell on her bow), `flop` (face on the table), `dust` 3 (shimmer), `pat` 3 (her hand on your head, heard from the inside)
 Reading her: `press` 3 (an icon is stamped on a card), `mask` 2 (a paper mask falls), `reveal`, `real`, `acting`
 Results: `win` and `lose` (under 2.5 s, made from the hook), `called` (caught!), `reward`, `trick`, `double`, `stamp` 2 (rubber stamp on paper, used for ACTING / REAL on the result sheet), `award` (an achievement: the tiny bell and a breath of dust), `poster` (a sheet of paper unrolls and is pinned to the wall), `cord` 2 (the pull cord of a lamp: a bead chain, a click)
 World: `tap` 3 (fingernail on glass), `knock` 2, `door`, `window_open`, `window_close`, `thud`, `crash`, `fridge`, `thunder` 3, `page` 3, `pencil` 3, `lipstick`, `draw` (0.8 s of lipstick on skin or paper), `match`, `blow`, `toast`, `wind`, `scratch`
@@ -53,5 +53,5 @@ Tricks: `t_flashlight`, `t_photo`, `t_sugar`, `t_takeback`, `t_sweater`, `t_lett
 
 ## Her voice (`hum`)
 Closed-mouth female hum, adult, low and warm (speaking pitch about 220 to 330 Hz), a little nasal, cute through timing and pitch, not through being high. 0.25 to 1.1 s each.
-Moods, 4 variations each: `happy`, `curious`, `sly`, `giggle`, `gasp`, `sulk`, `sad`, `sleepy`, `yes`, `no`, `hmm`, `proud`. Two each: `sing` (the hook, about 4 s), `sing_dark` (the hook, slower, closer, almost whispered).
-Notes for pointing at cards: `note` 8 files in order, from the scale of the duel track, short and soft, so sweeping over her fan plays her like a keyboard.
+Moods, 4 variations each: `happy`, `curious`, `sly`, `giggle`, `gasp`, `sulk`, `sad`, `sleepy`, `yes`, `no`, `hmm`, `proud`, `coo` (the two notes every mother calls with, for lines that end in ~). Two each: `sing` (the hook, about 4 s), `sing_dark` (the hook, slower, closer, almost whispered).
+Notes for pointing at cards: `note` 8 files in order, from the scale of the duel track, short and soft, so sweeping over her fan plays her like a keyboard. Also: `hiccup` 3 (caught, or proud of nothing), `talk` 8 (she is just telling you something).

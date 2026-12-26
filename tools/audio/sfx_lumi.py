@@ -124,6 +124,21 @@ def flop(v, r):
     return near(m.out, -17)
 
 
+@fx('pat', 3, peak=-9, loud=-21, floor=-54)
+def pat(v, r):
+    """A light hand on your head. You hear it from the inside: a small dull thump, then hair."""
+    m = Mix(.42, 2)
+    k = N(.22)
+    skull = modes(k, np.array([92, 151, 236]) * (1, 1.06, .95)[v - 1], [.075, .055, .04], [1, .7, .35], glide=1 + .18 * np.exp(-T(k) / .010)) * np.clip(T(k) / .006, 0, 1)
+    m.add(norm(skull), .012, -1)
+    m.add(norm(lp(burst(.10, r, [-6, -1, 0, -5, -12, -20, -30, -38], [60, 48, 36, 24, 14, 9, 6, 4], rise=.0035), 1500)), .010, -5)
+    for i, t in enumerate((0, .011, .024)):                    # four fingers do not land at once
+        m.add(norm(lp(burst(.05, r, [-20, -10, -3, 0, -4, -11, -20, -30], [30, 26, 20, 14, 9, 6, 4, 3], rise=.002), 3200)), .008 + t, -15 - 2 * i, (-.25, .1, .3)[i])
+    n = N(.26)
+    m.add(norm(cloth(n, r, pulse(n, .05, .045, .19), .75)), .030, -17, .15)
+    return near(m.out, -22)
+
+
 @fx('dust', 3, peak=-13, loud=-26, firm=0, floor=-52)
 def dust(v, r):
     """Wing dust: grains of light on glass, falling (1), tossed up (2), a pinch (3). Some lie low and warm, some above 5 kHz, and only few of them between."""
