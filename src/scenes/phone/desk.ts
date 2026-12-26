@@ -18,8 +18,10 @@ export class Desk {
     this.still.classList.remove('clear'); this.ink.classList.remove('clear'); this.left = 0.5;
   }
   /** Shows the live room again. */
-  clear(): void { this.wake(); this.left = -1; this.still.classList.add('clear'); this.ink.classList.add('clear'); }
-  step(dt: number): void { if (this.left > 0 && (this.left -= dt) <= 0) this.g.world.draw = () => {}; }
+  clear(): void { this.wake(); this.left = -1; this.redo = 0; this.still.classList.add('clear'); this.ink.classList.add('clear'); }
+  /** Something in the room has changed: takes the picture again in a moment, when the new bulb burns. */
+  again(): void { if (!this.still.classList.contains('clear')) this.redo = 0.8; } private redo = 0;
+  step(dt: number): void { if (this.redo > 0 && (this.redo -= dt) <= 0) this.cover(); if (this.left > 0 && (this.left -= dt) <= 0) this.g.world.draw = () => {}; }
   private wake(): void { Reflect.deleteProperty(this.g.world, 'draw'); }
   onEnd(f: () => void): void { this.offs.push(f); }
   /** Puts everything back as it was. Also runs when the player leaves in the middle. */

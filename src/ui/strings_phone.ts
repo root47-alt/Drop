@@ -7,7 +7,7 @@ export const P = {
   stranger: t('Unknown number', 'Número desconocido'),
   once: t('One thing before 3:04', 'Una cosa antes de las 3:04'), more: t('Tap again', 'Toca otra vez'), moreKeys: t('OK once more', 'OK otra vez'),
   write: t('Stay up writing to her', 'Escribirle hasta tarde'), visit: t('Go and see Noa', 'Ir a ver a Noa'), fix: t('Fix a bulb', 'Cambiar un foco'),
-  writeWhy: t('She gets a bit more attached.', 'Se encariña un poco más.'), visitWhy: t('She trusts you more and clings a bit less.', 'Confía más en ti y se te pega un poco menos.'), fixWhy: t('For tonight and the nights after.', 'Para esta noche y las que siguen.'),
+  writeWhy: t('She gets a bit more attached.', 'Se encariña un poco más.'), visitWhy: t('She trusts you more and clings a bit less.', 'Confía más en ti y se te pega un poco menos.'), fixWhy: t('Yours until she puts it out.', 'Tuyo hasta que ella lo apague.'),
   plusTrick: t('+1 trick', '+1 truco'), plusDust: t('+1 dust', '+1 de polvo'), plusLight: t('+1 light', '+1 luz'), pockets: t('pockets full', 'bolsillos llenos'), string: t('all 8 are lit', 'ya brillan los 8'),
   tired: t('Your eyes are closing.', 'Se te cierran los ojos.'),
   sleep: t('Good night', 'Buenas noches'), sleepWhy: t('She is already at the window.', 'Ya está en la ventana.'),
