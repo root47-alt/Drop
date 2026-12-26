@@ -5,11 +5,11 @@ import { tr } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import { MAX_TRICKS, SOCKETS, lights } from '../../game/run.ts';
 import { P } from '../../ui/strings_phone.ts';
-import { INK, PINK, dot, g as grp, lined, ln, pen, ring, path, sh, sheet, svg, tape, wob, type Sheet } from './draw.ts';
+import { INK, PINK, dot, g as grp, lined, ln, outline, pen, ring, path, sh, sheet, svg, tape, wob, type Sheet } from './draw.ts';
 import { blotch, box, skin, type Live } from './shell.ts';
 
 /** Beside the phone: what you have, and the one decision of the evening on torn papers. The first tap lifts a paper, the second one means it. */
-export interface Plan { id: string; title: T; /** What you get. */ gain: () => T; /** What it does to the two of you. */ why: T; warn?: T | null; draw: string; paper: Sheet; at: { x: number; y: number; r: number; w: number; h: number }; /** The drawing sits left or right. */ left?: boolean }
+export interface Plan { id: string; title: T; /** What you get. */ gain: () => T; /** The small picture in front of it. */ mark?: () => string; /** Why it is something else than usual. */ note?: () => T | null; /** What it does to the two of you. */ why: T; warn?: T | null; draw: string; /** Tape, holes, stains: drawn over the paper in its own size. */ extra?: string; paper: Sheet; at: { x: number; y: number; r: number; w: number; h: number }; /** The drawing sits left or right. */ left?: boolean }
 export class Plans {
   readonly el = h('div.ph-side'); private bulbs: HTMLElement[] = []; private dust = h('div.ph-dust', null, h('i', { style: { backgroundImage: iconUrl('dust', 140) } }), h('b')); private pockets = h('div.ph-pockets'); private string = h('div.ph-string'); private papers = new Map<string, HTMLElement>(); private armed = ''; private at = 0; private lead = h('div.ph-lead', null, h('span')); chosen = ''; private time = 0;
   constructor(readonly g: Game, live: Live, readonly plans: Plan[], once = true) {
@@ -17,10 +17,10 @@ export class Plans {
     this.el.append(this.string, this.dust, this.pockets); if (once) { this.el.append(this.lead); live.do(() => { this.lead.firstElementChild!.textContent = tr(P.once); skin(this.lead, (w, hh) => tape(w, hh, 4, '#ff9cc4', 'dots')); }); } for (const p of plans) this.paper(p, live); this.refresh(true);
   }
   private paper(p: Plan, live: Live): void {
-    const { x, y, r, w, h: hh } = p.at, b = h('button.ph-plan', { onclick: () => this.tap(p), onpick: () => { if (this.armed && this.armed !== p.id) this.arm(''); }, 'data-go': p.id, style: { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${hh}px` } }, h('div.skin', { html: svg(w, hh, sheet(w, hh, p.id.length * 3 + 5, p.paper)) }), h('div.mark', { html: svg(w, hh, MARK(w, hh)) }), h('div.pic', { html: svg(300, 260, grp(p.draw, 'translate(150 130)')) }), h('div.tx', null, h('div.t'), h('div.e'), h('div.y')), h('div.go', null, h('span'))); b.style.setProperty('--r', `${r}deg`); if (p.left) b.classList.add('left'); this.papers.set(p.id, b); this.el.append(b);
+    const { x, y, r, w, h: hh } = p.at, b = h('button.ph-plan', { onclick: () => this.tap(p), onpick: () => { if (this.armed && this.armed !== p.id) this.arm(''); }, 'data-go': p.id, style: { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${hh}px` } }, h('div.skin', { html: svg(w, hh, sheet(w, hh, p.id.length * 3 + 5, p.paper)) }), h('div.pic', { html: svg(300, 260, grp(p.draw, 'translate(150 130)')) }), h('div.tx', null, h('div.t'), h('div.e'), h('div.y')), h('div.extra', { html: svg(w, hh, p.extra ?? '') }), h('div.shade', { html: svg(w, hh, path(outline(w, hh, p.id.length * 3 + 5, p.paper), '#1c0f38', 'opacity=".66"')) }), h('div.mark', { html: svg(w, hh, MARK(w, hh)) }), h('div.go', null, h('span'))); b.style.setProperty('--r', `${r}deg`); if (p.left) b.classList.add('left'); this.papers.set(p.id, b); this.el.append(b);
     live.do(() => { b.querySelector('.t')!.textContent = tr(p.title); b.querySelector('.y')!.textContent = tr(p.warn ?? p.why); this.gains(); const go = b.querySelector<HTMLElement>('.go')!; go.firstElementChild!.textContent = tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more); }); b.querySelector('.y')!.classList.toggle('warn', !!p.warn);
   }
-  private gains(): void { for (const p of this.plans) { const e = this.papers.get(p.id)?.querySelector('.e'); if (e) e.textContent = tr(p.gain()); } }
+  private gains(): void { for (const p of this.plans) { const e = this.papers.get(p.id)?.querySelector('.e'); if (e) { const n = p.note?.(); e.replaceChildren(...(p.mark ? [h('i', { html: p.mark() })] : []), tr(p.gain()), ...(n ? [h('small', null, tr(n))] : [])); } } }
   private tap(p: Plan): void { if (this.chosen) return; const now = performance.now(); if (this.armed !== p.id) { this.arm(p.id); this.at = now; return; } if (now - this.at < 260 && !this.g.ui.fast) return; this.chosen = p.id; this.g.snd.sfx('stamp'); }
   /** One paper is in your hand, the others step back. */
   arm(id: string): void { this.armed = id; this.time = 0; if (id) this.g.snd.sfx('page'); for (const [k, b] of this.papers) { const on = k === id; b.classList.toggle('armed', on); b.classList.toggle('dim', !!id && !on); b.toggleAttribute('data-go', !id || on); if (!id || on) b.dataset.go = k; if (on) { const s = b.querySelector<HTMLElement>('.go span')!; s.textContent = tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more); skin(b.querySelector<HTMLElement>('.go')!, (w, hh) => GO(w, hh)); } } }
@@ -48,4 +48,11 @@ const SHADE = lined([[34, 6], [78, 5], [104, 56], [8, 58]], '#f0709f', 7, 3, { s
 /** A pink scribble around the paper you hold. */
 const MARK = (w: number, hh: number): string => path(pen(ring(w / 2, hh / 2, w * 0.515, hh * 0.56, 15, 4, 12.2, -2.2), 3, 1.4), PINK) + dot(0, 0, 0.1);
 const GO = (w: number, hh: number): string => { const p: [number, number][] = [[10, 16], [w * 0.4, 8], [w - 16, 12], [w - 8, hh * 0.5], [w - 18, hh - 14], [w * 0.5, hh - 9], [14, hh - 12], [6, hh * 0.45]]; return sh(p.map(([x, y]) => [x + 5, y + 7] as [number, number]), INK) + lined(p, PINK, 6, 4); };
+/** Small pictures of what you get: a trick is a surprise, dust glitters, a bulb is a bulb. */
+export const GAIN = {
+  trick: (): string => svg(60, 60, blotTo(30, 27, '#fff') + ln([[20, 23, 4], [24, 13, 6], [36, 13, 7], [38, 25, 6], [30, 33, 6], [30, 39, 4]], INK, 2) + dot(30, 47, 4, INK, 1)),
+  dust: (): string => svg(60, 60, [[24, 32, 1], [44, 16, 0.55], [47, 44, 0.42]].map(([x, y, k], i) => grp(lined([[0, -24], [5, -5], [22, 0], [5, 5], [0, 24], [-5, 5], [-22, 0], [-5, -5]], '#cfe7a0', 5, i + 2, { smooth: false }), `translate(${x} ${y}) scale(${k})`)).join('')),
+  light: (): string => svg(60, 60, lined([[22, 14], [22, 20], [10, 32], [14, 48], [30, 55], [46, 48], [50, 32], [38, 20], [38, 14]], '#ffc861', 5, 3) + lined([[21, 3], [39, 2], [40, 17], [20, 18]], '#5a4b7e', 4, 2, { smooth: false }) + ln([[24, 30, 2], [27, 42, 3], [30, 33, 2.4], [34, 42, 3], [36, 30, 2]], '#d8701e', 2, 0.4, 1)),
+};
+const blotTo = (c: number, r: number, fill: string): string => blotch(c, r, 3, fill);
 export { box };

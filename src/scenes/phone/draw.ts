@@ -52,10 +52,13 @@ function side(a: P2, b: P2, torn: boolean, s: number, amp: number): number[][] {
   for (let i = 0; i < n; i++) { const k = i / n, q = torn ? amp * (drift(i * 0.32, s) * 0.95 + wob(i, s + 7) * 0.32) : amp * 0.3 * wob(i, s); const m = i ? q : q * 0.4; o.push([a[0] + ux * l * k + uy * m, a[1] + uy * l * k - ux * m]); } return o;
 }
 export interface Sheet { fill?: string; /** What shows where it is torn. */ core?: string; ink?: number; /** Which sides are torn: any of t r b l. */ torn?: string; /** Colour of the ruled lines. */ rule?: string; grid?: string; shadow?: number; amp?: number; /** Three versions of the outline, for a line that boils. The stylesheet shows one at a time, so only for SVG in the page, never for backgrounds. */ boil?: boolean }
+const corners = (w: number, h: number, seed: number): P2[] => { const m = 13, k = (i: number): number => wob(i, seed) * 6; return [[m + k(1), m + k(2)], [w - m + k(3), m + k(4)], [w - m + k(5), h - m + k(6)], [m + k(7), h - m + k(8)]]; };
+const around = (w: number, h: number, seed: number, o: Sheet): number[][] => { const c = corners(w, h, seed); return 'trbl'.split('').flatMap((x, i) => side(c[i], c[(i + 1) % 4], (o.torn ?? 'b').includes(x), seed * 5 + i * 11, o.amp ?? 10)); };
+/** The shape of a sheet, for a shadow that lies exactly on it. */
+export const outline = (w: number, h: number, seed: number, o: Sheet): string => poly(around(w, h, seed, o));
 /** A piece of paper: torn on some sides, cut with blunt scissors on the others. */
 export function sheet(w: number, h: number, seed = 1, o: Sheet = {}): string {
-  const T = o.torn ?? 'b', m = 13, amp = o.amp ?? 10, k = (i: number): number => wob(i, seed) * 6; const c: P2[] = [[m + k(1), m + k(2)], [w - m + k(3), m + k(4)], [w - m + k(5), h - m + k(6)], [m + k(7), h - m + k(8)]];
-  const all = 'trbl'.split('').flatMap((x, i) => side(c[i], c[(i + 1) % 4], T.includes(x), seed * 5 + i * 11, amp)); const flat = poly(all);
+  const T = o.torn ?? 'b', amp = o.amp ?? 10, c = corners(w, h, seed), all = around(w, h, seed, o), flat = poly(all);
   // The coloured skin of the paper ends a little before the tear.
   const skin = poly('trbl'.split('').flatMap((x, i) => side(c[i], c[(i + 1) % 4], T.includes(x), seed * 5 + i * 11, amp).map((p, j) => { if (!T.includes(x)) return p; const d = 5 + 7 * Math.abs(drift(j * 0.5, seed + i * 3 + 60)), v = [[0, 1], [-1, 0], [0, -1], [1, 0]][i]; return [p[0] + v[0] * d, p[1] + v[1] * d]; })));
   let r = ''; if (o.rule || o.grid) { for (let y = 74; y < h - 26; y += 52) r += ln([[20, y + wob(y, seed), 1.6], [w / 2, y + wob(y, seed + 1) * 2, 2.4], [w - 20, y + wob(y, seed + 2), 1.4]], o.rule ?? o.grid, 3, 0.3, 3); if (o.grid) for (let x = 60; x < w - 26; x += 52) r += ln([[x + wob(x, seed), 20, 1.6], [x + wob(x, seed + 1) * 2, h / 2, 2.2], [x, h - 20, 1.4]], o.grid, 3, 0.3, 3); }

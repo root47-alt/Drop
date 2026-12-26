@@ -11,11 +11,11 @@ import { lift, play, toBlack } from './play.ts';
 import { Chat } from './phone/chat.ts';
 import { Desk } from './phone/desk.ts';
 import { Glows, NoLights } from './phone/feeds.ts';
-import { Plans, box, type Plan } from './phone/plans.ts';
+import { GAIN, Plans, box, type Plan } from './phone/plans.ts';
 import { Phone, type AppId } from './phone/shell.ts';
 import { Shop } from './phone/shop.ts';
-import { PINK, paint } from './phone/draw.ts';
-import { drawFix, drawSleep, drawVisit, drawWrite, heartSticker } from './phone/things.ts';
+import { PINK, g as grp, paint } from './phone/draw.ts';
+import { coffee, drawFix, drawSleep, drawVisit, drawWrite, heartSticker, holes, kiss } from './phone/things.ts';
 
 /**
  * The hour between two nights: your phone, the lamp shop, and one decision on torn paper.
@@ -52,20 +52,23 @@ export async function evening(g: Game): Promise<EndingId | null> {
 
   // ---------------------------------------------------------------- the decision, played in the room
   if (end) { phone.leave(); plans.go(); await toBlack(g, 700); return finish(g, desk, nav, step, end); }
-  const k = plans.chosen as EveningPlan; plans.go(); if (k === 'write') phone.aside(); else phone.leave(); desk.clear(); w.look(0, 0, 1); await g.wait(620);
+  const k = plans.chosen as EveningPlan; plans.go(); desk.clear(); w.look(0, 0, 1); if (k === 'write') { phone.aside(); chat.late(); phone.run(368); w.dusk = 0.25; } else phone.leave(); await g.wait(620);
   const x = await play(g, e[k], options(g)); if (k === 'write') r.stayed++; g.tally(k); if (x) return finish(g, desk, nav, step, x);
-  if (refused) { await play(g, quietNight, options(g)); g.ui.hush(); }
+  // The sixth evening: you said no, and she keeps to it. The same paper still lies on the phone, in case you meant something else.
+  if (refused) {
+    g.ui.hush(); phone.leave(); w.dusk = 0; g.snd.music(null, undefined, 1.2); await g.wait(500); await play(g, quietNight, options(g)); g.ui.hush(); chat.once(); phone.aside(0.8); phone.buzz(0.6); nav.on = true; await g.dir.until(() => !refused); nav.on = false; await g.wait(300); await g.dir.until(() => chat.calm); await g.wait(1500);
+  }
   g.ui.hush(); phone.leave(); await toBlack(g, 700); return finish(g, desk, nav, step, null);
 }
 function finish(g: Game, desk: Desk, nav: Nav, step: (dt: number) => void, e: EndingId | null): EndingId | null { g.ticks.delete(step); nav.end(); desk.end(); g.world.dusk = 0; g.world.look(0, 0, 1, true); g.ui.hush(); return e; }
 
 /** The three papers of the week. What stands on them is what happens, also when your pockets or the sockets are full. */
 function papers(g: Game, day: number): Plan[] {
-  const r = g.run!, trick = (): T => (day === 1 ? P.plusDust : r.tricks.length >= MAX_TRICKS ? P.pockets : P.plusTrick);
+  const r = g.run!, full = (): boolean => r.tricks.length >= MAX_TRICKS, lit = (): boolean => lights(r) >= SOCKETS, gain = (): T => (day === 1 || full() ? P.plusDust : P.plusTrick), mark = (): string => (day === 1 || full() ? GAIN.dust() : GAIN.trick()), note = (): T | null => (day > 1 && full() ? P.pockets : null);
   return [
-    { id: 'write', title: P.write, gain: trick, why: P.writeWhy, warn: r.stayed >= 3 ? P.tired : null, draw: drawWrite(), paper: { fill: '#ffd3e2', torn: 'br', amp: 11, boil: true }, at: { x: 14, y: 214, r: -1.8, w: 806, h: 288 } },
-    { id: 'visit', title: P.visit, gain: trick, why: P.visitWhy, draw: drawVisit(), left: true, paper: { fill: '#fff0bf', torn: 'tl', amp: 11, grid: '#e6cf8c', boil: true }, at: { x: 34, y: 484, r: 1.4, w: 812, h: 290 } },
-    { id: 'fix', title: P.fix, gain: () => (lights(r) >= SOCKETS ? P.string : P.plusLight), why: P.fixWhy, draw: drawFix(), paper: { fill: '#fff6e4', torn: 'tr', amp: 11, rule: '#b9c8e8', boil: true }, at: { x: 8, y: 764, r: -1.1, w: 806, h: 290 } },
+    { id: 'write', title: P.write, gain, mark, note, why: P.writeWhy, warn: r.stayed >= 3 ? P.tired : null, draw: drawWrite(), extra: grp(kiss('#ff5a92', 3), 'translate(404 226) rotate(-9) scale(.8)'), paper: { fill: '#ffd3e2', torn: 'br', amp: 11, boil: true }, at: { x: 14, y: 214, r: -1.8, w: 806, h: 288 } },
+    { id: 'visit', title: P.visit, gain, mark, note, why: P.visitWhy, draw: drawVisit(), left: true, extra: coffee(), paper: { fill: '#fff0bf', torn: 'tl', amp: 11, grid: '#e6cf8c', boil: true }, at: { x: 34, y: 484, r: 1.4, w: 812, h: 290 } },
+    { id: 'fix', title: P.fix, gain: () => (lit() ? P.plusDust : P.plusLight), mark: () => (lit() ? GAIN.dust() : GAIN.light()), note: () => (lit() ? P.string : null), why: P.fixWhy, draw: drawFix(), extra: holes(), paper: { fill: '#fff6e4', torn: 'tr', amp: 11, rule: '#b9c8e8', boil: true }, at: { x: 8, y: 764, r: -1.1, w: 806, h: 290 } },
   ];
 }
 /** The shop with everything that has to happen when something is sold: it flies out of the phone and into your room. */

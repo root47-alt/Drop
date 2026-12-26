@@ -40,13 +40,13 @@ const STAGE = { x: 134, y: 26, r: -2.6 };
 
 export class Phone {
   readonly el = h('div.ph-phone'); readonly screen = h('div.ph-screen'); /** Lies over the frame: paper strips that are too long for the screen. */ readonly over = h('div.ph-over');
-  app: AppId = 'chat'; readonly apps = new Map<AppId, App>(); private tabs = new Map<AppId, HTMLElement>(); private count = new Map<AppId, number>(); private swing = h('div.ph-charm'); private sw = new Spring(0, 0, 26, 0.07);
+  app: AppId = 'chat'; readonly apps = new Map<AppId, App>(); private clock = h('span.clock'); private tabs = new Map<AppId, HTMLElement>(); private count = new Map<AppId, number>(); private swing = h('div.ph-charm'); private sw = new Spring(0, 0, 26, 0.07);
   readonly x = new Spring(STAGE.x, STAGE.x, 90, 0.72); readonly y = new Spring(1240, 1240, 90, 0.72); readonly r = new Spring(9, 9, 80, 0.6); readonly s = new Spring(1, 1, 90, 0.8); private buzzing = 0; private t = 0; private lastY = 1240;
-  private banners: { text: T; tap: () => void }[] = []; private banner: { el: HTMLElement; left: number } | null = null; onOpen: (id: AppId) => void = () => {};
+  private banners: { text: T; tap: () => void }[] = []; private banner: { el: HTMLElement; left: number } | null = null;
 
   constructor(readonly g: Game, readonly live: Live, o: { level: number; battery: number; clock: string; wear?: boolean }) {
-    const deco = h('div.ph-deco'), marks = decorate(o.level); this.el.append(drawn(PHONE.w, PHONE.h, phoneBack() + marks.back, 'case'), this.screen, drawn(PHONE.w, PHONE.h, phoneFront() + crack(), 'glass'), deco, this.over, this.swing);
-    this.screen.append(h('div.ph-bar', null, h('span.clock', null, o.clock), h('span.bat', { html: svg(120, 40, battery(o.battery)) }, null), h('span.pct', null, `${o.battery}`)));
+    this.clock.textContent = o.clock; const deco = h('div.ph-deco'), marks = decorate(o.level); this.el.append(drawn(PHONE.w, PHONE.h, phoneBack() + marks.back, 'case'), this.screen, drawn(PHONE.w, PHONE.h, phoneFront() + crack(), 'glass'), deco, this.over, this.swing);
+    this.screen.append(h('div.ph-bar', null, this.clock, h('span.bat', { html: svg(120, 40, battery(o.battery)) }, null), h('span.pct', null, `${o.battery}`)));
     live.do(() => { deco.innerHTML = svg(PHONE.w, PHONE.h, decorate(o.level).front); }); this.swing.innerHTML = `<svg viewBox="-110 -10 220 240" width="220" height="240">${charm(o.level)}</svg>`; this.place();
   }
   add(a: App): void {
@@ -55,8 +55,8 @@ export class Phone {
     this.tabs.set(a.id, b); this.el.insertBefore(b, this.el.firstChild); b.classList.toggle('on', a.id === this.app); this.badge(a.id, this.count.get(a.id) ?? 0);
   }
   open(id: AppId): void {
-    const a = this.apps.get(id); if (!a) return; const old = this.apps.get(this.app); if (id !== this.app) { this.g.snd.sfx('ui_open', { vol: 0.5 }); old?.el.toggleAttribute('inert', true); old?.hidden?.(); a.el.animate([{ transform: 'translateY(60px) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 190, easing: 'cubic-bezier(.2,1.4,.4,1)' }); this.r.kick(id > this.app ? 14 : -14); }
-    this.app = id; a.el.toggleAttribute('inert', false); for (const [k, b] of this.tabs) b.classList.toggle('on', k === id); if (id !== 'chat') this.badge(id, 0); a.shown?.(); this.onOpen(id);
+    const a = this.apps.get(id); if (!a) return; const old = this.apps.get(this.app), was = this.app; this.app = id; if (id !== was) { this.g.snd.sfx('ui_open', { vol: 0.5 }); old?.el.toggleAttribute('inert', true); old?.hidden?.(); a.el.animate([{ transform: 'translateY(60px) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 190, easing: 'cubic-bezier(.2,1.4,.4,1)' }); this.r.kick(id > was ? 14 : -14); }
+    a.el.toggleAttribute('inert', false); for (const [k, b] of this.tabs) b.classList.toggle('on', k === id); if (id !== 'chat') this.badge(id, 0); if (id === 'nolights') { this.banners = []; this.dismiss(); } a.shown?.();
   }
   /** To the next tab, for the pad. */
   turn(d: number): void { const l = [...this.apps.keys()]; this.open(l[(l.indexOf(this.app) + d + l.length) % l.length]); }
@@ -76,11 +76,14 @@ export class Phone {
   enter(): void { this.x.to = STAGE.x; this.y.to = STAGE.y; this.r.to = STAGE.r; this.s.to = 1; }
   /** Down and out of sight. */
   leave(): void { this.y.to = 1320; this.r.to = 12; this.dismiss(); }
-  /** Lies in the middle, lit, while the two of you write. */
-  aside(): void { this.x.to = 486; this.y.to = 24; this.r.to = 3; this.s.to = 0.66; this.dismiss(); }
+  /** Lies in the middle, lit, while the two of you write. The clock on it runs. */
+  aside(k = 0.66): void { this.x.to = 486; this.y.to = k > 0.7 ? -40 : 24; this.r.to = 3; this.s.to = k; this.dismiss(); this.banners = []; this.el.classList.add('aside'); }
+  /** Lets the clock run to a later hour, in minutes from now. */
+  run(mins: number): void { this.mins = mins; } private mins = 0; private now = -1;
+  private tock(dt: number): void { if (this.mins <= 0) return; if (this.now < 0) { const [a, b] = this.clock.textContent!.split(':').map(Number); this.now = a * 60 + b; } const d = Math.min(this.mins, dt * 46); this.mins -= d; this.now += d; const m = Math.floor(this.now) % 1440, s = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; if (s !== this.clock.textContent) this.clock.textContent = s; }
   snap(): void { for (const s of [this.x, this.y, this.r, this.s]) s.snap(s.to); this.place(); }
   step(dt: number): void {
-    this.t += dt; for (const s of [this.x, this.y, this.r, this.s]) s.step(dt); this.buzzing = Math.max(0, this.buzzing - dt); this.sw.kick(((this.y.x - this.lastY) * 0.02 + this.r.v * 0.003) * Math.min(1, dt * 60)); this.lastY = this.y.x; this.sw.step(dt); this.place(); for (const a of this.apps.values()) a.step?.(dt);
+    this.t += dt; this.tock(dt); for (const s of [this.x, this.y, this.r, this.s]) s.step(dt); this.buzzing = Math.max(0, this.buzzing - dt); this.sw.kick(((this.y.x - this.lastY) * 0.02 + this.r.v * 0.003) * Math.min(1, dt * 60)); this.lastY = this.y.x; this.sw.step(dt); this.place(); for (const a of this.apps.values()) a.step?.(dt);
     if (this.banner) { if ((this.banner.left -= dt * (this.g.ui.fast ? 20 : 1)) <= 0) this.dismiss(); } else if (this.banners.length && this.y.x < 400) this.next();
   }
   private place(): void { const q = this.g.data.settings.shake && this.buzzing > 0 ? Math.sin(this.t * 95) * 5 * (this.buzzing / 0.32) : 0; this.el.style.transform = `translate(${(this.x.x + q).toFixed(2)}px, ${this.y.x.toFixed(2)}px) rotate(${(this.r.x + q * 0.05).toFixed(3)}deg) scale(${this.s.x.toFixed(4)})`; this.swing.style.transform = `rotate(${(-this.r.x + this.sw.x * 14 + 1.4 * Math.sin(this.t * 1.3)).toFixed(2)}deg)`; }
@@ -95,8 +98,8 @@ function decorate(level: number): { back: string; front: string } {
   const at = (s: string, x: number, y: number, r = 0, k = 1): string => grp(s, `translate(${x} ${y}) rotate(${r}) scale(${k})`); let f = '', b = ''; const es = tr({ en: 'MINE', es: 'MÍO' });
   if (level < 1) return { back: '', front: at(glue(2), 70, 84, -18, 1.2) + at(glue(5), 838, 640, 30) };
   f += at(kiss(LIP, 1), 74, 80, -20, 1.24);
-  if (level > 1) f += at(heartSticker(PINK, 2), 842, 566, 14, 0.8) + at(starSticker(WARM, 1), 236, 40, -12, 0.66); if (level > 2) { f += grp(scratched(es, true), 'translate(884 486) skewY(9) scale(.86 1.02)') + at(kiss('#ff5a92', 5), 72, 1000, 24, 1.1); b += at(feeler(-1, LIP, 3), 330, 26, -34, 1.1) + at(feeler(1, LIP, 6), 520, 24, 30, 1.1); }
-  if (level > 3) { f += at(plaster(), 812, 98) + at(heartSticker('#ff7fb0', 4), 40, 700, -16, 0.62) + at(eyeSticker(2), 640, 38, 8, 0.7) + scribbles(); } if (level > 4) for (const [x, y, r, k] of [[52, 330, -20, 0.9], [848, 330, 12, 1], [58, 940, 10, 1.1], [420, 44, -4, 0.8], [130, 34, 14, 0.7]]) f += at(eyeSticker(x), x, y, r, k);
+  if (level > 1) f += at(heartSticker(PINK, 2), 842, 566, 14, 0.8) + at(starSticker(WARM, 1), 236, 40, -12, 0.66); if (level > 2) { f += grp(scratched(es, true), 'translate(884 486) skewY(9) scale(.86 1.02)') + at(kiss('#ff5a92', 5), 866, 936, 62, 1.05); b += at(feeler(-1, LIP, 3), 330, 26, -34, 1.1) + at(feeler(1, LIP, 6), 520, 24, 30, 1.1); }
+  if (level > 3) { f += at(plaster(), 812, 98) + at(heartSticker('#ff7fb0', 4), 40, 700, -16, 0.62) + at(eyeSticker(2), 40, 470, -10, 0.7) + scribbles(); } if (level > 4) for (const [x, y, r, k] of [[46, 268, -20, 0.8], [852, 330, 12, 1], [44, 930, 10, 1.1], [420, 40, -4, 0.8], [622, 34, 9, 0.6]]) f += at(eyeSticker(x), x, y, r, k);
   return { back: b, front: f };
 }
 /** Little hearts in lipstick all along the frame. */
