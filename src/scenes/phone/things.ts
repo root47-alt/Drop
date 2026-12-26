@@ -1,5 +1,5 @@
 import type { P2, P3 } from '../../art/brush.ts';
-import { BLUSH, CREAM, INK, LILAC, LIP, MINT, NIGHT, PINK, VIOLET, WARM, blobPts, dot, g, hatch, heartPts, lined, ln, path, pen, poly, ring, rnd, sh, sticker, wob } from './draw.ts';
+import { BLUSH, CREAM, INK, LILAC, LIP, MINT, NIGHT, PINK, VIOLET, WARM, blobPts, dot, dry, g, hatch, heartPts, lined, ln, path, pen, poly, ring, rnd, sh, sticker, wob } from './draw.ts';
 
 /** The things on the desk: the phone with everything she did to it, the lock, the jar, the little drawings on the papers. All of it is drawn with the pen in draw.ts. */
 
@@ -12,27 +12,34 @@ export function slab(x: number, y: number, w: number, h: number, r: number, seed
   corner(x + R[0], y + R[0], 3.1416, R[0]); along(x + R[0], y, x + w - R[1], y); corner(x + w - R[1], y + R[1], 4.7124, R[1]); along(x + w, y + R[1], x + w, y + h - R[2]); corner(x + w - R[2], y + h - R[2], 0, R[2]); along(x + w - R[2], y + h, x + R[3], y + h); corner(x + R[3], y + h - R[3], 1.5708, R[3]); along(x, y + h - R[3], x, y + R[0]); return p;
 }
 export const PHONE = { w: 940, h: 1300, /** The glass inside the frame. */ x: 46, y: 60, sw: 784, sh: 940 };
-const FRONT = slab(8, 12, 862, 1270, 74, 3, 5), SIDE: P2 = [62, 34];
-/** Behind the screen: shadow, the chunky side, the case. */
+const FRONT = slab(8, 12, 862, 1270, 74, 3, 5), SIDE: P2 = [62, 34], CASE = '#6b49b4', EDGE = '#3a2069';
+/** Behind the screen: shadow, the chunky side, the case. The side turns away from the window, so most of it is ink. */
 export function phoneBack(): string {
-  let deep = ''; for (let i = 8; i >= 1; i--) deep += sh(FRONT.map(([x, y]) => [x + (SIDE[0] * i) / 8, y + (SIDE[1] * i) / 8] as P2), '#3a2069');
-  const far = FRONT.map(([x, y]) => [x + SIDE[0], y + SIDE[1]] as P2);
-  return sh(far.map(([x, y]) => [x + 22, y + 26] as P2), INK, true, 'opacity=".5"') + lined(far, '#3a2069', 15, 4) + deep + ln([[846, 34, 5], [880, 42, 9], [908, 62, 5]], INK, 3) + ln([[918, 150, 3], [921, 420, 7], [918, 700, 4]], '#6a48b8', 5) + hatch(880, 730, 44, 150, 9, 4, INK, 6, 0.24) + side() + lined(FRONT, '#7a55c7', 13, 8) + ln([[26, 330, 3], [22, 180, 9], [30, 92, 8], [58, 44, 7], [130, 28, 4]], '#c3aef5', 6) + ln([[250, 27, 2], [330, 25, 6], [380, 27, 2]], '#c3aef5', 2);
+  let deep = ''; for (let i = 8; i >= 1; i--) deep += sh(FRONT.map(([x, y]) => [x + (SIDE[0] * i) / 8, y + (SIDE[1] * i) / 8] as P2), EDGE);
+  const away = FRONT.map(([x, y]) => [x + SIDE[0], y + SIDE[1]] as P2);
+  return sh(away.map(([x, y]) => [x + 22, y + 26] as P2), INK, true, 'opacity=".5"') + lined(away, EDGE, 13, 4, { shade: 0 }) + deep
+    + ln([[846, 30, 5], [884, 42, 11], [914, 74, 6]], INK, 3) + dry([[930, 96, 14], [926, 250, 34], [924, 520, 26], [922, 760, 44], [914, 980, 60]], INK, 7, 9) + hatch(884, 700, 44, 190, 11, 4, INK, 8, 0.24) + hatch(886, 90, 40, 130, 8, 6, INK, 6, 0.3)
+    + ln([[880, 130, 2], [886, 300, 6], [884, 520, 3]], '#6a48b8', 5) + ln([[886, 560, 1], [888, 660, 5], [886, 720, 1]], '#6a48b8', 6) + ln([[934, 110, 1], [937, 210, 4], [936, 330, 1]], PINK, 9, 1) + ln([[936, 470, 1], [935, 590, 5], [933, 690, 1]], PINK, 4, 1)
+    + side() + lined(FRONT, CASE, 12, 8, { shade: 13, tone: '#452b80' }) + ln([[26, 330, 2], [21, 190, 9], [29, 92, 9], [58, 44, 8], [140, 27, 3]], '#c3aef5', 6) + ln([[24, 380, 2], [23, 420, 6], [24, 470, 1]], '#c3aef5', 3) + ln([[250, 27, 2], [330, 25, 6], [380, 27, 2]], '#c3aef5', 2) + ln([[856, 230, 1], [858, 420, 5], [856, 560, 1]], '#9a7ad8', 4)
+    + [[14, 640, 26, 668], [18, 700, 30, 716], [16, 512, 24, 530], [700, 24, 742, 30]].map(([a, b, c, d], i) => ln([[a, b, 1], [(a + c) / 2 + 2, (b + d) / 2, 3.4], [c, d, 1]], '#d9cbff', i, 0.9, 3)).join('');
 }
-function side(): string { return [330, 440].map((y, i) => lined([[890, y - 90], [934, y - 84], [938, y - 16 - i * 10], [894, y - 20 - i * 10]], LILAC, 7, 5 + i, { smooth: false })).join(''); }
-/** In front of the screen: the black frame with its hole, the notch, the glass. */
+/** Two keys in the side: louder and quieter. She has bitten into one of them. */
+function side(): string { return [[228, 104], [350, 84]].map(([y, l], i) => sh(slab(896, y + 7, 34, l, 13, 5 + i, 1), INK) + lined(slab(892, y, 32, l, 13, 5 + i, 1.4), '#7a5cc4', 6, 5 + i, { shade: 9, tone: '#3a2069' }) + ln([[899, y + l * 0.66, 1], [898, y + l * 0.4, 5], [902, y + 14, 2]], '#cbb8f7', 3 + i)).join(''); }
+/** In front of the screen: the black frame with its hole, the notch, the glass with the window in it. */
 export function phoneFront(): string {
   const { x, y, sw, sh: hh } = PHONE; const out = slab(28, 32, 822, 1238, 58, 5, 3), hole = slab(x, y, sw, hh + 260, 34, 9, 4); const dd = (p: readonly P2[], back = false): string => { const c = poly(closed(p)); return back ? poly(closed(p).reverse()) : c; };
-  return path(dd(out) + dd(hole, true), INK, 'fill-rule="evenodd"') + ln([[36, 600, 1], [33, 300, 4], [37, 110, 3], [58, 58, 2]], '#4a3a78', 3) + ln([[842, 300, 2], [845, 560, 5], [841, 820, 2]], PINK, 2, 0.6)
-    + sh([[318, 40], [330, 88], [356, 106], [440, 110], [520, 105], [546, 88], [560, 40]], INK) + ln([[402, 76, 3], [440, 79, 5], [482, 76, 3]], '#3b3060', 2) + dot(364, 78, 9, '#241b45', 3) + dot(361, 75, 3, '#7a6bb8', 1);
+  const gleam = (p: number[][], a: number): string => path(poly(p), '#fff', `opacity="${a}"`);
+  return gleam([[590, 60], [716, 60], [300, 1290], [168, 1290]], 0.075) + gleam([[742, 60], [768, 60], [356, 1290], [326, 1290]], 0.06)
+    + path(dd(out) + dd(hole, true), INK, 'fill-rule="evenodd"') + ln([[36, 600, 1], [33, 300, 4], [37, 110, 3], [58, 58, 2]], '#4a3a78', 3) + ln([[842, 300, 1], [845, 470, 5], [842, 640, 1]], PINK, 2, 0.8) + ln([[842, 690, 1], [844, 780, 4], [841, 880, 1]], PINK, 5, 0.8)
+    + sh([[292, 40], [302, 84], [326, 102], [390, 107], [452, 103], [476, 86], [486, 40]], INK) + ln([[376, 74, 2], [408, 77, 5], [440, 74, 2]], '#3b3060', 2) + dot(338, 76, 9, '#241b45', 3) + dot(335, 73, 3, '#7a6bb8', 1);
 }
 const closed = (p: readonly P2[]): number[][] => { const m = p.length, o: number[][] = []; for (let i = 0; i < m; i++) { const [a, b, c, d] = [p[(i + m - 1) % m], p[i], p[(i + 1) % m], p[(i + 2) % m]]; for (let s = 0; s < 7; s++) { const t = s / 7, q = t * t, u = q * t; o.push([0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * q + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * u))); } } return o; };
-/** It fell once. The corner never recovered. */
+/** It fell once. The corner never recovered. It stays in its corner, because the clock and two faces live next to it. */
 export function crack(): string {
-  const o: P2 = [806, 92]; const rays: P2[][] = [[[772, 128], [718, 140], [676, 178], [612, 186]], [[786, 150], [752, 206], [744, 262], [708, 322]], [[804, 158], [812, 226], [798, 300]], [[760, 96], [712, 88], [650, 104], [598, 92]], [[828, 128], [846, 170]], [[740, 116], [700, 122]]];
-  const w = (c: string, dx: number, k: number): string => rays.map((r, i) => ln([o, ...r].map((p, j) => [p[0] + dx + wob(j, i) * 2, p[1] + dx, Math.max(0.6, (4.6 - j * 1.05) * k)] as P3), c, i, 0.9, 1)).join('');
-  const shard = (p: P2[], a: number): string => sh(p, '#fff', false, `opacity="${a}"`);
-  return shard([o, [772, 128], [718, 140], [712, 88]], 0.2) + shard([o, [786, 150], [752, 206], [772, 128]], 0.34) + shard([[772, 128], [718, 140], [700, 180], [752, 206]], 0.1) + w(INK, 3, 0.9) + w('#fff', 0, 1) + ln([[772, 128, 2], [786, 150, 2.6], [804, 158, 1.4]], '#fff', 1, 0.6, 1) + ln([[718, 140, 1.5], [734, 174, 2.4], [752, 206, 1.4]], '#fff', 2, 0.6, 1) + ln([[712, 88, 1.4], [710, 116, 2.4], [718, 140, 1.4]], '#fff', 3, 0.6, 1);
+  const o: P2 = [818, 84]; const rays: P2[][] = [[[792, 106], [758, 112], [728, 134]], [[798, 128], [776, 168], [770, 214], [744, 262]], [[814, 138], [820, 196], [808, 262], [816, 318]], [[790, 84], [752, 76], [722, 82]], [[834, 118], [846, 150]]];
+  const w = (c: string, dx: number, k: number): string => rays.map((r, i) => ln([o, ...r].map((p, j) => [p[0] + dx + wob(j, i) * 2, p[1] + dx, Math.max(0.6, (5 - j * 1.2) * k)] as P3), c, i, 0.9, 1)).join('');
+  const shard = (p: P2[], c: string, a: number): string => sh(p, c, false, `opacity="${a}"`);
+  return shard([o, [792, 106], [758, 112], [752, 76]], '#fff', 0.26) + shard([o, [798, 128], [776, 168], [792, 106]], '#fff', 0.42) + shard([o, [814, 138], [820, 196], [770, 214], [776, 168], [798, 128]], INK, 0.5) + shard([[792, 106], [758, 112], [750, 146], [776, 168]], '#fff', 0.14) + w(INK, 3, 1.1) + w('#fff', 0, 1) + ln([[792, 106, 2], [798, 128, 2.8], [814, 138, 1.6]], '#fff', 1, 0.6, 1) + ln([[758, 112, 1.5], [762, 142, 2.6], [776, 168, 1.6]], '#fff', 2, 0.6, 1) + ln([[752, 76, 1.4], [752, 96, 2.4], [758, 112, 1.4]], '#fff', 3, 0.6, 1) + ln([[776, 168, 1.4], [800, 176, 2.6], [820, 196, 1.4]], '#fff', 5, 0.6, 1);
 }
 
 // ---------------------------------------------------------------- what she did to it
@@ -70,14 +77,26 @@ export function charm(level: number): string {
 const zed = (seed: number): string => ln([[0, 2, 5], [22, -2, 10], [42, -5, 9], [24, 18, 7], [4, 40, 8], [28, 38, 10], [52, 34, 4]], INK, seed, 0.6, 1);
 
 // ---------------------------------------------------------------- the drawings on the three papers, each in a box of about 220 x 200 around 0, 0
-/** A phone with feelers and a very full heart. */
-export const drawWrite = (): string => g(feeler(-1, PINK, 2), 'translate(-24 -52) scale(.62) rotate(-14)') + g(feeler(1, PINK, 4), 'translate(14 -56) scale(.62) rotate(10)') + g(lined([[-52, -64], [48, -72], [58, 88], [-40, 98]], '#7a55c7', 9, 3, { smooth: false }) + lined([[-38, -46], [37, -52], [45, 66], [-28, 74]], '#ffe3ee', 6, 5, { smooth: false }) + g(heart(PINK, 3, 8), 'translate(4 8) scale(.78) rotate(-8)'), 'rotate(-5)') + ln([[74, -28, 3], [98, -40, 8], [116, -58, 3]], PINK, 3) + ln([[80, 8, 3], [104, 10, 8], [126, 6, 3]], PINK, 4) + g(zed(3), 'translate(-112 -62) scale(.6) rotate(-12)') + g(zed(5), 'translate(-104 -2) scale(.42) rotate(-6)');
-/** The bus with the big 9 that goes past Noa's. */
-export const drawVisit = (): string => ln([[-128, 62, 3], [-20, 68, 8], [128, 60, 3]], INK, 2) + lined([[-104, -44], [-84, -64], [80, -68], [106, -50], [112, 44], [-108, 48]], WARM, 9, 4) + lined([[-90, -40], [-52, -42], [-50, -4], [-92, -2]], '#d9f0ff', 6, 2, { smooth: false }) + lined([[-40, -43], [-2, -44], [0, -6], [-38, -4]], '#d9f0ff', 6, 3, { smooth: false }) + lined([[56, -46], [92, -44], [96, 20], [58, 22]], '#d9f0ff', 6, 6, { smooth: false }) + lined(blobPts(-62, 52, 19, 3) as P2[], '#2b2440', 8, 3, { smooth: false }) + lined(blobPts(62, 50, 19, 5) as P2[], '#2b2440', 8, 5, { smooth: false }) + dot(-62, 52, 6, CREAM) + dot(62, 50, 6, CREAM) + ln([[30, -44, 6], [12, -40, 8], [10, -22, 8], [26, -18, 7], [32, -34, 7], [30, -8, 8], [18, 8, 5]], LIP, 3) + ln([[-96, 18, 4], [0, 22, 6], [100, 16, 4]], INK, 5) + ln([[-134, -20, 1], [-122, -21, 5], [-114, -20, 2]], INK) + ln([[-142, 6, 1], [-126, 5, 5], [-116, 6, 2]], INK) + g(drawHead(), 'translate(-72 -34) rotate(-12) scale(.52)');
-/** Somebody waves from the bus. */
-const drawHead = (): string => lined([[-40, 62], [-34, 10], [-52, -26], [-34, -30], [-20, 2], [-16, -48], [2, -50], [4, -4], [16, -46], [32, -42], [22, 2], [44, -22], [56, -10], [30, 30], [22, 62]], '#f2c6a0', 11, 4);
+const lean = (p: readonly P2[]): P2[] => p.map(([x, y]) => [x + y * 0.06, y - x * 0.07]);
+/** A phone with feelers and a very full heart. You see its side, because it leans towards you. */
+export const drawWrite = (): string => g(feeler(-1, PINK, 2), 'translate(-26 -56) scale(.66) rotate(-16)') + g(feeler(1, PINK, 4), 'translate(20 -62) scale(.66) rotate(12)')
+  + g(sh([[-44, 104], [66, 92], [84, 102], [70, 112], [-30, 116]], INK, true, 'opacity=".3"') + lined(lean(slab(-34, -76, 106, 172, 14, 3, 1.5)), '#3a2069', 9, 7, { shade: 10, tone: INK }) + ln([[62, -34, 2], [69, 10, 6], [71, 44, 2]], '#8a6bd6', 2) + lined(lean(slab(-50, -76, 104, 170, 14, 3, 1.5)), '#6b49b4', 9, 3, { shade: 9 }) + ln([[-46, -48, 2], [-40, 20, 5], [-37, 60, 2]], '#c3aef5', 4) + lined([[-36, -48], [38, -54], [46, 66], [-26, 74]], '#ffd9e6', 6, 5, { smooth: false, shade: 9 }) + sh([[-32, -44], [2, -47], [-22, 24], [-28, 24]], '#fff', false, 'opacity=".75"') + dot(10, 82, 5, INK, 2) + g(heart(PINK, 3, 8), 'translate(7 6) scale(.8) rotate(-8)') + ln([[-10, -36, 2], [4, -39, 5], [18, -40, 2]], '#d98aa9', 3), 'rotate(-5)')
+  + ln([[84, -34, 3], [104, -48, 9], [122, -64, 2]], PINK, 3) + ln([[92, 2, 3], [114, 2, 9], [134, -4, 2]], PINK, 4) + ln([[88, 40, 3], [104, 48, 8], [120, 58, 2]], PINK, 6) + g(zed(3), 'translate(-116 -66) scale(.6) rotate(-12)') + g(zed(5), 'translate(-106 -4) scale(.42) rotate(-6)');
+/** The last bus with the big 9 that goes past Noa's. Somebody inside waves. */
+export const drawVisit = (): string => {
+  const glass = (x0: number, y0: number, x1: number, y1: number, s: number, lean = 0): string => lined([[x0 + lean, y0], [x1 + lean, y0 - 1], [x1, y1], [x0, y1 + 1]], '#cfe6f2', 6, s, { smooth: false, shade: 5, tone: '#8fa6c4' }) + sh([[x0 + lean + 6, y0 + 5], [x0 + (x1 - x0) * 0.42 + lean, y0 + 5], [x0 + (x1 - x0) * 0.2, y1 - 5], [x0 + 4, y1 - 5]], '#fff', false, 'opacity=".7"');
+  const wheel = (x: number, s: number): string => dot(x, 48, 27, INK, s) + dot(x - 1, 51, 20, INK, s + 1) + ln(ring(x, 50, 15, 15, 4, s, 5.2, 2.4), '#6d5f92', s) + dot(x, 50, 7.5, CREAM, s) + dot(x + 2, 52, 3, INK, s);
+  return dry([[-120, 72, 10], [0, 76, 16], [136, 70, 8]], INK, 3, 6) + sh([[104, 6], [176, -10], [182, 58], [106, 26]], '#fff1b8', false, 'opacity=".8"') + lined([[-108, 46], [-112, 6], [-104, -44], [-90, -62], [-60, -70], [70, -74], [92, -68], [106, -42], [114, 4], [114, 40], [104, 48], [0, 52], [-96, 52]], WARM, 9, 4, { shade: 17, tone: '#c9793a' })
+    + ln([[-92, -58, 2], [0, -64, 6], [80, -62, 2]], '#ffe7ad', 3) + glass(-94, -44, -58, -8, 2, 4) + glass(-46, -46, -14, -8, 3, 2) + glass(56, -48, 86, 4, 6, -2) + sh([[92, -44], [100, -40], [106, -8], [92, -8]], '#cfe6f2', false) + ln([[91, -46, 4], [92, -20, 5], [93, -5, 4]], INK, 2)
+    + ln([[-104, 12, 3], [0, 17, 6], [52, 14, 4]], INK, 5) + ln([[-100, 22, 2], [-20, 27, 5], [40, 24, 2]], '#fff1c9', 6) + lined(blobPts(106, 16, 8, 3) as P2[], '#fff6d6', 5, 3, { smooth: false }) + ln([[72, -26, 3], [76, -22, 5], [77, -16, 2]], INK, 4) + ln([[54, 42, 4], [84, 41, 6], [112, 38, 4]], INK, 8)
+    + ln([[32, -48, 6], [14, -45, 9], [10, -26, 9], [26, -19, 8], [34, -36, 8], [33, -10, 9], [22, 8, 5]], LIP, 3) + wheel(-60, 3) + wheel(62, 5) + ln([[-140, -26, 1], [-126, -27, 6], [-116, -25, 2]], INK) + ln([[-150, 2, 1], [-132, 1, 6], [-120, 3, 2]], INK, 2) + ln([[-138, 30, 1], [-126, 29, 5], [-118, 31, 2]], INK, 3) + g(drawHead(), 'translate(-74 -34) rotate(-12) scale(.52)');
+};
+/** A hand out of the window of the bus, with a striped sleeve. */
+const drawHead = (): string => lined([[-40, 44], [-34, 10], [-52, -26], [-34, -30], [-20, 2], [-16, -48], [2, -50], [4, -4], [16, -46], [32, -42], [22, 2], [44, -22], [56, -10], [30, 30], [22, 46]], '#f2c6a0', 10, 4, { shade: 12, tone: '#b97f86' }) + lined([[-48, 40], [28, 38], [34, 74], [-46, 78]], '#e8537f', 10, 6, { smooth: false }) + ln([[-44, 54, 5], [-8, 58, 8], [28, 52, 5]], CREAM, 2);
 /** A bulb with a very good idea. */
-export const drawFix = (): string => [[-88, -6, -62, -2], [-74, -58, -52, -42], [-18, -88, -14, -64], [46, -80, 34, -58], [86, -34, 62, -26], [92, 22, 66, 16]].map(([a, b, c, d], i) => ln([[a, b, 3], [(a + c) / 2, (b + d) / 2, 9], [c, d, 4]], i % 2 ? PINK : WARM, i)).join('') + g(lined([[-20, 34], [-22, 14], [-46, -14], [-40, -46], [0, -62], [40, -46], [46, -14], [22, 14], [21, 34]], WARM, 9, 5) + sh([[-20, -10], [-18, -34], [6, -44], [26, -28], [22, -4], [8, 14], [-8, 14]], '#fff3c4') + ln([[-14, -20, 3], [-10, 8, 5], [-2, -10, 4], [5, 8, 5], [12, -20, 3]], '#d8701e', 2, 0.4, 1) + ln([[-33, -18, 2], [-30, -36, 6], [-18, -46, 2]], '#fff') + lined([[-24, 32], [24, 30], [22, 74], [-20, 76]], '#5a4b7e', 8, 4, { smooth: false }) + ln([[-26, 44, 5], [0, 48, 7], [26, 42, 5]]) + ln([[-24, 58, 5], [0, 62, 7], [25, 56, 5]]), 'rotate(9)');
+export const drawFix = (): string => [[-88, -6, -62, -2], [-74, -58, -52, -42], [-18, -92, -14, -66], [46, -84, 34, -60], [88, -36, 62, -26], [94, 22, 66, 16]].map(([a, b, c, d], i) => ln([[a, b, 2], [(a + c) / 2, (b + d) / 2, 10], [c, d, 3]], i % 2 ? PINK : '#f0a53c', i)).join('')
+  + g(lined([[-20, 34], [-22, 14], [-46, -14], [-40, -46], [0, -62], [40, -46], [46, -14], [22, 14], [21, 34]], WARM, 9, 5, { shade: 20, tone: '#d98436' }) + sh([[-20, -10], [-18, -34], [6, -44], [26, -28], [22, -4], [8, 14], [-8, 14]], '#fff0b4') + ln([[-10, 32, 3], [-14, -14, 4], [-9, -22, 4], [-3, -10, 4], [1, -24, 4], [6, -10, 4], [13, -20, 4], [10, 32, 3]], '#c8621c', 2, 0.4, 3) + ln([[-35, -14, 2], [-32, -36, 8], [-18, -49, 2]], '#fff') + dot(-30, -4, 3.4, '#fff', 2)
+    + lined([[-24, 32], [25, 30], [23, 72], [12, 82], [-10, 83], [-20, 74]], '#6a5a8f', 8, 4, { smooth: false, shade: 12 }) + ln([[-26, 44, 4], [0, 48, 8], [26, 42, 5]]) + ln([[-24, 58, 4], [0, 62, 8], [25, 56, 5]]) + ln([[-18, 72, 3], [0, 75, 7], [21, 70, 4]]) + ln([[-17, 38, 1.5], [-6, 41, 3.4], [2, 41, 1.5]], '#c9bbe8', 3) + ln([[-16, 52, 1.5], [-6, 55, 3.4], [2, 55, 1.5]], '#c9bbe8', 4), 'rotate(9)');
 /** For Insomnia: a moon with a sleeping cap. */
 export const drawSleep = (): string => lined([[20, -86], [-44, -62], [-74, -4], [-50, 60], [18, 86], [66, 64], [18, 50], [-8, 8], [4, -44]], '#fff0b8', 9, 4) + ln([[-44, 4, 3], [-32, 11, 7], [-20, 4, 3]]) + ln([[-26, 34, 3], [-16, 38, 5], [-8, 33, 2]], LIP) + lined([[-58, -40], [-20, -92], [44, -98], [84, -60], [34, -66], [12, -74]], PINK, 8, 6) + dot(86, -56, 12, CREAM, 3) + ln(ring(86, -56, 12, 12, 5, 3, 6.6)) + g(zed(3), 'translate(56 -20) scale(.7)') + g(zed(5), 'translate(92 24) scale(.46)');
 

@@ -5,7 +5,7 @@ import { onLang, tr, type T } from '../../engine/i18n.ts';
 import { vibrate } from '../../engine/input.ts';
 import type { Game } from '../../game.ts';
 import { P } from '../../ui/strings_phone.ts';
-import { BLUSH, INK, LIP, MINT, NIGHT, PINK, WARM, dot, drift, g as grp, heartPts, lined, ln, path, poly, rnd, sh, svg, tape, uri, wob } from './draw.ts';
+import { BLUSH, INK, LIP, MINT, NIGHT, PINK, WARM, dot, drift, g as grp, hatch, heartPts, lined, ln, path, poly, rnd, sh, shade, svg, tape, tone, uri, wob } from './draw.ts';
 import { PHONE, charm, crack, eyeSticker, feeler, glue, heartSticker, kiss, phoneBack, phoneFront, plaster, scratched, starSticker } from './things.ts';
 
 /** The phone itself: case, glass, tabs, badges, the banner of the other account, the charm that swings. What is on the screen comes from the apps. */
@@ -19,14 +19,25 @@ export function loud(text: string): (Node | string)[] { return text.split(/(\s+)
 export class Live { private all: (() => void)[] = []; private off = onLang(() => this.again()); again(): void { for (const f of [...this.all]) f(); } do(f: () => void): void { this.all.push(f); f(); } end(): void { this.off(); this.all = []; } }
 export const box = (e: Element): DOMRect => e.getBoundingClientRect();
 export const drawn = (w: number, hh: number, inner: string, cls = ''): HTMLElement => h('div.ph-svg', { html: svg(w, hh, inner), class: cls, style: { width: `${w}px`, height: `${hh}px` } });
-/** A black shape with a flick of a tail, for her: she writes with a full brush. */
+/** One stroke of a full brush with a flick of a tail: clean where it starts, split hairs where it ends. The same hand that paints her words in the room. With `ink` it is a scrap of paper instead, for people who have paper. */
 export function bubble(w: number, hh: number, seed: number, fill: string, o: { edge?: string; ink?: number; tail?: 1 | -1 | 0 } = {}): string {
-  const p: [number, number][] = [], n = Math.max(3, Math.round(w / 70)), m = Math.max(2, Math.round(hh / 48)), t = o.tail ?? -1, l = t < 0 ? 20 : 8, r = w - (t > 0 ? 20 : 8), q = 9;
-  for (let i = 0; i <= n; i++) p.push([l + 16 + ((r - l - 32) * i) / n, q + 3 * wob(i, seed)]); for (let i = 1; i < m; i++) p.push([r - 1 + 3 * wob(i, seed + 1), q + ((hh - q * 2) * i) / m]); for (let i = n; i >= 0; i--) p.push([l + 16 + ((r - l - 32) * i) / n, hh - q - 2 + 3 * wob(i, seed + 2)]);
-  for (let i = m - 1; i > 0; i--) p.push([l + 1 + 3 * wob(i, seed + 3), q + ((hh - q * 2) * i) / m]); const tail: [number, number][] = t < 0 ? [[l + 6, 26], [1, 12 + 6 * rnd(1, seed)], [l + 26, 13]] : [[r - 6, 26], [w - 1, 13], [r - 26, 13]];
-  return (o.edge ? sh(p.map(([x, y]) => [x + 5, y + 6] as [number, number]), o.edge) : '') + (o.ink ? (t ? lined(tail, fill, o.ink, seed, { smooth: false, off: 0 }) : '') + lined(p, fill, o.ink, seed, { off: 0 }) + (t ? sh(tail.map(([x, y]) => [x - t * 5, y + 3] as [number, number]), fill, false) : '') : (t ? sh(tail, fill, false) : '') + sh(p, fill));
+  const p: [number, number][] = [], n = Math.max(3, Math.round(w / 64)), m = Math.max(2, Math.round(hh / 40)), t = o.tail ?? -1, l = t < 0 ? 20 : 8, r = w - (t > 0 ? 20 : 8), q = 9, y0 = (i: number): number => q + 3.4 * wob(i, seed) - 3 * Math.sin((i / n) * 3.14), y1 = (i: number): number => hh - q - 2 + 3.4 * wob(i, seed + 2) + 2 * Math.sin((i / n) * 3.14);
+  const tail: [number, number][] = t < 0 ? [[l + 5, 32], [1, 11 + 6 * rnd(1, seed)], [l + 24, 13]] : [[r - 6, 26], [w - 1, 13], [r - 26, 13]];
+  if (o.ink) {
+    for (let i = 0; i <= n; i++) p.push([l + 12 + ((r - l - 24) * i) / n, y0(i)]); for (let i = 1; i < m; i++) p.push([r - 1 + 3 * wob(i, seed + 1), q + ((hh - q * 2) * i) / m]); for (let i = n; i >= 0; i--) p.push([l + 12 + ((r - l - 24) * i) / n, y1(i)]); for (let i = m - 1; i > 0; i--) p.push([l + 1 + 3 * wob(i, seed + 3), q + ((hh - q * 2) * i) / m]);
+    return sh(p.map(([x, y]) => [x + 5, y + 8] as [number, number]), INK, true, 'opacity=".4"') + (t ? lined(tail, fill, o.ink, seed, { smooth: false, off: 0, shade: 0 }) : '') + lined(p, fill, o.ink, seed, { off: 0, shade: Math.min(9, hh * 0.09) }) + (t ? sh(tail.map(([x, y]) => [x - t * 5, y + 3] as [number, number]), fill, false) : '');
+  }
+  // The right end: bristles that let go of the paper one after the other.
+  const k = Math.max(5, Math.round(hh / 17)) | 1, d = Math.min(17, w * 0.06); for (let i = 0; i <= n; i++) p.push([l + 9 + ((r - l - 9 - d) * i) / n, y0(i)]); for (let i = 1; i < k; i++) p.push([r - (i % 2 ? d * 0.5 * rnd(i, seed) : d * (1.1 + 0.8 * rnd(i, seed + 4))), y0(n) + ((y1(n) - y0(n)) * i) / k]); for (let i = n; i >= 0; i--) p.push([l + 9 + ((r - l - 9 - d) * i) / n, y1(i)]); for (let i = m - 1; i > 0; i--) p.push([l + 1 + 3 * wob(i, seed + 3), q + ((hh - q * 2) * i) / m]);
+  let hair = ''; for (let i = 0; i < Math.max(3, k >> 1); i++) { const y = y0(n) + 6 + rnd(i, seed + 7) * (y1(n) - y0(n) - 12), x = r - d * 1.2; hair += ln([[x - 8, y, 4], [x + d * (0.9 + 0.7 * rnd(i, seed + 8)), y + 3 * wob(i, seed), 1]], fill, seed + i, 0.6, 1); }
+  return (o.edge ? path(poly(p.map(([x, y]) => [x + 5, y + 7])), o.edge) : '') + (t ? sh(tail, fill, false) : '') + path(poly(p), fill) + hair;
 }
-export const strip = (w: number, hh: number, seed: number, fill = '#fff6e4', ink = 5): string => { const p: [number, number][] = [], n = Math.max(3, Math.round(w / 90)), at = (x: number, y: number, i: number, k: number): void => { p.push([x + 2.5 * wob(i, seed + k), y + 2.6 * wob(i, seed + k + 4)]); }; for (let i = 0; i <= n; i++) at(10 + ((w - 24) * i) / n, 9, i, 1); for (let i = 1; i < 5; i++) p.push([w - 13 + (i % 2 ? 5 : -5) + 4 * wob(i, seed), 9 + ((hh - 22) * i) / 5]); for (let i = n; i >= 0; i--) at(10 + ((w - 24) * i) / n, hh - 13, i, 7); const d = poly(p); return path(d, INK, 'opacity=".5" transform="translate(6 9)"') + path(d, fill) + ln([...p, p[0], p[1]].map(([x, y], i) => [x, y, ink * (0.65 + 0.6 * rnd(i, seed))] as const), INK, seed, 0.6, 1); };
+/** A strip of paper with one zigzag end. Something you can say. */
+export const strip = (w: number, hh: number, seed: number, fill = '#fff6e4', ink = 5): string => {
+  const p: [number, number][] = [], n = Math.max(3, Math.round(w / 90)), at = (x: number, y: number, i: number, k: number): void => { p.push([x + 2.5 * wob(i, seed + k), y + 2.6 * wob(i, seed + k + 4)]); }; for (let i = 0; i <= n; i++) at(10 + ((w - 24) * i) / n, 9, i, 1); const z = Math.max(5, Math.round(hh / 19)) | 1; for (let i = 1; i < z; i++) p.push([w - 13 + (i % 2 ? 6 : -6) + 4 * wob(i, seed), 9 + ((hh - 22) * i) / z]); for (let i = n; i >= 0; i--) at(10 + ((w - 24) * i) / n, hh - 13, i, 7);
+  const d = poly(p), dark = tone(fill, 0.8), x0 = w * (0.62 + 0.24 * rnd(3, seed)), t = Math.min(26, w * 0.05), low = p.slice(-(n + 1)).map(([x, y], i) => [x, y, 5 + 5 * rnd(i, seed + 9)] as const);
+  return path(d, INK, 'opacity=".5" transform="translate(6 9)"') + path(d, fill) + (w > 300 ? path(poly([[x0, 11], [x0 + t * 0.8, 11], [x0 + t * 0.3, hh * 0.5], [x0 + t * 0.9, hh - 15], [x0 + t * 0.2, hh - 15], [x0 - 2, hh * 0.5]]), dark, 'opacity=".4"') : '') + ln(low.map(([x, y, b]) => [x, y - b * 0.4, b] as const), dark, seed + 3, 0.8, 1) + ln([...p, p[0], p[1]].map(([x, y], i) => [x, y, ink * (i > n ? 1.12 : 0.62) * (0.78 + 0.4 * rnd(i, seed))] as const), INK, seed, 0.6, 1);
+};
 
 export type AppId = 'chat' | 'glows' | 'nolights' | 'shop';
 /**
@@ -101,8 +112,12 @@ export class Phone {
 }
 
 // ---------------------------------------------------------------- small drawings
-export const blotch = (c: number, r: number, seed = 1, fill = LIP): string => { const p = (k: number): [number, number][] => Array.from({ length: 22 }, (_, i) => { const a = (i / 22) * 6.283, q = r * (1 + 0.06 * wob(i, seed) + (rnd(i, seed + 2) > 0.88 ? 0.1 : 0)) + k; return [c + Math.cos(a) * q, c + Math.sin(a) * q]; }); return sh(p(0), INK) + sh(p(-6), fill); };
-function tabShape(c: string, seed: number): string { const p: [number, number][] = [[14, 32], [38, 12], [100, 8], [172, 12], [174, 80], [172, 150], [96, 152], [34, 146], [12, 120], [8, 76]]; return sh(p.map(([x, y]) => [x + 5, y + 8] as [number, number]), INK, true, 'opacity=".4"') + lined(p, c, 9, seed) + ln([[30, 40, 2], [44, 24, 6], [78, 19, 2]], '#fff', seed).replace('/>', ' opacity=".55"/>'); }
+export const blotch = (c: number, r: number, seed = 1, fill = LIP): string => { const p = (k: number): [number, number][] => Array.from({ length: 22 }, (_, i) => { const a = (i / 22) * 6.283, q = r * (1 + 0.06 * wob(i, seed) + (rnd(i, seed + 2) > 0.88 ? 0.1 : 0)) + k; return [c + Math.cos(a) * q, c + Math.sin(a) * q]; }); return sh(p(0), INK) + sh(p(-6), fill) + shade(p(-6), r * 0.32, tone(fill), seed); };
+/** An index tab that sticks out from behind the phone. The phone throws its shadow on it. */
+function tabShape(c: string, seed: number): string {
+  const p: [number, number][] = [[20, 26], [44, 12], [104, 8], [176, 11], [178, 80], [176, 150], [100, 153], [38, 148], [15, 128], [9, 76]];
+  return sh(p.map(([x, y]) => [x + 5, y + 9] as [number, number]), INK, true, 'opacity=".45"') + lined(p, c, 9, seed, { shade: 15 }) + ln([[27, 50, 2], [36, 28, 6], [66, 20, 3]], '#fff', seed).replace('/>', ' opacity=".7"/>') + hatch(136, 14, 40, 134, 9, seed, INK, 7, 0.16);
+}
 function battery(n: number): string { const k = Math.max(0.06, n / 100), low = n < 20; return sh([[9, 9], [9 + 84 * k, 8], [10 + 84 * k, 31], [9, 32]], low ? PINK : MINT, false) + lined([[5, 6], [100, 4], [101, 35], [6, 36]], 'none', 5, 3, { smooth: false }) + ln([[108, 13, 7], [109, 27, 7]], INK); }
 /** The more attached she is, the less of your phone is yours. */
 function decorate(level: number): { back: string; front: string } {
