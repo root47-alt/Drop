@@ -46,7 +46,7 @@ export interface EndOpt { /** The week goes on after this one (Insomnia, and the
  * It may also be called without a run (the album shows one again): then a sensible week is made up and thrown away.
  */
 export async function ending(g: Game, id: EndingId, o: EndOpt = {}): Promise<string> {
-  const e = find(id), show = shows[id]; if (!e) return 'on'; const kept = g.run, fresh = !g.data.endings.includes(id); if (!g.run) { g.run = newRun(7); g.run.night = 7; } if (fresh) g.data.endings.push(id); if (kept) g.store(); g.finale = id; // THE STAIRS: her wings do not carry her, and pose() asks for it here
+  const e = find(id), show = shows[id]; if (!e) return 'on'; const kept = g.run, fresh = !g.data.endings.includes(id); if (!g.run) { g.run = newRun(7); g.run.night = 7; } if (id === 'knock' && g.data.name) { g.run.flags.named = true; g.run.words.name = g.data.name; } /* She has asked before. */ if (fresh) g.data.endings.push(id); if (kept) g.store(); g.finale = id; // THE STAIRS: her wings do not carry her, and pose() asks for it here
   await sweep(g, id === 'winner'); const s = new Stage(g, options(g)); if (show.cut) { if (!g.world.black) await toBlack(g, 360); clear(g.ui.layer); g.world.noon = g.world.dusk = g.world.dawn = 0; g.snd.music(null, undefined, 0.8); g.snd.ambience('room'); }
   // The way out: everything that runs is finished at once, and the picture comes.
   let left!: () => void; const skipped = new Promise<void>((r) => { left = r; }), skip = g.ui.corner('skip', () => { if (s.over || g.ui.root.querySelector('.letters')) return; s.over = true; g.snd.sfx('page'); left(); }); s.corner = skip; s.undo(() => skip.remove());

@@ -21,7 +21,7 @@ describe('endings', () => {
       const lost = Object.keys(show.cues).filter((k) => !used.has(k) && ![...used].some((u) => show.cues[u] === show.cues[k])); expect(lost, e.id).toEqual([]);
     }
   });
-  it('writes on the glass what she says there', () => { const all = endings.flatMap((e) => flat(e.beats)); expect(all.some((b) => words(b).toLowerCase().includes(FOG.en.toLowerCase()))).toBe(true); });
+  it('writes on the glass what she says there', () => { const all = endings.flatMap((e) => flat(e.beats)); for (const l of ['en', 'es'] as const) expect(all.some((b) => ('write' in b ? b.write[l] : 'tell' in b ? b.tell[l] : '').toLowerCase().includes(FOG[l])), l).toBe(true); });
   it('brings six messages from Noa', () => { const list = flat(endings.find((e) => e.id === 'moonrise')!.beats).flatMap((b) => messages(words(b)).list); expect(list.map((x) => x.time)).toEqual(['9:02', '9:40', '10:15', '10:16', '11:31', '11:32']); });
   it('lets her knock only after MOONRISE, with trust and honest noes', () => { const r = (trust: number, noes: number) => ({ trust, noes }); expect(knocks('moonrise', r(4, 2))).toBe(true); expect(knocks('moonrise', r(3.5, 2))).toBe(false); expect(knocks('moonrise', r(6, 1))).toBe(false); expect(knocks('stairs', r(6, 6))).toBe(false); });
   it('hints at one missing ending until there is none', () => {
