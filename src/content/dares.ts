@@ -14,7 +14,7 @@ export const dares: Dare[] = [
     { tell: t('She sits up very straight and shuts her eyes. You look for the switch.', 'Se sienta muy derecha y cierra los ojos. Buscas el interruptor.') },
     { fx: 'click' },
     { say: t('SIXTY watts! Go on, READ something!', '¡SESENTA watts! ¡Anda, LEE algo!'), pose: { eyes: 'wide', mouth: 'grin', ant: 'up', wings: 'open' } },
-    { tell: t('You hold a page up to her. It gets no brighter. You turn the page anyway, to be polite.', 'Le acercas una página. No se ilumina nada. Igual pasas a la siguiente, por cortesía.') },
+    { tell: t('You hold a page up to her. It gets no brighter. You turn the page anyway, to be polite.', 'Le acercas una página. No se ilumina nada. Aun así pasas a la siguiente, por cortesía.') },
     { fx: 'click' },
     { tell: t('You switch her off. Nothing happens.', 'La apagas. No pasa nada.') },
     { say: t('There is no OFF. This is the DELUXE model.', 'No trae APAGADO. Es el modelo de LUJO.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'twitch' } },
@@ -50,7 +50,7 @@ export const dares: Dare[] = [
     { pose: { body: 'sit', eyes: 'calm', mouth: 'flat', ant: 'flat', wings: 'fold' }, ms: 600 },
     { tell: t('She holds up five cards that are not there and stares at one of them.', 'Levanta cinco cartas que no existen y se queda mirando una.') },
     { say: t('Is it THIS one? ...Is it this one NOW?', '¿Es ESTA? ...¿Y AHORA es esta?'), pose: { eyes: 'wide', mouth: 'wobble', body: 'lean' } },
-    { tell: t('Her thumb goes back and forth along the edge. You did not know you do that.', 'Pasa el pulgar por el borde, de ida y vuelta. No sabías que haces eso.') },
+    { tell: t('Her thumb goes back and forth along the edge. You did not know you do that.', 'Pasa el pulgar por el borde, de ida y vuelta. No sabías que hacías eso.') },
     { say: t('And then you look at ME.', 'Y después me miras a MÍ.'), pose: { eyes: 'calm', mouth: 'smile', ant: 'up' } },
     { tell: t('The impression ends there. She goes on looking.', 'Ahí termina la imitación. Ella sigue mirando.') },
   ] },
@@ -88,7 +88,7 @@ export const dares: Dare[] = [
     { pose: { body: 'sit', eyes: 'happy', ant: 'up', wings: 'open' }, ms: 500 },
     { tell: t('You take a long time to find her. It seems to matter.', 'Tardas mucho en encontrarla. Parece que es importante.') },
   ] },
-  { id: 'draw', from: 6, t: t('Draw me', 'Haz un dibujo de mí'), beats: [
+  { id: 'draw', from: 6, t: t('Draw me', 'Dibújame'), beats: [
     { pose: { body: 'lean', eyes: 'calm', ant: 'calm', wings: 'calm' }, ms: 600 },
     { tell: t('She draws you in the dust on the table. It takes her a long time. She keeps looking up.', 'Te dibuja en el polvo de la mesa. Tarda mucho. A cada rato levanta la vista.') },
     { tell: t("It looks just like you. Something is missing. It's the lamp.", 'Se parece mucho a ti. Falta algo. Es la lámpara.') },

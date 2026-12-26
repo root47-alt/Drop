@@ -17,7 +17,7 @@ export const night7: NightScript = {
     { tell: t('3:04. The window is open. She is standing on the last centimetre of outside.', 'Las 3:04. La ventana está abierta. Ella está de pie en el último centímetro de afuera.') },
     { write: t('can i?', '¿puedo?') },
     { ask: [
-      { t: t('Yes.', 'Sí.'), then: [{ tell: t('She comes in so quietly that the curtain does not notice.', 'Entra tan despacio que la cortina no se entera.') }] },
+      { t: t('Yes.', 'Sí.'), then: [{ tell: t('She comes in so quietly that the curtain does not notice.', 'Entra con tan poco ruido que la cortina no se entera.') }] },
       { t: t('You can always come in.', 'Siempre puedes entrar.'), do: { att: 1 }, then: [
         { write: t('no, let me ask. i practised all day.', 'no, déjame preguntar. practiqué todo el día.'), pose: { eyes: 'wide', ant: 'up' } },
         { tell: t('She asks again. You say yes again. It goes even better the second time.', 'Pregunta otra vez. Le dices que sí otra vez. La segunda sale todavía mejor.') },
@@ -25,7 +25,7 @@ export const night7: NightScript = {
       { t: t('Not yet.', 'Todavía no.'), do: { no: 1, trust: 1, att: -1 }, then: [
         { write: t('ok. tell me when.', 'ok. tú me avisas.'), pose: { eyes: 'calm', ant: 'calm' } },
         { tell: t('She waits. She has got very good at it.', 'Espera. Ya le sale muy bien.') },
-        { tell: t('You wash a cup that is already clean. Then you nod.', 'Lavas una taza que ya estaba limpia. Después le dices que sí con la cabeza.') },
+        { tell: t('You wash a cup that is already clean. Then you nod.', 'Lavas una taza que ya estaba limpia. Luego dices que sí con la cabeza.') },
         { write: t('you say no to me. so when you say yes i believe it.', 'me dices que no. por eso, cuando dices que sí, te creo.'), pose: { eyes: 'happy' } },
       ] },
     ] },
@@ -67,7 +67,7 @@ export const night7: NightScript = {
   enterAgain: [
     { pose: { body: 'gone', eyes: 'calm', mouth: 'none', ant: 'calm', wings: 'calm' } },
     { tell: t('3:04. She is on the last centimetre of outside again. She has the spoon ready.', 'Las 3:04. Está otra vez en el último centímetro de afuera. Ya trae lista la cuchara.') },
-    { write: t("can i? you said yes last time. i'm still asking. that's how it works.", '¿puedo? la otra vez dijiste que sí. igual pregunto. así funciona.') },
+    { write: t("can i? you said yes last time. i'm still asking.", '¿puedo? la otra vez dijiste que sí. aun así pregunto.') },
     { ask: [
       { t: t('Yes, again.', 'Sí, otra vez.'), then: [{ tell: t('She comes in. The curtain has got used to it.', 'Entra. La cortina ya se acostumbró.') }] },
       { t: t('Not yet, again.', 'Todavía no, otra vez.'), do: { no: 1, trust: 1, att: -1 }, then: [
@@ -77,7 +77,7 @@ export const night7: NightScript = {
     ] },
     { pose: { body: 'back', eyes: 'happy', ant: 'up' }, ms: 500 }, { pose: { body: 'sit' }, ms: 300 }, { fx: 'page' },
     { write: t('lumi, 26. here for: the toast. still.', 'lumi, 26. motivo de la visita: el pan tostado. todavía.') },
-    { write: t('the one you drew lasted until it rained. same person, please. different bus.', 'la que dibujaste duró hasta que llovió. la misma persona, por favor. otro autobús.'), pose: { eyes: 'closed', body: 'lean', ant: 'calm' } },
+    { write: t('the one you drew lasted longer than the box said. same person, please. different bus.', 'la que dibujaste duró más de lo que decía la caja. la misma persona, por favor. otro autobús.'), pose: { eyes: 'closed', body: 'lean', ant: 'calm' } },
     { fx: 'camera' }, { pose: { body: 'sit', eyes: 'wide', mouth: 'laugh', ant: 'up', wings: 'open' }, ms: 400 }, { fx: 'music' },
     { say: t('Ooh! This one goes to the BEACH!', '¡Uy! ¡Este va a la PLAYA!') },
     { say: t('Seven pairs. You know how it ends. No SPOILERS.', 'Siete parejas. Ya sabes cómo termina. No me CUENTES.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'right', wings: 'open' } },
@@ -95,7 +95,7 @@ export const night7: NightScript = {
       { say: t('We have ALL night, lampy! What time is it?', '¡Tenemos TODA la noche, lamparita! ¿Qué hora es?'), pose: { eyes: 'away', ant: 'right', wings: 'calm' } },
     ],
     youTook: [
-      { say: t("I'd clap, but I'm holding cards. Oh, wait. WINGS.", 'Aplaudiría, pero tengo las manos ocupadas. Ah, no. ALAS.'), pose: { eyes: 'happy', mouth: 'laugh', ant: 'calm', wings: 'flap' } },
+      { say: t('Lucky you! You got the WINDOW seat!', '¡Qué suerte! ¡Te tocó VENTANILLA!'), pose: { eyes: 'happy', mouth: 'laugh', ant: 'calm', wings: 'flap' } },
       { say: t('It comes with a free MOON! Look at me instead.', '¡Incluye una LUNA gratis! Mejor mírame a mí.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'right', body: 'lean' } },
     ],
     youDodged: [
@@ -119,7 +119,7 @@ export const night7: NightScript = {
       { write: t('thank you. now we can see out.', 'gracias. ahora se ve hacia afuera.'), pose: { eyes: 'away', mouth: 'smile', ant: 'right', wings: 'calm' } },
     ],
     thrice: [
-      { say: t('Three times. Now you have to make it TOAST.', 'Tres veces. Ahora le tienes que hacer PAN TOSTADO.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'up' } },
+      { say: t('The moon and I have a BET on that one.', 'La luna y yo hicimos una APUESTA por esa.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'right' } },
       { say: t("You're tucking it in, lampy. It's a CARD.", 'La estás arropando, lamparita. Es una CARTA.'), pose: { eyes: 'happy', mouth: 'smile', ant: 'calm', body: 'lean' } },
     ],
     asks: [

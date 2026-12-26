@@ -13,7 +13,7 @@ export const achievements: Achievement[] = [
   { id: 'end.threadbare', name: t('Employee of the Month', 'Empleada del mes'), desc: t('Ending 5: THREADBARE.', 'Final 5: DESHILACHADA.'), hidden: true },
   { id: 'end.specimen', name: t('Read the Label', 'Lee la etiqueta'), desc: t('Ending 6: SPECIMEN.', 'Final 6: EJEMPLAR.'), hidden: true },
   { id: 'end.bzzt', name: t('Tough Crowd', 'Público difícil'), desc: t('Ending 7: BZZT.', 'Final 7: BZZT.'), hidden: true },
-  { id: 'end.sleep', name: t('Talk to the Hand', 'Háblale a la mano'), desc: t('Ending 8: SLEEP MODE.', 'Final 8: MODO SUEÑO.'), hidden: true },
+  { id: 'end.sleep', name: t('Talk to the Hand', 'De puño y letra'), desc: t('Ending 8: SLEEP MODE.', 'Final 8: MODO SUEÑO.'), hidden: true },
   { id: 'end.winner', name: t('Congratulations, Probably', 'Felicidades, supongo'), desc: t('Ending 9: WINNER.', 'Final 9: GANASTE.'), hidden: true },
   { id: 'end.onemore', name: t('3:04, Then 3:04', 'Las 3:04, y luego las 3:04'), desc: t('Ending 10: ONE MORE GAME.', 'Final 10: UNA PARTIDA MÁS.'), hidden: true },
   { id: 'end.stairs', name: t('Good Step', 'Buen escalón'), desc: t('Ending 11: THE STAIRS.', 'Final 11: LAS ESCALERAS.'), hidden: true },
@@ -30,7 +30,7 @@ export const achievements: Achievement[] = [
   { id: 'dares', name: t('Peer Pressure', 'Presión social'), desc: t('See every Dare.', 'Mira todos los Retos.') },
   { id: 'artist', name: t('A REAL Artist', 'Mano de ARTISTA'), desc: t('Draw her mouth for her.', 'Dibújale la boca.') },
   { id: 'noes', name: t('Nicely, Though', 'De buena manera'), desc: t('Tell her an honest no three times.', 'Dile tres veces un no honesto.') },
-  { id: 'noticed', name: t('My Hand Slipped', 'Se me fue la mano'), desc: t('Take the Blackout from her when you know exactly where it is.', 'Quítale el Apagón cuando sabes perfectamente dónde está.'), hidden: true },
+  { id: 'noticed', name: t('My Hand Slipped', 'Se me fue la mano'), desc: t('Take the Blackout from her when you know exactly where it is.', 'Quítale el Apagón sabiendo perfectamente dónde está.'), hidden: true },
   { id: 'insomnia-5', name: t('Five More Minutes', 'Cinco minutitos más'), desc: t('Reach night 5 in Insomnia.', 'Llega a la noche 5 en Insomnio.') },
   { id: 'insomnia-12', name: t('The Milk Has an Idea', 'La leche tiene una idea'), desc: t('Reach night 12 in Insomnia.', 'Llega a la noche 12 en Insomnio.') },
 ];

@@ -84,12 +84,12 @@ function eye(c: CanvasRenderingContext2D, k: 0 | 1, f: FaceLook): void {
     if (b < 0.94) {
       const o = e.open; c.save(); c.beginPath(); for (let i = 0; i < o.length; i += 2) { const x = o[i] / 10, y = o[i + 1] / 10, under = y - edge(L, L.up, x) < edge(L, L.lo, x) - y ? 1.6 : 0, p: P2 = at ? at(x, y) : [x, y]; if (i) c.lineTo(p[0], p[1] - under); else c.moveTo(p[0], p[1] - under); } c.closePath(); c.fillStyle = f.glow > 0.5 ? '#1a0a1f' : WHITE; c.fill(); c.clip();
       const [ix, iy, rx, ry, turn = 0] = e.iris, z = f.pupil * (mood.iris ?? 1), gx = f.gx * 11, gy = f.gy * 7;
-      if (k === 1 && mood.ink === 'calm') ink(c, CORNER_INK, '#6b0a1c', seed);
+      if (k === 1 && mood.ink === 'calm' && f.glow < 0.5) ink(c, CORNER_INK, '#6b0a1c', seed);
       iris(c, k, ix + gx, iy + gy, rx * z, ry * z, (turn * Math.PI) / 180, f);
       // the flat shadow the lid throws on the eye
       c.beginPath(); for (let x = L.x0; x <= L.x1; x += 3) { const u = edge(L, L.up, x), l = edge(L, L.lo, x), y = u + (l - u) * b; if (x === L.x0) c.moveTo(x, y - 3); else c.lineTo(x, y - 3); } for (let x = L.x1; x >= L.x0; x -= 3) { const u = edge(L, L.up, x), l = edge(L, L.lo, x), t = (x - L.x0) / (L.x1 - L.x0); c.lineTo(x, u + (l - u) * b + 8.5 * Math.sin(Math.PI * (k ? 0.96 - 0.9 * t : 0.06 + 0.9 * t) ** 0.8 * 1) + Math.sin(x * 0.4) * 0.6); } c.closePath(); c.globalCompositeOperation = 'multiply'; c.fillStyle = COOL; c.fill(); c.globalCompositeOperation = 'source-over';
       const hi = mood.hi ?? 0; if (hi) { c.fillStyle = '#fff'; shape(c, [[ix + gx - 13, iy + gy - 9], [ix + gx - 8, iy + gy - 15], [ix + gx - 2, iy + gy - 12], [ix + gx - 5, iy + gy - 4], [ix + gx - 11, iy + gy - 3]], '#fff'); shape(c, [[ix + gx + 8, iy + gy + 9], [ix + gx + 12, iy + gy + 6], [ix + gx + 13, iy + gy + 10], [ix + gx + 9.5, iy + gy + 13]], '#fff'); }
-      if (f.wet > 0.02) { c.globalAlpha = f.wet; c.beginPath(); for (let x = L.x0; x <= L.x1; x += 2) { const y = edge(L, L.lo, x); if (x === L.x0) c.moveTo(x, y + 2); else c.lineTo(x, y + 2); } for (let x = L.x1; x >= L.x0; x -= 2) c.lineTo(x, edge(L, L.lo, x) - 5.5 - 1.8 * Math.sin(x * 0.34 + seed)); c.closePath(); c.fillStyle = '#d3efff'; c.fill(); c.globalAlpha = 1; }
+      if (f.wet > 0.02) { c.globalAlpha = f.wet * (1 - 0.45 * f.glow); c.beginPath(); for (let x = L.x0; x <= L.x1; x += 2) { const y = edge(L, L.lo, x); if (x === L.x0) c.moveTo(x, y + 2); else c.lineTo(x, y + 2); } for (let x = L.x1; x >= L.x0; x -= 2) c.lineTo(x, edge(L, L.lo, x) - 5.5 - 1.8 * Math.sin(x * 0.34 + seed)); c.closePath(); c.fillStyle = '#d3efff'; c.fill(); c.globalAlpha = 1; }
       c.restore();
     }
   }
@@ -101,11 +101,11 @@ function eye(c: CanvasRenderingContext2D, k: 0 | 1, f: FaceLook): void {
 
 /** Fine parallel pen lines under the eyes: always a few, long and dense when she blushes, and a scribble across them when she is caught. */
 function cheeks(c: CanvasRenderingContext2D, f: FaceLook): void {
-  const b = Math.min(1, f.blush); c.save();
+  const b = Math.min(1, f.blush), day = 1 - Math.min(1, f.glow * 1.6); if (day < 0.03) return; c.save();
   for (const [x, y, r] of [[470, 421, 0.02], [623, 412, -0.03]] as const) {
-    if (b > 0.05) { c.globalAlpha = 0.3 * b; shape(c, [[x - 6, y + 3], [x + 8, y - 5], [x + 25, y - 6], [x + 38, y - 3], [x + 35, y + 6], [x + 19, y + 13], [x + 1, y + 12]], '#ff7fa6'); }
-    for (let i = 0; i < 9; i++) { const mid = i >= 1 && i <= 6; c.globalAlpha = mid ? 0.72 + 0.28 * b : b; if (c.globalAlpha < 0.05) continue; const q = x + i * 4.1 + Math.sin(i * 2.7 + x) * 0.9, h = (10 + 3.4 * Math.sin(i * 1.9 + x)) * (0.8 + 0.42 * b), y0 = y - 4 + i * 4 * r + Math.sin(i * 3.1) * 1.4; stroke(c, [[q + 3.4, y0, 0.25], [q + 0.8, y0 + h * 0.5, 1.05], [q - 3.4, y0 + h, 0.2]], HATCH, 0.2, i + f.seed); }
-    if (b > 0.75) { c.globalAlpha = (b - 0.75) * 3.4; const z: P3[] = []; for (let i = 0; i <= 11; i++) z.push([x + 1 + i * 3.1, y + (i % 2 ? 8 : -1) + Math.sin(i * 2.3 + f.seed) * 1.8, i === 0 || i === 11 ? 0.4 : 1.5]); stroke(c, z, '#ff2f6e', 0.3, f.seed); }
+    if (b > 0.05) { c.globalAlpha = 0.3 * b * day; shape(c, [[x - 6, y + 3], [x + 8, y - 5], [x + 25, y - 6], [x + 38, y - 3], [x + 35, y + 6], [x + 19, y + 13], [x + 1, y + 12]], '#ff7fa6'); }
+    for (let i = 0; i < 9; i++) { const mid = i >= 1 && i <= 6; c.globalAlpha = (mid ? 0.72 + 0.28 * b : b) * day; if (c.globalAlpha < 0.05) continue; const q = x + i * 4.1 + Math.sin(i * 2.7 + x) * 0.9, h = (10 + 3.4 * Math.sin(i * 1.9 + x)) * (0.8 + 0.42 * b), y0 = y - 4 + i * 4 * r + Math.sin(i * 3.1) * 1.4; stroke(c, [[q + 3.4, y0, 0.25], [q + 0.8, y0 + h * 0.5, 1.05], [q - 3.4, y0 + h, 0.2]], HATCH, 0.2, i + f.seed); }
+    if (b > 0.75) { c.globalAlpha = Math.min(1, (b - 0.75) * 3.4) * day; const z: P3[] = []; for (let i = 0; i <= 11; i++) z.push([x + 1 + i * 3.1, y + (i % 2 ? 8 : -1) + Math.sin(i * 2.3 + f.seed) * 1.8, i === 0 || i === 11 ? 0.4 : 1.5]); stroke(c, z, '#ff2f6e', 0.3, f.seed); }
   }
   c.restore();
 }

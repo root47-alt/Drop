@@ -20,13 +20,13 @@ export const truths: Truth[] = [
   ] },
   { id: 'day', from: 1, q: t('What do you do all day?', '¿Qué haces todo el día?'), a: [
     { write: t('i stand on a tree and look like a leaf.', 'me paro en un árbol y parezco una hoja.'), pose: { eyes: 'closed', ant: 'flat', wings: 'fold' } },
-    { write: t('once a man leaned his bicycle on me. i held it until six.', 'una vez un señor me apoyó la bicicleta. la sostuve hasta las seis.'), pose: { eyes: 'happy', ant: 'up' } },
+    { write: t('once a man leaned his bicycle on me. i held it until six.', 'una vez un señor estacionó su bicicleta en mí. la sostuve hasta las seis.'), pose: { eyes: 'happy', ant: 'up' } },
   ] },
   { id: 'before', from: 2, q: t('What did you do before this?', '¿A qué te dedicabas antes?'), a: [
     { write: t('i worked at a garden centre.', 'trabajaba en un vivero.'), pose: { eyes: 'calm', ant: 'calm' } },
     { write: t('they let me go in spring. i had eaten the spring.', 'me despidieron en primavera. me había comido la primavera.'), pose: { eyes: 'away', ant: 'droop' } },
   ] },
-  { id: 'bat', from: 2, q: t('Do you have any friends?', '¿Tienes amistades?'), a: [
+  { id: 'bat', from: 2, q: t('Do you have any friends?', '¿Tienes amigos?'), a: [
     { write: t('a bat. she wants to eat me.', 'un murciélago. me quiere comer.'), pose: { eyes: 'calm', ant: 'twitch', wings: 'fold' } },
     { write: t('she never cancels.', 'nunca cancela.'), pose: { eyes: 'happy', wings: 'calm' } },
   ] },

@@ -22,7 +22,7 @@ export const candle: Barks = {
     { write: t("it's yours now. i'll have to ask you things.", 'ahora la tienes tú. voy a tener que preguntarte cosas.'), pose: { eyes: 'calm', ant: 'up', wings: 'fold' } },
   ],
   youDodged: [
-    { write: t('it goes faster when nobody lies.', 'va más rápido cuando nadie miente.'), pose: { eyes: 'calm', wings: 'open' } },
+    { write: t('yes. that was the idea.', 'sí. esa era la idea.'), pose: { eyes: 'calm', wings: 'open' } },
     { write: t('you believed me.', 'me creíste.'), pose: { eyes: 'wide', ant: 'up' } },
     { write: t("so i can be helpful. don't tell anyone.", 'resulta que puedo ser útil. no se lo cuentes a nadie.'), pose: { eyes: 'sly', ant: 'calm' } },
     { write: t("that one's harmless. so am i, tonight.", 'esa es inofensiva. esta noche, yo también.'), pose: { eyes: 'closed', ant: 'droop', body: 'low' } },
@@ -84,7 +84,7 @@ export const lied: Beat[] = [
 export const toldTruth: Beat[] = [
   { pose: { eyes: 'calm', ant: 'calm', wings: 'calm' }, ms: 400 },
   { write: t("a whole hand and nobody lied. it's a much shorter game.", 'una mano entera y nadie mintió. es un juego mucho más corto.') },
-  { tell: t('Her antennae are level. You did not know they had a level.', 'Tiene las antenas a nivel. No sabías que tenían un nivel.') },
+  { tell: t('Her antennae are level. You did not know they had a level.', 'Tiene las antenas niveladas. No sabías que se podían nivelar.') },
   { do: { trust: 1, flag: 'toldByCandle' } },
 ];
 
@@ -103,15 +103,15 @@ export const night5: NightScript = {
     { tell: t('3:04 in the morning. Every window in the city is dark. Yours too.', 'Las 3:04 de la mañana. Todas las ventanas de la ciudad están a oscuras. La tuya también.') },
     { tell: t('The fridge stops humming in the middle of a note.', 'El refrigerador deja de zumbar a mitad de una nota.') },
     { fx: 'thud' },
-    { tell: t('You walk into the chair. Until this week it was for laundry. You tell it you are sorry.', 'Chocas con la silla. Hasta esta semana era de la ropa sucia. Le pides perdón.') },
-    { fx: 'light' },
-    { tell: t('The only candle you own came off a birthday cake. It is a 9.', 'La única vela que tienes es de un pastel de cumpleaños. Es un 9.') },
-    { fx: 'thud' },
     { tell: t('Outside, something flies into a window. Not yours.', 'Afuera, algo choca contra una ventana. No es la tuya.') },
     { fx: 'thud' },
     { tell: t('Then into the one below. You can tell by the shouting.', 'Luego contra la de abajo. Se sabe por los gritos.') },
+    { fx: 'thud' }, // she hears this one: see "somebody said sorry to a chair"
+    { tell: t('The third one is you, finding the chair. Until this week it was for laundry. You tell it you are sorry.', 'El tercer golpe es tuyo: encontraste la silla. Hasta esta semana era de la ropa sucia. Le pides perdón.') },
+    { fx: 'light' },
+    { tell: t('The only candle you own came off a birthday cake. It is a 9.', 'La única vela que tienes es de un pastel de cumpleaños. Es un 9.') },
     { ask: [
-      { t: t('Lumi.', 'Lumi.'), then: [{ tell: t('You say it no louder than across the table. The bumping stops.', 'Lo dices como en la mesa, sin levantar la voz. Los golpes paran.') }] },
+      { t: t('Lumi.', 'Lumi.'), then: [{ tell: t('You say it no louder than across the table. The bumping stops.', 'Lo dices sin levantar la voz, como si la tuvieras enfrente. Los golpes paran.') }] },
       { t: t('Hold the candle to the glass', 'Acercar la vela al vidrio'), then: [{ tell: t('You hold a burning 9 up to the glass. Out in the dark, something changes direction.', 'Levantas un 9 encendido frente al vidrio. Afuera, a oscuras, algo cambia de rumbo.') }] },
       { t: t('Whistle the tune she hums', 'Silbar lo que ella tararea'), then: [
         { tell: t('You get one note wrong. From somewhere near the drainpipe, somebody corrects you.', 'Te sale mal una nota. Desde algún lugar cerca de la cañería, alguien te corrige.') }, { fx: 'hum' },
@@ -127,7 +127,7 @@ export const night5: NightScript = {
     { wait: 700 },
     { tell: t('The lamp is off. She means you.', 'La lámpara está apagada. Te lo dice a ti.') },
     { write: t('i saw a 9. i thought you were the bus.', 'vi un 9. pensé que eras el autobús.'), pose: { eyes: 'calm', ant: 'up' } },
-    { write: t("there's nothing to win tonight. do you want to play anyway?", 'hoy no hay nada que ganar. ¿quieres jugar igual?'), pose: { ant: 'calm' } },
+    { write: t("there's nothing to win in the dark. do you want to play anyway?", 'a oscuras no hay nada que ganar. ¿quieres jugar de todos modos?'), pose: { ant: 'calm' } },
     { ask: [
       { t: t('Yes.', 'Sí.'), then: [{ write: t("good. i'll tell you when to be careful.", 'bien. yo te aviso cuándo tener cuidado.'), pose: { wings: 'open' } }] },
       { t: t('Can you see the cards?', '¿Ves las cartas?'), then: [
@@ -136,7 +136,7 @@ export const night5: NightScript = {
       ] },
       { t: t("Don't you want a light?", '¿No quieres una luz?'), then: [{ write: t("you haven't got one. i looked.", 'no tienes ninguna. ya miré.'), pose: { eyes: 'away' } }] },
     ] },
-    { write: t("acting is a lot of work. i'm taking the night off.", 'actuar da mucho trabajo. hoy me tomo la noche libre.'), pose: { eyes: 'closed', body: 'back' } },
+    { write: t("acting is a lot of work. i'm on my break.", 'actuar da mucho trabajo. estoy en mi descanso.'), pose: { eyes: 'closed', body: 'back' } },
     { tell: t('She looks better than she has all week. Maybe it is a good candle after all.', 'Se ve mejor que en toda la semana. A lo mejor sí es una gran vela.') },
     { pose: { body: 'sit', eyes: 'calm' } },
   ],
@@ -151,7 +151,7 @@ export const night5: NightScript = {
     { fx: 'window' }, { pose: { body: 'sit', eyes: 'happy', mouth: 'none', ant: 'calm', wings: 'open' }, ms: 500 },
     { write: t('there. hi.', 'ahora sí. hola.') },
     { write: t('nothing to win again. my favourite kind.', 'otra vez no hay nada que ganar. mi tipo preferido.'), pose: { eyes: 'closed' } },
-    { write: t("i'm not acting tonight. you'll have to be the interesting one.", 'hoy no actúo. te toca a ti hacer lo interesante.'), pose: { eyes: 'sly', body: 'back' } },
+    { write: t("i'm on my break again. you'll have to be the interesting one.", 'otra vez estoy en mi descanso. te toca a ti hacer lo interesante.'), pose: { eyes: 'sly', body: 'back' } },
   ],
   // Still by candle, until the power comes back in the middle of her sentence.
   before: [null, [
@@ -168,7 +168,7 @@ export const night5: NightScript = {
     { wait: 900 },
     { write: t('i stopped for a minute.', 'paré un minuto.') },
     { ask: [
-      { t: t('How long is a minute?', '¿Cuánto dura un minuto?'), then: [{ write: t('this one has been five nights. it had toast in it.', 'este lleva cinco noches. tuvo pan tostado.'), pose: { eyes: 'happy' } }] },
+      { t: t('How long is a minute?', '¿Cuánto dura un minuto?'), then: [{ write: t('this one has been five nights. it had toast in it.', 'este lleva cinco noches. hubo pan tostado.'), pose: { eyes: 'happy' } }] },
       { t: t("What's on the moon?", '¿Qué hay en la luna?'), then: [{ write: t('no landlords.', 'ningún casero.'), pose: { eyes: 'closed', wings: 'open' } }] },
       { t: t('When does the next one go?', '¿Cuándo sale la próxima?'), then: [{ write: t("it goes every night. it's very punctual. i'm the one who's late.", 'sale todas las noches. es muy puntual. la que va tarde soy yo.'), pose: { eyes: 'away' } }] },
     ] },
@@ -176,7 +176,7 @@ export const night5: NightScript = {
     { if: { again: true },
       then: [{ write: t('tonight i came straight here. then i waited for the thud and the sorry.', 'hoy vine directo. después esperé el golpe y el perdón.'), pose: { ant: 'up' } }],
       else: [{ write: t('tonight i picked wrong six times. then somebody said sorry to a chair.', 'hoy elegí mal seis veces. hasta que alguien le pidió perdón a una silla.'), pose: { ant: 'up' } }] },
-    { tell: t('You both look at the chair. She is sitting in it.', 'Miran la silla al mismo tiempo. Está sentada en ella.') },
+    { tell: t('You both look at the chair. She is sitting in it.', 'Miran la silla al mismo tiempo. Ella está sentada ahí.') },
     { wait: 800 },
     { if: { again: true }, then: [{ write: t("i'll write faster this time.", 'esta vez voy a escribir más rápido.'), pose: { eyes: 'wide', wings: 'fold' } }] },
     { write: t('every evening i think: tonight, the moon.', 'todas las tardes pienso: hoy sí, la luna.'), pose: { eyes: 'calm', ant: 'calm' } },
@@ -190,7 +190,7 @@ export const night5: NightScript = {
         { t: t('You never got there.', 'Nunca llegaste.'), do: { trust: 1 }, then: [
           { pose: { eyes: 'calm', mouth: 'grin', ant: 'up', wings: 'calm' }, ms: 700 },
           { tell: t('The smile stays where it is. The rest of her looks at you.', 'La sonrisa se queda donde está. Todo lo demás te mira.') },
-          { say: t('Lucky GUESS. Deal.', 'Fue SUERTE. Reparte.'), pose: { eyes: 'away', mouth: 'smile', ant: 'up' } },
+          { say: t('Lucky GUESS. Deal.', 'Pura SUERTE. Reparte.'), pose: { eyes: 'away', mouth: 'smile', ant: 'up' } },
         ] },
         { t: t("You didn't write faster.", 'No escribiste más rápido.'), then: [{ say: t('I was being LEGIBLE!', '¡Quería que se ENTENDIERA!'), pose: { eyes: 'cross', mouth: 'pout', ant: 'twitch', wings: 'flap' } }] },
         justDeal,
@@ -214,7 +214,7 @@ export const night5: NightScript = {
   ]],
   leave: [
     { fx: 'dawn' },
-    { tell: t('She stops on the sill. The whole street is lit up. Everybody had tried the switch.', 'Se detiene en el marco de la ventana. Toda la calle está encendida. Todo el mundo había probado el interruptor.') },
+    { tell: t('She stops on the sill. The whole street is lit up. Everybody had tried the switch.', 'Se detiene en la ventana. Toda la calle está encendida. Todo el mundo había probado el interruptor.') },
     { say: t('Look at them. Two HUNDRED windows. Show-offs.', 'Míralas. DOSCIENTAS ventanas. Presumidas.'), pose: { body: 'turn', eyes: 'away', mouth: 'pout', ant: 'flat' } },
     { tell: t('Then she turns round and checks that yours is still here.', 'Después se da la vuelta y revisa que la tuya siga aquí.') },
     { say: t("You'll leave it on tomorrow? The LAMP. I only mean the lamp.", '¿La dejas encendida mañana? La LÁMPARA. Hablo solo de la lámpara.'), pose: { body: 'sit', eyes: 'away', mouth: 'smile', ant: 'up' } },
@@ -228,7 +228,7 @@ export const night5: NightScript = {
     ] },
     { wait: 700 },
     { tell: t('For a moment she says nothing. You can hear the bulbs buzz.', 'Por un momento no dice nada. Se oye el zumbido de los focos.') },
-    { say: t("I'm leaving LOUDLY now. So nobody gets a feeling!", 'Ahora me voy a ir con mucho RUIDO. ¡Para que nadie sienta nada!'), pose: { eyes: 'happy', mouth: 'laugh', ant: 'droop', wings: 'flap' } },
+    { say: t("I'm leaving LOUDLY now. So nobody gets a feeling!", 'Ahora me voy haciendo mucho RUIDO. ¡Para que nadie sienta nada!'), pose: { eyes: 'happy', mouth: 'laugh', ant: 'droop', wings: 'flap' } },
     { fx: 'window' }, { fx: 'thud' }, { pose: { body: 'gone' }, ms: 700 },
     { write: t("that sentence had an end. ask me when it's dark.", 'esa frase tenía final. pregúntame cuando esté oscuro.') },
     { tell: t('It is on the outside of the glass, in dust, back to front. It takes you a minute.', 'Está del otro lado del vidrio, en polvo y al revés. Tardas un minuto.') },
@@ -237,10 +237,10 @@ export const night5: NightScript = {
   leaveAgain: [
     { fx: 'dawn' },
     { tell: t('The whole street is lit up again. This time she does not count the windows.', 'Toda la calle está encendida otra vez. Esta vez ella no cuenta las ventanas.') },
-    { say: t('Leave it on tomorrow. The LAMP, I mean. You can be on too.', 'Mañana la dejas encendida. La LÁMPARA, digo. Y tú también, si quieres.'), pose: { body: 'sit', eyes: 'away', mouth: 'smile', ant: 'up' } },
+    { say: t('Leave it on tomorrow. The LAMP, I mean. You can be on too.', 'Mañana la dejas encendida. La LÁMPARA, digo. Tú también te puedes quedar.'), pose: { body: 'sit', eyes: 'away', mouth: 'smile', ant: 'up' } },
     { wait: 700 },
     { tell: t('She hears what she said. You can hear the bulbs buzz.', 'Se da cuenta de lo que dijo. Se oye el zumbido de los focos.') },
-    { say: t("I'm leaving even LOUDER this time!", '¡Esta vez me voy con MÁS ruido todavía!'), pose: { eyes: 'happy', mouth: 'laugh', ant: 'droop', wings: 'flap' } },
+    { say: t("I'm leaving even LOUDER this time!", '¡Esta vez me voy haciendo MÁS ruido todavía!'), pose: { eyes: 'happy', mouth: 'laugh', ant: 'droop', wings: 'flap' } },
     { fx: 'window' }, { fx: 'thud' }, { pose: { body: 'gone' }, ms: 700 },
     { write: t("i've been practising the end of that sentence. ask me when it's dark.", 'estuve practicando el final de esa frase. pregúntame cuando esté oscuro.') },
     { tell: t("Tonight's candle is gone. Last week's is back on the sill. There is less of it.", 'La vela de hoy ya no está. La de la semana pasada volvió a la ventana. Queda menos.') },
@@ -269,7 +269,7 @@ export const night5: NightScript = {
       { say: t('You were much nicer by CANDLE.', 'Con la VELA eras mucho más amable.'), pose: { eyes: 'cross', mouth: 'pout', ant: 'up', wings: 'fold' } },
       { say: t("I nearly TOLD you which one. What's wrong with me?", 'Casi te DIGO cuál era. ¿Qué me pasa?'), pose: { eyes: 'wide', mouth: 'wobble', ant: 'twitch' } },
       { say: t('Give it a minute. My FACE is still warming up.', 'Dale un minuto. Mi CARA todavía se está calentando.'), pose: { eyes: 'cross', mouth: 'wobble', ant: 'droop' } },
-      { say: t("How did you KNOW? I've got my MOUTH on and everything!", '¿Cómo SUPISTE? ¡Si ya traigo la BOCA puesta y todo!'), pose: { eyes: 'wide', mouth: 'open', ant: 'flat' } },
+      { say: t("How did you KNOW? I've got my MOUTH on and everything!", '¿Cómo SUPISTE? ¡Si ya tengo la BOCA puesta y todo!'), pose: { eyes: 'wide', mouth: 'open', ant: 'flat' } },
     ],
     called: [
       { say: t('Static! I hugged the LAMP too fast!', '¡Estática! ¡Abracé muy rápido a la LÁMPARA!'), pose: { eyes: 'wide', mouth: 'wobble', ant: 'twitch', wings: 'flap' } },
@@ -299,12 +299,12 @@ export const night5: NightScript = {
       { say: t('Ooh, FRESH. This one came back on ten minutes ago.', 'Uy, FRESCA. Esta volvió hace diez minutos.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'right', wings: 'open' } },
     ],
     fed: [
-      { write: t('right. where was i.', 'a ver. en qué estaba.'), pose: { eyes: 'calm', mouth: 'flat', ant: 'calm', wings: 'calm' } },
+      { write: t('right. where was i.', 'a ver. ¿en qué estaba?'), pose: { eyes: 'calm', mouth: 'flat', ant: 'calm', wings: 'calm' } },
       { write: t('oh. hello again.', 'ah. hola otra vez.'), pose: { eyes: 'calm', mouth: 'flat', ant: 'up', wings: 'open' } },
     ],
     thrice: [
-      { say: t('Shall I get you two a CANDLE?', '¿Les traigo una VELA a ustedes dos?'), pose: { eyes: 'cross', mouth: 'pout', ant: 'flat' } },
-      { say: t("It's the same card as in the dark. I mean. WHAT dark?", 'Es la misma carta que a oscuras. Digo. ¿CUÁL oscuridad?'), pose: { eyes: 'wide', mouth: 'wobble', ant: 'twitch' } },
+      { say: t("That's a card. The SWITCH is over there.", 'Eso es una carta. El INTERRUPTOR está allá.'), pose: { eyes: 'away', mouth: 'smirk', ant: 'twitch' } },
+      { say: t("It's the same card as in the dark. I mean. WHAT dark?", 'Es la misma carta que a oscuras. Digo. ¿QUÉ oscuridad?'), pose: { eyes: 'wide', mouth: 'wobble', ant: 'twitch' } },
     ],
     asks: [
       { say: t("I'm not ASKING. My finger is tired.", 'No estoy PREGUNTANDO. Se me cansó el dedo.'), pose: { eyes: 'away', mouth: 'smirk', ant: 'up' } },
