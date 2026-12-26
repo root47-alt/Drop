@@ -47,7 +47,7 @@ export interface Cond { flag?: string; not?: string; again?: boolean; why?: 'sle
 export interface Choice { t: T; then?: Beat[]; do?: Effects }
 
 /** Her lips from very near, in a panel of their own, while she says it. */
-export type Near = 'smile' | 'laugh' | 'shout' | 'oh' | 'kiss';
+export type Near = 'smile' | 'grin' | 'laugh' | 'shout' | 'oh' | 'sulk' | 'kiss';
 export type Beat =
   | { say: T; pose?: Pose; near?: Near }
   | { write: T; pose?: Pose }

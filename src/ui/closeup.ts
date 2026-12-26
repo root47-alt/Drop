@@ -11,7 +11,7 @@ import type { Game } from '../game.ts';
  */
 type Name = keyof typeof BIG_LIP_SHEET;
 /** Shut, half open, open. */
-const POSES: Record<Near, readonly [Name, Name, Name]> = { smile: ['smile', 'half', 'open'], laugh: ['open', 'shout', 'shout'], shout: ['half', 'shout', 'shout'], oh: ['oh', 'half', 'oh'], kiss: ['kiss', 'kiss', 'kiss'] };
+const POSES: Record<Near, readonly [Name, Name, Name]> = { smile: ['smile', 'half', 'open'], grin: ['grin', 'grin', 'shout'], laugh: ['open', 'shout', 'shout'], shout: ['half', 'shout', 'shout'], oh: ['oh', 'half', 'oh'], sulk: ['sulk', 'half', 'sulk'], kiss: ['kiss', 'kiss', 'kiss'] };
 const W = 960, H = 452, /** panel pixels per pixel of the study */ K = 1.98, /** and per unit of her drawing */ U = K / 0.36, MX = 480, MY = 214;
 /** The sheet and the chin, loaded once. */
 let art: Promise<[ImageBitmap, ImageBitmap]> | null = null; const get = async (n: string): Promise<ImageBitmap> => createImageBitmap(await (await fetch(`art/lumi/${n}.webp`)).blob());
@@ -27,7 +27,7 @@ export function closeUp(g: Game, near: Near | null): void {
     const n = Math.floor(age * 11), s = n % 3; c.setTransform(q, 0, 0, q, 0, 0); c.clearRect(0, 0, W, H); const path = (d: number, dx = 0, dy = 0): void => { c.beginPath(); QUAD.forEach(([x, y], i) => { const X = x + dx + (i === 0 || i === 3 ? -d : d), Y = y + dy + (i < 2 ? -d : d); if (i) c.lineTo(X, Y); else c.moveTo(X, Y); }); c.closePath(); };
     path(13, 13, 15); c.fillStyle = '#ff3d8b'; c.fill(); path(11); c.fillStyle = '#fff6e4'; c.fill(); path(0); c.save(); c.clip(); c.fillStyle = '#fffffe'; c.fillRect(0, 0, W, H);
     const z = 1 + Math.min(1, age / 2.6) * 0.05; c.translate(MX, MY); c.scale(z, z); if (chin) c.drawImage(chin, -264 * K, (92 - 215) * K, 512 * K, 240 * K);
-    for (const [x, y] of [[-404, -112], [316, -134]] as const) for (let i = 0; i < 6; i++) stroke(c, [[x + i * 20, y + 36 + ((i * 7 + s * 2) % 5), 2], [x + 8 + i * 20, y + 13, 5.5], [x + 20 + i * 20, y - 10 - ((i * 5) % 7), 1.5]], '#ff86b4', 0.5, i + s);
+    for (const [x, y] of [[-396, -146], [322, -168]] as const) for (let i = 0; i < 6; i++) stroke(c, [[x + i * 20, y + 36 + ((i * 7 + s * 2) % 5), 2], [x + 8 + i * 20, y + 13, 5.5], [x + 20 + i * 20, y - 10 - ((i * 5) % 7), 1.5]], '#ff86b4', 0.5, i + s);
     const kiss = near === 'kiss', land = kiss ? Math.min(1, age / 0.34) : 1, puff = kiss ? (land < 1 ? 0.8 + 0.34 * land * land : 1.14 - 0.14 * Math.min(1, (age - 0.34) / 0.16)) : 1, t = L.talkLevel, pose = kiss ? 0 : t < 0.2 ? 0 : t < 0.56 ? 1 : 2; c.rotate(0.006 * (s - 1)); c.scale(puff * (1 + 0.004 * (s - 1)), puff * (kiss ? 1.04 : 1));
     if (L.drawn?.length) { c.scale(U, U); for (const [i, k] of L.drawn.entries()) smudge(c, k.map(([x, y, w]) => [(x - 566) * (kiss ? 0.8 : 1), y - 456 + (y > 456 ? pose * 2.6 : -pose), w * 1.3] as P3), LIP, s + i); }
     else if (lips) { const [sx, sy, sw, sh, ox, oy] = BIG_LIP_SHEET[POSES[near][pose]], u = U / BIG_LIP_PX; c.imageSmoothingQuality = 'high'; c.drawImage(lips, sx, sy, sw, sh, ox * U, oy * U, sw * u, sh * u); }

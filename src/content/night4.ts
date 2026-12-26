@@ -56,7 +56,7 @@ export const night4: NightScript = {
     { fx: 'click' },
     { tell: t('The new one goes on without a mirror, the way people sign for parcels.', 'La nueva se la pinta sin espejo, como quien firma para recibir un paquete.') },
     { pose: { body: 'sit', eyes: 'calm', mouth: 'grin', ant: 'up', wings: 'open' }, ms: 500 },
-    { say: t("There. Now even I don't know what it's SAYING.", 'Listo. Ahora ni YO sé lo que está diciendo.'), near: 'oh', pose: { eyes: 'wide', ant: 'twitch' } },
+    { say: t("There. Now even I don't know what it's SAYING.", 'Listo. Ahora ni YO sé lo que está diciendo.'), near: 'grin', pose: { eyes: 'wide', ant: 'twitch' } },
     { say: t("And YOU get the Blackout first. Let's see what your FACE does.", 'Y el Apagón te toca a TI primero. A ver qué hace tu CARA.'), pose: { eyes: 'sly', ant: 'up', body: 'lean' } },
   ],
   enterAgain: [
