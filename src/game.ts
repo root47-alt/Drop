@@ -8,6 +8,7 @@ import { Gfx } from './engine/gfx.ts';
 import { guessLang, setLang, tr, type Lang, type T } from './engine/i18n.ts';
 import { speak, speaks, spoken } from './engine/langs.ts';
 import { Input } from './engine/input.ts';
+import { connect } from './engine/shell.ts';
 import { Stage } from './engine/stage.ts';
 import { load, save } from './engine/store.ts';
 import { lights, type Drawn, type Run } from './game/run.ts';
@@ -36,7 +37,7 @@ export class Game {
   private last = 0; paused = false; /** Open HTML screens, the newest last. */ navs: Nav[] = []; /** The menu key or the corner button. Set by the menu. */ onMenu: () => void = () => {}; onUnlock: (id: string) => void = () => {}; private slow = 0;
 
   async boot(host: HTMLElement, step: (k: number) => void = () => {}): Promise<void> {
-    const d = load<SaveData>('save'); if (d?.v === 1) { this.data = { ...fresh(), ...d, settings: { ...fresh().settings, ...d.settings } }; } const lang = this.q.get('lang') as Lang | null; if (lang) this.data.settings.lang = lang; if (!speaks(this.data.settings.lang)) this.data.settings.lang = 'en'; const words = speak(this.data.settings.lang);
+    const d = load<SaveData>('save'); if (d?.v === 1) { this.data = { ...fresh(), ...d, settings: { ...fresh().settings, ...d.settings } }; } const lang = this.q.get('lang') as Lang | null; if (lang) this.data.settings.lang = lang; if (!speaks(this.data.settings.lang)) this.data.settings.lang = 'en'; if (window.shell) this.data.settings.full = window.shell.isFullscreen(); /* belongs to the computer, not to the save */ const words = speak(this.data.settings.lang);
     this.stage = new Stage(host); this.gfx = new Gfx(this.stage.canvas); this.input = new Input(this.stage); this.ui = new Ui(this.stage.ui, this.input); step(0.1); const g = this.gfx;
     const fonts = ['400 40px Itim', '400 40px "Caveat Brush"', '400 40px "Londrina Solid"', '700 40px "Grenze Gotisch"'].map((f) => document.fonts.load(f).catch(() => null)); const opt = (p: string) => texture(g, p).catch(() => null);
     const [rig, cards, night, noon, glass, grain] = await Promise.all([loadRig(g), loadCards(g), texture(g, 'room/night.webp'), opt('room/noon.webp'), opt('room/window.webp'), opt('room/grain.webp'), this.snd.init('audio/'), words, ...fonts]); step(0.9);
@@ -44,9 +45,9 @@ export class Game {
     this.input.onAny = () => { this.snd.unlock(); }; this.ui.onSound = (n) => this.snd.sfx(n, { vol: 0.6 }); let hum = 0;
     this.ui.onChar = (k) => { if (k === 'speech' && ++hum % 3 === 0) this.snd.sfx('ui_type', { vol: 0.35, rate: 1.25, vary: 0.12 }); else if (k === 'writing' && ++hum % 3 === 0) this.snd.sfx('ui_type', { vol: 0.25, rate: 0.8 }); else if (k === 'tell' && ++hum % 4 === 0) this.snd.sfx('ui_type', { vol: 0.16 }); };
     addEventListener('visibilitychange', () => this.snd.sleep(document.hidden)); this.input.add({ key: (k) => { if (k === 'skip') { this.ui.fast = true; return true; } if (k === 'menu') { this.onMenu(); return true; } }, keyUp: (k) => { if (k === 'skip') this.ui.fast = false; } }); if (this.q.has('fast')) { this.ui.speed = 9; this.dir.speed = 4; }
-    step(1); requestAnimationFrame((t) => { this.last = t; this.loop(t); });
+    connect(this); step(1); requestAnimationFrame((t) => { this.last = t; this.loop(t); });
   }
-  apply(): void { const s = this.data.settings; setLang(s.lang); for (const k of ['master', 'music', 'sfx', 'voice', 'amb'] as const) this.snd.setVol(k, s[k]); this.ui.speed = this.q.has('fast') ? 9 : s.text; this.ui.auto = s.auto ? 1.1 : 0; if (this.world) this.world.shakeOk = s.shake; }
+  apply(): void { const s = this.data.settings; setLang(s.lang); for (const k of ['master', 'music', 'sfx', 'voice', 'amb'] as const) this.snd.setVol(k, s[k]); this.ui.speed = this.q.has('fast') ? 9 : s.text; this.ui.auto = s.auto ? 1.1 : 0; if (this.world) this.world.shakeOk = s.shake; window.shell?.setFullscreen(s.full); }
   /** Freezes the scene: nothing moves, waits do not run on. Windows over the game (menu, album) use it. */
   pause(on: boolean): void { this.paused = on; this.ui.fast = false; this.snd.muffle(on ? 0.62 : 0, 0.4); }
   /** Writes the save file: settings, album, counters. The running week in it stays as it was at the last checkpoint, so that closing the game in the middle of a hand neither costs nor wins anything. */
@@ -85,6 +86,6 @@ export class Game {
   /** Draws from a bag, so that nothing repeats until everything has been said. */
   bag<A>(name: string, list: readonly A[]): A | null { if (!list.length) return null; let b = (this.data.bags[name] ?? []).filter((i) => i < list.length); if (!b.length) { b = list.map((_, i) => i); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } } const i = b.pop()!; this.data.bags[name] = b; return list[i]; }
   tally(k: string, d = 1): number { return (this.data.n[k] = (this.data.n[k] ?? 0) + d); }
-  unlock(id: string): void { if (this.data.done.includes(id)) return; this.data.done.push(id); this.onUnlock(id); this.store(); }
+  unlock(id: string): void { if (this.data.done.includes(id)) return; this.data.done.push(id); window.shell?.unlock(id); this.onUnlock(id); this.store(); }
   tr(t: T | string, v?: Record<string, string | number>): string { return tr(t, v); }
 }

@@ -57,7 +57,7 @@ export const night3: NightScript = {
     { pose: { body: 'sit', eyes: 'wide', ant: 'twitch' }, ms: 400 },
     { show: 'spoon' },
     { tell: t('She looks in the spoon. Then in the back of the spoon, for a second opinion.', 'Se mira en la cuchara. Luego en la parte de atrás, para tener una segunda opinión.') },
-    { say: t('I look like someone who sends back SOUP.', 'Tengo cara de alguien que devuelve la SOPA.'), pose: { eyes: 'happy', ant: 'up', wings: 'open' } },
+    { say: t('I look like someone who sends back SOUP.', 'Tengo cara de alguien que devuelve la SOPA.'), near: 'smile', pose: { eyes: 'happy', ant: 'up', wings: 'open' } },
   ],
   enterAgain: [
     { pose: { body: 'gone' } },
@@ -76,7 +76,7 @@ export const night3: NightScript = {
     { pose: { body: 'sit', eyes: 'wide', ant: 'twitch' }, ms: 400 },
     { show: 'spoon' },
     { tell: t('She looks in the spoon. This time she does not need a second opinion.', 'Se mira en la cuchara. Esta vez no necesita una segunda opinión.') },
-    { say: t('I look like I own a BOAT.', 'Tengo cara de tener un YATE.'), pose: { eyes: 'happy', ant: 'up', wings: 'open' } },
+    { say: t('I look like I own a BOAT.', 'Tengo cara de tener un YATE.'), near: 'smile', pose: { eyes: 'happy', ant: 'up', wings: 'open' } },
   ],
   before: [
     null,

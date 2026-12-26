@@ -1,3 +1,4 @@
+import { LAYOUT } from './shell.ts';
 import type { Pt, Stage } from './stage.ts';
 
 export type Key = 'left' | 'right' | 'up' | 'down' | 'ok' | 'back' | 'light' | 'trick' | 'note' | 'menu' | 'skip';
@@ -27,6 +28,8 @@ export class Input {
   mode: Mode = 'mouse';
   private layers: Layer[] = [];
   private pad = new Map<Key, number>();
+  /** Pads that the page does not see itself: what each source says is down. poll() joins them with the browser's own pads, so a button that two of them report counts once. */
+  private far = new Map<string, readonly Key[]>(); private fresh = new Set<Key>(); private gone = new Map<Key, number>(); /** Steam knows better than the browser. */ kind: 'xbox' | 'ps' | null = null;
   /** Keys held right now, keyboard and pad together. */
   readonly held = new Set<Key>();
   onMode: (m: Mode) => void = () => {};
@@ -41,15 +44,17 @@ export class Input {
     el.addEventListener('pointerdown', (e) => { const q = at(e); this.down = true; try { el.setPointerCapture(e.pointerId); } catch { /* not all pointers can be captured */ } this.send((l) => l.down?.(q, t(e))); });
     const up = (e: PointerEvent) => { const q = at(e); if (!this.down) return; this.down = false; this.send((l) => l.up?.(q, t(e))); if (t(e)) { this.p.x = -9999; this.p.y = -9999; } };
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
-    addEventListener('blur', () => { this.down = false; for (const k of [...this.held]) this.release(k); });
+    addEventListener('blur', () => { this.down = false; this.far.clear(); lay.clear(); for (const k of [...this.held]) this.release(k); });
+    const lay = new Set<Key>(), pads = (e: KeyboardEvent, on: boolean) => { const k = LAYOUT[e.code]; if (!k || e.altKey || e.ctrlKey || e.metaKey) return false; e.preventDefault(); if (on) lay.add(k); else lay.delete(k); if (!e.repeat) this.feed('layout', [...lay]); return true; };
     addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('keydown', (e) => {
-      const k = KEYS[e.code]; if (!k || e.metaKey || e.altKey || (e.ctrlKey && k !== 'skip')) return; e.preventDefault(); if (e.repeat && !ARROWS.includes(k)) return;
+      if (pads(e, true)) return; const k = KEYS[e.code]; if (!k || e.metaKey || e.altKey || (e.ctrlKey && k !== 'skip')) return; e.preventDefault(); if (e.repeat && !ARROWS.includes(k)) return;
       this.setMode('keys'); this.onAny(); this.held.add(k); this.press(k);
     });
-    addEventListener('keyup', (e) => { const k = KEYS[e.code]; if (k) this.release(k); });
+    addEventListener('keyup', (e) => { pads(e, false); const k = KEYS[e.code]; if (k) this.release(k); });
   }
-  private setMode(m: Mode): void { if (m === this.mode) return; this.mode = m; document.documentElement.dataset.input = m; this.onMode(m); }
+  /** `pad` picks the button pictures (style.css, `kbd[data-b]`); a pad is mode 'keys' like the keyboard. */
+  private setMode(m: Mode, pad = ''): void { const d = document.documentElement.dataset; if ((d.pad ?? '') !== pad) d.pad = pad; if (m === this.mode) return; this.mode = m; document.documentElement.dataset.input = m; this.onMode(m); }
   private send(f: (l: Layer) => boolean | void): boolean { for (let i = this.layers.length - 1; i >= 0; i--) if (f(this.layers[i])) return true; return false; }
   press(k: Key): boolean { return this.send((l) => l.key?.(k)); }
   private release(k: Key): void { if (this.held.delete(k)) this.send((l) => l.keyUp?.(k)); }
@@ -58,12 +63,15 @@ export class Input {
   /** For the robot: a tap at a point of the stage. */
   tap(p: Pt): void { this.p.x = p.x; this.p.y = p.y; this.send((l) => l.move?.(p, false)); this.send((l) => l.down?.(p, false)); this.send((l) => l.up?.(p, false)); }
 
-  /** Gamepads have no events: call once per frame. */
+  /** From outside the page: everything that one source holds down now. A tap shorter than a frame still counts. */
+  feed(from: string, held: readonly Key[]): void { for (const k of held) this.fresh.add(k); this.far.set(from, held); }
+  /** Gamepads have no events: call once per frame. On the desktop only while the window is in front: there the game also runs behind others. */
   poll(now: number): void {
-    const pads = navigator.getGamepads?.() ?? []; const held = new Set<Key>();
+    const pads = window.shell && !document.hasFocus() ? [] : navigator.getGamepads?.() ?? []; const held = new Set<Key>(this.fresh); this.fresh.clear(); for (const l of this.far.values()) for (const k of l) held.add(k); const ps = pads.some((g) => g && /054c|sony|dualsense|dualshock/i.test(g.id));
     for (const g of pads) { if (!g) continue; for (const [i, k] of PAD) if (g.buttons[i]?.pressed) held.add(k); const x = g.axes[0] ?? 0, y = g.axes[1] ?? 0; if (x < -0.55) held.add('left'); if (x > 0.55) held.add('right'); if (y < -0.55) held.add('up'); if (y > 0.55) held.add('down'); }
-    for (const k of held) { const t = this.pad.get(k); if (t === undefined || (now > t && ARROWS.includes(k))) { this.pad.set(k, now + (t === undefined ? 0.38 : 0.13)); this.setMode('keys'); this.onAny(); this.held.add(k); this.press(k); } }
-    for (const k of [...this.pad.keys()]) if (!held.has(k)) { this.pad.delete(k); this.release(k); }
+    for (const k of held) { const t = this.pad.get(k); if (t === undefined && now - (this.gone.get(k) ?? -9) < 0.05) { this.pad.set(k, Infinity); continue; } // the same press again, from a slower source
+      if (t === undefined || (now > t && ARROWS.includes(k))) { this.pad.set(k, now + (t === undefined ? 0.38 : 0.13)); this.setMode('keys', this.kind ?? (ps ? 'ps' : 'xbox')); this.onAny(); this.held.add(k); this.press(k); } }
+    for (const k of [...this.pad.keys()]) if (!held.has(k)) { this.pad.delete(k); this.gone.set(k, now); this.release(k); }
   }
 }
 

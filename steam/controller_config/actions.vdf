@@ -1,0 +1,103 @@
+"Action Manifest"
+{
+	"configurations"
+	{
+		"controller_neptune"
+		{
+			"0"
+			{
+				"path"		"steam-deck.vdf"
+			}
+		}
+		"controller_xboxone"
+		{
+			"0"
+			{
+				"path"		"xbox-one.vdf"
+			}
+		}
+		"controller_xbox360"
+		{
+			"0"
+			{
+				"path"		"xbox-360.vdf"
+			}
+		}
+		"controller_xboxelite"
+		{
+			"0"
+			{
+				"path"		"xbox-elite.vdf"
+			}
+		}
+		"controller_ps5"
+		{
+			"0"
+			{
+				"path"		"ps5.vdf"
+			}
+		}
+		"controller_ps5_edge"
+		{
+			"0"
+			{
+				"path"		"ps5-edge.vdf"
+			}
+		}
+		"controller_ps4"
+		{
+			"0"
+			{
+				"path"		"ps4.vdf"
+			}
+		}
+		"controller_ps3"
+		{
+			"0"
+			{
+				"path"		"ps3.vdf"
+			}
+		}
+		"controller_switch_pro"
+		{
+			"0"
+			{
+				"path"		"switch-pro.vdf"
+			}
+		}
+		"controller_switch2_pro"
+		{
+			"0"
+			{
+				"path"		"switch-2-pro.vdf"
+			}
+		}
+		"controller_switch_joycon_pair"
+		{
+			"0"
+			{
+				"path"		"joy-con-pair.vdf"
+			}
+		}
+		"controller_steamcontroller_gordon"
+		{
+			"0"
+			{
+				"path"		"steam-controller.vdf"
+			}
+		}
+		"controller_generic"
+		{
+			"0"
+			{
+				"path"		"other.vdf"
+			}
+		}
+	}
+	"actions"
+	{
+	}
+	"localization"
+	{
+	}
+}

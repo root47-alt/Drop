@@ -1,3 +1,5 @@
+import { STEAM } from './shell.ts';
+
 export type Lang = 'en' | 'es' | 'pt' | 'zh' | 'ja';
 export const LANGS: readonly { id: Lang; name: string }[] = [{ id: 'en', name: 'English' }, { id: 'es', name: 'Español' }, { id: 'pt', name: 'Português' }, { id: 'zh', name: '简体中文' }, { id: 'ja', name: '日本語' }];
 /** A text as the writers wrote it, in two languages. The others are looked up by it in src/content/lang (see langs.ts). */
@@ -12,8 +14,8 @@ export function setLang(l: Lang): void { document.documentElement.lang = HTML[l]
 export const onLang = (f: () => void): (() => void) => { subs.add(f); return () => subs.delete(f); };
 /** The words of a language. A key is the English text, or English|Spanish where the same English means two things. */
 export function setBook(l: Lang, book: Record<string, string>): void { books[l] = book; }
-/** For the very first start: the first language of the browser or the system that the game speaks. */
-export function guessLang(can: readonly Lang[] = ['en', 'es']): Lang { for (const l of navigator.languages ?? [navigator.language]) { const k = l?.toLowerCase().slice(0, 2) as Lang; if (can.includes(k)) return k; } return 'en'; }
+/** For the very first start: Steam's language for the game, else the first language of the browser or the system that the game speaks. */
+export function guessLang(can: readonly Lang[] = ['en', 'es']): Lang { const s = window.shell?.language; if (s) return can.find((l) => l === STEAM[s]) ?? 'en'; for (const l of navigator.languages ?? [navigator.language]) { const k = l?.toLowerCase().slice(0, 2) as Lang; if (can.includes(k)) return k; } return 'en'; }
 
 /** Fill {name} slots. */
 export const fill = (s: string, v?: Record<string, string | number>): string => (v ? s.replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m)) : s);

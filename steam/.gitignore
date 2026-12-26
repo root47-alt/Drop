@@ -1,0 +1,3 @@
+# Valve's upload program. It lives here after the first upload, and its config folder knows your login: never share it.
+steamcmd/
+*.tmp.vdf

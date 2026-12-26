@@ -13,7 +13,7 @@ export type { T };
 
 /** Body language. The puppet knows these names. Leave a field out to keep what it was. */
 export type Eyes = 'calm' | 'happy' | 'wide' | 'sly' | 'sad' | 'closed' | 'away' | 'cross';
-export type MouthShape = 'smile' | 'grin' | 'smirk' | 'open' | 'laugh' | 'pout' | 'flat' | 'wobble' | 'kiss' | 'none';
+export type MouthShape = 'smile' | 'grin' | 'smirk' | 'open' | 'laugh' | 'pout' | 'flat' | 'wobble' | 'kiss' | 'hey' | 'none';
 export type Ant = 'calm' | 'up' | 'flat' | 'droop' | 'left' | 'right' | 'twitch';
 export type Wings = 'calm' | 'open' | 'fold' | 'flap' | 'droop';
 export type Body = 'sit' | 'lean' | 'back' | 'low' | 'flop' | 'turn' | 'gone';
@@ -46,8 +46,10 @@ export interface Effects {
 export interface Cond { flag?: string; not?: string; again?: boolean; why?: 'sleep' | 'dark' | 'waiting'; trust?: number; att?: number; wingsAtMost?: number }
 export interface Choice { t: T; then?: Beat[]; do?: Effects }
 
+/** Her lips from very near, in a panel of their own, while she says it. */
+export type Near = 'smile' | 'grin' | 'laugh' | 'shout' | 'oh' | 'sulk' | 'kiss';
 export type Beat =
-  | { say: T; pose?: Pose }
+  | { say: T; pose?: Pose; near?: Near }
   | { write: T; pose?: Pose }
   | { paper: T }
   | { tell: T }

@@ -23,7 +23,7 @@ export interface Run {
   tricks: TrickId[]; rules: RuleId[];
   reader: ReaderState; acting: Part[];
   /** The part she trained today, for @nolights. */
-  practised: Part;
+  practised: Part; /** The night she has trained for. */ trained?: number;
   asked: string[]; dared: string[];
   /** The mouths you drew on nights 3 and 7. */
   mouth3: Drawn | null; mouth7: Drawn | null;
@@ -97,9 +97,11 @@ function endlessPlan(r: Run, hand: number): HandPlan { const n = r.night; return
 export const CLIMB = { base: 2, every: 2, price: 2 };
 export const costOf = (r: Run, w: Ware): number => w.cost + (r.endless ? Math.floor((r.night - 1) / CLIMB.price) : 0);
 
+/** Screws in warm bulbs until night `n` can begin. The evening does it for the coming night before you choose anything: every bulb you add there is then a real gain. */
+export function topUp(r: Run, n = r.night): number { let added = 0; if (!r.endless) while (lights(r) < Math.min(SOCKETS, MIN_LIGHTS[n] + (n === r.night ? r.retry : 0))) { if (!addBulb(r)) break; added++; } return added; }
 /** Call once when a night begins. Tops the lights up to what the night needs. */
 export function startNight(r: Run): { added: number } {
-  r.hand = 0; let added = 0; if (!r.endless) while (lights(r) < Math.min(SOCKETS, MIN_LIGHTS[r.night] + r.retry)) { if (!addBulb(r)) break; added++; }
+  r.hand = 0; const added = topUp(r);
   r.acting = rehearsedToday(r, r.night === 1 && !r.endless ? 0 : actingFor(glare(r), hiddenBy(r))); return { added };
 }
 /** The same night once more after the lights went out: one more light and other cards. What she has already told you stays told. `from` is the run as it was at the start of the night or after its opening scene. */
@@ -108,6 +110,8 @@ export function tryAgain(from: Run, lost: Run): Run {
 }
 /** Who acts in the first bright hand: the part she trained today, then others by chance. @nolights is always right about this. */
 function rehearsedToday(r: Run, want: number): Part[] { const a = want ? [r.practised, ...roll(r, (g) => g.sample(LIVE.filter((p) => p !== r.practised), want - 1))] : []; return LIVE.filter((p) => a.includes(p) && !hiddenBy(r).includes(p)); }
+/** A house rule or a coloured bulb gets in the way of the first hand: what she trained stays if it can be seen, the others are cut or filled up. */
+function recast(r: Run, open: readonly Part[], want: number): Part[] { const a = [...new Set([r.practised, ...r.acting, ...roll(r, (g) => g.shuffle([...LIVE]))])].filter((p) => open.includes(p)).slice(0, want); return LIVE.filter((p) => a.includes(p)); }
 export const hiddenBy = (r: Run): Part[] => [...(r.rules.includes('mask') ? ['eyes'] : []), ...(r.rules.includes('hat') ? ['antennae'] : []), ...(r.rules.includes('blanket') ? ['wings'] : [])] as Part[];
 /** Coloured bulbs that burn now: these parts cannot act during the next hand. */
 export const calmedBy = (r: Run): Part[] => r.bulbs.filter((b) => b.on && TINT_OF[b.kind]).map((b) => TINT_OF[b.kind]!);
@@ -118,9 +122,10 @@ export function prepareHand(r: Run, double: boolean): Ready {
   const plan = planOf(r), hidden = hiddenBy(r), calm = plan.special ? [] : calmedBy(r); let change: Change | null = null;
   const open = LIVE.filter((p) => !hidden.includes(p) && !calm.includes(p)); // An open book speaks with three voices, so one more of them has to lie.
   const want = Math.min(open.length, plan.act ?? Math.min(2, actingFor(glare(r), hidden) + (r.rules.includes('open') ? 1 : 0)));
-  if (plan.act !== undefined) { r.acting = plan.act >= 3 ? [...LIVE] : []; if (r.hand > 0) change = plan.act ? 'more' : 'less'; }
+  if (plan.act !== undefined) { r.acting = plan.act >= 3 ? open : []; if (r.hand > 0) change = plan.act ? 'more' : 'less'; }
   else if (r.hand > 0 && !r.endless && WEEK[r.night][r.hand - 1].special === 'candle') { r.acting = rehearsedToday(r, want).filter((p) => open.includes(p)); if (r.acting.length < want) r.acting = LIVE.filter((p) => r.acting.includes(p) || (open.includes(p) && !r.acting.length)).slice(0, want); change = want ? 'more' : 'same'; }
-  else if (r.hand > 0 || r.acting.length !== want || r.acting.some((p) => !open.includes(p))) { const x = roll(r, (g) => rehearse(r.acting.filter((p) => open.includes(p)), want, g, [...hidden, ...calm])); r.acting = x.acting; if (r.hand > 0) change = x.change; }
+  else if (r.hand === 0 && (r.acting.length !== want || r.acting.some((p) => !open.includes(p)))) r.acting = recast(r, open, want);
+  else if (r.hand > 0) { const x = roll(r, (g) => rehearse(r.acting.filter((p) => open.includes(p)), want, g, [...hidden, ...calm])); r.acting = x.acting; change = x.change; }
   const late = r.endless || r.night >= 4 || r.again; const practice = plan.special === 'practice', none = practice || plan.special === 'candle' || plan.special === 'quiet';
   const cfg: HandCfg = {
     ...defaultHand, pairs: plan.pairs, odd: r.rules.includes('two') ? { you: 1, lumi: 1 } : plan.you ? { you: 1, lumi: 0 } : { you: 0, lumi: 1 },
@@ -203,5 +208,7 @@ export const ruleDue = (r: Run): boolean => r.endless || r.night === 3 || r.nigh
 export function addRule(r: Run, id: RuleId): RuleId | null { r.rules.push(id); return r.endless && r.rules.length > MAX_RULES ? r.rules.shift()! : null; }
 const hiding = (x: RuleId): boolean => x === 'mask' || x === 'hat' || x === 'blanket';
 
-/** After the last hand: the day turns, and she picks what to train. */
-export function nextNight(r: Run): void { r.night++; r.hand = 0; r.retry = 0; r.met = false; if (!r.endless) r.rules = []; else if (r.night % 2) meter(r, 'wings', 1); r.practised = roll(r, (g) => g.pick(LIVE)); }
+/** She picks what to train for the coming night. The evening asks first, because @nolights writes about it; asking again changes nothing. */
+export function train(r: Run): Part { if (r.trained !== r.night + 1) { r.practised = roll(r, (g) => g.pick(LIVE)); r.trained = r.night + 1; } return r.practised; }
+/** After the last hand: the day turns. */
+export function nextNight(r: Run): void { train(r); r.night++; r.hand = 0; r.retry = 0; r.met = false; if (!r.endless) r.rules = []; else if (r.night % 2) meter(r, 'wings', 1); }

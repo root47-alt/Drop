@@ -10,7 +10,6 @@ import { SOCKETS, type Run } from './run.ts';
  *   one-light     scenes/night.ts, after a hand that was won
  *   dark          scenes/night.ts, week.ts and insomnia.ts, when the last light goes out
  */
-declare global { interface Window { /** The desktop build. It tells Steam; Steam shows its own notice. */ shell?: { steam?: boolean; unlock?: (id: string) => unknown } } }
 
 const all = (have: readonly string[], list: readonly { id: string }[]): boolean => list.length > 0 && list.every((x) => have.includes(x.id));
 /** Everything that is true now, new or not. */

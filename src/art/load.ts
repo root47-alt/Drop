@@ -1,5 +1,5 @@
 import type { Gfx, Tex } from '../engine/gfx.ts';
-import { lipstick } from './face.ts';
+import { lipstick, scribble } from './face.ts';
 import type { Piece, RigFile, RigTex } from './lumi.ts';
 
 /** Pictures are decoded off the main thread and stay in memory as bitmaps, so a lost graphics context can be refilled. */
@@ -11,7 +11,7 @@ export async function bitmap(path: string): Promise<ImageBitmap> {
 export async function texture(g: Gfx, path: string): Promise<Tex> { return g.tex(await bitmap(path), true); }
 
 /** The painted mouths: her face, the kiss on a bulb and the little mouth sign all come from this sheet. */
-let sheet: Promise<void> | null = null; export const loadLips = (): Promise<void> => (sheet ??= bitmap('lumi/lips.webp').then((b) => { lipstick.sheet = b; }));
+let sheet: Promise<void> | null = null; export const loadLips = (): Promise<void> => (sheet ??= Promise.all([bitmap('lumi/lips.webp'), bitmap('lumi/blush.webp')]).then(([a, b]) => { lipstick.sheet = a; scribble.sheet = b; }));
 
 export async function loadRig(g: Gfx): Promise<{ rig: RigFile; tex: RigTex }> {
   const rig = (await (await fetch(base + 'lumi/rig.json')).json()) as RigFile; const get = (p: Piece) => texture(g, 'lumi/' + p.file);
