@@ -7,7 +7,7 @@ import type { Game, SaveData } from '../game.ts';
 import { lights, newRun, sleepless, type Bulb, type Run } from '../game/run.ts';
 import { LOGO, logo } from '../ui/logo.ts';
 import { Nav } from '../ui/nav.ts';
-import { ask, btn, doodlePic, flip, lettering, mothArt, pic } from '../ui/parts.ts';
+import { ask, btn, doodlePic, flip, lettering, mothArt, pic, round } from '../ui/parts.ts';
 import { CREAM, INK, PINK, area, at, blob, clip, hatch, ink, line, paper, ring, spot, svg, swash, tape, type Doodle } from '../ui/scrawl.ts';
 import { BACK, DARK, HELLO, IDLE, M, PLEA, THREE, WAITING } from '../ui/strings_menu.ts';
 import { album, type Tab } from './album.ts';
@@ -58,7 +58,7 @@ class Title {
     const g = this.g, w = g.world, L = w.lumi; w.setBulbs(this.bulbs, true); L.drawn = g.data.mouths.at(-1) ?? null; L.pose({ eyes: 'happy', mouth: 'smile', ant: 'calm', wings: 'calm', body: 'lean' }); L.snap(); w.showTable = 1; w.look(SEAT.x, SEAT.y, SEAT.z + 0.16, true); w.look(SEAT.x, SEAT.y, SEAT.z); w.dust(16);
     g.playMusic('title', 0.8); g.snd.ambience('room'); this.fill(); g.ticks.add((dt) => this.tick(dt)); g.gfx.post.fade = 1; void g.dir.tween(420, (k) => { g.gfx.post.fade = 1 - k; });
     this.root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'backwards' }); this.onSign.parentElement!.animate([{ transform: 'translate(-60px,-140px) rotate(-9deg) scale(1.12)' }, { transform: 'rotate(-3deg)' }], { duration: 520, easing: 'cubic-bezier(.2,1.5,.35,1)' });
-    this.nav = new Nav(g, this.root, { key: (k) => { this.idle = 0; if (k === 'light') { this.cord.tug(); return true; } }, first: () => this.menu.querySelector<HTMLElement>('button') }); const off = g.listen({ move: () => { this.idle = 0; }, down: (p) => { this.idle = 0; if (g.input.mode === 'touch') { L.gaze = { x: (p.x - 1330) / 900, y: (p.y - 430) / 600 }; this.left = Math.max(this.left, 0.01); } } });
+    this.nav = new Nav(g, this.root, { key: (k) => { this.idle = 0; if (k === 'light') { this.cord.tug(); return true; } return round(this.nav, [...this.menu.querySelectorAll<HTMLElement>('button')], k); }, first: () => this.menu.querySelector<HTMLElement>('button') }); const off = g.listen({ move: () => { this.idle = 0; }, down: (p) => { this.idle = 0; if (g.input.mode === 'touch') { L.gaze = { x: (p.x - 1330) / 900, y: (p.y - 430) / 600 }; this.left = Math.max(this.left, 0.01); } } });
     if (open) void this.over(() => album(g, open)); else void this.greet(); await new Promise<void>((r) => { this.leave = r; }); off();
   }
   private async greet(): Promise<void> {
@@ -157,7 +157,7 @@ class Cord {
   constructor(private g: Game, private onPull: () => void) {
     this.el = h('div.tm-cord', { html: `<svg width="1920" height="1080" viewBox="0 0 1920 1080"><path class="a" fill="${INK}"/><path class="b" fill="#ff9dc0"/>${drape(0, 9.5, INK)}${drape(0, 3.4, '#ff9dc0')}</svg>` }); this.path = this.el.querySelector('.a')!; this.core = this.el.querySelector('.b')!;
     this.knob = h('button.tm-knob', { 'aria-label': 'lamp', html: svg(150, 210, tassel()) }, h('span.tag', { html: svg(250, 96, `<path d="${ink([[8, 50, 3], [30, 40, 5], [52, 46, 4]], 2)}" fill="${INK}"/><g transform="translate(34 4)">${paper(212, 84, { seed: 6, fill: '#fff3dc', drop: 6, line: 4.5, bow: 0.6 })}</g>`) }, h('i', null, g.tr(M.tag)))); this.el.append(this.knob);
-    for (let i = 0; i < 10; i++) this.p.push({ x: this.top.x + i * 3, y: this.top.y + i * this.seg, ox: this.top.x + i * 3 - 1.5, oy: this.top.y + i * this.seg }); const k = this.knob, at = (e: PointerEvent): { x: number; y: number } => g.stage.map(e.clientX, e.clientY); let id = -1, y0 = 0, x0 = 0;
+    for (let i = 0; i < 10; i++) this.p.push({ x: this.top.x + i * 3, y: this.top.y + i * this.seg, ox: this.top.x + i * 3 - 1.5, oy: this.top.y + i * this.seg }); const k = this.knob, e0 = this.p[9]; k.style.transform = `translate(${e0.x - 75}px, ${e0.y - 8}px)`; const at = (e: PointerEvent): { x: number; y: number } => g.stage.map(e.clientX, e.clientY); let id = -1, y0 = 0, x0 = 0;
     k.addEventListener('pointerdown', (e) => { id = e.pointerId; try { k.setPointerCapture(id); } catch { /* works without */ } const q = at(e); x0 = q.x; y0 = q.y; this.moved = 0; this.hold = q; g.snd.sfx('ui_move', { vol: 0.4, rate: 0.7 }); }); k.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const q = at(e); this.moved = Math.max(this.moved, Math.hypot(q.x - x0, q.y - y0)); this.hold = q; });
     const up = (e: PointerEvent): void => { if (e.pointerId !== id) return; id = -1; this.hold = null; if (this.moved < 16) this.tug(); }; k.addEventListener('pointerup', up); k.addEventListener('pointercancel', up); k.addEventListener('click', (e) => { if (e.detail === 0) this.tug(); });
   }

@@ -56,6 +56,10 @@ export function win(g: Game, o: WinOpt): Pane {
   const close = (): void => { if (!open) return; open = false; nav.end(); el.classList.add('out'); g.snd.sfx('page', { vol: 0.5, rate: 0.9 }); o.onClose?.(); res(); setTimeout(() => el.remove(), 260); };
   const nav: Nav = new Nav(g, el, { modal: true, back: o.back ?? close, first: () => o.first?.(page) ?? null, key: o.key }); queueMicrotask(() => { if (open && !nav.el && g.input.mode === 'keys') nav.focus(o.first?.(page) ?? nav.list()[0], true); }); return { el, page, nav, close, done };
 }
+/** A list of entries that goes round: up from the first one leads to the last one, and the other way about. For the `key` of a Nav. */
+export function round(nav: Nav | null, l: readonly HTMLElement[], k: string): boolean {
+  const e = nav?.el; if (!nav || !e || l.length < 2 || !l.includes(e) || (k !== 'up' && k !== 'down') || !l.every((x) => (k === 'up' ? x.offsetTop > e.offsetTop - 20 : x.offsetTop < e.offsetTop + 20))) return false; nav.focus(k === 'up' ? l[l.length - 1] : l[0]); return true;
+}
 /** One question, two answers. True means yes. The careful answer is chosen first, and where something can be lost for good it is the pink one. */
 export function ask(g: Game, text: string, yes: string, no: string, o: { danger?: boolean; sub?: string } = {}): Promise<boolean> {
   return new Promise((r) => {
