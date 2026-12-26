@@ -1,7 +1,7 @@
 """Lumi's body: wings of soft leather, antennae on springs, a bell that is not quite in tune, dust that shimmers."""
 import numpy as np
 
-from sfx_core import Mix, N, SR, T, burst, colour, curve, db, decay, drift, fades, grains, hp, hz, lag, lp, modes, norm, peak, pulse, resonate, rms, room, sat, shelf, stereo, svf, tap, white
+from sfx_core import Mix, N, SR, T, burst, colour, curve, db, decay, drift, fades, grains, hp, hz, lag, lp, modes, norm, peak, pulse, resonate, rms, rng, room, sat, shelf, stereo, svf, tap, white
 from sfx_cards import FX, fx, near
 from sfx_matter import BELL, air, bell, cloth, crumple, finger, flutter, friction, glass, leather, musicbox, snap, spring, wood
 
@@ -89,7 +89,7 @@ def ant_twitch(v, r):
     return room(m.out, -21, 'bedroom')
 
 
-@fx('bell', 3, peak=-10, loud=-24, firm=0)
+@fx('bell', 3, peak=-11, loud=-27, firm=0)
 def bell_(v, r):
     """The bell on her bow. Small, and a little flat, like the rest of her alibi."""
     hits = (((0, .8), (.055, .45), (.13, 1.0), (.205, .4), (.31, .2)),
@@ -126,11 +126,12 @@ def flop(v, r):
 
 @fx('dust', 3, peak=-13, loud=-26, firm=0, floor=-52)
 def dust(v, r):
-    """Wing dust: grains of light on glass, falling (1), tossed up (2), a pinch (3)."""
+    """Wing dust: grains of light on glass, falling (1), tossed up (2), a pinch (3). Some lie low and warm, some above 5 kHz, and only few of them between."""
+    r = rng('dust' + ('', '9', '8')[v - 1], v)                                 # the throws that landed best
     L = (1.05, .95, .60)[v - 1]
     m = Mix(L + .3, 2)
-    k = (46, 42, 24)[v - 1]
-    scale = np.array([88, 93, 95, 98, 100, 105, 107, 110])                     # E A B D E A B D, two octaves above the cards
+    k = 34
+    scale = np.array([88, 93, 95, 98, 100, 112, 115, 117])                     # E A B D E, two octaves above the cards, and E G A one more octave up
     for i in range(k):
         u = np.clip(r.beta(1.2, 2.2), 0, 1)
         if v == 2:
@@ -138,19 +139,19 @@ def dust(v, r):
         t = .004 + u * (L - .1)
         w = 1 - u if v != 2 else u                                              # falling dust falls in pitch too
         note = scale[int(np.clip(w * 7 + r.normal(0, 1.3), 0, 7))]
-        f = hz(note) * 2 ** (r.normal(0, 22) / 1200)
-        d = r.uniform(.04, .16)
+        f = hz(note) * 2 ** (r.normal(0, 35) / 1200)
+        d = r.uniform(.03, .14)
         q = N(d * 1.4)
-        g = modes(q, [f, f * 2.32], [d, d * .5], [1, .25]) * np.clip(T(q) / .0006, 0, 1)
+        g = modes(q, [f, f * 1.52, f * 2.32], [d, d * .6, d * .4], [1, .45, .2]) * np.clip(T(q) / .0006, 0, 1) * (1 if f > 3000 else .8)
         m.add(fades(g, .0003, .006), t, -14 - 9 * u * (v != 2) - r.exponential(4), r.uniform(-.85, .85))
     n = N(L)
     e = {1: pulse(n, .06, .06, L - .07, 1.6), 2: pulse(n, L * .5, L * .5, L * .5, 1.3), 3: pulse(n, .04, .04, L - .05, 1.8)}[v]
     for pan in (-.6, .6):
-        s = colour(n, r, [(900, -30), (2500, -12), (5200, 0), (8500, -3), (13000, -14)])
-        m.add(norm(s * e * np.maximum(1 + .5 * drift(n, r, 60, 1), .05)), 0, -27, pan)
+        s = colour(n, r, [(900, -30), (2500, -20), (4500, -9), (6500, 0), (9500, -2), (14000, -12)])
+        m.add(norm(s * e * np.maximum(1 + .5 * drift(n, r, 60, 1), .05)), 0, -23, pan)
     if v == 3:
         m.add(finger(r, .06), .002, -20)
-    return near(m.out, -15)
+    return near(m.out, -16)
 
 @fx('award', peak=-9, loud=-22, firm=0, floor=-54, fout=.08)
 def award(v, r):

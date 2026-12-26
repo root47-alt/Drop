@@ -44,5 +44,5 @@ def all_():
     return L(a, -19) + mains * .010 + m * .004 + L(s, -29) + L(b, -33) + moth * .55 + dust(n, 5, 1.0, .5, 2)
 
 
-T = Track('gone', G, {'all': (all_, -20.0)}, tape=(3.0, .6), chords=None, total=-20.0, kbps=112, info={'swing': .5})
+T = Track('gone', G, {'all': (all_, -20.0)}, tape=(3.0, .6), chords=None, total=-20.0, quality=3, info={'swing': .5})
 if __name__ == '__main__': main(T)

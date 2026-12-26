@@ -1,0 +1,12 @@
+{
+ "len": 27.428571428571427,
+ "pre": 0.5,
+ "stems": {
+  "all": "music/fake_all.mp3"
+ },
+ "bpm": 140,
+ "meter": "4/4",
+ "bars": 16,
+ "key": "A major, half a step up at bar 13",
+ "swing": 0.6
+}

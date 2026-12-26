@@ -6,8 +6,8 @@ from music_core import *
 
 class Track:
     """stems: {name: (function returning a periodic stereo array, target LUFS)}. tape: (wow cents, flutter cents)."""
-    def __init__(self, name_, grid, stems, tape=(3.5, .8), full=None, total=-18.0, chords=None, key='A minor', kbps=128, mono=(), folder='music', info=None, frm=None, alone=('hum', 'tension'), ceil=-2.6):
-        self.name, self.grid, self.stems, self.tape, self.total, self.chords, self.key, self.kbps, self.mono, self.folder, self.info, self.frm, self.alone, self.ceil = name_, grid, stems, tape, total, chords, key, kbps, mono, folder, info or {}, frm, alone, ceil; self.full = full or [s for s in stems if s != 'tension']
+    def __init__(self, name_, grid, stems, tape=(3.5, .8), full=None, total=-18.0, chords=None, key='A minor', quality=3, mono=(), folder='music', info=None, frm=None, alone=('hum', 'tension'), ceil=-2.6):
+        self.name, self.grid, self.stems, self.tape, self.total, self.chords, self.key, self.quality, self.mono, self.folder, self.info, self.frm, self.alone, self.ceil = name_, grid, stems, tape, total, chords, key, quality, mono, folder, info or {}, frm, alone, ceil; self.full = full or [s for s in stems if s != 'tension']
 
     def path(self, s): return TMP / f'{self.name}_{s}.npy'
 
@@ -41,9 +41,10 @@ class Track:
 
     def export(self):
         for s, x in self.out.items():
-            m = s in self.mono; encode(x, OUT / self.folder / f'{self.name}_{s}.mp3', (max(64, self.kbps * 5 // 8) if m else self.kbps), m)
-        d = dict(len=self.grid.len, pre=PRE, stems={s: f'{self.folder}/{self.name}_{s}.mp3' for s in self.stems}, bpm=self.grid.bpm, meter=f'{self.grid.meter}/4', bars=self.grid.bars, key=self.key, **self.info)
-        if self.frm is not None: d['from'] = self.frm
+            m = s in self.mono; n = encode(x, OUT / self.folder / f'{self.name}_{s}.mp3', self.quality, m)
+        k = n / self.grid.n                                       # encode() makes the loop a whole number of mp3 frames long
+        d = dict(len=n / SR, pre=PRE, stems={s: f'{self.folder}/{self.name}_{s}.mp3' for s in self.stems}, bpm=self.grid.bpm, meter=f'{self.grid.meter}/4', bars=self.grid.bars, key=self.key, **{a: round(b * k, 3) if a.endswith('_at') else b for a, b in self.info.items()})
+        if self.frm is not None: d['from'] = round(self.frm * k, 6)
         sidecar(self.folder, self.name, d); size = sum((OUT / f).stat().st_size for f in d['stems'].values()); print(f'    written {len(d["stems"])} stems, {size / 1e6:.2f} MB')
 
 

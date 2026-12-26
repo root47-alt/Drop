@@ -111,7 +111,8 @@ BELL = 3075.0                                                  # a G that has se
 
 
 def bell(r, f=BELL, t60=0.5, hits=((0, 1),), sec=0.8, sour=1.0):
-    """The bell on her bow: a pea in a tiny cup of brass. Not quite in tune with itself."""
+    """The bell on her bow: a pea in a tiny cup of brass. Not quite in tune with itself.
+    Half of it lies in the air above 7 kHz: with all the weight on the lowest note (it was so) it hisses at 3 kHz, where ears are thinnest. A lower bell is no way out, that one is a telephone."""
     n = N(sec)
     ra = np.array([1, 1.52, 2.58, 2.70, 3.6, 4.6])
     x = np.zeros(n)
@@ -121,7 +122,7 @@ def bell(r, f=BELL, t60=0.5, hits=((0, 1),), sec=0.8, sour=1.0):
         x[i:i + len(k)] += k * a
     y = np.zeros(n)
     for s, g in ((1.0, 1.0), (1 + .0065 * sour, .8)):          # the cup is not round: every note is two notes
-        y += resonate(x, f * ra * s * (1 + sour * r.uniform(-.006, .006, 6)), t60 * np.array([1, .7, .55, .5, .3, .2]), np.array([1, .22, .55, .42, .18, .15]) * g)
+        y += resonate(x, f * ra * s * (1 + sour * r.uniform(-.006, .006, 6)), t60 * np.array([.9, .7, .7, .65, .4, .3]), np.array([.42, .10, .8, .67, .38, .26]) * g)
     c = resonate(x, [5200, 9400, 12600], [.007, .005, .004], [.5, .5, .4])
     return norm(y + .6 * c)
 

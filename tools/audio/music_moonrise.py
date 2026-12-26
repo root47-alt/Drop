@@ -95,5 +95,5 @@ def all_():
 
 
 FROM = G.at(23, 1)
-T = Track('moonrise', G, {'all': (all_, -19.0)}, tape=(4.0, .7), chords=CHORDS, key='A minor, ends in A major', kbps=160, total=-19.0, frm=round(FROM, 6), info={'swing': .56, 'ninth_note_at': round(G.at(20, 1), 3)})
+T = Track('moonrise', G, {'all': (all_, -19.0)}, tape=(4.0, .7), chords=CHORDS, key='A minor, ends in A major', quality=2, total=-19.0, frm=round(FROM, 6), info={'swing': .56, 'ninth_note_at': round(G.at(20, 1), 3)})
 if __name__ == '__main__': main(T)

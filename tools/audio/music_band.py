@@ -44,9 +44,9 @@ V, W = 'vsco', 'vcsl'
 ZI = f'{W}/Chordophones/Zithers'
 def s_bass(): return sampler(f'{V}/Strings/Solo Contrabass/Pizz', r'Pizz_(?P<n>[A-G]#?\d)_v(?P<v>\d)', 1, partials=(2, 3, 4))
 def s_bass_sus(): return sampler(f'{V}/Strings/Solo Contrabass/SusNV', r'_(?P<n>[A-G]#?\d)_v(?P<v>\d)', 1)
-def s_viola_pizz(): return sampler(f'{V}/Strings/Viola Section/pizz', r'pizz_(?P<n>[A-G]#?\d)_v(?P<v>\d)', 1, partials=(1, 2, 3))
-def s_cello_pizz(): return sampler(f'{V}/Strings/Cello Section/pizzT', r'pizzT_(?P<n>[A-G]#?\d)_v(?P<v>\d)', 1, partials=(1, 2, 3))
-def s_violin_pizz(): return sampler(f'{V}/Strings/Solo Violin/Pizz', r'Pizz_(?P<n>[A-G]#?\d)_(?P<v>p|f)_', 1, partials=(1, 2, 3))
+def s_viola_pizz(): return sampler(f'{V}/Strings/Viola Section/pizz', r'pizz_(?P<n>[A-G]#?\d)_v(?P<v>\d)', 1, partials=(1, 2, 3), focus=-16)
+def s_cello_pizz(): return sampler(f'{V}/Strings/Cello Section/pizzT', r'pizzT_(?P<n>[A-G]#?\d)_v(?P<v>\d)', 1, partials=(1, 2, 3), focus=-16)
+def s_violin_pizz(): return sampler(f'{V}/Strings/Solo Violin/Pizz', r'Pizz_(?P<n>[A-G]#?\d)_(?P<v>p|f)_', 1, partials=(1, 2, 3), focus=-16)
 def s_harpsi(k): return {'ital': lambda: sampler(f'{ZI}/Harpsichord, Italian/Sustains/stop1', r'stop1_(?P<n>[A-G]#?\d)_', 1), 'french': lambda: sampler(f'{ZI}/Harpsichord, French/Sustains', r'Normal_(?P<n>[A-G]#?\d)_', 1), 'flemish': lambda: sampler(f'{ZI}/Harpsichord, Flemish/Sustains/High', r'Far_(?P<n>[A-G]#?\d)_', 1), 'lute': lambda: sampler(f'{ZI}/Harpsichord, English/Sustains/Lute', r'Sus_(?P<n>[A-G]#?\d)_', 1)}[k]()
 def s_harpsi_rel(k): return {'ital': lambda: sampler(f'{ZI}/Harpsichord, Italian/Releases/stop1', r'rel_(?P<n>[A-G]#?\d)_', 1, tune=False), 'french': lambda: sampler(f'{ZI}/Harpsichord, French/Releases', r'Rel_(?P<n>[A-G]#?\d)_', 1, tune=False)}['french' if k == 'french' else 'ital']()
 def s_psaltery(): return sampler(f'{ZI}/Psaltery, Bowed and Plucked/Pluck', r'Psaltery_(?P<n>[A-G]#?\d)_', 1)
@@ -285,7 +285,7 @@ def drums(notes, n, seed=0, late=None, wet=.16, crush=.35, gain=1.0, tone=12500,
     for nm in sorted({x.m for x in notes}): q += feel([x for x in notes if x.m == nm], 'dr' + nm, late=L.get(nm, .003), jitter=.0035 if nm in 'KS' else .005, vj=.05, drift=.002, seed=seed)
     k = kit(); lowq = [x for x in q if x.m in ('K', 'u')]; hiq = [x for x in q if x.m not in ('K', 'u')]; a = fold(k.play(lowq, n, seed=seed, pan=DPAN), n) if lowq else np.zeros((n, 2)); b = fold(k.play(hiq, n, seed=seed + 1, pan=DPAN), n) if hiq else np.zeros((n, 2))
     if crush:                                                  # 26 kHz, 11 bit, blended in
-        c = signal.resample_poly(signal.resample_poly(b, 26, 44, axis=0), 44, 26, axis=0)[:n]; c = np.round(c * 1500) / 1500; b = b * (1 - crush) + c * crush
+        c = joined(b, lambda z: signal.resample_poly(signal.resample_poly(z, 26, 44, axis=0), 44, 26, axis=0)); c = np.round(c * 1500) / 1500; b = b * (1 - crush) + c * crush
     b = around(b, lambda z: comp(z, -20, 2.5, .005, .08)); b = space(sat(b * 2, 1, .06) / 2, wet, 'bedroom', lo=300); a = space(a, .05, 'bedroom', lo=60, hi=1200); y = around(a + b, lambda z: lp(hp(z, 32, 2), tone, 1)) * gain
     if dusty: y = y + dust(n, seed + 3, .9 * dusty, .8 * dusty, 4)
     return lowmono(y)

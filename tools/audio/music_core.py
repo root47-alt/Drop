@@ -21,6 +21,7 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / 'public' / 'audio'
 SMP = pathlib.Path(os.environ.get('MGB_SAMPLES', '/tmp/claude-0/s/526822425406/scratchpad/audio/composer/smp'))
 TMP = pathlib.Path(os.environ.get('MGB_TMP', '/tmp/claude-0/s/526822425406/scratchpad/audio/composer/tmp')); TMP.mkdir(parents=True, exist_ok=True)
+FRAME = 1152                                                  # samples in one mp3 frame
 SF2 = {'mus': '/usr/share/sounds/sf2/MuseScore_General_Full.sf2', 'flu': '/usr/share/sounds/sf2/FluidR3_GM.sf2'}
 PRE = 0.5
 
@@ -182,6 +183,14 @@ def _read(src, start, ratio, n, bend):
     return out
 
 
+def place(out, y, at, n):
+    """Put a sound on a canvas whose first n frames are the loop and the rest is room for tails (`fold` brings those back). Players hit early, so a note on the
+    first beat begins before the loop point: that head belongs to the end of the loop. (Cutting it off made a click once per round.)"""
+    if at < 0: k = min(-at, len(y)); out[n + at:n + at + k] += y[:k]; y = y[k:]; at = 0
+    m = min(len(y), len(out) - at)
+    if m > 0: out[at:at + m] += y[:m]
+
+
 def f0_near(x, sr, guess):
     """Fundamental of a tone within a semitone and a half of the guess, by a fine search over harmonic sums."""
     x = x[:min(len(x), int(sr * 1.2))]; w = x * np.hanning(len(x)); n = 1 << 18; s = np.abs(np.fft.rfft(w, n)); c = np.arange(-160, 161, 1.0); best = None
@@ -199,12 +208,21 @@ def refine(x, sr, f0, hs=(1, 2, 3, 4, 5), a=.03, w=.38):
     return f0 * 2 ** (np.average(c, weights=g) / 1200)
 
 
+def focused(x, sr, f0, depth=-16.0, cents=45, keep=(.006, .030), top=(1800, 4500)):
+    """Plucked strings: the pluck itself stays as it is, a moment later everything between the partials of the note (thump of the wood, open strings next door) goes down by `depth` dB.
+    Without it a written A4 of the viola section has its loudest partial at 457 Hz and the next one at 400. Nothing changes above 4.5 kHz."""
+    n = len(x); m = 1 << int(np.ceil(np.log2(n + sr))); f = np.maximum(np.fft.rfftfreq(m, 1 / sr), 1); k = np.maximum(np.round(f / f0), 1); off = np.abs(1200 * np.log2(f / (k * f0)))
+    wide = np.maximum(cents, 1200 * np.log2(1 + 9 / (k * f0))); g = np.clip((off - wide) / np.maximum(wide, 30), 0, 1); g = g * g * (3 - 2 * g); u = np.clip(np.log(f / top[0]) / np.log(top[1] / top[0]), 0, 1)
+    y = np.fft.irfft(np.fft.rfft(x, m, axis=0) * (10 ** (depth * g * (1 - u) / 20))[:, None], m, axis=0)[:n]; e = np.clip((np.arange(n) / sr - keep[0]) / (keep[1] - keep[0]), 0, 1); e = (e * e * (3 - 2 * e))[:, None]
+    return x * (1 - e) + y * e
+
+
 _cache = {}
 
 
 class Sampler:
     """One instrument made of single-note files. Pitches are measured, not believed."""
-    def __init__(self, folder, pat, octave=0, layers=None, norm=0.75, tune=True, only=None, head=0.0015, partials=None):
+    def __init__(self, folder, pat, octave=0, layers=None, norm=0.75, tune=True, only=None, head=0.0015, partials=None, focus=None):
         self.key = f'{folder}|{pat}'; self.z = []; files = sorted(glob.glob(str(SMP / folder / '*.wav'))); r = re.compile(pat); cf = TMP / 'tune.json'; tc = json.loads(cf.read_text()) if cf.exists() else {}; dirty = False
         for f in files:
             b = os.path.basename(f); m = r.search(b)
@@ -221,6 +239,7 @@ class Sampler:
                     if kb not in tc: tc[kb] = float(refine(x.mean(1), sr, f0, partials)); dirty = True
                     f0 = tc[kb]
             else: f0 = float(hz(mid))
+            if focus: x = focused(x, sr, f0, focus); lev = np.sqrt((x[:k] ** 2).mean()) + 1e-9
             self.z.append(dict(m=69 + 12 * np.log2(f0 / 440), v=vl, x=x.copy(), sr=sr, f0=f0, lev=lev, b=b))
         if dirty: cf.write_text(json.dumps(tc))
         if not self.z: raise FileNotFoundError(f'{folder} {pat}')
@@ -256,9 +275,7 @@ class Sampler:
             if bright: fc = min(20000, bright[0] * (bright[1] / bright[0]) ** q.v); y = signal.sosfilt(signal.butter(1, fc, 'low', fs=SR, output='sos'), y, axis=0)
             if width != 1.0: mid = y.mean(1, keepdims=True); y = mid + (y - mid) * width
             p = q.pan + spread * r.uniform(-1, 1); y = y * [np.cos((p + 1) * np.pi / 4) * 1.4142, np.sin((p + 1) * np.pi / 4) * 1.4142]
-            if at < 0: y = y[-at:]; at = 0
-            m = min(len(y), len(out) - at)
-            if m > 0: out[at:at + m] += y[:m]
+            place(out, y, at, n)
         return out
 
 
@@ -339,10 +356,7 @@ class Shots:
             if len(L) > 1 and k == self.last.get(q.m): k = (k + 1) % len(L)
             self.last[q.m] = k; y = L[k]; p = float(np.clip(q.pan + pan.get(q.m, 0), -1, 1)); g = q.v ** curve; ra = 2 ** (r.normal(0, .25) / 12)
             y = _read(np.ascontiguousarray(y), 0.0, ra, int(len(y) / ra) - 6, np.ones(1)) * g * [np.cos((p + 1) * np.pi / 4) * 1.4142, np.sin((p + 1) * np.pi / 4) * 1.4142]
-            at = int(round(q.t * SR));
-            if at < 0: y = y[-at:]; at = 0
-            m = min(len(y), len(out) - at)
-            if m > 0: out[at:at + m] += y[:m]
+            place(out, y, int(round(q.t * SR)), n)
         return out
 
 
@@ -366,7 +380,8 @@ def eq(x, *bands):
 
 def sat(x, drive=1.0, bias=0.0, os=2):
     """Warm clipping. drive in linear gain; small signals keep their level."""
-    y = signal.resample_poly(x, os, 1, axis=0) if os > 1 else x; y = (np.tanh(y * drive + bias) - np.tanh(bias)) / (drive * (1 - np.tanh(bias) ** 2)); y = signal.resample_poly(y, 1, os, axis=0) if os > 1 else y; return y[:len(x)]
+    def f(x): y = signal.resample_poly(x, os, 1, axis=0) if os > 1 else x; y = (np.tanh(y * drive + bias) - np.tanh(bias)) / (drive * (1 - np.tanh(bias) ** 2)); return signal.resample_poly(y, 1, os, axis=0) if os > 1 else y
+    return joined(x, f)
 
 
 @njit(cache=True)
@@ -394,13 +409,13 @@ def width(x, w): m = x.mean(1, keepdims=True); return m + (x - m) * w
 def pan(x, p): return x * [np.cos((p + 1) * np.pi / 4) * 1.4142, np.sin((p + 1) * np.pi / 4) * 1.4142]
 def lowmono(x, f=140.0):
     """Everything under f in the middle."""
-    s = (x[:, 0] - x[:, 1]) / 2; s = sos(s, 'high', f, 2); m = x.mean(1); return np.stack([m + s, m - s], 1)
+    s = (x[:, 0] - x[:, 1]) / 2; s = around(s, lambda z: sos(z, 'high', f, 2)); m = x.mean(1); return np.stack([m + s, m - s], 1)
 
 
 # ------------------------------------------------------------------ rooms
 def noise(n, r, pts):
-    """Noise with a drawn spectrum [(Hz, dB)...], RMS 1."""
-    m = 1 << int(np.ceil(np.log2(n + 64))); f = np.fft.rfftfreq(m, 1 / SR); p = np.array(pts, float); g = np.interp(np.log2(np.maximum(f, 1)), np.log2(p[:, 0]), p[:, 1]); s = np.fft.irfft(np.fft.rfft(r.standard_normal(m)) * 10 ** (g / 20), m)[:n]; return s / (np.sqrt((s ** 2).mean()) + 1e-12)
+    """Periodic noise with a drawn spectrum [(Hz, dB)...], RMS 1."""
+    f = np.fft.rfftfreq(n, 1 / SR); p = np.array(pts, float); g = np.interp(np.log2(np.maximum(f, 1)), np.log2(p[:, 0]), p[:, 1]); s = np.fft.irfft(np.fft.rfft(r.standard_normal(n)) * 10 ** (g / 20), n); return s / (np.sqrt((s ** 2).mean()) + 1e-12)
 
 
 def make_room(size=(3.6, 4.3, 2.5), rt=(0.42, 0.36, 0.22), pre=0.0, bright=6500, er=1.0, late=1.0, seed=1, src=(1.2, 1.4, 1.1), mic=(2.3, 2.9, 1.3), gap=0.19):
@@ -439,6 +454,11 @@ def fold(x, n):
 def around(x, fn, warm=4.0):
     """Run something with memory (filter, compressor) on a periodic signal: feed it its own end first."""
     k = min(len(x), N(warm)); y = fn(np.concatenate([x[-k:], x])); return y[k:k + len(x)]
+
+
+def joined(x, fn, k=256):
+    """The same for things that look forwards as well as back (changing the sample rate): both ends touch while fn works. fn keeps the length."""
+    k = min(len(x), k); y = fn(np.concatenate([x[-k:], x, x[:k]])); return y[k:k + len(x)]
 
 
 def conv_loop(x, ir):
@@ -507,14 +527,21 @@ def limit(x, ceil=-1.8, look=0.004, rel=0.09):
     m = minimum_filter1d(g, 2 * k + 1, mode='wrap'); e = 1 - _env(np.concatenate([1 - m, 1 - m]), 0.0, np.exp(-1 / (rel * SR)))[n:]; e = np.minimum(e, m); e = uniform_filter1d(e, k, mode='wrap'); return x * np.minimum(e, 1)[:, None]
 
 
-def encode(x, path, kbps=128, mono=False):
-    """x is one period. Layout: last PRE seconds, loop, first PRE seconds."""
-    k = N(PRE); y = np.concatenate([x[-k:], x, x[:k]]); return encode_raw(y, path, kbps, mono)
+def whole(n): return max(1, round(n / FRAME)) * FRAME
 
 
-def encode_raw(y, path, kbps=128, mono=False):
-    path = pathlib.Path(path); path.parent.mkdir(parents=True, exist_ok=True); y = y.mean(1, keepdims=True) if mono else y; y = np.clip(y, -1, 1) / .95; ch = y.shape[1]                              # libmp3lame turns everything down to 95 percent
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', str(ch), '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-b:a', f'{kbps}k', '-compression_level', '0', *(['-joint_stereo', '1'] if ch == 2 else []), str(path)], input=y.astype(np.float32).tobytes(), check=True); return path
+def encode(x, path, quality=3, mono=False):
+    """x is one period. Layout: last PRE seconds, loop, first PRE seconds. Returns the length of the loop in samples, that is what belongs in the sidecar.
+    The loop is stretched by a few samples (at most 0.04 percent, less than a cent) to a whole number of mp3 frames: then the encoder meets the same samples in the
+    same places at both ends and writes the same sound twice. Otherwise the two copies differ by their coding noise, and that is a small tick once per round."""
+    m = whole(len(x)); x = x if m == len(x) else signal.resample(x, m); k = N(PRE); encode_raw(np.concatenate([x[-k:], x, x[:k]]), path, quality, mono); return m
+
+
+def encode_raw(y, path, quality=3, mono=False):
+    """Variable bit rate, quality 0 (large) to 9 (small); 3 is about 128 kbit/s here. A constant rate is worse twice: harpsichord and drums get too few bits (coding noise
+    above the masking threshold in 14 and 26 percent of the time, now in under 1 and 5), and its bit reservoir lets the past change how a frame is written, so the two ends of a ring differ."""
+    path = pathlib.Path(path); path.parent.mkdir(parents=True, exist_ok=True); y = y.mean(1, keepdims=True) if mono else y; y = np.clip(y, -1, 1); ch = y.shape[1]
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(SR), '-ac', str(ch), '-i', '-', '-map_metadata', '-1', '-c:a', 'libmp3lame', '-q:a', str(quality), '-compression_level', '0', *(['-joint_stereo', '1'] if ch == 2 else []), str(path)], input=y.astype(np.float32).tobytes(), check=True); return path
 
 
 def decode(path):

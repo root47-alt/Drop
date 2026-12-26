@@ -99,5 +99,5 @@ def all_():
     return L(b, -23.5) + L(d, -25) + L(c, -25.5) + L(p, -25.5) + L(g, -30) + L(l, -30) + L(s, -32) + L(h, -23)
 
 
-T = Track('knock', G, {'all': (all_, -18.0)}, tape=(2.5, .5), chords=CHORDS, key='A major', kbps=160, info={'swing': .61})
+T = Track('knock', G, {'all': (all_, -18.0)}, tape=(2.5, .5), chords=CHORDS, key='A major', quality=2, info={'swing': .61})
 if __name__ == '__main__': main(T)
