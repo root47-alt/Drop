@@ -5,9 +5,9 @@ import type { Game } from '../../game.ts';
 import type { Bulb } from '../../game/run.ts';
 import { CREAM, INK, doodle, group, outline, poly, sheet, sheetBack, svg, wob, type P2 } from '../../ui/scrap.ts';
 import { E } from '../../ui/strings_ending.ts';
-import { photo } from '../photo.ts';
+import { card } from '../../ui/cutin.ts';
 import type { PlayOpt } from '../play.ts';
-import { IDH, IDW, clock, farMoth, idCard, toast } from './props.ts';
+import { clock, farMoth } from './props.ts';
 
 /** Everything an ending needs besides the room and her: things that lie, drop, fly and pop up. They lie under the lines, so the words stay readable. */
 export interface At { x: number; y: number; k: number; r: number; a: number }
@@ -16,13 +16,13 @@ export class Prop {
   at: At; private left = false;
   constructor(readonly g: Game, readonly el: HTMLElement, at: Partial<At> = {}) { this.at = { x: 960, y: 540, k: 1, r: 0, a: 1, ...at }; this.set({}); }
   set(o: Partial<At>): this { Object.assign(this.at, o); const { x, y, k, r, a } = this.at; this.el.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${r}deg) scale(${k})`; this.el.style.opacity = String(a); return this; }
-  to(o: Partial<At>, ms = 320, ease: Ease = outBack): Promise<void> { const f = { ...this.at }, keys = Object.keys(o) as (keyof At)[]; return this.g.dir.tween(this.g.ui.fast ? Math.min(ms, 120) : ms, (t) => { const n: Partial<At> = {}; for (const k of keys) n[k] = f[k] + (o[k]! - f[k]) * t; this.set(n); }, ease); }
-  async out(o: Partial<At> = {}, ms = 240): Promise<void> { if (this.left) return; this.left = true; await this.to({ a: 0, ...o }, ms, inOutQuad); this.el.remove(); }
+  to(o: Partial<At>, ms = 320, ease: Ease = outBack, last = false): Promise<void> { if (this.left && !last) return Promise.resolve(); const f = { ...this.at }, keys = Object.keys(o) as (keyof At)[]; return this.g.dir.tween(this.g.ui.fast ? Math.min(ms, 120) : ms, (t) => { if (this.left && !last) return; const n: Partial<At> = {}; for (const k of keys) n[k] = f[k] + (o[k]! - f[k]) * t; this.set(n); }, ease); }
+  async out(o: Partial<At> = {}, ms = 240): Promise<void> { if (this.left) return; this.left = true; await this.to({ a: 0, ...o }, ms, inOutQuad, true); this.el.remove(); }
 }
 export interface Panel extends Prop { inner: HTMLElement }
 
 export class Stage {
-  readonly box = h('div.en-stage'); /** The player has had enough of this scene. */ over = false; private closed = false; private undos: (() => void)[] = []; private seed = 1; private strips: Prop[] = []; readonly w; readonly L;
+  readonly box = h('div.en-stage'); /** The button that skips the scene. */ corner: HTMLElement | null = null; /** The player has had enough of this scene. */ over = false; private closed = false; private undos: (() => void)[] = []; private seed = 1; private strips: Prop[] = []; readonly w; readonly L;
   /** Her handwriting at the moment: letters in the air, a page of her guest book, or the words under a picture. */ hand: 'air' | 'page' | 'post' = 'air';
   constructor(readonly g: Game, readonly o: PlayOpt = {}) {
     this.w = g.world; this.L = g.world.lumi; g.ui.hud.append(this.box); const d = g.dir; const look = (): void => { if (this.closed) return; if (g.dir !== d) this.close(); else requestAnimationFrame(look); }; requestAnimationFrame(look);
@@ -34,6 +34,9 @@ export class Stage {
   tween(ms: number, f: (k: number) => void, ease: Ease = inOutQuad): Promise<void> { return this.g.dir.tween(this.g.ui.fast ? Math.min(ms, 160) : ms, f, ease); }
   /** Until the line that is being written is written. */
   typed(): Promise<void> { return this.g.dir.until(() => !Object.values(this.g.ui.lines).some((l) => l.typing)); }
+
+  /** Until that share of the words that are being written can be read. */
+  said(share: number): Promise<void> { const e = this.g.ui.lines; return this.g.dir.until(() => { const l = Object.values(e).find((x) => x.typing); return !l || l.el.querySelectorAll('.c.in').length >= share * l.el.querySelectorAll('.c').length; }); }
 
   // ---------------------------------------------------------------- the room
   /** The room as it is when the picture comes up. Without `her` nobody is in it. */
@@ -60,8 +63,8 @@ export class Stage {
     const p = this.put(h('div.en-panel', { style: { width: `${w}px`, height: `${hh}px` } }, h('i.en-shade', { html: svg(w + 30, hh + 30, `<path d="${poly(c.map(([x, y]) => [x + 14, y + 18]))}" fill="${INK}" opacity=".7"/>`) }), box, h('i.en-frame', { html: svg(w, hh, outline(c, 10, INK, seed, false)) })), at) as Panel; p.inner = box; return p;
   }
   clock(time: string, at: Partial<At> = {}): Prop & { time: (t: string) => void } { const b = h('b', null, time), p = this.put(h('div.en-clock', null, h('i', { html: clock() }), b), at) as Prop & { time: (t: string) => void }; p.time = (t) => { if (b.textContent === t) return; b.textContent = t; b.animate([{ opacity: 0.2, transform: 'translateY(6px)' }, {}], { duration: 260 }); this.g.snd.sfx('ui_move', { vol: 0.5, rate: 0.7 }); }; return p; }
-  /** Her ID. In the photo she is mostly toast. */
-  id(at: Partial<At> = {}): Prop { const pic = photo(this.g, { pose: { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'calm' }, zoom: 2.05, y: 40, back: [0.99, 0.72, 0.82] }, 348, 400); pic.className = 'en-face'; return this.put(h('div.en-id', { style: { width: `${IDW}px`, height: `${IDH}px` } }, h('i', { html: idCard() }), pic, h('i.en-bite', { html: toast(1, 122) }), h('u', null, this.g.tr(E.id)), h('b', null, 'LUMI, 26'), h('s', null, this.g.tr(E.idJob))), at); }
+  /** Her ID, the same card that she leaves on the first night. */
+  id(at: Partial<At> = {}): Prop { return this.put(card(this.g, h('img', { src: 'art/cut/id.webp', alt: '' })), at); }
   /** Her silhouette on the way to the moon: `path` gives place and size, k from 0 to 1. */
   async fly(ms: number, path: (k: number) => Partial<At>): Promise<void> { const a = h('i', { html: farMoth(true) }), b = h('i', { html: farMoth(false) }), p = this.put(h('div.en-far', null, a, b), { ...path(0) }); this.box.prepend(p.el); let t = 0; const off = this.tick((dt) => { t += dt; const up = Math.floor(t * 7) % 2 === 0; a.style.display = up ? '' : 'none'; b.style.display = up ? 'none' : ''; }); await this.tween(ms, (k) => { p.set(path(k)); }, (k) => k); off(); p.el.remove(); }
   /** A photo is taken. */
@@ -69,17 +72,17 @@ export class Stage {
 
   // ---------------------------------------------------------------- paper that talks
   /** From now on she writes like this. The words themselves go through the same voice as always, so speed, skipping and automatic reading keep working. */
-  write(how: 'air' | 'page' | 'post'): void { this.hand = how; const e = this.g.ui.lines.writing.el; e.classList.remove('en-page', 'en-caption'); e.style.backgroundImage = ''; if (how === 'page') e.classList.add('en-page'); if (how === 'post') e.classList.add('en-caption'); }
+  write(how: 'air' | 'page' | 'post'): void { this.hand = how; const e = this.g.ui.lines.writing.el; e.classList.remove('en-page', 'en-caption', 'en-mid'); e.style.backgroundImage = ''; if (how === 'page') e.classList.add('en-page'); if (how === 'post') e.classList.add('en-caption'); }
   /** A fresh sheet for the next line. The same number gives the same sheet again. */
   leaf(seed = ++this.seed): void { if (this.hand === 'page') this.g.ui.lines.writing.el.style.backgroundImage = sheetBack(600, 344, { seed, torn: 'l', ruled: 62, drop: 11, line: 5 }); }
   /** A post from @nolights. The caption is written on it by the voice 'post'. */
-  post(pic: string, time: string, at: Partial<At> = {}): Prop {
-    const img = pic.startsWith('<') ? h('div.en-shot', { html: pic }) : h('div.en-shot', null, h('img', { src: pic, alt: '' })); const p = this.put(h('div.en-post', { style: { backgroundImage: sheetBack(640, 760, { seed: 4 + this.seed++, line: 6, drop: 14 }) } }, h('i.en-who', { html: svg(76, 76, group(doodle('moth', CREAM, 3), 0, 0, 0.76)) }), h('b', null, this.g.tr(E.nolights)), h('small', null, time), img), { x: 392, y: 1500, r: -9, ...at }); this.write('post'); this.g.snd.sfx('phone_post'); void p.to({ y: 452, r: -2.4 }, 420); return p;
+  post(pic: string, time: string, at: Partial<At> = {}, big = false): Prop {
+    const img = pic.startsWith('<') ? h('div.en-shot', { html: pic }) : h('div.en-shot', null, h('img', { src: pic, alt: '' })); const p = this.put(h(`div.en-post${big ? '.en-big' : ''}`, { style: { backgroundImage: sheetBack(big ? 780 : 640, big ? 940 : 760, { seed: 4 + this.seed++, line: 5, drop: 0, fill: '#0f0b1c', ink: '#dfe5c8', flecks: 0 }) } }, h('i.en-who', { html: svg(76, 76, group(doodle('moth', CREAM, 3), 0, 0, 0.76)) }), h('b', null, this.g.tr(E.nolights)), h('small', null, time), img), { x: 392, y: 1600, r: -9, ...at }); this.write('post'); this.g.ui.lines.writing.el.classList.toggle('en-mid', big); this.g.snd.sfx('phone_post'); void p.to({ y: big ? 508 : 452, r: big ? -1.6 : -2.4 }, 420); return p;
   }
   /** Something on a phone that wants to be read. Older ones move up. */
   strip(text: string, time: string, o: { mine?: boolean; who?: string; pic?: string } = {}): Prop {
-    const g = this.g, w = 800, i = this.seed++, e = h(`div.en-strip${o.mine ? '.mine' : ''}`, { style: { width: `${w}px` } }, o.mine ? null : h('i.en-av', null, h('img', { src: o.pic ?? 'art/av/noa.webp', alt: '' }), h('i', { html: svg(92, 92, outline([[6, 8], [86, 5], [88, 86], [7, 88]], 5, INK, i, false)) })), h('div', null, h('small', null, `${o.who ?? g.tr(o.mine ? E.you : E.noa)}  ${time}`), h('span', null, text)));
-    const p = this.put(e, { x: 1700, y: 690, r: 5, k: 0.7 }); e.style.backgroundImage = o.mine ? sheetBack(w, e.offsetHeight, { seed: i, fill: '#ffb3cf', line: 5, drop: 8, flecks: 3 }) : sheetBack(w, e.offsetHeight, { seed: i, line: 5, drop: 8, flecks: 4 }); g.snd.sfx(o.mine ? 'phone_send' : 'phone_buzz'); const hh = e.offsetHeight + 8;
+    const g = this.g, w = 800, i = this.seed++, e = h(`div.en-strip${o.mine ? '.mine' : ''}`, { style: { width: `${w}px` } }, o.mine ? null : h('i.en-av', null, h('img', { src: o.pic ?? 'art/av/noa.webp', alt: '' }), h('i', { html: svg(92, 92, outline([[6, 8], [86, 5], [88, 86], [7, 88]], 5, INK, i, false)) })), h('div', null, h('small', null, `${o.who ?? g.tr(o.mine ? E.you : E.noa)}  ${time}`), h('span', null, text, h('i.en-more'))));
+    this.strips.at(-1)?.el.classList.remove('last'); const p = this.put(e, { x: 1700, y: 690, r: 5, k: 0.7 }, 'last'); e.style.backgroundImage = o.mine ? sheetBack(w, e.offsetHeight, { seed: i, fill: '#fff6e4', line: 5, drop: 8, flecks: 3 }) : sheetBack(w, e.offsetHeight, { seed: i, fill: '#ffd873', line: 5, drop: 8, flecks: 4 }); g.snd.sfx(o.mine ? 'phone_send' : 'phone_buzz'); const hh = e.offsetHeight + 8;
     for (const q of this.strips) void q.to({ y: q.at.y - hh, a: q.at.y - hh < 60 ? 0 : 1 }, 260, outCubic); this.strips.push(p); void p.to({ x: o.mine ? 1010 : 880, y: 806 - hh / 2, r: wob(i, 7) * 1.6, k: 1 }, 300); return p;
   }
   clear(): void { for (const p of this.strips) void p.out({ y: p.at.y - 60 }); this.strips = []; }

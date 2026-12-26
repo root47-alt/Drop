@@ -24,8 +24,8 @@ async function perform(g: Game, s: Stage, show: Show, beats: readonly Beat[], co
     if (s.over) return never; if ('if' in b) { await perform(g, s, show, (g.run && holds(g.run, b.if) ? b.then : b.else) ?? [], count); continue; } const n = nameOf(b); count[n] = (count[n] ?? 0) + 1;
     const cue = cueOf(show, b, count); if (cue && (await cue(s, b)) === true) { if (s.over) return never; continue; } if (s.over) return never;
     if ('ask' in b) {
-      g.ui.hush('tell', 'paper'); if (b.id === 'name' && s.o.name) { const name = await s.o.name(); if (s.over) return never; if (g.run) g.run.words.name = name; g.data.name = name; g.store(); continue; }
-      const k = await g.ui.choose(b.ask.map((c) => ({ t: c.t }))), c = b.ask[k]; if (s.over) return never; g.ui.hush(); if (c.do) effects(g, c.do); if (c.then) await perform(g, s, show, c.then, count);
+      g.ui.hush('tell', 'paper'); if (b.id === 'name' && s.o.name) { s.corner?.classList.add('off'); const name = await s.o.name(); if (s.over) return never; s.corner?.classList.remove('off'); if (g.run) g.run.words.name = name; g.data.name = name; g.store(); continue; }
+      const k = await g.ui.choose(b.ask.map((c) => ({ t: c.t }))), c = b.ask[k]; if (s.over) return never; g.ui.hush(); await show.picked?.(s, b.ask[0].t.en, g.tr(c.t)); if (s.over) return never; if (c.do) effects(g, c.do); if (c.then) await perform(g, s, show, c.then, count);
     } else if (('say' in b && b.say.en.includes('{name}')) || ('write' in b && b.write.en.includes('{name}'))) {
       // Her own writing is always lowercase, also when she writes your name.
       const name = g.run?.words.name || g.data.name || 'Robin'; if (b.pose) void pose(g, b.pose); if ('say' in b) { humFor(g, b.pose, 0.5); await g.ui.line('speech', b.say, { name }); } else { s.leaf(41); g.snd.sfx('pencil', { vol: 0.5 }); await g.ui.line('writing', b.write, { name: name.toLowerCase() }); }
@@ -49,7 +49,7 @@ export async function ending(g: Game, id: EndingId, o: EndOpt = {}): Promise<str
   const e = find(id), show = shows[id]; if (!e) return 'on'; const kept = g.run, fresh = !g.data.endings.includes(id); if (!g.run) { g.run = newRun(7); g.run.night = 7; } if (fresh) g.data.endings.push(id); if (kept) g.store();
   await sweep(g, id === 'winner'); const s = new Stage(g, options(g)); if (show.cut) { if (!g.world.black) await toBlack(g, 360); clear(g.ui.layer); g.world.noon = g.world.dusk = g.world.dawn = 0; g.snd.music(null, undefined, 0.8); g.snd.ambience('room'); }
   // The way out: everything that runs is finished at once, and the picture comes.
-  let left!: () => void; const skipped = new Promise<void>((r) => { left = r; }), skip = g.ui.corner('skip', () => { if (s.over || g.ui.root.querySelector('.letters')) return; s.over = true; g.snd.sfx('page'); left(); }); s.undo(() => skip.remove());
+  let left!: () => void; const skipped = new Promise<void>((r) => { left = r; }), skip = g.ui.corner('skip', () => { if (s.over || g.ui.root.querySelector('.letters')) return; s.over = true; g.snd.sfx('page'); left(); }); s.corner = skip; s.undo(() => skip.remove());
   const all = (async () => { await show.enter?.(s); if (s.over) return never; await perform(g, s, show, e.beats, {}); g.ui.hush(); if (!s.over) await show.leave?.(s); })(); await Promise.race([all, skipped]); skip.remove();
   if (s.over) { g.ui.hush(); g.ui.closeChoice(); g.dir.rush(); await g.dir.frame(); await g.dir.frame(); g.dir.hold(); g.gfx.post.lids = 0; await toBlack(g, 160); s.close(); show.rest(s); g.world.black = false; g.gfx.post.fade = 0; } else { s.over = true; s.close(); }
   g.ui.hush(); clear(g.ui.top); const way = await hang(g, e, { fresh, ...(o.ways ? { ways: o.ways } : {}), ...(o.wall === undefined ? {} : { wall: o.wall }) });

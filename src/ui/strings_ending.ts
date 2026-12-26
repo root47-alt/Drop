@@ -10,7 +10,7 @@ export const E = {
   hint: t('Number {n}', 'Número {n}'), noHint: t('No more hints. She has moved in.', 'No quedan pistas. Ya se mudó aquí.'),
   // ---- in the scenes
   cut: t('And ANOTHER thing, lampy, your curt', 'Y OTRA cosa, lamparita, tus cort'), nine: t('Nine days later', 'Nueve días después'), haha: t('ha', 'ja'),
-  id: t('IDENTITY CARD', 'CREDENCIAL'), idJob: t('visitor', 'visita'), label: t('CLOTHES MOTH', 'POLILLA DE LA ROPA'), trainee: t('TRAINEE', 'APRENDIZ'), thursday: t('THU', 'JUE'), shopName: t("WATT'S", 'WATT'), opposite: t('across the street', 'enfrente'),
+  label: t('CLOTHES MOTH', 'POLILLA DE LA ROPA'), trainee: t('TRAINEE', 'APRENDIZ'), thursday: t('THU', 'JUE'), shopName: t("WATT'S", 'WATT'), opposite: t('across the street', 'enfrente'),
   now: t('now', 'ahora'), nolights: t('@nolights', '@nolights'), noa: t('Noa', 'Noa'), you: t('you', 'tú'), guest: t('guest book', 'libro de visitas'),
   // ---- after WINNER: her credits break off, and the game asks
   after: t('The credits are over. The lights are still on.', 'Se acabaron los créditos. Las luces siguen encendidas.'), replay: t('Play the last night again', 'Jugar otra vez la última noche'), replaySub: t('She has not noticed yet.', 'Ella todavía no se da cuenta.'), enough: t('Enough for tonight', 'Por hoy ya'),

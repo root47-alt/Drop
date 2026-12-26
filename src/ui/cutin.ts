@@ -18,7 +18,7 @@ const TXT = {
   luna: t('Luna moth', 'Polilla luna'), latin: 'Actias luna', text: t('Adults have no mouth. They live for about a week.', 'Los adultos no tienen boca. Viven más o menos una semana.'),
 };
 /** Her ID. The photo is the only official one in which somebody holds toast. */
-function card(_g: Game, img: HTMLElement): HTMLElement {
+export function card(_g: Game, img: HTMLElement): HTMLElement {
   const row = (a: string, b: string) => h('div.ci-row', null, h('small', null, a), h('b', null, b)); const print = h('img.ci-kiss', { src: kiss().toDataURL(), alt: '' });
   return h('div.ci-card', { style: { backgroundImage: paperShape(660, 430, 5, '#ffd9e6') } }, h('div.ci-photo', null, img), h('div.ci-rows', null, row(tr(TXT.name), 'Lumi'), row(tr(TXT.age), '26'), row(tr(TXT.eyes), tr(TXT.eyes2)), row(tr(TXT.home), tr(TXT.home2)), h('div.ci-row.sign', null, h('small', null, tr(TXT.sign)), print)));
 }
