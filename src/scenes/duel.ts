@@ -209,7 +209,7 @@ export class Duel {
   /** She walks along your cards before she decides. */
   private async wander(id: number, asked: number): Promise<void> {
     const { g } = this, w = g.world, last = this.s.you.length === 2; if (last) { g.snd.sfx('rise', { vol: 0.7 }); g.snd.sfx('heartbeat', { vol: 0.8 }); } if (asked === id && !last) { await g.wait(160); return; } const path = asked < 0 || last ? [...w.you].sort((a, b) => (a === id ? 1 : b === id ? -1 : w.you.indexOf(a) - w.you.indexOf(b))).slice(-Math.min(4, w.you.length)) : [id];
-    for (const x of path) { const [px, py] = w.cardPos(x); w.finger = { x: px, y: py - 92 }; w.lumi.gaze = this.lookAt(x); g.snd.note(w.you.indexOf(x), 0.8); await g.wait(last ? 420 : 190); } if (last) await g.wait(420);
+    for (const x of path) { const [px, py] = w.cardPos(x); w.finger = { x: px, y: py - 92, to: w.cardPos(id)[0] }; w.lumi.gaze = this.lookAt(x); g.snd.note(w.you.indexOf(x), 0.8); await g.wait(last ? 420 : 190); } if (last) await g.wait(420);
   }
   /** Night 5: "is it this one?" She believes you. */
   private async believes(): Promise<number> {

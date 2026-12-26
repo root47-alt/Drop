@@ -55,6 +55,8 @@ export class Lumi {
   /** Where her eyes rest when no scene directs them, -1..1. The game lets them follow the pointer. */ follow: { x: number; y: number } | null = null;
   body: Body = 'sit';
   /** The change from one pair of hands to the other. */ private handsNow: Hands = 'arms'; private handsWas: Hands = 'arms'; private handsK = 1;
+  /** How far each hand has let go of the cards to point at one of yours, 0..1. */
+  readonly away: [number, number] = [0, 0];
   /** Half the width of the fan she holds, so that her hands reach its ends. */
   spread = 90;
   light: LumiLight = { lit: 1, tint: [1, 1, 1], rims: [], shade: [0.055, 0.02, 0.1] };
@@ -173,7 +175,7 @@ export class Lumi {
   /** Hands and cuffs, over the cards. dx and dy move them with the fan (master units). */
   front(cam: Mat, lift = [0, 0]): void {
     if (this.hands !== 'cards' || this.showNow < 0.01 || this.body === 'turn') return; const m = this.matrix(cam); const o = { x: 0, y: 0 };
-    ([['handL', -1], ['handR', 1]] as const).forEach(([n, dir], k) => { const p = this.rig[n], dx = dir * (this.spread - 90), dy = lift[k]; this.warp(p.x + p.w / 2, p.y + p.h / 2, o); const sx = o.x - (p.x + p.w / 2), sy = o.y - (p.y + p.h / 2); this.handMesh[k].deform((u, v, q) => { q.x = p.x + u * p.w + dx + sx; q.y = p.y + v * p.h + dy + sy; }); this.g.mesh(this.tex[n], this.handMesh[k], m, this.look()); if (k === 0 && this.handSmile > 0) { const t2 = (this.smileTex ??= this.g.tex(handSmile())); this.g.sprite(t2, mul(m, place(p.x + p.w * 0.6 + dx + sx, p.y + p.h * 0.205 + dy + sy, -0.1, 0.5, 0.56, 100, 50)), { ...this.look(), alpha: this.showNow * this.handSmile }); } });
+    ([['handL', -1], ['handR', 1]] as const).forEach(([n, dir], k) => { const p = this.rig[n], dx = dir * (this.spread - 90), dy = lift[k]; this.warp(p.x + p.w / 2, p.y + p.h / 2, o); const sx = o.x - (p.x + p.w / 2), sy = o.y - (p.y + p.h / 2); this.handMesh[k].deform((u, v, q) => { q.x = p.x + u * p.w + dx + sx; q.y = p.y + v * p.h + dy + sy; }); const l = this.look(); l.alpha *= 1 - this.away[k]; this.g.mesh(this.tex[n], this.handMesh[k], m, l); if (k === 0 && this.handSmile > 0) { const t2 = (this.smileTex ??= this.g.tex(handSmile())); this.g.sprite(t2, mul(m, place(p.x + p.w * 0.6 + dx + sx, p.y + p.h * 0.205 + dy + sy, -0.1, 0.5, 0.56, 100, 50)), { ...l, alpha: l.alpha * this.handSmile }); } });
   }
 }
 
