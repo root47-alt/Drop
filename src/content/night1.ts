@@ -44,7 +44,7 @@ export const night1: NightScript = {
     { say: t('Last week Mommy took one light a hand. Mommy was being SHY.', 'La semana pasada Mami se llevaba una sola luz por mano. Por TIMIDEZ.'), pose: { eyes: 'away', mouth: 'smirk', ant: 'right', wings: 'open' } },
     { say: t("The mouth went on FIRST tonight.~ Even Mommy doesn't know what it'll SAY.", 'Hoy la boca fue lo PRIMERO.~ Ni Mami sabe qué va a DECIR.'), near: 'laugh', pose: { eyes: 'wide', mouth: 'grin', ant: 'twitch', wings: 'calm' } },
     { ask: [
-      { t: t("Didn't you give those back?", '¿No las habías devuelto?'), then: [{ say: t('Mommy DID! And he hung them up again. He wants to PLAY.~', '¡SÍ! Y él las volvió a colgar. Quiere JUGAR.~'), pose: { eyes: 'wide', mouth: 'grin', ant: 'twitch', wings: 'open' } }] },
+      { t: t("Didn't you give those back?", '¿No las habías devuelto?'), then: [{ say: t('Mommy DID! And he hung them up again. He wants to PLAY.~', '¡Mami las DEVOLVIÓ! Y él las volvió a colgar. Quiere JUGAR.~'), pose: { eyes: 'wide', mouth: 'grin', ant: 'twitch', wings: 'open' } }] },
       { t: t('I missed you.', 'Te extrañé.'), do: { att: 1 }, then: [{ say: t('Mommy KNOWS.~ The lamp told her everything.', 'Mami ya lo SABE.~ La lámpara le contó todo.'), pose: { eyes: 'away', mouth: 'smirk', ant: 'up', wings: 'flap' } }] },
     ] },
     { say: t('Mommy knows all your faces now, lampy.~ All FOUR.', 'Mami ya se sabe todas tus caras, lamparita.~ Las CUATRO.'), pose: { body: 'lean', eyes: 'sly', mouth: 'smirk', ant: 'twitch', wings: 'open' } },
@@ -135,7 +135,7 @@ export const night1: NightScript = {
       { say: t('Nobody asked, but Mommy does NOT have it.~', 'Nadie preguntó, pero Mami NO la tiene.~'), pose: { eyes: 'wide', mouth: 'grin', ant: 'twitch', wings: 'fold' } },
       { say: t("Watch Mommy's MOUTH, sweetie. The rest of her is furniture.", 'Mírale la BOCA a Mami, mi cielo. El resto son muebles.'), pose: { eyes: 'away', mouth: 'smile', ant: 'up', wings: 'flap' } },
       { say: t('One for MOMMY. One for lampy. One for Mommy. TWO for Mommy.', 'Una para MAMI. Una para lamparita. Una para Mami. DOS para Mami.'), pose: { body: 'lean', eyes: 'happy', mouth: 'smirk', ant: 'droop' } },
-      { say: t('What lovely cards.~ NONE of them is giving me a look.', 'Qué cartas tan lindas.~ NINGUNA me está mirando feo.'), pose: { body: 'back', eyes: 'wide', mouth: 'smile', ant: 'flat' } },
+      { say: t('Mommy LOVES you!~ Do not look at her antennae.', '¡Mami te QUIERE!~ No le mires las antenas.'), pose: { body: 'back', eyes: 'wide', mouth: 'smile', ant: 'flat' } },
     ],
     last: [
       { say: t("This is Mommy's poker face. It takes TWO cards.", 'Esta es la cara de póker de Mami. Necesita DOS cartas.'), pose: { eyes: 'happy', ant: 'up', wings: 'open' } },

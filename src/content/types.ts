@@ -12,15 +12,18 @@ import type { Part } from '../game/talk.ts';
 export type { T };
 
 /** Body language. The puppet knows these names. Leave a field out to keep what it was. */
-export type Eyes = 'calm' | 'happy' | 'wide' | 'sly' | 'sad' | 'closed' | 'away' | 'cross';
+/** 'fluster' = caught, squeezed shut, with the scribbled blush. Rare: only when she is really thrown. */
+export type Eyes = 'calm' | 'happy' | 'wide' | 'sly' | 'sad' | 'closed' | 'away' | 'cross' | 'fluster';
 export type MouthShape = 'smile' | 'grin' | 'smirk' | 'open' | 'laugh' | 'pout' | 'flat' | 'wobble' | 'kiss' | 'hey' | 'none';
 export type Ant = 'calm' | 'up' | 'flat' | 'droop' | 'left' | 'right' | 'twitch';
 export type Wings = 'calm' | 'open' | 'fold' | 'flap' | 'droop';
 export type Body = 'sit' | 'lean' | 'back' | 'low' | 'flop' | 'turn' | 'gone';
-export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wings; body?: Body }
+export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wings; body?: Body; /** 0 to 1. Fades by itself. */ blush?: number }
 
 export type Fx =
   | 'tap' | 'knock' | 'thud' | 'fall' | 'fridge' | 'flicker' | 'thunder' | 'power-off' | 'power-on' | 'dust' | 'kiss' | 'bulb' | 'plug' | 'sparkle' | 'camera' | 'page' | 'door' | 'window' | 'toast' | 'wind' | 'click'
+  /** Two pats on the head: yours (the picture nods, her hand comes from above) or the lamp's (it swings). */
+  | 'pat' | 'pat-lamp'
   | 'near' | 'far' | 'black' | 'light' | 'dawn' | 'shake' | 'tremble' | 'hum' | 'silence' | 'music';
 
 export type TrickId = 'flashlight' | 'photo' | 'sugar' | 'takeback' | 'sweater' | 'letter';

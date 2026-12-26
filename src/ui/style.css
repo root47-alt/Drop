@@ -24,6 +24,10 @@ b, .loud { font-weight: 400; }
 .speech.on { animation: pop .28s cubic-bezier(.2,1.6,.4,1); }
 @keyframes pop { from { transform: scale(.82) rotate(2deg) } to { transform: none } }
 .speech .loud { color: var(--pink); font-size: 1.16em; letter-spacing: .02em; -webkit-text-stroke: 1.5px var(--pink); }
+/* Up to the ~ she sings: the letters sway one after the other, and the sign itself is a flourish. */
+.speech .sung .c.in { animation: sung .62s calc(var(--i) * -.09s) infinite alternate ease-in-out; }
+@keyframes sung { from { translate: 0 .055em; rotate: -3.5deg } to { translate: 0 -.075em; rotate: 3.5deg } }
+.speech .til { color: var(--pink); font-size: 1.5em; line-height: .5; margin: 0 .04em 0 .08em; -webkit-text-stroke: 3px var(--pink); }
 .writing { left: 58px; top: 452px; width: 560px; min-height: 120px; padding: 18px 24px; font-family: var(--hand); font-size: 54px; line-height: 1.02; color: #f3f8dc; text-shadow: 0 0 4px #07050b, 0 0 10px #07050b, 0 3px 0 #07050b, 0 0 26px rgba(223,229,200,.55); transform: rotate(-2deg); }
 .writing .c { filter: blur(3px); transform: none; } .writing .c.in { filter: none; transition: opacity .22s, filter .22s; }
 .writing.center { left: 480px; top: 850px; width: 960px; text-align: center; transform: rotate(-1deg); }
@@ -74,7 +78,7 @@ b, .loud { font-weight: 400; }
 .corner { position: absolute; width: 104px; height: 104px; background-size: 100% 100%; opacity: .72; } .corner:hover { opacity: 1; } .corner.menu { left: 22px; top: 20px; } .corner.skip { right: 22px; top: 20px; } .corner i { position: absolute; inset: 30px; background: var(--cream); }
 .corner.menu i { clip-path: polygon(0 0,100% 0,100% 18%,0 18%,0 41%,100% 41%,100% 59%,0 59%,0 82%,100% 82%,100% 100%,0 100%,0 0); } .corner.skip i { clip-path: polygon(0 0,50% 50%,50% 0,100% 50%,50% 100%,50% 50%,0 100%); }
 .keys { position: absolute; right: 40px; bottom: 300px; font-size: 30px; opacity: .8; } [data-input="touch"] .mouseonly { display: none; }
-@media (prefers-reduced-motion: reduce) { .choice, .speech.on, .paper.on { animation-duration: .01s; } }
+@media (prefers-reduced-motion: reduce) { .choice, .speech.on, .paper.on { animation-duration: .01s; } .speech .sung .c.in { animation: none; } }
 .notes .head { display: flex; align-items: center; gap: 6px; } .notes .head .mask { width: 46px; height: 46px; background-size: contain; background-repeat: no-repeat; background-position: center; flex: none; }
 .notes .row.gone { opacity: .22; } .feed small { font-size: 28px; opacity: .75; margin-left: 12px; } .stakebox.hot { color: var(--pink); }
 .tip { position: absolute; right: 30px; bottom: 172px; width: 520px; padding: 30px 40px 34px; color: #17101f; background-size: 100% 100%; font-size: 34px; line-height: 1.14; z-index: 3; } .tip b { display: block; font-family: var(--num); font-size: 42px; margin-bottom: 6px; }

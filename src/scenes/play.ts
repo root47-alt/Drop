@@ -1,6 +1,8 @@
 import type { Bark, Beat, Effects, EndingId, Fx, Pose } from '../content/types.ts';
 import { outCubic, inOutQuad } from '../engine/ease.ts';
+import type { T } from '../engine/i18n.ts';
 import { vibrate } from '../engine/input.ts';
+import { TILDE } from '../engine/words.ts';
 import type { Game } from '../game.ts';
 import { apply, holds, lights } from '../game/run.ts';
 import { habit } from '../content/habits.ts';
@@ -12,9 +14,9 @@ import { S } from '../ui/strings.ts';
 /** Plays what the writers wrote: lines, poses, sounds, choices. Returns an ending when a choice leads to one. */
 export interface PlayOpt { /** What { fx: 'camera' } does here. On nights 3 and 7 the player draws her mouth. */ camera?: () => Promise<void>; /** A choice with { id: 'name' } opens the letters. */ name?: () => Promise<string>; /** Night music, for { fx: 'music' }. */ music?: () => void }
 
-const HUM: Record<string, string> = { happy: 'happy', sly: 'sly', wide: 'gasp', sad: 'sad', closed: 'sleepy', away: 'hmm', cross: 'sulk', calm: 'curious' };
-/** The hum she makes with a line. She cannot speak, so this is her voice. */
-export function humFor(g: Game, p?: Pose, loud = 1): void { const L = g.world.lumi; const m = p?.mouth === 'laugh' ? 'giggle' : p?.mouth === 'grin' && p.eyes !== 'sly' ? 'proud' : HUM[p?.eyes ?? L.lastPose.eyes ?? 'calm'] ?? 'happy'; g.snd.hum(m, { vol: loud }); }
+const HUM: Record<string, string> = { happy: 'happy', sly: 'sly', wide: 'gasp', sad: 'sad', closed: 'sleepy', away: 'hmm', cross: 'sulk', calm: 'curious', fluster: 'hiccup' };
+/** The hum she makes with a line. She cannot speak, so this is her voice. A line with a ~ is sung. */
+export function humFor(g: Game, p?: Pose, loud = 1, say?: T): void { const L = g.world.lumi; const m = say && TILDE.test(g.tr(say)) ? 'coo' : p?.mouth === 'laugh' ? 'giggle' : p?.mouth === 'grin' && p.eyes !== 'sly' ? 'proud' : HUM[p?.eyes ?? L.lastPose.eyes ?? 'calm'] ?? 'happy'; g.snd.hum(m, { vol: loud }); }
 
 /** Poses that move her in or out of the room also move the darkness. */
 export async function pose(g: Game, p: Pose, ms = 0): Promise<void> {
@@ -55,6 +57,8 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'light': if (g.run?.night === 5 && !g.run.endless && !w.showBulbs) { s.sfx('match'); s.ambience('candle'); w.candle = 1; } await lift(g); return;
     case 'dawn': w.dawn = 1; if (g.run?.night !== 3) s.ambience('dawn'); await g.wait(500); return;
     case 'shake': w.shake(1); return;
+    case 'pat': w.reachOver(true); await g.wait(330); for (const rate of [1, 1.07]) { w.nod(); s.sfx('pat', { rate }); await g.wait(400); } w.reachOver(false); await g.wait(200); return;
+    case 'pat-lamp': for (const k of [0.8, -0.7]) { w.bulbs[0].swing.kick(k); s.sfx('pat', { rate: 1.35, vol: 0.7, pan: -0.25 }); s.sfx('bulb_squeak', { vol: 0.25 }); if (w.bulbs[0].on) w.bulbs[0].flick = 0.16; await g.wait(320); } await g.wait(200); return;
     case 'tremble': for (const id of w.you) w.cards.get(id)!.shake = 1.5; vibrate(60); return; // Your hand, not hers.
     case 'hum': s.hum(w.lit < 0.35 ? 'sing_dark' : 'sing'); await g.wait(500); return;
     case 'silence': s.music(null, undefined, 0.25); w.lumi.still = true; await g.wait(300); w.lumi.still = false; return;
@@ -73,7 +77,7 @@ export async function play(g: Game, beats: readonly Beat[] | null | undefined, o
   const ui = g.ui, w = g.world; if (!beats) return null; const you = g.data.name ? { name: g.data.name } : undefined, soft = you && { name: you.name.toLowerCase() }; // she writes your name small, she says it with a capital
   for (let i = 0; i < beats.length; i++) {
     const b = beats[i];
-    if ('say' in b) { if (b.pose) void pose(g, b.pose); if (b.near) closeUp(g, b.near); humFor(g, b.pose); await ui.line('speech', b.say, you); if (b.near) closeUp(g, null); }
+    if ('say' in b) { if (b.pose) void pose(g, b.pose); if (b.near) closeUp(g, b.near); humFor(g, b.pose, 1, b.say); await ui.line('speech', b.say, you); if (b.near) closeUp(g, null); }
     else if ('write' in b) { const own = b.write.en === '{habit}' && g.run ? habit(g.run) : b.write; if (b.pose) void pose(g, b.pose); g.snd.sfx(w.candle || w.lit < 0.4 ? 'scratch' : 'pencil', { vol: 0.5 }); const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { ui.put('writing', own, soft); await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.line('writing', own, soft); }
     else if ('paper' in b) { g.snd.sfx('page', { vol: 0.6 }); await ui.line('paper', b.paper); }
     else if ('tell' in b) await ui.line('tell', b.tell);
@@ -96,6 +100,6 @@ export function bark(g: Game, b: Bark | null, hold = 0): void {
   if (!b) return; if (b.fx) { const f = b.fx; if (b.late) void g.dir.wait(b.late).then(() => fx(g, f)); else void fx(g, f); }
   // With cards in her hands she cannot turn her back: they would lie on it. She ducks instead, and comes up again.
   const L = g.world.lumi; if (b.pose?.body === 'turn') { void pose(g, { ...b.pose, body: 'low' }); void g.dir.wait((hold || 2.2) * 1000 + 200).then(() => { if (L.body === 'low') void pose(g, { body: 'sit' }); }); } else if (b.pose) void pose(g, b.pose);
-  if (b.say) { humFor(g, b.pose, 0.8); g.ui.put('speech', b.say); g.ui.fadeAfter('speech', hold || 2.2); } else if (b.write) { g.snd.sfx('scratch', { vol: 0.4 }); g.ui.put('writing', b.write); g.ui.fadeAfter('writing', hold || 2.6); }
+  if (b.say) { humFor(g, b.pose, 0.8, b.say); g.ui.put('speech', b.say); g.ui.fadeAfter('speech', hold || 2.2); } else if (b.write) { g.snd.sfx('scratch', { vol: 0.4 }); g.ui.put('writing', b.write); g.ui.fadeAfter('writing', hold || 2.6); }
 }
 export const lit = (g: Game): number => (g.run ? lights(g.run) : 1);
