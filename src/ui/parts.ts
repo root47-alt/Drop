@@ -5,6 +5,7 @@ import type { Game } from '../game.ts';
 import { Nav } from './nav.ts';
 import { CREAM, INK, PINK, area, at, dice, doodle, drift, line, paper, peg, poly, scribble, edges, solid, spot, svg, swash, tape, uri, wob, type Doodle, type Sheet } from './scrawl.ts';
 import type { P2, P3 } from '../art/brush.ts';
+import { snug } from './loud.ts';
 import { S } from './strings.ts';
 import { M } from './strings_menu.ts';
 
@@ -33,7 +34,8 @@ export function keyed(text: T): HTMLElement {
 export function print(body: HTMLElement, w: number, hh: number, o: { seed?: number; cap?: string; pad?: number; foot?: number; cls?: string; fill?: string } = {}): HTMLElement {
   const s = o.seed ?? 1, p = o.pad ?? 20, f = o.foot ?? 78, W = w + p * 2 + 32, H = hh + p + f + 32; const edge: P2[] = []; const run = (a: P2, b: P2, q: number): void => { for (let i = 0; i < 6; i++) { const t = i / 6; edge.push([a[0] + (b[0] - a[0]) * t + drift(t * 3 + q, s) * 2.6, a[1] + (b[1] - a[1]) * t + drift(t * 3 + q, s + 4) * 2.6]); } }; run([3, 3], [w - 3, 2], 1); run([w - 3, 2], [w - 2, hh - 3], 5); run([w - 2, hh - 3], [2, hh - 2], 9); run([2, hh - 2], [3, 3], 13);
   body.style.cssText += `;position:absolute;left:0;top:0;width:${w}px;height:${hh}px;clip-path:polygon(${edge.map((q) => `${q[0].toFixed(1)}px ${q[1].toFixed(1)}px`).join(',')})`;
-  return h(`div.tm-print${o.cls ? '.' + o.cls : ''}`, { style: `width:${W}px;height:${H}px` }, h('span.sheet1', { html: svg(W, H, paper(W, H, { seed: s, fill: o.fill ?? '#fffaf0', drop: 9, line: 4.5, bow: 0.5 })) }), h('span.shot', { style: `left:${p + 16}px;top:${p + 16}px` }, body, h('span.rim', { html: svg(w, hh, edges([[3, 3], [w - 3, 2], [w - 2, hh - 3], [2, hh - 2]], Math.max(4.5, Math.min(8, w / 90)), s, 4)) })), o.cap !== undefined ? h(`span.cap${weigh(o.cap) > 21 ? '.long' : ''}`, { style: `height:${f}px` }, o.cap) : null);
+  const cap = o.cap === undefined ? null : h(`span.cap${weigh(o.cap) > 21 ? '.long' : ''}`, { style: `height:${f}px` }, o.cap); if (cap?.classList.contains('long')) requestAnimationFrame(() => { if (cap.isConnected) snug(cap, f - 8); });
+  return h(`div.tm-print${o.cls ? '.' + o.cls : ''}`, { style: `width:${W}px;height:${H}px` }, h('span.sheet1', { html: svg(W, H, paper(W, H, { seed: s, fill: o.fill ?? '#fffaf0', drop: 9, line: 4.5, bow: 0.5 })) }), h('span.shot', { style: `left:${p + 16}px;top:${p + 16}px` }, body, h('span.rim', { html: svg(w, hh, edges([[3, 3], [w - 3, 2], [w - 2, hh - 3], [2, hh - 2]], Math.max(4.5, Math.min(8, w / 90)), s, 4)) })), cap);
 }
 /** Cut out of a magazine with bad scissors: a pale edge, an ink line, a shadow. */
 export function cutout(body: HTMLElement, w: number, hh: number, seed = 1, fill = '#fffaf0'): HTMLElement {
@@ -69,15 +71,16 @@ export function round(nav: Nav | null, l: readonly HTMLElement[], k: string): bo
 export function ask(g: Game, text: string, yes: string, no: string, o: { danger?: boolean; sub?: string } = {}): Promise<boolean> {
   return new Promise((r) => {
     let v = false; const w = win(g, { w: 980, h: 470, rot: 1.4, cls: 'tm-ask', sheet: { seed: 9, torn: 'b', drop: 16 }, dim: 0.5, first: (p) => p.querySelector<HTMLElement>('.stay'), onClose: () => r(v) }); const stay = btn(no, () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 5, go: 'stay', cls: 'big.stay', ...(o.danger ? { fill: PINK, edge: INK } : {}) });
-    w.page.append(h('p.q', null, text), o.sub ? h('p.s', null, o.sub) : '', h('div.row', null, btn(yes, () => { v = true; g.snd.sfx('ui_ok'); w.close(); }, { seed: 8, ...(o.danger ? {} : { fill: PINK, edge: INK }), danger: o.danger, go: o.danger ? undefined : 'yes', cls: 'big' }), stay)); g.snd.sfx('page', { vol: 0.7 });
+    const row = h('div.row', null, btn(yes, () => { v = true; g.snd.sfx('ui_ok'); w.close(); }, { seed: 8, ...(o.danger ? {} : { fill: PINK, edge: INK }), danger: o.danger, go: o.danger ? undefined : 'yes', cls: 'big' }), stay); w.page.append(h('p.q', null, text), o.sub ? h('p.s', null, o.sub) : '', row); g.snd.sfx('page', { vol: 0.7 });
+    const two = [...row.children] as HTMLElement[]; for (let s = 60; s > 42 && two[0]!.offsetWidth + two[1]!.offsetWidth > 860;) { s--; for (const b of two) b.style.fontSize = `${s}px`; } // both have to stay on the paper
   });
 }
 
 // ---------------------------------------------------------------- the controls of the options page
 /** A lamp switch. In a `panel` several of them stand side by side with the word below. */
 export function flip(on: () => boolean, set: (v: boolean) => void, label: string, g: Game, seed = 1, panel = false): HTMLElement {
-  const face = h('span.sw'); const draw = (): void => { const v = on(); face.innerHTML = svg(154, 104, switchArt(v, seed)); e.classList.toggle('yes', v); e.setAttribute('aria-pressed', String(v)); state.textContent = g.tr(v ? M.on : M.off); }; const state = h('em');
-  const e = h(`button.tm-flip${panel ? '.panel' : ''}`, { onclick: () => { set(!on()); g.snd.sfx(on() ? 'bulb_on' : 'bulb_off', { vol: 0.5 }); draw(); face.animate([{ transform: 'scale(1.18) rotate(-4deg)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,1.7,.4,1)' }); }, ...(panel ? {} : { 'data-lr': '' }) }, h('span.lb', null, label), face, state) as HTMLElement; e.addEventListener('lr', (ev) => { if (((ev as CustomEvent<number>).detail > 0) !== on()) e.click(); }); draw(); return e;
+  const face = h('span.sw'), lb = h('span.lb', null, ...(panel && spaceless(getLang()) ? words(label, getLang()).map((w) => h('span', { style: 'white-space:nowrap' }, w.s)) : [label])) as HTMLElement; /* フルスクリーン stays in one piece */ const draw = (): void => { const v = on(); face.innerHTML = svg(154, 104, switchArt(v, seed)); e.classList.toggle('yes', v); e.setAttribute('aria-pressed', String(v)); state.textContent = g.tr(v ? M.on : M.off); }; const state = h('em');
+  const e = h(`button.tm-flip${panel ? '.panel' : ''}`, { onclick: () => { set(!on()); g.snd.sfx(on() ? 'bulb_on' : 'bulb_off', { vol: 0.5 }); draw(); face.animate([{ transform: 'scale(1.18) rotate(-4deg)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,1.7,.4,1)' }); }, ...(panel ? {} : { 'data-lr': '' }) }, lb, face, state) as HTMLElement; if (panel) requestAnimationFrame(() => { if (lb.isConnected) snug(lb, 120, 214); }); e.addEventListener('lr', (ev) => { if (((ev as CustomEvent<number>).detail > 0) !== on()) e.click(); }); draw(); return e;
 }
 /** A small lamp whose cap is at (x, 0). */
 function lampArt(x: number, on: boolean, s: number): string {

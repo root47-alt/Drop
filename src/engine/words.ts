@@ -4,7 +4,7 @@ export interface Word { s: string; loud: boolean; space: boolean }
 /** Chinese and Japanese are written without spaces and say more with every sign, so they are typed more slowly. */
 export const spaceless = (l: Lang): boolean => l === 'zh' || l === 'ja';
 
-const CLOSE = /^[、。，．・·：；！？!?,.:;…‥—–ー〜～」』）】〉》〕｝)\]”’%％々ゝゞぁぃぅぇぉっゃゅょァィゥェォッャュョ]/, OPEN = /[「『（【〈《〔｛(\[“‘@#$]$/, KANA = /^[\p{sc=Hiragana}ー]+$/u;
+const CLOSE = /^[、。，．・·：；！？!?,.:;…‥—–ー〜～」』）】〉》〕｝)\]”’%％々ゝゞぁぃぅぇぉっゃゅょァィゥェォッャュョ]/, OPEN = /[「『（【〈《〔｛(\[“‘@#$]$/, KANA = /^[\p{sc=Hiragana}ー]+$/u, STOP = /[、。，．・：；！？!?,.:;…‥—–」』）】〉》〕｝)\]”’]$/;
 const loudly = (w: string): boolean => { const b = w.replace(/[^\p{L}\p{N}]/gu, ''); return b.length > 1 && b === b.toUpperCase() && b !== b.toLowerCase() && /\p{L}{2}/u.test(b); };
 
 const cutters: Partial<Record<Lang, Intl.Segmenter>> = {};
@@ -16,7 +16,7 @@ export function words(text: string, lang: Lang): Word[] {
   text.replaceAll(QUIET, '').split('*').forEach((run, i) => {
     const loud = i % 2 === 1; for (const { segment: s } of seg.segment(run)) {
       const p = out[out.length - 1]; if (/^\s+$/.test(s)) { if (p && !p.space) out.push({ s: ' ', loud: false, space: true }); continue; }
-      const stay = p && !p.space && (CLOSE.test(s) || OPEN.test(p.s) || (/[\d:.]$/.test(p.s) && /^[\d:.]/.test(s)) || (lang === 'ja' && p.loud === loud && KANA.test(s) && !CLOSE.test(p.s.slice(-1)) && p.s.length + s.length < 10)); if (stay) { if (/^[「『（【〈《〔｛(\[“‘@#$]+$/.test(p.s)) p.loud = loud; p.s += s; } else out.push({ s, loud, space: false });
+      const stay = p && !p.space && (CLOSE.test(s) || OPEN.test(p.s) || (/[\d:.〜～]$/.test(p.s) && /^[\d:.]/.test(s)) || (p.loud === loud && ((/\d$/.test(p.s) && /^\p{L}/u.test(s)) || (/第$/.test(p.s) && /^\d/.test(s)) /* 第3夜, 1回: a number keeps what it counts */ || (lang === 'ja' && KANA.test(s) && !STOP.test(p.s) && p.s.length + s.length < 10)))); if (stay) { if (/^[「『（【〈《〔｛(\[“‘@#$]+$/.test(p.s)) p.loud = loud; p.s += s; } else out.push({ s, loud, space: false });
     }
   }); for (const w of out) w.s = w.s.replaceAll(STAR, '*'); return out;
 }
