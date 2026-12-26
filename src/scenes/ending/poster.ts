@@ -41,7 +41,7 @@ function sheetOf(g: Game, e: Ending, fresh: boolean): HTMLElement {
 }
 
 /** Shows the picture of an ending, then the wall with all of them. Resolves with the button that was pressed. */
-export async function hang(g: Game, e: Ending, o: { fresh?: boolean; ways?: Way[]; wall?: boolean } = {}): Promise<string> {
+export async function hang(g: Game, e: Ending, o: { fresh?: boolean; ways?: Way[]; wall?: boolean; /** Out of the album: Esc and "back" lead there. */ again?: boolean } = {}): Promise<string> {
   const fresh = !!o.fresh, ways = o.ways ?? [{ id: 'on', t: E.cont, go: true, dark: true }], w = g.world; g.ui.hush(); g.spot = ''; w.look(-600, ways.length > 1 ? 40 : -26, ways.length > 1 ? 1.03 : 1); /* with three buttons she peeks over the top one */ w.lumi.gaze = { x: -0.9, y: 0.1 };
   const wash = art('div.en-wash', svg(1650, 1290, swipe(1650, 1290, 4))); const P = sheetOf(g, e, fresh), roll = h('div.en-roll', { style: { backgroundImage: back(PW + 40, 92, sheet(PW + 40, 92, { seed: 9, line: 5, drop: 12, flecks: 0 }) + line([[30, 62, 2], [PW / 2, 66, 9], [PW, 60, 2]] as P3[], '#dcc9b0', 3)) } });
   const side = h('div.en-side'), root = h('div.en-wall', null, wash, P, roll, side); let res!: (id: string) => void; const pressed = new Promise<string>((r) => { res = r; }); let made: Promise<Blob | null> | null = null, busy = false;
@@ -56,7 +56,7 @@ export async function hang(g: Game, e: Ending, o: { fresh?: boolean; ways?: Way[
   on('.en-no', { transform: 'translate(-90px, -60px) rotate(-22deg)', opacity: '0' }); g.snd.sfx('card_place'); await g.wait(110); on('.en-pin', { transform: 'translateY(-70px) scale(1.8)', opacity: '0' }, 200); g.snd.sfx('press'); await g.wait(200); on('.en-name', { transform: 'translate(-60px, 10px) rotate(-7deg) scale(1.25)', opacity: '0' }); w.shake(0.12); await g.wait(260); on('.en-closer', { transform: 'translateY(20px)', opacity: '0' }, 300); on('.en-logo', { transform: 'scale(.6)', opacity: '0' }, 300); await g.wait(fresh ? 420 : 200);
   g.unlock('end.' + e.id); if (fresh) { on('.en-new', { transform: 'rotate(24deg) scale(2.6)', opacity: '0' }, 190); await g.wait(110); g.snd.sfx('stamp'); w.shake(0.3); await g.wait(220); }
   on('.en-side > *', { transform: 'translateX(420px)' }, 320); g.dir.hold(); hurry(); P.append(sitter()); if (!g.robot) made = compose(g, e).catch(() => null);
-  const nav = new Nav(g, root, { first: () => btns[0] }); g.spot = 'poster'; const id = await pressed; g.spot = ''; w.lumi.gaze = null;
+  const nav = new Nav(g, root, { first: () => btns[0], ...(o.again ? { back: () => res('on'), key: (k) => k === 'menu' && (res('on'), true) } : {}) }); g.spot = 'poster'; const id = await pressed; g.spot = ''; w.lumi.gaze = null;
   if (o.wall !== false && id === 'on') { nav.end(); side.remove(); await gallery(g, root, P, e); } else { nav.end(); await g.dir.tween(260, (k) => { root.style.opacity = String(1 - k); P.style.transform = `translateY(${k * 90}px) rotate(${-1.7 - 5 * k}deg)`; }, inOutQuad); }
   root.remove(); w.look(0, 0, 1); return id;
 }
@@ -72,7 +72,7 @@ export function nextHint(d: Pick<SaveData, 'endings' | 'n'>): Ending | null {
 const CW = 236, CH = 158; const slot = (i: number): { x: number; y: number; r: number } => { const k = i % 7, row = Math.floor(i / 7); return { x: 74 + k * 256, y: 250 + row * 262 + Math.sin((k / 6) * Math.PI) * 24, r: [-3, 2, -1.5, 3, -2.5, 1.5, -3.5][(k + row * 3) % 7] }; };
 /** A small print on the line. Missing ones are a pencil frame with a number. */
 function print(e: Ending, has: boolean): HTMLElement {
-  const box = h(`${has ? 'button' : 'div'}.en-print${has ? '' : '.none'}`), s = slot(e.n - 1); box.style.left = `${s.x}px`; box.style.top = `${s.y}px`; box.style.setProperty('--r', `${s.r}deg`);
+  const box = h(`${has ? 'button' : 'div'}.en-print${has ? '' : '.en-none'}`), s = slot(e.n - 1); box.style.left = `${s.x}px`; box.style.top = `${s.y}px`; box.style.setProperty('--r', `${s.r}deg`);
   if (has) box.append(art('i.bg', svg(CW, CH, sheet(CW, CH, { seed: e.n, line: 4, drop: 8, flecks: 0 }))), h('img', { src: picture(e.id), alt: '', draggable: false }), art('i.bg', svg(CW, CH, group(frame(CW - 32, CH - 34, e.n, 4), 15, 13)))); else box.append(art('i.bg', svg(CW, CH, outline([[14, 13], [CW - 14, 11], [CW - 13, CH - 14], [13, CH - 12]], 3.4, LILAC, e.n, false) + group(scribble(CW - 60, CH - 60, '#5d4a86', { seed: e.n, width: 3 }), 30, 30))), h('b', null, String(e.n)));
   box.append(art('i.en-peg', svg(60, 120, peg(e.n)))); return box;
 }

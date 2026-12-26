@@ -13,7 +13,7 @@ import { Nav } from '../ui/nav.ts';
 import { btn, doodlePic, lettering, paint, print, win } from '../ui/parts.ts';
 import { BLUSH, CREAM, INK, PINK, WARM, at, dice, doodle, edges, hatch, line, paper, peg, poly, scribble, spot, svg, swash, tape, wob, type Doodle, type Sheet } from '../ui/scrawl.ts';
 import { M } from '../ui/strings_menu.ts';
-import { ending } from './ending.ts';
+import { rerun } from './ending.ts';
 import { photo } from './photo.ts';
 import { title } from './title.ts';
 import { week } from './week.ts';
@@ -82,7 +82,7 @@ function bigEnding(p: Page, e: Ending): void {
 /** Shows an ending again, with a cross in the corner to leave early. The week on the table is put aside first: an ending clears the table, and the title puts it back (see `title`). */
 function replay(g: Game, id: EndingId): void {
   save('aside', { run: g.data.run }); const veil = h('div.tm-noMenu', null, h('button.tm-leave', { html: svg(116, 108, spot(60, 57, 48, PINK, 3) + spot(56, 52, 45, INK, 4) + `<g transform="translate(30 26) scale(.52)">${doodle('cross', CREAM, 13, 2)}</g>`), 'aria-label': g.tr(M.back), onclick: () => { veil.remove(); g.snd.sfx('page'); last = 'endings'; g.flow((y) => title(y, 'endings')); } })); g.ui.root.append(veil);
-  g.flow(async (x) => { const r: Run = g.data.run ? copy(g.data.run) : newRun(7); r.night = Math.max(1, r.night); g.run = r; const w = x.world; w.setBulbs(r.bulbs, true); w.showBulbs = w.showTable = 1; w.lumi.wear = 5 - r.wings; w.black = false; x.gfx.post.fade = 0; try { await ending(x, id); } finally { veil.remove(); } last = 'endings'; x.flow((y) => title(y, 'endings')); });
+  g.flow(async (x) => { x.gfx.post.fade = 0; try { await rerun(x, id, () => veil.remove()); } finally { veil.remove(); } last = 'endings'; x.flow((y) => title(y, 'endings')); });
 }
 
 // ---------------------------------------------------------------- truths
