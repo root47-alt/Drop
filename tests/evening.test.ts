@@ -18,6 +18,14 @@ describe('the evening', () => {
       expect(after(5, seed, again).acting).toEqual([...LIVE]); expect(after(6, seed, again).acting).toEqual([]);
     }
   });
+  it('@nolights stays right when a house rule or coloured bulbs get in the way of the first hand', () => {
+    for (let seed = 1; seed < 200; seed++) for (const day of [2, 3, 4]) for (const rule of [undefined, ...R.WEEK_RULES]) for (const tint of [undefined, 'rose', 'mint', 'violet'] as const) {
+      const r = R.newRun(seed); r.night = day; const said = R.train(r); R.topUp(r, day + 1); if (tint) { R.putOut(r, 0); R.addBulb(r, tint); } R.nextNight(r); R.startNight(r); if (rule) R.addRule(r, rule);
+      r.hand = bright(day + 1); const gone = [...R.hiddenBy(r), ...R.calmedBy(r)], { acting, hidden } = R.prepareHand(r, false).cfg; for (const p of gone) expect(acting).not.toContain(p); expect(LIVE.some((p) => !acting.includes(p) && !hidden.includes(p))).toBe(true);
+      if (!gone.includes(said) && R.glare(r) > 3) expect(acting, `day ${day} seed ${seed} ${rule} ${tint}`).toContain(said);
+    }
+  });
+  it('a coloured bulb keeps its promise on the night when every part of her acts', () => { const r = R.newRun(3); r.night = 5; R.topUp(r, 6); R.putOut(r, 0); R.addBulb(r, 'rose'); R.nextNight(r); R.startNight(r); expect(R.prepareHand(r, false).cfg.acting).toEqual(['antennae', 'wings']); });
   it('trains every part now and then', () => { const seen = new Set<Part>(); for (let s = 1; s < 60; s++) seen.add(after(2, s).said); expect(seen.size).toBe(LIVE.length); });
   it('counts a bulb you add on top of what the coming night gives you', () => {
     for (let day = 1; day <= 6; day++) { const r = R.newRun(day); r.night = day; R.startNight(r); R.loseLights(r, 2); R.topUp(r, day + 1); const base = R.lights(r); expect(base).toBeGreaterThanOrEqual(R.MIN_LIGHTS[day + 1]); R.apply(r, { light: 1 }); R.nextNight(r); R.startNight(r); expect(R.lights(r)).toBe(Math.min(R.SOCKETS, base + 1)); }

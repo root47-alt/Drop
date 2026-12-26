@@ -29,7 +29,7 @@ export class Plans {
     live.do(() => { b.querySelector('.t')!.textContent = tr(p.title); b.querySelector('.y')!.textContent = tr(p.why); b.querySelector('.warn')!.textContent = p.warn ? tr(p.warn) : ''; this.gains(); const go = b.querySelector<HTMLElement>('.go')!; go.firstElementChild!.textContent = tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more); });
   }
   private gains(): void { for (const p of this.plans) { const e = this.papers.get(p.id)?.querySelector('.e'); if (e) { const n = p.note?.(); e.replaceChildren(...(p.mark ? [h('i', { html: p.mark() })] : []), tr(p.gain()), ...(n ? [h('small', null, tr(n))] : [])); } } }
-  private tap(p: Plan, now: number): void { if (this.chosen) return; if (this.armed !== p.id) { this.arm(p.id); this.at = now; return; } if (now - this.at < NERVOUS && !this.g.ui.fast) return; this.chosen = p.id; this.g.snd.sfx('stamp'); }
+  private tap(p: Plan, now: number): void { if (this.chosen) return; if (this.armed !== p.id) { this.arm(p.id); this.at = now; return; } if (now - this.at < NERVOUS && !this.g.ui.fast) { this.at = now; return; } this.chosen = p.id; this.g.snd.sfx('stamp'); }
   /** One paper is in your hand, the others step back. */
   arm(id: string): void { this.armed = id; this.time = 0; if (id) this.g.snd.sfx('page'); for (const [k, b] of this.papers) { const on = k === id; b.classList.toggle('armed', on); b.classList.toggle('dim', !!id && !on); b.toggleAttribute('data-go', !id || on); if (!id || on) b.dataset.go = k; if (on) { const s = b.querySelector<HTMLElement>('.go span')!; s.textContent = tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more); skin(b.querySelector<HTMLElement>('.go')!, (w, hh) => GO(w, hh)); } } }
   get holding(): boolean { return !!this.armed; }

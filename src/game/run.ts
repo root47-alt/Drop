@@ -110,6 +110,8 @@ export function tryAgain(from: Run, lost: Run): Run {
 }
 /** Who acts in the first bright hand: the part she trained today, then others by chance. @nolights is always right about this. */
 function rehearsedToday(r: Run, want: number): Part[] { const a = want ? [r.practised, ...roll(r, (g) => g.sample(LIVE.filter((p) => p !== r.practised), want - 1))] : []; return LIVE.filter((p) => a.includes(p) && !hiddenBy(r).includes(p)); }
+/** A house rule or a coloured bulb gets in the way of the first hand: what she trained stays if it can be seen, the others are cut or filled up. */
+function recast(r: Run, open: readonly Part[], want: number): Part[] { const a = [...new Set([r.practised, ...r.acting, ...roll(r, (g) => g.shuffle([...LIVE]))])].filter((p) => open.includes(p)).slice(0, want); return LIVE.filter((p) => a.includes(p)); }
 export const hiddenBy = (r: Run): Part[] => [...(r.rules.includes('mask') ? ['eyes'] : []), ...(r.rules.includes('hat') ? ['antennae'] : []), ...(r.rules.includes('blanket') ? ['wings'] : [])] as Part[];
 /** Coloured bulbs that burn now: these parts cannot act during the next hand. */
 export const calmedBy = (r: Run): Part[] => r.bulbs.filter((b) => b.on && TINT_OF[b.kind]).map((b) => TINT_OF[b.kind]!);
@@ -120,9 +122,10 @@ export function prepareHand(r: Run, double: boolean): Ready {
   const plan = planOf(r), hidden = hiddenBy(r), calm = plan.special ? [] : calmedBy(r); let change: Change | null = null;
   const open = LIVE.filter((p) => !hidden.includes(p) && !calm.includes(p)); // An open book speaks with three voices, so one more of them has to lie.
   const want = Math.min(open.length, plan.act ?? Math.min(2, actingFor(glare(r), hidden) + (r.rules.includes('open') ? 1 : 0)));
-  if (plan.act !== undefined) { r.acting = plan.act >= 3 ? [...LIVE] : []; if (r.hand > 0) change = plan.act ? 'more' : 'less'; }
+  if (plan.act !== undefined) { r.acting = plan.act >= 3 ? open : []; if (r.hand > 0) change = plan.act ? 'more' : 'less'; }
   else if (r.hand > 0 && !r.endless && WEEK[r.night][r.hand - 1].special === 'candle') { r.acting = rehearsedToday(r, want).filter((p) => open.includes(p)); if (r.acting.length < want) r.acting = LIVE.filter((p) => r.acting.includes(p) || (open.includes(p) && !r.acting.length)).slice(0, want); change = want ? 'more' : 'same'; }
-  else if (r.hand > 0 || r.acting.length !== want || r.acting.some((p) => !open.includes(p))) { const x = roll(r, (g) => rehearse(r.acting.filter((p) => open.includes(p)), want, g, [...hidden, ...calm])); r.acting = x.acting; if (r.hand > 0) change = x.change; }
+  else if (r.hand === 0 && (r.acting.length !== want || r.acting.some((p) => !open.includes(p)))) r.acting = recast(r, open, want);
+  else if (r.hand > 0) { const x = roll(r, (g) => rehearse(r.acting.filter((p) => open.includes(p)), want, g, [...hidden, ...calm])); r.acting = x.acting; change = x.change; }
   const late = r.endless || r.night >= 4 || r.again; const practice = plan.special === 'practice', none = practice || plan.special === 'candle' || plan.special === 'quiet';
   const cfg: HandCfg = {
     ...defaultHand, pairs: plan.pairs, odd: r.rules.includes('two') ? { you: 1, lumi: 1 } : plan.you ? { you: 1, lumi: 0 } : { you: 0, lumi: 1 },
