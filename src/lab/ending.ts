@@ -1,0 +1,24 @@
+import { ending as find, endings } from '../content/index.ts';
+import type { EndingId } from '../content/types.ts';
+import type { Game } from '../game.ts';
+import { newRun, type Run } from '../game/run.ts';
+import { PRESETS } from '../scenes/draw.ts';
+import { draw, hang } from '../scenes/ending/poster.ts';
+import { finish } from '../scenes/week.ts';
+
+/**
+ * Developer switch: ?ending=moonrise starts an ending with the kind of week that leads to it.
+ * &at=poster | wall | credits | false | news | picture jumps to one screen. &have=5 fills the wall with the first five endings.
+ * &trust=5&noes=2 decides whether KNOCK KNOCK follows MOONRISE. &why=dark is the answer of night 0. &again: she remembers.
+ */
+const NIGHT: Record<EndingId, number> = { goodnight: 0, lightsout: 4, wrapped: 5, window: 4, threadbare: 6, specimen: 4, bzzt: 5, sleep: 5, winner: 7, onemore: 7, stairs: 7, moonrise: 7, knock: 7, oldmaids: 12 };
+export function weekFor(g: Game, id: EndingId): Run {
+  const q = g.q, r = newRun(Number(q.get('seed') ?? 7), q.has('again')); r.night = NIGHT[id]; r.trust = Number(q.get('trust') ?? 0); r.noes = Number(q.get('noes') ?? 0); r.why = (q.get('why') ?? 'dark') as Run['why']; r.flags['met'] = true; r.mouth3 = PRESETS[1]; r.mouth7 = PRESETS[4]; if (id === 'oldmaids') r.endless = true;
+  const n = { lightsout: 0, moonrise: 0, stairs: 0, knock: 0, oldmaids: 0, winner: 6, onemore: 4 }[id as 'winner'] ?? 5; while (r.bulbs.length < Math.max(n, 6)) r.bulbs.push({ kind: r.bulbs.length % 4 === 3 ? 'rose' : 'warm', on: true }); r.bulbs.forEach((b, i) => { b.on = i < n; }); r.wings = id === 'threadbare' ? 0 : id === 'stairs' ? 2 : 4; return r;
+}
+export function showEnding(g: Game): void {
+  const id = (find(g.q.get('ending') as EndingId)?.id ?? 'moonrise') as EndingId, e = find(id)!, at = g.q.get('at'); if (g.q.has('have')) g.data.endings = endings.slice(0, Number(g.q.get('have'))).map((x) => x.id); g.run = weekFor(g, id);
+  if (at === 'poster' || at === 'wall') { g.flow(async (x) => { x.world.lumi.pose({ body: 'sit' }); x.world.setBulbs(x.run!.bulbs); const fresh = !x.data.endings.includes(id); if (fresh) x.data.endings.push(id); await hang(x, e, { fresh, wall: true }); }); return; }
+  if (at === 'picture') { void draw(g, e).then((c) => { c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; g.ui.layer.append(c); }); return; }
+  g.flow((x) => finish(x, id).then(() => {}));
+}

@@ -19,5 +19,5 @@ export async function week(g: Game, hand = 0): Promise<void> {
 }
 /** The same night again, with one more light than before. */
 export function retry(g: Game, n: number): void { const old = g.data.nights[n]; const fresh: Run = old ? (JSON.parse(JSON.stringify(old)) as Run) : newRun(7); fresh.retry = Math.min(3, (g.run?.retry ?? 0) + 1); if (g.run) { fresh.asked = [...new Set([...fresh.asked, ...g.run.asked])]; fresh.dared = [...new Set([...fresh.dared, ...g.run.dared])]; } g.run = fresh; g.store(); }
-async function finish(g: Game, e: EndingId): Promise<void> { await ending(g, e); g.flow(title); }
+export async function finish(g: Game, e: EndingId): Promise<void> { await ending(g, e); g.flow(title); }
 async function finishQuiet(g: Game, e: EndingId): Promise<void> { if (!g.data.endings.includes(e)) await ending(g, e); g.flow(title); }

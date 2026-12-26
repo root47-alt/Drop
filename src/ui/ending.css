@@ -1,0 +1,41 @@
+/* Endings, their picture on the wall, the credits and the notices. Everything starts with .en- */
+.en-wall { position: absolute; inset: 0; overflow: hidden; pointer-events: auto; }
+.en-wash { position: absolute; left: -210px; top: -105px; width: 1650px; height: 1290px; opacity: .92; transform: translateX(-2000px) rotate(-2deg); }
+.wait { visibility: hidden; }
+
+/* ---- the poster ---- */
+.en-poster { position: absolute; left: 70px; top: 50px; transform: rotate(-1.7deg); color: #17101f; }
+.en-paper, .en-paper svg { position: absolute; left: 0; top: 0; }
+.en-pic { position: absolute; background: var(--night); } .en-pic img { width: 100%; height: 100%; object-fit: cover; display: block; } .en-pic i { position: absolute; left: 0; top: 0; }
+.en-roll { position: absolute; left: 48px; top: 26px; width: 1370px; height: 92px; background-size: 100% 100%; transform-origin: 50% 50%; }
+.en-name { position: absolute; left: 34px; top: 632px; height: 168px; background-size: 100% 100%; display: flex; align-items: center; justify-content: flex-start; padding: 0 0 12px 56px; transform: rotate(-2.2deg); transform-origin: 0 50%; font-family: var(--title); font-weight: 700; line-height: 1; color: var(--cream); white-space: nowrap; }
+.en-closer { position: absolute; left: 92px; top: 806px; width: 960px; height: 132px; display: flex; align-items: center; font-size: 43px; line-height: 1.12; }
+.en-logo { position: absolute; right: 52px; top: 818px; } .en-logo svg { display: block; }
+.en-no { position: absolute; left: -44px; top: -26px; width: 400px; height: 88px; transform: rotate(-5deg); } .en-no svg { position: absolute; left: 0; top: 0; } .en-no b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--num); font-size: 48px; letter-spacing: .02em; padding-bottom: 4px; }
+.en-pin { position: absolute; right: 26px; top: 4px; width: 64px; height: 64px; }
+.en-new { position: absolute; right: -78px; top: 62px; width: 300px; height: 172px; background-size: 100% 100%; transform: rotate(9deg); display: grid; place-items: center; } .en-new i { position: absolute; left: 0; top: 0; } .en-new b { position: relative; font-family: var(--num); font-size: 78px; line-height: 1; letter-spacing: .05em; color: #d9155a; padding-bottom: 6px; }
+.en-moth { position: absolute; left: 846px; top: -44px; width: 100px; height: 100px; transform: rotate(8deg); animation: en-land .7s backwards cubic-bezier(.2,.9,.3,1); }
+.en-moth i { position: absolute; inset: 0; animation: en-flap 3.4s infinite; } .en-moth .l { clip-path: inset(0 44% 0 0); transform-origin: 50% 50%; } .en-moth .r { clip-path: inset(0 0 0 44%); transform-origin: 50% 50%; }
+@keyframes en-flap { 0%, 64%, 72%, 80%, 100% { transform: none } 68%, 76% { transform: scaleX(.35) } }
+@keyframes en-land { from { transform: translate(420px, -330px) rotate(-60deg) scale(.6); } 60% { transform: translate(-60px, 20px) rotate(30deg) scale(1.1); } }
+
+/* ---- buttons ---- */
+.en-btn { position: relative; min-width: 400px; min-height: 136px; padding: 22px 48px 28px; background-size: 100% 100%; color: #17101f; font-family: var(--num); font-size: 58px; line-height: 1; letter-spacing: .01em; text-align: center; transition: transform .12s; }
+.en-btn.dark { color: var(--cream); font-size: 70px; } .en-btn small { display: block; margin-top: 8px; font-family: var(--body); font-size: 32px; letter-spacing: 0; opacity: .85; }
+.en-btn.sel { transform: translateY(-8px) rotate(-1.6deg) scale(1.05); filter: drop-shadow(0 0 0 var(--pink)) drop-shadow(0 0 14px var(--pink)); } .en-btn:active { transform: scale(.95); }
+.en-side { position: absolute; right: 26px; bottom: 44px; width: 430px; display: flex; flex-direction: column; align-items: stretch; gap: 26px; }
+.en-btn.save { display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 48px; padding: 14px 26px 20px 30px; } .en-btn.save .pic, .en-btn.save .pic svg { width: 76px; height: 76px; display: block; flex: none; }
+
+/* ---- all the pictures ---- */
+.en-gallery, .en-cords, .en-cords svg, .en-arrow, .en-arrow svg { position: absolute; left: 0; top: 0; }
+.en-gallery { width: 1920px; height: 1080px; background: rgba(12,7,25,.62); } .en-arrow { pointer-events: none; }
+.en-print { position: absolute; width: 236px; height: 158px; transform: rotate(var(--r)); transform-origin: 50% -20px; animation: en-hang 4.8s infinite alternate ease-in-out; } .en-print:nth-child(3n) { animation-duration: 6.1s } .en-print:nth-child(4n) { animation-duration: 5.4s; animation-delay: -2s }
+@keyframes en-hang { from { transform: rotate(calc(var(--r) - .9deg)) } to { transform: rotate(calc(var(--r) + .9deg)) } }
+.en-print .bg, .en-print .bg svg { position: absolute; left: 0; top: 0; } .en-print img { position: absolute; left: 17px; top: 15px; width: 202px; height: 122px; object-fit: cover; }
+.en-print b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--num); font-size: 76px; color: var(--cream); text-shadow: 0 4px 0 var(--ink); }
+.en-peg { position: absolute; left: 95px; top: -58px; width: 60px; height: 120px; transform: scale(.72); } .en-peg svg { display: block; }
+.en-print.sel { z-index: 3; animation: none; transform: rotate(0deg) scale(1.14); filter: drop-shadow(0 0 16px var(--pink)); } .en-print.new { animation: en-new .5s cubic-bezier(.2,1.7,.4,1), en-hang 4.8s .5s infinite alternate ease-in-out; } @keyframes en-new { from { transform: rotate(-14deg) scale(1.2) } }
+.en-count { position: absolute; left: 84px; top: 26px; display: flex; align-items: baseline; gap: 34px; } .en-count b { font-family: var(--num); font-size: 118px; line-height: 1; color: var(--cream); } .en-count span { font-size: 46px; color: var(--blush); }
+.en-cap { position: absolute; right: 90px; top: 46px; font-family: var(--title); font-weight: 700; font-size: 74px; line-height: 1; color: var(--pink); text-align: right; text-shadow: 0 4px 0 var(--ink); }
+.en-hint { position: absolute; left: 250px; top: 800px; width: 980px; min-height: 212px; padding: 34px 56px 50px; background-size: 100% 100%; color: #17101f; transform: rotate(-1.4deg); font-size: 46px; line-height: 1.12; } .en-hint b { display: block; font-family: var(--num); font-size: 46px; color: #b3123f; margin-bottom: 6px; }
+.en-last { position: absolute; right: 44px; bottom: 60px; width: 420px; }
