@@ -11,8 +11,8 @@ const config = require('./config.cjs'), steam = require('./steam.cjs'), files = 
 const born = Date.now(), has = (flag) => process.argv.includes(flag), windows = process.platform === 'win32', tests = !steam.steamBuild;
 
 // ---------------------------------------------------------------- folders, before anything touches them
-/** On Linux ~/.local/share: Steam Cloud has a name for that one, but none for ~/.config, where Electron would go. */
-const base = process.platform === 'linux' ? process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local/share') : app.getPath('appData');
+/** On Linux ~/.local/share: Steam Cloud has a name for that one, but none for ~/.config, where Electron would go. Tests (check.mjs) bring a folder of their own. */
+const base = (tests && process.env.MGB_DATA) || (process.platform === 'linux' ? process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local/share') : app.getPath('appData'));
 const root = path.join(base, config.studioFolder, config.gameFolder), at = (f) => path.join(root, f);
 app.setPath('userData', root); app.setPath('sessionData', at('webdata')); app.setPath('crashDumps', at('crashes')); // Chromium's own files stay away from the saves
 
@@ -27,7 +27,7 @@ const WORDS = {
 };
 const tell = (w) => { const i = /^(es|spanish|latam)/i.test(steam.info().language ?? app.getLocale()) ? 1 : 0; dialog.showErrorBox(config.game, `${WORDS[w][i]}\n\n${WORDS.log[i]}\n${at('game.log')}`); };
 
-let win = null, saves = null, up = false;
+let win = null, saves = null, up = false, greet = () => {};
 /** Without this, a mistake at the start would leave a program without a window that Steam shows as "running" for ever. Later mistakes are only written down. */
 const oops = (e) => { log(up ? 'error' : 'fatal', String(e?.stack || e)); if (up) return; tell('start'); app.exit(1); };
 process.on('uncaughtException', oops); process.on('unhandledRejection', oops);
@@ -74,12 +74,12 @@ app.whenReady().then(() => {
   listen('load', (e, name) => { let raw = null; try { raw = saves.load(name); } catch (x) { log('load', String(x)); } e.returnValue = raw; });
   listen('save', (_e, name, raw) => { try { saves.save(name, raw); } catch (x) { log('save', String(x)); } });
   listen('unlock', (_e, id) => steam.unlock(id)); listen('store', () => steam.openStore()); listen('setFull', (_e, v) => setFull(v)); listen('quit', () => win.close());
-  listen('ready', () => { if (!up) log(`ready after ${Date.now() - born} ms`); up = true; if (mine.starts) { mine.starts = 0; keep(); } });
+  listen('ready', (_e, card) => { log(up ? 'the page is back' : `ready after ${Date.now() - born} ms`, `drawn by ${String(card).slice(0, 200)}`); up = true; if (mine.starts) { mine.starts = 0; keep(); } greet(); });
 
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }]) : null); // no menu: no Ctrl+R, no Ctrl+W, no zoom keys. On a Mac Cmd+Q stays
   const area = screen.getPrimaryDisplay().workAreaSize, k = Math.max(60, Math.min(area.width / 16, area.height / 9) * 0.8);
   win = new BrowserWindow({
-    width: Math.round(k * 16), height: Math.round(k * 9), useContentSize: true, minWidth: 800, minHeight: 450, show: false, fullscreen: mine.full, backgroundColor: '#07050b', title: config.game, autoHideMenuBar: true,
+    width: Math.round(k * 16), height: Math.round(k * 9), useContentSize: true, minWidth: 800, minHeight: 450, show: false, backgroundColor: '#07050b', title: config.game, autoHideMenuBar: true,
     ...(process.platform === 'linux' ? { icon: path.join(__dirname, '../build-res/icon.png') } : {}),
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, devTools: !app.isPackaged, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required', spellcheck: false, navigateOnDragDrop: false },
   });
@@ -87,7 +87,7 @@ app.whenReady().then(() => {
   page.setZoomMode('disabled');
 
   // ---------------------------------------------------------------- the window
-  const show = () => { if (win.isDestroyed() || win.isVisible()) return; win.show(); win.focus(); }; win.once('ready-to-show', show); setTimeout(show, 8000); // black until the page has painted itself black: no white flash
+  const show = () => { if (win.isDestroyed() || win.isVisible()) return; if (mine.full) win.setFullScreen(true); win.show(); win.focus(); }; win.once('ready-to-show', show); setTimeout(show, 8000); // black until the page has painted itself black: no white flash
   win.on('enter-full-screen', () => send('full', true)); win.on('leave-full-screen', () => send('full', false));
   let lamp = null; const awake = (v) => { if (v && lamp === null) lamp = powerSaveBlocker.start('prevent-display-sleep'); if (!v && lamp !== null) { powerSaveBlocker.stop(lamp); lamp = null; } }; // a pad does not count as a sign of life for the screen saver
   win.on('focus', () => awake(true)); win.on('blur', () => awake(false));
@@ -115,8 +115,7 @@ app.whenReady().then(() => {
     if (soon) { saves.flush(true); tell('stop'); app.exit(1); } else page.reload();
   });
 
-  pads.start({ awake: () => !win.isDestroyed() && win.isFocused(), send: (m) => send('pad', m), kind: steam.pad, log, test: tests ? process.env.MGB_XINPUT : null, careful: mine.careful === app.getVersion() });
-  void app.getGPUInfo('basic').then((g) => log('graphics', (g.gpuDevice ?? []).filter((d) => d.active), g.auxAttributes?.glRenderer ?? '')).catch(() => {});
+  greet = pads.start({ awake: () => !win.isDestroyed() && win.isFocused(), send: (m) => send('pad', m), kind: steam.pad, log, test: tests ? process.env.MGB_XINPUT : null, careful: mine.careful === app.getVersion() });
   void win.loadURL(HOME).catch((e) => log('load', String(e)));
 }).catch(oops);
 app.on('child-process-gone', (_e, d) => log('helper gone', d));

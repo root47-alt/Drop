@@ -17,11 +17,20 @@ export interface Shell {
   /** Takes the ids of src/content/achievements.ts. Safe to repeat: what Steam has, it keeps. */ unlock(id: string): void;
   openStore(): void;
   onPad(f: (m: PadNews) => void): void;
-  /** The game has reached its first picture. */ ready(): void;
+  /** The game has reached its first picture. `card` is the name of the graphics card, for the log. */ ready(card: string): void;
 }
 /** From the program: the buttons that are down now, as heard by one source, or which kind of pad it is. */
 export interface PadNews { from?: string; held?: Key[]; kind?: 'xbox' | 'ps' | null }
 declare global { interface Window { shell?: Shell } }
+
+/** The switch "full screen" in the options. An iPhone cannot, the desktop program always can. */
+export const canFill = (): boolean => !!window.shell || !!document.documentElement.requestFullscreen;
+export const filled = (): boolean => (window.shell ? window.shell.isFullscreen() : !!document.fullscreenElement);
+export function fillScreen(on: boolean): void {
+  if (window.shell) { window.shell.setFullscreen(on); return; }
+  // The browser may refuse (no click, a frame without permission): then the switch simply stays where it was.
+  try { if (on) void document.documentElement.requestFullscreen?.().catch(() => {}); else if (document.fullscreenElement) void document.exitFullscreen().catch(() => {}); } catch { /* the same */ }
+}
 
 /** What the game speaks for a player of Steam in this language. Everybody else gets English. A new language of the game needs a line here. */
 export const STEAM: Record<string, Lang> = { english: 'en', latam: 'es', spanish: 'es' };
@@ -39,5 +48,5 @@ export function connect(g: Game): void {
   for (const id of g.data.done) s.unlock(id);              // earned while Steam was not there
   s.onFullscreen((on) => { g.data.settings.full = on; });
   s.onPad((m) => { if (m.held) g.input.feed(m.from ?? 'pad', m.held); if (m.kind !== undefined) g.input.kind = m.kind; });
-  s.ready();
+  const gl = g.gfx.gl, x = gl.getExtension('WEBGL_debug_renderer_info'); s.ready(x ? String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL)) : '?');
 }

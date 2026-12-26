@@ -22,6 +22,8 @@ module.exports = {
   appId: 480,
   /** Steamworks shows them under SteamPipe > Depots. Usually they are the AppID + 1, + 2 and + 3. */
   depots: { win32: 481, linux: 482, darwin: 483 },
+  /** What upload.bat sends. Windows alone is enough: Linux and the Steam Deck play that one too. Others: 'linux', 'darwin'. */
+  upload: ['win32'],
 
   bundleId: 'com.studioname.mothgirlblackout',   // macOS only
   copyright: 'Copyright 2026 Studio Name',

@@ -19,10 +19,10 @@ const xinput = (file, win) => {
   return (slot) => { const s = {}; return get(slot, s) === 0 ? names(s.Gamepad) : null; };
 };
 
-/** `awake` says whether the game has the player's attention: a pad must not play a window that lies behind another one. */
+/** `awake` says whether the game has the player's attention: a pad must not play a window that lies behind another one. Returns what to do when the page is new and has heard nothing yet. */
 exports.start = ({ awake, send, kind, log, test, careful }) => {
   let read = null; const win = process.platform === 'win32';
-  if ((win && !careful) || test) try { read = xinput(test || 'xinput1_4.dll', win); } catch (e) { log('xinput', String(e)); }
+  if ((win && !careful) || test) try { read = xinput(test || 'xinput1_4.dll', win); read(0); log('xinput: listening'); } catch (e) { read = null; log('xinput', String(e)); }
   const live = new Set(); let slot = 3, search = 0, last = '', model = null;
   if (read) setInterval(() => {
     const held = new Set(), now = Date.now();
@@ -33,5 +33,6 @@ exports.start = ({ awake, send, kind, log, test, careful }) => {
     }
     const list = [...held].sort(), key = list.join(); if (key !== last) { last = key; send({ from: 'xinput', held: list }); }
   }, 8);
-  const ask = () => { const m = kind(); if (m !== model) { model = m; log('steam input: pad is', m ?? 'gone'); send({ kind: m }); } }; setInterval(ask, 2000); setTimeout(ask, 300);
+  const ask = () => { const m = kind(); if (m !== model) { model = m; log('steam input: pad is', m ?? 'gone'); send({ kind: m }); } }; setInterval(ask, 2000);
+  return () => { last = ''; ask(); send({ kind: model }); };
 };

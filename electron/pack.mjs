@@ -40,6 +40,7 @@ for (const f of ['package.json', 'index.js', 'LICENSE']) copy(`${lib}/${f}`); co
 if (platform === 'win32') {                                // koffi asks Windows for pads (pads.cjs). npm only installs the half for the computer it runs on
   for (const f of ['package.json', 'index.cjs', 'LICENSE.txt', 'src/koffi/index.cjs', 'src/koffi/src/static.cjs']) copy(`node_modules/koffi/${f}`);
   const half = `@koromix/koffi-${platform}-${arch}`, to = `node_modules/${half}`; if (fs.existsSync(from(to))) copy(to); else fetchPackage(half, path.join(stage, to));
+  for (const f of ['README.md', `win32_${arch}/koffi.lib`]) fs.rmSync(path.join(stage, to, f), { force: true });
 }
 /** Straight from the npm registry, checked against the fingerprint in package-lock.json. */
 function fetchPackage(name, to) {
