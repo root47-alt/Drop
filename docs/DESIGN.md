@@ -15,7 +15,7 @@ This page is the contract. Code, text, music and pictures follow it. Numbers com
 - Two players. A few pairs and one odd card, the **Blackout** (your own window, dark, with the moon above it).
 - On your turn you take one card from her fan. A pair is laid on the table. Then she takes one from yours.
 - Whoever is left holding the Blackout loses the hand.
-- The side **without** the Blackout draws first.
+- Who draws first depends on the number of pairs, so that every hand comes down to two last cards.
 - A draw is **risky** only when the other side holds the Blackout. Free draws play themselves quickly.
 
 ### 2.1 Two parts of her argue (your risky draw)
@@ -51,11 +51,11 @@ Losing a hand costs *base* lights plus 1 for every time the Blackout **came back
 |---|---|---|---|
 | 0 practice | 2 | 0 | 1 |
 | 1 | 3 3 4 | 1 1 1 | 3 |
-| 2 | 3 3 4 | 1 1 2 | 4 |
-| 3 | 3 4 4 5 | 1 1 2 2 | 5 |
-| 4 | 3 4 4 5 (you start with the Blackout in hands 1 and 3) | 1 1 2 2 | 6 |
-| 5 | 3 (candle), 4 | 0, 2 | 5 |
-| 6 | 4 4 3 | 1 2 0 | 6 |
+| 2 | 3 3 4 | 1 2 2 | 4 |
+| 3 | 3 4 4 5 | 1 2 2 3 | 5 |
+| 4 | 3 4 4 5 (you start with the Blackout in hands 1 and 3) | 2 2 3 3 | 6 |
+| 5 | 3 (candle), 5 | 0, 3 | 5 |
+| 6 | 4 4 3 | 2 3 0 | 6 |
 | 7 | 7 | the week | 6 |
 
 - From night 3 she asks **"Two lights?"** before each hand (*Double*): +1 light at stake, two rewards if you win.
@@ -84,7 +84,7 @@ Take a harmless card that an acting part pushed: 1 dust shakes loose, and she is
 
 | Bulb | Cost | Rule |
 |---|---|---|
-| Warm bulb | 1 | One more light. |
+| Warm bulb | 2 | One more light. |
 | Rose bulb | 2 | Her eyes cannot act for one hand. Then it burns out. |
 | Mint bulb | 2 | Her antennae cannot act for one hand. Then it burns out. |
 | Violet bulb | 2 | Her wings cannot act for one hand. Then it burns out. |
@@ -103,7 +103,7 @@ Take a harmless card that an acting part pushed: 1 dust shakes loose, and she is
 
 | House rule (from night 3, choose 1 of 2) | Rule |
 |---|---|
-| Open book | Three parts speak instead of two. |
+| Open book | Three parts speak instead of two, and one more of them is acting. |
 | Pretty bow | On each draw one of her cards wears a bow. If it is harmless, it is worth 1 dust. She ties it without looking. |
 | Sleep mask | Her eyes are covered. They never speak, and on her turn she can only guess. |
 | Big hat | Her antennae are hidden. They never speak. |
@@ -122,7 +122,7 @@ When a part is hidden, at least one living part you can see is always real.
 - **Watt's lamp shop** (from evening 2): three or four items for dust.
 - **One choice of three**: *stay up writing to her* (Attachment +2, she brings a trick), *go and see Noa* (Attachment -1, Trust +1, Noa sends you home with something), *fix a bulb* (+1 light).
 
-Meters are shown in the picture, not as bars: **Attachment** (0 to 10, starts at 3) is her profile picture and how much of your room she has decorated; **Trust** (0 to 6) is the lock on `@nolights`; **Wings** (5 to 0) are on her body.
+(Warm answers count 0.4 of a step, cold ones 0.7, so that a normal week stays clear of both ends.) Meters are shown in the picture, not as bars: **Attachment** (0 to 10, starts at 3) is her profile picture and how much of your room she has decorated; **Trust** (0 to 6) is the lock on `@nolights`; **Wings** (5 to 0) are on her body.
 
 ## 5. Story
 
@@ -202,7 +202,7 @@ Last draw, two cards. The mouth you drew: "ONE MORE AFTER THIS, LAMPY!" Eyes agr
 - Palette: ink `#0b0712`, night `#1a1033`, violet `#4b2a86`, hot pink `#ff3d8b`, mint `#dfe5c8`, cream `#fff3dc`, warm bulb `#ffc861`, lipstick `#ff2f6e`.
 
 ## 8. Sound
-She cannot speak, so she **hums**. One eight-note hummed hook is the theme of everything. Music is layered: each lit pair of bulbs adds a layer; in the dark only her hum is left. No lyrics, no samples, safe to stream.
+She cannot speak, so she **hums**. One eight-note hummed hook is the theme of everything. Music is layered: each lit pair of bulbs adds a layer; in the dark only her hum is left. No lyrics, no licensed songs, safe to stream. Full brief: `docs/AUDIO.md`.
 
 ## 9. Interface
 - Fixed 1920 x 1080 stage. Important text 40 px, no text under 28 px. Nothing you tap is smaller than 120 px.

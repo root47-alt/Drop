@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest';
+import { deal, isRisky, take, type HandState } from '../src/game/duel.ts';
+import * as R from '../src/game/run.ts';
+import { LIVE } from '../src/game/talk.ts';
+import { photo, quietParts, sugar, takeback, usable, wipeMouth, type TrickCtx } from '../src/game/tricks.ts';
+
+const ctx: TrickCtx = { before: null, wool: false, letter: false, lifted: null };
+const oddId = (s: HandState) => s.lumi.find((c) => c.sym === 'blackout')!.id;
+const at = (night: number, seed = 7) => { const r = R.newRun(seed); r.night = night; R.startNight(r); return r; };
+
+describe('a week', () => {
+  it('starts every night with enough lights, and a retry with one more', () => {
+    for (let n = 1; n <= 7; n++) { expect(R.lights(at(n))).toBeGreaterThanOrEqual(R.MIN_LIGHTS[n]); const r = R.newRun(3); r.night = n; r.retry = 1; R.startNight(r); expect(R.lights(r)).toBe(Math.min(8, R.MIN_LIGHTS[n] + 1)); }
+  });
+  it('shows as many acting parts as the light allows, and trains the part @nolights talks about', () => {
+    for (let seed = 1; seed < 60; seed++) { const a = at(2, seed); expect(R.prepareHand(a, false).cfg.acting).toEqual([a.practised]); const b = at(4, seed); const h = R.prepareHand(b, false); expect(h.cfg.acting.length).toBe(2); expect(h.cfg.acting).toContain(b.practised); }
+  });
+  it('changes exactly one thing between two hands', () => { for (let seed = 1; seed < 80; seed++) { const r = at(3, seed); const a = R.prepareHand(r, false).cfg.acting; r.hand = 1; const h = R.prepareHand(r, false); expect(h.change).toBe('swap'); expect(h.cfg.acting.filter((p) => !a.includes(p)).length).toBe(1); } });
+  it('lets every hand come down to two last cards', () => {
+    for (const [n, hands] of R.WEEK.entries()) hands.forEach((_, i) => { const r = at(n || 1); r.night = n; r.hand = i; let s = deal(R.prepareHand(r, false).cfg, 40 + i); let last = 0; const holder = s.you.some((c) => c.sym === 'blackout') ? 'you' : 'lumi';
+      while (!s.over) { const from = s.turn === 'you' ? s.lumi : s.you; if (isRisky(s)) last = from.length; const safe = from.find((c) => c.sym !== 'blackout')!; if (s.turn === 'you') s = take(s, safe.id).state; else { const x = { ...s, you: s.you.filter((c) => c.id !== safe.id), lumi: s.lumi.filter((c) => c.sym !== safe.sym), turn: 'you' as const }; s = x.you.length && x.lumi.length ? x : { ...x, over: { winner: holder === 'you' ? 'lumi' : 'you' } }; } }
+      expect(last, `night ${n} hand ${i + 1}`).toBe(2); });
+  });
+  it('coloured bulbs keep their part honest for one hand and then burn out', () => { const r = at(4, 5); r.bulbs[0] = { kind: 'rose', on: true }; const h = R.prepareHand(r, false); expect(h.cfg.acting).not.toContain('eyes'); expect(h.burning).toEqual([0]); const s = { ...deal(h.cfg, 1), over: { winner: 'you' as const } }; const o = R.settleHand(r, s, h.burning); expect(o.burnt).toEqual([0]); expect(r.bulbs[0].on).toBe(false); });
+  it('takes the price in lights, the moon lamp steps in once, and wool keeps them all', () => {
+    const lose = (r: R.Run, wool = false) => { const h = R.prepareHand(r, false); const s = { ...deal(h.cfg, 1), over: { winner: 'lumi' as const } }; return R.settleHand(r, s, h.burning, wool); };
+    const a = at(1); expect(lose(a).out.length).toBe(1); expect(R.lights(a)).toBe(2); const b = at(1); expect(lose(b, true).out.length).toBe(0); expect(R.lights(b)).toBe(3);
+    const c = at(1); R.loseLights(c, 2); R.addBulb(c, 'moon'); expect(R.lights(c)).toBe(1); const o = lose(c); expect(o.saved).toBe(true); expect(o.dark).toBe(false); expect(R.lights(c)).toBe(1); expect(lose(c).dark).toBe(true);
+  });
+  it('plays the first hand of night 5 and the last of night 6 for nothing', () => { const r = at(5); expect(R.price(deal(R.prepareHand(r, false).cfg, 1))).toBe(0); const q = at(6); q.hand = 2; expect(R.price(deal(R.prepareHand(q, false).cfg, 1))).toBe(0); });
+  it('never offers two rules that hide her', () => { for (let s = 1; s < 200; s++) { const r = R.newRun(s, false, true); r.night = 4; for (let k = 0; k < 4; k++) { const o = R.offerRules(r); expect(new Set(o).size).toBe(2); r.rules.push(o[0]); } expect(R.hiddenBy(r).length).toBeLessThanOrEqual(1); expect(r.rules.includes('two') && r.rules.includes('lucky')).toBe(false); } });
+  it('saves as plain data and replays the same way', () => { const r = at(3, 99); const copy = JSON.parse(JSON.stringify(r)) as R.Run; expect(R.offerRules(r)).toEqual(R.offerRules(copy)); expect(R.shop(r)).toEqual(R.shop(copy)); expect(R.prepareHand(r, true)).toEqual(R.prepareHand(copy, true)); });
+});
+
+describe('tricks', () => {
+  const risky = (seed: number, night = 4) => { const r = at(night, seed); r.hand = 1; let s = deal(R.prepareHand(r, false).cfg, seed); while (!(s.turn === 'you' && isRisky(s))) { const id = s.you.find((c) => c.sym !== 'blackout')!.id; const c = s.you.find((x) => x.id === id)!; s = { ...s, turn: 'you', you: s.you.filter((x) => x.id !== id), lumi: s.lumi.filter((x) => x.sym !== c.sym) }; s = { ...s, voices: s.voices ?? [] }; } return s; };
+  it('a photo makes every part speak that can', () => { for (let i = 1; i < 60; i++) { const s = risky(i); const p = photo(s); expect(quietParts(p)).toEqual([]); for (const v of p.voices!) if (v.part !== 'mouth') expect(v.card === oddId(p)).toBe(!s.cfg.acting.includes(v.part)); } });
+  it('sugar stops one acting part, and what it already said becomes true', () => { for (let i = 1; i < 60; i++) { const s = risky(i); const x = sugar(s); expect(s.cfg.acting).toContain(x.part); expect(x.state.cfg.acting).not.toContain(x.part); const v = x.state.voices!.find((y) => y.part === x.part); if (v) expect(v.card).toBe(oddId(x.state)); } });
+  it('take-backsies gives the same hand back in a new order', () => { const s = risky(9); const t = take(s, oddId(s)); expect(t.blackout).toBe(true); expect(usable(t.state, 'takeback', { ...ctx, before: s })).toBe('ok'); const b = takeback(s); expect(b.lumi.map((c) => c.id).sort()).toEqual(s.lumi.map((c) => c.id).sort()); expect(b.turn).toBe('you'); expect(b.voices!.length).toBe(2); });
+  it('no trick but the photo works at the last two cards', () => { let s = risky(4); while (s.lumi.length > 2) { const c = s.lumi.find((x) => x.sym !== 'blackout')!; s = { ...s, lumi: s.lumi.filter((x) => x.id !== c.id), you: s.you.filter((x) => x.sym !== c.sym) }; } expect(usable(s, 'flashlight', ctx)).toBe('last'); expect(usable(s, 'sugar', ctx)).toBe('last'); expect(usable(s, 'photo', ctx)).toBe('ok'); });
+  it('when the smile comes off, only the truth is left', () => { const s = wipeMouth(risky(12)); expect(s.voices!.length).toBe(LIVE.length); for (const v of s.voices!) { expect(v.real).toBe(true); expect(v.card).toBe(oddId(s)); } });
+});

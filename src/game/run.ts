@@ -1,0 +1,187 @@
+import type { BulbId, Cond, Effects, EndingId, RuleId, TrickId } from '../content/types.ts';
+import { stake, type HandCfg, type HandState, defaultHand } from './duel.ts';
+import { newReader, type ReaderState } from './reader.ts';
+import { Rng, type RngState } from './rng.ts';
+import { LIVE, actingFor, rehearse, type Change, type Part } from './talk.ts';
+
+/** Everything a week remembers. Plain data: it is saved as it is, and a copy is kept from the start of every night. */
+export type Why = 'sleep' | 'dark' | 'waiting';
+export interface Bulb { kind: BulbId; on: boolean }
+export type Drawn = [number, number, number][][];
+export interface Run {
+  v: 1; seed: number; rng: RngState;
+  /** Second week and later: she remembers. */
+  again: boolean;
+  /** Insomnia: an endless run with its own rules. */
+  endless: boolean;
+  night: number; hand: number;
+  bulbs: Bulb[]; dust: number;
+  /** 0 to 10 */ att: number; /** 0 to 6 */ trust: number; /** 5 to 0 */ wings: number;
+  /** Honest noes, evenings spent writing to her. */
+  noes: number; stayed: number;
+  flags: Record<string, true>; words: Record<string, string>; why: Why;
+  tricks: TrickId[]; rules: RuleId[];
+  reader: ReaderState; acting: Part[];
+  /** The part she trained today, for @nolights. */
+  practised: Part;
+  asked: string[]; dared: string[];
+  /** The mouths you drew on nights 3 and 7. */
+  mouth3: Drawn | null; mouth7: Drawn | null;
+  retry: number;
+  /** For the paper on night 4 and the statistics page. */
+  seen: { left: number; middle: number; right: number; lifted: number; held: number; hands: number; won: number; called: number; fed: number; lost: number };
+}
+
+export const SOCKETS = 8;
+export const BULB_COST: Record<BulbId, number> = { warm: 2, rose: 2, mint: 2, violet: 2, night: 3, gold: 3, moon: 4 };
+export const TINT_OF: Partial<Record<BulbId, Part>> = { rose: 'eyes', mint: 'antennae', violet: 'wings' };
+export const MIN_LIGHTS = [1, 3, 4, 5, 6, 5, 6, 6];
+export const MAX_TRICKS = 3;
+
+export type Special = 'practice' | 'candle' | 'smile' | 'quiet' | 'final';
+export interface HandPlan { pairs: number; base: number; /** You are dealt the Blackout. */ you?: boolean; act?: number; special?: Special }
+const H = (pairs: number, base: number, x: Partial<HandPlan> = {}): HandPlan => ({ pairs, base, ...x });
+export const WEEK: HandPlan[][] = [
+  [H(2, 0, { act: 0, special: 'practice' })],
+  [H(3, 1, { act: 0 }), H(3, 1, { act: 0 }), H(4, 1, { act: 0 })],
+  [H(3, 1), H(3, 2), H(4, 2)],
+  [H(3, 1), H(4, 2), H(4, 2), H(5, 3)],
+  [H(3, 2, { you: true }), H(4, 2), H(4, 3, { you: true }), H(5, 3)],
+  [H(3, 0, { act: 0, special: 'candle' }), H(5, 3)],
+  [H(4, 2, { act: 3 }), H(4, 3, { special: 'smile' }), H(3, 0, { act: 0, special: 'quiet' })],
+  [H(7, 1, { act: 0, special: 'final' })],
+];
+
+export function newRun(seed: number, again = false, endless = false): Run {
+  const rng = new Rng(seed);
+  return {
+    v: 1, seed, again, endless, night: 0, hand: 0, bulbs: [{ kind: 'warm', on: true }], dust: 0, att: 3, trust: 0, wings: 5, noes: 0, stayed: 0, flags: {}, words: {}, why: 'sleep', tricks: [], rules: [],
+    reader: newReader(), acting: [], practised: rng.pick(LIVE), asked: [], dared: [], mouth3: null, mouth7: null, retry: 0, seen: { left: 0, middle: 0, right: 0, lifted: 0, held: 0, hands: 0, won: 0, called: 0, fed: 0, lost: 0 }, rng: rng.s,
+  };
+}
+/** Use the run's own dice, so that a saved night always plays out the same way. */
+export function roll<T>(r: Run, f: (rng: Rng) => T): T { const g = new Rng(r.rng); const v = f(g); r.rng = g.s; return v; }
+
+// ------------------------------------------------------------------ lights
+/** Lights she can put out. */
+export const lights = (r: Run): number => r.bulbs.filter((b) => b.on && b.kind !== 'moon').length;
+/** Lights that make her act. */
+export const glare = (r: Run): number => r.bulbs.filter((b) => b.on && b.kind !== 'moon' && b.kind !== 'night').length;
+export const hasMoon = (r: Run): boolean => r.bulbs.some((b) => b.on && b.kind === 'moon');
+/** Screws a bulb into the first dead or free socket. False when the string is full. */
+export function addBulb(r: Run, kind: BulbId = 'warm'): boolean {
+  const dead = r.bulbs.findIndex((b) => !b.on); if (dead >= 0) { r.bulbs[dead] = { kind, on: true }; return true; }
+  if (r.bulbs.length >= SOCKETS) return false; r.bulbs.push({ kind, on: true }); return true;
+}
+/** She takes the plain bright ones first and leaves what you care about for last. */
+const TASTE: BulbId[] = ['warm', 'rose', 'mint', 'violet', 'gold', 'night'];
+export function nextOut(r: Run, n: number): number[] { const on = r.bulbs.map((b, i) => ({ b, i })).filter((x) => x.b.on && x.b.kind !== 'moon'); on.sort((a, b) => TASTE.indexOf(a.b.kind) - TASTE.indexOf(b.b.kind) || a.i - b.i); return on.slice(0, n).map((x) => x.i); }
+export const putOut = (r: Run, i: number): void => { if (r.bulbs[i]) r.bulbs[i].on = false; };
+/** Returns the sockets that went dark. `saved` when the moon lamp stepped in. */
+export function loseLights(r: Run, n: number): { out: number[]; saved: boolean; dark: boolean } {
+  const out = nextOut(r, n); out.forEach((i) => putOut(r, i)); r.seen.lost += out.length; let saved = false;
+  if (lights(r) === 0 && hasMoon(r)) { const m = r.bulbs.find((b) => b.on && b.kind === 'moon')!; m.kind = 'warm'; saved = true; }
+  return { out, saved, dark: lights(r) === 0 };
+}
+
+// ------------------------------------------------------------------ nights and hands
+export const planOf = (r: Run, hand = r.hand): HandPlan => r.endless ? endlessPlan(r, hand) : WEEK[r.night][hand];
+export const handsIn = (r: Run): number => (r.endless ? 2 : WEEK[r.night].length);
+export const doubleOffered = (r: Run): boolean => { const p = planOf(r); return (r.endless || r.night >= 3) && p.base > 0 && !p.special; };
+/** Endless nights: five pairs, and the price climbs. */
+function endlessPlan(r: Run, hand: number): HandPlan { const n = r.night; return H(r.rules.includes('long') ? 7 : hand === 0 ? 4 : 5, 1 + Math.floor((n - 1) / 4) + hand, { you: hand === 0 && n % 3 === 0 }); }
+
+/** Call once when a night begins. Tops the lights up to what the night needs. */
+export function startNight(r: Run): { added: number } {
+  r.hand = 0; let added = 0; if (!r.endless) while (lights(r) < Math.min(SOCKETS, MIN_LIGHTS[r.night] + r.retry)) { if (!addBulb(r)) break; added++; }
+  const want = r.night === 1 && !r.endless ? 0 : actingFor(glare(r), hiddenBy(r)); r.acting = want ? [r.practised, ...roll(r, (g) => g.sample(LIVE.filter((p) => p !== r.practised), want - 1))] : []; r.acting = LIVE.filter((p) => r.acting.includes(p) && !hiddenBy(r).includes(p)); return { added };
+}
+export const hiddenBy = (r: Run): Part[] => [...(r.rules.includes('mask') ? ['eyes'] : []), ...(r.rules.includes('hat') ? ['antennae'] : []), ...(r.rules.includes('blanket') ? ['wings'] : [])] as Part[];
+/** Coloured bulbs that burn now: these parts cannot act during the next hand. */
+export const calmedBy = (r: Run): Part[] => r.bulbs.filter((b) => b.on && TINT_OF[b.kind]).map((b) => TINT_OF[b.kind]!);
+
+export interface Ready { cfg: HandCfg; plan: HandPlan; /** What she changed since the last hand. */ change: Change | null; /** Coloured bulbs that work in this hand and burn out after it. */ burning: number[] }
+/** Decides who is acting in the coming hand and returns the full configuration for `deal`. */
+export function prepareHand(r: Run, double: boolean): Ready {
+  const plan = planOf(r), hidden = hiddenBy(r), calm = plan.special ? [] : calmedBy(r); let change: Change | null = null;
+  const open = LIVE.filter((p) => !hidden.includes(p) && !calm.includes(p)); // An open book speaks with three voices, so one more of them has to lie.
+  const want = Math.min(open.length, plan.act ?? Math.min(2, actingFor(glare(r), hidden) + (r.rules.includes('open') ? 1 : 0)));
+  if (plan.act !== undefined) { r.acting = plan.act >= 3 ? [...LIVE] : []; if (r.hand > 0) change = plan.act ? 'more' : 'less'; }
+  else if (r.hand > 0 || r.acting.length !== want || r.acting.some((p) => !open.includes(p))) { const x = roll(r, (g) => rehearse(r.acting.filter((p) => open.includes(p)), want, g, [...hidden, ...calm])); r.acting = x.acting; if (r.hand > 0) change = x.change; }
+  const late = r.endless || r.night >= 4 || r.again; const none = plan.special === 'candle' || plan.special === 'quiet';
+  const cfg: HandCfg = {
+    ...defaultHand, pairs: plan.pairs, odd: r.rules.includes('two') ? { you: 1, lumi: 1 } : plan.you ? { you: 1, lumi: 0 } : { you: 0, lumi: 1 },
+    // Who begins depends on the number of pairs, so that every hand comes down to two last cards.
+    first: (plan.pairs % 2 === 1) === !plan.you ? 'you' : 'lumi',
+    mouth: none ? 'none' : late ? 'paint' : 'act', acting: [...r.acting], voices: plan.special === 'practice' ? 4 : plan.special === 'quiet' ? 3 : r.rules.includes('open') ? 3 : 2, hidden, always: [], quiet: r.rules.includes('shy') ? 0.35 : 0,
+    bow: r.rules.includes('bow'), lucky: r.rules.includes('lucky'), readSkill: r.rules.includes('mask') ? 0 : r.night >= 4 || r.endless ? 1.4 : 1, baseStake: plan.base === 0 ? 0 : plan.base + (r.again ? 1 : 0) + (r.rules.includes('hot') ? 1 : 0), double, soft: false,
+  };
+  return { cfg, plan, change, burning: plan.special ? [] : r.bulbs.map((b, i) => (b.on && TINT_OF[b.kind] ? i : -1)).filter((i) => i >= 0) };
+}
+/** What losing the running hand would cost. Nothing on the hands that are played for free. */
+export const price = (s: HandState): number => (s.cfg.baseStake === 0 ? 0 : stake(s));
+
+export interface Outcome { won: boolean; nobody: boolean; dust: number; out: number[]; burnt: number[]; saved: boolean; dark: boolean; rewards: number }
+/** Books the result of a finished hand: lights out, dust in, coloured bulbs burnt. */
+export function settleHand(r: Run, s: HandState, burning: number[], wool = false): Outcome {
+  const w = s.over!.winner, won = w === 'you', nobody = w === 'nobody'; r.seen.hands++; if (won) r.seen.won++;
+  const o: Outcome = { won, nobody, dust: 0, out: [], burnt: burning.filter((i) => r.bulbs[i]?.on), saved: false, dark: false, rewards: 0 };
+  if (won && s.cfg.baseStake > 0) { o.dust = (glare(r) >= 6 ? 1 : 0) + r.bulbs.filter((b) => b.on && b.kind === 'gold').length + (r.rules.includes('hot') ? 2 : 0); r.dust += o.dust; o.rewards = s.cfg.double ? 2 : 1; }
+  o.burnt.forEach((i) => putOut(r, i));
+  if (!won && !nobody) { const l = loseLights(r, wool ? 0 : price(s)); o.out = l.out; o.saved = l.saved; }
+  if (lights(r) === 0 && !o.saved) { if (hasMoon(r)) { loseLights(r, 0); o.saved = true; } else o.dark = true; }
+  return o;
+}
+export type RewardKind = 'truth' | 'dare' | 'dust';
+export const ALL_TRICKS: TrickId[] = ['flashlight', 'photo', 'sugar', 'takeback', 'sweater', 'letter'];
+export function giveTrick(r: Run, id: TrickId | 'any'): TrickId | null {
+  if (r.tricks.length >= MAX_TRICKS) { r.dust++; return null; }
+  const t = id === 'any' ? roll(r, (g) => g.pick(ALL_TRICKS.filter((x) => !r.tricks.includes(x)))) : id; r.tricks.push(t); return t;
+}
+export function reward(r: Run, k: RewardKind): TrickId | null {
+  if (k === 'truth') { meter(r, 'trust', 1); return null; } if (k === 'dust') { r.dust += 3; meter(r, 'wings', -1); return null; }
+  warm(r, 1); if (r.endless || r.night >= 3) return giveTrick(r, 'any'); r.dust++; return null;
+}
+
+// ------------------------------------------------------------------ meters, choices, conditions
+const LIMIT = { att: [0, 10], trust: [0, 6], wings: [0, 5] } as const;
+export function meter(r: Run, k: keyof typeof LIMIT, d: number): void { r[k] = Math.max(LIMIT[k][0], Math.min(LIMIT[k][1], r[k] + d)); }
+/** Getting close is slow, pushing away is quicker. Texts give whole numbers, this sets how much they weigh. */
+export const warm = (r: Run, d: number): void => meter(r, 'att', d > 0 ? d * 0.4 : d * 0.7);
+export interface Applied { trick?: TrickId | null; bulbs: number; dust: number; ending?: EndingId }
+export function apply(r: Run, e: Effects): Applied {
+  const a: Applied = { bulbs: 0, dust: 0 }; if (e.att) warm(r, e.att); if (e.trust) meter(r, 'trust', e.trust); if (e.wings) meter(r, 'wings', e.wings);
+  if (e.dust) { r.dust = Math.max(0, r.dust + e.dust); a.dust = e.dust; } if (e.light) for (let i = 0; i < e.light; i++) if (addBulb(r)) a.bulbs++; else { r.dust++; a.dust++; }
+  if (e.no) r.noes += e.no; if (e.flag) r.flags[e.flag] = true; if (e.why) r.why = e.why; if (e.trick) a.trick = giveTrick(r, e.trick); if (e.ending) a.ending = e.ending; return a;
+}
+export const holds = (r: Run, c: Cond): boolean => (c.flag === undefined || !!r.flags[c.flag]) && (c.not === undefined || !r.flags[c.not]) && (c.again === undefined || c.again === r.again) && (c.why === undefined || c.why === r.why) && (c.trust === undefined || r.trust >= c.trust) && (c.att === undefined || r.att >= c.att) && (c.wingsAtMost === undefined || r.wings <= c.wingsAtMost);
+/** The odd endings that end a week early. Checked when the evening is over. */
+export function early(r: Run): EndingId | null { return r.wings <= 0 ? 'threadbare' : r.att >= 10 ? 'wrapped' : r.att <= 0 ? 'window' : r.stayed >= 4 ? 'sleep' : null; }
+
+// ------------------------------------------------------------------ evening
+export type EveningPlan = 'write' | 'visit' | 'fix';
+export function spendEvening(r: Run, w: EveningPlan): Applied {
+  if (w === 'write') { r.stayed++; return apply(r, { att: 2, trick: 'any' }); }
+  if (w === 'visit') return apply(r, { att: -1, trust: 1, ...(r.night % 2 ? { dust: 1 } : { trick: 'any' as const }) });
+  return apply(r, { light: 1 });
+}
+export type Ware = { kind: 'bulb'; id: BulbId; cost: number } | { kind: 'trick'; id: TrickId; cost: number };
+export const TRICK_COST: Record<TrickId, number> = { flashlight: 1, photo: 2, sugar: 2, takeback: 3, sweater: 2, letter: 2 };
+/** Three bulbs and one trick, new every evening. The warm bulb is always there. */
+export function shop(r: Run): Ware[] {
+  return roll(r, (g) => { const fancy = g.sample(['rose', 'mint', 'violet', 'night', 'gold', 'moon'] as BulbId[], 2); const trick = g.pick(ALL_TRICKS); return [{ kind: 'bulb', id: 'warm', cost: BULB_COST.warm }, ...fancy.map((id): Ware => ({ kind: 'bulb', id, cost: BULB_COST[id] })), { kind: 'trick', id: trick, cost: TRICK_COST[trick] }]; });
+}
+export function canBuy(r: Run, w: Ware): 'ok' | 'dust' | 'full' {
+  if (r.dust < w.cost) return 'dust'; if (w.kind === 'trick') return r.tricks.length >= MAX_TRICKS ? 'full' : 'ok';
+  return r.bulbs.length < SOCKETS || r.bulbs.some((b) => !b.on) ? 'ok' : 'full';
+}
+export function buy(r: Run, w: Ware): boolean { if (canBuy(r, w) !== 'ok') return false; r.dust -= w.cost; if (w.kind === 'bulb') addBulb(r, w.id); else r.tricks.push(w.id); return true; }
+
+export const WEEK_RULES: RuleId[] = ['open', 'bow', 'mask', 'hat', 'blanket', 'hot'];
+export const NIGHT_RULES: RuleId[] = [...WEEK_RULES, 'lucky', 'two', 'long', 'shy'];
+/** Two house rules to choose from. Rules that would hide everything she says never meet. */
+export function offerRules(r: Run): RuleId[] { const have = r.rules, pool = (r.endless ? NIGHT_RULES : WEEK_RULES).filter((x) => !have.includes(x) && !(hiding(x) && have.some(hiding)) && !(x === 'lucky' && have.includes('two')) && !(x === 'two' && have.includes('lucky'))); return roll(r, (g) => g.sample(pool, 2)); }
+const hiding = (x: RuleId): boolean => x === 'mask' || x === 'hat' || x === 'blanket';
+
+/** After the last hand: the day turns, and she picks what to train. */
+export function nextNight(r: Run): void { r.night++; r.hand = 0; r.retry = 0; if (!r.endless) r.rules = []; r.practised = roll(r, (g) => g.pick(LIVE)); }

@@ -1,73 +1,37 @@
-/** Plays whole weeks with four kinds of players. node tools/sim_week.ts [runs]
- *  random: picks blind. casual: avoids the cards she perks up at, likes to lift the Blackout as bait. notes: remembers what was proven, forgets a little. logic: perfect reasoning. */
+/** Plays whole weeks with the real rules, evenings and shop included. node tools/sim_week.ts [runs] [again]
+ *  Prints how often each kind of player reaches zero lights, and what their week feels like. */
+import { newBelief, rehearsed, revealed } from '../src/game/infer.ts';
+import * as R from '../src/game/run.ts';
 import { Rng } from '../src/game/rng.ts';
-import { canFeed, deal, defaultHand, feed, give, isRisky, plan, stake, take, type HandCfg, type HandState } from '../src/game/duel.ts';
-import { actingFor, LIVE, rehearse, type Part } from '../src/game/talk.ts';
-import { blackoutOdds, newBelief, observe, rehearsed, revealed, type Belief } from '../src/game/infer.ts';
-import { beliefs, newReader, type Cue, type ReaderState } from '../src/game/reader.ts';
+import { playHand, type Bot } from './bots.ts';
 
-type Who = 'random' | 'casual' | 'notes' | 'logic';
-interface HandPlan { pairs: number; you?: boolean; cfg?: Partial<HandCfg>; act?: number; stake?: number }
-interface NightPlan { name: string; min: number; mouth: HandCfg['mouth']; skill: number; hands: HandPlan[] }
-export const WEEK: NightPlan[] = [
-  { name: 'N1 only light on', min: 3, mouth: 'act', skill: 1, hands: [{ pairs: 3 }, { pairs: 3 }, { pairs: 4 }] },
-  { name: 'N2 practice    ', min: 4, mouth: 'act', skill: 1, hands: [{ pairs: 3 }, { pairs: 4 }, { pairs: 5, stake: 2 }] },
-  { name: 'N3 house rules ', min: 5, mouth: 'act', skill: 1, hands: [{ pairs: 5 }, { pairs: 5, stake: 2 }, { pairs: 5, stake: 3 }] },
-  { name: 'N4 watching you', min: 6, mouth: 'paint', skill: 1.4, hands: [{ pairs: 5, you: true }, { pairs: 5, stake: 2 }, { pairs: 5, stake: 3 }] },
-  { name: 'N5 power cut   ', min: 5, mouth: 'paint', skill: 0.4, hands: [{ pairs: 5, act: 0, stake: 2, cfg: { mouth: 'none', quiet: 0.35 } }, { pairs: 5, act: 2, stake: 3 }] },
-  { name: 'N6 no mouth    ', min: 6, mouth: 'paint', skill: 1, hands: [{ pairs: 5, act: 3, stake: 2 }, { pairs: 5, stake: 3 }, { pairs: 5, act: 0, stake: 3, cfg: { mouth: 'none', quiet: 0.4, voices: 1 } }] },
-  { name: 'N7 last hand   ', min: 6, mouth: 'paint', skill: 1.4, hands: [{ pairs: 7, stake: 3 }] },
-];
-const GAIN = Number(process.env.GAIN ?? 1), CAP = 8, RETRY = Number(process.env.RETRY ?? 1), STAKE = Number(process.env.STAKE ?? 0);
-const least = (v: number[], rng: Rng) => { const m = Math.min(...v); return rng.pick(v.map((x, i) => [x, i]).filter((x) => x[0] <= m + 1e-9).map((x) => x[1])); };
-
-function pick(who: Who, s: HandState, b: Belief, rng: Rng): { id: number; risk: number } {
-  if (!isRisky(s) || who === 'random' || !s.voices) return { id: rng.pick(s.lumi).id, risk: 0 };
-  if (who === 'casual') { const v = s.lumi.map((c) => s.voices!.filter((x) => x.card === c.id && (x.part !== 'mouth' || rng.chance(0.4))).length); const i = least(v, rng); return { id: s.lumi[i].id, risk: s.lumi.length === 2 ? 0.45 : 0.1 }; }
-  const o = blackoutOdds(b, s); const v = who === 'notes' ? o.map((x) => x + rng.range(0, 0.4)) : o; const i = least(v, rng); return { id: s.lumi[i].id, risk: o[i] };
-}
-function cues(who: Who, s: HandState, r: ReaderState, rng: Rng): Cue[] {
-  const n = s.you.length, odd = s.you.findIndex((c) => c.sym === 'blackout'); const plain = (order: number[], lift: number): Cue[] => order.map((ci, x) => ({ id: s.you[ci].id, x: n < 2 ? 0.5 : x / (n - 1), lifted: x === lift, grip: 0 }));
-  if (odd < 0 || who === 'random') return plain(rng.shuffle(s.you.map((_, i) => i)), -1);
-  const mk = (place: number, lift: number) => { const o = s.you.map((_, i) => i).filter((i) => i !== odd); o.splice(place, 0, odd); return plain(o, lift); };
-  if (who === 'casual') { const p = rng.chance(0.5) ? 0 : rng.int(n); return mk(p, rng.chance(0.55) ? p : -1); }
-  let best = mk(rng.int(n), -1), bv = Infinity; const noise = who === 'logic' ? 0.15 : 0.5; for (let i = 0; i < 8; i++) { const p = rng.int(n); const c = mk(p, rng.chance(0.6) ? p : rng.int(n + 1) - 1); const v = beliefs(r, c)[p] + rng.range(0, noise); if (v < bv) { bv = v; best = c; } } return best;
-}
-function playHand(who: Who, cfg: HandCfg, b: Belief, reader: ReaderState, lit: number, rng: Rng) {
-  let s = deal(cfg, rng.int(2 ** 31)); let fed = 0, called = 0, fin = 0, finOk = 0, her = 0, herOk = 0, draws = 0;
-  while (!s.over) {
-    if (s.turn === 'you') {
-      const risky = isRisky(s); let c = pick(who, s, b, rng);
-      if (risky && who !== 'random' && canFeed(s, lit - fed) && c.risk * stake(s) > 0.8 && lit - fed > stake(s)) { s = feed(s); fed++; const o = blackoutOdds(b, s); c = { id: s.lumi[least(o, rng)].id, risk: 0 }; }
-      const k = s.lumi.length; if (risky) b = observe(b, s, c.id); const t = take(s, c.id); if (risky) { draws++; if (t.called.length) called++; if (k === 2) { fin++; if (!t.blackout) finOk++; } } s = t.state;
-    } else { const risky = isRisky(s), k = s.you.length, q = cues(who, s, reader, rng); const p = plan(s, reader, q); const g = give(p.state, p.id, reader, q); if (risky && k === 2) { her++; if (g.blackout) herOk++; } s = g.state; reader = g.reader; }
-  }
-  return { s, reader, fed, called, fin, finOk, her, herOk, draws };
-}
-if (process.argv[1]?.endsWith('sim_week.ts')) {
-  const N = Number(process.argv[2] ?? 1500); const pct = (a: number, b: number) => ((b ? Math.round((100 * a) / b) : 0) + '%').padStart(4);
-  for (const who of ['random', 'casual', 'notes', 'logic'] as Who[]) {
-    const T = WEEK.map(() => ({ tries: 0, dead: 0, hands: 0, wins: 0, lost: 0, fed: 0, called: 0, fin: 0, finOk: 0, her: 0, herOk: 0, start: 0, draws: 0 })); let clean = 0, deaths = 0;
-    for (let run = 0; run < N; run++) {
-      const rng = new Rng(run * 7919 + 5); let lit = 0, reader = newReader(), died = 0;
-      WEEK.forEach((n, ni) => {
-        const t = T[ni]; const start = Math.min(CAP, Math.max(lit, n.min)); t.start += start;
-        for (let attempt = 0; attempt < 10; attempt++) {
-          t.tries++; lit = Math.min(CAP, start + (attempt ? RETRY : 0)); let acting: Part[] = rng.sample(LIVE, actingFor(lit)); let b = newBelief(acting.length); let alive = true;
-          n.hands.forEach((h, hi) => {
-            if (!alive) return; const want = h.act ?? actingFor(lit);
-            if (hi > 0) { b = revealed(acting); const r = rehearse(acting, want, rng); acting = r.acting; b = rehearsed(b, r.change, want); } else if (h.act !== undefined) { acting = rng.sample(LIVE, h.act); b = newBelief(h.act); }
-            const cfg: HandCfg = { ...defaultHand, mouth: n.mouth, readSkill: n.skill, baseStake: Math.max(1, (h.stake ?? 1) + STAKE), ...h.cfg, pairs: h.pairs, acting, odd: h.you ? { you: 1, lumi: 0 } : { you: 0, lumi: 1 }, first: h.you ? 'lumi' : 'you' };
-            const r = playHand(who, cfg, b, reader, lit, rng); reader = r.reader; t.hands++; t.fed += r.fed; t.called += r.called; t.fin += r.fin; t.finOk += r.finOk; t.her += r.her; t.herOk += r.herOk; t.draws += r.draws; lit -= r.fed;
-            if (r.s.over!.winner === 'you') t.wins++; else { const l = stake(r.s); t.lost += Math.min(l, lit); lit -= l; } if (lit <= 0) alive = false;
-          });
-          if (alive) break; t.dead++; died++;
+const N = Number(process.argv[2] ?? 800), again = process.argv[3] === 'again'; const pct = (a: number, b: number) => `${b ? Math.round((100 * a) / b) : 0}%`.padStart(5);
+for (const bot of ['blind', 'casual', 'reason', 'notes', 'logic'] as Bot[]) {
+  const T = R.WEEK.map(() => ({ start: 0, tries: 0, dark: 0, hands: 0, won: 0, lost: 0, fed: 0, dust: 0, tricks: 0, used: 0, dbl: 0, dblWon: 0 })); let clean = 0, darks = 0; const ends: Record<string, number> = {};
+  for (let i = 0; i < N; i++) {
+    const rng = new Rng(i * 7919 + 5), run = R.newRun(i + 1, again); let died = 0, over = false; run.why = 'sleep';
+    for (let n = 1; n <= 6 && !over; n++) {
+      const t = T[n]; run.night = n; const keep = JSON.stringify(run);
+      for (let attempt = 0; attempt < 12; attempt++) {
+        if (attempt) { Object.assign(run, JSON.parse(keep)); run.retry = 1; run.seed++; run.rng[0] ^= attempt * 977; }
+        if (n >= 3) run.rules = [rng.pick(R.offerRules(run))]; R.startNight(run); t.tries++; if (!attempt) { t.start += R.lights(run); t.dust += run.dust; t.tricks += run.tricks.length; }
+        let b = newBelief(run.acting.length), dead = false, first = true;
+        for (run.hand = 0; run.hand < R.handsIn(run); run.hand++) {
+          const old = run.acting; const dbl = R.doubleOffered(run) && (bot === 'blind' ? rng.chance(0.3) : bot === 'casual' ? rng.chance(0.4) && R.lights(run) > 4 : R.lights(run) > R.planOf(run).base + 2); const h = R.prepareHand(run, dbl); const c = h.cfg;
+          b = first || c.hidden.length || h.burning.length || !h.change ? newBelief(c.acting.length, c.hidden) : rehearsed(revealed(old), h.change, c.acting.length); first = false;
+          const p = playHand(bot, c, b, run.reader, R.lights(run), rng, run.tricks, h.plan.special === 'candle'); run.reader = p.reader; run.dust += p.called + p.bows; for (let k = 0; k < p.fed; k++) R.putOut(run, R.nextOut(run, 1)[0]); t.fed += p.fed; run.tricks = run.tricks.filter((x) => !p.used.includes(x)); t.used += p.used.length;
+          const o = R.settleHand(run, p.s, h.burning, p.wool); t.hands++; if (o.won) t.won++; if (dbl) { t.dbl++; if (o.won) t.dblWon++; } t.lost += o.out.length; if (o.dark) { dead = true; break; }
+          for (let k = 0; k < o.rewards; k++) R.reward(run, bot === 'blind' ? rng.pick(['truth', 'dare', 'dust']) : run.wings > 2 && run.dust < 2 ? 'dust' : rng.chance(0.5) ? 'truth' : 'dare');
+          R.apply(run, { att: rng.pick([1, 0, 0, -1]) }); // story choices
         }
-        lit = Math.max(1, lit) + GAIN;
-      });
-      if (!died) clean++; deaths += died;
+        if (!dead) break; t.dark++; died++;
+      }
+      R.apply(run, { att: rng.pick([1, 1, 0, -1]) }); R.spendEvening(run, bot === 'blind' ? rng.pick(['write', 'visit', 'fix']) : R.lights(run) < 6 || run.stayed >= 2 ? 'fix' : rng.pick(['write', 'visit']));
+      if (n >= 2) for (let k = 0; k < 4; k++) { const w = R.shop(run)[bot === 'casual' || bot === 'blind' || R.lights(run) < 6 ? 0 : rng.int(4)]; if (R.canBuy(run, w) === 'ok') R.buy(run, w); }
+      const e = R.early(run); if (e) { ends[e] = (ends[e] ?? 0) + 1; over = true; }
     }
-    console.log(`\n${who}: whole week without Lights Out ${pct(clean, N)}, Lights Out per run ${(deaths / N).toFixed(2)}`);
-    WEEK.forEach((n, i) => { const t = T[i]; console.log(`  ${n.name} lights at start ${(t.start / N).toFixed(1)} | hands won ${pct(t.wins, t.hands)} | Lights Out per try ${pct(t.dead, t.tries)} | lights lost ${(t.lost / t.tries).toFixed(2)} given ${(t.fed / t.tries).toFixed(2)} | last draw right ${pct(t.finOk, t.fin)} | she takes it back ${pct(t.herOk, t.her)} | called it/hand ${(t.called / t.hands).toFixed(2)} | draws/hand ${(t.draws / t.hands).toFixed(1)}`); });
+    darks += died; if (!died) clean++;
   }
+  console.log(`\n${bot}: week without LIGHTS OUT ${pct(clean, N)}, LIGHTS OUT per week ${(darks / N).toFixed(2)}, early endings ${JSON.stringify(ends)}`);
+  T.forEach((t, n) => { if (n && n < 7) console.log(`  night ${n}: lights at start ${(t.start / N).toFixed(1)}, dust ${(t.dust / N).toFixed(1)}, tricks ${(t.tricks / N).toFixed(1)} | hands won ${pct(t.won, t.hands)} | lights lost ${(t.lost / t.tries).toFixed(2)} given ${(t.fed / t.tries).toFixed(2)} | LIGHTS OUT per try ${pct(t.dark, t.tries)} | doubles ${(t.dbl / t.tries).toFixed(2)} won ${pct(t.dblWon, t.dbl)} | tricks used ${(t.used / t.tries).toFixed(2)}`); });
 }
