@@ -10,7 +10,7 @@ import { cornerArt, house, lampArt, receipt, sagging, tabArt, windowArt } from '
 import { logo } from '../ui/logo.ts';
 import { Nav } from '../ui/nav.ts';
 import { btn, doodlePic, lettering, paint, print, win } from '../ui/parts.ts';
-import { BLUSH, CREAM, INK, PINK, WARM, doodle, edges, line, paper, peg, scribble, spot, svg, swash, tape, wob, type Doodle, type Sheet } from '../ui/scrawl.ts';
+import { BLUSH, CREAM, INK, PINK, WARM, dice, doodle, edges, line, paper, peg, scribble, spot, svg, swash, tape, wob, type Doodle, type Sheet } from '../ui/scrawl.ts';
 import { M } from '../ui/strings_menu.ts';
 import { ending } from './ending.ts';
 import { photo } from './photo.ts';
@@ -37,10 +37,12 @@ export function album(g: Game, at: Tab = last): Promise<void> {
   return new Promise((over) => {
     const root = h('div.tm.tm-album'), sheet = h('div.back'), leaf = h('div.leaf'), book = h('div.book', null, h('div.under0', { html: svg(W, H, paper(W, H, { seed: 31, fill: '#cfc2e2', drop: 14, line: 6 })) }), sheet, leaf), tabs = h('div.tabs'); let now: Tab | '' = '', turn = 0, open = true;
     const close = (quiet = false): void => { if (!open) return; open = false; turn++; nav.end(); root.classList.add('out'); g.snd.sfx('page', { vol: 0.6, rate: 0.9 }); setTimeout(() => root.remove(), 260); if (!quiet) over(); };
-    const page: Page = { g, leaf, get nav() { return nav; }, turn: () => { const mine = turn; return () => mine === turn; }, leave: () => close(true), again: () => show(now as Tab, true) };
+    const page: Page = { g, leaf, get nav() { return nav; }, turn: () => { const mine = turn; return () => mine === turn; }, leave: () => close(true), again: (at) => { show(now as Tab, true); if (g.input.mode === 'keys') nav.focus(leaf.querySelector<HTMLElement>(at), true); } };
     const show = (id: Tab, same = false): void => {
       if (id === now && !same) return; const from = TABS.findIndex((t) => t.id === now), to = TABS.findIndex((t) => t.id === id), t = TABS[to]; now = last = id; turn++; tabs.querySelectorAll('.tab').forEach((e, i) => e.classList.toggle('yes', i === to));
-      sheet.innerHTML = svg(W, H, paper(W, H, { drop: 12, line: 6.5, ...t.page })); leaf.replaceChildren(); leaf.className = `leaf p-${id}`; PAGES[id](page); if (!same) { g.snd.sfx('page', { rate: 0.95 + to * 0.04 }); book.animate([{ transform: `perspective(2600px) rotateY(${from < to ? -24 : 16}deg) translateX(${from < to ? -40 : 30}px)`, filter: 'brightness(.7)' }, { transform: 'perspective(2600px) rotateY(0deg)', filter: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,1.1,.4,1)' }); }
+      sheet.innerHTML = svg(W, H, paper(W, H, { drop: 12, line: 6.5, ...t.page })); leaf.replaceChildren(); leaf.className = `leaf p-${id}`; const mine = turn;
+      // The sheet turns at once. What is drawn on it follows one frame later, so that slow phones answer right away too.
+      if (same) PAGES[id](page); else requestAnimationFrame(() => { if (mine === turn) PAGES[id](page); }); if (!same) { g.snd.sfx('page', { rate: 0.95 + to * 0.04 }); book.animate([{ transform: `perspective(2600px) rotateY(${from < to ? -24 : 16}deg) translateX(${from < to ? -40 : 30}px)`, filter: 'brightness(.7)' }, { transform: 'perspective(2600px) rotateY(0deg)', filter: 'none' }], { duration: 240, easing: 'cubic-bezier(.2,1.1,.4,1)' }); }
     };
     TABS.forEach((t, i) => tabs.append(h('button.tab', { style: `top:${34 + i * 152}px;color:${t.ink}`, html: svg(304, 146, tabArt(304, 146, i + 2, t.fill)), 'data-go': `tab.${t.id}`, onclick: () => show(t.id) }, h('span.in', null, doodlePic(t.icon, 58, t.ink, 7, i + 1), h(`span${g.tr(M[t.id]).length > 10 ? '.long' : ''}`, null, g.tr(M[t.id]))))));
     root.append(h('div.tm-dim', { style: '--dim:.7' }), tabs, book, btn(g.tr(M.back), () => { g.snd.sfx('ui_back'); close(); }, { seed: 9, fill: PINK, edge: INK, go: 'back', cls: 'big.end' })); g.ui.root.append(root);
@@ -50,11 +52,11 @@ export function album(g: Game, at: Tab = last): Promise<void> {
   });
 }
 /** What a page may use. `turn()` gives a test that is true as long as the page is still open. */
-interface Page { g: Game; leaf: HTMLElement; readonly nav: Nav; turn: () => () => boolean; leave: () => void; again: () => void }
+interface Page { g: Game; leaf: HTMLElement; readonly nav: Nav; turn: () => () => boolean; leave: () => void; /** Draws the page again. The button that matches `at` keeps the focus. */ again: (at: string) => void }
 const PAGES: Record<Tab, (p: Page) => void> = { endings: endingsPage, truths: truthsPage, mouths: mouthsPage, feats: featsPage, nights: nightsPage };
 const head = (text: string, n: number, of: number, seed: number): HTMLElement => h('h1', null, lettering(text, seed), h('small', null, `${n}/${of}`));
 /** A little button in the corner for pages with more than one sheet. */
-function corners(p: Page, at: number, of: number, go: (i: number) => void): void { if (of < 2) return; const c = (d: number): HTMLElement => h(`button.turn${d < 0 ? '.left' : ''}`, { html: svg(190, 172, cornerArt(d < 0)), 'data-go': d < 0 ? 'before' : 'after', 'aria-label': d < 0 ? '<' : '>', onclick: () => { p.g.snd.sfx('page'); go((at + d + of) % of); } }); p.leaf.append(c(-1), c(1), h('div.count', null, `${at + 1}/${of}`)); }
+function corners(p: Page, at: number, of: number, go: (i: number) => void): void { if (of < 2) return; const c = (d: number): HTMLElement => h(`button.turn${d < 0 ? '.left' : ''}`, { html: svg(190, 172, cornerArt(d < 0)), 'data-go': d < 0 ? 'before' : 'after', 'aria-label': d < 0 ? '<' : '>', onclick: () => { p.g.snd.sfx('page'); go((at + d + of) % of); p.again(d < 0 ? '.turn.left' : '.turn:not(.left)'); } }); p.leaf.append(c(-1), c(1), h('div.count', null, `${at + 1}/${of}`)); }
 
 // ---------------------------------------------------------------- endings
 function endingsPage(p: Page): void {
@@ -88,7 +90,7 @@ function truthsPage(p: Page): void {
   const { g, leaf } = p, per = 8, of = Math.max(1, Math.ceil(truths.length / per)); truthAt = Math.min(truthAt, of - 1); const heard = truths.filter((t) => g.data.truths.includes(t.id)).length; leaf.append(head(g.tr(M.truths), heard, truths.length, 5), h('span.ink.d1', { html: svg(120, 120, doodle('lips', PINK, 6, 2)) }));
   truths.slice(truthAt * per, truthAt * per + per).forEach((t, i) => {
     const yes = g.data.truths.includes(t.id), c = i % 2, r = Math.floor(i / 2), says = t.a.flatMap((b) => ('write' in b && b.write ? [g.tr(b.write)] : [])); leaf.append(h(`div.truth${yes ? '' : '.no'}`, { style: `left:${104 + c * 762}px;top:${148 + r * 204}px;--r:${(wob(i, 8) * 0.35).toFixed(2)}deg` }, h('p.q', null, yes ? g.tr(t.q) : '???'), yes ? h('div.a', null, ...says.map((s) => h('p', null, s))) : h('span', { html: svg(420, 70, scribble(380, 46, '#cbbfe0', { turns: 9, width: 4, seed: i + 3 })) })));
-  }); corners(p, truthAt, of, (i) => { truthAt = i; p.again(); });
+  }); corners(p, truthAt, of, (i) => { truthAt = i; });
 }
 
 // ---------------------------------------------------------------- mouths
@@ -101,15 +103,22 @@ function mouthsPage(p: Page): void {
   const jobs: (() => void)[] = []; all.slice(mouthAt * per, mouthAt * per + per).forEach((m, i) => {
     const n = all.length - (mouthAt * per + i), slot = h('div.film'), b = h('button.mug', { 'data-go': 'mouth', style: `left:${64 + (i % 4) * 392 + wob(i, 3) * 10}px;top:${146 + Math.floor(i / 4) * 424}px;--r:${(wob(i, 9) * 5).toFixed(1)}deg;--i:${i}`, onclick: () => bigMouth(p, m, n, all.length) }, print(slot, 292, 292, { seed: n + 2, pad: 14, foot: 58, cap: g.tr(M.mouthNo, { n, k: all.length }) })); leaf.append(b); const old = shots.get(m);
     if (old) slot.append(old); else jobs.push(() => { const c = photo(g, { pose: { ...MOOD[n % MOOD.length] }, drawn: m, zoom: 2.6, y: 128, back: 'night', hands: 'none' }, 440, 440); shots.set(m, c); slot.append(c); slot.classList.add('new'); g.snd.sfx('pencil', { vol: 0.15 }); });
-  }); corners(p, mouthAt, of, (i) => { mouthAt = i; p.again(); }); later(jobs, alive);
+  }); corners(p, mouthAt, of, (i) => { mouthAt = i; }); later(jobs, alive);
 }
 /** Pictures are taken one after the other, so that the page opens at once. */
 function later(jobs: (() => void)[], alive: () => boolean): void { const step = (): void => { if (!alive()) return; const j = jobs.shift(); if (!j) return; j(); setTimeout(() => requestAnimationFrame(step), 24); }; setTimeout(() => requestAnimationFrame(step), 260); }
 function bigMouth(p: Page, m: Drawn, n: number, of: number): void {
   const { g } = p, slot = h('div.film'); g.snd.sfx('page'); p.nav.on = false; let pic: HTMLCanvasElement | null = null; const w = win(g, { w: 1560, h: 1010, y: 34, rot: -0.7, cls: 'tm-bigmouth', sheet: { seed: 17, fill: '#fff6e4', ear: 'tr', drop: 18 }, dim: 0.72, first: (q) => q.querySelector<HTMLElement>('.tm-btn'), onClose: () => { p.nav.on = true; } });
   const keep = btn(g.tr(M.save), () => void (async () => { if (!pic) return; g.snd.sfx('shutter'); g.snd.sfx('stamp'); if (g.robot || g.q.has('monkey') || !(await handOut(pic, `moth-girl-mouth-${n}.png`))) return; keep.querySelector('.tx')!.replaceChildren(lettering(g.tr(M.savedPic), 2, 0.6)); keep.classList.add('done'); })(), { seed: 4, fill: PINK, edge: INK, icon: 'heart', go: 'save', cls: 'big.keep' });
-  w.page.append(h('div.shot1', null, slot), h('div.side', null, h('p.no1', null, g.tr(M.mouthNo, { n, k: of })), h('p.hand', null, g.tr(M.mouthMe)), keep, btn(g.tr(M.back), () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 6, go: 'back', cls: 'big' })));
+  w.page.append(h('div.shot1', null, slot), h('div.side', null, h('p.no1', null, g.tr(M.mouthNo, { n, k: of })), h('p.hand', null, g.tr(M.mouthMe)), keep, btn(g.tr(M.back), () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 6, go: 'back', cls: 'big' }), h('span.kiss', { html: kiss(m) })));
   setTimeout(() => void poster(g, m, n).then((c) => { pic = c; slot.append(c); slot.classList.add('new'); }), 300);
+}
+/** The same mouth pressed on the page: one good print and a weak one beside it, with the fine creases that lipstick leaves on paper. */
+function kiss(m: Drawn): string {
+  const p = m.flat(), x0 = Math.min(...p.map((q) => q[0])), x1 = Math.max(...p.map((q) => q[0])), y0 = Math.min(...p.map((q) => q[1])), y1 = Math.max(...p.map((q) => q[1])), k = Math.min(250 / Math.max(20, x1 - x0), 130 / Math.max(10, y1 - y0), 4.4); let lips = '', dry = '';
+  m.forEach((a, i) => { const q = a.map(([x, y, w], n): [number, number, number] => [(x - (x0 + x1) / 2) * k, (y - (y0 + y1) / 2) * k, Math.min(30, 5 + w * k * 0.62) * (0.4 + 0.6 * Math.sin(Math.PI * Math.min(1, (n + 0.3) / (a.length - 0.4))))]); lips += line(q, '#e8276a', i + 3, 1);
+    for (let n = 1; n < q.length; n++) { const [ax, ay, aw] = q[n - 1], [bx, by, bw] = q[n], l = Math.hypot(bx - ax, by - ay) || 1, ux = (by - ay) / l, uy = (ax - bx) / l; for (let d = 5; d < l; d += 8 + 5 * dice(d, i + n)) { const t = d / l, r = ((aw + (bw - aw) * t) / 2) * (0.7 + 0.5 * dice(d, n + 9)), o = wob(d, i + 2) * 2.4, X = ax + (bx - ax) * t, Y = ay + (by - ay) * t; dry += line([[X - ux * r + o, Y - uy * r, 0.6], [X, Y, 1.9], [X + ux * r - o, Y + uy * r, 0.6]], '#fff6e4', n); } } });
+  return svg(460, 290, `<g transform="translate(268 176) rotate(10) scale(.94)" opacity=".22">${lips}</g><g transform="translate(190 112) rotate(-7)">${lips}${dry}</g>`);
 }
 /** The picture to save and to share, 1080 x 1080: a taped photo, one line in her hand, the logo in the corner. */
 export async function poster(g: Game, m: Drawn, n = 1): Promise<HTMLCanvasElement> {

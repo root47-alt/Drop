@@ -56,11 +56,11 @@ export function win(g: Game, o: WinOpt): Pane {
   const close = (): void => { if (!open) return; open = false; nav.end(); el.classList.add('out'); g.snd.sfx('page', { vol: 0.5, rate: 0.9 }); o.onClose?.(); res(); setTimeout(() => el.remove(), 260); };
   const nav: Nav = new Nav(g, el, { modal: true, back: o.back ?? close, first: () => o.first?.(page) ?? null, key: o.key }); queueMicrotask(() => { if (open && !nav.el && g.input.mode === 'keys') nav.focus(o.first?.(page) ?? nav.list()[0], true); }); return { el, page, nav, close, done };
 }
-/** One question, two answers. True means yes. The careful answer is chosen first. */
+/** One question, two answers. True means yes. The careful answer is chosen first, and where something can be lost for good it is the pink one. */
 export function ask(g: Game, text: string, yes: string, no: string, o: { danger?: boolean; sub?: string } = {}): Promise<boolean> {
   return new Promise((r) => {
-    let v = false; const w = win(g, { w: 980, h: 470, rot: 1.4, cls: 'tm-ask', sheet: { seed: 9, torn: 'b', drop: 16 }, dim: 0.5, first: (p) => p.querySelector<HTMLElement>('.stay'), onClose: () => r(v) }); const stay = btn(no, () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 5, go: 'stay', cls: 'big.stay' });
-    w.page.append(h('p.q', null, text), o.sub ? h('p.s', null, o.sub) : '', h('div.row', null, btn(yes, () => { v = true; g.snd.sfx('ui_ok'); w.close(); }, { seed: 8, fill: PINK, edge: INK, danger: o.danger, go: o.danger ? undefined : 'yes', cls: 'big' }), stay)); g.snd.sfx('page', { vol: 0.7 });
+    let v = false; const w = win(g, { w: 980, h: 470, rot: 1.4, cls: 'tm-ask', sheet: { seed: 9, torn: 'b', drop: 16 }, dim: 0.5, first: (p) => p.querySelector<HTMLElement>('.stay'), onClose: () => r(v) }); const stay = btn(no, () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 5, go: 'stay', cls: 'big.stay', ...(o.danger ? { fill: PINK, edge: INK } : {}) });
+    w.page.append(h('p.q', null, text), o.sub ? h('p.s', null, o.sub) : '', h('div.row', null, btn(yes, () => { v = true; g.snd.sfx('ui_ok'); w.close(); }, { seed: 8, ...(o.danger ? {} : { fill: PINK, edge: INK }), danger: o.danger, go: o.danger ? undefined : 'yes', cls: 'big' }), stay)); g.snd.sfx('page', { vol: 0.7 });
   });
 }
 
