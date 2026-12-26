@@ -24,7 +24,7 @@ export const MOODS: Record<EyeName, Mood> = {
   closed: { ink: 'closed', brow: [[-34, -44, 0.6], [-14, -51, 3], [10, -49, 2.4], [32, -39, 0.4]] },
   laugh: { ink: 'laugh', brow: [[-36, -56, 0.6], [-14, -65, 3], [10, -63, 2.4], [32, -51, 0.4]] },
   cross: { ink: 'cross', brow: [[-42, -50, 0.8], [-18, -46, 4.2], [12, -34, 4], [36, -18, 0.6]] },
-  fluster: { ink: 'fluster', brow: [[-42, -50, 0.6], [-20, -61, 3], [8, -70, 3], [30, -76, 0.4]], iris: 0.8 },
+  fluster: { ink: 'cross', brow: [[-42, -50, 0.6], [-20, -61, 3], [8, -70, 3], [30, -76, 0.4]], iris: 0.86 },
 };
 
 export interface FaceLook {
@@ -100,14 +100,16 @@ function eye(c: CanvasRenderingContext2D, k: 0 | 1, f: FaceLook): void {
   stroke(c, br, INK, 0.5, seed + 9); stroke(c, [[br[1][0] - 9 * d, br[1][1] + 6.4, 0.3], [br[1][0] + 5 * d, br[1][1] + 4.4, 1.1], [br[2][0] + 2 * d, br[2][1] + 4.6, 0.3]], INK, 0.3, seed + 4);
 }
 
+/** The scribble on her cheeks when she is caught, from a painting (art/lumi/blush.webp, 6 pixels per unit): where it starts on the picture, its size there, its corner on her face. */
+export const scribble: { sheet: CanvasImageSource | null } = { sheet: null }; const SCRIBBLE = [[0, 388, 305, 466.8, 402.8], [392, 402, 291, 596, 400.5]] as const;
 /** Fine parallel pen lines under the eyes: always a few, long and dense when she blushes, and a scribble across them when she is caught. */
 function cheeks(c: CanvasRenderingContext2D, f: FaceLook): void {
   const b = Math.min(1, f.blush), day = 1 - Math.min(1, f.glow * 1.6); if (day < 0.03) return; c.save();
   for (const [x, y, r] of [[470, 421, 0.02], [623, 412, -0.03]] as const) {
     if (b > 0.05) { c.globalAlpha = 0.3 * b * day; shape(c, [[x - 6, y + 3], [x + 8, y - 5], [x + 25, y - 6], [x + 38, y - 3], [x + 35, y + 6], [x + 19, y + 13], [x + 1, y + 12]], '#ff7fa6'); }
     for (let i = 0; i < 9; i++) { const mid = i >= 1 && i <= 6; c.globalAlpha = (mid ? 0.72 + 0.28 * b : b) * day; if (c.globalAlpha < 0.05) continue; const q = x + i * 4.1 + Math.sin(i * 2.7 + x) * 0.9, h = (10 + 3.4 * Math.sin(i * 1.9 + x)) * (0.8 + 0.42 * b), y0 = y - 4 + i * 4 * r + Math.sin(i * 3.1) * 1.4; stroke(c, [[q + 3.4, y0, 0.25], [q + 0.8, y0 + h * 0.5, 1.05], [q - 3.4, y0 + h, 0.2]], HATCH, 0.2, i + f.seed); }
-    if (b > 0.75) { c.globalAlpha = Math.min(1, (b - 0.75) * 3.4) * day; const z: P3[] = []; for (let i = 0; i <= 11; i++) z.push([x + 1 + i * 3.1, y + (i % 2 ? 8 : -1) + Math.sin(i * 2.3 + f.seed) * 1.8, i === 0 || i === 11 ? 0.4 : 1.5]); stroke(c, z, '#ff2f6e', 0.3, f.seed); }
   }
+  const im = scribble.sheet; if (im && b > 0.75) for (const [i, [sx, sw, sh, x, y]] of SCRIBBLE.entries()) { c.save(); c.globalAlpha = Math.min(1, (b - 0.75) * 4.4) * day; c.translate(x + sw / 12, y + sh / 12); c.rotate(0.045 * Math.sin(f.seed * 2.1 + i)); c.scale(1 + 0.03 * Math.sin(f.seed * 1.3 + i), 1 + 0.05 * Math.sin(f.seed * 2.7 + i)); c.drawImage(im, sx, 0, sw, sh, -sw / 12, -sh / 12, sw / 6, sh / 6); c.restore(); }
   c.restore();
 }
 
@@ -152,6 +154,7 @@ const CELS: Record<Exclude<MouthShape, 'none'>, readonly [Cel, Cel, Cel]> = {
   laugh: [['open', 0.88, 0.86, 0, 0, 0], ['shout', 0.92, 0.82, 0, -2, 0], ['shout', 0.98, 0.98, 0, -2, 0]],
   open: [['oh', 0.78, 1, 0, 2, 0], ['oh', 0.76, 1.2, 0, 3, 0], ['shout', 0.72, 0.84, 0, 0, 0]],
   kiss: [['kiss', 0.72, 0.86, 0, 1, 0], ['kiss', 0.72, 0.86, 0, 1, 0], ['kiss', 0.72, 0.86, 0, 1, 0]],
+  hey: [['hey', 0.62, 0.62, 0, -2, 0], ['hey', 0.66, 0.74, 0, -3, 0], ['hey', 0.72, 0.9, 0, -4, 0]],
   pout: [['sulk', 0.6, 0.78, 0, 3, 0], ['sulk', 0.62, 0.95, 0, 3, 0], ['half', 0.66, 1.15, 0, 3, 0]],
   flat: [['sulk', 0.78, 0.56, 0, 1, 0.05], ['sulk', 0.78, 0.76, 0, 1, 0.05], ['half', 0.8, 0.95, 0, 1, 0.05]],
   wobble: [['sulk', 0.8, 0.64, 0, 1, 0, 1.3], ['sulk', 0.8, 0.84, 0, 1, 0, 1.3], ['half', 0.84, 1, 0, 1, 0, 1.3]],
