@@ -1,7 +1,93 @@
-import type { EndingId } from '../content/types.ts';
+import { evenings, eveningsAgain, quietNight, secondThought } from '../content/index.ts';
+import type { EndingId, Reply, T } from '../content/types.ts';
+import { clear } from '../engine/dom.ts';
 import type { Game } from '../game.ts';
-import { spendEvening } from '../game/run.ts';
-/** The phone between two nights. Returns an ending when a choice leads to one. */
-export async function evening(g: Game): Promise<EndingId | null> { spendEvening(g.run!, 'fix'); await g.wait(200); return null; }
-/** Only Watt's shop, for Insomnia. */
-export async function lampShop(g: Game): Promise<void> { await g.wait(200); }
+import { MAX_TRICKS, SOCKETS, apply, lights, newRun, shop, sleepless, topUp, train, type EveningPlan, type Run } from '../game/run.ts';
+import { Nav } from '../ui/nav.ts';
+import { P } from '../ui/strings_phone.ts';
+import { options } from './night.ts';
+import { photo, type PhotoOpt } from './photo.ts';
+import { lift, play, toBlack } from './play.ts';
+import { Chat } from './phone/chat.ts';
+import { Desk } from './phone/desk.ts';
+import { Glows, NoLights } from './phone/feeds.ts';
+import { Plans, box, type Plan } from './phone/plans.ts';
+import { Phone, type AppId } from './phone/shell.ts';
+import { Shop } from './phone/shop.ts';
+import { PINK, paint } from './phone/draw.ts';
+import { drawFix, drawSleep, drawVisit, drawWrite, heartSticker } from './phone/things.ts';
+
+/**
+ * The hour between two nights: your phone, the lamp shop, and one decision on torn paper.
+ * Nothing here has to be done except the decision, and nothing here waits for anything else: a player in a hurry taps one paper twice.
+ */
+const BATTERY = [84, 71, 58, 46, 12, 100], CLOCK = '20:47';
+/** How far she has moved in, 0 to 5. It decides what is stuck on the phone and how close her picture is. */
+export const levelOf = (att: number): number => (att < 2 ? 0 : att < 4 ? 1 : att < 6 ? 2 : att < 8 ? 3 : att < 9 ? 4 : 5);
+/** Her profile picture. Shy at first, then every evening a little nearer to the camera. There is always something in front of her mouth: a sticker, or the edge of the picture. */
+export function portrait(g: Game, level: number, day: number): HTMLCanvasElement {
+  const r = g.run!, at = (px: number, py: number, zoom: number, pose: PhotoOpt['pose'], tilt = 0): PhotoOpt => { const z = 1.12 * zoom; return { pose, tilt, zoom, x: (566 - px) * z, y: (430 + 90 / zoom - py) * z }; };
+  const o = day === 6 ? at(566, 410, 1.6, { eyes: 'calm', mouth: 'none', ant: 'calm' }) : [at(712, 452, 1.3, { eyes: 'away', mouth: 'none', ant: 'droop' }, 0.2), at(560, 420, 1.45, { eyes: 'happy', mouth: 'smile', ant: 'up' }, -0.06), at(560, 408, 1.9, { eyes: 'sly', mouth: 'smile', ant: 'up' }, 0.1), at(562, 300, 3.3, { eyes: 'happy', mouth: 'smile' }, -0.05), at(562, 336, 4.8, { eyes: 'wide', mouth: 'grin' }, 0.04), at(632, 374, 7.6, { eyes: 'wide', mouth: 'grin' })][level];
+  const c = photo(g, { ...o, wear: 5 - r.wings, back: day === 6 ? [0.16, 0.11, 0.3] : [0.62, 0.16, 0.36] }, 480, 480); if (day < 6 && (level === 1 || level === 2)) paint(c.getContext('2d')!, heartSticker(PINK, 2), level === 1 ? 243 : 254, level === 1 ? 266 : 290, 0.24, level === 1 ? 0.86 : 1.06); return c;
+}
+/** Nobody is there. The sun has just gone behind the house across the street. */
+function room(g: Game, warm: boolean): void { const w = g.world, r = g.run!; g.ui.hush(); clear(g.ui.hud); clear(g.ui.top); w.clearCards(); w.outside = true; w.peek = false; w.candle = 0; w.noon = 0; w.dawn = 0; w.windowOpen = false; w.dusk = warm ? 1 : 0.4; w.showBulbs = 1; w.showTable = 1; w.clutter = Math.round(r.att * 0.8); w.look(0, 26, 1.07, true); w.setBulbs(r.bulbs, true); for (let i = 0; i < 60; i++) w.update(0.05); }
+
+export async function evening(g: Game): Promise<EndingId | null> {
+  const r = g.run!, w = g.world, day = Math.max(1, Math.min(6, r.night)), e = evenings[day - 1], again = r.again ? eveningsAgain[day] : undefined;
+  // She decides now what to train for the coming night, so that @nolights tells the truth about it. And the empty sockets are filled now, so that a bulb you add tonight is really one more.
+  const part = train(r); const before = r.bulbs.map((b) => b.on); topUp(r, r.night + 1); const level = levelOf(r.att); room(g, true); const face = portrait(g, level, day); room(g, true);
+  const desk = new Desk(g), live = desk.live, phone = new Phone(g, live, { level: day === 6 ? Math.min(level, 3) : level, battery: BATTERY[day - 1], clock: CLOCK });
+  let refused = false, end: EndingId | null = null; const feed = new NoLights(g, phone, live, e, part, () => r.trust);
+  const does = (x: Reply['do']): void => { apply(r, x); feed.refresh(); plans.refresh(); };
+  const chat = new Chat(g, phone, live, {
+    script: e, chat: again?.chat ?? e.chat, noa: again?.noa ?? e.noa, soft: day === 6, level, face,
+    onReply: (x) => { does(x.do); g.tally('replies'); if (day === 6 && x.kind === 'no' && secondThought) { refused = true; void chat.second(secondThought).then(() => { refused = false; }); } }, onRead: () => { does(e.onRead.do); g.tally('read'); },
+    onNote: (t) => { feed.note(t); phone.notify(t, () => phone.open('nolights')); }, canPay: () => r.dust >= (e.unknown?.cost ?? 0), onOffer: () => { r.dust -= e.unknown!.cost; end = e.unknown!.ending; g.snd.sfx('pay'); },
+  });
+  phone.add(chat); phone.add(new Glows(g, phone, live, e, face)); phone.add(feed); if (e.watt) phone.add(store(g, desk, phone, e.watt, () => plans));
+  const plans = new Plans(g, live, papers(g, day)); desk.root.append(plans.el, phone.el); live.again(); const nav = drive(g, desk, phone, chat);
+  g.playMusic('phone'); g.snd.ambience('evening'); void lift(g, 500); const step = (dt: number): void => { desk.step(dt); phone.step(dt); plans.step(dt); }; g.ticks.add(step); await g.wait(260); desk.cover(); phone.enter(); plans.enter(); g.snd.sfx('page', { vol: 0.5 }); g.snd.sfx('ui_open', { delay: 120 });
+  void before; await g.dir.until(() => !!plans.chosen || !!end); nav.on = false;
+
+  // ---------------------------------------------------------------- the decision, played in the room
+  if (end) { phone.leave(); plans.go(); await toBlack(g, 700); return finish(g, desk, nav, step, end); }
+  const k = plans.chosen as EveningPlan; plans.go(); if (k === 'write') phone.aside(); else phone.leave(); desk.clear(); w.look(0, 0, 1); await g.wait(620);
+  const x = await play(g, e[k], options(g)); if (k === 'write') r.stayed++; g.tally(k); if (x) return finish(g, desk, nav, step, x);
+  if (refused) { await play(g, quietNight, options(g)); g.ui.hush(); }
+  g.ui.hush(); phone.leave(); await toBlack(g, 700); return finish(g, desk, nav, step, null);
+}
+function finish(g: Game, desk: Desk, nav: Nav, step: (dt: number) => void, e: EndingId | null): EndingId | null { g.ticks.delete(step); nav.end(); desk.end(); g.world.dusk = 0; g.world.look(0, 0, 1, true); g.ui.hush(); return e; }
+
+/** The three papers of the week. What stands on them is what happens, also when your pockets or the sockets are full. */
+function papers(g: Game, day: number): Plan[] {
+  const r = g.run!, trick = (): T => (day === 1 ? P.plusDust : r.tricks.length >= MAX_TRICKS ? P.pockets : P.plusTrick);
+  return [
+    { id: 'write', title: P.write, gain: trick, why: P.writeWhy, warn: r.stayed >= 3 ? P.tired : null, draw: drawWrite(), paper: { fill: '#ffd3e2', torn: 'br', amp: 11, boil: true }, at: { x: 14, y: 214, r: -1.8, w: 806, h: 288 } },
+    { id: 'visit', title: P.visit, gain: trick, why: P.visitWhy, draw: drawVisit(), left: true, paper: { fill: '#fff0bf', torn: 'tl', amp: 11, grid: '#e6cf8c', boil: true }, at: { x: 34, y: 484, r: 1.4, w: 812, h: 290 } },
+    { id: 'fix', title: P.fix, gain: () => (lights(r) >= SOCKETS ? P.string : P.plusLight), why: P.fixWhy, draw: drawFix(), paper: { fill: '#fff6e4', torn: 'tr', amp: 11, rule: '#b9c8e8', boil: true }, at: { x: 8, y: 764, r: -1.1, w: 806, h: 290 } },
+  ];
+}
+/** The shop with everything that has to happen when something is sold: it flies out of the phone and into your room. */
+function store(g: Game, desk: Desk, phone: Phone, line: T, plans: () => Plans): Shop {
+  const r = g.run!; const s: Shop = new Shop(g, phone, desk.live, line, shop(r), (w, from) => {
+    const a = box(from), i = w.kind === 'bulb' ? r.bulbs.findIndex((b, k) => b.on && !g.world.bulbs[k].on) : r.tricks.length - 1, to = plans().target(w.kind, Math.max(0, i)); const b = box(to), z = g.stage.scale, o = box(desk.root), up = g.stage.turned; const p = (q: DOMRect): [number, number] => (up ? [(q.top + q.height / 2 - o.top) / z, (o.right - q.right + q.width / 2) / z] : [(q.left + q.width / 2 - o.left) / z, (q.top + q.height / 2 - o.top) / z]); const [ax, ay] = p(a), [bx, by] = p(b);
+    const f = document.createElement('i'); f.className = 'ph-fly'; f.style.cssText = `left:${ax - 80}px;top:${ay - 80}px;width:160px;height:160px;`; f.style.backgroundImage = from.style.backgroundImage; desk.root.append(f); const fly = f.animate([{ transform: 'none' }, { transform: `translate(${(bx - ax) * 0.45}px, ${Math.min(ay, by) - ay - 90}px) rotate(160deg) scale(1.1)`, offset: 0.5 }, { transform: `translate(${bx - ax}px, ${by - ay}px) rotate(352deg) scale(.6)` }], { duration: 460, easing: 'ease-in-out' });
+    fly.onfinish = () => { f.remove(); plans().refresh(); if (w.kind === 'bulb') { g.snd.sfx('bulb_on'); if (i >= 0) g.world.plug(i, w.id); } else g.snd.sfx('trick'); }; if (w.kind === 'bulb') g.snd.sfx('bulb_squeak', { delay: 200 });
+  }); return s;
+}
+/** Keys, pad and taps beside the phone. The shoulder button (or N) turns to the next app. */
+function drive(g: Game, desk: Desk, phone: Phone, chat: Chat | null): Nav {
+  const nav = new Nav(g, desk.root, { key: (k) => { if (k === 'note') { phone.turn(1); return true; } if (k === 'back' && phone.app !== 'chat') { phone.open('chat'); return true; } return false; }, first: () => (phone.app === 'chat' && chat ? chat.firstReply() ?? chat.log : phone.tab(phone.app)) });
+  g.listen({ down: () => phone.apps.get(phone.app)?.hurry?.() ?? false }); const end = nav.end.bind(nav); nav.end = () => { end(); desk.end(); }; return nav;
+}
+
+/** Only Watt's shop, for Insomnia. He is awake as well, but it costs. */
+export async function lampShop(g: Game): Promise<void> {
+  const r = g.run!, w = g.world; room(g, false); const desk = new Desk(g), phone = new Phone(g, desk.live, { level: levelOf(r.att), battery: 1 + ((r.night * 37) % 99), clock: '3:59' }); const line = evenings[[2, 5, 3][r.night % 3]].watt ?? evenings[1].watt!;
+  const plans = new Plans(g, desk.live, [{ id: 'sleep', title: P.sleep, gain: () => ({ en: '', es: '' }), why: P.sleepWhy, draw: drawSleep(), paper: { fill: '#dcd3f7', torn: 'tr', amp: 11, boil: true }, at: { x: 14, y: 470, r: -1.6, w: 806, h: 290 } }], false); const s = store(g, desk, phone, line, () => plans); phone.app = 'shop'; phone.add(s); desk.root.append(plans.el, phone.el); desk.live.again(); const nav = drive(g, desk, phone, null);
+  g.playMusic('phone'); void lift(g, 400); const step = (dt: number): void => { desk.step(dt); phone.step(dt); plans.step(dt); }; g.ticks.add(step); await g.wait(160); desk.cover(); phone.enter(); plans.enter(); phone.open('shop'); await g.dir.until(() => !!plans.chosen); nav.on = false; plans.go(); phone.leave(); desk.clear(); void w; await toBlack(g, 600); finish(g, desk, nav, step, null);
+}
+
+/** For the test tools: window.eve(3, { att: 7, trust: 4 }) goes straight to an evening, day 0 to the shop of Insomnia. */
+if (import.meta.env.DEV) Object.assign(window, { eve: (day: number, o: Partial<Run> & { app?: AppId } = {}) => { const g = (window as unknown as { game: Game }).game, { app, ...more } = o, r = day ? newRun(7, !!o.again) : sleepless(7); void app; Object.assign(r, { night: day || 5 }, more); g.run = r; g.flow(async (x) => { x.world.black = true; x.gfx.post.fade = 1; Object.assign(window, { __eve: null }); const e = day ? await evening(x) : await lampShop(x); Object.assign(window, { __eve: e ?? 'done' }); }); } });

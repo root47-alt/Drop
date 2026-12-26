@@ -22,7 +22,7 @@ export class Glows implements App {
     this.el.append(h('div.top', null, h('div.me', null, pic, h('i', { html: svg(170, 170, ringOf(e.day > 5)) })), h('div.nm', null, 'lumi.glows'), e.day > 5 ? null : drawn(784, 190, sparkles(), 'spark')));
     // The sixth evening: she has nothing to announce. The wall is still pink, and there is nobody on it.
     if (e.day > 5) { const n = h('div.none'); live.do(() => { n.textContent = tr(e.glows[0].t); }); this.el.append(n, drawn(420, 300, grp(ln([[40, 40, 3], [180, 46, 6], [372, 34, 3]], '#c98fab', 2) + ln([[60, 250, 2], [220, 256, 5], [350, 244, 2]], '#c98fab', 3) + grp(kiss('#e7a5c0', 4), 'translate(210 150) rotate(-10) scale(1.7)')), 'empty')); return; }
-    e.glows.forEach((p, i) => this.post(p, i, `d${e.day}${'ab'[i]}`, live));
+    e.glows.forEach((p, i) => this.post(p, i, `d${e.day}${'ab'[i]}`, live)); phone.badge('glows', e.glows.length);
   }
   private post(p: Post, i: number, pic: string, live: Live): void {
     const like = h('span'), say = h('p'), b = h('button.ph-post', { onclick: () => this.like(b, i) }, h('div.shot', { html: svg(350, 372, sheet(350, 372, i + 31, { torn: '', fill: '#fffaf2', ink: 7, amp: 5 })) }, picture(pic), h('i.tape', { html: svg(170, 52, tape(170, 52, i + 3, i ? '#ffd873' : '#ff9cc4', i ? 'bars' : 'dots')) })), h('div.txt', null, say, p.at ? place(live, p.at) : null, h('div.by', null, h('i', { html: svg(60, 56, grp(heart(LIP, 3, 9), 'translate(30 28) scale(.56)')) }), like))); b.classList.add(i % 2 ? 'r' : 'l'); this.el.append(b);

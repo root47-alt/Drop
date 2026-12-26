@@ -51,7 +51,7 @@ function side(a: P2, b: P2, torn: boolean, s: number, amp: number): number[][] {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(2, Math.round(l / (torn ? 15 : 76))), ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l; const o: number[][] = [];
   for (let i = 0; i < n; i++) { const k = i / n, q = torn ? amp * (drift(i * 0.32, s) * 0.95 + wob(i, s + 7) * 0.32) : amp * 0.3 * wob(i, s); const m = i ? q : q * 0.4; o.push([a[0] + ux * l * k + uy * m, a[1] + uy * l * k - ux * m]); } return o;
 }
-export interface Sheet { fill?: string; /** What shows where it is torn. */ core?: string; ink?: number; /** Which sides are torn: any of t r b l. */ torn?: string; /** Colour of the ruled lines. */ rule?: string; grid?: string; shadow?: number; amp?: number }
+export interface Sheet { fill?: string; /** What shows where it is torn. */ core?: string; ink?: number; /** Which sides are torn: any of t r b l. */ torn?: string; /** Colour of the ruled lines. */ rule?: string; grid?: string; shadow?: number; amp?: number; /** Three versions of the outline, for a line that boils. The stylesheet shows one at a time, so only for SVG in the page, never for backgrounds. */ boil?: boolean }
 /** A piece of paper: torn on some sides, cut with blunt scissors on the others. */
 export function sheet(w: number, h: number, seed = 1, o: Sheet = {}): string {
   const T = o.torn ?? 'b', m = 13, amp = o.amp ?? 10, k = (i: number): number => wob(i, seed) * 6; const c: P2[] = [[m + k(1), m + k(2)], [w - m + k(3), m + k(4)], [w - m + k(5), h - m + k(6)], [m + k(7), h - m + k(8)]];
@@ -60,7 +60,7 @@ export function sheet(w: number, h: number, seed = 1, o: Sheet = {}): string {
   const skin = poly('trbl'.split('').flatMap((x, i) => side(c[i], c[(i + 1) % 4], T.includes(x), seed * 5 + i * 11, amp).map((p, j) => { if (!T.includes(x)) return p; const d = 5 + 7 * Math.abs(drift(j * 0.5, seed + i * 3 + 60)), v = [[0, 1], [-1, 0], [0, -1], [1, 0]][i]; return [p[0] + v[0] * d, p[1] + v[1] * d]; })));
   let r = ''; if (o.rule || o.grid) { for (let y = 74; y < h - 26; y += 52) r += ln([[20, y + wob(y, seed), 1.6], [w / 2, y + wob(y, seed + 1) * 2, 2.4], [w - 20, y + wob(y, seed + 2), 1.4]], o.rule ?? o.grid, 3, 0.3, 3); if (o.grid) for (let x = 60; x < w - 26; x += 52) r += ln([[x + wob(x, seed), 20, 1.6], [x + wob(x, seed + 1) * 2, h / 2, 2.2], [x, h - 20, 1.4]], o.grid, 3, 0.3, 3); }
   const s = o.shadow ?? 1, ink = o.ink ?? 5.5; const edge = (b: number): string => { const q = [...all, all[0], all[1]].map((p, i) => [p[0] + b * wob(i, seed + b), p[1] + b * wob(i, seed + b + 5), ink * (0.62 + 0.62 * rnd(i >> 1, seed + b * 9))] as P3); return ln(q, INK, seed + b, 0.7, 1); };
-  return (s ? path(flat, INK, `opacity=".5" transform="translate(${7 * s} ${11 * s})"`) : '') + path(flat, o.core ?? '#fffefa') + path(skin, o.fill ?? CREAM) + r + g(edge(0), '', 'b0') + g(edge(1), '', 'b1') + g(edge(2), '', 'b2');
+  return (s ? path(flat, INK, `opacity=".5" transform="translate(${7 * s} ${11 * s})"`) : '') + path(flat, o.core ?? '#fffefa') + path(skin, o.fill ?? CREAM) + r + (o.boil ? [0, 1, 2].map((b) => g(edge(b), '', `b${b}`)).join('') : edge(0));
 }
 /** A strip of washi tape with zigzag ends. */
 export function tape(w: number, h: number, seed = 1, c = '#ffe08a', print = ''): string {
@@ -78,3 +78,7 @@ export function sticker(pts: readonly P2[], c: string, inner = '', seed = 1, w =
 }
 /** The heart everybody uses, around 0, 0, about 80 wide. */
 export const heartPts: P2[] = [[0, 44], [-34, 12], [-40, -14], [-24, -34], [0, -18], [22, -35], [41, -15], [35, 10]];
+/** The same markup on a canvas. Knows only what this pen writes: paths, with a shift and an opacity. */
+export function paint(k: CanvasRenderingContext2D, markup: string, x: number, y: number, turn = 0, scale = 1): void {
+  k.save(); k.translate(x, y); k.rotate(turn); k.scale(scale, scale); for (const [, d, fill, more] of markup.matchAll(/<path d="([^"]+)" fill="([^"]+)"([^>]*)\/>/g)) { const m = /translate\(([-\d.]+) ([-\d.]+)\)/.exec(more); k.save(); k.globalAlpha = Number(/opacity="([\d.]+)"/.exec(more)?.[1] ?? 1); if (m) k.translate(+m[1], +m[2]); k.fillStyle = fill; k.fill(new Path2D(d), more.includes('evenodd') ? 'evenodd' : 'nonzero'); k.restore(); } k.restore();
+}

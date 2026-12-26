@@ -108,7 +108,7 @@ function headShape(soft: boolean): string { const p: [number, number][] = [[-10,
 /** The frame of a profile picture. She keeps adding to hers. */
 function frame(w: Who, level: number, soft: boolean): string {
   const c = w === 'lumi' ? (soft ? '#dfe5c8' : PINK) : w === 'noa' ? '#ffc861' : '#77758a'; const o = blobPts(110, 118, 94, 3, 14, 0.035), i = blobPts(110, 118, 79, 5, 12, 0.03); let s = path(poly(o) + poly([...i].reverse()), INK, 'fill-rule="evenodd"') + path(poly(blobPts(110, 118, 89, 3, 14, 0.035)) + poly([...i].reverse()), c, 'fill-rule="evenodd"') + ln(ring(110, 118, 79, 79, 5, 4, 6.5), INK, 2);
-  if (w !== 'lumi' || soft) return s; if (level > 0) s += grp(heart(LIP, 3, 8), 'translate(186 190) rotate(14) scale(.62)'); if (level > 1) s = grp(feeler(-1, LIP, 2), 'translate(70 44) rotate(-30) scale(.6)') + grp(feeler(1, LIP, 4), 'translate(150 42) rotate(28) scale(.6)') + s; if (level > 3) s += grp(heart(PINK, 5, 8), 'translate(32 184) rotate(-20) scale(.5)') + grp(heart('#ff9cc4', 6, 9), 'translate(18 70) rotate(-34) scale(.36)'); return s;
+  if (w !== 'lumi' || soft) return s; if (level > 2) s += grp(heart(LIP, 3, 8), 'translate(186 190) rotate(14) scale(.62)'); if (level > 1) s = grp(feeler(-1, LIP, 2), 'translate(70 44) rotate(-30) scale(.6)') + grp(feeler(1, LIP, 4), 'translate(150 42) rotate(28) scale(.6)') + s; if (level > 3) s += grp(heart(PINK, 5, 8), 'translate(32 184) rotate(-20) scale(.5)') + grp(heart('#ff9cc4', 6, 9), 'translate(18 70) rotate(-34) scale(.36)'); return s;
 }
 /** Behind the messages: hearts, lamps and moths in the same pink, by a hand that could not stop. */
 function wallpaper(soft: boolean): string {

@@ -12,14 +12,14 @@ export function slab(x: number, y: number, w: number, h: number, r: number, seed
   corner(x + R[0], y + R[0], 3.1416, R[0]); along(x + R[0], y, x + w - R[1], y); corner(x + w - R[1], y + R[1], 4.7124, R[1]); along(x + w, y + R[1], x + w, y + h - R[2]); corner(x + w - R[2], y + h - R[2], 0, R[2]); along(x + w - R[2], y + h, x + R[3], y + h); corner(x + R[3], y + h - R[3], 1.5708, R[3]); along(x, y + h - R[3], x, y + R[0]); return p;
 }
 export const PHONE = { w: 940, h: 1300, /** The glass inside the frame. */ x: 46, y: 60, sw: 784, sh: 940 };
-const FRONT = slab(8, 12, 862, 1270, 74, 3, 5), SIDE: P2 = [48, 30];
+const FRONT = slab(8, 12, 862, 1270, 74, 3, 5), SIDE: P2 = [62, 34];
 /** Behind the screen: shadow, the chunky side, the case. */
 export function phoneBack(): string {
   let deep = ''; for (let i = 8; i >= 1; i--) deep += sh(FRONT.map(([x, y]) => [x + (SIDE[0] * i) / 8, y + (SIDE[1] * i) / 8] as P2), '#3a2069');
   const far = FRONT.map(([x, y]) => [x + SIDE[0], y + SIDE[1]] as P2);
-  return sh(far.map(([x, y]) => [x + 22, y + 26] as P2), INK, true, 'opacity=".5"') + lined(far, '#3a2069', 15, 4) + deep + ln([[846, 34, 5], [872, 40, 9], [894, 58, 5]], INK, 3) + ln([[905, 150, 3], [908, 420, 7], [905, 700, 4]], '#6a48b8', 5) + hatch(876, 720, 34, 150, 8, 4, INK, 6, 0.22) + side() + lined(FRONT, '#7a55c7', 13, 8) + ln([[26, 330, 3], [22, 180, 9], [30, 92, 8], [58, 44, 7], [130, 28, 4]], '#c3aef5', 6) + ln([[250, 27, 2], [330, 25, 6], [380, 27, 2]], '#c3aef5', 2);
+  return sh(far.map(([x, y]) => [x + 22, y + 26] as P2), INK, true, 'opacity=".5"') + lined(far, '#3a2069', 15, 4) + deep + ln([[846, 34, 5], [880, 42, 9], [908, 62, 5]], INK, 3) + ln([[918, 150, 3], [921, 420, 7], [918, 700, 4]], '#6a48b8', 5) + hatch(880, 730, 44, 150, 9, 4, INK, 6, 0.24) + side() + lined(FRONT, '#7a55c7', 13, 8) + ln([[26, 330, 3], [22, 180, 9], [30, 92, 8], [58, 44, 7], [130, 28, 4]], '#c3aef5', 6) + ln([[250, 27, 2], [330, 25, 6], [380, 27, 2]], '#c3aef5', 2);
 }
-function side(): string { return [330, 440].map((y, i) => lined([[888, y], [922, y + 6], [926, y + 74 - i * 10], [892, y + 70 - i * 10]], LILAC, 7, 5 + i, { smooth: false })).join(''); }
+function side(): string { return [330, 440].map((y, i) => lined([[890, y - 90], [934, y - 84], [938, y - 16 - i * 10], [894, y - 20 - i * 10]], LILAC, 7, 5 + i, { smooth: false })).join(''); }
 /** In front of the screen: the black frame with its hole, the notch, the glass. */
 export function phoneFront(): string {
   const { x, y, sw, sh: hh } = PHONE; const out = slab(28, 32, 822, 1238, 58, 5, 3), hole = slab(x, y, sw, hh + 260, 34, 9, 4); const dd = (p: readonly P2[], back = false): string => { const c = poly(closed(p)); return back ? poly(closed(p).reverse()) : c; };
@@ -53,7 +53,7 @@ export function feeler(flip = 1, c = LIP, seed = 1): string {
 const GLYPH: Record<string, P2[][]> = { M: [[[0, 60], [4, 0], [22, 34], [40, 0], [46, 60]]], I: [[[8, 0], [6, 60]]], N: [[[0, 60], [2, 0], [36, 60], [38, 0]]], E: [[[34, 2], [2, 0], [0, 60], [36, 58]], [[2, 29], [28, 30]]], O: [[[20, 0], [0, 30], [16, 60], [40, 34], [22, 0]]], 'Í': [[[8, 6], [6, 60]], [[8, -6], [18, -20]]] };
 /** Scratched with a key, several times over each line. */
 export function scratched(word: string, down = false, c = '#f1e8ff'): string {
-  let x = 0, y = 0, s = ''; [...word].forEach((ch, k) => { for (const st of GLYPH[ch] ?? []) for (let r = 0; r < 3; r++) s += pen(st.map((p, i) => [x + p[0] + wob(i + r * 5, k) * 3.4, y + p[1] + wob(i + r * 7, k + 3) * 3.4, (r ? 3 : 6.4) * (0.6 + 0.6 * rnd(i, k + r))] as P3), k + r, 1.1, 1); if (down) y += 82; else x += (Math.max(...(GLYPH[ch] ?? [[[20, 0]]]).flat().map((p) => p[0]))) + 16; }); return path(s, INK, 'opacity=".6" transform="translate(2 3)"') + path(s, c);
+  let x = 0, y = 0, s = ''; [...word].forEach((ch, k) => { for (const st of GLYPH[ch] ?? []) for (let r = 0; r < 3; r++) s += pen(st.map((p, i) => [x + p[0] + wob(i + r * 5, k) * 3.4, y + p[1] + wob(i + r * 7, k + 3) * 3.4, (r ? 4.2 : 9) * (0.6 + 0.6 * rnd(i, k + r))] as P3), k + r, 1.1, 1); if (down) y += 82; else x += (Math.max(...(GLYPH[ch] ?? [[[20, 0]]]).flat().map((p) => p[0]))) + 16; }); return path(s, INK, 'opacity=".6" transform="translate(2 3)"') + path(s, c);
 }
 /** Where a sticker used to be. */
 export const glue = (seed = 1): string => { let s = ''; for (let i = 0; i < 7; i++) s += pen([[-34 + i * 11 + wob(i, seed) * 5, -22 + rnd(i, seed) * 18, 1], [-30 + i * 10, rnd(i, seed + 1) * 12, 3.4], [-36 + i * 11, 20 + rnd(i, seed + 2) * 14, 0.8]], seed + i, 1, 4); return path(s, '#cdbdf0', 'opacity=".55"'); };

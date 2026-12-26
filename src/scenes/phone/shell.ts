@@ -15,8 +15,8 @@ import { PHONE, charm, crack, eyeSticker, feeler, glue, heartSticker, kiss, phon
 export function skin(el: HTMLElement, f: (w: number, h: number) => string): void { const w = el.offsetWidth, hh = el.offsetHeight; if (w && hh) el.style.backgroundImage = uri(w, hh, f(w, hh)); }
 /** Her words in capitals are the painted mouth at work: louder and pink. */
 export function loud(text: string): (Node | string)[] { return text.split(/(\s+)/).map((w) => { const bare = w.replace(/[^\p{L}\p{N}]/gu, ''); return bare.length > 1 && bare === bare.toUpperCase() && /\p{L}{2}/u.test(bare) ? h('b', null, w) : w; }); }
-/** Things that are drawn again when the language changes. */
-export class Live { private all: (() => void)[] = []; private off = onLang(() => { for (const f of this.all) f(); }); do(f: () => void): void { this.all.push(f); f(); } end(): void { this.off(); this.all = []; } }
+/** Things that are drawn again when the language changes, and once more when they are on the desk and have a size. */
+export class Live { private all: (() => void)[] = []; private off = onLang(() => this.again()); again(): void { for (const f of [...this.all]) f(); } do(f: () => void): void { this.all.push(f); f(); } end(): void { this.off(); this.all = []; } }
 export const box = (e: Element): DOMRect => e.getBoundingClientRect();
 export const drawn = (w: number, hh: number, inner: string, cls = ''): HTMLElement => h('div.ph-svg', { html: svg(w, hh, inner), class: cls, style: { width: `${w}px`, height: `${hh}px` } });
 /** A black shape with a flick of a tail, for her: she writes with a full brush. */
@@ -36,7 +36,7 @@ const TAB: Record<AppId, { c: string; icon: () => string }> = {
   nolights: { c: '#1b1433', icon: () => sh([[-24, -22], [-32, 6], [-12, 32], [18, 30], [34, 10], [10, 12], [-6, -6], [2, -32]], MINT) + dot(22, -20, 4, MINT, 1) + dot(34, -4, 2.6, MINT, 2) + dot(8, -40, 2.4, MINT, 3) },
   shop: { c: WARM, icon: () => ln([[0, -50, 5], [0, -30, 6]], INK) + lined([[-13, -32], [13, -32], [15, -14], [31, 8], [25, 34], [0, 44], [-25, 34], [-31, 8], [-15, -14]], '#fff3c4', 7, 4) + ln([[-9, -6, 3], [-6, 14, 4], [0, 4, 3], [6, 14, 4], [9, -6, 3]], '#d8701e', 2, 0.4, 1) },
 };
-const STAGE = { x: 116, y: 26, r: -2.6 };
+const STAGE = { x: 134, y: 26, r: -2.6 };
 
 export class Phone {
   readonly el = h('div.ph-phone'); readonly screen = h('div.ph-screen'); /** Lies over the frame: paper strips that are too long for the screen. */ readonly over = h('div.ph-over');
@@ -46,13 +46,13 @@ export class Phone {
 
   constructor(readonly g: Game, readonly live: Live, o: { level: number; battery: number; clock: string; wear?: boolean }) {
     const deco = h('div.ph-deco'), marks = decorate(o.level); this.el.append(drawn(PHONE.w, PHONE.h, phoneBack() + marks.back, 'case'), this.screen, drawn(PHONE.w, PHONE.h, phoneFront() + crack(), 'glass'), deco, this.over, this.swing);
-    this.screen.append(h('div.ph-bar', null, h('span', null, o.clock), h('span.bat', { html: svg(120, 40, battery(o.battery)) }, null), h('span.pct', null, `${o.battery}`)));
+    this.screen.append(h('div.ph-bar', null, h('span.clock', null, o.clock), h('span.bat', { html: svg(120, 40, battery(o.battery)) }, null), h('span.pct', null, `${o.battery}`)));
     live.do(() => { deco.innerHTML = svg(PHONE.w, PHONE.h, decorate(o.level).front); }); this.swing.innerHTML = `<svg viewBox="-110 -10 220 240" width="220" height="240">${charm(o.level)}</svg>`; this.place();
   }
   add(a: App): void {
     this.apps.set(a.id, a); a.el.classList.add('ph-app', a.id); a.el.toggleAttribute('inert', a.id !== this.app); this.screen.append(a.el); const T0 = TAB[a.id], i = this.apps.size - 1;
-    const b = h('button.ph-tab', { onclick: () => this.open(a.id), onpick: () => { if (this.g.input.mode === 'keys' && this.app !== a.id) this.open(a.id); }, style: { top: `${132 + i * 166}px` } }, h('i.off0', { html: svg(176, 160, tabShape(T0.c, i + 2) + grp(T0.icon(), 'translate(80 80)')) }), h('span.ph-badge.off')); this.live.do(() => { b.title = tr(P.app[a.id]); });
-    this.tabs.set(a.id, b); this.el.insertBefore(b, this.el.firstChild); b.classList.toggle('on', a.id === this.app);
+    const b = h('button.ph-tab', { onclick: () => this.open(a.id), onpick: () => { if (this.g.input.mode === 'keys' && this.app !== a.id) this.open(a.id); }, style: { top: `${132 + i * 166}px` } }, h('i.off0', { html: svg(176, 160, tabShape(T0.c, i + 2) + grp(T0.icon(), 'translate(72 80)')) }), h('span.ph-badge.off')); this.live.do(() => { b.title = tr(P.app[a.id]); });
+    this.tabs.set(a.id, b); this.el.insertBefore(b, this.el.firstChild); b.classList.toggle('on', a.id === this.app); this.badge(a.id, this.count.get(a.id) ?? 0);
   }
   open(id: AppId): void {
     const a = this.apps.get(id); if (!a) return; const old = this.apps.get(this.app); if (id !== this.app) { this.g.snd.sfx('ui_open', { vol: 0.5 }); old?.el.toggleAttribute('inert', true); old?.hidden?.(); a.el.animate([{ transform: 'translateY(60px) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 190, easing: 'cubic-bezier(.2,1.4,.4,1)' }); this.r.kick(id > this.app ? 14 : -14); }
@@ -62,7 +62,7 @@ export class Phone {
   turn(d: number): void { const l = [...this.apps.keys()]; this.open(l[(l.indexOf(this.app) + d + l.length) % l.length]); }
   tab(id: AppId): HTMLElement | undefined { return this.tabs.get(id); }
   badge(id: AppId, n: number): void {
-    const b = this.tabs.get(id)?.querySelector<HTMLElement>('.ph-badge'); if (!b || this.count.get(id) === n) return; const up = n > (this.count.get(id) ?? 0); this.count.set(id, n); b.classList.toggle('off', !n); b.textContent = String(n); if (n) { b.style.backgroundImage = uri(72, 72, blotch(36, 34, 5)); if (up) b.animate([{ transform: 'scale(1.9) rotate(20deg)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,1.8,.4,1)' }); }
+    const b = this.tabs.get(id)?.querySelector<HTMLElement>('.ph-badge'), old = this.count.get(id) ?? 0; this.count.set(id, n); if (!b || (old === n && !b.classList.contains('off'))) return; const up = n > old; b.classList.toggle('off', !n); b.textContent = String(n); if (n) { b.style.backgroundImage = uri(72, 72, blotch(36, 34, 5)); if (up) b.animate([{ transform: 'scale(1.9) rotate(20deg)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,1.8,.4,1)' }); }
   }
   /** A message has come in. */
   buzz(k = 1): void { this.buzzing = 0.32; this.sw.kick(2.4 * k); this.g.snd.sfx('phone_buzz', { vol: 0.5 * k }); if (this.g.data.settings.shake) vibrate(Math.round(26 * k)); }
@@ -95,7 +95,7 @@ function decorate(level: number): { back: string; front: string } {
   const at = (s: string, x: number, y: number, r = 0, k = 1): string => grp(s, `translate(${x} ${y}) rotate(${r}) scale(${k})`); let f = '', b = ''; const es = tr({ en: 'MINE', es: 'MÍO' });
   if (level < 1) return { back: '', front: at(glue(2), 70, 84, -18, 1.2) + at(glue(5), 838, 640, 30) };
   f += at(kiss(LIP, 1), 74, 80, -20, 1.24);
-  if (level > 1) f += at(heartSticker(PINK, 2), 842, 566, 14, 0.8) + at(starSticker(WARM, 1), 236, 40, -12, 0.66); if (level > 2) { f += grp(scratched(es, true), 'translate(886 560) skewY(9) scale(.74 .86)') + at(kiss('#ff5a92', 5), 822, 960, 24, 1.1); b += at(feeler(-1, LIP, 3), 330, 26, -34, 1.1) + at(feeler(1, LIP, 6), 520, 24, 30, 1.1); }
+  if (level > 1) f += at(heartSticker(PINK, 2), 842, 566, 14, 0.8) + at(starSticker(WARM, 1), 236, 40, -12, 0.66); if (level > 2) { f += grp(scratched(es, true), 'translate(884 486) skewY(9) scale(.86 1.02)') + at(kiss('#ff5a92', 5), 72, 1000, 24, 1.1); b += at(feeler(-1, LIP, 3), 330, 26, -34, 1.1) + at(feeler(1, LIP, 6), 520, 24, 30, 1.1); }
   if (level > 3) { f += at(plaster(), 812, 98) + at(heartSticker('#ff7fb0', 4), 40, 700, -16, 0.62) + at(eyeSticker(2), 640, 38, 8, 0.7) + scribbles(); } if (level > 4) for (const [x, y, r, k] of [[52, 330, -20, 0.9], [848, 330, 12, 1], [58, 940, 10, 1.1], [420, 44, -4, 0.8], [130, 34, 14, 0.7]]) f += at(eyeSticker(x), x, y, r, k);
   return { back: b, front: f };
 }
