@@ -46,12 +46,12 @@ export interface EndOpt { /** The week goes on after this one (Insomnia, and the
  * It may also be called without a run (the album shows one again): then a sensible week is made up and thrown away.
  */
 export async function ending(g: Game, id: EndingId, o: EndOpt = {}): Promise<string> {
-  const e = find(id), show = shows[id]; if (!e) return 'on'; const kept = g.run, fresh = !g.data.endings.includes(id); if (!g.run) { g.run = newRun(7); g.run.night = 7; } if (fresh) g.data.endings.push(id); if (kept) g.store();
+  const e = find(id), show = shows[id]; if (!e) return 'on'; const kept = g.run, fresh = !g.data.endings.includes(id); if (!g.run) { g.run = newRun(7); g.run.night = 7; } if (fresh) g.data.endings.push(id); if (kept) g.store(); g.finale = id; // THE STAIRS: her wings do not carry her, and pose() asks for it here
   await sweep(g, id === 'winner'); const s = new Stage(g, options(g)); if (show.cut) { if (!g.world.black) await toBlack(g, 360); clear(g.ui.layer); g.world.noon = g.world.dusk = g.world.dawn = 0; g.snd.music(null, undefined, 0.8); g.snd.ambience('room'); }
   // The way out: everything that runs is finished at once, and the picture comes.
   let left!: () => void; const skipped = new Promise<void>((r) => { left = r; }), skip = g.ui.corner('skip', () => { if (s.over || g.ui.root.querySelector('.letters')) return; s.over = true; g.snd.sfx('page'); left(); }); s.corner = skip; s.undo(() => skip.remove());
   const all = (async () => { await show.enter?.(s); if (s.over) return never; await perform(g, s, show, e.beats, {}); g.ui.hush(); if (!s.over) await show.leave?.(s); })(); await Promise.race([all, skipped]); skip.remove();
   if (s.over) { g.ui.hush(); g.ui.closeChoice(); g.dir.rush(); await g.dir.frame(); await g.dir.frame(); g.dir.hold(); g.gfx.post.lids = 0; await toBlack(g, 160); s.close(); show.rest(s); g.world.black = false; g.gfx.post.fade = 0; } else { s.over = true; s.close(); }
   g.ui.hush(); clear(g.ui.top); const way = await hang(g, e, { fresh, ...(o.ways ? { ways: o.ways } : {}), ...(o.wall === undefined ? {} : { wall: o.wall }) });
-  g.run = o.keep ? kept : null; if (o.keep || !kept) g.store(); else g.checkpoint(); return way;
+  g.finale = null; g.run = o.keep ? kept : null; if (o.keep || !kept) g.store(); else g.checkpoint(); return way;
 }

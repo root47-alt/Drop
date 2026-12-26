@@ -6,7 +6,7 @@ import { INK, shape, stroke, type P2 } from './brush.ts';
  * It takes itself out as soon as rig.json names an own file for "back". Without it she turns round in MOONRISE and shows an empty face.
  */
 export async function backView(g: Game): Promise<void> {
-  const L = g.world.lumi; if (L.rig.back.file !== L.rig.body.file) return; const img = new Image(); img.src = 'art/lumi/' + L.rig.body.file; await img.decode().catch(() => {}); if (!img.width) return;
+  const L = g.world.lumi; if (L.rig.back.file !== L.rig.body.file && L.rig.back.file !== L.rig.fan?.file) return; const img = new Image(); img.src = 'art/lumi/' + L.rig.back.file; await img.decode().catch(() => {}); if (!img.width) return;
   const e = document.createElement('canvas'); e.width = img.width; e.height = img.height; const c = e.getContext('2d')!; c.scale(img.width / 1100, img.width / 1100); paint(c, img); L.tex.back = g.gfx.tex(e, true);
 }
 /** The hair that falls over her right shoulder, cut along its ink lines (picture units, 1100 x 856). */

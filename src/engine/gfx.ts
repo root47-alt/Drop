@@ -77,12 +77,12 @@ uniform sampler2D uTex; uniform vec4 uTint; uniform vec3 uGlow; uniform vec2 uTe
 void main(){
   vec4 t = texture(uTex, vUv); if (t.a < .003) discard;
   vec3 c = t.rgb * uTint.rgb;
-  float f = smoothstep(uFall.x, uFall.y, vSt.y); c *= mix(1., uFall.z, f);
+  float f = smoothstep(uFall.x, uFall.y, vSt.y); c *= mix(1., uFall.z, f); c += uGlow * t.a; c = mix(c, uFlat.rgb * t.a, uFlat.a);
+  // Light from behind comes last, so the edge of a shape can still be seen in the dark.
   for (int i = 0; i < 3; i++) if (uRimD[i].z > 0.) {
     vec2 d = uRimD[i].xy * uTexel; float a = 0.; a += texture(uTex, vUv + d).a; a += texture(uTex, vUv + d * .66).a; a += texture(uTex, vUv + d * .33).a;
     c += uRimC[i] * uRimD[i].z * t.a * (1. - a / 3.) * mix(1., uFall.z, f);
   }
-  c += uGlow * t.a; c = mix(c, uFlat.rgb * t.a, uFlat.a);
   float w = uWipe >= 1. ? 1. : smoothstep(uWipe * 1.12, uWipe * 1.12 - .12, vQ.y);
   o = vec4(c, t.a) * uTint.a * w;
 }`;

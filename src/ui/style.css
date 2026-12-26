@@ -31,7 +31,7 @@ b, .loud { font-weight: 400; }
 .stage-ui:has(.lipbar) .paper { top: 84px; left: 40px; width: auto; max-width: 470px; }
 .paper.on { animation: slip .3s cubic-bezier(.2,1.2,.4,1); } @keyframes slip { from { transform: translateX(-640px) rotate(-7deg) } to { transform: rotate(-1.6deg) } }
 .paper .loud { font-family: var(--num); font-size: 1.08em; letter-spacing: .02em; }
-.tell { display: grid; align-content: center; left: 330px; top: 868px; width: 1260px; min-height: 128px; padding: 34px 90px 36px; text-align: center; color: var(--cream); font-size: 42px; }
+.tell { display: grid; align-content: center; left: 330px; top: 892px; width: 1260px; min-height: 128px; padding: 34px 90px 36px; text-align: center; color: var(--cream); font-size: 42px; }
 
 /* ---- choices ---- */
 .choices { position: absolute; left: 0; right: 0; bottom: 34px; display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 22px 26px; padding: 0 110px; }
