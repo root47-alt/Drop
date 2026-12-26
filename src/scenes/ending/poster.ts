@@ -19,7 +19,7 @@ const PW = 1330, PH = 968, IX = 72, IY = 58, IW = 1186, IH = 667;
 export const picture = (id: EndingId): string => `art/end/${id}.webp`;
 
 // ---------------------------------------------------------------- parts of the poster
-const button = (g: Game, w: Way, seed: number, f: (b: HTMLButtonElement) => void): HTMLButtonElement => {
+export const button = (g: Game, w: Way, seed: number, f: (b: HTMLButtonElement) => void): HTMLButtonElement => {
   const b = h(`button.en-btn${w.dark ? '.dark' : ''}`, { onclick: () => f(b) }, h('span.t', null, g.tr(w.t)), w.sub ? h('small', null, g.tr(w.sub)) : null) as HTMLButtonElement; if (w.go) b.dataset.go = w.id; b.dataset.id = w.id; b.dataset.seed = String(seed); return b;
 };
 /** Shapes are cut to the size of the words, so this runs when the button is in the page. */

@@ -2,6 +2,7 @@ import { ending as find, endings } from '../content/index.ts';
 import type { EndingId } from '../content/types.ts';
 import type { Game } from '../game.ts';
 import { newRun, type Run } from '../game/run.ts';
+import { credits, falseCredits, news, type Roll } from '../scenes/credits.ts';
 import { PRESETS } from '../scenes/draw.ts';
 import { draw, hang } from '../scenes/ending/poster.ts';
 import { finish } from '../scenes/week.ts';
@@ -9,6 +10,7 @@ import { finish } from '../scenes/week.ts';
 /**
  * Developer switch: ?ending=moonrise starts an ending with the kind of week that leads to it.
  * &at=poster | wall | credits | false | news | picture jumps to one screen. &have=5 fills the wall with the first five endings.
+ * &at=credits takes &roll=room | moon | door.
  * &trust=5&noes=2 decides whether KNOCK KNOCK follows MOONRISE. &why=dark is the answer of night 0. &again: she remembers.
  */
 const NIGHT: Record<EndingId, number> = { goodnight: 0, lightsout: 4, wrapped: 5, window: 4, threadbare: 6, specimen: 4, bzzt: 5, sleep: 5, winner: 7, onemore: 7, stairs: 7, moonrise: 7, knock: 7, oldmaids: 12 };
@@ -25,5 +27,6 @@ export function showEnding(g: Game): void {
   const id = (find(g.q.get('ending') as EndingId)?.id ?? 'moonrise') as EndingId, e = find(id)!, at = g.q.get('at'); if (g.q.has('have')) g.data.endings = endings.slice(0, Number(g.q.get('have'))).map((x) => x.id); g.run = weekFor(g, id);
   if (at === 'poster' || at === 'wall') { g.flow(async (x) => { x.world.lumi.pose({ body: 'sit' }); x.world.setBulbs(x.run!.bulbs); const fresh = !x.data.endings.includes(id); if (fresh) x.data.endings.push(id); await hang(x, e, { fresh, wall: true }); }); return; }
   if (at === 'picture') { void draw(g, e).then((c) => { c.style.cssText = 'position:absolute;inset:0;width:100%;height:100%'; g.ui.layer.append(c); }); return; }
+  if (at === 'credits' || at === 'news' || at === 'false') { g.flow(async (x) => { before(x, at === 'false' ? 'winner' : id); if (at === 'false') { x.world.clearCards(); x.world.lumi.hands = 'arms'; await falseCredits(x); } else if (at === 'news') await news(x); else await credits(x, (x.q.get('roll') ?? 'room') as Roll); x.spot = 'over'; }); return; }
   g.flow(async (x) => { before(x, id); await finish(x, id); });
 }

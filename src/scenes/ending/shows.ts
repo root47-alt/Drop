@@ -1,5 +1,6 @@
 import type { Beat, EndingId } from '../../content/types.ts';
 import { SYMBOLS } from '../../game/duel.ts';
+import { falseCredits } from '../credits.ts';
 import { PRESETS } from '../draw.ts';
 import { pose } from '../play.ts';
 import { damp, inOutCubic, inOutQuad, lerp, outBack, outCubic } from '../../engine/ease.ts';
@@ -149,7 +150,7 @@ const winner: Show = {
     'She holds the Blackout': (s) => { s.w.look(0, 30, 1.12); s.L.gaze = { x: 0, y: 1 }; const c = s.w.cards.get(card9); if (c) { c.s.to = 1.12; c.y.to -= 26; } }, 'You wait for "one more"': (s) => { s.L.gaze = { x: 0, y: 0 }; }, 'pose:': (s) => { s.w.look(0, 0, 1); }, 'She sits back down': (s) => { const c = s.w.cards.get(card9); if (c) { c.flip.to = 0; c.s.to = 0.86; } s.L.gaze = null; s.w.look(0, -40, 1.1); },
     'Oh, LOOK! Credits!': (s) => { s.w.look(0, 0, 1); s.L.jump(0.8); },
   },
-  rest: (s) => s.room({ open: true, her: { eyes: 'happy', mouth: 'grin', ant: 'right', wings: 'open' } }),
+  leave: async (s) => { s.w.clearCards(); s.L.hands = 'arms'; await falseCredits(s.g, { host: s.box, over: () => s.over }); }, rest: (s) => s.room({ open: true, her: { eyes: 'happy', mouth: 'grin', ant: 'right', wings: 'open' } }),
 };
 let card9 = -1;
 

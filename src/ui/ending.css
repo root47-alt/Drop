@@ -79,3 +79,28 @@
 .en-plate { position: relative; width: 520px; height: 150px; } .en-toast { position: absolute; left: 135px; top: -164px; transform-origin: 50% 90%; }
 .en-up { box-shadow: 0 -640px 0 #2b1c55; } .en-low { box-shadow: 0 640px 0 #2b1c55; }
 .corner.off { visibility: hidden; }
+
+/* ---- the real credits: an electricity bill ---- */
+.en-stage.en-front { z-index: 1; } .en-tilt { position: absolute; left: 96px; top: 0; width: 900px; height: 1080px; transform: rotate(-1.3deg); }
+.en-credits { position: absolute; inset: 0; } .en-bill { position: absolute; left: 0; top: 0; color: #17101f; will-change: transform; transform: translateY(1130px); }
+.en-roll2, .en-roll2 svg { position: absolute; left: 0; top: 0; display: block; } .en-lines { position: relative; padding: 74px 74px 84px 62px; display: flow-root; }
+.en-head { position: relative; display: flex; align-items: baseline; justify-content: space-between; margin: 44px 0 26px; font-family: var(--num); font-size: 64px; line-height: 1; } .en-head::after { content: ''; position: absolute; left: -6px; right: 0; bottom: -12px; height: 9px; background: #17101f; clip-path: polygon(0 40%, 12% 10%, 46% 26%, 80% 0, 100% 44%, 78% 78%, 40% 100%, 10% 82%); } .en-head em { font-style: normal; font-size: 76px; }
+.en-head.top { margin: 0 0 10px; font-family: var(--title); font-weight: 700; font-size: 104px; white-space: nowrap; } .en-head.top::after { background: var(--pink); height: 15px; bottom: -18px; }
+.en-item { position: relative; display: flex; align-items: center; gap: 26px; margin: 20px 0 22px; } .en-item > div { flex: 1; } .en-ico { flex: none; width: 130px; height: 130px; display: grid; place-items: center; } .en-ico svg, .en-ico img { display: block; }
+.en-item p { display: flex; align-items: baseline; margin: 0; font-family: var(--num); font-size: 60px; line-height: 1; } .en-item p b { font-weight: 400; } .en-item u { flex: 1; align-self: flex-end; height: 7px; margin: 0 16px 9px; text-decoration: none; background: radial-gradient(circle at 5px 50%, #17101f 3px, transparent 3.6px) 0 0 / 17px 7px; opacity: .55; } .en-item p em { font-style: normal; font-size: 50px; white-space: nowrap; }
+.en-item span { display: block; margin-top: 6px; font-size: 42px; line-height: 1.1; color: #3d2f4d; } .en-word { position: relative; margin: 26px 8px; font-size: 44px; line-height: 1.22; } .en-word.sub { margin: 34px 4px 30px; font-size: 42px; color: #3d2f4d; } .en-word.fonts, .en-word.ai { font-size: 40px; }
+.en-word.thanks { margin-top: 40px; font-size: 54px; } .en-word.off { font-size: 54px; margin-top: 0; } .en-paid { position: absolute; right: 8px; top: 34px; width: 190px; transform: rotate(-15deg); opacity: .92; }
+.en-cable { position: absolute; left: -168px; }
+
+/* ---- WINNER: her credits, written on the glass with a lipstick ---- */
+.en-fake { position: absolute; inset: 0; transition: transform .5s ease-in, opacity .5s, filter .5s; } .en-fake.wiped { transform: translate(-340px, 60px) skewX(-24deg) scaleX(1.25); filter: blur(9px); opacity: 0; }
+.en-lip { position: absolute; left: 60px; top: 0; white-space: nowrap; transform-origin: 0 50%; font-family: var(--hand); font-size: 124px; line-height: 1; color: #ff2f6e; text-shadow: 0 5px 0 #a80f45, -5px 0 0 #12060f, 5px 0 0 #12060f, 0 -5px 0 #12060f, 4px 10px 0 #12060f, -4px 10px 0 #12060f, 0 11px 0 #12060f, 4px -4px 0 #12060f, -4px -4px 0 #12060f; transition: transform .34s cubic-bezier(.2,1.4,.4,1), opacity .3s; } .en-lip.big { font-size: 330px; }
+.en-lip b { font-weight: 400; font-size: 1.36em; letter-spacing: .01em; } .en-lip.big b { font-size: 1em; } .en-lip span, .en-lip b { position: relative; display: inline-block; } .en-lip span i, .en-lip b i { display: inline-block; font-style: normal; opacity: 0; transform: translateY(12px) scale(.7); } .en-lip i.in { opacity: 1; transform: none; transition: transform .14s; }
+.en-lip span i:nth-child(odd), .en-lip b i:nth-child(odd) { margin-top: -.05em; } .en-gem { display: inline-block; vertical-align: middle; margin-left: 18px; width: 100px; height: 100px; } .en-lip.big .en-gem { width: 200px; height: 200px; } .en-lip.big .en-gem svg { width: 200px; height: 200px; }
+.en-pen { position: absolute; left: 0; top: 0; z-index: 2; opacity: 0; transform-origin: 90px 14px; transition: transform .05s linear, opacity .2s; } .en-pen.on { opacity: 1; } .en-pen svg { display: block; } .en-pen.snap svg { animation: en-snap 1.3s forwards cubic-bezier(.4,0,.9,.6); } @keyframes en-snap { 0% { transform: rotate(0) } 9% { transform: translate(26px, -18px) rotate(14deg) } 16%, 58% { transform: translate(20px, -8px) rotate(9deg) } 100% { transform: translate(90px, 900px) rotate(110deg) } }
+
+/* ---- what is new after the first week ---- */
+.en-news { position: absolute; left: 76px; top: 40px; box-sizing: border-box; padding: 56px 74px 40px 78px; background-size: 100% 100%; color: #17101f; transform-origin: 50% 0; } .en-news h2 { margin: 0; font-family: var(--title); font-weight: 700; font-size: 108px; line-height: 1; } .en-news > p { margin: 24px 0 14px; font-size: 42px; color: #3d2f4d; }
+.en-pins { position: absolute; left: 0; top: -22px; } .en-under { position: absolute; left: 70px; top: 158px; }
+.en-new1 { position: relative; display: flex; align-items: center; gap: 30px; margin: 12px 0; min-height: 146px; } .en-new1 > i { flex: none; width: 130px; height: 130px; } .en-new1 b { display: block; font-weight: 400; font-family: var(--num); font-size: 64px; line-height: 1; } .en-new1 span { display: block; margin-top: 8px; font-size: 42px; line-height: 1.12; color: #3d2f4d; }
+.en-okay { position: absolute; right: 70px; bottom: 52px; }

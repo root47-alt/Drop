@@ -12,49 +12,65 @@ export const E = {
   cut: t('And ANOTHER thing, lampy, your curt', 'Y OTRA cosa, lamparita, tus cort'), nine: t('Nine days later', 'Nueve días después'), haha: t('ha', 'ja'),
   label: t('CLOTHES MOTH', 'POLILLA DE LA ROPA'), trainee: t('TRAINEE', 'APRENDIZ'), thursday: t('THU', 'JUE'), shopName: t("WATT'S", 'WATT'), opposite: t('across the street', 'enfrente'),
   now: t('now', 'ahora'), nolights: t('@nolights', '@nolights'), noa: t('Noa', 'Noa'), you: t('you', 'tú'), guest: t('guest book', 'libro de visitas'),
-  // ---- after WINNER: her credits break off, and the game asks
-  after: t('The credits are over. The lights are still on.', 'Se acabaron los créditos. Las luces siguen encendidas.'), replay: t('Play the last night again', 'Jugar otra vez la última noche'), replaySub: t('She has not noticed yet.', 'Ella todavía no se da cuenta.'), enough: t('Enough for tonight', 'Por hoy ya'),
+  // ---- after WINNER: her credits break off
+  after: t('The credits are over. The lights are still on.', 'Se acabaron los créditos. Las luces siguen encendidas.'), replay: t('Play the last night again', 'Jugar otra vez la última noche'), replaySub: t('She has not noticed yet.', 'Ella todavía no se da cuenta.'),
   // ---- the sheet with the news
   news: t('There is more of this', 'Hay más de esto'), newsSub: t('From now on, on the title screen:', 'Desde ahora, en la pantalla de inicio:'), ok: t('All right', 'Está bien'),
 } as const;
 
 /** What is new after the first week. The names are the ones on the title screen. */
 export const NEWS = [
-  { icon: 'album', name: t('Album', 'Álbum'), text: t('Endings, Truths, and every mouth you drew.', 'Finales, Verdades y todas las bocas que dibujaste.') },
+  { icon: 'album', name: t('Album', 'Álbum'), text: t('Endings, Truths, and every mouth you drew.', 'Finales, Verdades y todas tus bocas.') },
+  { icon: 'moon', name: t('Any night again', 'Cualquier noche otra vez'), text: t('In the album. Every night you have reached.', 'En el álbum. Cada noche que jugaste.') },
   { icon: 'moth', name: t('Again, but she remembers', 'Otra vez, pero se acuerda'), text: t('A new week. She has practised.', 'Una semana nueva. Ella practicó.') },
-  { icon: 'moon', name: t('Nights', 'Noches'), text: t('Start again from any night you have reached.', 'Empieza otra vez desde cualquier noche que hayas alcanzado.') },
-  { icon: 'bulb', name: t('Insomnia', 'Insomnio'), text: t('Nights without an end. The house rules pile up.', 'Noches sin final. Las reglas de la casa se acumulan.') },
+  { icon: 'bulb', name: t('Insomnia', 'Insomnio'), text: t('Nights without an end. House rules pile up.', 'Noches sin final. Las reglas se acumulan.') },
 ] as const;
 
-/** The real credits, set like an electricity bill. `who` is what the bill charges for, `what` what it cost. `moon` shows only after somebody has put the last light out. */
-export interface Line { head?: ReturnType<typeof t>; who?: ReturnType<typeof t>; what?: ReturnType<typeof t>; text?: ReturnType<typeof t>; moon?: boolean }
+/**
+ * The real credits, set like an electricity bill: who used the power, for what, and how much. `id` picks the drawing beside it and what she does when it comes by.
+ * `moon` shows only after somebody has put the last light out. The watts add up: whoever changes one has to change the total.
+ */
+export interface Line { id?: string; head?: ReturnType<typeof t>; who?: ReturnType<typeof t>; what?: ReturnType<typeof t>; text?: ReturnType<typeof t>; w?: string; moon?: boolean }
 export const CREDITS: readonly Line[] = [
-  { head: t('ELECTRICITY BILL', 'RECIBO DE LUZ') },
-  { text: t('for one week, always at 3:04', 'por una semana, siempre a las 3:04') },
-  { who: t('Lumi', 'Lumi'), what: t('as herself, mostly', 'como ella misma, casi siempre') },
-  { who: t('Her mouth', 'Su boca'), what: t('lipstick, holds 24 hours', 'labial, dura 24 horas') },
-  { who: t('The lamp', 'La lámpara'), what: t('no comment', 'sin comentarios') },
-  { who: t('Noa', 'Noa'), what: t('still typing', 'sigue escribiendo') },
-  { who: t('Watt', 'Watt'), what: t('nearly has a wing', 'ya casi tiene un ala') },
-  { who: t('The neighbour', 'El vecino'), what: t('broom, second verse', 'escoba, segunda estrofa') },
-  { who: t('The fridge', 'El refrigerador'), what: t('lead vocals', 'voz principal') },
-  { who: t('The 9', 'El 9'), what: t('arriving', 'está llegando') },
-  { who: t('The moon', 'La luna'), what: t('waited', 'esperó'), moon: true },
-  { head: t('ALSO ON THIS BILL', 'TAMBIÉN EN ESTE RECIBO') },
-  { who: t('Game, rules, story', 'Juego, reglas, historia'), what: t('{studio}', '{studio}') },
-  { who: t('Drawings and light', 'Dibujos y luz'), what: t('{studio}', '{studio}') },
-  { who: t('Humming', 'Tarareos'), what: t('one tune, eight notes', 'una melodía, ocho notas') },
-  { who: t('Food', 'Comida'), what: t('toast. Described, not served', 'pan tostado. Contado, no servido') },
-  { who: t('Wardrobe', 'Vestuario'), what: t('has a hole in it. Not her', 'tiene un agujero. No fue ella') },
-  { who: t('Electricity', 'Electricidad'), what: t('your neighbour. He has not noticed', 'tu vecino. No se ha dado cuenta') },
-  { who: t('Card testing', 'Pruebas de cartas'), what: t('a wall', 'una pared') },
-  { text: t('Made with the help of generative AI for pictures, sound and text, directed and edited by hand.', 'Hecho con ayuda de IA generativa para imágenes, sonido y texto, dirigido y editado a mano.') },
-  { head: t('LETTERS', 'LETRAS') },
-  { text: t('Itim, Caveat Brush, Londrina Solid and Grenze Gotisch, used under the SIL Open Font License 1.1', 'Itim, Caveat Brush, Londrina Solid y Grenze Gotisch, usadas bajo la licencia SIL Open Font License 1.1') },
-  { head: t('TOTAL', 'TOTAL') },
-  { text: t('No lamps were harmed. Several were kissed.', 'Ninguna lámpara salió lastimada. A varias las besaron.') },
-  { text: t('Thank you for leaving a light on.', 'Gracias por dejar una luz encendida.') },
-  { text: t('And for turning it off.', 'Y por apagarla.'), moon: true },
+  { id: 'top', head: t('ELECTRICITY BILL', 'RECIBO DE LUZ') },
+  { id: 'sub', text: t('for one week, always at 3:04', 'por una semana, siempre a las 3:04') },
+  { id: 'lumi', who: t('Lumi', 'Lumi'), what: t('as herself, mostly', 'como ella misma, casi siempre'), w: '-6 W' },
+  { id: 'mouth', who: t('Her mouth', 'Su boca'), what: t('lipstick, holds 24 hours', 'labial, dura 24 horas'), w: '100 W' },
+  { id: 'lamp', who: t('The lamp', 'La lámpara'), what: t('no comment', 'sin comentarios'), w: '60 W' },
+  { id: 'noa', who: t('Noa', 'Noa'), what: t('still typing', 'sigue escribiendo'), w: '5 W' },
+  { id: 'watt', who: t('Watt', 'Watt'), what: t('nearly has a wing', 'ya casi tiene un ala'), w: '1 W' },
+  { id: 'broom', who: t('The neighbour', 'El vecino'), what: t('broom, second verse', 'escoba, segunda estrofa'), w: '40 W' },
+  { id: 'fridge', who: t('The fridge', 'El refrigerador'), what: t('lead vocals', 'voz principal'), w: '150 W' },
+  { id: 'bus', who: t('The 9', 'El 9'), what: t('arriving', 'está llegando'), w: '9 W' },
+  { id: 'moon', who: t('The moon', 'La luna'), what: t('waited', 'esperó'), w: '0 W', moon: true },
+  { id: 'also', head: t('ALSO ON THIS BILL', 'TAMBIÉN EN ESTE RECIBO') },
+  { id: 'pen', who: t('Game, rules, story', 'Juego, reglas, historia'), what: t('{studio}', '{studio}') },
+  { id: 'brush', who: t('Drawings and light', 'Dibujos y luz'), what: t('{studio}', '{studio}') },
+  { id: 'hum', who: t('Humming', 'Tarareos'), what: t('one tune, eight notes', 'una melodía, ocho notas') },
+  { id: 'toast', who: t('Food', 'Comida'), what: t('toast. Described, not served', 'pan tostado. Contado, no servido') },
+  { id: 'hole', who: t('Wardrobe', 'Vestuario'), what: t('has a hole in it. Not her', 'tiene un agujero. No fue ella') },
+  { id: 'plug', who: t('Electricity', 'Electricidad'), what: t('your neighbour. He has not noticed', 'tu vecino. No se ha dado cuenta') },
+  { id: 'wall', who: t('Card testing', 'Pruebas de cartas'), what: t('a wall', 'una pared') },
+  { id: 'ai', text: t('Made with the help of generative AI for pictures, sound and text, directed and edited by hand.', 'Hecho con ayuda de IA generativa para imágenes, sonido y texto, dirigido y editado a mano.') },
+  { id: 'letters', head: t('LETTERS', 'LETRAS') },
+  { id: 'fonts', text: t('Itim, Caveat Brush, Londrina Solid and Grenze Gotisch, used under the SIL Open Font License 1.1', 'Itim, Caveat Brush, Londrina Solid y Grenze Gotisch, usadas bajo la licencia SIL Open Font License 1.1') },
+  { id: 'total', head: t('TOTAL', 'TOTAL'), w: '359 W' },
+  { id: 'harm', text: t('No lamps were harmed. Several were kissed.', 'Ninguna lámpara salió lastimada. A varias las besaron.') },
+  { id: 'thanks', text: t('Thank you for leaving a light on.', 'Gracias por dejar una luz encendida.') },
+  { id: 'off', text: t('And for turning it off.', 'Y por apagarla.'), moon: true },
+];
+/** After KNOCK KNOCK the bill gets a correction. It is short, and the player is in it. */
+export const CORRECTION: readonly Line[] = [
+  { id: 'top', head: t('CORRECTION', 'CORRECCIÓN') },
+  { id: 'sub', text: t('to your electricity bill', 'de tu recibo de luz') },
+  { id: 'toast', who: t('Toast', 'Pan tostado'), what: t('eight slices, all described', 'ocho rebanadas, todas contadas') },
+  { id: 'door', who: t('The door', 'La puerta'), what: t('used as a door', 'usada como puerta') },
+  { id: 'umbrella', who: t('Umbrella', 'Paraguas'), what: t('still dripping', 'sigue goteando') },
+  { id: 'lamp', who: t('The lamp', 'La lámpara'), what: t('off. Somebody came anyway', 'apagada. Alguien vino igual') },
+  { id: 'moon', who: t('The moon', 'La luna'), what: t('says hello', 'manda saludos') },
+  { id: 'you', who: t('{name}', '{name}'), what: t('in person', 'en persona') },
+  { id: 'total', head: t('TOTAL', 'TOTAL'), w: '0 W' },
+  { id: 'thanks', text: t('Thank you for opening the door.', 'Gracias por abrir la puerta.') },
 ];
 
 /** WINNER: she has written the credits herself, in lipstick. The last line is never finished. */
