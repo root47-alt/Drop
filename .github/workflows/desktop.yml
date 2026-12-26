@@ -5,14 +5,18 @@ name: Desktop packages
 # About a quarter of an hour later the page of the finished run has the downloads at the bottom, under "Artifacts".
 #
 # It can only read this repository and knows no passwords. The upload to Steam happens on your own computer (steam/README.md).
+# A download has about 170 MB and stays for a week. A private repository without a paid plan has room for 500 MB: delete old runs when it is full.
 
 on:
   workflow_dispatch:
     inputs:
-      steam:
-        description: Also make the package for the upload to Steam (needs your AppID in electron/config.cjs)
-        type: boolean
-        default: false
+      what:
+        description: What do you need?
+        type: choice
+        options:
+          - the game to try out, for Windows and Linux
+          - the game to try out, only for Windows
+          - the package to send to Steam
 
 permissions:
   contents: read
@@ -36,7 +40,7 @@ jobs:
           node-version: 24
           cache: npm
       - name: Is the AppID there?
-        if: inputs.steam
+        if: contains(inputs.what, 'Steam')
         run: |
           node -e "if (require('./electron/config.cjs').appId === 480) { console.log('::error::The game still has the test number 480. Put your own AppID into electron/config.cjs first, see steam/README.md, step 1.'); process.exit(1); }"
       - run: npm ci --ignore-scripts
@@ -59,10 +63,10 @@ jobs:
           mkdir -p check
           node electron/check.mjs pictures=check 2>&1 | tee check/check.txt
       - name: Make the package for Steam
-        if: inputs.steam
+        if: contains(inputs.what, 'Steam')
         run: npm run pack:win -- --steam
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: inputs.steam
+        if: contains(inputs.what, 'Steam')
         with:
           name: Upload-to-Steam
           path: |
@@ -80,7 +84,7 @@ jobs:
       - name: What to do with it
         if: always()
         env:
-          STEAM: ${{ inputs.steam }}
+          STEAM: ${{ contains(inputs.what, 'Steam') }}
         run: |
           {
             echo '### Windows'
@@ -92,6 +96,7 @@ jobs:
 
   linux:
     name: Linux
+    if: contains(inputs.what, 'Linux')
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:

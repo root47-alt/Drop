@@ -4,7 +4,7 @@
  * WHAT TO CHANGE BEFORE THE FIRST UPLOAD
  *   studio, studioFolder, bundleId, copyright   your name or the name of your studio
  *   appId, depots                               the numbers that Steamworks gives you
- * Then run `npm run steam:files`, so that the files in steam/ get the new numbers.
+ * The files in steam/ take their numbers from here: `npm run steam:files` writes them. (On GitHub, "Desktop packages" does that by itself.)
  *
  * NEVER CHANGE `studioFolder` OR `gameFolder` AFTER THE GAME IS OUT. They are the folder of the saves:
  *   Windows  %APPDATA%\StudioName\MothGirlBlackout\saves
