@@ -27,7 +27,7 @@ export const M = {
   rActing: t('A part that is ACTING perks up at a harmless card.', 'Una parte que ACTÚA se anima con otra carta.'),
   rIgnore: t('Ignore it.', 'Ignórala.'),
   rMouth: t('Her mouth is painted on. It is always ACTING.', 'La boca es pintada. Siempre ACTÚA.'), rMouth4: t('Her mouth is painted on before the deal. It may point anywhere.', 'Se pinta la boca antes de repartir. Puede apuntar a cualquier carta.'),
-  rLight: t('Lights on: how much of her body is ACTING', 'Luces prendidas: cuánto de su cuerpo ACTÚA'), r13: t('1 to 3', '1 a 3'), r45: t('4 or 5', '4 o 5'), r68: t('6 or more', '6 o más'), r0p: t('nobody', 'nadie'), r1p: t('one', 'una'), r2p: t('two', 'dos'),
+  rLight: t('Lights on: how much of her body is ACTING', 'Luces prendidas: cuánto de su cuerpo ACTÚA'), r13: t('1 to 3', '1 a 3'), r45: t('4 or 5', '4 o 5'), r68: t('6 or more', '6 o más'), r0p: t('none', 'nada'), r1p: t('one', 'una'), r2p: t('two', 'dos'),
   rLast: t('The last two cards: no mouth. Trust her body.', 'Las dos últimas cartas: sin boca. Fíjate en el cuerpo.'),
   rGive: t('Hold a bulb to give it to her. For that draw everything she shows is REAL.', 'Sostén un foco para dárselo. Ese turno, todo lo que muestra es REAL.'),
   got: t('Got it', 'Entendido'),
