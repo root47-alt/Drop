@@ -20,7 +20,8 @@ export const clip = (d: string, inner: string): string => { const id = uid(); re
 export const INK = '#07050b', CREAM = '#fff6e4', PAPER = '#fff3dc', PINK = '#ff3d8b', LIP = '#d9155a', BLUSH = '#ffb3cf', MINT = '#dfe5c8', WARM = '#ffc861', VIOLET = '#4b2a86', NIGHT = '#1a1033', LILAC = '#b7a9d6';
 
 // ---------------------------------------------------------------- lines and areas
-export const poly = (p: readonly (readonly number[])[], shut = true): string => p.map((q, i) => `${i ? 'L' : 'M'}${n1(q[0])} ${n1(q[1])}`).join('') + (shut ? 'Z' : '');
+/** Written as steps from point to point: half as long as places. The steps are taken between rounded places, so that nothing drifts. */
+export const poly = (p: readonly (readonly number[])[], shut = true): string => { let x = 0, y = 0, s = ''; p.forEach((q, i) => { const a = Math.round(q[0] * 10), b = Math.round(q[1] * 10); s += (i ? (i > 1 ? ' ' : 'l') : 'M') + (a - x) / 10 + ' ' + (b - y) / 10; x = a; y = b; }); return s + (shut ? 'Z' : ''); };
 /** Soft closed shape through a few points. */
 export const blob = (p: readonly P2[], n = 7): string => poly(curve(p, n, true));
 /** One brush stroke through (x, y, width): swells, tapers, and its edges are not quite parallel. */
@@ -95,7 +96,6 @@ export function paper(w: number, h: number, o: Sheet = {}): string {
   });
   return r + ear;
 }
-export const paperUri = (w: number, h: number, o: Sheet = {}): string => uri(w, h, paper(w, h, o));
 
 // ---------------------------------------------------------------- brush
 export interface Swash { seed?: number; fill?: string; /** A second, thinner stroke that peeks out below. */ edge?: string; /** How many hairs split off at the end. */ dry?: number; /** How far back the brush runs dry, 1 = a lot. Behind words: less. */ run?: number }
@@ -109,7 +109,6 @@ export function swash(w: number, h: number, o: Swash = {}): string {
   let hairs = ''; for (let i = 0; i < 6; i++) { const y = a + (b - a) * dice(i, s + 31), x = x1 + h * (0.14 + 0.3 * dice(i, s + 33)); hairs += line([[x, y, 2.6 * dice(i, s) + 1], [x + h * (0.1 + 0.26 * dice(i, s + 35)), y + wob(i, s) * 4, 0.6]], fill, s + i); }
   return (o.edge ? `<g transform="translate(${n1(h * 0.045)} ${n1(h * 0.075)})">${at(body, o.edge)}</g>` : '') + at(body + holes, fill, 'fill-rule="evenodd"') + hairs;
 }
-export const swashUri = (w: number, h: number, o: Swash = {}): string => uri(w, h, swash(w, h, o));
 
 // ---------------------------------------------------------------- things that hold paper
 /** A strip of sticky tape with teeth on both ends. */

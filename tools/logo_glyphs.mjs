@@ -1,4 +1,4 @@
-// Reads the outlines of the letters the logo is built from out of the title font (woff2, Open Font License) and writes them as plain numbers.
+// Reads the outlines of the letters the logo is built from out of New Rocker (woff2, Open Font License) and writes them as plain numbers.
 // node tools/logo_glyphs.mjs   ->  src/ui/logo_glyphs.ts     The logo itself is drawn by code from these: src/ui/logo.ts
 import { readFileSync, writeFileSync } from 'node:fs';
 import { brotliDecompressSync } from 'node:zlib';
@@ -44,7 +44,7 @@ export function flat(c, step = 22) {
 }
 
 if (process.argv[1]?.endsWith('logo_glyphs.mjs')) {
-  const F = 'node_modules/@fontsource/', SETS = [['g', F + 'grenze-gotisch/files/grenze-gotisch-latin-800-normal.woff2', 'MGBothirlackuU'], ['r', F + 'new-rocker/files/new-rocker-latin-400-normal.woff2', 'MOTHGIRLBACKU']]; const rows = [];
-  for (const [k, file, letters] of SETS) { const t = open(file), g = glyphs(t), upm = t.head.readUInt16BE(18), q = 1000 / upm; for (const ch of letters) { const id = glyphOf(t, ch.codePointAt(0)); rows.push(`  ${k}${ch}: [${Math.round(advance(t, id) * q)}, ${JSON.stringify(g[id].map((c) => flat(c, 22 / q).flat().map((v) => Math.round(v * q))))}],`); } }
-  const out = 'src/ui/logo_glyphs.ts'; writeFileSync(out, `/** Letters for the logo as straight pieces: [advance, outlines as x, y, x, y ...], y grows upward, 1000 units to the em. From Grenze Gotisch (g) and New Rocker (r), both Open Font License. Written by tools/logo_glyphs.mjs, do not edit. */\nexport const GLYPHS: Record<string, readonly [number, readonly (readonly number[])[]]> = {\n${rows.join('\n')}\n};\n`); console.log('wrote', out, rows.length, 'letters');
+  const F = 'node_modules/@fontsource/', file = F + 'new-rocker/files/new-rocker-latin-400-normal.woff2', letters = 'MOTHGIRLBACKU'; const rows = [];
+  { const t = open(file), g = glyphs(t), upm = t.head.readUInt16BE(18), q = 1000 / upm; for (const ch of letters) { const id = glyphOf(t, ch.codePointAt(0)); rows.push(`  ${ch}: [${Math.round(advance(t, id) * q)}, ${JSON.stringify(g[id].map((c) => flat(c, 22 / q).flat().map((v) => Math.round(v * q))))}],`); } }
+  const out = 'src/ui/logo_glyphs.ts'; writeFileSync(out, `/** Letters for the logo as straight pieces: [advance, outlines as x, y, x, y ...], y grows upward, 1000 units to the em. From New Rocker, Open Font License. Written by tools/logo_glyphs.mjs, do not edit. */\nexport const GLYPHS: Record<string, readonly [number, readonly (readonly number[])[]]> = {\n${rows.join('\n')}\n};\n`); console.log('wrote', out, rows.length, 'letters');
 }

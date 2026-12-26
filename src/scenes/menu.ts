@@ -12,11 +12,11 @@ export { openOptions };
 
 /** The pause menu. `installMenu` is called once at the start: it hangs on `g.onMenu` (Esc, Start, the corner button). */
 export function installMenu(g: Game): void {
-  let open = false; const go = async (): Promise<void> => { if (open || !playing(g)) return; open = true; try { await pause(g); } finally { open = false; } }; g.onMenu = () => void go(); const b = g.ui.corner('menu', () => void go()); b.classList.add('off');
+  let open = false; const go = async (): Promise<void> => { document.querySelector<HTMLElement>('.tm-leave')?.click(); if (open || !playing(g)) return; open = true; try { await pause(g); } finally { open = false; } }; g.onMenu = () => void go(); const b = g.ui.corner('menu', () => void go()); b.classList.add('off');
   // The button hangs outside the layers that a new flow clears. It belongs to a running week and to nothing else.
   setInterval(() => show(b, playing(g) && !open), 120);
 }
-/** A week is on the table: not on the title, not while an ending plays. */
+/** A week is on the table: not on the title, not while an old ending is shown again (there the same key leaves). */
 const playing = (g: Game): boolean => !!g.run && !document.querySelector('.tm-title, .tm-hello, .tm-noMenu');
 
 async function pause(g: Game): Promise<void> {

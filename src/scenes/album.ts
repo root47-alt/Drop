@@ -10,7 +10,7 @@ import { cornerArt, house, lampArt, receipt, sagging, tabArt, windowArt } from '
 import { logo } from '../ui/logo.ts';
 import { Nav } from '../ui/nav.ts';
 import { btn, doodlePic, lettering, paint, print, win } from '../ui/parts.ts';
-import { BLUSH, CREAM, INK, PINK, WARM, doodle, edges, line, paper, peg, scribble, svg, swash, tape, wob, type Doodle, type Sheet } from '../ui/scrawl.ts';
+import { BLUSH, CREAM, INK, PINK, WARM, doodle, edges, line, paper, peg, scribble, spot, svg, swash, tape, wob, type Doodle, type Sheet } from '../ui/scrawl.ts';
 import { M } from '../ui/strings_menu.ts';
 import { ending } from './ending.ts';
 import { photo } from './photo.ts';
@@ -76,9 +76,9 @@ function bigEnding(p: Page, e: Ending): void {
     h('p.no1', null, `${e.n}/${endings.length}`), h('span.sign', { html: svg(120, 120, `<g transform="translate(10 10)">${doodle(SIGN[e.id] ?? 'moth', yes ? PINK : '#b9add6', 5.5, e.n)}</g>`) }), h('div.stack', null, yes ? btn(g.tr(M.watch), () => { g.snd.sfx('ui_ok'); w.close(); p.leave(); replay(g, e.id); }, { seed: 4, fill: PINK, edge: INK, icon: 'eye', go: 'watch', cls: 'big' }) : null, btn(g.tr(M.back), () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 6, go: 'back', cls: 'big' })));
   const ban = w.page.querySelector<HTMLElement>('.banner')!; paint(ban, (a, b) => swash(a, b, { seed: e.n + 3, fill: INK, edge: PINK, run: 0.25 }));
 }
-/** Shows an ending again. The week on the table is put aside first: an ending clears the table, and the title puts it back (see `title`). */
+/** Shows an ending again, with a cross in the corner to leave early. The week on the table is put aside first: an ending clears the table, and the title puts it back (see `title`). */
 function replay(g: Game, id: EndingId): void {
-  save('aside', { run: g.data.run }); const veil = h('div.tm-noMenu'); g.ui.root.append(veil);
+  save('aside', { run: g.data.run }); const veil = h('div.tm-noMenu', null, h('button.tm-leave', { html: svg(116, 108, spot(60, 57, 48, PINK, 3) + spot(56, 52, 45, INK, 4) + `<g transform="translate(30 26) scale(.52)">${doodle('cross', CREAM, 13, 2)}</g>`), 'aria-label': g.tr(M.back), onclick: () => { veil.remove(); g.snd.sfx('page'); last = 'endings'; g.flow((y) => title(y, 'endings')); } })); g.ui.root.append(veil);
   g.flow(async (x) => { const r: Run = g.data.run ? copy(g.data.run) : newRun(7); r.night = Math.max(1, r.night); g.run = r; const w = x.world; w.setBulbs(r.bulbs, true); w.showBulbs = w.showTable = 1; w.lumi.wear = 5 - r.wings; w.black = false; x.gfx.post.fade = 0; try { await ending(x, id); } finally { veil.remove(); } last = 'endings'; x.flow((y) => title(y, 'endings')); });
 }
 
@@ -100,14 +100,14 @@ function mouthsPage(p: Page): void {
   if (!all.length) { leaf.append(h('div.none', null, print(h('div.dark'), 420, 420, { seed: 3, cap: '?', foot: 90 }), h('p', null, g.tr(M.noMouths)))); return; }
   const jobs: (() => void)[] = []; all.slice(mouthAt * per, mouthAt * per + per).forEach((m, i) => {
     const n = all.length - (mouthAt * per + i), slot = h('div.film'), b = h('button.mug', { 'data-go': 'mouth', style: `left:${64 + (i % 4) * 392 + wob(i, 3) * 10}px;top:${146 + Math.floor(i / 4) * 424}px;--r:${(wob(i, 9) * 5).toFixed(1)}deg;--i:${i}`, onclick: () => bigMouth(p, m, n, all.length) }, print(slot, 292, 292, { seed: n + 2, pad: 14, foot: 58, cap: g.tr(M.mouthNo, { n, k: all.length }) })); leaf.append(b); const old = shots.get(m);
-    if (old) slot.append(old); else jobs.push(() => { const c = photo(g, { pose: { ...MOOD[n % MOOD.length] }, drawn: m, zoom: 1.7, y: 26, back: 'night' }, 440, 440); shots.set(m, c); slot.append(c); slot.classList.add('new'); g.snd.sfx('pencil', { vol: 0.15 }); });
+    if (old) slot.append(old); else jobs.push(() => { const c = photo(g, { pose: { ...MOOD[n % MOOD.length] }, drawn: m, zoom: 2.6, y: 128, back: 'night', hands: 'none' }, 440, 440); shots.set(m, c); slot.append(c); slot.classList.add('new'); g.snd.sfx('pencil', { vol: 0.15 }); });
   }); corners(p, mouthAt, of, (i) => { mouthAt = i; p.again(); }); later(jobs, alive);
 }
 /** Pictures are taken one after the other, so that the page opens at once. */
 function later(jobs: (() => void)[], alive: () => boolean): void { const step = (): void => { if (!alive()) return; const j = jobs.shift(); if (!j) return; j(); setTimeout(() => requestAnimationFrame(step), 24); }; setTimeout(() => requestAnimationFrame(step), 260); }
 function bigMouth(p: Page, m: Drawn, n: number, of: number): void {
   const { g } = p, slot = h('div.film'); g.snd.sfx('page'); p.nav.on = false; let pic: HTMLCanvasElement | null = null; const w = win(g, { w: 1560, h: 1010, y: 34, rot: -0.7, cls: 'tm-bigmouth', sheet: { seed: 17, fill: '#fff6e4', ear: 'tr', drop: 18 }, dim: 0.72, first: (q) => q.querySelector<HTMLElement>('.tm-btn'), onClose: () => { p.nav.on = true; } });
-  const keep = btn(g.tr(M.save), () => void (async () => { if (!pic) return; g.snd.sfx('shutter'); g.snd.sfx('stamp'); if (!g.robot && !g.q.has('monkey')) await handOut(pic, `moth-girl-mouth-${n}.png`); keep.querySelector('.tx')!.replaceChildren(lettering(g.tr(M.savedPic), 2, 0.6)); keep.classList.add('done'); })(), { seed: 4, fill: PINK, edge: INK, icon: 'heart', go: 'save', cls: 'big.keep' });
+  const keep = btn(g.tr(M.save), () => void (async () => { if (!pic) return; g.snd.sfx('shutter'); g.snd.sfx('stamp'); if (g.robot || g.q.has('monkey') || !(await handOut(pic, `moth-girl-mouth-${n}.png`))) return; keep.querySelector('.tx')!.replaceChildren(lettering(g.tr(M.savedPic), 2, 0.6)); keep.classList.add('done'); })(), { seed: 4, fill: PINK, edge: INK, icon: 'heart', go: 'save', cls: 'big.keep' });
   w.page.append(h('div.shot1', null, slot), h('div.side', null, h('p.no1', null, g.tr(M.mouthNo, { n, k: of })), h('p.hand', null, g.tr(M.mouthMe)), keep, btn(g.tr(M.back), () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 6, go: 'back', cls: 'big' })));
   setTimeout(() => void poster(g, m, n).then((c) => { pic = c; slot.append(c); slot.classList.add('new'); }), 300);
 }
@@ -119,10 +119,10 @@ export async function poster(g: Game, m: Drawn, n = 1): Promise<HTMLCanvasElemen
   await draw(`<g transform="rotate(-1.2 540 540)">${edges([[73, 65], [1007, 67], [1006, 901], [74, 902]], 9, 4, 12)}</g><g transform="translate(420 2) rotate(2)">${tape(240, 66, 5)}</g><g transform="translate(700 838) rotate(-4) scale(${332 / 1200})">${logo({ width: 1200, lit: true })}</g>`);
   try { await document.fonts.load("72px 'Caveat Brush'"); } catch { /* the default hand will do */ } x.save(); x.translate(92, 988); x.rotate(-0.035); x.font = "68px 'Caveat Brush', cursive"; x.fillStyle = INK; x.fillText(g.tr(M.mouthPic), 0, 0, 590); x.restore(); return c;
 }
-/** On a phone the share sheet, everywhere else a download. */
-async function handOut(c: HTMLCanvasElement, name: string): Promise<void> {
-  const b = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png')); if (!b) return; const f = new File([b], name, { type: 'image/png' }); if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return; } catch (e) { if ((e as Error).name === 'AbortError') return; } }
-  const u = URL.createObjectURL(b), a = h('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+/** On a phone the share sheet, everywhere else a download. True if the file went to the downloads. */
+async function handOut(c: HTMLCanvasElement, name: string): Promise<boolean> {
+  const b = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/png')); if (!b) return false; const f = new File([b], name, { type: 'image/png' }); if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] })) { try { await navigator.share({ files: [f] }); return false; } catch (e) { if ((e as Error).name === 'AbortError') return false; } }
+  const u = URL.createObjectURL(b), a = h('a', { href: u, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); return true;
 }
 
 // ---------------------------------------------------------------- achievements

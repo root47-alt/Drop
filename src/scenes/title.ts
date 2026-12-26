@@ -1,5 +1,5 @@
 import '../ui/menu.css';
-import type { P3 } from '../art/brush.ts';
+import type { P2, P3 } from '../art/brush.ts';
 import type { Pose } from '../content/types.ts';
 import { h } from '../engine/dom.ts';
 import { erase, load } from '../engine/store.ts';
@@ -8,7 +8,7 @@ import { lights, newRun, sleepless, type Bulb, type Run } from '../game/run.ts';
 import { LOGO, logo } from '../ui/logo.ts';
 import { Nav } from '../ui/nav.ts';
 import { ask, btn, doodlePic, flip, lettering, mothArt, pic } from '../ui/parts.ts';
-import { CREAM, INK, PINK, ink, line, paper, ring, spot, svg, swash, tape, type Doodle } from '../ui/scrawl.ts';
+import { CREAM, INK, PINK, area, at, blob, clip, hatch, ink, line, paper, ring, spot, svg, swash, tape, type Doodle } from '../ui/scrawl.ts';
 import { BACK, DARK, HELLO, IDLE, M, PLEA, THREE, WAITING } from '../ui/strings_menu.ts';
 import { album, type Tab } from './album.ts';
 import { insomniac } from './insomnia.ts';
@@ -45,7 +45,7 @@ export async function title(g: Game, open?: Tab): Promise<void> {
 }
 
 class Title {
-  private root = h('div.tm.tm-title'); private menu = h('div.tm-menu'); private moth = h('div.tm-moth', { html: svg(92, 92, mothArt(3)) }); private cord: Cord; private nav!: Nav;
+  private root = h('div.tm.tm-title'); private menu = h('div.tm-menu'); private moth = h('div.tm-moth', { html: svg(92, 92, mothArt(3)) }); private cord: Cord; private nav: Nav | null = null;
   private dark = false; private busy = false; private idle = 0; private tapped = false; private takeOff: (() => void) | null = null; private left = 0; private pleas = 0; private leaving = false; private leave: () => void = () => {}; private said = 0;
   private bulbs: Bulb[]; private onSign: HTMLElement; private offSign: HTMLElement; private night = h('div.tm-night');
   constructor(private g: Game) {
@@ -62,15 +62,15 @@ class Title {
     if (open) void this.over(() => album(g, open)); else void this.greet(); await new Promise<void>((r) => { this.leave = r; }); off();
   }
   private async greet(): Promise<void> {
-    const g = this.g, hour = new Date().getHours(), at3 = (hour === 3 || g.q.get('clock') === '3') && !seen3; await g.wait(1500); if (this.dark || this.leaving || this.said) return; if (at3) { seen3 = true; g.world.lumi.jump(0.7); g.snd.hum('gasp'); return this.say(THREE, 4.5); }
+    const g = this.g, hour = new Date().getHours(), at3 = (hour === 3 || g.q.get('clock') === '3') && !seen3; await g.wait(1500); if (this.dark || this.leaving || this.said || !this.nav?.on) return; if (at3) { seen3 = true; g.world.lumi.jump(0.7); g.snd.hum('gasp'); return this.say(THREE, 4.5); }
     const l = g.run ? WAITING : g.data.endings.length ? HELLO : null; if (l) { const x = g.bag('title.hello', l); if (x) { g.snd.hum(g.run ? 'sly' : 'happy'); this.say(x, 3.4); } }
   }
-  private say(x: { en: string; es: string }, secs = 3): void { this.said++; this.g.ui.put('speech', x); this.g.ui.fadeAfter('speech', secs); }
+  private say(x: { en: string; es: string }, secs = 3): void { if (!this.nav?.on || this.leaving) return; this.said++; this.g.ui.put('speech', x); this.g.ui.fadeAfter('speech', secs); }
 
   // ---------------------------------------------------------------- the menu
   private fill(): void {
     const g = this.g, d = g.data, r = d.run, done = d.endings.length > 0, m = this.menu; m.replaceChildren(); let n = 0; const add = (text: string, fn: () => void, o: { sub?: string; icon: Doodle; go?: string; small?: boolean; bulbs?: Run | null; look?: Pose; danger?: boolean }): HTMLElement => {
-      const s = ++n, e = h(`button.tm-entry${o.small ? '.small' : ''}`, { onclick: () => { if (!this.leaving) { this.idle = 0; g.snd.sfx('ui_ok'); fn(); } }, ...(o.go ? { 'data-go': o.go } : {}), ...(o.danger ? { 'data-danger': '' } : {}), style: `--i:${s};--x:${[0, 26, -4, 18, 6, 22, 0][s % 7]}px;--r:${[-1.4, 0.8, -0.6, 1.1, -0.9, 0.7, -1.2][s % 7]}deg` });
+      const s = ++n, e = h(`button.tm-entry${o.small ? '.small' : text.length > 20 ? '.long' : ''}`, { onclick: () => { if (!this.leaving) { this.idle = 0; g.snd.sfx('ui_ok'); fn(); } }, ...(o.go ? { 'data-go': o.go } : {}), ...(o.danger ? { 'data-danger': '' } : {}), style: `--i:${s};--x:${[0, 26, -4, 18, 6, 22, 0][s % 7]}px;--r:${[-1.4, 0.8, -0.6, 1.1, -0.9, 0.7, -1.2][s % 7]}deg` });
       e.append(h('span.sw', { html: svg(760, 116, swash(760, 116, { seed: s + 4, fill: PINK, edge: INK, dry: 13 }), 'preserveAspectRatio="none"') }), doodlePic(o.icon, o.small ? 52 : 66, CREAM, 8, s, 'ic'), h('span.tx', null, lettering(text, s)));
       if (o.sub) e.append(h('small', null, o.sub, o.bulbs ? h('span.count', { html: count(o.bulbs) }) : null)); e.addEventListener('pick', () => { this.idle = 0; this.perch(e); if (!this.dark && !this.busy && !this.takeOff && o.look) g.world.lumi.pose(o.look); }); (o.small ? low : m).append(e); return e;
     };
@@ -83,15 +83,15 @@ class Title {
     if (window.shell) { const q = add(g.tr(M.quit), () => { if (g.robot || g.q.has('monkey')) return; if (this.pleas++ > 0) { window.shell!.quit(); return; } g.world.lumi.pose({ eyes: 'sad', ant: 'droop', wings: 'droop' }); g.snd.hum('sad'); const p = g.bag('title.plea', PLEA); if (p) this.say(p, 4); q.querySelector('.tx')!.replaceChildren(lettering(g.tr(M.quitNow), 3)); }, { icon: 'arrow', small: true, danger: true, look: { eyes: 'wide', ant: 'droop', wings: 'fold' } }); }
     if (g.input.mode === 'keys') this.nav?.focus(m.querySelector<HTMLElement>('button'), true);
   }
-  /** The moth sits down next to the chosen entry. */
-  private perch(e: HTMLElement): void { const b = this.nav.box(e); this.moth.style.transform = `translate(${b.x0 - 66}px, ${b.y0 - 34}px) rotate(-16deg)`; this.moth.classList.add('on'); this.moth.classList.remove('fly'); void this.moth.offsetWidth; this.moth.classList.add('fly'); }
+  /** The moth sits down next to the chosen entry. With a keyboard the first one is chosen while `Nav` is still being made. */
+  private perch(e: HTMLElement): void { if (!this.nav) { queueMicrotask(() => this.perch(e)); return; } const b = this.nav.box(e); this.moth.style.transform = `translate(${b.x0 - 66}px, ${b.y0 - 34}px) rotate(-16deg)`; this.moth.classList.add('on'); this.moth.classList.remove('fly'); void this.moth.offsetWidth; this.moth.classList.add('fly'); }
   private async fresh(make: () => Run): Promise<void> { const g = this.g, r = g.data.run; if (r && !(await ask(g, r.night ? g.tr(M.over, { n: r.night }) : g.tr(M.contFirst) + '.', g.tr(M.overYes), g.tr(M.overNo), { sub: g.tr(M.overSub) }))) return; this.go(make(), false); }
   private go(r: Run, on: boolean): void {
-    if (this.leaving) return; this.leaving = true; const g = this.g, hand = on ? r.hand : 0; this.nav.end(); g.ui.hush(); g.snd.sfx('bulb_off'); this.sign(false); this.root.classList.add('gone'); g.snd.muffle(0, 0.3); g.world.lumi.pose({ eyes: 'wide', ant: 'up' });
+    if (this.leaving) return; this.leaving = true; const g = this.g, hand = on ? r.hand : 0; this.nav!.end(); g.ui.hush(); g.snd.sfx('bulb_off'); this.sign(false); this.root.classList.add('gone'); g.snd.muffle(0, 0.3); g.world.lumi.pose({ eyes: 'wide', ant: 'up' });
     void g.dir.tween(360, (k) => { g.gfx.post.fade = k; }).then(() => { g.run = r; this.leave(); g.flow((x) => (r.endless ? insomniac(x, hand) : week(x, hand))); });
   }
   /** Something else lies over the title for a while. */
-  private async over(f: () => Promise<void>): Promise<void> { const g = this.g; this.takeOff?.(); g.ui.hush(); const lang = g.data.settings.lang; this.nav.on = false; this.root.classList.add('under'); await f(); this.root.classList.remove('under'); this.nav.on = true; this.idle = 0; if (lang !== g.data.settings.lang || !this.menu.querySelector('.tm-entry')) this.fill(); }
+  private async over(f: () => Promise<void>): Promise<void> { const g = this.g; this.takeOff?.(); g.ui.hush(); const lang = g.data.settings.lang; this.nav!.on = false; this.root.classList.add('under'); await f(); this.root.classList.remove('under'); this.nav!.on = true; this.idle = 0; if (lang !== g.data.settings.lang || !this.menu.querySelector('.tm-entry')) this.fill(); }
 
   // ---------------------------------------------------------------- the lamp cord
   private sign(on: boolean): void { this.onSign.classList.toggle('off2', !on); this.root.classList.toggle('dark', !on); }
@@ -114,11 +114,11 @@ class Title {
   private tick(dt: number): void {
     const g = this.g, w = g.world; this.cord.step(dt); if (this.leaving) return; const p = g.input.p; if (g.input.mode === 'mouse' && p.x > -999 && !this.takeOff && !this.dark) { w.cam.x.to = (SEAT.x + ((p.x - 960) / 960) * 9) * SEAT.z; w.cam.y.to = (SEAT.y + ((p.y - 540) / 540) * 6) * SEAT.z; }
     if (this.left > 0 && (this.left -= dt) <= 0) { if (this.dark) { const l = Math.random() < 0.8 ? g.bag('title.dark', DARK) : null; if (l) { g.ui.put('writing', l); g.ui.fadeAfter('writing', 3.4); g.snd.sfx('scratch', { vol: 0.3 }); } w.look(-352, -34, 1.12); } else this.settle(); }
-    if (this.busy || g.robot) return; this.idle += dt; if (this.idle > 25 && !this.tapped && !this.dark && !this.takeOff && this.nav.on) { this.tapped = true; void this.knock(); }
+    if (this.busy || g.robot) return; this.idle += dt; if (this.idle > 25 && !this.tapped && !this.dark && !this.takeOff && this.nav!.on) { this.tapped = true; void this.knock(); }
   }
   /** Nobody touches anything: she taps on the glass between you and her. Once. */
   private async knock(): Promise<void> {
-    const g = this.g, w = g.world, L = w.lumi; this.busy = true; L.pose({ eyes: 'wide', ant: 'up', wings: 'calm', body: 'lean' }); w.look(SEAT.x + 26, SEAT.y - 34, 1.62); g.snd.hum('curious'); await g.wait(620); const f = h('div.tm-finger', { html: svg(420, 620, finger()) }), glass = h('div.tm-glass'); this.root.append(glass, f); await g.wait(260);
+    const g = this.g, w = g.world, L = w.lumi; this.busy = true; L.pose({ eyes: 'wide', ant: 'up', wings: 'calm', body: 'lean' }); w.look(SEAT.x + 26, SEAT.y - 34, 1.62); g.snd.hum('curious'); await g.wait(620); const f = h('div.tm-finger', { html: svg(460, 640, finger()) }), glass = h('div.tm-glass'); this.root.append(glass, f); await g.wait(260);
     for (let i = 0; i < 2; i++) { f.animate([{ transform: 'translate(0,0) rotate(-14deg)' }, { transform: 'translate(-34px,-40px) rotate(-17deg) scale(1.05)', offset: 0.45 }, { transform: 'translate(0,0) rotate(-14deg)' }], { duration: 260, easing: 'ease-in-out' }); await g.wait(120); g.snd.sfx('tap', { vol: 1 }); w.shake(0.35); glass.append(h('i', { html: svg(360, 360, ripples(i)) })); await g.wait(240); }
     const l = g.bag('title.idle', IDLE); if (l) this.say(l, 4); await g.wait(1500); f.classList.add('away'); await g.wait(1800); f.remove(); glass.remove(); w.look(SEAT.x, SEAT.y, SEAT.z); L.pose({ eyes: 'happy', ant: 'calm', wings: 'calm' }); this.busy = false;
   }
@@ -137,9 +137,16 @@ function mass(): string {
 }
 /** What is left on the table from last time. */
 function litter(g: Game): HTMLElement { const u = g.world.art.urls as Record<string, string>, k = Object.keys(u).filter((x) => x !== 'blackout'), one = k[3 % k.length]; const card = (n: string, x: number, y: number, r: number): HTMLElement => h('i', { style: `left:${x}px;top:${y}px;transform:rotate(${r}deg);background-image:${u[n]}` }); return h('div.tm-litter', null, card('blackout', 1010, 930, 14), card(one, 860, 952, -17), card(one, 742, 990, 9)); }
+/** Her finger on your screen: the pad pressed flat, a pointed pink nail behind it, two more fingers folded away. */
 function finger(): string {
-  const skin = '#f3e9f4', shade = '#cbbfd9'; const p = 'M250 640C236 520 214 420 176 330C150 268 118 196 96 134C84 98 104 66 138 62C168 58 188 78 200 108C226 176 262 262 300 336C322 300 372 300 396 340C420 380 430 520 430 640Z';
-  return `<path d="${p}" fill="${skin}" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/><path d="M300 336C330 410 360 520 372 640L430 640C430 520 420 380 396 340C372 300 322 300 300 336Z" fill="${shade}"/>` + spot(134, 100, 34, '#ffd9e6', 2, 1.1) + spot(130, 92, 20, '#fff', 3) + line([[196, 236, 3], [222, 228, 8], [240, 214, 3]], INK, 1) + line([[226, 318, 3], [262, 304, 9], [288, 296, 3]], INK, 2) + line([[300, 336, 5], [326, 420, 10], [346, 520, 6]], INK, 3) + line([[88, 118, 4], [94, 76, 9], [128, 52, 5]], PINK, 4) + `<path d="M96 78C98 48 128 34 158 44C178 52 190 72 190 88C160 58 122 58 96 78Z" fill="${PINK}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>`;
+  const skin = '#ece9e9', shade = '#c4b7c9', dim = '#a897b5', b = (p: P2[]): string => blob(p, 5); const C = b([[380, 650], [372, 470], [368, 398], [392, 366], [424, 376], [446, 430], [462, 540], [468, 650]]), B = b([[300, 650], [292, 470], [282, 368], [296, 322], [334, 306], [370, 326], [392, 380], [410, 470], [420, 560], [424, 650]]);
+  const T = b([[232, 650], [222, 560], [198, 462], [180, 398], [168, 352], [140, 286], [116, 226], [92, 166], [84, 122], [98, 88], [130, 72], [164, 80], [188, 112], [208, 158], [232, 214], [262, 270], [288, 330], [312, 404], [336, 500], [350, 580], [356, 650]]);
+  return '<g transform="translate(40 0) scale(.86 1)">' + at(C, shade) + line([[372, 650, 6], [370, 500, 9], [366, 402, 11], [390, 364, 14], [426, 376, 15], [450, 436, 16], [466, 540, 15], [470, 650, 10]], INK, 5)
+    + at(B, skin) + clip(B, area([[340, 300], [372, 390], [386, 500], [392, 660], [440, 660], [430, 360]], shade) + hatch(306, 430, 60, 110, dim, { gap: 17, width: 5, lean: 0.4, seed: 3 })) + line([[296, 650, 7], [290, 480, 9], [280, 370, 11], [296, 320, 13], [336, 303, 14], [372, 324, 15], [396, 384, 16], [414, 470, 16], [424, 560, 14], [428, 650, 10]], INK, 7) + line([[318, 372, 2], [344, 362, 7], [364, 368, 3]], INK, 8)
+    + area([[90, 112], [78, 70], [66, 22], [104, 40], [146, 60], [160, 82], [128, 74], [104, 88]], PINK) + line([[88, 122, 5], [76, 72, 9], [64, 16, 7]], INK, 9) + line([[64, 16, 6], [106, 36, 9], [150, 58, 9], [170, 84, 5]], INK, 10) + line([[82, 44, 2], [92, 62, 6], [98, 80, 2]], '#ffd3e3', 11)
+    + at(T, skin) + clip(T, area([[206, 100], [218, 190], [244, 268], [270, 340], [292, 430], [310, 540], [318, 660], [380, 660], [370, 400], [270, 180]], shade) + area([[92, 118], [112, 94], [148, 96], [172, 128], [168, 164], [138, 178], [108, 164]], '#ffc3d6') + area([[108, 122], [126, 108], [146, 118], [140, 138], [116, 142]], '#fff') + hatch(214, 300, 50, 56, dim, { gap: 14, width: 4.5, lean: 0.5, seed: 5 }) + hatch(262, 480, 50, 90, dim, { gap: 15, width: 5, lean: 0.4, seed: 9 }))
+    + line([[230, 650, 6], [220, 556, 9], [196, 460, 8], [178, 396, 10], [167, 352, 7], [138, 286, 10], [114, 226, 8], [90, 166, 10], [82, 122, 9], [97, 86, 10], [130, 70, 12], [166, 78, 11]], INK, 1) + line([[160, 76, 6], [190, 110, 15], [211, 157, 13], [235, 213, 17], [265, 268, 13], [292, 330, 18], [316, 403, 15], [340, 499, 18], [354, 580, 15], [360, 650, 10]], INK, 2)
+    + line([[152, 246, 2], [176, 238, 8], [198, 226, 3]], INK, 3) + line([[160, 262, 1], [178, 257, 5], [194, 248, 1]], INK, 4) + line([[196, 392, 2], [226, 380, 9], [256, 362, 3]], INK, 5) + line([[206, 410, 1], [230, 402, 5], [250, 390, 1]], INK, 6) + '</g>';
 }
 const ripples = (s: number): string => ring(180, 180, 60, 9, CREAM, s + 1, 4.8, 0.4) + ring(180, 180, 104, 6, CREAM, s + 3, 4.2, 1.7) + ring(180, 180, 148, 3.6, CREAM, s + 5, 3.6, 3.1);
 

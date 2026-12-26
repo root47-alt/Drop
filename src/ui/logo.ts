@@ -3,7 +3,7 @@ import { GLYPHS } from './logo_glyphs.ts';
 import { area, blob, clip, dice, drift, hatch, ink, line, poly, ring, spot, uid, wob } from './scrawl.ts';
 
 /**
- * The name of the game, drawn. The letters start from the outlines of the title font and are then cut again by hand:
+ * The name of the game, drawn. The letters start from the outlines of New Rocker (Open Font License) and are then cut again by hand:
  * stretched, thorned, overlapped, inked, shaded away from the bulb. The O of BLACKOUT is the bulb.
  */
 export interface LogoOpt { /** Width in pixels. */ width?: number; /** The bulb burns. */ lit?: boolean }
@@ -11,7 +11,7 @@ export interface LogoOpt { /** Width in pixels. */ width?: number; /** The bulb 
 type Pts = P2[];
 interface Letter { ch: string; x: number; y: number; /** Height of a capital. */ h: number; /** Width of 1000 font units. */ w: number; r?: number; lean?: number; seed?: number; /** Font units added all around. */ fat?: number }
 /** Height of a capital in font units. */
-const cap = (ch: string): number => (ch[0] === 'g' ? 622 : 740);
+const CAP = 740;
 
 /** Cuts a letter out of paper: finer points, thorns on the corners, edges that breathe. Font units, y still grows upward. */
 function cut(ch: string, seed: number, rough: number, fat = 0): Pts[] {
@@ -27,12 +27,12 @@ function cut(ch: string, seed: number, rough: number, fat = 0): Pts[] {
   });
 }
 /** Puts a letter on its place. Returns its outlines in the units of the logo. */
-function set(l: Letter, rough = 1): Pts[] { const s = l.seed ?? 1, c = Math.cos(l.r ?? 0), k = Math.sin(l.r ?? 0), C = cap(l.ch), ky = l.h / C, kx = l.w / 1000, w = GLYPHS[l.ch][0]; return cut(l.ch, s, rough, l.fat).map((p) => p.map(([x, y]) => { const X = (x - w / 2) * kx + (l.lean ?? 0) * (y - C / 2) * ky, Y = -(y - C / 2) * ky; return [l.x + X * c - Y * k, l.y + X * k + Y * c] as P2; })); }
+function set(l: Letter, rough = 1): Pts[] { const s = l.seed ?? 1, c = Math.cos(l.r ?? 0), k = Math.sin(l.r ?? 0), C = CAP, ky = l.h / C, kx = l.w / 1000, w = GLYPHS[l.ch][0]; return cut(l.ch, s, rough, l.fat).map((p) => p.map(([x, y]) => { const X = (x - w / 2) * kx + (l.lean ?? 0) * (y - C / 2) * ky, Y = -(y - C / 2) * ky; return [l.x + X * c - Y * k, l.y + X * k + Y * c] as P2; })); }
 const D = (c: Pts[]): string => c.map((p) => poly(p)).join('');
 const wide = (ch: string, w: number): number => (GLYPHS[ch][0] * w) / 1000;
 /** Sets a word from the left edge. `tight` pulls the letters together, `dance` moves them off the line. */
-function word(text: string, x: number, mid: number, h: number, w: number, o: { tight?: number; dance?: [number, number, number, number][]; seed?: number; font?: 'g' | 'r'; fat?: number } = {}): Letter[] {
-  let at0 = x; return [...text].map((c, i) => { const ch = (o.font ?? 'g') + c; const [dy, r, kh, kw] = o.dance?.[i] ?? [0, 0, 1, 1], ww = w * kw, a = wide(ch, ww); const l: Letter = { ch, x: at0 + a / 2, y: mid + dy, h: h * kh, w: ww, r, seed: (o.seed ?? 1) + i * 3, fat: o.fat }; at0 += a + (o.tight ?? 0); return l; });
+function word(text: string, x: number, mid: number, h: number, w: number, o: { tight?: number; dance?: [number, number, number, number][]; seed?: number; fat?: number } = {}): Letter[] {
+  let at0 = x; return [...text].map((ch, i) => { const [dy, r, kh, kw] = o.dance?.[i] ?? [0, 0, 1, 1], ww = w * kw, a = wide(ch, ww); const l: Letter = { ch, x: at0 + a / 2, y: mid + dy, h: h * kh, w: ww, r, seed: (o.seed ?? 1) + i * 3, fat: o.fat }; at0 += a + (o.tight ?? 0); return l; });
 }
 
 // ---------------------------------------------------------------- colours, with the light on and off
@@ -104,7 +104,7 @@ export const LOGO = { w: 1200, h: 590, bulb: [806, 392, 112] as [number, number,
 const wire = (x: number, y: number, c: Ink): string => `<path d="${ink([[x, -20, 9], [x - 6, y * 0.3, 7], [x + 2, y * 0.65, 8], [x, y, 10]], 3)}" fill="${c.line}"/>`;
 const drip = (x: number, y: number, h: number, c: string, seed: number): string => line([[x, y - 12, 9], [x + 1, y + h * 0.6, 4.5], [x, y + h, 7]], c, seed, 0.3) + spot(x, y + h, 5.4, c, seed);
 export function logo(o: LogoOpt = {}): string {
-  const lit = o.lit ?? true, c = lit ? LIT : DARK, B = LOGO.bulb, W = o.width ?? LOGO.w, f = { font: 'r' as const, fat: 15 };
+  const lit = o.lit ?? true, c = lit ? LIT : DARK, B = LOGO.bulb, W = o.width ?? LOGO.w, f = { fat: 15 };
   // Thorny capitals that jostle each other. The L sweeps under its neighbours.
   const big = [...word('BLACK', 30, 362, 250, 202, { ...f, tight: -6, seed: 3, dance: [[-8, -0.035, 1.18, 1.1], [6, 0.01, 1.02, 1.06], [-4, -0.02, 1.05, 1], [6, 0.025, 0.96, 0.98], [0, -0.015, 1.07, 1]] }), ...word('UT', 894, 360, 250, 202, { ...f, tight: -10, seed: 23, dance: [[4, 0.015, 0.97, 0.94], [-12, 0.035, 1.17, 1.14]] })];
   const small = [...word('MOTH', 96, 146, 122, 118, { ...f, tight: 0, seed: 41, dance: [[0, -0.035, 1.1, 1.02], [4, 0.03, 0.95, 1], [-2, -0.02, 1.02, 1], [3, 0.02, 1, 1]] }), ...word('GIRL', 476, 140, 122, 118, { ...f, tight: 0, seed: 57, dance: [[2, 0.02, 1.05, 1], [-2, -0.03, 1, 1], [4, 0.02, 1, 1], [-2, -0.02, 1.04, 1]] })];
