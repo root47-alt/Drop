@@ -1,4 +1,5 @@
 import { curve, shape, stroke, type P2, type P3 } from './brush.ts';
+import { lips } from './face.ts';
 import type { Part } from '../game/talk.ts';
 import type { BulbId, RuleId, TrickId } from '../content/types.ts';
 
@@ -9,10 +10,6 @@ const INK = '#07050b', PINK = '#ff3d8b', LIP = '#e01e63', MINT = '#d9e2b8', CREA
 const S = (c: C, p: P3[], col = INK, r = 0.5): void => stroke(c, p, col, r, 3);
 const ring = (x: number, y: number, r: number, w: number, a0 = 0.3, n = 14, turn = 6.283): P3[] => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (i / n) * turn; return [x + Math.cos(a) * r, y + Math.sin(a) * r, w * (0.75 + 0.35 * Math.sin(i * 0.9))] as P3; });
 
-function lips(c: C, col = LIP): void {
-  shape(c, [[8, 48], [28, 33], [42, 30], [50, 37], [58, 30], [73, 32], [93, 45], [74, 47], [50, 50], [26, 50]], col); shape(c, [[8, 49], [27, 53], [50, 54], [75, 50], [93, 46], [78, 64], [56, 73], [34, 69]], col);
-  S(c, [[9, 48, 2], [30, 51, 4], [50, 52, 3], [73, 49, 4], [92, 46, 2]]); shape(c, [[66, 51], [71, 63], [76, 50]], CREAM, false); S(c, [[66, 51, 2], [71, 63, 2], [76, 50, 2]], INK, 0.2); S(c, [[28, 60, 1], [40, 65, 3], [52, 66, 1]], '#ff86b3');
-}
 function eye(c: C): void {
   shape(c, [[8, 52], [24, 32], [48, 24], [74, 32], [92, 50], [74, 68], [48, 74], [24, 68]], CREAM); c.save(); c.beginPath(); c.arc(50, 49, 21, 0, 7); c.fillStyle = '#ff5cad'; c.fill(); c.restore(); S(c, ring(50, 49, 21, 4)); const sp: P3[] = []; for (let i = 0; i <= 20; i++) { const t = i / 20, a = 0.6 + t * 8; sp.push([50 + Math.cos(a) * 15 * t, 49 + Math.sin(a) * 15 * t, 2 + 1.6 * t]); } S(c, sp); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(41, 40, 6, 8, 0.4, 0, 7); c.fill();
   S(c, [[4, 56, 3], [22, 33, 9], [48, 23, 11], [76, 31, 9], [96, 50, 3]]); S(c, [[24, 69, 1], [48, 76, 4], [76, 68, 1]]); S(c, [[18, 34, 5], [8, 22, 1]]); S(c, [[32, 26, 5], [25, 12, 1]]);
@@ -37,7 +34,7 @@ export function drawBulb(c: C, k: BulbId, on: boolean): void { if (!on) return b
 
 export function drawIcon(c: C, k: Icon): void {
   switch (k) {
-    case 'mouth': case 'lips': return lips(c); case 'eyes': return eye(c); case 'antennae': feather(c, 38, 84, -0.42, 0.95); feather(c, 62, 84, 0.42, 0.95, -1); return; case 'wings': return wing(c); case 'wing-worn': return wing(c, true);
+    case 'mouth': case 'lips': return lips(c, 'half', 50, 45.5, 1.5, 1.62); case 'eyes': return eye(c); case 'antennae': feather(c, 38, 84, -0.42, 0.95); feather(c, 62, 84, 0.42, 0.95, -1); return; case 'wings': return wing(c); case 'wing-worn': return wing(c, true);
     case 'bulb': return bulb(c, WARM, '#fff3c4'); case 'dead': return bulb(c, '#2a2142', '', true);
     case 'dust': for (const [x, y, r] of [[30, 38, 11], [62, 28, 8], [54, 62, 14], [26, 70, 7], [78, 58, 7], [44, 20, 5]]) { shape(c, [[x, y - r * 1.5], [x + r * 0.35, y - r * 0.35], [x + r * 1.5, y], [x + r * 0.35, y + r * 0.35], [x, y + r * 1.5], [x - r * 0.35, y + r * 0.35], [x - r * 1.5, y], [x - r * 0.35, y - r * 0.35]], MINT, false); S(c, [[x, y - r * 1.5, 1], [x + r * 0.35, y - r * 0.35, 3], [x + r * 1.5, y, 1], [x + r * 0.35, y + r * 0.35, 3], [x, y + r * 1.5, 1], [x - r * 0.35, y + r * 0.35, 3], [x - r * 1.5, y, 1], [x - r * 0.35, y - r * 0.35, 3], [x, y - r * 1.5, 1]], INK, 0.3); } return;
     case 'mask': shape(c, [[10, 30], [32, 24], [50, 30], [68, 24], [90, 30], [86, 54], [66, 66], [50, 54], [34, 66], [14, 54]], CREAM); S(c, [[10, 30, 5], [32, 24, 5], [50, 30, 4], [68, 24, 5], [90, 30, 5], [86, 54, 5], [66, 66, 5], [50, 54, 4], [34, 66, 5], [14, 54, 5], [10, 30, 4]]); for (const x of [31, 69]) { shape(c, [[x - 12, 44], [x, 37], [x + 12, 44], [x, 50]], INK); } S(c, [[10, 34, 3], [2, 62, 1]], PINK); S(c, [[90, 34, 3], [98, 62, 1]], PINK); return;
