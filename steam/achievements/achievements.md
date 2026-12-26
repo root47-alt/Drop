@@ -13,13 +13,13 @@ Every achievement needs a picture of its own, 256 x 256, called `NAME_ACHIEVED.p
 | `END_THREADBARE` | yes | **Employee of the Month**<br>Ending 5: THREADBARE. | **Empleada del mes**<br>Final 5: DESHILACHADA. |
 | `END_SPECIMEN` | yes | **Read the Label**<br>Ending 6: SPECIMEN. | **Lee la etiqueta**<br>Final 6: EJEMPLAR. |
 | `END_BZZT` | yes | **Tough Crowd**<br>Ending 7: BZZT. | **Público difícil**<br>Final 7: BZZT. |
-| `END_SLEEP` | yes | **Talk to the Hand**<br>Ending 8: SLEEP MODE. | **Háblale a la mano**<br>Final 8: MODO SUEÑO. |
+| `END_SLEEP` | yes | **Talk to the Hand**<br>Ending 8: SLEEP MODE. | **De puño y letra**<br>Final 8: MODO SUEÑO. |
 | `END_WINNER` | yes | **Congratulations, Probably**<br>Ending 9: WINNER. | **Felicidades, supongo**<br>Final 9: GANASTE. |
 | `END_ONEMORE` | yes | **3:04, Then 3:04**<br>Ending 10: ONE MORE GAME. | **Las 3:04, y luego las 3:04**<br>Final 10: UNA PARTIDA MÁS. |
 | `END_STAIRS` | yes | **Good Step**<br>Ending 11: THE STAIRS. | **Buen escalón**<br>Final 11: LAS ESCALERAS. |
 | `END_MOONRISE` | yes | **There Was a Light On**<br>Ending 12: MOONRISE. | **Había una luz encendida**<br>Final 12: SALE LA LUNA. |
 | `END_KNOCK` | yes | **You Had a Door**<br>Ending 13: KNOCK KNOCK. | **Tenías puerta**<br>Final 13: TOC TOC. |
-| `END_OLDMAIDS` | yes | **Since the Second Fridge**<br>Ending 14: OLD MAIDS. | **Desde el segundo refrigerador**<br>Final 14: SOLTERONAS. |
+| `END_OLDMAIDS` | yes | **Since the Second Fridge**<br>Ending 14: OLD MAIDS. | **Desde el segundo refrigerador**<br>Final 14: LA SOLTERONA. |
 | `FIRST_WIN` |  | **That One Didn't Count**<br>Win your first hand. | **Esa no cuenta**<br>Gana tu primera mano. |
 | `CALLED` |  | **Like a Cereal Box**<br>Take a harmless card that an acting part of her was pushing. | **Como caja de cereal**<br>Toma una carta inofensiva que una parte que actúa quería venderte. |
 | `ONE_LIGHT` |  | **Mood Lighting**<br>Win a hand with one light left. | **A media luz**<br>Gana una mano con una sola luz encendida. |
@@ -29,6 +29,6 @@ Every achievement needs a picture of its own, 256 x 256, called `NAME_ACHIEVED.p
 | `DARES` |  | **Peer Pressure**<br>See every Dare. | **Presión social**<br>Mira todos los Retos. |
 | `ARTIST` |  | **A REAL Artist**<br>Draw her mouth for her. | **Mano de ARTISTA**<br>Dibújale la boca. |
 | `NOES` |  | **Nicely, Though**<br>Tell her an honest no three times. | **De buena manera**<br>Dile tres veces un no honesto. |
-| `NOTICED` | yes | **My Hand Slipped**<br>Take the Blackout from her when you know exactly where it is. | **Se me fue la mano**<br>Quítale el Apagón cuando sabes perfectamente dónde está. |
+| `NOTICED` | yes | **My Hand Slipped**<br>Take the Blackout from her when you know exactly where it is. | **Se me fue la mano**<br>Quítale el Apagón sabiendo perfectamente dónde está. |
 | `INSOMNIA_5` |  | **Five More Minutes**<br>Reach night 5 in Insomnia. | **Cinco minutitos más**<br>Llega a la noche 5 en Insomnio. |
 | `INSOMNIA_12` |  | **The Milk Has an Idea**<br>Reach night 12 in Insomnia. | **La leche tiene una idea**<br>Llega a la noche 12 en Insomnio. |

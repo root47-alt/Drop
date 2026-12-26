@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-vi.hoisted(() => { (globalThis as { document?: unknown }).document ??= { baseURI: 'http://localhost/' }; }); // the place of the pictures is worked out when a module loads
+vi.hoisted(() => { const x = globalThis as { document?: unknown; window?: unknown }; x.document ??= { baseURI: 'http://localhost/' }; x.window ??= x; }); // the place of the pictures is worked out when a module loads
 import { endings } from '../src/content/index.ts';
 import type { Beat, EndingId } from '../src/content/types.ts';
 import { cueOf } from '../src/scenes/ending.ts';

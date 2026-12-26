@@ -37,14 +37,14 @@ export function portrait(g: Game, level: number, day: number): HTMLCanvasElement
 function room(g: Game, warm: boolean): void { const w = g.world, r = g.run!; g.ui.hush(); clear(g.ui.hud); clear(g.ui.top); w.clearCards(); w.outside = true; w.peek = false; w.candle = 0; w.noon = 0; w.dawn = 0; w.windowOpen = false; w.dusk = warm ? 1 : 0.4; w.showBulbs = 1; w.showTable = 1; w.clutter = Math.round(r.att * 0.8); w.look(0, 26, 1.07, true); w.setBulbs(r.bulbs, true); for (let i = 0; i < 60; i++) w.update(0.05); }
 
 export async function evening(g: Game): Promise<EndingId | null> {
-  const r = g.run!, w = g.world, day = Math.max(1, Math.min(6, r.night)), e = evenings[day - 1], again = r.again ? eveningsAgain[day] : undefined;
+  const r = g.run!, w = g.world, day = Math.max(1, Math.min(6, r.night)), e = { ...evenings[day - 1], ...(r.again ? eveningsAgain[day] : undefined) };
   // She decides now what to train for the coming night, so that @nolights tells the truth about it. And the empty sockets are filled now, so that a bulb you add tonight is really one more.
   const part = train(r), old = r.bulbs.map((b) => ({ ...b })); topUp(r, r.night + 1); const filled = r.bulbs.map((b, i) => (old[i]?.on === b.on ? null : old[i])); const level = levelOf(r.att), face = portrait(g, level, day); room(g, true);
   const desk = new Desk(g), live = desk.live, phone = new Phone(g, live, { level: day === 6 ? Math.min(level, 3) : level, battery: BATTERY[day - 1], clock: CLOCK });
   let refused = false, end: EndingId | null = null; const feed = new NoLights(g, phone, live, e, part, () => r.trust);
   const does = (x: Reply['do']): void => { apply(r, x); feed.refresh(); plans.refresh(); };
   const chat = new Chat(g, phone, live, {
-    script: e, chat: again?.chat ?? e.chat, noa: again?.noa ?? e.noa, soft: day === 6, level, face,
+    script: e, chat: e.chat, noa: e.noa, soft: day === 6, level, face,
     onReply: (x) => { does(x.do); g.tally('replies'); if (day === 6 && x.kind === 'no' && secondThought) { refused = true; void chat.second(secondThought).then(() => { refused = false; }); } }, onRead: () => { does(e.onRead.do); g.tally('read'); },
     onNote: (t) => { feed.note(t); phone.notify(t, () => phone.open('nolights')); }, canPay: () => r.dust >= (e.unknown?.cost ?? 0), onOffer: () => { r.dust -= e.unknown!.cost; end = e.unknown!.ending; g.snd.sfx('pay'); },
   });

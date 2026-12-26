@@ -1,5 +1,5 @@
 import { h } from '../engine/dom.ts';
-import { LANGS } from '../engine/i18n.ts';
+import { speak, spoken } from '../engine/langs.ts';
 import { canFill, fillScreen, filled } from '../engine/shell.ts';
 import { erase } from '../engine/store.ts';
 import type { Game, Settings } from '../game.ts';
@@ -13,12 +13,12 @@ export async function openOptions(g: Game): Promise<void> { for (let at = ''; ;)
 /** One showing of the page. After a change of language it is drawn again: the name of the control that had the focus comes back. */
 function page(g: Game, at: string): Promise<string | null> {
   return new Promise((over) => {
-    const s = g.data.settings; let again: string | null = null; const keep = (): void => { const r = g.run; g.run = g.paused ? g.data.run : r; g.store(); g.run = r; }; const set = <K extends keyof Settings>(k: K, v: Settings[K], quiet = false): void => { s[k] = v; g.apply(); if (g.paused) g.snd.muffle(0.62, 0.1); if (!quiet) keep(); };
+    const s = g.data.settings; let again: string | null = null; const keep = (): void => g.store(); const set = <K extends keyof Settings>(k: K, v: Settings[K], quiet = false): void => { s[k] = v; g.apply(); if (g.paused) g.snd.muffle(0.62, 0.1); if (!quiet) keep(); };
     const w = win(g, { w: 1780, h: 1010, y: 34, rot: -0.5, cls: at ? 'tm-options.still' : 'tm-options', sheet: { seed: 14, eaten: 'tr', holes: 't', bites: [[1262, 812, 19], [1306, 866, 10]] }, first: (p) => (at ? p.querySelector<HTMLElement>(at) : null) ?? p.querySelector<HTMLElement>('.tm-slide'), onClose: () => { keep(); over(again); } });
     const vol = (k: 'master' | 'music' | 'sfx' | 'voice' | 'amb', label: string, n: number): HTMLElement => slider(() => s[k], (v) => set(k, v, true), label, g, n, () => { keep(); if (k === 'voice') g.snd.hum('yes'); else if (k === 'sfx' || k === 'master') g.snd.sfx('bell', { vol: 0.6 }); });
     const sample = h('p.sample'); let run = 0; const type = (): void => { const id = ++run, text = g.tr(M.sample); sample.textContent = ''; if (s.text > 5) { sample.textContent = text; return; } let i = 0; const go = (): void => { if (id !== run || !sample.isConnected) return; sample.textContent = text.slice(0, ++i); if (i < text.length) setTimeout(go, 1000 / (44 * s.text)); }; go(); };
     const left = h('div.col.a', null, vol('master', g.tr(M.master), 1), vol('music', g.tr(M.music), 2), vol('sfx', g.tr(M.sfx), 3), vol('voice', g.tr(M.voice), 4), vol('amb', g.tr(M.amb), 5));
-    const right = h('div.col.b', null, picker(LANGS.map((l) => ({ v: l.id, t: l.name })), () => s.lang, (v) => { if (v === s.lang) return; set('lang', v); again = '.tongue .yes'; w.close(); }, g.tr(M.language), g, 21), picker([{ v: 0.7, t: g.tr(M.slow) }, { v: 1, t: g.tr(M.normal) }, { v: 1.6, t: g.tr(M.fast) }, { v: 9, t: g.tr(M.once) }], () => s.text, (v) => { set('text', v); type(); }, g.tr(M.text), g, 31), sample,
+    const right = h('div.col.b', null, picker(spoken.map((l) => ({ v: l.id, t: l.name })), () => s.lang, (v) => { if (v === s.lang) return; void speak(v).then(() => { set('lang', v); again = '.tongue .yes'; w.close(); }); }, g.tr(M.language), g, 21), picker([{ v: 0.7, t: g.tr(M.slow) }, { v: 1, t: g.tr(M.normal) }, { v: 1.6, t: g.tr(M.fast) }, { v: 9, t: g.tr(M.once) }], () => s.text, (v) => { set('text', v); type(); }, g.tr(M.text), g, 31), sample,
       picker([{ v: 0.6, t: g.tr(M.hold6) }, { v: 0.3, t: g.tr(M.hold3) }, { v: 0, t: g.tr(M.hold0) }], () => s.hold, (v) => set('hold', v), g.tr(M.hold), g, 41),
       h('div.flips', null, flip(() => s.flash, (v) => set('flash', v), g.tr(M.flash), g, 2, true), flip(() => s.shake, (v) => { set('shake', v); if (v) w.page.animate([{ translate: '-10px 5px' }, { translate: '9px -6px' }, { translate: '0 0' }], { duration: 240 }); }, g.tr(M.shake), g, 3, true), flip(() => s.auto, (v) => set('auto', v), g.tr(M.auto), g, 4, true), canFill() ? flip(() => (window.shell ? s.full : filled()), (v) => { fillScreen(v); set('full', v); }, g.tr(M.full), g, 5, true) : null));
     right.firstElementChild!.classList.add('tongue');

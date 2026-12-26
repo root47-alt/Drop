@@ -13,7 +13,7 @@ END_SPECIMEN,name,Read the Label,Lee la etiqueta,Lee la etiqueta
 END_SPECIMEN,description,Ending 6: SPECIMEN.,Final 6: EJEMPLAR.,Final 6: EJEMPLAR.
 END_BZZT,name,Tough Crowd,Público difícil,Público difícil
 END_BZZT,description,Ending 7: BZZT.,Final 7: BZZT.,Final 7: BZZT.
-END_SLEEP,name,Talk to the Hand,Háblale a la mano,Háblale a la mano
+END_SLEEP,name,Talk to the Hand,De puño y letra,De puño y letra
 END_SLEEP,description,Ending 8: SLEEP MODE.,Final 8: MODO SUEÑO.,Final 8: MODO SUEÑO.
 END_WINNER,name,"Congratulations, Probably","Felicidades, supongo","Felicidades, supongo"
 END_WINNER,description,Ending 9: WINNER.,Final 9: GANASTE.,Final 9: GANASTE.
@@ -26,7 +26,7 @@ END_MOONRISE,description,Ending 12: MOONRISE.,Final 12: SALE LA LUNA.,Final 12: 
 END_KNOCK,name,You Had a Door,Tenías puerta,Tenías puerta
 END_KNOCK,description,Ending 13: KNOCK KNOCK.,Final 13: TOC TOC.,Final 13: TOC TOC.
 END_OLDMAIDS,name,Since the Second Fridge,Desde el segundo refrigerador,Desde el segundo refrigerador
-END_OLDMAIDS,description,Ending 14: OLD MAIDS.,Final 14: SOLTERONAS.,Final 14: SOLTERONAS.
+END_OLDMAIDS,description,Ending 14: OLD MAIDS.,Final 14: LA SOLTERONA.,Final 14: LA SOLTERONA.
 FIRST_WIN,name,That One Didn't Count,Esa no cuenta,Esa no cuenta
 FIRST_WIN,description,Win your first hand.,Gana tu primera mano.,Gana tu primera mano.
 CALLED,name,Like a Cereal Box,Como caja de cereal,Como caja de cereal
@@ -46,7 +46,7 @@ ARTIST,description,Draw her mouth for her.,Dibújale la boca.,Dibújale la boca.
 NOES,name,"Nicely, Though",De buena manera,De buena manera
 NOES,description,Tell her an honest no three times.,Dile tres veces un no honesto.,Dile tres veces un no honesto.
 NOTICED,name,My Hand Slipped,Se me fue la mano,Se me fue la mano
-NOTICED,description,Take the Blackout from her when you know exactly where it is.,Quítale el Apagón cuando sabes perfectamente dónde está.,Quítale el Apagón cuando sabes perfectamente dónde está.
+NOTICED,description,Take the Blackout from her when you know exactly where it is.,Quítale el Apagón sabiendo perfectamente dónde está.,Quítale el Apagón sabiendo perfectamente dónde está.
 INSOMNIA_5,name,Five More Minutes,Cinco minutitos más,Cinco minutitos más
 INSOMNIA_5,description,Reach night 5 in Insomnia.,Llega a la noche 5 en Insomnio.,Llega a la noche 5 en Insomnio.
 INSOMNIA_12,name,The Milk Has an Idea,La leche tiene una idea,La leche tiene una idea
