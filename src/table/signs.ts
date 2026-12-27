@@ -8,11 +8,17 @@ import { afterSwitch } from '../rules/odds.ts';
 import { houseRule, type HouseRuleId } from '../rules/houserules.ts';
 import type { Part, Run } from '../rules/model.ts';
 import { pairsBeforeTheSwitch } from '../rules/round.ts';
+import { Snow } from '../scenes/snow.ts';
+import { GLASS } from '../scenes/world.ts';
 import type { CardTable } from './cardtable.ts';
 
 /** The power that is left while the contact is loose. */
 const LOOSE_CONTACT = 0.12;
 const DAWN = 0.35;
+/** The cold light goes out by itself so many seconds after nobody keeps it on any more. */
+const COLD_FOR = 0.5;
+/** The upper part of the window. Below it she sits in front of the glass. */
+const SKY = { w: GLASS.w, h: GLASS.h * 0.55 };
 
 /** Something small that comes again and again. */
 interface Habit {
@@ -22,6 +28,8 @@ interface Habit {
 
 export class Signs {
   private habits: Habit[] = [];
+  private isCold = false;
+  private snow: Snow | null = null;
   private time = 0;
 
   constructor(private readonly table: CardTable) {
@@ -48,7 +56,6 @@ export class Signs {
     this.habits = [];
     if (isTonight('openBook')) this.habits.push({ every: 1.1, act: () => mood.fidget() });
     if (isTonight('earsShut')) this.habits.push({ every: 1.5, act: () => this.hum() });
-    if (isTonight('coldStart')) this.habits.push({ every: 2.8, act: () => this.breathe() });
   }
 
   private showInTheRoom(run: Run, isTonight: (id: HouseRuleId) => boolean): void {
@@ -56,7 +63,26 @@ export class Signs {
     g.world.full = isTonight('fullMoon') ? 1 : 0;
     g.world.dawn = isTonight('hurry') ? DAWN : 0;
     strand.touched = isTonight('stickyFinger') ? 0 : null;
+    this.letItSnow(isTonight('coldStart'));
     this.contact(!isDarkCard(run));
+  }
+
+  /** The night in which nothing starts for free is a cold one. */
+  private letItSnow(isCold: boolean): void {
+    const { gfx, world } = this.table.g;
+    this.isCold = isCold;
+    if (isCold) this.snow ??= new Snow(gfx, world.art.dot, SKY);
+    world.weather = isCold ? this.snow : null;
+  }
+
+  /** The night is over: nothing of it follows her into the next scene, or you into the shop. */
+  rest(): void {
+    const { g, strand } = this.table;
+    this.habits = [];
+    this.letItSnow(false);
+    g.world.full = g.world.dawn = 0;
+    g.world.holdsOnTo = null;
+    strand.touched = null;
   }
 
   /** The light goes out before every third pair. The switch gives the loose contact a good shake, and it is back. */
@@ -90,6 +116,8 @@ export class Signs {
   private update(dt: number): void {
     const before = this.time;
     this.time += dt;
+    if (!this.table.isPlaying) return;
+    if (this.isCold) this.table.g.world.fridge = COLD_FOR;
     for (const { every, act } of this.habits) {
       if (Math.floor(this.time / every) !== Math.floor(before / every)) act();
     }
@@ -106,13 +134,5 @@ export class Signs {
       'song',
       1500,
     );
-  }
-
-  /** It is so cold that one can see her breath. */
-  private breathe(): void {
-    const { g, mood } = this.table;
-    const [x, y] = mood.mouthOf('mouth', 0);
-    g.world.fridge = 3;
-    g.world.burst('dot', x, y + 14, 9, [0.8, 0.9, 1], { v: 70, g: -46, s: 0.5, life: 1.3 });
   }
 }

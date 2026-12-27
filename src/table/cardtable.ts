@@ -94,6 +94,7 @@ export class CardTable {
   /** The run is over: only she and her lamps are left. The papers come back with the next night. */
   showOnlyHer(): void {
     this.strand.show(this.run);
+    this.signs.rest();
     this.hud.el.classList.add('gone');
   }
 
