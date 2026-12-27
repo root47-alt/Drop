@@ -22,6 +22,8 @@ export interface NavOpt {
   turn?: (d: 1 | -1) => void;
   /** Without the moth that sits on what is chosen. The title has its own, which also follows the mouse. */
   bare?: boolean;
+  /** A menu: one thing is always chosen, from the beginning, and also when the mouse is somewhere else. */
+  stay?: boolean;
 }
 interface Box { x0: number; y0: number; x1: number; y1: number }
 /** Q and E, both shoulders of a pad, and Tab (with Shift backwards) turn to the next tab or page, in every screen that has some. */
@@ -43,9 +45,9 @@ export class Nav {
   private offs: (() => void)[] = []; /** The column that up and down try to keep. It moves along when the way leads through something that hangs elsewhere. */ private x = 0; private bumped = 0;
   constructor(readonly g: Game, readonly root: HTMLElement, readonly o: NavOpt = {}) {
     const all = !!o.modal; // Only a mouse that really moves chooses something, not one that lies still while a new screen comes up below it. (After the listener of input.ts, which has decided by now whether it does.)
-    const over = (e: PointerEvent): void => { const at = e.target as HTMLElement; if (e.pointerType !== 'mouse' || !this.on || g.input.mode !== 'mouse') return; const t = at.closest?.<HTMLElement>('button, .hit'); if (t && root.contains(t) && this.open(t)) this.focus(t, true); else if (!e.buttons) this.focus(null); };
+    const over = (e: PointerEvent): void => { const at = e.target as HTMLElement; if (e.pointerType !== 'mouse' || !this.on || g.input.mode !== 'mouse') return; const t = at.closest?.<HTMLElement>('button, .hit'); if (t && root.contains(t) && this.open(t)) this.focus(t, true); else if (!e.buttons && !o.stay) this.focus(null); };
     addEventListener('pointermove', over); this.offs.push(() => removeEventListener('pointermove', over), g.input.add({ down: () => all && this.on, move: () => all && this.on, up: () => all && this.on, key: (k) => (this.on && this.key(k)) || (all && this.on) }));
-    g.navs.push(this); sit(g); if (g.input.mode === 'keys') this.focus(this.start(), true);
+    g.navs.push(this); sit(g); if (g.input.mode === 'keys' || o.stay) this.focus(this.start(), true);
   }
   end(): void { for (const f of this.offs) f(); this.offs = []; this.focus(null, true); this.g.navs = this.g.navs.filter((n) => n !== this); }
   /** Can it be pressed right now? */
@@ -80,7 +82,7 @@ export class Nav {
     return best;
   }
   /** Nothing there: it leans that way and comes back. */
-  private nod(x: number, y: number): void { this.el!.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: 170, easing: 'ease-out' }); const now = performance.now(); if (now - this.bumped > 300) this.g.snd.sfx('ui_move', { vol: 0.25, rate: 0.6 }); this.bumped = now; }
+  nod(x: number, y: number): void { this.el!.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: 170, easing: 'ease-out' }); const now = performance.now(); if (now - this.bumped > 300) this.g.snd.sfx('ui_move', { vol: 0.25, rate: 0.6 }); this.bumped = now; }
   key(k: Key): boolean {
     if (this.o.key?.(k)) return true; if (k === 'back' || (k === 'menu' && this.o.modal)) { if (!this.o.back) return false; this.o.back(); return true; }
     if (k === 'ok') { if (this.el && this.open(this.el)) this.el.click(); else this.focus(this.start()); return true; }
