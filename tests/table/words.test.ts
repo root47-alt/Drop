@@ -54,6 +54,11 @@ describe('her words', () => {
     expect(loud.filter((word) => word.length > LONGEST_LOUD_WORD)).toEqual([]);
   });
 
+  it('with open eyes when the lights are out, because there is nothing else to see', () => {
+    const eyes = BARKS.lightsOut.always!.map(({ pose }) => pose?.eyes);
+    for (const shut of ['happy', 'closed', 'half']) expect(eyes).not.toContain(shut);
+  });
+
   it('for the end of a run, whoever has won', () => {
     expect([SHE_WON, SHE_JUST_WON, SHE_WAKES_UP].flat().length).toBeGreaterThan(15);
     expect(WON_WITH_TARIFF).toHaveLength(8);
