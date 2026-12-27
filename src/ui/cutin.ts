@@ -14,7 +14,7 @@ import { whole } from './loud.ts';
 interface Place { x: number; y: number; w: number; r: number; sfx: string; /** Drawn by hand below instead of being just a picture. */ make?: (g: Game, img: HTMLElement) => HTMLElement }
 const PLACE: Record<CutName, Place> = {
   id: { x: 70, y: 120, w: 660, r: -4, sfx: 'page', make: card }, tin: { x: 130, y: 330, w: 460, r: -5, sfx: 'tap' },
-  hand: { x: 610, y: 70, w: 700, r: 0, sfx: 'door' }, report: { x: 1290, y: 110, w: 580, r: 3, sfx: 'page' }, guide: { x: 1320, y: 70, w: 520, r: 3, sfx: 'page', make: page },
+  hand: { x: 610, y: 70, w: 700, r: 0, sfx: 'door' }, report: { x: 1290, y: 110, w: 580, r: 3, sfx: 'page' }, guide: { x: 1345, y: 70, w: 520, r: 3, sfx: 'page', make: page },
   bike: { x: 1400, y: 560, w: 330, r: 5, sfx: 'tap' }, leaf: { x: 770, y: 500, w: 380, r: -6, sfx: 'tap' }, toast: { x: 140, y: 470, w: 400, r: -3, sfx: 'tap' }, spoon: { x: 90, y: 120, w: 540, r: -3, sfx: 'tap', make: mirror }, fridge: { x: 610, y: 70, w: 700, r: 0, sfx: 'fridge' },
 };
 const TXT = {
@@ -43,6 +43,12 @@ export function cutin(g: Game, name: CutName | null): void {
   img.onerror = () => { if (p.make) img.remove(); else el.remove(); };
   g.ui.hud.append(el); g.snd.sfx(p.sfx, { vol: 0.6 }); el.animate([{ opacity: 0, transform: `rotate(${p.r * 3 + 5}deg) translateY(90px) scale(1.06)` }, { opacity: 1, transform: `rotate(${p.r - 1.5}deg) translateY(-10px) scale(1)`, offset: 0.7 }, { opacity: 1, transform: `rotate(${p.r}deg)` }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1)' }); shown = el;
 }
+/** Somebody taps on the picture, twice: it gives way a little. */
+export function tapped(g: Game): void {
+  const el = shown; if (!el?.isConnected) return; const at = el.style.transform, soft = `${at} translate(5px, 4px) rotate(1.4deg)`; el.animate([{ transform: at }, { transform: soft, offset: 0.14 }, { transform: at, offset: 0.4 }, { transform: at, offset: 0.5 }, { transform: soft, offset: 0.64 }, { transform: at }], { duration: 640, easing: 'ease-out' }); for (const n of [0, 1]) g.snd.sfx('tap', { vol: 0.4 - n * 0.1, rate: 1.5, delay: 60 + n * 320 });
+}
+/** On which side of her a picture is: -1 left, 1 right, 0 nowhere. */
+export const cutSide = (): number => (shown?.isConnected ? Math.sign(shown.offsetLeft + shown.offsetWidth / 2 - 960) : 0);
 /** Loads the paintings before they are needed. */
 let warm = false;
 export function warmCutins(): void { if (warm) return; warm = true; for (const n of Object.keys(PLACE)) if (have(`art/cut/${n}.webp`)) new Image().src = `art/cut/${n}.webp`; }

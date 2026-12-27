@@ -63,8 +63,8 @@ export type Fx =
   | 'plane' | 'plane-lands'
   /** Your own eyes. When you peek, there is a slit, and the window is in it. */
   | 'eyes-shut' | 'eyes-peek' | 'eyes-open'
-  /** Twice, under what was written last on the bill. */
-  | 'underline'
+  /** Twice, under what was written last on the bill. She taps on the picture that is up ({ show }). */
+  | 'underline' | 'tap-page'
   | 'tap' | 'knock' | 'thud' | 'fall' | 'fridge' | 'flicker' | 'thunder' | 'power-off' | 'power-on' | 'dust' | 'kiss' | 'bulb' | 'plug' | 'sparkle' | 'camera' | 'page' | 'door' | 'window' | 'toast' | 'wind' | 'click'
   /** Two pats on the head: yours (the picture nods, her hand comes from above) or the lamp's (it swings). */
   | 'pat' | 'pat-lamp'

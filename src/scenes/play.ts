@@ -10,7 +10,7 @@ import type { Game } from '../game.ts';
 import { apply, holds, lights } from '../game/run.ts';
 import { habit } from '../content/habits.ts';
 import { items } from '../content/index.ts';
-import { cutin } from '../ui/cutin.ts';
+import { cutSide, cutin } from '../ui/cutin.ts';
 import { closeUp } from '../ui/closeup.ts';
 import { blotShape, paperShape } from '../ui/ink.ts';
 import { whole } from '../ui/loud.ts';
@@ -27,11 +27,13 @@ export function humFor(g: Game, p?: Pose, loud = 1, say?: T): void { const L = g
 
 /** Your lamp hangs up on the left, the window is behind her. Beyond 1 her lids cut the irises, so that one sees at once where she looks. */
 const LOOK = { you: { x: 0, y: 0.12 }, lamp: { x: -1.35, y: -1.2 }, window: { x: 1.4, y: -0.5 }, table: { x: 0, y: 1.4 }, candle: { x: -1.45, y: 1 }, hand: { x: -1.35, y: 1.35 }, ceiling: { x: 0.12, y: -1.8 }, paper: { x: -1.4, y: 0.5 }, fridge: { x: 1.45, y: 0.2 } };
+/** A paper stands on her left hand's side or on the other one, she looks where it is. */
+const toward = (l: keyof typeof LOOK): { x: number; y: number } => (l === 'paper' && cutSide() > 0 ? { x: -LOOK.paper.x, y: LOOK.paper.y } : LOOK[l]);
 /** Poses that move her in or out of the room also move the darkness. */
 export async function pose(g: Game, p: Pose, ms = 0): Promise<void> {
   const w = g.world, L = w.lumi, before = L.body; if (p.body === 'turn' && !w.count && !w.candle && g.run?.night === 7 && !g.run.endless && !w.moon) { w.moon = 1; g.snd.sfx('rise', { vol: 0.35 }); } if (p.body === 'gone' && before !== 'gone' && w.moon && g.finale !== 'stairs') { w.fly = 0; p = { ...p, wings: 'flap' }; } if (p.body === 'gone' && before !== 'gone') cutin(g, null); if (p.body) { w.outside = p.body === 'gone'; w.peek = p.body === 'gone' && !!p.eyes && p.eyes !== 'closed'; if (w.black) void lift(g); }
   if (p.item) { void hand(g.gfx, L, p.item); p = { hands: 'hold', ...p }; } else if (p.hands === 'hold') L.held = null;
-  if (p.look) L.gaze = LOOK[p.look]; else if (p.eyes) L.gaze = null; L.pose(p); if (p.body === 'gone' && (w.peek || w.fly >= 0)) L.show = 1; if (p.mouth === 'wobble' && g.run?.night === 3 && !g.run.endless && !g.run.mouth3) L.smear = 0.85; if (p.body === 'sit' && before === 'gone') { L.snapIn(); g.snd.sfx('wing_flap', { vol: 0.7 }); } if (p.wings === 'flap' || p.wings === 'open') g.snd.sfx(p.wings === 'flap' ? 'wing_flap' : 'wing_open', { vol: 0.45 }); else if (p.wings === 'fold') g.snd.sfx('wing_fold', { vol: 0.4 }); if (p.ant === 'twitch') g.snd.sfx('ant_twitch', { vol: 0.5 });
+  if (p.look) L.gaze = toward(p.look); else if (p.eyes) L.gaze = null; L.pose(p); if (p.body === 'gone' && (w.peek || w.fly >= 0)) L.show = 1; if (p.mouth === 'wobble' && g.run?.night === 3 && !g.run.endless && !g.run.mouth3) L.smear = 0.85; if (p.body === 'sit' && before === 'gone') { L.snapIn(); g.snd.sfx('wing_flap', { vol: 0.7 }); } if (p.wings === 'flap' || p.wings === 'open') g.snd.sfx(p.wings === 'flap' ? 'wing_flap' : 'wing_open', { vol: 0.45 }); else if (p.wings === 'fold') g.snd.sfx('wing_fold', { vol: 0.4 }); if (p.ant === 'twitch') g.snd.sfx('ant_twitch', { vol: 0.5 });
   if (ms) await g.wait(ms);
 }
 export async function lift(g: Game, ms = 900): Promise<void> { const w = g.world; if (!w.black) return; w.black = false; const from = g.gfx.post.fade; await g.dir.tween(ms, (k) => { g.gfx.post.fade = from * (1 - k); }, inOutQuad); }
