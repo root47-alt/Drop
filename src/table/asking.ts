@@ -7,17 +7,17 @@ import { TABLE } from '../content/table.ts';
 import { h } from '../engine/dom.ts';
 import type { Key } from '../engine/input.ts';
 import type { Pt } from '../engine/stage.ts';
-import type { Choice, Part } from '../rules/model.ts';
+import type { Choice } from '../rules/model.ts';
 import { choices } from '../rules/run.ts';
 import type { TrickId } from '../rules/tricks.ts';
 import { btn } from '../ui/parts.ts';
 import { Nav } from '../ui/nav.ts';
 import { Aiming } from './aiming.ts';
 import type { CardTable } from './cardtable.ts';
+import { Looking } from './looking.ts';
 import { flickLamp, noUse, tooEarly } from './notnow.ts';
 import { askAtTheCounter } from './shop.ts';
 import { SOCKET_PLACES } from './strand.ts';
-import { Tips } from './tips.ts';
 
 export function askForChoice(table: CardTable): Promise<Choice> {
   if (table.run.phase === 'shop') return askAtTheCounter();
@@ -35,7 +35,7 @@ class Asking {
   private readonly cards: HTMLElement[] = [];
   private readonly lamps: HTMLElement[] = [];
   private readonly words: HTMLElement[] = [];
-  private readonly tips: Tips;
+  private readonly eyes: Looking;
   private readonly nav: Nav;
   private readonly stopListening: () => void;
   private readonly since = performance.now();
@@ -49,7 +49,7 @@ class Asking {
   ) {
     const { g, hud, run } = table;
     this.possible = choices(run);
-    this.tips = new Tips(g, this.root);
+    this.eyes = new Looking(table, this.root);
     hud.el.append(this.root);
     if (run.phase === 'word') this.offerWords();
     else this.offerCardsAndLamps();
@@ -77,11 +77,11 @@ class Asking {
     const { fan, strand } = this.table;
     for (let card = 0; card < fan.size; card++) {
       const take = () => this.takeOrAim(card);
-      this.cards.push(this.spot(fan.spot(card), take, () => this.lookAtCard(card)));
+      this.cards.push(this.spot(fan.spot(card), take, () => this.eyes.atCard(card)));
     }
     SOCKET_PLACES.forEach((_, socket) => {
       const press = () => this.pressLamp(socket);
-      this.lamps.push(this.spot(strand.at(socket), press, () => this.lookAtLamp(socket)));
+      this.lamps.push(this.spot(strand.at(socket), press, () => this.eyes.atLamp(socket)));
     });
   }
 
@@ -114,10 +114,7 @@ class Asking {
     const { pockets } = this.table.hud;
     pockets.allow(new Set(this.possible.flatMap((c) => (c.do === 'trick' ? [c.trick] : []))));
     pockets.onUse = (trick) => this.useTrick(trick);
-    pockets.onLook = (trick, pocket) => {
-      this.lookAway();
-      this.tips.trick(trick, pocket);
-    };
+    pockets.onLook = (trick, pocket) => this.eyes.atTrick(trick, pocket);
   }
 
   private offerWords(): void {
@@ -158,40 +155,7 @@ class Asking {
 
   private leaveFocus(): void {
     this.nav.focus(null);
-    this.lookAway();
-  }
-
-  /** Nothing is lifted, nothing glows, no paper is open. */
-  private lookAway(): void {
-    this.table.fan.select(null);
-    this.table.strand.point(null);
-    this.showSpeakers([]);
-    this.tips.hide();
-  }
-
-  /** The parts that point at this card glow, in the notebook and on her. */
-  private showSpeakers(parts: readonly Part[]): void {
-    this.table.hud.slips.light(parts);
-    this.table.mood.light(parts);
-  }
-
-  private lookAtCard(card: number): void {
-    const { fan, mood, sounds } = this.table;
-    this.lookAway();
-    fan.select(card);
-    this.showSpeakers(fan.accusers(card));
-    mood.watch(fan.spot(card));
-    sounds.lookAtCard();
-  }
-
-  private lookAtLamp(socket: number): void {
-    const { strand, run, sounds } = this.table;
-    const lamp = run.sockets[socket];
-    this.lookAway();
-    if (!lamp) return;
-    strand.point(socket);
-    sounds.lookAtLamp(socket);
-    this.tips.lamp(lamp, strand.at(socket));
+    this.eyes.away();
   }
 
   // ------------------------------------------------------------------ choosing
@@ -231,13 +195,9 @@ class Asking {
     else flickLamp(this.table, socket);
   }
 
-  /** A lamp is given away for good, so the paper below it asks first. */
   private askForGift(socket: number, gift: Choice): void {
-    const { g } = this.table;
     this.nav.focus(this.lamps[socket]);
-    this.lookAtLamp(socket);
-    this.table.sounds.question();
-    this.question = this.tips.ask(g.tr(TABLE.giveLamp), g.tr(TABLE.giveLampWhy), () => this.done(gift));
+    this.question = this.eyes.askForGift(socket, () => this.done(gift));
     this.nav.focus(this.question, true);
   }
 
@@ -288,7 +248,7 @@ class Asking {
     const { g, hud, mood } = this.table;
     g.spot = '';
     this.aiming?.end();
-    this.lookAway();
+    this.eyes.away();
     this.stopListening();
     this.nav.end();
     this.root.remove();
