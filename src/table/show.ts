@@ -3,6 +3,7 @@ import { TABLE } from '../content/table.ts';
 import { lampKind } from '../rules/lamps.ts';
 import type { Event, LampChange, Run } from '../rules/model.ts';
 import { actingLamp } from '../rules/sockets.ts';
+import { stickerKind } from '../rules/stickers.ts';
 import type { CardTable } from './cardtable.ts';
 import { celebrateJackpot, sendToHerHead } from './moments/charge.ts';
 import { flopDown } from './moments/flop.ts';
@@ -11,9 +12,9 @@ import { showNightCard } from './moments/nightcard.ts';
 import { powerCut } from './moments/powercut.ts';
 import { stillSober } from './moments/sober.ts';
 import { showTrick } from './moments/tricks.ts';
+import { amount } from './numbers.ts';
 import { pointAtCards, pointAtWords } from './pointing.ts';
 import type { Step } from './steps.ts';
-import { stickerKind } from '../rules/stickers.ts';
 
 type EventOf<Type extends Event['type']> = Extract<Event, { type: Type }>;
 type Show<Type extends Event['type']> = (

@@ -22,8 +22,8 @@ export async function stillSober(table: CardTable, { takes, dust }: StillSober, 
     strand.take(socket);
     await hud.floats.carry(lampUrl(lamp), from, [1130, 470], 1);
     if (picture) mood.showOff(picture);
-    sounds.gift();
-    hud.say(g.tr(TABLE.sheTakes));
+    sounds.sheTakesLamps();
+    hud.say(g.tr(TABLE.sheTakes[takes.length]));
     await g.wait(1300);
   }
   hud.pockets.show({ ...run, dust: run.dust - dust });
