@@ -13,13 +13,14 @@ import type { T } from '../engine/i18n.ts';
  */
 /** How it sounds when a thing is put down. */
 const DOWN: Record<Prop, [name: string, vol: number, rate: number]> = {
-  leaf: ['page', 0.35, 1.5], leaf2: ['page', 0.35, 1.6], tin: ['tap', 1, 0.62], 'stolen-spoon': ['tap', 0.7, 1.9], 'stolen-bill': ['page', 0.6, 1.3], plate: ['tap', 0.8, 1.45], crumbs: ['dust', 0.35, 1.4], toaster: ['tap', 0.9, 0.55], bike: ['tap', 0.6, 1.25], wheel: ['tap', 0.8, 0.8], candle: ['tap', 0.7, 0.85], stub: ['tap', 0.45, 1], curtain: ['mask', 0.6, 0.7], book: ['page', 0.7, 0.8], square: ['page', 0.4, 1.5], bill: ['page', 0.7, 1.1], roll: ['page', 0.6, 1.35], tube: ['pencil', 0.6, 1], note: ['tap', 0.5, 1.3], fog: ['dust', 0.25, 0.6], moon: ['rise', 0.22, 1.25],
+  leaf: ['page', 0.35, 1.5], leaf2: ['page', 0.35, 1.6], tin: ['tap', 1, 0.62], 'stolen-spoon': ['tap', 0.7, 1.9], 'stolen-bill': ['page', 0.6, 1.3], plate: ['tap', 0.8, 1.45], crumbs: ['dust', 0.35, 1.4], toaster: ['tap', 0.9, 0.55], bike: ['tap', 0.6, 1.25], wheel: ['tap', 0.8, 0.8], candle: ['tap', 0.7, 0.85], stub: ['tap', 0.45, 1], curtain: ['mask', 0.6, 0.7], book: ['page', 0.7, 0.8], square: ['page', 0.4, 1.5], bill: ['page', 0.7, 1.1], roll: ['page', 0.6, 1.35], tube: ['pencil', 0.6, 1], note: ['tap', 0.5, 1.3], fog: ['dust', 0.25, 0.6], moon: ['rise', 0.22, 1.25], city: ['bulb_on', 0.3, 1.5],
 };
 const isProp = (s: string): s is Prop => s in DOWN, isSpot = (s: Prop): s is Prop & Spot => s === 'book' || s === 'square' || s === 'bill' || s === 'roll' || s === 'note' || s === 'fog';
 /** Puts a thing there, or takes it away. */
 function put(g: Game, x: Prop, on: boolean): Promise<void> {
   const w = g.world, [name, vol, rate] = DOWN[x]; if (isSpot(x)) { if (w.slates.up(x) === on) return Promise.resolve(); if (on) w.slates.blank(x); else { if (w.slates.taken === x) g.ui.hush('writing'); w.slates.away(x); } } else if (x === 'curtain') { const L = w.lumi, was = L.curtain; L.curtain = on; if ((!on && !was) || !L.show) return Promise.resolve(); /* wearing it already, she pulls it tighter */ if (on) L.jump(0.25); }
   else if (x === 'moon') { const was = w.full; w.full = on ? 1 : 0; if (was === w.full || !on) return Promise.resolve(); }
+  else if (x === 'city') { if (!!w.city === on) return Promise.resolve(); w.city = on ? 1 : 0; if (on) for (const n of [1, 2, 3]) g.snd.sfx('bulb_on', { vol: 0.3 - n * 0.05, rate: 1.5 + n * 0.12, delay: n * 260 }); }
   else if (x === 'toaster') { const T = w.things; if (on ? T.has('toasting') : !T.has('toasting') && !T.has('toasted')) return Promise.resolve(); T.delete('toasting'); T.delete('toasted'); if (on) { T.add('toasting'); g.snd.sfx('lipstick', { vol: 0.5, rate: 0.6, delay: 170 }); } }
   else { if (w.things.has(x) === on) return Promise.resolve(); if (x === 'tube' && g.run) w.props.score = [g.run.seen.won, g.run.seen.lost]; if (on) w.things.add(x); else { w.things.delete(x); if (x === 'tin') for (const y of ['stolen-spoon', 'stolen-bill'] as const) w.things.delete(y); } } g.snd.sfx(name, { vol: on ? vol : vol * 0.6, rate }); return g.wait(180);
 }
