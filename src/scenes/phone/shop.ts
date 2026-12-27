@@ -5,17 +5,19 @@ import { h } from '../../engine/dom.ts';
 import { Spring } from '../../engine/ease.ts';
 import { tr } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
-import { buy, canBuy, costOf, type Ware } from '../../game/run.ts';
+import { MAX_TRICKS, buy, canBuy, costOf, type Ware } from '../../game/run.ts';
 import { P } from '../../ui/strings_phone.ts';
 import { CREAM, INK, LIP, MINT, PINK, WARM, dot, drift, g as grp, hatch, lined, ln, path, poly, rnd, sh, sheet, svg, tone, uri, wob } from './draw.ts';
 import { NERVOUS, drawn, skin, strip, type App, type Live, type Phone } from './shell.ts';
+import { trickText } from '../hud.ts';
 import { wareUrl } from './gifts.ts';
+import { moreActs } from './plans.ts';
 import { kiss } from './things.ts';
 
-/** Watt's lamp shop: four things on hooks, a jar with your dust, and one thing that is not for sale. First tap: what it does. Second tap: yours. */
+/** Watt's lamp shop: four things on hooks, a jar with your dust, and one thing that is not for sale. Pointing at a thing, or the first tap: what it does. The button, or the second tap: yours. */
 interface Slot { w: Ware; el: HTMLElement; sold: boolean }
 export class Shop implements App {
-  readonly id = 'shop'; readonly el = h('div'); private slots: Slot[] = []; private sel: Slot | null = null; private card = h('div.ph-card'); private buyB = h('button.ph-buy', { onclick: (e: MouseEvent) => this.pay(e.timeStamp) }); private jar = h('div.jar'); private level = new Spring(1, 1, 60, 0.35); private full: number; private seen = -1; private num = h('b');
+  readonly id = 'shop'; readonly el = h('div'); private slots: Slot[] = []; private sel: Slot | null = null; /** Only looked at, not in your hand. */ private peek: Slot | null = null; private card = h('div.ph-card'); private buyB = h('button.ph-buy', { onclick: (e: MouseEvent) => this.pay(e.timeStamp) }); private jar = h('div.jar'); private level = new Spring(1, 1, 60, 0.35); private full: number; private seen = -1; private num = h('b');
   /** `onBuy` hears about every sale, with the thing that has to fly out of the phone. */
   constructor(readonly g: Game, readonly phone: Phone, readonly live: Live, readonly line: T, wares: Ware[], readonly onBuy: (w: Ware, from: HTMLElement) => void) {
     this.full = Math.max(6, g.run!.dust); this.level.snap(this.fill()); this.el.append(h('div.watt', null, h('img', { src: 'art/post/shop.webp', alt: '', draggable: false })), drawn(788, 1200, front(), 'front'), h('div.sign', null, 'WATT', h('small')));
@@ -23,18 +25,19 @@ export class Shop implements App {
   }
   private text(w: Ware): ItemText { return w.kind === 'bulb' ? items.bulbs[w.id] : items.tricks[w.id]; }
   private hang(w: Ware, i: number): void {
-    const s: Slot = { w, sold: false, el: h('button.ware', { onclick: (e: MouseEvent) => this.tap(s, e.timeStamp), style: { left: `${20 + i * 188}px`, top: `${436 + (i % 2) * 12}px` }, title: tr(this.text(w).name) }, h('i.hook', { html: svg(60, 80, ln([[30, 0, 7], [31, 30, 8], [20, 46, 8], [24, 62, 7], [38, 62, 6], [44, 50, 3]], INK, i + 2) + ln([[29, 2, 2], [30, 30, 2.6], [19, 46, 2.6]], '#8d84ab', i)) }), h('i.pic', { style: { backgroundImage: wareUrl(w.id) } }), h('span.tag')) }; this.slots.push(s); this.el.append(s.el); this.live.do(() => this.price(s));
+    const s: Slot = { w, sold: false, el: h('button.ware', { onclick: (e: MouseEvent) => this.tap(s, e.timeStamp), onpick: () => this.look(s), onpointerleave: () => this.look(null, s), style: { left: `${20 + i * 188}px`, top: `${436 + (i % 2) * 12}px` } }, h('i.hook', { html: svg(60, 80, ln([[30, 0, 7], [31, 30, 8], [20, 46, 8], [24, 62, 7], [38, 62, 6], [44, 50, 3]], INK, i + 2) + ln([[29, 2, 2], [30, 30, 2.6], [19, 46, 2.6]], '#8d84ab', i)) }), h('i.pic', { style: { backgroundImage: wareUrl(w.id) } }), h('span.tag')) }; this.slots.push(s); this.el.append(s.el); this.live.do(() => this.price(s));
   }
   private price(s: Slot): void { const e = s.el.querySelector<HTMLElement>('.tag')!; if (s.sold) e.textContent = tr(P.sold); else e.replaceChildren(String(costOf(this.g.run!, s.w)), h('i', { style: { backgroundImage: iconUrl('dust', 90) } })); s.el.classList.toggle('sold', s.sold); s.el.classList.toggle('poor', !s.sold && canBuy(this.g.run!, s.w) !== 'ok'); s.el.toggleAttribute('data-go', !s.sold && canBuy(this.g.run!, s.w) === 'ok'); if (s.el.dataset.go !== undefined) s.el.dataset.go = 'ware'; skin(e, (w, hh) => tagShape(w, hh, this.slots.indexOf(s) + 1, s.sold ? '#cfc6da' : CREAM)); }
   /** The dead bulb with the faded kiss. */
   private relic(): HTMLElement { const b = h('button.relic', { onclick: () => { this.g.snd.sfx('ui_deny', { vol: 0.4 }); b.animate([{ transform: 'rotate(-7deg)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(-3deg)' }, { transform: 'none' }], { duration: 700, easing: 'ease-in-out' }); this.sel = null; this.show(true); } }, h('i.hook', { html: svg(60, 80, ln([[30, 0, 5], [31, 40, 5], [28, 78, 5]], INK, 3)) }), h('i.pic', { style: { backgroundImage: wareUrl('warm', false) } }), h('i.lip', { html: svg(120, 120, grp(kiss('#b5587e', 3), 'translate(60 60) rotate(-12) scale(.62)').replace('opacity=".94"', 'opacity=".55"')) }), h('span.tag')); this.live.do(() => { const e = b.querySelector<HTMLElement>('.tag')!; e.textContent = tr(P.notForSale); skin(e, (w, hh) => tagShape(w, hh, 9, CREAM)); }); return b; }
   private at = 0; /** The warm bulb never sells out, so a double click must not take two. */ private paid = -9999;
+  private look(s: Slot | null, from: Slot | null = null): void { if (this.g.input.mode === 'touch' || (from && this.peek !== from) || this.peek === s) return; this.peek = s; this.show(); }
   private tap(s: Slot, now: number): void { if (s.sold) { this.g.snd.sfx('ui_deny', { vol: 0.5 }); return; } if (this.sel === s) { if (now - this.at >= NERVOUS || this.g.ui.fast) this.pay(now); else this.at = now; return; } this.sel = s; this.at = now; this.g.snd.sfx(s.w.kind === 'bulb' ? 'bulb_squeak' : 'trick', { vol: 0.5 }); s.el.animate([{ transform: 'rotate(-10deg)' }, { transform: 'rotate(7deg)' }, { transform: 'rotate(-3deg)' }, { transform: 'none' }], { duration: 520, easing: 'ease-in-out' }); this.show(); }
   /** The paper on the counter: his one line, or what the thing does. */
   private show(relic = false): void {
-    const s = this.sel, r = this.g.run!; for (const x of this.slots) { x.el.classList.toggle('on', x === s); this.price(x); } this.card.classList.toggle('talk', !s); this.buyB.classList.toggle('off', !s || s.sold); this.buyB.toggleAttribute('data-go', false);
+    const s = this.peek ?? this.sel, r = this.g.run!; for (const x of this.slots) { x.el.classList.toggle('on', x === this.sel); this.price(x); } this.card.classList.toggle('talk', !s); this.buyB.classList.toggle('off', !s || s !== this.sel || s.sold); this.buyB.toggleAttribute('data-go', false);
     if (!s) this.card.replaceChildren(h('img', { src: 'art/av/watt.webp', alt: '', draggable: false }), h('p', null, tr(this.line)));
-    else { const x = this.text(s.w), can = canBuy(r, s.w); this.card.replaceChildren(h('i.gap'), h('b', null, tr(x.name)), h('p', null, tr(x.rule)), ...(can === 'ok' || s.sold ? [] : [h('small', null, tr(can === 'dust' ? P.poor : s.w.kind === 'trick' ? P.noPocket : P.noSocket))])); this.buyB.textContent = tr(P.buy); this.buyB.classList.toggle('poor', can !== 'ok'); if (can === 'ok') this.buyB.dataset.go = 'buy'; skin(this.buyB, (w, hh) => strip(w, hh, 5, can === 'ok' ? PINK : '#8d8499', 7)); }
+    else { const x = this.text(s.w), can = canBuy(r, s.w); this.card.replaceChildren(h('i.gap'), h('b', null, tr(x.name)), h('p', null, s.w.kind === 'trick' ? trickText(this.g, s.w.id) : tr(x.rule)), ...(s.sold ? [] : [h('small', null, can === 'dust' ? tr(P.poor) : can === 'full' ? tr(s.w.kind === 'trick' ? P.noPocket : P.noSocket) : s.w.kind === 'trick' ? (r.tricks.length === MAX_TRICKS - 1 && r.night >= 2 ? tr(P.lastPocket) : '') : moreActs(this.g, s.w.id) ?? '')])); this.buyB.textContent = tr(P.buy); this.buyB.classList.toggle('poor', can !== 'ok'); if (can === 'ok') this.buyB.dataset.go = 'buy'; skin(this.buyB, (w, hh) => strip(w, hh, 5, can === 'ok' ? PINK : '#8d8499', 7)); }
     skin(this.card, (w, hh) => sheet(w, hh, s ? 14 + this.slots.indexOf(s) : 13, { torn: s ? 'b' : '', fill: s ? CREAM : '#f1e6cf', ink: 6, amp: 7 })); this.card.animate([{ transform: 'translateY(16px) rotate(1.4deg)' }, { transform: 'none' }], { duration: 170, easing: 'cubic-bezier(.2,1.6,.4,1)' }); if (relic) this.card.animate([{ transform: 'rotate(-1.4deg)' }, { transform: 'rotate(1.2deg)' }, { transform: 'none' }], { duration: 260 });
   }
   private pay(now: number): void {
@@ -48,7 +51,7 @@ export class Shop implements App {
   /** The robot looks in when it can afford something. */
   hint(): void { const t = this.phone.tab('shop'); if (t) t.toggleAttribute('data-go', this.phone.app !== 'shop' && this.slots.some((s) => !s.sold && canBuy(this.g.run!, s.w) === 'ok')); if (t?.dataset.go === '') t.dataset.go = 'shop'; }
   shown(): void { this.g.snd.sfx('shop', { vol: 0.7 }); this.show(); this.hint(); }
-  hidden(): void { this.sel = null; this.hint(); }
+  hidden(): void { this.sel = this.peek = null; this.hint(); }
   get first(): HTMLElement { return this.slots[0].el; }
 }
 /** A price tag: cut corners on one side, a hole, a bit of string. */

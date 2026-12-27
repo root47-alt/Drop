@@ -46,7 +46,7 @@ export class Lumi {
   private t = 0; private showNow = 1; private last: Pose = {};
   get lastPose(): Pose { return this.last; }
   /** What the scene sets directly. */
-  show = 1; talk = 0; gaze: { x: number; y: number } | null = null; blush = 0; /** A blush that fades by itself: stays while it is over 1. */ flush = 0; wet = 0; drawn: Strokes | null = null; smear = 0; mouthAlpha = 1; wear = 0; hands: Hands = 'arms'; still = false; breathe = 1;
+  show = 1; talk = 0; gaze: { x: number; y: number } | null = null; blush = 0; /** A blush that fades by itself: stays while it is over 1. */ flush = 0; wet = 0; drawn: Strokes | null = null; smear = 0; mouthAlpha = 1; wear = 0; /** One closed eye opens a little (0 to 1). */ peek = 0; hands: Hands = 'arms'; still = false; breathe = 1;
   /** Extra light on one part while it speaks, 0..1. */
   hot = { eyes: 0, antennae: 0, wings: 0, mouth: 0 };
   /** House rules that cover a part of her. */
@@ -69,7 +69,7 @@ export class Lumi {
   restore(): void { this.faceTex = this.g.tex(this.canvas); this.sig = ''; }
 
   // ---------------------------------------------------------------- posing
-  pose(p: Pose): void { this.last = { ...this.last, ...p }; if (p.blush !== undefined) this.flush = p.blush && p.blush + 0.6; if (p.eyes) this.eyes(p.eyes === 'happy' && p.mouth === 'laugh' ? 'laugh' : p.eyes); if (p.mouth) this.mouth(p.mouth); if (p.ant) this.antennae(p.ant); if (p.wings) this.wings(p.wings); if (p.body) this.sit(p.body); }
+  pose(p: Pose): void { this.last = { ...this.last, ...p }; if (p.blush !== undefined) this.flush = p.blush && p.blush + 0.6; else if (p.eyes === 'sad') this.flush = Math.min(this.flush, 0.45); /* nobody is sad and proud of herself */ if (p.eyes) this.eyes(p.eyes === 'happy' && p.mouth === 'laugh' ? 'laugh' : p.eyes); if (p.mouth) this.mouth(p.mouth); if (p.ant) this.antennae(p.ant); if (p.wings) this.wings(p.wings); if (p.body) this.sit(p.body); }
   eyes(e: Eyes | EyeName): void { if (e === 'away') { this.setEye('half'); this.gazeBias = [-0.95, -0.15]; } else { this.gazeBias = null; this.setEye(e); } }
   private gazeBias: [number, number] | null = null;
   private setEye(n: EyeName, ms = 150): void { if (n === this.eyeName) return; this.eyeWas = this.eyeK < 0.4 ? this.eyeWas : this.eyeName; this.eyeName = n; this.eyeK = 0; this.eyeMs = ms; if (n === 'wide' || n === 'fluster') { this.squash.kick(-2.6); this.pupil.kick(-3); } }
@@ -131,8 +131,8 @@ export class Lumi {
   // ---------------------------------------------------------------- drawing
   private face(): void {
     const glow = 1 - smooth(0.04, 0.3, this.light.lit); const [e, dip] = this.eyeStep(); const seed = this.still ? 1 : 1 + (Math.floor(this.t * 5) % 3); const mk = clamp(this.mouthK), sy = mk < 0.5 ? 1 - mk * 1.5 : 0.25 + (mk - 0.5) * 1.5;
-    const f: FaceLook = { eyes: e, blink: Math.max(this.blink, dip), gx: this.gx, gy: this.gy, pupil: clamp(this.pupil.x, 0.4, 1.7), blush: this.blushNow, wet: this.wetNow, glow, seed };
-    const sig = [this.eyeName, clamp(this.eyeK).toFixed(2), this.blink.toFixed(2), this.gx.toFixed(2), this.gy.toFixed(2), f.pupil.toFixed(2), f.blush.toFixed(2), f.wet.toFixed(2), glow.toFixed(2), seed, this.mouthNow, mk.toFixed(2), this.talkNow.toFixed(2), this.smear.toFixed(2), this.mouthAlpha.toFixed(2), this.drawn?.length ?? 0].join();
+    const f: FaceLook = { eyes: e, blink: Math.max(this.blink, dip), gx: this.gx, gy: this.gy, pupil: clamp(this.pupil.x, 0.4, 1.7), blush: this.blushNow, wet: this.wetNow, glow, seed, peek: this.peek };
+    const sig = [this.eyeName, clamp(this.eyeK).toFixed(2), this.blink.toFixed(2), this.gx.toFixed(2), this.gy.toFixed(2), f.pupil.toFixed(2), f.blush.toFixed(2), f.wet.toFixed(2), glow.toFixed(2), seed, this.mouthNow, mk.toFixed(2), this.talkNow.toFixed(2), this.smear.toFixed(2), this.mouthAlpha.toFixed(2), this.drawn?.length ?? 0, this.peek.toFixed(2)].join();
     if (sig === this.sig) return; this.sig = sig; const c = this.ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.canvas.width, this.canvas.height); c.setTransform(3, 0, 0, 3, -FACE_BOX.x * 3, -FACE_BOX.y * 3);
     drawEyes(c, f); drawMouth(c, { shape: this.mouthNow, talk: this.talkNow, drawn: this.drawn, smear: this.smear, alpha: this.mouthAlpha * (1 - glow), seed }, 1 + (1 - sy) * 0.15, sy); this.g.update(this.faceTex, this.canvas);
   }

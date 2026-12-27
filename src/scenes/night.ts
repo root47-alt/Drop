@@ -5,19 +5,22 @@ import { iconUrl } from '../art/icons.ts';
 import { outCubic } from '../engine/ease.ts';
 import { vibrate } from '../engine/input.ts';
 import type { Game } from '../game.ts';
+import { liars } from '../game/duel.ts';
 import { facts, newBelief, rehearsed, revealed, type Belief } from '../game/infer.ts';
-import { addRule, baseOf, doubleOffered, handsIn, hiddenBy, offerRules, prepareHand, reward, ruleDue, settleHand, startNight, type Outcome, type Ready, type RewardKind, type Run } from '../game/run.ts';
+import { addRule, baseOf, doubleOffered, handsIn, hiddenBy, lights, offerRules, prepareHand, prizes, reward, ruleDue, settleHand, startNight, type Outcome, type Ready, type RewardKind, type Run } from '../game/run.ts';
 import { wipeMouth } from '../game/tricks.ts';
 import { warmCutins } from '../ui/cutin.ts';
 import { closeUp, warmClose } from '../ui/closeup.ts';
 import { h as el } from '../engine/dom.ts';
 import { paperShape } from '../ui/ink.ts';
 import { S, TEACH } from '../ui/strings.ts';
+import { trickText } from './hud.ts';
 import { Duel, type HandEnd } from './duel.ts';
 import { play, pose, toBlack, type PlayOpt } from './play.ts';
 import { drawMouth, letters } from './draw.ts';
 import { lastCards } from './finale.ts';
 import { resultSheet } from './sheet.ts';
+import type { Change } from '../game/talk.ts';
 
 /** One night from the title card to dawn. Returns an ending when the week ends here. */
 const TRACK = ['duel', 'duel', 'duel', 'duel', 'duel2', 'candle', 'duel2', 'last'] as const;
@@ -34,7 +37,7 @@ export function options(g: Game): PlayOpt {
 }
 /** Prepares the room for a night: bulbs, wings, light, sound. */
 export function dress(g: Game, first = false): void {
-  const r = g.run!, w = g.world, L = w.lumi, n = r.night; w.noon = 0; w.dawn = 0; w.dusk = 0; w.clutter = 0; w.candle = 0; w.candleNo = r.again ? 8 : 9; w.setBulbs(n === 1 && !r.endless && first ? r.bulbs.slice(0, 1) : r.bulbs, true); w.showBulbs = 1; w.showTable = 1; L.wear = 5 - r.wings; L.hands = 'arms'; L.drawn = r.endless ? null : n === 7 ? r.mouth7 : n === 3 || (n === 4 && !r.again) ? r.mouth3 : null; L.hang = n === 4 && !r.again && !r.endless && first ? 1 : 0; L.handSmile = 0; w.windowOpen = n === 7 && !r.endless; L.smear = 0; L.mouthAlpha = 1; w.outside = true; L.pose({ body: 'gone', eyes: 'calm', mouth: n === 0 ? 'none' : 'smile', ant: 'calm', wings: 'fold' }); worn(g); const rain = r.endless ? n > 1 && n % 4 === 3 : n === 3; w.rain = rain ? 1 : 0; g.snd.ambience(rain ? 'rain' : 'room');
+  const r = g.run!, w = g.world, L = w.lumi, n = r.night; w.noon = 0; w.dawn = 0; w.dusk = 0; leftHere(w, r); w.candle = 0; w.candleNo = r.again ? 8 : 9; w.setBulbs(n === 1 && !r.endless && first ? r.bulbs.slice(0, 1) : r.bulbs, true); w.showBulbs = 1; w.showTable = 1; L.wear = 5 - r.wings; L.hands = 'arms'; L.drawn = r.endless ? null : n === 7 ? r.mouth7 : n === 3 || (n === 4 && !r.again) ? r.mouth3 : null; L.hang = n === 4 && !r.again && !r.endless && first ? 1 : 0; L.handSmile = 0; w.windowOpen = n === 7 && !r.endless; L.smear = 0; L.mouthAlpha = 1; w.outside = true; L.pose({ body: 'gone', eyes: 'calm', mouth: n === 0 ? 'none' : 'smile', ant: 'calm', wings: 'fold' }); worn(g); const rain = r.endless ? n > 1 && n % 4 === 3 : n === 3; w.rain = rain ? 1 : 0; g.snd.ambience(rain ? 'rain' : 'room');
 }
 /** The clock and the name of the night, on black. */
 export async function titleCard(g: Game): Promise<void> {
@@ -51,18 +54,18 @@ export async function runNight(g: Game, from = 0): Promise<NightResult> {
     if (!r.endless) g.data.nights[n] = copy({ ...r, retry: 0 }); startNight(r); g.checkpoint(); dress(g, true); await titleCard(g);
     const e = await play(g, r.again && s.enterAgain ? s.enterAgain : s.enter, o); if (e) return { end: e }; r.met = true; g.data.open = copy(r); g.checkpoint(); if (ruleDue(r)) await houseRule(g);
   } else { // Coming back in the middle of a night, or trying it again: the same lights as before, no top-up.
-    r.hand = from; dress(g); if (n === 4) w.lumi.drawn = null; if (n === 6 && from >= 2) w.lumi.handSmile = 1; w.outside = false; w.lumi.pose({ body: 'sit', eyes: 'calm', mouth: w.lumi.handSmile ? 'none' : 'smile', ant: 'calm', wings: 'calm' }); w.lumi.snap(); w.black = false; g.gfx.post.fade = 0; if (n === 5) { w.candle = 1; w.showBulbs = 0; } o.music?.();
+    r.hand = from; dress(g); if (n === 4) w.lumi.drawn = null; if (n === 6 && from >= 2) w.lumi.handSmile = 1; w.outside = false; w.lumi.pose({ body: 'sit', eyes: 'calm', mouth: w.lumi.handSmile ? 'none' : 'smile', ant: 'calm', wings: 'calm' }); w.lumi.snap(); w.black = false; g.gfx.post.fade = 0; if (n === 5 && from < 2) { w.candle = 1; w.showBulbs = 0; } o.music?.();
     if (from === 0 && r.retry) { if (n === 5) g.snd.sfx('match'); else { g.snd.sfx('power_up'); w.flicker(0.9); } await g.wait(500); await play(g, relight[Math.min(relight.length - 1, r.retry > 2 ? 4 : (n + r.retry) % 4)], o); g.ui.hush(); } if (from === 0 && ruleDue(r)) await houseRule(g); }
 
   while (r.hand < handsIn(r)) {
     const h = r.hand; if (h > 0) { const e = await play(g, s.before?.[h], o); if (e) return { end: e }; } g.ui.hush();
     let double = false; const probe = doubleOffered(r); if (probe) double = await twoLights(g);
-    const ready = prepareHand(r, double); const special = ready.plan.special; if (special === 'candle') { w.candle = 1; w.showBulbs = 0; } if (h > 0 && ready.change && !special) await notice(g, ready.change);
+    const ready = prepareHand(r, double); const special = ready.plan.special; if (special === 'candle') { w.candle = 1; w.showBulbs = 0; } if (h > 0 && ready.change && !special) await notice(g, ready.change, ready.cfg.acting.length);
     if (h === 0 && ready.cfg.baseStake && !r.endless && n === 1) g.first('t.counts') && (await g.ui.line('paper', TEACH.counts), g.ui.hush('paper'));
     if (n === 2 && h > 0 && ready.change === 'less' && g.first('t.less')) { await g.ui.line('paper', TEACH.less); g.ui.hush('paper'); }
 
     const belief = carry(r, old, ready); const d = new Duel(g, {
-      ready, belief, old: old && !special ? old.s.cfg.acting : null, barks: special === 'candle' ? extra.candle : special === 'quiet' ? extra.quiet : s.barks, notes: !special || special === 'smile', practice: special === 'practice', candle: special === 'candle', quiet: special === 'quiet', asks: (r.endless || n === 4 || (n >= 5 && !special) || special === 'smile') && n !== 7,
+      ready, belief, old: old && !special ? liars(old.s) : null, barks: special === 'candle' ? extra.candle : special === 'quiet' ? extra.quiet : s.barks, notes: !special || special === 'smile', practice: special === 'practice', candle: special === 'candle', quiet: special === 'quiet', asks: (r.endless || n === 4 || (n >= 5 && !special) || special === 'smile') && n !== 7,
       ...(special === 'candle' ? { tells: extra.tells } : {}), ...(special === 'smile' ? { middle: async (x: Duel) => { await play(g, extra.smile, o); w.lumi.handSmile = 1; x.setBarks(extra.quiet); w.lumi.pose({ mouth: 'none' }); return wipeMouth(x.s); } } : {}), ...(special === 'final' ? { last: (x: Duel) => lastCards(g, x) } : {}),
     });
     if (h === 0 && g.track !== trackOf(r)) g.playMusic(trackOf(r)); g.tuneMusic(); w.lumi.maskDown = true; const end = await d.play(); w.lumi.maskDown = false; if (special === 'final' && !end.stopped) await lastCards(g, d, true); if (special === 'final' || end.stopped) { const e = g.finale; if (e) return { end: e }; }
@@ -75,27 +78,30 @@ export async function runNight(g: Game, from = 0): Promise<NightResult> {
   const e = await play(g, r.again && s.leaveAgain ? s.leaveAgain : s.leave, o); if (e) return { end: e }; g.ui.hush(); await toBlack(g, 900); await g.wait(200); return { end: null, dark: false };
 }
 /** What the player may know about the next hand: everything was shown after the last one, then she changed one thing. */
-function carry(r: Game['run'], old: { s: HandEnd['s']; ready: Ready } | null, ready: Ready): Belief { const c = ready.cfg; return !old || r!.hand === 0 || c.hidden.length || ready.burning.length || !ready.change || ready.plan.act !== undefined ? newBelief(c.acting.length, c.hidden) : rehearsed(revealed(old.s.cfg.acting), ready.change, c.acting.length); }
+function carry(r: Game['run'], old: { s: HandEnd['s']; ready: Ready } | null, ready: Ready): Belief { const c = ready.cfg; return !old || r!.hand === 0 || ready.burning.length || !ready.change || ready.plan.act !== undefined ? newBelief(c.acting.length, c.hidden, c.honest) : rehearsed(revealed(liars(old.s)), ready.change, c.acting.length, [...c.hidden, ...c.honest]); }
 
 // ================================================================ between the hands
-async function notice(g: Game, c: keyof typeof S.change): Promise<void> { const L = g.world.lumi; g.snd.sfx('page'); g.world.lumi.pose({ eyes: 'sly', body: 'turn' }); void pose(g, { ant: 'twitch', wings: 'flap' }); await g.ui.line('paper', S.change[c]); g.ui.hush('paper'); L.pose({ body: 'sit', eyes: 'calm', ant: 'calm', wings: 'calm' }); }
+async function notice(g: Game, c: Change, n: number): Promise<void> { const L = g.world.lumi, x = c === 'less' && !n ? S.change.less0 : c === 'more' && n === 1 ? S.change.more1 : S.change[c]; g.snd.sfx('page'); g.world.lumi.pose({ eyes: 'sly', body: 'turn' }); void pose(g, { ant: 'twitch', wings: 'flap' }); await g.ui.line('paper', x, { n }); g.ui.hush('paper'); L.pose({ body: 'sit', eyes: 'calm', ant: 'calm', wings: 'calm' }); }
 async function twoLights(g: Game): Promise<boolean> {
-  void pose(g, { body: 'lean', eyes: 'sly', ant: 'up', wings: 'calm' }); g.snd.hum('sly'); const shout = g.ui.shout(S.double, 'stay small'); const n = baseOf(g.run!), cost = (x: number, gain: typeof S.gain1): string => `${g.tr(x === 1 ? S.loss1 : S.lossN, { n: x })}\n${g.tr(gain)}`; const k = await g.ui.choose([{ t: S.doubleNo, sub: cost(n, S.gain1), big: true }, { t: S.doubleYes, sub: cost(n + 1, S.gain2), big: true, dark: true }], { cols: 2 }); shout.remove(); g.ui.hush('paper'); if (k === 1) { g.tally('doubles'); g.snd.sfx('bulb_kiss'); g.world.flicker(0.3); g.world.lumi.jump(0.7); await g.wait(300); } g.world.lumi.pose({ body: 'sit' }); return k === 1;
+  void pose(g, { body: 'lean', eyes: 'sly', ant: 'up', wings: 'calm' }); g.snd.hum('sly'); const shout = g.ui.shout(S.double, 'stay small'); const r = g.run!, n = baseOf(r), lit = lights(r), cost = (x: number, p: number): string => `${g.tr(x >= lit ? S.lossAll : x === 1 ? S.loss1 : S.lossN, { n: x })}\n${g.tr(p === 1 ? S.gain1 : S.gainN, { n: p })}`; const k = await g.ui.choose([{ t: S.doubleNo, sub: cost(n, prizes(r, false)), big: true }, { t: S.doubleYes, sub: cost(n + 1, prizes(r, true)), big: true, dark: true }], { cols: 2 }); shout.remove(); g.ui.hush('paper'); if (k === 1) { g.tally('doubles'); g.snd.sfx('bulb_kiss'); g.world.flicker(0.3); g.world.lumi.jump(0.7); await g.wait(300); } g.world.lumi.pose({ body: 'sit' }); return k === 1;
 }
 async function houseRule(g: Game): Promise<void> {
   const r = g.run!; const two = offerRules(r); g.ui.hush(); g.snd.sfx('page'); g.ui.put('paper', S.rule); g.purse.pin(true); const k = await g.ui.choose(two.map((x) => ({ t: items.rules[x]?.name ?? x, sub: items.rules[x]?.rule, big: true, html: icon(x) })), { cols: 2, cls: 'wide' }); g.purse.pin(false); const id: RuleId = two[k], gone = addRule(r, id); g.tally('rule.' + id); g.ui.hush(); if (gone) { g.ui.toast(S.ruleOut, { x: g.tr(items.rules[gone]?.name ?? gone) }); g.snd.sfx('page', { rate: 0.8 }); } worn(g); const say = items.rules[id]?.lumi; if (say) { void pose(g, { eyes: 'sly', ant: 'up', wings: 'open' }); g.snd.hum('sly'); await g.ui.line('speech', say); g.ui.hush(); }
 }
 const icon = (x: RuleId): string => `<i class="pic" style='background-image:${iconUrl(x, 150)}'></i>`;
+/** What of hers is in your room by now. On night 3 she leaves the umbrella, on night 4 she has to come back for it. */
+function leftHere(w: Game['world'], r: Run): void { const n = r.endless ? r.night + 2 : r.night, all = r.endless || r.again; w.things.clear(); if (n > 1 || all) w.things.add('toaster'); if (n > 2 || all) w.things.add('leaves'); if (n > 3 || all) w.things.add('spoons'); if (n === 4) w.things.add('umbrella'); if (r.endless && r.night > 2) w.things.add('slippers'); }
 /** House rules that change what she wears. */
 export function worn(g: Game): void { const h = hiddenBy(g.run!); g.world.lumi.costume = h.includes('eyes') ? 'mask' : h.includes('antennae') ? 'hat' : h.includes('wings') ? 'blanket' : null; }
 
 /** Lights out, dust, what was a lie and what was not. */
 async function after(g: Game, d: Duel, end: HandEnd, ready: Ready): Promise<Outcome> {
   const r = g.run!, w = g.world, special = ready.plan.special; const o = settleHand(r, end.s, ready.burning, end.wool); g.tally('hands'); g.tally(o.won ? 'won' : o.nobody ? 'nobody' : 'lost'); if (o.won && r.seen.won === 1) g.unlock('first-win');
-  const quiet = special === 'practice' || special === 'candle' || special === 'quiet'; if (!quiet && o.won && r.bulbs.filter((b) => b.on).length + o.burnt.length === 1) g.unlock('one-light'); if (!quiet) { d.hud.show(false); await resultSheet(g, end, o, facts(end.belief), d.sym); }
-  d.say(o.won ? 'won' : 'lost', 2.2); await g.wait(500);
+  const quiet = special === 'practice' || special === 'candle' || special === 'quiet'; if (!quiet && o.won && r.bulbs.filter((b) => b.on).length + o.burnt.length === 1) g.unlock('one-light'); const news = o.out.length + o.burnt.length > 0 || o.saved; if (!quiet) { d.hud.show(false); await resultSheet(g, end, o, facts(end.belief), d.sym); }
+  // What happens to the lights is worth seeing: the paper goes away first.
+  if (!quiet && news) { await g.ui.next(); g.ui.hush(); g.ui.top.replaceChildren(); await g.wait(120); } d.say(o.won ? 'won' : 'lost', 2.2); await g.wait(500);
   if (o.out.length) await kissed(g, o.out, end.s.cfg.mouth !== 'none'); if (o.burnt.length) { for (const i of o.burnt) { g.snd.sfx('bulb_flicker'); w.snuff(i, false); await g.wait(260); } g.ui.toast(S.burnt); } if (o.saved) { g.ui.toast(S.moon); g.snd.hum('sulk'); w.setBulbs(r.bulbs, false); await g.wait(900); } if (o.dust) g.purse.gain(o.dust);
-  g.tuneMusic(); await g.wait(420); if (!quiet) { await g.ui.next(); g.ui.hush(); g.ui.top.replaceChildren(); } return o;
+  g.tuneMusic(); await g.wait(news ? 900 : 420); if (!quiet && !news) { await g.ui.next(); g.ui.hush(); g.ui.top.replaceChildren(); } return o;
 }
 let kissedOn = -1;
 /** She kisses the bulbs out, faster and faster. Without a mouth there is no kiss on the glass. Her antennae lean to the window every time. */
@@ -115,7 +121,7 @@ async function choosePrize(g: Game, more: boolean): Promise<EndingId | null> {
 }
 /** A new trick is worth a look: its picture, its name and what it does. */
 async function gift(g: Game, id: TrickId): Promise<void> {
-  const x = items.tricks[id], e = el('div.gift', null, el('i', { style: { backgroundImage: iconUrl(id, 190) } }), el('div', null, el('small', null, g.tr(S.plusTrick, { x: '' }).replace(/[:：]?\s*$/, '')), el('b', null, g.tr(x?.name ?? id)), el('span', null, g.tr(x?.rule ?? '')))); g.ui.top.append(e); e.style.backgroundImage = paperShape(e.offsetWidth, e.offsetHeight, 7); g.snd.sfx('trick');
+  const x = items.tricks[id], e = el('div.gift', null, el('i', { style: { backgroundImage: iconUrl(id, 190) } }), el('div', null, el('small', null, g.tr(S.plusTrick, { x: '' }).replace(/[:：]?\s*$/, '')), el('b', null, g.tr(x?.name ?? id)), el('span', null, trickText(g, id)))); g.ui.top.append(e); e.style.backgroundImage = paperShape(e.offsetWidth, e.offsetHeight, 7); g.snd.sfx('trick');
   e.animate([{ transform: 'translate(-50%, 60px) rotate(9deg) scale(.7)', opacity: 0 }, { transform: 'translate(-50%, 0) rotate(-1.5deg)', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,1.4,.4,1)', fill: 'forwards' }); await g.wait(500); await skippable(g, 4200); const out = e.animate([{ transform: 'translate(-50%, 0) rotate(-1.5deg)', opacity: 1 }, { transform: 'translate(260px, 420px) rotate(14deg) scale(.2)', opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' }); await g.wait(240); out.cancel(); e.remove();
 }
 /** She answers in writing, with her sleeve over her mouth. */

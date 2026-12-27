@@ -14,6 +14,15 @@ export function brushShape(w: number, h: number, seed = 1, fill = '#07050b', edg
   for (let i = 0; i < 5; i++) { const y = m * 1.5 + h1(i + seed * 3) * (h - 3 * m); hairs += `<path d="M${w - m * 2} ${y}l${m * (1.3 + h1(i))} ${wob(i, seed) * 3}" stroke="${fill}" stroke-width="${1.5 + 2 * h1(i + 4)}" stroke-linecap="round"/>`; }
   return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${edge ? `<path d="${d}" fill="${edge}" transform="translate(5 6)"/>` : ''}<path d="${d}" fill="${fill}"/>${hairs}</svg>`);
 }
+/** Watered ink behind white handwriting, one quick pull for every line of it. A row is [left, top, right, bottom]. */
+export function washShape(w: number, h: number, rows: readonly (readonly number[])[], seed = 1): string {
+  const d = rows.map(([l, t, r, b], i) => {
+    const s = seed * 5 + i * 17, x0 = Math.max(2, l - 20 + wob(i, s) * 8), x1 = Math.min(w - 3, r + 20 + wob(i, s + 1) * 8), n = 12, k = 6, y0 = t - 3, y1 = b + 5, p: number[][] = [];
+    for (let j = 0; j <= n; j++) p.push([x0 + 8 + (j / n) * (x1 - x0 - 26), y0 + wob(j, s + 2) * 3.2 + (1 - j / n) * 4]); for (let j = 1; j < k; j++) p.push([x1 - 20 * h1(j * 2.3 + s) * (j % 2 ? 0.45 : 1), y0 + ((j + 0.3 * wob(j, s + 6)) / k) * (y1 - y0)]);
+    for (let j = n; j >= 0; j--) p.push([x0 + 8 + (j / n) * (x1 - x0 - 26), y1 + wob(j, s + 3) * 3.2 - (j / n) * 4]); for (let j = 1; j < 4; j++) p.push([x0 + 5 * wob(j, s + 4), y1 - (j / 4) * (y1 - y0)]); return pts(p);
+  }).join('');
+  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${d}" fill="#0a0615" opacity=".7"/></svg>`);
+}
 /** A strip of paper cut with blunt scissors. */
 export function paperShape(w: number, h: number, seed = 1, fill = '#fff6e4', ink = '#0b0712', lines = false): string {
   const p: number[][] = []; const e = 9, j = (i: number, s: number) => wob(i, seed + s) * 2.6; const nx = Math.max(3, Math.round(w / 90)), ny = Math.max(2, Math.round(h / 90));

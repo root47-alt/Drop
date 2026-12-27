@@ -20,6 +20,8 @@ export interface TalkCfg {
   hidden: Part[];
   /** Parts that always speak (coloured bulbs). */
   always: Part[];
+  /** Parts that cannot act during this hand (a coloured bulb keeps them honest). */
+  honest: Part[];
   /** Chance that a real part stays silent. Zero except on the two quiet nights. */
   quiet: number;
 }

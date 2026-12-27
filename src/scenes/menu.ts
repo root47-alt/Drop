@@ -21,7 +21,7 @@ export function installMenu(g: Game): void {
 const playing = (g: Game): boolean => !!g.run && !document.querySelector('.tm-title, .tm-hello, .tm-noMenu');
 
 /** Where in the week you are. The first evening is a lesson and has no number. */
-const whereabouts = (g: Game): string => { const r = g.run; return !r || !r.night ? '' : g.tr(r.endless ? M.whereEndless : M.where, { n: r.night, k: r.hand + 1 }); };
+const whereabouts = (g: Game): string => { const r = g.run; return !r || !r.night ? '' : g.tr(r.endless ? M.whereEndless : document.querySelector('.ph-root') ? M.whereEve : M.where, { n: r.night, k: r.hand + 1 }); };
 
 async function pause(g: Game): Promise<void> {
   g.pause(true); g.snd.sfx('ui_open'); g.snd.sfx('page'); let out = false;

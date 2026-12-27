@@ -23,7 +23,7 @@ export interface Report { logs: Log[]; errors: string[]; choices: Record<string,
 
 export function brain(skill: Skill, rnd: () => number): Robot {
   const least = (v: number[]): number => { const m = Math.min(...v); const l = v.map((_, i) => i).filter((i) => v[i] <= m + 1e-9); return l[Math.floor(rnd() * l.length)]; };
-  const odds = (d: Duel): number[] => blackoutOdds(skill === 'notes' ? d.belief : newBelief(d.s.cfg.acting.length, d.s.cfg.hidden), d.s);
+  const odds = (d: Duel): number[] => blackoutOdds(skill === 'notes' ? d.belief : newBelief(d.s.cfg.acting.length, d.s.cfg.hidden, [...d.s.cfg.honest, ...d.s.caught]), d.s);
   return {
     point(d): Act {
       const s = d.s, ids = s.lumi.map((c) => c.id); if (skill === 'blind' || !isRisky(s)) return { take: ids[Math.floor(rnd() * ids.length)] };

@@ -4,7 +4,7 @@ import { clear, h } from '../engine/dom.ts';
 import { getLang, tr, type T } from '../engine/i18n.ts';
 import { TILDE, spaceless, words } from '../engine/words.ts';
 import type { Input, Key } from '../engine/input.ts';
-import { blotShape, brushShape, paperShape } from './ink.ts';
+import { blotShape, brushShape, paperShape, washShape } from './ink.ts';
 import { S } from './strings.ts';
 
 export type Voice = 'speech' | 'writing' | 'paper' | 'tell';
@@ -12,17 +12,20 @@ export interface Option { t: T | string; sub?: T | string; big?: boolean; dark?:
 const CPS: Record<Voice, number> = { speech: 44, writing: 30, paper: 90, tell: 62 };
 
 class Line {
-  readonly el: HTMLElement; private body = h('span'); private cs: HTMLElement[] = []; private n = 0; private at = 0; private pause = 0; private slow = 1; typing = false; text = '';
+  readonly el: HTMLElement; private body = h('span'); private cs: HTMLElement[] = []; private n = 0; private at = 0; private pause = 0; private slow = 1; typing = false; text = ''; /** Seconds since it came up. */ age = 0; /** A newer line stands next to it: steps back as soon as it can have been read. */ back = false;
   constructor(readonly kind: Voice, private onChar: (k: Voice, ch: string) => void) { this.el = h(`div.line.${kind}`, null, this.body); }
   set(text: string, seed: number): void {
-    this.text = text; clear(this.body); this.cs = []; this.n = 0; this.at = 0; this.pause = 0; this.typing = true;
+    this.text = text; this.age = 0; this.back = false; clear(this.body); this.cs = []; this.n = 0; this.at = 0; this.pause = 0; this.typing = true;
     // Words in capitals are her mouth putting on a show: bigger and brighter. On paper they are terms.
     const mark = h('span.mark'), show = this.kind !== 'writing' && this.kind !== 'tell', lang = getLang(); this.slow = spaceless(lang) ? 0.5 : 1; for (const w of words(text, lang)) { if (w.space) { this.body.append(' '); continue; } const sung = w.sung && this.kind === 'speech', e = h(`span.w${w.loud && show ? '.loud' : ''}${sung ? '.sung' : ''}`); for (const ch of w.s) { const c = h(`span.c${sung && TILDE.test(ch) ? '.til' : ''}`, null, ch); if (sung) c.style.setProperty('--i', String(this.cs.length)); this.cs.push(c); e.append(c); } this.body.append(e); } (this.body.lastElementChild ?? this.body).append(mark);
     this.el.classList.remove('on', 'ready', 'dim'); void this.el.offsetWidth; this.el.classList.add('on'); const r = this.el.getBoundingClientRect(); void r;
-    const w = this.el.offsetWidth, hh = this.el.offsetHeight; if (this.kind === 'tell') this.el.style.top = hh > 176 ? `${1066 - hh}px` : ''; /* three lines grow upwards, not over the edge */ if (this.kind === 'speech' || this.kind === 'tell') this.el.style.backgroundImage = brushShape(w, hh, seed % 7 + 1); else if (this.kind === 'paper') this.el.style.backgroundImage = paperShape(w, hh, seed % 9 + 1);
+    const w = this.el.offsetWidth, hh = this.el.offsetHeight; if (this.kind === 'tell') this.el.style.top = hh > 176 ? `${1066 - hh}px` : ''; /* three lines grow upwards, not over the edge */ if (this.kind === 'speech' || this.kind === 'tell') this.el.style.backgroundImage = brushShape(w, hh, seed % 7 + 1); else if (this.kind === 'paper') this.el.style.backgroundImage = paperShape(w, hh, seed % 9 + 1); else {
+      const rows: number[][] = []; for (const e of this.body.children) { const x = e as HTMLElement, l = x.offsetLeft, t = x.offsetTop, r = l + x.offsetWidth, b = t + x.offsetHeight, last = rows[rows.length - 1]; if (last && Math.abs(last[1] - t) < 20) last[2] = Math.max(last[2], r); else rows.push([l, t, r, b]); }
+      this.el.style.setProperty('--wash', washShape(w, hh, rows, seed % 9 + 1));
+    }
   }
   update(dt: number, fast: boolean, speed: number): void {
-    if (!this.typing) return; if (fast) { this.finish(); return; } if ((this.pause -= dt) > 0) return; this.at += dt * CPS[this.kind] * speed * this.slow;
+    this.age += dt; if (!this.typing) return; if (fast) { this.finish(); return; } if ((this.pause -= dt) > 0) return; this.at += dt * CPS[this.kind] * speed * this.slow;
     while (this.n < this.cs.length && this.n < this.at) { const c = this.cs[this.n++]; c.classList.add('in'); const ch = c.textContent!; if ((this.n % 2 || this.slow < 1) && /[\p{L}\p{N}]/u.test(ch)) this.onChar(this.kind, ch); if (this.kind !== 'paper' && /[.!?…,:。！？，、：~～]/.test(ch) && this.n < this.cs.length && !TILDE.test(this.cs[this.n].textContent!)) { this.pause = /[,:，、：]/.test(ch) ? 0.1 : 0.22; this.at = this.n; break; } }
     if (this.n >= this.cs.length) this.finish();
   }
@@ -64,7 +67,7 @@ export class Ui {
   private focus(i: number): void { const p = this.pick; if (!p || i === p.i) return; p.els.forEach((e, k) => e.classList.toggle('sel', k === i)); p.i = i; this.onSound('ui_move'); }
 
   update(dt: number): void {
-    for (const l of Object.values(this.lines)) l.update(dt, this.fast, this.speed); for (const f of [...this.fades]) if ((f.left -= dt) <= 0) { this.fades = this.fades.filter((x) => x !== f); if (this.seed === f.id || !this.waiter) this.lines[f.k].hide(); } if (!this.waiter) return; const typing = Object.values(this.lines).some((l) => l.typing); if (typing) { this.waited = 0; return; }
+    for (const l of Object.values(this.lines)) { l.update(dt, this.fast, this.speed); if (l.back && l.on && (this.fast || l.age > 0.7 + l.text.length * 0.045)) { l.back = false; l.el.classList.add('dim'); } } for (const f of [...this.fades]) if ((f.left -= dt) <= 0) { this.fades = this.fades.filter((x) => x !== f); if (this.seed === f.id || !this.waiter) this.lines[f.k].hide(); } if (!this.waiter) return; const typing = Object.values(this.lines).some((l) => l.typing); if (typing) { this.waited = 0; return; }
     if (this.waited === 0) for (const l of Object.values(this.lines)) if (l.on && l === this.lastLine) l.el.classList.add('ready'); this.waited += dt; if (this.fast ? this.waited > 0.05 : this.auto && this.waited > this.auto + (this.lastLine?.text.length ?? 0) * 0.028) this.go();
   }
   private lastLine: Line | null = null;
@@ -73,8 +76,10 @@ export class Ui {
   put(kind: Voice, text: T | string, v?: Record<string, string | number>): void {
     const l = this.lines[kind]; this.fades = this.fades.filter((f) => f.k !== kind); l.set(tr(text, v), this.seed++); this.lastLine = l; this.waited = 0;
     // The two voices may stand side by side. The older one steps back.
-    for (const o of Object.values(this.lines)) if (o !== l && o.on) { const pair = (kind === 'speech' && (o.kind === 'writing' || o.kind === 'paper')) || (o.kind === 'speech' && (kind === 'writing' || kind === 'paper')); if (pair) { o.finish(); o.el.classList.add('dim'); o.el.classList.remove('ready'); } else o.hide(); }
+    for (const o of Object.values(this.lines)) if (o !== l && o.on) { const pair = (kind === 'speech' && (o.kind === 'writing' || o.kind === 'paper')) || (o.kind === 'speech' && (kind === 'writing' || kind === 'paper')); if (pair) { o.finish(); o.back = true; o.el.classList.remove('ready'); } else o.hide(); }
   }
+  /** Nobody could have read it yet. */
+  reading(k: Voice): boolean { const l = this.lines[k]; return !this.fast && l.on && (l.typing || l.age < 0.7 + l.text.length * 0.045); }
   /** The line leaves by itself, unless a newer one has taken its place. */
   fadeAfter(k: Voice, secs: number): void { const l = this.lines[k], id = this.seed; const t = { k, id, left: secs + l.text.length * 0.03 }; this.fades = [...this.fades.filter((f) => f.k !== k), t]; }
   private fades: { k: Voice; id: number; left: number }[] = [];

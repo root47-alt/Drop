@@ -9,6 +9,8 @@ import { PARTS, type Part } from '../game/talk.ts';
 import { blotShape, brushShape, paperShape } from '../ui/ink.ts';
 import { PART, S } from '../ui/strings.ts';
 
+/** What a trick does, and when it does nothing: whoever keeps it for the last two cards has to know before they get there. */
+export const trickText = (g: Pick<Game, 'tr'>, id: TrickId): string => { const x = items.tricks[id]; return g.tr(x?.rule ?? '') + (id === 'photo' || id === 'sweater' ? '' : ' ' + g.tr(S.notLast)); };
 /** Notebook, tricks and buttons around the table. */
 export class Hud {
   private notes = h('div.notes.away'); private head = h('div.head'); private rows = new Map<Part, { row: HTMLElement; em: HTMLElement; now: string }>();
@@ -25,18 +27,18 @@ export class Hud {
   // ---------------------------------------------------------------- notebook
   show(on: boolean): void { this.notes.classList.toggle('away', !on); this.stake.classList.toggle('off', !on); this.bag.classList.toggle('away', !on); if (!on) { this.feed.classList.add('off'); this.take.classList.add('off'); this.hideTip(); this.hint(''); } }
   masks(n: number, all = false): void { clear(this.head); for (let i = 0; i < n; i++) this.head.append(h('i.mask', { style: { backgroundImage: iconUrl('mask', 90) } })); this.head.append(this.g.tr(n === 0 ? S.nAct0 : n === 1 ? S.nAct1 : S.nAct, { n: all ? n : n })); }
-  /** Pencil: what was true in the hand before. Ink: what is certain now. */
+  /** Pencil: who was acting in the hand before. Ink: what is certain now. */
   write(b: Belief, s: HandState, old: readonly Part[] | null): void {
     const f = facts(b); for (const p of PARTS) {
       const r = this.rows.get(p)!, gone = s.cfg.hidden.includes(p) || (p === 'mouth' && s.cfg.mouth === 'none'); let t = '', c = ''; const k: Fact = gone ? '?' : f[p];
-      if (gone) t = '—'; else if (k !== '?') { t = this.g.tr(k === 'real' ? S.real : S.acting); c = `ink ${k}`; } else if (old) { t = `${this.g.tr(old.includes(p) ? S.acting : S.real)}?`; c = 'pencil'; } else { t = '?'; c = 'pencil'; }
+      if (gone) t = '—'; else if (p === 'mouth' && s.cfg.mouth === 'paint') { t = this.g.tr(S.noIdea); c = 'ink blank-face'; } else if (k !== '?') { t = this.g.tr(k === 'real' ? S.real : S.acting); c = `ink ${k}`; } else if (old) { t = this.g.tr(old.includes(p) ? S.wasActing : S.wasReal); c = 'pencil was'; } else { t = '?'; c = 'pencil'; }
       if (r.now !== t + c) { const first = r.now === ''; r.now = t + c; r.em.textContent = t; r.em.className = c + (first ? '' : ' new'); if (!first && k !== '?' && !gone) this.g.snd.sfx(k === 'real' ? 'real' : 'acting', { vol: 0.5 }); } r.row.classList.toggle('gone', gone);
     }
   }
   talk(parts: readonly Part[]): void { for (const [p, r] of this.rows) r.row.classList.toggle('talk', parts.includes(p)); }
   row(p: Part): HTMLElement { return this.rows.get(p)!.row; }
   // ---------------------------------------------------------------- price, buttons
-  price(n: number): void { this.stake.textContent = this.g.tr(n > 0 ? S.stake : S.free, { n }); this.stake.classList.toggle('hot', n >= 3); }
+  price(n: number, all = false): void { this.stake.textContent = this.g.tr(all ? S.stakeAll : n > 0 ? S.stake : S.free, { n }); this.stake.classList.toggle('hot', n >= 3 || all); this.stake.classList.toggle('all', all); }
   /** The last two cards: no numbers now. */
   close(on: boolean): void { this.stake.style.opacity = on ? '0' : ''; }
   /** Each key also carries the button that does the same on a pad; style.css shows whichever was used last. */
@@ -52,12 +54,12 @@ export class Hud {
   /** Keyboard and pad: walk through the tricks. */
   walk(list: readonly TrickId[], d: number): void { if (!list.length) return; this.trickAt = this.trickAt < 0 ? 0 : (this.trickAt + d + list.length) % list.length; [...this.bag.children].forEach((e, i) => e.classList.toggle('sel', i === this.trickAt)); this.showTip(list[this.trickAt], this.bag.children[this.trickAt] as HTMLElement); this.g.snd.sfx('ui_move'); }
   leaveTricks(): void { this.trickAt = -1; for (const e of this.bag.children) e.classList.remove('sel'); this.hideTip(); }
-  private showTip(id: TrickId, _at: HTMLElement): void { this.hideTip(); const x = items.tricks[id]; this.tipFor = id; clear(this.tip); this.tip.append(h('b', null, this.g.tr(x?.name ?? id)), h('span', null, this.g.tr(x?.rule ?? ''))); this.tip.classList.remove('off'); this.tip.style.backgroundImage = paperShape(520, this.tip.offsetHeight, 6); }
+  private showTip(id: TrickId, _at: HTMLElement): void { this.hideTip(); const x = items.tricks[id]; this.tipFor = id; clear(this.tip); this.tip.append(h('b', null, this.g.tr(x?.name ?? id)), h('span', null, trickText(this.g, id))); /* never over HOLD ON and LET GO */ this.tip.classList.toggle('up', this.g.ui.choosing); this.tip.classList.remove('off'); this.tip.style.backgroundImage = paperShape(520, this.tip.offsetHeight, 6); }
   /** The house rules that hold tonight, on the wall next to the menu. */
   rules(list: readonly RuleId[]): void {
     clear(this.wall); list.forEach((id, i) => { const b = h('button.rule', { onpointerenter: (e: Event) => { if ((e as PointerEvent).pointerType === 'mouse') this.ruleTip(i); }, onpointerleave: (e: Event) => { if ((e as PointerEvent).pointerType === 'mouse') this.hideTip(); }, onclick: () => (this.wallAt === i && this.g.input.mode === 'touch' ? this.hideTip() : this.ruleTip(i)) }, h('i', { style: { backgroundImage: iconUrl(id, 140, '#17101f') } })); b.style.backgroundImage = paperShape(104, 104, i + 5); this.wall.append(b); });
   }
   /** Without a number: the next one, then none. For the notes key. */
   ruleTip(i = this.wallAt + 1): void { const list = this.g.run?.rules ?? []; if (i >= list.length) { this.hideTip(); return; } this.wallAt = i; const x = items.rules[list[i]]; clear(this.tip); this.tip.append(h('b', null, this.g.tr(x?.name ?? list[i])), h('span', null, this.g.tr(x?.rule ?? ''))); this.tip.classList.remove('off'); this.tip.classList.add('atwall'); this.tip.style.backgroundImage = paperShape(520, this.tip.offsetHeight, 6); }
-  hideTip(): void { this.wallAt = -1; this.tip.classList.remove('atwall'); this.tipFor = null; this.tip.classList.add('off'); }
+  hideTip(): void { this.wallAt = -1; this.tip.classList.remove('atwall', 'up'); this.tipFor = null; this.tip.classList.add('off'); }
 }

@@ -1,47 +1,57 @@
 import { iconUrl } from '../../art/icons.ts';
 import { items } from '../../content/index.ts';
-import type { RuleId, T } from '../../content/types.ts';
+import type { BulbId, RuleId, T } from '../../content/types.ts';
 import { h } from '../../engine/dom.ts';
 import { tr } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
-import { MAX_TRICKS, SOCKETS, type Bulb } from '../../game/run.ts';
+import { MAX_TRICKS, SOCKETS, glare, type Bulb } from '../../game/run.ts';
 import { P } from '../../ui/strings_phone.ts';
+import { actingFor } from '../../game/talk.ts';
+import { trickText } from '../hud.ts';
 import { INK, PINK, dot, g as grp, lined, ln, outline, pen, ring, path, sh, sheet, svg, tape, wob, type Sheet } from './draw.ts';
 import { NERVOUS, blotch, box, skin, type Live } from './shell.ts';
 import { wareUrl } from './gifts.ts';
 import { pocket } from './things.ts';
 
 /** Beside the phone: what you have, and the one decision of the evening on torn papers. The first tap lifts a paper, the second one means it. */
-export interface Plan { id: string; title: T; /** What you get. */ gain: () => T; /** The small picture in front of it. */ mark?: () => string; /** Why it is something else than usual. */ note?: () => T | null; /** What it does to the two of you. */ why: T; warn?: T | null; draw: string; /** Tape, holes, stains: drawn over the paper in its own size. */ extra?: string; paper: Sheet; at: { x: number; y: number; r: number; w: number; h: number }; /** The drawing sits left or right. */ left?: boolean }
+export interface Plan { id: string; title: T; /** What you get. */ gain: () => T; /** The small picture in front of it. */ mark?: () => string; /** Why it is something else than usual. */ note?: () => string | null; /** What it does to the two of you. */ why: T; warn?: () => string | null; /** The warning takes the place of `why`: there is no room for both. */ instead?: boolean; draw: string; /** Tape, holes, stains: drawn over the paper in its own size. */ extra?: string; paper: Sheet; at: { x: number; y: number; r: number; w: number; h: number }; /** The drawing sits left or right. */ left?: boolean }
+/** What one more light would do to her: she needs light to act. Nothing to say while it changes nothing, or before you know the rule. */
+export function moreActs(g: Game, kind: BulbId = 'warm'): string | null { const r = g.run!, was = glare(r), n = glare({ ...r, bulbs: [...r.bulbs, { kind, on: true }] }), k = actingFor(n); return (!r.endless && (r.night < 2 || r.night > 4)) || k <= actingFor(was) ? null : g.tr(P.acts[k - 1], { n }); }
 export class Plans {
   readonly el = h('div.ph-side'); private bulbs: HTMLElement[] = []; private dust = h('div.ph-dust', null, h('i', { style: { backgroundImage: iconUrl('dust', 140) } }), h('b')); private pockets = h('div.ph-pockets'); private string = h('div.ph-string'); private papers = new Map<string, HTMLElement>(); private armed = ''; private at = 0; private lead = h('div.ph-lead'); chosen = ''; private time = 0;
     /** Sockets that you have filled since last night, and what was in them before. They light up one after the other. */
-  private held = new Map<number, Bulb | undefined>(); private due = 1.15;
+  private held = new Map<number, Bulb | undefined>(); private due = 1.15; private tip = h('div.ph-tip.off');
   constructor(readonly g: Game, live: Live, readonly plans: Plan[], lead: () => string[], rules: readonly RuleId[] = [], filled: readonly (Bulb | undefined | null)[] = []) {
     // Before the second evening there are no tricks, so there is nothing to ask about yet.
     const r = g.run!; if (r.night < 2 && !r.tricks.length && !r.endless && !r.again) this.el.classList.add('bare');
     this.string.innerHTML = svg(850, 150, cord()); for (let i = 0; i < SOCKETS; i++) { const [x, y] = socket(i), b = h('i.bulb', { style: { left: `${x - 42}px`, top: `${y - 6}px` } }, h('i.glow'), h('i.pic')); if (!i) b.append(h('i.shade', { html: svg(110, 70, SHADE) })); this.bulbs.push(b); this.string.append(b); }
-    filled.forEach((old, i) => { if (old !== null) this.held.set(i, old); }); this.el.append(this.string, this.dust, this.pockets, this.lead); live.do(() => { const [big, small] = lead(); this.lead.replaceChildren(h('b', null, big), ...(small ? [h('small', null, small)] : [])); skin(this.lead, (w, hh) => tape(w, hh, 4, '#ff9cc4')); }); rules.forEach((id, i) => this.rule(id, i, live)); for (const p of plans) this.paper(p, live); this.refresh(true);
+    filled.forEach((old, i) => { if (old !== null) this.held.set(i, old); }); this.string.dataset.clear = this.held.size ? '1' : '2'; this.el.append(this.string, this.dust, this.pockets, this.lead, this.tip); this.hint(this.dust, () => [tr(P.dust), tr(P.dustTip)]); live.do(() => { const [big, small] = lead(); this.lead.replaceChildren(h('b', null, big), ...(small ? [h('small', null, small)] : [])); skin(this.lead, (w, hh) => tape(w, hh, 4, '#ff9cc4')); }); rules.forEach((id, i) => this.rule(id, i, live)); for (const p of plans) this.paper(p, live); this.refresh(true);
   }
   /** Insomnia: what already hangs on the wall, so that you know what you are buying for. */
   private rule(id: RuleId, i: number, live: Live): void { const b = h('div.ph-rule', { style: { left: `${20 + (i % 2) * 404 + 8 * wob(i, 2)}px`, top: `${236 + (i >> 1) * 236 + 14 * wob(i, 5)}px`, transform: `rotate(${(2.6 * wob(i, 7)).toFixed(1)}deg)` } }, h('i', { style: { backgroundImage: iconUrl(id, 200) } }), h('span')); this.el.append(b); live.do(() => { b.lastElementChild!.textContent = tr(items.rules[id].name); skin(b, (w, hh) => sheet(w, hh, i + 51, { torn: 'b', fill: ['#fff6e4', '#e7dcff', '#fff0bf', '#ffd3e2'][i % 4], ink: 5, amp: 7 }) + grp(tape(120, 40, i + 2, '#dfe5c8', 'bars'), `translate(${w / 2 - 60} -14) rotate(${3 * wob(i, 9)})`)); }); }
   private paper(p: Plan, live: Live): void {
     const { x, y, r, w, h: hh } = p.at, b = h('button.ph-plan', { onclick: (e: MouseEvent) => this.tap(p, e.timeStamp), onpick: () => { if (this.armed && this.armed !== p.id) this.arm(''); }, 'data-go': p.id, style: { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${hh}px` } }, h('div.skin', { html: svg(w, hh, sheet(w, hh, p.id.length * 3 + 5, p.paper)) }), h('div.mark', { html: svg(w, hh, MARK(w, hh)) }), h('div.pic', { html: svg(300, 260, grp(p.draw, 'translate(150 130)')) }), h('div.tx', null, h('div.t'), h('div.e'), h('div.y'), h('div.y.warn')), h('div.extra', { html: svg(w, hh, p.extra ?? '') }), h('div.shade', { html: svg(w, hh, path(outline(w, hh, p.id.length * 3 + 5, p.paper), '#1c0f38', 'opacity=".66"')) }), h('div.go', null, h('span'))); b.style.setProperty('--r', `${r}deg`); if (p.left) b.classList.add('left'); this.papers.set(p.id, b); this.el.append(b);
-    live.do(() => { b.querySelector('.t')!.textContent = tr(p.title); b.querySelector('.y')!.textContent = tr(p.why); b.querySelector('.warn')!.textContent = p.warn ? tr(p.warn) : ''; this.gains(); const go = b.querySelector<HTMLElement>('.go')!; go.firstElementChild!.textContent = tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more); });
+    live.do(() => { b.querySelector('.t')!.textContent = tr(p.title); b.querySelector('.y')!.textContent = tr(p.why); this.gains(); const go = b.querySelector<HTMLElement>('.go')!; go.firstElementChild!.textContent = this.again(); });
   }
-  private gains(): void { for (const p of this.plans) { const e = this.papers.get(p.id)?.querySelector('.e'); if (e) { const n = p.note?.(); e.replaceChildren(...(p.mark ? [h('i', { html: p.mark() })] : []), tr(p.gain()), ...(n ? [h('small', null, tr(n))] : [])); } } }
+  private again(): string { const m = this.g.input.mode; return tr(m === 'keys' ? P.moreKeys : m === 'mouse' ? P.moreClick : P.more); }
+  /** A small paper while the mouse is on something that explains nothing by itself. */
+  private hint(e: HTMLElement, what: () => [string, string] | null): void {
+    e.addEventListener('pointerenter', (ev) => { const x = ev.pointerType === 'mouse' ? what() : null; if (!x) return; this.tip.replaceChildren(h('b', null, x[0]), h('span', null, x[1])); this.tip.classList.remove('off'); skin(this.tip, (w, hh) => sheet(w, hh, 23, { torn: 'b', fill: '#fff6e4', ink: 5, amp: 7 })); this.tip.animate([{ transform: 'translateY(-14px) rotate(-1.4deg)' }, { transform: 'none' }], { duration: 160, easing: 'cubic-bezier(.2,1.6,.4,1)' }); });
+    e.addEventListener('pointerleave', () => this.tip.classList.add('off'));
+  }
+  private gains(): void { for (const p of this.plans) { const e = this.papers.get(p.id)?.querySelector('.e'); if (e) { const n = p.note?.(); e.replaceChildren(...(p.mark ? [h('i', { html: p.mark() })] : []), tr(p.gain()), ...(n ? [h('small', null, n)] : [])); } const w = this.papers.get(p.id)?.querySelector('.warn'); if (w) { w.textContent = p.warn?.() ?? ''; w.previousElementSibling!.classList.toggle('off', !!p.instead && !!w.textContent); } } }
   private tap(p: Plan, now: number): void { if (this.chosen) return; if (this.armed !== p.id) { this.arm(p.id); this.at = now; return; } if (now - this.at < NERVOUS && !this.g.ui.fast) { this.at = now; return; } this.chosen = p.id; this.g.snd.sfx('stamp'); }
   /** One paper is in your hand, the others step back. */
-  arm(id: string): void { this.armed = id; this.time = 0; if (id) this.g.snd.sfx('page'); for (const [k, b] of this.papers) { const on = k === id; b.classList.toggle('armed', on); b.classList.toggle('dim', !!id && !on); b.toggleAttribute('data-go', !id || on); if (!id || on) b.dataset.go = k; if (on) { const s = b.querySelector<HTMLElement>('.go span')!; s.textContent = tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more); skin(b.querySelector<HTMLElement>('.go')!, (w, hh) => GO(w, hh)); } } }
+  arm(id: string): void { this.armed = id; this.time = 0; if (id) this.g.snd.sfx('page'); for (const [k, b] of this.papers) { const on = k === id; b.classList.toggle('armed', on); b.classList.toggle('dim', !!id && !on); b.toggleAttribute('data-go', !id || on); if (!id || on) b.dataset.go = k; if (on) { const s = b.querySelector<HTMLElement>('.go span')!; s.textContent = this.again(); skin(b.querySelector<HTMLElement>('.go')!, (w, hh) => GO(w, hh)); } } }
   get holding(): boolean { return !!this.armed; }
   step(dt: number): void {
-    if (this.armed && !this.chosen && (this.time += dt) > 9) this.arm(''); if (this.held.size && !this.chosen && (this.due -= dt) <= 0) { const i = Math.min(...this.held.keys()); this.held.delete(i); this.due = 0.17; this.g.snd.sfx('bulb_on', { vol: 0.3, rate: 0.94 + 0.05 * i }); this.refresh(); }
+    if (this.armed && !this.chosen && (this.time += dt) > 9) this.arm(''); if (this.held.size && !this.chosen && (this.due -= dt) <= 0) { const i = Math.min(...this.held.keys()); this.held.delete(i); this.due = 0.17; this.g.snd.sfx('bulb_on', { vol: 0.3, rate: 0.94 + 0.05 * i }); this.refresh(); if (!this.held.size) this.string.dataset.clear = '2'; }
   }
   /** Copies lights, dust and tricks from the run. */
   refresh(quiet = false): void {
     const r = this.g.run!; this.bulbs.forEach((b, i) => { const s = this.held.has(i) ? this.held.get(i) : r.bulbs[i], was = b.dataset.k ?? '', k = s ? `${s.kind}${s.on ? 1 : 0}` : ''; if (k === was && !quiet) return; b.dataset.k = k; b.classList.toggle('on', !!s?.on); b.classList.toggle('none', !s); b.querySelector<HTMLElement>('.pic')!.style.backgroundImage = s ? wareUrl(s.kind, s.on) : ''; b.style.setProperty('--c', s ? HUE[s.kind] : '#000'); if (!quiet && s?.on) b.animate([{ transform: 'rotate(-26deg) scale(1.5)' }, { transform: 'rotate(18deg) scale(1.12)' }, { transform: 'rotate(-8deg)' }, { transform: 'none' }], { duration: 700, easing: 'ease-out' }); });
     const n = this.dust.lastElementChild!; if (n.textContent !== String(r.dust)) { n.textContent = String(r.dust); if (!quiet) this.dust.animate([{ transform: 'scale(1.35) rotate(-6deg)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,1.7,.4,1)' }); } const had = this.pockets.childElementCount ? this.pockets.querySelectorAll('.has').length : -1;
-    this.pockets.replaceChildren(...Array.from({ length: MAX_TRICKS }, (_, i) => { const t = r.tricks[i]; return h(`i${t ? '.has' : ''}`, null, t ? h('i.pic', { style: { backgroundImage: wareUrl(t) } }) : null, h('i.rim', { html: svg(90, 100, pocket(i, !!t)) })); })); if (!quiet && had >= 0 && r.tricks.length > had) this.pockets.children[r.tricks.length - 1]?.animate([{ transform: 'scale(1.7) rotate(18deg)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,1.7,.4,1)' }); this.gains();
+    this.pockets.replaceChildren(...Array.from({ length: MAX_TRICKS }, (_, i) => { const t = r.tricks[i]; return h(`i${t ? '.has' : ''}`, null, t ? h('i.pic', { style: { backgroundImage: wareUrl(t) } }) : null, h('i.rim', { html: svg(90, 100, pocket(i, !!t)) })); })); [...this.pockets.children].forEach((e, i) => { const t = r.tricks[i]; if (t) this.hint(e as HTMLElement, () => [tr(items.tricks[t].name), trickText(this.g, t)]); }); if (!quiet && had >= 0 && r.tricks.length > had) this.pockets.children[r.tricks.length - 1]?.animate([{ transform: 'scale(1.7) rotate(18deg)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,1.7,.4,1)' }); this.gains();
   }
   /** Where a bought thing lands. */
   target(kind: 'bulb' | 'trick', i: number): HTMLElement { return kind === 'bulb' ? this.bulbs[i] : (this.pockets.children[i] as HTMLElement); }

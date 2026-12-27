@@ -18,10 +18,12 @@ const HUM: Record<string, string> = { happy: 'happy', sly: 'sly', wide: 'gasp', 
 /** The hum she makes with a line. She cannot speak, so this is her voice. A line with a ~ is sung. */
 export function humFor(g: Game, p?: Pose, loud = 1, say?: T): void { const L = g.world.lumi; const m = say && TILDE.test(g.tr(say)) ? 'coo' : p?.mouth === 'laugh' ? 'giggle' : p?.mouth === 'grin' && p.eyes !== 'sly' ? 'proud' : HUM[p?.eyes ?? L.lastPose.eyes ?? 'calm'] ?? 'happy'; g.snd.hum(m, { vol: loud }); }
 
+/** Your lamp hangs up on the left, the window is behind her. */
+const LOOK = { you: { x: 0, y: 0.12 }, lamp: { x: -0.8, y: -0.85 }, window: { x: 0.95, y: -0.45 }, table: { x: 0, y: 0.95 } };
 /** Poses that move her in or out of the room also move the darkness. */
 export async function pose(g: Game, p: Pose, ms = 0): Promise<void> {
   const w = g.world, L = w.lumi, before = L.body; if (p.body === 'turn' && !w.count && !w.candle && g.run?.night === 7 && !g.run.endless && !w.moon) { w.moon = 1; g.snd.sfx('rise', { vol: 0.35 }); } if (p.body === 'gone' && before !== 'gone' && w.moon && g.finale !== 'stairs') { w.fly = 0; p = { ...p, wings: 'flap' }; } if (p.body === 'gone' && before !== 'gone') cutin(g, null); if (p.body) { w.outside = p.body === 'gone'; w.peek = p.body === 'gone' && !!p.eyes && p.eyes !== 'closed'; if (w.black) void lift(g); }
-  L.pose(p); if (p.body === 'gone' && (w.peek || w.fly >= 0)) L.show = 1; if (p.mouth === 'wobble' && g.run?.night === 3 && !g.run.endless && !g.run.mouth3) L.smear = 0.85; if (p.body === 'sit' && before === 'gone') { L.snapIn(); g.snd.sfx('wing_flap', { vol: 0.7 }); } if (p.wings === 'flap' || p.wings === 'open') g.snd.sfx(p.wings === 'flap' ? 'wing_flap' : 'wing_open', { vol: 0.45 }); else if (p.wings === 'fold') g.snd.sfx('wing_fold', { vol: 0.4 }); if (p.ant === 'twitch') g.snd.sfx('ant_twitch', { vol: 0.5 });
+  if (p.look) L.gaze = LOOK[p.look]; else if (p.eyes) L.gaze = null; L.pose(p); if (p.body === 'gone' && (w.peek || w.fly >= 0)) L.show = 1; if (p.mouth === 'wobble' && g.run?.night === 3 && !g.run.endless && !g.run.mouth3) L.smear = 0.85; if (p.body === 'sit' && before === 'gone') { L.snapIn(); g.snd.sfx('wing_flap', { vol: 0.7 }); } if (p.wings === 'flap' || p.wings === 'open') g.snd.sfx(p.wings === 'flap' ? 'wing_flap' : 'wing_open', { vol: 0.45 }); else if (p.wings === 'fold') g.snd.sfx('wing_fold', { vol: 0.4 }); if (p.ant === 'twitch') g.snd.sfx('ant_twitch', { vol: 0.5 });
   if (ms) await g.wait(ms);
 }
 export async function lift(g: Game, ms = 900): Promise<void> { const w = g.world; if (!w.black) return; w.black = false; const from = g.gfx.post.fade; await g.dir.tween(ms, (k) => { g.gfx.post.fade = from * (1 - k); }, inOutQuad); }
@@ -55,6 +57,9 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'far': w.look(0, 0, 1); await g.wait(260); return;
     case 'black': await toBlack(g, 420); if (w.fly >= 0) { w.fly = -1; w.lumi.show = 0; } return;
     case 'light': if (g.run?.night === 5 && !g.run.endless && !w.showBulbs) { s.sfx('match'); s.ambience('candle'); w.candle = 1; } await lift(g); return;
+    case 'umbrella': if (!w.things.delete('umbrella')) w.things.add('umbrella'); await g.wait(200); return;
+    case 'stripe': w.stripe = 1; await g.wait(700); return;
+    case 'rosy': w.rosy = 1; await g.wait(900); void g.wait(2600).then(() => { w.rosy = 0; }); return;
     case 'dawn': w.dawn = 1; if (g.run?.night !== 3) s.ambience('dawn'); await g.wait(500); return;
     case 'shake': w.shake(1); return;
     case 'pat': case 'pat-lamp': { // The hand comes from her: her arms leave the table for it.
@@ -85,7 +90,7 @@ export async function play(g: Game, beats: readonly Beat[] | null | undefined, o
       ui.hush('tell', 'paper'); if (b.id === 'name' && o.name) { const n = await o.name(); if (g.run) g.run.words.name = n; g.data.name = n; g.store(); continue; }
       ui.fast = g.input.held.has('skip'); const k = await ui.choose(b.ask.map((c) => ({ t: c.t }))); const c = b.ask[k]; ui.hush(); if (g.run && b.id) g.run.words[b.id] = String(k); if (c.do) { const e = effects(g, c.do); if (e) return e; } const e = await play(g, c.then, o); if (e) return e;
     }
-    else if ('pose' in b) await pose(g, b.pose, b.ms);
+    else if ('pose' in b) { if (b.pose.body && b.pose.body !== w.lumi.body) ui.hush('speech'); /* a bubble must not hang where her mouth was */ await pose(g, b.pose, b.ms); }
     else if ('fx' in b) await fx(g, b.fx, o);
     else if ('wait' in b) { if (b.wait >= 900) ui.hush(); await g.wait(b.wait); }
     else if ('show' in b) cutin(g, b.show);

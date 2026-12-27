@@ -3,6 +3,8 @@ import { tr } from '../engine/i18n.ts';
 import type { CutName } from '../content/types.ts';
 import { t } from '../content/t.ts';
 import { kiss } from '../art/cards.ts';
+import { LIP, lips, smudge } from '../art/face.ts';
+import type { P3 } from '../art/brush.ts';
 import type { Game } from '../game.ts';
 import { paperShape } from './ink.ts';
 
@@ -11,7 +13,7 @@ interface Place { x: number; y: number; w: number; r: number; sfx: string; /** D
 const PLACE: Record<CutName, Place> = {
   id: { x: 70, y: 120, w: 660, r: -4, sfx: 'page', make: card }, tin: { x: 130, y: 330, w: 460, r: -5, sfx: 'tap' },
   hand: { x: 610, y: 70, w: 700, r: 0, sfx: 'door' }, report: { x: 1290, y: 110, w: 580, r: 3, sfx: 'page' }, guide: { x: 1320, y: 70, w: 520, r: 3, sfx: 'page', make: page },
-  bike: { x: 1400, y: 560, w: 330, r: 5, sfx: 'tap' }, leaf: { x: 770, y: 500, w: 380, r: -6, sfx: 'tap' }, toast: { x: 140, y: 470, w: 400, r: -3, sfx: 'tap' }, spoon: { x: 90, y: 120, w: 540, r: -3, sfx: 'tap' }, fridge: { x: 610, y: 70, w: 700, r: 0, sfx: 'fridge' },
+  bike: { x: 1400, y: 560, w: 330, r: 5, sfx: 'tap' }, leaf: { x: 770, y: 500, w: 380, r: -6, sfx: 'tap' }, toast: { x: 140, y: 470, w: 400, r: -3, sfx: 'tap' }, spoon: { x: 90, y: 120, w: 540, r: -3, sfx: 'tap', make: mirror }, fridge: { x: 610, y: 70, w: 700, r: 0, sfx: 'fridge' },
 };
 const TXT = {
   name: t('Name', 'Nombre'), age: t('Age', 'Edad'), eyes: t('Eyes', 'Ojos'), eyes2: t('2, and 4 on the wings', '2, y 4 en las alas'), home: t('Address', 'Domicilio'), home2: t('nearest light', 'la luz más cercana'), sign: t('Signature', 'Firma'),
@@ -24,6 +26,12 @@ export function card(_g: Game, img: HTMLElement): HTMLElement {
 }
 /** The page that is missing from your moth guide. Printed text, so it is polite and wrong. */
 function page(_g: Game, img: HTMLElement): HTMLElement { return h('div.ci-page', null, img, h('div.ci-print', null, h('b', null, tr(TXT.luna)), h('i', null, TXT.latin), h('p', null, tr(TXT.text)))); }
+
+/** The spoon. Whatever mouth she wears, the player's drawing included, she has it in there too. */
+function mirror(g: Game, img: HTMLElement): HTMLElement {
+  const el = h('canvas.ci-lips') as HTMLCanvasElement, c = el.getContext('2d')!, d = g.world.lumi.drawn; el.width = el.height = 1080; c.translate(552, 658); c.scale(0.66, 0.66);
+  if (d?.length) d.forEach((q, i) => smudge(c, q.map(([x, y, w]) => [x - 566, y - 456, w * 1.15] as P3), LIP, i + 1, '#e7e1d9')); else lips(c, 'smile', 0, 0); return h('div.ci-spoon', null, img, el);
+}
 
 let shown: HTMLElement | null = null;
 export function cutin(g: Game, name: CutName | null): void {

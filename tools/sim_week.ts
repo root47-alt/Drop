@@ -6,7 +6,7 @@ import { Rng } from '../src/game/rng.ts';
 import { playHand, type Bot } from './bots.ts';
 
 const N = Number(process.argv[2] ?? 800), again = process.argv[3] === 'again'; const pct = (a: number, b: number) => `${b ? Math.round((100 * a) / b) : 0}%`.padStart(5);
-for (const bot of ['blind', 'casual', 'reason', 'notes', 'logic'] as Bot[]) {
+for (const bot of ['blind', 'casual', 'reason', 'notes', 'greedy'] as Bot[]) {
   const T = R.WEEK.map(() => ({ start: 0, tries: 0, dark: 0, hands: 0, won: 0, lost: 0, fed: 0, dust: 0, tricks: 0, used: 0, dbl: 0, dblWon: 0 })); let clean = 0, darks = 0; const ends: Record<string, number> = {};
   for (let i = 0; i < N; i++) {
     const rng = new Rng(i * 7919 + 5), run = R.newRun(i + 1, again); let died = 0, over = false; run.why = 'sleep';
@@ -15,11 +15,11 @@ for (const bot of ['blind', 'casual', 'reason', 'notes', 'logic'] as Bot[]) {
       for (let attempt = 0; attempt < 12; attempt++) {
         if (attempt) { Object.assign(run, JSON.parse(keep)); run.retry = 1; run.seed++; run.rng[0] ^= attempt * 977; }
         if (n >= 3) run.rules = [rng.pick(R.offerRules(run))]; R.startNight(run); t.tries++; if (!attempt) { t.start += R.lights(run); t.dust += run.dust; t.tricks += run.tricks.length; }
-        let b = newBelief(run.acting.length), dead = false, first = true;
+        let b = newBelief(run.acting.length), dead = false, first = true, paid = false;
         for (run.hand = 0; run.hand < R.handsIn(run); run.hand++) {
           const old = run.acting; const dbl = R.doubleOffered(run) && (bot === 'blind' ? rng.chance(0.3) : bot === 'casual' ? rng.chance(0.4) && R.lights(run) > 4 : R.lights(run) > R.planOf(run).base + 2); const h = R.prepareHand(run, dbl); const c = h.cfg;
-          b = first || c.hidden.length || h.burning.length || !h.change ? newBelief(c.acting.length, c.hidden) : rehearsed(revealed(old), h.change, c.acting.length); first = false;
-          const p = playHand(bot, c, b, run.reader, R.lights(run), rng, run.tricks, h.plan.special === 'candle'); run.reader = p.reader; run.dust += Math.min(1, p.called) + p.bows; for (let k = 0; k < p.fed; k++) R.putOut(run, R.nextOut(run, 1)[0]); t.fed += p.fed; run.tricks = run.tricks.filter((x) => !p.used.includes(x)); t.used += p.used.length;
+          b = first || c.hidden.length || h.burning.length || !h.change ? newBelief(c.acting.length, c.hidden, c.honest) : rehearsed(revealed(old), h.change, c.acting.length); first = false;
+          const p = playHand(bot, c, b, run.reader, R.lights(run), rng, run.tricks, h.plan.special === 'candle'); run.reader = p.reader; { const m = paid || c.mouth !== 'act' ? 0 : Math.min(1, p.mouth); if (m) paid = true; run.dust += p.called + m + 2 * p.bows; } for (let k = 0; k < p.fed; k++) R.putOut(run, R.nextOut(run, 1)[0]); t.fed += p.fed; run.tricks = run.tricks.filter((x) => !p.used.includes(x)); t.used += p.used.length;
           const o = R.settleHand(run, p.s, h.burning, p.wool); t.hands++; if (o.won) t.won++; if (dbl) { t.dbl++; if (o.won) t.dblWon++; } t.lost += o.out.length; if (o.dark) { dead = true; break; }
           for (let k = 0; k < o.rewards; k++) R.reward(run, bot === 'blind' ? rng.pick(['truth', 'dare', 'dust']) : run.wings > 2 && run.dust < 2 ? 'dust' : rng.chance(0.5) ? 'truth' : 'dare');
           R.apply(run, { att: rng.pick([1, 0, 0, -1]) }); // story choices

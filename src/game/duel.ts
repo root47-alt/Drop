@@ -1,5 +1,5 @@
 import { Rng, type RngState } from './rng.ts';
-import { honestVoices, rollVoices, speakers, type Part, type TalkCfg, type Voice } from './talk.ts';
+import { LIVE, honestVoices, rollVoices, speakers, type Part, type TalkCfg, type Voice } from './talk.ts';
 import { choose, learn, type Cue, type Reading, type ReaderState } from './reader.ts';
 
 export type Side = 'you' | 'lumi';
@@ -25,7 +25,7 @@ export interface HandCfg extends TalkCfg {
   soft: boolean;
 }
 export const defaultHand: HandCfg = {
-  pairs: 5, odd: { you: 0, lumi: 1 }, first: 'you', mouth: 'act', acting: [], voices: 2, hidden: [], always: [], quiet: 0, bow: false, lucky: false, readSkill: 1, baseStake: 1, double: false, soft: false,
+  pairs: 5, odd: { you: 0, lumi: 1 }, first: 'you', mouth: 'act', acting: [], voices: 2, hidden: [], always: [], honest: [], quiet: 0, bow: false, lucky: false, readSkill: 1, baseStake: 1, double: false, soft: false,
 };
 
 /** One risky draw of yours, kept for the notes, the lie replay and the paper after the hand. */
@@ -46,6 +46,8 @@ export interface HandState {
   /** Times it has reached hers after the deal. */
   gave: number;
   flustered: boolean;
+  /** Living parts whose lie was found out in this hand, in that order. */
+  caught: Part[];
   pairsYou: Card[];
   pairsLumi: Card[];
   evidence: Evidence[];
@@ -53,6 +55,8 @@ export interface HandState {
 }
 
 const hasOdd = (h: readonly Card[]) => h.some((c) => c.sym === 'blackout');
+/** Who goes into the next hand still lying: whoever was found out has nothing to hide any more. */
+export const liars = (s: Pick<HandState, 'cfg' | 'caught'>): Part[] => s.cfg.acting.filter((p) => !s.caught.includes(p));
 export const isRisky = (s: HandState): boolean => hasOdd(s.turn === 'you' ? s.lumi : s.you);
 /** Lights she puts out if you lose now. */
 export const stake = (s: HandState): number => s.cfg.baseStake + (s.cfg.double ? 1 : 0) + Math.max(0, s.came - 1 - (s.cfg.soft ? 1 : 0));
@@ -64,7 +68,7 @@ export function deal(cfg: HandCfg, seed: number | RngState): HandState {
   if (cfg.odd.you) you.push(mk('blackout')); if (cfg.odd.lumi) lumi.push(mk('blackout'));
   rng.shuffle(you); rng.shuffle(lumi);
   return startTurn({
-    rng: rng.s, cfg, you, lumi, turn: cfg.first, voices: null, spoke: [], fed: false, came: cfg.odd.you, gave: 0, flustered: false, pairsYou: [], pairsLumi: [], evidence: [], over: null,
+    rng: rng.s, cfg, you, lumi, turn: cfg.first, voices: null, spoke: [], fed: false, came: cfg.odd.you, gave: 0, flustered: false, caught: [], pairsYou: [], pairsLumi: [], evidence: [], over: null,
   });
 }
 
@@ -74,8 +78,17 @@ const asTalk = (c: Card) => ({ id: c.id, blackout: c.sym === 'blackout' });
 export function startTurn(s: HandState): HandState {
   if (s.over || s.turn !== 'you' || !isRisky(s)) return { ...s, voices: null, fed: false };
   const rng = new Rng(s.rng); const who = speakers(s.cfg, s.spoke, s.lumi.length, rng); const voices = rollVoices(s.lumi.map(asTalk), s.cfg, who, s.flustered, rng);
-  const tie = s.cfg.bow && s.lumi.length > 1 ? rng.int(s.lumi.length) : -1;
-  return { ...s, lumi: s.lumi.map((c, i) => ({ ...c, bow: i === tie })), voices, spoke: who, fed: false, flustered: false, rng: rng.s };
+  // The bow goes on a card that some part of her body wants, so it is worth a thought every time.
+  const want = [...new Set(voices.filter((v) => v.part !== 'mouth' && v.card !== null).map((v) => v.card!))], bow = s.cfg.bow && s.lumi.length > 1 ? rng.pick(want.length ? want : s.lumi.map((c) => c.id)) : -1;
+  return { ...s, lumi: s.lumi.map((c) => ({ ...c, bow: c.id === bow })), voices, spoke: who, fed: false, flustered: false, rng: rng.s };
+}
+
+/** Parts that could take over a lie now. */
+export const spare = (s: Pick<HandState, 'cfg' | 'caught'>): Part[] => LIVE.filter((p) => !s.caught.includes(p) && !s.cfg.hidden.includes(p) && !s.cfg.honest.includes(p));
+/** A lie that was found out is no use any more: that part is honest for the rest of the hand, and exactly one of the parts you have not caught yet acts instead. */
+function moveLie(s: HandState, found: readonly Part[]): HandState {
+  const x = { ...s, caught: [...s.caught, ...found] }, left = spare(x), still = s.cfg.acting.filter((p) => left.includes(p)), rng = new Rng(s.rng); const next = still.length ? [rng.pick(still)] : left.length ? [rng.pick(left)] : [];
+  return { ...x, cfg: { ...s.cfg, acting: next }, rng: rng.s };
 }
 
 export const canFeed = (s: HandState, lit: number): boolean => !s.over && s.turn === 'you' && !!s.voices && !s.fed && lit >= 2;
@@ -105,11 +118,13 @@ export function take(s: HandState, id: number): Took {
   const risky = isRisky(s); const { s: n, card, pair } = move(s, 'lumi', id); const blackout = card.sym === 'blackout'; const bow = !!s.lumi.find((c) => c.id === id)?.bow; let next = n; let called: Part[] = [];
   if (risky && s.voices) {
     const good = s.cfg.lucky ? blackout : !blackout;
-    called = good && !s.fed ? s.voices.filter((v) => v.card === id && !v.real).map((v) => v.part) : [];
+    called = good && !s.fed ? s.voices.filter((v) => v.card === id && !v.real && !(v.part === 'mouth' && s.cfg.mouth === 'paint')).map((v) => v.part) : []; // A painted mouth knows nothing: that is no lie.
     next = { ...next, flustered: called.length > 0, evidence: [...s.evidence, { voices: s.voices, took: id, blackout, k: s.lumi.length, fed: s.fed, cards: s.lumi.map((c) => c.id), oddId: s.lumi.find((c) => c.sym === 'blackout')!.id }] };
   }
   if (blackout && !pair) next = { ...next, came: s.came + 1 };
   next = settle({ ...next, turn: 'lumi', voices: null, fed: false });
+  // With the last pair on the table there is nothing left to lie about: the lie stays where it was found.
+  const found = called.filter((p) => p !== 'mouth'); if (found.length) next = next.over ? { ...next, caught: [...next.caught, ...found] } : moveLie(next, found);
   return { state: next, card, pair, blackout, called, bow: bow && !blackout };
 }
 
@@ -124,11 +139,14 @@ export function trusting(s: HandState, asked: number, saidItIsTheBlackout: boole
   const rng = new Rng(s.rng); const rest = s.you.filter((c) => c.id !== asked); const id = saidItIsTheBlackout && rest.length ? rng.pick(rest).id : asked; return { state: { ...s, rng: rng.s }, id };
 }
 
+/** She shuffles before you draw, so the Blackout has to be found again every time. Only with her mouth on: the Lumi without it does not move the cards. */
+export const shuffles = (s: HandState): boolean => !s.over && s.turn === 'you' && s.cfg.mouth !== 'none' && isRisky(s);
+export function mixed(s: HandState): HandState { const rng = new Rng(s.rng); return { ...s, lumi: rng.shuffle([...s.lumi]), rng: rng.s }; }
 /** Lumi takes a card from you. Pass the cues she saw so that she can learn from the result. */
 export function give(s: HandState, id: number, reader: ReaderState, cues: readonly Cue[] = []): Took & { reader: ReaderState } {
   if (s.over) throw new Error('hand is over'); if (s.turn !== 'lumi') throw new Error('not her turn');
   const risky = isRisky(s); const odd = cues.findIndex((c) => s.you.find((y) => y.id === c.id)?.sym === 'blackout'); const { s: n, card, pair } = move(s, 'you', id); const blackout = card.sym === 'blackout';
-  let next: HandState = blackout && !pair ? { ...n, gave: s.gave + 1 } : n; next = settle({ ...next, turn: 'you' }); if (!next.over) next = startTurn(next);
+  let next: HandState = blackout && !pair ? { ...n, gave: s.gave + 1 } : n; next = settle({ ...next, turn: 'you' }); if (!next.over) next = startTurn(shuffles(next) ? mixed(next) : next);
   // After every hand all cards are turned over, so she may learn from each time she had to read you.
   return { state: next, card, pair, blackout, called: [], bow: false, reader: risky && cues.length > 1 ? learn(reader, cues, odd) : reader };
 }

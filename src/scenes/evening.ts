@@ -13,7 +13,7 @@ import { lift, play, toBlack } from './play.ts';
 import { Chat } from './phone/chat.ts';
 import { Desk } from './phone/desk.ts';
 import { Glows, NoLights } from './phone/feeds.ts';
-import { GAIN, Plans, box, type Plan } from './phone/plans.ts';
+import { GAIN, Plans, box, moreActs, type Plan } from './phone/plans.ts';
 import { Phone, ready } from './phone/shell.ts';
 import { away, bus, stairs } from './phone/props.ts';
 import { Shop } from './phone/shop.ts';
@@ -40,7 +40,7 @@ function poster(g: Game, level: number): HTMLCanvasElement | null {
   const pinks = [[168, 30, 86], [214, 78, 134], [234, 122, 168], [250, 170, 201]]; for (let i = 0; i < q.length; i += 4) { const l = q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11, p = pinks[l < 38 ? 0 : l < 96 ? 1 : l < 158 ? 2 : 3]; q[i] = p[0]; q[i + 1] = p[1]; q[i + 2] = p[2]; } k.putImageData(d, 0, 0); return c;
 }
 /** Nobody is there. The sun has just gone behind the house across the street. */
-function room(g: Game, warm: boolean): void { const w = g.world, r = g.run!; g.ui.hush(); clear(g.ui.hud); clear(g.ui.top); w.clearCards(); w.outside = true; w.peek = false; w.candle = 0; w.noon = 0; w.dawn = 0; w.windowOpen = false; w.dusk = warm ? 1 : 0.4; w.showBulbs = 1; w.showTable = 1; w.clutter = Math.round(r.att * 0.8); w.look(0, 26, 1.07, true); w.setBulbs(r.bulbs, true); for (let i = 0; i < 60; i++) w.update(0.05); }
+function room(g: Game, warm: boolean): void { const w = g.world, r = g.run!; g.ui.hush(); clear(g.ui.hud); clear(g.ui.top); w.clearCards(); w.outside = true; w.peek = false; w.candle = 0; w.noon = 0; w.dawn = 0; w.windowOpen = false; w.dusk = warm ? 1 : 0.4; w.showBulbs = 1; w.showTable = 1; w.look(0, 26, 1.07, true); w.setBulbs(r.bulbs, true); for (let i = 0; i < 60; i++) w.update(0.05); }
 
 export async function evening(g: Game): Promise<EndingId | null> {
   const r = g.run!, w = g.world, day = Math.max(1, Math.min(6, r.night)), e = { ...evenings[day - 1], ...(r.again ? eveningsAgain[day] : undefined) };
@@ -55,7 +55,7 @@ export async function evening(g: Game): Promise<EndingId | null> {
     onNote: (t) => { feed.note(t); phone.notify(t, () => phone.open('nolights')); }, canPay: () => r.dust >= (e.unknown?.cost ?? 0), turn: (mine) => { if (g.input.mode !== 'keys' || !nav?.on || (mine ? nav.el && nav.el !== chat.log : nav.el && nav.open(nav.el))) return; nav.focus(mine ? chat.firstReply() : chat.log, true); }, onOffer: () => { r.dust -= e.unknown!.cost; end = e.unknown!.ending; g.snd.sfx('pay'); },
   });
   phone.add(chat); phone.add(new Glows(g, phone, live, e, face)); phone.add(feed); if (e.watt) phone.add(store(g, desk, phone, e.watt, () => plans));
-  const plans = new Plans(g, live, papers(g, day), () => [g.tr(P.once), g.tr(P.before)], [], filled); desk.root.append(plans.el, phone.el); live.again(); nav = drive(g, desk, phone, chat);
+  const plans = new Plans(g, live, papers(g, day, filled.filter((b) => b !== null).length), () => [g.tr(P.once), g.tr(P.before)], [], filled); desk.root.append(plans.el, phone.el); live.again(); nav = drive(g, desk, phone, chat);
   g.playMusic('phone'); g.snd.ambience('evening'); void lift(g, 500); const step = (dt: number): void => { desk.step(dt); phone.step(dt); plans.step(dt); }; g.ticks.add(step); await g.wait(260); desk.cover(); phone.enter(); plans.enter(); g.snd.sfx('page', { vol: 0.5 }); g.snd.sfx('ui_open', { delay: 120 });
   await g.dir.until(() => !!plans.chosen || !!end); nav.on = false;
 
@@ -72,12 +72,12 @@ export async function evening(g: Game): Promise<EndingId | null> {
 function finish(g: Game, desk: Desk, nav: Nav, step: (dt: number) => void, e: EndingId | null): EndingId | null { g.ticks.delete(step); nav.end(); desk.end(); g.world.dusk = 0; g.world.look(0, 0, 1, true); g.ui.hush(); return e; }
 
 /** The three papers of the week. What stands on them is what happens, also when your pockets or the sockets are full. */
-function papers(g: Game, day: number): Plan[] {
-  const r = g.run!, full = (): boolean => r.tricks.length >= MAX_TRICKS, lit = (): boolean => r.bulbs.length >= SOCKETS && r.bulbs.every((b) => b.on), /* A moon lamp takes a socket too, although it is not one of your lights. */ gain = (): T => (day === 1 || full() ? P.plusDust : P.plusTrick), mark = (): string => (day === 1 || full() ? GAIN.dust() : GAIN.trick()), note = (): T | null => (day > 1 && full() ? P.pockets : null);
+function papers(g: Game, day: number, /** Bulbs that you have put in anyway, because sockets were empty. */ spares: number): Plan[] {
+  const r = g.run!, full = (): boolean => r.tricks.length >= MAX_TRICKS, lit = (): boolean => r.bulbs.length >= SOCKETS && r.bulbs.every((b) => b.on), /* A moon lamp takes a socket too, although it is not one of your lights. */ gain = (): T => (day === 1 || full() ? P.plusDust : P.plusTrick), mark = (): string => (day === 1 || full() ? GAIN.dust() : GAIN.trick()), note = (): string | null => (day > 1 && full() ? g.tr(P.pockets) : null);
   return [
-    { id: 'write', title: P.write, gain, mark, note, why: P.writeWhy, warn: r.stayed >= 3 ? P.tired : null, draw: drawWrite(), extra: r.stayed >= 3 ? '' : grp(kiss('#ff5a92', 3), 'translate(404 226) rotate(-9) scale(.8)'), paper: { fill: '#ffd3e2', torn: 'br', amp: 11, boil: true }, at: { x: 14, y: 214, r: -1.8, w: 806, h: 288 } },
+    { id: 'write', title: P.write, gain, mark, note, why: P.writeWhy, warn: () => (r.stayed >= 3 ? g.tr(P.tired) : null), draw: drawWrite(), extra: r.stayed >= 3 ? '' : grp(kiss('#ff5a92', 3), 'translate(404 226) rotate(-9) scale(.8)'), paper: { fill: '#ffd3e2', torn: 'br', amp: 11, boil: true }, at: { x: 14, y: 214, r: -1.8, w: 806, h: 288 } },
     { id: 'visit', title: P.visit, gain, mark, note, why: P.visitWhy, draw: drawVisit(), left: true, extra: coffee(), paper: { fill: '#fff0bf', torn: 'tl', amp: 11, grid: '#e6cf8c', boil: true }, at: { x: 34, y: 484, r: 1.4, w: 812, h: 290 } },
-    { id: 'fix', title: P.fix, gain: () => (lit() ? P.plusDust : P.plusLight), mark: () => (lit() ? GAIN.dust() : GAIN.light()), note: () => (lit() ? P.string : null), why: P.fixWhy, draw: drawFix(), extra: holes(), paper: { fill: '#fff6e4', torn: 'tr', amp: 11, rule: '#b9c8e8', boil: true }, at: { x: 8, y: 764, r: -1.1, w: 806, h: 290 } },
+    { id: 'fix', title: P.fix, gain: () => (lit() ? P.plusDust : P.plusLight), mark: () => (lit() ? GAIN.dust() : GAIN.light()), note: () => (lit() ? g.tr(P.string) : spares ? g.tr(P.spares, { n: spares }) : null), why: P.fixWhy, warn: () => (lit() ? null : moreActs(g)), instead: true, draw: drawFix(), extra: holes(), paper: { fill: '#fff6e4', torn: 'tr', amp: 11, rule: '#b9c8e8', boil: true }, at: { x: 8, y: 764, r: -1.1, w: 806, h: 290 } },
   ];
 }
 /** The shop with everything that has to happen when something is sold: it flies out of the phone and into your room. */

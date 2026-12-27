@@ -1,5 +1,5 @@
 import type { BulbId, Cond, Effects, EndingId, RuleId, TrickId } from '../content/types.ts';
-import { stake, type HandCfg, type HandState, defaultHand } from './duel.ts';
+import { liars, stake, type HandCfg, type HandState, defaultHand } from './duel.ts';
 import { newReader, type ReaderState } from './reader.ts';
 import { Rng, type RngState } from './rng.ts';
 import { LIVE, actingFor, rehearse, type Change, type Part } from './talk.ts';
@@ -29,6 +29,7 @@ export interface Run {
   mouth3: Drawn | null; mouth7: Drawn | null;
   retry: number;
   /** The opening scene of tonight has been played: a retry, or a game that was closed after it, starts at the cards. */ met?: boolean;
+  /** The night on which you last took the card her painted grin wanted: it pays once a night. */ lips?: number;
   /** For the paper on night 4 and the statistics page. */
   seen: { left: number; middle: number; right: number; lifted: number; held: number; hands: number; won: number; called: number; fed: number; lost: number };
 }
@@ -40,16 +41,16 @@ export const MIN_LIGHTS = [1, 3, 4, 5, 6, 5, 6, 6];
 export const MAX_TRICKS = 3;
 
 export type Special = 'practice' | 'candle' | 'smile' | 'quiet' | 'final';
-export interface HandPlan { pairs: number; base: number; /** You are dealt the Blackout. */ you?: boolean; act?: number; special?: Special }
+export interface HandPlan { pairs: number; base: number; /** You are dealt the Blackout. */ you?: boolean; /** Exactly so many parts act, whatever the light. */ act?: number; special?: Special }
 const H = (pairs: number, base: number, x: Partial<HandPlan> = {}): HandPlan => ({ pairs, base, ...x });
 export const WEEK: HandPlan[][] = [
   [H(2, 0, { act: 0, special: 'practice' })],
   [H(3, 1, { act: 0 }), H(3, 1, { act: 0 }), H(4, 1, { act: 0 })],
-  [H(3, 1), H(3, 2), H(4, 2)],
-  [H(3, 1), H(4, 2), H(4, 2), H(5, 3)],
-  [H(3, 2, { you: true }), H(4, 2), H(4, 3, { you: true }), H(5, 3)],
-  [H(3, 0, { act: 0, special: 'candle' }), H(5, 3)],
-  [H(4, 2, { act: 3 }), H(4, 3, { special: 'smile' }), H(3, 0, { act: 0, special: 'quiet' })],
+  [H(3, 1), H(5, 1), H(5, 2)],
+  [H(5, 1), H(5, 2), H(5, 2), H(7, 2)],
+  [H(4, 2, { you: true }), H(5, 2), H(6, 2, { you: true }), H(7, 3)],
+  [H(3, 0, { act: 0, special: 'candle' }), H(6, 2, { you: true }), H(7, 3)],
+  [H(5, 2, { act: 3 }), H(5, 3, { special: 'smile' }), H(3, 0, { act: 0, special: 'quiet' })],
   [H(7, 1, { act: 0, special: 'final' })],
 ];
 
@@ -95,7 +96,7 @@ export const doubleOffered = (r: Run): boolean => { const p = planOf(r); return 
 function endlessPlan(r: Run, hand: number): HandPlan { const n = r.night; return H(r.rules.includes('long') ? 7 : hand === 0 ? 4 : 5, CLIMB.base + Math.floor((n - 1) / CLIMB.every) + hand, { you: hand === 0 && n % 3 === 0 }); }
 /** How Insomnia gets harder: what a hand costs, and what Watt charges at that hour. */
 export const CLIMB = { base: 2, every: 2, price: 2 };
-export const costOf = (r: Run, w: Ware): number => w.cost + (r.endless ? Math.floor((r.night - 1) / CLIMB.price) : 0);
+export const costOf = (r: Run, w: Ware): number => w.cost + (w.kind === 'bulb' ? Math.max(0, lights(r) - 4) : 0) + (r.endless ? Math.floor((r.night - 1) / CLIMB.price) : 0);
 
 /** Screws in warm bulbs until night `n` can begin. The evening does it for the coming night before you choose anything: every bulb you add there is then a real gain. */
 export function topUp(r: Run, n = r.night): number { let added = 0; if (!r.endless) while (lights(r) < Math.min(SOCKETS, MIN_LIGHTS[n] + (n === r.night ? r.retry : 0))) { if (!addBulb(r)) break; added++; } return added; }
@@ -133,7 +134,7 @@ export function prepareHand(r: Run, double: boolean): Ready {
     ...defaultHand, pairs: plan.pairs, odd: r.rules.includes('two') ? { you: 1, lumi: 1 } : plan.you ? { you: 1, lumi: 0 } : { you: 0, lumi: 1 },
     // Who begins depends on the number of pairs, so that every hand comes down to two last cards.
     first: practice || (plan.pairs % 2 === 1) === !plan.you ? 'you' : 'lumi',
-    mouth: none ? 'none' : late ? 'paint' : 'act', acting: [...r.acting], voices: practice || plan.special === 'quiet' ? 3 : r.rules.includes('open') ? 3 : 2, hidden, always: [], quiet: r.rules.includes('shy') ? 0.35 : 0,
+    mouth: none ? 'none' : late ? 'paint' : 'act', acting: [...r.acting], voices: practice || plan.special === 'quiet' ? 3 : r.rules.includes('open') ? 3 : 2, hidden, always: [], honest: calm, quiet: r.rules.includes('shy') ? 0.35 : 0,
     bow: r.rules.includes('bow'), lucky: r.rules.includes('lucky'), readSkill: r.rules.includes('mask') ? 0 : r.night >= 4 || r.endless ? 1.4 : 1, baseStake: baseOf(r), double, soft: false,
   };
   return { cfg, plan, change, burning: plan.special ? [] : r.bulbs.map((b, i) => (b.on && TINT_OF[b.kind] ? i : -1)).filter((i) => i >= 0) };
@@ -144,14 +145,16 @@ export const price = (s: HandState): number => (s.cfg.baseStake === 0 ? 0 : stak
 export interface Outcome { won: boolean; nobody: boolean; dust: number; out: number[]; burnt: number[]; saved: boolean; dark: boolean; rewards: number }
 /** Books the result of a finished hand: lights out, dust in, coloured bulbs burnt. */
 export function settleHand(r: Run, s: HandState, burning: number[], wool = false): Outcome {
-  const w = s.over!.winner, won = w === 'you', nobody = w === 'nobody'; r.seen.hands++; if (won) r.seen.won++;
+  const w = s.over!.winner, won = w === 'you', nobody = w === 'nobody'; r.acting = liars(s); /* she goes on from where the hand ended, caught parts and sugar included */ r.seen.hands++; if (won) r.seen.won++;
   const o: Outcome = { won, nobody, dust: 0, out: [], burnt: burning.filter((i) => r.bulbs[i]?.on), saved: false, dark: false, rewards: 0 };
-  if (won && s.cfg.baseStake > 0) { o.dust = (glare(r) >= 6 ? 1 : 0) + r.bulbs.filter((b) => b.on && b.kind === 'gold').length + (r.rules.includes('hot') ? 2 : 0); r.dust += o.dust; o.rewards = s.cfg.double ? 2 : 1; }
+  if (won && s.cfg.baseStake > 0) { o.dust = (glare(r) >= 6 ? 1 : 0) + r.bulbs.filter((b) => b.on && b.kind === 'gold').length + (r.rules.includes('hot') ? 2 : 0); r.dust += o.dust; o.rewards = prizes(r, s.cfg.double); }
   o.burnt.forEach((i) => putOut(r, i));
   if (!won && !nobody) { const l = loseLights(r, wool ? 0 : price(s)); o.out = l.out; o.saved = l.saved; }
   if (lights(r) === 0 && !o.saved) { if (hasMoon(r)) { loseLights(r, 0); o.saved = true; } else o.dark = true; }
   return o;
 }
+/** Prizes for a won hand. The dearest hands of a night pay one more. */
+export const prizes = (r: Run, double: boolean): number => (double ? 2 : 1) + (planOf(r).base >= 3 && !r.endless ? 1 : 0);
 export type RewardKind = 'truth' | 'dare' | 'dust';
 export const ALL_TRICKS: TrickId[] = ['flashlight', 'photo', 'sugar', 'takeback', 'sweater', 'letter'];
 export function giveTrick(r: Run, id: TrickId | 'any'): TrickId | null {

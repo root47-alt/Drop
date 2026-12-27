@@ -22,7 +22,7 @@ export const doodlePic = (k: Doodle, size: number, c = INK, w = 5, seed = 1, cls
 
 /** The words that carry the rules stand out: REAL is green, ACTING is red, the Blackout is black. */
 export function keyed(text: string): HTMLElement {
-  const e = h('span'); for (const w of text.split(/(\p{Lu}{3,})/u)) { if (!w) continue; const k = /^(REAL)$/.test(w) ? 'real' : /^ACT/.test(w) ? 'acting' : /^\p{Lu}{3,}$/u.test(w) ? 'odd' : ''; e.append(k ? h(`b.key.${k}`, null, w) : w); } return e;
+  const e = h('span'); for (const w of text.split(/((?:\p{Lu}{2,} )*\p{Lu}{3,}(?: \p{Lu}{2,})*)/u)) { if (!w) continue; const k = /^(REAL)$/.test(w) ? 'real' : /^ACT/.test(w) ? 'acting' : /^[\p{Lu} ]{3,}$/u.test(w) ? 'odd' : ''; e.append(k ? h(`b.key.${k}`, null, w) : w); } return e;
 }
 /** A photo on its own sheet of paper, with a line of handwriting below. `body` is a canvas or a picture. */
 export function print(body: HTMLElement, w: number, hh: number, o: { seed?: number; cap?: string; pad?: number; foot?: number; cls?: string; fill?: string } = {}): HTMLElement {

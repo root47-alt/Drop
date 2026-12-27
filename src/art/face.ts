@@ -42,8 +42,7 @@ export interface FaceLook {
   /** Only the eyes shine, for the dark. 0..1 */
   glow: number;
   /** Changes a few times a second so that the lines breathe. */
-  seed: number;
-}
+  seed: number; /** 0 to 1: with both eyes closed, one of them looks anyway. */ peek?: number }
 /** Middles of the eyes in the master drawing. The head is tilted a little, so the two are not twins. */
 export const EYE_AT = [{ x: 492, y: 385 }, { x: 631, y: 379 }] as const;
 
@@ -114,7 +113,7 @@ function cheeks(c: CanvasRenderingContext2D, f: FaceLook): void {
 }
 
 export function drawEyes(c: CanvasRenderingContext2D, f: FaceLook): void {
-  cheeks(c, f); eye(c, 0, f); eye(c, 1, f); ink(c, MOUTH_INK.nose, INK, 1);
+  cheeks(c, f); eye(c, 0, f); eye(c, 1, f.peek && f.eyes === 'closed' ? { ...f, eyes: 'calm', blink: 1 - 0.72 * f.peek } : f); ink(c, MOUTH_INK.nose, INK, 1);
   c.beginPath(); c.ellipse(618.4, 419.6, 1.2, 1.5, 0.3, 0, 7); c.fillStyle = INK; c.fill(); // the mole
 }
 
