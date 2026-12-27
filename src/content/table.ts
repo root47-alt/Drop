@@ -55,7 +55,7 @@ export const TABLE = {
   giveLamp: t('Give her this light', 'Darle esta luz'),
   giveLampWhy: t(
     'Until your next card, she cannot lie. The lamp is hers for good.',
-    'Hasta tu próxima carta, no puede mentir. La lámpara será suya para siempre.',
+    'Hasta tu próxima carta, no puede mentir. Y se queda con la lámpara.',
   ),
   /** The paper of a lamp that she has kissed (src/table/kisses.ts). */
   kissedTwice: t('With her kiss it works twice.', 'Con su beso funciona dos veces.'),

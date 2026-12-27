@@ -48,9 +48,10 @@ export class Tips {
     this.show([corner.x - WIDTH / 2, corner.y + 18], [h('b', null, g.tr(name)), h('p', null, g.tr(text))]);
   }
 
-  /** Adds a question to the paper that is open, and returns the button. */
+  /** Adds a question to the paper that is open, and returns the button. Her kiss no longer matters, and makes room for it. */
   ask(question: string, why: string, yes: () => void): HTMLElement {
     const button = h('button.tb-yes', { onclick: yes }, question);
+    this.paper!.querySelector('.kiss')?.remove();
     this.paper!.append(h('p.why', null, why), button);
     this.paper!.classList.add('asking');
     this.dress();

@@ -207,8 +207,8 @@ export const LAMPS = {
   grow: lamp({
     name: t('Grow light', 'Luz para plantas'),
     text: t(
-      'Starts with its volts. Each lie you catch: 1 more, forever.',
-      'Empieza con sus voltios. Cada mentira que pesques: 1 más, para siempre.',
+      'Each lie you catch: +1 V in every later round.',
+      'Cada mentira que pesques: +1 V en todas las rondas siguientes.',
     ),
     colour: 'violet',
     price: 5,
@@ -304,8 +304,8 @@ export const LAMPS = {
   exit: lamp({
     name: t('Exit sign', 'Letrero de salida'),
     text: t(
-      'Starts with its volts. Each time you flip the switch: 10 more, forever.',
-      'Empieza con sus voltios. Cada vez que uses el interruptor: 10 más, para siempre.',
+      'Each time you flip the switch: +10 V in every later round.',
+      'Cada vez que uses el interruptor: +10 V en todas las rondas siguientes.',
     ),
     colour: 'mint',
     price: 5,
@@ -381,8 +381,8 @@ export const LAMPS = {
   spark: lamp({
     name: t('Spark bulb', 'Foco chispa'),
     text: t(
-      'Starts with its amps. Each Blackout you take: 2 more, forever.',
-      'Empieza con sus amperios. Cada Apagón que saques: 2 más, para siempre.',
+      'Each Blackout you take: +2 A in every later round.',
+      'Cada Apagón que saques: +2 A en todas las rondas siguientes.',
     ),
     colour: 'red',
     price: 6,
@@ -393,8 +393,8 @@ export const LAMPS = {
   battery: lamp({
     name: t('Battery lamp', 'Lámpara de pilas'),
     text: t(
-      'Starts with its volts. Each round you lose: 8 more, forever.',
-      'Empieza con sus voltios. Cada ronda que pierdas: 8 más, para siempre.',
+      'Each round you lose: +8 V in every later one.',
+      'Cada ronda que pierdas: +8 V en todas las siguientes.',
     ),
     colour: 'clear',
     price: 4,
@@ -502,8 +502,8 @@ export const LAMPS = {
   snail: lamp({
     name: t('Snail lamp', 'Lámpara caracol'),
     text: t(
-      'Starts with its amps. Every night: 3 more, forever.',
-      'Empieza con sus amperios. Cada noche: 3 más, para siempre.',
+      'Every round starts with +3 A for each night you have had it.',
+      'Cada ronda empieza con +3 A por cada noche que lleva contigo.',
     ),
     colour: 'mint',
     price: 5,
@@ -592,8 +592,8 @@ export const LAMPS = {
   microphone: lamp({
     name: t('Microphone', 'Micrófono'),
     text: t(
-      'Starts with its volts. Each word that works: 15 more, forever.',
-      'Empieza con sus voltios. Cada palabra que funcione: 15 más, para siempre.',
+      'Each word that works: +15 V in every later round.',
+      'Cada palabra que funcione: +15 V en todas las rondas siguientes.',
     ),
     colour: 'red',
     price: 5,
@@ -625,8 +625,8 @@ export const LAMPS = {
   bicycle: lamp({
     name: t('Bicycle lamp', 'Luz de bicicleta'),
     text: t(
-      'Starts with its amps. Each round you have left when she flops: 2 more, forever.',
-      'Empieza con sus amperios. Cada ronda que te sobre cuando ella caiga: 2 más, para siempre.',
+      'Each round you have left when she flops: +2 A in every later one.',
+      'Cada ronda que te sobre cuando ella caiga: +2 A en todas las siguientes.',
     ),
     colour: 'mint',
     price: 5,
@@ -636,8 +636,8 @@ export const LAMPS = {
   bus: lamp({
     name: t('Bus lamp', 'Lámpara autobús'),
     text: t(
-      'Starts with its amps. Each round you do not lose: 3 more. Lose one: back to zero.',
-      'Empieza con sus amperios. Cada ronda que no pierdas: 3 más. Si pierdes una: vuelve a cero.',
+      'Each round you do not lose: +3 A in every later one. Lose one: back to zero.',
+      'Cada ronda que no pierdas: +3 A en todas las siguientes. Si pierdes una: vuelve a cero.',
     ),
     colour: 'red',
     price: 5,
@@ -653,8 +653,8 @@ export const LAMPS = {
   stars: lamp({
     name: t('Star projector', 'Proyector de estrellas'),
     text: t(
-      'Starts with its amps. Each jackpot: 3 more, forever.',
-      'Empieza con sus amperios. Cada premio mayor: 3 más, para siempre.',
+      'Each jackpot: +3 A in every later round.',
+      'Cada premio mayor: +3 A en todas las rondas siguientes.',
     ),
     colour: 'violet',
     price: 5,
@@ -665,8 +665,8 @@ export const LAMPS = {
   tophat: lamp({
     name: t('Top hat', 'Sombrero de copa'),
     text: t(
-      'Starts with its amps. Each trick you use: 3 more, forever.',
-      'Empieza con sus amperios. Cada truco que uses: 3 más, para siempre.',
+      'Each trick you use: +3 A in every later round.',
+      'Cada truco que uses: +3 A en todas las rondas siguientes.',
     ),
     colour: 'violet',
     price: 5,
