@@ -37,13 +37,25 @@ LEAD = 15.0                         # ms of silence before an attack
 MOOD_SPREAD = 3.0                   # dB between the moods of her voice
 TWIN = .90                          # two variations of an effect are the same sound above this correlation
 SECONDS = {'win': (.8, 2.5), 'lose': (.8, 2.5), 'rise': (2.5, 3.6), 'bulb_buzz': (.9, 1.6), 'draw': (.6, 1.1), 'sing': (3.2, 5.2), 'sing_dark': (4, 9), 'note': (.15, .8)}
-INTERFACE = ('ui_move', 'ui_ok', 'ui_back', 'ui_deny', 'ui_open', 'ui_type', 'card_hover', 'note', 'ant_twitch', 'tap', 'press', 'page', 'dust', 'bell')
-BIG = ('crash', 'thunder', 'win', 'lose', 'called', 'stamp', 'blackout_take', 'power_down', 'power_up', 'thud', 'flop', 'reveal', 'reward', 'trick', 'double', 'poster', 'knock', 'toast', 'plug', 'bulb_kiss', 't_photo', 'card_pair', 'window_close', 'door')  # these may hit
-SWELL = ('rise', 'wind', 'fridge', 'dust', 'heartbeat', 'blow', 'bulb_buzz', 'thunder', 'power_up', 'wing_open', 'lipstick', 'draw', 'phone_buzz', 'bulb_squeak')  # these may take their time
+INTERFACE = ('ui_move', 'ui_ok', 'ui_back', 'ui_deny', 'ui_open', 'ui_type', 'card_hover', 'note', 'ant_twitch', 'tap', 'press', 'page', 'dust', 'bell',
+             'tag', 'eyes', 'ants', 'wings', 'shuffle', 'lamp_spark', 'shop_swap', 'shop_receipt', 'shop_pocket', 'print_line')
+BIG = ('crash', 'thunder', 'win', 'lose', 'called', 'stamp', 'blackout_take', 'power_down', 'power_up', 'thud', 'flop', 'reveal', 'reward', 'trick', 'double', 'poster', 'knock', 'toast', 'plug', 'bulb_kiss', 't_photo', 'card_pair', 'window_close', 'door',
+       'clack', 'jackpot', 'face_down', 'run_lost', 'again', 'word_works')  # these may hit
+SWELL = ('rise', 'wind', 'fridge', 'dust', 'heartbeat', 'blow', 'bulb_buzz', 'thunder', 'power_up', 'wing_open', 'lipstick', 'draw', 'phone_buzz', 'bulb_squeak',
+         'pull', 'into_head', 'over', 'face_down', 'in_dark', 'run_won', 'new_lamp', 'again', 'shop_sticker', 'shop_drawer', 'shop_receipt', 't_plugs', 't_gloves', 't_box', 't_coffee')  # these may take their time
+IN_ORDER = ('note', 'lamp', 'lamp_dies', 'new_lamp', 'ha', 'into_head', 'over', 'shop_drawer')         # a scale or a row of sizes: the game picks the one it needs, so two of them may be alike
 # What the game does with the layers (levels() in src/game.ts): lamps -> gain of every stem. Buses as in src/engine/audio.ts.
 LAMPS = {0: dict(bass=1, pad=.25, hum=.8), 1: dict(bass=1, pluck=1, pad=.7, hum=.8), 3: dict(bass=1, pluck=1, keys=1, pad=.7, hum=.35), 5: dict(bass=1, pluck=1, keys=1, drums=1, pad=.7, hum=.35),
          7: dict(bass=1, pluck=1, keys=1, drums=1, bells=1, pad=.7, hum=.35), 'two cards': dict(bass=.25, pad=.3, tension=1)}
+BAND = ('bass', 'drums', 'keys', 'pluck', 'bells', 'pad')           # what plays together in a piece of the card table; `box` stands in for the band when she can hardly hold her cards
+LENGTH = {'fake': (20, 30), 'moonrise': (80, 100), 'late': (90, 130), 'waltz': (90, 130), 'glare': (90, 130)}      # seconds; every other track 30 to 80
 BUS = {k: v * v * 1.2 for k, v in dict(master=.9, music=.7, sfx=.9, voice=.9, amb=.7).items()}
+
+
+def tipsy():
+    """[{layer: gain}] for every step of her dizziness, asked from the game itself (src/table/tipsy.ts)."""
+    ask = "import('./src/table/tipsy.ts').then((m) => console.log(JSON.stringify(m.MIXES.map(m.levelsOf))))"
+    return json.loads(subprocess.run(['node', '-e', ask], cwd=ROOT, capture_output=True, text=True, check=True).stdout)
 
 
 # ------------------------------------------------------------------ ears
@@ -184,7 +196,7 @@ def brief():
     """{'sfx': {name: count}, 'hum': {...}, 'music': {track: [stems]}, 'amb': [names]} read out of docs/AUDIO.md."""
     t = BRIEF.read_text()
     part = lambda a: re.search(rf'^## {a}.*?$(.*?)(?=^## |\Z)', t, re.S | re.M)[1]
-    sfx = {n: int(c or 1) for n, c in re.findall(r'`([a-z_]+)`(?: (\d))?', part('Effects'))}
+    sfx = {n: int(c or 1) for n, c in re.findall(r'`([a-z_]+)`(?: (\d+))?', part('Effects'))}
     v = part('Her voice')
     four, rest = v.split('variations each:')[1].split('Two each:')
     two, notes = rest.split('Notes for')
@@ -261,7 +273,7 @@ def files(R, man, only):
             R.keep(f, [round(len(x) / sr, 3), round(b - a, 3), x.shape[1], round(rate)])
     R.put(not bad, 'decoding', f'{len(names)} files, {bad} with trouble')
     for n, t in man['music'].items():
-        lo, hi = {'fake': (20, 30), 'moonrise': (80, 100)}.get(n, (30, 80))
+        lo, hi = LENGTH.get(n, (30, 80))
         R.put(lo <= t['len'] <= hi, f'music {n} length', f'{t["len"]:.2f} s', f'{lo} to {hi}')
     for n, t in man['amb'].items():
         R.put(20 <= t['len'] <= 40, f'amb {n} length', f'{t["len"]:.2f} s', '20 to 40')
@@ -371,9 +383,17 @@ def seam_plot(path, title, draw):
 
 
 # ------------------------------------------------------------------ 3 level
+def placed(x, pan):
+    """A stem in one channel on its place on the stage, as loud as before (Sound.placed in src/engine/audio.ts)."""
+    if x.shape[1] == 2 or not pan:
+        return stereo(x)
+    at = (pan + 1) * np.pi / 4
+    return stereo(x) * np.sqrt(2) * np.array([np.cos(at), np.sin(at)])
+
+
 def body(man, kind, n, s):
     t = man[kind][n]
-    x = stereo(load(t['stems'][s])[0])
+    x = placed(load(t['stems'][s])[0], t.get('pan', {}).get(s, 0))
     a = int(round(t['pre'] * SR))
     return x[a:a + int(round(t['len'] * SR))].astype(np.float64)
 
@@ -399,7 +419,8 @@ def level(R, man, only, plots):
         if only and n not in only:
             continue
         stems = {s: body(man, 'music', n, s) for s in t['stems']}
-        full = sum(x for s, x in stems.items() if s != 'tension')
+        for_table = 'box' in stems
+        full = sum(x for s, x in stems.items() if (s in BAND if for_table else s != 'tension'))
         L, P = lufs(full), true_peak(full)
         R.put(abs(L - MIX) <= (MIX_OFF if n in ('gone', 'moonrise', 'candle') else 1.0), f'{n} full mix', f'{L:.1f} LUFS, true peak {P:.1f} dB, loudest 3 s {windows(full, 3.0).max():.1f}', f'about {MIX:.0f} LUFS')
         R.put(P <= TRUE_PEAK, f'{n} true peak', f'{P:.1f} dB', f'under {TRUE_PEAK}')
@@ -412,7 +433,16 @@ def level(R, man, only, plots):
                 R.put(False, f'{n}/{s} DC', f'{dc:.5f}', 'none')
         if len(stems) == 1:
             continue
-        if 'tension' in stems:
+        if for_table:
+            line = []
+            for step, gains in enumerate(tipsy()):
+                y = sum(stems[s] * v for s, v in gains.items())
+                l, p = lufs(y), true_peak(y)
+                line.append(round(l, 1))
+                R.put(p <= TRUE_PEAK and abs(l - L) <= 3, f'{n}, dizzy {step}', f'{l:.1f} LUFS, true peak {p:.1f} dB, {l - L:+.1f} against the whole band', f'within 3, peak under {TRUE_PEAK}')
+            R.keep(f'{n} dizzy', line)
+            g = {s: 1 for s in BAND}
+        elif 'tension' in stems:
             last = None
             line = []
             for k, g in LAMPS.items():
@@ -481,13 +511,18 @@ def small_speaker(x):
 
 # ------------------------------------------------------------------ 4 music
 HOOK = (0, -7, (-4, -3), 0, -7, (-3, -4), -2, -5)                          # E A C E A C# D B, seen from its first note; in a major key the thirds change places
-PLAYERS = 'bassline upright harpsi lute pizz piano vibes harp toys bells epiano strings reed buzz hum toytrumpet'.split()
+PLAYERS = 'bassline upright harpsi lute pizz piano vibes harp toys bells epiano strings reed buzz hum toytrumpet synth'.split()
 SINGERS = [w for w in PLAYERS if w not in ('bassline', 'upright', 'strings')]              # who can carry a tune
 NOTES = 'C C# D D# E F F# G G# A A# B'.split()
 
 
 def name(m):
     return f'{NOTES[int(m) % 12]}{int(m) // 12 - 1}'
+
+
+def never_together(a, b):
+    """In a piece of the card table the music box plays alone with her hum."""
+    return 'box' in (a, b) and 'hum' not in (a, b)
 
 
 def score(track):
@@ -508,8 +543,8 @@ def score(track):
             return np.zeros((n, 2))
     quick = {w: scribe(w) for w in PLAYERS} | dict(around=lambda x, *a, **k: x, space=lambda x, *a, **k: x, sat=lambda x, *a, **k: x, dust=lambda n, *a, **k: np.zeros((n, 2)), drums=scribe('drums'), kit=Silent,
                                                    whistle=lambda *a, **k: np.zeros((m.n, 2)), crowd=lambda *a, **k: np.zeros((m.n, 2)), fold=lambda x, n: x[:n])
-    band = importlib.import_module('music_band')
-    keep = [(o, k, getattr(o, k)) for o in (m, band) for k in quick if hasattr(o, k)]
+    others = [importlib.import_module(o) for o in ('music_band', 'music_table')]                     # their helpers play too
+    keep = [(o, k, getattr(o, k)) for o in (m, *others) for k in quick if hasattr(o, k)]
     for o, k, _ in keep:
         setattr(o, k, quick[k])
     try:
@@ -522,8 +557,9 @@ def score(track):
     return m, {s: sorted(v, key=lambda q: (q[1], q[3])) for s, v in out.items()}
 
 
-def statements(notes, beat_at):
+def statements(notes, beat_at, paces=(1, 2)):
     """Finds the hook in the top line of one player: right intervals in the right order, any rhythm, at most one stranger between two of its notes.
+    `paces`: how slow it may go. A score that counts eighth notes needs twice as many.
     Returns [(beat of the first note, how slow, first midi, [index of the eight notes])]."""
     b = np.array([beat_at(q[1]) for q in notes])
     p = np.array([q[3] for q in notes])
@@ -532,7 +568,7 @@ def statements(notes, beat_at):
     for a, i in enumerate(top):
         if b[i] < free:
             continue
-        for slow in (1, 2):
+        for slow in paces:
             at, ids = a, [i]
             for k in range(1, 8):
                 want = [p[i] + h for h in (HOOK[k] if isinstance(HOOK[k], tuple) else (HOOK[k],))]
@@ -648,7 +684,7 @@ def music(R, man, only, plots):
                     continue
                 l1 = [q for q in l if q[0] == who]
                 l2 = l1 + [(w, t + G.len, d, p, v) for w, t, d, p, v in l1 if t < 12 * beat]             # the loop goes on
-                for b0, sc, p0, ids in statements(l2, beat_at):
+                for b0, sc, p0, ids in statements(l2, beat_at, (2, 4) if G.meter == 8 else (1, 2)):
                     if b0 < total:
                         found.append((s, who, b0, sc, p0, [l2[i] for i in ids], l2))
         found.sort(key=lambda q: q[2])
@@ -679,7 +715,7 @@ def music(R, man, only, plots):
                 if (top[3] - p0 + 7) % 12 == 0 and beat_at(t1) - end < 2.1 * max(1, sc):
                     landed.append((s, who, where(b0), where(beat_at(t1) % total), name(top[3])))
             for s2, l in notes.items():
-                if s2 in (s, 'tension', 'bass') or s == 'tension':
+                if s2 in (s, 'tension', 'bass') or s == 'tension' or never_together(s, s2):
                     continue
                 for w2 in dict.fromkeys(q[0] for q in l):
                     if w2 in SINGERS and w2 != 'buzz':
@@ -728,7 +764,7 @@ def music(R, man, only, plots):
             written = {s: written_at(notes[s], at) for s in act}
             rub = {}
             for i, s in enumerate(band):
-                for u in band[i + 1:] if len(band) > 1 else [s]:
+                for u in [u for u in band[i + 1:] if not never_together(s, u)] if len(band) > 1 else [s]:
                     for d in (-13, -1, 1, 13):
                         a = act[s]
                         b = np.roll(act[u], -d, 0)
@@ -772,7 +808,7 @@ def music(R, man, only, plots):
             R.keep(f'{n} unwritten', round(share, 4))
         # ---- repetition
         if G.bars >= 16 and not hasattr(G, 'map'):
-            full = sum(x[s] * LAMPS[7].get(s, 1) for s in x if s != 'tension') if 'tension' in x else sum(x.values())
+            full = sum(x[s] * LAMPS[7].get(s, 1) for s in x if s != 'tension') if 'tension' in x else sum(x[s] for s in x if 'box' not in x or s in BAND)
             S = same_bars(full, G)
             np.fill_diagonal(S, 0)
             twin = [(i + 1, int(np.argmax(S[i])) + 1, S[i].max()) for i in range(G.bars) if S[i].max() > .93]
@@ -935,16 +971,25 @@ def alike(a, b):
 EAR_CANAL = signal.butter(2, [2500, 5000], 'band', fs=SR, output='sos')
 
 
+def music_behind(man, seconds=32):
+    """What an effect has to stand up to: the whole band of the pieces of the card table, half a minute out of the middle of each."""
+    out = []
+    for n in (n for n, t in man['music'].items() if 'box' in t['stems']):
+        x = sum(body(man, 'music', n, s) for s in BAND)
+        out.append(x[len(x) // 4:][:seconds * SR])
+    return np.concatenate(out) * BUS['music'] * BUS['master']
+
+
 def effects(R, man, only, plots):
-    R.start('effects', 'attack, ending, variations, sharpness, over the full duel')
+    R.start('effects', 'attack, ending, variations, sharpness, over the full band')
     vol = volumes()
-    x = sum(body(man, 'music', 'duel', s) * v for s, v in LAMPS[7].items()) * BUS['music'] * BUS['master']
+    x = music_behind(man)
     p, freq = excite(x)
     cover = spread(p)
     busy = np.quantile(cover, .75, axis=1)
     around = float(np.median(windows(x, 3.0)))
-    R.say(f'the full duel comes out of the master at {around:.1f} LUFS')
-    R.keep('duel at master', round(around, 1))
+    R.say(f'the music of the card table comes out of the master at {around:.1f} LUFS')
+    R.keep('music at master', round(around, 1))
     table = []
     for kind in ('sfx', 'hum'):
         for n, fs in man[kind].items():
@@ -988,23 +1033,23 @@ def effects(R, man, only, plots):
             lo, hi = vol.get(n, (1, 1))
             c = np.median([t['clear'] for t in takes])
             l = np.median([t['l1'] for t in takes])
-            R.put(c >= 3, f'{n} over the full duel', f'{c:+.0f} dB in its best band ({np.median([t["at"] for t in takes]):.0f} Hz), {l - around:+.0f} LU', 'at least +3 dB')
+            R.put(c >= 3, f'{n} over the full band', f'{c:+.0f} dB in its best band ({np.median([t["at"] for t in takes]):.0f} Hz), {l - around:+.0f} LU', 'at least +3 dB')
             if lo < 1:
                 R.put(c + dB(lo) >= 0, f'{n} at the quietest the game plays it', f'{c + dB(lo):+.0f} dB with vol {lo:g}', 'at least 0 dB', look=True)
             most = max(t['l1'] for t in takes)
             lim = 14 if n in BIG else 1 if n.startswith('ui_') or n == 'card_hover' else 12 if kind == 'hum' else 10
-            R.put(most - around <= lim, f'{n} does not startle', f'{most - around:+.1f} LU over the duel (loudest 100 ms)', f'under {lim:+d}')
+            R.put(most - around <= lim, f'{n} does not startle', f'{most - around:+.1f} LU over the music (loudest 100 ms)', f'under {lim:+d}')
             if n in INTERFACE:
                 w = max(takes, key=lambda t: t['edge_db'])
                 sharp = w['edge_db'] + dB(hi) - around
-                R.put(sharp < -4 or w['edge'] < .35, f'{n} not sharp', f'{w["edge"]:.0%} of its loudest moment between 2.5 and 5 kHz, that part alone {sharp:+.1f} LU against the duel' + (f' at vol {hi:g}, the most the game uses' if hi < 1 else ''), 'under 35 % or 4 LU under the music')
+                R.put(sharp < -4 or w['edge'] < .35, f'{n} not sharp', f'{w["edge"]:.0%} of its loudest moment between 2.5 and 5 kHz, that part alone {sharp:+.1f} LU against the music' + (f' at vol {hi:g}, the most the game uses' if hi < 1 else ''), 'under 35 % or 4 LU under the music')
             worst = (0, 99, '')
             for i in range(len(takes)):
                 for j in range(i):
                     r, d = alike(takes[i]['y'], takes[j]['y'])
                     if r > worst[0]:
                         worst = (r, d, f'{j + 1} and {i + 1}')
-            if len(takes) > 1 and n != 'note':
+            if len(takes) > 1 and n not in IN_ORDER:
                 R.put(worst[0] < TWIN and worst[1] > 1.5, f'{n} variations', f'closest pair {worst[2]}: correlation {worst[0]:.2f}, {worst[1]:.1f} dB apart', f'under {TWIN}')
             table.append((n, c, l - around, most - around, lo))
     if plots and len(table) > 4:

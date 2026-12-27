@@ -1,0 +1,73 @@
+/** How the music of the table comes apart while she gets dizzier. Only numbers: what they do to the sound is in engine/loose.ts. */
+import type { Looseness } from '../engine/loose.ts';
+
+/** Every piece of the table has these layers. `box` is a music box: it can carry the tune without the band. */
+export const LAYERS = ['bass', 'drums', 'keys', 'pluck', 'bells', 'pad', 'hum', 'box'] as const;
+export type Layer = (typeof LAYERS)[number];
+
+export interface Playing extends Looseness {
+  /** 0 silent, 1 as it was mixed. */
+  level: number;
+}
+export type Mix = Readonly<Record<Layer, Playing>>;
+
+const play = (level: number, { late = 0, sway = 0 }: Partial<Looseness> = {}): Playing => ({
+  level,
+  late,
+  sway,
+});
+const SILENT = play(0);
+const NOBODY: Mix = {
+  bass: SILENT,
+  drums: SILENT,
+  keys: SILENT,
+  pluck: SILENT,
+  bells: SILENT,
+  pad: SILENT,
+  hum: SILENT,
+  box: SILENT,
+};
+
+/** One mix for every step of her dizziness, from cool to hardly holding the cards. */
+export const MIXES: readonly Mix[] = [
+  // Cool: everything is tight.
+  { ...NOBODY, bass: play(1), drums: play(1), keys: play(1), pluck: play(1), pad: play(0.8) },
+
+  // Her cheeks are pink: a bell joins.
+  { ...NOBODY, bass: play(1), drums: play(1), keys: play(1), pluck: play(1), pad: play(1), bells: play(1) },
+
+  // She giggles: the drums fall behind, and she hums along.
+  {
+    ...NOBODY,
+    bass: play(1),
+    drums: play(0.9, { late: 45 }),
+    keys: play(1, { sway: 5 }),
+    pluck: play(0.9),
+    pad: play(1),
+    bells: play(1),
+    hum: play(0.6),
+  },
+
+  // She sees double: the bass is gone, the keys sway, the drums stumble after them.
+  {
+    ...NOBODY,
+    drums: play(0.6, { late: 75, sway: 20 }),
+    keys: play(1, { sway: 30 }),
+    pluck: play(0.5, { late: 20, sway: 12 }),
+    pad: play(1, { sway: 16 }),
+    bells: play(1),
+    hum: play(0.85, { sway: 6 }),
+  },
+
+  // Nearly out: a music box and her humming, a little out of tune with each other.
+  { ...NOBODY, box: play(1, { sway: 10 }), hum: play(1, { sway: 14 }) },
+];
+
+export function mixFor(dizzy: number): Mix {
+  return MIXES[Math.max(0, Math.min(MIXES.length - 1, dizzy))];
+}
+
+/** Only the levels, as the mixer wants them. */
+export function levelsOf(mix: Mix): Record<Layer, number> {
+  return Object.fromEntries(LAYERS.map((layer) => [layer, mix[layer].level])) as Record<Layer, number>;
+}

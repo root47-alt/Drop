@@ -1,0 +1,180 @@
+/** The four lamps on Watt's cable. Each has a price on a thread, and a paper that says what it does. */
+import { SHOP } from '../../content/shop.ts';
+import { h } from '../../engine/dom.ts';
+import { damp, Spring } from '../../engine/ease.ts';
+import type { Game } from '../../game.ts';
+import { lampKind, type LampId } from '../../rules/lamps.ts';
+import type { Run } from '../../rules/model.ts';
+import type { P3 } from '../../art/brush.ts';
+import { INK, line, svg } from '../../ui/scrawl.ts';
+import type { LampPictures } from '../lampart.ts';
+import type { Place } from './flights.ts';
+import { LampView } from './lampview.ts';
+import { lampWords, onPaper, PriceTag } from './paper.ts';
+import type { Shining } from './room.ts';
+
+/** Where his lamps hang, in stage pixels. */
+const HOOKS: readonly Place[] = [
+  [518, 288],
+  [814, 298],
+  [1110, 298],
+  [1406, 288],
+];
+/** They hang closer to you than the lamps on your string. */
+export const OFFER_SIZE = 1.12;
+/** A lamp that you cannot have keeps a little of its light. */
+const OUT_OF_REACH = 0.3;
+
+export class Offers {
+  readonly el = h('div.sp-offers');
+  readonly all: readonly Offer[];
+
+  constructor(g: Game, pictures: LampPictures, press: (offer: number) => void) {
+    this.all = HOOKS.map((hook, i) => new Offer(g, pictures, hook, i, () => press(i)));
+    this.el.append(h('i.sp-cable', { html: cable() }), ...this.all.map(({ el }) => el));
+  }
+
+  /** Hangs up what Watt sells now. Other lamps swing in, one after the other. */
+  show(run: Run): void {
+    run.shop!.lamps.forEach((id, i) => this.all[i].show(id, run));
+  }
+
+  /** All of them make way for others, even if one of the others is the same. */
+  renew(): void {
+    for (const offer of this.all) offer.clear();
+  }
+
+  update(dt: number): void {
+    for (const offer of this.all) offer.update(dt);
+  }
+
+  get lights(): Shining[] {
+    return this.all.flatMap((offer) => offer.shining ?? []);
+  }
+}
+
+export class Offer {
+  readonly el: HTMLElement;
+  /** What hangs there. It is thrown away and made again for every lamp. */
+  private lot = h('div.sp-lot');
+  private lamp: LampView | null = null;
+  private readonly tag: PriceTag;
+  private readonly swing = new Spring(0, 0, 30, 0.1);
+  private glow = 0;
+  private isPossible = true;
+
+  constructor(
+    private readonly g: Game,
+    private readonly pictures: LampPictures,
+    readonly hook: Place,
+    private readonly place: number,
+    press: () => void,
+  ) {
+    this.tag = new PriceTag(g, place + 3);
+    this.el = h('button.sp-offer', { style: { left: `${hook[0]}px`, top: `${hook[1]}px` }, onclick: press });
+    this.el.append(this.lot);
+  }
+
+  show(id: LampId | null, { dust, sockets }: Run): void {
+    if (id !== (this.lamp?.id ?? null)) this.change(id);
+    if (!id) return;
+    const { price } = lampKind(id);
+    const hasPlace = sockets.includes(null);
+    this.isPossible = hasPlace && dust >= price;
+    this.tag.show(price, dust, hasPlace ? undefined : this.g.tr(SHOP.noSocket));
+    this.el.classList.toggle('poor', !this.isPossible);
+  }
+
+  private change(id: LampId | null): void {
+    this.takeAway(this.lot);
+    this.lamp = id && new LampView(this.pictures, id);
+    this.lot = h('div.sp-lot', null, ...(this.lamp ? this.hangUp(this.lamp) : []));
+    this.el.append(this.lot);
+    this.el.toggleAttribute('inert', !id);
+    this.glow = 0;
+    if (id) this.swingIn();
+  }
+
+  private hangUp(lamp: LampView): HTMLElement[] {
+    const { g } = this;
+    const paper = h('div.sp-paper', null, ...lampWords(g, lamp.id));
+    const flag = hasOwned(g, lamp.id) ? [] : [h('em.sp-new', null, g.tr(SHOP.isNew))];
+    onPaper(paper, this.place + 11);
+    this.el.setAttribute('aria-label', g.tr(lampKind(lamp.id).name));
+    return [lamp.el, ...flag, this.tag.el, paper];
+  }
+
+  /** The old lamp goes up and away, as if somebody pulled the cable. */
+  private takeAway(lot: HTMLElement): void {
+    const up = lot.animate(
+      [{ transform: 'none' }, { transform: 'translateY(-420px) rotate(-14deg)', opacity: 0 }],
+      {
+        duration: 190,
+        easing: 'ease-in',
+        fill: 'forwards',
+      },
+    );
+    up.onfinish = () => lot.remove();
+  }
+
+  private swingIn(): void {
+    const from = { transform: 'translateY(-420px) rotate(16deg)', opacity: 0 };
+    this.lot.animate([from, { opacity: 1, offset: 0.4 }, { transform: 'none' }], {
+      duration: 300,
+      delay: 60 + this.place * 45,
+      easing: 'cubic-bezier(.2, 1.4, .4, 1)',
+      fill: 'backwards',
+    });
+    this.swing.kick(3.2);
+  }
+
+  clear(): void {
+    this.change(null);
+  }
+
+  update(dt: number): void {
+    const { lamp, swing } = this;
+    const draught = Math.random() < dt * 0.1;
+    if (draught) swing.kick((Math.random() - 0.5) * 0.4);
+    swing.step(dt);
+    const isChosen = this.el.classList.contains('sel');
+    this.glow = damp(this.glow, this.brightness(isChosen), 0.08, dt);
+    lamp?.hang(0, 0, OFFER_SIZE * (isChosen ? 1.06 : 1), swing.x * 0.2);
+    lamp?.el.style.setProperty('--lit', this.glow.toFixed(2));
+    this.tag.el.style.transform = `rotate(${(swing.x * 0.5).toFixed(3)}rad)`;
+  }
+
+  /** Brighter while you look at it. */
+  private brightness(isChosen: boolean): number {
+    if (!this.lamp) return 0;
+    if (!this.isPossible) return OUT_OF_REACH;
+    return isChosen ? 1.35 : 1;
+  }
+
+  get shining(): Shining | null {
+    if (!this.lamp) return null;
+    const [x, y] = this.hook;
+    return { x, y: y + this.lamp.drop * OFFER_SIZE, colour: this.lamp.picture.light, level: this.glow };
+  }
+
+  get id(): LampId | null {
+    return this.lamp?.id ?? null;
+  }
+}
+
+/** Has this lamp ever hung on a string of yours? */
+const hasOwned = (g: Game, id: LampId): boolean => g.data.taught.includes(`lamp.${id}`);
+
+/** His cable, from one end of the picture to the other, in soft bows. */
+function cable(): string {
+  const ends: Place[] = [[340, 250], ...HOOKS, [1590, 250]];
+  const points = ends.slice(1).flatMap(([x1, y1], i): P3[] => {
+    const [x0, y0] = ends[i];
+    return [0, 0.25, 0.5, 0.75].map((t): P3 => [
+      x0 + (x1 - x0) * t,
+      y0 + (y1 - y0) * t + 34 * t * (1 - t),
+      7,
+    ]);
+  });
+  return svg(1920, 400, line([...points, [1590, 250, 7]], INK, 4, 0.3));
+}
