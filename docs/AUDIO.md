@@ -88,7 +88,7 @@ Lamps: `lamp` 9 (in order, from A3 on every fourth semitone), `lamp_spark` 5 (on
 The switch and her head: `clack` 3 (heavy, with a spring in it), `into_head` 4 (in order: a drop, a cup, a jug, a bucket of light), `over` 3 (in order: twice, five times, ten times too much), `face_down` 2 (her forehead arrives after 0.27 s)
 The charge is lost: `run_down` 2 (a turntable without power), `saved` (a fuse catches it), `puff` 3 (a free Blackout), `drip` 3 (an umbrella), `word_works`, `word_fails`
 Watt's counter: `shop_buy` 3 (the till), `shop_sell` 2 (the till, lower), `shop_drawer` 2 (in order: opens, shuts), `shop_receipt` 3 (his little printer, seven lines), `shop_swap` 4 (a bulb is turned into its socket), `shop_others` 3 (the bell on the counter, four other lamps swing in), `shop_sticker` 2, `shop_pocket` 3 (a small thing falls into a pocket), `shop_leave` 2 (the door and its bell)
-Before and after a run: `lamp_dies` 8 (in order, every one a step lower), `run_lost`, `run_won`, `print_line` 4 (one line of the electricity bill), `new_lamp` 5 (in order, every one a step higher), `deed` (a tick on a list), `again` (the button that everybody presses)
+Before and after a run: `lamp_dies` 8 (in order, every one a step lower), `run_lost`, `run_won`, `print_line` 4 (one line of the electricity bill), `comes_down` 4 (a lamp on its cord), `new_lamp` 10 (in order, every one a step higher; if there are more, the upper five go round), `deed` (a tick on a list), `again` (the button that everybody presses)
 
 ## Her voice (`hum`)
 Closed-mouth female hum, adult, low and warm (speaking pitch about 220 to 330 Hz), a little nasal, cute through timing and pitch, not through being high. 0.25 to 1.1 s each.
