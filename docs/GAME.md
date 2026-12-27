@@ -35,7 +35,10 @@ Four rounds (the moons on the paper). "She can take 60 watts tonight." Seven nig
 Watt's counter. He buys dust and sells: four lamps, one trick (three pockets), one sticker for one of your twelve pictures (from the second evening on), a spare fuse. The order of the lamps matters, because they work from left to right. Her two notes for tomorrow lie there as well.
 
 ## After the run
-Won or lost: 34 deeds open new lamps, tricks and starting strings, for good, and each one opens exactly one thing. They stand in the order in which most people will do them. A won run opens the next tariff (eight steps of difficulty). After the seventh night you may stay up: endless.
+Every run ends in one of fourteen painted pictures, and which one depends on how it was played. Its photo is clipped to the electricity bill that is printed at the end, and it hangs in the collection: a click plays it once more. No run leads to the fourteenth. Whoever has all the others finds the title dark, and somebody knocks.
+Won or lost: 34 deeds open new lamps, tricks and starting strings, for good, and each one opens exactly one thing. They stand in the order in which most people will do them. Watt hangs up three new things at most after each of the first three runs, later two, so that there is something left for the next one.
+A won run opens the next tariff (eight steps of difficulty), and every lamp on the string that won gets a moon, which grows with the tariff. After the seventh night you may stay up: endless.
+**Tonight's string** is the run of the day: the same cards for everybody on that date. Only the first try counts.
 
 ## How she arrives
 The first time a player reaches a night, a short scene shows how she comes in: half a minute, once in a lifetime, one key ends it. From then on a night begins with its paper and the cards.
@@ -78,7 +81,8 @@ Pure functions and plain data, no graphics. `run.ts` is the door: `newRun(seed, 
 | `claims.ts`, `slips.ts`, `odds.ts` | Who points where, what is left in every pile, and what a careful player can know. |
 | `sockets.ts`, `flares.ts`, `magic.ts` | Lamps that work, kisses, tricks. |
 | `lamps.ts`, `tricks.ts`, `stickers.ts`, `houserules.ts`, `strings.ts`, `tariffs.ts`, `deeds.ts` | What there is: names, texts, numbers. New lamps are added here. |
-| `profile.ts`, `books.ts`, `nearly.ts`, `daily.ts` | What a player has earned, how a run is entered into it, which deed is close, the run of the day. |
+| `profile.ts`, `books.ts`, `delivery.ts`, `nearly.ts` | What a player has earned, how a run is entered into it, what comes after which run, which deed is close. |
+| `endings.ts`, `daily.ts`, `saved.ts` | How a run can end, the run of the day, and which saved run still fits the game. |
 
 ### The picture: `src/table/`
 | | |
@@ -91,7 +95,8 @@ Pure functions and plain data, no graphics. `run.ts` is the door: `newRun(seed, 
 | `visit.ts` | Plays how she arrives. The scenes are in `src/content/visits.ts`. |
 | `signs.ts` | Everything that lasts: a silent part, a full moon, a sticky finger. |
 | `hud/` | Everything made of paper and numbers. |
-| `shop/`, `start/`, `frame/`, `collection/` | Watt's counter, the start page, the page after a run, the collection. |
+| `shop/`, `start/`, `frame/`, `collection/`, `pause/` | Watt's counter, the start page, the page after a run (`result.ts`), the collection, the pause with the comic that explains the game. |
+| `ending.ts`, `knock.ts` | The last picture of a run, with its lines and its photo. The one that no run leads to. |
 | `voice.ts`, `voice/` | What she says while you play: when (`moments.ts`), which line (`choosing.ts`), on which side of her head (`room.ts`), what her hands do meanwhile (`hands.ts`), and what she mumbles in her sleep. The lines are in `src/content/barks.ts` and its folder. |
 | `lessons.ts`, `lessons/` | The papers for newcomers: which one comes when (`plan.ts`) and what its arrow points at (`places.ts`). The sentences are in `src/content/lessons.ts`. |
 | `sounds.ts`, `countersounds.ts`, `nightmusic.ts` | Every sound, named after what happens: see `docs/AUDIO.md`, "The card table". |
