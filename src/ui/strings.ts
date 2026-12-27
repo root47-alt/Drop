@@ -11,7 +11,7 @@ export const S = {
   acting: t('ACTING', 'ACTÚA'), real: t('REAL', 'REAL'), unknown: t('?', '?'),
   nAct0: t('Body: all REAL', 'Cuerpo: todo REAL'), nFed: t('This draw: all REAL', 'Este turno: todo REAL'), nAct: t('Body: {n} ACTING', 'Cuerpo: {n} ACTÚAN'), nAct1: t('Body: 1 ACTING', 'Cuerpo: 1 ACTÚA'),
   stake: t('At stake: {n}', 'En juego: {n}'), stakeAll: t('At stake: every light', 'En juego: todas las luces'), free: t('No lights at stake', 'Sin luces en juego'),
-  called: t('CALLED IT!', '¡LO SABÍA!'), called2: t('CALLED BOTH!', '¡LAS DOS!'), caught: t('CAUGHT', 'ATRAPADA'), noIdea: t('NO IDEA', 'NI IDEA'), blackout: t('BLACKOUT', 'APAGÓN'),
+  called: t('CALLED IT!', '¡LO SABÍA!'), called2: t('CALLED BOTH!', '¡LAS DOS!'), called3: t('CALLED ALL THREE!', '¡LAS TRES!'), inRules: t('In the rules', 'En las reglas'), caught: t('CAUGHT', 'ATRAPADA'), noIdea: t('NO IDEA', 'NI IDEA'), blackout: t('BLACKOUT', 'APAGÓN'),
   win: t('You win!', '¡Ganaste!'), lose: t('You lose!', '¡Perdiste!'), nobody: t('Nobody loses', 'Nadie pierde'),
   wasActing: t('was ACTING', 'ACTUABA'), wasReal: t('was REAL', 'era REAL'),
   pay1: t('She puts out 1 light.', 'Ella apaga 1 luz.'), payN: t('She puts out {n} lights.', 'Ella apaga {n} luces.'), pay0: t('You lose no lights.', 'No pierdes luces.'),
@@ -60,7 +60,7 @@ export const TEACH = {
   parts: t('From tonight her body is ACTING too. Your notes say how many parts. Which ones, you have to find out.', 'Desde esta noche su cuerpo también ACTÚA. Tus notas dicen cuántas partes. Cuáles, lo averiguas tú.'),
   pale: t('Pale lines in your notes: these parts keep quiet in this draw.', 'Líneas pálidas en tus notas: esas partes no dicen nada en este turno.'),
   mix: t('She shuffles before you draw. Watch her, not the cards.', 'Ella baraja antes de que elijas. Mírala a ella, no a las cartas.'),
-  moved: t('Caught! That part is REAL for the rest of this hand. The lie moves to another part.', '¡Atrapada! Esa parte es REAL el resto de la mano. La mentira se pasa a otra parte.'),
+  moved: t('Caught! Both parts are REAL for the rest of this hand. Only the last one is ACTING now.', '¡La atrapaste! Las dos partes son REALES el resto de la mano. Ahora solo ACTÚA la que queda.'),
   bare: t('No part of her is left to lie. For the rest of this hand her whole body is REAL.', 'Ya no le queda ninguna parte que mienta. En lo que queda de la mano, todo su cuerpo es REAL.'),
   less: t('Less light, less acting. 1 to 3 lights: nobody. 4 or 5: one part. 6 or more: two.', 'Con menos luz actúa menos. De 1 a 3 luces: nadie. 4 o 5: una parte. 6 o más: dos.'),
   light: t('Hold a bulb to give it to her. For this draw, everything she shows is REAL.', 'Mantén pulsado un foco para regalárselo. En este turno, todo lo que muestre es REAL.'),
@@ -74,6 +74,13 @@ export const TEACH = {
   believes: t('She believes whatever you say.', 'Se cree todo lo que digas.'),
   mean: t('Everything she shows now is REAL.', 'Todo lo que muestra ahora es REAL.'),
   dust: t('Dust buys light. Keep it for the lamp shop.', 'Con polvo se compra luz. Guárdalo para la tienda de lámparas.'),
+} as const;
+
+/** The first lie you catch. From now on that part is honest and exactly one of the others acts, however many acted before. For two at once see TEACH.moved: that leaves only one that can. */
+export const MOVED = {
+  eyes: t('Caught! Her eyes are REAL for the rest of this hand. One other part is ACTING now.', '¡La atrapaste! Sus ojos son REALES el resto de la mano. Ahora ACTÚA otra parte.'),
+  antennae: t('Caught! Her antennae are REAL for the rest of this hand. One other part is ACTING now.', '¡La atrapaste! Sus antenas son REALES el resto de la mano. Ahora ACTÚA otra parte.'),
+  wings: t('Caught! Her wings are REAL for the rest of this hand. One other part is ACTING now.', '¡La atrapaste! Sus alas son REALES el resto de la mano. Ahora ACTÚA otra parte.'),
 } as const;
 
 /** Her page about you, in her handwriting: exactly what she is going to do. */

@@ -23,7 +23,7 @@ b, .loud { font-weight: 400; }
 @keyframes nudge { from { transform: translateX(0) } to { transform: translateX(9px) } }
 
 .speech { left: 1262px; top: 446px; width: 610px; min-height: 150px; padding: 40px 66px 40px 58px; color: #ffe3ee; font-size: 46px; line-height: 1.12; transform-origin: 0 40%; }
-.speech::before { content: ''; position: absolute; left: -48px; top: 66px; width: 76px; height: 40px; background: var(--ink); clip-path: polygon(0 30%, 100% 0, 88% 100%); }
+.speech::before { content: ''; position: absolute; left: -48px; top: var(--tail, 66px); width: 76px; height: 40px; background: var(--ink); clip-path: polygon(0 30%, 100% 0, 88% 100%); }
 .speech.on { animation: pop .28s cubic-bezier(.2,1.6,.4,1); }
 @keyframes pop { from { transform: scale(.82) rotate(2deg) } to { transform: none } }
 .speech .loud { color: var(--pink); font-size: 1.16em; letter-spacing: .02em; -webkit-text-stroke: 1.5px var(--pink); }
@@ -37,6 +37,10 @@ b, .loud { font-weight: 400; }
 .paper { left: 50px; top: 440px; width: 570px; padding: 40px 46px 44px 48px; color: #17101f; font-size: 40px; line-height: 1.16; transform: rotate(-1.6deg); transform-origin: 0 50%; }
 .stage-ui:has(.lipbar) .paper { top: 84px; left: 40px; width: auto; max-width: 470px; }
 .paper.on { animation: slip .3s cubic-bezier(.2,1.2,.4,1); } @keyframes slip { from { transform: translateX(-640px) rotate(-7deg) } to { transform: rotate(-1.6deg) } }
+/* A rule that was read goes into the menu, where the rules page is. */
+.paper.kept { animation: kept .46s cubic-bezier(.5,-.2,.7,.6) forwards; } @keyframes kept { 25% { transform: translate(6px, 14px) rotate(-1deg) scale(.96); } to { transform: translate(8px, var(--y)) rotate(-16deg) scale(.07); opacity: .9; } }
+.corner.menu.got { animation: gotpaper .42s cubic-bezier(.2,1.6,.4,1); } @keyframes gotpaper { 35% { transform: scale(1.28) rotate(-7deg); opacity: 1; } }
+.gottag { position: absolute; left: 18px; top: 130px; width: 250px; height: 62px; display: grid; place-items: center; background-size: 100% 100%; color: #17101f; font: 32px/1 var(--num); pointer-events: none; animation: gottag 2.6s cubic-bezier(.2,1.3,.4,1) both; } @keyframes gottag { 0% { transform: translateY(-34px) rotate(-5deg) scale(.5); opacity: 0; } 9%, 86% { transform: rotate(-2deg); opacity: 1; } 100% { transform: translateY(-20px) rotate(-3deg) scale(.8); opacity: 0; } }
 .paper .loud { font-family: var(--num); font-size: 1.08em; letter-spacing: .02em; }
 .tell { display: grid; align-content: center; left: 330px; top: 892px; width: 1260px; min-height: 128px; padding: 34px 90px 36px; text-align: center; color: var(--cream); font-size: 42px; }
 
@@ -111,7 +115,7 @@ b, .loud { font-weight: 400; }
 .corner { position: absolute; width: 104px; height: 104px; background-size: 100% 100%; opacity: .72; } .corner:hover { opacity: 1; } .corner.menu { left: 22px; top: 20px; } .corner.skip { right: 22px; top: 20px; } .corner i { position: absolute; inset: 30px; background: var(--cream); }
 .corner.menu i { clip-path: polygon(0 0,100% 0,100% 18%,0 18%,0 41%,100% 41%,100% 59%,0 59%,0 82%,100% 82%,100% 100%,0 100%,0 0); } .corner.skip i { clip-path: polygon(0 0,50% 50%,50% 0,100% 50%,50% 100%,50% 50%,0 100%); }
 .keys { position: absolute; right: 36px; bottom: 292px; height: 66px; padding: 0 22px; display: flex; align-items: center; gap: 12px; font: 30px/1 var(--num); color: var(--cream); background-size: 100% 100%; } .keys.low { bottom: 152px; } .keys:empty { display: none; } [data-input="touch"] .mouseonly { display: none; }
-@media (prefers-reduced-motion: reduce) { .choice, .speech.on, .paper.on { animation-duration: .01s; } .whose { animation: none; } .speech .sung .c.in { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .choice, .speech.on, .paper.on, .paper.kept { animation-duration: .01s; } .whose { animation: none; } .speech .sung .c.in { animation: none; } }
 .notes .head { display: flex; align-items: center; gap: 8px; } .notes .head .mask { flex: none; width: 46px; height: 46px; background: center / contain no-repeat; }
 .notes .row.gone { opacity: .22; } .stakebox { transition: font-size .3s, top .3s; } .stakebox.near { font-size: 46px; } .stakebox.low { top: 918px; } .stakebox.hot { color: var(--pink); }
 .tip { position: absolute; right: 30px; bottom: 172px; width: 520px; padding: 30px 40px 34px; color: #17101f; background-size: 100% 100%; font-size: 34px; line-height: 1.14; z-index: 3; } .tip b { display: block; font-family: var(--num); font-size: 42px; margin-bottom: 6px; }

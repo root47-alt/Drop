@@ -19,14 +19,14 @@ const LOCK = 0.25;
 export const pace = (k: Voice): number => CPS[k] * (spaceless(getLang()) ? 0.5 : 1);
 
 class Line {
-  readonly el: HTMLElement; private body = h('span'); private cs: HTMLElement[] = []; private n = 0; private at = 0; private pause = 0; private say = (): string => ''; private seed = 1; typing = false; text = ''; /** Seconds since it came up. */ age = 0; /** In a story somebody waits for a click on it, so it has been read when the next one comes. */ asked = false; /** Seconds after which it leaves by itself. */ leave = Infinity; /** It answers something you did, and stands there until you do the next thing. */ stay = false; private seen = false; private pace = 1;
+  readonly el: HTMLElement; private body = h('span'); private cs: HTMLElement[] = []; private n = 0; private at = 0; private pause = 0; private say = (): string => ''; private seed = 1; typing = false; text = ''; /** Seconds since it came up. */ age = 0; /** In a story somebody waits for a click on it, so it has been read when the next one comes. */ asked = false; /** Seconds after which it leaves by itself. */ leave = Infinity; /** It answers something you did, and stands there until you do the next thing. */ stay = false; /** Where it goes when it leaves. */ keep: (() => void) | null = null; /** Her bubble must not hang lower than this: a long hand of cards reaches under it. */ floor: () => number = () => Infinity; private seen = false; private pace = 1;
   constructor(readonly kind: Voice, private onChar: (k: Voice, ch: string) => void) { this.el = h(`div.line.${kind}`, null, this.body); }
   set(say: () => string, seed: number): void {
-    const text = say(); this.say = say; this.seed = seed; this.text = text; this.age = 0; this.asked = this.stay = this.seen = false; this.leave = Infinity; clear(this.body); this.cs = []; this.n = 0; this.at = 0; this.pause = 0; this.typing = true;
+    const text = say(); this.say = say; this.seed = seed; this.text = text; this.age = 0; this.asked = this.stay = this.seen = false; this.keep = null; this.leave = Infinity; clear(this.body); this.cs = []; this.n = 0; this.at = 0; this.pause = 0; this.typing = true;
     // Words in capitals are her mouth putting on a show: bigger and brighter. On paper they are terms.
     const mark = h('span.mark'), lang = getLang(), show = this.kind === 'speech' || this.kind === 'paper' || (this.kind === 'tell' && spaceless(lang)); for (const w of words(this.kind === 'paper' ? text.replace(/\bOK\b/g, CAP) : text, lang)) { if (w.space) { this.body.append(' '); continue; } const sung = w.sung && this.kind === 'speech', e = h(`span.w${w.loud && show ? '.loud' : ''}${sung ? '.sung' : ''}`); for (const ch of w.s) { const c = ch === CAP ? h('kbd.c', { 'data-b': 'A' }, 'Enter') : h(`span.c${sung && TILDE.test(ch) ? '.til' : ''}`, null, ch); if (sung) c.style.setProperty('--i', String(this.cs.length)); this.cs.push(c); e.append(c); } const l = w.hangs ? this.body.lastElementChild : null; if (l) { const both = h('span.whole'); l.replaceWith(both); both.append(l, e); } else this.body.append(e); } (this.body.lastElementChild ?? this.body).append(mark);
     this.el.classList.remove('on', 'ready', 'dim'); void this.el.offsetWidth; this.el.classList.add('on'); settle(getComputedStyle(this.body).display === 'inline' ? this.el : this.body); // the narrator's strip is a grid, the lines are one level deeper
-    const w = this.el.offsetWidth, hh = this.el.offsetHeight; if (this.kind === 'tell') this.el.style.top = hh > 176 ? `${1066 - hh}px` : ''; /* three lines grow upwards, not over the edge */ if (this.kind === 'speech' || this.kind === 'tell') this.el.style.backgroundImage = brushShape(w, hh, seed % 7 + 1); else if (this.kind === 'paper') this.el.style.backgroundImage = paperShape(w, hh, seed % 9 + 1); else {
+    const w = this.el.offsetWidth, hh = this.el.offsetHeight; if (this.kind === 'tell') this.el.style.top = hh > 176 ? `${1066 - hh}px` : ''; /* three lines grow upwards, not over the edge */ if (this.kind === 'speech') { const up = Math.max(0, 446 + hh - this.floor()); this.el.style.top = up ? `${446 - up}px` : ''; this.el.style.setProperty('--tail', `${66 + up}px`); } /* and the tail goes on pointing at her mouth */ if (this.kind === 'speech' || this.kind === 'tell') this.el.style.backgroundImage = brushShape(w, hh, seed % 7 + 1); else if (this.kind === 'paper') this.el.style.backgroundImage = paperShape(w, hh, seed % 9 + 1); else {
       const rows: number[][] = []; for (const e of this.body.children) { const x = e as HTMLElement, l = x.offsetLeft, t = x.offsetTop, r = l + x.offsetWidth, b = t + x.offsetHeight, last = rows[rows.length - 1]; if (last && Math.abs(last[1] - t) < 20) last[2] = Math.max(last[2], r); else rows.push([l, t, r, b]); }
       this.el.style.setProperty('--wash', washShape(w, hh, rows, seed % 9 + 1));
     }
@@ -37,9 +37,9 @@ class Line {
     if (this.n >= this.cs.length) this.finish();
   }
   finish(): void { for (; this.n < this.cs.length; this.n++) this.cs[this.n].classList.add('in'); this.typing = false; }
-  hide(): void { this.el.classList.remove('on', 'ready', 'dim'); this.typing = false; }
+  hide(): void { const k = this.on ? this.keep : null; this.keep = null; k?.(); this.el.classList.remove('on', 'ready', 'dim'); this.typing = false; }
   /** The same sentence in another language: somebody has opened the options in the middle of it. */
-  again(): void { if (!this.on) return; const was = ['ready', 'dim'].filter((c) => this.el.classList.contains(c)), { age, asked, stay, seen, leave } = this; this.set(this.say, this.seed); this.finish(); this.el.classList.add(...was); Object.assign(this, { age, asked, stay, seen, leave }); }
+  again(): void { if (!this.on) return; const was = ['ready', 'dim'].filter((c) => this.el.classList.contains(c)), { age, asked, stay, seen, leave, keep } = this; this.set(this.say, this.seed); this.finish(); this.el.classList.add(...was); Object.assign(this, { age, asked, stay, seen, leave, keep }); }
   /** The player has gone on: then it has been read. */
   skim(): void { this.finish(); this.seen = true; }
   /** Everybody has had the time to read it, slow readers too. Counted from the first letter. */
@@ -92,6 +92,13 @@ export class Ui {
     const l = this.lines[kind]; l.set(() => marked(text, v), this.seed++); this.lastLine = l; this.waited = 0;
     // In a story two voices may stand side by side, and the older one steps back: it has been read. At the table it leaves.
     for (const o of Object.values(this.lines)) if (o !== l && o.on) { const pair = (kind === 'speech' && (o.kind === 'writing' || o.kind === 'paper')) || (o.kind === 'speech' && (kind === 'writing' || kind === 'paper')); if (pair && o.asked) { o.finish(); o.el.classList.remove('ready'); o.el.classList.add('dim'); } else o.hide(); }
+  }
+  /** The paper that lies there now is a rule. When it leaves it goes into the menu, where the rules can be read again. `say`: with the word beside the button. */
+  keep(say: boolean): void {
+    this.lines.paper.keep = () => {
+      const from = this.lines.paper.el, to = this.root.querySelector<HTMLElement>('.corner.menu:not(.off)'); if (!to || this.fast) return; const c = from.cloneNode(true) as HTMLElement; c.classList.add('kept'); c.style.setProperty('--y', `${72 - from.offsetTop - from.offsetHeight / 2}px`); this.root.append(c); this.onSound('page');
+      c.addEventListener('animationend', () => { c.remove(); to.classList.remove('got'); void to.offsetWidth; to.classList.add('got'); if (!say) return; const tag = h('b.gottag', null, tr(S.inRules)); tag.style.backgroundImage = paperShape(250, 62, 3); tag.addEventListener('animationend', () => tag.remove()); this.root.append(tag); });
+    };
   }
   /** The line leaves by itself, but never before it can have been read. */
   fadeAfter(k: Voice, secs: number): void { const l = this.lines[k]; l.leave = l.age + secs + weigh(l.text) * 0.03; }
