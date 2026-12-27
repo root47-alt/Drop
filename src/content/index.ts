@@ -1,4 +1,4 @@
-import type { Achievement, AgainScript, Bark, Barks, Beat, BulbId, Dare, Ending, EndingId, EveningScript, InsomniaText, ItemText, LastChoice, NightScript, Present, Reply, RuleId, T, TrickId, Truth } from './types.ts';
+import type { Achievement, AgainScript, Bark, Barks, Beat, BulbId, Dare, Ending, EndingId, EveningScript, InsomniaText, ItemText, LastChoice, NightScript, Present, Reply, RuleId, Sold, T, TrickId, Truth } from './types.ts';
 
 /** Everything that is written, in one place. Files are found by name, so a missing chapter never stops the rest from working. */
 const files = import.meta.glob<Record<string, unknown>>(['./night*.ts', './evenings.ts', './truths.ts', './dares.ts', './endings.ts', './items.ts', './achievements.ts', './insomnia.ts', './faces.ts', './presents.ts'], { eager: true });
@@ -16,7 +16,7 @@ export const secondThought: Reply | null = get<Reply | null>('secondThought', nu
 export const quietNight: Beat[] = get('quietNight', []);
 /** Watt's counter: questions about the old bulb, and presents for Lumi. */
 export const presents: Present[] = get('presents', []);
-export const watt = { asks: get<{ q: T; a: T }[]>('asks', []), all: get<T>('askedAll', { en: '', es: '' }) };
+export const watt = { asks: get<{ q: T; a: T }[]>('asks', []), all: get<T>('askedAll', { en: '', es: '' }), sold: get<Sold>('sold', { bulb: [], trick: [], mug: { en: '', es: '' }, scarf: { en: '', es: '' }, light: { en: '', es: '' } }) };
 export const gifts = { mugWord: get<T>('mugWord', { en: '', es: '' }), lastClick: get<T>('lastClick', { en: '', es: '' }), ownMug: get<T>('ownMug', { en: '', es: '' }) };
 export const truths: Truth[] = get('truths', []);
 export const dares: Dare[] = get('dares', []);

@@ -9,7 +9,7 @@ import { caps, loud, settle, whole } from '../../ui/loud.ts';
 import { scroller } from '../../ui/nav.ts';
 import { P } from '../../ui/strings_phone.ts';
 import { INK, LIP, PINK, blobPts, dot, g as grp, hatch, heartPts, lined, ln, path, pen, poly, ring, rnd, sh, sheet, svg, tone, uri, wob } from './draw.ts';
-import { NERVOUS, arriving, blotch, bubble, gone, ready, skin, snug, strip, type App, type Live, type Phone } from './shell.ts';
+import { NERVOUS, arriving, blotch, bubble, gone, oncemore, ready, skin, snug, strip, type App, type Live, type Phone } from './shell.ts';
 import { feeler, heart } from './things.ts';
 
 /** The chat: her messages come in one after the other, you answer once, she answers back. Noa and the unknown number have their own threads. */
@@ -17,9 +17,10 @@ export type Who = 'lumi' | 'noa' | 'them'; type By = Who | 'you';
 const NOTE = /^@nolights:\s*/; const isNote = (x: T): boolean => NOTE.test(x.en);
 
 class Thread {
-  readonly el = h('div.ph-log.hit'); private inner = h('div.in'); private queue: { by: By; t: T }[] = []; private left = 0; private dots: HTMLElement | null = null; private follow = true; private n = 0; unread = 0; last: HTMLElement | null = null; /** Somebody is typing. */ busy = false;
+  readonly el = h('div.ph-log.hit'); private inner = h('div.in'); private queue: { by: By; t: T; hand: boolean; key: boolean }[] = []; private left = 0; private dots: HTMLElement | null = null; private follow = true; private n = 0; unread = 0; last: HTMLElement | null = null; /** Somebody is typing. */ busy = false;
   constructor(readonly g: Game, readonly who: Who, private live: Live, private soft: boolean, private o: { seen: () => boolean; onNote: (t: T) => void; onLine: () => void }) { this.el.append(this.inner); this.el.classList.add(who); scroller(g, this.el); this.el.addEventListener('wheel', () => { this.follow = false; }); this.el.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') this.follow = false; }); this.el.addEventListener('click', () => this.hurry()); }
-  say(lines: readonly T[], by: By = this.who, wait = 0.35): void { if (!this.queue.length && !this.dots) this.left = wait; this.queue.push(...lines.map((t) => ({ by, t }))); }
+  /** With `hand` she writes it herself: small letters, no brush stroke behind them. A `key` line is one of the few that a long night is about: it is big, and it waits for you. */
+  say(lines: readonly T[], by: By = this.who, wait = 0.35, hand = false, key = false): void { if (!this.queue.length && !this.dots) this.left = wait; this.queue.push(...lines.map((t) => ({ by, t, hand, key }))); }
   get idle(): boolean { return !this.queue.length && !this.dots; }
   /** A tap shows what is being typed at once. */
   hurry(): boolean { if (!this.queue.length) return false; this.left = Math.min(this.left, 0.02); if (!this.dots && this.queue.length) this.rush = 1; return true; } private rush = 0;
@@ -28,10 +29,10 @@ class Thread {
     if (!this.queue.length || (this.left -= dt * (this.g.ui.fast ? 12 : this.g.ui.speed > 4 ? 4 : 1)) > 0) return; const l = this.queue[0];
     if (isNote(l.t)) { this.queue.shift(); this.o.onNote(l.t); this.left = 0.5; return; }
     if (!this.dots && l.by !== 'you' && !this.rush) { this.dot(l.by); this.left = 0.45 + Math.min(1.25, weigh(tr(l.t)) * 0.017); return; }
-    this.queue.shift(); this.dots?.remove(); this.dots = null; this.rush = 0; this.put(l.by, l.t); this.left = 0.55; if (!this.o.seen()) this.unread++; this.o.onLine();
+    this.queue.shift(); this.dots?.remove(); this.dots = null; this.rush = 0; this.put(l.by, l.t, l.hand, l.key); this.left = 0.55; if (!this.o.seen()) this.unread++; this.o.onLine();
   }
   /** Everything that was still on its way is there. */
-  flush(): void { this.dots?.remove(); this.dots = null; for (const l of this.queue) if (!isNote(l.t)) this.put(l.by, l.t); this.queue = []; }
+  flush(): void { this.dots?.remove(); this.dots = null; for (const l of this.queue) if (!isNote(l.t)) this.put(l.by, l.t, l.hand, l.key); this.queue = []; }
   /** One more line of a long night. Nobody could read that fast, so only its shape is there. */
   scribble(i: number, lamp = false): void {
     const you = !lamp && (i % 5 === 1 || i % 5 === 4), pic = lamp || i % 5 === 3, w = lamp ? 250 : pic ? 176 : 230 + Math.round(rnd(i, 4) * 370), hh = lamp ? 236 : pic ? 176 : 74 + (rnd(i, 7) > 0.6 ? 40 : 0), c = you ? INK : i % 2 ? PINK : '#ffe3ee'; let s = you ? strip(w, hh, i) : this.soft || lamp ? '' : bubble(w, hh, i, COLOR.lumi.fill, COLOR.lumi); const line = (y: number, l: number): void => { const p: [number, number, number][] = [], n = Math.round(l / 17); for (let k = 0; k <= n; k++) p.push([38 + k * 17, y + (k % 2 ? 8 : -8) * (0.5 + rnd(k, i)), 5 + 3 * rnd(k, i + 1)]); s += ln(p, this.soft && !you ? '#dfe5c8' : c, i, 0.8, 4); };
@@ -41,8 +42,8 @@ class Thread {
   /** The three dots, without a word behind them. */
   think(on: boolean): void { if (on === !!this.dots) return; if (on) this.dot('lumi'); else { this.dots?.remove(); this.dots = null; } this.busy = on; }
   private dot(by: By): void { this.dots = h(`div.ph-row.${by}.wait`, null, h('div.ph-b', { html: svg(150, 80, (this.soft ? '' : bubble(150, 80, 3, COLOR[by].fill, COLOR[by])) + [46, 78, 110].map((x, i) => grp(dot(x, 42, 8, by === 'lumi' ? PINK : INK, i), '', `d${i}`)).join('')) })); this.inner.append(this.dots); this.follow = true; }
-  put(by: By, t: T): HTMLElement {
-    const b = h('div.ph-b'), row = h(`div.ph-row.${by}${this.soft && by === 'lumi' ? '.soft' : ''}`, null, b), n = ++this.n; this.inner.append(row); this.live.do(() => { const s = h('span', null, ...(by === 'lumi' ? (this.soft ? whole(tr(t)) : loud(t)) : caps(t))); b.replaceChildren(s); if (this.soft && by === 'lumi') return; settle(b); snug(b, s); skin(b, (w, hh) => by === 'you' ? strip(w, hh, n + 2) : by === 'them' ? label(w, hh, n) : bubble(w, hh, n, COLOR[by].fill, COLOR[by])); });
+  put(by: By, t: T, hand = false, key = false): HTMLElement {
+    const own = by === 'lumi' && (this.soft || hand), b = h('div.ph-b'), row = h(`div.ph-row.${by}${own ? '.soft' : ''}${own && !this.soft ? '.own' : ''}${key ? '.big.held' : ''}`, null, b), n = ++this.n; this.inner.append(row); this.live.do(() => { const s = h('span', null, ...(by === 'lumi' ? (own ? whole(tr(t)) : loud(t)) : caps(t))); b.replaceChildren(s); if (own) return; settle(b); snug(b, s); skin(b, (w, hh) => by === 'you' ? strip(w, hh, n + 2) : by === 'them' ? label(w, hh, n) : bubble(w, hh, n, COLOR[by].fill, COLOR[by])); });
     b.style.transform = `rotate(${(wob(n, by.length) * 1.1).toFixed(2)}deg)`; if (by !== 'you') row.animate([{ transform: 'translate(-30px, 34px) scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,1.7,.4,1)' }); this.follow = true; this.last = row; return row;
   }
   /** Two blue ticks under her last words. */
@@ -52,8 +53,8 @@ const COLOR: Record<By, { fill: string; edge?: string; ink?: number }> = { lumi:
 /** Always the same street lamp, never from the same side. */
 const street = (i: number): string => {
   const a = Math.round(26 * wob(i, 3)), x = 124 + 34 * wob(i, 5), k = 0.8 + 0.5 * rnd(i, 6), n = ['#2a2766', '#3a2160', '#1f2f63'][i % 3], o: [number, number][] = [[12, 10], [238, 5], [244, 226], [8, 230]], q: [number, number][] = [[24, 22], [226, 18], [231, 208], [21, 211]];
-  return sh(o.map(([x, y]) => [x + 6, y + 9] as [number, number]), INK, false, 'opacity=".45"') + sh(q, n, false) + hatch(34, 26, 180, 60, 10, i, tone(n), 9, 0.7)
-    + grp(sh([[-13, -44], [13, -46], [66, 78], [-62, 80]], '#ffd56b', false, 'opacity=".9"') + sh([[-6, -44], [6, -45], [34, 78], [-32, 79]], '#fff0b0', false, 'opacity=".9"') + ln([[52, 96, 10], [50, -30, 9], [42, -62, 8], [18, -72, 8], [0, -60, 6]], INK, i) + dot(0, -44, 17, '#fffbe6', i) + ln([[-26, -50, 5], [-12, -64, 10], [0, -68, 12], [14, -64, 10], [26, -52, 5]], INK, i + 1), `translate(${x.toFixed(0)} 122) rotate(${a}) scale(${k.toFixed(2)})`)
+  return sh(o.map(([x, y]) => [x + 6, y + 9] as [number, number]), INK, false, 'opacity=".45"') + `<clipPath id="lp${i}"><path d="${poly(o)}"/></clipPath><g clip-path="url(#lp${i})">` + sh(q, n, false) + hatch(34, 26, 180, 60, 10, i, tone(n), 9, 0.7)
+    + grp(sh([[-13, -44], [13, -46], [66, 78], [-62, 80]], '#ffd56b', false, 'opacity=".9"') + sh([[-6, -44], [6, -45], [34, 78], [-32, 79]], '#fff0b0', false, 'opacity=".9"') + ln([[52, 96, 10], [50, -30, 9], [42, -62, 8], [18, -72, 8], [0, -60, 6]], INK, i) + dot(0, -44, 17, '#fffbe6', i) + ln([[-26, -50, 5], [-12, -64, 10], [0, -68, 12], [14, -64, 10], [26, -52, 5]], INK, i + 1), `translate(${x.toFixed(0)} 122) rotate(${a}) scale(${k.toFixed(2)})`) + '</g>'
     + path(poly(o) + poly([...q].reverse()), '#fff6e4', 'fill-rule="evenodd"') + lined(o, 'none', 5, i, { smooth: false }) + lined(q, 'none', 3.4, i + 3, { smooth: false });
 };
 const BULB = (c: string): string => ln([[-8, -30, 6], [-9, -16, 6], [-24, 4, 7], [-15, 26, 7], [13, 27, 7], [23, 4, 7], [9, -16, 6], [8, -31, 6], [-8, -30, 6]], c, 2) + ln([[-8, 0, 4], [0, 11, 4], [8, -1, 4]], c);
@@ -64,17 +65,17 @@ const label = (w: number, hh: number, n: number): string => sheet(w, hh, n + 20,
 export interface ChatOpt { script: EveningScript; chat: readonly T[]; noa: readonly (T | YourTurn)[]; soft: boolean; level: number; face: HTMLCanvasElement; /** Her, as big as the wall behind the messages. */ poster: HTMLCanvasElement | null; onReply: (r: Reply, i: number) => void; onRead: () => void; onNote: (t: T) => void; onOffer: () => void; canPay: () => boolean; /** The answers have come, or they are gone. */ turn?: (mine: boolean) => void }
 /** What you may answer, from top to bottom. The index -1 leaves her on read. */
 export class Chat implements App {
-  readonly id = 'chat'; readonly el = h('div'); private threads = new Map<Who, Thread>(); private who: Who = 'lumi'; private heads = new Map<Who, HTMLElement>(); private name = h('div.nm'); private state = h('div.st'); private strips = h('div.ph-strips'); /** What you could write to Noa. */ private mine = h('div.ph-strips.mine'); private talk: (T | YourTurn)[] = []; private wall = h('div.ph-wall'); private head = h('div.ph-head', { 'data-clear': '1' }); private offered = false; private later = 0; answered = false; private shownStrips = false;
+  readonly id = 'chat'; readonly el = h('div'); private threads = new Map<Who, Thread>(); private who: Who = 'lumi'; private heads = new Map<Who, HTMLElement>(); private name = h('div.nm'); private state = h('div.st'); private strips = h('div.ph-strips'); /** What you could write to Noa. */ private mine = h('div.ph-strips.mine'); /** And to a number you do not know. */ private nope = h('div.ph-strips.nope'); private hungUp = false; private talk: (T | YourTurn)[] = []; private wall = h('div.ph-wall'); private head = h('div.ph-head', { 'data-clear': '1' }); private offered = false; private later = 0; answered = false; private shownStrips = false;
   constructor(readonly g: Game, readonly phone: Phone, readonly live: Live, readonly o: ChatOpt) {
     const e = o.script, head = this.head; if (o.poster) { o.poster.className = 'ph-her'; this.wall.append(o.poster); } this.el.append(this.wall); if (o.soft) this.el.classList.add('soft');
     const mk = (w: Who): Thread => { const t = new Thread(g, w, live, w === 'lumi' && o.soft, { seen: () => phone.app === 'chat' && this.who === w, onNote: o.onNote, onLine: () => this.came(w) }); this.threads.set(w, t); this.el.append(t.el); return t; };
-    mk('lumi').say(o.chat, 'lumi', 0.5); mk('noa'); if (e.unknown) mk('them'); this.el.append(head, h('div.ph-who', null, this.name, this.state)); for (const w of this.threads.keys()) this.face(w); phone.over.append(this.strips, this.mine); this.select('lumi', true); live.do(() => this.names());
+    mk('lumi').say(o.chat, 'lumi', 0.5); mk('noa'); if (e.unknown) mk('them'); this.el.append(head, h('div.ph-who', null, this.name, this.state)); for (const w of this.threads.keys()) this.face(w); phone.over.append(this.strips, this.mine, this.nope); this.select('lumi', true); live.do(() => this.names());
   }
   private face(w: Who): void {
     const pic = w === 'lumi' ? copy(this.o.face, 300) : w === 'noa' ? h('img', { src: 'art/av/noa.webp', alt: '', draggable: false }) : h('div', { html: svg(300, 300, STRANGER) }); const b = h('button.ph-face', { onclick: () => { if (this.who === w) this.threads.get(w)!.hurry(); else this.select(w); } }, h('div.pic', null, pic), h('i', { html: svg(220, 220, frame(w, w === 'lumi' ? this.o.level : -1, this.o.soft)) }), h('span.ph-badge.off')); if (w === 'them') b.classList.add('off'); this.heads.set(w, b); this.el.append(b);
   }
-  private came(w: Who): void { const seen = this.phone.app === 'chat' && this.who === w; if (w === 'lumi') { if (this.first) { this.first = false; this.phone.buzz(1); } else this.phone.buzz(0.45); this.g.snd.sfx('phone_get', { vol: seen ? 0.8 : 0.5 }); } else if (!seen) { this.phone.buzz(w === 'them' ? 1.4 : 0.8); this.g.snd.sfx('phone_get', { vol: 0.5, rate: w === 'them' ? 0.7 : 1.1 }); } else this.g.snd.sfx('phone_get', { vol: 0.6, rate: w === 'them' ? 0.7 : 1.1 }); this.count(); }
-  private first = true;
+  private came(w: Who): void { this.phone.pass(1 + (++this.msgs * 7) % 3); const seen = this.phone.app === 'chat' && this.who === w; if (w === 'lumi') { if (this.first) { this.first = false; this.phone.buzz(1); } else this.phone.buzz(0.45); this.g.snd.sfx('phone_get', { vol: seen ? 0.8 : 0.5 }); } else if (!seen) { this.phone.buzz(w === 'them' ? 1.4 : 0.8); this.g.snd.sfx('phone_get', { vol: 0.5, rate: w === 'them' ? 0.7 : 1.1 }); } else this.g.snd.sfx('phone_get', { vol: 0.6, rate: w === 'them' ? 0.7 : 1.1 }); this.count(); }
+  private first = true; private msgs = 0;
   private count(): void { let n = 0; for (const [w, t] of this.threads) { const b = this.heads.get(w)!.querySelector<HTMLElement>('.ph-badge')!; if (this.phone.app === 'chat' && this.who === w) t.unread = 0; b.classList.toggle('off', !t.unread); b.textContent = String(t.unread); if (t.unread) b.style.backgroundImage = uri(72, 72, blotch(36, 34, 7)); n += t.unread; } this.phone.badge('chat', n); }
   select(w: Who, quiet = false): void {
     if (!quiet) { this.g.snd.sfx('ui_move', { vol: 0.6 }); this.phone.brief(); } this.who = w; let k = 0; for (const [x, b] of this.heads) { b.classList.remove('s0', 's1', 's2'); b.classList.add(x === w ? 's0' : `s${++k}`); } for (const [x, t] of this.threads) gone(t.el, x !== w); this.el.dataset.who = w; const soft = w === 'lumi' && this.o.soft; this.head.innerHTML = svg(784, 172, headShape(w, soft)); this.wall.style.backgroundImage = wallpaper(w, soft); this.names(); this.count(); this.layout();
@@ -84,14 +85,14 @@ export class Chat implements App {
   shown(): void { this.count(); this.layout(); }
   hidden(): void { this.layout(); }
   /** The strips are there when it is your turn, and only over her chat. */
-  private layout(): void { const on = this.phone.app === 'chat' && this.who === 'lumi' && this.strips.childElementCount > 0, off = this.phone.app === 'chat' && this.who === 'them' && !!this.offer; gone(this.strips, !on || this.up); const own = this.phone.app === 'chat' && this.who === 'noa' && this.mine.childElementCount > 0; gone(this.mine, !own || this.up); this.threads.get('noa')!.el.classList.toggle('two', own); if (this.offer) { gone(this.offer, !off); this.armed = 0; this.price(); } this.threads.get('lumi')!.el.classList.toggle('short', on && this.strips.childElementCount > 2); this.threads.get('lumi')!.el.classList.toggle('mid', on && this.strips.childElementCount < 3); }
+  private layout(): void { const on = this.phone.app === 'chat' && this.who === 'lumi' && this.strips.childElementCount > 0, off = this.phone.app === 'chat' && this.who === 'them' && !!this.offer; gone(this.strips, !on || this.up); const own = this.phone.app === 'chat' && this.who === 'noa' && this.mine.childElementCount > 0; gone(this.mine, !own || this.up); this.threads.get('noa')!.el.classList.toggle('two', own); gone(this.nope, !off); if (this.offer) { gone(this.offer, !off); this.armed = 0; this.price(); } this.threads.get('lumi')!.el.classList.toggle('short', on && this.strips.childElementCount > 2); this.threads.get('lumi')!.el.classList.toggle('mid', on && this.strips.childElementCount < 3); }
 
   step(dt: number): void {
     if (this.armed && (this.armed = Math.max(0, this.armed - dt)) === 0) this.price(); for (const t of this.threads.values()) t.step(dt); this.status(); const L = this.threads.get('lumi')!; if (this.up) { this.through(dt, L); return; }
     if (L.idle && !this.shownStrips && !this.answered) this.offerReplies(); if (this.late2 && L.idle && (this.pause -= dt * (this.g.ui.fast ? 12 : 1)) <= 0) this.late2();
     if (this.talk.length && this.threads.get('noa')!.idle && !this.mine.childElementCount) this.noa();
     // Noa and the stranger write once she has said her first words. They do not wait for your answer.
-    if (this.shownStrips || this.answered) { this.later += dt * (this.g.ui.fast ? 12 : 1); if (this.later > 1.6 && !this.offered) { this.offered = true; this.talk = [...this.o.noa]; } if (this.later > 6 && this.o.script.unknown && !this.offer) this.stranger(); }
+    if (this.shownStrips || this.answered) { this.later += dt * (this.g.ui.fast ? 12 : 1); if (this.later > 1.6 && !this.offered) { this.offered = true; this.talk = [...this.o.noa]; } if (this.later > 6 && this.o.script.unknown && !this.offer && !this.hungUp) this.stranger(); }
   }
   hurry(): boolean { return this.threads.get(this.who)!.hurry(); }
   /** You stay up. The papers are gone, the two of you write until the clock is ashamed. */
@@ -101,31 +102,41 @@ export class Chat implements App {
     if ((this.night -= dt) > 0 || this.day === 6) return; const n = this.nights++; if (this.day === 5) { this.night = n % 2 ? 0.8 : 1.2 + rnd(n, 3); L.think(!(n % 2)); return; } if (this.day === 1 && n > 18) return;
     this.night = this.day === 1 ? 0.3 : 0.18 + 0.6 * rnd(n, 9); L.scribble(n, this.day === 1); this.g.snd.sfx(n % 5 === 2 && this.day > 1 ? 'phone_send' : 'phone_get', { vol: 0.16 });
   }
+  /** One of the few lines this night is about: a message like every other one, but the scribbling stops for it, and it stays until you have read it. */
+  async line(t: T, hand: boolean): Promise<void> { const L = this.threads.get('lumi')!; this.night = Infinity; L.think(false); L.say([t], 'lumi', 0.1, hand, true); await this.g.dir.until(() => L.idle); }
+  /** You have read it, and the two of you go on writing. */
+  went(): void { this.threads.get('lumi')!.last?.classList.remove('held'); this.night = 0.5; }
   /** Nothing is being typed any more. */
   get calm(): boolean { return this.threads.get('lumi')!.idle; }
   /** Back to the one paper that still lies there. */
   once(): void { this.up = false; this.select('lumi', true); this.late2?.(); }
+  /** She has written, and now it is your turn. */
+  get asked(): boolean { return this.shownStrips; }
+  /** From somebody else back to her. False when you are with her already. */
+  home(): boolean { if (this.who === 'lumi') return false; this.select('lumi'); return true; }
   get log(): HTMLElement { return this.threads.get(this.who)!.el; }
-  firstReply(): HTMLElement | null { const b = this.who === 'noa' ? this.mine : this.strips; return ready(b) ? b.querySelector('button') : null; }
+  /** Where the keys begin: at your answers, but never on something that costs a week. */
+  get start(): HTMLElement { return (this.who === 'them' ? null : this.firstReply()) ?? this.log; }
+  firstReply(): HTMLElement | null { if (this.who === 'them') return this.offer; const b = this.who === 'noa' ? this.mine : this.strips; return ready(b) ? b.querySelector<HTMLElement>('button:not([inert])') : null; }
 
   // ------------------------------------------------------------ your turn
   private offerReplies(): void {
-    this.shownStrips = true; this.born = performance.now(); this.o.script.replies.forEach((r, i) => this.strip(r, i)); const b = h('button.ph-onread', { onclick: (e: MouseEvent) => { if (!this.early(e)) this.leave(); } }, h('i', { html: svg(74, 44, TICKS('#57a8ff')) }), h('span')); this.strips.append(b); this.live.do(() => { b.lastElementChild!.textContent = tr(P.onRead); skin(b, (w, hh) => bubble(w, hh, 8, INK, { tail: 0, edge: '#3b6fb0' })); }); this.enter(b, 3); this.layout(); this.o.turn?.(true);
+    this.shownStrips = true; this.born = performance.now(); this.o.script.replies.forEach((r, i) => this.strip(r, i)); const b = h('button.ph-onread', { 'data-perch': 'side', onclick: (e: MouseEvent) => { if (!this.early(e)) this.leave(); } }, h('i', { html: svg(74, 44, TICKS('#57a8ff')) }), h('span')); this.strips.append(b); this.live.do(() => { b.lastElementChild!.textContent = tr(P.onRead); skin(b, (w, hh) => bubble(w, hh, 8, INK, { tail: 0, edge: '#3b6fb0' })); }); this.enter(b, 3); this.layout(); this.o.turn?.(true);
   }
   /** They fly in exactly where a finger in a hurry is still tapping. Nobody has read them yet, so nobody has chosen one. */
   private early(e: MouseEvent): boolean { const b = e.currentTarget as HTMLElement; return !this.g.ui.fast && (e.timeStamp - (this.births.get(b) ?? this.born) < 450 || arriving(b)); } private born = 0; private births = new WeakMap<HTMLElement, number>();
   private strip(r: Reply, i: number, then?: () => void): HTMLElement { const b = this.paper(this.strips, r.t, i, () => { this.answer(r, i, b); then?.(); }); return b; }
-  private paper(to: HTMLElement, t: T, i: number, send: () => void): HTMLElement { const b = h('button.ph-strip', { onclick: (e: MouseEvent) => { if (!this.early(e)) send(); }, 'data-go': 'reply' }, h('span')); to.append(b); this.births.set(b, performance.now()); this.live.do(() => { b.firstElementChild!.replaceChildren(...whole(tr(t))); settle(b); skin(b, (w, hh) => strip(w, hh, i + 11, '#fff6e4', 6)); }); this.enter(b, i); return b; }
+  private paper(to: HTMLElement, t: T, i: number, send: () => void): HTMLElement { const b = h('button.ph-strip', { 'data-perch': 'side', onclick: (e: MouseEvent) => { if (!this.early(e)) send(); }, 'data-go': 'reply' }, h('span')); to.append(b); this.births.set(b, performance.now()); this.live.do(() => { b.firstElementChild!.replaceChildren(...whole(tr(t))); settle(b); skin(b, (w, hh) => strip(w, hh, i + 11, '#fff6e4', 6)); }); this.enter(b, i); return b; }
   private enter(b: HTMLElement, i: number): void { b.animate([{ transform: `translate(${i % 2 ? 60 : -60}px, 260px) rotate(${i % 2 ? 9 : -9}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { id: 'in', duration: 300, delay: i * 60, easing: 'cubic-bezier(.2,1.35,.4,1)', fill: 'backwards' }); if (!i) this.g.snd.sfx('page', { vol: 0.5 }); }
   private clearStrips(but?: HTMLElement): void { this.answered = true; this.fall(this.strips, but); this.o.turn?.(false); }
   private fall(from: HTMLElement, but?: HTMLElement): void { for (const [i, e] of [...from.children].entries()) { if (e === but) continue; (e as HTMLElement).inert = true; const a = e.animate([{ transform: 'none' }, { transform: `translate(${wob(i, 3) * 90}px, 420px) rotate(${wob(i, 5) * 24}deg)` }], { duration: 300, easing: 'ease-in', fill: 'forwards' }); a.onfinish = () => { e.remove(); this.layout(); }; } }
   /** Your paper flies into the chat and stays there. */
   private answer(r: Reply, i: number, from: HTMLElement): void {
-    if (this.answered && this.secondLeft === null) return; const L = this.threads.get('lumi')!; this.clearStrips(from); this.send(L, r.t, from); this.secondLeft = null; this.layout(); this.o.onReply(r, i); L.say(r.back, 'lumi', 0.7);
+    if (this.answered && this.secondLeft === null) return; const L = this.threads.get('lumi')!; this.clearStrips(from); this.send(L, r.t, from); this.secondLeft = null; this.layout(); this.o.turn?.(false); this.o.onReply(r, i); L.say(r.back, 'lumi', 0.7);
   }
   private send(to: Thread, t: T, from: HTMLElement): void {
     const a = from.getBoundingClientRect(); from.remove(); const row = to.put('you', t), z = this.g.stage.scale, b = row.firstElementChild!.getBoundingClientRect(), dx = (a.left - b.left) / z, dy = (a.top - b.top) / z; row.firstElementChild!.animate([{ transform: this.g.stage.turned ? `translate(${dy}px, ${-dx}px)` : `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.3,1.2,.4,1)' });
-    this.g.snd.sfx('phone_send'); this.phone.r.kick(10);
+    this.g.snd.sfx('phone_send'); this.phone.r.kick(10); this.phone.pass(1);
   }
   /** The talk with Noa goes on: what comes next from Noa, or your two papers. They only change what Noa writes back. */
   private noa(): void {
@@ -142,10 +153,12 @@ export class Chat implements App {
   private offer: HTMLElement | null = null; private armed = 0; private at = 0;
   private stranger(): void {
     const u = this.o.script.unknown!, t = this.threads.get('them')!; this.heads.get('them')!.classList.remove('off'); t.say(u.t, 'them', 0.1);
-    const b = h('button.ph-offer', { onclick: (e: MouseEvent) => { if (!this.o.canPay()) { this.g.snd.sfx('ui_deny'); b.animate([{ transform: 'translateX(-9px)' }, { transform: 'translateX(9px)' }, { transform: 'none' }], { duration: 160 }); this.price(); return; } if (!this.armed) { this.armed = 9; this.at = e.timeStamp; this.g.snd.sfx('ui_ok', { rate: 0.7 }); this.price(); return; } if (e.timeStamp - this.at >= NERVOUS) this.o.onOffer(); else this.at = e.timeStamp; } }, h('b'), h('span.cost', null, h('i', { style: { backgroundImage: iconUrl('dust', 120) } }), String(u.cost)), h('small')); this.offer = b; this.phone.over.append(b); this.live.do(() => this.price()); this.layout(); this.count();
+    const b = h('button.ph-offer', { onclick: (e: MouseEvent) => { if (!this.o.canPay()) { this.g.snd.sfx('ui_deny'); b.animate([{ transform: 'translateX(-9px)' }, { transform: 'translateX(9px)' }, { transform: 'none' }], { duration: 160 }); this.price(); return; } if (!this.armed) { this.armed = 9; this.at = e.timeStamp; this.g.snd.sfx('ui_ok', { rate: 0.7 }); this.price(); return; } if (e.timeStamp - this.at >= NERVOUS) this.o.onOffer(); else this.at = e.timeStamp; } }, h('b'), h('span.cost', null, h('i', { style: { backgroundImage: iconUrl('dust', 120) } }), String(u.cost)), h('small')); this.offer = b; this.phone.over.append(b); this.live.do(() => this.price());
+    // Or you say that they have the wrong number. They take that very politely.
+    const no = this.paper(this.nope, P.wrong, 1, () => { if (this.hungUp || !no.isConnected) return; this.hungUp = true; this.send(t, P.wrong, no); this.offer = null; b.inert = true; b.animate([{ transform: 'none' }, { transform: 'translate(60px, 460px) rotate(14deg)' }], { duration: 340, easing: 'ease-in', fill: 'forwards' }).onfinish = () => b.remove(); this.layout(); t.say([u.no], 'them', 0.9); this.o.turn?.(false); }); this.layout(); this.count();
   }
-  private price(): void { const b = this.offer, can = this.o.canPay(); if (!b) return; if (!can) this.armed = 0; b.classList.toggle('armed', this.armed > 0); b.classList.toggle('poor', !can); b.firstElementChild!.replaceChildren(...whole(tr(this.o.script.unknown!.offer))); b.lastElementChild!.textContent = !can ? tr(P.poor) : this.armed ? tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more) : ''; skin(b, (w, hh) => tag(w, hh)); }
-  end(): void { this.strips.remove(); this.mine.remove(); this.offer?.remove(); }
+  private price(): void { const b = this.offer, can = this.o.canPay(); if (!b) return; if (!can) this.armed = 0; b.classList.toggle('armed', this.armed > 0); b.classList.toggle('poor', !can); b.firstElementChild!.replaceChildren(...whole(tr(this.o.script.unknown!.offer))); b.lastElementChild!.replaceChildren(...(!can ? [tr(P.poor)] : this.armed ? oncemore(this.g) : [])); skin(b, (w, hh) => tag(w, hh)); }
+  end(): void { this.strips.remove(); this.mine.remove(); this.nope.remove(); this.offer?.remove(); }
 }
 /** A paper tag with a hole and a pin through it. */
 const tag = (w: number, hh: number): string => sheet(w, hh, 6, { torn: '', fill: '#efece4', ink: 5, amp: 4 }) + ln([[26, 25, 2.4], [w - 28, 24, 2.4], [w - 28, 24, 2.4], [w - 26, hh - 26, 2.4], [w - 26, hh - 26, 2.4], [26, hh - 25, 2.4], [26, hh - 25, 2.4], [26, 25, 2.4]], '#6d6780', 1, 0.2, 1) + ln([[w - 66, -16, 3], [w - 74, 26, 6], [w - 80, 60, 2]], '#8d89a0', 2) + dot(w - 66, 14, 13, INK, 1) + dot(w - 67, 12, 9, LIP, 1);

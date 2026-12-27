@@ -1,5 +1,5 @@
 import { t } from './t.ts';
-import type { Present, T } from './types.ts';
+import type { Present, Sold, T } from './types.ts';
 
 /**
  * What the dust is good for besides bulbs. Two things in Watt's shop:
@@ -19,6 +19,23 @@ export const asks: { q: T; a: T }[] = [
 export const mugWord: T = t('MOMMY', 'MAMI');
 /** When there is nothing left to ask. */
 export const askedAll: T = t("That's all I know. It took me fourteen years. You paid in dust and got a discount.", 'Es todo lo que sé. A mí me costó catorce años. A ti te hice descuento.');
+/** Something is yours now, and he has one more word about it. */
+export const sold: Sold = {
+  bulb: [
+    t('Turn it right. She knows left.', 'Gíralo a la derecha. La izquierda ya la conoce ella.'),
+    t('Two years of warranty. One night, at your place.', 'Dos años de garantía. En tu casa, una noche.'),
+    t('Good choice. That sentence is free.', 'Buena elección. Esa frase es gratis.'),
+    t("That was the brightest one in here. I'll manage.", 'Era el que más brillaba aquí. Ya me acostumbraré.'),
+  ],
+  trick: [
+    t("I never sold you this. That's included.", 'Yo nunca te vendí esto. Va incluido.'),
+    t('Works once. Like a good excuse.', 'Sirve una vez. Como las buenas excusas.'),
+    t('Cheating costs more than light. Always did.', 'Hacer trampa sale más caro que la luz. Siempre fue así.'),
+  ],
+  mug: t('Five left.', 'Quedan cinco.'),
+  scarf: t('Send me a picture. Of the lamp.', 'Mándame una foto. De la lámpara.'),
+  light: t('I once left forty on for somebody. One of those would have done.', 'Una vez dejé cuarenta prendidas para alguien. Con una de esas bastaba.'),
+};
 
 export const presents: Present[] = [
   { id: 'mug', cost: 5, name: t('A mug', 'Una taza'), rule: t('It says MOMMY. They come in sixes. I have six.', 'Dice MAMI. Vienen de seis en seis. Tengo seis.'), given: [

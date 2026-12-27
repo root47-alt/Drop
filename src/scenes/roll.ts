@@ -21,15 +21,13 @@ interface Said { who: Who; /** Asked again when it is shown: somebody may have c
 const MOST = 40, WIDE = 1060, SHEET = 540, R = 88;
 let said: Said[] = [], older = false;
 
+/** One more line. What the game itself says comes back in every hand: once is enough, at its latest place. */
+export function jot(who: Who, say: () => string): void { const now = say(), i = said.findIndex((x) => x.who === who && x.say() === now); if (i >= 0 && (who === 'paper' || i === said.length - 1)) said.splice(i, 1); said.push({ who, say }); if (said.length > MOST) { said.shift(); older = true; } }
 /** Listens to everything that goes through the interface. Called once. */
 export function keepRoll(g: Game): void {
   const u = g.ui, put = u.put.bind(u), choose = u.choose.bind(u), title = u.title.bind(u);
-  const add = (who: Who, say: () => string): void => {
-    // What the game itself says comes back in every hand. Once is enough, at its latest place.
-    const now = say(), i = said.findIndex((x) => x.who === who && x.say() === now); if (i >= 0 && (who === 'paper' || i === said.length - 1)) said.splice(i, 1); said.push({ who, say }); if (said.length > MOST) { said.shift(); older = true; }
-  };
-  u.put = (k, text, v) => { put(k, text, v); add(k, () => marked(text, v)); };
-  u.choose = (l, o = {}) => { const p = choose(l, o); if (!o.cls?.includes('side')) void p.then((i) => { const x = l[i]; if (x && !x.html && !x.big) add('you', () => tr(x.t)); }); return p; };
+  u.put = (k, text, v) => { put(k, text, v); jot(k, () => marked(text, v)); };
+  u.choose = (l, o = {}) => { const p = choose(l, o); if (!o.cls?.includes('side')) void p.then((i) => { const x = l[i]; if (x && !x.html && !x.big) jot('you', () => tr(x.t)); }); return p; };
   /* a new night */ u.title = (clock, name) => { said = []; older = false; return title(clock, name); };
 }
 

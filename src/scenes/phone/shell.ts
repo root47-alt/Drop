@@ -6,6 +6,7 @@ import { vibrate } from '../../engine/input.ts';
 import { weigh } from '../../engine/words.ts';
 import type { Game } from '../../game.ts';
 import { whole } from '../../ui/loud.ts';
+import { cap } from '../../ui/parts.ts';
 import { P } from '../../ui/strings_phone.ts';
 import { BLUSH, INK, LIP, MINT, NIGHT, PINK, WARM, dot, drift, g as grp, hatch, heartPts, lined, ln, path, poly, rnd, sh, shade, svg, tape, tone, uri, wob } from './draw.ts';
 import { PHONE, charm, crack, eyeSticker, feeler, glue, heartSticker, kiss, phoneBack, phoneFront, plaster, scratched, starSticker } from './things.ts';
@@ -52,6 +53,8 @@ export const gone = (el: HTMLElement, on: boolean): void => { el.classList.toggl
 export const ready = (e: HTMLElement): boolean => !e.closest('.ph-gone, .ph-dead');
 /** Two taps closer than this are one nervous finger. Compare `timeStamp` of the events, which is the time of the finger: a slow phone works off two calm taps in one go. */
 export const NERVOUS = 260;
+/** Do it once more, in the words of whatever the player holds. */
+export const oncemore = (g: Game): Node[] => { const m = g.input.mode; return m === 'keys' ? [cap('ok'), document.createTextNode(tr(P.moreKeys))] : [document.createTextNode(tr(m === 'mouse' ? P.moreClick : P.more))]; };
 /** Still flying in. What moves under a finger was not chosen by it, however slow the machine is. */
 export const arriving = (e: Element): boolean => e.getAnimations().some((a) => a.id === 'in');
 export interface App { readonly id: AppId; readonly el: HTMLElement; /** It has come to the front. */ shown?(): void; hidden?(): void; step?(dt: number): void; /** A tap: finish what is running. True when there was something to finish. */ hurry?(): boolean }
@@ -66,18 +69,18 @@ const STAGE = { x: 134, y: 26, r: -2.6 };
 export class Phone {
   readonly el = h('div.ph-phone'); readonly screen = h('div.ph-screen'); /** Lies over the frame: paper strips that are too long for the screen. */ readonly over = h('div.ph-over');
   app: AppId = 'chat'; readonly apps = new Map<AppId, App>(); private clock = h('span.clock'); private tabs = new Map<AppId, HTMLElement>(); private count = new Map<AppId, number>(); private swing = h('div.ph-charm'); private sw = new Spring(0, 0, 26, 0.07);
-  readonly x = new Spring(STAGE.x, STAGE.x, 90, 0.72); readonly y = new Spring(1240, 1240, 90, 0.72); readonly r = new Spring(9, 9, 80, 0.6); readonly s = new Spring(1, 1, 90, 0.8); private buzzing = 0; private t = 0; private lastY = 1240;
-  private banners: { text: T; tap: () => void }[] = []; private banner: { el: HTMLElement; left: number } | null = null;
+  readonly x = new Spring(STAGE.x, STAGE.x, 90, 0.72); readonly y = new Spring(1240, 1240, 90, 0.72); readonly r = new Spring(9, 9, 80, 0.6); readonly s = new Spring(1, 1, 90, 0.8); private buzzing = 0; private t = 0; private lastY = 1240; private full = 100;
+  private next = h('div.ph-keys', null, cap('next')); private banners: { text: T; tap: () => void }[] = []; private banner: { el: HTMLElement; left: number } | null = null;
 
   constructor(readonly g: Game, readonly live: Live, o: { level: number; battery: number; clock: string; wear?: boolean }) {
-    this.clock.textContent = o.clock; const deco = h('div.ph-deco'), marks = decorate(o.level); this.el.append(drawn(PHONE.w, PHONE.h, phoneBack() + marks.back, 'case'), this.screen, drawn(PHONE.w, PHONE.h, phoneFront() + crack(), 'glass'), deco, this.over, this.swing);
-    this.screen.append(h('div.ph-bar', null, this.clock, h('span.bat', { html: svg(120, 40, battery(o.battery)) }, null), h('span.pct', null, `${o.battery}`)));
+    this.full = o.battery; this.time = o.clock; this.born = this.now; const deco = h('div.ph-deco'), marks = decorate(o.level); this.el.append(h('div.ph-keys', { style: { top: '76px' } }, cap('prev')), this.next, drawn(PHONE.w, PHONE.h, phoneBack() + marks.back, 'case'), this.screen, drawn(PHONE.w, PHONE.h, phoneFront() + crack(), 'glass'), deco, this.over, this.swing);
+    this.screen.append(h('div.ph-bar', null, this.clock, this.bat, this.pct));
     live.do(() => { deco.innerHTML = svg(PHONE.w, PHONE.h, decorate(o.level).front); this.dismiss(); }); this.swing.innerHTML = `<svg viewBox="-110 -10 220 240" width="220" height="240">${charm(o.level)}</svg>`; this.place();
   }
   add(a: App): void {
     this.apps.set(a.id, a); a.el.classList.add('ph-app', a.id); gone(a.el, a.id !== this.app); this.screen.append(a.el); const T0 = TAB[a.id], i = this.apps.size - 1;
     const b = h('button.ph-tab', { onclick: () => this.open(a.id), onpick: () => { if (this.g.input.mode === 'keys' && this.app !== a.id) this.open(a.id); }, style: { top: `${132 + i * 166}px` } }, h('i.off0', { html: svg(176, 160, tabShape(T0.c, i + 2) + grp(T0.icon(), 'translate(72 80)')) }), h('span.ph-badge.off')); this.live.do(() => { b.ariaLabel = tr(P.app[a.id]); });
-    this.tabs.set(a.id, b); this.el.insertBefore(b, this.el.firstChild); b.classList.toggle('on', a.id === this.app); this.badge(a.id, this.count.get(a.id) ?? 0); a.hidden?.();
+    this.tabs.set(a.id, b); this.el.insertBefore(b, this.el.firstChild); this.next.style.top = `${142 + this.apps.size * 166}px`; for (const e of this.el.querySelectorAll<HTMLElement>('.ph-keys')) e.hidden = this.apps.size < 2; b.classList.toggle('on', a.id === this.app); this.badge(a.id, this.count.get(a.id) ?? 0); a.hidden?.();
   }
   open(id: AppId): void {
     const a = this.apps.get(id); if (!a) return; const old = this.apps.get(this.app), was = this.app; this.app = id; if (id !== was) { this.g.snd.sfx('ui_open', { vol: 0.5 }); if (old) gone(old.el, true); old?.hidden?.(); a.el.animate([{ transform: 'translateY(60px) scale(.96)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 190, easing: 'cubic-bezier(.2,1.4,.4,1)' }); this.r.kick(id > was ? 14 : -14); }
@@ -95,7 +98,7 @@ export class Phone {
   notify(text: T, tap: () => void): void { this.banners.push({ text, tap }); }
   /** You are reading something else now. It is written down in her feed anyway. */
   brief(): void { if (this.banner) this.banner.left = Math.min(this.banner.left, 1); }
-  private next(): void {
+  private slide(): void {
     const b = this.banners.shift(); if (!b) return; const born = performance.now(), e = h('button.ph-banner', { onclick: (ev: MouseEvent) => { if (ev.timeStamp - born < 450 || arriving(e)) return; b.tap(); this.dismiss(); } }, h('i', { html: svg(100, 100, grp(TAB.nolights.icon(), 'translate(50 50) scale(.95)')) }), h('b', null, '@nolights'), h('span', null, ...whole(bare(b.text)))); this.el.append(e); skin(e, (w, hh) => bubble(w, hh, 4, '#0d0a18', { tail: 0, edge: '#5a4b8c' })); e.animate([{ transform: 'translateY(-240px) rotate(-3deg)' }, { transform: 'translateY(12px) rotate(1deg)', offset: 0.7 }, { transform: 'none' }], { id: 'in', duration: 420, easing: 'ease-out' }); this.g.snd.sfx('phone_post'); this.sw.kick(1.6); this.banner = { el: e, left: 4.2 + weigh(tr(b.text)) * 0.045 };
   }
   private dismiss(): void { const b = this.banner; if (!b) return; this.banner = null; this.el.classList.remove('note'); b.el.inert = true; const a = b.el.animate([{ transform: 'none' }, { transform: 'translateY(-260px) rotate(-2deg)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }); a.onfinish = () => b.el.remove(); }
@@ -108,15 +111,27 @@ export class Phone {
   /** Down and out of sight. */
   leave(): void { this.y.to = 1320; this.r.to = 12; this.dismiss(); this.asleep = true; this.dead(true); } /** Out of sight nobody writes. */ private asleep = false;
   /** Lies in the middle, lit, while the two of you write. The clock on it runs. With `open` you can still answer. */
-  aside(k = 0.66, open = false): void { this.asleep = false; this.dead(!open); for (const b of this.tabs.values()) b.inert = true; this.open('chat'); this.x.to = 486; this.y.to = k > 0.7 ? -40 : 24; this.r.to = 3; this.s.to = k; this.dismiss(); this.banners = []; this.el.classList.add('aside'); }
-  set time(t: string) { this.mins = 0; this.now = -1; this.clock.textContent = t; }
-  /** Lets the clock run to a later hour, in minutes from now. */
-  run(mins: number): void { this.mins = mins; } private mins = 0; private now = -1;
-  private tock(dt: number): void { if (this.mins <= 0) return; if (this.now < 0) { const [a, b] = this.clock.textContent!.split(':').map(Number); this.now = a * 60 + b; } const d = Math.min(this.mins, dt * 130); this.mins -= d; this.now += d; const m = Math.floor(this.now) % 1440, s = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; if (s !== this.clock.textContent) this.clock.textContent = s; }
+  aside(open = false): void { this.asleep = false; this.still = open; this.dead(!open); for (const b of this.tabs.values()) b.inert = true; for (const e of this.el.querySelectorAll('.ph-keys')) e.remove(); this.open('chat'); this.near(open ? 0.8 : 0.66); this.r.to = 3; this.dismiss(); this.banners = []; this.el.classList.add('aside'); }
+  /** Smaller, so that the story has room below it, or right in front of you when there is something to read on it. */
+  near(k: number): void { this.x.to = 492; this.y.to = k < 0.7 ? -74 : k > 0.8 ? -20 : -40; this.s.to = k; this.r.to = k > 0.8 ? 1.4 : 3; }
+  // ------------------------------------------------------------ what time it is
+  /** Minutes since midnight, and where the clock is running to. The battery only gives in when you stay up: until then it says what it said when you picked the phone up, and @nolights can read it from the tree. */
+  private now = 0; private goal = 0; private born = 0; private since = Infinity; private bat = h('span.bat'); private pct = h('span.pct'); private left = -1;
+  set time(t: string) { const [a, b] = t.split(':').map(Number), m = a * 60 + b; this.now = this.goal = m < this.born ? m + 1440 : m; this.face(); }
+  /** A message takes a few minutes. */
+  pass(mins: number): void { if (!this.still) this.goal += mins; } /** At 3:04 nothing moves any more. */ private still = false;
+  /** So long after the phone came up. If you have been writing for longer than that already, the clock just stands. */
+  run(mins: number): void { this.since = this.now; this.goal = Math.max(this.goal, this.born + mins); }
+  private tock(dt: number): void { if (this.now >= this.goal) return; this.now = Math.min(this.goal, this.now + dt * Math.max(9, (this.goal - this.now) * 0.95)); this.face(); }
+  private face(): void {
+    const m = Math.floor(this.now) % 1440, s = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; if (s !== this.clock.textContent) this.clock.textContent = s;
+    // One per cent for nine minutes, and she keeps the last one alive.
+    const n = Math.max(1, this.full - Math.max(0, Math.floor((this.now - this.since) / 9))); if (n !== this.left) { this.left = n; this.pct.textContent = String(n); this.bat.innerHTML = svg(120, 40, battery(n)); }
+  }
   snap(): void { for (const s of [this.x, this.y, this.r, this.s]) s.snap(s.to); this.place(); }
   step(dt: number): void {
     this.t += dt; this.tock(dt); for (const s of [this.x, this.y, this.r, this.s]) s.step(dt); this.buzzing = Math.max(0, this.buzzing - dt); this.sw.kick(((this.y.x - this.lastY) * 0.02 + this.r.v * 0.003) * Math.min(1, dt * 60)); this.lastY = this.y.x; this.sw.step(dt); this.place(); if (!this.asleep) for (const a of this.apps.values()) a.step?.(dt);
-    if (this.banner) { if ((this.banner.left -= dt * (this.g.ui.fast ? 20 : 1)) <= 0) this.dismiss(); } else if (this.banners.length && this.y.x < 400) { this.next(); this.push(); }
+    if (this.banner) { if ((this.banner.left -= dt * (this.g.ui.fast ? 20 : 1)) <= 0) this.dismiss(); } else if (this.banners.length && this.y.x < 400) { this.slide(); this.push(); }
   }
   private place(): void { const q = this.g.data.settings.shake && this.buzzing > 0 ? Math.sin(this.t * 95) * 5 * (this.buzzing / 0.32) : 0; this.el.style.transform = `translate(${(this.x.x + q).toFixed(2)}px, ${this.y.x.toFixed(2)}px) rotate(${(this.r.x + q * 0.05).toFixed(3)}deg) scale(${this.s.x.toFixed(4)})`; this.swing.style.transform = `rotate(${(-this.r.x + this.sw.x * 14 + 1.4 * Math.sin(this.t * 1.3)).toFixed(2)}deg)`; }
 }

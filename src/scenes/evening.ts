@@ -1,20 +1,23 @@
 import { evenings, eveningsAgain, quietNight, secondThought } from '../content/index.ts';
-import type { EndingId, Reply, T } from '../content/types.ts';
-import { clear } from '../engine/dom.ts';
+import type { Beat, EndingId, Reply, T } from '../content/types.ts';
+import { clear, h } from '../engine/dom.ts';
+import { tr } from '../engine/i18n.ts';
 import type { Key } from '../engine/input.ts';
 import type { Game } from '../game.ts';
-import { MAX_TRICKS, SOCKETS, apply, newRun, shop, sleepless, topUp, train, type EveningPlan, type Run } from '../game/run.ts';
+import { MAX_TRICKS, SOCKETS, apply, holds, newRun, shop, sleepless, topUp, train, type Bulb, type EveningPlan, type Run } from '../game/run.ts';
 import { Nav } from '../ui/nav.ts';
 import { S } from '../ui/strings.ts';
+import { M } from '../ui/strings_menu.ts';
 import { P } from '../ui/strings_phone.ts';
-import { options } from './night.ts';
+import { options, skippable } from './night.ts';
 import { photo, type PhotoOpt } from './photo.ts';
 import { lift, play, toBlack } from './play.ts';
+import { jot } from './roll.ts';
 import { Chat } from './phone/chat.ts';
 import { Desk } from './phone/desk.ts';
 import { Glows, NoLights } from './phone/feeds.ts';
 import { GAIN, Plans, box, moreActs, type Plan } from './phone/plans.ts';
-import { Phone, ready } from './phone/shell.ts';
+import { Phone, gone, ready } from './phone/shell.ts';
 import { away, bus, stairs } from './phone/props.ts';
 import { Shop } from './phone/shop.ts';
 import { PINK, g as grp, paint } from './phone/draw.ts';
@@ -40,32 +43,56 @@ function poster(g: Game, level: number): HTMLCanvasElement | null {
   const pinks = [[168, 30, 86], [214, 78, 134], [234, 122, 168], [250, 170, 201]]; for (let i = 0; i < q.length; i += 4) { const l = q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11, p = pinks[l < 38 ? 0 : l < 96 ? 1 : l < 158 ? 2 : 3]; q[i] = p[0]; q[i + 1] = p[1]; q[i + 2] = p[2]; } k.putImageData(d, 0, 0); return c;
 }
 /** Nobody is there. The sun has just gone behind the house across the street. */
-function room(g: Game, warm: boolean): void { const w = g.world, r = g.run!; g.ui.hush(); clear(g.ui.hud); clear(g.ui.top); w.clearCards(); w.outside = true; w.peek = false; w.candle = 0; w.noon = 0; w.dawn = 0; w.windowOpen = false; w.dusk = warm ? 1 : 0.4; w.showBulbs = 1; w.showTable = 1; w.look(0, 26, 1.07, true); w.setBulbs(r.bulbs, true); for (let i = 0; i < 60; i++) w.update(0.05); }
+function room(g: Game, warm: boolean): void { const w = g.world, r = g.run!; g.ui.hush(); clear(g.ui.hud); w.clearCards(); w.outside = true; w.peek = false; w.candle = 0; w.noon = 0; w.dawn = 0; w.windowOpen = false; w.dusk = warm ? 1 : 0.4; w.showBulbs = 1; w.showTable = 1; w.look(0, 26, 1.07, true); w.setBulbs(r.bulbs, true); for (let i = 0; i < 60; i++) w.update(0.05); }
+
+/** Two seconds of black with the time on it: the night is over, and it is not morning. Everything heavy is made ready below it. */
+function card(g: Game): { over: Promise<void>; off: () => Promise<void> } {
+  g.ui.hush(); clear(g.ui.top); const c = h('div.card', null, h('div.clock', null, CLOCK), h('div.name.small', null, g.tr(M.whereEve, { n: g.run!.night }))); g.ui.top.append(c); c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); g.snd.sfx('phone_buzz', { vol: 0.4 });
+  return { over: g.wait(60).then(async () => { await skippable(g, 1900); }), off: async () => { c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }); await g.wait(260); c.remove(); } };
+}
+/**
+ * The long night. What she writes stands on the phone, in her own hand when it is her own hand: a few big lines between all the scribbling, and each of them waits for you.
+ * Everything else happens in the room as always.
+ */
+async function writing(g: Game, phone: Phone, chat: Chat, beats: readonly Beat[]): Promise<EndingId | null> {
+  for (const b of beats) {
+    if ('if' in b) { const e = await writing(g, phone, chat, (holds(g.run!, b.if) ? b.then : b.else) ?? []); if (e) return e; }
+    else if ('say' in b || 'write' in b) { const own = 'write' in b, t = own ? b.write : b.say; g.ui.hush('tell'); phone.near(0.86); await chat.line(t, own); jot(own ? 'writing' : 'speech', () => tr(t)); await g.ui.next(); chat.went(); phone.near(0.66); }
+    else { const e = await play(g, [b], options(g)); if (e) return e; }
+  } return null;
+}
 
 export async function evening(g: Game): Promise<EndingId | null> {
   const r = g.run!, w = g.world, day = Math.max(1, Math.min(6, r.night)), e = { ...evenings[day - 1], ...(r.again ? eveningsAgain[day] : undefined) };
+  const black = card(g); await g.wait(40);
   // She decides now what to train for the coming night, so that @nolights tells the truth about it. And the empty sockets are filled now, so that a bulb you add tonight is really one more.
-  const part = train(r), old = r.bulbs.map((b) => ({ ...b })); topUp(r, r.night + 1); const filled = r.bulbs.map((b, i) => (old[i]?.on === b.on ? null : old[i])); const level = levelOf(r.att), face = portrait(g, level, day); room(g, true);
+  const part = train(r), old = r.bulbs.map((b) => ({ ...b })); topUp(r, r.night + 1); const filled = r.bulbs.map((b, i) => (old[i]?.on === b.on ? null : old[i])), spares = filled.filter((b) => b !== null).length;
+  // The sixth night of the first week ends with your hand on the last bulb. The others were out then, whatever you had: she has put them back.
+  if (day === 6 && !r.again) { let one = false; r.bulbs.forEach((b, i) => { if (!b.on) return; if (one) filled[i] = { ...(filled[i] ?? b), on: false }; one = true; }); } const level = levelOf(r.att), face = portrait(g, level, day); room(g, true);
   const desk = new Desk(g), live = desk.live, phone = new Phone(g, live, { level: day === 6 ? Math.min(level, 3) : level, battery: BATTERY[day - 1], clock: CLOCK });
   let refused = false, end: EndingId | null = null, nav: Nav | null = null; const feed = new NoLights(g, phone, live, e, part, () => r.trust);
   const does = (x: Reply['do']): void => { apply(r, x); feed.refresh(); plans.refresh(); };
+  const again = (): void => { if (soon === Infinity) return; soon = Infinity; plans.light(); if (e.lights) { const t = e.lights; feed.note(t); phone.notify(t, () => phone.open('nolights')); } };
   const chat = new Chat(g, phone, live, {
     script: e, chat: e.chat, noa: e.noa, soft: day === 6, level, face, poster: day === 6 ? null : poster(g, level),
     onReply: (x) => { does(x.do); g.tally('replies'); if (day === 6 && x.kind === 'no' && secondThought) { refused = true; void chat.second(secondThought).then(() => { refused = false; }); } }, onRead: () => { does(e.onRead.do); g.tally('read'); },
     onNote: (t) => { feed.note(t); phone.notify(t, () => phone.open('nolights')); }, canPay: () => r.dust >= (e.unknown?.cost ?? 0), turn: (mine) => { if (g.input.mode !== 'keys' || !nav?.on || (mine ? nav.el && nav.el !== chat.log : nav.el && nav.open(nav.el))) return; nav.focus(mine ? chat.firstReply() : chat.log, true); }, onOffer: () => { r.dust -= e.unknown!.cost; end = e.unknown!.ending; g.snd.sfx('pay'); },
   });
-  phone.add(chat); phone.add(new Glows(g, phone, live, e, face)); phone.add(feed); if (e.watt) phone.add(store(g, desk, phone, e.watt, () => plans));
-  const plans = new Plans(g, live, papers(g, day, filled.filter((b) => b !== null).length), () => [g.tr(P.once), g.tr(P.before)], [], filled); desk.root.append(plans.el, phone.el); live.again(); nav = drive(g, desk, phone, chat);
-  g.playMusic('phone'); g.snd.ambience('evening'); void lift(g, 500); const step = (dt: number): void => { desk.step(dt); phone.step(dt); plans.step(dt); }; g.ticks.add(step); await g.wait(260); desk.cover(); phone.enter(); plans.enter(); g.snd.sfx('page', { vol: 0.5 }); g.snd.sfx('ui_open', { delay: 120 });
+  phone.add(chat); phone.add(new Glows(g, phone, live, e, face)); phone.add(feed); if (e.watt) phone.add(store(g, desk, phone, e.watt, () => plans, () => again()));
+  const plans = new Plans(g, live, papers(g, day, spares), () => [g.tr(P.once), g.tr(P.before)], [], filled); desk.root.append(plans.el, phone.el); live.again(); nav = drive(g, desk, phone, chat, plans);
+  // Lights that were out this morning burn again. She has done it, she says so in small letters, and it happens when the chat is quiet: soon after you have answered, or when you have looked at your answers for a while. And before you hang up another one.
+  let soon = spares || day === 6 && !r.again ? 9 : Infinity; const back = (dt: number): void => { if (chat.asked && !plans.chosen && (soon -= dt * (g.ui.fast ? 12 : chat.answered && chat.calm ? 6 : 1)) <= 0) again(); };
+  nav.on = false; gone(desk.root, true); await black.over; await black.off(); gone(desk.root, false); nav.on = true;
+  g.playMusic('phone'); g.snd.ambience('evening'); void lift(g, 500); const step = (dt: number): void => { desk.step(dt); phone.step(dt); plans.step(dt); back(dt); }; g.ticks.add(step); await g.wait(260); desk.cover(); phone.enter(); plans.enter(); g.snd.sfx('page', { vol: 0.5 }); g.snd.sfx('ui_open', { delay: 120 });
   await g.dir.until(() => !!plans.chosen || !!end); nav.on = false;
 
   // ---------------------------------------------------------------- the decision, played in the room
   if (end) { phone.leave(); plans.go(); await toBlack(g, 700); return finish(g, desk, nav, step, end); }
-  const k = plans.chosen as EveningPlan; plans.go(); desk.clear(); w.look(0, 0, 1); let props: HTMLElement[] = []; if (k === 'write') { phone.aside(); chat.late(day); phone.run(LATE[day - 1]); w.dusk = 0.25; } else { phone.leave(); props = k === 'visit' ? bus(desk.root, e.visit) : stairs(desk.root, day); } await g.wait(620);
-  const x = await play(g, e[k], options(g)); if (k === 'write') r.stayed++; g.tally(k); away(props); if (x) return finish(g, desk, nav, step, x);
+  const k = plans.chosen as EveningPlan, full = day > 1 && r.tricks.length >= MAX_TRICKS; plans.go(); desk.clear(); w.look(0, 0, 1); let props: HTMLElement[] = []; if (k === 'write') { phone.aside(); chat.late(day); phone.run(LATE[day - 1]); w.dusk = 0.25; } else { phone.leave(); props = k === 'visit' ? bus(desk.root, e.visit, full) : stairs(desk.root, day); } await g.wait(620);
+  if (full) r.flags.full = true; const x = await (k === 'write' ? writing(g, phone, chat, e[k]) : play(g, e[k], options(g))); delete r.flags.full; if (k === 'write') r.stayed++; g.tally(k); away(props); if (x) return finish(g, desk, nav, step, x);
   // The sixth evening: you said no, and she keeps to it. The same paper still lies on the phone, in case you meant something else.
   if (refused) {
-    g.ui.hush(); phone.leave(); w.dusk = 0; g.snd.music(null, undefined, 1.2); await g.wait(500); await play(g, quietNight, options(g)); g.ui.hush(); chat.once(); phone.time = '3:04'; phone.aside(0.8, true); phone.buzz(0.6); nav.on = true; await g.dir.until(() => !refused); nav.on = false; await g.wait(300); await g.dir.until(() => chat.calm); await g.wait(1500);
+    g.ui.hush(); phone.leave(); w.dusk = 0; g.snd.music(null, undefined, 1.2); await g.wait(500); await play(g, quietNight, options(g)); g.ui.hush(); chat.once(); phone.time = '3:04'; phone.aside(true); phone.buzz(0.6); nav.on = true; await g.dir.until(() => !refused); nav.on = false; await g.wait(300); await g.dir.until(() => chat.calm); await g.wait(1500);
   }
   g.ui.hush(); phone.leave(); await toBlack(g, 700); return finish(g, desk, nav, step, null);
 }
@@ -81,33 +108,37 @@ function papers(g: Game, day: number, /** Bulbs that you have put in anyway, bec
   ];
 }
 /** The shop with everything that has to happen when something is sold: it flies out of the phone and into your room. */
-function store(g: Game, desk: Desk, phone: Phone, line: T, plans: () => Plans): Shop {
+function store(g: Game, desk: Desk, phone: Phone, line: T, plans: () => Plans, /** The sockets that have been filled light up first. */ before?: () => void): Shop {
   const r = g.run!; const s: Shop = new Shop(g, phone, desk.live, line, shop(r), (w, from) => {
-    if (w.kind === 'ask') return; const gift = w.kind === 'gift' ? document.createElement('i') : null; if (gift) { gift.className = 'ph-gift'; gift.style.backgroundImage = from.style.backgroundImage; gift.style.visibility = 'hidden'; plans().el.append(gift); }
+    if (w.kind === 'ask') return; if (w.kind === 'bulb') before?.(); const gift = w.kind === 'gift' ? document.createElement('i') : null; if (gift) { gift.className = 'ph-gift'; gift.style.backgroundImage = from.style.backgroundImage; gift.style.visibility = 'hidden'; plans().el.append(gift); }
     const a = box(from), i = w.kind === 'bulb' ? r.bulbs.findIndex((b, k) => b.on && !g.world.bulbs[k].on) : r.tricks.length - 1, to = w.kind === 'gift' ? gift! : plans().target(w.kind, Math.max(0, i)); const b = box(to), z = g.stage.scale, o = box(desk.root), up = g.stage.turned; const p = (q: DOMRect): [number, number] => (up ? [(q.top + q.height / 2 - o.top) / z, (o.right - q.right + q.width / 2) / z] : [(q.left + q.width / 2 - o.left) / z, (q.top + q.height / 2 - o.top) / z]); const [ax, ay] = p(a), [bx, by] = p(b);
     const f = document.createElement('i'); f.className = 'ph-fly'; f.style.cssText = `left:${ax - 80}px;top:${ay - 80}px;width:160px;height:160px;`; f.style.backgroundImage = from.style.backgroundImage; desk.root.append(f); const fly = f.animate([{ transform: 'none' }, { transform: `translate(${(bx - ax) * 0.45}px, ${Math.min(ay, by) - ay - 90}px) rotate(160deg) scale(1.1)`, offset: 0.5 }, { transform: `translate(${bx - ax}px, ${by - ay}px) rotate(352deg) scale(.6)` }], { duration: 460, easing: 'ease-in-out' });
     fly.onfinish = () => { f.remove(); if (gift) { gift.style.visibility = ''; gift.animate([{ transform: 'scale(1.2,.8)' }, { transform: 'scale(.94,1.08)' }, { transform: 'none' }], { duration: 240 }); g.snd.sfx('tap', { rate: 0.6 }); plans().refresh(); return; } plans().refresh(); if (w.kind === 'bulb') { g.snd.sfx('bulb_on'); if (i >= 0) g.world.plug(i, w.id); desk.again(); } else g.snd.sfx('trick'); }; if (w.kind === 'bulb') g.snd.sfx('bulb_squeak', { delay: 200 });
   }); return s;
 }
-/** Keys, pad and taps beside the phone. The shoulder button (or N) turns to the next app; left of everything are the tabs, and up and down stay on them. */
-function drive(g: Game, desk: Desk, phone: Phone, chat: Chat | null): Nav {
-  const inside = (): HTMLElement | null | undefined => (phone.app === 'chat' && chat ? chat.firstReply() ?? chat.log : ['.ph-shut.can', '.ware:not(.sold)', '.ph-post', '.hit'].map((q) => phone.apps.get(phone.app)!.el.querySelector<HTMLElement>(q)).find((e) => !!e) ?? phone.tab(phone.app));
-  const key = (k: Key): boolean => {
-    if (k === 'note') { phone.turn(1); return true; } if (k === 'back' && phone.app !== 'chat') { phone.open('chat'); return true; } const e = nav.el; if (!e || !nav.open(e)) return false; const up = k === 'up' ? -1 : k === 'down' ? 1 : 0;
-    // The three papers are a list of their own: down from the last one leads nowhere.
-    if (e.matches('.ph-plan')) { if (!up) return false; const l = [...desk.root.querySelectorAll<HTMLElement>('.ph-plan')], to = l[l.indexOf(e) + up]; if (to) nav.focus(to); return true; } if (!phone.el.contains(e)) return false;
+/**
+ * Keys, pad and taps beside the phone. Q and E, the shoulders of a pad or Tab turn to the next app, as in every book of this game, and Back leads to her chat.
+ * On the phone: left of everything are the tabs, and up and down stay on them. Beside it: your lights, your pockets and the papers, one below the other. Left from there is the phone again.
+ */
+function drive(g: Game, desk: Desk, phone: Phone, chat: Chat | null, plans: Plans): Nav {
+  const inside = (): HTMLElement | null | undefined => (phone.app === 'chat' && chat ? chat.start : ['.ware:not(.sold)', '.ph-post', '.hit'].map((q) => phone.apps.get(phone.app)!.el.querySelector<HTMLElement>(q)).find((e) => !!e) ?? phone.tab(phone.app));
+  let tall = false; const key = (k: Key): boolean => {
+    tall = k === 'up' || k === 'down'; if (k === 'back') { if (phone.app !== 'chat' && chat) phone.open('chat'); else if (!chat?.home()) return false; if (nav.el && phone.el.contains(nav.el)) nav.focus(inside(), true); return true; }
+    const e = nav.el; if (!e || !nav.open(e) || !phone.el.contains(e)) return false; const up = k === 'up' ? -1 : k === 'down' ? 1 : 0;
+    if (k === 'ok' && e.matches('.ph-face')) { e.click(); nav.focus(inside(), true); return true; }
     if (e.classList.contains('ph-tab')) { if (up) { const l = [...phone.apps.keys()]; nav.focus(phone.tab(l[l.indexOf(phone.app) + up]) ?? e); return true; } if (k === 'left') return true; if (k !== 'right' && k !== 'ok') return false; nav.focus(inside()); return true; }
     // Something to read moves under the frame. Only when there is no more of it the focus goes on.
-    if (e.matches('.ph-log, .ph-notes') && up) { const t = e.scrollTop, s = up < 0 ? t : e.scrollHeight - e.clientHeight - t; if (s > 4) { e.scrollTop = t + up * Math.min(s, 220); return true; } if (e.matches('.ph-log') && up > 0) { const r = chat?.firstReply(); if (r) nav.focus(r); return true; } if (up < 0 && !e.matches('.ph-log')) return true; }
-    if (k === 'left' && !e.matches('.ware:not(:first-of-type), .ph-buy, .ph-face')) { nav.focus(phone.tab(phone.app)); return true; } return false;
+    if (e.matches('.ph-log, .ph-notes') && up) { const t = e.scrollTop, s = up < 0 ? t : e.scrollHeight - e.clientHeight - t; if (s > 4) { e.scrollTop = t + up * Math.min(s, 220); return true; } if (e.matches('.ph-log') && up > 0) { const r = chat?.firstReply(); if (r) nav.focus(r); return true; } if (up < 0 && !e.matches('.ph-log')) return true; } return false;
   };
-  const nav: Nav = new Nav(g, desk.root, { key, first: inside }); g.listen({ down: () => nav.on && (phone.apps.get(phone.app)?.hurry?.() ?? false) }); const end = nav.end.bind(nav), open = nav.open.bind(nav); nav.end = () => { end(); desk.end(); }; nav.open = (e) => ready(e) && open(e); return nav;
+  const nav: Nav = new Nav(g, desk.root, { key, first: inside, rows: () => plans.rows(), edge: (k) => { if (k !== 'left' || !nav.el) return false; nav.focus(phone.el.contains(nav.el) ? phone.tab(phone.app) : inside()); return true; }, turn: (d) => { const tab = !!nav.el?.classList.contains('ph-tab'), on = !!nav.el && phone.el.contains(nav.el); phone.turn(d); if (on) nav.focus(tab ? phone.tab(phone.app) : inside(), true); } });
+  g.listen({ down: () => nav.on && (phone.apps.get(phone.app)?.hurry?.() ?? false) }); const end = nav.end.bind(nav), open = nav.open.bind(nav), list = nav.list.bind(nav); nav.end = () => { end(); desk.end(); }; nav.open = (e) => ready(e) && open(e);
+  /* Up and down never lead off the phone, and its tabs are only reached over the left edge: always the one that is open. */ nav.list = () => { const e = nav.el; return e && phone.el.contains(e) && !e.matches('.ph-tab') ? list().filter((x) => !x.matches('.ph-tab') && (!tall || phone.el.contains(x))) : list(); }; return nav;
 }
 
 /** Only Watt's shop, for Insomnia. He is awake as well, but it costs. */
 export async function lampShop(g: Game): Promise<void> {
-  const r = g.run!; room(g, false); const desk = new Desk(g), phone = new Phone(g, desk.live, { level: levelOf(r.att), battery: 1 + ((r.night * 37) % 99), clock: '3:03' }); const line = evenings[[2, 5, 3][r.night % 3]].watt ?? evenings[1].watt!;
-  const plans = new Plans(g, desk.live, [{ id: 'sleep', title: P.sleep, gain: () => ({ en: '', es: '' }), why: P.sleepWhy, draw: drawSleep(), paper: { fill: '#dcd3f7', torn: 'tr', amp: 11, boil: true }, at: { x: 14, y: r.rules.length > 2 ? 748 : r.rules.length ? 560 : 470, r: -1.6, w: 806, h: 290 } }], () => [g.tr(S.night, { n: r.night + 1 })], r.rules); const s = store(g, desk, phone, line, () => plans); phone.app = 'shop'; phone.add(s); desk.root.append(plans.el, phone.el); desk.live.again(); const nav = drive(g, desk, phone, null);
+  const r = g.run!; clear(g.ui.top); room(g, false); const desk = new Desk(g), phone = new Phone(g, desk.live, { level: levelOf(r.att), battery: 1 + ((r.night * 37) % 99), clock: '3:03' }); const line = evenings[[2, 5, 3][r.night % 3]].watt ?? evenings[1].watt!;
+  const plans = new Plans(g, desk.live, [{ id: 'sleep', title: P.sleep, gain: () => ({ en: '', es: '' }), why: P.sleepWhy, draw: drawSleep(), paper: { fill: '#dcd3f7', torn: 'tr', amp: 11, boil: true }, at: { x: 14, y: r.rules.length > 2 ? 748 : r.rules.length ? 560 : 470, r: -1.6, w: 806, h: 290 } }], () => [g.tr(S.night, { n: r.night + 1 })], r.rules); const s = store(g, desk, phone, line, () => plans); phone.app = 'shop'; phone.add(s); desk.root.append(plans.el, phone.el); desk.live.again(); const nav = drive(g, desk, phone, null, plans);
   g.playMusic('phone'); void lift(g, 400); const step = (dt: number): void => { desk.step(dt); phone.step(dt); plans.step(dt); }; g.ticks.add(step); await g.wait(160); desk.cover(); phone.enter(); plans.enter(); phone.open('shop'); await g.dir.until(() => !!plans.chosen); nav.on = false; plans.go(); phone.leave(); desk.clear(); await toBlack(g, 600); finish(g, desk, nav, step, null);
 }
 

@@ -178,13 +178,17 @@ export interface EveningScript {
   /** Watt behind his counter. One line. */
   watt?: T;
   /** Evening 4 and 5: messages from an unknown number with an offer that leads to an ending. */
-  unknown?: { t: T[]; offer: T; cost: number; ending: EndingId };
+  unknown?: { t: T[]; offer: T; cost: number; ending: EndingId; /** You told them that it is the wrong number. */ no: T };
+  /** @nolights, when lights have come back into empty sockets since last night. */
+  lights?: T;
 }
 
 /** The same evening in the second week and every week after it, when she remembers. What is missing here is taken from the first week. */
-export type AgainScript = Pick<EveningScript, 'chat' | 'noa'> & Partial<Pick<EveningScript, 'glows' | 'nolights' | 'secret' | 'practised' | 'watt'>>;
+export type AgainScript = Pick<EveningScript, 'chat' | 'noa'> & Partial<Pick<EveningScript, 'glows' | 'nolights' | 'lights' | 'secret' | 'practised' | 'watt'>>;
 
 export interface Present { id: GiftId; cost: number; name: T; rule: T; /** What happens when you give it to her. */ given: Beat[] }
+/** What Watt says when something is yours: for bulbs and tricks one of a few, for a present its own. */
+export type Sold = { bulb: T[]; trick: T[] } & Record<GiftId, T>;
 export interface Truth { id: string; /** First night it can come up. */ from: number; q: T; a: Beat[] }
 export interface Dare { id: string; from: number; t: T; beats: Beat[] }
 export interface Ending { id: EndingId; n: number; name: T; /** Hint on the wall while it is still locked. */ hint: T; beats: Beat[]; /** The last dry line on the ending picture. */ closer: T }
