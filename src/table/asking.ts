@@ -1,7 +1,7 @@
 /**
  * The table waits for you.
  * Everything that can be chosen is a button, so mouse, keys and pads all work the same way.
- * Her cards and the lamps are painted on the stage: they get invisible buttons, and the mouse is asked where it is.
+ * Her cards and the lamps are painted on the stage (spots.ts), so the mouse is asked where it is.
  */
 import { TABLE } from '../content/table.ts';
 import { h } from '../engine/dom.ts';
@@ -17,28 +17,29 @@ import type { CardTable } from './cardtable.ts';
 import { Looking } from './looking.ts';
 import { flickLamp, noUse, tooEarly } from './notnow.ts';
 import { askAtTheCounter } from './shop.ts';
-import { SOCKET_PLACES } from './strand.ts';
+import { spotsOnCards, spotsOnLamps } from './spots.ts';
 
 export function askForChoice(table: CardTable): Promise<Choice> {
   if (table.run.phase === 'shop') return askAtTheCounter();
   return new Promise((resolve) => new Asking(table, resolve));
 }
 
-/** A click that ended the last show is not a choice yet. */
-const GRACE_MS = 140;
+/** A click that ended the last show is not a choice yet. And before you answer her about the Blackout, you have to have seen that she asks. */
+const GRACE_MS = { click: 140, question: 700 };
 /** Number keys lift a card. The same number again takes it. */
 const CARD_KEYS: readonly Key[] = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7'];
 
 class Asking {
   private readonly possible: Choice[];
   private readonly root = h('div.tb-asking');
-  private readonly cards: HTMLElement[] = [];
-  private readonly lamps: HTMLElement[] = [];
+  private cards: HTMLElement[] = [];
+  private lamps: HTMLElement[] = [];
   private readonly words: HTMLElement[] = [];
   private readonly eyes: Looking;
   private readonly nav: Nav;
   private readonly stopListening: () => void;
-  private readonly since = performance.now();
+  /** From this moment on a choice counts. */
+  private countsFrom = performance.now() + GRACE_MS.click;
   /** The button of an open question: do you really want to give this lamp away? */
   private question: HTMLElement | null = null;
   private aiming: Aiming | null = null;
@@ -56,6 +57,8 @@ class Asking {
     this.offerSwitch();
     this.offerTricks();
     this.nav = new Nav(g, hud.el, {
+      calm: true,
+      first: () => this.middle(),
       rows: () => this.rows(),
       back: () => this.stepBack(),
       key: (key) => this.shortCut(key),
@@ -74,27 +77,9 @@ class Asking {
   }
 
   private offerCardsAndLamps(): void {
-    const { fan, strand } = this.table;
-    for (let card = 0; card < fan.size; card++) {
-      const take = () => this.takeOrAim(card);
-      this.cards.push(this.spot(fan.spot(card), take, () => this.eyes.atCard(card)));
-    }
-    SOCKET_PLACES.forEach((_, socket) => {
-      const press = () => this.pressLamp(socket);
-      this.lamps.push(this.spot(strand.at(socket), press, () => this.eyes.atLamp(socket)));
-    });
-  }
-
-  /** An invisible button over something that is painted on the stage. */
-  private spot([x, y]: readonly [number, number], press: () => void, look: () => void): HTMLElement {
-    const button = h('button.tb-spot', {
-      'data-painted': '',
-      style: { left: `${x}px`, top: `${y}px` },
-      onclick: press,
-    });
-    button.addEventListener('pick', look);
-    this.root.append(button);
-    return button;
+    this.cards = spotsOnCards(this.table, this.eyes, (card) => this.takeOrAim(card));
+    this.lamps = spotsOnLamps(this.table, this.eyes, (socket) => this.pressLamp(socket));
+    this.root.append(...this.cards, ...this.lamps);
   }
 
   private offerSwitch(): void {
@@ -120,10 +105,12 @@ class Asking {
   private offerWords(): void {
     const { g, hud, words } = this.table;
     if (this.find((choice) => choice.do === 'say')) {
+      this.countsFrom = Math.max(this.countsFrom, words.openedAt + GRACE_MS.question);
       words.allow((word) => this.done({ do: 'say', word }));
       this.words.push(...words.buttons);
       hud.say(g.tr(TABLE.sayIt), 'low');
     } else {
+      this.countsFrom += GRACE_MS.question;
       const button = btn(g.tr(TABLE.giveUp), () => this.done({ do: 'give up' }), { cls: 'big' });
       this.words.push(button);
       this.root.append(h('div.tb-giveup', null, button));
@@ -136,6 +123,12 @@ class Asking {
     const { pockets, meter } = this.table.hud;
     const rows = [this.lamps, this.words, [...this.cards, ...pockets.buttons, meter.lever]];
     return rows.filter((row) => row.length);
+  }
+
+  /** The keys begin in the middle of her fan, or of whatever a trick can be pointed at: from there nothing is far away. */
+  private middle(): HTMLElement | undefined {
+    const row = this.isUndecided ? this.rows()[0] : this.cards;
+    return row[Math.floor(row.length / 2)];
   }
 
   // ------------------------------------------------------------------ looking
@@ -244,8 +237,8 @@ class Asking {
   }
 
   private done(choice: Choice): void {
-    if (performance.now() - this.since < GRACE_MS) return;
     const { g, hud, mood } = this.table;
+    if (performance.now() < this.countsFrom) return;
     g.spot = '';
     this.aiming?.end();
     this.eyes.away();

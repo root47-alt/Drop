@@ -51,6 +51,7 @@ const TROUBLE = t('Your progress cannot be saved. Is the disk full?', 'No se pue
 /** Ties the two together, once, when the game is ready. */
 export function connect(g: Game): void {
   const s = window.shell; if (!s) return;
+  g.snd.unlock(); // a browser wants a key or a click first, this program does not: the music is there together with the title
   for (const id of g.data.done) s.unlock(id);              // earned while Steam was not there
   s.onFullscreen((on) => { g.data.settings.full = on; });
   s.onPad((m) => { if (m.held) g.input.feed(m.from ?? 'pad', m.held); if (m.kind !== undefined) g.input.kind = m.kind; });

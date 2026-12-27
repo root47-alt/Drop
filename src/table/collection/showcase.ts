@@ -11,6 +11,7 @@ import type { Drawn } from '../../game/run.ts';
 import type { Lights } from '../../scenes/world.ts';
 import { swing } from '../frame/hanglamp.ts';
 import { PaperSlip } from '../frame/paperslip.ts';
+import { FrameSounds } from '../frame/sounds.ts';
 import type { Sleeper } from '../sleeper.ts';
 import type { Exhibit, State } from './exhibit.ts';
 import './showcase.css';
@@ -44,6 +45,7 @@ export class Showcase {
   private readonly hook = h('div.co-hook');
   private readonly slip = new PaperSlip();
   private readonly room = new LightOfTheThing();
+  private readonly sounds: FrameSounds;
   private state: State | 'asleep' | null = null;
 
   constructor(
@@ -51,6 +53,7 @@ export class Showcase {
     private readonly sleeper: Sleeper,
   ) {
     g.world.strand = this.room;
+    this.sounds = new FrameSounds(g.snd);
     this.el.append(this.slip.el, this.hook);
   }
 
@@ -65,8 +68,8 @@ export class Showcase {
   }
 
   /** You flick against it: it swings, and she jumps a little. */
-  touch(): void {
-    this.g.snd.sfx('bulb_squeak', { vol: 0.6 });
+  touch(isLamp = false): void {
+    this.sounds.flicks(isLamp);
     this.g.world.lumi.jump(0.25);
     for (const thing of this.hook.children) swing(thing as HTMLElement, 7);
   }
