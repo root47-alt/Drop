@@ -1,0 +1,28 @@
+/** What cannot be done right now still answers, with a knock and a shake: nothing on the table is ever dead. */
+import type { TrickId } from '../rules/tricks.ts';
+import type { CardTable } from './cardtable.ts';
+
+/** The switch needs more pairs. */
+export function tooEarly({ sounds, hud }: CardTable): void {
+  sounds.notPossible();
+  hud.meter.rattle();
+}
+
+/** This trick would not change anything now. */
+export function noUse({ sounds, hud }: CardTable, trick: TrickId): void {
+  sounds.notPossible();
+  hud.pockets.shake(trick);
+}
+
+/** The trick in your hand does not work there. */
+export function wrongTarget({ sounds, hud }: CardTable): void {
+  sounds.notPossible();
+  hud.sayAgain();
+}
+
+/** You cannot give this lamp away now, but you can flick it with your finger. */
+export function flickLamp({ sounds, strand, run }: CardTable, socket: number): void {
+  if (!run.sockets[socket]) return;
+  strand.flick(socket);
+  sounds.flickLamp(socket);
+}

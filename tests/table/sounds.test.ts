@@ -37,6 +37,7 @@ function playEverything(sounds: TableSounds): void {
   sounds.shuffle();
   sounds.lookAtCard();
   for (let socket = 0; socket < 8; socket++) sounds.lookAtLamp(socket);
+  sounds.flickLamp(3);
   for (const part of PARTS) sounds.speak(part);
   sounds.tag();
   sounds.takeCard();
@@ -108,7 +109,7 @@ function goShopping(sounds: TableSounds): void {
   sounds.drawer(true);
   sounds.drawer(false);
   sounds.sell();
-  sounds.noDust();
+  sounds.notPossible();
   sounds.album(true);
   sounds.album(false);
   sounds.sticker();

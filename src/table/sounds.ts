@@ -82,6 +82,11 @@ export class TableSounds extends HerSounds {
     this.ring(this.music.piece, socket, 0.12);
   }
 
+  /** You flick it with your finger. */
+  flickLamp(socket: number): void {
+    this.ring(this.music.piece, socket, 0.35);
+  }
+
   /** A lamp answers. What it gives can be heard: a lamp that multiplies hits harder and climbs further than one that adds. */
   lamp(socket: number, change: Partial<LampChange> = {}): void {
     this.light.lamp(socket, change);
