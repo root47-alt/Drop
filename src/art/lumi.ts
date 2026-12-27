@@ -36,17 +36,17 @@ export class Lumi {
   private hr = new Spring(0, 0, 90, 0.62); private yaw = new Spring(0, 0, 70, 0.75); private pitch = new Spring(0, 0, 80, 0.7); private hop = new Spring(0, 0, 210, 0.42); private squash = new Spring(0, 0, 260, 0.38);
   private ant = [0, 1, 2, 3].map((i) => new Spring(ANTS.calm[i], ANTS.calm[i], i % 2 ? 120 : 160, i % 2 ? 0.28 : 0.38));
   private wing = [new Spring(0.72, 0.72, 90, 0.5), new Spring(0, 0, 80, 0.55)];
-  /** A step away from her chair, in units of the drawing. The endings use it to show what is behind her. */ readonly aside = { x: new Spring(0, 0, 30, 0.95), y: new Spring(0, 0, 30, 0.95) };
+  /** A step away from her chair, in units of the drawing, and how big she is from there. The endings use it to show what is behind her. */ readonly aside = { x: new Spring(0, 0, 30, 0.95), y: new Spring(0, 0, 30, 0.95), s: new Spring(1, 1, 60, 0.8) };
   private swing = new Spring(0, 0, 26, 0.32); private flap = 0; private twitch = 0;
   private eyeWas: EyeName = 'calm'; private eyeK = 1; private eyeName: EyeName = 'calm';
   private blink = 0; private blinkAt = 2; private gx = 0; private gy = 0; private pupil = new Spring(1, 1, 240, 0.5); private blushNow = 0; private wetNow = 0;
-  private mouthNow: MouthShape = 'smile'; private mouthNext: MouthShape = 'smile'; private mouthK = 1; private talkNow = 0;
+  private mouthNow: MouthShape = 'smile'; private mouthNext: MouthShape = 'smile'; private mouthK = 1; private talkNow = 0; private gapeNow = 0;
   private bodyMesh: Mesh; private faceMesh = new Mesh(FACE_BOX.w, FACE_BOX.h, 8, 6); private antMesh = [new Mesh(1, 1, 3, 14), new Mesh(1, 1, 3, 14)]; private wingMesh = [new Mesh(1, 1, 8, 8), new Mesh(1, 1, 8, 8)]; private handMesh = [new Mesh(1, 1, 2, 2), new Mesh(1, 1, 2, 2)];
   private canvas = document.createElement('canvas'); private ctx: CanvasRenderingContext2D; private faceTex: Tex; private sig = '';
   private t = 0; private showNow = 1; private last: Pose = {};
   get lastPose(): Pose { return this.last; }
   /** What the scene sets directly. */
-  show = 1; talk = 0; gaze: { x: number; y: number } | null = null; blush = 0; /** A blush that fades by itself: stays while it is over 1. */ flush = 0; wet = 0; drawn: Strokes | null = null; smear = 0; mouthAlpha = 1; wear = 0; /** One closed eye opens a little (0 to 1). */ peek = 0; hands: Hands = 'arms'; still = false; breathe = 1;
+  show = 1; talk = 0; gaze: { x: number; y: number } | null = null; blush = 0; /** A blush that fades by itself: stays while it is over 1. */ flush = 0; wet = 0; drawn: Strokes | null = null; smear = 0; mouthAlpha = 1; wear = 0; /** One closed eye opens a little (0 to 1). */ peek = 0; hands: Hands = 'arms'; still = false; breathe = 1; /** The mouth that somebody drew for her opens, 0..1. */ gape = 0;
   /** Extra light on one part while it speaks, 0..1. */
   hot = { eyes: 0, antennae: 0, wings: 0, mouth: 0 };
   /** House rules that cover a part of her. */
@@ -102,7 +102,7 @@ export class Lumi {
 
   // ---------------------------------------------------------------- time
   update(dt: number): void {
-    this.t += dt; const t = this.t; for (const s of [this.bx, this.by, this.bs, this.br, this.hop, this.squash, this.pupil, this.aside.x, this.aside.y]) s.step(dt);
+    this.t += dt; const t = this.t; for (const s of [this.bx, this.by, this.bs, this.br, this.hop, this.squash, this.pupil, this.aside.x, this.aside.y, this.aside.s]) s.step(dt);
     for (const k of ['x', 'y', 'r'] as const) this.holdNow[k] = damp(this.holdNow[k], this.hold[k], 0.09, dt);
     const g = this.gaze ?? this.follow; const gx = this.gazeBias ? this.gazeBias[0] : g ? clamp(g.x, -1, 1) : Math.sin(t * 0.37) * 0.12, gy = this.gazeBias ? this.gazeBias[1] : g ? clamp(g.y, -1, 1) : 0.05;
     this.gx = damp(this.gx, gx, 0.045, dt); this.gy = damp(this.gy, gy, 0.045, dt);
@@ -116,7 +116,7 @@ export class Lumi {
     this.eyeK += (dt * 1000) / this.eyeMs; this.mouthK += dt * 9; if (this.mouthK > 0.5) this.mouthNow = this.mouthNext;
     this.blinkAt -= dt; if (this.blinkAt < 0) { this.blinkAt = 1.6 + Math.random() * 3.6; if (Math.random() < 0.16) this.blinkAt = 0.22; this.blinkT = 0; }
     this.blinkT += dt; const b = this.blinkT; this.blink = b < 0.06 ? b / 0.06 : b < 0.1 ? 1 : b < 0.21 ? 1 - (b - 0.1) / 0.11 : 0; if (['closed', 'laugh'].includes(this.eyeName) || this.still) this.blink = 0;
-    this.flush = Math.max(0, this.flush - dt * 0.22); this.blushNow = damp(this.blushNow, Math.max(this.blush, clamp(this.flush)), 0.12, dt); this.wetNow = damp(this.wetNow, this.wet, 0.2, dt); this.talkNow = damp(this.talkNow, this.talk > 0 ? this.talk * (0.35 + 0.65 * Math.abs(Math.sin(t * 13.5) * Math.sin(t * 5.1 + 1))) : 0, 0.02, dt); this.showNow = damp(this.showNow, this.show, 0.12, dt);
+    this.flush = Math.max(0, this.flush - dt * 0.22); this.blushNow = damp(this.blushNow, Math.max(this.blush, clamp(this.flush)), 0.12, dt); this.wetNow = damp(this.wetNow, this.wet, 0.2, dt); this.talkNow = damp(this.talkNow, this.talk > 0 ? this.talk * (0.35 + 0.65 * Math.abs(Math.sin(t * 13.5) * Math.sin(t * 5.1 + 1))) : 0, 0.02, dt); this.gapeNow = damp(this.gapeNow, this.gape, 0.05, dt); this.showNow = damp(this.showNow, this.show, 0.12, dt);
   }
   private smileTex: Tex | null = null;
   private blinkT = 9;
@@ -132,9 +132,9 @@ export class Lumi {
   private face(): void {
     const glow = 1 - smooth(0.04, 0.3, this.light.lit); const [e, dip] = this.eyeStep(); const seed = this.still ? 1 : 1 + (Math.floor(this.t * 5) % 3); const mk = clamp(this.mouthK), sy = mk < 0.5 ? 1 - mk * 1.5 : 0.25 + (mk - 0.5) * 1.5;
     const f: FaceLook = { eyes: e, blink: Math.max(this.blink, dip), gx: this.gx, gy: this.gy, pupil: clamp(this.pupil.x, 0.4, 1.7), blush: this.blushNow, wet: this.wetNow, glow, seed, peek: this.peek };
-    const sig = [this.eyeName, clamp(this.eyeK).toFixed(2), this.blink.toFixed(2), this.gx.toFixed(2), this.gy.toFixed(2), f.pupil.toFixed(2), f.blush.toFixed(2), f.wet.toFixed(2), glow.toFixed(2), seed, this.mouthNow, mk.toFixed(2), this.talkNow.toFixed(2), this.smear.toFixed(2), this.mouthAlpha.toFixed(2), this.drawn?.length ?? 0, this.peek.toFixed(2)].join();
+    const sig = [this.eyeName, clamp(this.eyeK).toFixed(2), this.blink.toFixed(2), this.gx.toFixed(2), this.gy.toFixed(2), f.pupil.toFixed(2), f.blush.toFixed(2), f.wet.toFixed(2), glow.toFixed(2), seed, this.mouthNow, mk.toFixed(2), this.talkNow.toFixed(2), this.gapeNow.toFixed(2), this.smear.toFixed(2), this.mouthAlpha.toFixed(2), this.drawn?.length ?? 0, this.peek.toFixed(2)].join();
     if (sig === this.sig) return; this.sig = sig; const c = this.ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.canvas.width, this.canvas.height); c.setTransform(3, 0, 0, 3, -FACE_BOX.x * 3, -FACE_BOX.y * 3);
-    drawEyes(c, f); drawMouth(c, { shape: this.mouthNow, talk: this.talkNow, drawn: this.drawn, smear: this.smear, alpha: this.mouthAlpha * (1 - glow), seed }, 1 + (1 - sy) * 0.15, sy); this.g.update(this.faceTex, this.canvas);
+    drawEyes(c, f); drawMouth(c, { shape: this.mouthNow, talk: this.talkNow, drawn: this.drawn, gape: this.gapeNow, smear: this.smear, alpha: this.mouthAlpha * (1 - glow), seed }, 1 + (1 - sy) * 0.15, sy); this.g.update(this.faceTex, this.canvas);
   }
   /** Bends any point of the master drawing the way her body is bent now. */
   readonly warp = (x: number, y: number, o: { x: number; y: number }): void => {
@@ -145,7 +145,7 @@ export class Lumi {
     o.x = px; o.y = py;
   };
   /** Her own placement in the room: feet of the picture stay behind the table. */
-  matrix(cam: Mat): Mat { const s = this.bs.x, q = this.squash.x * 0.02; return mul(cam, place(MID.x + this.bx.x + this.aside.x.x, 896 + this.by.x + this.aside.y.x + this.hop.x * 0.1, this.br.x, s * (1 + q), s * (1 - q), MID.x, 896)); }
+  matrix(cam: Mat): Mat { const s = this.bs.x * this.aside.s.x, q = this.squash.x * 0.02; return mul(cam, place(MID.x + this.bx.x + this.aside.x.x, 896 + this.by.x + this.aside.y.x + this.hop.x * 0.1, this.br.x, s * (1 + q), s * (1 - q), MID.x, 896)); }
   /** Where a point of the drawing is on the stage right now. */
   at(cam: Mat, x: number, y: number): [number, number] { const o = { x, y }; this.warp(x, y, o); return apply(this.matrix(cam), o.x, o.y); }
 

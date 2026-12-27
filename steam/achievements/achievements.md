@@ -17,13 +17,13 @@ Every achievement needs a picture of its own, 256 x 256, called `NAME_ACHIEVED.p
 | `END_WINNER` | yes | **Congratulations, Probably**<br>Ending 9: WINNER. | **Felicidades, supongo**<br>Final 9: GANASTE. |
 | `END_ONEMORE` | yes | **3:04, Then 3:04**<br>Ending 10: ONE MORE GAME. | **Las 3:04, y luego las 3:04**<br>Final 10: UNA PARTIDA MÁS. |
 | `END_STAIRS` | yes | **Good Step**<br>Ending 11: THE STAIRS. | **Buen escalón**<br>Final 11: LAS ESCALERAS. |
-| `END_MOONRISE` | yes | **There Was a Light On**<br>Ending 12: MOONRISE. | **Había una luz encendida**<br>Final 12: SALE LA LUNA. |
+| `END_MOONRISE` | yes | **There Was a Light On**<br>Ending 12: MOONRISE. | **Había una luz prendida**<br>Final 12: SALE LA LUNA. |
 | `END_KNOCK` | yes | **You Had a Door**<br>Ending 13: KNOCK KNOCK. | **Tenías puerta**<br>Final 13: TOC TOC. |
 | `END_OLDMAIDS` | yes | **Since the Second Fridge**<br>Ending 14: OLD MAIDS. | **Desde el segundo refrigerador**<br>Final 14: LA SOLTERONA. |
 | `FIRST_WIN` |  | **That One Didn't Count**<br>Win your first hand. | **Esa no cuenta**<br>Gana tu primera mano. |
-| `CALLED` |  | **Like a Cereal Box**<br>Take a harmless card that an acting part of her was pushing. | **Como caja de cereal**<br>Toma una carta inofensiva que una parte que actúa quería venderte. |
-| `ONE_LIGHT` |  | **Mood Lighting**<br>Win a hand with one light left. | **A media luz**<br>Gana una mano con una sola luz encendida. |
-| `WATTS` |  | **HOW MANY WATTS**<br>Have eight lights lit at once. | **¿DE CUÁNTOS WATTS?**<br>Ten ocho luces encendidas a la vez. |
+| `CALLED` |  | **Like a Cereal Box**<br>Take a harmless card that an acting part of her was pushing. | **Te leí como caja de cereal**<br>Agarra una carta inofensiva que una parte que actúa quería venderte. |
+| `ONE_LIGHT` |  | **Mood Lighting**<br>Win a hand with one light left. | **A media luz**<br>Gana una mano con una sola luz prendida. |
+| `WATTS` |  | **HOW MANY WATTS**<br>Have eight lights lit at once. | **¿DE CUÁNTOS WATTS?**<br>Ten ocho luces prendidas a la vez. |
 | `DARK` |  | **Power Saving**<br>Run out of lights. | **Ahorro de energía**<br>Quédate sin luces. |
 | `TRUTHS` |  | **Under Oath**<br>Hear every Truth. | **Bajo juramento**<br>Escucha todas las Verdades. |
 | `DARES` |  | **Peer Pressure**<br>See every Dare. | **Presión social**<br>Mira todos los Retos. |

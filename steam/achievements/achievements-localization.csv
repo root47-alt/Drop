@@ -21,7 +21,7 @@ END_ONEMORE,name,"3:04, Then 3:04","Las 3:04, y luego las 3:04","Las 3:04, y lue
 END_ONEMORE,description,Ending 10: ONE MORE GAME.,Final 10: UNA PARTIDA MÁS.,Final 10: UNA PARTIDA MÁS.
 END_STAIRS,name,Good Step,Buen escalón,Buen escalón
 END_STAIRS,description,Ending 11: THE STAIRS.,Final 11: LAS ESCALERAS.,Final 11: LAS ESCALERAS.
-END_MOONRISE,name,There Was a Light On,Había una luz encendida,Había una luz encendida
+END_MOONRISE,name,There Was a Light On,Había una luz prendida,Había una luz prendida
 END_MOONRISE,description,Ending 12: MOONRISE.,Final 12: SALE LA LUNA.,Final 12: SALE LA LUNA.
 END_KNOCK,name,You Had a Door,Tenías puerta,Tenías puerta
 END_KNOCK,description,Ending 13: KNOCK KNOCK.,Final 13: TOC TOC.,Final 13: TOC TOC.
@@ -29,12 +29,12 @@ END_OLDMAIDS,name,Since the Second Fridge,Desde el segundo refrigerador,Desde el
 END_OLDMAIDS,description,Ending 14: OLD MAIDS.,Final 14: LA SOLTERONA.,Final 14: LA SOLTERONA.
 FIRST_WIN,name,That One Didn't Count,Esa no cuenta,Esa no cuenta
 FIRST_WIN,description,Win your first hand.,Gana tu primera mano.,Gana tu primera mano.
-CALLED,name,Like a Cereal Box,Como caja de cereal,Como caja de cereal
-CALLED,description,Take a harmless card that an acting part of her was pushing.,Toma una carta inofensiva que una parte que actúa quería venderte.,Toma una carta inofensiva que una parte que actúa quería venderte.
+CALLED,name,Like a Cereal Box,Te leí como caja de cereal,Te leí como caja de cereal
+CALLED,description,Take a harmless card that an acting part of her was pushing.,Agarra una carta inofensiva que una parte que actúa quería venderte.,Agarra una carta inofensiva que una parte que actúa quería venderte.
 ONE_LIGHT,name,Mood Lighting,A media luz,A media luz
-ONE_LIGHT,description,Win a hand with one light left.,Gana una mano con una sola luz encendida.,Gana una mano con una sola luz encendida.
+ONE_LIGHT,description,Win a hand with one light left.,Gana una mano con una sola luz prendida.,Gana una mano con una sola luz prendida.
 WATTS,name,HOW MANY WATTS,¿DE CUÁNTOS WATTS?,¿DE CUÁNTOS WATTS?
-WATTS,description,Have eight lights lit at once.,Ten ocho luces encendidas a la vez.,Ten ocho luces encendidas a la vez.
+WATTS,description,Have eight lights lit at once.,Ten ocho luces prendidas a la vez.,Ten ocho luces prendidas a la vez.
 DARK,name,Power Saving,Ahorro de energía,Ahorro de energía
 DARK,description,Run out of lights.,Quédate sin luces.,Quédate sin luces.
 TRUTHS,name,Under Oath,Bajo juramento,Bajo juramento
