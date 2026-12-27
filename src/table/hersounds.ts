@@ -100,7 +100,7 @@ export class HerSounds extends CounterSounds {
 
   /** Her lips get a picture of their own. */
   laugh(): void {
-    this.hum('laugh', 0.85);
+    this.hum('laugh', 0.7);
   }
 
   freeBlackout(): void {

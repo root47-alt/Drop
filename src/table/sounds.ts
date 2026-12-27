@@ -182,8 +182,9 @@ export class TableSounds extends HerSounds {
   }
 
   // ---------------------------------------------------------------- the end
-  /** This night is lost for good: your lamps go out, and every one is a step lower than the one before. */
+  /** This run is lost: your lamps go out, every one a step lower than the one before, and the band leaves with them. */
   lampDies(nth: number): void {
+    this.music.loseInstrument(nth);
     this.next('lamp_dies', 90, { take: Math.min(nth, LAMPS_DYING - 1), vary: 0 });
   }
 

@@ -26,6 +26,7 @@ export function listen(run = plainNight()) {
   const prepared: string[] = [];
   const hushed: string[] = [];
   const muffled: [how: number, afterSeconds: number][] = [];
+  const changed: [layer: string, level: number][] = [];
   const ignored = () => {};
   const mixer = {
     sfx: (name: string, options: SfxOpt = {}) => void effects.push([name, options]),
@@ -37,6 +38,7 @@ export function listen(run = plainNight()) {
     },
     ambience: (name: string | null) => void places.push(name),
     spin: (speed: number) => void spins.push(speed),
+    layer: (name: string, level: number) => void changed.push([name, level]),
     loosen: ignored,
     prepare: (name: string) => void prepared.push(name),
     preload: async () => {},
@@ -45,7 +47,7 @@ export function listen(run = plainNight()) {
     hush: (name: string) => void hushed.push(name),
   };
   const sounds = new TableSounds(mixer as unknown as Sound, run);
-  return { sounds, effects, hums, places, music, mixes, doors, spins, prepared, hushed, muffled };
+  return { sounds, effects, hums, places, music, mixes, doors, spins, prepared, hushed, muffled, changed };
 }
 
 /** The same table for somebody who takes his time: half a second passes after everything that happens. Needs `vi.useFakeTimers()`. */

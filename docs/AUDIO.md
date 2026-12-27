@@ -57,6 +57,7 @@ The new game has its own music and its own sounds. In the code every moment has 
 | she shakes her head | All the light runs out again, and the band is tight at once, as if nothing had happened. |
 | fingers in her ears | A house rule: she hums along all night long, however cool she is. |
 | the light goes out | A house rule, the loose contact: only the bass goes on, on tiptoe, and she hums to herself. When the light is back, so is the band. |
+| the run is lost | Every lamp that goes out takes an instrument with it: drums, pluck, keys, bell, pad, music box, and the bass at last. Her humming is still there when the last light dies. |
 
 Falling behind and swaying is done while the game runs (`src/engine/loose.ts`: a short delay for every layer), not in the files. For a new piece that means: eight layers of the same length, written with `tools/audio/music_table.py`. The band is mixed to -18 LUFS without `hum` and `box`. `box` never plays together with the band and has to carry the tune alone, with `hum` beside it. `python tools/audio/check.py level` measures all five states.
 
@@ -93,7 +94,7 @@ Phone: `phone_buzz`, `phone_send`, `phone_get`, `phone_post`, `shop` (door bell 
 Tricks: `t_flashlight`, `t_photo`, `t_sugar`, `t_takeback`, `t_sweater`, `t_letter`, `t_magnifier` (a lens catches the light), `t_plugs` (pardon?), `t_gloves` (rubber, up to the elbow), `t_box` (a carton of bulbs), `t_coffee`, `t_alarm` (a small clock, and the hand that stops it)
 
 ### The card table
-Cards: `deal` 3 (seven cards fly into her hands), `shuffle` 5, `pull` 6 (a card leaves her fingers), `turn` 6, `land` 6 (it lies on the table), `pair` 6 (two cards kiss, a plug clicks; if the pair counts twice, the plug clicks twice)
+Cards: `deal` 3 (seven cards fly into her hands, or twelve onto Watt's counter), `shuffle` 5, `pull` 6 (a card leaves her fingers), `turn` 6, `land` 6 (it lies on the table), `pair` 6 (two cards kiss, a plug clicks; if the pair counts twice, the plug clicks twice)
 She points: `tag` 6 (a small dry stamp), `tag_lie` 4 (the same stamp, but this one must be a lie: a cross is scratched into the wet ink), `eyes` 4, `ants` 4, `wings` 4. A lie is caught: `whip` 4 (chalk across a slate), `ha` 10 (in order, every one a step higher; the ninth is "ha-HA!", the tenth "ha-ha-HA!"). A lie gets away: `got_away` 6 (in order: a row of one to six wooden steps tumbles down, and a thumb wipes the slate)
 Lamps: `lamp` 9 (in order, from A3 on every fourth semitone), `lamp_spark` 5 (on top, the more the merrier), `lamp_times` 3 (in order: x2, x3, x4 and more), `lamp_breaks` 2, `jackpot`, `in_dark` (nothing is lit, two eyes open)
 The switch and her head: `clack` 3 (heavy, with a spring in it), `into_head` 7 (in order: a drop, a cup, a jug, a bucket, a bathtub of light; it arrives after 0.85 to 2.7 s), `no_better` 2 (only her best round counts, and this was not it), `enough` 2 (full to the brim: a kitchen bell), `over` 3 (in order: twice, five times, ten times too much), `sober` 2 (everything runs out again and she shakes her head), `sway` 3 (her chair creaks), `face_down` 2 (her forehead arrives after 0.17 s), `flake` 4 (one flake of light lands in your purse)

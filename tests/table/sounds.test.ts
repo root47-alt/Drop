@@ -109,6 +109,8 @@ function goShopping(sounds: TableSounds): void {
   sounds.drawer(false);
   sounds.sell();
   sounds.noDust();
+  sounds.album(true);
+  sounds.album(false);
   sounds.sticker();
   sounds.intoPocket();
   sounds.leaveShop();
@@ -282,6 +284,14 @@ describe('the end of a lost run', () => {
     const table = calmly(sounds);
     for (let nth = 0; nth < 10; nth++) table.lampDies(nth);
     expect(only('lamp_dies', effects).map(({ take }) => take)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 7, 7]);
+  });
+
+  it('takes the band away with the lamps, until only her humming is left', () => {
+    const { sounds, changed } = listen();
+    for (let nth = 0; nth < 8; nth++) sounds.lampDies(nth);
+    const levels = Object.fromEntries(changed);
+    expect(Object.keys(levels).sort()).toEqual([...LAYERS].sort());
+    for (const layer of LAYERS) expect(levels[layer], layer).toBe(layer === 'hum' ? 1 : 0);
   });
 });
 

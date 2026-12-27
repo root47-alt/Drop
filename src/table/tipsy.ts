@@ -82,6 +82,9 @@ export function onTiptoe({ bass, box, hum, pad }: Mix): Mix {
   };
 }
 
+/** When a run is lost, one lamp after the other goes out, and the band leaves in this order. Nobody can switch off her humming. */
+export const LEAVING: readonly Layer[] = ['drums', 'pluck', 'keys', 'bells', 'pad', 'box', 'bass'];
+
 /** Only the levels, as the mixer wants them. */
 export function levelsOf(mix: Mix): Record<Layer, number> {
   return Object.fromEntries(LAYERS.map((layer) => [layer, mix[layer].level])) as Record<Layer, number>;

@@ -35,7 +35,7 @@ export class CounterSounds {
   }
 
   noDust(): void {
-    this.snd.sfx('ui_deny', { vol: 0.5 });
+    this.snd.sfx('ui_deny', { vol: 0.8 });
   }
 
   /** Watt never says anything, he prints it. */
@@ -50,6 +50,11 @@ export class CounterSounds {
   /** The bell on the counter, and four other lamps swing in. */
   others(): void {
     this.snd.sfx('shop_others', { vol: 0.8 });
+  }
+
+  /** Your twelve pictures are laid out on the counter, or you gather them again. */
+  album(isOpen: boolean): void {
+    this.snd.sfx(isOpen ? 'deal' : 'shuffle', { vol: 0.6 });
   }
 
   sticker(): void {

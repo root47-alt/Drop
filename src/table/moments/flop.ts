@@ -13,7 +13,7 @@ const SWAY_MS = 300;
 /** From the first moment of her fall until her forehead meets the table. The recording `face_down` was made for it (tools/audio/sfx_lamps.py). */
 export const FALL_MS = 170;
 /** Nobody says anything. Then the crickets have a moment for themselves, before her dust is counted. */
-const CRICKETS_MS = 850;
+const CRICKETS_MS = 1400;
 const MOST_FLAKES = 12;
 const NEXT_FLAKE_MS = 60;
 

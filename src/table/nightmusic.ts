@@ -2,7 +2,7 @@
 import type { Sound } from '../engine/audio.ts';
 import type { Run } from '../rules/model.ts';
 import { doorFor, pieceFor, type Piece } from './pieces.ts';
-import { LAYERS, levelsOf, mixFor, onTiptoe, withHerHum, type Mix } from './tipsy.ts';
+import { LAYERS, LEAVING, levelsOf, mixFor, onTiptoe, withHerHum, type Mix } from './tipsy.ts';
 
 /** So much faster or slower the turntable runs when she leans to one side. */
 const LEAN = 0.09;
@@ -87,6 +87,13 @@ export class NightMusic {
     this.snd.music(null, undefined, 0.6 + 3 * wait);
   }
 
+  /** The `nth` lamp (from 0 on) of a lost run goes out and takes an instrument with it. She hums on by herself. */
+  loseInstrument(nth: number): void {
+    this.snd.layer('hum', 1, 0.6);
+    if (nth < LEAVING.length) this.snd.layer(LEAVING[nth], 0, 0.2);
+  }
+
+  /** The last light is out, and whatever is still playing runs down. */
   lightsOut(): void {
     this.snd.spin(0, 0.9);
     this.snd.music(null, undefined, 1.5);
