@@ -142,7 +142,7 @@ export function smudge(c: CanvasRenderingContext2D, p: readonly P3[], color: str
   if (big > 2.6) for (let i = 0; i < 4; i++) { const a = len * (0.42 + 0.3 * wild(i + 21)); hair(0.86 - i * 0.42 + 0.2 * wild(i + 33), a, a + len * (0.12 + 0.2 * wild(i + 40)), 0.32 + 0.3 * wild(i + 50), skin); }
 }
 
-export interface MouthLook { shape: MouthShape; /** 0..1: opens and closes while she talks. */ talk: number; /** Drawn by the player: replaces every closed shape. */ drawn?: Strokes | null; /** 0..1, wiped off to the side. */ smear?: number; alpha?: number; seed: number; color?: string }
+export interface MouthLook { shape: MouthShape; /** 0..1: opens and closes while she talks. */ talk: number; /** Drawn by the player: replaces every closed shape. */ drawn?: Strokes | null; /** 0..1: the drawn one really opens. Only once in the whole game. */ gape?: number; /** 0..1, wiped off to the side. */ smear?: number; alpha?: number; seed: number; color?: string }
 /** The study pictures are painted from very near. This size reads from the other side of the table. */
 const SIZE = 1.1;
 /** What she shows with her mouth shut, half open and open: which painting, how wide, how high, where, how tipped, how it trembles. */
@@ -165,8 +165,18 @@ export function drawMouth(c: CanvasRenderingContext2D, m: MouthLook, sx = 1, sy 
   if (m.smear) { const a = c.globalAlpha; for (let i = 0; i < 8; i++) { c.globalAlpha = a * (0.16 + 0.09 * (i % 3)) * Math.min(1, m.smear * 1.6); smudge(c, [[548 + i * 4, 452 + i * 1.8, 3 + (i % 3)], [584 + i * 8, 451 - i * 2, 5 + (i % 2) * 2], [604 + 34 * m.smear + i * 5, 441 - i * 3.3, 1]], col, s + i); } c.globalAlpha = a * (1 - 0.35 * m.smear); }
   // Talking is drawn in poses, not in between them: shut, half open, open.
   const t = m.talk, pose = t < 0.22 ? 0 : t < 0.58 ? 1 : 2;
+  if (m.drawn?.length && (m.gape ?? 0) > 0.02) { gaping(c, m.drawn, m.gape!, col, s); c.restore(); return; }
   if (m.drawn?.length) { c.translate(0, pose); for (const [i, k] of m.drawn.entries()) smudge(c, k.map(([x, y, w]) => [x, y + (y > 456 ? pose * 2.6 : -pose), w * 1.3] as P3), col, s + i); c.restore(); return; }
   const [n, w, h, dx, dy, turn, wave] = CELS[m.shape][pose]; lips(c, n, 566 + dx, 456 + dy, w * SIZE, h * SIZE, turn, s, wave); c.restore();
+}
+/** Whatever somebody has drawn there: the strokes are pulled apart like rubber, and between them is an inside. */
+function gaping(c: CanvasRenderingContext2D, d: Strokes, k: number, col: string, seed: number): void {
+  const all = d.flat(); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of all) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } const w = Math.max(8, x1 - x0), more = Math.max(0.35, 1.5 - (y1 - y0) / 24);
+  const pull = (x: number, y: number): [number, number] => { const u = Math.min(1, Math.max(0, (x - x0) / w)); return [x + (x - (x0 + x1) / 2) * -0.1 * k, y - 2 * k + k * (0.42 * (y - y0) + 9 * more * Math.sin(Math.PI * u) * (0.35 + 0.65 * ((y - y0) / Math.max(6, y1 - y0))))]; };
+  // The inside is everything that a rubber band around the drawing would hold.
+  const p = d.flatMap((s) => curve(s, 6)).map(([x, y]) => pull(x, y)).sort((a, b) => a[0] - b[0] || a[1] - b[1]), half = (q: [number, number][]): [number, number][] => { const r: [number, number][] = []; for (const a of q) { while (r.length > 1 && (r[r.length - 1][0] - r[r.length - 2][0]) * (a[1] - r[r.length - 2][1]) - (r[r.length - 1][1] - r[r.length - 2][1]) * (a[0] - r[r.length - 2][0]) <= 0) r.pop(); r.push(a); } r.pop(); return r; }, hull = [...half(p), ...half([...p].reverse())];
+  c.save(); c.beginPath(); for (const [x, y] of hull) c.lineTo(x, y); c.closePath(); c.fillStyle = '#4a0a24'; c.fill(); c.lineWidth = 2.6; c.lineJoin = 'round'; c.strokeStyle = col; c.stroke(); c.clip(); const bottom = Math.max(...hull.map((q) => q[1])), mx = (x0 + x1) / 2; c.beginPath(); c.ellipse(mx + 2, bottom + 3 - 4 * k, w * 0.27, 10 * k, 0.05, 0, 7); c.fillStyle = '#e0557f'; c.fill(); c.lineWidth = 1.2; c.strokeStyle = '#8e1f49'; c.stroke(); c.restore();
+  for (const [i, s] of d.entries()) smudge(c, s.map(([x, y, t]) => [...pull(x, y), t * 1.3] as P3), col, seed + i);
 }
 /** Bounds in face units that the face texture covers. */
 export const FACE_BOX = { x: 400, y: 288, w: 320, h: 208 };

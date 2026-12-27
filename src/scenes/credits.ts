@@ -10,7 +10,7 @@ import { CORRECTION, CREDITS, E, FAKE, NEWS } from '../ui/strings_ending.ts';
 import '../ui/ending.css';
 import { bill, paid } from './ending/bill.ts';
 import { button, cut } from './ending/poster.ts';
-import { plate, toast } from './ending/props.ts';
+import { plate, toast } from './ending/kitchen.ts';
 import { Stage } from './ending/stage.ts';
 import { toBlack } from './play.ts';
 
@@ -27,7 +27,7 @@ export async function credits(g: Game, kind: Roll = 'room'): Promise<void> {
   // She sits to the right of the bill. Moving the camera alone would show where the room ends.
   const seat = (): void => { w.look(-175, 6, 1.14, true); L.aside.x.snap(225); };
   if (kind === 'moon') { s.room({ moon: 1, open: true, bulbs: 0 }); w.look(-492, -282, 1.9, true); snd.ambience('dark'); g.playMusic('moonrise', 1.5); }
-  else if (kind === 'door') { s.room({ noon: 1, bulbs: 0, her: { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' }, wear: 1 }); w.showBulbs = 0; L.drawn = g.data.mouths[g.data.mouths.length - 1] ?? PRESETS[4]; seat(); snd.ambience('day'); g.playMusic('knock', 1.5); s.put(h('div.en-plate', null, h('i', { html: plate() }), h('i.en-toast', { html: toast(2, 250) })), { x: 1690, y: 880, k: 0.92, r: 3 }); }
+  else if (kind === 'door') { s.room({ noon: 1, bulbs: 0, her: { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' }, wear: 1 }); w.showBulbs = 0; L.drawn = g.data.mouths[g.data.mouths.length - 1] ?? PRESETS[4]; seat(); snd.ambience('day'); g.playMusic('knock', 1.5); s.put(h('div.en-plate', null, h('i', { html: plate() }), h('i.en-toast', { html: toast(1, 280, true, 4) })), { x: 1690, y: 880, k: 0.92, r: 3 }); }
   else { s.room({ bulbs: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ kind: i === 3 ? 'rose' : 'warm', on: i === 1 || i === 3 || i === 5 })), her: { eyes: 'closed', mouth: 'smile', ant: 'calm', wings: 'calm' }, wear: 1 }); seat(); snd.ambience('room'); g.playMusic('title', 1.5); snd.layer('keys', 1); /* without a run the piano is off */ }
   s.dark(); const tilt = h('div.en-tilt'), at = h('div.en-credits', null, tilt); s.box.append(at); const b = bill(g, tilt, (kind === 'door' ? CORRECTION : CREDITS).filter((x) => !x.moon || seen), { studio: STUDIO, name: g.data.name || 'Robin' });
   let stop!: () => void; const over = new Promise<void>((r) => { stop = r; }); const skip = g.ui.corner('skip', () => { snd.sfx('page'); stop(); }); skip.dataset.go = 'credits'; s.undo(() => skip.remove());
