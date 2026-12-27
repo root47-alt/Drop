@@ -62,14 +62,14 @@ export class Bubble {
     return !!this.el;
   }
 
-  /** `finished` is called when the line is gone, whatever the reason. */
-  show(line: Line, finished: () => void): void {
+  /** `finished` is called when the line is gone, whatever the reason. `host`: another page than the table. */
+  show(line: Line, finished: () => void, host = this.host): void {
     this.fold();
     this.finished = finished;
     const el = h(`div.tb-${line.tongue}.${line.room.side}`, { 'data-dizzy': line.dizzy });
     const text = h('p', null, lettered(line.text));
     el.append(text);
-    this.host.append(el);
+    host.append(el);
     this.el = el;
     this.isSpoken = line.tongue === 'say';
     this.place(el, text, line);

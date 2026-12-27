@@ -14,7 +14,7 @@ import { isVisitDue } from './visit.ts';
 import { Bubble } from './voice/bubble.ts';
 import { Choosing, type Planned } from './voice/choosing.ts';
 import { Hands } from './voice/hands.ts';
-import { roomFor, type Pointing } from './voice/room.ts';
+import { roomFor, type Pointing, type Room } from './voice/room.ts';
 import { talkInHerSleep } from './voice/sleeptalk.ts';
 import './voice.css';
 
@@ -27,6 +27,9 @@ const NUDGES = 2;
 type Toy = 'poked' | 'flicked' | 'locked';
 /** Once is an accident. The third time she has something to say about it. */
 const TEMPER = 3;
+
+/** After a lost run the bill lies on the left side of the page. */
+const BESIDE_THE_BILL: Room = { side: 'right', isTight: false };
 
 /** The first time she talks in her sleep, a paper explains it. That takes so many seconds more. */
 const TO_READ_THE_LESSON = 2.5;
@@ -157,6 +160,16 @@ export class Voice {
     else g.snd.sfx('page', { vol: 0.35, rate: 1.2 });
   }
 
+  /** She has won the whole run, and talks on in the dark. Her face stays as it is: her eyes are the only light there. */
+  gloats(page: HTMLElement, { say, write }: Bark): void {
+    const text = this.table.g.tr((say ?? write)!);
+    this.bubble.show(
+      { text, tongue: say ? 'say' : 'write', room: BESIDE_THE_BILL, dizzy: 0 },
+      () => {},
+      page,
+    );
+  }
+
   /** The side of the table where a paper about a lamp or a trick is open just now (tips.ts). */
   private get paper(): Pointing['paper'] {
     const paper = this.table.hud.el.querySelector('.tb-tip');
@@ -205,6 +218,12 @@ export class Voice {
   private speaksMeanwhile(topic: Toy | 'thinking'): void {
     const bark = this.choosing.meanwhile(topic, this.table.run);
     if (bark) this.speak(bark);
+  }
+
+  /** Papers are going to hang where her words stand. First you may read them, and a click hurries. */
+  async makesRoom(): Promise<void> {
+    await this.bubble.untilRead();
+    this.hush();
   }
 
   hush(): void {

@@ -59,6 +59,31 @@ export const SHE_WON: readonly Bark[] = [
     ),
     pose: SOFT,
   },
+  {
+    say: t(
+      'You can keep the DARK, sweetie.~ Mommy has plenty.',
+      'Quédate con lo OSCURO, mi cielo.~ A Mami le sobra.',
+    ),
+    pose: SMUG,
+  },
+  {
+    write: t("it's dark now. sleep. i'll get the curtain.", 'ya está oscuro. duerme. yo cierro la cortina.'),
+    pose: SOFT,
+  },
+  {
+    write: t(
+      'you lost. it was a good game, though. i only write true things.',
+      'perdiste. pero fue una buena partida. yo solo escribo cosas ciertas.',
+    ),
+    pose: SOFT,
+  },
+  {
+    write: t(
+      "i'll be at the window tomorrow. you know how it goes.",
+      'mañana voy a estar en la ventana. ya sabes cómo es.',
+    ),
+    pose: SOFT,
+  },
 ];
 
 /** She has won, and it was close: her head was more than three quarters full. */
