@@ -32,6 +32,12 @@ export class FrameSounds {
     this.snd.hum('gasp');
   }
 
+  /** Down on the table once more. */
+  fallsAsleep(): void {
+    this.snd.sfx('thud', { vol: 0.7 });
+    this.snd.hum('sleepy', { vol: 0.6, delay: 700 });
+  }
+
   // ------------------------------------------------------------------ paper
   paper(): void {
     this.snd.sfx('page', { vol: 0.8 });

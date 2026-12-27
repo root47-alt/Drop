@@ -1,5 +1,5 @@
 /** Her part of the result page: in the dark with your lamps, or asleep on your table. */
-import type { Bark } from '../../content/types.ts';
+import type { Bark, Pose } from '../../content/types.ts';
 import { MUMBLES } from '../../content/mumbles.ts';
 import { SHE_JUST_WON, SHE_WAKES_UP, SHE_WON, WON_WITH_TARIFF } from '../../content/results.ts';
 import type { Game } from '../../game.ts';
@@ -20,9 +20,8 @@ export interface HerStage {
 const DARKNESS = { lost: 0.6, won: 0.25 };
 /** With this much of it in her head, she has won by a hair. */
 const CLOSE_CALL = 0.75;
-/** How she lies on your table: high enough to see her face, and clear of the bill. */
-const ASLEEP = { x: 90, y: -140 };
 const AWAKE_FOR = 5200;
+const FALL_MS = 170;
 
 /** One lamp after the other goes out, until only her eyes are left. */
 export async function lightsOut({ table, room, sounds }: HerStage): Promise<void> {
@@ -51,14 +50,14 @@ function lineOfTheWinner(g: Game, run: Run): Bark | null {
 
 /** The week is over: she sleeps, talks in her sleep, and the lamps stay on. */
 export async function sheSleeps({ table, room, sounds }: HerStage): Promise<void> {
-  const { g, mood } = table;
-  mood.flop();
+  const { g, sleeper } = table;
+  if (!g.world.asleep) sleeper.fallAsleep();
   sounds.sheSleeps();
   g.world.dust(30);
   await darken(g, room, DARKNESS.won, 600);
-  lieDown(g);
   const mumble = g.bag('result.mumble', MUMBLES);
   if (mumble) {
+    sleeper.stir();
     g.ui.put('writing', mumble.write);
     g.data.profile = hearMumble(g.data.profile, mumble.id);
     g.store();
@@ -66,41 +65,39 @@ export async function sheSleeps({ table, room, sounds }: HerStage): Promise<void
   await g.wait(700);
 }
 
-/** She wakes up, has an excuse for everything, and falls asleep again. */
-export async function sheStirs({ table: { g, run }, sounds }: HerStage, isFirstWin: boolean): Promise<void> {
-  const { lumi } = g.world;
+/** She sits up, has an excuse for everything, and down she goes again. */
+export async function sheStirs(stage: HerStage, isFirstWin: boolean): Promise<void> {
+  const { g, run, mood, sleeper } = stage.table;
   const line = isFirstWin ? WON_WITH_TARIFF[run.tariff - 1] : g.bag('result.awake', SHE_WAKES_UP);
   if (!line) return;
   await g.wait(1600);
-  lumi.pose({ ...line.pose, body: 'flop' });
-  lumi.jump(0.5);
-  sounds.sheWakesUp();
+  sheSits(stage, line.pose);
   say(g, line);
   await g.wait(AWAKE_FOR);
-  lumi.pose({ eyes: 'closed', mouth: 'smile', ant: 'droop', wings: 'droop', body: 'flop' });
   g.ui.hush();
+  mood.flop();
+  await g.wait(FALL_MS);
+  sleeper.fallAsleep();
+  stage.sounds.fallsAsleep();
 }
 
 /** You want to stay up? Then she is wide awake. */
-export async function sheSitsUp({ table: { g }, room, sounds }: HerStage): Promise<void> {
-  const { lumi } = g.world;
-  g.ui.hush();
-  sitStraight(g);
-  lumi.pose({ eyes: 'wide', mouth: 'open', ant: 'up', wings: 'open', body: 'sit', hands: 'arms' });
-  lumi.jump(1);
-  sounds.sheWakesUp();
-  await g.dir.tween(700, (part) => {
+export async function sheSitsUp(stage: HerStage): Promise<void> {
+  const { room, table } = stage;
+  table.g.ui.hush();
+  sheSits(stage, { eyes: 'wide', mouth: 'open', ant: 'up', wings: 'open' });
+  await table.g.dir.tween(700, (part) => {
     room.level = Math.max(room.level, part);
   });
 }
 
-export function sitStraight({ world: { lumi } }: Game): void {
-  lumi.dizzy = lumi.aside.x.to = lumi.aside.y.to = 0;
-}
-
-function lieDown({ world: { lumi } }: Game): void {
-  lumi.aside.x.to = ASLEEP.x;
-  lumi.aside.y.to = ASLEEP.y;
+/** From one moment to the next she is no longer asleep. */
+function sheSits({ table: { g, sleeper }, sounds }: HerStage, face: Pose = {}): void {
+  const { lumi } = g.world;
+  sleeper.wakeUp();
+  lumi.pose({ ...face, body: 'sit', hands: 'arms' });
+  lumi.jump(1);
+  sounds.sheWakesUp();
 }
 
 function darken(g: Game, room: Dimmer, darkness: number, milliseconds: number): Promise<void> {

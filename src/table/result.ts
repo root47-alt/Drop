@@ -9,7 +9,7 @@ import type { CardTable } from './cardtable.ts';
 import { Bill, type BillFacts } from './frame/bill.ts';
 import { Dimmer } from './frame/dimmer.ts';
 import { loadLampMeasures } from './frame/hanglamp.ts';
-import { lightsOut, sheSitsUp, sheSleeps, sheStirs, sitStraight } from './frame/herpart.ts';
+import { lightsOut, sheSitsUp, sheSleeps, sheStirs } from './frame/herpart.ts';
 import { firstsNote, nearlyNote } from './frame/smallnotes.ts';
 import { NewsWall } from './frame/news.ts';
 import { OwnString } from './frame/ownstring.ts';
@@ -48,7 +48,8 @@ class ResultPage {
   private readonly nav: Nav;
   private readonly before: Pick<Game['world'], 'strand' | 'backdrop'>;
   private readonly stopListening: () => void;
-  private isPrinted = false;
+  /** The bill is printed and everything new hangs on the wall. */
+  private isComplete = false;
   private choose!: (next: AfterRun) => void;
 
   constructor(
@@ -81,9 +82,9 @@ class ResultPage {
     this.stopListening = g.listen({ down: () => void g.dir.rush() });
   }
 
-  /** Who still presses the key for the last card has not chosen anything here yet. */
+  /** As long as something is still coming, the key only hurries it: nobody misses what is new. */
   private hurry(): boolean {
-    if (this.isPrinted) return false;
+    if (this.isComplete) return false;
     void this.table.g.dir.rush();
     return true;
   }
@@ -100,7 +101,6 @@ class ResultPage {
     if (this.isWon) await sheSleeps(this);
     else await lightsOut(this);
     await bill.print();
-    this.isPrinted = true;
     dir.hold();
     await table.g.wait(500);
     if (news.rows) {
@@ -108,6 +108,7 @@ class ResultPage {
       await news.reveal();
     }
     this.showWhatElse();
+    this.isComplete = true;
     dir.hold();
     if (this.isWon) await sheStirs(this, this.facts.news.tariff !== null);
   }
@@ -119,8 +120,8 @@ class ResultPage {
   }
 
   close(): void {
-    const { g } = this.table;
-    sitStraight(g);
+    const { g, sleeper } = this.table;
+    sleeper.wakeUp();
     this.stopListening();
     this.nav.end();
     this.root.remove();
