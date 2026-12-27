@@ -1,7 +1,7 @@
 import { dares, truths } from '../content/index.ts';
 import type { Game, SaveData } from '../game.ts';
 import { notice } from '../ui/notice.ts';
-import { SOCKETS, type Run } from './run.ts';
+import { SOCKETS, lights, type Run } from './run.ts';
 
 /**
  * When the 26 achievements unlock (texts: src/content/achievements.ts). Whatever can be read from the save file or from the running week is read here, each time the game counts, saves or changes the lights.
@@ -23,11 +23,13 @@ export function earned(d: Pick<SaveData, 'n' | 'truths' | 'dares' | 'mouths'>, r
 
 /** Watches the game from the start of the program on. */
 export function watch(g: Game, show: (id: string) => void = notice(g)): void {
-  let busy = false, run = g.run, noes = run?.noes ?? 0;
+  let busy = false, run = g.run, noes = run?.noes ?? 0, lit = run ? lights(run) : 0;
   const look = (): void => {
     if (busy) return; busy = true; const r = g.run;
     // An honest no counts for life. The run only knows those of this week, and a night that starts again forgets them.
-    if (r !== run) { run = r; noes = r?.noes ?? 0; } else if (r && r.noes !== noes) { if (r.noes > noes) g.tally('noes', r.noes - noes); noes = r.noes; }
+    if (r !== run) { run = r; noes = r?.noes ?? 0; lit = r ? lights(r) : 0; } else if (r && r.noes !== noes) { if (r.noes > noes) g.tally('noes', r.noes - noes); noes = r.noes; }
+    // Every light that went out, whoever did it: for the receipt in the album.
+    if (r) { const n = lights(r); if (n < lit) g.tally('out', lit - n); lit = n; }
     for (const id of earned(g.data, r)) g.unlock(id); busy = false;
   };
   const after = <T extends object, K extends keyof T>(o: T, k: K): void => { const f = o[k] as unknown as (...a: unknown[]) => unknown; o[k] = ((...a: unknown[]) => { const v = f.apply(o, a); look(); return v; }) as unknown as T[K]; };

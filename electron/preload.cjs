@@ -16,5 +16,5 @@ contextBridge.exposeInMainWorld('shell', {
   quit: () => ipcRenderer.send('quit'),
   setFullscreen: (on) => { if (!!on !== full) { full = !!on; ipcRenderer.send('setFull', full); } }, isFullscreen: () => full, onFullscreen: (f) => { onFull.push(f); },
   unlock: (id) => ipcRenderer.send('unlock', String(id)), openStore: () => ipcRenderer.send('store'),
-  onPad: (f) => { onPad.push(f); }, onTrouble: (f) => { onTrouble.push(f); }, ready: (card) => ipcRenderer.send('ready', String(card)),
+  onPad: (f) => { onPad.push(f); }, onTrouble: (f) => { onTrouble.push(f); }, savePicture: (name, bytes) => ipcRenderer.invoke('picture', String(name), bytes), openPictures: () => ipcRenderer.send('pictures'), ready: (card) => ipcRenderer.send('ready', String(card)),
 });

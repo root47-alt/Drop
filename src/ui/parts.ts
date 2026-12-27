@@ -20,6 +20,9 @@ export function paint(e: HTMLElement, f: (w: number, h: number) => string, w0 = 
 /** The black or pink brush stroke behind a word. */
 export const stripe = (e: HTMLElement, seed: number, fill = INK, edge: string | undefined = PINK, dry?: number, run = 0.3): void => paint(e, (w, hh) => swash(w, hh, { seed, fill, edge, dry, run }));
 export const note = (e: HTMLElement, o: Sheet): void => paint(e, (w, hh) => paper(w, hh, o));
+/** The cap of a key. With a pad in the hands it shows that button instead (menu.css). */
+const CAPS = { ok: ['A', M.keyOk], /** Out of a window. */ back: ['B', 'Esc'], /** Out of a scene, where Esc is the menu. */ del: ['B', M.keyBack], prev: ['LB', 'Q'], next: ['RB', 'E'], skip: ['RB', 'Shift'], menu: ['MENU', 'Esc'], arrows: ['PAD', '\u25C0 \u25B6'] } as const;
+export const cap = (k: keyof typeof CAPS): HTMLElement => { const [b, t] = CAPS[k]; return h('kbd.kc', { 'data-b': b }, typeof t === 'string' ? t : tr(t)); };
 export const pic = (inner: string, w: number, hh: number, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: svg(w, hh, inner), 'aria-hidden': 'true' });
 export const doodlePic = (k: Doodle, size: number, c = INK, w = 5, seed = 1, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: `<svg viewBox="-6 -6 112 112" width="${size}" height="${size}">${doodle(k, c, w, seed)}</svg>`, 'aria-hidden': 'true' });
 
@@ -46,11 +49,14 @@ export function cutout(body: HTMLElement, w: number, hh: number, seed = 1, fill 
 /** The back of one of her cards, small. */
 export const backArt = (w: number, hh: number, seed = 1): string => paper(w, hh, { seed, fill: '#2a1c55', drop: 5, line: 5, bow: 0.5 }) + `<g transform="translate(${w * 0.2} ${hh * 0.3}) scale(${(w * 0.6) / 100})">${doodle('moth', '#c9b8f2', 7, seed)}</g>`;
 
-export interface BtnOpt { seed?: number; /** Colour of the brush stroke. */ fill?: string; edge?: string; color?: string; icon?: Doodle; go?: string; danger?: boolean; cls?: string; sub?: string; /** Paper instead of a brush stroke. */ paper?: boolean; /** How far back the brush runs dry, for narrow buttons. */ run?: number; off?: boolean }
-/** A button that is one stroke of ink (or one scrap of paper) with crooked letters on it. */
+export interface BtnOpt { seed?: number; /** Colour of the brush stroke. */ fill?: string; edge?: string; color?: string; icon?: Doodle; go?: string; danger?: boolean; cls?: string; sub?: string; /** Paper instead of a brush stroke. */ paper?: boolean; /** The key that does the same. */ key?: keyof typeof CAPS; /** How far back the brush runs dry, for narrow buttons. */ run?: number; off?: boolean }
+/** Two skins for one button: how it lies there, and how it looks while it is chosen. In every menu pink means: this one. (menu.css) */
+export const skins = (e: HTMLElement, rest: (w: number, h: number) => string, on: (w: number, h: number) => string): void => { const w = e.offsetWidth, hh = e.offsetHeight; if (!w || !hh) return; e.style.setProperty('--rest', uri(w, hh, rest(w, hh))); e.style.setProperty('--on', uri(w, hh, on(w, hh))); };
+/** A button that is one stroke of ink (or one scrap of paper) with crooked letters on it. A `fill` of PINK is the answer we suggest: it is pink until something else is chosen. */
 export function btn(text: string, fn: (e: HTMLElement) => void, o: BtnOpt = {}): HTMLElement {
-  const s = o.seed ?? 1, b = h(`button.tm-btn${o.paper ? '.scrap' : ''}${o.fill === PINK ? '.hot' : ''}${o.cls ? '.' + o.cls : ''}`, { onclick: () => fn(b), disabled: !!o.off, ...(o.go !== undefined ? { 'data-go': o.go } : {}), ...(o.danger ? { 'data-danger': '' } : {}) }, o.icon ? doodlePic(o.icon, 56, o.paper ? INK : CREAM, 7, s, 'ic') : null, h('span.tx', null, lettering(text, s)), o.sub ? h('small', null, ...whole(o.sub)) : null);
-  if (o.color) b.style.color = o.color; requestAnimationFrame(() => { if (o.paper) note(b, { seed: s + 2, fill: o.fill ?? CREAM, drop: 7, line: 4.5, bow: 0.8 }); else stripe(b, s, o.fill ?? INK, o.edge ?? PINK, undefined, o.run ?? 0.16); }); return b;
+  const s = o.seed ?? 1, b = h(`button.tm-btn${o.paper ? '.scrap' : ''}${o.fill === PINK ? '.hot' : ''}${o.cls ? '.' + o.cls : ''}`, { onclick: () => fn(b), disabled: !!o.off, ...(o.go !== undefined ? { 'data-go': o.go } : {}), ...(o.danger ? { 'data-danger': '' } : {}) }, o.icon ? doodlePic(o.icon, 56, o.paper ? INK : CREAM, 7, s, 'ic') : null, h('span.tx', null, lettering(text, s)), o.sub ? h('small', null, ...whole(o.sub)) : null, o.key ? cap(o.key) : null);
+  if (o.color) b.style.color = o.color; const dress = (): void => { if (o.paper) skins(b, (w, hh) => paper(w, hh, { seed: s + 2, fill: o.fill ?? CREAM, drop: 7, line: 4.5, bow: 0.8 }), (w, hh) => paper(w, hh, { seed: s + 2, fill: '#ff8fb8', drop: 9, line: 6, bow: 0.8 })); else skins(b, (w, hh) => swash(w, hh, { seed: s, fill: INK, edge: PINK, run: o.run ?? 0.16 }), (w, hh) => swash(w, hh, { seed: s, fill: PINK, edge: INK, run: o.run ?? 0.16 })); };
+  requestAnimationFrame(dress); if (o.key) requestAnimationFrame(() => { /* the cap comes and goes with the keys, and the stroke grows with it */ new ResizeObserver((_e, q) => { if (b.isConnected) dress(); else q.disconnect(); }).observe(b); }); return b;
 }
 
 /** A sheet of paper over the frozen game. Resolves when it is closed. */

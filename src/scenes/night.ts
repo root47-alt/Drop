@@ -16,6 +16,9 @@ import { closeUp, warmClose } from '../ui/closeup.ts';
 import { h as el } from '../engine/dom.ts';
 import { paperShape } from '../ui/ink.ts';
 import { S, TEACH } from '../ui/strings.ts';
+import { E } from '../ui/strings_ending.ts';
+import { hurry } from '../ui/corners.ts';
+import { toCards } from './week.ts';
 import { trickText } from './hud.ts';
 import { Duel, type HandEnd } from './duel.ts';
 import { play, pose, toBlack, type PlayOpt } from './play.ts';
@@ -43,7 +46,7 @@ export function dress(g: Game, first = false): void {
 }
 /** The clock and the name of the night, on black. */
 export async function titleCard(g: Game): Promise<void> {
-  const r = g.run!, s = nightOf(r), post = g.gfx.post; g.world.black = true; post.fade = 1; g.snd.music(null, undefined, 1); const c = g.ui.title(s.clock, g.tr(s.title, { n: r.night })); g.snd.sfx('tap', { vol: 0.25 }); c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: 'forwards' });
+  const r = g.run!, s = nightOf(r), post = g.gfx.post; g.world.black = true; post.fade = 1; g.snd.music(null, undefined, 1); const c = g.ui.title(s.clock, r.flags.still && !r.night ? g.tr(E.still) : g.tr(s.title, { n: r.night })); g.snd.sfx('tap', { vol: 0.25 }); c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: 'forwards' });
   await skippable(g, 2300); c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: 'forwards' }); await g.wait(480); c.remove();
 }
 /** Waits, but a tap is enough. */
@@ -55,7 +58,8 @@ export async function runNight(g: Game, from = 0): Promise<NightResult> {
   warmCutins(); warmClose(); if (from === 0 && !r.met) {
     if (n === 1 && r.again) for (const k of ['mug', 'scarf', 'light']) if (g.data.taught.includes(`gift.${k}`)) r.flags[`has-${k}`] = true;
     if (!r.endless) g.data.nights[n] = copy({ ...r, retry: 0 }); startNight(r); g.checkpoint(); dress(g, true); await titleCard(g);
-    const e = await play(g, r.again && s.enterAgain ? s.enterAgain : s.enter, o); if (e) return { end: e }; r.met = true; g.data.open = copy(r); g.checkpoint(); if (ruleDue(r)) await houseRule(g); await newBulb(g); if (n === 1 && r.again && r.flags['has-mug']) { await g.ui.line('tell', gifts.ownMug); g.ui.hush(); } if (GIVEN[n] === 0) await present(g, o);
+    const saw = `saw.${n}${r.again && s.enterAgain ? '.2' : ''}`, quick = !r.endless && g.data.taught.includes(saw) ? hurry(g, n ? undefined : () => toCards(g)) : null; /* an opening that you know may be run through */
+    const e = await play(g, r.again && s.enterAgain ? s.enterAgain : s.enter, o); quick?.(); if (e) return { end: e }; if (!r.endless) g.first(saw); r.met = true; g.data.open = copy(r); g.checkpoint(); if (ruleDue(r)) await houseRule(g); await newBulb(g); if (n === 1 && r.again && r.flags['has-mug']) { await g.ui.line('tell', gifts.ownMug); g.ui.hush(); } if (GIVEN[n] === 0) await present(g, o);
   } else { // Coming back in the middle of a night, or trying it again: the same lights as before, no top-up.
     r.hand = from; dress(g); if (n === 4) w.lumi.drawn = null; if (n === 6 && from >= 2) w.lumi.handSmile = 1; w.outside = false; w.lumi.pose({ body: 'sit', eyes: 'calm', mouth: w.lumi.handSmile ? 'none' : 'smile', ant: 'calm', wings: 'calm' }); w.lumi.snap(); w.black = false; g.gfx.post.fade = 0; if (n === 5 && from < 2) { w.candle = 1; w.showBulbs = 0; } o.music?.();
     if (from === 0 && r.retry) { if (n === 5) g.snd.sfx('match'); else { g.snd.sfx('power_up'); w.flicker(0.9); } await g.wait(500); await play(g, relight[Math.min(relight.length - 1, r.retry > 2 ? 4 : (n + r.retry) % 4)], o); g.ui.hush(); } if (from === 0 && ruleDue(r)) await houseRule(g); if (from === 0 && GIVEN[n] === 0) await present(g, o); }

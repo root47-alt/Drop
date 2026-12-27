@@ -3,6 +3,8 @@ import { inOutQuad, outBack } from '../engine/ease.ts';
 import { getLang, marked, onLang } from '../engine/i18n.ts';
 import { weigh, words } from '../engine/words.ts';
 import type { Game } from '../game.ts';
+import { corner } from '../ui/corners.ts';
+import { M } from '../ui/strings_menu.ts';
 import { PRESETS } from './draw.ts';
 import { INK, PINK, group, line, outline, pin, sheetBack, svg, type P2, type P3 } from '../ui/scrap.ts';
 import { whole } from '../ui/loud.ts';
@@ -33,7 +35,7 @@ export async function credits(g: Game, kind: Roll = 'room'): Promise<void> {
   else if (kind === 'door') { s.room({ noon: 1, bulbs: 0, her: { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' }, wear: 1 }); w.showBulbs = 0; L.drawn = g.data.mouths[g.data.mouths.length - 1] ?? PRESETS[4]; seat(); snd.ambience('day'); g.playMusic('knock', 1.5); s.put(h('div.en-plate', null, h('i', { html: plate() }), h('i.en-toast', { html: toast(1, 280, true, 4) })), { x: 1690, y: 880, k: 0.92, r: 3 }); }
   else { s.room({ bulbs: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ kind: i === 3 ? 'rose' : 'warm', on: i === 1 || i === 3 || i === 5 })), her: { eyes: 'closed', mouth: 'smile', ant: 'calm', wings: 'calm' }, wear: 1 }); seat(); snd.ambience('room'); g.playMusic('title', 1.5); snd.layer('keys', 1); /* without a run the piano is off */ }
   s.dark(); const tilt = h('div.en-tilt'), at = h('div.en-credits', null, tilt); s.box.append(at); const lines = (kind === 'door' ? CORRECTION : CREDITS).filter((x) => !x.moon || seen), print = (): ReturnType<typeof bill> => bill(g, tilt, lines, { studio: STUDIO, name: g.data.name || 'Robin' }); let b = print();
-  let stop!: () => void; const over = new Promise<void>((r) => { stop = r; }); const skip = g.ui.corner('skip', () => { snd.sfx('page'); stop(); }); skip.dataset.go = 'credits'; s.undo(() => skip.remove());
+  let stop!: () => void; const over = new Promise<void>((r) => { stop = r; }); const leave = (): void => { snd.sfx('page'); stop(); }, skip = g.ui.corner('skip', leave); skip.dataset.go = 'credits'; const gone = corner(g, skip, { word: M.skip, go: leave }); s.undo(gone);
 
   // ---- what she thinks of it
   let back = 0; const act = (f: () => void, secs = 2.6): (() => void) => () => { if (kind !== 'moon') { L.gaze = null; f(); back = secs; } };
@@ -51,14 +53,14 @@ export async function credits(g: Game, kind: Roll = 'room'): Promise<void> {
   const from = 1130, end = (): number => Math.min(120, 1080 - 210 - b.height); let to = end(), base = (from - to) / SECS[kind], y = from, v = 0, hold = false, push = 0, still = 0, t = 0, kissed = false; const done = new Set<string>();
   // Another language makes another paper. It goes on where the old one was.
   s.undo(onLang(() => { const old = b; b = print(); old.el.remove(); if (y < 0) y *= b.height / old.height; to = end(); base = (from - to) / SECS[kind]; b.el.style.transform = `translateY(${y}px)`; if (kissed) b.rows.find((r) => r.id === 'harm')?.el.append(paid()); }));
-  g.listen({ down: () => { hold = true; return true; }, up: () => { hold = false; }, key: (k) => { if (k === 'ok' || k === 'down') { push = 2400; return true; } if (k === 'back') { stop(); return true; } return false; } });
+  g.listen({ down: () => { hold = true; return true; }, up: () => { hold = false; }, key: (k) => { if (k === 'ok' || k === 'down') { push = 2400; return true; } return false; } });
   s.tick((dt) => {
     const k = (g.ui.fast ? 24 : 1) * g.dir.speed; t += dt; push = Math.max(0, push - dt * 4200); v += (base * (hold ? 8 : 1) * k + push - v) * Math.min(1, dt * 7); y = Math.max(to, y - v * dt); b.el.style.transform = `translateY(${y}px)`; if (kind !== 'door' && Math.floor(t / 3.6) !== Math.floor((t - dt) / 3.6)) L.sway(Math.random() < 0.5 ? 0.7 : -0.7);
     for (const r of b.rows) if (!done.has(r.id) && y + r.y < 730) { done.add(r.id); cues[r.id]?.(); if (r.id === 'harm' && !kissed) { kissed = true; const p = paid(); r.el.append(p); p.animate([{ transform: 'rotate(-30deg) scale(2.2)', opacity: 0 }, {}], { duration: 200, easing: 'cubic-bezier(.2,1.5,.4,1)' }); } }
     if (back > 0 && (back -= dt * k) <= 0) rest(); if (kind === 'moon') { w.outside = true; L.show = 1; w.fly = w.flight * (0.6 + 0.09 * Math.sin(t * 0.55)); } if (y <= to && (still += dt * k) > (kind === 'door' ? 3 : 4.2)) stop();
   });
   void s.lift(900); g.spot = 'credits'; await over; g.spot = ''; snd.music(null, undefined, 1.6); if (kind === 'room' && !g.ui.fast) { L.pose({ eyes: 'closed', mouth: 'smile', ant: 'droop', wings: 'fold' }); w.setBulbs([], false); }
-  skip.remove(); void s.tween(520, (k) => { s.box.style.opacity = String(1 - k); }); await toBlack(g, 700); w.fly = -1; if (kind === 'moon') L.show = 0; s.close(); L.blush = 0; L.gaze = null; w.look(0, 0, 1, true);
+  gone(); void s.tween(520, (k) => { s.box.style.opacity = String(1 - k); }); await toBlack(g, 700); w.fly = -1; if (kind === 'moon') L.show = 0; s.close(); L.blush = 0; L.gaze = null; w.look(0, 0, 1, true);
 }
 
 // ================================================================ hers

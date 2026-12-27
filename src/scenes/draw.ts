@@ -24,6 +24,8 @@ const BOX = { x0: 508, x1: 626, y0: 428, y1: 490 };
 /** The line of her jaw. Nothing is painted below it: a mouth on her collar is no mouth. */
 const jaw = (x: number): number => Math.min(BOX.y1, 489 - (x < 566 ? 0.007 : 0.0083) * (x - 566) ** 2);
 const LIPSTICK = 420;
+/** So many mouths fit into the album, the oldest one leaves first. */
+export const MOUTHS = 24;
 
 /** A mouth to choose from: the player's own ones first, then the ready-made ones. */
 interface Try { s: Drawn; left: number }
@@ -59,7 +61,7 @@ export async function drawMouth(g: Game): Promise<void> {
   const lift = () => { if (cur) { if (cur.length < 2) { const [x, y] = cur[0]; cur.push([x + 1.5, y + 0.5, 4]); show(); } else cur[cur.length - 1][2] = 1.6; } cur = null; };
   const off = g.listen({ down: (p) => { down = true; L.peek = 0; last = p; add(p); return true; }, move: (p) => { if (!down) return true; const n = Math.max(1, Math.ceil(Math.hypot(p.x - last.x, p.y - last.y) / 12)); for (let i = 1; i <= n; i++) add({ x: last.x + ((p.x - last.x) * i) / n, y: last.y + ((p.y - last.y) * i) / n }); last = p; return true; }, up: () => { lift(); down = false; return true; }, key: (k) => { if (k === 'left' || k === 'right') pick(k === 'left' ? -1 : 1); else if (k === 'ok') finish(); else if (k === 'back') wipe(); else return false; return true; } });
   if (g.robot) { pick(1); go(2 + Math.floor(Math.random() * 4)); show(); await g.wait(60); finish(); } await ready; off(); g.ticks.delete(peek); L.peek = 0; box.remove(); g.ui.hush();
-  const keep = now.s.filter((s) => s.length > 1).map((s) => thin(s)); if (r.night === 7) r.mouth7 = keep; else r.mouth3 = keep; g.data.mouths = [...g.data.mouths.slice(-23), keep]; g.unlock('artist'); L.drawn = keep; L.still = false; L.breathe = 1; L.blush = 0; L.gaze = null; w.look(0, 0, 1); g.snd.hum('happy'); g.store(); await g.wait(700);
+  const keep = now.s.filter((s) => s.length > 1).map((s) => thin(s)); if (r.night === 7) r.mouth7 = keep; else r.mouth3 = keep; g.data.mouths = [...g.data.mouths.slice(1 - MOUTHS), keep]; g.unlock('artist'); L.drawn = keep; L.still = false; L.breathe = 1; L.blush = 0; L.gaze = null; w.look(0, 0, 1); g.snd.hum('happy'); g.store(); await g.wait(700);
 }
 /** Fewer points for the save file. */
 function thin(s: [number, number, number][]): [number, number, number][] { return s.filter((_, i) => i === 0 || i === s.length - 1 || i % 2 === 0).map(([x, y, q]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10, Math.round(q * 10) / 10]); }

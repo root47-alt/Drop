@@ -11,10 +11,10 @@ import './notice.css';
  * When a new screen comes up under it, it flutters to the nearest free spot; it leaves early only when there is none.
  * It belongs to no scene and has its own clock, because an achievement often comes at the moment one scene ends and another begins.
  */
-const H = 148, HOLD = 3.4, LEFT = 172, RIGHT = 78;
+const LOW = 148, HOLD = 4.2, LEFT = 172, RIGHT = 78;
 const rays = (): string => svg(150, 150, `<g>${[...Array(9).keys()].map((i) => { const a = (i / 9) * Math.PI * 2 + 0.3, r = i % 2 ? 72 : 64; return line([[75 + Math.cos(a) * 50, 75 + Math.sin(a) * 50, 2], [75 + Math.cos(a) * r, 75 + Math.sin(a) * r, 8]] as P3[], i % 3 ? WARM : PINK, i + 1); }).join('')}</g>`);
 export function notice(g: Game): (id: string) => void {
-  const queue: string[] = []; let now: { el: HTMLElement; bell: HTMLElement; star: HTMLElement; t: number; x: number; to: number; W: number; look: number } | null = null, calm = 0, last = 0, on = false;
+  const queue: string[] = []; let now: { el: HTMLElement; bell: HTMLElement; star: HTMLElement; t: number; x: number; to: number; W: number; look: number } | null = null, calm = 0, last = 0, on = false, H = LOW;
   /** Would it lie on something that can be pressed, or on something that wants to be seen just now (data-clear: "1" is a must, "2" only if there is room elsewhere)? Measured with a real box, so that it also holds when the picture is turned on a phone. */
   const free = (x: number, W: number, what: string): boolean => {
     const probe = h('div', { style: { position: 'absolute', left: `${x - W / 2}px`, top: '0', width: `${W}px`, height: `${H + 26}px`, visibility: 'hidden' } }); g.ui.root.append(probe); const p = probe.getBoundingClientRect(); probe.remove();
@@ -22,11 +22,11 @@ export function notice(g: Game): (id: string) => void {
   };
   const BUTTONS = 'button, .choice, .corner, [data-go]', MUST = `${BUTTONS}, [data-clear="1"]`, ALL = `${BUTTONS}, [data-clear]`, SPOTS = [960, 900, 830, 760, 690, 620, 1050, 1150, 1250, 1350, 1450, 1550];
   const near = (W: number, spots = SPOTS): number | undefined => spots.find((x) => free(x, W, ALL)) ?? spots.find((x) => free(x, W, MUST)), place = (W: number): number | undefined => near(W) ?? SPOTS.find((x) => free(x, W, BUTTONS));
-  // Never in the middle of a hand: the sheet of paper after it is a good moment, it waits for you anyway. In the middle of an ending nobody wants a prize either: it waits until the picture hangs.
-  const quiet = (): boolean => !g.ui.hud.querySelector('.en-stage') && !g.paused && !g.atTable && !g.ui.choosing && !g.world.black && (!!g.ui.top.querySelector('.sheet') || (!g.ui.waiting && !g.ui.top.childElementCount));
+  // Never in the middle of a hand: the sheet of paper after it is a good moment, it waits for you anyway. In the middle of an ending nobody wants a prize either, and it does not cover the picture: it waits for the wall behind it, or for the black with the time on it.
+  const quiet = (): boolean => !g.ui.root.querySelector('.en-stage, .en-poster') && !g.paused && !g.atTable && !g.ui.choosing && (!!g.ui.top.querySelector('.card') || (!g.world.black && (!!g.ui.top.querySelector('.sheet') || (!g.ui.waiting && !g.ui.top.childElementCount))));
   /** Returns false when there is no room for it at the moment. */
   const make = (id: string): boolean => {
-    const a = achievements.find((q) => q.id === id); if (!a) return true; const name = h('b', null, g.tr(a.name)), text = h('div', null, h('small', null, g.tr(AWARD)), name), el = h('div.notice', { style: { height: `${H}px`, visibility: 'hidden' } }, text); g.ui.root.append(el); let s = 50; while (name.offsetWidth > 660 && s > 38) name.style.fontSize = `${(s -= 2)}px`; const W = Math.max(500, Math.ceil(name.offsetWidth) + LEFT + RIGHT), x = place(W); if (x === undefined) { el.remove(); return false; }
+    const a = achievements.find((q) => q.id === id); if (!a) return true; const name = h('b', null, g.tr(a.name)), what = h('p', null, g.tr(a.desc)), text = h('div', null, h('small', null, g.tr(AWARD)), name, what), el = h('div.notice', { style: { visibility: 'hidden' } }, text); g.ui.root.append(el); let s = 46; while (name.offsetWidth > 660 && s > 38) name.style.fontSize = `${(s -= 2)}px`; H = Math.max(LOW, text.offsetHeight + 44); const W = Math.max(500, Math.ceil(text.offsetWidth) + LEFT + RIGHT), x = place(W); if (x === undefined) { el.remove(); return false; }
     const bell = h('i.nt-bell', { style: { backgroundImage: g.world.art.urls.bell } }), star = h('i.nt-rays', { html: rays() }); el.prepend(h('i.nt-ink', { html: svg(W, H, swipe(W, H, id.length + id.charCodeAt(0), INK, 0.12) + line([[92, H - 17, 3], [W * 0.5, H - 11, 9], [W - 84, H - 20, 2]] as P3[], PINK, 4)) }), h('i.nt-round', { html: svg(150, 150, spot(75, 75, 47, '#fff3dc', 3, 0.94)) }), star, bell); el.style.cssText = `left:${x - W / 2}px;width:${W}px;height:${H}px`; now = { el, bell, star, t: 0, x, to: x, W, look: 0.5 }; g.snd.sfx('award'); return true;
   };
   const frame = (ms: number): void => {

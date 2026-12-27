@@ -47,4 +47,4 @@ exports.unlock = (id) => { if (!client || isDemo) return; open.add(achievement(i
 exports.openStore = () => { if (exports.info().deck) ask((c) => c.overlay.activateToStore(store, 0)); else void shell.openExternal(client ? `steam://store/${store}` : `https://store.steampowered.com/app/${store}/`); };
 
 /** Which kind of pad is in the player's hands, for the right button pictures: Steam knows it even when it shows the game a made-up Xbox pad. */
-exports.pad = () => { const t = ask((c) => c.input.getControllers()[0]?.getType(), null); return !t || t === 'Unknown' ? null : /^PS\d/.test(t) ? 'ps' : 'xbox'; };
+exports.pad = () => { const t = ask((c) => c.input.getControllers()[0]?.getType(), null); return !t || t === 'Unknown' ? null : /^PS\d/.test(t) ? 'ps' : /^Switch/.test(t) ? 'nin' : 'xbox'; };

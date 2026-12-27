@@ -2,6 +2,10 @@ import { t } from '../content/t.ts';
 
 /** Every word of the title, the pause sheet, the options and the album. Paper is always true. Her mouth may show off, her handwriting may not. */
 export const M = {
+  // ---- the keys, where they have a name
+  keyOk: t('Enter', 'Enter'), keyBack: t('Backspace', 'Retroceso'), skip: t('Skip', 'Saltar'), really: t('Really? Once more', '¿De verdad? Otra vez'), toAlbum: t('Back to the album', 'Volver al álbum'),
+  // ---- a picture to keep: the same words under every picture
+  save: t('Save picture', 'Guardar imagen'), saving: t('One moment', 'Un momento'), saved1: t('Saved', 'Guardada'), inDown: t('In your downloads', 'En tus descargas'), inPics: t('Pictures, Moth Girl Blackout', 'Imágenes, Moth Girl Blackout'), openPics: t('Open the folder', 'Abrir la carpeta'), failed: t('That did not work', 'No se pudo'),
   // ---- title
   cont: t('Continue', 'Continuar'), contSub: t('Night {n}, {k} lights', 'Noche {n}, {k} luces'), contSub1: t('Night {n}, 1 light', 'Noche {n}, 1 luz'), contFirst: t('The first visit', 'La primera visita'), contEndless: t('Insomnia, night {n}, {k} lights', 'Insomnio, noche {n}, {k} luces'), contEndless1: t('Insomnia, night {n}, 1 light', 'Insomnio, noche {n}, 1 luz'),
   first: t('Play', 'Jugar'), newWeek: t('New week', 'Semana nueva'), again: t('Again, but she remembers', 'Otra vez, pero se acuerda'), insomnia: t('Insomnia', 'Insomnio'), insomniaBest: t('Best: night {n}', 'Récord: noche {n}'), insomniaNew: t('Nights without an end', 'Noches sin final'),
@@ -45,8 +49,9 @@ export const M = {
   got: t('Got it', 'Entendido'),
   // ---- album
   endings: t('Endings', 'Finales'), truths: t('Truths', 'Verdades'), mouths: t('Mouths', 'Bocas'), feats: t('Achievements', 'Logros'), nights: t('Nights', 'Noches'),
-  watch: t('Watch it again', 'Verlo otra vez'), locked: t('Not yet', 'Todavía no'), noMouths: t('You have not drawn her a mouth yet. Night 3.', 'Todavía no le dibujas una boca. Noche 3.'), save: t('Save the picture', 'Guardar la foto'), savedPic: t('In your downloads', 'En tus descargas'), hid: t('Secret', 'Secreto'), secretSub: t('You will know when it happens.', 'Cuando pase, lo sabrás.'), play: t('Play this night', 'Jugar esta noche'), nightSub: t('It starts the way it started for you.', 'Empieza como empezó para ti.'), night: t('Night {n}', 'Noche {n}'), mouthMe: t('i wore it all night', 'la usé toda la noche'), mouthPic: t('drawn by you. worn by me.', 'la hiciste tú. la uso yo.'), mouthNo: t('Mouth {n} of {k}', 'Boca {n} de {k}'),
-  stats: { weeks: t('Weeks', 'Semanas'), hands: t('Hands', 'Manos'), won: t('Won', 'Ganadas'), dark: t('Lights out', 'Sin luz'), best: t('Insomnia', 'Insomnio'), cord: t('Cord pulled', 'Jalones') },
+  clue: t('hint', 'pista'), endClue: t('Ending {n}. {hint}', 'Final {n}. {hint}'), truthsSub: t('Win a hand and pick Truth. What she writes down is true.', 'Gana una mano y elige Verdad. Lo que ella escribe es cierto.'), mouthsSub: t('She lets you draw one on night 3 and one on night 7. The album keeps the last {n}.', 'Te deja dibujar una en la noche 3 y otra en la noche 7. El álbum guarda las últimas {n}.'),
+  watch: t('Watch it again', 'Verlo otra vez'), locked: t('Not yet', 'Todavía no'), noMouths: t('You have not drawn her a mouth yet. Night 3.', 'Todavía no le dibujas una boca. Noche 3.'), hid: t('Secret', 'Secreto'), secretSub: t('You will know when it happens.', 'Cuando pase, lo sabrás.'), play: t('Play this night', 'Jugar esta noche'), nightSub: t('It starts the way it started for you.', 'Empieza como empezó para ti.'), night: t('Night {n}', 'Noche {n}'), mouthMe: t('i wore it all night', 'la usé toda la noche'), mouthPic: t('drawn by you. worn by me.', 'la hiciste tú. la uso yo.'), mouthNo: t('Mouth {n} of {k}', 'Boca {n} de {k}'),
+  stats: { weeks: t('Weeks', 'Semanas'), hands: t('Hands', 'Manos'), won: t('Won', 'Ganadas'), dark: t('Lights out', 'Focos menos'), best: t('Insomnia', 'Insomnio'), cord: t('Cord pulled', 'Jalones') },
 } as const;
 
 /** What she says when the light comes back and she looks like that. */
