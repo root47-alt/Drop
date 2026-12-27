@@ -23,6 +23,8 @@ const HEIGHT = 741;
 /** The white paper below it. There stand the name and the last sentence. */
 const FOOT = 196;
 const NAME_HIGH = 98;
+/** To the right of it stands how many you have seen. */
+const NAME_WIDE = 1010;
 const CLOSER_HIGH = 88;
 
 const FADE_MS = 700;
@@ -31,8 +33,10 @@ const PHOTO_MS = 640;
 /** Resolves when you have seen it. The next page may be built below it already while it fades. */
 export async function showEnding(g: Game, id: EndingId): Promise<void> {
   const page = new EndingPage(g, id);
+  const stopHurrying = hurry(g); // ">>" in the corner leads to the photo at once
   await page.open();
   await page.tell();
+  stopHurrying();
   await page.takePhoto();
   await g.ui.next();
   page.leave();
@@ -71,19 +75,17 @@ class EndingPage {
     void root.offsetWidth;
     root.classList.add('on');
     await g.wait(FADE_MS);
+    g.covered = true;
   }
 
-  /** ">>" in the corner leads to the photo at once. */
   async tell(): Promise<void> {
     const { g } = this;
-    const stopHurrying = hurry(g);
     for (const line of ENDING_WORDS[this.id].lines) {
       g.ui.hush();
       if (line.sound) g.snd.sfx(line.sound);
       await g.ui.line(...voiceOf(line));
     }
     g.ui.hush();
-    stopHurrying();
   }
 
   /** Click! Now it is a photo on white paper, with a name. */
@@ -94,7 +96,7 @@ class EndingPage {
     if (g.data.settings.flash) root.append(h('div.ed-flash'));
     root.classList.add('is-photo');
     await g.wait(PHOTO_MS);
-    const stamp = stampMark(g.tr(ENDING.fresh), { size: 60, colour: PINK, turn: 9, seed: 3 });
+    const stamp = stampMark(g.tr(ENDING.fresh), { size: 84, colour: PINK, turn: 9, seed: 3 });
     photo.append(h('div.ed-stamp', null, stamp));
     g.snd.sfx('stamp');
     press(stamp, photo);
@@ -102,6 +104,7 @@ class EndingPage {
   }
 
   leave(): void {
+    this.g.covered = false;
     this.root.classList.remove('on');
     setTimeout(() => this.root.remove(), FADE_MS);
   }
@@ -113,7 +116,7 @@ class EndingPage {
     name.textContent = g.tr(words.name);
     closer.textContent = g.tr(words.closer);
     this.photo.append(h('div.ed-count', null, g.tr(ENDING.count, { n: seen, m: ENDING_IDS.length })));
-    snug(name, NAME_HIGH, WIDTH - 40);
+    snug(name, NAME_HIGH, NAME_WIDE);
     snug(closer, CLOSER_HIGH);
   }
 }
