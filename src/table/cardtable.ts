@@ -34,7 +34,7 @@ export class CardTable {
     readonly strand: Strand,
     tube: HeadTube,
   ) {
-    this.sounds = new TableSounds(g.snd);
+    this.sounds = new TableSounds(g.snd, run);
     this.voice = new Voice(g);
     this.fan = new Fan(g, new TagPictures(g.gfx), this.sounds);
     this.hud = new Hud(g, tube);

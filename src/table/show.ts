@@ -88,11 +88,13 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     hud.meter.show(meter);
   },
 
-  bow({ hud }, { meter }) {
+  bow({ hud, sounds }, { meter }) {
+    sounds.bow();
     hud.meter.show(meter);
   },
 
-  async 'in the dark'({ hud }, { meter }) {
+  async 'in the dark'({ hud, sounds }, { meter }) {
+    sounds.inTheDark();
     await hud.floats.fly('+4 A', [960, 600], hud.meter.ampsAt, 'amps');
     hud.meter.show(meter);
   },
@@ -107,7 +109,8 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     hud.meter.show(meter);
   },
 
-  sticker({ hud }, { meter }) {
+  sticker({ hud, sounds }, { meter }) {
+    sounds.sticker();
     hud.meter.show(meter);
   },
 
@@ -117,13 +120,15 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   },
 
   // ---------------------------------------------------------------- the Blackout
-  async 'free blackout'({ g, hud, mood }) {
+  async 'free blackout'({ g, hud, mood, sounds }) {
     mood.triumph();
+    sounds.freeBlackout();
     hud.floats.pop(g.tr(TABLE.freeOne), [960, 520], 'big');
     await g.wait(700);
   },
 
-  async umbrella({ g, hud }) {
+  async umbrella({ g, hud, sounds }) {
+    sounds.umbrella();
     hud.floats.pop(g.tr(TABLE.dripsOff), [960, 520], 'big');
     await g.wait(700);
   },
@@ -149,7 +154,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   },
 
   async 'charge lost'({ g, hud, sounds }, { saved }) {
-    sounds.chargeLost();
+    sounds.chargeLost(saved > 0);
     hud.floats.pop(g.tr(saved ? TABLE.saved : TABLE.chargeLost), hud.meter.voltsAt, 'big', 1100);
     if (!saved) hud.meter.show({ volts: 0, amps: 1 });
     await g.wait(600);
@@ -177,7 +182,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   },
 
   async 'to her head'({ g, hud, mood, sounds }, { before, after, limit }) {
-    sounds.intoHerHead(after / limit);
+    sounds.intoHerHead(before / limit, after / limit);
     await hud.head.fill(before, after, limit);
     mood.show(after, limit);
     sounds.play(mood.level);
@@ -197,10 +202,11 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     await g.wait(900);
   },
 
-  async 'still sober'({ g, fan, partners, strand, hud, mood }, { takes }, run) {
+  async 'still sober'({ g, fan, partners, strand, hud, mood, sounds }, { takes }, run) {
     fan.clear();
     partners.clear();
     mood.triumph();
+    sounds.sheTakesLamps();
     hud.say(g.tr(TABLE.sheTakes));
     for (const { socket } of takes) strand.flare(socket);
     await g.wait(600);
@@ -214,13 +220,15 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     await g.wait(1200);
   },
 
-  async won({ g, hud }) {
+  async won({ g, hud, sounds }) {
+    sounds.won();
     hud.say(g.tr(TABLE.won));
     await g.wait(1200);
   },
 
   // ---------------------------------------------------------------- small things
-  'burned down'({ strand }, _event, run) {
+  'burned down'({ strand, sounds }, _event, run) {
+    sounds.burnedDown();
     strand.show(run);
   },
 
@@ -234,13 +242,14 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   },
 
   async trick({ g, hud, fan, sounds }, { trick, card }, run) {
-    sounds.trick();
+    sounds.trick(trick);
     hud.pockets.show(run);
     if (trick === 'flashlight' && card !== undefined) fan.view(card).seen = true;
     await g.wait(300);
   },
 
-  'kiss moves'({ strand }, _event, run) {
+  'kiss moves'({ strand, sounds }, _event, run) {
+    sounds.kissedLamp();
     strand.show(run);
   },
 };
