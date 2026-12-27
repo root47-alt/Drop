@@ -31,7 +31,7 @@ export function fit(e: HTMLElement, width: number, from: number, least = 60): vo
 const frame = (w: number, hh: number, seed = 3, lw = 7): string => outline([[6, 7], [w - 7, 5], [w - 5, hh - 7], [7, hh - 5]], lw, INK, seed, false);
 const art = (cls: string, s: string): HTMLElement => h(cls, { html: s });
 /** A moth that has found the poster. */
-export const sitter = (): HTMLElement => { const m = doodle('moth', CREAM, 3); return h('div.en-moth', null, art('i.l', svg(100, 100, m)), art('i.r', svg(100, 100, m))); };
+export const sitter = (): HTMLElement => h('div.en-moth', null, h('i.l'), h('i.r'), h('i.m'));
 
 function sheetOf(g: Game, e: Ending, fresh: boolean): HTMLElement {
   const name = h('div.en-name', null, h('span', null, g.tr(e.name))), no = art('div.en-no', svg(400, 88, tape(400, 88, e.n)) + `<b>${g.tr(E.no, { n: e.n, m: endings.length })}</b>`);

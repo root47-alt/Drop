@@ -1,14 +1,16 @@
 import { clear, h } from '../engine/dom.ts';
 import { inOutQuad, outBack } from '../engine/ease.ts';
-import { getLang } from '../engine/i18n.ts';
+import { getLang, onLang } from '../engine/i18n.ts';
 import { words } from '../engine/words.ts';
 import type { Game } from '../game.ts';
 import { PRESETS } from './draw.ts';
-import { PINK, doodle, form, group, line, outline, pin, sheetBack, spot, svg, type P2, type P3 } from '../ui/scrap.ts';
+import { INK, PINK, group, line, outline, pin, sheetBack, svg, type P2, type P3 } from '../ui/scrap.ts';
 import { Nav } from '../ui/nav.ts';
 import { CORRECTION, CREDITS, E, FAKE, NEWS } from '../ui/strings_ending.ts';
 import '../ui/ending.css';
 import { bill, paid } from './ending/bill.ts';
+import { ICON } from './ending/icons.ts';
+import { carve, dry, within } from './ending/ink.ts';
 import { button, cut } from './ending/poster.ts';
 import { plate, toast } from './ending/kitchen.ts';
 import { Stage } from './ending/stage.ts';
@@ -29,7 +31,7 @@ export async function credits(g: Game, kind: Roll = 'room'): Promise<void> {
   if (kind === 'moon') { s.room({ moon: 1, open: true, bulbs: 0 }); w.look(-492, -282, 1.9, true); snd.ambience('dark'); g.playMusic('moonrise', 1.5); }
   else if (kind === 'door') { s.room({ noon: 1, bulbs: 0, her: { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' }, wear: 1 }); w.showBulbs = 0; L.drawn = g.data.mouths[g.data.mouths.length - 1] ?? PRESETS[4]; seat(); snd.ambience('day'); g.playMusic('knock', 1.5); s.put(h('div.en-plate', null, h('i', { html: plate() }), h('i.en-toast', { html: toast(1, 280, true, 4) })), { x: 1690, y: 880, k: 0.92, r: 3 }); }
   else { s.room({ bulbs: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ kind: i === 3 ? 'rose' : 'warm', on: i === 1 || i === 3 || i === 5 })), her: { eyes: 'closed', mouth: 'smile', ant: 'calm', wings: 'calm' }, wear: 1 }); seat(); snd.ambience('room'); g.playMusic('title', 1.5); snd.layer('keys', 1); /* without a run the piano is off */ }
-  s.dark(); const tilt = h('div.en-tilt'), at = h('div.en-credits', null, tilt); s.box.append(at); const b = bill(g, tilt, (kind === 'door' ? CORRECTION : CREDITS).filter((x) => !x.moon || seen), { studio: STUDIO, name: g.data.name || 'Robin' });
+  s.dark(); const tilt = h('div.en-tilt'), at = h('div.en-credits', null, tilt); s.box.append(at); const lines = (kind === 'door' ? CORRECTION : CREDITS).filter((x) => !x.moon || seen), print = (): ReturnType<typeof bill> => bill(g, tilt, lines, { studio: STUDIO, name: g.data.name || 'Robin' }); let b = print();
   let stop!: () => void; const over = new Promise<void>((r) => { stop = r; }); const skip = g.ui.corner('skip', () => { snd.sfx('page'); stop(); }); skip.dataset.go = 'credits'; s.undo(() => skip.remove());
 
   // ---- what she thinks of it
@@ -45,7 +47,9 @@ export async function credits(g: Game, kind: Roll = 'room'): Promise<void> {
   const rest = (): void => { L.gaze = null; L.blush = 0; L.pose(kind === 'door' ? { eyes: 'calm', mouth: 'smile', ant: 'up', wings: 'open' } : { eyes: 'closed', mouth: 'smile', ant: 'calm', wings: 'calm' }); };
 
   // ---- the paper runs. Holding a finger on it or pressing OK makes it run faster.
-  const from = 1130, to = Math.min(120, 1080 - 210 - b.height), base = (from - to) / SECS[kind]; let y = from, v = 0, hold = false, push = 0, still = 0, t = 0, kissed = false; const done = new Set<string>();
+  const from = 1130, end = (): number => Math.min(120, 1080 - 210 - b.height); let to = end(), base = (from - to) / SECS[kind], y = from, v = 0, hold = false, push = 0, still = 0, t = 0, kissed = false; const done = new Set<string>();
+  // Another language makes another paper. It goes on where the old one was.
+  s.undo(onLang(() => { const old = b; b = print(); old.el.remove(); if (y < 0) y *= b.height / old.height; to = end(); base = (from - to) / SECS[kind]; b.el.style.transform = `translateY(${y}px)`; if (kissed) b.rows.find((r) => r.id === 'harm')?.el.append(paid()); }));
   g.listen({ down: () => { hold = true; return true; }, up: () => { hold = false; }, key: (k) => { if (k === 'ok' || k === 'down') { push = 2400; return true; } if (k === 'back') { stop(); return true; } return false; } });
   s.tick((dt) => {
     const k = (g.ui.fast ? 24 : 1) * g.dir.speed; t += dt; push = Math.max(0, push - dt * 4200); v += (base * (hold ? 8 : 1) * k + push - v) * Math.min(1, dt * 7); y = Math.max(to, y - v * dt); b.el.style.transform = `translateY(${y}px)`; if (kind !== 'door' && Math.floor(t / 3.6) !== Math.floor((t - dt) / 3.6)) L.sway(Math.random() < 0.5 ? 0.7 : -0.7);
@@ -62,7 +66,9 @@ function lettering(text: string): HTMLElement {
   const e = h('div.en-lip'); for (const w of words(text, getLang())) { if (w.space) { e.append(' '); continue; } const b = h(w.loud ? 'b' : 'span'); for (const c of w.s) b.append(h('i', null, c)); e.append(b); } return e;
 }
 const TIP: P2[] = [[44, 96], [50, 40], [92, 8], [104, 40], [104, 98]];
-const stick = (): string => svg(150, 330, outline(TIP, 24, 'var(--rim)', 3) + form(TIP, 'var(--pen)', 8, 3) + line([[62, 84, 3], [66, 46, 8], [84, 26, 2]], '#8f7f9c', 3) + form([[38, 92], [112, 92], [114, 152], [36, 152]], '#d8b45a', 8, 4, false) + form([[28, 148], [122, 148], [126, 316], [24, 316]], '#1b1230', 9, 5, false) + line([[44, 168, 2], [42, 236, 8], [46, 300, 2]], '#6d56a0', 6));
+const stick = (): string => { const gold: P2[] = [[36, 92], [114, 90], [116, 152], [34, 154]], tube: P2[] = [[24, 148], [126, 146], [130, 330], [20, 330]];
+  return svg(150, 330, outline(TIP, 24, 'var(--rim)', 3) + carve(TIP, '#15101d', 8, 3, { shade: 0, pen: 0 }) + within(TIP, dry([[60, 90, 10], [66, 48, 16], [92, 22, 5]], '#4a3d5e', 4, 6)) + line([[54, 78, 1], [57, 48, 6], [74, 30, 1]], '#a597b8', 3) + carve(gold, '#e8b84e', 8, 4, { soft: false, shade: 14, tone: '#a8691f', deep: 30, gap: 7, width: 2.6, cross: 0.4 }) + line([[46, 100, 1], [44, 122, 8], [46, 144, 1]], '#fff0bd', 5) + [106, 116].map((y, i) => line([[38, y, 2], [76, y + 3, 4], [112, y - 1, 2]], INK, i)).join('')
+    + carve(tube, '#33225c', 9, 5, { soft: false, shade: 18, tone: '#170e2e', deep: 44, gap: 8, width: 3, cross: 0.4 }) + line([[40, 164, 1], [36, 236, 11], [40, 318, 2]], '#8a72c8', 6) + line([[54, 172, 1], [51, 214, 4], [53, 262, 1]], '#8a72c8', 7) + within(tube, [[76, 214, -8], [92, 268, 14]].map(([x, y, r]) => group(line([[0, 14, 3], [-14, -2, 5], [-8, -12, 4], [0, -4, 3], [9, -12, 4], [14, -1, 5], [0, 14, 2]], '#e8b84e', 3), x, y, 0.8, r)).join(''), false)); };
 /** Small drawings in the same lipstick: the edge first, then the black. */
 const SCRAWL: Record<'heart' | 'star' | 'moth', P3[]> = {
   heart: [[50, 88, 7], [14, 52, 9], [14, 24, 8], [32, 12, 8], [50, 32, 7], [70, 12, 9], [90, 28, 8], [84, 56, 8], [50, 88, 4]], star: [[50, 8, 6], [68, 86, 8], [8, 38, 8], [94, 36, 8], [28, 88, 8], [50, 8, 4]],
@@ -103,7 +109,7 @@ export async function falseCredits(g: Game, o: { host?: HTMLElement; over?: () =
 /** After the first week: one sheet on the wall that says what else there is. */
 export async function news(g: Game): Promise<void> {
   const w = g.world, L = w.lumi, W = 1130, H = 960; g.ui.hush(); const s = new Stage(g); s.room({ bulbs: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ kind: 'warm', on: i % 2 === 1 })), her: { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' }, wear: 1 }); w.look(-160, 0, 1.12, true); L.aside.x.snap(241); L.gaze = { x: -0.8, y: 0 }; g.snd.ambience('room'); g.playMusic('title', 1.2); void s.lift(500); g.gfx.post.fade = 0; w.black = false;
-  const row = (n: (typeof NEWS)[number], i: number): HTMLElement => h('div.en-new1', { style: { transform: `rotate(${[-0.8, 0.6, -0.5, 0.7][i]}deg)` } }, h('i', { html: svg(130, 130, spot(66, 70, 58, i % 2 ? '#ffd9e6' : '#ffe9b8', i + 2, 0.92) + group(doodle(n.icon, n.icon === 'moth' ? '#dfe5c8' : n.icon === 'bulb' ? '#ffc861' : n.icon === 'moon' ? '#fff6d6' : PINK, i + 3), 14, 14, 1.04)) }), h('div', null, h('b', null, g.tr(n.name)), h('span', null, g.tr(n.text))));
+  const row = (n: (typeof NEWS)[number], i: number): HTMLElement => h('div.en-new1', { style: { transform: `rotate(${[-0.8, 0.6, -0.5, 0.7][i]}deg)` } }, h('i.en-ico', { html: ICON[n.icon === 'moth' ? 'lumi' : n.icon]() }), h('div', null, h('b', null, g.tr(n.name)), h('span', null, g.tr(n.text))));
   const pins = h('i.en-pins', { html: svg(W, 90, group(pin(PINK, 2), 60, 14) + group(pin('#ffc861', 4), W - 130, 8)) }), page = h('div.en-news', { style: { width: `${W}px`, height: `${H}px`, backgroundImage: sheetBack(W, H, { seed: 12, line: 7, drop: 18, torn: 'b', ruled: 0 }) } }, pins, h('h2', null, g.tr(E.news)), h('p', null, g.tr(E.newsSub)), h('i.en-under', { html: svg(760, 40, line([[8, 20, 3], [250, 12, 11], [520, 24, 9], [750, 14, 2]] as P3[], PINK, 3)) }), ...NEWS.map(row));
   let res!: () => void; const pressed = new Promise<void>((r) => { res = r; }), go = button(g, { id: 'news', t: E.ok, go: true, dark: true }, 4, () => { g.snd.sfx('ui_ok'); res(); }); go.classList.add('en-okay'); page.querySelector('h2')!.dataset.clear = '1'; const root = h('div.en-wall', null, page, go); g.ui.layer.append(root); cut(go); g.snd.sfx('poster');
   page.style.transform = 'translateY(-1200px) rotate(-6deg)'; await g.dir.tween(520, (k) => { page.style.transform = `translateY(${(k - 1) * 1200}px) rotate(${-1.6 - 4 * (1 - k)}deg)`; }, outBack); w.shake(0.15); const rows = [...page.querySelectorAll<HTMLElement>('.en-new1')]; rows.forEach((e, i) => e.animate([{ opacity: 0, translate: '-60px 0' }, { opacity: 1, translate: '0 0' }], { duration: 260, delay: i * 90, fill: 'backwards', easing: 'cubic-bezier(.2,1.5,.4,1)' }));

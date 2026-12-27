@@ -14,8 +14,8 @@ const OPEN: P2[] = [...ARM_L, [118, 366], [96, 268], [92, 212], [112, 178], [140
 /** The same hand shut, from behind: four knuckles, and the thumb lies across the front. */
 const FIST: P2[] = [...ARM_L, [146, 388], [170, 358], [204, 356], [230, 380], [240, 368], [262, 332], [300, 324], [328, 356], [338, 346], [360, 316], [398, 318], [420, 354], [430, 348], [456, 334], [490, 350], [508, 394], [516, 424], [548, 440], [572, 486], [562, 552], [524, 612], [484, 690], [452, 790], ...[...ARM_R].reverse()];
 export const HNW = 760, HNH = 1300;
-/** Your left hand from behind, in your sleeve. `shut` is a fist, and then the mouth smiles. Open, it yawns, or it is only there. */
-export function yourHand(shut: boolean, yawn = true): string {
+/** Your left hand from behind, in your sleeve. `shut` is a fist, and then the mouth smiles. Open, it yawns, or it is only there. With `null` nobody has drawn on it. */
+export function yourHand(shut: boolean, yawn: boolean | null = true): string {
   const skin = '#d6bfe4', tone = '#a88ac8', pale = '#f1e6f7', p = shut ? FIST : OPEN, bone = (q: P3[], s: number): string => ln(q, INK, s), light = (q: P3[], s: number): string => ln(q, pale, s);
   const joint = (x: number, y: number, w: number, r: number, s: number): string => group(ln([[-w, 5, 0.8], [0, -4, 4.4], [w, 5, 0.8]], INK, s) + ln([[-w * 0.62, 15, 0.6], [0, 8, 3.2], [w * 0.66, 15, 0.6]], INK, s + 1) + ln([[-w * 0.5, -12, 0.6], [0, -18, 2.6], [w * 0.5, -12, 0.6]], INK, s + 2), x, y, 1, r), nail = (x: number, y: number, r: number, k: number, s: number): string => group(carve([[-16, 14], [-15, -8], [0, -21], [15, -8], [16, 14], [0, 22]], '#ffc7d8', 4.5, s, { shade: 5, tone: '#e48fb0', pen: 0 }) + ln([[-8, 8, 0.8], [-6, -6, 4], [1, -13, 0.8]], '#ffffff', s), x, y, k, r);
   let r = carve(p, skin, 11, 3, { shade: 24, tone, deep: 62, gap: 8, width: 3.1, cross: 0.5 }), m = '';
@@ -32,7 +32,7 @@ export function yourHand(shut: boolean, yawn = true): string {
   // The sleeve of your jumper: a knitted cuff, and folds where the arm bends.
   const arm: P2[] = [[168, 1010], [492, 996], [506, 1100], [520, 1320], [130, 1320], [150, 1110]], cuff: P2[] = [[172, 936], [250, 908], [350, 902], [462, 922], [492, 950], [500, 1022], [330, 1042], [164, 1040]];
   r += carve(arm, '#4b2a86', 11, 6, { shade: 26, deep: 60, gap: 9, cross: 0.5 }) + within(arm, engrave([[170, 1060], [330, 1080], [500, 1050], [440, 1150], [240, 1170]], { gap: 9, deep: 24, seed: 3 }) + ln([[176, 1080, 1], [260, 1120, 9], [380, 1124, 7], [500, 1078, 1]], INK, 4) + ln([[150, 1180, 1], [230, 1214, 9], [350, 1212, 7], [470, 1176, 1]], INK, 5) + ln([[190, 1064, 1], [186, 1180, 8], [176, 1290, 2]], '#8f6cd0', 6)) + carve(cuff, '#5d3a9e', 11, 7, { shade: 18, deep: 34, gap: 8, cross: 0.4 }) + within(cuff, Array.from({ length: 13 }, (_, i) => { const x = 176 + i * 26, y = 928 - Math.sin((i / 12) * Math.PI) * 24; return ln([[x, y, 2], [x - 5 + 3 * wob(i, 2), y + 56, 6.5], [x - 3, y + 112, 2]], INK, i) + ln([[x + 9, y + 8, 1], [x + 5, y + 52, 3.4], [x + 6, y + 96, 1]], '#9a7ad8', i + 20); }).join(''));
-  return svg(HNW, HNH, r + (shut ? painted('grin', 322, 580, 2.45, 2.7, -0.03) : yawn ? painted('shout', 322, 590, 2.5, 3.8) : painted('half', 322, 586, 3.4, 3.4, -0.04)));
+  return svg(HNW, HNH, r + (yawn === null ? '' : shut ? painted('grin', 322, 580, 2.45, 2.7, -0.03) : yawn ? painted('shout', 322, 590, 2.5, 3.8) : painted('half', 322, 586, 3.4, 3.4, -0.04)));
 }
 
 export const NOW = 420, NOH = 210;
