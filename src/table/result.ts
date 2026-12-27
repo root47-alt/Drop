@@ -103,20 +103,22 @@ class ResultPage {
     return this.facts.run.phase === 'won';
   }
 
-  /** One part after the other. A click hurries the one that is running. Whoever has chosen sees no more of them. */
+  /** Two chapters, and a last word from her. A click or a key hurries only the one that is running. Whoever has chosen sees no more of them. */
   async show(): Promise<void> {
-    const parts = [
+    const { moons, isFirstWin } = this.facts.news;
+    const howItWas = [
       () => (this.isWon ? sheSleeps(this) : lightsOut(this)),
       () => this.bill.print(),
-      () => this.lamps.giveMoons(this.facts.news.moons, this.sounds),
-      () => this.hangUpTheNews(),
-      () => this.showWhatElse(),
-      ...(this.isWon ? [() => sheStirs(this, this.facts.news.isFirstWin)] : []),
+      () => this.lamps.giveMoons(moons, this.sounds),
     ];
-    for (const part of parts) {
+    const whatYouGot = [() => this.hangUpTheNews(), () => this.showWhatElse()];
+    const herLastWord = this.isWon ? [() => sheStirs(this, isFirstWin)] : [];
+    for (const chapter of [howItWas, whatYouGot, herLastWord]) {
       this.table.g.dir.hold();
-      await part();
-      if (this.hasChosen) return;
+      for (const part of chapter) {
+        await part();
+        if (this.hasChosen) return;
+      }
     }
   }
 
