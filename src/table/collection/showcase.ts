@@ -5,6 +5,7 @@
 import type { Pose } from '../../content/types.ts';
 import { h } from '../../engine/dom.ts';
 import { damp } from '../../engine/ease.ts';
+import type { Mat } from '../../engine/gfx.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import type { Drawn } from '../../game/run.ts';
@@ -12,22 +13,34 @@ import type { Lights } from '../../scenes/world.ts';
 import { swing } from '../frame/hanglamp.ts';
 import { PaperSlip } from '../frame/paperslip.ts';
 import type { Sleeper } from '../sleeper.ts';
+import type { Strand } from '../strand.ts';
 import type { Exhibit, State } from './exhibit.ts';
 import './showcase.css';
 
-/** The light of the room, made by the thing that hangs in front of her. It changes gently, however fast you go through the lamps. */
-class LightOfTheThing implements Lights {
-  light = 0.5;
-  to = 0.5;
+/** The lamps of the room follow the thing that hangs in front of her. Gently, however fast you go through the wall. */
+class RoomLight implements Lights {
+  to = 1;
+  private now = 1;
 
-  update(dt: number): void {
-    this.light = damp(this.light, this.to, 0.09, dt);
+  constructor(private readonly lamps: Strand) {}
+
+  get light(): number {
+    return this.lamps.light;
   }
 
-  draw(): void {}
+  update(dt: number): void {
+    this.now = damp(this.now, this.to, 0.09, dt);
+    this.lamps.power = this.now;
+    this.lamps.update(dt);
+  }
+
+  draw(view: Mat): void {
+    this.lamps.draw(view);
+  }
 }
 
-const AWAKE: Pose = { ant: 'calm', wings: 'open', body: 'lean', hands: 'arms' };
+/** There is paper on the table, so she leans on her elbows, and both hands stay in sight. */
+const AWAKE: Pose = { ant: 'calm', wings: 'open', body: 'sit', hands: 'chin' };
 const MOODS: Record<State, { light: number; pose: Pose }> = {
   yours: { light: 0.9, pose: { ...AWAKE, eyes: 'wide', mouth: 'smile', ant: 'up' } },
   seen: { light: 0.36, pose: { ...AWAKE, eyes: 'half', mouth: 'pout', ant: 'droop' } },
@@ -43,13 +56,15 @@ export class Showcase {
   readonly el = h('div.co-show');
   private readonly hook = h('div.co-hook');
   private readonly slip = new PaperSlip();
-  private readonly room = new LightOfTheThing();
+  private readonly room: RoomLight;
   private state: State | 'asleep' | null = null;
 
   constructor(
     private readonly g: Game,
     private readonly sleeper: Sleeper,
+    lamps: Strand,
   ) {
+    this.room = new RoomLight(lamps);
     g.world.strand = this.room;
     this.el.append(this.slip.el, this.hook);
   }
@@ -120,7 +135,7 @@ export class Showcase {
     this.hook.replaceChildren();
     this.el.classList.add('without-paper');
     lumi.gaze = { x: 0, y: 0 };
-    lumi.pose({ ...AWAKE, eyes: 'happy', mouth: 'smile', ant: 'up' });
+    lumi.pose({ ...AWAKE, eyes: 'happy', mouth: 'smile', ant: 'up', hands: 'arms' });
     lumi.drawn = mouth;
     lumi.redraw();
   }

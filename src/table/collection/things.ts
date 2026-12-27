@@ -17,14 +17,20 @@ import type { Showcase } from './showcase.ts';
 import { linesAbout, type Ware } from './wares.ts';
 import './things.css';
 
-/** She shows you what some of her house rules look like. */
+/** She acts out her house rules for you. There is no room beside her head, so her hands stay near her face. */
 const SIGNS: Partial<Record<HouseRuleId, Pose>> = {
   eyesShut: { eyes: 'closed', mouth: 'smirk' },
   flatAntennae: { ant: 'flat', eyes: 'sly' },
   foldedWings: { wings: 'fold', eyes: 'sly' },
   openBook: { eyes: 'happy', mouth: 'laugh', ant: 'twitch', wings: 'flap' },
-  kissyNight: { hands: 'kiss', eyes: 'closed', mouth: 'kiss' },
-  hurry: { eyes: 'wide', mouth: 'wobble', ant: 'twitch' },
+  earsShut: { eyes: 'closed', mouth: 'smile', ant: 'flat' },
+  stickyFinger: { eyes: 'sly', mouth: 'smirk', hands: 'cheek' },
+  coldStart: { eyes: 'half', mouth: 'wobble', ant: 'droop', wings: 'fold' },
+  handOnSwitch: { eyes: 'sly', mouth: 'grin' },
+  allAtOnce: { eyes: 'wide', mouth: 'open' },
+  kissyNight: { eyes: 'closed', mouth: 'kiss', hands: 'kiss' },
+  twoBlackouts: { eyes: 'sly', mouth: 'grin', ant: 'twitch' },
+  hurry: { eyes: 'wide', mouth: 'wobble', ant: 'twitch', hands: 'cheek' },
 };
 
 export class ThingsBoard implements Board {
@@ -79,7 +85,8 @@ export class ThingsBoard implements Board {
     const name = state === 'yours' ? this.g.tr(houseRule(id).name) : '?';
     return this.button('button.co-rule', sheet(name, 4), state, () => {
       const large = onCord(sheet(name, 9), state);
-      return { state, things: [large], lines: this.linesAboutRule(id, state), look: SIGNS[id] };
+      const look = state === 'yours' ? SIGNS[id] : undefined;
+      return { state, things: [large], lines: this.linesAboutRule(id, state), look };
     });
   }
 

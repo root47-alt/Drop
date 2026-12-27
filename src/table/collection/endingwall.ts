@@ -21,12 +21,12 @@ const FOOT = 58;
 /** She has been there, and she remembers. */
 const MEMORIES: Partial<Record<EndingId, Pose>> = {
   goodnight: { eyes: 'sly', mouth: 'grin' },
-  window: { eyes: 'away', mouth: 'smile', ant: 'flat' },
+  window: { eyes: 'away', mouth: 'smile', ant: 'flat', hands: 'cheek' },
   sleep: { eyes: 'calm', mouth: 'smile' },
   stairs: { eyes: 'away', mouth: 'pout', ant: 'droop' },
-  bzzt: { eyes: 'happy', mouth: 'laugh', ant: 'twitch' },
+  bzzt: { eyes: 'happy', mouth: 'laugh', ant: 'twitch', hands: 'hush' },
   specimen: { eyes: 'cross', mouth: 'pout', ant: 'flat' },
-  winner: { eyes: 'happy', mouth: 'laugh', ant: 'up' },
+  winner: { eyes: 'happy', mouth: 'laugh', ant: 'up', hands: 'heart' },
 };
 
 export class EndingWall implements Board {
