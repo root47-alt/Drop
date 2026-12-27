@@ -31,6 +31,16 @@
   top: 0;
   rotate: -2deg;
 }
+.co-again {
+  position: absolute;
+  right: 36px;
+  bottom: 26px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #4b2a86;
+  font: 400 36px/1 var(--num);
+}
 .fr-nophoto {
   display: grid;
   place-content: center;

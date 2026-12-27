@@ -34,11 +34,12 @@
   translate: 0 420px;
 }
 /* She lies on the table, and what she says is written on it in front of her. */
-.stage-ui:has(.co) .writing {
+.stage-ui:has(.co):not(:has(.ed)) .writing {
   left: 1240px;
   top: auto;
   bottom: 30px;
   width: 640px;
   font-size: 56px;
   text-align: center;
+  text-wrap: balance;
 }

@@ -189,6 +189,7 @@ export const ENDING = {
   fresh: t('New!', '¡Nuevo!'),
   count: t('{n} of {m} endings', '{n} de {m} finales'),
   missing: t('Still dark', 'Todavía a oscuras'),
+  again: t('See it again', 'Verlo otra vez'),
 };
 
 export const HOW_IT_WORKS = {
