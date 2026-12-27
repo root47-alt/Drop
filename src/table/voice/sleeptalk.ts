@@ -32,13 +32,13 @@ export function nextMumble(g: Game): T {
 }
 
 /** `more` are seconds on top, if there is something else to read at the same time. */
-export async function talkInHerSleep({ g, hud, sleeper }: CardTable, more = 0): Promise<void> {
+export async function talkInHerSleep({ g, hud, sleeper, sounds }: CardTable, more = 0): Promise<void> {
   const text = h('p', null, lettered(g.tr(nextMumble(g))));
   const el = h('div.tb-asleep', null, text);
   hud.el.append(el);
   el.classList.toggle('long', rowsOf(text).length > MOST_ROWS);
   sleeper.stir();
-  g.snd.hum('sleepy', { vol: 0.55 });
+  sounds.hum('sleepy', 0.55);
   await writeInTheDust(g, el, [...text.querySelectorAll<HTMLElement>('.w')], more);
   el.remove();
 }
