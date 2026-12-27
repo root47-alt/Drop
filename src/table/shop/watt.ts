@@ -10,11 +10,11 @@ import {
   type LampForSale,
   NO_CREDIT_LINES,
   NOTE_LINES,
-  ONCE_MORE_LINE,
   OTHERS_LINES,
   POCKETS_FULL_LINE,
   QUICK_RETURN_LINE,
   SELLING_LINES,
+  SOBER_LINE,
   STICKER_LINES,
   STRING_FULL_LINE,
   TRICK_LINES,
@@ -52,7 +52,7 @@ export class Watt {
 
   welcomes(): void {
     const { g, run } = this;
-    if (run.again) this.say(ONCE_MORE_LINE);
+    if (run.again) this.say(SOBER_LINE);
     else if (run.night === NIGHTS - 2) this.say(LAST_EVENING_LINE);
     else if (g.first('shop.welcome')) this.say(FIRST_LINE);
     else this.say(this.oneOf('welcome', WELCOME_LINES));
