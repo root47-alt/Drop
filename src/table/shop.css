@@ -16,6 +16,13 @@
 .tb.shop.busy * {
   pointer-events: none !important;
 }
+/* Papers about deeds that you have done hang above everything else here, side by side, so that tomorrow stays readable. */
+:root:has(.tb.shop) .fr-deeds {
+  top: 14px;
+  flex-direction: row;
+  align-items: flex-start;
+  transition: top 0.3s;
+}
 .sp {
   position: absolute;
   inset: 0;

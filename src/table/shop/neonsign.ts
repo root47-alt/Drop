@@ -86,7 +86,7 @@ function paintLetters(name: string, isWanted: (letter: number) => boolean): HTML
   return ctx.canvas;
 }
 
-/** Two chains hold the sign, and a cable brings the light. */
+/** The sign hangs on two of them. */
 function paintWires(): HTMLCanvasElement {
   const ctx = newCanvas();
   ctx.strokeStyle = '#07050b';

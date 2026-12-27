@@ -7,7 +7,7 @@ import { TABLE } from '../../content/table.ts';
 import { h } from '../../engine/dom.ts';
 import { apply, type RGB } from '../../engine/gfx.ts';
 import type { Pt } from '../../engine/stage.ts';
-import { lampKind } from '../../rules/lamps.ts';
+import { lampKind, type LampId } from '../../rules/lamps.ts';
 import type { Lamp } from '../../rules/model.ts';
 import { sellingPrice } from '../../rules/shop.ts';
 import type { CardTable } from '../cardtable.ts';
@@ -101,7 +101,7 @@ export class MyString {
     return this.inTheAir.has(lamp);
   }
 
-  /** The lamp sits in its socket. It lights up, its neighbours swing, and a new one throws sparks in its colour. */
+  /** The lamp sits in its socket, lights up, and its neighbours swing. A new one throws sparks in its colour. */
   land(lamp: Lamp, sparks?: RGB): void {
     const { g, run, strand, sounds } = this.table;
     this.inTheAir.delete(lamp);
@@ -110,21 +110,23 @@ export class MyString {
     if (socket < 0) return;
     strand.hangings[socket].aside.snap(0);
     strand.flare(socket);
-    if (sparks) g.world.burst('dot', ...strand.at(socket), SPARKS, sparks, LIKE_A_WELDER);
     sounds.lightUp();
     strand.hangings[socket - 1]?.swing.kick(-0.8);
     strand.hangings[socket + 1]?.swing.kick(0.8);
+    if (!sparks) return;
+    g.world.burst('dot', ...strand.at(socket), SPARKS, sparks, LIKE_A_WELDER);
+    void this.greet(lamp.id, socket);
   }
 
   /** The lamps that like the new one greet it, from left to right, as they will work at the table. The better it fits, the longer the melody. */
-  async greet(lamp: Lamp): Promise<void> {
+  private async greet(id: LampId, socket: number): Promise<void> {
     const { g, run, strand, sounds } = this.table;
-    const socket = run.sockets.indexOf(lamp);
-    const friends = friendsOf(lamp.id, lampsOf(run), socket);
+    const friends = friendsOf(id, lampsOf(run), socket);
     if (!friends.length) return;
     for (const one of [...friends, socket].sort((a, b) => a - b)) {
       await g.dir.wait(GREETING_MS);
-      if (!strand.hangings[one].lamp) continue;
+      const isStillThere = !!strand.hangings[one].lamp;
+      if (!isStillThere) continue;
       strand.flare(one);
       sounds.greet(one);
     }

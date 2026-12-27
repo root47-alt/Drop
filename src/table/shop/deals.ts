@@ -61,10 +61,7 @@ function showLamp(counter: Counter, before: Run, offer: number, socket: number):
   const home = (): Flying => mine.homeOf(lamp);
   const view = new LampView(pictures, id);
   const screwIn = (): void => table.sounds.screwIn();
-  void flights.toSocket(view, from, home, screwIn).then(() => {
-    mine.land(lamp, view.picture.light);
-    return mine.greet(lamp);
-  });
+  void flights.toSocket(view, from, home, screwIn).then(() => mine.land(lamp, view.picture.light));
 }
 
 /** A lamp of yours falls into the drawer, and dust comes out of it. */
