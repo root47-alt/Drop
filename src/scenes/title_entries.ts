@@ -75,11 +75,14 @@ const firstRun = (title: TitleActions): Entry => ({
   pick: () => title.leaveFor(startPlan(FIRST_PLAN)),
 });
 
+/** Under "Continue", if the run is over already. */
+const WHAT_WAITS: Partial<Record<Run['phase'], T>> = { won: TITLE.sheSleeps, lost: TITLE.billWaits };
+
 function goOn(g: Game, run: Run, title: TitleActions): Entry {
   const where = { n: run.night + 1, string: g.tr(stringKind(run.start).name) };
   return {
     text: M.cont,
-    sub: g.tr(run.phase === 'won' ? TITLE.sheSleeps : TITLE.running, where),
+    sub: g.tr(WHAT_WAITS[run.phase] ?? TITLE.running, where),
     lampsOf: run,
     icon: 'cards',
     go: 'continue',

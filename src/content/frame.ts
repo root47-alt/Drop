@@ -5,6 +5,8 @@ export const TITLE = {
   running: t('Night {n}, {string}', 'Noche {n}, {string}'),
   /** The run was won, and she waits for your answer. */
   sheSleeps: t('She sleeps on your table.', 'Ella duerme en tu mesa.'),
+  /** The game was closed while the last light went out. */
+  billWaits: t('Your bill is on the table.', 'Tu recibo está en la mesa.'),
   /** The run of the day. In Spanish a string is simply its lights: "las luces". */
   daily: t("Tonight's string", 'Las luces de hoy'),
   dailyNew: t('{string}, tariff {n}', '{string}, tarifa {n}'),
