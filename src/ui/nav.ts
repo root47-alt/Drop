@@ -51,8 +51,10 @@ export class Nav {
   /** Can it be pressed right now? */
   open(e: HTMLElement): boolean { return !(e as HTMLButtonElement).disabled && e.isConnected && !e.closest('.off, [inert]') && e.getClientRects().length > 0; }
   list(): HTMLElement[] { return [...this.root.querySelectorAll<HTMLElement>('button, .hit')].filter((e) => this.open(e)); }
+  /** What was chosen is no longer there: back to where the keys begin. The `pick` says so (detail 'rest'), for screens that are just showing something else. */
+  rest(): void { const e = this.start(); if (e) this.focus(e, true, false, 'rest'); }
   private start(): HTMLElement | null { const f = this.o.first?.(); return f && this.open(f) ? f : this.rows()?.[0]?.[0] ?? this.list()[0] ?? null; }
-  focus(e: HTMLElement | null | undefined, quiet = false, /** Came from above or below: the column stays the same. */ keep = false): void { if (e === this.el || (!e && !this.el)) return; this.el?.classList.remove('sel'); this.el = e ?? null; if (!e) return; e.classList.add('sel'); this.reveal(e); const b = this.box(e); this.x = keep ? Math.max(b.x0, Math.min(b.x1, this.x)) : (b.x0 + b.x1) / 2; if (!quiet) this.g.snd.sfx('ui_move', { vol: 0.5 }); e.dispatchEvent(new CustomEvent('pick')); }
+  focus(e: HTMLElement | null | undefined, quiet = false, /** Came from above or below: the column stays the same. */ keep = false, why = ''): void { if (e === this.el || (!e && !this.el)) return; this.el?.classList.remove('sel'); this.el = e ?? null; if (!e) return; e.classList.add('sel'); this.reveal(e); const b = this.box(e); this.x = keep ? Math.max(b.x0, Math.min(b.x1, this.x)) : (b.x0 + b.x1) / 2; if (!quiet) this.g.snd.sfx('ui_move', { vol: 0.5 }); e.dispatchEvent(new CustomEvent('pick', { detail: why })); }
 
   /** Rectangle in stage units, also on a phone that is held upright (the stage is turned there). */
   box(e: HTMLElement): Box { const r = e.getBoundingClientRect(), s = this.g.stage, a = s.map(r.left, r.top), b = s.map(r.right, r.bottom); return { x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), y0: Math.min(a.y, b.y), y1: Math.max(a.y, b.y) }; }
@@ -71,7 +73,7 @@ export class Nav {
   private near(h: boolean, d: number): HTMLElement | null {
     const a = this.box(this.el!); let best: HTMLElement | null = null, score = 1e9;
     for (const e of this.list()) {
-      if (e === this.el) continue; const b = this.box(e), ma = h ? (a.x0 + a.x1) / 2 : (a.y0 + a.y1) / 2, mb = h ? (b.x0 + b.x1) / 2 : (b.y0 + b.y1) / 2, deep = Math.min(h ? a.x1 - a.x0 : a.y1 - a.y0, h ? b.x1 - b.x0 : b.y1 - b.y0); if ((mb - ma) * d < Math.max(6, deep * 0.35)) continue;
+      if (e === this.el) continue; const b = this.box(e), ma = h ? (a.x0 + a.x1) / 2 : (a.y0 + a.y1) / 2, mb = h ? (b.x0 + b.x1) / 2 : (b.y0 + b.y1) / 2, deep = Math.min(h ? a.x1 - a.x0 : a.y1 - a.y0, h ? b.x1 - b.x0 : b.y1 - b.y0); if ((mb - ma) * d < Math.max(6, deep * 0.35)) continue; /* Whatever stands above a wide thing is not to the right of it. */ if (h ? (d > 0 ? b.x1 <= a.x1 : b.x0 >= a.x0) : d > 0 ? b.y1 <= a.y1 : b.y0 >= a.y0) continue;
       const gap = Math.max(0, h ? (d > 0 ? b.x0 - a.x1 : a.x0 - b.x1) : d > 0 ? b.y0 - a.y1 : a.y0 - b.y1), side = h ? Math.max(0, b.y0 - a.y1, a.y0 - b.y1) : Math.max(0, b.x0 - a.x1, a.x0 - b.x1), off = Math.abs(h ? (b.y0 + b.y1 - a.y0 - a.y1) / 2 : (b.x0 + b.x1 - a.x0 - a.x1) / 2); if (h && side > gap + 20) continue;
       const v = gap + side * 3 + off * 0.35 + Math.abs(mb - ma) * 0.1; if (v < score) { score = v; best = e; }
     }

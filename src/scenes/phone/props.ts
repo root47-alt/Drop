@@ -1,6 +1,9 @@
 import { iconUrl } from '../../art/icons.ts';
 import type { Beat, TrickId } from '../../content/types.ts';
 import { h } from '../../engine/dom.ts';
+import { tr } from '../../engine/i18n.ts';
+import { print } from '../../ui/parts.ts';
+import { P } from '../../ui/strings_phone.ts';
 import { BLUSH, CREAM, INK, LIP, WARM, dot, g as grp, hatch, lined, ln, path, pen, poly, rnd, sh, sheet, svg, tape, tone, wob } from './draw.ts';
 import { GIFTS, beam, ticket } from './gifts.ts';
 import { drawVisit, kiss } from './things.ts';
@@ -11,14 +14,14 @@ const drop = (e: HTMLElement, turn: number, delay: number): Animation => e.anima
 /** Everything falls off the picture again. */
 export const away = (l: HTMLElement[]): void => { for (const [i, e] of l.entries()) e.animate([{ transform: `translateY(1100px) rotate(${i % 2 ? -20 : 18}deg)` }], { duration: 380, delay: i * 60, easing: 'ease-in', fill: 'forwards' }); };
 
-/** The bus drives over your table. When it has gone by, Noa's present lies there. */
-export function bus(root: HTMLElement, beats: readonly Beat[]): HTMLElement[] {
+/** The bus drives over your table. When it has gone by, there is Noa, and what Noa lends you. With full pockets it stays on Noa's side of the table and no ticket home lies beside it. */
+export function bus(root: HTMLElement, beats: readonly Beat[], full = false): HTMLElement[] {
   const b = put(root, 'bus', 0, 476, 520, 450, `<div>${svg(300, 260, grp(drawVisit(), 'translate(150 130)'))}</div>`); b.animate([{ transform: 'translateX(-600px)' }, { transform: 'translateX(700px)', offset: 0.5 }, { transform: 'translateX(2000px)' }], { duration: 3000, delay: 150, easing: 'linear', fill: 'both' });
-  let id: TrickId | null = null, dust = false; for (const x of beats) if ('do' in x) { if (x.do.trick && x.do.trick !== 'any') id = x.do.trick; else if (x.do.dust) dust = true; } if (!id && !dust) return [b];
+  let id: TrickId | null = null, dust = false; for (const x of beats) if ('do' in x) { if (x.do.trick && x.do.trick !== 'any') id = x.do.trick; else if (x.do.dust) dust = true; } const who = put(root, 'who', 150, 458, 330, 400, ''); who.append(print(h('img', { src: 'art/av/noa.webp', alt: '', draggable: false }), 250, 250, { seed: 5, cap: tr(P.noa), foot: 74 })); drop(who, -4, 1500); if (!id && !dust) return [b, who]; const mx = full ? -270 : 0;
   // It stands on the table, so the table gets a shadow, but only once it has landed.
-  const land = (e: HTMLElement, delay: number): HTMLElement => { e.animate([{ opacity: 0, transform: 'scale(1.5, .6)' }, { opacity: 1, transform: 'none' }], { duration: 150, delay, fill: 'both' }); return e; }; const under = land(put(root, 'under', 716, 806, 520, 96, svg(440, 90, path(poly([[40, 46], [120, 28], [260, 24], [372, 34], [420, 50], [380, 64], [250, 74], [120, 70]]), INK, 'opacity=".62"') + hatch(330, 30, 100, 46, 7, 3, INK, 5, -1.6) + hatch(6, 40, 60, 30, 4, 5, INK, 4, -1.6))), 2580);
-  const draw = id ? GIFTS[id] : bag, p = put(root, 'gift', 770, 474, 400, 400, draw ? svg(400, 400, draw()) : ''); if (id && !draw) p.style.backgroundImage = iconUrl(id, 400); drop(p, -3, 2300); const l = [p, under, land(put(root, 'ticket', 560, 800, 150, 92, svg(116, 82, ticket())), 2760)];
-  if (id === 'flashlight') { const e = put(root, 'beam', 706, -94, 540, 640, svg(540, 640, beam())); e.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0.35, offset: 0.5 }, { opacity: 1 }], { duration: 420, delay: 3050, fill: 'both' }); l.push(e); } return l;
+  const land = (e: HTMLElement, delay: number): HTMLElement => { e.animate([{ opacity: 0, transform: 'scale(1.5, .6)' }, { opacity: 1, transform: 'none' }], { duration: 150, delay, fill: 'both' }); return e; }; const under = land(put(root, 'under', 716 + mx, 806, 520, 96, svg(440, 90, path(poly([[40, 46], [120, 28], [260, 24], [372, 34], [420, 50], [380, 64], [250, 74], [120, 70]]), INK, 'opacity=".62"') + hatch(330, 30, 100, 46, 7, 3, INK, 5, -1.6) + hatch(6, 40, 60, 30, 4, 5, INK, 4, -1.6))), 2580);
+  const draw = id ? GIFTS[id] : bag, p = put(root, 'thing', 770 + mx, 474, 400, 400, draw ? svg(400, 400, draw()) : ''); if (id && !draw) p.style.backgroundImage = iconUrl(id, 400); drop(p, -3, 2300); const l = [p, under, who]; if (!full) l.push(land(put(root, 'ticket', 560, 800, 150, 92, svg(116, 82, ticket())), 2760));
+  if (id === 'flashlight') { const e = put(root, 'beam', 706 + mx, -94, 540, 640, svg(540, 640, beam())); e.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0.35, offset: 0.5 }, { opacity: 1 }], { duration: 420, delay: 3050, fill: 'both' }); l.push(e); } return l;
 }
 /** EXHIBIT A: a sandwich bag, and what the lint roller found. */
 const bag = (): string => {
