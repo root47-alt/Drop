@@ -1,5 +1,6 @@
 /** Whoever renames or removes a sound must hear about it here, not in the game: a missing sound is only silence there. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { SfxOpt } from '../../src/engine/audio.ts';
 import { PARTS } from '../../src/rules/model.ts';
 import { OVERLOAD_STEPS } from '../../src/rules/night.ts';
 import { TRICK_IDS } from '../../src/rules/tricks.ts';
@@ -17,6 +18,9 @@ const MARKS = [1, ...OVERLOAD_STEPS];
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
 
+/** How high a lamp sounds, in semitones above the lowest one. */
+const heightOf = ({ take = 0, rate = 1 }: SfxOpt): number => 4 * take + 12 * Math.log2(rate);
+
 /** Everything that can happen at the table, once. */
 function playEverything(sounds: TableSounds): void {
   sounds.play(0);
@@ -29,6 +33,9 @@ function playEverything(sounds: TableSounds): void {
   sounds.turnCard();
   sounds.pair();
   for (let nth = 0; nth < 25; nth++) sounds.lamp(nth % 8);
+  for (const times of [2, 3, 4, 7]) sounds.lamp(0, { times });
+  sounds.lamp(0, { dust: 2 });
+  sounds.lamp(0, { broke: true });
   sounds.sureLie();
   for (let inARow = 1; inARow <= 9; inARow++) sounds.caught(inARow);
   sounds.freshSlips();
@@ -104,6 +111,7 @@ describe('the sounds of the table', () => {
     const takesOf = (wanted: string) => new Set(only(wanted, effects).map(({ take }) => take)).size;
     expect(takesOf('lamp')).toBe(TAKES);
     expect(manifest.sfx.lamp).toHaveLength(TAKES);
+    expect(takesOf('lamp_times')).toBe(manifest.sfx.lamp_times.length);
     expect(takesOf('ha')).toBe(manifest.sfx.ha.length);
     expect(takesOf('into_head')).toBe(manifest.sfx.into_head.length);
     expect(takesOf('over')).toBe(manifest.sfx.over.length);
@@ -142,6 +150,25 @@ describe('a chain of lamps', () => {
     expect(afterTheSwitch).toBe(first);
   });
 
+  it('climbs as many steps at once as a lamp multiplies', () => {
+    const { sounds, effects } = listen();
+    const table = calmly(sounds);
+    table.switchDown();
+    table.lamp(0);
+    table.lamp(1, { times: 3 });
+    table.lamp(2);
+    const heights = only('lamp', effects).map(heightOf);
+    expect(heights).toHaveLength(5);
+    expect(heights).toEqual([...heights].sort((a, b) => a - b));
+    expect(only('lamp_times', effects)).toHaveLength(1);
+  });
+
+  it('does not ring for a lamp that breaks', () => {
+    const { sounds, effects } = listen();
+    sounds.lamp(0, { broke: true });
+    expect(effects.map(([name]) => name)).toEqual(['lamp_breaks']);
+  });
+
   it('begins at the bottom again with every round', () => {
     const { sounds, effects } = listen();
     const table = calmly(sounds);
@@ -170,7 +197,7 @@ describe('the light in her head', () => {
     for (const socket of [0, 1, 2]) table.lamp(socket);
     table.intoHerHead(0.2, 3.4, 1820);
     for (const times of [1, 2, 3]) table.passMark(times);
-    const heights = only('lamp', effects).map(({ take = 0, rate = 1 }) => 4 * take + 12 * Math.log2(rate));
+    const heights = only('lamp', effects).map(heightOf);
     expect(heights).toEqual([...heights].sort((a, b) => a - b));
     expect(only('enough', effects)).toHaveLength(1);
   });

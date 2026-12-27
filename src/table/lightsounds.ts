@@ -1,5 +1,7 @@
 /** What the light sounds like: one lamp after the other climbs the scale of the running music, and then all of it runs into her head. */
 import type { Sound } from '../engine/audio.ts';
+import { clamp } from '../engine/ease.ts';
+import type { LampChange } from '../rules/model.ts';
 import type { Chain } from './chain.ts';
 import { Climb, type Flare } from './climb.ts';
 import { sideOf } from './countersounds.ts';
@@ -12,6 +14,8 @@ export const NEXT_LAMP = 36;
 const PATIENCE = 1100;
 /** From this strength on (see climb.ts) a lamp throws sparks: from the third one on. */
 const SPARKS_FROM = 0.3;
+/** `lamp_times` has a recording for x2, one for x3, and one for everything above. */
+const TIMES = { least: 2, most: 4 };
 /** From so many times more than she can take on, the light shimmers, throws sparks, sings. */
 const OVERLOADS = [2, 5, 10];
 
@@ -32,11 +36,21 @@ export class LightSounds {
   }
 
   /** One lamp flares: a note higher than the one before, a little louder, and with more and more sparks. */
-  lamp(socket: number): void {
+  lamp(socket: number, { times = 1, dust = 0, broke = false }: Partial<LampChange>): void {
     if (this.chain.backlog > PATIENCE) return;
     const pan = sideOf(socket);
+    if (broke) return this.snd.sfx('lamp_breaks', { pan, delay: this.chain.take(NEXT_LAMP) });
     const { delay, strength, vol } = this.flare(pan);
     if (strength > SPARKS_FROM) this.snd.sfx('lamp_spark', { pan, delay, vol: vol * strength });
+    if (dust) this.snd.sfx('dust', { pan, delay, vol: 0.35 });
+    if (times > 1) this.multiply(times, pan, delay);
+  }
+
+  /** What a lamp multiplies is heard twice: in the weight of the blow, and in the steps that it climbs at once. */
+  private multiply(times: number, pan: number, delay: number): void {
+    const take = clamp(Math.round(times), TIMES.least, TIMES.most) - TIMES.least;
+    this.snd.sfx('lamp_times', { take, pan: pan / 2, delay, vol: 0.8 });
+    for (let step = 1; step < times; step++) this.flare(pan);
   }
 
   /** One step up the ladder. */

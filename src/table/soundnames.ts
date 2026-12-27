@@ -16,7 +16,7 @@ export const HER_PARTS: Record<Exclude<Part, 'mouth'>, string> = {
 export const AT_ONCE: readonly string[] = [
   ...['pull', 'turn', 'land', 'pair', 'whip', 'ha', 'deal', 'shuffle', 'card_hover'],
   ...['tag', 'tag_lie', ...Object.values(HER_PARTS), 'page'],
-  ...['lamp', 'lamp_spark', 'bulb_kiss', 'bulb_off'],
+  ...['lamp', 'lamp_spark', 'lamp_times', 'bulb_kiss', 'bulb_off'],
   ...['blackout_take', 'run_down', 'saved', 'puff', 'drip'],
   ...['clack', 'jackpot', 'into_head', 'no_better', 'enough', 'over', 'face_down', 'dust'],
 ];

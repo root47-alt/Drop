@@ -60,6 +60,44 @@ def lamp_spark(v, r):
     return near(m.out, -20)
 
 
+@fx('lamp_times', 3, peak=-5.5, loud=-18.5, firm=.5, fout=.06)
+def lamp_times(v, r):
+    """fwOOMP! This lamp does not add, it multiplies: the light catches like gas. x2, x3, x4 and more: every one deeper, longer and with more sparks.
+    There is no melody in here: the lamp climbs as many steps at once as it multiplies (src/table/lightsounds.ts)."""
+    sec = (.27, .35, .50)[v - 1]
+    m = Mix(sec + .25, 2)
+    n = N(sec)
+    fall = 55 * (1 + curve([(0, 1.7), (.045, .5), (.12, 0)], n, .01))                                            # the blow under it: down to the A at which everything hums
+    m.add(norm(np.sin(2 * np.pi * np.cumsum(fall) / SR) * decay(n, (.20, .26, .36)[v - 1]) * np.clip(T(n) / .003, 0, 1)), 0, (-5, -4, -3)[v - 1])
+    k = N(.15)
+    m.add(norm(modes(k, np.array([220, 331, 468]), [.10, .07, .04], [1, .6, .35], glide=1 + .35 * decay(k, .05))), 0, -7)  # the same blow for small speakers
+    flame = curve([(0, 0), (.015, .7), (.04, 1), (sec * .5, .33), (sec, 0)], n, .006)
+    for side in (-1, 1):
+        m.add(norm(air(n, r, curve([(0, 500), (.05, 3300), (sec, 800)], n, exp=True), flame, .8, .5)), 0, -9, side * .6)
+    m.add(norm(svf(mains(n, r, 110.0, 1.0, .5, .15), curve([(0, 500), (.045, 4200), (sec, 420)], n, .01, exp=True), 1.3, 'low') * flame), .002, -10)
+    m.add(norm(crackle(n, r, (160, 330, 640)[v - 1] * flame + 6, flame ** .7, 2400, 9000)), .02, (-17, -14, -11)[v - 1], .2)
+    return near(m.out, -18)
+
+
+@fx('lamp_breaks', 2, peak=-6, loud=-21, firm=1.5, fout=.08)
+def lamp_breaks(v, r):
+    """tzk-POP .. tinkatink. The tape gives up: a thin glass bursts, and what is left of it rains on the table."""
+    m = Mix(.95, 2)
+    k = N(.05)
+    m.add(norm(crackle(k, r, 900, decay(k, .04), 2200, 9000)), 0, -13)
+    at = (.045, .055)[v - 1]
+    m.add(norm(burst(.04, r, [-12, -6, -1, 0, 0, -1, -2, -5], [30, 26, 22, 18, 15, 12, 10, 8], rise=.002)), at, -5)
+    k = N(.10)
+    m.add(norm(modes(k, np.array([310, 505]) * (1, 1.12)[v - 1], [.05, .03], [1, .6], glide=1 - .3 * np.clip(T(k) / .05, 0, 1))), at, -7)
+    k = N(.16)
+    m.add(norm(hp(white(k, r), 2600, 3) * decay(k, .11)), at + .001, -8)
+    for _ in range(18):
+        later = .05 + .62 * r.uniform(0, 1) ** 1.4
+        k = N(.12)
+        m.add(norm(modes(k, np.array([1, 1.73, 2.61]) * r.uniform(2600, 6800), [.07, .04, .025], [1, .5, .3])), at + later, -7 - 12 * later, r.uniform(-.7, .7))
+    return near(m.out, -18)
+
+
 # ---------------------------------------------------------------- the switch
 def lever(r, pitch, weight):
     """Brass blades slam into brass jaws on a slate board."""
@@ -121,7 +159,7 @@ def bubbles(n, r, sec, first, last):
     return y
 
 
-# (when the light arrives, the note the hum has reached by then). The seconds stand in src/table/sounds.ts too. Every note is a G, an A or a D: they belong to all three pieces.
+# (when the light arrives, the note the hum has reached by then). The seconds stand in src/table/gulp.ts too. Every note is a G, an A or a D: they belong to all three pieces.
 GULPS = ((.85, 55), (1.05, 57), (1.30, 62), (1.65, 67), (1.95, 69), (2.30, 74), (2.70, 79))
 
 

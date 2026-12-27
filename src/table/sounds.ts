@@ -1,6 +1,6 @@
 /** Every sound of the card table, named after what happens. What that sounds like is decided here and nowhere else. Watt's counter has its own page: countersounds.ts. */
 import type { SfxOpt, Sound } from '../engine/audio.ts';
-import type { Part } from '../rules/model.ts';
+import type { LampChange, Part } from '../rules/model.ts';
 import type { TrickId } from '../rules/tricks.ts';
 import { Chain } from './chain.ts';
 import { CounterSounds } from './countersounds.ts';
@@ -120,8 +120,9 @@ export class TableSounds extends CounterSounds {
   }
 
   // ---------------------------------------------------------------- lamps
-  lamp(socket: number): void {
-    this.light.lamp(socket);
+  /** A lamp answers. What it gives can be heard: a lamp that multiplies hits harder and climbs further than one that adds. */
+  lamp(socket: number, change: Partial<LampChange> = {}): void {
+    this.light.lamp(socket, change);
   }
 
   /** A sticker on a picture has done something. */
