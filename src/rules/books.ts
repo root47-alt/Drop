@@ -1,0 +1,184 @@
+/** Keeps the books of a player: what happens in a run, and what is left of it when it is over. */
+import { deedsOf, type DeedId } from './deeds.ts';
+import type { LampId } from './lamps.ts';
+import type { Event, Run } from './model.ts';
+import { nearestDeed, type Nearly } from './nearly.ts';
+import { NIGHTS } from './night.ts';
+import {
+  hardestOpenTariff,
+  noOneFooled,
+  openedBy,
+  type Best,
+  type Met,
+  type Plan,
+  type Profile,
+  type Range,
+  type Running,
+} from './profile.ts';
+
+/** Something was done for the first time, and this is what it brings. */
+export interface DoneDeed extends Range {
+  deed: DeedId;
+}
+
+export type RecordName = 'watts' | 'night' | 'streak';
+
+/** What the page after a run has to tell. */
+export interface News {
+  deeds: DoneDeed[];
+  /** A tariff that has just opened. */
+  tariff: number | null;
+  /** Records of this player that fell in this run. */
+  records: RecordName[];
+  /** Lamps that hung on this player's string for the first time. */
+  firsts: LampId[];
+  /** The deed that was closest, for the next run. */
+  nearly: Nearly | null;
+}
+
+export const newRunning = (plan: Plan): Running => ({
+  plan,
+  deeds: [],
+  firsts: [],
+  fooled: noOneFooled(),
+  counted: false,
+});
+
+/** A new run begins. The run of the day is no choice, so the start page does not remember it. */
+export function beginRun(profile: Profile, plan: Plan): Profile {
+  return { ...profile, plan: plan.day ? profile.plan : plan, running: newRunning(plan) };
+}
+
+/** Goes on with the notes about a run, or begins them for a run that has none. */
+const runningOf = ({ running }: Profile, { start, tariff }: Run): Running =>
+  running ?? newRunning({ start, tariff });
+
+// ------------------------------------------------------------------ while a run is running
+
+/** Notes what has just happened. Deeds count at once: nobody loses them by leaving. */
+export function keepBooks(before: Profile, run: Run, events: readonly Event[] = []): Profile {
+  const profile = structuredClone(before);
+  const running = (profile.running = runningOf(profile, run));
+  noteDeeds(profile, running, run);
+  noteThings(profile, running, run);
+  noteLiars(running, events);
+  return profile;
+}
+
+function noteDeeds(profile: Profile, running: Running, run: Run): void {
+  const done = deedsOf(run).filter((deed) => !profile.deeds.includes(deed));
+  profile.deeds.push(...done);
+  running.deeds.push(...done);
+}
+
+function noteThings(profile: Profile, running: Running, run: Run): void {
+  const lamps = run.sockets.flatMap((lamp) => (lamp ? [lamp.id] : []));
+  const stickers = run.pictures.flatMap(({ sticker }) => (sticker ? [sticker] : []));
+  running.firsts.push(...own(profile.lamps, lamps));
+  own(profile.tricks, run.tricks);
+  own(profile.stickers, stickers);
+  if (run.shop) {
+    const { lamps: forSale, trick, sticker } = run.shop;
+    see(
+      profile.lamps,
+      forSale.filter((id) => id !== null),
+    );
+    see(profile.tricks, trick ? [trick] : []);
+    see(profile.stickers, sticker ? [sticker] : []);
+  }
+  addNew(profile.houseRules, run.tonight);
+}
+
+/** Adds what is not in the list yet, and returns it. */
+function addNew<Id>(list: Id[], ids: readonly Id[]): Id[] {
+  const fresh = [...new Set(ids)].filter((id) => !list.includes(id));
+  list.push(...fresh);
+  return fresh;
+}
+
+const see = <Id>({ seen }: Met<Id>, ids: readonly Id[]): Id[] => addNew(seen, ids);
+
+function own<Id>(met: Met<Id>, ids: readonly Id[]): Id[] {
+  see(met, ids);
+  return addNew(met.owned, ids);
+}
+
+/** You took the Blackout: whoever pointed at another card has fooled you. */
+function noteLiars({ fooled }: Running, events: readonly Event[]): void {
+  for (const event of events) {
+    if (event.type !== 'reveal' || !event.blackouts.includes(event.card)) continue;
+    for (const { part, lie } of event.claims) if (lie) fooled[part]++;
+  }
+}
+
+// ------------------------------------------------------------------ when it is over
+
+/** The night it ended in, counted from 1. */
+export const lastNightOf = (run: Run): number => run.night + 1;
+
+/** Closes the books of a run. Whoever wins and stays up comes here twice: then only the records can still change. */
+export function afterRun(before: Profile, run: Run): { profile: Profile; news: News } {
+  const profile = keepBooks(before, run);
+  const running = profile.running!;
+  const wasOpen = hardestOpenTariff(profile);
+  noteBest(profile, run);
+  noteDay(profile, running, run);
+  if (!running.counted) countRun(profile, running, run);
+  const open = hardestOpenTariff(profile);
+  const news: News = {
+    deeds: running.deeds.map((deed) => ({ deed, ...openedBy(deed) })),
+    tariff: open > wasOpen ? open : null,
+    records: recordsOf(before, profile),
+    firsts: running.firsts,
+    nearly: nearestDeed(profile, run),
+  };
+  return { profile: { ...profile, running: run.phase === 'won' ? running : null }, news };
+}
+
+function countRun(profile: Profile, running: Running, run: Run): void {
+  const { won } = run.stats;
+  profile.runs++;
+  if (won) {
+    profile.wins++;
+    profile.best[run.start]![run.tariff].wins++;
+  }
+  profile.streak = won ? profile.streak + 1 : 0;
+  profile.longestStreak = Math.max(profile.longestStreak, profile.streak);
+  running.counted = true;
+}
+
+function noteBest(profile: Profile, run: Run): void {
+  const night = lastNightOf(run);
+  const watts = run.stats.bestWatts;
+  const byTariff = (profile.best[run.start] ??= {});
+  const best: Best = byTariff[run.tariff] ?? { night: 0, watts: 0, wins: 0 };
+  byTariff[run.tariff] = {
+    ...best,
+    night: Math.max(best.night, night),
+    watts: Math.max(best.watts, watts),
+  };
+  profile.bestNight = Math.max(profile.bestNight, night);
+  profile.bestWatts = Math.max(profile.bestWatts, watts);
+}
+
+/** Only the first try counts. The endless nights after a won run still belong to it. */
+function noteDay(profile: Profile, { plan: { day } }: Running, run: Run): void {
+  if (!day) return;
+  const first = profile.days[day];
+  if (first && !(first.won && run.stats.won && run.night >= NIGHTS)) return;
+  profile.days[day] = {
+    night: lastNightOf(run),
+    watts: run.stats.bestWatts,
+    won: run.stats.won,
+  };
+}
+
+/** On the very first run everything would be a record, so nothing is. */
+function recordsOf(before: Profile, after: Profile): RecordName[] {
+  if (!before.runs) return [];
+  const records: RecordName[] = [];
+  if (after.bestWatts > before.bestWatts) records.push('watts');
+  if (after.bestNight > before.bestNight) records.push('night');
+  if (after.longestStreak > before.longestStreak && after.streak > 1) records.push('streak');
+  return records;
+}
