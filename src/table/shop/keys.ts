@@ -21,6 +21,7 @@ export function ways(places: Places, chosen: () => HTMLElement | null): Pick<Nav
   return {
     rows: () => [onYourString, [...onTheCable, ...inYourPockets()], lowest()],
     first: () =>
+      besideSold(onYourString, chosen()) ??
       besideSold(onTheCable, chosen()) ??
       besideSold(onTheCounter, chosen()) ??
       onTheCable.find(isThere) ??
@@ -28,12 +29,12 @@ export function ways(places: Places, chosen: () => HTMLElement | null): Pick<Nav
   };
 }
 
-/** Whoever has just bought something stays there: its neighbour is next. */
+/** Whoever has just bought or sold something stays there: its neighbour is next. */
 function besideSold(row: readonly HTMLElement[], sold: HTMLElement | null): HTMLElement | undefined {
   const place = row.indexOf(sold!);
   if (place < 0) return undefined;
   return row.slice(place).find(isThere) ?? row.slice(0, place).findLast(isThere);
 }
 
-/** What has been sold stays in its place, but nobody can choose it. */
+/** The place of something that has been sold is still there, but nobody can choose it. */
 const isThere = (thing: HTMLElement): boolean => !thing.hasAttribute('inert');

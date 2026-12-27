@@ -26,7 +26,7 @@ export const SHOP = {
   trainedWith: t('She trained with:', 'Entrenó con:'),
   sheCanTake: t('She can take', 'Aguanta'),
   /** On her second note with house rules: you may take that one. */
-  instead: t('or rather', 'o mejor'),
+  instead: t('or this one', 'o esta'),
   /** On the paper about one of your own lamps, until you have moved one. */
   order: t(
     'Your lamps light up from left to right. Moving them is free.',

@@ -86,6 +86,7 @@ export class MyString {
       const isAway = !!lamp && this.inTheAir.has(lamp);
       if (isAway) strand.hangings[socket].lamp = null;
       button.setAttribute('aria-label', lamp ? g.tr(lampKind(lamp.id).name) : '');
+      button.toggleAttribute('inert', !lamp);
       const worth = lamp && isFull && !isAway ? [`+${sellingPrice(lamp.id)}`, h('i.sp-jar')] : [];
       button.firstElementChild!.replaceChildren(...worth);
     });
