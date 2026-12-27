@@ -65,9 +65,9 @@ async function night(g: Game, from: number): Promise<NightResult> {
     r.hand = from || (heard(r, 'candle') ? 1 : 0); dress(g); if (n === 4) w.lumi.drawn = null; if (n === 6 && from >= 2) w.lumi.handSmile = 1; w.outside = false; w.lumi.pose({ body: 'sit', eyes: 'calm', mouth: w.lumi.handSmile ? 'none' : 'smile', ant: 'calm', wings: 'calm' }); w.lumi.snap(); w.black = false; g.gfx.post.fade = 0; if (n === 5 && !heard(r, 'before.1')) { w.candle = 1; w.showBulbs = 0; } for (let h = 1; h <= r.hand; h++) if (heard(r, `before.${h}`)) leaves(g, s.before?.[h]); o.music?.();
     if (from === 0 && r.retry) { if (w.candle) g.snd.sfx('match'); else { g.snd.sfx('power_up'); w.flicker(0.9); } await g.wait(500); await play(g, backOn(r), o); g.ui.hush(); } if (from === 0 && ruleDue(r)) await houseRule(g); if (from === 0 && GIVEN[n] === 0) await present(g, o); }
 
-  while (r.hand < handsIn(r)) {
+  let back = from > 0; while (r.hand < handsIn(r)) {
     const h = r.hand; if (h > 0 && GIVEN[n] === h) await present(g, o); if (h > 0) { const e = await scene(`before.${h}`, s.before?.[h]); if (e) return { end: e }; if (told) g.checkpoint(); } g.ui.hush();
-    let double = false; if (doubleOffered(r)) { if (told) { void pose(g, { body: 'sit', eyes: 'calm', ant: 'calm', wings: 'calm' }); await g.ui.rest(900); } /* one breath between a story and a bet */ double = await twoLights(g); }
+    let double = false; if (doubleOffered(r)) { if (told || back) { back = false; void pose(g, { body: 'sit', eyes: 'calm', ant: 'calm', wings: 'calm' }); await g.ui.rest(900); } /* one breath between a story and a bet, and when you have only just sat down again */ double = await twoLights(g); }
     const ready = prepareHand(r, double); const special = ready.plan.special; if (special === 'candle') { w.candle = 1; w.showBulbs = 0; } if (old && ready.change && !special) await notice(g, ready.change, ready.cfg.acting.length);
     if (h === 0 && ready.cfg.baseStake === 1 && !r.endless && n === 1) g.first('t.counts') && (await rule(g, TEACH.counts));
     if (n === 2 && h > 0 && ready.change === 'less' && g.first('t.less')) await rule(g, TEACH.less);

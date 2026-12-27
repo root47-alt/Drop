@@ -165,7 +165,7 @@ export class Duel {
     if (x.blackout) { if (!free) void g.dir.wait(640).then(note); await this.gotIt(v.id, !!x.pair); }
     else {
       let learned: 'bare' | 'moved' | null = null; const live = x.called.filter((p) => p !== 'mouth');
-      if (!free) { note(); v.to(960, 850, -0.03, 0.96); if (x.called.length) learned = await this.called(x.called); else if (!this.ritual || !this.s.over) this.dodge(); if (x.bow) { r.dust += BOW; g.purse.gain(BOW); } }
+      if (!free) { note(); v.to(960, 850, -0.03, 0.96); if (x.called.length) learned = await this.called(x.called); else if (!this.ritual || !this.s.over) this.dodge(); if (x.bow) { r.dust += BOW; g.purse.gain(BOW, true); } }
       await this.pair(id, x.pair!.id, 'you', free);
       // What it means that you caught her comes before she goes on, or it would speak of something that is long over.
       if (learned) await this.lesson(learned, learned === 'moved' && live.length < 2 ? MOVED[live[0] as keyof typeof MOVED] : undefined);

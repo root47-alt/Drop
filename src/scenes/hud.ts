@@ -98,7 +98,7 @@ export class Hud {
   canFeed(on: boolean, label: T = S.light, quiet = false): void { this.now.feed = label; this.feed.classList.toggle('off', !on); this.feed.classList.toggle('quiet', quiet); if (!on) this.ring(null); const e = this.feed.querySelector('.label'); if (e) e.textContent = this.g.tr(label); }
   feeding(k: number): void { this.feed.style.setProperty('--k', k.toFixed(3)); }
   /** The ring around a bulb that can be held: empty while you point at it, and it fills up while you hold. `call`: this is the one, look. */
-  ring(at: readonly [number, number] | null, k = 0, call = false): void { const e = this.halo; e.classList.toggle('off', !at); if (!at) return; e.style.left = `${at[0]}px`; e.style.top = `${at[1]}px`; e.style.setProperty('--k', k.toFixed(3)); e.classList.toggle('call', call); }
+  ring(at: readonly [number, number] | null, k = 0, call = false): void { const e = this.halo; e.classList.toggle('off', !at); if (!at) return; e.style.left = `${at[0]}px`; e.style.top = `${at[1]}px`; e.style.setProperty('--k', k.toFixed(3)); e.classList.toggle('call', call); e.classList.toggle('over', at[1] > 250); /* a low bulb: under the ring a paper or her bubble may lie, so the word stands above it */ }
   /** Let go too early: the word that says what to do jumps. */
   longer(): void { for (const e of [this.halo, this.feed]) { e.classList.remove('more'); void e.offsetWidth; e.classList.add('more'); } }
   canTake(on: boolean, label: T = S.take): void { this.now.take = label; this.take.classList.toggle('off', !on); this.take.textContent = this.g.tr(label); }
