@@ -1,15 +1,16 @@
-/** She has flopped onto the table and sleeps there: one painting, her own wings and antennae, and a bubble at her nose. */
+/** She has flopped onto the table and sleeps there: one painting, her own wings, antennae and mouth, and a bubble at her nose. */
 import { INK, stroke } from '../art/brush.ts';
+import { drawMouth } from '../art/face.ts';
 import { texture } from '../art/load.ts';
 import type { Lumi } from '../art/lumi.ts';
-import { Spring, clamp, lerp } from '../engine/ease.ts';
+import { Spring, clamp, lerp, smooth } from '../engine/ease.ts';
 import { mul, place, type Gfx, type Mat, type Tex } from '../engine/gfx.ts';
 import type { Game } from '../game.ts';
 import type { Sleeping } from '../scenes/world.ts';
 
 const PICTURE = 'table/asleep.webp';
 /** Where the painting lies. `foot` is the point in it that touches the edge of the table. */
-const PLACE = { x: 960, y: 822, scale: 0.8, foot: [1008, 858] } as const;
+const PLACE = { x: 960, y: 822, scale: 0.8, foot: [1008, 836] } as const;
 
 /** From here on everything is measured in pixels of the painting. Turned means radians from straight up. */
 const ANTENNAE = [
@@ -25,12 +26,21 @@ const UNIT = 1.55;
 /** How far her wings are open while she sleeps, 0..1. */
 const OPEN = 0.92;
 const NOSE = { x: 930, y: 612 } as const;
+const MOUTH = { x: 976, y: 611, turned: -0.68, size: 1.55 } as const;
 const BUBBLE = { smallest: 9, largest: 50, seconds: 2.2 } as const;
 
 /** The same as in the recording of her snore (public/audio/amb/asleep), so that one sees what one hears. */
 const BREATH_SECONDS = 4.2;
 /** There the middle of her first breath comes so many seconds after the fall. */
 const FIRST_BREATH = 0.93;
+
+/** She throws a flat shadow on the table: the painting once more from its line `from` on, black, and moved a little. */
+const SHADOW = { from: 836, x: -4, y: 17, alpha: 0.32 } as const;
+
+/** Her mouth is painted apart, because it may be the one that you have drawn. The box is in units of her puppet. */
+const LIPS = { x: 496, y: 411, w: 140, h: 90, pixels: 3, middle: [566, 456] } as const;
+/** While she talks in her sleep her lips part for every word, so many seconds long. */
+const WORD_SECONDS = 0.13;
 
 /** They are loaded once, for the table and for the collection. */
 let pictures: Promise<[painting: Tex, bubble: Tex]> | null = null;
@@ -42,12 +52,21 @@ export class Sleeper implements Sleeping {
   /** 0 just popped, 1 grown. */
   private bubble = 0;
   private time = 0;
+  private readonly lips = document.createElement('canvas');
+  private readonly lipsTex: Tex;
+  /** How much longer her lips are parted, in seconds. */
+  private word = 0;
+  private isParted = false;
 
   private constructor(
     private readonly g: Game,
     private readonly painting: Tex,
     private readonly bubbleTex: Tex,
-  ) {}
+  ) {
+    this.lips.width = LIPS.w * LIPS.pixels;
+    this.lips.height = LIPS.h * LIPS.pixels;
+    this.lipsTex = g.gfx.tex(this.lips, true);
+  }
 
   static async load(g: Game): Promise<Sleeper> {
     pictures ??= Promise.all([texture(g.gfx, PICTURE), paintBubble(g.gfx)]);
@@ -65,6 +84,7 @@ export class Sleeper implements Sleeping {
     this.time = -FIRST_BREATH;
     this.g.snd.ambience('asleep', undefined, 0.3); // goes on if it can be heard already
     this.bubble = 0;
+    this.paintLips(false);
     this.stir();
   }
 
@@ -83,10 +103,15 @@ export class Sleeper implements Sleeping {
     this.bubble = 0;
   }
 
+  /** One word of what she says in her sleep. */
+  mumble(): void {
+    this.word = WORD_SECONDS;
+  }
+
   /** A point of the painting on the stage. Her words come from there. */
   get mouth(): [x: number, y: number] {
     const { x, y, scale, foot } = PLACE;
-    return [x + (976 - foot[0]) * scale, y + (611 - foot[1]) * scale];
+    return [x + (MOUTH.x - foot[0]) * scale, y + (MOUTH.y - foot[1]) * scale];
   }
 
   update(dt: number): void {
@@ -95,6 +120,21 @@ export class Sleeper implements Sleeping {
     this.flutter.step(dt);
     for (const antenna of this.antennae) antenna.step(dt);
     this.bubble = Math.min(1, this.bubble + dt / BUBBLE.seconds);
+    this.word -= dt;
+    const isParted = this.word > 0;
+    if (isParted !== this.isParted) this.paintLips(isParted);
+  }
+
+  private paintLips(isParted: boolean): void {
+    this.isParted = isParted;
+    const { x, y, pixels } = LIPS;
+    const ctx = this.lips.getContext('2d')!;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.lips.width, this.lips.height);
+    ctx.setTransform(pixels, 0, 0, pixels, -x * pixels, -y * pixels);
+    const { drawn } = this.lumi;
+    drawMouth(ctx, { shape: 'smile', talk: isParted ? 0.4 : 0, drawn, seed: isParted ? 2 : 1 });
+    this.g.gfx.update(this.lipsTex, this.lips);
   }
 
   /** -1 all air out, 1 all air in. */
@@ -127,9 +167,32 @@ export class Sleeper implements Sleeping {
 
   draw(view: Mat): void {
     const at = this.paintingAt(view);
+    this.drawShadow(at);
     this.antennae.forEach((spring, i) => this.drawAntenna(at, ANTENNAE[i], spring.x));
     this.g.gfx.sprite(this.painting, at, this.lumi.look(0, 0.7));
+    this.drawLips(at);
     this.drawBubble(at);
+  }
+
+  private drawShadow(at: Mat): void {
+    const { from, x, y, alpha } = SHADOW;
+    const above = from / this.painting.h;
+    const part = mul(at, place(x, from + y, 0, 1, 1 - above, 0, 0));
+    this.g.gfx.sprite(this.painting, part, {
+      uv: [0, above, 1, 1],
+      flat: { color: [0, 0, 0], k: 1 },
+      alpha,
+    });
+  }
+
+  /** In the dark one sees nothing of them, as always. */
+  private drawLips(at: Mat): void {
+    const { x, y, turned, size } = MOUTH;
+    const { middle, pixels } = LIPS;
+    const k = size / pixels;
+    const lips = place(x, y, turned, k, k, (middle[0] - LIPS.x) * pixels, (middle[1] - LIPS.y) * pixels);
+    const alpha = smooth(0.04, 0.3, this.lumi.light.lit);
+    this.g.gfx.sprite(this.lipsTex, mul(at, lips), { tint: this.lumi.look().tint, alpha });
   }
 
   private drawAntenna(at: Mat, { x, y, turned, size }: (typeof ANTENNAE)[number], bent: number): void {

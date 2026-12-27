@@ -39,7 +39,8 @@ export async function talkInHerSleep({ g, hud, sleeper, sounds }: CardTable, mor
   el.classList.toggle('long', rowsOf(text).length > MOST_ROWS);
   sleeper.stir();
   sounds.hum('sleepy', 0.55);
-  await writeInTheDust(g, el, [...text.querySelectorAll<HTMLElement>('.w')], more);
+  const words = [...text.querySelectorAll<HTMLElement>('.w')];
+  await writeInTheDust(g, el, words, () => sleeper.mumble(), more);
   el.remove();
 }
 
@@ -48,6 +49,7 @@ async function writeInTheDust(
   g: Game,
   el: HTMLElement,
   words: readonly HTMLElement[],
+  onWord: () => void,
   more: number,
 ): Promise<void> {
   const letters = el.textContent!.length;
@@ -56,7 +58,10 @@ async function writeInTheDust(
   let written = 0;
   await g.dir.until(() => {
     const age = (g.dir.now - start) * g.ui.speed;
-    while (written < words.length && age >= PACE * written) puff(g, words[written++]);
+    while (written < words.length && age >= PACE * written) {
+      puff(g, words[written++]);
+      onWord();
+    }
     el.style.opacity = `${Math.min(1, (read + FADE - age) / FADE)}`;
     return age > read + FADE || g.dir.hurried;
   });
