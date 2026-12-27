@@ -157,7 +157,7 @@ export class Chat implements App {
     // Or you say that they have the wrong number. They take that very politely.
     const no = this.paper(this.nope, P.wrong, 1, () => { if (this.hungUp || !no.isConnected) return; this.hungUp = true; this.send(t, P.wrong, no); this.offer = null; b.inert = true; b.animate([{ transform: 'none' }, { transform: 'translate(60px, 460px) rotate(14deg)' }], { duration: 340, easing: 'ease-in', fill: 'forwards' }).onfinish = () => b.remove(); this.layout(); t.say([u.no], 'them', 0.9); this.o.turn?.(false); }); this.layout(); this.count();
   }
-  private price(): void { const b = this.offer, can = this.o.canPay(); if (!b) return; if (!can) this.armed = 0; b.classList.toggle('armed', this.armed > 0); b.classList.toggle('poor', !can); b.firstElementChild!.replaceChildren(...whole(tr(this.o.script.unknown!.offer))); b.lastElementChild!.replaceChildren(...(!can ? [tr(P.poor)] : this.armed ? oncemore(this.g) : [])); skin(b, (w, hh) => tag(w, hh)); }
+  private price(): void { const b = this.offer, can = this.o.canPay(); if (!b) return; if (!can) this.armed = 0; b.classList.toggle('armed', this.armed > 0); b.classList.toggle('poor', !can); b.firstElementChild!.replaceChildren(...whole(tr(this.o.script.unknown!.offer))); b.lastElementChild!.replaceChildren(...(!can ? [tr(P.poor)] : this.armed ? oncemore(this.g) : [])); skin(b, (w, hh) => tag(w, hh)); if (b.offsetHeight) b.style.top = `${916 - b.offsetHeight}px`; /* it grows upwards: below it hangs your other answer */ }
   end(): void { this.strips.remove(); this.mine.remove(); this.nope.remove(); this.offer?.remove(); }
 }
 /** A paper tag with a hole and a pin through it. */

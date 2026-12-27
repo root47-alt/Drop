@@ -18,7 +18,7 @@ import { moreActs } from './plans.ts';
 import { kiss } from './things.ts';
 
 /** A question out of your own mouth. Spanish has marks enough in the question itself. */
-const SAID: Record<Lang, string> = { en: '"@"', es: '@', pt: '"@"', zh: '“@”', ja: '「@」' };
+const SAID: Record<Lang, string> = { es: '@', en: '"@"', pt: '"@"', zh: '“@”', ja: '「@」' };
 /** Watt's lamp shop: four things on hooks, a jar with your dust, a present for Lumi on the counter (from the third evening on), and one thing that is not for sale. You can ask about that one: five dust a question, one question a day. Pointing at a thing, or the first click: what it does. The button, or the second click: yours, and Watt says a word about it. */
 interface Slot { w: Ware; el: HTMLElement; sold: boolean }
 export class Shop implements App {

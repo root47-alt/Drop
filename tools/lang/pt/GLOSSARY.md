@@ -140,7 +140,7 @@ Words that are avoided, as in the English: *solidão, sozinha* about her, *morre
 ## Names
 - Nights: A janela, A única luz acesa, Ensaio geral, Regras da casa, Ando de olho em você, Acabou a luz, O sorriso, A última mão.
 - Evenings in hints: Dia 4, Dia 5.
-- Evening choices (her handwriting, so no capital letters): escrever até tarde, visitar Noa, trocar uma lâmpada, boa noite.
+- Evening choices (printed on their papers, so with a capital letter): Escrever até tarde, Visitar Noa, Trocar uma lâmpada, Boa noite.
 - Endings: BOA NOITE, TUDO APAGADO, PRA PRESENTE, JANELA ALHEIA, ESFARRAPADA, ESPÉCIME, BZZT, MODO SONECA, VITÓRIA, SÓ MAIS UMA, DE ESCADA, NASCER DA LUA, TOC TOC, COM O MICO NA MÃO.
 - Modes: Nova semana. De novo, mas ela lembra. Insônia.
 - Places in the menu: the title screen is *o menu principal*, the button that goes there says *Menu principal*. That is what the games on Brazilian screens say.

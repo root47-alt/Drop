@@ -1,3 +1,5 @@
+import { nights } from '../../content/index.ts';
+import { SIGNED } from '../../content/night0.ts';
 import type { Beat, EndingId } from '../../content/types.ts';
 import { SYMBOLS } from '../../game/duel.ts';
 import { falseCredits } from '../credits.ts';
@@ -5,7 +7,7 @@ import { PRESETS } from '../draw.ts';
 import { pose } from '../play.ts';
 import { damp, inOutCubic, inOutQuad, lerp, outBack, outCubic, smooth } from '../../engine/ease.ts';
 import { h } from '../../engine/dom.ts';
-import { getLang } from '../../engine/i18n.ts';
+import { getLang, type T } from '../../engine/i18n.ts';
 import { spaceless, words } from '../../engine/words.ts';
 import { data, group, sheetBack, svg } from '../../ui/scrap.ts';
 import { E } from '../../ui/strings_ending.ts';
@@ -308,6 +310,8 @@ const buzz: Cue = async (s, b) => { if (!('tell' in b)) return false; const m = 
 const reply: Cue = async (s, b) => { if (!('tell' in b)) return false; const m = answer(s.g.tr(b.tell)); if (!m) return false; await s.g.wait(700); s.strip(m, '12:07'); await s.g.wait(200); await s.g.ui.next(); return true; };
 /** She looks at both sides of her hands. */
 const palms = (s: Stage): void => { s.L.gaze = { x: -0.3, y: 1 }; void s.g.wait(1100).then(() => { if (s.over) return; s.L.gaze = { x: 0.3, y: 1 }; s.L.tilt(0.05); }); };
+/** What stands in the notebook by now: how she signed in when she came for the lamp, and on the last night. In the second week those are the lines of the second week. */
+const signed = (again: boolean): T[] => { const l = nights[7]; return [again ? SIGNED.again : SIGNED.lamp, ...((again && l.enterAgain) || l.enter).flatMap((b) => ('write' in b && b.write.en.startsWith('lumi, 26.') ? [b.write] : []))]; };
 const moonrise: Show = {
   enter: (s) => { s.L.hands = 'arms'; s.w.windowOpen = false; s.w.showBulbs = 1; id12 = spoon12 = leaf12 = phone12 = null; fall12 = false; lie12 = () => {}; },
   cues: {
@@ -349,7 +353,10 @@ const moonrise: Show = {
       // You really do count them. After the third one there is a small silence.
       void (async () => { await s.said(0.36); if (s.over || !fall12) return; const r = rack(); spoon12 = s.drop(r.el, { x: 1450, y: -240 }, { x: 1450, y: 196, r: -1.5, k: 1 }, 420); await g.wait(620); for (let i = 0; i < 6; i++) { if (s.over || !fall12) return; if (r.ding(i)) g.snd.sfx('bell', { vol: 0.16, rate: 1.5 + i * 0.09 }); await g.wait(i === 3 ? 620 : 300); } })();
     },
-    'Six messages from Noa': async (s, b) => { lie12(); /* Somebody who taps fast gets here while the leaf is still in the air. */ void spoon12?.out({ y: -260 }, 260); void leaf12?.to({ x: 1716, y: 948, r: 6, k: 0.85 }, 300); phone12 = s.drop(handset('noa', s.g.tr(E.noa), h('img', { src: 'art/av/noa.webp', alt: '' })).el, { x: 960, y: 1800, r: 14 }, { x: 950, y: 690, r: -0.6, k: 1 }, 460); await s.g.wait(420); return buzz(s, b); }, '10:15:': buzz, '11:31:': buzz, '11:32:': buzz,
+    // The page she signed on her first and on her last night, on the same place of the table. You lean over it, and for a moment after the last word nobody says anything.
+    'Your notebook lies open': (s) => { lie12(); /* Somebody who taps fast gets here while the leaf is still in the air. */ void spoon12?.out({ y: -260 }, 260); spoon12 = null; s.w.slates.blank('book', signed(!!s.g.run?.again)); s.g.snd.sfx('page', { vol: 0.35 }); s.w.look(0, 0, 1.7); void leaf12?.to({ x: 1716, y: 948, r: 6, k: 0.85 }, 300); },
+    'last correction.': (s) => { s.g.ui.hush('tell'); }, '>last correction.': async (s) => { await s.g.wait(1300); s.w.slates.away('book'); s.w.look(0, 0, 1); await s.g.wait(260); },
+    'Six messages from Noa': async (s, b) => { phone12 = s.drop(handset('noa', s.g.tr(E.noa), h('img', { src: 'art/av/noa.webp', alt: '' })).el, { x: 960, y: 1800, r: 14 }, { x: 950, y: 690, r: -0.6, k: 1 }, 460); await s.g.wait(420); return buzz(s, b); }, '10:15:': buzz, '11:31:': buzz, '11:32:': buzz,
     'Noa: "who is this"': reply, 'Noa: "how much"': reply, 'Noa: "with your WIRING': reply,
     'And one new post': (s) => { s.clear(); void phone12?.out({ y: 1800 }, 300); void leaf12?.out(); const p = s.post('art/post/moon.webp', '12:09', { x: 960 }, true); void s.g.wait(500).then(() => p.to({ k: 1.03, r: -1.2 }, 9000, inOutQuad)); s.g.snd.music(null); s.g.playMusic('moonrise', 1.2); }, "it's so big out here": (s) => { s.g.ui.hush('tell'); },
   },

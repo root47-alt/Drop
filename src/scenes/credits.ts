@@ -28,14 +28,14 @@ const SECS: Record<Roll, number> = { room: 40, moon: 40, door: 15 };
 
 /** The real credits: the electricity bill of the week runs past while she sits there and has opinions. Resolves when they are over or skipped. */
 export async function credits(g: Game, kind: Roll = 'room'): Promise<void> {
-  const w = g.world, L = w.lumi, snd = g.snd; g.ui.hush(); if (!w.black) await toBlack(g, 360); clear(g.ui.layer); clear(g.ui.top); const s = new Stage(g), seen = g.data.endings.some((x) => x === 'moonrise' || x === 'stairs'); s.box.classList.add('en-front');
+  const w = g.world, L = w.lumi, snd = g.snd; g.ui.hush(); if (!w.black) await toBlack(g, 360); clear(g.ui.layer); clear(g.ui.top); const s = new Stage(g), seen = g.data.endings.some((x) => x === 'moonrise' || x === 'stairs'); s.box.classList.add('en-front', 'tm-noMenu' /* no week is running: Esc leaves, like Backspace */);
   // She sits to the right of the bill. Moving the camera alone would show where the room ends.
   const seat = (): void => { w.look(-175, 6, 1.14, true); L.aside.x.snap(225); };
   if (kind === 'moon') { s.room({ moon: 1, open: true, bulbs: 0 }); w.look(-492, -282, 1.9, true); snd.ambience('dark'); g.playMusic('moonrise', 1.5); }
   else if (kind === 'door') { s.room({ noon: 1, bulbs: 0, her: { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' }, wear: 1 }); w.showBulbs = 0; L.drawn = g.data.mouths[g.data.mouths.length - 1] ?? PRESETS[4]; seat(); snd.ambience('day'); g.playMusic('knock', 1.5); s.put(h('div.en-plate', null, h('i', { html: plate() }), h('i.en-toast', { html: toast(1, 280, true, 4) })), { x: 1690, y: 880, k: 0.92, r: 3 }); }
   else { s.room({ bulbs: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ kind: i === 3 ? 'rose' : 'warm', on: i === 1 || i === 3 || i === 5 })), her: { eyes: 'closed', mouth: 'smile', ant: 'calm', wings: 'calm' }, wear: 1 }); seat(); snd.ambience('room'); g.playMusic('title', 1.5); snd.layer('keys', 1); /* without a run the piano is off */ }
   s.dark(); const tilt = h('div.en-tilt'), at = h('div.en-credits', null, tilt); s.box.append(at); const lines = (kind === 'door' ? CORRECTION : CREDITS).filter((x) => !x.moon || seen), print = (): ReturnType<typeof bill> => bill(g, tilt, lines, { studio: STUDIO, name: g.data.name || 'Robin' }); let b = print();
-  let stop!: () => void; const over = new Promise<void>((r) => { stop = r; }); const leave = (): void => { snd.sfx('page'); stop(); }, skip = g.ui.corner('skip', leave); skip.dataset.go = 'credits'; const gone = corner(g, skip, { word: M.skip, go: leave }); s.undo(gone);
+  let stop!: () => void; const over = new Promise<void>((r) => { stop = r; }); const leave = (): void => { snd.sfx('page'); stop(); }, skip = g.ui.corner('skip', leave); skip.dataset.go = 'credits'; const gone = corner(g, skip, { word: M.skip, go: leave, esc: true }); s.undo(gone);
 
   // ---- what she thinks of it
   let back = 0; const act = (f: () => void, secs = 2.6): (() => void) => () => { if (kind !== 'moon') { L.gaze = null; f(); back = secs; } };

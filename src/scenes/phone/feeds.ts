@@ -1,7 +1,8 @@
 import type { EveningScript, Post, T } from '../../content/types.ts';
 import { h } from '../../engine/dom.ts';
 import { damp } from '../../engine/ease.ts';
-import { tr } from '../../engine/i18n.ts';
+import { getLang, tr } from '../../engine/i18n.ts';
+import { glue } from '../../engine/words.ts';
 import type { Game } from '../../game.ts';
 import type { Part } from '../../game/talk.ts';
 import { loud, whole } from '../../ui/loud.ts';
@@ -48,6 +49,7 @@ export class NoLights implements App {
   readonly id = 'nolights'; readonly el = h('div'); private list = h('div.ph-notes.hit'); private inner = h('div.in'); private shuts: Shut[] = []; private writing: { cs: HTMLElement[]; n: number; at: number } | null = null; private chain = h('div.ph-chain'); /** Posts you have not read yet. */ private fresh = 0; /** Locks you know about: they can be opened, and the tab has said so. */ private told = new Set<Shut>(); private goal: number | null = null;
   constructor(readonly g: Game, readonly phone: Phone, readonly live: Live, readonly e: EveningScript, readonly part: Part, readonly trust: () => number) {
     const fol = h('span'); live.do(() => { fol.textContent = tr(P.follower); }); this.el.append(drawn(788, 1200, dark()), h('div.top', null, h('div.nm', null, '@nolights'), h('div.fol', null, h('i', { html: svg(44, 44, grp(ln([[-14, 16, 3], [-10, 2, 6], [0, -2, 6], [10, 2, 6], [14, 16, 3]], MINT, 2) + dot(0, -12, 8, MINT, 2), 'translate(22 22)')) }), fol)), this.chain, this.list); this.list.append(this.inner); scroller(g, this.list);
+    const down = h('i.ph-below', { html: svg(90, 60, ln([[14, 14, 5], [45, 44, 10], [77, 12, 4]], INK, 3, 1) + ln([[16, 14, 3], [45, 42, 6], [75, 13, 2]], MINT, 3, 1)) }); down.addEventListener('click', () => { g.snd.sfx('ui_move'); this.list.scrollBy({ top: 420, behavior: 'smooth' }); }); this.el.append(down);
     // What she trained comes first: it is the only line here that wins hands, and a stranger reads one line.
     if (e.practised) this.post(e.practised[part as 'eyes'], '', part); e.nolights.forEach((p, i) => this.post(p, e.day === 3 && i === 1 ? 'd3c' : e.day === 6 && i === 2 ? 'd6a' : '')); for (const s of e.secret ?? []) this.shut(s.trust, s.post); this.fresh = this.inner.querySelectorAll('.ph-line').length; this.draw();
   }
@@ -60,7 +62,7 @@ export class NoLights implements App {
   private shut(trust: number, post: Post): void { const el = h('button.ph-shut', { 'data-perch': 'right' }, h('i.lock'), h('div.bar'), h('small')); const s: Shut = { trust, post, el, open: false }; el.addEventListener('click', () => this.tap(s)); this.shuts.push(s); this.inner.append(el); this.live.do(() => this.paint(s)); }
   private paint(s: Shut): void {
     if (s.open) return; const n = this.trust(), can = n >= s.trust, left = Math.ceil(s.trust) - Math.floor(n), first = this.shuts.find((x) => !x.open && n < x.trust) === s; s.el.classList.toggle('can', can); s.el.toggleAttribute('data-go', can); if (can) s.el.dataset.go = 'open'; s.el.querySelector('.bar')!.innerHTML = svg(560, 52, scribble(s.trust * 7 + this.shuts.indexOf(s), can ? '#4d3f86' : '#2c2450'));
-    s.el.querySelector('.lock')!.innerHTML = svg(110, 120, padlock(false, can ? WARM : '#7d74a6')); s.el.querySelector('small')!.replaceChildren(...whole(can ? tr(P.open) : `${tr(left > 1 ? P.links : P.link1, { n: left })}${first ? ` ${tr(P.breaks)}` : ''}`));
+    s.el.querySelector('.lock')!.innerHTML = svg(110, 120, padlock(false, can ? WARM : '#7d74a6')); s.el.querySelector('small')!.replaceChildren(...whole(can ? tr(P.open) : glue(getLang(), tr(left > 1 ? P.links : P.link1, { n: left }), first ? tr(P.breaks) : '')));
   }
   /** Six links between you and her. One snaps for every step of trust. */
   private draw(): void {
