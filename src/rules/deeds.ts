@@ -13,11 +13,11 @@ export interface DeedKind {
 
 export const DEEDS = {
   mouth: {
-    text: t('Catch her mouth five times in one run.', 'Descubre a su boca cinco veces en una partida.'),
+    text: t('Catch her mouth five times in one run.', 'Pesca a su boca cinco veces en una partida.'),
     done: (run) => run.stats.caught.mouth >= 5,
   },
   confession: {
-    text: t('Catch all four parts of her in one round.', 'Descubre las cuatro partes de ella en una ronda.'),
+    text: t('Catch all four parts of her in one round.', 'Pesca a las cuatro partes de ella en una ronda.'),
     done: (run) => run.stats.fullConfessions > 0,
   },
   jackpots: {
@@ -76,7 +76,7 @@ export const DEEDS = {
     done: (run) => run.stats.firstRoundNights > 0,
   },
   blind: {
-    text: t('Win a night without catching a lie.', 'Gana una noche sin descubrir ninguna mentira.'),
+    text: t('Win a night without catching a lie.', 'Gana una noche sin pescar ninguna mentira.'),
     done: (run) => run.stats.blindNights > 0,
   },
   unlucky: {

@@ -64,7 +64,7 @@ export const RESULT = {
   bill: t('Electricity bill', 'Recibo de luz'),
   night: t('Night {n}', 'Noche {n}'),
   mostWatts: t('the most you gave her at once', 'lo más que le diste de una vez'),
-  liesCaught: t('Lies you caught', 'Mentiras que descubriste'),
+  liesCaught: t('Lies you caught', 'Mentiras que pescaste'),
   fooledYou: t('Fooled you most', 'Lo que más te engañó'),
   nobodyFooled: t('Nothing about her fooled you.', 'Nada de ella te engañó.'),
   lost: t('Lights out', 'Se fue la luz'),
@@ -171,8 +171,8 @@ export const HOW_IT_WORKS = {
   truth: t('Who tells the truth points at the Blackout.', 'Quien dice la verdad señala el Apagón.'),
   lie: t('Who lies points at a picture. Take that one!', 'Quien miente señala una imagen. ¡Toma esa!'),
   roundEnd: t(
-    'Every lie you catch gives 1 amp. Flip the switch in time: volts times amps go to her head.',
-    'Cada mentira descubierta da 1 amperio. Baja el interruptor a tiempo: voltios por amperios van a su cabeza.',
+    'The first lie you catch brings 1 amp, the next one 2, then 3. Flip the switch in time: volts times amps go to her head.',
+    'La primera mentira que pescas trae 1 amperio, la siguiente 2, luego 3. Baja el interruptor a tiempo: voltios por amperios van a su cabeza.',
   ),
   night: t('A night', 'Una noche'),
   nightSteps: [
@@ -181,8 +181,8 @@ export const HOW_IT_WORKS = {
       'Llena su cabeza antes de que se acaben las lunas. Entonces se duerme y la noche es tuya.',
     ),
     t(
-      'Still sober? She takes a lamp home, and the night starts again. That costs your spare fuse.',
-      '¿Sigue sobria? Se lleva una lámpara y la noche empieza otra vez. Eso cuesta tu fusible de repuesto.',
+      'Still awake? She takes a lamp home, and the night starts again. That costs your spare fuse.',
+      '¿Sigue despierta? Se lleva una lámpara y la noche empieza otra vez. Eso cuesta tu fusible de repuesto.',
     ),
     t('No fuse left: the lights go out. The run is over.', 'Sin fusible se va la luz. Se acabó la partida.'),
     t(

@@ -10,7 +10,10 @@ export const SHOP = {
   noPocket: t('no pocket', 'sin bolsillo'),
   isNew: t('new', 'nueva'),
   fuse: t('Spare fuse', 'Fusible de repuesto'),
-  fuseText: t('If she stays sober, the night begins again.', 'Si sigue sobria, la noche empieza otra vez.'),
+  fuseText: t(
+    'If she stays awake, the night begins again.',
+    'Si sigue despierta, la noche empieza otra vez.',
+  ),
   others: t('Show me others', 'Enséñame otras'),
   leave: t('Good night, Watt', 'Buenas noches, Watt'),
   /** She stayed sober: the same night once more. */
