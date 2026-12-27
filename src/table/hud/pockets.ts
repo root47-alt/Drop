@@ -7,7 +7,6 @@ import { POCKETS } from '../../rules/shop.ts';
 import { trickKind, type TrickId } from '../../rules/tricks.ts';
 import { trickUrl } from '../trickart.ts';
 
-
 export class Pockets {
   readonly el = h('div.tb-pockets');
   private readonly dust = h('b');

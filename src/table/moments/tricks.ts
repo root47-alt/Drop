@@ -15,7 +15,7 @@ export async function showTrick(table: CardTable, event: TrickEvent, run: Run): 
   const from = hud.pockets.placeOf(event.trick);
   const to = targetOf(table, event);
   hud.pockets.show(run);
-  sounds.trick();
+  sounds.trick(event.trick);
   await hud.floats.carry(trickUrl(event.trick), from, to, 1.25, 420);
   await EFFECTS[event.trick]?.(table, event, run);
   await g.wait(160);
@@ -40,9 +40,8 @@ const EFFECTS: Partial<Record<TrickId, Effect>> = {
     await g.wait(420);
   },
 
-  async photo({ g, mood, sounds }) {
+  async photo({ g, mood }) {
     mood.smileForAPhoto();
-    sounds.camera();
     flash(g, [1, 1, 1], 0.75, 420);
     await g.wait(300);
   },
@@ -53,9 +52,8 @@ const EFFECTS: Partial<Record<TrickId, Effect>> = {
     await g.wait(300);
   },
 
-  async sugar({ g, mood, sounds }, { part }) {
+  async sugar({ g, mood }, { part }) {
     mood.light([part!]);
-    sounds.sip();
     await g.wait(300);
   },
 
@@ -68,14 +66,12 @@ const EFFECTS: Partial<Record<TrickId, Effect>> = {
     }
   },
 
-  async coffee({ g, hud, sounds }, _event, run) {
+  async coffee({ g, hud }, _event, run) {
     hud.night.show(run);
-    sounds.sip();
     await g.wait(300);
   },
 
-  async alarm({ g, partners, sounds }) {
-    sounds.alarm();
+  async alarm({ g, partners }) {
     g.world.shake(0.5);
     partners.jump();
     await g.wait(420);

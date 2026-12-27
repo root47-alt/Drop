@@ -23,7 +23,8 @@ function playEverything(sounds: TableSounds): void {
   sounds.turnCard();
   sounds.pair();
   for (let nth = 0; nth < 25; nth++) sounds.lamp(nth % 8);
-  for (let nth = 0; nth < 9; nth++) sounds.caught();
+  sounds.sureLie();
+  for (let inARow = 1; inARow <= 9; inARow++) sounds.caught(inARow);
   sounds.freshSlips();
   sounds.bow();
   sounds.stickerWorks();
@@ -34,6 +35,7 @@ function playEverything(sounds: TableSounds): void {
   sounds.sheTakesLamps();
   sounds.gift();
   sounds.blackout();
+  sounds.laugh();
   sounds.freeBlackout();
   sounds.umbrella();
   sounds.word(true);
@@ -43,6 +45,8 @@ function playEverything(sounds: TableSounds): void {
   sounds.switchDown();
   sounds.jackpot();
   for (const after of [0.1, 0.4, 0.7, 0.9, 2, 5, 50]) sounds.intoHerHead(0, after);
+  for (let nth = 0; nth < 12; nth++) sounds.passMark(nth);
+  sounds.stillSober();
   sounds.flop();
   sounds.dust();
   for (const trick of TRICK_IDS) sounds.trick(trick);
@@ -103,12 +107,9 @@ describe('the sounds of the table', () => {
 });
 
 describe('a caught lie', () => {
-  it('is higher than the one before, and starts again with the next card', () => {
+  it('is higher than the one before, and starts again when the row is broken', () => {
     const { sounds, effects } = listen();
-    sounds.takeCard();
-    for (let nth = 0; nth < 3; nth++) sounds.caught();
-    sounds.takeCard();
-    sounds.caught();
+    for (const inARow of [1, 2, 3, 1]) sounds.caught(inARow);
     expect(only('ha', effects).map(({ take }) => take)).toEqual([0, 1, 2, 0]);
   });
 });

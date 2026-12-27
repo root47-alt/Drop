@@ -3,7 +3,7 @@
  * This says no more than a look at both papers does. It never calculates what would be best.
  */
 import { lampKind, type LampId } from '../../rules/lamps.ts';
-import { PART_OF_COLOUR, type Colour, type Part } from '../../rules/model.ts';
+import { PARTS_OF_COLOUR, type Colour, type Part } from '../../rules/model.ts';
 
 /** These lamps wait for the lies of one part. A coloured lamp gives this part one more. */
 const WAITS_FOR: Partial<Record<LampId, Part>> = {
@@ -24,10 +24,7 @@ const FRIENDS: readonly (readonly [LampId, LampId])[] = [
 ];
 
 /** The parts of her that get one more lie from this lamp. */
-export function partsOf(id: LampId): readonly Part[] {
-  const part = PART_OF_COLOUR[lampKind(id).colour];
-  return part ? [part] : [];
-}
+export const partsOf = (id: LampId): readonly Part[] => PARTS_OF_COLOUR[lampKind(id).colour];
 
 /** The coloured lamp makes a part of her lie more often, and the other one lives on that. */
 function feeds(coloured: LampId, other: LampId): boolean {

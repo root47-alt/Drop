@@ -12,7 +12,7 @@ function hurriedCard(sounds: TableSounds, { lies, lamps }: { lies: number; lamps
   sounds.takeCard();
   sounds.turnCard();
   sounds.pair();
-  for (let nth = 0; nth < lies; nth++) sounds.caught();
+  for (let inARow = 1; inARow <= lies; inARow++) sounds.caught(inARow);
   for (let nth = 0; nth < lamps; nth++) sounds.lamp(nth % 8);
 }
 

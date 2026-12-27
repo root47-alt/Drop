@@ -43,8 +43,6 @@ export class TableSounds extends CounterSounds {
   private readonly chain = new Chain();
   /** Pairs of this round. Every further one sounds a little higher, and so do its lamps. */
   private pairs = 0;
-  /** Lies caught with this card. */
-  private lies = 0;
   /** Lamps that have flared in one go, and the step of the ladder on which the first one stood. */
   private lamps = 0;
   private firstStep = 0;
@@ -93,7 +91,6 @@ export class TableSounds extends CounterSounds {
   }
 
   takeCard(): void {
-    this.lies = 0;
     this.climbFrom(this.pairs);
     this.answer('pull', 60, { vol: 0.8 });
   }
@@ -119,12 +116,17 @@ export class TableSounds extends CounterSounds {
     this.next('tag', 60, { vol: 0.8 }, PATIENCE.tag);
   }
 
-  /** Every further lie of the same card is a step higher. */
-  caught(): void {
+  /** This part can only lie. Whoever listens knows it before looking. */
+  sureLie(): void {
+    this.next('stamp', 60, { vol: 0.5, rate: 1.12 }, PATIENCE.tag);
+  }
+
+  /** A lie is caught. Every further one in a row is a step higher. */
+  caught(inARow: number): void {
+    const step = Math.min(inARow, STEPS_OF_HA) - 1;
     const wait = this.chain.take(90);
-    this.snd.sfx('whip', { vol: 0.75, rate: 1 + 0.07 * this.lies, delay: wait });
-    this.snd.sfx('ha', { vol: 0.8, take: Math.min(this.lies, STEPS_OF_HA - 1), vary: 0, delay: wait + 75 });
-    this.lies++;
+    this.snd.sfx('whip', { vol: 0.75, rate: 1 + 0.07 * step, delay: wait });
+    this.snd.sfx('ha', { vol: 0.8, take: step, vary: 0, delay: wait + 75 });
   }
 
   freshSlips(): void {
@@ -192,6 +194,11 @@ export class TableSounds extends CounterSounds {
     this.snd.hum('proud', { vol: 0.6, delay: 300 });
   }
 
+  /** Her lips get a picture of their own. */
+  laugh(): void {
+    this.snd.hum('giggle', { vol: 0.8 });
+  }
+
   freeBlackout(): void {
     this.next('puff', 150, { vol: 0.9 });
   }
@@ -232,6 +239,18 @@ export class TableSounds extends CounterSounds {
     if (overload)
       this.snd.sfx('over', { take: overload - 1, rate, vary: 0.01, vol: 0.8, delay: wait + 450 / rate });
     else if (after < 1) this.snd.hum('giggle', { vol: 0.45, delay: wait + 900 / rate });
+  }
+
+  /** The light in her head passes what she can take, and then many times as much. Every one of these marks is a note higher. */
+  passMark(nth: number): void {
+    const { take, rate, strength } = lampNote(this.music.piece, nth, 0);
+    this.snd.sfx('lamp', { take, rate, vary: 0, vol: 0.5 + 0.4 * strength });
+    if (nth === 0) this.snd.sfx('reward', { vol: 0.5 });
+  }
+
+  /** She shakes her head, and all that light was for nothing. */
+  stillSober(): void {
+    this.next('run_down', 300, { vol: 0.7 });
   }
 
   /** What still shimmers is swallowed by the fall. */
