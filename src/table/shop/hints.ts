@@ -3,7 +3,7 @@ import { h } from '../../engine/dom.ts';
 import { lampKind, type LampId } from '../../rules/lamps.ts';
 import type { Counter } from './counter.ts';
 import { LampView } from './lampview.ts';
-import { friendsOf } from './matches.ts';
+import { friendsOf, lampsOf } from './matches.ts';
 
 export class Hints {
   readonly el = h('div.sp-hints');
@@ -38,7 +38,7 @@ export class Hints {
     const ghost = new LampView(pictures, id);
     ghost.hang(...mine.hookOf(socket), mine.size);
     this.el.append(ghost.el);
-    const friends = friendsOf(id, run.sockets.map((lamp) => lamp?.id ?? null), socket); // prettier-ignore
+    const friends = friendsOf(id, lampsOf(run), socket);
     mine.highlight(friends);
     for (const friend of friends) table.hud.chalk.draw([x, y + 40], table.strand.at(friend));
   }

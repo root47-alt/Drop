@@ -17,6 +17,8 @@ const DRAG = 9;
 const STRING_ENDS = 340;
 /** With keys a lamp in your hand hangs this far below its socket, or above the drawer. */
 const LIFTED = 40;
+/** There it hangs a little to the left, so that you can read what Watt pays. */
+const BESIDE_RECEIPT = 62;
 
 interface Held {
   lamp: Lamp;
@@ -37,10 +39,11 @@ export class Hand {
   private readonly x = new Spring(0, 0, 620, 0.85);
   private readonly y = new Spring(0, 0, 620, 0.85);
   private readonly swing = new Spring(0, 0, 70, 0.22);
+  readonly stopListening: () => void;
 
   constructor(private readonly counter: Counter) {
     const { g, mine } = counter;
-    g.listen({
+    this.stopListening = g.listen({
       move: (p) => this.move(p),
       down: (p) => this.pressAgain(p),
       up: () => this.release(),
@@ -80,7 +83,8 @@ export class Hand {
     mine.read(null);
     mine.lift(lamp);
     flights.el.append(view.el);
-    till.open(sellingPrice(lamp.id));
+    till.open();
+    till.offer(sellingPrice(lamp.id));
     table.sounds.takeLamp();
     this.counter.busy(true);
   }
@@ -150,7 +154,7 @@ export class Hand {
     held.isOverTill = isOver;
     till.warm(isOver);
     if (!isOver) return this.hangBelow(run.sockets.indexOf(held.lamp));
-    this.x.to = DRAWER[0];
+    this.x.to = DRAWER[0] - BESIDE_RECEIPT;
     this.y.to = DRAWER[1] - held.view.drop - 60;
   }
 
@@ -192,8 +196,7 @@ export class Hand {
       this.counter.perform({ do: 'sell', socket }, from);
       return;
     }
-    const home = () => ({ place: mine.hookOf(run.sockets.indexOf(lamp)), size: mine.size });
-    void flights.toSocket(view, from, home).then(() => mine.land(lamp));
+    void flights.toSocket(view, from, () => mine.homeOf(lamp)).then(() => mine.land(lamp));
   }
 
   update(dt: number): void {

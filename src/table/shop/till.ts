@@ -9,6 +9,7 @@ import { paper } from '../../ui/scrawl.ts';
 import type { CounterSounds } from '../countersounds.ts';
 import { drawer } from './drawings.ts';
 import type { Place } from './flights.ts';
+import './till.css';
 
 /** Where dust goes in and comes out, on the stage. */
 export const SLOT: Place = [1652, 700];
@@ -26,7 +27,6 @@ export interface Item {
 export class Till {
   readonly el = h('div.sp-till');
   private readonly picture = h('i.sp-drawer');
-  private readonly offer = h('b.sp-pays');
   private receipt: HTMLElement | null = null;
   /** 0 shut, 1 open. */
   private readonly pull = new Spring(0, 0, 330, 0.62);
@@ -36,18 +36,25 @@ export class Till {
     private readonly g: Game,
     private readonly sounds: CounterSounds,
   ) {
-    this.el.append(this.picture, this.offer);
+    this.el.append(this.picture);
   }
 
-  /** Prints a new receipt. The last one is torn off. `item` stands on top with its price. */
+  /** A few words of Watt. What you have bought or sold stands above them with its price. */
   print(words: string, item?: Item): void {
+    const bought = item && h('div.item', null, h('span', null, item.name), h('b', null, item.price));
+    this.feed(h('div.sp-receipt', null, bought, h('p', null, words)));
+    this.sounds.receipt();
+  }
+
+  /** What Watt would pay for the lamp in your hand. */
+  offer(price: number): void {
+    const words = h('span', null, this.g.tr(SHOP.wattPays));
+    this.feed(h('div.sp-receipt.offer', null, words, h('b', null, String(price)), h('i.sp-jar')));
+  }
+
+  /** Paper comes out of the till, line after line. The last receipt is torn off. */
+  private feed(receipt: HTMLElement): void {
     this.tearOff();
-    const receipt = h(
-      'div.sp-receipt',
-      null,
-      item && h('div.item', null, h('span', null, item.name), h('b', null, item.price)),
-      h('p', null, words),
-    );
     this.receipt = receipt;
     this.el.append(receipt);
     paint(receipt, (w, high) => paper(w, high, { seed: 31, torn: 'b', drop: 7, line: 4, fill: '#fffdf4' }));
@@ -55,7 +62,6 @@ export class Till {
       duration: 420,
       easing: 'steps(7)',
     });
-    this.sounds.receipt();
   }
 
   private tearOff(): void {
@@ -68,19 +74,18 @@ export class Till {
     if (fall) fall.onfinish = () => old!.remove();
   }
 
-  /** Opens the drawer and says what Watt would pay. */
-  open(price: number): void {
+  /** The drawer comes out. */
+  open(): void {
     if (!this.pull.to) this.sounds.drawer(true);
     this.pull.to = 1;
-    this.offer.textContent = this.g.tr(SHOP.wattPays, { n: price });
-    this.el.classList.add('open');
-    this.tearOff();
   }
 
+  /** An offer ends with it. */
   shut(): void {
     if (this.pull.to) this.sounds.drawer(false);
     this.pull.to = 0;
-    this.el.classList.remove('open', 'hot');
+    this.warm(false);
+    if (this.receipt?.classList.contains('offer')) this.tearOff();
   }
 
   /** The lamp hangs right over it. */

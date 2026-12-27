@@ -28,6 +28,10 @@ export const freeOne: Barks = {
       say: t("Give it back, sweetie. It's still RAW.", 'Devuélvela, mi cielo. Todavía está CRUDA.'),
       pose: STRICT,
     },
+    {
+      say: t('That was a sample.~ They come BIGGER.', 'Esa era una muestra.~ Las hay más GRANDES.'),
+      pose: SMUG,
+    },
   ],
   giggly: [
     {
@@ -62,6 +66,11 @@ export const lostSmall: Barks = {
       say: t('Did you drop something? Check under the TABLE.', '¿Se te cayó algo? Busca debajo de la MESA.'),
       pose: { ...BLANK, hands: 'chin' },
     },
+    { say: t('There, there. It was only a LITTLE one.', 'Ya pasó, ya pasó. Era CHIQUITA.'), pose: BEAMING },
+    {
+      say: t('Blow on it, sweetie. Maybe it comes BACK.', 'Sóplale, mi cielo. A lo mejor VUELVE.'),
+      pose: SMUG,
+    },
   ],
 };
 
@@ -86,6 +95,8 @@ export const lostSome: Barks = {
       say: t('Wave, lampy.~ Those were YOUR volts.', 'Despídete, lamparita.~ Eran TUS voltios.'),
       pose: { ...LAUGHING, hands: 'wave' },
     },
+    { say: t("And who's going to tell the LAMPS?", '¿Y quién les va a decir a las LÁMPARAS?'), pose: SMUG },
+    { say: t('This is what happens when nobody LISTENS.~', 'Esto pasa por no hacer CASO.~'), pose: BEAMING },
   ],
 };
 
@@ -112,6 +123,10 @@ export const lostMuch: Barks = {
         'Mami no se está riendo. Es un BOSTEZO muy largo.',
       ),
       pose: { ...LAUGHING, hands: 'hush' },
+    },
+    {
+      say: t('It was so bright, sweetie. And so BRIEF.', 'Era tan brillante, mi cielo. Y tan BREVE.'),
+      pose: BEAMING,
     },
   ],
 };
@@ -151,6 +166,13 @@ export const lostButSaved: Barks = {
       say: t('Hey! That was supposed to be GONE!', '¡Oye! ¡Eso ya no tenía que ESTAR!'),
       pose: HURT,
     },
+    {
+      say: t(
+        'Half of it is gone. The other half found ME.',
+        'La mitad se perdió. La otra mitad me ENCONTRÓ.',
+      ),
+      pose: STARTLED,
+    },
   ],
 };
 
@@ -167,6 +189,10 @@ export const umbrella: Barks = {
     {
       say: t("It isn't even RAINING, sweetie.", 'Ni siquiera está LLOVIENDO, mi cielo.'),
       pose: HURT,
+    },
+    {
+      say: t("Careful with that! You'll poke a LAMP.", '¡Cuidado con eso! Vas a picar una LÁMPARA.'),
+      pose: STRICT,
     },
   ],
 };

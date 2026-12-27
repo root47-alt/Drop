@@ -1,0 +1,45 @@
+/* Your string: a place to press for every lamp, and what Watt would pay for it. */
+.sp-socket {
+  position: absolute;
+  width: 126px;
+  height: 188px;
+  margin: -14px 0 0 -63px;
+}
+.sp-worth {
+  position: absolute;
+  left: 85px;
+  top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  font: 400 36px/1 var(--num);
+  color: var(--dust);
+  text-shadow:
+    0 0 6px #000,
+    0 3px 0 var(--ink);
+}
+.sp-worth .sp-jar {
+  width: 26px;
+  height: 32px;
+}
+.sp-paper p.sp-order {
+  margin-top: 12px;
+  font-size: 28px;
+  color: #6b4aa0;
+}
+.sp-grown {
+  color: #1d7a4a;
+}
+.sp-sell {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 10px;
+  font: 400 34px/1 var(--num);
+  color: #a8620a;
+}
+.sp-sell .sp-jar {
+  width: 32px;
+  height: 38px;
+}

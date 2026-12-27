@@ -1,0 +1,50 @@
+/* The four lamps on his cable. A lot is a lamp with its price and its paper. */
+.sp-cable {
+  left: 0;
+  top: 0;
+  position: absolute;
+}
+.sp-offer {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.sp-lot {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.sp-lot::before {
+  content: '';
+  position: absolute;
+  left: -142px;
+  top: -6px;
+  width: 284px;
+  height: 220px;
+}
+.sp-lot .sp-flag {
+  left: 34px;
+  top: 22px;
+}
+.sp-lot .sp-tag {
+  left: 34px;
+  top: 116px;
+  transform-origin: 0 -100px;
+  z-index: 2;
+}
+.sp-lot .sp-paper {
+  position: absolute;
+  left: -157px;
+  top: 204px;
+  width: 314px;
+  min-height: 160px;
+  padding: 28px 30px 28px;
+  transform-origin: 50% 0;
+  transition: transform 0.1s;
+}
+.sp-offer.sel {
+  z-index: 3;
+}
+.sp-offer.sel .sp-paper {
+  transform: rotate(-1deg) scale(1.14);
+}

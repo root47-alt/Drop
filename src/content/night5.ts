@@ -30,7 +30,7 @@ export const candle: Barks = {
   // By candle she only ever takes it when you said it was somewhere else.
   sheTook: [
     { write: t('oh. it was this one.', 'ah. sí era esta.'), pose: { eyes: 'calm', ant: 'calm' } },
-    { write: t("you didn't even blink. i've been practicing that all week.", 'ni parpadeaste. llevo toda la semana practicando eso.'), pose: { eyes: 'wide', ant: 'up' } },
+    { write: t("you didn't even blink. i've been practicing that all week.", 'ni parpadeaste. llevo toda la semana practicando eso.'), pose: { eyes: 'wide', stare: true, ant: 'up' } },
     { write: t("right. it's a game. i forgot.", 'cierto. es un juego. se me había olvidado.'), pose: { eyes: 'away', wings: 'fold' } },
   ],
   sheDodged: [
@@ -112,7 +112,10 @@ export const night5: NightScript = {
     { tell: t('The only candle you own came off a birthday cake. It is a 9.', 'La única vela que tienes es de un pastel de cumpleaños. Es un 9.') },
     { ask: [
       { t: t('Lumi.', 'Lumi.'), then: [{ tell: t('You say it no louder than across the table. The bumping stops.', 'Lo dices sin levantar la voz, como si la tuvieras enfrente. Los golpes paran.') }] },
-      { t: t('Hold the candle to the glass', 'Acercar la vela al vidrio'), then: [{ tell: t('You hold a burning 9 up to the glass. Out in the dark, something changes direction.', 'Levantas un 9 prendido frente al vidrio. Afuera, a oscuras, algo cambia de rumbo.') }] },
+      { t: t('Hold the candle to the glass', 'Acercar la vela al vidrio'), then: [
+        { fx: 'candle-up' }, { fx: 'see-window' }, { tell: t('You hold a burning 9 up to the glass. Out in the dark, something changes direction.', 'Levantas un 9 prendido frente al vidrio. Afuera, a oscuras, algo cambia de rumbo.'), meanwhile: [{ at: 0.72 }, { pose: { body: 'gone', eyes: 'wide', look: 'candle', mouth: 'none', ant: 'up' } }] },
+        { fx: 'candle-down' }, { fx: 'far' },
+      ] },
       { t: t('Whistle the tune she hums', 'Silbar lo que ella tararea'), then: [
         { tell: t('You get one note wrong. From somewhere near the drainpipe, somebody corrects you.', 'Te sale mal una nota. Desde algún lugar cerca de la cañería, alguien te corrige.') }, { fx: 'hum' },
       ] },
@@ -170,7 +173,7 @@ export const night5: NightScript = {
       then: [{ tell: t('She hums and counts the cards back into the tin. The 8 has burned down to a 0.', 'Ella tararea y cuenta las cartas mientras las guarda en la lata. El 8 ya se derritió hasta quedar en 0.') }],
       else: [{ tell: t('She hums and counts the cards back into the tin. The 9 has burned down to a 1.', 'Ella tararea y cuenta las cartas mientras las guarda en la lata. El 9 ya se derritió hasta quedar en 1.') }] },
     { fx: 'near' },
-    { tell: t('The green is back in her wings. You had not seen it go.', 'Le regresó el verde a las alas. No habías notado que se le había ido.') },
+    { tell: t('The green is back in her wings. You had not seen it go.', 'Le regresó el verde a las alas. No habías notado que se le había ido.'), meanwhile: [{ fx: 'green' }] },
     { write: t('i can smell the whole street like this. somebody is frying onions.', 'así huelo toda la calle. alguien está friendo cebolla.'), on: 'table', pose: { eyes: 'closed', ant: 'up', wings: 'open' } },
     { write: t('at three in the morning. i respect that.', 'a las tres de la mañana. eso lo respeto.'), on: 'table' },
     { wait: 600 },
@@ -225,11 +228,10 @@ export const night5: NightScript = {
       { say: t("I'm only checking it isn't HOT.", 'Solo reviso que no QUEME.'), pose: { body: 'sit', eyes: 'away', mouth: 'smile', ant: 'up', wings: 'fold', blush: 0.6 } },
       { tell: t('It is not lit. She checks for quite a while.', 'Está apagada. Ella revisa un buen rato.') },
     ], else: [
-      { fx: 'no-candle' },
+      { fx: 'no-candle' }, { pose: { item: 'one', eyes: 'wide', ant: 'up' } },
       { tell: t('The bulbs flicker, once. She has the candle in her hand before you have looked up.', 'Los focos parpadean, una vez. Cuando levantas la vista, ella ya tiene la vela en la mano.') },
-      { say: t("What? I'm just being PREPARED.", '¿Qué? Mujer PREVENIDA vale por DOS.'), pose: { body: 'sit', eyes: 'wide', mouth: 'grin', ant: 'up', wings: 'fold' } },
-      { fx: 'candle-hers' }, { fx: 'candle' },
-      { tell: t('The light stays on. She puts the candle back, a little closer to her side.', 'La luz no se va. Ella vuelve a dejar la vela en la mesa, un poco más cerca de su lado.') },
+      { say: t("What? I'm just being PREPARED.", '¿Qué? Mujer PREVENIDA vale por DOS.'), pose: { body: 'sit', eyes: 'wide', mouth: 'grin', ant: 'up', wings: 'fold', item: 'one' } },
+      { tell: t('The light stays on. She puts the candle back, a little closer to her side.', 'La luz no se va. Ella vuelve a dejar la vela en la mesa, un poco más cerca de su lado.'), meanwhile: [{ at: 0.3 }, { pose: { hands: 'arms', eyes: 'away' } }, { fx: 'candle-hers' }, { fx: 'candle' }] },
     ] },
   ]],
   won: [null, null],
@@ -237,11 +239,11 @@ export const night5: NightScript = {
     { tell: t('She starts a sentence, looks at the table, and does not finish it.', 'Ella empieza una frase, mira la mesa y no la termina.') },
   ]],
   leave: [
-    { fx: 'dawn' }, { fx: 'window-open' },
-    { tell: t('She stops on the sill. The whole street is lit up. Everybody had tried the switch.', 'Se detiene en la ventana. Toda la calle está iluminada. Todo el mundo había probado el interruptor.') },
+    { fx: 'dawn' }, { fx: 'window-open' }, { pose: { body: 'turn', eyes: 'calm', ant: 'up', wings: 'calm' } }, { fx: 'to-window' }, { fx: 'see-window' },
+    { tell: t('She stops on the sill. The whole street is lit up. Everybody had tried the switch.', 'Se detiene en la ventana. Toda la calle está iluminada. Todo el mundo había probado el interruptor.'), meanwhile: [{ at: 0.3 }, { fx: 'city' }] },
     { say: t('Look at them. Two HUNDRED windows. Show-offs.', 'Míralas. DOSCIENTAS ventanas. Presumidas.'), pose: { body: 'turn', eyes: 'away', mouth: 'pout', ant: 'flat' } },
-    { tell: t('Then she turns around and checks that yours is still here.', 'Después se da la vuelta y revisa que la tuya siga aquí.') },
-    { pose: { body: 'sit', eyes: 'happy', mouth: 'smile', ant: 'up' }, ms: 300 }, { fx: 'pat-lamp' },
+    { tell: t('Then she turns around and checks that yours is still here.', 'Después se da la vuelta y revisa que la tuya siga aquí.'), meanwhile: [{ at: 0.3 }, { pose: { body: 'sit', eyes: 'calm', look: 'lamp', mouth: 'smile', ant: 'calm' } }] },
+    { fx: 'far' }, { fx: 'to-table' }, { pose: { body: 'sit', eyes: 'happy', mouth: 'smile', ant: 'up' }, ms: 300 }, { fx: 'pat-lamp' },
     { tell: t('Two pats. This time it really is the lamp.', 'Dos palmaditas. Esta vez sí es la lámpara.') }, // on the nights before it was your head
     { say: t("You'll leave it on tomorrow? The LAMP. I only mean the lamp.", '¿La dejas prendida mañana? La LÁMPARA. Hablo solo de la lámpara.'), pose: { body: 'sit', eyes: 'away', mouth: 'smile', ant: 'up' } },
     { ask: [
@@ -262,8 +264,9 @@ export const night5: NightScript = {
     { tell: t('There is a leaf where the candle was. The candle was not even lit.', 'Donde estaba la vela hay una hoja de árbol. La vela ni siquiera estaba prendida.') },
   ],
   leaveAgain: [
-    { fx: 'dawn' }, { fx: 'window-open' },
-    { tell: t('The whole street is lit up again. This time she does not count the windows.', 'Toda la calle está iluminada otra vez. Esta vez ella no cuenta las ventanas.') },
+    { fx: 'dawn' }, { fx: 'window-open' }, { pose: { body: 'turn', eyes: 'calm', ant: 'up', wings: 'calm' } }, { fx: 'to-window' }, { fx: 'see-window' },
+    { tell: t('The whole street is lit up again. This time she does not count the windows.', 'Toda la calle está iluminada otra vez. Esta vez ella no cuenta las ventanas.'), meanwhile: [{ fx: 'city' }, { at: 0.55 }, { pose: { body: 'sit', eyes: 'calm', look: 'you', mouth: 'smile', ant: 'calm' } }] },
+    { fx: 'far' }, { fx: 'to-table' },
     { say: t('Leave it on tomorrow. The LAMP, I mean. You can be on too.', 'Mañana la dejas prendida. La LÁMPARA, digo. Tú también te puedes quedar.'), pose: { body: 'sit', eyes: 'away', mouth: 'smile', ant: 'up' } },
     { fx: 'pat' }, // last week it was the lamp
     { wait: 700 },

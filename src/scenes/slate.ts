@@ -4,8 +4,9 @@ import { Mesh, apply, mul, place, type Gfx, type Mat, type RGB, type Tex } from 
 import { fold, spaceless, words } from '../engine/words.ts';
 import { getLang, onLang, tr, type T } from '../engine/i18n.ts';
 import { face, thick } from '../ui/loud.ts';
-import type { Spot } from '../content/types.ts';
+import type { Sketch, Spot } from '../content/types.ts';
 import type { Kept } from '../game/run.ts';
+import { Doodle, PATCH } from './doodle.ts';
 import { bill, door, roll } from './sheets.ts';
 import './slate.css';
 
@@ -140,15 +141,17 @@ const place3 = (on: Spot): number => (upright(on) ? 1 : held(on) ? 2 : 0);
 export const quoted = (s: string): string => /["“”«»「『]([^"“”«»「」『』]+)["“”«»」』]/.exec(s)?.[1] ?? '';
 
 type Rule = NonNullable<Kept['lines']>[number];
-interface Slate { on: Spot; /** On the bill and the roll: how many lines are older than this one, whether you write it, and how many of your letters are there already. */ upto?: number; you?: boolean; auto?: number; c: HTMLCanvasElement; tex: Tex; mesh: Mesh; say: () => string; laid: Laid; above: readonly T[]; mirrored: boolean; seed: number; /** Where the text starts on the picture. */ x: number; y: number; shown: number; alpha: number; to: number; /** Where its middle lies on the table, how it is turned, how big it is. */ px: number; py: number; r: number; k: number; /** How far a hand has wiped over it, in its own pixels. */ clean?: number; /** Nobody wipes this. */ stays?: T; /** It comes to light when the hand has gone over it. */ under?: boolean }
+interface Slate { on: Spot; /** On the bill and the roll: how many lines are older than this one, whether you write it, and how many of your letters are there already. */ upto?: number; you?: boolean; auto?: number; c: HTMLCanvasElement; tex: Tex; mesh: Mesh; say: () => string; laid: Laid; above: readonly T[]; mirrored: boolean; seed: number; /** Where the text starts on the picture. */ x: number; y: number; shown: number; alpha: number; to: number; /** Where its middle lies on the table, how it is turned, how big it is. */ px: number; py: number; r: number; k: number; /** How far a hand has wiped over it, in its own pixels. */ clean?: number; /** Nobody wipes this. */ stays?: T; /** It comes to light when the hand has gone over it. */ under?: boolean; /** A drawing instead of words. */ art?: Doodle }
 /** Where an older line goes when a new one needs the middle: beside her arms, left and right. */
 const OLD = [{ px: 1716, py: 176, r: 0.12 }, { px: 226, py: 262, r: -0.11 }, { px: 1694, py: 338, r: -0.06 }, { px: 268, py: 420, r: 0.08 }] as const;
 const NONE: Laid = { list: [], size: 60, w: 0, h: 0 };
+/** Nothing stands on it yet. */
+const empty = (s: Slate): boolean => !s.laid.list.length && !s.art;
 const still = (): string => '';
 
 export class Slates {
   private list: Slate[] = []; private now: Slate | null = null; private line: Typed | null = null; private seed = 3; private breath: HTMLCanvasElement | null = null;
-  /** The end of the last letter on the stage, while she is writing: her finger is there. */ nib: { x: number; y: number } | null = null;
+  /** The end of the last letter on the stage, while she is writing: her finger is there. `up`: just now she looks at you, and not at it. */ nib: { x: number; y: number; up?: boolean } | null = null;
   constructor(private g: Gfx) { onLang(() => { for (const s of this.list) this.again(s); }); }
   /** What stands on the bill, or on the roll, tonight. */ rules: Rule[] = [];
   /** Something to write on lies in the middle of the table. */
@@ -158,22 +161,32 @@ export class Slates {
   get window(): boolean { return this.list.some((s) => s.to > 0 && upright(s.on)); }
 
   /** An empty patch of dust, a clean page, a square of paper. `above`: lines that stand there already. */
-  blank(on: Spot, above: readonly T[] = []): void { if (!this.list.some((s) => s.on === on && s.to === 1 && (grows(on) || !s.laid.list.length))) { this.aside(on); this.list.push(this.make(on, NONE, still, above)); } }
+  blank(on: Spot, above: readonly T[] = []): void { if (!this.list.some((s) => s.on === on && s.to === 1 && (grows(on) || empty(s)))) { this.aside(on); this.list.push(this.make(on, NONE, still, above)); } }
   /** From now on this line is written on something. Call it right after the line was put up. `say` is the text in the language of the moment. */
   write(on: Spot, line: Typed, say: () => string, o: { above?: readonly T[]; mirrored?: boolean; write?: T; v?: Record<string, string | number> } = {}): void {
     this.free(); if (grows(on)) { if (o.write) this.rules.push({ t: o.write, ...(o.v && /\{\w/.test(o.write.en) ? { v: o.v } : {}) }); const a = this.swap(on), s = this.make(on, page(line.text, KIND[on].room(this.seed, false), on), say, [], false, this.rules.length - 1); s.alpha = a; this.list.push(s); this.now = s; this.line = line; line.el.classList.add('slated'); return; }
-    this.seed = (this.seed % 90) + 7; const k = KIND[on], laid = fit(on, line.text, this.seed, !!o.mirrored); let s = this.list.find((x) => x.on === on && x.to === 1 && !x.laid.list.length && x.c.width >= k.size(laid)[0]);
+    this.seed = (this.seed % 90) + 7; const k = KIND[on], laid = fit(on, line.text, this.seed, !!o.mirrored); let s = this.list.find((x) => x.on === on && x.to === 1 && empty(x) && x.c.width >= k.size(laid)[0]);
     if (s) { s.say = say; s.laid = laid; this.start(s); } else { this.aside(on); this.list.push((s = this.make(on, laid, say, o.above ?? [], !!o.mirrored))); } this.now = s; this.line = line; line.el.classList.add('slated'); if (o.mirrored) line.el.classList.add('slowly');
   }
+  /** One small word in the dust, while somebody else is talking. */
+  word(t: T): void { this.aside('table'); const say = (): string => tr(t), s = this.make('table', lay(say(), { wide: 420, high: 130, sizes: [84, 72, 62], seed: 23 }), say); s.auto = 0; this.list.push(s); }
+  /** A drawing in the dust. The lamp goes onto the picture that is there already. */
+  sketch(x: Sketch): void {
+    let s = this.list.find((q) => q.art && q.to === 1); if (!s) { this.aside('table'); const [ground, c] = canvas(PATCH.w, PATCH.h); film(c, PATCH.w, PATCH.h, 17); s = this.make('table', { ...NONE, w: PATCH.w - 230, h: PATCH.h - 84 }, still); Object.assign(s, { px: 960, py: 176, art: new Doodle(ground) }); this.bend(s); this.list.push(s); } s.art!.add(x);
+  }
+  /** The line is over, she has to finish her drawing. */
+  hurry(): void { for (const s of this.list) s.art?.hurry(); }
   /** Something that is there at once, and that nobody wipes away: the word she missed. */
   leave(text: T, wiping = false): void { this.list = this.list.filter((x) => { if (x.stays) this.g.free(x.tex); return !x.stays; }); const say = (): string => quoted(tr(text)), laid = lay(say(), { wide: 420, high: 130, sizes: [118, 100, 86, 74, 62], seed: 41 }); if (!laid.list.length) return; const s = this.make('table', laid, say); Object.assign(s, { px: 1800, py: 214, r: 0.07, k: 0.8, stays: text, ...(wiping ? { under: true, to: 0 } : {}) }); this.bend(s); this.fill(s); this.list.push(s); }
   /** A paper is held up beside her. */ get beside(): boolean { return this.list.some((s) => held(s.on) && s.to === 1); }
+  /** Her inner voice and the printed rules stand at the same place: the paper goes down for them. */
+  lower(): void { for (const s of this.list) if (held(s.on) && s.to) this.away(s.on); }
   up(on: Spot): boolean { return this.list.some((s) => s.on === on && s.to === 1); }
   get left(): T | null { return this.list.find((s) => s.stays)?.stays ?? null; }
   /** The word that nobody wiped away makes room: in the evening it lies at least this far to the right, where the narrator's box does not cover half of it, and in the endings it is gone (null), because other things stand on that side of the table. The next night puts it back. */
   budge(x: number | null): void { for (const s of this.list) if (s.stays) { if (x === null) s.to = 0; else if (s.px < x) { s.px = x; this.bend(s); } } }
   /** What lay in the middle makes room. Dust with words in it goes to the side of the table, an empty patch is used up. */
-  aside(on?: Spot): void { let i = 0; for (const o of [...this.list].reverse()) { if (o.stays || o.clean !== undefined) continue; if (o.on !== 'table') { if (!on || o.on === on || place3(on) === place3(o.on)) o.to = 0; continue; } const p = OLD[i]; if (!p || !o.laid.list.length) { o.to = 0; continue; } i++; if (o.px === p.px && o.py === p.py) continue; Object.assign(o, p, { k: Math.min(0.6, 470 / o.c.width), alpha: 0, to: 0.66 }); this.bend(o); } if (!on || this.now?.to !== 1) this.free(); }
+  aside(on?: Spot): void { let i = 0; for (const o of [...this.list].reverse()) { if (o.stays || o.clean !== undefined) continue; if (o.on !== 'table') { if (!on || o.on === on || place3(on) === place3(o.on)) o.to = 0; continue; } const p = OLD[i]; if (!p || empty(o)) { o.to = 0; continue; } i++; o.art?.finish(); if (o.px === p.px && o.py === p.py) continue; Object.assign(o, p, { k: Math.min(0.6, 470 / o.c.width), alpha: 0, to: 0.66 }); this.bend(o); } if (!on || this.now?.to !== 1) this.free(); }
   /** One kind of thing is taken away. */
   away(on: Spot): void { for (const s of this.list) if (s.on === on && !s.stays) s.to = 0; if (this.now?.on === on) this.free(); }
 
@@ -201,7 +214,7 @@ export class Slates {
   /** The fog is an old drawing: her breath on the window, from the ending in which she says good night there. */
   private mist(s: Slate): void { const put = (b: HTMLCanvasElement): void => { const c = s.c.getContext('2d')!; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-over'; c.globalAlpha = 0.9; const top = Math.min(...s.laid.list.map((l) => l.y), 420) * 1.5 - 150; c.drawImage(b, -0.09 * s.c.width, top, 1.18 * s.c.width, 1.03 * s.c.height - top); c.restore(); this.g.update(s.tex, s.c); }; if (this.breath) put(this.breath); else void Promise.all([import('./ending/bed.ts'), import('./ending/stage.ts'), import('../ui/scrap.ts')]).then(([b, st, sc]) => st.bake(sc.data(b.breath()), b.FGW, b.FGH)).then((b) => { this.breath = b; if (this.list.includes(s)) { const n = s.shown; put(b); s.c.getContext('2d')!.globalCompositeOperation = 'source-over'; s.shown = 0; this.letters(s, n); this.g.update(s.tex, s.c); } }).catch(() => {}); }
   /** The same line in another language: somebody has opened the options. */
-  private again(s: Slate): void { const o = { px: s.px, py: s.py, r: s.r, k: s.k, alpha: s.alpha, to: s.to, stays: s.stays, clean: s.clean }, K = KIND[s.on], text = s.say(), laid = grows(s.on) ? (s.you ? this.mine(this.rules[s.upto!].t!) : text ? page(text, K.room(s.seed, false), s.on) : NONE) : !text ? NONE : s.stays ? lay(text, { wide: 420, high: 130, sizes: [118, 100, 86, 74, 62], seed: 41 }) : fit(s.on, text, s.seed, s.mirrored), n = this.make(s.on, laid, s.say, s.above, s.mirrored, s.upto, s.you); this.g.free(s.tex); Object.assign(s, n, o); this.bend(s); this.fill(s); }
+  private again(s: Slate): void { if (s.art) return; const o = { px: s.px, py: s.py, r: s.r, k: s.k, alpha: s.alpha, to: s.to, stays: s.stays, clean: s.clean }, K = KIND[s.on], text = s.say(), laid = grows(s.on) ? (s.you ? this.mine(this.rules[s.upto!].t!) : text ? page(text, K.room(s.seed, false), s.on) : NONE) : !text ? NONE : s.stays ? lay(text, { wide: 420, high: 130, sizes: [118, 100, 86, 74, 62], seed: 41 }) : fit(s.on, text, s.seed, s.mirrored), n = this.make(s.on, laid, s.say, s.above, s.mirrored, s.upto, s.you); this.g.free(s.tex); Object.assign(s, n, o); this.bend(s); this.fill(s); }
   private fill(s: Slate): void { this.letters(s, s.laid.list.length); this.g.update(s.tex, s.c); }
   private letters(s: Slate, n: number): void { const c = s.c.getContext('2d')!, z = place3(s.on) ? 1.5 : 1, pen = s.you ? yours : KIND[s.on].pen; c.save(); c.scale(z, z); for (; s.shown < n; s.shown++) pen(c, s.laid.list[s.shown], s.x, s.y, s.laid.size); c.restore(); }
   private bend(s: Slate): void { if (place3(s.on)) return; const { width: w, height: h } = s.c; s.mesh.deform((x, y, q) => { [q.x, q.y] = this.at(s, x - w / 2, y - h / 2); }); }
@@ -212,7 +225,7 @@ export class Slates {
 
   /** A hand wipes over the table, from one place on it to another. True when there was something. */
   rub(from: number, to: number, wide = 250): boolean {
-    let any = false; for (const s of this.list) { if (s.under && Math.max(from, to) > s.px - 160) { s.under = false; s.to = 1; } if (s.on !== 'table' || s.stays || !s.to) continue; const w = s.c.width, h = s.c.height, a = (Math.min(from, to) - wide / 2 - s.px) / s.k + w / 2, b = (Math.max(from, to) + wide / 2 - s.px) / s.k + w / 2; if (b < 0 || a > w) continue; any = true; if (this.now === s) this.free(); s.clean = (s.clean ?? 0) + 1; const c = s.c.getContext('2d')!; c.globalCompositeOperation = 'destination-out'; const n = Math.ceil(h / 34); for (let i = 0; i <= n; i++) stroke(c, [[a, i * 34 + 6 * Math.sin(i + a), 30], [b, i * 34 + 6 * Math.sin(i + b), 36]], `rgba(0,0,0,${i % 3 === 1 ? 0.55 : 0.86})`, 3, i + s.clean); c.globalCompositeOperation = 'source-over'; this.g.update(s.tex, s.c); }
+    let any = false; for (const s of this.list) { if (s.under && Math.max(from, to) > s.px - 160) { s.under = false; s.to = 1; } if (s.on !== 'table' || s.stays || !s.to) continue; const w = s.c.width, h = s.c.height, a = (Math.min(from, to) - wide / 2 - s.px) / s.k + w / 2, b = (Math.max(from, to) + wide / 2 - s.px) / s.k + w / 2; if (b < 0 || a > w) continue; any = true; if (s.art) { s.art.finish(); s.art = undefined; } if (this.now === s) this.free(); s.clean = (s.clean ?? 0) + 1; const c = s.c.getContext('2d')!; c.globalCompositeOperation = 'destination-out'; const n = Math.ceil(h / 34); for (let i = 0; i <= n; i++) stroke(c, [[a, i * 34 + 6 * Math.sin(i + a), 30], [b, i * 34 + 6 * Math.sin(i + b), 36]], `rgba(0,0,0,${i % 3 === 1 ? 0.55 : 0.86})`, 3, i + s.clean); c.globalCompositeOperation = 'source-over'; this.g.update(s.tex, s.c); }
     return any;
   }
   /** After the hand has gone, what is left of the wiped ones fades. */
@@ -221,12 +234,17 @@ export class Slates {
   /** `view` is the camera for the table, `room` the one for the window. */
   update(dt: number, view: Mat, room: Mat): void {
     for (const s of this.list) s.alpha = damp(s.alpha, s.to, held(s.on) ? 0.11 : s.to === 1 ? 0.07 : s.clean ? 0.5 : 0.22, dt); this.list = this.list.filter((s) => { if (s.to || s.under || s.alpha > 0.01) return true; this.g.free(s.tex); return false; });
-    for (const s of this.list) if (s.auto !== undefined && s.shown < s.laid.list.length) { s.auto += dt * 26; const n = Math.min(s.laid.list.length, Math.floor(s.auto)); if (n > s.shown) { this.letters(s, n); this.g.update(s.tex, s.c); } }
-    const s = this.now, l = this.line; if (s && l && l.on && l.text !== s.say()) this.free(); if (!this.now || !s || !l || !l.on) { this.nib = null; return; } const n = l.typing ? l.el.querySelectorAll('.c.in').length : s.laid.list.length;
+    for (const s of this.list) if (s.auto !== undefined && s.shown < s.laid.list.length) { s.auto += dt * (s.on === 'table' ? 5 : 26); const n = Math.min(s.laid.list.length, Math.floor(s.auto)); if (n > s.shown) { this.letters(s, n); this.g.update(s.tex, s.c); } }
+    for (const s of this.list) if (s.art?.step(dt)) { s.art.paint(s.c.getContext('2d')!); this.g.update(s.tex, s.c); }
+    const s = this.now, l = this.line; if (s && l && l.on && l.text !== s.say()) this.free(); if (!this.now || !s || !l || !l.on) { this.nib = this.alone(view); return; } const n = l.typing ? l.el.querySelectorAll('.c.in').length : s.laid.list.length;
     if (n > s.shown) { this.letters(s, Math.min(n, s.laid.list.length)); this.g.update(s.tex, s.c); } if (s.mirrored && !l.typing) l.el.classList.add('read');
     const e = s.laid.list[Math.max(0, s.shown - 1)], up = upright(s.on), hang = held(s.on), spot = (x: number, y: number): P2 => (hang ? apply(this.stands(s, this.near), x * 1.5, y * 1.5) : up ? apply(room, s.mirrored ? PANES.w - x : x, y) : apply(view, ...this.at(s, x - s.c.width / 2, y - s.c.height / 2))) as P2; if (!e) return;
     if (!s.mirrored) { const [x, y] = spot(s.x + e.x + s.laid.size * 0.72, s.y + e.y - s.laid.size * 0.5); l.el.style.setProperty('--mx', `${Math.round(x - l.el.offsetLeft)}px`); l.el.style.setProperty('--my', `${Math.round(y - l.el.offsetTop)}px`); }
     if (l.typing && !up && !hang) { const j = 0.5 + 0.5 * Math.sin(performance.now() / 38), [nx, ny] = spot(s.x + e.x + s.laid.size * (0.18 + 0.2 * j), s.y + e.y - s.laid.size * (0.1 + 0.3 * (1 - j))); this.nib = { x: nx, y: ny }; } else this.nib = null;
+  }
+  /** Her finger, when it writes or draws and no line of hers is up. */
+  private alone(view: Mat): Slates['nib'] {
+    for (const s of this.list) { if (s.to !== 1 || s.on !== 'table') continue; const on = (x: number, y: number): P2 => apply(view, ...this.at(s, x - s.c.width / 2, y - s.c.height / 2)) as P2, q = s.art?.tip; if (q) { const [x, y] = on(q.x, q.y); return { x, y, up: q.up }; } if (s.auto !== undefined && s.shown < s.laid.list.length) { const e = s.laid.list[Math.max(0, s.shown - 1)], j = 0.5 + 0.5 * Math.sin(performance.now() / 60), [x, y] = on(s.x + e.x + s.laid.size * 0.3, s.y + e.y - s.laid.size * (0.1 + 0.3 * j)); return { x, y }; } } return null;
   }
   /** Everything that lies flat on the table. `view` is the camera for the table, `tint` its light. */
   table(view: Mat, tint: RGB, alpha: number, lit: number): void {

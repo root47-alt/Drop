@@ -4,7 +4,7 @@
  */
 import { t } from '../t.ts';
 import type { Barks } from '../barks.ts';
-import { AMAZED, BLANK, CONTENT, FAR_AWAY, HURT, LAUGHING, SHY, SOFT, STARTLED, STRICT } from './faces.ts';
+import { LAUGHING, STRICT, HURT, SHY, STARTLED, BLANK, SOFT, AMAZED, CONTENT } from './faces.ts';
 
 export const mouth: Barks = {
   cool: [
@@ -27,6 +27,18 @@ export const mouth: Barks = {
     {
       say: t('My mouth started WITHOUT me.', 'Mi boca empezó SIN mí.'),
       pose: SHY,
+    },
+    { say: t("That wasn't me. That was the LIPSTICK.", 'No fui yo. Fue el LABIAL.'), pose: SHY },
+    {
+      say: t(
+        'My mouth is sorry. The rest of me is FURIOUS.',
+        'Mi boca lo siente. El resto de mí está FURIOSO.',
+      ),
+      pose: STRICT,
+    },
+    {
+      say: t('That was a test. You PASSED. Stop smiling.', 'Era una prueba. PASASTE. No te rías.'),
+      pose: HURT,
     },
   ],
   giggly: [
@@ -79,6 +91,11 @@ export const eyes: Barks = {
       say: t('That was a wink. With BOTH.', 'Fue un guiño. Con los DOS.'),
       pose: SHY,
     },
+    {
+      say: t("They're on strike. Since your LAMP came in.", 'Están en huelga. Desde que llegó tu LÁMPARA.'),
+      pose: BLANK,
+    },
+    { say: t('I told you not to look me in the EYES.', 'Te dije que no me miraras a los OJOS.'), pose: SHY },
   ],
   giggly: [
     {
@@ -136,6 +153,14 @@ export const antennae: Barks = {
       say: t('Does nobody up there LISTEN to me?', '¿Allá arriba nadie me hace CASO?'),
       pose: STRICT,
     },
+    {
+      say: t(
+        'I comb them every morning. And this is the THANKS.',
+        'Las peino cada mañana. Y así me lo AGRADECEN.',
+      ),
+      pose: HURT,
+    },
+    { say: t("That's not pointing. That's STATIC.", 'Eso no es señalar. Es ESTÁTICA.'), pose: BLANK },
   ],
   giggly: [
     {
@@ -187,6 +212,8 @@ export const wings: Barks = {
       ),
       pose: STARTLED,
     },
+    { say: t('I should have kept the RECEIPT.', 'Debí guardar el RECIBO.'), pose: HURT },
+    { say: t("Wings! You're GROUNDED!", '¡Alas! ¡Hoy se quedan sin VOLAR!'), pose: STRICT },
   ],
   giggly: [
     {
@@ -209,64 +236,6 @@ export const wings: Barks = {
     {
       write: t("i bought them a coat once. it didn't work out.", 'una vez les compré un abrigo. no resultó.'),
       pose: SOFT,
-    },
-  ],
-};
-
-/** Two lies about one card. */
-export const twoAtOnce: Barks = {
-  cool: [
-    {
-      say: t("At once? I'm surrounded by MYSELF.", '¿A la vez? Estoy rodeada de MÍ.'),
-      pose: STARTLED,
-    },
-    {
-      say: t('One lie is an accident. Two are a CHOIR.', 'Una mentira es un accidente. Dos son un CORO.'),
-      pose: HURT,
-    },
-    {
-      say: t('I told them. One at a TIME.', 'Se los dije. De una en UNA.'),
-      pose: STRICT,
-    },
-  ],
-  giggly: [
-    {
-      say: t('Who else knew about this? All of ME?', '¿Quién más sabía de esto? ¿Toda YO?'),
-      pose: LAUGHING,
-    },
-  ],
-  dizzy: [
-    {
-      write: t("that was half of me. you're getting good.", 'esa era la mitad de mí. vas aprendiendo.'),
-      pose: SOFT,
-    },
-  ],
-};
-
-/** All four parts of her in one round. */
-export const allFour: Barks = {
-  always: [
-    {
-      say: t("That's all of me. There's nobody LEFT to lie.", 'Esa soy toda yo. Ya no queda QUIEN mienta.'),
-      pose: STARTLED,
-    },
-    {
-      say: t("Only the CHAIR hasn't lied to you yet.", 'Solo falta que te mienta la SILLA.'),
-      pose: HURT,
-    },
-    {
-      say: t(
-        'Mouth, eyes, antennae, wings. Want my KEYS too?',
-        'Boca, ojos, antenas, alas. ¿Quieres también mis LLAVES?',
-      ),
-      pose: SHY,
-    },
-    {
-      write: t(
-        'that was all of me. nobody ever found all of me.',
-        'esa era toda yo. nadie me había encontrado completa.',
-      ),
-      pose: FAR_AWAY,
     },
   ],
 };

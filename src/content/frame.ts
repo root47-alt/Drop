@@ -70,7 +70,7 @@ export const RESULT = {
   bill: t('Electricity bill', 'Recibo de luz'),
   night: t('Night {n}', 'Noche {n}'),
   mostWatts: t('the most you gave her at once', 'lo más que le diste de una vez'),
-  liesCaught: t('Lies you caught', 'Mentiras que descubriste'),
+  liesCaught: t('Lies you caught', 'Mentiras que pescaste'),
   fooledYou: t('Fooled you most', 'Lo que más te engañó'),
   nobodyFooled: t('Nothing about her fooled you.', 'Nada de ella te engañó.'),
   lost: t('Lights out', 'Se fue la luz'),

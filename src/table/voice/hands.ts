@@ -29,6 +29,7 @@ export class Hands {
     this.step++;
     switch (event.type) {
       case 'night':
+        this.table.g.world.lumi.hands = 'arms';
         this.makeAFace(HELLO);
         return;
       case 'to her head':

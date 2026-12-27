@@ -62,7 +62,7 @@ export const HOUSE_RULES = {
       'One more part points at every card. She can take a quarter more.',
       'En cada carta señala una parte más. Ella aguanta un cuarto más.',
     ),
-    advice: t('More lies to catch, fewer quiet cards.', 'Más mentiras que descubrir, menos cartas calladas.'),
+    advice: t('More lies to catch, fewer quiet cards.', 'Más mentiras que pescar, menos cartas calladas.'),
     from: 2,
     limit: 1.25,
   },

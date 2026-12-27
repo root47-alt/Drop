@@ -3,7 +3,7 @@ import { TABLE } from '../../content/table.ts';
 import type { Event } from '../../rules/model.ts';
 import type { CardTable } from '../cardtable.ts';
 import { flash } from '../flash.ts';
-import { MARKS } from '../hud/headgauge.ts';
+import { fillingTime, MARKS } from '../hud/headgauge.ts';
 
 type ToHerHead = Extract<Event, { type: 'to her head' }>;
 type Jackpot = Extract<Event, { type: 'jackpot' }>;
@@ -30,9 +30,11 @@ export async function celebrateJackpot(table: CardTable, { meter }: Jackpot): Pr
 export async function sendToHerHead(table: CardTable, event: ToHerHead): Promise<void> {
   const { g, strand, hud, mood, sounds } = table;
   const { before, after, limit } = event;
+  const onTheCable = strand.send() * 0.6;
+  const inTheTube = fillingTime(before / limit, after / limit);
   mood.brace();
-  sounds.intoHerHead(before / limit, after / limit);
-  await g.wait(strand.send() * 0.6);
+  sounds.intoHerHead(before / limit, after / limit, g.dir.hurried ? 0 : onTheCable + inTheTube);
+  await g.wait(onTheCable);
   hud.meter.drain();
   if (after === before) hud.floats.pop(g.tr(TABLE.notBetter), [960, 200], 'small', 1300);
   await hud.head.fill(before, after, limit, (times) => passed(table, times));
@@ -48,7 +50,7 @@ function passed(table: CardTable, times: number): void {
   const strength = Math.min(1.2, 0.4 + 0.2 * nth);
   strand.flareAll();
   g.world.shake(strength);
-  sounds.passMark(nth);
+  sounds.passMark(times);
   if (times === 1) return;
   flash(g, [...WARM], strength * 0.5, 260);
   hud.floats.pop(`x${times}`, [1240, 150], 'big', 700);

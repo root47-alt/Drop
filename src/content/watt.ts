@@ -1,11 +1,15 @@
 /** Watt says very little, and every line sounds like a price. He never speaks: his till prints it. */
 import type { T } from '../engine/i18n.ts';
+import type { LampId } from '../rules/lamps.ts';
 import type { StickerId } from '../rules/stickers.ts';
 import type { TrickId } from '../rules/tricks.ts';
 import { t } from './t.ts';
 
-/** On the receipt when you buy this lamp, by its id. The five plain bulbs are never for sale. */
-export const LAMP_LINES: Readonly<Record<string, T | undefined>> = {
+/** The five plain bulbs hang on your string from the start. Nobody has to sell them. */
+export type LampForSale = Exclude<LampId, 'warm' | 'red' | 'rose' | 'mint' | 'violet'>;
+
+/** On the receipt when you buy this lamp. */
+export const LAMP_LINES: Record<LampForSale, T> = {
   eye: t('It watches the till. Somebody has to.', 'Vigila la caja. Alguien tiene que hacerlo.'),
   radio: t('One station. Rain.', 'Una sola estación. Lluvia.'),
   moth: t("The moth came with it. I don't ask.", 'La polilla venía adentro. Yo no pregunto.'),
@@ -74,14 +78,6 @@ export const LAMP_LINES: Readonly<Record<string, T | undefined>> = {
   rainbow: t('All the colors, one price. I must be tired.', 'Todos los colores, un precio. Ando cansado.'),
 };
 
-/** For a lamp that has no line of its own yet. */
-export const ANY_LAMP_LINES = [
-  t('It works. I tried it once.', 'Funciona. La probé una vez.'),
-  t('I had two of them. Now I have none.', 'Tenía dos. Ahora no tengo ninguna.'),
-  t('A good choice. I say that at every price.', 'Buena elección. Se lo digo a cualquier precio.'),
-  t('Do not thank me. Thank the last owner.', 'No me des las gracias a mí. Dáselas al dueño anterior.'),
-];
-
 export const TRICK_LINES: Record<TrickId, T> = {
   flashlight: t("It shows what's there. I promise nothing else.", 'Muestra lo que hay. Más no prometo.'),
   photo: t('Smiling costs extra.', 'La sonrisa va aparte.'),
@@ -119,6 +115,16 @@ export const SELLING_LINES = [
   t('I have paid more for worse.', 'He pagado más por peores.'),
   t('Still warm. That is not worth more.', 'Todavía está caliente. No por eso vale más.'),
 ];
+/** You bought it this evening. */
+export const QUICK_RETURN_LINE = t(
+  'That was quick. Now it counts as used.',
+  'Qué rápido. Ahora ya cuenta como usada.',
+);
+/** Nothing hangs on your string any more. */
+export const LAST_LAMP_LINE = t(
+  'That was your last one. By the way, I sell lamps.',
+  'Era la última que tenías. Por cierto, vendo lámparas.',
+);
 
 /** You want to see others. */
 export const OTHERS_LINES = [
@@ -129,13 +135,27 @@ export const OTHERS_LINES = [
   t('Same shelf. Other side.', 'La misma repisa. Del otro lado.'),
   t('The bell is not for sale. People ask.', 'La campana no se vende. La gente pregunta.'),
 ];
+/** The fourth time in one evening. Every time costs one more. */
+export const BELL_LINE = t(
+  'Four times tonight. The bell wants a raise.',
+  'Cuatro veces hoy. La campana pide un aumento.',
+);
+
+/** You take the other one of her two notes for tomorrow. */
+export const NOTE_LINES = [
+  t('The other one. There goes my bet.', 'La otra. Ahí va mi apuesta.'),
+  t('Her idea. My counter. Your problem.', 'Su idea. Mi mostrador. Tu problema.'),
+  t('You may still change your mind. She does.', 'Todavía puedes cambiar de idea. Ella cambia mucho.'),
+  t('I read both. I would stay in bed.', 'Leí las dos. Yo me quedaría en la cama.'),
+  t('Good choice. I say that about both.', 'Buena elección. Lo digo de las dos.'),
+];
 
 /** The very first evening. */
 export const FIRST_LINE = t('Evening. I sell light. I take dust.', 'Buenas. Vendo luz. Cobro en polvo.');
 /** She was not dizzy enough, and one of your lamps went home with her. */
 export const SOBER_LINE = t(
-  'Not dizzy at all? The lamps are fine. It must be her.',
-  '¿Ni un mareo? Las lámparas están bien. Es ella.',
+  'Still awake? The lamps are fine. It must be her.',
+  '¿Sigue despierta? Las lámparas están bien. Es ella.',
 );
 export const LAST_EVENING_LINE = t(
   'Tomorrow is the last one. Same prices.',

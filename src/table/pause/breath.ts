@@ -90,6 +90,7 @@ export class HeldBreath {
       rows: rowsOf(text),
       side: 'right',
       mouth: HER_LIPS,
+      end: Infinity, // no other paper is in the way
       seed: w % 23,
     } as const;
     paint.style.backgroundImage = brushed(speech);

@@ -35,10 +35,11 @@ const OWN_HAND: readonly Kind[] = ['write', 'note'];
 const GAME: readonly Kind[] = ['paper', 'tell', 'name', 'rule'];
 
 const FORBIDDEN_EN =
-  /\b(lonely|loneliness|dying|dies|die|dead|killed?|kills|sexy|sober|drunk|drinks?|drank|uwu|senpai|baby|darling|naughty|somehow|testament)\b/i;
+  /\b(lonely|loneliness|dying|dies|die|dead|killed?|kills|sexy|drunk|sober|drinks?|drank|uwu|senpai|baby|darling|naughty|somehow|testament)\b/i;
 const FORBIDDEN_ES =
   /\b(vosotros|vuestr[oa]s?|os vais|muert[oa]s?|morir|matar|borrach[oa]s?|sobri[oa]s?|sexy|te amo|bebé|traviesa|traviesita|coger)\b/i;
-const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
+/** The game paints ✗ and ✓ itself (src/table/lessons/marks.ts). */
+const EMOJI = /(?![✗✓])[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 /** Short words that are written with capitals anyway. */
 const NOT_LOUD = ['OK', 'ID', 'LED', 'AM', 'TV', 'LEDS', 'W', 'V', 'A'];
 

@@ -1,6 +1,5 @@
 /** Watt's shop behind the counter: the painted room, his neon sign, and the light of everything that hangs there. Your string hangs in front of it. */
 import { texture } from '../../art/load.ts';
-import type { CardArt } from '../../art/cards.ts';
 import { SHOP } from '../../content/shop.ts';
 import { place, type Gfx, type Mat, type RGB, type Tex } from '../../engine/gfx.ts';
 import type { Game } from '../../game.ts';
@@ -20,16 +19,16 @@ export interface Shining {
 /** Where the light of the lamps meets the counter. */
 const COUNTER_TOP = 876;
 
-/** The painting and the sign are the same every evening, so they are made only once. */
-interface Scenes {
-  painting: Tex;
-  sign: NeonSign;
-}
-let scenes: Promise<Scenes> | null = null;
+/** The same every evening, so it is loaded only once. */
+let painting: Promise<Tex> | null = null;
+/** His name is not written the same in every language. */
+const signs = new Map<string, NeonSign>();
 
-async function paintScenes(gfx: Gfx, name: string, mayFlicker: boolean): Promise<Scenes> {
+async function signFor(gfx: Gfx, name: string): Promise<NeonSign> {
   await document.fonts.load(SIGN_FONT, name);
-  return { painting: await texture(gfx, 'table/shop.webp'), sign: new NeonSign(gfx, name, mayFlicker) };
+  const sign = signs.get(name) ?? new NeonSign(gfx, name);
+  signs.set(name, sign);
+  return sign;
 }
 
 export class ShopRoom implements Lights {
@@ -39,16 +38,15 @@ export class ShopRoom implements Lights {
   lamps: readonly Shining[] = [];
 
   private constructor(
-    private readonly gfx: Gfx,
-    private readonly art: CardArt,
+    private readonly g: Game,
     private readonly strand: Strand,
-    private readonly scenes: Scenes,
+    private readonly painting: Tex,
+    private readonly sign: NeonSign,
   ) {}
 
   static async open(g: Game, strand: Strand): Promise<ShopRoom> {
-    const { gfx, world, data } = g;
-    scenes ??= paintScenes(gfx, g.tr(SHOP.sign), data.settings.flash);
-    return new ShopRoom(gfx, world.art, strand, await scenes);
+    painting ??= texture(g.gfx, 'table/shop.webp');
+    return new ShopRoom(g, strand, await painting, await signFor(g.gfx, g.tr(SHOP.sign)));
   }
 
   get light(): number {
@@ -57,14 +55,14 @@ export class ShopRoom implements Lights {
 
   update(dt: number): void {
     this.strand.update(dt);
-    this.scenes.sign.update(dt);
+    this.sign.update(dt, this.g.data.settings.flash);
   }
 
   draw(view: Mat): void {
-    const { gfx, there } = this;
-    gfx.sprite(this.scenes.painting, place(0, 0), { alpha: there });
+    const { g, there } = this;
+    g.gfx.sprite(this.painting, place(0, 0), { alpha: there });
     for (const lamp of this.lamps) this.shine(lamp);
-    this.scenes.sign.draw(there);
+    this.sign.draw(there);
     this.strand.draw(view);
   }
 
@@ -77,9 +75,10 @@ export class ShopRoom implements Lights {
   }
 
   private spot(x: number, y: number, wide: number, high: number, tint: RGB, alpha: number): void {
-    const { glow } = this.art;
+    const { gfx, world } = this.g;
+    const { glow } = world.art;
     const at = place(x, y, 0, wide / glow.w, high / glow.h, glow.w / 2, glow.h / 2);
-    this.gfx.sprite(glow, at, { tint, alpha, blend: 'add' });
+    gfx.sprite(glow, at, { tint, alpha, blend: 'add' });
   }
 }
 
