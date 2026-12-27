@@ -3,7 +3,7 @@
  * Nothing ever waits for her: a line stands beside her head while the game goes on.
  */
 import type { Bark, Pose } from '../content/types.ts';
-import { nightText } from '../content/nights.ts';
+import { nightText, type NightText } from '../content/nights.ts';
 import type { T } from '../engine/i18n.ts';
 import { TILDE } from '../engine/words.ts';
 import type { Event, Run } from '../rules/model.ts';
@@ -83,15 +83,15 @@ export class Voice {
   }
 
   /** A night begins. How her day was, and whether it is the same night once more, because she has stayed awake. */
-  startNight(run: Run): { again: boolean; story: T } {
+  startNight(run: Run): { again: boolean; story: T; sound?: NightText['sound'] } {
     const { again } = this;
     this.again = false;
     this.nudges = NUDGES;
     this.hands.welcome(this.hasAnEntrance);
-    const { training, arrival } = nightText({ ...run, again });
+    const { training, arrival, sound } = nightText({ ...run, again });
     // Before the very first night there was no paper at Watt's that has told about her training.
     const isBeginning = run.night === 0 && !again;
-    return { again, story: isBeginning ? training : arrival };
+    return isBeginning ? { again, story: training } : { again, story: arrival, sound };
   }
 
   private isAbout(type: Event['type']): boolean {

@@ -1,9 +1,11 @@
 /**
- * The nights: what she has trained with by day, what one can still see of it, and the first thing she says.
+ * The nights: what she has trained with by day, what is left of it, and the first thing she says.
  *
  * `training` stands on Watt's paper for tomorrow, and on the card of the very first night.
- * `arrival` stands on the card at the table: the traces of the training. The narrator, dry. In the week it does not say
- * how or when she comes in: the first time a scene has just shown that (visits.ts), and it is always 3:04.
+ * `arrival` stands on the card at the table: the traces of the training. The narrator, dry. She sits right behind the
+ * card and looks the same every night, so it tells what one hears, smells or finds in the kitchen, never what is new on
+ * her. In the week it does not say how or when she comes in either: the first time a scene has just shown that
+ * (visits.ts), and it is always 3:04.
  * `hello` is her first line of the night, unless there was a scene. She beams, whatever has happened.
  *
  * Every night has several versions. The very first run of a player gets the first one of each.
@@ -16,6 +18,8 @@ import { WEEK } from './nights/week.ts';
 export interface NightText {
   training: T;
   arrival: T;
+  /** If the line on the card is about something that one can hear, one hears it a moment later. */
+  sound?: 'thunder' | 'humming';
   hello: T;
 }
 
@@ -31,7 +35,7 @@ export const ENDLESS: readonly NightText[] = [
   },
   {
     training: t('The sun again. They have an understanding.', 'Otra vez el sol. Ya se entienden.'),
-    arrival: t('She has a tan in the shape of a leaf.', 'Trae un bronceado con forma de hoja.'),
+    arrival: t('She says she has a tan now. On the inside.', 'Dice que ya se bronceó. Por dentro.'),
     hello: t('The sun goes down when it sees MOMMY.~', 'El sol se esconde cuando ve a MAMI.~'),
   },
   {
