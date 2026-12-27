@@ -3,7 +3,7 @@ import { afterRun, beginRun, keepBooks } from '../../src/rules/books.ts';
 import { DEED_IDS, type DeedId } from '../../src/rules/deeds.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
 import { ENDING_IDS } from '../../src/rules/endings.ts';
-import { isClose, nearestDeed, nextPicture, openDeeds } from '../../src/rules/nearly.ts';
+import { deedsToAimAt, isClose, nearestDeed, nextPicture } from '../../src/rules/nearly.ts';
 import { NIGHTS } from '../../src/rules/night.ts';
 import {
   bestLiar,
@@ -245,13 +245,27 @@ describe('the nearest deed', () => {
     expect(nearestDeed({ ...newProfile(), deeds: ['rich'] }, run)?.deed).toBe('blackouts');
   });
 
+  it('is never one for which you would have to lose', () => {
+    const run = tableWith([]);
+    Object.assign(run.stats, { lostRounds: 4, lampsOut: 7, biggestLoss: 2999 });
+    const names = deedsToAimAt(newProfile(), run).map(({ deed }) => deed);
+    for (const bad of ['unlucky', 'kissedOut', 'bigLoss', 'closeCall']) expect(names).not.toContain(bad);
+    expect(names).toHaveLength(DEED_IDS.length - 4);
+  });
+
+  it('is never one that is done but not written down yet', () => {
+    const run = tableWith([]);
+    run.stats.mostDust = 23;
+    const names = deedsToAimAt(newProfile(), run).map(({ deed }) => deed);
+    expect(names).not.toContain('rich');
+  });
+
   it('stands at the top of a list of everything that is still open', () => {
     const run = tableWith([]);
     run.night = 0;
     run.stats.mostDust = 19;
     const profile = { ...newProfile(), deeds: ['win', 'mouth'] as DeedId[] };
-    const list = openDeeds(profile, run);
-    expect(list).toHaveLength(DEED_IDS.length - 2);
+    const list = deedsToAimAt(profile, run);
     expect(list[0]).toEqual({ deed: 'rich', have: 19, need: 20 });
     expect(list.map(({ deed }) => deed)).not.toContain('win');
     expect(list).toContainEqual({ deed: 'confession', have: 0, need: 1 });

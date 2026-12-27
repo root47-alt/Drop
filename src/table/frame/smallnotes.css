@@ -1,7 +1,7 @@
 .fr-scrap {
   position: relative;
   margin-top: 10px;
-  padding: 22px 46px 24px 38px;
+  padding: 26px 46px 26px 38px;
   color: #17101f;
   background: 0 0 / 100% 100% no-repeat;
   rotate: 0.8deg;
@@ -29,8 +29,8 @@
 }
 .fr-scrap p {
   margin-top: 3px;
-  padding-right: 18px; /* for the folded corner */
-  font-size: max(28px, 34px * var(--text));
+  padding-right: 42px; /* for the folded corner */
+  font-size: max(28px, 32px * var(--text));
   line-height: 1.06;
   text-wrap: pretty;
 }
@@ -53,6 +53,13 @@
   background: 0 0 / 100% 100% no-repeat;
   rotate: -1.4deg;
   animation: fr-lands 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+  transition: 0.24s cubic-bezier(0.3, 1.7, 0.5, 1);
+  transition-property: translate, rotate;
+}
+/* When she sits up, her antennae push it out of the way. When she lies down again, it slides back. */
+.she-is-up .fr-firstmoons {
+  translate: 0 -132px;
+  rotate: 2deg;
 }
 @keyframes fr-lands {
   from {

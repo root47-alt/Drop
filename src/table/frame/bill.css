@@ -79,10 +79,11 @@
   font-size: 64px;
   text-decoration: none;
 }
+/* Above the unit, and below what was missing in the last night. */
 .fr-record {
   position: absolute;
   right: -34px;
-  top: -34px;
+  top: -18px;
 }
 .fr-parts {
   display: flex;
@@ -127,8 +128,8 @@
 .fr-verdict {
   position: absolute;
   left: 50%;
-  bottom: 10px;
+  bottom: 30px;
   width: max-content;
-  max-width: 500px;
+  max-width: 450px;
   translate: -50% 0;
 }

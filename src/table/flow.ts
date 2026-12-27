@@ -32,13 +32,14 @@ const FADE_MS = 260;
 /** Starts a run. */
 export function startPlan(plan: Plan, seed?: number): Scene {
   return async (g) => {
+    goDark(g);
     throwAwayRun(g);
     g.data.profile = beginRun(g.data.profile, plan);
     const { run, steps } = startInSteps(seed ?? seedFor(g, plan), { ...plan, ...rangeFor(g, plan) });
     const isPrepared = !!(await testbench())?.prepare(run, g.q);
     const table = await openTable(g, run);
     if (isPrepared) table.restore();
-    if (isPrepared || !isVisitDue(table, run.night)) void lift(g, FADE_MS);
+    if (isPrepared || !isVisitDue(table, run.night)) void lightUp(table);
     if (!isPrepared) await table.showSteps(steps);
     await playUntilTheEnd(table);
   };
@@ -55,10 +56,10 @@ export function resumeRun(run: Run): Scene {
   return async (g) => {
     const table = await openTable(g, structuredClone(run));
     if (hasJustBegun(run) && isVisitDue(table, run.night)) await playVisit(table, run.night);
-    if (table.isPlaying) table.restore();
-    else table.showOnlyHer();
-    const isAtWatts = run.phase === 'shop'; // he turns on his own light
-    if (!isAtWatts) void lift(g, FADE_MS);
+    if (table.isPlaying) {
+      table.restore();
+      void lightUp(table);
+    } else table.showOnlyHer(); // still in the dark: Watt turns on his own light, and an ending is dark at first
     await playUntilTheEnd(table);
   };
 }
@@ -96,10 +97,25 @@ function throwAwayRun(g: Game): void {
 const rangeFor = (g: Game, plan: Plan): RunOptions =>
   plan.day || g.q.has('table') ? {} : rangeOf(g.data.profile);
 
+function goDark({ gfx, world }: Game): void {
+  gfx.post.fade = 1;
+  world.black = true;
+}
+
+/** The light comes on over the table, and the papers on it come with the light: none of them hangs in front of a black picture. */
+async function lightUp({ g, hud }: CardTable): Promise<void> {
+  const { style } = hud.el;
+  style.transition = 'none';
+  const papers = g.dir.tween(FADE_MS, (part) => {
+    style.opacity = String(part);
+  });
+  await Promise.all([lift(g, FADE_MS), papers]);
+  style.opacity = style.transition = '';
+}
+
 /** The lamps are hung up in the dark. Whoever has opened the table turns the light on. */
 async function openTable(g: Game, run: Run): Promise<CardTable> {
-  g.gfx.post.fade = 1;
-  g.world.black = true;
+  goDark(g);
   const table = await CardTable.open(g, run);
   g.data.table = structuredClone(run);
   g.store();
@@ -131,6 +147,7 @@ async function playUntilTheEnd(table: CardTable): Promise<void> {
     const { plan } = g.data.profile.running ?? newRunning(table.run);
     const facts = settleUp(table);
     if (facts.news.ending.isNew && isPlayed(table)) await showEnding(g, facts.news.ending.id);
+    if (g.world.black) void lightUp(table); // somebody gave up, or came back to the bill
     const next = await showResult(table, facts);
     if (next !== 'stay up') return leave(g, next, plan);
     await table.perform({ do: 'stay up' });

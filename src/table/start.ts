@@ -15,6 +15,7 @@ import { mayStartAnew, startPlan } from './flow.ts';
 import { loadLampMeasures } from './frame/hanglamp.ts';
 import { hangHouseLamps } from './frame/houselamps.ts';
 import { FrameSounds } from './frame/sounds.ts';
+import { goToTheTable } from './frame/tothetable.ts';
 import { TariffDial } from './start/dial.ts';
 import { LightSwitch } from './start/lightswitch.ts';
 import { HerOpinion } from './start/opinion.ts';
@@ -70,7 +71,7 @@ class StartPage {
       h('h1', null, lettering(g.tr(START.heading), 4)),
       ...this.rows.map(({ el }) => el),
       this.moth,
-      btn(g.tr(START.back), () => this.goBack(), { seed: 8, cls: 'st-back', go: 'title' }),
+      btn(g.tr(START.back), () => this.goBack(), { seed: 8, cls: 'st-back', go: 'title', key: 'back' }),
       this.slip.el,
       this.dial.el,
       this.lights.el,
@@ -79,6 +80,7 @@ class StartPage {
     g.ui.hud.append(this.root);
     this.nav = new Nav(g, this.root, {
       bare: true,
+      first: () => this.lights.el, // Enter flips it, whatever else is chosen
       back: () => this.goBack(),
       escape: true,
       key: (key) => this.press(key),
@@ -197,9 +199,7 @@ class StartPage {
     this.herOpinion.seesTheLight();
     await g.wait(170);
     this.root.classList.add('gone');
-    await g.dir.tween(300, (part) => {
-      g.gfx.post.fade = part;
-    });
+    await goToTheTable(g);
   }
 }
 

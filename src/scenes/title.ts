@@ -19,6 +19,7 @@ import { btn, flip, lettering, mothArt, pic } from '../ui/parts.ts';
 import { getPagesReady } from '../table/frame/ready.ts';
 import { knockKnock } from '../table/knock.ts';
 import { hangHouseLamps } from '../table/frame/houselamps.ts';
+import { goToTheTable } from '../table/frame/tothetable.ts';
 import type { Strand } from '../table/strand.ts';
 import { CREAM, INK, PINK, area, ink, line, paper, ring, solid, spot, svg, swash, tape } from '../ui/scrawl.ts';
 import { BACK, DARK, HELLO, IDLE, M, NEW, PLEA, POKE, THREE, WAITING } from '../ui/strings_menu.ts';
@@ -181,7 +182,7 @@ class Title {
   /** The lamp goes out, the curtain opens, and something else begins. */
   private leaveFor(scene: (g: Game) => Promise<void>): void {
     if (this.leaving) return; this.leaving = true; const g = this.g; this.nav!.end(); g.ui.hush(); g.snd.sfx('bulb_off'); this.sign(false); this.root.classList.add('gone'); g.snd.muffle(0, 0.3); g.world.lumi.pose({ eyes: 'wide', ant: 'up' });
-    void g.dir.tween(360, (k) => { g.gfx.post.fade = k; }).then(() => { this.leave(); g.flow(scene); });
+    void goToTheTable(g).then(() => { this.leave(); g.flow(scene); });
   }
   /** Something else lies over the title for a while. */
   private async over(f: () => Promise<void>): Promise<void> { const g = this.g; this.takeOff?.(); g.ui.hush(); const lang = g.data.settings.lang; this.nav!.on = false; this.root.classList.add('under'); await f(); this.root.classList.remove('under'); this.nav!.on = true; this.idle = 0; this.calm(); if (lang !== g.data.settings.lang || !this.menu.querySelector('.tm-entry')) { this.cord.label(); this.fill(); } }

@@ -81,7 +81,7 @@ class ResultPage {
     this.explain(this.buttons.stayUp, aboutStayingUp(g));
     this.clearTheTable();
     this.root.append(this.lamps.el, this.bill.el, this.buttons.el, this.news.el);
-    g.ui.hud.append(this.root); // below everything she says, and below the painting if you look back
+    this.layBelowThePhoto();
     this.nav = new Nav(g, this.root, {
       first: () => this.buttons.again,
       rows: () => [this.lamps.buttons, [this.bill.photo, ...this.news.buttons], ...this.buttons.rows],
@@ -92,6 +92,12 @@ class ResultPage {
     });
     this.stopListening = g.listen({ down: () => void (this.nav.on && g.dir.rush()) });
     this.root.addEventListener('pick', () => this.lamps.forget(), { capture: true });
+  }
+
+  /** The photo of a new ending is still fading, and the buttons must not shine through it. */
+  private layBelowThePhoto(): void {
+    const { hud } = this.table.g.ui;
+    hud.insertBefore(this.root, hud.querySelector('.ed'));
   }
 
   /** As soon as you touch it, a paper says what it is. */

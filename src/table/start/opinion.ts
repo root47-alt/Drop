@@ -6,7 +6,9 @@ import type { StringId } from '../../rules/strings.ts';
 
 /** The table is full of your things, so both her hands are under her chin, where you can see them. */
 const REST: Pose = { eyes: 'calm', mouth: 'smile', ant: 'up', wings: 'open', body: 'sit', hands: 'chin' };
-/** So many milliseconds she keeps a pose. */
+/** So many milliseconds she looks at it before she opens her mouth: whoever only passes by hears nothing. */
+const THINKS = 350;
+/** And so long she keeps the pose. */
 const HOLDS = 4500;
 
 /**
@@ -34,14 +36,17 @@ export class HerOpinion {
     g.world.lumi.pose(REST);
   }
 
-  /** She looks at what you have picked. After a moment she leans on her hands again. */
+  /** She looks at what you have picked. What she said about the last one is over. After a while she leans on her hands again. */
   async about(start: StringId, isOpen: boolean): Promise<void> {
-    const { lumi } = this.g.world;
+    const { ui, world } = this.g;
     const nth = ++this.reactions;
-    lumi.pose({ ...REST, ...REACTIONS[start] });
-    if (isOpen && !said.has(start)) this.say(start);
+    const isStillThis = (): boolean => nth === this.reactions;
+    world.lumi.pose({ ...REST, ...REACTIONS[start] });
+    ui.hush('speech');
+    await this.g.wait(THINKS);
+    if (isStillThis() && isOpen && !said.has(start)) this.say(start);
     await this.g.wait(HOLDS);
-    if (nth === this.reactions) lumi.pose(REST);
+    if (isStillThis()) world.lumi.pose(REST);
   }
 
   /** The lamps flare up in front of her. */

@@ -21,6 +21,13 @@ export function stampMark(text: string, { size, colour, turn = -8, seed = 1 }: S
   return mark;
 }
 
+/** Words on two lines leave room beside them. The frame comes as close to them as it does to a single line. */
+export function tighten(mark: HTMLElement): void {
+  const words = h('span', { style: 'all: unset' }, ...mark.childNodes);
+  mark.append(words);
+  mark.style.width = `calc(${words.offsetWidth + 1}px + 1em)`; // half a letter of paper on each side
+}
+
 /** Two frames, one inside the other: the outer one is heavy. */
 function frame(w: number, height: number, size: number, colour: string, seed: number): string {
   const corners = (inset: number): [number, number][] => [
