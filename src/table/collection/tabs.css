@@ -37,6 +37,10 @@
   white-space: nowrap;
   transition: translate 0.16s cubic-bezier(0.3, 1.8, 0.5, 1);
 }
+/* The drawing of a paper is a little smaller than its box, so the boxes may overlap. */
+.co-tab + .co-tab {
+  margin-left: -13px;
+}
 .co-tab small {
   font-size: 28px;
   color: #6a5a86;

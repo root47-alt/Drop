@@ -20,7 +20,7 @@ import './deedlist.css';
 
 /** One side has so many deeds, and a last line for turning the sheet over. */
 const DEEDS_ON_A_SIDE = 17;
-const LIST = { width: 910, line: 44 };
+const LIST = { width: 910, line: 43 };
 const REWARD_SIZE = 1.2;
 
 export class DeedList implements Board {
