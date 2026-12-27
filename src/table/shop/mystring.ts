@@ -5,7 +5,6 @@
 import { SHOP } from '../../content/shop.ts';
 import { TABLE } from '../../content/table.ts';
 import { h } from '../../engine/dom.ts';
-import { clamp } from '../../engine/ease.ts';
 import { apply, type RGB } from '../../engine/gfx.ts';
 import type { Pt } from '../../engine/stage.ts';
 import { lampKind } from '../../rules/lamps.ts';
@@ -14,14 +13,14 @@ import { sellingPrice } from '../../rules/shop.ts';
 import type { CardTable } from '../cardtable.ts';
 import { SOCKET_PLACES } from '../strand.ts';
 import type { Place } from './flights.ts';
-import { lampWords, onPaper } from './paper.ts';
+import { closeUp, lampWords } from './paper.ts';
 
 /** The string is drawn a little nearer than the room. */
 const NEAR = 1.06;
 /** Little stars when a lamp lights up in its new socket. */
 const SPARKS = 12;
-/** Half the width of the paper that hangs below a lamp. */
-const PAPER = 190;
+/** Where the paper about a lamp hangs. */
+const BELOW_STRING = 262;
 
 export class MyString {
   readonly el = h('div.sp-mine');
@@ -63,10 +62,11 @@ export class MyString {
     return distances.indexOf(Math.min(...distances));
   }
 
-  /** Brings the picture up to date with the run. */
+  /** Brings the picture up to date with the run. Her kisses of last night are wiped off. */
   show(): void {
     const { run, strand, g } = this.table;
     strand.show(run);
+    for (const hanging of strand.hangings) hanging.kissed = false;
     const isFull = !run.sockets.includes(null);
     run.sockets.forEach((lamp, socket) => {
       const button = this.sockets[socket];
@@ -124,15 +124,15 @@ export class MyString {
     this.paper = null;
     strand.hangings.forEach((hanging, i) => (hanging.hot = lamp && i === socket ? 1 : 0));
     if (socket === null || !lamp) return;
-    this.paper = h(
-      'div.sp-paper.mine',
-      { style: { left: `${clamp(this.hookOf(socket)[0], PAPER + 16, 1904 - PAPER)}px` } },
-      h('b.sp-sell', null, g.tr(SHOP.wattPays, { n: sellingPrice(lamp.id) })),
-      ...lampWords(g, lamp.id),
-      lamp.grown > 0 && h('p.sp-grown', null, g.tr(TABLE.grown, { n: lamp.grown })),
+    this.paper = closeUp(
+      [this.hookOf(socket)[0], BELOW_STRING],
+      [
+        ...lampWords(g, lamp.id),
+        lamp.grown > 0 && h('p.sp-grown', null, g.tr(TABLE.grown, { n: lamp.grown })),
+        h('b.sp-sell', null, g.tr(SHOP.wattPays, { n: sellingPrice(lamp.id) })),
+      ],
     );
     this.el.append(this.paper);
-    onPaper(this.paper, 60 + socket);
   }
 
   /** Lamps that would like the one you are looking at. */

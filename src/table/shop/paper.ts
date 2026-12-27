@@ -2,6 +2,7 @@
 import { iconUrl, STAMP } from '../../art/icons.ts';
 import { SHOP } from '../../content/shop.ts';
 import { h } from '../../engine/dom.ts';
+import { clamp } from '../../engine/ease.ts';
 import type { Game } from '../../game.ts';
 import { lampKind, type LampId } from '../../rules/lamps.ts';
 import type { Part } from '../../rules/model.ts';
@@ -32,6 +33,17 @@ export function onPaper(el: HTMLElement, seed: number): void {
     put('--on', { ink: PINK, line: 7, fill: '#fffaf0' });
     put('--poor', { fill: IN_THE_DARK });
   });
+}
+
+/** Half the width of a close-up. */
+const HALF = 190;
+
+/** A larger paper, only there while you look at something that is yours. `x` is its middle. */
+export function closeUp([x, y]: readonly [number, number], words: (Node | string | false)[]): HTMLElement {
+  const place = { left: `${clamp(x, HALF + 16, 1904 - HALF)}px`, top: `${y}px` };
+  const sheet = h('div.sp-paper.sp-closeup', { style: place }, ...words);
+  onPaper(sheet, 60);
+  return sheet;
 }
 
 /** Everything about a lamp that has to be read before you buy it: its name, one sentence, and its sign. */
@@ -66,6 +78,7 @@ function unitOf(number: string): 'times' | 'volts' | 'amps' {
 /** A price on a thread. It also says why you cannot have the thing: not enough dust, or no place for it. */
 export class PriceTag {
   readonly el = h('span.sp-tag');
+  private shown = '';
 
   constructor(
     private readonly g: Game,
@@ -75,6 +88,8 @@ export class PriceTag {
   show(price: number, dust: number, problem?: string): void {
     const missing = price - dust;
     const why = missing > 0 ? this.g.tr(SHOP.short, { n: missing }) : problem;
+    if (this.shown === `${price} ${why}`) return;
+    this.shown = `${price} ${why}`;
     this.el.replaceChildren(
       h('b', null, String(price)),
       h('i', { style: { backgroundImage: iconUrl('dust', 96) } }),

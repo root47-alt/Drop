@@ -2,7 +2,8 @@
 
 /* ---- what of the table stays, and what goes ---- */
 .tb.shop > :not(.tb-pockets, .tb-chalk, .sp) { visibility: hidden; }
-.tb.shop .tb-pockets { pointer-events: none; }
+.tb.shop .tb-pockets { pointer-events: none; } .tb.shop .tb-trick:is(button) { pointer-events: auto; }
+.tb.shop.busy * { pointer-events: none !important; }
 .sp { position: absolute; inset: 0; transition: opacity .16s; }
 .sp.leaving { opacity: 0; pointer-events: none; }
 .sp > * { position: absolute; }
@@ -59,8 +60,8 @@
 /* ---- your string ---- */
 .sp-socket { position: absolute; width: 126px; height: 226px; margin: -14px 0 0 -63px; }
 .sp-worth { position: absolute; left: 92px; top: 4px; font: 400 36px/1 var(--num); color: var(--warm); text-shadow: 0 0 6px #000, 0 3px 0 var(--ink); }
-.sp-paper.mine { position: absolute; top: 262px; width: 380px; margin-left: -190px; padding: 26px 28px 28px 32px; font-size: 32px; z-index: 4; }
-.sp-paper.mine .sp-name { font-size: 42px; }
+.sp-closeup { position: absolute; width: 380px; margin-left: -190px; padding: 26px 28px 28px 32px; font-size: 32px; z-index: 4; }
+.sp-closeup .sp-name { font-size: 42px; }
 .sp-grown { color: #1d7a4a; } .sp-sell { position: absolute; right: 30px; bottom: 30px; font: 400 34px/1 var(--num); color: #a8620a; }
 
 /* ---- tomorrow ---- */

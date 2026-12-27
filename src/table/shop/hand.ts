@@ -82,7 +82,7 @@ export class Hand {
     flights.el.append(view.el);
     till.open(sellingPrice(lamp.id));
     table.sounds.takeLamp();
-    this.counter.reach(true);
+    this.counter.busy(true);
   }
 
   // ------------------------------------------------------------------ mouse and finger
@@ -170,13 +170,13 @@ export class Hand {
 
   /** The gap in the string moves along, one neighbour after the other. */
   private moveTo(target: number): void {
-    const { run } = this.counter;
-    let socket = run.sockets.indexOf(this.held!.lamp);
-    while (socket !== target) {
-      const next = socket + Math.sign(target - socket);
-      this.counter.perform({ do: 'swap', from: socket, to: next });
-      socket = next;
+    const { run, mine } = this.counter;
+    const start = run.sockets.indexOf(this.held!.lamp);
+    const step = Math.sign(target - start);
+    for (let socket = start; socket !== target; socket += step) {
+      this.counter.perform({ do: 'swap', from: socket, to: socket + step });
     }
+    if (step) this.counter.focus(mine.sockets[target]);
   }
 
   private letGo(): void {
@@ -186,7 +186,7 @@ export class Hand {
     const socket = run.sockets.indexOf(lamp);
     this.held = null;
     till.shut();
-    this.counter.reach(false);
+    this.counter.busy(false);
     if (isOverTill) {
       view.el.remove();
       this.counter.perform({ do: 'sell', socket }, from);
@@ -194,7 +194,6 @@ export class Hand {
     }
     const home = () => ({ place: mine.hookOf(run.sockets.indexOf(lamp)), size: mine.size });
     void flights.toSocket(view, from, home).then(() => mine.land(lamp));
-    this.counter.focus(mine.sockets[socket]);
   }
 
   update(dt: number): void {

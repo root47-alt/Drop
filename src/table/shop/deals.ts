@@ -39,8 +39,8 @@ export function showDeal(counter: Counter, choice: Choice, before: Run, from?: F
   }
 }
 
-function pay({ purse, run, table }: Counter, before: Run): void {
-  purse.pay(before.dust - run.dust, SLOT);
+function pay({ pockets, run, table }: Counter, before: Run): void {
+  pockets.purse.pay(before.dust - run.dust, SLOT);
   table.sounds.buy();
 }
 
@@ -66,7 +66,7 @@ function showLamp(counter: Counter, before: Run, offer: number, socket: number):
 
 /** A lamp of yours falls into the drawer, and dust comes out of it. */
 function showSale(counter: Counter, before: Run, socket: number, from?: Flying): void {
-  const { run, g, mine, till, flights, purse, pictures, table } = counter;
+  const { run, g, mine, till, flights, pockets, pictures, table } = counter;
   const { id } = before.sockets[socket]!;
   const place = from ?? { place: mine.hookOf(socket), size: mine.size };
   const price = run.dust - before.dust;
@@ -75,14 +75,14 @@ function showSale(counter: Counter, before: Run, socket: number, from?: Flying):
   void flights.toDrawer(new LampView(pictures, id), place, DRAWER).then(() => {
     till.shut();
     table.sounds.sell();
-    purse.earn(price, SLOT);
+    pockets.purse.earn(price, SLOT);
   });
 }
 
 /** The bell rings, and four other lamps swing in. */
 function showOthers(counter: Counter, before: Run): void {
-  const { offers, goods, purse, run, table } = counter;
-  purse.pay(before.dust - run.dust, SLOT);
+  const { offers, goods, pockets, run, table } = counter;
+  pockets.purse.pay(before.dust - run.dust, SLOT);
   table.sounds.others();
   offers.renew();
   goods.ring();
@@ -91,18 +91,16 @@ function showOthers(counter: Counter, before: Run): void {
 
 /** A trick flies into your pocket. */
 function showTrick(counter: Counter, before: Run): void {
-  const { g, run, goods, flights, table } = counter;
+  const { g, run, goods, flights, pockets, table } = counter;
   const id = before.shop!.trick!;
   const { name, price } = trickKind(id);
   pay(counter, before);
   counter.say(TRICK_LINES[id], { name: g.tr(name), price: String(price) });
   const { trick } = goods.all;
-  void flights
-    .carry(trick.copy(), trick.place, counter.middleOf('.tb-trick', run.tricks.length - 1), 0.6)
-    .then(() => {
-      table.sounds.intoPocket();
-      counter.fillPockets();
-    });
+  void flights.carry(trick.copy(), trick.place, pockets.placeOfTrick(run.tricks.length - 1), 0.6).then(() => {
+    table.sounds.intoPocket();
+    pockets.fill();
+  });
 }
 
 /** The sticker lands on the picture that you have chosen. */
@@ -119,12 +117,12 @@ function showSticker(counter: Counter, before: Run, picture: number): void {
 }
 
 function showFuse(counter: Counter, before: Run): void {
-  const { g, goods, flights, table } = counter;
+  const { g, goods, flights, pockets, table } = counter;
   pay(counter, before);
   counter.say(FUSE_LINE, { name: g.tr(SHOP.fuse), price: String(before.dust - counter.run.dust) });
   const { fuse } = goods.all;
-  void flights.carry(fuse.copy(), fuse.place, counter.middleOf('.tb-fuse'), 0.5).then(() => {
+  void flights.carry(fuse.copy(), fuse.place, pockets.placeOfFuse, 0.5).then(() => {
     table.sounds.intoPocket();
-    counter.fillPockets();
+    pockets.fill();
   });
 }

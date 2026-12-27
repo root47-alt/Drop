@@ -15,14 +15,14 @@ import type { CardTable } from '../cardtable.ts';
 import { loadLamps, type LampPictures } from '../lampart.ts';
 import { Album } from './album.ts';
 import { showDeal } from './deals.ts';
-import { Flights, type Flying, type Place } from './flights.ts';
+import { Flights, type Flying } from './flights.ts';
 import { Goods } from './goods.ts';
 import { Hand } from './hand.ts';
 import { Hints } from './hints.ts';
+import { MyPockets } from './mypockets.ts';
 import { MyString } from './mystring.ts';
 import { Newspaper } from './newspaper.ts';
 import { Offers } from './offers.ts';
-import { Purse } from './purse.ts';
 import { ShopRoom, walkOver } from './room.ts';
 import { Till, type Item } from './till.ts';
 import { Tomorrow } from './tomorrow.ts';
@@ -38,7 +38,7 @@ export class Counter {
   readonly goods: Goods;
   readonly mine: MyString;
   readonly till: Till;
-  readonly purse: Purse;
+  readonly pockets: MyPockets;
   readonly flights: Flights;
   /** Your pictures, while you choose one for a sticker. */
   album: Album | null = null;
@@ -77,7 +77,7 @@ export class Counter {
       if (!this.onlyLooks(this.mine.sockets[socket])) this.hand.press(socket);
     });
     this.till = new Till(g, sounds);
-    this.purse = new Purse(this.inPockets('.tb-dust'), () => this.middleOf('.tb-dust'), this.flights);
+    this.pockets = new MyPockets(table, this.flights);
     this.tomorrow = new Tomorrow(g);
     this.newspaper = new Newspaper(g, run);
     this.wayOut = this.makeWayOut();
@@ -117,8 +117,8 @@ export class Counter {
     const { trick, sticker, fuse, others } = this.goods.all;
     const onTheCable = this.offers.all.map(({ el }) => el);
     const onTheCounter = [this.newspaper.el, trick.el, sticker.el, fuse.el, others.el, this.wayOut];
-    return new Nav(this.g, this.el, {
-      rows: () => [this.mine.sockets, onTheCable, onTheCounter],
+    return new Nav(this.g, this.table.hud.el, {
+      rows: () => [this.mine.sockets, [...onTheCable, ...this.pockets.tricks], onTheCounter],
       first: () => onTheCable.find((offer) => !offer.hasAttribute('inert')) ?? this.wayOut,
       key: (key) => this.hand.key(key),
     });
@@ -134,8 +134,8 @@ export class Counter {
     table.partners.clear();
     table.sounds.enterShop();
     this.tomorrow.show(run);
-    this.fillPockets();
-    this.purse.show(run.dust);
+    this.pockets.fill();
+    this.pockets.purse.show(run.dust);
     this.refresh();
     this.say(this.welcome());
     await g.dir.tween(WALK_MS, (k) => (this.room.there = k), outQuad);
@@ -156,6 +156,7 @@ export class Counter {
     const { g, el, room, table } = this;
     const { strand, hud, sounds } = table;
     this.nav.end();
+    this.pockets.close();
     this.mine.read(null);
     g.spot = '';
     sounds.leaveShop();
@@ -218,13 +219,13 @@ export class Counter {
   /** No, not like that. */
   shakeHead(): void {
     this.table.sounds.noDust();
-    this.purse.shake();
+    this.pockets.purse.shake();
     this.nav.el?.animate([{ rotate: '-2deg' }, { rotate: '2deg' }, { rotate: '0deg' }], 200);
   }
 
-  /** While a lamp is in your hand nothing else can be pressed. */
-  reach(isBusy: boolean): void {
-    this.el.toggleAttribute('inert', isBusy);
+  /** While a lamp is in your hand nothing else can be touched. */
+  busy(isBusy: boolean): void {
+    this.table.hud.el.classList.toggle('busy', isBusy);
   }
 
   /** With keys something is always chosen. The mouse chooses by itself. */
@@ -237,22 +238,5 @@ export class Counter {
     if (this.g.input.mode !== 'touch' || this.nav.el === el) return false;
     this.nav.focus(el);
     return true;
-  }
-
-  /** Shows your tricks and your fuse. The dust counts for itself. */
-  fillPockets(): void {
-    this.table.hud.pockets.show(this.run);
-    this.purse.refresh();
-  }
-
-  private inPockets(selector: string, n = 0): HTMLElement {
-    return this.table.hud.pockets.el.querySelectorAll<HTMLElement>(selector)[n];
-  }
-
-  /** The middle of something in your pockets, on the stage. */
-  middleOf(selector: string, n = 0): Place {
-    const box = this.inPockets(selector, n).getBoundingClientRect();
-    const { x, y } = this.g.stage.map(box.left + box.width / 2, box.top + box.height / 2);
-    return [x, y];
   }
 }
