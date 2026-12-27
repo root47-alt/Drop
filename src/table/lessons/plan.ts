@@ -5,6 +5,7 @@ import { PARTS_OF_COLOUR, type Part, type Run } from '../../rules/model.ts';
 import { afterSwitch } from '../../rules/odds.ts';
 import { canFlipSwitch } from '../../rules/round.ts';
 import { choices } from '../../rules/run.ts';
+import { mustLie } from '../tags.ts';
 
 export interface Moment {
   run: Run;
@@ -33,7 +34,7 @@ const BASICS: readonly Lesson[] = [
 const LATER: readonly Lesson[] = [
   { id: 'fuse', isDue: ({ fuseIsGone }) => fuseIsGone },
   { id: 'row', isDue: ({ run }) => run.inARow > 0 },
-  { id: 'notebook', isDue: () => true },
+  { id: 'notebook', isDue: ({ run }) => Object.values(run.table.slips).some(mustLie) },
   { id: 'rule', isDue: ({ run }) => run.tonight.length > 0 },
   { id: 'trick', isDue: ({ run }) => run.tricks.length > 0 },
   { id: 'kiss', isDue: ({ run }) => run.table.kissed.length > 0 },

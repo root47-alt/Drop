@@ -49,6 +49,9 @@
 }
 
 /* ---- what is different tonight: white paper over the place where it is going to hang ---- */
+.tb:has(.tb-tonight) .tb-night {
+  visibility: hidden;
+}
 .tb-tonight {
   position: absolute;
   z-index: 5;

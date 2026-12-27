@@ -37,6 +37,9 @@ export function showDeedNote(g: Game, deed: DeedId): void {
     .finished.then(() => paper.remove());
 }
 
+/** One of these papers hangs there, or waits for its turn. */
+export const isDeedNoteUp = (g: Game): boolean => !!g.ui.top.querySelector('.fr-deed');
+
 /** The page of the result tells everything itself. */
 export const takeDeedNotesAway = (g: Game): void => g.ui.top.querySelector('.fr-deeds')?.remove();
 

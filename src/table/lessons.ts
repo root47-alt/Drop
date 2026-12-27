@@ -8,6 +8,7 @@ import { TABLE } from '../content/table.ts';
 import { afterSwitch } from '../rules/odds.ts';
 import { askForChoice } from './asking.ts';
 import type { CardTable } from './cardtable.ts';
+import { isDeedNoteUp } from './frame/deednote.ts';
 import { LessonPaper } from './lessons/paper.ts';
 import { placeOf } from './lessons/places.ts';
 import { canWait, nextLesson, temptation } from './lessons/plan.ts';
@@ -59,12 +60,14 @@ export class Lessons {
     return !!this.now;
   }
 
-  /** It is your turn. If something is new, a paper explains it, as soon as she has finished speaking. */
+  /** It is your turn. If something is new, a paper explains it, as soon as there is nothing else to read. */
   async open(): Promise<void> {
     const id = this.next;
     const turn = ++this.turn;
     if (!id) return;
-    await this.table.voice.untilQuiet();
+    const { g, voice } = this.table;
+    await voice.untilQuiet();
+    await g.dir.until(() => !isDeedNoteUp(g));
     if (turn === this.turn) this.lay(id);
   }
 

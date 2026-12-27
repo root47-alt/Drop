@@ -23,7 +23,6 @@ export interface Place {
 const FREE = 288;
 const HIGHER = 190;
 /** Things that never move (table.css). */
-const NOTEBOOK: Spot = [336, 710];
 const SWITCH: Spot = [1534, 890];
 const POCKET: Spot = [1616, 548];
 const FUSE: Spot = [1876, 322];
@@ -37,7 +36,7 @@ export function placeOf(id: LessonId, table: CardTable): Place {
   const { fan, run, hud } = table;
   switch (id) {
     case 'take':
-      return { side: 'left', top: FREE, to: cornerOf(fan.spot(0)), bend: 0.12 };
+      return { side: 'right', top: 100, to: cornerOf(fan.spot(quietCard(table))), bend: -0.12 };
     case 'truth':
       return { side: 'right', top: 96, to: tagOf(table), bend: -0.12 };
     case 'switch':
@@ -46,7 +45,7 @@ export function placeOf(id: LessonId, table: CardTable): Place {
     case 'row':
       return { side: 'right', top: HIGHER, to: NEXT_LIE, bend: -0.2 };
     case 'notebook':
-      return { side: 'left', top: FREE, to: NOTEBOOK, bend: 0.2 };
+      return { side: 'left', top: FREE, to: pinkRowOf(hud.slips.el), bend: 0.2 };
     case 'word':
       return besideWord(table);
     case 'tempt':
@@ -71,8 +70,20 @@ export function placeOf(id: LessonId, table: CardTable): Place {
   }
 }
 
-/** The upper left corner of her first card. */
-const cornerOf = ([x, y]: Spot): Spot => [x - 26, y - 78];
+/** The upper right corner of a card. */
+const cornerOf = ([x, y]: Spot): Spot => [x + 26, y - 78];
+
+/** The last card that nobody points at: the arrow hides no tag, and it takes no side. */
+function quietCard({ fan, run }: CardTable): number {
+  const cards = Array.from({ length: fan.size }, (_, card) => card);
+  return cards.findLast((card) => run.table.claims.every((claim) => claim.card !== card)) ?? 0;
+}
+
+/** The end of the first row in the notebook that has nothing but lies. */
+function pinkRowOf(notebook: HTMLElement): Spot {
+  const row = notebook.querySelector<HTMLElement>('.must-lie')!;
+  return [notebook.offsetLeft + row.offsetLeft + row.offsetWidth, notebook.offsetTop + row.offsetTop + 34];
+}
 
 /** Her mouth has nothing but lies on the first night. If it points at a card, that is the tag to look at. */
 function tagOf({ fan, run }: CardTable): Spot {

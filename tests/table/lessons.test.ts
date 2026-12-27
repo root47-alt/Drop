@@ -63,6 +63,14 @@ describe('one paper after the other', () => {
     expect(lesson(run, basics)).toBe('notebook');
   });
 
+  it('talks about the pink row of the notebook only while there is one', () => {
+    const run = tableWith(['rose'], 5);
+    const others = (Object.keys(LESSONS) as LessonId[]).filter((id) => id !== 'notebook');
+    expect(lesson(run, others)).toBe('notebook');
+    for (const slips of Object.values(run.table.slips)) slips.truths = 1;
+    expect(lesson(run, others)).toBeNull();
+  });
+
   it('talks about a spare fuse as soon as it has burned out', () => {
     const run = tableWith([]);
     const isKnown = (id: LessonId): boolean => !canWait(id);

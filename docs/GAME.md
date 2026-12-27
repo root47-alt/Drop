@@ -28,7 +28,7 @@ Four rounds (the moons on the paper). "She can take 60 watts tonight." Seven nig
 - Full before the rounds are over: she flops, falls asleep and mumbles something true. Dust: 4, and 1 for every round that was not needed. Too much light pays as well: x2, x3, x5, x8, x12 and so on up to x1,000 of what she can take, a little more dust with every step. So there is always a next goal, also when the night is already won.
 - Not dizzy at the end: she takes a lamp home (a kissed one first) and the same night comes again, once. That costs the spare fuse. Without a fuse: **lights out**, the run is over.
 - She **kisses** lamps at the beginning of some rounds. A kissed lamp works twice, but it goes out for tonight if you lose the charge.
-- **Give her this light**: only a lamp she has kissed. It is dark for tonight, but everything she shows for this card becomes true.
+- **Give her this light**: only a lamp she has kissed. It is hers for good, but everything she shows for this card becomes true.
 - **House rules** from the third night on, always announced the evening before. There are two notes to choose from, and the nastier one pays dust.
 
 ## Between the nights
