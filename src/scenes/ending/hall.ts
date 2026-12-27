@@ -1,6 +1,6 @@
 import { CREAM, INK, PINK, dice, outline, svg, wob, type P2, type P3 } from '../../ui/scrap.ts';
 import { dot, ln, ring, sh } from '../phone/draw.ts';
-import { black, carve, cast, dry, engrave, grain, shade, tone, within } from './ink.ts';
+import { black, carve, cast, corner, dry, engrave, grain, shade, tone, within } from './ink.ts';
 
 /**
  * KNOCK KNOCK: your hall at three in the morning, the door that nobody ever used, and what is behind it.
@@ -79,17 +79,20 @@ export const toes = (): string => { const toe = (x: number, s: number): string =
 /** A page on the floor, seen from where you stand. */
 export const slipped = (seed = 1): string => { const p: P2[] = [[92, 16], [386, 8], [436, 132], [20, 142]]; return svg(460, 170, cast(60, 128, 420, 34, seed) + sh(p, CREAM, false) + within(p, [0, 1, 2].map((i) => ln([[74 - i * 16, 50 + i * 28, 2], [240, 47 + i * 28, 3.4], [404 + i * 12, 44 + i * 28, 2]], '#b7a9d6', i + seed)).join('') + engrave(p, { soft: false, deep: 26, gap: 9, width: 2.6, c: '#8d7fb8', seed }), false) + outline(p, 7, INK, seed, false) + ln([[118, 40, 3], [150, 34, 7], [178, 42, 4], [214, 33, 7], [252, 38, 4]], '#2f2450', seed + 3) + ln([[104, 70, 3], [142, 63, 7], [170, 71, 4], [198, 64, 3]], '#2f2450', seed + 4)); };
 /** The staircase behind her: paint in two colours, a round window with the moon in it, and a big number, because she never forgets a floor. */
-export const stairwell = (): string => {
+/** `five`: one floor further down. */
+export const stairwell = (five = false): string => {
   const up = '#7b68b4', low = '#4a3b84'; let r = sh([[-20, -20], [1940, -20], [1940, 1120], [-20, 1120]], up, false) + sh([[-20, 742], [620, 734], [1200, 748], [1940, 736], [1940, 1120], [-20, 1120]], low, false); r += ln([[-20, 742, 9], [620, 733, 17], [1200, 748, 12], [1940, 736, 9]], INK, 2) + grain([[-20, 770], [1940, 766]], [[-20, 1090], [1940, 1086]], 16, '#382b6c', 8, 3, { gaps: 0.3 });
-  r += black([[-40, -40], [1960, -40], [1960, 60], [1500, 34], [960, 14], [430, 40], [200, 150], [70, 420], [40, 700], [-40, 720]], 130, 3, { c: '#2c2160', down: [-0.5, -0.85], gap: 15 }) + grain([[60, 200], [1200, 190]], [[60, 690], [1200, 684]], 11, '#6a57a4', 7, 5, { gaps: 0.45 });
+  // The corners are dark, in lying strokes, the way the light gives up.
+  r += grain([[60, 200], [1200, 190]], [[60, 690], [1200, 684]], 11, '#6a57a4', 7, 5, { gaps: 0.45 }) + corner(-30, (y) => 60 + 420 * Math.exp(-(y + 20) / 130) + 40 * Math.exp(-((y - 700) ** 2) / 9000), -20, 738, '#2c2160', 3, 12, 170) + corner(1960, (y) => 1960 - 300 * Math.exp(-(y + 20) / 40), -20, 60, '#2c2160', 5, 12, 300);
   // The moonlight that falls through the window, in dry strokes down to the floor.
   r += dry([[770, 330, 70], [900, 540, 150], [1030, 800, 190]], '#9a8bd8', 5, 16) + dry([[640, 360, 40], [700, 560, 110], [760, 860, 150]], '#9a8bd8', 8, 12);
-  // Plaster where the paint has gone.
-  const gone: P2[] = [[700, 700], [744, 640], [820, 628], [880, 664], [930, 670], [912, 730], [830, 768], [748, 752]]; r += carve(gone, '#b7abd6', 6, 4, { shade: 12, pen: 0 }) + ln([[846, 768, 2], [862, 820, 6], [846, 870, 4], [866, 940, 2]], INK, 6);
+  // In one place the plaster has come off, and there are the bricks.
+  const gone: P2[] = [[226, 566], [262, 520], [326, 536], [368, 506], [436, 536], [420, 586], [462, 612], [404, 646], [334, 630], [300, 664], [242, 634], [262, 600]]; r += carve(gone, '#a85f7e', 6, 4, { soft: false, shade: 0, pen: 0 }) + within(gone, [0, 1, 2, 3, 4].map((q) => ln([[210, 520 + q * 32, 3], [340, 518 + q * 32, 5], [470, 521 + q * 32, 3]], INK, q) + [0, 1, 2, 3].map((n) => ln([[226 + n * 68 + (q % 2) * 34, 522 + q * 32, 3], [227 + n * 68 + (q % 2) * 34, 550 + q * 32, 4]], INK, q * 4 + n)).join('')).join('') + shade(gone, 12, '#7a3f60', 3, false), false) + ln([[250, 512, 1], [320, 526, 5], [366, 496, 3], [440, 526, 1]], '#a394dc', 6);
   // The round window. It has rained for most of the nine days, and tonight it has stopped.
   const win = Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * 6.2832; return [676 + Math.cos(a) * 132 * (1 + 0.02 * wob(i, 3)), 232 + Math.sin(a) * 132 * (1 + 0.02 * wob(i, 4))] as P2; }), pane = win.map(([x, y]) => [676 + (x - 676) * 0.8, 232 + (y - 232) * 0.8] as P2); r += black(win.map(([x, y]) => [x + 20, y + 26] as P2), 40, 4, { c: '#3a2c70' }) + carve(win, '#6a55a6', 15, 5, { shade: 26, cross: 0.6, deep: 34, gap: 8 }) + sh(pane, '#1d1a52') + within(pane, dot(700, 206, 58, '#fff6d6', 6) + dot(682, 190, 8, '#e2d6ae', 2) + dot(716, 226, 10, '#e2d6ae', 3) + dot(724, 186, 5, '#e2d6ae', 4) + ln([[560, 300, 20], [640, 276, 34], [720, 290, 26], [800, 270, 16]], '#3b388c', 5) + [0, 1, 2, 3, 4, 5, 6].map((i) => ln([[590 + i * 28, 140 + 40 * dice(i, 2), 1], [586 + i * 28, 190 + 60 * dice(i, 3), 5], [590 + i * 28, 210 + 70 * dice(i, 3), 7]], '#8f97e6', i)).join('')) + ln([...pane, pane[0]].map(([x, y], i) => [x, y, 9 + 4 * dice(i, 3)] as P3), INK, 6) + ln([[676, 124, 9], [679, 340, 13]], INK, 7) + ln([[570, 234, 9], [782, 230, 13]], INK, 8);
-  // Six.
-  r += ln([[1262, 120, 18], [1190, 176, 32], [1166, 270, 34], [1196, 342, 32], [1262, 344, 30], [1290, 288, 30], [1254, 236, 28], [1190, 252, 20]], '#4a3b84', 3, 1.6, 7) + ln([[1190, 130, 4], [1176, 176, 9], [1160, 226, 3]], '#8f7fcc', 4);
+  // The number of the floor.
+  if (five) r += ln([[1286, 122, 28], [1194, 128, 31], [1184, 216, 29], [1248, 214, 28], [1290, 262, 32], [1264, 332, 32], [1172, 340, 21]], '#4a3b84', 3, 1.6, 6) + ln([[1204, 126, 3], [1190, 170, 8], [1182, 208, 2]], '#8f7fcc', 4);
+  else r += ln([[1262, 120, 18], [1190, 176, 32], [1166, 270, 34], [1196, 342, 32], [1262, 344, 30], [1290, 288, 30], [1254, 236, 28], [1190, 252, 20]], '#4a3b84', 3, 1.6, 7) + ln([[1190, 130, 4], [1176, 176, 9], [1160, 226, 3]], '#8f7fcc', 4);
   // The flight that goes up, and the banister, black against the wall.
   for (let i = 0; i < 9; i++) { const x = 1290 + i * 72, y = 812 - i * 78; r += carve([[x, y - 78], [2000, y - 84], [2000, y + 4], [x, y]], i % 2 ? '#5c4a99' : '#8b79c6', 8, i, { soft: false, shade: 12, pen: 0 }) + engrave([[x, y - 78], [2000, y - 84], [2000, y + 4], [x, y]], { soft: false, deep: 28, gap: 9, width: 3.4, seed: i, down: [0, 1] }); }
   for (let i = 0; i < 8; i++) { const x = 1256 + i * 72, y = 806 - i * 78, t = y - 292; r += ln([[x, t, 8], [x + 1, t + 70, 13], [x - 1, t + 96, 22], [x, t + 122, 12], [x + 1, y - 60, 16], [x, y, 13]], INK, i + 20, 0.8, 5) + ln([[x - 3, t + 30, 1], [x - 3, t + 120, 4], [x - 4, y - 40, 1]], '#6a5aae', i + 30); }

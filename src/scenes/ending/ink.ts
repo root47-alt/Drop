@@ -52,5 +52,9 @@ export function black(p: readonly P2[], fray = 40, seed = 1, o: { soft?: boolean
 export function cast(x: number, y: number, w: number, h: number, seed = 1, c = INK, slant = -0.18): string {
   const n = Math.max(4, Math.round(h / 6)); let d = ''; for (let i = 0; i < n; i++) { const t = (i + 0.5) / n, z = Math.sin(Math.PI * (0.12 + 0.8 * t)), l = w * (0.5 + 0.5 * z) * (0.86 + 0.24 * dice(i, seed)), a = x + w * 0.5 * (1 - z) * dice(i, seed + 1) * 0.6, yy = y + t * h; d += ink([[a, yy, 1], [a + l * 0.3, yy + l * 0.3 * slant * 0.2, 6.5 * z + 1.5], [a + l * 0.66, yy + l * 0.66 * slant * 0.2 + wob(i, seed) * 2, 4 * z + 1], [a + l, yy + l * slant * 0.2, 0.4]], seed + i, 0.8, 4); } return fill(d, c);
 }
+/** A dark corner made of lying strokes: they start at x and end near `edge(y)`, close together, so that they are solid where they begin and come apart where the light starts. */
+export function corner(x: number, edge: (y: number) => number, y0: number, y1: number, c = INK, seed = 1, gap = 11, reach = 150): string {
+  let d = ''; for (let y = y0, i = 0; y < y1; y += gap, i++) { const far = edge(y), side = Math.sign(far - x) || 1, e = far + side * reach * (dice(i, seed) - 0.35) * (0.6 + 0.6 * dice(i >> 2, seed + 1)), m = x + (e - x) * 0.55; d += ink([[x, y + 2 * wob(i, seed + 2), gap * 1.5], [m, y + 3 * wob(i, seed + 3), gap * 1.35], [x + (e - x) * 0.82, y + 4 * wob(i, seed + 3), gap * 0.7], [e, y + 4 * wob(i, seed + 4), 0.6]], seed + i, 0.8, 5); } return fill(d, c);
+}
 /** Only what is inside of `p`. */
 export const within = (p: readonly P2[], inner: string, soft = true): string => clip(poly(soft ? curve(p, 7, true) : p), inner);

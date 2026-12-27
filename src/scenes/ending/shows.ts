@@ -9,13 +9,14 @@ import { getLang } from '../../engine/i18n.ts';
 import { spaceless, words } from '../../engine/words.ts';
 import { INK, area, data, group, hatch, line, round, sheetBack, svg } from '../../ui/scrap.ts';
 import { E } from '../../ui/strings_ending.ts';
-import { blanket, bus, calendar, cup, hand, landing3, landing5, leaf, leg, note, spoons, street, zapper } from './props.ts';
+import { blanket, bus, calendar, cup, hand, leaf, leg, note, spoons, zapper } from './props.ts';
 import { across, type Across } from './across.ts';
 import { handset, knobs } from './handset.ts';
 import { Silk, kneeLine, knees } from './silk.ts';
 import { PLH6, PLW6, VH, VW, caseBack, caseFront, lamp6, palm, pinned, plate6 } from './vitrine.ts';
 import { bubble } from '../phone/shell.ts';
 import { BENH, BENW, COUNTER, DUSTH, DUSTW, TILLH, TILLW, WATH, WATW, bench, cardigan, counterTop, ding, dustJar, gluedWing, lampWall, needle, till, wattHand } from './watts.ts';
+import { FLH, FLW, LIH, LIW, flight, landing3, landing5, lift, street, type Lift } from './stairs.ts';
 import { MOONLIGHT, embers, front, plate, steam, toast, toaster, under } from './kitchen.ts';
 import { DH, DW, DX, DY, HALL_H, boot, boots, chain, door, hallSheet, slipped, stairwell, toes, umbrella, underDoor } from './hall.ts';
 import { photo } from '../photo.ts';
@@ -221,17 +222,29 @@ const onemore: Show = {
 const MOONLIT = 0.42;
 
 // ================================================================ 11 THE STAIRS
+/** The lift and the staircase are painted while she still looks at the moon. */
+let lift11: Promise<Lift>, flight11: ReturnType<typeof flight>, panel11: Panel | null = null;
 const stairs: Show = {
-  enter: (s) => { s.L.hands = 'arms'; },
+  enter: (s) => { s.L.hands = 'arms'; s.L.wear = Math.max(s.L.wear, 4); panel11 = null; lift11 = s.g.wait(900).then(lift); flight11 = lift11.then(() => flight(s.g)); },
   cues: {
     'pose:turn': (s) => { s.w.look(0, -60, 1.12); s.g.snd.sfx('wing_open'); s.w.dusk = MOONLIT; s.L.aside.x.to = 150; }, 'is there a lift?': (s) => { s.w.look(0, 0, 1); s.L.aside.x.to = 0; s.L.gaze = { x: 0.2, y: 0 }; },
-    'There is. It has a light': (s) => { const p = s.put(svg(520, 1160, area([[250, 0], [540, 0], [540, 1160], [40, 1160]], '#ffcf7a', false, 'opacity=".34"') + area([[340, 0], [540, 0], [540, 1160], [190, 1160]], '#ffe2a6', false, 'opacity=".5"') + area([[430, 0], [540, 0], [540, 1160], [340, 1160]], '#fff6d8', false) + line([[430, -10, 7], [388, 580, 12], [338, 1170, 7]], INK, 4)), { x: 2240, y: 540 }); void p.to({ x: 1690 }, 700, outCubic); s.g.snd.sfx('bell', { vol: 0.5, rate: 0.8 }); s.L.gaze = { x: 1, y: 0 }; s.L.pose({ eyes: 'wide', ant: 'right' }); lift11 = p; },
-    'pose:': (s) => { s.L.gaze = null; void lift11.out({ x: 2260 }, 520); s.g.snd.sfx('door', { vol: 0.4, rate: 0.8 }); }, 'fifth floor.': (s) => { s.post(landing5(), '3:41'); }, 'third floor.': (s) => { s.post(landing3(), '4:58', { r: 8 }); void s.typed().then(() => s.g.wait(500)).then(() => s.lids(0.62, 900)).then(() => s.lids(0.3, 260)).then(() => s.lids(0.8, 1100)); },
-    'fx:black': async (s) => { s.g.ui.hush(); await s.lids(1, 500); s.dark(); s.w.dusk = 0; s.box.replaceChildren(); s.write('air'); return true; }, 'fx:light': async (s) => { s.g.gfx.post.lids = 1; s.g.gfx.post.fade = 0; s.w.black = false; await s.lids(0, 900); s.g.playMusic('gone', 3); return true; }, 'outside. the moon waited': (s) => { s.post(street(), '6:12'); void s.tween(9000, (k) => { s.w.dawn = k; }); },
+    'There is. It has a light': async (s) => {
+      const l = await lift11; if (s.over) return; l.set({ cab: -1, gate: 1, spill: 0, dial: -66 }); const p = (panel11 = s.panel(l.el, LIW, LIH, { x: 2320, y: 446, r: 7 })); void p.to({ x: 1576, r: 1.4 }, 480); s.g.snd.sfx('page', { rate: 0.7 }); s.L.aside.x.to = -150; s.L.gaze = { x: 1, y: -0.1 }; s.L.pose({ ant: 'right' });
+      // It comes from above, with the light first.
+      void s.g.wait(260).then(() => s.tween(1000, (k) => l.set({ cab: k - 1, spill: Math.max(0, k * 1.6 - 0.6), dial: -66 + 92 * k }), outCubic)).then(async () => { if (s.over) return; s.g.snd.sfx('bell', { vol: 0.5, rate: 0.8 }); s.L.pose({ eyes: 'wide', ant: 'right' }); await s.g.wait(160); if (s.over) return; s.g.snd.sfx('cord', { vol: 0.6, rate: 0.7 }); await s.tween(460, (k) => l.set({ gate: 1 - 0.75 * k }), outBack); });
+    },
+    // She lets it go, and the light with it.
+    'pose:': async (s) => { const l = await lift11; s.L.gaze = null; s.L.pose({ eyes: 'closed', ant: 'up' }); await s.g.wait(420); if (s.over) return true; s.g.snd.sfx('cord', { vol: 0.5, rate: 0.6 }); await s.tween(340, (k) => l.set({ gate: 0.25 + 0.75 * k })); s.g.snd.sfx('bell', { vol: 0.3, rate: 0.66 }); await s.tween(900, (k) => l.set({ cab: k, spill: Math.max(0, 1 - k * 1.7), dial: 26 + 50 * k }), inOutQuad); await s.g.wait(260); void panel11?.out({ x: 2380, r: 6 }, 420); s.L.aside.x.to = 0; return true; },
+    "She can't fly": async (s) => {
+      const f = await flight11; if (s.over) return; f.step(7); const p = (panel11 = s.panel(f.el, FLW, FLH, { x: 960, y: 1500, r: 5 }, 5)); void p.to({ x: 1010, y: 440, r: -1.2 }, 460); s.g.snd.sfx('page', { rate: 0.8 });
+      // One step after the other. The last ones are on the landing, and then the corner is too dark to see more.
+      void s.g.wait(420).then(async () => { for (let n = 6; n > -9 && !s.over && panel11 === p; n--) { s.g.snd.sfx('tap', { vol: 0.3 * Math.min(1, (n + 10) / 9), rate: 0.62 }); await s.tween(n < 0 ? 240 : 190, (k) => f.step(n + 1 - k, Math.sin(k * Math.PI) * (n < 0 ? 5 : 11))); await s.g.wait(n < 0 ? 70 : 120); } });
+    },
+    'fifth floor.': (s) => { void panel11?.out({ x: 2500, r: 4 }, 420); panel11 = null; s.post(landing5(), '3:41'); }, 'third floor.': (s) => { s.post(landing3(), '4:58', { r: 8 }); void s.typed().then(() => s.g.wait(500)).then(() => s.lids(0.62, 900)).then(() => s.lids(0.3, 260)).then(() => s.lids(0.8, 1100)); },
+    'fx:black': async (s) => { s.g.ui.hush(); await s.lids(1, 500); s.dark(); s.w.dusk = 0; s.box.replaceChildren(); s.write('air'); return true; }, 'fx:light': async (s) => { s.g.gfx.post.lids = 1; s.g.gfx.post.fade = 0; s.w.dawn = 0.6; s.w.cut(); s.w.black = false; await s.lids(0, 900); s.g.playMusic('gone', 3); return true; }, 'outside. the moon waited': (s) => { s.post(street(), '6:12'); void s.tween(3400, (k) => { s.w.dawn = 0.6 + 0.4 * k; }, outCubic); },
   },
   leave: (s) => s.g.wait(200), rest: (s) => s.room({ dawn: 1, bulbs: 0, open: true }),
 };
-let lift11: Prop;
 
 // ================================================================ 12 MOONRISE
 /** What she writes on the glass, in mirror writing. The same words as the line that follows (the unit test compares them). */
