@@ -5,10 +5,12 @@ import { fold, spaceless, words } from '../engine/words.ts';
 import { getLang, onLang, tr, type T } from '../engine/i18n.ts';
 import { face, thick } from '../ui/loud.ts';
 import type { Spot } from '../content/types.ts';
+import type { Kept } from '../game/run.ts';
+import { bill, door } from './sheets.ts';
 import './slate.css';
 
 /**
- * Her handwriting on things: with a finger in the dust on your table, on the window, in the notebook, on a square of paper.
+ * Her handwriting on things: with a finger in the dust on your table, on the window, in the notebook, on a square of paper, on the back of your electricity bill.
  * The line stays what it always was, a line of the interface: it is typed, hurried, logged and translated there. Only its letters are not shown on the page.
  * This class looks how far the line has got and draws the same letters into the room. There they lie in perspective, get the light of the room, and stay when the line is long gone.
  */
@@ -28,12 +30,12 @@ export const canvas = (w: number, h: number): [HTMLCanvasElement, CanvasRenderin
 // ---------------------------------------------------------------- letters
 interface Letter { s: string; x: number; y: number; r: number; k: number }
 export interface Laid { list: Letter[]; size: number; w: number; h: number }
-export interface Room { wide: number; high: number; sizes: readonly number[]; /** Distance of the lines, in sizes. */ gap?: number; left?: boolean; seed?: number; /** How unsteady the hand is. */ shake?: number; /** Upright window bars in front of it: a row moves a little, so that they cover as few letters as possible. */ bars?: readonly (readonly [number, number])[]; /** The middle of each row, when they do not simply follow each other. */ rows?: (n: number, size: number) => P2[] }
+export interface Room { wide: number; high: number; sizes: readonly number[]; /** Distance of the lines, in sizes. */ gap?: number; left?: boolean; /** Whose letters. */ font?: 'hand' | 'body'; seed?: number; /** How unsteady the hand is. */ shake?: number; /** Upright window bars in front of it: a row moves a little, so that they cover as few letters as possible. */ bars?: readonly (readonly [number, number])[]; /** The middle of each row, when they do not simply follow each other. */ rows?: (n: number, size: number) => P2[] }
 /** Puts a text into lines that fit, as big as possible, and shakes every letter a little: a finger is not a printer. Everything counts from the upper left corner of the block. */
 export function lay(text: string, o: Room): Laid {
   const [, c] = canvas(2, 2), lang = getLang(), gap = o.gap ?? 1, seed = o.seed ?? 1, q = o.shake ?? 1, list = words(text, lang); let out: Laid = { list: [], size: 0, w: 0, h: 0 };
   for (const size of o.sizes) {
-    c.font = `${size}px ${face('hand')}`; const long = (s: string): number => c.measureText(s).width, rows: { s: string; x: number }[][] = [[]], ends = [0]; let at = 0; const next = (): void => { rows.push([]); ends.push(0); at = 0; }, put = (s: string, l: number): void => { rows.at(-1)!.push({ s, x: at }); at += l; ends[rows.length - 1] = at; };
+    c.font = `${size}px ${face(o.font ?? 'hand')}`; const long = (s: string): number => c.measureText(s).width, rows: { s: string; x: number }[][] = [[]], ends = [0]; let at = 0; const next = (): void => { rows.push([]); ends.push(0); at = 0; }, put = (s: string, l: number): void => { rows.at(-1)!.push({ s, x: at }); at += l; ends[rows.length - 1] = at; };
     if (spaceless(lang)) { let x = 0; const p = list.map((w) => { const l = long(w.s), r = { s: w.s, x, w: l }; x += l; return r; }), cut = new Set(fold(p, o.wide)); p.forEach((a, i) => { if (a.s.trim()) put(a.s, a.w); else at += a.w; if (cut.has(i)) next(); }); }
     else for (const w of list) { const l = long(w.space ? ' ' : w.s); if (w.space) { if (at) at += l; continue; } if (at + l > o.wide && at) next(); put(w.s, l); }
     const mids = o.rows?.(rows.length, size), w = Math.max(...ends); out = { list: [], size, w: mids ? o.wide : w, h: rows.length * size * gap };
@@ -45,6 +47,10 @@ export function lay(text: string, o: Room): Laid {
     if (out.h <= o.high && Math.max(...ends) <= o.wide) break;
   }
   return out;
+}
+/** Several rules in one line of the script: every number begins a row of its own. */
+function page(text: string, o: Room): Laid {
+  const out: Laid = { list: [], size: o.sizes[0], w: 0, h: 0 }; for (const part of text.split(/(?<=[\s。])(?=\d+\.\s|その\d|[一二三四五六七八]、)/)) { const l = lay(part, o); for (const q of l.list) out.list.push({ ...q, y: q.y + out.h }); out.h += l.h; out.w = Math.max(out.w, l.w); } return out;
 }
 
 // ---------------------------------------------------------------- what she writes on
@@ -94,6 +100,9 @@ function ink(c: CanvasRenderingContext2D, l: Letter, x: number, y: number, size:
   c.save(); c.translate(x + l.x, y + l.y); c.rotate(l.r); c.scale(l.k, l.k * tall); c.font = `${size}px ${face('hand')}`; c.lineJoin = 'round'; c.fillStyle = c.strokeStyle = color; c.fillText(l.s, 0, 0); c.lineWidth = size * (0.012 + thick()); c.strokeText(l.s, 0, 0); c.restore();
 }
 
+/** Your own handwriting, with the pencil she has lent you. */
+function yours(c: CanvasRenderingContext2D, l: Letter, x: number, y: number, size: number): void { c.save(); c.translate(x + l.x, y + l.y); c.rotate(l.r); c.scale(l.k, l.k); c.font = `${size}px ${face('body')}`; c.fillStyle = 'rgba(62,54,92,.92)'; c.fillText(l.s, 0, 0); c.fillStyle = 'rgba(62,54,92,.5)'; c.fillText(l.s, 1.2, 0.8); c.restore(); }
+
 type Pen = (c: CanvasRenderingContext2D, l: Letter, x: number, y: number, size: number) => void;
 /** What each thing is: how big its picture is, how much room for letters it has, how it is made, what writes on it, and where it lies (the middle, on the table). */
 interface Kind { size: (l: Laid) => [number, number]; room: (seed: number, mirrored: boolean) => Room; paint: (c: CanvasRenderingContext2D, w: number, h: number, seed: number) => void; pen: Pen; at: [number, number, number]; /** Where the text begins, when it does not stand in the middle. */ from?: [number, number] }
@@ -101,18 +110,25 @@ interface Kind { size: (l: Laid) => [number, number]; room: (seed: number, mirro
 export const PANES = { w: 562, h: 640 } as const; const BARS = [[136, 160], [349, 373]] as const, RULE = 78;
 const across = (mirrored: boolean) => (n: number, size: number): P2[] => { const low = Math.min(n, size * 3.1 < 300 ? 3 : 2), up = n - low, x = (v: number): number => (mirrored ? PANES.w - v : v); return [...Array.from({ length: up }, (_, i): P2 => [x(256), 292 - (up - 1 - i) * size * 1.02 - size * 0.04]), ...Array.from({ length: low }, (_, i): P2 => [x(272), 344 + size * 0.46 + (270 - low * size * 1.02) * 0.4 + i * size * 1.02])]; };
 const pane = (sizes: readonly number[]) => (seed: number, mirrored: boolean): Room => ({ wide: 474, high: 560, sizes, gap: 1.02, seed, rows: across(mirrored), bars: BARS.map(([a, b]) => (mirrored ? [PANES.w - b, PANES.w - a] : [a, b])) });
+/** The bill, in stage pixels: how big, where its first row begins, how much of it can be written on. Number four has its number in her hand and the rest in yours. */
+const BILL = { w: 520, h: 484, x: 40, y: 52, wide: 440, high: 404, size: 43, gap: 5, yours: 48 } as const;
 const KIND: Record<Spot, Kind> = {
   table: { size: (l) => [Math.max(l.w, 470) + 230, Math.max(l.h, 150) + 84], room: (seed) => ({ wide: 860, high: 262, sizes: [190, 150, 124, 108, 94, 82, 72, 64, 58], gap: 0.98, seed }), paint: film, pen: plough, at: [1010, 172, -0.012] },
   book: { size: () => [1200, 396], room: (seed) => ({ wide: 1040, high: 84, sizes: [78, 72, 66, 60, 54, 48, 43], gap: 1.05, left: true, seed, shake: 0.6 }), paint: (c, w, h) => book(c, w, h, RULE), pen: (...a) => ink(...a, '#2a1240', 1.24), at: [960, 206, 0.012], from: [112, 72] },
   square: { size: () => [700, 470], room: (seed) => ({ wide: 570, high: 350, sizes: [96, 84, 74, 66, 58, 50], gap: 1.04, left: true, seed, shake: 0.8 }), paint: square, pen: (...a) => ink(...a, '#2a1240'), at: [960, 190, -0.05] },
   glass: { size: () => [PANES.w * 1.5, PANES.h * 1.5], room: pane([92, 84, 78, 72, 66, 60, 54]), paint: () => {}, pen: dab, at: [0, 0, 0] },
   fog: { size: () => [PANES.w * 1.5, PANES.h * 1.5], room: pane([86, 80, 74, 68, 62, 56, 50]), paint: () => {}, pen: wipe, at: [0, 0, 0] },
+  bill: { size: () => [BILL.w * 1.5, BILL.h * 1.5], room: (seed) => ({ wide: BILL.wide, high: 1e4, sizes: [BILL.size], gap: 1.06, left: true, seed, shake: 0.8 }), paint: bill, pen: (...a) => ink(...a, '#2a1240'), at: [304, 616, -0.03] },
+  note: { size: () => [500 * 1.5, 440 * 1.5], room: (seed) => ({ wide: 292, high: 226, sizes: [64, 58, 52, 47, 43], gap: 1.02, seed, shake: 0.8 }), paint: door, pen: (...a) => ink(...a, '#2a1240'), at: [312, 630, -0.02] },
 };
-const upright = (on: Spot): boolean => on === 'glass' || on === 'fog';
+const upright = (on: Spot): boolean => on === 'glass' || on === 'fog', held = (on: Spot): boolean => on === 'bill' || on === 'note';
+/** Three places, and in each of them one thing at a time: the table, the window, the air beside her. */
+const place3 = (on: Spot): number => (upright(on) ? 1 : held(on) ? 2 : 0);
 /** The words in quotation marks. They are the ones that somebody has written down somewhere. */
 export const quoted = (s: string): string => /["“”«»「『]([^"“”«»「」『』]+)["“”«»」』]/.exec(s)?.[1] ?? '';
 
-interface Slate { on: Spot; c: HTMLCanvasElement; tex: Tex; mesh: Mesh; say: () => string; laid: Laid; above: readonly T[]; mirrored: boolean; seed: number; /** Where the text starts on the picture. */ x: number; y: number; shown: number; alpha: number; to: number; /** Where its middle lies on the table, how it is turned, how big it is. */ px: number; py: number; r: number; k: number; /** How far a hand has wiped over it, in its own pixels. */ clean?: number; /** Nobody wipes this. */ stays?: T; /** It comes to light when the hand has gone over it. */ under?: boolean }
+type Rule = NonNullable<Kept['bill']>[number];
+interface Slate { on: Spot; /** On the bill: how many rules are older than this one, whether you write it, and how many of your letters are there already. */ upto?: number; you?: boolean; auto?: number; c: HTMLCanvasElement; tex: Tex; mesh: Mesh; say: () => string; laid: Laid; above: readonly T[]; mirrored: boolean; seed: number; /** Where the text starts on the picture. */ x: number; y: number; shown: number; alpha: number; to: number; /** Where its middle lies on the table, how it is turned, how big it is. */ px: number; py: number; r: number; k: number; /** How far a hand has wiped over it, in its own pixels. */ clean?: number; /** Nobody wipes this. */ stays?: T; /** It comes to light when the hand has gone over it. */ under?: boolean }
 /** Where an older line goes when a new one needs the middle: beside her arms, left and right. */
 const OLD = [{ px: 1716, py: 176, r: 0.12 }, { px: 226, py: 262, r: -0.11 }, { px: 1694, py: 338, r: -0.06 }, { px: 268, py: 420, r: 0.08 }] as const;
 const NONE: Laid = { list: [], size: 60, w: 0, h: 0 };
@@ -122,44 +138,62 @@ export class Slates {
   private list: Slate[] = []; private now: Slate | null = null; private line: Typed | null = null; private seed = 3; private breath: HTMLCanvasElement | null = null;
   /** The end of the last letter on the stage, while she is writing: her finger is there. */ nib: { x: number; y: number } | null = null;
   constructor(private g: Gfx) { onLang(() => { for (const s of this.list) this.again(s); }); }
+  /** What stands on the back of the bill tonight. */ rules: Rule[] = [];
   /** Something to write on lies in the middle of the table. */
-  get open(): boolean { return this.list.some((s) => s.to === 1 && !upright(s.on) && !s.stays); }
+  get open(): boolean { return this.list.some((s) => s.to === 1 && !place3(s.on) && !s.stays); }
   /** The line on the page belongs to a thing in the room just now. */ get taken(): boolean { return !!this.line; }
   /** There is something to read on the window. */
   get window(): boolean { return this.list.some((s) => s.to > 0 && upright(s.on)); }
 
   /** An empty patch of dust, a clean page, a square of paper. `above`: lines that stand there already. */
-  blank(on: Spot, above: readonly T[] = []): void { if (!this.list.some((s) => s.on === on && s.to === 1 && !s.laid.list.length)) { this.aside(on); this.list.push(this.make(on, NONE, still, above)); } }
+  blank(on: Spot, above: readonly T[] = []): void { if (!this.list.some((s) => s.on === on && s.to === 1 && (on === 'bill' || !s.laid.list.length))) { this.aside(on); this.list.push(this.make(on, NONE, still, above)); } }
   /** From now on this line is written on something. Call it right after the line was put up. `say` is the text in the language of the moment. */
-  write(on: Spot, line: Typed, say: () => string, o: { above?: readonly T[]; mirrored?: boolean } = {}): void {
-    this.free(); this.seed = (this.seed % 90) + 7; const k = KIND[on], laid = lay(line.text, k.room(this.seed, !!o.mirrored)); let s = this.list.find((x) => x.on === on && x.to === 1 && !x.laid.list.length && x.c.width >= k.size(laid)[0]);
+  write(on: Spot, line: Typed, say: () => string, o: { above?: readonly T[]; mirrored?: boolean; write?: T } = {}): void {
+    this.free(); if (on === 'bill') { if (o.write) this.rules.push({ t: o.write }); const a = this.swap(on), s = this.make(on, page(line.text, KIND.bill.room(this.seed, false)), say, [], false, this.rules.length - 1); s.alpha = a; this.list.push(s); this.now = s; this.line = line; line.el.classList.add('slated'); return; }
+    this.seed = (this.seed % 90) + 7; const k = KIND[on], laid = lay(line.text, k.room(this.seed, !!o.mirrored)); let s = this.list.find((x) => x.on === on && x.to === 1 && !x.laid.list.length && x.c.width >= k.size(laid)[0]);
     if (s) { s.say = say; s.laid = laid; this.start(s); } else { this.aside(on); this.list.push((s = this.make(on, laid, say, o.above ?? [], !!o.mirrored))); } this.now = s; this.line = line; line.el.classList.add('slated'); if (o.mirrored) line.el.classList.add('slowly');
   }
   /** Something that is there at once, and that nobody wipes away: the word she missed. */
   leave(text: T, wiping = false): void { this.list = this.list.filter((x) => { if (x.stays) this.g.free(x.tex); return !x.stays; }); const say = (): string => quoted(tr(text)), laid = lay(say(), { wide: 420, high: 130, sizes: [118, 100, 86, 74, 62], seed: 41 }); if (!laid.list.length) return; const s = this.make('table', laid, say); Object.assign(s, { px: 1700, py: 214, r: 0.07, k: 0.8, stays: text, ...(wiping ? { under: true, to: 0 } : {}) }); this.bend(s); this.fill(s); this.list.push(s); }
+  up(on: Spot): boolean { return this.list.some((s) => s.on === on && s.to === 1); }
   get left(): T | null { return this.list.find((s) => s.stays)?.stays ?? null; }
   /** What lay in the middle makes room. Dust with words in it goes to the side of the table, an empty patch is used up. */
-  aside(on?: Spot): void { let i = 0; for (const o of [...this.list].reverse()) { if (o.stays || o.clean !== undefined) continue; if (o.on !== 'table') { if (!on || o.on === on || upright(on) === upright(o.on)) o.to = 0; continue; } const p = OLD[i]; if (!p || !o.laid.list.length) { o.to = 0; continue; } i++; if (o.px === p.px && o.py === p.py) continue; Object.assign(o, p, { k: Math.min(0.6, 470 / o.c.width), alpha: 0, to: 0.66 }); this.bend(o); } if (!on || this.now?.to !== 1) this.free(); }
+  aside(on?: Spot): void { let i = 0; for (const o of [...this.list].reverse()) { if (o.stays || o.clean !== undefined) continue; if (o.on !== 'table') { if (!on || o.on === on || place3(on) === place3(o.on)) o.to = 0; continue; } const p = OLD[i]; if (!p || !o.laid.list.length) { o.to = 0; continue; } i++; if (o.px === p.px && o.py === p.py) continue; Object.assign(o, p, { k: Math.min(0.6, 470 / o.c.width), alpha: 0, to: 0.66 }); this.bend(o); } if (!on || this.now?.to !== 1) this.free(); }
   /** One kind of thing is taken away. */
   away(on: Spot): void { for (const s of this.list) if (s.on === on && !s.stays) s.to = 0; if (this.now?.on === on) this.free(); }
 
-  private make(on: Spot, laid: Laid, say: () => string, above: readonly T[] = [], mirrored = false): Slate {
-    const K = KIND[on], [w, h] = K.size(laid), [c, x] = canvas(w, h), [px, py, r] = K.at; const s: Slate = { on, c, tex: this.g.tex(c), mesh: new Mesh(w, h, 10, 6), say, laid, above, mirrored, seed: this.seed, x: 0, y: 0, shown: 0, alpha: 0, to: 1, px, py, r, k: 1 }; this.start(s); K.paint(x, w, h, this.seed); if (on === 'fog') this.mist(s); this.write0(s); this.bend(s); this.g.update(s.tex, c); return s;
+  /** Number four is yours. null = it is still blank, a text = you write it, sign by sign. `twice` = she underlines what was written last. */
+  four(t: T | null): void { const R = this.rules, i = R.length - 1; if (t && R[i] && !R[i].t) R[i] = { t, you: true }; else R.push(t ? { t, you: true } : { t: null }); this.renew(!!t); }
+  twice(): void { const r = this.rules.at(-1); if (r) r.twice = true; this.renew(false); }
+  /** The bill once more, with what stands on it now. */
+  private renew(typed: boolean): void { const a = this.swap('bill'); this.free(); const n = this.rules.length, r = this.rules[n - 1], s = typed && r.t ? this.make('bill', this.mine(r.t), () => tr(r.t!), [], false, n - 1, true) : this.make('bill', NONE, still, [], false, n); s.alpha = a; this.list.push(s); }
+  /** The same paper with something new on it: it does not go away and come back, it only twitches. */
+  private swap(on: Spot): number { const o = this.list.find((s) => s.on === on && s.to === 1); this.aside(on); if (!o) return 0; this.list = this.list.filter((s) => s !== o); this.g.free(o.tex); return Math.min(o.alpha, 0.95); }
+  private mine(t: T): Laid { const l = lay(tr(t), { ...KIND.bill.room(this.seed, false), wide: BILL.wide - BILL.yours, font: 'body', shake: 0.5, sizes: [BILL.size - 5] }); for (const q of l.list) q.x += BILL.yours; return l; }
+  /** The older rules, from the top. When there is no room left for the newest one, the paper is pulled up, and the first rules disappear behind its fold. */
+  private older(s: Slate): void {
+    let y = 0; const c = s.c.getContext('2d')!, G = BILL.gap, rows = this.rules.slice(0, s.upto).map((r, i) => { const l = r.you ? this.mine(r.t!) : page(r.t ? tr(r.t) : '4.', KIND.bill.room(9 + i * 5, false)), q = { r, l, y }; y += l.h + G; return q; }), up = Math.max(0, y + s.laid.h - BILL.high); s.x = BILL.x; s.y = BILL.y + y - up; c.save(); c.scale(1.5, 1.5);
+    const four = (at: number): void => { for (const q of page('4.', KIND.bill.room(29, false)).list) ink(c, q, BILL.x, at, BILL.size, '#2a1240'); };
+    for (const { r, l, y: y0 } of rows) { const at = BILL.y + y0 - up, row = l.size * 1.06; /* whole rows only: no row loses its head under the fold */ for (const q of l.list) if (at + (Math.round(q.y / row - 0.76) + 0.76) * row > BILL.y + row * 0.6) (r.you ? yours : (KIND.bill.pen as typeof yours))(c, q, BILL.x, at, l.size); if (r.you) four(at); else if (!r.t) stroke(c, [[BILL.x + 52, at + row * 0.8, 2], [BILL.x + 200, at + row * 0.83, 3], [BILL.x + 410, at + row * 0.78, 1.6]], '#2a1240', 0.8, 5); if (r.twice) for (const d of [0, 9]) stroke(c, [[BILL.x + 46, at + l.h + 1 + d, 2.4], [BILL.x + 46 + l.w * 0.5, at + l.h - 2 + d, 5], [BILL.x + 58 + l.w, at + l.h + 2 + d, 2]], '#d9558f', 0.9, 6 + d); }
+    if (s.you) four(s.y); c.restore();
   }
-  private start(s: Slate): void { const f = KIND[s.on].from; s.x = f ? f[0] : upright(s.on) ? 0 : (s.c.width - s.laid.w) / 2; s.y = f ? f[1] + s.above.length * RULE : upright(s.on) ? 0 : (s.c.height - s.laid.h) / 2; }
+  private make(on: Spot, laid: Laid, say: () => string, above: readonly T[] = [], mirrored = false, upto?: number, you?: boolean): Slate {
+    const K = KIND[on], [w, h] = K.size(laid), [c, x] = canvas(w, h), [px, py, r] = K.at; const s: Slate = { on, c, tex: this.g.tex(c), mesh: new Mesh(w, h, 10, 6), say, laid, above, mirrored, seed: this.seed, x: 0, y: 0, shown: 0, alpha: 0, to: 1, px, py, r, k: 1, ...(on === 'bill' ? { upto: upto ?? this.rules.length, you, ...(you ? { auto: 0 } : {}) } : {}) }; this.start(s); K.paint(x, w, h, this.seed); if (on === 'bill') this.older(s); if (on === 'fog') this.mist(s); this.write0(s); this.bend(s); this.g.update(s.tex, c); return s;
+  }
+  private start(s: Slate): void { const f = KIND[s.on].from; if (held(s.on)) { s.x = (s.c.width / 1.5 - s.laid.w) / 2 + 8; s.y = (s.c.height / 1.5 - s.laid.h) / 2 + 16; return; } s.x = f ? f[0] : upright(s.on) ? 0 : (s.c.width - s.laid.w) / 2; s.y = f ? f[1] + s.above.length * RULE : upright(s.on) ? 0 : (s.c.height - s.laid.h) / 2; }
   /** The older lines on a page. */
   private write0(s: Slate): void { const c = s.c.getContext('2d')!, K = KIND[s.on]; s.above.forEach((t, i) => { const l = lay(tr(t), K.room(s.seed + 3 + i, false)); for (const q of l.list) ink(c, q, s.x, K.from![1] + i * RULE, l.size, 'rgba(74,58,104,.78)', 1.24); }); }
   /** The fog is an old drawing: her breath on the window, from the ending in which she says good night there. */
   private mist(s: Slate): void { const put = (b: HTMLCanvasElement): void => { const c = s.c.getContext('2d')!; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-over'; c.globalAlpha = 0.9; const top = Math.min(...s.laid.list.map((l) => l.y), 420) * 1.5 - 150; c.drawImage(b, -0.09 * s.c.width, top, 1.18 * s.c.width, 1.03 * s.c.height - top); c.restore(); this.g.update(s.tex, s.c); }; if (this.breath) put(this.breath); else void Promise.all([import('./ending/bed.ts'), import('./ending/stage.ts'), import('../ui/scrap.ts')]).then(([b, st, sc]) => st.bake(sc.data(b.breath()), b.FGW, b.FGH)).then((b) => { this.breath = b; if (this.list.includes(s)) { const n = s.shown; put(b); s.c.getContext('2d')!.globalCompositeOperation = 'source-over'; s.shown = 0; this.letters(s, n); this.g.update(s.tex, s.c); } }).catch(() => {}); }
   /** The same line in another language: somebody has opened the options. */
-  private again(s: Slate): void { const o = { px: s.px, py: s.py, r: s.r, k: s.k, alpha: s.alpha, to: s.to, stays: s.stays, clean: s.clean }, K = KIND[s.on], text = s.say(), laid = text ? lay(text, s.stays ? { wide: 420, high: 130, sizes: [118, 100, 86, 74, 62], seed: 41 } : K.room(s.seed, s.mirrored)) : NONE, n = this.make(s.on, laid, s.say, s.above, s.mirrored); this.g.free(s.tex); Object.assign(s, n, o); this.bend(s); this.fill(s); }
+  private again(s: Slate): void { const o = { px: s.px, py: s.py, r: s.r, k: s.k, alpha: s.alpha, to: s.to, stays: s.stays, clean: s.clean }, K = KIND[s.on], text = s.say(), laid = s.on === 'bill' ? (s.you ? this.mine(this.rules[s.upto!].t!) : text ? page(text, K.room(s.seed, false)) : NONE) : text ? lay(text, s.stays ? { wide: 420, high: 130, sizes: [118, 100, 86, 74, 62], seed: 41 } : K.room(s.seed, s.mirrored)) : NONE, n = this.make(s.on, laid, s.say, s.above, s.mirrored, s.upto, s.you); this.g.free(s.tex); Object.assign(s, n, o); this.bend(s); this.fill(s); }
   private fill(s: Slate): void { this.letters(s, s.laid.list.length); this.g.update(s.tex, s.c); }
-  private letters(s: Slate, n: number): void { const c = s.c.getContext('2d')!, z = upright(s.on) ? 1.5 : 1; c.save(); c.scale(z, z); for (; s.shown < n; s.shown++) KIND[s.on].pen(c, s.laid.list[s.shown], s.x, s.y, s.laid.size); c.restore(); }
-  private bend(s: Slate): void { if (upright(s.on)) return; const { width: w, height: h } = s.c; s.mesh.deform((x, y, q) => { [q.x, q.y] = this.at(s, x - w / 2, y - h / 2); }); }
+  private letters(s: Slate, n: number): void { const c = s.c.getContext('2d')!, z = place3(s.on) ? 1.5 : 1, pen = s.you ? yours : KIND[s.on].pen; c.save(); c.scale(z, z); for (; s.shown < n; s.shown++) pen(c, s.laid.list[s.shown], s.x, s.y, s.laid.size); c.restore(); }
+  private bend(s: Slate): void { if (place3(s.on)) return; const { width: w, height: h } = s.c; s.mesh.deform((x, y, q) => { [q.x, q.y] = this.at(s, x - w / 2, y - h / 2); }); }
   private at(s: Slate, u: number, v: number): P2 { const a = Math.cos(s.r) * s.k, b = Math.sin(s.r) * s.k; return lie(s.px + u * a - v * b, s.py + u * b + v * a); }
   /** The line on the page is an ordinary one again. */
   free(): void { this.line?.el.classList.remove('slated', 'slowly', 'read'); this.line = this.now = this.nib = null; }
-  clear(): void { this.free(); for (const s of this.list) this.g.free(s.tex); this.list = []; }
+  clear(): void { this.free(); for (const s of this.list) this.g.free(s.tex); this.list = []; this.rules = []; }
 
   /** A hand wipes over the table, from one place on it to another. True when there was something. */
   rub(from: number, to: number, wide = 250): boolean {
@@ -171,18 +205,23 @@ export class Slates {
 
   /** `view` is the camera for the table, `room` the one for the window. */
   update(dt: number, view: Mat, room: Mat): void {
-    for (const s of this.list) s.alpha = damp(s.alpha, s.to, s.to === 1 ? 0.07 : s.clean ? 0.5 : 0.22, dt); this.list = this.list.filter((s) => { if (s.to || s.under || s.alpha > 0.01) return true; this.g.free(s.tex); return false; });
+    for (const s of this.list) s.alpha = damp(s.alpha, s.to, held(s.on) ? 0.11 : s.to === 1 ? 0.07 : s.clean ? 0.5 : 0.22, dt); this.list = this.list.filter((s) => { if (s.to || s.under || s.alpha > 0.01) return true; this.g.free(s.tex); return false; });
+    for (const s of this.list) if (s.auto !== undefined && s.shown < s.laid.list.length) { s.auto += dt * 26; const n = Math.min(s.laid.list.length, Math.floor(s.auto)); if (n > s.shown) { this.letters(s, n); this.g.update(s.tex, s.c); } }
     const s = this.now, l = this.line; if (s && l && l.on && l.text !== s.say()) this.free(); if (!this.now || !s || !l || !l.on) { this.nib = null; return; } const n = l.typing ? l.el.querySelectorAll('.c.in').length : s.laid.list.length;
     if (n > s.shown) { this.letters(s, Math.min(n, s.laid.list.length)); this.g.update(s.tex, s.c); } if (s.mirrored && !l.typing) l.el.classList.add('read');
-    const e = s.laid.list[Math.max(0, s.shown - 1)], up = upright(s.on), spot = (x: number, y: number): P2 => (up ? apply(room, s.mirrored ? PANES.w - x : x, y) : apply(view, ...this.at(s, x - s.c.width / 2, y - s.c.height / 2))) as P2; if (!e) return;
+    const e = s.laid.list[Math.max(0, s.shown - 1)], up = upright(s.on), hang = held(s.on), spot = (x: number, y: number): P2 => (hang ? apply(this.stands(s, this.near), x * 1.5, y * 1.5) : up ? apply(room, s.mirrored ? PANES.w - x : x, y) : apply(view, ...this.at(s, x - s.c.width / 2, y - s.c.height / 2))) as P2; if (!e) return;
     if (!s.mirrored) { const [x, y] = spot(s.x + e.x + s.laid.size * 0.72, s.y + e.y - s.laid.size * 0.5); l.el.style.setProperty('--mx', `${Math.round(x - l.el.offsetLeft)}px`); l.el.style.setProperty('--my', `${Math.round(y - l.el.offsetTop)}px`); }
-    if (l.typing && !up) { const j = 0.5 + 0.5 * Math.sin(performance.now() / 38), [nx, ny] = spot(s.x + e.x + s.laid.size * (0.18 + 0.2 * j), s.y + e.y - s.laid.size * (0.1 + 0.3 * (1 - j))); this.nib = { x: nx, y: ny }; } else this.nib = null;
+    if (l.typing && !up && !hang) { const j = 0.5 + 0.5 * Math.sin(performance.now() / 38), [nx, ny] = spot(s.x + e.x + s.laid.size * (0.18 + 0.2 * j), s.y + e.y - s.laid.size * (0.1 + 0.3 * (1 - j))); this.nib = { x: nx, y: ny }; } else this.nib = null;
   }
   /** Everything that lies flat on the table. `view` is the camera for the table, `tint` its light. */
   table(view: Mat, tint: RGB, alpha: number, lit: number): void {
     // Moth dust shines a little on its own, so it can be read when the power is gone.
-    const glow = tint.map((v, i) => Math.max(v, lerp([0.62, 0.66, 0.74][i], v, clamp(lit * 1.6)))) as RGB; for (const s of this.list) if (!upright(s.on) && s.alpha > 0.01) this.g.mesh(s.tex, s.mesh, view, { tint: s.on === 'table' ? glow : tint, alpha: s.alpha * alpha });
+    const glow = tint.map((v, i) => Math.max(v, lerp([0.62, 0.66, 0.74][i], v, clamp(lit * 1.6)))) as RGB; for (const s of this.list) if (!place3(s.on) && s.alpha > 0.01) this.g.mesh(s.tex, s.mesh, view, { tint: s.on === 'table' ? glow : tint, alpha: s.alpha * alpha });
   }
+  /** Where a paper stands that is held up beside her. It comes up from behind the table, and goes down there again. */
+  private near: Mat = [1, 0, 0, 1, 0, 0]; private stands(s: Slate, view: Mat): Mat { const d = 1 - s.alpha; return mul(view, place(s.px - 26 * d, s.py + 540 * d, s.r - 0.09 * d, 1 / 1.5, 1 / 1.5, s.c.width / 2, s.c.height / 2)); }
+  /** The papers beside her. */
+  air(view: Mat, tint: RGB): void { this.near = view; for (const s of this.list) if (held(s.on) && s.alpha > 0.01) this.g.sprite(s.tex, this.stands(s, view), { tint }); }
   /** What stands on the window, between the sky and the bars. `room` has its zero in the upper left corner of the panes. */
   glass(room: Mat, day: number): void { for (const s of this.list) if (upright(s.on) && s.alpha > 0.01) this.g.sprite(s.tex, mul(room, s.mirrored ? [-1 / 1.5, 0, 0, 1 / 1.5, PANES.w, 0] : place(0, 0, 0, 1 / 1.5, 1 / 1.5)), { tint: s.on === 'fog' ? [lerp(0.56, 0.86, day), lerp(0.6, 0.86, day), lerp(0.86, 0.96, day)] : [0.86, 0.86, 0.84], alpha: s.alpha * (s.on === 'fog' ? 0.9 : 1) }); }
 }
