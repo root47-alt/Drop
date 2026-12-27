@@ -98,7 +98,7 @@ export class Voice {
     );
     this.lastSpoke = g.dir.now;
     mood.wear(pose ?? {});
-    if (say) g.snd.hum(TILDE.test(line) ? 'coo' : (HUM[pose?.eyes ?? 'half'] ?? 'talk'), { vol: 0.8 });
+    if (say) g.snd.hum(TILDE.test(line) ? 'coo' : (HUM[pose?.eyes ?? 'half'] ?? 'talk'), { vol: 0.6 });
     else g.snd.sfx('page', { vol: 0.35, rate: 1.2 });
   }
 

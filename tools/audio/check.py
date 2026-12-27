@@ -38,12 +38,12 @@ MOOD_SPREAD = 3.0                   # dB between the moods of her voice
 TWIN = .90                          # two variations of an effect are the same sound above this correlation
 SECONDS = {'win': (.8, 2.5), 'lose': (.8, 2.5), 'rise': (2.5, 3.6), 'bulb_buzz': (.9, 1.6), 'draw': (.6, 1.1), 'sing': (3.2, 5.2), 'sing_dark': (4, 9), 'note': (.15, .8)}
 INTERFACE = ('ui_move', 'ui_ok', 'ui_back', 'ui_deny', 'ui_open', 'ui_type', 'card_hover', 'note', 'ant_twitch', 'tap', 'press', 'page', 'dust', 'bell',
-             'tag', 'eyes', 'ants', 'wings', 'shuffle', 'lamp_spark', 'shop_swap', 'shop_receipt', 'shop_pocket', 'print_line')
+             'tag', 'eyes', 'ants', 'wings', 'shuffle', 'lamp_spark', 'shop_swap', 'shop_receipt', 'shop_pocket', 'print_line', 'comes_down', 'tag_lie')
 BIG = ('crash', 'thunder', 'win', 'lose', 'called', 'stamp', 'blackout_take', 'power_down', 'power_up', 'thud', 'flop', 'reveal', 'reward', 'trick', 'double', 'poster', 'knock', 'toast', 'plug', 'bulb_kiss', 't_photo', 'card_pair', 'window_close', 'door',
        'clack', 'jackpot', 'face_down', 'run_lost', 'again', 'word_works')  # these may hit
 SWELL = ('rise', 'wind', 'fridge', 'dust', 'heartbeat', 'blow', 'bulb_buzz', 'thunder', 'power_up', 'wing_open', 'lipstick', 'draw', 'phone_buzz', 'bulb_squeak',
-         'pull', 'into_head', 'over', 'face_down', 'in_dark', 'run_won', 'new_lamp', 'again', 'shop_sticker', 'shop_drawer', 'shop_receipt', 't_plugs', 't_gloves', 't_box', 't_coffee')  # these may take their time
-IN_ORDER = ('note', 'lamp', 'lamp_dies', 'new_lamp', 'ha', 'into_head', 'over', 'shop_drawer')         # a scale or a row of sizes: the game picks the one it needs, so two of them may be alike
+         'pull', 'into_head', 'over', 'face_down', 'in_dark', 'run_won', 'new_lamp', 'again', 'shop_sticker', 'shop_drawer', 'shop_receipt', 't_plugs', 't_gloves', 't_box', 't_coffee', 'no_better')  # these may take their time
+IN_ORDER = ('note', 'lamp', 'lamp_dies', 'new_lamp', 'ha', 'into_head', 'over', 'lamp_times', 'shop_drawer')   # a scale or a row of sizes: the game picks the one it needs, so two of them may be alike
 # What the game does with the layers (levels() in src/game.ts): lamps -> gain of every stem. Buses as in src/engine/audio.ts.
 LAMPS = {0: dict(bass=1, pad=.25, hum=.8), 1: dict(bass=1, pluck=1, pad=.7, hum=.8), 3: dict(bass=1, pluck=1, keys=1, pad=.7, hum=.35), 5: dict(bass=1, pluck=1, keys=1, drums=1, pad=.7, hum=.35),
          7: dict(bass=1, pluck=1, keys=1, drums=1, bells=1, pad=.7, hum=.35), 'two cards': dict(bass=.25, pad=.3, tension=1)}
