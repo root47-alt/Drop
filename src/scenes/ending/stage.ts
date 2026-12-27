@@ -58,8 +58,13 @@ export class Stage {
   lids(to: number, ms = 900): Promise<void> { const p = this.g.gfx.post, f = p.lids; return this.tween(ms, (k) => { p.lids = f + (to - f) * k; }); }
   flash(k = 0.8, c: [number, number, number] = [1, 1, 1], ms = 500): void { const p = this.g.gfx.post, q = this.g.data.settings.flash ? k : k * 0.25; p.flash = c; p.flashK = q; void this.g.dir.tween(ms, (t) => { p.flashK = q * (1 - t); }, outCubic); }
   /** Puts another picture where the room is, for as long as the scene lasts. */
-  async scenery(src: string, w = 2304, hh = 1317): Promise<void> { const c = await bake(src, w, hh); if (this.closed) return; const t = this.w.tex, own = t.night; t.night = this.g.gfx.tex(c); let on = true; this.home = () => { if (on) { on = false; t.night = own; } }; this.undo(this.home); }
+  async scenery(src: string | HTMLCanvasElement, w = 2304, hh = 1317): Promise<void> { const c = typeof src === 'string' ? await bake(src, w, hh) : src; if (this.closed) return; const t = this.w.tex, own = { night: t.night, noon: t.noon }, mine = this.g.gfx.tex(c); t.night = t.noon = mine; let on = true; this.home = () => { if (on) { on = false; Object.assign(t, own); this.g.gfx.free(mine); } }; this.undo(this.home); }
   home: () => void = () => {};
+  /** Another table, for as long as the scene lasts. */
+  async board(src: string, w: number, hh: number): Promise<void> { const c = await bake(src, w, hh); if (this.closed) return; const t = this.g.gfx.tex(c); this.w.board = t; this.undo(() => { if (this.w.board === t) this.w.board = null; this.g.gfx.free(t); }); }
+  /** Other clothes: the two painted pieces of her in which one sees cloth. */
+  clothes(c: { arms: HTMLCanvasElement; front: HTMLCanvasElement } | null): void { if (!c || this.closed) return; const r = this.L.tex, own = { arms: r.arms, front: r.front }, mine = { arms: this.g.gfx.tex(c.arms), front: this.g.gfx.tex(c.front) }; Object.assign(r, mine); let on = true; this.undress = () => { if (on) { on = false; Object.assign(r, own); this.g.gfx.free(mine.arms); this.g.gfx.free(mine.front); } }; this.undo(this.undress); }
+  /** Back into the black dress. */ undress: () => void = () => {};
 
   // ---------------------------------------------------------------- things
   put(html: string | HTMLElement, at: Partial<At> = {}, cls = ''): Prop { const e = h(`div.en-prop${cls ? '.' + cls.split(' ').join('.') : ''}`, typeof html === 'string' ? { html } : null, typeof html === 'string' ? null : html); this.box.append(e); return new Prop(this.g, e, at); }

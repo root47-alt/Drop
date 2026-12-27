@@ -9,12 +9,13 @@ import { getLang } from '../../engine/i18n.ts';
 import { spaceless, words } from '../../engine/words.ts';
 import { INK, area, data, group, hatch, line, round, sheetBack, svg } from '../../ui/scrap.ts';
 import { E } from '../../ui/strings_ending.ts';
-import { bench, wattHand, blanket, bus, calendar, counter, cup, gluedWing, hand, landing3, landing5, leaf, leg, note, shopWall, spoons, street, zapper } from './props.ts';
+import { blanket, bus, calendar, cup, hand, landing3, landing5, leaf, leg, note, spoons, street, zapper } from './props.ts';
 import { across, type Across } from './across.ts';
 import { handset, knobs } from './handset.ts';
 import { Silk, kneeLine, knees } from './silk.ts';
 import { PLH6, PLW6, VH, VW, caseBack, caseFront, lamp6, palm, pinned, plate6 } from './vitrine.ts';
 import { bubble } from '../phone/shell.ts';
+import { BENH, BENW, COUNTER, DUSTH, DUSTW, TILLH, TILLW, WATH, WATW, bench, cardigan, counterTop, ding, dustJar, gluedWing, lampWall, needle, till, wattHand } from './watts.ts';
 import { MOONLIGHT, embers, front, plate, steam, toast, toaster, under } from './kitchen.ts';
 import { DH, DW, DX, DY, HALL_H, boot, boots, chain, door, hallSheet, slipped, stairwell, toes, umbrella, underDoor } from './hall.ts';
 import { photo } from '../photo.ts';
@@ -104,15 +105,25 @@ const frame9 = (): void => house9.look(...eye9, 1240, 800);
 const glide = (s: Stage, to: [number, number, number], ms: number, ease = inOutCubic): Promise<void> => { const a = eye9, me = ++run9; /* Going closer means multiplying: that way it feels even. */ return s.tween(ms, (t) => { if (me !== run9) return; const k = a[2] * (to[2] / a[2]) ** t, u = a[2] === to[2] ? t : (1 / a[2] - 1 / k) / (1 / a[2] - 1 / to[2]); eye9 = [lerp(a[0], to[0], u), lerp(a[1], to[1], u), k]; frame9(); }, ease); };
 
 // ================================================================ 5 THREADBARE
+/** Everything for the shop is painted while the calendar is still on the screen. */
+let shop5: Promise<HTMLCanvasElement>, wool5: ReturnType<typeof cardigan>, bell5: Prop;
+const tap5 = async (s: Stage): Promise<void> => { for (let i = 0; i < 2; i++) { s.g.snd.sfx('bell', { vol: 0.7, rate: 1.3 + i * 0.05 }); void bell5.to({ y: 874, r: i ? -3 : 3 }, 70).then(() => bell5.to({ y: 868, r: 0 }, 180, outBack)); await s.g.wait(260); if (s.over) return; } };
 const threadbare: Show = {
-  cut: true, enter: (s) => { s.room({ wear: 5, her: { body: 'sit', eyes: 'away', mouth: 'grin', ant: 'droop', wings: 'droop' } }); void s.lift(600); },
+  cut: true, enter: (s) => { s.room({ wear: 5, her: { body: 'sit', eyes: 'away', mouth: 'grin', ant: 'droop', wings: 'droop' } }); void s.lift(600); shop5 = s.g.wait(500).then(lampWall); wool5 = shop5.then(() => cardigan()); },
   cues: {
     'Thursday comes': (s) => { const page = (): Prop => s.put(h('div.en-cal', null, h('i', { html: calendar() }), h('b', null, s.g.tr(E.thursday))), { x: 1560, y: 400, r: 4 }); page(); const top = page(); top.set({ y: -300 }); void top.to({ y: 400 }, 360); s.g.snd.sfx('page'); void s.typed().then(() => s.g.wait(260)).then(() => { s.g.snd.sfx('page', { rate: 1.3 }); void top.out({ x: 1840, y: 900, r: 62 }, 620); s.L.pose({ eyes: 'sad' }); }); },
-    'There is somebody new': async (s) => { s.clear(); s.box.replaceChildren(); await s.scenery(data(shopWall())); s.w.showTable = s.w.showBulbs = 0; s.w.setBulbs([], true); s.w.noon = 0; s.w.dusk = 1; s.w.dawn = 0; s.w.candle = 0.22; s.L.wear = 5; s.L.pose({ body: 'sit', eyes: 'calm', mouth: 'smile', ant: 'calm', wings: 'droop' }); s.L.snap(); s.g.snd.sfx('bell'); s.g.playMusic('gone', 2.5); s.put(counter(), { x: 960, y: 1000, k: 1.62 }); const tag = s.put(h('div.en-tag', { style: { backgroundImage: sheetBack(236, 92, { seed: 5, line: 4, drop: 6, flecks: 0 }) } }, h('b', null, s.g.tr(E.trainee))), { x: 700, y: 760, r: 6, k: 0.86 }); s.tick(() => { const [x, y] = s.L.at(s.w.lumiCam, 742, 566); tag.set({ x, y }); }); void s.lift(700); },
-    'I get a LUNCH break': (s) => { s.w.look(0, -20, 1.05); }, 'Behind her Watt has': async (s) => { const wing = await gluedWing(), p = s.panel(bench(), 1100, 560, { x: 2500, y: 440, r: 6 }); wing5 = s.put(wing); const hand = s.put(wattHand()); p.inner.append(wing5.el, hand.el); wing5.set({ x: 620, y: 286, r: -3 }); hand.set({ x: 900, y: 160 }); bench5 = p; void p.to({ x: 1010, r: -2 }, 440); s.g.snd.sfx('page', { rate: 0.8 }); let t = 0; s.tick((dt) => { t += dt; const on = t % 3.4 < 2; hand.set({ x: 900 + (on ? Math.sin(t * 9) * 16 : 70), y: 160 + (on ? Math.cos(t * 9) * 5 : -40), r: on ? Math.sin(t * 9) * 2 : 5 }); }); },
-    '"Fourteen years,"': (s) => { void bench5.to({ k: 1.34, x: 900, y: 470, r: -1 }, 2600, inOutQuad); void wing5.to({ r: 2, k: 1.05 }, 2600, inOutQuad); s.g.snd.hum('hmm', { vol: 0.4, rate: 0.6 }); },
+    'There is somebody new': async (s) => {
+      s.clear(); s.box.replaceChildren(); await Promise.all([shop5.then((c) => s.scenery(c)), wool5.then((c) => s.clothes(c)), s.board(data(counterTop()), ...COUNTER)]); if (s.over) return; s.w.showTable = 1; s.w.showBulbs = 0; s.w.setBulbs([], true); s.w.dusk = s.w.dawn = s.w.candle = 0; s.w.noon = 1; s.w.cut(); s.L.wear = 5; s.L.pose({ body: 'sit', eyes: 'calm', mouth: 'smile', ant: 'calm', wings: 'droop' }); s.L.snap(); s.g.snd.sfx('bell'); s.g.playMusic('gone', 2.5);
+      s.put(await bake(data(till()), TILLW, TILLH, 1.2), { x: 190, y: 700, k: 0.94 }); s.put(await bake(data(dustJar()), DUSTW, DUSTH, 1.2), { x: 1760, y: 800, k: 0.86 }); bell5 = s.put(ding(), { x: 1540, y: 868, k: 0.94 });
+      const tag = s.put(h('div.en-tag', { style: { backgroundImage: sheetBack(236, 92, { seed: 5, line: 5, drop: 6, flecks: 0 }) } }, h('i', { html: needle() }), h('b', null, s.g.tr(E.trainee))), { x: 700, y: 760, r: 6, k: 0.86 }); s.tick(() => { const [x, y] = s.L.at(s.w.lumiCam, 742, 566); tag.set({ x, y }); }); void s.lift(700);
+      // A new girl who has been told to be friendly: she rings for herself.
+      void s.said(0.6).then(() => s.g.wait(200)).then(() => { if (s.over) return; s.L.pose({ eyes: 'happy', ant: 'up' }); void tap5(s); });
+    },
+    'I get a LUNCH break': (s) => { s.w.look(0, -20, 1.05); s.L.gaze = { x: 0.7, y: -0.9 }; void s.typed().then(() => { s.L.gaze = null; }); },
+    'Behind her Watt has': async (s) => { const wing = await gluedWing(), p = s.panel(await bake(data(bench()), BENW, BENH, 1.1), BENW, BENH, { x: 2620, y: 452, r: 6 }); wing5 = s.put(wing); const hand = s.put(await bake(data(wattHand()), WATW, WATH, 1), {}, 'en-watt'); p.inner.append(wing5.el, hand.el); wing5.set({ x: 640, y: 474, r: -2, k: 0.8 }); bench5 = p; void p.to({ x: 980, r: -1.6 }, 460); s.g.snd.sfx('page', { rate: 0.8 }); /* The tip of the brush is in the lower left corner of the picture of the hand. */ const K = 0.66, tip = (x: number, y: number, r: number): void => { hand.set({ x: x + (WATW / 2 - 44) * K, y: y + (WATH / 2 - 520) * K, r, k: K }); }; let t = 0; tip(702, 486, 0); s.tick((dt) => { t += dt; const q = t % 4.2, on = q < 2.6, m = on ? 0 : Math.sin(((q - 2.6) / 1.6) * Math.PI); tip(702 + (on ? Math.sin(t * 7) * 22 : 40 * m), 486 + (on ? Math.cos(t * 7) * 7 - Math.sin(t * 7) * 12 : -50 * m), on ? Math.sin(t * 7) * 1.6 : 5 * m); }); },
+    '"Fourteen years,"': (s) => { void bench5.to({ k: 1.24, x: 930, y: 452, r: -0.6 }, 3000, inOutQuad); void wing5.to({ r: 0.5, k: 0.83 }, 3000, inOutQuad); s.g.snd.hum('hmm', { vol: 0.4, rate: 0.6 }); },
   },
-  leave: async (s) => { await s.g.wait(400); await s.tween(300, (k) => { s.g.gfx.post.fade = k; }); s.box.replaceChildren(); s.home(); threadbare.rest(s); s.dark(); await s.lift(300); }, rest: (s) => s.room({ wear: 5, her: { eyes: 'happy', mouth: 'smile', ant: 'droop', wings: 'droop' } }),
+  leave: async (s) => { await s.g.wait(400); await s.tween(300, (k) => { s.g.gfx.post.fade = k; }); s.box.replaceChildren(); s.home(); s.undress(); s.w.board = null; s.dark(); threadbare.rest(s); await s.lift(300); }, rest: (s) => s.room({ wear: 5, her: { eyes: 'happy', mouth: 'smile', ant: 'droop', wings: 'droop' } }),
 };
 let wing5: Prop, bench5: Panel;
 
