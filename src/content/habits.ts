@@ -1,4 +1,4 @@
-import { fill, type T } from '../engine/i18n.ts';
+import type { T } from '../engine/i18n.ts';
 import type { Run } from '../game/run.ts';
 import { t } from './t.ts';
 
@@ -10,7 +10,7 @@ export const habits = {
   mixed: t("the blackout: {left} left, {middle} middle, {right} right. i drew a map. it's a scribble.", 'el apagón: {left} a la izquierda, {middle} en medio, {right} a la derecha. hice un mapa. parece un garabato.'),
   sums: t('hands won: {won} of {hands}. i did the sum again with toast. same.', 'manos ganadas: {won} de {hands}. repetí la cuenta con pan tostado. me dio lo mismo.'),
 };
-/** Stands for this line in the script: { write: t('{habit}', '{habit}') }. */
-export function habit(r: Run): T {
-  const s = r.seen, n = s.left + s.middle + s.right, best = Math.max(s.left, s.middle, s.right); const k = n < 3 ? 'sums' : best / n < 0.6 ? 'mixed' : s.left === best ? 'left' : s.right === best ? 'right' : 'middle'; const v = { ...s, n, k: best }; return { en: fill(habits[k].en, v), es: fill(habits[k].es, v) };
+/** Stands for this line in the script: { write: t('{habit}', '{habit}') }. The numbers come beside it and not in it: a translation is found by the words as they stand above. */
+export function habit(r: Run): { text: T; v: Record<string, number> } {
+  const s = r.seen, n = s.left + s.middle + s.right, best = Math.max(s.left, s.middle, s.right); const k = n < 3 ? 'sums' : best / n < 0.6 ? 'mixed' : s.left === best ? 'left' : s.right === best ? 'right' : 'middle'; return { text: habits[k], v: { ...s, n, k: best } };
 }

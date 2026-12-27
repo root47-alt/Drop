@@ -24,7 +24,7 @@ export const trackOf = (r: Run): string => r.endless ? (r.night % 2 ? 'duel2' : 
 /** The script of tonight. Endless nights are put together from the Insomnia texts. */
 export function nightOf(r: Run): NightScript {
   if (!r.endless) return nights[r.night]; const l = insomnia.nights, line = l[(r.night - 1) % Math.max(1, l.length)];
-  return { id: r.night, title: { en: `Night ${r.night}`, es: `Noche ${r.night}` }, clock: '3:04', enter: [{ fx: 'light' }, { fx: 'music' }, { pose: { body: 'sit', eyes: r.night % 3 ? 'happy' : 'sly', mouth: 'smile', ant: 'up', wings: 'open' }, ms: 500 }, ...(line ? [{ tell: line }] : [])], leave: [{ pose: { eyes: 'closed', mouth: 'smile', ant: 'droop', wings: 'fold' }, ms: 700 }, { fx: 'black' }], barks: insomnia.barks };
+  return { id: r.night, title: S.night, clock: '3:04', enter: [{ fx: 'light' }, { fx: 'music' }, { pose: { body: 'sit', eyes: r.night % 3 ? 'happy' : 'sly', mouth: 'smile', ant: 'up', wings: 'open' }, ms: 500 }, ...(line ? [{ tell: line }] : [])], leave: [{ pose: { eyes: 'closed', mouth: 'smile', ant: 'droop', wings: 'fold' }, ms: 700 }, { fx: 'black' }], barks: insomnia.barks };
 }
 const copy = <A>(x: A): A => JSON.parse(JSON.stringify(x)) as A;
 
@@ -37,7 +37,7 @@ export function dress(g: Game, first = false): void {
 }
 /** The clock and the name of the night, on black. */
 export async function titleCard(g: Game): Promise<void> {
-  const r = g.run!, s = nightOf(r), post = g.gfx.post; g.world.black = true; post.fade = 1; g.snd.music(null, undefined, 1); const c = g.ui.title(s.clock, s.title); g.snd.sfx('tap', { vol: 0.25 }); c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: 'forwards' });
+  const r = g.run!, s = nightOf(r), post = g.gfx.post; g.world.black = true; post.fade = 1; g.snd.music(null, undefined, 1); const c = g.ui.title(s.clock, g.tr(s.title, { n: r.night })); g.snd.sfx('tap', { vol: 0.25 }); c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: 'forwards' });
   await skippable(g, 2300); c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: 'forwards' }); await g.wait(480); c.remove();
 }
 /** Waits, but a tap is enough. */

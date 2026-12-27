@@ -14,13 +14,13 @@ const PLACE: Record<CutName, Place> = {
   bike: { x: 1400, y: 560, w: 330, r: 5, sfx: 'tap' }, leaf: { x: 770, y: 500, w: 380, r: -6, sfx: 'tap' }, toast: { x: 140, y: 470, w: 400, r: -3, sfx: 'tap' }, spoon: { x: 90, y: 120, w: 540, r: -3, sfx: 'tap' }, fridge: { x: 610, y: 70, w: 700, r: 0, sfx: 'fridge' },
 };
 const TXT = {
-  name: t('Name', 'Nombre'), age: t('Age', 'Edad'), eyes: t('Eyes', 'Ojos'), eyes2: t('2, and 4 on the wings', '2, y 4 en las alas'), home: t('Address', 'Domicilio'), home2: t('nearest light', 'la luz más cercana'), sign: t('Signature', 'Firma'),
+  name: t('Name', 'Nombre'), lumi: t('Lumi', 'Lumi'), age: t('Age', 'Edad'), eyes: t('Eyes', 'Ojos'), eyes2: t('2, and 4 on the wings', '2, y 4 en las alas'), home: t('Address', 'Domicilio'), home2: t('nearest light', 'la luz más cercana'), sign: t('Signature', 'Firma'),
   luna: t('Luna moth', 'Polilla luna'), latin: 'Actias luna', text: t('Adults have no mouth. They live for about a week.', 'Los adultos no tienen boca. Viven más o menos una semana.'),
 };
 /** Her ID. The photo is the only official one in which somebody holds toast. */
 export function card(_g: Game, img: HTMLElement): HTMLElement {
   const row = (a: string, b: string) => h('div.ci-row', null, h('small', null, a), h('b', null, b)); const print = h('img.ci-kiss', { src: kiss().toDataURL(), alt: '' });
-  return h('div.ci-card', { style: { backgroundImage: paperShape(660, 430, 5, '#ffd9e6') } }, h('div.ci-photo', null, img), h('div.ci-rows', null, row(tr(TXT.name), 'Lumi'), row(tr(TXT.age), '26'), row(tr(TXT.eyes), tr(TXT.eyes2)), row(tr(TXT.home), tr(TXT.home2)), h('div.ci-row.sign', null, h('small', null, tr(TXT.sign)), print)));
+  return h('div.ci-card', { style: { backgroundImage: paperShape(660, 430, 5, '#ffd9e6') } }, h('div.ci-photo', null, img), h('div.ci-rows', null, row(tr(TXT.name), tr(TXT.lumi)), row(tr(TXT.age), '26'), row(tr(TXT.eyes), tr(TXT.eyes2)), row(tr(TXT.home), tr(TXT.home2)), h('div.ci-row.sign', null, h('small', null, tr(TXT.sign)), print)));
 }
 /** The page that is missing from your moth guide. Printed text, so it is polite and wrong. */
 function page(_g: Game, img: HTMLElement): HTMLElement { return h('div.ci-page', null, img, h('div.ci-print', null, h('b', null, tr(TXT.luna)), h('i', null, TXT.latin), h('p', null, tr(TXT.text)))); }

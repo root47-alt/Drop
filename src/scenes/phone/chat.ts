@@ -79,7 +79,7 @@ export class Chat implements App {
   select(w: Who, quiet = false): void {
     if (!quiet) { this.g.snd.sfx('ui_move', { vol: 0.6 }); this.phone.brief(); } this.who = w; let k = 0; for (const [x, b] of this.heads) { b.classList.remove('s0', 's1', 's2'); b.classList.add(x === w ? 's0' : `s${++k}`); } for (const [x, t] of this.threads) gone(t.el, x !== w); this.el.dataset.who = w; const soft = w === 'lumi' && this.o.soft; this.head.innerHTML = svg(784, 172, headShape(w, soft)); this.wall.style.backgroundImage = wallpaper(w, soft); this.names(); this.count(); this.layout();
   }
-  private names(): void { this.name.textContent = this.who === 'lumi' ? 'Lumi' : this.who === 'noa' ? 'Noa' : tr(P.stranger); this.name.classList.toggle('long', this.who === 'them'); this.status(); }
+  private names(): void { this.name.textContent = tr(this.who === 'lumi' ? P.lumi : this.who === 'noa' ? P.noa : P.stranger); this.name.classList.toggle('long', this.who === 'them'); this.status(); }
   private status(): void { const t = this.threads.get(this.who)!, s = this.who === 'them' ? '' : tr(t.busy ? P.typing : P.online); if (this.state.textContent !== s) this.state.textContent = s; this.state.classList.toggle('typing', t.busy); }
   shown(): void { this.count(); this.layout(); }
   hidden(): void { this.layout(); }
