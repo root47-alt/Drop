@@ -11,6 +11,7 @@ import {
   has,
   layCards,
   letPoint,
+  listen,
   loseRound,
   putSticker,
   tableWith,
@@ -191,10 +192,33 @@ describe('what stands on the box of a lamp is true', () => {
     expect(wattsAfter(tableWith(['moon']), 'cat')).toBe(5);
   });
 
-  it('egg timer: x4 after exactly three pairs', () => {
-    expect(wattsAfter(tableWith(['timer']), 'spool', 'snail')).toBe(2);
-    expect(wattsAfter(tableWith(['timer']), 'spool', 'snail', 'key')).toBe(3 * 4);
-    expect(wattsAfter(tableWith(['timer']), 'spool', 'snail', 'key', 'lamp')).toBe(5);
+  it('egg timer: x4 after exactly as many pairs as it shows', () => {
+    const showing = (number: number): Run => {
+      const run = tableWith(['timer']);
+      run.table.timer = number;
+      return run;
+    };
+    expect(wattsAfter(showing(3), 'spool', 'snail')).toBe(2);
+    expect(wattsAfter(showing(3), 'spool', 'snail', 'key')).toBe(3 * 4);
+    expect(wattsAfter(showing(3), 'spool', 'snail', 'key', 'lamp')).toBe(5);
+    expect(wattsAfter(showing(2), 'spool', 'snail')).toBe(2 * 4);
+  });
+
+  it('egg timer: every round it shows a number at which one can flip the switch and has no jackpot yet', () => {
+    const numbersOf = (change: (run: Run) => void): number[] => {
+      const seen = new Set<number>();
+      for (let seed = 1; seed <= 60; seed++) {
+        const run = tableWith(['timer'], seed);
+        change(run);
+        const events = listen((tell) => dealRound({ run, tell }));
+        expect(events).toContainEqual(expect.objectContaining({ type: 'lamp', socket: 0 }));
+        expect(run.sockets[0]!.grown).toBe(run.table.timer);
+        seen.add(run.table.timer);
+      }
+      return [...seen].sort();
+    };
+    expect(numbersOf(SILENT)).toEqual([2, 3, 4, 5]);
+    expect(numbersOf((run) => (run.tonight = ['handOnSwitch']))).toEqual([4, 5]);
   });
 
   it('doorbell: 20 volts for the first pair only', () => {
@@ -221,14 +245,23 @@ describe('what stands on the box of a lamp is true', () => {
 
   it('candle bulb: x3 for four rounds, then it is gone', () => {
     const run = tableWith(['candle']);
-    for (let round = 1; round <= 3; round++) {
+    for (const left of [3, 2, 1]) {
       run.round = 0;
-      expect(wattsAfter(run, 'cat'), `round ${round}`).toBe(15);
+      expect(wattsAfter(run, 'cat')).toBe(15);
+      expect(run.sockets[0]!.grown).toBe(left);
     }
     run.round = 0;
-    run.rounds = 99;
-    flipUntilGone(run);
+    expect(wattsAfter(run, 'cat')).toBe(15);
     expect(run.sockets[0]).toBeNull();
+  });
+
+  it('candle bulb: a lost round is a round, but while it is out it does not burn down', () => {
+    const run = tableWith(['candle']);
+    loseRound(run);
+    expect(run.sockets[0]!.grown).toBe(3);
+    run.sockets[0]!.dark = true;
+    loseRound(run);
+    expect(run.sockets[0]!.grown).toBe(3);
   });
 
   it('taped bulb: x2, and a lost round breaks it', () => {
@@ -280,18 +313,18 @@ describe('what stands on the box of a lamp is true', () => {
   });
 
   it('fairy lights do what the lamp on their left does, also in a row', () => {
-    expect(wattsAfter(tableWith(['timer', 'fairy', 'fairy']), 'spool', 'snail', 'key')).toBe(3 * 4 ** 3);
-    expect(wattsAfter(tableWith(['fairy', 'timer']), 'spool', 'snail', 'key')).toBe(3 * 4);
+    expect(wattsAfter(tableWith(['candle', 'fairy', 'fairy']), 'cat')).toBe(5 * 3 ** 3);
+    expect(wattsAfter(tableWith(['fairy', 'candle']), 'cat')).toBe(5 * 3);
   });
 
   it('kissed lamps work twice, and three times beside a heart bulb', () => {
     for (const [lamps, times] of [
-      [['timer'], 2],
-      [['timer', 'heart'], 3],
+      [['candle'], 2],
+      [['candle', 'heart'], 3],
     ] as const) {
       const run = tableWith(lamps);
       run.table.kissed = [0];
-      expect(wattsAfter(run, 'spool', 'snail', 'key')).toBe(3 * 4 ** times);
+      expect(wattsAfter(run, 'cat')).toBe(5 * 3 ** times);
     }
   });
 

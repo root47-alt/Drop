@@ -58,8 +58,8 @@ export const STICKERS = {
   umbrella: {
     name: t('Umbrella sticker', 'Calcomanía de paraguas'),
     text: t(
-      'After this pair the next Blackout drips off.',
-      'Después de este par, el próximo Apagón te resbala.',
+      'After this pair the next Blackout of the round drips off.',
+      'Después de este par, el próximo Apagón de la ronda te resbala.',
     ),
     price: 4,
   },

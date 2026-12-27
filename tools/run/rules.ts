@@ -3,11 +3,12 @@
  *
  *   node tools/run/rules.ts 40          forty runs, every shop from the second one on
  */
-import { HOUSE_RULE_IDS, houseRule, type HouseRuleId } from '../../src/rules/houserules.ts';
+import { possibleRules, type HouseRuleId } from '../../src/rules/houserules.ts';
 import type { Run } from '../../src/rules/model.ts';
 import { startNight } from '../../src/rules/night.ts';
 import { newRun, play } from '../../src/rules/run.ts';
-import { chanceTonight, newRobot, think, type Robot } from './robots.ts';
+import { chanceTonight } from './outlook.ts';
+import { newRobot, think, type Robot } from './robots.ts';
 
 /** The robots win most nights, so they get a harder one to show what a rule costs them. */
 const HARDER = 4;
@@ -35,8 +36,7 @@ function main(): void {
       const choice = think(run, robot);
       if (choice.do === 'next night' && !run.again && run.night >= 1) {
         note('none', chanceWith([], run, robot));
-        for (const id of HOUSE_RULE_IDS)
-          if (houseRule(id).from <= Math.max(2, run.night + 1)) note(id, chanceWith([id], run, robot));
+        for (const id of possibleRules(run, run.night + 1)) note(id, chanceWith([id], run, robot));
       }
       play(run, choice);
     }

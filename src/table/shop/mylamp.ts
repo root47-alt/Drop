@@ -5,8 +5,10 @@ import { h } from '../../engine/dom.ts';
 import { lampKind } from '../../rules/lamps.ts';
 import type { Run } from '../../rules/model.ts';
 import { sellingPrice } from '../../rules/shop.ts';
+import { touchedSocket } from '../../rules/sockets.ts';
 import type { CardTable } from '../cardtable.ts';
 import { growthOf } from '../growth.ts';
+import { tomorrowWith } from './ahead.ts';
 import { lampWords, nowLine } from './lampwords.ts';
 import { closeUp } from './paper.ts';
 import './mylamp.css';
@@ -30,6 +32,5 @@ export function paperAbout({ g, run }: CardTable, socket: number): HTMLElement {
   return paper;
 }
 
-/** Tomorrow's house rule spares every lamp but the first. */
-const isUnderHerFinger = ({ tomorrow }: Run, socket: number): boolean =>
-  socket === 0 && tomorrow.includes('stickyFinger');
+const isUnderHerFinger = (run: Run, socket: number): boolean =>
+  touchedSocket(tomorrowWith(run)) === socket;
