@@ -25,6 +25,7 @@ export interface Run {
   /** The part she trained today, for @nolights. */
   practised: Part; /** The night she has trained for. */ trained?: number;
   asked: string[]; dared: string[];
+  /** What she has said and shown tonight, scenes and table lines by their keys: nothing comes twice in one night, also not after LIGHTS OUT. */ told?: string[]; /** The house rule of the try before: it may stay. */ kept?: RuleId;
   /** The mouths you drew on nights 3 and 7. */
   mouth3: Drawn | null; mouth7: Drawn | null;
   retry: number;
@@ -115,10 +116,20 @@ export function startNight(r: Run): { added: number } {
   r.hand = 0; const added = topUp(r), y = r.endless ? null : YOURS[r.night]; r.mine = r.endless ? roll(r, (g) => (g.chance(0.45) ? [g.int(2)] : [])) : y ? [...(y.always ?? []), roll(r, (g) => g.pick(y.one))] : [];
   r.acting = rehearsedToday(r, r.night === 1 && !r.endless && !r.again ? 0 : actingFor(glare(r), hiddenBy(r))); return { added };
 }
-/** The same night once more after the lights went out: one more light and other cards. What she has already told you stays told. `from` is the run as it was at the start of the night or after its opening scene. */
+/** Every new try of a night begins with one light more than the one before. A light that fits into no socket is paid out in dust. */
+export const EXTRA_DUST = 2;
+export const roomForMore = (from: Run, lost: Run): boolean => SOCKETS - from.bulbs.filter((b) => b.on).length > lost.retry;
+/**
+ * The same night once more after the lights went out, with other cards. `from` is the run as it was at the start of the night or after its opening scene: lights, dust, tricks and wings come from there.
+ * What was said stays said: the scenes and lines you have heard, your answers, and what they changed between the two of you.
+ */
 export function tryAgain(from: Run, lost: Run): Run {
-  const r = JSON.parse(JSON.stringify(from)) as Run, both = (a: string[], b: string[]) => [...new Set([...a, ...b])]; r.retry = Math.min(3, lost.retry + 1); r.rng = [...lost.rng]; r.asked = both(r.asked, lost.asked); r.dared = both(r.dared, lost.dared); r.seen = { ...lost.seen }; r.reader = { ...lost.reader }; if (r.met) startNight(r); return r;
+  const r = JSON.parse(JSON.stringify(from)) as Run, both = (a: string[] = [], b: string[] = []) => [...new Set([...a, ...b])]; r.retry = lost.retry + 1; r.rng = [...lost.rng]; r.asked = both(r.asked, lost.asked); r.dared = both(r.dared, lost.dared); r.told = both(r.told, lost.told); r.seen = { ...lost.seen }; r.reader = { ...lost.reader };
+  r.flags = { ...r.flags, ...lost.flags }; r.words = { ...r.words, ...lost.words }; r.att = lost.att; r.trust = lost.trust; r.noes = lost.noes; r.mouth3 = lost.mouth3; r.mouth7 = lost.mouth7; if (!r.endless && (lost.rules[0] ?? lost.kept)) r.kept = lost.rules[0] ?? lost.kept;
+  for (let i = 0; i < r.retry; i++) if (!addBulb(r)) r.dust += EXTRA_DUST; if (r.met) startNight(r); return r;
 }
+export const heard = (r: Run, key: string): boolean => !!r.told?.includes(key);
+export const hear = (r: Run, key: string): void => { (r.told ??= []).push(key); };
 /** Who acts in the first bright hand: the part she trained today, then others by chance. @nolights is always right about this. */
 function rehearsedToday(r: Run, want: number): Part[] { const a = want ? [r.practised, ...roll(r, (g) => g.sample(LIVE.filter((p) => p !== r.practised), want - 1))] : []; return LIVE.filter((p) => a.includes(p) && !hiddenBy(r).includes(p)); }
 /** A house rule or a coloured bulb gets in the way of the first hand: what she trained stays if it can be seen, the others are cut or filled up. */
@@ -172,9 +183,12 @@ export function giveTrick(r: Run, id: TrickId | 'any'): TrickId | null {
   if (r.tricks.length >= MAX_TRICKS) { r.dust++; return null; }
   const t = id === 'any' ? roll(r, (g) => g.pick(ALL_TRICKS.filter((x) => !r.tricks.includes(x)))) : id; r.tricks.push(t); return t;
 }
-export function reward(r: Run, k: RewardKind): TrickId | null {
+/** After a dare from night 3 on: two tricks to choose from, both new to your pockets. None when there is no pocket left. */
+export const offerTricks = (r: Run): TrickId[] => (r.tricks.length >= MAX_TRICKS || !(r.endless || r.night >= 3) ? [] : roll(r, (g) => g.sample(ALL_TRICKS.filter((x) => !r.tricks.includes(x)), 2)));
+/** `trick`: the one you chose, without it the dice choose. */
+export function reward(r: Run, k: RewardKind, trick: TrickId | 'any' = 'any'): TrickId | null {
   if (k === 'truth') { trusts(r, 1); return null; } if (k === 'dust') { r.dust += 3; meter(r, 'wings', -1); return null; }
-  warm(r, 1); if (r.endless || r.night >= 3) return giveTrick(r, 'any'); r.dust++; return null;
+  warm(r, 1); if (r.endless || r.night >= 3) return giveTrick(r, trick); r.dust++; return null;
 }
 
 // ------------------------------------------------------------------ meters, choices, conditions
@@ -221,8 +235,9 @@ export function buy(r: Run, w: Ware): boolean { if (canBuy(r, w) !== 'ok') retur
 
 export const WEEK_RULES: RuleId[] = ['open', 'bow', 'mask', 'hat', 'blanket', 'hot'];
 export const NIGHT_RULES: RuleId[] = [...WEEK_RULES, 'lucky', 'two', 'long', 'shy'];
-/** Two house rules to choose from. Rules that would hide everything she says never meet. */
-export function offerRules(r: Run): RuleId[] { const have = r.rules, pool = (r.endless ? NIGHT_RULES : WEEK_RULES).filter((x) => !have.includes(x) && !(hiding(x) && have.some(hiding)) && !(x === 'lucky' && have.includes('two')) && !(x === 'two' && have.includes('lucky'))); return roll(r, (g) => g.sample(pool, 2)); }
+/** Two house rules to choose from. Rules that would hide everything she says never meet. After LIGHTS OUT the one you had is still among them. */
+export function offerRules(r: Run): RuleId[] { const two = drawRules(r), old = r.kept; return old && !r.endless ? [old, two.find((x) => x !== old)!] : two; }
+function drawRules(r: Run): RuleId[] { const have = r.rules, pool = (r.endless ? NIGHT_RULES : WEEK_RULES).filter((x) => !have.includes(x) && !(hiding(x) && have.some(hiding)) && !(x === 'lucky' && have.includes('two')) && !(x === 'two' && have.includes('lucky'))); return roll(r, (g) => g.sample(pool, 2)); }
 /** The house rules of the story last one night. In Insomnia they pile up: four at most, then the oldest one falls off the wall. */
 export const MAX_RULES = 4;
 export const ruleDue = (r: Run): boolean => r.endless || r.night === 3 || r.night === 4;
@@ -232,4 +247,4 @@ const hiding = (x: RuleId): boolean => x === 'mask' || x === 'hat' || x === 'bla
 /** She picks what to train for the coming night. The evening asks first, because @nolights writes about it; asking again changes nothing. */
 export function train(r: Run): Part { if (r.trained !== r.night + 1) { r.practised = roll(r, (g) => g.pick(LIVE)); r.trained = r.night + 1; } return r.practised; }
 /** After the last hand: the day turns. */
-export function nextNight(r: Run): void { train(r); r.night++; r.hand = 0; r.retry = 0; r.met = false; if (!r.endless) r.rules = []; else if (r.night % 2) meter(r, 'wings', 1); }
+export function nextNight(r: Run): void { train(r); r.night++; r.hand = 0; r.retry = 0; r.met = false; r.told = []; delete r.kept; if (!r.endless) r.rules = []; else if (r.night % 2) meter(r, 'wings', 1); }

@@ -10,7 +10,7 @@ const src = join(import.meta.dirname, '../src'), files = (d: string): string[] =
 const data = () => ({ n: {} as Record<string, number>, truths: [] as string[], dares: [] as string[], mouths: [] as Run['mouth3'][], done: [] as string[], endings: [] as string[], run: null });
 /** The parts of the game that count and save, without the game. */
 function fake(d = data()) {
-  const shown: string[] = [], g = { data: d, run: null as Run | null, world: { setBulbs: () => {} }, onUnlock: (_: string) => {}, store() {}, checkpoint() { this.store(); }, tally(k: string, x = 1) { return (d.n[k] = (d.n[k] ?? 0) + x); }, unlock(id: string) { if (d.done.includes(id)) return; d.done.push(id); window.shell?.unlock(id); this.onUnlock(id); this.store(); } };
+  const shown: string[] = [], g = { data: d, run: null as Run | null, world: { setBulbs: () => {} }, onUnlock: (_: string) => {}, store() {}, checkpoint() { this.store(); }, tally(k: string, x = 1) { return (d.n[k] = (d.n[k] ?? 0) + x); }, unlock(id: string) { if (d.done.includes(id)) return; d.done.push(id); this.onUnlock(id); this.store(); } };
   watch(g as unknown as Game, (id) => shown.push(id)); return { g, d, shown };
 }
 beforeEach(() => { (globalThis as { window?: unknown }).window = {}; });
@@ -40,7 +40,6 @@ describe('achievements', () => {
     const { g, shown } = fake(); g.run = newRun(3); g.run.night = 7; g.checkpoint(); expect(shown).toEqual([]); g.run = sleepless(3); while (g.run.night < 5) { expect(shown).toEqual([]); nextNight(g.run); g.checkpoint(); } expect(shown).toEqual(['insomnia-5']); while (g.run.night < 12) nextNight(g.run); g.checkpoint(); expect(shown).toEqual(['insomnia-5', 'insomnia-12']);
   });
   it('makes up for endings that were seen before, once', () => { const d = data(); d.endings.push('goodnight', 'window'); d.done.push('end.window'); const { g, shown } = fake(d); expect(d.done).toContain('end.goodnight'); expect(shown).toEqual(['end.goodnight']); g.store(); expect(shown).toHaveLength(1); });
-  it('leaves the notice to Steam in the desktop build, and tells it the id once', () => {
-    const told: string[] = []; (globalThis as { window?: unknown }).window = { shell: { steam: true, unlock: (id: string) => told.push(id) } }; const { g, d, shown } = fake(); g.tally('won'); expect(told).toEqual(['first-win']); expect(d.done).toEqual(['first-win']); expect(shown).toEqual([]);
-  });
+  it('comes once, however often it is earned', () => { const { g, d, shown } = fake(); g.tally('won'); g.tally('won'); g.unlock('first-win'); expect(d.done).toEqual(['first-win']); expect(shown).toEqual(['first-win']); });
+  it('tells Steam at one place only, and that is where the notice is due', () => { const code = files(src).filter((p) => !p.includes('/lab/')).filter((p) => /shell\?\.unlock\(/.test(readFileSync(p, 'utf8'))).map((p) => p.slice(src.length + 1)); expect(code.filter((p) => p !== 'shell.ts')).toEqual(['ui/notice.ts']); });
 });

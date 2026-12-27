@@ -15,7 +15,19 @@ describe('a week', () => {
   it('tries a night again after its opening scene: one more light, other cards, and what she told you stays told', () => {
     const r = at(3); r.met = true; r.trust = 2; const from: R.Run = JSON.parse(JSON.stringify(r)); R.prepareHand(r, false); r.asked.push('age'); r.seen.hands = 4; R.loseLights(r, 8); expect(R.lights(r)).toBe(0);
     const x = R.tryAgain(from, r); expect(x.met).toBe(true); expect(x.hand).toBe(0); expect(x.retry).toBe(1); expect(x.trust).toBe(2); expect(x.asked).toContain('age'); expect(x.seen.hands).toBe(4); expect(R.lights(x)).toBe(R.MIN_LIGHTS[3] + 1); expect(x.rng).not.toEqual(from.rng); expect(x.acting).toContain(x.practised); expect(from.retry).toBe(0);
-    const y = R.tryAgain(x, x); expect(y.retry).toBe(2); expect(R.lights(y)).toBe(R.MIN_LIGHTS[3] + 2); R.nextNight(y); expect(y.met).toBe(false);
+    const y = R.tryAgain(from, x); expect(y.retry).toBe(2); expect(R.lights(y)).toBe(R.MIN_LIGHTS[3] + 2); R.nextNight(y); expect(y.met).toBe(false);
+  });
+  it('gives every new try one light more than you had, whatever you had, and dust for a light without a socket', () => {
+    const r = at(4); R.addBulb(r); r.met = true; const from: R.Run = JSON.parse(JSON.stringify(r)), n = R.lights(from); expect(n).toBe(R.MIN_LIGHTS[4] + 1); expect(R.roomForMore(from, r)).toBe(true); const x = R.tryAgain(from, r); expect(R.lights(x)).toBe(n + 1); expect(x.dust).toBe(from.dust);
+    while (R.addBulb(r)); const full: R.Run = JSON.parse(JSON.stringify(r)); expect(R.roomForMore(full, r)).toBe(false); const y = R.tryAgain(full, r); expect(R.lights(y)).toBe(R.SOCKETS); expect(y.dust).toBe(full.dust + R.EXTRA_DUST); expect(R.roomForMore(full, y)).toBe(false); const z = R.tryAgain(full, y); expect(z.dust).toBe(full.dust + 2 * R.EXTRA_DUST);
+  });
+  it('remembers over LIGHTS OUT what was said, answered and chosen, and forgets the lines of a night with the next one', () => {
+    const r = at(4); r.met = true; const from: R.Run = JSON.parse(JSON.stringify(r)); R.hear(r, 'before.1'); r.flags.lied = true; r.trust = 3; r.noes = 1; r.words.name = 'x'; R.addRule(r, R.offerRules(r)[0]); const rule = r.rules[0], wings = r.wings; r.wings--;
+    const x = R.tryAgain(from, r); expect(R.heard(x, 'before.1')).toBe(true); expect(R.heard(from, 'before.1')).toBe(false); expect(x.flags.lied).toBe(true); expect(x.trust).toBe(3); expect(x.noes).toBe(1); expect(x.words.name).toBe('x'); expect(x.wings).toBe(wings); expect(x.rules).toEqual([]); const two = R.offerRules(x); expect(two[0]).toBe(rule); expect(two[1]).not.toBe(rule); expect(two).toHaveLength(2);
+    const y = R.tryAgain(from, x); expect(R.offerRules(y)[0]).toBe(rule); R.nextNight(x); expect(R.heard(x, 'before.1')).toBe(false); expect(x.kept).toBeUndefined();
+  });
+  it('lets you choose one of two tricks after a dare from night 3 on, both new, and none when your pockets are full', () => {
+    expect(R.offerTricks(at(2))).toEqual([]); for (let seed = 1; seed < 80; seed++) { const r = at(4, seed); r.tricks = ['photo']; const two = R.offerTricks(r); expect(two).toHaveLength(2); expect(two[0]).not.toBe(two[1]); expect(two).not.toContain('photo'); expect(R.reward(r, 'dare', two[1])).toBe(two[1]); expect(r.tricks).toContain(two[1]); r.tricks = ['photo', 'sugar', 'letter']; expect(R.offerTricks(r)).toEqual([]); }
   });
   it('shows as many acting parts as the light allows, and trains the part @nolights talks about', () => {
     for (let seed = 1; seed < 60; seed++) { const a = at(2, seed); expect(R.prepareHand(a, false).cfg.acting).toEqual([a.practised]); const b = at(4, seed); const h = R.prepareHand(b, false); expect(h.cfg.acting.length).toBe(2); expect(h.cfg.acting).toContain(b.practised); }

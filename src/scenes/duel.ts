@@ -52,7 +52,7 @@ export class Duel {
 
   // ================================================================ the hand
   async play(): Promise<HandEnd> {
-    this.g.atTable = true; await this.deal(); while (!this.s.over && !this.stopped) { if (this.s.turn === 'you') await this.yours(); else await this.hers(); } if (!this.stopped) await this.close(); this.g.atTable = false;
+    await this.deal(); while (!this.s.over && !this.stopped) { if (this.s.turn === 'you') await this.yours(); else await this.hers(); } if (!this.stopped) await this.close();
     return { s: this.s, belief: this.belief, wool: this.wool, lied: this.lied, asked: this.asked, noticed: this.noticed, stopped: this.stopped };
   }
   private async deal(): Promise<void> {

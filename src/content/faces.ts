@@ -1,5 +1,5 @@
 import { t } from './t.ts';
-import type { Bark } from './types.ts';
+import type { Bark, Beat } from './types.ts';
 
 /** No part of her body is left to lie in this hand, only the mouth. A part may also be hidden or honest because of a rule or a bulb, so never say how many you caught. */
 export const faces: Bark[] = [
@@ -38,3 +38,12 @@ export const reads: Record<'holdTake' | 'holdLeave' | 'letTake' | 'letLeave', Ba
     { pose: { eyes: 'wide', mouth: 'open', ant: 'flat' }, say: t("Let go? That's what I'd say if it BIT.", '¿Que la suelte? Eso diría yo si MORDIERA.') },
   ],
 };
+
+/** You took the dust off her wings. What she writes about it, by how much of them is left, from none to four of five. Every one can come only once, because it only ever gets less. */
+export const dusted: Beat[] = [
+  { write: t("that's all there was.", 'eso era todo.'), pose: { eyes: 'away', ant: 'droop', wings: 'fold' } },
+  { write: t('one more and i take the bus.', 'una más y me voy en autobús.'), pose: { eyes: 'calm', ant: 'droop', wings: 'fold' } },
+  { write: t('it whistles now, when i turn around.', 'ahora silba cuando me doy la vuelta.'), pose: { eyes: 'away', ant: 'droop', wings: 'droop' } },
+  { write: t("there's a draft in it now.", 'ya le entra el aire.'), pose: { eyes: 'away', ant: 'droop', wings: 'droop' } },
+  { write: t('that was the green.', 'ese era el verde.'), pose: { eyes: 'away', ant: 'droop', wings: 'droop' } },
+];

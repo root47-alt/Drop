@@ -1,7 +1,7 @@
 import { nights } from '../content/index.ts';
 import type { EndingId } from '../content/types.ts';
 import type { Game } from '../game.ts';
-import { early, nextNight, tryAgain, type Run } from '../game/run.ts';
+import { early, nextNight, roomForMore, tryAgain, type Run } from '../game/run.ts';
 import { S } from '../ui/strings.ts';
 import { E } from '../ui/strings_ending.ts';
 import { credits, news } from './credits.ts';
@@ -28,7 +28,7 @@ const tonight = (g: Game, r: Run): Run => { const at = g.data.open; return (at?.
  * the same night is waiting with one more light, whether you go on now or come back to it from the title.
  */
 export async function noLight(g: Game): Promise<boolean> {
-  const r = g.run!; let way: string; if (g.data.endings.includes('lightsout')) way = await lightsOut(g); else { g.tally('dark'); g.unlock('dark'); way = await ending(g, 'lightsout', { keep: true, ways: [{ id: 'again', t: S.relight, sub: S.relightSub, go: true, dark: true }, { id: 'menu', t: S.menu }] }); }
+  const r = g.run!, sub = roomForMore(tonight(g, r), r) ? S.relightSub : S.relightDust; let way: string; if (g.data.endings.includes('lightsout')) way = await lightsOut(g, sub); else { g.tally('dark'); g.unlock('dark'); way = await ending(g, 'lightsout', { keep: true, ways: [{ id: 'again', t: S.relight, sub, go: true, dark: true }, { id: 'menu', t: S.menu }] }); }
   g.run = tryAgain(tonight(g, r), r); g.checkpoint(); if (way === 'again') return true; if (g.first('news')) { g.store(); await news(g); } g.flow(title); return false;
 }
 
@@ -42,7 +42,7 @@ export async function finish(g: Game, e: EndingId): Promise<void> {
   const r = g.run!, had = [...g.data.endings], back = knocks(e, r), over = (): void => { g.data.weeks++; g.store(); };
   const way = await ending(g, e, { keep: back, wall: !back, ...(e === 'winner' ? { ways: [{ id: 'on', t: E.cont, go: true, dark: true }, { id: 'replay', t: E.replay, sub: E.replaySub }] } : {}) });
   // She has asked what the script says next. The last night is still there, with other cards.
-  if (way === 'replay') { const at = JSON.parse(JSON.stringify(tonight(g, r))) as Run; at.retry = 0; at.rng = [...r.rng]; g.run = at; g.checkpoint(); g.flow((x) => week(x)); return; }
+  if (way === 'replay') { const at = JSON.parse(JSON.stringify(tonight(g, r))) as Run; at.retry = 0; at.told = [...(r.told ?? [])]; at.rng = [...r.rng]; g.run = at; g.checkpoint(); g.flow((x) => week(x)); return; }
   if (!back) over(); const first = g.first('credits'); if (first) g.store(); if (first || (e === 'moonrise' && !had.includes(e))) await credits(g, e === 'moonrise' ? 'moon' : 'room');
   if (back) { await ending(g, 'knock'); over(); if (!had.includes('knock')) await credits(g, 'door'); }
   if (g.first('news')) { g.store(); await news(g); } g.flow(title);
