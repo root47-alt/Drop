@@ -3,7 +3,7 @@
 export interface Piece {
   /** Name of the track in public/audio/manifest.json. */
   track: string;
-  /** Five notes to the octave that fit every chord of the piece, from below, as midi numbers. */
+  /** Five notes to the octave, from below, as midi numbers. Of all such scales it rubs least against the chords of the piece. */
   scale: readonly [number, number, number, number, number];
 }
 

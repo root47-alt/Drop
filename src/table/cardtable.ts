@@ -88,7 +88,7 @@ export class CardTable {
     else if (this.isPlaying)
       for (const claim of run.table.claims) fan.tag(claim, run.table.slips[claim.part]);
     this.signs.show(run);
-    this.sounds.play(mood.level);
+    if (this.isPlaying) this.sounds.play(mood.level); // in Watt's back room there is a radio
   }
 
   /** The run is over: only she and her lamps are left. The papers come back with the next night. */

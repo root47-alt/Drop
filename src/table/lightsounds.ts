@@ -64,15 +64,15 @@ export class LightSounds {
 
   /**
    * The light runs into her head for `ms` milliseconds: the more it is, the longer and the higher it hums.
-   * If somebody hurries (0), it is one quick gulp. `isEnough`: she is not going to giggle about it.
+   * If somebody hurries (0), it is one quick gulp. Answers when it has arrived, in milliseconds from now.
    */
-  intoHerHead(ms: number, isEnough: boolean): void {
+  intoHerHead(ms: number): number {
     this.overload = null;
     const { take, rate, arrives } = ms ? gulpFor(ms) : QUICK_GULP;
     const wait = this.chain.take(ms ? 50 : arrives);
     this.snd.duck(0.5, (wait + arrives) / 1000);
     this.snd.sfx('into_head', { take, rate, vary: 0, vol: 0.8 + 0.08 * take, delay: wait });
-    if (!isEnough) this.snd.hum('giggle', { vol: 0.45, delay: wait + arrives + 60 });
+    return wait + arrives;
   }
 
   /** The light reaches what she can take (1), and then many times as much. Every one of these marks is a note higher than the last lamp. */

@@ -7,8 +7,12 @@ import { talkInHerSleep } from './sleeptalk.ts';
 type Flops = Extract<Event, { type: 'she flops' }>;
 
 const SWAY_MS = 300;
-const FALL_MS = 170;
+/** From the first moment of her fall until her forehead meets the table. The recording `face_down` was made for it (tools/audio/sfx_lamps.py). */
+export const FALL_MS = 170;
+/** Nobody says anything. Then the crickets have a moment for themselves, before her dust is counted. */
+const CRICKETS_MS = 850;
 const MOST_FLAKES = 12;
+const NEXT_FLAKE_MS = 60;
 
 export async function flopDown(table: CardTable, { overload, dust }: Flops): Promise<void> {
   const { g, fan, partners, hud, mood, sounds, sleeper } = table;
@@ -16,12 +20,13 @@ export async function flopDown(table: CardTable, { overload, dust }: Flops): Pro
   table.circling.amount = 1;
   for (const side of [1, -1, 0.6]) {
     mood.sway(side);
+    sounds.sway(side);
     await g.wait(SWAY_MS);
   }
   fan.scatter();
   partners.scatter();
   mood.flop();
-  sounds.flop();
+  sounds.flop(FALL_MS);
   await g.wait(FALL_MS);
   sleeper.fallAsleep();
   g.world.shake(1.2);
@@ -31,7 +36,7 @@ export async function flopDown(table: CardTable, { overload, dust }: Flops): Pro
     const text = g.tr(TABLE.overload, { n: Math.floor(overload) });
     hud.floats.banner(text, [960, 356], 'pink', 1700);
   }
-  await g.wait(420);
+  await g.wait(CRICKETS_MS);
   await payDust(table, dust);
   fan.clear();
   partners.clear();
@@ -45,11 +50,12 @@ export async function flopDown(table: CardTable, { overload, dust }: Flops): Pro
 export async function payDust({ g, hud, sounds }: CardTable, dust: number): Promise<void> {
   const purse = hud.pockets.dustAt;
   const count = Math.min(dust, MOST_FLAKES);
-  const flights = Array.from({ length: count }, async (_, i) => {
-    await g.wait(i * 60);
-    await hud.floats.fly('✦', [760 + ((i * 137) % 400), 700], purse, 'dust', 460);
-    hud.pockets.addDust(Math.floor(((i + 1) * dust) / count) - Math.floor((i * dust) / count));
-    sounds.dust();
+  if (count) sounds.dustFalls();
+  const flights = Array.from({ length: count }, async (_, nth) => {
+    await g.wait(nth * NEXT_FLAKE_MS);
+    await hud.floats.fly('✦', [760 + ((nth * 137) % 400), 700], purse, 'dust', 460);
+    hud.pockets.addDust(Math.floor(((nth + 1) * dust) / count) - Math.floor((nth * dust) / count));
+    sounds.flakeLands(nth);
   });
   await Promise.all(flights);
 }

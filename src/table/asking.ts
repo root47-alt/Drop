@@ -225,6 +225,7 @@ class Asking {
     if (!gift) return;
     this.nav.focus(this.lamps[socket]);
     this.lookAtLamp(socket);
+    this.table.sounds.question();
     this.question = this.tips.ask(g.tr(TABLE.giveLamp), g.tr(TABLE.giveLampWhy), () => this.done(gift));
     this.nav.focus(this.question, true);
   }
@@ -235,18 +236,21 @@ class Asking {
     if (ways.length === 1) return this.done(ways[0]);
     if (!ways.length) return;
     this.aiming = new Aiming(this.table, trick, ways, this.root, (choice) => this.done(choice));
+    this.table.sounds.trickInHand(true);
     this.nav.rest();
   }
 
   /** Closes the question, puts the trick back, or lets go of what is lifted. */
   private stepBack(): void {
-    const { hud, g, run } = this.table;
+    const { hud, g, run, sounds } = this.table;
     const wasAiming = !!this.aiming;
     this.aiming?.end();
     this.aiming = null;
     this.question = null;
     this.leaveFocus();
-    if (wasAiming) hud.say(g.tr(run.table.free ? TABLE.freeCard : TABLE.pickCard));
+    if (!wasAiming) return;
+    sounds.trickInHand(false);
+    hud.say(g.tr(run.table.free ? TABLE.freeCard : TABLE.pickCard));
   }
 
   /** Keys that need no walking around: 1 to 7 for the cards, F for the switch, E for the tricks. */

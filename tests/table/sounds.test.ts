@@ -14,6 +14,15 @@ import { calmly, listen, manifest, only, plainNight } from './listening.ts';
 
 /** Enough, and then so many times more: what the light can pass on its way. */
 const MARKS = [1, ...OVERLOAD_STEPS];
+/** The longest row of caught lies that a robot has ever had. */
+const LONGEST_ROW = 14;
+/** Nothing is played much louder than it was recorded, or it would hurt after fifty runs. */
+const LOUDEST = 1.3;
+/** She falls for so many milliseconds. */
+const FALL = 170;
+
+/** Sounds whose recordings are the steps of something, and not variations of one another. */
+const IN_ORDER = ['lamp', 'lamp_times', 'ha', 'got_away', 'say', 'into_head', 'over', 'lamp_dies'];
 
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
@@ -33,12 +42,16 @@ function playEverything(sounds: TableSounds): void {
   sounds.takeCard();
   sounds.turnCard();
   sounds.pair();
+  sounds.pairCountsAgain(2);
   for (let nth = 0; nth < 25; nth++) sounds.lamp(nth % 8);
   for (const times of [2, 3, 4, 7]) sounds.lamp(0, { times });
   sounds.lamp(0, { dust: 2 });
   sounds.lamp(0, { broke: true });
   sounds.sureLie();
-  for (let inARow = 1; inARow <= 9; inARow++) sounds.caught(inARow);
+  for (let length = 1; length <= LONGEST_ROW; length++) {
+    for (let inARow = 1; inARow <= length; inARow++) sounds.caught(inARow);
+    sounds.gotAway();
+  }
   sounds.freshSlips();
   sounds.bow();
   sounds.stickerWorks();
@@ -49,9 +62,14 @@ function playEverything(sounds: TableSounds): void {
   sounds.lampOut();
   sounds.burnedDown();
   sounds.sheTakesLamps();
+  sounds.question();
   sounds.gift();
-  sounds.blackout();
+  sounds.blackout(false);
+  sounds.blackout(true);
   sounds.laugh();
+  sounds.bubbles();
+  sounds.say('mine');
+  sounds.say('yours');
   sounds.freeBlackout();
   sounds.umbrella();
   sounds.word(true);
@@ -65,9 +83,14 @@ function playEverything(sounds: TableSounds): void {
   for (const ms of ARRIVALS) sounds.intoHerHead(0, 50, ms);
   for (const times of MARKS) sounds.passMark(times);
   sounds.stillSober();
-  sounds.flop();
-  sounds.dust();
+  sounds.sway(1);
+  sounds.flop(FALL);
+  sounds.dustFalls();
+  for (let nth = 0; nth < 12; nth++) sounds.flakeLands(nth);
+  sounds.trickInHand(true);
+  sounds.trickInHand(false);
   for (const trick of TRICK_IDS) sounds.trick(trick);
+  for (let nth = 0; nth < 10; nth++) sounds.lampDies(nth);
   sounds.lightsOut();
   sounds.won();
 }
@@ -96,8 +119,10 @@ describe('the sounds of the table', () => {
     const { sounds, effects, hums, places } = listen();
     playEverything(calmly(sounds));
     goShopping(calmly(sounds));
-    for (const [name, { take = 0 }] of effects)
+    for (const [name, { take = 0, vol = 1 }] of effects) {
       expect(manifest.sfx[name]?.[take], `${name} ${take}`).toBeTruthy();
+      expect(vol, `${name} is too loud`).toBeLessThan(LOUDEST);
+    }
     for (const mood of hums) expect(manifest.hum[mood], mood).toBeTruthy();
     for (const place of places) if (place) expect(manifest.amb[place], place).toBeTruthy();
   });
@@ -106,16 +131,15 @@ describe('the sounds of the table', () => {
     for (const name of AT_ONCE) expect(manifest.sfx[name], name).toBeTruthy();
   });
 
-  it('use every recording of the lamp and of the ha', () => {
+  it.each(IN_ORDER)('use every recording of %s', (name) => {
     const { sounds, effects } = listen();
     playEverything(calmly(sounds));
-    const takesOf = (wanted: string) => new Set(only(wanted, effects).map(({ take }) => take)).size;
-    expect(takesOf('lamp')).toBe(TAKES);
+    const takes = new Set(only(name, effects).map(({ take }) => take));
+    expect(takes.size).toBe(manifest.sfx[name].length);
+  });
+
+  it('have as many heights of the lamp as the ladder believes', () => {
     expect(manifest.sfx.lamp).toHaveLength(TAKES);
-    expect(takesOf('lamp_times')).toBe(manifest.sfx.lamp_times.length);
-    expect(takesOf('ha')).toBe(manifest.sfx.ha.length);
-    expect(takesOf('into_head')).toBe(manifest.sfx.into_head.length);
-    expect(takesOf('over')).toBe(manifest.sfx.over.length);
   });
 
   it('have music for every night, with all layers', () => {
@@ -129,11 +153,135 @@ describe('the sounds of the table', () => {
   });
 });
 
+describe('a pair', () => {
+  it('clicks again for every time that it counts, and higher', () => {
+    const { sounds, effects } = listen();
+    const table = calmly(sounds);
+    table.pair();
+    for (const nth of [2, 3]) table.pairCountsAgain(nth);
+    const [first, second, third] = only('pair', effects).map(({ rate }) => rate!);
+    expect(second).toBeGreaterThan(first);
+    expect(third).toBeGreaterThan(second);
+  });
+});
+
+describe('her voice', () => {
+  it('ends what it was humming before it hums something else, because she has one mouth', () => {
+    const { sounds, hums, hushed } = listen();
+    sounds.speak('mouth');
+    sounds.hum('coo', 0.6);
+    sounds.blackout(false);
+    expect(hums).toEqual(['talk', 'coo', 'proud']);
+    expect(hushed.filter((name) => name === 'hum')).toHaveLength(3);
+  });
+
+  it('giggles once the light has arrived and it is not enough', () => {
+    const { sounds, hums } = listen();
+    sounds.intoHerHead(0.2, 0.9, 800);
+    expect(hums).toEqual(['giggle']);
+    sounds.intoHerHead(0.9, 1.4, 1200);
+    expect(hums).toEqual(['giggle']);
+  });
+});
+
 describe('a caught lie', () => {
   it('is higher than the one before, and starts again when the row is broken', () => {
     const { sounds, effects } = listen();
     for (const inARow of [1, 2, 3, 1]) sounds.caught(inARow);
     expect(only('ha', effects).map(({ take }) => take)).toEqual([0, 1, 2, 0]);
+  });
+
+  it('still climbs on the seventh, and is a great laugh from the ninth on', () => {
+    const { sounds, effects } = listen();
+    for (const inARow of [6, 7, 8, 9, 10, 14]) sounds.caught(inARow);
+    expect(only('ha', effects).map(({ take }) => take)).toEqual([5, 6, 7, 8, 9, 9]);
+  });
+});
+
+describe('a row of caught lies', () => {
+  it('tumbles down as many steps as it had, and a long one is louder', () => {
+    const { sounds, effects } = listen();
+    const table = calmly(sounds);
+    for (const inARow of [1, 2, 3, 4]) table.caught(inARow);
+    table.gotAway();
+    table.caught(1);
+    table.gotAway();
+    const [long, short] = only('got_away', effects);
+    expect([long.take, short.take]).toEqual([3, 0]);
+    expect(long.vol).toBeGreaterThan(short.vol!);
+  });
+
+  it('is still known after a night that you have interrupted', () => {
+    const { sounds, effects } = listen({ ...plainNight(), inARow: 5 });
+    sounds.gotAway();
+    expect(only('got_away', effects)[0].take).toBe(4);
+  });
+
+  it('that ends with the Blackout is not mourned: now there is something worse', () => {
+    const { sounds, hushed } = listen();
+    sounds.caught(1);
+    sounds.gotAway();
+    sounds.blackout(false);
+    expect(hushed).toContain('got_away');
+  });
+});
+
+describe('the Blackout', () => {
+  it('has her voice once, whether a lot is at stake or not', () => {
+    const small = listen();
+    small.sounds.blackout(false);
+    expect(small.hums).toEqual(['proud']);
+    const big = listen();
+    big.sounds.blackout(true);
+    big.sounds.laugh();
+    expect(big.hums).toEqual(['laugh']);
+  });
+
+  it('holds the breath of the band until it is decided', () => {
+    for (const decide of [
+      (table: TableSounds) => table.word(true),
+      (table: TableSounds) => table.word(false),
+      (table: TableSounds) => table.chargeLost(false),
+    ]) {
+      const { sounds, muffled } = listen();
+      sounds.blackout(false);
+      expect(muffled.at(-1)![0]).toBeGreaterThan(0.5);
+      decide(sounds);
+      expect(muffled.at(-1)).toEqual([0, 0]);
+    }
+  });
+});
+
+describe('ear plugs', () => {
+  it('are taken out again by the clock of the mixer, so that they do not disturb a pause', () => {
+    const { sounds, muffled } = listen();
+    sounds.trick('plugs');
+    const [[inTheEars, at], [outAgain, later]] = muffled;
+    expect(inTheEars).toBeGreaterThan(0.5);
+    expect(outAgain).toBe(0);
+    expect(later).toBeGreaterThan(at);
+  });
+});
+
+describe('the dust', () => {
+  it('falls once, and every flake that lands in the purse is higher', () => {
+    const { sounds, effects } = listen();
+    const table = calmly(sounds);
+    table.dustFalls();
+    for (let nth = 0; nth < 12; nth++) table.flakeLands(nth);
+    expect(only('dust', effects)).toHaveLength(1);
+    const rates = only('flake', effects).map(({ rate }) => rate!);
+    expect(rates).toHaveLength(12);
+    expect(rates).toEqual([...new Set(rates)].sort((a, b) => a - b));
+  });
+});
+
+describe('the end of a lost run', () => {
+  it('puts out one lamp after the other, each a step lower than the one before', () => {
+    const { sounds, effects } = listen();
+    const table = calmly(sounds);
+    for (let nth = 0; nth < 10; nth++) table.lampDies(nth);
+    expect(only('lamp_dies', effects).map(({ take }) => take)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 7, 7]);
   });
 });
 
@@ -235,9 +383,21 @@ describe('the music', () => {
   it('ends when she falls, and the crickets begin', () => {
     const { sounds, music, places } = listen();
     sounds.play(4);
-    sounds.flop();
+    sounds.flop(FALL);
     expect(music).toEqual(['late', null]);
     expect(places.at(-1)).toBe('asleep');
+  });
+
+  it('sways with her before she falls, first to one side and then to the other', () => {
+    const { sounds, effects, spins } = listen();
+    const table = calmly(sounds);
+    for (const side of [1, -1]) table.sway(side);
+    table.flop(FALL);
+    const [right, left, down] = spins;
+    expect(right).toBeLessThan(1);
+    expect(left).toBeGreaterThan(1);
+    expect(down).toBe(0);
+    expect(only('sway', effects)).toHaveLength(2);
   });
 
   it('has her humming in it all night long when she puts her fingers in her ears', () => {

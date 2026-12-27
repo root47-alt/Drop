@@ -19,7 +19,8 @@ const BIG_STAKE = 0.3;
 
 export async function powerCut(table: CardTable, run: Run): Promise<void> {
   const { g, hud, mood, sounds } = table;
-  sounds.blackout();
+  const isBig = wattsOf(run.table.meter) >= run.limit * BIG_STAKE || run.stats.blackouts === 1;
+  sounds.blackout(isBig);
   table.power(0);
   g.world.shake(0.8);
   mood.triumph();
@@ -27,7 +28,6 @@ export async function powerCut(table: CardTable, run: Run): Promise<void> {
   await g.wait(DARK_MS);
   if (g.data.settings.flash) await stutter(table);
   table.power(1);
-  const isBig = wattsOf(run.table.meter) >= run.limit * BIG_STAKE || run.stats.blackouts === 1;
   if (isBig) await showHerLips(table);
 }
 

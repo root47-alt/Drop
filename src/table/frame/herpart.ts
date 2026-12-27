@@ -4,6 +4,7 @@ import { SHE_JUST_WON, SHE_WAKES_UP, SHE_WON, WON_WITH_TARIFF } from '../../cont
 import type { Game } from '../../game.ts';
 import type { Run } from '../../rules/model.ts';
 import type { CardTable } from '../cardtable.ts';
+import { FALL_MS } from '../moments/flop.ts';
 import { nextMumble } from '../moments/sleeptalk.ts';
 import type { Dimmer } from './dimmer.ts';
 import type { FrameSounds } from './sounds.ts';
@@ -20,7 +21,6 @@ const DARKNESS = { lost: 0.6, won: 0.25 };
 /** With this much of it in her head, she has won by a hair. */
 const CLOSE_CALL = 0.75;
 const AWAKE_FOR = 5200;
-const FALL_MS = 170;
 
 /** One lamp after the other goes out, until only her eyes are left. */
 export async function lightsOut({ table, room, sounds }: HerStage): Promise<void> {
@@ -31,7 +31,7 @@ export async function lightsOut({ table, room, sounds }: HerStage): Promise<void
   const lit = strand.hangings.filter(({ lamp, lit }) => lamp && lit);
   for (const [nth, hanging] of lit.entries()) {
     hanging.lit = false;
-    sounds.lampDies(nth);
+    table.sounds.lampDies(nth);
     await g.wait(120);
   }
   await darken(g, room, DARKNESS.lost, 500);
