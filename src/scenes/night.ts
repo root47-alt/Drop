@@ -57,7 +57,7 @@ async function night(g: Game, from: number): Promise<NightResult> {
   const r = g.run!, n = r.endless ? -1 : r.night, s = nightOf(r), w = g.world, o = options(g); let old: { s: HandEnd['s']; ready: Ready } | null = null, told = false;
   /** Between the cards a scene is told once a night. Whoever plays the night again gets the short way, and what the scene has done to the room. */
   const scene = async (key: string, beats: readonly Beat[] | null | undefined): Promise<EndingId | null> => {
-    told = false; if (!beats?.length) return null; const k = heard(r, key) ? `${key}+` : key, x = k === key ? beats : heard(r, k) ? null : short[`${n}.${key}`]; if (!x) { leaves(g, beats); return null; } hear(r, k); told = true; const e = await play(g, x, o); cutin(g, null); /* what was shown belongs to the scene, not to the papers after it */ return e;
+    told = false; if (!beats?.length) return null; const k = heard(r, key) ? `${key}+` : key, x = k === key ? beats : heard(r, k) ? null : short[`${n}.${key}`]; if (!x) { leaves(g, beats, true); return null; } hear(r, k); told = true; const e = await play(g, x, o); cutin(g, null); /* what was shown belongs to the scene, not to the papers after it */ if (x !== beats) leaves(g, beats, true); return e;
   };
   warmCutins(); warmClose(); if (from === 0 && !r.met) {
     if (n === 1 && r.again) for (const k of ['mug', 'scarf', 'light']) if (g.data.taught.includes(`gift.${k}`)) r.flags[`has-${k}`] = true;
@@ -69,7 +69,7 @@ async function night(g: Game, from: number): Promise<NightResult> {
     if (from === 0 && r.retry) { if (w.candle) g.snd.sfx('match'); else { g.snd.sfx('power_up'); w.flicker(0.9); } await g.wait(500); await play(g, backOn(r), o); g.ui.hush(); } if (from === 0 && ruleDue(r)) await houseRule(g); if (from === 0 && GIVEN[n] === 0) await present(g, o); }
 
   let back = from > 0; while (r.hand < handsIn(r)) {
-    const h = r.hand; if (h > 0 && GIVEN[n] === h) await present(g, o); if (h > 0) { const e = await scene(`before.${h}`, s.before?.[h]); if (e) return { end: e }; if (told) g.checkpoint(); } g.ui.hush();
+    const h = r.hand; if (h > 0 && GIVEN[n] === h) await present(g, o); if (h > 0) { const e = await scene(`before.${h}`, s.before?.[h]); if (e) return { end: e }; if (told) { r.stage = w.kept; g.checkpoint(); } } g.ui.hush();
     let double = false; if (doubleOffered(r)) { if (told || back) { back = false; void pose(g, { body: 'sit', eyes: 'calm', ant: 'calm', wings: 'calm' }); await g.ui.rest(900); } /* one breath between a story and a bet, and when you have only just sat down again */ double = await twoLights(g); }
     const ready = prepareHand(r, double); const special = ready.plan.special; if (special === 'candle') { w.candle = 1; w.showBulbs = 0; } if (old && ready.change && !special) await notice(g, ready.change, ready.cfg.acting.length, n === 2 && ready.change === 'less' && g.first('t.less') ? TEACH.less : undefined);
     if (h === 0 && ready.cfg.baseStake === 1 && !r.endless && n === 1) g.first('t.counts') && (await rule(g, TEACH.counts));

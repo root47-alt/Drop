@@ -19,6 +19,8 @@ export interface Speech {
   side: Side;
   /** Her mouth, seen from the top left corner of the text. */
   mouth: [number, number];
+  /** From here on the strokes would run over another paper. Also seen from the text. */
+  end: number;
   /** Another number, another pull of the brush. */
   seed: number;
 }
@@ -29,19 +31,22 @@ export const MARGIN = 120;
 const OVERLAP = 17;
 /** How far a stroke begins before the first letter, and where it runs dry behind the last one. */
 const LEAD_IN = 30;
-const RUN_OUT = 74;
+const RUN_OUT = { atMost: 74, atLeast: 24 };
 
 /** One fat pull of a dry brush for every row, away from her, and the way to her mouth. Pink light falls on the lower edge. */
 export function brushed(speech: Speech): string {
   const { w, h, rows, side } = speech;
   const strokes = (colour: string): string =>
-    tailOf(speech, colour) + rows.map((row, i) => strokeBehind(row, side, speech.seed + i, colour)).join('');
+    tailOf(speech, colour) + rows.map((row, i) => strokeBehind(row, speech, i, colour)).join('');
   const light = group(strokes(PINK), MARGIN + (side === 'right' ? 6 : -6), MARGIN + 8);
   return uri(w + 2 * MARGIN, h + 2 * MARGIN, light + group(strokes(INK), MARGIN, MARGIN));
 }
 
-function strokeBehind({ x, y, w, h }: Row, side: Side, seed: number, colour: string): string {
-  const stroke = swash(w + LEAD_IN + RUN_OUT, h + 2 * OVERLAP, { seed, fill: colour, dry: 9, run: 0.2 });
+function strokeBehind({ x, y, w, h }: Row, { side, end, seed }: Speech, i: number, colour: string): string {
+  const room = side === 'right' ? end - x - w : x - end;
+  const runOut = Math.max(RUN_OUT.atLeast, Math.min(RUN_OUT.atMost, room));
+  const look = { seed: seed + i, fill: colour, dry: 9, run: 0.2 };
+  const stroke = swash(w + LEAD_IN + runOut, h + 2 * OVERLAP, look);
   if (side === 'right') return group(stroke, x - LEAD_IN, y - OVERLAP);
   return `<g transform="translate(${x + w + LEAD_IN} ${y - OVERLAP}) scale(-1 1)">${stroke}</g>`;
 }

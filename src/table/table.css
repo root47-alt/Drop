@@ -123,14 +123,20 @@
   border-top: 2px solid rgba(75, 42, 134, 0.18);
 }
 .tb-slip i {
+  flex: none;
   width: 58px;
   height: 58px;
   background-size: contain;
   background-repeat: no-repeat;
 }
+/* With many lamps of one color a part gets many marks. They move together, so that all of them stay on the paper. */
 .tb-slip .marks {
   font: 400 48px/1 var(--num);
-  letter-spacing: 4px;
+  letter-spacing: min(4px, 234px / var(--marks) - 0.89em);
+  white-space: nowrap;
+}
+.tb-slip.crowded .marks {
+  font-size: 38px;
 }
 .tb-slip .lie {
   color: #d9155a;
@@ -365,12 +371,12 @@
   content: '';
   position: absolute;
   left: -150px;
-  top: -196px;
+  top: -291px;
   width: 300px;
-  height: 521px;
+  height: 616px;
   background: url('/art/cards/palm.webp') center / contain no-repeat;
   transform: rotate(-52deg);
-  transform-origin: 50% 50%;
+  transform-origin: 50% 356px;
   pointer-events: none;
   filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.45));
 }
@@ -450,66 +456,6 @@
 .tb.dark .tb-charge,
 .tb.dark .tb-watts {
   filter: brightness(0.6);
-}
-
-/* ---- a new night ---- */
-.tb-nightcard {
-  position: absolute;
-  z-index: 4;
-  left: 960px;
-  top: 190px;
-  width: 880px;
-  padding: 58px 74px 66px;
-  text-align: center;
-  color: var(--ink);
-  background: 0 0 / 100% 100% no-repeat;
-}
-.tb-nightcard h2 {
-  font: 400 150px/0.9 var(--title);
-  color: #4b2a86;
-}
-.tb-nightcard .limit {
-  display: flex;
-  justify-content: center;
-  align-items: baseline;
-  gap: 22px;
-  margin-top: 20px;
-  font: 400 56px/1 var(--num);
-}
-.tb-nightcard .limit b {
-  font-weight: 400;
-  font-size: 120px;
-  color: #d9155a;
-}
-.tb-nightcard .rule {
-  margin-top: 24px;
-  padding-top: 20px;
-  border-top: 4px dotted rgba(75, 42, 134, 0.35);
-  font-size: 36px;
-  line-height: 1.12;
-}
-.tb-nightcard .rule b {
-  display: block;
-  font: 400 58px/1 var(--num);
-  color: #d9155a;
-}
-.tb-nightcard .rule i {
-  display: block;
-  margin: 6px 0;
-  color: #6b5a92;
-}
-.tb-nightcard .paid {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 12px;
-  margin-top: 18px;
-  font: 400 64px/1 var(--num);
-  color: #3d6b1f;
-}
-.tb-nightcard .paid .jar {
-  width: 44px;
-  height: 62px;
 }
 
 /* ---- your pictures ---- */
@@ -620,6 +566,9 @@
 }
 .tb-sign.low {
   top: 902px;
+}
+.tb-sign.lowest {
+  top: 972px;
 }
 
 /* ---- what can be chosen ---- */

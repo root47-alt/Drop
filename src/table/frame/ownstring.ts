@@ -27,7 +27,6 @@ export class OwnString {
     const { name, text } = lampKind(run.sockets[socket]!.id);
     const [x, y] = strand.at(socket);
     const left = Math.min(1560, Math.max(24, x - 170));
-    this.forget();
     strand.hangings[socket].hot = 1;
     strand.flare(socket);
     this.tip = h(
@@ -40,7 +39,7 @@ export class OwnString {
     note(this.tip, { seed: socket + 2, drop: 7, line: 4 });
   }
 
-  /** Nothing is chosen here any more. */
+  /** Something else is chosen now. */
   forget(): void {
     this.tip?.remove();
     this.tip = null;

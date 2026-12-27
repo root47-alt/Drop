@@ -16,6 +16,7 @@ import { showTrick } from './moments/tricks.ts';
 import { amount } from './numbers.ts';
 import { pointAtCards, pointAtWords } from './pointing.ts';
 import type { Step } from './steps.ts';
+import { isVisitDue, playVisit } from './visit.ts';
 
 type EventOf<Type extends Event['type']> = Extract<Event, { type: Type }>;
 type Show<Type extends Event['type']> = (
@@ -34,6 +35,8 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   async night(table, { limit, paid }, run) {
     const { hud, strand, mood, sounds, signs, sleeper } = table;
     sleeper.wakeUp();
+    table.g.world.lumi.drawn = null; // a mouth that you have drawn lasts for one night
+    if (isVisitDue(table, run.night)) await playVisit(table, run.night);
     hud.el.classList.remove('gone');
     strand.show(run);
     hud.show({ ...run, dust: run.dust - paid });

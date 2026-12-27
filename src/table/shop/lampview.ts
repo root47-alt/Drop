@@ -4,6 +4,7 @@ import { h } from '../../engine/dom.ts';
 import type { LampId } from '../../rules/lamps.ts';
 import { lampUrl, type LampPicture, type LampPictures } from '../lampart.ts';
 import { partsOf } from './matches.ts';
+import './lampview.css';
 
 /** Several signs hang below each other. */
 const SIGN_GAP = 46;

@@ -40,6 +40,20 @@
 .co-lamp.sel .hl.is-shape .hl-picture {
   filter: brightness(0) var(--edge);
 }
+/* It has come since the last visit. */
+.co-new {
+  position: absolute;
+  z-index: 1;
+  left: 6px;
+  top: calc(112px * var(--size));
+  padding: 3px 11px 5px;
+  background: #ff3d8b;
+  color: #fff3dc;
+  font: 400 28px/1 var(--num);
+  rotate: -7deg;
+  clip-path: polygon(4% 8%, 100% 0, 96% 94%, 0 100%);
+  pointer-events: none;
+}
 .co-large {
   top: 236px;
 }

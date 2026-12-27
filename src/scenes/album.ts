@@ -18,7 +18,7 @@ import { Nav } from '../ui/nav.ts';
 import { btn, cap, doodlePic, lettering, paint, print, win } from '../ui/parts.ts';
 import { BLUSH, CREAM, INK, PINK, WARM, at, dice, doodle, edges, hatch, line, paper, peg, poly, scribble, spot, svg, swash, tape, wob, type Doodle, type Sheet } from '../ui/scrawl.ts';
 import { M } from '../ui/strings_menu.ts';
-import { MOUTHS } from './draw.ts';
+import { MOUTHS, ready } from './draw.ts';
 import { rerun } from './ending.ts';
 import { compose, fileOf } from './ending/poster.ts';
 import { photo } from './photo.ts';
@@ -122,7 +122,7 @@ function bigEnding(p: Page, e: Ending): void {
 /** Shows an ending again, with a cross in the corner to leave early. The week on the table is put aside first: an ending clears the table, and the title puts it back (see `title`). */
 function replay(g: Game, id: EndingId): void {
   seen = id; save('aside', { run: g.data.run }); const leave = h('button.tm-leave', { html: svg(116, 108, spot(60, 57, 48, PINK, 3) + spot(56, 52, 45, INK, 4) + `<g transform="translate(30 26) scale(.52)">${doodle('cross', CREAM, 13, 2)}</g>`), onclick: () => go() }), veil = h('div.tm-noMenu', null, leave), go = (): void => { veil.remove(); g.snd.sfx('page'); last = 'endings'; g.flow((y) => title(y, 'endings')); }; g.ui.root.append(veil);
-  g.flow(async (x) => { x.gfx.post.fade = 0; const end = corner(x, leave, { word: M.toAlbum, go, esc: true }); try { await rerun(x, id, () => { end(); veil.remove(); }); } finally { end(); veil.remove(); } last = 'endings'; x.flow((y) => title(y, 'endings')); });
+  g.flow(async (x) => { x.gfx.post.fade = 0; const end = corner(x, leave, { word: M.toAlbum, go, esc: 'only' }); try { await rerun(x, id, () => { end(); veil.remove(); }); } finally { end(); veil.remove(); } last = 'endings'; x.flow((y) => title(y, 'endings')); });
 }
 
 // ---------------------------------------------------------------- truths
@@ -144,7 +144,7 @@ function mouthsPage(p: Page): void {
   leaf.append(h('span.ink', { html: svg(W, H, Array.from({ length: 20 }, (_, i) => `<g transform="translate(${70 + (i % 5) * 330 + (Math.floor(i / 5) % 2) * 150} ${70 + Math.floor(i / 5) * 262}) rotate(${Math.round(wob(i, 6) * 30)}) scale(.9)" opacity=".7">${doodle('lips', '#ff8fb9', 5, i % 4)}</g>`).join('')) }), ...head(g.tr(M.mouths), all.length, MOUTHS, 6, g.tr(M.mouthsSub, { n: MOUTHS })));
   if (!all.length) { leaf.append(h('div.none', null, print(h('div.film', { html: film(4) }), 420, 420, { seed: 3, cap: '?', foot: 90 }), h('p', null, ...whole(g.tr(M.noMouths))))); return; }
   const jobs: (() => void)[] = [], mugs: HTMLElement[] = []; all.slice(mouthAt * per, mouthAt * per + per).forEach((m, i) => {
-    const n = all.length - (mouthAt * per + i), slot = h('div.film', { html: film(n) }), b = h('button.mug', { 'data-go': 'mouth', style: `left:${64 + (i % 4) * 392 + wob(i, 3) * 10}px;top:${146 + Math.floor(i / 4) * 408}px;--r:${(wob(i, 9) * 5).toFixed(1)}deg;--i:${i}`, onclick: () => bigMouth(p, m, n, all.length) }, print(slot, 292, 292, { seed: n + 2, pad: 14, foot: 58, cap: g.tr(M.mouthNo, { n, k: all.length }) })); leaf.append(b); mugs.push(b); const old = shots.get(m);
+    const n = all.length - (mouthAt * per + i), slot = h('div.film', { html: film(n) }), b = h('button.mug', { 'data-go': 'mouth', 'data-perch': 'side' /* above the second one stands how many there are */, style: `left:${64 + (i % 4) * 392 + wob(i, 3) * 10}px;top:${146 + Math.floor(i / 4) * 408}px;--r:${(wob(i, 9) * 5).toFixed(1)}deg;--i:${i}`, onclick: () => bigMouth(p, m, n, all.length) }, print(slot, 292, 292, { seed: n + 2, pad: 14, foot: 58, cap: g.tr(M.mouthNo, { n, k: all.length }) })); leaf.append(b); mugs.push(b); const old = shots.get(m);
     if (old) slot.append(old); else jobs.push(() => { const c = photo(g, { pose: { ...MOOD[n % MOOD.length] }, drawn: m, zoom: 2.6, y: 128, back: 'night', hands: 'none' }, 440, 440); shots.set(m, c); slot.append(c); slot.classList.add('new'); g.snd.sfx('pencil', { vol: 0.15 }); });
   }); p.rows.push(...[mugs.slice(0, 4), mugs.slice(4)].filter((r) => r.length)); corners(p, mouthAt, of, (i) => { mouthAt = i; }); later(jobs, alive);
 }
@@ -169,7 +169,7 @@ export async function poster(g: Game, m: Drawn, n = 1): Promise<HTMLCanvasElemen
   const shot = photo(g, { pose: { ...MOOD[n % MOOD.length], wings: 'open' }, drawn: m, zoom: 1.42, y: 30, back: 'night' }, 960, 860); await draw(`<rect width="${S}" height="${S}" fill="#ff5c9b"/>` + Array.from({ length: 16 }, (_, i) => `<g transform="translate(${(i % 4) * 280 - 20 + (Math.floor(i / 4) % 2) * 120} ${Math.floor(i / 4) * 280 - 10}) rotate(${Math.round(wob(i, 6) * 30)}) scale(1.1)">${doodle(i % 2 ? 'moth' : 'lips', '#ff7fb2', 5, i % 4)}</g>`).join('') + `<g transform="translate(34 24) rotate(-1.2 500 500)">${paper(1012, 1030, { seed: 5, fill: '#fffaf0', drop: 16, line: 7, bow: 0.5 })}</g>`);
   x.save(); x.translate(S / 2, S / 2); x.rotate(-0.021); x.translate(-S / 2, -S / 2); x.drawImage(shot, 74, 66, 932, 835); x.restore();
   await draw(`<g transform="rotate(-1.2 540 540)">${edges([[73, 65], [1007, 67], [1006, 901], [74, 902]], 9, 4, 12)}</g><g transform="translate(420 2) rotate(2)">${tape(240, 66, 5)}</g><g transform="translate(664 846) rotate(-3) scale(${384 / 1360})">${logo({ lit: true, wire: false })}</g>`);
-  const said = g.tr(M.mouthPic), pen = `64px ${face('hand')}`; try { await document.fonts.load(pen, said); } catch { /* the default hand will do */ } x.save(); x.translate(92, 988); x.rotate(-0.035); x.font = pen; x.fillStyle = x.strokeStyle = INK; x.lineWidth = 64 * thick(); x.fillText(said, 0, 0, 530); if (x.lineWidth && thick()) x.strokeText(said, 0, 0, 530); x.restore(); return c;
+  const said = g.tr(ready(m) ? M.mouthTaken : M.mouthPic), pen = `64px ${face('hand')}`; try { await document.fonts.load(pen, said); } catch { /* the default hand will do */ } x.save(); x.translate(92, 988); x.rotate(-0.035); x.font = pen; x.fillStyle = x.strokeStyle = INK; x.lineWidth = 64 * thick(); x.fillText(said, 0, 0, 530); if (x.lineWidth && thick()) x.strokeText(said, 0, 0, 530); x.restore(); return c;
 }
 
 // ---------------------------------------------------------------- achievements
@@ -189,7 +189,7 @@ function nightsPage(p: Page): void {
   nights.forEach((x, n) => { const r = seen[n], lit = !!r, b = h(`button.win1${lit ? '.lit' : ''}`, { 'data-go': lit ? `night.${n}` : undefined, style: `left:${70 + (n % 4) * 388}px;top:${134 + Math.floor(n / 4) * 436}px;--i:${n}`, html: svg(336, 300, windowArt(n, lit, r ? r.bulbs.map((b) => ({ c: GLOW[b.kind] ?? WARM, on: b.on })) : [], n === next)), onclick: () => { if (r) bigNight(p, n, r); else { g.snd.sfx('knock', { vol: 0.5 }); } } }, h('b', null, n ? g.tr(M.night, { n }) : g.tr(M.contFirst)), h('small', null, lit ? g.tr(x.title) : g.tr(M.locked))); leaf.append(b); (p.rows[n >> 2] ??= []).push(b); if (lit) p.first = b; });
 }
 function bigNight(p: Page, n: number, r: Run): void {
-  const { g } = p, saved = g.data.run; g.snd.sfx('window_open'); g.snd.sfx('page'); p.nav.on = false; const w = win(g, { w: 1540, h: saved && !g.paused ? 760 : 680, rot: 0.8, cls: 'tm-bignight', sheet: { seed: 8, torn: 'b', drop: 18 }, dim: 0.72, first: (q) => q.querySelector<HTMLElement>('.hot'), onClose: () => { p.nav.on = true; } });
+  const { g } = p, saved = g.data.run; g.snd.sfx('window_open'); g.snd.sfx('page'); p.nav.on = false; const w = win(g, { w: 1540, h: saved && !g.paused ? 760 : 680, rot: 0.8, cls: 'tm-bignight', sheet: { seed: 8, torn: 'b', drop: 18 }, dim: 0.72, first: (q) => q.querySelector<HTMLElement>(saved && !g.paused ? '.stay' /* a week lies on the table and would be lost: the careful answer first, as in `ask` */ : '.hot'), onClose: () => { p.nav.on = true; } });
   w.page.append(h('div.pane', { html: svg(336, 300, windowArt(n, true, r.bulbs.map((b) => ({ c: GLOW[b.kind] ?? WARM, on: b.on })), false).replaceAll(`tmW${n}`, `tmX${n}`)) }), h('div.side', null, h('p.no1', null, `${n ? g.tr(M.night, { n }) : g.tr(M.contFirst)}  ·  ${nights[n].clock}`), h('h2', null, lettering(g.tr(nights[n].title), n + 3, 0.7)), h('p.closer', null, ...whole(g.tr(g.paused ? M.playLater : M.nightSub))), saved && !g.paused ? h('p.warn', null, ...whole(glue(getLang(), saved.night ? g.tr(M.over, { n: saved.night }) : '', g.tr(M.overSub)))) : null),
     h('div.row', null, g.paused ? null : btn(g.tr(M.play), () => { g.snd.sfx('ui_ok'); g.snd.sfx('bulb_on'); w.close(); p.leave(); const c = copy(r); c.hand = 0; g.run = c; g.flow((x) => week(x)); }, { seed: 4, fill: PINK, edge: INK, icon: 'moon', go: 'play', cls: 'big' }), btn(g.tr(M.back), () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 6, go: 'back', cls: 'big.stay', key: 'back' })));
 }

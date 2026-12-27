@@ -9,6 +9,10 @@
 .fr-new.there {
   translate: 0 0;
 }
+/* It comes later, and only its lower end can be seen. */
+.fr-new.peeps {
+  translate: 0 -304px;
+}
 /* What can be touched. */
 .fr-new::before {
   content: '';

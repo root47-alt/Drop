@@ -19,7 +19,11 @@ export async function loadRig(g: Gfx): Promise<{ rig: RigFile; tex: RigTex }> {
   await loadLips(); const opt = (p?: Piece) => (p ? get(p) : undefined); const [body, arms, front, fan, back, handL, handR, ant, wing, mask, hat, shade, blanket, curtain, blanket2, curtain2] = await Promise.all([get(rig.body), get(rig.arms), opt(rig.front), opt(rig.fan), get(rig.back), get(rig.handL), get(rig.handR), get(rig.ant), Promise.all(rig.wing.map(get)), opt(rig.mask), opt(rig.hat), opt(rig.shade), opt(rig.blanket), opt(rig.curtain), opt(rig.blanket2), opt(rig.curtain2)]);
   return { rig, tex: { body, arms, front, fan, back, handL, handR, ant, wing, mask, hat, shade, blanket, curtain, blanket2, curtain2 } };
 }
-/** Her gestures come one after the other once the game runs: nobody waits for them, and until one is there she folds her arms. */
+/** Her gestures come one after the other once the game runs: nobody waits for them, and until one is there she folds her arms. The one that a scene asks for goes first. */
 export async function loadGestures(g: Gfx, L: Lumi, only: readonly Gesture[] = GESTURES): Promise<void> {
-  for (const n of only) { const p = L.rig.gestures?.[n]; if (!p || L.gestures[n]) continue; const get = (q?: Piece) => (q ? texture(g, 'lumi/' + q.file) : undefined); try { const [low, front, over, grip] = await Promise.all([get(p.low)!, get(p.front), get(p.over), get(p.grip)]); L.gestures[n] = { low, front, over, grip }; } catch { /* folded arms will do */ } }
+  const left = new Set(only.filter((n) => L.rig.gestures?.[n] && !L.gestures[n]));
+  while (left.size) {
+    const wanted = L.hands as Gesture, n = left.has(wanted) ? wanted : [...left][0], p = L.rig.gestures![n]!, get = (q?: Piece) => (q ? texture(g, 'lumi/' + q.file) : undefined); left.delete(n);
+    try { const [low, front, over, grip] = await Promise.all([get(p.low)!, get(p.front), get(p.over), get(p.grip)]); L.gestures[n] = { low, front, over, grip }; } catch { /* folded arms will do */ }
+  }
 }

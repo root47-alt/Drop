@@ -14,6 +14,7 @@ import { load, save } from './engine/store.ts';
 import { lights, type Drawn, type Run } from './game/run.ts';
 import type { Run as TableRun } from './rules/model.ts';
 import { completeProfile, newProfile, type Profile } from './rules/profile.ts';
+import { playable } from './rules/saved.ts';
 import type { Robot } from './scenes/duel.ts';
 import { World } from './scenes/world.ts';
 import type { Nav } from './ui/nav.ts';
@@ -41,7 +42,7 @@ export class Game {
   private last = 0; paused = false; /** Open HTML screens, the newest last. */ navs: Nav[] = []; /** The menu key or the corner button. Set by the menu. */ onMenu: () => void = () => {}; /** Achievements: `onUnlock` takes one, it is shown as soon as the game rests. */ onUnlock: (id: string) => void = () => {}; /** The story makes a pause, on black: shows all that have come together. */ awards: () => Promise<void> = async () => {}; private slow = 0;
 
   async boot(host: HTMLElement, step: (k: number) => void = () => {}): Promise<void> {
-    const d = load<SaveData>('save'); if (d?.v === 1) { this.data = { ...fresh(), ...d, settings: { ...fresh().settings, ...d.settings }, profile: completeProfile(d.profile) }; } const lang = this.q.get('lang') as Lang | null; if (lang) this.data.settings.lang = lang; if (!speaks(this.data.settings.lang)) this.data.settings.lang = 'en'; if (window.shell) this.data.settings.full = window.shell.isFullscreen(); /* belongs to the computer, not to the save */ const words = speak(this.data.settings.lang);
+    const d = load<SaveData>('save'); if (d?.v === 1) { this.data = { ...fresh(), ...d, settings: { ...fresh().settings, ...d.settings }, profile: completeProfile(d.profile), table: playable(d.table) }; } const lang = this.q.get('lang') as Lang | null; if (lang) this.data.settings.lang = lang; if (!speaks(this.data.settings.lang)) this.data.settings.lang = 'en'; if (window.shell) this.data.settings.full = window.shell.isFullscreen(); /* belongs to the computer, not to the save */ const words = speak(this.data.settings.lang);
     this.stage = new Stage(host); this.gfx = new Gfx(this.stage.canvas); this.input = new Input(this.stage); this.ui = new Ui(this.stage.ui, this.input); step(0.1); const g = this.gfx;
     const fonts = [['400 40px Itim'], ['400 40px "Caveat Brush"'], ['400 40px "Londrina Solid"'], ['700 40px "Grenze Gotisch"'], ['400 40px "Moth Names"', '简日']].map(([f, signs]) => document.fonts.load(f, signs).catch(() => null)); /* for every language: speak() fetches what zh and ja need on top */ const opt = (p: string) => texture(g, p).catch(() => null);
     const [rig, cards, night, noon, glass, open, day, grain] = await Promise.all([loadRig(g), loadCards(g), texture(g, 'room/night.webp'), opt('room/noon.webp'), opt('room/window.webp'), opt('room/open.webp'), opt('room/day.webp'), opt('room/grain.webp'), this.snd.init('audio/'), words, ...fonts]); step(0.9);
@@ -67,7 +68,7 @@ export class Game {
     if (raw > 0.026 && !document.hidden) { if (++this.slow > 90 && this.stage.quality > 0.5) { this.stage.quality *= 0.82; this.stage.fit(); this.slow = 0; } } else this.slow = Math.max(0, this.slow - 1);
     this.step(dt); this.world.draw(); this.stage.empty = false;
   };
-  step(dt: number): void { const L = this.world.lumi, p = this.input.p; L.talk = this.ui.lines.speech.typing && this.ui.lines.speech.on ? 1 : 0; this.world.inner = this.ui.lines.writing.on && !this.world.slates.taken; L.follow = this.input.mode === 'mouse' && p.x > -999 ? { x: (p.x - 960) / 1100, y: (p.y - 470) / 700 } : null; this.dir.update(dt); for (const f of [...this.ticks]) f(dt); this.ui.update(dt); this.world.update(dt); }
+  step(dt: number): void { const L = this.world.lumi, p = this.input.p; L.talk = this.ui.lines.speech.typing && this.ui.lines.speech.on ? 1 : 0; this.world.inner = this.ui.lines.writing.on && !this.world.slates.taken; if (this.world.inner || this.ui.lines.paper.on) this.world.slates.lower(); L.follow = this.input.mode === 'mouse' && p.x > -999 ? { x: (p.x - 960) / 1100, y: (p.y - 470) / 700 } : null; this.dir.update(dt); for (const f of [...this.ticks]) f(dt); this.ui.update(dt); this.world.update(dt); }
 
   // ---------------------------------------------------------------- music that follows the lights
   track = 'duel';

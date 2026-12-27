@@ -1,9 +1,14 @@
 /**
- * Which of your lamps like a new one?
+ * Which of your lamps work together with a new one?
  * This says no more than a look at both papers does. It never calculates what would be best.
  */
-import { lampKind, type LampId } from '../../rules/lamps.ts';
-import { PARTS_OF_COLOUR, type Colour, type Part } from '../../rules/model.ts';
+import { lampKind, PLAIN_LAMPS, type LampId } from '../../rules/lamps.ts';
+import { PARTS, PARTS_OF_COLOUR, type Part, type Run } from '../../rules/model.ts';
+
+/** The names of the lamps on a string, with `null` for every free socket. */
+type LampNames = readonly (LampId | null)[];
+
+export const lampsOf = ({ sockets }: Run): LampNames => sockets.map((lamp) => lamp?.id ?? null);
 
 /** These lamps wait for the lies of one part. A coloured lamp gives this part one more. */
 const WAITS_FOR: Partial<Record<LampId, Part>> = {
@@ -13,46 +18,76 @@ const WAITS_FOR: Partial<Record<LampId, Part>> = {
   moth: 'wings',
 };
 
-/** These lamps like every lie, whoever tells it. */
-const LIKES_LIES: readonly LampId[] = ['neon', 'strobe', 'siren', 'disco', 'grow', 'gold'];
-
-/** The names of these two are on each other's papers, in other words. */
-const FRIENDS: readonly (readonly [LampId, LampId])[] = [
-  ['kisses', 'heart'],
-  ['piggy', 'gold'],
-  ['piggy', 'moth'],
+/** These lamps like a coloured lamp, whatever its colour is: most of them live on lies, whoever tells them. */
+const LIKES_COLOURS: readonly LampId[] = [
+  'neon',
+  'spot',
+  'strobe',
+  'siren',
+  'disco',
+  'grow',
+  'gold',
+  'prism',
 ];
+
+/** Some lamps make what others live on. */
+interface Supply {
+  makers: readonly LampId[];
+  users: readonly LampId[];
+}
+
+const KEEPS_VOLTS: readonly LampId[] = ['grow', 'exit', 'battery', 'ship', 'globe', 'microphone'];
+const EARNS_VOLTS: readonly LampId[] = ['radio', 'ghost', 'lighthouse', 'doorbell'];
+
+const KISSES: Supply = { makers: ['kisses'], users: ['heart'] };
+const DUST: Supply = { makers: ['gold', 'moth', 'genie', 'plasma'], users: ['piggy'] };
+const VOLTS: Supply = {
+  makers: [...PLAIN_LAMPS, ...KEEPS_VOLTS, ...EARNS_VOLTS],
+  users: ['transformer', 'globe'],
+};
+const SUPPLIES = [KISSES, DUST, VOLTS];
 
 /** The parts of her that get one more lie from this lamp. */
 export const partsOf = (id: LampId): readonly Part[] => PARTS_OF_COLOUR[lampKind(id).colour];
 
-/** The coloured lamp makes a part of her lie more often, and the other one lives on that. */
-function feeds(coloured: LampId, other: LampId): boolean {
-  const parts = partsOf(coloured);
-  if (!parts.length) return false;
-  return parts.includes(WAITS_FOR[other]!) || LIKES_LIES.includes(other) || other === 'prism';
+/** The part that most of these lamps tempt. This is also their most common colour: clear glass does not count. */
+function mostTempted(lamps: LampNames): Part | null {
+  const count = (part: Part): number => lamps.filter((id) => id && partsOf(id).includes(part)).length;
+  const most = Math.max(...PARTS.map(count));
+  return most ? PARTS.find((part) => count(part) === most)! : null;
 }
 
-const areFriends = (a: LampId, b: LampId): boolean =>
-  FRIENDS.some(([one, two]) => (a === one && b === two) || (a === two && b === one));
-
-const workTogether = (a: LampId, b: LampId): boolean => feeds(a, b) || feeds(b, a) || areFriends(a, b);
-
-/** The colour that you have most often. */
-function mostCommonColour(lamps: readonly LampId[]): Colour | null {
-  const count = (colour: Colour): number => lamps.filter((id) => lampKind(id).colour === colour).length;
-  const colours = lamps.map((id) => lampKind(id).colour);
-  return colours.sort((a, b) => count(b) - count(a))[0] ?? null;
+/** The first one brings something that the second one waits for. */
+function feeds(id: LampId, other: LampId): boolean {
+  const parts = partsOf(id);
+  return (
+    parts.includes(WAITS_FOR[other]!) ||
+    (parts.length > 0 && LIKES_COLOURS.includes(other)) ||
+    SUPPLIES.some(({ makers, users }) => makers.includes(id) && users.includes(other))
+  );
 }
 
-/** The sockets whose lamps would work together with this one, if it hung in the socket `place`. */
-export function friendsOf(id: LampId, sockets: readonly (LampId | null)[], place: number): number[] {
-  const mine = sockets.filter((lamp) => lamp !== null);
-  const common = id === 'twin' ? mostCommonColour(mine) : null;
-  const isFriend = (lamp: LampId, socket: number): boolean => {
-    if (id === 'fairy') return socket === place - 1;
-    if (id === 'twin') return lampKind(lamp).colour === common;
-    return workTogether(id, lamp);
-  };
-  return sockets.flatMap((lamp, socket) => (lamp && isFriend(lamp, socket) ? [socket] : []));
+/** Does the lamp in the socket `me` live on the one in the socket `other`? */
+function livesOn(lamps: LampNames, me: number, other: number): boolean {
+  const [mine, its] = [lamps[me]!, lamps[other]!];
+  switch (mine) {
+    case 'fairy':
+      return other === me - 1;
+    case 'mirror':
+      return other === me + 1;
+    case 'twin':
+      return partsOf(its).includes(mostTempted(lamps)!);
+    case 'chandelier':
+      return true;
+    default:
+      return feeds(its, mine);
+  }
+}
+
+/** The sockets whose lamps work together with this one, if it hangs in the socket `place`. */
+export function friendsOf(id: LampId, string: LampNames, place: number): number[] {
+  const lamps = string.with(place, id);
+  const isFriend = (socket: number): boolean =>
+    livesOn(lamps, place, socket) || livesOn(lamps, socket, place);
+  return lamps.flatMap((lamp, socket) => (lamp && socket !== place && isFriend(socket) ? [socket] : []));
 }

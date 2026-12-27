@@ -10,6 +10,7 @@ import {
   completeProfile,
   FIRST_PLAN,
   hardestOpenTariff,
+  newOnTheWall,
   newProfile,
   openedBy,
   rangeOf,
@@ -51,11 +52,11 @@ describe('a profile', () => {
     expect(profile.plan).toEqual(FIRST_PLAN);
   });
 
-  it('opens nothing that needs a deed before the deed is done', () => {
+  it('opens nothing that needs a deed before the deed has brought it', () => {
     const range = rangeOf(newProfile());
     expect(range.strings).toEqual(['leftovers']);
     expect(range.lamps).not.toContain('disco');
-    expect(rangeOf({ ...newProfile(), deeds: ['confession'] }).lamps).toContain('disco');
+    expect(rangeOf({ ...newProfile(), arrived: ['confession'] }).lamps).toContain('disco');
   });
 
   it('gets exactly one new thing for every deed', () => {
@@ -74,7 +75,7 @@ describe('the books of a run', () => {
     expect(during.deeds).toEqual(['rich']);
     run.phase = 'lost';
     const { news } = afterRun(during, run);
-    expect(news.deeds).toEqual([{ deed: 'rich', lamps: ['piggy'], tricks: [], strings: [] }]);
+    expect(news.arrived).toEqual([{ deed: 'rich', lamps: ['piggy'], tricks: [], strings: [] }]);
   });
 
   it('do not change the profile they are given', () => {
@@ -98,6 +99,7 @@ describe('the books of a run', () => {
     expect(profile.lamps).toEqual({ seen: ['gold', 'eye', 'moth'], owned: ['gold', 'eye'] });
     expect(profile.tricks).toEqual({ seen: ['photo'], owned: [] });
     expect(profile.running!.firsts).toEqual(['gold', 'eye']);
+    expect(newOnTheWall({ ...profile, admired: ['gold'] })).toEqual(['eye']);
     expect(keepBooks(profile, run).running!.firsts).toEqual(['gold', 'eye']);
   });
 
@@ -129,9 +131,17 @@ describe('after a run', () => {
     expect(after(won.profile, FIRST_PLAN, NIGHTS).news.tariff).toBeNull();
   });
 
-  it('there is no tariff after the hardest one', () => {
-    const plan: Plan = { start: 'leftovers', tariff: HARDEST_TARIFF };
-    expect(hardestOpenTariff(after(newProfile(), plan, NIGHTS).profile)).toBe(HARDEST_TARIFF);
+  it('knows the first win with every tariff, also with the hardest one, after which none opens', () => {
+    const almostThere: Plan = { start: 'leftovers', tariff: HARDEST_TARIFF - 1 };
+    const { profile } = after(newProfile(), almostThere, NIGHTS);
+    expect(hardestOpenTariff(profile)).toBe(HARDEST_TARIFF);
+    const hardest: Plan = { start: 'gossip', tariff: HARDEST_TARIFF };
+    const first = after(profile, hardest, NIGHTS);
+    expect(first.news).toMatchObject({ isFirstWin: true, tariff: null });
+    expect(hardestOpenTariff(first.profile)).toBe(HARDEST_TARIFF);
+    const second = after(first.profile, { ...hardest, start: 'leftovers' }, NIGHTS);
+    expect(second.news.isFirstWin).toBe(false);
+    expect(after(newProfile(), FIRST_PLAN, 3).news.isFirstWin).toBe(false);
   });
 
   it('keeps the best of every string and tariff', () => {

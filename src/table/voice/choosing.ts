@@ -10,8 +10,8 @@ import { momentsIn, type Moment, type Weight } from './moments.ts';
 /** The longer she has been quiet, the more she wants to talk. `silence` counts choices without a line. */
 const CHANCE: Record<Weight, (silence: number) => number> = {
   always: () => 1,
-  often: (silence) => 0.25 + 0.15 * silence,
-  sometimes: (silence) => 0.08 * silence,
+  often: (silence) => 0.15 + 0.1 * silence,
+  sometimes: (silence) => 0.06 * silence,
 };
 /** From clear to hardly holding the cards: Mood.level in three steps. */
 const DIZZINESS: readonly Dizziness[] = ['cool', 'cool', 'giggly', 'dizzy', 'dizzy'];

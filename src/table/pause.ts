@@ -1,0 +1,141 @@
+/** The game stands still, and she holds her breath. A sheet with everything you can do meanwhile. */
+import { PAUSE } from '../content/frame.ts';
+import { h } from '../engine/dom.ts';
+import { tr, type T } from '../engine/i18n.ts';
+import type { Game } from '../game.ts';
+import type { Run } from '../rules/model.ts';
+import { openOptions } from '../scenes/options.ts';
+import { title } from '../scenes/title.ts';
+import { ask, btn, lettering, win, type BtnOpt, type Pane } from '../ui/parts.ts';
+import { INK, PINK } from '../ui/scrawl.ts';
+import { M } from '../ui/strings_menu.ts';
+import { giveUpRun, resumeRun } from './flow.ts';
+import { HeldBreath } from './pause/breath.ts';
+import { openHowItWorks } from './pause/howto.ts';
+import { toDoList } from './pause/todo.ts';
+import './pause.css';
+
+type Next = 'play on' | 'give up' | 'title';
+
+/** Cards are on the table or Watt is at his counter, and no page lies over it. */
+export const isPlayingARun = (g: Game): boolean =>
+  !!g.data.table && !!g.ui.hud.querySelector('.tb:not(.rs-away)');
+
+/** Resolves when the sheet is gone. Then the game goes on, or somewhere else. */
+export async function pauseTheTable(g: Game): Promise<void> {
+  const run = g.data.table!;
+  const { lang } = g.data.settings;
+  standStill(g, true);
+  const next = await new PauseSheet(g, run).answer;
+  standStill(g, false);
+  if (next === 'give up') g.flow(giveUpRun(run));
+  else if (next === 'title') g.flow(title);
+  else if (g.data.settings.lang !== lang) g.flow(resumeRun(run)); // every paper on the table is written again
+}
+
+function standStill(g: Game, still: boolean): void {
+  g.pause(still);
+  g.ui.root.classList.toggle('hushed', still);
+}
+
+class PauseSheet {
+  readonly answer: Promise<Next>;
+  private readonly sheet: Pane;
+  private readonly breath: HeldBreath;
+  private next: Next = 'play on';
+
+  constructor(
+    private readonly g: Game,
+    private readonly run: Run,
+  ) {
+    g.snd.sfx('ui_open');
+    g.snd.sfx('page');
+    this.sheet = win(g, {
+      ...{ w: 720, h: 900, x: 70, y: 84, rot: -2.2, from: 'left', tape: false, cls: 'pa' },
+      sheet: { seed: 6, torn: 'r', holes: 'l' },
+      rows: (page) => buttonsOn(page).map((button) => [button]),
+      round: true,
+    });
+    this.breath = new HeldBreath(g, this.sheet.el);
+    this.write();
+    this.answer = this.sheet.done.then(() => {
+      this.breath.end();
+      return this.next;
+    });
+  }
+
+  /** Also after a look at the options, where the language may have changed. */
+  private write(): void {
+    const { g, sheet, breath, run } = this;
+    sheet.page.querySelector('.pa-sheet')?.remove();
+    sheet.el.querySelector('.pa-todo')?.remove();
+    const text = h(
+      'div.pa-sheet',
+      null,
+      h('h1', null, lettering(g.tr(M.pause), 3)),
+      h('p.pa-where', null, whereabouts(run)),
+      this.list(),
+    );
+    sheet.page.append(text, breath.photo);
+    breath.write();
+    const toDo = toDoList(g, run);
+    if (toDo) sheet.el.append(toDo);
+  }
+
+  private list(): HTMLElement {
+    const { g } = this;
+    return h(
+      'div.pa-list',
+      null,
+      this.button(PAUSE.goOn, () => this.leave('play on'), { icon: 'cards', fill: PINK, edge: INK }),
+      this.button(PAUSE.howItWorks, () => this.lookInto(openHowItWorks), { icon: 'eye' }),
+      this.button(M.options, () => this.lookInto(openOptions), { icon: 'spiral' }),
+      this.button(PAUSE.giveUp, () => this.giveUp(), { icon: 'cross', danger: true }),
+      this.button(M.toTitle, () => this.leave('title'), { icon: 'moon', sub: g.tr(PAUSE.isSaved) }),
+    );
+  }
+
+  private button(text: T, act: () => void, look: BtnOpt): HTMLElement {
+    const press = (): void => {
+      this.g.snd.sfx('ui_ok');
+      act();
+    };
+    return btn(this.g.tr(text), press, { seed: text.en.length, cls: 'big', ...look });
+  }
+
+  private leave(next: Next): void {
+    this.next = next;
+    this.sheet.close();
+  }
+
+  private async giveUp(): Promise<void> {
+    const { g } = this;
+    const [question, yes, no, sub] = [PAUSE.reallyGiveUp, PAUSE.endIt, PAUSE.goOn, PAUSE.whatStays].map(
+      (text) => g.tr(text),
+    );
+    const isSure = await ask(g, question, yes, no, { danger: true, sub });
+    if (isSure) this.leave('give up');
+  }
+
+  /** Another page opens on top of this one. */
+  private async lookInto(open: (g: Game) => Promise<void>): Promise<void> {
+    const { nav, el, page } = this.sheet;
+    const at = Math.max(0, buttonsOn(page).indexOf(nav.el!));
+    nav.on = false;
+    el.classList.add('under');
+    await open(this.g);
+    el.classList.remove('under');
+    nav.on = true;
+    this.write();
+    nav.focus(buttonsOn(page)[at], true);
+  }
+}
+
+const buttonsOn = (page: HTMLElement): HTMLElement[] => [
+  ...page.querySelectorAll<HTMLElement>('.pa-list button'),
+];
+
+function whereabouts({ night, round, rounds, phase }: Run): string {
+  if (phase === 'shop') return tr(PAUSE.counter, { n: night + 1 });
+  return tr(PAUSE.where, { n: night + 1, round: Math.min(round + 1, rounds), rounds });
+}

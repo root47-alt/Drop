@@ -6,18 +6,13 @@
   width: 560px;
   height: 0;
 }
-/* Without anything new they lie at the bottom, so that her words above them stay readable. */
 .fr-papers {
   position: absolute;
   left: 0;
-  bottom: -655px;
   width: 560px;
 }
-.fr-papers[style] {
-  bottom: auto;
-}
 .fr-tells {
-  padding: 30px 40px 32px;
+  padding: 24px 38px 28px;
   color: #17101f;
   background: 0 0 / 100% 100% no-repeat;
 }
@@ -27,19 +22,22 @@
 }
 .fr-tells h3 {
   margin-top: 4px;
-  font: 400 60px/1 var(--num);
+  font: 400 58px/1.04 var(--num);
   color: #4b2a86;
 }
 .fr-tells p {
-  margin-top: 10px;
-  font-size: 36px;
+  margin-top: 6px;
+  font-size: calc(36px * var(--text));
   line-height: 1.1;
+  text-wrap: pretty;
 }
 .fr-tells .deed {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-top: 12px;
+  margin-top: 10px;
+  padding-top: 9px;
   border-top: 3px dashed #b9add6;
-  font-size: 30px;
+  font-size: max(28px, 30px * var(--text));
+  line-height: 1.06;
 }

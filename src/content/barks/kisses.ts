@@ -29,6 +29,15 @@ export const kiss: Barks = {
       say: t("Look, it's BLUSHING. They all do.~", 'Mira, se puso ROJA. Todas se ponen.~'),
       pose: BEAMING,
     },
+    { say: t('One kiss each. No PUSHING.~', 'Un beso a cada una. Sin EMPUJAR.~'), pose: STRICT },
+    { say: t("That one looked cold. Now it's MINE.~", 'Esa tenía frío. Ahora es MÍA.~'), pose: BEAMING },
+    {
+      say: t(
+        "A goodnight kiss.~ She isn't SLEEPY either.",
+        'Besito de buenas noches.~ Ella tampoco tiene SUEÑO.',
+      ),
+      pose: SMUG,
+    },
   ],
   giggly: [
     {
@@ -50,8 +59,8 @@ export const kiss: Barks = {
     },
     {
       write: t(
-        "if you lose, that one goes out. i don't like that part.",
-        'si pierdes, esa se apaga. esa parte no me gusta.',
+        "i only kiss the ones i like. it isn't good for them.",
+        'solo beso las que me gustan. no les hace bien.',
       ),
       pose: SOFT,
     },
@@ -121,6 +130,10 @@ export const gift: Barks = {
         'Bueno. UN minuto honesto. Que nadie lo anote.',
       ),
       pose: SHY,
+    },
+    {
+      say: t('Mommy kissed it first. It was hers ANYWAY.~', 'Mami la besó primero. Ya era SUYA.~'),
+      pose: SMUG,
     },
   ],
 };

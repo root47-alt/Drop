@@ -99,3 +99,6 @@ export const POSTS: readonly Post[] = [
     ),
   },
 ];
+
+/** Another photo every evening. A run is shorter than this list. */
+export const frontPage = (seed: number, night: number): Post => POSTS[(seed + night) % POSTS.length];
