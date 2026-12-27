@@ -59,6 +59,8 @@ export const TABLE = {
     wings: t('Her wings have one more lie.', 'Sus alas tienen una mentira más.'),
   },
   grown: t('So far: +{n}', 'Hasta ahora: +{n}'),
+  /** A candle burns down. */
+  roundsLeft: t('Rounds left: {n}', 'Rondas que le quedan: {n}'),
   /** She has fallen asleep on the table: the night is won. */
   asleep: t('Out like a light!', '¡Se le fue la luz!'),
   overload: t('Overload x{n}', 'Sobrecarga x{n}'),
