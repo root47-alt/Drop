@@ -81,7 +81,7 @@ const book: Record<string, string> = {
   "Read me the electricity bill": "電気の請求書を朗読して",
   "You go and look for it. She already has it in her hand.": "さがしに行く。もうルミが持っている。",
   "\"Dear customer.\" DEAR! Already!": "「*いつも*ご利用いただき」！ *いつも*ですって！ まだ1行目よ！",
-  "\"Two hundred and twelve kilowatt HOURS.\"": "「ご使用量、212*キロワット時*」……",
+  "\"Two hundred and twelve kilowatt HOURS.\"": "「ご使用量……*212キロワット時*」",
   "She has to sit down. She is already sitting down.": "座らないと、とても読んでいられない。もう座っている。",
   "\"Pay by the ninth.\" There's a DEADLINE! Oh, this is GOOD.": "「お支払いは9日までに」。*締め切り*まであるのね！ ああ、*おもしろい*。",
   "Whisper": "ささやいて",
