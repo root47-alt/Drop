@@ -1,6 +1,7 @@
 import type { Pose } from '../../content/types.ts';
 import { h } from '../../engine/dom.ts';
 import { inOutQuad, outBack, outCubic, type Ease } from '../../engine/ease.ts';
+import type { Tex } from '../../engine/gfx.ts';
 import type { Game } from '../../game.ts';
 import type { Bulb } from '../../game/run.ts';
 import { CREAM, INK, data, doodle, group, outline, poly, sheetBack, svg, wob, type P2 } from '../../ui/scrap.ts';
@@ -33,7 +34,9 @@ export class Stage {
   }
   /** Runs at the end of the scene, and also when the player leaves it through the menu. */
   undo(f: () => void): void { this.undos.push(f); }
-  close(): void { if (this.closed) return; if (this.g.dir === this.d) for (const e of [...this.runs]) e(); this.runs.clear(); this.closed = true; this.write('air'); for (const f of this.undos.reverse()) f(); this.L.gape = 0; this.L.aside.x.snap(0); this.L.aside.y.snap(0); this.box.remove(); }
+  close(): void { if (this.closed) return; if (this.g.dir === this.d) for (const e of [...this.runs]) e(); this.runs.clear(); this.closed = true; this.write('air'); for (const f of this.undos.reverse()) f(); this.L.gape = 0; this.L.aside.x.snap(0); this.L.aside.y.snap(0); this.L.aside.s.snap(1); this.box.remove(); }
+  /** Makes something out of a drawing that can stand behind her. */
+  solid(c: HTMLCanvasElement): Tex { const t = this.g.gfx.tex(c); this.undo(() => { if (this.w.stand?.tex === t) this.w.stand = null; this.g.gfx.free(t); }); return t; }
   tick(f: (dt: number) => void): () => void { this.g.ticks.add(f); const off = (): void => { this.g.ticks.delete(f); }; this.undo(off); return off; }
   /** Belongs to the scene: what still runs when the scene ends jumps to its end, so that a slow sunrise never shines into the next scene. */
   tween(ms: number, f: (k: number) => void, ease: Ease = inOutQuad): Promise<void> { let on = true; const end = (): void => { if (on) { on = false; f(ease(1)); } }; this.runs.add(end); return this.g.dir.tween(this.g.ui.fast ? Math.min(ms, 160) : ms, (k) => { if (on) f(k); }, ease).then(() => { on = false; this.runs.delete(end); }); }

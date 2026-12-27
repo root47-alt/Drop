@@ -36,7 +36,7 @@ export class Lumi {
   private hr = new Spring(0, 0, 90, 0.62); private yaw = new Spring(0, 0, 70, 0.75); private pitch = new Spring(0, 0, 80, 0.7); private hop = new Spring(0, 0, 210, 0.42); private squash = new Spring(0, 0, 260, 0.38);
   private ant = [0, 1, 2, 3].map((i) => new Spring(ANTS.calm[i], ANTS.calm[i], i % 2 ? 120 : 160, i % 2 ? 0.28 : 0.38));
   private wing = [new Spring(0.72, 0.72, 90, 0.5), new Spring(0, 0, 80, 0.55)];
-  /** A step away from her chair, in units of the drawing. The endings use it to show what is behind her. */ readonly aside = { x: new Spring(0, 0, 30, 0.95), y: new Spring(0, 0, 30, 0.95) };
+  /** A step away from her chair, in units of the drawing, and how big she is from there. The endings use it to show what is behind her. */ readonly aside = { x: new Spring(0, 0, 30, 0.95), y: new Spring(0, 0, 30, 0.95), s: new Spring(1, 1, 60, 0.8) };
   private swing = new Spring(0, 0, 26, 0.32); private flap = 0; private twitch = 0;
   private eyeWas: EyeName = 'calm'; private eyeK = 1; private eyeName: EyeName = 'calm';
   private blink = 0; private blinkAt = 2; private gx = 0; private gy = 0; private pupil = new Spring(1, 1, 240, 0.5); private blushNow = 0; private wetNow = 0;
@@ -101,7 +101,7 @@ export class Lumi {
 
   // ---------------------------------------------------------------- time
   update(dt: number): void {
-    this.t += dt; const t = this.t; for (const s of [this.bx, this.by, this.bs, this.br, this.hop, this.squash, this.pupil, this.aside.x, this.aside.y]) s.step(dt);
+    this.t += dt; const t = this.t; for (const s of [this.bx, this.by, this.bs, this.br, this.hop, this.squash, this.pupil, this.aside.x, this.aside.y, this.aside.s]) s.step(dt);
     for (const k of ['x', 'y', 'r'] as const) this.holdNow[k] = damp(this.holdNow[k], this.hold[k], 0.09, dt);
     const g = this.gaze ?? this.follow; const gx = this.gazeBias ? this.gazeBias[0] : g ? clamp(g.x, -1, 1) : Math.sin(t * 0.37) * 0.12, gy = this.gazeBias ? this.gazeBias[1] : g ? clamp(g.y, -1, 1) : 0.05;
     this.gx = damp(this.gx, gx, 0.045, dt); this.gy = damp(this.gy, gy, 0.045, dt);
@@ -143,7 +143,7 @@ export class Lumi {
     o.x = px; o.y = py;
   };
   /** Her own placement in the room: feet of the picture stay behind the table. */
-  matrix(cam: Mat): Mat { const s = this.bs.x, q = this.squash.x * 0.02; return mul(cam, place(MID.x + this.bx.x + this.aside.x.x, 896 + this.by.x + this.aside.y.x + this.hop.x * 0.1, this.br.x, s * (1 + q), s * (1 - q), MID.x, 896)); }
+  matrix(cam: Mat): Mat { const s = this.bs.x * this.aside.s.x, q = this.squash.x * 0.02; return mul(cam, place(MID.x + this.bx.x + this.aside.x.x, 896 + this.by.x + this.aside.y.x + this.hop.x * 0.1, this.br.x, s * (1 + q), s * (1 - q), MID.x, 896)); }
   /** Where a point of the drawing is on the stage right now. */
   at(cam: Mat, x: number, y: number): [number, number] { const o = { x, y }; this.warp(x, y, o); return apply(this.matrix(cam), o.x, o.y); }
 

@@ -9,9 +9,11 @@ import { getLang } from '../../engine/i18n.ts';
 import { spaceless, words } from '../../engine/words.ts';
 import { INK, area, data, group, hatch, line, round, sheetBack, svg } from '../../ui/scrap.ts';
 import { E } from '../../ui/strings_ending.ts';
-import { FH, FW, LBH, LBW, bench, wattHand, blanket, bus, calendar, counter, cup, facade, gluedWing, glassCase, hand, label, landing3, landing5, leaf, leg, note, shopWall, spoons, street, sweater, zapper } from './props.ts';
+import { bench, wattHand, blanket, bus, calendar, counter, cup, gluedWing, hand, landing3, landing5, leaf, leg, note, shopWall, spoons, street, zapper } from './props.ts';
+import { across, type Across } from './across.ts';
 import { handset, knobs } from './handset.ts';
 import { Silk, kneeLine, knees } from './silk.ts';
+import { PLH6, PLW6, VH, VW, caseBack, caseFront, lamp6, palm, pinned, plate6 } from './vitrine.ts';
 import { bubble } from '../phone/shell.ts';
 import { MOONLIGHT, embers, front, plate, steam, toast, toaster, under } from './kitchen.ts';
 import { DH, DW, DX, DY, HALL_H, boot, boots, chain, door, hallSheet, slipped, stairwell, toes, umbrella, underDoor } from './hall.ts';
@@ -81,19 +83,25 @@ const wrapped: Show = {
 
 // ================================================================ 4 SOMEONE ELSE'S WINDOW
 const other: Show = {
-  cut: true, enter: (s) => { s.room(); time = s.clock('3:04', { x: 960, y: 716, k: 1.25, r: -2 }); void s.lift(900); },
+  cut: true, enter: (s) => { s.room(); time = s.clock('3:04', { x: 960, y: 716, k: 1.25, r: -2 }); void s.lift(900); /* The house is painted while you look at the clock. */ over9 = s.g.wait(1300).then(() => across(s.g)); },
   cues: {
     'pose:gone': done, 'It is 3:04. Then': (s) => { void s.typed().then(() => s.g.wait(500)).then(() => time.time('3:05')); }, 'You check that': (s) => { void time.out({ y: 900 }); s.w.look(0, -70, 1.14); s.w.blow(); },
-    'There is a light on across': (s) => { s.g.playMusic('gone', 5); const back = photo(s.g, { pose: { body: 'turn', wings: 'open', ant: 'calm' }, zoom: 0.74, y: 60, back: [1, 0.83, 0.52] }, 560, 560); street9 = s.panel(facade(), 1240, 800, { x: 960, y: -500, r: 3 }); const v = street9.inner.querySelector('svg')!; v.setAttribute('width', String(FW)); const slot = v.querySelector('#en-back')!; slot.innerHTML = `<image href="${back.toDataURL('image/webp', 0.9)}" x="${762}" y="${318}" width="380" height="380"/>`; frame9(560, 500, 1.05); void street9.to({ y: 430, r: -1.4 }, 520); s.g.snd.sfx('page', { rate: 0.8 }); void s.g.wait(300).then(() => glide(s, [560, 500, 1.05], [640, 500, 1.4], 2600)); },
-    'Across the table from them': (s) => { void glide(s, [640, 500, 1.4], [860, 500, 1.75], 1500); }, 'She has her back to the moon': (s) => { void glide(s, [860, 500, 1.75], [940, 490, 2.2], 3200); },
+    'There is a light on across': async (s) => {
+      s.g.playMusic('gone', 5); const a = await over9; if (s.over) return; house9 = a; const p = s.panel(a.el, 1240, 800, { x: 960, y: -500, r: 3 }); street9 = p; eye9 = [770, 470, 0.83]; frame9(); void p.to({ y: 430, r: -1.4 }, 520); s.g.snd.sfx('page', { rate: 0.8 });
+      let t = 0; s.tick((dt) => { t += dt; /* Nobody can hold that many still. */ const q = Math.floor(t * 5); a.them(((q * 7) % 3) - 1, (((q * 5) % 4) - 1.5) * 0.28); }); void s.g.wait(1500).then(() => glide(s, [640, 452, 2.15], 2600));
+    },
+    'Across the table from them': (s) => { void glide(s, [900, 500, 1.85], 2000); void s.said(0.62).then(() => { if (s.over) return; house9.speak(); s.g.snd.sfx('ui_type', { vol: 0.4, rate: 0.7 }); }); void s.said(1).then(async () => { if (s.over) return; house9.answer(true); s.g.snd.hum('happy', { vol: 0.22, rate: 1.05 }); for (const k of [0.45, 1, 0.7, 1]) { house9.dim(k); await s.g.wait(110); } }); },
+    // From here on it is a small light in a big dark house again.
+    'She has her back to the moon': (s) => { house9.answer(false); void glide(s, [770, 470, 0.83], 3000, inOutQuad); void s.tween(3600, (k) => house9.dim(1 - 0.5 * k)); },
     'You still have her ID': (s) => { void street9.out({ y: -520, r: -6 }, 360); const p = s.id({ x: 1500, y: 1340, r: 40, k: 1.12 }); void p.to({ x: 960, y: 470, r: -5 }, 460); s.g.snd.sfx('card_place'); },
   },
   leave: (s) => s.g.wait(300), rest: (s) => s.room({ open: true }),
 };
-let time: ReturnType<Stage['clock']>, street9: Panel;
+let time: ReturnType<Stage['clock']>, street9: Panel, over9: Promise<Across>, house9: Across;
 /** What the panel shows of the house: middle and size. */
-const frame9 = (x: number, y: number, k: number): void => { const v = street9.inner.firstElementChild as SVGSVGElement; v.style.transformOrigin = '0 0'; v.style.transform = `translate(${Math.min(0, Math.max(1240 - FW * k, 620 - x * k))}px, ${Math.min(0, Math.max(800 - FH * k, 400 - y * k))}px) scale(${k})`; };
-const glide = (s: Stage, a: readonly [number, number, number], b: readonly [number, number, number], ms: number): Promise<void> => s.tween(ms, (t) => frame9(lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)), inOutCubic);
+let eye9: [number, number, number] = [770, 470, 0.83], run9 = 0;
+const frame9 = (): void => house9.look(...eye9, 1240, 800);
+const glide = (s: Stage, to: [number, number, number], ms: number, ease = inOutCubic): Promise<void> => { const a = eye9, me = ++run9; /* Going closer means multiplying: that way it feels even. */ return s.tween(ms, (t) => { if (me !== run9) return; const k = a[2] * (to[2] / a[2]) ** t, u = a[2] === to[2] ? t : (1 / a[2] - 1 / k) / (1 / a[2] - 1 / to[2]); eye9 = [lerp(a[0], to[0], u), lerp(a[1], to[1], u), k]; frame9(); }, ease); };
 
 // ================================================================ 5 THREADBARE
 const threadbare: Show = {
@@ -110,18 +118,37 @@ let wing5: Prop, bench5: Panel;
 
 // ================================================================ 6 SPECIMEN
 const specimen: Show = {
-  cut: true, enter: (s) => { s.room({ her: { body: 'sit', eyes: 'calm', mouth: 'smile', ant: 'calm', wings: 'calm' } }); void s.lift(500); return s.g.wait(300); },
+  cut: true, enter: async (s) => {
+    s.room({ her: { body: 'sit', eyes: 'calm', mouth: 'smile', ant: 'calm', wings: 'calm' } }); s.dark(); run6 = 0; lit6 = false; const [f, off, on] = await Promise.all([bake(data(caseFront()), VW, VH, 1.25), bake(data(caseBack(false)), VW, VH), bake(data(caseBack(true)), VW, VH)]); if (s.over) return;
+    const dull = s.solid(off), bright = s.solid(on); box6 = h('div.en-case', null, h('i.en-lamp6', { html: lamp6(false) }), h('i.en-lamp6.on', { html: lamp6(true) }), f); case6 = s.put(box6, { x: 1690, y: -640, r: 3 });
+    s.tick(() => { const { x, y, k, r } = case6.at; box6.classList.toggle('lit', lit6); s.w.stand = { tex: lit6 ? bright : dull, x, y, k, r: (r * Math.PI) / 180 }; }); void s.lift(500); return s.g.wait(300);
+  },
   cues: {
     // It lands beside her, half out of the picture.
-    'fx:thud': (s) => { case6 = s.put(glassCase(), { x: 1690, y: -600, k: 0.92, r: 3 }); void case6.to({ y: 560 }, 330, (k) => k * k).then(() => { s.w.shake(0.5); s.w.dust(18); s.L.jump(1.1); s.L.pose({ eyes: 'wide', ant: 'up' }); s.L.gaze = { x: 0.9, y: 0 }; void case6.to({ r: 1.2 }, 260); }); },
-    'She is inside before': (s) => { s.L.gaze = null; void case6.to({ x: 960, y: 552, r: 0 }, 460, outBack).then(async () => { const glow = h('i.en-glow'); case6.el.prepend(glow); s.g.snd.sfx('bulb_on'); s.w.flicker(0.4); for (const p of [{ body: 'sit', eyes: 'happy', mouth: 'grin', wings: 'open', ant: 'up' }, { body: 'back', eyes: 'closed', mouth: 'smirk', wings: 'fold', ant: 'left' }, { body: 'lean', eyes: 'sly', mouth: 'smile', wings: 'open', ant: 'right' }] as const) { if (s.over) return; void pose(s.g, p); s.L.tilt(p.ant === 'left' ? -0.1 : p.ant === 'right' ? 0.1 : 0); await s.g.wait(620); s.snapshot(); await s.g.wait(260); } s.L.tilt(0); }); },
-    'The label faces outwards': (s) => { const l = s.put(h('div.en-label', { style: { width: `${LBW}px`, height: `${LBH}px` } }, h('i', { html: label() }), h('b', null, s.g.tr(E.label))), { x: 960, y: 780, k: 0.2 }, 'en-lab'); s.g.snd.sfx('press'); void l.to({ k: 1 }, 260); s.L.pose({ body: 'sit', eyes: 'wide', mouth: 'smile', ant: 'twitch' }); s.L.gaze = { x: 0, y: 1 }; s.L.tilt(0.12); label6 = l; void s.g.wait(1500).then(() => { s.L.tilt(-0.12); s.L.pose({ eyes: 'cross', mouth: 'flat' }); }); },
-    'CLOTHES moth?': (s) => { s.L.gaze = null; s.L.tilt(0); s.w.shake(0.25); s.L.shake(1); void case6.to({ r: -1.2 }, 90).then(() => case6.to({ r: 0 }, 300)); void label6.to({ r: 5 }, 260); }, 'lumi, 26. signing out': (s) => { s.write('page'); s.leaf(); }, 'pose:gone': (s) => { s.g.ui.hush(); s.g.snd.sfx('wing_flap'); case6.el.querySelector('.en-glow')?.classList.add('dim'); },
-    'You put a sweater': (s) => { s.g.playMusic('gone', 5); s.write('air'); const box = h('div.en-swap', null, h('i', { html: sweater(0) }), h('i', { html: sweater(1) })), p = s.put(box, { x: 960, y: 60, k: 0.9, r: -5, a: 0 }); s.box.insertBefore(p.el, case6.el); void p.to({ y: 486, a: 1, r: 1.5 }, 460); s.g.snd.sfx('page', { rate: 0.6 }); void s.typed().then(() => s.g.wait(200)).then(() => { box.classList.add('b'); s.g.snd.sfx('bulb_squeak', { vol: 0.6 }); void p.to({ r: -1 }, 300); }); },
+    'fx:thud': (s) => { void case6.to({ y: 560 }, 330, (k) => k * k).then(() => { s.w.shake(0.5); s.w.dust(18); s.L.jump(1.1); s.L.pose({ eyes: 'wide', ant: 'up' }); s.L.gaze = { x: 0.9, y: 0 }; void case6.to({ r: 0.8 }, 260); }); },
+    'She is inside before': (s) => {
+      const me = ++run6, on = (): boolean => !s.over && me === run6, L = s.L; L.gaze = null; void (async () => {
+        L.jump(1.4); L.pose({ wings: 'flap', eyes: 'happy', mouth: 'grin', ant: 'up' }); s.g.snd.sfx('wing_flap'); L.aside.s.to = 0.75; await s.tween(300, (k) => { L.aside.x.snap(((case6.at.x - 960) / 1.16) * k); }); s.g.snd.sfx('flop', { vol: 0.5 }); void s.tween(560, (k) => { case6.set({ x: lerp(1690, 960, k), r: 0.8 * (1 - k) }); L.aside.x.snap((case6.at.x - 960) / 1.16); }, outBack).then(() => { L.aside.x.snap(0); });
+        await s.g.wait(640); if (!on()) return; lit6 = true; s.g.snd.sfx('bulb_on'); s.w.flicker(0.4); void pose(s.g, { body: 'sit', eyes: 'happy', mouth: 'grin', wings: 'calm', ant: 'up' });
+        await s.said(0.55); if (!on()) return; void wave6(s); await s.g.wait(1500); for (const p of [{ body: 'sit', eyes: 'closed', mouth: 'smirk', wings: 'open', ant: 'up' }, { body: 'back', eyes: 'away', mouth: 'pout', wings: 'fold', ant: 'left' }, { body: 'sit', eyes: 'sly', mouth: 'smile', wings: 'open', ant: 'right' }] as const) { if (!on()) return; void pose(s.g, p); L.tilt(p.ant === 'left' ? -0.12 : p.ant === 'right' ? 0.12 : 0); await s.g.wait(560); if (!on()) return; s.snapshot(); await s.g.wait(260); } L.tilt(0);
+      })();
+    },
+    'The label faces outwards': (s) => { run6++; s.L.aside.s.to = 0.75; const l = s.put(h('div.en-label', { style: { width: `${PLW6}px`, height: `${PLH6}px` } }, h('i', { html: plate6() }), h('b', null, s.g.tr(E.label))), { x: 960, y: 800, k: 0.2 }, 'en-lab'); s.g.snd.sfx('press'); void l.to({ k: 1 }, 260); void pose(s.g, { body: 'sit', eyes: 'wide', mouth: 'smile', ant: 'twitch', wings: 'calm' }); s.L.gaze = { x: 0, y: 1 }; s.L.tilt(0.14); label6 = l; void s.said(1).then(() => s.g.wait(500)).then(() => { if (s.over) return; s.L.tilt(-0.14); s.L.pose({ eyes: 'cross', mouth: 'flat' }); }); },
+    'CLOTHES moth?': (s) => { s.L.gaze = null; s.L.tilt(0); s.w.shake(0.25); s.L.shake(1); void case6.to({ r: -1.2 }, 90).then(() => case6.to({ r: 0 }, 300)); void label6.to({ r: 5 }, 260); }, 'lumi, 26. signing out': (s) => { s.g.ui.hush('speech'); s.write('page'); s.leaf(); },
+    // She is out of it as fast as she was in it, and gives it a push.
+    'pose:gone': (s) => { s.g.ui.hush(); lit6 = false; s.g.snd.sfx('bulb_off'); s.g.snd.sfx('wing_flap'); s.w.shake(0.2); void case6.to({ x: 1730, r: 1.4 }, 520, outBack); void label6.to({ x: 1730, r: 8 }, 520, outBack); s.w.flight = 4.4; s.w.fly = 0; }, '>pose:gone': (s) => s.g.wait(2600),
+    'You put a sweater': (s) => {
+      s.g.playMusic('gone', 5); s.write('air'); const box = h('div.en-pinned', null, h('i', { html: pinned(false) }), h('i', { html: pinned(true) })); void case6.to({ x: 960, r: 0 }, 460); void label6.to({ x: 960, r: 5 }, 460); void (async () => {
+        await s.g.wait(560); if (s.over) return; box6.prepend(box); lit6 = true; s.g.snd.sfx('bulb_on'); for (let i = 0; i < 6 && !s.over; i++) { s.g.snd.sfx('press', { vol: 0.35, rate: 1.3 + 0.1 * (i % 3) }); await s.g.wait(70); }
+        await s.said(0.66); if (s.over) return; s.w.noon = 0.9; s.w.setBulbs([], true); await s.g.wait(700); if (s.over) return; box.classList.add('b'); s.g.snd.sfx('scratch', { vol: 0.6, rate: 1.3 }); void case6.to({ r: 0.5 }, 90).then(() => case6.to({ r: 0 }, 240));
+      })();
+    },
   },
-  leave: (s) => s.g.wait(500), rest: (s) => s.room({ open: true }),
+  leave: (s) => s.g.wait(500), rest: (s) => s.room({ open: true, noon: 0.9, bulbs: 0 }),
 };
-let case6: Prop, label6: Prop;
+let case6: Prop, box6: HTMLElement, label6: Prop, run6 = 0, lit6 = false;
+/** Three times left and right, behind the glass. */
+const wave6 = async (s: Stage): Promise<void> => { const e = h('i.en-palm', { html: palm() }); box6.prepend(e); s.g.snd.hum('happy', { vol: 0.5 }); const at = (y: number, r: number): void => { e.style.transform = `translateY(${y}px) rotate(${r}deg)`; }; await s.tween(200, (k) => at(420 * (1 - k), 10)); await s.tween(1050, (k) => at(0, 10 + 17 * Math.sin(k * Math.PI * 6))); await s.tween(200, (k) => at(420 * k, 10)); e.remove(); };
 
 // ================================================================ 7 BZZT
 const zap = (s: Stage): void => { s.flash(0.6, [0.55, 0.8, 1], 420); s.g.snd.sfx('bulb_flicker', { rate: 1.5 }); s.w.shake(0.3); s.L.shiver(1); zap7?.el.animate([{ filter: 'brightness(2.4)' }, { filter: 'none' }], { duration: 420 }); };
