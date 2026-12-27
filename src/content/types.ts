@@ -128,7 +128,7 @@ export interface Bark { say?: T; write?: T; pose?: Pose; /** Something that happ
  * thrice     you pointed at the same card three times
  * asks       from night 4: her finger rests on one of your cards
  */
-export type BarkKind = 'deal' | 'last' | 'youTook' | 'youDodged' | 'called' | 'sheTook' | 'sheDodged' | 'won' | 'lost' | 'fed' | 'thrice' | 'asks';
+export type BarkKind = 'deal' | 'last' | 'youTook' | 'youDodged' | 'called' | 'sheTook' | 'sheDodged' | 'won' | 'lost' | /** Both Blackouts have met: only in Insomnia, with that house rule. */ 'nobody' | 'fed' | 'thrice' | 'asks';
 export type Barks = Partial<Record<BarkKind, Bark[]>>;
 
 export interface NightScript {
