@@ -121,8 +121,10 @@ function changeLight(g: Game, room: Dimmer, to: number, milliseconds: number): P
   });
 }
 
-/** Her painted mouth has a bubble, her honest notes are written by hand. */
+/** Her painted mouth has a bubble. Her honest notes are written by hand, and then even her wings calm down. */
 function say(g: Game, line: Bark | null): void {
   if (line?.say) g.ui.put('speech', line.say);
-  else if (line?.write) g.ui.put('writing', line.write);
+  if (!line?.write) return;
+  g.world.lumi.pose({ wings: 'calm' }); // For open wings the whole picture would move aside.
+  g.ui.put('writing', line.write);
 }

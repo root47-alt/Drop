@@ -113,6 +113,7 @@ export class Showcase {
     this.room.to = LIGHT_ASLEEP;
     this.hook.replaceChildren();
     this.el.classList.add('without-paper');
+    this.g.world.lumi.pose({ wings: 'fold' }); // For open wings the room would move aside with every sentence.
     this.sleeper.fallAsleep();
   }
 

@@ -24,6 +24,12 @@ export class OwnString {
     for (const [socket, lamp] of table.run.sockets.entries())
       if (lamp) this.places.set(socket, this.button(socket));
     this.el.append(...this.buttons);
+    this.follow();
+    table.g.ticks.add(this.follow);
+  }
+
+  close(): void {
+    this.table.g.ticks.delete(this.follow);
   }
 
   get buttons(): HTMLElement[] {
@@ -48,9 +54,17 @@ export class OwnString {
     }
   }
 
+  /** The whole picture moves when she writes or falls on the table. What hangs on the lamps goes with them. */
+  private readonly follow = (): void => {
+    for (const [socket, { style }] of this.places) {
+      const [x, y] = this.table.strand.at(socket).map(Math.round);
+      style.left = `${x}px`;
+      style.top = `${y}px`;
+    }
+  };
+
   private button(socket: number): HTMLElement {
-    const [x, y] = this.table.strand.at(socket);
-    const button = h('button.rs-lamp', { style: { left: `${x}px`, top: `${y}px` } });
+    const button = h('button.rs-lamp');
     button.addEventListener('pick', () => this.tellOf(socket));
     button.addEventListener('click', () => this.flick(socket));
     return button;

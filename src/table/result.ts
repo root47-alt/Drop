@@ -170,6 +170,7 @@ class ResultPage {
     sleeper.wakeUp();
     this.stopListening();
     this.nav.end();
+    this.lamps.close();
     this.root.remove();
     this.table.hud.el.classList.remove('rs-away');
     Object.assign(g.world, this.before, { rim: 0 });
