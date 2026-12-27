@@ -13,6 +13,8 @@ const FIRST_ID = 100;
 const GRASP: Grasp = { radius: 560, step: 0.145, angle: 0.84 };
 /** Where a card lies after you have taken it. */
 const MIDDLE = { x: 960, y: 722 } as const;
+/** So far above the fan you still hit a card (World.cardAt), because a lifted one reaches up there. */
+const ABOVE = 56;
 
 const isHers = (id: number): boolean => id >= FIRST_ID && id < FIRST_ID + 100;
 const symbolOf = (card: Card): Sym => card.picture?.id ?? 'blackout';
@@ -113,10 +115,13 @@ export class Fan {
     await g.wait(150);
   }
 
-  /** The card under the pointer, or null. */
+  /** The card under the pointer, or null. Above the fan is her mouth, unless a card is lifted there already. */
   at(p: Pt): number | null {
-    const id = this.world.cardAt(p, 'hers');
-    return id < 0 ? null : id - FIRST_ID;
+    const { world } = this;
+    const id = world.cardAt(p, 'hers');
+    const isAboveTheFan = world.cardAt({ x: p.x, y: p.y - ABOVE }, 'hers') < 0;
+    if (id < 0 || (isAboveTheFan && id !== world.selected)) return null;
+    return id - FIRST_ID;
   }
 
   /** The middle of the strip of a card that shows. */
