@@ -21,7 +21,7 @@ const GRILL = { x: 1000, y: 1022, s: 336, px: 0.44, on: 'table', pic: 'props/toa
 export const THINGS: Record<Exclude<Thing, 'candle'>, Place> = {
   toaster: { x: 1512, y: 652, s: 128 }, leaves: { x: 1650, y: 655, s: 98 }, spoons: { x: 404, y: 644, s: 92, r: -0.12 }, umbrella: { x: 1604, y: 792, s: 290, r: -1.92, px: 0.45, py: 0.3 }, slippers: { x: 1790, y: 842, s: 150 }, stub: { x: 1130, y: 692, s: 52, pic: ' ' },
   mug: { x: 420, y: 850, s: 124, on: 'table' }, bean: { x: 590, y: 850, s: 58, on: 'table' }, scarf: { x: 110, y: -34, s: 176, py: 0, on: 'lamp' },
-  leaf: { x: 640, y: 872, s: 104, r: 1.2, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, leaf2: { x: 790, y: 902, s: 96, r: -1.35, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, tin: { x: 1452, y: 884, s: 190, on: 'table', pic: 'cut/tin' }, plate: { x: 960, y: 985, s: 330, on: 'table', pic: 'cut/toast', side: { x: 1650, y: 1000, s: 256 } }, toasting: GRILL, toasted: GRILL,
+  leaf: { x: 640, y: 872, s: 104, r: 1.2, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, leaf2: { x: 790, y: 902, s: 96, r: -1.35, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, tin: { x: 1500, y: 896, s: 250, on: 'table', pic: 'cut/tin' }, plate: { x: 960, y: 985, s: 330, on: 'table', pic: 'cut/toast', side: { x: 1650, y: 1000, s: 256 } }, toasting: GRILL, toasted: GRILL,
   crumbs: { x: 1480, y: 930, s: 190, py: 0.5, flat: 0.55, on: 'table', draw: crumbs }, bike: { x: 1450, y: 880, s: 132, r: 0.1, on: 'table', pic: 'cut/bike' },
 };
 /** What Watt sold you, what she left here on the nights before: night.ts puts these out itself. All others belong to the story of tonight and are remembered in the saved run. */

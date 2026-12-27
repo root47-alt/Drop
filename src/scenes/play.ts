@@ -1,4 +1,4 @@
-import type { Bark, Beat, Effects, EndingId, Fx, Pose } from '../content/types.ts';
+import type { Bark, Beat, Effects, EndingId, Fx, Pose, Stage } from '../content/types.ts';
 import { outCubic, inOutQuad } from '../engine/ease.ts';
 import { getLang, marked, type T } from '../engine/i18n.ts';
 import { vibrate } from '../engine/input.ts';
@@ -82,10 +82,15 @@ export function effects(g: Game, e: Effects): EndingId | null {
   if (a.bulbs) { g.world.setBulbs(r.bulbs, false); g.snd.sfx('bulb_on'); g.ui.toast(S.plusLight); } return a.ending ?? null;
 }
 
+/** The directions beside a line. They start with it. When the reader is faster, the rest happens at once. */
+function beside(g: Game, list: readonly Stage[] = [], o: PlayOpt): () => void {
+  let i = 0, over = false; const one = async (b: Stage): Promise<void> => { if ('pose' in b) await pose(g, b.pose, over ? 0 : b.ms); else if ('fx' in b) await fx(g, b.fx, o); else if ('show' in b) cutin(g, b.show); else if (!over) await g.wait(b.wait); };
+  void (async () => { await null; /* the pose of the line itself comes first */ while (!over && i < list.length) await one(list[i++]); })(); return () => { over = true; while (i < list.length) void one(list[i++]); };
+}
 export async function play(g: Game, beats: readonly Beat[] | null | undefined, o: PlayOpt = {}): Promise<EndingId | null> {
   const ui = g.ui, w = g.world; if (!beats) return null; const you = g.data.name ? { name: g.data.name } : undefined, soft = you && { name: small(you.name, getLang()) }; // she writes your name small, she says it with a capital
   for (let i = 0; i < beats.length; i++) {
-    const b = beats[i];
+    const b = beats[i], done = beside(g, 'meanwhile' in b ? b.meanwhile : undefined, o);
     if ('say' in b) { if (b.pose) void pose(g, b.pose); if (b.near) closeUp(g, b.near); humFor(g, b.pose, 1, b.say); await ui.line('speech', b.say, you); if (b.near) closeUp(g, null); }
     else if ('write' in b) { const own = b.write.en === '{habit}' && g.run ? habit(g.run) : null, text = own?.text ?? b.write, v = own ? { ...soft, ...own.v } : soft; if (b.pose) void pose(g, b.pose); if (b.on === 'glass' || b.on === 'fog') await fx(g, 'window-shut'); scribble(g, b.on); ui.put('writing', text, v); if (b.on) w.slates.write(b.on, ui.lines.writing, () => marked(text, v), b); else w.slates.free(); const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.next(); }
     else if ('paper' in b) { g.snd.sfx('page', { vol: 0.6 }); await ui.line('paper', b.paper); }
@@ -100,6 +105,7 @@ export async function play(g: Game, beats: readonly Beat[] | null | undefined, o
     else if ('show' in b) cutin(g, b.show);
     else if ('do' in b) { const e = effects(g, b.do); if (e) return e; }
     else if ('if' in b) { const e = await play(g, g.run && holds(g.run, b.if) ? b.then : b.else, o); if (e) return e; }
+    done();
   }
   return null;
 }
