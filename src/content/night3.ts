@@ -279,20 +279,18 @@ export const night3: NightScript = {
     ] },
     { fx: 'window-open' }, { fx: 'wind' },
     { pose: { body: 'turn', ant: 'right', wings: 'open' }, ms: 500 },
-    { tell: t('It is still raining. She flies out with both hands over the smile you drew.', 'Sigue lloviendo. Sale volando con las dos manos sobre la sonrisa que le dibujaste.') },
+    { tell: t('It is still raining. She flies out with both hands over the smile you drew.', 'Sigue lloviendo. Sale volando con las dos manos sobre la sonrisa que le dibujaste.'), meanwhile: [{ at: 0.4 }, { pose: { body: 'gone', eyes: 'wide', ant: 'up', wings: 'open', hands: 'hide' } }, { fx: 'see-window' }] }, // outside, in the open window
     { if: { again: true },
       then: [
-        { pose: { body: 'gone', eyes: 'happy', ant: 'up', wings: 'open' } }, // outside, in the open window
-        { say: t('LOVE you, lampy!~ The one with the FACE!', '¡TE QUIERO, lamparita!~ ¡La de la CARA!') }, // night 2, first week: "Not the one with the FACE!"
-        { tell: t('She takes both hands away to say it properly. The rain gets a corner.', 'Ella quita las dos manos para decirlo bien. La lluvia se lleva una esquina.') },
-        { pose: { body: 'gone' } }, { fx: 'wind' }, { fx: 'window-shut' },
+        { say: t('LOVE you, lampy!~ The one with the FACE!', '¡TE QUIERO, lamparita!~ ¡La de la CARA!'), pose: { body: 'gone', eyes: 'happy', ant: 'up', wings: 'open' } }, // night 2, first week: "Not the one with the FACE!"
+        { tell: t('She takes both hands away to say it properly. The rain gets a corner.', 'Ella quita las dos manos para decirlo bien. La lluvia se lleva una esquina.'), meanwhile: [{ at: 0.7 }, { fx: 'smear' }] },
+        { pose: { body: 'gone' } }, { fx: 'wind' }, { fx: 'far' }, { fx: 'window-shut' },
         { tell: t('You count your spoons. One more than yesterday. This one says HOTEL.', 'Cuentas las cucharas. Una más que ayer. Esta dice HOTEL.') },
       ],
       else: [
-        { pose: { body: 'gone' } },
-        { say: t('MMPH mmf!~', '¡MF MMFMF!~') },
+        { say: t('MMPH mmf!~', '¡MF MMFMF!~'), pose: { body: 'gone', eyes: 'happy', ant: 'up', wings: 'open', hands: 'hide' } },
         { tell: t('She shouts it through her fingers. You know which sentence it is.', 'Lo grita entre los dedos. Ya sabes qué frase es.') },
-        { fx: 'window-shut' },
+        { pose: { body: 'gone' } }, { fx: 'wind' }, { fx: 'far' }, { fx: 'window-shut' },
         { tell: t('You count your spoons. There is one more than yesterday. You have never seen it before.', 'Cuentas las cucharas. Hay una más que ayer. No la habías visto nunca.') },
       ] },
   ],

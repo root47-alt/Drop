@@ -50,6 +50,7 @@ export function direct(g: Game, f: Fx): Promise<void> | null {
     case 'tap-page': tapped(g); return g.wait(260);
     case 'spoon-back': spoonBack(g); return g.wait(260);
     case 'green': w.lumi.colour = 1; return Promise.resolve();
+    case 'smear': void g.dir.tween(1100, (k) => { w.lumi.smear = Math.max(w.lumi.smear, 0.8 * k); }); return Promise.resolve();
     case 'wipe-face': s.sfx('mask', { vol: 0.35, rate: 1.2, delay: 260 }); s.sfx('mask', { vol: 0.5, rate: 0.95, delay: 960 }); s.sfx('pat', { vol: 0.5, rate: 0.8, delay: 1880 }); w.off.wipe(); return g.wait(260);
     case 'hand-over': s.sfx('wing_fold', { vol: 0.4, rate: 1.2 }); s.sfx('pat', { vol: 0.35, rate: 0.7, delay: 420 }); w.off.turn(); return g.wait(460);
     case 'startle': s.sfx('wing_flap', { vol: 0.6, rate: 1.15 }); if (w.off.busy) { w.off.home(); w.lumi.handSmile = 1; } w.startle(); return g.wait(260);

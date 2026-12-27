@@ -23,7 +23,9 @@ try {
     window.__over = false; g.flow(async () => {
       const w = g.world, L = w.lumi; dress(g, !hand); const kept = hand > 0 ? usual(g.run, hand) : undefined; if (kept) w.restore(kept); w.outside = false; L.pose({ body: 'sit', eyes: 'calm', mouth: (g.run.night === 5 && hand === 1) || (g.run.night === 6 && hand > 1) ? 'none' : 'smile', ant: 'calm', wings: 'calm' }); L.snap(); w.black = false; g.gfx.post.fade = 0; w.cut(); g.ui.hush();
       const js = (code, ...names) => new Function(...names, code); if (pre) await js(`return (async () => { ${pre} })()`, 'g', 'w', 'L', 'N')(g, w, L, N);
-      await play(g, js(`return ${beats}`, 'N', 'g')(N, g), options(g)); window.__over = true; await new Promise(() => {});
+      // The paintings of her hands come one after the other. In the game they have long been there by now.
+      const list = js(`return ${beats}`, 'N', 'g')(N, g), all = JSON.stringify(list), late = () => Object.keys(L.rig.gestures ?? {}).some((k) => !L.gestures[k] && (all.includes(`"hands":"${k}"`) || (k === 'hold' && all.includes('"item":')))); for (let i = 0; i < 200 && late(); i++) await new Promise((r) => setTimeout(r, 100));
+      await play(g, list, options(g)); window.__over = true; await new Promise(() => {});
     });
   }, [beats, o.pre]);
   // The hand of a reader. __want = this line is there now, and it waits for its picture.

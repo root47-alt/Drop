@@ -49,6 +49,8 @@ export type Fx =
   | 'shed' | 'wipe' | 'wipe-both'
   /** Night 6: her right hand wipes her eyes, then the rest of her face. It takes the mouth along, falls on the table, and there is the smile on its back. It turns over. (When something makes her jump it goes back to the cards.) */
   | 'wipe-face' | 'hand-over'
+  /** The rain gets a corner of her smile. */
+  | 'smear'
   /** The window as it has to be now, however it was before. ('window' turns it round and belongs to the endings.) */
   | 'window-open' | 'window-shut'
   /** The candle has burned down to its last number. She puts it back closer to herself. */
