@@ -149,7 +149,7 @@ export class Duel {
 
   /** True when a sheet of paper came up. Then she stays quiet for a moment. One lesson for a draw: the first in this list that is true now and new to you. A paper that the player was too fast for comes back at the next draw. */
   private lessons(): boolean {
-    const { r, g, s } = this, n = r.night, h = r.hand, mode = g.input.mode, acting = s.cfg.acting.length; if (r.endless) return false; if (this.o.practice) { if (this.draws === 0) g.ui.put('paper', mode === 'touch' ? TEACH.pointTouch : mode === 'keys' ? TEACH.pointKeys : TEACH.point); return true; } if (this.o.candle || this.o.quiet) return false;
+    const { r, g, s } = this, n = r.night, h = r.hand, mode = g.input.mode, acting = s.cfg.acting.length; if (r.endless) return false; if (this.o.practice) { if (r.again) return false; /* nobody is a beginner in the second week */ if (this.draws === 0) g.ui.put('paper', mode === 'touch' ? TEACH.pointTouch : mode === 'keys' ? TEACH.pointKeys : TEACH.point); return true; } if (this.o.candle || this.o.quiet) return false;
     const due: [boolean, keyof typeof TEACH][] = [
       [this.ritual, 'last'], [n === 1 && s.cfg.mouth === 'act' && !this.ritual, 'mouth'], [!!this.o.ready.plan.who, 'antennae'], [n === 1 && !acting, 'body'], [n === 1 && h > 0 && this.draws > 0, 'mix'], [n === 2 && acting > 0, 'parts'], [n >= 4 && s.cfg.mouth === 'paint', 'paint'],
       [(n > 2 || (n === 2 && h > 0)) && acting > 0 && canFeed(s, lights(r)), 'light'], [n >= 3 && r.tricks.length > 0, 'trick'], [PARTS.some((p) => !s.voices!.some((v) => v.part === p)) && !s.cfg.hidden.length, 'pale'],
@@ -235,7 +235,7 @@ export class Duel {
   private async offer(): Promise<{ id: number; cues: Cue[] } | 'back'> {
     const { g, r } = this, w = g.world, asks = !!this.o.asks; let asked = -1; const blind = this.s.cfg.blind; if (asks) this.hud.about(r.reader, { wants: this.s.cfg.lucky, blind });
     if (asks) { const p = touch(this.s, r.reader, this.cues()); this.s = p.state; asked = p.id; await this.hover(asked); this.say('asks', 3); } else pose(g, { eyes: 'sly', ant: 'twitch', wings: 'calm' });
-    if (this.o.practice) this.teach('lift', true); else if (!asks) this.teach('lift'); else if (!blind && !this.teach('hold') && r.reader.home) this.teach(g.input.mode === 'keys' ? 'homeKeys' : 'home');
+    if (this.o.practice && !r.again) this.teach('lift', true); else if (!asks) this.teach('lift'); else if (!blind && !this.teach('hold') && r.reader.home) this.teach(g.input.mode === 'keys' ? 'homeKeys' : 'home');
     const pick = await this.answer(asked); if (pick === 'takeback') { await this.goBack(); return 'back'; }
     if (this.letter) { const id = w.liftedYou; this.letter = false; await this.hover(id); return { id, cues: this.cues() }; } if (this.o.practice) { const id = this.s.you.find((c) => c.sym === 'blackout')!.id; await this.hover(id); return { id, cues: this.cues() }; }
     const cues = this.cues(asked, asked < 0 ? 0 : pick === 'hold' ? 1 : -1); const p = plan(this.s, r.reader, cues); this.s = p.state;
@@ -300,7 +300,7 @@ export class Duel {
     if (left && o.winner !== 'nobody') { const v = w.cards.get(left.id)!, from = hers ? w.hers : w.you; await g.wait(300); w.lumi.gaze = { x: 0, y: 0.9 }; if (hers) void pose(g, { eyes: 'wide', ant: 'droop', wings: 'fold' }); await g.wait(260); const [x, y] = w.cardPos(left.id); from.splice(from.indexOf(left.id), 1); w.layout(); v.zone = 'fly'; v.z = 60; v.jump(x, y, 0, v.s.x); v.to(960, 760, 0, 1.2); await g.wait(260); v.flip.to = 1; g.snd.sfx('card_flip'); g.snd.sfx('reveal', { vol: 0.8 }); w.shake(0.15); await g.wait(still ? 1100 : 480); w.lumi.gaze = null; } if (still) return;
     if (o.winner === 'you') { g.snd.sfx('win'); g.ui.shout(S.win); w.burst('star', 960, 760, 26, [1, 1, 1], { v: 520 }); /* out of the card, never over her face */ pose(g, { eyes: 'cross', ant: 'flat', wings: 'fold', ...(this.s.cfg.mouth === 'none' ? {} : { mouth: 'pout' as const }) }); }
     else if (o.winner === 'lumi') { g.snd.sfx('lose'); g.ui.shout(S.lose, 'cold'); pose(g, { eyes: 'happy', ant: 'up', wings: 'open', ...(this.s.cfg.mouth === 'none' ? {} : { mouth: 'laugh' as const }) }); w.lumi.jump(1); } else { g.snd.sfx('reveal'); g.ui.shout(S.nobody, 'small'); }
-    await g.ui.rest(1250); if (this.o.practice) { g.ui.put('paper', hers ? S.leftHer : S.leftYou); await g.ui.heard(); g.ui.hush('paper'); }
+    await g.ui.rest(1250); if (this.o.practice && !this.r.again) { g.ui.put('paper', hers ? S.leftHer : S.leftYou); await g.ui.heard(); g.ui.hush('paper'); }
   }
   /** Puts the cards away. */
   async tidy(): Promise<void> { const { g } = this, w = g.world; for (const v of w.cards.values()) { v.zone = 'fly'; v.to(960, 1300, 0, 0.6); } g.snd.sfx('card_shuffle', { vol: 0.6 }); await g.wait(260); w.clearCards(); w.lumi.hands = 'arms'; w.ritual = 0; this.yourTurn(false); for (const b of w.bulbs) b.stake = 0; this.hud.show(false); }
