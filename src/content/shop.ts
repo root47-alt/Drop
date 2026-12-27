@@ -17,7 +17,7 @@ export const SHOP = {
   others: t('Show me others', 'Enséñame otras'),
   leave: t('Good night, Watt', 'Buenas noches, Watt'),
   /** She did not get dizzy enough: the same night once more. */
-  onceMore: t('Night {n} once more', 'Otra vez la noche {n}'),
+  onceMore: t('Night {n} once more', 'Noche {n}, otra vez'),
   tomorrow: t('Tomorrow', 'Mañana'),
   /** In front of what she has done all day, see `training` in nights.ts. */
   trainedWith: t('She trained with:', 'Entrenó con:'),
