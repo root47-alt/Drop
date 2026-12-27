@@ -7,12 +7,11 @@
   padding: 40px 44px 146px;
   color: #17101f;
   background: 0 0 / 100% 100% no-repeat;
-  rotate: -1.6deg;
-  transform: translate(-130%, 40px) rotate(-14deg);
+  transform: rotate(-1.6deg) translate(-130%, 40px) rotate(-14deg);
   transition: transform 0.42s cubic-bezier(0.2, 1.25, 0.4, 1);
 }
 .fr-bill.there {
-  transform: none;
+  transform: rotate(-1.6deg);
 }
 .fr-bill > * {
   opacity: 0;
