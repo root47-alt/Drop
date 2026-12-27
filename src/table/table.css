@@ -575,8 +575,10 @@
   color: var(--warm);
   text-shadow: 0 4px 0 var(--ink);
 }
+/* What is at stake with the two words takes two lines. The won pairs lie to the right of them. */
 .tb-sign.low {
-  top: 902px;
+  top: 888px;
+  text-wrap: balance;
 }
 .tb-sign.lowest {
   top: 972px;

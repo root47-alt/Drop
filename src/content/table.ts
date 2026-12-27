@@ -30,13 +30,19 @@ export const TABLE = {
   mine: t('Mine!', '¡Mía!'),
   yours: t('Yours!', '¡Tuya!'),
   sayIt: t(
-    'One of these words makes her take it back.',
-    'Una de estas palabras hace que la acepte de vuelta.',
+    'One word makes her take it back. The other one costs you this round.',
+    'Una palabra hace que lo reciba de vuelta. La otra te cuesta la ronda.',
+  ),
+  /** The word of this round is used up, or tonight she does not listen. But there is a letter in your pocket. */
+  onlyTheLetter: t(
+    'No word helps now. Only your love letter does.',
+    'Ahora no sirve ninguna palabra. Solo tu carta de amor.',
   ),
   giveUp: t('Give up', 'Me rindo'),
   caught: t('Caught!', '¡Te pesqué!'),
   inARow: t('{n} in a row!', '¡{n} seguidas!'),
-  jackpot: t('All six!', '¡Los seis!'),
+  /** Every picture is out of her hand. Lamps and house rules call it by the same name. */
+  jackpot: t('Jackpot!', '¡Premio mayor!'),
   blackout: t('Blackout!', '¡Apagón!'),
   chargeLost: t('The charge is gone', 'Se fue la carga'),
   /** Rubber gloves and the glass fuse save half of it. */
@@ -58,6 +64,7 @@ export const TABLE = {
     antennae: t('Her antennae have one more lie.', 'Sus antenas tienen una mentira más.'),
     wings: t('Her wings have one more lie.', 'Sus alas tienen una mentira más.'),
   },
+  outTonight: t('It is out for tonight.', 'Por esta noche se apagó.'),
   grown: t('So far: +{n}', 'Hasta ahora: +{n}'),
   /** A candle burns down. */
   roundsLeft: t('Rounds left: {n}', 'Rondas que le quedan: {n}'),

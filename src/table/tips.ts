@@ -26,12 +26,13 @@ export class Tips {
     const [part, ...others] = PARTS_OF_COLOUR[colour];
     const growth = growthOf(lamp);
     const moreLies = others.length ? TABLE.everyPartLies : part && TABLE.oneMoreLie[part];
+    const state = lamp.dark ? TABLE.outTonight : moreLies;
     this.show(
       [x - WIDTH / 2, y + 96],
       [
         h('b', null, g.tr(name)),
         h('p', null, g.tr(text)),
-        moreLies && h('p.lie', null, g.tr(moreLies)),
+        state && h('p.lie', null, g.tr(state)),
         !!growth && h('p.grown', null, growth),
       ],
     );

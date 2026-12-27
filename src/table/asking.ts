@@ -125,7 +125,9 @@ class Asking {
       this.words.push(...words.buttons);
       hud.say(g.tr(TABLE.sayIt), 'low');
     } else {
+      hud.say(g.tr(TABLE.onlyTheLetter), 'low');
       const button = btn(g.tr(TABLE.giveUp), () => this.done({ do: 'give up' }), { cls: 'big' });
+      button.dataset.perch = 'side'; // The moth of the keyboard would sit on the sentence above.
       this.words.push(button);
       this.root.append(h('div.tb-giveup', null, button));
     }
@@ -226,15 +228,11 @@ class Asking {
 
   /** Closes the question, puts the trick back, or lets go of what is lifted. */
   private stepBack(): void {
-    const { hud, g, run, sounds } = this.table;
-    const wasAiming = !!this.aiming;
+    if (this.aiming) this.table.sounds.trickInHand(false);
     this.aiming?.end();
     this.aiming = null;
     this.question = null;
     this.leaveFocus();
-    if (!wasAiming) return;
-    sounds.trickInHand(false);
-    hud.say(g.tr(run.table.free ? TABLE.freeCard : TABLE.pickCard));
   }
 
   /** A trick is in your hand, or a paper has asked you something. Esc ends that before it opens the menu. */

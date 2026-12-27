@@ -189,11 +189,13 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     hud.slips.show(run.table.slips);
     signs.show(run);
     partners.duck(true);
-    words.open();
-    sounds.bubbles();
-    await g.wait(260);
-    await pointAtWords(table, claims, run);
-    mood.light([]);
+    if (run.table.words > 0) {
+      words.open();
+      sounds.bubbles();
+      await g.wait(260);
+      await pointAtWords(table, claims, run);
+      mood.light([]);
+    }
     mood.triumph();
   },
 
