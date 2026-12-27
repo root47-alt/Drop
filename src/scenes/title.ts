@@ -15,6 +15,7 @@ import { LOGO, sign } from '../ui/logo.ts';
 import { snug, whole } from '../ui/loud.ts';
 import { Nav } from '../ui/nav.ts';
 import { btn, flip, lettering, mothArt, pic } from '../ui/parts.ts';
+import { getPagesReady } from '../table/frame/ready.ts';
 import { knockKnock } from '../table/knock.ts';
 import { loadLamps } from '../table/lampart.ts';
 import { CREAM, INK, PINK, area, ink, line, paper, ring, solid, spot, svg, swash, tape } from '../ui/scrawl.ts';
@@ -57,6 +58,7 @@ export async function title(g: Game, open?: Tab, /** The entry you come back fro
   if (isTimeToKnock(g.data.profile.endings) && !g.robot) return void g.flow(knockKnock);
   const old = load<SaveData>('save'); if (import.meta.env.DEV && g.q.has('state')) (await import('../lab/states.ts')).prepare(g, g.q.get('state')!);
   const aside = load<{ run: Run | null }>('aside'); if (aside) { g.data.run = aside.run; g.store(); erase('aside'); /* in this order: whoever pulls the plug in between has it twice, not never */ } g.run = null; /* an old week stays in the save file, but nobody goes on with it from here */ const L = g.world.lumi; L.costume = null; L.hang = 0; L.handSmile = 0; L.wear = 0; if (!old && !g.q.has('state')) await welcome(g);
+  void getPagesReady(g);
   await new Title(g).run(open, from);
 }
 
@@ -119,12 +121,20 @@ class Title {
   }
   private readonly actions: TitleActions = {
     leaveFor: (scene) => this.leaveFor(scene),
-    turnTo: (scene) => { this.leaving = true; this.nav!.end(); this.g.flow(scene); },
+    turnTo: (scene) => void this.turnTo(scene),
     open: (page) => void this.over(page),
     options: () => void this.over(() => openOptions(this.g)),
     credits: () => this.roll(),
     quit: (button) => this.quit(button),
   };
+  /** The curtain stays: the other page opens as soon as nothing is missing in it. */
+  private async turnTo(scene: (g: Game) => Promise<void>): Promise<void> {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.nav!.end();
+    await getPagesReady(this.g);
+    this.g.flow(scene);
+  }
   /** She has something to say about it. Whoever asks twice may go. */
   private quit(button: HTMLElement): void {
     const { g } = this;
