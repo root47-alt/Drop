@@ -17,7 +17,7 @@ import { face, thick, whole } from '../ui/loud.ts';
 import { Nav } from '../ui/nav.ts';
 import { ask, btn, note, svg } from '../ui/parts.ts';
 import { M } from '../ui/strings_menu.ts';
-import { PRESETS } from './draw.ts';
+import { PRESETS, ready } from './draw.ts';
 import { breath } from './ending/bed.ts';
 import { bake } from './ending/stage.ts';
 import { data } from '../ui/scrap.ts';
@@ -121,7 +121,7 @@ async function card(g: Game, P: Pane): Promise<void> {
   const w = g.world, L = w.lumi; let out!: (f: () => void) => void; const left = new Promise<() => void>((x) => { out = x; }); P.cam.x = 430; g.snd.sfx('poster', { vol: 0.6 }); g.playMusic('title', 4);
   const keep = saver(g, 'moth-girl-window.png', () => shoot(g, P));
   const rows: [string, HTMLElement][] = [['store', btn(g.tr(demo.store), () => { g.snd.sfx('ui_ok'); openStore(); }, { seed: 2, icon: 'moth', cls: 'big', go: 'store', fill: '#ff3d8b', edge: INK })], ['save', keep], ['again', btn(g.tr(demo.again), () => void again(), { seed: 7, icon: 'cards', cls: 'big' })], ['menu', btn(g.tr(demo.menu), () => { g.snd.sfx('ui_ok'); out(() => g.flow(title)); }, { seed: 8, icon: 'arrow', cls: 'big', go: 'menu' })]];
-  const again = async (): Promise<void> => { g.snd.sfx('ui_ok'); if (!(await ask(g, g.tr(M.over, { n: g.run!.night }), g.tr(M.overYes), g.tr(M.overNo), { sub: g.tr(M.overSub) }))) return; out(() => { g.run = newRun(Date.now() % 2 ** 31); g.run.why = g.data.nights[1]?.why ?? g.run.why; g.flow((x) => week(x)); }); };
+  const again = async (): Promise<void> => { g.snd.sfx('ui_ok'); if (!(await ask(g, g.tr(M.over, { n: g.run!.night }), g.tr(M.overYes), g.tr(M.overNo), { sub: g.tr(M.overSub), loss: true }))) return; out(() => { g.run = newRun(Date.now() % 2 ** 31); g.run.why = g.data.nights[1]?.why ?? g.run.why; g.flow((x) => week(x)); }); };
   const text = h('p.more', null, ...whole(g.tr(demo.more))), root = h('div.demo-card', null, h('div.sign', { html: logo({ width: 600, lit: true, wire: false }) }), text, h('div.ways', null, ...rows.map(([, b]) => b))); g.ui.layer.append(root); note(text, { seed: 5, fill: '#fff6e4', drop: 12, line: 6 });
   for (const [, b] of rows) { b.dataset.perch = 'side'; /* they are not equally wide: at the corner the moth would sit on the word above */ const wide = b.offsetWidth; if (wide > 620) b.style.zoom = String(620 / wide); }
   root.animate([{ transform: 'translateX(900px) rotate(4deg)' }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2,1.1,.4,1)' }); await g.wait(900);
@@ -133,6 +133,6 @@ async function card(g: Game, P: Pane): Promise<void> {
 async function shoot(g: Game, P: Pane): Promise<Blob | null> {
   const L = g.world.lumi, cam = { ...P.cam }, [e, c] = cv(W, H); P.cam.x = 0; P.snap(); L.pose({ body: 'gone', eyes: 'happy', ant: 'up' }); L.show = 1; L.snap(); g.step(0.016); g.world.draw(); c.drawImage(g.stage.canvas, 0, 0, W, H); Object.assign(P.cam, cam); P.snap();
   const im = new Image(); im.src = `data:image/svg+xml,${encodeURIComponent(svg(470, 210, `<g transform="scale(${470 / 1360})">${logo({ lit: true, wire: false })}</g>`))}`; await im.decode(); c.drawImage(im, W - 520, H - 250, 470, 210);
-  const said = g.tr(M.mouthPic), pen = `62px ${face('hand')}`; try { await document.fonts.load(pen, said); } catch { /* the default hand will do */ } c.translate(70, H - 76); c.rotate(-0.02); c.font = pen; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 16; c.strokeText(said, 0, 0, 1250); c.fillStyle = c.strokeStyle = '#f3f8dc'; c.lineWidth = 62 * thick(); if (c.lineWidth && thick()) c.strokeText(said, 0, 0, 1250); c.fillText(said, 0, 0, 1250);
+  const own = g.run?.mouth3 ?? g.data.mouths.at(-1), said = g.tr(own && ready(own) ? M.mouthTaken : M.mouthPic) /* her handwriting is always true */, pen = `62px ${face('hand')}`; try { await document.fonts.load(pen, said); } catch { /* the default hand will do */ } c.translate(70, H - 76); c.rotate(-0.02); c.font = pen; c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 16; c.strokeText(said, 0, 0, 1250); c.fillStyle = c.strokeStyle = '#f3f8dc'; c.lineWidth = 62 * thick(); if (c.lineWidth && thick()) c.strokeText(said, 0, 0, 1250); c.fillText(said, 0, 0, 1250);
   return new Promise((r) => e.toBlob(r, 'image/png'));
 }
