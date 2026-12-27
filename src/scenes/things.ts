@@ -1,5 +1,5 @@
 import { CANDLE, numberCandle } from '../art/candle.ts';
-import { stroke, type P2 } from '../art/brush.ts';
+import { INK, shape, stroke, type P2 } from '../art/brush.ts';
 import type { CardArt } from '../art/cards.ts';
 import { texture } from '../art/load.ts';
 import { mug } from '../art/mug.ts';
@@ -13,16 +13,18 @@ import { canvas } from './slate.ts';
  * Things that lie about: hers in your room, presents on her side of the table, and whatever the story puts down. A scene only says that a thing is there (world.things) or not. It comes and goes by itself, a little softer than a cut.
  */
 export type Thing = 'umbrella' | 'toaster' | 'spoons' | 'leaves' | 'slippers' | /** Presents from Watt's shop: on her side of the table, and around the neck of your lamp. */ 'mug' | 'bean' | 'scarf'
-  /** What a story puts on the table. */ | 'leaf' | 'leaf2' | 'tin' | 'plate' | 'crumbs' | 'bike' | /** Your toaster with its lever down, and with two slices standing in it. */ 'toasting' | 'toasted'
+  /** What a story puts on the table. */ | 'leaf' | 'leaf2' | 'tin' | /** Yours, and they stick out of her tin. */ 'stolen-spoon' | 'stolen-bill' | 'plate' | 'crumbs' | 'tube' | 'bike' | /** Your toaster with its lever down, and with two slices standing in it. */ 'toasting' | 'toasted'
   /** The birthday candle: it stands there without a flame too. The stub of last week, on the window sill. */ | 'candle' | 'stub';
 /** The foot of each picture, how wide it is and how it is turned. */
-interface Place { x: number; y: number; s: number; r?: number; px?: number; py?: number; on?: 'table' | 'lamp'; /** It lies flat: how much of its height is left. */ flat?: number; /** Its picture, when it has another name. */ pic?: string; draw?: () => HTMLCanvasElement; /** It stands in the middle of the table, between her and you. When there are cards it stands here instead. */ side?: { x: number; y: number; s: number } }
+interface Place { x: number; y: number; s: number; r?: number; px?: number; py?: number; on?: 'table' | 'lamp'; /** It lies flat: how much of its height is left. */ flat?: number; /** Its picture, when it has another name. */ pic?: string; /** It stands in another thing and throws no shadow of its own. */ inside?: true; draw?: (score: readonly [you: number, her: number]) => HTMLCanvasElement; /** It stands in the middle of the table, between her and you. When there are cards it stands here instead. */ side?: { x: number; y: number; s: number } }
+/** The picture of the tin, and the room above and beside it for what sticks out. */
+const IN_TIN = { w: 348, h: 383, top: 130, side: 60 } as const, WIDER = (IN_TIN.w + 2 * IN_TIN.side) / IN_TIN.w;
 const GRILL = { x: 1000, y: 1022, s: 336, px: 0.44, on: 'table', pic: 'props/toaster0', side: { x: 1668, y: 1012, s: 232 } } as const;
 export const THINGS: Record<Exclude<Thing, 'candle'>, Place> = {
   toaster: { x: 1512, y: 652, s: 128 }, leaves: { x: 1650, y: 655, s: 98 }, spoons: { x: 404, y: 644, s: 92, r: -0.12 }, umbrella: { x: 1604, y: 792, s: 290, r: -1.92, px: 0.45, py: 0.3 }, slippers: { x: 1790, y: 842, s: 150 }, stub: { x: 1130, y: 692, s: 52, pic: ' ' },
   mug: { x: 420, y: 850, s: 124, on: 'table' }, bean: { x: 590, y: 850, s: 58, on: 'table' }, scarf: { x: 110, y: -34, s: 176, py: 0, on: 'lamp' },
-  leaf: { x: 640, y: 872, s: 104, r: 1.2, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, leaf2: { x: 790, y: 902, s: 96, r: -1.35, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, tin: { x: 1500, y: 896, s: 250, on: 'table', pic: 'cut/tin' }, plate: { x: 960, y: 985, s: 330, on: 'table', pic: 'cut/toast', side: { x: 1650, y: 1000, s: 256 } }, toasting: GRILL, toasted: GRILL,
-  crumbs: { x: 1480, y: 930, s: 190, py: 0.5, flat: 0.55, on: 'table', draw: crumbs }, bike: { x: 1450, y: 880, s: 132, r: 0.1, on: 'table', pic: 'cut/bike' },
+  leaf: { x: 640, y: 872, s: 104, r: 1.2, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, leaf2: { x: 790, y: 902, s: 96, r: -1.35, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, tin: { x: 1500, y: 896, s: 250, on: 'table', pic: 'cut/tin' }, 'stolen-spoon': { x: 1500, y: 896.1, s: 250 * WIDER, on: 'table', inside: true, draw: spoon }, 'stolen-bill': { x: 1500, y: 896.2, s: 250 * WIDER, on: 'table', inside: true, draw: letter }, plate: { x: 960, y: 985, s: 330, on: 'table', pic: 'cut/toast', side: { x: 1650, y: 1000, s: 256 } }, toasting: GRILL, toasted: GRILL,
+  crumbs: { x: 1480, y: 930, s: 190, py: 0.5, flat: 0.55, on: 'table', draw: crumbs }, tube: { x: 1500, y: 905, s: 330, r: -0.04, on: 'table', draw: tube }, bike: { x: 1450, y: 880, s: 132, r: 0.1, on: 'table', pic: 'cut/bike' },
 };
 /** What Watt sold you, what she left here on the nights before: night.ts puts these out itself. All others belong to the story of tonight and are remembered in the saved run. */
 const HOUSE = new Set<Thing>(['umbrella', 'toaster', 'spoons', 'leaves', 'slippers', 'mug', 'bean', 'scarf']);
@@ -35,6 +37,7 @@ export class Things {
   readonly set = new Set<Thing>(); private now = new Map<Thing, number>(); private tex = new Map<string, Tex | null>(); private mugWord = '';
   /** Her small light is on. It does not need the lamp, so in the dark it is all there is. */ beanOn = 1; private beanNow = 0;
   /** The kind that is a number. */ no: 8 | 9 = 9; /** How far the candle has burned down, 0 to 1. */ burn = 0; private burnNow = 0; /** She has put it back a little closer to herself. */ nearHer = false; private wax: { tex: Tex; wick: P2; k: number; n: number } | null = null; private sill: Tex | null = null; private smoke = 0; private lit = 0; private t = 0;
+  /** Hands you have won and hands you have lost this week: she writes it on the tube. */ private won: readonly [number, number] = [0, 0]; set score(s: readonly [number, number]) { this.won = s; const t = this.tex.get('props/tube'); if (t) this.g.free(t); this.tex.delete('props/tube'); }
   constructor(private g: Gfx, private art: CardArt) {}
 
   /** What the saved run has to know: everything that is not simply there every night. */
@@ -58,7 +61,7 @@ export class Things {
 
   /** The pictures are only loaded when something lies there. The mug speaks the language of the game. */
   private pic(name: Exclude<Thing, 'candle'>): Tex | null {
-    const p = THINGS[name], file = p.pic ?? `props/${name}`, word = name === 'mug' ? tr(gifts.mugWord) : ''; if (word && word !== this.mugWord) { this.mugWord = word; this.tex.delete(file); } const t = this.tex.get(file); if (t !== undefined) return t; if (p.draw) { const d = this.g.tex(p.draw(), true); this.tex.set(file, d); return d; }
+    const p = THINGS[name], file = p.pic ?? `props/${name}`, word = name === 'mug' ? tr(gifts.mugWord) : ''; if (word && word !== this.mugWord) { this.mugWord = word; this.tex.delete(file); } const t = this.tex.get(file); if (t !== undefined) return t; if (p.draw) { const d = this.g.tex(p.draw(this.won), true); this.tex.set(file, d); return d; }
     this.tex.set(file, null); void (word ? mug(word).then((c) => this.g.tex(c, true)) : texture(this.g, `${file}.webp`)).then((x) => this.tex.set(file, x)).catch(() => {}); return null;
   }
   /** One of her things in the room, as dark as the room around it. */
@@ -75,7 +78,7 @@ export class Things {
     const g = this.g, A = this.art, list = [...this.now].filter(([n]) => n !== 'candle' && THINGS[n].on === 'table') as [Exclude<Thing, 'candle'>, number][]; list.sort((a, b) => THINGS[a[0]].y - THINGS[b[0]].y);
     const up = this.set.has('toasted'); for (const [name, a0] of list) {
       const t = this.pic(name); if (!t) continue; if (name === 'toasting') void this.slices; const bare = name === 'toasting' && up; /* only its heat is left */ const { side, r = 0, px = 0.5, py = 1, flat = 1, ...to } = THINGS[name], q = side ? this.aside : 0, x = lerp(to.x, side?.x ?? 0, q), y = lerp(to.y, side?.y ?? 0, q), s = lerp(to.s, side?.s ?? 0, q), a = a0 * alpha, k = (s / t.w) * (bare ? 1 : lerp(1.12, 1, a0)), lift = bare ? 0 : -26 * (1 - a0), bean = name === 'bean' ? this.beanNow : 0, blink = name === 'bike' ? Math.max(0, Math.sin(this.t * 5.2)) ** 0.35 * a : 0;
-      if (name !== 'crumbs' && !bare) g.sprite(A.glow, mul(v, place(x + 8, y - (flat < 1 ? -6 : 5), 0, (s * (flat < 1 ? 1.5 : 1.35)) / 256, (s * (flat < 1 ? 0.62 : 0.34)) / 256, 128, 128)), { tint: [0.02, 0.01, 0.05], alpha: 0.8 * a }); if (bean > 0.02) g.sprite(A.glow, mul(v, place(x - s * 0.1, y - s * 0.2, 0, 420 / 256, 300 / 256, 128, 128)), { tint: [1, 0.74, 0.36], alpha: 0.44 * bean * a, blend: 'add' });
+      if (name !== 'crumbs' && !bare && !THINGS[name].inside) g.sprite(A.glow, mul(v, place(x + 8, y - (flat < 1 ? -6 : 5), 0, (s * (flat < 1 ? 1.5 : 1.35)) / 256, (s * (flat < 1 ? 0.62 : 0.34)) / 256, 128, 128)), { tint: [0.02, 0.01, 0.05], alpha: 0.8 * a }); if (bean > 0.02) g.sprite(A.glow, mul(v, place(x - s * 0.1, y - s * 0.2, 0, 420 / 256, 300 / 256, 128, 128)), { tint: [1, 0.74, 0.36], alpha: 0.44 * bean * a, blend: 'add' });
       if (blink) g.sprite(A.glow, mul(v, place(x - 10, y - 10, 0, 760 / 256, 330 / 256, 128, 128)), { tint: [1, 0.1, 0.12], alpha: 0.5 * blink * (1.2 - 0.5 * lit), blend: 'add' });
       const m = mul(mul(v, place(x, y + lift, 0, 1, flat)), place(0, 0, r, k, k, t.w * px, t.h * py)); if (!bare) g.sprite(t, m, { alpha: a, tint: bean > 0 ? mix(c, [1, 0.97, 0.9], 0.6 * bean) : blink ? mix(c, [1.25, 0.9, 0.9], 0.8 * blink) : name === 'bike' ? [c[0] * 0.72, c[1] * 0.72, c[2] * 0.8] : c });
       if (name === 'toasting') { const f = a0 * (0.88 + 0.12 * Math.sin(this.t * 7.3)); for (const [ex, ey, w, h, o] of [[236, 194, 1.05, 0.24, 1], [342, 181, 1, 0.22, 0.9], [236, 194, 0.7, 0.1, 0.9], [342, 181, 0.66, 0.1, 0.8], [290, 60, 2.1, 1.7, 0.42]]) g.sprite(A.glow, mul(m, place(ex, ey, h < 1 ? 0.24 : 0, w, h, 128, 128)), { tint: h === 0.1 ? [1, 0.86, 0.5] : [1, 0.4, 0.07], alpha: o * f * alpha, blend: 'add' }); }
@@ -107,4 +110,32 @@ export class Things {
 function crumbs(): HTMLCanvasElement {
   const [e, c] = canvas(380, 220), r = (i: number, s: number): number => { const x = Math.sin(i * 91.7 + s * 47.3) * 9301.7; return x - Math.floor(x); };
   for (let i = 0; i < 23; i++) { const a = r(i, 1) * 6.283, q = r(i, 2) ** 0.7, x = 190 + Math.cos(a) * 160 * q, y = 110 + Math.sin(a) * 84 * q, s = 4 + 11 * r(i, 3) ** 2, t = r(i, 4) * 3; stroke(c, [[x - s * 0.5, y, s + 6], [x + Math.cos(t) * s * 0.7, y + Math.sin(t) * s * 0.6, s + 7]], '#07050b', 0.9, i); stroke(c, [[x - s * 0.5, y - 1, s], [x + Math.cos(t) * s * 0.7, y + Math.sin(t) * s * 0.6 - 1, s + 1]], i % 4 ? '#d9974a' : '#8a4f22', 0.9, i); if (s > 9) stroke(c, [[x - 3, y - 3, 1], [x + 2, y - 4, 3]], '#ffe0a0', 0.6, i); } return e;
+}
+/** The cardboard tube of a roll of toilet paper, and on it the score: a lamp for you, a moth for her, and a stroke for every hand. */
+function tube([you, her]: readonly [number, number]): HTMLCanvasElement {
+  const [e, c] = canvas(660, 250), body: P2[] = [[60, 58], [590, 40], [618, 122], [592, 206], [62, 222], [38, 140]], INKED = '#07050b'; shape(c, body.map(([x, y]) => [x + 8, y + 11] as P2), 'rgba(7,5,11,.55)', false); shape(c, body, '#c79a6b', false); shape(c, [[60, 176], [600, 160], [592, 206], [62, 222]], '#9c7149', false); shape(c, [[60, 62], [592, 44], [596, 62], [60, 82]], '#e2bb8c', false);
+  for (const x of [190, 372, 540]) stroke(c, [[x, 52, 2], [x - 34, 134, 4], [x - 80, 216, 2]], 'rgba(92,58,34,.5)', 1, x); // it is wound, like all of them
+  c.fillStyle = '#5d3f2b'; c.beginPath(); c.ellipse(604, 122, 29, 82, 0, 0, 7); c.fill(); c.fillStyle = '#2b1a18'; c.beginPath(); c.ellipse(608, 124, 19, 66, 0, 0, 7); c.fill(); stroke(c, [[60, 58, 7], [330, 47, 10], [592, 40, 7]], INKED, 0.8, 2); stroke(c, [[62, 222, 8], [330, 216, 11], [594, 205, 8]], INKED, 0.8, 3); stroke(c, [[60, 58, 7], [36, 140, 11], [62, 222, 8]], INKED, 0.8, 4);
+  const ring = (x: number, y: number, a: number, b: number, w: number): void => stroke(c, Array.from({ length: 14 }, (_, i) => [x + a * Math.cos(i / 13 * 6.2832), y + b * Math.sin(i / 13 * 6.2832), w * (0.8 + 0.4 * Math.sin(i * 2.1))] as const), INKED, 0.7, 5); ring(604, 122, 29, 82, 7); ring(608, 124, 19, 66, 4);
+  const tally = (x: number, y: number, n: number): void => { for (let i = 0; i < Math.min(n, 15); i++) { const g = Math.floor(i / 5), k = i % 5, x0 = x + g * 128 + k * 21; if (k < 4) stroke(c, [[x0 + 3, y - 22, 2.6], [x0, y, 5.4], [x0 - 2, y + 23, 2.8]], '#2a1240', 0.9, i + y); else stroke(c, [[x0 - 92, y + 13, 2.6], [x0 - 44, y, 5.4], [x0 + 6, y - 15, 2.8]], '#2a1240', 0.9, i + y); } };
+  stroke(c, [[84, 96, 4], [98, 72, 6], [122, 72, 6], [136, 94, 4], [84, 97, 5]], '#2a1240', 0.7, 6); stroke(c, [[110, 98, 5], [110, 112, 6]], '#2a1240', 0.7, 7); tally(166, 92, you); // a lampshade
+  stroke(c, [[110, 176, 5], [88, 150, 7], [80, 172, 6], [108, 184, 4]], '#2a1240', 0.7, 8); stroke(c, [[112, 176, 5], [134, 150, 7], [142, 172, 6], [114, 184, 4]], '#2a1240', 0.7, 9); stroke(c, [[111, 160, 6], [111, 196, 4]], '#2a1240', 0.7, 10); tally(166, 170, her); // two wings
+  return e;
+}
+/** What she has put into her tin (cut/tin.webp) is drawn in the pixels of that picture and ends at its front rim. */
+const inTin = (): [HTMLCanvasElement, CanvasRenderingContext2D] => { const [e, c] = canvas(IN_TIN.w + 2 * IN_TIN.side, IN_TIN.h + IN_TIN.top); c.translate(IN_TIN.side, 0); return [e, c]; }, RIM = (x: number): number => IN_TIN.top + (x < 160 ? lerp(206, 257, (x - 62) / 98) : lerp(257, 188, (x - 160) / 182));
+/** One of your spoons, the bowl up. */
+function spoon(): HTMLCanvasElement {
+  const [e, c] = inTin(), foot = RIM(292); c.save(); c.beginPath(); c.rect(0, 0, IN_TIN.w + IN_TIN.side, foot + 2); c.clip(); c.translate(292, foot); c.rotate(0.17);
+  const bowl: P2[] = [[-4, -152], [-27, -172], [-36, -206], [-28, -244], [-4, -264], [21, -260], [37, -234], [38, -200], [27, -170], [6, -152]], fat = bowl.map(([x, y]) => [(x - 1) * 1.17 + 1, (y + 207) * 1.12 - 207] as P2);
+  stroke(c, [[0, 16, 26], [1, -60, 22], [2, -118, 18], [1, -158, 24]], INK, 0.5, 1); shape(c, fat, INK); stroke(c, [[0, 16, 15], [1, -60, 11.5], [2, -118, 8.5], [1, -158, 14]], '#d9d6e4', 0.4, 2); shape(c, bowl, '#d9d6e4'); stroke(c, [[5, 16, 4], [6, -60, 3.4], [5, -120, 2]], '#8c86a4', 0.5, 3);
+  shape(c, [[8, -158], [24, -174], [32, -204], [29, -232], [18, -248], [22, -214], [14, -182]], '#8c86a4'); stroke(c, [[-24, -196, 2], [-25, -218, 7], [-14, -242, 2]], '#ffffff', 0.4, 4); stroke(c, [[-8, -166, 1], [0, -172, 2.6], [10, -167, 1]], INK, 0.4, 5); c.restore(); return e;
+}
+/** Your electricity bill, folded once. */
+function letter(): HTMLCanvasElement {
+  const [e, c] = inTin(), T = IN_TIN.top, a = 84, b = 206, page: P2[] = [[a, RIM(a)], [a - 30, T + 38], [a - 24, T + 28], [b - 50, T - 4], [b - 40, T + 2], [b, RIM(b)], [160, RIM(160)]], seen = page.map(([x, y]) => [x, y] as P2);
+  shape(c, seen.map(([x, y], i) => [x + (i < 3 ? -6 : 7), y - (i > 0 && i < 5 ? 7 : 0)] as P2), INK, false); shape(c, seen, '#f1e6d4', false); c.save(); c.beginPath(); seen.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.clip(); c.translate(a - 28, T + 30); c.rotate(-0.29);
+  c.fillStyle = '#8d63b8'; c.fillRect(-20, -12, 200, 46); shape(c, [[20, -10], [44, -12], [32, 8], [50, 6], [16, 40], [25, 16], [9, 18]], '#ffd23f', false); c.fillStyle = '#e3d4ee'; c.fillRect(66, 2, 44, 7); c.fillRect(66, 16, 30, 6); c.fillStyle = '#9a8bab'; for (let i = 0; i < 7; i++) { c.fillRect(14, 52 + i * 21, 40 + 14 * ((i * 7) % 3), 6); c.fillRect(92, 52 + i * 21, 20, 6); }
+  c.fillStyle = 'rgba(90,70,110,.24)'; c.fillRect(-20, 112, 200, 90); stroke(c, [[-10, 112, 2], [60, 114, 4], [140, 110, 2]], INK, 0.5, 6); c.restore();
+  stroke(c, [[a, RIM(a), 5], [a - 16, T + 120, 7], [a - 30, T + 36, 5]], INK, 0.7, 7); stroke(c, [[a - 30, T + 36, 5], [110, T + 10, 8], [b - 46, T - 5, 5]], INK, 0.7, 8); stroke(c, [[b - 45, T - 5, 5], [b - 20, T + 118, 7], [b, RIM(b), 5]], INK, 0.7, 9); return e;
 }

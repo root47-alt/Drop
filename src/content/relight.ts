@@ -15,7 +15,7 @@ export const relight: Beat[][] = [
 export const short: Record<string, Beat[]> = {
   '2.before.1': [{ fx: 'flicker' }, { write: t('not again. i know your face by now.', 'otra vez no. ya sé qué cara tienes.'), pose: { eyes: 'away', ant: 'flat', wings: 'fold' } }],
   '4.before.1': [{ fx: 'page' }, { write: t('see previous report.', 'ver informe anterior.'), pose: { eyes: 'closed', ant: 'calm' } }],
-  '4.before.2': [{ fx: 'stripe' }, { tell: t('The moon has put its stripe across the table again. Nobody mentions it.', 'La luna volvió a poner su franja de luz sobre la mesa. Nadie la menciona.') }],
+  '4.before.2': [{ fx: 'stripe' }, { pose: { eyes: 'away', mouth: 'flat', ant: 'right', wings: 'calm' }, ms: 1100 } /* you see it before the box lies on it */, { tell: t('The moon has put its stripe across the table again. Nobody mentions it.', 'La luna volvió a poner su franja de luz sobre la mesa. Nadie la menciona.') }],
   '6.smile': [
     { pose: { eyes: 'closed', mouth: 'laugh', ant: 'twitch', wings: 'flap' }, ms: 1000 }, { pose: { eyes: 'wide', mouth: 'none', ant: 'up', wings: 'calm' }, ms: 500 },
     { tell: t('She laughs before you can do anything. The smile is on the back of her hand again.', 'Se ríe antes de que puedas hacer algo. La sonrisa ya está otra vez en el dorso de su mano.') },

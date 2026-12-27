@@ -11,15 +11,15 @@ import type { T } from '../engine/i18n.ts';
  */
 /** How it sounds when a thing is put down. */
 const DOWN: Record<Prop, [name: string, vol: number, rate: number]> = {
-  leaf: ['page', 0.35, 1.5], leaf2: ['page', 0.35, 1.6], tin: ['tap', 1, 0.62], plate: ['tap', 0.8, 1.45], crumbs: ['dust', 0.35, 1.4], toaster: ['tap', 0.9, 0.55], bike: ['tap', 0.6, 1.25], candle: ['tap', 0.7, 0.85], stub: ['tap', 0.45, 1], curtain: ['mask', 0.6, 0.7], book: ['page', 0.7, 0.8], square: ['page', 0.4, 1.5], bill: ['page', 0.7, 1.1], note: ['tap', 0.5, 1.3], fog: ['dust', 0.25, 0.6], moon: ['rise', 0.22, 1.25],
+  leaf: ['page', 0.35, 1.5], leaf2: ['page', 0.35, 1.6], tin: ['tap', 1, 0.62], 'stolen-spoon': ['tap', 0.7, 1.9], 'stolen-bill': ['page', 0.6, 1.3], plate: ['tap', 0.8, 1.45], crumbs: ['dust', 0.35, 1.4], toaster: ['tap', 0.9, 0.55], bike: ['tap', 0.6, 1.25], candle: ['tap', 0.7, 0.85], stub: ['tap', 0.45, 1], curtain: ['mask', 0.6, 0.7], book: ['page', 0.7, 0.8], square: ['page', 0.4, 1.5], bill: ['page', 0.7, 1.1], roll: ['page', 0.6, 1.35], tube: ['pencil', 0.6, 1], note: ['tap', 0.5, 1.3], fog: ['dust', 0.25, 0.6], moon: ['rise', 0.22, 1.25],
 };
-const isProp = (s: string): s is Prop => s in DOWN, isSpot = (s: Prop): s is Prop & Spot => s === 'book' || s === 'square' || s === 'bill' || s === 'note' || s === 'fog';
+const isProp = (s: string): s is Prop => s in DOWN, isSpot = (s: Prop): s is Prop & Spot => s === 'book' || s === 'square' || s === 'bill' || s === 'roll' || s === 'note' || s === 'fog';
 /** Puts a thing there, or takes it away. */
 function put(g: Game, x: Prop, on: boolean): Promise<void> {
-  const w = g.world, [name, vol, rate] = DOWN[x]; if (isSpot(x)) { if (w.slates.up(x) === on) return Promise.resolve(); if (on) w.slates.blank(x); else w.slates.away(x); } else if (x === 'curtain') { const L = w.lumi, was = L.curtain; L.curtain = on; if ((!on && !was) || !L.show) return Promise.resolve(); /* wearing it already, she pulls it tighter */ if (on) L.jump(0.25); }
+  const w = g.world, [name, vol, rate] = DOWN[x]; if (isSpot(x)) { if (w.slates.up(x) === on) return Promise.resolve(); if (on) w.slates.blank(x); else { if (w.slates.taken === x) g.ui.hush('writing'); w.slates.away(x); } } else if (x === 'curtain') { const L = w.lumi, was = L.curtain; L.curtain = on; if ((!on && !was) || !L.show) return Promise.resolve(); /* wearing it already, she pulls it tighter */ if (on) L.jump(0.25); }
   else if (x === 'moon') { const was = w.full; w.full = on ? 1 : 0; if (was === w.full || !on) return Promise.resolve(); }
   else if (x === 'toaster') { const T = w.things; if (on ? T.has('toasting') : !T.has('toasting') && !T.has('toasted')) return Promise.resolve(); T.delete('toasting'); T.delete('toasted'); if (on) { T.add('toasting'); g.snd.sfx('lipstick', { vol: 0.5, rate: 0.6, delay: 170 }); } }
-  else { if (w.things.has(x) === on) return Promise.resolve(); if (on) w.things.add(x); else w.things.delete(x); } g.snd.sfx(name, { vol: on ? vol : vol * 0.6, rate }); return g.wait(180);
+  else { if (w.things.has(x) === on) return Promise.resolve(); if (x === 'tube' && g.run) w.props.score = [g.run.seen.won, g.run.seen.lost]; if (on) w.things.add(x); else { w.things.delete(x); if (x === 'tin') for (const y of ['stolen-spoon', 'stolen-bill'] as const) w.things.delete(y); } } g.snd.sfx(name, { vol: on ? vol : vol * 0.6, rate }); return g.wait(180);
 }
 /** The directions that belong to the stage. null = not one of them. */
 export function direct(g: Game, f: Fx): Promise<void> | null {
@@ -36,6 +36,8 @@ export function direct(g: Game, f: Fx): Promise<void> | null {
     case 'startle': s.sfx('wing_flap', { vol: 0.6, rate: 1.15 }); w.startle(); return g.wait(260);
     case 'wobble': for (const n of [0, 1, 2]) s.sfx('tap', { vol: 0.5 - n * 0.12, rate: 0.5 + n * 0.04, delay: 60 + n * 230 }); w.lumi.rock(); return g.wait(320);
     case 'card-falls': return cardFalls(g);
+    // Somebody has touched the brightest bulb, or wants to.
+    case 'that-bulb': { const i = w.bulbs.map((b, k) => (b.on ? k : -1)).filter((k) => k >= 0).pop(); if (i === undefined) return Promise.resolve(); const b = w.bulbs[i]; b.hot = 1; b.swing.kick(0.9); b.glow.kick(5); s.sfx('bulb_squeak', { vol: 0.5, rate: 1.1 }); void g.wait(1700).then(() => { b.hot = 0; }); return g.wait(260); }
     case 'red-dot': w.street = 0; return g.wait(260);
     case 'shed': s.sfx('dust'); s.sfx('wing_flap', { vol: 0.35, rate: 0.8 }); w.shed(); return g.wait(420);
     case 'wipe': case 'wipe-both': g.ui.hush('writing'); s.sfx('dust', { vol: 0.8, rate: 0.7 }); s.sfx('wing_fold', { vol: 0.35 }); w.arms.wipe(f === 'wipe-both'); return g.wait(260);
@@ -55,6 +57,6 @@ function cardFalls(g: Game): Promise<void> {
 /** How much of her green and pink the lamps have left her by tonight, 0 to 1. 0.5 is how she was painted. */
 export function colourOf(r: Run): number { return r.endless ? 0.5 : [0.66, 0.6, 0.53, 0.46, 0.38, 0.3, 0.42, 0.3][r.night] ?? 0.5; }
 /** What normally lies there before hand `from`, for a night that was saved without its things. */
-export function usual(r: Run, from: number): Kept | undefined { return r.endless ? undefined : r.night === 2 ? { on: ['curtain'] } : r.night === 3 ? { on: [], bill: r.again ? [{ t: RULES.again }] : [{ t: RULES.one }, { t: RULES.two }, ...(['ruleDoor', 'ruleClothes', 'ruleTomorrow'] as const).filter((f) => holds(r, { flag: f })).map((f) => ({ t: RULES.four[f], you: true as const }))] } : r.night === 5 ? { on: ['candle'], burn: from > 1 ? 1 : 0.4 } : undefined; }
+export function usual(r: Run, from: number): Kept | undefined { return r.endless ? undefined : r.night === 2 ? { on: ['curtain'] } : r.night === 3 ? { on: [], lines: r.again ? [{ t: RULES.again }] : [{ t: RULES.one }, { t: RULES.two }, ...(['ruleDoor', 'ruleClothes', 'ruleTomorrow'] as const).filter((f) => holds(r, { flag: f })).map((f) => ({ t: RULES.four[f], you: true as const }))] } : r.night === 4 ? { on: ['window-open'] } : r.night === 5 ? { on: ['candle'], burn: from > 1 ? 1 : 0.4 } : undefined; }
 /** The sound of a finger or a pencil on it. */
 export function scribble(g: Game, on?: Spot): void { const w = g.world; if (on === 'glass' || on === 'fog') g.snd.sfx('bulb_squeak', { vol: 0.3, rate: 0.72 }); else g.snd.sfx(on === 'table' || (!on && (w.candle || w.lit < 0.4)) ? 'scratch' : 'pencil', { vol: 0.5 }); }

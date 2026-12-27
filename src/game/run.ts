@@ -9,7 +9,7 @@ export type Why = 'sleep' | 'dark' | 'waiting';
 export interface Bulb { kind: BulbId; on: boolean }
 export type Drawn = [number, number, number][][];
 /** The names are stage directions; `word` is the line whose word in quotation marks still stands in the dust. */
-export interface Kept { on: string[]; word?: T; /** How far the candle has burned down. */ burn?: number; /** What stands on the back of the electricity bill. `you` = in your handwriting. */ bill?: { t: T | null; you?: true; /** underlined */ twice?: true }[] }
+export interface Kept { on: string[]; word?: T; /** How far the candle has burned down. */ burn?: number; /** What stands on the paper she holds up beside her: the house rules, or her report. `you` = in your handwriting. */ lines?: { t: T | null; v?: Record<string, string | number>; you?: true; /** underlined */ twice?: true }[] }
 export interface Run {
   v: 1; seed: number; rng: RngState;
   /** Second week and later: she remembers. */

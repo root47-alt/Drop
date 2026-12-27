@@ -25,8 +25,8 @@ const HUM: Record<string, string> = { happy: 'happy', sly: 'sly', wide: 'gasp', 
 /** The hum she makes with a line. She cannot speak, so this is her voice. A line with a ~ is sung. */
 export function humFor(g: Game, p?: Pose, loud = 1, say?: T): void { const L = g.world.lumi; const m = say && TILDE.test(g.tr(say)) ? 'coo' : p?.mouth === 'laugh' ? 'giggle' : p?.mouth === 'grin' && p.eyes !== 'sly' ? 'proud' : HUM[p?.eyes ?? L.lastPose.eyes ?? 'calm'] ?? 'happy'; g.snd.hum(m, { vol: loud }); }
 
-/** Your lamp hangs up on the left, the window is behind her. */
-const LOOK = { you: { x: 0, y: 0.12 }, lamp: { x: -0.8, y: -0.85 }, window: { x: 0.95, y: -0.45 }, table: { x: 0, y: 0.95 }, candle: { x: -0.72, y: 0.7 }, ceiling: { x: 0.12, y: -1 } };
+/** Your lamp hangs up on the left, the window is behind her. Beyond 1 her lids cut the irises, so that one sees at once where she looks. */
+const LOOK = { you: { x: 0, y: 0.12 }, lamp: { x: -1.35, y: -1.2 }, window: { x: 1.4, y: -0.5 }, table: { x: 0, y: 1.4 }, candle: { x: -1.45, y: 1 }, ceiling: { x: 0.12, y: -1.8 } };
 /** Poses that move her in or out of the room also move the darkness. */
 export async function pose(g: Game, p: Pose, ms = 0): Promise<void> {
   const w = g.world, L = w.lumi, before = L.body; if (p.body === 'turn' && !w.count && !w.candle && g.run?.night === 7 && !g.run.endless && !w.moon) { w.moon = 1; g.snd.sfx('rise', { vol: 0.35 }); } if (p.body === 'gone' && before !== 'gone' && w.moon && g.finale !== 'stairs') { w.fly = 0; p = { ...p, wings: 'flap' }; } if (p.body === 'gone' && before !== 'gone') cutin(g, null); if (p.body) { w.outside = p.body === 'gone'; w.peek = p.body === 'gone' && !!p.eyes && p.eyes !== 'closed'; if (w.black) void lift(g); }
@@ -93,7 +93,7 @@ export async function gift(g: Game, id: TrickId): Promise<void> {
   const name = g.tr(items.tricks[id]?.name ?? id), first = g.first(`trick.${id}`), e = first ? h('div.newtrick', null, h('i', { style: { backgroundImage: iconUrl(id, 190) } }), h('div', null, h('small', null, g.tr(S.plusTrick, { x: '' }).replace(/[:：]?\s*$/, '')), h('b', null, name), h('span', null, ...whole(trickText(g, id)), h('i.mark')))) : h('div.newtrick.known', null, h('i', { style: { backgroundImage: iconUrl(id, 160) } }), h('b', null, name));
   g.ui.hush(); g.ui.top.append(e); if (first) e.style.backgroundImage = paperShape(e.offsetWidth, e.offsetHeight, 7); else (e.firstChild as HTMLElement).style.background = `${iconUrl(id, 160)} center / 62% no-repeat, ${blotShape(200, 4, '#1d1233', '#ff3d8b')} center / 100% 100% no-repeat`; g.snd.sfx('trick'); const at = first ? 'rotate(-1.5deg)' : 'rotate(4deg)';
   e.animate([{ transform: 'translate(-50%, 60px) rotate(9deg) scale(.7)', opacity: 0 }, { transform: `translate(-50%, 0) ${at}`, opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,1.4,.4,1)', fill: 'forwards' }); await g.wait(320);
-  if (first) { e.classList.add('ready'); await g.ui.next(); } else await g.ui.rest(850); // into the corner where your tricks lie during a hand
+  if (first) { await g.wait(480); /* it is all there at once, so the click that would finish a line must not take it away unseen */ e.classList.add('ready'); await g.ui.next(); } else await g.ui.rest(850); // into the corner where your tricks lie during a hand
   g.snd.sfx('card_place', { vol: 0.6 }); e.animate([{ transform: `translate(-50%, 0) ${at}`, opacity: 1 }, { transform: 'translate(calc(-50% + 840px), 90px) rotate(16deg) scale(.22)', opacity: 0.2 }], { duration: 340, easing: 'ease-in', fill: 'forwards' }); await g.wait(330); e.remove();
 }
 
@@ -106,14 +106,14 @@ function beside(g: Game, list: readonly Stage[] = [], o: PlayOpt, l = g.ui.lines
   void (async () => { await null; /* the pose of the line itself comes first */ while (!over && i < list.length) await one(list[i++]); })(); return () => { over = true; while (i < list.length) void one(list[i++]); };
 }
 /** Her inner voice and the printed rules stand where a paper is held up beside her: it goes down for them. */
-function besides(g: Game): void { const s = g.world.slates; for (const x of ['bill', 'note'] as const) if (s.up(x)) s.away(x); }
+function besides(g: Game): void { const s = g.world.slates; for (const x of ['bill', 'roll', 'note'] as const) if (s.up(x)) s.away(x); }
 export async function play(g: Game, beats: readonly Beat[] | null | undefined, o: PlayOpt = {}): Promise<EndingId | null> {
   const ui = g.ui, w = g.world; if (!beats) return null; const you = g.data.name ? { name: g.data.name } : undefined, soft = you && { name: small(you.name, getLang()) }; // she writes your name small, she says it with a capital
   for (let i = 0; i < beats.length; i++) {
     const b = beats[i]; if ('write' in b && (b.on === 'glass' || b.on === 'fog')) await fx(g, 'window-shut'); const done = beside(g, 'meanwhile' in b ? b.meanwhile : undefined, o, ui.lines['say' in b ? 'speech' : 'write' in b ? 'writing' : 'paper' in b ? 'paper' : 'tell']);
     if ('write' in b || 'paper' in b) clearLeft(g);
     if ('say' in b) { if (b.pose) void pose(g, b.pose); if (b.near) closeUp(g, b.near); humFor(g, b.pose, 1, b.say); await ui.line('speech', b.say, you); if (b.near) closeUp(g, null); }
-    else if ('write' in b) { const own = b.write.en === '{habit}' && g.run ? habit(g.run) : null, text = own?.text ?? b.write, v = own ? { ...soft, ...own.v } : soft; if (b.pose) void pose(g, b.pose); scribble(g, b.on); ui.put('writing', text, v); if (b.on) w.slates.write(b.on, ui.lines.writing, () => marked(text, v), b); else { w.slates.free(); besides(g); } const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.next(); }
+    else if ('write' in b) { const own = b.write.en === '{habit}' && g.run ? habit(g.run) : null, text = own?.text ?? b.write, v = own ? { ...soft, ...own.v } : soft; if (b.pose) void pose(g, b.pose); scribble(g, b.on); ui.put('writing', text, v); if (b.on) w.slates.write(b.on, ui.lines.writing, () => marked(text, v), { ...b, write: text, v }); else { w.slates.free(); besides(g); } const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.next(); }
     else if ('paper' in b) { if (b.pose) void pose(g, b.pose); besides(g); g.snd.sfx('page', { vol: 0.6 }); await ui.line('paper', b.paper); }
     else if ('tell' in b) { if (b.pose) void pose(g, b.pose); if (b.on) w.slates.leave(b.tell, w.arms.busy); await ui.line('tell', b.tell); }
     else if ('ask' in b) {

@@ -1,53 +1,53 @@
-api_name,field,english,latam,spanish
-END_GOODNIGHT,name,Best Performance in a Blanket,Mejor actuación bajo una cobija,Mejor actuación bajo una cobija
-END_GOODNIGHT,description,Ending 1: GOOD NIGHT.,Final 1: BUENAS NOCHES.,Final 1: BUENAS NOCHES.
-END_LIGHTSOUT,name,It Was Here Somewhere,Por aquí estaba,Por aquí estaba
-END_LIGHTSOUT,description,Ending 2: LIGHTS OUT.,Final 2: SIN LUZ.,Final 2: SIN LUZ.
-END_WRAPPED,name,Arms In,Brazos adentro,Brazos adentro
-END_WRAPPED,description,Ending 3: WRAPPED UP.,Final 3: PARA REGALO.,Final 3: PARA REGALO.
-END_WINDOW,name,Nothing Personal,Nada personal,Nada personal
-END_WINDOW,description,Ending 4: SOMEONE ELSE'S WINDOW.,Final 4: LA VENTANA DE ALGUIEN MÁS.,Final 4: LA VENTANA DE ALGUIEN MÁS.
-END_THREADBARE,name,Employee of the Month,Empleada del mes,Empleada del mes
-END_THREADBARE,description,Ending 5: THREADBARE.,Final 5: DESHILACHADA.,Final 5: DESHILACHADA.
-END_SPECIMEN,name,Read the Label,Lee la etiqueta,Lee la etiqueta
-END_SPECIMEN,description,Ending 6: SPECIMEN.,Final 6: EJEMPLAR.,Final 6: EJEMPLAR.
-END_BZZT,name,Tough Crowd,Público difícil,Público difícil
-END_BZZT,description,Ending 7: BZZT.,Final 7: BZZT.,Final 7: BZZT.
-END_SLEEP,name,Talk to the Hand,De puño y letra,De puño y letra
-END_SLEEP,description,Ending 8: SLEEP MODE.,Final 8: MODO SUEÑO.,Final 8: MODO SUEÑO.
-END_WINNER,name,"Congratulations, Probably","Felicidades, supongo","Felicidades, supongo"
-END_WINNER,description,Ending 9: WINNER.,Final 9: GANASTE.,Final 9: GANASTE.
-END_ONEMORE,name,"3:04, Then 3:04","Las 3:04, y luego las 3:04","Las 3:04, y luego las 3:04"
-END_ONEMORE,description,Ending 10: ONE MORE GAME.,Final 10: UNA PARTIDA MÁS.,Final 10: UNA PARTIDA MÁS.
-END_STAIRS,name,Good Step,Buen escalón,Buen escalón
-END_STAIRS,description,Ending 11: THE STAIRS.,Final 11: LAS ESCALERAS.,Final 11: LAS ESCALERAS.
-END_MOONRISE,name,There Was a Light On,Había una luz prendida,Había una luz prendida
-END_MOONRISE,description,Ending 12: MOONRISE.,Final 12: SALE LA LUNA.,Final 12: SALE LA LUNA.
-END_KNOCK,name,You Had a Door,Tenías puerta,Tenías puerta
-END_KNOCK,description,Ending 13: KNOCK KNOCK.,Final 13: TOC TOC.,Final 13: TOC TOC.
-END_OLDMAIDS,name,Since the Second Fridge,Desde el segundo refrigerador,Desde el segundo refrigerador
-END_OLDMAIDS,description,Ending 14: OLD MAIDS.,Final 14: LA SOLTERONA.,Final 14: LA SOLTERONA.
-FIRST_WIN,name,That One Didn't Count,Esa no cuenta,Esa no cuenta
-FIRST_WIN,description,Win your first hand.,Gana tu primera mano.,Gana tu primera mano.
-CALLED,name,Like a Cereal Box,Te leí como caja de cereal,Te leí como caja de cereal
-CALLED,description,Take a harmless card that an acting part of her was pushing.,Agarra una carta inofensiva que una parte que actúa quería venderte.,Agarra una carta inofensiva que una parte que actúa quería venderte.
-ONE_LIGHT,name,Mood Lighting,A media luz,A media luz
-ONE_LIGHT,description,Win a hand with one light left.,Gana una mano con una sola luz prendida.,Gana una mano con una sola luz prendida.
-WATTS,name,HOW MANY WATTS,¿DE CUÁNTOS WATTS?,¿DE CUÁNTOS WATTS?
-WATTS,description,Have eight lights lit at once.,Ten ocho luces prendidas a la vez.,Ten ocho luces prendidas a la vez.
-DARK,name,Power Saving,Ahorro de energía,Ahorro de energía
-DARK,description,Have no light left.,Quédate sin una sola luz.,Quédate sin una sola luz.
-TRUTHS,name,Under Oath,Bajo juramento,Bajo juramento
-TRUTHS,description,Hear every Truth.,Escucha todas las Verdades.,Escucha todas las Verdades.
-DARES,name,Peer Pressure,Presión social,Presión social
-DARES,description,See every Dare.,Mira todos los Retos.,Mira todos los Retos.
-ARTIST,name,A REAL Artist,Mano de ARTISTA,Mano de ARTISTA
-ARTIST,description,Draw her mouth yourself.,Dibújale la boca con tu propia mano.,Dibújale la boca con tu propia mano.
-NOES,name,"Nicely, Though",De buena manera,De buena manera
-NOES,description,Tell her an honest no three times.,Dile tres veces un no honesto.,Dile tres veces un no honesto.
-NOTICED,name,My Hand Slipped,Se me fue la mano,Se me fue la mano
-NOTICED,description,Take the Blackout from her when you know exactly where it is.,Quítale el Apagón sabiendo perfectamente dónde está.,Quítale el Apagón sabiendo perfectamente dónde está.
-INSOMNIA_5,name,Five More HOURS,Cinco HORITAS más,Cinco HORITAS más
-INSOMNIA_5,description,Reach night 5 in Insomnia.,Llega a la noche 5 en Insomnio.,Llega a la noche 5 en Insomnio.
-INSOMNIA_12,name,The Milk Has an Idea,La leche tiene una idea,La leche tiene una idea
-INSOMNIA_12,description,Reach night 12 in Insomnia.,Llega a la noche 12 en Insomnio.,Llega a la noche 12 en Insomnio.
+api_name,field,english,latam,spanish,brazilian,schinese,japanese
+END_GOODNIGHT,name,Best Performance in a Blanket,Mejor actuación bajo una cobija,Mejor actuación bajo una cobija,Melhor atuação sob um cobertor,最佳被窝演技奖,最優秀たぬき寝入り賞
+END_GOODNIGHT,description,Ending 1: GOOD NIGHT.,Final 1: BUENAS NOCHES.,Final 1: BUENAS NOCHES.,Final 1: BOA NOITE.,结局1：晚安。,エンディング1「おやすみ」
+END_LIGHTSOUT,name,It Was Here Somewhere,Por aquí estaba,Por aquí estaba,Estava por aqui,开关就在这一带,たしか、このへんに
+END_LIGHTSOUT,description,Ending 2: LIGHTS OUT.,Final 2: SIN LUZ.,Final 2: SIN LUZ.,Final 2: TUDO APAGADO.,结局2：熄灯。,エンディング2「消灯」
+END_WRAPPED,name,Arms In,Brazos adentro,Brazos adentro,Braços pra dentro,胳膊收进来,はい、腕も入れて
+END_WRAPPED,description,Ending 3: WRAPPED UP.,Final 3: PARA REGALO.,Final 3: PARA REGALO.,Final 3: PRA PRESENTE.,结局3：作茧自缚。,エンディング3「ぐるぐる巻き」
+END_WINDOW,name,Nothing Personal,Nada personal,Nada personal,Nada pessoal,不是针对你,悪く思わないで
+END_WINDOW,description,Ending 4: SOMEONE ELSE'S WINDOW.,Final 4: LA VENTANA DE ALGUIEN MÁS.,Final 4: LA VENTANA DE ALGUIEN MÁS.,Final 4: JANELA ALHEIA.,结局4：别人的窗。,エンディング4「よその窓」
+END_THREADBARE,name,Employee of the Month,Empleada del mes,Empleada del mes,Funcionária do mês,本月优秀员工,今月の優秀社員
+END_THREADBARE,description,Ending 5: THREADBARE.,Final 5: DESHILACHADA.,Final 5: DESHILACHADA.,Final 5: ESFARRAPADA.,结局5：掉粉。,エンディング5「すりきれるまで」
+END_SPECIMEN,name,Read the Label,Lee la etiqueta,Lee la etiqueta,Leia a etiqueta,请先阅读标签,ラベルをよくお読みください
+END_SPECIMEN,description,Ending 6: SPECIMEN.,Final 6: EJEMPLAR.,Final 6: EJEMPLAR.,Final 6: ESPÉCIME.,结局6：标本。,エンディング6「標本」
+END_BZZT,name,Tough Crowd,Público difícil,Público difícil,Público difícil,今天的观众有点冷,きょうの客は重い
+END_BZZT,description,Ending 7: BZZT.,Final 7: BZZT.,Final 7: BZZT.,Final 7: BZZT.,结局7：滋滋。,エンディング7「バチッ」
+END_SLEEP,name,Talk to the Hand,De puño y letra,De puño y letra,De próprio punho,有话跟手说,お話は、手がうかがいます
+END_SLEEP,description,Ending 8: SLEEP MODE.,Final 8: MODO SUEÑO.,Final 8: MODO SUEÑO.,Final 8: MODO SONECA.,结局8：睡眠模式。,エンディング8「スリープモード」
+END_WINNER,name,"Congratulations, Probably","Felicidades, supongo","Felicidades, supongo","Parabéns, eu acho",恭喜，应该吧,おめでとう、たぶん
+END_WINNER,description,Ending 9: WINNER.,Final 9: GANASTE.,Final 9: GANASTE.,Final 9: VITÓRIA.,结局9：赢家。,エンディング9「優勝」
+END_ONEMORE,name,"3:04, Then 3:04","Las 3:04, y luego las 3:04","Las 3:04, y luego las 3:04","3:04, depois 3:04",3:04，然后3:04,3時4分、のち3時4分
+END_ONEMORE,description,Ending 10: ONE MORE GAME.,Final 10: UNA PARTIDA MÁS.,Final 10: UNA PARTIDA MÁS.,Final 10: SÓ MAIS UMA.,结局10：再来一局。,エンディング10「もう1回だけ」
+END_STAIRS,name,Good Step,Buen escalón,Buen escalón,Bom degrau,这级台阶不错,いい段
+END_STAIRS,description,Ending 11: THE STAIRS.,Final 11: LAS ESCALERAS.,Final 11: LAS ESCALERAS.,Final 11: DE ESCADA.,结局11：楼梯。,エンディング11「階段」
+END_MOONRISE,name,There Was a Light On,Había una luz prendida,Había una luz prendida,Tinha uma luz acesa,路上有盏灯亮着,明かりがついてたから
+END_MOONRISE,description,Ending 12: MOONRISE.,Final 12: SALE LA LUNA.,Final 12: SALE LA LUNA.,Final 12: NASCER DA LUA.,结局12：月出。,エンディング12「月の出」
+END_KNOCK,name,You Had a Door,Tenías puerta,Tenías puerta,Você tinha uma porta,原来你家有门,ドアがあったなんて
+END_KNOCK,description,Ending 13: KNOCK KNOCK.,Final 13: TOC TOC.,Final 13: TOC TOC.,Final 13: TOC TOC.,结局13：咚咚咚。,エンディング13「コンコン」
+END_OLDMAIDS,name,Since the Second Fridge,Desde el segundo refrigerador,Desde el segundo refrigerador,Desde a segunda geladeira,自从换了第二台冰箱,2台目の冷蔵庫のころから
+END_OLDMAIDS,description,Ending 14: OLD MAIDS.,Final 14: LA SOLTERONA.,Final 14: LA SOLTERONA.,Final 14: COM O MICO NA MÃO.,结局14：两只老乌龟。,エンディング14「ババ抜き」
+FIRST_WIN,name,That One Didn't Count,Esa no cuenta,Esa no cuenta,Essa não valeu,这局不算,いまのは、なし
+FIRST_WIN,description,Win your first hand.,Gana tu primera mano.,Gana tu primera mano.,Ganhe a sua primeira mão.,赢下第一局。,はじめて勝負に勝つ。
+CALLED,name,Like a Cereal Box,Te leí como caja de cereal,Te leí como caja de cereal,Que nem rótulo de xampu,洗发水瓶子读后感,シリアルの箱みたいに
+CALLED,description,Take a harmless card that an acting part of her was pushing.,Agarra una carta inofensiva que una parte que actúa quería venderte.,Agarra una carta inofensiva que una parte que actúa quería venderte.,"Pegue uma carta inofensiva que uma parte dela, fazendo teatro, tentou empurrar para você.",她演着戏推销一张安全牌。把它抽走。,演技の部分がすすめてくる、ただのカードを引く。
+ONE_LIGHT,name,Mood Lighting,A media luz,A media luz,À meia-luz,氛围灯,間接照明
+ONE_LIGHT,description,Win a hand with one light left.,Gana una mano con una sola luz prendida.,Gana una mano con una sola luz prendida.,Ganhe uma mão com uma luz só.,只剩一盏灯的时候，赢一局。,のこり1つの明かりで、勝負に勝つ。
+WATTS,name,HOW MANY WATTS,¿DE CUÁNTOS WATTS?,¿DE CUÁNTOS WATTS?,DE QUANTOS WATTS,多！少！瓦！,何ワットの？？？
+WATTS,description,Have eight lights lit at once.,Ten ocho luces prendidas a la vez.,Ten ocho luces prendidas a la vez.,Tenha oito luzes acesas ao mesmo tempo.,八盏灯同时亮着。,明かりを8つ、同時につける。
+DARK,name,Power Saving,Ahorro de energía,Ahorro de energía,Economia de energia,节能模式,節電にご協力ください
+DARK,description,Have no light left.,Quédate sin una sola luz.,Quédate sin una sola luz.,Fique sem nenhuma luz.,一盏灯都不剩。,明かりが1つもなくなる。
+TRUTHS,name,Under Oath,Bajo juramento,Bajo juramento,Sob juramento,句句属实,何事も隠さず、偽りを述べず
+TRUTHS,description,Hear every Truth.,Escucha todas las Verdades.,Escucha todas las Verdades.,Ouça todas as Verdades.,听完所有真心话。,「ほんとの話」を全部聞く。
+DARES,name,Peer Pressure,Presión social,Presión social,Desafio aceito,愿赌服输,断れない空気
+DARES,description,See every Dare.,Mira todos los Retos.,Mira todos los Retos.,Veja todos os Desafios.,看完所有大冒险。,「むちゃぶり」を全部見る。
+ARTIST,name,A REAL Artist,Mano de ARTISTA,Mano de ARTISTA,Mão de ARTISTA,真艺术家,本物のアーティスト
+ARTIST,description,Draw her mouth yourself.,Dibújale la boca con tu propia mano.,Dibújale la boca con tu propia mano.,Desenhe a boca dela com a sua própria mão.,亲手替她画嘴。,ルミの口を、自分の手で描く。
+NOES,name,"Nicely, Though",De buena manera,De buena manera,Com jeito,态度挺好的,ただし、やさしく
+NOES,description,Tell her an honest no three times.,Dile tres veces un no honesto.,Dile tres veces un no honesto.,Diga a ela um não sincero três vezes.,真心对她说三次“不”。,3回、本気でことわる。
+NOTICED,name,My Hand Slipped,Se me fue la mano,Se me fue la mano,Minha mão escorregou,手滑了,手がすべった
+NOTICED,description,Take the Blackout from her when you know exactly where it is.,Quítale el Apagón sabiendo perfectamente dónde está.,Quítale el Apagón sabiendo perfectamente dónde está.,Pegue o Apagão dela sabendo exatamente onde ele está.,明知道停电牌在哪，还是从她手里拿走。,どれが停電かはっきりわかっていて、それを引く。
+INSOMNIA_5,name,Five More HOURS,Cinco HORITAS más,Cinco HORITAS más,Só mais cinco HORINHAS,再玩五个小时就睡,あと5時間だけ
+INSOMNIA_5,description,Reach night 5 in Insomnia.,Llega a la noche 5 en Insomnio.,Llega a la noche 5 en Insomnio.,Chegue à noite 5 na Insônia.,在失眠里撑到第5夜。,「眠れない夜」で第5夜まで行く。
+INSOMNIA_12,name,The Milk Has an Idea,La leche tiene una idea,La leche tiene una idea,O leite tem um palpite,牛奶心里有数,牛乳はうすうす気づいている
+INSOMNIA_12,description,Reach night 12 in Insomnia.,Llega a la noche 12 en Insomnio.,Llega a la noche 12 en Insomnio.,Chegue à noite 12 na Insônia.,在失眠里撑到第12夜。,「眠れない夜」で第12夜まで行く。
