@@ -29,15 +29,16 @@ export const TABLE = {
   jackpot: t('All six pairs! Amps x2', '¡Los seis pares! Amperios x2'),
   blackout: t('Blackout!', '¡Apagón!'),
   chargeLost: t('The charge is gone', 'Se fue la carga'),
-  saved: t('Half of it is saved', 'Se salvó la mitad'),
+  /** A fuse saves half of it, rubber gloves save all of it. */
+  saved: t('{n} W are saved', 'Se salvaron {n} W'),
   itWorked: t('She takes it back!', '¡La acepta de vuelta!'),
   itDidNot: t('Wrong word.', 'Palabra equivocada.'),
   dripsOff: t('It drips off your umbrella', 'Te resbala por el paraguas'),
   freeOne: t('That one was free', 'Esa fue gratis'),
   giveLamp: t('Give her this light', 'Darle esta luz'),
   giveLampWhy: t(
-    'Everything she shows for this card is true then.',
-    'Entonces todo lo que muestra para esta carta es verdad.',
+    'Then everything she shows for this card is true. The lamp is hers for good.',
+    'Entonces todo lo que muestra para esta carta es verdad. La lámpara ya es de ella.',
   ),
   oneMoreLie: {
     mouth: t('Her mouth has one more lie.', 'Su boca tiene una mentira más.'),
@@ -49,7 +50,12 @@ export const TABLE = {
   overload: t('Overload x{n}', 'Sobrecarga x{n}'),
   dust: t('Dust', 'Polvo'),
   nextNight: t('Next night', 'Siguiente noche'),
-  sheTakes: t('She is still sober, and she takes a light home.', 'Sigue sobria y se lleva una luz.'),
+  /** By the number of lights she finds. From the fourth tariff on she looks for two. */
+  sheTakes: [
+    t('She is still sober. There is no light left to take.', 'Sigue sobria. Ya no hay luz que llevarse.'),
+    t('She is still sober, and she takes a light home.', 'Sigue sobria y se lleva una luz.'),
+    t('She is still sober, and she takes two lights home.', 'Sigue sobria y se lleva dos luces.'),
+  ],
   lightsOut: t('Lights out', 'Se apagó todo'),
   won: t('You made it through the week', 'Sobreviviste la semana'),
 };
