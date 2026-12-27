@@ -32,8 +32,11 @@ export async function startPage(g: Game): Promise<void> {
 
 /** On the title she sits closer. Here the camera draws back, so that there is room on the table. */
 const TITLE_SEAT = [-372, -22, 1.06] as const;
-const SEAT = [-490, 100, 0.86] as const;
-const REST: Pose = { eyes: 'calm', mouth: 'smile', ant: 'up', wings: 'open', body: 'lean', hands: 'arms' };
+const SEAT = [-468, 52, 0.9] as const;
+/** The table is full of your things, so she leans on her elbows, and both hands stay in sight. */
+const REST: Pose = { eyes: 'calm', mouth: 'smile', ant: 'up', wings: 'open', body: 'sit', hands: 'chin' };
+/** So long her opinion about a string lasts. */
+const OPINION = 4500;
 
 /** What she has said about a string, she does not say again until the game is closed. */
 const said = new Set<StringId>();
@@ -53,6 +56,8 @@ class StartPage {
   private readonly hardest: number;
   private start: StringId;
   private tariff: number;
+  /** Counts her reactions: only the last one ends in peace. */
+  private reactions = 0;
 
   constructor(private readonly g: Game) {
     const { profile } = g.data;
@@ -151,9 +156,9 @@ class StartPage {
     const isNew = start !== this.start;
     this.start = start;
     this.sounds.choosesString(STRING_IDS.indexOf(start));
-    if (isNew) this.show();
-    else this.chosenRow.rattle();
-    if (isNew) this.sheReacts();
+    if (!isNew) return this.chosenRow.rattle();
+    this.show();
+    void this.sheReacts();
   }
 
   private turnTo(tariff: number): void {
@@ -169,16 +174,22 @@ class StartPage {
     this.showDial();
   }
 
-  /** She looks at what you have picked, and she has an opinion about it. */
-  private sheReacts(): void {
+  /** She looks at what you have picked, and she has an opinion about it. Then she leans on her hands again. */
+  private async sheReacts(): Promise<void> {
     const { g, start, chosenRow } = this;
     const { lumi } = g.world;
-    const line = chosenRow.isOpen ? START.sheSays[start] : null;
+    const nth = ++this.reactions;
     lumi.pose({ ...REST, ...REACTIONS[start] });
-    if (!line || said.has(start)) return;
+    if (chosenRow.isOpen && !said.has(start)) this.sheSays(start);
+    await g.wait(OPINION);
+    if (nth === this.reactions) lumi.pose(REST);
+  }
+
+  private sheSays(start: StringId): void {
+    const { ui } = this.g;
     said.add(start);
-    g.ui.put('speech', line);
-    g.ui.fadeAfter('speech', 3);
+    ui.put('speech', START.sheSays[start]);
+    ui.fadeAfter('speech', 3);
   }
 
   // ------------------------------------------------------------------ leaving
@@ -205,11 +216,12 @@ class StartPage {
   async leave(toTheTable: boolean): Promise<void> {
     const { g } = this;
     this.nav.end();
+    this.reactions++;
     g.ui.hush();
     if (!toTheTable) return;
     this.lights.flip();
     this.sounds.lightsOn();
-    g.world.lumi.pose({ eyes: 'wide', ant: 'up', wings: 'open' });
+    g.world.lumi.pose({ ...REST, eyes: 'wide' });
     await g.wait(170);
     this.root.classList.add('gone');
     await g.dir.tween(300, (part) => {
@@ -225,12 +237,16 @@ const keysToPress = (): HTMLElement[] => [
   h('span.st-keys.go', null, cap('ok')),
 ];
 
+/**
+ * What her hands do goes with what she says about a string (START.sheSays): she blows out candles, wipes away a tear,
+ * shows how short the cord is. The bubble hangs on the right, so no hand goes up there.
+ */
 const REACTIONS: Record<StringId, Pose> = {
-  leftovers: { eyes: 'happy', mouth: 'smile' },
-  birthday: { eyes: 'wide', mouth: 'open' },
-  savings: { eyes: 'wide', mouth: 'pout', ant: 'up' },
-  gossip: { eyes: 'sly', mouth: 'smirk' },
+  leftovers: { eyes: 'happy' },
+  birthday: { eyes: 'half', mouth: 'kiss', hands: 'kiss' },
+  savings: { eyes: 'wide', mouth: 'pout', hands: 'cheek' },
+  gossip: { eyes: 'sly', mouth: 'smirk', hands: 'hush' },
   album: { eyes: 'half', mouth: 'pout', ant: 'left' },
-  shortCord: { eyes: 'sly', mouth: 'grin', body: 'lean' },
-  jumpStart: { eyes: 'wide', mouth: 'grin', ant: 'twitch' },
+  shortCord: { eyes: 'sly', mouth: 'grin', hands: 'hold' },
+  jumpStart: { eyes: 'wide', mouth: 'grin', ant: 'twitch', hands: 'heart' },
 };
