@@ -9,4 +9,5 @@ html:is(:lang(zh-Hans), :lang(ja)) :is(.speech .loud, .ph-row.lumi b) { -webkit-
 html:is(:lang(zh-Hans), :lang(ja)) :is(.tell .loud, .choice.dark b) { color: var(--pink); }
 html:is(:lang(zh-Hans), :lang(ja)) :is(.choice:not(.dark) b, .ph-row:not(.lumi) .ph-b b) { color: #d9155a; }
 html:is(:lang(zh-Hans), :lang(ja)) .whole { white-space: nowrap; }
+html:is(:lang(zh-Hans), :lang(ja)) .en-fog span { width: 500px; font-size: 52px; text-wrap: balance; } html:lang(ja) .en-fog span { font-size: 43px; } /* one sentence on each line of the window */
 html:lang(ja) .bill .rows { left: 22px; right: 18px; } /* kana are wide, this bill is not */
