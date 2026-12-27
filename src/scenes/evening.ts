@@ -47,7 +47,7 @@ function room(g: Game, warm: boolean): void { const w = g.world, r = g.run!; g.u
 
 /** Two seconds of black with the time on it: the night is over, and it is not morning. Everything heavy is made ready below it. */
 function card(g: Game): { over: Promise<void>; off: () => Promise<void> } {
-  g.ui.hush(); clear(g.ui.top); const night = g.run!.night, name = h('div.name.small'), write = (): void => { name.textContent = tr(M.whereEve, { n: night }); }, off = onLang(write), c = h('div.card', null, h('div.clock', null, CLOCK), name); write(); g.ui.top.append(c); c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); g.snd.sfx('phone_buzz', { vol: 0.4 });
+  /* also when somebody comes straight from the title */ g.world.black = true; g.gfx.post.fade = 1; g.ui.hush(); clear(g.ui.top); const night = g.run!.night, name = h('div.name.small'), write = (): void => { name.textContent = tr(M.whereEve, { n: night }); }, off = onLang(write), c = h('div.card', null, h('div.clock', null, CLOCK), name); write(); g.ui.top.append(c); c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); g.snd.sfx('phone_buzz', { vol: 0.4 });
   return { over: g.wait(60).then(async () => { await skippable(g, 1900); }), off: async () => { c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }); await g.wait(260); off(); c.remove(); } };
 }
 /**
@@ -139,7 +139,7 @@ function drive(g: Game, desk: Desk, phone: Phone, chat: Chat | null, plans: Plan
 
 /** Only Watt's shop, for Insomnia. He is awake as well, but it costs. */
 export async function lampShop(g: Game): Promise<void> {
-  const r = g.run!; clear(g.ui.top); room(g, false); const desk = new Desk(g), phone = new Phone(g, desk.live, { level: levelOf(r.att), battery: 1 + ((r.night * 37) % 99), clock: '3:03' }); const line = evenings[[2, 5, 3][r.night % 3]].watt ?? evenings[1].watt!;
+  const r = g.run!; g.world.black = true; g.gfx.post.fade = 1; clear(g.ui.top); room(g, false); const desk = new Desk(g), phone = new Phone(g, desk.live, { level: levelOf(r.att), battery: 1 + ((r.night * 37) % 99), clock: '3:03' }); const line = evenings[[2, 5, 3][r.night % 3]].watt ?? evenings[1].watt!;
   const plans = new Plans(g, desk.live, [{ id: 'sleep', title: P.sleep, gain: () => ({ en: '', es: '' }), why: P.sleepWhy, draw: drawSleep(), paper: { fill: '#dcd3f7', torn: 'tr', amp: 11, boil: true }, at: { x: 14, y: r.rules.length > 2 ? 748 : r.rules.length ? 560 : 470, r: -1.6, w: 806, h: 290 } }], () => [g.tr(S.night, { n: r.night + 1 })], r.rules); const s = store(g, desk, phone, line, () => plans); phone.app = 'shop'; phone.add(s); desk.root.append(plans.el, phone.el); desk.live.again(); const nav = drive(g, desk, phone, null, plans);
   g.playMusic('phone'); void lift(g, 400); const step = (dt: number): void => { desk.step(dt); phone.step(dt); plans.step(dt); }; g.ticks.add(step); await g.wait(160); desk.cover(); phone.enter(); plans.enter(); phone.open('shop'); await g.dir.until(() => !!plans.chosen); nav.on = false; plans.go(); phone.leave(); desk.clear(); await toBlack(g, 600); finish(g, desk, nav, step, null);
 }

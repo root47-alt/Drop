@@ -28,7 +28,7 @@ export async function week(g: Game, hand = 0, eve = false): Promise<void> {
       if (DEMO && r.night >= LAST_NIGHT) return demoEnd(g);
       if (r.night >= nights.length - 1) return finish(g, 'goodnight');
     }
-    eve = false; const before = copy(r), e = (await evening(g)) ?? (DEMO ? hold(r) : early(r)); if (e) return finish(g, e, before); nextNight(r); g.checkpoint();
+    eve = false; r.flags.eve = true; g.checkpoint(); /* whoever puts the phone down now finds this evening again, and not last night's goodbye */ const before = copy(r), e = (await evening(g)) ?? (DEMO ? hold(r) : early(r)); if (e) return finish(g, e, before); nextNight(r); delete r.flags.eve; g.checkpoint();
   }
 }
 /** The first visit once more, without its first scene: straight to the cards. Why you are awake is what you said last time. */

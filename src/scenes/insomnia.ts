@@ -11,12 +11,13 @@ import { play, toBlack } from './play.ts';
 import { seed, title } from './title.ts';
 
 /** Endless nights: house rules pile up, lights carry over, and Watt charges a little more every time you wake him. Start it with `g.run = sleepless(seed); g.flow(insomniac)`. */
-export async function insomniac(g: Game, hand = 0): Promise<void> {
+export async function insomniac(g: Game, hand = 0, /** The night is over and Watt is waiting. */ shop = false): Promise<void> {
   const r = g.run!; if (r.night === 1 && !hand && !r.seen.hands) { g.world.outside = true; g.world.setBulbs([], true); await play(g, insomnia.intro); g.ui.hush(); }
-  for (;;) {
+  for (;; shop = false) {
+    if (shop) { await lampShop(g); nextNight(r); delete r.flags.eve; g.checkpoint(); continue; }
     const x = await runNight(g, hand); hand = 0; if (x.end) { await ending(g, x.end); return void g.flow(title); } if (x.dark) { clear(g.ui.hud); /* the rules of the house hang in the light */ return dawnForTwo(g); }
     g.data.best = Math.max(g.data.best, r.night); g.tally('sleepless'); if (r.night >= 5) g.unlock('insomnia-5'); if (r.night >= 12) g.unlock('insomnia-12'); g.checkpoint();
-    if (r.night === 12) { await ending(g, 'oldmaids', { keep: true }); g.run = r; } await lampShop(g); nextNight(r); g.checkpoint();
+    if (r.night === 12) { await ending(g, 'oldmaids', { keep: true }); g.run = r; } r.flags.eve = true; g.checkpoint(); await lampShop(g); nextNight(r); delete r.flags.eve; g.checkpoint();
   }
 }
 /** The last light is gone, and that is all right. */

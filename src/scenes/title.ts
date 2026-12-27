@@ -116,7 +116,7 @@ class Title {
   private async fresh(make: () => Run): Promise<void> { const g = this.g, r = begun(g.data.run); if (r && !(await ask(g, r.night ? g.tr(M.over, { n: r.night }) : g.tr(M.contFirst) + (spaceless(getLang()) ? '。' : '.'), g.tr(M.overYes), g.tr(M.overNo), { sub: g.tr(M.overSub) }))) return; const x = make(); x.why = g.data.nights[nights.length - 1]?.why ?? g.data.nights[1]?.why ?? x.why; /* she remembers why you are awake, and asks again if you let her */ this.go(x, false); }
   private go(r: Run, on: boolean): void {
     if (this.leaving) return; this.leaving = true; const g = this.g, hand = on ? r.hand : 0; this.nav!.end(); g.ui.hush(); g.snd.sfx('bulb_off'); this.sign(false); this.root.classList.add('gone'); g.snd.muffle(0, 0.3); g.world.lumi.pose({ eyes: 'wide', ant: 'up' });
-    void g.dir.tween(360, (k) => { g.gfx.post.fade = k; }).then(() => { g.run = r; this.leave(); g.flow((x) => (r.endless ? insomniac(x, hand) : week(x, hand))); });
+    void g.dir.tween(360, (k) => { g.gfx.post.fade = k; }).then(() => { g.run = r; this.leave(); g.flow((x) => (r.endless ? insomniac(x, hand, on && !!r.flags.eve) : week(x, hand, on && !!r.flags.eve))); });
   }
   /** Something else lies over the title for a while. */
   private async over(f: () => Promise<void>): Promise<void> { const g = this.g; this.takeOff?.(); g.ui.hush(); const lang = g.data.settings.lang; this.nav!.on = false; this.root.classList.add('under'); await f(); this.root.classList.remove('under'); this.nav!.on = true; this.idle = 0; this.calm(); if (lang !== g.data.settings.lang || !this.menu.querySelector('.tm-entry')) { this.cord.label(); this.fill(); } }
@@ -159,7 +159,7 @@ class Title {
   }
 }
 const lightsOf = (b: readonly Bulb[]): number => b.filter((x) => x.on).length;
-function about(g: Game, r: Run): string { const k = lights(r), one = k === 1; return r.endless ? g.tr(one ? M.contEndless1 : M.contEndless, { n: r.night, k }) : r.night === 0 ? g.tr(M.contFirst) : g.tr(one ? M.contSub1 : M.contSub, { n: r.night, k }); }
+function about(g: Game, r: Run): string { const k = lights(r), one = k === 1; return r.endless ? g.tr(one ? M.contEndless1 : M.contEndless, { n: r.night, k }) : r.flags.eve ? g.tr(M.whereEve, { n: r.night }) : r.night === 0 ? g.tr(M.contFirst) : g.tr(one ? M.contSub1 : M.contSub, { n: r.night, k }); }
 /** The bulbs on the string, the way they were. */
 function count(r: Run): string { return svg(8 * 28 + 6, 36, Array.from({ length: Math.max(1, r.bulbs.length) }, (_, i) => { const b = r.bulbs[i], x = 16 + i * 28; return !b ? '' : spot(x, 20, 12.5, INK, i) + spot(x, 19, 8.6, b.on ? '#ffc861' : '#3a2d61', i + 2) + (b.on ? spot(x - 2.6, 16, 2.6, '#fff', i) : ''); }).join('')); }
 const flashOf = (): HTMLElement => { const e = h('div.tm-flash'); setTimeout(() => e.remove(), 420); return e; };
