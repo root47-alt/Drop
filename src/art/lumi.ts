@@ -42,6 +42,10 @@ export type Hands = 'cards' | 'air' | 'arms' | 'fan' | 'none' | Gesture;
 const AIR = { x: 160, y: 560, r: 0.2 };
 /** Her hands at the cards: how far one moves over when the other lets go, and how far both move apart to hold one big card. */
 const TO_THE_MIDDLE = 30, FROM_THE_CORNERS = 40;
+/** From here on a hand has left the cards: another drawing shows its arm. */
+const AWAY = 0.05;
+/** How long a raised arm sinks before the next pose is there (seconds), and how far (units). */
+const SINKING = 0.07, LOWERED = 40;
 /** A thing between her fingers (gesture `hold`): size in units of the drawing, and the point of it that she holds, 0..1. With a `cord` it dangles from there. */
 export interface Held { tex: Tex; w: number; h: number; ax: number; ay: number; r?: number; cord?: Tex }
 
@@ -76,7 +80,7 @@ export class Lumi {
   /** Night 6: the smile came off on the back of her hand. */ handSmile = 0;
   /** Where her eyes rest when no scene directs them, -1..1. The game lets them follow the pointer. */ follow: { x: number; y: number } | null = null;
   body: Body = 'sit';
-  /** The change from one pair of hands to the other. */ private handsNow: Hands = 'arms'; private handsWas: Hands = 'arms'; private handsK = 1;
+  /** What her arms do on the picture just now, and in how many seconds they do what `hands` says. */ private handsNow: Hands = 'arms'; private changesIn = 0;
   /** Pictures of the gestures. They arrive after the start; until then her arms stay folded. */ readonly gestures: Partial<Record<Gesture, GestureTex>> = {}; private rise = new Spring(0, 0, 300, 0.46); private since = 0; held: Held | null = null;
   /** How far each hand has let go of the cards to point at one of yours, 0..1. */
   readonly away: [number, number] = [0, 0];
@@ -116,8 +120,26 @@ export class Lumi {
   rock(): void { this.rocking = 1.5; } private rocking = 0;
   nod(v = 1): void { this.pitch.kick(9 * v); }
   shake(v = 1): void { this.yaw.kick(12 * v); this.hr.kick(1.2 * v); }
-  snap(): void { this.colourNow = this.colour; this.drapeNow = this.curtain ? 1 : 0; this.drape.snap(0); for (const s of [this.bx, this.by, this.bs, this.br, this.hr, this.yaw, this.pitch, this.hop, this.squash, ...this.ant, this.ears, ...this.wing, this.swing, this.pupil]) s.snap(s.to); this.eyeK = 1; this.mouthNow = this.mouthNext; this.mouthK = 1; this.showNow = this.show; this.handsNow = this.handsWas = this.wanted; this.handsK = 1; }
+  snap(): void { this.colourNow = this.colour; this.drapeNow = this.curtain ? 1 : 0; this.drape.snap(0); for (const s of [this.bx, this.by, this.bs, this.br, this.hr, this.yaw, this.pitch, this.hop, this.squash, ...this.ant, this.ears, ...this.wing, this.swing, this.pupil]) s.snap(s.to); this.eyeK = 1; this.mouthNow = this.mouthNext; this.mouthK = 1; this.showNow = this.show; this.handsNow = this.wanted; this.changesIn = 0; }
   private get wanted(): Hands { return this.armsUp && this.hands === 'arms' ? 'none' : this.hands; }
+  /** Her arms change in one cut, as in a drawn film: raised arms sink for a moment, then the new ones are there and bounce up. Nobody ever sees four. */
+  private changeHands(dt: number): void {
+    const hands = this.wanted;
+    if (hands === this.handsNow) this.changesIn = SINKING;
+    else {
+      const isCalm = this.still || this.showNow < 0.05;
+      this.changesIn = isCalm || !isGesture(this.handsNow) ? 0 : this.changesIn - dt;
+      this.rise.to = LOWERED;
+      if (this.changesIn <= 0) {
+        this.handsNow = hands;
+        this.since = 0;
+        this.rise.snap(isCalm ? 0 : LOWERED);
+      }
+    }
+    if (hands === this.handsNow) this.rise.to = 0;
+    this.since += dt;
+    this.rise.step(dt);
+  }
   /** Something has caught her eye: the pupils tighten. */
   focus(): void { this.pupil.kick(-3.4); }
   /** Joy she cannot hide: big pupils and a small hop. */
@@ -138,7 +160,7 @@ export class Lumi {
     this.dizzyNow = damp(this.dizzyNow, this.dizzy, 0.3, dt); this.spin += dt * 2.6 * this.dizzyNow;
     if (this.dizzyNow > 0.01) { this.yaw.to += Math.sin(t * 1.5) * 0.9 * this.dizzyNow; this.pitch.to += Math.sin(t * 1.5 + 1.6) * 0.5 * this.dizzyNow; }
     this.yaw.step(dt); this.pitch.step(dt); this.hr.step(dt);
-    const h = this.wanted; if (h !== this.handsNow) { this.handsWas = this.handsNow; this.handsNow = h; this.handsK = this.showNow < 0.05 ? 1 : 0; this.since = 0; if (isGesture(this.hands) || isGesture(this.handsWas)) this.rise.snap(this.still ? 0 : 24); this.rise.to = 0; } this.handsK = Math.min(1, this.handsK + dt * 6.5); this.since += dt; this.rise.step(dt);
+    this.changeHands(dt);
     this.wingEyes.update(dt, this.follow); this.fall.to = this.costume === 'mask' ? (this.maskDown ? 22 : -132) : 0; /* low enough to cover both eyes when she looks down */ if (this.costume !== this.wornNow) { this.wornNow = this.costume; this.fall.snap(this.still || this.showNow < 0.3 ? this.fall.to : -330); if (this.fall.x < this.fall.to) this.squash.kick(3); } this.fall.step(dt);
     if (this.curtain && this.drapeNow < 0.01) this.drape.snap(this.still || this.showNow < 0.3 ? 0 : -120); this.drapeNow = this.showNow < 0.05 ? (this.curtain ? 1 : 0) : damp(this.drapeNow, this.curtain ? 1 : 0, 0.13, dt); this.drape.to = this.curtain ? 0 : 60; this.drape.step(dt);
     this.swing.to = -this.yaw.x * 0.5 - this.bx.v * 0.002; this.swing.step(dt);
@@ -164,7 +186,7 @@ export class Lumi {
   private face(): void {
     const glow = 1 - smooth(0.04, 0.3, this.light.lit); const [e, dip] = this.eyeStep(); const seed = this.still ? 1 : 1 + (Math.floor(this.t * 5) % 3); const mk = clamp(this.mouthK), sy = mk < 0.5 ? 1 - mk * 1.5 : 0.25 + (mk - 0.5) * 1.5;
     const f: FaceLook = { eyes: e, blink: Math.max(this.blink, dip), gx: this.gx, gy: this.gy, pupil: clamp(this.pupil.x, 0.4, 1.7), blush: this.blushNow, wet: this.wetNow, glow, seed, peek: this.peek, swirl: clamp(this.dizzyNow * 1.6 - 0.6), spin: this.spin };
-    const under = this.handsK > 0.6 ? this.handsNow : null; // what lies on her face: nothing of the eyes sticks out beside two hands, and no corner of the mouth beside one
+    const under = this.handsNow; // what lies on her face: nothing of the eyes sticks out beside two hands, and no corner of the mouth beside one
     const covered = under === 'hide', silent = under === 'hush';
     const sig = [covered, silent, this.eyeName, clamp(this.eyeK).toFixed(2), this.blink.toFixed(2), this.gx.toFixed(2), this.gy.toFixed(2), f.pupil.toFixed(2), f.blush.toFixed(2), f.wet.toFixed(2), glow.toFixed(2), seed, this.mouthNow, mk.toFixed(2), this.talkNow.toFixed(2), this.gapeNow.toFixed(2), this.smear.toFixed(2), this.mouthAlpha.toFixed(2), this.drawn?.length ?? 0, this.peek.toFixed(2), f.swirl ? `${f.swirl.toFixed(2)}/${this.spin.toFixed(1)}` : ''].join();
     if (sig === this.sig) return; this.sig = sig; const c = this.ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.canvas.width, this.canvas.height); c.setTransform(3, 0, 0, 3, -FACE_BOX.x * 3, -FACE_BOX.y * 3);
@@ -215,21 +237,21 @@ export class Lumi {
     const under = this.costume; if (!turned && under !== 'blanket') wings(); if (under !== 'hat' || !T.hat) this.feelers(m);
     const dressed = (): void => { const cape = T.curtain, cp = R.curtain; if (cape && cp && this.drapeNow > 0.01 && under !== 'blanket') this.piece(cape, cp, m, this.drapeNow, 0.8, this.drape.x - (turned ? 16 : 0)); const t = under && T[under], p = under && R[under]; const a = clamp((this.fall.x + 330) / 60); if (under === 'hat' && T.shade && R.shade && !turned) this.piece(T.shade, R.shade, m, a * clamp(1 + this.fall.x / 120), 0, this.fall.x); if (t && p) this.piece(t, p, m, a, under === 'mask' ? 0.35 : 0.8, this.fall.x - (turned ? 16 : 0)); };
     if (turned) { this.piece(T.back, R.back, m); if (under !== 'blanket') wings(); if (under === 'hat' || this.drapeNow > 0.01) dressed(); return; }
-    if (this.handsK < 1) this.trunk(this.handsWas, m); this.trunk(this.handsNow, m, this.handsK);
+    this.trunk(this.handsNow, m);
     this.faceMesh.deform((x, y, q) => this.warp(FACE_BOX.x + x, FACE_BOX.y + y, q)); const d = 1 - this.light.lit;
-    g.mesh(this.faceTex, this.faceMesh, m, { alpha: this.showNow, tint: d > 0.75 ? [1.25, 1.1, 1.25] : (this.light.tint.map((v) => lerp(v, 1, 0.4) * 0.92) as RGB), glow: [this.hot.eyes * 0.12, 0, this.hot.eyes * 0.06] }); dressed(); if (this.handsK < 1) this.over(this.handsWas, m, 1 - this.handsK); this.over(this.handsNow, m, this.handsK);
+    g.mesh(this.faceTex, this.faceMesh, m, { alpha: this.showNow, tint: d > 0.75 ? [1.25, 1.1, 1.25] : (this.light.tint.map((v) => lerp(v, 1, 0.4) * 0.92) as RGB), glow: [this.hot.eyes * 0.12, 0, this.hot.eyes * 0.06] }); dressed(); this.over(this.handsNow, m);
   }
   /** The gesture as it can be shown now: not upside down, not before its pictures are there, and raised arms do not fit under a cape. */
   private act(h: Hands): { h: Gesture; p: GesturePieces; t: GestureTex } | null { if (!isGesture(h) || this.hang) return null; const p = this.rig.gestures?.[h], t = this.gestures[h]; return p && t && !(p.over && (this.costume === 'blanket' || this.curtain)) ? { h, p, t } : null; }
-  private trunk(h: Hands, m: Mat, alpha = 1): void {
-    const G = this.act(h); if (!G) { this.piece(...this.torso(h), m, alpha); return; } this.piece(G.t.low, G.p.low, m, alpha, 1, 0, 99, G.h); this.piece(this.tex.arms, this.rig.arms, m, alpha, 1, 0, CUT_ROW); /* the upper picture hides the seam and the light on it */
+  private trunk(h: Hands, m: Mat): void {
+    const G = this.act(h); if (!G) { this.piece(...this.torso(h), m); return; } this.piece(G.t.low, G.p.low, m, 1, 1, 0, 99, G.h); this.piece(this.tex.arms, this.rig.arms, m, 1, 1, 0, CUT_ROW); /* the upper picture hides the seam and the light on it */
   }
-  private over(h: Hands, m: Mat, alpha: number): void {
-    const G = this.act(h); if (!G || alpha <= 0) return; const part = (t?: Tex, p?: Piece): void => { if (t && p) this.piece(t, p, m, alpha, OVER_HERSELF.has(G.h) ? 0.25 : 0.8, 0, 99, G.h, true, true); }; part(G.t.over, G.p.over);
-    const q = this.held, i = G.p.item; if (!i || !q) return; const o = { x: i[0], y: i[1] }; live(G.h, this.since, this.talkNow, i[0], i[1], o); const ex = o.x - i[0], ey = o.y - i[1]; this.warp(i[0], i[1], o); const l = this.look(0, 0.6); l.alpha *= alpha; l.vivid = 0; for (const r of l.rims) r.hard = true;
+  private over(h: Hands, m: Mat): void {
+    const G = this.act(h); if (!G) return; const part = (t?: Tex, p?: Piece): void => { if (t && p) this.piece(t, p, m, 1, OVER_HERSELF.has(G.h) ? 0.25 : 0.8, 0, 99, G.h, true, true); }; part(G.t.over, G.p.over);
+    const q = this.held, i = G.p.item; if (!i || !q) return; const o = { x: i[0], y: i[1] }; live(G.h, this.since, this.talkNow, i[0], i[1], o); const ex = o.x - i[0], ey = o.y - i[1]; this.warp(i[0], i[1], o); const l = this.look(0, 0.6); l.vivid = 0; for (const r of l.rims) r.hard = true;
     if (q.cord) this.dangle(q, q.cord, m, o.x + ex, o.y + ey + this.rise.x, l);
     else this.g.sprite(q.tex, mul(m, place(o.x + ex, o.y + ey + this.rise.x, i[2] + (q.r ?? 0), q.w / q.tex.w, q.h / q.tex.h, q.ax * q.tex.w, q.ay * q.tex.h)), l);
-    if (G.t.grip && G.p.grip) this.piece(G.t.grip, G.p.grip, m, alpha, 0, 0, 99, G.h, true, true); // her thumb lies on it, without a second light on its edge
+    if (G.t.grip && G.p.grip) this.piece(G.t.grip, G.p.grip, m, 1, 0, 0, 99, G.h, true, true); // her thumb lies on it, without a second light on its edge
   }
   /** It leans against the back of her wrist. It has just been taken, so it still swings, and never quite stops. */
   private dangle(thing: Held, cord: Tex, m: Mat, x: number, y: number, look: Draw): void {
@@ -250,10 +272,10 @@ export class Lumi {
   private piece(t: Tex, p: Piece, m: Mat, alpha = 1, rim = 1, dy = 0, rows = 99, g?: Gesture, arm = false, whole = false): void { const B = this.bodyMesh, last = (rows * B.h) / B.rows; this.bodyMesh.deform((x, y, q) => { const X = p.x + x * (p.w / B.w), Y = p.y + Math.min(y, last) * (p.h / B.h); this.warp(X, Y, q); q.y += dy; if (g) { if (arm) live(g, this.since, this.talkNow, X, Y, q); q.y += this.rise.x * (whole ? 1 : smooth(575, 690, Y)); } }); const l = this.look(0, rim); l.alpha *= alpha; if (rim !== 1 && !g) l.vivid = 0; /* clothes and presents keep their colours */ if (whole) for (const r of l.rims) r.hard = true; this.g.mesh(t, this.bodyMesh, m, l); }
   /** Her folded arms lie on the table: the scene draws this after the table. They slip off when she ducks. */
   onTable(cam: Mat): void {
-    if (this.showNow < 0.01 || this.hang || this.body === 'turn') return; const gone = 1 - smooth(50, 110, Math.abs(this.by.x)), on = (h: Hands): [Tex, Piece, Gesture | undefined] | null => { const G = this.act(h); if (G) return G.p.front && G.t.front ? [G.t.front, G.p.front, G.h] : null; return (h === 'arms' || isGesture(h)) && this.rig.front && this.tex.front ? [this.tex.front, this.rig.front, undefined] : null; }; const now = on(this.handsNow), was = this.handsK < 1 ? on(this.handsWas) : null, a = (now ? (was ? 1 : this.handsK) : was ? 1 - this.handsK : 0) * gone; if (a <= 0.01) return; const m = this.matrix(cam);
-    if (was) this.piece(was[0], was[1], m, (now ? 1 : 1 - this.handsK) * gone, 0, 0, 99, was[2], true); if (now) this.piece(now[0], now[1], m, this.handsK * gone, 0, 0, 99, now[2], true);
-    if (this.handSmile > 0) { const f = (this.handsNow === 'arms' ? this.handsK : this.handsWas === 'arms' ? 1 - this.handsK : 0) * gone; /* on the hand that lies folded */ const o = { x: 0, y: 0 }; this.warp(418, 674, o); this.g.sprite((this.smileArms ??= this.g.tex(smiling(false))), mul(m, place(o.x, o.y, 0, 0.5, 0.5, 70, 55)), { ...this.look(0, 0), alpha: this.showNow * f * this.handSmile, rims: [] }); }
-    const cape = this.costume === 'blanket' ? { p: this.rig.blanket2, t: this.tex.blanket2, a: clamp((this.fall.x + 330) / 60), y: this.fall.x } : { p: this.rig.curtain2, t: this.tex.curtain2, a: this.drapeNow, y: this.drape.x }; if (cape.p && cape.t && cape.a > 0.01) this.piece(cape.t, cape.p, m, a * cape.a, 0, cape.y);
+    if (this.showNow < 0.01 || this.hang || this.body === 'turn') return; const gone = 1 - smooth(50, 110, Math.abs(this.by.x)), on = (h: Hands): [Tex, Piece, Gesture | undefined] | null => { const G = this.act(h); if (G) return G.p.front && G.t.front ? [G.t.front, G.p.front, G.h] : null; return (h === 'arms' || isGesture(h)) && this.rig.front && this.tex.front ? [this.tex.front, this.rig.front, undefined] : null; }; const now = on(this.handsNow); if (!now || gone <= 0.01) return; const m = this.matrix(cam);
+    this.piece(now[0], now[1], m, gone, 0, 0, 99, now[2], true);
+    if (this.handSmile > 0) { const f = this.handsNow === 'arms' ? gone : 0; /* on the hand that lies folded */ const o = { x: 0, y: 0 }; this.warp(418, 674, o); this.g.sprite((this.smileArms ??= this.g.tex(smiling(false))), mul(m, place(o.x, o.y, 0, 0.5, 0.5, 70, 55)), { ...this.look(0, 0), alpha: this.showNow * f * this.handSmile, rims: [] }); }
+    const cape = this.costume === 'blanket' ? { p: this.rig.blanket2, t: this.tex.blanket2, a: clamp((this.fall.x + 330) / 60), y: this.fall.x } : { p: this.rig.curtain2, t: this.tex.curtain2, a: this.drapeNow, y: this.drape.x }; if (cape.p && cape.t && cape.a > 0.01) this.piece(cape.t, cape.p, m, gone * cape.a, 0, cape.y);
   }
   /**
    * Both arms lie on the table, her hands close around the lower end of a fan. The scene draws them twice, after the table:
@@ -261,17 +283,15 @@ export class Lumi {
    * If one hand has something else to do, the other one moves to the middle of the fan. One big card is held at its corners.
    */
   armsAtCards(cam: Mat, behind: boolean): void {
-    if (this.showNow < 0.01 || this.hang || this.body === 'turn') return;
-    const shown = this.handsNow === 'cards' ? this.handsK : this.handsWas === 'cards' ? 1 - this.handsK : 0;
+    if (this.handsNow !== 'cards' || this.showNow < 0.01 || this.hang || this.body === 'turn') return;
     const ducked = smooth(50, 110, Math.abs(this.by.x));
     (behind ? (['cardsL', 'cardsR'] as const) : (['nearL', 'nearR'] as const)).forEach((name, side) => {
       const piece = this.rig[name];
       const tex = this.tex[name];
-      const alpha = shown * (1 - ducked) * (1 - this.away[side]);
-      if (!piece || !tex || alpha < 0.01) return;
+      if (!piece || !tex || ducked > 0.99 || this.away[side] > AWAY) return;
       const outwards = side ? 1 : -1;
       const aside = outwards * (FROM_THE_CORNERS * this.apartNow - TO_THE_MIDDLE * this.away[1 - side]);
-      this.piece(tex, piece, mul(this.matrix(cam), place(aside, 0)), alpha, 0);
+      this.piece(tex, piece, mul(this.matrix(cam), place(aside, 0)), 1 - ducked, 0);
     });
   }
   /** Hands and cuffs, over the cards. dx and dy move them with the fan (master units). */

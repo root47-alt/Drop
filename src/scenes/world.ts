@@ -118,7 +118,7 @@ export class World {
   /** 1 = the moon fills the whole window, and she sits in front of it. */ full = 0; private fullNow = 0; /** 1 = every window of the street is lit. */ city = 0; private cityNow = 0; private cityFor = 0; private town: { houses: Tex; lit: (Tex | (() => HTMLCanvasElement))[] } | null = null;
   /** The curtains, when there is wind. */ private drapes: Drapes; private beside = 0; private free = 0; private get moonAt(): { x: number; y: number } { const b = smooth(0, 1, this.beside), f = smooth(0, 1, this.free); return { x: lerp(lerp(MOON.x, BESIDE.x, b), FREE.x, f), y: lerp(lerp(MOON.y, BESIDE.y, b), FREE.y, f) }; }
   /** What lies about: her things in your room (she moves in, one spoon at a time), and what the story puts on the table. */ readonly props: Things; get things(): Things['set'] { return this.props.set; } get beanOn(): number { return this.props.beanOn; } set beanOn(v: number) { this.props.beanOn = v; } set candleNo(n: 8 | 9) { this.props.no = n; }
-  /** What she writes on things. */ readonly slates: Slates; /** Her arms, when they lie on the table and do something there. */ readonly arms: Arms; /** The hand that wipes the smile off (night 6). */ readonly off: Offhand; /** How much her hand holds itself as if it wrote. */ private penNow = 0;
+  /** What she writes on things. */ readonly slates: Slates; /** Her arms, when they lie on the table and do something there. */ readonly arms: Arms; /** The hand that wipes the smile off (night 6). */ readonly off: Offhand; /** Her finger writes on something, it does not point. */ private writes = false;
 
   constructor(readonly g: Gfx, readonly art: CardArt, readonly tex: WorldTex, lumi: Lumi) { this.slates = new Slates(g); this.props = new Things(g, art); this.arms = new Arms(g, lumi); this.off = new Offhand(g, lumi); this.drapes = new Drapes(g, tex.night); this.lumi = lumi; this.shadeTex = g.tex(lampShade(), true); this.cable = g.tex(cable(), true); this.table = g.tex(tableTop(!tex.grain), true); }
 
@@ -249,7 +249,7 @@ export class World {
     L.armsUp = this.desk.to > 0 || this.props.inMiddle || this.back.to > 0; L.apart = [...this.cards.values()].some((c) => c.zone === 'held') ? 1 : 0; const eye = this.arms.eye, pen = this.slates.nib; L.follows = pen && this.desk.to > 0 ? Arms.follow(pen.x) : 0; L.glance = this.outside ? null : eye !== null ? { x: eye, y: 1.3 } : pen && !pen.up ? { x: clamp((pen.x - W / 2) / 560, -1, 1), y: 1.3 } : null; L.update(dt); this.slates.update(dt, this.view(1.12), mul(this.room, place(GLASS.x, GLASS.y))); this.arms.update(dt, (a, b, side) => this.rubbed(a, b, side), () => this.slates.rubbed()); const nib = this.slates.nib, tip = this.finger ?? (nib && !this.outside ? { x: nib.x, y: nib.y, to: W } : null); for (const c of this.cards.values()) c.step(dt);
     const o = L.at([1, 0, 0, 1, 0, 0], 566, 660); this.drift.x = damp(this.drift.x, clamp((o[0] - 566) * SIZE, -60, 60), 0.06, dt); this.drift.y = damp(this.drift.y, clamp((o[1] - 660) * SIZE, -30, 60), 0.06, dt);
     if (tip && this.fingerNow.a < 0.04) { const k = (this.reach = nib || this.lumi.handSmile > 0 || ((tip as { to?: number }).to ?? tip.x) > W / 2 + 1 ? 1 : 0); [this.fingerNow.x, this.fingerNow.y] = this.from(k); }
-    const fx = this.fingerNow.x; if (tip) { const m = nib ? 0.035 : 0.07; this.fingerNow.x = damp(fx, tip.x, m, dt); this.fingerNow.y = damp(this.fingerNow.y, tip.y, m, dt); } this.fingerNow.vx = damp(this.fingerNow.vx, dt > 0 ? (this.fingerNow.x - fx) / dt : 0, 0.05, dt); this.fingerNow.a = damp(this.fingerNow.a, tip ? 1 : 0, 0.07, dt); this.penNow = damp(this.penNow, L.armsUp && !this.finger ? 1 : 0, 0.05, dt);
+    const fx = this.fingerNow.x; if (tip) { const m = nib ? 0.035 : 0.07; this.fingerNow.x = damp(fx, tip.x, m, dt); this.fingerNow.y = damp(this.fingerNow.y, tip.y, m, dt); } this.fingerNow.vx = damp(this.fingerNow.vx, dt > 0 ? (this.fingerNow.x - fx) / dt : 0, 0.05, dt); this.fingerNow.a = damp(this.fingerNow.a, tip ? 1 : 0, 0.07, dt); if (tip) this.writes = L.armsUp && !this.finger;
     if (this.off.update(dt)) L.pose({ mouth: 'none' }); L.away[0] = Math.max(this.reach === 0 ? this.fingerNow.a : 0, this.off.a, clamp(this.palm.x * 3)) /* the hand that pats your head is one of the two that hold her cards */; this.gripped = this.holdsOnTo ?? this.gripped; this.gripNow = damp(this.gripNow, this.holdsOnTo ? 1 : 0, 0.07, dt); L.away[1] = Math.max(clamp(this.gripNow * 4), this.reach === 1 ? this.fingerNow.a : 0);
     for (const b of this.bits) { b.life -= dt; b.vy += b.g * dt; b.vx *= 1 - dt * 1.4; b.x += b.vx * dt + (b.sway ? Math.sin(this.t * 2 + b.y * 0.02) * b.sway * dt : 0); b.y += b.vy * dt; b.r += b.vr * dt; } this.bits = this.bits.filter((b) => b.life > 0);
   }
@@ -404,7 +404,7 @@ export class World {
   /** Her hand stays on something that belongs to the page. */
   private holdOn(): void {
     if (!this.gripped) return;
-    const isThere = this.gripNow > 0.02 && !this.outside && !this.asleep;
+    const isThere = this.gripNow > 0.015 && !this.outside && !this.asleep;
     const light = this.sleeved;
     const { at, show } = this.gripped;
     show(isThere ? this.arms.drawHolding(this.lumiCam, at, this.gripNow, light) : null, Math.max(...light));
@@ -414,9 +414,8 @@ export class World {
   private pointer(): void {
     const { x, y, a } = this.fingerNow;
     if (a < 0.02) return;
-    const alpha = clamp(a * 1.5);
-    if (this.penNow > 0.5) this.arms.drawWriting(this.lumiCam, [x, y], this.sleeved, alpha);
-    else this.hand(alpha);
+    if (!this.writes) this.hand(clamp(a * 1.5));
+    else if (a > 0.5) this.arms.drawWriting(this.lumiCam, [x, y], this.sleeved);
   }
   /** Only the hand: it lets go of the fan, comes over and hangs in the air, leaning a little toward her. */
   private hand(alpha: number): void {

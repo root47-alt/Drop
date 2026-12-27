@@ -24,8 +24,6 @@ interface Bend {
 const START = 0.16;
 const END = 1.25;
 const OVER = 1.5;
-/** An arm comes and goes so fast that nobody sees through it. */
-const FADE = 0.06;
 
 const ONE_ARM: readonly Sweep[] = [{ side: 1, from: 640, to: 1660, now: 640 }];
 const BOTH_ARMS: readonly Sweep[] = [
@@ -73,7 +71,6 @@ type Rub = (from: number, to: number, side: number) => void;
 export class Arms {
   private time = -1;
   private sweeps: Sweep[] = [];
-  private alpha = 0;
   private readonly arm: ReachingArm | null;
 
   constructor(
@@ -99,7 +96,6 @@ export class Arms {
 
   stop(): void {
     this.time = -1;
-    this.alpha = 0;
   }
 
   /** Where she looks while she wipes: -1 left to 1 right. With two hands she follows the right one. */
@@ -110,8 +106,6 @@ export class Arms {
 
   /** `rub` hears where a hand has been since the last picture, `done` when it is over. */
   update(dt: number, rub: Rub, done: () => void): void {
-    const isThere = this.busy && this.time < END;
-    this.alpha = clamp(this.alpha + (isThere ? dt : -dt) / FADE);
     if (!this.busy) return;
     this.time += dt;
     for (const sweep of this.sweeps) {
@@ -125,20 +119,24 @@ export class Arms {
     }
   }
 
+  private get isThere(): boolean {
+    return this.busy && this.time < END;
+  }
+
   private get progress(): number {
     return smooth(START, END, this.busy ? this.time : OVER);
   }
 
   /** `cam` is the camera for her, `table` the one for the table. */
   drawWiping(cam: Mat, table: Mat, tint: RGB): void {
-    if (this.alpha < 0.02) return;
+    if (!this.isThere) return;
     const depth = SWEEP.near + SWEEP.farther * Math.sin(Math.PI * this.progress ** 1.5);
     for (const { now, side } of this.sweeps) {
       const { unit, spot } = this.body(cam, side);
       const hand = apply(table, ...lie(now, depth));
       const [middle] = spot(0, 0);
       const elbow = between(WIPING_ELBOW, (side * (hand[0] - middle)) / unit);
-      this.reach(cam, side, 'flat', hand, spot(...elbow), unit * NEARER, tint, this.alpha);
+      this.reach(cam, side, 'flat', hand, spot(...elbow), unit * NEARER, tint);
     }
   }
 
@@ -150,11 +148,11 @@ export class Arms {
   }
 
   /** The tip of her finger is at `tip`. Her elbow stays out at the side, so that one sees the words and the whole arm. */
-  drawWriting(cam: Mat, tip: P2, tint: RGB, alpha: number): void {
+  drawWriting(cam: Mat, tip: P2, tint: RGB): void {
     const { unit, spot } = this.body(cam, 1);
     const [middle] = spot(0, 0);
     const elbow = between(WRITING_ELBOW, (tip[0] - middle) / unit);
-    this.reach(cam, 1, 'write', tip, spot(...elbow), unit, tint, alpha);
+    this.reach(cam, 1, 'write', tip, spot(...elbow), unit, tint);
   }
 
   // ------------------------------------------------------------------ holding on to something
@@ -169,7 +167,7 @@ export class Arms {
     const at: P2 = [lerp(startX, thing[0], on), lerp(startY, thing[1], on)];
     const elbow = spot(lerp(300, HOLDING_ELBOW.x, on), HOLDING_ELBOW.y);
     const size = { hand: unit * NEARER, elbow: unit * NEARER, shoulder: unit };
-    const look = { tint, alpha: clamp(on * 4), onlySleeve: true };
+    const look = { tint, onlySleeve: true };
     return this.arm?.draw({ hand: 'flat', side: 1, at, elbow, shoulder, size, ...look }) ?? null;
   }
 
@@ -191,25 +189,15 @@ export class Arms {
       shoulder,
       size: { hand: unit * lerp(1, size, up), elbow: unit * lerp(1, size, 0.32 * up), shoulder: unit },
       tint,
-      alpha: clamp(up * 12),
     });
   }
 
   // ------------------------------------------------------------------ for all of them
 
-  private reach(
-    cam: Mat,
-    side: Side,
-    hand: HandShape,
-    at: P2,
-    elbow: P2,
-    size: number,
-    tint: RGB,
-    alpha: number,
-  ): void {
+  private reach(cam: Mat, side: Side, hand: HandShape, at: P2, elbow: P2, size: number, tint: RGB): void {
     const { unit, shoulder } = this.body(cam, side);
     const sizes = { hand: size, elbow: size, shoulder: unit };
-    this.arm?.draw({ hand, side, at, elbow, shoulder, size: sizes, tint, alpha, shadow: SHADOW });
+    this.arm?.draw({ hand, side, at, elbow, shoulder, size: sizes, tint, shadow: SHADOW });
   }
 
   /** How large she is on the stage, and where something of her is. `x` counts from her middle to that side. */
