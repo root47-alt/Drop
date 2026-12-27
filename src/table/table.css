@@ -390,18 +390,17 @@
 .tb-switch.sel {
   filter: drop-shadow(0 0 3px #ff3d8b) drop-shadow(0 0 3px #ff3d8b) drop-shadow(0 0 12px #ff3d8b);
 }
-.tb-switch.guarded::after {
-  content: '';
+.tb-herhand {
   position: absolute;
-  left: -150px;
-  top: -291px;
-  width: 300px;
-  height: 616px;
-  background: url('/art/cards/palm.webp') center / contain no-repeat;
-  transform: rotate(-52deg);
-  transform-origin: 50% 356px;
+  left: 0;
+  top: 0;
   pointer-events: none;
-  filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.45));
+  filter: brightness(var(--light, 1)) drop-shadow(0 10px 7px rgba(0, 0, 0, 0.45));
+}
+.tb-herhand img {
+  display: block;
+  max-width: none;
+  transform-origin: 0 0;
 }
 /* What stopping brings now, and the next goal. Or: how many pairs are missing. */
 .tb-prize {

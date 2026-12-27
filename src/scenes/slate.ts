@@ -123,7 +123,7 @@ const BILL = { w: 520, h: 484, x: 40, wide: 440, size: 43, gap: 5, yours: 48 } a
 /** Where the first row stands on it, and how much of the paper can be written on: the roll itself lies across the top of the strip. */
 const ROOF = { bill: { y: 52, high: 392 }, roll: { y: 96, high: 344 } } as const;
 const KIND: Record<Spot, Kind> = {
-  table: { size: (l) => [Math.max(l.w, 470) + 230, Math.max(l.h, 150) + 84], room: (seed) => ({ wide: 860, high: 262, sizes: [190, 150, 124, 108, 94, 82, 72, 64, 58], gap: 0.98, seed }), paint: film, pen: plough, at: [1010, 172, -0.012] },
+  table: { size: (l) => [Math.max(l.w, 470) + 230, Math.max(l.h, 150) + 84], room: (seed) => ({ wide: 770, high: 262, sizes: [190, 150, 124, 108, 94, 82, 72, 64, 58], gap: 0.98, seed }), paint: film, pen: plough, at: [936, 172, -0.012] },
   book: { size: () => [1200, 396], room: (seed) => ({ wide: 1040, high: 84, sizes: spaceless(getLang()) ? [62, 57, 52, 47, 43] /* a Chinese sign fills its whole square: any bigger, and two rows touch */ : [78, 72, 66, 60, 54, 48, 43], gap: 1.05, left: true, seed, shake: 0.6 }), paint: (c, w, h) => book(c, w, h, RULE), pen: (...a) => ink(...a, '#2a1240', 1.24), at: [960, 206, 0.012], from: [112, 72] },
   square: { size: () => [700, 470], room: (seed) => ({ wide: 570, high: 350, sizes: [96, 84, 74, 66, 58, 50], gap: 1.04, left: true, seed, shake: 0.8 }), paint: square, pen: (...a) => ink(...a, '#2a1240'), at: [960, 190, -0.05] },
   glass: { size: () => [PANES.w * 1.5, PANES.h * 1.5], room: pane([92, 84, 78, 72, 66, 60, 54]), paint: () => {}, pen: dab, at: [0, 0, 0] },

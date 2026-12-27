@@ -1,14 +1,18 @@
 /** Volts, amps, and the switch that sends them to her head. */
-import { clear, h } from '../../engine/dom.ts';
+import { clear, h, show } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { plural } from '../../engine/i18n.ts';
 import type { Magic, Meter } from '../../rules/model.ts';
 import type { Prospect } from '../../rules/odds.ts';
 import type { TrickId } from '../../rules/tricks.ts';
+import type { Grip } from '../../scenes/world.ts';
 import { TABLE } from '../../content/table.ts';
 import { amount } from '../numbers.ts';
 import { MARKS } from './headgauge.ts';
 import { trickUrl } from '../trickart.ts';
+
+/** The scene lies under a film of grain and shadow, the page does not: things that belong to both need to be this much darker here. */
+const BESIDE_THE_SCENE = 0.88;
 
 export class ChargeMeter {
   readonly el: HTMLElement;
@@ -22,6 +26,9 @@ export class ChargeMeter {
   /** Below the words on the switch: what it brings now and what it could bring, or how many pairs are missing. */
   private readonly prize = h('div.tb-prize');
   private shown: Meter = { volts: 0, amps: 1 };
+  private readonly picture = h('img', { src: 'art/lumi/reach_flat.webp', alt: '' });
+  /** Lies over everything here, in places of the whole stage. */
+  readonly herHand = h('div.tb-herhand.off', null, this.picture);
 
   constructor(private readonly g: Game) {
     this.lever = h(
@@ -122,10 +129,16 @@ export class ChargeMeter {
     });
   }
 
-  /** Her hand lies on the switch, or not. */
-  guard(on: boolean): void {
-    this.lever.classList.toggle('guarded', on);
-  }
+  /** She may hold the switch (house rule `handOnSwitch`): the scene draws her arm, and this is where her hand goes. */
+  readonly grip: Grip = {
+    at: [1592, 902],
+    show: (matrix, light) => {
+      show(this.herHand, !!matrix);
+      if (!matrix) return;
+      this.herHand.style.setProperty('--light', (light * BESIDE_THE_SCENE).toFixed(2));
+      this.picture.style.transform = `matrix(${matrix.map((v) => v.toFixed(4)).join()})`;
+    },
+  };
 
   /** Tricks that wait for their moment. */
   showTricks({ safe, umbrella, nextPairCounts, sweet, sweetCards }: Magic): void {

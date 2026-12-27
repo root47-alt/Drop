@@ -14,11 +14,30 @@ export async function texture(g: Gfx, path: string): Promise<Tex> { return g.tex
 /** The painted mouths: her face, the kiss on a bulb and the little mouth sign all come from this sheet. */
 let sheet: Promise<void> | null = null; export const loadLips = (): Promise<void> => (sheet ??= Promise.all([bitmap('lumi/lips.webp'), bitmap('lumi/blush.webp')]).then(([a, b]) => { lipstick.sheet = a; scribble.sheet = b; }));
 
+/** Her drawing in parts. Her gestures come later, see `loadGestures`. */
 export async function loadRig(g: Gfx): Promise<{ rig: RigFile; tex: RigTex }> {
-  const rig = (await (await fetch(base + 'lumi/rig.json')).json()) as RigFile; const get = (p: Piece) => texture(g, 'lumi/' + p.file);
-  await loadLips(); const opt = (p?: Piece) => (p ? get(p) : undefined); const [body, arms, front, fan, back, handL, handR, cardsL, cardsR, nearL, nearR, ant, wing, mask, hat, shade, blanket, curtain, blanket2, curtain2] = await Promise.all([get(rig.body), get(rig.arms), opt(rig.front), opt(rig.fan), get(rig.back), get(rig.handL), get(rig.handR), opt(rig.cardsL), opt(rig.cardsR), opt(rig.nearL), opt(rig.nearR), get(rig.ant), Promise.all(rig.wing.map(get)), opt(rig.mask), opt(rig.hat), opt(rig.shade), opt(rig.blanket), opt(rig.curtain), opt(rig.blanket2), opt(rig.curtain2)]);
-  return { rig, tex: { body, arms, front, fan, back, handL, handR, cardsL, cardsR, nearL, nearR, ant, wing, mask, hat, shade, blanket, curtain, blanket2, curtain2 } };
+  const response = await fetch(base + 'lumi/rig.json');
+  const rig = (await response.json()) as RigFile;
+  const { gestures, wing, reach, ...parts } = rig;
+  const [single, wings, arm] = await Promise.all([
+    loadAll(g, parts),
+    Promise.all(wing.map(({ file }) => texture(g, 'lumi/' + file))),
+    reach && loadAll(g, reach),
+    loadLips(),
+  ]);
+  return { rig, tex: { ...single, wing: wings, reach: arm } };
 }
+
+/** The pictures of these parts, under the same names. */
+async function loadAll<Name extends string>(
+  g: Gfx,
+  parts: Partial<Record<Name, { file: string }>>,
+): Promise<Record<Name, Tex>> {
+  const names = Object.keys(parts) as Name[];
+  const pictures = await Promise.all(names.map((name) => texture(g, 'lumi/' + parts[name]!.file)));
+  return Object.fromEntries(names.map((name, i) => [name, pictures[i]])) as Record<Name, Tex>;
+}
+
 /** Her gestures come one after the other once the game runs: nobody waits for them, and until one is there she folds her arms. The one that a scene asks for goes first. */
 export async function loadGestures(g: Gfx, L: Lumi, only: readonly Gesture[] = GESTURES): Promise<void> {
   const left = new Set(only.filter((n) => L.rig.gestures?.[n] && !L.gestures[n]));

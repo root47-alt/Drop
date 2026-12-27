@@ -42,8 +42,7 @@ export class Signs {
     const { mood, hud, g } = this.table;
     mood.silence(silentPart(tonight));
     const holdsTheSwitch = isTonight('handOnSwitch') && table.pairs < pairsBeforeTheSwitch(run);
-    hud.meter.guard(holdsTheSwitch);
-    g.world.guard = holdsTheSwitch ? 1 : 0;
+    g.world.holdsOnTo = holdsTheSwitch ? hud.meter.grip : null;
     this.habits = [];
     if (isTonight('openBook')) this.habits.push({ every: 1.1, act: () => mood.fidget() });
     if (isTonight('earsShut')) this.habits.push({ every: 1.5, act: () => this.hum() });

@@ -4,8 +4,8 @@ import { bitmap, loadLips } from '../art/load.ts';
 import type { Lumi } from '../art/lumi.ts';
 import { clamp, lerp, smooth } from '../engine/ease.ts';
 import { apply, mul, place, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
-import type { Arms } from './arms.ts';
 import { canvas, lie } from './slate.ts';
+import { Sleeve } from './sleeve.ts';
 
 /**
  * Night 6: the smile comes off. Her right hand lets go of the cards and wipes her eyes, as one does after a good laugh, and then the rest of her face. You see the inner side of it.
@@ -20,8 +20,8 @@ const REST = [512, 66] as const;
 interface Pose { x: number; y: number; r: number; k: number; /** Lying on the table it is lower than wide, like everything there. */ s: number; /** 1 = the back is up and the fingers point to you, -1 = the inner side, fingers up, 0 = you look at the edge. */ c: number }
 
 export class Offhand {
-  private t = -1; private turned = -1; private left = -1; private took = false; private back_: Tex | null = null; private inner: Tex | null = null; private asked = false;
-  constructor(private g: Gfx, private lumi: Lumi, private arms: Arms) {}
+  private t = -1; private turned = -1; private left = -1; private took = false; private back_: Tex | null = null; private inner: Tex | null = null; private asked = false; private readonly sleeve: Sleeve;
+  constructor(private g: Gfx, private lumi: Lumi) { this.sleeve = new Sleeve(g, lumi); }
   get busy(): boolean { return this.t >= 0; }
   /** 0 to 1: how much of that hand is away from the cards. */ get a(): number { return this.t < 0 ? 0 : this.left >= 0 ? 1 - smooth(0.12, AT.home, this.left) : smooth(0, 0.16, this.t); }
   wipe(): void { this.make(); this.t = 0; this.turned = this.left = -1; this.took = false; }
@@ -48,7 +48,7 @@ export class Offhand {
     const a = this.a; if (a < 0.02) return; const p = this.where(cam, table); if (p.c >= 0 !== onTable) return; const f = this.turned < 0 ? 1 : lerp(1, -1, smooth(0, AT.turned, this.turned)), hop = this.turned < 0 ? 0 : 34 * Math.sin(Math.PI * clamp(this.turned / AT.turned)), c = Math.abs(p.c) < 0.05 ? 0.05 : p.c, wide = Math.abs(f) < 0.06 ? 0.06 : f, y = p.y - hop, d = (HAND.y - OPEN_HAND.sleeve[1]) * p.k * c, t = p.c < 0 !== f < 0 ? this.inner : this.back_;
     if (!t) return; const at = (dx: number, dy: number): Mat => mul(place(p.x + dx, y + dy, 0, 1, p.s), place(0, 0, p.r, p.k * wide, p.k * c, HAND.x, HAND.y)), rims = this.lumi.light.rims.map((q) => ({ ...q, k: q.k * 0.7 }));
     if (onTable) this.g.sprite(t, at(9, 13 + hop * 0.7), { alpha: a * 0.34, tint: [0, 0, 0] }); this.g.sprite(t, at(0, 0), { alpha: a, tint: tint.map((v) => v * (p.c < 0 ? 0.97 : 0.92)) as RGB, rims });
-    const up = Math.sign(c); this.arms.sleeve.draw(cam, -1, { x: p.x + Math.sin(p.r) * d, y: y - Math.cos(p.r) * d * p.s, width: OPEN_HAND.sleeveWidth * p.k, back: [Math.sin(p.r) * up, -Math.cos(p.r) * up] }, a, tint);
+    const up = Math.sign(c); this.sleeve.draw(cam, -1, { x: p.x + Math.sin(p.r) * d, y: y - Math.cos(p.r) * d * p.s, width: OPEN_HAND.sleeveWidth * p.k, back: [Math.sin(p.r) * up, -Math.cos(p.r) * up] }, a, tint);
   }
   private make(): void {
     if (this.asked) return; this.asked = true; void Promise.all([bitmap('cards/palm.webp'), bitmap('cards/inner.webp'), loadLips()]).then(([back, inner]) => { this.back_ = this.g.tex(smiling(back), true); this.inner = this.g.tex(inner, true); }).catch(() => {});

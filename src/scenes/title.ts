@@ -197,13 +197,50 @@ class Title {
     const [cx, cy] = onLogo(LOGO.bulb[0], 110), dx = (p ? p.x : 1380) - cx, dy = (p ? p.y : 420) - cy, l = Math.hypot(dx, dy) || 1, k = Math.min(1, l / 420); const x = Math.round((dx / l) * k * 9), y = Math.round((dy / l) * k * 5); if (x === this.seen[0] && y === this.seen[1]) return; this.seen = [x, y]; this.plate.style.setProperty('--ex', `${x}px`); this.plate.style.setProperty('--ey', `${y}px`);
   }
   private seen: [number, number] = [0, 0];
-  /** Nobody touches anything: she taps on the glass between you and her. Once. */
+  /** Nobody touches anything: she leans over and taps on the glass between you and her. Once. */
   private async knock(): Promise<void> {
-    const g = this.g, w = g.world, L = w.lumi; this.busy = true; L.pose({ eyes: 'wide', ant: 'up', wings: 'calm', body: 'lean' }); L.hands = 'none'; /* one of them is about to come up */ w.look(SEAT.x + 26, SEAT.y - 34, 1.62); g.snd.hum('curious'); await g.wait(620); const f = h('div.tm-hand', {}, h('img', { src: 'art/cards/inner.webp', alt: '' })), glass = h('div.tm-glass'); this.root.append(glass, f); await g.wait(260);
-    for (let i = 0; i < 2; i++) { f.animate([{ transform: 'rotate(-9deg) scale(.94)' }, { transform: 'translate(-6px,14px) rotate(-12deg)', offset: 0.45 }, { transform: 'rotate(-9deg) scale(.94)' }], { duration: 260, easing: 'ease-in-out' }); await g.wait(120); g.snd.sfx('tap', { vol: 1 }); w.shake(0.35); glass.append(h('i', { html: svg(360, 360, ripples(i)) })); await g.wait(240); }
-    const l = g.bag('title.idle', IDLE); if (l) this.say(l, 4); await g.wait(1500); f.classList.add('away'); await g.wait(1800); f.remove(); glass.remove(); w.look(SEAT.x, SEAT.y, SEAT.z); L.pose(REST); L.hands = 'arms'; this.busy = false;
+    const { g } = this;
+    const { lumi: L } = g.world;
+    this.busy = true;
+    L.pose({ eyes: 'wide', ant: 'up', wings: 'calm', body: 'lean' });
+    L.hands = 'none';
+    g.world.look(SEAT.x + 26, SEAT.y - 34, 1.62);
+    g.snd.hum('curious');
+    await g.wait(620);
+    const hand = this.root.appendChild(handOnTheGlass());
+    await g.wait(300);
+    for (const knock of [0, 1]) {
+      await this.tap(hand, knock);
+      await g.wait(240);
+    }
+    const line = g.bag('title.idle', IDLE);
+    if (line) this.say(line, 4);
+    await g.wait(1500);
+    hand.classList.add('away');
+    await g.wait(1800);
+    hand.remove();
+    g.world.look(SEAT.x, SEAT.y, SEAT.z);
+    L.pose(REST);
+    L.hands = 'arms';
+    this.busy = false;
+  }
+  /** Her fingertips touch the glass, and rings run over it. */
+  private async tap(hand: HTMLElement, knock: number): Promise<void> {
+    const { g } = this;
+    hand.animate([{}, { translate: '-6px 16px', rotate: '-3deg', offset: 0.45 }, {}], 260);
+    await g.wait(120);
+    g.snd.sfx('tap', { vol: 1 });
+    g.world.shake(0.35);
+    const rings = h('div.tm-glass', null, h('i', { html: svg(360, 360, ripples(knock)) }));
+    this.root.append(rings);
+    setTimeout(() => rings.remove(), 1000);
   }
 }
+/** It comes from below, in front of everything: hand, lace and sleeve. */
+const handOnTheGlass = (): HTMLElement => {
+  const part = (name: string): HTMLElement => h('img', { src: `art/lumi/reach_${name}.webp`, alt: '' });
+  return h('div.tm-hand', null, part('fore'), part('open'));
+};
 const flashOf = (): HTMLElement => { const e = h('div.tm-flash'); setTimeout(() => e.remove(), 420); return e; };
 
 // ---------------------------------------------------------------- drawings

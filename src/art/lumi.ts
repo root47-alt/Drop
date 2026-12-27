@@ -3,6 +3,7 @@ import { Mesh, apply, mul, place, type Draw, type Gfx, type Mat, type RGB, type 
 import type { Ant, Body, Eyes, MouthShape, Pose, Wings } from '../content/types.ts';
 import { shape } from './brush.ts';
 import { CORD, CORD_PICTURE } from './dangling.ts';
+import type { ReachFile, ReachTex } from './reach.ts';
 import { FACE_BOX, drawEyes, drawMouth, drawNose, lips, type EyeName, type FaceLook, type Strokes } from './face.ts';
 import { WingEyes } from './wingeyes.ts';
 import { CUT_ROW, isGesture, live, type Gesture, type GesturePieces, type GestureTex } from './gestures.ts';
@@ -10,8 +11,8 @@ import { CUT_ROW, isGesture, live, type Gesture, type GesturePieces, type Gestur
 /** Where every cut-out sits in the master drawing (1152 x 896). Written by art-src/cut.py. */
 export interface Piece { file: string; x: number; y: number; w: number; h: number; /** pivot, in master units */ px?: number; py?: number }
 /** `body` has empty hands for the real cards, `arms` lie folded on the table and `front` is the part of them in front of its edge, `fan` holds a few cards of her own. */
-export interface RigFile { body: Piece; arms: Piece; front?: Piece; fan?: Piece; back: Piece; handL: Piece; handR: Piece; /** Her arms on the table around a fan of cards: all of them behind it, forearms and hands once more before it. */ cardsL?: Piece; cardsR?: Piece; nearL?: Piece; nearR?: Piece; wing: Piece[]; ant: Piece; /** House rules that she wears. */ mask?: Piece; hat?: Piece; /** What the brim keeps dark. */ shade?: Piece; blanket?: Piece; /** Half a curtain, worn like a cape (night 2). */ curtain?: Piece; /** Where a cape falls over her folded arms. */ blanket2?: Piece; curtain2?: Piece; /** What her hands can do without cards. */ gestures?: Partial<Record<Gesture, GesturePieces>> }
-export interface RigTex { body: Tex; arms: Tex; front?: Tex; fan?: Tex; back: Tex; handL: Tex; handR: Tex; cardsL?: Tex; cardsR?: Tex; nearL?: Tex; nearR?: Tex; wing: Tex[]; ant: Tex; mask?: Tex; hat?: Tex; shade?: Tex; blanket?: Tex; curtain?: Tex; blanket2?: Tex; curtain2?: Tex }
+export interface RigFile { body: Piece; arms: Piece; front?: Piece; fan?: Piece; back: Piece; handL: Piece; handR: Piece; /** Her arms on the table around a fan of cards: all of them behind it, forearms and hands once more before it. */ cardsL?: Piece; cardsR?: Piece; /** The parts of the arm that writes, wipes, pats and reaches out. */ reach?: ReachFile; nearL?: Piece; nearR?: Piece; wing: Piece[]; ant: Piece; /** House rules that she wears. */ mask?: Piece; hat?: Piece; /** What the brim keeps dark. */ shade?: Piece; blanket?: Piece; /** Half a curtain, worn like a cape (night 2). */ curtain?: Piece; /** Where a cape falls over her folded arms. */ blanket2?: Piece; curtain2?: Piece; /** What her hands can do without cards. */ gestures?: Partial<Record<Gesture, GesturePieces>> }
+export interface RigTex { body: Tex; arms: Tex; front?: Tex; fan?: Tex; back: Tex; handL: Tex; handR: Tex; cardsL?: Tex; cardsR?: Tex; nearL?: Tex; nearR?: Tex; reach?: ReachTex; wing: Tex[]; ant: Tex; mask?: Tex; hat?: Tex; shade?: Tex; blanket?: Tex; curtain?: Tex; blanket2?: Tex; curtain2?: Tex }
 
 /** Middle of her face in master units: the anchor for scale and camera. */
 export const MID = { x: 566, y: 430 };
@@ -79,6 +80,7 @@ export class Lumi {
   /** Pictures of the gestures. They arrive after the start; until then her arms stay folded. */ readonly gestures: Partial<Record<Gesture, GestureTex>> = {}; private rise = new Spring(0, 0, 300, 0.46); private since = 0; held: Held | null = null;
   /** How far each hand has let go of the cards to point at one of yours, 0..1. */
   readonly away: [number, number] = [0, 0];
+  /** Whoever writes a long line moves along with it: so many units to the side. */ follows = 0; private followsNow = 0;
   /** 1: her hands do not close around a fan, but hold one big card at its lower corners. */ apart = 0; private apartNow = 0;
   /** Where her fingers pinch the fan, in units of the drawing: how far from the middle, how high, and how far the hands turn with the outer cards. */
   hold = { x: 56, y: 655, r: 0 }; private holdNow = { x: 56, y: 655, r: 0 };
@@ -128,7 +130,7 @@ export class Lumi {
 
   // ---------------------------------------------------------------- time
   update(dt: number): void {
-    this.t += dt; const t = this.t; this.apartNow = damp(this.apartNow, this.apart, 0.06, dt); if (this.rocking > 0) { this.rocking -= dt; this.br.to = BODY[this.body].r + (this.rocking > 0 ? 0.075 * Math.min(1, this.rocking) * (Math.sin(t * 11) > 0 ? 1 : -1) : 0); } for (const s of [this.bx, this.by, this.bs, this.br, this.hop, this.squash, this.pupil, this.aside.x, this.aside.y, this.aside.s]) s.step(dt);
+    this.t += dt; const t = this.t; this.apartNow = damp(this.apartNow, this.apart, 0.06, dt); this.followsNow = damp(this.followsNow, this.follows, 0.16, dt); if (this.rocking > 0) { this.rocking -= dt; this.br.to = BODY[this.body].r + (this.rocking > 0 ? 0.075 * Math.min(1, this.rocking) * (Math.sin(t * 11) > 0 ? 1 : -1) : 0); } for (const s of [this.bx, this.by, this.bs, this.br, this.hop, this.squash, this.pupil, this.aside.x, this.aside.y, this.aside.s]) s.step(dt);
     for (const k of ['x', 'y', 'r'] as const) this.holdNow[k] = damp(this.holdNow[k], this.hold[k], 0.09, dt);
     const own = this.glance, g = own ?? this.gaze ?? this.follow, bias = own ? null : this.gazeBias; const gx = bias ? bias[0] : g ? clamp(g.x, -1.5, 1.5) : Math.sin(t * 0.37) * 0.12, gy = bias ? bias[1] : g ? clamp(g.y, -2, 1.6) : 0.05;
     this.gx = damp(this.gx, gx, 0.045, dt); this.gy = damp(this.gy, gy, 0.045, dt);
@@ -177,7 +179,7 @@ export class Lumi {
     o.x = px; o.y = py;
   };
   /** Her own placement in the room: feet of the picture stay behind the table. */
-  matrix(cam: Mat): Mat { const s = this.bs.x * this.aside.s.x, q = this.squash.x * 0.02; return mul(cam, place(MID.x + this.bx.x + this.aside.x.x, 896 + this.by.x + this.aside.y.x + this.hop.x * 0.1, this.br.x, s * (1 + q), s * (1 - q), MID.x, 896)); }
+  matrix(cam: Mat): Mat { const s = this.bs.x * this.aside.s.x, q = this.squash.x * 0.02; return mul(cam, place(MID.x + this.bx.x + this.aside.x.x + this.followsNow, 896 + this.by.x + this.aside.y.x + this.hop.x * 0.1, this.br.x, s * (1 + q), s * (1 - q), MID.x, 896)); }
   /** Where a point of the drawing is on the stage right now. */
   at(cam: Mat, x: number, y: number): [number, number] { const o = { x, y }; this.warp(x, y, o); return apply(this.matrix(cam), o.x, o.y); }
 
