@@ -126,7 +126,9 @@ export class Voice {
     if (!text) return;
     const line = g.tr(text);
     const tongue = say ? 'say' : 'write';
-    this.bubble.show({ text: line, tongue, room: roomFor(tongue, this.pointing()), dizzy: mood.level }, () =>
+    const hands = g.world.lumi.hands === 'cards' ? undefined : pose?.hands;
+    const room = roomFor(tongue, { ...this.pointing(), hands });
+    this.bubble.show({ text: line, tongue, room, dizzy: mood.level }, () =>
       mood.relax(g.spot === 'table' ? this.pointing().cards.map(({ part }) => part) : []),
     );
     this.lastSpoke = g.dir.now;

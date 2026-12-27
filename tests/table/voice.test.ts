@@ -171,6 +171,12 @@ describe('where her words stand', () => {
     expect(roomFor('say', pointing).side).toBe('left');
   });
 
+  it('and not over the hand that she waves with', () => {
+    expect(roomFor('say', { ...nothing, hands: 'wave' }).side).toBe('left');
+    expect(roomFor('say', { ...nothing, hands: 'hold' }).side).toBe('right');
+    expect(roomFor('write', { ...nothing, hands: 'hold' }).side).toBe('right');
+  });
+
   it('and never in front of the tags on the two words', () => {
     expect(roomFor('say', { ...nothing, words: ['yours', 'yours'] })).toEqual({
       side: 'left',

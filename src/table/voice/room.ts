@@ -1,4 +1,5 @@
 /** Where a line finds room: beside her head, but never in front of something that you want to read right now. */
+import type { Pose } from '../../content/types.ts';
 import type { Part, Word } from '../../rules/model.ts';
 import type { Side } from './bubbleart.ts';
 
@@ -12,6 +13,8 @@ export interface Pointing {
   fan: number;
   /** The words that have a tag, as soon as you may say one. */
   words: readonly Word[];
+  /** What her hands do meanwhile, if they do not hold cards. */
+  hands?: Pose['hands'];
 }
 
 export interface Room {
@@ -22,12 +25,20 @@ export interface Room {
 
 const USUAL: Record<Tongue, Side> = { say: 'right', write: 'left' };
 const SIDE_OF_WORD: Record<Word, Side> = { mine: 'left', yours: 'right' };
+/** These gestures are made beside her head. With all others her hands stay in front of her, or both go up. */
+const SIDE_OF_HAND: { [Hands in NonNullable<Pose['hands']>]?: Side } = {
+  wave: 'right',
+  point: 'right',
+  pinky: 'right',
+  cheek: 'right',
+  hold: 'left',
+};
 
 /** She speaks on the right and writes on the left, unless there is more in the way than on the other side. */
 export function roomFor(tongue: Tongue, pointing: Pointing): Room {
   const busy = pointing.words.length
     ? pointing.words.map((word) => SIDE_OF_WORD[word])
-    : sidesOfCards(pointing);
+    : [...sidesOfCards(pointing), SIDE_OF_HAND[pointing.hands ?? 'arms']];
   const usual = USUAL[tongue];
   const other = usual === 'left' ? 'right' : 'left';
   const inTheWay = (side: Side): number => busy.filter((taken) => taken === side).length;
