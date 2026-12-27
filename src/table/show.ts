@@ -110,7 +110,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   },
 
   sticker({ hud, sounds }, { meter }) {
-    sounds.sticker();
+    sounds.stickerWorks();
     hud.meter.show(meter);
   },
 

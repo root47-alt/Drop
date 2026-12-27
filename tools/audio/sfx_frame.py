@@ -5,8 +5,10 @@ import numpy as np
 
 from sfx_cards import FX, fx, near
 from sfx_core import MAINS, Mix, N, T, burst, curve, decay, drift, fades, hz, lp, modes, norm, peak, pulse, room, svf
+from sfx_counter import needles
 from sfx_lamps import crackle, lever, octaves, turntable
 from sfx_matter import air, filament, finger, friction, glass, mains, musicbox, snap, spring, squeak, switch, wood
+from sfx_table import around
 
 LADDER = (57, 60, 62, 64, 67, 69, 72, 74, 76, 79, 81)
 
@@ -71,6 +73,17 @@ def run_won(v, r):
     for i in range(7):                                                                                      # dust in the moonlight
         m.add(musicbox(float(hz((93, 88, 96, 91, 100, 88, 93)[i])), .9, 1, r, soft=1), 1.35 + .17 * i + r.uniform(0, .05), -24 - i, r.uniform(-.8, .8))
     return room(m.out, -13, 'hall')
+
+
+@fx('print_line', 4, peak=-13, loud=-26, floor=-50, firm=0)
+def print_line(v, r):
+    """zrrrrt-tk. One line of the electricity bill, and the paper moves up."""
+    m = Mix(.2)
+    long = around(.060, .12, v, 4)
+    m.add(needles(r, long, around(.86, .05, v, 4)), 0, -3)
+    m.add(norm(friction(N(.03), r, pulse(N(.03), .012, .012, .018), .3, .8)), long + .004, -14)
+    m.add(switch(r, 1.05, .03, .006), long + .012, -7)
+    return room(m.out, -20, 'bedroom', trim=-50)
 
 
 # ---------------------------------------------------------------- something new

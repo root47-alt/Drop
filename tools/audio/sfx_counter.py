@@ -30,6 +30,17 @@ def key_press(r, pitch=1.0):
     return norm(m.out)
 
 
+def needles(r, sec, pitch=1.0):
+    """The head of a small printer runs over the paper: nine needles, a ribbon, and gaps where the words end."""
+    x, t = np.zeros(N(sec) + N(.02)), 0.0
+    while t < sec:
+        strike = tap(.00016, hard=.4)
+        at = N(t)
+        x[at:at + len(strike)] += strike * r.uniform(.5, 1) * (r.random() < .86)
+        t += r.uniform(.93, 1.07) / (540 * pitch)
+    return norm(resonate(x, np.array([1080, 1730, 2650, 3900, 5600]) * pitch, [.007, .006, .005, .004, .003], [1, .9, .7, .45, .25]))
+
+
 def rolling(r, sec, tone, opens):
     """A drawer on wooden rails."""
     n = N(sec)
@@ -54,19 +65,15 @@ def shop_buy(v, r):
     return room(m.out, -19, 'shop', trim=-54)
 
 
-@fx('shop_sell', 2, peak=-8, loud=-21, floor=-54)
+@fx('shop_sell', 2, peak=-8, loud=-22, floor=-54)
 def shop_sell(v, r):
-    """eek. tik, tik, tink. A bulb comes out of its socket, and Watt counts what it was worth."""
+    """tink-tk, ka-dong. Your lamp lies down among the others, and the till says the same as always, only lower."""
     m = Mix(1.0, 2)
-    n = N(.09)
-    m.add(norm(squeak(n, r, curve([(0, 1150), (.09, 760)], n), pulse(n, .04, .04, .05), .4, .3)), 0, -14, -.2)
-    m.add(norm(filament(r, .2, 1500, 48, .13)), .085, -20, -.2)
-    for i, (t, size) in enumerate(((.16, .92), (.245, 1.0), (.325, 1.13))):
-        m.add(coin(r, size * around(1, .03, v, 2), .26), t, -6 + i, -.05 + .12 * i)
-        m.add(finger(r, .06), t - .004, -15, -.05 + .12 * i)
-    m.add(rolling(r, .11, 1, False), .44, -13, .15)
-    m.add(wood(r, .45, .9, .24), .535, -7, .15)
-    m.add(norm(burst(.12, r, [-6, 0, -1, -4, -8, -12, -18, -26], [55, 45, 34, 24, 16, 11, 7, 5], rise=.0003)), .534, -6, .15)
+    for i, t in enumerate((0, .042, .078)):
+        m.add(glass(r, 1750 * r.uniform(.88, 1.35), .15, .30, .7, .4), t + r.uniform(0, .006) * (i > 0), -8 - 5 * i, -.15 + .12 * i)
+    m.add(key_press(r, around(.80, .05, v, 2)), .115, -7, .1)
+    m.add(cup(r, 880, ((0, 1.0),), .95, (1, 3.93, 4.25, 5.6, 7.6), (.6, .9, .5, .3, .2), [.70, .40, .32, .22, .14]), .150, -5, .2)
+    m.add(wood(r, .35, .9, .22), .152, -8, .1)
     return room(m.out, -19, 'shop', trim=-54)
 
 
@@ -90,20 +97,64 @@ def shop_swap(v, r):
     return room(m.out, -19, 'shop', trim=-54)
 
 
-@fx('shop_others', 3, peak=-8, loud=-22, floor=-54)
+@fx('shop_others', 3, peak=-9, loud=-22, floor=-54)
 def shop_others(v, r):
-    """grrr-TOK, grrr-tk-tink-tink. One drawer goes in, the next one comes out, and everything made of glass in it rolls to the front."""
-    m = Mix(1.0, 2)
-    m.add(rolling(r, .12, 1, False), 0, -8, -.25)
-    m.add(wood(r, .5, .82, .24), .112, -2, -.25)
-    m.add(norm(burst(.12, r, [-4, 0, -1, -4, -8, -12, -18, -26], [60, 46, 34, 24, 16, 11, 7, 5], rise=.0003)), .112, -4, -.25)
-    second = around(.225, .05, v, 3)
-    m.add(rolling(r, .17, 1, True), second, -7, .25)
-    m.add(wood(r, .55, 1.08, .2), second + .165, -5, .25)
-    for i in range(6):
-        t = second + .10 + .026 * i + r.uniform(0, .016)
-        m.add(glass(r, 1900 * r.uniform(.85, 1.5), .13, .3, .8, r.uniform(.3, .6)), t, -11 - 1.4 * i + r.uniform(-1, 1), .1 + r.uniform(-.2, .4))
+    """ding! rrrrr, tk-tink, tk-tink, tk-tink, tk-tink. The bell on the counter, a cable runs over its wheel, and four other lamps swing in."""
+    m = Mix(1.3, 2)
+    m.add(finger(r, .05), 0, -10, -.1)
+    m.add(cup(r, 1760, ((0, 1.0),), 1.0, (1, 2.74, 3.92, 5.4, 7.3), (.9, .8, .5, .3, .2), [.62, .34, .26, .18, .12]), .002, -4, -.1)
+    n = N(.40)
+    beads = grains(n, r, 190, pulse(n, .10, .10, .30), 1.5)
+    m.add(norm(resonate(beads, TIN[2:] * 1.25, [.016, .014, .012, .010, .008], [1, .9, .7, .5, .3])), .07, -14, curve([(0, .6), (.40, -.6)], n))
+    for i in range(4):
+        t, side = .165 + .082 * i + r.uniform(0, .014), -.51 + .34 * i
+        size = around(2150, .07, v, 3) * r.uniform(.86, 1.2)
+        m.add(switch(r, 1.15, .05, .007), t, -13, side)
+        m.add(glass(r, size, .17, .32, .75, .45), t + .008, -10 - i, side)
+        m.add(glass(r, size * 1.01, .12, .22, .6, .3), t + .17 + r.uniform(0, .03), -20 - i, side)                # and it swings back
+    return room(m.out, -18, 'shop', trim=-54)
+
+
+@fx('shop_drawer', 2, peak=-11, loud=-25, floor=-54)
+def shop_drawer(v, r):
+    """In order: tk-grrr-tok, the drawer comes out and everything made of glass in it rolls to the front. grr-TOK, it goes in."""
+    m = Mix(.8, 2)
+    if v == 1:
+        m.add(switch(r, .75, .06, .010), 0, -9, .1)
+        m.add(rolling(r, .17, 1, True), .014, -5, .1)
+        m.add(wood(r, .5, 1.08, .2), .172, -5, .1)
+        for i in range(4):
+            m.add(glass(r, 1900 * r.uniform(.85, 1.5), .11, .25, .7, r.uniform(.25, .5)), .13 + .035 * i + r.uniform(0, .016), -14 - 1.6 * i, r.uniform(-.2, .4))
+        return room(m.out, -19, 'shop', trim=-54)
+    m.add(rolling(r, .13, 1, False), 0, -7, .1)
+    m.add(wood(r, .5, .82, .24), .118, -3, .1)
+    m.add(norm(burst(.12, r, [-4, 0, -1, -4, -8, -12, -18, -26], [60, 46, 34, 24, 16, 11, 7, 5], rise=.0003)), .118, -5, .1)
+    m.add(glass(r, 2300, .08, .2, .6, .3), .135, -20, .2)
     return room(m.out, -19, 'shop', trim=-54)
+
+
+@fx('shop_receipt', 3, peak=-17, loud=-30, floor=-50, firm=0)
+def shop_receipt(v, r):
+    """zrt zrrt zt zrrt zrt zt zrrt. Watt's little printer needs seven lines for whatever he has to say."""
+    m = Mix(.5)
+    for line in range(7):
+        m.add(needles(r, r.uniform(.026, .044), around(1, .05, v, 3) * (1 + .012 * line)), .060 * line, -r.uniform(0, 3))
+        m.add(switch(r, 1.5, .02, .005), .060 * line + .049, -13)
+    return room(m.out, -21, 'shop', trim=-50)
+
+
+@fx('shop_pocket', 3, peak=-12, loud=-26, floor=-54, firm=0)
+def shop_pocket(v, r):
+    """fwp-dmp. A small thing falls into a deep pocket."""
+    m = Mix(.4)
+    n = N(.13)
+    m.add(norm(cloth(n, r, pulse(n, .045, .045, .08), .45)), 0, -5)
+    lands = .064
+    m.add(norm(burst(.09, r, [-7, 0, -1, -5, -11, -18, -26, -36], [60, 50, 36, 24, 15, 9, 6, 4], rise=.0010)), lands, -2)
+    m.add(wood(r, .3, around(1.45, .10, v, 3), .10), lands + .001, -9)
+    k = N(.09)
+    m.add(norm(cloth(k, r, pulse(k, .02, .02, .07), .6)), lands + .035, -14)
+    return room(m.out, -21, 'shop', trim=-54)
 
 
 @fx('shop_sticker', 2, peak=-9, loud=-22, floor=-54)

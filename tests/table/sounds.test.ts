@@ -15,13 +15,14 @@ const manifest = JSON.parse(
 ) as Manifest;
 
 /** A mixer that only writes down what it was asked for. */
-function listen(run = { night: 0 }) {
+function listen(run = { night: 0, again: false }) {
   const effects: [string, SfxOpt][] = [];
   const hums: string[] = [];
   const places: (string | null)[] = [];
   const music: (string | null)[] = [];
   const doors: (number | undefined)[] = [];
   const spins: number[] = [];
+  const prepared: string[] = [];
   const ignored = () => {};
   const mixer = {
     sfx: (name: string, options: SfxOpt = {}) => void effects.push([name, options]),
@@ -33,12 +34,12 @@ function listen(run = { night: 0 }) {
     ambience: (name: string | null) => void places.push(name),
     spin: (speed: number) => void spins.push(speed),
     loosen: ignored,
-    prepare: ignored,
+    prepare: (name: string) => void prepared.push(name),
     duck: ignored,
     muffle: ignored,
   };
   const sounds = new TableSounds(mixer as unknown as Sound, run);
-  return { sounds, effects, hums, places, music, doors, spins };
+  return { sounds, effects, hums, places, music, doors, spins, prepared };
 }
 
 /** Everything that can happen at the table, once. */
@@ -56,7 +57,7 @@ function playEverything(sounds: TableSounds): void {
   for (let nth = 0; nth < 9; nth++) sounds.caught();
   sounds.freshSlips();
   sounds.bow();
-  sounds.sticker();
+  sounds.stickerWorks();
   sounds.inTheDark();
   sounds.kissedLamp();
   sounds.lampOut();
@@ -78,13 +79,32 @@ function playEverything(sounds: TableSounds): void {
   for (const trick of TRICK_IDS) sounds.trick(trick);
   sounds.lightsOut();
   sounds.won();
-  sounds.atTheCounter();
+}
+
+/** One evening in Watt's shop. */
+function goShopping(sounds: TableSounds): void {
+  sounds.enterShop();
+  sounds.others();
+  sounds.buy();
+  sounds.receipt();
+  sounds.screwIn();
+  sounds.lightUp();
+  sounds.takeLamp();
+  for (let socket = 0; socket < 8; socket++) sounds.makeRoom(socket);
+  sounds.drawer(true);
+  sounds.drawer(false);
+  sounds.sell();
+  sounds.noDust();
+  sounds.sticker();
+  sounds.intoPocket();
+  sounds.leaveShop();
 }
 
 describe('the sounds of the table', () => {
   it('are all in the folder, with every variation that is asked for by number', () => {
     const { sounds, effects, hums, places } = listen();
     playEverything(sounds);
+    goShopping(sounds);
     for (const [name, { take = 0 }] of effects)
       expect(manifest.sfx[name]?.[take], `${name} ${take}`).toBeTruthy();
     for (const mood of hums) expect(manifest.hum[mood], mood).toBeTruthy();
@@ -175,10 +195,30 @@ describe('the music', () => {
   });
 
   it('comes in through another door on the second night of a piece', () => {
-    const run = { night: 0 };
+    const run = { night: 0, again: false };
     const { sounds, music, doors } = listen(run);
     for (run.night = 0; run.night < 4; run.night++) sounds.play(0);
     expect(music).toEqual(['late', 'late', 'waltz', 'waltz']);
     expect(doors).toEqual([0, 1, 0, 1]);
+  });
+
+  it('is already that of the next night when you come back from the shop', () => {
+    const run = { night: 1, again: false };
+    const { sounds, music, prepared } = listen(run);
+    sounds.enterShop();
+    sounds.play(0);
+    run.night = 2;
+    sounds.play(0);
+    expect(prepared).toEqual(['waltz']);
+    expect(music).toEqual([null, 'waltz', 'waltz']);
+  });
+
+  it('stays the same when she stayed sober and comes for the same night again', () => {
+    const run = { night: 1, again: true };
+    const { sounds, music } = listen(run);
+    sounds.enterShop();
+    run.again = false;
+    sounds.play(0);
+    expect(music).toEqual([null, 'late']);
   });
 });

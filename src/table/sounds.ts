@@ -1,7 +1,8 @@
-/** Every sound of the card table, named after what happens. What that sounds like is decided here and nowhere else. */
+/** Every sound of the card table, named after what happens. What that sounds like is decided here and nowhere else. Watt's counter has its own page: countersounds.ts. */
 import type { Sound } from '../engine/audio.ts';
 import type { Part, Run } from '../rules/model.ts';
 import type { TrickId } from '../rules/tricks.ts';
+import { CounterSounds, sideOf } from './countersounds.ts';
 import { lampNote } from './ladder.ts';
 import { doorFor, pieceFor } from './pieces.ts';
 import { LAYERS, levelsOf, mixFor } from './tipsy.ts';
@@ -33,7 +34,7 @@ const TRICKS: Record<TrickId, string> = {
   alarm: 't_alarm',
 };
 
-export class TableSounds {
+export class TableSounds extends CounterSounds {
   /** Pairs of this round. Every further one sounds a little higher, and so do its lamps. */
   private pairs = 0;
   /** Lies caught with this card. */
@@ -41,15 +42,23 @@ export class TableSounds {
   /** Lamps that have flared in one go, and the step of the ladder on which the first one stood. */
   private lamps = 0;
   private firstStep = 0;
+  /** The night that is over, once you are in the shop and until the next one begins. */
+  private nightOver: number | null = null;
 
   constructor(
-    private readonly snd: Sound,
-    private readonly run: Pick<Run, 'night'>,
-  ) {}
+    snd: Sound,
+    private readonly run: Pick<Run, 'night' | 'again'>,
+  ) {
+    super(snd);
+  }
+
+  private get night(): number {
+    return this.run.night === this.nightOver ? this.run.night + 1 : this.run.night;
+  }
 
   /** The music of this night. The lamps play in its key. */
   private get piece() {
-    return pieceFor(this.run.night);
+    return pieceFor(this.night);
   }
 
   // ---------------------------------------------------------------- cards
@@ -113,7 +122,7 @@ export class TableSounds {
   /** One lamp flares: a note higher than the one before, a little louder, and with more and more sparks. */
   lamp(socket: number): void {
     const { take, rate, strength } = lampNote(this.piece, this.lamps, this.firstStep);
-    const pan = (socket - 3.5) * 0.18;
+    const pan = sideOf(socket);
     this.snd.sfx('lamp', { take, rate, vary: 0, pan, vol: 0.5 + 0.5 * strength });
     if (this.lamps > 1) this.snd.sfx('lamp_spark', { pan, vol: strength ** 2 });
     this.lamps++;
@@ -124,7 +133,8 @@ export class TableSounds {
     this.firstStep = step;
   }
 
-  sticker(): void {
+  /** A sticker on a picture has done something. */
+  stickerWorks(): void {
     this.snd.sfx('lamp_spark', { vol: 0.7 });
   }
 
@@ -241,16 +251,15 @@ export class TableSounds {
   play(dizzy: number): void {
     const mix = mixFor(dizzy);
     this.snd.ambience(null, undefined, 0.8);
-    this.snd.music(this.piece.track, levelsOf(mix), 1.2, doorFor(this.run.night));
+    this.snd.music(this.piece.track, levelsOf(mix), 1.2, doorFor(this.night));
     this.snd.spin(1, 0.5);
     for (const layer of LAYERS) this.snd.loosen(layer, mix[layer]);
   }
 
-  /** Watt's shop: an old radio in the back room. Meanwhile the music of the next night is made ready. */
-  atTheCounter(): void {
-    this.snd.sfx('shop', { vol: 0.6 });
-    this.snd.music(null, undefined, 0.8);
-    this.snd.ambience('counter', undefined, 1.2);
-    this.snd.prepare(pieceFor(this.run.night + 1).track);
+  /** While you look at lamps, the music of the next night is made ready. If she stayed sober, it is the same night once more. */
+  override enterShop(): void {
+    super.enterShop();
+    this.nightOver = this.run.again ? null : this.run.night;
+    this.snd.prepare(this.piece.track);
   }
 }
