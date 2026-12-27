@@ -20,13 +20,14 @@
 .tb.shop.gone > * {
   transition: opacity 0.16s;
 }
-/* Papers about deeds that you have done hang above everything else here, side by side, so that tomorrow stays readable. The button for the pause is in the corner. */
+/* A paper about a deed drops down in front of his sign: the only place here where it covers neither your lamps nor his. */
 :root:has(.tb.shop) .fr-deeds {
-  left: 128px;
-  top: 14px;
-  flex-direction: row;
-  align-items: flex-start;
-  transition: top 0.3s;
+  --away: translateY(-120%) rotate(5deg);
+  left: 745px;
+  top: 12px;
+  transition:
+    left 0.3s,
+    top 0.3s;
 }
 .sp {
   position: absolute;
