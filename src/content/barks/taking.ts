@@ -28,7 +28,10 @@ export const quiet: Barks = {
       pose: STRICT,
     },
     {
-      say: t('All that acting, and you take the WALLPAPER.', 'Tanta actuación, y te llevas el TAPIZ.'),
+      say: t(
+        'Mommy acts her heart out, and you take the WALLPAPER.',
+        'Mami actúa con el alma, y tú te llevas el TAPIZ.',
+      ),
       pose: HURT,
     },
     {
@@ -45,8 +48,8 @@ export const quiet: Barks = {
     },
     {
       say: t(
-        'You like the quiet ones? What are you doing HERE?',
-        '¿Te gustan las calladas? ¿Y qué haces AQUÍ?',
+        'You like the quiet ones? What do you want with MOMMY?',
+        '¿Te gustan las calladas? ¿Y qué haces con MAMI?',
       ),
       pose: SMUG,
     },
@@ -161,6 +164,10 @@ export const toldYou: Barks = {
       say: t('Mommy said HOT. And what did you do?', 'Mami dijo CALIENTE. ¿Y tú qué hiciste?'),
       pose: STRICT,
     },
+    {
+      say: t('Mommy only points because she LOVES you.~', 'Mami señala porque te QUIERE.~'),
+      pose: BEAMING,
+    },
   ],
 };
 
@@ -202,6 +209,13 @@ export const thinking: Barks = {
       pose: SMUG,
     },
     { say: t('Mommy can hear you thinking. It SQUEAKS.', 'Mami te oye pensar. RECHINAS.'), pose: BLANK },
+    {
+      say: t(
+        "Mommy loves you whatever you pick. She'll LAUGH, though.",
+        'Mami te quiere escojas lo que escojas. Pero se va a REÍR.',
+      ),
+      pose: BEAMING,
+    },
   ],
   giggly: [
     {

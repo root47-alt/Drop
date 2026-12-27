@@ -3,6 +3,7 @@
  * how much light she can take, and in one dry line how her day was (src/content/nights.ts).
  * What is different tonight stands on white paper, and that flies to its place on the wall.
  */
+import type { NightText } from '../../content/nights.ts';
 import { SHOP } from '../../content/shop.ts';
 import { TABLE } from '../../content/table.ts';
 import { h } from '../../engine/dom.ts';
@@ -26,15 +27,17 @@ const LEAVE = 220;
 /** So long it stands there, and a little longer for every letter. */
 const STAND = 900;
 const PER_LETTER = 26;
+/** First one reads that the thunder is late, and then it comes. */
+const SOUND_AFTER = 1300;
 /** From the middle of the big paper to the middle of the small one on the wall. */
 const TO_THE_WALL = { x: -190, y: 20, scale: 0.55 };
 
 export async function showNightCard(table: CardTable, run: Run, paid: number): Promise<void> {
   const { g, hud } = table;
-  const { again, story } = table.voice.startNight(run);
+  const { again, story, sound } = table.voice.startNight(run);
   if (g.ui.fast) return;
   g.dir.hold();
-  const watts = h('b');
+  const watts = h('b', null, '0 W');
   const stroke = h(
     'div.tb-card',
     { style: { backgroundImage: strokeAcross(run.night + 3) } },
@@ -50,6 +53,7 @@ export async function showNightCard(table: CardTable, run: Run, paid: number): P
   hud.el.append(stroke);
   await pullTheBrush(g, stroke);
   void countUp(g, watts, run.limit);
+  letHear(g, sound);
   const rules = run.tonight.length ? await pinTheRules(table, run) : null;
   const letters = (stroke.textContent + (rules?.textContent ?? '')).length;
   await g.wait(STAND + PER_LETTER * letters);
@@ -86,6 +90,11 @@ const countUp = (g: Game, place: HTMLElement, watts: number): Promise<void> =>
   g.dir.tween(COUNT, (k) => {
     place.textContent = `${amount(watts * k)} W`;
   });
+
+function letHear({ snd }: Game, sound: NightText['sound']): void {
+  if (sound === 'thunder') snd.sfx('thunder', { delay: SOUND_AFTER });
+  if (sound === 'humming') snd.hum('sing', { delay: SOUND_AFTER, vol: 0.6 });
+}
 
 // ------------------------------------------------------------------ the rules of the house
 

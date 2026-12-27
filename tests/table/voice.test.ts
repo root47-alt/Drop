@@ -22,7 +22,7 @@ function table(...claims: [Part, number][]): Run {
 
 const takeCard = (run: Run, name: CardName): Step[] =>
   playInSteps(run, { do: 'take', card: FAN.indexOf(name) });
-const momentsOf = (steps: readonly Step[]): Moment[] => momentsIn(steps, false).flat();
+const momentsOf = (steps: readonly Step[]): Moment[] => momentsIn(steps).flat();
 const weightOf = (topic: string, steps: readonly Step[]): string | undefined =>
   momentsOf(steps).find((moment) => moment.topic === topic)?.weight;
 
@@ -116,7 +116,7 @@ describe('whether she says something', () => {
   const linesOf = (seed: number, bags: Record<string, number[]> = {}): (Planned | null)[] => {
     const dice = randomFrom(seed);
     const choosing = new Choosing(bags, () => rollBelow(dice, 10_000) / 10_000);
-    return [...wildRun(seed)].map((steps) => choosing.next(steps, false, false));
+    return [...wildRun(seed)].map((steps) => choosing.next(steps, null, false));
   };
   const said = (planned: readonly (Planned | null)[]) => planned.flatMap((one) => (one ? [one.bark] : []));
 
@@ -149,12 +149,20 @@ describe('whether she says something', () => {
     expect(spoken / all).toBeLessThan(0.55);
   });
 
+  it('begins a night with her greeting, unless a scene has done that already', () => {
+    const { steps } = startInSteps(5);
+    const hello = { en: 'Hello, LAMPY!~', es: '¡Hola, LAMPARITA!~' };
+    const chatty = new Choosing({}, () => 0);
+    expect(chatty.next(steps, hello, true)?.bark.say).toBe(hello);
+    expect(chatty.next(steps, null, true)).toBeNull();
+  });
+
   it('is out of breath after a line, unless it is something big', () => {
     const quiet = new Choosing({}, () => 0);
-    expect(quiet.next(takeCard(table(['wings', 0]), 'key'), false, true)).toBeNull();
+    expect(quiet.next(takeCard(table(['wings', 0]), 'key'), null, true)).toBeNull();
     const run = table(['wings', 0]);
     run.table.caught = ['mouth', 'eyes', 'antennae'];
-    expect(quiet.next(takeCard(run, 'key'), false, true)).not.toBeNull();
+    expect(quiet.next(takeCard(run, 'key'), null, true)).not.toBeNull();
   });
 });
 

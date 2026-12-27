@@ -17,8 +17,15 @@
   pointer-events: none;
 }
 .tb-asleep p {
-  max-width: 920px;
+  position: relative;
+  max-width: 1040px;
   text-wrap: balance;
+}
+.tb-asleep.long {
+  font-size: 50px;
+}
+.tb-asleep.long p {
+  max-width: 1110px;
 }
 .tb-asleep .w {
   display: inline-block;

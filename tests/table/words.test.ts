@@ -20,6 +20,9 @@ const NOTHING_TO_SAY: readonly LampId[] = [
   'rainbow',
 ];
 
+/** She shakes one word of most lines, and it stands beside her head: a longer one would not fit there. */
+const LONGEST_LOUD_WORD = 12;
+
 const linesIn = (barks: Barks): number => Object.values(barks).flat().length;
 
 describe('her words', () => {
@@ -36,6 +39,19 @@ describe('her words', () => {
     const { tricks: _tricks, firstFlare: _firstFlare, ...moments } = BARKS;
     for (const barks of Object.values<Barks>(moments)) expect(linesIn(barks)).toBeGreaterThan(2);
     expect(linesIn(BARKS.deal)).toBeGreaterThan(20);
+  });
+
+  it('no loud word that is too long for the place beside her head', () => {
+    const { tricks, firstFlare, ...moments } = BARKS;
+    const lines = [...Object.values(moments), ...Object.values(tricks)].flatMap((barks) =>
+      Object.values(barks).flat(),
+    );
+    const spoken = [...lines, ...Object.values(firstFlare)].flatMap(({ say }) =>
+      say ? [say.en, say.es] : [],
+    );
+    const loud = spoken.flatMap((text) => text.match(/\p{Lu}{2,}/gu) ?? []);
+    expect(loud.length).toBeGreaterThan(spoken.length / 2);
+    expect(loud.filter((word) => word.length > LONGEST_LOUD_WORD)).toEqual([]);
   });
 
   it('for the end of a run, whoever has won', () => {

@@ -108,6 +108,13 @@ export const stillSober: Barks = {
     },
     {
       say: t(
+        "Mommy LOVES you!~ She's still taking the LAMP.",
+        '¡Mami te QUIERE!~ Igual se lleva la LÁMPARA.',
+      ),
+      pose: { ...LAUGHING, hands: 'hold' },
+    },
+    {
+      say: t(
         "You tried, sweetie.~ Mommy's putting it on the FRIDGE.",
         'Lo intentaste, mi cielo.~ Mami lo pega en el REFRIGERADOR.',
       ),

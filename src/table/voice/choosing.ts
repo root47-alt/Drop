@@ -1,6 +1,7 @@
 /** Whether she says something, and what. About every third choice gets a line, big moments always do. */
 import { BARKS, type Barks, type Dizziness } from '../../content/barks.ts';
 import type { Bark } from '../../content/types.ts';
+import type { T } from '../../engine/i18n.ts';
 import { nextLine } from '../../game/lines.ts';
 import type { Run } from '../../rules/model.ts';
 import { levelOf } from '../mood.ts';
@@ -34,11 +35,14 @@ export class Choosing {
     private readonly random: () => number = Math.random,
   ) {}
 
-  /** The best thing to say about these steps. `outOfBreath`: she has only just finished a line. */
-  next(steps: readonly Step[], again: boolean, outOfBreath: boolean): Planned | null {
+  /**
+   * The best thing to say about these steps. `hello`: her greeting, if a night begins with them.
+   * `outOfBreath`: she has only just finished a line.
+   */
+  next(steps: readonly Step[], hello: T | null, outOfBreath: boolean): Planned | null {
     this.silence++;
     const roll = this.random();
-    for (const moment of momentsIn(steps, again).flatMap((group) => this.shuffled(group))) {
+    for (const moment of momentsIn(steps, hello).flatMap((group) => this.shuffled(group))) {
       const { weight, at } = moment;
       if (outOfBreath && weight !== 'always') continue;
       if (roll >= CHANCE[weight](this.silence)) continue;

@@ -73,7 +73,7 @@ export async function sheSleeps({ table, room, sounds }: HerStage): Promise<void
   g.world.dust(30);
   await changeLight(g, room, LIGHT.won, 600);
   sleeper.stir();
-  g.ui.put('writing', nextMumble(g).write);
+  g.ui.put('writing', nextMumble(g));
   await g.wait(700);
 }
 

@@ -44,7 +44,10 @@ export const tricks: Record<TrickId, Barks> = {
   },
   sugar: {
     always: [
-      { say: t("That's a bribe. ...Is there MORE?", 'Eso es un soborno. ...¿Hay MÁS?'), pose: BLANK },
+      {
+        say: t("Mommy can't be bribed. ...Is there MORE?", 'A Mami no la soborna nadie. ...¿Hay MÁS?'),
+        pose: BLANK,
+      },
       { say: t('Mmm. One of me is on YOUR side now.', 'Mmm. Una de mí ya está de TU lado.'), pose: CONTENT },
     ],
   },
@@ -63,7 +66,13 @@ export const tricks: Record<TrickId, Barks> = {
   gloves: {
     always: [
       { say: t('Rubber gloves. How... PRACTICAL.', 'Guantes de goma. Qué... PRÁCTICO.'), pose: HURT },
-      { say: t('Are we doing the DISHES?', '¿Vamos a lavar los PLATOS?'), pose: BLANK },
+      {
+        say: t(
+          'Are we doing the dishes? Good. Mommy will WATCH.',
+          '¿Vamos a lavar los platos? Qué bien. Mami MIRA.',
+        ),
+        pose: SMUG,
+      },
     ],
   },
   letter: {
@@ -89,8 +98,8 @@ export const tricks: Record<TrickId, Barks> = {
     always: [
       {
         say: t(
-          "That's MY lipstick. ...Fine. It suits the lamp.",
-          'Ese labial es MÍO. ...Bueno. A la lámpara le queda.',
+          "Is that Mommy's LIPSTICK? ...Fine. It suits the lamp.",
+          '¿Ese es el LABIAL de Mami? ...Bueno. A la lámpara le queda.',
         ),
         pose: HURT,
       },
@@ -131,7 +140,10 @@ export const tricks: Record<TrickId, Barks> = {
         pose: BLANK,
       },
       {
-        say: t('One more round? I had one WING in my coat.', '¿Otra ronda? Si ya traía un ALA en el abrigo.'),
+        say: t(
+          'One more round? Mommy was already at the WINDOW.',
+          '¿Otra ronda? Si Mami ya iba por la VENTANA.',
+        ),
         pose: HURT,
       },
     ],

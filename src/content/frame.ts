@@ -193,7 +193,7 @@ export const HOW_IT_WORKS = {
     ),
     switch: t(
       'Every lie you catch brings amps, and each one in a row more. Flip the switch in time: volts x amps go to her head.',
-      'Atrapar mentiras da amperios, y cada vez más si van seguidas. Baja el interruptor: voltios x amperios van a su cabeza.',
+      'Pescar mentiras da amperios, y cada vez más si van seguidas. Baja el interruptor: voltios x amperios van a su cabeza.',
     ),
   },
   night: t('A night', 'Una noche'),
