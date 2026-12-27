@@ -7,7 +7,7 @@ import { iconUrl } from '../../art/icons.ts';
 import { scroller } from '../../ui/nav.ts';
 import { P } from '../../ui/strings_phone.ts';
 import { INK, LIP, PINK, blobPts, dot, g as grp, hatch, heartPts, lined, ln, path, pen, poly, ring, rnd, sh, sheet, svg, tone, uri, wob } from './draw.ts';
-import { NERVOUS, arriving, blotch, bubble, gone, loud, ready, skin, strip, type App, type Live, type Phone } from './shell.ts';
+import { NERVOUS, arriving, blotch, bubble, gone, loud, ready, skin, snug, strip, type App, type Live, type Phone } from './shell.ts';
 import { feeler, heart } from './things.ts';
 
 /** The chat: her messages come in one after the other, you answer once, she answers back. Noa and the unknown number have their own threads. */
@@ -40,7 +40,7 @@ class Thread {
   think(on: boolean): void { if (on === !!this.dots) return; if (on) this.dot('lumi'); else { this.dots?.remove(); this.dots = null; } this.busy = on; }
   private dot(by: By): void { this.dots = h(`div.ph-row.${by}.wait`, null, h('div.ph-b', { html: svg(150, 80, (this.soft ? '' : bubble(150, 80, 3, COLOR[by].fill, COLOR[by])) + [46, 78, 110].map((x, i) => grp(dot(x, 42, 8, by === 'lumi' ? PINK : INK, i), '', `d${i}`)).join('')) })); this.inner.append(this.dots); this.follow = true; }
   put(by: By, t: T): HTMLElement {
-    const b = h('div.ph-b'), row = h(`div.ph-row.${by}${this.soft && by === 'lumi' ? '.soft' : ''}`, null, b), n = ++this.n; this.inner.append(row); this.live.do(() => { b.replaceChildren(...(by === 'lumi' && !this.soft ? loud(tr(t)) : [tr(t)])); if (this.soft && by === 'lumi') return; skin(b, (w, hh) => by === 'you' ? strip(w, hh, n + 2) : by === 'them' ? label(w, hh, n) : bubble(w, hh, n, COLOR[by].fill, COLOR[by])); });
+    const b = h('div.ph-b'), row = h(`div.ph-row.${by}${this.soft && by === 'lumi' ? '.soft' : ''}`, null, b), n = ++this.n; this.inner.append(row); this.live.do(() => { const s = h('span', null, ...(by === 'lumi' && !this.soft ? loud(tr(t)) : [tr(t)])); b.replaceChildren(s); if (this.soft && by === 'lumi') return; snug(b, s); skin(b, (w, hh) => by === 'you' ? strip(w, hh, n + 2) : by === 'them' ? label(w, hh, n) : bubble(w, hh, n, COLOR[by].fill, COLOR[by])); });
     b.style.transform = `rotate(${(wob(n, by.length) * 1.1).toFixed(2)}deg)`; if (by !== 'you') row.animate([{ transform: 'translate(-30px, 34px) scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,1.7,.4,1)' }); this.follow = true; this.last = row; return row;
   }
   /** Two blue ticks under her last words. */
@@ -66,7 +66,7 @@ export class Chat implements App {
   constructor(readonly g: Game, readonly phone: Phone, readonly live: Live, readonly o: ChatOpt) {
     const e = o.script, head = this.head; if (o.poster) { o.poster.className = 'ph-her'; this.wall.append(o.poster); } this.el.append(this.wall); if (o.soft) this.el.classList.add('soft');
     const mk = (w: Who): Thread => { const t = new Thread(g, w, live, w === 'lumi' && o.soft, { seen: () => phone.app === 'chat' && this.who === w, onNote: o.onNote, onLine: () => this.came(w) }); this.threads.set(w, t); this.el.append(t.el); return t; };
-    mk('lumi').say(o.chat, 'lumi', 0.5); mk('noa'); if (e.unknown) mk('them'); this.el.append(head, h('div.ph-who', null, this.name, this.state)); for (const w of this.threads.keys()) this.face(w); phone.over.append(this.strips, this.mine); this.select('lumi', true);
+    mk('lumi').say(o.chat, 'lumi', 0.5); mk('noa'); if (e.unknown) mk('them'); this.el.append(head, h('div.ph-who', null, this.name, this.state)); for (const w of this.threads.keys()) this.face(w); phone.over.append(this.strips, this.mine); this.select('lumi', true); live.do(() => this.names());
   }
   private face(w: Who): void {
     const pic = w === 'lumi' ? copy(this.o.face, 300) : w === 'noa' ? h('img', { src: 'art/av/noa.webp', alt: '', draggable: false }) : h('div', { html: svg(300, 300, STRANGER) }); const b = h('button.ph-face', { onclick: () => { if (this.who === w) this.threads.get(w)!.hurry(); else this.select(w); } }, h('div.pic', null, pic), h('i', { html: svg(220, 220, frame(w, w === 'lumi' ? this.o.level : -1, this.o.soft)) }), h('span.ph-badge.off')); if (w === 'them') b.classList.add('off'); this.heads.set(w, b); this.el.append(b);

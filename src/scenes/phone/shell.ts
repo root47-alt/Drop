@@ -18,6 +18,8 @@ export function loud(text: string): (Node | string)[] { return text.split(/(\s+)
 /** Things that are drawn again when the language changes, and once more when they are on the desk and have a size. */
 export class Live { private all: (() => void)[] = []; private off = onLang(() => this.again()); again(): void { for (const f of [...this.all]) f(); } do(f: () => void): void { this.all.push(f); f(); } end(): void { this.off(); this.all = []; } }
 export const box = (e: Element): DOMRect => e.getBoundingClientRect();
+/** A torn strip is as long as what is written on it. The browser alone would keep the full width as soon as a text has two lines. */
+export function snug(el: HTMLElement, text: HTMLElement): void { el.style.width = ''; const w = text.offsetWidth, hh = el.offsetHeight; if (!w) return; const c = getComputedStyle(el); el.style.width = `${Math.ceil(w + parseFloat(c.paddingLeft) + parseFloat(c.paddingRight)) + 8}px`; if (el.offsetHeight > hh) el.style.width = ''; }
 export const drawn = (w: number, hh: number, inner: string, cls = ''): HTMLElement => h('div.ph-svg', { html: svg(w, hh, inner), class: cls, style: { width: `${w}px`, height: `${hh}px` } });
 /** One stroke of a full brush with a flick of a tail: clean where it starts, split hairs where it ends. The same hand that paints her words in the room. With `ink` it is a scrap of paper instead, for people who have paper. */
 export function bubble(w: number, hh: number, seed: number, fill: string, o: { edge?: string; ink?: number; tail?: 1 | -1 | 0 } = {}): string {
@@ -68,11 +70,11 @@ export class Phone {
   constructor(readonly g: Game, readonly live: Live, o: { level: number; battery: number; clock: string; wear?: boolean }) {
     this.clock.textContent = o.clock; const deco = h('div.ph-deco'), marks = decorate(o.level); this.el.append(drawn(PHONE.w, PHONE.h, phoneBack() + marks.back, 'case'), this.screen, drawn(PHONE.w, PHONE.h, phoneFront() + crack(), 'glass'), deco, this.over, this.swing);
     this.screen.append(h('div.ph-bar', null, this.clock, h('span.bat', { html: svg(120, 40, battery(o.battery)) }, null), h('span.pct', null, `${o.battery}`)));
-    live.do(() => { deco.innerHTML = svg(PHONE.w, PHONE.h, decorate(o.level).front); }); this.swing.innerHTML = `<svg viewBox="-110 -10 220 240" width="220" height="240">${charm(o.level)}</svg>`; this.place();
+    live.do(() => { deco.innerHTML = svg(PHONE.w, PHONE.h, decorate(o.level).front); this.dismiss(); }); this.swing.innerHTML = `<svg viewBox="-110 -10 220 240" width="220" height="240">${charm(o.level)}</svg>`; this.place();
   }
   add(a: App): void {
     this.apps.set(a.id, a); a.el.classList.add('ph-app', a.id); gone(a.el, a.id !== this.app); this.screen.append(a.el); const T0 = TAB[a.id], i = this.apps.size - 1;
-    const b = h('button.ph-tab', { onclick: () => this.open(a.id), onpick: () => { if (this.g.input.mode === 'keys' && this.app !== a.id) this.open(a.id); }, style: { top: `${132 + i * 166}px` } }, h('i.off0', { html: svg(176, 160, tabShape(T0.c, i + 2) + grp(T0.icon(), 'translate(72 80)')) }), h('span.ph-badge.off')); this.live.do(() => { b.title = tr(P.app[a.id]); });
+    const b = h('button.ph-tab', { onclick: () => this.open(a.id), onpick: () => { if (this.g.input.mode === 'keys' && this.app !== a.id) this.open(a.id); }, style: { top: `${132 + i * 166}px` } }, h('i.off0', { html: svg(176, 160, tabShape(T0.c, i + 2) + grp(T0.icon(), 'translate(72 80)')) }), h('span.ph-badge.off')); this.live.do(() => { b.ariaLabel = tr(P.app[a.id]); });
     this.tabs.set(a.id, b); this.el.insertBefore(b, this.el.firstChild); b.classList.toggle('on', a.id === this.app); this.badge(a.id, this.count.get(a.id) ?? 0); a.hidden?.();
   }
   open(id: AppId): void {
@@ -94,7 +96,9 @@ export class Phone {
   private next(): void {
     const b = this.banners.shift(); if (!b) return; const born = performance.now(), e = h('button.ph-banner', { onclick: (ev: MouseEvent) => { if (ev.timeStamp - born < 450 || arriving(e)) return; b.tap(); this.dismiss(); } }, h('i', { html: svg(100, 100, grp(TAB.nolights.icon(), 'translate(50 50) scale(.95)')) }), h('b', null, '@nolights'), h('span', null, tr(b.text).replace(/^@nolights:\s*/, ''))); this.el.append(e); skin(e, (w, hh) => bubble(w, hh, 4, '#0d0a18', { tail: 0, edge: '#5a4b8c' })); e.animate([{ transform: 'translateY(-240px) rotate(-3deg)' }, { transform: 'translateY(12px) rotate(1deg)', offset: 0.7 }, { transform: 'none' }], { id: 'in', duration: 420, easing: 'ease-out' }); this.g.snd.sfx('phone_post'); this.sw.kick(1.6); this.banner = { el: e, left: 4.2 + tr(b.text).length * 0.045 };
   }
-  private dismiss(): void { const b = this.banner; if (!b) return; this.banner = null; b.el.inert = true; const a = b.el.animate([{ transform: 'none' }, { transform: 'translateY(-260px) rotate(-2deg)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }); a.onfinish = () => b.el.remove(); }
+  private dismiss(): void { const b = this.banner; if (!b) return; this.banner = null; this.el.classList.remove('note'); b.el.inert = true; const a = b.el.animate([{ transform: 'none' }, { transform: 'translateY(-260px) rotate(-2deg)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }); a.onfinish = () => b.el.remove(); }
+  /** The messages make room for it, as far as it is tall. */
+  private push(): void { const b = this.banner; if (b) { this.el.style.setProperty('--push', `${b.el.offsetHeight - 140}px`); this.el.classList.add('note'); } }
   /** In front of you. */
   enter(): void { this.x.to = STAGE.x; this.y.to = STAGE.y; this.r.to = STAGE.r; this.s.to = 1; }
   /** Taps go through it to the story. */
@@ -110,7 +114,7 @@ export class Phone {
   snap(): void { for (const s of [this.x, this.y, this.r, this.s]) s.snap(s.to); this.place(); }
   step(dt: number): void {
     this.t += dt; this.tock(dt); for (const s of [this.x, this.y, this.r, this.s]) s.step(dt); this.buzzing = Math.max(0, this.buzzing - dt); this.sw.kick(((this.y.x - this.lastY) * 0.02 + this.r.v * 0.003) * Math.min(1, dt * 60)); this.lastY = this.y.x; this.sw.step(dt); this.place(); if (!this.asleep) for (const a of this.apps.values()) a.step?.(dt);
-    if (this.banner) { if ((this.banner.left -= dt * (this.g.ui.fast ? 20 : 1)) <= 0) this.dismiss(); } else if (this.banners.length && this.y.x < 400) this.next();
+    if (this.banner) { if ((this.banner.left -= dt * (this.g.ui.fast ? 20 : 1)) <= 0) this.dismiss(); } else if (this.banners.length && this.y.x < 400) { this.next(); this.push(); }
   }
   private place(): void { const q = this.g.data.settings.shake && this.buzzing > 0 ? Math.sin(this.t * 95) * 5 * (this.buzzing / 0.32) : 0; this.el.style.transform = `translate(${(this.x.x + q).toFixed(2)}px, ${this.y.x.toFixed(2)}px) rotate(${(this.r.x + q * 0.05).toFixed(3)}deg) scale(${this.s.x.toFixed(4)})`; this.swing.style.transform = `rotate(${(-this.r.x + this.sw.x * 14 + 1.4 * Math.sin(this.t * 1.3)).toFixed(2)}deg)`; }
 }
