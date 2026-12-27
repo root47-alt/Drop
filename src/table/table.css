@@ -459,8 +459,8 @@
 .tb.dark .tb-labels {
   filter: brightness(0.22) saturate(0.6);
 }
-/* The run is over: only she is left, and what she has to say about it. Whoever stays up meets Watt before the papers come back. */
-.tb.gone:not(.shop) > :not(.tb-say, .tb-write) {
+/* The run is over: only she is left, and what she has to say about it. */
+.tb.gone > :not(.tb-say, .tb-write) {
   opacity: 0;
   transition: opacity 0.5s;
 }

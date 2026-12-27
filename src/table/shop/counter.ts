@@ -101,7 +101,7 @@ export class Counter {
     );
     hud.el.append(this.el);
     hud.el.classList.add('shop');
-    hud.el.classList.remove('gone'); // a saved run goes on here before anything of the table was shown
+    hud.el.classList.remove('gone'); // whoever stays up, or goes on with a saved run, comes from an empty table
     this.nav = this.navigate();
     this.walkBack = walkOver(g.world, room);
     g.ticks.add(this.tick);
