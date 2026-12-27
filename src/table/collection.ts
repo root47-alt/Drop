@@ -102,6 +102,8 @@ class CollectionPage {
     this.wall.replaceChildren(board.el);
     this.wall.animate([{ opacity: 0, transform: 'translateX(-40px)' }, {}], {
       duration: 170,
+      delay: isFirst ? 130 : 0, // the curtain comes first
+      fill: 'backwards',
       easing: 'ease-out',
     });
     this.nav.focus(board.first, true);
