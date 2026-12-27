@@ -18,7 +18,7 @@ import { calendar, leaf, note, rack } from './props.ts';
 import { across, type Across } from './across.ts';
 import { handset, knobs } from './handset.ts';
 import { Silk, kneeLine, knees } from './silk.ts';
-import { PLH6, PLW6, VH, VW, caseBack, caseFront, lamp6, palm, pinned, plate6 } from './vitrine.ts';
+import { PLH6, PLW6, VH, VW, caseBack, caseFront, lamp6, pinned, plate6 } from './vitrine.ts';
 import { bubble } from '../phone/shell.ts';
 import { BENH, BENW, COUNTER, DUSTH, DUSTW, TILLH, TILLW, WATH, WATW, bench, cardigan, counterTop, ding, dustJar, gluedWing, lampWall, needle, till, wattHand } from './watts.ts';
 import { noteDown, yourHand } from './awake.ts';
@@ -177,7 +177,7 @@ const specimen: Show = {
 };
 let case6: Prop, box6: HTMLElement, label6: Prop, run6 = 0, lit6 = false;
 /** Three times left and right, behind the glass. */
-const wave6 = async (s: Stage): Promise<void> => { const e = h('i.en-palm', { html: palm() }); box6.prepend(e); s.g.snd.hum('happy', { vol: 0.5 }); const at = (y: number, r: number): void => { e.style.transform = `translateY(${y}px) rotate(${r}deg)`; }; await s.tween(200, (k) => at(420 * (1 - k), 10)); await s.tween(1050, (k) => at(0, 10 + 17 * Math.sin(k * Math.PI * 6))); await s.tween(200, (k) => at(420 * k, 10)); e.remove(); };
+const wave6 = async (s: Stage): Promise<void> => { const e = h('i.en-palm', {}, h('img', { src: 'art/cards/inner.webp', alt: '' })); box6.prepend(e); s.g.snd.hum('happy', { vol: 0.5 }); const at = (y: number, r: number): void => { e.style.transform = `translateY(${y}px) rotate(${r}deg)`; }; await s.tween(200, (k) => at(420 * (1 - k), 10)); await s.tween(1050, (k) => at(0, 10 + 17 * Math.sin(k * Math.PI * 6))); await s.tween(200, (k) => at(420 * k, 10)); e.remove(); };
 
 // ================================================================ 7 BZZT: a lamp that is no lamp
 /** Down she goes, and up goes the leg. `late` is how long the leg needs to remember. The lamp makes no noise at all: what one hears is her. */

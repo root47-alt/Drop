@@ -8,9 +8,10 @@ import { canvas, lie } from './slate.ts';
 /**
  * Her arms over the table. The paintings are hands with a lace cuff. The black silk between her shoulder and the cuff is drawn here, with an elbow in it, so that a hand belongs to somebody.
  */
+const WHITE = '#f4f0f6', PINK = '#e2569a';
 interface Stroke { side: 1 | -1; /** The way of the hand across the table, as it is seen from above. */ from: number; to: number; now: number }
 export class Arms {
-  private silk: Tex | null = null; private mesh = new Mesh(1, 1, 3, 18); private t = -1; private strokes: Stroke[] = []; private a = 0;
+  private silk: Tex | null = null; private mesh = new Mesh(1, 1, 3, 40); private t = -1; private strokes: Stroke[] = []; private a = 0;
   constructor(private g: Gfx, private art: CardArt, private lumi: Lumi) {}
   /** She wipes the table, with one arm from left to right or with both, from the middle to the sides. */
   get busy(): boolean { return this.t >= 0; }
@@ -36,7 +37,10 @@ export class Arms {
     this.g.mesh(t, this.mesh, [1, 0, 0, 1, 0, 0], { alpha, tint, rims: this.lumi.light.rims.map((e) => ({ ...e, k: e.k * 0.6 })) });
   }
 }
-/** A sleeve of black silk, its shoulder at the top: solid black, a few folds, one cold edge of light. */
+/** A sleeve of black silk, its shoulder at the top: solid black like the painted ones, with the same few white folds and a pink one. */
 function silk(): HTMLCanvasElement {
-  const [e, c] = canvas(200, 520); shape(c, [[14, 0], [186, 0], [190, 150], [178, 300], [184, 430], [172, 520], [30, 520], [18, 420], [24, 280], [8, 140]], '#07050b'); for (const [x, y, l, b, w] of [[40, 40, 150, 26, 5], [66, 150, 190, -18, 6], [128, 60, 200, 30, 4], [150, 250, 170, -26, 6], [60, 330, 130, 24, 5], [112, 380, 110, -16, 4]] as const) stroke(c, [[x, y, 0.6], [x + b, y + l * 0.45, w], [x + b * 0.5, y + l, 0.6]], '#2f2348', 0.8, x); stroke(c, [[170, 30, 0.6], [178, 170, 3.4], [168, 320, 2.6], [172, 480, 0.6]], '#6d5596', 0.8, 9); return e;
+  const [e, c] = canvas(200, 520); shape(c, [[14, 0], [186, 0], [190, 150], [178, 300], [184, 430], [172, 520], [30, 520], [18, 420], [24, 280], [8, 140]], '#000000');
+  const folds: [x: number, y: number, long: number, bend: number, width: number, ink: string][] = [[52, 90, 120, 20, 3.6, WHITE], [136, 170, 96, -16, 3.2, WHITE], [70, 330, 84, 14, 3, WHITE], [150, 60, 74, 12, 2.6, PINK], [44, 250, 60, -10, 2.4, PINK]];
+  for (const [x, y, long, bend, width, ink] of folds) stroke(c, [[x, y, 0.4], [x + bend, y + long * 0.5, width], [x + bend * 0.4, y + long, 0.4]], ink, 0.5, x);
+  return e;
 }
