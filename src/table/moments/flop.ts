@@ -28,7 +28,7 @@ export async function flopDown(table: CardTable, { overload, dust }: Flops): Pro
   hud.floats.banner(g.tr(TABLE.asleep), [960, 236], 'gold', 1900);
   if (overload >= 2) {
     const text = g.tr(TABLE.overload, { n: Math.floor(overload) });
-    hud.floats.banner(text, [960, 356], 'pink', 1700);
+    hud.floats.banner(text, [960, 384], 'pink', 1700);
   }
   await g.wait(420);
   await payDust(table, dust);
