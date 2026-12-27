@@ -59,6 +59,7 @@ export class Sleeper implements Sleeping {
     this.g.world.asleep = this;
     this.squash.x = 1;
     this.time = -FIRST_BREATH;
+    this.g.snd.ambience('asleep', undefined, 0.3); // goes on if it can be heard already
     this.bubble = 0;
     this.stir();
   }

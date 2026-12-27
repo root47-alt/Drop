@@ -40,8 +40,9 @@ export class FrameSounds {
     this.snd.prepare(pieceFor(0).track);
   }
 
-  /** She has not slept, no. */
+  /** She has not slept, no. And nobody has snored. */
   sheWakesUp(): void {
+    this.snd.ambience(null, undefined, 0.2);
     this.snd.hum('gasp');
   }
 
