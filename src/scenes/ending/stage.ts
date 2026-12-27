@@ -9,6 +9,7 @@ import { E } from '../../ui/strings_ending.ts';
 import { card } from '../../ui/cutin.ts';
 import type { PlayOpt } from '../play.ts';
 import { bubble } from '../phone/shell.ts';
+import { eyelids, type Eye } from './eye.ts';
 import { led, radio } from './minute.ts';
 
 /** Everything an ending needs besides the room and her: things that lie, drop, fly and pop up. They lie under the lines, so the words stay readable. */
@@ -27,14 +28,14 @@ export interface Panel extends Prop { inner: HTMLElement }
 export const bake = (src: string, w: number, hh: number, k = 1): Promise<HTMLCanvasElement> => new Promise((res) => { const i = new Image(), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(hh * k); c.style.width = `${w}px`; c.style.height = `${hh}px`; i.onload = () => { c.getContext('2d')!.drawImage(i, 0, 0, c.width, c.height); res(c); }; i.onerror = () => res(c); i.src = src; });
 
 export class Stage {
-  readonly box = h('div.en-stage'); /** The button that skips the scene. */ corner: HTMLElement | null = null; /** The player has had enough of this scene. */ over = false; private closed = false; private undos: (() => void)[] = []; private runs = new Set<() => void>(); private d; private seed = 1; private strips: Prop[] = []; readonly w; readonly L;
+  readonly box = h('div.en-stage'); /** The button that skips the scene. */ corner: HTMLElement | null = null; /** The player has had enough of this scene. */ over = false; private closed = false; private undos: (() => void)[] = []; private runs = new Set<() => void>(); private d; private seed = 1; private strips: Prop[] = []; private eye: Eye | null = null; private shutNow = 0; readonly w; readonly L;
   /** Her handwriting at the moment: letters in the air, a page of her guest book, or the words under a picture. */ hand: 'air' | 'page' | 'post' = 'air';
   constructor(readonly g: Game, readonly o: PlayOpt = {}) {
     this.w = g.world; this.L = g.world.lumi; g.ui.hud.append(this.box); this.d = g.dir; const look = (): void => { if (this.closed) return; if (g.dir !== this.d) this.close(); else requestAnimationFrame(look); }; requestAnimationFrame(look);
   }
   /** Runs at the end of the scene, and also when the player leaves it through the menu. */
   undo(f: () => void): void { this.undos.push(f); }
-  close(): void { if (this.closed) return; if (this.g.dir === this.d) for (const e of [...this.runs]) e(); this.runs.clear(); this.closed = true; this.write('air'); for (const f of this.undos.reverse()) f(); this.L.gape = 0; this.L.aside.x.snap(0); this.L.aside.y.snap(0); this.L.aside.s.snap(1); this.box.remove(); }
+  close(): void { if (this.closed) return; if (this.g.dir === this.d) for (const e of [...this.runs]) e(); this.runs.clear(); this.closed = true; this.write('air'); for (const f of this.undos.reverse()) f(); this.L.gape = 0; this.L.aside.x.snap(0); this.L.aside.y.snap(0); this.L.aside.s.snap(1); this.eye?.el.remove(); this.box.remove(); }
   /** Makes something out of a drawing that can stand behind her. */
   solid(c: HTMLCanvasElement): Tex { const t = this.g.gfx.tex(c); this.undo(() => { if (this.w.stand?.tex === t) this.w.stand = null; this.g.gfx.free(t); }); return t; }
   tick(f: (dt: number) => void): () => void { this.g.ticks.add(f); const off = (): void => { this.g.ticks.delete(f); }; this.undo(off); return off; }
@@ -55,7 +56,10 @@ export class Stage {
   /** Black until something lifts it. */
   dark(): void { this.w.black = true; this.g.gfx.post.fade = 1; }
   async lift(ms = 700): Promise<void> { const p = this.g.gfx.post; if (!this.w.black && p.fade <= 0) return; this.w.black = false; const f = p.fade; await this.g.dir.tween(this.g.ui.fast ? Math.min(ms, 160) : ms, (k) => { if (!this.closed && !this.w.black) p.fade = f * (1 - k); }, inOutQuad); }
-  lids(to: number, ms = 900): Promise<void> { const p = this.g.gfx.post, f = p.lids; return this.tween(ms, (k) => { p.lids = f + (to - f) * k; }); }
+  /** Your eyelids: 0 open, 1 shut. */
+  get shut(): number { return this.shutNow; }
+  set shut(k: number) { if (k > 0 && !this.eye) { this.eye = eyelids(); this.box.after(this.eye.el); } this.shutNow = k; this.eye?.set(k); if (this.eye) this.eye.el.style.display = k > 0.002 ? '' : 'none'; }
+  lids(to: number, ms = 900): Promise<void> { const f = this.shut; return this.tween(ms, (k) => { this.shut = f + (to - f) * k; }); }
   flash(k = 0.8, c: [number, number, number] = [1, 1, 1], ms = 500): void { const p = this.g.gfx.post, q = this.g.data.settings.flash ? k : k * 0.25; p.flash = c; p.flashK = q; void this.g.dir.tween(ms, (t) => { p.flashK = q * (1 - t); }, outCubic); }
   /** Puts another picture where the room is, for as long as the scene lasts. */
   async scenery(src: string | HTMLCanvasElement, w = 2304, hh = 1317): Promise<void> { const c = typeof src === 'string' ? await bake(src, w, hh) : src; if (this.closed) return; const t = this.w.tex, own = { night: t.night, noon: t.noon }, mine = this.g.gfx.tex(c); t.night = t.noon = mine; let on = true; this.home = () => { if (on) { on = false; Object.assign(t, own); this.g.gfx.free(mine); } }; this.undo(this.home); }

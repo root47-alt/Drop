@@ -9,13 +9,15 @@ import { getLang } from '../../engine/i18n.ts';
 import { spaceless, words } from '../../engine/words.ts';
 import { INK, area, data, group, hatch, line, round, sheetBack, svg } from '../../ui/scrap.ts';
 import { E } from '../../ui/strings_ending.ts';
-import { blanket, calendar, hand, leaf, leg, note, spoons, zapper } from './props.ts';
+import { breath, quilted, tin } from './bed.ts';
+import { calendar, leaf, leg, note, spoons, zapper } from './props.ts';
 import { across, type Across } from './across.ts';
 import { handset, knobs } from './handset.ts';
 import { Silk, kneeLine, knees } from './silk.ts';
 import { PLH6, PLW6, VH, VW, caseBack, caseFront, lamp6, palm, pinned, plate6 } from './vitrine.ts';
 import { bubble } from '../phone/shell.ts';
 import { BENH, BENW, COUNTER, DUSTH, DUSTW, TILLH, TILLW, WATH, WATW, bench, cardigan, counterTop, ding, dustJar, gluedWing, lampWall, needle, till, wattHand } from './watts.ts';
+import { noteDown, yourHand } from './awake.ts';
 import { STH, STW, arriving, coffee, led } from './minute.ts';
 import { FLH, FLW, LIH, LIW, flight, landing3, landing5, lift, street, type Lift } from './stairs.ts';
 import { MOONLIGHT, embers, front, plate, steam, toast, toaster, under } from './kitchen.ts';
@@ -39,10 +41,10 @@ const follow = (s: Stage, f: (v: number, t: number) => void, start = 0, secs = 0
 // ================================================================ 1 GOOD NIGHT: what you see from under a blanket
 const goodnight: Show = {
   cut: true,
-  enter: (s) => {
-    s.room({ bulbs: 1, peek: { eyes: 'wide', mouth: 'smile', ant: 'up', wings: 'open' } }); s.w.look(0, -36, 1.1, true); const up = s.put(blanket('top'), {}, 'en-up'), low = s.put(blanket('low'), {}, 'en-low'); let beat = 0;
+  enter: async (s) => {
+    const [a, b] = await Promise.all([quilted('top'), quilted('low')]); if (s.over) return; s.room({ bulbs: 1, peek: { eyes: 'wide', mouth: 'smile', ant: 'up', wings: 'open' } }); s.w.look(0, -36, 1.1, true); const up = s.put(a, {}, 'en-up'), low = s.put(b, {}, 'en-low'); let beat = 0;
     // 0 is shut, 1 as far as you dare. You breathe a little too well.
-    gap = follow(s, (v, t) => { const b = Math.sin(t * 1.25) * 17 * Math.min(1, v * 3); up.set({ y: lerp(560, 28, v) - b, r: -0.6 }); low.set({ y: lerp(610, 1000, v) + b, r: 0.5 }); if (Math.floor((t * 1.25) / 6.283) !== beat) { beat = Math.floor((t * 1.25) / 6.283); s.g.snd.sfx('wind', { vol: 0.16, rate: 0.62 }); } }, 0, 0.16);
+    gap = follow(s, (v, t) => { const b = Math.sin(t * 1.25) * 17 * Math.min(1, v * 3); up.set({ y: lerp(541, 9, v) - b, r: -0.6 }); low.set({ y: lerp(629, 1019, v) + b, r: 0.5 }); if (Math.floor((t * 1.25) / 6.283) !== beat) { beat = Math.floor((t * 1.25) / 6.283); s.g.snd.sfx('wind', { vol: 0.16, rate: 0.62 }); } }, 0, 0.16);
   },
   cues: {
     'fx:black': done, 'Under the blanket': (s) => { void s.lift(500); gap.to = 0.52; }, 'Somebody in there': (s) => { gap.to = 0.74; s.L.pose({ eyes: 'sly', ant: 'twitch' }); }, 'Good night, GORGEOUS': (s) => { s.L.pose({ eyes: 'happy', ant: 'up' }); s.L.nod(0.6); },
@@ -53,18 +55,27 @@ const goodnight: Show = {
 let gap = { to: 0 };
 
 // ================================================================ 2 LIGHTS OUT: uncanny, then gentle
+let quilt2: Promise<HTMLCanvasElement>;
 const lightsout: Show = {
   enter: async (s) => {
-    const { g, w, L } = s; w.windowOpen = false; const i = Math.max(0, w.bulbs.findIndex((b) => b.there)); L.pose({ body: 'sit', eyes: 'sly', mouth: 'grin', ant: 'right', wings: 'open' }); w.plug(i, 'warm'); w.flicker(0.8); g.snd.sfx('bulb_flicker'); g.snd.hum('proud'); g.ui.put('speech', E.cut); await g.wait(120); await s.typed(); g.snd.sfx('power_down'); w.snuff(i, false); g.ui.hush(); L.talk = 0; g.snd.music(null, undefined, 0.1); g.snd.ambience('dark'); s.dark(); await g.wait(500);
+    const { g, w, L } = s; w.windowOpen = false; quilt2 = g.wait(2600).then(() => quilted('knees')); const i = Math.max(0, w.bulbs.findIndex((b) => b.there)); L.pose({ body: 'sit', eyes: 'sly', mouth: 'grin', ant: 'right', wings: 'open' }); w.plug(i, 'warm'); w.flicker(0.8); g.snd.sfx('bulb_flicker'); g.snd.hum('proud'); g.ui.put('speech', E.cut); await g.wait(120); await s.typed(); g.snd.sfx('power_down'); w.snuff(i, false); g.ui.hush(); L.talk = 0; g.snd.music(null, undefined, 0.1); g.snd.ambience('dark'); s.dark(); await g.wait(500);
   },
   cues: {
     'fx:black': done, 'fx:silence': done, 'pose:sit': (s) => { s.w.look(0, -40, 1.12); },
-    'There is only the moon': (s) => { s.g.playMusic('gone', 3); void s.tween(3600, (k) => { s.w.dawn = 0.92 * k; }); s.L.wear = 0; s.L.pose({ wings: 'open', ant: 'calm' }); s.L.pop(); s.w.dust(16); },
-    'She puts the cards back': (s) => { s.g.snd.sfx('card_shuffle', { vol: 0.35 }); s.L.pose({ body: 'lean', eyes: 'calm', wings: 'calm' }); s.L.nod(0.5); const p = s.put(blanket('knees'), { y: 1480 }); void s.g.wait(700).then(() => { s.g.snd.sfx('page', { vol: 0.35, rate: 0.6 }); void p.to({ y: 1055 }, 1500, outCubic); }); },
+    'There is only the moon': (s) => { s.g.playMusic('gone', 3); s.w.moon = 1; void s.tween(3600, (k) => { s.w.dusk = MOONLIT * k; }); s.L.wear = 0; s.L.pose({ wings: 'open', ant: 'calm' }); s.L.pop(); s.w.dust(16); },
+    // The cards go into the tin one after the other, and the lid makes hardly any noise.
+    'She puts the cards back': async (s) => {
+      const t = tin(), inside = t.children[1] as HTMLElement, lid = t.children[3] as HTMLElement, p = s.put(t, { x: 2160, y: 866, k: 0.86 }, 'en-moonlit'); lid.style.transform = 'translate(150px, -176px) rotate(24deg)'; s.L.pose({ body: 'lean', eyes: 'calm', wings: 'calm' }); s.L.gaze = { x: 0.9, y: 0.4 }; void p.to({ x: 1722 }, 420, outCubic);
+      void (async () => {
+        await s.g.wait(380); for (let i = 0; i < 4 && !s.over; i++) { const c = s.put(h('img.en-card', { src: 'art/cards/back.webp', alt: '' }), { x: 1010, y: 720, k: 0.5, r: -14 }); s.g.snd.sfx('card_take', { vol: 0.22, rate: 0.9 }); void c.to({ x: 1708 + 9 * (i % 2), y: 640, k: 0.62, r: 8 }, 300, outCubic).then(() => { c.el.remove(); if (s.over) return; const e = h('img', { src: 'art/cards/back.webp', alt: '' }); inside.append(e); void s.tween(180, (k) => { e.style.transform = `translate(${(i % 2) * 8}px, ${(-60 + 226 * k + i * 4).toFixed(1)}px) rotate(${(8 - 5 * k).toFixed(1)}deg)`; }).then(() => { s.g.snd.sfx('card_place', { vol: 0.14, rate: 0.9 }); }); }); await s.g.wait(210); }
+        await s.g.wait(520); if (s.over) return; await s.tween(420, (k) => { lid.style.transform = `translate(${(150 * (1 - k)).toFixed(1)}px, ${(-176 * (1 - k) - 26 * Math.sin(k * Math.PI)).toFixed(1)}px) rotate(${(24 * (1 - k)).toFixed(1)}deg)`; }, inOutQuad); s.g.snd.sfx('tap', { vol: 0.16, rate: 0.7 }); s.L.gaze = null; s.L.nod(0.5);
+        const bed = await quilt2; if (s.over) return; const q = s.put(bed, { y: 1500 }, 'en-moonlit'); s.g.snd.sfx('page', { vol: 0.35, rate: 0.6 }); void q.to({ y: 1075 }, 1500, outCubic);
+      })();
+    },
     'pose:turn': (s) => { s.w.look(0, 0, 1); }, 'fx:window': (s) => { s.L.aside.x.to = 120; },
   },
   // You have found the switch.
-  leave: async (s) => { const { g, w, L } = s; g.snd.sfx('press'); await g.wait(180); g.snd.music(null, undefined, 0.2); const r = g.run?.bulbs ?? []; w.dawn = 0; w.setBulbs(r.map((b, i) => ({ ...b, on: i < 2 })), false); g.snd.sfx('bulb_on'); g.snd.ambience('room'); s.flash(0.7, [1, 0.93, 0.8], 700); w.flicker(0.5); L.jump(1); L.pose({ body: 'turn', ant: 'up', wings: 'open' }); L.wear = 5 - (g.run?.wings ?? 5); await g.wait(900); },
+  leave: async (s) => { const { g, w, L } = s; g.snd.sfx('press'); await g.wait(180); g.snd.music(null, undefined, 0.2); const r = g.run?.bulbs ?? []; w.dusk = w.moon = 0; w.setBulbs(r.map((b, i) => ({ ...b, on: i < 2 })), false); g.snd.sfx('bulb_on'); g.snd.ambience('room'); s.flash(0.7, [1, 0.93, 0.8], 700); w.flicker(0.5); L.jump(1); L.pose({ body: 'turn', ant: 'up', wings: 'open' }); L.wear = 5 - (g.run?.wings ?? 5); await g.wait(900); },
   rest: (s) => { s.room({ bulbs: 2, open: true, her: { body: 'turn', ant: 'up', wings: 'open' } }); },
 };
 
@@ -183,9 +194,9 @@ const sleep: Show = {
   cut: true, enter: (s) => { s.room(); s.w.look(0, 30, 1.06, true); const { el, screen } = handset('lumi', 'Lumi', photo(s.g, { pose: { eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'open' }, zoom: 1.9, y: 60 }, 220, 220)); const p = s.put(el, { x: 960, y: 1800, r: -3 }), say = h('div.en-say', { style: { backgroundImage: `url("${data(svg(400, 176, bubble(400, 176, 4, '#fff6e4', { ink: 7, tail: 1 })))}")` } }, h('span')); screen.append(say); chat8 = say.firstElementChild as HTMLElement; phone8 = p; void p.to({ y: 700 }, 460); void s.lift(500); return s.g.wait(260); },
   cues: {
     'pose:gone': done, 'You write "haha"': (s) => { const ha = s.g.tr(E.haha); chat8.parentElement!.classList.add('on'); void (async () => { await s.g.wait(500); for (const ch of ha) { chat8.textContent += ch; s.g.snd.sfx('ui_type'); await s.g.wait(240); } await s.g.wait(500); await s.lids(0.55, 700); await s.lids(0.3, 500); s.g.snd.hum('sleepy', { vol: 0.35, rate: 0.8 }); await s.lids(1, 1100); })(); },
-    'fx:black': async (s) => { await s.lids(1, 260); s.dark(); s.g.gfx.post.lids = 0; void phone8.out({}, 60); s.w.look(0, 0, 1, true); return true; }, 'fx:tap': (s) => { s.g.snd.sfx('tap', { vol: 0.5 }); }, '3:04. Something taps': (s) => { const t = s.put(h('div.en-glowtime', null, '3:04'), { x: 960, y: 420, a: 0 }); void t.to({ a: 1 }, 700, inOutQuad); clock8 = t; void s.g.wait(1300).then(() => s.g.snd.sfx('tap', { vol: 0.5, pan: -0.1 })); }, wait: (s) => { void clock8.out({}, 700); },
-    'fx:dawn': (s) => { s.room({ noon: 0.8, dusk: 1, bulbs: 0 }); s.dark(); s.g.snd.ambience('evening'); s.clock('4:07', { x: 1560, y: 706, r: 3 }, true); const n = s.put(note('tick').replace(/<path[^>]*2f7a52[^>]*>/, ''), { x: 800, y: 770, r: -9, k: 0.8 }); note8 = n; return true; }, 'fx:light': async (s) => { s.g.gfx.post.lids = 1; s.g.gfx.post.fade = 0; s.w.black = false; await s.lids(0.4, 700); await s.lids(0.75, 380); await s.lids(0, 700); return true; },
-    'i played for both': (s) => { s.g.playMusic('gone', 6); void note8.out({ y: 640, k: 1.2 }, 200); s.write('page'); s.leaf(3); }, 'And on the back of your left hand': (s) => { s.write('air'); s.g.ui.hush(); hand8 = s.put(h('div.en-hands', null, h('i', { html: hand(0, false) }), h('i', { html: hand(1) }), h('i', { html: hand(0) })), { x: 930, y: 1860, r: -4, k: 0.93 }); void hand8.to({ y: 612 }, 620); grip(0); s.g.snd.hum('curious', { vol: 0.5 }); },
+    'fx:black': async (s) => { await s.lids(1, 260); s.dark(); s.shut = 0; void phone8.out({}, 60); s.w.look(0, 0, 1, true); return true; }, 'fx:tap': (s) => { s.g.snd.sfx('tap', { vol: 0.5 }); }, '3:04. Something taps': (s) => { const t = s.put(led('3:04'), { x: 960, y: 420, a: 0, k: 2.6 }); void t.to({ a: 1 }, 700, inOutQuad); clock8 = t; void s.g.wait(1300).then(() => s.g.snd.sfx('tap', { vol: 0.5, pan: -0.1 })); }, wait: (s) => { void clock8.out({}, 700); },
+    'fx:dawn': (s) => { s.room({ noon: 0.8, dusk: 1, bulbs: 0 }); s.dark(); s.g.snd.ambience('evening'); s.clock('4:07', { x: 1742, y: 868, r: 2, k: 0.74 }, true); note8 = s.put(noteDown(), { x: 178, y: 958, r: -3, k: 0.8 }); return true; }, 'fx:light': async (s) => { s.shut = 1; s.g.gfx.post.fade = 0; s.w.black = false; await s.lids(0.4, 700); await s.lids(0.75, 380); await s.lids(0, 700); return true; },
+    'i played for both': (s) => { s.g.playMusic('gone', 6); void note8.out({ x: 300, y: 640, k: 1.4, r: 4 }, 220); s.write('page'); s.leaf(3); }, 'And on the back of your left hand': (s) => { s.write('air'); s.g.ui.hush(); hand8 = s.put(h('div.en-hands', null, h('i', { html: yourHand(false, false) }), h('i', { html: yourHand(true) }), h('i', { html: yourHand(false) })), { x: 930, y: 1860, r: -4, k: 0.93 }); void hand8.to({ y: 612 }, 620); grip(0); s.g.snd.hum('curious', { vol: 0.5 }); },
     'You close your hand': (s) => { void (async () => { for (let i = 0; i < 9 && !s.over; i++) { grip(1); void hand8.to({ k: 0.89, r: -7 }, 120); s.g.snd.sfx('press', { vol: 0.3 }); if (!i) s.g.snd.hum('happy', { vol: 0.6 }); await s.g.wait(1300); grip(2); void hand8.to({ k: 0.93, r: -4 }, 200); if (!i) s.g.snd.hum('sleepy', { vol: 0.7 }); await s.g.wait(1700); } })(); },
   },
   leave: (s) => hand8.out({ y: 1860 }, 360), rest: (s) => s.room({ noon: 0.8, dusk: 1, bulbs: 0 }),
@@ -257,7 +268,7 @@ const stairs: Show = {
       void s.g.wait(420).then(async () => { for (let n = 6; n > -9 && !s.over && panel11 === p; n--) { s.g.snd.sfx('tap', { vol: 0.3 * Math.min(1, (n + 10) / 9), rate: 0.62 }); await s.tween(n < 0 ? 240 : 190, (k) => f.step(n + 1 - k, Math.sin(k * Math.PI) * (n < 0 ? 5 : 11))); await s.g.wait(n < 0 ? 70 : 120); } });
     },
     'fifth floor.': (s) => { void panel11?.out({ x: 2500, r: 4 }, 420); panel11 = null; s.post(landing5(), '3:41'); }, 'third floor.': (s) => { s.post(landing3(), '4:58', { r: 8 }); void s.typed().then(() => s.g.wait(500)).then(() => s.lids(0.62, 900)).then(() => s.lids(0.3, 260)).then(() => s.lids(0.8, 1100)); },
-    'fx:black': async (s) => { s.g.ui.hush(); await s.lids(1, 500); s.dark(); s.w.dusk = 0; s.box.replaceChildren(); s.write('air'); return true; }, 'fx:light': async (s) => { s.g.gfx.post.lids = 1; s.g.gfx.post.fade = 0; s.w.dawn = 0.6; s.w.cut(); s.w.black = false; await s.lids(0, 900); s.g.playMusic('gone', 3); return true; }, 'outside. the moon waited': (s) => { s.post(street(), '6:12'); void s.tween(3400, (k) => { s.w.dawn = 0.6 + 0.4 * k; }, outCubic); },
+    'fx:black': async (s) => { s.g.ui.hush(); await s.lids(1, 500); s.dark(); s.w.dusk = 0; s.box.replaceChildren(); s.write('air'); return true; }, 'fx:light': async (s) => { s.shut = 1; s.g.gfx.post.fade = 0; s.w.dawn = 0.6; s.w.cut(); s.w.black = false; await s.lids(0, 900); s.g.playMusic('gone', 3); return true; }, 'outside. the moon waited': (s) => { s.post(street(), '6:12'); void s.tween(3400, (k) => { s.w.dawn = 0.6 + 0.4 * k; }, outCubic); },
   },
   leave: (s) => s.g.wait(200), rest: (s) => s.room({ dawn: 1, bulbs: 0, open: true }),
 };
@@ -278,7 +289,7 @@ const moonrise: Show = {
     // Only now, when she turns round, does the week's tune begin, and it begins with her alone.
     'pose:turn': (s) => { s.g.snd.music(null); s.g.playMusic('moonrise', 0.3); s.w.dusk = MOONLIT; s.L.gaze = null; s.L.aside.x.to = 250; s.L.aside.y.to = 40; s.w.look(-40, -70, 1.14); }, 'The moon. It has been there': (s) => { s.w.look(-30, -130, 1.3); s.w.burst('dot', 960, 300, 10, [0.9, 0.92, 1], { v: 60, g: 6, s: 0.1, life: 3 }); },
     'She lifts a finger': (s) => { void s.typed().then(() => { if (s.over) return; s.L.pose({ body: 'sit', eyes: 'calm', ant: 'up' }); s.w.look(-20, -60, 1.12); s.L.aside.x.to = 230; }); }, 'First things first': (s) => { s.L.pose({ eyes: 'sly', ant: 'twitch' }); s.L.nod(0.6); },
-    'You breathe on it': (s) => { s.g.snd.sfx('wind', { vol: 0.4, rate: 0.7 }); s.L.pose({ body: 'turn', ant: 'up' }); s.w.look(-30, -110, 1.26); fog12 = s.put(h('div.en-fog', null, h('span', null, ...words(s.g.tr(FOG), getLang()).filter((w) => !w.space).flatMap(({ s: w }, i) => [h('i', { style: { animationDelay: `${900 + i * 170}ms` } }, w), spaceless(getLang()) ? '' : ' ']))), { x: 880, y: 440, k: 0.5, a: 0, r: -3 }); void fog12.to({ k: 1, a: 1 }, 1100, outCubic); void s.g.wait(900).then(() => s.g.snd.sfx('scratch', { vol: 0.35, rate: 1.4 })); },
+    'You breathe on it': (s) => { s.g.snd.sfx('wind', { vol: 0.4, rate: 0.7 }); s.L.pose({ body: 'turn', ant: 'up' }); s.w.look(-30, -110, 1.26); fog12 = s.put(h('div.en-fog', null, h('b', { html: breath() }), h('span', null, ...words(s.g.tr(FOG), getLang()).filter((w) => !w.space).flatMap(({ s: w }, i) => [h('i', { style: { animationDelay: `${900 + i * 170}ms` } }, w), spaceless(getLang()) ? '' : ' ']))), { x: 880, y: 440, k: 0.5, a: 0, r: -3 }); void fog12.to({ k: 1, a: 1 }, 1100, outCubic); void s.g.wait(900).then(() => s.g.snd.sfx('scratch', { vol: 0.35, rate: 1.4 })); },
     'She waits, in case': (s) => { s.L.pose({ ant: 'flat' }); void s.g.wait(1700).then(() => s.L.pose({ ant: 'calm' })); },
     // She stands at the window with her back to you: first the leaves swing out, then hers do.
     'fx:window': (s) => { void fog12?.out({ y: 60 }, 420); s.w.look(-20, -50, 1.1); s.L.aside.x.to = 215; }, 'pose:sit#2': async (s) => { s.g.snd.sfx('wing_open', { vol: 0.3 }); await s.g.wait(420); return true; },
@@ -292,7 +303,7 @@ const moonrise: Show = {
     },
     'fx:hum#2': (s) => { s.g.snd.hum('sing_dark', { vol: 0.4 }); void s.g.wait(2600).then(() => { if (!s.over) s.g.snd.hum('sing_dark', { vol: 0.16, rate: 1 }); }); return true; }, 'You can hear her humming': (s) => { void s.g.wait(4200).then(() => { if (!s.over) s.g.snd.music(null, undefined, 3.2); }); },
     'Dark, and quiet': (s) => { s.w.dusk = 0; s.w.look(0, 0, 1); }, 'The fridge starts to hum': (s) => { s.g.snd.hum('sing', { vol: 0.42, rate: 0.52 }); }, 'One floor down': (s) => { s.g.snd.hum('sing_dark', { vol: 0.5, rate: 0.66 }); s.w.shake(0.05); }, 'You close your eyes': (s) => { void s.typed().then(() => s.lids(1, 1800)); },
-    'fx:black': async (s) => { s.g.ui.hush(); await s.lids(1, 420); s.dark(); s.g.gfx.post.lids = 0; return true; }, 'fx:dawn': (s) => { s.room({ noon: 1, bulbs: 0, open: true }); s.dark(); s.w.showBulbs = 0; s.g.snd.ambience('day'); return s.g.wait(300).then(done); }, 'fx:light': async (s) => { s.g.gfx.post.lids = 1; s.g.gfx.post.fade = 0; s.w.black = false; await s.lids(0.5, 900); await s.lids(0.8, 300); await s.lids(0, 900); return true; },
+    'fx:black': async (s) => { s.g.ui.hush(); await s.lids(1, 420); s.dark(); s.shut = 0; return true; }, 'fx:dawn': (s) => { s.room({ noon: 1, bulbs: 0, open: true }); s.dark(); s.w.showBulbs = 0; s.g.snd.ambience('day'); return s.g.wait(300).then(done); }, 'fx:light': async (s) => { s.shut = 1; s.g.gfx.post.fade = 0; s.w.black = false; await s.lids(0.5, 900); await s.lids(0.8, 300); await s.lids(0, 900); return true; },
     'You wake at noon': (s) => { s.id({ x: 300, y: 772, k: 0.5, r: -11 }); }, // the deposit is still here
     'There is a leaf': (s) => { const p = s.put(leaf(), { x: 1180, y: -120, r: -40, k: 1.05 }); leaf12 = p; fall12 = true; void s.tween(1900, (k) => { if (fall12) p.set({ x: 1180 - k * 520 + Math.sin(k * 9) * 90 * (1 - k), y: -120 + k * 860, r: -40 + Math.sin(k * 8) * 50 * (1 - k) + k * 32 }); }, (k) => k).then(() => { if (fall12) s.g.snd.sfx('card_place', { vol: 0.3 }); }); void s.typed().then(() => { if (s.over || !fall12) return; spoon12 = s.drop(spoons(), { x: 1430, y: -160 }, { x: 1430, y: 170, r: -2, k: 1.1 }, 420); s.g.snd.sfx('bell', { vol: 0.25, rate: 1.7 }); }); },
     'Six messages from Noa': async (s, b) => { fall12 = false; /* Somebody who taps fast gets here while the leaf is still in the air. */ void spoon12?.out({ y: -200 }, 260); void leaf12?.to({ x: 150, y: 950, k: 0.72 }, 400); phone12 = s.drop(handset('noa', s.g.tr(E.noa), h('img', { src: 'art/av/noa.webp', alt: '' })).el, { x: 960, y: 1800, r: 14 }, { x: 950, y: 690, r: -0.6, k: 1 }, 460); await s.g.wait(420); return buzz(s, b); }, '10:15:': buzz, '11:31:': buzz, '11:32:': buzz,
