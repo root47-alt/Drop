@@ -2,6 +2,11 @@
 .fr-clipped {
   position: absolute;
   opacity: 0;
+  /* it hangs from its clip */
+  transform-origin: 0 0;
+}
+.fr-clipped .tm-print {
+  position: relative;
 }
 .fr-clipped.on {
   opacity: 1;
