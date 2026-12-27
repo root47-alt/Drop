@@ -19,6 +19,7 @@ const CUT: Record<string, (m: Mod) => Mod> = {
   night4: () => ({}), night5: () => ({}), night6: () => ({}), night7: () => ({}), insomnia: () => ({}),
   evenings: (m) => ({ evenings: (m.evenings as EveningScript[]).filter((e) => e.day < LAST_NIGHT) }),
   endings: (m) => ({ endings: (m.endings as Ending[]).map((e) => (WHOLE.includes(e.id) ? e : { id: e.id, n: e.n, name: unknown, hint: e.hint, beats: [], closer: blank })) }),
+  relight: (m) => ({ relight: m.relight, short: Object.fromEntries(Object.entries(m.short as Record<string, unknown>).filter(([k]) => parseInt(k) <= LAST_NIGHT)) }),
   presents: (m) => ({ asks: m.asks, askedAll: m.askedAll }),
   truths: (m) => ({ truths: (m.truths as Truth[]).map((x) => (x.from > LAST_NIGHT ? { id: x.id, from: x.from, q: blank, a: [] } : x)) }),
   dares: (m) => ({ silentDares: [], dares: (m.dares as Dare[]).map((x) => (x.from > LAST_NIGHT ? { id: x.id, from: x.from, t: blank, beats: [] } : x)) }),

@@ -334,6 +334,68 @@
     "w": 256.0,
     "h": 220.0
    }
+  },
+  "point": {
+   "low": {
+    "file": "g_point_low.webp",
+    "x": 30.0,
+    "y": 565.0,
+    "w": 1087.0,
+    "h": 226.0
+   },
+   "front": {
+    "file": "g_point_front.webp",
+    "x": 254.0,
+    "y": 662.0,
+    "w": 659.0,
+    "h": 184.0
+   },
+   "over": {
+    "file": "g_point_over.webp",
+    "x": 791.0,
+    "y": 303.0,
+    "w": 180.0,
+    "h": 339.0
+   }
+  },
+  "pinky": {
+   "low": {
+    "file": "g_pinky_low.webp",
+    "x": 30.0,
+    "y": 565.0,
+    "w": 1087.0,
+    "h": 226.0
+   },
+   "front": {
+    "file": "g_pinky_front.webp",
+    "x": 254.0,
+    "y": 662.0,
+    "w": 659.0,
+    "h": 184.0
+   },
+   "over": {
+    "file": "g_pinky_over.webp",
+    "x": 791.0,
+    "y": 382.0,
+    "w": 193.0,
+    "h": 260.0
+   }
+  },
+  "cheer": {
+   "low": {
+    "file": "g_cheer_low.webp",
+    "x": 30.0,
+    "y": 565.0,
+    "w": 1087.0,
+    "h": 226.0
+   },
+   "over": {
+    "file": "g_cheer_over.webp",
+    "x": 142.0,
+    "y": 55.0,
+    "w": 840.0,
+    "h": 546.0
+   }
   }
  }
 }

@@ -24,7 +24,7 @@ export const invert = (m: Mat): Mat => {
 
 export interface Tex { t: WebGLTexture; w: number; h: number; src?: TexImageSource }
 export type Blend = 'normal' | 'add' | 'multiply' | 'screen';
-export interface Rim { x: number; y: number; color: RGB; k: number }
+export interface Rim { x: number; y: number; color: RGB; k: number; /** Only hard edges shine. Where a picture fades out softly into the one below, there is no edge. */ hard?: boolean }
 export interface Draw {
   alpha?: number;
   /** Multiplied with the picture. */
@@ -85,7 +85,7 @@ void main(){
   // Light from behind comes last, so the edge of a shape can still be seen in the dark.
   for (int i = 0; i < 3; i++) if (uRimD[i].z > 0.) {
     vec2 d = uRimD[i].xy * uTexel; float a = 0.; a += texture(uTex, vUv + d).a; a += texture(uTex, vUv + d * .66).a; a += texture(uTex, vUv + d * .33).a;
-    c += uRimC[i] * uRimD[i].z * t.a * (1. - a / 3.) * mix(1., uFall.z, f);
+    c += uRimC[i] * uRimD[i].z * t.a * (uRimD[i].w > 0. ? smoothstep(.24, .6, t.a - a / 3.) : 1. - a / 3.) * mix(1., uFall.z, f);
   }
   float w = uWipe >= 1. ? 1. : smoothstep(uWipe * 1.12, uWipe * 1.12 - .12, vQ.y);
   o = vec4(c, t.a) * uTint.a * w;
@@ -201,7 +201,7 @@ export class Gfx {
     const gl = this.gl, u = this.main.u; this.setBlend(o.blend ?? 'normal'); gl.bindTexture(gl.TEXTURE_2D, t.t);
     gl.uniform3f(u.uA, m[0], m[2], m[4]); gl.uniform3f(u.uB, m[1], m[3], m[5]); const v = o.uv ?? [0, 0, 1, 1]; gl.uniform4f(u.uUv, v[0], v[1], v[2], v[3]);
     const c = o.tint ?? [1, 1, 1]; gl.uniform4f(u.uTint, c[0], c[1], c[2], alpha); const l = o.glow ?? [0, 0, 0]; gl.uniform3f(u.uGlow, l[0], l[1], l[2]); gl.uniform2f(u.uTexel, 1 / t.w, 1 / t.h);
-    const rd = new Float32Array(12), rc = new Float32Array(9); (o.rims ?? []).slice(0, 3).forEach((r, i) => { rd.set([r.x, r.y, r.k, 0], i * 4); rc.set(r.color, i * 3); }); gl.uniform4fv(u.uRimD, rd); gl.uniform3fv(u.uRimC, rc);
+    const rd = new Float32Array(12), rc = new Float32Array(9); (o.rims ?? []).slice(0, 3).forEach((r, i) => { rd.set([r.x, r.y, r.k, r.hard ? 1 : 0], i * 4); rc.set(r.color, i * 3); }); gl.uniform4fv(u.uRimD, rd); gl.uniform3fv(u.uRimC, rc);
     const f = o.fall; gl.uniform3f(u.uFall, f ? f.y0 : 1e6, f ? f.y1 : 2e6, f ? f.k : 1); const s = o.flat; gl.uniform4f(u.uFlat, s?.color[0] ?? 0, s?.color[1] ?? 0, s?.color[2] ?? 0, s?.k ?? 0); gl.uniform1f(u.uWipe, o.wipe ?? 1); gl.uniform1f(u.uVivid, o.vivid ?? 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferData(gl.ARRAY_BUFFER, g.pos, gl.STREAM_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, this.ub); gl.bufferData(gl.ARRAY_BUFFER, g.uv, gl.STREAM_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.index, gl.STREAM_DRAW); gl.drawElements(gl.TRIANGLES, g.index.length, gl.UNSIGNED_SHORT, 0);
