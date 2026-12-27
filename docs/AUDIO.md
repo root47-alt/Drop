@@ -58,6 +58,7 @@ The new game has its own music and its own sounds. In the code every moment has 
 | fingers in her ears | A house rule: she hums along all night long, however cool she is. |
 | the light goes out | A house rule, the loose contact: only the bass goes on, on tiptoe, and she hums to herself. When the light is back, so is the band. |
 | the run is lost | Every lamp that goes out takes an instrument with it: drums, pluck, keys, bell, pad, music box, and the bass at last. Her humming is still there when the last light dies. |
+| a run ends in a painting | The picture has its own music, and nobody snores in it. On the bill after a won run she snores again. |
 
 Falling behind and swaying is done while the game runs (`src/engine/loose.ts`: a short delay for every layer), not in the files. For a new piece that means: eight layers of the same length, written with `tools/audio/music_table.py`. The band is mixed to -18 LUFS without `hum` and `box`. `box` never plays together with the band and has to carry the tune alone, with `hum` beside it. `python tools/audio/check.py level` measures all five states.
 
