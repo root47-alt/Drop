@@ -102,7 +102,7 @@ export class MyString {
   }
 
   /** The lamp sits in its socket, lights up, and its neighbours swing. A new one throws sparks in its colour. */
-  land(lamp: Lamp, sparks?: RGB): void {
+  land(lamp: Lamp, colourOfSparks?: RGB): void {
     const { g, run, strand, sounds } = this.table;
     this.inTheAir.delete(lamp);
     this.show();
@@ -113,8 +113,8 @@ export class MyString {
     sounds.lightUp();
     strand.hangings[socket - 1]?.swing.kick(-0.8);
     strand.hangings[socket + 1]?.swing.kick(0.8);
-    if (!sparks) return;
-    g.world.burst('dot', ...strand.at(socket), SPARKS, sparks, LIKE_A_WELDER);
+    if (!colourOfSparks) return;
+    g.world.burst('dot', ...strand.at(socket), SPARKS, colourOfSparks, LIKE_A_WELDER);
     void this.greet(lamp.id, socket);
   }
 

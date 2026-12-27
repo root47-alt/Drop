@@ -137,10 +137,10 @@ export const NOTE_LINES = [
 
 /** The very first evening. */
 export const FIRST_LINE = t('Evening. I sell light. I take dust.', 'Buenas. Vendo luz. Cobro en polvo.');
-/** She was not dizzy enough, and one of your lamps went home with her. */
+/** She stayed awake, and one of your lamps went home with her. */
 export const ONCE_MORE_LINE = t(
-  'Not dizzy at all? The lamps are fine. It must be her.',
-  '¿Ni un mareo? Las lámparas están bien. Es ella.',
+  'Still awake? The lamps are fine. It must be her.',
+  '¿Sigue despierta? Las lámparas están bien. Es ella.',
 );
 export const LAST_EVENING_LINE = t(
   'Tomorrow is the last one. Same prices.',
