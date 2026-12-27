@@ -55,12 +55,13 @@ export interface Entry {
 /** A new player sees one big word. Everybody else goes on, plays, or looks at what there is to find. */
 export function titleEntries(g: Game, title: TitleActions): Entry[] {
   const { table, profile } = g.data;
+  const isNew = isNewcomer(profile);
   const forever = [options(title), credits(title), ...(window.shell ? [quit(title)] : [])];
-  if (isNewcomer(profile) && !table) return [firstRun(title), ...forever];
+  if (isNew && !table) return [firstRun(title), ...forever];
   return [
     ...(table ? [goOn(g, table, title)] : []),
     play(title),
-    tonight(g, title),
+    ...(isNew ? [] : [tonight(g, title)]), // it may be the hardest tariff
     collection(g, title),
     ...(DEMO ? [store()] : []),
     ...forever,
