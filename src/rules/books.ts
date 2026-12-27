@@ -1,33 +1,35 @@
 /** Keeps the books of a player: what happens in a run, and what is left of it when it is over. */
-import { deedsOf, type DeedId } from './deeds.ts';
+import { deedsOf } from './deeds.ts';
+import { countWaiting, nextDeliveries, type Delivery } from './delivery.ts';
 import type { LampId } from './lamps.ts';
 import type { Event, Part, Run } from './model.ts';
 import { nearestDeed, type Nearly } from './nearly.ts';
 import { NIGHTS } from './night.ts';
 import {
   hardestOpenTariff,
+  hasWonWith,
   noOneFooled,
-  openedBy,
   type Best,
   type Met,
   type Plan,
   type Profile,
-  type Range,
   type Running,
 } from './profile.ts';
-
-/** Something was done for the first time, and this is what it brings. */
-export interface DoneDeed extends Range {
-  deed: DeedId;
-}
 
 export type RecordName = 'watts' | 'night' | 'streak';
 
 /** What the page after a run has to tell. */
 export interface News {
-  deeds: DoneDeed[];
+  /** New lamps, tricks and strings, and the deeds that have brought them. */
+  arrived: Delivery[];
+  /** What the next run will bring for sure, because it is earned already. */
+  next: Delivery[];
+  /** So many things are still to come. */
+  waiting: number;
   /** A tariff that has just opened. */
   tariff: number | null;
+  /** The first run that this player has won with its tariff. */
+  isFirstWin: boolean;
   /** Records of this player that fell in this run. */
   records: RecordName[];
   /** Lamps that hung on this player's string for the first time. */
@@ -40,7 +42,6 @@ export interface News {
 
 export const newRunning = (plan: Plan): Running => ({
   plan,
-  deeds: [],
   firsts: [],
   fooled: noOneFooled(),
   counted: false,
@@ -61,16 +62,10 @@ const runningOf = ({ running }: Profile, { start, tariff }: Run): Running =>
 export function keepBooks(before: Profile, run: Run, events: readonly Event[] = []): Profile {
   const profile = structuredClone(before);
   const running = (profile.running = runningOf(profile, run));
-  noteDeeds(profile, running, run);
+  profile.deeds.push(...deedsOf(run).filter((deed) => !profile.deeds.includes(deed)));
   noteThings(profile, running, run);
   noteLiars(running, events);
   return profile;
-}
-
-function noteDeeds(profile: Profile, running: Running, run: Run): void {
-  const done = deedsOf(run).filter((deed) => !profile.deeds.includes(deed));
-  profile.deeds.push(...done);
-  running.deeds.push(...done);
 }
 
 function noteThings(profile: Profile, running: Running, run: Run): void {
@@ -122,24 +117,35 @@ export const hearMumble = (profile: Profile, id: string): Profile =>
 /** The night it ended in, counted from 1. */
 export const lastNightOf = (run: Run): number => run.night + 1;
 
-/** Closes the books of a run. Whoever wins and stays up comes here twice: then only the records can still change. */
+/** Closes the books of a run, and tells what it was worth. What was earned earlier may arrive now. */
 export function afterRun(before: Profile, run: Run): { profile: Profile; news: News } {
-  const profile = keepBooks(before, run);
+  const profile = closeBooks(before, run);
   const running = profile.running!;
-  const wasOpen = hardestOpenTariff(profile);
-  noteBest(profile, run);
-  noteDay(profile, running, run);
-  if (!running.counted) countRun(profile, running, run);
-  const open = hardestOpenTariff(profile);
+  const [wasOpen, isOpen] = [before, profile].map(hardestOpenTariff);
+  const arrived = nextDeliveries(profile);
+  profile.arrived.push(...arrived.map(({ deed }) => deed));
   const news: News = {
-    deeds: running.deeds.map((deed) => ({ deed, ...openedBy(deed) })),
-    tariff: open > wasOpen ? open : null,
+    arrived,
+    next: nextDeliveries(profile),
+    waiting: countWaiting(profile),
+    tariff: isOpen > wasOpen ? isOpen : null,
+    isFirstWin: hasWonWith(profile, run.tariff) && !hasWonWith(before, run.tariff),
     records: recordsOf(before, profile),
     firsts: running.firsts,
     nearly: nearestDeed(profile, run),
     fooled: running.fooled,
   };
   return { profile: { ...profile, running: run.phase === 'won' ? running : null }, news };
+}
+
+/** Whoever wins and stays up comes here twice: then only the records can still change. */
+export function closeBooks(before: Profile, run: Run): Profile {
+  const profile = keepBooks(before, run);
+  const running = profile.running!;
+  noteBest(profile, run);
+  noteDay(profile, running, run);
+  if (!running.counted) countRun(profile, running, run);
+  return profile;
 }
 
 function countRun(profile: Profile, running: Running, run: Run): void {

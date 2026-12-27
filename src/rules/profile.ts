@@ -40,8 +40,7 @@ export interface Plan {
 /** The run on the table, as far as the rules do not know about it. */
 export interface Running {
   plan: Plan;
-  /** Deeds that were done in this run, and lamps that hang on this player's string for the first time. */
-  deeds: DeedId[];
+  /** Lamps that hang on this player's string for the first time. */
   firsts: LampId[];
   /** Whose lies ended in a Blackout, and how often. */
   fooled: Record<Part, number>;
@@ -51,7 +50,10 @@ export interface Running {
 
 export interface Profile {
   version: 1;
+  /** Everything this player has done. */
   deeds: DeedId[];
+  /** The deeds whose lamps, tricks and strings have come. That takes a while, see delivery.ts. */
+  arrived: DeedId[];
   best: Partial<Record<StringId, Record<number, Best>>>;
   runs: number;
   wins: number;
@@ -80,6 +82,7 @@ const nothingMet = <Id>(): Met<Id> => ({ seen: [], owned: [] });
 export const newProfile = (): Profile => ({
   version: 1,
   deeds: [],
+  arrived: [],
   best: {},
   runs: 0,
   wins: 0,
@@ -109,6 +112,7 @@ export function completeProfile(saved: Partial<Profile> = {}): Profile {
   return {
     ...all,
     deeds: known(DEED_IDS, all.deeds),
+    arrived: known(DEED_IDS, saved.arrived ?? all.deeds),
     lamps: met(LAMP_IDS, all.lamps),
     tricks: met(TRICK_IDS, all.tricks),
     stickers: met(STICKER_IDS, all.stickers),
@@ -125,8 +129,9 @@ export interface Range {
   strings: StringId[];
 }
 
-/** Everything that needs no deed, and everything whose deed is done. */
-export const rangeOf = ({ deeds }: Profile): Range => rangeWhere(({ deed }) => !deed || deeds.includes(deed));
+/** Everything that needs no deed, and everything that a deed has brought. */
+export const rangeOf = ({ arrived }: Profile): Range =>
+  rangeWhere(({ deed }) => !deed || arrived.includes(deed));
 
 /** What one deed brings into the game. */
 export const openedBy = (id: DeedId): Range => rangeWhere(({ deed }) => deed === id);
@@ -139,12 +144,15 @@ function rangeWhere(isThere: (kind: { deed?: DeedId }) => boolean): Range {
   };
 }
 
-/** A tariff is open as soon as a run was won on the one before it, with whatever string. */
+/** With whatever string. */
+export const hasWonWith = ({ best }: Profile, tariff: number): boolean =>
+  Object.values(best).some((byTariff) => byTariff[tariff]?.wins);
+
+/** A tariff is open as soon as a run was won on the one before it. */
 export function hardestOpenTariff(profile: Profile): number {
-  const won = Object.values(profile.best).flatMap((byTariff) =>
-    Object.entries(byTariff).flatMap(([tariff, { wins }]) => (wins ? [Number(tariff)] : [])),
-  );
-  return Math.min(HARDEST_TARIFF, 1 + Math.max(0, ...won));
+  let tariff = HARDEST_TARIFF;
+  while (tariff > 1 && !hasWonWith(profile, tariff - 1)) tariff--;
+  return tariff;
 }
 
 /** The best with this string, whatever the tariff: wins on hard tariffs count most, then nights, then watts. */

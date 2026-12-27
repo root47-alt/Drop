@@ -26,6 +26,12 @@ export function firstsNote(g: Game, lamps: readonly LampId[]): HTMLElement {
   return scrap(12, h('h3', null, g.tr(RESULT.newOnYourWall)), h('div.fr-row', null, ...pictures));
 }
 
+/** So much is still to come for what you have done already. */
+export function waitingNote(g: Game, count: number): HTMLElement {
+  const heading = count === 1 ? g.tr(RESULT.oneToCome) : g.tr(RESULT.stillToCome, { n: count });
+  return scrap(23, h('h3', null, heading), h('p', null, g.tr(RESULT.aFewAfterEveryRun)));
+}
+
 /** The deed that was closest to being done. It is there to make the next run start. */
 export function nearlyNote(g: Game, { deed, have, need }: Nearly): HTMLElement {
   const count = h('em', null, g.tr(RESULT.count, { have, need }));

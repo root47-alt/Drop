@@ -21,6 +21,8 @@ export function linesAbout(g: Game, ware: Ware, state: State): HTMLElement[] {
 
 /** The deed that brings it, or the advice to keep an eye on Watt's counter. */
 function wayToIt(g: Game, { deed }: Ware): HTMLElement[] {
-  if (!deed || g.data.profile.deeds.includes(deed)) return [h('p', null, g.tr(COLLECTION.askWatt))];
+  const { deeds, arrived } = g.data.profile;
+  if (!deed || arrived.includes(deed)) return [h('p', null, g.tr(COLLECTION.askWatt))];
+  if (deeds.includes(deed)) return [h('p', null, g.tr(COLLECTION.comesSoon))];
   return [h('h3', null, g.tr(COLLECTION.needsDeed)), h('p', null, g.tr(DEEDS[deed].text))];
 }

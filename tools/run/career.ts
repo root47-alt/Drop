@@ -55,7 +55,7 @@ function playOnce(before: Profile, kind: Kind, seed: number, nth: number): { pro
   return afterRun(profile, run);
 }
 
-const isNew = ({ deeds, tariff }: News): boolean => deeds.length > 0 || tariff !== null;
+const isNew = ({ arrived, tariff }: News): boolean => arrived.length > 0 || tariff !== null;
 const percent = (part: number, whole: number): string => `${Math.round((100 * part) / whole)}%`.padStart(4);
 
 function report(kind: Kind, careers: readonly Career[]): void {

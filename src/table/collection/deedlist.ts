@@ -44,21 +44,24 @@ export class DeedList implements Board {
     const isDone = this.isDone(id);
     const row = h('button.co-deed', null, checkbox(isDone), h('span', null, this.g.tr(DEEDS[id].text)));
     row.classList.toggle('done', isDone);
-    row.addEventListener('pick', () => this.showcase.show(this.reward(id, isDone)));
+    row.addEventListener('pick', () => this.showcase.show(this.reward(id)));
     row.addEventListener('click', () => this.showcase.touch());
     return row;
   }
 
-  /** Until it is done, there are only black shapes. */
-  private reward(id: DeedId, isDone: boolean): Exhibit {
+  /** Until it has come, there are only black shapes. */
+  private reward(id: DeedId): Exhibit {
     const { g } = this;
-    const news = { deeds: [{ deed: id, ...openedBy(id) }], tariff: null };
-    const things = noveltiesOf(g, news, REWARD_SIZE).map(({ el, name, lightUp }) => {
-      el.classList.add('there');
-      if (isDone) lightUp();
-      return h('span.co-reward', null, el, isDone && h('b', null, name));
-    });
-    return { state: isDone ? 'yours' : 'unknown', things, lines: this.records() };
+    const hasCome = g.data.profile.arrived.includes(id);
+    const things = noveltiesOf(g, [{ deed: id, ...openedBy(id) }], REWARD_SIZE).map(
+      ({ el, name, lightUp }) => {
+        el.classList.add('there');
+        if (hasCome) lightUp();
+        const label = hasCome ? name : this.isDone(id) && g.tr(COLLECTION.onItsWay);
+        return h('span.co-reward', null, el, label && h('b', null, label));
+      },
+    );
+    return { state: hasCome ? 'yours' : 'unknown', things, lines: this.records() };
   }
 
   private records(): HTMLElement[] {

@@ -52,6 +52,7 @@ function lineOfTheWinner(g: Game, run: Run): Bark | null {
 export async function sheSleeps({ table, room, sounds }: HerStage): Promise<void> {
   const { g, sleeper } = table;
   if (!g.world.asleep) sleeper.fallAsleep();
+  g.world.lumi.pose({ wings: 'fold' }); // For open wings the room would move aside as soon as she mumbles.
   sounds.sheSleeps();
   g.world.dust(30);
   await darken(g, room, DARKNESS.won, 600);
@@ -65,7 +66,7 @@ export async function sheSleeps({ table, room, sounds }: HerStage): Promise<void
   await g.wait(700);
 }
 
-/** She sits up, has an excuse for everything, and down she goes again. */
+/** She sits up, has an excuse for everything, and down she goes again. The first win with every tariff has its own. */
 export async function sheStirs(stage: HerStage, isFirstWin: boolean): Promise<void> {
   const { g, run, mood, sleeper } = stage.table;
   const line = isFirstWin ? WON_WITH_TARIFF[run.tariff - 1] : g.bag('result.awake', SHE_WAKES_UP);

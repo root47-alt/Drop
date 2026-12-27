@@ -84,6 +84,10 @@ export const RESULT = {
   newTariff: t('New tariff', 'Tarifa nueva'),
   /** Lamps that were yours for the first time. */
   newOnYourWall: t('New on your wall', 'Nuevas en tu pared'),
+  /** Not everything comes at once. */
+  stillToCome: t('{n} more to come', 'Vienen {n} más'),
+  oneToCome: t('One more to come', 'Viene una más'),
+  aFewAfterEveryRun: t('A few come after every run.', 'Unas pocas tras cada partida.'),
   nearly: t('So close', 'Por poquito'),
   count: t('{have} of {need}', '{have} de {need}'),
 
@@ -91,6 +95,8 @@ export const RESULT = {
   anotherString: t('Another string', 'Otras luces'),
   toTitle: t('Title', 'Inicio'),
   stayUp: t('Stay up', 'Trasnochar'),
+  /** The paper about it, as soon as you touch the button. */
+  notTired: t('Not tired yet?', '¿Aún sin sueño?'),
   stayUpWhy: t('No end. She keeps training.', 'Sin final. Ella sigue entrenando.'),
 };
 
@@ -111,6 +117,11 @@ export const COLLECTION = {
   unknown: t('Nobody has seen it yet', 'Nadie la ha visto aún'),
   needsDeed: t('What brings it here:', 'Lo que la trae aquí:'),
   askWatt: t('Watt has it now and then.', 'Watt la tiene de vez en cuando.'),
+  comesSoon: t(
+    'It is yours. It comes after one of the next runs.',
+    'Ya te toca. Llega después de una de las próximas partidas.',
+  ),
+  onItsWay: t('on its way', 'en camino'),
   neverOwned: t('You have seen it, but it was never yours.', 'La has visto, pero nunca fue tuya.'),
   tricks: t('Tricks', 'Trucos'),
   stickers: t('Stickers', 'Calcomanías'),

@@ -21,6 +21,10 @@
   justify-content: center;
   gap: 18px;
 }
+/* Without "Stay up" they would lie under the papers. */
+.rs.lost .rs-buttons {
+  right: 400px;
+}
 .rs-buttons .again {
   padding: 14px 84px 18px 40px;
   font-size: 104px;

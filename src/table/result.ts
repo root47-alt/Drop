@@ -10,7 +10,7 @@ import { Bill, type BillFacts } from './frame/bill.ts';
 import { Dimmer } from './frame/dimmer.ts';
 import { loadLampMeasures } from './frame/hanglamp.ts';
 import { lightsOut, sheSitsUp, sheSleeps, sheStirs } from './frame/herpart.ts';
-import { firstsNote, nearlyNote } from './frame/smallnotes.ts';
+import { firstsNote, nearlyNote, waitingNote } from './frame/smallnotes.ts';
 import { NewsWall } from './frame/news.ts';
 import { OwnString } from './frame/ownstring.ts';
 import { FrameSounds } from './frame/sounds.ts';
@@ -103,14 +103,14 @@ class ResultPage {
     await bill.print();
     dir.hold();
     await table.g.wait(500);
-    if (news.rows) {
+    if (!news.isEmpty) {
       if (!this.isWon) ui.hush();
       await news.reveal();
     }
     this.showWhatElse();
     this.isComplete = true;
     dir.hold();
-    if (this.isWon) await sheStirs(this, this.facts.news.tariff !== null);
+    if (this.isWon) await sheStirs(this, this.facts.news.isFirstWin);
   }
 
   /** The papers leave, and she is awake again. */
@@ -144,14 +144,15 @@ class ResultPage {
     g.world.backdrop = null;
   }
 
-  /** Whoever has just found a lot needs no other reason for the next run. */
+  /** A reason for the next run: what is waiting already, or what was nearly done. */
   private showWhatElse(): void {
     const { news, sounds } = this;
     const { g } = this.table;
-    const { firsts, nearly } = this.facts.news;
+    const { firsts, nearly, waiting } = this.facts.news;
     const scraps: HTMLElement[] = [];
-    if (!news.rows && firsts.length) scraps.push(firstsNote(g, firsts));
-    if (news.rows <= 1 && nearly) scraps.push(nearlyNote(g, nearly));
+    if (news.isEmpty && firsts.length) scraps.push(firstsNote(g, firsts));
+    if (waiting) scraps.push(waitingNote(g, waiting));
+    else if (nearly) scraps.push(nearlyNote(g, nearly));
     if (!scraps.length) return;
     if (scraps.length > 1 && !this.isWon) g.ui.hush();
     news.addBelow(...scraps);
@@ -163,7 +164,7 @@ class ResultPage {
   /** The next run is the biggest one. After a won run the night may go on. */
   private addButtons(): void {
     this.buttons.append(this.button('again', { seed: 4, fill: PINK, edge: INK, key: 'ok' }));
-    if (this.isWon) this.buttons.append(this.button('stay up', { seed: 9, icon: 'moon' }));
+    if (this.isWon) this.buttons.append(this.stayUpButton());
     const others = h(
       'div.rs-others',
       null,
@@ -171,6 +172,19 @@ class ResultPage {
       this.button('title', { seed: 8 }),
     );
     this.buttons.append(others);
+  }
+
+  /** As soon as you touch it, a paper says what it means. */
+  private stayUpButton(): HTMLElement {
+    const { g } = this.table;
+    const button = this.button('stay up', { seed: 9, icon: 'moon' });
+    const about = {
+      kind: g.tr(RESULT.notTired),
+      name: g.tr(RESULT.stayUp),
+      text: g.tr(RESULT.stayUpWhy),
+    };
+    button.addEventListener('pick', () => this.news.write(about));
+    return button;
   }
 
   private button(next: AfterRun, look: BtnOpt): HTMLElement {
