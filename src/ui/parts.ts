@@ -49,7 +49,7 @@ export const backArt = (w: number, hh: number, seed = 1): string => paper(w, hh,
 export interface BtnOpt { seed?: number; /** Colour of the brush stroke. */ fill?: string; edge?: string; color?: string; icon?: Doodle; go?: string; danger?: boolean; cls?: string; sub?: string; /** Paper instead of a brush stroke. */ paper?: boolean; /** How far back the brush runs dry, for narrow buttons. */ run?: number; off?: boolean }
 /** A button that is one stroke of ink (or one scrap of paper) with crooked letters on it. */
 export function btn(text: string, fn: (e: HTMLElement) => void, o: BtnOpt = {}): HTMLElement {
-  const s = o.seed ?? 1, b = h(`button.tm-btn${o.paper ? '.scrap' : ''}${o.fill === PINK ? '.hot' : ''}${o.cls ? '.' + o.cls : ''}`, { onclick: () => fn(b), disabled: !!o.off, ...(o.go !== undefined ? { 'data-go': o.go } : {}), ...(o.danger ? { 'data-danger': '' } : {}) }, o.icon ? doodlePic(o.icon, 56, o.paper ? INK : CREAM, 7, s, 'ic') : null, h('span.tx', null, lettering(text, s)), o.sub ? h('small', null, o.sub) : null);
+  const s = o.seed ?? 1, b = h(`button.tm-btn${o.paper ? '.scrap' : ''}${o.fill === PINK ? '.hot' : ''}${o.cls ? '.' + o.cls : ''}`, { onclick: () => fn(b), disabled: !!o.off, ...(o.go !== undefined ? { 'data-go': o.go } : {}), ...(o.danger ? { 'data-danger': '' } : {}) }, o.icon ? doodlePic(o.icon, 56, o.paper ? INK : CREAM, 7, s, 'ic') : null, h('span.tx', null, lettering(text, s)), o.sub ? h('small', null, ...whole(o.sub)) : null);
   if (o.color) b.style.color = o.color; requestAnimationFrame(() => { if (o.paper) note(b, { seed: s + 2, fill: o.fill ?? CREAM, drop: 7, line: 4.5, bow: 0.8 }); else stripe(b, s, o.fill ?? INK, o.edge ?? PINK, undefined, o.run ?? 0.16); }); return b;
 }
 

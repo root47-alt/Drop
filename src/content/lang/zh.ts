@@ -1159,7 +1159,7 @@ const book: Record<string, string> = {
   "You open the door a crack. A hand comes out. It is holding your electricity bill.": "你把柜门拉开一条缝。伸出来一只手，拿着你的电费单。",
   "There's no handle on this side. I've been very PRODUCTIVE.": "这边没有把手。所以我干了不少*正事*。",
   "house rules. 1. no clapping.": "家规。一、不许拍手",
-  "2. say hello to me first. then the lamp. 3. toast gets eaten slowly, where i can see it.": "二、先跟我打招呼，再跟台灯打。三、吐司要慢慢吃，在我看得见的地方吃",
+  "2. say hello to me first. then the lamp. 3. toast gets eaten slowly, where i can see it.": "二、先招呼我，再招呼台灯。三、吐司慢慢吃，在我看得见的地方",
   "Number four is blank. The hand offers you a pencil.": "第四条是空的。那只手递给你一支铅笔。",
   "Next time, use the door.": "下次走门",
   "Six floors of STAIRS? What am I, a NEIGHBOUR?": "爬六层*楼梯*？我是你*邻居*啊？",
