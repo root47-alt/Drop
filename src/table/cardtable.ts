@@ -64,7 +64,7 @@ export class CardTable {
     const tube = new HeadTube(g.gfx);
     const circling = lightsOverHerHead(g, strand);
     hangUp(g, strand, tube, circling);
-    g.world.seat = CAMERA;
+    g.world.chair = CAMERA;
     g.world.sitBack(true);
     const table = new CardTable(g, run, strand, tube, circling, sleeper);
     if (import.meta.env.DEV) Object.assign(window, { __table: table });

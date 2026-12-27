@@ -70,10 +70,10 @@ function lids(e: InkEye): Lids {
 }
 const edge = (l: Lids, side: number[], x: number): number => { const t = Math.max(0, Math.min(side.length - 1, x - l.x0)), i = Math.floor(t); return side[i] + ((side[Math.min(side.length - 1, i + 1)]) - side[i]) * (t - i); };
 
-function iris(c: CanvasRenderingContext2D, k: 0 | 1, x: number, y: number, rx: number, ry: number, turn: number, f: FaceLook): void {
+export function iris(c: CanvasRenderingContext2D, k: 0 | 1, x: number, y: number, rx: number, ry: number, turn: number, seed: number): void {
   c.save(); c.translate(x, y); c.rotate(turn); c.scale(rx, ry);
   // A hand never closes a circle evenly: the outline is thick on one side and thin on the other.
-  const ring = (r: number, w: number): void => { c.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2, q = r * (1 + 0.016 * Math.sin(a * 2 + 1 + f.seed) + 0.012 * Math.sin(a * 3 + 2)) + w * Math.cos(a - 2.2); if (i) c.lineTo(Math.cos(a) * q, Math.sin(a) * q); else c.moveTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); };
+  const ring = (r: number, w: number): void => { c.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2, q = r * (1 + 0.016 * Math.sin(a * 2 + 1 + seed) + 0.012 * Math.sin(a * 3 + 2)) + w * Math.cos(a - 2.2); if (i) c.lineTo(Math.cos(a) * q, Math.sin(a) * q); else c.moveTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); };
   ring(1.03, 0.025); c.fillStyle = INK; c.fill(); ring(0.885, -0.015); c.fillStyle = IRIS; c.fill(); c.clip();
   c.beginPath(); c.arc(-0.1, -0.5, 1.12, 0, 7); c.arc(0, 0, 3, 0, 7, true); c.fillStyle = IRIS_LOW; c.fill('evenodd');
   c.fillStyle = INK; c.beginPath(); for (const s of RING_INK[k]) { for (let i = 0; i < s.length; i += 2) { const u = s[i] / 1000, v = s[i + 1] / 1000; if (i) c.lineTo(u, v); else c.moveTo(u, v); } c.closePath(); } c.fill('evenodd');
@@ -158,7 +158,7 @@ function eye(c: CanvasRenderingContext2D, k: 0 | 1, f: FaceLook): void {
       c.save(); outline(c, opening); c.fillStyle = f.glow > 0.5 ? '#1a0a1f' : WHITE; c.fill(); c.clip();
       const [ix, iy, rx, ry, turn = 0] = e.iris, z = f.pupil * (mood.iris ?? 1), towardNose = k ? f.gx < 0 : f.gx > 0, gx = f.gx * (towardNose ? 8 : 11), gy = f.gy * 7;
       if (k === 1 && mood.ink === 'calm' && f.glow < 0.5) ink(c, CORNER_INK, '#6b0a1c', seed);
-      iris(c, k, ix + gx, iy + gy, rx * z, ry * z, (turn * Math.PI) / 180, f);
+      iris(c, k, ix + gx, iy + gy, rx * z, ry * z, (turn * Math.PI) / 180, seed);
       if (f.swirl) swirl(c, k, ix + gx, iy + gy, rx * z, ry * z, f.swirl, f.spin ?? 0);
       closeIris(c, opening, ix + gx, iy + gy, rx * z, ry * z);
       // the flat shadow the lid throws on the eye
