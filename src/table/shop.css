@@ -23,6 +23,7 @@
 /* A paper about a deed drops down in front of his sign: the only place here where it covers neither your lamps nor his. */
 :root:has(.tb.shop) .fr-deeds {
   --away: translateY(-120%) rotate(5deg);
+  --wide: 430px;
   left: 745px;
   top: 12px;
   transition:

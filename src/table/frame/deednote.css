@@ -1,5 +1,7 @@
+/* At the table it is no wider than this, or it would lie on the first letters of what she writes beside her head. */
 .fr-deeds {
   --away: translateX(-110%) rotate(-8deg);
+  --wide: 370px;
   position: absolute;
   left: 14px;
   top: 300px;
@@ -7,8 +9,8 @@
 }
 .fr-deed {
   position: absolute;
-  width: 430px;
-  padding: 28px 34px 32px;
+  width: var(--wide);
+  padding: 28px 24px 32px 30px;
   color: #17101f;
   font-family: var(--body);
   background: 0 0 / 100% 100% no-repeat;

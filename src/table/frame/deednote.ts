@@ -8,7 +8,7 @@ import { FrameSounds } from './sounds.ts';
 import './deednote.css';
 
 const SHOWN_FOR = 3800;
-/** Every page says in its own style sheet where the paper hangs, and from which side it comes. */
+/** Every page says in its own style sheet where the paper hangs, how wide it is and from which side it comes. */
 const AWAY = { transform: 'var(--away)' };
 const THERE = { transform: 'none' };
 /** It swings in, lies there, and is pulled out again. */
