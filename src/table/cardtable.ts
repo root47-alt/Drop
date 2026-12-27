@@ -35,11 +35,11 @@ export class CardTable {
     tube: HeadTube,
   ) {
     this.sounds = new TableSounds(g.snd);
-    this.voice = new Voice(g);
     this.fan = new Fan(g, new TagPictures(g.gfx), this.sounds);
     this.hud = new Hud(g, tube);
     this.partners = new Partners(g, this.hud.labels, this.sounds);
     this.mood = new Mood(g);
+    this.voice = new Voice(this);
   }
 
   static async open(g: Game, run: Run): Promise<CardTable> {
@@ -88,15 +88,17 @@ export class CardTable {
   }
 
   async showSteps(steps: readonly Step[]): Promise<void> {
-    const { g } = this;
+    const { g, voice } = this;
     const hurry = g.listen({
       down: () => void g.dir.rush(),
       key: (key) => key === 'ok' && void g.dir.rush(),
     });
-    for (const step of steps) {
-      this.voice.react(step);
+    voice.prepare(steps);
+    for (const [index, step] of steps.entries()) {
+      await voice.before(index);
       await showStep(this, step);
     }
+    await voice.before(steps.length);
     hurry();
   }
 }

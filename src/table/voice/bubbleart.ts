@@ -1,0 +1,70 @@
+/** What stands behind her words: brush strokes for her mouth, a torn piece of paper for her own hand. */
+import type { P3 } from '../../art/brush.ts';
+import { group, INK, line, paper, PINK, swash, uri } from '../../ui/scrawl.ts';
+
+/** A row of text: where it begins, how wide and how high it is. */
+export interface Row {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+export type Side = 'left' | 'right';
+
+export interface Speech {
+  w: number;
+  h: number;
+  rows: readonly Row[];
+  /** On which side of her head it stands. */
+  side: Side;
+  /** Her mouth, seen from the top left corner of the text. */
+  mouth: [number, number];
+  /** Another number, another pull of the brush. */
+  seed: number;
+}
+
+/** The drawing is this much larger than the text, on every side. */
+export const MARGIN = 120;
+/** The strokes lie a little over each other, so that no light comes through between two rows. */
+const OVERLAP = 17;
+/** How far a stroke begins before the first letter, and where it runs dry behind the last one. */
+const LEAD_IN = 30;
+const RUN_OUT = 74;
+
+/** One fat pull of a dry brush for every row, away from her, and the way to her mouth. Pink light falls on the lower edge. */
+export function brushed(speech: Speech): string {
+  const { w, h, rows, side } = speech;
+  const strokes = (colour: string): string =>
+    tailOf(speech, colour) + rows.map((row, i) => strokeBehind(row, side, speech.seed + i, colour)).join('');
+  const light = group(strokes(PINK), MARGIN + (side === 'right' ? 6 : -6), MARGIN + 8);
+  return uri(w + 2 * MARGIN, h + 2 * MARGIN, light + group(strokes(INK), MARGIN, MARGIN));
+}
+
+function strokeBehind({ x, y, w, h }: Row, side: Side, seed: number, colour: string): string {
+  const stroke = swash(w + LEAD_IN + RUN_OUT, h + 2 * OVERLAP, { seed, fill: colour, dry: 9, run: 0.2 });
+  if (side === 'right') return group(stroke, x - LEAD_IN, y - OVERLAP);
+  return `<g transform="translate(${x + w + LEAD_IN} ${y - OVERLAP}) scale(-1 1)">${stroke}</g>`;
+}
+
+/** It flows out of the lower edge of the last stroke, as if both were one movement. */
+function tailOf({ rows, side, mouth: [x, y] }: Speech, colour: string): string {
+  const last = rows[rows.length - 1];
+  const out = side === 'right' ? 1 : -1;
+  const corner = side === 'right' ? last.x : last.x + last.w;
+  const edge = last.y + last.h + OVERLAP * 0.6;
+  const points: P3[] = [
+    [corner + out * 90, edge - 26, 44],
+    [corner + out * 14, edge - 22, 48],
+    [corner - out * 34, edge - 9, 30],
+    [(corner - out * 34 + x) / 2, (edge + y) / 2 + 2, 15],
+    [x, y, 1],
+  ];
+  return line(points, colour, 4);
+}
+
+/** The height of her handwriting (voice.css): the ruled lines fit under it. */
+const HAND = 48;
+
+/** A corner torn out of her own notebook. It is pink, because white paper belongs to the game. */
+export const torn = (w: number, h: number, seed: number): string =>
+  uri(w, h, paper(w, h, { seed, fill: '#ffd3e2', torn: 'rbl', line: 4, drop: 8, bow: 1.6, ruled: HAND }));
