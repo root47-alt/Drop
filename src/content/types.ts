@@ -18,9 +18,31 @@ export type MouthShape = 'smile' | 'grin' | 'smirk' | 'open' | 'laugh' | 'pout' 
 export type Ant = 'calm' | 'up' | 'flat' | 'droop' | 'left' | 'right' | 'twitch';
 export type Wings = 'calm' | 'open' | 'fold' | 'flap' | 'droop';
 export type Body = 'sit' | 'lean' | 'back' | 'low' | 'flop' | 'turn' | 'gone';
-export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wings; body?: Body; /** 0 to 1. Fades by itself. */ blush?: number; /** Where she looks until her eyes change again. Without it they follow you. */ look?: 'you' | 'lamp' | 'window' | 'table' }
+export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wings; body?: Body; /** 0 to 1. Fades by itself. */ blush?: number; /** Where she looks until her eyes change again. Without it they follow you. */ look?: 'you' | 'lamp' | 'window' | 'table' | 'candle' | 'ceiling' }
+
+/**
+ * What she can write on. Without it a line stands in the air: her inner voice.
+ * table = with a finger in the dust, it stays there until somebody wipes it ({ fx: 'wipe' }). book = she signs in the notebook from your table. square = one square of toilet paper.
+ * glass = dust on the outside of the window. fog = with a finger on the fogged window.
+ */
+export type Spot = 'table' | 'book' | 'square' | 'glass' | 'fog';
+
+/** What the story of a night puts down. `curtain` is the neighbour's, around her shoulders; `book` and `square` are empty pages to write on; `stub` is last week's candle on the window sill. */
+export type Prop = 'leaf' | 'leaf2' | 'tin' | 'plate' | 'crumbs' | 'bike' | 'candle' | 'stub' | 'curtain' | 'book' | 'square';
+/** What the camera can go and look at. `far` brings it back. */
+export type Sight = 'table' | 'window' | 'bulbs' | 'candle' | 'leaf' | 'plate' | 'bike' | 'stub';
 
 export type Fx =
+  /** { fx: 'leaf' } puts it there, { fx: 'no-leaf' } takes it away. Doing it twice changes nothing. It stays until then, also when the game is closed in between. */
+  | Prop | `no-${Prop}`
+  /** The camera goes there: { fx: 'see-leaf' }. { fx: 'far' } comes back. */
+  | `see-${Sight}`
+  /** She shakes dust from a wing onto the table, to write in ({ write: …, on: 'table' }). She wipes it away with one arm, or with both. */
+  | 'shed' | 'wipe' | 'wipe-both'
+  /** The window as it has to be now, however it was before. ('window' turns it round and belongs to the endings.) */
+  | 'window-open' | 'window-shut'
+  /** The candle has burned down to its last number. She puts it back closer to herself. */
+  | 'burnt' | 'candle-hers'
   | 'tap' | 'knock' | 'thud' | 'fall' | 'fridge' | 'flicker' | 'thunder' | 'power-off' | 'power-on' | 'dust' | 'kiss' | 'bulb' | 'plug' | 'sparkle' | 'camera' | 'page' | 'door' | 'window' | 'toast' | 'wind' | 'click'
   /** Two pats on the head: yours (the picture nods, her hand comes from above) or the lamp's (it swings). */
   | 'pat' | 'pat-lamp'
@@ -28,8 +50,6 @@ export type Fx =
   | 'stripe' | 'rosy'
   /** Her umbrella lies on your floor; the second time she takes it with her. */
   | 'umbrella'
-  /** She puts the neighbour's curtain on; the second time she takes it off. */
-  | 'curtain'
   /** What you bought for her at Watt's: the mug and the small light on the table, the scarf around the lamp. */
   | 'mug' | 'scarf' | 'bean'
   | 'near' | 'far' | 'black' | 'light' | 'dawn' | 'shake' | 'tremble' | 'hum' | 'silence' | 'music';
@@ -63,9 +83,11 @@ export interface Choice { t: T; then?: Beat[]; do?: Effects }
 export type Near = 'smile' | 'grin' | 'laugh' | 'shout' | 'oh' | 'sulk' | 'kiss';
 export type Beat =
   | { say: T; pose?: Pose; near?: Near }
-  | { write: T; pose?: Pose }
+  /** `mirrored`: back to front, written from the other side. `above`: older lines on the same page. */
+  | { write: T; pose?: Pose; on?: Spot; mirrored?: true; above?: T[] }
   | { paper: T }
-  | { tell: T }
+  /** `on: 'table'`: the word in quotation marks stands there in the dust, and nobody wipes it away tonight. */
+  | { tell: T; on?: 'table' }
   | { ask: Choice[]; id?: string }
   | { pose: Pose; ms?: number }
   | { fx: Fx }
