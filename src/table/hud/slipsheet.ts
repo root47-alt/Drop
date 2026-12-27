@@ -5,10 +5,12 @@ import type { Game } from '../../game.ts';
 import { PARTS, type Part, type Round, type Slips } from '../../rules/model.ts';
 import { TABLE } from '../../content/table.ts';
 import { note } from '../../ui/parts.ts';
-import { mustLie } from '../tags.ts';
+import { markPicture } from '../slipmarks.ts';
+import { mustBeTrue, mustLie } from '../tags.ts';
 
-/** More marks than this need to be smaller, or they would lie on top of each other. */
-const MOST_BIG_MARKS = 8;
+/** With many lamps of one colour a part gets many marks. They become smaller, so that all of them stay on the paper. */
+const LARGEST_MARK = 46;
+const ROOM_FOR_MARKS = 238;
 
 export class SlipSheet {
   readonly el: HTMLElement;
@@ -38,12 +40,12 @@ export class SlipSheet {
     const row = this.rows[part];
     const marks = row.querySelector('.marks') as HTMLElement;
     clear(marks);
-    for (let i = 0; i < lies; i++) marks.append(h('b.lie', null, '✗'));
-    for (let i = 0; i < truths; i++) marks.append(h('b.truth', null, '✓'));
-    row.style.setProperty('--marks', `${lies + truths}`);
-    row.classList.toggle('crowded', lies + truths > MOST_BIG_MARKS);
+    const size = Math.min(LARGEST_MARK, ROOM_FOR_MARKS / (lies + truths));
+    for (let i = 0; i < lies; i++) marks.append(markPicture('lie', size));
+    for (let i = 0; i < truths; i++) marks.append(markPicture('truth', size * 0.88));
     row.classList.toggle('silent', lies + truths === 0);
     row.classList.toggle('must-lie', mustLie({ lies, truths }));
+    row.classList.toggle('must-be-true', mustBeTrue({ lies, truths }));
   }
 
   /** House rules: these parts say nothing all night, so nobody has to count what they have left. */

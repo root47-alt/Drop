@@ -60,7 +60,7 @@
   -webkit-text-stroke: 10px #fff5e2;
   paint-order: stroke fill;
 }
-/* When you look closer, words take the place of the +✗. */
+/* When you look closer, words take the place of the sign. */
 .sp-lie small {
   font-size: 32px;
 }

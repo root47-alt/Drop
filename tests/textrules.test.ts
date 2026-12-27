@@ -9,7 +9,7 @@ describe('the checker of the texts', () => {
   it('has nothing against a good line', () => {
     expect(problems('bark', 'Wings. We TALKED about this.', 'Alas. Ya lo HABLAMOS.')).toBe('');
     expect(problems('note', 'you smell like toast. good.', 'hueles a pan tostado. qué bien.')).toBe('');
-    expect(problems('label', '✗ is a lie, ✓ is the truth.', '✗ es mentira, ✓ es verdad.')).toBe('');
+    expect(problems('label', '∿ is a lie, ▮ is the truth.', '∿ es mentira, ▮ es verdad.')).toBe('');
   });
 
   it('keeps the three voices apart', () => {

@@ -3,7 +3,7 @@
  * It is the game that speaks here, not she, so every word is true. When each paper comes: src/table/lessons/plan.ts.
  *
  * The test for every sentence: would somebody who has never played cards understand it at once?
- * ✗ and ✓ are painted like on her tags. Two sentences at most.
+ * ∿ (a lie) and ▮ (the truth) are painted like on her tags. Two sentences at most.
  */
 import { t } from './t.ts';
 
@@ -15,8 +15,8 @@ export const LESSONS = {
   ),
   /** The one that everything hangs on. Three tiny cards stand below it (TAGS), and one below the first lesson. */
   truth: t(
-    'Every tag says: this card is the Blackout!\n✗ is a lie,\n✓ is the truth.',
-    'Cada etiqueta dice: ¡esta carta es el Apagón!\n✗ es mentira,\n✓ es verdad.',
+    'Every tag says: this card is the Blackout!\n∿ is a lie: the card is safe.\n▮ is the truth: do not take it!',
+    'Cada etiqueta dice: ¡esta carta es el Apagón!\n∿ es mentira: la carta es segura.\n▮ es verdad: ¡no la tomes!',
   ),
   switch: t(
     'Send your light to her head before the Blackout takes it. With {n} W in {rounds} rounds, she falls asleep.',
@@ -41,8 +41,8 @@ export const LESSONS = {
   ),
   /** It waits for the first pink row, and points at it. */
   notebook: t(
-    'Here is what she has left: lies ✗ and truths ✓. A pink row can only lie!',
-    'Aquí ves lo que le queda: mentiras ✗ y verdades ✓. ¡Una fila rosa solo puede mentir!',
+    'Here is what she has left: lies ∿ and truths ▮. A pink row can only lie!',
+    'Aquí ves lo que le queda: mentiras ∿ y verdades ▮. ¡Una fila rosa solo puede mentir!',
   ),
   kiss: t(
     'She has kissed this lamp. It works twice, but if you lose the round, it goes out for tonight.',

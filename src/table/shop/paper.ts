@@ -8,6 +8,7 @@ import { lampKind, type LampId } from '../../rules/lamps.ts';
 import type { Part } from '../../rules/model.ts';
 import { snug } from '../../ui/loud.ts';
 import { skins } from '../../ui/parts.ts';
+import { markPicture } from '../slipmarks.ts';
 import { at, edges, INK, line, PAPER, paper, PINK, poly, ring, uri, type Sheet } from '../../ui/scrawl.ts';
 import { partsOf } from './matches.ts';
 import './paper.css';
@@ -76,11 +77,17 @@ export function lampWords(g: Game, id: LampId): HTMLElement[] {
   return parts.length ? [...words, oneMoreLie(g, parts)] : words;
 }
 
-/** Stamped on the lower edge: her part, and the ✗ that it gets on top. The same signs as in the notebook, or words when you look closer. */
+/** Stamped on the lower edge: her part, and the wave of the lie that it gets on top. The same signs as in the notebook, or words when you look closer. */
 function oneMoreLie(g: Game, parts: readonly Part[]): HTMLElement {
   const signs = parts.map((part) => h('i', { style: { backgroundImage: iconUrl(part, 132, STAMP[part]) } }));
   const words = h('small', null, g.tr(SHOP.oneMoreLie));
-  return h('span.sp-lie', { style: { color: ON_PAPER[parts[0]] } }, ...signs, h('b', null, '+✗'), words);
+  return h(
+    'span.sp-lie',
+    { style: { color: ON_PAPER[parts[0]] } },
+    ...signs,
+    h('b', null, '+', markPicture('lie', 42)),
+    words,
+  );
 }
 
 const NUMBERS = /([+]?\d[\d.,]*\s[VA]\b|x\d[\d.]*)/;

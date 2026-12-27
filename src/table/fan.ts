@@ -10,7 +10,7 @@ import type { TagPictures, Verdict } from './tags.ts';
 
 const FIRST_ID = 100;
 /** A real fan: the cards lie on each other and turn round one point just below them, where her hands are. */
-const GRASP: Grasp = { radius: 250, growth: 0, step: 0.205, angle: 1.14, onTable: true };
+const GRASP: Grasp = { radius: 250, growth: 0, step: 0.205, angle: 1.34, onTable: true };
 /** Where a card lies after you have taken it. */
 const MIDDLE = { x: 960, y: 722, size: 1.24 } as const;
 /** The Blackout stays between her fingers until the word is said, low enough to leave her face free. */
@@ -143,6 +143,13 @@ export class Fan {
 
   // ------------------------------------------------------------------ tags
 
+  /** These parts are about to point. A card that gets a tag shows more of itself, so that the tag will lie on it alone. */
+  makeRoom(claims: readonly { card: number }[]): void {
+    for (let card = 0; card < this.size; card++)
+      this.view(card).tagged = claims.filter((claim) => claim.card === card).length;
+    this.world.layout();
+  }
+
   /** This part of her points at the card. Several parts on one card are clipped together: all of them lie, or none. */
   tag({ part, card }: Omit<Claim, 'lie'>, slips: Slips): void {
     const view = this.view(card);
@@ -152,12 +159,12 @@ export class Fan {
   }
 
   /** The tags show what they were: a lie or the truth. */
-  judge(claims: readonly Claim[], slips: Round['slips']): void {
+  judge(claims: readonly Claim[]): void {
     this.eachTag((tag, k, view, index) => {
       const claim = claims.find(({ part, card }) => part === tag.part && card === tag.card);
       if (!claim) return;
       const verdict: Verdict = claim.lie ? 'lie' : 'truth';
-      view.tags[index].tex = this.tags.judged(tag.part, slips[tag.part], verdict);
+      view.tags[index].tex = this.tags.judged(tag.part, verdict);
       k.kick(5);
     });
   }

@@ -5,7 +5,7 @@
 import { TABLE } from '../content/table.ts';
 import { h } from '../engine/dom.ts';
 import type { Game } from '../game.ts';
-import type { Part, Round, Slips, Word, WordClaim } from '../rules/model.ts';
+import type { Part, Slips, Word, WordClaim } from '../rules/model.ts';
 import { area, CREAM, edges, PINK, svg } from '../ui/scrawl.ts';
 import type { P2 } from '../art/brush.ts';
 import type { TagPictures, Verdict } from './tags.ts';
@@ -96,12 +96,12 @@ export class WordBubbles {
   }
 
   /** You have said one of them. The tags show who lied. */
-  say(said: Word | null, claims: readonly WordClaim[], slips: Round['slips']): void {
+  say(said: Word | null, claims: readonly WordClaim[]): void {
     this.allow(null);
     for (const word of WORDS) this.bubbles[word].classList.add(word === said ? 'said' : 'unsaid');
     for (const { part, word, lie } of claims) {
       const verdict: Verdict = lie ? 'lie' : 'truth';
-      const judged = this.tagPicture(part, this.tags.judgedPicture(part, slips[part], verdict));
+      const judged = this.tagPicture(part, this.tags.judgedPicture(part, verdict));
       this.tagsOf(word).querySelector(`[data-part=${part}]`)?.replaceWith(judged);
     }
   }

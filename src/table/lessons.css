@@ -34,10 +34,8 @@
 .tb-lesson .mark {
   white-space: nowrap;
 }
-.tb-lesson p .tm-pic svg {
-  width: 0.92em;
-  height: 0.92em;
-  margin: 0 -0.12em -0.14em 0.02em;
+.tb-lesson .mark canvas {
+  margin: 0 0.1em -0.16em 0;
 }
 
 /* ---- as on the meter ---- */
@@ -90,9 +88,9 @@
 }
 .tb-lesson .card canvas {
   position: absolute;
-  left: -16px;
+  left: -14px;
   top: -18px;
-  width: 66px;
+  width: 62px;
   rotate: -7deg;
 }
 .tb-lesson figcaption {

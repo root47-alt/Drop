@@ -124,7 +124,7 @@ const card = (g: Game, picture: Sym, size = 'large'): HTMLElement =>
 const number = (text: string, look: string): HTMLElement => h('b', { class: look }, text);
 
 function tag(g: Game, part: Part, verdict: Verdict): HTMLElement {
-  const picture = new TagPictures(g.gfx).judgedPicture(part, { lies: 1, truths: 1 }, verdict);
+  const picture = new TagPictures(g.gfx).judgedPicture(part, verdict);
   picture.className = 'hw-tag';
   return picture;
 }

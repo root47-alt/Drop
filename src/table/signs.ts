@@ -68,12 +68,12 @@ export class Signs {
   /** Tricks you have used, for as long as they work. */
   private showTricks(run: Run): void {
     const { fan, hud } = this.table;
-    const { magic, claims, slips } = run.table;
+    const { magic, claims } = run.table;
     for (const card of magic.seen) fan.open(card);
     fan.tieBow(magic.bow);
     const isCertain = ({ part }: { part: Part }): boolean =>
       magic.seesLies || magic.honest || magic.sweet === part;
-    fan.judge(claims.filter(isCertain), slips);
+    fan.judge(claims.filter(isCertain));
     hud.meter.showTricks(magic);
   }
 

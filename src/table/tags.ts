@@ -1,27 +1,38 @@
 /**
  * The paper tags on her cards: which part points at it, and how many lies and truths that part has left.
- * A part without truths can only lie, so its tag says it loudly. Two tags on one card are held by a paper clip:
+ * The lies stand in one row and the truths below them, so that one sees at once which row is longer.
+ * If only one of the two is left, the tag says it loudly. Two tags on one card are held by a paper clip:
  * either both of them lie or none.
  */
 import { INK, shape, stroke, type P2, type P3 } from '../art/brush.ts';
 import { drawIcon } from '../art/icons.ts';
 import type { Gfx, Tex } from '../engine/gfx.ts';
 import type { Part, Slips } from '../rules/model.ts';
+import { LIE_PINK, paintMark, type SlipMark } from './slipmarks.ts';
 
-const W = 156;
-const H = 188;
-/** So many marks fit into one row, and so many of the large ones. */
-const MARKS_IN_A_ROW = 5;
-const LARGE_MARKS_IN_A_ROW = 4;
+const W = 140;
+const H = 200;
+const OUTLINE: readonly P2[] = [
+  [8, 10],
+  [W - 9, 6],
+  [W - 6, H - 10],
+  [10, H - 6],
+];
+/** The icon of the part, painted in a square of 100. */
+const ICON = 0.88;
+/** From here downwards a judged tag shows its verdict. */
+const VERDICT_TOP = 98;
 
-export const LIE_RED = '#d9155a';
-export const TRUTH_GREEN = '#1d7a4a';
 const PAPER = '#fff3dc';
+const CAUGHT = '#ffb7d2';
 
-export type Verdict = 'lie' | 'truth';
+/** What a tag turned out to be. */
+export type Verdict = SlipMark;
 
-/** She has no truths left for this part, so it must be a lie. */
+/** This part has no truths left, so it must be a lie. */
 export const mustLie = ({ lies, truths }: Slips): boolean => truths === 0 && lies > 0;
+/** This part has no lies left, so it must be the truth. */
+export const mustBeTrue = ({ lies, truths }: Slips): boolean => lies === 0 && truths > 0;
 
 export class TagPictures {
   private readonly made = new Map<string, Tex>();
@@ -34,8 +45,8 @@ export class TagPictures {
   }
 
   /** The tag once the card has been turned. */
-  judged(part: Part, slips: Slips, verdict: Verdict): Tex {
-    return this.once(`${part} ${verdict}`, () => this.judgedPicture(part, slips, verdict));
+  judged(part: Part, verdict: Verdict): Tex {
+    return this.once(`${part} ${verdict}`, () => this.judgedPicture(part, verdict));
   }
 
   /** The paper clip between two tags on the same card. */
@@ -45,11 +56,22 @@ export class TagPictures {
 
   /** The same tags as pictures for the page, for whatever is not painted on the stage. */
   openPicture(part: Part, slips: Slips): HTMLCanvasElement {
-    return paintTag(part, slips, null);
+    return paintTag(part, PAPER, (ctx) => {
+      if (mustLie(slips)) paintForSure(ctx, 'lie');
+      else if (mustBeTrue(slips)) paintForSure(ctx, 'truth');
+      else paintRows(ctx, slips);
+    });
   }
 
-  judgedPicture(part: Part, slips: Slips, verdict: Verdict): HTMLCanvasElement {
-    return paintTag(part, slips, verdict);
+  judgedPicture(part: Part, verdict: Verdict): HTMLCanvasElement {
+    const isTrue = verdict === 'truth';
+    return paintTag(part, isTrue ? PAPER : CAUGHT, (ctx) => {
+      if (isTrue) {
+        ctx.fillStyle = INK;
+        ctx.fillRect(0, VERDICT_TOP, W, H);
+      }
+      paintMark(ctx, verdict, W / 2, isTrue ? 150 : 146, 74, isTrue);
+    });
   }
 
   private once(key: string, paint: () => HTMLCanvasElement): Tex {
@@ -61,72 +83,78 @@ export class TagPictures {
   }
 }
 
-function paintTag(part: Part, { lies, truths }: Slips, verdict: Verdict | null): HTMLCanvasElement {
+function paintTag(
+  part: Part,
+  paper: string,
+  paintBelow: (ctx: CanvasRenderingContext2D) => void,
+): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = W;
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
-  const outline: P2[] = [
-    [10, 14],
-    [W - 12, 8],
-    [W - 8, H - 14],
-    [14, H - 8],
-  ];
-  shape(ctx, outline, verdict === 'lie' ? '#ffc4d6' : verdict === 'truth' ? '#cdeed6' : PAPER, false);
   ctx.save();
-  ctx.translate(25, 14);
-  ctx.scale(1.06, 1.06);
+  shape(ctx, OUTLINE, paper, false);
+  ctx.clip();
+  paintBelow(ctx);
+  ctx.translate(W / 2 - 50 * ICON, 6);
+  ctx.scale(ICON, ICON);
   drawIcon(ctx, part);
   ctx.restore();
-  if (verdict) drawVerdict(ctx, verdict);
-  else if (mustLie({ lies, truths })) drawSureLie(ctx);
-  else drawMarks(ctx, lies, truths);
-  stroke(
-    ctx,
-    [...outline, outline[0]].map(([x, y]): P3 => [x, y, 7]),
-    INK,
-    0.5,
-    3,
-  );
+  const edge = [...OUTLINE, OUTLINE[0]].map(([x, y]): P3 => [x, y, 7]);
+  stroke(ctx, edge, INK, 0.5, 3);
   return canvas;
 }
 
-/** Red crosses for the lies, green ticks for the truths. */
-function drawMarks(ctx: CanvasRenderingContext2D, lies: number, truths: number): void {
-  const marks = [...Array<Verdict>(lies).fill('lie'), ...Array<Verdict>(truths).fill('truth')];
-  const rows = Math.ceil(marks.length / MARKS_IN_A_ROW);
-  const size = marks.length > LARGE_MARKS_IN_A_ROW ? 24 : 32;
-  marks.forEach((mark, i) => {
-    const row = Math.floor(i / MARKS_IN_A_ROW);
-    const inRow = Math.min(MARKS_IN_A_ROW, marks.length - row * MARKS_IN_A_ROW);
-    const x = W / 2 + ((i % MARKS_IN_A_ROW) - (inRow - 1) / 2) * (size + 3);
-    const y = (rows > 1 ? 136 : 148) + row * (size + 1);
-    drawMark(ctx, mark, x, y, size);
-  });
+// ------------------------------------------------------------------ what is left
+
+const LARGEST_MARK = 45;
+const MOST_MARKS = 4;
+const ROWS = { left: 16, width: W - 30, lies: 114, truths: 162 };
+
+function paintRows(ctx: CanvasRenderingContext2D, { lies, truths }: Slips): void {
+  const size = Math.min(LARGEST_MARK, ROWS.width / Math.min(MOST_MARKS, Math.max(lies, truths)) - 1);
+  paintRow(ctx, 'lie', lies, ROWS.lies, size);
+  paintRow(ctx, 'truth', truths, ROWS.truths, size);
 }
 
-/** A cross with two lines under it, as if somebody had pressed the pencil hard. */
-function drawSureLie(ctx: CanvasRenderingContext2D): void {
-  drawMark(ctx, 'lie', W / 2, 134, 46);
+/** So many signs from left to right. If they are too many to count at a glance, one sign and a number. */
+function paintRow(
+  ctx: CanvasRenderingContext2D,
+  mark: SlipMark,
+  count: number,
+  y: number,
+  size: number,
+): void {
+  if (count > MOST_MARKS) {
+    paintMark(ctx, mark, ROWS.left + LARGEST_MARK / 2, y, LARGEST_MARK);
+    ctx.fillStyle = mark === 'lie' ? LIE_PINK : INK;
+    ctx.font = `46px 'Londrina Solid'`;
+    ctx.textBaseline = 'middle';
+    ctx.fillText(String(count), ROWS.left + LARGEST_MARK + 12, y + 2);
+    return;
+  }
+  for (let nth = 0; nth < count; nth++) paintMark(ctx, mark, ROWS.left + size * (nth + 0.5) + nth, y, size);
+}
+
+/** One large sign with two lines under it, as if somebody had pressed the pencil hard. */
+function paintForSure(ctx: CanvasRenderingContext2D, mark: SlipMark): void {
+  paintMark(ctx, mark, W / 2, 128, mark === 'lie' ? 70 : 56);
+  const colour = mark === 'lie' ? LIE_PINK : INK;
   for (const [y, width] of [
-    [164, 9],
-    [173, 6],
+    [172, 8],
+    [182, 5],
   ]) {
-    stroke(
-      ctx,
-      [
-        [W / 2 - 40, y + 2, width],
-        [W / 2 + 42, y - 3, width * 0.6],
-      ],
-      LIE_RED,
-      0.4,
-      y,
-    );
+    const line: P3[] = [
+      [W / 2 - 36, y + 2, width],
+      [W / 2 + 38, y - 3, width * 0.6],
+    ];
+    stroke(ctx, line, colour, 0.4, y);
   }
 }
 
-/** Bent wire: three long strokes and three bows, with a thin light on it. */
-/** The page after a run uses the same clip for a photo. */
+// ------------------------------------------------------------------ the clip
+
+/** Bent wire: three long strokes and three bows, with a thin light on it. The page after a run uses it for a photo. */
 export function paintClip(): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = 60;
@@ -146,53 +174,4 @@ export function paintClip(): HTMLCanvasElement {
     ctx.stroke(wire);
   }
   return canvas;
-}
-
-function drawVerdict(ctx: CanvasRenderingContext2D, verdict: Verdict): void {
-  drawMark(ctx, verdict, W / 2, 142, 58);
-}
-
-export function drawMark(
-  ctx: CanvasRenderingContext2D,
-  mark: Verdict,
-  x: number,
-  y: number,
-  size: number,
-): void {
-  const k = size / 2;
-  const w = size * 0.24;
-  if (mark === 'lie') {
-    stroke(
-      ctx,
-      [
-        [x - k * 0.8, y - k * 0.8, w],
-        [x + k * 0.8, y + k * 0.8, w],
-      ],
-      LIE_RED,
-      0.4,
-      2,
-    );
-    stroke(
-      ctx,
-      [
-        [x + k * 0.8, y - k * 0.9, w],
-        [x - k * 0.75, y + k * 0.8, w],
-      ],
-      LIE_RED,
-      0.4,
-      5,
-    );
-  } else {
-    stroke(
-      ctx,
-      [
-        [x - k * 0.85, y, w * 0.8],
-        [x - k * 0.25, y + k * 0.7, w],
-        [x + k * 0.9, y - k * 0.85, w * 0.7],
-      ],
-      TRUTH_GREEN,
-      0.4,
-      3,
-    );
-  }
 }

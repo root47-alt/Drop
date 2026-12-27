@@ -9,6 +9,7 @@ import type { Grip } from '../../scenes/world.ts';
 import { TABLE } from '../../content/table.ts';
 import { amount } from '../numbers.ts';
 import { MARKS } from './headgauge.ts';
+import { markPicture } from '../slipmarks.ts';
 import { trickUrl } from '../trickart.ts';
 
 /** The scene lies under a film of grain and shadow, the page does not: things that belong to both need to be this much darker here. */
@@ -21,7 +22,7 @@ export class ChargeMeter {
   private readonly amps = h('b.amps');
   private readonly watts = h('b.watts');
   private readonly nextLie = h('b');
-  private readonly row = h('div.tb-row', null, h('i', null, '✗'), this.nextLie, 'A');
+  private readonly row = h('div.tb-row', null, markPicture('lie', 34), this.nextLie, 'A');
   private readonly waiting = h('div.tb-waiting');
   /** Below the words on the switch: what it brings now and what it could bring, or how many pairs are missing. */
   private readonly prize = h('div.tb-prize');

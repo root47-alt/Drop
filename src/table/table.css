@@ -129,20 +129,13 @@
   background-size: contain;
   background-repeat: no-repeat;
 }
-/* With many lamps of one color a part gets many marks. They move together, so that all of them stay on the paper. */
 .tb-slip .marks {
-  font: 400 48px/1 var(--num);
-  letter-spacing: min(4px, 234px / var(--marks) - 0.89em);
-  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 1px;
 }
-.tb-slip.crowded .marks {
-  font-size: 38px;
-}
-.tb-slip .lie {
-  color: #d9155a;
-}
-.tb-slip .truth {
-  color: #1d7a4a;
+.tb-slip .lie + .truth {
+  margin-left: 5px;
 }
 .tb-slip.hot {
   background: #ffe08a;
@@ -155,7 +148,11 @@
 .tb-slip.must-lie {
   background: #ffd3e2;
 }
-.tb-slip.must-lie.hot {
+/* No lies left: this part can only tell the truth, and the card it points at is the Blackout. */
+.tb-slip.must-be-true {
+  background: #d3cae6;
+}
+.tb-slip:is(.must-lie, .must-be-true).hot {
   background: #ffe08a;
 }
 
@@ -329,9 +326,8 @@
   transform-origin: 80% 100%;
   transition: scale 0.2s;
 }
-.tb-row i {
-  font-style: normal;
-  color: #d9155a;
+.tb-row .slipmark {
+  align-self: center;
 }
 .tb-row.hot {
   background: #ffc4dc;

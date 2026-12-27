@@ -78,7 +78,9 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     if (!isDarkCard(run)) signs.contact(true); // nobody points in the dark
     if (shuffled) await fan.shuffle(run.table.fan);
     hud.slips.show(run.table.slips);
-    await pointAtCards(table, shuffled ? claims : fan.keepTags(claims), run);
+    const fresh = shuffled ? claims : fan.keepTags(claims);
+    fan.makeRoom(claims);
+    await pointAtCards(table, fresh, run);
     signs.show(run);
     hud.say(g.tr(run.table.free ? TABLE.freeCard : TABLE.pickCard));
     mood.light([]);
@@ -89,7 +91,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     pace.start();
     hud.say(null);
     hud.chalk.clear();
-    fan.judge(claims, run.table.slips);
+    fan.judge(claims);
     if (!run.table.magic.honest) hud.slips.spend(claims);
     await fan.takeOut(card, blackouts.includes(card));
     await g.wait(120);
@@ -202,7 +204,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
 
   async word({ g, hud, mood, partners, sounds, words }, { word, works, claims }, run) {
     hud.say(null);
-    words.say(word, claims, run.table.slips);
+    words.say(word, claims);
     if (word) sounds.say(word);
     hud.slips.spend(claims);
     await g.wait(420);
@@ -235,7 +237,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   async switch({ fan, hud, signs, sounds, pace }, { claims }, run) {
     pace.start();
     hud.say(null);
-    fan.judge(claims, run.table.slips);
+    fan.judge(claims);
     sounds.switchDown();
     signs.contact(true);
     void fan.turnOver();
