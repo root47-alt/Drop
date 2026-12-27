@@ -43,6 +43,8 @@
 /* ---- the scenes: props under the lines ---- */
 .en-stage { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .en-stage svg { display: block; }
 .en-prop { position: absolute; left: 0; top: 0; }
+/* A leaf that flies upright and lies flat. */
+.en-leaf { position: relative; width: 330px; height: 250px; } .en-leaf i { position: absolute; left: 0; top: 0; } .en-leaf .en-under { top: 136px; left: 14px; opacity: 0; }
 .en-eye { position: absolute; inset: 0; overflow: hidden; pointer-events: none; } .en-eye img { position: absolute; top: 0; max-width: none; will-change: transform; }
 .en-panel { position: relative; } .en-in { position: absolute; inset: 0; overflow: hidden; } .en-in > svg { position: absolute; left: 0; top: 0; } .en-shade, .en-frame { position: absolute; left: 0; top: 0; }
 .en-clock { position: relative; width: 440px; height: 270px; } .en-clock b { position: absolute; left: 48px; top: 86px; width: 278px; height: 132px; transform: rotate(-1.4deg); }
@@ -67,7 +69,7 @@
 .en-moonlit > * { filter: brightness(.68) saturate(.8) hue-rotate(-12deg); transition: filter 5s; } .en-moonlit.day > * { filter: none; }
 .en-rack { position: relative; width: 680px; height: 330px; } .en-rack > i { position: absolute; left: 0; top: 0; } .en-rack > .spoon { transform-origin: 46px 20px; }
 .en-tin { position: relative; width: 380px; height: 330px; } .en-tin > * { position: absolute; left: 0; top: 0; } .en-tin > .in { width: 380px; height: 260px; top: -90px; overflow: hidden; clip-path: polygon(-60% -300%, 160% -300%, 87% 86%, 50% 88%, 12% 86%); } .en-tin .in img { position: absolute; left: 116px; top: 0; width: 150px; } .en-tin > .lid { top: 36px; }
-.en-fog { position: relative; width: 720px; height: 600px; display: grid; place-items: center; } .en-fog b { position: absolute; left: 0; top: 0; } .en-fog span { position: relative; width: 440px; transform: scaleX(-1); font-family: var(--hand); font-size: 58px; line-height: 1.02; text-align: center; color: #1a1033; } .en-fog i { display: inline-block; animation: en-in .3s backwards; } @keyframes en-in { from { opacity: 0 } }
+/* What she writes on the glass stands beside it for you, the right way round, and stays clear of it. */ .hud:has(.en-fogged) ~ .writing { width: 440px; }
 .en-buzz > .en-phone { animation: en-buzz .9s infinite; } @keyframes en-buzz { 0%, 40%, 100% { transform: none } 5%, 15%, 25%, 35% { transform: translateX(-9px) rotate(-1.2deg) } 10%, 20%, 30% { transform: translateX(9px) rotate(1.2deg) } }
 .en-call > .en-face { left: 184px; top: 200px; transform: scale(1.9); transform-origin: 50% 50%; } .en-call > i:first-child { display: none; } .en-call > b { left: 0; right: 0; top: 520px; text-align: center; font-size: 132px; } .en-call > .en-knobs { left: 114px; top: 860px; }
 .en-cocoon { width: 1920px; height: 1080px; animation: en-breathe 4.4s infinite alternate ease-in-out; } .en-cocoon canvas { display: block; } @keyframes en-breathe { to { transform: scale(1.012) } } .en-lap { position: relative; width: 1360px; height: 500px; } .en-lap > * { position: absolute; left: 0; top: 0; }

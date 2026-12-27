@@ -3,6 +3,7 @@ import { INK, bend, data, dice, doodle, fill, group, poly, svg, wob, type P2, ty
 import { ln } from '../phone/draw.ts';
 import { carve, cast, corner, engrave, grain, within } from './ink.ts';
 import { bake } from './stage.ts';
+import type { Word } from '../../engine/words.ts';
 
 /**
  * Your bed: the patchwork quilt that you hide under, and the tin in which the cards sleep.
@@ -64,4 +65,13 @@ export function breath(): string {
   for (let i = 0; i < 64; i++) { const a = dice(i, 2) * 6.283, k = 1.04 + 0.22 * dice(i, 4), x = 362 + Math.cos(a) * 296 * k, y = 284 + Math.sin(a) * 226 * k; r += ln([[x, y - 2, 3 + 5 * dice(i, 6)], [x + 1, y + 2, 4 + 6 * dice(i, 6)]], c, i); }
   let run = ''; for (const [x, y, l] of [[208, 470, 84], [318, 494, 60], [498, 480, 104], [566, 420, 66]]) run += ln([[x, y - 60, 2], [x + 3, y + l * 0.4, 6], [x + 1, y + l, 8]], '#f3f6ff', x) + ln([[x + 1, y + l - 6, 10], [x + 1, y + l + 6, 13]], '#f3f6ff', x + 1) + ln([[x + 7, y - 40, 1], [x + 9, y + l * 0.5, 3], [x + 7, y + l, 2]], '#8fa2d8', x + 2);
   return svg(FGW, FGH, `<g opacity=".86">${r}</g>` + `<g opacity=".9">${run}</g>` + [[196, 150, 70], [160, 214, 40]].map(([x, y, l], i) => ln([[x, y, 1], [x + l * 0.4, y - 30, 8], [x + l, y - 48, 1]], '#ffffff', i)).join(''));
+}
+/** The breath with her words on it, in mirror writing, so that the moon can read them. A picture and not a piece of the page, because it hangs on the window, behind her. `write` shows how far she is after so many seconds. */
+export async function misted(list: readonly Word[], face: string): Promise<{ canvas: HTMLCanvasElement; write: (t: number) => void }> {
+  const base = await bake(data(breath()), FGW, FGH), c = document.createElement('canvas'); c.width = FGW; c.height = FGH; const x = c.getContext('2d')!; x.font = `58px ${face}`; const rows: { s: string; x: number; end: number }[][] = [[]]; let at = 0;
+  for (const { s, space } of list) { const l = x.measureText(s).width; if (space) { if (at) at += l; continue; } if (at + l > 440 && at) { rows.push([]); at = 0; } rows.at(-1)!.push({ s, x: at, end: at + l }); at += l; }
+  const write = (t: number): void => {
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.clearRect(0, 0, FGW, FGH); x.drawImage(base, 0, 0); x.font = `58px ${face}`; x.fillStyle = '#1a1033'; x.textBaseline = 'middle'; let i = 0;
+    rows.forEach((r, j) => { const w = r.at(-1)?.end ?? 0; x.setTransform(-1, 0, 0, 1, FGW / 2, FGH / 2 - 8 + (j - (rows.length - 1) / 2) * 62); for (const q of r) { const k = Math.min(1, Math.max(0, (t - i++ * 0.17) / 0.3)); x.globalAlpha = k; if (k > 0) x.fillText(q.s, q.x - w / 2, 10 * (1 - k)); } });
+  }; write(-1); return { canvas: c, write };
 }

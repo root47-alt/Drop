@@ -9,8 +9,9 @@ import { getLang } from '../../engine/i18n.ts';
 import { spaceless, words } from '../../engine/words.ts';
 import { data, group, sheetBack, svg } from '../../ui/scrap.ts';
 import { E } from '../../ui/strings_ending.ts';
-import { breath, quilted, tin } from './bed.ts';
+import { misted, quilted, tin } from './bed.ts';
 import { LEH, LEW, NBH, NBW, hangs, idcard, leg, notebook, type Zapper } from './buzz.ts';
+import { cast } from './ink.ts';
 import { calendar, leaf, note, rack } from './props.ts';
 import { across, type Across } from './across.ts';
 import { handset, knobs } from './handset.ts';
@@ -306,16 +307,20 @@ const reply: Cue = async (s, b) => { if (!('tell' in b)) return false; const m =
 /** She looks at both sides of her hands. */
 const palms = (s: Stage): void => { s.L.gaze = { x: -0.3, y: 1 }; void s.g.wait(1100).then(() => { if (s.over) return; s.L.gaze = { x: 0.3, y: 1 }; s.L.tilt(0.05); }); };
 const moonrise: Show = {
-  enter: (s) => { s.L.hands = 'arms'; s.w.windowOpen = false; s.w.showBulbs = 1; fog12 = id12 = spoon12 = leaf12 = phone12 = null; fall12 = false; },
+  enter: (s) => { s.L.hands = 'arms'; s.w.windowOpen = false; s.w.showBulbs = 1; id12 = spoon12 = leaf12 = phone12 = null; fall12 = false; lie12 = () => {}; },
   cues: {
     'Her hands are empty': palms, 'She puts the cards down': (s) => { s.g.snd.sfx('card_place'); palms(s); }, 'oh. i won.': (s) => { s.L.gaze = null; s.L.tilt(0); }, 'i did win.': (s) => { s.L.gaze = null; s.L.tilt(0); s.L.nod(0.4); }, 'This is where she puts out': (s) => { void s.tween(3000, (k) => { s.L.gaze = { x: -1 + 2 * k, y: -1 }; }).then(() => { s.L.gaze = null; }); },
     // Only now, when she turns round, does the week's tune begin, and it begins with her alone.
     'pose:turn': (s) => { s.g.snd.music(null); s.g.playMusic('moonrise', 0.3); s.w.dusk = MOONLIT; s.L.gaze = null; s.L.aside.x.to = 250; s.L.aside.y.to = 40; s.w.look(-40, -70, 1.14); }, 'The moon. It has been there': (s) => { s.w.look(-30, -130, 1.3); s.w.burst('dot', 960, 300, 10, [0.9, 0.92, 1], { v: 60, g: 6, s: 0.1, life: 3 }); },
     'She lifts a finger': (s) => { void s.typed().then(() => { if (s.over) return; s.L.pose({ body: 'sit', eyes: 'calm', ant: 'up' }); s.w.look(-20, -60, 1.12); s.L.aside.x.to = 230; }); }, 'First things first': (s) => { s.L.pose({ eyes: 'sly', ant: 'twitch' }); s.L.nod(0.6); },
-    'You breathe on it': (s) => { s.g.snd.sfx('wind', { vol: 0.4, rate: 0.7 }); s.L.pose({ body: 'turn', ant: 'up' }); s.w.look(-30, -110, 1.26); fog12 = s.put(h('div.en-fog', null, h('b', { html: breath() }), h('span', null, ...words(s.g.tr(FOG), getLang()).filter((w) => !w.space).flatMap(({ s: w }, i) => [h('i', { style: { animationDelay: `${900 + i * 170}ms` } }, w), spaceless(getLang()) ? '' : ' ']))), { x: 880, y: 440, k: 0.5, a: 0, r: -3 }); void fog12.to({ k: 1, a: 1 }, 1100, outCubic); void s.g.wait(900).then(() => s.g.snd.sfx('scratch', { vol: 0.35, rate: 1.4 })); },
+    'You breathe on it': async (s) => {
+      const { g, w } = s; g.snd.sfx('wind', { vol: 0.4, rate: 0.7 }); s.L.pose({ body: 'turn', ant: 'up' }); w.look(-30, -110, 1.26); const m = await misted(words(g.tr(FOG), getLang()), getComputedStyle(g.ui.lines.writing.el).fontFamily); if (s.over) return;
+      const tex = s.solid(m.canvas), q = w.stand = { tex, x: 842, y: 373, k: 0.4, r: -0.05, a: 0 }; let t = -0.9, last = -1; s.box.classList.add('en-fogged'); void s.tween(1100, (k) => { q.k = 0.4 + 0.4 * k; q.a = 0.74 * k; }, outCubic); void g.wait(900).then(() => { if (!s.over) g.snd.sfx('scratch', { vol: 0.35, rate: 1.4 }); });
+      s.tick((dt) => { t += dt; const n = Math.min(40, Math.floor(t * 14)); if (n > last && w.stand === q) { last = n; m.write(t); g.gfx.update(tex, m.canvas); } });
+    },
     'She waits, in case': (s) => { s.L.pose({ ant: 'flat' }); void s.g.wait(1700).then(() => s.L.pose({ ant: 'calm' })); },
     // She stands at the window with her back to you: first the leaves swing out, then hers do.
-    'fx:window': (s) => { void fog12?.out({ y: 60 }, 420); s.w.look(-20, -50, 1.1); s.L.aside.x.to = 215; }, 'pose:sit#2': async (s) => { s.g.snd.sfx('wing_open', { vol: 0.3 }); await s.g.wait(420); return true; },
+    'fx:window': (s) => { const q = s.w.stand; if (q) void s.tween(420, (k) => { q.a = 0.74 * (1 - k); q.y = 373 - 40 * k; }).then(() => { if (s.w.stand === q) s.w.stand = null; }); s.box.classList.remove('en-fogged'); s.w.look(-20, -50, 1.1); s.L.aside.x.to = 215; }, 'pose:sit#2': async (s) => { s.g.snd.sfx('wing_open', { vol: 0.3 }); await s.g.wait(420); return true; },
     'She opens the window as far': (s) => { void s.said(0.48).then(() => { if (s.over) return; s.L.pose({ ant: 'up', wings: 'open' }); s.L.pop(); s.w.dust(26); s.g.snd.sfx('wing_open'); s.w.look(-10, -20, 1.03); }); }, "ask:It's dark now. You never what?": (s) => { s.L.pose({ body: 'sit', eyes: 'calm', ant: 'calm' }); s.L.aside.x.to = 190; s.L.aside.y.to = 0; s.w.look(20, -50, 1.12); },
     // You hold it up so that one can read it. She pushes it back flat, over the table.
     'You hold out her ID': (s) => {
@@ -333,19 +338,23 @@ const moonrise: Show = {
     'Dark, and quiet': (s) => { s.w.dusk = 0; s.w.look(0, 0, 1); }, 'The fridge starts to hum': (s) => { s.g.snd.hum('sing', { vol: 0.42, rate: 0.52 }); }, 'One floor down': (s) => { s.g.snd.hum('sing_dark', { vol: 0.5, rate: 0.66 }); s.w.shake(0.05); }, 'You close your eyes': (s) => { void s.typed().then(() => s.lids(1, 1800)); },
     'fx:black': async (s) => { s.g.ui.hush(); await s.lids(1, 420); s.dark(); s.shut = 0; return true; }, 'fx:dawn': (s) => { s.room({ noon: 1, bulbs: 0, open: true }); s.dark(); s.w.showBulbs = 0; s.g.snd.ambience('day'); return s.g.wait(300).then(done); }, 'fx:light': async (s) => { s.shut = 1; s.g.gfx.post.fade = 0; s.w.black = false; await s.lids(0.5, 900); await s.lids(0.8, 300); await s.lids(0, 900); return true; },
     'You wake at noon': (s) => { s.put(idcard(s.g, true), { x: 180, y: 944, k: 0.88, r: -8 }); }, // the deposit is still here
-    'There is a leaf': (s) => {
-      const p = s.put(leaf(), { x: 1180, y: -140, r: -40, k: 0.95 }), { g } = s; leaf12 = p; fall12 = true; void s.tween(1900, (k) => { if (fall12) p.set({ x: 1180 - k * 560 + Math.sin(k * 9) * 90 * (1 - k), y: -140 + k * 926, r: -40 + Math.sin(k * 8) * 50 * (1 - k) + k * 32 }); }, (k) => k).then(() => { if (fall12) g.snd.sfx('card_place', { vol: 0.3 }); });
+    // It comes in by the window that she left open, rocks on the air, and lies there when you read that it does.
+    'There is a leaf': async (s) => {
+      const art = h('i', { html: leaf() }), dark = h('i.en-under', { html: svg(330, 130, cast(24, 18, 270, 78, 4)) }), p = s.put(h('div.en-leaf', null, dark, art), { x: 900, y: 330, k: 0.3 }), { g } = s; leaf12 = p; fall12 = true;
+      lie12 = () => { fall12 = false; art.style.transform = 'scaleY(.6)'; dark.style.opacity = '1'; };
+      void s.tween(1500, (k) => { if (!fall12) return; const u = 1 - (1 - k) ** 1.4, sway = Math.sin(k * 11) * (1 - k); p.set({ x: 900 + 816 * u + sway * 130, y: 330 + 618 * k ** 1.3 - Math.abs(sway) * 50, r: sway * 52 + 6 * k, k: 0.3 + 0.55 * k }); art.style.transform = `scaleY(${1 - 0.4 * smooth(0.72, 1, k)})`; dark.style.opacity = String(smooth(0.8, 1, k)); }, (k) => k).then(() => { if (fall12) g.snd.sfx('card_place', { vol: 0.3 }); });
+      await g.wait(420); if (s.over) return;
       // You really do count them. After the third one there is a small silence.
       void (async () => { await s.said(0.36); if (s.over || !fall12) return; const r = rack(); spoon12 = s.drop(r.el, { x: 1450, y: -240 }, { x: 1450, y: 196, r: -1.5, k: 1 }, 420); await g.wait(620); for (let i = 0; i < 6; i++) { if (s.over || !fall12) return; if (r.ding(i)) g.snd.sfx('bell', { vol: 0.16, rate: 1.5 + i * 0.09 }); await g.wait(i === 3 ? 620 : 300); } })();
     },
-    'Six messages from Noa': async (s, b) => { fall12 = false; /* Somebody who taps fast gets here while the leaf is still in the air. */ void spoon12?.out({ y: -260 }, 260); void leaf12?.to({ x: 1716, y: 944, k: 0.8 }, 400); phone12 = s.drop(handset('noa', s.g.tr(E.noa), h('img', { src: 'art/av/noa.webp', alt: '' })).el, { x: 960, y: 1800, r: 14 }, { x: 950, y: 690, r: -0.6, k: 1 }, 460); await s.g.wait(420); return buzz(s, b); }, '10:15:': buzz, '11:31:': buzz, '11:32:': buzz,
+    'Six messages from Noa': async (s, b) => { lie12(); /* Somebody who taps fast gets here while the leaf is still in the air. */ void spoon12?.out({ y: -260 }, 260); void leaf12?.to({ x: 1716, y: 948, r: 6, k: 0.85 }, 300); phone12 = s.drop(handset('noa', s.g.tr(E.noa), h('img', { src: 'art/av/noa.webp', alt: '' })).el, { x: 960, y: 1800, r: 14 }, { x: 950, y: 690, r: -0.6, k: 1 }, 460); await s.g.wait(420); return buzz(s, b); }, '10:15:': buzz, '11:31:': buzz, '11:32:': buzz,
     'Noa: "who is this"': reply, 'Noa: "how much"': reply, 'Noa: "with your WIRING': reply,
     'And one new post': (s) => { s.clear(); void phone12?.out({ y: 1800 }, 300); void leaf12?.out(); const p = s.post('art/post/moon.webp', '12:09', { x: 960 }, true); void s.g.wait(500).then(() => p.to({ k: 1.03, r: -1.2 }, 9000, inOutQuad)); s.g.snd.music(null); s.g.playMusic('moonrise', 1.2); }, "it's so big out here": (s) => { s.g.ui.hush('tell'); },
   },
   picked: (s, first, answer) => { if (first === 'I slept.') { s.strip(answer, '12:06', true); return s.g.wait(500); } },
   leave: (s) => s.g.wait(300), rest: (s) => { s.room({ noon: 1, bulbs: 0, open: true }); s.w.showBulbs = 0; },
 };
-let fog12: Prop | null = null, id12: Prop | null = null, spoon12: Prop | null = null, leaf12: Prop | null = null, phone12: Prop | null = null, fall12 = false;
+let lie12 = (): void => {}, id12: Prop | null = null, spoon12: Prop | null = null, leaf12: Prop | null = null, phone12: Prop | null = null, fall12 = false;
 
 // ================================================================ 13 KNOCK KNOCK
 let pen13: Biro | null = null, found13: Prop | null = null, hall13: HTMLElement | null = null, leaf13: HTMLElement | null = null, open13 = false, plate13: Prop | null = null, bread13: HTMLElement[] = [], page13: Prop | null = null, toes13: HTMLElement | null = null, chain13: HTMLElement | null = null; const eye13 = { x: 0, y: 0, k: 1, secs: 0.3 };
