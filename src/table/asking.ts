@@ -25,7 +25,7 @@ export function askForChoice(table: CardTable): Promise<Choice> {
 }
 
 /** A click that ended the last show is not a choice yet. And before you answer her about the Blackout, you have to have seen that she asks. */
-const GRACE_MS = { card: 140, word: 700 };
+const GRACE_MS = { click: 140, question: 700 };
 /** Number keys lift a card. The same number again takes it. */
 const CARD_KEYS: readonly Key[] = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7'];
 
@@ -38,7 +38,8 @@ class Asking {
   private readonly eyes: Looking;
   private readonly nav: Nav;
   private readonly stopListening: () => void;
-  private readonly since = performance.now();
+  /** From this moment on a choice counts. */
+  private countsFrom = performance.now() + GRACE_MS.click;
   /** The button of an open question: do you really want to give this lamp away? */
   private question: HTMLElement | null = null;
   private aiming: Aiming | null = null;
@@ -104,10 +105,12 @@ class Asking {
   private offerWords(): void {
     const { g, hud, words } = this.table;
     if (this.find((choice) => choice.do === 'say')) {
+      this.countsFrom = Math.max(this.countsFrom, words.openedAt + GRACE_MS.question);
       words.allow((word) => this.done({ do: 'say', word }));
       this.words.push(...words.buttons);
       hud.say(g.tr(TABLE.sayIt), 'low');
     } else {
+      this.countsFrom += GRACE_MS.question;
       const button = btn(g.tr(TABLE.giveUp), () => this.done({ do: 'give up' }), { cls: 'big' });
       this.words.push(button);
       this.root.append(h('div.tb-giveup', null, button));
@@ -234,9 +237,8 @@ class Asking {
   }
 
   private done(choice: Choice): void {
-    const { g, hud, mood, run } = this.table;
-    const grace = run.phase === 'word' ? GRACE_MS.word : GRACE_MS.card;
-    if (performance.now() - this.since < grace) return;
+    const { g, hud, mood } = this.table;
+    if (performance.now() < this.countsFrom) return;
     g.spot = '';
     this.aiming?.end();
     this.eyes.away();

@@ -31,6 +31,8 @@ const OUTLINE: P2[] = [
 
 export class WordBubbles {
   readonly el = h('div.tb-words.off');
+  /** Since when you see them, on the clock of `performance.now()`. */
+  openedAt = 0;
   private readonly bubbles: Record<Word, HTMLButtonElement>;
   private onWord: (word: Word) => void = () => {};
 
@@ -63,6 +65,7 @@ export class WordBubbles {
 
   /** The bubbles pop up, without tags. */
   open(): void {
+    this.openedAt = performance.now();
     this.el.classList.remove('off');
     for (const word of WORDS) {
       this.bubbles[word].classList.remove('said', 'unsaid');
