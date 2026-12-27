@@ -115,6 +115,16 @@ export const SELLING_LINES = [
   t('I have paid more for worse.', 'He pagado más por peores.'),
   t('Still warm. That is not worth more.', 'Todavía está caliente. No por eso vale más.'),
 ];
+/** You bought it this evening. */
+export const QUICK_RETURN_LINE = t(
+  'That was quick. Now it counts as used.',
+  'Qué rápido. Ahora ya cuenta como usada.',
+);
+/** Nothing hangs on your string any more. */
+export const LAST_LAMP_LINE = t(
+  'That was your last one. By the way, I sell lamps.',
+  'Era la última que tenías. Por cierto, vendo lámparas.',
+);
 
 /** You want to see others. */
 export const OTHERS_LINES = [
@@ -125,6 +135,11 @@ export const OTHERS_LINES = [
   t('Same shelf. Other side.', 'La misma repisa. Del otro lado.'),
   t('The bell is not for sale. People ask.', 'La campana no se vende. La gente pregunta.'),
 ];
+/** The fourth time in one evening. Every time costs one more. */
+export const BELL_LINE = t(
+  'Four times tonight. The bell wants a raise.',
+  'Cuatro veces hoy. La campana pide un aumento.',
+);
 
 /** You take the other one of her two notes for tomorrow. */
 export const NOTE_LINES = [

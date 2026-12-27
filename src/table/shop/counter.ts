@@ -1,13 +1,10 @@
 /** Watt's counter between two nights, and everything that lies on it. The rules decide, the counter shows what happened. */
 import { SHOP } from '../../content/shop.ts';
 import { TABLE } from '../../content/table.ts';
-import { FIRST_LINE, LAST_EVENING_LINE, ONCE_MORE_LINE, WELCOME_LINES } from '../../content/watt.ts';
 import { h } from '../../engine/dom.ts';
 import { outQuad } from '../../engine/ease.ts';
-import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import type { Choice, Run } from '../../rules/model.ts';
-import { NIGHTS } from '../../rules/night.ts';
 import { snug } from '../../ui/loud.ts';
 import { Nav } from '../../ui/nav.ts';
 import { btn } from '../../ui/parts.ts';
@@ -25,8 +22,9 @@ import { MyString } from './mystring.ts';
 import { Newspaper } from './newspaper.ts';
 import { Offers } from './offers.ts';
 import { ShopRoom, walkOver } from './room.ts';
-import { Till, type Item } from './till.ts';
+import { Till } from './till.ts';
 import { Tomorrow } from './tomorrow.ts';
+import { Watt } from './watt.ts';
 import { Wishes } from './wishes.ts';
 
 const WALK_MS = 300;
@@ -42,6 +40,7 @@ export class Counter {
   readonly goods: Goods;
   readonly mine: MyString;
   readonly till: Till;
+  readonly watt: Watt;
   readonly pockets: MyPockets;
   readonly flights: Flights;
   /** Your pictures, while you choose one for a sticker. */
@@ -81,6 +80,7 @@ export class Counter {
       if (!this.onlyLooks(this.mine.sockets[socket])) this.hand.press(socket);
     });
     this.till = new Till(g, sounds);
+    this.watt = new Watt(g, run, this.till);
     this.pockets = new MyPockets(table, this.flights);
     this.tomorrow = new Tomorrow(g, run, (note) => wishes.note(note));
     this.newspaper = new Newspaper(g, run);
@@ -146,14 +146,8 @@ export class Counter {
     this.pockets.fill();
     this.pockets.purse.show(run.dust);
     this.refresh();
-    this.say(this.welcome());
+    this.watt.welcomes();
     await g.dir.tween(WALK_MS, (k) => (this.room.there = k), outQuad);
-  }
-
-  private welcome(): T {
-    if (this.run.again) return ONCE_MORE_LINE;
-    if (this.run.night === NIGHTS - 2) return LAST_EVENING_LINE;
-    return this.g.first('shop.welcome') ? FIRST_LINE : this.oneOf('welcome', WELCOME_LINES);
   }
 
   /** Waits until you go. Everything else that you choose happens at once, while you stay. */
@@ -165,6 +159,7 @@ export class Counter {
     const { g, el, room, table } = this;
     const { strand, hud, sounds } = table;
     this.nav.end();
+    this.hand.stopListening();
     this.pockets.close();
     this.mine.read(null);
     g.spot = '';
@@ -221,15 +216,6 @@ export class Counter {
   }
 
   // ------------------------------------------------------------------ small things for the others
-
-  say(line: T, item?: Item): void {
-    this.till.print(this.g.tr(line), item);
-  }
-
-  /** Watt does not repeat himself until he has said everything. */
-  oneOf(subject: string, lines: readonly T[]): T {
-    return this.g.bag(`watt.${subject}`, lines)!;
-  }
 
   /** No, not like that. */
   shakeHead(): void {

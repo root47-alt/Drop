@@ -39,10 +39,11 @@ export class Hand {
   private readonly x = new Spring(0, 0, 620, 0.85);
   private readonly y = new Spring(0, 0, 620, 0.85);
   private readonly swing = new Spring(0, 0, 70, 0.22);
+  readonly stopListening: () => void;
 
   constructor(private readonly counter: Counter) {
     const { g, mine } = counter;
-    g.listen({
+    this.stopListening = g.listen({
       move: (p) => this.move(p),
       down: (p) => this.pressAgain(p),
       up: () => this.release(),

@@ -1,12 +1,11 @@
 /** You press something on the counter. If you can have it, you get it. If not, Watt says why. */
-import { NO_CREDIT_LINES, POCKETS_FULL_LINE, STRING_FULL_LINE } from '../../content/watt.ts';
-import type { T } from '../../engine/i18n.ts';
 import { lampKind } from '../../rules/lamps.ts';
 import { canCarryMore, FUSE_PRICE, rerollPrice } from '../../rules/shop.ts';
 import { stickerKind } from '../../rules/stickers.ts';
 import { trickKind } from '../../rules/tricks.ts';
 import type { Counter } from './counter.ts';
 import type { GoodName } from './goods.ts';
+import type { Refusal } from './watt.ts';
 
 /** Nobody can see something new and want it in less time. */
 export const A_LOOK_MS = 350;
@@ -31,7 +30,7 @@ export class Wishes {
     const id = run.shop!.lamps[offer];
     const socket = run.sockets.indexOf(null);
     if (!id || counter.onlyLooks(counter.offers.all[offer].el)) return;
-    if (socket < 0) this.refuse(STRING_FULL_LINE);
+    if (socket < 0) this.refuse('no socket');
     else if (this.canPay(lampKind(id).price)) counter.perform({ do: 'buy lamp', offer, socket });
   }
 
@@ -54,7 +53,7 @@ export class Wishes {
     const { counter } = this;
     const { trick } = counter.run.shop!;
     if (!trick) return;
-    if (!canCarryMore(counter.run)) this.refuse(POCKETS_FULL_LINE);
+    if (!canCarryMore(counter.run)) this.refuse('no pocket');
     else if (this.canPay(trickKind(trick).price)) counter.perform({ do: 'buy trick' });
   }
 
@@ -82,12 +81,12 @@ export class Wishes {
 
   private canPay(price: number): boolean {
     const isEnough = this.counter.run.dust >= price;
-    if (!isEnough) this.refuse(this.counter.oneOf('credit', NO_CREDIT_LINES));
+    if (!isEnough) this.refuse('no dust');
     return isEnough;
   }
 
-  private refuse(line: T): void {
+  private refuse(because: Refusal): void {
     this.counter.shakeHead();
-    this.counter.say(line);
+    this.counter.watt.refuses(because);
   }
 }
