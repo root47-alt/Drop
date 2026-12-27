@@ -5,7 +5,7 @@ vi.hoisted(() => { const x = globalThis as { document?: unknown; window?: unknow
 import { endings } from '../src/content/index.ts';
 import type { Beat } from '../src/content/types.ts';
 import { LANGS, marked, setBook, setLang, tr, type Lang, type T } from '../src/engine/i18n.ts';
-import { glue, small, weigh, words } from '../src/engine/words.ts';
+import { fold, glue, small, weigh, words } from '../src/engine/words.ts';
 import { marks, ROWS, steamName } from '../src/scenes/draw.ts';
 import { answer, messages } from '../src/scenes/ending/shows.ts';
 
@@ -62,6 +62,13 @@ describe('words', () => {
   const cut = (s: string, l: Lang): string => words(s, l).map((w) => (w.loud ? `<${w.s}>` : w.s)).join('|');
   it('capitals are loud, and stars where there are none', () => { expect(cut('I am NOT a thief.', 'en')).toBe('I| |am| |<NOT>| |a| |thief.'); expect(words('我*不是*小偷。', 'zh').filter((w) => w.loud).map((w) => w.s).join('')).toBe('不是'); expect(words('「*うそ*」よ。', 'ja').filter((w) => w.loud).map((w) => w.s).join('')).toContain('うそ'); });
   it('no line can start with 。 or end with 「', () => { for (const [s, l] of [['她说：“好吧。”然后走了！', 'zh'], ['「ねえ、いま何時？」 3時4分。', 'ja']] as const) for (const w of words(s, l)) { expect(w.s).not.toMatch(/^[。，、！？：”」）]/); expect(w.s).not.toMatch(/[“「（]$/); } });
+  it('does not tear the words of this game', () => {
+    for (const [s, l, w] of [['有人把自行车靠在我身上。', 'zh', '自行车'], ['一样能闻到整条街。', 'zh', '整条街'], ['有一张牌配不成对。', 'zh', '一张牌'], ['このままクローゼットにいてもいいのよ。', 'ja', 'クローゼット'], ['まだ追い出されていない。', 'ja', '追い出'], ['きっと礼儀正しいよ', 'ja', '礼儀正しい'], ['だれも言ってくれなかった', 'ja', 'なかった']] as const) expect(cut(s, l).split('|').some((x) => x.includes(w)), cut(s, l)).toBe(true);
+  });
+  it('ends a line where a reader would stop, with no more lines than necessary', () => {
+    const at = (s: string, wide: number, l: Lang = 'zh'): string => { let x = 0; const p = words(s, l).map((w) => { const e = { s: w.s, x, w: w.s.length }; x += w.s.length; return e; }), ends = fold(p, wide); return p.map((e, i) => e.s + (ends.includes(i) ? '/' : '')).join(''); };
+    expect(at('家规。一、不许拍手', 8)).toBe('家规。/一、不许拍手'); expect(at('你打烊了。所以我敲了门', 9)).toBe('你打烊了。/所以我敲了门'); expect(at('夜中の3時に、だれかが窓をたたく。', 10, 'ja')).toBe('夜中の3時に、/だれかが窓をたたく。'); expect(at('还是刚才那张。', 9)).toBe('还是刚才那张。');
+  });
   it('puts a space between two sentences only where there is one', () => { expect(glue('pt', 'Oi.', '', 'Tudo?')).toBe('Oi. Tudo?'); expect(glue('zh', '好。', '走吧。')).toBe('好。走吧。'); expect(glue('ja', 'ねえ！', 'いこう。')).toBe('ねえ！ いこう。'); });
   it('a sign of Chinese weighs two letters, a star nothing', () => { expect(weigh('lamp')).toBe(4); expect(weigh('*灯*')).toBeCloseTo(2.1); expect(weigh('ランプ')).toBeCloseTo(6.3); });
   it('reads Noa in every kind of quotation marks', () => {

@@ -2,7 +2,7 @@ import '@fontsource/itim/latin-400.css'; import '@fontsource/itim/latin-ext-400.
 import '@fontsource/londrina-solid/latin-400.css'; import '@fontsource/grenze-gotisch/latin-700.css'; import '@fontsource/grenze-gotisch/latin-ext-700.css'; import './style.css';
 import { clear, h } from '../engine/dom.ts';
 import { getLang, marked, onLang, tr, type T } from '../engine/i18n.ts';
-import { spaceless, weigh, words } from '../engine/words.ts';
+import { fold, spaceless, weigh, words } from '../engine/words.ts';
 import type { Input, Key } from '../engine/input.ts';
 import { blotShape, brushShape, paperShape } from './ink.ts';
 import { caps, whole } from './loud.ts';
@@ -21,9 +21,11 @@ class Line {
     const text = say(); this.say = say; this.seed = seed; this.text = text; clear(this.body); this.cs = []; this.n = 0; this.at = 0; this.pause = 0; this.typing = true;
     // Words in capitals are her mouth putting on a show: bigger and brighter. On paper they are terms.
     const mark = h('span.mark'), lang = getLang(), show = this.kind === 'speech' || this.kind === 'paper' || (this.kind === 'tell' && spaceless(lang)); for (const w of words(text, lang)) { if (w.space) { this.body.append(' '); continue; } const e = h(`span.w${w.loud && show ? '.loud' : ''}`); for (const ch of w.s) { const c = h('span.c', null, ch); this.cs.push(c); e.append(c); } const l = w.hangs ? this.body.lastElementChild : null; if (l) { const both = h('span.whole'); l.replaceWith(both); both.append(l, e); } else this.body.append(e); } (this.body.lastElementChild ?? this.body).append(mark);
-    this.el.classList.remove('on', 'ready', 'dim'); void this.el.offsetWidth; this.el.classList.add('on'); const r = this.el.getBoundingClientRect(); void r;
+    this.el.classList.remove('on', 'ready', 'dim'); void this.el.offsetWidth; this.el.classList.add('on'); if (spaceless(lang)) this.settle();
     const w = this.el.offsetWidth, hh = this.el.offsetHeight; if (this.kind === 'tell') this.el.style.top = hh > 176 ? `${1066 - hh}px` : ''; /* three lines grow upwards, not over the edge */ if (this.kind === 'speech' || this.kind === 'tell') this.el.style.backgroundImage = brushShape(w, hh, seed % 7 + 1); else if (this.kind === 'paper') this.el.style.backgroundImage = paperShape(w, hh, seed % 9 + 1);
   }
+  /** Chinese and Japanese: a line ends where a reader would stop. */
+  private settle(): void { const b = this.body, css = getComputedStyle(this.el), l = [...b.children] as HTMLElement[]; b.style.whiteSpace = 'nowrap'; const at = l.map((e) => ({ s: e.textContent!, x: e.offsetLeft, w: e.offsetWidth })); b.style.whiteSpace = ''; for (const i of fold(at, this.el.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight))) l[i]!.after(h('br')); }
   update(dt: number, fast: boolean, speed: number): void {
     if (!this.typing) return; if (fast) { this.finish(); return; } if ((this.pause -= dt) > 0) return; this.at += dt * pace(this.kind) * speed;
     while (this.n < this.cs.length && this.n < this.at) { const c = this.cs[this.n++]; c.classList.add('in'); const ch = c.textContent!; if ((this.n % 2 || spaceless(getLang())) && /[\p{L}\p{N}]/u.test(ch)) this.onChar(this.kind, ch); if (this.kind !== 'paper' && /[.!?…,:。！？，、：；]/.test(ch) && this.n < this.cs.length) { this.pause = /[,:，、：；]/.test(ch) ? 0.1 : 0.22; this.at = this.n; break; } }
