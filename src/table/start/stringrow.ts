@@ -86,7 +86,7 @@ function bestStamp(g: Game, profile: Profile, id: StringId, seed: number): HTMLE
       ? g.tr(START.won, { n: best.tariff })
       : g.tr(START.best, { n: best.night });
   const colour = best?.wins ? RED : best ? VIOLET : '#2a8a5c';
-  return stampMark(words, { size: 27, colour, turn: -7 + (seed % 3) * 4, seed });
+  return stampMark(words, { size: 28, colour, turn: -7 + (seed % 3) * 4, seed });
 }
 
 /** What a string brings besides its lamps hangs next to them. */
