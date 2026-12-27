@@ -16,7 +16,7 @@ export async function openOptions(g: Game): Promise<void> { for (let at = ''; ;)
 /** One showing of the page. After a change of language it is drawn again: the name of the control that had the focus comes back. */
 function page(g: Game, at: string): Promise<string | null> {
   return new Promise((over) => {
-    const s = g.data.settings; let again: string | null = null; const keep = (): void => g.store(); const set = <K extends keyof Settings>(k: K, v: Settings[K], quiet = false): void => { s[k] = v; g.apply(); if (g.paused) g.snd.muffle(0.62, 0.1); if (!quiet) keep(); };
+    const s = g.data.settings; let again: string | null = null; const keep = (): void => g.store(); const set = <K extends keyof Settings>(k: K, v: Settings[K], quiet = false): void => { s[k] = v; g.apply(); if (!quiet) keep(); };
     const w = win(g, { w: 1780, h: 1010, y: 34, rot: -0.5, cls: at ? 'tm-options.still' : 'tm-options', sheet: { seed: 14, eaten: 'tr', holes: 't', bites: [[58, 868, 19], [96, 914, 10]] }, first: (p) => (at ? p.querySelector<HTMLElement>(at) : null) ?? p.querySelector<HTMLElement>('.tm-slide'), onClose: () => { keep(); over(again); }, round: true,
       // Down goes on where the left column ends: at the top of the right one. Left and right belong to the sliders and the circles.
       rows: (p) => { const all = (q: string): HTMLElement[] => [...p.querySelectorAll<HTMLElement>(q)]; return [...all('.tm-slide').map((e) => [e]), ...all('.tm-pick').map((e) => [e]), all('.flips > *'), all('.tm-btn')]; } });
