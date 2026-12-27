@@ -1,0 +1,121 @@
+.co-things {
+  position: absolute;
+  left: 40px;
+  top: 126px;
+  width: 1070px;
+  display: grid;
+  grid-template-columns: 6fr 4fr;
+  gap: 18px 34px;
+}
+.co-things section:last-child {
+  grid-column: 1 / -1;
+}
+.co-things h2 {
+  font: 400 44px/1 var(--num);
+  color: var(--cream);
+  margin-bottom: 8px;
+}
+.co-things section > div {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), 1fr);
+  gap: 8px;
+}
+
+/* Tricks and stickers. */
+.co-ware {
+  height: 124px;
+}
+.co-picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: center / contain no-repeat;
+  transition: scale 0.14s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.co-ware.is-seen .co-picture {
+  filter: brightness(0.4) saturate(0.55);
+}
+.co-ware.is-unknown .co-picture {
+  filter: brightness(0) drop-shadow(0 0 1.5px #8d78c8) drop-shadow(0 0 1.5px #8d78c8);
+}
+.co-ware.sel .co-picture {
+  scale: 1.14;
+  filter: var(--edge);
+}
+.co-ware.sel.is-seen .co-picture {
+  filter: brightness(0.4) saturate(0.55) var(--edge);
+}
+.co-ware.sel.is-unknown .co-picture {
+  filter: brightness(0) var(--edge);
+}
+
+/* House rules. */
+.co-rule {
+  height: calc(min(110px, 446px / var(--rows)));
+}
+.co-sheet {
+  display: grid;
+  place-content: center;
+  width: 100%;
+  height: 100%;
+  padding: 4px 20px 8px;
+  background: 0 0 / 100% 100% no-repeat;
+  color: #17101f;
+  font: 400 32px/0.96 var(--num);
+  text-align: center;
+  text-wrap: balance;
+  transition: scale 0.14s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.co-rule:nth-child(odd) {
+  rotate: -1.3deg;
+}
+.co-rule:nth-child(3n) {
+  rotate: 1.6deg;
+}
+.co-rule.is-unknown .co-sheet {
+  filter: brightness(0) drop-shadow(0 0 1.5px #8d78c8) drop-shadow(0 0 1.5px #8d78c8);
+}
+.co-rule.sel .co-sheet {
+  scale: 1.07;
+  filter: var(--edge);
+}
+.co-rule.sel.is-unknown .co-sheet {
+  filter: brightness(0) var(--edge);
+}
+
+/* In front of her. */
+.co-large {
+  position: absolute;
+  top: 190px;
+}
+.co-pin {
+  position: absolute;
+  left: -30px;
+  top: -34px;
+}
+.co-large > .co-card,
+.co-large > .co-sheet {
+  position: absolute;
+  left: -138px;
+  width: 276px;
+  height: 276px;
+}
+.co-large > .co-sheet {
+  height: 210px;
+  padding: 34px 26px 14px;
+  font-size: 46px;
+}
+.co-card {
+  padding: 40px 34px 30px;
+  background: 0 0 / 100% 100% no-repeat;
+}
+.co-large.is-unknown :is(.co-picture, .co-sheet) {
+  filter: brightness(0);
+}
+.co-large.is-seen .co-picture {
+  filter: brightness(0.45) saturate(0.6);
+}
+.co-show .co-advice {
+  color: #1d7a4a;
+  font-size: 38px;
+}

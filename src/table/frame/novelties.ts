@@ -34,7 +34,11 @@ export interface Novelty {
 const LONG_CORD = 700;
 
 /** `size` is the size of the lamps, 1 is as large as over the table. */
-export function noveltiesOf(g: Game, { deeds, tariff }: News, size: number): Novelty[] {
+export function noveltiesOf(
+  g: Game,
+  { deeds, tariff }: Pick<News, 'deeds' | 'tariff'>,
+  size: number,
+): Novelty[] {
   const things = deeds.flatMap(({ deed, lamps, tricks, strings }) => [
     ...lamps.map((id) => newLamp(g, id, deed, size)),
     ...tricks.map((id) => newTrick(g, id, deed, size)),

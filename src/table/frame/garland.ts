@@ -24,16 +24,15 @@ export class Garland {
   constructor(id: StringId, options: GarlandOptions) {
     const { look, width, size, sag = 26, from = 0, to = 1 } = options;
     const { lamps } = stringKind(id);
-    const height = (part: number): number => 4 * sag * part * (1 - part);
     this.lamps = lamps.map((lamp, nth) => {
       const part = from + ((nth + 0.5) / lamps.length) * (to - from);
       const el = hangingLamp(lamp, { look, size, cable: 4 });
       el.style.left = `${part * width}px`;
-      el.style.top = `${height(part) + 8}px`;
+      el.style.top = `${hangsAt(part, sag) + 8}px`;
       return el;
     });
     this.el = h('span.fr-garland', { style: `width:${width}px` });
-    this.el.append(h('span', { html: cable(width, sag, height) }), ...this.lamps);
+    this.el.append(h('span', { html: cable(width, sag) }), ...this.lamps);
   }
 
   setLook(look: LampLook): void {
@@ -45,9 +44,13 @@ export class Garland {
   }
 }
 
-function cable(width: number, sag: number, height: (part: number) => number): string {
+/** How far down a cable hangs at a part of its length, from 0 (left end) to 1. */
+export const hangsAt = (part: number, sag: number): number => 4 * sag * part * (1 - part);
+
+/** A cable between two nails. */
+export function cable(width: number, sag: number): string {
   const along = (lift: number, thick: number): [number, number, number][] =>
-    Array.from({ length: 9 }, (_, i) => [(i / 8) * width, height(i / 8) + lift, thick]);
+    Array.from({ length: 9 }, (_, i) => [(i / 8) * width, hangsAt(i / 8, sag) + lift, thick]);
   const nail = (x: number): string => spot(x, 0, 9, '#17101f', 3) + spot(x - 2, -2, 4, '#8d78c8', 4);
   return svg(
     width,

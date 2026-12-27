@@ -1,0 +1,36 @@
+.co-show .fr-slip {
+  left: 1232px;
+  top: 742px;
+  width: 662px;
+  height: 328px;
+}
+.co-show .fr-slip p {
+  font-size: 42px;
+}
+.co-hook {
+  position: absolute;
+  left: 1306px;
+  top: 0;
+  width: 0;
+  height: 0;
+}
+.co-hook > * {
+  transform-origin: 0 -300px;
+}
+.co-show .fr-slip,
+.co-show .co-hook {
+  transition:
+    translate 0.24s cubic-bezier(0.3, 1.2, 0.5, 1),
+    opacity 0.16s;
+}
+.co-show.without-paper .fr-slip {
+  translate: 0 420px;
+}
+/* She lies on the table, and what she says stands in the air above her. */
+.stage-ui:has(.co) .writing {
+  left: 1240px;
+  top: 96px;
+  width: 640px;
+  font-size: 56px;
+  text-align: center;
+}
