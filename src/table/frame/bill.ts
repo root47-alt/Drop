@@ -16,7 +16,7 @@ import { inWatts } from '../numbers.ts';
 import { clippedPhoto } from './endingphoto.ts';
 import { onPaper } from './onpaper.ts';
 import type { FrameSounds } from './sounds.ts';
-import { press, stampMark } from './stamp.ts';
+import { press, stampMark, tighten } from './stamp.ts';
 import './bill.css';
 
 export interface BillFacts {
@@ -33,9 +33,9 @@ const COUNTING = 700;
 /** These sentences become smaller rather than longer, or there would be no room for the stamp. */
 const ONE_LINE = 40;
 
-/** The name of the ending. A long one gets smaller letters and two lines. */
-const STAMP = { size: 70, turn: -5, seed: 3 };
-const STAMP_HIGH = 120;
+/** The name of the ending. A long one gets smaller letters and two lines. All of it stays on the paper. */
+const STAMP = { size: 62, turn: -4, seed: 3 };
+const STAMP_HIGH = 100;
 
 export class Bill {
   readonly el = h('div.fr-bill');
@@ -175,6 +175,7 @@ export class Bill {
     mark.classList.add('fr-verdict');
     this.el.append(mark);
     snug(mark, STAMP_HIGH);
+    tighten(mark);
     press(mark, this.el);
     sounds.stamp();
   }

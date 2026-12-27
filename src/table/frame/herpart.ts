@@ -93,6 +93,7 @@ export async function sheStirs(stage: HerStage, isFirstWin: boolean): Promise<vo
   if (stage.hasChosen) return;
   g.ui.hush();
   mood.flop();
+  stage.root.classList.remove('she-is-up');
   await g.wait(FALL_MS);
   sleeper.fallAsleep();
   stage.sounds.fallsAsleep();
@@ -108,9 +109,10 @@ export async function sheSitsUp(stage: HerStage): Promise<void> {
   });
 }
 
-/** From one moment to the next she is no longer asleep. */
-function sheSits({ table: { g, sleeper }, sounds }: HerStage, pose: Pose): void {
+/** From one moment to the next she is no longer asleep. A paper that hangs in her way is pushed up. */
+function sheSits({ table: { g, sleeper }, root, sounds }: HerStage, pose: Pose): void {
   const { lumi } = g.world;
+  root.classList.add('she-is-up');
   sleeper.wakeUp();
   lumi.pose({ ...pose, body: 'sit' });
   lumi.jump(1);

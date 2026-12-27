@@ -13,12 +13,24 @@ export interface StampOptions {
   seed?: number;
 }
 
+/** So many pixels the frame comes closer at a time. */
+const STEP = 4;
+
 /** Whoever puts a long text on a page may still make its letters smaller. The frame comes with the next picture. */
 export function stampMark(text: string, { size, colour, turn = -8, seed = 1 }: StampOptions): HTMLElement {
   const mark = h('span.fr-stamp', { style: `font-size:${size}px;color:${colour};rotate:${turn}deg` }, text);
   const letters = (): number => parseFloat(getComputedStyle(mark).fontSize);
   requestAnimationFrame(() => paint(mark, (w, height) => frame(w, height, letters(), colour, seed)));
   return mark;
+}
+
+/** Words on two lines leave room beside them. The frame comes as close as it can without a third line. */
+export function tighten(mark: HTMLElement): void {
+  const { offsetHeight: high } = mark;
+  let width = mark.offsetWidth;
+  const isTooNarrow = (): boolean => mark.offsetHeight > high || mark.scrollWidth > mark.clientWidth;
+  while (!isTooNarrow()) mark.style.width = `${(width -= STEP)}px`;
+  mark.style.width = `${width + STEP}px`;
 }
 
 /** Two frames, one inside the other: the outer one is heavy. */

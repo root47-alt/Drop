@@ -12,11 +12,19 @@ import { writeSmaller } from './writesmaller.ts';
 import './news.css';
 
 const TOP = 250;
-const WIDTH = 560;
 const HEIGHT = 178;
-/** Four things need a little more room beside each other than three. */
-const sizeOf = (count: number): number => (count > 3 ? 0.86 : 1);
-const TIME_TO_READ = 1500;
+/** The gaps between your own lamps on the right side, measured from the left edge of the papers: no cord hangs in front of a lamp. */
+const GAPS = [33, 163, 296, 429] as const;
+/** Which gaps they take when one, two, three or four things are new. */
+const TAKEN: readonly (readonly number[])[] = [[], [2], [1, 3], [1, 2, 3], [0, 1, 2, 3]];
+/** What comes later peeps out above your lamps. */
+const ABOVE_YOUR_LAMPS = [229, 362, 96] as const;
+/** Neighbours need a little more room. */
+const sizeOf = (count: number): number => (count > 2 ? 0.88 : 1);
+/** A long text needs more time than a short one. Whoever is faster clicks. */
+const readingTime = ({ name, text }: Label): number => 1100 + 26 * (name.length + text.length);
+/** The last one stays anyway. */
+const LAST_ONE_MS = 1100;
 /** A name stands on one line. */
 const NAME = { high: 64, wide: 484 };
 
@@ -44,8 +52,8 @@ export class NewsWall {
     this.next = noveltiesOf(g, next, this.size);
     this.things = noveltiesOf(g, arrived, this.size);
     if (tariff) this.things.push(newTariff(g, tariff, this.size));
-    this.next.forEach((thing, nth) => this.hang(thing, nth - 0.5));
-    this.things.forEach((thing, nth) => this.hang(thing, nth));
+    this.next.forEach((thing, nth) => this.hang(thing, ABOVE_YOUR_LAMPS[nth % ABOVE_YOUR_LAMPS.length]));
+    this.things.forEach((thing, nth) => this.hang(thing, GAPS[TAKEN[count][nth]]));
     // Without anything new the papers lie at the bottom, so that her words above them stay readable.
     if (count) this.papers.style.top = `${HEIGHT * this.size + 22}px`;
     else this.papers.style.bottom = `${TOP - lowest}px`;
@@ -78,7 +86,7 @@ export class NewsWall {
       sounds.lightsUp(nth);
       this.onLight();
       this.tellOf(thing);
-      await g.wait(TIME_TO_READ);
+      await g.wait(thing === this.things.at(-1) ? LAST_ONE_MS : readingTime(thing));
     }
     this.next.forEach(({ el }, nth) => {
       el.classList.add('peeps');
@@ -86,11 +94,8 @@ export class NewsWall {
     });
   }
 
-  /** What comes later hangs in the gaps, so that no cord crosses a lamp. */
-  private hang(thing: Novelty, place: number): void {
-    const count = this.things.length;
-    const step = WIDTH / Math.max(count, 2);
-    thing.el.style.left = `${WIDTH / 2 + (place - (count - 1) / 2) * step}px`;
+  private hang(thing: Novelty, left: number): void {
+    thing.el.style.left = `${left}px`;
     thing.el.addEventListener('pick', () => this.tellOf(thing));
     this.el.append(thing.el);
   }
