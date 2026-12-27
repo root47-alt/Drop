@@ -74,7 +74,7 @@ export function newRun(seed: number, options: RunOptions = {}, tell: Session['te
   const random = randomFrom(seed);
   const run: Run = {
     version: 1,
-    seed,
+    seed: seed >>> 0,
     random,
     start,
     tariff,
