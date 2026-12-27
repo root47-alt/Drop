@@ -53,6 +53,8 @@ export function direct(g: Game, f: Fx): Promise<void> | null {
 }
 /** Number four of the house rules belongs to you: null = the hand holds it out to you, still blank. A text = you write it, with a pencil. */
 export function four(g: Game, t: T | null): Promise<void> { g.world.slates.four(t); g.snd.sfx(t ? 'pencil' : 'page', { vol: t ? 0.6 : 0.4, rate: t ? 1 : 1.2 }); return g.wait(t ? 900 : 200); }
+/** Your notebook, with what she has signed in it on other nights. */
+export function notebook(g: Game, lines: readonly T[]): Promise<void> { const [name, vol, rate] = DOWN.book; g.world.slates.blank('book', lines); g.snd.sfx(name, { vol, rate }); return g.wait(180); }
 /** The last of your cards slides off the table. You are back up with it before anybody has to wait. */
 function cardFalls(g: Game): Promise<void> {
   const w = g.world, id = w.you[w.you.length - 1], v = w.cards.get(id); if (!v) return Promise.resolve(); const x = v.x.x, y = v.y.x, r = v.r.x; v.zone = 'fly'; g.snd.sfx('card_take', { vol: 0.6 });

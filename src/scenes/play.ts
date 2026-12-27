@@ -10,7 +10,7 @@ import { items } from '../content/index.ts';
 import { cutin } from '../ui/cutin.ts';
 import { closeUp } from '../ui/closeup.ts';
 import { S } from '../ui/strings.ts';
-import { direct, four, scribble } from './stagehand.ts';
+import { direct, four, notebook, scribble } from './stagehand.ts';
 
 /** Plays what the writers wrote: lines, poses, sounds, choices. Returns an ending when a choice leads to one. */
 export interface PlayOpt { /** What { fx: 'camera' } does here. On nights 3 and 7 the player draws her mouth. */ camera?: () => Promise<void>; /** A choice with { id: 'name' } opens the letters. */ name?: () => Promise<string>; /** Night music, for { fx: 'music' }. */ music?: () => void }
@@ -84,7 +84,7 @@ export function effects(g: Game, e: Effects): EndingId | null {
 
 /** The directions beside a line. They start with it. When the reader is faster, the rest happens at once. */
 function beside(g: Game, list: readonly Stage[] = [], o: PlayOpt, l = g.ui.lines.tell): () => void {
-  let i = 0, over = false; const far = (): number => { const n = l.typing ? l.el.querySelectorAll('.c').length : 0; return n ? l.el.querySelectorAll('.c.in').length / n : 1; }; const one = async (b: Stage): Promise<void> => { if ('pose' in b) await pose(g, b.pose, over ? 0 : b.ms); else if ('fx' in b) await fx(g, b.fx, o); else if ('show' in b) cutin(g, b.show); else if ('four' in b) await four(g, b.four); else if (over) return; else if ('at' in b) await g.dir.until(() => over || far() >= b.at); else await g.wait(b.wait); };
+  let i = 0, over = false; const far = (): number => { const n = l.typing ? l.el.querySelectorAll('.c').length : 0; return n ? l.el.querySelectorAll('.c.in').length / n : 1; }; const one = async (b: Stage): Promise<void> => { if ('pose' in b) await pose(g, b.pose, over ? 0 : b.ms); else if ('fx' in b) await fx(g, b.fx, o); else if ('show' in b) cutin(g, b.show); else if ('four' in b) await four(g, b.four); else if ('book' in b) await notebook(g, b.book); else if (over) return; else if ('at' in b) await g.dir.until(() => over || far() >= b.at); else await g.wait(b.wait); };
   void (async () => { await null; /* the pose of the line itself comes first */ while (!over && i < list.length) await one(list[i++]); })(); return () => { over = true; while (i < list.length) void one(list[i++]); };
 }
 /** Her inner voice and the printed rules stand where a paper is held up beside her: it goes down for them. */
@@ -106,7 +106,7 @@ export async function play(g: Game, beats: readonly Beat[] | null | undefined, o
     else if ('at' in b) continue;
     else if ('wait' in b) { if (b.wait >= 900) ui.hush(); await g.wait(b.wait); }
     else if ('show' in b) cutin(g, b.show);
-    else if ('four' in b) await four(g, b.four);
+    else if ('four' in b) await four(g, b.four); else if ('book' in b) await notebook(g, b.book);
     else if ('do' in b) { const e = effects(g, b.do); if (e) return e; }
     else if ('if' in b) { const e = await play(g, g.run && holds(g.run, b.if) ? b.then : b.else, o); if (e) return e; }
     done();

@@ -93,7 +93,7 @@ export interface Choice { t: T; then?: Beat[]; do?: Effects }
 /** Her lips from very near, in a panel of their own, while she says it. */
 export type Near = 'smile' | 'grin' | 'laugh' | 'shout' | 'oh' | 'sulk' | 'kiss';
 /** A direction without words. */
-export type Stage = { pose: Pose; ms?: number } | { fx: Fx } | { wait: number } | { show: CutName | null } | { /** Only in `meanwhile`: goes on when this much of the line has been typed, 0 to 1. Unlike `wait` it keeps step with every text speed and every language. */ at: number } | { /** Number four on the bill is yours: null = it is still blank, a text = you write it there. */ four: T | null };
+export type Stage = { pose: Pose; ms?: number } | { fx: Fx } | { wait: number } | { show: CutName | null } | { /** Only in `meanwhile`: goes on when this much of the line has been typed, 0 to 1. Unlike `wait` it keeps step with every text speed and every language. */ at: number } | { /** Number four on the bill is yours: null = it is still blank, a text = you write it there. */ four: T | null } | { /** The notebook, open at the page with these lines on it. She signed them on other nights. ({ fx: 'book' } is an empty page.) */ book: T[] };
 /** What goes on while a line is being typed and read: { tell: …, meanwhile: [{ at: 0.6 }, { fx: 'window-open' }] }. Nobody waits for it. Whoever reads faster gets the rest at once, so the next line always finds the room as it has to be. */
 export interface Meanwhile { meanwhile?: Stage[] }
 export type Beat =
