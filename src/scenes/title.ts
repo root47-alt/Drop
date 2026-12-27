@@ -47,7 +47,7 @@ let seen3 = false;
 const copy = <A>(x: A): A => JSON.parse(JSON.stringify(x)) as A;
 /** Somebody who still stands at the window has not begun anything: there is nothing to go on with and nothing to lose. */
 const begun = (r: Run | null): Run | null => (r && (r.night > 0 || r.met || r.hand > 0) ? r : null);
-const seed = (): number => Date.now() % 2 ** 31;
+export const seed = (): number => Date.now() % 2 ** 31;
 
 /** The title: she is already at the table. The lamp cord works. `open` shows the album at once: after an ending that was watched again. */
 export async function title(g: Game, open?: Tab): Promise<void> {
