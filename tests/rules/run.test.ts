@@ -224,6 +224,7 @@ describe("Watt's lamp shop", () => {
     play(run, { do: 'buy lamp', offer: 0, socket: 5 });
     expect(run.sockets[5]!.id).toBe(lamps[0]);
     expect(run.dust).toBe(20 - lampKind(lamps[0]!).price);
+    expect(run.stats.paid).toBe(lampKind(lamps[0]!).price);
     expect(run.shop!.lamps[0]).toBeNull();
   });
 
