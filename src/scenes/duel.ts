@@ -246,8 +246,9 @@ export class Duel {
   private async offer(): Promise<{ id: number; cues: Cue[] } | 'back'> {
     const { g, r } = this, w = g.world, asks = !!this.o.asks; let asked = -1; const blind = this.s.cfg.blind; if (asks) this.hud.about(r.reader, { wants: this.s.cfg.lucky, blind });
     if (asks) { const p = touch(this.s, r.reader, this.cues()); this.s = p.state; asked = p.id; await this.hover(asked); this.say('asks', 3); } else pose(g, { eyes: 'sly', ant: 'twitch', wings: 'calm' });
-    if (asks && !blind && !this.knows('hold')) await g.ui.heard(); // the first time: her finger, what she says about it, and then the rule comes together with the two answers it speaks of
-    if (this.o.practice && !r.again) this.teach('lift', true); else if (!asks) this.teach('lift'); else if (!blind && !this.teach('hold') && r.reader.home) this.teach(g.input.mode === 'keys' ? 'homeKeys' : 'home');
+    const rule = !asks ? 'lift' : blind ? null : !this.knows('hold') ? 'hold' : !r.reader.home ? null : g.input.mode === 'keys' ? 'homeKeys' : 'home';
+    if (asks && rule && !this.knows(rule)) await g.ui.heard(); // something new: her finger, what she says about it, and then the rule comes together with the two answers it speaks of
+    if (rule) this.teach(rule, !!this.o.practice && !r.again);
     const pick = await this.answer(asked); if (pick === 'takeback') { await this.goBack(); return 'back'; }
     if (this.letter) { const id = w.liftedYou; this.letter = false; await this.hover(id); return { id, cues: this.cues() }; } if (this.o.practice) { const id = this.s.you.find((c) => c.sym === 'blackout')!.id; await this.hover(id); return { id, cues: this.cues() }; }
     const cues = this.cues(asked, asked < 0 ? 0 : pick === 'hold' ? 1 : -1); const p = plan(this.s, r.reader, cues); this.s = p.state;
