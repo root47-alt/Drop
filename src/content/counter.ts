@@ -16,10 +16,13 @@ export const COUNTER = {
   nothing: t('nothing', 'nada'),
   /** The first lamp, if you have chosen the note with the sticky finger. */
   underHerFinger: t('Her finger is on it tomorrow.', 'Mañana le pone el dedo encima.'),
+  /** On a ribbon: a deed has just brought it. */
+  newLamp: t('New!', '¡Nueva!'),
+  newTrick: t('New!', '¡Nuevo!'),
   /** Every socket has its lamp. */
   makeRoom: t('Sell one to make room', 'Vende una para hacer lugar'),
   /** At the fuse, after a night that you lost. */
-  burnedOut: t('Yours has burned out.', 'El tuyo se quemó.'),
+  burnedOut: t('Yours has burned out. A new one?', 'El tuyo se quemó. ¿Uno nuevo?'),
   /** You cannot carry more than three tricks. */
   pocketsFull: t('Your pockets are full.', 'Tus bolsillos están llenos.'),
 };

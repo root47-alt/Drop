@@ -1,30 +1,22 @@
 /** The four lamps on Watt's cable. Each has a price on a thread, and a paper that says what it does. */
-import type { P3 } from '../../art/brush.ts';
 import { COUNTER } from '../../content/counter.ts';
-import { SHOP } from '../../content/shop.ts';
 import { h } from '../../engine/dom.ts';
 import { damp, Spring } from '../../engine/ease.ts';
 import type { Game } from '../../game.ts';
 import { lampKind, type LampId } from '../../rules/lamps.ts';
 import type { Run } from '../../rules/model.ts';
-import { INK, line, svg } from '../../ui/scrawl.ts';
 import type { LampPictures } from '../lampart.ts';
+import { cable, HOOKS } from './cable.ts';
 import type { Place } from './flights.ts';
 import { LampView } from './lampview.ts';
 import { lampWords, nowLine } from './lampwords.ts';
 import { withLamp } from './now.ts';
 import { keepOnPaper } from './paper.ts';
+import { ribbon } from './ribbon.ts';
 import type { Shining } from './room.ts';
 import { ThreadPrice } from './threadprice.ts';
 import './offers.css';
 
-/** Where his lamps hang, in stage pixels. */
-const HOOKS: readonly Place[] = [
-  [518, 280],
-  [814, 290],
-  [1110, 290],
-  [1406, 280],
-];
 /** They hang closer to you than the lamps on your string. */
 export const OFFER_SIZE = 1.12;
 /** A lamp that is too expensive keeps a little of its light. */
@@ -88,7 +80,8 @@ export class Offer {
 
   /** A lamp that you can pay stays bright, also when every socket has its lamp: you only have to sell one. */
   show(id: LampId | null, run: Run): void {
-    if (id !== (this.lamp?.id ?? null)) this.change(id);
+    if (id !== (this.lamp?.id ?? null))
+      this.change(id, PULLED_UP, !!id && run.shop!.fresh.lamps.includes(id));
     if (!id) return;
     const { price } = lampKind(id);
     this.isPossible = run.dust >= price;
@@ -112,10 +105,11 @@ export class Offer {
     this.change(null, FALLING);
   }
 
-  private change(id: LampId | null, way = PULLED_UP): void {
+  private change(id: LampId | null, way = PULLED_UP, isFresh = false): void {
     this.takeAway(this.lot, way);
     this.lamp = id && new LampView(this.pictures, id);
     this.lot = h('div.sp-lot', null, ...(this.lamp ? this.hangUp(this.lamp) : []));
+    if (isFresh) this.lot.append(ribbon(this.g, COUNTER.newLamp));
     this.el.append(this.lot);
     this.el.toggleAttribute('inert', !id);
     this.glow = 0;
@@ -124,12 +118,11 @@ export class Offer {
 
   private hangUp(lamp: LampView): HTMLElement[] {
     const { g } = this;
-    const flag = hasOwned(g, lamp.id) ? [] : [h('em.sp-flag', null, g.tr(SHOP.isNew))];
     this.paper = h('div.sp-paper');
     keepOnPaper(this.paper, this.place + 11);
     this.price.hangBeside(lamp.edge * OFFER_SIZE);
     this.el.setAttribute('aria-label', g.tr(lampKind(lamp.id).name));
-    return [lamp.el, ...flag, this.price.el, this.paper];
+    return [lamp.el, this.price.el, this.paper];
   }
 
   private takeAway(lot: HTMLElement, way: Keyframe): void {
@@ -185,40 +178,4 @@ export class Offer {
   get id(): LampId | null {
     return this.lamp?.id ?? null;
   }
-}
-
-/** Has this lamp ever hung on a string of yours? */
-const hasOwned = (g: Game, id: LampId): boolean => g.data.profile.lamps.owned.includes(id);
-
-/** Two wires carry his cable. They come down beside his sign: the only place where they cross none of your lamps. */
-const WIRES = [716, 1208] as const;
-const WIRE_ENDS = 262;
-
-/** From hook to hook, and up to the two wires in between, it hangs in soft bows. */
-function cable(): string {
-  const [first, second, third, last] = HOOKS;
-  const held = WIRES.map((x): Place => [x, WIRE_ENDS]);
-  const way = [first, held[0], second, third, held[1], last];
-  const bows = way.slice(1).flatMap(([x1, y1], i): P3[] => {
-    const [x0, y0] = way[i];
-    const slack = Math.abs(x1 - x0) * 0.11;
-    return [0, 0.25, 0.5, 0.75].map((t): P3 => [
-      x0 + (x1 - x0) * t,
-      y0 + (y1 - y0) * t + slack * 4 * t * (1 - t),
-      7,
-    ]);
-  });
-  const wires = WIRES.map((x) =>
-    line(
-      [
-        [x, -20, 4],
-        [x + 1, 120, 4.5],
-        [x, WIRE_ENDS + 2, 5],
-      ],
-      INK,
-      x,
-      0.3,
-    ),
-  );
-  return svg(1920, 400, wires.join('') + line([...bows, [...last, 7]], INK, 4, 0.3));
 }

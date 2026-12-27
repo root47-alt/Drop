@@ -82,3 +82,7 @@
 .sp-good.sel .sp-thing {
   transform: translateY(-8px) rotate(-3deg) scale(1.06);
 }
+.sp-good .sp-ribbon {
+  left: 92px;
+  top: -8px;
+}

@@ -14,6 +14,7 @@ import { spareFuse } from './drawings.ts';
 import type { Place } from './flights.ts';
 import { inColours, onPaper } from './paper.ts';
 import { PriceTag } from './pricetag.ts';
+import { ribbon } from './ribbon.ts';
 import './goods.css';
 
 export type GoodName = 'trick' | 'sticker' | 'fuse' | 'others';
@@ -24,6 +25,8 @@ interface Ware {
   text?: string;
   /** Written on its paper: why you cannot take it, even with all the dust of the world. */
   problem?: string;
+  /** A deed has just brought it. */
+  isFresh?: boolean;
   price: number;
   picture: Partial<CSSStyleDeclaration> | string;
 }
@@ -67,6 +70,7 @@ export class Goods {
       name: this.g.tr(name),
       text: this.g.tr(text),
       problem: canCarryMore(run) ? undefined : this.g.tr(COUNTER.pocketsFull),
+      isFresh: run.shop!.fresh.tricks.includes(id),
       price,
       picture: { backgroundImage: `url(${trickUrl(id)})` },
     };
@@ -88,7 +92,7 @@ export class Goods {
     if (run.fuses >= MOST_FUSES) return null;
     return {
       name: this.g.tr(SHOP.fuse),
-      text: this.g.tr(SHOP.fuseText),
+      text: this.g.tr(run.again ? COUNTER.burnedOut : SHOP.fuseText),
       price: FUSE_PRICE,
       picture: spareFuse(),
     };
@@ -105,10 +109,11 @@ export class Good {
   private readonly thing = h('i.sp-thing');
   private readonly paper = h('div.sp-paper');
   private readonly tag: PriceTag;
+  private ribbon: HTMLElement | null = null;
   private shown = '';
 
   constructor(
-    g: Game,
+    private readonly g: Game,
     name: GoodName,
     private readonly seed: number,
     press: () => void,
@@ -127,7 +132,7 @@ export class Good {
     this.write(ware);
   }
 
-  private write({ name, text, problem, picture }: Ware): void {
+  private write({ name, text, problem, isFresh, picture }: Ware): void {
     const says = `${name} ${problem}`;
     if (says === this.shown) return;
     const isAnotherThing = !this.shown.startsWith(name);
@@ -140,7 +145,14 @@ export class Good {
       ...(text ? [h('b.sp-name', null, name), words] : [h('b.sp-only', null, name)]),
     );
     onPaper(this.paper, this.seed);
+    if (isAnotherThing) this.wrap(isFresh);
     if (isAnotherThing) this.popUp();
+  }
+
+  private wrap(isFresh = false): void {
+    this.ribbon?.remove();
+    this.ribbon = isFresh ? ribbon(this.g, COUNTER.newTrick) : null;
+    if (this.ribbon) this.el.append(this.ribbon);
   }
 
   /** It is put on the counter. */

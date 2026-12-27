@@ -11,6 +11,7 @@ import { loadLamps, type LampPictures } from '../lampart.ts';
 import { Album } from './album.ts';
 import { showDeal } from './deals.ts';
 import { Flights, type Flying } from './flights.ts';
+import { FuseArrow } from './fusearrow.ts';
 import { Goods } from './goods.ts';
 import { Hand } from './hand.ts';
 import { Hints } from './hints.ts';
@@ -47,6 +48,7 @@ export class Counter {
   readonly tomorrow: Tomorrow;
   readonly patience: Patience;
   private readonly newspaper: Newspaper;
+  private readonly fuseArrow = new FuseArrow();
   private readonly wayOut: HTMLElement;
   private readonly hand: Hand;
   private readonly hints: Hints;
@@ -93,6 +95,7 @@ export class Counter {
       this.tomorrow.el,
       this.tomorrow.notes.el,
       this.goods.el,
+      this.fuseArrow.el,
       this.offers.el,
       this.till.el,
       this.wayOut,
@@ -203,6 +206,7 @@ export class Counter {
     this.offers.show(this.run);
     this.goods.show(this.run);
     this.mine.show();
+    this.fuseArrow.show(this.run);
     this.hints.refresh();
   }
 

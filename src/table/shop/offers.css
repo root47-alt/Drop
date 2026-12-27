@@ -23,9 +23,9 @@
   width: 296px;
   height: 220px;
 }
-.sp-lot .sp-flag {
-  left: 46px;
-  top: 22px;
+.sp-lot .sp-ribbon {
+  left: 24px;
+  top: 6px;
   z-index: 3;
 }
 /* The knot around the neck of the lamp. Everything below it swings. */
