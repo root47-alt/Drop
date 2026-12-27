@@ -34,6 +34,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   async night(table, { limit, paid }, run) {
     const { hud, strand, mood, sounds, signs, sleeper } = table;
     sleeper.wakeUp();
+    hud.el.classList.remove('gone');
     strand.show(run);
     hud.show({ ...run, dust: run.dust - paid });
     mood.show(0, limit);

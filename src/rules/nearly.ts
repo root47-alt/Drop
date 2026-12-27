@@ -1,7 +1,6 @@
-/** Nearly done: which deed a run came closest to. The next run has something to aim at. */
-import { type DeedId } from './deeds.ts';
+/** Nearly done: how close a run is to every deed that is still open. So there is always something to aim at. */
+import { DEED_IDS, deedKind, type DeedId } from './deeds.ts';
 import type { Run } from './model.ts';
-import { NIGHTS } from './night.ts';
 import type { Profile } from './profile.ts';
 
 export interface Nearly {
@@ -10,32 +9,21 @@ export interface Nearly {
   need: number;
 }
 
-type Count = (run: Run) => [have: number, need: number];
-
-/** Deeds that can be counted. The numbers are the ones in deeds.ts, and a test compares them. */
-export const COUNTS: Partial<Record<DeedId, Count>> = {
-  mouth: ({ stats }) => [stats.caught.mouth, 5],
-  jackpots: ({ stats }) => [stats.jackpots, 2],
-  blackouts: ({ stats }) => [stats.blackouts, 5],
-  returned: ({ stats }) => [stats.returned, 3],
-  rich: ({ stats }) => [stats.mostDust, 15],
-  kissedOut: ({ stats }) => [stats.lampsOut, 3],
-  overload: ({ stats }) => [Math.floor(stats.mostOverload), 5],
-  stickers: ({ pictures }) => [pictures.filter(({ sticker }) => sticker).length, 5],
-  win: ({ night }) => [Math.min(night, NIGHTS), NIGHTS],
-};
-
 /** Less than half of it is not nearly. */
 const CLOSE = 0.5;
 
+/** Every deed that this player has not done yet, the closest one first. */
+export function openDeeds(profile: Profile, run: Run): Nearly[] {
+  const open = DEED_IDS.filter((deed) => !profile.deeds.includes(deed)).map((deed): Nearly => {
+    const { count, goal } = deedKind(deed);
+    return { deed, have: count(run, profile), need: goal };
+  });
+  return open.sort((a, b) => shareOf(b) - shareOf(a));
+}
+
+const shareOf = ({ have, need }: Nearly): number => have / need;
+
 export function nearestDeed(profile: Profile, run: Run): Nearly | null {
-  const open = (Object.entries(COUNTS) as [DeedId, Count][])
-    .filter(([deed]) => !profile.deeds.includes(deed))
-    .map(([deed, count]) => {
-      const [have, need] = count(run);
-      return { deed, have, need };
-    })
-    .filter(({ have, need }) => have / need >= CLOSE);
-  open.sort((a, b) => b.have / b.need - a.have / a.need);
-  return open[0] ?? null;
+  const [nearest] = openDeeds(profile, run);
+  return nearest && shareOf(nearest) >= CLOSE ? nearest : null;
 }

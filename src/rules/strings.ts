@@ -38,7 +38,7 @@ export const STRINGS = {
     text: t('One warm bulb, and 12 dust in a jar.', 'Un foco cálido y 12 de polvo en un frasco.'),
     lamps: ['warm'],
     dust: 12,
-    deed: 'rich',
+    deed: 'collector',
   },
   gossip: {
     name: t('GOSSIP', 'CHISME'),
@@ -47,7 +47,7 @@ export const STRINGS = {
       'Rojo, rosa, menta y violeta: toda ella miente más.',
     ),
     lamps: ['red', 'rose', 'mint', 'violet'],
-    deed: 'confession',
+    deed: 'row',
   },
   album: {
     name: t('STICKER ALBUM', 'ÁLBUM DE CALCOMANÍAS'),
@@ -68,7 +68,7 @@ export const STRINGS = {
     lamps: ['warm', 'warm'],
     sockets: 4,
     rounds: 5,
-    deed: 'dark',
+    deed: 'hardTariff',
   },
   jumpStart: {
     name: t('JUMP START', 'ARRANQUE CON CABLES'),

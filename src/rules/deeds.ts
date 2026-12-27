@@ -1,119 +1,242 @@
 /**
- * Deeds bring new lamps, tricks and strings into the game, for good.
- * They happen while you play, well or badly: a lost run gives you something as well.
+ * Deeds bring new lamps, tricks and strings into the game, for good: each one opens exactly one thing.
+ * They stand in the order in which most players will do them. Some happen by themselves, also in a lost run,
+ * some ask for a different way to play, and a few take many runs.
+ * tools/run/deeds.ts and tools/run/career.ts measure how often they are done.
  */
 import { t } from '../content/t.ts';
 import type { T } from '../engine/i18n.ts';
+import { coloursOnString } from './lamps.ts';
 import type { Run } from './model.ts';
+import type { Profile } from './profile.ts';
 
 export interface DeedKind {
   text: T;
-  done: (run: Run) => boolean;
+  /** How far this run has come, or all runs of this player together. */
+  count: (run: Run, profile: Profile) => number;
+  goal: number;
 }
 
 export const DEEDS = {
+  // ---- they happen in the first runs
+  returned: {
+    text: t(
+      'Make her take the Blackout back twice in one run.',
+      'Haz que reciba de vuelta el Apagón dos veces en una partida.',
+    ),
+    count: ({ stats }) => stats.returned,
+    goal: 2,
+  },
   mouth: {
     text: t('Catch her mouth five times in one run.', 'Descubre a su boca cinco veces en una partida.'),
-    done: (run) => run.stats.caught.mouth >= 5,
+    count: ({ stats }) => stats.caught.mouth,
+    goal: 5,
+  },
+  unlucky: {
+    text: t('Lose five charges in one run.', 'Pierde cinco cargas en una partida.'),
+    count: ({ stats }) => stats.lostRounds,
+    goal: 5,
+  },
+  halfway: {
+    text: t('Reach night four.', 'Llega a la noche cuatro.'),
+    count: ({ night }) => night + 1,
+    goal: 4,
+  },
+  jackpots: {
+    text: t('Win three jackpots in one run.', 'Gana tres premios mayores en una partida.'),
+    count: ({ stats }) => stats.jackpots,
+    goal: 3,
+  },
+  present: {
+    text: t('Give her a lamp that she has kissed.', 'Regálale una lámpara que ella haya besado.'),
+    count: ({ stats }) => stats.givenLamps,
+    goal: 1,
   },
   confession: {
     text: t('Catch all four parts of her in one round.', 'Descubre las cuatro partes de ella en una ronda.'),
-    done: (run) => run.stats.fullConfessions > 0,
+    count: ({ stats }) => stats.fullConfessions,
+    goal: 1,
   },
-  jackpots: {
-    text: t('Win two jackpots in one run.', 'Gana dos premios mayores en una partida.'),
-    done: (run) => run.stats.jackpots >= 2,
-  },
-  dark: {
-    text: t('Win a night with three lights or fewer.', 'Gana una noche con tres luces o menos.'),
-    done: (run) => run.stats.darkNights > 0,
-  },
-  blackouts: {
-    text: t('Take five Blackouts in one run.', 'Saca cinco Apagones en una partida.'),
-    done: (run) => run.stats.blackouts >= 5,
-  },
-  returned: {
+  sleepTalk: {
     text: t(
-      'Make her take the Blackout back three times in one run.',
-      'Haz que reciba de vuelta el Apagón tres veces en una partida.',
+      'Hear fifteen different things that she says in her sleep.',
+      'Escucha quince cosas distintas que ella dice dormida.',
     ),
-    done: (run) => run.stats.returned >= 3,
+    count: (_, profile) => thingsHeard(profile),
+    goal: 15,
   },
-  rich: {
-    text: t('Own 15 dust.', 'Ten 15 de polvo.'),
-    done: (run) => run.stats.mostDust >= 15,
+
+  // ---- they come with a longer run
+  blackouts: {
+    text: t('Take twelve Blackouts in one run.', 'Saca doce Apagones en una partida.'),
+    count: ({ stats }) => stats.blackouts,
+    goal: 12,
+  },
+  kissedOut: {
+    text: t('Lose five kissed lamps in one run.', 'Pierde cinco lámparas besadas en una partida.'),
+    count: ({ stats }) => stats.lampsOut,
+    goal: 5,
+  },
+  bigLoss: {
+    text: t('Lose a charge of 1,000 W or more.', 'Pierde una carga de 1,000 W o más.'),
+    count: ({ stats }) => stats.biggestLoss,
+    goal: 1000,
   },
   fullString: {
     text: t('Fill every socket.', 'Llena todos los enchufes.'),
-    done: (run) => run.stats.fullString,
+    count: ({ stats }) => Number(stats.fullString),
+    goal: 1,
   },
-  kissedOut: {
-    text: t('Lose three kissed lamps in one run.', 'Pierde tres lámparas besadas en una partida.'),
-    done: (run) => run.stats.lampsOut >= 3,
+  bigCharge: {
+    text: t('Send 5,000 W to her head in one round.', 'Mándale 5,000 W a la cabeza en una ronda.'),
+    count: ({ stats }) => stats.bestWatts,
+    goal: 5000,
+  },
+  lastNight: {
+    text: t('Reach night seven.', 'Llega a la noche siete.'),
+    count: ({ night }) => night + 1,
+    goal: 7,
+  },
+  firstRound: {
+    text: t(
+      'Win three nights in the first round, all in one run.',
+      'Gana tres noches en la primera ronda, todas en una partida.',
+    ),
+    count: ({ stats }) => stats.firstRoundNights,
+    goal: 3,
   },
   lastRound: {
     text: t('Win a night in the last round.', 'Gana una noche en la última ronda.'),
-    done: (run) => run.stats.lastRoundNights > 0,
+    count: ({ stats }) => stats.lastRoundNights,
+    goal: 1,
   },
-  overload: {
-    text: t('Give her five times what she can take.', 'Dale cinco veces lo que aguanta.'),
-    done: (run) => run.stats.mostOverload >= 5,
-  },
-  soberByLittle: {
-    text: t('Lose a night by less than a tenth.', 'Pierde una noche por menos de una décima parte.'),
-    done: (run) => run.stats.lostByLittle,
-  },
-  stickers: {
-    text: t('Put a sticker on five pictures.', 'Pon calcomanías en cinco imágenes.'),
-    done: (run) => run.pictures.filter((picture) => picture.sticker).length >= 5,
-  },
-  tricks: {
-    text: t('Use five tricks in one run.', 'Usa cinco trucos en una partida.'),
-    done: (run) => run.stats.tricks >= 5,
-  },
-  firstRound: {
-    text: t('Win a night in the first round.', 'Gana una noche en la primera ronda.'),
-    done: (run) => run.stats.firstRoundNights > 0,
-  },
-  blind: {
-    text: t('Win a night without catching a lie.', 'Gana una noche sin descubrir ninguna mentira.'),
-    done: (run) => run.stats.blindNights > 0,
-  },
-  unlucky: {
-    text: t('Lose five rounds in one run.', 'Pierde cinco rondas en una partida.'),
-    done: (run) => run.stats.lostRounds >= 5,
-  },
-  thousand: {
-    text: t('Send 1,000 W to her head in one round.', 'Mándale 1,000 W a la cabeza en una ronda.'),
-    done: (run) => run.stats.bestWatts >= 1000,
-  },
-  tenTimes: {
-    text: t('Give her ten times what she can take.', 'Dale diez veces lo que aguanta.'),
-    done: (run) => run.stats.mostOverload >= 10,
-  },
-  rules: {
+  collector: {
     text: t(
-      'Live through four house rules in one run.',
-      'Sobrevive a cuatro reglas de la casa en una partida.',
+      'Hang up thirty different lamps, over all your runs.',
+      'Cuelga treinta lámparas distintas, entre todas tus partidas.',
     ),
-    done: (run) => run.pastRules.length - run.tonight.length >= 4,
-  },
-  halfway: {
-    text: t('Reach night 4.', 'Llega a la noche 4.'),
-    done: (run) => run.night >= 3,
-  },
-  lastNight: {
-    text: t('Reach night 7.', 'Llega a la noche 7.'),
-    done: (run) => run.night >= 6,
+    count: (_, profile) => differentLamps(profile),
+    goal: 30,
   },
   win: {
     text: t('Win a run.', 'Gana una partida.'),
-    done: (run) => run.stats.won,
+    count: ({ stats }) => Number(stats.won),
+    goal: 1,
+  },
+
+  // ---- they ask for a way to play
+  overload: {
+    text: t('Give her eight times what she can take.', 'Dale ocho veces lo que aguanta.'),
+    count: ({ stats }) => Math.floor(stats.mostOverload),
+    goal: 8,
+  },
+  stickers: {
+    text: t('Put a sticker on five pictures.', 'Pon calcomanías en cinco imágenes.'),
+    count: ({ pictures }) => pictures.filter(({ sticker }) => sticker).length,
+    goal: 5,
+  },
+  tricks: {
+    text: t('Use four tricks in one run.', 'Usa cuatro trucos en una partida.'),
+    count: ({ stats }) => stats.tricks,
+    goal: 4,
+  },
+  dared: {
+    text: t(
+      'Choose the note that pays dust three times in one run.',
+      'Elige la nota que paga polvo tres veces en una partida.',
+    ),
+    count: ({ stats }) => stats.paidNotes,
+    goal: 3,
+  },
+  rich: {
+    text: t('Own twenty dust.', 'Junta veinte de polvo.'),
+    count: ({ stats }) => stats.mostDust,
+    goal: 20,
+  },
+  fourColours: {
+    text: t(
+      'Have a red, a rose, a mint and a violet light on one string.',
+      'Ten una luz roja, una rosa, una menta y una violeta en una guirnalda.',
+    ),
+    count: (run) => coloursOnString(run),
+    goal: 4,
+  },
+  blind: {
+    text: t('Win a night without catching a lie.', 'Gana una noche sin descubrir ninguna mentira.'),
+    count: ({ stats }) => stats.blindNights,
+    goal: 1,
+  },
+  comeback: {
+    text: t('Win a night after losing three charges.', 'Gana una noche después de perder tres cargas.'),
+    count: ({ stats }) => stats.comebackNights,
+    goal: 1,
+  },
+  dark: {
+    text: t(
+      'Win night four or a later one with three lights or fewer.',
+      'Gana la noche cuatro o una posterior con tres luces o menos.',
+    ),
+    count: ({ stats }) => stats.darkNights,
+    goal: 1,
+  },
+  closeCall: {
+    text: t('Lose a night by less than a tenth.', 'Pierde una noche por menos de una décima parte.'),
+    count: ({ stats }) => Number(stats.lostByLittle),
+    goal: 1,
+  },
+
+  // ---- they are for the best
+  row: {
+    text: t('Catch ten lies in a row.', 'Descubre diez mentiras seguidas.'),
+    count: ({ stats }) => stats.longestRow,
+    goal: 10,
+  },
+  manyJackpots: {
+    text: t('Win eight jackpots in one run.', 'Gana ocho premios mayores en una partida.'),
+    count: ({ stats }) => stats.jackpots,
+    goal: 8,
+  },
+  manyReturned: {
+    text: t(
+      'Make her take the Blackout back ten times in one run.',
+      'Haz que reciba de vuelta el Apagón diez veces en una partida.',
+    ),
+    count: ({ stats }) => stats.returned,
+    goal: 10,
+  },
+  hardTariff: {
+    text: t('Win a run on tariff three.', 'Gana una partida con la tarifa tres.'),
+    count: ({ stats, tariff }) => (stats.won ? tariff : 0),
+    goal: 3,
+  },
+  hugeOverload: {
+    text: t('Give her thirty times what she can take.', 'Dale treinta veces lo que aguanta.'),
+    count: ({ stats }) => Math.floor(stats.mostOverload),
+    goal: 30,
+  },
+  hugeCharge: {
+    text: t('Send 100,000 W to her head in one round.', 'Mándale 100,000 W a la cabeza en una ronda.'),
+    count: ({ stats }) => stats.bestWatts,
+    goal: 100_000,
   },
 } satisfies Record<string, DeedKind>;
+
+function thingsHeard({ mumbles }: Profile): number {
+  return mumbles.length;
+}
+
+function differentLamps({ lamps }: Profile): number {
+  return lamps.owned.length;
+}
 
 export type DeedId = keyof typeof DEEDS;
 export const DEED_IDS = Object.keys(DEEDS) as DeedId[];
 
-/** Everything this run has achieved. */
-export const deedsOf = (run: Run): DeedId[] => DEED_IDS.filter((id) => DEEDS[id].done(run));
+export const deedKind = (id: DeedId): DeedKind => DEEDS[id];
+
+export const isDone = (id: DeedId, run: Run, profile: Profile): boolean =>
+  deedKind(id).count(run, profile) >= DEEDS[id].goal;
+
+/** Everything that is done with this run on the table. */
+export const deedsOf = (run: Run, profile: Profile): DeedId[] =>
+  DEED_IDS.filter((id) => isDone(id, run, profile));

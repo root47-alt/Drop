@@ -18,5 +18,6 @@ export async function lightsOut(table: CardTable): Promise<void> {
   }
   sounds.lightsOut();
   table.power(0);
+  table.showOnlyHer();
   await g.wait(ONLY_HER_EYES_MS);
 }

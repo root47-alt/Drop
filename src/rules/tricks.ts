@@ -80,13 +80,13 @@ export const TRICKS = {
     name: t('Box of bulbs', 'Caja de focos'),
     text: t('Every lamp that is out lights up again.', 'Todas las lámparas apagadas se prenden otra vez.'),
     price: 2,
-    deed: 'kissedOut',
+    deed: 'present',
   },
   coffee: {
     name: t('Coffee', 'Café'),
     text: t('One more round tonight.', 'Una ronda más esta noche.'),
     price: 4,
-    deed: 'soberByLittle',
+    deed: 'closeCall',
   },
   alarm: {
     name: t('Alarm clock', 'Despertador'),
@@ -95,7 +95,7 @@ export const TRICKS = {
       'Todos los pares vuelven a su abanico. La carga se queda.',
     ),
     price: 4,
-    deed: 'jackpots',
+    deed: 'sleepTalk',
   },
 } satisfies Record<string, TrickKind>;
 
