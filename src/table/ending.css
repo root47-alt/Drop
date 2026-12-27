@@ -56,6 +56,7 @@
   color: #17101f;
 }
 .ed-foot h1 {
+  width: max-content;
   margin: 0;
   font: 700 100px/0.94 var(--title);
   white-space: nowrap;
@@ -76,8 +77,8 @@
 }
 .ed-stamp {
   position: absolute;
-  right: 40px;
-  top: 40px;
+  right: 6px;
+  top: 14px;
 }
 .ed-flash {
   position: absolute;
