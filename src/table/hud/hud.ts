@@ -12,7 +12,8 @@ import { Pockets } from './pockets.ts';
 import { SlipSheet } from './slipsheet.ts';
 
 export class Hud {
-  readonly el = h('div.tb');
+  /** Nobody sees it before there is something to read. */
+  readonly el = h('div.tb.gone');
   readonly labels = h('div.tb-labels');
   readonly head: HeadGauge;
   readonly meter: ChargeMeter;
@@ -46,6 +47,7 @@ export class Hud {
 
   /** Brings every number up to date. */
   show(run: Run): void {
+    this.el.classList.remove('gone');
     this.head.show(run.head, run.limit);
     this.meter.show(run.table.meter);
     this.meter.showRow(run.inARow);
