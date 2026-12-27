@@ -4,7 +4,6 @@ import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { bestWith, type Profile } from '../../rules/profile.ts';
 import { stringKind, type StringId } from '../../rules/strings.ts';
-import { note } from '../../ui/parts.ts';
 import {
   INK,
   PINK,
@@ -19,6 +18,7 @@ import {
   type Doodle,
 } from '../../ui/scrawl.ts';
 import { Garland } from '../frame/garland.ts';
+import { onPaper } from '../frame/onpaper.ts';
 import { stampMark } from '../frame/stamp.ts';
 import './stringrow.css';
 
@@ -56,9 +56,7 @@ export class StringRow {
     tag.append(isOpen ? bestStamp(g, g.data.profile, id, nth) : padlock());
     this.el = h(`div.sr${isOpen ? '' : '.locked'}`, { style: `--nth:${nth}`, onclick: onPick });
     this.el.append(brushStroke(nth), this.lamps.el, tag, ...pegs());
-    requestAnimationFrame(() =>
-      note(tag, { seed: nth * 7 + 3, fill: isOpen ? '#fff3dc' : '#b7a9cc', drop: 6, line: 4.5 }),
-    );
+    onPaper(tag, { seed: nth * 7 + 3, fill: isOpen ? '#fff3dc' : '#b7a9cc', drop: 6, line: 4.5 });
   }
 
   setChosen(on: boolean): void {

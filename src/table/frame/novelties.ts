@@ -8,11 +8,11 @@ import { lampKind, type LampId } from '../../rules/lamps.ts';
 import { stringKind, type StringId } from '../../rules/strings.ts';
 import { TARIFFS } from '../../rules/tariffs.ts';
 import { trickKind, type TrickId } from '../../rules/tricks.ts';
-import { note } from '../../ui/parts.ts';
 import { line, svg } from '../../ui/scrawl.ts';
 import { trickUrl } from '../trickart.ts';
 import { Garland } from './garland.ts';
 import { hangingLamp, setLook } from './hanglamp.ts';
+import { onPaper } from './onpaper.ts';
 import { stampMark } from './stamp.ts';
 import './novelties.css';
 
@@ -111,8 +111,7 @@ const hangerArt = (width: number): string =>
 
 export function newTariff(g: Game, tariff: number, size: number): Novelty {
   const mark = stampMark(String(tariff), { size: 64 * size, colour: '#d9155a', turn: -6, seed: 8 });
-  const card = h('span.fr-card.fr-dark', null, mark);
-  requestAnimationFrame(() => note(card, { seed: 5, drop: 6, line: 4 }));
+  const card = onPaper(h('span.fr-card.fr-dark', null, mark), { seed: 5, drop: 6, line: 4 });
   return {
     el: hung(size, cord(), card),
     kind: g.tr(RESULT.newTariff),

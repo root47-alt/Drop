@@ -7,10 +7,11 @@ import type { Game } from '../../game.ts';
 import { HOUSE_RULE_IDS, houseRule, type HouseRuleId } from '../../rules/houserules.ts';
 import { STICKER_IDS, stickerKind, type StickerId } from '../../rules/stickers.ts';
 import { TRICK_IDS, trickKind, type TrickId } from '../../rules/tricks.ts';
-import { lettering, note } from '../../ui/parts.ts';
+import { lettering } from '../../ui/parts.ts';
 import { peg, svg } from '../../ui/scrawl.ts';
 import { stickerUrl } from '../stickerart.ts';
 import { trickUrl } from '../trickart.ts';
+import { onPaper } from '../frame/onpaper.ts';
 import { stateOf, type Board, type Exhibit, type State } from './exhibit.ts';
 import type { Showcase } from './showcase.ts';
 import { linesAbout, type Ware } from './wares.ts';
@@ -111,18 +112,12 @@ function onCord(thing: HTMLElement, state: State): HTMLElement {
   return h(`span.co-large.is-${state}`, null, h('i.fr-cord'), thing, clothespin);
 }
 
-function card(picture: HTMLElement): HTMLElement {
-  const paper = h('span.co-card', null, picture);
-  requestAnimationFrame(() => note(paper, { seed: 31, fill: '#d9caf3', drop: 9, line: 5 }));
-  return paper;
-}
+const card = (picture: HTMLElement): HTMLElement =>
+  onPaper(h('span.co-card', null, picture), { seed: 31, fill: '#d9caf3', drop: 9, line: 5 });
 
 /** The name of a house rule on its own scrap of paper. */
-function sheet(name: string, seed: number): HTMLElement {
-  const paper = h('span.co-sheet', null, name);
-  requestAnimationFrame(() => note(paper, { seed: seed + name.length, drop: 6, line: 4 }));
-  return paper;
-}
+const sheet = (name: string, seed: number): HTMLElement =>
+  onPaper(h('span.co-sheet', null, name), { seed: seed + name.length, drop: 6, line: 4 });
 
 const nudge = (thing: HTMLElement): void => {
   thing.animate([{ rotate: '-7deg' }, { rotate: '5deg' }, { rotate: '-2deg' }, {}], { duration: 380 });

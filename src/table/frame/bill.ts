@@ -10,10 +10,11 @@ import { NIGHTS } from '../../rules/night.ts';
 import { bestLiar } from '../../rules/profile.ts';
 import { stringKind } from '../../rules/strings.ts';
 import { snug } from '../../ui/loud.ts';
-import { lettering, note } from '../../ui/parts.ts';
+import { lettering } from '../../ui/parts.ts';
 import { INK, line, ring, spot, svg } from '../../ui/scrawl.ts';
 import { inWatts } from '../numbers.ts';
 import { clippedPhoto } from './endingphoto.ts';
+import { onPaper } from './onpaper.ts';
 import type { FrameSounds } from './sounds.ts';
 import { press, stampMark } from './stamp.ts';
 import './bill.css';
@@ -53,7 +54,7 @@ export class Bill {
     if (facts.foot) this.lines.push(h('p.fr-foot.one-line', null, facts.foot));
     this.photo = clippedPhoto(facts.news.ending.id);
     this.el.append(...this.lines, this.photo);
-    requestAnimationFrame(() => note(this.el, { seed: 14, torn: 'b', drop: 12, line: 5 }));
+    onPaper(this.el, { seed: 14, torn: 'b', drop: 12, line: 5 });
   }
 
   /** It is printed line by line, the big number runs up, a photo is clipped to it, and the stamp comes down. */

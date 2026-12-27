@@ -8,11 +8,11 @@ import { endingKind, type EndingId } from '../../rules/endings.ts';
 import { LAMP_IDS, type LampId } from '../../rules/lamps.ts';
 import { isClose, nextPicture, type Nearly } from '../../rules/nearly.ts';
 import { HARDEST_TARIFF } from '../../rules/tariffs.ts';
-import { note } from '../../ui/parts.ts';
 import { INK, ring, spot, svg } from '../../ui/scrawl.ts';
 import { amount } from '../numbers.ts';
 import { hangingLamp } from './hanglamp.ts';
 import { moonFor } from './moon.ts';
+import { onPaper } from './onpaper.ts';
 import './smallnotes.css';
 
 /** More of them would not fit side by side. */
@@ -61,14 +61,9 @@ const pictureNote = (g: Game, id: EndingId): HTMLElement =>
 /** Hangs between the lamps when they have got their very first moons: what they are, and how they grow. */
 export function firstMoonsNote(g: Game): HTMLElement {
   const growing = [1, HARDEST_TARIFF / 2, HARDEST_TARIFF].map(moonFor);
-  const paper = h(
-    'div.fr-firstmoons',
-    null,
-    h('span', null, ...growing),
-    h('p', null, g.tr(RESULT.whatMoonsAre)),
-  );
-  requestAnimationFrame(() => note(paper, { seed: 17, drop: 9, line: 5 }));
-  return paper;
+  const words = h('p', null, g.tr(RESULT.whatMoonsAre));
+  const paper = h('div.fr-firstmoons', null, h('span', null, ...growing), words);
+  return onPaper(paper, { seed: 17, drop: 9, line: 5 });
 }
 
 /** All deeds are done. What is left is the wall of lamps. */
@@ -81,11 +76,8 @@ function moonsNote(g: Game): HTMLElement {
 const count = (g: Game, have: number, need: number): HTMLElement =>
   h('em', null, g.tr(RESULT.count, { have: amount(have), need: amount(need) }));
 
-function scrap(seed: number, ...lines: HTMLElement[]): HTMLElement {
-  const paper = h('div.fr-scrap', null, ...lines);
-  requestAnimationFrame(() => note(paper, { seed, ear: 'br', drop: 8, line: 5 }));
-  return paper;
-}
+const scrap = (seed: number, ...lines: HTMLElement[]): HTMLElement =>
+  onPaper(h('div.fr-scrap', null, ...lines), { seed, ear: 'br', drop: 8, line: 5 });
 
 /** One light for every time it happened, and an empty ring for every time it did not. */
 function bulbs(have: number, need: number): HTMLElement {

@@ -5,6 +5,14 @@
   color: #17101f;
   background: 0 0 / 100% 100% no-repeat;
   rotate: 0.8deg;
+  animation: fr-slides-up 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+@keyframes fr-slides-up {
+  from {
+    opacity: 0;
+    translate: 0 46px;
+    rotate: -2.5deg;
+  }
 }
 .fr-scrap h3 {
   display: flex;
@@ -44,10 +52,11 @@
   color: #17101f;
   background: 0 0 / 100% 100% no-repeat;
   rotate: -1.4deg;
-  animation: fr-lands 0.26s cubic-bezier(0.3, 1.5, 0.5, 1);
+  animation: fr-lands 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 @keyframes fr-lands {
   from {
+    opacity: 0;
     translate: 0 -60px;
     rotate: -9deg;
   }
