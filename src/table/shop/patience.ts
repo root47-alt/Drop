@@ -10,20 +10,24 @@ export const A_LOOK_MS = 450;
 const STILL_HAMMERING_MS = 300;
 
 export class Patience {
+  /** On the clock of the scene, which counts seconds. */
   private until = 0;
 
-  constructor(private readonly g: Pick<Game, 'dir'>) {}
+  constructor(private readonly g: { readonly dir: Pick<Game['dir'], 'now'> }) {}
 
   /** Something else has just come under the hand. */
   begin(): void {
-    this.until = this.g.dir.now + A_LOOK_MS;
+    this.wait(A_LOOK_MS);
   }
 
   /** Was this press meant for what was here before? */
   isTooSoon(): boolean {
-    const { now } = this.g.dir;
-    if (now >= this.until) return false;
-    this.until = now + STILL_HAMMERING_MS;
+    if (this.g.dir.now >= this.until) return false;
+    this.wait(STILL_HAMMERING_MS);
     return true;
+  }
+
+  private wait(ms: number): void {
+    this.until = this.g.dir.now + ms / 1000;
   }
 }
