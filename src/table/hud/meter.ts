@@ -48,6 +48,8 @@ export class ChargeMeter {
       this.lever,
       this.prize,
     );
+    // Until it is your turn for the first time.
+    this.allow(false);
   }
 
   show(meter: Meter): void {
