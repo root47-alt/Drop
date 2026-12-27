@@ -36,7 +36,7 @@ export class Tabs {
 
 function tag(name: string, [found, all]: Count, nth: number, turn: () => void): HTMLElement {
   return h(
-    'button.co-tab',
+    `button.co-tab${found >= all ? '.complete' : ''}`,
     { onclick: turn, 'data-go': 'tab' },
     h('i.co-peg', { html: svg(60, 110, peg(nth + 3)) }),
     h('b', null, name),

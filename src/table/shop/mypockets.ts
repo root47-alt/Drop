@@ -12,8 +12,6 @@ const BELOW_POCKETS: Place = [1714, 512];
 
 const FUSE = { name: SHOP.fuse, text: SHOP.fuseText };
 
-const stop = (press: Event): void => press.stopPropagation();
-
 export class MyPockets {
   readonly purse: Purse;
   private readonly el: HTMLElement;
@@ -21,22 +19,25 @@ export class MyPockets {
   constructor(
     private readonly table: CardTable,
     flights: Flights,
+    private readonly look: (thing: HTMLElement) => void,
   ) {
     this.el = table.hud.pockets.el;
     this.purse = new Purse(this.find('.tb-dust'), () => this.middleOf('.tb-dust'), flights);
-    // At the table a press uses a trick. Here you only have it.
-    this.el.addEventListener('click', stop, true);
+    this.el.addEventListener('click', this.press, true);
     this.fuse.classList.add('hit');
   }
 
   close(): void {
-    this.el.removeEventListener('click', stop, true);
+    this.el.removeEventListener('click', this.press, true);
     this.fuse.classList.remove('hit');
   }
 
-  private get fuse(): HTMLElement {
-    return this.table.hud.pockets.fuse;
-  }
+  /** At the table a press uses a trick. Here you only have it, and look at it. */
+  private readonly press = (event: Event): void => {
+    event.stopPropagation();
+    const thing = this.things.find((one) => one.contains(event.target as Node));
+    if (thing) this.look(thing);
+  };
 
   /** Shows your tricks and your fuse. The dust counts for itself. */
   fill(): void {
@@ -64,6 +65,10 @@ export class MyPockets {
 
   get placeOfFuse(): Place {
     return this.middle(this.fuse);
+  }
+
+  private get fuse(): HTMLElement {
+    return this.table.hud.pockets.fuse;
   }
 
   private find(selector: string, n = 0): HTMLElement {

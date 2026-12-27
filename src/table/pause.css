@@ -143,9 +143,9 @@
 .pa-todo {
   position: absolute;
   left: 1190px;
-  top: 640px;
-  width: 660px;
-  padding: 30px 44px 44px 46px;
+  bottom: 24px;
+  width: 690px;
+  padding: 30px 44px 42px 46px;
   background: 0 0 / 100% 100% no-repeat;
   color: #17101f;
   rotate: 1.4deg;

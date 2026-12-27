@@ -3,7 +3,6 @@
  * The lamps are painted by strand.ts. Here are only the places to press, and the one lamp that is off its socket.
  */
 import { SHOP } from '../../content/shop.ts';
-import { TABLE } from '../../content/table.ts';
 import { h } from '../../engine/dom.ts';
 import { apply, type RGB } from '../../engine/gfx.ts';
 import type { Pt } from '../../engine/stage.ts';
@@ -11,6 +10,7 @@ import { lampKind, type LampId } from '../../rules/lamps.ts';
 import type { Lamp } from '../../rules/model.ts';
 import { sellingPrice } from '../../rules/shop.ts';
 import type { CardTable } from '../cardtable.ts';
+import { growthOf } from '../growth.ts';
 import { SOCKET_PLACES } from '../strand.ts';
 import type { Flying, Place } from './flights.ts';
 import { friendsOf, lampsOf } from './matches.ts';
@@ -156,11 +156,12 @@ export class MyString {
     this.paper = null;
     strand.hangings.forEach((hanging, i) => (hanging.hot = lamp && i === socket ? 1 : 0));
     if (socket === null || !lamp) return;
+    const growth = growthOf(lamp);
     this.paper = closeUp(
       [this.hookOf(socket)[0], BELOW_STRING],
       [
         ...lampWords(g, lamp.id),
-        lamp.grown > 0 && h('p.sp-grown', null, g.tr(TABLE.grown, { n: lamp.grown })),
+        !!growth && h('p.sp-grown', null, growth),
         !g.data.taught.includes(HAS_MOVED) && h('p.sp-order', null, g.tr(SHOP.order)),
         h('b.sp-sell', null, `${g.tr(SHOP.wattPays)} ${sellingPrice(lamp.id)}`, h('i.sp-jar')),
       ],

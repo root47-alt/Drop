@@ -1,8 +1,9 @@
 /** Scraps of paper on the result page: what is new on your wall, and what to aim at in the next run. */
-import { RESULT } from '../../content/frame.ts';
+import { ENDING, RESULT } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { DEEDS } from '../../rules/deeds.ts';
+import { endingKind, type EndingId } from '../../rules/endings.ts';
 import { LAMP_IDS, type LampId } from '../../rules/lamps.ts';
 import { isClose, type Nearly } from '../../rules/nearly.ts';
 import { HARDEST_TARIFF } from '../../rules/tariffs.ts';
@@ -43,6 +44,10 @@ export function nearlyNote(g: Game, nearly: Nearly): HTMLElement {
     : h('h3', null, g.tr(RESULT.forNextTime));
   return scrap(31, heading, h('p', null, g.tr(DEEDS[deed].text)));
 }
+
+/** All deeds are done, but one of the last pictures is still dark. */
+export const pictureNote = (g: Game, id: EndingId): HTMLElement =>
+  scrap(41, h('h3', null, g.tr(ENDING.missing)), h('p', null, g.tr(endingKind(id).hint)));
 
 /** All deeds are done. What is left is the wall of lamps. */
 export function moonsNote(g: Game): HTMLElement {

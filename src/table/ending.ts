@@ -30,14 +30,18 @@ const CLOSER_HIGH = 88;
 const FADE_MS = 700;
 const PHOTO_MS = 640;
 
-/** Resolves when you have seen it. The next page may be built below it already while it fades. */
-export async function showEnding(g: Game, id: EndingId): Promise<void> {
+/**
+ * Resolves when you have seen it. The next page may be built below it already while it fades.
+ * The first time the photo gets a stamp. Later the collection shows it again without one.
+ */
+export async function showEnding(g: Game, id: EndingId, isNew = true): Promise<void> {
   const page = new EndingPage(g, id);
   const stopHurrying = hurry(g); // ">>" in the corner leads to the photo at once
   await page.open();
   await page.tell();
   stopHurrying();
   await page.takePhoto();
+  if (isNew) await page.stampIt();
   await g.ui.next();
   page.leave();
 }
@@ -90,12 +94,16 @@ class EndingPage {
 
   /** Click! Now it is a photo on white paper, with a name. */
   async takePhoto(): Promise<void> {
-    const { g, root, photo } = this;
+    const { g, root } = this;
     this.write();
     g.snd.sfx('t_photo');
     if (g.data.settings.flash) root.append(h('div.ed-flash'));
     root.classList.add('is-photo');
     await g.wait(PHOTO_MS);
+  }
+
+  async stampIt(): Promise<void> {
+    const { g, photo } = this;
     const stamp = stampMark(g.tr(ENDING.fresh), { size: 84, colour: PINK, turn: 9, seed: 3 });
     photo.append(h('div.ed-stamp', null, stamp));
     g.snd.sfx('stamp');

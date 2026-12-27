@@ -83,7 +83,7 @@ export class Counter {
     });
     this.till = new Till(g, sounds);
     this.watt = new Watt(g, run, this.till);
-    this.pockets = new MyPockets(table, this.flights);
+    this.pockets = new MyPockets(table, this.flights, (thing) => this.focus(thing));
     this.tomorrow = new Tomorrow(g, run, (note) => wishes.note(note));
     this.newspaper = new Newspaper(g, run);
     this.wayOut = this.makeWayOut();

@@ -8,17 +8,18 @@ export const pictureOf = (id: EndingId): string => `art/end/${id}.webp`;
 /** The paintings are 2016 x 1152. */
 const SHAPE = 1152 / 2016;
 
-export function endingPhoto(id: EndingId, width: number, seed = 1): HTMLElement {
-  return onPaper(h('img', { src: pictureOf(id), alt: '', draggable: false }), width, seed);
+/** `foot`: how much white there is below the picture. */
+export function endingPhoto(id: EndingId, width: number, seed = 1, foot?: number): HTMLElement {
+  return onPaper(h('img', { src: pictureOf(id), alt: '', draggable: false }), width, seed, foot);
 }
 
 /** For an ending that this player has not seen yet. */
-export const emptyPhoto = (width: number, seed = 1): HTMLElement =>
-  onPaper(h('div.fr-nophoto', null, '?'), width, seed);
+export const emptyPhoto = (width: number, seed = 1, foot?: number): HTMLElement =>
+  onPaper(h('div.fr-nophoto', null, '?'), width, seed, foot);
 
-const onPaper = (picture: HTMLElement, width: number, seed: number): HTMLElement =>
+const onPaper = (picture: HTMLElement, width: number, seed: number, foot = 14): HTMLElement =>
   print(picture, width, Math.round(width * SHAPE), {
     seed,
+    foot,
     pad: Math.max(7, Math.round(width * 0.03)),
-    foot: Math.max(14, Math.round(width * 0.07)),
   });

@@ -1,7 +1,8 @@
 /**
  * The nights: what she has trained with by day, what is left of it, and the first thing she says.
  *
- * `training` stands on Watt's paper for tomorrow, and on the card of the very first night.
+ * `training` stands on Watt's paper for tomorrow, and on the card of the very first night. "She trained with:" comes
+ * before it (shop.ts).
  * `arrival` stands on the card at the table: the traces of the training. The narrator, dry. She sits right behind the
  * card and looks the same every night, so it tells what one hears, smells or finds in the kitchen, never what is new on
  * her. In the week it does not say how or when she comes in either: the first time a scene has just shown that

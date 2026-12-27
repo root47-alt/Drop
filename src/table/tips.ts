@@ -6,6 +6,7 @@ import { lampKind } from '../rules/lamps.ts';
 import { PARTS_OF_COLOUR, type Lamp } from '../rules/model.ts';
 import { trickKind, type TrickId } from '../rules/tricks.ts';
 import { note } from '../ui/parts.ts';
+import { growthOf } from './growth.ts';
 
 const WIDTH = 380;
 const MARGIN = 24;
@@ -19,10 +20,11 @@ export class Tips {
   ) {}
 
   /** What a lamp does. The paper hangs below it. */
-  lamp({ id, grown }: Lamp, [x, y]: readonly [number, number]): void {
+  lamp(lamp: Lamp, [x, y]: readonly [number, number]): void {
     const { g } = this;
-    const { name, text, colour, label } = lampKind(id);
+    const { name, text, colour } = lampKind(lamp.id);
     const [part, ...others] = PARTS_OF_COLOUR[colour];
+    const growth = growthOf(lamp);
     const moreLies = others.length ? TABLE.everyPartLies : part && TABLE.oneMoreLie[part];
     this.show(
       [x - WIDTH / 2, y + 96],
@@ -30,7 +32,7 @@ export class Tips {
         h('b', null, g.tr(name)),
         h('p', null, g.tr(text)),
         moreLies && h('p.lie', null, g.tr(moreLies)),
-        grown > 0 && label && h('p.grown', null, g.tr(TABLE.grown, { n: grown })),
+        !!growth && h('p.grown', null, growth),
       ],
     );
   }

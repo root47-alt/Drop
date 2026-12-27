@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { afterRun, beginRun, closeBooks } from '../../src/rules/books.ts';
 import { DEED_IDS } from '../../src/rules/deeds.ts';
-import { countWaiting, MOST_AT_ONCE, nextDeliveries } from '../../src/rules/delivery.ts';
+import { countWaiting, mostAfterRun } from '../../src/rules/delivery.ts';
 import { completeProfile, FIRST_PLAN, newProfile, rangeOf, type Profile } from '../../src/rules/profile.ts';
 import { tableWith } from './table.ts';
 
@@ -19,9 +19,10 @@ const playOn = (profile: Profile) => afterRun(beginRun(profile, FIRST_PLAN), los
 describe('what a deed opens', () => {
   it('comes a few things at a time, until everything is there', () => {
     let profile = veteran;
-    for (let waiting = countWaiting(profile); waiting > 0; waiting -= MOST_AT_ONCE) {
+    for (let nth = 1; countWaiting(profile) > 0; nth++) {
+      const waiting = countWaiting(profile);
       const { profile: after, news } = playOn(profile);
-      expect(news.arrived).toHaveLength(Math.min(waiting, MOST_AT_ONCE));
+      expect(news.arrived).toHaveLength(Math.min(waiting, mostAfterRun(nth)));
       expect(news.waiting).toBe(waiting - news.arrived.length);
       profile = after;
     }
@@ -39,9 +40,12 @@ describe('what a deed opens', () => {
   });
 
   it('can be seen one run ahead', () => {
-    const { profile, news } = playOn(veteran);
-    expect(news.next).toEqual(nextDeliveries(profile));
-    expect(playOn(profile).news.arrived).toEqual(news.next);
+    let { profile, news } = playOn(veteran);
+    for (let nth = 2; nth < 8; nth++) {
+      const promised = news.next;
+      ({ profile, news } = playOn(profile));
+      expect(news.arrived).toEqual(promised);
+    }
   });
 
   it('comes later if the run made room for a new one', () => {
