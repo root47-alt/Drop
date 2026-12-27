@@ -7,6 +7,7 @@ import type { LampId } from '../../rules/lamps.ts';
 import type { Nearly } from '../../rules/nearly.ts';
 import { note } from '../../ui/parts.ts';
 import { INK, ring, spot, svg } from '../../ui/scrawl.ts';
+import { amount } from '../numbers.ts';
 import { hangingLamp } from './hanglamp.ts';
 import './smallnotes.css';
 
@@ -34,7 +35,7 @@ export function waitingNote(g: Game, count: number): HTMLElement {
 
 /** The deed that was closest to being done. It is there to make the next run start. */
 export function nearlyNote(g: Game, { deed, have, need }: Nearly): HTMLElement {
-  const count = h('em', null, g.tr(RESULT.count, { have, need }));
+  const count = h('em', null, g.tr(RESULT.count, { have: amount(have), need: amount(need) }));
   const heading = h('h3', null, g.tr(RESULT.nearly), need <= MOST_BULBS && bulbs(have, need), count);
   return scrap(31, heading, h('p', null, g.tr(DEEDS[deed].text)));
 }

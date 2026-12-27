@@ -49,10 +49,10 @@ const STAGES: readonly Stage[] = [
 const HELD_SIZE = 0.9;
 const ASLEEP: Pose = { eyes: 'closed', mouth: 'smile', ant: 'droop', wings: 'droop', body: 'flop' };
 
-/** A lamp between her thumb and her finger, upside down. */
+/** A lamp that dangles from her fingertips. */
 export const inHerFingers = ({ tex, w, h }: LampPicture): Held => ({
   ...{ tex, w: w * HELD_SIZE, h: h * HELD_SIZE },
-  ...{ ax: 0.5, ay: 0.1, r: Math.PI + 0.12 },
+  ...{ ax: 0.5, ay: 0.05, r: 0.05 },
 });
 
 /** How a part of her looks while a house rule keeps it silent. */
@@ -212,7 +212,7 @@ export class Mood {
     this.lumi.pose({ eyes: 'sly', mouth: 'smirk', ant: 'up', wings: 'open', body: 'sit' });
   }
 
-  /** She has got a lamp for herself and holds it up. */
+  /** She has got a lamp for herself and lets it dangle from her fingertips. */
   showOff(lamp: LampPicture): void {
     const { lumi } = this;
     lumi.held = inHerFingers(lamp);

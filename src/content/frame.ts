@@ -133,6 +133,8 @@ export const COLLECTION = {
   stickers: t('Stickers', 'Calcomanías'),
   houseRules: t('House rules', 'Reglas de la casa'),
   notMet: t('You have not met this one yet.', 'Con esta todavía no te encuentras.'),
+  /** The list of deeds is written on both sides of a sheet. */
+  turnOver: t('Turn the sheet over', 'Voltear la hoja'),
 
   records: t('Records', 'Récords'),
   runs: t('Runs', 'Partidas'),

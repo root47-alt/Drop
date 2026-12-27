@@ -62,9 +62,10 @@ const runningOf = ({ running }: Profile, { start, tariff }: Run): Running =>
 export function keepBooks(before: Profile, run: Run, events: readonly Event[] = []): Profile {
   const profile = structuredClone(before);
   const running = (profile.running = runningOf(profile, run));
-  profile.deeds.push(...deedsOf(run).filter((deed) => !profile.deeds.includes(deed)));
   noteThings(profile, running, run);
   noteLiars(running, events);
+  // Some deeds count over all runs, so they come last.
+  addNew(profile.deeds, deedsOf(run, profile));
   return profile;
 }
 

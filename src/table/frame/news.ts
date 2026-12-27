@@ -3,7 +3,6 @@ import { clear, h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import type { News } from '../../rules/books.ts';
 import { DEEDS } from '../../rules/deeds.ts';
-import { countThings } from '../../rules/delivery.ts';
 import { doodlePic, note } from '../../ui/parts.ts';
 import { swing } from './hanglamp.ts';
 import { newTariff, noveltiesOf, type Label, type Novelty } from './novelties.ts';
@@ -33,7 +32,7 @@ export class NewsWall {
     /** A new lamp shines, and the room gets a little brighter. */
     private readonly onLight: () => void,
   ) {
-    const count = arrived.reduce((sum, each) => sum + countThings(each), tariff ? 1 : 0);
+    const count = arrived.length + (tariff ? 1 : 0);
     this.size = SIZES[Math.max(0, count - 1)];
     this.next = noveltiesOf(g, next, this.size);
     this.things = noveltiesOf(g, arrived, this.size);

@@ -4,21 +4,29 @@
  *   node tools/run/career.ts 40               forty careers of eight runs for each robot
  *   node tools/run/career.ts 40 reader runs=12
  *
- * "Something new" is what stays: a deed (it always opens a lamp, a trick or a string) or a tariff.
+ * "Something new" is what stays: a lamp, a trick or a string that a deed has brought, or a tariff.
  */
-import { afterRun, beginRun, keepBooks, type News } from '../../src/rules/books.ts';
+import { afterRun, beginRun, hearMumble, keepBooks, type News } from '../../src/rules/books.ts';
 import { DEED_IDS } from '../../src/rules/deeds.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
 import { hardestOpenTariff, newProfile, rangeOf, type Plan, type Profile } from '../../src/rules/profile.ts';
 import { newRun, play } from '../../src/rules/run.ts';
 import { newRobot, think, type Robot } from './robots.ts';
 
-type Kind = 'blind' | 'reader' | 'builder' | 'expert';
-const KINDS: Record<Kind, [Robot['reads'], Robot['buys']]> = {
-  blind: ['blind', 'random'],
-  reader: ['well', 'random'],
-  builder: ['glance', 'well'],
-  expert: ['well', 'well'],
+type Skill = [Robot['reads'], Robot['buys']];
+type Kind = 'learner' | 'blind' | 'reader' | 'builder' | 'expert';
+
+/** How well somebody plays the nth run. */
+const KINDS: Record<Kind, (nth: number) => Skill> = {
+  learner: (nth) => {
+    if (nth < 2) return ['blind', 'random'];
+    if (nth < 6) return ['glance', 'random'];
+    return ['glance', nth % 2 ? 'well' : 'random'];
+  },
+  blind: () => ['blind', 'random'],
+  reader: () => ['well', 'random'],
+  builder: () => ['glance', 'well'],
+  expert: () => ['well', 'well'],
 };
 
 interface Career {
@@ -46,14 +54,18 @@ function playOnce(before: Profile, kind: Kind, seed: number, nth: number): { pro
   };
   let profile = beginRun(before, plan);
   const run: Run = newRun(seed, { ...plan, lamps: range.lamps, tricks: range.tricks });
-  const robot = newRobot(...KINDS[kind], seed + 17);
+  const robot = newRobot(...KINDS[kind](nth), seed + 17);
   while (run.phase !== 'won' && run.phase !== 'lost') {
     const events: Event[] = [];
     play(run, think(run, robot), (event) => events.push(event));
+    if (events.some(({ type }) => type === 'she flops')) profile = sheMumbles(profile);
     profile = keepBooks(profile, run, events);
   }
   return afterRun(profile, run);
 }
+
+/** After a won night she says something in her sleep, and never the same twice until all has been said. */
+const sheMumbles = (profile: Profile): Profile => hearMumble(profile, `sentence ${profile.mumbles.length}`);
 
 const isNew = ({ arrived, tariff }: News): boolean => arrived.length > 0 || tariff !== null;
 const percent = (part: number, whole: number): string => `${Math.round((100 * part) / whole)}%`.padStart(4);
@@ -71,6 +83,12 @@ function report(kind: Kind, careers: readonly Career[]): void {
     `  run            ${Array.from({ length: runs }, (_, nth) => String(nth + 1).padStart(4)).join(' ')}`,
   );
   console.log(`  something new  ${share(({ news }, nth) => isNew(news[nth]))}`);
+  const average = (number: (news: News) => number): string =>
+    Array.from({ length: runs }, (_, nth) =>
+      (careers.reduce((sum, { news }) => sum + number(news[nth]), 0) / count).toFixed(1).padStart(4),
+    ).join(' ');
+  console.log(`  things         ${average(({ arrived }) => arrived.length)}`);
+  console.log(`  still to come  ${average(({ waiting }) => waiting)}`);
   console.log(`  a goal nearby  ${share(({ news }, nth) => news[nth].nearly !== null)}`);
   console.log(`  a new lamp     ${share(({ news }, nth) => news[nth].firsts.length > 0)}`);
   const longest = careers.map(({ news }) => longestGap(news)).sort((a, b) => a - b);

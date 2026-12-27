@@ -59,6 +59,8 @@ export const TABLE = {
     wings: t('Her wings have one more lie.', 'Sus alas tienen una mentira más.'),
   },
   grown: t('So far: +{n}', 'Hasta ahora: +{n}'),
+  /** She has fallen asleep on the table: the night is won. */
+  asleep: t('Out like a light!', '¡Se le fue la luz!'),
   overload: t('Overload x{n}', 'Sobrecarga x{n}'),
   /** Only the best round of the night counts, and this one was weaker. */
   notBetter: t('Your best round is still better', 'Tu mejor ronda sigue siendo mejor'),

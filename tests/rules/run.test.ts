@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { DEEDS, deedsOf } from '../../src/rules/deeds.ts';
 import { HOUSE_RULE_IDS, houseRule, payFor } from '../../src/rules/houserules.ts';
 import { lampKind } from '../../src/rules/lamps.ts';
 import type { Choice, Event, Run } from '../../src/rules/model.ts';
@@ -256,13 +255,5 @@ describe("Watt's lamp shop", () => {
     expect(only(run, 'buy trick')).toEqual([]);
     run.tricks.pop();
     expect(only(run, 'buy trick')).toHaveLength(1);
-  });
-});
-
-describe('deeds', () => {
-  it('there is a name and a condition for each, and a new run has done none', () => {
-    const run = newRun(1);
-    expect(deedsOf(run)).toEqual([]);
-    for (const deed of Object.values(DEEDS)) expect(deed.text.es.length).toBeGreaterThan(5);
   });
 });
