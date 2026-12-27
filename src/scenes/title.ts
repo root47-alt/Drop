@@ -104,7 +104,7 @@ class Title {
     this.calm();
     menu.replaceChildren();
     menu.classList.toggle('first', big === 1);
-    menu.classList.toggle('few', big < 4);
+    menu.classList.toggle('few', big < 3);
     menu.classList.toggle('many', big >= 4);
     for (const [nth, entry] of entries.entries()) {
       const button = entryButton(g, entry, nth + 1);
