@@ -112,6 +112,7 @@ class Asking implements Waiting {
   private press(p: Pt): boolean {
     const thing = this.mouse.thingAt(p);
     const { aiming, isQuestion } = this.doubt;
+    if (!thing && !this.doubt.isOpen) this.table.lessons.nudge();
     if (isQuestion) this.stepBack();
     else if (thing) this.tap(thing);
     else if (aiming) aiming.pressHer(p) || this.stepBack();

@@ -156,6 +156,7 @@ export class CardTable {
     lessons.prepare(steps);
     voice.prepare(steps);
     for (const [index, step] of steps.entries()) {
+      lessons.before(step);
       await voice.before(index);
       await showStep(this, step);
     }
