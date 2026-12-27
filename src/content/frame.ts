@@ -69,6 +69,8 @@ export const START = {
 export const RESULT = {
   bill: t('Electricity bill', 'Recibo de luz'),
   night: t('Night {n}', 'Noche {n}'),
+  /** So little was missing in the last night. */
+  short: t('{watts} short', 'faltaron {watts}'),
   mostWatts: t('the most you gave her at once', 'lo más que le diste de una vez'),
   liesCaught: t('Lies you caught', 'Mentiras que pescaste'),
   fooledYou: t('Fooled you most', 'Lo que más te engañó'),
@@ -183,15 +185,17 @@ export const OUT_OF_BREATH = [
   t('That one was only PRACTICE.', 'Esa fue de PRÁCTICA.'),
 ];
 
-/** Two pages of a comic: how a round goes, and how a night goes. */
 /** The photo at the end of a run, and the wall where all of them hang. */
 export const ENDING = {
   fresh: t('New!', '¡Nuevo!'),
   count: t('{n} of {m} endings', '{n} de {m} finales'),
   missing: t('Still dark', 'Todavía a oscuras'),
+  /** After a run, as something to aim at. */
+  unseen: t('An unseen ending', 'Un final que te falta'),
   again: t('See it again', 'Verlo otra vez'),
 };
 
+/** Two pages of a comic: how a round goes, and how a night goes. */
 export const HOW_IT_WORKS = {
   round: t('A round', 'Una ronda'),
   roundSteps: {

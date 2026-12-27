@@ -47,7 +47,7 @@ export function nearlyNote(g: Game, nearly: Nearly): HTMLElement {
 
 /** All deeds are done, but one of the last pictures is still dark. */
 export const pictureNote = (g: Game, id: EndingId): HTMLElement =>
-  scrap(41, h('h3', null, g.tr(ENDING.missing)), h('p', null, g.tr(endingKind(id).hint)));
+  scrap(41, h('h3', null, g.tr(ENDING.unseen)), h('p', null, g.tr(endingKind(id).hint)));
 
 /** All deeds are done. What is left is the wall of lamps. */
 export function moonsNote(g: Game): HTMLElement {

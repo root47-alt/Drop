@@ -27,7 +27,7 @@
 }
 /* The longest names go a little into the margin. */
 .fr-bill .one-line {
-  margin-right: -30px;
+  margin-right: -10px;
 }
 .fr-bill p {
   font-size: 31px;
@@ -48,8 +48,19 @@
   gap: 4px;
   margin-left: -6px;
 }
-.fr-nights strong {
+.fr-howfar {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  white-space: nowrap;
+}
+.fr-howfar strong {
   font: 400 54px/1 var(--num);
+}
+.fr-howfar span {
+  font-size: 32px;
+  color: #d9155a;
 }
 .fr-watts {
   position: relative;

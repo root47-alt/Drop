@@ -75,7 +75,7 @@ export class Bill {
     );
   }
 
-  /** Seven moons: full for a night that was won, crossed out for the one that was not. */
+  /** Seven moons: full for a night that was won, crossed out for the one that was not, and what was missing in it. */
   private nights(): HTMLElement {
     const { g } = this;
     const { run } = this.facts;
@@ -88,8 +88,16 @@ export class Bill {
       'section.fr-nights',
       null,
       h('span.fr-moons', { html: moons.join('') }),
-      h('strong', null, g.tr(RESULT.night, { n: last })),
+      h('div.fr-howfar', null, h('strong', null, g.tr(RESULT.night, { n: last })), this.missing()),
     );
+  }
+
+  /** Whoever gave up does not want to know. */
+  private missing(): HTMLElement | null {
+    const { phase, gaveUp, limit, head } = this.facts.run;
+    if (phase !== 'lost' || gaveUp) return null;
+    const watts = inWatts(Math.ceil(limit - head)).join(' ');
+    return h('span', null, this.g.tr(RESULT.short, { watts }));
   }
 
   private brightest(): HTMLElement {
