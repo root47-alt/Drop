@@ -1,7 +1,7 @@
 .fr-scrap {
   position: relative;
   margin-top: 10px;
-  padding: 22px 46px 24px 38px;
+  padding: 26px 46px 26px 38px;
   color: #17101f;
   background: 0 0 / 100% 100% no-repeat;
   rotate: 0.8deg;
@@ -29,8 +29,8 @@
 }
 .fr-scrap p {
   margin-top: 3px;
-  padding-right: 18px; /* for the folded corner */
-  font-size: max(28px, 34px * var(--text));
+  padding-right: 42px; /* for the folded corner */
+  font-size: max(28px, 32px * var(--text));
   line-height: 1.06;
   text-wrap: pretty;
 }
