@@ -1,0 +1,37 @@
+/**
+ * You hold the Blackout. Guessing a word is only one way out, and the sign on the table names every other one that
+ * exists right now: pay a part of her, give her the lamp she has kissed, or let a love letter speak.
+ */
+import { TABLE } from '../content/table.ts';
+import type { T } from '../engine/i18n.ts';
+import type { Choice, Round } from '../rules/model.ts';
+import { BRIBE } from '../rules/round.ts';
+
+type WayOut = keyof typeof TABLE.waysOut;
+type Translate = (text: T, values?: Record<string, string | number>) => string;
+
+/** The cheapest one first. */
+export function waysOut(possible: readonly Choice[]): WayOut[] {
+  const can = (what: Choice['do']): boolean => possible.some((choice) => choice.do === what);
+  const ways: (WayOut | false)[] = [can('bribe') && 'pay', can('give') && 'lamp', can('trick') && 'letter'];
+  return ways.filter((way) => way !== false);
+}
+
+/** "Not sure? Pay a part 2 dust or use your love letter." Nothing at all if you can only guess. */
+export function advice(ways: readonly WayOut[], tr: Translate, language: string): string {
+  if (!ways.length) return '';
+  const [first, ...others] = ways.map((way) => tr(TABLE.waysOut[way], { n: BRIBE }));
+  const inOneSentence = [first, ...others.map(withSmallLetter)];
+  const list = new Intl.ListFormat(language, { type: 'disjunction' }).format(inOneSentence);
+  return tr(TABLE.notSure, { ways: list });
+}
+
+const withSmallLetter = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
+
+/** What a word can do for you now. `hasLearned`: fewer parts of her point than when she asked before. */
+export function stakes({ magic, wordClaims }: Round, hasLearned: boolean, tr: Translate): string {
+  if (magic.honest) return tr(TABLE.cannotLieNow);
+  if (!hasLearned) return tr(TABLE.sayIt);
+  const { one, many } = TABLE.sheHasLearned;
+  return tr(wordClaims.length === 1 ? one : many, { n: wordClaims.length });
+}

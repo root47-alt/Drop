@@ -1,45 +1,65 @@
 /**
  * Some tricks have to be pointed at something: which card, which lamp, which part of her?
+ * Her parts are chosen in the notebook or on herself, and nothing lies over her face.
  * While you aim, everything else steps back. A right click or the back key puts the trick into the pocket again.
  */
-import { iconUrl } from '../art/icons.ts';
 import { TABLE } from '../content/table.ts';
-import { h } from '../engine/dom.ts';
+import type { Pt } from '../engine/stage.ts';
 import type { Choice, Part } from '../rules/model.ts';
 import { trickKind, type TrickId } from '../rules/tricks.ts';
 import type { CardTable } from './cardtable.ts';
 import { wrongTarget } from './notnow.ts';
+import { partUnder } from './poking.ts';
+import type { Spots } from './spots.ts';
 
 type Way = Extract<Choice, { do: 'trick' }>;
 
 export class Aiming {
-  /** Rings around the parts of her that can be chosen. */
-  private readonly rings: HTMLElement[] = [];
+  /** The rows of the notebook, if the trick is for a part of her. */
+  private readonly parts: HTMLElement[];
 
   constructor(
     private readonly table: CardTable,
     readonly trick: TrickId,
     private readonly ways: readonly Way[],
-    layer: HTMLElement,
     private readonly done: (choice: Choice) => void,
   ) {
     const { target } = trickKind(trick);
-    if (target === 'part') this.rings.push(...ways.map(({ part }) => this.ring(part!)));
-    layer.append(...this.rings);
+    this.parts = target === 'part' ? this.offerParts() : [];
     this.dim(true);
     if (target) table.hud.say(table.g.tr(TABLE.which[target]));
   }
 
-  private ring(part: Part): HTMLElement {
-    const { mood } = this.table;
-    const [x, y] = mood.mouthOf(part, 1920);
-    const ring = h(
-      `button.tb-ring.${part}`,
-      { style: { left: `${x}px`, top: `${y}px` }, onclick: () => this.at({ part }) },
-      h('i', { style: { backgroundImage: iconUrl(part, 112) } }),
-    );
-    ring.addEventListener('pick', () => mood.light([part]));
-    return ring;
+  private offerParts(): HTMLElement[] {
+    const { hud } = this.table;
+    const parts = this.ways.flatMap(({ part }) => part ?? []);
+    return hud.slips.offer(parts, {
+      onLook: (part) => this.light([part]),
+      onLeave: () => this.light([]),
+      onPress: (part) => this.at({ part }),
+    });
+  }
+
+  private light(parts: readonly Part[]): void {
+    this.table.mood.light(parts);
+    this.table.hud.slips.light(parts);
+  }
+
+  /** The mouse is on her, not on a card or a lamp. */
+  lookAtHer(p: Pt): void {
+    if (this.parts.length) this.light(this.partAt(p));
+  }
+
+  /** You press a place on her. Tells whether a part of her is there that the trick can be used on. */
+  pressHer(p: Pt): boolean {
+    const [part] = this.partAt(p);
+    if (part) this.at({ part });
+    return !!part;
+  }
+
+  private partAt(p: Pt): Part[] {
+    const part = partUnder(this.table, p);
+    return this.ways.flatMap((way) => (way.part && way.part === part ? [way.part] : []));
   }
 
   /** You have pointed at something. If the trick does not work there, you are asked once more. */
@@ -52,18 +72,20 @@ export class Aiming {
   }
 
   /** Keys and pads walk only over what the trick can be used on. */
-  targets(cards: readonly HTMLElement[], lamps: readonly HTMLElement[]): HTMLElement[] {
+  rows({ cards, lamps }: Spots): HTMLElement[][] {
+    if (this.parts.length) return this.parts.map((part) => [part]);
     return [
-      ...this.rings,
-      ...cards.filter((_, nth) => this.ways.some(({ card }) => card === nth)),
-      ...lamps.filter((_, nth) => this.ways.some(({ socket }) => socket === nth)),
+      [
+        ...cards.filter((_, nth) => this.ways.some(({ card }) => card === nth)),
+        ...lamps.filter((_, nth) => this.ways.some(({ socket }) => socket === nth)),
+      ],
     ];
   }
 
   /** The trick is used, or back in the pocket. You are still asked for a card. */
   end(): void {
     const { g, hud, run } = this.table;
-    for (const ring of this.rings) ring.remove();
+    if (this.parts.length) hud.slips.withdraw();
     hud.say(g.tr(run.table.free ? TABLE.freeCard : TABLE.pickCard));
     this.dim(false);
   }

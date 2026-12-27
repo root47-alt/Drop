@@ -111,7 +111,7 @@ export class World {
   /** Hangs instead of the old string while it is set. */ strand: Lights | null = null; /** On the wall behind her. */ backdrop: Scenery | null = null; /** On the other side of the glass. */ weather: Scenery | null = null; /** As long as she sleeps on the table her puppet is not drawn. */ asleep: Sleeping | null = null; grasp = OLD_GRASP; /** What her right hand holds on to instead of the cards. */ holdsOnTo: Grip | null = null; private gripped: Grip | null = null; private gripNow = 0;
   lit = 0; t = 0; private bits: Bit[] = []; private shadeTex: Tex; private cable: Tex; private table: Tex; private motes: { x: number; y: number; z: number; p: number }[] = Array.from({ length: 26 }, (_, i) => ({ x: (i * 397) % W, y: (i * 263) % 900, z: 0.4 + ((i * 7) % 10) / 14, p: i * 1.7 }));
   /** Something that stands behind her: its middle in stage pixels, how big, how far turned. */ stand: { tex: Tex; x: number; y: number; k: number; r: number; a?: number } | null = null; /** Another top for the table, of the same size. */ board: Tex | null = null;
-  /** 1 while she hides behind her last two cards. */ ritual = 0; showBulbs = 1; showTable = 1; private tableNow = 1; private bulbsNow = 1; readonly you: number[] = []; readonly hers: number[] = []; selected = -1; liftedYou = -1; hoverYou = -1; private drift = { x: 0, y: 0 };
+  /** 1 while she hides behind her last two cards. */ ritual = 0; showBulbs = 1; showTable = 1; private tableNow = 1; private bulbsNow = 1; readonly you: number[] = []; readonly hers: number[] = []; selected = -1; liftedYou = -1; hoverYou = -1; private drift = { x: 0, y: 0 }; /** The mouse lies on her fan: it waits for you, however much the rest of her sways. */ isFanStill = false;
   /** Where her finger rests on your cards, or null. */ finger: { x: number; y: number; /** where it will end up: decides which hand she uses */ to?: number } | null = null; private fingerNow = { x: W / 2, y: 500, a: 0, vx: 0 };
   /** While someone holds a bulb. */ holding = -1; private palm = new Spring(0, 0, 90, 0.72); private goal: Goal = 'your head';
 
@@ -190,7 +190,7 @@ export class World {
     const strip = step ? ((R + 60) * step) / s : CW;
     return -CW / 2 + Math.min(52, strip / 2);
   }
-  /** How far each of her cards is turned. The one you look at gets some more room, but only on the picture (`chosen`): what the mouse hits stays where it was. */
+  /** How far each of her cards is turned. The one you look at gets some more room (`chosen`), and only the places that something points at stay where they were. */
   private turns(chosen: boolean): number[] {
     const strips = this.hers.map((id) => {
       const { tagged, open } = this.cards.get(id)!;
@@ -198,9 +198,9 @@ export class World {
     });
     return turnsOf(strips, this.grasp.step, this.grasp.angle);
   }
-  /** The card whose strip lies at this angle, or -1 beside the fan. A card reaches `wide` to both sides of its middle. */
+  /** The card whose strip lies at this angle, or -1 beside the fan. A card reaches `wide` to both sides of its middle. The lifted one has the wider strip that one sees. */
   private cardUnder(angle: number, wide: number): number {
-    const turns = this.turns(false);
+    const turns = this.turns(true);
     if (angle > turns.at(-1)! + wide + BESIDE_THE_FAN || angle < turns[0] - wide - BESIDE_THE_FAN) return -1;
     const card = turns.findLastIndex((turn) => angle >= turn - wide);
     return this.hers[Math.max(0, card)];
@@ -247,7 +247,7 @@ export class World {
     // Light that belongs to a thing: orange from the toaster under her chin, cold from the open fridge, red with every blink of a bicycle light. The strongest gets the edge.
     const heat = this.outside ? 0 : this.props.heat, cold = this.coldNow, red = this.props.red; if (heat + cold + red > 0.01) { L.light.tint = mixc(mixc(mixc(tint, [1.24, 0.7, 0.34], 0.86 * heat), [0.7, 0.85, 1.04], 0.5 * cold), [1.2, 0.78, 0.82], 0.2 * red); L.light.rims.push(cold > heat && cold > red ? { x: 10, y: -1, color: [0.62, 0.86, 1], k: 1.9 * cold } : heat > red ? { x: 0, y: 9, color: [1, 0.5, 0.12], k: 1.7 * heat } : { x: 9, y: 3, color: [1, 0.12, 0.16], k: 1.3 * red }); }
     L.armsUp = this.desk.to > 0 || this.props.inMiddle || this.back.to > 0; L.apart = [...this.cards.values()].some((c) => c.zone === 'held') ? 1 : 0; const eye = this.arms.eye, pen = this.slates.nib; L.follows = pen && this.desk.to > 0 ? Arms.follow(pen.x) : 0; L.glance = this.outside ? null : eye !== null ? { x: eye, y: 1.3 } : pen && !pen.up ? { x: clamp((pen.x - W / 2) / 560, -1, 1), y: 1.3 } : null; L.update(dt); this.slates.update(dt, this.view(1.12), mul(this.room, place(GLASS.x, GLASS.y))); this.arms.update(dt, (a, b, side) => this.rubbed(a, b, side), () => this.slates.rubbed()); const nib = this.slates.nib, tip = this.finger ?? (nib && !this.outside ? { x: nib.x, y: nib.y, to: W } : null); for (const c of this.cards.values()) c.step(dt);
-    const o = L.at([1, 0, 0, 1, 0, 0], 566, 660); this.drift.x = damp(this.drift.x, clamp((o[0] - 566) * SIZE, -60, 60), 0.06, dt); this.drift.y = damp(this.drift.y, clamp((o[1] - 660) * SIZE, -30, 60), 0.06, dt);
+    const o = L.at([1, 0, 0, 1, 0, 0], 566, 660); if (!this.isFanStill) { this.drift.x = damp(this.drift.x, clamp((o[0] - 566) * SIZE, -60, 60), 0.06, dt); this.drift.y = damp(this.drift.y, clamp((o[1] - 660) * SIZE, -30, 60), 0.06, dt); }
     if (tip && this.fingerNow.a < 0.04) { const k = (this.reach = nib || this.lumi.handSmile > 0 || ((tip as { to?: number }).to ?? tip.x) > W / 2 + 1 ? 1 : 0); [this.fingerNow.x, this.fingerNow.y] = this.from(k); }
     const fx = this.fingerNow.x; if (tip) { const m = nib ? 0.035 : 0.07; this.fingerNow.x = damp(fx, tip.x, m, dt); this.fingerNow.y = damp(this.fingerNow.y, tip.y, m, dt); } this.fingerNow.vx = damp(this.fingerNow.vx, dt > 0 ? (this.fingerNow.x - fx) / dt : 0, 0.05, dt); this.fingerNow.a = damp(this.fingerNow.a, tip ? 1 : 0, 0.07, dt); if (tip) this.writes = L.armsUp && !this.finger;
     if (this.off.update(dt)) L.pose({ mouth: 'none' }); L.away[0] = Math.max(this.reach === 0 ? this.fingerNow.a : 0, this.off.a, clamp(this.palm.x * 3)) /* the hand that pats your head is one of the two that hold her cards */; this.gripped = this.holdsOnTo ?? this.gripped; this.gripNow = damp(this.gripNow, this.holdsOnTo ? 1 : 0, 0.07, dt); L.away[1] = Math.max(clamp(this.gripNow * 4), this.reach === 1 ? this.fingerNow.a : 0);

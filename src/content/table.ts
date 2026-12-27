@@ -29,11 +29,43 @@ export const TABLE = {
   sheCanTake: t('She can take', 'Aguanta'),
   mine: t('Mine!', '¡Mía!'),
   yours: t('Yours!', '¡Tuya!'),
+  /** You hold the Blackout: what the two words are about. */
   sayIt: t(
-    'One word makes her take it back. The other one costs you this round.',
-    'Una palabra hace que lo reciba de vuelta. La otra te cuesta la ronda.',
+    'One word saves this round. The other one costs it.',
+    'Una palabra salva esta ronda. La otra te la cuesta.',
   ),
-  /** The word of this round is used up, or tonight she does not listen. But there is a letter in your pocket. */
+  /** She asks again in the same round, and fewer parts of her point at a word than before. */
+  sheHasLearned: {
+    one: t(
+      'She has learned: only one part gives itself away now.',
+      'Ya aprendió: ahora solo se delata una parte de ella.',
+    ),
+    many: t(
+      'She has learned: only {n} parts give themselves away now.',
+      'Ya aprendió: ahora solo se delatan {n} partes de ella.',
+    ),
+  },
+  /** She has got a lamp from you. */
+  cannotLieNow: t('She cannot lie until your next card.', 'No puede mentir hasta tu próxima carta.'),
+  /** Below it, for whoever does not know the answer: "Not sure? Pay a part 2 dust or use your love letter." */
+  notSure: t('Not sure? {ways}.', '¿Dudas? {ways}.'),
+  waysOut: {
+    pay: t('Pay a part {n} dust', 'Paga {n} de polvo a una parte'),
+    lamp: t('Give her the kissed lamp', 'Dale la lámpara que besó'),
+    letter: t('Use your love letter', 'Usa tu carta de amor'),
+  },
+  /** While you look at a part in the notebook that has said nothing about the two words. */
+  payPart: {
+    mouth: t('For {n} dust her mouth points at a word.', 'Por {n} de polvo, su boca señala una palabra.'),
+    eyes: t('For {n} dust her eyes point at a word.', 'Por {n} de polvo, sus ojos señalan una palabra.'),
+    antennae: t(
+      'For {n} dust her antennae point at a word.',
+      'Por {n} de polvo, sus antenas señalan una palabra.',
+    ),
+    wings: t('For {n} dust her wings point at a word.', 'Por {n} de polvo, sus alas señalan una palabra.'),
+  },
+  tooDear: t('That costs {price} dust. You have {n}.', 'Cuesta {price} de polvo. Tienes {n}.'),
+  /** Tonight she does not listen, but there is a letter in your pocket. */
   onlyTheLetter: t(
     'No word helps now. Only your love letter does.',
     'Ahora no sirve ninguna palabra. Solo tu carta de amor.',
@@ -52,6 +84,8 @@ export const TABLE = {
   dripsOff: t('It drips off your umbrella', 'Te resbala por el paraguas'),
   fliesBack: t('The UFO flies it back to her', 'El ovni se lo lleva de regreso'),
   freeOne: t('That one was free', 'Esa fue gratis'),
+  /** On the paper of a trick, before it is used up. */
+  useTrick: t('Use it now', 'Usarlo ya'),
   giveLamp: t('Give her this light', 'Darle esta luz'),
   giveLampWhy: t(
     'Until your next card, she cannot lie. The lamp is hers for good.',

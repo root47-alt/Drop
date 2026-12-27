@@ -180,6 +180,11 @@ export class Mood {
     this.look({ eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' });
   }
 
+  /** You have given her a light of your own. */
+  touched(): void {
+    this.look({ eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' });
+  }
+
   /** So excited that nothing on her keeps still. */
   fidget(): void {
     this.lumi.rock();

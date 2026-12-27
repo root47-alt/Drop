@@ -4,12 +4,23 @@ import type { TrickId } from '../../rules/tricks.ts';
 import type { CardTable } from '../cardtable.ts';
 import { flash } from '../flash.ts';
 import { trickUrl } from '../trickart.ts';
+import { HER_FAN, HER_HAND, type Place } from '../ways.ts';
 
 type TrickEvent = Extract<Event, { type: 'trick' }>;
 type Effect = (table: CardTable, event: TrickEvent, run: Run) => Promise<void> | void;
 
-const ABOVE_THE_FAN = [960, 540] as const;
-
+const MIDDLE_OF_THE_STRAND = 3;
+const YOUR_CARDS: Place = [960, 960];
+/** Where a trick goes that has not been pointed at anything. Without a place here it goes to her cards. */
+const GOALS: Partial<Record<TrickId, (table: CardTable) => Place>> = {
+  letter: () => HER_HAND,
+  sugar: () => HER_HAND,
+  gloves: ({ hud }) => hud.meter.middle,
+  cord: ({ hud }) => hud.meter.middle,
+  coffee: ({ hud }) => hud.night.moonsAt,
+  box: ({ strand }) => strand.at(MIDDLE_OF_THE_STRAND),
+  alarm: () => YOUR_CARDS,
+};
 export async function showTrick(table: CardTable, event: TrickEvent, run: Run): Promise<void> {
   const { g, hud, sounds } = table;
   const from = hud.pockets.placeOf(event.trick);
@@ -21,14 +32,10 @@ export async function showTrick(table: CardTable, event: TrickEvent, run: Run): 
   await g.wait(160);
 }
 
-function targetOf(
-  { fan, strand, mood }: CardTable,
-  { card, socket, part }: TrickEvent,
-): readonly [number, number] {
-  if (card !== undefined) return fan.spot(card);
-  if (socket !== undefined) return strand.at(socket);
-  if (part) return mood.mouthOf(part, 1920);
-  return ABOVE_THE_FAN;
+function targetOf(table: CardTable, { trick, card, socket }: TrickEvent): Place {
+  if (card !== undefined) return table.fan.spot(card);
+  if (socket !== undefined) return table.strand.at(socket);
+  return GOALS[trick]?.(table) ?? HER_FAN;
 }
 
 /** What one sees at once. Whatever lasts longer is shown by the signs on the table. */

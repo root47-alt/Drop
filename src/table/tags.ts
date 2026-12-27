@@ -100,9 +100,21 @@ function paintTag(
   ctx.scale(ICON, ICON);
   drawIcon(ctx, part);
   ctx.restore();
-  const edge = [...OUTLINE, OUTLINE[0]].map(([x, y]): P3 => [x, y, 7]);
-  stroke(ctx, edge, INK, 0.5, 3);
+  paintEdges(ctx);
   return canvas;
+}
+
+/** Every side is a line of its own, so that the corners stay sharp. */
+function paintEdges(ctx: CanvasRenderingContext2D): void {
+  OUTLINE.forEach(([x, y], side) => {
+    const [nextX, nextY] = OUTLINE[(side + 1) % OUTLINE.length];
+    const line: P3[] = [
+      [x, y, 6],
+      [(x + nextX) / 2, (y + nextY) / 2, 7.5],
+      [nextX, nextY, 6],
+    ];
+    stroke(ctx, line, INK, 0.4, side + 3);
+  });
 }
 
 // ------------------------------------------------------------------ what is left
