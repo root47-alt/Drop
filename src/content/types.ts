@@ -1,4 +1,5 @@
 import type { Gesture } from '../art/gestures.ts';
+import type { Item } from '../art/items.ts';
 import type { T } from '../engine/i18n.ts';
 import type { Part } from '../game/talk.ts';
 
@@ -19,7 +20,7 @@ export type MouthShape = 'smile' | 'grin' | 'smirk' | 'open' | 'laugh' | 'pout' 
 export type Ant = 'calm' | 'up' | 'flat' | 'droop' | 'left' | 'right' | 'twitch';
 export type Wings = 'calm' | 'open' | 'fold' | 'flap' | 'droop';
 export type Body = 'sit' | 'lean' | 'back' | 'low' | 'flop' | 'turn' | 'gone';
-export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wings; body?: Body; /** 0 to 1. Fades by itself. */ blush?: number; /** Where she looks until her eyes change again. Without it they follow you. */ look?: 'you' | 'lamp' | 'window' | 'table' | 'candle' | 'ceiling'; /** What her hands do for this moment (src/art/gestures.ts). The next pose without `hands` folds her arms again. */ hands?: 'arms' | Gesture }
+export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wings; body?: Body; /** 0 to 1. Fades by itself. */ blush?: number; /** Where she looks until her eyes change again. Without it they follow you. */ look?: 'you' | 'lamp' | 'window' | 'table' | 'candle' | 'ceiling'; /** What her hands do for this moment (src/art/gestures.ts). The next pose without `hands` folds her arms again. */ hands?: 'arms' | Gesture; /** A small thing that she holds up between thumb and finger (src/art/items.ts). Her arm comes up by itself, and the next pose without `item` puts it away. */ item?: Item }
 
 /**
  * What she can write on. Without it a line stands in the air: her inner voice.

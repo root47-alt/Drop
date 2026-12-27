@@ -6,14 +6,14 @@ import type { Piece } from './lumi.ts';
  * What her hands do when they do not hold cards: painted pictures that take the place of her folded arms.
  * A gesture belongs to one moment. It ends with the next `pose` that says nothing about her hands, so nobody has to clear it away.
  */
-/** hush = a hand over her mouth, her eyes look over it. hide = both hands in front of her whole face. pinky = a promise. */
+/** hush = a hand over her mouth, her eyes look over it. hide = both hands in front of her whole face. hold = a thing between thumb and finger. point = a raised finger. pinky = a promise. */
 export const GESTURES = ['write', 'chin', 'cheek', 'hush', 'hide', 'hold', 'wave', 'heart', 'kiss', 'cheer', 'point', 'pinky'] as const;
 export type Gesture = (typeof GESTURES)[number];
 export const isGesture = (h: string): h is Gesture => (GESTURES as readonly string[]).includes(h);
 
 /** `low` is everything below her chin with the new arms in it, `front` the part that lies on the table, `over` hands in front of her face or hair. */
-export interface GesturePieces { low: Piece; front?: Piece; over?: Piece; /** Where a thing between her fingers is held, in units of the drawing, and how it is turned. */ item?: [x: number, y: number, r: number] }
-export interface GestureTex { low: Tex; front?: Tex; over?: Tex }
+export interface GesturePieces { low: Piece; front?: Piece; over?: Piece; /** The part of `over` that lies in front of a thing between her fingers. */ grip?: Piece; /** Where such a thing is held, in units of the drawing, and how it is turned. */ item?: [x: number, y: number, r: number] }
+export interface GestureTex { low: Tex; front?: Tex; over?: Tex; grip?: Tex }
 
 /** Rows of the big mesh above her chin: the folded-arms picture is drawn down to here and `low` takes over. */
 export const CUT_ROW = 15;
@@ -32,11 +32,12 @@ export const LIFE: Partial<Record<Gesture, Life>> = {
   hide: { x: 566, y: 470, r: 190, move: (s) => [Math.sin(s * 31) * 1.6 * smooth(1.1, 0.2, s), Math.sin(s * 1.9) * 2.4, 0] },
   // "Bye!": three quick waves, then the hand only sways.
   wave: { x: 888, y: 380, r: 240, px: 884, py: 565, still: 585, move: (s) => [0, 0, Math.sin(s * 8.6) * 0.16 * smooth(2.6, 1.5, s) + Math.sin(s * 1.5) * 0.022] },
-  // A raised finger that counts along while she lectures.
-  hold: { x: 230, y: 420, r: 190, px: 262, py: 610, still: 620, move: (s, talk) => [0, Math.sin(s * 2.1) * 2, Math.sin(s * 1.7) * 0.014 + Math.sin(s * 7.4) * 0.05 * talk] },
+  // Something small and thin between thumb and finger (src/art/items.ts). Without one she shows how little it was.
+  hold: { x: 240, y: 430, r: 190, px: 262, py: 600, still: 640, move: (s, talk) => [0, Math.sin(s * 2.1) * 2, Math.sin(s * 1.7) * 0.014 + Math.sin(s * 7.4) * 0.04 * talk] },
   heart: { x: 540, y: 610, r: 70, move: (s, talk) => [0, Math.sin(s * 8.5) * 1.6 * talk, 0] },
   // The palm frames her lips, then it tips forward and sends it over.
   kiss: { x: 590, y: 500, r: 230, px: 500, py: 612, still: 640, move: (s) => { const go = smooth(0.7, 1, s); return [0, 5 + go * 20 + Math.sin(s * 1.9) * 1.6 * go, -0.12 + go * 0.05]; } },
+  // A raised finger that counts along while she lectures.
   point: { x: 900, y: 440, r: 210, px: 882, py: 590, still: 640, move: (s, talk) => [0, Math.sin(s * 2.1) * 2, Math.sin(s * 1.6) * 0.014 + Math.sin(s * 7.4) * 0.05 * talk] },
   // Pinky promise: it comes a little nearer and waits for yours.
   pinky: { x: 910, y: 440, r: 210, px: 882, py: 590, still: 640, move: (s) => [-4 * smooth(0.2, 0.6, s), 5 * smooth(0.2, 0.6, s) + Math.sin(s * 2.4) * 2, Math.sin(s * 2.4) * 0.03 - 0.03] },

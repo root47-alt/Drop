@@ -1,5 +1,6 @@
 import type { Bark, Beat, Effects, EndingId, Fx, Pose, Stage, TrickId } from '../content/types.ts';
 import { iconUrl } from '../art/icons.ts';
+import { hand } from '../art/items.ts';
 import { h } from '../engine/dom.ts';
 import { outCubic, inOutQuad } from '../engine/ease.ts';
 import { getLang, marked, type T } from '../engine/i18n.ts';
@@ -29,6 +30,7 @@ const LOOK = { you: { x: 0, y: 0.12 }, lamp: { x: -0.8, y: -0.85 }, window: { x:
 /** Poses that move her in or out of the room also move the darkness. */
 export async function pose(g: Game, p: Pose, ms = 0): Promise<void> {
   const w = g.world, L = w.lumi, before = L.body; if (p.body === 'turn' && !w.count && !w.candle && g.run?.night === 7 && !g.run.endless && !w.moon) { w.moon = 1; g.snd.sfx('rise', { vol: 0.35 }); } if (p.body === 'gone' && before !== 'gone' && w.moon && g.finale !== 'stairs') { w.fly = 0; p = { ...p, wings: 'flap' }; } if (p.body === 'gone' && before !== 'gone') cutin(g, null); if (p.body) { w.outside = p.body === 'gone'; w.peek = p.body === 'gone' && !!p.eyes && p.eyes !== 'closed'; if (w.black) void lift(g); }
+  if (p.item) { void hand(g.gfx, L, p.item); p = { hands: 'hold', ...p }; } else if (p.hands === 'hold') L.held = null;
   if (p.look) L.gaze = LOOK[p.look]; else if (p.eyes) L.gaze = null; L.pose(p); if (p.body === 'gone' && (w.peek || w.fly >= 0)) L.show = 1; if (p.mouth === 'wobble' && g.run?.night === 3 && !g.run.endless && !g.run.mouth3) L.smear = 0.85; if (p.body === 'sit' && before === 'gone') { L.snapIn(); g.snd.sfx('wing_flap', { vol: 0.7 }); } if (p.wings === 'flap' || p.wings === 'open') g.snd.sfx(p.wings === 'flap' ? 'wing_flap' : 'wing_open', { vol: 0.45 }); else if (p.wings === 'fold') g.snd.sfx('wing_fold', { vol: 0.4 }); if (p.ant === 'twitch') g.snd.sfx('ant_twitch', { vol: 0.5 });
   if (ms) await g.wait(ms);
 }

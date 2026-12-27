@@ -21,5 +21,5 @@ export async function loadRig(g: Gfx): Promise<{ rig: RigFile; tex: RigTex }> {
 }
 /** Her gestures come one after the other once the game runs: nobody waits for them, and until one is there she folds her arms. */
 export async function loadGestures(g: Gfx, L: Lumi, only: readonly Gesture[] = GESTURES): Promise<void> {
-  for (const n of only) { const p = L.rig.gestures?.[n]; if (!p || L.gestures[n]) continue; const get = (q?: Piece) => (q ? texture(g, 'lumi/' + q.file) : undefined); try { const [low, front, over] = await Promise.all([get(p.low)!, get(p.front), get(p.over)]); L.gestures[n] = { low, front, over }; } catch { /* folded arms will do */ } }
+  for (const n of only) { const p = L.rig.gestures?.[n]; if (!p || L.gestures[n]) continue; const get = (q?: Piece) => (q ? texture(g, 'lumi/' + q.file) : undefined); try { const [low, front, over, grip] = await Promise.all([get(p.low)!, get(p.front), get(p.over), get(p.grip)]); L.gestures[n] = { low, front, over, grip }; } catch { /* folded arms will do */ } }
 }

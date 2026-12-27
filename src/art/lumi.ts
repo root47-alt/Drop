@@ -191,8 +191,9 @@ export class Lumi {
     const G = this.act(h); if (!G) { this.piece(...this.torso(h), m, alpha); return; } this.piece(G.t.low, G.p.low, m, alpha, 1, 0, 99, G.h); this.piece(this.tex.arms, this.rig.arms, m, alpha, 1, 0, CUT_ROW); /* the upper picture hides the seam and the light on it */
   }
   private over(h: Hands, m: Mat, alpha: number): void {
-    const G = this.act(h); if (!G || alpha <= 0) return; const i = G.p.item, q = this.held; if (i && q) { const o = { x: i[0], y: i[1] }; live(G.h, this.since, this.talkNow, i[0], i[1], o); const ex = o.x - i[0], ey = o.y - i[1]; this.warp(i[0], i[1], o); const l = this.look(0, 0.6); l.alpha *= alpha; this.g.sprite(q.tex, mul(m, place(o.x + ex, o.y + ey + this.rise.x, i[2] + (q.r ?? 0), q.w / q.tex.w, q.h / q.tex.h, q.ax * q.tex.w, q.ay * q.tex.h)), l); }
-    if (G.p.over && G.t.over) this.piece(G.t.over, G.p.over, m, alpha, 0.8, 0, 99, G.h, true);
+    const G = this.act(h); if (!G || alpha <= 0) return; const part = (t?: Tex, p?: Piece): void => { if (t && p) this.piece(t, p, m, alpha, 0.8, 0, 99, G.h, true); }; part(G.t.over, G.p.over);
+    const i = G.p.item, q = this.held; if (!i || !q) return; const o = { x: i[0], y: i[1] }; live(G.h, this.since, this.talkNow, i[0], i[1], o); const ex = o.x - i[0], ey = o.y - i[1]; this.warp(i[0], i[1], o); const l = this.look(0, 0.6); l.alpha *= alpha; l.vivid = 0; for (const r of l.rims) r.hard = true;
+    this.g.sprite(q.tex, mul(m, place(o.x + ex, o.y + ey + this.rise.x, i[2] + (q.r ?? 0), q.w / q.tex.w, q.h / q.tex.h, q.ax * q.tex.w, q.ay * q.tex.h)), l); part(G.t.grip, G.p.grip); // her thumb lies on it
   }
   private torso(h: Hands): [Tex, Piece] { const T = this.tex, R = this.rig; return (h === 'fan' || this.hang) && T.fan && R.fan ? [T.fan, R.fan] : h === 'arms' || isGesture(h) ? [T.arms, R.arms] : [T.body, R.body]; }
   /** `rows` cuts the picture off below a row of the mesh. A part of a gesture also moves with it. */
