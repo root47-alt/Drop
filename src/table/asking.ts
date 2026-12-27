@@ -114,7 +114,7 @@ class Asking {
   private offerTricks(): void {
     const { pockets } = this.table.hud;
     pockets.allow(new Set(this.possible.flatMap((c) => (c.do === 'trick' ? [c.trick] : []))));
-    pockets.onUse = (trick) => this.useTrick(trick);
+    pockets.onUse = (trick) => this.pressTrick(trick);
     pockets.onLook = (trick, pocket) => this.eyes.atTrick(trick, pocket);
   }
 
@@ -184,10 +184,13 @@ class Asking {
     return true;
   }
 
-  /** With a finger the first tap only lifts a card, because nothing can hover. */
+  /** Nothing can hover with a finger: the first tap only looks at a card or a trick. */
+  private get isFinger(): boolean {
+    return this.table.g.input.mode === 'touch';
+  }
+
   private tapCard(card: number): void {
-    const byFinger = this.table.g.input.mode === 'touch';
-    if (byFinger) this.liftOrTake(card);
+    if (this.isFinger) this.liftOrTake(card);
     else this.takeOrAim(card);
   }
 
@@ -203,15 +206,22 @@ class Asking {
 
   private pressLamp(socket: number): void {
     if (this.aiming) return this.aiming.at({ socket });
+    this.nav.focus(this.lamps[socket]); // A finger cannot hover, so its tap opens the paper as well.
     const gift = this.find((choice) => choice.do === 'give' && choice.socket === socket);
     if (gift) this.askForGift(socket, gift);
     else flickLamp(this.table, socket);
   }
 
   private askForGift(socket: number, gift: Choice): void {
-    this.nav.focus(this.lamps[socket]);
     this.question = this.eyes.askForGift(socket, () => this.done(gift));
     this.nav.focus(this.question, true);
+  }
+
+  private pressTrick(trick: TrickId): void {
+    const pocket = this.table.hud.pockets.buttons.find((button) => button.dataset.trick === trick);
+    const isFirstTap = this.isFinger && !this.aiming && this.nav.el !== pocket;
+    if (isFirstTap) this.nav.focus(pocket);
+    else this.useTrick(trick);
   }
 
   private useTrick(trick: TrickId): void {
