@@ -9,7 +9,7 @@ type StillSober = Extract<Event, { type: 'still sober' }>;
 type TakenLamp = StillSober['takes'][number];
 
 /** Below her raised hand: there the lamp dangles by its cord. */
-const HER_HAND = [591, 575] as const;
+const HER_HAND = [594, 612] as const;
 
 export async function stillSober(table: CardTable, { takes, dust }: StillSober, run: Run): Promise<void> {
   const { g, fan, partners, hud, mood, sounds, voice } = table;

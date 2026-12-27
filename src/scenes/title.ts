@@ -7,6 +7,7 @@ import { getLang } from '../engine/i18n.ts';
 import { speak, spoken } from '../engine/langs.ts';
 import { erase, load } from '../engine/store.ts';
 import { spaceless } from '../engine/words.ts';
+import type { Sym } from '../game/duel.ts';
 import type { Game, SaveData } from '../game.ts';
 import type { Run } from '../game/run.ts';
 import { isTimeToKnock } from '../rules/endings.ts';
@@ -24,6 +25,7 @@ import { album, type Tab } from './album.ts';
 import { credits } from './credits.ts';
 import { openOptions } from './options.ts';
 import '../engine/shell.ts';
+import type { World } from './world.ts';
 import { curtain } from '../ui/curtain.ts';
 import { entryButton, titleEntries, type TitleActions } from './title_entries.ts';
 
@@ -69,7 +71,7 @@ class Title {
     this.lamps = hangHouseLamps(g);
     this.onSign = h('div.on', { html: sign(SIGN.w, true) }); this.offSign = h('div.dead');
     if (import.meta.env.DEV) Object.assign(window, { __title: this, __silly: SILLY }); this.plate.append(this.offSign, this.onSign); if (DEMO) this.plate.append(h('div.tm-demo', { html: svg(270, 118, paper(270, 118, { seed: 12, fill: '#fff3dc', drop: 7, line: 5 }) + `<g transform="translate(92 -16) rotate(-5)">${tape(88, 34, 5)}</g>`, 'style="overflow:visible"') }, h('b', null, lettering('DEMO', 9)))); this.cord = new Cord(g, () => void this.pull()); this.cord.knob.addEventListener('pick', () => this.perch(this.cord.knob));
-    this.root.append(litter(g), h('div.tm-mass', { html: svg(1000, 1080, curtain()) }), this.menu, this.cord.el, this.plate, this.moth); g.ui.hud.append(this.root); this.cord.label(); g.ui.top.append(this.night);
+    litter(g.world); this.root.append(h('div.tm-mass', { html: svg(1000, 1080, curtain()) }), this.menu, this.cord.el, this.plate, this.moth); g.ui.hud.append(this.root); this.cord.label(); g.ui.top.append(this.night);
   }
   async run(open?: Tab, back?: string): Promise<void> {
     const g = this.g, w = g.world, L = w.lumi; L.drawn = g.data.mouths.at(-1) ?? null; L.pose(REST); L.snap(); w.showTable = 1; w.look(SEAT.x, SEAT.y, SEAT.z + 0.16, true); w.look(SEAT.x, SEAT.y, SEAT.z); w.dust(16);
@@ -205,8 +207,11 @@ class Title {
 const flashOf = (): HTMLElement => { const e = h('div.tm-flash'); setTimeout(() => e.remove(), 420); return e; };
 
 // ---------------------------------------------------------------- drawings
-/** What is left on the table from last time: a pair and the odd one. They lie flat, so they are seen from the side. */
-function litter(g: Game): HTMLElement { const u = g.world.art.urls as Record<string, string>, k = Object.keys(u).filter((x) => x !== 'blackout'), one = k[3 % k.length]; const card = (n: string, x: number, y: number, r: number): HTMLElement => h('i', { style: `left:${x}px;top:${y}px;transform:perspective(900px) rotateX(58deg) rotate(${r}deg);background-image:${u[n]}` }); return h('div.tm-litter', null, card(one, 836, 834, -26), card(one, 890, 852, -10), card('blackout', 1016, 842, 19)); }
+/** What is left on the table from last time, half under her elbow: a pair and the odd one. */
+function litter(w: World): void {
+  const lie = (sym: Sym, x: number, y: number, turn: number): void => { const card = w.add({ id: 900 + w.cards.size, sym, bow: false }, 'under'); card.x.snap(x); card.y.snap(y); card.r.snap(turn); card.flip.snap(1); card.z = w.cards.size; };
+  lie('spool', 1262, 906, -0.34); lie('spool', 1300, 899, -0.06); lie('blackout', 1352, 908, 0.24);
+}
 const ripples = (s: number): string => ring(180, 180, 60, 9, CREAM, s + 1, 4.8, 0.4) + ring(180, 180, 104, 6, CREAM, s + 3, 4.2, 1.7) + ring(180, 180, 148, 3.6, CREAM, s + 5, 3.6, 3.1);
 
 /** The cord: a tassel on a line that gives a little. When the line is slack it bows to one side, so it never folds, whatever anybody does to it. */
