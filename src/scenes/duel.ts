@@ -316,6 +316,12 @@ export class Duel {
   }
   /** By candle she takes the Blackout up again: she looks at it, and the table is free for what her finger writes on it. It stands where a single card stands in her hands. */
   takeUp(): void { const { g } = this, w = g.world, v = [...w.cards.values()].find((c) => c.sym === 'blackout'); if (!v) return; const [x, y] = apply(invert(w.view()), v.x.x, v.y.x); v.zone = 'lumi'; v.jump(x, y, v.r.x, v.s.x); v.flip.to = 0; v.to(960, 700, 0, 0.85); g.snd.sfx('card_take', { vol: 0.6 }); }
+  /** She has won and wants another: every card goes back into her hands, and she shuffles for as long as `more` says so. Then she stops in the middle of it, half of them in each hand. */
+  async gather(more: () => boolean): Promise<void> {
+    const { g } = this, w = g.world, back = invert(w.view(1)); w.ritual = 0; w.selected = -1; w.unmark(); w.you.length = 0; w.hers.splice(0, w.hers.length, ...w.cards.keys()); w.lumi.hands = 'cards';
+    for (const v of w.cards.values()) { const at: [number, number] = [v.x.x, v.y.x], [x, y] = v.zone === 'lumi' ? at : apply(back, ...(v.zone === 'pile' ? apply(w.view(1.15), ...at) : at)); v.zone = 'lumi'; v.jump(x, y, v.r.x, v.s.x); v.flip.to = 0; }
+    g.snd.sfx('card_take', { vol: 0.6 }); w.pack(); await g.wait(420); while (more()) { g.snd.sfx('card_shuffle', { vol: 0.4 }); for (const k of [1, 2, 3, 0]) { w.pack(k); await g.wait(115); } await g.wait(260); } w.pack(1);
+  }
   /** Puts the cards away. */
   async tidy(): Promise<void> { const { g } = this, w = g.world; for (const v of w.cards.values()) { v.zone = 'fly'; v.to(960, 1300, 0, 0.6); } g.snd.sfx('card_shuffle', { vol: 0.6 }); await g.wait(260); w.clearCards(); w.lumi.hands = 'arms'; w.lumi.blush = 0; /* with the cards goes what she was ashamed of */ w.ritual = 0; this.yourTurn(false); for (const b of w.bulbs) b.stake = 0; this.hud.show(false); }
 }

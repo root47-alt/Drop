@@ -66,7 +66,7 @@ export async function lastCards(g: Game, d: Duel, lost = false): Promise<boolean
 
   /** Her last card, turned over and pushed across to your side. It stays there, face up, for as long as you two sit there. */
   const slide = async (): Promise<void> => { const id = w.hers.pop(), v = id === undefined ? null : w.cards.get(id); if (!v) return; await g.wait(500); const [x, y] = w.cardPos(v.id); v.zone = 'fly'; v.z = 60; v.jump(x, y, v.r.x, v.s.x); v.flip.to = 1; g.snd.sfx('card_flip'); L.gaze = { x: 0, y: 0.8 }; await g.wait(420); v.to(960, 890, -0.05, 1); g.snd.sfx('card_place'); await g.wait(500); L.gaze = { x: 0, y: 0 }; };
-  const lose = async (): Promise<true> => { const e = await play(g, c.lostLit); if (e) return end(e); await decide(false); return end(moonOr(g)); };
+  const lose = async (): Promise<true> => { await play(g, c.lostLit.slice(0, 1)); /* her hands are quicker than your answer, and they are the first to understand it */ void d.gather(() => !g.finale && !g.run?.flags.switch); const e = await play(g, c.lostLit.slice(1)); if (e) return end(e); await decide(false); return end(moonOr(g)); };
   if (lost) return lose();
   for (;;) {
     d.setRitual(true); sides(); const id = await decide(true), dark = !alight(g).length; await d.takeCard(id, false);
