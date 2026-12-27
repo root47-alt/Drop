@@ -1,9 +1,14 @@
 /** What you look at answers. A lamp for sale shows where it would hang, and which of your lamps would like it. */
+import { SHOP } from '../../content/shop.ts';
 import { h } from '../../engine/dom.ts';
 import { lampKind, type LampId } from '../../rules/lamps.ts';
 import type { Counter } from './counter.ts';
+import type { Place } from './flights.ts';
 import { LampView } from './lampview.ts';
 import { friendsOf, lampsOf } from './matches.ts';
+
+/** The words above the first socket may not lie on the button for the pause. */
+const BESIDE_THE_PAUSE = 330;
 
 export class Hints {
   readonly el = h('div.sp-hints');
@@ -26,20 +31,31 @@ export class Hints {
     this.el.replaceChildren();
     this.counter.table.hud.chalk.clear();
     mine.read(socket < 0 ? null : socket);
-    if (offer?.id) this.showItsPlace(offer.id, offer.hook);
-    if (this.lookedAt?.dataset.trick) this.el.append(pockets.read(this.lookedAt));
+    if (offer?.id) this.showItsFriends(offer.id, offer.hook);
+    if (pockets.things.includes(this.lookedAt!)) this.el.append(pockets.read(this.lookedAt!));
   }
 
-  /** The ghost of the lamp hangs in the first free socket. Chalk leads from it to its friends. */
-  private showItsPlace(id: LampId, [x, y]: readonly [number, number]): void {
-    const { run, mine, pictures, table } = this.counter;
-    const socket = run.sockets.indexOf(null);
-    if (socket < 0 || run.dust < lampKind(id).price) return;
-    const ghost = new LampView(pictures, id);
-    ghost.hang(...mine.hookOf(socket), mine.size);
-    this.el.append(ghost.el);
+  /** Chalk leads from a lamp for sale to those of yours that it works with. */
+  private showItsFriends(id: LampId, [x, y]: Place): void {
+    const { run, mine, table } = this.counter;
+    const free = run.sockets.indexOf(null);
+    const socket = free < 0 ? null : free;
     const friends = friendsOf(id, lampsOf(run), socket);
     mine.highlight(friends);
     for (const friend of friends) table.hud.chalk.draw([x, y + 40], table.strand.at(friend));
+    const canHang = socket !== null && run.dust >= lampKind(id).price;
+    if (canHang) this.showItsPlace(id, socket, friends.length);
+  }
+
+  /** Its ghost hangs in the first free socket, and says in words what the chalk means: chalk fades. */
+  private showItsPlace(id: LampId, socket: number, friends: number): void {
+    const { g, mine, pictures } = this.counter;
+    const [x, y] = mine.hookOf(socket);
+    const ghost = new LampView(pictures, id);
+    ghost.hang(x, y, mine.size);
+    this.el.append(ghost.el);
+    if (!friends) return;
+    const place = { left: `max(${BESIDE_THE_PAUSE}px, ${x}px)`, top: `${y}px` };
+    this.el.append(h('b.sp-works-with', { style: place }, g.tr(SHOP.worksWith, { n: friends })));
   }
 }

@@ -5,12 +5,10 @@ import type { Game } from '../../game.ts';
 import { houseRule, type HouseRuleId } from '../../rules/houserules.ts';
 import type { Run } from '../../rules/model.ts';
 import { svg, tape } from '../../ui/scrawl.ts';
-import { inColours, keepOnPaper } from './paper.ts';
+import { comeUp, inColours, keepOnPaper } from './paper.ts';
 
 /** The two change places in this time. */
 const SWAP_MS = 230;
-/** No paper may hang lower than this, or its last line is out of the picture. */
-const LOWEST = 1070;
 
 export class Notes {
   /** In the order of the rules, wherever they lie now. */
@@ -62,14 +60,8 @@ function oneNote(g: Game, rules: readonly HouseRuleId[], nth: number, take: () =
     rules.length === 1 && h('p.advice', null, g.tr(houseRule(rules[0]).advice)),
   ) as HTMLButtonElement;
   keepOnPaper(el, 33 + nth);
-  el.addEventListener('pick', () => stayInside(el));
+  el.addEventListener('pick', () => comeUp(el));
   return el;
-}
-
-/** A note grows while you look at it. It moves up before it would hang out of the picture. */
-function stayInside(el: HTMLElement): void {
-  const lowerEdge = el.parentElement!.offsetTop + el.offsetTop + el.offsetHeight;
-  el.style.setProperty('--lift', `${Math.min(0, LOWEST - lowerEdge)}px`);
 }
 
 function ruleText(g: Game, id: HouseRuleId): HTMLElement {

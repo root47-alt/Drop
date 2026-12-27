@@ -11,6 +11,10 @@ export const SHOP = {
   noSocket: t('no socket', 'sin enchufe'),
   noPocket: t('no pocket', 'sin bolsillo'),
   isNew: t('new', 'nueva'),
+  /** Behind the sign of one of her parts, while you look at a lamp in its color. */
+  oneMoreLie: t('one more lie', 'una mentira más'),
+  /** Where a lamp would hang: so many of yours do more with it, or it does more with them. */
+  worksWith: t('works with {n} of yours', 'combina con {n} de las tuyas'),
   fuse: t('Spare fuse', 'Fusible de repuesto'),
   fuseText: t(
     'If she stays awake, the night begins again.',
@@ -26,7 +30,7 @@ export const SHOP = {
   trainedWith: t('She trained with:', 'Entrenó con:'),
   sheCanTake: t('She can take', 'Aguanta'),
   /** On her second note with house rules: you may take that one. */
-  instead: t('or rather', 'o mejor'),
+  instead: t('or this one', 'o esta'),
   /** On the paper about one of your own lamps, until you have moved one. */
   order: t(
     'Your lamps light up from left to right. Moving them is free.',

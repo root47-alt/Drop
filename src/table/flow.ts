@@ -54,9 +54,10 @@ export function resumeRun(run: Run): Scene {
   return async (g) => {
     const table = await openTable(g, structuredClone(run));
     if (hasJustBegun(run) && isVisitDue(table, run.night)) await playVisit(table, run.night);
-    if (isOver(run)) table.showOnlyHer();
-    else table.restore();
-    void lift(g, FADE_MS);
+    if (table.isPlaying) table.restore();
+    else table.showOnlyHer();
+    const isAtWatts = run.phase === 'shop'; // he turns on his own light
+    if (!isAtWatts) void lift(g, FADE_MS);
     await playUntilTheEnd(table);
   };
 }

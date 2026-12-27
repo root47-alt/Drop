@@ -5,6 +5,7 @@ import { h } from '../../engine/dom.ts';
 import { outQuad } from '../../engine/ease.ts';
 import type { Game } from '../../game.ts';
 import type { Choice, Run } from '../../rules/model.ts';
+import { lift } from '../../scenes/play.ts';
 import { snug } from '../../ui/loud.ts';
 import { Nav } from '../../ui/nav.ts';
 import { btn } from '../../ui/parts.ts';
@@ -100,6 +101,7 @@ export class Counter {
     );
     hud.el.append(this.el);
     hud.el.classList.add('shop');
+    hud.el.classList.remove('gone'); // whoever stays up, or goes on with a saved run, comes from an empty table
     this.nav = this.navigate();
     this.walkBack = walkOver(g.world, room);
     g.ticks.add(this.tick);
@@ -124,7 +126,7 @@ export class Counter {
     const places: Places = {
       onYourString: this.mine.sockets,
       onTheCable: this.offers.all.map(({ el }) => el),
-      inYourPockets: () => this.pockets.tricks,
+      inYourPockets: () => this.pockets.things,
       papers: () => [this.newspaper.el, this.tomorrow.notes.other],
       onTheCounter: [trick.el, sticker.el, fuse.el, others.el, this.wayOut],
     };
@@ -150,6 +152,8 @@ export class Counter {
     this.pockets.purse.show(run.dust);
     this.refresh();
     this.watt.welcomes();
+    // Whoever goes on with a saved run here comes out of the dark, not from the table.
+    void lift(g, WALK_MS);
     await g.dir.tween(WALK_MS, (k) => (this.room.there = k), outQuad);
   }
 

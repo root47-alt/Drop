@@ -10,8 +10,10 @@
   background-size: 100% 100%;
   rotate: -2deg;
 }
+/* With two notes above it only the masthead can be seen. While you look at it, it comes up. */
 .sp-news.sel {
-  translate: 0 -26px;
+  translate: 0 min(-26px, var(--lift));
+  z-index: 2;
 }
 .sp-masthead {
   display: block;
