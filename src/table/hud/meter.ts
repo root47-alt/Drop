@@ -9,6 +9,7 @@ import type { Grip } from '../../scenes/world.ts';
 import { TABLE } from '../../content/table.ts';
 import { amount } from '../numbers.ts';
 import { MARKS } from './headgauge.ts';
+import { middleOf } from './middleof.ts';
 import { markPicture } from '../slipmarks.ts';
 import { trickUrl } from '../trickart.ts';
 
@@ -20,6 +21,7 @@ export class ChargeMeter {
   readonly lever: HTMLButtonElement;
   private readonly volts = h('b.volts');
   private readonly amps = h('b.amps');
+  private readonly charge: HTMLElement;
   private readonly watts = h('b.watts');
   private readonly nextLie = h('b');
   private readonly row = h('div.tb-row', null, markPicture('lie', 34), this.nextLie, 'A');
@@ -38,18 +40,12 @@ export class ChargeMeter {
       h('i'),
       h('span', null, g.tr(TABLE.switch)),
     ) as HTMLButtonElement;
+    const unit = (sign: string): HTMLElement => h('u', null, sign);
+    this.charge = h('div.tb-charge', null, this.volts, unit('V'), h('s', null, 'x'), this.amps, unit('A'));
     this.el = h(
       'div.tb-meter',
       null,
-      h(
-        'div.tb-charge',
-        null,
-        this.volts,
-        h('u', null, 'V'),
-        h('s', null, 'x'),
-        this.amps,
-        h('u', null, 'A'),
-      ),
+      this.charge,
       this.row,
       this.waiting,
       h('div.tb-watts', null, '= ', this.watts, ' W'),
@@ -176,16 +172,15 @@ export class ChargeMeter {
 
   /** Where volts and amps land, on the stage. */
   get voltsAt(): [number, number] {
-    return this.middleOf(this.volts);
+    return middleOf(this.g, this.volts);
   }
 
   get ampsAt(): [number, number] {
-    return this.middleOf(this.amps);
+    return middleOf(this.g, this.amps);
   }
 
-  private middleOf(el: HTMLElement): [number, number] {
-    const box = el.getBoundingClientRect();
-    const { x, y } = this.g.stage.map(box.left + box.width / 2, box.top + box.height / 2);
-    return [x, y];
+  /** Between the two numbers. */
+  get middle(): [number, number] {
+    return middleOf(this.g, this.charge);
   }
 }

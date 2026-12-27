@@ -59,11 +59,13 @@ export class Hud {
   /**
    * The line on the edge of the table: what is going on, or what to do.
    * `edge` = between her hands and your cards, `low` = below her sleeves, when something bigger stands in the middle.
+   * `more` is a second, quieter line.
    */
-  say(text: string | null, place: 'edge' | 'low' = 'edge'): void {
+  say(text: string | null, place: 'edge' | 'low' = 'edge', more = ''): void {
     this.sign.classList.toggle('off', !text);
     this.sign.classList.toggle('low', place === 'low');
-    this.sign.textContent = text ?? '';
+    this.sign.replaceChildren(text ?? '');
+    if (more) this.sign.append(h('small', null, more));
   }
 
   /** For whoever has not read the line. */

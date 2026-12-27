@@ -1,8 +1,10 @@
 /** Little numbers and words that jump up somewhere and fly to where they count. */
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
+import { wayAround, type Place } from '../ways.ts';
 
-type Place = readonly [x: number, y: number];
+/** Below her sleeves: there is no face and no hand that letters could hide. */
+const VERDICT_AT: Place = [960, 1004];
 
 export class Floats {
   constructor(
@@ -25,16 +27,21 @@ export class Floats {
     ).onfinish = () => el.remove();
   }
 
-  /** Flies from one place to another. Resolves when it lands. */
+  /** How something has ended, in the words of the game. */
+  verdict(text: string): void {
+    this.pop(text, VERDICT_AT, 'verdict', 1100);
+  }
+
+  /** Flies from one place to another, and never over her face. Resolves when it lands. */
   async fly(text: string, from: Place, to: Place, look = '', ms = 420): Promise<void> {
     const el = this.make(text, look);
+    const middle = wayAround(from, to);
     const at = ([x, y]: Place): string => `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-    const top: Place = [(from[0] + to[0]) / 2, Math.min(from[1], to[1]) - 70];
     el.animate(
       [
         { transform: `${at(from)} scale(.5)`, opacity: 0 },
         { transform: `${at(from)} scale(1.3)`, opacity: 1, offset: 0.22 },
-        { transform: `${at(top)} scale(1.1)`, opacity: 1, offset: 0.62 },
+        { transform: `${at(middle)} scale(1.1)`, opacity: 1, offset: 0.62 },
         { transform: `${at(to)} scale(.7)`, opacity: 1 },
       ],
       { duration: this.time(ms), fill: 'forwards', easing: 'ease-in-out' },
@@ -65,13 +72,13 @@ export class Floats {
   /** A picture is carried from one place to another, for example a lamp out of its socket. */
   async carry(url: string, from: Place, to: Place, size: number, ms = 460): Promise<void> {
     const el = h('div.tb-carried', { style: { backgroundImage: `url(${url})` } });
+    const middle = wayAround(from, to);
     this.layer.append(el);
     const at = ([x, y]: Place): string => `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-    const top: Place = [(from[0] + to[0]) / 2, Math.min(from[1], to[1]) - 60];
     el.animate(
       [
         { transform: `${at(from)} scale(.6)` },
-        { transform: `${at(top)} scale(${size}) rotate(-14deg)`, offset: 0.55 },
+        { transform: `${at(middle)} scale(${size}) rotate(-14deg)`, offset: 0.55 },
         { transform: `${at(to)} scale(${size}) rotate(4deg)` },
       ],
       { duration: this.time(ms), fill: 'forwards', easing: 'ease-in-out' },

@@ -13,6 +13,8 @@ import type { TagPictures, Verdict } from './tags.ts';
 const WORDS: readonly Word[] = ['mine', 'yours'];
 const WIDTH = 380;
 const HEIGHT = 250;
+/** Before you answer her, you have to have seen that she asks. */
+const TIME_TO_SEE_MS = 700;
 /** The middle of each bubble on the stage. */
 const PLACES: Record<Word, readonly [number, number]> = { mine: [604, 662], yours: [1316, 662] };
 /** Corners of the bubble. Its tail points down at you, because it is you who speaks. */
@@ -32,7 +34,11 @@ const OUTLINE: P2[] = [
 export class WordBubbles {
   readonly el = h('div.tb-words.off');
   /** Since when you see them, on the clock of `performance.now()`. */
-  openedAt = 0;
+  private openedAt = 0;
+  /** She asks again in this round, and fewer parts of her give themselves away than before. */
+  hasLearned = false;
+  /** So many of them pointed when she asked for the last time. */
+  private pointing = 0;
   private readonly bubbles: Record<Word, HTMLButtonElement>;
   private onWord: (word: Word) => void = () => {};
 
@@ -63,19 +69,45 @@ export class WordBubbles {
     return WORDS.map((word) => this.bubbles[word]);
   }
 
+  /** So many milliseconds are left until you have seen what she asks. */
+  get untilSeen(): number {
+    return Math.max(0, this.openedAt + TIME_TO_SEE_MS - performance.now());
+  }
+
+  get isOpen(): boolean {
+    return !this.el.classList.contains('off');
+  }
+
   /** The bubbles pop up, without tags. */
   open(): void {
     this.openedAt = performance.now();
     this.el.classList.remove('off');
-    for (const word of WORDS) {
-      this.bubbles[word].classList.remove('said', 'unsaid');
-      this.tagsOf(word).replaceChildren();
-    }
+    for (const word of WORDS) this.bubbles[word].classList.remove('said', 'unsaid');
+    this.clearTags();
     this.allow(null);
   }
 
   close(): void {
     this.el.classList.add('off');
+  }
+
+  /** She asks for the `nth` time in this round, and so many parts of her point at a word. */
+  count(pointing: number, nth: number): void {
+    this.hasLearned = nth > 1 && pointing < this.pointing;
+    this.pointing = pointing;
+  }
+
+  /** She thinks again: nobody points at a word any more. */
+  clearTags(): void {
+    for (const word of WORDS) this.tagsOf(word).replaceChildren();
+  }
+
+  /** Neither of them has been chosen yet: both lean towards you. */
+  nod(): void {
+    for (const button of this.buttons) {
+      const leaning = { translate: '0 14px' };
+      button.animate([leaning, { translate: '0 0' }], { duration: 240, easing: 'ease-out' });
+    }
   }
 
   /** From now on a word can be said, or with null no more. */
@@ -99,6 +131,11 @@ export class WordBubbles {
   say(said: Word | null, claims: readonly WordClaim[]): void {
     this.allow(null);
     for (const word of WORDS) this.bubbles[word].classList.add(word === said ? 'said' : 'unsaid');
+    this.judge(claims);
+  }
+
+  /** These tags show whether they lie. */
+  judge(claims: readonly WordClaim[]): void {
     for (const { part, word, lie } of claims) {
       const verdict: Verdict = lie ? 'lie' : 'truth';
       const judged = this.tagPicture(part, this.tags.judgedPicture(part, verdict));

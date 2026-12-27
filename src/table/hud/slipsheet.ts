@@ -2,9 +2,11 @@
 import { iconUrl } from '../../art/icons.ts';
 import { h, clear } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
-import { PARTS, type Part, type Round, type Slips } from '../../rules/model.ts';
+import { PARTS, type Magic, type Part, type Round, type Slips } from '../../rules/model.ts';
 import { TABLE } from '../../content/table.ts';
-import { note } from '../../ui/parts.ts';
+import { loop, note, paint } from '../../ui/parts.ts';
+import { PINK } from '../../ui/scrawl.ts';
+import { PriceTag } from '../shop/paper.ts';
 import { markPicture } from '../slipmarks.ts';
 import { mustBeTrue, mustLie } from '../tags.ts';
 
@@ -12,9 +14,18 @@ import { mustBeTrue, mustLie } from '../tags.ts';
 const LARGEST_MARK = 46;
 const ROOM_FOR_MARKS = 238;
 
+/** Rows that can be pressed. With a price, a tag hangs on their edge. */
+export interface RowOffer {
+  onLook: (part: Part) => void;
+  onLeave: () => void;
+  onPress: (part: Part) => void;
+  price?: { dust: number; isTooDear: boolean };
+}
+
 export class SlipSheet {
   readonly el: HTMLElement;
   private readonly rows: Record<Part, HTMLElement>;
+  private offered: HTMLElement[] = [];
 
   constructor(private readonly g: Game) {
     this.rows = Object.fromEntries(PARTS.map((part) => [part, this.row(part)])) as Record<Part, HTMLElement>;
@@ -58,9 +69,51 @@ export class SlipSheet {
     for (const part of PARTS) this.rows[part].classList.toggle('hot', parts.includes(part));
   }
 
-  /** A lie or a truth has been used: the first one of its kind falls off the page. */
-  spend(claims: readonly { part: Part; lie: boolean }[]): void {
-    for (const { part, lie } of claims) {
+  /** These rows can be pressed now. Returns their buttons, from top to bottom. */
+  offer(parts: readonly Part[], offer: RowOffer): HTMLElement[] {
+    this.withdraw();
+    this.offered = PARTS.filter((part) => parts.includes(part)).map((part) => this.offerRow(part, offer));
+    return this.offered;
+  }
+
+  private offerRow(part: Part, { onLook, onLeave, onPress, price }: RowOffer): HTMLElement {
+    const button = h('button.tb-ask', { 'data-perch': 'none', onclick: () => onPress(part) });
+    button.addEventListener('pick', () => onLook(part));
+    button.addEventListener('leave', onLeave);
+    if (price) {
+      const tag = new PriceTag(this.g, PARTS.indexOf(part) + 1);
+      tag.show(price.dust, price.dust);
+      button.classList.toggle('too-dear', price.isTooDear);
+      button.append(tag.el);
+    }
+    this.rows[part].append(button);
+    const ring = h('i.ring');
+    button.append(ring);
+    requestAnimationFrame(() =>
+      paint(ring, (width, height) => loop(width, height, PARTS.indexOf(part), PINK)),
+    );
+    return button;
+  }
+
+  /** This part wants more dust than you have. */
+  shake(part: Part): void {
+    const tag = this.rows[part].querySelector('.sp-tag');
+    tag?.animate([{ rotate: '-12deg' }, { rotate: '10deg' }, { rotate: '0deg' }], 220);
+  }
+
+  /** From now on the notebook is only something to read again. */
+  withdraw(): void {
+    for (const button of this.offered) button.remove();
+    this.offered = [];
+  }
+
+  /**
+   * A lie or a truth has been used: the first one of its kind falls off the page.
+   * After a present she uses up nothing, and neither does the part that has got sugar.
+   */
+  spend(claims: readonly { part: Part; lie: boolean }[], { honest, sweet }: Magic): void {
+    const used = honest ? [] : claims.filter(({ part }) => part !== sweet);
+    for (const { part, lie } of used) {
       const mark = this.rows[part].querySelector<HTMLElement>(`${lie ? '.lie' : '.truth'}:not(.spent)`);
       if (!mark) continue;
       mark.classList.add('spent');
