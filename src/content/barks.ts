@@ -16,6 +16,7 @@ import * as goodnight from './barks/goodnight.ts';
 import * as kisses from './barks/kisses.ts';
 import { firstFlare } from './barks/lamps.ts';
 import * as light from './barks/light.ts';
+import * as many from './barks/many.ts';
 import * as taking from './barks/taking.ts';
 import * as talking from './barks/talking.ts';
 import { tricks } from './barks/tricks.ts';
@@ -30,6 +31,7 @@ export const BARKS = {
   ...dealing,
   ...taking,
   ...caught,
+  ...many,
   ...blackout,
   ...talking,
   ...light,

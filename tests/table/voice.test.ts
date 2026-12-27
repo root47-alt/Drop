@@ -1,0 +1,190 @@
+/** What she talks about at the card table, how often, and where her words stand. The rules play for real. */
+import { describe, expect, it } from 'vitest';
+import { randomFrom, rollBelow } from '../../src/rules/random.ts';
+import { choices } from '../../src/rules/run.ts';
+import type { LampId } from '../../src/rules/lamps.ts';
+import type { Part, Run } from '../../src/rules/model.ts';
+import { playInSteps, startInSteps, type Step } from '../../src/table/steps.ts';
+import { Choosing, type Planned } from '../../src/table/voice/choosing.ts';
+import { momentsIn, type Moment } from '../../src/table/voice/moments.ts';
+import { roomFor } from '../../src/table/voice/room.ts';
+import { layCards, letPoint, tableWith, type CardName } from '../rules/table.ts';
+
+const FAN: readonly CardName[] = ['key', 'cat', 'bell', 'blackout'];
+
+/** Her third night, with these claims about the key, the cat, the bell and the Blackout. */
+function table(...claims: [Part, number][]): Run {
+  const run = tableWith([]);
+  layCards(run, ...FAN);
+  letPoint(run, ...claims);
+  return run;
+}
+
+const takeCard = (run: Run, name: CardName): Step[] =>
+  playInSteps(run, { do: 'take', card: FAN.indexOf(name) });
+const momentsOf = (steps: readonly Step[]): Moment[] => momentsIn(steps, false).flat();
+const weightOf = (topic: string, steps: readonly Step[]): string | undefined =>
+  momentsOf(steps).find((moment) => moment.topic === topic)?.weight;
+
+/** Somebody who does anything that is allowed, until the run is over. */
+function* wildRun(seed: number): Generator<Step[]> {
+  const { run, steps } = startInSteps(seed);
+  yield steps;
+  const dice = randomFrom(seed + 1000);
+  while (choices(run).length > 0 && run.phase !== 'won') {
+    const possible = choices(run);
+    yield playInSteps(run, possible[rollBelow(dice, possible.length)]);
+  }
+}
+
+describe('what is worth talking about', () => {
+  it('a part of her that was caught', () => {
+    expect(weightOf('wings', takeCard(table(['wings', 0]), 'key'))).toBe('sometimes');
+  });
+
+  it('two parts at once, and the last of all four', () => {
+    expect(weightOf('twoAtOnce', takeCard(table(['mouth', 0], ['eyes', 0]), 'key'))).toBe('often');
+    const run = table(['wings', 0]);
+    run.table.caught = ['mouth', 'eyes', 'antennae'];
+    expect(weightOf('allFour', takeCard(run, 'key'))).toBe('always');
+  });
+
+  it('the third lie in a row, and always the fifth', () => {
+    const afterRowOf = (caught: number): Step[] => {
+      const run = table(['mouth', 0]);
+      run.inARow = caught;
+      return takeCard(run, 'key');
+    };
+    expect(weightOf('inARow', afterRowOf(1))).toBeUndefined();
+    expect(weightOf('inARow', afterRowOf(2))).toBe('often');
+    expect(weightOf('inARow', afterRowOf(4))).toBe('always');
+  });
+
+  it('a lie that got away, if it ends a row', () => {
+    const run = table(['mouth', 1]);
+    run.inARow = 2;
+    expect(weightOf('gotAway', takeCard(run, 'key'))).toBe('often');
+    expect(weightOf('gotAway', takeCard(table(['mouth', 1]), 'key'))).toBeUndefined();
+  });
+
+  it('light that you lose, by how much it was', () => {
+    const losing = (volts: number): Step[] => {
+      const run = table(['eyes', 3]);
+      run.table.words = 0;
+      run.table.meter = { volts, amps: 10 };
+      return takeCard(run, 'blackout');
+    };
+    expect(weightOf('lostSmall', losing(5))).toBe('always');
+    expect(weightOf('lostSome', losing(20))).toBe('always');
+    expect(weightOf('lostMuch', losing(2_000))).toBe('always');
+    expect(weightOf('lostEverything', losing(20_000))).toBe('always');
+  });
+
+  it('a night that she survives, with a lamp for her or without one', () => {
+    const lastRound = (lamps: LampId[]): Step[] => {
+      const run = tableWith(lamps);
+      layCards(run, ...FAN);
+      letPoint(run, ['eyes', 3]);
+      run.round = run.rounds - 1;
+      run.table.words = 0;
+      return takeCard(run, 'blackout');
+    };
+    expect(weightOf('stillSober', lastRound(['warm']))).toBe('always');
+    expect(weightOf('nothingToTake', lastRound([]))).toBe('always');
+  });
+
+  it('the UFO that takes the Blackout away', () => {
+    const run = tableWith(['ufo']);
+    run.sockets[0]!.grown = 1;
+    layCards(run, ...FAN);
+    letPoint(run, ['eyes', 3]);
+    expect(weightOf('flare.ufo', takeCard(run, 'blackout'))).toBe('always');
+  });
+
+  it('a card only after it lies open, or she would give it away', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      for (const steps of wildRun(seed)) {
+        const opened = steps.findIndex(({ event }) => event.type === 'reveal');
+        for (const { at } of momentsOf(steps)) expect(at).toBeGreaterThan(opened);
+      }
+    }
+  });
+});
+
+describe('whether she says something', () => {
+  /** What she plans for every choice of a run. `random` is her mood, and `bags` are her memory. */
+  const linesOf = (seed: number, bags: Record<string, number[]> = {}): (Planned | null)[] => {
+    const dice = randomFrom(seed);
+    const choosing = new Choosing(bags, () => rollBelow(dice, 10_000) / 10_000);
+    return [...wildRun(seed)].map((steps) => choosing.next(steps, false, false));
+  };
+  const said = (planned: readonly (Planned | null)[]) => planned.flatMap((one) => (one ? [one.bark] : []));
+
+  it('never says the same line twice in a run', () => {
+    for (let seed = 1; seed <= 80; seed++) {
+      const barks = said(linesOf(seed));
+      expect(new Set(barks).size).toBe(barks.length);
+    }
+  });
+
+  it('remembers from run to run what she has said', () => {
+    const bags = {};
+    const barks = Array.from({ length: 12 }, (_, seed) => said(linesOf(seed + 1, bags))).flat();
+    const forgetful = Array.from({ length: 12 }, (_, seed) => said(linesOf(seed + 1))).flat();
+    expect(new Set(barks).size / barks.length).toBeGreaterThan(new Set(forgetful).size / forgetful.length);
+  });
+
+  it('is silent more often than not, but never for a big moment', () => {
+    let spoken = 0;
+    let all = 0;
+    for (let seed = 1; seed <= 60; seed++) {
+      const planned = linesOf(seed);
+      [...wildRun(seed)].forEach((steps, i) => {
+        all++;
+        if (planned[i]) spoken++;
+        else expect(momentsOf(steps).some(({ weight }) => weight === 'always')).toBe(false);
+      });
+    }
+    expect(spoken / all).toBeGreaterThan(0.25);
+    expect(spoken / all).toBeLessThan(0.55);
+  });
+
+  it('is out of breath after a line, unless it is something big', () => {
+    const quiet = new Choosing({}, () => 0);
+    expect(quiet.next(takeCard(table(['wings', 0]), 'key'), false, true)).toBeNull();
+    const run = table(['wings', 0]);
+    run.table.caught = ['mouth', 'eyes', 'antennae'];
+    expect(quiet.next(takeCard(run, 'key'), false, true)).not.toBeNull();
+  });
+});
+
+describe('where her words stand', () => {
+  const nothing = { cards: [], fan: 7, words: [] };
+
+  it('she speaks on the right and writes on the left', () => {
+    expect(roomFor('say', nothing)).toEqual({ side: 'right', isTight: false });
+    expect(roomFor('write', nothing)).toEqual({ side: 'left', isTight: false });
+  });
+
+  it('but not over a wing that is pointing there', () => {
+    const pointing = { ...nothing, cards: [{ part: 'wings' as const, card: 6 }] };
+    expect(roomFor('say', pointing).side).toBe('left');
+  });
+
+  it('and not over the hand that she waves with', () => {
+    expect(roomFor('say', { ...nothing, hands: 'wave' }).side).toBe('left');
+    expect(roomFor('say', { ...nothing, hands: 'hold' }).side).toBe('right');
+    expect(roomFor('write', { ...nothing, hands: 'hold' }).side).toBe('right');
+  });
+
+  it('and never in front of the tags on the two words', () => {
+    expect(roomFor('say', { ...nothing, words: ['yours', 'yours'] })).toEqual({
+      side: 'left',
+      isTight: false,
+    });
+    expect(roomFor('say', { ...nothing, words: ['mine', 'yours'] })).toEqual({
+      side: 'right',
+      isTight: true,
+    });
+  });
+});

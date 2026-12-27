@@ -7,6 +7,9 @@ import { TABLE } from '../../content/table.ts';
 import { note } from '../../ui/parts.ts';
 import { mustLie } from '../tags.ts';
 
+/** More marks than this need to be smaller, or they would lie on top of each other. */
+const MOST_BIG_MARKS = 8;
+
 export class SlipSheet {
   readonly el: HTMLElement;
   private readonly rows: Record<Part, HTMLElement>;
@@ -32,12 +35,15 @@ export class SlipSheet {
   }
 
   private write(part: Part, { lies, truths }: Slips): void {
-    const marks = this.rows[part].querySelector('.marks') as HTMLElement;
+    const row = this.rows[part];
+    const marks = row.querySelector('.marks') as HTMLElement;
     clear(marks);
     for (let i = 0; i < lies; i++) marks.append(h('b.lie', null, '✗'));
     for (let i = 0; i < truths; i++) marks.append(h('b.truth', null, '✓'));
-    this.rows[part].classList.toggle('silent', lies + truths === 0);
-    this.rows[part].classList.toggle('must-lie', mustLie({ lies, truths }));
+    row.style.setProperty('--marks', `${lies + truths}`);
+    row.classList.toggle('crowded', lies + truths > MOST_BIG_MARKS);
+    row.classList.toggle('silent', lies + truths === 0);
+    row.classList.toggle('must-lie', mustLie({ lies, truths }));
   }
 
   /** These parts are pointing at what you look at. */

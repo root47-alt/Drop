@@ -6,6 +6,7 @@ import { CirclingLights } from './circling.ts';
 import { Fan } from './fan.ts';
 import { Hud } from './hud/hud.ts';
 import { loadLamps } from './lampart.ts';
+import { Lessons } from './lessons.ts';
 import { Mood } from './mood.ts';
 import { Pace } from './pace.ts';
 import { Partners } from './partners.ts';
@@ -30,6 +31,7 @@ export class CardTable {
   readonly mood: Mood;
   readonly sounds: TableSounds;
   readonly voice: Voice;
+  readonly lessons: Lessons;
   readonly words: WordBubbles;
   readonly signs: Signs;
   readonly pace = new Pace();
@@ -56,6 +58,7 @@ export class CardTable {
     this.mood = new Mood(g);
     this.signs = new Signs(this);
     this.voice = new Voice(this);
+    this.lessons = new Lessons(this);
   }
 
   static async open(g: Game, run: Run): Promise<CardTable> {
@@ -119,7 +122,9 @@ export class CardTable {
   async playNight(): Promise<void> {
     while (this.isPlaying) {
       this.g.dir.hold();
+      void this.lessons.open();
       const choice = await this.choose(this);
+      this.lessons.close();
       await this.perform(choice);
     }
   }
@@ -133,11 +138,12 @@ export class CardTable {
   }
 
   async showSteps(steps: readonly Step[]): Promise<void> {
-    const { g, voice } = this;
+    const { g, voice, lessons } = this;
     const hurry = g.listen({
       down: () => void g.dir.rush(),
       key: (key) => key === 'ok' && void g.dir.rush(),
     });
+    lessons.prepare(steps);
     voice.prepare(steps);
     for (const [index, step] of steps.entries()) {
       await voice.before(index);

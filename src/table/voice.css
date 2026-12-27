@@ -21,6 +21,11 @@
 .tb-write .c {
   display: inline-block;
 }
+/* The last light is out and the table is gone (table.css). Her eyes stay, and what she says. */
+.tb.gone > .tb-say,
+.tb.gone > .tb-write {
+  opacity: 1;
+}
 /* Whoever looks at a lamp wants to read about the lamp. */
 .tb:has(.tb-tip) .tb-say,
 .tb:has(.tb-tip) .tb-write {

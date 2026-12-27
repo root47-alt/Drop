@@ -16,7 +16,7 @@ import {
   CONTENT,
 } from './faces.ts';
 
-/** The first time in a run that a lamp does something. Plain bulbs do not get a line, and some lamps never flare. */
+/** The first time in a run that a lamp does something. Plain bulbs do not get a line, and some lamps never do a thing. */
 export const firstFlare: Partial<Record<LampId, Bark>> = {
   eye: {
     say: t("That one's LOOKING at me. Make it stop.", 'Esa me está MIRANDO. Dile que pare.'),
@@ -151,7 +151,7 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     pose: STRICT,
   },
   twin: {
-    say: t("Two of them. I'm not even DIZZY yet.", 'Son dos. Y yo ni estoy MAREADA.'),
+    say: t('Two of them? Or is that just ME?', '¿Son dos? ¿O soy YO?'),
     pose: BLANK,
   },
   prism: {
@@ -170,4 +170,71 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     say: t("Paper AND fire? Who's in charge of this?", '¿Papel Y fuego? ¿Quién está a cargo?'),
     pose: STRICT,
   },
+  spot: {
+    say: t('Finally! Somebody lit my good SIDE.~', '¡Por fin! Alguien me iluminó el lado BUENO.~'),
+    pose: BEAMING,
+  },
+  dice: { say: t("It's just guessing. Like YOU.~", 'Nada más adivina. Como TÚ.~'), pose: SMUG },
+  arrow: {
+    say: t("It's pointing at me. That's MY job.", 'Me está señalando. Ese es MI trabajo.'),
+    pose: HURT,
+  },
+  dollhouse: {
+    say: t('Who lives in there? Do they need a MOMMY?', '¿Quién vive ahí? ¿No necesitan una MAMI?'),
+    pose: AMAZED,
+  },
+  cat: {
+    say: t('The cat knows everything. Do not ask the CAT.', 'El gato lo sabe todo. No le preguntes al GATO.'),
+    pose: SHY,
+  },
+  cuckoo: { say: t('Cuckoo? Who are you calling CUCKOO?', '¿Cucú? ¿A quién le dices CUCÚ?'), pose: STRICT },
+  ring: {
+    say: t('I tell the truth ONCE, and somebody films it.', 'Digo la verdad UNA vez, y alguien la graba.'),
+    pose: SHY,
+  },
+  pumpkin: {
+    say: t('I make that face too. At BREAKFAST.', 'Yo también pongo esa cara. En el DESAYUNO.'),
+    pose: BLANK,
+  },
+  microphone: {
+    say: t('Is this thing on? Mommy will now SING.~', '¿Esto está prendido? Mami va a CANTAR.~'),
+    pose: BEAMING,
+  },
+  sparkler: {
+    say: t('Whose birthday is it? ...Is it MINE?', '¿De quién es el cumpleaños? ...¿MÍO?'),
+    pose: AMAZED,
+  },
+  emergency: {
+    say: t(
+      "Don't panic, sweetie. Mommy packed SNACKS.~",
+      'Que no cunda el pánico, mi cielo. Mami trae GALLETAS.~',
+    ),
+    pose: BEAMING,
+  },
+  bicycle: { say: t("Where's the rest of the BICYCLE?", '¿Y el resto de la BICICLETA?'), pose: BLANK },
+  bus: { say: t("Is that the number nine? You're LATE.", '¿Ese es el nueve? Vienes TARDE.'), pose: STRICT },
+  stars: {
+    say: t("Those aren't real stars. Don't tell THEM.", 'No son estrellas de verdad. No les DIGAS.'),
+    pose: SHY,
+  },
+  tophat: {
+    say: t("There's a rabbit in there. Has it EATEN?", 'Ahí adentro hay un conejo. ¿Ya COMIÓ?'),
+    pose: STARTLED,
+  },
+  cone: { say: t('Is your ceiling under CONSTRUCTION?', '¿Tu techo está en CONSTRUCCIÓN?'), pose: BLANK },
+  genie: { say: t('You made a wish? Was it ME?~', '¿Pediste un deseo? ¿Era YO?~'), pose: SMUG },
+  chandelier: {
+    say: t('A chandelier? On the SIXTH floor?', '¿Un candelabro? ¿En un SEXTO piso?'),
+    pose: AMAZED,
+  },
+  transformer: {
+    say: t("It says don't touch. I touched it TWICE.", 'Dice que no se toca. Lo toqué DOS veces.'),
+    pose: SMUG,
+  },
+  ufo: {
+    say: t('It came all the way from space to give me THIS?', '¿Vino desde el espacio a darme ESTO?'),
+    pose: HURT,
+  },
+  mirror: { say: t("Who's SHE? ...Oh. Hello, me.~", '¿Y ESA quién es? ...Ah. Hola, yo.~'), pose: STARTLED },
+  keyhole: { say: t('No peeking! ...Fine. A LITTLE.', '¡No se espía! ...Bueno. Un POQUITO.'), pose: SMUG },
 };

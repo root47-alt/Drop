@@ -1,0 +1,62 @@
+/** Nothing at the card table may be without words. Whether they are good words is checked by tools/lint_text.ts. */
+import { describe, expect, it } from 'vitest';
+import { BARKS, type Barks } from '../../src/content/barks.ts';
+import { MUMBLES, SUBJECTS } from '../../src/content/mumbles.ts';
+import { ENDLESS } from '../../src/content/nights.ts';
+import { WEEK } from '../../src/content/nights/week.ts';
+import { SHE_JUST_WON, SHE_WAKES_UP, SHE_WON, WON_WITH_TARIFF } from '../../src/content/results.ts';
+import { LAMP_IDS, PLAIN_LAMPS, type LampId } from '../../src/rules/lamps.ts';
+import { NIGHTS } from '../../src/rules/night.ts';
+import { TRICK_IDS } from '../../src/rules/tricks.ts';
+
+/** She has nothing to say about these: they burn all the time, and there is no moment to talk about them. */
+const NOTHING_TO_SAY: readonly LampId[] = [
+  ...PLAIN_LAMPS,
+  'fuse',
+  'kisses',
+  'heart',
+  'plasma',
+  'bag',
+  'rainbow',
+];
+
+const linesIn = (barks: Barks): number => Object.values(barks).flat().length;
+
+describe('her words', () => {
+  it('for every lamp, the first time it does something', () => {
+    const silent = LAMP_IDS.filter((id) => !BARKS.firstFlare[id]);
+    expect(silent.sort()).toEqual([...NOTHING_TO_SAY].sort());
+  });
+
+  it('two at least for every trick, so that the second one is a surprise', () => {
+    for (const id of TRICK_IDS) expect(linesIn(BARKS.tricks[id])).toBeGreaterThan(1);
+  });
+
+  it('at least three for every other moment, and more for the everyday ones', () => {
+    const { tricks: _tricks, firstFlare: _firstFlare, ...moments } = BARKS;
+    for (const barks of Object.values<Barks>(moments)) expect(linesIn(barks)).toBeGreaterThan(2);
+    expect(linesIn(BARKS.deal)).toBeGreaterThan(20);
+  });
+
+  it('for the end of a run, whoever has won', () => {
+    expect([SHE_WON, SHE_JUST_WON, SHE_WAKES_UP].flat().length).toBeGreaterThan(15);
+    expect(WON_WITH_TARIFF).toHaveLength(8);
+  });
+});
+
+describe('her nights and her sleep', () => {
+  it('has five versions of every night', () => {
+    expect(WEEK).toHaveLength(NIGHTS);
+    for (const versions of [...WEEK, ENDLESS]) expect(versions).toHaveLength(5);
+  });
+
+  it('never uses the name of a mumble twice, because the notebook collects them', () => {
+    const ids = MUMBLES.map(({ id }) => id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(ids.length).toBeGreaterThanOrEqual(60);
+  });
+
+  it('talks about every subject', () => {
+    expect(new Set(MUMBLES.map(({ subject }) => subject)).size).toBe(Object.keys(SUBJECTS).length);
+  });
+});

@@ -28,7 +28,7 @@ export const DEEDS = {
     goal: 2,
   },
   mouth: {
-    text: t('Catch her mouth five times in one run.', 'Descubre a su boca cinco veces en una partida.'),
+    text: t('Catch her mouth five times in one run.', 'Pesca a su boca cinco veces en una partida.'),
     count: ({ stats }) => stats.caught.mouth,
     goal: 5,
   },
@@ -53,7 +53,7 @@ export const DEEDS = {
     goal: 1,
   },
   confession: {
-    text: t('Catch all four parts of her in one round.', 'Descubre las cuatro partes de ella en una ronda.'),
+    text: t('Catch all four parts of her in one round.', 'Pesca a las cuatro partes de ella en una ronda.'),
     count: ({ stats }) => stats.fullConfessions,
     goal: 1,
   },
@@ -162,7 +162,7 @@ export const DEEDS = {
     goal: 4,
   },
   blind: {
-    text: t('Win a night without catching a lie.', 'Gana una noche sin descubrir ninguna mentira.'),
+    text: t('Win a night without catching a lie.', 'Gana una noche sin pescar ninguna mentira.'),
     count: ({ stats }) => stats.blindNights,
     goal: 1,
   },
@@ -187,7 +187,7 @@ export const DEEDS = {
 
   // ---- they are for the best
   row: {
-    text: t('Catch ten lies in a row.', 'Descubre diez mentiras seguidas.'),
+    text: t('Catch ten lies in a row.', 'Pesca diez mentiras seguidas.'),
     count: ({ stats }) => stats.longestRow,
     goal: 10,
   },

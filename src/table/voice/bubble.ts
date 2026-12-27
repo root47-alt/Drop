@@ -5,17 +5,13 @@
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { MARGIN, brushed, torn, type Row, type Side } from './bubbleart.ts';
-
-export type { Side };
 import { lettered, pauseAfter } from './letters.ts';
-
-/** say = her painted mouth. write = her own hand. */
-export type Tongue = 'say' | 'write';
+import type { Room, Tongue } from './room.ts';
 
 export interface Line {
   text: string;
   tongue: Tongue;
-  side: Side;
+  room: Room;
   /** 0 to 4, like Mood.level: her letters sway, and from 3 on you see them twice. */
   dizzy: number;
 }
@@ -23,10 +19,12 @@ export interface Line {
 /** The middle of the table. The two places beside her head mirror each other. */
 const MIDDLE = 960;
 /** From the middle to the first letter, and from the top of the stage to the lower end of the text. */
-const PLACE: Record<Tongue, { out: number; bottom: number }> = {
-  say: { out: 200, bottom: 520 },
-  write: { out: 176, bottom: 560 },
+const PLACE: Record<Tongue, { out: number; bottom: number; tight: number }> = {
+  say: { out: 200, bottom: 520, tight: 452 },
+  write: { out: 176, bottom: 560, tight: 492 },
 };
+/** The night note on the left and the pockets on the right: her brush runs dry before them. */
+const EDGES = { left: 404, right: 1560 };
 /** A line with more rows than this gets smaller letters, or it would grow up into the lamps. */
 const MOST_ROWS = 4;
 /** The tail ends at the corner of her lips: so far from the place where the dotted lines of her mouth begin. */
@@ -68,7 +66,7 @@ export class Bubble {
   show(line: Line, finished: () => void): void {
     this.fold();
     this.finished = finished;
-    const el = h(`div.tb-${line.tongue}.${line.side}`, { 'data-dizzy': line.dizzy });
+    const el = h(`div.tb-${line.tongue}.${line.room.side}`, { 'data-dizzy': line.dizzy });
     const text = h('p', null, lettered(line.text));
     el.append(text);
     this.host.append(el);
@@ -79,14 +77,14 @@ export class Bubble {
   }
 
   /** Puts the text beside her head and paints what is behind it. All sizes are known only now. */
-  private place(el: HTMLElement, text: HTMLElement, { tongue, side }: Line): void {
-    el.classList.toggle('long', rowsOf(text).length > MOST_ROWS);
+  private place(el: HTMLElement, text: HTMLElement, { tongue, room: { side, isTight } }: Line): void {
+    el.classList.toggle('long', isTight || rowsOf(text).length > MOST_ROWS);
     // As wide as its longest row, and a little more, because these sizes are rounded.
     text.style.width = `${Math.max(...rowsOf(text).map((row) => row.w)) + 3}px`;
     const rows = rowsOf(text);
-    const { out, bottom } = PLACE[tongue];
+    const { out, bottom, tight } = PLACE[tongue];
     const left = side === 'right' ? MIDDLE + out : MIDDLE - out - el.offsetWidth;
-    const top = bottom - el.offsetHeight;
+    const top = (isTight ? tight : bottom) - el.offsetHeight;
     Object.assign(el.style, { left: `${left}px`, top: `${top}px` });
     if (tongue === 'write') el.style.backgroundImage = torn(el.offsetWidth, el.offsetHeight, rows.length + 2);
     else el.prepend(this.paintBehind(text, rows, side, [left, top]));
@@ -102,8 +100,9 @@ export class Bubble {
     const beside = side === 'right' ? LIPS.beside : -LIPS.beside;
     const mouth: [number, number] = [x + beside - left, y - LIPS.above - top];
     const { offsetWidth: w, offsetHeight } = text;
+    const end = EDGES[side] - left;
     const paint = h('i.paint', { style: { inset: `${-MARGIN}px` } });
-    paint.style.backgroundImage = brushed({ w, h: offsetHeight, rows, side, mouth, seed: w % 23 });
+    paint.style.backgroundImage = brushed({ w, h: offsetHeight, rows, side, mouth, end, seed: w % 23 });
     return paint;
   }
 

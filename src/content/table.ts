@@ -34,12 +34,12 @@ export const TABLE = {
     'Una de estas palabras hace que la acepte de vuelta.',
   ),
   giveUp: t('Give up', 'Me rindo'),
-  caught: t('Caught!', '¡La caché!'),
+  caught: t('Caught!', '¡Te pesqué!'),
   inARow: t('{n} in a row!', '¡{n} seguidas!'),
   jackpot: t('All six!', '¡Los seis!'),
   blackout: t('Blackout!', '¡Apagón!'),
   chargeLost: t('The charge is gone', 'Se fue la carga'),
-  /** A fuse saves half of it, rubber gloves save all of it. */
+  /** Rubber gloves and the glass fuse save half of it. */
   saved: t('{n} W are saved', 'Se salvaron {n} W'),
   itWorked: t('She takes it back!', '¡La acepta de vuelta!'),
   itDidNot: t('Wrong word.', 'Palabra equivocada.'),
@@ -66,21 +66,13 @@ export const TABLE = {
   notBetter: t('Your best round is still better', 'Tu mejor ronda sigue siendo mejor'),
   dust: t('Dust', 'Polvo'),
   nextNight: t('Next night', 'Siguiente noche'),
-  stillSober: t('Not dizzy at all!', '¡Ni un poquito mareada!'),
+  /** Her head was not full after the last round. She may well be dizzy, but she has not fallen asleep. */
+  stillSober: t('Still awake!', '¡Sigue despierta!'),
   /** By the number of lights she finds. From the fourth tariff on she looks for two. */
   sheTakes: [
-    t(
-      'She is not dizzy at all. There is no light left to take.',
-      'No está ni un poquito mareada. Ya no hay luz que llevarse.',
-    ),
-    t(
-      'She is not dizzy at all, and she takes a light home.',
-      'No está ni un poquito mareada, y se lleva una luz.',
-    ),
-    t(
-      'She is not dizzy at all, and she takes two lights home.',
-      'No está ni un poquito mareada, y se lleva dos luces.',
-    ),
+    t('She is still awake. There is no light left to take.', 'Sigue despierta. Ya no hay luz que llevarse.'),
+    t('She is still awake, and she takes a light home.', 'Sigue despierta, y se lleva una luz.'),
+    t('She is still awake, and she takes two lights home.', 'Sigue despierta, y se lleva dos luces.'),
   ],
   lightsOut: t('Lights out', 'Se apagó todo'),
   won: t('You made it through the week', 'Sobreviviste la semana'),
