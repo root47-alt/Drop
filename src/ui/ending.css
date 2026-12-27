@@ -33,6 +33,7 @@
 @keyframes en-hang { from { transform: rotate(calc(var(--r) - .9deg)) } to { transform: rotate(calc(var(--r) + .9deg)) } }
 .en-print .bg, .en-print .bg svg { position: absolute; left: 0; top: 0; } .en-print img { position: absolute; left: 17px; top: 15px; width: 202px; height: 122px; object-fit: cover; }
 .en-print b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--num); font-size: 76px; color: var(--cream); text-shadow: 0 4px 0 var(--ink); }
+html:not(:lang(en), :lang(es)) .en-print.none { width: 236px; } /* .none is also the empty page of the album (menu.css) and wider: the number stood next to its paper */
 .en-peg { position: absolute; left: 95px; top: -58px; width: 60px; height: 120px; transform: scale(.72); } .en-peg svg { display: block; }
 .en-print.sel { z-index: 3; animation: none; transform: rotate(0deg) scale(1.14); filter: drop-shadow(0 0 16px var(--pink)); } .en-print.new { animation: en-new .5s cubic-bezier(.2,1.7,.4,1), en-hang 4.8s .5s infinite alternate ease-in-out; } @keyframes en-new { from { transform: rotate(-14deg) scale(1.2) } }
 .en-count { position: absolute; left: 84px; top: 26px; display: flex; align-items: baseline; gap: 34px; } .en-count b { font-family: var(--num); font-size: 118px; line-height: 1; color: var(--cream); } .en-count span { font-size: 46px; color: var(--blush); }

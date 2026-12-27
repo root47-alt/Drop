@@ -8,6 +8,10 @@ html:is(:lang(zh-Hans), :lang(ja)) :is(.speech .loud, .ph-row.lumi b) { -webkit-
 /* Where English simply writes a capital, there is only the colour left to show it: the narrator, an answer, a friend. */
 html:is(:lang(zh-Hans), :lang(ja)) :is(.tell .loud, .choice.dark b) { color: var(--pink); }
 html:is(:lang(zh-Hans), :lang(ja)) :is(.choice:not(.dark) b, .ph-row:not(.lumi) .ph-b b) { color: #d9155a; }
-html:is(:lang(zh-Hans), :lang(ja)) .whole { white-space: nowrap; }
+html:is(:lang(zh-Hans), :lang(ja)) :is(.whole, b.key) { white-space: nowrap; }
 html:is(:lang(zh-Hans), :lang(ja)) .en-fog span { width: 500px; font-size: 52px; text-wrap: balance; } html:lang(ja) .en-fog span { font-size: 43px; } /* one sentence on each line of the window */
 html:lang(ja) .bill .rows { left: 22px; right: 18px; } /* kana are wide, this bill is not */
+/* Places that were drawn around the small letters of one English word. */
+html:lang(zh-Hans) .tm-knob .tag i { top: 45px; font-size: 47px; } /* two signs on the paper of three words */
+html:lang(zh-Hans) .strip .nm { top: 33px; font-size: 50px; } html:lang(zh-Hans) .strip .ds { top: 89px; } /* the paper is torn off just above */
+html:is(:lang(zh-Hans), :lang(ja)) .en-lip b { font-size: 1.16em; } html:is(:lang(zh-Hans), :lang(ja)) .en-lip.big, html:is(:lang(zh-Hans), :lang(ja)) .en-lip.big b { font-size: 250px; } /* these signs are as tall as the line, capitals only fill two thirds of it */
