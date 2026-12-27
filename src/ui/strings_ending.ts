@@ -51,10 +51,11 @@ export const CREDITS: readonly Line[] = [
   { id: 'hole', who: t('Wardrobe', 'Vestuario'), what: t('has a hole in it. Not her', 'tiene un agujero. No fue ella') },
   { id: 'plug', who: t('Electricity', 'Electricidad'), what: t('your neighbour. He has not noticed', 'tu vecino. No se ha dado cuenta') },
   { id: 'wall', who: t('Card testing', 'Pruebas de cartas'), what: t('a wall', 'una pared') },
-  { id: 'ai', text: t('Made with the help of generative AI for pictures, sound and text, directed and edited by hand.', 'Hecho con ayuda de IA generativa para imágenes, sonido y texto, dirigido y editado a mano.') },
-  { id: 'letters', head: t('LETTERS', 'LETRAS') },
+  { id: 'ai', text: t('Pictures, music, words and program were made with AI tools. Directed by a person.', 'Imágenes, música, textos y programa se hicieron con herramientas de IA. Dirigido por una persona.') },
+  { id: 'letters', head: t('LETTERS AND INSTRUMENTS', 'LETRAS E INSTRUMENTOS') },
   { id: 'fonts', text: 'ZCOOL KuaiLe, ZCOOL QingKe HuangYou, Long Cang, Yusei Magic, Yomogi, RocknRoll One, Reggae One, New Rocker,' }, // Chinese and Japanese (tools/fonts.mjs), the last one is in the title. One sentence with the next line
   { id: 'fonts', text: t('Itim, Caveat Brush, Londrina Solid and Grenze Gotisch, used under the SIL Open Font License 1.1', 'Itim, Caveat Brush, Londrina Solid y Grenze Gotisch, usadas bajo la licencia SIL Open Font License 1.1') },
+  { id: 'fonts', text: t('Played on VCSL and VSCO 2 CE by Versilian Studios, MuseScore General and FluidR3', 'Tocado con VCSL y VSCO 2 CE de Versilian Studios, MuseScore General y FluidR3') },
   { id: 'total', head: t('TOTAL', 'TOTAL'), w: '359 W' },
   { id: 'harm', text: t('No lamps were harmed. Several were kissed.', 'Ninguna lámpara salió lastimada. A varias las besaron.') },
   { id: 'thanks', text: t('Thank you for leaving a light on.', 'Gracias por dejar una luz encendida.') },
