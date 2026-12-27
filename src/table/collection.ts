@@ -22,11 +22,12 @@ import { SleepTalk } from './collection/sleeptalk.ts';
 import { ThingsBoard } from './collection/things.ts';
 import { PAGES, Tabs, type Count, type PageId } from './collection/tabs.ts';
 import { loadLampMeasures } from './frame/hanglamp.ts';
+import { Sleeper } from './sleeper.ts';
 import './collection.css';
 
 export async function collectionPage(g: Game): Promise<void> {
-  await loadLampMeasures();
-  await new CollectionPage(g).closed;
+  const [sleeper] = await Promise.all([Sleeper.load(g), loadLampMeasures()]);
+  await new CollectionPage(g, sleeper).closed;
   g.flow(title);
 }
 
@@ -50,7 +51,10 @@ class CollectionPage {
   private readonly nav: Nav;
   private open: PageId = 'lamps';
 
-  constructor(private readonly g: Game) {
+  constructor(
+    private readonly g: Game,
+    sleeper: Sleeper,
+  ) {
     let close = (): void => {};
     this.closed = new Promise((resolve) => {
       close = (): void => {
@@ -58,7 +62,7 @@ class CollectionPage {
         resolve();
       };
     });
-    this.showcase = new Showcase(g);
+    this.showcase = new Showcase(g, sleeper);
     this.tabs = new Tabs(g, countOf(g.data.profile), (page) => this.turnTo(page));
     this.root.append(
       h('div.tm-mass', { html: svg(1000, 1080, curtain()) }),

@@ -6,7 +6,7 @@
   width: 1140px;
   display: flex;
   align-items: flex-start;
-  padding: 0 0 0 30px;
+  padding: 0 0 0 48px;
 }
 .co-line {
   position: absolute;
@@ -30,7 +30,7 @@
   gap: 9px;
   height: 84px;
   margin-top: 16px;
-  padding: 13px 26px 12px 56px;
+  padding: 13px 24px 12px 53px;
   background: 0 0 / 100% 100% no-repeat;
   color: #3c2a63;
   font: 400 36px/1 var(--num);
