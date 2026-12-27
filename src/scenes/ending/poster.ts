@@ -33,8 +33,10 @@ const art = (cls: string, s: string): HTMLElement => h(cls, { html: s });
 /** A moth that has found the poster. */
 export const sitter = (): HTMLElement => { const m = doodle('moth', CREAM, 3); return h('div.en-moth', null, art('i.l', svg(100, 100, m)), art('i.r', svg(100, 100, m))); };
 
+/** "Ending 10 of 14", and how big it may be: the tape is as long in every language. */
+function count(g: Game, e: Ending): { s: string; px: number } { const s = g.tr(E.no, { n: e.n, m: endings.length }), x = document.createElement('canvas').getContext('2d')!; x.font = `400 48px ${face('num')}`; return { s, px: Math.min(48, Math.floor((48 * 326) / x.measureText(s).width)) }; }
 function sheetOf(g: Game, e: Ending, fresh: boolean): HTMLElement {
-  const name = h('div.en-name', null, h('span', null, g.tr(e.name))), no = art('div.en-no', svg(400, 88, tape(400, 88, e.n)) + `<b>${g.tr(E.no, { n: e.n, m: endings.length })}</b>`);
+  const name = h('div.en-name', null, h('span', null, g.tr(e.name))), tab = count(g, e), no = art('div.en-no', svg(400, 88, tape(400, 88, e.n)) + `<b style="font-size:${tab.px}px">${tab.s}</b>`);
   return h('div.en-poster', { style: { width: `${PW}px`, height: `${PH}px` } }, art('div.en-paper', svg(PW, PH, sheet(PW, PH, { seed: e.n + 2, torn: e.n % 2 ? 'b' : 'br', line: 6, drop: 16 }))),
     h('div.en-pic', { style: { left: `${IX}px`, top: `${IY}px`, width: `${IW}px`, height: `${IH}px` } }, h('img', { src: picture(e.id), alt: '', draggable: false }), art('i', svg(IW, IH, frame(IW, IH, e.n)))),
     name, h('div.en-closer', null, h('span', null, ...whole(g.tr(e.closer)))), art('div.en-logo', logo({ width: 236, lit: e.id !== 'lightsout' && e.id !== 'oldmaids' })), no,
@@ -98,7 +100,7 @@ export async function draw(g: Game, e: Ending): Promise<HTMLCanvasElement> {
   if (paper) x.drawImage(paper, -60, H - strip); x.textBaseline = 'alphabetic'; let size = 148; const font = (s: number): string => `700 ${s}px ${face('title')}`; x.font = font(size); while (x.measureText(name).width > 1500 && size > 70) x.font = font((size -= 4)); const nw = x.measureText(name).width; const b = await load(brushShape(Math.round(nw + 150), 186, e.n % 7 + 1, INK, PINK).slice(5, -2));
   x.save(); x.translate(70, H - strip + 60); x.rotate(-0.03); if (b) x.drawImage(b, -14, -130, nw + 150, 186); x.fillStyle = CREAM; x.fillText(name, 52, size * 0.3 - 40 + 18); x.restore();
   x.fillStyle = '#17101f'; let fs = 50; const text = g.tr(e.closer), rows = (s: number): string[] => { x.font = `400 ${s}px ${face('body')}`; const out: string[] = []; let row = ''; for (const wd of words(text, getLang())) { if (!wd.space && row.trim() && x.measureText(row + wd.s).width > 1370) { out.push(row.trim()); row = wd.s; } else if (row || !wd.space) row += wd.s; } out.push(row.trim()); return out; }; let R = rows(fs); while (R.length > 2 && fs > 38) R = rows((fs -= 2)); R.forEach((r, i) => x.fillText(r, 108, H - 100 + (i - (R.length - 1) / 2) * fs * 1.2 + 14));
-  if (mark) { const lw = 340, lh = (lw * mark.height) / mark.width; x.drawImage(mark, W - lw - 44, H - lh - 28, lw, lh); } x.save(); x.translate(250, 74); x.rotate(-0.05); if (tab) x.drawImage(tab, -210, -48); x.fillStyle = '#17101f'; x.font = `400 50px ${face('num')}`; x.textAlign = 'center'; x.fillText(g.tr(E.no, { n: e.n, m: endings.length }), 0, 17); x.restore(); return c;
+  if (mark) { const lw = 340, lh = (lw * mark.height) / mark.width; x.drawImage(mark, W - lw - 44, H - lh - 28, lw, lh); } x.save(); x.translate(250, 74); x.rotate(-0.05); if (tab) x.drawImage(tab, -210, -48); x.fillStyle = '#17101f'; const no = count(g, e); x.font = `400 ${no.px + 2}px ${face('num')}`; x.textAlign = 'center'; x.fillText(no.s, 0, 17); x.restore(); return c;
 }
 const compose = async (g: Game, e: Ending): Promise<Blob | null> => { const c = await draw(g, e); return new Promise((r) => c.toBlob(r, 'image/png')); };
 /** Gives the picture to the person: the share sheet on a phone, a download everywhere else. */
