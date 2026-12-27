@@ -57,6 +57,7 @@ b, .loud { font-weight: 400; }
 .choice.sel { transform: translateY(-12px) rotate(-1.2deg) scale(1.04); z-index: 2; filter: drop-shadow(0 0 0 var(--pink)) drop-shadow(0 0 14px var(--pink)); }
 .choice small { white-space: pre-line; display: block; margin-top: 8px; font-size: 30px; line-height: 1.12; opacity: .78; }
 .choice .big { display: block; font-family: var(--num); font-size: 58px; line-height: 1; letter-spacing: .02em; }
+.choice.long { max-width: 860px; }
 .choice[disabled] { filter: grayscale(1) brightness(.75); }
 .choice.dark { color: var(--cream); }
 .choice .pic { display: block; height: 150px; margin: 4px auto 12px; }
