@@ -1,5 +1,5 @@
 import { loadCards } from './art/cards.ts';
-import { loadRig, texture } from './art/load.ts';
+import { loadGestures, loadRig, texture } from './art/load.ts';
 import { Lumi } from './art/lumi.ts';
 import type { EndingId } from './content/types.ts';
 import { Sound } from './engine/audio.ts';
@@ -46,7 +46,7 @@ export class Game {
     this.input.onAny = () => { this.snd.unlock(); }; this.ui.onSound = (n) => this.snd.sfx(n, { vol: 0.6 }); let hum = 0;
     this.ui.onChar = (k) => { if (k === 'speech' && ++hum % 3 === 0) this.snd.sfx('ui_type', { vol: 0.5, rate: 1.25, vary: 0.12 }); else if (k === 'writing' && ++hum % 3 === 0) this.snd.sfx('ui_type', { vol: 0.4, rate: 0.8 }); else if (k === 'tell' && ++hum % 4 === 0) this.snd.sfx('ui_type', { vol: 0.34 }); };
     addEventListener('visibilitychange', () => this.snd.sleep(document.hidden)); this.input.add({ key: (k) => { if (k === 'skip') { this.ui.fast = true; return true; } if (k === 'menu') { this.onMenu(); return true; } }, keyUp: (k) => { if (k === 'skip') this.ui.fast = false; } }); if (this.q.has('fast')) { this.ui.speed = 9; this.dir.speed = 4; }
-    this.purse = new Purse(this); connect(this); step(1); requestAnimationFrame((t) => { this.last = t; this.loop(t); });
+    this.purse = new Purse(this); connect(this); step(1); setTimeout(() => void loadGestures(g, lumi), 1500); requestAnimationFrame((t) => { this.last = t; this.loop(t); });
   }
   apply(): void { const s = this.data.settings; setLang(s.lang); for (const k of ['master', 'music', 'sfx', 'voice', 'amb'] as const) this.snd.setVol(k, s[k]); this.ui.speed = this.q.has('fast') ? 9 : s.text; this.ui.auto = s.auto ? 1.1 : 0; if (this.world) this.world.shakeOk = s.shake; window.shell?.setFullscreen(s.full); }
   /** Freezes the scene: nothing moves, waits do not run on. Windows over the game (menu, album) use it. */

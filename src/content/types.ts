@@ -1,3 +1,4 @@
+import type { Gesture } from '../art/gestures.ts';
 import type { T } from '../engine/i18n.ts';
 import type { Part } from '../game/talk.ts';
 
@@ -18,7 +19,7 @@ export type MouthShape = 'smile' | 'grin' | 'smirk' | 'open' | 'laugh' | 'pout' 
 export type Ant = 'calm' | 'up' | 'flat' | 'droop' | 'left' | 'right' | 'twitch';
 export type Wings = 'calm' | 'open' | 'fold' | 'flap' | 'droop';
 export type Body = 'sit' | 'lean' | 'back' | 'low' | 'flop' | 'turn' | 'gone';
-export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wings; body?: Body; /** 0 to 1. Fades by itself. */ blush?: number; /** Where she looks until her eyes change again. Without it they follow you. */ look?: 'you' | 'lamp' | 'window' | 'table' }
+export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wings; body?: Body; /** 0 to 1. Fades by itself. */ blush?: number; /** Where she looks until her eyes change again. Without it they follow you. */ look?: 'you' | 'lamp' | 'window' | 'table'; /** What her hands do for this moment (src/art/gestures.ts). The next pose without `hands` folds her arms again. */ hands?: 'arms' | Gesture }
 
 export type Fx =
   | 'tap' | 'knock' | 'thud' | 'fall' | 'fridge' | 'flicker' | 'thunder' | 'power-off' | 'power-on' | 'dust' | 'kiss' | 'bulb' | 'plug' | 'sparkle' | 'camera' | 'page' | 'door' | 'window' | 'toast' | 'wind' | 'click'
