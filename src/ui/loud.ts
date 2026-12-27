@@ -7,11 +7,11 @@ import { spaceless, words } from '../engine/words.ts';
 const piece = (s: string): Node | string => (s.length > 1 && s.length < 8 ? h('span.whole', null, s) : s);
 /** One sentence or a label in pieces like that. */
 export const whole = (s: string): (Node | string)[] => (spaceless(getLang()) ? words(s, getLang()).map((w) => piece(w.s)) : [s]);
-/** A text for everything that is not typed sign by sign: posts, messages, notices, buttons. Loud words stand in <b>. Where a line may end is up to the browser, except in Japanese: it looks for the end of a phrase (word-break: auto-phrase), but in a long row of kana it guesses wrong in one text out of seven, も|うじき. */
+/** A text for everything that is not typed sign by sign: posts, messages, notices, buttons. Loud words stand in <b>. Where a line may end is up to the browser, but it may not tear a word: in Chinese it would cut anywhere, 真|人, and in Japanese it looks for the end of a phrase (word-break: auto-phrase) and guesses wrong in one text out of seven, も|うじき. */
 export function loud(text: T | string, v?: Record<string, string | number>): (Node | string)[] {
-  const out: (Node | string)[] = [], one = spaceless(getLang()), ja = getLang() === 'ja'; let b: Node | null = null; // *two words* are one loud piece there
+  const out: (Node | string)[] = [], one = spaceless(getLang()); let b: Node | null = null; // *two words* are one loud piece there
   for (const w of words(marked(text, v), getLang())) {
-    const n = ja ? piece(w.s) : w.s, i = out.length - 1, p = out[i]; if (w.loud) { if (one && b) b.appendChild(typeof n === 'string' ? document.createTextNode(n) : n); else out.push((b = h('b', null, n))); continue; }
+    const n = one ? piece(w.s) : w.s, i = out.length - 1, p = out[i]; if (w.hangs && b) { out[i] = h('span.whole', null, b, w.s); b = null; continue; } if (w.loud) { if (one && b) b.appendChild(typeof n === 'string' ? document.createTextNode(n) : n); else out.push((b = h('b', null, n))); continue; }
     b = null; if (typeof p === 'string' && typeof n === 'string') out[i] = p + n; else out.push(n);
   }
   return out;

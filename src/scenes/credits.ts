@@ -5,6 +5,7 @@ import { weigh, words } from '../engine/words.ts';
 import type { Game } from '../game.ts';
 import { PRESETS } from './draw.ts';
 import { PINK, doodle, form, group, line, pin, sheetBack, spot, svg, type P3 } from '../ui/scrap.ts';
+import { whole } from '../ui/loud.ts';
 import { Nav } from '../ui/nav.ts';
 import { CORRECTION, CREDITS, E, FAKE, NEWS } from '../ui/strings_ending.ts';
 import '../ui/ending.css';
@@ -95,7 +96,7 @@ export async function falseCredits(g: Game, o: { host?: HTMLElement; over?: () =
 /** After the first week: one sheet on the wall that says what else there is. */
 export async function news(g: Game): Promise<void> {
   const w = g.world, L = w.lumi, W = 1130, H = 960; g.ui.hush(); const s = new Stage(g); s.room({ bulbs: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ kind: 'warm', on: i % 2 === 1 })), her: { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' }, wear: 1 }); w.look(-160, 0, 1.12, true); L.aside.x.snap(241); L.gaze = { x: -0.8, y: 0 }; g.snd.ambience('room'); g.playMusic('title', 1.2); void s.lift(500); g.gfx.post.fade = 0; w.black = false;
-  const row = (n: (typeof NEWS)[number], i: number): HTMLElement => h('div.en-new1', { style: { transform: `rotate(${[-0.8, 0.6, -0.5, 0.7][i]}deg)` } }, h('i', { html: svg(130, 130, spot(66, 70, 58, i % 2 ? '#ffd9e6' : '#ffe9b8', i + 2, 0.92) + group(doodle(n.icon, n.icon === 'moth' ? '#dfe5c8' : n.icon === 'bulb' ? '#ffc861' : n.icon === 'moon' ? '#fff6d6' : PINK, i + 3), 14, 14, 1.04)) }), h('div', null, h('b', null, g.tr(n.name)), h('span', null, g.tr(n.text))));
+  const row = (n: (typeof NEWS)[number], i: number): HTMLElement => h('div.en-new1', { style: { transform: `rotate(${[-0.8, 0.6, -0.5, 0.7][i]}deg)` } }, h('i', { html: svg(130, 130, spot(66, 70, 58, i % 2 ? '#ffd9e6' : '#ffe9b8', i + 2, 0.92) + group(doodle(n.icon, n.icon === 'moth' ? '#dfe5c8' : n.icon === 'bulb' ? '#ffc861' : n.icon === 'moon' ? '#fff6d6' : PINK, i + 3), 14, 14, 1.04)) }), h('div', null, h('b', null, g.tr(n.name)), h('span', null, ...whole(g.tr(n.text)))));
   const pins = h('i.en-pins', { html: svg(W, 90, group(pin(PINK, 2), 60, 14) + group(pin('#ffc861', 4), W - 130, 8)) }), page = h('div.en-news', { style: { width: `${W}px`, height: `${H}px`, backgroundImage: sheetBack(W, H, { seed: 12, line: 7, drop: 18, torn: 'b', ruled: 0 }) } }, pins, h('h2', null, g.tr(E.news)), h('p', null, g.tr(E.newsSub)), h('i.en-under', { html: svg(760, 40, line([[8, 20, 3], [250, 12, 11], [520, 24, 9], [750, 14, 2]] as P3[], PINK, 3)) }), ...NEWS.map(row));
   let res!: () => void; const pressed = new Promise<void>((r) => { res = r; }), go = button(g, { id: 'news', t: E.ok, go: true, dark: true }, 4, () => { g.snd.sfx('ui_ok'); res(); }); go.classList.add('en-okay'); page.querySelector('h2')!.dataset.clear = '1'; const root = h('div.en-wall', null, page, go); g.ui.layer.append(root); cut(go); g.snd.sfx('poster');
   page.style.transform = 'translateY(-1200px) rotate(-6deg)'; await g.dir.tween(520, (k) => { page.style.transform = `translateY(${(k - 1) * 1200}px) rotate(${-1.6 - 4 * (1 - k)}deg)`; }, outBack); w.shake(0.15); const rows = [...page.querySelectorAll<HTMLElement>('.en-new1')]; rows.forEach((e, i) => e.animate([{ opacity: 0, translate: '-60px 0' }, { opacity: 1, translate: '0 0' }], { duration: 260, delay: i * 90, fill: 'backwards', easing: 'cubic-bezier(.2,1.5,.4,1)' }));

@@ -9,7 +9,7 @@ import { spaceless, weigh } from '../engine/words.ts';
 import type { Game, SaveData } from '../game.ts';
 import { lights, newRun, sleepless, type Bulb, type Run } from '../game/run.ts';
 import { LOGO, sign } from '../ui/logo.ts';
-import { snug } from '../ui/loud.ts';
+import { snug, whole } from '../ui/loud.ts';
 import { Nav } from '../ui/nav.ts';
 import { ask, btn, doodlePic, flip, lettering, mothArt, pic, round } from '../ui/parts.ts';
 import { hand } from '../ui/prop_art.ts';
@@ -211,8 +211,8 @@ async function welcome(g: Game): Promise<void> {
     root.replaceChildren(h('div.sheet0', { html: svg(W, H, paper(W, H, { seed: 21, torn: 'b', drop: 16, line: 6.5, eaten: 'br', bites: [[846, 664, 17], [742, 772, 11]] })) }, h('div.tp', { html: svg(230, 64, tape(230, 64, 7)) }), h('h1', null, lettering(g.tr(M.before), 5)),
       h(`div.langs${spoken.length > 2 ? '.many' : ''}`, null, ...spoken.map(({ id: l, name }, i) => h(`button.lang.lang-${l}${s.lang === l ? '.yes' : ''}`, { 'data-lang': l, onclick: () => { g.snd.sfx('stamp'); g.snd.sfx('pencil'); if (s.lang !== l) void speak(l).then((ok) => { if (!ok) return; s.lang = l; g.apply(); g.store(); if (!root.isConnected || g.data.taught.includes('start')) return; draw(); nav?.focus(root.querySelector<HTMLElement>(`[data-lang="${l}"]`), true); }); } }, h('span'), lettering(name, i * 2 + 2)))),
       row(flip(() => s.flash, (v) => { s.flash = v; g.apply(); if (v) { w.flicker(0.5); } }, g.tr(M.flash), g, 2), g.tr(M.flashSub)), row(flip(() => s.shake, (v) => { s.shake = v; g.apply(); if (v) { w.shake(0.7); root.firstElementChild?.animate([{ transform: 'translate(-9px,4px) rotate(-2deg)' }, { transform: 'translate(8px,-5px) rotate(-.6deg)' }, { transform: 'rotate(-1.4deg)' }], { duration: 260 }); } }, g.tr(M.shake), g, 3), g.tr(M.shakeSub)),
-      h('p.phones', null, pic(phones(), 128, 122), h('span', null, g.tr(M.phones))), h('p.later', null, g.tr(M.later))), btn(g.tr(M.go), () => { g.first('start'); g.store(); g.snd.sfx('ui_ok'); done(); }, { seed: 7, fill: INK, edge: PINK, go: 'start', cls: 'start' }));
-    snug(root.querySelector<HTMLElement>('.phones span:last-child')!, 92); const mine = root.querySelector<HTMLElement>('.lang.yes'); if (mine) { const wide = mine.offsetWidth + (spoken.length > 2 ? 40 : 0); mine.firstElementChild!.innerHTML = svg(wide, 120, swash(wide, 120, { seed: s.lang === 'es' ? 8 : 3, fill: PINK, edge: INK, run: 0.25 })); }
+      h('p.phones', null, pic(phones(), 128, 122), h('span', null, ...whole(g.tr(M.phones)))), h('p.later', null, ...whole(g.tr(M.later)))), btn(g.tr(M.go), () => { g.first('start'); g.store(); g.snd.sfx('ui_ok'); done(); }, { seed: 7, fill: INK, edge: PINK, go: 'start', cls: 'start' }));
+    snug(root.querySelector<HTMLElement>('.phones span:last-child')!, 92); const mine = root.querySelector<HTMLElement>('.lang.yes'); if (mine) { const wide = mine.offsetWidth + (spoken.length > 2 ? 40 : 0) + (spaceless(getLang()) ? 26 : 0); /* the last sign would lie where the brush runs dry */ mine.firstElementChild!.innerHTML = svg(wide, 120, swash(wide, 120, { seed: s.lang === 'es' ? 8 : 3, fill: PINK, edge: INK, run: 0.25 })); }
   };
   const row = (x: HTMLElement, sub: string): HTMLElement => { x.querySelector('.lb')!.append(h('small', null, sub)); return x; };
   const eyes = (): void => { const p = g.input.p; w.lumi.gaze = p.x > -999 ? { x: (p.x - 1360) / 900, y: (p.y - 330) / 600 } : { x: -0.5, y: 0.3 }; }; g.ticks.add(eyes);

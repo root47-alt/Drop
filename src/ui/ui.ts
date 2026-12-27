@@ -5,7 +5,7 @@ import { getLang, marked, onLang, tr, type T } from '../engine/i18n.ts';
 import { spaceless, weigh, words } from '../engine/words.ts';
 import type { Input, Key } from '../engine/input.ts';
 import { blotShape, brushShape, paperShape } from './ink.ts';
-import { caps } from './loud.ts';
+import { caps, whole } from './loud.ts';
 import { S } from './strings.ts';
 
 export type Voice = 'speech' | 'writing' | 'paper' | 'tell';
@@ -20,7 +20,7 @@ class Line {
   set(say: () => string, seed: number): void {
     const text = say(); this.say = say; this.seed = seed; this.text = text; clear(this.body); this.cs = []; this.n = 0; this.at = 0; this.pause = 0; this.typing = true;
     // Words in capitals are her mouth putting on a show: bigger and brighter. On paper they are terms.
-    const mark = h('span.mark'), lang = getLang(), show = this.kind === 'speech' || this.kind === 'paper' || (this.kind === 'tell' && spaceless(lang)); for (const w of words(text, lang)) { if (w.space) { this.body.append(' '); continue; } const e = h(`span.w${w.loud && show ? '.loud' : ''}`); for (const ch of w.s) { const c = h('span.c', null, ch); this.cs.push(c); e.append(c); } this.body.append(e); } (this.body.lastElementChild ?? this.body).append(mark);
+    const mark = h('span.mark'), lang = getLang(), show = this.kind === 'speech' || this.kind === 'paper' || (this.kind === 'tell' && spaceless(lang)); for (const w of words(text, lang)) { if (w.space) { this.body.append(' '); continue; } const e = h(`span.w${w.loud && show ? '.loud' : ''}`); for (const ch of w.s) { const c = h('span.c', null, ch); this.cs.push(c); e.append(c); } const l = w.hangs ? this.body.lastElementChild : null; if (l) { const both = h('span.whole'); l.replaceWith(both); both.append(l, e); } else this.body.append(e); } (this.body.lastElementChild ?? this.body).append(mark);
     this.el.classList.remove('on', 'ready', 'dim'); void this.el.offsetWidth; this.el.classList.add('on'); const r = this.el.getBoundingClientRect(); void r;
     const w = this.el.offsetWidth, hh = this.el.offsetHeight; if (this.kind === 'tell') this.el.style.top = hh > 176 ? `${1066 - hh}px` : ''; /* three lines grow upwards, not over the edge */ if (this.kind === 'speech' || this.kind === 'tell') this.el.style.backgroundImage = brushShape(w, hh, seed % 7 + 1); else if (this.kind === 'paper') this.el.style.backgroundImage = paperShape(w, hh, seed % 9 + 1);
   }
@@ -93,7 +93,7 @@ export class Ui {
         const b = h(`button.choice${x.dark ? '.dark' : ''}${x.cls ? '.' + x.cls : ''}`, { disabled: !!x.off, onclick: () => finish(i), onpointerenter: (e: Event) => { if ((e as PointerEvent).pointerType === 'mouse') this.focus(i); } }) as HTMLButtonElement; box.append(b); return b;
       });
       const label = (): void => {
-        els.forEach((b, i) => { const x = opts[i]; b.replaceChildren(...(x.html ? [h('span', { html: x.html })] : []), ...(x.big ? [h('span.big', null, ...caps(x.t))] : caps(x.t)), ...(x.sub ? [h('small', null, typeof x.sub === 'function' ? x.sub() : tr(x.sub))] : [])); });
+        els.forEach((b, i) => { const x = opts[i]; b.replaceChildren(...(x.html ? [h('span', { html: x.html })] : []), ...(x.big ? [h('span.big', null, ...caps(x.t))] : caps(x.t)), ...(x.sub ? [h('small', null, ...whole(typeof x.sub === 'function' ? x.sub() : tr(x.sub)))] : [])); });
         els.forEach((b, i) => { b.style.backgroundImage = opts[i].dark ? brushShape(b.offsetWidth, b.offsetHeight, i + 2, '#07050b', '#ff3d8b') : paperShape(b.offsetWidth, b.offsetHeight, i + 3); }); // only now they have their size
       };
       const finish = (i: number) => { if (!this.pick || els[i].disabled) return; this.pick = null; this.onSound('ui_ok'); box.remove(); done(i); };

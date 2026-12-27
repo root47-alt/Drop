@@ -4,6 +4,7 @@ import { inOutQuad, outBack, outCubic, type Ease } from '../../engine/ease.ts';
 import type { Game } from '../../game.ts';
 import type { Bulb } from '../../game/run.ts';
 import { CREAM, INK, doodle, group, outline, poly, sheet, sheetBack, svg, wob, type P2 } from '../../ui/scrap.ts';
+import { whole } from '../../ui/loud.ts';
 import { E } from '../../ui/strings_ending.ts';
 import { card } from '../../ui/cutin.ts';
 import type { PlayOpt } from '../play.ts';
@@ -83,7 +84,7 @@ export class Stage {
   }
   /** Something on a phone that wants to be read. Older ones move up. */
   strip(text: string, time: string, o: { mine?: boolean; who?: string; pic?: string } = {}): Prop {
-    const g = this.g, w = 800, i = this.seed++, e = h(`div.en-strip${o.mine ? '.mine' : ''}`, { style: { width: `${w}px` } }, o.mine ? null : h('i.en-av', null, h('img', { src: o.pic ?? 'art/av/noa.webp', alt: '' }), h('i', { html: svg(92, 92, outline([[6, 8], [86, 5], [88, 86], [7, 88]], 5, INK, i, false)) })), h('div', null, h('small', null, `${o.who ?? g.tr(o.mine ? E.you : E.noa)}  ${time}`), h('span', null, text, h('i.en-more'))));
+    const g = this.g, w = 800, i = this.seed++, e = h(`div.en-strip${o.mine ? '.mine' : ''}`, { style: { width: `${w}px` } }, o.mine ? null : h('i.en-av', null, h('img', { src: o.pic ?? 'art/av/noa.webp', alt: '' }), h('i', { html: svg(92, 92, outline([[6, 8], [86, 5], [88, 86], [7, 88]], 5, INK, i, false)) })), h('div', null, h('small', null, `${o.who ?? g.tr(o.mine ? E.you : E.noa)}  ${time}`), h('span', null, ...whole(text), h('i.en-more'))));
     this.strips.at(-1)?.el.classList.remove('last'); const p = this.put(e, { x: 1700, y: 690, r: 5, k: 0.7 }, 'last'); e.style.backgroundImage = o.mine ? sheetBack(w, e.offsetHeight, { seed: i, fill: '#fff6e4', line: 5, drop: 8, flecks: 3 }) : sheetBack(w, e.offsetHeight, { seed: i, fill: '#ffd873', line: 5, drop: 8, flecks: 4 }); g.snd.sfx(o.mine ? 'phone_send' : 'phone_buzz'); const hh = e.offsetHeight + 8;
     for (const q of this.strips) void q.to({ y: q.at.y - hh, a: q.at.y - hh < 60 ? 0 : 1 }, 260, outCubic); this.strips.push(p); void p.to({ x: o.mine ? 1010 : 880, y: 806 - hh / 2, r: wob(i, 7) * 1.6, k: 1 }, 300); return p;
   }

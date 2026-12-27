@@ -1,10 +1,27 @@
 import { QUIET, STAR, type Lang } from './i18n.ts';
 /** A piece of a line that is never torn apart. */
-export interface Word { s: string; loud: boolean; space: boolean }
+export interface Word { s: string; loud: boolean; space: boolean; /** Hangs on the word before it, which is loud: no line ends between them. */ hangs?: boolean }
 /** Chinese and Japanese are written without spaces and say more with every sign, so they are typed more slowly. */
 export const spaceless = (l: Lang): boolean => l === 'zh' || l === 'ja';
 
 const CLOSE = /^[、。，．・·：；！？!?,.:;…‥—–ー〜～」』）】〉》〕｝)\]”’%％々ゝゞぁぃぅぇぉっゃゅょァィゥェォッャュョ]/, OPEN = /[「『（【〈《〔｛(\[“‘@#$]$/, KANA = /^[\p{sc=Hiragana}ー]+$/u, STOP = /[、。，．・：；！？!?,.:;…‥—–」』）】〉》〕｝)\]”’]$/;
+/** Chinese: small words that hang on the one before them (说|了, 灯|的), a sign that stands alone and belongs to the next one (不|知道, 夜班公|交), and numbers with what they count (四|个). A dictionary cuts there, a line should not. */
+const HANGS = /^(?:[的了吗呢吧啊呀嘛着过们地得儿上里]|的是|了一|着眼|[得不][到了见出起])$/, ALONE = /^\p{sc=Han}$/u, COUNTS = /[一二两三四五六七八九十百几半多这那哪每]$/,
+  KNOWN = /(自行车|公交站牌|车棚|彩灯|洗发水|吐司边|整条街|下巴上)/; // words of this game that the dictionary cuts in two
+/**
+ * Japanese: hiragana after a word are its endings and stay with it, だっ|た. In a long row of them the dictionary is lost, so these words are looked for by name: after a particle a line may end before them.
+ * What is still longer than a line of her pen is cut near the middle, best after を, は, が or before a noun.
+ */
+const FRESH = 'わたし|あなた|だれ|なに|なん(?:でも?|か)|どこ|どれ|これ|それ|あれ|ここ|そこ|[こあど]の|(?<!よ)その|[こそあど]っち|こちら|[こそあど]んな|いま(?![すしせ])|いつ|もう(?=すぐ|すこし|[^ぁ-ん]|い[いちっ]|ひと|だ[れめ]|なに|$)|まだ|また|もっと|ずっと|ずいぶん|ちょっと|すこし|とっ?ても|ちゃんと|ゆっくり|じっと|そっと|はじめて|ほとんど|いちばん|いっぱい|ひと[つり]|ふた[つり]|みんな|ほんと|うそ|おなじ|ぜんぶ|ぜったい|かならず|きっと|やっぱり|たぶん|すぐ|すっかり|そのまま|わざと|まっすぐ|まるごと|どう(?:して|ぞ)|ろうそく|ないしょ|ごめん|いろいろ|あいさつ|(?<!もの)すご[いく]|やさし|やりやす|よかった|もど[っるり]|もら[っうえいわ]|たの(?:まれ|む|み)|よこさ|いわせ|いけな';
+const NEW = new RegExp(`^(?:${FRESH})`, 'u'), CUT = new RegExp(`(?<=[\\p{sc=Han}\\p{sc=Katakana}ーをはがにへもでとてのねよか])(?=${FRESH})|(?<=を)(?=[ぁ-ん]{2})`, 'gu'), LONG = 9;
+/** Two pieces that are one word: お|茶碗, ふり|返る, ひと|冬, あの|子, 5階の|人, 1か|所, 最終|回, クロー|ゼット. */
+const PAIR = /(?:^|[^ぁ-ん])[おご]\/\p{sc=Han}|(?:ぶら|ふり)\/\p{sc=Han}|(?:ひと|[こそあど]の|何)\/\p{sc=Han}$|の\/人$|\dか\/所|^[「『（]*(?=\p{sc=Han}+\/\p{sc=Han}+$)[^/]{1,3}\/[^/]{1,2}$|(?:^|[^\p{sc=Katakana}ー])[\p{sc=Katakana}ー]{1,6}\/[\p{sc=Katakana}ー]{1,6}$|\/と同/u;
+const NOUN = /^(?:こと|もの|とき|ところ|ほう|ため|まま|つもり|はず|ころ|うち|あいだ|なか|うえ|まえ|あと)/, AFTER = /^(?:を|は|が|に|へ|も|で|から|まで|ても|って)$/, ENDS = /^(?:な[いくるっりら]|なかっ|なる|する|した|して|しか|しま?|い[るた]|ある|あっ|あり|よ[ねう]?|だけ|でも|など|さえ|って|さ(?:$|そう)|そう|すぎ)/;
+const signs = (l: readonly string[]): number => l.join('').replace(/[^\p{L}\p{N}ー]+$/u, '').length;
+function halve(bits: string[]): string[][] {
+  if (signs(bits) <= LONG) return [bits]; let at = 0, top = -99; for (let i = 1; i < bits.length; i++) { const l = bits[i - 1]!, r = bits[i]!, a = signs(bits.slice(0, i)), b = signs(bits.slice(i)); if (CLOSE.test(r)) continue; const v = (NOUN.test(r) ? 4 : 0) + (AFTER.test(l) ? 4 : /て$/.test(l) ? 2 : 0) - (/^[をはがにへもでとのねよかなだたてるんりっわれくらきい]$/.test(r) ? 6 : 0) - (ENDS.test(r) ? 3 : 0) - (Math.min(a, b) < 3 ? 4 : 0) - Math.abs(a - b) / 2; if (v > top) { top = v; at = i; } }
+  return at ? [...halve(bits.slice(0, at)), ...halve(bits.slice(at))] : [bits];
+}
 const loudly = (w: string): boolean => { const b = w.replace(/[^\p{L}\p{N}]/gu, ''); return b.length > 1 && b === b.toUpperCase() && b !== b.toLowerCase() && /\p{L}{2}/u.test(b); };
 
 const cutters: Partial<Record<Lang, Intl.Segmenter>> = {};
@@ -12,13 +29,19 @@ const cutters: Partial<Record<Lang, Intl.Segmenter>> = {};
 export function words(text: string, lang: Lang): Word[] {
   const out: Word[] = [];
   if (!spaceless(lang)) { for (const s of text.replaceAll(STAR, '*').split(/(\s+)/)) if (s) out.push(/^\s+$/.test(s) ? { s: ' ', loud: false, space: true } : { s: s.replaceAll(QUIET, ''), loud: loudly(s) && !s.includes(QUIET), space: false }); return out; }
-  const seg = (cutters[lang] ??= new Intl.Segmenter(lang === 'zh' ? 'zh-Hans' : 'ja', { granularity: 'word' }));
+  const seg = (cutters[lang] ??= new Intl.Segmenter(lang === 'zh' ? 'zh-Hans' : 'ja', { granularity: 'word' })), bits = new Map<Word, string[]>();
   text.replaceAll(QUIET, '').split('*').forEach((run, i) => {
-    const loud = i % 2 === 1; for (const { segment: s } of seg.segment(run)) {
-      const p = out[out.length - 1]; if (/^\s+$/.test(s)) { if (p && !p.space) out.push({ s: ' ', loud: false, space: true }); continue; }
-      const stay = p && !p.space && (CLOSE.test(s) || OPEN.test(p.s) || (/[\d:.〜～]$/.test(p.s) && /^[\d:.]/.test(s)) || (p.loud === loud && ((/\d$/.test(p.s) && /^\p{L}/u.test(s)) || (/第$/.test(p.s) && /^\d/.test(s)) /* 第3夜, 1回: a number keeps what it counts */ || (lang === 'ja' && KANA.test(s) && !STOP.test(p.s) && p.s.length + s.length < 10)))); if (stay) { if (/^[「『（【〈《〔｛(\[“‘@#$]+$/.test(p.s)) p.loud = loud; p.s += s; } else out.push({ s, loud, space: false });
-    }
-  }); for (const w of out) w.s = w.s.replaceAll(STAR, '*'); return out;
+    const loud = i % 2 === 1; run.split(lang === 'ja' ? CUT : KNOWN).forEach((part, k) => { let first = lang === 'ja' && k > 0; for (const { segment: s, index } of lang === 'zh' && k % 2 ? [{ segment: part, index: 0 }] : seg.segment(part)) {
+      const p = out[out.length - 1], fresh = first; first = false; if (/^\s+$/.test(s)) { if (p && !p.space) out.push({ s: ' ', loud: false, space: true }); continue; }
+      const stay = p && !p.space && (CLOSE.test(s) || OPEN.test(p.s) || (/[\d:.〜～]$/.test(p.s) && /^[\d:.]/.test(s)) || (p.loud === loud && !fresh && ((/\d$/.test(p.s) && /^\p{L}/u.test(s)) || (/第$|\d[时時点]$|^その$/.test(p.s) && /^\d/.test(s)) /* 第3夜, 1回, 3時4分: a number keeps what it counts */
+        || (lang === 'zh' && !STOP.test(p.s) && p.s.length + s.length < 7 && ((HANGS.test(s) && !/^上[星周次个回]/.test(part.slice(index))) || ALONE.test(p.s) || (COUNTS.test(p.s) && s.length < 3) || /(?:了个|[闻听看碰等想猜做找收抓说走]到)$/.test(p.s + s)))
+        || (lang === 'ja' && !STOP.test(p.s) && (KANA.test(s) || PAIR.test(`${p.s}/${s}`))))));
+      if (stay) { if (/^[「『（【〈《〔｛(\[“‘@#$]+$/.test(p.s)) p.loud = loud; p.s += s; bits.get(p)!.push(s); } else { const w: Word = { s, loud, space: false, ...(p?.loud && !loud && (lang === 'zh' ? HANGS.test(s) : KANA.test(s) && !NEW.test(part)) ? { hangs: true } : {}) }; out.push(w); bits.set(w, [s]); }
+    } });
+  });
+  if (lang === 'ja') for (let i = out.length - 1; i >= 0; i--) { const w = out[i]!, l = w.space ? [] : halve(bits.get(w)!); if (l.length > 1) out.splice(i, 1, ...l.map((x) => ({ s: x.join(''), loud: w.loud, space: false }))); }
+  if (lang === 'zh') for (let i = out.length - 1; i > 0; i--) { const w = out[i]!, p = out[i - 1]!; if (/^\p{sc=Han}[。，！？…—”’）]*$/u.test(w.s) && !w.hangs && p.loud === w.loud && !p.space && !STOP.test(p.s) && p.s.length + w.s.length < 8) { p.s += w.s; out.splice(i, 1); } } // the last sign of a sentence does not stand alone on a line either
+  for (const w of out) w.s = w.s.replaceAll(STAR, '*'); return out;
 }
 /** A name in her own handwriting, which knows no capitals. In Japanese the small letters are hiragana: ルミ says it, るみ writes it. */
 export const small = (name: string, lang: Lang): string => { const s = name.toLowerCase(); return lang === 'ja' ? s.replace(/[ァ-ヴ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96)) : s; };

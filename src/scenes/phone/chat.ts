@@ -5,7 +5,7 @@ import { tr } from '../../engine/i18n.ts';
 import { weigh } from '../../engine/words.ts';
 import type { Game } from '../../game.ts';
 import { iconUrl } from '../../art/icons.ts';
-import { caps, loud } from '../../ui/loud.ts';
+import { caps, loud, whole } from '../../ui/loud.ts';
 import { scroller } from '../../ui/nav.ts';
 import { P } from '../../ui/strings_phone.ts';
 import { INK, LIP, PINK, blobPts, dot, g as grp, hatch, heartPts, lined, ln, path, pen, poly, ring, rnd, sh, sheet, svg, tone, uri, wob } from './draw.ts';
@@ -113,7 +113,7 @@ export class Chat implements App {
   }
   /** They fly in exactly where a finger in a hurry is still tapping. Nobody has read them yet, so nobody has chosen one. */
   private early(e: MouseEvent): boolean { return !this.g.ui.fast && (e.timeStamp - this.born < 450 || arriving(e.currentTarget as HTMLElement)); } private born = 0;
-  private strip(r: Reply, i: number, then?: () => void): HTMLElement { const b = h('button.ph-strip', { onclick: (e: MouseEvent) => { if (this.early(e)) return; this.answer(r, i, b); then?.(); }, 'data-go': 'reply' }, h('span')); this.strips.append(b); this.live.do(() => { b.firstElementChild!.textContent = tr(r.t); skin(b, (w, hh) => strip(w, hh, i + 11, '#fff6e4', 6)); }); this.enter(b, i); return b; }
+  private strip(r: Reply, i: number, then?: () => void): HTMLElement { const b = h('button.ph-strip', { onclick: (e: MouseEvent) => { if (this.early(e)) return; this.answer(r, i, b); then?.(); }, 'data-go': 'reply' }, h('span')); this.strips.append(b); this.live.do(() => { b.firstElementChild!.replaceChildren(...whole(tr(r.t))); skin(b, (w, hh) => strip(w, hh, i + 11, '#fff6e4', 6)); }); this.enter(b, i); return b; }
   private enter(b: HTMLElement, i: number): void { b.animate([{ transform: `translate(${i % 2 ? 60 : -60}px, 260px) rotate(${i % 2 ? 9 : -9}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { id: 'in', duration: 300, delay: i * 60, easing: 'cubic-bezier(.2,1.35,.4,1)', fill: 'backwards' }); if (!i) this.g.snd.sfx('page', { vol: 0.5 }); }
   private clearStrips(but?: HTMLElement): void { this.answered = true; for (const [i, e] of [...this.strips.children].entries()) { if (e === but) continue; (e as HTMLElement).inert = true; const a = e.animate([{ transform: 'none' }, { transform: `translate(${wob(i, 3) * 90}px, 420px) rotate(${wob(i, 5) * 24}deg)` }], { duration: 300, easing: 'ease-in', fill: 'forwards' }); a.onfinish = () => { e.remove(); this.layout(); }; } this.o.turn?.(false); }
   /** Your paper flies into the chat and stays there. */
@@ -133,7 +133,7 @@ export class Chat implements App {
     const u = this.o.script.unknown!, t = this.threads.get('them')!; this.heads.get('them')!.classList.remove('off'); t.say(u.t, 'them', 0.1);
     const b = h('button.ph-offer', { onclick: (e: MouseEvent) => { if (!this.o.canPay()) { this.g.snd.sfx('ui_deny'); b.animate([{ transform: 'translateX(-9px)' }, { transform: 'translateX(9px)' }, { transform: 'none' }], { duration: 160 }); this.price(); return; } if (!this.armed) { this.armed = 9; this.at = e.timeStamp; this.g.snd.sfx('ui_ok', { rate: 0.7 }); this.price(); return; } if (e.timeStamp - this.at >= NERVOUS) this.o.onOffer(); else this.at = e.timeStamp; } }, h('b'), h('span.cost', null, h('i', { style: { backgroundImage: iconUrl('dust', 120) } }), String(u.cost)), h('small')); this.offer = b; this.phone.over.append(b); this.live.do(() => this.price()); this.layout(); this.count();
   }
-  private price(): void { const b = this.offer, can = this.o.canPay(); if (!b) return; if (!can) this.armed = 0; b.classList.toggle('armed', this.armed > 0); b.classList.toggle('poor', !can); b.firstElementChild!.textContent = tr(this.o.script.unknown!.offer); b.lastElementChild!.textContent = !can ? tr(P.poor) : this.armed ? tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more) : ''; skin(b, (w, hh) => tag(w, hh)); }
+  private price(): void { const b = this.offer, can = this.o.canPay(); if (!b) return; if (!can) this.armed = 0; b.classList.toggle('armed', this.armed > 0); b.classList.toggle('poor', !can); b.firstElementChild!.replaceChildren(...whole(tr(this.o.script.unknown!.offer))); b.lastElementChild!.textContent = !can ? tr(P.poor) : this.armed ? tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more) : ''; skin(b, (w, hh) => tag(w, hh)); }
   end(): void { this.strips.remove(); this.offer?.remove(); }
 }
 /** A paper tag with a hole and a pin through it. */

@@ -5,6 +5,7 @@ import { t } from '../content/t.ts';
 import { kiss } from '../art/cards.ts';
 import type { Game } from '../game.ts';
 import { paperShape } from './ink.ts';
+import { whole } from './loud.ts';
 
 /** Small pictures that the story puts in front of you: her ID card, a page from the moth guide, a hand from the wardrobe. One at a time. */
 interface Place { x: number; y: number; w: number; r: number; sfx: string; /** Drawn by hand below instead of being just a picture. */ make?: (g: Game, img: HTMLElement) => HTMLElement }
@@ -19,11 +20,11 @@ const TXT = {
 };
 /** Her ID. The photo is the only official one in which somebody holds toast. */
 export function card(_g: Game, img: HTMLElement): HTMLElement {
-  const row = (a: string, b: string) => h('div.ci-row', null, h('small', null, a), h('b', null, b)); const print = h('img.ci-kiss', { src: kiss().toDataURL(), alt: '' });
+  const row = (a: string, b: string) => h('div.ci-row', null, h('small', null, a), h('b', null, ...whole(b))); const print = h('img.ci-kiss', { src: kiss().toDataURL(), alt: '' });
   return h('div.ci-card', { style: { backgroundImage: paperShape(660, 430, 5, '#ffd9e6') } }, h('div.ci-photo', null, img), h('div.ci-rows', null, row(tr(TXT.name), tr(TXT.lumi)), row(tr(TXT.age), '26'), row(tr(TXT.eyes), tr(TXT.eyes2)), row(tr(TXT.home), tr(TXT.home2)), h('div.ci-row.sign', null, h('small', null, tr(TXT.sign)), print)));
 }
 /** The page that is missing from your moth guide. Printed text, so it is polite and wrong. */
-function page(_g: Game, img: HTMLElement): HTMLElement { return h('div.ci-page', null, img, h('div.ci-print', null, h('b', null, tr(TXT.luna)), h('i', null, TXT.latin), h('p', null, tr(TXT.text)))); }
+function page(_g: Game, img: HTMLElement): HTMLElement { return h('div.ci-page', null, img, h('div.ci-print', null, h('b', null, tr(TXT.luna)), h('i', null, TXT.latin), h('p', null, ...whole(tr(TXT.text))))); }
 
 let shown: HTMLElement | null = null;
 export function cutin(g: Game, name: CutName | null): void {

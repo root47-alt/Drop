@@ -2,6 +2,7 @@ import { kiss } from '../../art/cards.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { CREAM, INK, LILAC, PINK, WARM, area, bend, dice, doodle, fill, form, group, line, poly, round, spot, svg, wob, type P2, type P3 } from '../../ui/scrap.ts';
+import { whole } from '../../ui/loud.ts';
 import type { Line } from '../../ui/strings_ending.ts';
 import { bus } from './props.ts';
 
@@ -56,8 +57,8 @@ export function bill(g: Game, host: HTMLElement, list: readonly Line[], words: R
   for (const x of list) {
     const id = x.id ?? '', draw = ICON[id], r = wob(++turn, 11) * 0.9; let e: HTMLElement;
     if (x.head) e = h(`div.en-head${id === 'top' ? '.top' : ''}`, null, h('b', null, say(x.head)), x.w ? h('em', null, x.w) : null);
-    else if (x.who) e = h('div.en-item', null, h('i.en-ico', { html: draw ? draw() : '', style: { transform: `rotate(${r * 6}deg)` } }), h('div', null, h('p', null, h('b', null, say(x.who)), h('u'), x.w ? h('em', null, x.w) : null), h('span', null, x.what ? say(x.what) : '')));
-    else e = h(`div.en-word${id ? '.' + id : ''}`, null, say(x.text!));
+    else if (x.who) e = h('div.en-item', null, h('i.en-ico', { html: draw ? draw() : '', style: { transform: `rotate(${r * 6}deg)` } }), h('div', null, h('p', null, h('b', null, say(x.who)), h('u'), x.w ? h('em', null, x.w) : null), h('span', null, ...whole(x.what ? say(x.what) : ''))));
+    else e = h(`div.en-word${id ? '.' + id : ''}`, null, ...whole(say(x.text!)));
     e.style.transform = `rotate(${r * 0.5}deg)`; inner.append(e); rows.push({ id, el: e, y: 0 });
   }
   host.append(el); const height = el.offsetHeight; for (const r of rows) r.y = r.el.offsetTop + r.el.offsetHeight / 2; const hole = rows.find((r) => r.id === 'hole');

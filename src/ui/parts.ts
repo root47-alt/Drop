@@ -28,7 +28,7 @@ const stem = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').sp
 /** The words that carry the rules stand out: REAL is green, ACTING is red, the Blackout is black. They stand in capitals; Chinese and Japanese have them between stars or simply in the text. */
 export function keyed(text: T): HTMLElement {
   const e = h('span'), real = tr(S.real), act = tr(S.acting), cjk = spaceless(getLang()), at = cjk ? new RegExp(`(\\*[^*]+\\*|${[real, act, tr(S.blackout)].join('|')})`) : /((?:\p{Lu}{2,} )*\p{Lu}{3,})/u;
-  marked(text).split(at).forEach((x, i) => { const w = x.replaceAll('*', ''), is = (s: string): boolean => (cjk ? w.includes(s) : stem(w) === stem(s)); if (w) e.append(i % 2 ? h(`b.key.${is(real) ? 'real' : is(act) ? 'acting' : 'odd'}`, null, w) : w); }); return e;
+  marked(text).split(at).forEach((x, i) => { const w = x.replaceAll('*', ''), is = (s: string): boolean => (cjk ? w.includes(s) : stem(w) === stem(s)); if (w) e.append(...(i % 2 ? [h(`b.key.${is(real) ? 'real' : is(act) ? 'acting' : 'odd'}`, null, w)] : whole(w))); }); return e;
 }
 /** A photo on its own sheet of paper, with a line of handwriting below. `body` is a canvas or a picture. */
 export function print(body: HTMLElement, w: number, hh: number, o: { seed?: number; cap?: string; pad?: number; foot?: number; cls?: string; fill?: string } = {}): HTMLElement {
@@ -71,7 +71,7 @@ export function round(nav: Nav | null, l: readonly HTMLElement[], k: string): bo
 export function ask(g: Game, text: string, yes: string, no: string, o: { danger?: boolean; sub?: string } = {}): Promise<boolean> {
   return new Promise((r) => {
     let v = false; const w = win(g, { w: 980, h: 470, rot: 1.4, cls: 'tm-ask', sheet: { seed: 9, torn: 'b', drop: 16 }, dim: 0.5, first: (p) => p.querySelector<HTMLElement>('.stay'), onClose: () => r(v) }); const stay = btn(no, () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 5, go: 'stay', cls: 'big.stay', ...(o.danger ? { fill: PINK, edge: INK } : {}) });
-    const row = h('div.row', null, btn(yes, () => { v = true; g.snd.sfx('ui_ok'); w.close(); }, { seed: 8, ...(o.danger ? {} : { fill: PINK, edge: INK }), danger: o.danger, go: o.danger ? undefined : 'yes', cls: 'big' }), stay); w.page.append(h('p.q', null, text), o.sub ? h('p.s', null, o.sub) : '', row); g.snd.sfx('page', { vol: 0.7 });
+    const row = h('div.row', null, btn(yes, () => { v = true; g.snd.sfx('ui_ok'); w.close(); }, { seed: 8, ...(o.danger ? {} : { fill: PINK, edge: INK }), danger: o.danger, go: o.danger ? undefined : 'yes', cls: 'big' }), stay); w.page.append(h('p.q', null, ...whole(text)), o.sub ? h('p.s', null, ...whole(o.sub)) : '', row); g.snd.sfx('page', { vol: 0.7 });
     const two = [...row.children] as HTMLElement[]; for (let s = 60; s > 42 && two[0]!.offsetWidth + two[1]!.offsetWidth > 860;) { s--; for (const b of two) b.style.fontSize = `${s}px`; } // both have to stay on the paper
   });
 }

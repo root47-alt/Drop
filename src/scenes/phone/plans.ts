@@ -6,7 +6,7 @@ import { clamp } from '../../engine/ease.ts';
 import { tr } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import { MAX_TRICKS, SOCKETS, type Bulb } from '../../game/run.ts';
-import { snug } from '../../ui/loud.ts';
+import { snug, whole } from '../../ui/loud.ts';
 import { P } from '../../ui/strings_phone.ts';
 import { INK, PINK, dot, g as grp, lined, ln, outline, pen, ring, path, sh, sheet, svg, tape, wob, type Sheet } from './draw.ts';
 import { NERVOUS, blotch, box, skin, type Live } from './shell.ts';
@@ -28,7 +28,7 @@ export class Plans {
   private rule(id: RuleId, i: number, live: Live): void { const b = h('div.ph-rule', { style: { left: `${20 + (i % 2) * 404 + 8 * wob(i, 2)}px`, top: `${236 + (i >> 1) * 236 + 14 * wob(i, 5)}px`, transform: `rotate(${(2.6 * wob(i, 7)).toFixed(1)}deg)` } }, h('i', { style: { backgroundImage: iconUrl(id, 200) } }), h('span')); this.el.append(b); live.do(() => { b.lastElementChild!.textContent = tr(items.rules[id].name); skin(b, (w, hh) => sheet(w, hh, i + 51, { torn: 'b', fill: ['#fff6e4', '#e7dcff', '#fff0bf', '#ffd3e2'][i % 4], ink: 5, amp: 7 }) + grp(tape(120, 40, i + 2, '#dfe5c8', 'bars'), `translate(${w / 2 - 60} -14) rotate(${3 * wob(i, 9)})`)); }); }
   private paper(p: Plan, live: Live): void {
     const { x, y, r, w, h: hh } = p.at, b = h('button.ph-plan', { onclick: (e: MouseEvent) => this.tap(p, e.timeStamp), onpick: () => { if (this.armed && this.armed !== p.id) this.arm(''); }, 'data-go': p.id, style: { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${hh}px` } }, h('div.skin', { html: svg(w, hh, sheet(w, hh, p.id.length * 3 + 5, p.paper)) }), h('div.mark', { html: svg(w, hh, MARK(w, hh)) }), h('div.pic', { html: svg(300, 260, grp(p.draw, 'translate(150 130)')) }), h('div.extra', { html: svg(w, hh, p.extra ?? '') }), h('div.tx', null, h('div.t'), h('div.e'), h('div.y'), h('div.y.warn')), h('div.shade', { html: svg(w, hh, path(outline(w, hh, p.id.length * 3 + 5, p.paper), '#1c0f38', 'opacity=".66"')) }), h('div.go', null, h('span'))); b.style.setProperty('--r', `${r}deg`); if (p.left) b.classList.add('left'); this.papers.set(p.id, b); this.el.append(b);
-    live.do(() => { b.querySelector('.t')!.textContent = tr(p.title); b.querySelector('.y')!.textContent = tr(p.why); b.querySelector('.warn')!.textContent = p.warn ? tr(p.warn) : ''; this.gains(); const go = b.querySelector<HTMLElement>('.go')!; go.firstElementChild!.textContent = tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more); if (b.isConnected) this.fit(b, hh); });
+    live.do(() => { b.querySelector('.t')!.textContent = tr(p.title); b.querySelector('.y')!.replaceChildren(...whole(tr(p.why))); b.querySelector('.warn')!.replaceChildren(...whole(p.warn ? tr(p.warn) : '')); this.gains(); const go = b.querySelector<HTMLElement>('.go')!; go.firstElementChild!.textContent = tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more); if (b.isConnected) this.fit(b, hh); });
   }
   /** The next paper covers the lower edge. A longer translation gives way: first the sentences, then the title, and then all of it moves up a little. */
   private fit(b: HTMLElement, hh: number): void { const tx = b.querySelector<HTMLElement>('.tx')!, all = [['.warn', 34], ['.y', 34], ['.t', 48]] as const, part = (k: string): HTMLElement => b.querySelector<HTMLElement>(k)!; for (const [k] of all) part(k).style.fontSize = ''; for (const [k, least] of all) snug(part(k), hh - 60, Infinity, least, tx); tx.style.top = `${30 - clamp(tx.offsetHeight - (hh - 78), 0, 16)}px`; }
