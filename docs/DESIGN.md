@@ -223,7 +223,7 @@ Measured with `tools/sim_week.ts` (400 weeks each, all nights played to the end)
 
 | Player | Weeks without LIGHTS OUT | |
 |---|---|---|
-| picks blind | 18% | about 2.4 times LIGHTS OUT a week |
+| picks blind | 18% | about 2.1 times LIGHTS OUT a week |
 | casual (believes what most of her says) | 90% | wins 98 95 94 87 95 99 % of the hands of nights 1 to 6 |
 | reasons about one draw, remembers nothing | 99% | |
 | remembers what was proven | 99% | |
