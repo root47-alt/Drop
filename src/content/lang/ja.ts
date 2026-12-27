@@ -2143,7 +2143,7 @@ const book: Record<string, string> = {
   "a wall": "壁",
   "Made with the help of generative AI for pictures, sound and text, directed and edited by hand.": "絵と音と文章は、生成AIの助けを借りて制作。監修と編集は、人の手で行いました。",
   "LETTERS": "文字",
-  "Itim, Caveat Brush, Londrina Solid and Grenze Gotisch, used under the SIL Open Font License 1.1": "Itim、Caveat Brush、Londrina Solid、Grenze Gotisch。SIL Open Font License 1.1にもとづいて使用",
+  "Itim, Caveat Brush, Londrina Solid and Grenze Gotisch, used under the SIL Open Font License 1.1": "Itim, Caveat Brush, Londrina Solid, Grenze Gotisch。SIL Open Font License 1.1にもとづいて使用",
   "TOTAL": "合計",
   "No lamps were harmed. Several were kissed.": "ランプに危害は加えていません。キスは、数台にしました。",
   "Thank you for leaving a light on.": "明かりをつけておいてくれて、ありがとう。",

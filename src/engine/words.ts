@@ -10,8 +10,8 @@ const HANGS = /^(?:[的了吗呢吧啊呀嘛着过们地得儿上里]|的是|过
   /** Words of this game that the dictionary cuts in two. The longer one comes first. */
   KNOWN = new RegExp(`(${[
     '自行车|公交站牌|公交车|冰箱门|车棚|车灯|彩灯|灭蚊灯|洗发水|吐司边|整条街|楼梯口|自动门|柜门|展柜|铁盒|纸筒|卫生纸|书页|相册|别人家|说明书|身份证|蝴蝶结|飞蛾|证物|家规|电费|供电局|艺术家|管理员|工人',
-    '感叹号|小动作|生成式|百分之一|胳膊肘|下巴上|脸上|身后|墙头|(?<!明)明天|本月|上星期|一阵子|头一回|一整局|第一片|六楼|六层|静音|真巧|好看|金黄|满满|湿透|及格|没事|不用|怎么样|怎么回事|太好了|有没有|要是(?!的)',
-    '配不成对|画过的|点点头|指指|问问|讲讲|试了试|说句话|不好意思|好意思|过意不去|绝不会|睡不着|睁不开|逃不过|塞进来|掉下来|停下来|停不下来|递过来|扣过去|转过身|回过头|进来|下来|发来|发牌|抽牌|关上|坐车|握紧|选错|屏住|捂住|弄掉|翘起|倒吸|顺口|预热|签收|背对着|得(?=很)',
+    '感叹号|小动作|生成式|百分之一|胳膊肘|下巴上|脸上|身后|墙头|(?<!明)明天|本月|上星期|一阵子|头一回|一整局|第一片|六楼|六层|静音|真巧|好看|金黄|满满|湿透|及格|没事|不用|怎么样|怎么回事|太好了|有没有人?|要是(?!的)',
+    '配不成对|画过的|点点头|指指|问问|讲讲|试了试|说句话|不好意思|好意思|过意不去|绝不会|睡不着|睁不开|逃不过|塞进来|掉下来|停下来|停不下来|递过来|扣过去|转过身|回过头|进来|下来|发来|发牌|抽牌|关上|坐车|握紧|选错|屏住|捂住|弄掉|翘起|倒吸|顺口|预热|签收|背对着|得(?=很)|归[我你她它]了?|为了[我你她它]|才来的?|谁先眨眼|英明决定|找找|试试|想想|听听|聊聊|坐坐|翻翻|数数|练练',
   ].join('|')})`);
 /**
  * Japanese: hiragana after a word are its endings and stay with it, だっ|た. In a long row of them the dictionary is lost, so these words are looked for by name: after a particle a line may end before them.
@@ -63,7 +63,7 @@ export function words(text: string, lang: Lang): Word[] {
  */
 export function fold(l: readonly { s: string; x: number; w: number }[], wide: number): number[] {
   const n = l.length, long = (a: number, b: number): number => l[b]!.x + l[b]!.w - l[a]!.x, fits = (a: number, b: number): boolean => a === b || long(a, b) <= wide; let count = 1; for (let i = 1, from = 0; i < n; i++) if (!fits(from, i)) { count++; from = i; } if (count < 2) return [];
-  const stop = (i: number): number => { const s = l[i]!.s; return /[。！？!?…—～〜♪][」』”’）]?$/.test(s) ? 0 : /[、，：；,:;」』”]$/.test(s) ? 0.6 : /[ぁ-ん]$/.test(s) ? (/[をはがにへもでとてば]$/.test(s) ? 1.4 : 2) : 2; };
+  const stop = (i: number): number => { const s = l[i]!.s; return /[。！？!?…—～〜♪][」』”’）]?$/.test(s) ? 0 : /[、，：；,:;」』”]$/.test(s) ? 0.6 : /[ぁ-ん]$/.test(s) ? (/[をはがにへもでとてば]$/.test(s) ? 1.4 : 2) : /[才就都也还又再很太更没不别从把被给跟和对向往为比在]$/.test(s) ? 3 : 2; };
   const gap = (a: number, b: number): number => { const r = Math.max(0, 1 - long(a, b) / wide), last = b === n - 1; return r * r * (last ? 0.8 : 2.5) + (last && r > 0.7 && stop(a - 1) > 0 ? 1.5 : 0); };
   let best: { cost: number; ends: number[] }[] = l.map((_, i) => (fits(0, i) ? { cost: gap(0, i), ends: [] } : { cost: Infinity, ends: [] })); // the first lines up to and including piece i
   for (let k = 1; k < count; k++) best = l.map((_, i) => { let top = { cost: Infinity, ends: [] as number[] }; for (let j = i; j > 0 && fits(j, i); j--) { const b = best[j - 1]!, cost = b.cost + stop(j - 1) + gap(j, i); if (cost < top.cost) top = { cost, ends: [...b.ends, j - 1] }; } return top; });

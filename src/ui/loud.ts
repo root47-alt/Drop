@@ -9,9 +9,9 @@ import { fold, spaceless, words } from '../engine/words.ts';
  */
 export function settle(e: HTMLElement): void {
   if (!spaceless(getLang()) || !e.offsetWidth || e.querySelector('br')) return; const l: HTMLElement[] = [], PIECE = 'word, .w, .whole'; let odd = false, end = false; /* a heading may stand above the text, but nothing in the middle of it */
-  const walk = (x: Element): void => { for (const n of x.childNodes) { if (!(n instanceof HTMLElement)) { if (n.textContent!.trim()) odd = true; continue; } const { display, position } = getComputedStyle(n); if (position === 'absolute' || display === 'none') continue; if (!display.startsWith('inline')) end ||= l.length > 0; else if (n.matches(PIECE) || !n.querySelector(PIECE)) { l.push(n); odd ||= end; } else walk(n); } };
-  walk(e); if (odd || l.some((x) => x.offsetParent !== l[0]!.offsetParent)) return; const c = getComputedStyle(e), wide = e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
-  const was = e.style.whiteSpace; e.style.whiteSpace = 'nowrap'; const at = l.map((x) => ({ s: x.textContent!, x: x.offsetLeft, w: x.offsetWidth })); e.style.whiteSpace = was; const z = at.at(-1); if (!z || z.x + z.w - at[0]!.x <= wide + 2) return; /* a bubble as wide as its one line, give or take half a pixel */ for (const i of fold(at, wide)) l[i]!.after(h('br'));
+  const walk = (x: Element): void => { for (const n of x.childNodes) { if (!(n instanceof HTMLElement)) { if (/[^ ]/.test(n.textContent!)) odd = true; continue; } const { display, position } = getComputedStyle(n); if (position === 'absolute' || display === 'none') continue; if (!display.startsWith('inline')) end ||= l.length > 0; else if (n.matches(PIECE) || !n.querySelector(PIECE)) { l.push(n); odd ||= end; } else walk(n); } };
+  walk(e); const one = l[0], end1 = l.at(-1); if (!one || !end1 || odd || l.some((x) => x.offsetParent !== one.offsetParent) || end1.offsetTop - one.offsetTop < one.offsetHeight / 2) return; /* nothing to do when all of it stands on one line */ const c = getComputedStyle(e), wide = e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
+  const was = e.style.whiteSpace; e.style.whiteSpace = 'nowrap'; const at = l.map((x) => ({ s: x.textContent!, x: x.offsetLeft, w: x.offsetWidth })); e.style.whiteSpace = was; for (const i of fold(at, wide)) l[i]!.after(h('br'));
 }
 /** The pieces that were made just now. As soon as their text stands on the page, its lines are settled; some papers are written first and put up later. */
 let fresh: HTMLElement[] = [];
@@ -19,7 +19,7 @@ const block = (e: HTMLElement): HTMLElement | null => { let p = e.parentElement;
 const tidy = (l: HTMLElement[], left = 180): void => { const wait: HTMLElement[] = [], on = new Set<HTMLElement>(); for (const e of l) { const b = e.isConnected ? block(e) : null; if (b?.offsetWidth) on.add(b); else wait.push(e); } for (const b of on) settle(b); if (wait.length && left) requestAnimationFrame(() => tidy(wait, left - 1)); };
 /** A word that may not be cut. Long ones may, or they would hang out of a narrow note. Its own tag, because many a style sheet has plans for every span. */
 function piece(s: string): Node | string {
-  if (!s.trim()) return ' '; const e = h(s.length > 1 && s.length < 8 ? 'word.whole' : 'word', null, s); if (!fresh.length) queueMicrotask(() => { const l = fresh; fresh = []; tidy(l); }); fresh.push(e); return e;
+  if (!s.trim()) return s.includes('\n') ? '\n' : ' '; const e = h(s.length > 1 && s.length < 8 ? 'word.whole' : 'word', null, s); if (!fresh.length) queueMicrotask(() => { const l = fresh; fresh = []; tidy(l); }); fresh.push(e); return e;
 }
 /** One sentence or a label in pieces like that. */
 export const whole = (s: string): (Node | string)[] => (spaceless(getLang()) ? words(s, getLang()).map((w) => piece(w.s)) : [s]);

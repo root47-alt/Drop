@@ -21,7 +21,7 @@ class Line {
     const text = say(); this.say = say; this.seed = seed; this.text = text; clear(this.body); this.cs = []; this.n = 0; this.at = 0; this.pause = 0; this.typing = true;
     // Words in capitals are her mouth putting on a show: bigger and brighter. On paper they are terms.
     const mark = h('span.mark'), lang = getLang(), show = this.kind === 'speech' || this.kind === 'paper' || (this.kind === 'tell' && spaceless(lang)); for (const w of words(text, lang)) { if (w.space) { this.body.append(' '); continue; } const e = h(`span.w${w.loud && show ? '.loud' : ''}`); for (const ch of w.s) { const c = h('span.c', null, ch); this.cs.push(c); e.append(c); } const l = w.hangs ? this.body.lastElementChild : null; if (l) { const both = h('span.whole'); l.replaceWith(both); both.append(l, e); } else this.body.append(e); } (this.body.lastElementChild ?? this.body).append(mark);
-    this.el.classList.remove('on', 'ready', 'dim'); void this.el.offsetWidth; this.el.classList.add('on'); settle(this.el);
+    this.el.classList.remove('on', 'ready', 'dim'); void this.el.offsetWidth; this.el.classList.add('on'); settle(getComputedStyle(this.body).display === 'inline' ? this.el : this.body); // the narrator's strip is a grid, the lines are one level deeper
     const w = this.el.offsetWidth, hh = this.el.offsetHeight; if (this.kind === 'tell') this.el.style.top = hh > 176 ? `${1066 - hh}px` : ''; /* three lines grow upwards, not over the edge */ if (this.kind === 'speech' || this.kind === 'tell') this.el.style.backgroundImage = brushShape(w, hh, seed % 7 + 1); else if (this.kind === 'paper') this.el.style.backgroundImage = paperShape(w, hh, seed % 9 + 1);
   }
   update(dt: number, fast: boolean, speed: number): void {

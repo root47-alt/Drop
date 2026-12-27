@@ -15,4 +15,5 @@ html:is(:lang(zh-Hans), :lang(ja)) .ph-card .gap ~ p { display: flow-root; } /* 
 /* Places that were drawn around the small letters of one English word. */
 html:lang(zh-Hans) .tm-knob .tag i { top: 45px; font-size: 47px; } /* two signs on the paper of three words */
 html:lang(zh-Hans) .strip .nm { top: 33px; font-size: 50px; } html:lang(zh-Hans) .strip .ds { top: 89px; } /* the paper is torn off just above */
+html:is(:lang(zh-Hans), :lang(ja)) .en-lip { -webkit-text-stroke-width: .04em; } html:is(:lang(zh-Hans), :lang(ja)) .en-lip.big { -webkit-text-stroke-width: .03em; } /* a lipstick is no pencil */
 html:is(:lang(zh-Hans), :lang(ja)) .en-lip b { font-size: 1.16em; } html:is(:lang(zh-Hans), :lang(ja)) .en-lip.big, html:is(:lang(zh-Hans), :lang(ja)) .en-lip.big b { font-size: 250px; } /* these signs are as tall as the line, capitals only fill two thirds of it */
