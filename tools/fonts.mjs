@@ -23,14 +23,17 @@ const FONTS = {
   'zcool-kuaile': { name: 'ZCOOL KuaiLe', version: '0.4.2', sha: 'bc218a547914684c' }, 'long-cang': { name: 'Long Cang', version: '0.4.1', sha: 'a1236ac99a5b1b05' }, 'zcool-qingke-huangyou': { name: 'ZCOOL QingKe HuangYou', version: '0.4.1', sha: 'b92b125dcbf8641d' },
   'yusei-magic': { name: 'Yusei Magic', version: '0.4.2', sha: '972e3a23b22a88f6' }, yomogi: { name: 'Yomogi', version: '0.4.2', sha: 'd15a6af615587dfe' }, 'rocknroll-one': { name: 'RocknRoll One', version: '0.4.2', sha: '11c4b43623726ca0' }, 'reggae-one': { name: 'Reggae One', version: '0.4.2', sha: '257f35deef5ace5d' },
 };
-/** The files of a language by role. When a sign is missing in one of them, the css asks the others in this order. `rest` has nothing but the signs that Chinese fonts leave out: notes, stars, hearts. */
+/** The files of a language by role. When a sign is missing in one of them, the css asks the others in this order. `rest` has nothing but the signs that Chinese fonts leave out: notes, stars, hearts. `pen` has the signs of CLEAR. */
 export const SETS = {
-  zh: { body: 'zcool-kuaile', hand: 'long-cang', num: 'zcool-qingke-huangyou', rest: 'rocknroll-one' },
+  zh: { body: 'zcool-kuaile', hand: 'long-cang', num: 'zcool-qingke-huangyou', rest: 'rocknroll-one', pen: 'yomogi' },
   ja: { body: 'yusei-magic', hand: 'yomogi', num: 'rocknroll-one', title: 'reggae-one' },
   names: { zh: 'zcool-kuaile', ja: 'yusei-magic' },
 };
 /** What src/ui/ui.ts loads for everybody. Latin letters come from here in every language. */
 export const LATIN = ['itim/files/itim-latin-400', 'itim/files/itim-latin-ext-400', 'caveat-brush/files/caveat-brush-latin-400', 'caveat-brush/files/caveat-brush-latin-ext-400', 'londrina-solid/files/londrina-solid-latin-400', 'grenze-gotisch/files/grenze-gotisch-latin-700', 'grenze-gotisch/files/grenze-gotisch-latin-ext-700'];
+
+/** Signs that the font of her handwriting writes so fast that nobody can read them on a screen. Long Cang makes two little hooks of the 以 in "can i?", the most important word she has. */
+const CLEAR = '以';
 
 // ---------------------------------------------------------------- which signs
 const run = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => String.fromCodePoint(a + i)).join('');
@@ -57,11 +60,13 @@ function cmap(b) {
   return brotliDecompressSync(b.subarray(p, p + b.readUInt32BE(20))).subarray(found);
 }
 /** The code of every sign that a TTF or woff2 file can draw. */
-export function signsIn(file) {
-  const m = cmap(readFileSync(file)), has = new Set();
+export const signsIn = (file) => new Set(signsOf(readFileSync(file)).keys());
+/** The same with the number of the drawing. */
+function signsOf(b) {
+  const m = cmap(b), has = new Map();
   for (let i = m.readUInt16BE(2); i--;) {
-    const o = m.readUInt32BE(8 + i * 8), kind = m.readUInt16BE(o); if (kind === 12) for (let j = m.readUInt32BE(o + 12); j--;) { const q = o + 16 + j * 12, a = m.readUInt32BE(q), g = m.readUInt32BE(q + 8); for (let c = a; c <= m.readUInt32BE(q + 4); c++) if (g + c - a) has.add(c); }
-    if (kind === 4) { const n = m.readUInt16BE(o + 6); for (let j = 0; j < n; j += 2) { const end = m.readUInt16BE(o + 14 + j), a = m.readUInt16BE(o + 16 + n + j), d = m.readUInt16BE(o + 16 + n * 2 + j), r = o + 16 + n * 3 + j, w = m.readUInt16BE(r); for (let c = a; c <= end && c < 0xffff; c++) { const g = w ? m.readUInt16BE(r + w + (c - a) * 2) : c; if (g && (g + d) & 0xffff) has.add(c); } } }
+    const o = m.readUInt32BE(8 + i * 8), kind = m.readUInt16BE(o); if (kind === 12) for (let j = m.readUInt32BE(o + 12); j--;) { const q = o + 16 + j * 12, a = m.readUInt32BE(q), g = m.readUInt32BE(q + 8); for (let c = a; c <= m.readUInt32BE(q + 4); c++) if (g + c - a) has.set(c, g + c - a); }
+    if (kind === 4) { const n = m.readUInt16BE(o + 6); for (let j = 0; j < n; j += 2) { const end = m.readUInt16BE(o + 14 + j), a = m.readUInt16BE(o + 16 + n + j), d = m.readUInt16BE(o + 16 + n * 2 + j), r = o + 16 + n * 3 + j, w = m.readUInt16BE(r); for (let c = a; c <= end && c < 0xffff; c++) { const g = w ? m.readUInt16BE(r + w + (c - a) * 2) : c; if (g && (g + d) & 0xffff) has.set(c, (g + d) & 0xffff); } } }
   }
   return has;
 }
@@ -77,6 +82,19 @@ function original(id, src) {
   const f = get(); if (!f || print(f) !== sha) throw new Error(`${name}: the download is not the font that this tool knows (${dir})`); return f;
 }
 
+// ---------------------------------------------------------------- where a sign sits in its square
+/** Two of the Chinese fonts have , ; : ! ? in the middle of the square, as people in Taiwan write them. In mainland China they stand close behind the word, or every line gets holes. How far to the left, in parts of the type size. */
+const SIT = { 'long-cang': { '，；': -0.28, '：': -0.3, '！': -0.28, '？': -0.19 }, 'zcool-qingke-huangyou': { '，；': -0.24, '：！': -0.23 } };
+/** Moves these signs. All of them are put together from another sign (a "composite"), so there is only the place of that part to change. */
+function sit(id, ttf) {
+  if (!SIT[id]) return ttf; const b = Buffer.from(ttf), T = {}, codes = signsOf(b); for (let q = 12, i = b.readUInt16BE(4); i--; q += 16) T[b.toString('latin1', q, q + 4)] = b.readUInt32BE(q + 8); const add = (o, d) => b.writeInt16BE(b.readInt16BE(o) + d, o), wide = b.readUInt16BE(T.hhea + 34), em = b.readUInt16BE(T.head + 18);
+  for (const [signs, by] of Object.entries(SIT[id])) for (const c of signs) {
+    const g = codes.get(c.codePointAt(0)), o = T.glyf + (b.readInt16BE(T.head + 50) ? b.readUInt32BE(T.loca + g * 4) : b.readUInt16BE(T.loca + g * 2) * 2), d = Math.round(by * em); if (!g || g >= wide || b.readInt16BE(o) >= 0) throw new Error(`${FONTS[id].name}: ${c} is drawn in another way than this tool knows`);
+    add(o + 2, d); add(o + 6, d); add(T.hmtx + g * 4 + 2, d); for (let q = o + 10, f = 32; f & 32;) { f = b.readUInt16BE(q); if ((f & 3) !== 3) throw new Error(`${FONTS[id].name}: ${c} cannot be moved`); add(q + 4, d); q += 8 + (f & 8 ? 2 : f & 64 ? 4 : f & 128 ? 8 : 0); }
+  }
+  return b;
+}
+
 // ---------------------------------------------------------------- at work
 const kb = (n) => `${(n / 1024).toFixed(0)} KB`.padStart(7), show = (l) => (l.length > 60 ? `${l.slice(0, 60).join('')} and ${l.length - 60} more` : l.join(''));
 /** Hints for screens with big pixels, vertical forms and old variants stay behind. What moves letters closer together comes along. */
@@ -85,12 +103,12 @@ async function make(lang, src) {
   const { default: subset } = await import('subset-font'), names = lang === 'names', { signs: texts, from } = names ? { signs: new Set(), from: [] } : await used(lang), all = wish(lang, texts), set = SETS[lang], got = {}; let bytes = 0; mkdirSync(join(out, 'licences'), { recursive: true });
   console.log(names ? 'names: the names of the languages, for the options' : `${lang}: ${texts.size} different signs in ${from.join(', ') || 'no text at all so far'}`);
   for (const [role, id] of Object.entries(set)) {
-    const ttf = original(id, src), has = signsIn(ttf), missing = (role === 'rest' ? [...texts].filter((c) => !Object.values(got).some((g) => g.has(c.codePointAt(0)))) : []), take = names ? [...NAMES[role]] : role === 'rest' ? [...SYMBOLS, ...missing] : [...all]; const file = join(out, `${lang}-${role}.woff2`);
-    const data = await subset(readFileSync(ttf), take.filter((c) => has.has(c.codePointAt(0))).join(''), KEEP); writeFileSync(file, data); bytes += data.length; got[role] = signsIn(file); const licence = join(resolve(ttf, '../..'), 'LICENSE_FONT'); if (existsSync(licence)) writeFileSync(join(out, 'licences', `${FONTS[id].name}.txt`), `${readFileSync(licence, 'utf8').replaceAll('\r\n', '\n').trim()}\n`);
+    const ttf = original(id, src), has = signsIn(ttf), missing = (role === 'rest' ? [...texts].filter((c) => !Object.values(got).some((g) => g.has(c.codePointAt(0)))) : []), take = names ? [...NAMES[role]] : role === 'rest' ? [...SYMBOLS, ...missing] : role === 'pen' ? [...CLEAR] : [...all]; const file = join(out, `${lang}-${role}.woff2`);
+    const data = await subset(sit(id, readFileSync(ttf)), take.filter((c) => has.has(c.codePointAt(0))).join(''), KEEP); writeFileSync(file, data); bytes += data.length; got[role] = signsIn(file); const licence = join(resolve(ttf, '../..'), 'LICENSE_FONT'); if (existsSync(licence)) writeFileSync(join(out, 'licences', `${FONTS[id].name}.txt`), `${readFileSync(licence, 'utf8').replaceAll('\r\n', '\n').trim()}\n`);
     console.log(`  ${basename(file).padEnd(14)} ${kb(data.length)}  ${String(got[role].size).padStart(5)} signs  ${FONTS[id].name}`);
   }
   console.log(`  together       ${kb(bytes)}`); if (names) return true; const abc = LATIN.map((f) => signsIn(join(latin, `${f}-normal.woff2`))); let ok = true;
-  for (const [role, id] of Object.entries(set)) { if (role === 'rest') continue; const lack = [...texts].filter((c) => !got[role].has(c.codePointAt(0)) && !abc.some((a) => a.has(c.codePointAt(0)))); if (!lack.length) continue; const help = new Map(); for (const c of lack) { const who = Object.keys(set).find((r) => got[r].has(c.codePointAt(0))) ?? ''; help.set(who, [...(help.get(who) ?? []), c]); } for (const [who, l] of help) console.log(who ? `  ${FONTS[id].name} does not have ${show(l)}: drawn by ${FONTS[set[who]].name}` : `  ${FONTS[id].name} does not have ${show(l)}`); }
+  for (const [role, id] of Object.entries(set)) { if (role === 'rest' || role === 'pen') continue; const lack = [...texts].filter((c) => !got[role].has(c.codePointAt(0)) && !abc.some((a) => a.has(c.codePointAt(0)))); if (!lack.length) continue; const help = new Map(); for (const c of lack) { const who = Object.keys(set).find((r) => got[r].has(c.codePointAt(0))) ?? ''; help.set(who, [...(help.get(who) ?? []), c]); } for (const [who, l] of help) console.log(who ? `  ${FONTS[id].name} does not have ${show(l)}: drawn by ${FONTS[set[who]].name}` : `  ${FONTS[id].name} does not have ${show(l)}`); }
   const nowhere = [...texts].filter((c) => ![...Object.values(got), ...abc].some((g) => g.has(c.codePointAt(0)))); if (nowhere.length) { ok = false; console.log(`  IN NONE OF THE FILES: ${nowhere.map((c) => `${c} (U+${c.codePointAt(0).toString(16).toUpperCase()})`).join(', ')}. Choose another word, or a font for \`rest\` in SETS that has it.`); if (src) for (const f of walk(src)) { const has = signsIn(f), l = nowhere.filter((c) => has.has(c.codePointAt(0))); if (l.length) console.log(`    ${basename(f)} has ${l.join('')}`); } }
   return ok;
 }
