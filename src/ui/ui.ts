@@ -142,10 +142,13 @@ export class Ui {
       const label = (): void => {
         els.forEach((b, i) => { const x = opts[i]; b.replaceChildren(...(x.html ? [h('span', { html: x.html })] : []), ...(x.big ? [h('span.big', null, ...caps(x.t))] : caps(x.t)), ...(x.sub ? [h('small', null, ...whole(typeof x.sub === 'function' ? x.sub() : tr(x.sub)))] : [])); });
         els.forEach((b, i) => { b.style.backgroundImage = opts[i].dark ? brushShape(b.offsetWidth, b.offsetHeight, i + 2, '#07050b', '#ff3d8b') : paperShape(b.offsetWidth, b.offsetHeight, i + 3); }); // only now they have their size
+        if (this.pick?.els === els) this.pick.cols = cols();
       };
+      // The keys follow the picture: where two answers do not stand beside each other (on the last night, or with long words), Up and Down lead from one to the other.
+      const cols = (): number => Math.min(o.cols ?? 1, els.filter((e) => Math.abs(e.offsetTop - els[0].offsetTop) < 12).length);
       const finish = (i: number) => { if (!this.pick || els[i].disabled) return; this.pick = null; this.onSound('ui_ok'); box.remove(); done(i); };
       this.layer.append(box); label();
-      this.pick = { els, i: -1, cols: o.cols ?? 1, done: finish, label, age: 0 }; if (this.input.mode === 'keys') this.focus(els.findIndex((e) => !e.disabled)); this.onChoice?.(opts, finish);
+      this.pick = { els, i: -1, cols: cols(), done: finish, label, age: 0 }; if (this.input.mode === 'keys') this.focus(els.findIndex((e) => !e.disabled)); this.onChoice?.(opts, finish);
     });
   }
   /** Takes the open buttons away without an answer. */
