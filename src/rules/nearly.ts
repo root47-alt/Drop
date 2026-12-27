@@ -23,8 +23,11 @@ export function deedsToAimAt(profile: Profile, run: Run): Nearly[] {
     const { count, goal } = deedKind(deed);
     return { deed, have: count(run, profile), need: goal };
   });
-  return near.sort((a, b) => shareOf(b) - shareOf(a));
+  return near.filter(isMissing).sort((a, b) => shareOf(b) - shareOf(a));
 }
+
+/** What is done is no aim any more, even if the books are only written after your next choice. */
+const isMissing = ({ have, need }: Nearly): boolean => have < need;
 
 const shareOf = ({ have, need }: Nearly): number => have / need;
 

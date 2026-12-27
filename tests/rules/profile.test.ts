@@ -253,6 +253,13 @@ describe('the nearest deed', () => {
     expect(names).toHaveLength(DEED_IDS.length - 4);
   });
 
+  it('is never one that is done but not written down yet', () => {
+    const run = tableWith([]);
+    run.stats.mostDust = 23;
+    const names = deedsToAimAt(newProfile(), run).map(({ deed }) => deed);
+    expect(names).not.toContain('rich');
+  });
+
   it('stands at the top of a list of everything that is still open', () => {
     const run = tableWith([]);
     run.night = 0;
