@@ -1,4 +1,4 @@
-import { dares, extra, gifts, insomnia, items, nights, presents, silentDares } from '../content/index.ts';
+import { extra, gifts, insomnia, items, nights, presents } from '../content/index.ts';
 import { dusted } from '../content/faces.ts';
 import type { Beat, EndingId, NightScript, RuleId, T, TrickId } from '../content/types.ts';
 import { relight, short } from '../content/relight.ts';
@@ -6,7 +6,7 @@ import { iconUrl } from '../art/icons.ts';
 import { clamp, outCubic } from '../engine/ease.ts';
 import { vibrate } from '../engine/input.ts';
 import type { Game } from '../game.ts';
-import { askedOut, questions } from '../game/ask.ts';
+import { questions, refill, sillies } from '../game/ask.ts';
 import { liars } from '../game/duel.ts';
 import { facts, newBelief, rehearsed, revealed, type Belief } from '../game/infer.ts';
 import { addRule, apply, baseOf, doubleOffered, handsIn, hear, heard, hiddenBy, lights, MAX_TRICKS, offerRules, offerTricks, prepareHand, prizes, reward, ruleDue, settleHand, SOCKETS, startNight, wrapped, type Outcome, type Ready, type RewardKind, type Run } from '../game/run.ts';
@@ -137,7 +137,9 @@ export async function kissed(g: Game, out: number[], kiss = true): Promise<void>
 
 // ================================================================ prizes
 async function choosePrize(g: Game, more: boolean): Promise<EndingId | null> {
-  const r = g.run!, L = g.world.lumi; g.ui.hush(); if (L.body !== 'sit') void pose(g, { body: 'sit' }); if (g.first('t.dust')) { g.purse.pin(true); await g.ui.line('paper', TEACH.dust); } g.ui.put('paper', more ? S.again : S.pickReward); g.purse.pin(true); /* every sentence has its own line */ const rows = (...t: T[]): string => t.map((x) => g.tr(x, { n: r.wings }).replace(/([.。！])\s*(?=\S)/g, '$1\n')).join('\n'); const k = await g.ui.choose([{ t: S.truth, sub: S.truthSub, big: true }, { t: S.dare, sub: () => rows(!r.endless && r.night < 3 ? S.dareSub0 : r.tricks.length < MAX_TRICKS ? S.dareSub : S.dareFull), big: true }, { t: S.dustPick, sub: () => (r.wings < 1 ? rows(S.wingsNone) : rows(S.dustSub, r.wings === 1 ? S.wingsLast : S.wingsLeft)), big: true, off: r.wings < 1, dark: r.wings === 1 }], { cols: 3, cls: 'wide' }); g.purse.pin(false); g.ui.hush(); const kind = (['truth', 'dare', 'dust'] as RewardKind[])[k]; g.tally('prize.' + kind);
+  const r = g.run!, L = g.world.lumi; g.ui.hush(); refill(r); if (L.body !== 'sit') void pose(g, { body: 'sit' }); if (g.first('t.dust')) { g.purse.pin(true); await g.ui.line('paper', TEACH.dust); } g.ui.put('paper', more ? S.again : S.pickReward); g.purse.pin(true); /* every sentence has its own line */ const rows = (...t: T[]): string => t.map((x) => g.tr(x, { n: r.wings }).replace(/([.。！])\s*(?=\S)/g, '$1\n')).join('\n'); const asks = questions(r, g.data.truths).length > 0, fun = sillies(r, g.data.dares).length > 0; /* No answer and no silly thing comes twice in a week. The paper says so before you choose, and the dare still pays. */
+  const pays = (): string => { const l = rows(!r.endless && r.night < 3 ? S.dareSub0 : r.tricks.length < MAX_TRICKS ? S.dareSub : S.dareFull); return fun ? l : [g.tr(S.dareOut), ...l.split('\n').slice(1)].join('\n'); };
+  const k = await g.ui.choose([{ t: S.truth, sub: asks ? S.truthSub : S.truthOut, big: true, off: !asks }, { t: S.dare, sub: pays, big: true }, { t: S.dustPick, sub: () => (r.wings < 1 ? rows(S.wingsNone) : rows(S.dustSub, r.wings === 1 ? S.wingsLast : S.wingsLeft)), big: true, off: r.wings < 1, dark: r.wings === 1 }], { cols: 3, cls: 'wide' }); g.purse.pin(false); g.ui.hush(); const kind = (['truth', 'dare', 'dust'] as RewardKind[])[k]; g.tally('prize.' + kind);
   if (kind === 'truth') { const e = await truth(g); reward(r, 'truth'); return e; }
   if (kind === 'dare') { const e = await dare(g); g.ui.hush(); const t = reward(r, 'dare', e ? 'any' : await pickTrick(g)); if (e) return e; if (t) await gift(g, t); else g.purse.gain(1); return null; }
   // The one prize that costs her something. No fanfare: the music holds its breath, you see the wing from close by, and then what is missing.
@@ -150,12 +152,11 @@ async function pickTrick(g: Game): Promise<TrickId | 'any'> {
 }
 /** She answers in writing, with her sleeve over her mouth. */
 async function truth(g: Game): Promise<EndingId | null> {
-  const r = g.run!; if (askedOut(r)) r.asked = []; const two = questions(r, g.data.truths); if (!two.length) return null;
+  const r = g.run!, two = questions(r, g.data.truths); if (!two.length) return null;
   g.ui.put('paper', S.ask); const k = await g.ui.choose(two.map((t) => ({ t: t.q }))); const t = two[k]; r.asked.push(t.id); if (!g.data.truths.includes(t.id)) g.data.truths.push(t.id); g.ui.hush(); return play(g, t.a, options(g));
 }
 async function dare(g: Game): Promise<EndingId | null> {
-  const r = g.run!, mute = !r.endless && r.night === 6 && r.hand >= 1; const all = dares.filter((d) => d.from <= (r.endless ? 7 : r.night) && (!mute || silentDares.includes(d.id))); let pool = all.filter((d) => !r.dared.includes(d.id)); if (!pool.length) pool = all; if (!pool.length) return null;
-  pool = [...pool].sort((a, b) => Number(g.data.dares.includes(a.id)) - Number(g.data.dares.includes(b.id)) || b.from - a.from); const two = pool.slice(0, 2); g.ui.put('paper', S.dare); const k = await g.ui.choose(two.map((d) => ({ t: d.t }))); const d = two[k]; r.dared.push(d.id); if (!g.data.dares.includes(d.id)) g.data.dares.push(d.id); g.ui.hush(); return play(g, d.beats, options(g));
+  const r = g.run!, two = sillies(r, g.data.dares); if (!two.length) { void pose(g, { eyes: 'away', ant: 'droop', wings: 'calm' }); return null; } g.ui.put('paper', S.dare); const k = await g.ui.choose(two.map((d) => ({ t: d.t }))); const d = two[k]; r.dared.push(d.id); if (!g.data.dares.includes(d.id)) g.data.dares.push(d.id); g.ui.hush(); return play(g, d.beats, options(g));
 }
 
 // ================================================================ lights out
