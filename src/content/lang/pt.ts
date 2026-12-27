@@ -1742,7 +1742,7 @@ const book: Record<string, string> = {
   "hint": "dica",
   "Ending {n}. {hint}": "Final {n}. {hint}",
   "Win a hand and pick Truth. What she writes down is true.": "Ganhe uma mão e escolha Verdade. O que ela escreve é verdade.",
-  "She lets you draw one on night 3 and one on night 7. The album keeps the last {n}.": "Ela deixa você desenhar uma na noite 3 e outra na noite 7. O álbum guarda as últimas {n}.",
+  "She lets you draw one on night 3 and one on night 7. The album keeps the last {n}.": "Ela deixa desenhar uma na noite 3 e outra na 7. O álbum guarda as últimas {n}.",
   "Watch it again": "Ver de novo",
   "To watch it again, open the album from the title.": "Para ver de novo, abra o álbum pelo menu principal.",
   "To play it again, open the album from the title.": "Para jogar de novo, abra o álbum pelo menu principal.",
