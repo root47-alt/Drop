@@ -8,8 +8,8 @@ import { payDust } from './flop.ts';
 type StillSober = Extract<Event, { type: 'still sober' }>;
 type TakenLamp = StillSober['takes'][number];
 
-/** Below her raised finger: there the lamp dangles by its cord. */
-const HER_HAND = [552, 500] as const;
+/** Below her raised hand: there the lamp dangles by its cord. */
+const HER_HAND = [591, 575] as const;
 
 export async function stillSober(table: CardTable, { takes, dust }: StillSober, run: Run): Promise<void> {
   const { g, fan, partners, hud, mood, sounds, voice } = table;
@@ -22,7 +22,7 @@ export async function stillSober(table: CardTable, { takes, dust }: StillSober, 
   if (takes.length) mood.reach();
   await g.wait(500);
   for (const taken of takes) await takeHome(table, taken);
-  hud.say(g.tr(TABLE.sheTakes[takes.length]), 'lowest');
+  hud.say(g.tr(TABLE.sheTakes[takes.length]), 'low');
   await voice.sayIt();
   hud.pockets.show({ ...run, dust: run.dust - dust });
   await payDust(table, dust);

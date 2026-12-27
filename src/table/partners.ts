@@ -12,7 +12,7 @@ const FIRST_PILE_ID = 300;
 /** How far your pictures go down when they make room. */
 const DUCK = 112;
 /** Where finished pairs lie, between your pictures and the switch. */
-const PILE = { x: 1432, y: 962 } as const;
+const PILE = { x: 1466, y: 966 } as const;
 
 const idOf = (picture: PictureId): number => FIRST_ID + PICTURE_IDS.indexOf(picture);
 

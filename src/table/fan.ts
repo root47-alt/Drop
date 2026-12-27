@@ -9,8 +9,8 @@ import type { TableSounds } from './sounds.ts';
 import type { TagPictures, Verdict } from './tags.ts';
 
 const FIRST_ID = 100;
-/** Seven cards: a flat fan, so that her fingers stay above the edge of the table. */
-const GRASP: Grasp = { radius: 560, step: 0.145, angle: 0.84 };
+/** A real fan: the cards lie on each other and turn round one point just below them, where her hands are. */
+const GRASP: Grasp = { radius: 250, growth: 0, step: 0.205, angle: 1.14, onTable: true };
 /** Where a card lies after you have taken it. */
 const MIDDLE = { x: 960, y: 722 } as const;
 

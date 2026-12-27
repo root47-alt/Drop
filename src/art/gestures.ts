@@ -4,46 +4,154 @@ import type { Piece } from './lumi.ts';
 
 /**
  * What her hands do when they do not hold cards: painted pictures that take the place of her folded arms.
- * A gesture belongs to one moment. It ends with the next `pose` that says nothing about her hands, so nobody has to clear it away.
+ * A gesture belongs to one moment. It ends with the next `pose` that says nothing about her hands,
+ * so nobody has to clear it away.
+ *
+ * hush = a hand over her mouth, her eyes look over it. hide = both hands on her eyes.
+ * hold = a thing between thumb and finger. point = a raised finger. pinky = a promise.
  */
-/** hush = a hand over her mouth, her eyes look over it. hide = both hands in front of her whole face. hold = a thing between thumb and finger. point = a raised finger. pinky = a promise. */
-export const GESTURES = ['chin', 'cheek', 'hush', 'hide', 'hold', 'wave', 'heart', 'kiss', 'cheer', 'point', 'pinky'] as const;
+export const GESTURES = [
+  'chin',
+  'cheek',
+  'hush',
+  'hide',
+  'hold',
+  'wave',
+  'heart',
+  'kiss',
+  'cheer',
+  'point',
+  'pinky',
+] as const;
 export type Gesture = (typeof GESTURES)[number];
-export const isGesture = (h: string): h is Gesture => (GESTURES as readonly string[]).includes(h);
 
-/** `low` is everything below her chin with the new arms in it, `front` the part that lies on the table, `over` hands in front of her face or hair. */
-export interface GesturePieces { low: Piece; front?: Piece; over?: Piece; /** The part of `over` that lies in front of a thing between her fingers. */ grip?: Piece; /** Where such a thing is held, in units of the drawing, and how it is turned. */ item?: [x: number, y: number, r: number] }
-export interface GestureTex { low: Tex; front?: Tex; over?: Tex; grip?: Tex }
+export function isGesture(hands: string): hands is Gesture {
+  return (GESTURES as readonly string[]).includes(hands);
+}
+
+/** The pictures of a gesture. A raised arm is drawn whole, from the fingers to the elbow, in `over` and `front`. */
+export interface GesturePieces {
+  /** Everything below her chin, without the raised arm. */
+  low: Piece;
+  /** The part of a raised arm that lies on the table. */
+  front?: Piece;
+  /** The raised arm, in front of her face and her hair. */
+  over?: Piece;
+  /** Her thumb once more: it lies on the thing between her fingers. */
+  grip?: Piece;
+  /** Where such a thing is held, in units of the drawing, and how it is turned. */
+  item?: [x: number, y: number, turn: number];
+}
+
+export interface GestureTex {
+  low: Tex;
+  front?: Tex;
+  over?: Tex;
+  grip?: Tex;
+}
 
 /** Rows of the big mesh above her chin: the folded-arms picture is drawn down to here and `low` takes over. */
 export const CUT_ROW = 15;
-/** The same place in units of the drawing. The lower picture may only move below it, or her dress comes apart there. */
-export const SEAM = 588;
 
-/**
- * The small life in a gesture: what moves is around (x, y), as far as r. `turn` goes round (px, py), usually her wrist; from the row `still` down nothing moves, because there the sleeve lies on the table.
- * `s` = seconds since it began, `talk` 0..1 while she speaks.
- */
-interface Life { x: number; y: number; r: number; px?: number; py?: number; still?: number; move: (s: number, talk: number) => [dx: number, dy: number, turn: number] }
+/** A raised arm that moves: how far it shifts, and how far it turns about the elbow. */
+type Move = [dx: number, dy: number, turn: number];
+
+interface Life {
+  /** The elbow keeps its place, and what is near it hardly moves. */
+  elbow: readonly [x: number, y: number];
+  /** `talk` is 0 to 1 while she speaks. */
+  move: (seconds: number, talk: number) => Move;
+}
+
+/** Her elbows on the table, seen from your chair. */
+const LEFT = [298, 772] as const;
+const RIGHT = [840, 772] as const;
+
+/** 1 when a gesture begins, 0 after some seconds. */
+const calmingDown = (seconds: number, from: number, to: number): number => smooth(to, from, seconds);
+
+/** The small life in a gesture. */
 export const LIFE: Partial<Record<Gesture, Life>> = {
   // It got away from her. When she speaks, it mumbles into the hand.
-  hush: { x: 575, y: 470, r: 210, px: 545, py: 625, still: 610, move: (s, talk) => [Math.sin(s * 27) * 1.4 * smooth(0.9, 0.2, s), Math.sin(s * 1.9) * 1.8 + Math.sin(s * 10) * 2.4 * talk, Math.sin(s * 1.3) * 0.012] },
-  hide: { x: 566, y: 470, r: 190, move: (s) => [Math.sin(s * 31) * 1.6 * smooth(1.1, 0.2, s), Math.sin(s * 1.9) * 2.4, 0] },
+  hush: {
+    elbow: LEFT,
+    move: (s, talk) => [
+      Math.sin(s * 27) * 1.4 * calmingDown(s, 0.2, 0.9),
+      Math.sin(s * 1.9) * 1.8 + Math.sin(s * 10) * 2.4 * talk,
+      Math.sin(s * 1.3) * 0.007,
+    ],
+  },
+  hide: {
+    elbow: LEFT,
+    move: (s) => [Math.sin(s * 31) * 1.6 * calmingDown(s, 0.2, 1.1), Math.sin(s * 1.9) * 2.4, 0],
+  },
   // "Bye!": three quick waves, then the hand only sways.
-  wave: { x: 888, y: 380, r: 240, px: 884, py: 565, still: 585, move: (s) => [0, 0, Math.sin(s * 8.6) * 0.16 * smooth(2.6, 1.5, s) + Math.sin(s * 1.5) * 0.022] },
-  // Something small and thin between thumb and finger (src/art/items.ts). Without one she shows how little it was.
-  hold: { x: 240, y: 430, r: 190, px: 262, py: 600, still: 640, move: (s, talk) => [0, Math.sin(s * 2.1) * 2, Math.sin(s * 1.7) * 0.014 + Math.sin(s * 7.4) * 0.04 * talk] },
-  heart: { x: 540, y: 610, r: 70, move: (s, talk) => [0, Math.sin(s * 8.5) * 1.6 * talk, 0] },
-  // The palm frames her lips, then it tips forward and sends it over.
-  kiss: { x: 590, y: 500, r: 230, px: 500, py: 612, still: 640, move: (s) => { const go = smooth(0.7, 1, s); return [0, 5 + go * 20 + Math.sin(s * 1.9) * 1.6 * go, -0.12 + go * 0.05]; } },
+  wave: {
+    elbow: RIGHT,
+    move: (s) => [0, 0, Math.sin(s * 8.6) * 0.1 * calmingDown(s, 1.5, 2.6) + Math.sin(s * 1.5) * 0.012],
+  },
+  // Something small and thin between thumb and finger (items.ts). Without one she shows how little it was.
+  hold: {
+    elbow: LEFT,
+    move: (s, talk) => [
+      0,
+      Math.sin(s * 2.1) * 2,
+      Math.sin(s * 1.7) * 0.007 + Math.sin(s * 7.4) * 0.02 * talk,
+    ],
+  },
+  heart: { elbow: [262, 838], move: (s, talk) => [0, Math.sin(s * 8.5) * 1.6 * talk, 0] },
+  // The open hand waits under her lips, then it tips towards you and sends the kiss over.
+  kiss: {
+    elbow: LEFT,
+    move: (s) => {
+      const sent = smooth(0.7, 1, s);
+      return [0, Math.sin(s * 1.9) * 1.6 * sent, sent * 0.045];
+    },
+  },
   // A raised finger that counts along while she lectures.
-  point: { x: 900, y: 440, r: 210, px: 882, py: 590, still: 640, move: (s, talk) => [0, Math.sin(s * 2.1) * 2, Math.sin(s * 1.6) * 0.014 + Math.sin(s * 7.4) * 0.05 * talk] },
+  point: {
+    elbow: RIGHT,
+    move: (s, talk) => [
+      0,
+      Math.sin(s * 2.1) * 2,
+      Math.sin(s * 1.6) * 0.007 + Math.sin(s * 7.4) * 0.024 * talk,
+    ],
+  },
   // Pinky promise: it comes a little nearer and waits for yours.
-  pinky: { x: 910, y: 440, r: 210, px: 882, py: 590, still: 640, move: (s) => [-4 * smooth(0.2, 0.6, s), 5 * smooth(0.2, 0.6, s) + Math.sin(s * 2.4) * 2, Math.sin(s * 2.4) * 0.03 - 0.03] },
-  cheer: { x: 566, y: 200, r: 420, still: 588, move: (s) => [0, Math.abs(Math.sin(s * 9)) * -13 * smooth(1.6, 0.9, s) + Math.sin(s * 2) * 1.5, 0] },
+  pinky: {
+    elbow: RIGHT,
+    move: (s) => {
+      const near = smooth(0.2, 0.6, s);
+      return [-4 * near, 5 * near + Math.sin(s * 2.4) * 2, (Math.sin(s * 2.4) - 1) * 0.013];
+    },
+  },
+  cheer: {
+    elbow: [292, 742],
+    move: (s) => [0, Math.abs(Math.sin(s * 9)) * -13 * calmingDown(s, 0.9, 1.6) + Math.sin(s * 2) * 1.5, 0],
+  },
 };
-/** Moves a point of the drawing by the life of the gesture, less and less with the distance. */
-export function live(h: Gesture, s: number, talk: number, x: number, y: number, o: { x: number; y: number }): void {
-  const L = LIFE[h]; if (!L) return; const ex = x - L.x, ey = y - L.y, k = Math.exp(-(ex * ex + ey * ey) / (2 * L.r * L.r)) * (L.still ? smooth(L.still, L.still - 90, y) : 1); if (k < 0.004) return;
-  const [mx, my, turn] = L.move(s, talk), dx = x - (L.px ?? L.x), dy = y - (L.py ?? L.y), a = turn * k, c = Math.cos(a), n = Math.sin(a); o.x += mx * k + dx * (c - 1) - dy * n; o.y += my * k + dx * n + dy * (c - 1);
+
+/** So far above her elbow the arm moves with the hand. */
+const FOREARM = 200;
+
+/** Moves a point of a raised arm by the life of the gesture. */
+export function live(
+  gesture: Gesture,
+  seconds: number,
+  talk: number,
+  x: number,
+  y: number,
+  to: { x: number; y: number },
+): void {
+  const life = LIFE[gesture];
+  if (!life) return;
+  const [dx, dy, turn] = life.move(seconds, talk);
+  const [elbowX, elbowY] = life.elbow;
+  const share = smooth(elbowY, elbowY - FOREARM, y);
+  const awayX = x - elbowX;
+  const awayY = y - elbowY;
+  const cos = Math.cos(turn * share);
+  const sin = Math.sin(turn * share);
+  to.x += dx * share + awayX * (cos - 1) - awayY * sin;
+  to.y += dy * share + awayX * sin + awayY * (cos - 1);
 }

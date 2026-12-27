@@ -1,40 +1,43 @@
-/** How a lamp hangs on her raised finger: by a loop of its own cord, in front of her hand. (Gesture `hold` in gestures.ts.) */
+/** How a lamp dangles from her hand: she holds it by its cord, between thumb and index finger. (Gesture `hold` in gestures.ts.) */
 import type { Gfx, Tex } from '../engine/gfx.ts';
 import { INK, stroke } from './brush.ts';
 
-/** Where the cord lies on her finger, in units of her drawing. */
-export const RAISED_FINGER: readonly [x: number, y: number, turn: number] = [225, 411, 0];
-/** So far below her finger the lamp begins. */
-export const CORD = 30;
+/** So far below her fingers the lamp begins, in units of her drawing. */
+export const CORD = 34;
 
-/** The picture of the loop: its size, and the middle of her finger in it. */
-export const LOOP = { w: 48, h: 48, x: 24, y: 12 } as const;
+/** The picture of the cord: its size, and the place in it that lies between her fingers. */
+export const CORD_PICTURE = { w: 40, h: 64, x: 14, y: 22 } as const;
 const PIXELS = 4;
 
 let picture: Tex | undefined;
 
-/** The cord goes once around the finger, so only its front is to be seen. Then both ends run down to the lamp. */
-export function loopOfCord(gfx: Gfx): Tex {
+/** The cord comes up from the lamp. A short loose end looks out above her fingers. */
+export function pieceOfCord(gfx: Gfx): Tex {
   if (picture) return picture;
+  const { w, h, x, y } = CORD_PICTURE;
   const canvas = document.createElement('canvas');
-  canvas.width = LOOP.w * PIXELS;
-  canvas.height = LOOP.h * PIXELS;
+  canvas.width = w * PIXELS;
+  canvas.height = h * PIXELS;
   const ctx = canvas.getContext('2d')!;
   ctx.scale(PIXELS, PIXELS);
-  ctx.translate(LOOP.x, LOOP.y);
-  const left = [-15, 2, 4] as const;
-  const right = [14, -5, 4] as const;
-  stroke(ctx, [left, [-9, 9, 4.4], [0, 14, 4.8]], INK);
-  stroke(ctx, [right, [9, 6, 4.4], [0, 14, 4.8]], INK);
-  stroke(
-    ctx,
-    [
-      [0, 12, 5],
-      [1, 22, 4.6],
-      [0, CORD + 3, 5],
-    ],
-    INK,
-  );
+  ctx.translate(x, y);
+  const looseEnd = [
+    [18, -10, 3.6],
+    [13, -17, 4.4],
+    [5, -14, 4.6],
+    [0, 0, 4.8],
+  ] as const;
+  const downToTheLamp = [
+    [0, 0, 4.8],
+    [1.5, CORD / 2, 4.6],
+    [0, CORD + 4, 5],
+  ] as const;
+  for (const line of [looseEnd, downToTheLamp])
+    stroke(
+      ctx,
+      line.map(([a, b, wide]) => [a, b, wide]),
+      INK,
+    );
   picture = gfx.tex(canvas, true);
   return picture;
 }
