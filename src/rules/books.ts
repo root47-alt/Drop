@@ -1,6 +1,6 @@
 /** Keeps the books of a player: what happens in a run, and what is left of it when it is over. */
 import { deedsOf } from './deeds.ts';
-import { countWaiting, nextDeliveries, type Delivery } from './delivery.ts';
+import { countWaiting, deliveriesAfterRun, type Delivery } from './delivery.ts';
 import { endingOf, type EndingId } from './endings.ts';
 import { LAMP_IDS, type LampId } from './lamps.ts';
 import type { Event, Part, Run } from './model.ts';
@@ -139,12 +139,12 @@ export function afterRun(before: Profile, run: Run): { profile: Profile; news: N
   const profile = closeBooks(before, run);
   const running = profile.running!;
   const [wasOpen, isOpen] = [before, profile].map(hardestOpenTariff);
-  const arrived = nextDeliveries(profile);
+  const arrived = deliveriesAfterRun(profile, profile.runs);
   for (const delivery of arrived) receive(profile, delivery);
   const news: News = {
     ending: noteEnding(profile, running, run),
     arrived,
-    next: nextDeliveries(profile),
+    next: deliveriesAfterRun(profile, profile.runs + 1),
     waiting: countWaiting(profile),
     tariff: isOpen > wasOpen ? isOpen : null,
     isFirstWin: hasWonWith(profile, run.tariff) && !hasWonWith(before, run.tariff),
