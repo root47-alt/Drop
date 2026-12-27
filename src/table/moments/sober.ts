@@ -23,7 +23,7 @@ export async function stillSober(table: CardTable, { takes, dust }: StillSober, 
     await hud.floats.carry(lampUrl(lamp), from, [1130, 470], 1);
     if (picture) mood.showOff(picture);
     sounds.sheTakesLamps();
-    hud.say(g.tr(TABLE.sheTakes[takes.length]));
+    hud.say(g.tr(TABLE.sheTakes[takes.length]), 'low');
     await g.wait(1300);
   }
   hud.pockets.show({ ...run, dust: run.dust - dust });

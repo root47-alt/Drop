@@ -89,6 +89,12 @@ export class CardTable {
     this.sounds.play(mood.level);
   }
 
+  /** The run is over: only she and her lamps are left. The papers come back with the next night. */
+  showOnlyHer(): void {
+    this.strand.show(this.run);
+    this.hud.el.classList.add('gone');
+  }
+
   /** Switches the power of the whole room: 1 on, 0 off. */
   power(power: number): void {
     this.strand.power = power;

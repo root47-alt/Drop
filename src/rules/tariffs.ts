@@ -9,7 +9,7 @@ export const TARIFFS: readonly T[] = [
   t('If she stays awake, she takes two lamps home.', 'Si sigue despierta, se lleva dos lámparas.'),
   t('The first card of a round is not free any more.', 'La primera carta de cada ronda ya no es gratis.'),
   t('Two house rules on the last night.', 'Dos reglas de la casa en la última noche.'),
-  t('She can take half as much again.', 'Ella aguanta la mitad más.'),
+  t('She can take one and a half times as much.', 'Ella aguanta la mitad más.'),
   t('You start without a spare fuse.', 'Empiezas sin fusible de repuesto.'),
 ];
 

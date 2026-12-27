@@ -118,6 +118,8 @@ export const COLLECTION = {
   notMet: t('You have not met this one yet.', 'Con esta todavía no te encuentras.'),
   brings: t('It brought you:', 'Te trajo:'),
   willBring: t('Something new waits for it.', 'Algo nuevo te espera por esto.'),
+  /** The list of deeds is written on both sides of a sheet. */
+  turnOver: t('Turn the sheet over', 'Voltear la hoja'),
 
   records: t('Records', 'Récords'),
   runs: t('Runs', 'Partidas'),
