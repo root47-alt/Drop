@@ -27,9 +27,9 @@ const NOTEBOOK: Spot = [336, 710];
 const SWITCH: Spot = [1534, 890];
 const POCKET: Spot = [1616, 548];
 const FUSE: Spot = [1876, 322];
-/** The slip over the amps, and the place on the table where she talks in her sleep. */
+/** The slip over the amps, and just above the first word that she says in her sleep. */
 const NEXT_LIE: Spot = [1786, 586];
-const SLEEP_TALK: Spot = [566, 936];
+const SLEEP_TALK: Spot = [560, 908];
 /** The room between the night note and the notebook. */
 const BELOW_THE_NOTE = { left: 20, top: 458 };
 
