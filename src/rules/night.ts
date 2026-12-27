@@ -24,6 +24,9 @@ const DUST_FROM_HER_WINGS = 4;
 /** So many times over what she can take. Every step makes more dust fall off her wings, so there is always a next goal. */
 export const OVERLOAD_STEPS: readonly number[] = [2, 3, 5, 8, 12, 20, 30, 50, 100, 200, 500, 1000];
 
+/** From this night on (counted from 0) it takes some skill to win with only a few lamps. */
+const HARD_WITHOUT_LIGHT = 3;
+
 export const isLastNight = (run: Run): boolean => run.night === NIGHTS - 1;
 
 function limitOf(run: Run): number {
@@ -38,6 +41,7 @@ export function startNight(session: Session): void {
   const { run, tell } = session;
   const paid = run.again ? 0 : payFor(run.tomorrow);
   run.dust += paid;
+  if (paid) run.stats.paidNotes++;
   run.shop = null;
   run.tonight = run.tomorrow;
   run.tomorrow = [];
@@ -46,6 +50,7 @@ export function startNight(session: Session): void {
   run.round = 0;
   run.pairsTonight = 0;
   run.caughtTonight = 0;
+  run.lostTonight = 0;
   run.inARow = 0;
   run.rounds = isTonight(run, 'hurry') ? 3 : (stringKind(run.start).rounds ?? ROUNDS);
   run.head = 0;
@@ -109,7 +114,9 @@ function countVictory(run: Run, overload: number, unusedRounds: number): void {
   if (run.round === 1) stats.firstRoundNights++;
   if (unusedRounds === 0) stats.lastRoundNights++;
   if (run.caughtTonight === 0) stats.blindNights++;
-  if (run.sockets.length - darkSockets(run) <= 3) stats.darkNights++;
+  if (run.lostTonight >= 3) stats.comebackNights++;
+  const lights = run.sockets.length - darkSockets(run);
+  if (lights <= 3 && run.night >= HARD_WITHOUT_LIGHT) stats.darkNights++;
 }
 
 /** She is not even warm. With a spare fuse she takes a lamp home and comes again tomorrow, without one she takes them all. */

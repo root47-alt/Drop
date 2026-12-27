@@ -437,9 +437,15 @@
 .tb.dark .tb-night,
 .tb.dark .tb-slips,
 .tb.dark .tb-switch,
+.tb.dark .tb-row,
 .tb.dark .tb-pockets,
 .tb.dark .tb-labels {
   filter: brightness(0.22) saturate(0.6);
+}
+/* The last light is out: nothing is left but her eyes. */
+.tb.gone > * {
+  opacity: 0;
+  transition: opacity 0.5s;
 }
 .tb.dark .tb-charge,
 .tb.dark .tb-watts {

@@ -205,11 +205,11 @@ export class Mood {
     this.lumi.pose({ eyes: 'sly', mouth: 'smirk', ant: 'up', wings: 'open', body: 'sit' });
   }
 
-  /** She has got a lamp for herself and holds it up. */
+  /** She has got a lamp for herself and lets it dangle from her fingertips. */
   showOff(lamp: LampPicture): void {
     const { lumi } = this;
     const { tex, w, h } = lamp;
-    lumi.held = { tex, w: w * HELD_SIZE, h: h * HELD_SIZE, ax: 0.5, ay: 0.1, r: Math.PI + 0.12 };
+    lumi.held = { tex, w: w * HELD_SIZE, h: h * HELD_SIZE, ax: 0.5, ay: 0.05, r: 0.05 };
     lumi.pose({ eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'flap', hands: 'hold' });
   }
 

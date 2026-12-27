@@ -41,7 +41,7 @@ export function startPlan(
 export function resumeRun(run: Run): Scene {
   return async (g) => {
     const table = await openTable(g, structuredClone(run));
-    if (isOver(run)) table.strand.show(run);
+    if (isOver(run)) table.showOnlyHer();
     else table.restore();
     await playUntilTheEnd(table);
   };
