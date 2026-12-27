@@ -112,7 +112,7 @@ export type Beat =
   | { if: Cond; then: Beat[]; else?: Beat[] };
 
 /** One short line during a hand, with the body note that contradicts it. */
-export interface Bark { say?: T; write?: T; pose?: Pose; /** Something that happens with the line, or `late` milliseconds after it. */ fx?: Fx; late?: number }
+export interface Bark { say?: T; write?: T; pose?: Pose; /** Something that happens with the line, or `late` milliseconds after it. */ fx?: Fx; late?: number; /** For `called`: it speaks of this part, or of so many of them, and only then she says it. */ of?: Part | 1 | 2 }
 /**
  * When she talks during a hand:
  * deal       right after the cards are dealt

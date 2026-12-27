@@ -44,11 +44,11 @@ export class Duel {
   /** How she looks when a card has gone her way, or not. */
   private mood(glad: boolean): void { const painted = this.cfg.mouth !== 'none' && !this.o.quiet; void pose(this.g, glad ? { eyes: 'happy', ant: 'up', wings: 'open', ...(painted ? { mouth: 'grin' as const } : {}) } : { eyes: 'cross', ant: 'flat', wings: 'fold', ...(painted ? { mouth: 'pout' as const } : {}) }); }
   /** One of her short lines, as soon as the last thing has been read. `stay`: it stands there until the player does the next thing. */
-  say(k: BarkKind, hold = 0, stay = false): void {
+  say(k: BarkKind, hold = 0, stay = false, found: readonly Part[] = []): void {
     // The house rule where the Blackout wins: what she says about who has got it would be the wrong way round. There her face says enough.
-    if (this.s?.cfg.lucky && WHO.includes(k)) { this.g.ui.soon(() => this.mood(k === 'youDodged' || k === 'sheTook')); return; } const { g, r } = this, l = this.barks[k], list = listName(r.endless ? 'x' : r.night, this.o.candle ? 'c' : this.o.quiet || this.barks !== this.o.barks ? 'q' : '', k); if (!l?.length || (SMALL.includes(k) && g.ui.talking)) return; g.ui.soon(() => { const b = this.line(list, l); bark(g, this.ritual && b?.pose?.body ? { ...b, pose: { ...b.pose, body: 'sit' } } : b, hold, stay); }); /* with two cards left her eyes are all you have: she does not duck then */ }
+    if (this.s?.cfg.lucky && WHO.includes(k)) { this.g.ui.soon(() => this.mood(k === 'youDodged' || k === 'sheTook')); return; } const { g, r } = this, l = this.barks[k], list = listName(r.endless ? 'x' : r.night, this.o.candle ? 'c' : this.o.quiet || this.barks !== this.o.barks ? 'q' : '', k); if (!l?.length || (SMALL.includes(k) && g.ui.talking)) return; g.ui.soon(() => { const b = this.line(list, l, ({ of }) => of === undefined || of === found.length || found.includes(of as Part)); bark(g, this.ritual && b?.pose?.body ? { ...b, pose: { ...b.pose, body: 'sit' } } : b, hold, stay); }); /* with two cards left her eyes are all you have: she does not duck then */ }
   /** What she says next from one of her lists. When tonight has used it up, only the face that goes with it. */
-  private line(list: string, l: readonly Bark[]): Bark | null { if (!l.length) return null; const i = nextLine(this.g.data.bags, (this.r.told ??= []), list, l.length), pose = l[Math.floor(Math.random() * l.length)].pose; return i >= 0 ? l[i] : pose ? { pose } : null; }
+  private line(list: string, l: readonly Bark[], fits: (b: Bark) => boolean = () => true): Bark | null { if (!l.length) return null; const i = nextLine(this.g.data.bags, (this.r.told ??= []), list, l.length, undefined, (at) => fits(l[at])), pose = l[Math.floor(Math.random() * l.length)].pose; return i >= 0 ? l[i] : pose ? { pose } : null; }
   private knows(k: keyof typeof TEACH): boolean { return this.g.data.taught.includes('t.' + k); }
   /** A lesson on paper. Shown once in a lifetime, after what she has just said. Only a paper that was really there counts as shown. */
   teach(k: keyof typeof TEACH, always = false, text: T = TEACH[k]): boolean {
@@ -188,7 +188,7 @@ export class Duel {
   private async called(parts: readonly Part[]): Promise<'bare' | 'moved' | null> {
     const { g, r } = this, L = g.world.lumi, live = parts.filter((p) => p !== 'mouth'), lips = parts.includes('mouth') && this.cfg.mouth === 'act' && r.lips !== r.night, n = live.length + (lips ? 1 : 0); if (!n) { this.dodge(); return null; }
     if (lips) r.lips = r.night; r.dust += n; r.seen.called++; g.tally('called'); g.snd.sfx('called'); g.ui.shout(n > 2 ? S.called3 : n > 1 ? S.called2 : S.called, 'small'); this.stars(840, 14 * n, 330, 0.75); g.world.dust(8 * n); g.purse.gain(n); await g.wait(420); L.eyes('fluster'); L.mouth('hey'); L.antennae('twitch'); L.wings('flap'); L.blush = 1; L.jump(0.7); await g.wait(160);
-    const bare = live.length > 0 && !spare(this.s).length; if (bare) g.ui.soon(() => bark(g, this.line('faces', extra.faces), 2.6)); else this.say('called');
+    const bare = live.length > 0 && !spare(this.s).length; if (bare) g.ui.soon(() => bark(g, this.line('faces', extra.faces), 2.6)); else this.say('called', 0, false, lips ? [...live, 'mouth'] : live);
     // The lie has moved: the part you caught stays honest, and somebody else does the acting.
     if (!live.length || this.s.over) return null; this.pencil = null; this.belief = shifted(this.belief, this.s); await g.wait(520); this.hud.rub(); this.hud.write(this.belief, this.s, null); return r.endless ? null : bare ? 'bare' : 'moved';
   }
