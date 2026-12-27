@@ -15,12 +15,11 @@ const IN_WORDS: Record<number, RegExp> = {
   7: /seven/,
   8: /eight/,
   10: /\bten\b/,
-  12: /twelve/,
   15: /fifteen/,
   20: /twenty/,
   30: /thirty/,
-  1000: /1,000 W/,
-  5000: /5,000 W/,
+  3000: /3,000 W/,
+  15_000: /15,000 W/,
   100_000: /100,000 W/,
 };
 
@@ -39,9 +38,9 @@ describe('deeds', () => {
 
   it('pay for the most painful moment: a big charge for the Blackout', () => {
     const run = tableWith([]);
-    run.table.meter = { volts: 300, amps: 5 };
+    run.table.meter = { volts: 300, amps: 11 };
     loseRound(run);
-    expect(run.stats.biggestLoss).toBe(1500);
+    expect(run.stats.biggestLoss).toBe(3300);
     expect(deedsOf(run, newProfile())).toContain('bigLoss');
   });
 
