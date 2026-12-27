@@ -107,16 +107,14 @@ function beside(g: Game, list: readonly Stage[] = [], o: PlayOpt, l = g.ui.lines
   let i = 0, over = false; const far = (): number => { const n = l.typing ? l.el.querySelectorAll('.c').length : 0; return n ? l.el.querySelectorAll('.c.in').length / n : 1; }; const one = async (b: Stage): Promise<void> => { if ('pose' in b) await pose(g, b.pose, over ? 0 : b.ms); else if ('fx' in b) await fx(g, b.fx, o); else if ('show' in b) cutin(g, b.show); else if ('at' in b) { if (!over) await g.dir.until(() => over || far() >= b.at); } else if ('wait' in b) { if (!over) await g.wait(b.wait); } else await inscribe(g, b); };
   void (async () => { await null; /* the pose of the line itself comes first */ while (!over && i < list.length) await one(list[i++]); })(); return () => { over = true; while (i < list.length) void one(list[i++]); g.world.slates.hurry(); };
 }
-/** Her inner voice and the printed rules stand where a paper is held up beside her: it goes down for them. */
-function besides(g: Game): void { const s = g.world.slates; for (const x of ['bill', 'roll', 'note'] as const) if (s.up(x)) s.away(x); }
 export async function play(g: Game, beats: readonly Beat[] | null | undefined, o: PlayOpt = {}): Promise<EndingId | null> {
   const ui = g.ui, w = g.world; if (!beats) return null; const you = g.data.name ? { name: g.data.name } : undefined, soft = you && { name: small(you.name, getLang()) }; // she writes your name small, she says it with a capital
   for (let i = 0; i < beats.length; i++) {
     const b = beats[i]; if ('write' in b && (b.on === 'glass' || b.on === 'fog')) await fx(g, 'window-shut'); const done = beside(g, 'meanwhile' in b ? b.meanwhile : undefined, o, ui.lines['say' in b ? 'speech' : 'write' in b ? 'writing' : 'paper' in b ? 'paper' : 'tell']);
     if ('write' in b || 'paper' in b) clearLeft(g);
     if ('say' in b) { if (b.pose) void pose(g, b.pose); if (b.near) closeUp(g, b.near); humFor(g, b.pose, 1, b.say); await ui.line('speech', b.say, you); if (b.near) closeUp(g, null); }
-    else if ('write' in b) { const own = b.write.en === '{habit}' && g.run ? habit(g.run) : null, text = own?.text ?? b.write, v = own ? { ...soft, ...own.v } : soft; if (b.pose) void pose(g, b.pose); scribble(g, b.on); ui.put('writing', text, v); if (b.on) w.slates.write(b.on, ui.lines.writing, () => marked(text, v), { ...b, write: text, v }); else { w.slates.free(); besides(g); } const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.next(); }
-    else if ('paper' in b) { if (b.pose) void pose(g, b.pose); besides(g); g.snd.sfx('page', { vol: 0.6 }); await ui.line('paper', b.paper); }
+    else if ('write' in b) { const own = b.write.en === '{habit}' && g.run ? habit(g.run) : null, text = own?.text ?? b.write, v = own ? { ...soft, ...own.v } : soft; if (b.pose) void pose(g, b.pose); scribble(g, b.on); ui.put('writing', text, v); if (b.on) w.slates.write(b.on, ui.lines.writing, () => marked(text, v), { ...b, write: text, v }); else w.slates.free(); const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.next(); }
+    else if ('paper' in b) { if (b.pose) void pose(g, b.pose); g.snd.sfx('page', { vol: 0.6 }); await ui.line('paper', b.paper); }
     else if ('tell' in b) { if (b.pose) void pose(g, b.pose); if (b.on) w.slates.leave(b.tell, w.arms.busy); await ui.line('tell', b.tell); }
     else if ('ask' in b) {
       ui.hush('tell', 'paper'); if (b.id === 'name' && o.name) { const n = await o.name(); if (g.run) g.run.words.name = n; g.data.name = n; g.store(); continue; }
@@ -146,7 +144,7 @@ export function bark(g: Game, b: Bark | null, hold = 0, stay = false): void {
   if (!b) return; if (b.fx) { const f = b.fx; if (b.late) void g.dir.wait(b.late).then(() => fx(g, f)); else void fx(g, f); }
   // With cards in her hands she cannot turn her back: they would lie on it. She ducks instead, and comes up again.
   const L = g.world.lumi; if (b.pose?.body === 'turn') { void pose(g, { ...b.pose, body: 'low' }); void g.dir.wait((hold || 2.2) * 1000 + 200).then(() => { if (L.body === 'low') void pose(g, { body: 'sit' }); }); } else if (b.pose) void pose(g, b.pose);
-  if (b.say) { humFor(g, b.pose, 0.8, b.say); g.ui.put('speech', b.say); g.ui.fadeAfter('speech', hold || 2.2); } else if (b.write) { g.snd.sfx('scratch', { vol: 0.4 }); g.ui.put('writing', b.write); g.world.slates.free(); besides(g); g.ui.fadeAfter('writing', hold || 2.6); }
+  if (b.say) { humFor(g, b.pose, 0.8, b.say); g.ui.put('speech', b.say); g.ui.fadeAfter('speech', hold || 2.2); } else if (b.write) { g.snd.sfx('scratch', { vol: 0.4 }); g.ui.put('writing', b.write); g.world.slates.free(); g.ui.fadeAfter('writing', hold || 2.6); }
   if (stay && (b.say || b.write)) g.ui.lines[b.say ? 'speech' : 'writing'].stay = true;
 }
 export const lit = (g: Game): number => (g.run ? lights(g.run) : 1);

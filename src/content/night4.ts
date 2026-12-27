@@ -148,11 +148,11 @@ export const night4: NightScript = {
     ], else: [
       { say: t('Mommy picks her lights BEFORE we play.~ It saves ARGUMENTS.', 'Mami elige sus luces ANTES de jugar.~ Así no hay PLEITOS.'), pose: { eyes: 'closed', mouth: 'smirk', ant: 'up' } },
       { pose: { ant: 'right' }, ms: 400 },
-      { tell: t('She does not look up. Her finger finds the brightest bulb anyway. It always does.', 'Ella no mira hacia arriba. Su dedo encuentra el foco más brillante de todos modos. Siempre lo encuentra.'), meanwhile: [{ at: 0.3 }, { fx: 'see-bulbs' }, { fx: 'that-bulb' }] },
+      { tell: t('She does not look up. Her finger finds the brightest bulb anyway. It always does.', 'Ella no mira hacia arriba. Su dedo encuentra el foco más brillante de todos modos. Siempre lo encuentra.'), meanwhile: [{ at: 0.3 }, { fx: 'see-bulbs' }, { pose: { hands: 'point' } }, { fx: 'that-bulb' }] },
       { ask: [
         { t: t('Why that one?', '¿Por qué ese?'), do: { trust: 1 }, then: [
-          { say: t('Which one?', '¿Cuál?'), pose: { eyes: 'wide', mouth: 'flat' } },
-          { tell: t('She looks up at her own finger. It is news to her too.', 'Lumi mira hacia arriba, a su propio dedo. Para ella también es una novedad.'), pose: { look: 'ceiling' }, meanwhile: [{ at: 0.4 }, { fx: 'that-bulb' }] },
+          { say: t('Which one?', '¿Cuál?'), pose: { eyes: 'wide', mouth: 'flat', hands: 'point' } },
+          { tell: t('She looks up at her own finger. It is news to her too.', 'Lumi mira hacia arriba, a su propio dedo. Para ella también es una novedad.'), pose: { look: 'window' /* there it is */ }, meanwhile: [{ at: 0.4 }, { fx: 'that-bulb' }] },
         ] },
         { t: t("That's my favorite.", 'Ese es mi favorito.'), then: [
           { say: t("Mine TOO!~ And Mommy says we SHARE. You've had your turn.", '¡El mío TAMBIÉN!~ Y Mami dice que hay que COMPARTIR. A ti ya te tocó.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'up' } },
