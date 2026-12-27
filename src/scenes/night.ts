@@ -23,6 +23,7 @@ import { Duel, type HandEnd } from './duel.ts';
 import { trickText } from './hud.ts';
 import { gift, leaves, play, pose, toBlack, type PlayOpt } from './play.ts';
 import { drawMouth, letters } from './draw.ts';
+import { colourOf, usual } from './stagehand.ts';
 import { lastCards } from './finale.ts';
 import { resultSheet } from './sheet.ts';
 import type { Change } from '../game/talk.ts';
@@ -41,7 +42,7 @@ export function options(g: Game): PlayOpt {
 }
 /** Prepares the room for a night: bulbs, wings, light, sound. */
 export function dress(g: Game, first = false): void {
-  const r = g.run!, w = g.world, L = w.lumi, n = r.night; w.noon = 0; w.dawn = 0; w.dusk = 0; w.stripe = 0; leftHere(w, r); w.candle = 0; w.candleNo = r.again ? 8 : 9; w.setBulbs(n === 1 && !r.endless && first ? r.bulbs.slice(0, 1) : r.bulbs, true); w.showBulbs = 1; w.showTable = 1; L.wear = 5 - r.wings; L.hands = 'arms'; L.drawn = r.endless ? null : n === 7 ? r.mouth7 : n === 3 || (n === 4 && !r.again) ? r.mouth3 : null; L.hang = n === 4 && !r.again && !r.endless && first ? 1 : 0; L.handSmile = 0; w.windowOpen = n === 7 && !r.endless; L.smear = 0; L.mouthAlpha = 1; w.outside = true; L.pose({ body: 'gone', eyes: 'calm', mouth: n === 0 ? 'none' : 'smile', ant: 'calm', wings: 'fold' }); worn(g); if (first) delete r.stage; w.restore(r.stage); const rain = r.endless ? n > 1 && n % 4 === 3 : n === 3; w.rain = rain ? 1 : 0; g.snd.ambience(rain ? 'rain' : 'room');
+  const r = g.run!, w = g.world, L = w.lumi, n = r.night; w.noon = 0; w.dawn = 0; w.dusk = 0; w.stripe = 0; leftHere(w, r); w.candle = 0; w.candleNo = r.again ? 8 : 9; w.setBulbs(n === 1 && !r.endless && first ? r.bulbs.slice(0, 1) : r.bulbs, true); w.showBulbs = 1; w.showTable = 1; L.wear = 5 - r.wings; L.hands = 'arms'; L.drawn = r.endless ? null : n === 7 ? r.mouth7 : n === 3 || (n === 4 && !r.again) ? r.mouth3 : null; L.hang = n === 4 && !r.again && !r.endless && first ? 1 : 0; L.handSmile = 0; w.windowOpen = n === 7 && !r.endless; L.smear = 0; L.mouthAlpha = 1; w.outside = true; L.pose({ body: 'gone', eyes: 'calm', mouth: n === 0 ? 'none' : 'smile', ant: 'calm', wings: 'fold' }); worn(g); L.colour = colourOf(r); if (first) delete r.stage; w.restore(r.stage); const rain = r.endless ? n > 1 && n % 4 === 3 : n === 3; w.rain = rain ? 1 : 0; g.snd.ambience(rain ? 'rain' : 'room');
 }
 /** The clock and the name of the night, on black. */
 export async function titleCard(g: Game): Promise<void> {
@@ -66,7 +67,7 @@ async function night(g: Game, from: number): Promise<NightResult> {
     const saw = `saw.${n}${r.again && s.enterAgain ? '.2' : ''}`, quick = !r.endless && g.data.taught.includes(saw) ? hurry(g, n ? undefined : () => toCards(g)) : null; /* an opening that you know may be run through */
     const e = await play(g, r.again && s.enterAgain ? s.enterAgain : s.enter, o); quick?.(); if (e) return { end: e }; if (!r.endless) g.first(saw); r.met = true; r.stage = w.kept; g.data.open = copy(r); g.checkpoint(); if (ruleDue(r)) await houseRule(g); await newBulb(g); if (n === 1 && r.again && r.flags['has-mug']) { await g.ui.line('tell', gifts.ownMug); g.ui.hush(); } if (GIVEN[n] === 0) await present(g, o);
   } else { // Coming back in the middle of a night, or trying it again: the same lights as before, no top-up. The hand by candle is a story, and is not played twice.
-    r.hand = from || (heard(r, 'candle') ? 1 : 0); dress(g); if (n === 4) w.lumi.drawn = null; if (n === 6 && from >= 2) w.lumi.handSmile = 1; w.outside = false; w.lumi.pose({ body: 'sit', eyes: 'calm', mouth: w.lumi.handSmile ? 'none' : 'smile', ant: 'calm', wings: 'calm' }); w.lumi.snap(); w.black = false; g.gfx.post.fade = 0; if (n === 5 && !heard(r, 'before.1')) { w.candle = 1; w.showBulbs = 0; } if (n === 5 && !r.stage) w.restore({ on: ['candle'], burn: w.candle ? 0.4 : 1 }); for (let h = 1; h <= r.hand; h++) if (heard(r, `before.${h}`)) leaves(g, s.before?.[h]); o.music?.();
+    r.hand = from || (heard(r, 'candle') ? 1 : 0); dress(g); if (n === 4) w.lumi.drawn = null; if (n === 6 && from >= 2) w.lumi.handSmile = 1; w.outside = false; w.lumi.pose({ body: 'sit', eyes: 'calm', mouth: w.lumi.handSmile ? 'none' : 'smile', ant: 'calm', wings: 'calm' }); w.lumi.snap(); w.black = false; g.gfx.post.fade = 0; if (n === 5 && !heard(r, 'before.1')) { w.candle = 1; w.showBulbs = 0; } if (!r.stage) w.restore(usual(r, r.hand)); for (let h = 1; h <= r.hand; h++) if (heard(r, `before.${h}`)) leaves(g, s.before?.[h]); o.music?.();
     if (from === 0 && r.retry) { if (w.candle) g.snd.sfx('match'); else { g.snd.sfx('power_up'); w.flicker(0.9); } await g.wait(500); await play(g, backOn(r), o); g.ui.hush(); } if (from === 0 && ruleDue(r)) await houseRule(g); if (from === 0 && GIVEN[n] === 0) await present(g, o); }
 
   while (r.hand < handsIn(r)) {

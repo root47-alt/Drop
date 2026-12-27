@@ -13,14 +13,15 @@ import { canvas } from './slate.ts';
  * Things that lie about: hers in your room, presents on her side of the table, and whatever the story puts down. A scene only says that a thing is there (world.things) or not. It comes and goes by itself, a little softer than a cut.
  */
 export type Thing = 'umbrella' | 'toaster' | 'spoons' | 'leaves' | 'slippers' | /** Presents from Watt's shop: on her side of the table, and around the neck of your lamp. */ 'mug' | 'bean' | 'scarf'
-  /** What a story puts on the table. */ | 'leaf' | 'leaf2' | 'tin' | 'plate' | 'crumbs' | 'bike'
+  /** What a story puts on the table. */ | 'leaf' | 'leaf2' | 'tin' | 'plate' | 'crumbs' | 'bike' | /** Your toaster with its lever down, and with two slices standing in it. */ 'toasting' | 'toasted'
   /** The birthday candle: it stands there without a flame too. The stub of last week, on the window sill. */ | 'candle' | 'stub';
 /** The foot of each picture, how wide it is and how it is turned. */
-interface Place { x: number; y: number; s: number; r?: number; px?: number; py?: number; on?: 'table' | 'lamp'; /** It lies flat: how much of its height is left. */ flat?: number; /** Its picture, when it has another name. */ pic?: string; draw?: () => HTMLCanvasElement; /** It lies in the middle of the table and has to go when the cards come. */ mid?: true }
+interface Place { x: number; y: number; s: number; r?: number; px?: number; py?: number; on?: 'table' | 'lamp'; /** It lies flat: how much of its height is left. */ flat?: number; /** Its picture, when it has another name. */ pic?: string; draw?: () => HTMLCanvasElement; /** It stands in the middle of the table, between her and you. When there are cards it stands here instead. */ side?: { x: number; y: number; s: number } }
+const GRILL = { x: 1000, y: 1022, s: 336, px: 0.44, on: 'table', pic: 'props/toaster0', side: { x: 1668, y: 1012, s: 232 } } as const;
 export const THINGS: Record<Exclude<Thing, 'candle'>, Place> = {
   toaster: { x: 1512, y: 652, s: 128 }, leaves: { x: 1650, y: 655, s: 98 }, spoons: { x: 404, y: 644, s: 92, r: -0.12 }, umbrella: { x: 1604, y: 792, s: 290, r: -1.92, px: 0.45, py: 0.3 }, slippers: { x: 1790, y: 842, s: 150 }, stub: { x: 1130, y: 692, s: 52, pic: ' ' },
   mug: { x: 420, y: 850, s: 124, on: 'table' }, bean: { x: 590, y: 850, s: 58, on: 'table' }, scarf: { x: 110, y: -34, s: 176, py: 0, on: 'lamp' },
-  leaf: { x: 640, y: 872, s: 104, r: 1.2, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, leaf2: { x: 790, y: 902, s: 96, r: -1.35, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, tin: { x: 1452, y: 884, s: 190, on: 'table', pic: 'cut/tin' }, plate: { x: 960, y: 968, s: 300, on: 'table', pic: 'cut/toast', mid: true },
+  leaf: { x: 640, y: 872, s: 104, r: 1.2, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, leaf2: { x: 790, y: 902, s: 96, r: -1.35, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, tin: { x: 1500, y: 896, s: 250, on: 'table', pic: 'cut/tin' }, plate: { x: 960, y: 985, s: 330, on: 'table', pic: 'cut/toast', side: { x: 1650, y: 1000, s: 256 } }, toasting: GRILL, toasted: GRILL,
   crumbs: { x: 1480, y: 930, s: 190, py: 0.5, flat: 0.55, on: 'table', draw: crumbs }, bike: { x: 1450, y: 880, s: 132, r: 0.1, on: 'table', pic: 'cut/bike' },
 };
 /** What Watt sold you, what she left here on the nights before: night.ts puts these out itself. All others belong to the story of tonight and are remembered in the saved run. */
@@ -30,7 +31,8 @@ const SPOT: Record<'you' | 'her', P2> = { you: [490, 842], her: [592, 808] };
 const mix = (a: RGB, b: RGB, t: number): RGB => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
 export class Things {
-  readonly set = new Set<Thing>(); private now = new Map<Thing, number>(); private tex = new Map<Thing, Tex | null>(); private mugWord = '';
+  /** There are cards on the table. */ cards = false; private aside = 0; /** Seconds since the toast has popped up. */ private pop = 9;
+  readonly set = new Set<Thing>(); private now = new Map<Thing, number>(); private tex = new Map<string, Tex | null>(); private mugWord = '';
   /** Her small light is on. It does not need the lamp, so in the dark it is all there is. */ beanOn = 1; private beanNow = 0;
   /** The kind that is a number. */ no: 8 | 9 = 9; /** How far the candle has burned down, 0 to 1. */ burn = 0; private burnNow = 0; /** She has put it back a little closer to herself. */ nearHer = false; private wax: { tex: Tex; wick: P2; k: number; n: number } | null = null; private sill: Tex | null = null; private smoke = 0; private lit = 0; private t = 0;
   constructor(private g: Gfx, private art: CardArt) {}
@@ -39,12 +41,16 @@ export class Things {
   get kept(): Thing[] { return [...this.set].filter((x) => !HOUSE.has(x)); }
   /** One of those, by the name it has in a saved run. */
   knows(x: string): x is Thing { return (x === 'candle' || x in THINGS) && !HOUSE.has(x as Thing); }
-  /** Cards are dealt: the middle of the table has to be free. */
-  makeRoom(): void { for (const x of this.set) if (x !== 'candle' && THINGS[x].mid) this.set.delete(x); }
+  /** Something stands in the middle of the table: her arms have no place there. */
+  get inMiddle(): boolean { return !this.cards && [...this.set].some((x) => x !== 'candle' && !!THINGS[x].side); }
+  /** 0 to 1: how hot it is under her chin. */ get heat(): number { return (this.now.get('toasting') ?? 0) * lerp(1, 0.34, this.aside); } /** Where the toaster stands. */ get grill(): P2 { return [lerp(GRILL.x, GRILL.side.x, this.aside), lerp(GRILL.y, GRILL.side.y, this.aside) - 240]; }
+  /** The bicycle light, while it is on for a moment. */ get red(): number { return this.there('bike') * Math.max(0, Math.sin(this.t * 5.2)) ** 0.35; }
+  /** Up they come. */
+  toast(): void { if (this.set.delete('toasting')) { this.set.add('toasted'); this.now.set('toasted', this.now.get('toasting') ?? 1); this.pop = 0; } }
   /** Without any coming and going. */
-  snap(): void { this.now.clear(); for (const x of this.set) this.now.set(x, 1); this.burnNow = this.burn; this.beanNow = this.beanOn; this.smoke = 0; }
+  snap(): void { this.now.clear(); for (const x of this.set) this.now.set(x, 1); this.burnNow = this.burn; this.aside = this.cards ? 1 : 0; this.pop = 9; this.beanNow = this.beanOn; this.smoke = 0; }
   update(dt: number, candle: number): void {
-    this.t += dt; for (const x of this.set) this.now.set(x, damp(this.now.get(x) ?? 0, 1, 0.09, dt)); for (const [x, a] of this.now) if (!this.set.has(x)) { const b = damp(a, 0, 0.12, dt); if (b < 0.01) this.now.delete(x); else this.now.set(x, b); }
+    this.t += dt; this.pop += dt; this.aside = damp(this.aside, this.cards ? 1 : 0, 0.16, dt); for (const x of this.set) this.now.set(x, damp(this.now.get(x) ?? 0, 1, 0.09, dt)); for (const [x, a] of this.now) if (!this.set.has(x)) { const b = damp(a, 0, x === 'toasting' ? 0.5 : 0.12, dt); if (b < 0.01) this.now.delete(x); else this.now.set(x, b); }
     this.beanNow = damp(this.beanNow, this.beanOn, 0.05, dt); if (candle > 0.5) { this.set.add('candle'); this.burn = Math.min(1, Math.max(this.burn, Math.min(0.72, this.burn + dt / 190))); } else if (this.lit > 0.5) this.smoke = 2.6; this.lit = candle; this.smoke = Math.max(0, this.smoke - dt); this.burnNow = Math.min(this.burn, this.burnNow + dt * 0.62);
   }
   /** 0 to 1: how much of a thing is there already. */
@@ -52,13 +58,13 @@ export class Things {
 
   /** The pictures are only loaded when something lies there. The mug speaks the language of the game. */
   private pic(name: Exclude<Thing, 'candle'>): Tex | null {
-    const word = name === 'mug' ? tr(gifts.mugWord) : ''; if (word && word !== this.mugWord) { this.mugWord = word; this.tex.delete('mug'); } const t = this.tex.get(name); if (t !== undefined) return t; const p = THINGS[name]; if (p.draw) { const d = this.g.tex(p.draw(), true); this.tex.set(name, d); return d; }
-    this.tex.set(name, null); void (word ? mug(word).then((c) => this.g.tex(c, true)) : texture(this.g, `${p.pic ?? `props/${name}`}.webp`)).then((x) => this.tex.set(name, x)).catch(() => {}); return null;
+    const p = THINGS[name], file = p.pic ?? `props/${name}`, word = name === 'mug' ? tr(gifts.mugWord) : ''; if (word && word !== this.mugWord) { this.mugWord = word; this.tex.delete(file); } const t = this.tex.get(file); if (t !== undefined) return t; if (p.draw) { const d = this.g.tex(p.draw(), true); this.tex.set(file, d); return d; }
+    this.tex.set(file, null); void (word ? mug(word).then((c) => this.g.tex(c, true)) : texture(this.g, `${file}.webp`)).then((x) => this.tex.set(file, x)).catch(() => {}); return null;
   }
   /** One of her things in the room, as dark as the room around it. */
   room(v: Mat, paint: RGB): void {
-    const g = this.g; for (const [name, a] of this.now) {
-      if (name === 'candle' || THINGS[name].on) continue; const { x, y, s, r = 0, px = 0.5, py = 1 } = THINGS[name], t = name === 'stub' ? (this.sill ??= g.tex(numberCandle(9, 1).canvas, true)) : this.pic(name); if (!t) continue; const k = s / t.w;
+    const g = this.g; for (const [name, a0] of this.now) {
+      if (name === 'candle' || THINGS[name].on) continue; const a = name === 'toaster' ? a0 * (1 - Math.max(this.there('toasting'), this.there('toasted'))) : a0; const { x, y, s, r = 0, px = 0.5, py = 1 } = THINGS[name], t = name === 'stub' ? (this.sill ??= g.tex(numberCandle(9, 1).canvas, true)) : this.pic(name); if (!t) continue; const k = s / t.w;
       if (name !== 'stub') g.sprite(this.art.glow, mul(v, place(x + 6, y - 6, 0, (s * 1.25) / 256, 0.16 * (s / 150), 128, 128)), { tint: [0.02, 0.01, 0.05], alpha: 0.75 * a }); g.sprite(t, mul(v, place(x, y, r, k, k, t.w * px, t.h * py)), { tint: [paint[0] * 1.04, paint[1] * 0.86, paint[2] * 1.1], alpha: a });
     }
   }
@@ -67,16 +73,24 @@ export class Things {
   /** Everything on the table, the far things first. `c` is the light there, `lit` how much of it there is. */
   table(v: Mat, c: RGB, alpha: number, lit: number): void {
     const g = this.g, A = this.art, list = [...this.now].filter(([n]) => n !== 'candle' && THINGS[n].on === 'table') as [Exclude<Thing, 'candle'>, number][]; list.sort((a, b) => THINGS[a[0]].y - THINGS[b[0]].y);
-    for (const [name, a0] of list) {
-      const t = this.pic(name); if (!t) continue; const { x, y, s, r = 0, px = 0.5, py = 1, flat = 1 } = THINGS[name], a = a0 * alpha, k = (s / t.w) * lerp(1.12, 1, a0), up = -26 * (1 - a0), bean = name === 'bean' ? this.beanNow : 0, blink = name === 'bike' ? Math.max(0, Math.sin(this.t * 5.2)) ** 0.35 * a : 0;
-      if (name !== 'crumbs') g.sprite(A.glow, mul(v, place(x + 8, y - (flat < 1 ? -6 : 5), 0, (s * (flat < 1 ? 1.5 : 1.35)) / 256, (s * (flat < 1 ? 0.62 : 0.34)) / 256, 128, 128)), { tint: [0.02, 0.01, 0.05], alpha: 0.8 * a }); if (bean > 0.02) g.sprite(A.glow, mul(v, place(x - s * 0.1, y - s * 0.2, 0, 420 / 256, 300 / 256, 128, 128)), { tint: [1, 0.74, 0.36], alpha: 0.44 * bean * a, blend: 'add' });
+    const up = this.set.has('toasted'); for (const [name, a0] of list) {
+      const t = this.pic(name); if (!t) continue; if (name === 'toasting') void this.slices; const bare = name === 'toasting' && up; /* only its heat is left */ const { side, r = 0, px = 0.5, py = 1, flat = 1, ...to } = THINGS[name], q = side ? this.aside : 0, x = lerp(to.x, side?.x ?? 0, q), y = lerp(to.y, side?.y ?? 0, q), s = lerp(to.s, side?.s ?? 0, q), a = a0 * alpha, k = (s / t.w) * (bare ? 1 : lerp(1.12, 1, a0)), lift = bare ? 0 : -26 * (1 - a0), bean = name === 'bean' ? this.beanNow : 0, blink = name === 'bike' ? Math.max(0, Math.sin(this.t * 5.2)) ** 0.35 * a : 0;
+      if (name !== 'crumbs' && !bare) g.sprite(A.glow, mul(v, place(x + 8, y - (flat < 1 ? -6 : 5), 0, (s * (flat < 1 ? 1.5 : 1.35)) / 256, (s * (flat < 1 ? 0.62 : 0.34)) / 256, 128, 128)), { tint: [0.02, 0.01, 0.05], alpha: 0.8 * a }); if (bean > 0.02) g.sprite(A.glow, mul(v, place(x - s * 0.1, y - s * 0.2, 0, 420 / 256, 300 / 256, 128, 128)), { tint: [1, 0.74, 0.36], alpha: 0.44 * bean * a, blend: 'add' });
       if (blink) g.sprite(A.glow, mul(v, place(x - 10, y - 10, 0, 760 / 256, 330 / 256, 128, 128)), { tint: [1, 0.1, 0.12], alpha: 0.5 * blink * (1.2 - 0.5 * lit), blend: 'add' });
-      g.sprite(t, mul(mul(v, place(x, y + up, 0, 1, flat)), place(0, 0, r, k, k, t.w * px, t.h * py)), { alpha: a, tint: bean > 0 ? mix(c, [1, 0.97, 0.9], 0.6 * bean) : blink ? mix(c, [1.25, 0.9, 0.9], 0.8 * blink) : name === 'bike' ? [c[0] * 0.72, c[1] * 0.72, c[2] * 0.8] : c });
+      const m = mul(mul(v, place(x, y + lift, 0, 1, flat)), place(0, 0, r, k, k, t.w * px, t.h * py)); if (!bare) g.sprite(t, m, { alpha: a, tint: bean > 0 ? mix(c, [1, 0.97, 0.9], 0.6 * bean) : blink ? mix(c, [1.25, 0.9, 0.9], 0.8 * blink) : name === 'bike' ? [c[0] * 0.72, c[1] * 0.72, c[2] * 0.8] : c });
+      if (name === 'toasting') { const f = a0 * (0.88 + 0.12 * Math.sin(this.t * 7.3)); for (const [ex, ey, w, h, o] of [[236, 194, 1.05, 0.24, 1], [342, 181, 1, 0.22, 0.9], [236, 194, 0.7, 0.1, 0.9], [342, 181, 0.66, 0.1, 0.8], [290, 60, 2.1, 1.7, 0.42]]) g.sprite(A.glow, mul(m, place(ex, ey, h < 1 ? 0.24 : 0, w, h, 128, 128)), { tint: h === 0.1 ? [1, 0.86, 0.5] : [1, 0.4, 0.07], alpha: o * f * alpha, blend: 'add' }); }
+      if (name === 'toasted') this.bread(m, a, c);
       if (bean > 0.02) { const [ex, ey] = apply(v, x - s * 0.12, y - s * 0.21); for (const [z, q] of [[150, 0.7], [54, 1]]) g.sprite(A.glow, place(ex, ey, 0, z / 256, z / 256, 128, 128), { tint: [1, 0.86, 0.55], alpha: q * bean * a, blend: 'add' }); }
       if (blink) { const [ex, ey] = apply(v, x - s * 0.12, y - s * 0.52); for (const [z, q] of [[330, 0.6], [120, 0.7]]) g.sprite(A.glow, place(ex, ey, 0, z / 256, z / 256, 128, 128), { tint: [1, 0.16, 0.14], alpha: q * blink, blend: 'add' }); }
     }
     this.candle(v, c, alpha);
   }
+  /** Two slices of toast in the toaster, whose picture m draws: they shoot up out of the slots, and settle. */
+  private bread(m: Mat, alpha: number, c: RGB): void {
+    const t = this.slices; if (!t) return;
+    const p = this.pop, d = p < 0.07 ? 200 * (1 - p / 0.07) : -170 * Math.sin(clamp((p - 0.07) / 0.42) * Math.PI) - 24 * Math.sin(clamp((p - 0.49) / 0.16) * Math.PI), h = Math.min(1, (t.h - d) / t.h); this.g.sprite(t, mul(m, place(108, d, 0, 1, h)), { alpha, tint: c, uv: [0, 0, 1, h] });
+  }
+  private loaf: Tex | null | undefined; private get slices(): Tex | null { if (this.loaf === undefined) { this.loaf = null; void texture(this.g, 'props/slices.webp').then((x) => { this.loaf = x; }).catch(() => {}); } return this.loaf; }
   /** Where the candle stands on the table, before the camera. */
   get candleAt(): P2 { return this.nearHer ? SPOT.her : SPOT.you; }
   private candle(v: Mat, c: RGB, alpha: number): void {

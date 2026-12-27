@@ -1,9 +1,12 @@
 import { t } from './t.ts';
 import type { Beat, NightScript } from './types.ts';
 
+/** What stands in the notebook on your table. She signs in on night 0 and on night 7, and in the second week the old lines are still there. */
+export const SIGNED = { lamp: t('lumi, 26. here for: the lamp.', 'lumi, 26. motivo de la visita: la lámpara.'), toast: t('lumi, 26. here for: the toast.', 'lumi, 26. motivo de la visita: el pan tostado.'), again: t('lumi, 26. here for: see last week.', 'lumi, 26. motivo de la visita: véase la semana pasada.') };
+
 const inside: Beat[] = [
-  { fx: 'window' }, { fx: 'wind' },
-  { tell: t('Cold air comes in. Then a great deal of wing.', 'Entra aire frío. Luego entran unas alas enormes.') },
+  { fx: 'window-open' }, { fx: 'wind' },
+  { tell: t('Cold air comes in. Then a great deal of wing.', 'Entra aire frío. Luego entran unas alas enormes.'), meanwhile: [{ wait: 1300 }, { pose: { wings: 'open' } }] },
   { pose: { body: 'sit', eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'calm' } },
   { say: t("Hi, GORGEOUS!~ Mommy's HERE.", '¡Hola, PRECIOSA!~ Ya llegó MAMI.'), pose: { eyes: 'wide', look: 'lamp' } },
   { tell: t('She is talking to the lamp.', 'Le está hablando a la lámpara.') },
@@ -18,10 +21,10 @@ const inside: Beat[] = [
     { t: t("That's my lamp.", 'Esa lámpara es mía.'), then: [{ say: t('Is it?~ Then why is she looking at MOMMY like that?', '¿Ah, sí?~ ¿Y entonces por qué mira así a MAMI?'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'twitch' } }] },
   ] },
   { say: t("Mommy's not a BURGLAR, sweetie. Burglars don't sign in.", 'Mami no es LADRONA, mi cielo. Las ladronas no se registran.'), pose: { eyes: 'calm', mouth: 'pout' } },
-  { fx: 'page' },
-  { tell: t('She takes the notebook from your table and finds a clean page.', 'Ella agarra la libreta de tu mesa y busca una hoja en blanco.') },
-  { write: t('lumi, 26. here for: the lamp.', 'lumi, 26. motivo de la visita: la lámpara.') },
-  { show: 'id' },
+  { fx: 'window-shut' },
+  { tell: t('She takes the notebook from your table and finds a clean page.', 'Ella agarra la libreta de tu mesa y busca una hoja en blanco.'), meanwhile: [{ wait: 900 }, { fx: 'book' }] },
+  { write: SIGNED.lamp, on: 'book' },
+  { fx: 'no-book' }, { show: 'id' },
   { tell: t('She leaves her ID as a deposit. In the photo she is holding toast in front of her mouth.', 'Te deja su credencial como depósito. En la foto sale con un pan tostado tapándole la boca.') },
   { show: null },
   { say: t('Why is your light still ON? Everyone else is asleep. Tell MOMMY.~', '¿Por qué tienes la luz PRENDIDA? Todo el mundo está dormido. Cuéntale a MAMI.~'), pose: { eyes: 'calm', mouth: 'smile', body: 'lean' } },
@@ -31,7 +34,7 @@ const inside: Beat[] = [
     { t: t('I was waiting for something.', 'Estaba esperando algo.'), do: { why: 'waiting' }, then: [{ say: t("Well! Mommy's HERE!~ You can STOP now!", '¡Pues ya llegó MAMI!~ ¡Ya puedes DEJAR de esperar!'), pose: { eyes: 'happy', mouth: 'grin', wings: 'open' } }] },
   ] },
   { say: t("Do you play cards? Mommy plays cards. Mommy's TERRIFYING at cards.", '¿Juegas cartas? Mami sí. Mami da MIEDO jugando cartas.'), pose: { eyes: 'sly', mouth: 'grin', ant: 'droop' } },
-  { show: 'tin' },
+  { fx: 'tin' },
   { tell: t('She puts a tin on the table. The cards are soft at the corners. She has been practicing on somebody. Possibly a wall.', 'Pone una lata en la mesa. Las cartas tienen las esquinas gastadas. Estuvo practicando con alguien. Quizá con una pared.') },
   { paper: t('BLACKOUT. Match the pairs. Do not be left with the odd card. Paper never lies.', 'APAGÓN. Junta los pares. No te quedes con la carta sin par. El papel nunca miente.') },
   { say: t("It's like Old Maid, but nobody calls MOMMY an old maid.", 'Es como la Solterona, pero a MAMI nadie le dice solterona.'), pose: { eyes: 'cross', mouth: 'pout' } },
@@ -77,13 +80,14 @@ export const night0: NightScript = {
     ] },
   ],
   enterAgain: [
-    { fx: 'tap' },
+    { pose: { body: 'gone', eyes: 'happy', look: 'lamp', mouth: 'grin', ant: 'up', wings: 'open' } }, { fx: 'tap' },
     { tell: t('3:04. A tap on the glass. You had already undone the latch.', 'Las 3:04. Tocan el vidrio. Ya le habías quitado el seguro a la ventana.') },
-    { fx: 'window' }, { fx: 'wind' },
+    { fx: 'window-open' }, { fx: 'wind' }, { wait: 700 },
     { pose: { body: 'sit', eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'open' } },
     { say: t('Hi, gorgeous!~ Hi, lampy!~ See? Mommy has no FAVORITES.', '¡Hola, preciosa!~ ¡Hola, lamparita!~ ¿Ves? Mami no tiene FAVORITOS.'), pose: { eyes: 'away' } },
-    { fx: 'page' },
-    { write: t('lumi, 26. here for: see last week.', 'lumi, 26. motivo de la visita: véase la semana pasada.') },
+    { fx: 'window-shut' },
+    { write: SIGNED.again, on: 'book', above: [SIGNED.lamp, SIGNED.toast] },
+    { fx: 'no-book' }, { fx: 'tin' },
     { say: t("Mommy's been practicing. You won't get ANYTHING out of this face.~", 'Mami estuvo practicando. De esta cara no vas a sacar NADA.~'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'twitch', wings: 'flap' } },
   ],
   won: [[

@@ -1,4 +1,4 @@
-import type { Bark, Beat, Effects, EndingId, Fx, Pose, TrickId } from '../content/types.ts';
+import type { Bark, Beat, Effects, EndingId, Fx, Pose, Stage, TrickId } from '../content/types.ts';
 import { iconUrl } from '../art/icons.ts';
 import { h } from '../engine/dom.ts';
 import { outCubic, inOutQuad } from '../engine/ease.ts';
@@ -57,7 +57,6 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'page': s.sfx('page'); await g.wait(240); return;
     case 'door': s.sfx('door'); await g.wait(420); return;
     case 'window': s.sfx(w.windowOpen ? 'window_close' : 'window_open'); w.windowOpen = !w.windowOpen; w.shake(0.12); await g.wait(420); return;
-    case 'toast': s.sfx('toast'); w.shake(0.1); await g.wait(420); return;
     case 'wind': s.sfx('wind', { vol: 0.8 }); w.lumi.sway(3); w.blow(); await g.wait(420); return;
     case 'click': s.sfx('lipstick'); if (g.run?.night === 4) w.lumi.drawn = null; await g.wait(320); return;
     case 'near': w.look(0, -72, 1.2); await g.wait(260); return;
@@ -71,7 +70,6 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'bean': w.things.add('bean'); w.beanOn = 0; void (async () => { for (const on of [1, 0, 1]) { w.beanOn = on; s.sfx('bulb_on', { vol: on ? 0.4 : 0.25, rate: on ? 1.7 : 1.35 }); await g.wait(on ? 620 : 520); } })(); return;
     case 'stripe': w.stripe = 1; await g.wait(700); return;
     case 'rosy': w.rosy = 1; await g.wait(900); void g.wait(2600).then(() => { w.rosy = 0; }); return;
-    case 'dawn': w.dawn = 1; if (g.run?.night !== 3) s.ambience('dawn'); await g.wait(500); return;
     case 'shake': w.shake(1); return;
     case 'pat': case 'pat-lamp': { // The hand comes from her: her arms leave the table for it.
       const lamp = f === 'pat-lamp', L = w.lumi, was = L.hands; if (was === 'arms') L.hands = 'none'; w.reachOver(true, lamp); await g.wait(lamp ? 380 : 360); for (const n of [0, 1]) { w.nod(); if (lamp) { w.bulbs[0].swing.kick(n ? -0.7 : 0.8); s.sfx('bulb_squeak', { vol: 0.25 }); if (w.bulbs[0].on) w.bulbs[0].flick = 0.16; } s.sfx('pat', { rate: (lamp ? 1.35 : 1) + n * 0.07, ...(lamp ? { vol: 0.7, pan: -0.25 } : {}) }); await g.wait(lamp ? 320 : 420); } w.reachOver(false); await g.wait(220); if (L.hands === 'none') L.hands = was; await g.wait(120); return; }
@@ -100,10 +98,15 @@ export async function gift(g: Game, id: TrickId): Promise<void> {
 /** Her handwriting and the papers have their place on the left. A picture that lies there is put away first. */
 function clearLeft(g: Game): void { const c = g.ui.hud.querySelector<HTMLElement>('.cutin'); if (c && c.offsetLeft < 600) cutin(g, null); }
 
+/** The directions beside a line. They start with it. When the reader is faster, the rest happens at once. */
+function beside(g: Game, list: readonly Stage[] = [], o: PlayOpt): () => void {
+  let i = 0, over = false; const one = async (b: Stage): Promise<void> => { if ('pose' in b) await pose(g, b.pose, over ? 0 : b.ms); else if ('fx' in b) await fx(g, b.fx, o); else if ('show' in b) cutin(g, b.show); else if (!over) await g.wait(b.wait); };
+  void (async () => { await null; /* the pose of the line itself comes first */ while (!over && i < list.length) await one(list[i++]); })(); return () => { over = true; while (i < list.length) void one(list[i++]); };
+}
 export async function play(g: Game, beats: readonly Beat[] | null | undefined, o: PlayOpt = {}): Promise<EndingId | null> {
   const ui = g.ui, w = g.world; if (!beats) return null; const you = g.data.name ? { name: g.data.name } : undefined, soft = you && { name: small(you.name, getLang()) }; // she writes your name small, she says it with a capital
   for (let i = 0; i < beats.length; i++) {
-    const b = beats[i];
+    const b = beats[i], done = beside(g, 'meanwhile' in b ? b.meanwhile : undefined, o);
     if ('write' in b || 'paper' in b) clearLeft(g);
     if ('say' in b) { if (b.pose) void pose(g, b.pose); if (b.near) closeUp(g, b.near); humFor(g, b.pose, 1, b.say); await ui.line('speech', b.say, you); if (b.near) closeUp(g, null); }
     else if ('write' in b) { const own = b.write.en === '{habit}' && g.run ? habit(g.run) : null, text = own?.text ?? b.write, v = own ? { ...soft, ...own.v } : soft; if (b.pose) void pose(g, b.pose); if (b.on === 'glass' || b.on === 'fog') await fx(g, 'window-shut'); scribble(g, b.on); ui.put('writing', text, v); if (b.on) w.slates.write(b.on, ui.lines.writing, () => marked(text, v), b); else w.slates.free(); const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.next(); }
@@ -119,6 +122,7 @@ export async function play(g: Game, beats: readonly Beat[] | null | undefined, o
     else if ('show' in b) cutin(g, b.show);
     else if ('do' in b) { const show: (() => Promise<unknown>)[] = [], e = effects(g, b.do, show); if (e) return e; for (const f of show) await f(); }
     else if ('if' in b) { const e = await play(g, g.run && holds(g.run, b.if) ? b.then : b.else, o); if (e) return e; }
+    done();
   }
   return null;
 }
