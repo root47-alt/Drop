@@ -39,10 +39,6 @@ export class MyPockets {
     if (thing) this.look(thing);
   };
 
-  private get fuse(): HTMLElement {
-    return this.table.hud.pockets.fuse;
-  }
-
   /** Shows your tricks and your fuse. The dust counts for itself. */
   fill(): void {
     this.table.hud.pockets.show(this.table.run);
@@ -69,6 +65,10 @@ export class MyPockets {
 
   get placeOfFuse(): Place {
     return this.middle(this.fuse);
+  }
+
+  private get fuse(): HTMLElement {
+    return this.table.hud.pockets.fuse;
   }
 
   private find(selector: string, n = 0): HTMLElement {
