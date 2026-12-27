@@ -48,6 +48,15 @@ export function keepOnPaper(el: HTMLElement, seed: number): void {
   new ResizeObserver(() => onPaper(el, seed)).observe(el);
 }
 
+/** What hangs lower than this is out of the picture. */
+const LOWEST = 1070;
+
+/** A sheet of the left column moves up while you look at it, until this much of it can be seen. */
+export function comeUp(el: HTMLElement, seen = el.offsetHeight): void {
+  const top = el.parentElement!.offsetTop + el.offsetTop;
+  el.style.setProperty('--lift', `${Math.min(0, LOWEST - top - seen)}px`);
+}
+
 /** Half the width of a close-up. */
 const HALF = 190;
 
