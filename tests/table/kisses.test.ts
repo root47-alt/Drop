@@ -1,0 +1,38 @@
+import { describe, expect, test } from 'vitest';
+import type { LampId } from '../../src/rules/lamps.ts';
+import type { Run } from '../../src/rules/model.ts';
+import { newRun } from '../../src/rules/run.ts';
+import { newLamp } from '../../src/rules/shop.ts';
+import { kissOn } from '../../src/table/kisses.ts';
+
+/** A string with these lamps. She has kissed the first one. */
+function stringOf(...lamps: LampId[]): Run {
+  const run = newRun(7);
+  run.sockets.fill(null);
+  lamps.forEach((id, socket) => (run.sockets[socket] = newLamp(id)));
+  run.table.kissed = [0];
+  return run;
+}
+
+describe('the paper of a lamp that she has kissed', () => {
+  test('it says what the kiss brings, and what it can cost', () => {
+    expect(kissOn(stringOf('rose'), 0)).toBe(
+      'With her kiss it works twice. If you lose the round, it goes out.',
+    );
+  });
+
+  test('a heart bulb makes it three times', () => {
+    expect(kissOn(stringOf('rose', 'heart'), 0)).toContain('three times');
+  });
+
+  test('with a glass fuse on the string no lamp goes out, so the paper does not say so', () => {
+    expect(kissOn(stringOf('rose', 'fuse'), 0)).toBe('With her kiss it works twice.');
+  });
+
+  test('other lamps, and one that is out, have nothing to say about it', () => {
+    const run = stringOf('rose', 'mint');
+    expect(kissOn(run, 1)).toBe('');
+    run.sockets[0]!.dark = true;
+    expect(kissOn(run, 0)).toBe('');
+  });
+});

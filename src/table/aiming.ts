@@ -60,8 +60,11 @@ export class Aiming {
     ];
   }
 
+  /** The trick is used, or back in the pocket. You are still asked for a card. */
   end(): void {
+    const { g, hud, run } = this.table;
     for (const ring of this.rings) ring.remove();
+    hud.say(g.tr(run.table.free ? TABLE.freeCard : TABLE.pickCard));
     this.dim(false);
   }
 

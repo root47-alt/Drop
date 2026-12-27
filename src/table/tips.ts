@@ -19,19 +19,21 @@ export class Tips {
     private readonly layer: HTMLElement,
   ) {}
 
-  /** What a lamp does. The paper hangs below it. */
-  lamp(lamp: Lamp, [x, y]: readonly [number, number]): void {
+  /** What a lamp does, and what her kiss adds. The paper hangs below it. */
+  lamp(lamp: Lamp, kiss: string, [x, y]: readonly [number, number]): void {
     const { g } = this;
     const { name, text, colour } = lampKind(lamp.id);
     const [part, ...others] = PARTS_OF_COLOUR[colour];
     const growth = growthOf(lamp);
     const moreLies = others.length ? TABLE.everyPartLies : part && TABLE.oneMoreLie[part];
+    const state = lamp.dark ? TABLE.outTonight : moreLies;
     this.show(
       [x - WIDTH / 2, y + 96],
       [
         h('b', null, g.tr(name)),
         h('p', null, g.tr(text)),
-        moreLies && h('p.lie', null, g.tr(moreLies)),
+        !!kiss && h('p.kiss', null, kiss),
+        state && h('p.lie', null, g.tr(state)),
         !!growth && h('p.grown', null, growth),
       ],
     );
@@ -46,9 +48,10 @@ export class Tips {
     this.show([corner.x - WIDTH / 2, corner.y + 18], [h('b', null, g.tr(name)), h('p', null, g.tr(text))]);
   }
 
-  /** Adds a question to the paper that is open, and returns the button. */
+  /** Adds a question to the paper that is open, and returns the button. Her kiss no longer matters, and makes room for it. */
   ask(question: string, why: string, yes: () => void): HTMLElement {
-    const button = h('button.tb-yes', { onclick: yes }, question);
+    const button = h('button.tb-yes', { onclick: yes, 'data-perch': 'side' }, question);
+    this.paper!.querySelector('.kiss')?.remove();
     this.paper!.append(h('p.why', null, why), button);
     this.paper!.classList.add('asking');
     this.dress();
@@ -63,8 +66,9 @@ export class Tips {
   private show([x, y]: readonly [number, number], lines: (HTMLElement | undefined | false)[]): void {
     this.hide();
     const left = Math.max(MARGIN, Math.min(1920 - WIDTH - MARGIN, x));
+    const side = left + WIDTH / 2 < 960 ? 'left' : 'right';
     this.paper = h(
-      'div.tb-tip',
+      `div.tb-tip.${side}`,
       { style: { left: `${left}px`, top: `${y}px`, width: `${WIDTH}px` } },
       ...lines.filter((line) => !!line),
     );

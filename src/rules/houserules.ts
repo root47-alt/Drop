@@ -187,7 +187,7 @@ export const HOUSE_RULES = {
     sign: t('Two of your lamps wear a kiss.', 'Dos de tus lámparas llevan un beso.'),
     text: t(
       'She kisses one more lamp: it works twice, and it can go out.',
-      'Ella besa una lámpara más: funciona doble, y se puede apagar.',
+      'Ella besa una lámpara más: funciona dos veces, y se puede apagar.',
     ),
     advice: t(
       'The best night to be brave, the worst to be careless.',

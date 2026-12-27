@@ -16,6 +16,7 @@ import { Aiming } from './aiming.ts';
 import type { CardTable } from './cardtable.ts';
 import { Looking } from './looking.ts';
 import { flickLamp, noUse, tooEarly } from './notnow.ts';
+import { pokeHer } from './poking.ts';
 import { askAtTheCounter } from './shop.ts';
 import { spotsOnCards, spotsOnLamps } from './spots.ts';
 
@@ -98,7 +99,7 @@ class Asking {
   private offerTricks(): void {
     const { pockets } = this.table.hud;
     pockets.allow(new Set(this.possible.flatMap((c) => (c.do === 'trick' ? [c.trick] : []))));
-    pockets.onUse = (trick) => this.useTrick(trick);
+    pockets.onUse = (trick) => this.pressTrick(trick);
     pockets.onLook = (trick, pocket) => this.eyes.atTrick(trick, pocket);
   }
 
@@ -111,7 +112,9 @@ class Asking {
       hud.say(g.tr(TABLE.sayIt), 'low');
     } else {
       this.countsFrom += GRACE_MS.question;
+      hud.say(g.tr(TABLE.onlyTheLetter), 'low');
       const button = btn(g.tr(TABLE.giveUp), () => this.done({ do: 'give up' }), { cls: 'big' });
+      button.dataset.perch = 'side'; // The moth of the keyboard would sit on the sentence above.
       this.words.push(button);
       this.root.append(h('div.tb-giveup', null, button));
     }
@@ -135,15 +138,22 @@ class Asking {
 
   /** The mouse is here. Cards and lamps lie on the canvas, so they have to be asked. */
   private look(p: Pt): void {
-    const { fan, strand, run, g } = this.table;
+    const { run, g } = this.table;
     if (this.question || run.phase === 'word') return;
+    const { card, socket } = this.thingAt(p);
+    const isThing = card !== null || socket !== null;
+    if (card !== null) this.nav.focus(this.cards[card]);
+    else if (socket !== null) this.nav.focus(this.lamps[socket]);
+    else if (this.nav.el?.classList.contains('tb-spot')) this.leaveFocus();
+    g.stage.root.style.cursor = isThing ? 'pointer' : '';
+  }
+
+  /** The card or the lamp that lies here. An empty socket is nothing. */
+  private thingAt(p: Pt): { card: number | null; socket: number | null } {
+    const { fan, strand, run } = this.table;
     const card = fan.at(p);
     const socket = card === null ? strand.hit(p) : -1;
-    const isLamp = socket >= 0 && !!run.sockets[socket];
-    if (card !== null) this.nav.focus(this.cards[card]);
-    else if (isLamp) this.nav.focus(this.lamps[socket]);
-    else if (this.nav.el?.classList.contains('tb-spot')) this.leaveFocus();
-    g.stage.root.style.cursor = card !== null || isLamp ? 'pointer' : '';
+    return { card, socket: run.sockets[socket] ? socket : null };
   }
 
   private leaveFocus(): void {
@@ -154,20 +164,26 @@ class Asking {
   // ------------------------------------------------------------------ choosing
 
   private press(p: Pt): boolean {
-    const { fan, strand, run } = this.table;
-    if (run.phase === 'word') return false;
-    const card = fan.at(p);
+    if (this.table.run.phase === 'word') return false;
+    const { card, socket } = this.thingAt(p);
     if (this.question) this.stepBack();
     else if (card !== null) this.tapCard(card);
-    else if (strand.hit(p) >= 0) this.pressLamp(strand.hit(p));
-    else this.stepBack();
+    else if (socket !== null) this.pressLamp(socket);
+    else if (this.aiming) this.stepBack();
+    else {
+      this.leaveFocus();
+      pokeHer(this.table, p);
+    }
     return true;
   }
 
-  /** With a finger the first tap only lifts a card, because nothing can hover. */
+  /** Nothing can hover with a finger: the first tap only looks at a card or a trick. */
+  private get isFinger(): boolean {
+    return this.table.g.input.mode === 'touch';
+  }
+
   private tapCard(card: number): void {
-    const byFinger = this.table.g.input.mode === 'touch';
-    if (byFinger) this.liftOrTake(card);
+    if (this.isFinger) this.liftOrTake(card);
     else this.takeOrAim(card);
   }
 
@@ -183,15 +199,22 @@ class Asking {
 
   private pressLamp(socket: number): void {
     if (this.aiming) return this.aiming.at({ socket });
+    this.nav.focus(this.lamps[socket]); // A finger cannot hover, so its tap opens the paper as well.
     const gift = this.find((choice) => choice.do === 'give' && choice.socket === socket);
     if (gift) this.askForGift(socket, gift);
     else flickLamp(this.table, socket);
   }
 
   private askForGift(socket: number, gift: Choice): void {
-    this.nav.focus(this.lamps[socket]);
     this.question = this.eyes.askForGift(socket, () => this.done(gift));
     this.nav.focus(this.question, true);
+  }
+
+  private pressTrick(trick: TrickId): void {
+    const pocket = this.table.hud.pockets.buttons.find((button) => button.dataset.trick === trick);
+    const isFirstTap = this.isFinger && !this.aiming && this.nav.el !== pocket;
+    if (isFirstTap) this.nav.focus(pocket);
+    else this.useTrick(trick);
   }
 
   private useTrick(trick: TrickId): void {
@@ -208,15 +231,11 @@ class Asking {
 
   /** Closes the question, puts the trick back, or lets go of what is lifted. */
   private stepBack(): void {
-    const { hud, g, run, sounds } = this.table;
-    const wasAiming = !!this.aiming;
+    if (this.aiming) this.table.sounds.trickInHand(false);
     this.aiming?.end();
     this.aiming = null;
     this.question = null;
     this.leaveFocus();
-    if (!wasAiming) return;
-    sounds.trickInHand(false);
-    hud.say(g.tr(run.table.free ? TABLE.freeCard : TABLE.pickCard));
   }
 
   /** A trick is in your hand, or a paper has asked you something. Esc ends that before it opens the menu. */

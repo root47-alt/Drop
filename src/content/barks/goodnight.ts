@@ -161,58 +161,46 @@ export const nothingToTake: Barks = {
   ],
 };
 
-/** It is dark, and only her eyes can still be seen. */
-const WATCHING: Pose = { ...SOFT, eyes: 'calm' };
-
-/** The run is over. She says goodbye the way people hang up the phone, with open eyes: there is nothing else to see. */
+/**
+ * The run is over. The last lamp dies in the middle of her sentence, and the rest of it never comes: the ending LIGHTS OUT
+ * tells about it. Her eyes are open, because there is nothing else to see.
+ */
 export const lightsOut: Barks = {
   always: [
     {
-      say: t('LOVE you!~ Leave the window OPEN!', '¡Te QUIERO!~ ¡Deja la ventana ABIERTA!'),
+      say: t('LOVE you!~ Leave the window OP...', '¡Te QUIERO!~ Deja la ventana ABIER...'),
       pose: { ...BEAMING, eyes: 'wide', hands: 'wave' },
     },
     {
-      say: t("Same time tomorrow.~ Mommy's bringing NOTHING.", 'Mañana a la misma hora.~ Mami no trae NADA.'),
+      say: t("Same time tomorrow.~ Mommy's bringing NOTH...", 'Mañana a la misma hora.~ Mami no trae NAD...'),
       pose: { ...SMUG, hands: 'wave' },
     },
     {
       say: t(
-        "Good game, lampy. Mommy's taking the CHAIR too.",
-        'Buen juego, lamparita. Mami se lleva también la SILLA.',
+        "Good game, lampy. Mommy's taking the CHAI...",
+        'Buen juego, lamparita. Mami se lleva la SILL...',
       ),
       pose: { ...LAUGHING, eyes: 'sly', hands: 'wave' },
     },
     {
-      write: t(
-        "it's dark now. sleep. i'll get the curtain.",
-        'ya está oscuro. duerme. yo cierro la cortina.',
-      ),
-      pose: WATCHING,
-    },
-    {
-      write: t('i took the lamps. i left you the fridge.', 'me llevé las lámparas. te dejé el refrigerador.'),
-      pose: { ...WATCHING, hands: 'heart' },
-    },
-    {
-      write: t(
-        'you lost. it was a good game, though. i only write true things.',
-        'perdiste. pero fue una buena partida. yo solo escribo cosas ciertas.',
-      ),
-      pose: { ...WATCHING, hands: 'pinky' },
-    },
-    {
       say: t(
-        'You can keep the DARK, sweetie.~ Mommy has plenty.',
-        'Quédate con lo OSCURO, mi cielo.~ A Mami le sobra.',
+        'Beating Mommy is EASY, sweetie. You only need...',
+        'Ganarle a Mami es FÁCIL, mi cielo. Solo necesitas...',
       ),
-      pose: SMUG,
+      pose: { ...SMUG, hands: 'pinky' },
     },
     {
-      write: t(
-        "i'll be at the window tomorrow. you know how it goes.",
-        'mañana voy a estar en la ventana. ya sabes cómo es.',
-      ),
-      pose: WATCHING,
+      say: t("There's one more fuse. Mommy hid it in the...", 'Queda un fusible. Mami lo escondió en el...'),
+      pose: { ...SMUG, hands: 'cheek' },
+    },
+    {
+      say: t("Don't be scared of the DAR...", 'No le tengas miedo a la OSCURID...'),
+      pose: { ...SMUG, hands: 'heart' },
+    },
+    { say: t('Hey! Somebody turned off the LI...', '¡Oye! Alguien apagó la LU...'), pose: STARTLED },
+    {
+      say: t('And THAT, lampy, is why you should never...', 'Y por ESO, lamparita, nunca hay que...'),
+      pose: { ...STRICT, hands: 'point' },
     },
   ],
 };

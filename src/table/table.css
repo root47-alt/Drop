@@ -147,7 +147,8 @@
 .tb-slip.hot {
   background: #ffe08a;
 }
-.tb-slip.silent {
+.tb-slip.silent,
+.tb-slip.resting {
   opacity: 0.35;
 }
 /* No truths left: this part can only lie. */
@@ -587,7 +588,9 @@
   -webkit-text-stroke: 11px var(--ink);
   paint-order: stroke fill;
 }
+/* What is at stake with the two words takes two lines. The won pairs lie to the right of them. */
 .tb-sign.low {
+  text-wrap: balance;
   top: 972px;
   font-size: 44px;
 }

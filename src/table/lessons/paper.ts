@@ -5,7 +5,7 @@ import type { Game } from '../../game.ts';
 import { note, pic } from '../../ui/parts.ts';
 import { svg, tape } from '../../ui/scrawl.ts';
 import { arrow, type Spot } from './arrow.ts';
-import { tagLegend, withMarks } from './marks.ts';
+import { blackoutPicture, tagLegend, withMarks } from './marks.ts';
 import type { Place } from './places.ts';
 
 const STAGE = { w: 1920, h: 1080 };
@@ -18,6 +18,12 @@ const NUDGE = 12;
 /** Milliseconds. */
 const LANDS_IN = 240;
 const LEAVES_IN = 150;
+
+/** Two of the lessons need more than words. */
+const PICTURES: { [Id in LessonId]?: (g: Game) => HTMLElement } = {
+  take: blackoutPicture,
+  truth: tagLegend,
+};
 
 interface Box {
   left: number;
@@ -38,7 +44,7 @@ export class LessonPaper {
   ) {
     const { side, top, to, bend } = place;
     const text = h('p', null, ...withMarks(keepTogether(g.tr(LESSONS[id], values))));
-    const paper = h(`div.paper.${side}`, null, text, id === 'truth' && tagLegend(g));
+    const paper = h(`div.paper.${side}`, null, text, PICTURES[id]?.(g));
     this.el.append(paper);
     host.append(this.el);
     const beside = side === 'left' ? STAGE.w / 2 - FROM_HER - paper.offsetWidth : STAGE.w / 2 + FROM_HER;

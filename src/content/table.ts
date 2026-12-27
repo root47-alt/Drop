@@ -30,13 +30,19 @@ export const TABLE = {
   mine: t('Mine!', '¡Mía!'),
   yours: t('Yours!', '¡Tuya!'),
   sayIt: t(
-    'One of these words makes her take it back.',
-    'Una de estas palabras hace que la acepte de vuelta.',
+    'One word makes her take it back. The other one costs you this round.',
+    'Una palabra hace que lo reciba de vuelta. La otra te cuesta la ronda.',
+  ),
+  /** The word of this round is used up, or tonight she does not listen. But there is a letter in your pocket. */
+  onlyTheLetter: t(
+    'No word helps now. Only your love letter does.',
+    'Ahora no sirve ninguna palabra. Solo tu carta de amor.',
   ),
   giveUp: t('Give up', 'Me rindo'),
   caught: t('Caught!', '¡Te pesqué!'),
   inARow: t('{n} in a row!', '¡{n} seguidas!'),
-  jackpot: t('All six!', '¡Los seis!'),
+  /** Every picture is out of her hand. Lamps and house rules call it by the same name. */
+  jackpot: t('Jackpot!', '¡Premio mayor!'),
   blackout: t('Blackout!', '¡Apagón!'),
   chargeLost: t('The charge is gone', 'Se fue la carga'),
   /** Rubber gloves and the glass fuse save half of it. */
@@ -48,9 +54,13 @@ export const TABLE = {
   freeOne: t('That one was free', 'Esa fue gratis'),
   giveLamp: t('Give her this light', 'Darle esta luz'),
   giveLampWhy: t(
-    'Then everything she shows for this card is true. The lamp is hers for good.',
-    'Entonces todo lo que muestra para esta carta es verdad. La lámpara ya es de ella.',
+    'Until your next card, she cannot lie. The lamp is hers for good.',
+    'Hasta tu próxima carta, no puede mentir. Y se queda con la lámpara.',
   ),
+  /** The paper of a lamp that she has kissed (src/table/kisses.ts). */
+  kissedTwice: t('With her kiss it works twice.', 'Con su beso funciona dos veces.'),
+  kissedThrice: t('With her kiss it works three times.', 'Con su beso funciona tres veces.'),
+  kissCosts: t('If you lose the round, it goes out.', 'Si pierdes la ronda, se apaga.'),
   everyPartLies: t('Every part of her lies once more.', 'Cada parte de ella miente una vez más.'),
   oneMoreLie: {
     mouth: t('Her mouth has one more lie.', 'Su boca tiene una mentira más.'),
@@ -58,6 +68,7 @@ export const TABLE = {
     antennae: t('Her antennae have one more lie.', 'Sus antenas tienen una mentira más.'),
     wings: t('Her wings have one more lie.', 'Sus alas tienen una mentira más.'),
   },
+  outTonight: t('It is out for tonight.', 'Por esta noche se apagó.'),
   grown: t('So far: +{n}', 'Hasta ahora: +{n}'),
   /** A candle burns down. */
   roundsLeft: t('Rounds left: {n}', 'Rondas que le quedan: {n}'),

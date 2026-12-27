@@ -10,6 +10,7 @@ import type { CardTable } from './cardtable.ts';
 import { countAgain } from './moments/again.ts';
 import { celebrateJackpot, sendToHerHead } from './moments/charge.ts';
 import { flopDown } from './moments/flop.ts';
+import { giveLight } from './moments/gift.ts';
 import { lightsOut } from './moments/lightsout.ts';
 import { showNightCard } from './moments/nightcard.ts';
 import { powerCut } from './moments/powercut.ts';
@@ -189,11 +190,13 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     hud.slips.show(run.table.slips);
     signs.show(run);
     partners.duck(true);
-    words.open();
-    sounds.bubbles();
-    await g.wait(260);
-    await pointAtWords(table, claims, run);
-    mood.light([]);
+    if (run.table.words > 0) {
+      words.open();
+      sounds.bubbles();
+      await g.wait(260);
+      await pointAtWords(table, claims, run);
+      mood.light([]);
+    }
     mood.triumph();
   },
 
@@ -251,14 +254,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     strand.show(run);
   },
 
-  async gift({ g, strand, mood, sounds }, { socket }, run) {
-    strand.flare(socket);
-    g.world.lumi.flutter(1);
-    sounds.gift();
-    await g.wait(300);
-    strand.show(run);
-    mood.rest();
-  },
+  gift: giveLight,
 
   async trick(table, event, run) {
     await showTrick(table, event, run);

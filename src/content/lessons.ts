@@ -13,7 +13,7 @@ export const LESSONS = {
     'Take one of her cards, but not the Blackout! The first try is free.',
     'Toma una de sus cartas, ¡pero no el Apagón! El primer intento es gratis.',
   ),
-  /** The one that everything hangs on. Three tiny cards stand below it (TAGS). */
+  /** The one that everything hangs on. Three tiny cards stand below it (TAGS), and one below the first lesson. */
   truth: t(
     'Every tag says: this card is the Blackout!\n✗ is a lie,\n✓ is the truth.',
     'Cada etiqueta dice: ¡esta carta es el Apagón!\n✗ es mentira,\n✓ es verdad.',
@@ -24,8 +24,8 @@ export const LESSONS = {
   ),
   /** `times` is the next goal, as it stands on the paper at the switch. */
   enough: t(
-    'That is enough light: she would fall asleep now! With x{times}, more dust falls off her wings.',
-    'Esa luz ya alcanza: ¡se quedaría dormida! Con x{times}, cae más polvo de sus alas.',
+    'That is enough light: flip the switch, and she falls asleep! Or reach x{times} first, for more dust.',
+    'Esa luz ya alcanza: ¡baja el interruptor y se queda dormida! O llega antes a x{times} y ganas más polvo.',
   ),
   light: t(
     'Your light is volts times amps. Pairs bring volts, and the lies that you catch bring amps.',
@@ -39,6 +39,7 @@ export const LESSONS = {
     'Catch lie after lie, and each one brings one amp more. If one gets away, you start at 1 again.',
     'Pesca mentira tras mentira, y cada una trae un amperio más. Si una se te escapa, empiezas otra vez en 1.',
   ),
+  /** It waits for the first pink row, and points at it. */
   notebook: t(
     'Here is what she has left: lies ✗ and truths ✓. A pink row can only lie!',
     'Aquí ves lo que le queda: mentiras ✗ y verdades ✓. ¡Una fila rosa solo puede mentir!',
@@ -61,8 +62,8 @@ export const LESSONS = {
     'Este truco funciona una sola vez. Tú eliges el momento.',
   ),
   rule: t(
-    "This is the house rule that you chose at Watt's. It counts all night.",
-    'Esta es la regla de la casa que elegiste en el mostrador de Watt. Vale toda la noche.',
+    "This house rule counts all night. At Watt's, you choose the next one.",
+    'Esta regla de la casa vale toda la noche. Donde Watt eliges la próxima.',
   ),
   fuse: t(
     'Your spare fuse has burned out, so you play this night once more. Without one, the week would be over.',

@@ -43,7 +43,7 @@ class ResultPage {
   readonly answer: Promise<AfterRun>;
   readonly room: Dimmer;
   readonly sounds: FrameSounds;
-  private readonly root: HTMLElement;
+  readonly root: HTMLElement;
   private readonly bill: Bill;
   private readonly news: NewsWall;
   private readonly lamps: OwnString;
@@ -109,6 +109,7 @@ class ResultPage {
       () => (this.isWon ? sheSleeps(this) : lightsOut(this)),
       () => this.bill.print(),
       () => this.lamps.giveMoons(this.facts.news.moons, this.sounds),
+      () => this.table.voice.makesRoom(),
       () => this.hangUpTheNews(),
       () => this.showWhatElse(),
       ...(this.isWon ? [() => sheStirs(this, this.facts.news.isFirstWin)] : []),
@@ -153,10 +154,8 @@ class ResultPage {
 
   /** What you have found comes down from the ceiling, one thing after the other. */
   private async hangUpTheNews(): Promise<void> {
-    const { g } = this.table;
-    await g.wait(500);
+    await this.table.g.wait(500);
     if (this.news.isEmpty) return;
-    if (!this.isWon) g.ui.hush();
     await this.news.reveal();
   }
 
@@ -168,7 +167,6 @@ class ResultPage {
     const { firsts } = this.facts.news;
     const scraps = [this.reasonToPlayOn()];
     if (news.isEmpty && firsts.length) scraps.unshift(firstsNote(g, firsts));
-    if (scraps.length > 1 && !this.isWon) g.ui.hush();
     news.addBelow(...scraps);
     sounds.paper();
   }

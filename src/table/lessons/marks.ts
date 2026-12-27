@@ -19,6 +19,10 @@ function painted(piece: string): string | HTMLElement {
   return h(piece.startsWith('v') ? 'b.volts' : 'b.amps', null, piece);
 }
 
+/** The Blackout, so that you know it when you see it. */
+export const blackoutPicture = (g: Game): HTMLElement =>
+  h('div.legend', null, example(g, 'truth', null, g.world.art.urls.blackout));
+
 /** Three cards that show what their tags are worth: only lies left, only truths left, or both. */
 export function tagLegend(g: Game): HTMLElement {
   const { urls } = g.world.art;
@@ -33,7 +37,12 @@ export function tagLegend(g: Game): HTMLElement {
 }
 
 /** Without a picture the card shows its back. */
-function example(g: Game, look: keyof typeof TAGS, tag: HTMLCanvasElement, picture?: string): HTMLElement {
+function example(
+  g: Game,
+  look: keyof typeof TAGS,
+  tag: HTMLCanvasElement | null,
+  picture?: string,
+): HTMLElement {
   const card = h('div.card', picture ? { style: { backgroundImage: picture } } : null, tag);
   return h(`figure.${look}`, null, card, h('figcaption', null, g.tr(TAGS[look])));
 }

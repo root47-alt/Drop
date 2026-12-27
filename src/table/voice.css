@@ -21,9 +21,9 @@
 .tb-write .c {
   display: inline-block;
 }
-/* Whoever looks at a lamp wants to read about the lamp. */
-.tb:has(.tb-tip) .tb-say,
-.tb:has(.tb-tip) .tb-write {
+/* Whoever looks at a lamp wants to read about the lamp. Only what stands on the other side of her head may stay. */
+.tb:has(.tb-tip.left) :is(.tb-say, .tb-write).left,
+.tb:has(.tb-tip.right) :is(.tb-say, .tb-write).right {
   visibility: hidden;
 }
 

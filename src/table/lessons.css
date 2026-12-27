@@ -42,6 +42,7 @@
 
 /* ---- as on the meter ---- */
 .tb-lesson p b {
+  margin-right: 5px;
   font: 400 48px/0.9 var(--num);
   -webkit-text-stroke: 9px var(--ink);
   paint-order: stroke fill;
@@ -65,7 +66,7 @@
   }
 }
 
-/* ---- three cards with their tags ---- */
+/* ---- the Blackout alone, or three cards with their tags ---- */
 .tb-lesson .legend {
   display: flex;
   justify-content: space-between;
@@ -74,6 +75,9 @@
 .tb-lesson figure {
   width: 92px;
   text-align: center;
+}
+.tb-lesson figure:only-child {
+  margin: 0 auto;
 }
 .tb-lesson .card {
   position: relative;

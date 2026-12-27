@@ -11,6 +11,8 @@ import type { FrameSounds } from './sounds.ts';
 
 export interface HerStage {
   table: CardTable;
+  /** The page itself. */
+  root: HTMLElement;
   /** The light of the room. */
   room: Dimmer;
   sounds: FrameSounds;
@@ -26,8 +28,8 @@ const AWAKE_FOR = 5200;
 
 /** Your lamps are out. In a little moonlight she sits there and grins. */
 export async function lightsOut(stage: HerStage): Promise<void> {
-  const { table, room, sounds } = stage;
-  const { g, strand, run } = table;
+  const { table, root, room, sounds } = stage;
+  const { g, strand, run, voice } = table;
   const { lumi } = g.world;
   lumi.dizzy = lumi.blush = 0;
   if (strand.power) await lampsDie(stage);
@@ -36,7 +38,8 @@ export async function lightsOut(stage: HerStage): Promise<void> {
   g.world.rim = 2.5;
   sounds.sheHasWon();
   await changeLight(g, room, LIGHT.lost, 600);
-  say(g, lineOfTheWinner(g, run));
+  const line = lineOfTheWinner(g, run);
+  if (line) voice.gloats(root, line);
   await g.wait(700);
 }
 
