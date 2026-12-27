@@ -34,6 +34,15 @@ export function lampNote({ scale }: Piece, nth: number, from = 0): LampNote {
   return { take, rate: 2 ** ((height - LOWEST - take * APART) / OCTAVE), strength: 1 - LEFT_TO_GROW ** nth };
 }
 
+/** A flake of dust is recorded on this note (tools/audio/sfx_lumi.py). */
+const FLAKE = 86;
+/** The third step is a D in all pieces. From there the flakes climb, an octave above the lamps. */
+const FIRST_FLAKE = 2;
+
+/** How much faster a flake is played that lands in your purse as the `nth` one (from 0 on). */
+export const flakeRate = ({ scale }: Piece, nth: number): number =>
+  2 ** ((midiOf(scale, nth + FIRST_FLAKE) + OCTAVE - FLAKE) / OCTAVE);
+
 function midiOf(scale: Piece['scale'], step: number): number {
   return scale[step % scale.length] + OCTAVE * Math.floor(step / scale.length);
 }

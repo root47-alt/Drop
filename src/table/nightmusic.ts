@@ -2,10 +2,12 @@
 import type { Sound } from '../engine/audio.ts';
 import type { Run } from '../rules/model.ts';
 import { doorFor, pieceFor, type Piece } from './pieces.ts';
-import { LAYERS, levelsOf, mixFor, onTiptoe, withHerHum, type Mix } from './tipsy.ts';
+import { LAYERS, LEAVING, levelsOf, mixFor, onTiptoe, withHerHum, type Mix } from './tipsy.ts';
 
-/** She falls for so many seconds, then her forehead meets the table. The sound `face_down` was made for this moment. */
-export const FALL = 0.27;
+/** So much faster or slower the turntable runs when she leans to one side. */
+const LEAN = 0.09;
+/** Once her head has arrived there is one breath of silence. The night comes in through the window in so many seconds. */
+const NIGHT_COMES_IN = 0.9;
 
 /** What the music has to know about a run. */
 export type RunInMusic = Pick<Run, 'night' | 'again' | 'tonight'>;
@@ -67,13 +69,31 @@ export class NightMusic {
     this.snd.spin(1, 0.5);
   }
 
-  /** The music falls with her and stops when her head arrives. One breath of nothing, then crickets. `wait`: she falls in so many seconds. */
-  fallAsleep(wait: number): void {
-    this.snd.spin(0, FALL, wait);
-    this.snd.ambience('asleep', undefined, 0.3); // as long as the music still runs, or the mixer would forget it
+  /** She holds the Blackout out to you, and you hold your breath: the band plays far away, until it is decided. */
+  holdBreath(isHeld: boolean): void {
+    if (isHeld) this.snd.muffle(0.65, 0.15);
+    else this.snd.muffle(0, 0.5);
+  }
+
+  /** She sways, and the music sways with her like a record under a heavy finger. `to`: -1 left, 1 right. */
+  lean(to: number): void {
+    this.snd.spin(1 - LEAN * to, 0.28);
+  }
+
+  /** The music falls with her for `seconds` and stops when her head arrives. It begins after `wait` seconds. */
+  fallAsleep(seconds: number, wait: number): void {
+    this.snd.spin(0, seconds, wait);
+    this.snd.ambience('asleep', undefined, NIGHT_COMES_IN); // as long as the music still runs, or the mixer would forget it
     this.snd.music(null, undefined, 0.6 + 3 * wait);
   }
 
+  /** The `nth` lamp (from 0 on) of a lost run goes out and takes an instrument with it. She hums on by herself. */
+  loseInstrument(nth: number): void {
+    this.snd.layer('hum', 1, 0.6);
+    if (nth < LEAVING.length) this.snd.layer(LEAVING[nth], 0, 0.2);
+  }
+
+  /** The last light is out, and whatever is still playing runs down. */
   lightsOut(): void {
     this.snd.spin(0, 0.9);
     this.snd.music(null, undefined, 1.5);

@@ -86,9 +86,10 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     await g.wait(120);
   },
 
-  async pair({ g, fan, partners, hud }, { picture, volts, nth, meter }) {
+  async pair({ g, fan, partners, hud, sounds }, { picture, volts, nth, meter }) {
     const { taken } = fan;
     if (taken) await partners.pair(taken, picture.id);
+    else sounds.pairCountsAgain(nth);
     await hud.floats.fly(`+${volts} V`, [960, 620], hud.meter.voltsAt, 'volts');
     hud.meter.show(meter);
     if (taken) partners.toThePile(taken, picture.id);
@@ -106,8 +107,9 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     hud.meter.showRow(amps);
   },
 
-  'got away'({ hud }) {
+  'got away'({ hud, sounds }) {
     hud.meter.showRow(0);
+    sounds.gotAway();
   },
 
   async bow({ hud, sounds }, { meter }) {
@@ -170,11 +172,12 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   blackout: (table, _event, run) => powerCut(table, run),
 
   async words(table, { claims }, run) {
-    const { g, hud, mood, partners, words, signs } = table;
+    const { g, hud, mood, partners, sounds, words, signs } = table;
     hud.slips.show(run.table.slips);
     signs.show(run);
     partners.duck(true);
     words.open();
+    sounds.bubbles();
     await g.wait(260);
     await pointAtWords(table, claims, run);
     mood.light([]);
@@ -184,6 +187,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   async word({ g, hud, mood, partners, sounds, words }, { word, works, claims }, run) {
     hud.say(null);
     words.say(word, claims, run.table.slips);
+    if (word) sounds.say(word);
     hud.slips.spend(claims);
     await g.wait(420);
     sounds.word(works);

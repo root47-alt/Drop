@@ -7,7 +7,7 @@ import numpy as np
 
 from sfx_cards import FX, fx, near
 from sfx_core import MAINS, SR, Mix, N, T, burst, colour, curve, db, decay, drift, fades, hp, hz, lag, lp, modes, norm, peak, pulse, resonate, room, shelf, stereo, svf, white
-from sfx_matter import air, bell, cloth, crackle, crumple, filament, finger, flutter, glass, mains, musicbox, snap, spring, squeak, switch, wood
+from sfx_matter import air, bell, cloth, crackle, filament, finger, flutter, glass, leather, mains, musicbox, snap, spring, switch, wood
 from sfx_table import around
 
 A3, APART, ENDLESS = 57, 4, 81                 # the same numbers stand in src/table/ladder.ts
@@ -379,13 +379,26 @@ def word_fails(v, r):
     return near(m.out, -18)
 
 
-# ---------------------------------------------------------------- she lies face down
-HIT = .27                                      # seconds from the start until her forehead meets the table (`flop` in src/table/sounds.ts stops the music then)
+# ---------------------------------------------------------------- she sways, and down she goes
+@fx('sway', 3, peak=-13, loud=-26, firm=0, floor=-52)
+def sway(v, r):
+    """krrrk. Her head is heavy, and the chair under her has something to say about it."""
+    long = around(.25, .10, v, 3)
+    m = Mix(long + .15)
+    n = N(long)
+    lean = pulse(n, long * .45, long * .45, long * .5)
+    slips = curve([(0, 24), (long * .5, 58), (long, 30)], n) * around(1, .16, v, 3)                               # the joint slips so many times a second
+    m.add(norm(leather(n, r, slips, lean, around(.92, .10, v, 3))), 0, 0)
+    m.add(norm(modes(N(.12), np.array([131, 208, 330]) * around(1, .06, v, 3), [.07, .05, .03], [1, .7, .4])), long * .42, -9)   # and its leg gives way a little
+    return room(m.out, -20, 'bedroom', trim=-50)
+
+
+HIT = .17                                      # seconds from the start until her forehead meets the table: FALL_MS in src/table/moments/flop.ts
 
 
 @fx('face_down', 2, peak=-4, loud=-17, firm=1.0)
 def face_down(v, r):
-    """fwoooo-BUMP. She tips over slowly, then all at once. Cards jump, a glass answers, and then there is nothing at all."""
+    """fwip-BUMP. Down she goes. Cards jump, a glass answers, and then there is nothing at all."""
     m = Mix(1.2, 2)
     n = N(HIT)
     m.add(norm(air(n, r, curve([(0, 950), (HIT, 300)], n, exp=True), pulse(n, HIT * .85, HIT * .85, HIT * .15, 1.3), .9, .8)), 0, -9)

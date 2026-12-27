@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { vi } from 'vitest';
 import type { Manifest, SfxOpt, Sound } from '../../src/engine/audio.ts';
-import type { RunInMusic } from '../../src/table/nightmusic.ts';
+import type { RunInSound } from '../../src/table/hersounds.ts';
 import { TableSounds } from '../../src/table/sounds.ts';
 
 export type Effect = [name: string, options: SfxOpt];
@@ -13,7 +13,7 @@ export const manifest = JSON.parse(
 ) as Manifest;
 
 /** The first night, and nothing special about it. */
-export const plainNight = (): RunInMusic => ({ night: 0, again: false, tonight: [] });
+export const plainNight = (): RunInSound => ({ night: 0, again: false, tonight: [], inARow: 0 });
 
 export function listen(run = plainNight()) {
   const effects: Effect[] = [];
@@ -24,6 +24,9 @@ export function listen(run = plainNight()) {
   const doors: (number | undefined)[] = [];
   const spins: number[] = [];
   const prepared: string[] = [];
+  const hushed: string[] = [];
+  const muffled: [how: number, afterSeconds: number][] = [];
+  const changed: [layer: string, level: number][] = [];
   const ignored = () => {};
   const mixer = {
     sfx: (name: string, options: SfxOpt = {}) => void effects.push([name, options]),
@@ -35,15 +38,16 @@ export function listen(run = plainNight()) {
     },
     ambience: (name: string | null) => void places.push(name),
     spin: (speed: number) => void spins.push(speed),
+    layer: (name: string, level: number) => void changed.push([name, level]),
     loosen: ignored,
     prepare: (name: string) => void prepared.push(name),
     preload: async () => {},
     duck: ignored,
-    muffle: ignored,
-    hush: ignored,
+    muffle: (how: number, _seconds?: number, wait = 0) => void muffled.push([how, wait]),
+    hush: (name: string) => void hushed.push(name),
   };
   const sounds = new TableSounds(mixer as unknown as Sound, run);
-  return { sounds, effects, hums, places, music, mixes, doors, spins, prepared };
+  return { sounds, effects, hums, places, music, mixes, doors, spins, prepared, hushed, muffled, changed };
 }
 
 /** The same table for somebody who takes his time: half a second passes after everything that happens. Needs `vi.useFakeTimers()`. */

@@ -26,6 +26,7 @@ export interface NavOpt {
   stay?: boolean;
 }
 interface Box { x0: number; y0: number; x1: number; y1: number }
+const isPainted = (e: HTMLElement | null): boolean => e?.dataset.painted !== undefined;
 /** Q and E, both shoulders of a pad, and Tab (with Shift backwards) turn to the next tab or page, in every screen that has some. */
 export function turning(g: Game, k: Key): 1 | 0 | -1 { if (k === 'light') return -1; if (k === 'trick') return 1; const pad = !!document.documentElement.dataset.pad; return k === 'note' ? (pad || g.input.held.has('skip') ? -1 : 1) : k === 'skip' && pad ? 1 : 0; }
 
@@ -36,6 +37,7 @@ export function turning(g: Game, k: Key): 1 | 0 | -1 { if (k === 'light') return
  *  - A button with `data-lr` keeps left and right for itself and receives the event 'lr' (detail -1 or 1): sliders, and one of a few words.
  *  - Something that scrolls has `data-scroll`: the focus pulls it along. Make it draggable with `scroller`.
  *  - `data-go` marks buttons that lead on. The robot presses one of them, so a screen without any `data-go` is a dead end for it.
+ *  - A button with `data-painted` stands for something that is painted on the stage. The mouse goes through it, so the screen itself says what lies under the mouse and when nothing does, and it has a sound of its own for it.
  * Ends by itself when the flow of scenes changes.
  */
 export class Nav {
@@ -45,7 +47,7 @@ export class Nav {
   private offs: (() => void)[] = []; /** The column that up and down try to keep. It moves along when the way leads through something that hangs elsewhere. */ private x = 0; private bumped = 0;
   constructor(readonly g: Game, readonly root: HTMLElement, readonly o: NavOpt = {}) {
     const all = !!o.modal; // Only a mouse that really moves chooses something, not one that lies still while a new screen comes up below it. (After the listener of input.ts, which has decided by now whether it does.)
-    const over = (e: PointerEvent): void => { const at = e.target as HTMLElement; if (e.pointerType !== 'mouse' || !this.on || g.input.mode !== 'mouse') return; const t = at.closest?.<HTMLElement>('button, .hit'); if (t && root.contains(t) && this.open(t)) this.focus(t, true); else if (!e.buttons && !o.stay) this.focus(null); };
+    const over = (e: PointerEvent): void => { const at = e.target as HTMLElement; if (e.pointerType !== 'mouse' || !this.on || g.input.mode !== 'mouse') return; const t = at.closest?.<HTMLElement>('button, .hit'); if (t && root.contains(t) && this.open(t)) this.focus(t, true); else if (!e.buttons && !o.stay && !isPainted(this.el)) this.focus(null); };
     addEventListener('pointermove', over); this.offs.push(() => removeEventListener('pointermove', over), g.input.add({ down: () => all && this.on, move: () => all && this.on, up: () => all && this.on, key: (k) => (this.on && this.key(k)) || (all && this.on) }));
     g.navs.push(this); sit(g); if (g.input.mode === 'keys' || o.stay) this.focus(this.start(), true);
   }
@@ -56,7 +58,7 @@ export class Nav {
   /** What was chosen is no longer there: back to where the keys begin. The `pick` says so (detail 'rest'), for screens that are just showing something else. */
   rest(): void { const e = this.start(); if (e) this.focus(e, true, false, 'rest'); }
   private start(): HTMLElement | null { const f = this.o.first?.(); return f && this.open(f) ? f : this.rows()?.[0]?.[0] ?? this.list()[0] ?? null; }
-  focus(e: HTMLElement | null | undefined, quiet = false, /** Came from above or below: the column stays the same. */ keep = false, why = ''): void { if (e === this.el || (!e && !this.el)) return; this.el?.classList.remove('sel'); this.el = e ?? null; if (!e) return; e.classList.add('sel'); this.reveal(e); const b = this.box(e); this.x = keep ? Math.max(b.x0, Math.min(b.x1, this.x)) : (b.x0 + b.x1) / 2; if (!quiet) this.g.snd.sfx('ui_move', { vol: 0.5 }); e.dispatchEvent(new CustomEvent('pick', { detail: why })); }
+  focus(e: HTMLElement | null | undefined, quiet = false, /** Came from above or below: the column stays the same. */ keep = false, why = ''): void { if (e === this.el || (!e && !this.el)) return; this.el?.classList.remove('sel'); this.el = e ?? null; if (!e) return; e.classList.add('sel'); this.reveal(e); const b = this.box(e); this.x = keep ? Math.max(b.x0, Math.min(b.x1, this.x)) : (b.x0 + b.x1) / 2; if (!quiet && !isPainted(e)) this.g.snd.sfx('ui_move', { vol: 0.5 }); e.dispatchEvent(new CustomEvent('pick', { detail: why })); }
 
   /** Rectangle in stage units, also on a phone that is held upright (the stage is turned there). */
   box(e: HTMLElement): Box { const r = e.getBoundingClientRect(), s = this.g.stage, a = s.map(r.left, r.top), b = s.map(r.right, r.bottom); return { x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), y0: Math.min(a.y, b.y), y1: Math.max(a.y, b.y) }; }

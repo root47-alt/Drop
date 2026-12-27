@@ -4,6 +4,7 @@ import { SHE_JUST_WON, SHE_WAKES_UP, SHE_WON, WON_WITH_TARIFF } from '../../cont
 import type { Game } from '../../game.ts';
 import type { Run } from '../../rules/model.ts';
 import type { CardTable } from '../cardtable.ts';
+import { FALL_MS } from '../moments/flop.ts';
 import { nextMumble } from '../voice/sleeptalk.ts';
 import type { Dimmer } from './dimmer.ts';
 import type { FrameSounds } from './sounds.ts';
@@ -22,7 +23,6 @@ const LIGHT = { lost: 0.4, won: 0.75 };
 /** With this much of it in her head, she has won by a hair. */
 const CLOSE_CALL = 0.75;
 const AWAKE_FOR = 5200;
-const FALL_MS = 170;
 
 /** Your lamps are out. In a little moonlight she sits there and grins. */
 export async function lightsOut(stage: HerStage): Promise<void> {
@@ -50,7 +50,7 @@ async function lampsStayOut({ table, room }: HerStage): Promise<void> {
 }
 
 /** You have given up, and she claps for every lamp that goes out. */
-async function lampsDie({ table: { g, strand }, sounds }: HerStage): Promise<void> {
+async function lampsDie({ table: { g, strand, sounds } }: HerStage): Promise<void> {
   g.world.lumi.pose({ eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'open', body: 'sit', hands: 'cheer' });
   for (const [nth, socket] of strand.litSockets.entries()) {
     strand.putOut(socket);
