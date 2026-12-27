@@ -153,9 +153,9 @@ class Title {
   private seen: [number, number] = [0, 0];
   /** Nobody touches anything: she taps on the glass between you and her. Once. */
   private async knock(): Promise<void> {
-    const g = this.g, w = g.world, L = w.lumi; this.busy = true; L.pose({ eyes: 'wide', ant: 'up', wings: 'calm', body: 'lean' }); w.look(SEAT.x + 26, SEAT.y - 34, 1.62); g.snd.hum('curious'); await g.wait(620); const f = h('div.tm-hand', {}, h('img', { src: 'art/cards/inner.webp', alt: '' })), glass = h('div.tm-glass'); this.root.append(glass, f); await g.wait(260);
+    const g = this.g, w = g.world, L = w.lumi; this.busy = true; L.pose({ eyes: 'wide', ant: 'up', wings: 'calm', body: 'lean' }); L.hands = 'none'; /* one of them is about to come up */ w.look(SEAT.x + 26, SEAT.y - 34, 1.62); g.snd.hum('curious'); await g.wait(620); const f = h('div.tm-hand', {}, h('img', { src: 'art/cards/inner.webp', alt: '' })), glass = h('div.tm-glass'); this.root.append(glass, f); await g.wait(260);
     for (let i = 0; i < 2; i++) { f.animate([{ transform: 'rotate(-9deg) scale(.94)' }, { transform: 'translate(-6px,14px) rotate(-12deg)', offset: 0.45 }, { transform: 'rotate(-9deg) scale(.94)' }], { duration: 260, easing: 'ease-in-out' }); await g.wait(120); g.snd.sfx('tap', { vol: 1 }); w.shake(0.35); glass.append(h('i', { html: svg(360, 360, ripples(i)) })); await g.wait(240); }
-    const l = g.bag('title.idle', IDLE); if (l) this.say(l, 4); await g.wait(1500); f.classList.add('away'); await g.wait(1800); f.remove(); glass.remove(); w.look(SEAT.x, SEAT.y, SEAT.z); L.pose(REST); this.busy = false;
+    const l = g.bag('title.idle', IDLE); if (l) this.say(l, 4); await g.wait(1500); f.classList.add('away'); await g.wait(1800); f.remove(); glass.remove(); w.look(SEAT.x, SEAT.y, SEAT.z); L.pose(REST); L.hands = 'arms'; this.busy = false;
   }
 }
 const lightsOf = (b: readonly Bulb[]): number => b.filter((x) => x.on).length;

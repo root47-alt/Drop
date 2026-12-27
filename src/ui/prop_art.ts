@@ -1,5 +1,5 @@
 import { CREAM, INK, PINK, WARM, area, at, blob, clip, dice, hatch, ink, line, paper, poly, rim, ring, solid, spot, tape, wob } from './scrawl.ts';
-import { curve, type P2, type P3 } from '../art/brush.ts';
+import { type P2, type P3 } from '../art/brush.ts';
 
 /** What she wears on the title screen while you were not looking. */
 export type PropId = 'shade' | 'nose' | 'bulb' | 'bag' | 'party' | 'zzz' | 'cutout';
