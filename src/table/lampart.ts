@@ -32,17 +32,24 @@ function colourOf(hex: string): RGB {
   return [channel(0), channel(2), channel(4)];
 }
 
-let pictures: Promise<LampPictures> | null = null;
+/** The pictures that are there so far. */
+const loaded: LampPictures = {};
+let everything: Promise<LampPictures> | null = null;
 
 /** Loads all lamps once. A lamp whose picture is missing is left out: the strand then draws the plain one. */
 export function loadLamps(gfx: Gfx): Promise<LampPictures> {
-  return (pictures ??= loadAll(gfx));
+  return (everything ??= loadAll(gfx));
+}
+
+/** For a picture that cannot wait: the lamps appear in this list one after the other. */
+export function lampsSoFar(gfx: Gfx): LampPictures {
+  void loadLamps(gfx);
+  return loaded;
 }
 
 async function loadAll(gfx: Gfx): Promise<LampPictures> {
   const index = new URL(`art/${FOLDER}lamps.json`, document.baseURI);
   const measures = (await (await fetch(index)).json()) as Record<LampId, Measures>;
-  const loaded: LampPictures = {};
   await Promise.all(
     Object.entries(measures).map(async ([id, { light, ...places }]) => {
       const tex = await texture(gfx, `${FOLDER}${id}.webp`);

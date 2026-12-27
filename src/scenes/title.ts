@@ -8,7 +8,7 @@ import { speak, spoken } from '../engine/langs.ts';
 import { erase, load } from '../engine/store.ts';
 import { spaceless } from '../engine/words.ts';
 import type { Game, SaveData } from '../game.ts';
-import type { Bulb, Run } from '../game/run.ts';
+import type { Run } from '../game/run.ts';
 import { isTimeToKnock } from '../rules/endings.ts';
 import { isNewcomer } from '../rules/profile.ts';
 import { LOGO, sign } from '../ui/logo.ts';
@@ -17,7 +17,8 @@ import { Nav } from '../ui/nav.ts';
 import { btn, flip, lettering, mothArt, pic } from '../ui/parts.ts';
 import { getPagesReady } from '../table/frame/ready.ts';
 import { knockKnock } from '../table/knock.ts';
-import { loadLamps } from '../table/lampart.ts';
+import { hangHouseLamps } from '../table/frame/houselamps.ts';
+import type { Strand } from '../table/strand.ts';
 import { CREAM, INK, PINK, area, ink, line, paper, ring, solid, spot, svg, swash, tape } from '../ui/scrawl.ts';
 import { BACK, DARK, HELLO, IDLE, M, NEW, PLEA, POKE, THREE, WAITING } from '../ui/strings_menu.ts';
 import { album, type Tab } from './album.ts';
@@ -65,16 +66,16 @@ export async function title(g: Game, open?: Tab, /** The entry you come back fro
 class Title {
   private root = h('div.tm.tm-title'); private menu = h('div.tm-menu'); private moth = h('div.tm-moth', { html: svg(92, 92, mothArt(3)) }); private cord: Cord; private nav: Nav | null = null;
   private dark = false; private busy = false; private idle = 0; private tapped = false; private takeOff: (() => void) | null = null; private left = 0; private pleas = 0; private leaving = false; private leave: () => void = () => {}; private said = 0;
-  private bulbs: Bulb[]; private onSign: HTMLElement; private offSign: HTMLElement; private night = h('div.tm-night'); private plate = h('div.tm-sign', { style: `left:${SIGN.x}px;top:${SIGN.y}px;width:${SIGN.w}px;height:${Math.round((SIGN.w * LOGO.h) / LOGO.w)}px;--turn:${SIGN.turn}deg` });
+  private lamps: Strand; private onSign: HTMLElement; private offSign: HTMLElement; private night = h('div.tm-night'); private plate = h('div.tm-sign', { style: `left:${SIGN.x}px;top:${SIGN.y}px;width:${SIGN.w}px;height:${Math.round((SIGN.w * LOGO.h) / LOGO.w)}px;--turn:${SIGN.turn}deg` });
   constructor(private g: Game) {
-    this.bulbs = Array.from({ length: 4 }, () => ({ kind: 'warm', on: true }) as Bulb);
+    this.lamps = hangHouseLamps(g);
     this.onSign = h('div.on', { html: sign(SIGN.w, true) }); this.offSign = h('div.dead');
     if (import.meta.env.DEV) Object.assign(window, { __title: this, __silly: SILLY }); this.plate.append(this.offSign, this.onSign); if (DEMO) this.plate.append(h('div.tm-demo', { html: svg(270, 118, paper(270, 118, { seed: 12, fill: '#fff3dc', drop: 7, line: 5 }) + `<g transform="translate(92 -16) rotate(-5)">${tape(88, 34, 5)}</g>`, 'style="overflow:visible"') }, h('b', null, lettering('DEMO', 9)))); this.cord = new Cord(g, () => void this.pull()); this.cord.knob.addEventListener('pick', () => this.perch(this.cord.knob));
     this.root.append(litter(g), h('div.tm-mass', { html: svg(1000, 1080, curtain()) }), this.menu, this.cord.el, this.plate, this.moth); g.ui.hud.append(this.root); this.cord.label(); g.ui.top.append(this.night);
   }
   async run(open?: Tab, back?: string): Promise<void> {
-    const g = this.g, w = g.world, L = w.lumi; w.setBulbs(this.bulbs, true); L.drawn = g.data.mouths.at(-1) ?? null; L.pose(REST); L.snap(); w.showTable = 1; w.look(SEAT.x, SEAT.y, SEAT.z + 0.16, true); w.look(SEAT.x, SEAT.y, SEAT.z); w.dust(16);
-    g.playMusic('title', 0.8); g.snd.ambience('room'); void loadLamps(g.gfx); /* so that the table opens at once */ this.fill(); g.ticks.add((dt) => this.tick(dt)); g.gfx.post.fade = 1; void g.dir.tween(420, (k) => { g.gfx.post.fade = 1 - k; });
+    const g = this.g, w = g.world, L = w.lumi; L.drawn = g.data.mouths.at(-1) ?? null; L.pose(REST); L.snap(); w.showTable = 1; w.look(SEAT.x, SEAT.y, SEAT.z + 0.16, true); w.look(SEAT.x, SEAT.y, SEAT.z); w.dust(16);
+    g.playMusic('title', 0.8); g.snd.ambience('room'); this.fill(); g.ticks.add((dt) => this.tick(dt)); g.gfx.post.fade = 1; void g.dir.tween(420, (k) => { g.gfx.post.fade = 1 - k; });
     this.root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'backwards' }); this.plate.animate([{ transform: 'translateY(-520px) rotate(5deg)' }, { transform: `rotate(${SIGN.turn - 2.4}deg)`, offset: 0.55 }, { transform: `rotate(${SIGN.turn + 1}deg)`, offset: 0.8 }, { transform: `rotate(${SIGN.turn}deg)` }], { duration: 760, easing: 'ease-out' });
     // The entries stand below each other, the small ones side by side. The cord hangs to the right of all of them, and from there it goes back to where you came from.
     let from: HTMLElement | null = null; const knob = this.cord.knob, of = (q: string): HTMLElement[] => [...this.menu.querySelectorAll<HTMLElement>(q)]; this.nav = new Nav(g, this.root, { bare: true, round: true, stay: true, first: () => this.menu.querySelector<HTMLElement>(`[data-go="${back ?? ''}"]`) ?? this.menu.querySelector<HTMLElement>('button'), rows: () => [...of(':scope > .tm-entry').map((e) => [e]), of('.low > .tm-entry')],
@@ -177,10 +178,10 @@ class Title {
   private async pull(): Promise<void> {
     if (this.busy || this.leaving) return; this.busy = true; const g = this.g, w = g.world, L = w.lumi, s = g.snd, set = g.data.settings; this.idle = 0; g.tally('cord'); for (const k of ['speech', 'writing'] as const) if (this.unread(k)) g.ui.lines[k].finish(); else g.ui.hush(k); /* a sentence is not cut off by the light */ this.dark = !this.dark;
     if (this.dark) {
-      s.sfx('cord'); s.sfx('bulb_off'); s.setVol('music', 0); s.setVol('amb', 0); this.night.classList.add('on'); this.bulbs.forEach((_, i) => { w.bulbs[i].on = false; w.bulbs[i].glow.to = 0; w.bulbs[i].glow.snap(0); }); w.shake(0.25); this.sign(false); this.takeOff?.(); await g.wait(60); this.burnt(); await g.wait(640);
+      s.sfx('cord'); s.sfx('bulb_off'); s.setVol('music', 0); s.setVol('amb', 0); this.night.classList.add('on'); this.lamps.power = 0; w.shake(0.25); this.sign(false); this.takeOff?.(); await g.wait(60); this.burnt(); await g.wait(640);
       L.pose({ eyes: 'calm', ant: 'calm', wings: 'open', body: 'sit', mouth: 'smile' }); L.snap(); w.rim = 11; w.look(-372, -24, 1, true); this.night.classList.remove('on'); s.muffle(0.5, 0.1); s.setVol('music', set.music * 0.7); s.setVol('amb', set.amb); this.left = 2.6;
     } else {
-      s.sfx('cord'); s.sfx('bulb_on'); s.muffle(0, 0.1); w.rim = 0; g.apply(); const x = SILLY.find((q) => q.id === g.q.get('silly')) ?? g.bag('title.silly', SILLY)!; this.surprise(x); w.setBulbs(this.bulbs, false); w.flicker(0.35); this.sign(true); if (set.flash) this.root.append(flashOf()); w.shake(0.2); this.left = 9; if (this.backs++ < 2 || Math.random() < 0.7) { const l = g.bag('title.back', BACK); if (l && x.id !== 'sleep') void g.wait(650).then(() => g.dir.until(() => !this.unread('writing'))).then(() => { if (this.dark || this.leaving || this.unread('speech')) return; g.ui.hush('writing'); /* it hangs where she is going to speak */ this.say(l, 3); }); }
+      s.sfx('cord'); s.sfx('bulb_on'); s.muffle(0, 0.1); w.rim = 0; g.apply(); const x = SILLY.find((q) => q.id === g.q.get('silly')) ?? g.bag('title.silly', SILLY)!; this.surprise(x); this.lamps.power = 1; this.lamps.flareAll(); this.sign(true); if (set.flash) this.root.append(flashOf()); w.shake(0.2); this.left = 9; if (this.backs++ < 2 || Math.random() < 0.7) { const l = g.bag('title.back', BACK); if (l && x.id !== 'sleep') void g.wait(650).then(() => g.dir.until(() => !this.unread('writing'))).then(() => { if (this.dark || this.leaving || this.unread('speech')) return; g.ui.hush('writing'); /* it hangs where she is going to speak */ this.say(l, 3); }); }
     }
     this.busy = false;
   }

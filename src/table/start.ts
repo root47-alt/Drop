@@ -14,6 +14,7 @@ import { btn, cap, lettering, mothArt } from '../ui/parts.ts';
 import { svg } from '../ui/scrawl.ts';
 import { mayStartAnew, startPlan } from './flow.ts';
 import { loadLampMeasures } from './frame/hanglamp.ts';
+import { hangHouseLamps } from './frame/houselamps.ts';
 import { FrameSounds } from './frame/sounds.ts';
 import { TariffDial } from './start/dial.ts';
 import { LightSwitch } from './start/lightswitch.ts';
@@ -98,8 +99,7 @@ class StartPage {
 
   private setTheScene(): void {
     const { world, gfx } = this.g;
-    const warm = { kind: 'warm', on: true } as const;
-    world.setBulbs([warm, warm, warm, warm], true);
+    hangHouseLamps(this.g);
     world.look(...TITLE_SEAT, true);
     world.look(...SEAT);
     world.lumi.pose(REST);

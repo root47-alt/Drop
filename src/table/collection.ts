@@ -24,6 +24,7 @@ import { SleepTalk } from './collection/sleeptalk.ts';
 import { ThingsBoard } from './collection/things.ts';
 import { PAGES, Tabs, type Count, type PageId } from './collection/tabs.ts';
 import { loadLampMeasures } from './frame/hanglamp.ts';
+import { hangHouseLamps } from './frame/houselamps.ts';
 import { Sleeper } from './sleeper.ts';
 import './collection.css';
 
@@ -75,6 +76,7 @@ class CollectionPage {
       this.showcase.el,
     );
     g.ui.hud.append(this.root);
+    hangHouseLamps(g);
     g.world.look(...SEAT);
     g.playMusic('title', 0.8);
     this.nav = new Nav(g, this.root, {
