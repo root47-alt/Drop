@@ -49,10 +49,10 @@ const begun = (r: Run | null): Run | null => (r && (r.night > 0 || r.met || r.ha
 export const seed = (): number => Date.now() % 2 ** 31;
 
 /** The title: she is already at the table. The lamp cord works. `open` shows the album at once: after an ending that was watched again. */
-export async function title(g: Game, open?: Tab): Promise<void> {
+export async function title(g: Game, open?: Tab, /** The entry you come back from. */ from?: string): Promise<void> {
   const old = load<SaveData>('save'); if (import.meta.env.DEV && g.q.has('state')) (await import('../lab/states.ts')).prepare(g, g.q.get('state')!);
   const aside = load<{ run: Run | null }>('aside'); if (aside) { g.data.run = aside.run; g.store(); erase('aside'); /* in this order: whoever pulls the plug in between has it twice, not never */ } g.run = g.recall(); /* what lies on the table is what was saved after the last hand */ const L = g.world.lumi; L.costume = null; L.hang = 0; L.handSmile = 0; L.wear = g.run ? 5 - g.run.wings : 0; if (!old && !g.q.has('state')) await welcome(g);
-  await new Title(g).run(open);
+  await new Title(g).run(open, from);
 }
 
 class Title {
@@ -65,12 +65,12 @@ class Title {
     if (import.meta.env.DEV) Object.assign(window, { __title: this, __silly: SILLY }); this.plate.append(this.offSign, this.onSign); if (DEMO) this.plate.append(h('div.tm-demo', { html: svg(270, 118, paper(270, 118, { seed: 12, fill: '#fff3dc', drop: 7, line: 5 }) + `<g transform="translate(92 -16) rotate(-5)">${tape(88, 34, 5)}</g>`, 'style="overflow:visible"') }, h('b', null, lettering('DEMO', 9)))); this.cord = new Cord(g, () => void this.pull()); this.cord.knob.addEventListener('pick', () => this.perch(this.cord.knob));
     this.root.append(litter(g), h('div.tm-mass', { html: svg(1000, 1080, curtain()) }), this.menu, this.cord.el, this.plate, this.moth); g.ui.hud.append(this.root); this.cord.label(); g.ui.top.append(this.night);
   }
-  async run(open?: Tab): Promise<void> {
+  async run(open?: Tab, back?: string): Promise<void> {
     const g = this.g, w = g.world, L = w.lumi; w.setBulbs(this.bulbs, true); L.drawn = g.data.mouths.at(-1) ?? null; L.pose(REST); L.snap(); w.showTable = 1; w.look(SEAT.x, SEAT.y, SEAT.z + 0.16, true); w.look(SEAT.x, SEAT.y, SEAT.z); w.dust(16);
     g.playMusic('title', 0.8); g.snd.ambience('room'); this.fill(); g.ticks.add((dt) => this.tick(dt)); g.gfx.post.fade = 1; void g.dir.tween(420, (k) => { g.gfx.post.fade = 1 - k; });
     this.root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'backwards' }); this.plate.animate([{ transform: 'translateY(-520px) rotate(5deg)' }, { transform: `rotate(${SIGN.turn - 2.4}deg)`, offset: 0.55 }, { transform: `rotate(${SIGN.turn + 1}deg)`, offset: 0.8 }, { transform: `rotate(${SIGN.turn}deg)` }], { duration: 760, easing: 'ease-out' });
     // The entries stand below each other, the small ones side by side. The cord hangs to the right of all of them, and from there it goes back to where you came from.
-    let from: HTMLElement | null = null; const knob = this.cord.knob, of = (q: string): HTMLElement[] => [...this.menu.querySelectorAll<HTMLElement>(q)]; this.nav = new Nav(g, this.root, { bare: true, round: true, stay: true, first: () => this.menu.querySelector<HTMLElement>('button'), rows: () => [...of(':scope > .tm-entry').map((e) => [e]), of('.low > .tm-entry')],
+    let from: HTMLElement | null = null; const knob = this.cord.knob, of = (q: string): HTMLElement[] => [...this.menu.querySelectorAll<HTMLElement>(q)]; this.nav = new Nav(g, this.root, { bare: true, round: true, stay: true, first: () => this.menu.querySelector<HTMLElement>(`[data-go="${back ?? ''}"]`) ?? this.menu.querySelector<HTMLElement>('button'), rows: () => [...of(':scope > .tm-entry').map((e) => [e]), of('.low > .tm-entry')],
       key: (k) => { this.idle = 0; if (k === 'light') { this.cord.tug(); return true; } if (this.nav?.el !== knob || (k !== 'left' && k !== 'up' && k !== 'down')) return false; this.nav.focus(from?.isConnected ? from : this.menu.querySelector<HTMLElement>('button')); return true; }, edge: (k) => { if (k !== 'right' || this.nav!.el === knob) return false; from = this.nav!.el; this.nav!.focus(knob); return true; } });
     const poke = (): void => this.poked(), off0 = (): void => removeEventListener('poke', poke); addEventListener('poke', poke); const off = g.listen({ move: () => { this.idle = 0; }, down: (p) => { this.idle = 0; if (g.input.mode === 'touch') { L.gaze = { x: (p.x - 1350) / 900, y: (p.y - 440) / 600 }; this.left = Math.max(this.left, 0.01); } } });
     if (open) void this.over(() => album(g, open)); else void this.greet(); await new Promise<void>((r) => { this.leave = r; }); off(); off0();
@@ -98,7 +98,7 @@ class Title {
     if (DEMO && !never) add(g.tr(demo.store), () => openStore(), { icon: 'moth', go: 'store', look: { eyes: 'wide', ant: 'up', wings: 'open' } });
     m.append(low); if (book) add(g.tr(M.album), () => void this.over(() => album(g)), { icon: 'heart', go: 'album', small: true, look: { eyes: 'calm', ant: 'calm', wings: 'open' } });
     add(g.tr(M.options), () => void this.over(() => openOptions(g)), { icon: 'bulb', go: 'options', small: true, look: { eyes: 'calm', ant: 'left', wings: 'calm' } });
-    if (done || d.taught.includes('credits')) add(g.tr(M.credits), () => this.roll(), { icon: 'moth', small: true, look: { eyes: 'happy', ant: 'up', wings: 'open' } });
+    if (done || d.taught.includes('credits')) add(g.tr(M.credits), () => this.roll(), { icon: 'moth', go: 'credits', small: true, look: { eyes: 'happy', ant: 'up', wings: 'open' } });
     if (window.shell) { const q = add(g.tr(M.quit), () => { if (g.robot || g.q.has('monkey')) return; if (this.pleas++ > 0) { window.shell!.quit(); return; } g.world.lumi.pose({ eyes: 'sad', ant: 'droop', wings: 'droop' }); g.snd.hum('sad'); const p = g.bag('title.plea', PLEA); if (p) this.say(p, 4); q.querySelector('.tx')!.replaceChildren(lettering(g.tr(M.quitNow), 3)); this.fit(low); if (this.nav?.el === q) this.perch(q); }, { icon: 'arrow', small: true, danger: true, look: { eyes: 'wide', ant: 'droop', wings: 'fold' } }); }
     this.fit(low);
     this.nav?.focus(m.querySelector<HTMLElement>('button'), true);
@@ -106,13 +106,14 @@ class Title {
   /** The small ones share one line of the curtain, however many there are and however long the words. */
   private fit(low: HTMLElement): void { low.classList.toggle('tight', low.childElementCount > 3); low.style.removeProperty('--fs'); for (let f = 58; f > 38 && low.scrollWidth > 760; ) low.style.setProperty('--fs', `${(f -= 2)}px`); }
   /** The bill of the week, to look at again. */
-  private roll(): void { if (this.leaving) return; this.leaving = true; const g = this.g; this.nav!.end(); g.ui.hush(); g.flow(async (x) => { await credits(x); x.flow(title); }); }
+  private roll(): void { if (this.leaving) return; this.leaving = true; const g = this.g; this.nav!.end(); g.ui.hush(); g.flow(async (x) => { await credits(x); x.flow((y) => title(y, undefined, 'credits')); }); }
   /** The dark logo costs as much to draw as the bright one, so it is made while nobody waits. */
   private burnt(): void { if (!this.offSign.firstChild) this.offSign.innerHTML = sign(SIGN.w, false); }
   /** Without flashes the lamp in the logo burns steadily. */
   private calm(): void { this.root.classList.toggle('calm', !this.g.data.settings.flash); }
-  /** The moth sits down next to the chosen entry. With a keyboard the first one is chosen while `Nav` is still being made. */
-  private perch(e: HTMLElement): void { if (!this.nav) { queueMicrotask(() => this.perch(e)); return; } const b = this.nav.box(e), low = e.classList.contains('small'), [x, y, k] = low ? e.closest('.tight') ? [-36, -46, 0.74] /* not on the word before it */ : [-54, -16, 0.74] : e === this.cord.knob ? [-34, -44, 0.9] : [-66, -38, 1]; this.moth.style.transform = `translate(${Math.max(16, b.x0 + x)}px, ${b.y0 + y}px) rotate(-16deg) scale(${k})`; this.moth.classList.add('on'); this.moth.classList.remove('fly'); void this.moth.offsetWidth; this.moth.classList.add('fly'); }
+  /** The moth sits down next to the chosen entry. With a keyboard the first one is chosen while `Nav` is still being made, and while the entries still fly in: it waits until its entry has landed. */
+  private perch(e: HTMLElement): void { if (!this.nav) { queueMicrotask(() => this.perch(e)); return; } const inn = e.getAnimations().find((a) => (a as CSSAnimation).animationName === 'tmin' && a.playState === 'running'); if (inn) { inn.finished.then(() => { if (this.nav?.el === e) this.perch(e); }, () => {}); return; }
+    const b = this.nav.box(e), low = e.classList.contains('small'), [x, y, k] = low ? e.closest('.tight') ? [-36, -46, 0.74] /* not on the word before it */ : [-54, -16, 0.74] : e === this.cord.knob ? [-34, -44, 0.9] : [-66, -38, 1]; this.moth.style.transform = `translate(${Math.max(16, b.x0 + x)}px, ${b.y0 + y}px) rotate(-16deg) scale(${k})`; this.moth.classList.add('on'); this.moth.classList.remove('fly'); void this.moth.offsetWidth; this.moth.classList.add('fly'); }
   private async fresh(make: () => Run): Promise<void> { const g = this.g, r = begun(g.data.run); if (r && !(await ask(g, r.night ? g.tr(M.over, { n: r.night }) : g.tr(M.contFirst) + (spaceless(getLang()) ? '。' : '.'), g.tr(M.overYes), g.tr(M.overNo), { sub: g.tr(M.overSub) }))) return; const x = make(); x.why = g.data.nights[nights.length - 1]?.why ?? g.data.nights[1]?.why ?? x.why; /* she remembers why you are awake, and asks again if you let her */ this.go(x, false); }
   private go(r: Run, on: boolean): void {
     if (this.leaving) return; this.leaving = true; const g = this.g, hand = on ? r.hand : 0; this.nav!.end(); g.ui.hush(); g.snd.sfx('bulb_off'); this.sign(false); this.root.classList.add('gone'); g.snd.muffle(0, 0.3); g.world.lumi.pose({ eyes: 'wide', ant: 'up' });
