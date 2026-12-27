@@ -158,6 +158,7 @@ export class Counter {
     return new Promise((resolve) => (this.leave = resolve));
   }
 
+  /** Back to the table. Its papers are still about the last night, so they stay away until the new one comes. */
   async close(): Promise<void> {
     const { g, el, room, table } = this;
     const { strand, hud, sounds } = table;
@@ -167,7 +168,7 @@ export class Counter {
     this.mine.read(null);
     g.spot = '';
     sounds.leaveShop();
-    el.classList.add('leaving');
+    table.showOnlyHer();
     this.walkBack();
     g.world.strand = room;
     await g.dir.tween(WALK_MS, (k) => (room.there = 1 - k), outQuad);
@@ -175,7 +176,6 @@ export class Counter {
     g.ticks.delete(this.tick);
     el.remove();
     hud.el.classList.remove('shop');
-    strand.show(this.run);
     sounds.play(0);
   }
 
