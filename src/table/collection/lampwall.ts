@@ -1,9 +1,12 @@
 /** All lamps there are, on cables: the lit ones are yours, the dark ones you have only seen, and of the others there is just a black shape. */
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
+import { COLLECTION } from '../../content/frame.ts';
 import { LAMP_IDS, lampKind, type LampId } from '../../rules/lamps.ts';
+import { newOnTheWall } from '../../rules/profile.ts';
 import { cable, hangsAt } from '../frame/garland.ts';
-import { hangingLamp, swing, type LampLook } from '../frame/hanglamp.ts';
+import { hangingLamp, setLook, swing, type LampLook } from '../frame/hanglamp.ts';
+import { FrameSounds } from '../frame/sounds.ts';
 import { stateOf, type Board, type Exhibit, type State } from './exhibit.ts';
 import type { Showcase } from './showcase.ts';
 import { linesAbout } from './wares.ts';
@@ -17,16 +20,24 @@ const CORD = 14;
 /** In front of her they are larger than over the table. */
 const LARGE = { size: 1.62, cable: 420 };
 
+/** New lamps light up one after the other. However many there are, it does not take longer than this. */
+const LIGHTING_UP = { longest: 2400, perLamp: 170 };
+/** If nearly everything is new, nobody needs to be told. */
+const MOST_TAGS = 12;
+
 const LOOKS: Record<State, LampLook> = { yours: 'lit', seen: 'off', unknown: 'shape' };
 
 export class LampWall implements Board {
   readonly el = h('div.co-lamps');
   readonly first: HTMLElement;
+  private readonly fresh: readonly LampId[];
+  private readonly lamps = new Map<LampId, HTMLElement>();
 
   constructor(
     private readonly g: Game,
     private readonly showcase: Showcase,
   ) {
+    this.fresh = newOnTheWall(g.data.profile);
     const { cables, size } = bestFor(LAMP_IDS.length);
     const buttons = shareOut(LAMP_IDS, cables).flatMap((lamps, nth) => {
       const top = WALL.top + (nth * WALL.height) / cables;
@@ -38,13 +49,35 @@ export class LampWall implements Board {
     });
     const yours = LAMP_IDS.findIndex((id) => this.stateOf(id) === 'yours');
     this.first = buttons[Math.max(0, yours)];
+    if (this.fresh.length) void this.lightUp();
+  }
+
+  /** What has come since the last visit. */
+  private async lightUp(): Promise<void> {
+    const { g, fresh, lamps } = this;
+    const { profile } = g.data;
+    g.data.profile = { ...profile, admired: [...profile.lamps.owned] };
+    g.store();
+    const sounds = new FrameSounds(g.snd);
+    await g.wait(300);
+    for (const [nth, id] of fresh.entries()) {
+      if (!this.el.isConnected) return;
+      const lamp = lamps.get(id)!;
+      setLook(lamp, 'lit');
+      swing(lamp, nth % 2 ? -8 : 8);
+      if (fresh.length <= MOST_TAGS) lamp.after(h('b.co-new', null, g.tr(COLLECTION.isNew)));
+      sounds.shinesOnTheWall(nth);
+      await g.wait(Math.min(LIGHTING_UP.perLamp, LIGHTING_UP.longest / fresh.length));
+    }
   }
 
   private stateOf = (id: LampId): State => stateOf(this.g.data.profile.lamps, id);
 
   /** `part`: how far along its cable it hangs, from 0 to 1. */
   private hang(id: LampId, part: number, size: number): HTMLElement {
-    const lamp = hangingLamp(id, { look: LOOKS[this.stateOf(id)], size, cable: CORD });
+    const look = this.fresh.includes(id) ? 'off' : LOOKS[this.stateOf(id)];
+    const lamp = hangingLamp(id, { look, size, cable: CORD });
+    this.lamps.set(id, lamp);
     const button = h('button.co-lamp', { style: `--size:${size}` }, lamp);
     button.style.left = `${part * WALL.width}px`;
     button.style.top = `${hangsAt(part, WALL.sag) + CORD}px`;

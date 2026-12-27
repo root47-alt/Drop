@@ -25,6 +25,8 @@ const PLACE: Record<Tongue, { out: number; bottom: number; tight: number }> = {
 };
 /** The night note on the left and the pockets on the right: her brush runs dry before them. */
 const EDGES = { left: 404, right: 1560 };
+/** The lower end of a paper that lies in front of her. */
+const IN_FRONT = 1068;
 /** A line with more rows than this gets smaller letters, or it would grow up into the lamps. */
 const MOST_ROWS = 4;
 /** The tail ends at the corner of her lips: so far from the place where the dotted lines of her mouth begin. */
@@ -77,17 +79,18 @@ export class Bubble {
   }
 
   /** Puts the text beside her head and paints what is behind it. All sizes are known only now. */
-  private place(el: HTMLElement, text: HTMLElement, { tongue, room: { side, isTight } }: Line): void {
+  private place(el: HTMLElement, text: HTMLElement, { tongue, room }: Line): void {
+    const { side, isTight } = room;
     el.classList.toggle('long', isTight || rowsOf(text).length > MOST_ROWS);
     // As wide as its longest row, and a little more, because these sizes are rounded.
     text.style.width = `${Math.max(...rowsOf(text).map((row) => row.w)) + 3}px`;
     const rows = rowsOf(text);
-    const { out, bottom, tight } = PLACE[tongue];
-    const left = side === 'right' ? MIDDLE + out : MIDDLE - out - el.offsetWidth;
-    const top = (isTight ? tight : bottom) - el.offsetHeight;
+    const corner = cornerOf(el, tongue, room);
+    const [left, top] = corner;
     Object.assign(el.style, { left: `${left}px`, top: `${top}px` });
-    if (tongue === 'write') el.style.backgroundImage = torn(el.offsetWidth, el.offsetHeight, rows.length + 2);
-    else el.prepend(this.paintBehind(text, rows, side, [left, top]));
+    if (side === 'front' || tongue === 'write')
+      el.style.backgroundImage = torn(el.offsetWidth, el.offsetHeight, rows.length + 2);
+    else el.prepend(this.paintBehind(text, rows, side, corner));
   }
 
   private paintBehind(
@@ -163,8 +166,20 @@ export class Bubble {
   }
 }
 
+/** The top left corner of a line on the stage. */
+function cornerOf(
+  { offsetWidth, offsetHeight }: HTMLElement,
+  tongue: Tongue,
+  { side, isTight }: Room,
+): [number, number] {
+  if (side === 'front') return [MIDDLE - offsetWidth / 2, IN_FRONT - offsetHeight];
+  const { out, bottom, tight } = PLACE[tongue];
+  const left = side === 'right' ? MIDDLE + out : MIDDLE - out - offsetWidth;
+  return [left, (isTight ? tight : bottom) - offsetHeight];
+}
+
 /** Where the browser has broken the lines. */
-function rowsOf(text: HTMLElement): Row[] {
+export function rowsOf(text: HTMLElement): Row[] {
   const rows: Row[] = [];
   for (const word of text.querySelectorAll<HTMLElement>('.w')) {
     const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: height } = word;

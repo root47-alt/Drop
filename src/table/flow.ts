@@ -2,7 +2,7 @@
 import type { Game } from '../game.ts';
 import { RESULT, TITLE } from '../content/frame.ts';
 import { FIRST_RUN_SEED } from '../content/lessons.ts';
-import { afterRun, beginRun, keepBooks, newRunning } from '../rules/books.ts';
+import { afterRun, beginRun, closeBooks, keepBooks, newRunning } from '../rules/books.ts';
 import { dailyOf } from '../rules/daily.ts';
 import type { Run } from '../rules/model.ts';
 import { FIRST_PLAN, rangeOf, type Plan, type Profile } from '../rules/profile.ts';
@@ -81,10 +81,10 @@ export async function mayStartAnew(g: Game): Promise<boolean> {
   });
 }
 
-/** A run that makes room for a new one counts as lost, unless nothing had happened in it yet. */
+/** A run that makes room for a new one counts as lost, unless nothing had happened in it yet. What it has earned comes later. */
 function throwAwayRun(g: Game): void {
   const run = g.data.table;
-  if (run?.stats.cards) g.data.profile = afterRun(g.data.profile, run).profile;
+  if (run?.stats.cards) g.data.profile = closeBooks(g.data.profile, run);
   g.data.table = null;
 }
 
@@ -125,7 +125,7 @@ async function playUntilTheEnd(table: CardTable): Promise<void> {
   for (;;) {
     await playNights(table);
     const { plan } = g.data.profile.running ?? newRunning(table.run);
-    const next = await showResult(table, closeBooks(table));
+    const next = await showResult(table, settleUp(table));
     if (next !== 'stay up') return leave(g, next, plan);
     await table.perform({ do: 'stay up' });
   }
@@ -137,7 +137,7 @@ const hasJustBegun = ({ phase, round, table }: Run): boolean =>
 
 const isOver = ({ phase }: Run): boolean => phase === 'won' || phase === 'lost';
 
-/** Night after night, until she stays awake for good or has slept seven times. */
+/** Night after night, until one of them is lost for good or she has slept seven times. */
 async function playNights(table: CardTable): Promise<void> {
   while (!isOver(table.run)) {
     if (table.run.phase === 'shop') await visitShop(table);
@@ -146,7 +146,7 @@ async function playNights(table: CardTable): Promise<void> {
 }
 
 /** The run is over and stands in the books. A won one stays saved until you decide whether you stay up. */
-function closeBooks({ g, run }: CardTable): BillFacts {
+function settleUp({ g, run }: CardTable): BillFacts {
   const before = g.data.profile;
   const { profile, news } = afterRun(before, run);
   g.data.profile = profile;

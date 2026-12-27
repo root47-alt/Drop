@@ -134,6 +134,15 @@
 .tb-write.right {
   rotate: 3deg;
 }
+/* She talks in her sleep: a long strip on the table, so that you can still see her. */
+.tb-write.front {
+  padding: 24px 60px 34px;
+  text-align: center;
+  rotate: -0.8deg;
+}
+.tb-write.front p {
+  max-width: 830px;
+}
 @keyframes tb-write {
   from {
     opacity: 0;

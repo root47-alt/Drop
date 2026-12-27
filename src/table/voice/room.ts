@@ -18,10 +18,14 @@ export interface Pointing {
 }
 
 export interface Room {
-  side: Side;
+  /** Beside her head, or (only what she writes) on the table in front of her. */
+  side: Side | 'front';
   /** Tags hang right below this place, so the line has to end higher up. */
   isTight: boolean;
 }
+
+/** The place for what she writes in her sleep. */
+export const ON_THE_TABLE: Room = { side: 'front', isTight: false };
 
 const USUAL: Record<Tongue, Side> = { say: 'right', write: 'left' };
 const SIDE_OF_WORD: Record<Word, Side> = { mine: 'left', yours: 'right' };

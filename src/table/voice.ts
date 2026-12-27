@@ -12,7 +12,7 @@ import type { Step } from './steps.ts';
 import { Bubble } from './voice/bubble.ts';
 import { Choosing, type Planned } from './voice/choosing.ts';
 import { Hands } from './voice/hands.ts';
-import { roomFor, type Pointing } from './voice/room.ts';
+import { ON_THE_TABLE, roomFor, type Pointing } from './voice/room.ts';
 import { talkInHerSleep } from './voice/sleeptalk.ts';
 import './voice.css';
 
@@ -165,6 +165,15 @@ export class Voice {
     this.nudges--;
     const bark = this.choosing.thinking(run);
     if (bark) this.speak(bark);
+  }
+
+  /** What she mumbles in her sleep lies on the table in front of her, in her own hand. */
+  async mumble(text: T): Promise<void> {
+    this.bubble.show(
+      { text: this.table.g.tr(text), tongue: 'write', room: ON_THE_TABLE, dizzy: 0 },
+      () => {},
+    );
+    await this.bubble.untilSaid();
   }
 
   hush(): void {

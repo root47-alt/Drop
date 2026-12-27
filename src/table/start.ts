@@ -159,7 +159,7 @@ class StartPage {
     if (tariff < 1 || tariff > HARDEST_TARIFF || !this.chosenRow.isOpen) return this.sounds.isLocked();
     if (tariff > this.hardest) {
       this.dial.refuse(this.tariff, tariff);
-      this.slip.showLockedTariff(tariff);
+      this.slip.showLockedTariff(this.start, tariff);
       return this.sounds.isLocked();
     }
     this.tariff = tariff;
