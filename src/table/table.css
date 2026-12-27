@@ -448,8 +448,8 @@
 .tb.dark .tb-labels {
   filter: brightness(0.22) saturate(0.6);
 }
-/* The last light is out: nothing is left but her eyes. */
-.tb.gone > * {
+/* The last light is out: nothing is left but her eyes, and what she has to say about it. */
+.tb.gone > :not(.tb-say, .tb-write) {
   opacity: 0;
   transition: opacity 0.5s;
 }

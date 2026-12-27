@@ -15,31 +15,46 @@ export interface HerStage {
   sounds: FrameSounds;
 }
 
-/** How dark the room gets when she has won, and when she sleeps. */
-const DARKNESS = { lost: 0.6, won: 0.25 };
+/** How much light is left in the room when she has won, and when she sleeps. */
+const LIGHT = { lost: 0.4, won: 0.75 };
 /** With this much of it in her head, she has won by a hair. */
 const CLOSE_CALL = 0.75;
 const AWAKE_FOR = 5200;
 const FALL_MS = 170;
 
-/** One lamp after the other goes out, until only her eyes are left. */
-export async function lightsOut({ table, room, sounds }: HerStage): Promise<void> {
+/** Your lamps are out. In a little moonlight she sits there and grins. */
+export async function lightsOut(stage: HerStage): Promise<void> {
+  const { table, room, sounds } = stage;
   const { g, strand, run } = table;
   const { lumi } = g.world;
   lumi.dizzy = lumi.blush = 0;
-  lumi.pose({ eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'open', body: 'sit', hands: 'cheer' });
-  const lit = strand.hangings.filter(({ lamp, lit }) => lamp && lit);
-  for (const [nth, hanging] of lit.entries()) {
-    hanging.lit = false;
+  if (strand.power) await lampsDie(stage);
+  else await lampsStayOut(stage);
+  lumi.pose({ eyes: 'sly', mouth: 'grin', ant: 'up', wings: 'open', body: 'sit', hands: 'chin' });
+  g.world.rim = 2.5;
+  sounds.sheHasWon();
+  await changeLight(g, room, LIGHT.lost, 600);
+  say(g, lineOfTheWinner(g, run));
+  await g.wait(700);
+}
+
+/** The last fuse has blown at the table. It is dark already, and only her eyes are left. */
+async function lampsStayOut({ table, room }: HerStage): Promise<void> {
+  const { g, strand } = table;
+  room.level = 0;
+  for (const socket of strand.litSockets) strand.putOut(socket);
+  await g.wait(300); // Until the last one has cooled down, or they would all flash when the power is back.
+  table.power(1);
+}
+
+/** You have given up, and she claps for every lamp that goes out. */
+async function lampsDie({ table: { g, strand }, sounds }: HerStage): Promise<void> {
+  g.world.lumi.pose({ eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'open', body: 'sit', hands: 'cheer' });
+  for (const [nth, socket] of strand.litSockets.entries()) {
+    strand.putOut(socket);
     sounds.lampDies(nth);
     await g.wait(120);
   }
-  await darken(g, room, DARKNESS.lost, 500);
-  lumi.pose({ eyes: 'sly', mouth: 'grin', hands: 'chin' });
-  g.world.rim = 2.5;
-  sounds.sheHasWon();
-  say(g, lineOfTheWinner(g, run));
-  await g.wait(700);
 }
 
 function lineOfTheWinner(g: Game, run: Run): Bark | null {
@@ -54,7 +69,7 @@ export async function sheSleeps({ table, room, sounds }: HerStage): Promise<void
   g.world.lumi.pose({ wings: 'fold' }); // For open wings the room would move aside as soon as she mumbles.
   sounds.sheSleeps();
   g.world.dust(30);
-  await darken(g, room, DARKNESS.won, 600);
+  await changeLight(g, room, LIGHT.won, 600);
   sleeper.stir();
   g.ui.put('writing', nextMumble(g));
   await g.wait(700);
@@ -95,9 +110,10 @@ function sheSits({ table: { g, sleeper }, sounds }: HerStage, face: Pose = {}): 
   sounds.sheWakesUp();
 }
 
-function darken(g: Game, room: Dimmer, darkness: number, milliseconds: number): Promise<void> {
+function changeLight(g: Game, room: Dimmer, to: number, milliseconds: number): Promise<void> {
+  const from = room.level;
   return g.dir.tween(milliseconds, (part) => {
-    room.level = 1 - darkness * part;
+    room.level = from + (to - from) * part;
   });
 }
 
