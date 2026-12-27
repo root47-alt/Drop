@@ -2,7 +2,7 @@ import { t } from './t.ts';
 import type { Beat, NightScript } from './types.ts';
 
 /** After the last hand, won or lost. She keeps the bill: from here on she carries it around. */
-const onTheFridge: Beat = { tell: t('She hangs the rules on the fridge, remembers how she feels about the fridge, and takes them down again.', 'Cuelga las reglas en el refrigerador, se acuerda de lo que opina del refrigerador y las descuelga.') };
+const onTheFridge: Beat = { tell: t('She hangs the rules on the fridge, remembers how she feels about the fridge, and takes them down again.', 'Ella cuelga las reglas en el refrigerador, se acuerda de lo que opina del refrigerador y las descuelga.') };
 
 /**
  * Night 3. She wears the line the player drew from { fx: 'camera' } until she leaves,
@@ -26,7 +26,7 @@ export const night3: NightScript = {
     { say: t('Mommy IS in. Mommy would like to come OUT.', 'Mami ya está ADENTRO. Ahora quisiera SALIR.') },
     { fx: 'door' },
     { show: 'hand' },
-    { tell: t('You open the door a crack. A hand comes out. It is holding your electricity bill.', 'Abres la puerta un poquito. Sale una mano. Trae tu recibo de la luz.') },
+    { tell: t('You open the door a crack. A hand comes out. It is holding your electricity bill.', 'Abres la puerta un poquito. Sale una mano. Tiene tu recibo de la luz.') },
     { say: t("There's no handle on this side. Mommy's been very PRODUCTIVE.", 'De este lado no hay manija. Mami estuvo muy PRODUCTIVA.') },
     { fx: 'page' },
     { write: t('house rules. 1. no clapping.', 'reglas de la casa. 1. prohibido aplaudir.') },
@@ -35,7 +35,7 @@ export const night3: NightScript = {
     { tell: t('Number four is blank. The hand offers you a pencil.', 'El número cuatro está en blanco. La mano te ofrece un lápiz.') },
     { ask: [
       { t: t('Next time, use the door.', 'La próxima vez usa la puerta.'), do: { trust: 1, flag: 'ruleDoor' }, then: [
-        { say: t('Six floors of STAIRS? What am I, a NEIGHBOUR?', '¿Seis pisos de ESCALERAS? ¿Qué soy, una VECINA?') },
+        { say: t('Six floors of STAIRS? What am I, a NEIGHBOR?', '¿Seis pisos de ESCALERAS? ¿Qué soy, una VECINA?') },
       ] },
       { t: t('No eating my clothes.', 'No te comas mi ropa.'), do: { flag: 'ruleClothes' }, then: [
         { say: t("That's CLOTHES moths. We don't speak to that side of the family.", 'Esas son las polillas de la ROPA. Con ese lado de la familia no hablamos.') },
@@ -48,7 +48,7 @@ export const night3: NightScript = {
     ] },
     { show: null },
     { pose: { body: 'sit', eyes: 'happy', mouth: 'wobble', ant: 'up', wings: 'open' }, ms: 600 },
-    { tell: t('She comes out. The rain has moved her smile. Not far. Far enough. She checks it in a spoon that used to be yours.', 'Sale. La lluvia le movió la sonrisa. No mucho. Lo suficiente. Se la revisa en una cuchara que antes era tuya.') },
+    { tell: t('She comes out. The rain has moved her smile. Not far. Far enough. She checks it in a spoon that used to be yours.', 'Ella sale. La lluvia le corrió la sonrisa. No mucho. Lo suficiente. Se la revisa en una cuchara que antes era tuya.') },
     { say: t('A whole BUS saw me like this. I WAVED.', 'Un AUTOBÚS entero me vio así. Y yo SALUDÉ.'), pose: { eyes: 'wide', ant: 'flat', wings: 'fold' } },
     { say: t("I HAD an umbrella. I didn't want it to get WET.", 'SÍ traía paraguas. No quería que se MOJARA.'), pose: { eyes: 'away', wings: 'droop' } },
     { say: t('This spoon has me upside DOWN, lampy. You do it.', 'En esta cuchara salgo de CABEZA, lamparita. Hazlo tú.'), pose: { eyes: 'calm', ant: 'droop', body: 'lean' } },
@@ -60,7 +60,7 @@ export const night3: NightScript = {
     { pose: { body: 'sit', eyes: 'wide', ant: 'twitch' }, ms: 400 },
     { show: 'spoon' },
     { tell: t('She looks in the spoon. Then in the back of the spoon, for a second opinion.', 'Se mira en la cuchara. Luego en la parte de atrás, para tener una segunda opinión.') },
-    { say: t('Mommy looks like someone who sends back SOUP.~', 'Mami tiene cara de señora que devuelve la SOPA.~'), near: 'smile', pose: { eyes: 'happy', ant: 'up', wings: 'open' } },
+    { say: t('Mommy looks like someone who sends back SOUP.~', 'Mami tiene cara de señora que regresa la SOPA.~'), near: 'smile', pose: { eyes: 'happy', ant: 'up', wings: 'open' } },
     { fx: 'pat' }, // for the drawing
     { say: t('Your FACE just lit up, lampy!~ Is that for MOMMY?', '¡Se te ILUMINÓ la cara, lamparita!~ ¿Es por MAMI?'), pose: { body: 'lean', eyes: 'sly', ant: 'up', wings: 'open' } },
     { ask: [
@@ -96,21 +96,21 @@ export const night3: NightScript = {
     null,
     [{ if: { again: true }, then: [
       { pose: { eyes: 'wide', ant: 'up' }, ms: 400 },
-      { tell: t('Your phone lights up. Noa: "weird question. do you have one of my spoons?"', 'Se enciende tu teléfono. Noa: "pregunta rara. ¿tienes una de mis cucharas?"') },
+      { tell: t('Your phone lights up. Noa: "weird question. do you have one of my spoons?"', 'Se prende tu cel. Noa: "pregunta rara. ¿tienes una de mis cucharas?"') },
       { pose: { eyes: 'away', ant: 'flat', wings: 'fold' }, ms: 600 },
       { tell: t('You send a photo of your drawer. Noa: "third from the left."', 'Le mandas una foto de tu cajón. Noa: "la tercera de la izquierda."') },
       { say: t('I left a LEAF! Did Noa mention the leaf?', '¡Dejé una HOJA de árbol! ¿Eso no te lo contó?'), pose: { eyes: 'wide', ant: 'up', wings: 'open' } },
       { tell: t('Noa had not mentioned the leaf.', 'Noa no había dicho nada de la hoja.') },
     ], else: [
       { pose: { eyes: 'wide', ant: 'up' }, ms: 400 },
-      { tell: t('Your phone lights up. Noa: "is she there? count your spoons."', 'Se enciende tu teléfono. Noa: "¿está ahí? cuenta las cucharas."') },
+      { tell: t('Your phone lights up. Noa: "is she there? count your spoons."', 'Se prende tu cel. Noa: "¿está ahí? cuenta las cucharas."') },
       { pose: { eyes: 'away', ant: 'calm', wings: 'fold' }, ms: 400 },
       { tell: t('Lumi puts the spoon behind her back.', 'Lumi esconde la cuchara detrás de la espalda.') },
       { say: t("Who's Noa? Does Noa GLOW?", '¿Quién es Noa? ¿Noa BRILLA?'), pose: { eyes: 'sly', ant: 'flat' } },
       { ask: [
         { t: t('No. Noa is a person.', 'No. Es una persona.'), then: [
           { say: t('Oh. A PERSON.', 'Ah. Una PERSONA.'), pose: { eyes: 'calm', ant: 'calm' } },
-          { tell: t('She loses interest. You can watch it go, antennae first.', 'Pierde el interés. Se le va primero de las antenas.') },
+          { tell: t('She loses interest. You can watch it go, antennae first.', 'Ella pierde el interés. Se le va primero de las antenas.') },
         ] },
         { t: t('Only at parties.', 'Solo en las fiestas.'), then: [
           { say: t('How many WATTS?', '¿De cuántos WATTS?'), pose: { eyes: 'wide', ant: 'up', body: 'lean' } },
@@ -134,7 +134,7 @@ export const night3: NightScript = {
           { write: t("he turned it up a little. he didn't say who for.", 'le subió un poquito al volumen. no dijo para quién.'), pose: { eyes: 'away', ant: 'droop' } },
         ] },
         { t: t('You put his lights out.', 'Tú le apagaste las luces.'), do: { trust: 1 }, then: [
-          { write: t('i know. i put one back. the fourth electrician says it was him.', 'ya sé. le devolví una. el cuarto electricista dice que fue él.'), pose: { eyes: 'sly', ant: 'flat' } },
+          { write: t('i know. i put one back. the fourth electrician says it was him.', 'ya sé. le regresé una. el cuarto electricista dice que fue él.'), pose: { eyes: 'sly', ant: 'flat' } },
         ] },
       ] },
     ], else: [
@@ -162,7 +162,7 @@ export const night3: NightScript = {
         { t: t('Thank you, Mommy.', 'Gracias, Mami.'), do: { att: 1, flag: 'thanked' }, then: [
           { pose: { body: 'sit', eyes: 'fluster', mouth: 'hey', ant: 'twitch', wings: 'flap', blush: 1 }, ms: 900 },
           { say: t("I was READY for that! I'd even opened the DOOR!", '¡Pero si esta vez estaba LISTA! ¡Hasta abrí la PUERTA!'), pose: { body: 'turn', ant: 'flat', wings: 'fold' } },
-          { tell: t('She says this from between the yoghurts.', 'Lo dice metida entre los yogures.') },
+          { tell: t('She says this from between the yogurts.', 'Lo dice metida entre los yogures.') },
           { pose: { body: 'sit', eyes: 'away', ant: 'droop', wings: 'calm' }, ms: 400 },
         ] },
       ] },
@@ -175,7 +175,7 @@ export const night3: NightScript = {
         ] },
         { t: t('Do you want half?', '¿Quieres la mitad?'), do: { att: 1 }, then: [
           { pose: { eyes: 'calm', ant: 'droop' }, ms: 900 },
-          { tell: t('She looks at the half for a long time.', 'Mira la mitad un buen rato.') },
+          { tell: t('She looks at the half for a long time.', 'Ella mira la mitad un buen rato.') },
           { say: t('YOU have it, sweetie. Mommy only likes the SMELL.', 'Cómetela TÚ, mi cielo. A Mami solo le gusta el OLOR.'), pose: { eyes: 'closed', ant: 'up' } },
         ] },
         { t: t('Thank you, Mommy.', 'Gracias, Mami.'), do: { att: 1, flag: 'thanked' }, then: [
@@ -194,8 +194,8 @@ export const night3: NightScript = {
   won: [
     [
       { fx: 'page' },
-      { write: t('5. if i lose, everybody looks out of the window for a minute.', '5. si pierdo, todo el mundo mira por la ventana un minuto.'), pose: { body: 'turn', ant: 'flat', wings: 'fold' } },
-      { tell: t('You look out of the window for a minute.', 'Miras por la ventana un minuto.') },
+      { write: t('5. if i lose, everybody looks out the window for a minute.', '5. si pierdo, todo el mundo mira por la ventana un minuto.'), pose: { body: 'turn', ant: 'flat', wings: 'fold' } },
+      { tell: t('You look out the window for a minute.', 'Miras por la ventana un minuto.') },
     ],
     [
       { fx: 'page' },
@@ -210,7 +210,7 @@ export const night3: NightScript = {
       { fx: 'page' },
       { write: t("5. if i win, i'm allowed to hum.", '5. si gano, puedo tararear.'), pose: { eyes: 'closed', ant: 'up' } },
       { fx: 'hum' },
-      { tell: t('She was going to hum anyway.', 'Iba a tararear de todos modos.') },
+      { tell: t('She was going to hum anyway.', 'Ella iba a tararear de todos modos.') },
     ],
     [
       { fx: 'page' },
@@ -246,7 +246,7 @@ export const night3: NightScript = {
     ] },
     { pose: { body: 'sit', eyes: 'sly', ant: 'twitch', wings: 'calm' }, ms: 400 },
     { fx: 'umbrella' }, { pose: { eyes: 'away', look: 'table' }, ms: 200 },
-    { tell: t('She forgets her umbrella in the middle of the floor. She looks right at it while she forgets it.', 'Olvida el paraguas en medio del piso. Lo mira fijamente mientras lo olvida.') },
+    { tell: t('She forgets her umbrella in the middle of the floor. She looks right at it while she forgets it.', 'Se le olvida el paraguas en medio del piso. Lo mira fijamente mientras se le olvida.') },
     { if: { flag: 'ruleTomorrow' }, then: [
       { say: t("Rule four says Mommy comes back tomorrow.~ Mommy doesn't make the RULES.", 'La regla cuatro dice que Mami vuelve mañana.~ Mami no hace las REGLAS.'), pose: { eyes: 'happy', ant: 'up', wings: 'open' } },
     ], else: [
@@ -259,7 +259,7 @@ export const night3: NightScript = {
     { if: { again: true },
       then: [
         { say: t('LOVE you, lampy!~ The one with the FACE!', '¡TE QUIERO, lamparita!~ ¡La de la CARA!') }, // night 2, first week: "Not the one with the FACE!"
-        { tell: t('She takes both hands away to say it properly. The rain gets a corner.', 'Quita las dos manos para decirlo bien. La lluvia se lleva una esquina.') },
+        { tell: t('She takes both hands away to say it properly. The rain gets a corner.', 'Ella quita las dos manos para decirlo bien. La lluvia se lleva una esquina.') },
         { tell: t('You count your spoons. One more than yesterday. This one says HOTEL.', 'Cuentas las cucharas. Una más que ayer. Esta dice HOTEL.') },
       ],
       else: [
@@ -288,14 +288,14 @@ export const night3: NightScript = {
       { say: t("Mommy's so sorry. She got you a CARD. That's the card.", 'Mami lo siente muchísimo. Te trajo una CARTA. Es esa.'), pose: { eyes: 'happy', ant: 'up', body: 'lean' } },
       { say: t('Oh no. How AWFUL.~ Excuse Mommy a moment.', 'Ay, no. Qué HORROR.~ Con permiso. Mami ya VUELVE.'), pose: { body: 'turn', wings: 'flap' } },
       { say: t("Wings don't count as CLAPPING. Mommy WROTE the rules.", 'Las alas no cuentan como APLAUSO. Las reglas las ESCRIBIÓ Mami.'), pose: { eyes: 'closed', wings: 'flap', ant: 'calm' } }, // on the way out she has never made a rule
-      { say: t("That's YOUR window, sweetie. Mommy's only giving it BACK.", 'Es TU ventana, mi cielo. Mami solo te la DEVUELVE.'), pose: { body: 'lean', eyes: 'happy', ant: 'up', wings: 'open' } },
+      { say: t("That's YOUR window, sweetie. Mommy's only giving it BACK.", 'Es TU ventana, mi cielo. Mami solo te la REGRESA.'), pose: { body: 'lean', eyes: 'happy', ant: 'up', wings: 'open' } },
     ],
     youDodged: [
-      { say: t("I'm not TALKING to you. Ask me how it's going.", 'No te estoy HABLANDO. Pregúntame cómo me va.'), pose: { eyes: 'sly', ant: 'flat', wings: 'fold' } },
+      { say: t("I'm not TALKING to you. Ask me how it's going.", 'Ya no te HABLO. Pregúntame cómo me va.'), pose: { eyes: 'sly', ant: 'flat', wings: 'fold' } },
       { say: t("That's allowed. Rule nine. Don't LOOK for rule nine.", 'Está permitido. Regla nueve. No BUSQUES la regla nueve.'), pose: { eyes: 'away', ant: 'droop' } },
       { say: t("Ignore my face. It's left over from the RAIN.", 'No le hagas caso a mi cara. Es lo que quedó de la LLUVIA.'), pose: { eyes: 'sad', ant: 'droop', wings: 'droop' } },
       { say: t("You're GROUNDED. Some of us have WINGS.", '¡De aquí no SALES! Yo sí. Yo salgo VOLANDO.'), pose: { eyes: 'cross', ant: 'flat', wings: 'open' } },
-      { say: t("That one was in the wardrobe with me. We'd got CLOSE.", 'Esa estuvo conmigo en el ropero. Ya éramos muy UNIDAS.'), pose: { eyes: 'sad', ant: 'droop', wings: 'fold' } },
+      { say: t("That one was in the wardrobe with me. We'd gotten CLOSE.", 'Esa estuvo conmigo en el ropero. Ya éramos muy UNIDAS.'), pose: { eyes: 'sad', ant: 'droop', wings: 'fold' } },
       { say: t("That one has a HOLE in it. It wasn't ME.", 'Esa tiene un AGUJERO. YO no fui.'), pose: { eyes: 'away', ant: 'flat', wings: 'fold' } },
       { say: t("How do you DO that? You don't even have ANTENNAE!", '¿Cómo lo HACES? ¡Si ni ANTENAS tienes!'), pose: { eyes: 'wide', ant: 'up', wings: 'droop' } },
     ],
@@ -328,7 +328,7 @@ export const night3: NightScript = {
       { say: t('Come here, GORGEOUS. Not you, lampy.', 'Ven acá, PRECIOSA. Tú no, lamparita.'), pose: { eyes: 'happy', ant: 'right', body: 'lean' } },
       { say: t('Nobody ever turns a light OFF here.~ Mommy has to do EVERYTHING.', 'En esta casa nadie APAGA la luz.~ Todo lo tiene que hacer MAMI.'), pose: { eyes: 'closed', ant: 'right' } },
       { say: t("Yes, it's raining. This is an INDOOR thirst.", 'Sí, está lloviendo. Esta es una sed de INTERIOR.'), pose: { eyes: 'away', ant: 'right', wings: 'open' } },
-      { say: t("Look. Now the bulb's wearing your DRAWING.", 'Mira. Ahora el foco lleva puesto tu DIBUJO.'), pose: { eyes: 'happy', ant: 'right', wings: 'flap' } },
+      { say: t("Look. Now the bulb's wearing your DRAWING.", 'Mira. Ahora el foco trae puesto tu DIBUJO.'), pose: { eyes: 'happy', ant: 'right', wings: 'flap' } },
     ],
     fed: [
       { write: t("that's nicer. i can hear the rain now.", 'así es mejor. ya se oye la lluvia.'), pose: { eyes: 'calm', ant: 'calm', wings: 'calm' } },

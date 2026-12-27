@@ -24,7 +24,7 @@ export const truths: Truth[] = [
     { write: t('once a man leaned his bicycle on me. i held it until six.', 'una vez un señor estacionó su bicicleta en mí. la sostuve hasta las seis.'), pose: { eyes: 'happy', ant: 'up' } },
   ] },
   { id: 'before', from: 2, q: t('What did you do before this?', '¿A qué te dedicabas antes?'), a: [
-    { write: t('i worked at a garden centre.', 'trabajaba en un vivero.'), pose: { eyes: 'calm', ant: 'calm' } },
+    { write: t('i worked at a garden center.', 'trabajaba en un vivero.'), pose: { eyes: 'calm', ant: 'calm' } },
     { write: t('they let me go in spring. i had eaten the spring.', 'me despidieron en primavera. me había comido la primavera.'), pose: { eyes: 'away', ant: 'droop' } },
   ] },
   { id: 'bat', from: 2, q: t('Do you have any friends?', '¿Tienes amigos?'), a: [
@@ -35,7 +35,7 @@ export const truths: Truth[] = [
     { write: t('they turn the street lamps off at three.', 'a las tres apagan los faroles de la calle.'), pose: { eyes: 'calm', ant: 'flat' } },
     { write: t('i hold out for four minutes.', 'yo aguanto cuatro minutos.'), pose: { eyes: 'away', wings: 'fold' } },
   ] },
-  { id: 'toast', from: 3, q: t('What is it with you and toast?', '¿Qué tienes con el pan tostado?'), a: [
+  { id: 'toast', from: 3, q: t('What is it with you and toast?', '¿Qué hay entre tú y el pan?'), a: [
     { write: t("it goes in where it's warm.", 'se mete donde hace calor.'), pose: { eyes: 'away', ant: 'up' } },
     { wait: 600 },
     { write: t('and it knows when to jump.', 'y sabe cuándo saltar.'), pose: { eyes: 'calm', ant: 'droop' } },
@@ -68,7 +68,7 @@ export const truths: Truth[] = [
     { write: t('it also said i was good at cards.', 'también dijo que soy buena para las cartas.'), pose: { eyes: 'sly', ant: 'droop' } },
   ] },
   { id: 'cards', from: 5, q: t('What do you like about cards?', '¿Qué te gusta de las cartas?'), a: [
-    { write: t('the bit before you pick. nobody has lost yet.', 'el ratito antes de que elijas. todavía nadie perdió.'), pose: { body: 'lean', eyes: 'calm', ant: 'up', wings: 'calm' } },
+    { write: t('the part before you pick. nobody has lost yet.', 'el ratito antes de que elijas. todavía nadie ha perdido.'), pose: { body: 'lean', eyes: 'calm', ant: 'up', wings: 'calm' } },
     { write: t('we both look very clever.', 'parecemos muy inteligentes.'), pose: { body: 'sit', eyes: 'happy', ant: 'twitch' } },
   ] },
   { id: 'lastmeal', from: 6, q: t('What was the last thing you ate?', '¿Qué fue lo último que comiste?'), a: [

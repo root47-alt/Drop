@@ -8,7 +8,7 @@ export const habits = {
   right: t("keeps the blackout on the right. {k} of {n} times. that's my left. i checked.", 'pone el apagón a la derecha. {k} de {n} veces. es mi izquierda. ya revisé.'),
   middle: t('keeps the blackout in the middle. {k} of {n} times. like jam.', 'pone el apagón en medio. {k} de {n} veces. como la mermelada.'),
   mixed: t("the blackout: {left} left, {middle} middle, {right} right. i drew a map. it's a scribble.", 'el apagón: {left} a la izquierda, {middle} en medio, {right} a la derecha. hice un mapa. parece un garabato.'),
-  sums: t('hands won: {won} of {hands}. i did the sum again with toast. same.', 'manos ganadas: {won} de {hands}. repetí la cuenta con pan tostado. me dio lo mismo.'),
+  sums: t('hands won: {won} of {hands}. i did the math again with toast. same.', 'manos ganadas: {won} de {hands}. repetí la cuenta con pan tostado. me dio lo mismo.'),
 };
 /** Stands for this line in the script: { write: t('{habit}', '{habit}') }. */
 export function habit(r: Run): T {
