@@ -2,7 +2,7 @@ import { h } from '../engine/dom.ts';
 import { getLang, marked, tr, type Lang, type T } from '../engine/i18n.ts';
 import { spaceless, weigh, words } from '../engine/words.ts';
 import type { Game } from '../game.ts';
-import { Nav } from './nav.ts';
+import { Nav, type NavOpt } from './nav.ts';
 import { CREAM, INK, PINK, area, at, dice, doodle, drift, line, paper, peg, poly, scribble, edges, solid, spot, svg, swash, tape, uri, wob, type Doodle, type Sheet } from './scrawl.ts';
 import type { P2, P3 } from '../art/brush.ts';
 import { snug, whole } from './loud.ts';
@@ -21,8 +21,8 @@ export function paint(e: HTMLElement, f: (w: number, h: number) => string, w0 = 
 export const stripe = (e: HTMLElement, seed: number, fill = INK, edge: string | undefined = PINK, dry?: number, run = 0.3): void => paint(e, (w, hh) => swash(w, hh, { seed, fill, edge, dry, run }));
 export const note = (e: HTMLElement, o: Sheet): void => paint(e, (w, hh) => paper(w, hh, o));
 /** The cap of a key. With a pad in the hands it shows that button instead (menu.css). */
-const CAPS = { ok: ['A', M.keyOk], /** Out of a window. */ back: ['B', 'Esc'], /** Out of a scene, where Esc is the menu. */ del: ['B', M.keyBack], prev: ['LB', 'Q'], next: ['RB', 'E'], skip: ['RB', 'Shift'], menu: ['MENU', 'Esc'], arrows: ['PAD', '\u25C0 \u25B6'] } as const;
-export const cap = (k: keyof typeof CAPS): HTMLElement => { const [b, t] = CAPS[k]; return h('kbd.kc', { 'data-b': b }, typeof t === 'string' ? t : tr(t)); };
+const CAPS = { ok: ['A', M.keyOk], /** Out of a window. */ back: ['B', 'Esc'], /** Out of a scene, where Esc is the menu. */ del: ['B', M.keyBack], prev: ['LB', 'Q'], next: ['RB', 'E'], skip: ['RB', 'Shift'], menu: ['MENU', 'Esc'], arrows: ['PAD', '\u25C0 \u25B6'], updown: ['PAD', '\u25B2 \u25BC'] } as const;
+export const cap = (k: keyof typeof CAPS): HTMLElement => { const [b, t] = CAPS[k]; return h(`kbd.kc${k === 'updown' ? '.up' : ''}`, { 'data-b': b }, typeof t === 'string' ? t : tr(t)); };
 export const pic = (inner: string, w: number, hh: number, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: svg(w, hh, inner), 'aria-hidden': 'true' });
 export const doodlePic = (k: Doodle, size: number, c = INK, w = 5, seed = 1, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: `<svg viewBox="-6 -6 112 112" width="${size}" height="${size}">${doodle(k, c, w, seed)}</svg>`, 'aria-hidden': 'true' });
 
@@ -61,17 +61,13 @@ export function btn(text: string, fn: (e: HTMLElement) => void, o: BtnOpt = {}):
 
 /** A sheet of paper over the frozen game. Resolves when it is closed. */
 export interface Pane { el: HTMLElement; page: HTMLElement; nav: Nav; close: () => void; done: Promise<void> }
-export interface WinOpt { w: number; h: number; x?: number; y?: number; rot?: number; sheet?: Sheet; cls?: string; tape?: boolean; back?: () => void; /** Where the focus starts. Asked again once the page has been filled by the caller. */ first?: (page: HTMLElement) => HTMLElement | null; key?: (k: string) => boolean | void; dim?: number; from?: 'left' | 'right' | 'top' | 'bottom'; onClose?: () => void }
+export interface WinOpt { w: number; h: number; x?: number; y?: number; rot?: number; sheet?: Sheet; cls?: string; tape?: boolean; back?: () => void; /** Where the focus starts. Asked again once the page has been filled by the caller. */ first?: (page: HTMLElement) => HTMLElement | null; /** See Nav. Asked while the page may still be empty. */ rows?: (page: HTMLElement) => HTMLElement[][]; round?: boolean; turn?: NavOpt['turn']; edge?: NavOpt['edge']; bare?: boolean; key?: NavOpt['key']; dim?: number; from?: 'left' | 'right' | 'top' | 'bottom'; onClose?: () => void }
 export function win(g: Game, o: WinOpt): Pane {
   const x = o.x ?? (1920 - o.w) / 2, y = o.y ?? (1080 - o.h) / 2, r = o.rot ?? -1, page = h('div.tm-page', { style: `left:${x}px;top:${y}px;width:${o.w}px;height:${o.h}px;--r:${r}deg;--fx:${{ left: -140, right: 140, top: 0, bottom: 0 }[o.from ?? 'bottom']}%;--fy:${{ left: 6, right: 6, top: -130, bottom: 130 }[o.from ?? 'bottom']}%` });
   const back = h('div.tm-paper', { html: svg(o.w, o.h, paper(o.w, o.h, { seed: 3, drop: 14, line: 6, ...o.sheet })) }); page.append(back); if (o.tape !== false) page.append(h('div.tm-tape', { html: svg(210, 62, tape(210, 62, 4)), style: `left:${o.w / 2 - 105}px;top:-24px;transform:rotate(2deg)` }));
   const el = h(`div.tm.tm-win${o.cls ? '.' + o.cls : ''}`, null, h('div.tm-dim', { style: `--dim:${o.dim ?? 0.62}` }), page); g.ui.root.append(el); let open = true, res: () => void = () => {}; const done = new Promise<void>((d) => { res = d; });
   const close = (): void => { if (!open) return; open = false; nav.end(); el.classList.add('out'); g.snd.sfx('page', { vol: 0.5, rate: 0.9 }); o.onClose?.(); res(); setTimeout(() => el.remove(), 260); };
-  const nav: Nav = new Nav(g, el, { modal: true, back: o.back ?? close, first: () => o.first?.(page) ?? null, key: o.key }); queueMicrotask(() => { if (open && !nav.el && g.input.mode === 'keys') nav.focus(o.first?.(page) ?? nav.list()[0], true); }); return { el, page, nav, close, done };
-}
-/** A list of entries that goes round: up from the first one leads to the last one, and the other way about. For the `key` of a Nav. */
-export function round(nav: Nav | null, l: readonly HTMLElement[], k: string): boolean {
-  const e = nav?.el; if (!nav || !e || l.length < 2 || !l.includes(e) || (k !== 'up' && k !== 'down') || !l.every((x) => (k === 'up' ? x.offsetTop > e.offsetTop - 20 : x.offsetTop < e.offsetTop + 20))) return false; nav.focus(k === 'up' ? l[l.length - 1] : l[0]); return true;
+  const nav: Nav = new Nav(g, el, { modal: true, back: o.back ?? close, first: () => o.first?.(page) ?? null, key: o.key, ...(o.rows ? { rows: () => o.rows!(page) } : {}), round: o.round, turn: o.turn, edge: o.edge, bare: o.bare }); queueMicrotask(() => { if (open && !nav.el && g.input.mode === 'keys') nav.focus(o.first?.(page) ?? nav.list()[0], true); }); return { el, page, nav, close, done };
 }
 /** One question, two answers. True means yes. The careful answer is chosen first, and where something can be lost for good it is the pink one. */
 export function ask(g: Game, text: string, yes: string, no: string, o: { danger?: boolean; sub?: string } = {}): Promise<boolean> {
@@ -109,10 +105,13 @@ export function slider(get: () => number, set: (v: number) => void, label: strin
   e.addEventListener('lr', (ev) => put(get() + (ev as CustomEvent<number>).detail * 0.1)); let id = -1; const at = (ev: PointerEvent): number => { const b = rail.getBoundingClientRect(), s = g.stage, a = s.map(b.left, b.top), c = s.map(b.right, b.bottom), p = s.map(ev.clientX, ev.clientY); return (p.x - Math.min(a.x, c.x) - X0) / (X1 - X0); };
   rail.addEventListener('pointerdown', (ev) => { id = ev.pointerId; try { rail.setPointerCapture(id); } catch { /* fine without */ } knob.classList.add('hold'); put(at(ev)); ev.preventDefault(); }); rail.addEventListener('pointermove', (ev) => { if (ev.pointerId === id) put(at(ev)); }); const end = (ev: PointerEvent): void => { if (ev.pointerId !== id) return; id = -1; knob.classList.remove('hold'); done(); }; rail.addEventListener('pointerup', end); rail.addEventListener('pointercancel', end); draw(); return e;
 }
-/** One of a few words. The chosen one is circled. */
-export function picker<A>(items: readonly { v: A; t: string; cls?: string }[], get: () => A, set: (v: A) => void, label: string, g: Game, seed = 1): HTMLElement {
-  const row = h('span.opts'); const e = h('div.tm-pick', null, h('span.lb', null, label), row); const bs = items.map((x, i) => h(`button.tm-opt${x.cls ? '.' + x.cls : ''}`, { onclick: () => { set(x.v); g.snd.sfx('pencil', { vol: 0.7 }); draw(); } }, lettering(x.t, seed + i, 0.6)) as HTMLElement); row.append(...bs);
-  const draw = (): void => bs.forEach((b, i) => { const on = items[i].v === get(); b.classList.toggle('yes', on); b.setAttribute('aria-pressed', String(on)); if (on) requestAnimationFrame(() => paint(b, (w, hh) => loop(w, hh, seed + i))); else b.style.backgroundImage = ''; }); draw(); return e;
+/** One of a few words. The chosen one is circled. With a mouse every word is a button; with keys the whole row is one stop and left and right move the circle, so that nothing else on the page can look chosen. `late`: waits until the circle stands still, for something that takes a while. */
+export function picker<A>(items: readonly { v: A; t: string; cls?: string }[], get: () => A, set: (v: A) => void, label: string, g: Game, seed = 1, late = 0): HTMLElement {
+  const row = h('span.opts'), e = h('div.tm-pick.hit', { 'data-lr': '' }, h('span.lb', null, label), row); let now = Math.max(0, items.findIndex((x) => x.v === get())), wait = 0; const n = items.length;
+  const to = (i: number, ms = 0): void => { now = (i + n) % n; g.snd.sfx('pencil', { vol: 0.7 }); draw(); clearTimeout(wait); const v = items[now].v; if (ms) wait = window.setTimeout(() => { if (e.isConnected) set(v); }, ms); else set(v); };
+  const bs = items.map((x, i) => h(`button.tm-opt${x.cls ? '.' + x.cls : ''}`, { onclick: (ev: Event) => { ev.stopPropagation(); to(i); } }, lettering(x.t, seed + i, 0.6)) as HTMLElement); row.append(...bs); e.addEventListener('lr', (ev) => to(now + (ev as CustomEvent<number>).detail, late)); e.addEventListener('click', () => to(now + 1, late));
+  const draw = (): void => bs.forEach((b, i) => { const on = i === now; b.classList.toggle('yes', on); b.setAttribute('aria-pressed', String(on)); if (on) requestAnimationFrame(() => { if (i === now) paint(b, (w, hh) => loop(w, hh, seed + i)); }); else b.style.backgroundImage = ''; });
+  requestAnimationFrame(() => { for (let s = 42; s > 32 && !e.classList.contains('rows') && row.offsetWidth > 604; ) row.style.setProperty('--fs', `${--s}px`); draw(); }); return e;
 }
 /** A word circled in one go with a red pen. Fuller than an ellipse, so that it keeps off the first and the last letter. */
 export const loop = (w: number, hh: number, seed = 1, c = '#d9155a'): string => line(Array.from({ length: 17 }, (_, i) => { const t = i / 16, a = -2.5 + t * 6.9, kx = w / 2 - 9 - 5 * dice(i, seed), ky = hh / 2 - 9 - 5 * dice(i, seed + 3), q = (v: number): number => Math.sign(v) * Math.abs(v) ** 0.72; return [w / 2 + q(Math.cos(a)) * (kx + 3 - t * 3), hh / 2 + q(Math.sin(a)) * (ky - t * 4), 3 + 3.4 * Math.sin(t * 3.1)] as [number, number, number]; }), c, seed);

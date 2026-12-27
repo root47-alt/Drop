@@ -24,10 +24,10 @@ Every achievement needs a picture of its own, 256 x 256, called `NAME_ACHIEVED.p
 | `CALLED` |  | **Like a Cereal Box**<br>Take a harmless card that an acting part of her was pushing. | **Te leí como caja de cereal**<br>Agarra una carta inofensiva que una parte que actúa quería venderte. |
 | `ONE_LIGHT` |  | **Mood Lighting**<br>Win a hand with one light left. | **A media luz**<br>Gana una mano con una sola luz prendida. |
 | `WATTS` |  | **HOW MANY WATTS**<br>Have eight lights lit at once. | **¿DE CUÁNTOS WATTS?**<br>Ten ocho luces prendidas a la vez. |
-| `DARK` |  | **Power Saving**<br>Run out of lights. | **Ahorro de energía**<br>Quédate sin luces. |
+| `DARK` |  | **Power Saving**<br>Have no light left. | **Ahorro de energía**<br>Quédate sin una sola luz. |
 | `TRUTHS` |  | **Under Oath**<br>Hear every Truth. | **Bajo juramento**<br>Escucha todas las Verdades. |
 | `DARES` |  | **Peer Pressure**<br>See every Dare. | **Presión social**<br>Mira todos los Retos. |
-| `ARTIST` |  | **A REAL Artist**<br>Draw her mouth for her. | **Mano de ARTISTA**<br>Dibújale la boca. |
+| `ARTIST` |  | **A REAL Artist**<br>Draw her mouth yourself. | **Mano de ARTISTA**<br>Dibújale la boca con tu propia mano. |
 | `NOES` |  | **Nicely, Though**<br>Tell her an honest no three times. | **De buena manera**<br>Dile tres veces un no honesto. |
 | `NOTICED` | yes | **My Hand Slipped**<br>Take the Blackout from her when you know exactly where it is. | **Se me fue la mano**<br>Quítale el Apagón sabiendo perfectamente dónde está. |
 | `INSOMNIA_5` |  | **Five More HOURS**<br>Reach night 5 in Insomnia. | **Cinco HORITAS más**<br>Llega a la noche 5 en Insomnio. |

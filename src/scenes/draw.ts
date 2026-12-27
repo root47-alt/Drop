@@ -6,8 +6,13 @@ import type { Key } from '../engine/input.ts';
 import type { Pt } from '../engine/stage.ts';
 import type { Game } from '../game.ts';
 import type { Drawn } from '../game/run.ts';
-import { S } from '../ui/strings.ts';
 import { paperShape } from '../ui/ink.ts';
+import { Nav } from '../ui/nav.ts';
+import { cap, note } from '../ui/parts.ts';
+import { S } from '../ui/strings.ts';
+import { M } from '../ui/strings_menu.ts';
+import { stick } from './ending/lipstick.ts';
+import '../ui/menu.css';
 
 /** Ready-made mouths, for a controller or for shy people. Face units around (566, 456). */
 export const PRESETS: Drawn[] = [
@@ -37,7 +42,7 @@ export async function drawMouth(g: Game): Promise<void> {
   const tries: Try[] = [{ s: [], left: LIPSTICK }, ...PRESETS.map((s) => ({ s: copy(s), left: LIPSTICK * 0.5 }))]; let own = 1, at = 0, now = tries[0];
   let cur: [number, number, number][] | null = null, down = false, last: Pt = { x: 0, y: 0 }, done!: () => void; const ready = new Promise<void>((ok) => { done = ok; });
   w.look(6, -26, 3.1); L.still = true; L.breathe = 0.2; g.snd.sfx('lipstick'); await g.wait(900);
-  const show = () => { const any = now.s.length > 0; L.drawn = any ? now.s : null; L.mouth(any ? 'smile' : 'none'); L.redraw(); ok.classList.toggle('blank', !any); no.classList.toggle('blank', !any); bar.style.width = `${40 + clamp(now.left / LIPSTICK) * 380}px`; };
+  const show = () => { const any = now.s.length > 0; if (!any && (nav?.el === ok || nav?.el === no)) nav.focus(b, true); L.drawn = any ? now.s : null; L.mouth(any ? 'smile' : 'none'); L.redraw(); ok.classList.toggle('blank', !any); if (any && nav?.el && (nav.el === a || nav.el === b)) nav.focus(ok, true); no.classList.toggle('blank', !any); bar.style.width = `${40 + clamp(now.left / LIPSTICK) * 380}px`; };
   const face = (p: Pt): [number, number] => { const o = { x: 0, y: 0 }; const m = invert(L.matrix(w.lumiCam)); const q = apply(m, p.x, p.y); L.warp(q[0], q[1], o); return [q[0] * 2 - o.x, q[1] * 2 - o.y]; };
   const go = (i: number) => { at = (i + tries.length) % tries.length; now = tries[at]; cur = null; };
   /** An empty page of one's own. */ const blank = () => { if (!tries[0].s.length) { go(0); return; } tries.splice(own, 0, { s: [], left: LIPSTICK }); go(own++); };
@@ -46,11 +51,15 @@ export async function drawMouth(g: Game): Promise<void> {
   const pick = (d: number) => { let i = at; do i = (i + d + tries.length) % tries.length; while (!tries[i].s.length); go(i); g.snd.sfx('lipstick', { vol: 0.6 }); show(); };
   /** Who paints on a ready-made mouth paints on a copy of it. */
   const mine = () => { if (at < own) return; const c = { s: copy(now.s), left: now.left }; if (!tries[0].s.length) { tries[0] = c; go(0); } else { tries.splice(own, 0, c); go(own++); } };
-  const button = (t: Parameters<Game['tr']>[0], f: () => void, cls = '') => { const b = h(`button.choice${cls}`, { onclick: f }, g.tr(t)); return b; };
-  const bar = h('i'), ok = button(S.done, finish, '.blank'), no = button(S.wipe, wipe, '.blank'), a = button('◀', () => pick(-1), '.arrow'), b = button('▶', () => pick(1), '.arrow'); const tube = h('div.lips', null, bar); tube.style.backgroundImage = svg(560, 46, `<path d='M6 8 L62 4 L64 42 L8 40Z' fill='#17101f' stroke='#07050b' stroke-width='6' stroke-linejoin='round'/><path d='M62 9 L122 8 L121 39 L63 38Z' fill='#ffc861' stroke='#07050b' stroke-width='6' stroke-linejoin='round'/><path d='M14 14 L52 11' stroke='#57407f' stroke-width='4' stroke-linecap='round'/>`); bar.style.backgroundImage = svg(420, 46, `<path d='M-8 11 C120 7 260 12 372 9 C398 9 414 26 412 37 C300 40 130 36 -8 38Z' fill='#17101a' stroke='#07050b' stroke-width='6' stroke-linejoin='round'/><path d='M10 18 C120 14 240 19 356 16' stroke='#8f7f9c' stroke-width='4' fill='none' stroke-linecap='round'/>`); const box = h('div.lipbar', null, tube, h('div.row', null, a, no, ok, b)); g.ui.layer.append(box); for (const x of [ok, no, a, b]) x.style.backgroundImage = paperShape(x.offsetWidth, x.offsetHeight, x.offsetWidth % 7);
-  g.ui.put('paper', g.input.mode === 'keys' ? S.drawKeys : S.drawHere); show();
+  let nav: Nav | null = null; const button = (t: Parameters<Game['tr']>[0], f: () => void, cls = '', key: HTMLElement | null = null) => h(`button.choice${cls}`, { onclick: f }, h('span', null, g.tr(t)), key);
+  const bar = h('i'), ok = button(S.done, finish, '.blank', cap('ok')), no = button(S.wipe, wipe, '.blank', cap('del')), a = button('◀', () => pick(-1), '.arrow'), b = button('▶', () => pick(1), '.arrow'); const tube = h('div.lips', null, bar); tube.style.backgroundImage = svg(560, 46, `<path d='M6 8 L62 4 L64 42 L8 40Z' fill='#17101f' stroke='#07050b' stroke-width='6' stroke-linejoin='round'/><path d='M62 9 L122 8 L121 39 L63 38Z' fill='#ffc861' stroke='#07050b' stroke-width='6' stroke-linejoin='round'/><path d='M14 14 L52 11' stroke='#57407f' stroke-width='4' stroke-linecap='round'/>`); bar.style.backgroundImage = svg(420, 46, `<path d='M-8 11 C120 7 260 12 372 9 C398 9 414 26 412 37 C300 40 130 36 -8 38Z' fill='#17101a' stroke='#07050b' stroke-width='6' stroke-linejoin='round'/><path d='M10 18 C120 14 240 19 356 16' stroke='#8f7f9c' stroke-width='4' fill='none' stroke-linecap='round'/>`); const box = h('div.lipbar.paint', null, tube, h('div.row', null, a, no, ok, b)); g.ui.layer.append(box); const cut = new ResizeObserver(() => { /* the names of the keys come and go */ for (const x of [ok, no, a, b]) x.style.backgroundImage = paperShape(x.offsetWidth, x.offsetHeight, x.offsetWidth % 7); }); for (const x of [ok, no]) cut.observe(x);
+  // With a mouse the lipstick is the pointer, and below its tip lies a dab as thick as the line will be. It comes out where it can paint.
+  const dab = h('i'), pen = h('div.tm-lipstick', null, dab, h('span', { html: stick() })); g.ui.layer.append(pen); const point = (p: Pt | null): void => { const on = !!p && g.input.mode === 'mouse' && now.left > 0 && near(...face(p)); pen.classList.toggle('on', on); document.documentElement.classList.toggle('painting', on); if (!on) return; const l = L.at(w.lumiCam, 566, 456), q = L.at(w.lumiCam, 576, 456), d = (Math.hypot(q[0] - l[0], q[1] - l[1]) / 10) * 6; pen.style.transform = `translate(${p!.x}px, ${p!.y}px)`; dab.style.cssText = `width:${d}px;height:${d}px;margin:${-d / 2}px`; };
+  // Left and right go through the mouths. One of the buttons is always marked, and Enter presses it.
+  let with_ = ''; const words = (): void => { if (with_ === g.input.mode) return; with_ = g.input.mode; g.ui.put('paper', with_ === 'keys' ? M.mouthKeys : M.mouthHere); if (with_ === 'keys') { point(null); if (!now.s.length) pick(1); nav?.focus(ok, true); } };
+  nav = new Nav(g, box, { first: () => (now.s.length ? ok : b), back: wipe, key: (k) => { if (k === 'left' || k === 'right') { const e = k === 'left' ? a : b; e.animate([{ transform: 'scale(.86)' }, {}], { duration: 160, easing: 'cubic-bezier(.2,1.7,.4,1)' }); pick(k === 'left' ? -1 : 1); return true; } if (k !== 'up' && k !== 'down') return false; if (now.s.length) nav!.focus(nav!.el === ok ? no : ok); return true; } }); words(); show();
   // She has promised to keep her eyes shut. Whenever the lipstick rests for a while, one of them checks.
-  let rest = 0, wait = 1.5; const peek = (dt: number) => { rest = down ? 0 : rest + dt; if (rest > wait + 1.1) { rest = 0; wait = 4 + Math.random() * 4; } L.peek = down ? 0 : clamp(L.peek + (rest > wait ? dt * 9 : -dt * 7)); }; g.ticks.add(peek);
+  let rest = 0, wait = 1.5; const peek = (dt: number) => { rest = down ? 0 : rest + dt; if (rest > wait + 1.1) { rest = 0; wait = 4 + Math.random() * 4; } L.peek = down ? 0 : clamp(L.peek + (rest > wait ? dt * 9 : -dt * 7)); words(); }; g.ticks.add(peek);
   const near = (x: number, y: number) => x > BOX.x0 - 14 && x < BOX.x1 + 14 && y > BOX.y0 - 14 && y < BOX.y1 + 14;
   const add = (p: Pt) => {
     let [x, y] = face(p); if (!cur && !near(x, y)) return; const out = !near(x, y); x = clamp(x, BOX.x0, BOX.x1); y = clamp(y, BOX.y0, jaw(x)); if (now.left <= 0) return;
@@ -59,10 +68,18 @@ export async function drawMouth(g: Game): Promise<void> {
     const [px, py] = cur[cur.length - 1]; const d = Math.hypot(x - px, y - py); if (d < 2.2) return; now.left -= d; const v = clamp(d / 14); cur.push([x, y, 4.6 - 2 * v]); if (cur.length % 5 === 0) g.snd.sfx('lipstick', { vol: 0.14, rate: 1.1 + Math.random() * 0.3 }); L.gaze = { x: clamp((x - 566) / 60, -1, 1) * 0.6, y: 0.7 }; if (L.blush < 0.6) L.blush += 0.02; show();
   };
   const lift = () => { if (cur) { if (cur.length < 2) { const [x, y] = cur[0]; cur.push([x + 1.5, y + 0.5, 4]); show(); } else cur[cur.length - 1][2] = 1.6; } cur = null; };
-  const off = g.listen({ down: (p) => { down = true; L.peek = 0; last = p; add(p); return true; }, move: (p) => { if (!down) return true; const n = Math.max(1, Math.ceil(Math.hypot(p.x - last.x, p.y - last.y) / 12)); for (let i = 1; i <= n; i++) add({ x: last.x + ((p.x - last.x) * i) / n, y: last.y + ((p.y - last.y) * i) / n }); last = p; return true; }, up: () => { lift(); down = false; return true; }, key: (k) => { if (k === 'left' || k === 'right') pick(k === 'left' ? -1 : 1); else if (k === 'ok') finish(); else if (k === 'back') wipe(); else return false; return true; } });
-  if (g.robot) { pick(1); go(2 + Math.floor(Math.random() * 4)); show(); await g.wait(60); finish(); } await ready; off(); g.ticks.delete(peek); L.peek = 0; box.remove(); g.ui.hush();
-  const keep = now.s.filter((s) => s.length > 1).map((s) => thin(s)); if (r.night === 7) r.mouth7 = keep; else r.mouth3 = keep; g.data.mouths = [...g.data.mouths.slice(1 - MOUTHS), keep]; g.unlock('artist'); L.drawn = keep; L.still = false; L.breathe = 1; L.blush = 0; L.gaze = null; w.look(0, 0, 1); g.snd.hum('happy'); g.store(); await g.wait(700);
+  const off = g.listen({ down: (p) => { down = true; L.peek = 0; last = p; add(p); return true; }, move: (p) => { point(p); if (!down) return true; const n = Math.max(1, Math.ceil(Math.hypot(p.x - last.x, p.y - last.y) / 12)); for (let i = 1; i <= n; i++) add({ x: last.x + ((p.x - last.x) * i) / n, y: last.y + ((p.y - last.y) * i) / n }); last = p; return true; }, up: () => { lift(); down = false; return true; } });
+  if (g.robot) { pick(1); go(2 + Math.floor(Math.random() * 4)); show(); await g.wait(60); finish(); } await ready; off(); nav.end(); cut.disconnect(); point(null); pen.remove(); g.ticks.delete(peek); L.peek = 0; box.remove(); g.ui.hush(); if (at < own) g.tally('drew');
+  const keep = now.s.filter((s) => s.length > 1).map((s) => thin(s)); if (r.night === 7) r.mouth7 = keep; else r.mouth3 = keep; g.data.mouths = [...g.data.mouths.slice(1 - MOUTHS), keep]; L.drawn = keep; L.still = false; L.breathe = 1; L.blush = 0; L.gaze = null; w.look(0, 0, 1); g.snd.hum('happy'); g.store(); await g.wait(400); if (!g.robot) await souvenir(g, keep); await g.wait(300);
 }
+/** Somebody takes a picture of it, and it goes where it can be found again: into the album. */
+async function souvenir(g: Game, m: Drawn): Promise<void> {
+  const { poster } = await import('./album.ts'), dir = g.dir, pic = await poster(g, m, g.data.mouths.length); if (g.dir !== dir) return; const e = h('div.tm-souvenir', null, pic), lay = g.ui.layer; let on = false; const off = g.listen({ down: () => (on = true), key: (k) => k === 'ok' && (on = true) });
+  g.snd.sfx('t_photo'); lay.append(h('div.tm-snap', { onanimationend: (x: Event) => (x.target as HTMLElement).remove() }), e); e.animate([{ transform: 'translate(300px, -820px) rotate(24deg)' }, {}], { duration: 420, easing: 'cubic-bezier(.2,1.25,.4,1)' }); for (let t = 0; t < 26 && !on; t++) await g.wait(100); off(); // 2.6 seconds to look at it, or until you have seen enough
+  // The album is behind the button in the corner.
+  g.snd.sfx('card_take'); const tag = h('div.nook.l', null, h('span', null, g.tr(M.inAlbum))); await g.dir.tween(520, (k) => { e.style.transform = `translate(${-k * 1464}px, ${-k * 398}px) rotate(${4 - k * 24}deg) scale(${1 - 0.9 * k})`; }, (k) => k * k * (3 - 2 * k)); e.remove(); lay.append(tag); note(tag, { seed: 6, drop: 5, line: 4, bow: 0.6 }); tag.classList.add('on', 'now'); g.snd.sfx('page', { vol: 0.6 }); g.ui.root.querySelector('.corner.menu')?.animate([{ transform: 'scale(1.35) rotate(-10deg)' }, {}], { duration: 300, easing: 'cubic-bezier(.2,1.7,.4,1)' }); void g.wait(2600).then(() => tag.remove());
+}
+
 /** Fewer points for the save file. */
 function thin(s: [number, number, number][]): [number, number, number][] { return s.filter((_, i) => i === 0 || i === s.length - 1 || i % 2 === 0).map(([x, y, q]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10, Math.round(q * 10) / 10]); }
 
