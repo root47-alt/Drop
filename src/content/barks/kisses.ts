@@ -30,7 +30,17 @@ export const kiss: Barks = {
       pose: BEAMING,
     },
     { say: t('One kiss each. No PUSHING.~', 'Un beso a cada una. Sin EMPUJAR.~'), pose: STRICT },
-    { say: t("That one looked cold. Now it's MINE.~", 'Esa tenía frío. Ahora es MÍA.~'), pose: BEAMING },
+    {
+      say: t(
+        "Mommy LOVES this one.~ Don't tell the OTHERS.",
+        'A esta Mami la QUIERE.~ No les digas a las OTRAS.',
+      ),
+      pose: SMUG,
+    },
+    {
+      say: t("That one looked cold. Now it's MOMMY'S.~", 'Esa tenía frío. Ahora es de MAMI.~'),
+      pose: BEAMING,
+    },
     {
       say: t(
         "A goodnight kiss.~ She isn't SLEEPY either.",

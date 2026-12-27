@@ -119,7 +119,7 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     pose: CONTENT,
   },
   spark: {
-    say: t('It grows when you lose. I LIKE it.', 'Crece cuando pierdes. Me cae BIEN.'),
+    say: t('It grows when you lose. Mommy LIKES it.', 'Crece cuando pierdes. A Mami le cae BIEN.'),
     pose: SMUG,
   },
   battery: {
@@ -139,7 +139,7 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     pose: AMAZED,
   },
   gold: {
-    say: t("Is it real gold? I'll just BITE it.", '¿Es oro de verdad? A ver, lo MUERDO.'),
+    say: t('Is it real gold? Let Mommy BITE it.', '¿Es oro de verdad? Deja que Mami lo MUERDA.'),
     pose: SMUG,
   },
   piggy: {
@@ -147,7 +147,10 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     pose: BEAMING,
   },
   fairy: {
-    say: t("It's COPYING the other one. I'm telling.", 'Está COPIANDO a la de al lado. La acuso.'),
+    say: t(
+      "It's copying the other one! I'm telling MOMMY. ...Oh.",
+      '¡Está copiando a la otra! Se lo voy a decir a MAMI. ...Ah.',
+    ),
     pose: STRICT,
   },
   twin: {
@@ -171,7 +174,7 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     pose: STRICT,
   },
   spot: {
-    say: t('Finally! Somebody lit my good SIDE.~', '¡Por fin! Alguien me iluminó el lado BUENO.~'),
+    say: t("Finally! Somebody lit Mommy's good SIDE.~", '¡Por fin! Alguien iluminó el lado BUENO de Mami.~'),
     pose: BEAMING,
   },
   dice: { say: t("It's just guessing. Like YOU.~", 'Nada más adivina. Como TÚ.~'), pose: SMUG },
@@ -221,20 +224,26 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     say: t("There's a rabbit in there. Has it EATEN?", 'Ahí adentro hay un conejo. ¿Ya COMIÓ?'),
     pose: STARTLED,
   },
-  cone: { say: t('Is your ceiling under CONSTRUCTION?', '¿Tu techo está en CONSTRUCCIÓN?'), pose: BLANK },
-  genie: { say: t('You made a wish? Was it ME?~', '¿Pediste un deseo? ¿Era YO?~'), pose: SMUG },
+  cone: {
+    say: t('A cone? Are they repairing your CEILING?', '¿Un cono? ¿Te están arreglando el TECHO?'),
+    pose: BLANK,
+  },
+  genie: { say: t('You made a wish? Was it MOMMY?~', '¿Pediste un deseo? ¿Era MAMI?~'), pose: SMUG },
   chandelier: {
     say: t('A chandelier? On the SIXTH floor?', '¿Un candelabro? ¿En un SEXTO piso?'),
     pose: AMAZED,
   },
   transformer: {
-    say: t("It says don't touch. I touched it TWICE.", 'Dice que no se toca. Lo toqué DOS veces.'),
+    say: t("It says don't touch. Mommy touched it TWICE.", 'Dice que no se toca. Mami lo tocó DOS veces.'),
     pose: SMUG,
   },
   ufo: {
     say: t('It came all the way from space to give me THIS?', '¿Vino desde el espacio a darme ESTO?'),
     pose: HURT,
   },
-  mirror: { say: t("Who's SHE? ...Oh. Hello, me.~", '¿Y ESA quién es? ...Ah. Hola, yo.~'), pose: STARTLED },
+  mirror: {
+    say: t("Who's SHE? ...Oh. Hello, Mommy.~", '¿Y ESA quién es? ...Ah. Hola, Mami.~'),
+    pose: STARTLED,
+  },
   keyhole: { say: t('No peeking! ...Fine. A LITTLE.', '¡No se espía! ...Bueno. Un POQUITO.'), pose: SMUG },
 };

@@ -53,6 +53,7 @@ const NO_STATS: Omit<Stats, 'caught'> = {
   lostRounds: 0,
   biggestLoss: 0,
   mostDust: 0,
+  paid: 0,
   mostOverload: 0,
   firstRoundNights: 0,
   lastRoundNights: 0,

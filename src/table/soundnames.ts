@@ -14,11 +14,11 @@ export const HER_PARTS: Record<Exclude<Part, 'mouth'>, string> = {
  * All of it is loaded when the table is set (24 MB of memory).
  */
 export const AT_ONCE: readonly string[] = [
-  ...['pull', 'turn', 'land', 'pair', 'whip', 'ha', 'deal', 'shuffle', 'card_hover'],
+  ...['pull', 'turn', 'land', 'pair', 'whip', 'ha', 'got_away', 'deal', 'shuffle', 'card_hover'],
   ...['tag', 'tag_lie', ...Object.values(HER_PARTS), 'page'],
   ...['lamp', 'lamp_spark', 'lamp_times', 'bulb_kiss', 'bulb_off'],
-  ...['blackout_take', 'run_down', 'saved', 'puff', 'drip'],
-  ...['clack', 'jackpot', 'into_head', 'no_better', 'enough', 'over', 'face_down', 'dust'],
+  ...['blackout_take', 'bubbles', 'say', 'run_down', 'saved', 'puff', 'drip'],
+  ...['clack', 'jackpot', 'into_head', 'no_better', 'enough', 'over', 'sway', 'face_down', 'dust', 'flake'],
 ];
 
 export const TRICKS: Record<TrickId, string> = {

@@ -11,9 +11,9 @@ export async function lightsOut(table: CardTable): Promise<void> {
   mood.sober();
   hud.say(null);
   await g.wait(500);
-  for (const socket of strand.litSockets) {
+  for (const [nth, socket] of strand.litSockets.entries()) {
     strand.putOut(socket);
-    sounds.lampOut();
+    sounds.lampDies(nth);
     await g.wait(BETWEEN_LAMPS_MS);
   }
   sounds.lightsOut();

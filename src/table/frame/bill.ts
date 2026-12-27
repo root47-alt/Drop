@@ -8,6 +8,7 @@ import { PARTS, type Part, type Run } from '../../rules/model.ts';
 import { NIGHTS } from '../../rules/night.ts';
 import { bestLiar } from '../../rules/profile.ts';
 import { stringKind } from '../../rules/strings.ts';
+import { snug } from '../../ui/loud.ts';
 import { lettering, note } from '../../ui/parts.ts';
 import { INK, line, ring, spot, svg } from '../../ui/scrawl.ts';
 import { amount } from '../numbers.ts';
@@ -26,10 +27,13 @@ const LOST_RED = '#d9155a';
 const WON_VIOLET = '#6a3fc4';
 /** How long the big number runs up. */
 const COUNTING = 700;
+/** Below the last sentence there has to be room for the stamp. */
+const ONE_LINE = 40;
 
 export class Bill {
   readonly el = h('div.fr-bill');
   private readonly watts = h('b');
+  private readonly foot = h('p.fr-foot');
   private readonly lines: HTMLElement[];
 
   constructor(
@@ -38,7 +42,10 @@ export class Bill {
     private readonly facts: BillFacts,
   ) {
     this.lines = [this.head(), this.nights(), this.brightest(), this.lies(), this.liar()];
-    if (facts.foot) this.lines.push(h('p.fr-foot', null, facts.foot));
+    if (facts.foot) {
+      this.foot.textContent = facts.foot;
+      this.lines.push(this.foot);
+    }
     this.el.append(...this.lines);
     requestAnimationFrame(() => note(this.el, { seed: 14, torn: 'b', drop: 12, line: 5 }));
   }
@@ -46,6 +53,7 @@ export class Bill {
   /** It is printed line by line, the big number runs up, and the stamp comes down. */
   async print(): Promise<void> {
     const { g, sounds } = this;
+    if (this.facts.foot) snug(this.foot, ONE_LINE);
     this.el.classList.add('there');
     sounds.paper();
     await g.wait(260);

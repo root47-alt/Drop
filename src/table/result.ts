@@ -52,6 +52,8 @@ class ResultPage {
   private readonly stopListening: () => void;
   /** The bill is printed and everything new hangs on the wall. */
   private isComplete = false;
+  /** A button has been pressed, and the page is about to leave. */
+  hasChosen = false;
   private choose!: (next: AfterRun) => void;
 
   constructor(
@@ -60,7 +62,10 @@ class ResultPage {
   ) {
     const { g } = table;
     this.answer = new Promise((resolve) => {
-      this.choose = resolve;
+      this.choose = (next) => {
+        this.hasChosen = true;
+        resolve(next);
+      };
     });
     this.root = h(`div.rs.${facts.run.phase}`);
     this.before = { strand: g.world.strand, backdrop: g.world.backdrop };
@@ -97,24 +102,20 @@ class ResultPage {
     return this.facts.run.phase === 'won';
   }
 
-  /** Whoever is in a hurry clicks: once for the bill, once for the news, once for her. */
+  /** One part after the other. A click hurries the one that is running. Whoever has chosen sees no more of them. */
   async show(): Promise<void> {
-    const { table, bill, news } = this;
-    const { dir, ui } = table.g;
-    dir.hold();
-    if (this.isWon) await sheSleeps(this);
-    else await lightsOut(this);
-    await bill.print();
-    dir.hold();
-    await table.g.wait(500);
-    if (!news.isEmpty) {
-      if (!this.isWon) ui.hush();
-      await news.reveal();
+    const parts = [
+      () => (this.isWon ? sheSleeps(this) : lightsOut(this)),
+      () => this.bill.print(),
+      () => this.hangUpTheNews(),
+      () => this.showWhatElse(),
+      ...(this.isWon ? [() => sheStirs(this, this.facts.news.isFirstWin)] : []),
+    ];
+    for (const part of parts) {
+      this.table.g.dir.hold();
+      await part();
+      if (this.hasChosen) return;
     }
-    this.showWhatElse();
-    this.isComplete = true;
-    dir.hold();
-    if (this.isWon) await sheStirs(this, this.facts.news.isFirstWin);
   }
 
   /** The papers leave, and she is awake again. */
@@ -148,8 +149,18 @@ class ResultPage {
     g.world.backdrop = null;
   }
 
+  /** What you have found comes down from the ceiling, one thing after the other. */
+  private async hangUpTheNews(): Promise<void> {
+    const { g } = this.table;
+    await g.wait(500);
+    if (this.news.isEmpty) return;
+    if (!this.isWon) g.ui.hush();
+    await this.news.reveal();
+  }
+
   /** A reason for the next run: what is waiting already, or what was nearly done. */
   private showWhatElse(): void {
+    this.isComplete = true;
     const { news, sounds } = this;
     const { g } = this.table;
     const { firsts, nearly, waiting } = this.facts.news;

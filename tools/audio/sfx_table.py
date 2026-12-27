@@ -225,8 +225,65 @@ def ha_(r, high, sec):
     return norm(shelf(hp(y, 180), 5200, -5) * np.clip((sec + .11 - t) / .03, 0, 1))
 
 
-@fx('ha', 6, peak=-9, loud=-20, firm=0)
+# The steps of the scale D E G A C, above A3: always in tune with the lamps.
+HA_STEPS = (5, 7, 10, 12, 15, 17, 19, 22)
+# Who catches even more lies in a row does not say "ha" any more, he laughs.
+LAUGHS = ((17, 22), (15, 17, 22))
+
+
+@fx('ha', len(HA_STEPS) + len(LAUGHS), peak=-9, loud=-20, firm=0)
 def ha(v, r):
-    """ "Ha!" Got you. The scale goes up: one step for every lie that is caught with the same card."""
-    step = (5, 7, 10, 12, 15, 17)[v - 1]                                                          # D E G A C D, always in tune with the lamps
-    return room(ha_(r, step, .17 - .008 * v), -19, 'bedroom')
+    """ "Ha!" Got you. Every further lie in a row is a step higher, then it is "ha-HA!", and in the end "ha-ha-HA!"."""
+    if v <= len(HA_STEPS):
+        return room(ha_(r, HA_STEPS[v - 1], .17 - .008 * v), -19, 'bedroom')
+    m = Mix(.6)
+    steps = LAUGHS[v - 1 - len(HA_STEPS)]
+    for i, step in enumerate(steps):
+        isLast = i == len(steps) - 1
+        m.add(ha_(r, step, .115 if isLast else .085), .115 * i, 0 if isLast else -4)
+    return room(m.out, -19, 'bedroom')
+
+
+@fx('got_away', 6, peak=-13, loud=-27, firm=0)
+def got_away(v, r):
+    """tok-tok-tk-pff. She got away with a lie. The row tumbles down again, as many steps as it had climbed, and a thumb wipes it off the slate."""
+    m = Mix(.8)
+    t, wait = 0, .066
+    for i, step in enumerate(reversed(HA_STEPS[:v])):
+        f = 220 * 2 ** (step / 12)
+        m.add(norm(modes(N(.10), np.array([1, 3.93, 9.4]) * f, [.075, .022, .009], [1, .38, .12])), t, -1 - .5 * i)      # a wooden bar
+        m.add(snap(r, .2, .62, low=-6, sec=.03), t, -11)
+        t, wait = t + wait, wait * .87
+    n = N(.11)
+    m.add(norm(friction(n, r, curve([(0, .15), (.03, .8), (.11, .05)], n, .006), soft=.75, grain=.6)), t - .02, -8)
+    return room(m.out, -21, 'bedroom')
+
+
+# ---------------------------------------------------------------- you hold the Blackout, and you may say one word
+@fx('bubbles', 2, peak=-16, loud=-29, firm=0)
+def bubbles(v, r):
+    """bwp-bwip. Two speech bubbles blow up, one after the other. One of them is the right one."""
+    m = Mix(.35, 2)
+    for i, (t, f) in enumerate(((0, 262), (.08, 349))):                                         # a fourth, open like a question
+        k = N(.11)
+        blown_up = 1 + .5 * np.clip(T(k) / .05, 0, 1)
+        m.add(norm(modes(k, np.array([1, 2.02, 3.1]) * f * (1, 1.12)[v - 1], [.075, .035, .02], [1, .3, .1], glide=blown_up)), t, -2, (-.4, .4)[i])
+        n = N(.06)
+        m.add(norm(air(n, r, curve([(0, 500), (.06, 1500)], n), pulse(n, .03, .03, .03), .9, .4)), t, -13, (-.4, .4)[i])
+    return near(m.out, -21)
+
+
+@fx('say', 2, peak=-7, loud=-21, firm=.8)
+def say(v, r):
+    """ "Mine!" TUP: a flat hand on the card. "Yours!" fwip-tk: one finger sends it across the table."""
+    m = Mix(.35, 2)
+    if v == 1:
+        m.add(wood(r, .22, .92, .26), 0, -1)
+        m.add(snap(r, .55, 1.15, low=4, sec=.08), .001, -4)
+        m.add(finger(r), 0, -5)
+        return near(m.out, -21)
+    n = N(.085)
+    m.add(norm(friction(n, r, curve([(0, .35), (.06, 1.2), (.085, .1)], n, .004), soft=.35, grain=.4)), 0, -7, -.2)
+    m.add(snap(r, .5, .82, low=1, sec=.06), .078, -2, .15)
+    m.add(wood(r, .4, 1.4, .14), .079, -6, .15)
+    return near(m.out, -21)

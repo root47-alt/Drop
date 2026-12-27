@@ -58,10 +58,15 @@ export const rerollPrice = (run: Run): number => 1 + run.shop!.rerolls - (isLit(
 /** Watt gives half of what he took, but never nothing. */
 export const sellingPrice = (id: LampId): number => Math.max(1, Math.floor(lampKind(id).price / 2));
 
+function pay(run: Run, dust: number): void {
+  run.dust -= dust;
+  run.stats.paid += dust;
+}
+
 export function buyLamp({ run }: Session, offer: number, socket: number): void {
   const shop = run.shop!;
   const id = shop.lamps[offer]!;
-  run.dust -= lampKind(id).price;
+  pay(run, lampKind(id).price);
   run.sockets[socket] = newLamp(id);
   shop.lamps[offer] = null;
   if (!run.sockets.includes(null)) run.stats.fullString = true;
@@ -71,20 +76,20 @@ export const newLamp = (id: LampId) => ({ id, dark: false, grown: lampKind(id).b
 
 export function buyTrick({ run }: Session): void {
   const trick = run.shop!.trick!;
-  run.dust -= trickKind(trick).price;
+  pay(run, trickKind(trick).price);
   run.tricks.push(trick);
   run.shop!.trick = null;
 }
 
 export function buySticker({ run }: Session, picture: number): void {
   const sticker = run.shop!.sticker!;
-  run.dust -= stickerKind(sticker).price;
+  pay(run, stickerKind(sticker).price);
   run.pictures[picture].sticker = sticker;
   run.shop!.sticker = null;
 }
 
 export function buyFuse({ run }: Session): void {
-  run.dust -= FUSE_PRICE;
+  pay(run, FUSE_PRICE);
   run.fuses++;
 }
 
@@ -98,7 +103,7 @@ export function swapLamps({ run }: Session, from: number, to: number): void {
 }
 
 export function reroll({ run }: Session): void {
-  run.dust -= rerollPrice(run);
+  pay(run, rerollPrice(run));
   const { rerolls } = run.shop!;
   layOutGoods(run);
   run.shop!.rerolls = rerolls + 1;

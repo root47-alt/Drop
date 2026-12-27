@@ -202,6 +202,7 @@ export class Counter {
   }
 
   openAlbum(run = this.run): Album {
+    this.table.sounds.album(true);
     this.album = new Album(this.g, run.pictures, run.shop!.sticker!);
     this.el.append(this.album.el);
     return this.album;
@@ -209,6 +210,7 @@ export class Counter {
 
   /** You keep your dust. */
   closeAlbum(): void {
+    this.table.sounds.album(false);
     this.album?.close();
     this.album = null;
   }
