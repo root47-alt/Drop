@@ -136,7 +136,7 @@ export const HOUSE_RULES = {
   },
   coldStart: {
     name: t('COLD START', 'ARRANQUE EN FRÍO'),
-    sign: t('The room is cold. You can see her breath.', 'Hace frío. Se le ve el aliento.'),
+    sign: t('It is snowing outside. The room is cold.', 'Afuera nieva. El cuarto está frío.'),
     text: t('The first card is not free tonight.', 'Esta noche la primera carta no es gratis.'),
     advice: t('Start with a quiet card.', 'Empieza con una carta callada.'),
     from: 2,

@@ -218,10 +218,10 @@ describe('a round', () => {
     expect(run.table.meter.volts).toBe(5);
   });
 
-  it('she asks every time, but two parts give themselves away, then one, then nobody', () => {
+  it('she asks every time, but after the first talk only one part gives itself away', () => {
     const run = tableWith([]);
     layCards(run, 'cat', 'spool', 'blackout');
-    for (const pointing of [2, 1, 0, 0]) {
+    for (const pointing of [2, 1, 1, 1]) {
       const events = take(run, 'blackout');
       expect(events.at(-1)).toMatchObject({ type: 'words', nth: run.table.talks + 1 });
       expect(run.table.wordClaims).toHaveLength(pointing);

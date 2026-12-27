@@ -4,7 +4,7 @@
  */
 import { blackoutsIn, canTalk } from '../../src/rules/claims.ts';
 import { LAMPS, PLAIN_LAMPS, lampKind, type LampId } from '../../src/rules/lamps.ts';
-import type { Choice, Lamp, Round, Run } from '../../src/rules/model.ts';
+import type { Choice, Lamp, Part, Round, Run } from '../../src/rules/model.ts';
 import { houseRule, payFor, type HouseRuleId } from '../../src/rules/houserules.ts';
 import { NIGHTS, overloadDust } from '../../src/rules/night.ts';
 import { chanceOfMine, risks } from '../../src/rules/odds.ts';
@@ -243,7 +243,7 @@ function lookAhead(run: Run, robot: Robot): Outlook {
   const average = (watts: readonly number[], head: number, left: number): number =>
     watts.reduce((sum, value) => sum + worth(together(run, head, value), left), 0) / watts.length;
   const worth = (head: number, left: number): number => {
-    if (head >= run.limit) return 1 + 0.05 * left + 0.05 * overloadDust(head / run.limit);
+    if (head >= run.limit) return 1 + 0.03 * (left + overloadDust(head / run.limit));
     if (left <= 0) return 0.1 * Math.sqrt(head / run.limit);
     const place = `${Math.floor((24 * head) / run.limit)}/${left}`;
     const before = known.get(place);
@@ -308,9 +308,33 @@ export function think(run: Run, robot: Robot): Choice {
 function speak(run: Run, robot: Robot): Choice {
   if (robot.reads === 'blind' && canTalk(run))
     return { do: 'say', word: pickOne(robot.random, ['mine', 'yours']) };
-  const worthALetter = run.tricks.includes('letter') && wattsOf(run.table.meter) > 0.2 * run.limit;
-  return worthALetter ? { do: 'trick', trick: 'letter' } : bestWord(run);
+  const isWorthIt = wattsOf(run.table.meter) > 0.2 * run.limit;
+  if (isWorthIt && run.tricks.includes('letter')) return { do: 'trick', trick: 'letter' };
+  return (isWorthIt && helpWithTheWord(run, robot)) || bestWord(run);
 }
+
+/** Somebody who does not know the right word pays for one more hint, and gives a lamp away if the whole week is at stake. */
+function helpWithTheWord(run: Run, robot: Robot): Choice | null {
+  const chance = chanceOfMine(run);
+  if (!canTalk(run) || Math.max(chance, 1 - chance) > 0.8) return null;
+  const possible = choices(run);
+  const gift = possible.find((choice) => choice.do === 'give');
+  if (gift && isLastChance(run)) return gift;
+  const bribes = possible.filter((choice) => choice.do === 'bribe');
+  if (!bribes.length) return null;
+  if (robot.reads === 'glance') return roll(robot.random) < 0.5 ? pickOne(robot.random, bribes) : null;
+  const best = bribes.sort((a, b) => tells(run, b.part) - tells(run, a.part))[0];
+  return tells(run, best.part) > 0.1 ? best : null;
+}
+
+/** How much one learns when this part points: nothing if it lies as often as not, everything if it always or never lies. */
+function tells({ table }: Run, part: Part): number {
+  const { lies, truths } = table.slips[part];
+  return Math.abs(truths / (lies + truths) - 0.5);
+}
+
+const isLastChance = (run: Run): boolean =>
+  run.round === run.rounds - 1 && (run.fuses === 0 || run.night === NIGHTS - 1);
 
 function guess(run: Run, robot: Robot): Choice {
   const { table } = run;
@@ -429,9 +453,8 @@ function helpFor(run: Run, card: number, risk: number, needed: number, stop: num
   const help =
     trick('magnifier') ?? trick('photo') ?? look ?? trick('gloves') ?? trick('sugar') ?? trick('plugs');
   if (help) return help;
-  const isLastChance = run.round === run.rounds - 1 && (run.fuses === 0 || run.night === NIGHTS - 1);
   const gift = possible.find((choice) => choice.do === 'give');
-  return isLastChance && risk > 0.25 && watts * 2 > needed && stop < 1 && gift ? gift : null;
+  return isLastChance(run) && risk > 0.25 && watts * 2 > needed && stop < 1 && gift ? gift : null;
 }
 
 function kissTheBest(run: Run, possible: readonly Choice[]): Choice | null {

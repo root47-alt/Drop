@@ -101,7 +101,7 @@ export interface Round {
   free: boolean;
   /** Blackouts she took back. */
   returned: number;
-  /** How often you have held a Blackout and talked to her. Every time one part fewer gives itself away. */
+  /** How often you have held a Blackout and talked to her in this round. After the first time only one part gives itself away. */
   talks: number;
   wordClaims: WordClaim[];
   rightWord: Word;
