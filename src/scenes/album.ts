@@ -122,7 +122,7 @@ function bigEnding(p: Page, e: Ending): void {
 /** Shows an ending again, with a cross in the corner to leave early. The week on the table is put aside first: an ending clears the table, and the title puts it back (see `title`). */
 function replay(g: Game, id: EndingId): void {
   seen = id; save('aside', { run: g.data.run }); const leave = h('button.tm-leave', { html: svg(116, 108, spot(60, 57, 48, PINK, 3) + spot(56, 52, 45, INK, 4) + `<g transform="translate(30 26) scale(.52)">${doodle('cross', CREAM, 13, 2)}</g>`), onclick: () => go() }), veil = h('div.tm-noMenu', null, leave), go = (): void => { veil.remove(); g.snd.sfx('page'); last = 'endings'; g.flow((y) => title(y, 'endings')); }; g.ui.root.append(veil);
-  g.flow(async (x) => { x.gfx.post.fade = 0; const end = corner(x, leave, { word: M.toAlbum, go, esc: true }); try { await rerun(x, id, () => { end(); veil.remove(); }); } finally { end(); veil.remove(); } last = 'endings'; x.flow((y) => title(y, 'endings')); });
+  g.flow(async (x) => { x.gfx.post.fade = 0; const end = corner(x, leave, { word: M.toAlbum, go, esc: 'only' }); try { await rerun(x, id, () => { end(); veil.remove(); }); } finally { end(); veil.remove(); } last = 'endings'; x.flow((y) => title(y, 'endings')); });
 }
 
 // ---------------------------------------------------------------- truths
