@@ -22,13 +22,16 @@ import './deedlist.css';
 const MOST_ON_A_SIDE = 17;
 const SIDES = Math.ceil(DEED_IDS.length / MOST_ON_A_SIDE);
 const DEEDS_ON_A_SIDE = Math.ceil(DEED_IDS.length / SIDES);
-const LIST = { width: 910, line: 43 };
+/** The sheet is always as high as the wall. The fewer lines there are, the more room each of them has. */
+const LIST = { width: 910, line: Math.floor(774 / (DEEDS_ON_A_SIDE + 1)) };
 const REWARD_SIZE = 1.2;
 
 export class DeedList implements Board {
   readonly el = h('div.co-deeds');
   readonly first: HTMLElement;
   private readonly rows: HTMLElement[];
+  /** Which side of how many. */
+  private readonly place = h('b');
   private side = 0;
 
   constructor(
@@ -48,6 +51,7 @@ export class DeedList implements Board {
 
   private showSide(side: number): void {
     this.side = side;
+    this.place.textContent = `${side + 1}/${SIDES}`;
     for (const [nth, row] of this.rows.entries()) row.classList.toggle('off', sideOf(nth) !== side);
     requestAnimationFrame(() => {
       for (const row of this.rows) {
@@ -64,7 +68,8 @@ export class DeedList implements Board {
       this.showSide((this.side + 1) % SIDES);
       this.el.animate([{ scale: '0 1' }, { scale: '1 1' }], { duration: 160, easing: 'ease-out' });
     };
-    return h('button.co-deed.co-turn', { onclick: turnOver }, h('span', null, g.tr(COLLECTION.turnOver)));
+    const words = h('span', null, g.tr(COLLECTION.turnOver));
+    return h('button.co-deed.co-turn', { onclick: turnOver }, words, this.place);
   }
 
   private isDone(id: DeedId): boolean {
