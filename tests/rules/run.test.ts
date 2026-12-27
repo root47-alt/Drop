@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEEDS, deedsOf } from '../../src/rules/deeds.ts';
-import { HOUSE_RULE_IDS, houseRule } from '../../src/rules/houserules.ts';
+import { HOUSE_RULE_IDS, houseRule, payFor } from '../../src/rules/houserules.ts';
 import { lampKind } from '../../src/rules/lamps.ts';
 import type { Choice, Event, Run } from '../../src/rules/model.ts';
 import { finishRound, LIMITS, NIGHTS, startNight } from '../../src/rules/night.ts';
@@ -74,9 +74,12 @@ describe('a night', () => {
   it('far too much light makes dust fall off her wings', () => {
     for (const [watts, extra] of [
       [100, 0],
+      [199, 0],
       [200, 2],
+      [300, 3],
       [500, 4],
-      [1000, 6],
+      [1000, 5],
+      [100_000, 13],
     ]) {
       const run = tableWith([]);
       run.limit = 100;
@@ -162,6 +165,49 @@ describe('house rules', () => {
   });
 });
 
+describe('notes with house rules', () => {
+  const inTheShopAfterNight = (night: number, tariff = 1): Run => {
+    const run = tableWith(['moon', 'ghost']);
+    Object.assign(run, { night, tariff, limit: 1, fuses: 1 });
+    shine(run, 1);
+    return run;
+  };
+
+  it('there are none for the second night, and two to choose from after that', () => {
+    expect(inTheShopAfterNight(0).shop!.notes).toEqual([[]]);
+    expect(inTheShopAfterNight(0, 2).shop!.notes).toHaveLength(2);
+    for (let night = 1; night < NIGHTS - 1; night++) {
+      const { notes } = inTheShopAfterNight(night).shop!;
+      expect(notes.map((rules) => rules.length)).toEqual([1, 1]);
+      expect(notes[0]).not.toEqual(notes[1]);
+      expect(payFor(notes[0])).toBeLessThanOrEqual(payFor(notes[1]));
+    }
+  });
+
+  it('the note you choose holds, and a nasty one pays when the night begins', () => {
+    const run = inTheShopAfterNight(3);
+    run.shop!.notes = [['openBook'], ['cleanBacks']];
+    run.dust = 0;
+    play(run, { do: 'choose note', note: 1 });
+    play(run, { do: 'next night' });
+    expect(run.tonight).toEqual(['cleanBacks']);
+    expect(run.dust).toBe(payFor(['cleanBacks']));
+    expect(run.dust).toBeGreaterThan(0);
+  });
+
+  it('when the same night comes again, there is nothing to choose and nothing to earn', () => {
+    const run = tableWith(['moon']);
+    run.tonight = ['cleanBacks'];
+    for (let round = 0; round < 4; round++) shine(run, 1);
+    expect(run.shop!.notes).toEqual([['cleanBacks']]);
+    expect(only(run, 'choose note')).toEqual([]);
+    const { dust } = run;
+    play(run, { do: 'next night' });
+    expect(run.tonight).toEqual(['cleanBacks']);
+    expect(run.dust).toBe(dust);
+  });
+});
+
 describe("Watt's lamp shop", () => {
   const inTheShop = (dust: number): Run => {
     const run = tableWith(['moon', 'ghost']);
@@ -184,7 +230,8 @@ describe("Watt's lamp shop", () => {
 
   it('offers nothing one cannot pay', () => {
     const run = inTheShop(0);
-    expect(choices(run).every(({ do: action }) => action === 'sell' || action === 'next night')).toBe(true);
+    const free: Choice['do'][] = ['sell', 'choose note', 'next night'];
+    expect(choices(run).every((choice) => free.includes(choice.do))).toBe(true);
   });
 
   it('buys lamps for half the price', () => {

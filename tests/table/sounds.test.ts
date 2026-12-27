@@ -1,46 +1,15 @@
 /** Whoever renames or removes a sound must hear about it here, not in the game: a missing sound is only silence there. */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
-import type { Manifest, SfxOpt, Sound } from '../../src/engine/audio.ts';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PARTS } from '../../src/rules/model.ts';
 import { TRICK_IDS } from '../../src/rules/tricks.ts';
 import { TAKES } from '../../src/table/ladder.ts';
 import { pieceFor } from '../../src/table/pieces.ts';
-import { TableSounds } from '../../src/table/sounds.ts';
+import type { TableSounds } from '../../src/table/sounds.ts';
 import { LAYERS } from '../../src/table/tipsy.ts';
+import { calmly, listen, manifest, only } from './listening.ts';
 
-const manifest = JSON.parse(
-  readFileSync(join(import.meta.dirname, '../../public/audio/manifest.json'), 'utf8'),
-) as Manifest;
-
-/** A mixer that only writes down what it was asked for. */
-function listen(run = { night: 0, again: false }) {
-  const effects: [string, SfxOpt][] = [];
-  const hums: string[] = [];
-  const places: (string | null)[] = [];
-  const music: (string | null)[] = [];
-  const doors: (number | undefined)[] = [];
-  const spins: number[] = [];
-  const prepared: string[] = [];
-  const ignored = () => {};
-  const mixer = {
-    sfx: (name: string, options: SfxOpt = {}) => void effects.push([name, options]),
-    hum: (mood: string) => void hums.push(mood),
-    music(name: string | null, _layers?: object, _fade?: number, door?: number) {
-      music.push(name);
-      if (name) doors.push(door);
-    },
-    ambience: (name: string | null) => void places.push(name),
-    spin: (speed: number) => void spins.push(speed),
-    loosen: ignored,
-    prepare: (name: string) => void prepared.push(name),
-    duck: ignored,
-    muffle: ignored,
-  };
-  const sounds = new TableSounds(mixer as unknown as Sound, run);
-  return { sounds, effects, hums, places, music, doors, spins, prepared };
-}
+beforeEach(() => void vi.useFakeTimers());
+afterEach(() => void vi.useRealTimers());
 
 /** Everything that can happen at the table, once. */
 function playEverything(sounds: TableSounds): void {
@@ -54,7 +23,8 @@ function playEverything(sounds: TableSounds): void {
   sounds.turnCard();
   sounds.pair();
   for (let nth = 0; nth < 25; nth++) sounds.lamp(nth % 8);
-  for (let nth = 0; nth < 9; nth++) sounds.caught();
+  sounds.sureLie();
+  for (let inARow = 1; inARow <= 9; inARow++) sounds.caught(inARow);
   sounds.freshSlips();
   sounds.bow();
   sounds.stickerWorks();
@@ -65,6 +35,7 @@ function playEverything(sounds: TableSounds): void {
   sounds.sheTakesLamps();
   sounds.gift();
   sounds.blackout();
+  sounds.laugh();
   sounds.freeBlackout();
   sounds.umbrella();
   sounds.word(true);
@@ -74,6 +45,8 @@ function playEverything(sounds: TableSounds): void {
   sounds.switchDown();
   sounds.jackpot();
   for (const after of [0.1, 0.4, 0.7, 0.9, 2, 5, 50]) sounds.intoHerHead(0, after);
+  for (let nth = 0; nth < 12; nth++) sounds.passMark(nth);
+  sounds.stillSober();
   sounds.flop();
   sounds.dust();
   for (const trick of TRICK_IDS) sounds.trick(trick);
@@ -103,8 +76,8 @@ function goShopping(sounds: TableSounds): void {
 describe('the sounds of the table', () => {
   it('are all in the folder, with every variation that is asked for by number', () => {
     const { sounds, effects, hums, places } = listen();
-    playEverything(sounds);
-    goShopping(sounds);
+    playEverything(calmly(sounds));
+    goShopping(calmly(sounds));
     for (const [name, { take = 0 }] of effects)
       expect(manifest.sfx[name]?.[take], `${name} ${take}`).toBeTruthy();
     for (const mood of hums) expect(manifest.hum[mood], mood).toBeTruthy();
@@ -113,9 +86,8 @@ describe('the sounds of the table', () => {
 
   it('use every recording of the lamp and of the ha', () => {
     const { sounds, effects } = listen();
-    playEverything(sounds);
-    const takesOf = (wanted: string) =>
-      new Set(effects.filter(([name]) => name === wanted).map(([, { take }]) => take)).size;
+    playEverything(calmly(sounds));
+    const takesOf = (wanted: string) => new Set(only(wanted, effects).map(({ take }) => take)).size;
     expect(takesOf('lamp')).toBe(TAKES);
     expect(manifest.sfx.lamp).toHaveLength(TAKES);
     expect(takesOf('ha')).toBe(manifest.sfx.ha.length);
@@ -135,28 +107,22 @@ describe('the sounds of the table', () => {
 });
 
 describe('a caught lie', () => {
-  it('is higher than the one before, and starts again with the next card', () => {
+  it('is higher than the one before, and starts again when the row is broken', () => {
     const { sounds, effects } = listen();
-    const heights = () => effects.filter(([name]) => name === 'ha').map(([, { take }]) => take);
-    sounds.takeCard();
-    for (let nth = 0; nth < 3; nth++) sounds.caught();
-    sounds.takeCard();
-    sounds.caught();
-    expect(heights()).toEqual([0, 1, 2, 0]);
+    for (const inARow of [1, 2, 3, 1]) sounds.caught(inARow);
+    expect(only('ha', effects).map(({ take }) => take)).toEqual([0, 1, 2, 0]);
   });
 });
 
 describe('a chain of lamps', () => {
-  const volumes = (effects: [string, SfxOpt][]) =>
-    effects.filter(([name]) => name === 'lamp').map(([, { vol }]) => vol!);
-
   it('gets louder with every lamp and begins again with the switch', () => {
     const { sounds, effects } = listen();
-    sounds.takeCard();
-    for (const socket of [0, 3, 7]) sounds.lamp(socket);
-    sounds.switchDown();
-    sounds.lamp(0);
-    const [first, second, third, afterTheSwitch] = volumes(effects);
+    const table = calmly(sounds);
+    table.takeCard();
+    for (const socket of [0, 3, 7]) table.lamp(socket);
+    table.switchDown();
+    table.lamp(0);
+    const [first, second, third, afterTheSwitch] = only('lamp', effects).map(({ vol }) => vol!);
     expect(second).toBeGreaterThan(first);
     expect(third).toBeGreaterThan(second);
     expect(afterTheSwitch).toBe(first);

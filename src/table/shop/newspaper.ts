@@ -2,11 +2,12 @@
 import { POSTS, type Post } from '../../content/newspaper.ts';
 import { SHOP } from '../../content/shop.ts';
 import { h } from '../../engine/dom.ts';
+import type { P2 } from '../../art/brush.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import type { Run } from '../../rules/model.ts';
 import { loud } from '../../ui/loud.ts';
-import { note, paint, win } from '../../ui/parts.ts';
+import { note, win } from '../../ui/parts.ts';
 import { edges, svg } from '../../ui/scrawl.ts';
 
 const photoUrl = ({ photo }: Post): string =>
@@ -15,11 +16,13 @@ const photoUrl = ({ photo }: Post): string =>
 export class Newspaper {
   readonly el: HTMLElement;
   private readonly post: Post;
+  private readonly issue: number;
 
   constructor(
     private readonly g: Game,
     { seed, night }: Run,
   ) {
+    this.issue = night + 1;
     this.post = POSTS[(seed + night) % POSTS.length];
     this.el = h(
       'button.sp-news',
@@ -32,7 +35,7 @@ export class Newspaper {
 
   /** The whole front page, close to your eyes. */
   private read(): void {
-    const { g, post } = this;
+    const { g, post, issue } = this;
     g.snd.sfx('page', { vol: 0.7 });
     const { page, close } = win(g, {
       w: 860,
@@ -45,7 +48,13 @@ export class Newspaper {
     });
     page.append(
       h('b.masthead', null, g.tr(SHOP.newspaper)),
-      photo(post, 640),
+      h(
+        'div.dateline',
+        null,
+        h('span', null, g.tr(SHOP.issue, { n: issue })),
+        h('span', null, g.tr(SHOP.weather)),
+      ),
+      photo(post, 600),
       ...('glows' in post ? headline(post.glows) : whisper(g.tr(post.nolights))),
     );
     page.parentElement!.addEventListener('click', close);
@@ -61,11 +70,18 @@ const headline = (text: T): HTMLElement[] => [
 /** Her own hand. Hardly anybody knows this account. */
 const whisper = (text: string): HTMLElement[] => [h('p.whisper', null, text), h('small', null, '@nolights')];
 
+/** A photo in a frame of ink. */
 function photo(post: Post, size: number): HTMLElement {
-  const el = h('i.photo', {
-    style: { width: `${size}px`, height: `${size}px`, backgroundImage: photoUrl(post) },
-  });
-  const frame = h('i.frame', { html: svg(size, size, edges([[2, 2], [size - 2, 2], [size - 2, size - 2], [2, size - 2]], 5, 4, 3)) }); // prettier-ignore
-  el.append(frame);
-  return el;
+  const [near, far] = [2, size - 2];
+  const corners: P2[] = [
+    [near, near],
+    [far, near],
+    [far, far],
+    [near, far],
+  ];
+  return h(
+    'i.photo',
+    { style: { width: `${size}px`, height: `${size}px`, backgroundImage: photoUrl(post) } },
+    h('i', { html: svg(size, size, edges(corners, 5, 4, 3)) }),
+  );
 }

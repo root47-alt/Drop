@@ -1,0 +1,45 @@
+/* All light lies behind all lamps, so that no lamp hangs in the haze of its neighbors. */
+.co-lamps {
+  isolation: isolate;
+}
+.co-lamps .hl-glow {
+  z-index: -1;
+}
+.co-cable {
+  position: absolute;
+}
+.co-lamp {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+/* What can be touched. */
+.co-lamp::before {
+  content: '';
+  position: absolute;
+  left: calc(-62px * var(--size));
+  top: -10px;
+  width: calc(124px * var(--size));
+  height: calc(184px * var(--size));
+}
+.co-lamp .hl {
+  transition: scale 0.14s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.co-lamp.sel {
+  z-index: 2;
+}
+.co-lamp.sel .hl {
+  scale: 1.14;
+}
+.co-lamp.sel .hl-picture {
+  filter: var(--edge);
+}
+.co-lamp.sel .hl.is-off .hl-picture {
+  filter: brightness(0.38) saturate(0.55) var(--edge);
+}
+.co-lamp.sel .hl.is-shape .hl-picture {
+  filter: brightness(0) var(--edge);
+}
+.co-large {
+  top: 236px;
+}

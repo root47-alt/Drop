@@ -1,0 +1,62 @@
+.co-sleep {
+  position: absolute;
+  left: 40px;
+  top: 128px;
+  width: 1070px;
+}
+.co-subject {
+  display: flex;
+  align-items: center;
+  height: 88px;
+}
+/* Her own hand: what she talks about is always true. */
+.co-subject > span {
+  flex: none;
+  width: 268px;
+  padding-right: 14px;
+  color: #f3f8dc;
+  font: 400 42px/0.94 var(--hand);
+}
+.co-sign {
+  width: 60px;
+  height: 72px;
+  display: grid;
+  place-content: center;
+  transition: scale 0.14s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.co-sign.heard {
+  background: radial-gradient(closest-side, rgb(255 200 97 / 34%), transparent);
+}
+.co-sign.sel {
+  scale: 1.24;
+  filter: var(--edge);
+}
+.co-sleep > p {
+  position: absolute;
+  left: 258px;
+  top: 872px;
+  width: 820px;
+  color: #b7a9cc;
+  font-size: 36px;
+  line-height: 1.05;
+}
+.co-mouth {
+  width: 118px;
+  height: 98px;
+  margin: -6px -4px;
+  background: 0 0 / 100% 100% no-repeat;
+}
+.co-mouth svg {
+  width: 100%;
+  height: 100%;
+}
+.co-mouth.sel {
+  scale: 1.14;
+  filter: var(--edge);
+}
+.co-sleep:has(.co-mouths) .co-subject {
+  height: 81px;
+}
+.co-sleep .co-subject.co-mouths {
+  height: 112px;
+}

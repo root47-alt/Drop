@@ -1,28 +1,32 @@
 /**
  * She has fallen asleep on the table and talks in her sleep: one sentence, in small letters, always true.
- * It rises from her head like breath. Every sentence is kept in the notebook.
+ * It appears on the table in front of her, in the dust from her wings. Every sentence is kept in the notebook.
  */
 import { MUMBLES, type Mumble } from '../../content/mumbles.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { hearMumble } from '../../rules/books.ts';
-import { doodlePic } from '../../ui/parts.ts';
+import type { RGB } from '../../engine/gfx.ts';
+import type { CardTable } from '../cardtable.ts';
 import { lettered } from './letters.ts';
+import './sleeptalk.css';
 
 /** Seconds from word to word: she is in no hurry. */
 const PACE = 0.2;
 /** So long the whole sentence stands there: at least, and for every letter. */
 const TO_READ = { atLeast: 1.3, perLetter: 0.035 };
-/** How far it drifts up meanwhile, and how long it takes to fade away, in seconds. */
-const DRIFT = 46;
+/** How long it takes until the dust is blown away, in seconds. */
 const FADE = 0.7;
+const DUST: RGB = [0.86, 1, 0.72];
 
-export async function talkInHerSleep(g: Game, host: HTMLElement): Promise<void> {
+/** `more` are seconds on top, if there is something else to read at the same time. */
+export async function talkInHerSleep({ g, hud, sleeper }: CardTable, more = 0): Promise<void> {
   const text = h('p', null, lettered(g.tr(nextMumble(g).write)));
-  const el = h('div.tb-asleep', null, doodlePic('zzz', 84, '#f3f8dc', 9), text);
-  host.append(el);
+  const el = h('div.tb-asleep', null, text);
+  hud.el.append(el);
+  sleeper.stir();
   g.snd.hum('sleepy', { vol: 0.55 });
-  await breatheOut(g, el, [...text.querySelectorAll<HTMLElement>('.w')]);
+  await writeInTheDust(g, el, [...text.querySelectorAll<HTMLElement>('.w')], more);
   el.remove();
 }
 
@@ -34,17 +38,28 @@ function nextMumble(g: Game): Mumble {
   return mumble;
 }
 
-/** Word after word, slowly upwards, and gone. A click and she turns over. */
-async function breatheOut(g: Game, el: HTMLElement, words: readonly HTMLElement[]): Promise<void> {
+/** Word after word, and then it is gone. A click and she turns over. */
+async function writeInTheDust(
+  g: Game,
+  el: HTMLElement,
+  words: readonly HTMLElement[],
+  more: number,
+): Promise<void> {
   const letters = el.textContent!.length;
-  const complete = PACE * words.length;
-  const read = complete + Math.max(TO_READ.atLeast, TO_READ.perLetter * letters);
+  const read = PACE * words.length + Math.max(TO_READ.atLeast, TO_READ.perLetter * letters) + more;
   const start = g.dir.now;
+  let written = 0;
   await g.dir.until(() => {
     const age = (g.dir.now - start) * g.ui.speed;
-    for (const [nth, word] of words.entries()) word.classList.toggle('in', age >= PACE * nth);
-    el.style.translate = `0 ${(-DRIFT * age) / read}px`;
+    while (written < words.length && age >= PACE * written) puff(g, words[written++]);
     el.style.opacity = `${Math.min(1, (read + FADE - age) / FADE)}`;
     return age > read + FADE || g.dir.hurried;
   });
+}
+
+function puff(g: Game, word: HTMLElement): void {
+  word.classList.add('in');
+  const box = word.getBoundingClientRect();
+  const { x, y } = g.stage.map(box.left + box.width / 2, box.bottom);
+  g.world.burst('dot', x, y, 5, DUST, { v: 60, g: -30, s: 0.35, life: 1.1 });
 }

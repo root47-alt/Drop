@@ -15,6 +15,7 @@ import {
   buySticker,
   buyTrick,
   canCarryMore,
+  chooseNote,
   FUSE_PRICE,
   leaveShop,
   MOST_FUSES,
@@ -25,6 +26,7 @@ import {
   sellLamp,
   swapLamps,
 } from './shop.ts';
+import { litSockets } from './sockets.ts';
 import { STICKER_IDS, stickerKind } from './stickers.ts';
 import { stringKind, type StringId } from './strings.ts';
 import { fusesAtStart } from './tariffs.ts';
@@ -42,6 +44,7 @@ const NO_STATS: Omit<Stats, 'caught'> = {
   rounds: 0,
   cards: 0,
   bestWatts: 0,
+  longestRow: 0,
   blackouts: 0,
   returned: 0,
   jackpots: 0,
@@ -53,7 +56,9 @@ const NO_STATS: Omit<Stats, 'caught'> = {
   firstRoundNights: 0,
   lastRoundNights: 0,
   darkNights: 0,
+  blindNights: 0,
   fullConfessions: 0,
+  tricks: 0,
   fullString: false,
   lostByLittle: false,
   won: false,
@@ -76,6 +81,8 @@ export function newRun(seed: number, options: RunOptions = {}, tell: Session['te
     round: 0,
     rounds: 0,
     pairsTonight: 0,
+    caughtTonight: 0,
+    inARow: 0,
     limit: 0,
     head: 0,
     dust,
@@ -116,11 +123,12 @@ export function choices(run: Run): Choice[] {
 }
 
 function choicesAtACard(run: Run): Choice[] {
-  const { fan, magic } = run.table;
-  const lit = run.sockets.flatMap((lamp, socket) => (lamp && !lamp.dark ? [socket] : []));
+  const { fan, magic, kissed } = run.table;
+  const lit = litSockets(run);
   const list: Choice[] = fan.map((_, card) => ({ do: 'take', card }));
   if (canFlipSwitch(run)) list.push({ do: 'switch' });
-  if (!magic.honest) list.push(...lit.map((socket): Choice => ({ do: 'give', socket })));
+  const wanted = magic.honest ? [] : kissed.filter((socket) => lit.includes(socket));
+  list.push(...wanted.map((socket): Choice => ({ do: 'give', socket })));
   for (const trick of new Set(run.tricks)) if (canUse(run, trick)) list.push(...waysToUse(run, trick, lit));
   return list;
 }
@@ -150,7 +158,7 @@ function choicesWithTheBlackout(run: Run): Choice[] {
 }
 
 function choicesInTheShop(run: Run): Choice[] {
-  const { lamps, trick, sticker } = run.shop!;
+  const { lamps, trick, sticker, notes, chosenNote } = run.shop!;
   const free = run.sockets.flatMap((lamp, socket) => (lamp ? [] : [socket]));
   const list: Choice[] = [];
   lamps.forEach((id, offer) => {
@@ -163,6 +171,9 @@ function choicesInTheShop(run: Run): Choice[] {
   }
   if (run.fuses < MOST_FUSES && run.dust >= FUSE_PRICE) list.push({ do: 'buy fuse' });
   if (run.dust >= rerollPrice(run)) list.push({ do: 'reroll' });
+  notes.forEach((_, note) => {
+    if (note !== chosenNote) list.push({ do: 'choose note', note });
+  });
   run.sockets.forEach((lamp, socket) => {
     if (lamp) list.push({ do: 'sell', socket });
   });
@@ -198,6 +209,8 @@ export function play(run: Run, choice: Choice, tell: (event: Event) => void = ()
       return sellLamp(session, choice.socket);
     case 'swap':
       return swapLamps(session, choice.from, choice.to);
+    case 'choose note':
+      return chooseNote(session, choice.note);
     case 'reroll':
       return reroll(session);
     case 'next night':

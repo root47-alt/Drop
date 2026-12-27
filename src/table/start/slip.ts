@@ -1,22 +1,15 @@
-/** The paper in front of her: what hangs on the chosen string, and what the chosen tariff adds. */
+/** The paper of the start page: what hangs on the chosen string, and what the chosen tariff adds. */
 import { START } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { DEEDS } from '../../rules/deeds.ts';
 import { stringKind, type StringId } from '../../rules/strings.ts';
 import { TARIFFS } from '../../rules/tariffs.ts';
-import { note } from '../../ui/parts.ts';
-import './slip.css';
+import { PaperSlip } from '../frame/paperslip.ts';
 
-const SHEET = { seed: 23, torn: 'b', holes: 'l', drop: 10, line: 5 } as const;
-
-export class Slip {
-  readonly el = h('div.ss');
-  private readonly page = h('div.ss-page');
-
+export class Slip extends PaperSlip {
   constructor(private readonly g: Game) {
-    this.el.append(this.page);
-    requestAnimationFrame(() => note(this.el, SHEET));
+    super();
   }
 
   show(start: StringId, tariff: number): void {
@@ -29,7 +22,7 @@ export class Slip {
       h('p', null, g.tr(text)),
       h('hr'),
       heading,
-      this.tariffText(tariff),
+      h('p', null, g.tr(TARIFFS[tariff - 1])),
     );
   }
 
@@ -42,30 +35,14 @@ export class Slip {
       h('p', null, g.tr(text)),
       h('hr'),
       h('h3', null, g.tr(START.stringLocked)),
-      h('p.ss-deed', null, g.tr(DEEDS[deed!].text)),
+      h('p.fr-red', null, g.tr(DEEDS[deed!].text)),
     );
   }
 
   /** Somebody tried a tariff that is not open yet. */
   showLockedTariff(tariff: number): void {
-    const { g } = this;
-    const last = this.page.lastElementChild!;
-    last.replaceWith(h('p.ss-locked', null, g.tr(START.tariffLocked, { n: tariff - 1 })));
+    const text = this.g.tr(START.tariffLocked, { n: tariff - 1 });
+    this.page.lastElementChild!.replaceWith(h('p.fr-red', null, text));
     this.nod();
-  }
-
-  private tariffText = (tariff: number): HTMLElement => h('p', null, this.g.tr(TARIFFS[tariff - 1]));
-
-  private write(...lines: HTMLElement[]): void {
-    this.page.replaceChildren(...lines);
-    this.nod();
-  }
-
-  /** A paper that was just touched. */
-  private nod(): void {
-    this.el.animate([{ transform: 'translateY(7px) rotate(-0.7deg)' }, { transform: 'none' }], {
-      duration: 180,
-      easing: 'cubic-bezier(.2,1.6,.4,1)',
-    });
   }
 }

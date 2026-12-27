@@ -4,7 +4,7 @@
 .tb.shop > :not(.tb-pockets, .tb-chalk, .sp) { visibility: hidden; }
 .tb.shop .tb-pockets { pointer-events: none; } .tb.shop .tb-trick:is(button) { pointer-events: auto; }
 .tb.shop.busy * { pointer-events: none !important; }
-.sp { position: absolute; inset: 0; transition: opacity .16s; }
+.sp { position: absolute; inset: 0; isolation: isolate; transition: opacity .16s; }
 .sp.leaving { opacity: 0; pointer-events: none; }
 .sp > * { position: absolute; }
 .sp-offers, .sp-goods, .sp-mine, .sp-till, .sp-flights, .sp-hints { inset: 0; pointer-events: none; }
@@ -13,23 +13,25 @@
 /* ---- a painted lamp ---- */
 .sp-lamp { --lit: 1; position: absolute; pointer-events: none; }
 .sp-lamp i { position: absolute; }
-.sp-lamp .glass { inset: 0; background: center / 100% 100% no-repeat; filter: brightness(calc(.42 + .62 * var(--lit))); }
-.sp-lamp .halo, .sp-lamp .shine { left: var(--gx); top: var(--gy); border-radius: 50%; translate: -50% -50%; opacity: var(--lit); }
-.sp-lamp .halo { width: calc(var(--gr) * 9); aspect-ratio: 1; background: radial-gradient(closest-side, rgb(var(--light) / .42), rgb(var(--light) / .14) 45%, transparent); }
-.sp-lamp .shine { width: calc(var(--gr) * 4.4); aspect-ratio: 1; background: radial-gradient(closest-side, rgb(var(--light) / .4), transparent); mix-blend-mode: screen; }
-.sp-lamp .sign { left: -40px; top: -4px; width: 50px; height: 50px; background: center / contain no-repeat; rotate: -7deg; }
+.sp-lamp .sp-glass { inset: 0; background: center / 100% 100% no-repeat; filter: brightness(calc(.42 + .62 * var(--lit))); }
+.sp-lamp .sp-halo, .sp-lamp .sp-shine { left: var(--gx); top: var(--gy); border-radius: 50%; translate: -50% -50%; opacity: var(--lit); }
+.sp-lamp .sp-halo { width: calc(var(--gr) * 9); aspect-ratio: 1; background: radial-gradient(closest-side, rgb(var(--light) / .42), rgb(var(--light) / .14) 45%, transparent); }
+.sp-lamp .sp-shine { width: calc(var(--gr) * 4.4); aspect-ratio: 1; background: radial-gradient(closest-side, rgb(var(--light) / .4), transparent); mix-blend-mode: screen; }
+.sp-lamp .sp-sign { left: -40px; top: -4px; width: 50px; height: 50px; background: center / contain no-repeat; rotate: -7deg; }
 
 /* ---- papers ---- */
-.sp-paper { color: var(--ink); background: var(--rest) 0 0 / 100% 100% no-repeat; font-size: 29px; line-height: 1.06; }
+.sp-paper { color: var(--ink); background: var(--rest) 0 0 / 100% 100% no-repeat; font-size: 28px; line-height: 1.08; }
 .poor .sp-paper { background-image: var(--poor); }
 .sel .sp-paper { background-image: var(--on); }
 .sp-name { display: block; font: 400 38px/1 var(--num); color: #4b2a86; }
-.sp-paper p { margin-top: 6px; text-wrap: pretty; }
+.sp-paper p { margin-top: 6px; text-wrap: balance; }
 .sp-paper b.volts { color: #a86f00; } .sp-paper b.amps { color: #d9155a; } .sp-paper b.times { color: #1d7a4a; }
 .sp-paper p b { font-weight: 400; white-space: nowrap; }
-.sp-lie { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font: 400 42px/1 var(--num); }
-.sp-lie i { width: 52px; height: 52px; background: center / contain no-repeat; }
-.sp-lie b { font-weight: 400; }
+.sp-lie { position: absolute; left: 50%; bottom: -24px; translate: -50%; display: flex; align-items: center; gap: 5px; font: 400 46px/1 var(--num); white-space: nowrap; }
+.sp-lie i { width: 58px; height: 58px; background: center / contain no-repeat; } .sp-lie i + i { margin-left: -16px; }
+.sp-lie b { font-weight: 400; -webkit-text-stroke: 10px #fff5e2; paint-order: stroke fill; }
+.poor .sp-lie { filter: brightness(.7); } .sel .sp-lie { filter: none; }
+.sp-paper:has(> .sp-lie) { padding-bottom: 38px !important; }
 .sp-new { position: absolute; left: 34px; top: 22px; z-index: 2; padding: 2px 12px 5px; font: 400 30px/1 var(--num); font-style: normal; color: var(--cream); background: #ff3d8b; rotate: -7deg; border: 4px solid var(--ink); }
 
 /* ---- a price on a thread ---- */
@@ -43,17 +45,18 @@
 .sp-lot { position: absolute; left: 0; top: 0; }
 .sp-lot::before { content: ''; position: absolute; left: -142px; top: -6px; width: 284px; height: 220px; }
 .sp-lot .sp-tag { left: 34px; top: 116px; transform-origin: 0 -100px; z-index: 2; }
-.sp-lot .sp-paper { position: absolute; left: -142px; top: 204px; width: 284px; min-height: 160px; padding: 24px 22px 26px 26px; }
-.sp-offer.sel .sp-paper { transform: rotate(-1deg) scale(1.03); }
+.sp-lot .sp-paper { position: absolute; left: -157px; top: 204px; width: 314px; min-height: 160px; padding: 28px 30px 28px; transform-origin: 50% 0; transition: transform .1s; }
+.sp-offer.sel { z-index: 3; } .sp-offer.sel .sp-paper { transform: rotate(-1deg) scale(1.14); }
 
 /* ---- on the counter ---- */
 .sp-good { position: absolute; top: 742px; height: 326px; }
-.sp-good.the-trick { left: 384px; width: 330px; } .sp-good.the-sticker { left: 722px; width: 330px; } .sp-good.the-fuse { left: 1060px; width: 260px; } .sp-good.the-others { left: 1328px; width: 226px; }
+.sp-good.the-trick { left: 372px; width: 330px; } .sp-good.the-sticker { left: 690px; width: 346px; } .sp-good.the-fuse { left: 1024px; width: 304px; } .sp-good.the-others { left: 1304px; width: 252px; }
 .sp-good.gone { visibility: hidden; }
-.sp-thing { position: absolute; left: 34px; top: 8px; width: 150px; height: 140px; background: center bottom / contain no-repeat; }
-.sp-good .sp-tag { left: 178px; top: 60px; }
-.sp-good.the-others .sp-thing { left: 0; } .sp-good.the-others .sp-tag { left: 138px; } .sp-good.the-fuse .sp-thing { left: 0; } .sp-good.the-fuse .sp-tag { left: 126px; }
-.sp-good .sp-paper { position: absolute; left: 0; right: 0; top: 150px; padding: 20px 22px 24px 26px; min-height: 100px; }
+.sp-thing { position: absolute; left: 44px; top: 20px; width: 146px; height: 128px; background: center bottom / contain no-repeat; }
+.sp-good .sp-tag { left: 188px; top: 60px; }
+.sp-good.the-others .sp-paper { min-height: 0; padding: 24px 14px; } .sp-good.the-others .sp-thing { left: 22px; } .sp-good.the-others .sp-tag { left: 160px; } .sp-good.the-fuse .sp-thing { left: 10px; top: 4px; } .sp-good.the-fuse .sp-tag { left: 136px; }
+.sp-good .sp-paper { position: absolute; left: 0; right: 0; top: 150px; padding: 24px 30px 24px; min-height: 100px; transform-origin: 50% 100%; transition: transform .1s; }
+.sp-good.sel { z-index: 3; } .sp-good.sel .sp-paper { transform: rotate(-.6deg) scale(1.1); }
 .sp-good.poor .sp-thing { filter: brightness(.55) saturate(.6); }
 .sp-good.sel .sp-thing { transform: translateY(-10px) rotate(-3deg) scale(1.06); }
 
@@ -61,24 +64,26 @@
 .sp-socket { position: absolute; width: 126px; height: 226px; margin: -14px 0 0 -63px; }
 .sp-worth { position: absolute; left: 92px; top: 4px; font: 400 36px/1 var(--num); color: var(--warm); text-shadow: 0 0 6px #000, 0 3px 0 var(--ink); }
 .sp-closeup { position: absolute; width: 380px; margin-left: -190px; padding: 26px 28px 28px 32px; font-size: 32px; z-index: 4; }
-.sp-closeup .sp-name { font-size: 42px; }
-.sp-grown { color: #1d7a4a; } .sp-sell { position: absolute; right: 30px; bottom: 30px; font: 400 34px/1 var(--num); color: #a8620a; }
+.sp-closeup .sp-name { font-size: 42px; } .sp-closeup .sp-lie { left: 84px; }
+.sp-grown { color: #1d7a4a; } .sp-sell { display: block; margin-top: 10px; text-align: right; font: 400 34px/1 var(--num); color: #a8620a; }
 
-/* ---- tomorrow ---- */
-.sp-tomorrow { left: 20px; top: 316px; width: 350px; padding: 24px 28px 28px 32px; color: var(--ink); background-size: 100% 100%; background-repeat: no-repeat; font-size: 28px; line-height: 1.07; }
+/* ---- tomorrow, and below it today's paper. A long tomorrow pushes it down. ---- */
+.sp-news-of-the-day { left: 20px; top: 316px; width: 350px; min-height: 790px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+.sp-tomorrow { position: relative; padding: 24px 28px 28px 32px; color: var(--ink); background-size: 100% 100%; background-repeat: no-repeat; font-size: 28px; line-height: 1.07; }
 .sp-tomorrow h4 { font: 400 32px/1 var(--num); color: #7a5aa8; }
 .sp-tomorrow h3 { font: 400 56px/1 var(--num); color: #4b2a86; }
 .sp-tomorrow .training { margin-top: 8px; color: #5d4d78; } .sp-tomorrow .training b { display: block; font-weight: 400; color: #7a5aa8; }
 .sp-tomorrow .limit { margin-top: 12px; font: 400 34px/1 var(--num); } .sp-tomorrow .limit b { display: block; font-weight: 400; font-size: 58px; color: #d9155a; }
-.sp-tomorrow .rule { margin-top: 14px; } .sp-tomorrow .rule b { display: block; font: 400 34px/1.05 var(--num); color: var(--lip); } .sp-tomorrow .rule em { display: block; margin-top: 6px; font-style: normal; color: #1d7a4a; }
+.sp-tomorrow .sp-rule { margin-top: 14px; } .sp-tomorrow .sp-rule b { display: block; font: 400 34px/1.05 var(--num); color: var(--lip); } .sp-tomorrow .sp-rule em { display: block; margin-top: 6px; font-style: normal; color: #1d7a4a; }
 
 /* ---- the evening paper ---- */
-.sp-news { left: 24px; top: 880px; width: 340px; height: 400px; padding: 20px 20px; color: var(--ink); background-size: 100% 100%; rotate: -2deg; }
+.sp-news { position: relative; flex: none; align-self: center; width: 340px; height: 396px; padding: 20px 20px; color: var(--ink); background-size: 100% 100%; rotate: -2deg; }
 .sp-news.sel { translate: 0 -26px; }
 .masthead { display: block; text-align: center; font: 400 40px/1 var(--title); color: var(--ink); white-space: nowrap; }
 .photo { position: relative; display: block; margin: 8px auto 0; background: center / cover no-repeat; filter: saturate(.75); }
 .sp-front .tm-page { display: flex; flex-direction: column; align-items: center; padding: 40px 60px; color: var(--ink); text-align: center; }
-.sp-front .masthead { position: relative; font-size: 92px; } .sp-front .photo { margin-top: 14px; }
+.sp-front .masthead { position: relative; font-size: 92px; }
+.sp-front .dateline { position: relative; display: flex; justify-content: space-between; width: 640px; margin-top: 10px; padding: 3px 6px 5px; border: solid var(--ink); border-width: 4px 0; font: 400 30px/1 var(--num); } .sp-front .photo { margin-top: 14px; }
 .sp-front .headline { position: relative; margin-top: 14px; font: 400 46px/1.05 var(--num); } .sp-front .whisper { position: relative; margin-top: 14px; font: 400 46px/1.05 var(--hand); color: #7a2fa8; }
 .sp-front small { position: relative; margin-top: 6px; font-size: 30px; color: #6d6390; }
 
@@ -90,8 +95,8 @@
 .sp-receipt .item { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 6px; margin-bottom: 8px; border-bottom: 3px dashed #b7a9d6; color: #4b2a86; } .sp-receipt .item b { font-weight: 400; }
 
 /* ---- the way out ---- */
-.sp-out { left: 1532px; top: 912px; width: 384px; height: 152px; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0 60px 8px 44px; }
-.sp-out .tx { font-size: 62px; } .sp-out.tm-btn small { margin: 0; font-size: 34px; opacity: .92; }
+.sp-out { left: 1532px; top: 912px; width: 384px; height: 152px; flex-direction: column; align-items: flex-start; gap: 4px; padding: 0 60px 8px 38px; }
+.sp-out .tx { font-size: 62px; } .sp-out.tm-btn small { margin: 0; font-size: 33px; opacity: .92; }
 
 /* ---- in the air ---- */
 .sp-flights { z-index: 6; }
@@ -111,4 +116,5 @@
 .sp-sticker { position: absolute; right: -14px; bottom: -8px; width: 104px; height: 104px; background: center / contain no-repeat; rotate: 8deg; }
 .sp-sticker.held { left: -52px; top: -52px; right: auto; bottom: auto; width: 130px; height: 130px; pointer-events: none; z-index: 3; }
 .sp-album .warning { min-height: 44px; margin-top: 12px; font-size: 36px; color: #ff9cc4; }
-.sp-album.done .sp-picture:not(.sel) { opacity: .3; }
+.sp-album.done .sp-picture:not(.sel) { filter: brightness(.4) saturate(.6); }
+.sp-album.done > :is(.warning, .tm-btn) { visibility: hidden; }

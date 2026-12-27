@@ -9,7 +9,7 @@ import { LIP_PX, LIP_SHEET } from './lipsheet.ts';
  * Her eyes are ink. Her mouth is the only thing on her face that is painted on, with a brush and black lipstick: a clue in plain sight.
  */
 export const LIP = '#08040a';
-const WINE = '#5e0d24', WHITE = '#ffffff', COOL = '#d5cdec', IRIS = '#ff5cb0', IRIS_LOW = '#ff83c6', HATCH = '#ef3f6b';
+const WINE = '#5e0d24', WHITE = '#ffffff', COOL = '#d5cdec', IRIS = '#ff5cb0', IRIS_LOW = '#ff83c6', HATCH = '#fb4a7e';
 
 export type EyeName = Exclude<Eyes, 'away'> | 'laugh' | 'half' | 'fluster' | 'soft';
 /** What is not in the paintings' ink: brows (over her hair) and how the eye behaves. Brow points belong to her right eye, measured from its middle; x grows toward the nose. */

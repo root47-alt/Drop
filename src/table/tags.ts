@@ -1,4 +1,8 @@
-/** The paper tags on her cards: which part points at it, and how many lies and truths that part has left. */
+/**
+ * The paper tags on her cards: which part points at it, and how many lies and truths that part has left.
+ * A part without truths can only lie, so its tag says it loudly. Two tags on one card are held by a paper clip:
+ * either both of them lie or none.
+ */
 import { INK, shape, stroke, type P2, type P3 } from '../art/brush.ts';
 import { drawIcon } from '../art/icons.ts';
 import type { Gfx, Tex } from '../engine/gfx.ts';
@@ -15,6 +19,9 @@ const PAPER = '#fff3dc';
 
 export type Verdict = 'lie' | 'truth';
 
+/** She has no truths left for this part, so it must be a lie. */
+export const mustLie = ({ lies, truths }: Slips): boolean => truths === 0 && lies > 0;
+
 export class TagPictures {
   private readonly made = new Map<string, Tex>();
 
@@ -22,14 +29,26 @@ export class TagPictures {
 
   /** The tag while nobody knows whether it is true. */
   open(part: Part, slips: Slips): Tex {
-    return this.once(`${part} ${slips.lies} ${slips.truths}`, () => paintTag(part, slips, null));
+    return this.once(`${part} ${slips.lies} ${slips.truths}`, () => this.openPicture(part, slips));
   }
 
   /** The tag once the card has been turned. */
   judged(part: Part, slips: Slips, verdict: Verdict): Tex {
-    return this.once(`${part} ${slips.lies} ${slips.truths} ${verdict}`, () =>
-      paintTag(part, slips, verdict),
-    );
+    return this.once(`${part} ${verdict}`, () => this.judgedPicture(part, slips, verdict));
+  }
+
+  /** The paper clip between two tags on the same card. */
+  get clip(): Tex {
+    return this.once('clip', paintClip);
+  }
+
+  /** The same tags as pictures for the page, for whatever is not painted on the stage. */
+  openPicture(part: Part, slips: Slips): HTMLCanvasElement {
+    return paintTag(part, slips, null);
+  }
+
+  judgedPicture(part: Part, slips: Slips, verdict: Verdict): HTMLCanvasElement {
+    return paintTag(part, slips, verdict);
   }
 
   private once(key: string, paint: () => HTMLCanvasElement): Tex {
@@ -59,6 +78,7 @@ function paintTag(part: Part, { lies, truths }: Slips, verdict: Verdict | null):
   drawIcon(ctx, part);
   ctx.restore();
   if (verdict) drawVerdict(ctx, verdict);
+  else if (mustLie({ lies, truths })) drawSureLie(ctx);
   else drawMarks(ctx, lies, truths);
   stroke(
     ctx,
@@ -82,6 +102,48 @@ function drawMarks(ctx: CanvasRenderingContext2D, lies: number, truths: number):
     const y = (rows > 1 ? 136 : 148) + row * (size + 1);
     drawMark(ctx, mark, x, y, size);
   });
+}
+
+/** A cross with two lines under it, as if somebody had pressed the pencil hard. */
+function drawSureLie(ctx: CanvasRenderingContext2D): void {
+  drawMark(ctx, 'lie', W / 2, 134, 46);
+  for (const [y, width] of [
+    [164, 9],
+    [173, 6],
+  ]) {
+    stroke(
+      ctx,
+      [
+        [W / 2 - 40, y + 2, width],
+        [W / 2 + 42, y - 3, width * 0.6],
+      ],
+      LIE_RED,
+      0.4,
+      y,
+    );
+  }
+}
+
+/** Bent wire: three long strokes and three bows, with a thin light on it. */
+function paintClip(): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = 60;
+  canvas.height = 132;
+  const ctx = canvas.getContext('2d')!;
+  const wire = new Path2D(
+    'M20 40 V96 A11 11 0 0 0 42 96 V28 A14 14 0 0 0 14 28 V104 A17 17 0 0 0 48 104 V46',
+  );
+  ctx.lineCap = 'round';
+  for (const [width, colour] of [
+    [13, INK],
+    [6, '#ff5c9f'],
+    [2, '#ffd0e2'],
+  ] as const) {
+    ctx.lineWidth = width;
+    ctx.strokeStyle = colour;
+    ctx.stroke(wire);
+  }
+  return canvas;
 }
 
 function drawVerdict(ctx: CanvasRenderingContext2D, verdict: Verdict): void {

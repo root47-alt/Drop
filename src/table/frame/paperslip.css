@@ -1,46 +1,43 @@
-.ss {
+.fr-slip {
   position: absolute;
-  width: 540px;
-  height: 372px;
   background: 0 0 / 100% 100% no-repeat;
   color: #17101f;
   rotate: -1.6deg;
 }
-.ss-page {
+.fr-slippage {
   position: absolute;
   inset: 26px 34px 24px 62px;
 }
-.ss h2 {
+.fr-slip h2 {
   font: 400 46px/0.96 var(--num);
   color: #4b2a86;
   text-wrap: balance;
 }
-.ss p {
+.fr-slip p {
   margin-top: 8px;
   font-size: 38px;
   line-height: 1.06;
   text-wrap: pretty;
 }
-.ss hr {
+.fr-slip hr {
   margin: 14px 0 12px;
   border: 0;
   border-top: 5px dotted #b9a6d6;
 }
-.ss h3 {
+.fr-slip h3 {
   display: flex;
   align-items: baseline;
   gap: 16px;
   font: 400 42px/1 var(--num);
   color: #d9155a;
 }
-.ss small {
+.fr-slip small {
   font: 400 30px/1 var(--body);
   color: #6a5a86;
 }
-.ss h3 + p {
+.fr-slip h3 + p {
   margin-top: 2px;
 }
-.ss .ss-locked,
-.ss .ss-deed {
+.fr-slip .fr-red {
   color: #d9155a;
 }

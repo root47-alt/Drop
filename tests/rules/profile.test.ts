@@ -86,7 +86,14 @@ describe('the books of a run', () => {
 
   it('note what was seen on the counter and what hung on the string', () => {
     const run = tableWith(['gold', 'eye']);
-    run.shop = { lamps: ['moth', null], trick: 'photo', sticker: 'star', rerolls: 0 };
+    run.shop = {
+      lamps: ['moth', null],
+      trick: 'photo',
+      sticker: 'star',
+      rerolls: 0,
+      notes: [[]],
+      chosenNote: 0,
+    };
     const profile = keepBooks(newProfile(), run);
     expect(profile.lamps).toEqual({ seen: ['gold', 'eye', 'moth'], owned: ['gold', 'eye'] });
     expect(profile.tricks).toEqual({ seen: ['photo'], owned: [] });

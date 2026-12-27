@@ -59,6 +59,8 @@ Falling behind and swaying is done while the game runs (`src/engine/loose.ts`: a
 
 **The lamps climb** (`src/table/ladder.ts`). Every lamp that flares in one go plays the next note of a scale of five that fits every chord of the piece (`src/table/pieces.ts`), a little louder than the one before. The lamp is recorded at nine heights. The upper ones are built of octaves only, so after the top the ladder goes round and still seems to climb: twenty lamps never become shrill. Within a round every further pair starts one step higher. The switch starts from the bottom.
 
+**In a hurry** (`src/table/chain.ts`). A click during a show finishes it, and then a whole card happens in one moment. The ear would only get a thud. So the sounds keep their distance from each other: the card lands, the pair clicks, the lamps run up the scale in one go (36 ms apart), the light is gulped, and only then does she fall. Small noises are left out. What you do next is answered at once, whatever is still ringing. For a new sound of the table that means: `this.answer(name, room)` for something that you do yourself, `this.next(name, room)` for everything that follows from it. `room` is how many milliseconds the sound after it stays away; at a normal pace nobody ever has to wait.
+
 **Dose.** What is heard most often is short, dry and quiet, and has the most variations. Shuffling comes before every card and stays in the back. Loud is only what somebody has waited for: the switch, the lamps, the light in her head, the fall.
 
 The three pieces take the place of the music of the old duel (`duel`, `duel2`, `last`: 24 MB). As long as both are in the folder it is larger than it should be, and `manifest.py` says so.

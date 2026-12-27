@@ -1,7 +1,7 @@
 /** Which lesson comes when. Only the rules are asked here, so that it can be tested without a table. */
 import type { LessonId } from '../../content/lessons.ts';
 import { lampKind } from '../../rules/lamps.ts';
-import { PART_OF_COLOUR, type Run } from '../../rules/model.ts';
+import { PARTS_OF_COLOUR, type Run } from '../../rules/model.ts';
 import { canFlipSwitch } from '../../rules/round.ts';
 
 export interface Moment {
@@ -56,7 +56,7 @@ export const canWait = (id: LessonId): boolean => LATER.some((lesson) => lesson.
 /** The first lamp on the string that gives a part of her one more lie. */
 export function temptingSocket({ sockets }: Run): number | null {
   const socket = sockets.findIndex(
-    (lamp) => lamp && !lamp.dark && PART_OF_COLOUR[lampKind(lamp.id).colour] !== null,
+    (lamp) => lamp && !lamp.dark && PARTS_OF_COLOUR[lampKind(lamp.id).colour].length > 0,
   );
   return socket < 0 ? null : socket;
 }

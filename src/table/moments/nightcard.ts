@@ -1,0 +1,127 @@
+/**
+ * A new night: one wide pull of the brush over the empty table, so that her face stays free. It says which night it is,
+ * how much light she can take, and in one dry line how her day was (src/content/nights.ts).
+ * What is different tonight stands on white paper, and that flies to its place on the wall.
+ */
+import { SHOP } from '../../content/shop.ts';
+import { TABLE } from '../../content/table.ts';
+import { h } from '../../engine/dom.ts';
+import { inCubic, lerp, outBack } from '../../engine/ease.ts';
+import type { Game } from '../../game.ts';
+import { houseRule } from '../../rules/houserules.ts';
+import type { Run } from '../../rules/model.ts';
+import { note } from '../../ui/parts.ts';
+import { INK, PINK, group, swash, uri } from '../../ui/scrawl.ts';
+import type { CardTable } from '../cardtable.ts';
+import { amount } from '../numbers.ts';
+import { payDust } from './flop.ts';
+import './nightcard.css';
+
+/** The stroke is longer than the stage is wide: it comes from outside, and only its dry end can be seen. */
+const STROKE = { w: 2080, h: 350 };
+/** Milliseconds for the brush, for the number that counts up, and for getting out of the way. */
+const PULL = 260;
+const COUNT = 520;
+const LEAVE = 220;
+/** So long it stands there, and a little longer for every letter. */
+const STAND = 900;
+const PER_LETTER = 26;
+/** From the middle of the big paper to the middle of the small one on the wall. */
+const TO_THE_WALL = { x: -190, y: 20, scale: 0.55 };
+
+export async function showNightCard(table: CardTable, run: Run, paid: number): Promise<void> {
+  const { g, hud } = table;
+  const { again, story } = table.voice.startNight(run);
+  if (g.ui.fast) return;
+  g.dir.hold();
+  const watts = h('b');
+  const stroke = h(
+    'div.tb-card',
+    { style: { backgroundImage: strokeAcross(run.night + 3) } },
+    h(
+      'div.first',
+      null,
+      h('h2', null, g.tr(again ? SHOP.onceMore : TABLE.night, { n: run.night + 1 })),
+      h('div.limit', null, g.tr(TABLE.sheCanTake), watts),
+      paid > 0 && h('div.paid', null, `+${paid}`, h('i.jar')),
+    ),
+    h('p', null, g.tr(story)),
+  );
+  hud.el.append(stroke);
+  await pullTheBrush(g, stroke);
+  void countUp(g, watts, run.limit);
+  const rules = run.tonight.length ? await pinTheRules(table, run) : null;
+  const letters = (stroke.textContent + (rules?.textContent ?? '')).length;
+  await g.wait(STAND + PER_LETTER * letters);
+  if (paid) await payDust(table, paid);
+  await Promise.all([wipeAway(g, stroke), rules && flyToTheWall(g, rules)]);
+}
+
+// ------------------------------------------------------------------ the brush
+
+async function pullTheBrush(g: Game, stroke: HTMLElement): Promise<void> {
+  g.snd.sfx('draw', { vol: 0.7, rate: 0.8 });
+  await g.dir.tween(PULL, (k) => uncover(stroke, 0, k));
+  g.snd.sfx('stamp', { vol: 0.6 });
+}
+
+async function wipeAway(g: Game, stroke: HTMLElement): Promise<void> {
+  g.snd.sfx('draw', { vol: 0.35, rate: 1.15 });
+  await g.dir.tween(LEAVE, (k) => uncover(stroke, k, 1));
+  stroke.remove();
+}
+
+/** What can be seen of the stroke: from one part of its length to another. */
+function uncover(el: HTMLElement, from: number, to: number): void {
+  el.style.clipPath = `inset(-20% ${(1 - to) * 100}% -20% ${from * 100}%)`;
+}
+
+function strokeAcross(seed: number): string {
+  const { w, h: height } = STROKE;
+  const pull = (fill: string): string => swash(w, height - 14, { seed, fill, dry: 17, run: 0.55 });
+  return uri(w, height, group(pull(PINK), 0, 14) + pull(INK));
+}
+
+const countUp = (g: Game, place: HTMLElement, watts: number): Promise<void> =>
+  g.dir.tween(COUNT, (k) => {
+    place.textContent = `${amount(watts * k)} W`;
+  });
+
+// ------------------------------------------------------------------ the rules of the house
+
+async function pinTheRules({ g, hud }: CardTable, run: Run): Promise<HTMLElement> {
+  const lines = run.tonight.map(houseRule).map(({ name, text }) => {
+    return h('div', null, h('b', null, g.tr(name)), h('p', null, g.tr(text)));
+  });
+  const paper = h('div.tb-tonight', null, ...lines);
+  hud.el.append(paper);
+  note(paper, { seed: run.night + 3, drop: 14 });
+  g.snd.sfx('page', { vol: 0.8 });
+  await g.dir.tween(
+    PULL,
+    (k) => moveTo(paper, { x: 0, y: lerp(-700, 0, k), scale: 1, turn: lerp(7, -2, k) }),
+    outBack,
+  );
+  return paper;
+}
+
+async function flyToTheWall(g: Game, paper: HTMLElement): Promise<void> {
+  const { x, y, scale } = TO_THE_WALL;
+  await g.dir.tween(
+    LEAVE,
+    (k) => moveTo(paper, { x: x * k, y: y * k, scale: lerp(1, scale, k), turn: -2 }),
+    inCubic,
+  );
+  paper.remove();
+}
+
+interface Pose {
+  x: number;
+  y: number;
+  scale: number;
+  turn: number;
+}
+
+function moveTo(paper: HTMLElement, { x, y, scale, turn }: Pose): void {
+  paper.style.transform = `translate(${x}px, ${y}px) scale(${scale}) rotate(${turn}deg)`;
+}

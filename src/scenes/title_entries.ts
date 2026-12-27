@@ -11,7 +11,7 @@ import { dailyOf, dayOf } from '../rules/daily.ts';
 import type { Run } from '../rules/model.ts';
 import { FIRST_PLAN, isNewcomer, type DayResult } from '../rules/profile.ts';
 import { stringKind } from '../rules/strings.ts';
-import { showCollection } from '../table/collection.ts';
+import { collectionPage } from '../table/collection.ts';
 import { mayStartAnew, resumeRun, startPlan } from '../table/flow.ts';
 import { amount } from '../table/numbers.ts';
 import { startPage } from '../table/start.ts';
@@ -61,7 +61,7 @@ export function titleEntries(g: Game, title: TitleActions): Entry[] {
     ...(table ? [goOn(g, table, title)] : []),
     play(title),
     tonight(g, title),
-    collection(g, title),
+    collection(title),
     ...(DEMO ? [store()] : []),
     ...forever,
   ];
@@ -117,12 +117,12 @@ function tonight(g: Game, title: TitleActions): Entry {
 const wayOfTheDay = (g: Game, { won, night, watts }: DayResult): string =>
   g.tr(won ? TITLE.dailyWon : TITLE.dailyDone, { n: night, watts: amount(watts) });
 
-const collection = (g: Game, title: TitleActions): Entry => ({
+const collection = (title: TitleActions): Entry => ({
   text: TITLE.collection,
   icon: 'heart',
   go: 'collection',
   look: { eyes: 'calm', ant: 'calm', wings: 'open' },
-  pick: () => title.open(() => showCollection(g)),
+  pick: () => title.turnTo(collectionPage),
 });
 
 const store = (): Entry => ({
@@ -135,7 +135,7 @@ const store = (): Entry => ({
 
 const options = (title: TitleActions): Entry => ({
   text: M.options,
-  icon: 'bulb',
+  icon: 'spiral',
   go: 'options',
   small: true,
   look: { eyes: 'calm', ant: 'left', wings: 'calm' },

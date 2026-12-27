@@ -6,6 +6,7 @@ import { clamp } from '../../engine/ease.ts';
 import type { Game } from '../../game.ts';
 import { lampKind, type LampId } from '../../rules/lamps.ts';
 import type { Part } from '../../rules/model.ts';
+import { snug } from '../../ui/loud.ts';
 import { skins } from '../../ui/parts.ts';
 import { at, edges, INK, line, PAPER, paper, PINK, poly, ring, uri, type Sheet } from '../../ui/scrawl.ts';
 import { partsOf } from './matches.ts';
@@ -18,6 +19,10 @@ const ON_PAPER: Record<Part, string> = {
   wings: '#a86f00',
 };
 
+/** A long name is written smaller, so that it stays on one line. */
+const ONE_LINE = 48;
+const SMALLEST_NAME = 30;
+
 /** A sheet that lies in the dark, because you cannot have what it says. */
 const IN_THE_DARK = '#a99cc0';
 
@@ -25,8 +30,10 @@ const IN_THE_DARK = '#a99cc0';
 export function onPaper(el: HTMLElement, seed: number): void {
   const sheet = { seed, drop: 8, line: 4.5 };
   requestAnimationFrame(() => {
+    if (!el.offsetWidth) return;
+    for (const name of el.querySelectorAll<HTMLElement>('.sp-name'))
+      snug(name, ONE_LINE, Infinity, SMALLEST_NAME);
     const [w, high] = [el.offsetWidth, el.offsetHeight];
-    if (!w) return;
     const put = (name: string, more: Sheet): void =>
       el.style.setProperty(name, uri(w, high, paper(w, high, { ...sheet, ...more })));
     put('--rest', {});
@@ -46,20 +53,18 @@ export function closeUp([x, y]: readonly [number, number], words: (Node | string
   return sheet;
 }
 
-/** Everything about a lamp that has to be read before you buy it: its name, one sentence, and its sign. */
+/** Everything about a lamp that has to be read before you buy it: its name, one sentence, and its stamp. */
 export function lampWords(g: Game, id: LampId): HTMLElement[] {
   const { name, text } = lampKind(id);
-  return [
-    h('b.sp-name', null, g.tr(name)),
-    h('p', null, ...inColours(g.tr(text))),
-    ...partsOf(id).map(oneMoreLie),
-  ];
+  const words = [h('b.sp-name', null, g.tr(name)), h('p', null, ...inColours(g.tr(text)))];
+  const parts = partsOf(id);
+  return parts.length ? [...words, oneMoreLie(parts)] : words;
 }
 
-/** Her part, and the ✗ that it gets on top: the same signs as in the notebook. */
-function oneMoreLie(part: Part): HTMLElement {
-  const sign = h('i', { style: { backgroundImage: iconUrl(part, 132, STAMP[part]) } });
-  return h('span.sp-lie', { style: { color: ON_PAPER[part] } }, sign, h('b', null, '+✗'));
+/** Stamped on the lower edge: her part, and the ✗ that it gets on top. The same signs as in the notebook. */
+function oneMoreLie(parts: readonly Part[]): HTMLElement {
+  const signs = parts.map((part) => h('i', { style: { backgroundImage: iconUrl(part, 132, STAMP[part]) } }));
+  return h('span.sp-lie', { style: { color: ON_PAPER[parts[0]] } }, ...signs, h('b', null, '+✗'));
 }
 
 const NUMBERS = /([+]?\d[\d.,]*\s[VA]\b|x\d[\d.]*)/;

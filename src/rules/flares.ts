@@ -1,11 +1,25 @@
 /** Lets the lamps answer: every lamp that has something to say at a moment does so, from left to right. */
 import { lampKind, type Flare, type LampId, type Moment } from './lamps.ts';
 import type { Lamp, LampChange, Round, Run, Session } from './model.ts';
+import { rollBelow } from './random.ts';
 import { actingLamp, darkSockets, isLit } from './sockets.ts';
 
 /** What a moment is about. Everything that is not mentioned is "no" or "nobody". */
 export type Occasion = Partial<
-  Pick<Flare, 'quiet' | 'changed' | 'sticker' | 'part' | 'nth' | 'free' | 'jackpot'>
+  Pick<
+    Flare,
+    | 'quiet'
+    | 'changed'
+    | 'picture'
+    | 'worth'
+    | 'sticker'
+    | 'atEnd'
+    | 'part'
+    | 'nth'
+    | 'free'
+    | 'jackpot'
+    | 'roundsLeft'
+  >
 >;
 
 export function fire({ run, tell }: Session, moment: Moment, occasion: Occasion = {}): void {
@@ -48,11 +62,15 @@ class Answer implements Flare {
   readonly darkSockets: number;
   readonly quiet: boolean;
   readonly changed: boolean;
+  readonly picture: Flare['picture'];
+  readonly worth: number;
   readonly sticker: Flare['sticker'];
+  readonly atEnd: boolean;
   readonly part: Flare['part'];
   readonly nth: number;
   readonly free: boolean;
   readonly jackpot: boolean;
+  readonly roundsLeft: number;
 
   constructor(run: Run, lamp: Lamp, occasion: Occasion) {
     this.run = run;
@@ -62,11 +80,19 @@ class Answer implements Flare {
     this.darkSockets = darkSockets(run);
     this.quiet = occasion.quiet ?? false;
     this.changed = occasion.changed ?? false;
+    this.picture = occasion.picture ?? null;
+    this.worth = occasion.worth ?? 0;
     this.sticker = occasion.sticker ?? null;
+    this.atEnd = occasion.atEnd ?? false;
     this.part = occasion.part ?? null;
     this.nth = occasion.nth ?? 0;
     this.free = occasion.free ?? false;
     this.jackpot = occasion.jackpot ?? false;
+    this.roundsLeft = occasion.roundsLeft ?? 0;
+  }
+
+  chance(oneIn: number): boolean {
+    return rollBelow(this.run.random, oneIn) === 0;
   }
 
   volts(more: number): void {

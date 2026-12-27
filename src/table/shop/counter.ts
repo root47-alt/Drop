@@ -8,6 +8,7 @@ import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import type { Choice, Run } from '../../rules/model.ts';
 import { NIGHTS } from '../../rules/night.ts';
+import { snug } from '../../ui/loud.ts';
 import { Nav } from '../../ui/nav.ts';
 import { btn } from '../../ui/parts.ts';
 import { PINK } from '../../ui/scrawl.ts';
@@ -29,6 +30,9 @@ import { Tomorrow } from './tomorrow.ts';
 import { Wishes } from './wishes.ts';
 
 const WALK_MS = 300;
+/** So much room is there for the words on the way out. */
+const WAY_OUT_WIDE = 258;
+const WAY_OUT_HIGH = 74;
 
 export class Counter {
   readonly el = h('div.sp');
@@ -84,10 +88,9 @@ export class Counter {
     this.hand = new Hand(this);
     this.hints = new Hints(this);
     this.el.append(
-      this.tomorrow.el,
+      h('div.sp-news-of-the-day', null, this.tomorrow.el, this.newspaper.el),
       this.offers.el,
       this.goods.el,
-      this.newspaper.el,
       this.till.el,
       this.wayOut,
       this.hints.el,
@@ -104,13 +107,15 @@ export class Counter {
   private makeWayOut(): HTMLElement {
     const { g } = this;
     const go = (): void => this.leave({ do: 'next night' });
-    return btn(g.tr(TABLE.nextNight), go, {
+    const out = btn(g.tr(TABLE.nextNight), go, {
       fill: PINK,
       cls: 'big.sp-out',
       sub: g.tr(SHOP.leave),
       go: 'next night',
       seed: 4,
     });
+    requestAnimationFrame(() => snug(out.querySelector('.tx')!, WAY_OUT_HIGH, WAY_OUT_WIDE));
+    return out;
   }
 
   private navigate(): Nav {
@@ -161,13 +166,13 @@ export class Counter {
     g.spot = '';
     sounds.leaveShop();
     el.classList.add('leaving');
-    hud.el.classList.remove('shop');
     this.walkBack();
     g.world.strand = room;
     await g.dir.tween(WALK_MS, (k) => (room.there = 1 - k), outQuad);
     g.world.strand = strand;
     g.ticks.delete(this.tick);
     el.remove();
+    hud.el.classList.remove('shop');
     strand.show(this.run);
     sounds.play(0);
   }
@@ -194,6 +199,12 @@ export class Counter {
     this.album = new Album(this.g, run.pictures, run.shop!.sticker!);
     this.el.append(this.album.el);
     return this.album;
+  }
+
+  /** You keep your dust. */
+  closeAlbum(): void {
+    this.album?.close();
+    this.album = null;
   }
 
   private update(dt: number): void {
@@ -228,9 +239,9 @@ export class Counter {
     this.table.hud.el.classList.toggle('busy', isBusy);
   }
 
-  /** With keys something is always chosen. The mouse chooses by itself. */
+  /** Chooses something for you: what you have just moved is what you look at. */
   focus(el: HTMLElement): void {
-    if (this.g.input.mode === 'keys') this.nav.focus(el, true);
+    this.nav.focus(el, true);
   }
 
   /** With a finger the first tap only looks, because nothing can hover. */

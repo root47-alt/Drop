@@ -1,0 +1,118 @@
+/**
+ * You hold the Blackout and may say one word: "Mine!" or "Yours!". One of them makes her take it back.
+ * Two speech bubbles, one on each side of the card. The parts of her that point at a word pin their tag to it.
+ */
+import { TABLE } from '../content/table.ts';
+import { h } from '../engine/dom.ts';
+import type { Game } from '../game.ts';
+import type { Part, Round, Slips, Word, WordClaim } from '../rules/model.ts';
+import { area, CREAM, edges, PINK, svg } from '../ui/scrawl.ts';
+import type { P2 } from '../art/brush.ts';
+import type { TagPictures, Verdict } from './tags.ts';
+
+const WORDS: readonly Word[] = ['mine', 'yours'];
+const WIDTH = 380;
+const HEIGHT = 250;
+/** The middle of each bubble on the stage. */
+const PLACES: Record<Word, readonly [number, number]> = { mine: [604, 662], yours: [1316, 662] };
+/** Corners of the bubble. Its tail points down at you, because it is you who speaks. */
+const OUTLINE: P2[] = [
+  [26, 58],
+  [190, 40],
+  [352, 54],
+  [364, 112],
+  [350, 176],
+  [236, 186],
+  [196, 238],
+  [178, 188],
+  [32, 180],
+  [14, 118],
+];
+
+export class WordBubbles {
+  readonly el = h('div.tb-words.off');
+  private readonly bubbles: Record<Word, HTMLButtonElement>;
+  private onWord: (word: Word) => void = () => {};
+
+  constructor(
+    private readonly g: Game,
+    private readonly tags: TagPictures,
+  ) {
+    this.bubbles = { mine: this.makeBubble('mine'), yours: this.makeBubble('yours') };
+    this.el.append(this.bubbles.mine, this.bubbles.yours);
+  }
+
+  private makeBubble(word: Word): HTMLButtonElement {
+    const [x, y] = PLACES[word];
+    const place = { left: `${x - WIDTH / 2}px`, top: `${y - HEIGHT / 2}px` };
+    const bubble = h(
+      `button.tb-bubble.${word}`,
+      { style: place, onclick: () => this.onWord(word) },
+      h('span.skin', { html: bubbleShape(CREAM) }),
+      h('span.skin.hot', { html: bubbleShape(PINK) }),
+      h('span.word', null, this.g.tr(TABLE[word])),
+      h('span.tags'),
+    );
+    return bubble as HTMLButtonElement;
+  }
+
+  /** Both bubbles, in the order in which keys and pads walk through them. */
+  get buttons(): HTMLElement[] {
+    return WORDS.map((word) => this.bubbles[word]);
+  }
+
+  /** The bubbles pop up, without tags. */
+  open(): void {
+    this.el.classList.remove('off');
+    for (const word of WORDS) {
+      this.bubbles[word].classList.remove('said', 'unsaid');
+      this.tagsOf(word).replaceChildren();
+    }
+    this.allow(null);
+  }
+
+  close(): void {
+    this.el.classList.add('off');
+  }
+
+  /** From now on a word can be said, or with null no more. */
+  allow(onWord: ((word: Word) => void) | null): void {
+    this.onWord = onWord ?? (() => {});
+    for (const button of Object.values(this.bubbles)) button.disabled = !onWord;
+  }
+
+  /** Where the tags of a bubble hang: the end of the chalk line. */
+  tagPlace(word: Word): [number, number] {
+    const [x, y] = PLACES[word];
+    return [x, y - HEIGHT / 2 + 10];
+  }
+
+  /** A part of her points at this word. */
+  tag({ part, word }: Omit<WordClaim, 'lie'>, slips: Slips): void {
+    this.tagsOf(word).append(this.tagPicture(part, this.tags.openPicture(part, slips)));
+  }
+
+  /** You have said one of them. The tags show who lied. */
+  say(said: Word | null, claims: readonly WordClaim[], slips: Round['slips']): void {
+    this.allow(null);
+    for (const word of WORDS) this.bubbles[word].classList.add(word === said ? 'said' : 'unsaid');
+    for (const { part, word, lie } of claims) {
+      const verdict: Verdict = lie ? 'lie' : 'truth';
+      const judged = this.tagPicture(part, this.tags.judgedPicture(part, slips[part], verdict));
+      this.tagsOf(word).querySelector(`[data-part=${part}]`)?.replaceWith(judged);
+    }
+  }
+
+  private tagPicture(part: Part, picture: HTMLCanvasElement): HTMLElement {
+    picture.dataset.part = part;
+    return picture;
+  }
+
+  private tagsOf(word: Word): HTMLElement {
+    return this.bubbles[word].querySelector('.tags')!;
+  }
+}
+
+function bubbleShape(fill: string): string {
+  return svg(WIDTH, HEIGHT, area(OUTLINE, fill, false) + edges(OUTLINE, 9, 4, 5));
+}

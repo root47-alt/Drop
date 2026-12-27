@@ -15,10 +15,10 @@ import type { Shining } from './room.ts';
 
 /** Where his lamps hang, in stage pixels. */
 const HOOKS: readonly Place[] = [
-  [518, 288],
-  [814, 298],
-  [1110, 298],
-  [1406, 288],
+  [518, 280],
+  [814, 290],
+  [1110, 290],
+  [1406, 280],
 ];
 /** They hang closer to you than the lamps on your string. */
 export const OFFER_SIZE = 1.12;
@@ -125,6 +125,7 @@ export class Offer {
       easing: 'cubic-bezier(.2, 1.4, .4, 1)',
       fill: 'backwards',
     });
+    this.swing.snap(0);
     this.swing.kick(3.2);
   }
 

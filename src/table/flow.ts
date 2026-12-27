@@ -29,8 +29,10 @@ export function startPlan(
     throwAwayRun(g);
     g.data.profile = beginRun(g.data.profile, plan);
     const { run, steps } = startInSteps(seed, { ...plan, ...rangeFor(g, plan) });
+    const isPrepared = !!(await testbench())?.prepare(run, g.q);
     const table = await openTable(g, run);
-    await table.showSteps(steps);
+    if (isPrepared) table.restore();
+    else await table.showSteps(steps);
     await playUntilTheEnd(table);
   };
 }
@@ -88,9 +90,12 @@ async function openTable(g: Game, run: Run): Promise<CardTable> {
   g.data.table = structuredClone(run);
   g.store();
   keepBooksOf(table);
-  if (import.meta.env.DEV && g.q.has('auto')) await letARobotPlay(table, g.q.get('auto')!);
+  (await testbench())?.sitDown(table, g.q);
   return table;
 }
+
+/** Switches in the address bar, for trying things out. They exist only while the game is being made. */
+const testbench = async () => (import.meta.env.DEV ? import('./testbench.ts') : null);
 
 /** Everything that is seen, owned or done counts at once, also if the run is never finished. */
 function keepBooksOf(table: CardTable): void {
@@ -155,11 +160,4 @@ function leave(g: Game, next: Exclude<AfterRun, 'stay up'>, plan: Plan): void {
     title: (game) => title(game),
   };
   g.flow(scenes[next]);
-}
-
-/** ?table=7&auto=reader: a robot plays, so that everything can be seen and tested without hands. */
-async function letARobotPlay(table: CardTable, kind: string): Promise<void> {
-  const { robotFor, robotChoice } = await import('./robotseat.ts');
-  const robot = robotFor(kind, table.run.seed);
-  table.choose = async () => robotChoice(robot, table.run);
 }

@@ -1,0 +1,66 @@
+/**
+ * Switches in the address bar for trying things out. Only in the development version.
+ *
+ * A robot plays:
+ *   ?table=7&auto=reader               the whole run (reader, glance or blind)
+ *   ?table=7&auto=reader&until=word    until this moment, then it is your turn (see MOMENTS)
+ * The run starts with other things on the table:
+ *   ?table=7&tricks=sugar,flashlight&lamps=disco,siren,rose&dust=9&night=3&head=0.5&rules=bow&kissed=0,1
+ */
+import { newRobot, think, type Robot } from '../../tools/run/robots.ts';
+import type { HouseRuleId } from '../rules/houserules.ts';
+import type { LampId } from '../rules/lamps.ts';
+import type { Run } from '../rules/model.ts';
+import { LIMITS } from '../rules/night.ts';
+import { newLamp } from '../rules/shop.ts';
+import type { TrickId } from '../rules/tricks.ts';
+import { askForChoice } from './asking.ts';
+import type { CardTable } from './cardtable.ts';
+
+const READS: Record<string, Robot['reads']> = { reader: 'well', glance: 'glance', blind: 'blind' };
+
+/** Moments that are worth looking at. */
+const MOMENTS: Record<string, (run: Run) => boolean> = {
+  word: (run) => run.phase === 'word' && run.table.words > 0,
+  shop: (run) => run.phase === 'shop',
+  sticker: (run) => run.phase === 'shop' && !!run.shop?.sticker,
+  rule: (run) => run.phase === 'card' && run.tonight.length > 0,
+  dizzy: (run) => run.phase === 'card' && run.head > run.limit * 0.6,
+  full: (run) => run.phase === 'card' && run.sockets.filter(Boolean).length >= 7,
+  charged: (run) => run.phase === 'card' && run.table.pairs >= 3,
+};
+
+/** A robot takes your chair, until the moment that `until` names. */
+export function sitDown(table: CardTable, q: URLSearchParams): void {
+  const kind = q.get('auto');
+  if (!kind) return;
+  const reads = READS[kind] ?? 'glance';
+  const robot = newRobot(reads, reads === 'blind' ? 'random' : 'well', table.run.seed + 17);
+  const isMyTurn = MOMENTS[q.get('until') ?? ''] ?? (() => false);
+  let left = false;
+  table.choose = async () => {
+    left ||= isMyTurn(table.run);
+    return left ? askForChoice(table) : think(table.run, robot);
+  };
+}
+
+/** Changes a fresh run as the address bar says. Returns false if it says nothing. */
+export function prepare(run: Run, q: URLSearchParams): boolean {
+  const list = (name: string): string[] => q.get(name)?.split(',') ?? [];
+  const names = ['tricks', 'lamps', 'dust', 'night', 'head', 'rules', 'kissed'];
+  if (!names.some((name) => q.has(name))) return false;
+  if (q.has('tricks')) run.tricks = list('tricks') as TrickId[];
+  if (q.has('lamps')) {
+    const lamps = list('lamps') as LampId[];
+    run.sockets = run.sockets.map((_, socket) => (lamps[socket] ? newLamp(lamps[socket]) : null));
+  }
+  if (q.has('dust')) run.dust = Number(q.get('dust'));
+  if (q.has('night')) {
+    run.night = Number(q.get('night')) - 1;
+    run.limit = LIMITS[run.night];
+  }
+  if (q.has('head')) run.head = Math.floor(run.limit * Number(q.get('head')));
+  if (q.has('rules')) run.tonight = list('rules') as HouseRuleId[];
+  if (q.has('kissed')) run.table.kissed = list('kissed').map(Number);
+  return true;
+}

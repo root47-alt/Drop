@@ -1,6 +1,6 @@
 /** One night: she can take a certain amount of light, and you have a few rounds to make her dizzy. */
-import { fire } from './flares.ts';
-import { houseRule, isTonight } from './houserules.ts';
+import { fire, strengthOf } from './flares.ts';
+import { houseRule, isTonight, payFor } from './houserules.ts';
 import { lampKind } from './lamps.ts';
 import type { Run, Session } from './model.ts';
 import { dealRound } from './round.ts';
@@ -14,19 +14,15 @@ export const ROUNDS = 4;
 export const SOCKETS = 8;
 
 /** She trains every day: watts she can take, night by night. */
-export const LIMITS = [60, 150, 400, 1100, 3000, 8000, 20000];
-/** After the week she can take three times as much every night. */
-const ENDLESS_GROWTH = 3;
+export const LIMITS = [60, 150, 420, 1200, 3500, 10000, 26000];
+/** After the week she can take twice as much every night. */
+const ENDLESS_GROWTH = 2;
 
 const DUST_FOR_A_NIGHT = 4;
 const DUST_FOR_AN_UNUSED_ROUND = 1;
 const DUST_FROM_HER_WINGS = 4;
-/** More light than she can take makes dust fall off her wings. */
-const OVERLOAD: readonly { times: number; dust: number }[] = [
-  { times: 10, dust: 6 },
-  { times: 5, dust: 4 },
-  { times: 2, dust: 2 },
-];
+/** So many times over what she can take. Every step makes more dust fall off her wings, so there is always a next goal. */
+export const OVERLOAD_STEPS: readonly number[] = [2, 3, 5, 8, 12, 20, 30, 50, 100, 200, 500, 1000];
 
 export const isLastNight = (run: Run): boolean => run.night === NIGHTS - 1;
 
@@ -40,19 +36,23 @@ function limitOf(run: Run): number {
 
 export function startNight(session: Session): void {
   const { run, tell } = session;
-  run.again = false;
+  const paid = run.again ? 0 : payFor(run.tomorrow);
+  run.dust += paid;
   run.shop = null;
   run.tonight = run.tomorrow;
   run.tomorrow = [];
-  run.pastRules.push(...run.tonight);
+  if (!run.again) run.pastRules.push(...run.tonight);
+  run.again = false;
   run.round = 0;
   run.pairsTonight = 0;
+  run.caughtTonight = 0;
+  run.inARow = 0;
   run.rounds = isTonight(run, 'hurry') ? 3 : (stringKind(run.start).rounds ?? ROUNDS);
   run.head = 0;
   run.limit = limitOf(run);
   for (const lamp of run.sockets) if (lamp) lamp.dark = false;
   run.table.kissed = [];
-  tell({ type: 'night', night: run.night, limit: run.limit, rules: run.tonight });
+  tell({ type: 'night', night: run.night, limit: run.limit, rules: run.tonight, paid });
   fire(session, 'night');
   dealRound(session);
 }
@@ -71,16 +71,27 @@ export function finishRound(session: Session, watts: number): void {
   else sheStaysSober(session);
 }
 
-export const overloadDust = (overload: number): number =>
-  OVERLOAD.find(({ times }) => overload >= times)?.dust ?? 0;
+/** Two for the first step, and one more for every other one. */
+export function overloadDust(overload: number): number {
+  const steps = OVERLOAD_STEPS.filter((times) => overload >= times).length;
+  return steps === 0 ? 0 : steps + 1;
+}
+
+/** What falls off her wings if she has flopped with so many times over what she can take. */
+export function dustOfAFlop(run: Run, overload: number): number {
+  const unusedRounds = run.rounds - run.round;
+  const forTooMuch = overloadDust(overload) * (1 + strengthOf(run, 'plasma'));
+  return DUST_FOR_A_NIGHT + unusedRounds * DUST_FOR_AN_UNUSED_ROUND + forTooMuch;
+}
 
 function sheFlops(session: Session): void {
   const { run, tell } = session;
   const overload = run.head / run.limit;
   const unusedRounds = run.rounds - run.round;
-  const dust = DUST_FOR_A_NIGHT + unusedRounds * DUST_FOR_AN_UNUSED_ROUND + overloadDust(overload);
+  const dust = dustOfAFlop(run, overload);
   run.dust += dust;
   countVictory(run, overload, unusedRounds);
+  fire(session, 'flop', { roundsLeft: unusedRounds });
   tell({ type: 'she flops', overload, dust });
   if (isLastNight(run)) {
     run.phase = 'won';
@@ -97,6 +108,7 @@ function countVictory(run: Run, overload: number, unusedRounds: number): void {
   stats.mostDust = Math.max(stats.mostDust, run.dust);
   if (run.round === 1) stats.firstRoundNights++;
   if (unusedRounds === 0) stats.lastRoundNights++;
+  if (run.caughtTonight === 0) stats.blindNights++;
   if (run.sockets.length - darkSockets(run) <= 3) stats.darkNights++;
 }
 
