@@ -25,7 +25,7 @@ export interface Mark { part: Part; k: Spring; wrong: boolean }
 export class CardView {
   x = new Spring(W / 2, W / 2, 190, 0.78); y = new Spring(-200, -200, 190, 0.78); r = new Spring(0, 0, 170, 0.7); s = new Spring(1, 1, 230, 0.62);
   /** 0 back, 1 face. */ flip = new Spring(0, 0, 150, 0.85);
-  zone: Zone = 'fly'; alpha = 1; hot = 0; hotNow = 0; marks: Mark[] = []; bow = false; z = 0; shake = 0; dim = 0; /** You have looked at it: its face stays pinned to the back. */ seen = false;
+  zone: Zone = 'fly'; alpha = 1; hot = 0; hotNow = 0; marks: Mark[] = []; bow = false; z = 0; shake = 0; dim = 0; /** You have looked at it: its face stays pinned to the back. */ seen = false; /** 0 new, 1 played four thousand times: the other side shines through. */ worn = 0;
   constructor(readonly id: number, readonly sym: Sym) {}
   to(x: number, y: number, r = 0, s = 1): this { this.x.to = x; this.y.to = y; this.r.to = r; this.s.to = s; return this; }
   jump(x: number, y: number, r = 0, s = 1): this { this.x.snap(x); this.y.snap(y); this.r.snap(r); this.s.snap(s); return this; }
@@ -190,6 +190,7 @@ export class World {
     g.sprite(t, mul(mul(m, place(c.x.x + dx + q + 6, c.y.x + dy + 10, c.r.x, c.s.x, c.s.x)), place(0, 0, 0, sx * 0.5, 0.5, t.w / 2, t.h / 2)), { flat: { color: [0, 0, 0], k: 1 }, alpha: 0.38 * c.alpha });
     if (c.hotNow > 0.02) g.sprite(this.art.glow, mul(at, place(0, 0, 0, (CW * 2.1) / 256, (CH * 1.9) / 256, 128, 128)), { tint: [1, 0.3, 0.62], alpha: 0.42 * c.hotNow * c.alpha, blend: 'add' });
     g.sprite(t, base, { alpha: c.alpha, tint: [L, L * 0.985, L * 1.03].map((v) => Math.min(1.1, v * (1 - c.dim * 0.5) + c.hotNow * 0.06)) as RGB });
+    if (c.worn > 0.01) { const o = front ? this.art.back : this.art.face[c.sym]; g.sprite(o, mul(at, place(0, 0, 0, -sx * 0.5, 0.5, o.w / 2, o.h / 2)), { alpha: c.alpha * c.worn * (front ? 0.14 : 0.46), tint: [L, L * 0.985, L * 1.03] }); }
     // Everything pinned to a card of hers sits on the strip that the next card leaves free.
     const F = hers ? this.fan() : null, col = F && !this.ritual ? -CW / 2 + Math.min(52, ((F.R + 80) * F.step) / F.s / 2 || 52) : 0, side = F && this.ritual && c.id === this.hers[0] ? -16 : 0;
     if (c.bow && !front) g.sprite(this.art.bow, mul(at, place(col, -CH / 2 + 4, -0.08, 0.58, 0.58, 64, 64)), { alpha: c.alpha, tint: [L, L, L] });

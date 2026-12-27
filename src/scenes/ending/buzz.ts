@@ -1,7 +1,8 @@
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { kiss } from '../../art/cards.ts';
-import { INK, PINK, data, fill, group, poly, spot, svg, wob, type P2, type P3 } from '../../ui/scrap.ts';
+import { card } from '../../ui/cutin.ts';
+import { INK, PINK, data, dice, doodle, fill, group, poly, spot, svg, wob, type P2, type P3 } from '../../ui/scrap.ts';
 import { ln } from '../phone/draw.ts';
 import { photo } from '../photo.ts';
 import { carve, cast, grain, within } from './ink.ts';
@@ -51,4 +52,14 @@ export interface Zapper { el: HTMLElement; /** It lights, or it does not. It nev
 export async function hangs(): Promise<Zapper> {
   const [off, on] = await Promise.all([bake(data(zapper(false)), ZAW, ZAH), bake(data(zapper(true)), ZAW, ZAH)]), fire = h('i.fire', { html: sparks() }), el = h('div.en-zap', null, h('i.halo'), off, on, fire);
   return { el, lit: (v) => { el.classList.toggle('lit', v); }, zap: () => { fire.animate([{ opacity: 1, transform: 'rotate(-8deg) scale(.7)' }, { opacity: 1, transform: 'rotate(5deg) scale(1.08)', offset: 0.45 }, { opacity: 0, transform: 'rotate(9deg) scale(1.2)' }], { duration: 380, easing: 'steps(6)' }); } };
+}
+
+/** The same card held up to your nose, with everything that one can read on it. The words and the photo are those of the first night. */
+export function idheld(g: Game): HTMLElement {
+  const e = card(g, h('img', { src: 'art/cut/id.webp', alt: '' })), p: P2[] = [[10, 16], [330, 7], [652, 14], [648, 210], [655, 420], [320, 424], [7, 415], [13, 220]], c = '#f3b3cc', wave = (y: number, i: number): string => ln(Array.from({ length: 9 }, (_, q) => [24 + q * 78, y + 13 * Math.sin(q * 1.15 + i * 0.7) + 3 * wob(q, i), q % 2 ? 4 : 2] as P3), c, i);
+  // A pattern that is meant to be hard to copy, and a moth that has been stamped over it. Then forty years of trouser pocket in one month.
+  const face = Array.from({ length: 12 }, (_, i) => wave(34 + i * 35, i)).join('') + group(doodle('moth', '#fff3f7', 4), 500, 52, 0.78, 9) + ln([[30, 30, 3], [320, 22, 11], [628, 30, 3]], '#d9155a', 4) + ln([[36, 40, 1], [300, 35, 3], [560, 38, 1]], '#ffffff', 5) + ln([[418, 424, 1], [470, 330, 3], [560, 262, 2], [655, 236, 1]], '#c98aa6', 6) + ln([[424, 424, 1], [474, 336, 2], [562, 268, 1.4], [655, 243, 0.6]], '#ffffff', 7) + ln([[20, 330, 1], [54, 366, 3], [72, 420, 1]], '#c98aa6', 8), ear: P2[] = [[592, 13], [655, 14], [652, 74]];
+  const sheet = svg(690, 460, `<path d="${poly(p.map(([x, y]) => [x + 15, y + 19]))}" fill="${INK}" opacity=".72"/>` + carve(p, '#ffd9e6', 9, 3, { soft: false, shade: 11, tone: '#eab0c8', deep: 27, gap: 7, width: 2.4, cross: 0.3 }) + within(p, face, false) + carve([[592, 13], [612, 58], [652, 74]], '#fff3f7', 7, 6, { soft: false, shade: 6, tone: '#e0a8bf', deep: 16, gap: 5, width: 2.2 }) + ln([[588, 10, 5], [610, 58, 9], [656, 77, 5]], INK, 9) + `<path d="${poly(ear)}" fill="none"/>` + ln([[10, 16, 4], [330, 7, 8], [590, 12, 6]], INK, 10) + ln([[655, 78, 7], [649, 210, 13], [656, 420, 9]], INK, 11) + ln([[656, 421, 9], [330, 426, 14], [7, 416, 6]], INK, 12));
+  const q: P2[] = [[9, 10], [252, 6], [255, 302], [6, 306]], frame = svg(262, 316, q.map((a, i) => { const z = q[(i + 1) % 4], big = i === 1 || i === 2; return ln([[a[0], a[1], big ? 9 : 5], [(a[0] + z[0]) / 2 + 2 * wob(i, 3), (a[1] + z[1]) / 2 + 2 * wob(i, 5), big ? 13 : 7], [z[0], z[1], big ? 9 : 5]], INK, i + 3); }).join('') + [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ln([[247, 296 - i * 11, 3], [228 - i * 2.4, 299 - i * 12, 1.8], [214 - i * 3 + 9 * dice(i, 3), 301 - i * 12, 0.6]], INK, i)).join('') + ln([[106, 2, 5], [128, 0, 8], [150, 3, 5]], '#8f86a8', 8) + ln([[108, 1, 1], [128, -1, 2.4], [148, 1, 1]], '#ffffff', 9));
+  e.classList.add('en-idheld'); e.style.backgroundImage = ''; e.prepend(h('i', { html: sheet })); e.querySelector('.ci-photo')!.append(h('i', { html: frame })); return e;
 }

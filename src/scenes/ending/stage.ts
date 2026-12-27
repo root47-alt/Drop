@@ -6,10 +6,10 @@ import type { Game } from '../../game.ts';
 import type { Bulb } from '../../game/run.ts';
 import { CREAM, INK, data, doodle, group, outline, poly, sheetBack, svg, wob, type P2 } from '../../ui/scrap.ts';
 import { E } from '../../ui/strings_ending.ts';
-import { card } from '../../ui/cutin.ts';
 import { pose, type PlayOpt } from '../play.ts';
 import { bubble } from '../phone/shell.ts';
 import { eyelids, type Eye } from './eye.ts';
+import { idheld } from './buzz.ts';
 import { led, radio } from './minute.ts';
 
 /** Everything an ending needs besides the room and her: things that lie, drop, fly and pop up. They lie under the lines, so the words stay readable. */
@@ -86,7 +86,7 @@ export class Stage {
   /** The clock by the bed. `day`: the sun is on it. */
   clock(time: string, at: Partial<At> = {}, day = false): Prop & { time: (t: string) => void } { let now = time; const b = h('b', { html: led(time, day) }), p = this.put(h('div.en-clock', null, h('i', { html: radio() }), b), at) as Prop & { time: (t: string) => void }; p.time = (t) => { if (now === t) return; now = t; b.innerHTML = led(t, day); b.animate([{ opacity: 0.2, transform: 'translateY(6px)' }, {}], { duration: 260 }); this.g.snd.sfx('ui_move', { vol: 0.5, rate: 0.7 }); }; return p; }
   /** Her ID, the same card that she leaves on the first night. */
-  id(at: Partial<At> = {}, cls = ''): Prop { return this.put(card(this.g, h('img', { src: 'art/cut/id.webp', alt: '' })), at, cls); }
+  id(at: Partial<At> = {}, cls = ''): Prop { return this.put(idheld(this.g), at, cls); }
   /** A photo is taken. */
   snapshot(): void { this.g.snd.sfx('t_photo'); this.flash(0.55, [1, 1, 1], 320); }
 
