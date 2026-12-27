@@ -72,7 +72,8 @@ MOTH GIRL BLACKOUT. TypeScript + Vite, no framework, own WebGL2 renderer, DOM on
 - `node tools/lint_text.ts` checks every text (capitals in her handwriting, length, words we do not use).
 - `node tools/strings.ts` counts the texts, `list <lang> <file…>` makes a worklist, `build <lang>` makes the book of a language and lists what is missing. A changed English or Spanish line needs new translations.
 - `BASE=… V=1 C=1 LIMIT=60 node tools/robot.mjs "robot=notes&weeks=2&seed=1"` plays whole weeks. The robot answers `ui.choose` by itself; in `Nav` screens it presses random buttons that carry `data-go`. `?monkey=30` mashes everything (`…robot.mjs "monkey=30&seed=2"`, add `&jump=3` for a night).
-- Before you finish: `npx tsc --noEmit`, `npx vitest run`, robot and monkey without errors, every state photographed at 1280×720 and 844×390, in both languages.
+- `BASE=… node tools/keys.mjs` plays the table once with the keyboard and once with a pad (40 seconds) and says which key does not do what it promises. The robot never presses a key.
+- Before you finish: `npx tsc --noEmit`, `npx vitest run`, robot and monkey without errors, `tools/keys.mjs`, every state photographed at 1280×720 and 844×390, in both languages.
 - The machine has 4 cores and is painting pictures and rendering music at the same time. One browser at a time, no command over 90 seconds, close what you open. Software rendering is slow: a 1280×720 picture takes a few seconds. That is the machine, not your code.
 
 ## 5. Who owns what
