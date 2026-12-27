@@ -135,6 +135,7 @@ export class Voice {
   /** Nobody is playing any more, so for once there is time. After the last night the result page lets her talk. */
   private async saysGoodNight(): Promise<void> {
     await this.bubble.untilRead();
+    if (this.isAbout('still sober')) await this.table.lessons.tell('fuse');
     if (!this.isAbout('she flops') || this.isAbout('won')) return;
     this.table.g.dir.hold();
     const { lessons } = this.table;
@@ -170,10 +171,11 @@ export class Voice {
     );
   }
 
-  /** The side of the table where a paper about a lamp or a trick is open just now (tips.ts). */
+  /** The side of the table where a paper lies just now: about a lamp or a trick (tips.ts), or a lesson that you may still be reading. */
   private get paper(): Pointing['paper'] {
-    const paper = this.table.hud.el.querySelector('.tb-tip');
-    return paper ? (paper.matches('.left') ? 'left' : 'right') : undefined;
+    const { hud, lessons } = this.table;
+    const paper = hud.el.querySelector('.tb-tip');
+    return paper ? (paper.matches('.left') ? 'left' : 'right') : lessons.side;
   }
 
   /** What her parts are pointing at, or will point at in a moment. */

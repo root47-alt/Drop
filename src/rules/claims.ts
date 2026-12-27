@@ -13,8 +13,12 @@ export const picturesIn = (round: Round): number => round.fan.length - blackouts
 export const speakingParts = (run: Run): Part[] =>
   PARTS.filter((part) => !run.tonight.some((id) => houseRule(id).silent === part));
 
-/** Two parts point, three when she is excited, and one less when only two pictures are left: she pulls herself together. */
+/**
+ * Two parts point, three when she is excited, and one less when only two pictures are left: she pulls herself together.
+ * Before the very first card that somebody ever takes, only her mouth does: one certain lie, and nothing else to read.
+ */
 export function claimsPerCard(run: Run): number {
+  if (run.gentle && run.stats.cards === 0) return 1;
   const pointing = isTonight(run, 'openBook') ? 3 : 2;
   return picturesIn(run.table) <= 2 ? pointing - 1 : pointing;
 }

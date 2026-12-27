@@ -5,8 +5,8 @@ import type { Game } from '../../game.ts';
 import { note, pic } from '../../ui/parts.ts';
 import { svg, tape } from '../../ui/scrawl.ts';
 import { arrow, type Spot } from './arrow.ts';
-import { blackoutPicture, tagLegend, withMarks } from './marks.ts';
-import type { Place } from './places.ts';
+import { tagLegend, withMarks } from './marks.ts';
+import type { Place, Pointer } from './places.ts';
 
 const STAGE = { w: 1920, h: 1080 };
 /** The paper stays clear of her face: so far from the middle of the stage is the edge that is nearer to her. */
@@ -18,10 +18,12 @@ const NUDGE = 12;
 /** Milliseconds. */
 const LANDS_IN = 240;
 const LEAVES_IN = 150;
+/** Seconds to find the paper and to read it. */
+const TO_FIND_IT = 1.4;
+const PER_LETTER = 0.045;
 
-/** Two of the lessons need more than words. */
+/** This lesson needs more than words. */
 const PICTURES: { [Id in LessonId]?: (g: Game) => HTMLElement } = {
-  take: blackoutPicture,
   truth: tagLegend,
 };
 
@@ -34,6 +36,10 @@ interface Box {
 
 export class LessonPaper {
   private readonly el = h('div.tb-lesson');
+  private readonly paper: HTMLElement;
+  private arrow: HTMLElement | null = null;
+  /** From this moment on, in seconds of the show, everybody has read it. */
+  readonly readAt: number;
 
   constructor(
     private readonly g: Game,
@@ -42,9 +48,11 @@ export class LessonPaper {
     values: Record<string, string | number>,
     place: Place,
   ) {
-    const { side, top, to, bend } = place;
+    const { side, top } = place;
     const text = h('p', null, ...withMarks(keepTogether(g.tr(LESSONS[id], values))));
     const paper = h(`div.paper.${side}`, null, text, PICTURES[id]?.(g));
+    this.paper = paper;
+    this.readAt = g.dir.now + TO_FIND_IT + PER_LETTER * paper.textContent!.length;
     this.el.append(paper);
     host.append(this.el);
     const beside = side === 'left' ? STAGE.w / 2 - FROM_HER - paper.offsetWidth : STAGE.w / 2 + FROM_HER;
@@ -53,8 +61,7 @@ export class LessonPaper {
     note(paper, { seed: id.length + 5, drop: 10, line: 5.5 });
     paper.append(pic(tape(120, 44, id.length), 120, 44, 'strip'));
     const box = { left, top, right: left + paper.offsetWidth, bottom: top + paper.offsetHeight };
-    const from = pointNearest(box, [place.from ?? to[0], to[1]]);
-    this.el.prepend(pointer(from, to, bend));
+    if (place.arrow) this.el.prepend((this.arrow = pointer(box, place.arrow)));
     void this.land();
   }
 
@@ -65,6 +72,29 @@ export class LessonPaper {
       el.style.opacity = `${Math.min(1, k * 2)}`;
       el.style.transform = `translateY(${(1 - k) ** 2 * -60}px) rotate(${(1 - k) * -4}deg)`;
     });
+  }
+
+  /** What it points at is about to change. The words stay for whoever is still reading. */
+  letGo(): void {
+    this.arrow?.remove();
+    this.arrow = null;
+  }
+
+  /** Somebody has clicked beside everything: this wants to be read, or it wants a card. */
+  nudge(): void {
+    const { g, paper } = this;
+    g.snd.sfx('page', { vol: 0.5, rate: 1.25 });
+    paper.animate(
+      [
+        { scale: 1.06, translate: '0 -8px' },
+        { scale: 1, translate: '0 0' },
+      ],
+      {
+        duration: 260,
+        easing: 'ease-out',
+      },
+    );
+    this.arrow?.animate([{ opacity: 0.2 }, { opacity: 1 }, { opacity: 0.2 }, { opacity: 1 }], 420);
   }
 
   leave(): void {
@@ -87,7 +117,8 @@ function pointNearest({ left, top, right, bottom }: Box, [x, y]: Spot): Spot {
   return [between(x, left + INSIDE * 3, right - INSIDE * 3), between(y, top + INSIDE, bottom - INSIDE)];
 }
 
-function pointer(from: Spot, to: Spot, bend: number): HTMLElement {
+function pointer(box: Box, { from: start, to, bend }: Pointer): HTMLElement {
+  const from = pointNearest(box, [start ?? to[0], to[1]]);
   const el = h('div.pointer', { html: svg(STAGE.w, STAGE.h, arrow(from, to, bend)) });
   const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
   const far = Math.hypot(dx, dy) || 1;

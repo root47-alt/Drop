@@ -172,6 +172,7 @@ class Asking {
     else if (this.aiming) this.stepBack();
     else {
       this.leaveFocus();
+      this.table.lessons.nudge();
       pokeHer(this.table, p);
     }
     return true;
