@@ -790,9 +790,12 @@ def music(R, man, only, plots):
             # ---- notes in the sound that nobody wrote
             alien = []
             clean = [s for s in act if not {'drums', 'toys', 'buzz'} & {q[0] for q in notes[s]}]
+            moments = 0
             for s in clean:
                 a = act[s]
-                for j in range(a.shape[1]):
+                calm = settled(notes[s], at, .25 if s == 'bass' else .17)
+                moments += len(calm)
+                for j in calm:
                     around_ = set().union(*written[s][max(0, j - 3):j + 1])
                     for q in np.flatnonzero(a[:, j] > np.maximum(.5 * a[:, j].max(), .35 * np.quantile(a.max(0), .6))):
                         p = q + 40
@@ -803,7 +806,7 @@ def music(R, man, only, plots):
             few = {}
             for s, p, w in alien:
                 few.setdefault(s, []).append(f'{p} {where(w[0] + w[1] * .5)}')
-            share = len(alien) / max(1, sum(act[s].shape[1] for s in clean))
+            share = len(alien) / max(1, moments)
             R.put(share < .03, f'{n} nothing unwritten', f'{share:.1%} of the moments have a strong note that is not in the score' + (': ' + '; '.join(f'{s}: {", ".join(v[:4])}' for s, v in few.items()) if few else ''), 'under 3 %', look=True)
             R.keep(f'{n} unwritten', round(share, 4))
         # ---- repetition
@@ -851,6 +854,12 @@ def written_at(notes, at):
         for j in np.flatnonzero((at > t - .03) & (at < t + max(d, .12) + (.05 if who != 'bells' else .5))):
             out[j].add(p)
     return out
+
+
+def settled(notes, at, length):
+    """The moments after which nobody plays anything new for `length` seconds. Only there `heard` does not listen into the middle of a change."""
+    begin = np.array([q[1] for q in notes if q[3]])
+    return [j for j, t in enumerate(at) if not np.any((begin > t + .03) & (begin < t + length))]
 
 
 def longest(slots):
