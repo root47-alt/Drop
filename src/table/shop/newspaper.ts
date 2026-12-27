@@ -9,10 +9,11 @@ import { loud } from '../../ui/loud.ts';
 import { note, win, type Pane } from '../../ui/parts.ts';
 import { edges, svg } from '../../ui/scrawl.ts';
 import { issueOf, keepIssue, todaysPost } from '../issues.ts';
-import { A_LOOK_MS } from './patience.ts';
 import './newspaper.css';
 
 const GREY_PAPER = '#efe6d2';
+/** The second click of a double click must not put it away again. */
+const DOUBLE_CLICK_MS = 450;
 /** The photo on the folded page: a wide strip, with her eyes in it. */
 const STRIP = { wide: 296, high: 122 };
 
@@ -49,7 +50,9 @@ export class Newspaper {
 /** The whole front page, close to your eyes. Any key puts it away. */
 export function readIssue(g: Game, post: Post): Pane {
   g.snd.sfx('page', { vol: 0.7 });
-  let putAway = (): void => {};
+  const putAway = (): void => {
+    if (pane.nav.grace.counts()) pane.close();
+  };
   const pane = win(g, {
     w: 860,
     h: 1010,
@@ -71,9 +74,8 @@ export function readIssue(g: Game, post: Post): Pane {
     photo(post, 600),
     ...('glows' in post ? headline(post.glows) : whisper(g.tr(post.nolights))),
   );
-  pane.page.parentElement!.addEventListener('click', () => putAway());
-  // Not at once, or a double click would open and close it.
-  void g.dir.wait(A_LOOK_MS).then(() => (putAway = pane.close));
+  pane.page.parentElement!.addEventListener('click', putAway);
+  pane.nav.grace.begin(DOUBLE_CLICK_MS);
   return pane;
 }
 
