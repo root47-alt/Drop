@@ -108,10 +108,7 @@ export const RESULT = {
 
 export const NOTE = {
   done: t('Done!', '¡Hecho!'),
-  later: t(
-    'Something new is waiting at the end of this run.',
-    'Algo nuevo te espera al final de esta partida.',
-  ),
+  later: t('Something new is coming.', 'Algo nuevo viene en camino.'),
 };
 
 export const COLLECTION = {

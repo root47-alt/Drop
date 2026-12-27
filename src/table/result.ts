@@ -35,6 +35,8 @@ export async function showResult(table: CardTable, facts: BillFacts): Promise<Af
 }
 
 const LIGHT_OF_A_NEW_LAMP = 0.035;
+/** Down to here may the papers on the right side reach. After a won run there is one button more, and it stands below them. */
+const LOWEST_PAPER = { won: 934, lost: 1062 };
 
 class ResultPage {
   readonly answer: Promise<AfterRun>;
@@ -65,21 +67,23 @@ class ResultPage {
     this.room = new Dimmer(table.strand);
     this.sounds = new FrameSounds(g.snd);
     this.bill = new Bill(g, this.sounds, facts);
-    this.news = new NewsWall(g, this.sounds, facts.news, () => {
+    this.news = new NewsWall(g, this.sounds, facts.news, LOWEST_PAPER[this.isWon ? 'won' : 'lost'], () => {
       this.room.level += LIGHT_OF_A_NEW_LAMP;
     });
     this.lamps = new OwnString(table);
     this.clearTheTable();
     this.addButtons();
-    this.root.append(this.lamps.el, this.bill.el, this.news.el, this.buttons);
+    this.root.append(this.lamps.el, this.bill.el, this.buttons, this.news.el);
     g.ui.layer.append(this.root);
     this.nav = new Nav(g, this.root, {
       first: () => this.buttons.querySelector<HTMLElement>('.again'),
+      rows: () => this.rows(),
       back: () => this.choose('title'),
       key: (key) => key === 'ok' && this.hurry(),
       stay: true,
     });
     this.stopListening = g.listen({ down: () => void g.dir.rush() });
+    this.root.addEventListener('pick', () => this.lamps.forget(), { capture: true });
   }
 
   /** As long as something is still coming, the key only hurries it: nobody misses what is new. */
@@ -160,6 +164,13 @@ class ResultPage {
   }
 
   // ------------------------------------------------------------------ what you can do
+
+  /** The way of the arrows. A big button is as high as the two small ones together, so it stands in both rows. */
+  private rows(): HTMLElement[][] {
+    const big = [...this.buttons.querySelectorAll<HTMLElement>('.again, .stay')];
+    const small = [...this.buttons.querySelectorAll<HTMLElement>('.rs-others button')];
+    return [[...this.lamps.buttons, ...this.news.buttons], ...small.map((button) => [...big, button])];
+  }
 
   /** The next run is the biggest one. After a won run the night may go on. */
   private addButtons(): void {

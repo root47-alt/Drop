@@ -3,17 +3,23 @@ import { clear, h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import type { News } from '../../rules/books.ts';
 import { DEEDS } from '../../rules/deeds.ts';
+import { snug } from '../../ui/loud.ts';
 import { doodlePic, note } from '../../ui/parts.ts';
 import { swing } from './hanglamp.ts';
 import { newTariff, noveltiesOf, type Label, type Novelty } from './novelties.ts';
 import type { FrameSounds } from './sounds.ts';
 import './news.css';
 
+const TOP = 250;
 const WIDTH = 560;
 const HEIGHT = 178;
-/** So large are the things if there are one, two, three or four of them. */
-const SIZES = [1.25, 1, 1, 0.86];
+/** Four things need a little more room beside each other than three. */
+const sizeOf = (count: number): number => (count > 3 ? 0.86 : 1);
 const TIME_TO_READ = 1500;
+/** A name stands on one line. */
+const NAME = { high: 64, wide: 484 };
+/** The longer a text, the smaller it is written. */
+const TEXT_SIZES = [1, 0.94, 0.88, 0.82];
 
 export class NewsWall {
   readonly el = h('div.fr-news');
@@ -29,17 +35,21 @@ export class NewsWall {
     private readonly g: Game,
     private readonly sounds: FrameSounds,
     { arrived, next, tariff }: News,
+    /** So far down may the papers reach. */
+    private readonly lowest: number,
     /** A new lamp shines, and the room gets a little brighter. */
     private readonly onLight: () => void,
   ) {
     const count = arrived.length + (tariff ? 1 : 0);
-    this.size = SIZES[Math.max(0, count - 1)];
+    this.size = sizeOf(count);
     this.next = noveltiesOf(g, next, this.size);
     this.things = noveltiesOf(g, arrived, this.size);
     if (tariff) this.things.push(newTariff(g, tariff, this.size));
     this.next.forEach((thing, nth) => this.hang(thing, nth - 0.5));
     this.things.forEach((thing, nth) => this.hang(thing, nth));
-    if (count) this.papers.style.top = `${HEIGHT * this.size + 26}px`;
+    // Without anything new the papers lie at the bottom, so that her words above them stay readable.
+    if (count) this.papers.style.top = `${HEIGHT * this.size + 22}px`;
+    else this.papers.style.bottom = `${TOP - lowest}px`;
     this.el.append(this.papers);
   }
 
@@ -53,6 +63,7 @@ export class NewsWall {
 
   addBelow(...papers: HTMLElement[]): void {
     this.papers.append(...papers);
+    this.fit();
   }
 
   /** They come down dark. Then each of them lights up and tells what it is. */
@@ -92,11 +103,31 @@ export class NewsWall {
 
   write({ kind, name, text, deed }: Label): void {
     const { g, paper } = this;
+    const heading = h('h3', null, name);
     clear(paper);
-    paper.append(h('span', null, kind), h('h3', null, name), h('p', null, text));
+    paper.append(h('span', null, kind), heading, h('p', null, text));
     if (deed) paper.append(h('p.deed', null, doodlePic('tick', 34, '#1d7a4a', 12), g.tr(DEEDS[deed].text)));
     paper.classList.remove('off');
+    snug(heading, NAME.high, NAME.wide);
+    this.fit();
     note(paper, { seed: 21, drop: 10, line: 5 });
     paper.animate([{ rotate: '-3deg' }, { rotate: '1.4deg', offset: 0.6 }, {}], { duration: 260 });
+  }
+
+  /** The buttons below have to stay free: long texts are written smaller, and if that is not enough, everything moves up. */
+  private fit(): void {
+    const { style } = this.papers;
+    style.marginTop = '0';
+    for (const size of TEXT_SIZES) {
+      style.setProperty('--text', String(size));
+      if (this.overlap <= 0) return;
+    }
+    style.marginTop = `${-this.overlap}px`;
+  }
+
+  /** So much of the buttons would be hidden. */
+  private get overlap(): number {
+    const { offsetTop, offsetHeight } = this.papers;
+    return TOP + offsetTop + offsetHeight - this.lowest;
   }
 }

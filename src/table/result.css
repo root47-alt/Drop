@@ -21,13 +21,28 @@
   justify-content: center;
   gap: 18px;
 }
-/* Without "Stay up" they would lie under the papers. */
-.rs.lost .rs-buttons {
-  right: 400px;
-}
 .rs-buttons .again {
   padding: 14px 84px 18px 40px;
   font-size: 104px;
+}
+/* Without "Stay up" they all find room between the bill and the papers. */
+.rs.lost .rs-buttons {
+  left: 552px;
+  right: 580px;
+}
+.rs.lost .again {
+  padding-right: 70px;
+  font-size: 94px;
+}
+.rs.lost .rs-others .tm-btn {
+  padding-right: 60px;
+}
+/* The key hangs on the corner like a label. */
+.rs-buttons .again .kc {
+  position: absolute;
+  right: 26px;
+  top: -14px;
+  background: var(--ink);
 }
 .rs-buttons .stay {
   padding: 14px 80px 18px 32px;
@@ -84,6 +99,7 @@
 }
 .rs-tip {
   position: absolute;
+  z-index: 3;
   width: 340px;
   padding: 26px 30px;
   color: #17101f;

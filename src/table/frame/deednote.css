@@ -2,12 +2,10 @@
   position: absolute;
   left: 14px;
   top: 300px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
   pointer-events: none;
 }
 .fr-deed {
+  position: absolute;
   width: 430px;
   padding: 28px 34px 32px;
   color: #17101f;
@@ -28,5 +26,6 @@
 }
 .fr-deed .later {
   font-size: 30px;
+  text-wrap: balance;
   color: #4b2a86;
 }
