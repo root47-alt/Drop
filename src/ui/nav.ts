@@ -24,6 +24,8 @@ export interface NavOpt {
   bare?: boolean;
   /** A menu: one thing is always chosen, from the beginning, and also when the mouse is somewhere else. */
   stay?: boolean;
+  /** A wrong choice hurts here, so nothing is chosen before the first key. Whoever still hammers on Enter to hurry the last show only sees where he is. */
+  calm?: boolean;
 }
 interface Box { x0: number; y0: number; x1: number; y1: number }
 const isPainted = (e: HTMLElement | null): boolean => e?.dataset.painted !== undefined;
@@ -49,7 +51,7 @@ export class Nav {
     const all = !!o.modal; // Only a mouse that really moves chooses something, not one that lies still while a new screen comes up below it. (After the listener of input.ts, which has decided by now whether it does.)
     const over = (e: PointerEvent): void => { const at = e.target as HTMLElement; if (e.pointerType !== 'mouse' || !this.on || g.input.mode !== 'mouse') return; const t = at.closest?.<HTMLElement>('button, .hit'); if (t && root.contains(t) && this.open(t)) this.focus(t, true); else if (!e.buttons && !o.stay && !isPainted(this.el)) this.focus(null); };
     addEventListener('pointermove', over); this.offs.push(() => removeEventListener('pointermove', over), g.input.add({ down: () => all && this.on, move: () => all && this.on, up: () => all && this.on, key: (k) => (this.on && this.key(k)) || (all && this.on) }));
-    g.navs.push(this); sit(g); if (g.input.mode === 'keys' || o.stay) this.focus(this.start(), true);
+    g.navs.push(this); sit(g); if ((g.input.mode === 'keys' && !o.calm) || o.stay) this.focus(this.start(), true);
   }
   end(): void { for (const f of this.offs) f(); this.offs = []; this.focus(null, true); this.g.navs = this.g.navs.filter((n) => n !== this); }
   /** Can it be pressed right now? */
