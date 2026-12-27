@@ -10,8 +10,8 @@
 }
 .tb-lesson .paper {
   position: absolute;
-  width: 404px;
-  padding: 50px 30px 42px 34px;
+  width: 428px;
+  padding: 54px 34px 44px 56px;
   color: var(--ink);
   background: 0 0 / 100% 100% no-repeat;
   font: 400 42px/1.1 var(--body);
@@ -20,7 +20,7 @@
   rotate: -1.4deg;
 }
 .tb-lesson .paper.right {
-  width: 438px;
+  width: 456px;
   rotate: 1.2deg;
 }
 .tb-lesson .strip {
@@ -64,7 +64,7 @@
   }
 }
 
-/* ---- the Blackout alone, or three cards with their tags ---- */
+/* ---- three cards with their tags ---- */
 .tb-lesson .legend {
   display: flex;
   justify-content: space-between;
@@ -73,9 +73,6 @@
 .tb-lesson figure {
   width: 92px;
   text-align: center;
-}
-.tb-lesson figure:only-child {
-  margin: 0 auto;
 }
 .tb-lesson .card {
   position: relative;

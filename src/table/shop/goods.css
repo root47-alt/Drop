@@ -1,79 +1,88 @@
 /* What stands on the counter, each thing with its price beside it and its paper below. */
 .sp-good {
   position: absolute;
-  top: 742px;
-  height: 326px;
+  top: 724px;
+  height: 348px;
 }
 .sp-good.the-trick {
-  left: 372px;
-  width: 330px;
+  left: 654px;
+  width: 280px;
 }
 .sp-good.the-sticker {
-  left: 690px;
-  width: 346px;
+  left: 914px;
+  width: 270px;
 }
 .sp-good.the-fuse {
-  left: 1024px;
-  width: 304px;
+  left: 1160px;
+  width: 222px;
 }
 .sp-good.the-others {
-  left: 1306px;
-  width: 236px;
+  left: 1362px;
+  width: 196px;
 }
 .sp-good.gone {
   visibility: hidden;
 }
 .sp-thing {
   position: absolute;
-  left: 44px;
-  top: 20px;
-  width: 146px;
-  height: 128px;
+  left: 14px;
+  top: 18px;
+  width: 130px;
+  height: 124px;
   background: center bottom / contain no-repeat;
 }
 .sp-good .sp-tag {
-  left: 188px;
-  top: 60px;
+  left: 142px;
+  top: 58px;
 }
-.sp-only {
-  display: block;
-  padding: 4px 0 6px;
-  font: 400 42px/0.98 var(--num);
-  color: #4b2a86;
-  text-wrap: balance;
+.sp-good.the-fuse .sp-thing {
+  left: 0;
+}
+.sp-good.the-fuse .sp-tag {
+  left: 108px;
 }
 .sp-good.the-others .sp-thing {
   left: 20px;
+  width: 116px;
 }
 .sp-good.the-others .sp-tag {
-  left: 158px;
+  left: 112px;
 }
-.sp-good.the-fuse .sp-thing {
-  left: 10px;
-  top: 4px;
-}
-.sp-good.the-fuse .sp-tag {
-  left: 136px;
+.sp-good.the-others .sp-paper {
+  padding-inline: 24px;
 }
 .sp-good .sp-paper {
   position: absolute;
   left: 0;
   right: 0;
-  top: 150px;
-  padding: 24px 30px 24px;
+  top: 138px;
+  padding: 28px 28px 32px;
   min-height: 100px;
-  transform-origin: 50% 100%;
-  transition: transform 0.1s;
+  text-align: center;
+}
+.sp-good .sp-name {
+  font-size: 34px;
+}
+.sp-only {
+  display: block;
+  padding: 2px 0 4px;
+  font: 400 35px/1 var(--num);
+  color: #4b2a86;
+  text-wrap: balance;
+}
+.sp-paper p.sp-problem {
+  color: #d9155a;
 }
 .sp-good.sel {
   z-index: 3;
 }
-.sp-good.sel .sp-paper {
-  transform: rotate(-0.6deg) scale(1.1);
-}
 .sp-good.poor .sp-thing {
-  filter: brightness(0.55) saturate(0.6);
+  filter: brightness(0.6) saturate(0.7);
 }
 .sp-good.sel .sp-thing {
-  transform: translateY(-10px) rotate(-3deg) scale(1.06);
+  transform: translateY(-8px) rotate(-3deg) scale(1.06);
+}
+.sp-good .sp-ribbon {
+  left: 92px;
+  top: -8px;
 }

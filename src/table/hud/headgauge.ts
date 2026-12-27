@@ -45,6 +45,11 @@ export class HeadGauge {
     this.over.textContent = overload ? `x${overload}` : '';
   }
 
+  /** The first night of all hangs up the tube when it is needed: 0 = not there yet, 1 = in its place. */
+  hang(part: number): void {
+    this.tube.hung = part;
+  }
+
   /** What would be in her head if the switch went down now: a faint light in the tube. */
   promise(head: number): void {
     this.tube.promise = head / this.shown.max;

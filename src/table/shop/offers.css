@@ -23,9 +23,9 @@
   width: 296px;
   height: 220px;
 }
-.sp-lot .sp-flag {
-  left: 46px;
-  top: 22px;
+.sp-lot .sp-ribbon {
+  left: 24px;
+  top: 6px;
   z-index: 3;
 }
 /* The knot around the neck of the lamp. Everything below it swings. */
@@ -43,17 +43,24 @@
 }
 .sp-lot .sp-paper {
   position: absolute;
-  left: -157px;
-  top: 204px;
-  width: 314px;
-  min-height: 160px;
-  padding: 28px 30px 28px;
-  transform-origin: 50% 0;
-  transition: transform 0.1s;
+  left: -162px;
+  top: 200px;
+  width: 324px;
+  min-height: 140px;
+  padding: 28px 27px 31px;
+  text-align: center;
+  line-height: 1.05;
+}
+.sp-lot .sp-name {
+  font-size: 36px;
+}
+.sp-lot .sp-paper p {
+  margin-top: 4px;
+}
+.sp-lot .sp-colour {
+  height: 40px;
+  margin-top: 4px;
 }
 .sp-offer.sel {
   z-index: 3;
-}
-.sp-offer.sel .sp-paper {
-  transform: rotate(-1deg) scale(1.14);
 }

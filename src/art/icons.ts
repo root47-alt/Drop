@@ -79,4 +79,5 @@ const urls = new Map<string, string>();
 export function iconUrl(k: Icon, size = 160, back?: string): string { const key = `${k}${size}${back ?? ''}`; let u = urls.get(key); if (!u) { u = `url(${iconCanvas(k, size, back).toDataURL()})`; urls.set(key, u); } return u; }
 export function bulbCanvas(k: BulbId, on: boolean, size = 200): HTMLCanvasElement { const e = document.createElement('canvas'); e.width = e.height = size; const c = e.getContext('2d')!; c.scale(size / 100, size / 100); drawBulb(c, k, on); return e; }
 export function bulbUrl(k: BulbId, on = true, size = 200): string { const key = `bulb-${k}-${on}-${size}`; let u = urls.get(key); if (!u) { u = `url(${bulbCanvas(k, on, size).toDataURL()})`; urls.set(key, u); } return u; }
-export const STAMP: Record<Part, string> = { mouth: '#ffd0e0', eyes: '#d8cdf5', antennae: '#c9f0d8', wings: '#ffe9a8' };
+/** The four colours of the game, as the ground behind her signs. They are those of the lamps that tempt these parts: red, rose, mint, violet. The same everywhere: on lamps, in the notebook, on tags and papers. */
+export const STAMP: Record<Part, string> = { mouth: '#ff5247', eyes: '#ff9cc6', antennae: '#86e8b0', wings: '#b195fb' };

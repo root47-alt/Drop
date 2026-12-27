@@ -6,7 +6,7 @@ import { PARTS, type Magic, type Part, type Round, type Slips } from '../../rule
 import { TABLE } from '../../content/table.ts';
 import { loop, note, paint } from '../../ui/parts.ts';
 import { PINK } from '../../ui/scrawl.ts';
-import { PriceTag } from '../shop/paper.ts';
+import { PriceTag } from '../shop/pricetag.ts';
 import { markPicture } from '../slipmarks.ts';
 import { mustBeTrue, mustLie } from '../tags.ts';
 

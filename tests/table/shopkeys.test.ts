@@ -1,4 +1,4 @@
-/** Keys at Watt's counter: what is chosen after you have bought something, and where "down" leads. */
+/** Keys at Watt's counter: what is chosen after you have bought something, and where the rows lead. */
 import { describe, expect, it } from 'vitest';
 import { ways } from '../../src/table/shop/keys.ts';
 
@@ -6,19 +6,20 @@ import { ways } from '../../src/table/shop/keys.ts';
 const thing = (isSold = false): HTMLElement => ({ hasAttribute: () => isSold }) as unknown as HTMLElement;
 
 const [first, second, third] = [thing(), thing(), thing()];
-const [socket, trickOfMine, newspaper, otherNote] = [thing(), thing(), thing(), thing()];
-const [trick, sticker, wayOut] = [thing(), thing(), thing()];
+const [socket, trickOfMine, newspaper, wayOut] = [thing(), thing(), thing(), thing()];
+const [oneNote, otherNote] = [thing(), thing()];
+const [trick, sticker, bell] = [thing(), thing(), thing()];
 const sold = thing(true);
 
 /** The counter, with this on it, and with the moth on one of the things. */
-function counter(chosen: HTMLElement | null, onTheCable: HTMLElement[], onTheCounter: HTMLElement[]) {
-  const places = { onYourString: [socket], onTheCable, onTheCounter };
-  const all = { ...places, inYourPockets: () => [trickOfMine], papers: () => [newspaper, otherNote] };
+function counter(chosen: HTMLElement | null, onTheCable: HTMLElement[], goods: HTMLElement[]) {
+  const places = { onYourString: [socket], newspaper, onTheCable, goods, wayOut };
+  const all = { ...places, inYourPockets: () => [trickOfMine], notes: [oneNote, otherNote] };
   return ways(all, () => chosen);
 }
 
 describe('what is chosen next at the counter', () => {
-  const goods = [trick, sticker, wayOut];
+  const goods = [trick, sticker, bell];
 
   it('begins with the first lamp that is still there', () => {
     expect(counter(null, [sold, second, third], goods).first!()).toBe(second);
@@ -30,24 +31,37 @@ describe('what is chosen next at the counter', () => {
   });
 
   it('stays on the counter when something was bought there', () => {
-    expect(counter(sold, [first], [sold, sticker, wayOut]).first!()).toBe(sticker);
+    expect(counter(sold, [first], [sold, sticker, bell]).first!()).toBe(sticker);
   });
 
-  it('is the way out when no lamp is left', () => {
-    expect(counter(sold, [sold], goods).first!()).toBe(wayOut);
+  it('is a thing on the counter when no lamp is left, and the way out when nothing is left', () => {
+    expect(counter(sold, [sold], goods).first!()).toBe(trick);
+    expect(counter(sold, [sold], [sold]).first!()).toBe(wayOut);
   });
 });
 
-describe('the lowest row of the counter', () => {
-  const goods = [sticker, wayOut];
-  const lowest = (chosen: HTMLElement) => counter(chosen, [first], goods).rows!()[2];
+describe('the rows of the counter', () => {
+  const goods = [trick, sticker, bell];
+  const at = (chosen: HTMLElement) => counter(chosen, [first], goods);
 
-  it('has only goods for somebody who comes down from the lamps', () => {
-    expect(lowest(first)).toEqual(goods);
+  it('lead from your lamps over the goods to the way out, and never past it', () => {
+    expect(at(first).rows!()).toEqual([
+      [socket],
+      [newspaper, first, trickOfMine],
+      [oneNote, otherNote, ...goods],
+      [wayOut],
+    ]);
   });
 
-  it('leads on to her other note and to the newspaper', () => {
-    expect(lowest(sticker)).toEqual([newspaper, otherNote, ...goods]);
-    expect(lowest(newspaper)).toEqual([newspaper, otherNote, ...goods]);
+  it('go on from the last thing on the counter to the way out, and back', () => {
+    expect(at(bell).beyond('right')).toBe(wayOut);
+    expect(at(wayOut).beyond('left')).toBe(bell);
+    expect(counter(sticker, [first], [trick, sticker, sold]).beyond('right')).toBe(wayOut);
+  });
+
+  it('end everywhere else', () => {
+    expect(at(sticker).beyond('right')).toBeUndefined();
+    expect(at(wayOut).beyond('right')).toBeUndefined();
+    expect(at(first).beyond('left')).toBeUndefined();
   });
 });

@@ -1,0 +1,84 @@
+/* The very first night fills the table bit by bit (opening.ts). At Watt's nothing is ever missing. */
+.tb[data-missing~='charge']:not(.shop) :is(.tb-charge, .tb-watts),
+.tb[data-missing~='row']:not(.shop) .tb-row,
+.tb[data-missing~='head']:not(.shop) .tb-head,
+.tb[data-missing~='switch']:not(.shop) :is(.tb-switch, .tb-prize),
+.tb[data-missing~='notebook']:not(.shop) .tb-slips,
+.tb[data-missing~='night']:not(.shop) .tb-night,
+.tb[data-missing~='dust']:not(.shop) .tb-dust,
+.tb[data-missing~='fuse']:not(.shop) .tb-fuse,
+.tb[data-missing~='tricks']:not(.shop) .tb-tricks,
+.tb[data-missing~='sign']:not(.shop) .tb-sign {
+  visibility: hidden;
+}
+/* The dark spot behind the numbers has nothing to hide yet. */
+.tb[data-missing~='charge']:not(.shop) .tb-meter::before {
+  content: none;
+}
+/* The card of that night does not talk about watts before there is a gauge for them. */
+.tb[data-missing~='head'] .tb-card .limit {
+  display: none;
+}
+
+/* ---- what comes slides in from its edge, a little too big, with light around it ---- */
+.tb[data-coming~='charge'] :is(.tb-charge, .tb-watts) {
+  --from: 110px 0;
+  animation: tb-coming 0.95s backwards;
+}
+.tb[data-coming~='row'] .tb-row {
+  --from: 60px -20px;
+  animation: tb-coming 0.8s backwards;
+}
+.tb[data-coming~='head'] .tb-head {
+  --from: 0 -70px;
+  animation: tb-coming 0.95s backwards;
+}
+.tb[data-coming~='switch'] .tb-switch {
+  --from: 120px 0;
+  animation: tb-coming 0.95s 0.42s backwards;
+}
+/* What stands below it is brought up to date a moment later. */
+.tb[data-coming~='switch'] .tb-prize {
+  visibility: hidden;
+}
+.tb[data-coming~='notebook'] .tb-slips,
+.tb[data-coming~='night'] .tb-night {
+  --from: -180px 0;
+  animation: tb-coming 0.95s backwards;
+}
+.tb[data-coming~='dust'] .tb-dust,
+.tb[data-coming~='fuse'] .tb-fuse,
+.tb[data-coming~='tricks'] .tb-tricks {
+  --from: 90px 0;
+  animation: tb-coming 0.8s backwards;
+}
+@keyframes tb-coming {
+  0% {
+    translate: var(--from);
+    scale: 1.3;
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.2, 1.1, 0.4, 1);
+  }
+  38% {
+    translate: 0 0;
+    scale: 1.14;
+    opacity: 1;
+    filter: drop-shadow(0 0 22px #ffd23d);
+    animation-timing-function: ease-in-out;
+  }
+  60% {
+    scale: 1.14;
+    filter: drop-shadow(0 0 22px #ffd23d);
+  }
+  100% {
+    scale: 1;
+    filter: drop-shadow(0 0 0 transparent);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  @keyframes tb-coming {
+    0% {
+      opacity: 0;
+    }
+  }
+}

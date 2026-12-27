@@ -77,6 +77,8 @@ export class Strand implements Lights {
   private readonly current = new Current(cableHeight);
   /** Without the signs that are only needed for playing. */
   private isDecoration = false;
+  /** How much one sees of those signs, 0..1. The first night of all does without them (lessons/arrivals.ts). */
+  signs = 1;
   /** She keeps a finger on this lamp tonight. */
   touched: number | null = null;
   /** You could give her a lamp that she has kissed, and it would help: the kiss beats like a heart. */
@@ -279,7 +281,7 @@ export class Strand implements Lights {
 
   /** A coloured lamp gives one of her parts one more lie. Its sign hangs at the socket. */
   private drawParts(hung: Mat, { lamp }: Hanging): void {
-    if (!lamp || this.isDecoration) return;
+    if (!lamp || this.isDecoration || !this.signs) return;
     PARTS_OF_COLOUR[lampKind(lamp).colour].forEach((part, nth) => {
       const sign = this.art.stamp[part];
       const at = place(-40, 16 + nth * 38, -0.12, 0.27, 0.27, sign.w / 2, sign.h / 2);

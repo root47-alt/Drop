@@ -1,45 +1,44 @@
-/* Your string: a place to press for every lamp, and what Watt would pay for it. */
+/* Your string: a place to press for every lamp, and what Watt would pay for it when every socket is taken. */
 .sp-socket {
   position: absolute;
   width: 126px;
   height: 188px;
   margin: -14px 0 0 -63px;
 }
+/* Above the cable, or it would lie on the sign of the next lamp. */
 .sp-worth {
   position: absolute;
-  left: 83px;
-  top: -5px;
-  display: flex;
-  align-items: center;
-  gap: 1px;
-  font: 400 32px/1 var(--num);
-  color: var(--dust);
-  text-shadow:
-    0 0 6px #000,
-    0 3px 0 var(--ink);
-}
-.sp-worth .sp-jar {
-  width: 22px;
-  height: 28px;
-}
-.sp-paper p.sp-order {
-  margin-top: 12px;
-  font-size: 28px;
-  color: #6b4aa0;
-}
-.sp-grown {
-  color: #1d7a4a;
-}
-.sp-sell {
+  left: 80px;
+  top: -26px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
-  margin-top: 10px;
-  font: 400 34px/1 var(--num);
-  color: #a8620a;
+  padding: 0 7px 3px 0;
+  color: var(--ink);
+  font: 400 31px/1 var(--num);
+  background: 0 0 / 100% 100% no-repeat;
 }
-.sp-sell .sp-jar {
-  width: 32px;
-  height: 38px;
+.sp-worth .sp-jar {
+  width: 22px;
+  height: 27px;
+}
+.sp-socket.sel .sp-worth {
+  scale: 1.15;
+}
+.sp-make-room {
+  position: absolute;
+  left: 960px;
+  top: 236px;
+  translate: -50%;
+  padding: 8px 28px 13px;
+  font: 400 34px/1 var(--num);
+  color: #4b2a86;
+  background: 0 0 / 100% 100% no-repeat;
+  white-space: nowrap;
+  rotate: -1deg;
+  visibility: hidden;
+}
+/* The paper about a lamp of yours hangs lower, and already says what Watt pays. */
+.sp-mine.full:not(:has(.sp-closeup)) .sp-make-room {
+  visibility: visible;
 }

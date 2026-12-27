@@ -3,29 +3,29 @@ import { describe, expect, it } from 'vitest';
 import { FIRST_RUN_SEED, LESSONS, type LessonId } from '../../src/content/lessons.ts';
 import { nightText } from '../../src/content/nights.ts';
 import { WEEK } from '../../src/content/nights/week.ts';
-import type { Run } from '../../src/rules/model.ts';
-import { FIRST_PLAN, newProfile, rangeOf } from '../../src/rules/profile.ts';
-import { newRun, play } from '../../src/rules/run.ts';
-import { canWait, nextLesson, temptation } from '../../src/table/lessons/plan.ts';
-import { setSlips, tableWith } from '../rules/table.ts';
+import type { Event, Run } from '../../src/rules/model.ts';
+import { play } from '../../src/rules/run.ts';
+import { nextLesson, refilled, temptation } from '../../src/table/lessons/plan.ts';
+import { cardOfMouth, firstRun, fitsAsFirstRun } from '../../tools/run/firstrun.ts';
+import { letPoint, listen, setSlips, tableWith } from '../rules/table.ts';
 
-const firstRun = (): Run => newRun(FIRST_RUN_SEED, { ...FIRST_PLAN, ...rangeOf(newProfile()), gentle: true });
-const cardOfMouth = ({ table }: Run): number => table.claims.find(({ part }) => part === 'mouth')!.card;
+const ALL = Object.keys(LESSONS) as LessonId[];
 
-/** The next paper for somebody who has read these. */
-const lesson = (run: Run, known: readonly LessonId[], isEnough = false): LessonId | null =>
-  nextLesson({ run, fuseIsGone: false }, (id) => known.includes(id), isEnough);
+/** The next paper for somebody who has read these and has just had a turn without one. */
+const lesson = (run: Run, known: readonly LessonId[], events: readonly Event[] = []): LessonId | null =>
+  nextLesson({ run, events }, (id) => known.includes(id), true);
+/** The same, right after another paper. */
+const lessonAtOnce = (run: Run, known: readonly LessonId[]): LessonId | null =>
+  nextLesson({ run, events: [] }, (id) => known.includes(id), false);
+/** Somebody who has read everything but this. */
+const allBut = (...ids: LessonId[]): LessonId[] => ALL.filter((id) => !ids.includes(id));
 
 describe('the very first run', () => {
-  it('shows a lie and a truth on two cards, whatever you take first', () => {
-    for (let card = 0; card < 7; card++) {
-      const run = firstRun();
-      play(run, { do: 'take', card });
-      const [mouth, other] = [...run.table.claims].sort((a) => (a.part === 'mouth' ? -1 : 1));
-      expect(mouth).toMatchObject({ part: 'mouth', lie: true });
-      expect(other.lie).toBe(false);
-      expect(other.card).not.toBe(mouth.card);
-    }
+  it('begins with one certain lie, and then shows both signs, whatever you take first', () => {
+    // If the rules use chance in another way now: `node tools/run/firstrun.ts` finds new cards.
+    expect(fitsAsFirstRun(FIRST_RUN_SEED)).toBe(true);
+    const { claims } = firstRun(FIRST_RUN_SEED).table;
+    expect(claims).toEqual([expect.objectContaining({ part: 'mouth', lie: true })]);
   });
 
   it('tells the first version of every night', () => {
@@ -33,54 +33,77 @@ describe('the very first run', () => {
       expect(nightText({ seed: FIRST_RUN_SEED, night, again: false })).toBe(versions[0]);
     });
   });
+
+  it('explains the card, the tags, the switch and the end, one paper with every card', () => {
+    const run = firstRun(FIRST_RUN_SEED);
+    const takeWhatHerMouthSays = (): void => play(run, { do: 'take', card: cardOfMouth(run) });
+    expect(lessonAtOnce(run, [])).toBe('take');
+    takeWhatHerMouthSays();
+    expect(lessonAtOnce(run, ['take'])).toBe('truth');
+    takeWhatHerMouthSays();
+    expect(lessonAtOnce(run, ['take', 'truth'])).toBe('switch');
+    takeWhatHerMouthSays();
+    expect(lessonAtOnce(run, ['take', 'truth', 'switch'])).toBe('enough');
+  });
 });
 
 describe('one paper after the other', () => {
-  it('in the first round: a card, the tags, the switch', () => {
-    const run = firstRun();
-    expect(lesson(run, [], true)).toBe('take');
-    play(run, { do: 'take', card: 0 });
-    expect(lesson(run, ['take'], true)).toBe('truth');
-    play(run, { do: 'take', card: cardOfMouth(run) });
-    expect(lesson(run, ['take', 'truth'], true)).toBe('switch');
-    expect(lesson(run, ['take', 'truth', 'switch'], true)).toBe('light');
-  });
-
   it('explains the words when you hold the Blackout, and nothing else then', () => {
-    const run = firstRun();
+    const run = firstRun(FIRST_RUN_SEED);
     run.phase = 'word';
     expect(lesson(run, [])).toBe('word');
     expect(lesson(run, ['word'])).toBeNull();
   });
 
-  it('keeps what can wait for another round', () => {
+  it('gives you a turn without a paper before something that is not urgent', () => {
     const run = tableWith(['rose'], 5);
-    run.table.free = false;
-    run.table.pairs = 0;
-    const basics = (Object.keys(LESSONS) as LessonId[]).filter((id) => !canWait(id));
     setSlips(run, { mouth: { lies: 2, truths: 0 } });
-    expect(lesson(run, basics, true)).toBeNull();
-    expect(lesson(run, basics)).toBe('notebook');
+    expect(lessonAtOnce(run, allBut('notebook'))).toBeNull();
+    expect(lesson(run, allBut('notebook'))).toBe('notebook');
   });
 
   it('talks about the pink row of the notebook only while there is one', () => {
     const run = tableWith(['rose'], 5);
-    const others = (Object.keys(LESSONS) as LessonId[]).filter((id) => id !== 'notebook');
     setSlips(run, { mouth: { lies: 2, truths: 0 } });
-    expect(lesson(run, others)).toBe('notebook');
+    expect(lesson(run, allBut('notebook'))).toBe('notebook');
     for (const slips of Object.values(run.table.slips)) slips.truths = 1;
-    expect(lesson(run, others)).toBeNull();
+    expect(lesson(run, allBut('notebook'))).toBeNull();
   });
 
-  it('talks about a spare fuse as soon as it has burned out', () => {
-    const run = tableWith([]);
-    const isKnown = (id: LessonId): boolean => !canWait(id);
-    expect(nextLesson({ run, fuseIsGone: true }, isKnown, false)).toBe('fuse');
+  it('says that she has learned to lie at the first card after the first night', () => {
+    const gentle = firstRun(FIRST_RUN_SEED);
+    expect(lesson(gentle, allBut('learned'))).toBeNull();
+    gentle.night = 1;
+    expect(lesson(gentle, allBut('learned'))).toBe('learned');
   });
 
   it('shows a lamp that tempts exactly one part of her, close to her head', () => {
     const lamps = tableWith(['rose', 'mint', 'rainbow', 'warm']);
     expect(temptation(lamps)).toEqual({ socket: 1, part: 'antennae' });
     expect(temptation(tableWith(['warm']))).toBeNull();
+  });
+});
+
+describe('a part of her that takes everything back', () => {
+  it('is worth a paper as soon as its last lie has been used', () => {
+    const run = tableWith([], 5);
+    setSlips(run, { eyes: { lies: 1, truths: 2 } });
+    const harmless = run.table.fan.findIndex(({ picture }) => picture);
+    letPoint(run, ['eyes', harmless]);
+    const events = listen((tell) => play(run, { do: 'take', card: harmless }, tell));
+    expect(refilled({ run, events })).toBe('eyes');
+    expect(lesson(run, allBut('fresh'), events)).toBe('fresh');
+  });
+
+  it('is nothing new if it has had no lie at all', () => {
+    const run = firstRun(FIRST_RUN_SEED);
+    const truth: Event = {
+      type: 'reveal',
+      card: 0,
+      blackouts: [],
+      claims: [{ part: 'eyes', card: 1, lie: false }],
+    };
+    const events: Event[] = [truth, { type: 'fresh slips', part: 'eyes' }];
+    expect(refilled({ run, events })).toBeNull();
   });
 });

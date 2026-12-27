@@ -1,0 +1,12 @@
+/* A ribbon around something new. */
+.sp-ribbon {
+  position: absolute;
+  z-index: 2;
+  padding: 13px 26px 15px 58px;
+  font: 400 34px/1 var(--num);
+  font-style: normal;
+  color: #fff7ea;
+  background: 0 0 / 100% 100% no-repeat;
+  rotate: -6deg;
+  white-space: nowrap;
+}
