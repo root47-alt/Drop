@@ -45,7 +45,6 @@ export class SlipSheet {
 
   /** She picks all her slips up again. */
   fresh(part: Part): void {
-    this.g.snd.sfx('page', { vol: 0.35 });
     this.rows[part].animate([{ background: '#ffd9e6' }, { background: 'transparent' }], { duration: 700 });
   }
 }

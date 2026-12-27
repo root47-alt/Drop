@@ -8,10 +8,12 @@ import { loadLamps } from './lampart.ts';
 import { Mood } from './mood.ts';
 import { Partners } from './partners.ts';
 import { showStep } from './show.ts';
+import { TableSounds } from './sounds.ts';
 import { playInSteps, type Step } from './steps.ts';
 import { Strand } from './strand.ts';
 import { TagPictures } from './tags.ts';
 import { HeadTube } from './tube.ts';
+import { Voice } from './voice.ts';
 
 /** She sits a little further away than in the old game, so that the string and the tube have room. */
 const CAMERA = { x: 0, y: -18, zoom: 0.95 } as const;
@@ -21,6 +23,8 @@ export class CardTable {
   readonly hud: Hud;
   readonly partners: Partners;
   readonly mood: Mood;
+  readonly sounds: TableSounds;
+  readonly voice: Voice;
   /** Who decides: you, or a robot that tests the table. */
   choose: (table: CardTable) => Promise<Choice> = askForChoice;
 
@@ -30,9 +34,11 @@ export class CardTable {
     readonly strand: Strand,
     tube: HeadTube,
   ) {
-    this.fan = new Fan(g, new TagPictures(g.gfx));
+    this.sounds = new TableSounds(g.snd);
+    this.voice = new Voice(g);
+    this.fan = new Fan(g, new TagPictures(g.gfx), this.sounds);
     this.hud = new Hud(g, tube);
-    this.partners = new Partners(g, this.hud.labels);
+    this.partners = new Partners(g, this.hud.labels, this.sounds);
     this.mood = new Mood(g);
   }
 
@@ -58,6 +64,7 @@ export class CardTable {
     fan.lay(run.table.fan);
     for (const claim of run.table.claims) fan.tag(claim, run.table.slips[claim.part]);
     partners.lay(run);
+    this.sounds.play(mood.level);
   }
 
   get isPlaying(): boolean {
@@ -86,7 +93,10 @@ export class CardTable {
       down: () => void g.dir.rush(),
       key: (key) => key === 'ok' && void g.dir.rush(),
     });
-    for (const step of steps) await showStep(this, step);
+    for (const step of steps) {
+      this.voice.react(step);
+      await showStep(this, step);
+    }
     hurry();
   }
 }

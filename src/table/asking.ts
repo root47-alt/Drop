@@ -165,10 +165,10 @@ class Asking {
   }
 
   private lookAtCard(card: number): void {
-    const { fan, g } = this.table;
+    const { fan, g, sounds } = this.table;
     fan.select(card);
     this.showSpeakers(fan.accusers(card));
-    g.snd.sfx('card_hover', { vol: 0.3 });
+    sounds.lookAtCard();
     const [x, y] = fan.spot(card);
     g.world.lumi.gaze = { x: (x - 960) / 330, y: Math.min(1, (y - 430) / 260) };
     this.hotLamp(-1);

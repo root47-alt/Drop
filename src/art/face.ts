@@ -199,10 +199,10 @@ export type Strokes = readonly (readonly P3[])[];
 export const lipstick: { sheet: CanvasImageSource | null } = { sheet: null };
 export type Lip = keyof typeof LIP_SHEET; let shaky: HTMLCanvasElement | null = null;
 /** One painted mouth with its middle at (x, y): `w` times as wide, `h` times as high, tipped by `turn`, trembling by `wave` units. */
-export function lips(c: CanvasRenderingContext2D, name: Lip, x: number, y: number, w = 1, h = w, turn = 0, seed = 0, wave = 0): void {
+export function lips(c: CanvasRenderingContext2D, name: Lip, x: number, y: number, w = 1, h = w, turn = 0, seed = 0, wave = 0, waveLength = 18.7): void {
   const img = lipstick.sheet; if (!img) return; const [sx, sy, sw, sh, ox, oy] = LIP_SHEET[name], u = 1 / LIP_PX; c.save(); c.imageSmoothingQuality = 'high'; c.translate(x, y); c.rotate(turn + (seed && 0.007 * Math.sin(seed * 2.4))); c.scale(w * (1 + 0.006 * Math.sin(seed * 1.7)), h * (1 + 0.012 * Math.sin(seed * 3.1)));
   if (!wave) c.drawImage(img, sx, sy, sw, sh, ox, oy, sw * u, sh * u);
-  else { const w2 = 8, k = (shaky ??= document.createElement('canvas')), pad = 14; k.width = sw; k.height = sh + pad * 2; const q = k.getContext('2d')!; for (let i = 0; i < sw; i += w2) q.drawImage(img, sx + i, sy, Math.min(w2, sw - i), sh, i, pad + Math.round(wave * LIP_PX * Math.sin(i * 0.062 + seed)), Math.min(w2, sw - i), sh); c.drawImage(k, ox, oy - pad * u, sw * u, k.height * u); }
+  else { const w2 = 8, k = (shaky ??= document.createElement('canvas')), pad = Math.ceil(14 + Math.max(0, wave - 2) * LIP_PX); k.width = sw; k.height = sh + pad * 2; const q = k.getContext('2d')!; for (let i = 0; i < sw; i += w2) q.drawImage(img, sx + i, sy, Math.min(w2, sw - i), sh, i, pad + Math.round(wave * LIP_PX * Math.sin((i * 2 * Math.PI) / (waveLength * LIP_PX) + seed)), Math.min(w2, sw - i), sh); c.drawImage(k, ox, oy - pad * u, sw * u, k.height * u); }
   c.restore();
 }
 
@@ -233,26 +233,16 @@ const CELS: Record<Exclude<MouthShape, 'none' | 'dizzy'>, readonly [Cel, Cel, Ce
   flat: [['sulk', 0.78, 0.56, 0, 1, 0.05], ['sulk', 0.78, 0.76, 0, 1, 0.05], ['half', 0.8, 0.95, 0, 1, 0.05]],
   wobble: [['sulk', 0.8, 0.64, 0, 1, 0, 1.3], ['sulk', 0.8, 0.84, 0, 1, 0, 1.3], ['half', 0.84, 1, 0, 1, 0, 1.3]],
 };
-/** Drunk on light: her lipstick has gone all wavy. The wave wanders along the line, and when she talks a small round mouth opens in it. */
-function dizzyMouth(c: CanvasRenderingContext2D, open: number, color: string, seed: number): void {
-  const left = 541, right = 593, waves = 2.5, points = 15;
-  const line: P3[] = [];
-  for (let i = 0; i < points; i++) {
-    const along = i / (points - 1), swell = Math.sin(Math.PI * Math.min(1, along * 0.9 + 0.08));
-    const y = 457 + Math.sin(along * waves * Math.PI * 2 + seed * 1.1) * (3.2 + 2.4 * swell);
-    line.push([left + (right - left) * along, y, 2.4 + 5.2 * swell]);
-  }
-  smudge(c, line, color, seed);
-  if (!open) return;
-  const height = open === 1 ? 5.5 : 9;
-  c.beginPath(); c.ellipse(567, 459, 10, height, 0.08, 0, Math.PI * 2);
-  c.fillStyle = '#4a0a24'; c.fill();
-  c.lineWidth = 4.4; c.strokeStyle = color; c.stroke();
-  c.save(); c.clip();
-  c.beginPath(); c.ellipse(568, 459 + height, 7, height * 0.8, 0, 0, Math.PI * 2);
-  c.fillStyle = '#f07f9f'; c.fill();
-  c.restore();
+/** Too much light: her painted smile runs over her face in soft waves, and it opens crookedly when she talks. */
+function dizzyMouth(c: CanvasRenderingContext2D, open: number, seed: number): void {
+  const [name, width, height, drop] = DIZZY_MOUTHS[open];
+  lips(c, name, 567, 456 + drop, width * SIZE, height * SIZE, 0.05, seed, 3.1, 46);
 }
+const DIZZY_MOUTHS: readonly (readonly [Lip, width: number, height: number, drop: number])[] = [
+  ['smile', 0.62, 0.42, 0],
+  ['grin', 0.6, 0.5, 0],
+  ['open', 0.66, 0.6, -1],
+];
 /** `sx` and `sy` squash the mouth around its middle while it changes. */
 export function drawMouth(c: CanvasRenderingContext2D, m: MouthLook, sx = 1, sy = 1): void {
   if (m.shape === 'none' || m.alpha === 0) return; const s = m.seed, col = m.color ?? LIP; c.save(); c.globalAlpha = m.alpha ?? 1; c.translate(566, 456); c.scale(sx, sy); c.translate(-566, -456);
@@ -261,7 +251,7 @@ export function drawMouth(c: CanvasRenderingContext2D, m: MouthLook, sx = 1, sy 
   const t = m.talk, pose = t < 0.22 ? 0 : t < 0.58 ? 1 : 2;
   if (m.drawn?.length && (m.gape ?? 0) > 0.02) { gaping(c, m.drawn, m.gape!, col, s); c.restore(); return; }
   if (m.drawn?.length) { c.translate(0, pose); for (const [i, k] of m.drawn.entries()) smudge(c, k.map(([x, y, w]) => [x, y + (y > 456 ? pose * 2.6 : -pose), w * 1.3] as P3), col, s + i); c.restore(); return; }
-  if (m.shape === 'dizzy') { dizzyMouth(c, pose, col, s); c.restore(); return; }
+  if (m.shape === 'dizzy') { dizzyMouth(c, pose, s); c.restore(); return; }
   const [n, w, h, dx, dy, turn, wave] = CELS[m.shape][pose]; lips(c, n, 566 + dx, 456 + dy, w * SIZE, h * SIZE, turn, s, wave); c.restore();
 }
 /** Whatever somebody has drawn there: the strokes are pulled apart like rubber, and between them is an inside. */

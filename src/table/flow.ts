@@ -1,8 +1,10 @@
-/** A run from the first night to the last: the table, Watt's shop, the next night. */
+/** A run from the first night to the last: the table, Watt's counter, the next night, the result. */
 import { clear } from '../engine/dom.ts';
 import type { Game } from '../game.ts';
 import type { Run } from '../rules/model.ts';
 import { CardTable } from './cardtable.ts';
+import { showResult, type AfterRun } from './result.ts';
+import { visitShop } from './shop.ts';
 import { startInSteps } from './steps.ts';
 import './table.css';
 
@@ -26,14 +28,24 @@ export function resumeRun(run: Run) {
   };
 }
 
-async function playRun(table: CardTable): Promise<void> {
-  const { g, run } = table;
-  while (run.phase !== 'lost' && run.phase !== 'won') {
-    if (table.isPlaying) await table.playNight();
-    // Until Watt's shop has its own page, the night goes on at once.
-    else await table.perform({ do: 'next night' });
+async function playRun(table: CardTable): Promise<AfterRun> {
+  for (;;) {
+    switch (table.run.phase) {
+      case 'card':
+      case 'word':
+        await table.playNight();
+        break;
+      case 'shop':
+        await visitShop(table);
+        break;
+      case 'won':
+      case 'lost': {
+        const next = await showResult(table);
+        clear(table.g.ui.hud);
+        return next;
+      }
+    }
   }
-  clear(g.ui.hud);
 }
 
 /** ?table=7&auto=reader: a robot plays, so that everything can be seen and tested without hands. */

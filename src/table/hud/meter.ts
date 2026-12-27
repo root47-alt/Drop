@@ -62,7 +62,6 @@ export class ChargeMeter {
   /** The knife switch goes down with a clack, and up again. */
   async clack(): Promise<void> {
     this.lever.classList.add('down');
-    this.g.snd.sfx('power_up', { vol: 0.9 });
     this.g.world.shake(0.7);
     await this.g.wait(260);
     this.lever.classList.remove('down');

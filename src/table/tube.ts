@@ -7,10 +7,10 @@ import { clamp, damp, lerp } from '../engine/ease.ts';
 import { Mesh, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
 import type { Scenery } from '../scenes/world.ts';
 
-const LEFT = 636;
-const RIGHT = 1284;
-/** Height of its middle. Both ends hang a little lower. */
-const TOP = 26;
+const LEFT = 620;
+const RIGHT = 1300;
+/** Height of its middle; both ends hang a little lower. The camera sits low, which moves the wall down by about 38. */
+const TOP = -11;
 const BOW = 12;
 const THICKNESS = 30;
 const SHINE = 170;
@@ -31,11 +31,14 @@ export class HeadTube implements Scenery {
   private surge = 0;
   private time = 0;
   private readonly mesh = new Mesh(1, 1, STRIP.columns, 1);
+  /** The dark inside of the tube, and the glass with its ink that lies over the light. */
+  private readonly back: Tex;
   private readonly glass: Tex;
   private readonly light: Tex;
   private readonly shine: Tex;
 
   constructor(private readonly gfx: Gfx) {
+    this.back = gfx.tex(paintBack(), true);
     this.glass = gfx.tex(paintGlass(), true);
     this.light = gfx.tex(paintLight(), true);
     this.shine = gfx.tex(paintShine(), true);
@@ -55,19 +58,20 @@ export class HeadTube implements Scenery {
   draw(view: Mat): void {
     const { gfx, mesh } = this;
     this.bend(1, THICKNESS);
+    gfx.mesh(this.back, mesh, view);
+    this.drawLight(view, clamp(this.lit));
+    this.bend(1, THICKNESS);
     gfx.mesh(this.glass, mesh, view);
-    const full = clamp(this.lit);
+  }
+
+  private drawLight(view: Mat, full: number): void {
     if (full < 0.004) return;
+    const { gfx, mesh } = this;
     const color = this.lit >= 1 ? GOLD : PINK;
     const flicker = 0.94 + 0.04 * Math.sin(this.time * 7.3) + 0.02 * Math.sin(this.time * 31);
     const strength = flicker + this.surge * 0.8;
     this.bend(full, SHINE);
-    gfx.mesh(this.shine, mesh, view, {
-      tint: color,
-      alpha: 0.55 * strength,
-      blend: 'add',
-      uv: [0, 0, full, 1],
-    });
+    gfx.mesh(this.shine, mesh, view, { tint: color, alpha: 0.55 * strength, blend: 'add' });
     this.bend(full, THICKNESS);
     gfx.mesh(this.light, mesh, view, {
       tint: lighter(color, 0.25 + this.surge * 0.5),
@@ -97,18 +101,39 @@ function strip(): [HTMLCanvasElement, CanvasRenderingContext2D] {
   return [canvas, canvas.getContext('2d')!];
 }
 
-/** The tube without light: ink on both sides, dark glass, and the clips that hold it on the wall. */
+/** The shape of the tube: a long pill. */
+function pill(ctx: CanvasRenderingContext2D, inset: number): void {
+  const { length, thickness } = STRIP;
+  ctx.beginPath();
+  ctx.roundRect(inset, inset, length - inset * 2, thickness - inset * 2, thickness);
+}
+
+function paintBack(): HTMLCanvasElement {
+  const [canvas, ctx] = strip();
+  pill(ctx, 8);
+  ctx.fillStyle = '#241540';
+  ctx.fill();
+  return canvas;
+}
+
+/** Ink around the tube, a thin reflection on the glass, black ends and the clips that hold it on the wall. */
 function paintGlass(): HTMLCanvasElement {
   const [canvas, ctx] = strip();
   const { length, thickness } = STRIP;
+  ctx.save();
+  pill(ctx, 6);
+  ctx.clip();
+  ctx.fillStyle = 'rgba(226, 208, 255, 0.4)';
+  ctx.fillRect(30, 24, length - 60, 8);
   ctx.fillStyle = INK;
-  ctx.fillRect(0, 0, length, thickness);
-  ctx.fillStyle = '#3a2465';
-  ctx.fillRect(10, 20, length - 20, thickness - 40);
-  ctx.fillStyle = '#6a4aa8';
-  ctx.fillRect(16, 28, length - 32, 9);
-  ctx.fillStyle = INK;
+  ctx.fillRect(0, 0, 30, thickness);
+  ctx.fillRect(length - 30, 0, 30, thickness);
   for (const at of CLIPS) ctx.fillRect(length * at - 5, 0, 10, thickness);
+  ctx.restore();
+  pill(ctx, 8);
+  ctx.lineWidth = 15;
+  ctx.strokeStyle = INK;
+  ctx.stroke();
   return canvas;
 }
 
@@ -116,7 +141,7 @@ function paintGlass(): HTMLCanvasElement {
 function paintLight(): HTMLCanvasElement {
   const [canvas, ctx] = strip();
   const { length, thickness } = STRIP;
-  const gas = ctx.createLinearGradient(0, 14, 0, thickness - 14);
+  const gas = ctx.createLinearGradient(0, 8, 0, thickness - 8);
   gas.addColorStop(0, 'rgba(255,255,255,0)');
   gas.addColorStop(0.16, 'rgba(210,210,210,1)');
   gas.addColorStop(0.5, 'rgba(255,255,255,1)');
@@ -127,21 +152,19 @@ function paintLight(): HTMLCanvasElement {
   return canvas;
 }
 
-/** The glow around it, on the wall. */
+/** The glow around it, on the wall. It is soft on all four sides. */
 function paintShine(): HTMLCanvasElement {
   const [canvas, ctx] = strip();
   const { length, thickness } = STRIP;
-  const shine = ctx.createLinearGradient(0, 0, 0, thickness);
-  for (const [at, alpha] of [
-    [0, 0],
-    [0.25, 0.12],
-    [0.5, 0.75],
-    [0.75, 0.12],
-    [1, 0],
-  ]) {
-    shine.addColorStop(at, `rgba(255,255,255,${alpha})`);
+  const pixels = ctx.createImageData(length, thickness);
+  for (let y = 0; y < thickness; y++) {
+    const across = 1 - Math.abs((y / (thickness - 1)) * 2 - 1);
+    for (let x = 0; x < length; x++) {
+      const toTheEnd = Math.min(1, Math.min(x, length - 1 - x) / 90);
+      const k = across * across * Math.sqrt(toTheEnd);
+      pixels.data.set([255, 255, 255, Math.round(200 * k)], (y * length + x) * 4);
+    }
   }
-  ctx.fillStyle = shine;
-  ctx.fillRect(0, 0, length, thickness);
+  ctx.putImageData(pixels, 0, 0);
   return canvas;
 }

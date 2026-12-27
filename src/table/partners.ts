@@ -5,6 +5,7 @@ import type { Picture, Run } from '../rules/model.ts';
 import { PICTURES, PICTURE_IDS, type PictureId } from '../rules/pictures.ts';
 import { stickerKind } from '../rules/stickers.ts';
 import type { CardView } from '../scenes/world.ts';
+import type { TableSounds } from './sounds.ts';
 
 const FIRST_ID = 200;
 const FIRST_PILE_ID = 300;
@@ -20,6 +21,7 @@ export class Partners {
   constructor(
     private readonly g: Game,
     private readonly layer: HTMLElement,
+    private readonly sounds: TableSounds,
   ) {}
 
   private get world() {
@@ -79,7 +81,7 @@ export class Partners {
     hers.to(1050, 716, 0.08, 1.2);
     this.arrange();
     await g.wait(170);
-    g.snd.sfx('card_pair', { vol: 0.8 });
+    this.sounds.pair();
   }
 
   /** Her next fan uses the same numbers again, so whatever lies on the pile gets a new one. */

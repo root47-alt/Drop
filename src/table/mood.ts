@@ -81,12 +81,11 @@ export class Mood {
 
   /** One part of her speaks: it moves and lights up for a moment. */
   speak(part: Part): void {
-    const { lumi, g } = this;
+    const { lumi } = this;
     lumi.hot[part] = 1;
     switch (part) {
       case 'mouth':
         lumi.mouth('smirk');
-        g.snd.hum('sly', { vol: 0.35 });
         return;
       case 'eyes':
         lumi.eyes('wide');
@@ -94,12 +93,10 @@ export class Mood {
         return;
       case 'antennae':
         lumi.antennae('up');
-        g.snd.sfx('ant_twitch', { vol: 0.5 });
         return;
       case 'wings':
         lumi.wings('open');
         lumi.flutter(0.5);
-        g.snd.sfx('wing_open', { vol: 0.5 });
     }
   }
 
@@ -123,7 +120,6 @@ export class Mood {
     this.lumi.dizzy = 0;
     this.lumi.hands = 'arms';
     this.lumi.pose(ASLEEP);
-    this.g.snd.sfx('flop', { vol: 0.9 });
     this.g.world.shake(1);
   }
 

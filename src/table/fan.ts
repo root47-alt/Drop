@@ -5,6 +5,7 @@ import { Spring } from '../engine/ease.ts';
 import type { Pt } from '../engine/stage.ts';
 import type { Card, Claim, Part, Round, Slips } from '../rules/model.ts';
 import type { CardView, Grasp } from '../scenes/world.ts';
+import type { TableSounds } from './sounds.ts';
 import type { TagPictures, Verdict } from './tags.ts';
 
 const FIRST_ID = 100;
@@ -29,6 +30,7 @@ export class Fan {
   constructor(
     private readonly g: Game,
     private readonly tags: TagPictures,
+    private readonly sounds: TableSounds,
   ) {
     g.world.grasp = GRASP;
   }
@@ -72,7 +74,7 @@ export class Fan {
   async deal(cards: readonly Card[]): Promise<void> {
     this.clear();
     this.world.lumi.hands = 'cards';
-    this.g.snd.sfx('card_shuffle', { vol: 0.7 });
+    this.sounds.deal();
     this.lay(cards);
     this.world.pack();
     await this.g.wait(220);
@@ -84,7 +86,7 @@ export class Fan {
   async shuffle(cards: readonly Card[]): Promise<void> {
     const { world, g } = this;
     this.select(null);
-    g.snd.sfx('card_shuffle', { vol: 0.5, rate: 1.15 });
+    this.sounds.shuffle();
     for (const side of [0, 1, 2]) {
       world.pack(side);
       await g.wait(70);
@@ -166,10 +168,10 @@ export class Fan {
     view.to(MIDDLE.x, MIDDLE.y, 0, 1.24);
     view.tags = [];
     this.taken = view;
-    g.snd.sfx('card_take', { vol: 0.8 });
+    this.sounds.takeCard();
     await g.wait(110);
     view.flip.to = 1;
-    g.snd.sfx('card_flip', { vol: 0.7 });
+    this.sounds.turnCard();
     world.layout();
     await g.wait(230);
   }
