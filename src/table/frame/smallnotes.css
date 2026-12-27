@@ -36,8 +36,8 @@
 }
 .fr-row {
   position: relative;
-  height: 92px;
-  margin-top: 12px;
+  height: 90px;
+  margin: 22px 42px 0 0; /* free of the heading and of the folded corner */
 }
 .fr-row .hl {
   position: absolute;

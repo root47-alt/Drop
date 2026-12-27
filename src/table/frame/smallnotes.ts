@@ -18,8 +18,6 @@ import './smallnotes.css';
 /** More of them would not fit side by side. */
 const MOST_BULBS = 5;
 const MOST_LAMPS = 6;
-/** Room for one lamp on the paper. */
-const LAMP_WIDTH = 78;
 
 /** What is waiting already, or what was nearly done. Whoever has done everything plays for the last pictures and for the moons. */
 export function reasonToPlayOn(g: Game, { waiting, nearly }: News, isWon: boolean): HTMLElement {
@@ -29,11 +27,12 @@ export function reasonToPlayOn(g: Game, { waiting, nearly }: News, isWon: boolea
   return picture && !isWon ? pictureNote(g, picture) : moonsNote(g);
 }
 
-/** Lamps that were yours for the first time. */
+/** Lamps that were yours for the first time, spread over the whole paper. */
 export function firstsNote(g: Game, lamps: readonly LampId[]): HTMLElement {
-  const pictures = lamps.slice(0, MOST_LAMPS).map((id, nth) => {
-    const lamp = hangingLamp(id, { look: 'lit', size: 0.56, cable: 14 });
-    lamp.style.left = `${LAMP_WIDTH * (nth + 0.5)}px`;
+  const shown = lamps.slice(0, MOST_LAMPS);
+  const pictures = shown.map((id, nth) => {
+    const lamp = hangingLamp(id, { look: 'lit', size: 0.52, cable: 14 });
+    lamp.style.left = `${((nth + 0.5) / shown.length) * 100}%`;
     return lamp;
   });
   return scrap(12, h('h3', null, g.tr(RESULT.newOnYourWall)), h('div.fr-row', null, ...pictures));
