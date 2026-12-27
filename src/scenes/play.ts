@@ -57,8 +57,8 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'light': if (g.run?.night === 5 && !g.run.endless && !w.showBulbs) { s.sfx('match'); s.ambience('candle'); w.candle = 1; } await lift(g); return;
     case 'dawn': w.dawn = 1; if (g.run?.night !== 3) s.ambience('dawn'); await g.wait(500); return;
     case 'shake': w.shake(1); return;
-    case 'pat': w.reachOver(true); await g.wait(330); for (const rate of [1, 1.07]) { w.nod(); s.sfx('pat', { rate }); await g.wait(400); } w.reachOver(false); await g.wait(200); return;
-    case 'pat-lamp': for (const k of [0.8, -0.7]) { w.bulbs[0].swing.kick(k); s.sfx('pat', { rate: 1.35, vol: 0.7, pan: -0.25 }); s.sfx('bulb_squeak', { vol: 0.25 }); if (w.bulbs[0].on) w.bulbs[0].flick = 0.16; await g.wait(320); } await g.wait(200); return;
+    case 'pat': case 'pat-lamp': { // The hand comes from her: her arms leave the table for it.
+      const lamp = f === 'pat-lamp', L = w.lumi, was = L.hands; if (was === 'arms') L.hands = 'none'; w.reachOver(true, lamp); await g.wait(lamp ? 380 : 360); for (const n of [0, 1]) { w.nod(); if (lamp) { w.bulbs[0].swing.kick(n ? -0.7 : 0.8); s.sfx('bulb_squeak', { vol: 0.25 }); if (w.bulbs[0].on) w.bulbs[0].flick = 0.16; } s.sfx('pat', { rate: (lamp ? 1.35 : 1) + n * 0.07, ...(lamp ? { vol: 0.7, pan: -0.25 } : {}) }); await g.wait(lamp ? 320 : 420); } w.reachOver(false); await g.wait(220); if (L.hands === 'none') L.hands = was; await g.wait(120); return; }
     case 'tremble': for (const id of w.you) w.cards.get(id)!.shake = 1.5; vibrate(60); return; // Your hand, not hers.
     case 'hum': s.hum(w.lit < 0.35 ? 'sing_dark' : 'sing'); await g.wait(500); return;
     case 'silence': s.music(null, undefined, 0.25); w.lumi.still = true; await g.wait(300); w.lumi.still = false; return;

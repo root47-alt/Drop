@@ -3,7 +3,7 @@ import { stroke, shape, type P3 } from '../art/brush.ts';
 import { LIP, smudge } from '../art/face.ts';
 import { Lumi, MID } from '../art/lumi.ts';
 import { Spring, clamp, damp, lerp, smooth } from '../engine/ease.ts';
-import { apply, invert, mul, place, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
+import { Mesh, apply, invert, mul, place, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
 import { H, W, type Pt } from '../engine/stage.ts';
 import type { BulbId } from '../content/types.ts';
 import type { Card, Sym } from '../game/duel.ts';
@@ -53,7 +53,7 @@ export class World {
   lit = 0; t = 0; private bits: Bit[] = []; private shadeTex: Tex; private cable: Tex; private table: Tex; private motes: { x: number; y: number; z: number; p: number }[] = Array.from({ length: 26 }, (_, i) => ({ x: (i * 397) % W, y: (i * 263) % 900, z: 0.4 + ((i * 7) % 10) / 14, p: i * 1.7 }));
   /** 1 while she hides behind her last two cards. */ ritual = 0; showBulbs = 1; showTable = 1; private tableNow = 1; private bulbsNow = 1; readonly you: number[] = []; readonly hers: number[] = []; selected = -1; liftedYou = -1; hoverYou = -1; private drift = { x: 0, y: 0 };
   /** Where her finger rests on your cards, or null. */ finger: { x: number; y: number; /** where it will end up: decides which hand she uses */ to?: number } | null = null; private fingerNow = { x: W / 2, y: 500, a: 0, vx: 0 };
-  /** While someone holds a bulb. */ holding = -1; private palm = new Spring(0, 0, 90, 0.72);
+  /** While someone holds a bulb. */ holding = -1; private palm = new Spring(0, 0, 90, 0.72); private patLamp = false; private armMesh = new Mesh(1, 1, 4, 20);
 
   constructor(readonly g: Gfx, readonly art: CardArt, readonly tex: WorldTex, lumi: Lumi) { this.lumi = lumi; this.shadeTex = g.tex(lampShade(), true); this.cable = g.tex(cable(), true); this.table = g.tex(tableTop(!tex.grain), true); }
 
@@ -63,9 +63,9 @@ export class World {
   look(x: number, y: number, z: number, snap = false): void { this.cam.x.to = x * z; this.cam.y.to = y * z; this.cam.z.to = z; if (snap) for (const s of [this.cam.x, this.cam.y, this.cam.z]) s.snap(s.to); }
   shake(k = 1): void { this.quake = Math.min(1.6, this.quake + k); }
   /** Her open hand comes down from above and stays over your head, or goes away again. */
-  reachOver(on: boolean): void { this.palm.to = on ? 1 : 0; }
+  reachOver(on: boolean, lamp = false): void { this.palm.to = on ? 1 : 0; if (on) this.patLamp = lamp; }
   /** One pat: the hand dips, and the whole picture nods, because it is your head. */
-  nod(): void { this.palm.kick(5.2); this.cam.y.kick(this.shakeOk ? 330 : 90); }
+  nod(): void { this.palm.kick(this.patLamp ? 3 : 4.4); if (!this.patLamp) this.cam.y.kick(this.shakeOk ? 330 : 90); }
   get lumiCam(): Mat { const m = place(W / 2, 1045 - 896 * SIZE, 0, SIZE, SIZE, MID.x, 0); return mul(this.view(1), this.lumi.hang ? mul(place(W / 2, 470, Math.PI, 1, 1, W / 2, 522), m) : m); }
 
   // ------------------------------------------------------------ lights
@@ -149,8 +149,15 @@ export class World {
     for (const m of this.motes) { const a = 0.13 * (k + this.moonNow * 1.6) * m.z * (0.6 + 0.4 * Math.sin(this.t * 0.7 + m.p)); g.sprite(A.dot, mul(this.view(1.2), place((m.x + this.t * 9 * m.z + Math.sin(this.t * 0.3 + m.p) * 40) % W, (m.y + Math.sin(this.t * 0.21 + m.p * 2) * 50 + this.t * 4) % 1000, 0, 0.13 * m.z)), { tint: mixc(mixc([1, 0.8, 0.6], [1, 1, 1], n), [0.6, 0.75, 1], this.moonNow), alpha: a * (1 - 0.6 * n), blend: 'add' }); }
     for (const z of ['pile', 'you', 'fly'] as const) { for (const c of order) if (c.zone === z) this.card(c, z === 'you' || z === 'fly' ? [1, 0, 0, 1, 0, 0] : this.view(1.15), false); if (z === 'you') this.hand(); }
     for (const b of this.bits) { const a = clamp(b.life / b.max * 1.8); g.sprite(b.t, place(b.x, b.y, b.r, b.s, b.s, b.t.w / 2, b.t.h / 2), { tint: b.c, alpha: a, blend: b.add ? 'add' : 'normal' }); }
-    const pm = this.art.palm, up = this.palm.x; if (pm && up > 0.01) { const s = 520 / pm.h, l = 0.5 + 0.5 * k, at = (dx: number, dy: number): Mat => place(W / 2 + 40 + dx, dy - 540 + 400 * up, 0.04, s, s, pm.w / 2, 0); g.sprite(pm, at(14, 18), { flat: { color: [0, 0, 0], k: 1 }, alpha: 0.3 }); g.sprite(pm, at(0, 0), { tint: [l, l * 0.98, l * 1.02] }); }
+    if (this.palm.x > 0.02) this.arm(this.palm.x);
     g.post.bloom = 0.5 + 0.25 * (1 - k); g.post.saturation = 0.82 + 0.2 * k; g.end();
+  }
+  /** Her arm. For a pat on your head it comes out of the picture and leaves it at the top, so you see it from below. For the lamp it only goes as far as the lamp. */
+  private arm(up: number): void {
+    const g = this.g, t = this.art.palm; if (!t || this.outside) return; const lamp = this.patLamp, cam = this.lumiCam, [ax, ay] = this.lumi.at(cam, lamp ? 418 : 380, 640), [lx, ly] = this.bulbAt(0); const to = lamp ? { x: lx + 34, y: ly - 58 } : { x: W / 2 - 250, y: -400 }, via = lamp ? { x: ax - 150, y: (ay + ly) / 2 + 60 } : { x: ax - 26, y: ay - 330 }, far = lamp ? 0.42 : 1.56, l = 0.46 + 0.5 * this.lit;
+    const at = (p: number): [number, number] => { const m = 1 - p; return [m * m * ax + 2 * m * p * via.x + p * p * to.x, m * m * ay + 2 * m * p * via.y + p * p * to.y]; };
+    this.armMesh.deform((u, v, q) => { const p = (lamp ? v : v ** 1.15) * up, [x, y] = at(p), [x2, y2] = at(p + 0.01), d = Math.hypot(x2 - x, y2 - y) || 1, half = (lamp ? 0.5 - u : u - 0.5) * t.w * lerp(0.36, far, p); q.x = x - ((y2 - y) / d) * half; q.y = y + ((x2 - x) / d) * half; });
+    g.mesh(t, this.armMesh, [1, 0, 0, 1, 0, 0], { tint: [l, l * 0.97, l * 1.02], alpha: clamp(up * 6) });
   }
   /** Everything on the other side of the glass: clouds and rain, or two eyes and a shape. The painted window frame goes on top. */
   private behindGlass(paint: RGB, wet: boolean, her: boolean): void {
