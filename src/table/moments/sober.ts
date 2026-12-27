@@ -13,7 +13,7 @@ export async function stillSober(table: CardTable, { takes, dust }: StillSober, 
   partners.clear();
   mood.sober();
   sounds.stillSober();
-  hud.floats.banner(g.tr(TABLE.stillSober), [960, 300], 'pink', 1500);
+  hud.floats.banner(g.tr(TABLE.stillSober), [960, 264], 'pink', 1500);
   await hud.head.empty();
   await g.wait(500);
   for (const { socket, lamp } of takes) {
@@ -23,7 +23,7 @@ export async function stillSober(table: CardTable, { takes, dust }: StillSober, 
     await hud.floats.carry(lampUrl(lamp), from, [1130, 470], 1);
     if (picture) mood.showOff(picture);
     sounds.sheTakesLamps();
-    hud.say(g.tr(TABLE.sheTakes[takes.length]), 'low');
+    hud.say(g.tr(TABLE.sheTakes[takes.length]), 'lowest');
     await g.wait(1300);
   }
   hud.pockets.show({ ...run, dust: run.dust - dust });

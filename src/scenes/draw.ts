@@ -38,7 +38,7 @@ const copy = (d: Drawn): Drawn => d.map((s) => s.map((p) => [...p] as [number, n
 
 /** The player draws her mouth, straight on her face. The line is kept: she wears it, and the album shows it later. */
 export async function drawMouth(g: Game): Promise<void> {
-  const r = g.run!, w = g.world, L = w.lumi; g.ui.hush(); L.sit('sit'); L.pose({ mouth: 'none', eyes: 'closed', ant: 'calm', wings: 'calm' }); L.drawn = null; L.smear = 0; L.mouthAlpha = 1; L.gaze = { x: 0, y: 0.35 };
+  const r = g.run, w = g.world, L = w.lumi; g.ui.hush(); L.sit('sit'); L.pose({ mouth: 'none', eyes: 'closed', ant: 'calm', wings: 'calm' }); L.drawn = null; L.smear = 0; L.mouthAlpha = 1; L.gaze = { x: 0, y: 0.35 };
   const tries: Try[] = [{ s: [], left: LIPSTICK }, ...PRESETS.map((s) => ({ s: copy(s), left: LIPSTICK * 0.5 }))]; let own = 1, at = 0, now = tries[0];
   let cur: [number, number, number][] | null = null, down = false, last: Pt = { x: 0, y: 0 }, done!: () => void; const ready = new Promise<void>((ok) => { done = ok; });
   w.look(6, -26, 3.1); L.still = true; L.breathe = 0.2; g.snd.sfx('lipstick'); await g.wait(900);
@@ -70,7 +70,7 @@ export async function drawMouth(g: Game): Promise<void> {
   const lift = () => { if (cur) { if (cur.length < 2) { const [x, y] = cur[0]; cur.push([x + 1.5, y + 0.5, 4]); show(); } else cur[cur.length - 1][2] = 1.6; } cur = null; };
   const off = g.listen({ down: (p) => { down = true; L.peek = 0; last = p; add(p); return true; }, move: (p) => { point(p); if (!down) return true; const n = Math.max(1, Math.ceil(Math.hypot(p.x - last.x, p.y - last.y) / 12)); for (let i = 1; i <= n; i++) add({ x: last.x + ((p.x - last.x) * i) / n, y: last.y + ((p.y - last.y) * i) / n }); last = p; return true; }, up: () => { lift(); down = false; return true; } });
   if (g.robot) { pick(1); go(2 + Math.floor(Math.random() * 4)); show(); await g.wait(60); finish(); } await ready; off(); tongue(); nav.end(); cut.disconnect(); point(null); pen.remove(); g.ticks.delete(peek); L.peek = 0; box.remove(); g.ui.hush(); if (at < own) g.tally('drew');
-  const keep = now.s.filter((s) => s.length > 1).map((s) => thin(s)); if (r.night === 7) r.mouth7 = keep; else r.mouth3 = keep; g.data.mouths = [...g.data.mouths.slice(1 - MOUTHS), keep]; L.drawn = keep; L.still = false; L.breathe = 1; L.blush = 0; L.gaze = null; w.look(0, 0, 1); g.snd.hum('happy'); g.store(); await g.wait(400); if (!g.robot) await souvenir(g, keep); await g.wait(300);
+  const keep = now.s.filter((s) => s.length > 1).map((s) => thin(s)); if (r?.night === 7) r.mouth7 = keep; else if (r) r.mouth3 = keep; g.data.mouths = [...g.data.mouths.slice(1 - MOUTHS), keep]; L.drawn = keep; L.still = false; L.breathe = 1; L.blush = 0; L.gaze = null; w.sitBack(); g.snd.hum('happy'); g.store(); await g.wait(400); if (!g.robot) await souvenir(g, keep); await g.wait(300);
 }
 /** Somebody takes a picture of it, and it goes where it can be found again: into the album. */
 async function souvenir(g: Game, m: Drawn): Promise<void> {
@@ -80,6 +80,8 @@ async function souvenir(g: Game, m: Drawn): Promise<void> {
   g.snd.sfx('card_take'); const tag = h('div.nook.l', null, h('span', null, g.tr(M.inAlbum))); await g.dir.tween(520, (k) => { e.style.transform = `translate(${-k * 1464}px, ${-k * 398}px) rotate(${4 - k * 24}deg) scale(${1 - 0.9 * k})`; }, (k) => k * k * (3 - 2 * k)); e.remove(); lay.append(tag); note(tag, { seed: 6, drop: 5, line: 4, bow: 0.6 }); tag.classList.add('on', 'now'); g.snd.sfx('page', { vol: 0.6 }); g.ui.root.querySelector('.corner.menu')?.animate([{ transform: 'scale(1.35) rotate(-10deg)' }, {}], { duration: 300, easing: 'cubic-bezier(.2,1.7,.4,1)' }); void g.wait(2600).then(() => tag.remove());
 }
 
+/** Did somebody take a ready-made mouth as it was? What she writes is always true, so she does not write that you drew it. */
+export const ready = (m: Drawn): boolean => PRESETS.some((p) => JSON.stringify(p.map(thin)) === JSON.stringify(m));
 /** Fewer points for the save file. */
 function thin(s: [number, number, number][]): [number, number, number][] { return s.filter((_, i) => i === 0 || i === s.length - 1 || i % 2 === 0).map(([x, y, q]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10, Math.round(q * 10) / 10]); }
 

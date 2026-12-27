@@ -62,7 +62,7 @@ export const PICTURES: Record<PanelId, (g: Game, lamps: LampPictures) => HTMLEle
   ],
 
   awake: (g, lamps) => [
-    her(g, { pose: TAKES_IT, held: lamps.gold && inHerFingers(lamps.gold), zoom: 1.2, x: 110, y: 160 }),
+    her(g, { pose: TAKES_IT, held: lamps.gold && inHerFingers(g.gfx, lamps.gold), zoom: 1.2, x: 110, y: 160 }),
     put(h('span.hw-fuse', { html: spareFuse() }), 332, 392, 12),
     put(doodlePic('cross', 120, RED, 15, 3), 332, 392),
   ],
