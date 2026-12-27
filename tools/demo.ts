@@ -37,7 +37,7 @@ const CREDITS = join(root, 'src/ui/strings_ending.ts'), LATE = { CORRECTION: [],
 /** The scenes of the endings, by name. The rest of the code falls away with those that nobody calls. */
 const SHOWS = join(root, 'src/scenes/ending/shows.ts'), ACTS = /(export const shows: Record<EndingId, Show> = \{)[^}]*\}/;
 const names = readdirSync(CONTENT).filter((f) => f.endsWith('.ts') && f !== 'index.ts').map((f) => basename(f, '.ts')), touched = (n: string): boolean => n in CUT || AGAIN.test(n);
-const read = async (file: string): Promise<Mod> => ({ ...((await import(pathToFileURL(file).href)) as Mod) });
+const read = async (file: string): Promise<Mod> => ({ ...((await import(`${pathToFileURL(file).href}?${statSync(file).mtimeMs}`)) as Mod) }); // a dev server that runs for hours must not keep an old version
 const kept = async (n: string): Promise<Mod> => { const m = (CUT[n] ?? ((x: Mod) => x))(await read(join(CONTENT, `${n}.ts`))); return (AGAIN.test(n) ? once(m) : m) as Mod; };
 
 /** Every text in a value. */

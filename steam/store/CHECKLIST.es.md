@@ -112,7 +112,7 @@ En noviembre de 2026 Valve escribió que las inscripciones tardan más de lo nor
 - [ ] **TÚ** Abre el juego en una computadora real con Windows. Nadie lo ha hecho todavía (26 de diciembre), y se puede desde hoy, sin Steam y sin AppID. La guía técnica dice cómo: [`steam/README.md`](../README.md#the-first-hour-on-a-real-windows-computer), en inglés, paso 7 y la lista "The first hour on a real Windows computer". Ninguna otra hora de todo este camino vale tanto.
 - [ ] **TÚ** Busca a alguien que ilustre la portada. Instrucciones y primer mensaje: [`art/capsule-brief.es.md`](art/capsule-brief.es.md). Tarda de dos a cuatro semanas.
 - [ ] **JUEGO** Capturas y tráiler. Las listas de tomas: [`art/screenshots.es.md`](art/screenshots.es.md) y [`art/trailer.es.md`](art/trailer.es.md).
-- [ ] **JUEGO** La demo.
+- [x] **JUEGO** La demo. Lista desde el 27 de diciembre.
 - [ ] **TÚ** Elige una de las tres descripciones cortas: [`page/short-variants.md`](page/short-variants.md).
 - [ ] **TÚ** Haz una lista de 50 canales chicos que jueguen cosas raras, de cartas o de historia. Nombre, idioma, dirección. El correo viene después.
 
@@ -196,15 +196,17 @@ La guía técnica, [`steam/README.md`](../README.md), está en inglés y trae ca
 
 *Se entrega el martes 13 de abril y sale el martes 4 de mayo*
 
-- [ ] **JUEGO** Primero hay que hacer la demo. El 26 de diciembre de 2026 todavía no existe: el programa tiene que saber que termina antes, y lleva su propio número.
-- [ ] **JUEGO** Qué trae: las dos primeras noches y el principio de la tercera. Algo toca desde adentro de tu ropero, ella sale, le dibujas la boca y se mira en una cuchara. Ahí termina. Unos 20 minutos. Si la gente real tarda menos de 15, que la tercera noche llegue hasta el final.
-- [ ] **JUEGO** Por qué justo ahí: la gente va a querer enseñar la boca que dibujó. Por eso la última imagen la muestra, con un botón para guardarla.
-- [ ] **JUEGO** Al lado, un botón para la lista de deseados; en el menú, un botón para opinar; sin logros.
+- [x] **JUEGO** La demo. Está lista desde el 27 de diciembre de 2026: un programa aparte que termina antes. No trae ni una línea ni una imagen de las noches que siguen, así que nadie puede encontrar los finales entre sus archivos.
+- [x] **JUEGO** Qué trae: las noches 0 a 3, cada una desde el primer golpecito en el vidrio hasta la despedida, y las tardes de en medio. En la noche 3 algo toca desde adentro de tu ropero, ella sale, le dibujas la boca y se mira en una cuchara. Después de su última despedida llueve, y la boca que dibujaste está en el vidrio de la ventana. Más o menos media hora.
+- [x] **JUEGO** Por qué ahí: la gente va a querer enseñar la boca que dibujó. Por eso la última imagen la muestra, con un botón para guardarla.
+- [x] **JUEGO** Al lado, un botón que abre la página del juego completo, y el mismo botón en el menú. Sin logros.
 - [ ] **TÚ** Página del juego en Steamworks > "All associated packages, DLC, demos and tools" > **Add Demo**. Es una app chiquita aparte: su número, su subida, su revisión.
+- [ ] **TÚ** (PC) Ponle su número a la demo y súbela: [`steam/README.md`](../README.md#the-free-demo), en inglés, la parte "The free demo".
 - [ ] **COPIAR** Otra vez la encuesta de contenido y el texto de IA. Las mismas respuestas.
 - [ ] **TÚ** Entrégala el martes 13 de abril. La demo tiene dos listas, una de imágenes y textos y otra del programa. Las dos pasan a revisión, aunque no haga falta una página de tienda aparte.
 - [ ] **TÚ** Sube el paquete de prensa, [`launch/press-kit.es.md`](launch/press-kit.es.md) con las imágenes, a una página o a una carpeta compartida. Los correos llevan ese enlace.
 - [ ] **TÚ** Martes 4 de mayo: aprieta **Release Demo**. Luego ve al juego principal: Edit Store Page > Special Settings > Associated Demos. Ahí tiene que aparecer la demo. Si no está, escribe su número. Elige el cuadro verde grande. Guarda y aprieta **Publish** otra vez en la página del juego principal. Sin eso, nadie ve el botón para descargarla.
+- [ ] **TÚ** Ese mismo día: abre un tema en el foro de la demo ("¿Qué boca le dibujaste?") y fíjalo hasta arriba. La demo no trae botón para opinar, este es el lugar.
 - [ ] **COPIAR** Ese mismo día: el correo para quienes transmiten, [`launch/mails.es.md`](launch/mails.es.md#1-para-un-canal-chico), y el segundo diario, [`launch/devlogs.es.md`](launch/devlogs.es.md#diario-2). La demo no necesita clave.
 - [ ] **TÚ** En los 14 días siguientes puedes mandar **un** aviso a toda la gente que tiene el juego en su lista de deseados. El botón está en la página de la demo en Steamworks. Apriétalo cuando la demo lleve unos días sin fallar.
 

@@ -33,8 +33,8 @@ One thing first, so that nobody finds out in the middle of a stream: it was made
 
 If not:
 
-- The demo is free and takes about 20 minutes: [LINK TO THE DEMO]
-- At the end of it you draw her mouth with a lipstick. She wears whatever you draw. I would let chat decide, but I have not met your chat.
+- The demo is free and takes about half an hour: [LINK TO THE DEMO]
+- On its last night you draw her mouth with a lipstick. She wears whatever you draw. I would let chat decide, but I have not met your chat.
 - No nudity, no licensed songs, no timer while you talk.
 - It is in English and in Latin American Spanish.
 - You may show all of it and earn money with it. That is in writing here: [LINK TO THE PRESS KIT]
@@ -78,7 +78,7 @@ MOTH GIRL BLACKOUT is a card game for one player. Point at one of Lumi's cards a
 
 Two facts before you open a link. The pictures, music, texts and program were made with the help of generative AI, under the direction of one person. And it is my first game on Steam.
 
-- Demo, about 20 minutes, no key: [LINK TO THE DEMO]
+- Demo, about half an hour, no key: [LINK TO THE DEMO]
 - Pictures, trailer, facts: [LINK TO THE PRESS KIT]
 - Key for the full game: just answer this mail. You can publish whenever you like.
 

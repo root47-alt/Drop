@@ -27,8 +27,8 @@ This list is for whoever builds the game. Our texts promise these things, and no
 
 **Before the demo is handed in (step 8, Tue 13 April)**
 
-- [ ] **There is a demo.** It ends right after the lipstick scene on night 3 and takes about 20 minutes. That is an estimate: 15 to 25.
-- [ ] **Does the week go on in the full game?** The announcement has two sentences for that, in [English](launch/announcement.en.txt) and in [Spanish](launch/announcement.es.txt). One of the two has to go.
+- [ ] **How long the demo takes.** A robot that reads at a person's pace needs 25 minutes (27 December). People look at her longer, so the mails and devlog 2 say "about half an hour". Time three people who have never seen it, then correct the number there.
+- [ ] **The week goes on in the full game.** On the same computer the full game finds the week from the demo and goes on with the evening after night 3. That works here with both packages (27 December). Try it once more with the two installed from Steam.
 
 **Before the game is handed in (step 11, Tue 8 June)**
 
@@ -155,7 +155,7 @@ In November 2026 Valve wrote that sign-ups take longer than usual, in December t
 - [ ] **YOU** Start the game on a real Windows computer. Nobody has done that yet (26 December), and it works today, without Steam and without an AppID. The technical guide says how: [`steam/README.md`](../README.md#the-first-hour-on-a-real-windows-computer), step 7 and the list "The first hour on a real Windows computer". No other hour of this whole way is worth as much.
 - [ ] **YOU** Look for an illustrator. Brief and first message: [`art/capsule-brief.en.md`](art/capsule-brief.en.md). Takes two to four weeks.
 - [ ] **BUILD** Screenshots and trailer. Shot lists: [`art/screenshots.en.md`](art/screenshots.en.md) and [`art/trailer.en.md`](art/trailer.en.md).
-- [ ] **BUILD** The demo.
+- [x] **BUILD** The demo. Finished since 27 December.
 - [ ] **YOU** Choose one of the three short descriptions: [`page/short-variants.md`](page/short-variants.md).
 - [ ] **YOU** Make a list of 50 small streamers who play odd card and story games. Name, language, address. The mail comes later.
 
@@ -239,15 +239,17 @@ The technical guide, [`steam/README.md`](../README.md), has every box and every 
 
 *Hand in Tue 13 April, public Tue 4 May*
 
-- [ ] **BUILD** The demo has to be made first. On 26 December 2026 it does not exist yet: the program has to know that it ends early, and it gets a number of its own.
-- [ ] **BUILD** What is in it: the first two nights and the opening of the third. Something knocks from inside your wardrobe, she comes out, you draw her mouth, she looks at it in a spoon. Stop there. About 20 minutes. If real people need less than 15, let the third night run to its end.
-- [ ] **BUILD** Why stop right there: people will show each other the mouth they drew. So the last picture shows it, with a button to save it.
-- [ ] **BUILD** Next to it a button for the wishlist, in the menu a button for feedback, no achievements.
+- [x] **BUILD** The demo. It is finished since 27 December 2026: a program of its own that ends early. No line and no picture of the later nights is inside, so nobody can find the endings in its files.
+- [x] **BUILD** What is in it: nights 0 to 3, each from the first tap to her goodbye, and the evenings in between. On night 3 something knocks from inside your wardrobe, she comes out, you draw her mouth, she looks at it in a spoon. After her last goodbye it rains, and the mouth you drew is on the window pane. About half an hour.
+- [x] **BUILD** Why stop there: people will show each other the mouth they drew. So the last picture shows it, with a button to save it.
+- [x] **BUILD** Next to it a button to the store page of the full game, and the same one in the menu. No achievements.
 - [ ] **YOU** Page of the game in Steamworks > "All associated packages, DLC, demos and tools" > **Add Demo**. It is a small app of its own: own number, own upload, own review.
+- [ ] **YOU** (PC) Give the demo its number and send it: [`steam/README.md`](../README.md#the-free-demo), "The free demo".
 - [ ] **COPY** Content survey and AI text again. Same answers.
 - [ ] **YOU** Hand it in on Tue 13 April. The demo has two lists, one for its pictures and texts, one for the build. Both go to review, even though a store page of its own is not needed.
 - [ ] **YOU** Put the press kit online, [`launch/press-kit.en.md`](launch/press-kit.en.md) with the pictures, as a page or as a shared folder. The mails link to it.
 - [ ] **YOU** Tue 4 May: press **Release Demo**. Then go to the main game: Edit Store Page > Special Settings > Associated Demos. The demo has to stand there. If it does not, type in its number. Choose the big green box. Save and **Publish** the page of the main game once more. Without that, nobody sees a download button.
+- [ ] **YOU** On the same day: open a thread in the forum of the demo ("Which mouth did you draw?") and pin it. The demo has no feedback button, this is the place for it.
 - [ ] **COPY** On the same day: the mail to streamers, [`launch/mails.en.md`](launch/mails.en.md#1-to-a-small-streamer), and the second devlog, [`launch/devlogs.en.md`](launch/devlogs.en.md#devlog-2). The demo needs no key.
 - [ ] **YOU** Within 14 days after that you can send **one** message to everybody with the game on the wishlist. The button is on the demo's page in Steamworks. Press it when the demo has run for a few days without crashing.
 
