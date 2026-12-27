@@ -118,7 +118,7 @@ export const insomnia: InsomniaText = {
       { say: t('Say good night to MARGARET, sweetie.~', 'Dale las buenas noches a MARGARITA, mi cielo.~'), pose: { eyes: 'closed', mouth: 'smile', ant: 'right', wings: 'fold' } }, // one of the bulbs, see night 10
     ],
     nobody: [
-      { say: t("They've MET.~ They didn't say a WORD. It's going WELL.", 'Ya se CONOCIERON.~ No se dijeron ni una PALABRA. Va muy BIEN.'), pose: { body: 'lean', eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'flap' } },
+      { say: t("They've MET.~ They didn't say a WORD. It's going WELL.", 'Se CONOCIERON.~ No dijeron ni una PALABRA. Va muy BIEN.'), pose: { body: 'lean', eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'flap' } },
       { say: t('Nobody lost? Then who do I GLOAT at? ...The MILK.', '¿Nadie perdió? ¿Y ahora de quién me BURLO? ...De la LECHE.'), pose: { eyes: 'away', mouth: 'pout', ant: 'twitch', wings: 'fold' } },
       { say: t('A draw is just losing with COMPANY, sweetie.~', 'Empatar es perder, pero con COMPAÑÍA, mi cielo.~'), pose: { eyes: 'closed', mouth: 'smile', ant: 'up', wings: 'open' } },
       { say: t("Not ONE light for Mommy. That's called a DIET.", 'Ni UNA luz para Mami. Eso se llama DIETA.'), pose: { body: 'back', eyes: 'sad', mouth: 'pout', ant: 'droop', wings: 'droop' } },
