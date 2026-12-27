@@ -20,7 +20,7 @@ const HUM: Record<string, string> = { happy: 'happy', sly: 'sly', wide: 'gasp', 
 export function humFor(g: Game, p?: Pose, loud = 1, say?: T): void { const L = g.world.lumi; const m = say && TILDE.test(g.tr(say)) ? 'coo' : p?.mouth === 'laugh' ? 'giggle' : p?.mouth === 'grin' && p.eyes !== 'sly' ? 'proud' : HUM[p?.eyes ?? L.lastPose.eyes ?? 'calm'] ?? 'happy'; g.snd.hum(m, { vol: loud }); }
 
 /** Your lamp hangs up on the left, the window is behind her. Beyond 1 her lids cut the irises, so that one sees at once where she looks. */
-const LOOK = { you: { x: 0, y: 0.12 }, lamp: { x: -1.35, y: -1.2 }, window: { x: 1.4, y: -0.5 }, table: { x: 0, y: 1.4 }, candle: { x: -1.45, y: 1 }, ceiling: { x: 0.12, y: -1.8 } };
+const LOOK = { you: { x: 0, y: 0.12 }, lamp: { x: -1.35, y: -1.2 }, window: { x: 1.4, y: -0.5 }, table: { x: 0, y: 1.4 }, candle: { x: -1.45, y: 1 }, hand: { x: -1.35, y: 1.35 }, ceiling: { x: 0.12, y: -1.8 } };
 /** Poses that move her in or out of the room also move the darkness. */
 export async function pose(g: Game, p: Pose, ms = 0): Promise<void> {
   const w = g.world, L = w.lumi, before = L.body; if (p.body === 'turn' && !w.count && !w.candle && g.run?.night === 7 && !g.run.endless && !w.moon) { w.moon = 1; g.snd.sfx('rise', { vol: 0.35 }); } if (p.body === 'gone' && before !== 'gone' && w.moon && g.finale !== 'stairs') { w.fly = 0; p = { ...p, wings: 'flap' }; } if (p.body === 'gone' && before !== 'gone') cutin(g, null); if (p.body) { w.outside = p.body === 'gone'; w.peek = p.body === 'gone' && !!p.eyes && p.eyes !== 'closed'; if (w.black) void lift(g); }

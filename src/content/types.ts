@@ -18,7 +18,7 @@ export type MouthShape = 'smile' | 'grin' | 'smirk' | 'open' | 'laugh' | 'pout' 
 export type Ant = 'calm' | 'up' | 'flat' | 'droop' | 'left' | 'right' | 'twitch';
 export type Wings = 'calm' | 'open' | 'fold' | 'flap' | 'droop';
 export type Body = 'sit' | 'lean' | 'back' | 'low' | 'flop' | 'turn' | 'gone';
-export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wings; body?: Body; /** 0 to 1. Fades by itself. */ blush?: number; /** Where she looks until her eyes change again. Without it they follow you. */ look?: 'you' | 'lamp' | 'window' | 'table' | 'candle' | 'ceiling' }
+export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wings; body?: Body; /** 0 to 1. Fades by itself. */ blush?: number; /** Where she looks until her eyes change again. Without it they follow you. */ look?: 'you' | 'lamp' | 'window' | 'table' | 'candle' | 'hand' | 'ceiling' }
 
 /**
  * What she can write on. Without it a line stands in the air: her inner voice.
@@ -28,10 +28,10 @@ export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wing
  */
 export type Spot = 'table' | 'book' | 'square' | 'bill' | 'roll' | 'note' | 'glass' | 'fog';
 
-/** What the story of a night puts down. `plate` = with toast on it. `toaster` = yours, with the lever down: it glows orange under her chin until { fx: 'toast' }. `stolen-spoon` and `stolen-bill` are yours and stick out of her `tin`: they leave with it. `curtain` is the neighbour's, around her shoulders; `tube` = all that is left of the toilet paper, with the score of the week on it. `book`, `square`, `bill`, `roll` and `note` are pages to write on, `fog` is on the window; `stub` is last week's candle on the window sill; `moon` is as big as the window behind her, and sets with the dawn. */
-export type Prop = 'leaf' | 'leaf2' | 'tin' | 'stolen-spoon' | 'stolen-bill' | 'plate' | 'crumbs' | 'toaster' | 'bike' | 'candle' | 'stub' | 'curtain' | 'tube' | 'book' | 'square' | 'bill' | 'roll' | 'note' | 'fog' | 'moon';
+/** What the story of a night puts down. `plate` = with toast on it. `toaster` = yours, with the lever down: it glows orange under her chin until { fx: 'toast' }. `stolen-spoon` and `stolen-bill` are yours and stick out of her `tin`: they leave with it. `bike` = its red light, blinking; `wheel` = rather more of it (the second week). `curtain` is the neighbour's, around her shoulders; `tube` = all that is left of the toilet paper, with the score of the week on it. `book`, `square`, `bill`, `roll` and `note` are pages to write on, `fog` is on the window; `stub` is last week's candle on the window sill; `moon` is as big as the window behind her, and sets with the dawn. */
+export type Prop = 'leaf' | 'leaf2' | 'tin' | 'stolen-spoon' | 'stolen-bill' | 'plate' | 'crumbs' | 'toaster' | 'bike' | 'wheel' | 'candle' | 'stub' | 'curtain' | 'tube' | 'book' | 'square' | 'bill' | 'roll' | 'note' | 'fog' | 'moon';
 /** What the camera can go and look at. `far` brings it back. */
-export type Sight = 'table' | 'window' | 'bulbs' | 'candle' | 'leaf' | 'plate' | 'bike' | 'stub';
+export type Sight = 'table' | 'window' | 'bulbs' | 'candle' | 'leaf' | 'plate' | 'bike' | 'hand' | 'stub';
 
 export type Fx =
   /** { fx: 'leaf' } puts it there, { fx: 'no-leaf' } takes it away. Doing it twice changes nothing. It stays until then, also when the game is closed in between. */
@@ -40,6 +40,8 @@ export type Fx =
   | `see-${Sight}`
   /** She shakes dust from a wing onto the table, to write in ({ write: …, on: 'table' }). She wipes it away with one arm, or with both. */
   | 'shed' | 'wipe' | 'wipe-both'
+  /** Night 6: her right hand wipes her eyes, then the rest of her face. It takes the mouth along, falls on the table, and there is the smile on its back. It turns over. (When something makes her jump it goes back to the cards.) */
+  | 'wipe-face' | 'hand-over'
   /** The window as it has to be now, however it was before. ('window' turns it round and belongs to the endings.) */
   | 'window-open' | 'window-shut'
   /** The candle has burned down to its last number. She puts it back closer to herself. */
