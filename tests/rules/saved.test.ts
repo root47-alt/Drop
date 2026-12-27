@@ -18,10 +18,12 @@ describe('a run from a save file', () => {
     }
   });
 
-  it('is left alone if the rules have grown since', () => {
+  it('counts from nothing whatever the rules have learned to count since', () => {
     const run = saved(newRun(1));
-    delete (run.stats as Partial<Run['stats']>).tricks;
-    expect(playable(run)).toBeNull();
+    const older = saved(run);
+    delete (older as Partial<Run>).fresh;
+    delete (older.stats as Partial<Run['stats']>).tricks;
+    expect(playable(older)).toEqual(run);
   });
 
   it('is left alone if one of its lamps has left the game', () => {

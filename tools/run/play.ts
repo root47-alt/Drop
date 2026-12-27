@@ -12,6 +12,7 @@ import { PARTS, type Choice, type Event, type Run } from '../../src/rules/model.
 import { PICTURES } from '../../src/rules/pictures.ts';
 import { wattsOf } from '../../src/rules/round.ts';
 import { choices, newRun, play } from '../../src/rules/run.ts';
+import { kissPrice } from '../../src/rules/kisses.ts';
 import { FUSE_PRICE, rerollPrice, sellingPrice } from '../../src/rules/shop.ts';
 import { stickerKind } from '../../src/rules/stickers.ts';
 import { trickKind } from '../../src/rules/tricks.ts';
@@ -25,7 +26,8 @@ function lampName(run: Run, socket: number): string {
   if (!lamp) return '(empty)';
   const { name, label, burnsFor } = lampKind(lamp.id);
   const grown = burnsFor ? ` [${lamp.grown} rounds left]` : label ? ` [${lamp.grown} ${label}]` : '';
-  const kissed = run.table.kissed.includes(socket) && run.phase !== 'shop' ? ' *KISSED*' : '';
+  const kissedTonight = run.table.kissed.includes(socket) && run.phase !== 'shop';
+  const kissed = lamp.underGlass ? ' *KISS UNDER GLASS*' : kissedTonight ? ' *KISSED*' : '';
   return `${name.en}${grown}${kissed}${lamp.dark ? ' (OUT)' : ''}`;
 }
 
@@ -206,6 +208,8 @@ function nameOf(run: Run, choice: Choice): string {
       return `put the ${stickerKind(run.shop!.sticker!).name.en} on ${PICTURES[run.pictures[choice.picture].id].name.en}`;
     case 'buy fuse':
       return `buy a spare fuse (${FUSE_PRICE} dust)`;
+    case 'buy kiss':
+      return `buy her kiss under glass for your ${lampName(run, choice.socket)} (${kissPrice(run)} dust)`;
     case 'sell':
       return `sell ${lampName(run, choice.socket)} for ${sellingPrice(run.sockets[choice.socket]!.id)} dust`;
     case 'choose note':

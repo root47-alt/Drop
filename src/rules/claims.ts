@@ -1,5 +1,5 @@
 /** Who points at what: "that one is the Blackout!" A truth points at a Blackout, a lie at a harmless card. */
-import { houseRule, isTonight } from './houserules.ts';
+import { isTonight, speaksTonight } from './houserules.ts';
 import { PARTS, type Claim, type Part, type Round, type Run, type Word, type WordClaim } from './model.ts';
 import { pickOne, pickSome, rollBelow } from './random.ts';
 import { drawsALie } from './slips.ts';
@@ -10,8 +10,7 @@ export const blackoutsIn = (round: Round): number[] =>
 export const picturesIn = (round: Round): number => round.fan.length - blackoutsIn(round).length;
 
 /** The parts of her that speak tonight. A house rule can silence one. */
-export const speakingParts = (run: Run): Part[] =>
-  PARTS.filter((part) => !run.tonight.some((id) => houseRule(id).silent === part));
+export const speakingParts = (run: Run): Part[] => PARTS.filter((part) => speaksTonight(run, part));
 
 /**
  * Two parts point, three when she is excited, and one less when only two pictures are left: she pulls herself together.

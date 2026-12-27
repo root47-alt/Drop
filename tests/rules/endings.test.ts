@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { afterRun } from '../../src/rules/books.ts';
-import { ENDING_IDS, endingOf, isTimeToKnock, type EndingId } from '../../src/rules/endings.ts';
+import { ENDING_IDS, endingOf, isTimeToKnock, nextPicture, type EndingId } from '../../src/rules/endings.ts';
 import type { LampId } from '../../src/rules/lamps.ts';
 import type { Run } from '../../src/rules/model.ts';
 import { newProfile } from '../../src/rules/profile.ts';
@@ -17,16 +17,21 @@ function ended(night: number, phase: 'won' | 'lost', lamps = FIVE, changes: Part
   return run;
 }
 
-const first = (run: Run): EndingId => endingOf(run, []);
+/** Which picture somebody sees who knows these ones, and has earned those. The first win is behind them. */
+const pictureOf = (run: Run, endings: EndingId[] = ['winner'], earned: EndingId[] = []): EndingId =>
+  endingOf(run, { endings, earned });
+const first = (run: Run): EndingId => pictureOf(run);
 
 describe('the ending of a run', () => {
   it('is LIGHTS OUT for a lost run', () => {
     expect(first(ended(4, 'lost'))).toBe('lightsout');
   });
 
-  it('is something else for the first and for the last night', () => {
+  it('is something else for the first and for the last night, if they were really lost', () => {
     expect(first(ended(1, 'lost'))).toBe('window');
     expect(first(ended(7, 'lost'))).toBe('sleep');
+    expect(first(ended(1, 'lost', FIVE, { gaveUp: true }))).toBe('lightsout');
+    expect(pictureOf(ended(7, 'lost', FIVE, { gaveUp: true }), ['goodnight'])).toBe('lightsout');
   });
 
   it('is THE STAIRS if her dust is still in your jar', () => {
@@ -36,6 +41,10 @@ describe('the ending of a run', () => {
 
   it('is GOOD NIGHT for whoever gives up', () => {
     expect(first(ended(3, 'lost', FIVE, { gaveUp: true }))).toBe('goodnight');
+  });
+
+  it('is WINNER for the very first win, whatever was special about it', () => {
+    expect(pictureOf(ended(7, 'won', EIGHT), [])).toBe('winner');
   });
 
   it('is WINNER for a won run, unless there was something special about it', () => {
@@ -60,9 +69,44 @@ describe('the ending of a run', () => {
   });
 
   it('is one that the player has not seen yet, if there is one', () => {
-    const run = ended(7, 'won', EIGHT);
-    expect(endingOf(run, ['wrapped'])).toBe('winner');
-    expect(endingOf(run, ['wrapped', 'winner'])).toBe('wrapped');
+    const run = ended(7, 'won', ['moon', ...EIGHT.slice(0, 7)]);
+    expect(pictureOf(run, ['winner'])).toBe('moonrise');
+    expect(pictureOf(run, ['winner', 'moonrise'])).toBe('wrapped');
+    expect(pictureOf(run, ['winner', 'moonrise', 'wrapped'])).toBe('moonrise');
+  });
+
+  it('may be one that an earlier run has earned, if both were over in the same way', () => {
+    expect(pictureOf(ended(7, 'won'), ['winner'], ['sleep', 'wrapped'])).toBe('wrapped');
+    expect(pictureOf(ended(4, 'lost'), ['winner'], ['sleep', 'wrapped'])).toBe('sleep');
+    expect(pictureOf(ended(8, 'lost'), ['winner'], ['sleep', 'wrapped'])).toBe('onemore');
+  });
+
+  it('is the own one first, and only then an earlier one', () => {
+    expect(pictureOf(ended(7, 'won', ['moon']), ['winner'], ['wrapped'])).toBe('moonrise');
+  });
+});
+
+describe('the next picture', () => {
+  const nextFor = (endings: EndingId[], earned: EndingId[] = []): EndingId | null =>
+    nextPicture({ endings, earned });
+
+  it('is never one for which you would have to lose', () => {
+    const all = ENDING_IDS.map((_, nth) => nextFor(ENDING_IDS.slice(0, nth)));
+    for (const lost of ['goodnight', 'window', 'sleep', 'stairs', 'lightsout', 'knock']) {
+      expect(all).not.toContain(lost);
+    }
+    expect(all[0]).toBe('bzzt');
+  });
+
+  it('is missing when only her knock is still to come, or what was earned already', () => {
+    const endings = ENDING_IDS.filter((id) => id !== 'knock');
+    expect(nextFor(endings)).toBeNull();
+    expect(
+      nextFor(
+        endings.filter((id) => id !== 'moonrise'),
+        ['moonrise'],
+      ),
+    ).toBeNull();
   });
 });
 
@@ -87,8 +131,18 @@ describe('the picture in the books', () => {
   it('stays the same for whoever leaves a won run and comes back to it', () => {
     const won = ended(7, 'won', EIGHT);
     const { profile, news } = afterRun(newProfile(), won);
-    expect(news.ending.id).toBe('wrapped');
-    expect(afterRun(profile, won).news.ending).toEqual({ id: 'wrapped', isNew: false });
+    expect(news.ending.id).toBe('winner');
+    expect(afterRun(profile, won).news.ending).toEqual({ id: 'winner', isNew: false });
+  });
+
+  it('is not lost because another one went first', () => {
+    const once = afterRun(newProfile(), ended(7, 'won', EIGHT)).profile;
+    expect(once.earned).toEqual(['wrapped']);
+    const lost = afterRun({ ...once, running: null }, ended(4, 'lost'));
+    expect(lost.news.ending.id).toBe('lightsout');
+    const twice = afterRun(lost.profile, ended(7, 'won'));
+    expect(twice.news.ending).toEqual({ id: 'wrapped', isNew: true });
+    expect(twice.profile.earned).toEqual([]);
   });
 
   it('is another one after staying up', () => {

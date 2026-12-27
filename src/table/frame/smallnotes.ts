@@ -4,9 +4,9 @@ import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import type { News } from '../../rules/books.ts';
 import { DEEDS } from '../../rules/deeds.ts';
-import { endingKind, type EndingId } from '../../rules/endings.ts';
+import { endingKind, nextPicture, type EndingId } from '../../rules/endings.ts';
+import type { Goal } from '../../rules/goals.ts';
 import { LAMP_IDS, type LampId } from '../../rules/lamps.ts';
-import { isClose, nextPicture, type Nearly } from '../../rules/nearly.ts';
 import { HARDEST_TARIFF } from '../../rules/tariffs.ts';
 import { INK, ring, spot, svg } from '../../ui/scrawl.ts';
 import { amount } from '../numbers.ts';
@@ -19,10 +19,10 @@ import './smallnotes.css';
 const MOST_BULBS = 5;
 const MOST_LAMPS = 6;
 
-/** What is waiting already, or what was nearly done. Whoever has done everything plays for the last pictures and for the moons. */
-export function reasonToPlayOn(g: Game, { waiting, nearly }: News, isWon: boolean): HTMLElement {
-  if (waiting) return waitingNote(g, waiting);
-  if (nearly) return nearlyNote(g, nearly);
+/** What was nearly done, or what to aim at next. Whoever has done everything plays for the last pictures and for the moons. */
+export function reasonToPlayOn(g: Game, { nearly, goals }: News, isWon: boolean): HTMLElement {
+  if (nearly) return goalNote(g, nearly, true);
+  if (goals.length) return goalNote(g, goals[0], false);
   const picture = nextPicture(g.data.profile);
   return picture && !isWon ? pictureNote(g, picture) : moonsNote(g);
 }
@@ -38,16 +38,9 @@ export function firstsNote(g: Game, lamps: readonly LampId[]): HTMLElement {
   return scrap(12, h('h3', null, g.tr(RESULT.newOnYourWall)), h('div.fr-row', null, ...pictures));
 }
 
-/** So much is still to come for what you have done already. */
-function waitingNote(g: Game, count: number): HTMLElement {
-  const heading = count === 1 ? g.tr(RESULT.oneToCome) : g.tr(RESULT.stillToCome, { n: count });
-  return scrap(23, h('h3', null, heading), h('p', null, g.tr(RESULT.aFewAfterEveryRun)));
-}
-
-/** The deed that was closest to being done. It is there to make the next run start. */
-function nearlyNote(g: Game, nearly: Nearly): HTMLElement {
-  const { deed, have, need } = nearly;
-  const heading = isClose(nearly)
+/** It is there to make the next run start. */
+function goalNote(g: Game, { deed, have, need }: Goal, isNear: boolean): HTMLElement {
+  const heading = isNear
     ? h('h3', null, g.tr(RESULT.nearly), need <= MOST_BULBS && bulbs(have, need), count(g, have, need))
     : h('h3', null, g.tr(RESULT.forNextTime));
   return scrap(31, heading, h('p', null, g.tr(DEEDS[deed].text)));

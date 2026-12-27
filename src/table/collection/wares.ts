@@ -27,8 +27,7 @@ const earnedWith = (g: Game, deed: DeedId): HTMLElement =>
 
 /** The deed that brings it, or the advice to keep an eye on Watt's counter. */
 function wayToIt(g: Game, { deed }: Ware): HTMLElement[] {
-  const { deeds, arrived } = g.data.profile;
-  if (!deed || arrived.includes(deed)) return [h('p', null, g.tr(COLLECTION.askWatt))];
-  if (deeds.includes(deed)) return [h('p', null, g.tr(COLLECTION.comesSoon))];
+  const isThere = !deed || g.data.profile.deeds.includes(deed);
+  if (isThere) return [h('p', null, g.tr(COLLECTION.askWatt))];
   return [h('h3', null, g.tr(COLLECTION.needsDeed)), h('p', null, g.tr(DEEDS[deed].text))];
 }

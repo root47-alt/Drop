@@ -159,9 +159,9 @@ function sheStaysSober(session: Session): void {
   openShop(session);
 }
 
-/** She takes the lamp she kissed last, and on the higher tariffs your dearest one as well. */
+/** She takes the lamp she kissed last, and on the higher tariffs your dearest one as well. What is under glass she cannot take. */
 function takeLampsHome(run: Run): { socket: number; lamp: ReturnType<typeof lampIn> }[] {
-  const sockets = run.sockets.flatMap((lamp, socket) => (lamp ? [socket] : []));
+  const sockets = run.sockets.flatMap((lamp, socket) => (lamp && !lamp.underGlass ? [socket] : []));
   const dearestFirst = sockets.sort(
     (a, b) => lampKind(lampIn(run, b)).price - lampKind(lampIn(run, a)).price,
   );
