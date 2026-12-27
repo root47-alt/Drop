@@ -13,7 +13,10 @@ export function startRun(seed: number) {
   return async (g: Game): Promise<void> => {
     const { run, steps } = startInSteps(seed);
     const table = await CardTable.open(g, run);
-    if (import.meta.env.DEV && g.q.has('auto')) await letARobotPlay(table, g.q.get('auto')!);
+    if (import.meta.env.DEV && g.q.has('auto')) {
+      const { sitDown } = await import('./robotseat.ts');
+      sitDown(table, g.q.get('auto')!, g.q.get('until'));
+    }
     await table.showSteps(steps);
     await playRun(table);
   };
@@ -46,11 +49,4 @@ async function playRun(table: CardTable): Promise<AfterRun> {
       }
     }
   }
-}
-
-/** ?table=7&auto=reader: a robot plays, so that everything can be seen and tested without hands. */
-async function letARobotPlay(table: CardTable, kind: string): Promise<void> {
-  const { robotFor, robotChoice } = await import('./robotseat.ts');
-  const robot = robotFor(kind, table.run.seed);
-  table.choose = async () => robotChoice(robot, table.run);
 }
