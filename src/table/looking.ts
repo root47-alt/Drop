@@ -56,6 +56,13 @@ export class Looking {
     return this.tips.ask(g.tr(TABLE.giveLamp), g.tr(TABLE.giveLampWhy), yes);
   }
 
+  /** With a mouse one has to aim at a trick. With keys one press too many is quickly done, so the paper beside it asks. */
+  askToUse(yes: () => void): HTMLElement {
+    const { g, sounds } = this.table;
+    sounds.question();
+    return this.tips.ask(g.tr(TABLE.useTrick), '', yes);
+  }
+
   /** The parts that point at this card glow, in the notebook and on her. */
   private showSpeakers(parts: readonly Part[]): void {
     this.table.hud.slips.light(parts);

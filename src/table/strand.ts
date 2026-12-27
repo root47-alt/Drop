@@ -79,6 +79,8 @@ export class Strand implements Lights {
   private isDecoration = false;
   /** She keeps a finger on this lamp tonight. */
   touched: number | null = null;
+  /** You could give her a lamp that she has kissed, and it would help: the kiss beats like a heart. */
+  isKissBeating = false;
   private readonly cable: Tex;
   private readonly emptySocket: Tex;
   private readonly fingerprint: Tex;
@@ -262,7 +264,8 @@ export class Strand implements Lights {
   /** Her kiss on the glass: this lamp works twice. */
   private drawKiss(hung: Mat, { gx, gy, ax, ay }: LampPicture): void {
     const { kiss } = this.art;
-    const beat = 0.62 * (1 + 0.05 * Math.sin(this.time * 6));
+    const strength = this.isKissBeating ? 0.24 : 0.05;
+    const beat = 0.62 * (1 + strength * Math.sin(this.time * 6));
     this.gfx.sprite(kiss, mul(hung, place(gx - ax + 8, gy - ay + 6, 0.12, beat, beat, 64, 64)), {
       alpha: 0.95,
     });

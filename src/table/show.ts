@@ -1,14 +1,16 @@
 /** What every event of the rules looks like. One small function for each of them. */
 import { TABLE } from '../content/table.ts';
-import { canTalk, isDarkCard } from '../rules/claims.ts';
+import { isDarkCard } from '../rules/claims.ts';
 import { lampKind } from '../rules/lamps.ts';
 import type { Event, LampChange, Run } from '../rules/model.ts';
+import { wattsOf } from '../rules/round.ts';
 import { allFreshSlips } from '../rules/slips.ts';
 import { actingLamp } from '../rules/sockets.ts';
 import { stickerKind } from '../rules/stickers.ts';
 import type { CardTable } from './cardtable.ts';
 import { countAgain } from './moments/again.ts';
 import { celebrateJackpot, sendToHerHead } from './moments/charge.ts';
+import { askForAWord, hearYourWord, payAPart } from './moments/duel.ts';
 import { flopDown } from './moments/flop.ts';
 import { giveLight } from './moments/gift.ts';
 import { lightsOut } from './moments/lightsout.ts';
@@ -18,7 +20,7 @@ import { stillSober } from './moments/sober.ts';
 import { showTrick } from './moments/tricks.ts';
 import { weekIsWon } from './moments/won.ts';
 import { amount } from './numbers.ts';
-import { pointAtCards, pointAtWords } from './pointing.ts';
+import { pointAtCards } from './pointing.ts';
 import type { Step } from './steps.ts';
 import { isVisitDue, playVisit } from './visit.ts';
 
@@ -92,7 +94,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     hud.say(null);
     hud.chalk.clear();
     fan.judge(claims);
-    if (!run.table.magic.honest) hud.slips.spend(claims);
+    hud.slips.spend(claims, run.table.magic);
     await fan.takeOut(card, blackouts.includes(card));
     await g.wait(120);
   },
@@ -171,7 +173,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   async 'free blackout'({ g, hud, mood, sounds }) {
     mood.triumph();
     sounds.freeBlackout();
-    hud.floats.pop(g.tr(TABLE.freeOne), [960, 520], 'big');
+    hud.floats.verdict(g.tr(TABLE.freeOne));
     await g.wait(700);
   },
 
@@ -181,51 +183,21 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
       sounds.fliesBack();
       strand.flare(socket);
     }
-    hud.floats.pop(g.tr(socket === null ? TABLE.dripsOff : TABLE.fliesBack), [960, 520], 'big');
+    hud.floats.verdict(g.tr(socket === null ? TABLE.dripsOff : TABLE.fliesBack));
     await g.wait(700);
   },
 
   blackout: (table, _event, run) => powerCut(table, run),
 
-  async words(table, { claims }, run) {
-    const { g, hud, mood, partners, sounds, words, signs } = table;
-    hud.slips.show(run.table.slips);
-    signs.show(run);
-    partners.duck(true);
-    if (canTalk(run)) {
-      words.open();
-      sounds.bubbles();
-      await g.wait(260);
-      await pointAtWords(table, claims, run);
-      mood.light([]);
-    }
-    mood.triumph();
-  },
+  words: askForAWord,
+  bribe: payAPart,
+  word: hearYourWord,
 
-  async bribe(table, { claim, dust }, run) {
-    table.hud.pockets.addDust(-dust);
-    await pointAtWords(table, [claim], run);
-  },
-
-  async word({ g, hud, mood, partners, sounds, words }, { word, works, claims }, run) {
-    hud.say(null);
-    words.say(word, claims);
-    if (word) sounds.say(word);
-    hud.slips.spend(claims);
-    await g.wait(420);
-    sounds.word(works);
-    hud.floats.pop(g.tr(works ? TABLE.itWorked : TABLE.itDidNot), [960, 420], 'big', 1100);
-    if (works) mood.sulk();
-    else mood.triumph();
-    await g.wait(700);
-    words.close();
-    partners.duck(false);
-  },
-
-  async 'charge lost'({ g, hud, sounds }, { saved }) {
+  async 'charge lost'({ g, hud, sounds }, { saved }, run) {
+    if (!wattsOf(run.table.meter)) return; // There was nothing to lose.
     sounds.chargeLost(saved > 0);
     const text = saved ? g.tr(TABLE.saved, { n: amount(saved) }) : g.tr(TABLE.chargeLost);
-    hud.floats.pop(text, hud.meter.voltsAt, 'big', 1100);
+    hud.floats.pop(text, hud.meter.middle, 'small', 1300);
     if (!saved) hud.meter.show({ volts: 0, amps: 1 });
     await g.wait(600);
   },

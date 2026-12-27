@@ -40,6 +40,8 @@ export class Input {
   /** Keys held right now, keyboard and pad together. */
   readonly held = new Set<Key>();
   onMode: (m: Mode) => void = () => {};
+  /** At the table Space flips the switch, unless something there asks for a yes. Everywhere else it is a plain 'ok'. */
+  isSpaceTheSwitch: (() => boolean) | null = null;
   /** Any first contact: used to unlock the sound. */
   onAny: () => void = () => {};
 
@@ -55,10 +57,10 @@ export class Input {
     const lay = new Set<Key>(), pads = (e: KeyboardEvent, on: boolean) => { const k = LAYOUT[e.code]; if (!k || e.altKey || e.ctrlKey || e.metaKey) return false; e.preventDefault(); if (on) lay.add(k); else lay.delete(k); if (!e.repeat) this.feed('layout', [...lay]); return true; };
     addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('keydown', (e) => {
-      if (pads(e, true)) return; const k = KEYS[e.code]; if (!k || e.metaKey || e.altKey || (e.ctrlKey && k !== 'skip')) return; e.preventDefault(); if (e.repeat && !ARROWS.includes(k)) return;
+      if (pads(e, true)) return; const k = e.code === 'Space' && this.isSpaceTheSwitch?.() ? 'light' : KEYS[e.code]; if (!k || e.metaKey || e.altKey || (e.ctrlKey && k !== 'skip')) return; e.preventDefault(); if (e.repeat && !ARROWS.includes(k)) return;
       this.setMode('keys'); this.onAny(); this.held.add(k); this.press(k);
     });
-    addEventListener('keyup', (e) => { pads(e, false); const k = KEYS[e.code]; if (k) this.release(k); });
+    addEventListener('keyup', (e) => { pads(e, false); const k = KEYS[e.code]; if (k) this.release(k); if (e.code === 'Space') this.release('light'); });
   }
   /** `pad` picks the button pictures (style.css, `kbd[data-b]`); a pad is mode 'keys' like the keyboard. */
   private setMode(m: Mode, pad = ''): void { const d = document.documentElement.dataset; if ((d.pad ?? '') !== pad) d.pad = pad; if (m === this.mode) return; this.mode = m; document.documentElement.dataset.input = m; this.onMode(m); }

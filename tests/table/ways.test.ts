@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { HER_FAN, HER_HAND, wayAround, type Place } from '../../src/table/ways.ts';
+
+const LAMP_ON_THE_LEFT: Place = [240, 190];
+const POCKET: Place = [1616, 482];
+const VOLTS: Place = [1640, 660];
+const MOONS: Place = [140, 410];
+
+/** Her eyes and her mouth, as she sits at the table. */
+const EYES_AND_MOUTH: Place[] = [
+  [880, 480],
+  [1030, 470],
+  [960, 550],
+];
+
+/** How near a flight comes to a place. */
+function nearest(from: Place, to: Place, [x, y]: Place): number {
+  const middle = wayAround(from, to);
+  const legs: [Place, Place][] = [
+    [from, middle],
+    [middle, to],
+  ];
+  const distances = legs.flatMap(([start, end]) =>
+    Array.from({ length: 101 }, (_, step) =>
+      Math.hypot(
+        start[0] + ((end[0] - start[0]) * step) / 100 - x,
+        start[1] + ((end[1] - start[1]) * step) / 100 - y,
+      ),
+    ),
+  );
+  return Math.min(...distances);
+}
+
+describe('the ways over the table', () => {
+  it('rises a little when nothing is in the way', () => {
+    expect(wayAround(POCKET, VOLTS)).toEqual([1628, 412]);
+  });
+
+  it.each([
+    ['a lamp gives volts', LAMP_ON_THE_LEFT, VOLTS],
+    ['a letter goes to her hand', POCKET, HER_HAND],
+    ['a flashlight goes to her cards', POCKET, HER_FAN],
+    ['a coffee goes to the moons', POCKET, MOONS],
+  ] as const)('leaves her eyes and her mouth free when %s', (_, from, to) => {
+    for (const place of EYES_AND_MOUTH) expect(nearest(from, to, place)).toBeGreaterThan(100);
+  });
+});

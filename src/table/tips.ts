@@ -52,7 +52,8 @@ export class Tips {
   ask(question: string, why: string, yes: () => void): HTMLElement {
     const button = h('button.tb-yes', { onclick: yes, 'data-perch': 'side' }, question);
     this.paper!.querySelector('.kiss')?.remove();
-    this.paper!.append(h('p.why', null, why), button);
+    if (why) this.paper!.append(h('p.why', null, why));
+    this.paper!.append(button);
     this.paper!.classList.add('asking');
     this.dress();
     return button;

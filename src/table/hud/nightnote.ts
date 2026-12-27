@@ -5,6 +5,7 @@ import type { Run } from '../../rules/model.ts';
 import { houseRule } from '../../rules/houserules.ts';
 import { TABLE } from '../../content/table.ts';
 import { note } from '../../ui/parts.ts';
+import { middleOf } from './middleof.ts';
 
 export class NightNote {
   readonly el = h('div.tb-night');
@@ -20,6 +21,11 @@ export class NightNote {
       el.append(h('p.tb-rule', null, h('b', null, g.tr(rule.name)), g.tr(rule.text)));
     }
     requestAnimationFrame(() => note(el, { seed: 7, drop: 9 }));
+  }
+
+  /** Where the rounds of this night stand, on the stage. */
+  get moonsAt(): [number, number] {
+    return middleOf(this.g, this.el.querySelector('.tb-moons') ?? this.el);
   }
 
   /** One moon for every round. */

@@ -116,6 +116,7 @@
   color: var(--lip);
 }
 .tb-slip {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -154,6 +155,50 @@
 }
 .tb-slip:is(.must-lie, .must-be-true).hot {
   background: #ffe08a;
+}
+
+/* A row that can be pressed: this part of her takes dust, or gets the sugar. */
+.tb-ask {
+  position: absolute;
+  inset: 0 -12px 0 -10px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+/* Somebody has drawn a ring round it with a pink pen. */
+.tb-ask .ring {
+  position: absolute;
+  inset: -11px -10px -11px -20px;
+  width: auto;
+  height: auto;
+  opacity: 0;
+}
+.tb-ask.sel .ring {
+  opacity: 1;
+}
+/* The price hangs on the edge of the page. */
+.tb-ask .sp-tag {
+  right: -58px;
+  top: 4px;
+  padding: 5px 10px 9px 32px;
+  font-size: 42px;
+  transform: rotate(-3deg);
+  transform-origin: 20px 50%;
+  transition: transform 0.12s;
+}
+.tb-ask:nth-child(odd) .sp-tag {
+  transform: rotate(2deg);
+}
+.tb-ask .sp-jar {
+  width: 30px;
+  height: 40px;
+}
+.tb-ask.sel .sp-tag {
+  background-image: var(--on);
+  transform: rotate(-8deg) scale(1.12);
+}
+.tb-ask.too-dear .sp-tag {
+  filter: brightness(0.62) saturate(0.5);
 }
 
 /* ---- pockets, dust, fuse ---- */
@@ -537,6 +582,10 @@
   font-size: 120px;
   color: #ffc861;
 }
+.tb-float.verdict {
+  font-size: 88px;
+  color: #ffc861;
+}
 .tb-float.small {
   font-size: 56px;
 }
@@ -584,11 +633,19 @@
   -webkit-text-stroke: 11px var(--ink);
   paint-order: stroke fill;
 }
-/* What is at stake with the two words takes two lines. The won pairs lie to the right of them. */
+/* What is at stake with the two words, and below it what else you can do. The notebook ends on the left of it, and the won pairs begin on the right. */
 .tb-sign.low {
-  text-wrap: balance;
-  top: 958px;
+  left: 430px;
+  width: 1010px;
+  top: 968px;
   font-size: 44px;
+}
+.tb-sign small {
+  display: block;
+  margin-top: 10px;
+  font-size: 30px;
+  color: var(--cream);
+  -webkit-text-stroke-width: 9px;
 }
 
 /* ---- what can be chosen ---- */
@@ -661,50 +718,6 @@
   font-size: 60px;
   top: 852px;
 }
-.tb-ring {
-  position: absolute;
-  width: 170px;
-  height: 170px;
-  margin: -85px 0 0 -85px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-}
-.tb-ring::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 8px dashed #fff3dc;
-  border-radius: 50%;
-  animation: tb-turn 9s linear infinite;
-  filter: drop-shadow(0 0 4px #000);
-}
-.tb-ring i {
-  position: absolute;
-  left: 50%;
-  top: -34px;
-  width: 74px;
-  height: 74px;
-  margin-left: -37px;
-  border-radius: 50%;
-  border: 5px solid var(--ink);
-  background: #1a1033 center / 78% no-repeat;
-}
-.tb-ring.sel::before {
-  border-color: #ff3d8b;
-  inset: -10px;
-}
-.tb-ring.sel i {
-  background-color: #ff3d8b;
-  scale: 1.15;
-}
-@keyframes tb-turn {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
 /* ---- the two words ---- */
 .tb-bubble {
   position: absolute;
@@ -741,15 +754,22 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: -62px;
+  top: -92px;
   display: flex;
   justify-content: center;
+  align-items: flex-end;
   gap: 6px;
 }
 .tb-bubble canvas {
   width: 104px;
-  height: 125px;
+  height: 148px;
   animation: tb-pop 0.22s cubic-bezier(0.2, 1.9, 0.4, 1) backwards;
+}
+/* All four parts of her can point at the same word. */
+.tb-bubble canvas:first-child:nth-last-child(4),
+.tb-bubble canvas:first-child:nth-last-child(4) ~ canvas {
+  width: 88px;
+  height: 126px;
 }
 .tb-bubble canvas:nth-child(odd) {
   rotate: -4deg;
@@ -770,12 +790,29 @@
   opacity: 0.35;
   transform: scale(0.9);
 }
+/* Where the second bubble would be. */
 .tb-giveup {
   position: absolute;
-  left: 760px;
-  top: 930px;
-  width: 400px;
+  left: 1130px;
+  top: 612px;
+  width: 372px;
   text-align: center;
+}
+.tb-giveup[inert] {
+  opacity: 0;
+}
+.tb-giveup:not([inert]) {
+  animation: tb-pop 0.3s cubic-bezier(0.2, 1.7, 0.4, 1) backwards;
+}
+/* While you hold the Blackout, a letter in your pocket is worth more than any word. */
+.tb.duel button.tb-trick:not(.idle, .sel) {
+  animation: tb-beckon 0.7s infinite alternate ease-in-out;
+}
+@keyframes tb-beckon {
+  to {
+    border-color: #ff8fbe;
+    transform: scale(1.09) rotate(3deg);
+  }
 }
 @keyframes tb-pop {
   from {

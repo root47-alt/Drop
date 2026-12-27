@@ -9,8 +9,8 @@ import type { TableSounds } from './sounds.ts';
 
 const FIRST_ID = 200;
 const FIRST_PILE_ID = 300;
-/** How far your pictures go down when they make room. */
-const DUCK = 112;
+/** How far your pictures go down when they make room: out of the picture. */
+const DUCK = 190;
 /** Where finished pairs lie, between your pictures and the switch. */
 const PILE = { x: 1466, y: 966 } as const;
 

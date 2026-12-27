@@ -31,6 +31,8 @@ const READS: Record<string, Robot['reads']> = { reader: 'well', glance: 'glance'
 /** Moments that are worth looking at. */
 const MOMENTS: Record<string, (run: Run) => boolean> = {
   word: (run) => run.phase === 'word' && canTalk(run),
+  again: (run) => run.phase === 'word' && canTalk(run) && run.table.talks > 0,
+  letter: (run) => run.phase === 'word' && !canTalk(run),
   shop: (run) => run.phase === 'shop',
   sticker: (run) => run.phase === 'shop' && !!run.shop?.sticker,
   rule: (run) => run.phase === 'card' && run.tonight.length > 0,

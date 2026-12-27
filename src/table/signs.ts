@@ -64,7 +64,7 @@ export class Signs {
     g.world.dawn = isTonight('hurry') ? DAWN : 0;
     strand.touched = isTonight('stickyFinger') ? 0 : null;
     this.letItSnow(isTonight('coldStart'));
-    this.contact(!isDarkCard(run));
+    this.contact(!isDarkCard(run) || run.phase === 'word'); // Only the card is taken in the dark.
   }
 
   /** The night in which nothing starts for free is a cold one. */
@@ -94,13 +94,23 @@ export class Signs {
   /** Tricks you have used, for as long as they work. */
   private showTricks(run: Run): void {
     const { fan, hud } = this.table;
-    const { magic, claims } = run.table;
+    const { magic } = run.table;
     for (const card of magic.seen) fan.open(card);
     fan.tieBow(magic.bow);
-    const isCertain = ({ part }: { part: Part }): boolean =>
-      magic.seesLies || magic.honest || magic.sweet === part;
-    fan.judge(claims.filter(isCertain));
+    this.judgeTags(run);
     hud.meter.showTricks(magic);
+  }
+
+  /**
+   * Nobody has to guess about these tags: she has had her present or her drink, or you look through the glass.
+   * `only`: this part has just pinned a tag, and all others stay as they are.
+   */
+  judgeTags({ phase, table: { magic, claims, wordClaims } }: Run, only?: Part): void {
+    const { fan, words } = this.table;
+    const isCertain = ({ part }: { part: Part }): boolean =>
+      (magic.seesLies || magic.honest || magic.sweet === part) && (!only || part === only);
+    if (phase === 'word') words.judge(wordClaims.filter(isCertain));
+    else fan.judge(claims.filter(isCertain));
   }
 
   /** The charge at the switch, in the tube over her head. The decision to stop should not need a calculator. */

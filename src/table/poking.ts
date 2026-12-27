@@ -29,14 +29,20 @@ const PLACES: Record<Ticklish, { middles: Place[]; reach: number }> = {
 const TICKLISH = Object.keys(PLACES) as Ticklish[];
 
 /** You have pressed a place where there is neither a card nor a lamp. Perhaps it is a part of her. */
-export function pokeHer(table: CardTable, { x, y }: Pt): void {
-  const { g, mood, voice } = table;
-  const { lumi, lumiCam } = g.world;
-  const part = partAt([x, y], (place) => lumi.at(lumiCam, ...place));
-  if (!part && !onEye(g, x, y)) return;
-  mood.watch([x, y]);
-  if (part) giveAStart(table, part);
+export function pokeHer(table: CardTable, p: Pt): void {
+  const { mood, voice } = table;
+  const part = partUnder(table, p);
+  if (!part) return;
+  mood.watch([p.x, p.y]);
+  if (part !== 'eyes') giveAStart(table, part);
   voice.notices('poked');
+}
+
+/** Which part of her is under the pointer? */
+export function partUnder({ g }: CardTable, { x, y }: Pt): Part | undefined {
+  const { lumi, lumiCam } = g.world;
+  if (onEye(g, x, y)) return 'eyes';
+  return partAt([x, y], (place) => lumi.at(lumiCam, ...place));
 }
 
 /** Which part of her is there? `onStage` tells where a place in the picture of her is just now. */

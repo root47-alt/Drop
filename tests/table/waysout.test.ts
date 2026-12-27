@@ -1,0 +1,63 @@
+import { describe, expect, it } from 'vitest';
+import type { T } from '../../src/engine/i18n.ts';
+import type { Choice } from '../../src/rules/model.ts';
+import { advice, stakes, waysOut } from '../../src/table/waysout.ts';
+import { tableWith } from '../rules/table.ts';
+
+type Values = Record<string, string | number>;
+
+const fill = (text: string, values: Values = {}): string =>
+  text.replace(/\{(\w+)\}/g, (_, name: string) => String(values[name]));
+const english = (text: T, values?: Values): string => fill(text.en, values);
+const spanish = (text: T, values?: Values): string => fill(text.es, values);
+
+const SAY: Choice[] = [
+  { do: 'say', word: 'mine' },
+  { do: 'say', word: 'yours' },
+];
+const PAY: Choice = { do: 'bribe', part: 'wings' };
+const LAMP: Choice = { do: 'give', socket: 2 };
+const LETTER: Choice = { do: 'trick', trick: 'letter' };
+
+describe('the ways out of a Blackout', () => {
+  it('names only what can be done right now, the cheapest first', () => {
+    expect(waysOut(SAY)).toEqual([]);
+    expect(waysOut([...SAY, LETTER, PAY])).toEqual(['pay', 'letter']);
+    expect(waysOut([LETTER, LAMP, ...SAY, PAY])).toEqual(['pay', 'lamp', 'letter']);
+  });
+
+  it('puts them into one sentence in both languages', () => {
+    expect(advice(['pay', 'lamp', 'letter'], english, 'en')).toBe(
+      'Not sure? Pay a part 2 dust, give her the kissed lamp, or use your love letter.',
+    );
+    expect(advice(['pay', 'letter'], spanish, 'es')).toBe(
+      '¿Dudas? Paga 2 de polvo a una parte o usa tu carta de amor.',
+    );
+  });
+
+  it('says nothing if one can only guess', () => {
+    expect(advice([], english, 'en')).toBe('');
+  });
+});
+
+describe('what is at stake', () => {
+  const { table } = tableWith([]);
+  const pointing = (count: number) =>
+    (['mouth', 'eyes', 'wings', 'antennae'] as const)
+      .slice(0, count)
+      .map((part) => ({ part, word: 'mine' as const, lie: false }));
+
+  it('explains the question when she asks for the first time', () => {
+    expect(stakes({ ...table, wordClaims: pointing(2) }, false, english)).toContain('One word saves');
+  });
+
+  it('says so when fewer parts give themselves away', () => {
+    expect(stakes({ ...table, wordClaims: pointing(1) }, true, english)).toContain('only one part');
+    expect(stakes({ ...table, wordClaims: pointing(2) }, true, english)).toContain('2');
+  });
+
+  it('says that she cannot lie after a present', () => {
+    const round = { ...table, magic: { ...table.magic, honest: true }, wordClaims: pointing(2) };
+    expect(stakes(round, true, english)).toContain('cannot lie');
+  });
+});

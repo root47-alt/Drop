@@ -126,6 +126,11 @@ export class Fan {
     return id - FIRST_ID;
   }
 
+  /** The mouse lies on her cards: they do not move away from under it, however much the rest of her sways. */
+  keepStill(on: boolean): void {
+    this.world.isFanStill = on;
+  }
+
   /** The middle of the strip of a card that shows. */
   spot(card: number): [number, number] {
     return this.world.cardSpot(FIRST_ID + card);
@@ -235,6 +240,11 @@ export class Fan {
     this.sounds.turnCard();
     world.layout();
     await g.wait(230);
+  }
+
+  /** She asks about the card you have taken. Old tags on it would look like an answer. */
+  cleanTaken(): void {
+    if (this.taken) this.taken.tags = [];
   }
 
   /** She holds the open Blackout, without any show before. */
