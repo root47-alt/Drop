@@ -66,9 +66,8 @@ async function night(g: Game, from: number): Promise<NightResult> {
   let back = from > 0; while (r.hand < handsIn(r)) {
     const h = r.hand; if (h > 0 && GIVEN[n] === h) await present(g, o); if (h > 0) { const e = await scene(`before.${h}`, s.before?.[h]); if (e) return { end: e }; if (told) g.checkpoint(); } g.ui.hush();
     let double = false; if (doubleOffered(r)) { if (told || back) { back = false; void pose(g, { body: 'sit', eyes: 'calm', ant: 'calm', wings: 'calm' }); await g.ui.rest(900); } /* one breath between a story and a bet, and when you have only just sat down again */ double = await twoLights(g); }
-    const ready = prepareHand(r, double); const special = ready.plan.special; if (special === 'candle') { w.candle = 1; w.showBulbs = 0; } if (old && ready.change && !special) await notice(g, ready.change, ready.cfg.acting.length);
+    const ready = prepareHand(r, double); const special = ready.plan.special; if (special === 'candle') { w.candle = 1; w.showBulbs = 0; } if (old && ready.change && !special) await notice(g, ready.change, ready.cfg.acting.length, n === 2 && ready.change === 'less' && g.first('t.less') ? TEACH.less : undefined);
     if (h === 0 && ready.cfg.baseStake === 1 && !r.endless && n === 1) g.first('t.counts') && (await rule(g, TEACH.counts));
-    if (n === 2 && h > 0 && ready.change === 'less' && g.first('t.less')) await rule(g, TEACH.less);
 
     const belief = carry(r, old, ready); const d = new Duel(g, {
       ready, belief, old: old && !special ? liars(old.s) : null, barks: special === 'candle' ? extra.candle : special === 'quiet' ? extra.quiet : s.barks, notes: !special || special === 'smile', practice: special === 'practice', candle: special === 'candle', quiet: special === 'quiet', asks: (r.endless || n === 4 || (n >= 5 && !special) || special === 'smile') && n !== 7,
@@ -91,7 +90,8 @@ function carry(r: Game['run'], old: { s: HandEnd['s']; ready: Ready } | null, re
 // ================================================================ between the hands
 /** A rule on paper, between two hands. It waits for a click and goes to the others. */
 async function rule(g: Game, text: T): Promise<void> { const read = g.ui.line('paper', text); g.ui.keep(g.first('kept')); await read; g.ui.hush('paper'); }
-async function notice(g: Game, c: Change, n: number): Promise<void> { const L = g.world.lumi; g.snd.sfx('page'); g.world.lumi.pose({ eyes: 'sly', body: 'turn' }); void pose(g, { ant: 'twitch', wings: 'flap' }); await g.ui.line('paper', changeText(c, n), { n }); g.ui.hush('paper'); L.pose({ body: 'sit', eyes: 'calm', ant: 'calm', wings: 'calm' }); }
+/** What is different about her in the next hand. `why`: the rule behind it, which says the same and more. */
+async function notice(g: Game, c: Change, n: number, why?: T): Promise<void> { const L = g.world.lumi; g.snd.sfx('page'); g.world.lumi.pose({ eyes: 'sly', body: 'turn' }); void pose(g, { ant: 'twitch', wings: 'flap' }); if (why) await rule(g, why); else await g.ui.line('paper', changeText(c, n), { n }); g.ui.hush('paper'); L.pose({ body: 'sit', eyes: 'calm', ant: 'calm', wings: 'calm' }); }
 async function twoLights(g: Game): Promise<boolean> {
   void pose(g, { body: 'lean', eyes: 'sly', ant: 'up', wings: 'calm' }); g.snd.hum('sly'); const shout = g.ui.shout(S.double, 'stay small'); const r = g.run!, n = baseOf(r), lit = lights(r), cost = (x: number, p: number): string => `${g.tr(x >= lit ? S.lossAll : x === 1 ? S.loss1 : S.lossN, { n: x })}\n${g.tr(p === 1 ? S.gain1 : S.gainN, { n: p })}`; const k = await g.ui.choose([{ t: S.doubleNo, sub: cost(n, prizes(r, false)), big: true }, { t: S.doubleYes, sub: cost(n + 1, prizes(r, true)), big: true, dark: true }], { cols: 2 }); shout.remove(); g.ui.hush('paper'); if (k === 1) { g.tally('doubles'); g.snd.sfx('bulb_kiss'); g.world.flicker(0.3); g.world.lumi.jump(0.7); await g.wait(300); } g.world.lumi.pose({ body: 'sit' }); return k === 1;
 }

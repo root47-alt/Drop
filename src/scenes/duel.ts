@@ -83,10 +83,12 @@ export class Duel {
 
   // ================================================================ your turn
   private async yours(): Promise<void> {
-    const { g, r } = this, w = g.world; this.hud.shut(true); if (!isRisky(this.s)) { this.calm(); if (!r.endless && !this.o.practice) await this.lesson('safe'); await g.wait(260); const id = roll(r, (x) => x.pick(this.s.lumi).id); await this.takeCard(id, true); return; }
+    const { g, r } = this, w = g.world; this.hud.shut(true);
     if (this.o.last && this.s.lumi.length === 2) this.s = { ...this.s, lumi: [...this.s.lumi].sort((a, b) => Number(a.sym === 'blackout') - Number(b.sym === 'blackout')) }; // At the end of the week the card with the window lies on the side of the window: her antennae mean both.
     if (this.stale) { this.stale = false; await this.shuffle(); }
+    // Also when the Blackout is with you and this draw plays itself: whoever keeps it to the end would never see her lose her smile.
     if (this.o.middle && !this.middleDone && (this.draws >= 1 || this.s.lumi.length <= 3)) { this.middleDone = true; await g.ui.heard(); g.ui.hush(); this.neutral(); this.hud.show(false); this.s = await this.o.middle(this); this.belief = newBelief(0); this.hud.show(true); this.hud.write(this.belief, this.s, null); this.stakes(); }
+    if (!isRisky(this.s)) { this.calm(); if (!r.endless && !this.o.practice) await this.lesson('safe'); await g.wait(260); const id = roll(r, (x) => x.pick(this.s.lumi).id); await this.takeCard(id, true); return; }
     if (this.s.lumi.length === 2 && !this.ritual) this.setRitual(true); if (this.s.lumi.length === 2 && this.o.last) { if (await this.o.last(this)) { this.stopped = true; return; } }
     this.sel = -1; this.torch = false; this.unlit = null; this.visited.clear(); this.known = new Set([...this.known].filter((id) => this.s.lumi.some((c) => c.id === id))); w.unmark(); this.marksBow(); this.hud.talk(this.s.voices!.map((v) => v.part)); this.neutral(); const taught = this.lessons();
     if (this.o.tells) { const odd = this.s.lumi.find((c) => c.sym === 'blackout')!.id; await g.ui.heard(); bark(g, this.line('candle.tells', this.o.tells), 3, true); await g.wait(500); this.select(odd, true, false); w.lumi.gaze = this.lookAt(odd); }
@@ -307,6 +309,6 @@ export class Duel {
     await g.ui.rest(1250); if (this.o.practice) { g.ui.put('paper', hers ? S.leftHer : S.leftYou); await g.ui.heard(); g.ui.hush('paper'); }
   }
   /** Puts the cards away. */
-  async tidy(): Promise<void> { const { g } = this, w = g.world; for (const v of w.cards.values()) { v.zone = 'fly'; v.to(960, 1300, 0, 0.6); } g.snd.sfx('card_shuffle', { vol: 0.6 }); await g.wait(260); w.clearCards(); w.lumi.hands = 'arms'; w.ritual = 0; this.yourTurn(false); for (const b of w.bulbs) b.stake = 0; this.hud.show(false); }
+  async tidy(): Promise<void> { const { g } = this, w = g.world; for (const v of w.cards.values()) { v.zone = 'fly'; v.to(960, 1300, 0, 0.6); } g.snd.sfx('card_shuffle', { vol: 0.6 }); await g.wait(260); w.clearCards(); w.lumi.hands = 'arms'; w.lumi.blush = 0; /* with the cards goes what she was ashamed of */ w.ritual = 0; this.yourTurn(false); for (const b of w.bulbs) b.stake = 0; this.hud.show(false); }
 }
 export const visibleLive = (hidden: readonly Part[]): Part[] => LIVE.filter((p) => !hidden.includes(p));

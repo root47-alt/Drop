@@ -139,7 +139,7 @@ b, .loud { font-weight: 400; }
 .tip em { display: block; margin-top: 10px; font-style: normal; color: #d9155a; } .tip.up { bottom: 372px; }
 /* While a tip lies open at the right, her bubble makes room for it: both can be read. */
 .speech { transition: opacity .16s, translate .18s cubic-bezier(.2,1.2,.4,1); } .stage-ui:has(.tip:not(.off):not(.atwall)) .speech { translate: 0 -118px; } .stage-ui:has(.tip.up:not(.off)) .speech { translate: 0 -262px; }
- .stakebox.all { animation: throb .9s infinite ease-in-out; } @keyframes throb { 50% { transform: scale(1.07); } }
+ .stakebox.all { animation: throb .9s infinite ease-in-out; } .stakebox.all.near { display: flex; align-items: flex-end; height: 2em; margin-top: -1em; max-width: 350px; line-height: 1; white-space: normal; word-break: keep-all; } /* longer words grow upwards: to the right lie your cards */ @keyframes throb { 50% { transform: scale(1.07); } }
 .tip.atwall { left: 146px; right: auto; top: 136px; bottom: auto; }
 .card .name.small { font-family: var(--body); font-weight: 400; font-size: 48px; margin-top: 26px; color: var(--blush); }
 
