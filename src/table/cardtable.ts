@@ -5,6 +5,7 @@ import { askForChoice } from './asking.ts';
 import { Fan } from './fan.ts';
 import { Hud } from './hud/hud.ts';
 import { loadLamps } from './lampart.ts';
+import { Lessons } from './lessons.ts';
 import { Mood } from './mood.ts';
 import { Partners } from './partners.ts';
 import { showStep } from './show.ts';
@@ -25,6 +26,7 @@ export class CardTable {
   readonly mood: Mood;
   readonly sounds: TableSounds;
   readonly voice: Voice;
+  readonly lessons: Lessons;
   /** Who decides: you, or a robot that tests the table. */
   choose: (table: CardTable) => Promise<Choice> = askForChoice;
   /** Whoever keeps the books of the player hears of every choice, once it has been shown. */
@@ -42,6 +44,7 @@ export class CardTable {
     this.partners = new Partners(g, this.hud.labels, this.sounds);
     this.mood = new Mood(g);
     this.voice = new Voice(this);
+    this.lessons = new Lessons(this);
   }
 
   static async open(g: Game, run: Run): Promise<CardTable> {
@@ -77,7 +80,9 @@ export class CardTable {
   async playNight(): Promise<void> {
     while (this.isPlaying) {
       this.g.dir.hold();
+      void this.lessons.open();
       const choice = await this.choose(this);
+      this.lessons.close();
       await this.perform(choice);
     }
   }
@@ -91,11 +96,12 @@ export class CardTable {
   }
 
   async showSteps(steps: readonly Step[]): Promise<void> {
-    const { g, voice } = this;
+    const { g, voice, lessons } = this;
     const hurry = g.listen({
       down: () => void g.dir.rush(),
       key: (key) => key === 'ok' && void g.dir.rush(),
     });
+    lessons.prepare(steps);
     voice.prepare(steps);
     for (const [index, step] of steps.entries()) {
       await voice.before(index);

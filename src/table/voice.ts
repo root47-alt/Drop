@@ -62,9 +62,11 @@ export class Voice {
 
   /** All steps of a choice are known before the first one is shown, so she can pick the best of them. */
   prepare(steps: readonly Step[]): void {
-    const { g } = this.table;
+    const { g, lessons } = this.table;
     this.steps = steps;
-    this.planned = this.choosing.next(steps, this.again, g.dir.now - this.lastSpoke < BREATH);
+    const isOutOfBreath = g.dir.now - this.lastSpoke < BREATH;
+    // Whoever is about to learn something does not need small talk.
+    this.planned = this.choosing.next(steps, this.again, isOutOfBreath || !!lessons.next);
     if (this.isAbout('still sober')) this.again = true;
   }
 
@@ -148,8 +150,8 @@ export class Voice {
   }
 
   private watchYouThink(dt: number): void {
-    const { g, run } = this.table;
-    if (g.spot !== 'table') {
+    const { g, run, lessons } = this.table;
+    if (g.spot !== 'table' || lessons.isOpen) {
       this.thinking = 0;
       return;
     }
@@ -163,5 +165,10 @@ export class Voice {
 
   hush(): void {
     this.bubble.fold();
+  }
+
+  /** She has finished, and her words are gone. */
+  untilQuiet(): Promise<void> {
+    return this.table.g.dir.until(() => !this.bubble.isUp);
   }
 }
