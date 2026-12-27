@@ -1,5 +1,6 @@
 import type { Key } from '../engine/input.ts';
 import type { Game } from '../game.ts';
+import { Grace } from './grace.ts';
 import { sit } from './sitter.ts';
 
 export type Dir = 'left' | 'right' | 'up' | 'down';
@@ -12,8 +13,8 @@ export interface NavOpt {
   key?: (k: Key) => boolean | void;
   /** For windows that lie over the game: nothing below them hears anything. */
   modal?: boolean;
-  /** Where the focus starts when keys or a pad are used. Without it: the first button. */
-  first?: () => HTMLElement | null | undefined;
+  /** Where the focus starts when keys or a pad are used. Without it: the first button. `towards` is the arrow that was pressed. */
+  first?: (towards?: Dir) => HTMLElement | null | undefined;
   /** The screen as rows: up and down change the row, left and right stay in it, however crooked everything hangs. Without it the places on the screen decide. */
   rows?: () => readonly (readonly (HTMLElement | null | undefined)[])[];
   /** From the last row on to the first one, and back: menus. */
@@ -48,9 +49,11 @@ export class Nav {
   el: HTMLElement | null = null;
   /** Switched off while lines or choices of the normal interface are on screen. */
   on = true;
+  /** Nobody answers a new page by accident. Call `grace.begin()` when something new comes up on a page that stays. */
+  readonly grace: Grace;
   private offs: (() => void)[] = []; /** The column that up and down try to keep. It moves along when the way leads through something that hangs elsewhere. */ private x = 0; private bumped = 0;
   constructor(readonly g: Game, readonly root: HTMLElement, readonly o: NavOpt = {}) {
-    const all = !!o.modal; // Only a mouse that really moves chooses something, not one that lies still while a new screen comes up below it. (After the listener of input.ts, which has decided by now whether it does.)
+    this.grace = new Grace(g.input); const all = !!o.modal; // Only a mouse that really moves chooses something, not one that lies still while a new screen comes up below it. (After the listener of input.ts, which has decided by now whether it does.)
     const over = (e: PointerEvent): void => { const at = e.target as HTMLElement; if (e.pointerType !== 'mouse' || !this.on || g.input.mode !== 'mouse') return; const t = at.closest?.<HTMLElement>('button, .hit'); if (t && root.contains(t) && this.open(t)) this.focus(t, true); else if (!e.buttons && !o.stay && !isPainted(this.el)) this.focus(null); };
     addEventListener('pointermove', over); this.offs.push(() => removeEventListener('pointermove', over), g.input.add({ down: () => all && this.on, move: () => all && this.on, up: () => all && this.on, key: (k) => (this.on && this.key(k)) || (all && this.on) }));
     g.navs.push(this); sit(g); if ((g.input.mode === 'keys' && !o.calm) || o.stay) this.focus(this.start(), true);
@@ -61,8 +64,8 @@ export class Nav {
   list(): HTMLElement[] { return [...this.root.querySelectorAll<HTMLElement>('button, .hit')].filter((e) => this.open(e)); }
   /** What was chosen is no longer there: back to where the keys begin. The `pick` says so (detail 'rest'), for screens that are just showing something else. */
   rest(): void { const e = this.start(); if (e) this.focus(e, true, false, 'rest'); }
-  private start(): HTMLElement | null { const f = this.o.first?.(); return f && this.open(f) ? f : this.rows()?.[0]?.[0] ?? this.list()[0] ?? null; }
-  focus(e: HTMLElement | null | undefined, quiet = false, /** Came from above or below: the column stays the same. */ keep = false, why = ''): void { if (e === this.el || (!e && !this.el)) return; this.el?.classList.remove('sel'); this.el = e ?? null; if (!e) return; e.classList.add('sel'); this.reveal(e); const b = this.box(e); this.x = keep ? Math.max(b.x0, Math.min(b.x1, this.x)) : (b.x0 + b.x1) / 2; if (!quiet && !isPainted(e)) this.g.snd.sfx('ui_move', { vol: 0.5 }); e.dispatchEvent(new CustomEvent('pick', { detail: why })); }
+  private start(towards?: Dir): HTMLElement | null { const f = this.o.first?.(towards); return f && this.open(f) ? f : this.rows()?.[0]?.[0] ?? this.list()[0] ?? null; }
+  focus(e: HTMLElement | null | undefined, quiet = false, /** Came from above or below: the column stays the same. */ keep = false, why = ''): void { if (e === this.el || (!e && !this.el)) return; const before = this.el; before?.classList.remove('sel'); this.el = e ?? null; before?.dispatchEvent(new CustomEvent('leave')); if (!e) return; e.classList.add('sel'); this.reveal(e); const b = this.box(e); this.x = keep ? Math.max(b.x0, Math.min(b.x1, this.x)) : (b.x0 + b.x1) / 2; if (!quiet && !isPainted(e)) this.g.snd.sfx('ui_move', { vol: 0.5 }); e.dispatchEvent(new CustomEvent('pick', { detail: why })); }
 
   /** Rectangle in stage units, also on a phone that is held upright (the stage is turned there). */
   box(e: HTMLElement): Box { const r = e.getBoundingClientRect(), s = this.g.stage, a = s.map(r.left, r.top), b = s.map(r.right, r.bottom); return { x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), y0: Math.min(a.y, b.y), y1: Math.max(a.y, b.y) }; }
@@ -71,7 +74,7 @@ export class Nav {
   /** The nearest one of a row to the column we came down in. */
   private under(row: readonly HTMLElement[]): HTMLElement { let best = row[0], d = 1e9; for (const e of row) { const b = this.box(e), q = Math.abs((b.x0 + b.x1) / 2 - this.x); if (q < d - 1) { d = q; best = e; } } return best; }
   move(k: Dir): boolean {
-    if (!this.el || !this.open(this.el)) { this.focus(this.start()); return true; }
+    if (!this.el || !this.open(this.el)) { this.focus(this.start(k)); return true; }
     const h = k === 'left' || k === 'right', d = k === 'left' || k === 'up' ? -1 : 1, rows = this.rows(), at = rows ? rows.findIndex((r) => r.includes(this.el!)) : -1; let to: HTMLElement | null = null;
     if (rows && at >= 0) { if (h) to = rows[at][rows[at].indexOf(this.el) + d] ?? null; else { const r = rows[at + d] ?? (this.o.round && rows.length > 1 ? rows[(at + d + rows.length) % rows.length] : null); to = r ? this.under(r) : null; } }
     else to = this.near(h, d);
@@ -91,7 +94,7 @@ export class Nav {
   nod(x: number, y: number): void { this.el!.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: 170, easing: 'ease-out' }); const now = performance.now(); if (now - this.bumped > 300) this.g.snd.sfx('ui_move', { vol: 0.25, rate: 0.6 }); this.bumped = now; }
   key(k: Key): boolean {
     if (this.o.key?.(k)) return true; if (k === 'back' || (k === 'menu' && (this.o.modal || this.o.escape))) { if (!this.o.back) return false; this.o.back(); return true; }
-    if (k === 'ok') { if (this.el && this.open(this.el)) this.el.click(); else this.focus(this.start()); return true; }
+    if (k === 'ok') { if (!this.grace.counts()) { if (this.el) this.nod(0, 5); } else if (this.el && this.open(this.el)) this.el.click(); else this.focus(this.start()); return true; }
     const d = this.o.turn ? turning(this.g, k) : 0; if (d) { this.o.turn!(d); return true; }
     if ((k === 'left' || k === 'right') && this.el?.dataset.lr !== undefined && this.open(this.el)) { this.el.dispatchEvent(new CustomEvent('lr', { detail: k === 'left' ? -1 : 1 })); return true; }
     return k === 'left' || k === 'right' || k === 'up' || k === 'down' ? this.move(k) : false;
