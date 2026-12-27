@@ -11,7 +11,7 @@ import time
 
 from sfx_core import OUT, ROOT, master, rng, save
 
-FAMILIES = ['sfx_cards', 'sfx_bulbs', 'sfx_lumi', 'sfx_world', 'sfx_phone', 'sfx_results']
+FAMILIES = ['sfx_cards', 'sfx_bulbs', 'sfx_lumi', 'sfx_world', 'sfx_phone', 'sfx_results', 'sfx_table', 'sfx_lamps', 'sfx_counter', 'sfx_frame']
 
 
 def registry():
@@ -30,7 +30,7 @@ def registry():
 def wanted():
     """Names and counts from the Effects chapter of the brief."""
     text = (ROOT / 'docs' / 'AUDIO.md').read_text().split('## Effects')[1].split('## Her voice')[0]
-    return {a: int(b or 1) for a, b in re.findall(r'`([a-z_]+)`(?: (\d))?', text)}
+    return {a: int(b or 1) for a, b in re.findall(r'`([a-z_]+)`(?: (\d+))?', text)}
 
 
 def render(reg, names):
