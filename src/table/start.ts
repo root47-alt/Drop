@@ -1,6 +1,5 @@
 /** The page before a run: which string hangs over the table, and how much she can take. Everything was chosen last time already. */
 import { START } from '../content/frame.ts';
-import type { Pose } from '../content/types.ts';
 import { h } from '../engine/dom.ts';
 import type { Key } from '../engine/input.ts';
 import type { Game } from '../game.ts';
@@ -18,6 +17,7 @@ import { hangHouseLamps } from './frame/houselamps.ts';
 import { FrameSounds } from './frame/sounds.ts';
 import { TariffDial } from './start/dial.ts';
 import { LightSwitch } from './start/lightswitch.ts';
+import { HerOpinion } from './start/opinion.ts';
 import { Slip } from './start/slip.ts';
 import { ROW_HEIGHT, StringRow } from './start/stringrow.ts';
 import './start.css';
@@ -33,13 +33,6 @@ export async function startPage(g: Game): Promise<void> {
 /** On the title she sits closer. Here the camera draws back, so that there is room on the table. */
 const TITLE_SEAT = [-372, -22, 1.06] as const;
 const SEAT = [-468, 52, 0.9] as const;
-/** The table is full of your things, so she leans on her elbows, and both hands stay in sight. */
-const REST: Pose = { eyes: 'calm', mouth: 'smile', ant: 'up', wings: 'open', body: 'sit', hands: 'chin' };
-/** So long her opinion about a string lasts. */
-const OPINION = 4500;
-
-/** What she has said about a string, she does not say again until the game is closed. */
-const said = new Set<StringId>();
 
 class StartPage {
   /** The run that shall begin, or null: back to the title. */
@@ -53,11 +46,10 @@ class StartPage {
   private readonly moth = h('div.tm-moth.on', { html: svg(92, 92, mothArt(3)) });
   private readonly nav: Nav;
   private readonly sounds: FrameSounds;
+  private readonly herOpinion: HerOpinion;
   private readonly hardest: number;
   private start: StringId;
   private tariff: number;
-  /** Counts her reactions: only the last one ends in peace. */
-  private reactions = 0;
 
   constructor(private readonly g: Game) {
     const { profile } = g.data;
@@ -65,6 +57,7 @@ class StartPage {
       this.answerWith = resolve;
     });
     this.sounds = new FrameSounds(g.snd);
+    this.herOpinion = new HerOpinion(g);
     this.hardest = hardestOpenTariff(profile);
     this.start = profile.plan.start;
     this.tariff = Math.min(profile.plan.tariff, this.hardest);
@@ -107,7 +100,6 @@ class StartPage {
     hangHouseLamps(this.g);
     world.look(...TITLE_SEAT, true);
     world.look(...SEAT);
-    world.lumi.pose(REST);
     gfx.post.fade = 0;
     this.g.playMusic('title', 0.8);
     this.sounds.prepareFirstNight();
@@ -158,7 +150,7 @@ class StartPage {
     this.sounds.choosesString(STRING_IDS.indexOf(start));
     if (!isNew) return this.chosenRow.rattle();
     this.show();
-    void this.sheReacts();
+    void this.herOpinion.about(start, this.chosenRow.isOpen);
   }
 
   private turnTo(tariff: number): void {
@@ -172,24 +164,6 @@ class StartPage {
     this.sounds.turnsDial(tariff);
     this.slip.show(this.start, tariff);
     this.showDial();
-  }
-
-  /** She looks at what you have picked, and she has an opinion about it. Then she leans on her hands again. */
-  private async sheReacts(): Promise<void> {
-    const { g, start, chosenRow } = this;
-    const { lumi } = g.world;
-    const nth = ++this.reactions;
-    lumi.pose({ ...REST, ...REACTIONS[start] });
-    if (chosenRow.isOpen && !said.has(start)) this.sheSays(start);
-    await g.wait(OPINION);
-    if (nth === this.reactions) lumi.pose(REST);
-  }
-
-  private sheSays(start: StringId): void {
-    const { ui } = this.g;
-    said.add(start);
-    ui.put('speech', START.sheSays[start]);
-    ui.fadeAfter('speech', 3);
   }
 
   // ------------------------------------------------------------------ leaving
@@ -216,12 +190,11 @@ class StartPage {
   async leave(toTheTable: boolean): Promise<void> {
     const { g } = this;
     this.nav.end();
-    this.reactions++;
     g.ui.hush();
     if (!toTheTable) return;
     this.lights.flip();
     this.sounds.lightsOn();
-    g.world.lumi.pose({ ...REST, eyes: 'wide' });
+    this.herOpinion.seesTheLight();
     await g.wait(170);
     this.root.classList.add('gone');
     await g.dir.tween(300, (part) => {
@@ -236,17 +209,3 @@ const keysToPress = (): HTMLElement[] => [
   h('span.st-keys.tariffs', null, cap('arrows')),
   h('span.st-keys.go', null, cap('ok')),
 ];
-
-/**
- * What her hands do goes with what she says about a string (START.sheSays): she blows out candles, wipes away a tear,
- * shows how short the cord is. The bubble hangs on the right, so no hand goes up there.
- */
-const REACTIONS: Record<StringId, Pose> = {
-  leftovers: { eyes: 'happy' },
-  birthday: { eyes: 'half', mouth: 'kiss', hands: 'kiss' },
-  savings: { eyes: 'wide', mouth: 'pout', hands: 'cheek' },
-  gossip: { eyes: 'sly', mouth: 'smirk', hands: 'hush' },
-  album: { eyes: 'half', mouth: 'pout', ant: 'left' },
-  shortCord: { eyes: 'sly', mouth: 'grin', hands: 'hold' },
-  jumpStart: { eyes: 'wide', mouth: 'grin', ant: 'twitch', hands: 'heart' },
-};
