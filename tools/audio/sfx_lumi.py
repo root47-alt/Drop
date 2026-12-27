@@ -139,6 +139,21 @@ def pat(v, r):
     return near(m.out, -22)
 
 
+@fx('flake', 4, peak=-15, loud=-29, firm=0, floor=-52)
+def flake(v, r):
+    """tik. One flake of light lands in your purse. Every further one is played a little higher (src/table/sounds.ts)."""
+    m = Mix(.25)
+    k = N(.16)
+    f = float(hz(86)) * (1 + .004 * (v - 2.5))                                 # D6
+    ring = norm(modes(k, np.array([1, 2.41, 3.87, 5.6]) * f, [.10, .05, .025, .012], [1, (.42, .62, .28, .5)[v - 1], .2, .1]))
+    m.add(ring, 0, 0)
+    bounces = (None, .034, None, .052)[v - 1]                                  # some of them hop once
+    if bounces: m.add(ring, bounces, -7)
+    m.add(glass(r, f * r.uniform(1.9, 2.1), .06, .12, .7, .5), 0, -10)
+    m.add(finger(r, .05), .002, -9)                                            # the purse is made of cloth
+    return room(m.out, -21, 'bedroom', trim=-50)
+
+
 @fx('dust', 3, peak=-13, loud=-26, firm=0, floor=-52)
 def dust(v, r):
     """Wing dust: grains of light on glass, falling (1), tossed up (2), a pinch (3). Some lie low and warm, some above 5 kHz, and only few of them between."""
@@ -167,6 +182,7 @@ def dust(v, r):
     if v == 3:
         m.add(finger(r, .06), .002, -20)
     return near(m.out, -16)
+
 
 @fx('award', peak=-9, loud=-22, firm=0, floor=-54, fout=.08)
 def award(v, r):

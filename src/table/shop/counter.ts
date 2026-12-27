@@ -17,6 +17,7 @@ import { Flights, type Flying } from './flights.ts';
 import { Goods } from './goods.ts';
 import { Hand } from './hand.ts';
 import { Hints } from './hints.ts';
+import { ways, type Places } from './keys.ts';
 import { MyPockets } from './mypockets.ts';
 import { MyString } from './mystring.ts';
 import { Newspaper } from './newspaper.ts';
@@ -120,15 +121,17 @@ export class Counter {
 
   private navigate(): Nav {
     const { trick, sticker, fuse, others } = this.goods.all;
-    const onTheCable = this.offers.all.map(({ el }) => el);
-    const onTheCounter = [trick.el, sticker.el, fuse.el, others.el, this.wayOut];
+    const places: Places = {
+      onYourString: this.mine.sockets,
+      onTheCable: this.offers.all.map(({ el }) => el),
+      inYourPockets: () => this.pockets.tricks,
+      papers: () => [this.newspaper.el, this.tomorrow.notes.other],
+      onTheCounter: [trick.el, sticker.el, fuse.el, others.el, this.wayOut],
+    };
+    // It asks for the first time while it is being made: then nothing is chosen yet.
+    const chosen = (): HTMLElement | null => this.nav?.el ?? null;
     return new Nav(this.g, this.table.hud.el, {
-      rows: () => [
-        this.mine.sockets,
-        [...onTheCable, ...this.pockets.tricks],
-        [this.newspaper.el, this.tomorrow.notes.other, ...onTheCounter],
-      ],
-      first: () => onTheCable.find((offer) => !offer.hasAttribute('inert')) ?? this.wayOut,
+      ...ways(places, chosen),
       key: (key) => this.hand.key(key),
       back: () => this.nav.focus(this.wayOut),
     });
@@ -155,6 +158,7 @@ export class Counter {
     return new Promise((resolve) => (this.leave = resolve));
   }
 
+  /** Back to the table. Its papers are still about the last night, so they stay away until the new one comes. */
   async close(): Promise<void> {
     const { g, el, room, table } = this;
     const { strand, hud, sounds } = table;
@@ -164,7 +168,7 @@ export class Counter {
     this.mine.read(null);
     g.spot = '';
     sounds.leaveShop();
-    el.classList.add('leaving');
+    table.showOnlyHer();
     this.walkBack();
     g.world.strand = room;
     await g.dir.tween(WALK_MS, (k) => (room.there = 1 - k), outQuad);
@@ -172,7 +176,6 @@ export class Counter {
     g.ticks.delete(this.tick);
     el.remove();
     hud.el.classList.remove('shop');
-    strand.show(this.run);
     sounds.play(0);
   }
 
@@ -195,6 +198,7 @@ export class Counter {
   }
 
   openAlbum(run = this.run): Album {
+    this.table.sounds.album(true);
     this.album = new Album(this.g, run.pictures, run.shop!.sticker!);
     this.el.append(this.album.el);
     return this.album;
@@ -202,6 +206,7 @@ export class Counter {
 
   /** You keep your dust. */
   closeAlbum(): void {
+    this.table.sounds.album(false);
     this.album?.close();
     this.album = null;
   }

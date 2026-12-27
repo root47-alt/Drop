@@ -3,8 +3,7 @@ import type { Sound } from '../../engine/audio.ts';
 import { lampNote } from '../ladder.ts';
 import { pieceFor } from '../pieces.ts';
 
-/** So many recordings there are of a lamp that goes out, and of a new one: each of them a step lower, or higher. */
-const LAMPS_DYING = 8;
+/** So many recordings there are of a new lamp, each of them a step higher. */
 const NEW_LAMPS = 10;
 /** The upper ones are built of octaves only: if there are even more new lamps, these go round and still seem to climb. */
 const GO_ROUND = 5;
@@ -15,11 +14,6 @@ export class FrameSounds {
   constructor(private readonly snd: Sound) {}
 
   // ------------------------------------------------------------------ the end of a run
-  /** Your lamps go out, one after the other. */
-  lampDies(nth: number): void {
-    this.snd.sfx('lamp_dies', { take: Math.min(nth, LAMPS_DYING - 1), vary: 0 });
-  }
-
   /** Darkness sits down, and only her eyes are left. */
   sheHasWon(): void {
     this.snd.sfx('run_lost');

@@ -159,6 +159,8 @@ export interface Stats {
   /** The most watts that a Blackout has swallowed at once. */
   biggestLoss: number;
   mostDust: number;
+  /** Dust that Watt got for lamps, tricks, stickers and fuses. */
+  paid: number;
   /** The most times over that she got what she can take. */
   mostOverload: number;
   /** Nights won in the first and in the last round. */

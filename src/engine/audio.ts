@@ -69,8 +69,8 @@ export class Sound {
     const files = this.man.sfx[name]; if (!files?.length || !this.ctx) return; const t = performance.now() + (o.delay ?? 0) /* when it is heard, not when it is ordered */; if (Math.abs(t - (this.now.get(name) ?? -99)) < 28) return; this.now.set(name, t);
     this.shot(files[o.take ?? this.pickVar(name, files.length)] ?? files[0], o, o.bus ?? 'sfx', name);
   }
-  /** One hummed syllable. Moods come from the manifest: happy, sad, curious, giggle, sulk, gasp, sleepy, sing... */
-  hum(mood: string, o: SfxOpt = {}): void { const files = this.man.hum[mood] ?? this.man.hum.happy; if (files?.length) this.shot(files[this.pickVar('hum' + mood, files.length)], { vary: 0.05, ...o }, 'voice'); }
+  /** One hummed syllable. Moods come from the manifest: happy, sad, curious, giggle, sulk, gasp, sleepy, sing... `hush('hum')` interrupts the last one. */
+  hum(mood: string, o: SfxOpt = {}): void { const files = this.man.hum[mood] ?? this.man.hum.happy; if (files?.length) this.shot(files[this.pickVar('hum' + mood, files.length)], { vary: 0.05, ...o }, 'voice', 'hum'); }
   /** Her fan played like a keyboard: one note for each card. */
   note(i: number, vol = 1): void { const f = this.man.hum.note; if (f?.length && i >= 0) this.shot(f[Math.min(f.length - 1, i)], { vol: 0.55 * vol, vary: 0 }, 'voice'); }
   private shot(file: string, o: SfxOpt, bus: Bus, name?: string): void {
@@ -142,10 +142,16 @@ export class Sound {
   prepare(name: string): void {
     if (this.ctx) for (const file of Object.values(this.man.music[name]?.stems ?? {})) void this.fetchBuf(file);
   }
-  /** Muffle music and ambience (0 clear, 1 under water). Used for held breaths and the dark. */
-  muffle(k: number, secs = 0.3): void { if (this.ctx) this.lp.frequency.setTargetAtTime(20000 * (320 / 20000) ** k, this.ctx.currentTime, secs / 3); }
-  /** Dip the music for a moment. */
-  duck(level: number, secs: number): void { const p = this.cur.music; if (!p || !this.ctx) return; const t = this.ctx.currentTime; p.out.gain.cancelScheduledValues(t); p.out.gain.setTargetAtTime(level, t, 0.05); p.out.gain.setTargetAtTime(1, t + secs, 0.5); }
+  /** Muffle music and ambience (0 clear, 1 under water). Used for held breaths and the dark. It begins after `wait` seconds, unless something else is asked for before that. */
+  muffle(k: number, secs = 0.3, wait = 0): void {
+    if (!this.ctx) return;
+    const { frequency } = this.lp;
+    const start = this.ctx.currentTime + wait;
+    frequency.cancelScheduledValues(start);
+    frequency.setTargetAtTime(20000 * (320 / 20000) ** k, start, secs / 3);
+  }
+  /** Dip the music for a moment. If it stands still, it stays silent. */
+  duck(level: number, secs: number): void { const p = this.cur.music; if (!p?.speed || !this.ctx) return; const t = this.ctx.currentTime; p.out.gain.cancelScheduledValues(t); p.out.gain.setTargetAtTime(level, t, 0.05); p.out.gain.setTargetAtTime(1, t + secs, 0.5); }
   /** Pause everything while the window is hidden. */
   sleep(on: boolean): void { if (this.ctx) void (on ? this.ctx.suspend() : this.ctx.resume()); }
 }

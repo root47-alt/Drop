@@ -133,7 +133,7 @@ export class Voice {
   }
 
   private speak({ say, write, pose }: Bark): void {
-    const { g, mood } = this.table;
+    const { g, mood, sounds } = this.table;
     const text = say ?? write;
     if (!text) return;
     const line = g.tr(text);
@@ -145,7 +145,7 @@ export class Voice {
     );
     this.lastSpoke = g.dir.now;
     mood.wear(pose ?? {});
-    if (say) g.snd.hum(TILDE.test(line) ? 'coo' : (HUM[pose?.eyes ?? 'half'] ?? 'talk'), { vol: 0.6 });
+    if (say) sounds.hum(TILDE.test(line) ? 'coo' : (HUM[pose?.eyes ?? 'half'] ?? 'talk'), 0.6);
     else g.snd.sfx('page', { vol: 0.35, rate: 1.2 });
   }
 

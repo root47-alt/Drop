@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Chain } from '../../src/table/chain.ts';
 import { TableSounds } from '../../src/table/sounds.ts';
+import { FALL_MS } from '../../src/table/moments/flop.ts';
 import { listen, only, type Effect } from './listening.ts';
 
 /** The mixer swallows a sound that it has already played less than so many milliseconds ago. */
@@ -71,7 +72,7 @@ describe('a card in a hurry', () => {
     for (let nth = 0; nth < 20; nth++) sounds.lamp(nth % 8);
     sounds.intoHerHead(0.5, 6, 0);
     sounds.passMark(5);
-    sounds.flop();
+    sounds.flop(FALL_MS);
     const lastLamp = whenOf('lamp', effects)[19];
     const [light] = whenOf('into_head', effects);
     const [enough] = whenOf('enough', effects);

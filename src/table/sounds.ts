@@ -1,35 +1,26 @@
-/** Every sound of the card table, named after what happens. What that sounds like is decided here and nowhere else. Watt's counter has its own page: countersounds.ts. */
-import type { SfxOpt, Sound } from '../engine/audio.ts';
-import type { LampChange, Part } from '../rules/model.ts';
+/** Every sound of the card table, named after what happens. What that sounds like is decided here, in hersounds.ts and in countersounds.ts (Watt's counter), and nowhere else. */
+import type { Sound } from '../engine/audio.ts';
+import type { LampChange } from '../rules/model.ts';
 import type { TrickId } from '../rules/tricks.ts';
-import { Chain } from './chain.ts';
-import { CounterSounds } from './countersounds.ts';
-import { LightSounds, NEXT_LAMP } from './lightsounds.ts';
-import { FALL, NightMusic, type RunInMusic } from './nightmusic.ts';
-import { AT_ONCE, HER_PARTS, TRICKS } from './soundnames.ts';
+import { HerSounds, PATIENCE, type RunInSound } from './hersounds.ts';
+import { flakeRate } from './ladder.ts';
+import { NEXT_LAMP } from './lightsounds.ts';
+import { AT_ONCE, TRICKS } from './soundnames.ts';
 
 /** So long after `turnCard` the card lies on the table, in milliseconds. */
 const CARD_LANDS = 175;
-/** "Ha!" is recorded on so many steps of a scale. */
-const STEPS_OF_HA = 6;
-
 /** She turns her cards round so many milliseconds one after the other. */
 const NEXT_CARD_OF_FAN = 40;
-/** In a hurry a sound can come too late to be worth it. After so many milliseconds it is left out. */
-const PATIENCE = { noise: 150, tag: 700 };
+/** So many recordings there are of a lamp that goes out for good, each of them a step lower. */
+const LAMPS_DYING = 8;
 
-export class TableSounds extends CounterSounds {
-  private readonly music: NightMusic;
-  private readonly chain = new Chain();
-  private readonly light: LightSounds;
+export class TableSounds extends HerSounds {
   /** Pairs of this round. Every further one sounds a little higher, and so do its lamps. */
   private pairs = 0;
   private isLightOn = true;
 
-  constructor(snd: Sound, run: RunInMusic) {
-    super(snd);
-    this.music = new NightMusic(snd, run);
-    this.light = new LightSounds(snd, this.chain, this.music);
+  constructor(snd: Sound, run: RunInSound) {
+    super(snd, run);
     void snd.preload([...AT_ONCE]);
   }
 
@@ -41,18 +32,6 @@ export class TableSounds extends CounterSounds {
   override enterShop(): void {
     super.enterShop();
     this.music.prepareNextNight();
-  }
-
-  /** What you do yourself is answered at once, and a new chain begins. The next sound stays `room` milliseconds away. */
-  private answer(name: string, room: number, opt?: SfxOpt): void {
-    this.chain.restart();
-    this.next(name, room, opt);
-  }
-
-  /** The next sound of the chain. If it comes later than `patience`, it is left out. */
-  private next(name: string, room: number, opt: SfxOpt = {}, patience = Infinity): void {
-    if (this.chain.backlog > patience) return;
-    this.snd.sfx(name, { ...opt, delay: this.chain.take(room) });
   }
 
   // ---------------------------------------------------------------- cards
@@ -88,31 +67,9 @@ export class TableSounds extends CounterSounds {
     this.pairs++;
   }
 
-  // ---------------------------------------------------------------- she points, and she is caught
-  speak(part: Part): void {
-    if (part === 'mouth') this.snd.hum('talk', { vol: 0.32 });
-    else this.next(HER_PARTS[part], 50, { vol: 0.7 }, PATIENCE.noise);
-  }
-
-  tag(): void {
-    this.next('tag', 60, { vol: 0.8 }, PATIENCE.tag);
-  }
-
-  /** This part can only lie. Whoever listens knows it before looking. */
-  sureLie(): void {
-    this.next('tag_lie', 60, { vol: 0.9 }, PATIENCE.tag);
-  }
-
-  /** A lie is caught. Every further one in a row is a step higher. */
-  caught(inARow: number): void {
-    const step = Math.min(inARow, STEPS_OF_HA) - 1;
-    const wait = this.chain.take(90);
-    this.snd.sfx('whip', { vol: 0.75, rate: 1 + 0.07 * step, delay: wait });
-    this.snd.sfx('ha', { vol: 0.8, take: step, vary: 0, delay: wait + 75 });
-  }
-
-  freshSlips(): void {
-    this.next('page', 40, { vol: 0.35 }, PATIENCE.noise);
+  /** The same two pictures count once more: the plug clicks again, higher every time. */
+  pairCountsAgain(nth: number): void {
+    this.next('pair', 70, { vol: 0.8, rate: 1 + 0.025 * this.pairs + 0.12 * (nth - 1), vary: 0.01 });
   }
 
   bow(): void {
@@ -120,6 +77,11 @@ export class TableSounds extends CounterSounds {
   }
 
   // ---------------------------------------------------------------- lamps
+  /** The mouse runs along your string, and every lamp whispers its note. */
+  lookAtLamp(socket: number): void {
+    this.ring(this.music.piece, socket, 0.12);
+  }
+
   /** A lamp answers. What it gives can be heard: a lamp that multiplies hits harder and climbs further than one that adds. */
   lamp(socket: number, change: Partial<LampChange> = {}): void {
     this.light.lamp(socket, change);
@@ -154,46 +116,14 @@ export class TableSounds extends CounterSounds {
     this.next('blow', 60, { vol: 0.5 });
   }
 
-  /** She unscrews one of your lamps, and is pleased with herself. */
-  sheTakesLamps(): void {
-    this.next('bulb_squeak', 120, { vol: 0.7 });
-    this.snd.hum('proud', { vol: 0.6, delay: 350 });
+  /** Do you really want to give her this lamp? A paper asks. */
+  question(): void {
+    this.snd.sfx('ui_open');
   }
 
   gift(): void {
     this.next('bulb_on', 100, { vol: 0.6 });
-    this.snd.hum('happy', { vol: 0.5, delay: 120 });
-  }
-
-  // ---------------------------------------------------------------- the Blackout
-  blackout(): void {
-    this.light.begin(0);
-    this.next('blackout_take', 250, { vol: 0.9 });
-    this.snd.hum('proud', { vol: 0.6, delay: 300 });
-  }
-
-  /** Her lips get a picture of their own. */
-  laugh(): void {
-    this.snd.hum('giggle', { vol: 0.8 });
-  }
-
-  freeBlackout(): void {
-    this.next('puff', 150, { vol: 0.9 });
-  }
-
-  umbrella(): void {
-    this.next('drip', 120, { vol: 0.9 });
-  }
-
-  word(works: boolean): void {
-    this.answer(works ? 'word_works' : 'word_fails', 200, { vol: 0.8 });
-  }
-
-  /** The music stands still until the next card. If something has saved a part of the charge, it only stumbles. */
-  chargeLost(isSaved: boolean): void {
-    if (isSaved) this.snd.duck(0.3, 0.5);
-    else this.music.runDown();
-    this.next(isSaved ? 'saved' : 'run_down', 250, { vol: 0.85 });
+    this.hum('happy', 0.5, 120);
   }
 
   // ---------------------------------------------------------------- to her head
@@ -212,10 +142,11 @@ export class TableSounds extends CounterSounds {
     this.next('jackpot', 250, { vol: 0.9 });
   }
 
-  /** The light runs into her head for `ms` milliseconds, 0 if somebody hurries. `before` and `after` are parts of what she can take: 1 is enough. */
+  /** The light runs into her head for `ms` milliseconds, 0 if somebody hurries. `before` and `after` are parts of what she can take: 1 is enough, and she does not giggle about it. */
   intoHerHead(before: number, after: number, ms: number): void {
-    if (after === before) this.next('no_better', 300, { vol: 0.8 });
-    else this.light.intoHerHead(ms, after >= 1);
+    if (after === before) return this.next('no_better', 300, { vol: 0.8 });
+    const arrives = this.light.intoHerHead(ms);
+    if (after < 1) this.hum('giggle', 0.45, arrives + 60);
   }
 
   /** The light in her head has just reached so many times what she can take. */
@@ -223,25 +154,22 @@ export class TableSounds extends CounterSounds {
     this.light.passMark(times);
   }
 
-  /** All that light runs out again, she shakes her head, and the band plays as if nothing had happened. */
-  stillSober(): void {
-    this.next('sober', 300, { vol: 0.9 });
-    this.music.play(0);
-  }
-
-  /** What still shimmers is swallowed by the fall. */
-  flop(): void {
-    const wait = this.chain.take(400);
-    this.snd.sfx('face_down', { vary: 0, delay: wait });
-    this.light.swallow(FALL, wait / 1000);
-    this.music.fallAsleep(wait / 1000);
-  }
-
-  dust(): void {
-    this.next('dust', 100, { vol: 0.8 });
-  }
-
   // ---------------------------------------------------------------- what is in your pockets
+  /** Dust rains down on the table … */
+  dustFalls(): void {
+    this.next('dust', 60, { vol: 0.6 });
+  }
+
+  /** … and every flake that lands in your purse is a step higher. */
+  flakeLands(nth: number): void {
+    this.next('flake', 45, { vol: 0.8, rate: flakeRate(this.music.piece, nth), vary: 0 });
+  }
+
+  /** A trick is in your hand and waits for something to be pointed at, or it goes back into the pocket. */
+  trickInHand(isOut: boolean): void {
+    this.snd.sfx('shop_pocket', { vol: 0.8, rate: isOut ? 1.3 : 1 });
+  }
+
   trick(trick: TrickId): void {
     this.answer(TRICKS[trick], 150, { vol: 0.8 });
     if (trick === 'plugs') this.pardon();
@@ -250,10 +178,16 @@ export class TableSounds extends CounterSounds {
   /** Ear plugs: for a moment you hear nothing but wool. */
   private pardon(): void {
     this.snd.muffle(0.8, 0.12);
-    setTimeout(() => this.snd.muffle(0, 0.8), 900);
+    this.snd.muffle(0, 0.8, 0.9);
   }
 
   // ---------------------------------------------------------------- the end
+  /** This run is lost: your lamps go out, every one a step lower than the one before, and the band leaves with them. */
+  lampDies(nth: number): void {
+    this.music.loseInstrument(nth);
+    this.next('lamp_dies', 90, { take: Math.min(nth, LAMPS_DYING - 1), vary: 0 });
+  }
+
   lightsOut(): void {
     this.music.lightsOut();
     this.next('power_down', 300);

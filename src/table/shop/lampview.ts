@@ -35,6 +35,11 @@ export class LampView {
     this.el.style.transform = `translate(${x}px, ${y}px) rotate(${swing}rad) scale(${wide}, ${size})`;
   }
 
+  /** How far it reaches to the right of its hook. */
+  get edge(): number {
+    return this.picture.w - this.picture.ax;
+  }
+
   /** How far below its hook the light sits. */
   get drop(): number {
     return this.picture.gy - this.picture.ay;

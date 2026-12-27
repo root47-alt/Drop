@@ -4,6 +4,7 @@ import { SHE_JUST_WON, SHE_WAKES_UP, SHE_WON, WON_WITH_TARIFF } from '../../cont
 import type { Game } from '../../game.ts';
 import type { Run } from '../../rules/model.ts';
 import type { CardTable } from '../cardtable.ts';
+import { FALL_MS } from '../moments/flop.ts';
 import { nextMumble } from '../voice/sleeptalk.ts';
 import type { Dimmer } from './dimmer.ts';
 import type { FrameSounds } from './sounds.ts';
@@ -13,6 +14,8 @@ export interface HerStage {
   /** The light of the room. */
   room: Dimmer;
   sounds: FrameSounds;
+  /** You have pressed a button, so she must not begin anything new. */
+  readonly hasChosen: boolean;
 }
 
 /** How much light is left in the room when she has won, and when she sleeps. */
@@ -20,7 +23,6 @@ const LIGHT = { lost: 0.4, won: 0.75 };
 /** With this much of it in her head, she has won by a hair. */
 const CLOSE_CALL = 0.75;
 const AWAKE_FOR = 5200;
-const FALL_MS = 170;
 
 /** Your lamps are out. In a little moonlight she sits there and grins. */
 export async function lightsOut(stage: HerStage): Promise<void> {
@@ -48,7 +50,7 @@ async function lampsStayOut({ table, room }: HerStage): Promise<void> {
 }
 
 /** You have given up, and she claps for every lamp that goes out. */
-async function lampsDie({ table: { g, strand }, sounds }: HerStage): Promise<void> {
+async function lampsDie({ table: { g, strand, sounds } }: HerStage): Promise<void> {
   g.world.lumi.pose({ eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'open', body: 'sit', hands: 'cheer' });
   for (const [nth, socket] of strand.litSockets.entries()) {
     strand.putOut(socket);
@@ -81,9 +83,11 @@ export async function sheStirs(stage: HerStage, isFirstWin: boolean): Promise<vo
   const line = isFirstWin ? WON_WITH_TARIFF[run.tariff - 1] : g.bag('result.awake', SHE_WAKES_UP);
   if (!line) return;
   await g.wait(1600);
+  if (stage.hasChosen) return;
   sheSits(stage, line.pose);
   say(g, line);
   await g.wait(AWAKE_FOR);
+  if (stage.hasChosen) return;
   g.ui.hush();
   mood.flop();
   await g.wait(FALL_MS);

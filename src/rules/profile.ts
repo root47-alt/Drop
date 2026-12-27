@@ -4,6 +4,7 @@
  * they only get the lamps, tricks and strings that it opens.
  */
 import { DEED_IDS, type DeedId } from './deeds.ts';
+import { ENDING_IDS, type EndingId } from './endings.ts';
 import { HOUSE_RULE_IDS, type HouseRuleId } from './houserules.ts';
 import { LAMP_IDS, lampKind, type LampId } from './lamps.ts';
 import { PARTS, type Part } from './model.ts';
@@ -72,6 +73,8 @@ export interface Profile {
   days: Record<string, DayResult>;
   /** What she has said in her sleep: the ids of the sentences. */
   mumbles: string[];
+  /** The pictures in which runs of this player have ended. */
+  endings: EndingId[];
   /** What was played last. The start page offers it again. */
   plan: Plan;
   running: Running | null;
@@ -99,6 +102,7 @@ export const newProfile = (): Profile => ({
   houseRules: [],
   days: {},
   mumbles: [],
+  endings: [],
   plan: FIRST_PLAN,
   running: null,
 });
@@ -121,6 +125,7 @@ export function completeProfile(saved: Partial<Profile> = {}): Profile {
     tricks: met(TRICK_IDS, all.tricks),
     stickers: met(STICKER_IDS, all.stickers),
     houseRules: known(HOUSE_RULE_IDS, all.houseRules),
+    endings: known(ENDING_IDS, all.endings),
     plan: STRING_IDS.includes(all.plan.start) ? all.plan : FIRST_PLAN,
   };
 }
