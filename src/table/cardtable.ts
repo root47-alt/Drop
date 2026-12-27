@@ -82,7 +82,8 @@ export class CardTable {
     fan.lay(run.table.fan);
     partners.lay(run);
     if (run.phase === 'word') this.restoreWords();
-    else for (const claim of run.table.claims) fan.tag(claim, run.table.slips[claim.part]);
+    else if (this.isPlaying)
+      for (const claim of run.table.claims) fan.tag(claim, run.table.slips[claim.part]);
     this.signs.show(run);
     this.sounds.play(mood.level);
   }

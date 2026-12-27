@@ -12,6 +12,7 @@ import { trickUrl } from '../trickart.ts';
 import { spareFuse } from './drawings.ts';
 import type { Place } from './flights.ts';
 import { inColours, onPaper, PriceTag } from './paper.ts';
+import './goods.css';
 
 export type GoodName = 'trick' | 'sticker' | 'fuse' | 'others';
 
@@ -130,7 +131,8 @@ export class Good {
     this.el.setAttribute('aria-label', name);
     if (typeof picture === 'string') this.thing.innerHTML = picture;
     else Object.assign(this.thing.style, picture);
-    this.paper.replaceChildren(h('b.sp-name', null, name), h('p', null, ...inColours(text)));
+    const words = [h('b.sp-name', null, name), h('p', null, ...inColours(text))];
+    this.paper.replaceChildren(...(text ? words : [h('b.sp-only', null, name)]));
     onPaper(this.paper, this.seed);
     this.popUp();
   }

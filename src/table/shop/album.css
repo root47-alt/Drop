@@ -1,0 +1,81 @@
+/* Your pictures, laid out for a sticker. */
+.sp-album {
+  inset: 0;
+  z-index: 8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: rgba(18, 8, 32, 0.82);
+  padding-top: 60px;
+}
+.sp-album h2 {
+  font: 400 72px/1 var(--num);
+  color: var(--cream);
+}
+.sp-album .what {
+  margin-top: 10px;
+  font-size: 38px;
+}
+.sp-album .what > b {
+  font: 400 42px/1 var(--num);
+  color: var(--warm);
+}
+.sp-album .cards {
+  display: grid;
+  grid-template-columns: repeat(6, 200px);
+  gap: 30px 40px;
+  margin-top: 34px;
+}
+.sp-picture {
+  position: relative;
+  width: 200px;
+  height: 289px;
+  background: center / 100% 100% no-repeat;
+}
+.sp-picture > b {
+  position: absolute;
+  left: -8px;
+  top: -8px;
+  padding: 2px 12px 4px;
+  font: 400 36px/1 var(--num);
+  color: var(--ink);
+  background: #ffd23d;
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+}
+.sp-picture.sel {
+  transform: translateY(-14px) rotate(-1.5deg) scale(1.07);
+  z-index: 2;
+  filter: drop-shadow(0 0 14px #ff3d8b);
+}
+.sp-sticker {
+  position: absolute;
+  right: -14px;
+  bottom: -8px;
+  width: 104px;
+  height: 104px;
+  background: center / contain no-repeat;
+  rotate: 8deg;
+}
+.sp-sticker.held {
+  left: -52px;
+  top: -52px;
+  right: auto;
+  bottom: auto;
+  width: 130px;
+  height: 130px;
+  pointer-events: none;
+  z-index: 3;
+}
+.sp-album .warning {
+  min-height: 44px;
+  margin-top: 12px;
+  font-size: 36px;
+  color: #ff9cc4;
+}
+.sp-album.done .sp-picture:not(.sel) {
+  filter: brightness(0.4) saturate(0.6);
+}
+.sp-album.done > :is(.warning, .tm-btn) {
+  visibility: hidden;
+}
