@@ -127,11 +127,13 @@ export const COLLECTION = {
   streak: t('Wins in a row', 'Victorias seguidas'),
   daysInARow: t('Days in a row', 'Días seguidos'),
 
-  asleep: t('What she says in her sleep', 'Lo que dice dormida'),
-  notAsleepYet: t(
-    'Nothing yet. Make her so dizzy that she falls asleep, and listen.',
-    'Nada todavía. Maréala hasta que se duerma y escucha.',
+  /** At the end of the page about her sleep. */
+  howToHear: t(
+    'Make her so dizzy that she falls asleep, and listen.',
+    'Maréala hasta que se duerma y escucha.',
   ),
+  /** In her own hand, like the names of the subjects above it. */
+  yourMouths: t('mouths from you', 'bocas tuyas'),
 };
 
 export const PAUSE = {

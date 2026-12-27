@@ -1,0 +1,67 @@
+.co-tabs {
+  position: absolute;
+  z-index: 3;
+  left: 24px;
+  top: 14px;
+  width: 1140px;
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 0 0 0 34px;
+}
+.co-line {
+  position: absolute;
+  left: 0;
+  top: 6px;
+}
+.co-tabs .kc {
+  position: absolute;
+  left: -14px;
+  top: 40px;
+}
+.co-tabs .co-tab + .kc {
+  position: static;
+  margin-top: 26px;
+}
+.co-tab {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 84px;
+  margin-top: 16px;
+  padding: 13px 24px 12px 58px;
+  background: 0 0 / 100% 100% no-repeat;
+  color: #3c2a63;
+  font: 400 38px/1 var(--num);
+  white-space: nowrap;
+  transition: translate 0.16s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.co-tab small {
+  font-size: 28px;
+  color: #6a5a86;
+}
+.co-tab:nth-child(odd) {
+  rotate: -1.2deg;
+}
+.co-tab:nth-child(even) {
+  rotate: 1deg;
+}
+.co-tab.open {
+  color: #17101f;
+  translate: 0 8px;
+}
+.co-tab.open small {
+  color: #d9155a;
+}
+.co-tab.sel {
+  filter: var(--edge);
+}
+.co-peg {
+  position: absolute;
+  left: 4px;
+  top: -30px;
+  width: 60px;
+  scale: 0.78;
+}
