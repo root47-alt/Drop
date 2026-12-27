@@ -1,5 +1,5 @@
 /**
- * The list of deeds, on both sides of a sheet. What a deed brings hangs in front of her,
+ * The list of deeds, on both sides of a sheet, or of two. What a deed brings hangs in front of her,
  * and on her paper stands what this player has reached so far.
  */
 import { COLLECTION } from '../../content/frame.ts';
@@ -18,8 +18,10 @@ import type { Board, Exhibit } from './exhibit.ts';
 import type { Showcase } from './showcase.ts';
 import './deedlist.css';
 
-/** One side has so many deeds, and a last line for turning the sheet over. */
-const DEEDS_ON_A_SIDE = 17;
+/** So many deeds find room on one side, and a last line for turning the sheet over. All sides are about equally long. */
+const MOST_ON_A_SIDE = 17;
+const SIDES = Math.ceil(DEED_IDS.length / MOST_ON_A_SIDE);
+const DEEDS_ON_A_SIDE = Math.ceil(DEED_IDS.length / SIDES);
 const LIST = { width: 910, line: 43 };
 const REWARD_SIZE = 1.2;
 
@@ -42,7 +44,6 @@ export class DeedList implements Board {
     this.el.style.cssText = `--line:${LIST.line}px`;
     this.el.append(...this.rows, this.turner());
     this.showSide(sideOf(nextDeed));
-    requestAnimationFrame(() => note(this.el, { seed: 9, ear: 'br', drop: 12, line: 5 }));
   }
 
   private showSide(side: number): void {
@@ -52,6 +53,7 @@ export class DeedList implements Board {
       for (const row of this.rows) {
         if (!row.classList.contains('off')) snug(row.querySelector('span')!, LIST.line, LIST.width);
       }
+      note(this.el, { seed: 9, ear: 'br', drop: 12, line: 5 });
     });
   }
 
@@ -59,7 +61,7 @@ export class DeedList implements Board {
     const { g } = this;
     const turnOver = (): void => {
       g.snd.sfx('page');
-      this.showSide(1 - this.side);
+      this.showSide((this.side + 1) % SIDES);
       this.el.animate([{ scale: '0 1' }, { scale: '1 1' }], { duration: 160, easing: 'ease-out' });
     };
     return h('button.co-deed.co-turn', { onclick: turnOver }, h('span', null, g.tr(COLLECTION.turnOver)));
