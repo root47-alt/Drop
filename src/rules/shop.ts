@@ -1,5 +1,6 @@
 /** Watt's lamp shop, between the nights. He sells light, and he buys dust. */
 import { HOUSE_RULE_IDS, houseRule, payFor, type HouseRuleId } from './houserules.ts';
+import { kissPrice, putUnderGlass } from './kisses.ts';
 import { lampKind, type LampId } from './lamps.ts';
 import type { Run, Session, Shop, Wares } from './model.ts';
 import { NIGHTS, startNight } from './night.ts';
@@ -23,6 +24,7 @@ export const emptyShop = (): Shop => ({
   sticker: null,
   fresh: { lamps: [], tricks: [] },
   isTouched: false,
+  hasKiss: false,
   rerolls: 0,
   notes: [],
   chosenNote: 0,
@@ -31,7 +33,7 @@ export const emptyShop = (): Shop => ({
 export function openShop({ run }: Session): void {
   run.phase = 'shop';
   for (const lamp of run.sockets) if (lamp) lamp.dark = false;
-  run.shop = emptyShop();
+  run.shop = { ...emptyShop(), hasKiss: run.stats.won };
   layOutGoods(run);
   run.shop.notes = run.again ? [run.tonight] : writeNotes(run);
   chooseNote({ run }, 0);
@@ -141,6 +143,14 @@ export function buySticker({ run }: Session, nth: number): void {
 export function buyFuse({ run }: Session): void {
   pay(run, FUSE_PRICE);
   run.fuses++;
+}
+
+/** After the week he has one of her kisses under glass every evening. */
+export function buyKiss(session: Session, socket: number): void {
+  const { run } = session;
+  pay(run, kissPrice(run));
+  run.shop!.hasKiss = false;
+  putUnderGlass(session, socket);
 }
 
 export function sellLamp({ run }: Session, socket: number): void {
