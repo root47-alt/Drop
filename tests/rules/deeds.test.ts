@@ -72,6 +72,6 @@ describe('deeds', () => {
   it('some count over all runs', () => {
     let profile = beginRun(newProfile(), FIRST_PLAN);
     for (let nth = 0; nth < 15; nth++) profile = hearMumble(profile, `sentence ${nth}`);
-    expect(keepBooks(profile, newRun(1)).deeds).toEqual(['sleepTalk']);
+    expect(keepBooks(profile, newRun(1)).deeds).toEqual(['sleepTalk', 'eightNights']);
   });
 });

@@ -219,6 +219,56 @@ export const DEEDS = {
     count: ({ stats }) => stats.bestWatts,
     goal: 100_000,
   },
+
+  // ---- they add up over all runs, so that nobody goes home with empty hands
+  eightNights: {
+    text: t(
+      'Put her to sleep eight times, over all your runs.',
+      'Duérmela ocho veces, entre todas tus partidas.',
+    ),
+    count: (_, profile) => thingsHeard(profile),
+    goal: 8,
+  },
+  fourStickers: {
+    text: t(
+      'Own four different stickers, over all your runs.',
+      'Consigue cuatro calcomanías distintas, entre todas tus partidas.',
+    ),
+    count: (_, profile) => differentStickers(profile),
+    goal: 4,
+  },
+  fifteenLamps: {
+    text: t(
+      'Hang up fifteen different lamps, over all your runs.',
+      'Cuelga quince lámparas distintas, entre todas tus partidas.',
+    ),
+    count: (_, profile) => differentLamps(profile),
+    goal: 15,
+  },
+  fiveTricks: {
+    text: t(
+      'Own five different tricks, over all your runs.',
+      'Consigue cinco trucos distintos, entre todas tus partidas.',
+    ),
+    count: (_, profile) => differentTricks(profile),
+    goal: 5,
+  },
+  eightRules: {
+    text: t(
+      'Play with eight different house rules, over all your runs.',
+      'Juega con ocho reglas de la casa distintas, entre todas tus partidas.',
+    ),
+    count: (_, profile) => differentRules(profile),
+    goal: 8,
+  },
+  twentyNights: {
+    text: t(
+      'Put her to sleep twenty times, over all your runs.',
+      'Duérmela veinte veces, entre todas tus partidas.',
+    ),
+    count: (_, profile) => thingsHeard(profile),
+    goal: 20,
+  },
 } satisfies Record<string, DeedKind>;
 
 function thingsHeard({ mumbles }: Profile): number {
@@ -227,6 +277,18 @@ function thingsHeard({ mumbles }: Profile): number {
 
 function differentLamps({ lamps }: Profile): number {
   return lamps.owned.length;
+}
+
+function differentStickers({ stickers }: Profile): number {
+  return stickers.owned.length;
+}
+
+function differentTricks({ tricks }: Profile): number {
+  return tricks.owned.length;
+}
+
+function differentRules({ houseRules }: Profile): number {
+  return houseRules.length;
 }
 
 export type DeedId = keyof typeof DEEDS;

@@ -416,6 +416,7 @@ export const LAMPS = {
     ),
     colour: 'mint',
     price: 5,
+    deed: 'eightRules',
     label: 'V',
     on: {
       lost: (flare) => flare.grow(flare.round.meter.volts - flare.lamp.grown),
@@ -539,6 +540,7 @@ export const LAMPS = {
     text: t('Each pair: one time in four, x2.', 'Cada par: una de cada cuatro veces, x2.'),
     colour: 'clear',
     price: 6,
+    deed: 'fifteenLamps',
     on: { pair: (flare) => flare.chance(4) && flare.times(2) },
   }),
   arrow: lamp({
@@ -563,6 +565,7 @@ export const LAMPS = {
     text: t('The pair of cats: x3.', 'El par de gatos: x3.'),
     colour: 'violet',
     price: 4,
+    deed: 'fourStickers',
     on: { pair: (flare) => flare.picture === 'cat' && flare.times(3) },
   }),
   cuckoo: lamp({
@@ -570,6 +573,7 @@ export const LAMPS = {
     text: t('Every third pair of the night counts twice.', 'Cada tercer par de la noche cuenta doble.'),
     colour: 'mint',
     price: 5,
+    deed: 'eightNights',
     on: {},
   }),
 
@@ -641,6 +645,7 @@ export const LAMPS = {
     ),
     colour: 'red',
     price: 5,
+    deed: 'twentyNights',
     label: 'A',
     on: {
       deal: (flare) => flare.amps(flare.lamp.grown),
@@ -690,6 +695,7 @@ export const LAMPS = {
     text: t('Every night: 2 dust.', 'Cada noche: 2 de polvo.'),
     colour: 'violet',
     price: 5,
+    deed: 'fiveTricks',
     on: { night: (flare) => flare.dust(2) },
   }),
   plasma: lamp({
