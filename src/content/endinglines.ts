@@ -6,11 +6,12 @@ import type { T } from '../engine/i18n.ts';
 import type { EndingId } from '../rules/endings.ts';
 import { t } from './t.ts';
 
-/** Her painted mouth, her own hand, or the one who tells it. */
-export type Line = { say: T } | { write: T } | { tell: T };
+/** Her painted mouth, her own hand, or the one who tells it. `sound` is heard as soon as the line stands there. */
+export type Line = ({ say: T } | { write: T } | { tell: T }) & { sound?: string };
 
 export interface EndingWords {
   name: T;
+  music: string;
   lines: Line[];
   closer: T;
 }
@@ -19,6 +20,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
   // ------------------------------------------------------------------ she takes your lamps
   goodnight: {
     name: t('GOOD NIGHT', 'BUENAS NOCHES'),
+    music: 'gone',
     lines: [
       {
         tell: t(
@@ -31,6 +33,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
           'Somebody in there is very ASLEEP. More lamp for MOMMY.',
           'Ahí adentro alguien ya va por el QUINTO sueño. Más lámpara para MAMI.',
         ),
+        sound: 'tap',
       },
       { say: t('Good night, GORGEOUS!~ LOVE you!', '¡Buenas noches, PRECIOSA!~ ¡TE QUIERO!') },
       {
@@ -44,6 +47,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
   },
   window: {
     name: t("SOMEONE ELSE'S WINDOW", 'LA VENTANA DE ALGUIEN MÁS'),
+    music: 'gone',
     lines: [
       {
         tell: t(
@@ -56,6 +60,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
           'There is a light on across the street. Somebody over there is holding too many cards.',
           'Enfrente hay una luz prendida. Alguien tiene demasiadas cartas en la mano.',
         ),
+        sound: 'bulb_on',
       },
       {
         tell: t('They say something. She answers the lamp.', 'Le dicen algo. Ella le contesta a la lámpara.'),
@@ -68,6 +73,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
   },
   sleep: {
     name: t('SLEEP MODE', 'MODO SUEÑO'),
+    music: 'candle',
     lines: [
       { tell: t('You close your eyes, only for a second.', 'Cierras los ojos, solo un segundo.') },
       {
@@ -87,6 +93,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
           'And on the back of your hand, in lipstick, there is a mouth.',
           'Y en el dorso de tu mano, con labial, hay una boca.',
         ),
+        sound: 'lipstick',
       },
     ],
     closer: t(
@@ -96,12 +103,14 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
   },
   stairs: {
     name: t('THE STAIRS', 'LAS ESCALERAS'),
+    music: 'gone',
     lines: [
       {
         tell: t(
           'She opens her wings to leave. There is not enough of them left. The rest is in your jar.',
           'Ella abre las alas para irse. Ya no alcanzan. Lo demás está en tu frasco.',
         ),
+        sound: 'wing_open',
       },
       { write: t('is there an elevator?', '¿hay ascensor?') },
       {
@@ -124,14 +133,19 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
   },
   lightsout: {
     name: t('LIGHTS OUT', 'SIN LUZ'),
+    music: 'gone',
     lines: [
       {
         tell: t(
           'It goes dark in the middle of one of her sentences.',
           'Se va la luz a la mitad de una de sus frases.',
         ),
+        sound: 'power_down',
       },
-      { tell: t('The sentence does not come back. Two eyes do.', 'La frase no vuelve. Dos ojos, sí.') },
+      {
+        tell: t('The sentence does not come back. Two eyes do.', 'La frase no vuelve. Dos ojos, sí.'),
+        sound: 'eyes',
+      },
     ],
     closer: t(
       'It is dark for one minute. Then you find the switch. There is nothing left for it to switch on.',
@@ -141,13 +155,15 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
   // ------------------------------------------------------------------ she sleeps, seven nights in a row
   bzzt: {
     name: t('BZZT', 'BZZT'),
+    music: 'fake',
     lines: [
-      { say: t("BZZT! Mommy's TOAST!", '¡BZZT! ¡Mami quedó TOSTADA!') },
+      { say: t("BZZT! Mommy's TOAST!", '¡BZZT! ¡Mami quedó TOSTADA!'), sound: 'lamp_spark' },
       {
         tell: t(
           'Every lamp in the house is out. Every lamp in the street, too. She is still glowing.',
           'En la casa no queda una sola lámpara prendida. En la calle, tampoco. Ella sigue brillando.',
         ),
+        sound: 'power_down',
       },
     ],
     closer: t(
@@ -157,12 +173,14 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
   },
   moonrise: {
     name: t('MOONRISE', 'SALE LA LUNA'),
+    music: 'moonrise',
     lines: [
       {
         tell: t(
           'For the first time in seven nights, she turns around and looks up.',
           'Por primera vez en siete noches, ella se da la vuelta y mira hacia arriba.',
         ),
+        sound: 'wing_open',
       },
       {
         tell: t(
@@ -178,6 +196,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
           'She gets smaller. She waves until she is the size of a crumb.',
           'Se va haciendo chiquita. Saluda hasta quedar del tamaño de una miga.',
         ),
+        sound: 'wing_flap',
       },
     ],
     closer: t(
@@ -187,12 +206,14 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
   },
   specimen: {
     name: t('SPECIMEN', 'EJEMPLAR'),
+    music: 'fake',
     lines: [
       {
         tell: t(
           'Hardly a lamp, and still she slept seven nights in a row. The museum sends her a present, behind glass.',
           'Casi sin lámparas, y aun así durmió siete noches seguidas. El museo le manda un regalo, con vidrio y todo.',
         ),
+        sound: 'page',
       },
       { say: t('A PORTRAIT!~ Of MOMMY! Let me SEE!', '¡Un RETRATO!~ ¡De MAMI! ¡A VER!') },
       {
@@ -215,12 +236,14 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
   },
   threadbare: {
     name: t('THREADBARE', 'DESHILACHADA'),
+    music: 'candle',
     lines: [
       {
         tell: t(
           "There is something new in Watt's window. A small brush, a pot of glue, and all the dust you ever paid him.",
           'Hay algo nuevo en la vitrina de Watt. Un pincel, un frasco de pegamento y todo el polvo de alas que le pagaste.',
         ),
+        sound: 'shop',
       },
       {
         tell: t(
@@ -233,12 +256,14 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
   },
   wrapped: {
     name: t('WRAPPED UP', 'PARA REGALO'),
+    music: 'candle',
     lines: [
       {
         tell: t(
           'She takes your blanket first. Then the string, once around everything, all eight lamps.',
           'Primero se lleva tu cobija. Después la guirnalda, una vuelta alrededor de todo, con las ocho lámparas.',
         ),
+        sound: 'cord',
       },
       {
         say: t(
@@ -251,12 +276,14 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
   },
   winner: {
     name: t('WINNER', 'GANASTE'),
+    music: 'fake',
     lines: [
       {
         say: t(
           "I LOST!~ Mommy's never had such a good time LOSING!",
           '¡PERDÍ!~ ¡Mami nunca la pasó tan bien PERDIENDO!',
         ),
+        sound: 'win',
       },
       {
         tell: t(
@@ -273,6 +300,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
   // ------------------------------------------------------------------ one more
   oldmaids: {
     name: t('OLD MAIDS', 'LA SOLTERONA'),
+    music: 'candle',
     lines: [
       {
         tell: t(
@@ -285,6 +313,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
           "The cards are so worn that you can see through them. You both pretend you can't.",
           'Las cartas están tan gastadas que se transparentan. Ustedes hacen como que no.',
         ),
+        sound: 'card_shuffle',
       },
       {
         write: t(
@@ -300,12 +329,14 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
   },
   onemore: {
     name: t('ONE MORE GAME', 'UNA PARTIDA MÁS'),
+    music: 'gone',
     lines: [
       {
         tell: t(
           'She deals. You lose, you win, you lose. You look at the clock. 3:04.',
           'Ella reparte. Pierdes, ganas, pierdes. Miras el reloj. Las 3:04.',
         ),
+        sound: 'card_deal',
       },
       {
         say: t(
@@ -328,6 +359,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
   // ------------------------------------------------------------------ the door, not the window
   knock: {
     name: t('KNOCK KNOCK', 'TOC TOC'),
+    music: 'knock',
     lines: [
       {
         tell: t(
@@ -335,9 +367,12 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
           'Nueve días después. Las 3:04 de la mañana. Todas las ventanas de la ciudad están a oscuras. La tuya, a propósito.',
         ),
       },
-      { tell: t('A knock. The door, not the window.', 'Tocan. A la puerta, no a la ventana.') },
+      {
+        tell: t('A knock. The door, not the window.', 'Tocan. A la puerta, no a la ventana.'),
+        sound: 'knock',
+      },
       { write: t('your light was off. i came anyway.', 'tu luz estaba apagada. aun así vine.') },
-      { write: t('can i come in?', '¿puedo pasar?') },
+      { write: t('can i come in?', '¿puedo pasar?'), sound: 'door' },
     ],
     closer: t(
       'She wipes her feet, twice, and comes in by the door, like a neighbor.',

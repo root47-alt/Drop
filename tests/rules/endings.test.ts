@@ -1,21 +1,23 @@
 import { describe, expect, it } from 'vitest';
-import { ENDING_IDS, endingOf, isTimeToKnock, type End, type EndingId } from '../../src/rules/endings.ts';
+import { afterRun } from '../../src/rules/books.ts';
+import { ENDING_IDS, endingOf, isTimeToKnock, type EndingId } from '../../src/rules/endings.ts';
 import type { LampId } from '../../src/rules/lamps.ts';
 import type { Run } from '../../src/rules/model.ts';
+import { newProfile } from '../../src/rules/profile.ts';
 import { tableWith } from './table.ts';
 
 const EIGHT: LampId[] = ['warm', 'red', 'rose', 'mint', 'violet', 'black', 'disco', 'siren'];
 const FIVE = EIGHT.slice(0, 5);
 
 /** A run that has just come to its end in this night (counted from 1). */
-function ended(night: number, phase: 'won' | 'lost', lamps = FIVE, changes: Partial<Run> = {}): End {
+function ended(night: number, phase: 'won' | 'lost', lamps = FIVE, changes: Partial<Run> = {}): Run {
   const run = tableWith(lamps);
   Object.assign(run, { night: night - 1, phase, head: phase === 'won' ? run.limit : 0 }, changes);
   run.stats.won = phase === 'won' || night > 7;
-  return { run, gaveUp: false };
+  return run;
 }
 
-const first = (end: End): EndingId => endingOf(end, []);
+const first = (run: Run): EndingId => endingOf(run, []);
 
 describe('the ending of a run', () => {
   it('is LIGHTS OUT for a lost run', () => {
@@ -33,7 +35,7 @@ describe('the ending of a run', () => {
   });
 
   it('is GOOD NIGHT for whoever gives up', () => {
-    expect(first({ ...ended(3, 'lost'), gaveUp: true })).toBe('goodnight');
+    expect(first(ended(3, 'lost', FIVE, { gaveUp: true }))).toBe('goodnight');
   });
 
   it('is WINNER for a won run, unless there was something special about it', () => {
@@ -41,26 +43,26 @@ describe('the ending of a run', () => {
     expect(first(ended(7, 'won', EIGHT))).toBe('wrapped');
     expect(first(ended(7, 'won', ['warm', 'red', 'rose']))).toBe('specimen');
     expect(first(ended(7, 'won', ['moon', ...FIVE]))).toBe('moonrise');
-    const { limit } = ended(7, 'won').run;
-    expect(first(ended(7, 'won', FIVE, { head: limit * 10 }))).toBe('bzzt');
+    const { limit } = ended(7, 'won');
+    expect(first(ended(7, 'won', FIVE, { head: limit * 5 }))).toBe('bzzt');
   });
 
   it('is THREADBARE if Watt got a lot of dust', () => {
-    const end = ended(7, 'won');
-    end.run.stats.paid = 1000;
-    expect(first(end)).toBe('threadbare');
+    const run = ended(7, 'won');
+    run.stats.paid = 1000;
+    expect(first(run)).toBe('threadbare');
   });
 
   it('is a late one for whoever stays up after the week', () => {
     expect(first(ended(8, 'lost'))).toBe('onemore');
-    expect(first(ended(12, 'lost'))).toBe('oldmaids');
-    expect(first({ ...ended(9, 'lost'), gaveUp: true })).toBe('onemore');
+    expect(first(ended(10, 'lost'))).toBe('oldmaids');
+    expect(first(ended(9, 'lost', FIVE, { gaveUp: true }))).toBe('onemore');
   });
 
   it('is one that the player has not seen yet, if there is one', () => {
-    const end = ended(7, 'won', EIGHT);
-    expect(endingOf(end, ['wrapped'])).toBe('winner');
-    expect(endingOf(end, ['wrapped', 'winner'])).toBe('wrapped');
+    const run = ended(7, 'won', EIGHT);
+    expect(endingOf(run, ['wrapped'])).toBe('winner');
+    expect(endingOf(run, ['wrapped', 'winner'])).toBe('wrapped');
   });
 });
 
@@ -70,5 +72,29 @@ describe('the knock on the door', () => {
     expect(isTimeToKnock(others.slice(1))).toBe(false);
     expect(isTimeToKnock(others)).toBe(true);
     expect(isTimeToKnock(ENDING_IDS)).toBe(false);
+  });
+});
+
+describe('the picture in the books', () => {
+  it('is new only once', () => {
+    const lost = ended(4, 'lost');
+    const once = afterRun(newProfile(), lost);
+    expect(once.news.ending).toEqual({ id: 'lightsout', isNew: true });
+    expect(once.profile.endings).toEqual(['lightsout']);
+    expect(afterRun(once.profile, lost).news.ending).toEqual({ id: 'lightsout', isNew: false });
+  });
+
+  it('stays the same for whoever leaves a won run and comes back to it', () => {
+    const won = ended(7, 'won', EIGHT);
+    const { profile, news } = afterRun(newProfile(), won);
+    expect(news.ending.id).toBe('wrapped');
+    expect(afterRun(profile, won).news.ending).toEqual({ id: 'wrapped', isNew: false });
+  });
+
+  it('is another one after staying up', () => {
+    const { profile } = afterRun(newProfile(), ended(7, 'won'));
+    const later = afterRun(profile, ended(9, 'lost'));
+    expect(later.news.ending).toEqual({ id: 'onemore', isNew: true });
+    expect(later.profile.endings).toEqual(['winner', 'onemore']);
   });
 });

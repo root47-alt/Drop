@@ -1,6 +1,7 @@
 /** Keeps the books of a player: what happens in a run, and what is left of it when it is over. */
 import { deedsOf } from './deeds.ts';
 import { countWaiting, nextDeliveries, type Delivery } from './delivery.ts';
+import { endingOf, type EndingId } from './endings.ts';
 import type { LampId } from './lamps.ts';
 import type { Event, Part, Run } from './model.ts';
 import { nearestDeed, type Nearly } from './nearly.ts';
@@ -18,8 +19,16 @@ import {
 
 export type RecordName = 'watts' | 'night' | 'streak';
 
+/** The picture in which a run has ended. */
+export interface Ended {
+  id: EndingId;
+  /** This player sees it for the first time. */
+  isNew: boolean;
+}
+
 /** What the page after a run has to tell. */
 export interface News {
+  ending: Ended;
   /** New lamps, tricks and strings, and the deeds that have brought them. */
   arrived: Delivery[];
   /** What the next run will bring for sure, because it is earned already. */
@@ -126,6 +135,7 @@ export function afterRun(before: Profile, run: Run): { profile: Profile; news: N
   const arrived = nextDeliveries(profile);
   for (const delivery of arrived) receive(profile, delivery);
   const news: News = {
+    ending: noteEnding(profile, running, run),
     arrived,
     next: nextDeliveries(profile),
     waiting: countWaiting(profile),
@@ -137,6 +147,15 @@ export function afterRun(before: Profile, run: Run): { profile: Profile; news: N
     fooled: running.fooled,
   };
   return { profile: { ...profile, running: run.phase === 'won' ? running : null }, news };
+}
+
+/** Whoever comes back to a run that is won already sees the same picture again, and no other. */
+function noteEnding({ endings }: Profile, running: Running, run: Run): Ended {
+  const isWon = run.phase === 'won';
+  if (isWon && running.wonIn) return { id: running.wonIn, isNew: false };
+  const id = endingOf(run, endings);
+  if (isWon) running.wonIn = id;
+  return { id, isNew: addNew(endings, [id]).length > 0 };
 }
 
 /** The page after the run shows it, so from now on this player knows it. */

@@ -4,6 +4,7 @@ import { MUMBLES } from '../content/mumbles.ts';
 import { h } from '../engine/dom.ts';
 import type { Game } from '../game.ts';
 import { DEED_IDS } from '../rules/deeds.ts';
+import { ENDING_IDS } from '../rules/endings.ts';
 import { HOUSE_RULE_IDS } from '../rules/houserules.ts';
 import { LAMP_IDS } from '../rules/lamps.ts';
 import type { Profile } from '../rules/profile.ts';
@@ -15,6 +16,7 @@ import { Nav } from '../ui/nav.ts';
 import { btn } from '../ui/parts.ts';
 import { svg } from '../ui/scrawl.ts';
 import { DeedList } from './collection/deedlist.ts';
+import { EndingWall } from './collection/endingwall.ts';
 import type { Board } from './collection/exhibit.ts';
 import { LampWall } from './collection/lampwall.ts';
 import { Showcase } from './collection/showcase.ts';
@@ -38,6 +40,7 @@ const BOARDS: Record<PageId, BoardMaker> = {
   lamps: LampWall,
   things: ThingsBoard,
   deeds: DeedList,
+  endings: EndingWall,
   her: SleepTalk,
 };
 
@@ -94,7 +97,7 @@ class CollectionPage {
 }
 
 function countOf(profile: Profile): Record<PageId, Count> {
-  const { lamps, tricks, stickers, houseRules, deeds, mumbles } = profile;
+  const { lamps, tricks, stickers, houseRules, deeds, endings, mumbles } = profile;
   return {
     lamps: [lamps.owned.length, LAMP_IDS.length],
     things: [
@@ -102,6 +105,7 @@ function countOf(profile: Profile): Record<PageId, Count> {
       TRICK_IDS.length + STICKER_IDS.length + HOUSE_RULE_IDS.length,
     ],
     deeds: [deeds.length, DEED_IDS.length],
+    endings: [endings.length, ENDING_IDS.length],
     her: [mumbles.length, MUMBLES.length],
   };
 }

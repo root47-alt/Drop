@@ -47,6 +47,8 @@ export interface Running {
   fooled: Record<Part, number>;
   /** It was won and stands in the books. What comes now is only for the records. */
   counted: boolean;
+  /** The picture it was won in. */
+  wonIn?: EndingId;
 }
 
 export interface Profile {

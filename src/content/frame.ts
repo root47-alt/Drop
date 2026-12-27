@@ -113,6 +113,7 @@ export const COLLECTION = {
   lamps: t('Lamps', 'Lámparas'),
   things: t('Tricks and rules', 'Trucos y reglas'),
   deeds: t('Deeds', 'Hazañas'),
+  endings: t('Endings', 'Finales'),
   her: t('Her', 'Ella'),
   isNew: t('new', 'nueva'),
   unknown: t('Nobody has seen it yet', 'Nadie la ha visto aún'),
@@ -176,6 +177,13 @@ export const OUT_OF_BREATH = [
 ];
 
 /** Two pages of a comic: how a round goes, and how a night goes. */
+/** The photo at the end of a run, and the wall where all of them hang. */
+export const ENDING = {
+  fresh: t('New!', '¡Nuevo!'),
+  count: t('{n} of {m} endings', '{n} de {m} finales'),
+  missing: t('Still dark', 'Todavía a oscuras'),
+};
+
 export const HOW_IT_WORKS = {
   round: t('A round', 'Una ronda'),
   roundSteps: {
