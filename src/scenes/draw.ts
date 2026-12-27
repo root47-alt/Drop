@@ -80,6 +80,8 @@ async function souvenir(g: Game, m: Drawn): Promise<void> {
   g.snd.sfx('card_take'); const tag = h('div.nook.l', null, h('span', null, g.tr(M.inAlbum))); await g.dir.tween(520, (k) => { e.style.transform = `translate(${-k * 1464}px, ${-k * 398}px) rotate(${4 - k * 24}deg) scale(${1 - 0.9 * k})`; }, (k) => k * k * (3 - 2 * k)); e.remove(); lay.append(tag); note(tag, { seed: 6, drop: 5, line: 4, bow: 0.6 }); tag.classList.add('on', 'now'); g.snd.sfx('page', { vol: 0.6 }); g.ui.root.querySelector('.corner.menu')?.animate([{ transform: 'scale(1.35) rotate(-10deg)' }, {}], { duration: 300, easing: 'cubic-bezier(.2,1.7,.4,1)' }); void g.wait(2600).then(() => tag.remove());
 }
 
+/** Did somebody take a ready-made mouth as it was? What she writes is always true, so she does not write that you drew it. */
+export const ready = (m: Drawn): boolean => PRESETS.some((p) => JSON.stringify(p.map(thin)) === JSON.stringify(m));
 /** Fewer points for the save file. */
 function thin(s: [number, number, number][]): [number, number, number][] { return s.filter((_, i) => i === 0 || i === s.length - 1 || i % 2 === 0).map(([x, y, q]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10, Math.round(q * 10) / 10]); }
 

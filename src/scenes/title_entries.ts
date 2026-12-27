@@ -145,6 +145,7 @@ const options = (title: TitleActions): Entry => ({
 const credits = (title: TitleActions): Entry => ({
   text: M.credits,
   icon: 'moth',
+  go: 'credits',
   small: true,
   look: { eyes: 'happy', ant: 'up', wings: 'open' },
   pick: title.credits,
