@@ -62,6 +62,7 @@ export class EndingWall implements Board {
     nav.root.inert = false;
     nav.on = true;
     g.playMusic('title', 0.8);
+    g.snd.ambience('room', undefined, 0.8);
   }
 
   private exhibit(id: EndingId, isSeen: boolean): Exhibit {
