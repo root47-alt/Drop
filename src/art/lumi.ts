@@ -59,7 +59,7 @@ export class Lumi {
   /** Extra light on one part while it speaks, 0..1. */
   hot = { eyes: 0, antennae: 0, wings: 0, mouth: 0 };
   /** The green in her hair and wings, the pink in her antennae: 0 pale, 0.5 as she is painted, 1 as fresh as on her first night. Lamplight takes it, the dark gives it back, slowly enough to watch it. */
-  colour = 0.5; private colourNow = 0.5;
+  colour = 0.5; private colourNow = 0.5; /** How much of it one can see just now. */ get green(): number { return this.colourNow; }
   /** The four rings on her wings. */ readonly wingEyes = new WingEyes();
   /** House rules that cover a part of her. */
   costume: 'mask' | 'hat' | 'blanket' | null = null; /** The neighbour's curtain around her shoulders (night 2). It goes with a mask or a hat. */ curtain = false; private drape = new Spring(0, 0, 230, 0.6); private drapeNow = 0; /** The sleep mask covers her eyes only while there are cards on the table. In between she pushes it up into her hair. */ maskDown = false;

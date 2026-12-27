@@ -170,7 +170,7 @@ export const night5: NightScript = {
       then: [{ tell: t('She hums and counts the cards back into the tin. The 8 has burned down to a 0.', 'Ella tararea y cuenta las cartas mientras las guarda en la lata. El 8 ya se derritió hasta quedar en 0.') }],
       else: [{ tell: t('She hums and counts the cards back into the tin. The 9 has burned down to a 1.', 'Ella tararea y cuenta las cartas mientras las guarda en la lata. El 9 ya se derritió hasta quedar en 1.') }] },
     { fx: 'near' },
-    { tell: t('The green is back in her wings. You had not seen it go.', 'Le regresó el verde a las alas. No habías notado que se le había ido.') },
+    { tell: t('The green is back in her wings. You had not seen it go.', 'Le regresó el verde a las alas. No habías notado que se le había ido.'), meanwhile: [{ fx: 'green' }] },
     { write: t('i can smell the whole street like this. somebody is frying onions.', 'así huelo toda la calle. alguien está friendo cebolla.'), on: 'table', pose: { eyes: 'closed', ant: 'up', wings: 'open' } },
     { write: t('at three in the morning. i respect that.', 'a las tres de la mañana. eso lo respeto.'), on: 'table' },
     { wait: 600 },
