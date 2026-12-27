@@ -46,7 +46,6 @@
 .en-panel { position: relative; } .en-in { position: absolute; inset: 0; overflow: hidden; } .en-in > svg { position: absolute; left: 0; top: 0; } .en-shade, .en-frame { position: absolute; left: 0; top: 0; }
 .en-clock { position: relative; width: 440px; height: 250px; } .en-clock b { position: absolute; left: 46px; top: 46px; width: 344px; height: 128px; display: grid; place-items: center; font-family: var(--num); font-size: 122px; line-height: 1; letter-spacing: .03em; color: var(--pink); text-shadow: 0 0 18px rgba(255,61,139,.75); }
 .en-day .en-clock b { color: #ff7dad; text-shadow: none; }
-.en-far { width: 240px; height: 200px; } .en-far i { position: absolute; inset: 0; }
 .en-cal { position: relative; width: 380px; height: 430px; } .en-cal b { position: absolute; left: 0; right: 0; top: 118px; bottom: 20px; display: grid; place-items: center; font-family: var(--num); font-size: 186px; line-height: 1; color: #17101f; }
 .en-tag { width: 236px; height: 92px; background-size: 100% 100%; display: grid; place-items: center; } .en-tag b { font-family: var(--num); font-size: 46px; line-height: 1; color: #b3123f; padding-bottom: 6px; }
 .en-label { position: relative; } .en-label i { position: absolute; } .en-label b { position: absolute; inset: 0 0 12px; display: grid; place-items: center; font-family: var(--num); font-size: 62px; line-height: 1; letter-spacing: .02em; color: #3c2408; white-space: nowrap; }

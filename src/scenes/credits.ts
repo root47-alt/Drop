@@ -50,7 +50,7 @@ export async function credits(g: Game, kind: Roll = 'room'): Promise<void> {
   s.tick((dt) => {
     const k = (g.ui.fast ? 24 : 1) * g.dir.speed; t += dt; push = Math.max(0, push - dt * 4200); v += (base * (hold ? 8 : 1) * k + push - v) * Math.min(1, dt * 7); y = Math.max(to, y - v * dt); b.el.style.transform = `translateY(${y}px)`; if (kind !== 'door' && Math.floor(t / 3.6) !== Math.floor((t - dt) / 3.6)) L.sway(Math.random() < 0.5 ? 0.7 : -0.7);
     for (const r of b.rows) if (!done.has(r.id) && y + r.y < 730) { done.add(r.id); cues[r.id]?.(); if (r.id === 'harm' && !kissed) { kissed = true; const p = paid(); r.el.append(p); p.animate([{ transform: 'rotate(-30deg) scale(2.2)', opacity: 0 }, {}], { duration: 200, easing: 'cubic-bezier(.2,1.5,.4,1)' }); } }
-    if (back > 0 && (back -= dt * k) <= 0) rest(); if (kind === 'moon') { w.outside = true; L.show = 1; w.fly = 7.6 + Math.sin(t * 0.55) * 1.5; } if (y <= to && (still += dt * k) > (kind === 'door' ? 3 : 4.2)) stop();
+    if (back > 0 && (back -= dt * k) <= 0) rest(); if (kind === 'moon') { w.outside = true; L.show = 1; w.fly = w.flight * (0.6 + 0.09 * Math.sin(t * 0.55)); } if (y <= to && (still += dt * k) > (kind === 'door' ? 3 : 4.2)) stop();
   });
   void s.lift(900); g.spot = 'credits'; await over; g.spot = ''; snd.music(null, undefined, 1.6); if (kind === 'room' && !g.ui.fast) { L.pose({ eyes: 'closed', mouth: 'smile', ant: 'droop', wings: 'fold' }); w.setBulbs([], false); }
   skip.remove(); void s.tween(520, (k) => { s.box.style.opacity = String(1 - k); }); await toBlack(g, 700); w.fly = -1; if (kind === 'moon') L.show = 0; s.close(); L.blush = 0; L.gaze = null; w.look(0, 0, 1, true);

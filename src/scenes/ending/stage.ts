@@ -7,7 +7,7 @@ import { CREAM, INK, doodle, group, outline, poly, sheet, sheetBack, svg, wob, t
 import { E } from '../../ui/strings_ending.ts';
 import { card } from '../../ui/cutin.ts';
 import type { PlayOpt } from '../play.ts';
-import { clock, farMoth } from './props.ts';
+import { clock } from './props.ts';
 
 /** Everything an ending needs besides the room and her: things that lie, drop, fly and pop up. They lie under the lines, so the words stay readable. */
 export interface At { x: number; y: number; k: number; r: number; a: number }
@@ -67,8 +67,6 @@ export class Stage {
   clock(time: string, at: Partial<At> = {}): Prop & { time: (t: string) => void } { const b = h('b', null, time), p = this.put(h('div.en-clock', null, h('i', { html: clock() }), b), at) as Prop & { time: (t: string) => void }; p.time = (t) => { if (b.textContent === t) return; b.textContent = t; b.animate([{ opacity: 0.2, transform: 'translateY(6px)' }, {}], { duration: 260 }); this.g.snd.sfx('ui_move', { vol: 0.5, rate: 0.7 }); }; return p; }
   /** Her ID, the same card that she leaves on the first night. */
   id(at: Partial<At> = {}): Prop { return this.put(card(this.g, h('img', { src: 'art/cut/id.webp', alt: '' })), at); }
-  /** Her silhouette on the way to the moon: `path` gives place and size, k from 0 to 1. */
-  async fly(ms: number, path: (k: number) => Partial<At>): Promise<void> { const a = h('i', { html: farMoth(true) }), b = h('i', { html: farMoth(false) }), p = this.put(h('div.en-far', null, a, b), { ...path(0) }); this.box.prepend(p.el); let t = 0; const off = this.tick((dt) => { t += dt; const up = Math.floor(t * 7) % 2 === 0; a.style.display = up ? '' : 'none'; b.style.display = up ? 'none' : ''; }); await this.tween(ms, (k) => { p.set(path(k)); }, (k) => k); off(); p.el.remove(); }
   /** A photo is taken. */
   snapshot(): void { this.g.snd.sfx('t_photo'); this.flash(0.55, [1, 1, 1], 320); }
 

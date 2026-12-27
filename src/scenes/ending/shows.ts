@@ -3,7 +3,7 @@ import { SYMBOLS } from '../../game/duel.ts';
 import { falseCredits } from '../credits.ts';
 import { PRESETS } from '../draw.ts';
 import { pose } from '../play.ts';
-import { damp, inOutCubic, inOutQuad, lerp, outBack, outCubic } from '../../engine/ease.ts';
+import { damp, inOutCubic, inOutQuad, lerp, outBack, outCubic, smooth } from '../../engine/ease.ts';
 import { h } from '../../engine/dom.ts';
 import { getLang } from '../../engine/i18n.ts';
 import { spaceless, words } from '../../engine/words.ts';
@@ -36,7 +36,7 @@ const goodnight: Show = {
   },
   cues: {
     'fx:black': done, 'Under the blanket': (s) => { void s.lift(500); gap.to = 0.52; }, 'Somebody in there': (s) => { gap.to = 0.74; s.L.pose({ eyes: 'sly', ant: 'twitch' }); }, 'Good night, GORGEOUS': (s) => { s.L.pose({ eyes: 'happy', ant: 'up' }); s.L.nod(0.6); },
-    'You say "you too"': (s) => { gap.to = 0; s.g.snd.sfx('press', { vol: 0.5 }); s.w.shake(0.1); s.L.pose({ eyes: 'wide' }); void s.g.wait(1500).then(() => { gap.to = 0.34; }); }, 'fx:wind': (s) => { gap.to = 0.8; s.L.pose({ eyes: 'closed' }); s.w.peek = false; s.L.show = 0; void s.fly(3400, (k) => ({ x: 905 + k * 170 + Math.sin(k * 9) * 60, y: 520 - k * 330, k: 2.3 - 2.05 * k, r: Math.sin(k * 7) * 12, a: k > 0.93 ? (1 - k) * 14 : 1 })); },
+    'You say "you too"': (s) => { gap.to = 0; s.g.snd.sfx('press', { vol: 0.5 }); s.w.shake(0.1); s.L.pose({ eyes: 'wide' }); void s.g.wait(1500).then(() => { gap.to = 0.34; }); }, 'fx:wind': (s) => { gap.to = 0.8; s.L.pose({ eyes: 'closed' }); s.w.peek = false; s.w.flight = 4.6; s.w.fly = 0; s.g.snd.sfx('wing_flap', { vol: 0.5 }); },
   },
   leave: (s) => s.g.wait(500), rest: (s) => s.room({ bulbs: 1 }),
 };
@@ -206,10 +206,18 @@ const moonrise: Show = {
     'pose:turn': (s) => { s.g.snd.music(null); s.g.playMusic('moonrise', 0.3); s.w.dusk = MOONLIT; s.L.gaze = null; s.L.aside.x.to = 250; s.L.aside.y.to = 40; s.w.look(-40, -70, 1.14); }, 'The moon. It has been there': (s) => { s.w.look(-30, -130, 1.3); s.w.burst('dot', 960, 300, 10, [0.9, 0.92, 1], { v: 60, g: 6, s: 0.1, life: 3 }); },
     'She lifts a finger': (s) => { void s.typed().then(() => { if (s.over) return; s.L.pose({ body: 'sit', eyes: 'calm', ant: 'up' }); s.w.look(-20, -60, 1.12); s.L.aside.x.to = 230; }); }, 'First things first': (s) => { s.L.pose({ eyes: 'sly', ant: 'twitch' }); s.L.nod(0.6); },
     'You breathe on it': (s) => { s.g.snd.sfx('wind', { vol: 0.4, rate: 0.7 }); s.L.pose({ body: 'turn', ant: 'up' }); s.w.look(-30, -110, 1.26); fog12 = s.put(h('div.en-fog', null, h('span', null, ...words(s.g.tr(FOG), getLang()).filter((w) => !w.space).flatMap(({ s: w }, i) => [h('i', { style: { animationDelay: `${900 + i * 170}ms` } }, w), spaceless(getLang()) ? '' : ' ']))), { x: 880, y: 440, k: 0.5, a: 0, r: -3 }); void fog12.to({ k: 1, a: 1 }, 1100, outCubic); void s.g.wait(900).then(() => s.g.snd.sfx('scratch', { vol: 0.35, rate: 1.4 })); },
-    'She waits, in case': (s) => { s.L.pose({ ant: 'flat' }); void s.g.wait(1700).then(() => s.L.pose({ ant: 'calm' })); }, 'fx:window': (s) => { void fog12?.out({ y: 60 }, 420); s.w.look(0, 0, 1); }, 'pose:sit#2': (s) => { s.L.aside.x.to = 0; s.L.aside.y.to = 0; s.w.dust(22); }, "ask:It's dark now. You never what?": (s) => { s.w.look(0, -50, 1.12); },
-    'You hold out her ID': (s) => { const p = s.id({ x: 960, y: 1340, k: 0.62, r: 6 }); id12 = p; void (async () => { await p.to({ y: 610, r: -4 }, 420); s.g.snd.sfx('card_place'); await s.g.wait(1300); s.L.pose({ body: 'lean', eyes: 'happy' }); s.g.snd.sfx('card_take', { rate: 0.8 }); await p.to({ x: 560, y: 742, r: -9, k: 0.66 }, 620, inOutCubic); s.L.pose({ body: 'sit' }); })(); },
-    "about the dark. there's a moon": (s) => { void id12?.out({ y: 1300 }, 300); }, 'pose:gone': (s) => { s.g.ui.hush(); s.g.snd.sfx('wing_open'); s.w.look(-10, -110, 1.26); },
-    'fx:hum#2': (s) => { s.g.snd.hum('sing_dark', { vol: 0.4 }); void s.g.wait(1500).then(() => s.g.snd.hum('sing_dark', { vol: 0.16, rate: 1 })); return true; }, 'You can hear her humming': (s) => { void s.g.wait(3000).then(() => { if (!s.over) s.g.snd.music(null, undefined, 3.2); }); },
+    'She waits, in case': (s) => { s.L.pose({ ant: 'flat' }); void s.g.wait(1700).then(() => s.L.pose({ ant: 'calm' })); },
+    // She stands at the window with her back to you: first the leaves swing out, then hers do.
+    'fx:window': (s) => { void fog12?.out({ y: 60 }, 420); s.w.look(-20, -50, 1.1); s.L.aside.x.to = 215; }, 'pose:sit#2': async (s) => { s.g.snd.sfx('wing_open', { vol: 0.3 }); await s.g.wait(420); return true; },
+    'She opens the window as far': (s) => { void s.said(0.48).then(() => { if (s.over) return; s.L.pose({ ant: 'up', wings: 'open' }); s.L.pop(); s.w.dust(26); s.g.snd.sfx('wing_open'); s.w.look(-10, -20, 1.03); }); }, "ask:It's dark now. You never what?": (s) => { s.L.pose({ body: 'sit', eyes: 'calm', ant: 'calm' }); s.L.aside.x.to = 190; s.L.aside.y.to = 0; s.w.look(20, -50, 1.12); },
+    'You hold out her ID': (s) => { const p = s.id({ x: 1130, y: 1340, k: 0.62, r: 6 }); id12 = p; void (async () => { await p.to({ y: 640, r: -4 }, 420); s.g.snd.sfx('card_place'); await s.g.wait(1300); s.L.pose({ body: 'lean', eyes: 'happy' }); s.g.snd.sfx('card_take', { rate: 0.8 }); await p.to({ x: 560, y: 742, r: -9, k: 0.66 }, 620, inOutCubic); s.L.pose({ body: 'sit' }); })(); },
+    "about the dark. there's a moon": (s) => { void id12?.out({ y: 1300 }, 300); },
+    // One look at the sky, one deep breath, and off the sill.
+    'pose:gone': async (s) => {
+      const { g, L, w } = s; g.ui.hush(); L.pose({ body: 'turn', eyes: 'calm', ant: 'up', wings: 'fold' }); L.aside.x.to = 0; L.aside.y.to = 60; w.look(-20, -80, 1.16); await g.wait(1300); L.pose({ wings: 'open' }); g.snd.sfx('wing_open'); await g.wait(420); if (s.over) return true;
+      g.snd.sfx('wing_flap'); w.dust(20); await s.tween(360, (k) => { L.aside.y.snap(60 - 240 * k * k); L.show = 1 - smooth(0.35, 0.9, k); }); w.blow(); L.aside.x.snap(0); L.aside.y.snap(0); await pose(g, { body: 'gone', eyes: 'closed' }); w.look(-10, -110, 1.26); await g.wait(500); return true;
+    },
+    'fx:hum#2': (s) => { s.g.snd.hum('sing_dark', { vol: 0.4 }); void s.g.wait(2600).then(() => { if (!s.over) s.g.snd.hum('sing_dark', { vol: 0.16, rate: 1 }); }); return true; }, 'You can hear her humming': (s) => { void s.g.wait(4200).then(() => { if (!s.over) s.g.snd.music(null, undefined, 3.2); }); },
     'Dark, and quiet': (s) => { s.w.dusk = 0; s.w.look(0, 0, 1); }, 'The fridge starts to hum': (s) => { s.g.snd.hum('sing', { vol: 0.42, rate: 0.52 }); }, 'One floor down': (s) => { s.g.snd.hum('sing_dark', { vol: 0.5, rate: 0.66 }); s.w.shake(0.05); }, 'You close your eyes': (s) => { void s.typed().then(() => s.lids(1, 1800)); },
     'fx:black': async (s) => { s.g.ui.hush(); await s.lids(1, 420); s.dark(); s.g.gfx.post.lids = 0; return true; }, 'fx:dawn': (s) => { s.room({ noon: 1, bulbs: 0, open: true }); s.dark(); s.w.showBulbs = 0; s.g.snd.ambience('day'); return s.g.wait(300).then(done); }, 'fx:light': async (s) => { s.g.gfx.post.lids = 1; s.g.gfx.post.fade = 0; s.w.black = false; await s.lids(0.5, 900); await s.lids(0.8, 300); await s.lids(0, 900); return true; },
     'You wake at noon': (s) => { s.id({ x: 300, y: 772, k: 0.5, r: -11 }); }, // the deposit is still here
