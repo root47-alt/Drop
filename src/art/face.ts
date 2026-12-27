@@ -187,8 +187,12 @@ function cheeks(c: CanvasRenderingContext2D, f: FaceLook): void {
   c.restore();
 }
 
+export function drawNose(c: CanvasRenderingContext2D): void {
+  ink(c, MOUTH_INK.nose, INK, 1);
+}
+
 export function drawEyes(c: CanvasRenderingContext2D, f: FaceLook): void {
-  cheeks(c, f); eye(c, 0, f); eye(c, 1, f.peek && f.eyes === 'closed' ? { ...f, eyes: 'calm', blink: 1 - 0.72 * f.peek } : f); ink(c, MOUTH_INK.nose, INK, 1);
+  cheeks(c, f); eye(c, 0, f); eye(c, 1, f.peek && f.eyes === 'closed' ? { ...f, eyes: 'calm', blink: 1 - 0.72 * f.peek } : f); drawNose(c);
   c.beginPath(); c.ellipse(618.4, 419.6, 1.2, 1.5, 0.3, 0, 7); c.fillStyle = INK; c.fill(); // the mole
 }
 

@@ -242,12 +242,24 @@
 /* ---- the meter and the switch ---- */
 .tb-meter {
   position: absolute;
+  isolation: isolate;
   left: 1500px;
   top: 606px;
   width: 396px;
   text-align: center;
   font-family: var(--num);
   text-shadow: 0 4px 0 var(--ink);
+}
+/* Her wings glow behind the numbers. */
+.tb-meter::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  left: -30px;
+  top: -34px;
+  width: 456px;
+  height: 236px;
+  background: radial-gradient(closest-side, rgba(7, 5, 11, 0.72) 45%, transparent);
 }
 .tb-charge {
   display: flex;
@@ -569,15 +581,16 @@
   position: absolute;
   left: 500px;
   width: 920px;
-  top: 862px;
+  top: 874px;
   text-align: center;
-  font: 400 44px/1 var(--num);
+  font: 400 36px/1 var(--num);
   color: var(--warm);
-  -webkit-text-stroke: 12px var(--ink);
+  -webkit-text-stroke: 11px var(--ink);
   paint-order: stroke fill;
 }
 .tb-sign.low {
   top: 972px;
+  font-size: 44px;
 }
 
 /* ---- what can be chosen ---- */

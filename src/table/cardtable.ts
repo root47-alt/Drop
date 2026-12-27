@@ -109,7 +109,7 @@ export class CardTable {
   private restoreWords(): void {
     const { fan, partners, words, run } = this;
     const { fan: cards, wordClaims, slips } = run.table;
-    fan.layInTheMiddle(cards.findIndex((card) => !card.picture));
+    fan.holdBlackout(cards.findIndex((card) => !card.picture));
     partners.duck(true);
     words.open();
     for (const claim of wordClaims) words.tag(claim, slips[claim.part]);

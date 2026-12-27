@@ -3,7 +3,7 @@ import { Mesh, apply, mul, place, type Draw, type Gfx, type Mat, type RGB, type 
 import type { Ant, Body, Eyes, MouthShape, Pose, Wings } from '../content/types.ts';
 import { shape } from './brush.ts';
 import { CORD, CORD_PICTURE } from './dangling.ts';
-import { FACE_BOX, drawEyes, drawMouth, lips, type EyeName, type FaceLook, type Strokes } from './face.ts';
+import { FACE_BOX, drawEyes, drawMouth, drawNose, lips, type EyeName, type FaceLook, type Strokes } from './face.ts';
 import { WingEyes } from './wingeyes.ts';
 import { CUT_ROW, isGesture, live, type Gesture, type GesturePieces, type GestureTex } from './gestures.ts';
 
@@ -39,6 +39,8 @@ const OVER_HERSELF: ReadonlySet<Gesture> = new Set(['kiss', 'heart', 'hush', 'ch
 export type Hands = 'cards' | 'air' | 'arms' | 'fan' | 'none' | Gesture;
 /** Where her hands are when they hold cards that are not there: higher than with real ones, nothing hides them. */
 const AIR = { x: 160, y: 560, r: 0.2 };
+/** Her hands at the cards: how far one moves over when the other lets go, and how far both move apart to hold one big card. */
+const TO_THE_MIDDLE = 30, FROM_THE_CORNERS = 40;
 /** A thing between her fingers (gesture `hold`): size in units of the drawing, and the point of it that she holds, 0..1. With a `cord` it dangles from there. */
 export interface Held { tex: Tex; w: number; h: number; ax: number; ay: number; r?: number; cord?: Tex }
 
@@ -77,6 +79,7 @@ export class Lumi {
   /** Pictures of the gestures. They arrive after the start; until then her arms stay folded. */ readonly gestures: Partial<Record<Gesture, GestureTex>> = {}; private rise = new Spring(0, 0, 300, 0.46); private since = 0; held: Held | null = null;
   /** How far each hand has let go of the cards to point at one of yours, 0..1. */
   readonly away: [number, number] = [0, 0];
+  /** 1: her hands do not close around a fan, but hold one big card at its lower corners. */ apart = 0; private apartNow = 0;
   /** Where her fingers pinch the fan, in units of the drawing: how far from the middle, how high, and how far the hands turn with the outer cards. */
   hold = { x: 56, y: 655, r: 0 }; private holdNow = { x: 56, y: 655, r: 0 };
   light: LumiLight = { lit: 1, tint: [1, 1, 1], rims: [], shade: [0.055, 0.02, 0.1] };
@@ -125,7 +128,7 @@ export class Lumi {
 
   // ---------------------------------------------------------------- time
   update(dt: number): void {
-    this.t += dt; const t = this.t; if (this.rocking > 0) { this.rocking -= dt; this.br.to = BODY[this.body].r + (this.rocking > 0 ? 0.075 * Math.min(1, this.rocking) * (Math.sin(t * 11) > 0 ? 1 : -1) : 0); } for (const s of [this.bx, this.by, this.bs, this.br, this.hop, this.squash, this.pupil, this.aside.x, this.aside.y, this.aside.s]) s.step(dt);
+    this.t += dt; const t = this.t; this.apartNow = damp(this.apartNow, this.apart, 0.06, dt); if (this.rocking > 0) { this.rocking -= dt; this.br.to = BODY[this.body].r + (this.rocking > 0 ? 0.075 * Math.min(1, this.rocking) * (Math.sin(t * 11) > 0 ? 1 : -1) : 0); } for (const s of [this.bx, this.by, this.bs, this.br, this.hop, this.squash, this.pupil, this.aside.x, this.aside.y, this.aside.s]) s.step(dt);
     for (const k of ['x', 'y', 'r'] as const) this.holdNow[k] = damp(this.holdNow[k], this.hold[k], 0.09, dt);
     const own = this.glance, g = own ?? this.gaze ?? this.follow, bias = own ? null : this.gazeBias; const gx = bias ? bias[0] : g ? clamp(g.x, -1.5, 1.5) : Math.sin(t * 0.37) * 0.12, gy = bias ? bias[1] : g ? clamp(g.y, -2, 1.6) : 0.05;
     this.gx = damp(this.gx, gx, 0.045, dt); this.gy = damp(this.gy, gy, 0.045, dt);
@@ -159,10 +162,11 @@ export class Lumi {
   private face(): void {
     const glow = 1 - smooth(0.04, 0.3, this.light.lit); const [e, dip] = this.eyeStep(); const seed = this.still ? 1 : 1 + (Math.floor(this.t * 5) % 3); const mk = clamp(this.mouthK), sy = mk < 0.5 ? 1 - mk * 1.5 : 0.25 + (mk - 0.5) * 1.5;
     const f: FaceLook = { eyes: e, blink: Math.max(this.blink, dip), gx: this.gx, gy: this.gy, pupil: clamp(this.pupil.x, 0.4, 1.7), blush: this.blushNow, wet: this.wetNow, glow, seed, peek: this.peek, swirl: clamp(this.dizzyNow * 1.6 - 0.6), spin: this.spin };
-    const covered = this.handsNow === 'hide' && this.handsK > 0.6; // both hands lie on her eyes: no lash sticks out beside them
-    const sig = [covered, this.eyeName, clamp(this.eyeK).toFixed(2), this.blink.toFixed(2), this.gx.toFixed(2), this.gy.toFixed(2), f.pupil.toFixed(2), f.blush.toFixed(2), f.wet.toFixed(2), glow.toFixed(2), seed, this.mouthNow, mk.toFixed(2), this.talkNow.toFixed(2), this.gapeNow.toFixed(2), this.smear.toFixed(2), this.mouthAlpha.toFixed(2), this.drawn?.length ?? 0, this.peek.toFixed(2), f.swirl ? `${f.swirl.toFixed(2)}/${this.spin.toFixed(1)}` : ''].join();
+    const under = this.handsK > 0.6 ? this.handsNow : null; // what lies on her face: nothing of the eyes sticks out beside two hands, and no corner of the mouth beside one
+    const covered = under === 'hide', silent = under === 'hush';
+    const sig = [covered, silent, this.eyeName, clamp(this.eyeK).toFixed(2), this.blink.toFixed(2), this.gx.toFixed(2), this.gy.toFixed(2), f.pupil.toFixed(2), f.blush.toFixed(2), f.wet.toFixed(2), glow.toFixed(2), seed, this.mouthNow, mk.toFixed(2), this.talkNow.toFixed(2), this.gapeNow.toFixed(2), this.smear.toFixed(2), this.mouthAlpha.toFixed(2), this.drawn?.length ?? 0, this.peek.toFixed(2), f.swirl ? `${f.swirl.toFixed(2)}/${this.spin.toFixed(1)}` : ''].join();
     if (sig === this.sig) return; this.sig = sig; const c = this.ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.canvas.width, this.canvas.height); c.setTransform(3, 0, 0, 3, -FACE_BOX.x * 3, -FACE_BOX.y * 3);
-    if (!covered) drawEyes(c, f); drawMouth(c, { shape: this.mouthNow, talk: this.talkNow, drawn: this.drawn, gape: this.gapeNow, smear: this.smear, alpha: this.mouthAlpha * (1 - glow), seed }, 1 + (1 - sy) * 0.15, sy); this.g.update(this.faceTex, this.canvas);
+    if (covered) drawNose(c); else drawEyes(c, f); if (!silent) drawMouth(c, { shape: this.mouthNow, talk: this.talkNow, drawn: this.drawn, gape: this.gapeNow, smear: this.smear, alpha: this.mouthAlpha * (1 - glow), seed }, 1 + (1 - sy) * 0.15, sy); this.g.update(this.faceTex, this.canvas);
   }
   /** Bends any point of the master drawing the way her body is bent now. */
   readonly warp = (x: number, y: number, o: { x: number; y: number }): void => {
@@ -223,16 +227,21 @@ export class Lumi {
     const q = this.held, i = G.p.item; if (!i || !q) return; const o = { x: i[0], y: i[1] }; live(G.h, this.since, this.talkNow, i[0], i[1], o); const ex = o.x - i[0], ey = o.y - i[1]; this.warp(i[0], i[1], o); const l = this.look(0, 0.6); l.alpha *= alpha; l.vivid = 0; for (const r of l.rims) r.hard = true;
     if (q.cord) this.dangle(q, q.cord, m, o.x + ex, o.y + ey + this.rise.x, l);
     else this.g.sprite(q.tex, mul(m, place(o.x + ex, o.y + ey + this.rise.x, i[2] + (q.r ?? 0), q.w / q.tex.w, q.h / q.tex.h, q.ax * q.tex.w, q.ay * q.tex.h)), l);
-    part(G.t.grip, G.p.grip); // her thumb lies on it
+    if (G.t.grip && G.p.grip) this.piece(G.t.grip, G.p.grip, m, alpha, 0, 0, 99, G.h, true, true); // her thumb lies on it, without a second light on its edge
   }
-  /** It has just been hung up, so it still swings, and never quite stops. */
+  /** It leans against the back of her wrist. It has just been taken, so it still swings, and never quite stops. */
   private dangle(thing: Held, cord: Tex, m: Mat, x: number, y: number, look: Draw): void {
-    const swing = Math.exp(-this.since * 1.1) * 0.5 * Math.sin(this.since * 6) + 0.05 * Math.sin(this.since * 2.3);
+    const swing = Math.exp(-this.since * 1.1) * 0.4 * Math.sin(this.since * 6) + 0.05 * Math.sin(this.since * 2.3);
+    const turn = 0.17 + swing;
     const { tex, w, h, ax } = thing;
     const top = CORD - thing.ay * h;
-    this.g.sprite(tex, mul(m, place(x, y, swing, w / tex.w, h / tex.h, ax * tex.w, (-top * tex.h) / h)), look);
     const c = CORD_PICTURE;
-    this.g.sprite(cord, mul(m, place(x, y, swing, c.w / cord.w, c.h / cord.h, (c.x * cord.w) / c.w, (c.y * cord.h) / c.h)), look);
+    const rope = mul(m, place(x, y, turn, c.w / cord.w, c.h / cord.h, (c.x * cord.w) / c.w, (c.y * cord.h) / c.h));
+    this.g.sprite(cord, rope, { ...look, rims: [] });
+    const hanging = (dx: number, dy: number): Mat =>
+      mul(m, place(x + dx, y + dy, turn, w / tex.w, h / tex.h, ax * tex.w, (-top * tex.h) / h));
+    this.g.sprite(tex, hanging(6, 9), { flat: { color: [0, 0, 0], k: 1 }, alpha: 0.32 * (look.alpha ?? 1) });
+    this.g.sprite(tex, hanging(0, 0), look);
   }
   private torso(h: Hands): [Tex, Piece] { const T = this.tex, R = this.rig; return (h === 'fan' || this.hang) && T.fan && R.fan ? [T.fan, R.fan] : h === 'arms' || isGesture(h) ? [T.arms, R.arms] : [T.body, R.body]; }
   /** `rows` cuts the picture off below a row of the mesh. `g`: a part of this gesture, `arm`: the raised arm itself, `whole`: all of it above the table. */
@@ -247,7 +256,7 @@ export class Lumi {
   /**
    * Both arms lie on the table, her hands close around the lower end of a fan. The scene draws them twice, after the table:
    * `behind` her cards the whole arms, and before them once more what is nearer to you, forearms and hands.
-   * If one hand has something else to do, the other one moves to the middle of the fan.
+   * If one hand has something else to do, the other one moves to the middle of the fan. One big card is held at its corners.
    */
   armsAtCards(cam: Mat, behind: boolean): void {
     if (this.showNow < 0.01 || this.hang || this.body === 'turn') return;
@@ -258,8 +267,9 @@ export class Lumi {
       const tex = this.tex[name];
       const alpha = shown * (1 - ducked) * (1 - this.away[side]);
       if (!piece || !tex || alpha < 0.01) return;
-      const toTheMiddle = this.away[1 - side] * (side ? -30 : 30);
-      this.piece(tex, piece, mul(this.matrix(cam), place(toTheMiddle, 0)), alpha, 0);
+      const outwards = side ? 1 : -1;
+      const aside = outwards * (FROM_THE_CORNERS * this.apartNow - TO_THE_MIDDLE * this.away[1 - side]);
+      this.piece(tex, piece, mul(this.matrix(cam), place(aside, 0)), alpha, 0);
     });
   }
   /** Hands and cuffs, over the cards. dx and dy move them with the fan (master units). */

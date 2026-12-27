@@ -1,6 +1,6 @@
 /** The string of lamps over the table: eight sockets on one cable, four on each side of her. */
+import type { P3 } from '../art/brush.ts';
 import type { CardArt } from '../art/cards.ts';
-import { INK, stroke, type P3 } from '../art/brush.ts';
 import { Spring, clamp, damp, lerp } from '../engine/ease.ts';
 import { apply, mul, place, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
 import type { Pt } from '../engine/stage.ts';
@@ -9,6 +9,7 @@ import { PARTS_OF_COLOUR, type Run } from '../rules/model.ts';
 import type { Lights } from '../scenes/world.ts';
 import { Current } from './current.ts';
 import type { LampPicture, LampPictures } from './lampart.ts';
+import { EMPTY_SOCKET, paintCable, paintEmptySocket, paintFingerprint } from './strandart.ts';
 
 /** Where the lamps hang, in stage pixels. They work from left to right. */
 export const SOCKET_PLACES: readonly [x: number, y: number][] = [
@@ -78,6 +79,7 @@ export class Strand implements Lights {
   /** She keeps a finger on this lamp tonight. */
   touched: number | null = null;
   private readonly cable: Tex;
+  private readonly emptySocket: Tex;
   private readonly fingerprint: Tex;
   private view: Mat = [1, 0, 0, 1, 0, 0];
   private time = 0;
@@ -87,7 +89,8 @@ export class Strand implements Lights {
     private readonly art: CardArt,
     private readonly pictures: LampPictures,
   ) {
-    this.cable = gfx.tex(paintCable(), true);
+    this.cable = gfx.tex(paintCable(CABLE_POINTS), true);
+    this.emptySocket = gfx.tex(paintEmptySocket(), true);
     this.fingerprint = gfx.tex(paintFingerprint(), true);
   }
 
@@ -221,8 +224,7 @@ export class Strand implements Lights {
   }
 
   private drawEmptySocket([x, y]: readonly [number, number]): void {
-    const holder = this.art.bulbOff;
-    this.gfx.sprite(holder, mul(this.view, place(x, y, 0, 0.5, 0.5, 110, 12)), { wipe: 0.26, alpha: 0.8 });
+    this.gfx.sprite(this.emptySocket, mul(this.view, place(x, y, 0, 0.5, 0.5, ...EMPTY_SOCKET.at)));
   }
 
   private drawLamp(hanging: Hanging, picture: LampPicture, [x, y]: readonly [number, number]): void {
@@ -280,36 +282,6 @@ export class Strand implements Lights {
       this.gfx.sprite(sign, mul(hung, at));
     });
   }
-}
-
-function paintCable(): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.width = 1920;
-  canvas.height = 140;
-  stroke(canvas.getContext('2d')!, CABLE_POINTS, INK, 0.25);
-  return canvas;
-}
-
-/** The lines of a fingertip, in pink. */
-function paintFingerprint(): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.width = 130;
-  canvas.height = 170;
-  const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = 'rgba(255, 61, 139, 0.55)';
-  ctx.beginPath();
-  ctx.ellipse(65, 85, 52, 74, 0, 0, Math.PI * 2);
-  ctx.fill();
-  const LINES = 6;
-  for (let i = 0; i < LINES; i++) {
-    const size = 1 - i / LINES;
-    const arch = Array.from({ length: 13 }, (_, k): P3 => {
-      const angle = Math.PI * (1.12 + (k / 12) * 0.76 * 1.02);
-      return [65 + Math.cos(angle) * 50 * size, 96 + Math.sin(angle) * 74 * size + i * 9, 6];
-    });
-    stroke(ctx, arch, '#a3104f', 0.35, i + 1);
-  }
-  return canvas;
 }
 
 /** How high the cable hangs at this place. */

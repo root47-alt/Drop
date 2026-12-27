@@ -12,7 +12,9 @@ const FIRST_ID = 100;
 /** A real fan: the cards lie on each other and turn round one point just below them, where her hands are. */
 const GRASP: Grasp = { radius: 250, growth: 0, step: 0.205, angle: 1.14, onTable: true };
 /** Where a card lies after you have taken it. */
-const MIDDLE = { x: 960, y: 722 } as const;
+const MIDDLE = { x: 960, y: 722, size: 1.24 } as const;
+/** The Blackout stays between her fingers until the word is said, low enough to leave her face free. */
+const HELD = { x: 960, y: 756, size: 1.14 } as const;
 
 const isHers = (id: number): boolean => id >= FIRST_ID && id < FIRST_ID + 100;
 const symbolOf = (card: Card): Sym => card.picture?.id ?? 'blackout';
@@ -210,11 +212,11 @@ export class Fan {
 
   // ------------------------------------------------------------------ taking a card
 
-  /** The card leaves her hands, comes to you and turns round. `keepTags`: one still sees who has pointed at it. */
-  async takeOut(card: number, keepTags = false): Promise<void> {
+  /** The card comes to you and turns round. She does not let go of a Blackout, and one still sees who has pointed at it. */
+  async takeOut(card: number, isBlackout = false): Promise<void> {
     const { world, g } = this;
-    const view = this.pull(card);
-    if (!keepTags) view.tags = [];
+    const view = this.pull(card, isBlackout);
+    if (!isBlackout) view.tags = [];
     this.sounds.takeCard();
     await g.wait(110);
     view.flip.to = 1;
@@ -223,26 +225,27 @@ export class Fan {
     await g.wait(230);
   }
 
-  /** The card lies open in the middle, without any show. */
-  layInTheMiddle(card: number): void {
-    const view = this.pull(card);
+  /** She holds the open Blackout, without any show before. */
+  holdBlackout(card: number): void {
+    const view = this.pull(card, true);
     view.tags = [];
-    view.jump(MIDDLE.x, MIDDLE.y, 0, 1.24);
+    view.jump(HELD.x, HELD.y, 0, HELD.size);
     view.flip.snap(1);
     this.world.layout();
   }
 
   /** Out of her fan and on the way to the middle. */
-  private pull(card: number): CardView {
+  private pull(card: number, isBlackout: boolean): CardView {
     const { world } = this;
     const view = this.view(card);
     const [x, y] = world.cardPos(view.id);
     world.hers.splice(world.hers.indexOf(view.id), 1);
     world.selected = -1;
-    view.zone = 'fly';
+    view.zone = isBlackout ? 'held' : 'fly';
     view.z = 200;
     view.jump(x, y, view.r.x, view.s.x);
-    view.to(MIDDLE.x, MIDDLE.y, 0, 1.24);
+    const goal = isBlackout ? HELD : MIDDLE;
+    view.to(goal.x, goal.y, 0, goal.size);
     this.taken = view;
     return view;
   }

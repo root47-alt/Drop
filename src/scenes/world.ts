@@ -32,7 +32,8 @@ const mixc = (a: RGB, b: RGB, t: number): RGB => [lerp(a[0], b[0], t), lerp(a[1]
 const EDGE: Record<Wings, number> = { calm: 520, open: 418, flap: 418, fold: 620, droop: 414 }, LANE = 512;
 
 /** `under` = flat on the table, below her arms. */
-export type Zone = 'lumi' | 'fly' | 'you' | 'pile' | 'under';
+/** `held` = out of the fan, but still between her fingers. `under` = flat on the table, below everything. */
+export type Zone = 'lumi' | 'held' | 'fly' | 'you' | 'pile' | 'under';
 /** Something flat on the table is seen from the side: this much of its height is left. */
 const LYING = 0.56;
 export interface Mark { part: Part; k: Spring; wrong: boolean }
@@ -40,6 +41,8 @@ export interface Mark { part: Part; k: Spring; wrong: boolean }
 export interface Tag { tex: Tex; k: Spring }
 /** From one tag to the next on the same card. */
 const TAG_STEP = 90;
+/** On a card that lies open they hang at the corners, so that nothing covers its picture: left, right, left again. */
+const atTheCorner = (i: number): Mat => place((i % 2 ? 1 : -1) * (CW / 2 + 6), -CH / 2 + 48 + Math.floor(i / 2) * TAG_STEP);
 /** Something in the room that draws itself. */
 export interface Scenery { update(dt: number): void; draw(view: Mat): void }
 /** She, while she sleeps on the table: her wings hang behind it, the rest of her lies on it. */
@@ -159,7 +162,7 @@ export class World {
     const n = this.hers.length, F = this.fan(n), sel = this.hers.indexOf(this.selected); if (n && (this.slates.open || this.slates.beside)) this.slates.aside();
     this.hers.forEach((id, i) => { const v = this.cards.get(id)!; v.zone = 'lumi'; v.z = i; const on = i === sel, [lift, aside] = this.ritual ? [16, 0.012] : this.grasp.onTable ? [20, 0.055] : [30, 0.036], a = (i - (n - 1) / 2) * F.step + (sel >= 0 && !on ? Math.sign(i - sel) * aside : 0), q = F.R + (on ? lift : 0); v.to(W / 2 + Math.sin(a) * q, F.y - Math.cos(a) * q, a, on ? F.s * 1.04 : F.s); v.hot = on ? 1 : 0; v.flip.to = v.open ? 1 : 0; });
     this.grip(n, F);
-    const m = this.you.length, st = Math.min(0.094, 0.56 / Math.max(1, m - 1)); this.you.forEach((id, i) => { const v = this.cards.get(id)!; v.zone = 'you'; v.z = i; const up = id === this.liftedYou, on = id === this.hoverYou, a2 = (i - (m - 1) / 2) * st, q = 1400 + (up ? 74 : on ? 16 : 0); v.to(W / 2 + Math.sin(a2) * q, (this.grasp.onTable ? 2430 : 2398) - Math.cos(a2) * q, a2, on || up ? 1.05 : 1); v.flip.to = 1; v.hot = up ? 0.7 : on ? 0.35 : 0; });
+    const m = this.you.length, st = Math.min(0.094, 0.56 / Math.max(1, m - 1)); this.you.forEach((id, i) => { const v = this.cards.get(id)!; v.zone = 'you'; v.z = i; const up = id === this.liftedYou, on = id === this.hoverYou, a2 = (i - (m - 1) / 2) * st, q = 1400 + (up ? 74 : on ? 16 : 0); v.to(W / 2 + Math.sin(a2) * q, (this.grasp.onTable ? 2442 : 2398) - Math.cos(a2) * q, a2, on || up ? 1.05 : 1); v.flip.to = 1; v.hot = up ? 0.7 : on ? 0.35 : 0; });
   }
   cardAt(p: Pt, whose: 'hers' | 'you'): number {
     if (whose === 'you') { if (p.y < 830) return -1; let best = -1, d = 96; for (const id of this.you) { const k = Math.abs(p.x - this.cards.get(id)!.x.to); if (k < d) { d = k; best = id; } } return best; }
@@ -196,7 +199,7 @@ export class World {
   /** Wind through the open window. */
   blow(): void { this.drapes.blow(1); for (let i = 0; i < 26; i++) { const life = 0.9 + Math.random() * 1.1; this.bits.push({ t: this.art.dot, x: 900 + (Math.random() - 0.5) * 500, y: 160 + Math.random() * 460, vx: (Math.random() < 0.5 ? -1 : 1) * (380 + Math.random() * 700), vy: (Math.random() - 0.3) * 130, g: 30, r: 0, vr: 0, s: 0.05 + Math.random() * 0.13, life, max: life, c: [0.86, 0.9, 1], add: true, sway: 60 }); } }
   /** Dust that comes off her wings and sinks slowly. */
-  dust(n = 26): void { for (let i = 0; i < n; i++) { const side = i % 2 ? 1 : -1; const life = 1.6 + Math.random() * 1.6; this.bits.push({ t: Math.random() < 0.3 ? this.art.star : this.art.dot, x: W / 2 + side * (220 + Math.random() * 330), y: 180 + Math.random() * 380, vx: -side * Math.random() * 50, vy: 20 + Math.random() * 40, g: 26, r: 0, vr: 1, s: 0.1 + Math.random() * 0.24, life, max: life, c: [0.9, 1, 0.72], add: true, sway: 26 }); } }
+  dust(n = 26): void { for (let i = 0; i < n; i++) { const side = i % 2 ? 1 : -1; const life = 1.6 + Math.random() * 1.6; const [x, y] = this.lumi.at(this.lumiCam, 566 + side * (190 + Math.random() * 290), 160 + Math.random() * 330); this.bits.push({ t: Math.random() < 0.3 ? this.art.star : this.art.dot, x, y, vx: -side * Math.random() * 50, vy: 20 + Math.random() * 40, g: 26, r: 0, vr: 1, s: 0.1 + Math.random() * 0.24, life, max: life, c: [0.9, 1, 0.72], add: true, sway: 26 }); } }
 
   // ------------------------------------------------------------ what the story has changed
   /** As stage directions, for the saved run. */
@@ -217,7 +220,7 @@ export class World {
     L.light = { lit: k, tint, shade: mixc([0.045, 0.02, 0.1], [0.075, 0.09, 0.26], mo), rims: this.noonNow > 0.5 ? [{ x: -5, y: -6, color: [1, 0.96, 0.8], k: 0.5 }] : [{ x: -7, y: -6, color: edge, k: ek }, { x: 7, y: -6, color: edge, k: ek }] };
     // Light that belongs to a thing: orange from the toaster under her chin, cold from the open fridge, red with every blink of a bicycle light. The strongest gets the edge.
     const heat = this.outside ? 0 : this.props.heat, cold = this.coldNow, red = this.props.red; if (heat + cold + red > 0.01) { L.light.tint = mixc(mixc(mixc(tint, [1.24, 0.7, 0.34], 0.86 * heat), [0.78, 0.94, 1.22], 0.5 * cold), [1.2, 0.78, 0.82], 0.2 * red); L.light.rims.push(cold > heat && cold > red ? { x: 10, y: -1, color: [0.62, 0.86, 1], k: 1.9 * cold } : heat > red ? { x: 0, y: 9, color: [1, 0.5, 0.12], k: 1.7 * heat } : { x: 9, y: 3, color: [1, 0.12, 0.16], k: 1.3 * red }); }
-    L.armsUp = this.desk.to > 0 || this.props.inMiddle || this.back.to > 0; const eye = this.arms.eye, pen = this.slates.nib; L.glance = this.outside ? null : eye !== null ? { x: eye, y: 1.3 } : pen && !pen.up ? { x: clamp((pen.x - W / 2) / 560, -1, 1), y: 1.3 } : null; L.update(dt); this.slates.update(dt, this.view(1.12), mul(this.room, place(GLASS.x, GLASS.y))); this.arms.update(dt, (a, b, side) => this.rubbed(a, b, side), () => this.slates.rubbed()); const nib = this.slates.nib, tip = this.finger ?? (nib && !this.outside ? { x: nib.x, y: nib.y, to: W } : null); for (const c of this.cards.values()) c.step(dt);
+    L.armsUp = this.desk.to > 0 || this.props.inMiddle || this.back.to > 0; L.apart = [...this.cards.values()].some((c) => c.zone === 'held') ? 1 : 0; const eye = this.arms.eye, pen = this.slates.nib; L.glance = this.outside ? null : eye !== null ? { x: eye, y: 1.3 } : pen && !pen.up ? { x: clamp((pen.x - W / 2) / 560, -1, 1), y: 1.3 } : null; L.update(dt); this.slates.update(dt, this.view(1.12), mul(this.room, place(GLASS.x, GLASS.y))); this.arms.update(dt, (a, b, side) => this.rubbed(a, b, side), () => this.slates.rubbed()); const nib = this.slates.nib, tip = this.finger ?? (nib && !this.outside ? { x: nib.x, y: nib.y, to: W } : null); for (const c of this.cards.values()) c.step(dt);
     const o = L.at([1, 0, 0, 1, 0, 0], 566, 660); this.drift.x = damp(this.drift.x, clamp((o[0] - 566) * SIZE, -60, 60), 0.06, dt); this.drift.y = damp(this.drift.y, clamp((o[1] - 660) * SIZE, -30, 60), 0.06, dt);
     if (tip && this.fingerNow.a < 0.04) { const k = (this.reach = nib || this.lumi.handSmile > 0 || ((tip as { to?: number }).to ?? tip.x) > W / 2 + 1 ? 1 : 0); [this.fingerNow.x, this.fingerNow.y] = this.from(k); }
     const fx = this.fingerNow.x; if (tip) { const m = nib ? 0.035 : 0.07; this.fingerNow.x = damp(fx, tip.x, m, dt); this.fingerNow.y = damp(this.fingerNow.y, tip.y, m, dt); } this.fingerNow.vx = damp(this.fingerNow.vx, dt > 0 ? (this.fingerNow.x - fx) / dt : 0, 0.05, dt); this.fingerNow.a = damp(this.fingerNow.a, tip ? 1 : 0, 0.07, dt); this.penNow = damp(this.penNow, L.armsUp && !this.finger ? 1 : 0, 0.05, dt);
@@ -244,15 +247,22 @@ export class World {
     if (n < 0.5) this.props.room(this.view(0.55), paint, this.framed);
     this.backdrop?.draw(this.view(0.8));
     const cam = this.lumiCam, q = this.stand; if (q) g.sprite(q.tex, mul(this.view(1), place(q.x, q.y, q.r, q.k, q.k, q.tex.w / 2, q.tex.h / 2)), { alpha: q.a ?? 1 }); if (this.asleep) this.asleep.drawBehind(this.view(1.1)); else if (!this.outside) { this.lumi.draw(cam); this.off.draw(cam, this.view(1.12), this.sleeved, false); }
-    const order = [...this.cards.values()].sort((a, b) => a.z - b.z), { onTable } = this.grasp, hers = (): void => { for (const c of order) if (c.zone === 'lumi') this.card(c, this.view(1), true); };
+    const order = [...this.cards.values()].sort((a, b) => a.z - b.z), { onTable } = this.grasp, hers = (): void => { for (const c of order) if (c.zone === 'lumi') this.card(c, this.view(1), true); else if (c.zone === 'held') this.card(c, [1, 0, 0, 1, 0, 0], false); };
     if (!onTable) { hers(); if (!this.outside && !this.asleep) this.lumi.front(cam); } if (cold > 0.01) { glow(2010, 560, 1150, [0.5, 0.78, 1], 0.75 * cold); glow(1960, 960, 1500, [0.3, 0.55, 1], 0.4 * cold); } if (heat > 0.01) { const [hx, hy] = this.props.grill, f = heat * (0.9 + 0.1 * Math.sin(this.t * 7.3)); glow(hx, hy + 60, 1500, [1, 0.3, 0.03], 0.42 * f); glow(hx, hy - 60, 640, [1, 0.42, 0.06], 0.34 * f); }
     if (this.strand) this.strand.draw(this.view(1.06)); else if (this.bulbsNow > 0.01 && n < 0.9) this.string(); this.slates.air(this.view(1.04), this.paperLight); if (this.tableNow > 0.01) { this.tabletop(); if (this.stripeNow > 0.01) this.moonStripe(); for (const c of order) if (c.zone === 'under') this.card(c, mul(this.view(1.12), [1, 0, 0, LYING, 0, c.y.x * (1 - LYING)]), false); if (this.asleep) this.asleep.draw(this.view(1.1)); else if (!this.outside) this.lumi.onTable(cam); if (onTable) { const arms = (behind: boolean): void => { if (!this.outside && !this.asleep) this.lumi.armsAtCards(cam, behind); }; arms(true); hers(); arms(false); } if (n < 0.5) this.props.table(mul(this.view(1.12), place(0, (1 - this.tableNow) * 420)), this.laidLight, 1, k); }
-    for (const m of this.motes) { const a = 0.13 * (k + this.moonNow * 1.6) * m.z * (0.6 + 0.4 * Math.sin(this.t * 0.7 + m.p)); g.sprite(A.dot, mul(this.view(1.2), place((m.x + this.t * 9 * m.z + Math.sin(this.t * 0.3 + m.p) * 40) % W, (m.y + Math.sin(this.t * 0.21 + m.p * 2) * 50 + this.t * 4) % 1000, 0, 0.13 * m.z)), { tint: mixc(mixc([1, 0.8, 0.6], [1, 1, 1], n), [0.6, 0.75, 1], this.moonNow), alpha: a * (1 - 0.6 * n), blend: 'add' }); }
+    const beside = this.besideHerFace(); for (const m of this.motes) { const at = mul(this.view(1.2), place((m.x + this.t * 9 * m.z + Math.sin(this.t * 0.3 + m.p) * 40) % W, (m.y + Math.sin(this.t * 0.21 + m.p * 2) * 50 + this.t * 4) % 1000, 0, 0.13 * m.z)), a = 0.13 * (k + this.moonNow * 1.6) * m.z * (0.6 + 0.4 * Math.sin(this.t * 0.7 + m.p)) * beside(at[4], at[5]); g.sprite(A.dot, at, { tint: mixc(mixc([1, 0.8, 0.6], [1, 1, 1], n), [0.6, 0.75, 1], this.moonNow), alpha: a * (1 - 0.6 * n), blend: 'add' }); }
     for (const z of ['pile', 'you', 'fly'] as const) { for (const c of order) if (c.zone === z) this.card(c, z === 'you' || z === 'fly' ? [1, 0, 0, 1, 0, 0] : this.view(1.15), false); if (z === 'you') this.hand(); } this.arms.draw(this.lumiCam, this.view(1.12), this.sleeved); if (!this.outside) this.off.draw(cam, this.view(1.12), this.sleeved, true);
     const wool = this.props.woolly * this.bulbsNow; if (wool > 0.01) { g.rect(0, 0, W, H, [0.3, 1, 0.8], 0.5 * wool, 'multiply'); glow(500, 170, 2100, [0.1, 0.86, 0.66], 0.24 * wool * k); }
-    for (const b of this.bits) { const a = clamp(b.life / b.max * 1.8); g.sprite(b.t, place(b.x, b.y, b.r, b.s, b.s, b.t.w / 2, b.t.h / 2), { tint: b.c, alpha: a, blend: b.add ? 'add' : 'normal' }); }
+    for (const b of this.bits) { const a = clamp(b.life / b.max * 1.8) * (b.sway ? beside(b.x, b.y) : 1); g.sprite(b.t, place(b.x, b.y, b.r, b.s, b.s, b.t.w / 2, b.t.h / 2), { tint: b.c, alpha: a, blend: b.add ? 'add' : 'normal' }); }
     if (this.palm.x > 0.02) this.arm(this.palm.x);
     g.post.bloom = 0.5 + 0.25 * (1 - k); g.post.saturation = 0.82 + 0.2 * k; g.end();
+  }
+  /** No dust floats in front of her eyes or her mouth: 0 before her face, 1 beside it. */
+  private besideHerFace(): (x: number, y: number) => number {
+    if (this.outside || this.asleep) return () => 1;
+    const [faceX, faceY] = this.lumi.at(this.lumiCam, 566, 418);
+    const radius = 128 * this.lumiCam[0];
+    return (x, y) => smooth(0.9, 1.25, Math.hypot(x - faceX, y - faceY) / radius);
   }
   /** The light on whatever lies on the table. */
   private get laidLight(): RGB { let c = mixc([0.24, 0.2, 0.46], [1, 0.97, 1], smooth(0, 1, this.lit)); if (this.candleNow > 0.01) c = mixc(c, [1, 0.8, 0.62], this.candleNow * 0.6); if (this.moonNow > 0.01) c = mixc(c, [0.5, 0.58, 1], this.moonNow * 0.8); return c; }
@@ -344,8 +354,8 @@ export class World {
     const F = hers ? this.fan() : null, col = F && !this.ritual ? this.stripMiddle(F) : 0, side = F && this.ritual && c.id === this.hers[0] ? -16 : 0;
     if (c.bow && !front) g.sprite(this.art.bow, mul(at, place(col, -CH / 2 + 4, -0.08, 0.58, 0.58, 64, 64)), { alpha: c.alpha, tint: [L, L, L] });
     if (c.seen && !front) { const f2 = this.art.face[c.sym]; g.sprite(f2, mul(at, place(col, CH / 2 - 66, 0.05, 0.18, 0.18, f2.w / 2, f2.h / 2)), { alpha: c.alpha, tint: [L, L, L] }); }
-    c.tags.forEach((tag, i) => this.tag(tag, mul(at, place(col, -CH / 2 + 62 + i * TAG_STEP)), c.alpha));
-    if (c.clip) for (let i = 1; i < c.tags.length; i++) g.sprite(c.clip, mul(at, place(col + 27, -CH / 2 + 62 + (i - 0.5) * TAG_STEP, 0.12, 0.5, 0.5, c.clip.w / 2, c.clip.h / 2)), { alpha: c.alpha });
+    c.tags.forEach((tag, i) => this.tag(tag, mul(at, c.zone === 'held' ? atTheCorner(i) : place(col, -CH / 2 + 62 + i * TAG_STEP)), c.alpha));
+    if (c.clip && c.zone !== 'held') for (let i = 1; i < c.tags.length; i++) g.sprite(c.clip, mul(at, place(col + 27, -CH / 2 + 62 + (i - 0.5) * TAG_STEP, 0.12, 0.5, 0.5, c.clip.w / 2, c.clip.h / 2)), { alpha: c.alpha });
     const n = c.marks.length; c.marks.forEach((k, i) => { const t2 = this.art.stamp[k.part], s = (n > 2 ? 0.46 : 0.52) * k.k.x, row = col ? i : n > 2 ? Math.floor(i / 2) : 0, x = col || (n > 2 ? (i % 2) - 0.5 : i - (n - 1) / 2) * 66 + side; g.sprite(t2, mul(at, place(x, -CH / 2 + 46 + row * (n > 2 ? 54 : 62) + (c.bow ? 40 : 0), (i % 2 ? 0.12 : -0.1), s, s, 66, 66)), { alpha: c.alpha * clamp(2.6 - k.k.x), tint: [0.7 + 0.3 * L, 0.7 + 0.3 * L, 0.7 + 0.3 * L] }); });
   }
   private tag({ tex, k }: Tag, at: Mat, alpha: number): void {

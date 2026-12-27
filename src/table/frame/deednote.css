@@ -5,6 +5,13 @@
   top: 300px;
   pointer-events: none;
 }
+/* The paper about the night makes room for it. */
+.tb-night {
+  transition: translate 0.22s ease-in-out;
+}
+:has(.fr-deed) > * > .tb > .tb-night {
+  translate: -120% 0;
+}
 .fr-deed {
   position: absolute;
   width: 430px;
