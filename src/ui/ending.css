@@ -84,6 +84,7 @@ html:not(:lang(en), :lang(es)) .en-print.none { width: 236px; } /* .none is also
 /* The pen on her sheet turns around its tip. When she asks for your name, the sheet makes room for the letters, and what you say is written on it. */
 .en-biro { position: absolute; left: 0; top: 0; width: 0; height: 0; } .en-biro svg { position: absolute; left: -12px; top: -12px; overflow: visible; }
 .writing.en-page { transition: opacity .16s, translate .34s cubic-bezier(.2,1.3,.4,1); } .writing.en-page.en-asked { translate: 0 -196px; }
+/* the letter that is chosen has a line around it, like everything else in the menus */ .en-letters .key.sel, .en-letters .key:hover { filter: drop-shadow(4px 0 0 var(--pink)) drop-shadow(-4px 0 0 var(--pink)) drop-shadow(0 4px 0 var(--pink)) drop-shadow(0 -4px 0 var(--pink)); }
 .en-letters .krow:has(.blank) .key { visibility: hidden; } /* nothing to rub out and nothing to end yet */
 .writing.en-page > .name { position: absolute; left: 70px; top: 204px; font: inherit; color: inherit; text-transform: lowercase; white-space: pre; }
 .writing.en-caption { left: 208px; top: 592px; width: 548px; min-height: 190px; display: grid; align-content: center; padding: 0 20px; color: var(--mint); font-size: 54px; line-height: 1.04; text-shadow: none; transform: rotate(-2.4deg); } .writing.en-caption.en-mid { left: 620px; top: 830px; width: 680px; min-height: 120px; padding: 0; text-align: center; font-size: 56px; transform: rotate(-1.4deg); }
