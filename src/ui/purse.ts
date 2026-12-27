@@ -14,9 +14,9 @@ export class Purse {
   pin(on: boolean): void { this.pinned = on; clearTimeout(this.hide); if (on) { this.num.textContent = String(this.n); this.plus.textContent = ''; } this.out(on); }
   /** Something is being counted right now. */
   get counting(): boolean { return !this.pinned && !this.el.classList.contains('away'); }
-  /** Call it after the dust has been booked. */
-  gain(n: number): void {
-    if (!n) return; const to = this.n; let at = Math.max(0, to - n); this.num.textContent = String(at); this.plus.textContent = `+${n}`; this.plus.getAnimations().forEach((a) => a.cancel()); this.plus.animate([{ transform: 'scale(2.2) rotate(12deg)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.25 }, { transform: 'scale(1)', opacity: 1, offset: 0.8 }, { transform: 'translateX(-40px) scale(.6)', opacity: 0 }], { duration: 1500, fill: 'forwards' });
+  /** Call it after the dust has been booked. `bow`: it came from the card with the bow, and that is what you see beside the number. */
+  gain(n: number, bow = false): void {
+    if (!n) return; const to = this.n; let at = Math.max(0, to - n); this.num.textContent = String(at); this.plus.replaceChildren(...(bow ? [h('i', { style: { backgroundImage: iconUrl('bow', 96, '#ff3d8b') } })] : []), `+${n}`); this.plus.getAnimations().forEach((a) => a.cancel()); this.plus.animate([{ transform: 'scale(2.2) rotate(12deg)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.25 }, { transform: 'scale(1)', opacity: 1, offset: 0.8 }, { transform: 'translateX(-40px) scale(.6)', opacity: 0 }], { duration: 1500, fill: 'forwards' });
     this.out(true); this.g.snd.sfx('dust'); clearInterval(this.step); this.step = setInterval(() => { if (at >= to) { clearInterval(this.step); return; } this.num.textContent = String(++at); }, 190) as unknown as number; clearTimeout(this.hide); if (!this.pinned) this.hide = setTimeout(() => this.out(false), 2600) as unknown as number;
   }
 }
