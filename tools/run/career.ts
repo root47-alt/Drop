@@ -4,7 +4,7 @@
  *   node tools/run/career.ts 40               forty careers of eight runs for each robot
  *   node tools/run/career.ts 40 reader runs=12
  *
- * "Something new" is what stays: a deed (it always opens a lamp, a trick or a string) or a tariff.
+ * "Something new" is what stays: a lamp, a trick or a string that a deed has brought, or a tariff.
  */
 import { afterRun, beginRun, hearMumble, keepBooks, type News } from '../../src/rules/books.ts';
 import { DEED_IDS } from '../../src/rules/deeds.ts';
@@ -67,7 +67,7 @@ function playOnce(before: Profile, kind: Kind, seed: number, nth: number): { pro
 /** After a won night she says something in her sleep, and never the same twice until all has been said. */
 const sheMumbles = (profile: Profile): Profile => hearMumble(profile, `sentence ${profile.mumbles.length}`);
 
-const isNew = ({ deeds, tariff }: News): boolean => deeds.length > 0 || tariff !== null;
+const isNew = ({ arrived, tariff }: News): boolean => arrived.length > 0 || tariff !== null;
 const percent = (part: number, whole: number): string => `${Math.round((100 * part) / whole)}%`.padStart(4);
 
 function report(kind: Kind, careers: readonly Career[]): void {
@@ -83,10 +83,12 @@ function report(kind: Kind, careers: readonly Career[]): void {
     `  run            ${Array.from({ length: runs }, (_, nth) => String(nth + 1).padStart(4)).join(' ')}`,
   );
   console.log(`  something new  ${share(({ news }, nth) => isNew(news[nth]))}`);
-  const deedsPerRun = Array.from({ length: runs }, (_, nth) =>
-    (careers.reduce((sum, { news }) => sum + news[nth].deeds.length, 0) / count).toFixed(1).padStart(4),
-  );
-  console.log(`  deeds          ${deedsPerRun.join(' ')}`);
+  const average = (number: (news: News) => number): string =>
+    Array.from({ length: runs }, (_, nth) =>
+      (careers.reduce((sum, { news }) => sum + number(news[nth]), 0) / count).toFixed(1).padStart(4),
+    ).join(' ');
+  console.log(`  things         ${average(({ arrived }) => arrived.length)}`);
+  console.log(`  still to come  ${average(({ waiting }) => waiting)}`);
   console.log(`  a goal nearby  ${share(({ news }, nth) => news[nth].nearly !== null)}`);
   console.log(`  a new lamp     ${share(({ news }, nth) => news[nth].firsts.length > 0)}`);
   const longest = careers.map(({ news }) => longestGap(news)).sort((a, b) => a - b);

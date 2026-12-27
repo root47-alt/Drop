@@ -165,10 +165,7 @@ export const LAMPS = {
   }),
   spot: lamp({
     name: t('Spotlight', 'Reflector'),
-    text: t(
-      'Catch the same part twice in a row: +8 A.',
-      'Descubre a la misma parte dos veces seguidas: +8 A.',
-    ),
+    text: t('Catch the same part twice in a row: +8 A.', 'Pesca a la misma parte dos veces seguidas: +8 A.'),
     colour: 'clear',
     price: 5,
     on: { lie: (flare) => flare.part === flare.round.caught.at(-2) && flare.amps(8) },
@@ -177,7 +174,7 @@ export const LAMPS = {
   // Every lie.
   neon: lamp({
     name: t('Neon bolt', 'Rayo de neón'),
-    text: t('Each lie you catch: +3 A.', 'Cada mentira que descubras: +3 A.'),
+    text: t('Each lie you catch: +3 A.', 'Cada mentira que pesques: +3 A.'),
     colour: 'rose',
     price: 6,
     on: { lie: (flare) => flare.amps(3) },
@@ -200,7 +197,7 @@ export const LAMPS = {
     name: t('Disco ball', 'Bola disco'),
     text: t(
       'Switch, two different parts caught: x2, three: x3, all four: x4.',
-      'Interruptor, dos partes distintas descubiertas: x2, tres: x3, las cuatro: x4.',
+      'Interruptor, si pescaste a dos partes: x2, a tres: x3, a las cuatro: x4.',
     ),
     colour: 'violet',
     price: 8,
@@ -211,7 +208,7 @@ export const LAMPS = {
     name: t('Grow light', 'Luz para plantas'),
     text: t(
       'Starts with its volts. Each lie you catch: 1 more, forever.',
-      'Empieza con sus voltios. Cada mentira que descubras: 1 más, para siempre.',
+      'Empieza con sus voltios. Cada mentira que pesques: 1 más, para siempre.',
     ),
     colour: 'violet',
     price: 5,
@@ -441,7 +438,7 @@ export const LAMPS = {
   // Dust.
   gold: lamp({
     name: t('Gold bulb', 'Foco de oro'),
-    text: t('Switch with a caught lie: 2 dust.', 'Interruptor con una mentira descubierta: 2 de polvo.'),
+    text: t('Switch with a caught lie: 2 dust.', 'Interruptor con una mentira pescada: 2 de polvo.'),
     colour: 'clear',
     price: 3,
     on: { switch: (flare) => flare.round.caught.length > 0 && flare.dust(2) },
@@ -586,7 +583,7 @@ export const LAMPS = {
   }),
   pumpkin: lamp({
     name: t('Pumpkin lantern', 'Calabaza'),
-    text: t('Switch, if you caught nobody: x3.', 'Interruptor, si no descubriste a nadie: x3.'),
+    text: t('Switch, if you caught nobody: x3.', 'Interruptor, si no pescaste a nadie: x3.'),
     colour: 'clear',
     price: 5,
     deed: 'blind',
@@ -760,7 +757,7 @@ export const LAMPS = {
   }),
   rainbow: lamp({
     name: t('Rainbow bulb', 'Foco arcoíris'),
-    text: t('Counts as every colour.', 'Cuenta como todos los colores.'),
+    text: t('Counts as every color.', 'Cuenta como todos los colores.'),
     colour: 'every',
     price: 6,
     deed: 'fourColours',

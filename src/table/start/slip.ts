@@ -13,36 +13,35 @@ export class Slip extends PaperSlip {
   }
 
   show(start: StringId, tariff: number): void {
-    const { g } = this;
-    const { name, text } = stringKind(start);
-    const heading = h('h3', null, g.tr(START.tariff, { n: tariff }));
-    if (tariff > 1) heading.append(h('small', null, g.tr(START.andBefore)));
-    this.write(
-      h('h2', null, g.tr(name)),
-      h('p', null, g.tr(text)),
-      h('hr'),
-      heading,
-      h('p', null, g.tr(TARIFFS[tariff - 1])),
-    );
+    const heading = this.nameOf(tariff);
+    if (tariff > 1) heading.append(h('small', null, this.g.tr(START.andBefore)));
+    this.write(...this.about(start), heading, h('p', null, this.g.tr(TARIFFS[tariff - 1])));
   }
 
-  /** Nobody has it yet. Instead of the tariff stands the deed that opens it. */
+  /** It is not here yet. Instead of the tariff stands the deed that opens it. */
   showLocked(start: StringId): void {
     const { g } = this;
-    const { name, text, deed } = stringKind(start);
+    const deed = stringKind(start).deed!;
+    const isDone = g.data.profile.deeds.includes(deed);
     this.write(
-      h('h2', null, g.tr(name)),
-      h('p', null, g.tr(text)),
-      h('hr'),
-      h('h3', null, g.tr(START.stringLocked)),
-      h('p.fr-red', null, g.tr(DEEDS[deed!].text)),
+      ...this.about(start),
+      h('h3', null, g.tr(isDone ? START.onItsWay : START.stringLocked)),
+      h('p.fr-red', null, g.tr(isDone ? START.comesSoon : DEEDS[deed].text)),
     );
   }
 
   /** Somebody tried a tariff that is not open yet. */
-  showLockedTariff(tariff: number): void {
-    const text = this.g.tr(START.tariffLocked, { n: tariff - 1 });
-    this.page.lastElementChild!.replaceWith(h('p.fr-red', null, text));
-    this.nod();
+  showLockedTariff(start: StringId, tariff: number): void {
+    const how = this.g.tr(START.tariffLocked, { n: tariff - 1 });
+    this.write(...this.about(start), this.nameOf(tariff), h('p.fr-red', null, how));
+  }
+
+  private about(start: StringId): HTMLElement[] {
+    const { name, text } = stringKind(start);
+    return [h('h2', null, this.g.tr(name)), h('p', null, this.g.tr(text)), h('hr')];
+  }
+
+  private nameOf(tariff: number): HTMLElement {
+    return h('h3', null, this.g.tr(START.tariff, { n: tariff }));
   }
 }

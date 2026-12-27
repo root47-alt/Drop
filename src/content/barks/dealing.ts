@@ -47,6 +47,32 @@ export const deal: Barks = {
       say: t("Good luck!~ Mommy doesn't MEAN that.", '¡Suerte!~ Mami no lo dice en SERIO.'),
       pose: BEAMING,
     },
+    {
+      say: t("Don't play with your light. Mommy's HUNGRY.", 'No juegues con la luz. Mami tiene HAMBRE.'),
+      pose: STRICT,
+    },
+    {
+      say: t('Pick any card you like, sweetie.~ Not THAT one.', 'Toma la que quieras, mi cielo.~ ESA no.'),
+      pose: SMUG,
+    },
+    {
+      say: t(
+        'Nobody leaves the table until Mommy says SO.',
+        'Nadie se levanta de la mesa hasta que Mami DIGA.',
+      ),
+      pose: STRICT,
+    },
+    {
+      say: t('Mommy would never lie to you. ...AGAIN.', 'Mami jamás te mentiría. ...OTRA vez.'),
+      pose: BEAMING,
+    },
+    {
+      say: t(
+        'Sit up straight, sweetie. Learn from your LAMP.',
+        'Siéntate bien, mi cielo. Aprende de tu LÁMPARA.',
+      ),
+      pose: STRICT,
+    },
   ],
   giggly: [
     {
@@ -81,6 +107,20 @@ export const deal: Barks = {
     },
     {
       say: t("Ooh, cards!~ Who's winning? Don't TELL me.", '¡Uy, cartas!~ ¿Quién va ganando? No me DIGAS.'),
+      pose: LAUGHING,
+    },
+    {
+      say: t(
+        'Mommy had seven cards. Now she has a FEELING.',
+        'Mami tenía siete cartas. Ahora tiene un PRESENTIMIENTO.',
+      ),
+      pose: BLANK,
+    },
+    {
+      say: t(
+        "Who wants a card? You? YOU? ...Oh. It's only you.",
+        '¿Quién quiere carta? ¿Tú? ¿TÚ? ...Ah. Nada más eres tú.',
+      ),
       pose: LAUGHING,
     },
   ],
@@ -127,6 +167,11 @@ export const deal: Barks = {
       write: t("i'm holding these very tightly. it helps.", 'las estoy agarrando muy fuerte. eso ayuda.'),
       pose: SOFT,
     },
+    { say: t('I dealt. Or I folded LAUNDRY.', 'Ya repartí. O doblé ROPA.'), pose: CONTENT },
+    {
+      write: t("the cards are warm. that's me. sorry.", 'las cartas están tibias. soy yo. perdón.'),
+      pose: SOFT,
+    },
   ],
 };
 
@@ -154,6 +199,14 @@ export const lastRound: Barks = {
       ),
       pose: BEAMING,
     },
+    {
+      say: t('Last round. Your lamps are already PACKING.', 'Última ronda. Tus lámparas ya están EMPACANDO.'),
+      pose: SMUG,
+    },
+    {
+      say: t('This is the one, sweetie. IMPRESS me.', 'Esta es la buena, mi cielo. SORPRÉNDEME.'),
+      pose: SMUG,
+    },
   ],
   giggly: [
     {
@@ -178,5 +231,6 @@ export const lastRound: Barks = {
       write: t("it's the last round. i wouldn't mind another.", 'es la última ronda. no me molestaría otra.'),
       pose: SOFT,
     },
+    { say: t('Last round! Nobody PICNIC!', '¡Última ronda! ¡Que no panda el CÚNICO!'), pose: AMAZED },
   ],
 };

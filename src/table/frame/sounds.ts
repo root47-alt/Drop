@@ -1,9 +1,15 @@
 /** Everything that is heard before and after a run. Every sound has a name here, so that it can be exchanged in one place. */
 import type { Sound } from '../../engine/audio.ts';
+import { lampNote } from '../ladder.ts';
+import { pieceFor } from '../pieces.ts';
 
 /** So many recordings there are of a lamp that goes out, and of a new one: each of them a step lower, or higher. */
 const LAMPS_DYING = 8;
-const NEW_LAMPS = 5;
+const NEW_LAMPS = 10;
+/** The upper ones are built of octaves only: if there are even more new lamps, these go round and still seem to climb. */
+const GO_ROUND = 5;
+/** The waltz and the music of the title are both in A minor. */
+const IN_TUNE_WITH_THE_TITLE = pieceFor(2);
 
 export class FrameSounds {
   constructor(private readonly snd: Sound) {}
@@ -17,19 +23,33 @@ export class FrameSounds {
   /** Darkness sits down, and only her eyes are left. */
   sheHasWon(): void {
     this.snd.sfx('run_lost');
-    this.snd.hum('proud', { delay: 1300 });
+    this.snd.hum('proud', { vol: 0.8, delay: 1300 });
     this.snd.music('gone', undefined, 1.6);
+    this.prepareFirstNight();
   }
 
   /** The week is over, and she sleeps on your table. The string has said good night already (TableSounds.won). */
   sheSleeps(): void {
     this.snd.hum('sleepy', { vol: 0.8, delay: 900 });
     this.snd.music('moonrise', undefined, 1.6);
+    this.prepareFirstNight();
   }
 
-  /** She has not slept, no. */
+  /** While you choose a string or read the bill, the music of the first night is loaded, so that a run begins at once. */
+  prepareFirstNight(): void {
+    this.snd.prepare(pieceFor(0).track);
+  }
+
+  /** She has not slept, no. And nobody has snored. */
   sheWakesUp(): void {
+    this.snd.ambience(null, undefined, 0.2);
     this.snd.hum('gasp');
+  }
+
+  /** Down on the table once more. */
+  fallsAsleep(): void {
+    this.snd.sfx('thud', { vol: 0.7 });
+    this.snd.hum('sleepy', { vol: 0.6, delay: 700 });
   }
 
   // ------------------------------------------------------------------ paper
@@ -42,7 +62,7 @@ export class FrameSounds {
   }
 
   count(step: number): void {
-    this.snd.note(step);
+    this.snd.note(step, 0.6);
   }
 
   stamp(): void {
@@ -52,11 +72,18 @@ export class FrameSounds {
 
   // ------------------------------------------------------------------ something new
   comesDown(): void {
-    this.snd.sfx('bulb_squeak', { vol: 0.5 });
+    this.snd.sfx('comes_down', { vol: 0.8 });
   }
 
+  /** Every further new lamp is a step higher. */
   lightsUp(nth: number): void {
-    this.snd.sfx('new_lamp', { take: Math.min(nth, NEW_LAMPS - 1), vary: 0, vol: 0.8 });
+    const take = nth < NEW_LAMPS ? nth : NEW_LAMPS - GO_ROUND + (nth % GO_ROUND);
+    this.snd.sfx('new_lamp', { take, vary: 0, vol: 0.8 });
+  }
+
+  /** The wall of the collection gets brighter: a little scale that begins again after eight lamps. */
+  shinesOnTheWall(nth: number): void {
+    this.snd.sfx('lamp', { take: nth % 8, vary: 0, vol: 0.45 });
   }
 
   opens(): void {
@@ -70,7 +97,8 @@ export class FrameSounds {
   // ------------------------------------------------------------------ before a run
   /** Every string has its own height, like the lamps over the table. */
   choosesString(nth: number): void {
-    this.snd.sfx('lamp', { take: nth, vary: 0, vol: 0.7 });
+    const { take, rate } = lampNote(IN_TUNE_WITH_THE_TITLE, nth);
+    this.snd.sfx('lamp', { take, rate, vary: 0, vol: 0.7 });
   }
 
   /** The needle clicks, higher for every step. */
@@ -86,5 +114,6 @@ export class FrameSounds {
   /** The switch, and five lamps that cannot wait. */
   lightsOn(): void {
     this.snd.sfx('again');
+    this.prepareFirstNight();
   }
 }

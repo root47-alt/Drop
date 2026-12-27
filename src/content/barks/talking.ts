@@ -3,6 +3,7 @@ import { t } from '../t.ts';
 import type { Barks } from '../barks.ts';
 import {
   SMUG,
+  BEAMING,
   LAUGHING,
   STRICT,
   HURT,
@@ -41,6 +42,7 @@ export const rightWord: Barks = {
       ),
       pose: STRICT,
     },
+    { say: t("Fine! But I'm not CARRYING it home.", '¡Bueno! Pero a la casa yo no la CARGO.'), pose: HURT },
   ],
   giggly: [
     {
@@ -78,6 +80,20 @@ export const wrongWord: Barks = {
       say: t('Close.~ In another LANGUAGE.', 'Casi.~ En otro IDIOMA.'),
       pose: SMUG,
     },
+    {
+      say: t(
+        "That wasn't a word. That was a SNEEZE. Bless you.~",
+        'Esa no era palabra. Era un ESTORNUDO. Salud.~',
+      ),
+      pose: BEAMING,
+    },
+    {
+      say: t(
+        "Mommy's hands are FULL, sweetie. You keep it.",
+        'Mami tiene las manos LLENAS, mi cielo. Quédatela.',
+      ),
+      pose: SMUG,
+    },
   ],
   giggly: [
     {
@@ -109,6 +125,10 @@ export const noWord: Barks = {
         'Ya gastaste tu palabra, lamparita. No RETOÑAN.',
       ),
       pose: STRICT,
+    },
+    {
+      say: t('Use your words, sweetie. ...Oh. You DID.', 'Usa tus palabras, mi cielo. ...Ah. Ya las USASTE.'),
+      pose: SMUG,
     },
   ],
   giggly: [

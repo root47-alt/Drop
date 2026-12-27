@@ -1,10 +1,10 @@
 import { CANDLE, numberCandle } from '../art/candle.ts';
-import { INK, shape, stroke, type P2 } from '../art/brush.ts';
+import { INK, curve, path, shape, stroke, type P2 } from '../art/brush.ts';
 import type { CardArt } from '../art/cards.ts';
 import { texture } from '../art/load.ts';
 import { mug } from '../art/mug.ts';
 import { gifts } from '../content/index.ts';
-import { clamp, damp, lerp } from '../engine/ease.ts';
+import { clamp, damp, lerp, smooth } from '../engine/ease.ts';
 import { apply, mul, place, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
 import { tr } from '../engine/i18n.ts';
 import { canvas } from './slate.ts';
@@ -13,7 +13,7 @@ import { canvas } from './slate.ts';
  * Things that lie about: hers in your room, presents on her side of the table, and whatever the story puts down. A scene only says that a thing is there (world.things) or not. It comes and goes by itself, a little softer than a cut.
  */
 export type Thing = 'umbrella' | 'toaster' | 'spoons' | 'leaves' | 'slippers' | /** Presents from Watt's shop: on her side of the table, and around the neck of your lamp. */ 'mug' | 'bean' | 'scarf'
-  /** What a story puts on the table. */ | 'leaf' | 'leaf2' | 'tin' | /** Yours, and they stick out of her tin. */ 'stolen-spoon' | 'stolen-bill' | 'plate' | 'crumbs' | 'tube' | 'bike' | /** Second week: more of the bicycle. It leans on the other side of the table, or stands next to her when she is outside. */ 'wheel' | /** Your toaster with its lever down, and with two slices standing in it. */ 'toasting' | 'toasted'
+  /** What a story puts on the table. */ | 'leaf' | 'leaf2' | 'tin' | /** Yours, and they stick out of her tin. */ 'stolen-spoon' | 'stolen-bill' | 'plate' | 'crumbs' | 'tube' | 'bike' | /** Second week: more of the bicycle. It leans on the other side of the table, or stands next to her when she is outside. */ 'wheel' | /** Your toaster with its lever down, and with two slices standing in it. */ 'toasting' | 'toasted' | /** Your phone, with somebody in it. */ 'phone' | /** One of your socks. It hangs on the lamp. */ 'sock'
   /** The birthday candle: it stands there without a flame too. The stub of last week, on the window sill. */ | 'candle' | 'stub';
 /** The foot of each picture, how wide it is and how it is turned. */
 interface Place { x: number; y: number; s: number; r?: number; px?: number; py?: number; on?: 'table' | 'lamp'; /** It lies flat: how much of its height is left. */ flat?: number; /** Its picture, when it has another name. */ pic?: string; /** It stands in another thing and throws no shadow of its own. */ inside?: true; draw?: (score: readonly [you: number, her: number]) => HTMLCanvasElement; /** It stands in the middle of the table, between her and you. When there are cards it stands here instead. */ side?: { x: number; y: number; s: number } }
@@ -21,22 +21,22 @@ interface Place { x: number; y: number; s: number; r?: number; px?: number; py?:
 const IN_TIN = { w: 348, h: 383, top: 130, side: 60 } as const, WIDER = (IN_TIN.w + 2 * IN_TIN.side) / IN_TIN.w;
 const GRILL = { x: 1000, y: 1022, s: 336, px: 0.44, on: 'table', pic: 'props/toaster0', side: { x: 1668, y: 1012, s: 232 } } as const;
 export const THINGS: Record<Exclude<Thing, 'candle'>, Place> = {
-  toaster: { x: 1512, y: 652, s: 128 }, leaves: { x: 1650, y: 655, s: 98 }, spoons: { x: 404, y: 644, s: 92, r: -0.12 }, umbrella: { x: 1604, y: 792, s: 290, r: -1.92, px: 0.45, py: 0.3 }, slippers: { x: 1790, y: 842, s: 150 }, stub: { x: 1130, y: 692, s: 52, pic: ' ' }, wheel: { x: 1636, y: 866, s: 420, r: 0.05, draw: wheel },
+  toaster: { x: 1512, y: 652, s: 128 }, leaves: { x: 1650, y: 655, s: 98 }, spoons: { x: 404, y: 644, s: 92, r: -0.12 }, umbrella: { x: 1604, y: 792, s: 290, r: -1.92, px: 0.45, py: 0.3 }, slippers: { x: 1790, y: 842, s: 150 }, stub: { x: 1112, y: 696, s: 84, pic: ' ' }, wheel: { x: 1636, y: 866, s: 420, r: 0.05, draw: wheel },
   mug: { x: 420, y: 850, s: 124, on: 'table' }, bean: { x: 590, y: 850, s: 58, on: 'table' }, scarf: { x: 110, y: -34, s: 176, py: 0, on: 'lamp' },
   leaf: { x: 640, y: 872, s: 104, r: 1.2, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, leaf2: { x: 790, y: 902, s: 96, r: -1.35, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, tin: { x: 1500, y: 896, s: 250, on: 'table', pic: 'cut/tin' }, 'stolen-spoon': { x: 1500, y: 896.1, s: 250 * WIDER, on: 'table', inside: true, draw: spoon }, 'stolen-bill': { x: 1500, y: 896.2, s: 250 * WIDER, on: 'table', inside: true, draw: letter }, plate: { x: 960, y: 985, s: 330, on: 'table', pic: 'cut/toast', side: { x: 1650, y: 1000, s: 256 } }, toasting: GRILL, toasted: GRILL,
-  crumbs: { x: 1480, y: 930, s: 190, py: 0.5, flat: 0.55, on: 'table', draw: crumbs }, tube: { x: 1500, y: 905, s: 330, r: -0.04, on: 'table', draw: tube }, bike: { x: 1450, y: 880, s: 132, r: 0.1, on: 'table', pic: 'cut/bike' },
+  crumbs: { x: 1480, y: 930, s: 190, py: 0.5, flat: 0.55, on: 'table', draw: crumbs }, tube: { x: 1500, y: 905, s: 330, r: -0.04, on: 'table', draw: tube }, bike: { x: 1450, y: 880, s: 132, r: 0.1, on: 'table', pic: 'cut/bike' }, phone: { x: 196, y: 988, s: 312, py: 0.5, on: 'table', draw: phone }, sock: { x: 138, y: -18, s: 206, r: 0.1, py: 0, on: 'lamp', draw: sock },
 };
 /** What Watt sold you, what she left here on the nights before: night.ts puts these out itself. All others belong to the story of tonight and are remembered in the saved run. */
 const HOUSE = new Set<Thing>(['umbrella', 'toaster', 'spoons', 'leaves', 'slippers', 'mug', 'bean', 'scarf']);
-/** Where the candle stands, and where she puts it back on night 5. */
-const SPOT: Record<'you' | 'her', P2> = { you: [490, 842], her: [592, 808] };
+/** Where the candle stands, where she puts it back on night 5, and where you hold it up for whoever is out there. */
+const SPOT: Record<'you' | 'her' | 'glass', P2> = { you: [490, 842], her: [592, 808], glass: [796, 612] };
 const mix = (a: RGB, b: RGB, t: number): RGB => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
 export class Things {
   /** There are cards on the table. */ cards = false; private aside = 0; /** Seconds since the toast has popped up. */ private pop = 9;
   readonly set = new Set<Thing>(); private now = new Map<Thing, number>(); private tex = new Map<string, Tex | null>(); private mugWord = '';
   /** Her small light is on. It does not need the lamp, so in the dark it is all there is. */ beanOn = 1; private beanNow = 0;
-  /** The kind that is a number. */ no: 8 | 9 = 9; /** How far the candle has burned down, 0 to 1. */ burn = 0; private burnNow = 0; /** She has put it back a little closer to herself. */ nearHer = false; private wax: { tex: Tex; wick: P2; k: number; n: number } | null = null; private sill: Tex | null = null; private smoke = 0; private lit = 0; private t = 0;
+  /** The kind that is a number. */ no: 8 | 9 = 9; /** How far the candle has burned down, 0 to 1. */ burn = 0; private burnNow = 0; /** She has put it back a little closer to herself. */ nearHer = false; /** You hold it up to the window. */ held = false; private heldNow = 0; private wax: { tex: Tex; wick: P2; k: number; n: number } | null = null; private sill: Tex | null = null; private smoke = 0; private lit = 0; private t = 0;
   /** Hands you have won and hands you have lost this week: she writes it on the tube. */ private won: readonly [number, number] = [0, 0]; set score(s: readonly [number, number]) { this.won = s; const t = this.tex.get('props/tube'); if (t) this.g.free(t); this.tex.delete('props/tube'); }
   constructor(private g: Gfx, private art: CardArt) {}
 
@@ -48,14 +48,18 @@ export class Things {
   get inMiddle(): boolean { return !this.cards && [...this.set].some((x) => x !== 'candle' && !!THINGS[x].side); }
   /** 0 to 1: how hot it is under her chin. */ get heat(): number { return (this.now.get('toasting') ?? 0) * lerp(1, 0.34, this.aside); } /** Where the toaster stands. */ get grill(): P2 { return [lerp(GRILL.x, GRILL.side.x, this.aside), lerp(GRILL.y, GRILL.side.y, this.aside) - 240]; }
   /** The bicycle light on her, while it is on for a moment. When you play cards it leaves her alone: it blinks all night. */ get red(): number { return this.there('bike') * lerp(0.7, 0.2, this.aside) * Math.max(0, Math.sin(this.t * 5.2)) ** 0.35; }
+  /** It buzzes, and moves a little by itself. */
+  buzz(): void { this.rings = 0; } private rings = 9; private get glass(): Tex { return (this.screen ??= this.g.tex(phoneGlass(), true)); } private screen: Tex | null = null;
   /** Up they come. */
   toast(): void { if (this.set.delete('toasting')) { this.set.add('toasted'); this.now.set('toasted', this.now.get('toasting') ?? 1); this.pop = 0; } }
   /** Without any coming and going. */
-  snap(): void { this.now.clear(); for (const x of this.set) this.now.set(x, 1); this.burnNow = this.burn; this.aside = this.cards ? 1 : 0; this.pop = 9; this.beanNow = this.beanOn; this.smoke = 0; }
+  snap(): void { this.now.clear(); for (const x of this.set) if (this.ready(x)) this.now.set(x, 1); this.burnNow = this.burn; this.aside = this.cards ? 1 : 0; this.pop = 9; this.beanNow = this.beanOn; this.smoke = 0; this.heldNow = this.held ? 1 : 0; }
   update(dt: number, candle: number): void {
-    this.t += dt; this.pop += dt; this.aside = damp(this.aside, this.cards ? 1 : 0, 0.16, dt); for (const x of this.set) this.now.set(x, damp(this.now.get(x) ?? 0, 1, 0.09, dt)); for (const [x, a] of this.now) if (!this.set.has(x)) { const b = damp(a, 0, x === 'toasting' ? 0.5 : 0.12, dt); if (b < 0.01) this.now.delete(x); else this.now.set(x, b); }
-    this.beanNow = damp(this.beanNow, this.beanOn, 0.05, dt); if (candle > 0.5) { this.set.add('candle'); this.burn = Math.min(1, Math.max(this.burn, Math.min(0.72, this.burn + dt / 190))); } else if (this.lit > 0.5) this.smoke = 2.6; this.lit = candle; this.smoke = Math.max(0, this.smoke - dt); this.burnNow = Math.min(this.burn, this.burnNow + dt * 0.62);
+    this.t += dt; this.pop += dt; this.rings += dt; this.aside = damp(this.aside, this.cards ? 1 : 0, 0.16, dt); for (const x of this.set) if (this.ready(x)) this.now.set(x, damp(this.now.get(x) ?? 0, 1, 0.09, dt)); for (const [x, a] of this.now) if (!this.set.has(x)) { const b = damp(a, 0, x === 'toasting' ? 0.5 : 0.12, dt); if (b < 0.01) this.now.delete(x); else this.now.set(x, b); }
+    this.beanNow = damp(this.beanNow, this.beanOn, 0.05, dt); if (candle > 0.5) { this.set.add('candle'); this.burn = Math.min(1, Math.max(this.burn, Math.min(0.72, this.burn + dt / 190))); } else if (this.lit > 0.5) this.smoke = 2.6; this.lit = candle; this.heldNow = damp(this.heldNow, this.held ? 1 : 0, 0.22, dt); this.smoke = Math.max(0, this.smoke - dt); this.burnNow = Math.min(this.burn, this.burnNow + dt * 0.62);
   }
+  /** Its picture has arrived. Before that it is not there, and it gives no light either. */
+  private ready(x: Thing): boolean { return x === 'candle' || x === 'stub' || !!this.pic(x); }
   /** 0 to 1: how much of a thing is there already. */
   private there(x: Thing): number { return this.now.get(x) ?? 0; }
 
@@ -73,17 +77,19 @@ export class Things {
   }
   /** What she has with her on the other side of the window. */
   outside(v: Mat, tint: RGB): void { const a = this.there('wheel'), t = a > 0.01 ? this.pic('wheel') : null; if (t) this.g.sprite(t, mul(v, place(1096, 706, 0.1, 0.56, 0.56, t.w / 2, t.h)), { tint, alpha: a }); }
-  /** The scarf hangs on the lamp, which swings. */
-  scarf(m: Mat, swing: number, alpha: number, tint: RGB): void { const a = this.there('scarf'), t = a > 0.01 ? this.pic('scarf') : null, q = THINGS.scarf; if (t) this.g.sprite(t, mul(m, place(q.x, q.y, -swing * 0.1, q.s / t.w, q.s / t.w, t.w / 2, 0)), { alpha: alpha * a, tint }); }
+  /** The scarf hangs on the lamp, which swings, and so does the sock, which has come flying. */
+  onLamp(m: Mat, swing: number, alpha: number, tint: RGB): void { for (const x of ['scarf', 'sock'] as const) { const a = this.there(x), t = a > 0.01 ? this.pic(x) : null, q = THINGS[x], fly = x === 'sock' ? 1 - a : 0; if (t) this.g.sprite(t, mul(m, place(q.x + 210 * fly, q.y - 330 * fly, (q.r ?? 0) - swing * 0.1 + 2.6 * fly, q.s / t.w, q.s / t.w, t.w / 2, 0)), { alpha: alpha * Math.min(1, a * 2.2), tint }); } }
+  /** 0 to 1: how much of the light goes through a sock. */ get woolly(): number { return this.there('sock'); }
   /** Everything on the table, the far things first. `c` is the light there, `lit` how much of it there is. */
   table(v: Mat, c: RGB, alpha: number, lit: number): void {
     const g = this.g, A = this.art, list = [...this.now].filter(([n]) => n !== 'candle' && THINGS[n].on === 'table') as [Exclude<Thing, 'candle'>, number][]; list.sort((a, b) => THINGS[a[0]].y - THINGS[b[0]].y);
     const up = this.set.has('toasted'); for (const [name, a0] of list) {
-      const t = this.pic(name); if (!t) continue; if (name === 'toasting') void this.slices; const bare = name === 'toasting' && up; /* only its heat is left */ const { side, r = 0, px = 0.5, py = 1, flat = 1, ...to } = THINGS[name], q = side ? this.aside : 0, x = lerp(to.x, side?.x ?? 0, q), y = lerp(to.y, side?.y ?? 0, q), s = lerp(to.s, side?.s ?? 0, q), a = a0 * alpha, k = (s / t.w) * (bare ? 1 : lerp(1.12, 1, a0)), lift = bare ? 0 : -26 * (1 - a0), bean = name === 'bean' ? this.beanNow : 0, blink = name === 'bike' ? Math.max(0, Math.sin(this.t * 5.2)) ** 0.35 * a : 0;
+      const t = this.pic(name); if (!t) continue; if (name === 'toasting') void this.slices; const bare = name === 'toasting' && up; /* only its heat is left */ const { side, r = 0, px = 0.5, py = 1, flat = 1, ...to } = THINGS[name], q = side ? this.aside : 0, x = lerp(to.x, side?.x ?? 0, q), y = lerp(to.y, side?.y ?? 0, q), s = lerp(to.s, side?.s ?? 0, q), a = a0 * alpha, shiver = name === 'phone' && this.rings < 0.75 && this.rings % 0.42 < 0.3 ? Math.sin(this.rings * 95) : 0, k = (s / t.w) * (bare ? 1 : lerp(1.12, 1, a0)), lift = bare ? 0 : -26 * (1 - a0), bean = name === 'bean' ? this.beanNow : 0, blink = name === 'bike' ? Math.max(0, Math.sin(this.t * 5.2)) ** 0.35 * a : 0;
       if (name !== 'crumbs' && !bare && !THINGS[name].inside) g.sprite(A.glow, mul(v, place(x + 8, y - (flat < 1 ? -6 : 5), 0, (s * (flat < 1 ? 1.5 : 1.35)) / 256, (s * (flat < 1 ? 0.62 : 0.34)) / 256, 128, 128)), { tint: [0.02, 0.01, 0.05], alpha: 0.8 * a }); if (bean > 0.02) g.sprite(A.glow, mul(v, place(x - s * 0.1, y - s * 0.2, 0, 420 / 256, 300 / 256, 128, 128)), { tint: [1, 0.74, 0.36], alpha: 0.44 * bean * a, blend: 'add' });
       if (blink) g.sprite(A.glow, mul(v, place(x - 10, y - 10, 0, 760 / 256, 330 / 256, 128, 128)), { tint: [1, 0.1, 0.12], alpha: 0.5 * blink * (1.2 - 0.5 * lit), blend: 'add' });
-      const m = mul(mul(v, place(x, y + lift, 0, 1, flat)), place(0, 0, r, k, k, t.w * px, t.h * py)); if (!bare) g.sprite(t, m, { alpha: a, tint: bean > 0 ? mix(c, [1, 0.97, 0.9], 0.6 * bean) : blink ? mix(c, [1.25, 0.9, 0.9], 0.8 * blink) : name === 'bike' ? [c[0] * 0.72, c[1] * 0.72, c[2] * 0.8] : c });
+      const m = mul(mul(v, place(x + 3.5 * shiver, y + lift, 0, 1, flat)), place(0, 0, r + 0.008 * shiver, k, k, t.w * px, t.h * py)); if (!bare) g.sprite(t, m, { alpha: a, tint: bean > 0 ? mix(c, [1, 0.97, 0.9], 0.6 * bean) : blink ? mix(c, [1.25, 0.9, 0.9], 0.8 * blink) : name === 'bike' ? [c[0] * 0.72, c[1] * 0.72, c[2] * 0.8] : c });
       if (name === 'toasting') { const f = a0 * (0.88 + 0.12 * Math.sin(this.t * 7.3)); for (const [ex, ey, w, h, o] of [[236, 194, 1.05, 0.24, 1], [342, 181, 1, 0.22, 0.9], [236, 194, 0.7, 0.1, 0.9], [342, 181, 0.66, 0.1, 0.8], [290, 60, 2.1, 1.7, 0.42]]) g.sprite(A.glow, mul(m, place(ex, ey, h < 1 ? 0.24 : 0, w, h, 128, 128)), { tint: h === 0.1 ? [1, 0.86, 0.5] : [1, 0.4, 0.07], alpha: o * f * alpha, blend: 'add' }); }
+      if (name === 'phone') { const q = a * (this.rings < 0.1 ? 0.4 : 1); g.sprite(this.glass, m, { alpha: q }); g.sprite(this.glass, m, { alpha: 0.22 * q, blend: 'add' }); g.sprite(A.glow, mul(v, place(x + 10, y - 10, 0, 1150 / 256, 640 / 256, 128, 128)), { tint: [0.34, 0.55, 1], alpha: q * (0.62 - 0.2 * lit), blend: 'add' }); }
       if (name === 'toasted') this.bread(m, a, c);
       if (bean > 0.02) { const [ex, ey] = apply(v, x - s * 0.12, y - s * 0.21); for (const [z, q] of [[150, 0.7], [54, 1]]) g.sprite(A.glow, place(ex, ey, 0, z / 256, z / 256, 128, 128), { tint: [1, 0.86, 0.55], alpha: q * bean * a, blend: 'add' }); }
       if (blink) { const [ex, ey] = apply(v, x - s * 0.12, y - s * 0.52); for (const [z, q] of [[330, 0.6], [120, 0.7]]) g.sprite(A.glow, place(ex, ey, 0, z / 256, z / 256, 128, 128), { tint: [1, 0.16, 0.14], alpha: q * blink, blend: 'add' }); }
@@ -97,9 +103,9 @@ export class Things {
   }
   private loaf: Tex | null | undefined; private get slices(): Tex | null { if (this.loaf === undefined) { this.loaf = null; void texture(this.g, 'props/slices.webp').then((x) => { this.loaf = x; }).catch(() => {}); } return this.loaf; }
   /** Where the candle stands on the table, before the camera. */
-  get candleAt(): P2 { return this.nearHer ? SPOT.her : SPOT.you; }
+  get candleAt(): P2 { const [x, y] = this.nearHer ? SPOT.her : SPOT.you, u = smooth(0, 1, this.heldNow); return [lerp(x, SPOT.glass[0], u), lerp(y, SPOT.glass[1], u) + (u > 0.9 ? 3 * Math.sin(this.t * 1.7) : 0)]; }
   private candle(v: Mat, c: RGB, alpha: number): void {
-    const g = this.g, A = this.art, q = this.lit, a = Math.max(this.there('candle'), q) * alpha; if (a < 0.02) return; const f = 1 + 0.06 * Math.sin(this.t * 11) + 0.05 * Math.sin(this.t * 17), [x, z] = apply(v, ...this.candleAt), K = 0.62;
+    const g = this.g, A = this.art, q = this.lit, a = Math.max(this.there('candle'), q) * alpha; if (a < 0.02) return; const f = 1 + 0.06 * Math.sin(this.t * 11) + 0.05 * Math.sin(this.t * 17), [x, z] = apply(v, ...this.candleAt), K = lerp(0.62, 0.8, this.heldNow);
     const step = Math.round(this.burnNow * 40) / 40; if (!this.wax || this.wax.k !== step || this.wax.n !== this.no) { const w = numberCandle(this.no, step); if (this.wax) g.free(this.wax.tex); this.wax = { tex: g.tex(w.canvas), wick: w.wick, k: step, n: this.no }; } const fx = x + (this.wax.wick[0] - CANDLE.x) * K + 1, fy = z + 40 + (this.wax.wick[1] - CANDLE.y) * K - 16;
     if (q > 0.02) { g.sprite(A.glow, place(x, z - 96, 0, (760 * f) / 256, (760 * f) / 256, 128, 128), { tint: [1, 0.55, 0.2], alpha: 0.42 * q, blend: 'add' }); g.sprite(A.glow, place(fx, fy, 0, 1.1 * f, 1.1 * f, 128, 128), { tint: [1, 0.5, 0.16], alpha: 0.5 * q, blend: 'add' }); }
     g.sprite(this.wax.tex, place(x, z + 40, 0.03, K, K, CANDLE.x, CANDLE.y), { alpha: a, tint: mix(c, [1, 0.93, 0.86], q) });
@@ -107,6 +113,27 @@ export class Things {
     // When it goes out, a thread of smoke stays for a moment.
     if (this.smoke > 0 && q < 0.6) for (let i = 0; i < 14; i++) { const u = i / 14, h = 150 * u * clamp((2.6 - this.smoke) * 1.4), w = clamp(this.smoke / 1.6) * (1 - u) * 0.34; g.sprite(A.dot, place(fx + Math.sin(u * 5 + this.t * 2.4) * 16 * u, fy + 10 - h, 0, 0.16 + 0.3 * u, 0.3, 32, 32), { tint: [0.8, 0.78, 0.92], alpha: w * alpha }); }
   }
+}
+/** Your phone of the evenings, on its back: the chunky case with a crack in the corner. Its screen is a picture of its own, because it does not need the lamp. */
+const SLAB: readonly P2[] = [[30, 184], [238, 270], [432, 94], [266, 30]], onSlab = (u: number, v: number): P2 => { const [a, b, c, d] = SLAB, p = (i: 0 | 1): number => lerp(lerp(a[i], b[i], u), lerp(d[i], c[i], u), v); return [p(0), p(1)]; }, slab = (m: number, r: number): P2[] => ([[m, m], [1 - m, m], [1 - m, 1 - m], [m, 1 - m]] as const).flatMap(([u, v]) => { const x = u < 0.5 ? r : -r, y = (v < 0.5 ? r : -r) * 0.7; const q: P2[] = [onSlab(u, v + y), onSlab(u + x * 0.26, v + y * 0.26), onSlab(u + x, v)]; return (u < 0.5) === (v < 0.5) ? q : q.reverse(); });
+function phone(): HTMLCanvasElement {
+  const [e, c] = canvas(460, 320), out = slab(0, 0.14), low = out.map(([x, y]) => [x + 3, y + 26] as P2); shape(c, low.map(([x, y]) => [x, y + 5] as P2), INK); for (let i = 26; i > 0; i -= 2) shape(c, out.map(([x, y]) => [x + i / 9, y + i] as P2), i > 13 ? '#2c1850' : '#452b80'); stroke(c, [[60, 214, 2], [140, 250, 6], [226, 286, 3]], '#8f6fe0', 0.6, 2); stroke(c, [[262, 268, 2], [340, 196, 5], [420, 118, 2]], '#5b3aa0', 0.6, 3);
+  shape(c, out, INK); shape(c, slab(0.022, 0.12), '#6b49b4'); shape(c, slab(0.06, 0.1), INK); shape(c, slab(0.085, 0.08), '#191231'); return e;
+}
+function phoneGlass(): HTMLCanvasElement {
+  const [e, c] = canvas(460, 320), box = (u0: number, v0: number, u1: number, v1: number, col: string): void => shape(c, [onSlab(u0, v0), onSlab(u1, v0), onSlab(u1, v1), onSlab(u0, v1)], col, false), line = (u0: number, u1: number, v: number, w: number): void => { const [a, b] = [onSlab(u0, v), onSlab(u1, v)]; stroke(c, [[a[0], a[1], w * 0.6], [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, w], [b[0], b[1], w * 0.6]], '#2a1f48', 0.8, v * 90); };
+  c.save(); c.beginPath(); slab(0.085, 0.08).forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); c.clip(); box(0, 0, 1, 1, '#c9dcff'); box(0, 0.8, 1, 1, '#8f7be0'); { const [x, y] = onSlab(0.24, 0.87); c.fillStyle = INK; c.beginPath(); c.ellipse(x, y, 17, 11, -0.2, 0, 7); c.fill(); c.fillStyle = '#ffb35c'; c.beginPath(); c.ellipse(x, y, 13, 8, -0.2, 0, 7); c.fill(); } line(0.38, 0.66, 0.87, 7);
+  box(0.13, 0.5, 0.86, 0.74, '#2a1f48'); box(0.145, 0.512, 0.845, 0.728, '#ffffff'); line(0.2, 0.78, 0.665, 7); line(0.2, 0.62, 0.58, 7); box(0.13, 0.3, 0.6, 0.44, '#2a1f48'); box(0.145, 0.312, 0.585, 0.428, '#ffffff'); line(0.2, 0.52, 0.37, 7); box(0.12, 0.11, 0.88, 0.2, '#eef4ff'); c.restore();
+  // It fell once, and the corner never recovered.
+  for (const r of [[[0.9, 0.9], [0.8, 0.84], [0.74, 0.74]], [[0.9, 0.9], [0.86, 0.78], [0.88, 0.62]], [[0.9, 0.9], [0.72, 0.9], [0.6, 0.94]]]) { const p = r.map(([u, v]) => onSlab(u, v)); stroke(c, [[p[0][0], p[0][1], 3], [p[1][0], p[1][1], 2], [p[2][0], p[2][1], 0.8]], INK, 0.8, p[2][0]); } return e;
+}
+/** A long one with stripes. It has lost its other half. */
+function sock(): HTMLCanvasElement {
+  const [e, c] = canvas(280, 330), W: P2[] = [[62, 26], [148, 18], [156, 60], [152, 120], [162, 172], [206, 196], [250, 222], [258, 262], [226, 292], [168, 294], [104, 288], [66, 262], [54, 206], [60, 120]], C = '#25a08c';
+  const edge = curve(W, 8, true).map(([x, y], i) => [x, y, 8 + 2.6 * Math.sin(i * 0.31)] as const); shape(c, W, C); c.save(); path(c, W); c.clip();
+  for (const y of [78, 116, 154]) stroke(c, [[40, y + 6, 15], [104, y + 9, 18], [176, y - 2, 15]], '#f2ead2', 0.8, y); shape(c, [[40, 210], [84, 214], [112, 252], [110, 300], [40, 306]], '#ef8a4c'); shape(c, [[214, 180], [208, 230], [218, 306], [290, 306], [290, 180]], '#ef8a4c');
+  stroke(c, [[70, 60, 4], [66, 150, 13], [66, 220, 9]], 'rgba(8,46,60,.4)', 1.2, 5); stroke(c, [[96, 286, 6], [160, 288, 12], [226, 284, 6]], 'rgba(8,46,60,.45)', 1.2, 6); stroke(c, [[136, 46, 3], [138, 100, 6], [142, 150, 2]], '#6fd6c2', 1, 7); c.restore();
+  stroke(c, edge, INK, 0.6, 3); for (let i = 0; i < 8; i++) stroke(c, [[70 + i * 11, 24 - i * 0.8, 3], [71 + i * 11, 46 - i * 0.6, 4.4]], INK, 0.5, i); stroke(c, [[150, 176, 3], [168, 186, 6], [186, 190, 2]], INK, 0.6, 9); stroke(c, [[116, 244, 2], [122, 262, 5], [118, 280, 2]], INK, 0.6, 10); return e;
 }
 /** What is left of a piece of toast. */
 function crumbs(): HTMLCanvasElement {

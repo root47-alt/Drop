@@ -104,6 +104,7 @@ class StartPage {
     world.lumi.pose(REST);
     gfx.post.fade = 0;
     this.g.playMusic('title', 0.8);
+    this.sounds.prepareFirstNight();
   }
 
   private get chosenRow(): StringRow {
@@ -158,7 +159,7 @@ class StartPage {
     if (tariff < 1 || tariff > HARDEST_TARIFF || !this.chosenRow.isOpen) return this.sounds.isLocked();
     if (tariff > this.hardest) {
       this.dial.refuse(this.tariff, tariff);
-      this.slip.showLockedTariff(tariff);
+      this.slip.showLockedTariff(this.start, tariff);
       return this.sounds.isLocked();
     }
     this.tariff = tariff;

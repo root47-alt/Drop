@@ -12,7 +12,10 @@ export function amount(n: number): string {
   const unit = UNITS.find(({ from }) => n >= from);
   if (!unit) return whole(n);
   const digits = n / unit.from < 100 ? 2 : 0;
-  return `${(n / unit.from).toLocaleString(getLang(), { maximumFractionDigits: digits })} ${unit.sign}`;
+  return `${(n / unit.from).toLocaleString(locale(), { maximumFractionDigits: digits })} ${unit.sign}`;
 }
 
-const whole = (n: number): string => Math.round(n).toLocaleString(getLang(), { maximumFractionDigits: 0 });
+const whole = (n: number): string => Math.round(n).toLocaleString(locale(), { maximumFractionDigits: 0 });
+
+/** In Latin America numbers look like in English: 1,234.5. */
+const locale = (): string => (getLang() === 'es' ? 'es-MX' : getLang());

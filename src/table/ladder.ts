@@ -21,11 +21,17 @@ export interface LampNote {
   strength: number;
 }
 
+/**
+ * Most chains have three or four lamps, and nine are a feast (tools/run/robots.ts). So the crescendo must be felt early:
+ * the fourth lamp has half of its strength, the ninth nearly all of it.
+ */
+const LEFT_TO_GROW = 0.78;
+
 /** How the `nth` lamp of a chain sounds (from 0 on), if the chain begins `from` steps above the lowest note. */
 export function lampNote({ scale }: Piece, nth: number, from = 0): LampNote {
   const height = foldedInto(midiOf(scale, nth + from));
   const take = Math.min(TAKES - 1, Math.round((height - LOWEST) / APART));
-  return { take, rate: 2 ** ((height - LOWEST - take * APART) / OCTAVE), strength: 1 - 0.86 ** nth };
+  return { take, rate: 2 ** ((height - LOWEST - take * APART) / OCTAVE), strength: 1 - LEFT_TO_GROW ** nth };
 }
 
 function midiOf(scale: Piece['scale'], step: number): number {

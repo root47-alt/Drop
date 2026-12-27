@@ -55,7 +55,13 @@ export class Signs {
     g.world.full = isTonight('fullMoon') ? 1 : 0;
     g.world.dawn = isTonight('hurry') ? DAWN : 0;
     strand.touched = isTonight('stickyFinger') ? 0 : null;
-    this.table.power(isDarkCard(run) ? LOOSE_CONTACT : 1);
+    this.contact(!isDarkCard(run));
+  }
+
+  /** The light goes out before every third pair. The switch gives the loose contact a good shake, and it is back. */
+  contact(holds: boolean): void {
+    this.table.power(holds ? 1 : LOOSE_CONTACT);
+    this.table.sounds.contact(holds);
   }
 
   /** Tricks you have used, for as long as they work. */

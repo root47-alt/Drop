@@ -3,13 +3,17 @@
  * Nothing ever waits for her: a line stands beside her head while the game goes on.
  */
 import type { Bark, Pose } from '../content/types.ts';
+import { nightText } from '../content/nights.ts';
+import type { T } from '../engine/i18n.ts';
 import { TILDE } from '../engine/words.ts';
-import type { Claim, Event, Part } from '../rules/model.ts';
+import type { Event, Run } from '../rules/model.ts';
 import type { CardTable } from './cardtable.ts';
 import type { Step } from './steps.ts';
-import { Bubble, type Side } from './voice/bubble.ts';
+import { Bubble } from './voice/bubble.ts';
 import { Choosing, type Planned } from './voice/choosing.ts';
 import { Hands } from './voice/hands.ts';
+import { ON_THE_TABLE, roomFor, type Pointing } from './voice/room.ts';
+import { talkInHerSleep } from './voice/sleeptalk.ts';
 import './voice.css';
 
 /** Seconds after a line in which only something big makes her speak again. */
@@ -17,6 +21,9 @@ const BREATH = 4;
 /** So long she can keep quiet while you think, and so often she tells you in one night. */
 const PATIENCE = 14;
 const NUDGES = 2;
+
+/** The first time she talks in her sleep, a paper explains it. That takes so many seconds more. */
+const TO_READ_THE_LESSON = 2.5;
 
 /** When these begin, numbers are going to count up, and she falls silent. */
 const COUNTING: ReadonlySet<Event['type']> = new Set(['pair', 'switch', 'jackpot', 'to her head']);
@@ -57,14 +64,22 @@ export class Voice {
 
   /** All steps of a choice are known before the first one is shown, so she can pick the best of them. */
   prepare(steps: readonly Step[]): void {
-    const { g } = this.table;
+    const { g, lessons } = this.table;
     this.steps = steps;
-    this.planned = this.choosing.next(steps, this.again, g.dir.now - this.lastSpoke < BREATH);
-    if (this.isAbout('night')) {
-      this.again = false;
-      this.nudges = NUDGES;
-    }
+    const isOutOfBreath = g.dir.now - this.lastSpoke < BREATH;
+    // Whoever is about to learn something does not need small talk.
+    this.planned = this.choosing.next(steps, this.again, isOutOfBreath || !!lessons.next);
     if (this.isAbout('still sober')) this.again = true;
+  }
+
+  /** A night begins. How her day was, and whether it is the same night once more, because she has stayed sober. */
+  startNight(run: Run): { again: boolean; story: T } {
+    const { again } = this;
+    this.again = false;
+    this.nudges = NUDGES;
+    const { training, arrival } = nightText({ ...run, again });
+    // Watt's paper has told about her training already, but not before the very first night.
+    return { again, story: run.night ? arrival : training };
   }
 
   private isAbout(type: Event['type']): boolean {
@@ -78,13 +93,31 @@ export class Voice {
     if (event && COUNTING.has(event.type)) this.hush();
     if (event) this.hands.before(event);
     const isHerTurn = this.planned?.at === index;
-    if (isHerTurn) this.speak(this.planned!.bark);
+    // First she takes her lamp. Then she is asked to speak (moments/sober.ts).
+    if (isHerTurn && event?.type !== 'still sober') this.speak(this.planned!.bark);
     if (event?.type === 'she flops') {
       // Famous last words. She does not get any further.
       if (isHerTurn) await this.bubble.untilSaid();
       this.hush();
     }
-    if (!event && !this.table.isPlaying) await this.bubble.untilRead();
+    if (!event && !this.table.isPlaying) await this.saysGoodNight();
+  }
+
+  /** The show of a step has come to the place where she has something to say, and waits for her. */
+  async sayIt(): Promise<void> {
+    if (this.planned) this.speak(this.planned.bark);
+    await this.bubble.untilRead();
+  }
+
+  /** Nobody is playing any more, so for once there is time. After the last night the result page lets her talk. */
+  private async saysGoodNight(): Promise<void> {
+    await this.bubble.untilRead();
+    if (!this.isAbout('she flops') || this.isAbout('won')) return;
+    this.table.g.dir.hold();
+    const { lessons } = this.table;
+    const isNew = lessons.explain('sleep');
+    await talkInHerSleep(this.table, isNew ? TO_READ_THE_LESSON : 0);
+    lessons.close();
   }
 
   private speak({ say, write, pose }: Bark): void {
@@ -92,41 +125,37 @@ export class Voice {
     const text = say ?? write;
     if (!text) return;
     const line = g.tr(text);
-    this.bubble.show(
-      { text: line, tongue: say ? 'say' : 'write', side: this.freeSide(!!say), dizzy: mood.level },
-      () => mood.relax(this.pointing()),
+    const tongue = say ? 'say' : 'write';
+    const hands = g.world.lumi.hands === 'cards' ? undefined : pose?.hands;
+    const room = roomFor(tongue, { ...this.pointing(), hands });
+    this.bubble.show({ text: line, tongue, room, dizzy: mood.level }, () =>
+      mood.relax(g.spot === 'table' ? this.pointing().cards.map(({ part }) => part) : []),
     );
     this.lastSpoke = g.dir.now;
     mood.wear(pose ?? {});
-    if (say) g.snd.hum(TILDE.test(line) ? 'coo' : (HUM[pose?.eyes ?? 'half'] ?? 'talk'), { vol: 0.8 });
+    if (say) g.snd.hum(TILDE.test(line) ? 'coo' : (HUM[pose?.eyes ?? 'half'] ?? 'talk'), { vol: 0.6 });
     else g.snd.sfx('page', { vol: 0.35, rate: 1.2 });
   }
 
-  /** She speaks on the right and writes on the left, unless her wing or an antenna is pointing there. */
-  private freeSide(isSpoken: boolean): Side {
-    const middle = (this.table.fan.size - 1) / 2;
-    const beside = this.claims().filter(({ part }) => part === 'wings' || part === 'antennae');
-    const right = beside.filter(({ card }) => card > middle).length;
-    const left = beside.length - right;
-    if (right !== left) return right > left ? 'left' : 'right';
-    return isSpoken ? 'right' : 'left';
-  }
-
   /** What her parts are pointing at, or will point at in a moment. */
-  private claims(): readonly Omit<Claim, 'lie'>[] {
-    const { g, run } = this.table;
-    if (g.spot === 'table') return run.table.claims;
-    const next = this.steps.slice(this.index).find(({ event }) => event.type === 'points')?.event;
-    return next?.type === 'points' ? next.claims : [];
-  }
-
-  private pointing(): Part[] {
-    return this.table.g.spot === 'table' ? this.claims().map(({ part }) => part) : [];
+  private pointing(): Pointing {
+    const { g, fan, run } = this.table;
+    if (g.spot === 'table') {
+      const { claims, wordClaims } = run.table;
+      const words = run.phase === 'word' ? wordClaims.map(({ word }) => word) : [];
+      return { cards: claims, fan: fan.size, words };
+    }
+    const pointing: Pointing = { cards: [], fan: fan.size, words: [] };
+    for (const { event } of this.steps.slice(this.index)) {
+      if (event.type === 'points') return { ...pointing, cards: event.claims };
+      if (event.type === 'words') return { ...pointing, words: event.claims.map(({ word }) => word) };
+    }
+    return pointing;
   }
 
   private watchYouThink(dt: number): void {
-    const { g, run } = this.table;
-    if (g.spot !== 'table') {
+    const { g, run, lessons } = this.table;
+    if (g.spot !== 'table' || lessons.isOpen) {
       this.thinking = 0;
       return;
     }
@@ -138,7 +167,21 @@ export class Voice {
     if (bark) this.speak(bark);
   }
 
+  /** What she mumbles in her sleep lies on the table in front of her, in her own hand. */
+  async mumble(text: T): Promise<void> {
+    this.bubble.show(
+      { text: this.table.g.tr(text), tongue: 'write', room: ON_THE_TABLE, dizzy: 0 },
+      () => {},
+    );
+    await this.bubble.untilSaid();
+  }
+
   hush(): void {
     this.bubble.fold();
+  }
+
+  /** She has finished, and her words are gone. */
+  untilQuiet(): Promise<void> {
+    return this.table.g.dir.until(() => !this.bubble.isUp);
   }
 }

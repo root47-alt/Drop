@@ -1,0 +1,110 @@
+/* One short white paper at a time teaches the game (src/table/lessons.ts). */
+.tb-lesson {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+/* Whoever looks at a lamp wants to read about the lamp. */
+.tb:has(.tb-tip) .tb-lesson {
+  visibility: hidden;
+}
+.tb-lesson .paper {
+  position: absolute;
+  width: 396px;
+  padding: 50px 22px 42px 34px;
+  color: var(--ink);
+  background: 0 0 / 100% 100% no-repeat;
+  font: 400 42px/1.1 var(--body);
+  text-wrap: pretty;
+  white-space: pre-line;
+  rotate: -1.4deg;
+}
+.tb-lesson .paper.right {
+  width: 430px;
+  rotate: 1.2deg;
+}
+.tb-lesson .strip {
+  position: absolute;
+  left: 138px;
+  top: -30px;
+  height: 44px;
+  line-height: 0;
+  rotate: -4deg;
+}
+.tb-lesson .mark {
+  white-space: nowrap;
+}
+.tb-lesson p .tm-pic svg {
+  width: 0.92em;
+  height: 0.92em;
+  margin: 0 -0.12em -0.14em 0.02em;
+}
+
+/* ---- as on the meter ---- */
+.tb-lesson p b {
+  font: 400 48px/0.9 var(--num);
+  -webkit-text-stroke: 9px var(--ink);
+  paint-order: stroke fill;
+}
+.tb-lesson p .volts {
+  color: var(--warm);
+}
+.tb-lesson p .amps {
+  color: #ff5fa2;
+}
+
+/* ---- the arrow nudges what it means ---- */
+.tb-lesson .pointer {
+  position: absolute;
+  inset: 0;
+  animation: tb-nudge 0.55s infinite alternate ease-in-out;
+}
+@keyframes tb-nudge {
+  to {
+    transform: translate(var(--dx), var(--dy));
+  }
+}
+
+/* ---- three cards with their tags ---- */
+.tb-lesson .legend {
+  display: flex;
+  justify-content: space-between;
+  margin: 28px 6px -12px 14px;
+}
+.tb-lesson figure {
+  width: 92px;
+  text-align: center;
+}
+.tb-lesson .card {
+  position: relative;
+  width: 92px;
+  height: 133px;
+  background: center / 100% 100% no-repeat;
+}
+.tb-lesson .both .card {
+  background-image: url('/art/cards/back.webp');
+}
+.tb-lesson .card canvas {
+  position: absolute;
+  left: -16px;
+  top: -18px;
+  width: 66px;
+  rotate: -7deg;
+}
+.tb-lesson figcaption {
+  margin: 8px -20px 0;
+  font: 400 34px/1 var(--num);
+  white-space: nowrap;
+}
+.tb-lesson .lie figcaption {
+  color: #1d7a4a;
+}
+.tb-lesson .truth figcaption {
+  color: var(--lip);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tb-lesson .pointer {
+    animation: none;
+  }
+}

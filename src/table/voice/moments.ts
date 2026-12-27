@@ -6,9 +6,11 @@ import { BARKS, type Barks } from '../../content/barks.ts';
 import { BEAMING } from '../../content/barks/faces.ts';
 import { nightText } from '../../content/nights.ts';
 import { isTonight } from '../../rules/houserules.ts';
-import type { Event, Part } from '../../rules/model.ts';
+import type { LampId } from '../../rules/lamps.ts';
+import type { Part, Run } from '../../rules/model.ts';
 import { wattsOf } from '../../rules/round.ts';
 import type { Step } from '../steps.ts';
+import { Story } from './story.ts';
 
 /** Big moments always get a line, others often, and the small ones now and then. */
 export type Weight = 'always' | 'often' | 'sometimes';
@@ -22,12 +24,14 @@ export interface Moment {
   at: number;
 }
 
-type EventOf<Type extends Event['type']> = Extract<Event, { type: Type }>;
 type ListName = Exclude<keyof typeof BARKS, 'tricks' | 'firstFlare'>;
 
 /** The more light she gets at once, the more there is to say. As parts of what she can take. */
 const MUCH_LIGHT = 0.5;
 const GOOD_LIGHT = 0.12;
+/** So many lies in a row are worth a word, and every fifth one leaves her no choice. */
+const A_ROW = 3;
+const A_LONG_ROW = 5;
 
 const LAST_WORDS: readonly { overload: number; list: ListName }[] = [
   { overload: 10, list: 'lastWordsOfTheSun' },
@@ -41,36 +45,6 @@ const LOST_WATTS: readonly { watts: number; list: ListName }[] = [
   { watts: 100, list: 'lostSome' },
   { watts: 0, list: 'lostSmall' },
 ];
-
-/** The steps of one choice, and short questions about them. */
-class Story {
-  constructor(readonly steps: readonly Step[]) {}
-
-  all<Type extends Event['type']>(type: Type): EventOf<Type>[] {
-    return this.steps.flatMap(({ event }) => (event.type === type ? [event as EventOf<Type>] : []));
-  }
-
-  event<Type extends Event['type']>(type: Type): EventOf<Type> | undefined {
-    return this.all(type).at(-1);
-  }
-
-  has(type: Event['type']): boolean {
-    return this.steps.some(({ event }) => event.type === type);
-  }
-
-  before(type: Event['type']): number {
-    return this.steps.findLastIndex(({ event }) => event.type === type);
-  }
-
-  after(type: Event['type']): number {
-    return this.before(type) + 1;
-  }
-
-  /** From this step on, but not before the last lamp has answered. */
-  quietFrom(index: number): number {
-    return Math.max(index, this.after('lamp'));
-  }
-}
 
 /**
  * Everything she could talk about now, in groups. The most important group comes first. The moments of one group are
@@ -87,7 +61,8 @@ export function momentsIn(steps: readonly Step[], again: boolean): Moment[][] {
     lostCharge(story),
     freeBlackout(story),
     liesCaught(story),
-    lampsThatFlared(story),
+    lampsThatWorked(story),
+    brokenRow(story),
     takenCard(story),
     newRound(story),
   ].filter((group) => group.length > 0);
@@ -109,14 +84,18 @@ function endOfTheNight(story: Story): Moment[] {
     const { list } = LAST_WORDS.find(({ overload }) => flop.overload >= overload)!;
     return [moment(list, 'always', story.before('she flops'))];
   }
-  if (story.has('still sober')) return [moment('stillSober', 'always', story.before('still sober'))];
+  const stays = story.event('still sober');
+  if (stays) {
+    const list = stays.takes.length ? 'stillSober' : 'nothingToTake';
+    return [moment(list, 'always', story.before('still sober'))];
+  }
   if (story.has('lights out')) return [moment('lightsOut', 'always', story.before('lights out'))];
   return [];
 }
 
 function beginningOfTheNight(story: Story, again: boolean): Moment[] {
   if (!story.has('night')) return [];
-  const { hello } = nightText({ ...story.steps[0].run, again });
+  const { hello } = nightText({ ...story.beginning, again });
   const lines: Barks = { always: [{ say: hello, pose: BEAMING }] };
   return [{ topic: null, lines, weight: 'always', at: story.quietFrom(story.before('deal')) }];
 }
@@ -157,25 +136,39 @@ function ordinaryLight(story: Story): Moment[] {
   return [moment(gain >= GOOD_LIGHT ? 'goodLight' : 'littleLight', 'often', at)];
 }
 
-/** She does not talk while numbers are counting up. So she waits until all lamps have answered. */
+/** She does not talk while numbers are counting up. All lamps have answered when one of these begins. */
+const AFTER_THE_LAMPS = ['points', 'words', 'deal', 'she flops', 'still sober', 'lights out'] as const;
+
 const whenAllIsCounted = (story: Story): number =>
-  Math.max(story.before('points'), story.before('deal'), story.before('words'), 0);
+  Math.max(...AFTER_THE_LAMPS.map((type) => story.before(type)));
 
 /** The first time in a run that a lamp does something. */
-function lampsThatFlared(story: Story): Moment[] {
-  const at = whenAllIsCounted(story);
-  const flared = new Set(
-    story.steps.flatMap(({ event, run }) => (event.type === 'lamp' ? [run.sockets[event.socket]?.id] : [])),
+function lampsThatWorked(story: Story): Moment[] {
+  const flared = story.steps.flatMap(({ event, run }) =>
+    event.type === 'lamp' ? [run.sockets[event.socket]?.id] : [],
   );
-  if (story.all('pair').some(({ nth }) => nth > 1) && hangs(story, 'toast')) flared.add('toast');
-  return [...flared].flatMap((id) => {
-    const line = id && BARKS.firstFlare[id];
-    return line ? [{ topic: `flare.${id}`, lines: { always: [line] }, weight: 'often' as const, at }] : [];
-  });
+  const at = whenAllIsCounted(story);
+  return [...new Set([...flared, ...silentHelpers(story)])].flatMap((id) =>
+    id ? firstTime(id, 'often', at) : [],
+  );
 }
 
-const hangs = (story: Story, id: string): boolean =>
-  story.steps[0].run.sockets.some((lamp) => lamp?.id === id);
+function firstTime(id: LampId, weight: Weight, at: number): Moment[] {
+  const line = BARKS.firstFlare[id];
+  return line ? [{ topic: `flare.${id}`, lines: { always: [line] }, weight, at }] : [];
+}
+
+/** Some lamps do their work without an event of their own. */
+function silentHelpers(story: Story): LampId[] {
+  const helpers: LampId[] = [];
+  const again = story.steps.find(({ event }) => event.type === 'pair' && event.nth > 1);
+  if (again && again.run.table.pairs === 4) helpers.push('toast');
+  if (again && again.run.pairsTonight % 3 === 0) helpers.push('cuckoo');
+  if (story.has('deal')) helpers.push('keyhole');
+  return helpers.filter((id) => burns(story.beginning, id));
+}
+
+const burns = (run: Run, id: LampId): boolean => run.sockets.some((lamp) => lamp?.id === id && !lamp.dark);
 
 function gifts(story: Story): Moment[] {
   if (story.has('gift')) return [moment('gift', 'always', story.after('gift'))];
@@ -190,7 +183,11 @@ function gifts(story: Story): Moment[] {
 // ------------------------------------------------------------------ the Blackout
 
 function freeBlackout(story: Story): Moment[] {
-  if (story.has('umbrella')) return [moment('umbrella', 'always', story.after('umbrella'))];
+  const saved = story.event('umbrella');
+  if (saved) {
+    const at = story.after('umbrella');
+    return saved.socket === null ? [moment('umbrella', 'always', at)] : firstTime('ufo', 'always', at);
+  }
   return story.has('free blackout') ? [moment('freeOne', 'often', story.after('free blackout'))] : [];
 }
 
@@ -238,11 +235,20 @@ function liesCaught(story: Story): Moment[] {
   const allOfThisRound = story.steps[story.before('caught')].run.table.caught;
   const before = allOfThisRound.slice(0, allOfThisRound.length - caught.length);
   if (countParts(allOfThisRound) === 4 && countParts(before) < 4) return [moment('allFour', 'always', at)];
-  if (countParts(caught) > 1) return [moment('twoAtOnce', 'often', at)];
-  return [];
+  const { amps } = story.event('caught')!;
+  return [
+    ...(countParts(caught) > 1 ? [moment('twoAtOnce', 'often', at)] : []),
+    ...(amps >= A_ROW ? [moment('inARow', amps % A_LONG_ROW === 0 ? 'always' : 'often', at)] : []),
+  ];
 }
 
 const countParts = (parts: readonly Part[]): number => new Set(parts).size;
+
+/** She lied about another card, and nobody has caught her. */
+function brokenRow(story: Story): Moment[] {
+  const hadARow = story.has('pair') && story.has('got away') && story.beginning.inARow > 1;
+  return hadARow ? [moment('gotAway', 'often', whenAllIsCounted(story))] : [];
+}
 
 /** An ordinary card: she was caught, you were careful, or nobody had said a word about it. */
 function takenCard(story: Story): Moment[] {

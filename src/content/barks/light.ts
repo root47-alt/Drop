@@ -30,6 +30,7 @@ export const littleLight: Barks = {
       say: t('That tickled. Now the other EAR.', 'Me dio cosquillas. Ahora la otra OREJA.'),
       pose: LAUGHING,
     },
+    { say: t('That was a firefly with a COUGH.', 'Esa era una luciérnaga con TOS.'), pose: BLANK },
   ],
   giggly: [
     {
@@ -70,6 +71,11 @@ export const goodLight: Barks = {
       say: t('That went straight to my KNEES.', 'Esa se me fue directo a las RODILLAS.'),
       pose: AMAZED,
     },
+    {
+      say: t("Mommy's fine. Who put a SECOND you there?", 'Mami está bien. ¿Quién te puso DOS veces?'),
+      pose: STARTLED,
+    },
+    { say: t('Is this what LUNCH feels like?', '¿Así se siente un ALMUERZO?'), pose: STARTLED },
   ],
   giggly: [
     {
