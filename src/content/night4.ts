@@ -120,6 +120,7 @@ export const night4: NightScript = {
       ] },
     ],
     [{ if: { again: true }, then: [
+      { fx: 'stripe' },
       { tell: t('The moon has put its stripe across the table again. This time she leaves her cards in it.', 'La luna volvió a poner su franja de luz sobre la mesa. Esta vez ella no quita sus cartas.') },
       { say: t("It's only LOOKING. Looking is free.", 'Solo está MIRANDO. Mirar es gratis.'), pose: { body: 'sit', eyes: 'away', mouth: 'flat', ant: 'flat', wings: 'fold' } },
       { fx: 'silence' }, { pose: { eyes: 'calm', ant: 'right', wings: 'calm' } }, { wait: 1800 },
@@ -127,6 +128,7 @@ export const night4: NightScript = {
       { fx: 'toast' }, { fx: 'music' },
       { say: t('GOLDEN.~ I can hear it from here.', 'DORADO.~ Se oye desde aquí.'), pose: { eyes: 'closed', mouth: 'smile', ant: 'up', wings: 'open' } },
     ], else: [
+      { fx: 'stripe' },
       { tell: t('The moon has put a stripe across the table. She moves her cards out of it. Then she sits with her back to the window, on purpose.', 'La luna puso una franja de luz sobre la mesa. Ella quita sus cartas de ahí. Luego se sienta de espaldas a la ventana, a propósito.') },
       { pose: { body: 'sit', eyes: 'closed', ant: 'flat', wings: 'fold' }, ms: 600 },
       { say: t("It keeps looking at me like I'm LATE.", 'No deja de mirarme como si yo llegara TARDE.'), pose: { eyes: 'away', mouth: 'smile', ant: 'droop' } },
@@ -203,6 +205,7 @@ export const night4: NightScript = {
     ] },
     { pose: { body: 'turn', ant: 'right', wings: 'calm' }, ms: 500 },
     { tell: t('She says goodbye. She comes back for her umbrella. She says goodbye. She comes back for nothing.', 'Se despide. Vuelve por el paraguas. Se despide. Vuelve por nada.') },
+    { fx: 'umbrella' },
     { pose: { body: 'gone' }, ms: 500 }, { wait: 1000 },
     { tell: t('There is usually something loud here. You leave the window open a little longer. For the air.', 'A estas alturas siempre hay un grito. Dejas la ventana abierta un rato más. Para que entre aire.') },
     { fx: 'window' },

@@ -245,6 +245,7 @@ export const night3: NightScript = {
       ] },
     ] },
     { pose: { body: 'sit', eyes: 'sly', ant: 'twitch', wings: 'calm' }, ms: 400 },
+    { fx: 'umbrella' }, { pose: { eyes: 'away', look: 'table' }, ms: 200 },
     { tell: t('She forgets her umbrella in the middle of the floor. She looks right at it while she forgets it.', 'Olvida el paraguas en medio del piso. Lo mira fijamente mientras lo olvida.') },
     { if: { flag: 'ruleTomorrow' }, then: [
       { say: t("Rule four says Mommy comes back tomorrow.~ Mommy doesn't make the RULES.", 'La regla cuatro dice que Mami vuelve mañana.~ Mami no hace las REGLAS.'), pose: { eyes: 'happy', ant: 'up', wings: 'open' } },

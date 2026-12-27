@@ -117,7 +117,7 @@ export const night2: NightScript = {
       ] },
     ] },
     { say: t("SIXTH floor.~ The ground one doesn't count. Mommy's LEARNING.", 'SEXTO piso.~ La planta baja no cuenta. Mami está APRENDIENDO.'), pose: { body: 'back', eyes: 'happy', mouth: 'smile', ant: 'right', wings: 'open' } },
-    { say: t('LOVE you, lamp!~ The one with the plug! Not the one with the FACE!', '¡TE QUIERO, lámpara!~ ¡La del enchufe! ¡No la de la CARA!'), pose: { body: 'lean', eyes: 'wide', mouth: 'grin', ant: 'twitch', wings: 'flap', blush: 0.7 } },
+    { say: t('LOVE you, lamp!~ The one with the plug! Not the one with the FACE!', '¡TE QUIERO, lámpara!~ ¡La del enchufe! ¡No la de la CARA!'), pose: { body: 'lean', eyes: 'wide', look: 'lamp', mouth: 'grin', ant: 'twitch', wings: 'flap', blush: 0.7 } },
     { fx: 'pat' },
     { tell: t('She pats the lamp goodbye. The lamp is further left.', 'Se despide de la lámpara con dos palmaditas. La lámpara está más a la izquierda.') },
     { fx: 'window' }, { pose: { body: 'gone' }, ms: 700 },

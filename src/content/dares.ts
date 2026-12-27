@@ -9,7 +9,7 @@ import type { Dare } from './types.ts';
 export const silentDares: readonly string[] = ['cat', 'plane', 'hide', 'draw'];
 
 export const dares: Dare[] = [
-  { id: 'lamp', from: 2, t: t('Be a lamp', 'Haz de lámpara'), beats: [
+  { id: 'lamp', from: 1, t: t('Be a lamp', 'Haz de lámpara'), beats: [
     { pose: { body: 'sit', eyes: 'closed', mouth: 'flat', ant: 'flat', wings: 'fold' }, ms: 600 },
     { tell: t('She sits up very straight and shuts her eyes. You look for the switch.', 'Se sienta muy derecha y cierra los ojos. Buscas el interruptor.') },
     { fx: 'click' },
@@ -28,7 +28,7 @@ export const dares: Dare[] = [
     { say: t('Still ON! She WAITS for me!', '¡Sigue ENCENDIDA! ¡Me ESPERA!'), pose: { eyes: 'wide', mouth: 'open', ant: 'up', wings: 'open' } },
     { tell: t('This time she closes it very gently.', 'Esta vez la cierra con mucho cuidado.') },
   ] },
-  { id: 'cat', from: 2, t: t('Do cat ears', 'Haz orejas de gato'), beats: [
+  { id: 'cat', from: 1, t: t('Do cat ears', 'Haz orejas de gato'), beats: [
     { pose: { body: 'lean', eyes: 'sly', ant: 'up', wings: 'calm' }, ms: 500 },
     { tell: t('She folds both antennae into neat points and holds them there. It is very convincing.', 'Dobla las dos antenas en punta y las sostiene ahí. Convence muchísimo.') },
     { wait: 500 },
