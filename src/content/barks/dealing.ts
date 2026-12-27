@@ -106,6 +106,10 @@ export const deal: Barks = {
       pose: BEAMING,
     },
     {
+      say: t('Mommy LOVES you!~ Mommy also loves this CHAIR.', '¡Mami te QUIERE!~ Y a esta SILLA también.'),
+      pose: LAUGHING,
+    },
+    {
       say: t("Ooh, cards!~ Who's winning? Don't TELL me.", '¡Uy, cartas!~ ¿Quién va ganando? No me DIGAS.'),
       pose: LAUGHING,
     },
@@ -216,6 +220,14 @@ export const lastRound: Barks = {
     {
       say: t('One more round.~ Mommy says that every ROUND.', 'Una ronda más.~ Mami dice eso en cada RONDA.'),
       pose: LAUGHING,
+    },
+    {
+      // She says it the way people do at the end of a phone call.
+      say: t(
+        'Last round! LOVE you!~ ...Wait. That comes LATER.',
+        '¡Última ronda! ¡Te QUIERO!~ ...Espera. Eso va DESPUÉS.',
+      ),
+      pose: BEAMING,
     },
   ],
   dizzy: [

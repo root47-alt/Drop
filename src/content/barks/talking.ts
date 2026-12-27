@@ -94,6 +94,10 @@ export const wrongWord: Barks = {
       ),
       pose: SMUG,
     },
+    {
+      say: t('Wrong word, sweetie. Mommy loves you ANYWAY.~', 'Esa no era, mi cielo. Mami te quiere IGUAL.~'),
+      pose: BEAMING,
+    },
   ],
   giggly: [
     {
