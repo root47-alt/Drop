@@ -123,14 +123,20 @@
   border-top: 2px solid rgba(75, 42, 134, 0.18);
 }
 .tb-slip i {
+  flex: none;
   width: 58px;
   height: 58px;
   background-size: contain;
   background-repeat: no-repeat;
 }
+/* With many lamps of one color a part gets many marks. They move together, so that all of them stay on the paper. */
 .tb-slip .marks {
   font: 400 48px/1 var(--num);
-  letter-spacing: 4px;
+  letter-spacing: min(4px, 234px / var(--marks) - 0.89em);
+  white-space: nowrap;
+}
+.tb-slip.crowded .marks {
+  font-size: 38px;
 }
 .tb-slip .lie {
   color: #d9155a;
