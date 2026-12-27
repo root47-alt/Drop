@@ -11,7 +11,7 @@ import { NERVOUS, arriving, blotch, bubble, gone, loud, ready, skin, strip, type
 import { feeler, heart } from './things.ts';
 
 /** The chat: her messages come in one after the other, you answer once, she answers back. Noa and the unknown number have their own threads. */
-type Who = 'lumi' | 'noa' | 'them'; type By = Who | 'you';
+export type Who = 'lumi' | 'noa' | 'them'; type By = Who | 'you';
 const NOTE = /^@nolights:\s*/; const isNote = (x: T): boolean => NOTE.test(x.en);
 
 class Thread {
@@ -140,17 +140,17 @@ const copy = (c: HTMLCanvasElement, s: number): HTMLCanvasElement => { const e =
 /** Nobody. */
 const STRANGER = sh([[0, 0], [300, 0], [300, 300], [0, 300]], '#4b4a58', false) + sh([[150, 58], [196, 78], [206, 128], [182, 172], [240, 210], [268, 310], [32, 310], [60, 210], [118, 172], [94, 128], [104, 78]], '#24232e') + ln([[190, 30, 5], [158, 190, 7], [150, 236, 2]], '#b9b7c6', 2) + dot(192, 28, 17, LIP, 3);
 /** The strip at the top: a ribbon that hangs lower on the left, where the name stands. Its lower edge lies in its own shadow. */
-function headShape(who: Who, soft: boolean): string {
+export function headShape(who: Who, soft: boolean): string {
   const c = who === 'noa' ? '#2f7f86' : who === 'them' ? '#55525f' : soft ? '#241a48' : '#f0498c', p: [number, number][] = [[-14, -10], [798, -10], [796, 118], [700, 128], [560, 124], [420, 138], [300, 156], [210, 164], [90, 158], [-14, 160]], low = p.slice(2);
   return sh(p.map(([x, y]) => [x, y + 14] as [number, number]), INK) + sh(p, c) + path(poly([...low, ...[...low].reverse().map(([x, y], i) => [x, y - 13 - 7 * rnd(i, 5)])]), tone(c)) + (soft ? '' : ln([[236, 142, 1], [330, 132, 6], [430, 118, 2]], tone(c, -0.5), 3) + ln([[560, 110, 1], [650, 112, 5], [730, 104, 1]], tone(c, -0.5), 5)) + hatch(660, 50, 130, 74, 11, 4, tone(c), 7, 0.9) + hatch(20, 96, 120, 58, 8, 7, tone(c), 7, 0.9);
 }
 /** The frame of a profile picture. She keeps adding to hers. */
-function frame(w: Who, level: number, soft: boolean): string {
+export function frame(w: Who, level: number, soft: boolean): string {
   const c = w === 'lumi' ? (soft ? '#dfe5c8' : PINK) : w === 'noa' ? '#ffc861' : '#77758a'; const o = blobPts(110, 118, 94, 3, 14, 0.035), i = blobPts(110, 118, 79, 5, 12, 0.03); let s = path(poly(o) + poly([...i].reverse()), INK, 'fill-rule="evenodd"') + path(poly(blobPts(110, 118, 89, 3, 14, 0.035)) + poly([...i].reverse()), c, 'fill-rule="evenodd"') + ln(ring(110, 118, 79, 79, 5, 4, 6.5), INK, 2);
   if (w !== 'lumi' || soft) return s; if (level > 2) s += grp(heart(LIP, 3, 8), 'translate(186 190) rotate(14) scale(.62)'); if (level > 1) s = grp(feeler(-1, LIP, 2), 'translate(70 44) rotate(-30) scale(.6)') + grp(feeler(1, LIP, 4), 'translate(150 42) rotate(28) scale(.6)') + s; if (level > 3) s += grp(heart(PINK, 5, 8), 'translate(32 184) rotate(-20) scale(.5)') + grp(heart('#ff9cc4', 6, 9), 'translate(18 70) rotate(-34) scale(.36)'); return s;
 }
 /** Behind the messages. Hers: hearts, lamps and moths in the same pink, by a hand that could not stop. Noa's: buses, cups and question marks. The unknown number has hung up a collection, in rows, each with its label. */
-function wallpaper(who: Who, soft: boolean): string {
+export function wallpaper(who: Who, soft: boolean): string {
   if (who === 'them') { const c = '#403d4d', d = '#383544'; return uri(196, 196, sh([[-9, -9], [205, -9], [205, 205], [-9, 205]], '#2d2a37', false) + grp(MOTH(c) + ln([[1, -46, 2], [0, -6, 4]], '#5b576c', 2) + dot(1, -48, 5, '#6a657d', 2), 'translate(98 84) scale(1.25)') + ln([[66, 146, 3], [98, 147, 4], [130, 146, 3]], d, 3) + ln([[78, 158, 3], [98, 159, 4], [116, 158, 2]], d, 4) + ln([[4, 0, 3], [3, 98, 5], [4, 196, 3]], d, 5) + ln([[0, 186, 3], [98, 187, 5], [196, 186, 3]], d, 6)); }
   const S = 392, c = who === 'noa' ? '#317b80' : soft ? '#2c2158' : '#ea7dab', back = who === 'noa' ? '#3b8c8f' : soft ? '#1a1238' : '#f596bd', bulb = ln([[-8, -26, 4], [-9, -14, 4], [-22, 4, 5], [-14, 24, 5], [12, 25, 5], [21, 4, 5], [9, -14, 4], [8, -27, 4], [-8, -26, 4]], c, 2) + ln([[-7, 2, 3], [0, 10, 3], [7, 1, 3]], c), moth = MOTH(c), hrt = path(pen([...heartPts, heartPts[0]].map((p) => [p[0], p[1], 7] as const), 2, 0.7), c), moon = ln([[8, -24, 3], [-18, -14, 5], [-20, 12, 5], [6, 24, 3], [-4, 2, 3], [8, -24, 2]], c);
   const bus = ln([[-34, 14, 3], [-36, -14, 5], [-24, -22, 5], [22, -23, 5], [35, -8, 5], [36, 14, 5], [-34, 15, 3]], c, 2) + dot(-18, 17, 8, c, 2) + dot(19, 17, 8, c, 3) + ln([[-24, -12, 4], [-8, -13, 4]], c) + ln([[4, -13, 4], [20, -12, 4]], c, 4), cup = ln([[-20, -14, 4], [-16, 20, 5], [12, 21, 5], [17, -15, 5], [-20, -13, 3]], c, 3) + ln([[17, -8, 3], [30, -4, 5], [26, 10, 5], [14, 11, 3]], c, 4) + ln([[-8, -24, 2], [-4, -32, 4], [-8, -40, 2]], c, 5) + ln([[5, -24, 2], [9, -33, 4], [4, -42, 2]], c, 6), ask = ln([[-14, -14, 4], [-8, -28, 6], [10, -28, 6], [14, -12, 6], [0, 2, 6], [0, 14, 4]], c, 7) + dot(0, 27, 4.5, c, 2);

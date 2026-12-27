@@ -9,7 +9,10 @@ import { getLang } from '../../engine/i18n.ts';
 import { spaceless, words } from '../../engine/words.ts';
 import { INK, area, data, group, hatch, line, round, sheetBack, svg } from '../../ui/scrap.ts';
 import { E } from '../../ui/strings_ending.ts';
-import { FH, FW, LBH, LBW, bench, wattHand, blanket, bus, calendar, counter, cup, facade, gluedWing, glassCase, hand, label, landing3, landing5, leaf, leg, note, phone, shopWall, spoons, street, sweater, threads, zapper } from './props.ts';
+import { FH, FW, LBH, LBW, bench, wattHand, blanket, bus, calendar, counter, cup, facade, gluedWing, glassCase, hand, label, landing3, landing5, leaf, leg, note, shopWall, spoons, street, sweater, zapper } from './props.ts';
+import { handset, knobs } from './handset.ts';
+import { Silk, kneeLine, knees } from './silk.ts';
+import { bubble } from '../phone/shell.ts';
 import { MOONLIGHT, embers, front, plate, steam, toast, toaster, under } from './kitchen.ts';
 import { DH, DW, DX, DY, HALL_H, boot, boots, chain, door, hallSheet, slipped, stairwell, toes, umbrella, underDoor } from './hall.ts';
 import { photo } from '../photo.ts';
@@ -61,18 +64,19 @@ const lightsout: Show = {
 };
 
 // ================================================================ 3 WRAPPED UP: seen from inside
-const SILK = ['#fff3dc', '#efe4f6', '#fff3dc', '#ffe3ee'];
-const wind = (s: Stage, batch: number): void => {
-  let box = s.box.querySelector<SVGSVGElement>('.en-silk'); if (!box) { const d = h('div.en-silk-in', { html: svg(1920, 1080, '', 'class="en-silk"') }); s.box.append(d); box = d.querySelector('svg')!; } const list = threads().filter((t) => t.batch === batch); const NS = 'http://www.w3.org/2000/svg';
-  list.forEach((t, i) => { for (const [c, w] of [[INK, t.w + 7], [SILK[batch], t.w]] as const) { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', t.d); p.setAttribute('fill', 'none'); p.setAttribute('stroke', c); p.setAttribute('stroke-width', String(w)); p.setAttribute('pathLength', '1'); p.style.animationDelay = `${(i * 900) / list.length}ms`; box.append(p); } }); s.g.snd.sfx('scratch', { vol: 0.45, rate: 1.5 }); void s.g.wait(420).then(() => s.g.snd.sfx('scratch', { vol: 0.35, rate: 1.8 }));
-};
+let silk3: Silk, lap3: Prop, phone3: Prop | null = null;
+/** 0 is your knees, 1 the corners, 2 your arms, 3 nearly everything. */
+const wind = (s: Stage, turn: 0 | 1 | 2 | 3): void => { const ms = silk3.lay(turn); for (let t = 0, i = 0; t < ms - 200; t += 300, i++) void s.g.wait(t).then(() => { if (!s.over) s.g.snd.sfx('scratch', { vol: 0.42 - i * 0.03, rate: 1.4 + 0.2 * (i % 3) }); }); if (turn) void s.g.wait(ms).then(() => { if (!s.over) silk3.frame.animate([{ transform: 'scale(1.03)' }, { transform: 'scale(.985)' }, {}], { duration: 420, easing: 'ease-out' }); }); };
 const wrapped: Show = {
-  cut: true, enter: (s) => { s.room({ her: { body: 'lean', eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'calm' } }); void s.lift(600); },
-  cues: {
-    'It starts with your feet': (s) => wind(s, 0), "It's only a LITTLE": (s) => { s.w.look(0, 60, 1.05); }, 'She hums while she works': (s) => { s.g.playMusic('gone', 5); wind(s, 1); s.L.flutter(0.9); void s.tween(2600, (k) => { s.L.aside.x.to = Math.sin(k * 12.5) * 210 * (1 - k); }); }, 'I spent a whole WINTER': (s) => { s.w.look(0, -20, 1.06); s.L.aside.x.to = 0; wind(s, 2); },
-    'Your phone rings': (s) => { const p = s.drop(phone(), { x: 1660, y: 1300, r: 24 }, { x: 1650, y: 520, r: 11, k: 0.62 }, 420, 'en-buzz'); s.box.prepend(p.el); p.el.append(h('div.en-call', null, h('img', { src: 'art/av/noa.webp', alt: '' }), h('b', null, s.g.tr(E.noa)))); s.g.snd.sfx('phone_buzz'); void s.g.wait(900).then(() => s.g.snd.sfx('phone_buzz')); void s.g.wait(1800).then(() => s.g.snd.sfx('phone_buzz')); }, "Nod if it's too tight": (s) => { wind(s, 3); s.w.look(0, -46, 1.16); },
+  cut: true, enter: async (s) => {
+    s.room({ her: { body: 'lean', eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'calm' } }); s.dark(); silk3 = new Silk(); await silk3.ready(); phone3 = null; s.tick((dt) => silk3.tick(dt)); s.put(h('div.en-cocoon', null, silk3.frame)); const e = h('div.en-lap', null, h('i', { html: knees() }), silk3.lap, h('i', { html: kneeLine() })); lap3 = s.put(e, { x: 960, y: 1400 }); s.box.prepend(lap3.el); void s.lift(600);
   },
-  leave: async (s) => { s.L.blush = 0.7; s.L.nod(0.7); s.g.snd.hum('happy', { vol: 0.7 }); await s.g.wait(900); }, rest: (s) => s.room({ her: { body: 'sit', eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' } }),
+  cues: {
+    'It starts with your feet': (s) => { void lap3.to({ y: 1030 }, 900, outCubic); void s.g.wait(500).then(() => { if (!s.over) wind(s, 0); }); }, "It's only a LITTLE": (s) => { s.w.look(0, 60, 1.05); void s.said(0.7).then(() => lap3.to({ y: 950 }, 420)); }, 'She hums while she works': (s) => { s.g.playMusic('gone', 5); wind(s, 1); s.L.flutter(0.9); void s.tween(2600, (k) => { s.L.aside.x.to = Math.sin(k * 12.5) * 210 * (1 - k); }); }, 'I spent a whole WINTER': (s) => { s.w.look(0, -20, 1.06); s.L.aside.x.to = 0; void s.said(0.8).then(() => { if (!s.over) wind(s, 2); }); },
+    'Your phone rings': (s) => { const { el, screen } = handset('noa', s.g.tr(E.noa), h('img', { src: 'art/av/noa.webp', alt: '' })); screen.classList.add('en-call'); screen.append(h('i.en-knobs', { html: knobs() })); phone3 = s.drop(el, { x: 1530, y: 1500, r: 24 }, { x: 1452, y: 600, r: 9, k: 0.6 }, 420, 'en-buzz'); s.box.prepend(phone3.el); for (const ms of [0, 900, 1800, 2700]) void s.g.wait(ms).then(() => { if (!s.over) s.g.snd.sfx('phone_buzz'); }); },
+    "Nod if it's too tight": (s) => { void phone3?.out({ y: 1500, r: 30 }, 700); wind(s, 3); s.w.look(0, -46, 1.16); void lap3.to({ y: 1010 }, 700, outCubic); },
+  },
+  leave: async (s) => { s.L.blush = 0.7; s.L.nod(0.7); s.g.snd.hum('happy', { vol: 0.7 }); await s.g.wait(1100); }, rest: (s) => s.room({ her: { body: 'sit', eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' } }),
 };
 
 // ================================================================ 4 SOMEONE ELSE'S WINDOW
@@ -136,7 +140,7 @@ let zap7: Prop | null = null, leg7: Prop | null = null, bit7 = true;
 
 // ================================================================ 8 SLEEP MODE
 const sleep: Show = {
-  cut: true, enter: (s) => { s.room(); s.w.look(0, 30, 1.06, true); const p = s.put(phone(), { x: 960, y: 1500, r: -3, k: 0.94 }); const row = h('div.en-chat', null, h('div.en-say', { style: { backgroundImage: sheetBack(330, 170, { seed: 4, fill: '#ffb3cf', line: 6, drop: 9 }) } }, h('span'))); p.el.append(row); chat8 = row.querySelector('span')!; phone8 = p; void p.to({ y: 470 }, 460); void s.lift(500); return s.g.wait(260); },
+  cut: true, enter: (s) => { s.room(); s.w.look(0, 30, 1.06, true); const { el, screen } = handset('lumi', 'Lumi', photo(s.g, { pose: { eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'open' }, zoom: 1.9, y: 60 }, 220, 220)); const p = s.put(el, { x: 960, y: 1800, r: -3 }), say = h('div.en-say', { style: { backgroundImage: `url("${data(svg(400, 176, bubble(400, 176, 4, '#fff6e4', { ink: 7, tail: 1 })))}")` } }, h('span')); screen.append(say); chat8 = say.firstElementChild as HTMLElement; phone8 = p; void p.to({ y: 700 }, 460); void s.lift(500); return s.g.wait(260); },
   cues: {
     'pose:gone': done, 'You write "haha"': (s) => { const ha = s.g.tr(E.haha); chat8.parentElement!.classList.add('on'); void (async () => { await s.g.wait(500); for (const ch of ha) { chat8.textContent += ch; s.g.snd.sfx('ui_type'); await s.g.wait(240); } await s.g.wait(500); await s.lids(0.55, 700); await s.lids(0.3, 500); s.g.snd.hum('sleepy', { vol: 0.35, rate: 0.8 }); await s.lids(1, 1100); })(); },
     'fx:black': async (s) => { await s.lids(1, 260); s.dark(); s.g.gfx.post.lids = 0; void phone8.out({}, 60); s.w.look(0, 0, 1, true); return true; }, 'fx:tap': (s) => { s.g.snd.sfx('tap', { vol: 0.5 }); }, '3:04. Something taps': (s) => { const t = s.put(h('div.en-glowtime', null, '3:04'), { x: 960, y: 420, a: 0 }); void t.to({ a: 1 }, 700, inOutQuad); clock8 = t; void s.g.wait(1300).then(() => s.g.snd.sfx('tap', { vol: 0.5, pan: -0.1 })); }, wait: (s) => { void clock8.out({}, 700); },
@@ -196,7 +200,7 @@ let lift11: Prop;
 export const FOG = { en: "sorry i'm late. there was a light on.", es: 'perdón por la tardanza. había una luz encendida.' };
 /** "9:02: "coffee?"" and so on: the messages inside a line of the narrator go to the phone, the rest stays with him. */
 export const messages = (text: string): { rest: string; list: { time: string; text: string }[] } => { const list: { time: string; text: string }[] = []; const rest = text.replace(/(\d+:\d\d): "([^"]+)"/g, (_, time: string, t: string) => { list.push({ time, text: t }); return ''; }).trim(); return { rest, list }; };
-const buzz: Cue = async (s, b) => { if (!('tell' in b)) return false; const m = messages(s.g.tr(b.tell)); if (!m.list.length) return false; const g = s.g; if (m.rest) g.ui.put('tell', m.rest); else g.ui.hush(); for (const x of m.list) { await g.wait(520); if (s.over) return true; s.strip(x.text, x.time); } await g.wait(200); await g.ui.next(); return true; };
+const buzz: Cue = async (s, b) => { if (!('tell' in b)) return false; const m = messages(s.g.tr(b.tell)); if (!m.list.length) return false; const g = s.g; if (m.rest) g.ui.put('tell', m.rest); else g.ui.hush(); for (const x of m.list) { await g.wait(520); if (s.over) return true; s.strip(x.text, x.time); void phone12?.to({ r: -1.6 }, 60).then(() => phone12?.to({ r: -0.6 }, 160)); } await g.wait(200); await g.ui.next(); return true; };
 const reply: Cue = async (s, b) => { if (!('tell' in b)) return false; const m = /^Noa: "(.+)"$/.exec(s.g.tr(b.tell)); if (!m) return false; await s.g.wait(700); s.strip(m[1], '12:07'); await s.g.wait(200); await s.g.ui.next(); return true; };
 /** She looks at both sides of her hands. */
 const palms = (s: Stage): void => { s.L.gaze = { x: -0.3, y: 1 }; void s.g.wait(1100).then(() => { if (s.over) return; s.L.gaze = { x: 0.3, y: 1 }; s.L.tilt(0.05); }); };
@@ -224,11 +228,11 @@ const moonrise: Show = {
     'fx:black': async (s) => { s.g.ui.hush(); await s.lids(1, 420); s.dark(); s.g.gfx.post.lids = 0; return true; }, 'fx:dawn': (s) => { s.room({ noon: 1, bulbs: 0, open: true }); s.dark(); s.w.showBulbs = 0; s.g.snd.ambience('day'); return s.g.wait(300).then(done); }, 'fx:light': async (s) => { s.g.gfx.post.lids = 1; s.g.gfx.post.fade = 0; s.w.black = false; await s.lids(0.5, 900); await s.lids(0.8, 300); await s.lids(0, 900); return true; },
     'You wake at noon': (s) => { s.id({ x: 300, y: 772, k: 0.5, r: -11 }); }, // the deposit is still here
     'There is a leaf': (s) => { const p = s.put(leaf(), { x: 1180, y: -120, r: -40, k: 1.05 }); leaf12 = p; fall12 = true; void s.tween(1900, (k) => { if (fall12) p.set({ x: 1180 - k * 520 + Math.sin(k * 9) * 90 * (1 - k), y: -120 + k * 860, r: -40 + Math.sin(k * 8) * 50 * (1 - k) + k * 32 }); }, (k) => k).then(() => { if (fall12) s.g.snd.sfx('card_place', { vol: 0.3 }); }); void s.typed().then(() => { if (s.over || !fall12) return; spoon12 = s.drop(spoons(), { x: 1430, y: -160 }, { x: 1430, y: 170, r: -2, k: 1.1 }, 420); s.g.snd.sfx('bell', { vol: 0.25, rate: 1.7 }); }); },
-    'Six messages from Noa': async (s, b) => { fall12 = false; /* Somebody who taps fast gets here while the leaf is still in the air. */ void spoon12?.out({ y: -200 }, 260); void leaf12?.to({ x: 150, y: 950, k: 0.72 }, 400); phone12 = s.drop(phone(), { x: 1640, y: 1500, r: 18 }, { x: 1610, y: 520, r: 6, k: 0.9 }, 460, 'en-buzz'); return buzz(s, b); }, '10:15:': buzz, '11:31:': buzz, '11:32:': buzz,
+    'Six messages from Noa': async (s, b) => { fall12 = false; /* Somebody who taps fast gets here while the leaf is still in the air. */ void spoon12?.out({ y: -200 }, 260); void leaf12?.to({ x: 150, y: 950, k: 0.72 }, 400); phone12 = s.drop(handset('noa', s.g.tr(E.noa), h('img', { src: 'art/av/noa.webp', alt: '' })).el, { x: 960, y: 1800, r: 14 }, { x: 950, y: 690, r: -0.6, k: 1 }, 460); await s.g.wait(420); return buzz(s, b); }, '10:15:': buzz, '11:31:': buzz, '11:32:': buzz,
     'Noa: "who is this"': reply, 'Noa: "how much"': reply, 'Noa: "with your WIRING': reply,
-    'And one new post': (s) => { s.clear(); void phone12?.out({ y: 1500 }, 300); void leaf12?.out(); const p = s.post('art/post/moon.webp', '12:09', { x: 960 }, true); void s.g.wait(500).then(() => p.to({ k: 1.03, r: -1.2 }, 9000, inOutQuad)); s.g.snd.music(null); s.g.playMusic('moonrise', 1.2); }, "it's so big out here": (s) => { s.g.ui.hush('tell'); },
+    'And one new post': (s) => { s.clear(); void phone12?.out({ y: 1800 }, 300); void leaf12?.out(); const p = s.post('art/post/moon.webp', '12:09', { x: 960 }, true); void s.g.wait(500).then(() => p.to({ k: 1.03, r: -1.2 }, 9000, inOutQuad)); s.g.snd.music(null); s.g.playMusic('moonrise', 1.2); }, "it's so big out here": (s) => { s.g.ui.hush('tell'); },
   },
-  picked: (s, first, answer) => { if (first === 'I slept.') { s.strip(answer, '12:06', { mine: true }); return s.g.wait(500); } },
+  picked: (s, first, answer) => { if (first === 'I slept.') { s.strip(answer, '12:06', true); return s.g.wait(500); } },
   leave: (s) => s.g.wait(300), rest: (s) => { s.room({ noon: 1, bulbs: 0, open: true }); s.w.showBulbs = 0; },
 };
 let fog12: Prop | null = null, id12: Prop | null = null, spoon12: Prop | null = null, leaf12: Prop | null = null, phone12: Prop | null = null, fall12 = false;

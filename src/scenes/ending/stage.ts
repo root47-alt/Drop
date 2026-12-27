@@ -3,10 +3,11 @@ import { h } from '../../engine/dom.ts';
 import { inOutQuad, outBack, outCubic, type Ease } from '../../engine/ease.ts';
 import type { Game } from '../../game.ts';
 import type { Bulb } from '../../game/run.ts';
-import { CREAM, INK, doodle, group, outline, poly, sheet, sheetBack, svg, wob, type P2 } from '../../ui/scrap.ts';
+import { CREAM, INK, data, doodle, group, outline, poly, sheetBack, svg, wob, type P2 } from '../../ui/scrap.ts';
 import { E } from '../../ui/strings_ending.ts';
 import { card } from '../../ui/cutin.ts';
 import type { PlayOpt } from '../play.ts';
+import { bubble } from '../phone/shell.ts';
 import { clock } from './props.ts';
 
 /** Everything an ending needs besides the room and her: things that lie, drop, fly and pop up. They lie under the lines, so the words stay readable. */
@@ -81,11 +82,10 @@ export class Stage {
   post(pic: string, time: string, at: Partial<At> = {}, big = false): Prop {
     const img = pic.startsWith('<') ? h('div.en-shot', { html: pic }) : h('div.en-shot', null, h('img', { src: pic, alt: '' })); const p = this.put(h(`div.en-post${big ? '.en-big' : ''}`, { style: { backgroundImage: sheetBack(big ? 780 : 640, big ? 940 : 760, { seed: 4 + this.seed++, line: 5, drop: 0, fill: '#0f0b1c', ink: '#dfe5c8', flecks: 0 }) } }, h('i.en-who', { html: svg(76, 76, group(doodle('moth', CREAM, 3), 0, 0, 0.76)) }), h('b', null, this.g.tr(E.nolights)), h('small', null, time), img), { x: 482, y: 1600, r: -9, ...at }); /* clear of the menu button in the corner */ this.write('post'); this.g.ui.lines.writing.el.classList.toggle('en-mid', big); this.g.snd.sfx('phone_post'); void p.to({ y: big ? 508 : 452, r: big ? -1.6 : -2.4 }, 420); return p;
   }
-  /** Something on a phone that wants to be read. Older ones move up. */
-  strip(text: string, time: string, o: { mine?: boolean; who?: string; pic?: string } = {}): Prop {
-    const g = this.g, w = 800, i = this.seed++, e = h(`div.en-strip${o.mine ? '.mine' : ''}`, { style: { width: `${w}px` } }, o.mine ? null : h('i.en-av', null, h('img', { src: o.pic ?? 'art/av/noa.webp', alt: '' }), h('i', { html: svg(92, 92, outline([[6, 8], [86, 5], [88, 86], [7, 88]], 5, INK, i, false)) })), h('div', null, h('small', null, `${o.who ?? g.tr(o.mine ? E.you : E.noa)}  ${time}`), h('span', null, text, h('i.en-more'))));
-    this.strips.at(-1)?.el.classList.remove('last'); const p = this.put(e, { x: 1700, y: 690, r: 5, k: 0.7 }, 'last'); e.style.backgroundImage = o.mine ? sheetBack(w, e.offsetHeight, { seed: i, fill: '#fff6e4', line: 5, drop: 8, flecks: 3 }) : sheetBack(w, e.offsetHeight, { seed: i, fill: '#ffd873', line: 5, drop: 8, flecks: 4 }); g.snd.sfx(o.mine ? 'phone_send' : 'phone_buzz'); const hh = e.offsetHeight + 8;
-    for (const q of this.strips) void q.to({ y: q.at.y - hh, a: q.at.y - hh < 60 ? 0 : 1 }, 260, outCubic); this.strips.push(p); void p.to({ x: o.mine ? 1010 : 880, y: 806 - hh / 2, r: wob(i, 7) * 1.6, k: 1 }, 300); return p;
+  /** A message in the chat that is open on the big phone, in the same bubbles as in the evenings. Older ones move up, under the head. */
+  strip(text: string, time: string, mine = false): Prop {
+    const w = mine ? 640 : 716, i = this.seed++, e = h(`div.en-strip${mine ? '.mine' : ''}`, { style: { width: `${w}px` } }, h('small', null, time), h('span', null, text, h('i.en-more'))); this.strips.at(-1)?.el.classList.remove('last'); const p = this.put(e, { x: mine ? 1230 : 700, y: 760, r: mine ? 3 : -3, k: 0.6 }, 'last'), hh = e.offsetHeight; e.style.backgroundImage = `url("${data(svg(w, hh, bubble(w, hh, i, mine ? '#fff6e4' : '#ffd873', { ink: 6, tail: mine ? 1 : -1 })))}")`; this.g.snd.sfx(mine ? 'phone_send' : 'phone_buzz');
+    for (const q of this.strips) { const y = q.at.y - hh - 6; void q.to({ y, a: y - q.el.offsetHeight / 2 < 262 ? 0 : 1 }, 260, outCubic); } this.strips.push(p); void p.to({ x: mine ? 966 : 900, y: 884 - hh / 2, r: wob(i, 7) * 0.8, k: 1 }, 280); return p;
   }
   clear(): void { for (const p of this.strips) void p.out({ y: p.at.y - 60 }); this.strips = []; }
 }

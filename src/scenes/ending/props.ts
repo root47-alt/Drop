@@ -43,14 +43,6 @@ export function facade(): string {
   return svg(FW, FH, r + outline(box, 13, INK, 6, false) + form([[x - 26, y + h], [x + w + 26, y + h - 4], [x + w + 18, y + h + 28], [x - 18, y + h + 30]], '#a5678a', 8, 7, false));
 }
 
-// ---------------------------------------------------------------- wrapped: silk
-export interface Thread { d: string; w: number; batch: number }
-/** Threads that touch an oval around her face from outside. The first ones lie over your feet, the last ones close the frame. */
-export function threads(): Thread[] {
-  const out: Thread[] = []; const add = (batch: number, n: number, a0: number, a1: number, rx: number, ry: number): void => { for (let i = 0; i < n; i++) { const k = batch * 50 + i, a = a0 + (a1 - a0) * dice(k, 2), x = rx * (1 + 0.16 * wob(k, 3)), y = ry * (1 + 0.16 * wob(k, 4)), px = 960 + Math.cos(a) * x, py = 372 + Math.sin(a) * y; let tx = -Math.sin(a) * x, ty = Math.cos(a) * y; const l = Math.hypot(tx, ty) || 1; tx /= l; ty /= l; const b = 26 * wob(k, 5), f = dice(k, 6) > 0.5 ? 1 : -1; out.push({ batch, w: 7 + 6 * dice(k, 7), d: `M${(px - f * tx * 1500).toFixed(0)} ${(py - f * ty * 1500).toFixed(0)}Q${(px + ty * b).toFixed(0)} ${(py - tx * b).toFixed(0)} ${(px + f * tx * 1500).toFixed(0)} ${(py + f * ty * 1500).toFixed(0)}` }); } };
-  add(0, 11, 1.15, 2, 640, 560); add(1, 16, 0.75, 2.4, 760, 500); add(2, 20, -0.3, 3.45, 800, 450); add(3, 26, -3.14, 3.14, 700, 372); return out;
-}
-
 // ---------------------------------------------------------------- specimen: the case. PAINT: a real glass case with two pairs of hands
 export const SW = 1240, SH = 1010;
 export function glassCase(): string {
@@ -114,8 +106,6 @@ export const street = (): string => frameOf(form(round(330, 124, 88, 1, 13, 3), 
 export const leaf = (): string => svg(260, 190, area([[24, 158], [70, 90], [140, 46], [224, 40], [214, 104], [160, 152], [84, 176]], INK, true, 'opacity=".4"') + form([[16, 150], [62, 82], [132, 36], [226, 26], [210, 94], [154, 142], [78, 168]], '#e58a3c', 9, 3) + area([[70, 100], [132, 52], [208, 40], [150, 84]], '#f7b45c') + L([[2, 178, 5], [60, 132, 8], [130, 86, 6], [208, 40, 2]], INK, 4) + L([[96, 108, 4], [92, 76, 2]], INK, 5) + L([[132, 86, 4], [140, 112, 2]], INK, 6) + L([[158, 70, 3], [160, 48, 1]], INK, 7));
 /** Six hooks, five spoons. */
 export const spoons = (): string => svg(560, 210, [0, 1, 2, 3, 4, 5].map((i) => { const x = 46 + i * 92, g = i === 3; const bowl = round(x, 56, 25, 1.35, 9, i, 0.03); return g ? outline(bowl, 3.4, '#8b77b0', i) + L([[x, 92, 2], [x + 2, 150, 4], [x, 196, 2]], '#8b77b0', i) : L([[x, 88, 15], [x + 2, 150, 12], [x, 196, 17]], INK, i) + L([[x, 88, 6], [x + 2, 150, 5], [x, 192, 8]], '#e4def2', i) + form(bowl, '#e4def2', 7, i) + area(round(x + 4, 60, 14, 1.4, 9, i + 3), '#b7a9d6') + L([[x - 12, 40, 1], [x - 13, 54, 5], [x - 10, 66, 1]], '#fff', i); }).join(''));
-export const PHW = 560, PHH = 980;
-export const phone = (): string => svg(PHW, PHH, area([[60, 40], [PHW - 4, 44], [PHW - 2, PHH - 40], [PHW - 40, PHH - 2], [70, PHH], [36, PHH - 40]], INK, false, 'opacity=".5"') + form([[52, 20], [PHW - 60, 14], [PHW - 22, 48], [PHW - 18, PHH - 60], [PHW - 54, PHH - 16], [58, PHH - 12], [20, PHH - 48], [16, 54]], '#251842', 13, 3) + form([[50, 74], [PHW - 52, 68], [PHW - 48, PHH - 100], [52, PHH - 94]], '#6a4aa8', 7, 5, false) + clip(poly([[50, 74], [PHW - 52, 68], [PHW - 48, PHH - 100], [52, PHH - 94]]), area([[40, 620], [200, 520], [360, 560], [540, 470], [540, 920], [40, 920]], '#8b5fc0') + area([[40, 760], [260, 660], [540, 720], [540, 920], [40, 920]], '#ff8fb4') + form(round(400, 250, 60, 1, 11, 4), '#fff2c0', 6, 4)) + L([[230, 44, 3], [280, 42, 9], [330, 44, 3]], INK, 6) + spot(PHW / 2, PHH - 54, 20, '#5a4390'));
 
 // ---------------------------------------------------------------- threadbare: Watt's counter
 export const SHW = 1240, SHH = 380;
