@@ -6,10 +6,11 @@ import type { CardTable } from '../cardtable.ts';
 type Flops = Extract<Event, { type: 'she flops' }>;
 
 const SWAY_MS = 300;
+const FALL_MS = 170;
 const MOST_FLAKES = 12;
 
 export async function flopDown(table: CardTable, { overload, dust }: Flops): Promise<void> {
-  const { g, fan, partners, hud, mood, sounds } = table;
+  const { g, fan, partners, hud, mood, sounds, sleeper } = table;
   hud.meter.show({ volts: 0, amps: 1 });
   table.circling.amount = 1;
   for (const side of [1, -1, 0.6]) {
@@ -20,7 +21,8 @@ export async function flopDown(table: CardTable, { overload, dust }: Flops): Pro
   partners.scatter();
   mood.flop();
   sounds.flop();
-  await g.wait(170);
+  await g.wait(FALL_MS);
+  sleeper.fallAsleep();
   g.world.shake(1.2);
   g.world.dust(70);
   if (overload >= 2) {

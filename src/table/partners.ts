@@ -32,8 +32,9 @@ export class Partners {
   }
 
   /** Lays out one picture for every picture that is still in her fan, the cheapest first. */
-  lay({ table }: Run): void {
+  lay({ table, tonight }: Run): void {
     this.clear();
+    this.layer.classList.toggle('no-stickers', tonight.includes('cleanBacks'));
     const pictures = table.fan.flatMap(({ picture }) => (picture ? [picture] : []));
     pictures.sort((a, b) => PICTURES[a.id].volts - PICTURES[b.id].volts);
     for (const picture of pictures) this.add(picture);

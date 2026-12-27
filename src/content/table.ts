@@ -8,8 +8,11 @@ export const TABLE = {
   volts: t('V', 'V'),
   amps: t('A', 'A'),
   switch: t('To her head!', '¡A su cabeza!'),
-  /** On the switch while nothing is charged. */
-  switchOff: t('Find a pair first', 'Primero busca un par'),
+  /** Below the switch, as long as it cannot be used. */
+  missingPairs: {
+    one: t('1 more pair first', 'Falta 1 par'),
+    many: t('{n} more pairs first', 'Faltan {n} pares'),
+  },
   liesLeft: t('What she still has', 'Lo que le queda'),
   lies: t('lies', 'mentiras'),
   truths: t('truths', 'verdades'),
@@ -56,6 +59,8 @@ export const TABLE = {
   },
   grown: t('So far: +{n}', 'Hasta ahora: +{n}'),
   overload: t('Overload x{n}', 'Sobrecarga x{n}'),
+  /** Only the best round of the night counts, and this one was weaker. */
+  notBetter: t('Your best round is still better', 'Tu mejor ronda sigue siendo mejor'),
   dust: t('Dust', 'Polvo'),
   nextNight: t('Next night', 'Siguiente noche'),
   stillSober: t('Still sober!', '¡Sigue sobria!'),

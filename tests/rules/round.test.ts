@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { blackoutsIn } from '../../src/rules/claims.ts';
 import type { Choice, Event, Part, Run } from '../../src/rules/model.ts';
 import { startNight } from '../../src/rules/night.ts';
-import { chanceOfMine, headAfterSwitch, risks } from '../../src/rules/odds.ts';
+import { afterSwitch, chanceOfMine, risks } from '../../src/rules/odds.ts';
 import { randomFrom, rollBelow, type RandomState } from '../../src/rules/random.ts';
+import { dealRound } from '../../src/rules/round.ts';
 import { choices, newRun, play } from '../../src/rules/run.ts';
 import {
   flip,
@@ -130,20 +131,44 @@ describe('a round', () => {
     expect(canSwitch()).toBe(true);
   });
 
-  it('the light that waits at the switch is exactly what the switch will bring', () => {
+  it('light and dust that wait at the switch are exactly what the switch will bring', () => {
     for (let seed = 1; seed <= 40; seed++) {
       playWildly(
         seed,
         (run, choice) => {
           if (choice.do !== 'switch' || run.tonight.length) return;
-          const promised = headAfterSwitch(run);
+          const promised = afterSwitch(run);
           const copy = JSON.parse(JSON.stringify(run)) as Run;
           const events = listen((tell) => play(copy, choice, tell));
-          const light = events.find(({ type }) => type === 'to her head');
-          expect(light?.type === 'to her head' ? light.after : run.head).toBe(promised);
+          const light = events.find((event) => event.type === 'to her head');
+          const flop = events.find((event) => event.type === 'she flops');
+          expect(promised.head).toBe(light?.after ?? run.head);
+          expect(promised.dust).toBe(flop?.dust ?? 0);
         },
         120,
       );
+    }
+  });
+
+  it('there is always a next goal: more light than she can take, and more dust for it', () => {
+    const run = tableWith([]);
+    run.limit = 10;
+    layCards(run, 'cat', 'cake', 'spool', 'blackout');
+    take(run, 'cat', 'mouth');
+    take(run, 'cake');
+    // 18 watts, three rounds left: 4 dust for the night and 3 for the rounds.
+    expect(afterSwitch(run)).toEqual({ head: 18, dust: 7, next: { times: 2, dust: 9 } });
+    run.limit = 1000;
+    expect(afterSwitch(run)).toEqual({ head: 18, dust: 0, next: null });
+  });
+
+  it('she never kisses the same lamp twice in a row', () => {
+    const run = tableWith(['spot', 'disco', 'lipstick']);
+    for (let round = 0; round < 60; round++) {
+      const kissedBefore = run.table.kissed;
+      dealRound({ run, tell: () => {} });
+      expect(run.table.kissed).toHaveLength(1);
+      expect(kissedBefore).not.toContain(run.table.kissed[0]);
     }
   });
 

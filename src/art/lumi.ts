@@ -169,7 +169,8 @@ export class Lumi {
   /** Where a point of the drawing is on the stage right now. */
   at(cam: Mat, x: number, y: number): [number, number] { const o = { x, y }; this.warp(x, y, o); return apply(this.matrix(cam), o.x, o.y); }
 
-  private look(extra = 0, rimK = 1): { tint: RGB; flat: { color: RGB; k: number }; rims: Rim[]; alpha: number; glow: RGB; vivid: number } {
+  /** How the light of the room falls on her, for everything that belongs to her. */
+  look(extra = 0, rimK = 1): { tint: RGB; flat: { color: RGB; k: number }; rims: Rim[]; alpha: number; glow: RGB; vivid: number } {
     const L = this.light; return { tint: [L.tint[0] * 0.92, L.tint[1] * 0.92, L.tint[2] * 0.92], flat: { color: L.shade, k: 0.96 * (1 - smooth(0, 0.46, L.lit)) }, rims: L.rims.map((r) => ({ ...r, k: r.k * rimK })), alpha: this.showNow, glow: [extra * 0.15, extra * 0.04, extra * 0.09], vivid: this.colourNow * 2 - 1 };
   }
   /** Wings, antennae, body and face. Cards are drawn by the scene after this, then `front`. */

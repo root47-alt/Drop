@@ -144,6 +144,13 @@
 .tb-slip.silent {
   opacity: 0.35;
 }
+/* No truths left: this part can only lie. */
+.tb-slip.must-lie {
+  background: #ffd3e2;
+}
+.tb-slip.must-lie.hot {
+  background: #ffe08a;
+}
 
 /* ---- pockets, dust, fuse ---- */
 .tb-pockets {
@@ -332,7 +339,7 @@
 .tb-switch span {
   position: absolute;
   left: 214px;
-  top: 50%;
+  top: 33%;
   width: 176px;
   transform: translateY(-50%);
   font: 400 60px/0.94 var(--num);
@@ -364,6 +371,36 @@
   transform-origin: 50% 50%;
   pointer-events: none;
   filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.45));
+}
+/* What stopping brings now, and the next goal. Or: how many pairs are missing. */
+.tb-prize {
+  position: absolute;
+  left: 214px;
+  top: 334px;
+  width: 200px;
+  text-align: left;
+  font: 400 40px/1.05 var(--num);
+}
+.tb-prize p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tb-prize b {
+  font-weight: 400;
+  color: #fff;
+}
+.tb-prize span {
+  color: var(--dust);
+}
+.tb-prize .next {
+  opacity: 0.55;
+}
+.tb .jar {
+  display: inline-block;
+  width: 28px;
+  height: 40px;
+  background: url('/art/table/jar.webp') center / contain no-repeat;
 }
 .tb-waiting {
   position: absolute;
@@ -453,6 +490,19 @@
   margin: 6px 0;
   color: #6b5a92;
 }
+.tb-nightcard .paid {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  font: 400 64px/1 var(--num);
+  color: #3d6b1f;
+}
+.tb-nightcard .paid .jar {
+  width: 44px;
+  height: 62px;
+}
 
 /* ---- your pictures ---- */
 .tb-volts {
@@ -474,6 +524,11 @@
   font-style: normal;
   color: #d9155a;
   margin-left: 6px;
+}
+/* She has wiped the cards: tonight no sticker works. */
+.no-stickers .tb-volts i {
+  color: #8d7a4a;
+  text-decoration: line-through;
 }
 
 /* ---- words that jump up ---- */
@@ -508,6 +563,9 @@
 .tb-float.big {
   font-size: 120px;
   color: #ffc861;
+}
+.tb-float.small {
+  font-size: 56px;
 }
 .tb-float.song {
   color: #ffb3cf;

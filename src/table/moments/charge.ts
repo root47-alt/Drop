@@ -34,6 +34,7 @@ export async function sendToHerHead(table: CardTable, event: ToHerHead): Promise
   sounds.intoHerHead(after / limit);
   await g.wait(strand.send() * 0.6);
   hud.meter.drain();
+  if (after === before) hud.floats.pop(g.tr(TABLE.notBetter), [960, 200], 'small', 1300);
   await hud.head.fill(before, after, limit, (times) => passed(table, times));
   mood.show(after, limit);
   sounds.play(mood.level);
@@ -43,7 +44,7 @@ export async function sendToHerHead(table: CardTable, event: ToHerHead): Promise
 /** The light in her head has just passed the limit (1), or many times the limit. */
 function passed(table: CardTable, times: number): void {
   const { g, strand, hud, sounds } = table;
-  const strength = 0.4 + 0.2 * MARKS.indexOf(times);
+  const strength = Math.min(1.2, 0.4 + 0.2 * MARKS.indexOf(times));
   strand.flareAll();
   g.world.shake(strength);
   sounds.enough(times);

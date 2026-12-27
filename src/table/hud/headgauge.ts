@@ -3,11 +3,14 @@ import { h } from '../../engine/dom.ts';
 import { clamp } from '../../engine/ease.ts';
 import type { Game } from '../../game.ts';
 import { TABLE } from '../../content/table.ts';
+import { OVERLOAD_STEPS } from '../../rules/night.ts';
 import { amount } from '../numbers.ts';
 import type { HeadTube } from '../tube.ts';
 
-/** Enough (1), and from here on so many times over. */
-export const MARKS = [1, 2, 5, 10, 25, 100];
+/** Enough (1), and then so many times over. */
+export const MARKS: readonly number[] = [1, ...OVERLOAD_STEPS];
+/** However many marks the light passes, it does not take longer than this. */
+const LONGEST_MS = 2600;
 
 export class HeadGauge {
   readonly el: HTMLElement;
@@ -43,7 +46,7 @@ export class HeadGauge {
   async fill(before: number, after: number, limit: number, onPass: (mark: number) => void): Promise<void> {
     this.tube.flash();
     const marks = MARKS.filter((mark) => before < mark * limit && after >= mark * limit);
-    const ms = 620 + 420 * clamp((after - before) / limit) + 260 * marks.length;
+    const ms = Math.min(LONGEST_MS, 620 + 420 * clamp((after - before) / limit) + 260 * marks.length);
     const isShown = !this.g.dir.hurried;
     await this.g.dir.tween(ms, (k) => {
       const now = before + (after - before) * k;

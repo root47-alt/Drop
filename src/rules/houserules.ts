@@ -58,9 +58,13 @@ export const HOUSE_RULES = {
       'She is so excited that everything on her fidgets.',
       'Está tan emocionada que no se le queda quieto nada.',
     ),
-    text: t('Three parts point at every card.', 'En cada carta señalan tres partes.'),
+    text: t(
+      'Three parts point at every card. She can take a quarter more.',
+      'En cada carta señalan tres partes. Ella aguanta un cuarto más.',
+    ),
     advice: t('More lies to catch, fewer quiet cards.', 'Más mentiras que descubrir, menos cartas calladas.'),
     from: 2,
+    limit: 1.25,
   },
   looseContact: {
     name: t('LOOSE CONTACT', 'FALSO CONTACTO'),
@@ -74,6 +78,7 @@ export const HOUSE_RULES = {
     ),
     advice: t('Stop before the dark, or gamble.', 'Para antes de la oscuridad, o arriésgate.'),
     from: 2,
+    dust: 2,
   },
   fullMoon: {
     name: t('FULL MOON', 'LUNA LLENA'),
@@ -87,6 +92,7 @@ export const HOUSE_RULES = {
       'Es una carta segura. Guárdala para las dos últimas.',
     ),
     from: 2,
+    dust: 1,
     limit: 1.25,
   },
   bow: {
@@ -115,6 +121,7 @@ export const HOUSE_RULES = {
       'Para antes. Una carta de amor sí sirve: sabe leer.',
     ),
     from: 2,
+    dust: 3,
   },
   stickyFinger: {
     name: t('STICKY FINGER', 'DEDO PEGAJOSO'),
@@ -125,6 +132,7 @@ export const HOUSE_RULES = {
     ),
     advice: t('Hang your weakest lamp there.', 'Cuelga ahí tu lámpara más débil.'),
     from: 2,
+    dust: 1,
   },
   coldStart: {
     name: t('COLD START', 'ARRANQUE EN FRÍO'),
@@ -132,6 +140,7 @@ export const HOUSE_RULES = {
     text: t('The first card is not free tonight.', 'Esta noche la primera carta no es gratis.'),
     advice: t('Start with a quiet card.', 'Empieza con una carta callada.'),
     from: 2,
+    dust: 1,
   },
   cleanBacks: {
     name: t('CLEAN CARDS', 'CARTAS LIMPIAS'),
@@ -139,6 +148,7 @@ export const HOUSE_RULES = {
     text: t('Stickers do nothing tonight.', 'Esta noche las calcomanías no hacen nada.'),
     advice: t('Trust your lamps, not your pictures.', 'Confía en tus lámparas, no en tus imágenes.'),
     from: 3,
+    dust: 2,
   },
   handOnSwitch: {
     name: t('HAND ON THE SWITCH', 'MANO EN EL INTERRUPTOR'),
@@ -152,6 +162,7 @@ export const HOUSE_RULES = {
       'Primero las cartas calladas, después las mentiras.',
     ),
     from: 3,
+    dust: 1,
   },
   allAtOnce: {
     name: t('ALL AT ONCE', 'TODO DE UNA VEZ'),
@@ -168,6 +179,7 @@ export const HOUSE_RULES = {
       'Las cargas chicas no valen nada. Ve por el premio mayor.',
     ),
     from: 3,
+    dust: 2,
     limit: 0.75,
   },
   kissyNight: {
@@ -209,6 +221,7 @@ export const HOUSE_RULES = {
       'Nada de rondas prudentes. Los trucos son para hoy.',
     ),
     from: 3,
+    dust: 3,
   },
 } satisfies Record<string, HouseRuleKind>;
 

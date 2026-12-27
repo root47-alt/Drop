@@ -14,7 +14,7 @@ export const ROUNDS = 4;
 export const SOCKETS = 8;
 
 /** She trains every day: watts she can take, night by night. */
-export const LIMITS = [60, 150, 400, 1100, 3000, 8000, 20000];
+export const LIMITS = [60, 150, 420, 1200, 3500, 10000, 26000];
 /** After the week she can take twice as much every night. */
 const ENDLESS_GROWTH = 2;
 
@@ -77,12 +77,18 @@ export function overloadDust(overload: number): number {
   return steps === 0 ? 0 : steps + 1;
 }
 
+/** What falls off her wings if she has flopped with so many times over what she can take. */
+export function dustOfAFlop(run: Run, overload: number): number {
+  const unusedRounds = run.rounds - run.round;
+  const forTooMuch = overloadDust(overload) * (1 + strengthOf(run, 'plasma'));
+  return DUST_FOR_A_NIGHT + unusedRounds * DUST_FOR_AN_UNUSED_ROUND + forTooMuch;
+}
+
 function sheFlops(session: Session): void {
   const { run, tell } = session;
   const overload = run.head / run.limit;
   const unusedRounds = run.rounds - run.round;
-  const dustForTooMuch = overloadDust(overload) * (1 + strengthOf(run, 'plasma'));
-  const dust = DUST_FOR_A_NIGHT + unusedRounds * DUST_FOR_AN_UNUSED_ROUND + dustForTooMuch;
+  const dust = dustOfAFlop(run, overload);
   run.dust += dust;
   countVictory(run, overload, unusedRounds);
   fire(session, 'flop', { roundsLeft: unusedRounds });

@@ -5,6 +5,7 @@ import type { Game } from '../../game.ts';
 import { PARTS, type Part, type Round, type Slips } from '../../rules/model.ts';
 import { TABLE } from '../../content/table.ts';
 import { note } from '../../ui/parts.ts';
+import { mustLie } from '../tags.ts';
 
 export class SlipSheet {
   readonly el: HTMLElement;
@@ -36,6 +37,7 @@ export class SlipSheet {
     for (let i = 0; i < lies; i++) marks.append(h('b.lie', null, '✗'));
     for (let i = 0; i < truths; i++) marks.append(h('b.truth', null, '✓'));
     this.rows[part].classList.toggle('silent', lies + truths === 0);
+    this.rows[part].classList.toggle('must-lie', mustLie({ lies, truths }));
   }
 
   /** These parts are pointing at what you look at. */

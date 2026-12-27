@@ -41,6 +41,12 @@ export class TableSounds {
     this.snd.sfx('stamp', { vol: 0.5 });
   }
 
+  /** A tag of a part that can only lie: somebody who listens knows it before looking. */
+  sureLie(): void {
+    this.snd.sfx('stamp', { vol: 0.6, rate: 1.12 });
+    this.snd.sfx('ant_twitch', { vol: 0.5, rate: 1.4, delay: 0.05 });
+  }
+
   /** A lie is caught. The more of them in a row, the higher it sounds. */
   caught(inARow: number): void {
     this.snd.sfx('called', { vol: 0.8, rate: Math.min(1.5, 0.94 + inARow * 0.06) });

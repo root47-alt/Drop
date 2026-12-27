@@ -1,6 +1,7 @@
 /** What somebody knows who counts the slips and does the sums. The game never says the risks aloud; robots and tests ask here. */
 import { blackoutsIn } from './claims.ts';
 import type { Part, Round, Run } from './model.ts';
+import { dustOfAFlop, OVERLOAD_STEPS } from './night.ts';
 import { canFlipSwitch, flipSwitch } from './round.ts';
 
 /** How likely this part is honest right now. */
@@ -54,17 +55,30 @@ function possibleBlackouts({ fan, magic }: Round, count: number): number[][] {
   return pairs.filter((pair) => known.every((card) => pair.includes(card)));
 }
 
-/** Watts in her head if you flip the switch now, after the last word of every lamp. The tube over her head shows it. */
-export function headAfterSwitch(run: Run): number {
-  if (!canFlipSwitch(run)) return run.head;
-  let { head } = run;
+/** What you get if you flip the switch now. The tube over her head and the paper at the switch show it. */
+export interface Prospect {
+  /** Watts in her head, after the last word of every lamp. */
+  head: number;
+  /** Dust that falls off her wings: 0 as long as she does not flop. */
+  dust: number;
+  /** The next goal: so many times over what she can take, and the dust you would get for that. */
+  next: { times: number; dust: number } | null;
+}
+
+export function afterSwitch(run: Run): Prospect {
+  const prospect: Prospect = { head: run.head, dust: 0, next: null };
+  if (!canFlipSwitch(run)) return prospect;
+  const future = structuredClone(run);
   flipSwitch({
-    run: structuredClone(run),
+    run: future,
     tell: (event) => {
-      if (event.type === 'to her head') head = event.after;
+      if (event.type === 'to her head') prospect.head = event.after;
+      if (event.type === 'she flops') prospect.dust = event.dust;
     },
   });
-  return head;
+  const times = OVERLOAD_STEPS.find((step) => prospect.head < step * run.limit);
+  if (prospect.dust && times) prospect.next = { times, dust: dustOfAFlop(future, times) };
+  return prospect;
 }
 
 /** How likely "mine!" is the right word. A truth points at the wrong word, a lie at the right one. */

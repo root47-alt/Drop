@@ -29,14 +29,15 @@ export async function showStep(table: CardTable, { event, run }: Step): Promise<
 
 const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   // ---------------------------------------------------------------- a night and its rounds
-  async night(table, { limit }, run) {
-    const { hud, strand, mood, sounds, signs } = table;
+  async night(table, { limit, paid }, run) {
+    const { hud, strand, mood, sounds, signs, sleeper } = table;
+    sleeper.wakeUp();
     strand.show(run);
-    hud.show(run);
+    hud.show({ ...run, dust: run.dust - paid });
     mood.show(0, limit);
     signs.show(run);
     sounds.play(0);
-    await showNightCard(table, run);
+    await showNightCard(table, run, paid);
   },
 
   async deal({ g, fan, partners, strand, hud, sounds, chain }, { kissed }, run) {
@@ -67,13 +68,13 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   },
 
   // ---------------------------------------------------------------- a card
-  async reveal({ fan, hud, g, chain }, { card, claims }, run) {
+  async reveal({ fan, hud, g, chain }, { card, blackouts, claims }, run) {
     chain.start();
     hud.say(null);
     hud.chalk.clear();
     fan.judge(claims, run.table.slips);
     if (!run.table.magic.honest) hud.slips.spend(claims);
-    await fan.takeOut(card);
+    await fan.takeOut(card, blackouts.includes(card));
     await g.wait(120);
   },
 
@@ -157,8 +158,9 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   blackout: (table, _event, run) => powerCut(table, run),
 
   async words(table, { claims }, run) {
-    const { g, hud, mood, partners, words } = table;
+    const { g, hud, mood, partners, words, signs } = table;
     hud.slips.show(run.table.slips);
+    signs.show(run);
     partners.duck(true);
     words.open();
     await g.wait(260);

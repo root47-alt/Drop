@@ -136,10 +136,12 @@ export class Fan {
 
   // ------------------------------------------------------------------ tags
 
-  /** This part of her points at the card. */
+  /** This part of her points at the card. Several parts on one card are clipped together: all of them lie, or none. */
   tag({ part, card }: Omit<Claim, 'lie'>, slips: Slips): void {
+    const view = this.view(card);
     this.pointing.push({ part, card });
-    this.view(card).tags.push({ tex: this.tags.open(part, slips), k: new Spring(2.2, 1, 300, 0.55) });
+    view.tags.push({ tex: this.tags.open(part, slips), k: new Spring(2.2, 1, 300, 0.55) });
+    view.clip = this.tags.clip;
   }
 
   /** The tags show what they were: a lie or the truth. */
@@ -208,10 +210,11 @@ export class Fan {
 
   // ------------------------------------------------------------------ taking a card
 
-  /** The card leaves her hands, comes to you and turns round. */
-  async takeOut(card: number): Promise<void> {
+  /** The card leaves her hands, comes to you and turns round. `keepTags`: one still sees who has pointed at it. */
+  async takeOut(card: number, keepTags = false): Promise<void> {
     const { world, g } = this;
     const view = this.pull(card);
+    if (!keepTags) view.tags = [];
     this.sounds.takeCard();
     await g.wait(110);
     view.flip.to = 1;
@@ -223,6 +226,7 @@ export class Fan {
   /** The card lies open in the middle, without any show. */
   layInTheMiddle(card: number): void {
     const view = this.pull(card);
+    view.tags = [];
     view.jump(MIDDLE.x, MIDDLE.y, 0, 1.24);
     view.flip.snap(1);
     this.world.layout();
@@ -239,7 +243,6 @@ export class Fan {
     view.z = 200;
     view.jump(x, y, view.r.x, view.s.x);
     view.to(MIDDLE.x, MIDDLE.y, 0, 1.24);
-    view.tags = [];
     this.taken = view;
     return view;
   }
@@ -249,6 +252,7 @@ export class Fan {
     const view = this.taken;
     if (!view) return;
     this.taken = null;
+    view.tags = [];
     view.flip.to = 0;
     view.zone = 'lumi';
     view.z = 50;

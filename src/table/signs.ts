@@ -3,7 +3,8 @@
  * Nothing here is said in words only.
  */
 import { isDarkCard } from '../rules/claims.ts';
-import { headAfterSwitch } from '../rules/odds.ts';
+import { isLastNight } from '../rules/night.ts';
+import { afterSwitch } from '../rules/odds.ts';
 import { HOUSE_RULES, type HouseRuleId, type HouseRuleKind } from '../rules/houserules.ts';
 import type { Part, Run } from '../rules/model.ts';
 import { pairsBeforeTheSwitch } from '../rules/round.ts';
@@ -72,9 +73,11 @@ export class Signs {
   /** The charge at the switch, in the tube over her head. The decision to stop should not need a calculator. */
   private showWhatWaits(run: Run): void {
     const { head, meter } = this.table.hud;
-    const after = headAfterSwitch(run);
-    head.promise(after);
-    meter.showEnough(after >= run.limit);
+    const prospect = afterSwitch(run);
+    head.promise(prospect.head);
+    const missingPairs = pairsBeforeTheSwitch(run) - run.table.pairs;
+    if (missingPairs > 0) meter.showMissingPairs(missingPairs);
+    else meter.showProspect(prospect, run.limit, !isLastNight(run));
   }
 
   private update(dt: number): void {

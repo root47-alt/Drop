@@ -1,10 +1,12 @@
 /**
  * The neon tube over her head, where both ends of the string meet.
- * The more light she has in there, the further it glows.
+ * The more light she has in there, the further it glows. Once it is full it starts again in the next colour,
+ * up to twice as much as she can take, three times, five times and so on.
  */
 import { INK } from '../art/brush.ts';
 import { clamp, damp, lerp } from '../engine/ease.ts';
 import { Mesh, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
+import { OVERLOAD_STEPS } from '../rules/night.ts';
 import type { Scenery } from '../scenes/world.ts';
 
 const LEFT = 620;
@@ -15,8 +17,16 @@ const BOW = 12;
 const THICKNESS = 30;
 const SHINE = 170;
 
-const PINK: RGB = [1, 0.2, 0.5];
-const GOLD: RGB = [1, 0.66, 0.14];
+/** One colour for every time the tube is filled. After the last one it begins again with the first. */
+const COLOURS: readonly RGB[] = [
+  [1, 0.2, 0.5],
+  [1, 0.66, 0.14],
+  [0.36, 1, 0.62],
+  [0.3, 0.72, 1],
+  [0.74, 0.42, 1],
+];
+/** Where the tube is full, in times of what she can take. */
+const FULL_AT: readonly number[] = [0, 1, ...OVERLOAD_STEPS];
 
 /** Everything is painted as a straight strip and bent afterwards. */
 const STRIP = { length: 1296, thickness: 96, columns: 32 } as const;
@@ -24,9 +34,9 @@ const STRIP = { length: 1296, thickness: 96, columns: 32 } as const;
 const CLIPS = [0.3, 0.6, 0.85];
 
 export class HeadTube implements Scenery {
-  /** How full her head is: 1 is all she can take. */
+  /** How much light is in her head: 1 is all she can take. */
   fill = 0;
-  /** How full it would be if you flipped the switch now. */
+  /** How much it would be if you flipped the switch now. */
   promise = 0;
   /** 1 as long as there is power. */
   power = 1;
@@ -68,29 +78,29 @@ export class HeadTube implements Scenery {
     this.bend(1, THICKNESS);
     gfx.mesh(this.back, mesh, view);
     this.drawPromise(view);
-    this.drawLight(view, clamp(this.lit));
+    for (const { part, colour } of layersOf(this.lit)) this.drawLight(view, part, colour);
     this.bend(1, THICKNESS);
     gfx.mesh(this.glass, mesh, view);
   }
 
-  /** The charge that waits at the switch: a faint light that breathes, and gold as soon as it is enough. */
+  /** The charge that waits at the switch: a faint light that breathes, and faster as soon as it is enough. */
   private drawPromise(view: Mat): void {
     if (this.promised <= this.lit + 0.004) return;
     const { gfx, mesh } = this;
     const isEnough = this.promise >= 1;
     const breath = 0.5 + 0.5 * Math.sin(this.time * (isEnough ? 7 : 3.4));
-    const full = clamp(this.promised);
-    this.bend(full, THICKNESS);
-    gfx.mesh(this.light, mesh, view, {
-      tint: scaled(isEnough ? GOLD : PINK, (0.42 + 0.3 * breath) * this.powerNow),
-      uv: [0, 0, full, 1],
-    });
+    for (const { part, colour } of layersOf(this.promised)) {
+      this.bend(part, THICKNESS);
+      gfx.mesh(this.light, mesh, view, {
+        tint: scaled(colour, (0.42 + 0.3 * breath) * this.powerNow),
+        uv: [0, 0, part, 1],
+      });
+    }
   }
 
-  private drawLight(view: Mat, full: number): void {
+  private drawLight(view: Mat, full: number, color: RGB): void {
     if (full < 0.004) return;
     const { gfx, mesh } = this;
-    const color = this.lit >= 1 ? GOLD : PINK;
     const flicker = 0.94 + 0.04 * Math.sin(this.time * 7.3) + 0.02 * Math.sin(this.time * 31);
     const strength = (flicker + this.surge * 0.8) * this.powerNow;
     this.bend(full, SHINE);
@@ -112,6 +122,22 @@ export class HeadTube implements Scenery {
       out.y = TOP + BOW * fromMiddle * fromMiddle + (v - 0.5) * thickness;
     });
   }
+}
+
+interface Layer {
+  /** How much of the tube it fills. */
+  part: number;
+  colour: RGB;
+}
+
+/** The light that runs through the tube now, and below it the one that has filled it before. */
+function layersOf(times: number): Layer[] {
+  const layer = FULL_AT.findLastIndex((full) => times >= full);
+  const next = FULL_AT[layer + 1] ?? Infinity;
+  const part = clamp((times - FULL_AT[layer]) / (next - FULL_AT[layer]));
+  const running: Layer = { part, colour: COLOURS[layer % COLOURS.length] };
+  if (layer === 0) return [running];
+  return [{ part: 1, colour: COLOURS[(layer - 1) % COLOURS.length] }, running];
 }
 
 const lighter = (color: RGB, k: number): RGB => color.map((v) => lerp(v, 1, clamp(k))) as RGB;

@@ -11,6 +11,7 @@ import { Mood } from './mood.ts';
 import { Partners } from './partners.ts';
 import { showStep } from './show.ts';
 import { Signs } from './signs.ts';
+import { Sleeper } from './sleeper.ts';
 import { TableSounds } from './sounds.ts';
 import { playInSteps, type Step } from './steps.ts';
 import { Strand } from './strand.ts';
@@ -41,6 +42,7 @@ export class CardTable {
     readonly strand: Strand,
     private readonly tube: HeadTube,
     readonly circling: CirclingLights,
+    readonly sleeper: Sleeper,
   ) {
     this.sounds = new TableSounds(g.snd);
     this.voice = new Voice(g);
@@ -55,20 +57,21 @@ export class CardTable {
   }
 
   static async open(g: Game, run: Run): Promise<CardTable> {
-    const pictures = await loadLamps(g.gfx);
+    const [pictures, sleeper] = await Promise.all([loadLamps(g.gfx), Sleeper.load(g)]);
     const strand = new Strand(g.gfx, g.world.art, pictures);
     const tube = new HeadTube(g.gfx);
     const circling = lightsOverHerHead(g, strand);
     hangUp(g, strand, tube, circling);
     g.world.look(CAMERA.x, CAMERA.y, CAMERA.zoom, true);
-    const table = new CardTable(g, run, strand, tube, circling);
+    const table = new CardTable(g, run, strand, tube, circling, sleeper);
     if (import.meta.env.DEV) Object.assign(window, { __table: table });
     return table;
   }
 
   /** The whole table as the run is now, without any show. */
   restore(): void {
-    const { run, strand, fan, partners, hud, mood } = this;
+    const { run, strand, fan, partners, hud, mood, sleeper } = this;
+    sleeper.wakeUp();
     strand.show(run);
     hud.show(run);
     mood.show(run.head, run.limit);
