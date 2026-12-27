@@ -156,14 +156,20 @@ export interface Stats {
   givenLamps: number;
   lampsOut: number;
   lostRounds: number;
+  /** The most watts that a Blackout has swallowed at once. */
+  biggestLoss: number;
   mostDust: number;
   /** The most times over that she got what she can take. */
   mostOverload: number;
   /** Nights won in the first and in the last round. */
   firstRoundNights: number;
   lastRoundNights: number;
-  /** Nights won with three lit lamps or fewer. */
+  /** Nights from the fourth on that were won with three lit lamps or fewer. */
   darkNights: number;
+  /** Nights won after three lost charges. */
+  comebackNights: number;
+  /** Nights with house rules that paid dust. */
+  paidNotes: number;
   /** Nights won without a single caught lie. */
   blindNights: number;
   /** Rounds in which all four parts were caught. */
@@ -190,10 +196,11 @@ export interface Run {
   night: number;
   /** She stayed sober and comes again: the next night is this one once more. */
   again: boolean;
-  /** Rounds, pairs and caught lies of tonight. */
+  /** Rounds, pairs, caught lies and lost charges of tonight. */
   round: number;
   pairsTonight: number;
   caughtTonight: number;
+  lostTonight: number;
   /** Lies caught in a row tonight. Every one brings one amp more than the one before. */
   inARow: number;
   /** Rounds you have tonight. */

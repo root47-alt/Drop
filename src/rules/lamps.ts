@@ -326,7 +326,7 @@ export const LAMPS = {
     ),
     colour: 'rose',
     price: 5,
-    deed: 'lastRound',
+    deed: 'comeback',
     on: { deal: (flare) => flare.amps(5 * flare.run.round) },
   }),
 
@@ -389,7 +389,7 @@ export const LAMPS = {
     ),
     colour: 'red',
     price: 6,
-    deed: 'blackouts',
+    deed: 'bigLoss',
     label: 'A',
     on: { deal: (flare) => flare.amps(flare.lamp.grown), blackout: (flare) => flare.grow(2) },
   }),
@@ -600,7 +600,7 @@ export const LAMPS = {
     ),
     colour: 'red',
     price: 5,
-    deed: 'returned',
+    deed: 'manyReturned',
     label: 'V',
     on: { deal: (flare) => flare.volts(flare.lamp.grown), returned: (flare) => flare.grow(15) },
   }),
@@ -661,7 +661,7 @@ export const LAMPS = {
     ),
     colour: 'violet',
     price: 5,
-    deed: 'jackpots',
+    deed: 'manyJackpots',
     label: 'A',
     on: { deal: (flare) => flare.amps(flare.lamp.grown), jackpot: (flare) => flare.grow(3) },
   }),
@@ -685,7 +685,7 @@ export const LAMPS = {
     ),
     colour: 'clear',
     price: 5,
-    deed: 'rules',
+    deed: 'dared',
     on: { switch: (flare) => flare.amps(3 * flare.run.pastRules.length) },
   }),
   genie: lamp({
@@ -700,7 +700,7 @@ export const LAMPS = {
     text: t('Dust for too much light counts twice.', 'El polvo por luz de más cuenta doble.'),
     colour: 'violet',
     price: 4,
-    deed: 'tenTimes',
+    deed: 'hugeOverload',
     on: {},
   }),
   bag: lamp({
@@ -728,7 +728,7 @@ export const LAMPS = {
     text: t('Switch: +1 A for every 5 V.', 'Interruptor: +1 A por cada 5 V.'),
     colour: 'clear',
     price: 6,
-    deed: 'thousand',
+    deed: 'bigCharge',
     on: { switch: (flare) => flare.amps(Math.floor(flare.round.meter.volts / 5)) },
   }),
   ufo: lamp({
@@ -747,7 +747,7 @@ export const LAMPS = {
     text: t('Does what the lamp on its right does.', 'Hace lo mismo que la lámpara de su derecha.'),
     colour: 'rose',
     price: 6,
-    deed: 'fullString',
+    deed: 'hugeCharge',
     on: {},
   }),
   keyhole: lamp({
@@ -755,7 +755,7 @@ export const LAMPS = {
     text: t('In every round, one of her cards lies open.', 'En cada ronda, una de sus cartas está abierta.'),
     colour: 'clear',
     price: 7,
-    deed: 'halfway',
+    deed: 'lastNight',
     on: {},
   }),
   rainbow: lamp({
@@ -763,7 +763,7 @@ export const LAMPS = {
     text: t('Counts as every colour.', 'Cuenta como todos los colores.'),
     colour: 'every',
     price: 6,
-    deed: 'lastNight',
+    deed: 'fourColours',
     on: {},
   }),
 } satisfies Record<string, LampKind>;
@@ -780,9 +780,11 @@ const GLASS_COLOURS: readonly Colour[] = ['red', 'rose', 'mint', 'violet'];
 const isOfColour = (lamp: Lamp, colour: Colour): boolean =>
   [colour, 'every'].includes(lampKind(lamp.id).colour);
 
-/** Is there a light in every colour? */
-const allColoursBurn = (run: Run): boolean =>
-  GLASS_COLOURS.every((colour) => litLamps(run).some((lamp) => isOfColour(lamp, colour)));
+/** How many of the four colours burn on the string. */
+export const coloursOnString = (run: Run): number =>
+  GLASS_COLOURS.filter((colour) => litLamps(run).some((lamp) => isOfColour(lamp, colour))).length;
+
+const allColoursBurn = (run: Run): boolean => coloursOnString(run) === GLASS_COLOURS.length;
 
 /** How many lamps burn in the colour you have most of. */
 const mostCommonColour = (run: Run): number =>

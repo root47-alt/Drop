@@ -1,4 +1,7 @@
-/** The list of deeds. What a deed brings hangs in front of her, and on the paper stands what this player has reached so far. */
+/**
+ * The list of deeds, on both sides of a sheet. What a deed brings hangs in front of her,
+ * and on her paper stands what this player has reached so far.
+ */
 import { COLLECTION } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
 import type { T } from '../../engine/i18n.ts';
@@ -15,30 +18,56 @@ import type { Board, Exhibit } from './exhibit.ts';
 import type { Showcase } from './showcase.ts';
 import './deedlist.css';
 
-/** The place for all deeds, and the height of a line if there is room enough. */
-const LIST = { width: 910, height: 800, line: 58 };
+/** One side has so many deeds, and a last line for turning the sheet over. */
+const DEEDS_ON_A_SIDE = 17;
+const LIST = { width: 910, line: 44 };
 const REWARD_SIZE = 1.2;
 
 export class DeedList implements Board {
   readonly el = h('div.co-deeds');
   readonly first: HTMLElement;
+  private readonly rows: HTMLElement[];
+  private side = 0;
 
   constructor(
     private readonly g: Game,
     private readonly showcase: Showcase,
   ) {
-    const line = Math.min(LIST.line, LIST.height / DEED_IDS.length);
-    const rows = DEED_IDS.map((id) => this.row(id));
-    this.el.style.cssText = `--line:${line}px`;
-    this.el.append(...rows);
-    this.first = rows.find((_, nth) => !this.isDone(DEED_IDS[nth])) ?? rows[0];
+    const nextDeed = Math.max(
+      0,
+      DEED_IDS.findIndex((id) => !this.isDone(id)),
+    );
+    this.rows = DEED_IDS.map((id) => this.row(id));
+    this.first = this.rows[nextDeed];
+    this.el.style.cssText = `--line:${LIST.line}px`;
+    this.el.append(...this.rows, this.turner());
+    this.showSide(sideOf(nextDeed));
+    requestAnimationFrame(() => note(this.el, { seed: 9, torn: 'b', drop: 12, line: 5 }));
+  }
+
+  private showSide(side: number): void {
+    this.side = side;
+    for (const [nth, row] of this.rows.entries()) row.classList.toggle('off', sideOf(nth) !== side);
     requestAnimationFrame(() => {
-      note(this.el, { seed: 9, torn: 'b', drop: 12, line: 5 });
-      for (const row of rows) snug(row.querySelector('span')!, line, LIST.width);
+      for (const row of this.rows) {
+        if (!row.classList.contains('off')) snug(row.querySelector('span')!, LIST.line, LIST.width);
+      }
     });
   }
 
-  private isDone = (id: DeedId): boolean => this.g.data.profile.deeds.includes(id);
+  private turner(): HTMLElement {
+    const { g } = this;
+    const turnOver = (): void => {
+      g.snd.sfx('page');
+      this.showSide(1 - this.side);
+      this.el.animate([{ scale: '0 1' }, { scale: '1 1' }], { duration: 160, easing: 'ease-out' });
+    };
+    return h('button.co-deed.co-turn', { onclick: turnOver }, h('span', null, g.tr(COLLECTION.turnOver)));
+  }
+
+  private isDone(id: DeedId): boolean {
+    return this.g.data.profile.deeds.includes(id);
+  }
 
   private row(id: DeedId): HTMLElement {
     const isDone = this.isDone(id);
@@ -69,6 +98,8 @@ export class DeedList implements Board {
     return [h('h2', null, g.tr(COLLECTION.records)), ...rows];
   }
 }
+
+const sideOf = (nth: number): number => Math.floor(nth / DEEDS_ON_A_SIDE);
 
 function recordsOf(profile: Profile): [name: T, value: string][] {
   const { runs, wins, bestNight, bestWatts, longestStreak, days } = profile;

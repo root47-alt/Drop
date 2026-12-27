@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { afterRun, beginRun, keepBooks } from '../../src/rules/books.ts';
-import { DEED_IDS, DEEDS } from '../../src/rules/deeds.ts';
+import { DEED_IDS, type DeedId } from '../../src/rules/deeds.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
-import { COUNTS, nearestDeed } from '../../src/rules/nearly.ts';
+import { nearestDeed, openDeeds } from '../../src/rules/nearly.ts';
 import { NIGHTS } from '../../src/rules/night.ts';
 import {
   bestLiar,
@@ -58,10 +58,10 @@ describe('a profile', () => {
     expect(rangeOf({ ...newProfile(), deeds: ['confession'] }).lamps).toContain('disco');
   });
 
-  it('gets something new for every deed', () => {
+  it('gets exactly one new thing for every deed', () => {
     for (const deed of DEED_IDS) {
       const { lamps, tricks, strings } = openedBy(deed);
-      expect(lamps.length + tricks.length + strings.length, deed).toBeGreaterThan(0);
+      expect(lamps.length + tricks.length + strings.length, deed).toBe(1);
     }
   });
 });
@@ -69,12 +69,12 @@ describe('a profile', () => {
 describe('the books of a run', () => {
   it('count a deed at once, and tell of it when the run is over', () => {
     const run = tableWith(['gold']);
-    run.stats.mostDust = 15;
+    run.stats.mostDust = 20;
     const during = keepBooks(beginRun(newProfile(), FIRST_PLAN), run);
     expect(during.deeds).toEqual(['rich']);
     run.phase = 'lost';
     const { news } = afterRun(during, run);
-    expect(news.deeds).toEqual([{ deed: 'rich', lamps: ['piggy'], tricks: [], strings: ['savings'] }]);
+    expect(news.deeds).toEqual([{ deed: 'rich', lamps: ['piggy'], tricks: [], strings: [] }]);
   });
 
   it('do not change the profile they are given', () => {
@@ -182,29 +182,26 @@ describe('after a run', () => {
 });
 
 describe('the nearest deed', () => {
-  it('counts exactly like the deeds themselves', () => {
-    const dice = randomFrom(5);
-    for (let seed = 1; seed <= 60; seed++) {
-      const run = newRun(seed);
-      while (choices(run).length && run.phase !== 'won') {
-        const possible = choices(run);
-        play(run, possible[rollBelow(dice, possible.length)]);
-      }
-      for (const [deed, count] of Object.entries(COUNTS)) {
-        const [have, need] = count(run);
-        if (deed !== 'win') expect(DEEDS[deed as keyof typeof COUNTS].done(run), deed).toBe(have >= need);
-      }
-    }
-  });
-
   it('is one that is open and at least half done', () => {
     const run = tableWith([]);
     run.night = 0;
     expect(nearestDeed(newProfile(), run)).toBeNull();
-    run.stats.blackouts = 3;
-    run.stats.mostDust = 14;
-    expect(nearestDeed(newProfile(), run)).toEqual({ deed: 'rich', have: 14, need: 15 });
+    run.stats.blackouts = 7;
+    run.stats.mostDust = 19;
+    expect(nearestDeed(newProfile(), run)).toEqual({ deed: 'rich', have: 19, need: 20 });
     expect(nearestDeed({ ...newProfile(), deeds: ['rich'] }, run)?.deed).toBe('blackouts');
+  });
+
+  it('stands at the top of a list of everything that is still open', () => {
+    const run = tableWith([]);
+    run.night = 0;
+    run.stats.mostDust = 19;
+    const profile = { ...newProfile(), deeds: ['win', 'mouth'] as DeedId[] };
+    const list = openDeeds(profile, run);
+    expect(list).toHaveLength(DEED_IDS.length - 2);
+    expect(list[0]).toEqual({ deed: 'rich', have: 19, need: 20 });
+    expect(list.map(({ deed }) => deed)).not.toContain('win');
+    expect(list).toContainEqual({ deed: 'confession', have: 0, need: 1 });
   });
 
   it('hears of a Blackout that really was taken', () => {

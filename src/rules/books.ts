@@ -61,14 +61,14 @@ const runningOf = ({ running }: Profile, { start, tariff }: Run): Running =>
 export function keepBooks(before: Profile, run: Run, events: readonly Event[] = []): Profile {
   const profile = structuredClone(before);
   const running = (profile.running = runningOf(profile, run));
-  noteDeeds(profile, running, run);
   noteThings(profile, running, run);
+  noteDeeds(profile, running, run);
   noteLiars(running, events);
   return profile;
 }
 
 function noteDeeds(profile: Profile, running: Running, run: Run): void {
-  const done = deedsOf(run).filter((deed) => !profile.deeds.includes(deed));
+  const done = deedsOf(run, profile).filter((deed) => !profile.deeds.includes(deed));
   profile.deeds.push(...done);
   running.deeds.push(...done);
 }
