@@ -13,12 +13,13 @@ export interface Ware {
   deed?: DeedId;
 }
 
-export function linesAbout(g: Game, ware: Ware, state: State): HTMLElement[] {
+/** `memories`: what you have been through with it, if it is yours. */
+export function linesAbout(g: Game, ware: Ware, state: State, ...memories: HTMLElement[]): HTMLElement[] {
   if (state === 'unknown') return [h('h2', null, g.tr(COLLECTION.unknown)), h('hr'), ...wayToIt(g, ware)];
-  const lines: HTMLElement[] = [h('h2', null, g.tr(ware.name)), h('p', null, g.tr(ware.text))];
-  if (state === 'seen') lines.push(h('hr'), h('p.fr-red', null, g.tr(COLLECTION.neverOwned)));
-  else if (ware.deed) lines.push(h('hr'), earnedWith(g, ware.deed));
-  return lines;
+  const lines = [h('h2', null, g.tr(ware.name)), h('p', null, g.tr(ware.text))];
+  if (state === 'seen') return [...lines, h('hr'), h('p.fr-red', null, g.tr(COLLECTION.neverOwned))];
+  if (ware.deed) memories.unshift(earnedWith(g, ware.deed));
+  return memories.length ? [...lines, h('hr'), ...memories] : lines;
 }
 
 const earnedWith = (g: Game, deed: DeedId): HTMLElement =>

@@ -13,7 +13,7 @@ import { snug } from '../../ui/loud.ts';
 import { note } from '../../ui/parts.ts';
 import { checkbox } from '../frame/checkbox.ts';
 import { noveltiesOf } from '../frame/novelties.ts';
-import { amount } from '../numbers.ts';
+import { amount, inWatts } from '../numbers.ts';
 import type { Board, Exhibit } from './exhibit.ts';
 import type { Showcase } from './showcase.ts';
 import './deedlist.css';
@@ -42,7 +42,7 @@ export class DeedList implements Board {
     this.el.style.cssText = `--line:${LIST.line}px`;
     this.el.append(...this.rows, this.turner());
     this.showSide(sideOf(nextDeed));
-    requestAnimationFrame(() => note(this.el, { seed: 9, torn: 'b', drop: 12, line: 5 }));
+    requestAnimationFrame(() => note(this.el, { seed: 9, ear: 'br', drop: 12, line: 5 }));
   }
 
   private showSide(side: number): void {
@@ -110,7 +110,7 @@ function recordsOf(profile: Profile): [name: T, value: string][] {
     [COLLECTION.runs, amount(runs)],
     [COLLECTION.wins, amount(wins)],
     [COLLECTION.bestNight, amount(bestNight)],
-    [COLLECTION.bestWatts, `${amount(bestWatts)} W`],
+    [COLLECTION.bestWatts, inWatts(bestWatts).join(' ')],
     [COLLECTION.streak, amount(longestStreak)],
     [COLLECTION.daysInARow, amount(daysInARow(days, dayOf(new Date())))],
   ];

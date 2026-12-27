@@ -165,9 +165,9 @@ function settleUp({ g, run }: CardTable): BillFacts {
 
 /** One more sentence for the bill: what this try at the run of the day was worth, or how many runs were won in a row. */
 function footOfTheBill(g: Game, before: Profile): string | null {
-  const day = before.running?.plan.day;
+  const { running } = before;
   const { streak } = g.data.profile;
-  if (day) return g.tr(before.days[day] ? RESULT.practice : RESULT.firstTry);
+  if (running?.plan.day) return g.tr(running.isPractice ? RESULT.practice : RESULT.firstTry);
   return streak > 1 ? g.tr(RESULT.inARow, { n: streak }) : null;
 }
 

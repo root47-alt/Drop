@@ -41,6 +41,8 @@ export interface Plan {
 /** The run on the table, as far as the rules do not know about it. */
 export interface Running {
   plan: Plan;
+  /** One more try at the run of a day. Only the first one counts. */
+  isPractice: boolean;
   /** Lamps that hang on this player's string for the first time. */
   firsts: LampId[];
   /** Whose lies ended in a Blackout, and how often. */
@@ -68,6 +70,8 @@ export interface Profile {
   lamps: Met<LampId>;
   /** Lamps that have shone on the wall of the collection already. The others light up at the next visit. */
   admired: LampId[];
+  /** A moon for every lamp that has won a run. The number is the hardest tariff it has won with. */
+  moons: Partial<Record<LampId, number>>;
   tricks: Met<TrickId>;
   stickers: Met<StickerId>;
   /** House rules this player has lived through. */
@@ -99,6 +103,7 @@ export const newProfile = (): Profile => ({
   bestNight: 0,
   lamps: nothingMet(),
   admired: [],
+  moons: {},
   tricks: nothingMet(),
   stickers: nothingMet(),
   houseRules: [],
@@ -124,6 +129,9 @@ export function completeProfile(saved: Partial<Profile> = {}): Profile {
     arrived: known(DEED_IDS, saved.arrived ?? all.deeds),
     lamps: met(LAMP_IDS, all.lamps),
     admired: known(LAMP_IDS, all.admired),
+    moons: Object.fromEntries(
+      known(LAMP_IDS, Object.keys(all.moons) as LampId[]).map((id) => [id, all.moons[id]]),
+    ),
     tricks: met(TRICK_IDS, all.tricks),
     stickers: met(STICKER_IDS, all.stickers),
     houseRules: known(HOUSE_RULE_IDS, all.houseRules),

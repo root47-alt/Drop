@@ -1,17 +1,43 @@
 /** Your lamps over the table after a run: they are painted on the stage, so every one of them gets an invisible button. */
+import { COLLECTION } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
-import { lampKind } from '../../rules/lamps.ts';
-import type { CardTable } from '../cardtable.ts';
+import { lampKind, type LampId } from '../../rules/lamps.ts';
 import { note } from '../../ui/parts.ts';
+import type { CardTable } from '../cardtable.ts';
+import { moonFor, stick } from './moon.ts';
+import type { FrameSounds } from './sounds.ts';
+
+const NEXT_MOON_MS = 110;
 
 export class OwnString {
   readonly el = h('div');
-  readonly buttons: HTMLElement[];
+  /** One for every lamp, by its socket. */
+  private readonly places = new Map<number, HTMLElement>();
   private tip: HTMLElement | null = null;
 
   constructor(private readonly table: CardTable) {
-    this.buttons = table.run.sockets.flatMap((lamp, socket) => (lamp ? [this.button(socket)] : []));
+    for (const [socket, lamp] of table.run.sockets.entries())
+      if (lamp) this.places.set(socket, this.button(socket));
     this.el.append(...this.buttons);
+  }
+
+  get buttons(): HTMLElement[] {
+    return [...this.places.values()];
+  }
+
+  /** The run is won: these lamps get a moon, one after the other. */
+  async giveMoons(lamps: readonly LampId[], sounds: FrameSounds): Promise<void> {
+    const { g, run, strand } = this.table;
+    let nth = 0;
+    for (const [socket, button] of this.places) {
+      if (!lamps.includes(run.sockets[socket]!.id)) continue;
+      const moon = moonFor(run.tariff);
+      button.append(moon);
+      stick(moon);
+      strand.flare(socket);
+      sounds.shinesOnTheWall(nth++);
+      await g.wait(NEXT_MOON_MS);
+    }
   }
 
   private button(socket: number): HTMLElement {
@@ -34,6 +60,7 @@ export class OwnString {
       { style: { left: `${left}px`, top: `${y + 74}px` } },
       h('b', null, g.tr(name)),
       h('p', null, g.tr(text)),
+      run.phase === 'won' && h('p.asleep', null, g.tr(COLLECTION.sleptUnder, { n: run.tariff })),
     );
     this.el.append(this.tip);
     note(this.tip, { seed: socket + 2, drop: 7, line: 4 });

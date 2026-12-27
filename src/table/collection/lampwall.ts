@@ -6,6 +6,7 @@ import { LAMP_IDS, lampKind, type LampId } from '../../rules/lamps.ts';
 import { newOnTheWall } from '../../rules/profile.ts';
 import { cable, hangsAt } from '../frame/garland.ts';
 import { hangingLamp, setLook, swing, type LampLook } from '../frame/hanglamp.ts';
+import { moonFor } from '../frame/moon.ts';
 import { FrameSounds } from '../frame/sounds.ts';
 import { stateOf, type Board, type Exhibit, type State } from './exhibit.ts';
 import type { Showcase } from './showcase.ts';
@@ -81,6 +82,8 @@ export class LampWall implements Board {
     const button = h('button.co-lamp', { style: `--size:${size}` }, lamp);
     button.style.left = `${part * WALL.width}px`;
     button.style.top = `${hangsAt(part, WALL.sag) + CORD}px`;
+    const tariff = this.g.data.profile.moons[id];
+    if (tariff) button.append(moonFor(tariff));
     button.addEventListener('pick', () => this.showcase.show(this.exhibit(id)));
     button.addEventListener('click', () => {
       swing(lamp);
@@ -93,7 +96,15 @@ export class LampWall implements Board {
     const state = this.stateOf(id);
     const lamp = hangingLamp(id, { look: LOOKS[state], ...LARGE });
     lamp.classList.add('co-large');
-    return { state, things: [lamp], lines: linesAbout(this.g, lampKind(id), state) };
+    return { state, things: [lamp], lines: linesAbout(this.g, lampKind(id), state, this.herSleep(id)) };
+  }
+
+  /** Has a run been won with it? */
+  private herSleep(id: LampId): HTMLElement {
+    const { g } = this;
+    const tariff = g.data.profile.moons[id];
+    if (!tariff) return h('p.co-asleep', null, g.tr(COLLECTION.notYetUnder));
+    return h('p.co-asleep', null, moonFor(tariff), g.tr(COLLECTION.sleptUnder, { n: tariff }));
   }
 }
 

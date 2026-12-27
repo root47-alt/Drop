@@ -2,10 +2,9 @@
 import { deedsOf } from './deeds.ts';
 import { countWaiting, nextDeliveries, type Delivery } from './delivery.ts';
 import { endingOf, type EndingId } from './endings.ts';
-import type { LampId } from './lamps.ts';
+import { LAMP_IDS, type LampId } from './lamps.ts';
 import type { Event, Part, Run } from './model.ts';
 import { nearestDeed, type Nearly } from './nearly.ts';
-import { NIGHTS } from './night.ts';
 import {
   hardestOpenTariff,
   hasWonWith,
@@ -43,7 +42,9 @@ export interface News {
   records: RecordName[];
   /** Lamps that hung on this player's string for the first time. */
   firsts: LampId[];
-  /** The deed that was closest, for the next run. */
+  /** Lamps that have won with a harder tariff than ever before: their moon grows. */
+  moons: LampId[];
+  /** The open deed that this run came closest to. */
   nearly: Nearly | null;
   /** Whose lies ended in a Blackout, and how often. */
   fooled: Record<Part, number>;
@@ -51,6 +52,7 @@ export interface News {
 
 export const newRunning = (plan: Plan): Running => ({
   plan,
+  isPractice: false,
   firsts: [],
   fooled: noOneFooled(),
   counted: false,
@@ -58,7 +60,12 @@ export const newRunning = (plan: Plan): Running => ({
 
 /** A new run begins. The run of the day is no choice, so the start page does not remember it. */
 export function beginRun(profile: Profile, plan: Plan): Profile {
-  return { ...profile, plan: plan.day ? profile.plan : plan, running: newRunning(plan) };
+  const isPractice = !!plan.day && !!profile.days[plan.day];
+  return {
+    ...profile,
+    plan: plan.day ? profile.plan : plan,
+    running: { ...newRunning(plan), isPractice },
+  };
 }
 
 /** Goes on with the notes about a run, or begins them for a run that has none. */
@@ -143,6 +150,7 @@ export function afterRun(before: Profile, run: Run): { profile: Profile; news: N
     isFirstWin: hasWonWith(profile, run.tariff) && !hasWonWith(before, run.tariff),
     records: recordsOf(before, profile),
     firsts: running.firsts,
+    moons: LAMP_IDS.filter((id) => (profile.moons[id] ?? 0) > (before.moons[id] ?? 0)),
     nearly: nearestDeed(profile, run),
     fooled: running.fooled,
   };
@@ -181,10 +189,16 @@ function countRun(profile: Profile, running: Running, run: Run): void {
   if (won) {
     profile.wins++;
     profile.best[run.start]![run.tariff].wins++;
+    growMoons(profile, run);
   }
   profile.streak = won ? profile.streak + 1 : 0;
   profile.longestStreak = Math.max(profile.longestStreak, profile.streak);
   running.counted = true;
+}
+
+/** Every lamp on the string remembers the hardest tariff it has won with. */
+function growMoons({ moons }: Profile, { sockets, tariff }: Run): void {
+  for (const lamp of sockets) if (lamp) moons[lamp.id] = Math.max(tariff, moons[lamp.id] ?? 0);
 }
 
 function noteBest(profile: Profile, run: Run): void {
@@ -201,11 +215,9 @@ function noteBest(profile: Profile, run: Run): void {
   profile.bestWatts = Math.max(profile.bestWatts, watts);
 }
 
-/** Only the first try counts. The endless nights after a won run still belong to it. */
-function noteDay(profile: Profile, { plan: { day } }: Running, run: Run): void {
-  if (!day) return;
-  const first = profile.days[day];
-  if (first && !(first.won && run.stats.won && run.night >= NIGHTS)) return;
+/** Only the first try counts. If it was won, the endless nights still belong to it. */
+function noteDay(profile: Profile, { plan: { day }, isPractice }: Running, run: Run): void {
+  if (!day || isPractice) return;
   profile.days[day] = {
     night: lastNightOf(run),
     watts: run.stats.bestWatts,
