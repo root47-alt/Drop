@@ -1,9 +1,10 @@
 /**
- * The nights: what she has trained with by day, how she comes in, and the first thing she says.
+ * The nights: what she has trained with by day, what one can still see of it, and the first thing she says.
  *
  * `training` stands on Watt's paper for tomorrow, and on the card of the very first night.
- * `arrival` stands on the card at the table: what one can see of the training. The narrator, dry.
- * `hello` is her first line of the night. She beams, whatever has happened.
+ * `arrival` stands on the card at the table: the traces of the training. The narrator, dry. In the week it does not say
+ * how or when she comes in: the first time a scene has just shown that (visits.ts), and it is always 3:04.
+ * `hello` is her first line of the night, unless there was a scene. She beams, whatever has happened.
  *
  * Every night has several versions. The very first run of a player gets the first one of each.
  */
@@ -65,7 +66,7 @@ export const ENDLESS: readonly NightText[] = [
   },
 ];
 
-/** Which night: the `night` of a run from 0 on, and whether she comes for it `again` because she stayed sober. */
+/** Which night: the `night` of a run from 0 on, and whether she comes for it `again` because she stayed awake. */
 type WhichNight = Pick<Run, 'seed' | 'night' | 'again'>;
 
 /**

@@ -162,8 +162,8 @@ export const WEEK: readonly (readonly NightText[])[] = [
     {
       training: t('The big clock at the train station.', 'El reloj grande de la estación.'),
       arrival: t(
-        'She comes in at eleven on the dot. It is a quarter past.',
-        'Llega a las once en punto. Son las once y cuarto.',
+        'It is 3:04. It has been 3:04 for quite a while now.',
+        'Son las 3:04. Ya llevan un buen rato siendo las 3:04.',
       ),
       hello: t(
         'Mommy sat on the big hand.~ Everybody was LATE.',
@@ -194,7 +194,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
     },
     {
       training: t('A carousel, nineteen times around.', 'Un carrusel, diecinueve vueltas.'),
-      arrival: t('She walks in slightly to the left.', 'Entra un poco hacia la izquierda.'),
+      arrival: t('She is still going up and down a little.', 'Todavía sube y baja un poquito.'),
       hello: t(
         "Nineteen rounds.~ Mommy's horse came in FOURTH.",
         'Diecinueve vueltas.~ El caballo de Mami llegó CUARTO.',
@@ -323,8 +323,8 @@ export const WEEK: readonly (readonly NightText[])[] = [
     {
       training: t('The airport. Both runways.', 'El aeropuerto. Las dos pistas.'),
       arrival: t(
-        'She comes in with her arms out, and lands well.',
-        'Entra con los brazos abiertos y aterriza bien.',
+        'There is a luggage tag on her right wing. It says FRAGILE.',
+        'Trae una etiqueta de equipaje en el ala derecha. Dice FRÁGIL.',
       ),
       hello: t(
         'All those lights are for Mommy.~ The planes are just LOST.',

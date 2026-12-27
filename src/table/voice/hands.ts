@@ -13,6 +13,8 @@ const REACTIONS: readonly { gain: number; pose: Pose }[] = [
   { gain: 0, pose: { eyes: 'sly', ant: 'calm', hands: 'chin' } },
 ];
 const HELLO: Pose = { eyes: 'happy', mouth: 'grin', ant: 'up', hands: 'wave' };
+/** She has been talking for half a minute, and now she wants to play. */
+const YOUR_MOVE: Pose = { eyes: 'sly', mouth: 'grin', ant: 'up', hands: 'chin' };
 /** So long her cards still show which of the tags were lies. */
 const LAST_LOOK_MS = 450;
 /** Far enough down that the edge of the table hides the whole fan. */
@@ -28,10 +30,6 @@ export class Hands {
   before(event: Event): void {
     this.step++;
     switch (event.type) {
-      case 'night':
-        this.table.g.world.lumi.hands = 'arms';
-        this.makeAFace(HELLO);
-        return;
       case 'to her head':
         void this.feel((event.after - event.before) / event.limit);
         return;
@@ -44,6 +42,12 @@ export class Hands {
         if (this.isReacting) this.table.mood.relax([]);
         this.isReacting = false;
     }
+  }
+
+  /** A night begins. She waves, unless a scene has brought her in already. */
+  welcome(isHereAlready: boolean): void {
+    this.table.g.world.lumi.hands = 'arms';
+    this.makeAFace(isHereAlready ? YOUR_MOVE : HELLO);
   }
 
   private async feel(gain: number): Promise<void> {

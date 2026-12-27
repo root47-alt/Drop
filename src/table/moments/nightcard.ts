@@ -34,7 +34,7 @@ export async function showNightCard(table: CardTable, run: Run, paid: number): P
   const { again, story } = table.voice.startNight(run);
   if (g.ui.fast) return;
   g.dir.hold();
-  const watts = h('b');
+  const watts = h('b', null, '0 W');
   const stroke = h(
     'div.tb-card',
     { style: { backgroundImage: strokeAcross(run.night + 3) } },
