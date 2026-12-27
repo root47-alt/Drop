@@ -45,13 +45,11 @@ export class Input {
     const at = (e: PointerEvent) => { const q = stage.map(e.clientX, e.clientY); this.p.x = q.x; this.p.y = q.y; this.setMode(e.pointerType === 'touch' ? 'touch' : 'mouse'); return { ...this.p }; };
     const t = (e: PointerEvent) => e.pointerType === 'touch'; const el = stage.canvas;
     let rest = { x: 0, y: 0 }; addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || this.mode !== 'keys') rest = { x: e.clientX, y: e.clientY }; else if (Math.hypot(e.clientX - rest.x, e.clientY - rest.y) < NUDGE) return; const q = at(e); this.send((l) => l.move?.(q, t(e))); });
-    /** Whoever got the press also hears its end, even if a menu has come up over it in the meantime. Otherwise a light goes out that nobody holds any more. */ let mine: Layer | null = null;
-    const end = (q: Pt, touch: boolean): void => { const m = mine; let told = !m; mine = null; this.down = false; this.send((l) => { if (l === m) told = true; return l.up?.(q, touch); }); if (!told && this.layers.includes(m!)) m!.up?.(q, touch); };
     addEventListener('pointerdown', () => this.onAny(), true);
-    el.addEventListener('pointerdown', (e) => { const q = at(e); this.down = true; try { el.setPointerCapture(e.pointerId); } catch { /* not all pointers can be captured */ } this.send((l) => { const r = l.down?.(q, t(e)); if (r) mine = l; return r; }); });
-    const up = (e: PointerEvent) => { const q = at(e); if (!this.down) return; end(q, t(e)); if (t(e)) { this.p.x = -9999; this.p.y = -9999; } };
+    el.addEventListener('pointerdown', (e) => { const q = at(e); this.down = true; try { el.setPointerCapture(e.pointerId); } catch { /* not all pointers can be captured */ } this.send((l) => l.down?.(q, t(e))); });
+    const up = (e: PointerEvent) => { const q = at(e); if (!this.down) return; this.down = false; this.send((l) => l.up?.(q, t(e))); if (t(e)) { this.p.x = -9999; this.p.y = -9999; } };
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
-    addEventListener('blur', () => { if (this.down) end({ x: -9999, y: -9999 }, false); this.far.clear(); lay.clear(); for (const k of [...this.held]) this.release(k); });
+    addEventListener('blur', () => { this.far.clear(); lay.clear(); this.letGo(); });
     const lay = new Set<Key>(), pads = (e: KeyboardEvent, on: boolean) => { const k = LAYOUT[e.code]; if (!k || e.altKey || e.ctrlKey || e.metaKey) return false; e.preventDefault(); if (on) lay.add(k); else lay.delete(k); if (!e.repeat) this.feed('layout', [...lay]); return true; };
     addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('keydown', (e) => {
@@ -64,6 +62,8 @@ export class Input {
   private setMode(m: Mode, pad = ''): void { const d = document.documentElement.dataset; if ((d.pad ?? '') !== pad) d.pad = pad; if (m === this.mode) return; this.mode = m; document.documentElement.dataset.input = m; this.onMode(m); }
   private send(f: (l: Layer) => boolean | void): boolean { for (let i = this.layers.length - 1; i >= 0; i--) if (f(this.layers[i])) return true; return false; }
   press(k: Key): boolean { return this.send((l) => l.key?.(k)); }
+  /** Nothing is held any more: a menu has come up, or another window. Everybody hears it, or behind the menu a light would go out that nobody is holding. */
+  letGo(): void { this.down = false; for (const l of [...this.layers]) l.up?.({ x: -9999, y: -9999 }, false); for (const k of [...this.held]) this.release(k); }
   private release(k: Key): void { if (this.held.delete(k)) this.send((l) => l.keyUp?.(k)); }
   /** Returns a function that removes the layer. */
   add(l: Layer): () => void { this.layers.push(l); return () => { const i = this.layers.indexOf(l); if (i >= 0) this.layers.splice(i, 1); }; }
