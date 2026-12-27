@@ -37,6 +37,19 @@ Watt's counter. He buys dust and sells: four lamps, one trick (three pockets), o
 ## After the run
 Won or lost: 34 deeds open new lamps, tricks and starting strings, for good, and each one opens exactly one thing. They stand in the order in which most people will do them. A won run opens the next tariff (eight steps of difficulty). After the seventh night you may stay up: endless.
 
+## How she arrives
+The first time a player reaches a night, a short scene shows how she comes in: half a minute, once in a lifetime, one key ends it. From then on a night begins with its paper and the cards.
+
+| Night | |
+|---|---|
+| 1 | Something taps on the glass. She has come for the lamps; you come with them. |
+| 2 | Toast. "And the butter? What is the BUTTER doing?" |
+| 3 | Her foot finds the plug. In the dark she writes instead of talking, and she writes the truth. |
+| 4 | Rain. She knocks from inside your wardrobe with a smile that has run, and you paint her a new one. She wears it for that night. |
+| 5 | She has been on the ceiling for a while. |
+| 6 | No power. A birthday candle, and a Lumi without a mouth. |
+| 7 | The lamps are off. She comes anyway, with the whole moon behind her, and asks first. |
+
 ## Principles
 - **The gameplay is the main thing.** A story moment is short, is seen once and can be skipped with one key.
 - Her body is the information. Whatever a player needs is visible on the table, nothing has to be remembered.
@@ -68,6 +81,7 @@ Pure functions and plain data, no graphics. `run.ts` is the door: `newRun(seed, 
 | `steps.ts`, `show.ts`, `moments/` | One choice becomes steps (an event and a picture of the run at that moment). `show.ts` has one line for every event, the big moments have their own files: the power cut, the charge, the fall, the lights going out. |
 | `asking.ts`, `aiming.ts` | Waiting for your choice: cards, lamps, words, tricks that need a target. |
 | `fan.ts`, `partners.ts`, `tags.ts`, `strand.ts`, `tube.ts`, `mood.ts`, `sleeper.ts` | Her cards, your pictures, the paper tags, lamps, the tube over her head, her face, and her asleep on the table. |
+| `visit.ts` | Plays how she arrives. The scenes are in `src/content/visits.ts`. |
 | `signs.ts` | Everything that lasts: a silent part, a full moon, a sticky finger. |
 | `hud/` | Everything made of paper and numbers. |
 | `shop/`, `start/`, `frame/`, `collection/` | Watt's counter, the start page, the page after a run, the collection. |

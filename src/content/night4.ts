@@ -61,7 +61,7 @@ export const night4: NightScript = {
     { say: t('You only trust me when I LIE. New plan.', 'Solo confías en mí cuando MIENTO. Plan nuevo.'), pose: { eyes: 'sly', ant: 'up', body: 'lean' } },
     { say: t('And no peeking, lampy.~ Mommy has eyes on her WINGS.', 'Y sin espiar, lamparita.~ Mami tiene ojos hasta en las ALAS.'), pose: { eyes: 'sly', ant: 'twitch', wings: 'open' } },
     { pose: { body: 'turn', ant: 'calm' }, ms: 700 },
-    { tell: t('She does. When she turns around, you count four. Three are on you. One is on the lamp.', 'Es cierto. Cuando se da la vuelta, cuentas cuatro. Tres te miran a ti. Uno mira la lámpara.') },
+    { tell: t('She does. When she turns around, you count four. Three are on you. One is on the lamp.', 'Es cierto. Cuando se da la vuelta, cuentas cuatro. Tres te miran a ti. Uno mira la lámpara.'), meanwhile: [{ at: 0.35 }, { fx: 'wing-eyes' }, { at: 0.8 }, { fx: 'wing-eye-lamp' }] },
     { tell: t('Taking off the line you drew is the slow part.', 'Lo más lento es quitarse la línea que le dibujaste.') },
     { fx: 'click' },
     { tell: t('The new one goes on without a mirror, the way people sign for packages.', 'La nueva se la pinta sin espejo, como quien firma para recibir un paquete.') },
@@ -148,11 +148,11 @@ export const night4: NightScript = {
     ], else: [
       { say: t('Mommy picks her lights BEFORE we play.~ It saves ARGUMENTS.', 'Mami elige sus luces ANTES de jugar.~ Así no hay PLEITOS.'), pose: { eyes: 'closed', mouth: 'smirk', ant: 'up' } },
       { pose: { ant: 'right' }, ms: 400 },
-      { tell: t('She does not look up. Her finger finds the brightest bulb anyway. It always does.', 'Ella no mira hacia arriba. Su dedo encuentra el foco más brillante de todos modos. Siempre lo encuentra.'), meanwhile: [{ at: 0.3 }, { fx: 'see-bulbs' }, { fx: 'that-bulb' }] },
+      { tell: t('She does not look up. Her finger finds the brightest bulb anyway. It always does.', 'Ella no mira hacia arriba. Su dedo encuentra el foco más brillante de todos modos. Siempre lo encuentra.'), meanwhile: [{ at: 0.3 }, { fx: 'see-bulbs' }, { pose: { hands: 'point' } }, { fx: 'that-bulb' }] },
       { ask: [
         { t: t('Why that one?', '¿Por qué ese?'), do: { trust: 1 }, then: [
-          { say: t('Which one?', '¿Cuál?'), pose: { eyes: 'wide', mouth: 'flat' } },
-          { tell: t('She looks up at her own finger. It is news to her too.', 'Lumi mira hacia arriba, a su propio dedo. Para ella también es una novedad.'), pose: { look: 'ceiling' }, meanwhile: [{ at: 0.4 }, { fx: 'that-bulb' }] },
+          { say: t('Which one?', '¿Cuál?'), pose: { eyes: 'wide', mouth: 'flat', hands: 'point' } },
+          { tell: t('She looks up at her own finger. It is news to her too.', 'Lumi mira hacia arriba, a su propio dedo. Para ella también es una novedad.'), pose: { look: 'window' /* there it is */ }, meanwhile: [{ at: 0.4 }, { fx: 'that-bulb' }] },
         ] },
         { t: t("That's my favorite.", 'Ese es mi favorito.'), then: [
           { say: t("Mine TOO!~ And Mommy says we SHARE. You've had your turn.", '¡El mío TAMBIÉN!~ Y Mami dice que hay que COMPARTIR. A ti ya te tocó.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'up' } },

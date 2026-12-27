@@ -371,12 +371,12 @@
   content: '';
   position: absolute;
   left: -150px;
-  top: -196px;
+  top: -291px;
   width: 300px;
-  height: 521px;
+  height: 616px;
   background: url('/art/cards/palm.webp') center / contain no-repeat;
   transform: rotate(-52deg);
-  transform-origin: 50% 50%;
+  transform-origin: 50% 356px;
   pointer-events: none;
   filter: drop-shadow(0 10px 8px rgba(0, 0, 0, 0.45));
 }
@@ -567,8 +567,8 @@
 .tb-sign.low {
   top: 902px;
 }
-.tb-sign.bottom {
-  top: 996px;
+.tb-sign.lowest {
+  top: 972px;
 }
 
 /* ---- what can be chosen ---- */

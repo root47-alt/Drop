@@ -104,6 +104,7 @@ class StartPage {
     world.lumi.pose(REST);
     gfx.post.fade = 0;
     this.g.playMusic('title', 0.8);
+    this.sounds.prepareFirstNight();
   }
 
   private get chosenRow(): StringRow {

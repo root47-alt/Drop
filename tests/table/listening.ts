@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { vi } from 'vitest';
 import type { Manifest, SfxOpt, Sound } from '../../src/engine/audio.ts';
+import type { RunInMusic } from '../../src/table/nightmusic.ts';
 import { TableSounds } from '../../src/table/sounds.ts';
 
 export type Effect = [name: string, options: SfxOpt];
@@ -11,11 +12,15 @@ export const manifest = JSON.parse(
   readFileSync(join(import.meta.dirname, '../../public/audio/manifest.json'), 'utf8'),
 ) as Manifest;
 
-export function listen(run = { night: 0, again: false }) {
+/** The first night, and nothing special about it. */
+export const plainNight = (): RunInMusic => ({ night: 0, again: false, tonight: [] });
+
+export function listen(run = plainNight()) {
   const effects: Effect[] = [];
   const hums: string[] = [];
   const places: (string | null)[] = [];
   const music: (string | null)[] = [];
+  const mixes: Record<string, number>[] = [];
   const doors: (number | undefined)[] = [];
   const spins: number[] = [];
   const prepared: string[] = [];
@@ -23,20 +28,22 @@ export function listen(run = { night: 0, again: false }) {
   const mixer = {
     sfx: (name: string, options: SfxOpt = {}) => void effects.push([name, options]),
     hum: (mood: string) => void hums.push(mood),
-    music(name: string | null, _layers?: object, _fade?: number, door?: number) {
+    music(name: string | null, layers: Record<string, number> = {}, _fade?: number, door?: number) {
       music.push(name);
+      mixes.push(layers);
       if (name) doors.push(door);
     },
     ambience: (name: string | null) => void places.push(name),
     spin: (speed: number) => void spins.push(speed),
     loosen: ignored,
     prepare: (name: string) => void prepared.push(name),
+    preload: async () => {},
     duck: ignored,
     muffle: ignored,
     hush: ignored,
   };
   const sounds = new TableSounds(mixer as unknown as Sound, run);
-  return { sounds, effects, hums, places, music, doors, spins, prepared };
+  return { sounds, effects, hums, places, music, mixes, doors, spins, prepared };
 }
 
 /** The same table for somebody who takes his time: half a second passes after everything that happens. Needs `vi.useFakeTimers()`. */

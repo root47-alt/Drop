@@ -27,7 +27,10 @@ const OPEN = 0.92;
 const NOSE = { x: 930, y: 612 } as const;
 const BUBBLE = { smallest: 9, largest: 50, seconds: 2.2 } as const;
 
-const BREATH_SECONDS = 4.4;
+/** The same as in the recording of her snore (public/audio/amb/asleep), so that one sees what one hears. */
+const BREATH_SECONDS = 4.2;
+/** There the middle of her first breath comes so many seconds after the fall. */
+const FIRST_BREATH = 0.93;
 
 export class Sleeper implements Sleeping {
   private readonly squash = new Spring(0, 0, 210, 0.32);
@@ -55,6 +58,8 @@ export class Sleeper implements Sleeping {
   fallAsleep(): void {
     this.g.world.asleep = this;
     this.squash.x = 1;
+    this.time = -FIRST_BREATH;
+    this.g.snd.ambience('asleep', undefined, 0.3); // goes on if it can be heard already
     this.bubble = 0;
     this.stir();
   }

@@ -151,6 +151,8 @@ export class Ui {
       this.pick = { els, i: -1, cols: cols(), done: finish, label, age: 0 }; if (this.input.mode === 'keys') this.focus(els.findIndex((e) => !e.disabled)); this.onChoice?.(opts, finish);
     });
   }
+  /** Whoever skips a scene does not want to be asked: the first answer counts. */
+  answerFirst(): void { this.pick?.done(0); }
   /** Takes the open buttons away without an answer. */
   closeChoice(): void { this.pick = null; clear(this.layer); }
   focusChoice(i: number): void { this.focus(i); }

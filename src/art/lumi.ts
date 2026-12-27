@@ -1,8 +1,10 @@
 import { Spring, clamp, damp, lerp, smooth } from '../engine/ease.ts';
-import { Mesh, apply, mul, place, type Gfx, type Mat, type RGB, type Rim, type Tex } from '../engine/gfx.ts';
+import { Mesh, apply, mul, place, type Draw, type Gfx, type Mat, type RGB, type Rim, type Tex } from '../engine/gfx.ts';
 import type { Ant, Body, Eyes, MouthShape, Pose, Wings } from '../content/types.ts';
 import { shape } from './brush.ts';
+import { CORD, LOOP, RAISED_FINGER } from './dangling.ts';
 import { FACE_BOX, drawEyes, drawMouth, lips, type EyeName, type FaceLook, type Strokes } from './face.ts';
+import { WingEyes } from './wingeyes.ts';
 import { CUT_ROW, SEAM, isGesture, live, type Gesture, type GesturePieces, type GestureTex } from './gestures.ts';
 
 /** Where every cut-out sits in the master drawing (1152 x 896). Written by art-src/cut.py. */
@@ -21,8 +23,10 @@ const BACK_ROOT = [{ x: 528, y: 600 }, { x: 604, y: 598 }] as const;
 
 const ANTS: Record<Ant, [aL: number, bL: number, aR: number, bR: number]> = {
   // base angle from straight up (outward is positive), then how much it bends on the way to the tip
-  calm: [0.82, 0.62, 0.82, 0.62], up: [0.42, 0.5, 0.42, 0.5], flat: [1.25, 0.95, 1.25, 0.95], droop: [0.85, 1.75, 0.85, 1.75], left: [1.12, 0.5, 0.2, -0.75], right: [0.2, -0.75, 1.12, 0.5], twitch: [0.74, 0.6, 0.74, 0.6],
+  calm: [0.82, 0.62, 0.82, 0.62], up: [0.42, 0.5, 0.42, 0.5], flat: [1.25, 0.95, 1.25, 0.95], droop: [0.85, 1.75, 0.85, 1.75], left: [1.12, 0.5, 0.2, -0.75], right: [0.2, -0.75, 1.12, 0.5], twitch: [0.74, 0.6, 0.74, 0.6], ears: [-0.02, 0.1, -0.02, 0.1],
 };
+/** Folded in the middle, an antenna comes down again beside itself: a cat's ear. How far it turns at the fold. */
+const FOLD = 2.62;
 const WING: Record<Wings, [open: number, tilt: number]> = { calm: [0.78, 0.02], open: [1.04, -0.12], fold: [0.36, 0.16], flap: [0.9, -0.1], droop: [0.62, 0.42] };
 const BODY: Record<Body, { x: number; y: number; s: number; r: number; pitch: number }> = {
   sit: { x: 0, y: 0, s: 1, r: 0, pitch: 0 }, lean: { x: 0, y: 34, s: 1.1, r: 0.02, pitch: 0.4 }, back: { x: 0, y: -8, s: 0.93, r: -0.015, pitch: -0.4 }, low: { x: 0, y: 290, s: 1, r: 0, pitch: -0.5 },
@@ -32,16 +36,18 @@ const BODY: Record<Body, { x: number; y: number; s: number; r: number; pitch: nu
 export interface LumiLight { /** 0 dark, 1 fully lit */ lit: number; /** colour of the lit side */ tint: RGB; /** light from behind */ rims: Rim[]; /** colour she sinks into in the dark */ shade: RGB }
 /** Hands in front of her own face and dress: hardly any light from behind falls on their edge. */
 const OVER_HERSELF: ReadonlySet<Gesture> = new Set(['kiss', 'heart', 'hush', 'cheek', 'chin', 'hide']);
-export type Hands = 'cards' | 'arms' | 'fan' | 'none' | Gesture;
-/** A thing between her fingers (gesture `hold`): size in units of the drawing, and the point of it that she holds, 0..1. */
-export interface Held { tex: Tex; w: number; h: number; ax: number; ay: number; r?: number }
+export type Hands = 'cards' | 'air' | 'arms' | 'fan' | 'none' | Gesture;
+/** Where her hands are when they hold cards that are not there: higher than with real ones, nothing hides them. */
+const AIR = { x: 160, y: 560, r: 0.2 };
+/** A thing between her fingers (gesture `hold`): size in units of the drawing, and the point of it that she holds, 0..1. With a `loop` it hangs by its cord on her raised finger instead. */
+export interface Held { tex: Tex; w: number; h: number; ax: number; ay: number; r?: number; loop?: Tex }
 
 export class Lumi {
   // springs, all in master units or radians
   private bx = new Spring(0, 0, 120, 0.8); private by = new Spring(0, 0, 120, 0.72); private bs = new Spring(1, 1, 120, 0.8); private br = new Spring(0, 0, 110, 0.7);
   private hr = new Spring(0, 0, 90, 0.62); private yaw = new Spring(0, 0, 70, 0.75); private pitch = new Spring(0, 0, 80, 0.7); private hop = new Spring(0, 0, 210, 0.42); private squash = new Spring(0, 0, 260, 0.38);
   private ant = [0, 1, 2, 3].map((i) => new Spring(ANTS.calm[i], ANTS.calm[i], i % 2 ? 120 : 160, i % 2 ? 0.28 : 0.38));
-  private wing = [new Spring(0.72, 0.72, 90, 0.5), new Spring(0, 0, 80, 0.55)];
+  private ears = new Spring(0, 0, 170, 0.5); private wing = [new Spring(0.72, 0.72, 90, 0.5), new Spring(0, 0, 80, 0.55)];
   /** A step away from her chair, in units of the drawing, and how big she is from there. The endings use it to show what is behind her. */ readonly aside = { x: new Spring(0, 0, 30, 0.95), y: new Spring(0, 0, 30, 0.95), s: new Spring(1, 1, 60, 0.8) };
   private swing = new Spring(0, 0, 26, 0.32); private flap = 0; private twitch = 0;
   private eyeWas: EyeName = 'calm'; private eyeK = 1; private eyeName: EyeName = 'calm';
@@ -58,7 +64,8 @@ export class Lumi {
   /** Extra light on one part while it speaks, 0..1. */
   hot = { eyes: 0, antennae: 0, wings: 0, mouth: 0 };
   /** The green in her hair and wings, the pink in her antennae: 0 pale, 0.5 as she is painted, 1 as fresh as on her first night. Lamplight takes it, the dark gives it back, slowly enough to watch it. */
-  colour = 0.5; private colourNow = 0.5;
+  colour = 0.5; private colourNow = 0.5; /** How much of it one can see just now. */ get green(): number { return this.colourNow; }
+  /** The four rings on her wings. */ readonly wingEyes = new WingEyes();
   /** House rules that cover a part of her. */
   costume: 'mask' | 'hat' | 'blanket' | null = null; /** The neighbour's curtain around her shoulders (night 2). It goes with a mask or a hat. */ curtain = false; private drape = new Spring(0, 0, 230, 0.6); private drapeNow = 0; /** The sleep mask covers her eyes only while there are cards on the table. In between she pushes it up into her hair. */ maskDown = false;
   private fall = new Spring(0, 0, 230, 0.5); private wornNow: Lumi['costume'] = null;
@@ -80,7 +87,7 @@ export class Lumi {
   restore(): void { this.faceTex = this.g.tex(this.canvas); this.sig = ''; }
 
   // ---------------------------------------------------------------- posing
-  pose(p: Pose): void { this.last = { ...this.last, ...p }; if (p.blush !== undefined) this.flush = p.blush && p.blush + 0.6; else if (p.eyes === 'sad') this.flush = Math.min(this.flush, 0.45); /* nobody is sad and proud of herself */ if (p.eyes) this.eyes(p.eyes === 'happy' && p.mouth === 'laugh' ? 'laugh' : p.eyes); if (p.look) this.gazeBias = null; /* told where to look */ if (p.mouth) this.mouth(p.mouth); if (p.ant) this.antennae(p.ant); if (p.wings) this.wings(p.wings); if (p.body) this.sit(p.body); if (p.hands) this.hands = p.hands; else if (isGesture(this.hands) && (p.eyes || p.mouth || p.body)) this.hands = 'arms'; }
+  pose(p: Pose): void { this.last = { ...this.last, ...p }; if (p.blush !== undefined) this.flush = p.blush && p.blush + 0.6; else if (p.eyes === 'sad') this.flush = Math.min(this.flush, 0.45); /* nobody is sad and proud of herself */ if (p.eyes) { this.stare = !!p.stare; this.eyes(p.eyes === 'happy' && p.mouth === 'laugh' ? 'laugh' : p.eyes); } if (p.look) this.gazeBias = null; /* told where to look */ if (p.mouth) this.mouth(p.mouth); if (p.ant) this.antennae(p.ant); if (p.wings) this.wings(p.wings); if (p.body) this.sit(p.body); if (p.hands) this.hands = p.hands; else if ((isGesture(this.hands) || this.hands === 'air') && (p.eyes || p.mouth || p.body)) this.hands = 'arms'; if (this.hands === 'air') this.hold = AIR; }
   eyes(e: Eyes | EyeName): void { if (e === 'away') { this.setEye('half'); this.gazeBias = [-0.95, -0.15]; } else { this.gazeBias = null; this.setEye(e === 'calm' || e === 'soft' ? this.rest : e); } }
   /** Her resting eyes: softer when there is no mouth to soften them. */
   private get rest(): EyeName { return this.mouthNext === 'none' ? 'soft' : 'calm'; }
@@ -90,13 +97,13 @@ export class Lumi {
   /** One drawn expression becomes the next behind a half-closed lid, the way it is done by hand: which one shows now, and how far the lid is down. */
   private eyeStep(): [EyeName, number] { const k = clamp(this.eyeK), a = 0.4, shut = (n: EyeName) => n === 'closed' || n === 'laugh', top = shut(this.eyeName) || shut(this.eyeWas) ? 0.96 : 0.72; return k >= 1 ? [this.eyeName, 0] : k < a ? [this.eyeWas, (k / a) * top] : [this.eyeName, top * (1 - (k - a) / (1 - a)) ** 2]; }
   mouth(m: MouthShape): void { if (m === this.mouthNext) return; this.mouthNext = m; this.mouthK = 0; if (this.eyeName === 'calm' || this.eyeName === 'soft') this.setEye(this.rest); }
-  antennae(a: Ant): void { const v = ANTS[a]; v.forEach((x, i) => { this.ant[i].to = x; }); if (a === 'twitch') this.twitch = 0.9; if (a === 'up') { this.ant[1].kick(-7); this.ant[3].kick(-7); } }
+  antennae(a: Ant): void { const v = ANTS[a]; v.forEach((x, i) => { this.ant[i].to = x; }); this.ears.to = a === 'ears' ? 1 : 0; if (a === 'twitch') this.twitch = 0.9; if (a === 'up') { this.ant[1].kick(-7); this.ant[3].kick(-7); } }
   /** Both antennae lean toward a point on the stage side: -1 left .. 1 right. */
-  antennaeTo(x: number): void { const k = clamp(x, -1, 1); this.ant[0].to = 0.3 - k * 0.55; this.ant[1].to = 0.35 - k * 0.7; this.ant[2].to = 0.3 + k * 0.55; this.ant[3].to = 0.35 + k * 0.7; this.ant[1].kick(-5); this.ant[3].kick(-5); }
+  antennaeTo(x: number): void { const k = clamp(x, -1, 1); this.ears.to = 0; this.ant[0].to = 0.3 - k * 0.55; this.ant[1].to = 0.35 - k * 0.7; this.ant[2].to = 0.3 + k * 0.55; this.ant[3].to = 0.35 + k * 0.7; this.ant[1].kick(-5); this.ant[3].kick(-5); }
   wings(w: Wings): void { this.wing[0].to = WING[w][0]; this.wing[1].to = WING[w][1]; if (w === 'flap') this.flap = 0.9; if (w === 'open') this.wing[0].kick(2); }
   flutter(s = 0.6): void { this.flap = Math.max(this.flap, s); }
   shiver(s = 0.5): void { this.twitch = Math.max(this.twitch, s); }
-  sit(b: Body): void { this.body = b; const p = BODY[b]; this.bx.to = p.x; this.by.to = p.y; this.bs.to = p.s; this.br.to = p.r; this.pitchPose = p.pitch; this.show = b === 'gone' ? 0 : 1; }
+  sit(b: Body): void { if (b !== 'turn') this.wingEyes.open = false; this.body = b; const p = BODY[b]; this.bx.to = p.x; this.by.to = p.y; this.bs.to = p.s; this.br.to = p.r; this.pitchPose = p.pitch; this.show = b === 'gone' ? 0 : 1; }
   private pitchPose = 0;
   tilt(r: number): void { this.hr.to = r; }
   jump(v = 1): void { this.hop.kick(-420 * v); this.squash.kick(3 * v); this.swing.kick(2 * v); }
@@ -104,7 +111,7 @@ export class Lumi {
   rock(): void { this.rocking = 1.5; } private rocking = 0;
   nod(v = 1): void { this.pitch.kick(9 * v); }
   shake(v = 1): void { this.yaw.kick(12 * v); this.hr.kick(1.2 * v); }
-  snap(): void { this.colourNow = this.colour; this.drapeNow = this.curtain ? 1 : 0; this.drape.snap(0); for (const s of [this.bx, this.by, this.bs, this.br, this.hr, this.yaw, this.pitch, this.hop, this.squash, ...this.ant, ...this.wing, this.swing, this.pupil]) s.snap(s.to); this.eyeK = 1; this.mouthNow = this.mouthNext; this.mouthK = 1; this.showNow = this.show; this.handsNow = this.handsWas = this.wanted; this.handsK = 1; }
+  snap(): void { this.colourNow = this.colour; this.drapeNow = this.curtain ? 1 : 0; this.drape.snap(0); for (const s of [this.bx, this.by, this.bs, this.br, this.hr, this.yaw, this.pitch, this.hop, this.squash, ...this.ant, this.ears, ...this.wing, this.swing, this.pupil]) s.snap(s.to); this.eyeK = 1; this.mouthNow = this.mouthNext; this.mouthK = 1; this.showNow = this.show; this.handsNow = this.handsWas = this.wanted; this.handsK = 1; }
   private get wanted(): Hands { return this.armsUp && this.hands === 'arms' ? 'none' : this.hands; }
   /** Something has caught her eye: the pupils tighten. */
   focus(): void { this.pupil.kick(-3.4); }
@@ -127,19 +134,19 @@ export class Lumi {
     if (this.dizzyNow > 0.01) { this.yaw.to += Math.sin(t * 1.5) * 0.9 * this.dizzyNow; this.pitch.to += Math.sin(t * 1.5 + 1.6) * 0.5 * this.dizzyNow; }
     this.yaw.step(dt); this.pitch.step(dt); this.hr.step(dt);
     const h = this.wanted; if (h !== this.handsNow) { this.handsWas = this.handsNow; this.handsNow = h; this.handsK = this.showNow < 0.05 ? 1 : 0; this.since = 0; if (isGesture(this.hands) || isGesture(this.handsWas)) this.rise.snap(this.still ? 0 : 24); this.rise.to = 0; } this.handsK = Math.min(1, this.handsK + dt * 6.5); this.since += dt; this.rise.step(dt);
-    this.fall.to = this.costume === 'mask' ? (this.maskDown ? 22 : -132) : 0; /* low enough to cover both eyes when she looks down */ if (this.costume !== this.wornNow) { this.wornNow = this.costume; this.fall.snap(this.still || this.showNow < 0.3 ? this.fall.to : -330); if (this.fall.x < this.fall.to) this.squash.kick(3); } this.fall.step(dt);
+    this.wingEyes.update(dt, this.follow); this.fall.to = this.costume === 'mask' ? (this.maskDown ? 22 : -132) : 0; /* low enough to cover both eyes when she looks down */ if (this.costume !== this.wornNow) { this.wornNow = this.costume; this.fall.snap(this.still || this.showNow < 0.3 ? this.fall.to : -330); if (this.fall.x < this.fall.to) this.squash.kick(3); } this.fall.step(dt);
     if (this.curtain && this.drapeNow < 0.01) this.drape.snap(this.still || this.showNow < 0.3 ? 0 : -120); this.drapeNow = this.showNow < 0.05 ? (this.curtain ? 1 : 0) : damp(this.drapeNow, this.curtain ? 1 : 0, 0.13, dt); this.drape.to = this.curtain ? 0 : 60; this.drape.step(dt);
     this.swing.to = -this.yaw.x * 0.5 - this.bx.v * 0.002; this.swing.step(dt);
     if (this.twitch > 0) { this.twitch -= dt; if (Math.floor(t * 22) !== Math.floor((t - dt) * 22)) { const i = Math.random() < 0.5 ? 1 : 3; this.ant[i].kick((Math.random() - 0.5) * 26 * clamp(this.twitch * 2 + 0.3)); } }
     else if (idle && Math.random() < dt * 0.35) this.ant[Math.random() < 0.5 ? 1 : 3].kick((Math.random() - 0.5) * 9);
-    for (const s of this.ant) s.step(dt); this.wing[0].step(dt); this.wing[1].step(dt); if (this.flap > 0) this.flap -= dt;
+    for (const s of this.ant) s.step(dt); this.ears.step(dt); this.wing[0].step(dt); this.wing[1].step(dt); if (this.flap > 0) this.flap -= dt;
     this.eyeK += (dt * 1000) / this.eyeMs; this.mouthK += dt * 9; if (this.mouthK > 0.5) this.mouthNow = this.mouthNext;
     this.blinkAt -= dt; if (this.blinkAt < 0) { this.blinkAt = 1.6 + Math.random() * 3.6; if (Math.random() < 0.16) this.blinkAt = 0.22; this.blinkT = 0; }
-    this.blinkT += dt; const b = this.blinkT; this.blink = b < 0.06 ? b / 0.06 : b < 0.1 ? 1 : b < 0.21 ? 1 - (b - 0.1) / 0.11 : 0; if (['closed', 'laugh'].includes(this.eyeName) || this.still) this.blink = 0;
+    this.blinkT += dt; const b = this.blinkT; this.blink = b < 0.06 ? b / 0.06 : b < 0.1 ? 1 : b < 0.21 ? 1 - (b - 0.1) / 0.11 : 0; if (['closed', 'laugh'].includes(this.eyeName) || this.still || this.stare) this.blink = 0;
     this.flush = Math.max(0, this.flush - dt * 0.22); this.blushNow = damp(this.blushNow, Math.max(this.blush, clamp(this.flush)), 0.12, dt); this.wetNow = damp(this.wetNow, this.wet, 0.2, dt); this.talkNow = damp(this.talkNow, this.talk > 0 ? this.talk * (0.35 + 0.65 * Math.abs(Math.sin(t * 13.5) * Math.sin(t * 5.1 + 1))) : 0, 0.02, dt); this.gapeNow = damp(this.gapeNow, this.gape, 0.05, dt); this.showNow = damp(this.showNow, this.show, 0.12, dt); this.colourNow = this.showNow < 0.03 ? this.colour : damp(this.colourNow, this.colour, 1.5, dt);
   }
   private smileTex: Tex | null = null; private smileArms: Tex | null = null;
-  private blinkT = 9;
+  private blinkT = 9; private stare = false;
   shut(): void { this.blinkT = 0; }
   /** 0..1: how far her mouth is open right now. */
   get talkLevel(): number { return this.talkNow; }
@@ -170,26 +177,35 @@ export class Lumi {
   at(cam: Mat, x: number, y: number): [number, number] { const o = { x, y }; this.warp(x, y, o); return apply(this.matrix(cam), o.x, o.y); }
 
   /** How the light of the room falls on her, for everything that belongs to her. */
-  look(extra = 0, rimK = 1): { tint: RGB; flat: { color: RGB; k: number }; rims: Rim[]; alpha: number; glow: RGB; vivid: number } {
-    const L = this.light; return { tint: [L.tint[0] * 0.92, L.tint[1] * 0.92, L.tint[2] * 0.92], flat: { color: L.shade, k: 0.96 * (1 - smooth(0, 0.46, L.lit)) }, rims: L.rims.map((r) => ({ ...r, k: r.k * rimK })), alpha: this.showNow, glow: [extra * 0.15, extra * 0.04, extra * 0.09], vivid: this.colourNow * 2 - 1 };
+  look(extra = 0, rimK = 1, alpha = this.showNow): { tint: RGB; flat: { color: RGB; k: number }; rims: Rim[]; alpha: number; glow: RGB; vivid: number } {
+    const L = this.light; return { tint: [L.tint[0] * 0.92, L.tint[1] * 0.92, L.tint[2] * 0.92], flat: { color: L.shade, k: 0.96 * (1 - smooth(0, 0.46, L.lit)) }, rims: L.rims.map((r) => ({ ...r, k: r.k * rimK })), alpha, glow: [extra * 0.15, extra * 0.04, extra * 0.09], vivid: this.colourNow * 2 - 1 };
   }
+  /** Her two wings. From behind they grow out of the middle of her back. */
+  private pair(m: Mat, turned = false, alpha = this.showNow): void {
+    const g = this.g, wi = clamp(Math.round(this.wear), 0, this.tex.wing.length - 1), wp = this.rig.wing[wi], wt = this.tex.wing[wi], o = { x: 0, y: 0 }, flap = this.flap > 0 ? Math.sin(this.t * 34) * 0.3 * clamp(this.flap * 3) : 0, idle = this.still ? 0 : Math.sin(this.t * 0.9) * 0.025;
+    for (const k of [0, 1] as const) {
+      const root = turned ? BACK_ROOT[k] : WING_ROOT[k], dir = k ? 1 : -1, open = clamp(this.wing[0].x + flap + idle, 0.12, 1.15), tilt = this.wing[1].x + flap * 0.25, /* the curled tail stays behind her hair until she opens them */ tucked = 1 - smooth(0.82, 0.98, open), mesh = this.wingMesh[k], ct = Math.cos(tilt), st = Math.sin(tilt); this.warp(root.x, root.y, o); const ox = o.x, oy = o.y;
+      const spot = (u: number, v: number, q: { x: number; y: number }): void => { const lx = wp.x + u * wp.w - (wp.px ?? 0), ly = wp.y + v * wp.h - (wp.py ?? 0); const far = clamp(lx / wp.w), tuck = 1 - 0.55 * tucked * smooth(0.74, 0.86, v); const X = lx * open * tuck, Y = ly * (1 + (1 - open) * 0.05) + (1 - open) * far * -30 + Math.sin(this.t * 1.2 + far * 2) * far * 3; q.x = ox + dir * (X * ct - Y * st); q.y = oy + X * st + Y * ct; };
+      mesh.deform(spot); g.mesh(wt, mesh, m, this.look(this.hot.wings, 0.8, alpha)); if (this.wingEyes.seen) this.wingEyes.draw(g, k, m, spot, { ...this.look(0, 0, alpha), rims: [] });
+    }
+  }
+  private feelers(m: Mat, alpha = this.showNow): void {
+    const g = this.g, ap = this.rig.ant, len = ap.h * 0.78, wide = ap.w, e = this.ears.x, o = { x: 0, y: 0 };
+    for (const k of [0, 1] as const) {
+      const root = ANT_ROOT[k], dir = k ? 1 : -1, a = this.ant[k * 2].x + (this.still ? 0 : Math.sin(this.t * 1.1 + k * 1.7) * 0.03), b = this.ant[k * 2 + 1].x, mesh = this.antMesh[k]; this.warp(root.x, root.y, o); const ox = o.x, oy = o.y, tw = this.hr.x; const n = e > 0.01 ? 24 : 6, turn = (s: number): number => a + b * s ** 1.15 + (e > 0.01 ? e * FOLD * smooth(0.42, 0.54, s) : 0);
+      mesh.deform((u, v, q) => { const t = 1 - v; let x = 0, y = 0; for (let i = 0; i < n; i++) { const p = turn(((i + 0.5) / n) * t); x += (Math.sin(p) * t * len) / n; y -= (Math.cos(p) * t * len) / n; } const p = turn(t), off = (u - (ap.px ?? wide / 2) / wide) * wide; const X = dir * (x + Math.cos(p) * off), Y = y + Math.sin(p) * off; q.x = ox + X * Math.cos(tw) - Y * Math.sin(tw); q.y = oy + X * Math.sin(tw) + Y * Math.cos(tw); });
+      g.mesh(this.tex.ant, mesh, m, this.look(this.hot.antennae, 0.7, alpha));
+    }
+  }
+  /** Only what is too wide for a curtain. */
+  behind(cam: Mat, alpha: number): void { const m = this.matrix(cam); if (this.costume !== 'blanket') this.pair(m, false, alpha); if (this.costume !== 'hat') this.feelers(m, alpha); }
+  /** Her front while she turns her back to you: what a mirror shows. */
+  image(cam: Mat): void { const was = this.body; if (was === 'turn') this.body = 'sit'; this.draw(cam); this.body = was; }
   /** Wings, antennae, body and face. Cards are drawn by the scene after this, then `front`. */
   draw(cam: Mat): void {
-    if (this.showNow < 0.01) return; const g = this.g, m = this.matrix(cam), R = this.rig, T = this.tex; this.face(); const o = { x: 0, y: 0 };
-    const flap = this.flap > 0 ? Math.sin(this.t * 34) * 0.3 * clamp(this.flap * 3) : 0, idle = this.still ? 0 : Math.sin(this.t * 0.9) * 0.025;
-    const wi = clamp(Math.round(this.wear), 0, T.wing.length - 1), wp = R.wing[wi], wt = T.wing[wi];
-    const turned = this.body === 'turn', wings = (): void => { for (const k of [0, 1] as const) {
-      const root = turned ? BACK_ROOT[k] : WING_ROOT[k], dir = k ? 1 : -1, open = clamp(this.wing[0].x + flap + idle, 0.12, 1.15), tilt = this.wing[1].x + flap * 0.25, /* the curled tail stays behind her hair until she opens them */ tucked = 1 - smooth(0.82, 0.98, open), mesh = this.wingMesh[k], ct = Math.cos(tilt), st = Math.sin(tilt); this.warp(root.x, root.y, o); const ox = o.x, oy = o.y;
-      mesh.deform((u, v, q) => { const lx = wp.x + u * wp.w - (wp.px ?? 0), ly = wp.y + v * wp.h - (wp.py ?? 0); const far = clamp(lx / wp.w), tuck = 1 - 0.55 * tucked * smooth(0.74, 0.86, v); const X = lx * open * tuck, Y = ly * (1 + (1 - open) * 0.05) + (1 - open) * far * -30 + Math.sin(this.t * 1.2 + far * 2) * far * 3; q.x = ox + dir * (X * ct - Y * st); q.y = oy + X * st + Y * ct; });
-      g.mesh(wt, mesh, m, this.look(this.hot.wings, 0.8));
-    } };
-    const under = this.costume; if (!turned && under !== 'blanket') wings();
-    const ap = R.ant, len = ap.h * 0.78, wide = ap.w;
-    if (under !== 'hat' || !T.hat) for (const k of [0, 1] as const) {
-      const root = ANT_ROOT[k], dir = k ? 1 : -1, a = this.ant[k * 2].x + (this.still ? 0 : Math.sin(this.t * 1.1 + k * 1.7) * 0.03), b = this.ant[k * 2 + 1].x, mesh = this.antMesh[k]; this.warp(root.x, root.y, o); const ox = o.x, oy = o.y, tw = this.hr.x;
-      mesh.deform((u, v, q) => { const t = 1 - v; let x = 0, y = 0; const n = 6; for (let i = 0; i < n; i++) { const p = a + b * (((i + 0.5) / n) * t) ** 1.15; x += (Math.sin(p) * t * len) / n; y -= (Math.cos(p) * t * len) / n; } const p = a + b * t ** 1.15, off = (u - (ap.px ?? wide / 2) / wide) * wide; const X = dir * (x + Math.cos(p) * off), Y = y + Math.sin(p) * off; q.x = ox + X * Math.cos(tw) - Y * Math.sin(tw); q.y = oy + X * Math.sin(tw) + Y * Math.cos(tw); });
-      g.mesh(T.ant, mesh, m, this.look(this.hot.antennae, 0.7));
-    }
+    if (this.showNow < 0.01) return; const g = this.g, m = this.matrix(cam), R = this.rig, T = this.tex; this.face();
+    const turned = this.body === 'turn', wings = (): void => this.pair(m, turned);
+    const under = this.costume; if (!turned && under !== 'blanket') wings(); if (under !== 'hat' || !T.hat) this.feelers(m);
     const dressed = (): void => { const cape = T.curtain, cp = R.curtain; if (cape && cp && this.drapeNow > 0.01 && under !== 'blanket') this.piece(cape, cp, m, this.drapeNow, 0.8, this.drape.x - (turned ? 16 : 0)); const t = under && T[under], p = under && R[under]; const a = clamp((this.fall.x + 330) / 60); if (under === 'hat' && T.shade && R.shade && !turned) this.piece(T.shade, R.shade, m, a * clamp(1 + this.fall.x / 120), 0, this.fall.x); if (t && p) this.piece(t, p, m, a, under === 'mask' ? 0.35 : 0.8, this.fall.x - (turned ? 16 : 0)); };
     if (turned) { this.piece(T.back, R.back, m); if (under !== 'blanket') wings(); if (under === 'hat' || this.drapeNow > 0.01) dressed(); return; }
     if (this.handsK < 1) this.trunk(this.handsWas, m); this.trunk(this.handsNow, m, this.handsK);
@@ -203,8 +219,17 @@ export class Lumi {
   }
   private over(h: Hands, m: Mat, alpha: number): void {
     const G = this.act(h); if (!G || alpha <= 0) return; const part = (t?: Tex, p?: Piece): void => { if (t && p) this.piece(t, p, m, alpha, OVER_HERSELF.has(G.h) ? 0.25 : 0.8, 0, 99, G.h, true); }; part(G.t.over, G.p.over);
-    const i = G.p.item, q = this.held; if (!i || !q) return; const o = { x: i[0], y: i[1] }; live(G.h, this.since, this.talkNow, i[0], i[1], o); const ex = o.x - i[0], ey = o.y - i[1]; this.warp(i[0], i[1], o); const l = this.look(0, 0.6); l.alpha *= alpha; l.vivid = 0; for (const r of l.rims) r.hard = true;
+    const q = this.held, i = q?.loop && G.p.item ? RAISED_FINGER : G.p.item; if (!i || !q) return; const o = { x: i[0], y: i[1] }; live(G.h, this.since, this.talkNow, i[0], i[1], o); const ex = o.x - i[0], ey = o.y - i[1]; this.warp(i[0], i[1], o); const l = this.look(0, 0.6); l.alpha *= alpha; l.vivid = 0; for (const r of l.rims) r.hard = true;
+    if (q.loop) { this.dangle(q, q.loop, m, o.x + ex, o.y + ey + this.rise.x, l); return; }
     this.g.sprite(q.tex, mul(m, place(o.x + ex, o.y + ey + this.rise.x, i[2] + (q.r ?? 0), q.w / q.tex.w, q.h / q.tex.h, q.ax * q.tex.w, q.ay * q.tex.h)), l); part(G.t.grip, G.p.grip); // her thumb lies on it
+  }
+  /** It has just been hung up, so it still swings, and never quite stops. */
+  private dangle(thing: Held, loop: Tex, m: Mat, x: number, y: number, look: Draw): void {
+    const swing = Math.exp(-this.since * 1.1) * 0.5 * Math.sin(this.since * 6) + 0.05 * Math.sin(this.since * 2.3);
+    this.g.sprite(loop, mul(m, place(x, y, swing, LOOP.w / loop.w, LOOP.h / loop.h, (LOOP.x * loop.w) / LOOP.w, (LOOP.y * loop.h) / LOOP.h)), look);
+    const { tex, w, h, ax } = thing;
+    const top = CORD - thing.ay * h;
+    this.g.sprite(tex, mul(m, place(x, y, swing, w / tex.w, h / tex.h, ax * tex.w, (-top * tex.h) / h)), look);
   }
   private torso(h: Hands): [Tex, Piece] { const T = this.tex, R = this.rig; return (h === 'fan' || this.hang) && T.fan && R.fan ? [T.fan, R.fan] : h === 'arms' || isGesture(h) ? [T.arms, R.arms] : [T.body, R.body]; }
   /** `rows` cuts the picture off below a row of the mesh. A part of a gesture also moves with it. */
@@ -218,7 +243,7 @@ export class Lumi {
   }
   /** Hands and cuffs, over the cards. dx and dy move them with the fan (master units). */
   front(cam: Mat): void {
-    if (this.hands !== 'cards' || this.showNow < 0.01 || this.body === 'turn') return; const m = this.matrix(cam); const o = { x: 0, y: 0 };
+    if ((this.hands !== 'cards' && this.hands !== 'air') || this.showNow < 0.01 || this.body === 'turn') return; const m = this.matrix(cam); const o = { x: 0, y: 0 };
     ([['handL', -1], ['handR', 1]] as const).forEach(([n, dir], k) => { const p = this.rig[n], h = this.holdNow, alone = this.away[1 - k], px = MID.x + dir * 56, hx = MID.x + dir * lerp(h.x, 26, alone * 0.7), hy = h.y; this.warp(p.x + p.w / 2, p.y + p.h / 2, o); const sx = o.x - (p.x + p.w / 2), sy = o.y - (p.y + p.h / 2), a = dir * h.r * (1 - alone), ca = Math.cos(a), sa = Math.sin(a); const put = (x: number, y: number): [number, number] => [hx + (x - px) * ca - (y - 655) * sa + sx, hy + (x - px) * sa + (y - 655) * ca + sy]; this.handMesh[k].deform((u, v, q) => { [q.x, q.y] = put(p.x + u * p.w, p.y + v * p.h); }); const l = this.look(); l.alpha *= 1 - this.away[k]; this.g.mesh(this.tex[n], this.handMesh[k], m, l); if (k === 0 && this.handSmile > 0) this.g.mesh((this.smileTex ??= this.g.tex(smiling(true))), this.handMesh[k], m, { ...l, alpha: l.alpha * this.handSmile, rims: [] }); });
   }
 }

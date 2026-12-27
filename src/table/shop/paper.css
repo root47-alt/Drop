@@ -1,0 +1,127 @@
+/* Everything that is written on paper: sheets, signs on them, and prices on a thread. */
+.sp-paper {
+  color: var(--ink);
+  background: var(--rest) 0 0 / 100% 100% no-repeat;
+  font-size: 28px;
+  line-height: 1.08;
+}
+.poor .sp-paper {
+  background-image: var(--poor);
+}
+.sel .sp-paper {
+  background-image: var(--on);
+}
+.sp-name {
+  display: block;
+  font: 400 38px/1 var(--num);
+  color: #4b2a86;
+}
+.sp-paper p {
+  margin-top: 6px;
+  text-wrap: balance;
+}
+:is(.sp-paper, .sp-note) :is(b.volts, b.amps, b.times) {
+  font-weight: 400;
+  white-space: nowrap;
+}
+.sp b.volts {
+  color: #a86f00;
+}
+.sp b.amps {
+  color: #d9155a;
+}
+.sp b.times {
+  color: #1d7a4a;
+}
+.sp-lie {
+  position: absolute;
+  left: 50%;
+  bottom: -24px;
+  translate: -50%;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font: 400 46px/1 var(--num);
+  white-space: nowrap;
+}
+.sp-lie i {
+  width: 58px;
+  height: 58px;
+  background: center / contain no-repeat;
+}
+.sp-lie i + i {
+  margin-left: -16px;
+}
+.sp-lie b {
+  font-weight: 400;
+  -webkit-text-stroke: 10px #fff5e2;
+  paint-order: stroke fill;
+}
+.poor .sp-lie {
+  filter: brightness(0.7);
+}
+.sel .sp-lie {
+  filter: none;
+}
+.sp-paper:has(> .sp-lie) {
+  padding-bottom: 38px !important;
+}
+.sp-flag {
+  position: absolute;
+  z-index: 2;
+  padding: 2px 12px 5px;
+  font: 400 30px/1 var(--num);
+  font-style: normal;
+  color: var(--cream);
+  background: #ff3d8b;
+  rotate: -7deg;
+  border: 4px solid var(--ink);
+}
+.sp-tag {
+  position: absolute;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  column-gap: 2px;
+  padding: 8px 14px 11px 34px;
+  color: var(--ink);
+  background: var(--rest) 0 0 / 100% 100% no-repeat;
+  font: 400 48px/1 var(--num);
+  white-space: nowrap;
+}
+.sp-tag b {
+  font-weight: 400;
+}
+.sp-tag .free {
+  grid-column: 1 / -1;
+  margin: 0 -8px 0 -6px;
+  font-size: 35px;
+  color: #1d7a4a;
+}
+.sp-jar {
+  width: 38px;
+  height: 46px;
+  background: url('/art/table/jar.webp') center / contain no-repeat;
+}
+.sp-tag small {
+  grid-column: 1 / -1;
+  font-size: 29px;
+  line-height: 1;
+  color: #d9155a;
+}
+/* A larger sheet about something that is yours. */
+.sp-closeup {
+  position: absolute;
+  width: 380px;
+  margin-left: -190px;
+  padding: 26px 36px 30px 34px;
+  font-size: 32px;
+  z-index: 4;
+}
+.sp-closeup .sp-name {
+  font-size: 42px;
+}
+.sp-closeup .sp-lie {
+  left: 84px;
+}

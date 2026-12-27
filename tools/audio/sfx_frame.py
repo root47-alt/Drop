@@ -87,10 +87,25 @@ def print_line(v, r):
 
 
 # ---------------------------------------------------------------- something new
-@fx('new_lamp', 5, peak=-6, loud=-19, fout=.15, firm=0)
+@fx('comes_down', 4, peak=-13, loud=-26, floor=-50, firm=0)
+def comes_down(v, r):
+    """ffrrrt-tk. A lamp comes down on its cord, still dark, and stops with a little jerk."""
+    m = Mix(.5, 2)
+    long = around(.23, .10, v, 4)
+    n = N(long)
+    runs = pulse(n, long * .3, long * .3, long * .5)
+    m.add(norm(svf(friction(n, r, runs, .55, .8, .7), curve([(0, 2300), (long, 1250)], n) * around(1, .07, v, 4), 1.1, 'band')), 0, -8, r.uniform(-.25, .25))
+    m.add(switch(r, around(.92, .05, v, 4), .05, .008), long, -7)                                                # the end of the cord
+    m.add(glass(r, around(1950, .10, v, 4), .16, .3, .8, .5), long + .012, -15, .1)
+    m.add(norm(peak(spring(r, 180, 7, .14, .5, .5, -.1), 500, 5, 1)), long + .03, -24)                           # and it sways
+    return room(m.out, -19, 'bedroom', trim=-50)
+
+
+@fx('new_lamp', 10, peak=-6, loud=-19, fout=.15, firm=0)
 def new_lamp(v, r):
-    """tk-aaah! A lamp you have never seen lights up: a click, a chord out of glass that opens from below, glitter. The next new one is a step higher."""
-    root = (57, 60, 62, 64, 67)[v - 1]
+    """tk-aaah! A lamp you have never seen lights up: a click, a chord out of glass that opens from below, glitter. The next new one is a step higher.
+    The upper five are built of octaves like the lamps, so that they can go round if there are even more of them."""
+    root = LADDER[v - 1]
     m = Mix(2.0, 2)
     m.add(switch(r, .9), 0, -7)
     n = N(.05)
@@ -101,7 +116,8 @@ def new_lamp(v, r):
     for i, step in enumerate((0, 7, 12, 19, 24)):
         m.add(lit(r, root + step, 1.2, .2), .03 + .045 * i, -7 - .5 * i, -.5 + .25 * i)
     for i in range(8):
-        m.add(musicbox(float(hz(root + (31, 36, 43, 48, 43, 36, 43, 48)[i])), .5, 1, r, soft=.9), .24 + .050 * i, -20 - .8 * i, r.uniform(-.8, .8))
+        glitter = root % 12 + 84 + (0, 7, 12, 19, 12, 7, 12, 19)[i]
+        m.add(musicbox(float(hz(glitter)), .5, 1, r, soft=.9), .24 + .050 * i, -20 - .8 * i, r.uniform(-.8, .8))
     return room(m.out, -17, 'bedroom')
 
 

@@ -74,10 +74,20 @@ export class CounterSounds {
     this.snd.sfx('bulb_on', { vol: 0.5 });
   }
 
-  /** A neighbour makes room for the lamp in your hand. The string is a xylophone: further to the right is higher. */
+  /** A neighbour makes room for the lamp in your hand. */
   makeRoom(socket: number): void {
+    this.ring(socket, 0.22);
+  }
+
+  /** A lamp greets a new one that it likes. */
+  greet(socket: number): void {
+    this.ring(socket, 0.45);
+  }
+
+  /** The string is a xylophone: further to the right is higher. */
+  private ring(socket: number, vol: number): void {
     const { take, rate } = lampNote(ON_THE_RADIO, socket);
-    this.snd.sfx('lamp', { take, rate, vary: 0, vol: 0.22, pan: sideOf(socket) });
+    this.snd.sfx('lamp', { take, rate, vary: 0, vol, pan: sideOf(socket) });
   }
 }
 

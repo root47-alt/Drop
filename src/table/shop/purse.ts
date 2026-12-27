@@ -27,7 +27,7 @@ export class Purse {
   /** The number goes down at once, and the grains leave. */
   pay(dust: number, till: Place): void {
     this.count(-dust);
-    void this.flights.dust(dust, this.place(), till, () => {});
+    void this.flights.dust(dust, this.place(), till);
   }
 
   /** Every grain that lands counts. */

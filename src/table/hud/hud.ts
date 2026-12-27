@@ -56,12 +56,12 @@ export class Hud {
 
   /**
    * The line on the edge of the table: what is going on, or what to do.
-   * `low` leaves room for a card in the middle, and `bottom` for her arms when no cards lie on the table.
+   * `low` leaves room for a card in the middle, `lowest` for her arms, when no card is on the table.
    */
-  say(text: string | null, place: 'edge' | 'low' | 'bottom' = 'edge'): void {
+  say(text: string | null, place: 'edge' | 'low' | 'lowest' = 'edge'): void {
     this.sign.classList.toggle('off', !text);
     this.sign.classList.toggle('low', place === 'low');
-    this.sign.classList.toggle('bottom', place === 'bottom');
+    this.sign.classList.toggle('lowest', place === 'lowest');
     this.sign.textContent = text ?? '';
   }
 }

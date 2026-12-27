@@ -1,5 +1,6 @@
 /** What every event of the rules looks like. One small function for each of them. */
 import { TABLE } from '../content/table.ts';
+import { isDarkCard } from '../rules/claims.ts';
 import { lampKind } from '../rules/lamps.ts';
 import type { Event, LampChange, Run } from '../rules/model.ts';
 import { actingLamp } from '../rules/sockets.ts';
@@ -15,6 +16,7 @@ import { showTrick } from './moments/tricks.ts';
 import { amount } from './numbers.ts';
 import { pointAtCards, pointAtWords } from './pointing.ts';
 import type { Step } from './steps.ts';
+import { isVisitDue, playVisit } from './visit.ts';
 
 type EventOf<Type extends Event['type']> = Extract<Event, { type: Type }>;
 type Show<Type extends Event['type']> = (
@@ -33,6 +35,8 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   async night(table, { limit, paid }, run) {
     const { hud, strand, mood, sounds, signs, sleeper } = table;
     sleeper.wakeUp();
+    table.g.world.lumi.drawn = null; // a mouth that you have drawn lasts for one night
+    if (isVisitDue(table, run.night)) await playVisit(table, run.night);
     hud.el.classList.remove('gone');
     strand.show(run);
     hud.show({ ...run, dust: run.dust - paid });
@@ -61,6 +65,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     fan.putBack();
     partners.catchUp(run);
     mood.rest();
+    if (!isDarkCard(run)) signs.contact(true); // nobody points in the dark
     if (shuffled) await fan.shuffle(run.table.fan);
     hud.slips.show(run.table.slips);
     await pointAtCards(table, shuffled ? claims : fan.keepTags(claims), run);
@@ -119,7 +124,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   async lamp({ g, strand, hud, sounds, pace }, { socket, change, meter }, run) {
     const ms = pace.next();
     strand.flare(socket);
-    sounds.lamp(socket);
+    sounds.lamp(socket, change);
     const label = labelOf(change, !!lampKind(actingLamp(run, socket)?.id ?? 'warm').label);
     const [x, y] = strand.at(socket);
     if (label) hud.floats.pop(label.text, [x, y + 96], label.look);
@@ -206,11 +211,12 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   // ---------------------------------------------------------------- to her head
   jackpot: celebrateJackpot,
 
-  async switch({ fan, hud, sounds, pace }, { claims }, run) {
+  async switch({ fan, hud, signs, sounds, pace }, { claims }, run) {
     pace.start();
     hud.say(null);
     fan.judge(claims, run.table.slips);
     sounds.switchDown();
+    signs.contact(true);
     void fan.turnOver();
     await hud.meter.clack();
   },

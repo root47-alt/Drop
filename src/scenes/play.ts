@@ -10,28 +10,30 @@ import type { Game } from '../game.ts';
 import { apply, holds, lights } from '../game/run.ts';
 import { habit } from '../content/habits.ts';
 import { items } from '../content/index.ts';
-import { cutin } from '../ui/cutin.ts';
+import { cutSide, cutin } from '../ui/cutin.ts';
 import { closeUp } from '../ui/closeup.ts';
 import { blotShape, paperShape } from '../ui/ink.ts';
 import { whole } from '../ui/loud.ts';
 import { S } from '../ui/strings.ts';
-import { direct, four, notebook, scribble } from './stagehand.ts';
+import { direct, inscribe, remains, scribble } from './stagehand.ts';
 import { trickText } from './hud.ts';
 
 /** Plays what the writers wrote: lines, poses, sounds, choices. Returns an ending when a choice leads to one. */
-export interface PlayOpt { /** What { fx: 'camera' } does here. On nights 3 and 7 the player draws her mouth. */ camera?: () => Promise<void>; /** A choice with { id: 'name' } opens the letters. */ name?: () => Promise<string>; /** Night music, for { fx: 'music' }. */ music?: () => void }
+export interface PlayOpt { /** What { fx: 'camera' } does here. On nights 3 and 7 the player draws her mouth. */ camera?: () => Promise<void>; /** A choice with { id: 'name' } opens the letters. */ name?: () => Promise<string>; /** Night music, for { fx: 'music' }. */ music?: () => void; /** Your lamps go out, or on again. */ power?: (on: boolean) => void; /** The scene is broken off before the next beat. */ isOver?: () => boolean }
 
 const HUM: Record<string, string> = { happy: 'happy', sly: 'sly', wide: 'gasp', sad: 'sad', closed: 'sleepy', away: 'hmm', cross: 'sulk', calm: 'curious', fluster: 'hiccup' };
 /** The hum she makes with a line. She cannot speak, so this is her voice. A line with a ~ is sung. */
 export function humFor(g: Game, p?: Pose, loud = 1, say?: T): void { const L = g.world.lumi; const m = say && TILDE.test(g.tr(say)) ? 'coo' : p?.mouth === 'laugh' ? 'giggle' : p?.mouth === 'grin' && p.eyes !== 'sly' ? 'proud' : HUM[p?.eyes ?? L.lastPose.eyes ?? 'calm'] ?? 'happy'; g.snd.hum(m, { vol: loud }); }
 
 /** Your lamp hangs up on the left, the window is behind her. Beyond 1 her lids cut the irises, so that one sees at once where she looks. */
-const LOOK = { you: { x: 0, y: 0.12 }, lamp: { x: -1.35, y: -1.2 }, window: { x: 1.4, y: -0.5 }, table: { x: 0, y: 1.4 }, candle: { x: -1.45, y: 1 }, hand: { x: -1.35, y: 1.35 }, ceiling: { x: 0.12, y: -1.8 } };
+const LOOK = { you: { x: 0, y: 0.12 }, lamp: { x: -1.35, y: -1.2 }, window: { x: 1.4, y: -0.5 }, table: { x: 0, y: 1.4 }, candle: { x: -1.45, y: 1 }, hand: { x: -1.35, y: 1.35 }, ceiling: { x: 0.12, y: -1.8 }, paper: { x: -1.4, y: 0.5 }, fridge: { x: 1.45, y: 0.2 }, phone: { x: -1.45, y: 1.25 } };
+/** A paper stands on her left hand's side or on the other one, she looks where it is. */
+const toward = (l: keyof typeof LOOK): { x: number; y: number } => (l === 'paper' && cutSide() > 0 ? { x: -LOOK.paper.x, y: LOOK.paper.y } : LOOK[l]);
 /** Poses that move her in or out of the room also move the darkness. */
 export async function pose(g: Game, p: Pose, ms = 0): Promise<void> {
   const w = g.world, L = w.lumi, before = L.body; if (p.body === 'turn' && !w.count && !w.candle && g.run?.night === 7 && !g.run.endless && !w.moon) { w.moon = 1; g.snd.sfx('rise', { vol: 0.35 }); } if (p.body === 'gone' && before !== 'gone' && w.moon && g.finale !== 'stairs') { w.fly = 0; p = { ...p, wings: 'flap' }; } if (p.body === 'gone' && before !== 'gone') cutin(g, null); if (p.body) { w.outside = p.body === 'gone'; w.peek = p.body === 'gone' && !!p.eyes && p.eyes !== 'closed'; if (w.black) void lift(g); }
   if (p.item) { void hand(g.gfx, L, p.item); p = { hands: 'hold', ...p }; } else if (p.hands === 'hold') L.held = null;
-  if (p.look) L.gaze = LOOK[p.look]; else if (p.eyes) L.gaze = null; L.pose(p); if (p.body === 'gone' && (w.peek || w.fly >= 0)) L.show = 1; if (p.mouth === 'wobble' && g.run?.night === 3 && !g.run.endless && !g.run.mouth3) L.smear = 0.85; if (p.body === 'sit' && before === 'gone') { L.snapIn(); g.snd.sfx('wing_flap', { vol: 0.7 }); } if (p.wings === 'flap' || p.wings === 'open') g.snd.sfx(p.wings === 'flap' ? 'wing_flap' : 'wing_open', { vol: 0.45 }); else if (p.wings === 'fold') g.snd.sfx('wing_fold', { vol: 0.4 }); if (p.ant === 'twitch') g.snd.sfx('ant_twitch', { vol: 0.5 });
+  if (p.look) L.gaze = toward(p.look); else if (p.eyes) L.gaze = null; L.pose(p); if (p.body === 'gone' && (w.peek || w.fly >= 0)) L.show = 1; if (p.mouth === 'wobble' && g.run?.night === 3 && !g.run.endless && !g.run.mouth3) L.smear = 0.85; if (p.body === 'sit' && before === 'gone') { L.snapIn(); g.snd.sfx('wing_flap', { vol: 0.7 }); } if (p.wings === 'flap' || p.wings === 'open') g.snd.sfx(p.wings === 'flap' ? 'wing_flap' : 'wing_open', { vol: 0.45 }); else if (p.wings === 'fold') g.snd.sfx('wing_fold', { vol: 0.4 }); if (p.ant === 'twitch') g.snd.sfx('ant_twitch', { vol: 0.5 });
   if (ms) await g.wait(ms);
 }
 export async function lift(g: Game, ms = 900): Promise<void> { const w = g.world; if (!w.black) return; w.black = false; const from = g.gfx.post.fade; await g.dir.tween(ms, (k) => { g.gfx.post.fade = from * (1 - k); }, inOutQuad); }
@@ -48,8 +50,9 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'fridge': s.sfx('fridge'); flash(0.22, [0.7, 0.85, 1], 1600); await g.wait(400); return;
     case 'flicker': s.sfx('bulb_flicker'); w.flicker(0.7); await g.wait(500); return;
     case 'thunder': flash(0.5, [0.86, 0.88, 1], 700); s.sfx('thunder', { delay: 350 }); await g.wait(500); return;
-    case 'power-off': s.sfx('power_down'); s.music(null, undefined, 0.3); s.ambience('dark'); w.showBulbs = 0; await g.wait(700); return;
-    case 'power-on': s.sfx('power_up'); w.candle = 0; w.showBulbs = 1; w.flicker(0.9); flash(0.5, [1, 0.93, 0.8], 900); s.ambience('room'); w.shake(0.4); await g.wait(500); return;
+    case 'power-off': s.sfx('power_down'); s.music(null, undefined, 0.3); s.ambience('dark'); w.showBulbs = 0; o.power?.(false); await g.wait(700); return;
+    case 'moonlight': s.ambience('night'); w.showBulbs = 0; o.power?.(false); w.full = w.moon = 1; return;
+    case 'power-on': s.sfx('power_up'); if (w.moon) w.lumi.colour = 0.5; w.candle = w.moon = 0; w.showBulbs = 1; o.power?.(true); w.flicker(0.9); flash(0.5, [1, 0.93, 0.8], 900); s.ambience('room'); w.shake(0.4); await g.wait(500); return;
     case 'dust': s.sfx('dust'); w.dust(); await g.wait(260); return;
     case 'kiss': s.sfx('bulb_kiss'); await g.wait(300); return;
     case 'bulb': { const i = w.bulbs.map((b, k) => (b.on ? k : -1)).filter((k) => k >= 0).pop(); if (i !== undefined && w.count > 1) { s.sfx('bulb_off'); w.snuff(i, false); } await g.wait(620); return; }
@@ -62,7 +65,10 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'wind': s.sfx('wind', { vol: 0.8 }); w.lumi.sway(3); w.blow(); await g.wait(420); return;
     case 'click': s.sfx('lipstick'); if (g.run?.night === 4) w.lumi.drawn = null; await g.wait(320); return;
     case 'near': w.look(0, -72, 1.2); await g.wait(260); return;
-    case 'far': w.look(0, 0, 1); await g.wait(260); return;
+    case 'far': w.sitBack(); await g.wait(260); return;
+    case 'hang': w.lumi.hang = 1; return;
+    case 'smear': w.lumi.smear = 0.85; return;
+    case 'match': s.sfx('match'); s.ambience('candle'); w.candle = 1; await lift(g); return;
     case 'black': await toBlack(g, 420); if (w.fly >= 0) { w.fly = -1; w.lumi.show = 0; } return;
     case 'light': if (g.run?.night === 5 && !g.run.endless && !w.showBulbs) { s.sfx('match'); s.ambience('candle'); w.candle = 1; } await lift(g); return;
     case 'umbrella': if (!w.things.delete('umbrella')) w.things.add('umbrella'); await g.wait(200); return;
@@ -76,7 +82,7 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'pat': case 'pat-lamp': { // The hand comes from her: her arms leave the table for it.
       const lamp = f === 'pat-lamp', L = w.lumi, was = L.hands; if (was === 'arms') L.hands = 'none'; w.reachOver(true, lamp); await g.wait(lamp ? 380 : 360); for (const n of [0, 1]) { w.nod(); if (lamp) { w.bulbs[0].swing.kick(n ? -0.7 : 0.8); s.sfx('bulb_squeak', { vol: 0.25 }); if (w.bulbs[0].on) w.bulbs[0].flick = 0.16; } s.sfx('pat', { rate: (lamp ? 1.35 : 1) + n * 0.07, ...(lamp ? { vol: 0.7, pan: -0.25 } : {}) }); await g.wait(lamp ? 320 : 420); } w.reachOver(false); await g.wait(220); if (L.hands === 'none') L.hands = was; await g.wait(120); return; }
     case 'tremble': for (const id of w.you) w.cards.get(id)!.shake = 1.5; vibrate(60); return; // Your hand, not hers.
-    case 'hum': s.hum(w.lit < 0.35 ? 'sing_dark' : 'sing'); await g.wait(500); return;
+    case 'hum': s.hum(w.lit < 0.35 ? 'sing_dark' : 'sing'); if (w.at === 'drapes') w.lumi.flutter(1.6); await g.wait(500); return;
     case 'silence': s.music(null, undefined, 0.25); w.lumi.still = true; await g.wait(300); w.lumi.still = false; return;
     case 'music': o.music?.(); return;
   }
@@ -102,14 +108,15 @@ function clearLeft(g: Game): void { const c = g.ui.hud.querySelector<HTMLElement
 
 /** The directions beside a line. They start with it. When the reader is faster, the rest happens at once. */
 function beside(g: Game, list: readonly Stage[] = [], o: PlayOpt, l = g.ui.lines.tell): () => void {
-  let i = 0, over = false; const far = (): number => { const n = l.typing ? l.el.querySelectorAll('.c').length : 0; return n ? l.el.querySelectorAll('.c.in').length / n : 1; }; const one = async (b: Stage): Promise<void> => { if ('pose' in b) await pose(g, b.pose, over ? 0 : b.ms); else if ('fx' in b) await fx(g, b.fx, o); else if ('show' in b) cutin(g, b.show); else if ('four' in b) await four(g, b.four); else if ('book' in b) await notebook(g, b.book); else if (over) return; else if ('at' in b) await g.dir.until(() => over || far() >= b.at); else await g.wait(b.wait); };
-  void (async () => { await null; /* the pose of the line itself comes first */ while (!over && i < list.length) await one(list[i++]); })(); return () => { over = true; while (i < list.length) void one(list[i++]); };
+  let i = 0, over = false; const far = (): number => { const n = l.typing ? l.el.querySelectorAll('.c').length : 0; return n ? l.el.querySelectorAll('.c.in').length / n : 1; }; const one = async (b: Stage): Promise<void> => { if ('pose' in b) await pose(g, b.pose, over ? 0 : b.ms); else if ('fx' in b) await fx(g, b.fx, o); else if ('show' in b) cutin(g, b.show); else if ('at' in b) { if (!over) await g.dir.until(() => over || far() >= b.at); } else if ('wait' in b) { if (!over) await g.wait(b.wait); } else await inscribe(g, b); };
+  void (async () => { await null; /* the pose of the line itself comes first */ while (!over && i < list.length) await one(list[i++]); })(); return () => { over = true; while (i < list.length) void one(list[i++]); g.world.slates.hurry(); };
 }
 /** Her inner voice and the printed rules stand where a paper is held up beside her: it goes down for them. */
 export function besides(g: Game): void { const s = g.world.slates; for (const x of ['bill', 'roll', 'note'] as const) if (s.up(x)) s.away(x); }
 export async function play(g: Game, beats: readonly Beat[] | null | undefined, o: PlayOpt = {}): Promise<EndingId | null> {
   const ui = g.ui, w = g.world; if (!beats) return null; const you = g.data.name ? { name: g.data.name } : undefined, soft = you && { name: small(you.name, getLang()) }; // she writes your name small, she says it with a capital
   for (let i = 0; i < beats.length; i++) {
+    if (o.isOver?.()) return null;
     const b = beats[i]; if ('write' in b && (b.on === 'glass' || b.on === 'fog')) await fx(g, 'window-shut'); const done = beside(g, 'meanwhile' in b ? b.meanwhile : undefined, o, ui.lines['say' in b ? 'speech' : 'write' in b ? 'writing' : 'paper' in b ? 'paper' : 'tell']);
     if ('write' in b || 'paper' in b) clearLeft(g);
     if ('say' in b) { if (b.pose) void pose(g, b.pose); if (b.near) { clearLeft(g); closeUp(g, b.near); } humFor(g, b.pose, 1, b.say); await ui.line('speech', b.say, you); if (b.near) closeUp(g, null); }
@@ -125,17 +132,18 @@ export async function play(g: Game, beats: readonly Beat[] | null | undefined, o
     else if ('at' in b) continue;
     else if ('wait' in b) { if (b.wait >= 900) ui.hush(); await g.wait(b.wait); }
     else if ('show' in b) cutin(g, b.show);
-    else if ('four' in b) await four(g, b.four); else if ('book' in b) await notebook(g, b.book);
     else if ('do' in b) { const show: (() => Promise<unknown>)[] = [], e = effects(g, b.do, show); if (e) return e; for (const f of show) await f(); }
     else if ('if' in b) { const e = await play(g, g.run && holds(g.run, b.if) ? b.then : b.else, o); if (e) return e; }
+    else await inscribe(g, b);
     done();
   }
   return null;
 }
 
-/** What a scene has done to the room, without its words: for a night that is played on after a break, or played again. */
-export function leaves(g: Game, beats: readonly Beat[] | null | undefined): void {
-  const w = g.world; for (const b of beats ?? []) { if ('if' in b) leaves(g, g.run && holds(g.run, b.if) ? b.then : b.else); else if ('fx' in b) { if (b.fx === 'power-on') { w.candle = 0; w.showBulbs = 1; g.snd.ambience('room'); } else if (b.fx === 'stripe') w.stripe = 1; } }
+/** What a scene has done to the room, without its words: for a night that is played on after a break, or played again. `all` = also the things of the stagehand. After a break they are there already (World.kept). */
+export function leaves(g: Game, beats: readonly Beat[] | null | undefined, all = false): void {
+  const w = g.world, did: Fx[] = [], walk = (l: readonly Beat[] | null | undefined): void => { for (const b of l ?? []) { if ('if' in b) walk(g.run && holds(g.run, b.if) ? b.then : b.else); else if ('fx' in b) did.push(b.fx); else if ('meanwhile' in b) for (const x of b.meanwhile ?? []) if ('fx' in x) did.push(x.fx); } };
+  walk(beats); if (did.includes('power-on')) { w.candle = 0; w.showBulbs = 1; g.snd.ambience('room'); } if (did.includes('stripe')) w.stripe = 1; if (all) remains(g, did);
 }
 
 /** A line during a hand. It does not stop the game: it stays long enough to be read and leaves by itself, or with `stay` when the player does the next thing. */
@@ -143,7 +151,7 @@ export function bark(g: Game, b: Bark | null, hold = 0, stay = false): void {
   if (!b) return; if (b.fx) { const f = b.fx; if (b.late) void g.dir.wait(b.late).then(() => fx(g, f)); else void fx(g, f); }
   // With cards in her hands she cannot turn her back: they would lie on it. She ducks instead, and comes up again.
   const L = g.world.lumi; if (b.pose?.body === 'turn') { void pose(g, { ...b.pose, body: 'low' }); void g.dir.wait((hold || 2.2) * 1000 + 200).then(() => { if (L.body === 'low') void pose(g, { body: 'sit' }); }); } else if (b.pose) void pose(g, b.pose);
-  if (b.say) { humFor(g, b.pose, 0.8, b.say); g.ui.put('speech', b.say); g.ui.fadeAfter('speech', hold || 2.2); } else if (b.write) { g.snd.sfx('scratch', { vol: 0.4 }); g.ui.put('writing', b.write); g.world.slates.free(); besides(g); g.ui.fadeAfter('writing', hold || 2.6); }
+  if (b.say) { humFor(g, b.pose, 0.8, b.say); g.ui.put('speech', b.say); g.ui.fadeAfter('speech', hold || 2.2); } else if (b.write) { g.snd.sfx('scratch', { vol: 0.4 }); g.ui.put('writing', b.write); g.world.slates.free(); g.ui.fadeAfter('writing', hold || 2.6); }
   if (stay && (b.say || b.write)) g.ui.lines[b.say ? 'speech' : 'writing'].stay = true;
 }
 export const lit = (g: Game): number => (g.run ? lights(g.run) : 1);

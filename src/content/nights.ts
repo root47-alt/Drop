@@ -18,9 +18,6 @@ export interface NightText {
   hello: T;
 }
 
-/** A short scene for the first time a player gets to a night, by its number from 0 on. They are written later. */
-export const SCENES: Partial<Record<number, string>> = {};
-
 /** After the week it is always the sun. One version after the other. */
 export const ENDLESS: readonly NightText[] = [
   {
