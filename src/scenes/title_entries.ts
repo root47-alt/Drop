@@ -13,7 +13,7 @@ import { FIRST_PLAN, isNewcomer, newOnTheWall, type DayResult } from '../rules/p
 import { stringKind } from '../rules/strings.ts';
 import { collectionPage } from '../table/collection.ts';
 import { mayStartAnew, resumeRun, startPlan } from '../table/flow.ts';
-import { amount } from '../table/numbers.ts';
+import { inWatts } from '../table/numbers.ts';
 import { startPage } from '../table/start.ts';
 import { doodlePic, lettering } from '../ui/parts.ts';
 import { INK, PINK, spot, svg, swash, type Doodle } from '../ui/scrawl.ts';
@@ -115,7 +115,7 @@ function tonight(g: Game, title: TitleActions): Entry {
 }
 
 const wayOfTheDay = (g: Game, { won, night, watts }: DayResult): string =>
-  g.tr(won ? TITLE.dailyWon : TITLE.dailyDone, { n: night, watts: amount(watts) });
+  g.tr(won ? TITLE.dailyWon : TITLE.dailyDone, { n: night, watts: inWatts(watts).join(' ') });
 
 function collection(g: Game, title: TitleActions): Entry {
   const { length: n } = newOnTheWall(g.data.profile);

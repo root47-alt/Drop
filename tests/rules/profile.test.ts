@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { afterRun, beginRun, keepBooks } from '../../src/rules/books.ts';
 import { DEED_IDS, type DeedId } from '../../src/rules/deeds.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
-import { nearestDeed, openDeeds } from '../../src/rules/nearly.ts';
+import { isClose, nearestDeed, openDeeds } from '../../src/rules/nearly.ts';
 import { NIGHTS } from '../../src/rules/night.ts';
 import {
   bestLiar,
@@ -44,11 +44,12 @@ describe('a profile', () => {
 
   it('forgets names that have left the game', () => {
     const old = JSON.parse(
-      '{"deeds":["win","flying"],"lamps":{"seen":["gold","torch"]},"plan":{"start":"nets"}}',
+      '{"deeds":["win","flying"],"lamps":{"seen":["gold","torch"]},"moons":{"gold":2,"torch":1},"plan":{"start":"nets"}}',
     );
     const profile = completeProfile(old);
     expect(profile.deeds).toEqual(['win']);
     expect(profile.lamps).toEqual({ seen: ['gold'], owned: [] });
+    expect(profile.moons).toEqual({ gold: 2 });
     expect(profile.plan).toEqual(FIRST_PLAN);
   });
 
@@ -153,6 +154,19 @@ describe('after a run', () => {
     expect(bestWith(profile, 'gossip')).toBeNull();
   });
 
+  it('gives a moon to every lamp that has won, and lets it grow with harder tariffs', () => {
+    const second: Plan = { ...FIRST_PLAN, tariff: 2 };
+    const lamps = newRun(1, FIRST_PLAN).sockets.flatMap((lamp) => lamp?.id ?? []);
+    const won = after(newProfile(), FIRST_PLAN, NIGHTS);
+    expect([...won.news.moons].sort()).toEqual([...lamps].sort());
+    expect(won.profile.moons[lamps[0]]).toBe(1);
+    expect(after(won.profile, second, 6).news.moons).toEqual([]);
+    const harder = after(won.profile, second, NIGHTS);
+    expect(harder.news.moons).toHaveLength(lamps.length);
+    expect(harder.profile.moons[lamps[0]]).toBe(2);
+    expect(after(harder.profile, FIRST_PLAN, NIGHTS).news.moons).toEqual([]);
+  });
+
   it('counts runs, wins and runs won in a row', () => {
     let { profile } = after(newProfile(), FIRST_PLAN, NIGHTS);
     ({ profile } = after(profile, FIRST_PLAN, NIGHTS));
@@ -183,6 +197,7 @@ describe('after a run', () => {
     const later = afterRun(won.profile, finished(plan, NIGHTS + 1, 50_000));
     expect(later.profile.days).toEqual({ '2026-12-27': { night: 8, watts: 50_000, won: true } });
     expect(after(later.profile, plan, 2).profile.days).toEqual(later.profile.days);
+    expect(after(later.profile, plan, NIGHTS + 3, 90_000).profile.days).toEqual(later.profile.days);
   });
 
   it('the start page remembers the last choice, but not the run of the day', () => {
@@ -192,13 +207,15 @@ describe('after a run', () => {
 });
 
 describe('the nearest deed', () => {
-  it('is one that is open and at least half done', () => {
+  it('is one that is still open, and close when half of it is done', () => {
     const run = tableWith([]);
     run.night = 0;
-    expect(nearestDeed(newProfile(), run)).toBeNull();
+    expect(isClose(nearestDeed(newProfile(), run)!)).toBe(false);
+    expect(nearestDeed({ ...newProfile(), deeds: [...DEED_IDS] }, run)).toBeNull();
     run.stats.blackouts = 7;
     run.stats.mostDust = 19;
     expect(nearestDeed(newProfile(), run)).toEqual({ deed: 'rich', have: 19, need: 20 });
+    expect(isClose(nearestDeed(newProfile(), run)!)).toBe(true);
     expect(nearestDeed({ ...newProfile(), deeds: ['rich'] }, run)?.deed).toBe('blackouts');
   });
 

@@ -10,7 +10,7 @@ import { Bill, type BillFacts } from './frame/bill.ts';
 import { Dimmer } from './frame/dimmer.ts';
 import { loadLampMeasures } from './frame/hanglamp.ts';
 import { lightsOut, sheSitsUp, sheSleeps, sheStirs } from './frame/herpart.ts';
-import { firstsNote, nearlyNote, waitingNote } from './frame/smallnotes.ts';
+import { firstsNote, moonsNote, nearlyNote, waitingNote } from './frame/smallnotes.ts';
 import { NewsWall } from './frame/news.ts';
 import { OwnString } from './frame/ownstring.ts';
 import { FrameSounds } from './frame/sounds.ts';
@@ -107,6 +107,7 @@ class ResultPage {
     const parts = [
       () => (this.isWon ? sheSleeps(this) : lightsOut(this)),
       () => this.bill.print(),
+      () => this.lamps.giveMoons(this.facts.news.moons, this.sounds),
       () => this.hangUpTheNews(),
       () => this.showWhatElse(),
       ...(this.isWon ? [() => sheStirs(this, this.facts.news.isFirstWin)] : []),
@@ -158,20 +159,25 @@ class ResultPage {
     await this.news.reveal();
   }
 
-  /** A reason for the next run: what is waiting already, or what was nearly done. */
+  /** The lamps that were yours for the first time, if nothing else is new. And always a reason for the next run. */
   private showWhatElse(): void {
     this.isComplete = true;
     const { news, sounds } = this;
     const { g } = this.table;
-    const { firsts, nearly, waiting } = this.facts.news;
-    const scraps: HTMLElement[] = [];
-    if (news.isEmpty && firsts.length) scraps.push(firstsNote(g, firsts));
-    if (waiting) scraps.push(waitingNote(g, waiting));
-    else if (nearly) scraps.push(nearlyNote(g, nearly));
-    if (!scraps.length) return;
+    const { firsts } = this.facts.news;
+    const scraps = [this.reasonToPlayOn()];
+    if (news.isEmpty && firsts.length) scraps.unshift(firstsNote(g, firsts));
     if (scraps.length > 1 && !this.isWon) g.ui.hush();
     news.addBelow(...scraps);
     sounds.paper();
+  }
+
+  /** What is waiting already, or what was nearly done. */
+  private reasonToPlayOn(): HTMLElement {
+    const { g } = this.table;
+    const { nearly, waiting } = this.facts.news;
+    if (waiting) return waitingNote(g, waiting);
+    return nearly ? nearlyNote(g, nearly) : moonsNote(g);
   }
 
   // ------------------------------------------------------------------ what you can do
