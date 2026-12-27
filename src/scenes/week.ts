@@ -41,7 +41,7 @@ const tonight = (g: Game, r: Run): Run => { const at = g.data.open; return (at?.
  * the same night is waiting with one more light, whether you go on now or come back to it from the title.
  */
 export async function noLight(g: Game): Promise<boolean> {
-  const r = g.run!, sub = roomForMore(tonight(g, r), r) ? S.relightSub : S.relightDust; let way: string; if (g.data.endings.includes('lightsout')) way = await lightsOut(g, sub); else { g.tally('dark'); g.unlock('dark'); way = await ending(g, 'lightsout', { keep: true, ways: [{ id: 'again', t: S.relight, sub, go: true, dark: true }, { id: 'menu', t: S.menu }] }); }
+  const r = g.run!, sub = roomForMore(tonight(g, r), r) ? S.relightSub : S.relightDust; let way: string; if (g.data.endings.includes('lightsout')) way = await lightsOut(g, sub); else { g.tally('dark'); g.unlock('dark'); way = await ending(g, 'lightsout', { keep: true, ways: [{ id: 'again', t: S.relight, sub, go: true, dark: true }, { id: 'menu', t: M.toTitle }] }); }
   g.run = tryAgain(tonight(g, r), r); g.checkpoint(); if (way === 'again') return true; if (far(g.data) && g.first('news')) { g.store(); await news(g); } g.flow(title); return false;
 }
 
