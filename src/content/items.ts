@@ -28,12 +28,12 @@ export const bulbs: Record<BulbId, ItemText> = {
   },
   night: {
     name: t('Night light', 'Luz de noche'),
-    rule: t('A light that does not make her act more.', 'Una luz que no la hace actuar más.'),
+    rule: t('A light that does not make her act more.', 'Da luz, pero no la hace actuar más.'),
     lumi: t('Aw!~ When does it get its GROWN-UP light?', '¡Ay, qué chiquita!~ ¿Cuándo le sale la luz de ADULTA?'),
   },
   gold: {
     name: t('Gold bulb', 'Foco dorado'),
-    rule: t('While it burns, every hand you win drops 1 dust.', 'Mientras esté encendido, cada mano que ganes suelta 1 de polvo.'),
+    rule: t('While it burns, every hand you win drops 1 dust.', 'Mientras esté prendido, te da 1 de polvo por cada mano que ganes.'),
     lumi: t("It's looking at me like I owe it MONEY.", 'Me mira como si le debiera DINERO.'),
   },
   moon: {
@@ -46,12 +46,12 @@ export const bulbs: Record<BulbId, ItemText> = {
 export const tricks: Record<TrickId, ItemText> = {
   flashlight: {
     name: t('Flashlight', 'Linterna'),
-    rule: t('See the face of one of her cards.', 'Mira la cara de una de sus cartas.'),
+    rule: t('See the face of one of her cards.', 'Te deja ver una de sus cartas.'),
     lumi: t('Mommy did not RAISE you like this. Do it AGAIN.', 'Mami no te EDUCÓ así. Hazlo OTRA vez.'),
   },
   photo: {
     name: t('Photo', 'Foto'),
-    rule: t('The parts that stayed quiet speak too, even at the last two cards.', 'Las partes que se quedaron calladas también hablan, incluso con las dos últimas cartas.'),
+    rule: t('The parts that stayed quiet speak too, even at the last two cards.', 'Hasta las partes calladas te marcan una carta. También con las dos últimas.'),
     // The screen shouts SAY CHEESE! in English and ¡SONRÍE! in Spanish, so the answers differ.
     lumi: t('Say WHAT? Cheese? On toast?', '¿Que sonría? Si ya la tengo PUESTA.'),
   },
@@ -62,7 +62,7 @@ export const tricks: Record<TrickId, ItemText> = {
   },
   takeback: {
     name: t('Take-backsies', 'Mejor no'),
-    rule: t('If you just took the Blackout, put it back in her hand and draw again.', 'Si acabas de tomar el Apagón, devuélvelo a su mano y toma otra carta.'),
+    rule: t('If you just took the Blackout, put it back in her hand and draw again.', 'Si acabas de agarrar el Apagón, devuélveselo y agarra otra carta.'),
     lumi: t("You can't! We'd said GOODBYE! There was a speech!", '¡No puedes! ¡Ya nos habíamos DESPEDIDO! ¡Hubo discurso!'),
   },
   sweater: {
@@ -85,22 +85,22 @@ export const rules: Record<RuleId, ItemText> = {
   },
   bow: {
     name: t('Pretty bow', 'Moño bonito'),
-    rule: t('Each draw, one card that some part of her wants you to take wears a bow. If it is harmless, you get 2 dust.', 'En cada jugada hay una carta con moño: alguna parte de ella quiere que la tomes. Si es inofensiva, te da 2 de polvo.'),
+    rule: t('Each draw, one card that some part of her wants you to take wears a bow. If it is harmless, you get 2 dust.', 'En cada jugada hay una carta con moño: alguna parte de ella quiere que la agarres. Si es inofensiva, te da 2 de polvo.'),
     lumi: t("Mommy wrapped it HERSELF.~ It's a present or a trap.", 'Mami lo envolvió con sus PROPIAS manos.~ Es un regalo o una trampa.'),
   },
   mask: {
     name: t('Sleep mask', 'Antifaz para dormir'),
-    rule: t('Her eyes are covered: they never speak, and on her turn she can only guess.', 'Tiene los ojos tapados: nunca hablan, y en su turno solo puede adivinar.'),
-    lumi: t("I can't see a THING. Is the lamp still pretty? Describe her.", 'No veo NADA. ¿La lámpara sigue linda? Descríbemela.'),
+    rule: t('Her eyes are covered: they never speak, and on her turn she can only guess.', 'Ella tiene los ojos tapados: nunca hablan, y en su turno solo puede adivinar.'),
+    lumi: t("I can't see a THING. Is the lamp still pretty? Describe her.", 'No veo NADA. ¿Sigue bonita la lámpara? Descríbemela.'),
   },
   hat: {
     name: t('Big hat', 'Sombrero enorme'),
     rule: t('Her antennae are hidden and never speak.', 'Sus antenas están escondidas y nunca hablan.'),
-    lumi: t("It's a HAT. Why, are you missing a lampshade?", 'Es un SOMBRERO. ¿Por qué, te falta una pantalla de lámpara?'),
+    lumi: t("It's a HAT. Why, are you missing a lampshade?", 'Es un SOMBRERO. ¿Por qué? ¿Te falta la pantalla de la lámpara?'),
   },
   blanket: {
     name: t('Cold night', 'Noche fría'),
-    rule: t('She is wrapped in your blanket, so her wings never speak.', 'Está envuelta en tu cobija, así que sus alas nunca hablan.'),
+    rule: t('She is wrapped in your blanket, so her wings never speak.', 'Ella está envuelta en tu cobija, así que sus alas nunca hablan.'),
     lumi: t('You looked COLD, lampy. So Mommy took the BLANKET.', 'Mami te vio con FRÍO, lamparita. Así que se puso la COBIJA.'),
   },
   hot: {
@@ -120,8 +120,8 @@ export const rules: Record<RuleId, ItemText> = {
   },
   long: {
     name: t('Long game', 'Partida larga'),
-    rule: t('Every hand has seven pairs.', 'Cada mano tiene siete parejas.'),
-    lumi: t("SEVEN pairs! It's not as if I had somewhere to be.", '¡SIETE parejas! Ni que tuviera que estar en otro lado.'),
+    rule: t('Every hand has seven pairs.', 'Cada mano tiene siete pares.'),
+    lumi: t("SEVEN pairs! It's not as if I had somewhere to be.", '¡SIETE pares! Ni que tuviera que estar en otro lado.'),
   },
   shy: {
     name: t('Shy night', 'Noche tímida'),
