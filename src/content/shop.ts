@@ -19,6 +19,11 @@ export const SHOP = {
   /** In front of what she has done all day, see `training` in nights.ts. */
   trainedWith: t('She trained with:', 'Entrenó con:'),
   sheCanTake: t('She can take', 'Aguanta'),
+  /** On the paper about one of your own lamps, until you have moved one. */
+  order: t(
+    'Your lamps light up from left to right. Moving them is free.',
+    'Tus lámparas se prenden de izquierda a derecha. Moverlas es gratis.',
+  ),
   wattPays: t('Watt pays {n}', 'Watt te paga {n}'),
   whichPicture: t('Which picture gets it?', '¿A qué imagen se la pones?'),
   replaces: t('This one comes off: {name}', 'Esta se despega: {name}'),

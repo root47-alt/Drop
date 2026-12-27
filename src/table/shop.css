@@ -54,17 +54,18 @@
 .sp-good.gone { visibility: hidden; }
 .sp-thing { position: absolute; left: 44px; top: 20px; width: 146px; height: 128px; background: center bottom / contain no-repeat; }
 .sp-good .sp-tag { left: 188px; top: 60px; }
-.sp-good.the-others .sp-paper { min-height: 0; padding: 24px 14px; } .sp-good.the-others .sp-thing { left: 22px; } .sp-good.the-others .sp-tag { left: 160px; } .sp-good.the-fuse .sp-thing { left: 10px; top: 4px; } .sp-good.the-fuse .sp-tag { left: 136px; }
+.sp-good.the-others .sp-paper { min-height: 0; padding: 24px 26px; } .sp-good.the-others .sp-thing { left: 22px; } .sp-good.the-others .sp-tag { left: 160px; } .sp-good.the-fuse .sp-thing { left: 10px; top: 4px; } .sp-good.the-fuse .sp-tag { left: 136px; }
 .sp-good .sp-paper { position: absolute; left: 0; right: 0; top: 150px; padding: 24px 30px 24px; min-height: 100px; transform-origin: 50% 100%; transition: transform .1s; }
 .sp-good.sel { z-index: 3; } .sp-good.sel .sp-paper { transform: rotate(-.6deg) scale(1.1); }
 .sp-good.poor .sp-thing { filter: brightness(.55) saturate(.6); }
 .sp-good.sel .sp-thing { transform: translateY(-10px) rotate(-3deg) scale(1.06); }
 
 /* ---- your string ---- */
-.sp-socket { position: absolute; width: 126px; height: 226px; margin: -14px 0 0 -63px; }
+.sp-socket { position: absolute; width: 126px; height: 188px; margin: -14px 0 0 -63px; }
 .sp-worth { position: absolute; left: 92px; top: 4px; font: 400 36px/1 var(--num); color: var(--warm); text-shadow: 0 0 6px #000, 0 3px 0 var(--ink); }
-.sp-closeup { position: absolute; width: 380px; margin-left: -190px; padding: 26px 28px 28px 32px; font-size: 32px; z-index: 4; }
+.sp-closeup { position: absolute; width: 380px; margin-left: -190px; padding: 26px 36px 30px 34px; font-size: 32px; z-index: 4; }
 .sp-closeup .sp-name { font-size: 42px; } .sp-closeup .sp-lie { left: 84px; }
+.sp-paper p.sp-order { margin-top: 12px; font-size: 28px; color: #6b4aa0; }
 .sp-grown { color: #1d7a4a; } .sp-sell { display: block; margin-top: 10px; text-align: right; font: 400 34px/1 var(--num); color: #a8620a; }
 
 /* ---- tomorrow, and below it today's paper. A long tomorrow pushes it down. ---- */

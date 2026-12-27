@@ -192,8 +192,7 @@ export class Hand {
       this.counter.perform({ do: 'sell', socket }, from);
       return;
     }
-    const home = () => ({ place: mine.hookOf(run.sockets.indexOf(lamp)), size: mine.size });
-    void flights.toSocket(view, from, home).then(() => mine.land(lamp));
+    void flights.toSocket(view, from, () => mine.homeOf(lamp)).then(() => mine.land(lamp));
   }
 
   update(dt: number): void {

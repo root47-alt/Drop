@@ -56,11 +56,11 @@ function showLamp(counter: Counter, before: Run, offer: number, socket: number):
     price: String(price),
   });
   g.first(`lamp.${id}`);
+  offers.all[offer].sell();
   mine.lift(lamp);
   const from = { place: offers.all[offer].hook, size: OFFER_SIZE };
-  const home = () => ({ place: mine.hookOf(run.sockets.indexOf(lamp)), size: mine.size });
   const view = new LampView(pictures, id);
-  const flight = flights.toSocket(view, from, home, () => table.sounds.screwIn());
+  const flight = flights.toSocket(view, from, () => mine.homeOf(lamp), () => table.sounds.screwIn()); // prettier-ignore
   void flight.then(() => mine.land(lamp, view.picture.light));
 }
 

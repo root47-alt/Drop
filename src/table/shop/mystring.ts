@@ -12,7 +12,7 @@ import type { Lamp } from '../../rules/model.ts';
 import { sellingPrice } from '../../rules/shop.ts';
 import type { CardTable } from '../cardtable.ts';
 import { SOCKET_PLACES } from '../strand.ts';
-import type { Place } from './flights.ts';
+import type { Flying, Place } from './flights.ts';
 import { closeUp, lampWords } from './paper.ts';
 
 /** The string is drawn a little nearer than the room. */
@@ -21,6 +21,8 @@ const NEAR = 1.06;
 const SPARKS = 12;
 /** Where the paper about a lamp hangs. */
 const BELOW_STRING = 262;
+/** You have moved a lamp once, so you know that it can be done. */
+const HAS_MOVED = 'shop.moved';
 
 export class MyString {
   readonly el = h('div.sp-mine');
@@ -50,6 +52,12 @@ export class MyString {
   /** How large the lamps on the string are, compared with their paintings. */
   get size(): number {
     return this.view[0];
+  }
+
+  /** Where this lamp belongs. Its socket may move along while it is still flying. */
+  homeOf(lamp: Lamp): Flying {
+    const socket = Math.max(0, this.table.run.sockets.indexOf(lamp));
+    return { place: this.hookOf(socket), size: this.size };
   }
 
   private get view() {
@@ -114,6 +122,7 @@ export class MyString {
     b.swing.kick(Math.sign(way) * -0.9);
     this.show();
     this.table.sounds.makeRoom(other);
+    this.table.g.first(HAS_MOVED);
   }
 
   /** The paper below a lamp says what it does, and what Watt would give for it. */
@@ -129,6 +138,7 @@ export class MyString {
       [
         ...lampWords(g, lamp.id),
         lamp.grown > 0 && h('p.sp-grown', null, g.tr(TABLE.grown, { n: lamp.grown })),
+        !g.data.taught.includes(HAS_MOVED) && h('p.sp-order', null, g.tr(SHOP.order)),
         h('b.sp-sell', null, g.tr(SHOP.wattPays, { n: sellingPrice(lamp.id) })),
       ],
     );

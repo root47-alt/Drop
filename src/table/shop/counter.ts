@@ -126,6 +126,7 @@ export class Counter {
       rows: () => [this.mine.sockets, [...onTheCable, ...this.pockets.tricks], onTheCounter],
       first: () => onTheCable.find((offer) => !offer.hasAttribute('inert')) ?? this.wayOut,
       key: (key) => this.hand.key(key),
+      back: () => this.nav.focus(this.wayOut),
     });
   }
 

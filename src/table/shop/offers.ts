@@ -25,6 +25,11 @@ export const OFFER_SIZE = 1.12;
 /** A lamp that you cannot have keeps a little of its light. */
 const OUT_OF_REACH = 0.3;
 
+/** A lamp that goes back to its shelf is pulled up, as if somebody drew in the cable. */
+const PULLED_UP: Keyframe = { transform: 'translateY(-420px) rotate(-14deg)', opacity: 0 };
+/** The papers of a lamp that you have bought have nothing left to hang on. */
+const FALLING: Keyframe = { transform: 'translateY(300px) rotate(11deg)', opacity: 0 };
+
 export class Offers {
   readonly el = h('div.sp-offers');
   readonly all: readonly Offer[];
@@ -85,8 +90,14 @@ export class Offer {
     this.el.classList.toggle('poor', !this.isPossible);
   }
 
-  private change(id: LampId | null): void {
-    this.takeAway(this.lot);
+  /** It is yours. The lamp flies away by itself, see flights.ts. */
+  sell(): void {
+    this.lamp?.el.remove();
+    this.change(null, FALLING);
+  }
+
+  private change(id: LampId | null, way = PULLED_UP): void {
+    this.takeAway(this.lot, way);
     this.lamp = id && new LampView(this.pictures, id);
     this.lot = h('div.sp-lot', null, ...(this.lamp ? this.hangUp(this.lamp) : []));
     this.el.append(this.lot);
@@ -104,17 +115,13 @@ export class Offer {
     return [lamp.el, ...flag, this.tag.el, paper];
   }
 
-  /** The old lamp goes up and away, as if somebody pulled the cable. */
-  private takeAway(lot: HTMLElement): void {
-    const up = lot.animate(
-      [{ transform: 'none' }, { transform: 'translateY(-420px) rotate(-14deg)', opacity: 0 }],
-      {
-        duration: 190,
-        easing: 'ease-in',
-        fill: 'forwards',
-      },
-    );
-    up.onfinish = () => lot.remove();
+  private takeAway(lot: HTMLElement, way: Keyframe): void {
+    const leaving = lot.animate([{ transform: 'none' }, way], {
+      duration: 190,
+      easing: 'ease-in',
+      fill: 'forwards',
+    });
+    leaving.onfinish = () => lot.remove();
   }
 
   private swingIn(): void {
