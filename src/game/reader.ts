@@ -1,6 +1,10 @@
 import type { Rng } from './rng.ts';
 
-/** How Lumi reads the player when the player holds the Blackout: a tiny honest learner, no peeking at the cards. */
+/**
+ * How Lumi reads you while you hold the Blackout. She keeps three plain notes about you, she always does what they say,
+ * and from night 4 on you can see them. She learns only from what she has seen herself: the card she took, and where the
+ * Blackout was when it got her. So whoever reads her notes can lead her by the nose, but the same trick never works twice.
+ */
 export interface Cue {
   id: number;
   /** Position in the fan, 0 = far left, 1 = far right. */
@@ -9,39 +13,40 @@ export interface Cue {
   /** Your answer when she rests a finger on this card: +1 "hold on", -1 "let go", 0 not asked. */
   grip: number;
 }
-export type Habit = 'left' | 'middle' | 'right' | 'lifted' | 'grip';
-export const HABITS: readonly Habit[] = ['left', 'middle', 'right', 'lifted', 'grip'];
-/** Positive weight: "the Blackout is usually the card with this property". */
-export interface ReaderState { w: Record<Habit, number>; seen: number; burned: number }
-
-/** Before she knows you she is naive: a card that sticks out is a present, and people hold on to what they like. */
-export const newReader = (): ReaderState => ({ w: { left: 0, middle: 0, right: 0, lifted: -1, grip: -0.5 }, seen: 0, burned: 0 });
-
-export function features(c: Cue): Record<Habit, number> {
-  return { left: c.x < 0.34 ? 1 : 0, middle: c.x >= 0.34 && c.x <= 0.66 ? 1 : 0, right: c.x > 0.66 ? 1 : 0, lifted: c.lifted ? 1 : 0, grip: c.grip };
+export type Place = 'left' | 'middle' | 'right';
+export interface ReaderState {
+  /** "HOLD ON" means: -1 it is a good one, 1 it is the Blackout. "LET GO" means the opposite. */
+  hold: -1 | 1;
+  /** A card that sticks out is: -1 a present, 1 a trap. */
+  lift: -1 | 1;
+  /** Where the Blackout lives. She writes it down when she found it in the same place twice in a row. */
+  home: Place | null; last: Place | null;
 }
-const score = (r: ReaderState, c: Cue) => { const f = features(c); let s = 0; for (const h of HABITS) s += r.w[h] * f[h]; return s; };
+export type Note = 'hold' | 'lift' | 'home';
 
-/** Her belief that each card is the Blackout. Sums to 1. */
-export function beliefs(r: ReaderState, cues: readonly Cue[]): number[] {
-  const e = cues.map((c) => Math.exp(score(r, c))); const z = e.reduce((a, b) => a + b, 0); return e.map((v) => v / z);
-}
-export interface Reading { index: number; belief: number[]; reason: Habit | null }
+/** Before she knows you she is naive: people hold on to what they like, and a card that sticks out is a present. */
+export const newReader = (): ReaderState => ({ hold: -1, lift: -1, home: null, last: null });
+export const placeOf = (x: number): Place => (x < 0.34 ? 'left' : x > 0.66 ? 'right' : 'middle');
 
-/** skill 0 = pure guess, about 1 = trusts her reading, 2 = very sure of herself. */
-export function choose(r: ReaderState, cues: readonly Cue[], skill: number, rng: Rng, fearsBlackout = true): Reading {
-  const s = cues.map((c) => score(r, c) * (fearsBlackout ? -1 : 1) * skill); const m = Math.max(...s); const w = s.map((v) => Math.exp(v - m));
-  const index = rng.weighted(cues.map((_, i) => i), (i) => w[i]); const belief = beliefs(r, cues);
-  // The habit that made her most suspicious of one card. Used for what she tells you.
-  const sus = belief.indexOf(Math.max(...belief)); const f = features(cues[sus]); let reason: Habit | null = null, best = 0.35;
-  for (const h of HABITS) if (r.w[h] * f[h] > best) { best = r.w[h] * f[h]; reason = h; }
-  return { index, belief, reason };
+/** The cards she would go for now. `wants`: she is after the Blackout, because tonight it wins. `not`: a card she has just decided against. */
+export function pool(r: ReaderState, cues: readonly Cue[], wants = false, not = -1): number[] {
+  const all = cues.map((_, i) => i).filter((i) => i !== not || cues.length < 2), up = all.find((i) => cues[i].lifted) ?? -1;
+  if (up >= 0 && r.lift > 0 === wants) return [up]; let left = up >= 0 && all.length > 1 ? all.filter((i) => i !== up) : all;
+  if (r.home) { const best = left.filter((i) => (placeOf(cues[i].x) === r.home) === wants); if (best.length) left = best; } return left;
 }
-
-/** Online logistic update once the true place of the Blackout is known. */
-export function learn(r: ReaderState, cues: readonly Cue[], blackoutIndex: number, rate = 0.5): ReaderState {
-  if (cues.length < 2 || blackoutIndex < 0) return r;
-  const p = beliefs(r, cues); const fs = cues.map(features); const w = { ...r.w };
-  for (const h of HABITS) { let mean = 0; for (let i = 0; i < cues.length; i++) mean += p[i] * fs[i][h]; w[h] = Math.max(-2, Math.min(2, w[h] + rate * (fs[blackoutIndex][h] - mean))); }
-  return { w, seen: r.seen + 1, burned: r.burned + (cues[blackoutIndex].lifted ? 1 : 0) };
+/** Which card she takes, as an index. A sleep mask leaves her guessing. */
+export function decide(r: ReaderState, cues: readonly Cue[], rng: Rng, blind = false, wants = false): number {
+  const all = cues.map((_, i) => i), asked = cues.findIndex((c) => c.grip !== 0); if (all.length < 2) return 0;
+  if (blind) return asked < 0 ? rng.pick(all) : rng.chance(0.5) ? asked : rng.pick(all.filter((i) => i !== asked));
+  return asked >= 0 && cues[asked].grip * r.hold > 0 === wants ? asked : rng.pick(pool(r, cues, wants, asked));
 }
+/** What she writes down after taking card `took`. `odd` is where the Blackout was: she only knows that when she has just taken it. */
+export function learn(r: ReaderState, cues: readonly Cue[], took: number, odd: number): ReaderState {
+  if (cues.length < 2 || took < 0) return r; const n = { ...r }, found = took === odd, asked = cues.findIndex((c) => c.grip !== 0), up = cues.findIndex((c) => c.lifted);
+  /** 1 the Blackout, -1 harmless, 0 she cannot know. */
+  const was = (i: number): number => (i < 0 ? 0 : found ? (i === odd ? 1 : -1) : i === took ? -1 : 0);
+  if (was(asked)) n.hold = was(asked) * Math.sign(cues[asked].grip) > 0 ? 1 : -1; if (was(up)) n.lift = was(up) > 0 ? 1 : -1;
+  if (found) { const p = placeOf(cues[took].x); n.home = r.last === p ? p : null; n.last = p; } return n;
+}
+/** The lines that are different now. */
+export const changed = (a: ReaderState, b: ReaderState): Note[] => (['hold', 'lift', 'home'] as const).filter((k) => a[k] !== b[k]);

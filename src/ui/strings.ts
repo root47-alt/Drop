@@ -9,7 +9,7 @@ export const S = {
   hold: t('HOLD ON', 'NO SOLTAR'), let: t('LET GO', 'SOLTAR'), yes: t('YES', 'SÍ'), no: t('NO', 'NO'),
   light: t('Give her a light', 'Regálale una luz'), lightHold: t('hold', 'mantén'),
   acting: t('ACTING', 'ACTÚA'), real: t('REAL', 'REAL'), unknown: t('?', '?'),
-  nAct0: t('Body: all REAL', 'Cuerpo: todo REAL'), nAct: t('Body: {n} ACTING', 'Cuerpo: {n} ACTÚAN'), nAct1: t('Body: 1 ACTING', 'Cuerpo: 1 ACTÚA'),
+  nAct0: t('Body: all REAL', 'Cuerpo: todo REAL'), nFed: t('This draw: all REAL', 'Este turno: todo REAL'), nAct: t('Body: {n} ACTING', 'Cuerpo: {n} ACTÚAN'), nAct1: t('Body: 1 ACTING', 'Cuerpo: 1 ACTÚA'),
   stake: t('At stake: {n}', 'En juego: {n}'), stakeAll: t('At stake: every light', 'En juego: todas las luces'), free: t('No lights at stake', 'Sin luces en juego'),
   called: t('CALLED IT!', '¡LO SABÍA!'), called2: t('CALLED BOTH!', '¡LAS DOS!'), caught: t('CAUGHT', 'ATRAPADA'), noIdea: t('NO IDEA', 'NI IDEA'), blackout: t('BLACKOUT', 'APAGÓN'),
   win: t('You win!', '¡Ganaste!'), lose: t('You lose!', '¡Perdiste!'), nobody: t('Nobody loses', 'Nadie pierde'),
@@ -53,7 +53,8 @@ export const TEACH = {
   safe: t('You have the Blackout, so her cards are safe. This draw plays itself.', 'Tú tienes el Apagón, así que sus cartas son seguras. Esta jugada se hace sola.'),
   last: t('Last two cards. She hides her mouth. Trust her body.', 'Las dos últimas cartas. Se tapa la boca. Fíjate en el cuerpo.'),
   allIn: t('Every light is at stake now. If the last one goes out, the night ends in the dark.', 'Ahora están en juego todas las luces. Si se apaga la última, la noche termina a oscuras.'),
-  parts: t('One part of her body is acting tonight. An ACTING part perks up at a harmless card.', 'Una parte de su cuerpo actúa esta noche. La parte que ACTÚA se anima con una carta inofensiva.'),
+  antennae: t('Her antennae are ACTING in this hand: they perk up at a harmless card. The rest of her body is REAL.', 'En esta mano sus antenas ACTÚAN: se animan con una carta inofensiva. El resto de su cuerpo es REAL.'),
+  parts: t('One part of her body is ACTING tonight, and nobody will tell you which. Find it.', 'Esta noche una parte de su cuerpo ACTÚA, y nadie te va a decir cuál. Encuéntrala.'),
   mix: t('She shuffles before you draw. Watch her, not the cards.', 'Ella baraja antes de que elijas. Mírala a ella, no a las cartas.'),
   moved: t('Caught! That part is REAL for the rest of this hand. The lie moves to another part.', '¡Atrapada! Esa parte es REAL el resto de la mano. La mentira se pasa a otra parte.'),
   bare: t('No part of her is left to lie. For the rest of this hand her whole body is REAL.', 'Ya no le queda ninguna parte que mienta. En lo que queda de la mano, todo su cuerpo es REAL.'),
@@ -62,10 +63,20 @@ export const TEACH = {
   heavy: t('Every time the Blackout comes back to you, one more light is at stake.', 'Cada vez que el Apagón vuelve a tus manos, hay una luz más en juego.'),
   trick: t('Tricks work once. Pick one to use it.', 'Los trucos sirven una vez. Elige uno para usarlo.'),
   double: t('Double: one more light at stake, and two prizes if you win.', 'Doble: una luz más en juego y dos premios si ganas.'),
-  hold: t('Her finger is on a card. HOLD ON: she wants it more. LET GO: she smells a trap. And she learns.', 'Pone un dedo en una carta. NO SOLTAR: la quiere más. SOLTAR: le huele a trampa. Y va aprendiendo.'),
+  hold: t('This is her page about YOU, and she always does what it says. Make her take the Blackout.', 'Esta es su hoja sobre TI, y siempre hace lo que dice ahí. Haz que se lleve el Apagón.'),
+  learns: t('She corrects the page after what she has seen. The same trick never works twice in a row.', 'Corrige la hoja según lo que vio. El mismo truco nunca funciona dos veces seguidas.'),
+  home: t('Now she thinks she knows where it lives. Drag your cards to put them in another order.', 'Ahora cree saber dónde vive. Arrastra tus cartas para cambiarlas de lugar.'), homeKeys: t('Now she thinks she knows where it lives. Lift a card and move it left or right.', 'Ahora cree saber dónde vive. Levanta una carta y muévela a los lados.'),
   paint: t('From tonight her mouth is painted before the deal. It knows nothing.', 'Desde esta noche se pinta la boca antes de repartir. La boca no sabe nada.'),
   believes: t('She believes whatever you say.', 'Se cree todo lo que digas.'),
   mean: t('Everything she shows now is REAL.', 'Todo lo que muestra ahora es REAL.'),
+} as const;
+
+/** Her page about you, in her handwriting: exactly what she is going to do. */
+export const PAGE = {
+  head: t('about you:', 'sobre ti:'), take: t('i take it.', 'me la llevo.'), leave: t('i leave it.', 'la dejo.'),
+  not: { left: t('not the left ones.', 'las de la izquierda, no.'), middle: t('not the middle ones.', 'las del medio, no.'), right: t('not the right ones.', 'las de la derecha, no.') },
+  first: { left: t('the left ones first.', 'primero, las de la izquierda.'), middle: t('the middle ones first.', 'primero, las del medio.'), right: t('the right ones first.', 'primero, las de la derecha.') },
+  blind: t("can't see you. i'm guessing.", 'no te veo. voy a adivinar.'),
 } as const;
 
 export const PART: Record<Part, ReturnType<typeof t>> = { mouth: t('Mouth', 'Boca'), eyes: t('Eyes', 'Ojos'), antennae: t('Antennae', 'Antenas'), wings: t('Wings', 'Alas') };

@@ -5,7 +5,7 @@ import type { BulbId, RuleId, TrickId } from '../content/types.ts';
 
 /** Small brush drawings in a box of 100 x 100. Everything that needs an icon uses these. */
 type C = CanvasRenderingContext2D;
-export type Icon = Part | TrickId | RuleId | 'bulb' | 'dead' | 'dust' | 'lips' | 'mask' | 'lock' | 'open-lock' | 'heart' | 'moon' | 'question' | 'camera' | 'wing-worn' | 'plug' | 'shop' | 'bow-tie';
+export type Icon = Part | TrickId | RuleId | 'bulb' | 'dead' | 'dust' | 'lips' | 'mask' | 'lock' | 'open-lock' | 'heart' | 'moon' | 'question' | 'camera' | 'wing-worn' | 'plug' | 'shop' | 'bow-tie' | 'lifted';
 const INK = '#07050b', PINK = '#ff3d8b', LIP = '#e01e63', MINT = '#d9e2b8', CREAM = '#fff6e4', WARM = '#ffc861', VIOLET = '#7a55c7';
 const S = (c: C, p: P3[], col = INK, r = 0.5): void => stroke(c, p, col, r, 3);
 const ring = (x: number, y: number, r: number, w: number, a0 = 0.3, n = 14, turn = 6.283): P3[] => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (i / n) * turn; return [x + Math.cos(a) * r, y + Math.sin(a) * r, w * (0.75 + 0.35 * Math.sin(i * 0.9))] as P3; });
@@ -35,6 +35,7 @@ export function drawBulb(c: C, k: BulbId, on: boolean): void { if (!on) return b
 export function drawIcon(c: C, k: Icon): void {
   switch (k) {
     case 'mouth': case 'lips': return lips(c, 'half', 50, 45.5, 1.5, 1.62); case 'eyes': return eye(c); case 'antennae': feather(c, 38, 84, -0.42, 0.95); feather(c, 62, 84, 0.42, 0.95, -1); return; case 'wings': return wing(c); case 'wing-worn': return wing(c, true);
+    case 'lifted': for (const [x, y, r] of [[26, 66, -0.22], [74, 66, 0.22], [50, 44, 0]]) { c.save(); c.translate(x, y); c.rotate(r); const up = r === 0; shape(c, [[-17, -25], [17, -25], [17, 25], [-17, 25]], up ? '#fff6e4' : '#cfc3e6', false); S(c, [[-17, -25, up ? 6 : 4], [17, -25, 5], [17, 25, up ? 6 : 4], [-17, 25, 5], [-17, -25, 5]]); c.restore(); } S(c, [[50, 58, 3], [50, 34, 7]], PINK); S(c, [[40, 44, 3], [50, 31, 7], [60, 44, 3]], PINK); return;
     case 'bulb': return bulb(c, WARM, '#fff3c4'); case 'dead': return bulb(c, '#2a2142', '', true);
     case 'dust': for (const [x, y, r] of [[30, 38, 11], [62, 28, 8], [54, 62, 14], [26, 70, 7], [78, 58, 7], [44, 20, 5]]) { shape(c, [[x, y - r * 1.5], [x + r * 0.35, y - r * 0.35], [x + r * 1.5, y], [x + r * 0.35, y + r * 0.35], [x, y + r * 1.5], [x - r * 0.35, y + r * 0.35], [x - r * 1.5, y], [x - r * 0.35, y - r * 0.35]], MINT, false); S(c, [[x, y - r * 1.5, 1], [x + r * 0.35, y - r * 0.35, 3], [x + r * 1.5, y, 1], [x + r * 0.35, y + r * 0.35, 3], [x, y + r * 1.5, 1], [x - r * 0.35, y + r * 0.35, 3], [x - r * 1.5, y, 1], [x - r * 0.35, y - r * 0.35, 3], [x, y - r * 1.5, 1]], INK, 0.3); } return;
     case 'mask': shape(c, [[10, 30], [32, 24], [50, 30], [68, 24], [90, 30], [86, 54], [66, 66], [50, 54], [34, 66], [14, 54]], CREAM); S(c, [[10, 30, 5], [32, 24, 5], [50, 30, 4], [68, 24, 5], [90, 30, 5], [86, 54, 5], [66, 66, 5], [50, 54, 4], [34, 66, 5], [14, 54, 5], [10, 30, 4]]); for (const x of [31, 69]) { shape(c, [[x - 12, 44], [x, 37], [x + 12, 44], [x, 50]], INK); } S(c, [[10, 34, 3], [2, 62, 1]], PINK); S(c, [[90, 34, 3], [98, 62, 1]], PINK); return;

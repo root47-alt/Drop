@@ -28,6 +28,8 @@ export type Fx =
   | 'stripe' | 'rosy'
   /** Her umbrella lies on your floor; the second time she takes it with her. */
   | 'umbrella'
+  /** She puts the neighbour's curtain on; the second time she takes it off. */
+  | 'curtain'
   | 'near' | 'far' | 'black' | 'light' | 'dawn' | 'shake' | 'tremble' | 'hum' | 'silence' | 'music';
 
 export type TrickId = 'flashlight' | 'photo' | 'sugar' | 'takeback' | 'sweater' | 'letter';

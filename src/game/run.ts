@@ -28,6 +28,7 @@ export interface Run {
   /** The mouths you drew on nights 3 and 7. */
   mouth3: Drawn | null; mouth7: Drawn | null;
   retry: number;
+  /** The hands of tonight that deal you the Blackout. */ mine?: number[];
   /** The opening scene of tonight has been played: a retry, or a game that was closed after it, starts at the cards. */ met?: boolean;
   /** The night on which you last took the card her painted grin wanted: it pays once a night. */ lips?: number; /** The last bulb you put in yourself, until she has seen it. */ fresh?: { kind: BulbId; i: number };
   /** For the paper on night 4 and the statistics page. */
@@ -41,18 +42,23 @@ export const MIN_LIGHTS = [1, 3, 4, 5, 6, 5, 6, 6];
 export const MAX_TRICKS = 3;
 
 export type Special = 'practice' | 'candle' | 'smile' | 'quiet' | 'final';
-export interface HandPlan { pairs: number; base: number; /** You are dealt the Blackout. */ you?: boolean; /** Exactly so many parts act, whatever the light. */ act?: number; special?: Special }
+export interface HandPlan { pairs: number; base: number; /** You are dealt the Blackout. */ you?: boolean; /** Exactly so many parts act, whatever the light. */ act?: number; /** And these are the ones. The notebook says so. */ who?: Part[]; special?: Special }
 const H = (pairs: number, base: number, x: Partial<HandPlan> = {}): HandPlan => ({ pairs, base, ...x });
 export const WEEK: HandPlan[][] = [
   [H(2, 0, { act: 0, special: 'practice' })],
-  [H(3, 1, { act: 0 }), H(3, 1, { act: 0 }), H(4, 1, { act: 0 })],
+  [H(3, 1, { act: 0 }), H(3, 1, { act: 0 }), H(4, 1, { act: 1, who: ['antennae'] })],
   [H(3, 1), H(5, 1), H(5, 2)],
-  [H(5, 1), H(5, 2), H(5, 2), H(7, 2)],
-  [H(4, 2, { you: true }), H(5, 2), H(6, 2, { you: true }), H(7, 3)],
-  [H(3, 0, { act: 0, special: 'candle' }), H(6, 2, { you: true }), H(7, 3)],
-  [H(5, 2, { act: 3 }), H(5, 3, { special: 'smile' }), H(3, 0, { act: 0, special: 'quiet' })],
+  [H(5, 1), H(5, 2), H(5, 2), H(7, 3)],
+  [H(4, 2), H(5, 2), H(6, 3), H(7, 4)],
+  [H(3, 0, { act: 0, special: 'candle' }), H(6, 3), H(7, 4)],
+  [H(5, 3, { act: 3 }), H(5, 4, { special: 'smile' }), H(3, 0, { act: 0, special: 'quiet' })],
   [H(7, 1, { act: 0, special: 'final' })],
 ];
+
+/** Who is dealt the Blackout. These hands are always yours, and one of the others, drawn anew every night and after every LIGHTS OUT: nobody should know it before the bet. */
+const YOURS: Record<number, { always?: number[]; one: number[] }> = { 3: { one: [1, 2] }, 4: { always: [0], one: [1, 2, 3] }, 5: { one: [1, 2] } };
+/** With the Blackout in your hand the number of pairs has to be even, so that you begin and the hand still comes down to two last cards. */
+const even = (p: HandPlan): HandPlan => ({ ...p, you: true, pairs: p.pairs % 2 ? (p.pairs < 7 ? p.pairs + 1 : p.pairs - 1) : p.pairs });
 
 export function newRun(seed: number, again = false, endless = false): Run {
   const rng = new Rng(seed);
@@ -93,11 +99,11 @@ export function loseLights(r: Run, n: number): { out: number[]; saved: boolean; 
 }
 
 // ------------------------------------------------------------------ nights and hands
-export const planOf = (r: Run, hand = r.hand): HandPlan => r.endless ? endlessPlan(r, hand) : WEEK[r.night][hand];
+export const planOf = (r: Run, hand = r.hand): HandPlan => { if (r.endless) return endlessPlan(r, hand); const p = WEEK[r.night][hand]; return !p.special && r.mine?.includes(hand) ? even(p) : r.again && r.night === 1 ? { ...p, act: undefined, who: undefined } : p; /* in the second week her body lies from the first night on */ };
 export const handsIn = (r: Run): number => (r.endless ? 2 : WEEK[r.night].length);
 export const doubleOffered = (r: Run): boolean => { const p = planOf(r); return (r.endless || r.night >= 3) && p.base > 0 && !p.special; };
 /** Endless nights: five pairs, and the price climbs. */
-function endlessPlan(r: Run, hand: number): HandPlan { const n = r.night; return H(r.rules.includes('long') ? 7 : hand === 0 ? 4 : 5, CLIMB.base + Math.floor((n - 1) / CLIMB.every) + hand, { you: hand === 0 && n % 3 === 0 }); }
+function endlessPlan(r: Run, hand: number): HandPlan { const n = r.night; const long = r.rules.includes('long'), p = H(long ? 7 : hand === 0 ? 4 : 5, CLIMB.base + Math.floor((n - 1) / CLIMB.every) + hand); return !long && r.mine?.includes(hand) ? even(p) : p; }
 /** How Insomnia gets harder: what a hand costs, and what Watt charges at that hour. */
 export const CLIMB = { base: 2, every: 2, price: 2 };
 export const costOf = (r: Run, w: Ware): number => w.cost + (w.kind === 'bulb' ? Math.max(0, lights(r) - 4) : 0) + (r.endless ? Math.floor((r.night - 1) / CLIMB.price) : 0);
@@ -106,12 +112,12 @@ export const costOf = (r: Run, w: Ware): number => w.cost + (w.kind === 'bulb' ?
 export function topUp(r: Run, n = r.night): number { let added = 0; if (!r.endless) while (lights(r) < Math.min(SOCKETS, MIN_LIGHTS[n] + (n === r.night ? r.retry : 0))) { if (!addBulb(r)) break; added++; } return added; }
 /** Call once when a night begins. Tops the lights up to what the night needs. */
 export function startNight(r: Run): { added: number } {
-  r.hand = 0; const added = topUp(r);
-  r.acting = rehearsedToday(r, r.night === 1 && !r.endless ? 0 : actingFor(glare(r), hiddenBy(r))); return { added };
+  r.hand = 0; const added = topUp(r), y = r.endless ? null : YOURS[r.night]; r.mine = r.endless ? roll(r, (g) => (g.chance(0.45) ? [g.int(2)] : [])) : y ? [...(y.always ?? []), roll(r, (g) => g.pick(y.one))] : [];
+  r.acting = rehearsedToday(r, r.night === 1 && !r.endless && !r.again ? 0 : actingFor(glare(r), hiddenBy(r))); return { added };
 }
 /** The same night once more after the lights went out: one more light and other cards. What she has already told you stays told. `from` is the run as it was at the start of the night or after its opening scene. */
 export function tryAgain(from: Run, lost: Run): Run {
-  const r = JSON.parse(JSON.stringify(from)) as Run, both = (a: string[], b: string[]) => [...new Set([...a, ...b])]; r.retry = Math.min(3, lost.retry + 1); r.rng = [...lost.rng]; r.asked = both(r.asked, lost.asked); r.dared = both(r.dared, lost.dared); r.seen = { ...lost.seen }; if (r.met) startNight(r); return r;
+  const r = JSON.parse(JSON.stringify(from)) as Run, both = (a: string[], b: string[]) => [...new Set([...a, ...b])]; r.retry = Math.min(3, lost.retry + 1); r.rng = [...lost.rng]; r.asked = both(r.asked, lost.asked); r.dared = both(r.dared, lost.dared); r.seen = { ...lost.seen }; r.reader = { ...lost.reader }; if (r.met) startNight(r); return r;
 }
 /** Who acts in the first bright hand: the part she trained today, then others by chance. @nolights is always right about this. */
 function rehearsedToday(r: Run, want: number): Part[] { const a = want ? [r.practised, ...roll(r, (g) => g.sample(LIVE.filter((p) => p !== r.practised), want - 1))] : []; return LIVE.filter((p) => a.includes(p) && !hiddenBy(r).includes(p)); }
@@ -129,7 +135,8 @@ export function prepareHand(r: Run, double: boolean): Ready {
   const plan = planOf(r), hidden = hiddenBy(r), calm = plan.special ? [] : calmedBy(r); let change: Change | null = null;
   const open = LIVE.filter((p) => !hidden.includes(p) && !calm.includes(p)); // An open book speaks with three voices, so one more of them has to lie.
   const want = Math.min(open.length, plan.act ?? Math.min(2, actingFor(glare(r), hidden) + (r.rules.includes('open') ? 1 : 0)));
-  if (plan.act !== undefined) { const was = r.acting.length; r.acting = plan.act >= 3 ? open : []; if (r.hand > 0 && r.acting.length !== was) change = r.acting.length > was ? 'more' : 'less'; }
+  if (plan.who) r.acting = plan.who.filter((p) => open.includes(p)); // The scene before the hand has said who it is.
+  else if (plan.act !== undefined) { const was = r.acting.length; r.acting = plan.act >= 3 ? open : []; if (r.hand > 0 && r.acting.length !== was) change = r.acting.length > was ? 'more' : 'less'; }
   else if (r.hand > 0 && !r.endless && WEEK[r.night][r.hand - 1].special === 'candle') { r.acting = rehearsedToday(r, want).filter((p) => open.includes(p)); if (r.acting.length < want) r.acting = LIVE.filter((p) => r.acting.includes(p) || (open.includes(p) && !r.acting.length)).slice(0, want); change = want ? 'more' : 'same'; }
   else if (r.hand === 0 && (r.acting.length !== want || r.acting.some((p) => !open.includes(p)))) r.acting = recast(r, open, want);
   else if (r.hand > 0) { const x = roll(r, (g) => rehearse(r.acting.filter((p) => open.includes(p)), want, g, [...hidden, ...calm])); r.acting = x.acting; change = x.change; }
@@ -139,7 +146,7 @@ export function prepareHand(r: Run, double: boolean): Ready {
     // Who begins depends on the number of pairs, so that every hand comes down to two last cards.
     first: practice || (plan.pairs % 2 === 1) === !plan.you ? 'you' : 'lumi',
     mouth: none ? 'none' : late ? 'paint' : 'act', acting: [...r.acting], voices: practice || plan.special === 'quiet' ? 3 : r.rules.includes('open') ? 3 : 2, hidden, always: [], honest: calm, quiet: r.rules.includes('shy') ? 0.35 : 0,
-    bow: r.rules.includes('bow'), lucky: r.rules.includes('lucky'), readSkill: r.rules.includes('mask') ? 0 : r.night >= 4 || r.endless ? 1.4 : 1, baseStake: baseOf(r), double, soft: false,
+    bow: r.rules.includes('bow'), lucky: r.rules.includes('lucky'), blind: r.rules.includes('mask'), baseStake: baseOf(r), double, soft: false,
   };
   return { cfg, plan, change, burning: plan.special ? [] : r.bulbs.map((b, i) => (b.on && TINT_OF[b.kind] ? i : -1)).filter((i) => i >= 0) };
 }

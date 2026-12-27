@@ -5,7 +5,7 @@ import type { Game } from '../game.ts';
 import { canFeed, isRisky } from '../game/duel.ts';
 import { blackoutOdds, newBelief } from '../game/infer.ts';
 import { lights, newRun, price, sleepless } from '../game/run.ts';
-import { beliefs, type Cue } from '../game/reader.ts';
+
 import { usable } from '../game/tricks.ts';
 import type { Act, Duel, Robot } from '../scenes/duel.ts';
 import type { Option } from '../ui/ui.ts';
@@ -33,8 +33,12 @@ export function brain(skill: Skill, rnd: () => number): Robot {
       if (!d.o.practice && !d.o.candle && !d.o.quiet && d.g.run!.night >= 2 && best > 0.3 && canFeed(s, lights(d.g.run!)) && lights(d.g.run!) > price(s) + 1 && rnd() < 0.6) return { feed: d.g.world.bulbs.findIndex((b) => b.on) };
       return { take: ids[least(v)] };
     },
-    lift(d) { const ids = d.s.you.map((c) => c.id), odd = d.s.you.find((c) => c.sym === 'blackout')!.id; if (d.o.practice || rnd() < 0.55) return odd; return rnd() < 0.4 ? ids[Math.floor(rnd() * ids.length)] : -1; },
-    hold(d, asked) { const r = d.g.run!.reader, ids = d.g.world.you, odd = d.s.you.find((c) => c.sym === 'blackout')!.id; const mk = (grip: number): Cue[] => ids.map((id, i) => ({ id, x: ids.length < 2 ? 0.5 : i / (ids.length - 1), lifted: id === d.g.world.liftedYou, grip: id === asked ? grip : 0 })); const at = ids.indexOf(odd); return beliefs(r, mk(1))[at] < beliefs(r, mk(-1))[at]; },
+    lift(d, asked) {
+      const ids = d.s.you.map((c) => c.id), odd = d.s.you.find((c) => c.sym === 'blackout')!.id; if (d.o.practice) return odd; const rest = ids.filter((x) => x !== odd && x !== asked), any = rest.length ? rest[Math.floor(rnd() * rest.length)] : -1;
+      if (asked < 0 || skill === 'blind') return rnd() < 0.55 ? odd : rnd() < 0.4 ? any : -1; return d.g.run!.reader.lift < 0 !== d.s.cfg.lucky ? odd : any;
+    },
+    /** Reads her note: what she thinks HOLD ON means, and says what sends her to the Blackout (or away from it, when it wins). */
+    hold(d, asked) { if (skill === 'blind') return rnd() < 0.5; const odd = d.s.you.find((c) => c.sym === 'blackout')!.id, take = (asked === odd) !== d.s.cfg.lucky, looks = d.s.cfg.lucky ? 1 : -1; return take === (d.g.run!.reader.hold === looks); },
     honest() { return rnd() < 0.5; },
   };
 }

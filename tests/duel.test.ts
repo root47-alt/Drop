@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { canFeed, deal, defaultHand, feed, give, isRisky, liars, plan, shuffles, spare, stake, take, trusting, type HandCfg, type HandState } from '../src/game/duel.ts';
 import { actingFor, LIVE, PARTS, rehearse, type Part } from '../src/game/talk.ts';
-import { beliefs, choose, learn, newReader, type Cue } from '../src/game/reader.ts';
+import { decide, learn, newReader, placeOf, pool, type Cue, type ReaderState } from '../src/game/reader.ts';
 import { blackoutOdds, facts, newBelief, observe, rehearsed, revealed, shifted } from '../src/game/infer.ts';
 import { Rng } from '../src/game/rng.ts';
 
@@ -129,14 +129,28 @@ describe('field notes only state what is certain', () => {
   });
 });
 
-describe('her reading of you', () => {
-  const cues = (lift: number, n = 4): Cue[] => Array.from({ length: n }, (_, i) => ({ id: i, x: i / (n - 1), lifted: i === lift, grip: 0 }));
-  const rate = (r: ReturnType<typeof newReader>, c: Cue[], want: number, skill = 1) => Array.from({ length: 4000 }, (_, i) => choose(r, c, skill, new Rng(i + 1)).index).filter((i) => i === want).length / 4000;
-  it('beliefs are probabilities', () => { const b = beliefs(newReader(), cues(1)); expect(b.reduce((a, x) => a + x, 0)).toBeCloseTo(1); });
-  it('at first she loves a card that sticks out', () => expect(rate(newReader(), cues(1, 2), 1)).toBeGreaterThan(0.68));
-  it('gets wary after being burned by it three times', () => { let r = newReader(); for (let i = 0; i < 3; i++) r = learn(r, cues(1, 2), 1); expect(rate(r, cues(1, 2), 1)).toBeLessThan(0.55); });
-  it('learns where you like to hide it', () => { let r = newReader(); for (let i = 0; i < 8; i++) r = learn(r, cues(-1), 0); expect(r.w.left).toBeGreaterThan(0.8); expect(rate(r, cues(-1), 0, 1.6)).toBeLessThan(0.1); });
-  it('learns that you cling to the bad card on purpose', () => { let r = newReader(); const c = (g: number): Cue[] => [{ id: 0, x: 0, lifted: false, grip: g }, { id: 1, x: 1, lifted: false, grip: 0 }]; expect(rate(r, c(1), 0)).toBeGreaterThan(0.55); for (let i = 0; i < 5; i++) r = learn(r, c(1), 0); expect(rate(r, c(1), 0)).toBeLessThan(0.45); });
-  it('is only guessing in the dark', () => expect(Math.abs(rate(newReader(), cues(1), 1, 0) - 0.25)).toBeLessThan(0.05));
+describe('her notes on you', () => {
+  /** `lift` and `ask` are places in the fan, `grip` is what you say about the card under her finger. */
+  const hand = (n: number, x: { lift?: number; ask?: number; grip?: number } = {}): Cue[] => Array.from({ length: n }, (_, i) => ({ id: i, x: n < 2 ? 0.5 : i / (n - 1), lifted: i === x.lift, grip: i === x.ask ? x.grip ?? 1 : 0 }));
+  const all = (r: ReaderState, c: Cue[], blind = false, wants = false): number[] => { const n = new Array(c.length).fill(0) as number[]; for (let i = 0; i < 600; i++) n[decide(r, c, new Rng(i + 1), blind, wants)]++; return n.map((x) => x / 600); };
+  const only = (r: ReaderState, c: Cue[], i: number, wants = false): void => expect(all(r, c, false, wants)[i]).toBe(1);
+  it('at first she takes a card that sticks out, every time', () => { for (let i = 0; i < 4; i++) only(newReader(), hand(4, { lift: i }), i); });
+  it('at first she takes what you hold on to and leaves what you let go', () => { only(newReader(), hand(4, { ask: 2, grip: 1 }), 2); expect(all(newReader(), hand(4, { ask: 2, grip: -1 }))[2]).toBe(0); });
+  it('your word counts first, the lifted card second', () => { only(newReader(), hand(4, { ask: 2, grip: 1, lift: 0 }), 2); only(newReader(), hand(4, { ask: 2, grip: -1, lift: 0 }), 0); });
+  it('the same trick does not work twice in a row', () => {
+    let r = learn(newReader(), hand(4, { lift: 1 }), 1, 1); expect(r.lift).toBe(1); expect(all(r, hand(4, { lift: 1 }))[1]).toBe(0);
+    r = learn(newReader(), hand(4, { ask: 3, grip: 1 }), 3, 3); expect(r.hold).toBe(1); expect(all(r, hand(4, { ask: 3, grip: 1 }))[3]).toBe(0); only(r, hand(4, { ask: 3, grip: -1 }), 3);
+  });
+  it('learns only from what she has seen', () => {
+    const c = hand(4, { ask: 0, grip: 1, lift: 2 }); expect(learn(newReader(), c, 1, 3)).toEqual(newReader()); // She took something else and does not know where the Blackout is.
+    expect(learn({ ...newReader(), hold: 1 }, c, 0, 3).hold).toBe(-1); expect(learn({ ...newReader(), lift: 1 }, c, 2, 3).lift).toBe(-1); // A harmless card in her hand clears the word, or the gesture, that came with it.
+    const x = learn(newReader(), c, 3, 3); expect([x.hold, x.lift]).toEqual([-1, -1]); const y = learn(newReader(), hand(4, { ask: 0, grip: -1 }), 3, 3); expect(y.hold).toBe(1); // The Blackout in her hand tells her what the other cards were.
+  });
+  it('writes down where it lives only when she finds it there twice in a row, and then stays away', () => {
+    let r = learn(newReader(), hand(4), 0, 0); expect(r.home).toBe(null); r = learn(r, hand(3), 0, 0); expect(r.home).toBe('left'); expect(pool(r, hand(4))).toEqual([2, 3]); expect(placeOf(0.2)).toBe('left'); r = learn(r, hand(4), 3, 3); expect(r.home).toBe(null);
+  });
+  it('when the Blackout wins she goes after it with the same notes', () => { only(newReader(), hand(3, { ask: 1, grip: -1 }), 1, true); expect(all(newReader(), hand(3, { ask: 1, grip: 1 }), false, true)[1]).toBe(0); expect(all(newReader(), hand(3, { lift: 0 }), false, true)[0]).toBe(0); });
+  it('behind a sleep mask she only guesses', () => { for (const x of all(newReader(), hand(4, { lift: 1 }), true)) expect(Math.abs(x - 0.25)).toBeLessThan(0.07); });
+  it('always finds a card, whatever the notes say', () => { for (const hold of [-1, 1] as const) for (const lift of [-1, 1] as const) for (const home of [null, 'left', 'middle', 'right'] as const) for (const wants of [false, true]) for (let n = 1; n < 6; n++) for (let l = -1; l < n; l++) for (let k = -1; k < n; k++) for (const grip of [-1, 1]) { const i = decide({ hold, lift, home, last: null }, hand(n, { lift: l, ask: k, grip }), new Rng(7), false, wants); expect(i).toBeGreaterThanOrEqual(0); expect(i).toBeLessThan(n); } });
   it('parts list is complete', () => expect(PARTS.length).toBe(4));
 });

@@ -15,7 +15,7 @@ const cases: Case[] = [
   C('4-5 lights, nights 1-3', 1, { cfg: { mouth: 'act' } }), C('4-5 lights, painted', 1), C('6-8 lights, nights 1-3', 2, { cfg: { mouth: 'act' } }), C('6-8 lights, painted', 2), C('6-8 lights, 3 pairs', 2, { pairs: 3 }),
   ...(['flashlight', 'photo', 'sugar', 'takeback', 'letter'] as TrickId[]).map((t) => C(`trick ${t}`, 2, { tricks: [t] })), C('trick sugar at 4-5', 1, { tricks: ['sugar'] }),
   C('rose bulb at 6-8', 2, { calm: ['eyes'] }), C('rose bulb at 4-5', 1, { calm: ['eyes'] }), C('two coloured bulbs', 1, { calm: ['eyes', 'wings'] }),
-  C('rule open book', 2, { cfg: { voices: 3 } }), C('4 pairs', 2, { pairs: 4, cfg: { first: 'lumi' } }), C('4 pairs at 4-5', 1, { pairs: 4, cfg: { first: 'lumi' } }), C('rule pretty bow', 2, { cfg: { bow: true } }), C('rule sleep mask', 1, { cfg: { hidden: ['eyes'], readSkill: 0 } }), C('rule big hat', 1, { cfg: { hidden: ['antennae'] } }), C('rule cold night', 1, { cfg: { hidden: ['wings'] } }),
+  C('rule open book', 2, { cfg: { voices: 3 } }), C('4 pairs', 2, { pairs: 4, cfg: { first: 'lumi' } }), C('4 pairs at 4-5', 1, { pairs: 4, cfg: { first: 'lumi' } }), C('rule pretty bow', 2, { cfg: { bow: true } }), C('rule sleep mask', 1, { cfg: { hidden: ['eyes'], blind: true } }), C('rule big hat', 1, { cfg: { hidden: ['antennae'] } }), C('rule cold night', 1, { cfg: { hidden: ['wings'] } }),
   C('rule long game', 2, { pairs: 7 }), C('rule shy night', 2, { cfg: { quiet: 0.35 } }), C('rule lucky Blackout', 2, { cfg: { lucky: true } }), C('you start with it', 2, { cfg: { odd: { you: 1, lumi: 0 }, first: 'lumi' } }),
 ].filter((c) => c.name.includes(only));
 console.log(''.padEnd(26) + BOTS.map((b) => b.padStart(8)).join('') + '   (percent of hands won, four hands in a row with notes kept)');

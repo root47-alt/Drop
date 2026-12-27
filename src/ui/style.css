@@ -59,6 +59,13 @@ b, .loud { font-weight: 400; }
 .notes .row.talk i { animation: beat .5s; } @keyframes beat { 50% { transform: scale(1.35) } }
 .notes .row em { font-style: normal; font-size: 36px; } .notes .row em.pencil { color: #8b8299; } .notes .row em.ink.acting { color: #d9155a; } .notes .row em.ink.real { color: #1d7a4a; } .notes .row em.ink.blank-face { color: #4b2a86; }
 .notes .row em.new { animation: stampin .35s cubic-bezier(.2,1.8,.4,1); } @keyframes stampin { from { transform: scale(2.4) rotate(14deg); opacity: 0 } }
+.notes .row em.mine { color: #7a55c7; } .notes .row:has(em.pencil) { pointer-events: auto; cursor: pointer; } .notes .row:has(em.pencil):hover { opacity: 1; }
+/* Her page about you: a square of toilet paper, in the same place, on her turn. */
+.onyou { position: absolute; left: 18px; top: 746px; width: 392px; height: 336px; padding: 26px 20px 0 34px; background-size: 100% 100%; color: #3a2470; transform: rotate(2.5deg); transition: transform .32s cubic-bezier(.2,1.2,.4,1); font-family: var(--hand); font-size: 40px; line-height: 1; }
+.onyou.away { transform: translate(-480px, 70px) rotate(14deg); } .onyou b { display: block; height: 48px; font-weight: 400; font-size: 40px; } .onyou p { margin: 26px 20px 0 0; font-size: 40px; line-height: 1.15; }
+.onyou .row { display: flex; align-items: center; gap: 14px; height: 64px; white-space: nowrap; } .onyou .row.home { height: 50px; }
+.onyou .row span { min-width: 136px; height: 48px; padding: 0 12px; display: grid; place-items: center; font-family: var(--num); font-size: 30px; color: var(--cream); background-size: 100% 100%; } .onyou .row i { width: 60px; height: 60px; margin: 0 38px; flex: none; background: center / contain no-repeat; }
+.onyou em { font-style: normal; } .onyou em.out { text-decoration: line-through; text-decoration-thickness: 5px; opacity: .55; } .onyou em.new { color: #d9155a; animation: writein .42s linear; } @keyframes writein { from { clip-path: inset(-10% 100% -20% 0) } to { clip-path: inset(-10% -5% -20% 0) } }
 .tricks { position: absolute; right: 26px; bottom: 24px; display: flex; gap: 14px; } .tricks.away { transform: translateY(260px); } .tricks { transition: transform .3s; }
 .trick { width: 132px; height: 132px; background-size: 100% 100%; position: relative; transition: transform .12s, filter .12s; } .trick i { position: absolute; inset: 20px; background-size: contain; background-position: center; background-repeat: no-repeat; }
 .trick.no { filter: grayscale(.9) brightness(.62); } .trick.sel, .trick:hover { transform: translateY(-10px) scale(1.08); }

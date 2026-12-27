@@ -30,6 +30,19 @@ describe('a week', () => {
       while (!s.over) { const from = s.turn === 'you' ? s.lumi : s.you; if (isRisky(s)) last = from.length; const safe = from.find((c) => c.sym !== 'blackout')!; if (s.turn === 'you') s = take(s, safe.id).state; else { const x = { ...s, you: s.you.filter((c) => c.id !== safe.id), lumi: s.lumi.filter((c) => c.sym !== safe.sym), turn: 'you' as const }; s = x.you.length && x.lumi.length ? x : { ...x, over: { winner: holder === 'you' ? 'lumi' : 'you' } }; } }
       expect(last, `night ${n} hand ${i + 1}`).toBe(2); });
   });
+  it('deals you the Blackout in a hand nobody can know beforehand, and draws it anew after LIGHTS OUT', () => {
+    const seen: Record<number, Set<number>> = { 3: new Set(), 4: new Set(), 5: new Set() };
+    for (let seed = 1; seed < 200; seed++) for (const n of [1, 2, 3, 4, 5, 6]) {
+      const r = at(n, seed), mine: number[] = []; for (r.hand = 0; r.hand < R.handsIn(r); r.hand++) { const c = R.prepareHand(r, false).cfg; if (c.odd.you) { mine.push(r.hand); expect(c.pairs % 2).toBe(0); expect(c.pairs).toBeLessThanOrEqual(6); expect(c.first).toBe('you'); } }
+      expect(mine.length).toBe(n === 4 ? 2 : n === 3 || n === 5 ? 1 : 0); if (n === 4) expect(mine).toContain(0); /* the script says so */ if (seen[n]) mine.forEach((h) => seen[n].add(h));
+    }
+    expect([...seen[3]].sort()).toEqual([1, 2]); expect([...seen[4]].sort()).toEqual([0, 1, 2, 3]); expect([...seen[5]].sort()).toEqual([1, 2]);
+    let other = 0; for (let seed = 1; seed < 60; seed++) { const r = at(3, seed); r.met = true; const from: R.Run = JSON.parse(JSON.stringify(r)); R.prepareHand(r, false); const x = R.tryAgain(from, r); if (x.mine!.join() !== r.mine!.join()) other++; } expect(other).toBeGreaterThan(10);
+  });
+  it('lets her antennae tell their first lie in the last hand of night 1, whatever the light, and not in the second week', () => {
+    for (let seed = 1; seed < 40; seed++) { const r = at(1, seed); expect(R.prepareHand(r, false).cfg.acting).toEqual([]); r.hand = 1; expect(R.prepareHand(r, false).cfg.acting).toEqual([]); r.hand = 2; expect(R.prepareHand(r, false).cfg.acting).toEqual(['antennae']); }
+    const q = at(1); q.again = true; R.startNight(q); expect(q.acting.length).toBe(R.prepareHand(q, false).cfg.acting.length);
+  });
   it('coloured bulbs keep their part honest for one hand and then burn out', () => { const r = at(4, 5); r.bulbs[0] = { kind: 'rose', on: true }; const h = R.prepareHand(r, false); expect(h.cfg.acting).not.toContain('eyes'); expect(h.burning).toEqual([0]); const s = { ...deal(h.cfg, 1), over: { winner: 'you' as const } }; const o = R.settleHand(r, s, h.burning); expect(o.burnt).toEqual([0]); expect(r.bulbs[0].on).toBe(false); });
   it('takes the price in lights, the moon lamp steps in once, and wool keeps them all', () => {
     const lose = (r: R.Run, wool = false) => { const h = R.prepareHand(r, false); const s = { ...deal(h.cfg, 1), over: { winner: 'lumi' as const } }; return R.settleHand(r, s, h.burning, wool); };
@@ -42,7 +55,7 @@ describe('a week', () => {
 });
 
 describe('tricks', () => {
-  const risky = (seed: number, night = 4) => { const r = at(night, seed); r.hand = 1; let s = deal(R.prepareHand(r, false).cfg, seed); while (!(s.turn === 'you' && isRisky(s))) { const id = s.you.find((c) => c.sym !== 'blackout')!.id; const c = s.you.find((x) => x.id === id)!; s = { ...s, turn: 'you', you: s.you.filter((x) => x.id !== id), lumi: s.lumi.filter((x) => x.sym !== c.sym) }; s = { ...s, voices: s.voices ?? [] }; } return s; };
+  const risky = (seed: number, night = 4) => { const r = at(night, seed); r.hand = 1; r.mine = []; let s = deal(R.prepareHand(r, false).cfg, seed); while (!(s.turn === 'you' && isRisky(s))) { const id = s.you.find((c) => c.sym !== 'blackout')!.id; const c = s.you.find((x) => x.id === id)!; s = { ...s, turn: 'you', you: s.you.filter((x) => x.id !== id), lumi: s.lumi.filter((x) => x.sym !== c.sym) }; s = { ...s, voices: s.voices ?? [] }; } return s; };
   it('a photo makes every part speak that can', () => { for (let i = 1; i < 60; i++) { const s = risky(i); const p = photo(s); expect(quietParts(p)).toEqual([]); for (const v of p.voices!) if (v.part !== 'mouth') expect(v.card === oddId(p)).toBe(!s.cfg.acting.includes(v.part)); } });
   it('sugar stops one acting part, and what it already said becomes true', () => { for (let i = 1; i < 60; i++) { const s = risky(i); const x = sugar(s); expect(s.cfg.acting).toContain(x.part); expect(x.state.cfg.acting).not.toContain(x.part); const v = x.state.voices!.find((y) => y.part === x.part); if (v) expect(v.card).toBe(oddId(x.state)); } });
   it('take-backsies gives the same hand back in a new order', () => { const s = risky(9); const t = take(s, oddId(s)); expect(t.blackout).toBe(true); expect(usable(t.state, 'takeback', { ...ctx, before: s })).toBe('ok'); const b = takeback(s); expect(b.lumi.map((c) => c.id).sort()).toEqual(s.lumi.map((c) => c.id).sort()); expect(b.turn).toBe('you'); expect(b.voices!.length).toBe(2); });

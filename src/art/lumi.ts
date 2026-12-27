@@ -6,8 +6,8 @@ import { FACE_BOX, drawEyes, drawMouth, type EyeName, type FaceLook, type Stroke
 /** Where every cut-out sits in the master drawing (1152 x 896). Written by art-src/cut.py. */
 export interface Piece { file: string; x: number; y: number; w: number; h: number; /** pivot, in master units */ px?: number; py?: number }
 /** `body` has empty hands for the real cards, `arms` lie folded on the table and `front` is the part of them in front of its edge, `fan` holds a few cards of her own. */
-export interface RigFile { body: Piece; arms: Piece; front?: Piece; fan?: Piece; back: Piece; handL: Piece; handR: Piece; wing: Piece[]; ant: Piece; /** House rules that she wears. */ mask?: Piece; hat?: Piece; /** What the brim keeps dark. */ shade?: Piece; blanket?: Piece }
-export interface RigTex { body: Tex; arms: Tex; front?: Tex; fan?: Tex; back: Tex; handL: Tex; handR: Tex; wing: Tex[]; ant: Tex; mask?: Tex; hat?: Tex; shade?: Tex; blanket?: Tex }
+export interface RigFile { body: Piece; arms: Piece; front?: Piece; fan?: Piece; back: Piece; handL: Piece; handR: Piece; wing: Piece[]; ant: Piece; /** House rules that she wears. */ mask?: Piece; hat?: Piece; /** What the brim keeps dark. */ shade?: Piece; blanket?: Piece; /** Half a curtain, worn like a cape (night 2). */ curtain?: Piece; /** Where a cape falls over her folded arms. */ blanket2?: Piece; curtain2?: Piece }
+export interface RigTex { body: Tex; arms: Tex; front?: Tex; fan?: Tex; back: Tex; handL: Tex; handR: Tex; wing: Tex[]; ant: Tex; mask?: Tex; hat?: Tex; shade?: Tex; blanket?: Tex; curtain?: Tex; blanket2?: Tex; curtain2?: Tex }
 
 /** Middle of her face in master units: the anchor for scale and camera. */
 export const MID = { x: 566, y: 430 };
@@ -50,7 +50,7 @@ export class Lumi {
   /** Extra light on one part while it speaks, 0..1. */
   hot = { eyes: 0, antennae: 0, wings: 0, mouth: 0 };
   /** House rules that cover a part of her. */
-  costume: 'mask' | 'hat' | 'blanket' | null = null; /** The sleep mask covers her eyes only while there are cards on the table. In between she pushes it up into her hair. */ maskDown = false;
+  costume: 'mask' | 'hat' | 'blanket' | 'curtain' | null = null; /** The sleep mask covers her eyes only while there are cards on the table. In between she pushes it up into her hair. */ maskDown = false;
   private fall = new Spring(0, 0, 230, 0.5); private wornNow: Lumi['costume'] = null;
   /** Night 4: she hangs from your ceiling, upside down. */ hang = 0;
   /** Night 6: the smile came off on the back of her hand. */ handSmile = 0;
@@ -108,7 +108,7 @@ export class Lumi {
     this.gx = damp(this.gx, gx, 0.045, dt); this.gy = damp(this.gy, gy, 0.045, dt);
     const idle = this.still ? 0 : 1; this.yaw.to = this.gx * 0.75 + idle * Math.sin(t * 0.43) * 0.16; this.pitch.to = this.gy * 0.7 + this.pitchPose + idle * Math.sin(t * 0.61) * 0.1; this.yaw.step(dt); this.pitch.step(dt); this.hr.step(dt);
     if (this.hands !== this.handsNow) { this.handsWas = this.handsNow; this.handsNow = this.hands; this.handsK = this.showNow < 0.05 ? 1 : 0; } this.handsK = Math.min(1, this.handsK + dt * 6.5);
-    this.fall.to = this.costume === 'mask' && !this.maskDown ? -132 : 0; if (this.costume !== this.wornNow) { this.wornNow = this.costume; this.fall.snap(this.still || this.showNow < 0.3 ? this.fall.to : -330); if (this.fall.x < this.fall.to) this.squash.kick(3); } this.fall.step(dt);
+    this.fall.to = this.costume === 'mask' ? (this.maskDown ? 22 : -132) : 0; /* low enough to cover both eyes when she looks down */ if (this.costume !== this.wornNow) { this.wornNow = this.costume; this.fall.snap(this.still || this.showNow < 0.3 ? this.fall.to : -330); if (this.fall.x < this.fall.to) this.squash.kick(3); } this.fall.step(dt);
     this.swing.to = -this.yaw.x * 0.5 - this.bx.v * 0.002; this.swing.step(dt);
     if (this.twitch > 0) { this.twitch -= dt; if (Math.floor(t * 22) !== Math.floor((t - dt) * 22)) { const i = Math.random() < 0.5 ? 1 : 3; this.ant[i].kick((Math.random() - 0.5) * 26 * clamp(this.twitch * 2 + 0.3)); } }
     else if (idle && Math.random() < dt * 0.35) this.ant[Math.random() < 0.5 ? 1 : 3].kick((Math.random() - 0.5) * 9);
@@ -179,7 +179,8 @@ export class Lumi {
   private piece(t: Tex, p: Piece, m: Mat, alpha = 1, rim = 1, dy = 0): void { this.bodyMesh.deform((x, y, q) => { this.warp(p.x + x * (p.w / this.bodyMesh.w), p.y + y * (p.h / this.bodyMesh.h), q); q.y += dy; }); const l = this.look(0, rim); l.alpha *= alpha; this.g.mesh(t, this.bodyMesh, m, l); }
   /** Her folded arms lie on the table: the scene draws this after the table. They slip off when she ducks. */
   onTable(cam: Mat): void {
-    const p = this.rig.front, t = this.tex.front; if (!p || !t || this.showNow < 0.01 || this.hang || this.body === 'turn') return; const a = (this.handsNow === 'arms' ? this.handsK : this.handsWas === 'arms' ? 1 - this.handsK : 0) * (1 - smooth(50, 110, Math.abs(this.by.x))); if (a > 0.01) this.piece(t, p, this.matrix(cam), a, 0);
+    const p = this.rig.front, t = this.tex.front; if (!p || !t || this.showNow < 0.01 || this.hang || this.body === 'turn') return; const a = (this.handsNow === 'arms' ? this.handsK : this.handsWas === 'arms' ? 1 - this.handsK : 0) * (1 - smooth(50, 110, Math.abs(this.by.x))); if (a <= 0.01) return; const m = this.matrix(cam); this.piece(t, p, m, a, 0);
+    const k = this.costume === 'curtain' ? 'curtain2' : this.costume === 'blanket' ? 'blanket2' : null, q = k && this.rig[k], u = k && this.tex[k]; if (q && u) this.piece(u, q, m, a * clamp((this.fall.x + 330) / 60), 0, this.fall.x);
   }
   /** Hands and cuffs, over the cards. dx and dy move them with the fan (master units). */
   front(cam: Mat): void {

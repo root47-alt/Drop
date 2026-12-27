@@ -1,6 +1,6 @@
 import { Rng, type RngState } from './rng.ts';
 import { LIVE, honestVoices, rollVoices, speakers, type Part, type TalkCfg, type Voice } from './talk.ts';
-import { choose, learn, type Cue, type Reading, type ReaderState } from './reader.ts';
+import { decide, learn, pool, type Cue, type ReaderState } from './reader.ts';
 
 export type Side = 'you' | 'lumi';
 export const other = (s: Side): Side => (s === 'you' ? 'lumi' : 'you');
@@ -17,7 +17,8 @@ export interface HandCfg extends TalkCfg {
   bow: boolean;
   /** Whoever ends with the Blackout wins. She perks DOWN at it then, because she wants to keep it. */
   lucky: boolean;
-  readSkill: number;
+  /** She cannot see you (sleep mask): she only guesses which of your cards to take. */
+  blind: boolean;
   baseStake: number;
   /** "Two lights?" One more light at stake, one more reward if you win. */
   double: boolean;
@@ -25,7 +26,7 @@ export interface HandCfg extends TalkCfg {
   soft: boolean;
 }
 export const defaultHand: HandCfg = {
-  pairs: 5, odd: { you: 0, lumi: 1 }, first: 'you', mouth: 'act', acting: [], voices: 2, hidden: [], always: [], honest: [], quiet: 0, bow: false, lucky: false, readSkill: 1, baseStake: 1, double: false, soft: false,
+  pairs: 5, odd: { you: 0, lumi: 1 }, first: 'you', mouth: 'act', acting: [], voices: 2, hidden: [], always: [], honest: [], quiet: 0, bow: false, lucky: false, blind: false, baseStake: 1, double: false, soft: false,
 };
 
 /** One risky draw of yours, kept for the notes, the lie replay and the paper after the hand. */
@@ -128,10 +129,11 @@ export function take(s: HandState, id: number): Took {
   return { state: next, card, pair, blackout, called, bow: bow && !blackout };
 }
 
-/** Lumi decides which of your cards to go for. On a free draw she just grabs one. */
-export function plan(s: HandState, reader: ReaderState, cues: readonly Cue[], skill = s.cfg.readSkill): { state: HandState; id: number; reading: Reading | null } {
-  const rng = new Rng(s.rng); if (!isRisky(s)) { const id = rng.pick(s.you).id; return { state: { ...s, rng: rng.s }, id, reading: null }; }
-  const reading = choose(reader, cues, skill, rng, !s.cfg.lucky); return { state: { ...s, rng: rng.s }, id: cues[reading.index].id, reading };
+/** The first of your cards she puts her finger on, before you have said a word. */
+export function touch(s: HandState, reader: ReaderState, cues: readonly Cue[]): { state: HandState; id: number } { const rng = new Rng(s.rng), id = cues[rng.pick(s.cfg.blind ? cues.map((_, i) => i) : pool(reader, cues, s.cfg.lucky))].id; return { state: { ...s, rng: rng.s }, id }; }
+/** Lumi decides which of your cards to take. On a free draw she just grabs one. */
+export function plan(s: HandState, reader: ReaderState, cues: readonly Cue[]): { state: HandState; id: number } {
+  const rng = new Rng(s.rng), id = isRisky(s) && cues.length ? cues[decide(reader, cues, rng, s.cfg.blind, s.cfg.lucky)].id : rng.pick(s.you).id; return { state: { ...s, rng: rng.s }, id };
 }
 
 /** Night 5, in the dark: she asks "is it this one?" and believes whatever you say. */
@@ -147,6 +149,5 @@ export function give(s: HandState, id: number, reader: ReaderState, cues: readon
   if (s.over) throw new Error('hand is over'); if (s.turn !== 'lumi') throw new Error('not her turn');
   const risky = isRisky(s); const odd = cues.findIndex((c) => s.you.find((y) => y.id === c.id)?.sym === 'blackout'); const { s: n, card, pair } = move(s, 'you', id); const blackout = card.sym === 'blackout';
   let next: HandState = blackout && !pair ? { ...n, gave: s.gave + 1 } : n; next = settle({ ...next, turn: 'you' }); if (!next.over) next = startTurn(shuffles(next) ? mixed(next) : next);
-  // After every hand all cards are turned over, so she may learn from each time she had to read you.
-  return { state: next, card, pair, blackout, called: [], bow: false, reader: risky && cues.length > 1 ? learn(reader, cues, odd) : reader };
+  return { state: next, card, pair, blackout, called: [], bow: false, reader: risky && cues.length > 1 && !s.cfg.blind ? learn(reader, cues, cues.findIndex((c) => c.id === id), odd) : reader };
 }

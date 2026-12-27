@@ -1,10 +1,10 @@
 /** Scripted players. They see only what a person sees: icons, masks, and what the paper has proven. Used by the balance tools and the robot. */
-import { canFeed, give, isRisky, plan, take, trusting, deal, type HandCfg, type HandState } from '../src/game/duel.ts';
+import { canFeed, give, isRisky, plan, take, touch, trusting, deal, type HandCfg, type HandState } from '../src/game/duel.ts';
 import { price } from '../src/game/run.ts';
 import { photo, sugar, takeback, usable, type TrickCtx } from '../src/game/tricks.ts';
 import { feed } from '../src/game/duel.ts';
 import { blackoutOdds, newBelief, observe, shifted, type Belief } from '../src/game/infer.ts';
-import { beliefs, type Cue, type ReaderState } from '../src/game/reader.ts';
+import { type Cue, type ReaderState } from '../src/game/reader.ts';
 import type { TrickId } from '../src/content/types.ts';
 import type { Rng } from '../src/game/rng.ts';
 
@@ -28,16 +28,21 @@ export function choose(bot: Bot, s: HandState, b: Belief, rng: Rng, seen: Map<nu
 }
 /** Chance that these parts act, given that card `id` turned out to be harmless: is some place left for the Blackout? */
 function likely(s: HandState, acting: readonly string[], id: number): number { let n = 0; for (const c of s.lumi) { if (c.id === id) continue; if (s.voices!.every((v) => (v.part === 'mouth' ? s.cfg.mouth === 'paint' || v.card !== c.id : v.card === null || (acting.includes(v.part) ? v.card !== c.id : v.card === c.id)))) n++; } return n; }
-export function cues(bot: Bot, s: HandState, r: ReaderState, rng: Rng): Cue[] {
-  const n = s.you.length, odd = s.you.findIndex((c) => c.sym === 'blackout'); const plain = (o: number[], lift: number): Cue[] => o.map((ci, x) => ({ id: s.you[ci].id, x: n < 2 ? 0.5 : x / (n - 1), lifted: x === lift, grip: 0 }));
-  if (odd < 0 || bot === 'blind') return plain(rng.shuffle(s.you.map((_, i) => i)), -1);
-  const mk = (place: number, lift: number) => { const o = s.you.map((_, i) => i).filter((i) => i !== odd); o.splice(place, 0, odd); return plain(o, lift); };
-  if (bot !== 'notes' && bot !== 'logic' && bot !== 'greedy') { const p = rng.chance(0.5) ? 0 : rng.int(n); return mk(p, rng.chance(0.55) ? p : -1); }
-  let best = mk(rng.int(n), -1), bv = Infinity; for (let i = 0; i < 8; i++) { const p = rng.int(n), c = mk(p, rng.chance(0.6) ? p : rng.int(n + 1) - 1), v = beliefs(r, c)[p] + rng.range(0, bot === 'logic' || bot === 'greedy' ? 0.15 : 0.5); if (v < bv) { bv = v; best = c; } } return best;
+const inHand = (s: HandState, rng: Rng): Cue[] => { const n = s.you.length; return rng.shuffle(s.you.map((_, i) => i)).map((ci, x) => ({ id: s.you[ci].id, x: n < 2 ? 0.5 : x / (n - 1), lifted: false, grip: 0 })); };
+/** How often each kind of player draws the right conclusion from her notes. */
+const READS: Record<Bot, number> = { blind: 0.5, avoid: 0.6, follow: 0.6, casual: 0.68, reason: 0.9, notes: 0.96, logic: 1, greedy: 1 };
+/** What a player does with the Blackout in the hand: lifts a card, and answers when her finger is on one (`at`, or -1 when she does not ask). */
+export function guide(bot: Bot, s: HandState, r: ReaderState, base: readonly Cue[], at: number, asks: boolean, rng: Rng): Cue[] {
+  const odd = s.you.find((c) => c.sym === 'blackout')!.id, keep = s.cfg.lucky, sharp = () => rng.chance(READS[bot]), other = () => { const o = base.filter((c) => c.id !== odd && c.id !== at); return o.length ? rng.pick(o).id : -1; };
+  if (bot === 'blind') return base.map((c) => ({ ...c, lifted: rng.chance(0.15), grip: asks && c.id === at ? (rng.chance(0.5) ? 1 : -1) : 0 }));
+  // She fears the Blackout (or wants it, when it wins). To make her take a card it must look like what she wants. Before night 4 she loves every card that sticks out and learns nothing.
+  const looks = keep ? 1 : -1, target = keep ? other() : odd; let lift = r.lift === looks ? target : keep ? odd : other(); if (!asks) lift = sharp() || rng.chance(0.4) ? odd : -1; else if (!sharp()) lift = -1;
+  const want = keep ? at !== odd : at === odd; let grip = want === (r.hold === looks) ? 1 : -1; if (!sharp()) grip = -grip;
+  return base.map((c) => ({ ...c, lifted: c.id === lift, grip: asks && c.id === at ? grip : 0 }));
 }
 export interface Played { s: HandState; reader: ReaderState; b: Belief; fed: number; /** Lies of her body that you took: 1 dust each. */ called: number; /** The mouth, which pays once a night. */ mouth: number; bows: number; wool: boolean; used: TrickId[]; draws: number }
 /** Plays one hand. `lit` = lights left to give away. Tricks are used the moment they help. */
-export function playHand(bot: Bot, cfg: HandCfg, b: Belief, reader: ReaderState, lit: number, rng: Rng, tricks: TrickId[] = [], candle = false): Played {
+export function playHand(bot: Bot, cfg: HandCfg, b: Belief, reader: ReaderState, lit: number, rng: Rng, tricks: TrickId[] = [], candle = false, asks = true): Played {
   let s = deal(cfg, rng.int(2 ** 31)), fed = 0, called = 0, mouth = 0, bows = 0, wool = false, draws = 0, letter = false; const left = [...tricks], used: TrickId[] = []; let seen = new Map<number, boolean>(), before: HandState | null = null;
   const ctx = (): TrickCtx => ({ before, wool, letter, lifted: null }); const use = (id: TrickId) => { const i = left.indexOf(id); if (i < 0 || bot === 'blind' || usable(s, id, ctx()) !== 'ok') return false; left.splice(i, 1); used.push(id); return true; };
   while (!s.over) {
@@ -49,8 +54,9 @@ export function playHand(bot: Bot, cfg: HandCfg, b: Belief, reader: ReaderState,
       if (before && use('takeback')) { s = takeback(before); seen = new Map(); before = null; }
     } else if (candle) { const id = rng.pick(s.you).id; const odd = s.you.find((c) => c.id === id)!.sym === 'blackout'; const x = trusting(s, id, isRisky(s) && !odd); s = give(x.state, x.id, reader).state; }
     else {
-      const q = cues(bot, s, reader, rng); if (isRisky(s) && use('letter')) { const odd = s.you.find((c) => c.sym === 'blackout')!; s = give(s, odd.id, reader).state; before = null; continue; }
-      const p = plan(s, reader, q); const g = give(p.state, p.id, reader, q); s = g.state; reader = g.reader; before = null;
+      const base = inHand(s, rng); let q = base; if (isRisky(s) && use('letter')) { const odd = s.you.find((c) => c.sym === 'blackout')!; s = give(s, odd.id, reader).state; before = null; continue; }
+      if (isRisky(s)) { let at = -1; if (asks) { const t = touch(s, reader, base); s = t.state; at = t.id; } q = guide(bot, s, reader, base, at, asks, rng); }
+      const p = plan(s, reader, q); const g = give(p.state, p.id, reader, asks ? q : []); s = g.state; reader = g.reader; before = null;
     }
   }
   return { s, reader, b, fed, called, mouth, bows, wool, used, draws };

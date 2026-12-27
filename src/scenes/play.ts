@@ -58,6 +58,7 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'black': await toBlack(g, 420); if (w.fly >= 0) { w.fly = -1; w.lumi.show = 0; } return;
     case 'light': if (g.run?.night === 5 && !g.run.endless && !w.showBulbs) { s.sfx('match'); s.ambience('candle'); w.candle = 1; } await lift(g); return;
     case 'umbrella': if (!w.things.delete('umbrella')) w.things.add('umbrella'); await g.wait(200); return;
+    case 'curtain': { const L = w.lumi; L.costume = L.costume === 'curtain' ? null : 'curtain'; s.sfx('page', { vol: 0.5, rate: 0.55 }); await g.wait(300); return; }
     case 'stripe': w.stripe = 1; await g.wait(700); return;
     case 'rosy': w.rosy = 1; await g.wait(900); void g.wait(2600).then(() => { w.rosy = 0; }); return;
     case 'dawn': w.dawn = 1; if (g.run?.night !== 3) s.ambience('dawn'); await g.wait(500); return;

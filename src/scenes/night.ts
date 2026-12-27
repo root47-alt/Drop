@@ -78,7 +78,7 @@ export async function runNight(g: Game, from = 0): Promise<NightResult> {
   const e = await play(g, r.again && s.leaveAgain ? s.leaveAgain : s.leave, o); if (e) return { end: e }; g.ui.hush(); await toBlack(g, 900); await g.wait(200); return { end: null, dark: false };
 }
 /** What the player may know about the next hand: everything was shown after the last one, then she changed one thing. */
-function carry(r: Game['run'], old: { s: HandEnd['s']; ready: Ready } | null, ready: Ready): Belief { const c = ready.cfg; return !old || r!.hand === 0 || ready.burning.length || !ready.change || ready.plan.act !== undefined ? newBelief(c.acting.length, c.hidden, c.honest) : rehearsed(revealed(liars(old.s)), ready.change, c.acting.length, [...c.hidden, ...c.honest]); }
+function carry(r: Game['run'], old: { s: HandEnd['s']; ready: Ready } | null, ready: Ready): Belief { const c = ready.cfg; return ready.plan.who ? revealed(c.acting) : !old || r!.hand === 0 || ready.burning.length || !ready.change || ready.plan.act !== undefined ? newBelief(c.acting.length, c.hidden, c.honest) : rehearsed(revealed(liars(old.s)), ready.change, c.acting.length, [...c.hidden, ...c.honest]); }
 
 // ================================================================ between the hands
 async function notice(g: Game, c: Change, n: number): Promise<void> { const L = g.world.lumi, x = c === 'less' && !n ? S.change.less0 : c === 'more' && n === 1 ? S.change.more1 : S.change[c]; g.snd.sfx('page'); g.world.lumi.pose({ eyes: 'sly', body: 'turn' }); void pose(g, { ant: 'twitch', wings: 'flap' }); await g.ui.line('paper', x, { n }); g.ui.hush('paper'); L.pose({ body: 'sit', eyes: 'calm', ant: 'calm', wings: 'calm' }); }
