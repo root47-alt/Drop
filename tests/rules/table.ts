@@ -19,7 +19,6 @@ export function tableWith(lamps: readonly (LampId | null)[], seed = 1): Run {
   run.table.free = false;
   run.table.kissed = [];
   run.table.meter = { volts: 0, amps: 1 };
-  run.table.words = 1;
   return run;
 }
 
@@ -61,12 +60,18 @@ export function take(run: Run, name: CardName, ...pointing: Part[]): Event[] {
   return listen((tell) => play(run, { do: 'take', card }, tell));
 }
 
-/** Takes the Blackout, with nothing left to say. */
+/** Takes the Blackout and says the wrong word. */
 export function loseRound(run: Run): Event[] {
   run.table.fan = [...run.table.fan.filter(({ picture }) => picture), { picture: null, open: false }];
   run.table.free = false;
-  run.table.words = 0;
-  return take(run, 'blackout');
+  const events = take(run, 'blackout');
+  return run.phase === 'word' ? [...events, ...say(run, 'wrong')] : events;
+}
+
+export function say(run: Run, word: 'right' | 'wrong'): Event[] {
+  const { rightWord } = run.table;
+  const wrongWord = rightWord === 'mine' ? 'yours' : 'mine';
+  return listen((tell) => play(run, { do: 'say', word: word === 'right' ? rightWord : wrongWord }, tell));
 }
 
 export function flip(run: Run): Event[] {

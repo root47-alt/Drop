@@ -21,8 +21,25 @@ const ENDLESS_GROWTH = 2;
 const DUST_FOR_A_NIGHT = 4;
 const DUST_FOR_AN_UNUSED_ROUND = 1;
 const DUST_FROM_HER_WINGS = 4;
-/** So many times over what she can take. Every step makes more dust fall off her wings, so there is always a next goal. */
-export const OVERLOAD_STEPS: readonly number[] = [2, 3, 5, 8, 12, 20, 30, 50, 100, 200, 500, 1000];
+/** So many times over what she can take, and the dust it shakes out of her wings: there is always a next goal, and it is worth a risk. */
+const OVERLOAD: readonly { times: number; dust: number }[] = [
+  { times: 2, dust: 2 },
+  { times: 3, dust: 4 },
+  { times: 5, dust: 7 },
+  { times: 8, dust: 10 },
+  { times: 12, dust: 14 },
+  { times: 20, dust: 18 },
+  { times: 30, dust: 23 },
+  { times: 50, dust: 28 },
+  { times: 100, dust: 34 },
+  { times: 200, dust: 40 },
+  { times: 500, dust: 50 },
+  { times: 1000, dust: 60 },
+];
+export const OVERLOAD_STEPS: readonly number[] = OVERLOAD.map(({ times }) => times);
+
+/** From so many times over on, she says one thing more in her sleep. */
+const TALKATIVE: readonly number[] = [3, 8, 20];
 
 /** From this night on (counted from 0) it takes some skill to win with only a few lamps. */
 const HARD_WITHOUT_LIGHT = 3;
@@ -76,11 +93,12 @@ export function finishRound(session: Session, watts: number): void {
   else sheStaysSober(session);
 }
 
-/** Two for the first step, and one more for every other one. */
-export function overloadDust(overload: number): number {
-  const steps = OVERLOAD_STEPS.filter((times) => overload >= times).length;
-  return steps === 0 ? 0 : steps + 1;
-}
+export const overloadDust = (overload: number): number =>
+  OVERLOAD.findLast(({ times }) => overload >= times)?.dust ?? 0;
+
+/** The more light, the more she says in her sleep. */
+export const sentencesFor = (overload: number): number =>
+  1 + TALKATIVE.filter((times) => overload >= times).length;
 
 /** What falls off her wings if she has flopped with so many times over what she can take. */
 export function dustOfAFlop(run: Run, overload: number): number {
@@ -97,7 +115,7 @@ function sheFlops(session: Session): void {
   run.dust += dust;
   countVictory(run, overload, unusedRounds);
   fire(session, 'flop', { roundsLeft: unusedRounds });
-  tell({ type: 'she flops', overload, dust });
+  tell({ type: 'she flops', overload, dust, sentences: sentencesFor(overload) });
   if (isLastNight(run)) {
     run.phase = 'won';
     run.stats.won = true;
@@ -117,6 +135,12 @@ function countVictory(run: Run, overload: number, unusedRounds: number): void {
   if (run.lostTonight >= 3) stats.comebackNights++;
   const lights = run.sockets.length - darkSockets(run);
   if (lights <= 3 && run.night >= HARD_WITHOUT_LIGHT) stats.darkNights++;
+}
+
+/** You know that you cannot win this night any more. Nobody has to play it to the end. */
+export function callItANight(session: Session): void {
+  session.run.round = session.run.rounds;
+  sheStaysSober(session);
 }
 
 /** She is not even warm. With a spare fuse she takes a lamp home and comes again tomorrow, without one she takes them all. */

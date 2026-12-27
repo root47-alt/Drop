@@ -29,7 +29,9 @@ export function pointAtCards(run: Run): void {
     round.claims = [];
     return;
   }
-  round.claims = chooseSpeakers(run).map((part) => pointAtCard(run, part, drawsALie(run, part)));
+  round.claims = chooseSpeakers(run, claimsPerCard(run)).map((part) =>
+    pointAtCard(run, part, drawsALie(run, part)),
+  );
 }
 
 export function pointAtCard(run: Run, part: Part, lie: boolean): Claim {
@@ -38,22 +40,37 @@ export function pointAtCard(run: Run, part: Part, lie: boolean): Claim {
   return { part, lie, card: pickOne(run.random, lie ? harmless : blackouts) };
 }
 
-/** Lets her point at the two words. The rule stays the same: a truth points at what will hurt you. */
+/** With her fingers in her ears she does not hear you: then only a letter can help. */
+export const canTalk = (run: Run): boolean => !isTonight(run, 'earsShut');
+
+/** She learns from every talk: the first time in a round two parts give themselves away, then only one, then nobody. */
+const claimsPerTalk = (run: Run): number =>
+  Math.max(0, (isTonight(run, 'openBook') ? 3 : 2) - run.table.talks);
+
+/** Lets her point at the two words. */
 export function pointAtWords(run: Run): void {
   const round = run.table;
   round.rightWord = rollBelow(run.random, 2) === 0 ? 'mine' : 'yours';
-  const wrongWord: Word = round.rightWord === 'mine' ? 'yours' : 'mine';
-  round.wordClaims = chooseSpeakers(run).map((part): WordClaim => {
-    const lie = drawsALie(run, part);
-    return { part, lie, word: lie ? round.rightWord : wrongWord };
-  });
+  round.wordClaims = chooseSpeakers(run, claimsPerTalk(run)).map((part) => pointAtWord(run, part));
 }
 
+/** The rule stays the same: a truth points at what will hurt you, a lie at what would help. */
+export function pointAtWord(run: Run, part: Part): WordClaim {
+  const { rightWord } = run.table;
+  const wrongWord: Word = rightWord === 'mine' ? 'yours' : 'mine';
+  const lie = drawsALie(run, part);
+  return { part, lie, word: lie ? rightWord : wrongWord };
+}
+
+/** The parts of her that say nothing about the two words. */
+export const silentAtTheWords = (run: Run): Part[] =>
+  speakingParts(run).filter((part) => !run.table.wordClaims.some((claim) => claim.part === part));
+
 /** Never the same parts twice in a row, if she has a choice. The very first card of a run always has her mouth, and catches her. */
-function chooseSpeakers(run: Run): Part[] {
+function chooseSpeakers(run: Run, atMost: number): Part[] {
   const round = run.table;
   const able = speakingParts(run);
-  const count = Math.min(able.length, claimsPerCard(run));
+  const count = Math.min(able.length, atMost);
   const always = run.stats.cards === 0 ? 'mouth' : null;
   let speakers: Part[] = [];
   for (let attempt = 0; attempt < 5; attempt++) {

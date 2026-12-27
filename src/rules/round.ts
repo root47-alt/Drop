@@ -1,9 +1,29 @@
 /** One round: she deals, you take card after card, and either you flip the switch or the Blackout takes the charge. */
-import { blackoutsIn, isBlackout, isDarkCard, picturesIn, pointAtCards, pointAtWords } from './claims.ts';
+import {
+  blackoutsIn,
+  canTalk,
+  isDarkCard,
+  picturesIn,
+  pointAtCards,
+  pointAtWord,
+  pointAtWords,
+} from './claims.ts';
 import { answersOf, fire, strengthOf, type Occasion } from './flares.ts';
 import { isTonight } from './houserules.ts';
 import { lampKind, type LampId } from './lamps.ts';
-import type { Card, Claim, Magic, Meter, Part, Picture, Round, Run, Session, Word } from './model.ts';
+import type {
+  Card,
+  Claim,
+  Magic,
+  Meter,
+  Part,
+  Picture,
+  Round,
+  Run,
+  Session,
+  Word,
+  WordClaim,
+} from './model.ts';
 import { finishRound } from './night.ts';
 import { PICTURES } from './pictures.ts';
 import { pickSome, rollBelow, shuffle } from './random.ts';
@@ -56,7 +76,7 @@ function newRound(run: Run): Round {
     kissed: chooseKisses(run),
     free: firstCardIsFree(run.tariff) && !isTonight(run, 'coldStart'),
     returned: 0,
-    words: isTonight(run, 'earsShut') ? 0 : 1,
+    talks: 0,
     wordClaims: [],
     rightWord: 'mine',
     magic: { ...NO_MAGIC, seen: [] },
@@ -114,7 +134,7 @@ function burnDown({ run, tell }: Session): void {
 export function shuffleAndPoint({ run, tell }: Session): void {
   const round = run.table;
   shuffle(run.random, round.fan);
-  Object.assign(round.magic, { honest: false, seesLies: false, seen: [] });
+  Object.assign(round.magic, { seesLies: false, seen: [] });
   round.magic.bow = isTonight(run, 'bow') ? rollBelow(run.random, round.fan.length) : null;
   pointAtCards(run);
   tell({ type: 'points', claims: shownClaims(round.claims), shuffled: true });
@@ -135,6 +155,7 @@ export function takeCard(session: Session, card: number): void {
   run.stats.cards++;
   tell({ type: 'reveal', card, blackouts: blackoutsIn(round), claims: round.claims });
   if (!round.magic.honest) spendSlips(session, round.claims);
+  round.magic.honest = false;
   sugarMelts(round.magic);
   if (picture) takePicture(session, card, picture);
   else takeBlackout(session, wasFree);
@@ -298,17 +319,21 @@ function takeBlackout(session: Session, free: boolean): void {
     return;
   }
   endRow(session);
-  const canTalk = round.words > 0 || run.tricks.includes('letter');
-  tell({ type: 'blackout', canTalk });
+  const isHopeless = !canTalk(run) && !run.tricks.includes('letter');
+  tell({ type: 'blackout', canTalk: !isHopeless });
   fire(session, 'blackout');
-  if (!canTalk) {
+  if (isHopeless) {
     loseRound(session);
     return;
   }
   run.phase = 'word';
-  pointAtWords(run);
-  tell({ type: 'words', claims: round.wordClaims.map(({ part, word }) => ({ part, word })) });
+  if (canTalk(run)) pointAtWords(run);
+  else round.wordClaims = [];
+  tell({ type: 'words', claims: shownWordClaims(round), nth: round.talks + 1 });
 }
+
+const shownWordClaims = ({ wordClaims }: Round): Omit<WordClaim, 'lie'>[] =>
+  wordClaims.map(({ part, word }) => ({ part, word }));
 
 /** An umbrella on a picture saves you once, and so does a UFO that has not flown tonight. */
 function isSaved({ run, tell }: Session): boolean {
@@ -329,9 +354,9 @@ export function sayWord(session: Session, word: Word | null): void {
   const { run, tell } = session;
   const round = run.table;
   const works = word === null || word === round.rightWord;
-  if (word) round.words--;
+  if (word) round.talks++;
   tell({ type: 'word', word, works, claims: round.wordClaims });
-  spendSlips(session, round.wordClaims);
+  if (!round.magic.honest) spendSlips(session, round.wordClaims);
   if (!works) {
     loseRound(session);
     return;
@@ -343,11 +368,25 @@ export function sayWord(session: Session, word: Word | null): void {
   shuffleAndPoint(session);
 }
 
-/** Without a word and without a letter there is only one thing left to do. */
-export function giveUp(session: Session): void {
-  spendSlips(session, session.run.table.wordClaims);
-  loseRound(session);
+/** Dust loosens every tongue: one more part of her points at a word. */
+export const BRIBE = 2;
+
+export function bribe({ run, tell }: Session, part: Part): void {
+  run.dust -= BRIBE;
+  const claim = pointAtWord(run, part);
+  run.table.wordClaims.push(claim);
+  tell({ type: 'bribe', claim: { part, word: claim.word }, dust: BRIBE });
 }
+
+/** She thinks again about the two words. Whoever has just got a lamp from you tells the truth now. */
+export function pointAtWordsAgain({ run, tell }: Session, parts: readonly Part[]): void {
+  const round = run.table;
+  round.wordClaims = parts.map((part) => pointAtWord(run, part));
+  tell({ type: 'words', claims: shownWordClaims(round), nth: round.talks + 1 });
+}
+
+/** Without a word and without a letter there is only one thing left to do. */
+export const giveUp = (session: Session): void => loseRound(session);
 
 function loseRound(session: Session): void {
   const { run, tell } = session;

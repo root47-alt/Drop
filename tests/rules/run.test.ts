@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { canTalk } from '../../src/rules/claims.ts';
 import { HOUSE_RULE_IDS, houseRule, payFor } from '../../src/rules/houserules.ts';
 import { lampKind } from '../../src/rules/lamps.ts';
 import type { Choice, Event, Run } from '../../src/rules/model.ts';
@@ -18,7 +19,7 @@ function playWildly(run: Run, seed: number, moves: number): Event[] {
   const dice = randomFrom(seed);
   return listen((note) => {
     for (let move = 0; move < moves; move++) {
-      const possible = choices(run);
+      const possible = choices(run).filter((choice) => choice.do !== 'call it a night');
       if (!possible.length || run.phase === 'won') return;
       play(run, possible[rollBelow(dice, possible.length)], note);
     }
@@ -70,6 +71,7 @@ describe('a night', () => {
       type: 'she flops',
       overload: 1,
       dust: 4 + 2,
+      sentences: 1,
     });
     expect(run.phase).toBe('shop');
   });
@@ -79,10 +81,10 @@ describe('a night', () => {
       [100, 0],
       [199, 0],
       [200, 2],
-      [300, 3],
-      [500, 4],
-      [1000, 5],
-      [100_000, 13],
+      [300, 4],
+      [500, 7],
+      [1000, 10],
+      [100_000, 60],
     ]) {
       const run = tableWith([]);
       run.limit = 100;
@@ -102,6 +104,17 @@ describe('a night', () => {
     const { night } = run;
     play(run, { do: 'next night' });
     expect(run.night).toBe(night);
+  });
+
+  it('nobody has to play a lost night to the end: it ends like any other lost night', () => {
+    const run = tableWith(['moon']);
+    shine(run, 1);
+    const callIt = (): Event[] => listen((note) => play(run, { do: 'call it a night' }, note));
+    expect(callIt().at(-1)).toMatchObject({ type: 'still sober', takes: [{ lamp: 'moon' }] });
+    play(run, { do: 'next night' });
+    expect([run.round, run.fuses]).toEqual([0, 0]);
+    expect(callIt().at(-1)).toEqual({ type: 'lights out' });
+    expect(run.phase).toBe('lost');
   });
 
   it('still sober without a fuse: lights out', () => {
@@ -162,7 +175,7 @@ describe('house rules', () => {
     expect(nightWith('twoBlackouts', 1).table.fan.filter(({ picture }) => !picture)).toHaveLength(2);
     expect(nightWith('openBook', 1).table.claims).toHaveLength(3);
     expect(nightWith('coldStart', 1).table.free).toBe(false);
-    expect(nightWith('earsShut', 1).table.words).toBe(0);
+    expect(canTalk(nightWith('earsShut', 1))).toBe(false);
     expect(nightWith('hurry', 1).rounds).toBe(3);
     expect(nightWith('fullMoon', 1).table.fan.filter(({ open }) => open)).toHaveLength(1);
   });

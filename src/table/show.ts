@@ -1,6 +1,6 @@
 /** What every event of the rules looks like. One small function for each of them. */
 import { TABLE } from '../content/table.ts';
-import { isDarkCard } from '../rules/claims.ts';
+import { canTalk, isDarkCard } from '../rules/claims.ts';
 import { lampKind } from '../rules/lamps.ts';
 import type { Event, LampChange, Run } from '../rules/model.ts';
 import { allFreshSlips } from '../rules/slips.ts';
@@ -192,7 +192,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     hud.slips.show(run.table.slips);
     signs.show(run);
     partners.duck(true);
-    if (run.table.words > 0) {
+    if (canTalk(run)) {
       words.open();
       sounds.bubbles();
       await g.wait(260);
@@ -200,6 +200,11 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
       mood.light([]);
     }
     mood.triumph();
+  },
+
+  async bribe(table, { claim, dust }, run) {
+    table.hud.pockets.addDust(-dust);
+    await pointAtWords(table, [claim], run);
   },
 
   async word({ g, hud, mood, partners, sounds, words }, { word, works, claims }, run) {

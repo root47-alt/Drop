@@ -5,10 +5,11 @@
 import { LAMP_IDS, PLAIN_LAMPS, lampKind, type LampId } from './lamps.ts';
 import { canUse, giveLamp, PARTS_TO_SWEETEN, useTrick } from './magic.ts';
 import type { Choice, Event, Picture, Run, Session, Stats } from './model.ts';
-import { SOCKETS, startNight } from './night.ts';
+import { callItANight, SOCKETS, startNight } from './night.ts';
 import { PICTURE_IDS } from './pictures.ts';
 import { pickSome, randomFrom } from './random.ts';
-import { canFlipSwitch, flipSwitch, giveUp, sayWord, takeCard } from './round.ts';
+import { BRIBE, bribe, canFlipSwitch, flipSwitch, giveUp, sayWord, takeCard } from './round.ts';
+import { canTalk, silentAtTheWords } from './claims.ts';
 import {
   buyFuse,
   buyLamp,
@@ -38,6 +39,8 @@ export interface RunOptions {
   /** What Watt can sell: everything the player has earned so far. */
   lamps?: readonly LampId[];
   tricks?: readonly TrickId[];
+  /** The very first run of a player. */
+  gentle?: boolean;
 }
 
 const NO_STATS: Omit<Stats, 'caught'> = {
@@ -69,7 +72,7 @@ const NO_STATS: Omit<Stats, 'caught'> = {
 };
 
 export function newRun(seed: number, options: RunOptions = {}, tell: Session['tell'] = () => {}): Run {
-  const { start = 'leftovers', tariff = 1, lamps = LAMP_IDS, tricks = TRICK_IDS } = options;
+  const { start = 'leftovers', tariff = 1, lamps = LAMP_IDS, tricks = TRICK_IDS, gentle = false } = options;
   const { lamps: firstLamps, dust = 0, sockets = SOCKETS, stickers = 0 } = stringKind(start);
   const random = randomFrom(seed);
   const run: Run = {
@@ -78,6 +81,7 @@ export function newRun(seed: number, options: RunOptions = {}, tell: Session['te
     random,
     start,
     tariff,
+    gentle,
     range: { lamps: lamps.filter((id) => !PLAIN_LAMPS.includes(id)), tricks: [...tricks] },
     phase: 'card',
     night: 0,
@@ -128,14 +132,22 @@ export function choices(run: Run): Choice[] {
 }
 
 function choicesAtACard(run: Run): Choice[] {
-  const { fan, magic, kissed } = run.table;
-  const lit = litSockets(run);
-  const list: Choice[] = fan.map((_, card) => ({ do: 'take', card }));
+  const list: Choice[] = run.table.fan.map((_, card) => ({ do: 'take', card }));
   if (canFlipSwitch(run)) list.push({ do: 'switch' });
-  const wanted = magic.honest ? [] : kissed.filter((socket) => lit.includes(socket));
-  list.push(...wanted.map((socket): Choice => ({ do: 'give', socket })));
-  for (const trick of new Set(run.tricks)) if (canUse(run, trick)) list.push(...waysToUse(run, trick, lit));
+  list.push(...presents(run));
+  for (const trick of new Set(run.tricks)) {
+    if (canUse(run, trick)) list.push(...waysToUse(run, trick, litSockets(run)));
+  }
+  list.push({ do: 'call it a night' });
   return list;
+}
+
+/** She wants no other lamp than the one she has kissed, and one is enough until your next card. */
+function presents(run: Run): Choice[] {
+  const { magic, kissed } = run.table;
+  if (magic.honest) return [];
+  const lit = litSockets(run);
+  return kissed.filter((socket) => lit.includes(socket)).map((socket) => ({ do: 'give', socket }));
 }
 
 function waysToUse(run: Run, trick: TrickId, lit: readonly number[]): Choice[] {
@@ -155,11 +167,16 @@ function waysToUse(run: Run, trick: TrickId, lit: readonly number[]): Choice[] {
 }
 
 function choicesWithTheBlackout(run: Run): Choice[] {
-  const list: Choice[] = [];
-  if (run.table.words > 0) list.push({ do: 'say', word: 'mine' }, { do: 'say', word: 'yours' });
-  if (canUse(run, 'letter')) list.push({ do: 'trick', trick: 'letter' });
-  if (run.table.words === 0) list.push({ do: 'give up' });
-  return list;
+  const letters: Choice[] = canUse(run, 'letter') ? [{ do: 'trick', trick: 'letter' }] : [];
+  if (!canTalk(run)) return [...letters, { do: 'give up' }];
+  const bribes = run.dust >= BRIBE && !run.table.magic.honest ? silentAtTheWords(run) : [];
+  return [
+    { do: 'say', word: 'mine' },
+    { do: 'say', word: 'yours' },
+    ...letters,
+    ...bribes.map((part): Choice => ({ do: 'bribe', part })),
+    ...presents(run),
+  ];
 }
 
 function choicesInTheShop(run: Run): Choice[] {
@@ -196,8 +213,12 @@ export function play(run: Run, choice: Choice, tell: (event: Event) => void = ()
       return flipSwitch(session);
     case 'say':
       return sayWord(session, choice.word);
+    case 'bribe':
+      return bribe(session, choice.part);
     case 'give up':
       return giveUp(session);
+    case 'call it a night':
+      return callItANight(session);
     case 'give':
       return giveLamp(session, choice.socket);
     case 'trick':

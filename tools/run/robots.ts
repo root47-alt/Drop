@@ -2,7 +2,7 @@
  * Robots that play the main game, to find out who wins how often.
  * They know only what a player can see. Before one of them imagines how a round goes on, everything hidden is dealt anew.
  */
-import { blackoutsIn } from '../../src/rules/claims.ts';
+import { blackoutsIn, canTalk } from '../../src/rules/claims.ts';
 import { LAMPS, PLAIN_LAMPS, lampKind, type LampId } from '../../src/rules/lamps.ts';
 import type { Choice, Lamp, Round, Run } from '../../src/rules/model.ts';
 import { houseRule, payFor, type HouseRuleId } from '../../src/rules/houserules.ts';
@@ -203,7 +203,7 @@ function safestCards(run: Run, risk: readonly number[]): { bestPointed: number; 
 }
 
 function bestWord(run: Run): Choice {
-  if (run.table.words > 0) return { do: 'say', word: chanceOfMine(run) >= 0.5 ? 'mine' : 'yours' };
+  if (canTalk(run)) return { do: 'say', word: chanceOfMine(run) >= 0.5 ? 'mine' : 'yours' };
   return run.tricks.includes('letter') ? { do: 'trick', trick: 'letter' } : { do: 'give up' };
 }
 
@@ -306,7 +306,7 @@ export function think(run: Run, robot: Robot): Choice {
 }
 
 function speak(run: Run, robot: Robot): Choice {
-  if (robot.reads === 'blind' && run.table.words > 0)
+  if (robot.reads === 'blind' && canTalk(run))
     return { do: 'say', word: pickOne(robot.random, ['mine', 'yours']) };
   const worthALetter = run.tricks.includes('letter') && wattsOf(run.table.meter) > 0.2 * run.limit;
   return worthALetter ? { do: 'trick', trick: 'letter' } : bestWord(run);

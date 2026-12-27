@@ -101,8 +101,8 @@ export interface Round {
   free: boolean;
   /** Blackouts she took back. */
   returned: number;
-  /** How often you may still talk to her. */
-  words: number;
+  /** How often you have held a Blackout and talked to her. Every time one part fewer gives itself away. */
+  talks: number;
   wordClaims: WordClaim[];
   rightWord: Word;
   /** What tricks and gifts have changed in this round. */
@@ -110,7 +110,7 @@ export interface Round {
 }
 
 export interface Magic {
-  /** You gave her the lamp she had kissed: everything she shows for this card is true. */
+  /** You gave her the lamp she had kissed: until your next card everything she shows is true. */
   honest: boolean;
   /** You see who is lying about this card. */
   seesLies: boolean;
@@ -196,6 +196,8 @@ export interface Run {
   phase: Phase;
   /** Somebody went to bed in the middle of it. */
   gaveUp?: boolean;
+  /** The very first run of a player. On its first night she has not learned to lie yet, only her mouth can. */
+  gentle?: boolean;
   /** From 0 on. The week has seven nights, after that it goes on for as long as you can. */
   night: number;
   /** She stayed sober and comes again: the next night is this one once more. */
@@ -232,9 +234,13 @@ export type Choice =
   | { do: 'take'; card: number }
   | { do: 'switch' }
   | { do: 'say'; word: Word }
+  /** While you hold the Blackout: for some dust this part of her points at a word, too. */
+  | { do: 'bribe'; part: Part }
   | { do: 'give up' }
   | { do: 'give'; socket: number }
   | { do: 'trick'; trick: TrickId; card?: number; socket?: number; part?: Part }
+  /** Nothing can save this night any more: she stays awake, and the morning comes at once. */
+  | { do: 'call it a night' }
   | { do: 'buy lamp'; offer: number; socket: number }
   | { do: 'buy trick' }
   | { do: 'buy sticker'; picture: number }
@@ -273,7 +279,10 @@ export type Event =
   /** Something has saved you: the umbrella, or the lamp in this socket. */
   | { type: 'umbrella'; socket: number | null }
   | { type: 'blackout'; canTalk: boolean }
-  | { type: 'words'; claims: Omit<WordClaim, 'lie'>[] }
+  /** You hold it and may talk, for the `nth` time in this round. */
+  | { type: 'words'; claims: Omit<WordClaim, 'lie'>[]; nth: number }
+  /** One more part points at a word, for some of your dust. */
+  | { type: 'bribe'; claim: Omit<WordClaim, 'lie'>; dust: number }
   | { type: 'word'; word: Word | null; works: boolean; claims: WordClaim[] }
   | { type: 'jackpot'; meter: Meter }
   | { type: 'switch'; blackouts: number[]; claims: Claim[] }
@@ -284,7 +293,8 @@ export type Event =
   | { type: 'gift'; socket: number; lamp: LampId }
   | { type: 'trick'; trick: TrickId; card?: number; socket?: number; part?: Part }
   | { type: 'kiss moves'; kissed: number[] }
-  | { type: 'she flops'; overload: number; dust: number }
+  /** `sentences`: so many things she says in her sleep. */
+  | { type: 'she flops'; overload: number; dust: number; sentences: number }
   | { type: 'still sober'; takes: { socket: number; lamp: LampId }[]; dust: number }
   | { type: 'lights out' }
   | { type: 'won' };

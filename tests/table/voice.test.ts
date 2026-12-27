@@ -71,7 +71,7 @@ describe('what is worth talking about', () => {
   it('light that you lose, by how much it was', () => {
     const losing = (volts: number): Step[] => {
       const run = table(['eyes', 3]);
-      run.table.words = 0;
+      run.tonight = ['earsShut'];
       run.table.meter = { volts, amps: 10 };
       return takeCard(run, 'blackout');
     };
@@ -87,7 +87,7 @@ describe('what is worth talking about', () => {
       layCards(run, ...FAN);
       letPoint(run, ['eyes', 3]);
       run.round = run.rounds - 1;
-      run.table.words = 0;
+      run.tonight = ['earsShut'];
       return takeCard(run, 'blackout');
     };
     expect(weightOf('stillSober', lastRound(['warm']))).toBe('always');

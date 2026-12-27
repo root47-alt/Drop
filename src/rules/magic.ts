@@ -2,7 +2,7 @@
 import { pointAtCard, speakingParts } from './claims.ts';
 import { fire } from './flares.ts';
 import type { Choice, Part, Run, Session } from './model.ts';
-import { sayWord, shownClaims, shuffleAndPoint } from './round.ts';
+import { pointAtWordsAgain, sayWord, shownClaims, shuffleAndPoint } from './round.ts';
 import { drawsALie } from './slips.ts';
 import { isLit } from './sockets.ts';
 import type { TrickId } from './tricks.ts';
@@ -11,7 +11,7 @@ const CARDS_WITH_SUGAR = 3;
 
 type TrickChoice = Extract<Choice, { do: 'trick' }>;
 
-/** You unscrew the lamp she has kissed and give it to her, for good. She is so happy that for this card everything she shows is true. */
+/** You unscrew the lamp she has kissed and give it to her, for good. She is so happy that she cannot lie until your next card. */
 export function giveLamp(session: Session, socket: number): void {
   const { run, tell } = session;
   const round = run.table;
@@ -20,9 +20,12 @@ export function giveLamp(session: Session, socket: number): void {
   run.stats.givenLamps++;
   round.kissed = round.kissed.filter((kissed) => kissed !== socket);
   round.magic.honest = true;
-  const speakers = round.claims.length
-    ? round.claims.map(({ part }) => part)
-    : speakingParts(run).slice(0, 2);
+  const claims = run.phase === 'word' ? round.wordClaims : round.claims;
+  const speakers = claims.length ? claims.map(({ part }) => part) : speakingParts(run).slice(0, 2);
+  if (run.phase === 'word') {
+    pointAtWordsAgain(session, speakers);
+    return;
+  }
   round.claims = speakers.map((part) => pointAtCard(run, part, false));
   tellClaims(session);
 }

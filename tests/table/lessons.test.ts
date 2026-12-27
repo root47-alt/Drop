@@ -7,9 +7,9 @@ import type { Run } from '../../src/rules/model.ts';
 import { FIRST_PLAN, newProfile, rangeOf } from '../../src/rules/profile.ts';
 import { newRun, play } from '../../src/rules/run.ts';
 import { canWait, nextLesson, temptation } from '../../src/table/lessons/plan.ts';
-import { tableWith } from '../rules/table.ts';
+import { setSlips, tableWith } from '../rules/table.ts';
 
-const firstRun = (): Run => newRun(FIRST_RUN_SEED, { ...FIRST_PLAN, ...rangeOf(newProfile()) });
+const firstRun = (): Run => newRun(FIRST_RUN_SEED, { ...FIRST_PLAN, ...rangeOf(newProfile()), gentle: true });
 const cardOfMouth = ({ table }: Run): number => table.claims.find(({ part }) => part === 'mouth')!.card;
 
 /** The next paper for somebody who has read these. */
@@ -49,7 +49,6 @@ describe('one paper after the other', () => {
   it('explains the words when you hold the Blackout, and nothing else then', () => {
     const run = firstRun();
     run.phase = 'word';
-    run.table.words = 1;
     expect(lesson(run, [])).toBe('word');
     expect(lesson(run, ['word'])).toBeNull();
   });
@@ -59,6 +58,7 @@ describe('one paper after the other', () => {
     run.table.free = false;
     run.table.pairs = 0;
     const basics = (Object.keys(LESSONS) as LessonId[]).filter((id) => !canWait(id));
+    setSlips(run, { mouth: { lies: 2, truths: 0 } });
     expect(lesson(run, basics, true)).toBeNull();
     expect(lesson(run, basics)).toBe('notebook');
   });
@@ -66,6 +66,7 @@ describe('one paper after the other', () => {
   it('talks about the pink row of the notebook only while there is one', () => {
     const run = tableWith(['rose'], 5);
     const others = (Object.keys(LESSONS) as LessonId[]).filter((id) => id !== 'notebook');
+    setSlips(run, { mouth: { lies: 2, truths: 0 } });
     expect(lesson(run, others)).toBe('notebook');
     for (const slips of Object.values(run.table.slips)) slips.truths = 1;
     expect(lesson(run, others)).toBeNull();

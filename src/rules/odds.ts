@@ -1,7 +1,7 @@
 /** What somebody knows who counts the slips and does the sums. The game never says the risks aloud; robots and tests ask here. */
 import { blackoutsIn } from './claims.ts';
-import type { Part, Round, Run } from './model.ts';
-import { dustOfAFlop, OVERLOAD_STEPS } from './night.ts';
+import type { Event, Part, Round, Run } from './model.ts';
+import { dustOfAFlop, OVERLOAD_STEPS, sentencesFor } from './night.ts';
 import { canFlipSwitch, flipSwitch } from './round.ts';
 
 /** How likely this part is honest right now. */
@@ -57,29 +57,40 @@ function possibleBlackouts({ fan, magic }: Round, count: number): number[][] {
 
 /** What you get if you flip the switch now. The tube over her head and the paper at the switch show it. */
 export interface Prospect {
-  /** Watts in her head, after the last word of every lamp. */
+  /** Watts the lamps would send, after the last word of every lamp. One sees them grow even while the switch is locked. */
+  watts: number;
+  /** Watts in her head if you flip it now. */
   head: number;
   /** Dust that falls off her wings: 0 as long as she does not flop. */
   dust: number;
-  /** The next goal: so many times over what she can take, and the dust you would get for that. */
-  next: { times: number; dust: number } | null;
+  /** So many things she would say in her sleep. */
+  sentences: number;
+  /** The next goal: so many times over what she can take, and what you would get for that. */
+  next: { times: number; dust: number; sentences: number } | null;
 }
 
 export function afterSwitch(run: Run): Prospect {
-  const prospect: Prospect = { head: run.head, dust: 0, next: null };
-  if (!canFlipSwitch(run)) return prospect;
+  const nothing: Prospect = { watts: 0, head: run.head, dust: 0, sentences: 0, next: null };
+  if (run.phase !== 'card') return nothing;
   const future = structuredClone(run);
-  flipSwitch({
-    run: future,
-    tell: (event) => {
-      if (event.type === 'to her head') prospect.head = event.after;
-      if (event.type === 'she flops') prospect.dust = event.dust;
-    },
-  });
-  const times = OVERLOAD_STEPS.find((step) => prospect.head < step * run.limit);
-  if (prospect.dust && times) prospect.next = { times, dust: dustOfAFlop(future, times) };
-  return prospect;
+  const events: Event[] = [];
+  flipSwitch({ run: future, tell: (event) => void events.push(event) });
+
+  const charge = firstOf(events, 'to her head');
+  const flop = firstOf(events, 'she flops');
+  const { watts, after: head } = charge ?? { watts: 0, after: run.head };
+  if (!canFlipSwitch(run)) return { ...nothing, watts };
+  if (!flop) return { ...nothing, watts, head };
+  const times = OVERLOAD_STEPS.find((step) => head < step * run.limit);
+  const next = times ? { times, dust: dustOfAFlop(future, times), sentences: sentencesFor(times) } : null;
+  return { watts, head, dust: flop.dust, sentences: flop.sentences, next };
 }
+
+const firstOf = <Type extends Event['type']>(
+  events: readonly Event[],
+  type: Type,
+): Extract<Event, { type: Type }> | undefined =>
+  events.find((event): event is Extract<Event, { type: Type }> => event.type === type);
 
 /** How likely "mine!" is the right word. A truth points at the wrong word, a lie at the right one. */
 export function chanceOfMine(run: Run): number {

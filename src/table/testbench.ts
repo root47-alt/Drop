@@ -13,6 +13,7 @@
  */
 import { newRobot, think, type Robot } from '../../tools/run/robots.ts';
 import type { Game } from '../game.ts';
+import { canTalk } from '../rules/claims.ts';
 import type { EndingId } from '../rules/endings.ts';
 import type { HouseRuleId } from '../rules/houserules.ts';
 import type { LampId } from '../rules/lamps.ts';
@@ -29,7 +30,7 @@ const READS: Record<string, Robot['reads']> = { reader: 'well', glance: 'glance'
 
 /** Moments that are worth looking at. */
 const MOMENTS: Record<string, (run: Run) => boolean> = {
-  word: (run) => run.phase === 'word' && run.table.words > 0,
+  word: (run) => run.phase === 'word' && canTalk(run),
   shop: (run) => run.phase === 'shop',
   sticker: (run) => run.phase === 'shop' && !!run.shop?.sticker,
   rule: (run) => run.phase === 'card' && run.tonight.length > 0,

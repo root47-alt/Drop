@@ -5,7 +5,7 @@ import { FIRST_RUN_SEED } from '../content/lessons.ts';
 import { afterRun, beginRun, closeBooks, keepBooks, newRunning } from '../rules/books.ts';
 import { dailyOf } from '../rules/daily.ts';
 import type { Run } from '../rules/model.ts';
-import { FIRST_PLAN, rangeOf, type Plan, type Profile } from '../rules/profile.ts';
+import { FIRST_PLAN, isNewcomer, rangeOf, type Plan, type Profile } from '../rules/profile.ts';
 import type { RunOptions } from '../rules/run.ts';
 import type { StringId } from '../rules/strings.ts';
 import { lift } from '../scenes/play.ts';
@@ -35,7 +35,8 @@ export function startPlan(plan: Plan, seed?: number): Scene {
     goDark(g);
     throwAwayRun(g);
     g.data.profile = beginRun(g.data.profile, plan);
-    const { run, steps } = startInSteps(seed ?? seedFor(g, plan), { ...plan, ...rangeFor(g, plan) });
+    const gentle = isTeachingRun(g, plan);
+    const { run, steps } = startInSteps(seed ?? seedFor(g, plan), { ...plan, ...rangeFor(g, plan), gentle });
     const isPrepared = !!(await testbench())?.prepare(run, g.q);
     const table = await openTable(g, run);
     if (isPrepared) table.restore();
@@ -45,10 +46,13 @@ export function startPlan(plan: Plan, seed?: number): Scene {
   };
 }
 
-/** The cards of a day are the same for everybody, and those of your very first run teach the game. */
-function seedFor({ data }: Game, plan: Plan): number {
+/** Your very first run teaches the game. */
+const isTeachingRun = ({ data }: Game, plan: Plan): boolean => !plan.day && isNewcomer(data.profile);
+
+/** The cards of a day are the same for everybody, and those of a first run were chosen to teach. */
+function seedFor(g: Game, plan: Plan): number {
   if (plan.day) return dailyOf(plan.day).seed;
-  return data.profile.runs === 0 ? FIRST_RUN_SEED : Date.now() % 2 ** 31;
+  return isTeachingRun(g, plan) ? FIRST_RUN_SEED : Date.now() % 2 ** 31;
 }
 
 /** Goes on with the run that was saved. */

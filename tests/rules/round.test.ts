@@ -4,7 +4,7 @@ import type { Choice, Event, Part, Run } from '../../src/rules/model.ts';
 import { startNight } from '../../src/rules/night.ts';
 import { afterSwitch, chanceOfMine, risks } from '../../src/rules/odds.ts';
 import { randomFrom, rollBelow, type RandomState } from '../../src/rules/random.ts';
-import { dealRound } from '../../src/rules/round.ts';
+import { canFlipSwitch, dealRound } from '../../src/rules/round.ts';
 import { choices, newRun, play } from '../../src/rules/run.ts';
 import {
   flip,
@@ -14,6 +14,7 @@ import {
   listen,
   loseRound,
   putSticker,
+  say,
   setSlips,
   tableWith,
   take,
@@ -26,7 +27,7 @@ function playWildly(seed: number, watch: (run: Run, choice: Choice) => void, mov
   const run = newRun(seed);
   const dice: RandomState = randomFrom(seed + 1000);
   for (let move = 0; move < moves; move++) {
-    const possible = choices(run);
+    const possible = choices(run).filter((choice) => choice.do !== 'call it a night');
     if (!possible.length || run.phase === 'won') break;
     const choice = possible[rollBelow(dice, possible.length)];
     watch(run, choice);
@@ -54,10 +55,11 @@ describe('what she shows', () => {
     }
   });
 
-  it('on the first card of a run her mouth points, and it lies', () => {
+  it('on the first card of a run her mouth points, and in the very first run it lies', () => {
     for (let seed = 1; seed <= 100; seed++) {
-      const { claims } = newRun(seed).table;
-      expect(claims.find(({ part }) => part === 'mouth')?.lie).toBe(true);
+      const mouthOf = (run: Run) => run.table.claims.find(({ part }) => part === 'mouth');
+      expect(mouthOf(newRun(seed))).toBeDefined();
+      expect(mouthOf(newRun(seed, { gentle: true }))?.lie).toBe(true);
     }
   });
 
@@ -157,9 +159,23 @@ describe('a round', () => {
     take(run, 'cat', 'mouth');
     take(run, 'cake');
     // 18 watts, three rounds left: 4 dust for the night and 3 for the rounds.
-    expect(afterSwitch(run)).toEqual({ head: 18, dust: 7, next: { times: 2, dust: 9 } });
+    expect(afterSwitch(run)).toEqual({
+      watts: 18,
+      head: 18,
+      dust: 7,
+      sentences: 1,
+      next: { times: 2, dust: 9, sentences: 1 },
+    });
     run.limit = 1000;
-    expect(afterSwitch(run)).toEqual({ head: 18, dust: 0, next: null });
+    expect(afterSwitch(run)).toEqual({ watts: 18, head: 18, dust: 0, sentences: 0, next: null });
+  });
+
+  it('one sees what the lamps would send even while the switch is still locked', () => {
+    const run = tableWith(['candle', 'taped']);
+    layCards(run, 'cat', 'cake', 'spool', 'blackout');
+    take(run, 'cat', 'mouth');
+    expect(canFlipSwitch(run)).toBe(false);
+    expect(afterSwitch(run)).toMatchObject({ watts: 5 * 2 * 3 * 2, head: 0, next: null });
   });
 
   it('she never kisses the same lamp twice in a row', () => {
@@ -197,12 +213,63 @@ describe('a round', () => {
     take(run, 'cat');
     take(run, 'blackout');
     expect(run.phase).toBe('word');
-    play(run, { do: 'say', word: run.table.rightWord });
+    say(run, 'right');
     expect(run.phase).toBe('card');
     expect(run.table.meter.volts).toBe(5);
-    take(run, 'blackout'); // a second one, and nothing left to say
-    expect(run.head).toBe(0);
-    expect(run.round).toBe(1);
+  });
+
+  it('she asks every time, but two parts give themselves away, then one, then nobody', () => {
+    const run = tableWith([]);
+    layCards(run, 'cat', 'spool', 'blackout');
+    for (const pointing of [2, 1, 0, 0]) {
+      const events = take(run, 'blackout');
+      expect(events.at(-1)).toMatchObject({ type: 'words', nth: run.table.talks + 1 });
+      expect(run.table.wordClaims).toHaveLength(pointing);
+      say(run, 'right');
+    }
+    expect(run.phase).toBe('card');
+    dealRound({ run, tell: () => {} });
+    expect(run.table.talks).toBe(0);
+  });
+
+  it('for some dust one more part points at a word, but only if it has said nothing yet', () => {
+    const run = tableWith([]);
+    layCards(run, 'cat', 'spool', 'blackout');
+    run.dust = 5;
+    take(run, 'blackout');
+    const bribes = () => choices(run).filter((choice) => choice.do === 'bribe');
+    expect(bribes()).toHaveLength(2);
+    const [silent] = bribes();
+    const events = listen((tell) => play(run, silent, tell));
+    expect(events).toEqual([
+      { type: 'bribe', claim: expect.objectContaining({ part: silent.part }), dust: 2 },
+    ]);
+    expect(run.table.wordClaims).toHaveLength(3);
+    expect(run.dust).toBe(3);
+    play(run, bribes()[0]);
+    expect(bribes()).toEqual([]);
+    for (const { lie, word } of run.table.wordClaims) expect(word === run.table.rightWord).toBe(lie);
+  });
+
+  it('a lamp as a present while you hold the Blackout: she tells the truth until your next card', () => {
+    for (let seed = 1; seed <= 30; seed++) {
+      const run = tableWith(['moon'], seed);
+      layCards(run, 'cat', 'spool', 'cake', 'blackout');
+      run.table.kissed = [0];
+      run.table.talks = seed % 4;
+      take(run, 'blackout');
+      const { rightWord } = run.table;
+      play(run, { do: 'give', socket: 0 });
+      expect(run.table.rightWord).toBe(rightWord);
+      expect(run.table.wordClaims.length).toBeGreaterThan(0);
+      for (const { word } of run.table.wordClaims) expect(word).not.toBe(rightWord);
+      const { slips } = structuredClone(run.table);
+      say(run, 'right');
+      expect(run.table.slips).toEqual(slips);
+      for (const { card } of run.table.claims) expect(run.table.fan[card].picture).toBeNull();
+      take(run, 'cat');
+      expect(run.table.magic.honest).toBe(false);
+    }
   });
 
   it('a wrong word costs the charge, and the kissed lamp goes out', () => {

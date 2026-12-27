@@ -108,7 +108,7 @@ describe('the books of a run', () => {
   it('remember whose lies ended in a Blackout', () => {
     const run = tableWith([]);
     layCards(run, 'key', 'bell', 'blackout');
-    run.table.words = 0;
+    run.tonight = ['earsShut'];
     const events: Event[] = [
       { type: 'reveal', card: 2, blackouts: [2], claims: [claim('eyes', 0, true), claim('wings', 2, false)] },
       { type: 'reveal', card: 0, blackouts: [2], claims: [claim('mouth', 0, true)] },
@@ -274,7 +274,7 @@ describe('the nearest deed', () => {
   it('hears of a Blackout that really was taken', () => {
     const run = tableWith([]);
     layCards(run, 'key', 'blackout');
-    run.table.words = 0;
+    run.tonight = ['earsShut'];
     const events = take(run, 'blackout', 'eyes');
     expect(keepBooks(newProfile(), run, events).running!.fooled.eyes).toBe(0);
   });

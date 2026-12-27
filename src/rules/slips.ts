@@ -15,9 +15,12 @@ const liesFromLamps = (run: Run, part: Part): number =>
   run.sockets.filter((lamp) => lamp && !lamp.dark && PARTS_OF_COLOUR[LAMPS[lamp.id].colour].includes(part))
     .length;
 
-/** What a part of her starts a round with. On the first night her mouth only lies, and the rest of her knows no lies but those of the lamps. */
+/**
+ * What a part of her starts a round with. On the first night of a player's first run her mouth only lies,
+ * and the rest of her knows no lies but those of the lamps.
+ */
 export function freshSlips(run: Run, part: Part): Slips {
-  const firstNight = run.night === 0;
+  const firstNight = !!run.gentle && run.night === 0;
   const isMouth = part === 'mouth';
   return {
     lies: (firstNight && !isMouth ? 0 : LIES_OF_HER_OWN[part]) + liesFromLamps(run, part),
@@ -35,7 +38,7 @@ export const allFreshSlips = (run: Run): Record<Part, Slips> => ({
 /** Draws one of the slips a part has left, without showing it. */
 export function drawsALie(run: Run, part: Part): boolean {
   const { slips, magic } = run.table;
-  if (magic.sweet === part) return false;
+  if (magic.honest || magic.sweet === part) return false;
   const { lies, truths } = slips[part];
   return rollBelow(run.random, lies + truths) < lies;
 }

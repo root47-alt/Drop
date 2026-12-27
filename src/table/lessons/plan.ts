@@ -1,5 +1,6 @@
 /** Which lesson comes when. Only the rules are asked here, so that it can be tested without a table. */
 import type { LessonId } from '../../content/lessons.ts';
+import { canTalk } from '../../rules/claims.ts';
 import { lampKind } from '../../rules/lamps.ts';
 import { PARTS_OF_COLOUR, type Part, type Run } from '../../rules/model.ts';
 import { afterSwitch } from '../../rules/odds.ts';
@@ -43,7 +44,7 @@ const LATER: readonly Lesson[] = [
 ];
 
 /** You hold the Blackout, and there is one word that you can say. */
-const WORDS: readonly Lesson[] = [{ id: 'word', isDue: ({ run }) => run.table.words > 0 }];
+const WORDS: readonly Lesson[] = [{ id: 'word', isDue: ({ run }) => canTalk(run) }];
 
 /**
  * The lesson for this moment, if there is one.
