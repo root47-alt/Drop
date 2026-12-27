@@ -40,7 +40,7 @@ export class Nav {
   el: HTMLElement | null = null;
   /** Switched off while lines or choices of the normal interface are on screen. */
   on = true;
-  private offs: (() => void)[] = []; /** The column that up and down try to keep. */ private x = 0; private bumped = 0;
+  private offs: (() => void)[] = []; /** The column that up and down try to keep. It moves along when the way leads through something that hangs elsewhere. */ private x = 0; private bumped = 0;
   constructor(readonly g: Game, readonly root: HTMLElement, readonly o: NavOpt = {}) {
     const all = !!o.modal; // Only a mouse that really moves chooses something, not one that lies still while a new screen comes up below it. (After the listener of input.ts, which has decided by now whether it does.)
     const over = (e: PointerEvent): void => { const at = e.target as HTMLElement; if (e.pointerType !== 'mouse' || !this.on || g.input.mode !== 'mouse') return; const t = at.closest?.<HTMLElement>('button, .hit'); if (t && root.contains(t) && this.open(t)) this.focus(t, true); else if (!e.buttons) this.focus(null); };
@@ -52,7 +52,7 @@ export class Nav {
   open(e: HTMLElement): boolean { return !(e as HTMLButtonElement).disabled && e.isConnected && !e.closest('.off, [inert]') && e.getClientRects().length > 0; }
   list(): HTMLElement[] { return [...this.root.querySelectorAll<HTMLElement>('button, .hit')].filter((e) => this.open(e)); }
   private start(): HTMLElement | null { const f = this.o.first?.(); return f && this.open(f) ? f : this.rows()?.[0]?.[0] ?? this.list()[0] ?? null; }
-  focus(e: HTMLElement | null | undefined, quiet = false, /** Came from above or below: the column stays the same. */ keep = false): void { if (e === this.el || (!e && !this.el)) return; this.el?.classList.remove('sel'); this.el = e ?? null; if (!e) return; e.classList.add('sel'); this.reveal(e); if (!keep) { const b = this.box(e); this.x = (b.x0 + b.x1) / 2; } if (!quiet) this.g.snd.sfx('ui_move', { vol: 0.5 }); e.dispatchEvent(new CustomEvent('pick')); }
+  focus(e: HTMLElement | null | undefined, quiet = false, /** Came from above or below: the column stays the same. */ keep = false): void { if (e === this.el || (!e && !this.el)) return; this.el?.classList.remove('sel'); this.el = e ?? null; if (!e) return; e.classList.add('sel'); this.reveal(e); const b = this.box(e); this.x = keep ? Math.max(b.x0, Math.min(b.x1, this.x)) : (b.x0 + b.x1) / 2; if (!quiet) this.g.snd.sfx('ui_move', { vol: 0.5 }); e.dispatchEvent(new CustomEvent('pick')); }
 
   /** Rectangle in stage units, also on a phone that is held upright (the stage is turned there). */
   box(e: HTMLElement): Box { const r = e.getBoundingClientRect(), s = this.g.stage, a = s.map(r.left, r.top), b = s.map(r.right, r.bottom); return { x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), y0: Math.min(a.y, b.y), y1: Math.max(a.y, b.y) }; }

@@ -12,7 +12,7 @@ export function sit(g: Game): void {
   const step = (now: number): void => {
     if (!g.navs.length) { run = false; moth.remove(); return; } requestAnimationFrame(step); const dt = Math.min(0.1, (now - was) / 1000); was = now;
     const nav = g.navs.findLast((n) => n.on), e = g.input.mode === 'keys' && nav && !nav.o.bare ? nav.el : null; if (!e || !nav!.open(e)) { if (here) moth.classList.remove('on'); here = false; return; }
-    if (moth.parentNode !== g.ui.root) g.ui.root.append(moth); const b = nav!.box(e), side = e.matches('.turn:not(.left)') /* on the edge of the page, not on the words beside the corner */, tx = side ? b.x1 - 62 : Math.max(4, b.x0 - 62), ty = Math.max(4, b.y0 - (side ? 62 : 40)); if (!here) { x = tx - 60; y = ty - 90; here = true; moth.classList.add('on'); }
+    if (moth.parentNode !== g.ui.root) g.ui.root.append(moth); const line = e.matches('[data-lr]') ? e.querySelector<HTMLElement>('.lb') : null /* beside a line of the options, not on the line above */, b = nav!.box(line ?? e), side = e.matches('.turn:not(.left)') /* on the edge of the page, not on the words beside the corner */, tx = side ? b.x1 - 62 : Math.max(4, b.x0 - (line ? 82 : 62)), ty = line ? (b.y0 + b.y1) / 2 - 50 : Math.max(4, b.y0 - (side ? 62 : 40)); if (!here) { x = tx - 60; y = ty - 90; here = true; moth.classList.add('on'); }
     const k = 1 - Math.exp(-dt * 15); x += (tx - x) * k; y += (ty - y) * k; const far = Math.hypot(tx - x, ty - y); moth.classList.toggle('fly', far > 5); moth.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(-16 + Math.max(-24, Math.min(24, (tx - x) * 0.16))).toFixed(1)}deg)`;
   }; requestAnimationFrame(step);
 }

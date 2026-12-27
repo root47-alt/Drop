@@ -36,13 +36,13 @@ ONE_LIGHT,description,Win a hand with one light left.,Gana una mano con una sola
 WATTS,name,HOW MANY WATTS,¿DE CUÁNTOS WATTS?,¿DE CUÁNTOS WATTS?
 WATTS,description,Have eight lights lit at once.,Ten ocho luces prendidas a la vez.,Ten ocho luces prendidas a la vez.
 DARK,name,Power Saving,Ahorro de energía,Ahorro de energía
-DARK,description,Run out of lights.,Quédate sin luces.,Quédate sin luces.
+DARK,description,Have no light left.,Quédate sin una sola luz.,Quédate sin una sola luz.
 TRUTHS,name,Under Oath,Bajo juramento,Bajo juramento
 TRUTHS,description,Hear every Truth.,Escucha todas las Verdades.,Escucha todas las Verdades.
 DARES,name,Peer Pressure,Presión social,Presión social
 DARES,description,See every Dare.,Mira todos los Retos.,Mira todos los Retos.
 ARTIST,name,A REAL Artist,Mano de ARTISTA,Mano de ARTISTA
-ARTIST,description,Draw her mouth for her.,Dibújale la boca.,Dibújale la boca.
+ARTIST,description,Draw her mouth yourself.,Dibújale la boca con tu propia mano.,Dibújale la boca con tu propia mano.
 NOES,name,"Nicely, Though",De buena manera,De buena manera
 NOES,description,Tell her an honest no three times.,Dile tres veces un no honesto.,Dile tres veces un no honesto.
 NOTICED,name,My Hand Slipped,Se me fue la mano,Se me fue la mano

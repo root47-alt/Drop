@@ -4,12 +4,14 @@ import { t } from '../content/t.ts';
 export const M = {
   // ---- the keys, where they have a name
   keyOk: t('Enter', 'Enter'), keyBack: t('Backspace', 'Retroceso'), skip: t('Skip', 'Saltar'), really: t('Really? Once more', '¿De verdad? Otra vez'), toAlbum: t('Back to the album', 'Volver al álbum'),
+  // ---- the lipstick in your hand
+  mouthHere: t('Draw her mouth. Or take one with the arrows.', 'Dibújale la boca. O elige una con las flechas.'), mouthKeys: t('Choose a mouth. With a mouse you can draw your own.', 'Elige una boca. Con el mouse puedes dibujar la tuya.'), inAlbum: t('In the album', 'En el álbum'),
   // ---- a picture to keep: the same words under every picture
   save: t('Save picture', 'Guardar imagen'), saving: t('One moment', 'Un momento'), saved1: t('Saved', 'Guardada'), inDown: t('In your downloads', 'En tus descargas'), inPics: t('Pictures, Moth Girl Blackout', 'Imágenes, Moth Girl Blackout'), openPics: t('Open the folder', 'Abrir la carpeta'), failed: t('That did not work', 'No se pudo'),
   // ---- title
   cont: t('Continue', 'Continuar'), contSub: t('Night {n}, {k} lights', 'Noche {n}, {k} luces'), contSub1: t('Night {n}, 1 light', 'Noche {n}, 1 luz'), contFirst: t('The first visit', 'La primera visita'), contEndless: t('Insomnia, night {n}, {k} lights', 'Insomnio, noche {n}, {k} luces'), contEndless1: t('Insomnia, night {n}, 1 light', 'Insomnio, noche {n}, 1 luz'),
   first: t('Play', 'Jugar'), newWeek: t('New week', 'Semana nueva'), again: t('Again, but she remembers', 'Otra vez, pero se acuerda'), insomnia: t('Insomnia', 'Insomnio'), insomniaBest: t('Best: night {n}', 'Récord: noche {n}'), insomniaNew: t('Nights without an end', 'Noches sin final'),
-  album: t('Album', 'Álbum'), options: t('Options', 'Opciones'), quit: t('Quit', 'Salir'), quitNow: t('Quit anyway', 'Salir igual'),
+  album: t('Album', 'Álbum'), options: t('Options', 'Opciones'), credits: t('Credits', 'Créditos'), quit: t('Quit', 'Salir'), quitNow: t('Quit anyway', 'Salir igual'),
   tag: t('do not pull', 'no jalar'), me: t('me', 'yo'),
   over: t('Night {n} is still on the table.', 'La noche {n} sigue sobre la mesa.'), overSub: t('If you start now, it is gone.', 'Si empiezas ahora, se pierde.'), overYes: t('Start over', 'Empezar'), overNo: t('Keep it', 'Dejarla'),
   // ---- before the very first evening
@@ -18,7 +20,7 @@ export const M = {
   // ---- pause
   pause: t('Pause', 'Pausa'), pauseSub: t('She is holding her breath.', 'Ella aguanta la respiración.'), where: t('Night {n}, hand {k}', 'Noche {n}, mano {k}'), whereEve: t('The evening after night {n}', 'La tarde después de la noche {n}'), whereEndless: t('Insomnia. Night {n}, hand {k}', 'Insomnio. Noche {n}, mano {k}'), resume: t('Continue', 'Continuar'), rules: t('Rules', 'Reglas'), toTitle: t('Back to title', 'Volver al inicio'), saved: t('Saved after every hand. The hand you are in starts over.', 'Se guarda después de cada mano. La mano que estás jugando vuelve a empezar.'), leave: t('Leave the table?', '¿Dejar la mesa?'), leaveYes: t('Leave', 'Dejarla'), leaveNo: t('Stay', 'Quedarme'),
   // ---- options
-  noteVoice: t('please leave my voice on', 'no me bajes la voz'),
+  noteVoice: t('please leave my voice on', 'no me bajes la voz'), /** Her voice is at zero. */ noteMute: t('i heard that', 'eso lo oí'), /** Next to the key that hurries everything along while it is held. */ rush: t('Hold it down and she hurries.', 'Sin soltar, ella se apura.'),
   language: t('Language', 'Idioma'), master: t('Everything', 'Todo'), music: t('Music', 'Música'), sfx: t('Sounds', 'Sonidos'), voice: t('Her voice', 'Su voz'), amb: t('The room', 'El cuarto'),
   text: t('Text speed', 'Texto'), slow: t('slow', 'lento'), normal: t('normal', 'normal'), fast: t('fast', 'rápido'), once: t('at once', 'ya'), auto: t('Text goes on by itself', 'El texto avanza solo'), full: t('Full screen', 'Pantalla completa'),
   hold: t('Hold a bulb', 'Sostener un foco'), hold6: t('0.6 s', '0.6 s'), hold3: t('0.3 s', '0.3 s'), hold0: t('just a click', 'solo un clic'), sample: t('She reads at this speed.', 'Ella lee a esta velocidad.'),
@@ -67,5 +69,7 @@ export const NEW = [t("Can't sleep? LOVELY.~ Is that lamp TAKEN?", '¿No duermes
 export const HELLO = [t('Same table? SAME table.', '¿La misma mesa? La MISMA mesa.'), t('Mommy kept your chair warm.~ With her FEET.', 'Mami te guardó la silla.~ Con los PIES.'), t('You came BACK. I had a bet with the clock.', 'VOLVISTE. Hice una apuesta con el reloj.')];
 export const WAITING = [t('Mommy left your cards under a PLATE.', 'Mami te tapó las cartas con un PLATO.'), t('I did NOT look at your cards.', 'NO miré tus cartas.'), t('Where were we?~ Oh yes. Mommy was WINNING.', '¿En qué íbamos?~ Ah, sí. Mami iba GANANDO.')];
 export const THREE = t('Do you know what TIME it is? THREE!~ Sit down.', '¿Tú sabes qué HORA es? ¡Las TRES!~ Siéntate.');
+/** Somebody keeps clicking on her eye. */
+export const POKE = [t('OW. I use that one for WINKING.', 'AY. Con ese guiño a la GENTE.'), t('Poke the lamp in the eye. It LIKES that.', 'Pícale el ojo a la LÁMPARA. A ella le GUSTA.'), t('That is my GOOD eye. The other one is BETTER.', 'Ese es mi ojo BUENO. El otro es MEJOR.')];
 export const PLEA = [t('WAIT! Mommy will let you SHUFFLE!', '¡ESPERA! ¡Mami te deja BARAJAR!'), t('But I JUST got comfortable.', 'Pero si APENAS me acomodé.'), t('The door is STUCK. I checked. Play cards?', 'La puerta se TRABÓ. Ya revisé. ¿Cartas?'),
   t("Not until you've finished your CARDS.", 'No te levantas hasta terminarte las CARTAS.'), t('Fine, GO. The lamp stays with MOMMY.', 'Bueno, VETE. La lámpara se queda con MAMI.'), t("Take a JACKET!~ It's cold on the DESKTOP.", '¡El SUÉTER!~ En el ESCRITORIO hace frío.')];

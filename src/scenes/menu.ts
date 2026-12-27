@@ -5,6 +5,7 @@ import { breath } from '../ui/prop_art.ts';
 import { whole } from '../ui/loud.ts';
 import { INK, PINK, svg } from '../ui/scrawl.ts';
 import { ask, btn, lettering, print, round, win } from '../ui/parts.ts';
+import { pokes } from '../ui/poke.ts';
 import { M } from '../ui/strings_menu.ts';
 import { openOptions } from './options.ts';
 import { photo } from './photo.ts';
@@ -14,7 +15,7 @@ export { openOptions };
 
 /** The pause menu. `installMenu` is called once at the start: it hangs on `g.onMenu` (Esc, Start, the corner button). */
 export function installMenu(g: Game): void {
-  let open = false; const go = async (): Promise<void> => { document.querySelector<HTMLElement>('.tm-leave')?.click(); if (open || !playing(g)) return; open = true; try { await pause(g); } finally { open = false; } }; g.onMenu = () => void go(); const b = g.ui.corner('menu', () => void go()); b.classList.add('off');
+  let open = false; const go = async (): Promise<void> => { document.querySelector<HTMLElement>('.tm-leave')?.click(); if (open || !playing(g)) return; open = true; try { await pause(g); } finally { open = false; } }; g.onMenu = () => void go(); const b = g.ui.corner('menu', () => void go()); b.classList.add('off'); pokes(g);
   // The button hangs outside the layers that a new flow clears. It belongs to a running week and to nothing else.
   setInterval(() => show(b, playing(g) && !open), 120);
 }

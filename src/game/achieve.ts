@@ -16,7 +16,7 @@ const all = (have: readonly string[], list: readonly { id: string }[]): boolean 
 export function earned(d: Pick<SaveData, 'n' | 'truths' | 'dares' | 'mouths'>, r: Run | null): string[] {
   const n = (k: string): number => d.n[k] ?? 0, is: [string, boolean][] = [
     ['first-win', n('won') > 0], ['called', n('called') > 0], ['watts', !!r && r.bulbs.filter((b) => b.on).length >= SOCKETS],
-    ['truths', all(d.truths, truths)], ['dares', all(d.dares, dares)], ['artist', d.mouths.length > 0], ['noes', n('noes') >= 3], ['noticed', !!r?.flags.noticed],
+    ['truths', all(d.truths, truths)], ['dares', all(d.dares, dares)], ['artist', n('drew') > 0], ['dark', !!r && r.night > 0 && r.bulbs.length > 0 && r.bulbs.every((b) => !b.on)], ['noes', n('noes') >= 3], ['noticed', !!r?.flags.noticed],
     ['insomnia-5', !!r?.endless && r.night >= 5], ['insomnia-12', !!r?.endless && r.night >= 12],
   ]; return is.filter((x) => x[1]).map((x) => x[0]);
 }

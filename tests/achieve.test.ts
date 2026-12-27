@@ -23,7 +23,7 @@ describe('achievements', () => {
   });
   it('gives nothing to somebody who has only just begun', () => { expect(earned(data() as never, newRun(3))).toEqual([]); });
   it('counts won hands, called parts and drawn mouths', () => {
-    const { g, shown } = fake(); g.run = newRun(3); g.tally('lost'); expect(shown).toEqual([]); g.tally('won'); g.tally('won'); g.tally('called'); expect(shown).toEqual(['first-win', 'called']); g.data.mouths.push([[[0, 0, 1]]]); g.store(); expect(shown.at(-1)).toBe('artist');
+    const { g, shown } = fake(); g.run = newRun(3); g.tally('lost'); expect(shown).toEqual([]); g.tally('won'); g.tally('won'); g.tally('called'); expect(shown).toEqual(['first-win', 'called']); g.data.mouths.push([[[0, 0, 1]]]); g.store(); /* a ready-made one is no work of art */ expect(shown.at(-1)).toBe('called'); g.tally('drew'); expect(shown.at(-1)).toBe('artist');
   });
   it('wants eight lights that burn at the same time', () => {
     const { g, shown } = fake(); g.run = newRun(3); g.run.bulbs = Array.from({ length: 8 }, (_, i) => ({ kind: i ? 'warm' : 'moon', on: i !== 4 })); g.world.setBulbs(); expect(shown).toEqual([]); g.run.bulbs[4].on = true; g.world.setBulbs(); expect(shown).toEqual(['watts']);
