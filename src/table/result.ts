@@ -9,8 +9,8 @@ import type { CardTable } from './cardtable.ts';
 import { Bill, type BillFacts } from './frame/bill.ts';
 import { Dimmer } from './frame/dimmer.ts';
 import { loadLampMeasures } from './frame/hanglamp.ts';
-import { lightsOut, sheSitsUp, sheSleeps, sheStirs, sitStraight } from './frame/herpart.ts';
-import { firstsNote, nearlyNote } from './frame/smallnotes.ts';
+import { lightsOut, sheSitsUp, sheSleeps, sheStirs } from './frame/herpart.ts';
+import { firstsNote, nearlyNote, waitingNote } from './frame/smallnotes.ts';
 import { NewsWall } from './frame/news.ts';
 import { OwnString } from './frame/ownstring.ts';
 import { FrameSounds } from './frame/sounds.ts';
@@ -35,6 +35,8 @@ export async function showResult(table: CardTable, facts: BillFacts): Promise<Af
 }
 
 const LIGHT_OF_A_NEW_LAMP = 0.035;
+/** Down to here may the papers on the right side reach. After a won run there is one button more, and it stands below them. */
+const LOWEST_PAPER = { won: 934, lost: 1062 };
 
 class ResultPage {
   readonly answer: Promise<AfterRun>;
@@ -48,7 +50,8 @@ class ResultPage {
   private readonly nav: Nav;
   private readonly before: Pick<Game['world'], 'strand' | 'backdrop'>;
   private readonly stopListening: () => void;
-  private isPrinted = false;
+  /** The bill is printed and everything new hangs on the wall. */
+  private isComplete = false;
   private choose!: (next: AfterRun) => void;
 
   constructor(
@@ -64,26 +67,28 @@ class ResultPage {
     this.room = new Dimmer(table.strand);
     this.sounds = new FrameSounds(g.snd);
     this.bill = new Bill(g, this.sounds, facts);
-    this.news = new NewsWall(g, this.sounds, facts.news, () => {
+    this.news = new NewsWall(g, this.sounds, facts.news, LOWEST_PAPER[this.isWon ? 'won' : 'lost'], () => {
       this.room.level += LIGHT_OF_A_NEW_LAMP;
     });
     this.lamps = new OwnString(table);
     this.clearTheTable();
     this.addButtons();
-    this.root.append(this.lamps.el, this.bill.el, this.news.el, this.buttons);
+    this.root.append(this.lamps.el, this.bill.el, this.buttons, this.news.el);
     g.ui.layer.append(this.root);
     this.nav = new Nav(g, this.root, {
       first: () => this.buttons.querySelector<HTMLElement>('.again'),
+      rows: () => this.rows(),
       back: () => this.choose('title'),
       key: (key) => key === 'ok' && this.hurry(),
       stay: true,
     });
     this.stopListening = g.listen({ down: () => void g.dir.rush() });
+    this.root.addEventListener('pick', () => this.lamps.forget(), { capture: true });
   }
 
-  /** Who still presses the key for the last card has not chosen anything here yet. */
+  /** As long as something is still coming, the key only hurries it: nobody misses what is new. */
   private hurry(): boolean {
-    if (this.isPrinted) return false;
+    if (this.isComplete) return false;
     void this.table.g.dir.rush();
     return true;
   }
@@ -100,16 +105,16 @@ class ResultPage {
     if (this.isWon) await sheSleeps(this);
     else await lightsOut(this);
     await bill.print();
-    this.isPrinted = true;
     dir.hold();
     await table.g.wait(500);
-    if (news.rows) {
+    if (!news.isEmpty) {
       if (!this.isWon) ui.hush();
       await news.reveal();
     }
     this.showWhatElse();
+    this.isComplete = true;
     dir.hold();
-    if (this.isWon) await sheStirs(this, this.facts.news.tariff !== null);
+    if (this.isWon) await sheStirs(this, this.facts.news.isFirstWin);
   }
 
   /** The papers leave, and she is awake again. */
@@ -119,8 +124,8 @@ class ResultPage {
   }
 
   close(): void {
-    const { g } = this.table;
-    sitStraight(g);
+    const { g, sleeper } = this.table;
+    sleeper.wakeUp();
     this.stopListening();
     this.nav.end();
     this.root.remove();
@@ -143,14 +148,15 @@ class ResultPage {
     g.world.backdrop = null;
   }
 
-  /** Whoever has just found a lot needs no other reason for the next run. */
+  /** A reason for the next run: what is waiting already, or what was nearly done. */
   private showWhatElse(): void {
     const { news, sounds } = this;
     const { g } = this.table;
-    const { firsts, nearly } = this.facts.news;
+    const { firsts, nearly, waiting } = this.facts.news;
     const scraps: HTMLElement[] = [];
-    if (!news.rows && firsts.length) scraps.push(firstsNote(g, firsts));
-    if (news.rows <= 1 && nearly) scraps.push(nearlyNote(g, nearly));
+    if (news.isEmpty && firsts.length) scraps.push(firstsNote(g, firsts));
+    if (waiting) scraps.push(waitingNote(g, waiting));
+    else if (nearly) scraps.push(nearlyNote(g, nearly));
     if (!scraps.length) return;
     if (scraps.length > 1 && !this.isWon) g.ui.hush();
     news.addBelow(...scraps);
@@ -159,10 +165,17 @@ class ResultPage {
 
   // ------------------------------------------------------------------ what you can do
 
+  /** The way of the arrows. A big button is as high as the two small ones together, so it stands in both rows. */
+  private rows(): HTMLElement[][] {
+    const big = [...this.buttons.querySelectorAll<HTMLElement>('.again, .stay')];
+    const small = [...this.buttons.querySelectorAll<HTMLElement>('.rs-others button')];
+    return [[...this.lamps.buttons, ...this.news.buttons], ...small.map((button) => [...big, button])];
+  }
+
   /** The next run is the biggest one. After a won run the night may go on. */
   private addButtons(): void {
     this.buttons.append(this.button('again', { seed: 4, fill: PINK, edge: INK, key: 'ok' }));
-    if (this.isWon) this.buttons.append(this.button('stay up', { seed: 9, icon: 'moon' }));
+    if (this.isWon) this.buttons.append(this.stayUpButton());
     const others = h(
       'div.rs-others',
       null,
@@ -170,6 +183,19 @@ class ResultPage {
       this.button('title', { seed: 8 }),
     );
     this.buttons.append(others);
+  }
+
+  /** As soon as you touch it, a paper says what it means. */
+  private stayUpButton(): HTMLElement {
+    const { g } = this.table;
+    const button = this.button('stay up', { seed: 9, icon: 'moon' });
+    const about = {
+      kind: g.tr(RESULT.notTired),
+      name: g.tr(RESULT.stayUp),
+      text: g.tr(RESULT.stayUpWhy),
+    };
+    button.addEventListener('pick', () => this.news.write(about));
+    return button;
   }
 
   private button(next: AfterRun, look: BtnOpt): HTMLElement {

@@ -7,7 +7,16 @@ import { doodlePic, note } from '../../ui/parts.ts';
 import { FrameSounds } from './sounds.ts';
 import './deednote.css';
 
-const SHOWN_FOR = 4200;
+const SHOWN_FOR = 3800;
+const AWAY = { transform: 'translateX(-110%) rotate(-8deg)' };
+const THERE = { transform: 'none' };
+/** It swings in, lies there, and is pulled out again. */
+const IN_AND_OUT: Keyframe[] = [
+  { ...AWAY, easing: 'cubic-bezier(.3,1.3,.5,1)' },
+  { ...THERE, offset: 0.09 },
+  { ...THERE, offset: 0.94, easing: 'ease-in' },
+  AWAY,
+];
 
 export function showDeedNote(g: Game, deed: DeedId): void {
   const paper = h(
@@ -17,24 +26,31 @@ export function showDeedNote(g: Game, deed: DeedId): void {
     h('p', null, g.tr(DEEDS[deed].text)),
     h('p.later', null, g.tr(NOTE.later)),
   );
-  pile(g).append(paper);
+  const place = placeFor(g);
+  const delay = untilItsTurn(place);
+  place.append(paper);
   note(paper, { seed: 17, drop: 9, line: 5 });
-  new FrameSounds(g.snd).deedDone();
-  const away = { transform: 'translateX(-110%) rotate(-8deg)' };
-  const there = { transform: 'none' };
+  setTimeout(() => paper.isConnected && new FrameSounds(g.snd).deedDone(), delay);
   paper
-    .animate([away, { ...there, offset: 0.07 }, { ...there, offset: 0.94 }, away], {
-      duration: SHOWN_FOR,
-      easing: 'cubic-bezier(.3,1.3,.5,1)',
-    })
+    .animate(IN_AND_OUT, { duration: SHOWN_FOR, delay, fill: 'backwards' })
     .finished.then(() => paper.remove());
 }
 
-/** Two deeds at once stand below each other. */
-function pile(g: Game): HTMLElement {
+/** The page of the result tells everything itself. */
+export const takeDeedNotesAway = (g: Game): void => g.ui.top.querySelector('.fr-deeds')?.remove();
+
+function placeFor(g: Game): HTMLElement {
   const there = g.ui.top.querySelector<HTMLElement>('.fr-deeds');
   if (there) return there;
-  const pile = h('div.fr-deeds');
-  g.ui.top.append(pile);
-  return pile;
+  const place = h('div.fr-deeds');
+  g.ui.top.append(place);
+  return place;
+}
+
+/** One paper after the other, because behind them lies what you need for playing. */
+function untilItsTurn({ dataset }: HTMLElement): number {
+  const now = performance.now();
+  const start = Math.max(now, Number(dataset.freeAt ?? 0));
+  dataset.freeAt = String(start + SHOWN_FOR);
+  return start - now;
 }
