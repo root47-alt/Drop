@@ -24,12 +24,13 @@ export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wing
 /**
  * What she can write on. Without it a line stands in the air: her inner voice.
  * table = with a finger in the dust, it stays there until somebody wipes it ({ fx: 'wipe' }). book = she signs in the notebook from your table. square = one square of toilet paper.
+ * bill = the back of your electricity bill, held up beside her: the rules of the house. It keeps every line of the night, a new one goes below the others. note = on the door of your fridge.
  * glass = dust on the outside of the window. fog = with a finger on the fogged window.
  */
-export type Spot = 'table' | 'book' | 'square' | 'glass' | 'fog';
+export type Spot = 'table' | 'book' | 'square' | 'bill' | 'note' | 'glass' | 'fog';
 
-/** What the story of a night puts down. `plate` = with toast on it. `toaster` = yours, with the lever down: it glows orange under her chin until { fx: 'toast' }. `curtain` is the neighbour's, around her shoulders; `book` and `square` are empty pages to write on; `stub` is last week's candle on the window sill; `moon` is as big as the window behind her, and sets with the dawn. */
-export type Prop = 'leaf' | 'leaf2' | 'tin' | 'plate' | 'crumbs' | 'toaster' | 'bike' | 'candle' | 'stub' | 'curtain' | 'book' | 'square' | 'moon';
+/** What the story of a night puts down. `plate` = with toast on it. `toaster` = yours, with the lever down: it glows orange under her chin until { fx: 'toast' }. `curtain` is the neighbour's, around her shoulders; `book`, `square`, `bill` and `note` are pages to write on; `stub` is last week's candle on the window sill; `moon` is as big as the window behind her, and sets with the dawn. */
+export type Prop = 'leaf' | 'leaf2' | 'tin' | 'plate' | 'crumbs' | 'toaster' | 'bike' | 'candle' | 'stub' | 'curtain' | 'book' | 'square' | 'bill' | 'note' | 'fog' | 'moon';
 /** What the camera can go and look at. `far` brings it back. */
 export type Sight = 'table' | 'window' | 'bulbs' | 'candle' | 'leaf' | 'plate' | 'bike' | 'stub';
 
@@ -50,6 +51,8 @@ export type Fx =
   | 'green'
   /** Something makes both of you jump. Her chair rocks under her. One of your cards falls off the table, and you pick it up. A small red light goes down to the street and is switched off there. */
   | 'startle' | 'wobble' | 'card-falls' | 'red-dot'
+  /** Twice, under what was written last on the bill. */
+  | 'underline'
   | 'tap' | 'knock' | 'thud' | 'fall' | 'fridge' | 'flicker' | 'thunder' | 'power-off' | 'power-on' | 'dust' | 'kiss' | 'bulb' | 'plug' | 'sparkle' | 'camera' | 'page' | 'door' | 'window' | 'toast' | 'wind' | 'click'
   /** Two pats on the head: yours (the picture nods, her hand comes from above) or the lamp's (it swings). */
   | 'pat' | 'pat-lamp'
@@ -89,16 +92,16 @@ export interface Choice { t: T; then?: Beat[]; do?: Effects }
 /** Her lips from very near, in a panel of their own, while she says it. */
 export type Near = 'smile' | 'grin' | 'laugh' | 'shout' | 'oh' | 'sulk' | 'kiss';
 /** A direction without words. */
-export type Stage = { pose: Pose; ms?: number } | { fx: Fx } | { wait: number } | { show: CutName | null };
-/** What goes on while a line is being typed and read: { tell: …, meanwhile: [{ wait: 900 }, { fx: 'window-open' }] }. Nobody waits for it. Whoever reads faster gets the rest at once, so the next line always finds the room as it has to be. */
+export type Stage = { pose: Pose; ms?: number } | { fx: Fx } | { wait: number } | { show: CutName | null } | { /** Only in `meanwhile`: goes on when this much of the line has been typed, 0 to 1. Unlike `wait` it keeps step with every text speed and every language. */ at: number } | { /** Number four on the bill is yours: null = it is still blank, a text = you write it there. */ four: T | null };
+/** What goes on while a line is being typed and read: { tell: …, meanwhile: [{ at: 0.6 }, { fx: 'window-open' }] }. Nobody waits for it. Whoever reads faster gets the rest at once, so the next line always finds the room as it has to be. */
 export interface Meanwhile { meanwhile?: Stage[] }
 export type Beat =
   | { say: T; pose?: Pose; near?: Near } & Meanwhile
   /** `mirrored`: back to front, written from the other side. `above`: older lines on the same page. */
   | { write: T; pose?: Pose; on?: Spot; mirrored?: true; above?: T[] } & Meanwhile
-  | { paper: T } & Meanwhile
+  | { paper: T; pose?: Pose } & Meanwhile
   /** `on: 'table'`: the word in quotation marks stands there in the dust, and nobody wipes it away tonight. */
-  | { tell: T; on?: 'table' } & Meanwhile
+  | { tell: T; pose?: Pose; on?: 'table' } & Meanwhile
   | { ask: Choice[]; id?: string }
   /** { show: 'spoon' } lays a small picture on the table, null takes it away. It also leaves when a hand starts or she goes. */
   | Stage

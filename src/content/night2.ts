@@ -20,7 +20,7 @@ export const night2: NightScript = {
     { tell: t('3:04. You hear her arrive. So does your neighbor, one floor down. It is his window.', 'Las 3:04. La oyes llegar. Tu vecino de abajo también. Es la ventana de él.') },
     { tell: t('He shouts for a while. You can make out "lights" and "leaf".', 'Él grita un buen rato. Alcanzas a entender "luces" y "hoja".') },
     { fx: 'curtain' }, { pose: { body: 'gone', eyes: 'calm', mouth: 'smile', ant: 'up', wings: 'fold' } }, { fx: 'tap' },
-    { tell: t("Then a tap on your own glass, very dignified. She is wearing half a curtain. It isn't yours.", 'Después tocan en tu vidrio, con mucha dignidad. Ella trae puesta media cortina. No es tuya.'), meanwhile: [{ wait: 1500 }, { fx: 'window-open' }] },
+    { tell: t("Then a tap on your own glass, very dignified. She is wearing half a curtain. It isn't yours.", 'Después tocan en tu vidrio, con mucha dignidad. Ella trae puesta media cortina. No es tuya.'), meanwhile: [{ at: 0.8 }, { fx: 'window-open' }] },
     { say: t("I counted SIX floors! Nobody told me the ground floor doesn't count.", '¡Conté SEIS pisos! Nadie me dijo que la planta baja no cuenta.'), pose: { body: 'sit', eyes: 'cross', mouth: 'open', ant: 'droop', wings: 'flap' } },
     { ask: [
       { t: t('Are you okay?', '¿Estás bien?'), do: { att: 1 }, then: [{ say: t("I'm FINE. His window wants a lawyer.", 'Yo, PERFECTA. Su ventana quiere un abogado.'), pose: { eyes: 'wide', mouth: 'grin', ant: 'droop', wings: 'fold' } }] },
@@ -63,7 +63,7 @@ export const night2: NightScript = {
     { tell: t('It lasts four seconds.', 'Dura cuatro segundos.') },
     { fx: 'power-on' }, { fx: 'music' },
     { say: t("DARK! Horrible! What did I write? I didn't write ANYTHING!", '¡Qué OSCURO! ¡Qué horror! ¿Qué escribí? ¡No escribí NADA!'), pose: { eyes: 'wide', mouth: 'laugh', ant: 'twitch', wings: 'flap', blush: 0.7 } },
-    { tell: t('She wipes the table with her whole arm.', 'Ella limpia la mesa con todo el brazo.'), meanwhile: [{ wait: 350 }, { fx: 'wipe' }] },
+    { tell: t('She wipes the table with her whole arm.', 'Ella limpia la mesa con todo el brazo.'), meanwhile: [{ at: 0.2 }, { fx: 'wipe' }] },
     { ask: [
       { t: t('You wrote that I have a face.', 'Escribiste que tengo cara.'), then: [{ say: t("EVERYBODY has a face. Don't let it go to your head.", 'TODO el mundo tiene cara. Que no se te suba a la cabeza.'), pose: { eyes: 'away', mouth: 'pout', ant: 'up', wings: 'fold' } }] },
       { t: t('You looked calm.', 'Te veías tranquila.'), do: { trust: 1 }, then: [{ say: t('Calm? I was FROZEN with terror. Look at me shake.', '¿Tranquila? Estaba PARALIZADA de terror. Mira cómo tiemblo.'), pose: { eyes: 'calm', mouth: 'wobble', ant: 'calm', wings: 'calm' } }] },
@@ -76,7 +76,7 @@ export const night2: NightScript = {
     { fx: 'moon' }, { pose: { body: 'back', eyes: 'calm', mouth: 'flat', ant: 'flat', wings: 'fold' }, ms: 900 },
     { if: { again: true },
       then: [
-        { tell: t('The moon fills the whole window behind her. She gets down behind her cards.', 'La luna ocupa toda la ventana detrás de Lumi. Ella se agacha detrás de sus cartas.'), meanwhile: [{ wait: 1400 }, { pose: { body: 'low', eyes: 'wide' } }] },
+        { tell: t('The moon fills the whole window behind her. She gets down behind her cards.', 'La luna ocupa toda la ventana detrás de Lumi. Ella se agacha detrás de sus cartas.'), meanwhile: [{ at: 0.7 }, { pose: { body: 'low', eyes: 'wide' } }] },
         { say: t("If it asks, Mommy's not home. The light's on by ITSELF.", 'Si pregunta, dile que Mami no ESTÁ. La luz se prendió SOLA.'), pose: { body: 'low', eyes: 'wide', mouth: 'flat', ant: 'flat', wings: 'fold' } },
       ],
       else: [
@@ -95,7 +95,7 @@ export const night2: NightScript = {
   ]],
   won: [
     [{ say: t('Great. You found the lie. Now I have to MOVE it.', 'Qué bonito. Encontraste la mentira. Ahora la tengo que MUDAR.'), pose: { eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' } }],
-    [{ tell: t('She folds her curtain very slowly, so you can see how fine she is.', 'Ella dobla su cortina muy despacio, para que veas que no le dolió.'), meanwhile: [{ wait: 900 }, { fx: 'no-curtain' }] }],
+    [{ tell: t('She folds her curtain very slowly, so you can see how fine she is.', 'Ella dobla su cortina muy despacio, para que veas que no le dolió.'), meanwhile: [{ at: 0.6 }, { fx: 'no-curtain' }] }],
     [{ say: t("I let you have that one. In case it's your BIRTHDAY.", 'Esa te la regalé. Por si es tu CUMPLEAÑOS.'), pose: { eyes: 'away', mouth: 'smile', ant: 'droop', wings: 'droop' } }],
   ],
   lost: [
@@ -105,7 +105,7 @@ export const night2: NightScript = {
   ],
   leave: [
     { fx: 'dawn' },
-    { tell: t('The roofs turn gray. She puts the curtain around her shoulders like a coat. It is hers now.', 'Los techos se ponen grises. Ella se echa la cortina en los hombros, como un abrigo. Ya es suya.'), meanwhile: [{ wait: 1300 }, { fx: 'curtain' }] },
+    { tell: t('The roofs turn gray. She puts the curtain around her shoulders like a coat. It is hers now.', 'Los techos se ponen grises. Ella se echa la cortina en los hombros, como un abrigo. Ya es suya.'), meanwhile: [{ at: 0.6 }, { fx: 'curtain' }] },
     { say: t('Will you be here tomorrow? The LAMP wants to know.', '¿Mañana vas a estar aquí? La LÁMPARA quiere saber.'), pose: { body: 'turn', eyes: 'calm', mouth: 'smile', ant: 'up', wings: 'fold' } },
     { id: 'tomorrow', ask: [
       { t: t("I'll be here.", 'Aquí voy a estar.'), do: { att: 1 }, then: [{ say: t('What a relief!~ She was so NERVOUS. Did you see her wings?', '¡Qué alivio!~ Estaba NERVIOSÍSIMA. ¿Le viste las alas?'), pose: { eyes: 'closed', mouth: 'grin', ant: 'up', wings: 'flap' } }] },

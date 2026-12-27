@@ -6,7 +6,7 @@ export const SIGNED = { lamp: t('lumi, 26. here for: the lamp.', 'lumi, 26. moti
 
 const inside: Beat[] = [
   { fx: 'window-open' }, { fx: 'wind' },
-  { tell: t('Cold air comes in. Then a great deal of wing.', 'Entra aire frío. Luego entran unas alas enormes.'), meanwhile: [{ wait: 1300 }, { pose: { wings: 'open' } }] },
+  { tell: t('Cold air comes in. Then a great deal of wing.', 'Entra aire frío. Luego entran unas alas enormes.'), meanwhile: [{ at: 0.55 }, { pose: { wings: 'open' } }] },
   { pose: { body: 'sit', eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'calm' } },
   { say: t("Hi, GORGEOUS!~ Mommy's HERE.", '¡Hola, PRECIOSA!~ Ya llegó MAMI.'), pose: { eyes: 'wide', look: 'lamp' } },
   { tell: t('She is talking to the lamp.', 'Le está hablando a la lámpara.') },
@@ -22,7 +22,7 @@ const inside: Beat[] = [
   ] },
   { say: t("Mommy's not a BURGLAR, sweetie. Burglars don't sign in.", 'Mami no es LADRONA, mi cielo. Las ladronas no se registran.'), pose: { eyes: 'calm', mouth: 'pout' } },
   { fx: 'window-shut' },
-  { tell: t('She takes the notebook from your table and finds a clean page.', 'Ella agarra la libreta de tu mesa y busca una hoja en blanco.'), meanwhile: [{ wait: 900 }, { fx: 'book' }] },
+  { tell: t('She takes the notebook from your table and finds a clean page.', 'Ella agarra la libreta de tu mesa y busca una hoja en blanco.'), meanwhile: [{ at: 0.7 }, { fx: 'book' }] },
   { write: SIGNED.lamp, on: 'book' },
   { fx: 'no-book' }, { show: 'id' },
   { tell: t('She leaves her ID as a deposit. In the photo she is holding toast in front of her mouth.', 'Te deja su credencial como depósito. En la foto sale con un pan tostado tapándole la boca.') },
