@@ -133,6 +133,6 @@ export function bark(g: Game, b: Bark | null, hold = 0, stay = false): void {
   // With cards in her hands she cannot turn her back: they would lie on it. She ducks instead, and comes up again.
   const L = g.world.lumi; if (b.pose?.body === 'turn') { void pose(g, { ...b.pose, body: 'low' }); void g.dir.wait((hold || 2.2) * 1000 + 200).then(() => { if (L.body === 'low') void pose(g, { body: 'sit' }); }); } else if (b.pose) void pose(g, b.pose);
   if (b.say) { humFor(g, b.pose, 0.8, b.say); g.ui.put('speech', b.say); g.ui.fadeAfter('speech', hold || 2.2); } else if (b.write) { g.snd.sfx('scratch', { vol: 0.4 }); g.ui.put('writing', b.write); g.ui.fadeAfter('writing', hold || 2.6); }
-  if (stay) g.ui.lines[b.say ? 'speech' : 'writing'].stay = true;
+  if (stay && (b.say || b.write)) g.ui.lines[b.say ? 'speech' : 'writing'].stay = true;
 }
 export const lit = (g: Game): number => (g.run ? lights(g.run) : 1);

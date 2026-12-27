@@ -36,6 +36,7 @@ MOTH GIRL BLACKOUT. TypeScript + Vite, no framework, own WebGL2 renderer, DOM on
 | `first(key)`, `Duel.lesson()`, `TEACH` | one thing is taught once in a lifetime; a lesson that matters waits for a click |
 | `gift(g, trick)` | a new trick: the first of its kind lies on the table until you have read what it does, later only its picture flies into your pocket |
 | `Run.told`, `heard()`, `hear()` | what was said and shown tonight, by keys. Scenes between the hands and lines at the table never come twice in a night, also not in the second try after LIGHTS OUT. `short` in `content/relight.ts` has the short way through a scene she remembers, `leaves()` in `play.ts` what a scene has done to the room |
+| `nextLine()` (`src/game/lines.ts`) | which of her short lines comes next. A list lasts for weeks, nothing comes twice in a night, and when a list is used up tonight she only makes the face. `node tools/sim_lines.ts 200` counts it |
 | `questions(run, ever)` (`src/game/ask.ts`) | the two questions of the reward Truth: first what has just happened, then one that nobody should miss |
 | `reader.ts`, `PAGE`, `hud.about()` | **her page about you.** From night 4 she reads your word and your lifted card. Three notes on her page say what she does with them, and she always does what they say. She learns only from what she saw. |
 | `presents.ts` | presents for Lumi in Watt's shop (`presentFor(run)`, `wrapped`, `GIVEN` in `night.ts` says on which night she gets them), questions about the old bulb (`asks`) |

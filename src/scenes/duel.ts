@@ -6,6 +6,7 @@ import type { Game } from '../game.ts';
 import { extra, items } from '../content/index.ts';
 import { canFeed, deal, feed, give, isRisky, plan, shuffles, spare, take, touch, trusting, type Card, type HandState } from '../game/duel.ts';
 import { newBelief, observe, shifted, type Belief } from '../game/infer.ts';
+import { nextLine } from '../game/lines.ts';
 import { changed, type Cue } from '../game/reader.ts';
 import { lights, nextOut, price, putOut, roll, type Ready } from '../game/run.ts';
 import { LIVE, type Part } from '../game/talk.ts';
@@ -39,7 +40,9 @@ export class Duel {
   get r() { return this.g.run!; } /** As it is now: a mouth can come off in the middle of a hand. */ get cfg() { return this.s?.cfg ?? this.o.ready.cfg; }
   setBarks(b: Barks): void { this.barks = b; }
   /** One of her short lines, as soon as the last thing has been read. `stay`: it stands there until the player does the next thing. */
-  say(k: BarkKind, hold = 0, stay = false): void { const { g } = this, l = this.barks[k], bag = `n${this.r.night}${this.r.endless ? 'x' : ''}${this.o.candle ? 'c' : ''}${this.barks === this.o.barks ? '' : 'q'}.${k}`; if (!l?.length || (SMALL.includes(k) && g.ui.talking)) return; g.ui.soon(() => bark(g, g.bag(bag, l), hold, stay)); }
+  say(k: BarkKind, hold = 0, stay = false): void { const { g, r } = this, l = this.barks[k], list = `${r.endless ? 'x' : `n${r.night}`}${this.o.candle ? 'c' : ''}${this.barks === this.o.barks ? '' : 'q'}.${k}`; if (!l?.length || (SMALL.includes(k) && g.ui.talking)) return; g.ui.soon(() => bark(g, this.line(list, l), hold, stay)); }
+  /** What she says next from one of her lists. When tonight has used it up, only the face that goes with it. */
+  private line(list: string, l: readonly Bark[]): Bark | null { if (!l.length) return null; const i = nextLine(this.g.data.bags, (this.r.told ??= []), list, l.length), pose = l[Math.floor(Math.random() * l.length)].pose; return i >= 0 ? l[i] : pose ? { pose } : null; }
   private knows(k: keyof typeof TEACH): boolean { return this.g.data.taught.includes('t.' + k); }
   /** A lesson on paper. Shown once in a lifetime, after what she has just said. Only a paper that was really there counts as shown. */
   teach(k: keyof typeof TEACH, always = false): boolean {
@@ -81,7 +84,7 @@ export class Duel {
     if (this.o.middle && !this.middleDone && (this.draws >= 1 || this.s.lumi.length <= 3)) { this.middleDone = true; await g.ui.heard(); g.ui.hush(); this.neutral(); this.hud.show(false); this.s = await this.o.middle(this); this.belief = newBelief(0); this.hud.masks(0); this.hud.show(true); this.hud.write(this.belief, this.s, null); this.stakes(); }
     if (this.s.lumi.length === 2 && !this.ritual) this.setRitual(true); if (this.s.lumi.length === 2 && this.o.last) { if (await this.o.last(this)) { this.stopped = true; return; } }
     this.sel = -1; this.torch = false; this.unlit = null; this.visited.clear(); this.known = new Set([...this.known].filter((id) => this.s.lumi.some((c) => c.id === id))); w.unmark(); this.marksBow(); this.hud.talk(this.s.voices!.map((v) => v.part)); this.neutral(); const taught = this.lessons();
-    if (this.o.tells) { const odd = this.s.lumi.find((c) => c.sym === 'blackout')!.id; await g.ui.heard(); bark(g, g.bag('candle.tells', this.o.tells), 3, true); await g.wait(500); this.select(odd); w.lumi.gaze = this.lookAt(odd); }
+    if (this.o.tells) { const odd = this.s.lumi.find((c) => c.sym === 'blackout')!.id; await g.ui.heard(); bark(g, this.line('candle.tells', this.o.tells), 3, true); await g.wait(500); this.select(odd); w.lumi.gaze = this.lookAt(odd); }
     else if (this.ritual && !taught) this.say('last', 3);
     this.yourTurn(true); for (;;) {
       this.buttons(true); const a = g.robot ? await g.wait(40).then(() => g.robot!.point(this)) : await this.point(); this.buttons(false);
@@ -169,7 +172,7 @@ export class Duel {
   private async called(parts: readonly Part[]): Promise<void> {
     const { g, r } = this, L = g.world.lumi, live = parts.filter((p) => p !== 'mouth'), lips = parts.includes('mouth') && this.cfg.mouth === 'act' && r.lips !== r.night, n = live.length + (lips ? 1 : 0); if (!n) { this.dodge(); return; }
     if (lips) r.lips = r.night; r.dust += n; r.seen.called++; g.tally('called'); g.snd.sfx('called'); g.ui.shout(n > 1 ? S.called2 : S.called, 'small'); g.world.burst('star', 960, 790, 14 * n); g.world.dust(8 * n); g.purse.gain(n); await g.wait(420); L.eyes('fluster'); L.mouth('hey'); L.antennae('twitch'); L.wings('flap'); L.blush = 1; L.jump(0.7); await g.wait(160);
-    const bare = live.length > 0 && !spare(this.s).length; if (bare) g.ui.soon(() => bark(g, g.bag('faces', extra.faces), 2.6)); else this.say('called');
+    const bare = live.length > 0 && !spare(this.s).length; if (bare) g.ui.soon(() => bark(g, this.line('faces', extra.faces), 2.6)); else this.say('called');
     // The lie has moved: the part you caught stays honest, and somebody else does the acting.
     if (live.length && !this.s.over) { this.pencil = null; this.belief = shifted(this.belief, this.s); await g.wait(520); this.hud.rub(); this.hud.masks(this.s.cfg.acting.length); this.hud.write(this.belief, this.s, null); if (!r.endless) this.teach(bare ? 'bare' : 'moved'); }
   }
@@ -228,7 +231,7 @@ export class Duel {
     const pick = await this.answer(asked); if (pick === 'takeback') { await this.goBack(); return 'back'; }
     if (this.letter) { const id = w.liftedYou; this.letter = false; await this.hover(id); return { id, cues: this.cues() }; } if (this.o.practice) { const id = this.s.you.find((c) => c.sym === 'blackout')!.id; await this.hover(id); return { id, cues: this.cues() }; }
     const cues = this.cues(asked, asked < 0 ? 0 : pick === 'hold' ? 1 : -1); const p = plan(this.s, r.reader, cues); this.s = p.state;
-    if (asked >= 0 && this.cfg.mouth !== 'none' && !this.o.quiet) { const k = `${pick === 'hold' ? 'hold' : 'let'}${p.id === asked ? 'Take' : 'Leave'}` as const; bark(g, extra.reads[k].length ? g.bag('reads.' + k, extra.reads[k]) : null, 1.6); await g.wait(720); await g.ui.heard(); } // She says what she makes of your answer. That is how you learn to lie to her.
+    if (asked >= 0 && this.cfg.mouth !== 'none' && !this.o.quiet) { const k = `${pick === 'hold' ? 'hold' : 'let'}${p.id === asked ? 'Take' : 'Leave'}` as const; bark(g, this.line('reads.' + k, extra.reads[k]), 1.6); await g.wait(720); await g.ui.heard(); } // She says what she makes of your answer. That is how you learn to lie to her.
     await this.wander(p.id, asked); return { id: p.id, cues };
   }
   private answer(asked: number): Promise<'go' | 'hold' | 'let' | 'takeback'> {
