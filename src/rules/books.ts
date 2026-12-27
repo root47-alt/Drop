@@ -44,6 +44,8 @@ export interface News {
   firsts: LampId[];
   /** Lamps that have won with a harder tariff than ever before: their moon grows. */
   moons: LampId[];
+  /** Nobody has told this player yet what they are. */
+  isFirstMoon: boolean;
   /** The open deed that this run came closest to. */
   nearly: Nearly | null;
   /** Whose lies ended in a Blackout, and how often. */
@@ -151,6 +153,7 @@ export function afterRun(before: Profile, run: Run): { profile: Profile; news: N
     records: recordsOf(before, profile),
     firsts: running.firsts,
     moons: LAMP_IDS.filter((id) => (profile.moons[id] ?? 0) > (before.moons[id] ?? 0)),
+    isFirstMoon: hasMoons(profile) && !hasMoons(before),
     nearly: nearestDeed(profile, run),
     fooled: running.fooled,
   };
@@ -200,6 +203,8 @@ function countRun(profile: Profile, running: Running, run: Run): void {
 function growMoons({ moons }: Profile, { sockets, tariff }: Run): void {
   for (const lamp of sockets) if (lamp) moons[lamp.id] = Math.max(tariff, moons[lamp.id] ?? 0);
 }
+
+const hasMoons = ({ moons }: Profile): boolean => Object.keys(moons).length > 0;
 
 function noteBest(profile: Profile, run: Run): void {
   const night = lastNightOf(run);

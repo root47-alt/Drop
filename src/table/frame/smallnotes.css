@@ -34,3 +34,33 @@
 .fr-row .hl {
   position: absolute;
 }
+/* Between the lamps, above her head. The moons sit on its upper edge. */
+.fr-firstmoons {
+  position: absolute;
+  left: 764px;
+  top: 40px;
+  width: 460px;
+  padding: 44px 40px 28px 44px;
+  color: #17101f;
+  background: 0 0 / 100% 100% no-repeat;
+  rotate: -1.4deg;
+  animation: fr-lands 0.26s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+@keyframes fr-lands {
+  from {
+    translate: 0 -60px;
+    rotate: -9deg;
+  }
+}
+.fr-firstmoons span {
+  position: absolute;
+  left: 40px;
+  top: -22px;
+  display: flex;
+  gap: 10px;
+}
+.fr-firstmoons p {
+  font-size: 33px;
+  line-height: 1.08;
+  text-wrap: balance;
+}

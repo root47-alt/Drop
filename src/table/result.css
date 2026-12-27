@@ -2,7 +2,11 @@
 .rs {
   position: absolute;
   inset: 0;
+  isolation: isolate;
   font-family: var(--body);
+  /* What is chosen gets a marker line around it, as in every menu. */
+  --edge: drop-shadow(4px 0 0 var(--pink)) drop-shadow(-4px 0 0 var(--pink)) drop-shadow(0 4px 0 var(--pink))
+    drop-shadow(0 -4px 0 var(--pink));
 }
 .tb {
   transition: opacity 0.25s;

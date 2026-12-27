@@ -32,7 +32,7 @@ const PHOTO_MS = 640;
 
 /**
  * Resolves when you have seen it. The next page may be built below it already while it fades.
- * The first time the photo gets a stamp. Later the collection shows it again without one.
+ * The first time the photo gets a stamp.
  */
 export async function showEnding(g: Game, id: EndingId, isNew = true): Promise<void> {
   const page = new EndingPage(g, id);
@@ -44,6 +44,17 @@ export async function showEnding(g: Game, id: EndingId, isNew = true): Promise<v
   if (isNew) await page.stampIt();
   await g.ui.next();
   page.leave();
+}
+
+/** You are back in that night, until you have seen the photo. Meanwhile nothing on the page below it can be chosen. */
+export async function lookBack(g: Game, id: EndingId): Promise<void> {
+  const nav = g.navs.at(-1)!;
+  g.snd.sfx('page');
+  nav.on = false;
+  nav.root.classList.add('ed-below');
+  await showEnding(g, id, false);
+  nav.root.classList.remove('ed-below');
+  nav.on = true;
 }
 
 class EndingPage {
@@ -80,6 +91,7 @@ class EndingPage {
     root.classList.add('on');
     await g.wait(FADE_MS);
     g.covered = true;
+    root.classList.add('covers');
   }
 
   async tell(): Promise<void> {
@@ -113,7 +125,7 @@ class EndingPage {
 
   leave(): void {
     this.g.covered = false;
-    this.root.classList.remove('on');
+    this.root.classList.remove('on', 'covers');
     setTimeout(() => this.root.remove(), FADE_MS);
   }
 

@@ -7,7 +7,7 @@ import type { Game } from '../../game.ts';
 import { ENDING_IDS, endingKind, type EndingId } from '../../rules/endings.ts';
 import { cap, lettering } from '../../ui/parts.ts';
 import { peg, svg } from '../../ui/scrawl.ts';
-import { showEnding } from '../ending.ts';
+import { lookBack } from '../ending.ts';
 import { emptyPhoto, endingPhoto } from '../frame/endingphoto.ts';
 import type { Board, Exhibit } from './exhibit.ts';
 import type { Showcase } from './showcase.ts';
@@ -51,17 +51,9 @@ export class EndingWall implements Board {
     return button;
   }
 
-  /** You are back in that night, until you have seen the photo. Meanwhile nothing on the wall can be chosen. */
   private async lookBack(id: EndingId): Promise<void> {
-    const { g } = this;
-    const nav = g.navs.at(-1)!;
-    g.snd.sfx('page');
-    nav.on = false;
-    nav.root.inert = true;
-    await showEnding(g, id, false);
-    nav.root.inert = false;
-    nav.on = true;
-    g.playMusic('title', 0.8);
+    await lookBack(this.g, id);
+    this.g.playMusic('title', 0.8);
   }
 
   private exhibit(id: EndingId, isSeen: boolean): Exhibit {

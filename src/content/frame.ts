@@ -75,8 +75,6 @@ export const RESULT = {
   liesCaught: t('Lies you caught', 'Mentiras que pescaste'),
   fooledYou: t('Fooled you most', 'Lo que más te engañó'),
   nobodyFooled: t('Nothing about her fooled you.', 'Nada de ella te engañó.'),
-  lost: t('Lights out', 'Se fue la luz'),
-  won: t('Sweet dreams', 'Dulces sueños'),
   record: t('Record!', '¡Récord!'),
   inARow: t('{n} runs won in a row', '{n} partidas ganadas seguidas'),
   /** Of the run of the day only the first try counts. One line each. */
@@ -100,6 +98,11 @@ export const RESULT = {
   /** For somebody who has done all deeds. Every lamp gets a moon when a run is won with it. */
   moons: t('Moons', 'Lunas'),
   aMoonForEach: t('Win a run with every lamp.', 'Gana una partida con cada lámpara.'),
+  /** When the very first ones appear. */
+  whatMoonsAre: t(
+    'Every lamp that wins a run gets a moon. It grows with the tariff.',
+    'Cada lámpara que gana una partida recibe una luna. Crece con la tarifa.',
+  ),
 
   again: t('Again!', '¡Otra vez!'),
   anotherString: t('Another string', 'Otras luces'),

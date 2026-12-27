@@ -168,6 +168,14 @@ describe('after a run', () => {
     expect(after(harder.profile, FIRST_PLAN, NIGHTS).news.moons).toEqual([]);
   });
 
+  it('explains the moons only when the very first ones appear', () => {
+    const lost = after(newProfile(), FIRST_PLAN, 3);
+    expect(lost.news.isFirstMoon).toBe(false);
+    const won = after(lost.profile, FIRST_PLAN, NIGHTS);
+    expect(won.news.isFirstMoon).toBe(true);
+    expect(after(won.profile, { ...FIRST_PLAN, tariff: 2 }, NIGHTS).news.isFirstMoon).toBe(false);
+  });
+
   it('counts runs, wins and runs won in a row', () => {
     let { profile } = after(newProfile(), FIRST_PLAN, NIGHTS);
     ({ profile } = after(profile, FIRST_PLAN, NIGHTS));

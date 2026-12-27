@@ -13,9 +13,11 @@ export interface StampOptions {
   seed?: number;
 }
 
+/** Whoever puts a long text on a page may still make its letters smaller. The frame comes with the next picture. */
 export function stampMark(text: string, { size, colour, turn = -8, seed = 1 }: StampOptions): HTMLElement {
   const mark = h('span.fr-stamp', { style: `font-size:${size}px;color:${colour};rotate:${turn}deg` }, text);
-  requestAnimationFrame(() => paint(mark, (w, height) => frame(w, height, size, colour, seed)));
+  const letters = (): number => parseFloat(getComputedStyle(mark).fontSize);
+  requestAnimationFrame(() => paint(mark, (w, height) => frame(w, height, letters(), colour, seed)));
   return mark;
 }
 

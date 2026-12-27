@@ -1,5 +1,6 @@
 /** The electricity bill after a run: how far you came, your brightest moment, the lies you caught. */
 import { iconUrl } from '../../art/icons.ts';
+import { ENDING_WORDS } from '../../content/endinglines.ts';
 import { RESULT, START } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
@@ -12,6 +13,7 @@ import { snug } from '../../ui/loud.ts';
 import { lettering, note } from '../../ui/parts.ts';
 import { INK, line, ring, spot, svg } from '../../ui/scrawl.ts';
 import { inWatts } from '../numbers.ts';
+import { clippedPhoto } from './endingphoto.ts';
 import type { FrameSounds } from './sounds.ts';
 import { press, stampMark } from './stamp.ts';
 import './bill.css';
@@ -30,8 +32,14 @@ const COUNTING = 700;
 /** These sentences become smaller rather than longer, or there would be no room for the stamp. */
 const ONE_LINE = 40;
 
+/** The name of the ending. A long one gets smaller letters and two lines. */
+const STAMP = { size: 70, turn: -5, seed: 3 };
+const STAMP_HIGH = 120;
+
 export class Bill {
   readonly el = h('div.fr-bill');
+  /** The picture in which the run has ended. */
+  readonly photo: HTMLElement;
   private readonly watts = h('b');
   private readonly unit = h('u');
   private readonly lines: HTMLElement[];
@@ -43,11 +51,12 @@ export class Bill {
   ) {
     this.lines = [this.head(), this.nights(), this.brightest(), this.lies(), this.liar()];
     if (facts.foot) this.lines.push(h('p.fr-foot.one-line', null, facts.foot));
-    this.el.append(...this.lines);
+    this.photo = clippedPhoto(facts.news.ending.id);
+    this.el.append(...this.lines, this.photo);
     requestAnimationFrame(() => note(this.el, { seed: 14, torn: 'b', drop: 12, line: 5 }));
   }
 
-  /** It is printed line by line, the big number runs up, and the stamp comes down. */
+  /** It is printed line by line, the big number runs up, a photo is clipped to it, and the stamp comes down. */
   async print(): Promise<void> {
     const { g, sounds } = this;
     for (const line of this.el.querySelectorAll<HTMLElement>('.one-line')) snug(line, ONE_LINE);
@@ -60,6 +69,8 @@ export class Bill {
       if (each.contains(this.watts)) await this.countUp();
       await g.wait(110);
     }
+    this.clipThePhoto();
+    await g.wait(280);
     this.stamp();
   }
 
@@ -144,17 +155,25 @@ export class Bill {
     [this.watts.textContent, this.unit.textContent] = inWatts(watts);
   }
 
+  private clipThePhoto(): void {
+    const { photo, sounds } = this;
+    photo.removeAttribute('disabled');
+    photo.classList.add('on');
+    photo.animate([{ translate: '90px -40px', rotate: '24deg', opacity: 0 }, {}], {
+      duration: 220,
+      easing: 'cubic-bezier(.2, 1.4, .4, 1)',
+    });
+    sounds.paper();
+  }
+
   private stamp(): void {
     const { g, sounds, facts } = this;
-    const won = facts.run.phase === 'won';
-    const mark = stampMark(g.tr(won ? RESULT.won : RESULT.lost), {
-      size: 70,
-      colour: won ? WON_VIOLET : LOST_RED,
-      turn: -5,
-      seed: 3,
-    });
+    const { name } = ENDING_WORDS[facts.news.ending.id];
+    const colour = facts.run.phase === 'won' ? WON_VIOLET : LOST_RED;
+    const mark = stampMark(g.tr(name), { ...STAMP, colour });
     mark.classList.add('fr-verdict');
     this.el.append(mark);
+    snug(mark, STAMP_HIGH);
     press(mark, this.el);
     sounds.stamp();
   }
