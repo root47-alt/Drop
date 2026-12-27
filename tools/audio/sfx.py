@@ -11,7 +11,7 @@ import time
 
 from sfx_core import OUT, ROOT, master, rng, save
 
-FAMILIES = ['sfx_cards', 'sfx_bulbs', 'sfx_lumi', 'sfx_world', 'sfx_phone', 'sfx_results', 'sfx_table', 'sfx_lamps', 'sfx_counter', 'sfx_frame']
+FAMILIES = ['sfx_cards', 'sfx_bulbs', 'sfx_lumi', 'sfx_world', 'sfx_phone', 'sfx_results', 'sfx_table', 'sfx_lamps', 'sfx_lampwords', 'sfx_counter', 'sfx_frame']
 
 
 def registry():

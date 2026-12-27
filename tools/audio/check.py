@@ -43,7 +43,7 @@ BIG = ('crash', 'thunder', 'win', 'lose', 'called', 'stamp', 'blackout_take', 'p
        'clack', 'jackpot', 'face_down', 'run_lost', 'again', 'word_works')  # these may hit
 SWELL = ('rise', 'wind', 'fridge', 'dust', 'heartbeat', 'blow', 'bulb_buzz', 'thunder', 'power_up', 'wing_open', 'lipstick', 'draw', 'phone_buzz', 'bulb_squeak',
          'pull', 'into_head', 'over', 'face_down', 'in_dark', 'run_won', 'new_lamp', 'again', 'shop_sticker', 'shop_drawer', 'shop_receipt', 't_plugs', 't_gloves', 't_box', 't_coffee', 'no_better')  # these may take their time
-IN_ORDER = ('note', 'lamp', 'lamp_dies', 'new_lamp', 'ha', 'got_away', 'say', 'into_head', 'over', 'lamp_times', 'shop_drawer')   # a scale or a row of sizes: the game picks the one it needs, so two of them may be alike
+IN_ORDER = ('note', 'lamp', 'lamp_says', 'lamp_dies', 'new_lamp', 'ha', 'got_away', 'say', 'into_head', 'over', 'lamp_times', 'shop_drawer')   # a scale or a row of sizes: the game picks the one it needs, so two of them may be alike
 # What the game does with the layers (levels() in src/game.ts): lamps -> gain of every stem. Buses as in src/engine/audio.ts.
 LAMPS = {0: dict(bass=1, pad=.25, hum=.8), 1: dict(bass=1, pluck=1, pad=.7, hum=.8), 3: dict(bass=1, pluck=1, keys=1, pad=.7, hum=.35), 5: dict(bass=1, pluck=1, keys=1, drums=1, pad=.7, hum=.35),
          7: dict(bass=1, pluck=1, keys=1, drums=1, bells=1, pad=.7, hum=.35), 'two cards': dict(bass=.25, pad=.3, tension=1)}

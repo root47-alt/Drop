@@ -1,5 +1,6 @@
 /** Every sound of the card table, named after what happens. What that sounds like is decided here, in hersounds.ts and in countersounds.ts (Watt's counter), and nowhere else. */
 import type { Sound } from '../engine/audio.ts';
+import type { LampId } from '../rules/lamps.ts';
 import type { LampChange } from '../rules/model.ts';
 import type { TrickId } from '../rules/tricks.ts';
 import { HerSounds, PATIENCE, type RunInSound } from './hersounds.ts';
@@ -11,6 +12,8 @@ import { AT_ONCE, TRICKS } from './soundnames.ts';
 const CARD_LANDS = 175;
 /** She turns her cards round so many milliseconds one after the other. */
 const NEXT_CARD_OF_FAN = 40;
+/** A new lamp lights up first, and speaks so many milliseconds later. */
+const AFTER_ITS_LIGHT = 140;
 /** So many recordings there are of a lamp that goes out for good, each of them a step lower. */
 const LAMPS_DYING = 8;
 
@@ -32,6 +35,13 @@ export class TableSounds extends HerSounds {
   override enterShop(): void {
     super.enterShop();
     this.music.prepareNextNight();
+    this.light.newNight();
+  }
+
+  /** A lamp is in its socket. A new one says its word at once, if it has one. */
+  override lightUp(newOne?: LampId): void {
+    super.lightUp();
+    if (newOne) this.light.speak(newOne, AFTER_ITS_LIGHT);
   }
 
   // ---------------------------------------------------------------- cards
@@ -67,8 +77,9 @@ export class TableSounds extends HerSounds {
     this.pairs++;
   }
 
-  /** The same two pictures count once more: the plug clicks again, higher every time. */
-  pairCountsAgain(nth: number): void {
+  /** The same two pictures count once more: the plug clicks again, higher every time, and the lamp behind it says so. */
+  pairCountsAgain(nth: number, lamp?: LampId): void {
+    if (lamp) this.light.speak(lamp, this.chain.backlog);
     this.next('pair', 70, { vol: 0.8, rate: 1 + 0.025 * this.pairs + 0.12 * (nth - 1), vary: 0.01 });
   }
 
@@ -88,8 +99,8 @@ export class TableSounds extends HerSounds {
   }
 
   /** A lamp answers. What it gives can be heard: a lamp that multiplies hits harder and climbs further than one that adds. */
-  lamp(socket: number, change: Partial<LampChange> = {}): void {
-    this.light.lamp(socket, change);
+  lamp(socket: number, change: Partial<LampChange> = {}, id?: LampId): void {
+    this.light.lamp(socket, change, id);
   }
 
   /** A sticker on a picture has done something. */

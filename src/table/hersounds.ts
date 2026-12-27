@@ -111,6 +111,11 @@ export class HerSounds extends CounterSounds {
     this.next('drip', 120, { vol: 0.9 });
   }
 
+  /** The UFO on your string takes the Blackout and flies away with it. */
+  fliesBack(): void {
+    this.light.speak('ufo', this.chain.take(120));
+  }
+
   /** Two speech bubbles. One of them is the right one. */
   bubbles(): void {
     this.next('bubbles', 90, { vol: 0.8 }, PATIENCE.tag);
