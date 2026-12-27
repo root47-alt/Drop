@@ -4,12 +4,13 @@
  * The sentences: src/content/lessons.ts. Which one comes when: src/table/lessons/plan.ts.
  */
 import type { LessonId } from '../content/lessons.ts';
+import { TABLE } from '../content/table.ts';
 import { afterSwitch } from '../rules/odds.ts';
 import { askForChoice } from './asking.ts';
 import type { CardTable } from './cardtable.ts';
 import { LessonPaper } from './lessons/paper.ts';
 import { placeOf } from './lessons/places.ts';
-import { canWait, nextLesson } from './lessons/plan.ts';
+import { canWait, nextLesson, temptation } from './lessons/plan.ts';
 import { amount } from './numbers.ts';
 import type { Step } from './steps.ts';
 import './lessons.css';
@@ -77,13 +78,24 @@ export class Lessons {
   private lay(id: LessonId): void {
     const { table } = this;
     const { g, hud, run } = table;
-    const values = { n: amount(run.limit), rounds: run.rounds, times: afterSwitch(run).next?.times ?? 2 };
     this.now = {
       id,
-      paper: new LessonPaper(g, hud.el, id, values, placeOf(id, table)),
+      paper: new LessonPaper(g, hud.el, id, this.values(), placeOf(id, table)),
       since: g.dir.now,
     };
     if (canWait(id)) this.taughtInRound = run.stats.rounds;
+  }
+
+  /** What stands in the gaps of the sentences (src/content/lessons.ts). */
+  private values(): Record<string, string | number> {
+    const { g, run } = this.table;
+    const tempted = temptation(run)?.part;
+    return {
+      n: amount(run.limit),
+      rounds: run.rounds,
+      times: afterSwitch(run).next?.times ?? 2,
+      more: tempted ? g.tr(TABLE.oneMoreLie[tempted]) : '',
+    };
   }
 
   /** You have chosen, so the paper has done its work. */

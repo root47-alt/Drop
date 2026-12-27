@@ -3,7 +3,7 @@ import type { LessonId } from '../../content/lessons.ts';
 import type { CardTable } from '../cardtable.ts';
 import type { Side } from '../voice/bubbleart.ts';
 import type { Spot } from './arrow.ts';
-import { temptingSocket } from './plan.ts';
+import { temptation } from './plan.ts';
 
 export interface Place {
   side: Side;
@@ -50,7 +50,7 @@ export function placeOf(id: LessonId, table: CardTable): Place {
     case 'word':
       return besideWord(table);
     case 'tempt':
-      return signOfLamp(table, temptingSocket(run) ?? 0);
+      return besideLamp(table, temptation(run)?.socket ?? 0);
     case 'kiss':
     case 'give':
       return besideLamp(table, run.table.kissed[0]);
@@ -103,10 +103,4 @@ function besideLamp({ strand }: CardTable, socket: number): Place {
     to: [x + inward * 50, y + 16],
     bend: inward * -0.2,
   };
-}
-
-/** The little sign with a part of her hangs to the left of its lamp. The arrow finds its way between two lamps. */
-function signOfLamp(table: CardTable, socket: number): Place {
-  const [x, y] = table.strand.at(socket);
-  return { ...besideLamp(table, socket), from: x - 66, to: [x - 56, y - 36], bend: 0.08 };
 }

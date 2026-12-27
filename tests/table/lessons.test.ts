@@ -6,7 +6,7 @@ import { WEEK } from '../../src/content/nights/week.ts';
 import type { Run } from '../../src/rules/model.ts';
 import { FIRST_PLAN, newProfile, rangeOf } from '../../src/rules/profile.ts';
 import { newRun, play } from '../../src/rules/run.ts';
-import { canWait, nextLesson, temptingSocket } from '../../src/table/lessons/plan.ts';
+import { canWait, nextLesson, temptation } from '../../src/table/lessons/plan.ts';
 import { tableWith } from '../rules/table.ts';
 
 const firstRun = (): Run => newRun(FIRST_RUN_SEED, { ...FIRST_PLAN, ...rangeOf(newProfile()) });
@@ -70,7 +70,8 @@ describe('one paper after the other', () => {
   });
 
   it('shows a lamp that tempts exactly one part of her, close to her head', () => {
-    expect(temptingSocket(tableWith(['rose', 'mint', 'rainbow', 'warm']))).toBe(1);
-    expect(temptingSocket(tableWith(['warm']))).toBeNull();
+    const lamps = tableWith(['rose', 'mint', 'rainbow', 'warm']);
+    expect(temptation(lamps)).toEqual({ socket: 1, part: 'antennae' });
+    expect(temptation(tableWith(['warm']))).toBeNull();
   });
 });

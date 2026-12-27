@@ -45,12 +45,12 @@ export const LESSONS = {
   ),
   kiss: t(
     'She has kissed this lamp. It works twice, but if you lose the round, it goes out for tonight.',
-    'Besó esta lámpara. Funciona dos veces, pero si pierdes la ronda, se apaga por esta noche.',
+    'Ella besó esta lámpara. Funciona dos veces, pero si pierdes la ronda, se apaga por esta noche.',
   ),
-  /** The arrow points at the little sign beside the lamp. */
+  /** `more` is the same sentence as on the lamp: her antennae have one more lie. */
   tempt: t(
-    'This lamp tempts her to lie: this part of her has one more lie for you to catch.',
-    'Esta lámpara la tienta a mentir: esta parte de ella tiene una mentira más para pescar.',
+    'This lamp tempts her to lie. {more} Catch it!',
+    'Esta lámpara la tienta a mentir. {more} ¡Péscala!',
   ),
   give: t(
     'Press the lamp she has kissed, and it is hers for good. Until your next card, she cannot lie.',

@@ -1,7 +1,7 @@
 /** Which lesson comes when. Only the rules are asked here, so that it can be tested without a table. */
 import type { LessonId } from '../../content/lessons.ts';
 import { lampKind } from '../../rules/lamps.ts';
-import { PARTS_OF_COLOUR, type Run } from '../../rules/model.ts';
+import { PARTS_OF_COLOUR, type Part, type Run } from '../../rules/model.ts';
 import { afterSwitch } from '../../rules/odds.ts';
 import { canFlipSwitch } from '../../rules/round.ts';
 import { choices } from '../../rules/run.ts';
@@ -37,7 +37,7 @@ const LATER: readonly Lesson[] = [
   { id: 'rule', isDue: ({ run }) => run.tonight.length > 0 },
   { id: 'trick', isDue: ({ run }) => run.tricks.length > 0 },
   { id: 'kiss', isDue: ({ run }) => run.table.kissed.length > 0 },
-  { id: 'tempt', isDue: ({ run }) => run.night > 0 && temptingSocket(run) !== null },
+  { id: 'tempt', isDue: ({ run }) => run.night > 0 && temptation(run) !== null },
   { id: 'give', isDue: ({ run }) => helpsToGive(run) },
 ];
 
@@ -61,12 +61,14 @@ export function nextLesson(
 export const canWait = (id: LessonId): boolean => LATER.some((lesson) => lesson.id === id);
 
 /** A lamp that gives one part of her one more lie. The nearest one to the left of her head is the best one to show. */
-export function temptingSocket({ sockets }: Run): number | null {
-  const tempts = (socket: number): boolean => {
+export function temptation({ sockets }: Run): { socket: number; part: Part } | null {
+  for (const socket of FROM_HER_HEAD) {
     const lamp = sockets[socket];
-    return !!lamp && !lamp.dark && PARTS_OF_COLOUR[lampKind(lamp.id).colour].length === 1;
-  };
-  return FROM_HER_HEAD.find(tempts) ?? null;
+    if (!lamp || lamp.dark) continue;
+    const [part, ...others] = PARTS_OF_COLOUR[lampKind(lamp.id).colour];
+    if (part && !others.length) return { socket, part };
+  }
+  return null;
 }
 
 /** A gift helps as soon as she is pointing at something. */
