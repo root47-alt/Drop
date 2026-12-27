@@ -3,7 +3,7 @@ import { RESULT, START } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import type { DeedId } from '../../rules/deeds.ts';
-import type { Delivery } from '../../rules/delivery.ts';
+import type { Reward } from '../../rules/goals.ts';
 import { lampKind, type LampId } from '../../rules/lamps.ts';
 import { stringKind, type StringId } from '../../rules/strings.ts';
 import { TARIFFS } from '../../rules/tariffs.ts';
@@ -37,8 +37,8 @@ export interface Novelty extends Label {
 const LONG_CORD = 700;
 
 /** `size` is the size of the lamps, 1 is as large as over the table. */
-export const noveltiesOf = (g: Game, deliveries: readonly Delivery[], size: number): Novelty[] =>
-  deliveries.flatMap(({ deed, lamps, tricks, strings }) => [
+export const noveltiesOf = (g: Game, rewards: readonly Reward[], size: number): Novelty[] =>
+  rewards.flatMap(({ deed, brings: { lamps, tricks, strings } }) => [
     ...lamps.map((id) => newLamp(g, id, deed, size)),
     ...tricks.map((id) => newTrick(g, id, deed, size)),
     ...strings.map((id) => newString(g, id, deed, size)),

@@ -23,5 +23,8 @@ export async function visitShop(table: CardTable): Promise<void> {
   await table.perform(choice);
 }
 
+/** A deed was done while you stand there, and Watt has put something new on his counter. */
+export const showNewGoods = (): void => counter?.refresh();
+
 /** You are no robot: you press things on the counter, until you press the way out. */
 export const askAtTheCounter = (): Promise<Choice> => counter!.ask();

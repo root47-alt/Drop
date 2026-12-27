@@ -2,6 +2,7 @@
  * A run from the first night to the last one.
  * `newRun` starts it, `choices` lists what the player can do, `play` does it and tells what happened.
  */
+import { kissPrice, socketsForGlass } from './kisses.ts';
 import { LAMP_IDS, PLAIN_LAMPS, lampKind, type LampId } from './lamps.ts';
 import { canUse, giveLamp, PARTS_TO_SWEETEN, useTrick } from './magic.ts';
 import type { Choice, Event, Picture, Run, Session, Stats } from './model.ts';
@@ -12,6 +13,7 @@ import { BRIBE, bribe, canFlipSwitch, flipSwitch, giveUp, sayWord, takeCard } fr
 import { canTalk, silentAtTheWords } from './claims.ts';
 import {
   buyFuse,
+  buyKiss,
   buyLamp,
   buySticker,
   buyTrick,
@@ -43,10 +45,12 @@ export interface RunOptions {
   gentle?: boolean;
 }
 
-const NO_STATS: Omit<Stats, 'caught'> = {
+/** What a run counts, before anything has happened. */
+export const noStats = (): Stats => ({
   rounds: 0,
   cards: 0,
   bestWatts: 0,
+  caught: { mouth: 0, eyes: 0, antennae: 0, wings: 0 },
   longestRow: 0,
   blackouts: 0,
   returned: 0,
@@ -66,10 +70,12 @@ const NO_STATS: Omit<Stats, 'caught'> = {
   blindNights: 0,
   fullConfessions: 0,
   tricks: 0,
+  stuckOn: [],
+  kissesBought: 0,
   fullString: false,
   lostByLittle: false,
   won: false,
-};
+});
 
 export function newRun(seed: number, options: RunOptions = {}, tell: Session['tell'] = () => {}): Run {
   const { start = 'leftovers', tariff = 1, lamps = LAMP_IDS, tricks = TRICK_IDS, gentle = false } = options;
@@ -83,6 +89,7 @@ export function newRun(seed: number, options: RunOptions = {}, tell: Session['te
     tariff,
     gentle,
     range: { lamps: lamps.filter((id) => !PLAIN_LAMPS.includes(id)), tricks: [...tricks] },
+    fresh: { lamps: [], tricks: [] },
     phase: 'card',
     night: 0,
     again: false,
@@ -106,7 +113,7 @@ export function newRun(seed: number, options: RunOptions = {}, tell: Session['te
     pastRules: [],
     table: { kissed: [] } as unknown as Run['table'],
     shop: null,
-    stats: { ...NO_STATS, caught: { mouth: 0, eyes: 0, antennae: 0, wings: 0 } },
+    stats: noStats(),
   };
   for (const picture of pickSome(random, run.pictures, stickers)) {
     [picture.sticker] = pickSome(random, STICKER_IDS, 1);
@@ -180,7 +187,7 @@ function choicesWithTheBlackout(run: Run): Choice[] {
 }
 
 function choicesInTheShop(run: Run): Choice[] {
-  const { lamps, trick, sticker, notes, chosenNote } = run.shop!;
+  const { lamps, trick, sticker, hasKiss, notes, chosenNote } = run.shop!;
   const free = run.sockets.flatMap((lamp, socket) => (lamp ? [] : [socket]));
   const list: Choice[] = [];
   lamps.forEach((id, offer) => {
@@ -192,6 +199,8 @@ function choicesInTheShop(run: Run): Choice[] {
     list.push(...run.pictures.map((_, picture): Choice => ({ do: 'buy sticker', picture })));
   }
   if (run.fuses < MOST_FUSES && run.dust >= FUSE_PRICE) list.push({ do: 'buy fuse' });
+  if (hasKiss && run.dust >= kissPrice(run))
+    list.push(...socketsForGlass(run).map((socket): Choice => ({ do: 'buy kiss', socket })));
   if (run.dust >= rerollPrice(run)) list.push({ do: 'reroll' });
   notes.forEach((_, note) => {
     if (note !== chosenNote) list.push({ do: 'choose note', note });
@@ -206,6 +215,7 @@ function choicesInTheShop(run: Run): Choice[] {
 /** Does what the player has chosen. Tells what happened, in the order in which it has to be shown. */
 export function play(run: Run, choice: Choice, tell: (event: Event) => void = () => {}): void {
   const session: Session = { run, tell };
+  if (run.shop) run.shop.isTouched = true;
   switch (choice.do) {
     case 'take':
       return takeCard(session, choice.card);
@@ -231,6 +241,8 @@ export function play(run: Run, choice: Choice, tell: (event: Event) => void = ()
       return buySticker(session, choice.picture);
     case 'buy fuse':
       return buyFuse(session);
+    case 'buy kiss':
+      return buyKiss(session, choice.socket);
     case 'sell':
       return sellLamp(session, choice.socket);
     case 'swap':

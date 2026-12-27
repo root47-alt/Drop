@@ -7,8 +7,11 @@
 import { t } from '../content/t.ts';
 import type { T } from '../engine/i18n.ts';
 import type { DeedId } from './deeds.ts';
-import type { Colour, Lamp, Part, Round, Run } from './model.ts';
-import type { PictureId } from './pictures.ts';
+import { isTonight, speaksTonight } from './houserules.ts';
+import type { Colour, Lamp, Part, Picture, Round, Run } from './model.ts';
+import { isLastNight } from './night.ts';
+import { PICTURES, type PictureId } from './pictures.ts';
+import { darkSockets } from './sockets.ts';
 import type { StickerId } from './stickers.ts';
 
 /** The moments at which lamps answer, always from left to right. */
@@ -78,10 +81,26 @@ export interface LampKind {
   /** It burns down after so many rounds. */
   burnsFor?: number;
   on: Partial<Record<Moment, (flare: Flare) => void>>;
+  /** Can it do anything at all in the round that has just been dealt? Most lamps always can. */
+  canWork?: (run: Run, lamp: Lamp) => boolean;
 }
 
 const lamp = (kind: LampKind): LampKind => kind;
 const liesOf = (round: Round, part: Part): number => round.caught.filter((caught) => caught === part).length;
+
+/** What some lamps need before they can do anything. */
+const speaks =
+  (part: Part) =>
+  (run: Run): boolean =>
+    speaksTonight(run, part);
+const inHerFan =
+  (isRight: (picture: Picture) => boolean) =>
+  ({ table }: Run): boolean =>
+    table.fan.some(({ picture }) => picture && isRight(picture));
+const canHearYou = (run: Run): boolean => !isTonight(run, 'earsShut') || run.tricks.includes('letter');
+/** On the last night of the week nobody buys anything any more. Only a piggy lamp still turns dust into light. */
+const canSpendDust = (run: Run): boolean =>
+  !isLastNight(run) || run.sockets.some((lamp) => lamp?.id === 'piggy');
 
 const startsWithFourVolts = { deal: (flare: Flare) => flare.volts(4) };
 const FOUR_VOLTS = t('Every round starts with +4 V.', 'Cada ronda empieza con +4 V.');
@@ -131,6 +150,7 @@ export const LAMPS = {
     colour: 'rose',
     price: 4,
     on: { lie: (flare) => flare.part === 'eyes' && flare.amps(6) },
+    canWork: speaks('eyes'),
   }),
   radio: lamp({
     name: t('Radio lamp', 'Lámpara radio'),
@@ -138,6 +158,7 @@ export const LAMPS = {
     colour: 'mint',
     price: 4,
     on: { lie: (flare) => flare.part === 'antennae' && flare.volts(20) },
+    canWork: speaks('antennae'),
   }),
   moth: lamp({
     name: t('Moth lamp', 'Foco con polilla'),
@@ -151,6 +172,7 @@ export const LAMPS = {
         flare.dust(1);
       },
     },
+    canWork: speaks('wings'),
   }),
   lipstick: lamp({
     name: t('Lipstick lamp', 'Lámpara labial'),
@@ -325,6 +347,7 @@ export const LAMPS = {
     price: 5,
     deed: 'comeback',
     on: { deal: (flare) => flare.amps(5 * flare.run.round) },
+    canWork: (run) => run.round > 0,
   }),
 
   // The dark.
@@ -337,6 +360,7 @@ export const LAMPS = {
     colour: 'clear',
     price: 5,
     on: { deal: (flare) => flare.amps(flare.darkSockets) },
+    canWork: (run) => darkSockets(run) > 0,
   }),
   fireflies: lamp({
     name: t('Firefly jar', 'Frasco de luciérnagas'),
@@ -345,6 +369,7 @@ export const LAMPS = {
     price: 6,
     deed: 'dark',
     on: { switch: (flare) => litLamps(flare.run).length <= 3 && flare.times(3) },
+    canWork: (run) => litLamps(run).length <= 3,
   }),
 
   // Short lives.
@@ -407,6 +432,7 @@ export const LAMPS = {
     colour: 'violet',
     price: 5,
     on: { blackout: (flare) => flare.free && flare.amps(8) },
+    canWork: ({ table }) => table.free,
   }),
   ship: lamp({
     name: t('Ship lantern', 'Farol de barco'),
@@ -434,6 +460,7 @@ export const LAMPS = {
     price: 6,
     deed: 'returned',
     on: { switch: (flare) => flare.round.returned > 0 && flare.times(3) },
+    canWork: canHearYou,
   }),
 
   // Dust.
@@ -443,6 +470,7 @@ export const LAMPS = {
     colour: 'clear',
     price: 3,
     on: { switch: (flare) => flare.round.caught.length > 0 && flare.dust(2) },
+    canWork: canSpendDust,
   }),
   piggy: lamp({
     name: t('Piggy lamp', 'Lámpara alcancía'),
@@ -451,6 +479,7 @@ export const LAMPS = {
     price: 5,
     deed: 'rich',
     on: { switch: (flare) => flare.amps(2 * flare.run.dust) },
+    canWork: (run) => run.dust > 0,
   }),
 
   // The string itself.
@@ -499,6 +528,7 @@ export const LAMPS = {
     colour: 'clear',
     price: 6,
     on: { switch: (flare) => allColoursBurn(flare.run) && flare.times(3) },
+    canWork: (run) => allColoursBurn(run),
   }),
   snail: lamp({
     name: t('Snail lamp', 'Lámpara caracol'),
@@ -532,6 +562,7 @@ export const LAMPS = {
     colour: 'red',
     price: 4,
     on: { pair: (flare) => flare.sticker && flare.amps(5) },
+    canWork: (run) => !isTonight(run, 'cleanBacks') && inHerFan(({ sticker }) => !!sticker)(run),
   }),
 
   // Luck, places and favourite pictures.
@@ -559,6 +590,7 @@ export const LAMPS = {
     colour: 'rose',
     price: 4,
     on: { pair: (flare) => flare.worth === 1 && flare.amps(5) },
+    canWork: inHerFan(({ id }) => PICTURES[id].volts === 1),
   }),
   cat: lamp({
     name: t('Cat lamp', 'Lámpara gato'),
@@ -567,6 +599,7 @@ export const LAMPS = {
     price: 4,
     deed: 'fourStickers',
     on: { pair: (flare) => flare.picture === 'cat' && flare.times(3) },
+    canWork: inHerFan(({ id }) => id === 'cat'),
   }),
   cuckoo: lamp({
     name: t('Cuckoo clock', 'Reloj cucú'),
@@ -604,6 +637,7 @@ export const LAMPS = {
     deed: 'manyReturned',
     label: 'V',
     on: { deal: (flare) => flare.volts(flare.lamp.grown), returned: (flare) => flare.grow(15) },
+    canWork: (run, { grown }) => grown > 0 || canHearYou(run),
   }),
 
   // Early and late in the night.
@@ -617,6 +651,7 @@ export const LAMPS = {
     price: 6,
     deed: 'firstRound',
     on: { switch: (flare) => flare.run.round === 0 && flare.times(3) },
+    canWork: (run) => run.round === 0,
   }),
   emergency: lamp({
     name: t('Emergency light', 'Luz de emergencia'),
@@ -625,6 +660,7 @@ export const LAMPS = {
     price: 5,
     deed: 'lastRound',
     on: { switch: (flare) => flare.run.round === flare.run.rounds - 1 && flare.times(3) },
+    canWork: (run) => run.round === run.rounds - 1,
   }),
   bicycle: lamp({
     name: t('Bicycle lamp', 'Luz de bicicleta'),
@@ -678,6 +714,7 @@ export const LAMPS = {
     deed: 'tricks',
     label: 'A',
     on: { deal: (flare) => flare.amps(flare.lamp.grown), trick: (flare) => flare.grow(3) },
+    canWork: (run, { grown }) => grown > 0 || run.tricks.length > 0,
   }),
   cone: lamp({
     name: t('Road works lamp', 'Luz de obra'),
@@ -689,6 +726,7 @@ export const LAMPS = {
     price: 5,
     deed: 'dared',
     on: { switch: (flare) => flare.amps(3 * flare.run.pastRules.length) },
+    canWork: (run) => run.pastRules.length > 0,
   }),
   genie: lamp({
     name: t('Magic oil lamp', 'Lámpara maravillosa'),
@@ -705,6 +743,7 @@ export const LAMPS = {
     price: 4,
     deed: 'hugeOverload',
     on: {},
+    canWork: canSpendDust,
   }),
   bag: lamp({
     name: t('Shop sign', 'Letrero de tienda'),
@@ -743,7 +782,8 @@ export const LAMPS = {
     colour: 'mint',
     price: 7,
     deed: 'unlucky',
-    on: { night: (flare) => flare.grow(1 - flare.lamp.grown) },
+    // It counts its flights of tonight.
+    on: { night: (flare) => flare.grow(-flare.lamp.grown) },
   }),
   mirror: lamp({
     name: t('Vanity mirror', 'Espejo de tocador'),

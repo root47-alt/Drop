@@ -24,6 +24,8 @@ export function showDeal(counter: Counter, choice: Choice, before: Run, from?: F
       return showSticker(counter, before, choice.picture);
     case 'buy fuse':
       return showFuse(counter, before);
+    case 'buy kiss':
+      return pay(counter, before);
     case 'choose note':
       return showNote(counter);
   }

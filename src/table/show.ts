@@ -268,6 +268,10 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     table.signs.show(run);
   },
 
+  'kiss under glass'({ sounds }) {
+    sounds.kissedLamp();
+  },
+
   'kiss moves'({ strand, sounds }, { kissed }, run) {
     strand.show(run);
     strand.flare(kissed[0]);

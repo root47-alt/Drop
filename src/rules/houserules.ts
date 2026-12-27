@@ -235,3 +235,7 @@ export const payFor = (rules: readonly HouseRuleId[]): number =>
 
 /** Does this house rule hold tonight? */
 export const isTonight = (run: Run, id: HouseRuleId): boolean => run.tonight.includes(id);
+
+/** Can this part of her point at anything tonight? */
+export const speaksTonight = (run: Run, part: Part): boolean =>
+  !run.tonight.some((id) => houseRule(id).silent === part);

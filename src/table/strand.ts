@@ -6,6 +6,7 @@ import { apply, mul, place, type Gfx, type Mat, type RGB, type Tex } from '../en
 import type { Pt } from '../engine/stage.ts';
 import { lampKind, type LampId } from '../rules/lamps.ts';
 import { PARTS_OF_COLOUR, type Run } from '../rules/model.ts';
+import { isKissed } from '../rules/sockets.ts';
 import type { Lights } from '../scenes/world.ts';
 import { Current } from './current.ts';
 import type { LampPicture, LampPictures } from './lampart.ts';
@@ -101,12 +102,12 @@ export class Strand implements Lights {
   }
 
   /** Hangs up what the run has. */
-  show({ sockets, table }: Run): void {
+  show(run: Run): void {
     this.hangings.forEach((hanging, socket) => {
-      const lamp = sockets[socket] ?? null;
+      const lamp = run.sockets[socket] ?? null;
       hanging.lamp = lamp?.id ?? null;
       hanging.lit = !!lamp && !lamp.dark;
-      hanging.kissed = table.kissed.includes(socket);
+      hanging.kissed = isKissed(run, socket);
     });
   }
 
