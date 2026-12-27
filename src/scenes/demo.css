@@ -1,0 +1,7 @@
+/* The last minute of the demo: her face fills the window, so the words go where it is not. The bubble belongs to the print. */
+.at-pane .speech { left: 1330px; top: 640px; width: 540px; } .at-pane .speech::before { top: 52px; }
+.at-pane .writing { left: 58px; top: 610px; width: 400px; }
+.demo-card { position: absolute; z-index: 0; isolation: isolate; left: 1206px; top: 24px; width: 670px; height: 1040px; display: flex; flex-direction: column; align-items: center; }
+.demo-card .sign { width: 600px; height: 265px; flex: none; }
+.demo-card .more { margin: 10px 0 18px; width: 640px; padding: 30px 46px 34px; font-size: 38px; line-height: 1.16; color: var(--ink); background-size: 100% 100%; text-wrap: pretty; }
+.demo-card .ways { display: flex; flex-direction: column; gap: 4px; align-items: center; }

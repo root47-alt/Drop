@@ -1,5 +1,6 @@
 import { t } from './t.ts';
-import type { Bark } from './types.ts';
+import type { Sym } from '../game/duel.ts';
+import type { Bark, Beat, Pose } from './types.ts';
 
 /** No part of her body is left to lie in this hand, only the mouth. A part may also be hidden or honest because of a rule or a bulb, so never say how many you caught. */
 export const faces: Bark[] = [
@@ -37,4 +38,19 @@ export const reads: Record<'holdTake' | 'holdLeave' | 'letTake' | 'letLeave', Ba
     { pose: { eyes: 'sly', mouth: 'flat', ant: 'twitch' }, say: t("That was EASY. What's wrong with it?", 'Muy FÁCIL. A ver, ¿qué TIENE?') },
     { pose: { eyes: 'wide', mouth: 'open', ant: 'flat' }, say: t("Let go? That's what I'd say if it BIT.", '¿Que la suelte? Eso diría yo si MORDIERA.') },
   ],
+};
+
+/** You took the dust off her wings. What she writes about it, by how much of them is left, from none to four of five. Every one can come only once, because it only ever gets less. */
+export const dusted: Beat[] = [
+  { write: t("that's all there was.", 'eso era todo.'), pose: { eyes: 'away', ant: 'droop', wings: 'fold' } },
+  { write: t('one more and i take the bus.', 'una más y me voy en autobús.'), pose: { eyes: 'calm', ant: 'droop', wings: 'fold' } },
+  { write: t('it whistles now, when i turn around.', 'ahora silba cuando me doy la vuelta.'), pose: { eyes: 'away', ant: 'droop', wings: 'droop' } },
+  { write: t("there's a draft in it now.", 'ya le entra el aire.'), pose: { eyes: 'away', ant: 'droop', wings: 'droop' } },
+  { write: t('that was the green.', 'ese era el verde.'), pose: { eyes: 'away', ant: 'droop', wings: 'droop' } },
+];
+
+/** On her own free turns nobody lies and nobody guesses. She only looks at the thing she has got a pair of, and that is how you see what she took. */
+export const likes: Record<Exclude<Sym, 'blackout'>, Pose> = {
+  lamp: { eyes: 'wide', ant: 'up', wings: 'open' }, sweater: { eyes: 'happy', ant: 'up', wings: 'flap' }, spool: { eyes: 'happy', ant: 'up' }, cake: { eyes: 'happy', ant: 'twitch' }, teacup: { eyes: 'closed', ant: 'calm' }, perfume: { eyes: 'closed', ant: 'up' },
+  key: { eyes: 'sly', ant: 'twitch' }, bell: { eyes: 'wide', ant: 'twitch' }, umbrella: { eyes: 'away', ant: 'calm' }, snail: { eyes: 'calm', ant: 'droop' }, scissors: { eyes: 'wide', ant: 'flat', wings: 'fold' }, cat: { eyes: 'cross', ant: 'flat', wings: 'fold' },
 };

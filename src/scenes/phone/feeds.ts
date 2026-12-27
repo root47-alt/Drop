@@ -1,7 +1,8 @@
 import type { EveningScript, Post, T } from '../../content/types.ts';
 import { h } from '../../engine/dom.ts';
 import { damp } from '../../engine/ease.ts';
-import { tr } from '../../engine/i18n.ts';
+import { getLang, tr } from '../../engine/i18n.ts';
+import { glue } from '../../engine/words.ts';
 import type { Game } from '../../game.ts';
 import type { Part } from '../../game/talk.ts';
 import { loud, whole } from '../../ui/loud.ts';
@@ -45,27 +46,31 @@ function rays(soft: boolean): string { const a = soft ? '#f3bdd1' : '#ff4f95', b
 // ---------------------------------------------------------------- @nolights
 interface Shut { trust: number; post: Post; el: HTMLElement; open: boolean }
 export class NoLights implements App {
-  readonly id = 'nolights'; readonly el = h('div'); private list = h('div.ph-notes.hit'); private inner = h('div.in'); private shuts: Shut[] = []; private writing: { cs: HTMLElement[]; n: number; at: number } | null = null; private chain = h('div.ph-chain'); private ready = 0; private goal: number | null = null;
+  readonly id = 'nolights'; readonly el = h('div'); private list = h('div.ph-notes.hit'); private inner = h('div.in'); private shuts: Shut[] = []; private writing: { cs: HTMLElement[]; n: number; at: number } | null = null; private chain = h('div.ph-chain'); /** Posts you have not read yet. */ private fresh = 0; /** Locks you know about: they can be opened, and the tab has said so. */ private told = new Set<Shut>(); private goal: number | null = null;
   constructor(readonly g: Game, readonly phone: Phone, readonly live: Live, readonly e: EveningScript, readonly part: Part, readonly trust: () => number) {
     const fol = h('span'); live.do(() => { fol.textContent = tr(P.follower); }); this.el.append(drawn(788, 1200, dark()), h('div.top', null, h('div.nm', null, '@nolights'), h('div.fol', null, h('i', { html: svg(44, 44, grp(ln([[-14, 16, 3], [-10, 2, 6], [0, -2, 6], [10, 2, 6], [14, 16, 3]], MINT, 2) + dot(0, -12, 8, MINT, 2), 'translate(22 22)')) }), fol)), this.chain, this.list); this.list.append(this.inner); scroller(g, this.list);
+    const down = h('i.ph-below', { html: svg(90, 60, ln([[14, 14, 5], [45, 44, 10], [77, 12, 4]], INK, 3, 1) + ln([[16, 14, 3], [45, 42, 6], [75, 13, 2]], MINT, 3, 1)) }); down.addEventListener('click', () => { g.snd.sfx('ui_move'); this.list.scrollBy({ top: 420, behavior: 'smooth' }); }); this.el.append(down);
     // What she trained comes first: it is the only line here that wins hands, and a stranger reads one line.
-    if (e.practised) this.post(e.practised[part as 'eyes'], '', part); e.nolights.forEach((p, i) => this.post(p, e.day === 3 && i === 1 ? 'd3c' : e.day === 6 && i === 2 ? 'd6a' : '')); for (const s of e.secret ?? []) this.shut(s.trust, s.post); this.draw();
+    if (e.practised) this.post(e.practised[part as 'eyes'], '', part); e.nolights.forEach((p, i) => this.post(p, e.day === 3 && i === 1 ? 'd3c' : e.day === 6 && i === 2 ? 'd6a' : '')); for (const s of e.secret ?? []) this.shut(s.trust, s.post); this.fresh = this.inner.querySelectorAll('.ph-line').length; this.draw();
   }
   private post(p: Post, pic = '', part?: Part, top = false): HTMLElement {
     const say = h('p'), el = h(`div.ph-line${part ? '.part' : pic ? '.has' : ''}`, null, part ? h('i.doodle', { html: svg(150, 150, grp(PRACTICE[part as 'eyes'](), 'translate(75 75)')) }) : null, h('div.tx', null, pic ? h('div.pic', { html: svg(230, 246, print()) }, picture(pic)) : null, say, p.at ? h('small') : null)); this.live.do(() => { say.replaceChildren(...whole(bare(p.t))); const at = el.querySelector('small'); if (at && p.at) at.textContent = `@ ${tr(p.at)}`; });
     if (top) this.inner.prepend(el); else this.inner.append(el); return el;
   }
   /** What she says about you while you chat ends up here as well. */
-  note(t: T): void { const el = this.post({ t }, '', undefined, true); el.classList.add('new'); if (this.phone.app !== 'nolights') this.phone.badge('nolights', ++this.ready); }
-  private shut(trust: number, post: Post): void { const el = h('button.ph-shut', null, h('i.lock'), h('div.bar'), h('small')); const s: Shut = { trust, post, el, open: false }; el.addEventListener('click', () => this.tap(s)); this.shuts.push(s); this.inner.append(el); this.live.do(() => this.paint(s)); }
-  private paint(s: Shut): void { if (s.open) return; const can = this.trust() >= s.trust; s.el.classList.toggle('can', can); s.el.toggleAttribute('data-go', can); if (can) s.el.dataset.go = 'open'; const bar = s.el.querySelector<HTMLElement>('.bar')!; bar.innerHTML = svg(560, 96, scribble(s.trust * 7 + this.shuts.indexOf(s), can ? '#4d3f86' : '#2c2450')); s.el.querySelector('.lock')!.innerHTML = svg(110, 120, padlock(false, can ? WARM : '#7d74a6')); s.el.querySelector('small')!.textContent = tr(can ? P.open : P.shut); }
+  note(t: T): void { const el = this.post({ t }, '', undefined, true); el.classList.add('new'); if (this.phone.app !== 'nolights') this.phone.badge('nolights', ++this.fresh); }
+  private shut(trust: number, post: Post): void { const el = h('button.ph-shut', { 'data-perch': 'right' }, h('i.lock'), h('div.bar'), h('small')); const s: Shut = { trust, post, el, open: false }; el.addEventListener('click', () => this.tap(s)); this.shuts.push(s); this.inner.append(el); this.live.do(() => this.paint(s)); }
+  private paint(s: Shut): void {
+    if (s.open) return; const n = this.trust(), can = n >= s.trust, left = Math.ceil(s.trust) - Math.floor(n), first = this.shuts.find((x) => !x.open && n < x.trust) === s; s.el.classList.toggle('can', can); s.el.toggleAttribute('data-go', can); if (can) s.el.dataset.go = 'open'; s.el.querySelector('.bar')!.innerHTML = svg(560, 52, scribble(s.trust * 7 + this.shuts.indexOf(s), can ? '#4d3f86' : '#2c2450'));
+    s.el.querySelector('.lock')!.innerHTML = svg(110, 120, padlock(false, can ? WARM : '#7d74a6')); s.el.querySelector('small')!.replaceChildren(...whole(can ? tr(P.open) : glue(getLang(), tr(left > 1 ? P.links : P.link1, { n: left }), first ? tr(P.breaks) : '')));
+  }
   /** Six links between you and her. One snaps for every step of trust. */
   private draw(): void {
     const n = this.trust(); let back = '', s = ''; for (let i = 0; i < 6; i++) { const free = n >= i + 1, half = !free && n > i, x = 62 + i * 98, y = 40 + 5 * Math.sin(i * 1.3), c = free ? MINT : half ? '#b3a6e6' : '#6f63a6'; s += free ? snapped(i, x, y, c) : grp(link(i, c, half), `translate(${x} ${y}) rotate(${wob(i, 3) * 4})`); if (n < i + 2 && !free) back += grp(joint(i, c), `translate(${x + 49} ${y})`); }
-    this.chain.innerHTML = svg(760, 96, back + s + grp(padlock(n >= 6, n >= 6 ? MINT : '#9a8dd0'), 'translate(622 -16) rotate(7) scale(.98)')); const k = this.shuts.filter((x) => !x.open && this.trust() >= x.trust).length; for (const x of this.shuts) this.paint(x); if (this.phone.app !== 'nolights') this.phone.badge('nolights', (this.ready = Math.max(this.ready, this.e.nolights.length + (this.e.practised ? 1 : 0) + k)));
+    this.chain.innerHTML = svg(760, 96, back + s + grp(padlock(n >= 6, n >= 6 ? MINT : '#9a8dd0'), 'translate(622 -16) rotate(7) scale(.98)')); for (const x of this.shuts) { this.paint(x); if (!x.open && n >= x.trust && !this.told.has(x)) { this.told.add(x); this.fresh++; } } if (this.phone.app !== 'nolights') this.phone.badge('nolights', this.fresh);
   }
   refresh(): void { this.draw(); }
-  shown(): void { this.ready = 0; for (const [i, e] of [...this.inner.children].entries()) e.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 60 + i * 90, fill: 'backwards' }); }
+  shown(): void { this.fresh = 0; for (const [i, e] of [...this.inner.children].entries()) e.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: 60 + i * 90, fill: 'backwards' }); }
   private tap(s: Shut): void {
     if (s.open) return; if (this.trust() < s.trust) { this.g.snd.sfx('ui_deny', { vol: 0.6 }); s.el.animate([{ transform: 'translateX(-7px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-4px)' }, { transform: 'none' }], { duration: 200 }); return; }
     // The lock gives way, the scribble is wiped off, and the line writes itself.
@@ -93,7 +98,7 @@ const snapped = (i: number, x: number, y: number, c: string): string => {
 /** A small print with a pale rim, and a strip of tape that has seen better days. */
 const print = (): string => { const o: [number, number][] = [[5, 8], [120, 4], [225, 9], [222, 124], [226, 238], [112, 242], [7, 239], [9, 120]]; return path(poly(o) + poly([[20, 22], [19, 204], [209, 206], [211, 24]]), '#cdd4b4', 'fill-rule="evenodd"') + shade(o, 9, '#98a084', 3, false) + ln([...o, o[0], o[1]].map(([x, y], i) => [x, y, i > 2 && i < 7 ? 6.5 : 3.2] as const), '#05040a', 3, 0.7, 1) + ln([[20, 22, 3], [19, 204, 4], [19, 204, 4], [209, 206, 4], [209, 206, 4], [211, 24, 3], [211, 24, 3], [20, 22, 3]], '#05040a', 5, 0.7, 1) + sh([[78, -8], [150, -14], [154, 14], [82, 20]], '#8f84bd', false, 'opacity=".9"') + ln([[82, 20, 1], [120, 17, 4], [154, 14, 1]], '#05040a', 2); };
 /** A line that has been crossed out so well that nobody can read it. */
-function scribble(seed: number, c: string): string { let s = ''; for (let r = 0; r < 2; r++) { const p: [number, number, number][] = []; const w = r ? 380 + 120 * rnd(seed, 1) : 540, y = 28 + r * 42; for (let i = 0; i <= 26; i++) p.push([6 + (i / 26) * (w - 12), y + (i % 2 ? 13 : -12) + 4 * wob(i, seed + r), 7 + 5 * rnd(i, seed)]); s += ln(p, c, seed + r, 0.8, 4) + ln(p.map(([x, y0, t], i) => [x + 9, y + (i % 2 ? -9 : 11) * rnd(i, seed + 3), t * 0.7] as const), c, seed + r + 9, 0.8, 4); } return s; }
+function scribble(seed: number, c: string): string { const w = 440 + 110 * rnd(seed, 1), p = Array.from({ length: 27 }, (_, i) => [6 + (i / 26) * (w - 12), 27 + (i % 2 ? 13 : -12) + 4 * wob(i, seed), 7 + 5 * rnd(i, seed)] as [number, number, number]); return ln(p, c, seed, 0.8, 4) + ln(p.map(([x, , t], i) => [x + 9, 27 + (i % 2 ? -9 : 11) * rnd(i, seed + 3), t * 0.7] as const), c, seed + 9, 0.8, 4); }
 /** What she trained today, as a doodle in the margin. */
 const PRACTICE: Record<'eyes' | 'antennae' | 'wings', () => string> = {
   eyes: () => ln([[-46, 2, 3], [-24, -20, 7], [4, -26, 8], [30, -16, 7], [48, 6, 3]], MINT, 1) + ln([[-40, 6, 2], [-10, 26, 5], [24, 20, 5], [46, 6, 2]], MINT, 2) + ln(ring(2, -1, 17, 17, 6, 3, 9), PINK, 2) + ln([[-24, -22, 4], [-34, -38, 1]], MINT) + ln([[4, -28, 4], [4, -46, 1]], MINT) + ln([[30, -18, 4], [42, -34, 1]], MINT),

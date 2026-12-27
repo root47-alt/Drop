@@ -11,6 +11,11 @@ const PAD: [number, Key][] = [[0, 'ok'], [1, 'back'], [2, 'light'], [3, 'trick']
 const ARROWS: Key[] = ['left', 'right', 'up', 'down'];
 
 export type Mode = 'mouse' | 'touch' | 'keys';
+/** What stands on the buttons. */
+export type PadKind = 'xbox' | 'ps' | 'nin';
+const PS = /054c|sony|dualsense|dualshock/i, /** A and B, X and Y have changed places there: whoever holds one presses A for yes, wherever it is. */ NIN = /057e|nintendo|joy-con|switch/i;
+/** So far (in pixels of the window) a mouse has to go before it takes over from keys and pads: a table that shakes is no hand. */
+const NUDGE = 7;
 /** What a scene listens to. Newest layer first; return true to keep the event. */
 export interface Layer {
   move?(p: Pt, touch: boolean): boolean | void;
@@ -29,7 +34,7 @@ export class Input {
   private layers: Layer[] = [];
   private pad = new Map<Key, number>();
   /** Pads that the page does not see itself: what each source says is down. poll() joins them with the browser's own pads, so a button that two of them report counts once. */
-  private far = new Map<string, readonly Key[]>(); private fresh = new Set<Key>(); private gone = new Map<Key, number>(); /** Steam knows better than the browser. */ kind: 'xbox' | 'ps' | null = null;
+  private far = new Map<string, readonly Key[]>(); private fresh = new Set<Key>(); private gone = new Map<Key, number>(); /** Steam knows better than the browser. */ kind: PadKind | null = null;
   /** Keys held right now, keyboard and pad together. */
   readonly held = new Set<Key>();
   onMode: (m: Mode) => void = () => {};
@@ -39,7 +44,7 @@ export class Input {
   constructor(private stage: Stage) {
     const at = (e: PointerEvent) => { const q = stage.map(e.clientX, e.clientY); this.p.x = q.x; this.p.y = q.y; this.setMode(e.pointerType === 'touch' ? 'touch' : 'mouse'); return { ...this.p }; };
     const t = (e: PointerEvent) => e.pointerType === 'touch'; const el = stage.canvas;
-    addEventListener('pointermove', (e) => { const q = at(e); this.send((l) => l.move?.(q, t(e))); });
+    let rest = { x: 0, y: 0 }; addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || this.mode !== 'keys') rest = { x: e.clientX, y: e.clientY }; else if (Math.hypot(e.clientX - rest.x, e.clientY - rest.y) < NUDGE) return; const q = at(e); this.send((l) => l.move?.(q, t(e))); });
     addEventListener('pointerdown', () => this.onAny(), true);
     el.addEventListener('pointerdown', (e) => { const q = at(e); this.down = true; try { el.setPointerCapture(e.pointerId); } catch { /* not all pointers can be captured */ } this.send((l) => l.down?.(q, t(e))); });
     const up = (e: PointerEvent) => { const q = at(e); if (!this.down) return; this.down = false; this.send((l) => l.up?.(q, t(e))); if (t(e)) { this.p.x = -9999; this.p.y = -9999; } };
@@ -67,10 +72,10 @@ export class Input {
   feed(from: string, held: readonly Key[]): void { for (const k of held) this.fresh.add(k); this.far.set(from, held); }
   /** Gamepads have no events: call once per frame. On the desktop only while the window is in front: there the game also runs behind others. */
   poll(now: number): void {
-    const pads = window.shell && !document.hasFocus() ? [] : navigator.getGamepads?.() ?? []; const held = new Set<Key>(this.fresh); this.fresh.clear(); for (const l of this.far.values()) for (const k of l) held.add(k); const ps = pads.some((g) => g && /054c|sony|dualsense|dualshock/i.test(g.id));
-    for (const g of pads) { if (!g) continue; for (const [i, k] of PAD) if (g.buttons[i]?.pressed) held.add(k); const x = g.axes[0] ?? 0, y = g.axes[1] ?? 0; if (x < -0.55) held.add('left'); if (x > 0.55) held.add('right'); if (y < -0.55) held.add('up'); if (y > 0.55) held.add('down'); }
+    const pads = window.shell && !document.hasFocus() ? [] : navigator.getGamepads?.() ?? []; const held = new Set<Key>(this.fresh); this.fresh.clear(); for (const l of this.far.values()) for (const k of l) held.add(k); const seen: PadKind = pads.some((g) => g && PS.test(g.id)) ? 'ps' : pads.some((g) => g && NIN.test(g.id)) ? 'nin' : 'xbox';
+    for (const g of pads) { if (!g) continue; const swap = NIN.test(g.id); for (const [i, k] of PAD) if (g.buttons[swap && i < 4 ? i ^ 1 : i]?.pressed) held.add(k); const x = g.axes[0] ?? 0, y = g.axes[1] ?? 0; if (x < -0.55) held.add('left'); if (x > 0.55) held.add('right'); if (y < -0.55) held.add('up'); if (y > 0.55) held.add('down'); }
     for (const k of held) { const t = this.pad.get(k); if (t === undefined && now - (this.gone.get(k) ?? -9) < 0.05) { this.pad.set(k, Infinity); continue; } // the same press again, from a slower source
-      if (t === undefined || (now > t && ARROWS.includes(k))) { this.pad.set(k, now + (t === undefined ? 0.38 : 0.13)); this.setMode('keys', this.kind ?? (ps ? 'ps' : 'xbox')); this.onAny(); this.held.add(k); this.press(k); } }
+      if (t === undefined || (now > t && ARROWS.includes(k))) { this.pad.set(k, now + (t === undefined ? 0.38 : 0.13)); this.setMode('keys', this.kind ?? seen); this.onAny(); this.held.add(k); this.press(k); } }
     for (const k of [...this.pad.keys()]) if (!held.has(k)) { this.pad.delete(k); this.gone.set(k, now); this.release(k); }
   }
 }

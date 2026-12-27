@@ -4,8 +4,10 @@
  *
  *   node electron/names.mjs           says what is wrong, in words
  *   node electron/names.mjs steam     the same, and your own names and numbers have to be there: for the upload
+ *   node electron/names.mjs demo      the numbers of the free demo. Also: demo steam
  */
 import fs from 'node:fs'; import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url';
+import edition from './edition.cjs';
 
 const file = new URL('./config.cjs', import.meta.url), CURLY = /[\u2018\u2019\u201c\u201d]/;
 /** Where the words [what] stand in the text, for people: line numbers from 1. 0: nowhere. */
@@ -19,7 +21,7 @@ export const slip = (text, stack) => {
 };
 
 /** Everything that is wrong with the names and numbers, as [line, sentence]. */
-export const wrong = (c, steam = false, text = '') => {
+export const wrong = (c, steam = false, text = '', demo = false) => {
   const list = [], say = (key, words) => list.push([line(text, new RegExp(`^\\s*${key}\\s*:`)), words]), whole = (n) => Number.isInteger(n) && n > 0;
   for (const k of ['studio', 'game', 'copyright']) if (typeof c[k] !== 'string' || !c[k].trim()) say(k, `${k} is empty.`);
   for (const k of ['studioFolder', 'gameFolder', 'exe']) if (!/^[A-Za-z0-9]+$/.test(c[k])) say(k, `${k} may only have the letters A to Z and digits: no spaces, no accents, no signs. There it says "${c[k]}".`);
@@ -31,16 +33,22 @@ export const wrong = (c, steam = false, text = '') => {
     else if (c.depots[p] === c.appId) say('depots', `The number behind ${p} in depots is the AppID. A depot has a number of its own, usually the AppID plus 1: steam/README.md, step 3.`);
     else if (steam && [481, 482, 483].includes(c.depots[p])) say('depots', `The number behind ${p} in depots is still the one of the test game. Put the number of your own depot there: steam/README.md, step 3.`);
   }
+  if (demo) {                                              // the demo has two numbers of its own, and its button leads to the page of the game
+    const d = c.demo ?? {}, at = (words) => say('demo', words);
+    if (!whole(d.appId)) at(`appId in demo has to be a number, without quotes, like 3123460. There it says ${JSON.stringify(d.appId)}.`); else if (d.appId === c.appId && d.appId !== 480) at('appId in demo is the AppID of the game. On Steam the demo is an app of its own, with its own number: steam/README.md, "The free demo".');
+    for (const p of Array.isArray(c.upload) ? c.upload : []) if (!whole(d.depots?.[p])) at(`The number behind ${p} in demo has to be a number, without quotes, like 3123461. There it says ${JSON.stringify(d.depots?.[p])}.`); else if (steam && [484, 485, 486].includes(d.depots[p])) at(`The number behind ${p} in demo is still the one of the test game. Put the number of the depot there that belongs to the demo.`);
+    if (steam && d.appId === 480) at('The demo still has the test number 480. Put its own AppID there: steam/README.md, "The free demo".');
+  }
   if (steam && c.appId === 480) say('appId', 'The game still has the test number 480. Put your own AppID into electron/config.cjs first: steam/README.md, step 1.');
   if (steam && c.studioFolder === 'StudioName') say('studioFolder', 'studioFolder is still "StudioName". It becomes the folder of the saves and can never change again after the release, so your own name has to be there before the first upload: steam/README.md, step 1.');
   return list;
 };
 
-/** The checked file. If it is not all right, the reasons, and the end. GitHub shows them on the first page of the run. */
-export const config = (steam = false) => {
-  const text = fs.readFileSync(file, 'utf8'); let c = null, list; try { c = createRequire(import.meta.url)('./config.cjs'); list = wrong(c, steam, text); } catch (e) { list = [slip(text, String(e.stack))]; }
+/** The checked file, as the names of the game or of its demo (edition.cjs). If it is not all right, the reasons, and the end. GitHub shows them on the first page of the run. */
+export const config = (steam = false, demo = false) => {
+  const text = fs.readFileSync(file, 'utf8'); let c = null, list; try { c = createRequire(import.meta.url)('./config.cjs'); list = wrong(c, steam, text, demo); } catch (e) { list = [slip(text, String(e.stack))]; }
   for (const [n, words] of list) console.error(process.env.GITHUB_ACTIONS ? `::error file=electron/config.cjs${n ? `,line=${n}` : ''},title=electron/config.cjs::${words.replaceAll('%', '%25')}` : `electron/config.cjs${n ? `, line ${n}` : ''}: ${words}`);
-  if (list.length) process.exit(1); return c;
+  if (list.length) process.exit(1); return edition.of(c, demo);
 };
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) { const c = config(process.argv.includes('steam')); console.log(`electron/config.cjs is all right: ${c.game} by ${c.studio}, AppID ${c.appId}, saves in ${c.studioFolder}/${c.gameFolder}`); }
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) { const c = config(process.argv.includes('steam'), process.argv.includes('demo')); console.log(`electron/config.cjs is all right: ${c.game} by ${c.studio}, AppID ${c.appId}, saves in ${c.studioFolder}/${c.gameFolder}`); }

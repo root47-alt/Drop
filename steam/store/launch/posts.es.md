@@ -60,7 +60,7 @@ Anoche un faro me guiñó el ojo. Luego se lo guiñó a un BARCO. Bloqueado.
 Enséñame la boca que me dibujaste. La mía la usé TODA la noche. El chofer del autobús le dio las buenas noches.
 ```
 
-Sirve si la demo trae la escena del dibujo: `../CHECKLIST.es.md`, paso 8. Y otra vez en la semana del estreno.
+La demo termina justo con una imagen de esa boca y un botón para guardarla. Sirve otra vez en la semana del estreno.
 
 **9 · Primer día de Next Fest, 14 de junio.** Imagen: abre sus cartas en abanico. Enlace a la demo.
 

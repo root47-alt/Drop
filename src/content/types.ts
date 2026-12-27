@@ -1,3 +1,5 @@
+import type { Gesture } from '../art/gestures.ts';
+import type { Item } from '../art/items.ts';
 import type { T } from '../engine/i18n.ts';
 import type { Part } from '../game/talk.ts';
 
@@ -19,7 +21,7 @@ export type MouthShape = 'smile' | 'grin' | 'smirk' | 'open' | 'laugh' | 'pout' 
 export type Ant = 'calm' | 'up' | 'flat' | 'droop' | 'left' | 'right' | 'twitch' | 'ears';
 export type Wings = 'calm' | 'open' | 'fold' | 'flap' | 'droop';
 export type Body = 'sit' | 'lean' | 'back' | 'low' | 'flop' | 'turn' | 'gone';
-export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wings; body?: Body; /** 0 to 1. Fades by itself. */ blush?: number; /** What her hands do when there are no cards. 'folded' = on the table, as always. 'air' = they hold five cards that are not there. */ hands?: 'folded' | 'air'; /** Where she looks until her eyes change again. Without it they follow you. */ look?: 'you' | 'lamp' | 'window' | 'table' | 'candle' | 'hand' | 'ceiling' | 'paper' | 'fridge' }
+export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wings; body?: Body; /** 0 to 1. Fades by itself. */ blush?: number; /** Where she looks until her eyes change again. Without it they follow you. */ look?: 'you' | 'lamp' | 'window' | 'table' | 'candle' | 'hand' | 'ceiling' | 'paper' | 'fridge'; /** What her hands do for this moment (src/art/gestures.ts). The next pose without `hands` folds her arms again. 'air' = they hold five cards that are not there. */ hands?: 'arms' | 'air' | Gesture; /** A small thing that she holds up between thumb and finger (src/art/items.ts). Her arm comes up by itself, and the next pose without `item` puts it away. */ item?: Item }
 
 /**
  * What she can write on. Without it a line stands in the air: her inner voice.
@@ -186,13 +188,17 @@ export interface EveningScript {
   /** Watt behind his counter. One line. */
   watt?: T;
   /** Evening 4 and 5: messages from an unknown number with an offer that leads to an ending. */
-  unknown?: { t: T[]; offer: T; cost: number; ending: EndingId };
+  unknown?: { t: T[]; offer: T; cost: number; ending: EndingId; /** You told them that it is the wrong number. */ no: T };
+  /** @nolights, when lights have come back into empty sockets since last night. */
+  lights?: T;
 }
 
 /** The same evening in the second week and every week after it, when she remembers. What is missing here is taken from the first week. */
-export type AgainScript = Pick<EveningScript, 'chat' | 'noa'> & Partial<Pick<EveningScript, 'glows' | 'nolights' | 'secret' | 'practised' | 'watt'>>;
+export type AgainScript = Pick<EveningScript, 'chat' | 'noa'> & Partial<Pick<EveningScript, 'glows' | 'nolights' | 'lights' | 'secret' | 'practised' | 'watt'>>;
 
 export interface Present { id: GiftId; cost: number; name: T; rule: T; /** What happens when you give it to her. */ given: Beat[] }
+/** What Watt says when something is yours: for bulbs and tricks one of a few, for a present its own. */
+export type Sold = { bulb: T[]; trick: T[] } & Record<GiftId, T>;
 export interface Truth { id: string; /** First night it can come up. */ from: number; q: T; a: Beat[] }
 export interface Dare { id: string; from: number; t: T; beats: Beat[] }
 export interface Ending { id: EndingId; n: number; name: T; /** Hint on the wall while it is still locked. */ hint: T; beats: Beat[]; /** The last dry line on the ending picture. */ closer: T }

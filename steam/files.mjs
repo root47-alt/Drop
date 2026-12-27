@@ -3,7 +3,7 @@
  *
  *   npm run steam:files
  *
- *   app_build.vdf, depot_build_*.vdf   what is uploaded (upload.bat, upload.sh)     from electron/config.cjs
+ *   app_build.vdf, depot_build_*.vdf   what is uploaded (upload.bat, upload.sh)     from electron/config.cjs. With _demo: the same for the free demo
  *   achievements/                      two tables for the import, one to read       from src/content/achievements.ts
  *   controller_config/                 what the buttons of a pad do, Steam Input    from LAYOUT in src/engine/shell.ts and src/content/pad.ts
  *
@@ -13,13 +13,14 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import edition from '../electron/edition.cjs';
 import { config as names } from '../electron/names.mjs';
 import { achievements } from '../src/content/achievements.ts';
 import { PAD } from '../src/content/pad.ts';
 import { LANGS } from '../src/engine/i18n.ts';
 import { LAYOUT, STEAM } from '../src/engine/shell.ts';
 
-const require = createRequire(import.meta.url), config = names(), { version } = require('../package.json'), here = path.dirname(fileURLToPath(import.meta.url));
+const require = createRequire(import.meta.url), config = names(), demo = edition.of(config, true), { version } = require('../package.json'), here = path.dirname(fileURLToPath(import.meta.url));
 /** English and Spanish stand in the scripts, every other language has a book in src/content/lang. Without one the game does not speak it, and then Steam hears nothing of it either. */
 const books = {}; for (const { id } of LANGS) { const f = path.join(here, `../src/content/lang/${id}.ts`); if (fs.existsSync(f)) books[id] = (await import(pathToFileURL(f).href)).default; }
 const find = (t, l) => t[l] ?? books[l][`${t.en}|${t.es}`] ?? books[l][t.en];
@@ -38,14 +39,15 @@ const head = '// Written by `npm run steam:files`. Changes in here are lost at t
 
 // ---------------------------------------------------------------- what is uploaded. Paths with \ like in Valve's examples; upload.sh turns them round for Linux and macOS
 const SYSTEMS = { win32: ['windows', 'win32-x64', 'Windows'], linux: ['linux', 'linux-x64', 'Linux'], darwin: ['macos', 'darwin-arm64', 'macOS'] };
-const appBuild = () => head + vdf([['AppBuild', [
-  ['AppID', config.appId], ['Desc', `v${version}`, 'a note for you, players never see it'], ['Preview', 0, '1 = a rehearsal: everything is checked, nothing is uploaded'],
+const part = (c) => (c.isDemo ? 'demo_' : ''), depotFile = (p, c) => `depot_build_${part(c)}${SYSTEMS[p][0]}.vdf`;
+const appBuild = (c) => head + vdf([['AppBuild', [
+  ['AppID', c.appId], ['Desc', `v${version}`, 'a note for you, players never see it'], ['Preview', 0, '1 = a rehearsal: everything is checked, nothing is uploaded'],
   ['SetLive', '', 'the name of a beta branch, if every upload should go there at once. The branch "default" can only be changed on the website'],
-  ['ContentRoot', '..\\release\\steam'], ['BuildOutput', '..\\release\\steam-output', 'logs, and a memory that makes the next upload faster'],
-  ['Depots', config.upload.map((p) => [config.depots[p], `depot_build_${SYSTEMS[p][0]}.vdf`, SYSTEMS[p][2]])],
+  ['ContentRoot', `..\\release\\steam${c.isDemo ? '-demo' : ''}`], ['BuildOutput', '..\\release\\steam-output', 'logs, and a memory that makes the next upload faster'],
+  ['Depots', c.upload.map((p) => [c.depots[p], depotFile(p, c), SYSTEMS[p][2]])],
 ]]]);
-const depotBuild = (p) => head + vdf([['DepotBuild', [
-  ['DepotID', config.depots[p]], ['FileMapping', [['LocalPath', `${config.exe}-${SYSTEMS[p][1]}\\*`], ['DepotPath', '.'], ['Recursive', 1]]],
+const depotBuild = (p, c) => head + vdf([['DepotBuild', [
+  ['DepotID', c.depots[p]], ['FileMapping', [['LocalPath', `${c.exe}-${SYSTEMS[p][1]}\\*`], ['DepotPath', '.'], ['Recursive', 1]]],
   ...['*.pdb', '*.map', '*.log', 'steam_appid.txt'].map((f) => ['FileExclusion', f]),
 ]]]);
 
@@ -94,12 +96,12 @@ const manifest = () => vdf([['Action Manifest', [['configurations', Object.entri
 
 /** Path inside steam/ and what stands in it. */
 export const files = () => ({
-  'app_build.vdf': appBuild(), ...Object.fromEntries(Object.keys(SYSTEMS).map((p) => [`depot_build_${SYSTEMS[p][0]}.vdf`, depotBuild(p)])),
+  ...Object.fromEntries([config, demo].flatMap((c) => [[`app_build${c.isDemo ? '_demo' : ''}.vdf`, appBuild(c)], ...Object.keys(SYSTEMS).map((p) => [depotFile(p, c), depotBuild(p, c)])])),
   'achievements/achievements-definitions.csv': definitions(), 'achievements/achievements-localization.csv': texts(), 'achievements/achievements.md': table(),
   'controller_config/actions.vdf': manifest(), ...Object.fromEntries(Object.entries(PADS).map(([type, [file, extra]]) => [`controller_config/${file}.vdf`, layout(type, extra)])),
 });
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   for (const [f, text] of Object.entries(files())) { const p = path.join(here, f); fs.mkdirSync(path.dirname(p), { recursive: true }); const old = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null; if (old !== text) { fs.writeFileSync(p, text); console.log(old === null ? 'new      ' : 'changed  ', `steam/${f}`); } }
   for (const [l, n] of Object.entries(waiting)) console.log(`left out: ${l}, ${n} of ${all.length} texts have no translation yet`);
-  console.log(config.appId === 480 ? 'Still with the test number 480: put your AppID into electron/config.cjs before the upload.' : `For AppID ${config.appId}.`);
+  console.log(config.appId === 480 ? 'Still with the test number 480: put your AppID into electron/config.cjs before the upload.' : `For AppID ${config.appId}${demo.appId === 480 ? '. The demo has no number of its own yet' : `, demo ${demo.appId}`}.`);
 }

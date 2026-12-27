@@ -4,31 +4,31 @@ Written by `npm run steam:files` from `src/content/achievements.ts`. To read, no
 
 Every achievement needs a picture of its own, 256 x 256, called `NAME_ACHIEVED.png`, for example `END_GOODNIGHT_ACHIEVED.png`. Steam makes the grey one by itself.
 
-| Name for the program | Hidden | English | Español |
-|---|---|---|---|
-| `END_GOODNIGHT` |  | **Best Performance in a Blanket**<br>Ending 1: GOOD NIGHT. | **Mejor actuación bajo una cobija**<br>Final 1: BUENAS NOCHES. |
-| `END_LIGHTSOUT` |  | **It Was Here Somewhere**<br>Ending 2: LIGHTS OUT. | **Por aquí estaba**<br>Final 2: SIN LUZ. |
-| `END_WRAPPED` | yes | **Arms In**<br>Ending 3: WRAPPED UP. | **Brazos adentro**<br>Final 3: PARA REGALO. |
-| `END_WINDOW` | yes | **Nothing Personal**<br>Ending 4: SOMEONE ELSE'S WINDOW. | **Nada personal**<br>Final 4: LA VENTANA DE ALGUIEN MÁS. |
-| `END_THREADBARE` | yes | **Employee of the Month**<br>Ending 5: THREADBARE. | **Empleada del mes**<br>Final 5: DESHILACHADA. |
-| `END_SPECIMEN` | yes | **Read the Label**<br>Ending 6: SPECIMEN. | **Lee la etiqueta**<br>Final 6: EJEMPLAR. |
-| `END_BZZT` | yes | **Tough Crowd**<br>Ending 7: BZZT. | **Público difícil**<br>Final 7: BZZT. |
-| `END_SLEEP` | yes | **Talk to the Hand**<br>Ending 8: SLEEP MODE. | **De puño y letra**<br>Final 8: MODO SUEÑO. |
-| `END_WINNER` | yes | **Congratulations, Probably**<br>Ending 9: WINNER. | **Felicidades, supongo**<br>Final 9: GANASTE. |
-| `END_ONEMORE` | yes | **3:04, Then 3:04**<br>Ending 10: ONE MORE GAME. | **Las 3:04, y luego las 3:04**<br>Final 10: UNA PARTIDA MÁS. |
-| `END_STAIRS` | yes | **Good Step**<br>Ending 11: THE STAIRS. | **Buen escalón**<br>Final 11: LAS ESCALERAS. |
-| `END_MOONRISE` | yes | **There Was a Light On**<br>Ending 12: MOONRISE. | **Había una luz prendida**<br>Final 12: SALE LA LUNA. |
-| `END_KNOCK` | yes | **You Had a Door**<br>Ending 13: KNOCK KNOCK. | **Tenías puerta**<br>Final 13: TOC TOC. |
-| `END_OLDMAIDS` | yes | **Since the Second Fridge**<br>Ending 14: OLD MAIDS. | **Desde el segundo refrigerador**<br>Final 14: LA SOLTERONA. |
-| `FIRST_WIN` |  | **That One Didn't Count**<br>Win your first hand. | **Esa no cuenta**<br>Gana tu primera mano. |
-| `CALLED` |  | **Like a Cereal Box**<br>Take a harmless card that an acting part of her was pushing. | **Te leí como caja de cereal**<br>Agarra una carta inofensiva que una parte que actúa quería venderte. |
-| `ONE_LIGHT` |  | **Mood Lighting**<br>Win a hand with one light left. | **A media luz**<br>Gana una mano con una sola luz prendida. |
-| `WATTS` |  | **HOW MANY WATTS**<br>Have eight lights lit at once. | **¿DE CUÁNTOS WATTS?**<br>Ten ocho luces prendidas a la vez. |
-| `DARK` |  | **Power Saving**<br>Run out of lights. | **Ahorro de energía**<br>Quédate sin luces. |
-| `TRUTHS` |  | **Under Oath**<br>Hear every Truth. | **Bajo juramento**<br>Escucha todas las Verdades. |
-| `DARES` |  | **Peer Pressure**<br>See every Dare. | **Presión social**<br>Mira todos los Retos. |
-| `ARTIST` |  | **A REAL Artist**<br>Draw her mouth for her. | **Mano de ARTISTA**<br>Dibújale la boca. |
-| `NOES` |  | **Nicely, Though**<br>Tell her an honest no three times. | **De buena manera**<br>Dile tres veces un no honesto. |
-| `NOTICED` | yes | **My Hand Slipped**<br>Take the Blackout from her when you know exactly where it is. | **Se me fue la mano**<br>Quítale el Apagón sabiendo perfectamente dónde está. |
-| `INSOMNIA_5` |  | **Five More HOURS**<br>Reach night 5 in Insomnia. | **Cinco HORITAS más**<br>Llega a la noche 5 en Insomnio. |
-| `INSOMNIA_12` |  | **The Milk Has an Idea**<br>Reach night 12 in Insomnia. | **La leche tiene una idea**<br>Llega a la noche 12 en Insomnio. |
+| Name for the program | Hidden | English | Español | Português | 简体中文 | 日本語 |
+|---|---|---|---|---|---|---|
+| `END_GOODNIGHT` |  | **Best Performance in a Blanket**<br>Ending 1: GOOD NIGHT. | **Mejor actuación bajo una cobija**<br>Final 1: BUENAS NOCHES. | **Melhor atuação sob um cobertor**<br>Final 1: BOA NOITE. | **最佳被窝演技奖**<br>结局1：晚安。 | **最優秀たぬき寝入り賞**<br>エンディング1「おやすみ」 |
+| `END_LIGHTSOUT` |  | **It Was Here Somewhere**<br>Ending 2: LIGHTS OUT. | **Por aquí estaba**<br>Final 2: SIN LUZ. | **Estava por aqui**<br>Final 2: TUDO APAGADO. | **开关就在这一带**<br>结局2：熄灯。 | **たしか、このへんに**<br>エンディング2「消灯」 |
+| `END_WRAPPED` | yes | **Arms In**<br>Ending 3: WRAPPED UP. | **Brazos adentro**<br>Final 3: PARA REGALO. | **Braços pra dentro**<br>Final 3: PRA PRESENTE. | **胳膊收进来**<br>结局3：作茧自缚。 | **はい、腕も入れて**<br>エンディング3「ぐるぐる巻き」 |
+| `END_WINDOW` | yes | **Nothing Personal**<br>Ending 4: SOMEONE ELSE'S WINDOW. | **Nada personal**<br>Final 4: LA VENTANA DE ALGUIEN MÁS. | **Nada pessoal**<br>Final 4: JANELA ALHEIA. | **不是针对你**<br>结局4：别人的窗。 | **悪く思わないで**<br>エンディング4「よその窓」 |
+| `END_THREADBARE` | yes | **Employee of the Month**<br>Ending 5: THREADBARE. | **Empleada del mes**<br>Final 5: DESHILACHADA. | **Funcionária do mês**<br>Final 5: ESFARRAPADA. | **本月优秀员工**<br>结局5：掉粉。 | **今月の優秀社員**<br>エンディング5「すりきれるまで」 |
+| `END_SPECIMEN` | yes | **Read the Label**<br>Ending 6: SPECIMEN. | **Lee la etiqueta**<br>Final 6: EJEMPLAR. | **Leia a etiqueta**<br>Final 6: ESPÉCIME. | **请先阅读标签**<br>结局6：标本。 | **ラベルをよくお読みください**<br>エンディング6「標本」 |
+| `END_BZZT` | yes | **Tough Crowd**<br>Ending 7: BZZT. | **Público difícil**<br>Final 7: BZZT. | **Público difícil**<br>Final 7: BZZT. | **今天的观众有点冷**<br>结局7：滋滋。 | **きょうの客は重い**<br>エンディング7「バチッ」 |
+| `END_SLEEP` | yes | **Talk to the Hand**<br>Ending 8: SLEEP MODE. | **De puño y letra**<br>Final 8: MODO SUEÑO. | **De próprio punho**<br>Final 8: MODO SONECA. | **有话跟手说**<br>结局8：睡眠模式。 | **お話は、手がうかがいます**<br>エンディング8「スリープモード」 |
+| `END_WINNER` | yes | **Congratulations, Probably**<br>Ending 9: WINNER. | **Felicidades, supongo**<br>Final 9: GANASTE. | **Parabéns, eu acho**<br>Final 9: VITÓRIA. | **恭喜，应该吧**<br>结局9：赢家。 | **おめでとう、たぶん**<br>エンディング9「優勝」 |
+| `END_ONEMORE` | yes | **3:04, Then 3:04**<br>Ending 10: ONE MORE GAME. | **Las 3:04, y luego las 3:04**<br>Final 10: UNA PARTIDA MÁS. | **3:04, depois 3:04**<br>Final 10: SÓ MAIS UMA. | **3:04，然后3:04**<br>结局10：再来一局。 | **3時4分、のち3時4分**<br>エンディング10「もう1回だけ」 |
+| `END_STAIRS` | yes | **Good Step**<br>Ending 11: THE STAIRS. | **Buen escalón**<br>Final 11: LAS ESCALERAS. | **Bom degrau**<br>Final 11: DE ESCADA. | **这级台阶不错**<br>结局11：楼梯。 | **いい段**<br>エンディング11「階段」 |
+| `END_MOONRISE` | yes | **There Was a Light On**<br>Ending 12: MOONRISE. | **Había una luz prendida**<br>Final 12: SALE LA LUNA. | **Tinha uma luz acesa**<br>Final 12: NASCER DA LUA. | **路上有盏灯亮着**<br>结局12：月出。 | **明かりがついてたから**<br>エンディング12「月の出」 |
+| `END_KNOCK` | yes | **You Had a Door**<br>Ending 13: KNOCK KNOCK. | **Tenías puerta**<br>Final 13: TOC TOC. | **Você tinha uma porta**<br>Final 13: TOC TOC. | **原来你家有门**<br>结局13：咚咚咚。 | **ドアがあったなんて**<br>エンディング13「コンコン」 |
+| `END_OLDMAIDS` | yes | **Since the Second Fridge**<br>Ending 14: OLD MAIDS. | **Desde el segundo refrigerador**<br>Final 14: LA SOLTERONA. | **Desde a segunda geladeira**<br>Final 14: COM O MICO NA MÃO. | **自从换了第二台冰箱**<br>结局14：两只老乌龟。 | **2台目の冷蔵庫のころから**<br>エンディング14「ババ抜き」 |
+| `FIRST_WIN` |  | **That One Didn't Count**<br>Win your first hand. | **Esa no cuenta**<br>Gana tu primera mano. | **Essa não valeu**<br>Ganhe a sua primeira mão. | **这局不算**<br>赢下第一局。 | **いまのは、なし**<br>はじめて勝負に勝つ。 |
+| `CALLED` |  | **Like a Cereal Box**<br>Take a harmless card that an acting part of her was pushing. | **Te leí como caja de cereal**<br>Agarra una carta inofensiva que una parte que actúa quería venderte. | **Que nem rótulo de xampu**<br>Pegue uma carta inofensiva que uma parte dela, fazendo teatro, tentou empurrar para você. | **洗发水瓶子读后感**<br>她演着戏推销一张安全牌。把它抽走。 | **シリアルの箱みたいに**<br>演技の部分がすすめてくる、ただのカードを引く。 |
+| `ONE_LIGHT` |  | **Mood Lighting**<br>Win a hand with one light left. | **A media luz**<br>Gana una mano con una sola luz prendida. | **À meia-luz**<br>Ganhe uma mão com uma luz só. | **氛围灯**<br>只剩一盏灯的时候，赢一局。 | **間接照明**<br>のこり1つの明かりで、勝負に勝つ。 |
+| `WATTS` |  | **HOW MANY WATTS**<br>Have eight lights lit at once. | **¿DE CUÁNTOS WATTS?**<br>Ten ocho luces prendidas a la vez. | **DE QUANTOS WATTS**<br>Tenha oito luzes acesas ao mesmo tempo. | **多！少！瓦！**<br>八盏灯同时亮着。 | **何ワットの？？？**<br>明かりを8つ、同時につける。 |
+| `DARK` |  | **Power Saving**<br>Have no light left. | **Ahorro de energía**<br>Quédate sin una sola luz. | **Economia de energia**<br>Fique sem nenhuma luz. | **节能模式**<br>一盏灯都不剩。 | **節電にご協力ください**<br>明かりが1つもなくなる。 |
+| `TRUTHS` |  | **Under Oath**<br>Hear every Truth. | **Bajo juramento**<br>Escucha todas las Verdades. | **Sob juramento**<br>Ouça todas as Verdades. | **句句属实**<br>听完所有真心话。 | **何事も隠さず、偽りを述べず**<br>「ほんとの話」を全部聞く。 |
+| `DARES` |  | **Peer Pressure**<br>See every Dare. | **Presión social**<br>Mira todos los Retos. | **Desafio aceito**<br>Veja todos os Desafios. | **愿赌服输**<br>看完所有大冒险。 | **断れない空気**<br>「むちゃぶり」を全部見る。 |
+| `ARTIST` |  | **A REAL Artist**<br>Draw her mouth yourself. | **Mano de ARTISTA**<br>Dibújale la boca con tu propia mano. | **Mão de ARTISTA**<br>Desenhe a boca dela com a sua própria mão. | **真艺术家**<br>亲手替她画嘴。 | **本物のアーティスト**<br>ルミの口を、自分の手で描く。 |
+| `NOES` |  | **Nicely, Though**<br>Tell her an honest no three times. | **De buena manera**<br>Dile tres veces un no honesto. | **Com jeito**<br>Diga a ela um não sincero três vezes. | **态度挺好的**<br>真心对她说三次“不”。 | **ただし、やさしく**<br>3回、本気でことわる。 |
+| `NOTICED` | yes | **My Hand Slipped**<br>Take the Blackout from her when you know exactly where it is. | **Se me fue la mano**<br>Quítale el Apagón sabiendo perfectamente dónde está. | **Minha mão escorregou**<br>Pegue o Apagão dela sabendo exatamente onde ele está. | **手滑了**<br>明知道停电牌在哪，还是从她手里拿走。 | **手がすべった**<br>どれが停電かはっきりわかっていて、それを引く。 |
+| `INSOMNIA_5` |  | **Five More HOURS**<br>Reach night 5 in Insomnia. | **Cinco HORITAS más**<br>Llega a la noche 5 en Insomnio. | **Só mais cinco HORINHAS**<br>Chegue à noite 5 na Insônia. | **再玩五个小时就睡**<br>在失眠里撑到第5夜。 | **あと5時間だけ**<br>「眠れない夜」で第5夜まで行く。 |
+| `INSOMNIA_12` |  | **The Milk Has an Idea**<br>Reach night 12 in Insomnia. | **La leche tiene una idea**<br>Llega a la noche 12 en Insomnio. | **O leite tem um palpite**<br>Chegue à noite 12 na Insônia. | **牛奶心里有数**<br>在失眠里撑到第12夜。 | **牛乳はうすうす気づいている**<br>「眠れない夜」で第12夜まで行く。 |

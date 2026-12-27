@@ -60,7 +60,7 @@ A lighthouse winked at me last night. Then it winked at a BOAT. Blocked.
 Show me the mouth you drew. I wore mine ALL night. The bus driver said good evening to it.
 ```
 
-This works if the demo contains the drawing scene: `../CHECKLIST.md`, step 8. Good again in release week.
+The demo ends with a picture of exactly that mouth and a button to save it. Good again in release week.
 
 **9 · First day of Next Fest, 14 June.** Picture: she fans out her cards. Link to the demo.
 

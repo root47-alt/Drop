@@ -5,6 +5,7 @@
  *   node electron/check.mjs <folder> pictures=<folder>          another one, and keeps pictures to look at
  *   node electron/check.mjs only=start,pads                     only some of the checks
  *   node electron/check.mjs dev                                 without a package: dist/ and electron/ as they are (npm run build first)
+ *   node electron/check.mjs demo                                the free demo (npm run pack:demo or pack:demo:linux first)
  *
  * It needs a package to try out (`npm run pack:win` or `pack:linux`): the one for Steam has no door for a test. The saves go into a folder
  * of their own, real ones are never touched. On Linux without a screen:  xvfb-run -a -s "-screen 0 1920x1080x24" npm run check:desktop
@@ -18,8 +19,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { config as names } from './names.mjs';
 
-const require = createRequire(import.meta.url), config = names(), args = process.argv.slice(2), opt = Object.fromEntries(args.filter((a) => a.includes('=')).map((a) => a.split(/=(.*)/s)));
-const linux = process.platform === 'linux', dev = args.includes('dev'), folder = path.resolve(args.find((a) => !a.includes('=') && a !== 'dev') ?? path.join(import.meta.dirname, '../release', `${config.exe}-${process.platform}-${process.arch}`));
+const require = createRequire(import.meta.url), args = process.argv.slice(2), demo = args.includes('demo'), config = names(false, demo), opt = Object.fromEntries(args.filter((a) => a.includes('=')).map((a) => a.split(/=(.*)/s)));
+const linux = process.platform === 'linux', dev = args.includes('dev'), folder = path.resolve(args.find((a) => !a.includes('=') && a !== 'dev' && a !== 'demo') ?? path.join(import.meta.dirname, '../release', `${config.exe}-${process.platform}-${process.arch}`));
 const exe = dev ? require('electron') : process.platform === 'darwin' ? path.join(folder, `${config.exe}.app/Contents/MacOS/${config.exe}`) : path.join(folder, config.exe + (process.platform === 'win32' ? '.exe' : ''));
 const first = [...(dev ? [path.join(import.meta.dirname, '..')] : []), ...(linux ? ['--no-sandbox', '--ozone-platform=x11'] : [])]; // these two only matter without a real screen
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'mgb-check-')), only = opt.only?.split(','); if (opt.pictures) fs.mkdirSync(opt.pictures, { recursive: true });
@@ -67,7 +68,7 @@ const checks = {
     const p = await launch(me, steam({ language: 'latam', deck: false, name: 'Robin' })); const inside = Number(/ready after (\d+) ms/.exec(me.log())?.[1]);
     say(!(await p.run('window.__error ?? ""')) && !pageErrors(me).length, 'starts without errors', `${p.took} ms from the click to the title, ${inside} ms by its own clock`); for (const l of pageErrors(me)) console.log(l);
     say((await p.run('document.documentElement.lang')) === 'es', 'very first start: Steam speaks Latin American Spanish, the game too');
-    const s = await p.run('({ version: shell.version, steam: shell.steam, deck: shell.deck, language: shell.language, name: shell.name })'); say(s.steam && s.version === require('../package.json').version && s.language === 'latam' && s.name === 'Robin', 'window.shell answers', JSON.stringify(s));
+    const s = await p.run('({ version: shell.version, steam: shell.steam, deck: shell.deck, language: shell.language, name: shell.name })'); say(s.steam === !demo && s.version === require('../package.json').version && s.language === 'latam' && s.name === 'Robin', 'window.shell answers', JSON.stringify(s));
     await p.press('F1'); await sleep(900); say((await p.run('game.snd.ctx?.state')) === 'running', 'sound runs after the first button'); await p.shot('start');
     const doors = await p.run(`(async () => ({ node: typeof require + typeof process + typeof module, net: await fetch('https://example.com/').then(() => 'open', () => 'shut'), file: await fetch('file:///etc/hosts').then(() => 'open', () => 'shut'), out: await fetch('game://app/../electron/main.cjs').then((r) => r.status), win: String(window.open('https://example.invalid/')) }))()`).catch((e) => ({ e: String(e) }));
     say(doors.node === 'undefinedundefinedundefined' && doors.net === 'shut' && doors.file === 'shut' && doors.out !== 200, 'the page reaches neither Node nor files nor the internet', JSON.stringify(doors));
@@ -114,7 +115,16 @@ const checks = {
     fs.writeFileSync(me.at('settings.json'), JSON.stringify({ full: false, account: null, starts: 1, careful: '' })); const care = []; for (let i = 0; i < 2; i++) { const from = me.log().length; p = await launch(me); care.push(/"careful":(true|false)/.exec(me.log().slice(from))?.[1]); await p.quit(); }
     say(care.join() === 'true,false', 'after a start that went down: a careful one, and then the usual way again', care.join());
   },
+  async other(me) {
+    // Two programs and one week: what was played in the demo is there in the full game. And the demo tells Steam nothing of achievements, because it has none there.
+    const p = await launch(me, steam({ language: 'english' })); if (demo) {
+      await p.run('(() => { game.unlock("first-win"); game.store(); })()'); await sleep(1500); say(!/steam: achievement/.test(me.log()) && (await p.run('shell.steam')) === false, 'the demo keeps its achievements to itself, and the game shows them'); say(/MothGirlBlackoutDemo|Demo/.test(me.root), 'and its saves lie in a folder of their own', path.basename(me.root)); await p.quit(); return;
+    }
+    say((await p.run('game.data.name')) === '', 'without a demo: a new week'); await p.quit(); const you = player('after-demo'), there = path.join(you.root, '..', config.demoFolder, 'saves/76561190000000001'); fs.mkdirSync(there, { recursive: true }); fs.writeFileSync(path.join(there, 'save.json'), JSON.stringify({ v: 1, name: 'Robin', done: ['first-win'] }));
+    const q = await launch(you, steam({ language: 'english' })); say((await q.run('game.data.name')) === 'Robin', 'the first start after the demo: the week from there is here'); await until('the achievement', () => /steam: achievement/.test(you.log()), 20000); say(true, 'and Steam hears what was reached in it'); await q.quit();
+  },
   async steam(me) {
+    if (demo) { console.log('--    left out: the demo has no achievements in Steam'); return; }
     const p = await launch(me, steam({ language: 'german', done: ['FIRST_LIGHT'], busy: 3 })); say((await p.run('document.documentElement.lang')) === 'en', 'a language the game does not speak: English');
     const { achievements } = await import('../src/content/achievements.ts'), [a, b] = achievements; await p.run(`(() => { game.unlock(${JSON.stringify(a.id)}); game.store(); })()`); await until('the achievement', () => me.log().includes(`steam: achievement ${config.achievement(a.id)}`), 20000); say(true, 'an achievement reaches Steam, also when Steam is slow', config.achievement(a.id)); await p.quit();
     const file = me.at('saves/76561190000000001/save.json'), d = JSON.parse(read(file)); d.done = [a.id, b.id]; fs.writeFileSync(file, JSON.stringify(d)); const mark = me.log().length; const q = await launch(me, steam({ language: 'english', done: [config.achievement(a.id)] })); await until('the missing one', () => me.log().slice(mark).includes(`steam: achievement ${config.achievement(b.id)}`), 20000); await sleep(300);

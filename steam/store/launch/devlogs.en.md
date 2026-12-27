@@ -62,7 +62,7 @@ So the plan that works in half light is wrong in a bright room. Most of the game
 
 And if it gets too much: put your finger on one of your own bulbs and hold it there until it goes out. That bulb is gone. For this one card, everything she shows you is true.
 
-The demo is out today. It is free and takes about 20 minutes. Tell me how many bulbs you had left, and if you put one of them out yourself.
+The demo is out today. It is free and takes about half an hour. Tell me how many bulbs you had left, and if you put one of them out yourself.
 
 ---
 

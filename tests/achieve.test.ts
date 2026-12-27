@@ -10,7 +10,7 @@ const src = join(import.meta.dirname, '../src'), files = (d: string): string[] =
 const data = () => ({ n: {} as Record<string, number>, truths: [] as string[], dares: [] as string[], mouths: [] as Run['mouth3'][], done: [] as string[], endings: [] as string[], run: null });
 /** The parts of the game that count and save, without the game. */
 function fake(d = data()) {
-  const shown: string[] = [], g = { data: d, run: null as Run | null, world: { setBulbs: () => {} }, onUnlock: (_: string) => {}, store() {}, checkpoint() { this.store(); }, tally(k: string, x = 1) { return (d.n[k] = (d.n[k] ?? 0) + x); }, unlock(id: string) { if (d.done.includes(id)) return; d.done.push(id); window.shell?.unlock(id); this.onUnlock(id); this.store(); } };
+  const shown: string[] = [], g = { data: d, run: null as Run | null, world: { setBulbs: () => {} }, onUnlock: (_: string) => {}, store() {}, checkpoint() { this.store(); }, tally(k: string, x = 1) { return (d.n[k] = (d.n[k] ?? 0) + x); }, unlock(id: string) { if (d.done.includes(id)) return; d.done.push(id); this.onUnlock(id); this.store(); } };
   watch(g as unknown as Game, (id) => shown.push(id)); return { g, d, shown };
 }
 beforeEach(() => { (globalThis as { window?: unknown }).window = {}; });
@@ -23,7 +23,7 @@ describe('achievements', () => {
   });
   it('gives nothing to somebody who has only just begun', () => { expect(earned(data() as never, newRun(3))).toEqual([]); });
   it('counts won hands, called parts and drawn mouths', () => {
-    const { g, shown } = fake(); g.run = newRun(3); g.tally('lost'); expect(shown).toEqual([]); g.tally('won'); g.tally('won'); g.tally('called'); expect(shown).toEqual(['first-win', 'called']); g.data.mouths.push([[[0, 0, 1]]]); g.store(); expect(shown.at(-1)).toBe('artist');
+    const { g, shown } = fake(); g.run = newRun(3); g.tally('lost'); expect(shown).toEqual([]); g.tally('won'); g.tally('won'); g.tally('called'); expect(shown).toEqual(['first-win', 'called']); g.data.mouths.push([[[0, 0, 1]]]); g.store(); /* a ready-made one is no work of art */ expect(shown.at(-1)).toBe('called'); g.tally('drew'); expect(shown.at(-1)).toBe('artist');
   });
   it('wants eight lights that burn at the same time', () => {
     const { g, shown } = fake(); g.run = newRun(3); g.run.bulbs = Array.from({ length: 8 }, (_, i) => ({ kind: i ? 'warm' : 'moon', on: i !== 4 })); g.world.setBulbs(); expect(shown).toEqual([]); g.run.bulbs[4].on = true; g.world.setBulbs(); expect(shown).toEqual(['watts']);
@@ -40,7 +40,6 @@ describe('achievements', () => {
     const { g, shown } = fake(); g.run = newRun(3); g.run.night = 7; g.checkpoint(); expect(shown).toEqual([]); g.run = sleepless(3); while (g.run.night < 5) { expect(shown).toEqual([]); nextNight(g.run); g.checkpoint(); } expect(shown).toEqual(['insomnia-5']); while (g.run.night < 12) nextNight(g.run); g.checkpoint(); expect(shown).toEqual(['insomnia-5', 'insomnia-12']);
   });
   it('makes up for endings that were seen before, once', () => { const d = data(); d.endings.push('goodnight', 'window'); d.done.push('end.window'); const { g, shown } = fake(d); expect(d.done).toContain('end.goodnight'); expect(shown).toEqual(['end.goodnight']); g.store(); expect(shown).toHaveLength(1); });
-  it('leaves the notice to Steam in the desktop build, and tells it the id once', () => {
-    const told: string[] = []; (globalThis as { window?: unknown }).window = { shell: { steam: true, unlock: (id: string) => told.push(id) } }; const { g, d, shown } = fake(); g.tally('won'); expect(told).toEqual(['first-win']); expect(d.done).toEqual(['first-win']); expect(shown).toEqual([]);
-  });
+  it('comes once, however often it is earned', () => { const { g, d, shown } = fake(); g.tally('won'); g.tally('won'); g.unlock('first-win'); expect(d.done).toEqual(['first-win']); expect(shown).toEqual(['first-win']); });
+  it('tells Steam at one place only, and that is where the notice is due', () => { const code = files(src).filter((p) => !p.includes('/lab/')).filter((p) => /shell\?\.unlock\(/.test(readFileSync(p, 'utf8'))).map((p) => p.slice(src.length + 1)); expect(code.filter((p) => p !== 'shell.ts')).toEqual(['ui/notice.ts']); });
 });

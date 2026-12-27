@@ -6,6 +6,9 @@ import type { AgainScript, Beat, EveningScript, Reply } from './types.ts';
  * "last night" is night n, and the practised post is a hint for the first bright hand of night n + 1.
  * Day 4 therefore speaks about hand 2 (hand 1 is by candle), day 5 says that everything acts, day 6 that nothing does.
  *
+ * - `lights` is @nolights as well: sockets that were empty or dark this morning are full again, and it was her. She says so when they light up.
+ *   It has to be true for one light and for five. On the sixth evening all of them had gone out but one: night 6 ends like that.
+ * - In `visit` the flag `full` means that your pockets are: then whatever Noa lends you stays there.
  * - A line in `back` that starts with "@nolights: " is a notification from her other account, not a chat message.
  * - The effects of write / visit / fix are inside the beats. Tricks start on night 3, so evening 1 gives dust instead.
  * - Every picture of her has something in front of her mouth. Noa notices on evening 3.
@@ -49,6 +52,7 @@ export const evenings: EveningScript[] = [
       { t: t("it wasn't for the lamp. i turned around to see who'd said it. drainpipe", 'no era para la lámpara. me di la vuelta para ver quién lo había dicho. ahí estaba la cañería') },
       { t: t('was on my way somewhere last night. there was a light on', 'anoche iba camino a otro lado. había una luz prendida'), at: t('a tree', 'un árbol') },
     ],
+    lights: t("the stairs had light to spare. you didn't. i moved some over. i left a leaf", 'en la escalera sobraba luz. a ti te faltaba. te pasé un poco. dejé una hoja'),
     secret: [
       { trust: 1, post: { t: t('was rude to a fridge last night. it was only doing its job', 'anoche fui grosera con un refrigerador. solo hacía su trabajo') } },
     ],
@@ -138,6 +142,7 @@ export const evenings: EveningScript[] = [
       { t: t('it was dark for four seconds last night. i remember all four', 'anoche estuvo oscuro cuatro segundos. me acuerdo de los cuatro'), at: t('the same tree', 'el mismo árbol') },
       { t: t('for the record. i know where the lamp is', 'que conste. sí sé dónde está la lámpara') },
     ],
+    lights: t('put some light back for you. i wiped the kisses off first. most of them', 'te repuse un poco de luz. antes limpié los besos. casi todos'),
     secret: [
       { trust: 2, post: { t: t("asked about tomorrow last night. it's not a word i use much", 'anoche pregunté por mañana. no es una palabra que use mucho') } },
     ],
@@ -180,6 +185,7 @@ export const evenings: EveningScript[] = [
           { tell: t('"They hate wool. Or they eat it. It was a long article."', '"Odian la lana. O se la comen. Era un artículo largo."') },
           { tell: t('You ask what the other half says. "Probably the important half," says Noa.', 'Preguntas qué dice la otra mitad. "Seguro la mitad importante", dice Noa.') },
         ] },
+      { if: { flag: 'full' }, then: [{ tell: t('Your pockets are full. Noa puts the sweater on. "Just in case."', 'Tienes los bolsillos llenos. El suéter se lo pone Noa. "Por si acaso."') }] },
       { do: { att: -1, trust: 1, trick: 'sweater' } },
     ],
     fix: [
@@ -228,6 +234,7 @@ export const evenings: EveningScript[] = [
       { t: t("left the moon on read again. it's right outside. it can see i'm home", 'volví a dejar a la luna en visto. está aquí afuera. ve que estoy en casa'), at: t('still the tree', 'sigue siendo el árbol') },
       { t: t("still wearing last night's lipstick. i didn't draw it myself", 'sigo con el labial de anoche. no lo dibujé yo'), pic: { pose: { eyes: 'calm', ant: 'calm', wings: 'calm' }, prop: 'leaf' } },
     ],
+    lights: t("if anybody asks, the wind put your lights back on. it wasn't the wind", 'si alguien pregunta, el viento te volvió a prender las luces. no fue el viento'),
     secret: [
       { trust: 2, post: { t: t("left something at someone's place. usually i just leave", 'dejé algo en una casa. normalmente solo dejo la casa') } },
     ],
@@ -268,6 +275,7 @@ export const evenings: EveningScript[] = [
           { tell: t('"What is she hiding, TEETH?" says Noa, and lends you an old camera.', '"¿Qué esconde, los DIENTES?", dice Noa, y te presta una cámara vieja.') },
           { tell: t('You look at the photos for a while. Noa looks at you looking.', 'Miras las fotos un buen rato. Noa te mira mirarlas.') },
         ] },
+      { if: { flag: 'full' }, then: [{ tell: t('Your pockets are full. The camera stays with Noa. It keeps looking at you.', 'Tienes los bolsillos llenos. La cámara se queda con Noa. No deja de mirarte.') }] },
       { do: { att: -1, trust: 1, trick: 'photo' } },
     ],
     fix: [
@@ -316,6 +324,7 @@ export const evenings: EveningScript[] = [
       { t: t('tried not looking at the window for a while. nine seconds. personal best', 'intenté no mirar la ventana un rato. nueve segundos. récord personal'), at: t('the tree, facing the other way', 'el árbol, mirando para otro lado') },
       { t: t("didn't shout anything last night. the drainpipe had braced itself", 'anoche no grité nada. la cañería ya esperaba el golpe') },
     ],
+    lights: t('put your lights back in. from above. you really never look up', 'te volví a poner las luces. desde arriba. de verdad nunca miras hacia arriba'),
     secret: [
       { trust: 3, post: { t: t("you can see the tree through my wing today. luckily it's a good tree", 'hoy se ve el árbol a través de mi ala. por suerte es un buen árbol') } },
     ],
@@ -339,7 +348,7 @@ export const evenings: EveningScript[] = [
         t('Good evening. We hear you have a guest with wings.', 'Buenas noches. Nos cuentan que tienes visita con alas.'),
         t('One display case. Glass. Lady-sized. Label included.', 'Una vitrina. De vidrio. Tamaño dama. Incluye etiqueta.'),
       ],
-      offer: t('Buy the display case', 'Comprar la vitrina'), cost: 3, ending: 'specimen',
+      offer: t('Buy the display case', 'Comprar la vitrina'), cost: 3, ending: 'specimen', no: t('Our apologies. The label is already printed.', 'Mil disculpas. La etiqueta ya está impresa.'),
     },
     write: [
       { if: { again: true },
@@ -366,6 +375,7 @@ export const evenings: EveningScript[] = [
           { tell: t("You both look up. It is only Noa's ceiling. You check the corners anyway.", 'Miran hacia arriba. Es el techo de Noa, nada más. Aun así, revisan las esquinas.') },
           { tell: t('"You\'re humming," says Noa. You stop. The tune had stopped a note too early anyway.', '"Estás tarareando", dice Noa. Te callas. De todos modos a la melodía le falta una nota.') },
         ] },
+      { if: { flag: 'full' }, then: [{ tell: t('Your pockets are full. Noa takes the flashlight back and sleeps with it on.', 'Tienes los bolsillos llenos. Noa recupera la linterna y duerme con ella prendida.') }] },
       { do: { att: -1, trust: 1, trick: 'flashlight' } },
     ],
     fix: [
@@ -415,6 +425,7 @@ export const evenings: EveningScript[] = [
       { t: t("muted lumi.glows today. she's a lot", 'hoy silencié a lumi.glows. es muy intensa') },
       { t: t('lights were off for eleven minutes. nothing hurt. not telling them', 'las luces estuvieron apagadas once minutos. no me dolió nada. no se lo voy a contar'), at: t('the tree', 'el árbol') },
     ],
+    lights: t('gave you some more light. last night there was almost none and i said things', 'te puse más luz. anoche casi no había y dije cosas'),
     secret: [
       { trust: 3, post: { t: t("saw their face by candle. it's been there all week", 'le vi la cara a la luz de una vela. estuvo ahí toda la semana') } },
       { trust: 5, post: { t: t('the rest of the sentence was: got there', 'lo que faltaba de la frase era: llegué') } },
@@ -439,7 +450,7 @@ export const evenings: EveningScript[] = [
         t("You didn't take the case. We respect that.", 'No quisiste la vitrina. Lo respetamos.'),
         t('One bug zapper. Silent. The neighbors will not hear a thing.', 'Una lámpara antiinsectos. Silenciosa. Los vecinos no van a oír nada.'),
       ],
-      offer: t('Buy the bug zapper', 'Comprar la lámpara antiinsectos'), cost: 3, ending: 'bzzt',
+      offer: t('Buy the bug zapper', 'Comprar la lámpara antiinsectos'), cost: 3, ending: 'bzzt', no: t('Our apologies. We also sell toasters.', 'Mil disculpas. También vendemos tostadoras.'),
     },
     write: [
       { if: { again: true },
@@ -458,14 +469,17 @@ export const evenings: EveningScript[] = [
     visit: [
       { if: { again: true },
         then: [
+          { tell: t('The page is gone again. This time Noa had made a copy. Of the page next to it.', 'Otra vez falta la página. Esta vez Noa sí le había sacado copia. A la de al lado.') },
           { tell: t("Last week's jar is back on Noa's shelf, still full. Noa thinks it needed more sugar.", 'El frasco de la semana pasada regresó a la repisa de Noa, todavía lleno. Noa cree que le faltaba azúcar.') },
-          { tell: t('On the bus home the new jar gets its usual seat.', 'En el autobús de regreso, el frasco nuevo va en el asiento de siempre.') },
+          { if: { not: 'full' }, then: [{ tell: t('On the bus home the new jar gets its usual seat.', 'En el autobús de regreso, el frasco nuevo va en el asiento de siempre.') }] },
         ],
         else: [
-          { tell: t('The guide says sugar water. Noa fills a whole jar.', 'La guía dice que agua con azúcar. Noa llena un frasco entero.') },
-          { tell: t('The bus home is full. Somebody gives the jar a seat.', 'El autobús de regreso va lleno. Alguien le cede el asiento al frasco.') },
+          { tell: t('Noa has rubbed a pencil over the page after the torn one, like in the movies. Now it is a gray page.', 'Noa pasó un lápiz por la página que sigue a la arrancada, como en las películas. Ahora es una página gris.') },
+          { tell: t('The rest of the guide says sugar water. Noa fills a whole jar.', 'El resto de la guía dice que agua con azúcar. Noa llena un frasco entero.') },
           { tell: t('Noa writes HER on the lid. Then crosses it out and writes LUMI.', 'En la tapa Noa escribe ELLA. Luego lo tacha y pone LUMI.') },
+          { if: { not: 'full' }, then: [{ tell: t('The bus home is full. Somebody gives the jar a seat.', 'El autobús de regreso va lleno. Alguien le cede el asiento al frasco.') }] },
         ] },
+      { if: { flag: 'full' }, then: [{ tell: t("Your pockets are full. The jar stays on Noa's shelf. Two ants have already moved in.", 'Tienes los bolsillos llenos. El frasco se queda en la repisa de Noa. Ya se mudaron dos hormigas.') }] },
       { do: { att: -1, trust: 1, trick: 'sugar' } },
     ],
     fix: [
@@ -508,6 +522,7 @@ export const evenings: EveningScript[] = [
       { t: t("i always went for the brightest one first. i don't think that was thirst", 'siempre empezaba por la luz más brillante. no creo que fuera sed') },
       { t: t('still one follower. you can move now', 'todavía me sigue una persona. ya te puedes mover'), at: t('the tree, higher up', 'el árbol, más arriba'), pic: { pose: { eyes: 'calm', ant: 'calm', wings: 'calm' }, prop: 'leaf' } },
     ],
+    lights: t('you put them out last night. all but one. i put them back on. so it has company', 'anoche las apagaste. todas menos una. las volví a prender. para que tenga compañía'),
     secret: [
       { trust: 3, post: { t: t('asked how they were before i asked about the lamp. sorry, lamp', 'primero le pregunté cómo estaba y después por la lámpara. perdón, lámpara') } },
       { trust: 4, post: { t: t('stopped at a kitchen window today. stayed for the soup this time', 'hoy me paré en la ventana de una cocina. esta vez me quedé hasta la sopa') } },
@@ -552,10 +567,12 @@ export const evenings: EveningScript[] = [
           { tell: t('Noa adds "hi". Casually. It takes three sheets.', 'Noa agrega un "hola". Así, casual. Gasta tres hojas.') },
         ],
         else: [
-          { tell: t("You write Lumi a letter at Noa's kitchen table. Three sheets of paper for one line.", 'Le escribes una carta a Lumi en la cocina de Noa. Tres hojas para un renglón.') },
+          { tell: t("The library's moth guide is on Noa's kitchen table, with all its pages. Noa has put the jam on top of it.", 'En la mesa de Noa está la guía de polillas de la biblioteca, con todas sus páginas. Noa le puso la mermelada encima.') },
+          { tell: t('Next to it you write Lumi a letter. Three sheets of paper for one line.', 'Al lado le escribes una carta a Lumi. Tres hojas para un renglón.') },
           { tell: t('Noa checks the spelling and does not make a single joke.', 'Noa revisa la ortografía y no hace ni un chiste.') },
           { tell: t('At the door Noa hands you two slices of bread in a napkin. "For describing."', 'En la puerta Noa te da dos rebanadas de pan en una servilleta. "Para que se lo describas."') },
         ] },
+      { if: { flag: 'full' }, then: [{ tell: t("Your pockets are full. The letter stays on Noa's fridge, under a magnet shaped like a lamp.", 'Tienes los bolsillos llenos. La carta se queda en el refri de Noa, con un imán en forma de lámpara.') }] },
       { do: { att: -1, trust: 1, trick: 'letter' } },
     ],
     fix: [
@@ -604,7 +621,7 @@ export const eveningsAgain: Partial<Record<number, AgainScript>> = {
     chat: [
       t("HI!~ It's MOMMY, from last week! Still the one with the WINGS.", '¡HOLA!~ ¡Soy MAMI, la de la semana pasada! Todavía con ALAS.'),
       t("I've started your new electricity bill. At last, a SEQUEL.", 'Ya empecé tu nuevo recibo de la luz. Por fin salió la SECUELA.'),
-      t('How\'s the LAMP? She looked tired. Half of that "LOVE you" was HERS.', '¿Y la LÁMPARA? La vi cansada. La mitad del "TE QUIERO" era SUYA.'),
+      t('How\'s the LAMP? She looked tired. Half of that "LOVE you" was HERS.', '¿Y la LÁMPARA? La vi cansada. Medio "TE QUIERO" era SUYO.'),
     ],
     noa: [
       t('you opened the window AGAIN', '¿le abriste OTRA vez?'),
@@ -624,6 +641,7 @@ export const eveningsAgain: Partial<Record<number, AgainScript>> = {
       { t: t("it wasn't half. the lamp got about one watt", 'no fue la mitad. a la lámpara le tocó como un watt') },
       { t: t('left an hour early this time. got exactly as far', 'esta vez salí una hora antes. llegué exactamente al mismo lugar'), at: t('the tree. it kept my branch free', 'el árbol. me guardó la rama') },
     ],
+    lights: t('borrowed light from the stairs again. the leaf was nicer this time', 'volví a sacar luz de la escalera. esta vez la hoja era más bonita'),
     secret: [
       { trust: 1, post: { t: t("said the lamp looked tired. lamps don't yawn", 'dije que la lámpara se veía cansada. las lámparas no bostezan') } },
     ],
@@ -655,6 +673,7 @@ export const eveningsAgain: Partial<Record<number, AgainScript>> = {
       { t: t('it was three episodes. i cried into his half of the curtain. he said keep it', 'fueron tres episodios. lloré en su mitad de la cortina. me dijo que me la quedara') },
       { t: t("there's a whole shop of lamps on the corner. i've decided not to know that", 'en la esquina hay toda una tienda de lámparas. decidí que no la vi'), at: t('the tree, the side facing the corner', 'el árbol, del lado que da a la esquina') },
     ],
+    lights: t('put some light back. found a kiss from last week on the glass. left it there', 'repuse un poco de luz. en el vidrio había un beso de la semana pasada. ahí lo dejé'),
     secret: [
       { trust: 2, post: { t: t('it was dark for four seconds again. i was already looking', 'otra vez estuvo oscuro cuatro segundos. yo ya estaba mirando') } },
     ],
@@ -687,6 +706,7 @@ export const eveningsAgain: Partial<Record<number, AgainScript>> = {
       { t: t("read everything the moon sent me. twenty-eight messages. they all say 'no rush'", "leí todo lo que me mandó la luna. veintiocho mensajes. todos dicen 'cuando puedas'"), at: t('the tree. it was reading along', 'el árbol. iba leyendo conmigo') },
       { t: t("it might rain. the leaf is for the lipstick they drew. i'll dry", 'puede que llueva. la hoja es para que no se moje lo que me dibujaron. yo me seco'), pic: { pose: { eyes: 'calm', ant: 'calm', wings: 'calm' }, prop: 'leaf' } },
     ],
+    lights: t('put some light back. nobody asked this time. i had the wind all ready', 'repuse un poco de luz. esta vez nadie preguntó. ya tenía listo lo del viento'),
     secret: [
       { trust: 2, post: { t: t("the wardrobe has a handle on the inside now. i didn't ask for one", 'el ropero ya tiene manija por dentro. yo no la pedí') } },
     ],
@@ -719,6 +739,7 @@ export const eveningsAgain: Partial<Record<number, AgainScript>> = {
       { t: t('they put out a cushion for me. i looked at it the whole way down. missed', 'me pusieron un cojín. lo fui mirando todo el camino. caí al lado') },
       { t: t('walked past the lamp shop today. it took four hours', 'hoy pasé de largo frente a la tienda de lámparas. tardé cuatro horas'), at: t('the tree, eventually', 'el árbol, por fin') },
     ],
+    lights: t('put your lights back in from above. then i tried the cushion again. missed', 'te volví a poner las luces desde arriba. luego volví a intentar lo del cojín. fallé'),
     secret: [
       { trust: 3, post: { t: t("there's a square missing from the report. i kept that one", 'al informe le falta un cuadrito. ese me lo quedé yo') } },
     ],
@@ -751,6 +772,7 @@ export const eveningsAgain: Partial<Record<number, AgainScript>> = {
       { t: t("lumi.glows says she's calm. in capitals", 'lumi.glows dice que está tranquila. en mayúsculas') },
       { t: t('had eleven minutes to say one thing. i started with the onions', 'tuve once minutos para decir una sola cosa. empecé por la cebolla'), at: t('the tree. it wanted details', 'el árbol. me pidió detalles') },
     ],
+    lights: t("gave you some more light. in the dark i almost finish my sentences. that's enough excitement", 'te puse más luz. a oscuras casi termino mis frases. ya fue mucha emoción'),
     secret: [
       { trust: 3, post: { t: t('they were waiting with the candle. the lights were still on', 'me estaba esperando con la vela en la mano. todavía no se iba la luz') } },
       { trust: 5, post: { t: t("i can do the end now. it's 'got there'. i always get stuck on the laundry", "el final ya me sale. es 'llegué'. siempre me trabo en lo de la ropa") } },
@@ -784,6 +806,7 @@ export const eveningsAgain: Partial<Record<number, AgainScript>> = {
       { t: t('went into the lamp shop. they were all on. i asked for a switch', 'entré a la tienda de lámparas. estaban todas prendidas. pedí un interruptor') },
       { t: t("started an answer to the moon. didn't send it. it saw me typing", 'empecé a contestarle a la luna. no lo mandé. pero ya vio que estaba escribiendo'), at: t("the tree, two branches up. it didn't ask why", 'el árbol, dos ramas más arriba. no me preguntó por qué'), pic: { pose: { eyes: 'calm', ant: 'calm', wings: 'calm' }, prop: 'leaf' } },
     ],
+    lights: t("put some light back for tomorrow. you know what it's for. so do i", 'repuse un poco de luz para mañana. tú ya sabes para qué es. yo también'),
     secret: [
       { trust: 3, post: { t: t('forgot to ask about the lamp today. noticed at four', 'hoy se me olvidó preguntar por la lámpara. me di cuenta a las cuatro') } },
       { trust: 5, post: { t: t('the square i kept says: 1:20. hums my song over the dishes. one note wrong. i do it that way now', 'el cuadrito que guardé dice: 1:20. tararea mi canción lavando los platos. una nota mal. ahora yo también la tarareo así') } },

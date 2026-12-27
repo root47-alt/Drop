@@ -62,7 +62,7 @@ O sea que el plan que sirve a media luz falla con todo encendido. Casi todo el j
 
 Y si se pone difícil, pon el dedo en uno de tus propios focos y no lo sueltes hasta que se apague. Ese foco ya no vuelve. A cambio, en esa carta todo lo que ella te muestra es cierto.
 
-La demo sale hoy. Es gratis y dura unos 20 minutos. Cuéntame con cuántos focos terminaste, y si alguno lo apagaste tú.
+La demo sale hoy. Es gratis y dura más o menos media hora. Cuéntame con cuántos focos terminaste, y si alguno lo apagaste tú.
 
 ---
 

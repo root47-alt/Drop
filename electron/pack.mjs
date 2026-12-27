@@ -4,6 +4,7 @@
  *   npm run pack:win               release/MothGirlBlackout-win32-x64         to try out: starts by itself, with or without Steam
  *   npm run pack:win -- --steam    release/steam/MothGirlBlackout-win32-x64   for the upload: only starts through Steam
  *   npm run pack:linux             the same for Linux
+ *   npm run pack:demo              release/MothGirlBlackoutDemo-win32-x64     the free demo. For the upload with -- --steam, into release/steam-demo
  *   npm run pack:mac               UNTESTED: not signed and not notarised, macOS will refuse to open it. See steam/README.md
  *
  * Only what is copied in here gets into the package. (A list of things to leave out once let test saves slip through.)
@@ -20,20 +21,20 @@ import { config as names } from './names.mjs';
 
 const require = createRequire(import.meta.url), pkg = require('../package.json');
 const top = path.join(import.meta.dirname, '..'), from = (...p) => path.join(top, ...p);
-const [platform = process.platform, arch = 'x64'] = process.argv.slice(2).filter((a) => !a.startsWith('--')), steam = process.argv.includes('--steam');
-const config = names(steam && !process.argv.includes('--anyway')); // a build for Steam needs your own names and numbers. With 480, a test game by Valve, Steam would start that one instead
+const [platform = process.platform, arch = 'x64'] = process.argv.slice(2).filter((a) => !a.startsWith('--')), steam = process.argv.includes('--steam'), demo = process.argv.includes('--demo'), game = demo ? 'dist-demo' : 'dist';
+const config = names(steam && !process.argv.includes('--anyway'), demo); // a build for Steam needs your own names and numbers. With 480, a test game by Valve, Steam would start that one instead
 /** Chromium's own languages: the few words it says itself, and without them it would not tell the game what the computer speaks. All 55 of them would be 51 MB on Windows, these eight are 5. */
 const KEEP = ['en-US', 'es', 'es-419', 'pt-BR', 'pt-PT', 'zh-CN', 'zh-TW', 'ja'];
 
-if (!fs.existsSync(from('dist/index.html'))) { console.error('There is no game yet: npm run build'); process.exit(1); }
+if (!fs.existsSync(from(game, 'index.html'))) { console.error(`There is no game yet: npm run build${demo ? ':demo' : ''}`); process.exit(1); }
 
 // ---------------------------------------------------------------- what goes in
-const out = steam ? from('release/steam') : from('release'), stage = from('release', `.stage-${platform}`), cache = from('release', '.downloads');
+const out = steam ? from(demo ? 'release/steam-demo' : 'release/steam') : from('release'), stage = from('release', `.stage-${platform}${demo ? '-demo' : ''}`), cache = from('release', '.downloads');
 fs.rmSync(stage, { recursive: true, force: true }); fs.mkdirSync(stage, { recursive: true });
 const copy = (what, to = what, ok = () => true) => fs.cpSync(from(what), path.join(stage, to), { recursive: true, filter: (f) => ok(f.replaceAll('\\', '/')) });
-copy('dist', 'dist', (f) => !f.endsWith('.map'));
-for (const f of ['main', 'preload', 'config', 'steam', 'saves', 'starts', 'pads']) copy(`electron/${f}.cjs`);
-fs.writeFileSync(path.join(stage, 'package.json'), JSON.stringify({ name: pkg.name, productName: config.game, version: pkg.version, author: config.studio, main: pkg.main, steamBuild: steam }, null, 1));
+copy(game, 'dist', (f) => !f.endsWith('.map'));
+for (const f of ['main', 'preload', 'config', 'edition', 'steam', 'saves', 'starts', 'pads']) copy(`electron/${f}.cjs`);
+fs.writeFileSync(path.join(stage, 'package.json'), JSON.stringify({ name: pkg.name + (demo ? '-demo' : ''), productName: config.game, version: pkg.version, author: config.studio, main: pkg.main, steamBuild: steam, demo }, null, 1));
 if (platform === 'linux') copy('build-res/icon.png');
 
 const lib = 'node_modules/steamworks.js', native = { win32: 'win64', linux: 'linux64', darwin: 'osx' }[platform];
@@ -69,7 +70,7 @@ if (fs.existsSync(from('steam/controller_config'))) fs.cpSync(from('steam/contro
 
 // ---------------------------------------------------------------- licences
 const read = (...p) => fs.readFileSync(from(...p), 'utf8').trim(), rule = '='.repeat(100);
-const used = fs.readdirSync(from('dist/assets')).join(), fonts = fs.readdirSync(from('node_modules/@fontsource')).filter((f) => used.includes(f));
+const used = fs.readdirSync(from(game, 'assets')).join(), fonts = fs.readdirSync(from('node_modules/@fontsource')).filter((f) => used.includes(f));
 const parts = [
   [`${config.game}`, `${config.copyright}. All rights reserved.\nThe parts below belong to other people, who let everybody use them under these terms.`],
   ['Electron', read('node_modules/electron/LICENSE')],
@@ -87,7 +88,7 @@ fs.rmSync(path.join(dir, 'LICENSE'), { force: true }); fs.rmSync(path.join(dir, 
 
 // ---------------------------------------------------------------- look again before anybody else does
 const inside = listPackage(path.join(res, 'app.asar')).map((f) => f.replaceAll('\\', '/')), bad = inside.filter((f) => /\.(map|ts|md|lib|log)$|steam_appid|test|check\.mjs|\/src\/|\.env/.test(f) && !f.includes('/koffi/src/'));
-const flag = JSON.parse(extractFile(path.join(res, 'app.asar'), 'package.json')).steamBuild;
-if (bad.length || flag !== steam || !inside.includes('/dist/index.html')) { console.error('This package is not right:', { bad, flag }); process.exit(1); }
+const flag = JSON.parse(extractFile(path.join(res, 'app.asar'), 'package.json'));
+if (bad.length || flag.steamBuild !== steam || flag.demo !== demo || !inside.includes('/dist/index.html')) { console.error('This package is not right:', { bad, flag }); process.exit(1); }
 const size = (d) => fs.readdirSync(d, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? size(path.join(d, e.name)) : e.isSymbolicLink() ? 0 : fs.statSync(path.join(d, e.name)).size), 0);
 console.log(`${path.relative(top, dir)}   ${(size(dir) / 1048576).toFixed(0)} MB, of these ${(fs.statSync(path.join(res, 'app.asar')).size / 1048576).toFixed(0)} MB are the game   version ${pkg.version}${steam ? `   for Steam, AppID ${config.appId}` : '   to try out'}`);

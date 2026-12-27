@@ -47,11 +47,17 @@ export const night0: NightScript = {
   clock: '3:04',
   enter: [
     { fx: 'black' },
-    { tell: t('3:04 in the morning. Every window in the city is dark. Except yours.', 'Las 3:04 de la mañana. Todas las ventanas de la ciudad están a oscuras. Menos la tuya.') },
-    { fx: 'tap' },
-    { tell: t('Something taps on the glass. You live on the sixth floor.', 'Algo toca el vidrio. Vives en un sexto piso.') },
-    { pose: { body: 'gone', eyes: 'wide', look: 'lamp', mouth: 'none' } },
-    { tell: t('Two eyes. They are not looking at you. They are looking at your lamp.', 'Dos ojos. No te miran a ti. Miran tu lámpara.') },
+    { if: { flag: 'still' }, then: [ // you slept through it once, and it has not gone away
+      { fx: 'tap' },
+      { pose: { body: 'gone', eyes: 'wide', look: 'lamp', mouth: 'none' } },
+      { tell: t('Something taps on the glass. The same two eyes. The same lamp.', 'Algo toca el vidrio. Los mismos dos ojos. La misma lámpara.') },
+    ], else: [
+      { tell: t('3:04 in the morning. Every window in the city is dark. Except yours.', 'Las 3:04 de la mañana. Todas las ventanas de la ciudad están a oscuras. Menos la tuya.') },
+      { fx: 'tap' },
+      { tell: t('Something taps on the glass. You live on the sixth floor.', 'Algo toca el vidrio. Vives en un sexto piso.') },
+      { pose: { body: 'gone', eyes: 'wide', look: 'lamp', mouth: 'none' } },
+      { tell: t('Two eyes. They are not looking at you. They are looking at your lamp.', 'Dos ojos. No te miran a ti. Miran tu lámpara.') },
+    ] },
     { ask: [
       { t: t('Open the window', 'Abrir la ventana'), then: inside },
       { t: t('Pretend to sleep', 'Fingir que duermes'), then: [

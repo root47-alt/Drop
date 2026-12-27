@@ -3,17 +3,19 @@ import { inOutQuad, outBack } from '../engine/ease.ts';
 import { getLang, marked, onLang } from '../engine/i18n.ts';
 import { weigh, words } from '../engine/words.ts';
 import type { Game } from '../game.ts';
+import { corner } from '../ui/corners.ts';
+import { M } from '../ui/strings_menu.ts';
 import { PRESETS } from './draw.ts';
-import { INK, PINK, group, line, outline, pin, sheetBack, svg, type P2, type P3 } from '../ui/scrap.ts';
+import { PINK, group, line, pin, sheetBack, svg, type P3 } from '../ui/scrap.ts';
 import { whole } from '../ui/loud.ts';
 import { Nav } from '../ui/nav.ts';
 import { CORRECTION, CREDITS, E, FAKE, NEWS } from '../ui/strings_ending.ts';
 import '../ui/ending.css';
 import { bill, paid } from './ending/bill.ts';
 import { ICON } from './ending/icons.ts';
-import { carve, dry, within } from './ending/ink.ts';
 import { button, cut } from './ending/poster.ts';
 import { plate, toast } from './ending/kitchen.ts';
+import { stick } from './ending/lipstick.ts';
 import { Stage } from './ending/stage.ts';
 import { toBlack } from './play.ts';
 
@@ -26,14 +28,14 @@ const SECS: Record<Roll, number> = { room: 40, moon: 40, door: 15 };
 
 /** The real credits: the electricity bill of the week runs past while she sits there and has opinions. Resolves when they are over or skipped. */
 export async function credits(g: Game, kind: Roll = 'room'): Promise<void> {
-  const w = g.world, L = w.lumi, snd = g.snd; g.ui.hush(); if (!w.black) await toBlack(g, 360); clear(g.ui.layer); clear(g.ui.top); const s = new Stage(g), seen = g.data.endings.some((x) => x === 'moonrise' || x === 'stairs'); s.box.classList.add('en-front');
+  const w = g.world, L = w.lumi, snd = g.snd; g.ui.hush(); if (!w.black) await toBlack(g, 360); clear(g.ui.layer); clear(g.ui.top); const s = new Stage(g), seen = g.data.endings.some((x) => x === 'moonrise' || x === 'stairs'); s.box.classList.add('en-front', 'tm-noMenu' /* no week is running: Esc leaves, like Backspace */);
   // She sits to the right of the bill. Moving the camera alone would show where the room ends.
   const seat = (): void => { w.look(-175, 6, 1.14, true); L.aside.x.snap(225); };
   if (kind === 'moon') { s.room({ moon: 1, open: true, bulbs: 0 }); w.look(-492, -282, 1.9, true); snd.ambience('dark'); g.playMusic('moonrise', 1.5); }
   else if (kind === 'door') { s.room({ noon: 1, bulbs: 0, her: { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' }, wear: 1 }); w.showBulbs = 0; L.drawn = g.data.mouths[g.data.mouths.length - 1] ?? PRESETS[4]; seat(); snd.ambience('day'); g.playMusic('knock', 1.5); s.put(h('div.en-plate', null, h('i', { html: plate() }), h('i.en-toast', { html: toast(1, 280, true, 4) })), { x: 1690, y: 880, k: 0.92, r: 3 }); }
   else { s.room({ bulbs: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ kind: i === 3 ? 'rose' : 'warm', on: i === 1 || i === 3 || i === 5 })), her: { eyes: 'closed', mouth: 'smile', ant: 'calm', wings: 'calm' }, wear: 1 }); seat(); snd.ambience('room'); g.playMusic('title', 1.5); snd.layer('keys', 1); /* without a run the piano is off */ }
   s.dark(); const tilt = h('div.en-tilt'), at = h('div.en-credits', null, tilt); s.box.append(at); const lines = (kind === 'door' ? CORRECTION : CREDITS).filter((x) => !x.moon || seen), print = (): ReturnType<typeof bill> => bill(g, tilt, lines, { studio: STUDIO, name: g.data.name || 'Robin' }); let b = print();
-  let stop!: () => void; const over = new Promise<void>((r) => { stop = r; }); const skip = g.ui.corner('skip', () => { snd.sfx('page'); stop(); }); skip.dataset.go = 'credits'; s.undo(() => skip.remove());
+  let stop!: () => void; const over = new Promise<void>((r) => { stop = r; }); const leave = (): void => { snd.sfx('page'); stop(); }, skip = g.ui.corner('skip', leave); skip.dataset.go = 'credits'; const gone = corner(g, skip, { word: M.skip, go: leave, esc: true }); s.undo(gone);
 
   // ---- what she thinks of it
   let back = 0; const act = (f: () => void, secs = 2.6): (() => void) => () => { if (kind !== 'moon') { L.gaze = null; f(); back = secs; } };
@@ -51,14 +53,14 @@ export async function credits(g: Game, kind: Roll = 'room'): Promise<void> {
   const from = 1130, end = (): number => Math.min(120, 1080 - 210 - b.height); let to = end(), base = (from - to) / SECS[kind], y = from, v = 0, hold = false, push = 0, still = 0, t = 0, kissed = false; const done = new Set<string>();
   // Another language makes another paper. It goes on where the old one was.
   s.undo(onLang(() => { const old = b; b = print(); old.el.remove(); if (y < 0) y *= b.height / old.height; to = end(); base = (from - to) / SECS[kind]; b.el.style.transform = `translateY(${y}px)`; if (kissed) b.rows.find((r) => r.id === 'harm')?.el.append(paid()); }));
-  g.listen({ down: () => { hold = true; return true; }, up: () => { hold = false; }, key: (k) => { if (k === 'ok' || k === 'down') { push = 2400; return true; } if (k === 'back') { stop(); return true; } return false; } });
+  g.listen({ down: () => { hold = true; return true; }, up: () => { hold = false; }, key: (k) => { if (k === 'ok' || k === 'down') { push = 2400; return true; } return false; } });
   s.tick((dt) => {
     const k = (g.ui.fast ? 24 : 1) * g.dir.speed; t += dt; push = Math.max(0, push - dt * 4200); v += (base * (hold ? 8 : 1) * k + push - v) * Math.min(1, dt * 7); y = Math.max(to, y - v * dt); b.el.style.transform = `translateY(${y}px)`; if (kind !== 'door' && Math.floor(t / 3.6) !== Math.floor((t - dt) / 3.6)) L.sway(Math.random() < 0.5 ? 0.7 : -0.7);
     for (const r of b.rows) if (!done.has(r.id) && y + r.y < 730) { done.add(r.id); cues[r.id]?.(); if (r.id === 'harm' && !kissed) { kissed = true; const p = paid(); r.el.append(p); p.animate([{ transform: 'rotate(-30deg) scale(2.2)', opacity: 0 }, {}], { duration: 200, easing: 'cubic-bezier(.2,1.5,.4,1)' }); } }
     if (back > 0 && (back -= dt * k) <= 0) rest(); if (kind === 'moon') { w.outside = true; L.show = 1; w.fly = w.flight * (0.6 + 0.09 * Math.sin(t * 0.55)); } if (y <= to && (still += dt * k) > (kind === 'door' ? 3 : 4.2)) stop();
   });
   void s.lift(900); g.spot = 'credits'; await over; g.spot = ''; snd.music(null, undefined, 1.6); if (kind === 'room' && !g.ui.fast) { L.pose({ eyes: 'closed', mouth: 'smile', ant: 'droop', wings: 'fold' }); w.setBulbs([], false); }
-  skip.remove(); void s.tween(520, (k) => { s.box.style.opacity = String(1 - k); }); await toBlack(g, 700); w.fly = -1; if (kind === 'moon') L.show = 0; s.close(); L.blush = 0; L.gaze = null; w.look(0, 0, 1, true);
+  gone(); void s.tween(520, (k) => { s.box.style.opacity = String(1 - k); }); await toBlack(g, 700); w.fly = -1; if (kind === 'moon') L.show = 0; s.close(); L.blush = 0; L.gaze = null; w.look(0, 0, 1, true);
 }
 
 // ================================================================ hers
@@ -66,10 +68,6 @@ export async function credits(g: Game, kind: Roll = 'room'): Promise<void> {
 function lettering(text: string): HTMLElement {
   const e = h('div.en-lip'); for (const w of words(text, getLang())) { if (w.space) { e.append(' '); continue; } const b = h(w.loud ? 'b' : 'span'); for (const c of w.s) b.append(h('i', null, c)); e.append(b); } return e;
 }
-const TIP: P2[] = [[44, 96], [50, 40], [92, 8], [104, 40], [104, 98]];
-const stick = (): string => { const gold: P2[] = [[36, 92], [114, 90], [116, 152], [34, 154]], tube: P2[] = [[24, 148], [126, 146], [130, 330], [20, 330]];
-  return svg(150, 330, outline(TIP, 24, 'var(--rim)', 3) + carve(TIP, '#15101d', 8, 3, { shade: 0, pen: 0 }) + within(TIP, dry([[60, 90, 10], [66, 48, 16], [92, 22, 5]], '#4a3d5e', 4, 6)) + line([[54, 78, 1], [57, 48, 6], [74, 30, 1]], '#a597b8', 3) + carve(gold, '#e8b84e', 8, 4, { soft: false, shade: 14, tone: '#a8691f', deep: 30, gap: 7, width: 2.6, cross: 0.4 }) + line([[46, 100, 1], [44, 122, 8], [46, 144, 1]], '#fff0bd', 5) + [106, 116].map((y, i) => line([[38, y, 2], [76, y + 3, 4], [112, y - 1, 2]], INK, i)).join('')
-    + carve(tube, '#33225c', 9, 5, { soft: false, shade: 18, tone: '#170e2e', deep: 44, gap: 8, width: 3, cross: 0.4 }) + line([[40, 164, 1], [36, 236, 11], [40, 318, 2]], '#8a72c8', 6) + line([[54, 172, 1], [51, 214, 4], [53, 262, 1]], '#8a72c8', 7) + within(tube, [[76, 214, -8], [92, 268, 14]].map(([x, y, r]) => group(line([[0, 14, 3], [-14, -2, 5], [-8, -12, 4], [0, -4, 3], [9, -12, 4], [14, -1, 5], [0, 14, 2]], '#e8b84e', 3), x, y, 0.8, r)).join(''), false)); };
 /** Small drawings in the same lipstick: the edge first, then the black. */
 const SCRAWL: Record<'heart' | 'star' | 'moth', P3[]> = {
   heart: [[50, 88, 7], [14, 52, 9], [14, 24, 8], [32, 12, 8], [50, 32, 7], [70, 12, 9], [90, 28, 8], [84, 56, 8], [50, 88, 4]], star: [[50, 8, 6], [68, 86, 8], [8, 38, 8], [94, 36, 8], [28, 88, 8], [50, 8, 4]],

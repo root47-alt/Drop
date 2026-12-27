@@ -285,7 +285,7 @@ export const endings: Ending[] = [
       { tell: t('The room is full of light, and none of it is on your bill.', 'El cuarto está lleno de luz, y nada de eso viene en tu recibo.') },
       { tell: t('There is a leaf on the table. You count your spoons. One has gone to the moon.', 'Hay una hoja de árbol en la mesa. Cuentas las cucharas. Una se fue a la luna.') },
       { tell: t('Your notebook lies open next to the leaf. Under "the toast" there is one more line.', 'Al lado está tu libreta, abierta. Debajo de "el pan tostado" hay una línea más.') },
-      { write: t('last correction. i said love you thirty-one times. none of those were the lamp.', 'última corrección. dije te quiero treinta y una veces. ninguna era para la lámpara.') },
+      { write: t('last correction. i said love you thirty-one times. none of those were the lamp.', 'última corrección. dije te quiero treinta y una veces. ninguna era para la lámpara.'), on: 'book' },
       { tell: t('Six messages from Noa. 9:02: "coffee?" 9:40: "COFFEE"', 'Seis mensajes de Noa. 9:02: "¿café?" 9:40: "CAFÉ"') },
       { tell: t('10:15: "went past on the bus. your light is OFF" 10:16: "did she take the wiring"', '10:15: "pasé en el autobús. tu luz está APAGADA" 10:16: "¿se llevó los cables?"') },
       { tell: t('11:31: "did you SLEEP??"', '11:31: "¿¿DORMISTE??"') },

@@ -18,6 +18,7 @@ on:
           - the game to try out, for Windows and Linux
           - the game to try out, only for Windows
           - the package to send to Steam
+          - the free demo, for Steam
 
 permissions:
   contents: read
@@ -32,6 +33,11 @@ jobs:
     name: Windows
     runs-on: windows-2025
     timeout-minutes: 45
+    env:                                                   # the free demo is a program of its own, with Demo behind its name
+      DEMO: ${{ contains(inputs.what, 'demo') && 'Demo' || '' }}
+      WORD: ${{ contains(inputs.what, 'demo') && 'demo' || '' }}
+      MAKE: ${{ contains(inputs.what, 'demo') && 'pack:demo' || 'pack:win' }}
+      SEND: ${{ contains(inputs.what, 'demo') && 'steam-demo' || 'steam' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -42,18 +48,18 @@ jobs:
           cache: npm
       # First of all, because this file is changed by hand: what is wrong with it, in words, before ten minutes have passed.
       - name: Are the names and numbers in electron/config.cjs all right?
-        run: node electron/names.mjs ${{ contains(inputs.what, 'Steam') && 'steam' || '' }}
+        run: node electron/names.mjs ${{ contains(inputs.what, 'Steam') && 'steam' || '' }} $WORD
       - run: npm ci --ignore-scripts
       - name: Put the numbers of electron/config.cjs into the files for Steam
         run: npm run steam:files
       - name: Try the save files and the upload script
         run: npx vitest run tests/desktop.test.ts
       - name: Make the package
-        run: npm run pack:win
+        run: npm run $MAKE
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: MothGirlBlackout-Windows
-          path: release/MothGirlBlackout-win32-x64
+          name: MothGirlBlackout${{ env.DEMO }}-Windows
+          path: release/MothGirlBlackout${{ env.DEMO }}-win32-x64
           if-no-files-found: error
           retention-days: 7
       # A computer without a graphics card and without a pad: what fails here is worth a look, but the download is there all the same.
@@ -61,17 +67,17 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p check
-          node electron/check.mjs pictures=check 2>&1 | tee check/check.txt
+          node electron/check.mjs $WORD pictures=check 2>&1 | tee check/check.txt
       - name: Make the package for Steam
         if: contains(inputs.what, 'Steam')
-        run: npm run pack:win -- --steam
+        run: npm run $MAKE -- --steam
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: contains(inputs.what, 'Steam')
         with:
           name: Upload-to-Steam
           path: |
             steam
-            release/steam
+            release/${{ env.SEND }}
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -88,10 +94,10 @@ jobs:
         run: |
           {
             echo '### Windows'
-            [ -d release/MothGirlBlackout-win32-x64 ] || { echo 'Nothing was made this time. The reason stands under "Annotations", on this page.'; exit 0; }
-            echo '**MothGirlBlackout-Windows**, further down: download it on a Windows computer, right click, "Extract All", then start `MothGirlBlackout.exe`.'
+            [ -d release/MothGirlBlackout$DEMO-win32-x64 ] || { echo 'Nothing was made this time. The reason stands under "Annotations", on this page.'; exit 0; }
+            echo "**MothGirlBlackout$DEMO-Windows**, further down: download it on a Windows computer, right click, \"Extract All\", then start \`MothGirlBlackout$DEMO.exe\`."
             echo 'Windows does not know the program and may say "Windows protected your PC": More info, Run anyway.'
-            [ "$STEAM" = true ] && printf '\n%s\n' '**Upload-to-Steam**: the same way, then start `steam\upload.bat`. More in steam/README.md, step 8.'
+            [ "$STEAM" = true ] && printf '\n%s\n' '**Upload-to-Steam**: the same way, then start `steam\upload.bat`, or `steam\upload-demo.bat` for the free demo. More in steam/README.md, step 8.'
             printf '\nWhat a computer at GitHub saw when it played (pictures in **check-Windows**):\n```\n'; cat check/check.txt 2>/dev/null || echo 'It did not get that far.'; printf '```\n'
           } >> "$GITHUB_STEP_SUMMARY"
 

@@ -33,8 +33,8 @@ Primero lo importante, para que nadie se entere a media transmisión: se hizo co
 
 Si no es problema:
 
-- La demo es gratis y dura unos 20 minutos: [ENLACE A LA DEMO]
-- Al final le dibujas la boca con un labial. Ella usa lo que le dibujes, sea lo que sea. Yo dejaría que el chat decida, pero no conozco a tu chat.
+- La demo es gratis y dura más o menos media hora: [ENLACE A LA DEMO]
+- En su última noche le dibujas la boca con un labial. Ella usa lo que le dibujes, sea lo que sea. Yo dejaría que el chat decida, pero no conozco a tu chat.
 - Sin desnudos, sin canciones con derechos de otra gente, sin reloj mientras hablas.
 - Está en español de Latinoamérica y en inglés.
 - Puedes mostrarlo completo y ganar dinero con eso. Está por escrito aquí: [ENLACE AL PAQUETE DE PRENSA]
@@ -78,7 +78,7 @@ MOTH GIRL BLACKOUT es un juego de cartas para una sola persona. Señalas una de 
 
 Dos datos antes de que abras un enlace. Las imágenes, la música, los textos y el programa se hicieron con ayuda de IA generativa, bajo la dirección de una sola persona. Y es mi primer juego en Steam.
 
-- Demo de unos 20 minutos, sin clave: [ENLACE A LA DEMO]
+- Demo de más o menos media hora, sin clave: [ENLACE A LA DEMO]
 - Imágenes, tráiler y datos: [ENLACE AL PAQUETE DE PRENSA]
 - Clave del juego completo: responde este correo y listo. Puedes publicar cuando quieras.
 

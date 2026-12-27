@@ -55,15 +55,15 @@ export const dares: Dare[] = [
     { tell: t('Forty minutes later it lands, at the airport. She bows.', 'Cuarenta minutos después aterriza, en el aeropuerto. Ella hace una reverencia.'), meanwhile: [{ at: 0.6 }, { pose: { body: 'lean', eyes: 'closed', ant: 'droop', wings: 'fold' } }] },
     { fx: 'to-table' }, { pose: { body: 'sit', eyes: 'happy', ant: 'up', wings: 'calm' }, ms: 300 },
   ] },
-  { id: 'me', from: 3, t: t('Do an impression of me', 'Imítame'), beats: [
+  { id: 'me', from: 2, t: t('Do an impression of me', 'Imítame'), beats: [
     { pose: { body: 'sit', eyes: 'calm', mouth: 'flat', ant: 'flat', wings: 'fold' }, ms: 600 },
     { tell: t('She holds up five cards that are not there and stares at one of them.', 'Ella levanta cinco cartas que no existen y se queda mirando una.'), meanwhile: [{ at: 0.1 }, { pose: { hands: 'air' } }, { at: 0.7 }, { pose: { look: 'table' } }] },
-    { say: t('Is it THIS one? ...Is it this one NOW?', '¿Es ESTA? ...¿Y AHORA es esta?'), pose: { eyes: 'wide', mouth: 'wobble', body: 'lean' } },
+    { say: t('Is it THIS one? ...Is it this one NOW?', '¿Es ESTA? ...¿Y AHORA es esta?'), pose: { eyes: 'wide', mouth: 'wobble', body: 'lean', hands: 'air' } },
     { tell: t('Her thumb goes back and forth along the edge. You did not know you do that.', 'Su pulgar va y viene por el borde. No sabías que hacías eso.') },
-    { say: t('And then you look at ME.', 'Y después me miras a MÍ.'), pose: { eyes: 'calm', mouth: 'smile', ant: 'up' } },
-    { tell: t('The impression ends there. She goes on looking.', 'Ahí termina la imitación. Ella sigue mirando.'), meanwhile: [{ pose: { hands: 'folded', look: 'you' } }] },
+    { say: t('And then you look at ME.', 'Y después me miras a MÍ.'), pose: { eyes: 'calm', mouth: 'smile', ant: 'up', hands: 'air' } },
+    { tell: t('The impression ends there. She goes on looking.', 'Ahí termina la imitación. Ella sigue mirando.'), meanwhile: [{ at: 0.2 }, { pose: { hands: 'arms', look: 'you' } }] },
   ] },
-  { id: 'bill', from: 3, t: t('Read me the electricity bill', 'Léeme el recibo de la luz'), beats: [
+  { id: 'bill', from: 2, t: t('Read me the electricity bill', 'Léeme el recibo de la luz'), beats: [
     { tell: t('You go and look for it. She already has it in her hand.', 'Vas a buscarlo. Ella ya lo tiene en la mano.'), meanwhile: [{ at: 0.55 }, { fx: 'bill' }] },
     { say: t('"Dear customer." DEAR! Already!', '"Apreciable cliente." ¡APRECIABLE! ¡Así, de entrada!'), pose: { body: 'lean', eyes: 'wide', mouth: 'open', ant: 'up', look: 'paper' } },
     { say: t('"Two hundred and twelve kilowatt HOURS."', '"Doscientos doce KILOWATTS hora."'), pose: { eyes: 'closed', mouth: 'wobble', wings: 'open' } },
