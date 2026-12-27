@@ -11,6 +11,10 @@ export const SHOP = {
   noSocket: t('no socket', 'sin enchufe'),
   noPocket: t('no pocket', 'sin bolsillo'),
   isNew: t('new', 'nueva'),
+  /** Behind the sign of one of her parts, while you look at a lamp in its color. */
+  oneMoreLie: t('one more lie', 'una mentira más'),
+  /** Where a lamp would hang: so many of yours do more with it, or it does more with them. */
+  worksWith: t('works with {n} of yours', 'combina con {n} de las tuyas'),
   fuse: t('Spare fuse', 'Fusible de repuesto'),
   fuseText: t(
     'If she stays awake, the night begins again.',

@@ -1,4 +1,5 @@
 /** Your pockets at Watt's counter. They are the ones of the table: here you fill them, and look at what is in them. */
+import { SHOP } from '../../content/shop.ts';
 import { h } from '../../engine/dom.ts';
 import { trickKind, type TrickId } from '../../rules/tricks.ts';
 import type { CardTable } from '../cardtable.ts';
@@ -6,8 +7,10 @@ import type { Flights, Place } from './flights.ts';
 import { closeUp, inColours } from './paper.ts';
 import { Purse } from './purse.ts';
 
-/** Where the paper about a trick hangs: below the pockets, beside the last lamp. */
+/** Where the paper about a trick or the fuse hangs: below the pockets, beside the last lamp. */
 const BELOW_POCKETS: Place = [1714, 512];
+
+const FUSE = { name: SHOP.fuse, text: SHOP.fuseText };
 
 const stop = (press: Event): void => press.stopPropagation();
 
@@ -23,10 +26,16 @@ export class MyPockets {
     this.purse = new Purse(this.find('.tb-dust'), () => this.middleOf('.tb-dust'), flights);
     // At the table a press uses a trick. Here you only have it.
     this.el.addEventListener('click', stop, true);
+    this.fuse.classList.add('hit');
   }
 
   close(): void {
     this.el.removeEventListener('click', stop, true);
+    this.fuse.classList.remove('hit');
+  }
+
+  private get fuse(): HTMLElement {
+    return this.table.hud.pockets.fuse;
   }
 
   /** Shows your tricks and your fuse. The dust counts for itself. */
@@ -35,15 +44,16 @@ export class MyPockets {
     this.purse.refresh();
   }
 
-  /** Everything in them that can be looked at. */
-  get tricks(): HTMLElement[] {
-    return [...this.el.querySelectorAll<HTMLElement>('button')];
+  /** Everything in them that can be looked at: your tricks, and the fuse if you have one. */
+  get things(): HTMLElement[] {
+    const { run, hud } = this.table;
+    return run.fuses ? [...hud.pockets.buttons, this.fuse] : hud.pockets.buttons;
   }
 
-  /** What the trick in this pocket does. */
-  read(pocket: HTMLElement): HTMLElement {
+  /** What this trick does, or what the fuse is good for. */
+  read(thing: HTMLElement): HTMLElement {
     const { g } = this.table;
-    const { name, text } = trickKind(pocket.dataset.trick as TrickId);
+    const { name, text } = thing === this.fuse ? FUSE : trickKind(thing.dataset.trick as TrickId);
     const words = [h('b.sp-name', null, g.tr(name)), h('p', null, ...inColours(g.tr(text)))];
     return closeUp(BELOW_POCKETS, words);
   }
@@ -53,7 +63,7 @@ export class MyPockets {
   }
 
   get placeOfFuse(): Place {
-    return this.middleOf('.tb-fuse');
+    return this.middle(this.fuse);
   }
 
   private find(selector: string, n = 0): HTMLElement {

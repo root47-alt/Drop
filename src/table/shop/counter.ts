@@ -126,7 +126,7 @@ export class Counter {
     const places: Places = {
       onYourString: this.mine.sockets,
       onTheCable: this.offers.all.map(({ el }) => el),
-      inYourPockets: () => this.pockets.tricks,
+      inYourPockets: () => this.pockets.things,
       papers: () => [this.newspaper.el, this.tomorrow.notes.other],
       onTheCounter: [trick.el, sticker.el, fuse.el, others.el, this.wayOut],
     };

@@ -7,20 +7,20 @@
 }
 .sp-worth {
   position: absolute;
-  left: 85px;
-  top: 2px;
+  left: 83px;
+  top: -5px;
   display: flex;
   align-items: center;
-  gap: 2px;
-  font: 400 36px/1 var(--num);
+  gap: 1px;
+  font: 400 32px/1 var(--num);
   color: var(--dust);
   text-shadow:
     0 0 6px #000,
     0 3px 0 var(--ink);
 }
 .sp-worth .sp-jar {
-  width: 26px;
-  height: 32px;
+  width: 22px;
+  height: 28px;
 }
 .sp-paper p.sp-order {
   margin-top: 12px;

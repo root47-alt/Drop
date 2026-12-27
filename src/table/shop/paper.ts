@@ -73,13 +73,14 @@ export function lampWords(g: Game, id: LampId): HTMLElement[] {
   const { name, text } = lampKind(id);
   const words = [h('b.sp-name', null, g.tr(name)), h('p', null, ...inColours(g.tr(text)))];
   const parts = partsOf(id);
-  return parts.length ? [...words, oneMoreLie(parts)] : words;
+  return parts.length ? [...words, oneMoreLie(g, parts)] : words;
 }
 
-/** Stamped on the lower edge: her part, and the ✗ that it gets on top. The same signs as in the notebook. */
-function oneMoreLie(parts: readonly Part[]): HTMLElement {
+/** Stamped on the lower edge: her part, and the ✗ that it gets on top. The same signs as in the notebook, or words when you look closer. */
+function oneMoreLie(g: Game, parts: readonly Part[]): HTMLElement {
   const signs = parts.map((part) => h('i', { style: { backgroundImage: iconUrl(part, 132, STAMP[part]) } }));
-  return h('span.sp-lie', { style: { color: ON_PAPER[parts[0]] } }, ...signs, h('b', null, '+✗'));
+  const words = h('small', null, g.tr(SHOP.oneMoreLie));
+  return h('span.sp-lie', { style: { color: ON_PAPER[parts[0]] } }, ...signs, h('b', null, '+✗'), words);
 }
 
 const NUMBERS = /([+]?\d[\d.,]*\s[VA]\b|x\d[\d.]*)/;

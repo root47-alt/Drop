@@ -10,7 +10,7 @@
   transform-origin: 100% 0;
   pointer-events: none;
 }
-.tb.shop .tb-trick:is(button) {
+.tb.shop :is(button.tb-trick, .tb-fuse:not(.gone)) {
   pointer-events: auto;
 }
 .tb.shop:is(.busy, .gone) * {
@@ -33,7 +33,6 @@
   position: absolute;
   inset: 0;
   isolation: isolate;
-}
   animation: sp-arrive 0.25s;
 }
 /* His things come with his light. Their paper is drawn in the first moment, so nobody sees words without it. */
@@ -41,6 +40,7 @@
   from {
     opacity: 0;
   }
+}
 .sp > * {
   position: absolute;
 }
@@ -99,4 +99,14 @@
 }
 .sp-hints .sp-lamp {
   opacity: 0.5;
+}
+.sp-works-with {
+  position: absolute;
+  translate: -50% -78px;
+  font: 400 34px/1 var(--num);
+  color: var(--cream);
+  text-shadow:
+    0 0 6px #000,
+    0 3px 0 var(--ink);
+  white-space: nowrap;
 }
