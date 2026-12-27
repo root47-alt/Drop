@@ -82,7 +82,7 @@ export class Lumi {
   restore(): void { this.faceTex = this.g.tex(this.canvas); this.sig = ''; }
 
   // ---------------------------------------------------------------- posing
-  pose(p: Pose): void { this.last = { ...this.last, ...p }; if (p.blush !== undefined) this.flush = p.blush && p.blush + 0.6; else if (p.eyes === 'sad') this.flush = Math.min(this.flush, 0.45); /* nobody is sad and proud of herself */ if (p.eyes) this.eyes(p.eyes === 'happy' && p.mouth === 'laugh' ? 'laugh' : p.eyes); if (p.look) this.gazeBias = null; /* told where to look */ if (p.mouth) this.mouth(p.mouth); if (p.ant) this.antennae(p.ant); if (p.wings) this.wings(p.wings); if (p.body) this.sit(p.body); if (p.hands) this.hands = p.hands; else if ((isGesture(this.hands) || this.hands === 'air') && (p.eyes || p.mouth || p.body)) this.hands = 'arms'; if (this.hands === 'air') this.hold = AIR; }
+  pose(p: Pose): void { this.last = { ...this.last, ...p }; if (p.blush !== undefined) this.flush = p.blush && p.blush + 0.6; else if (p.eyes === 'sad') this.flush = Math.min(this.flush, 0.45); /* nobody is sad and proud of herself */ if (p.eyes) { this.stare = !!p.stare; this.eyes(p.eyes === 'happy' && p.mouth === 'laugh' ? 'laugh' : p.eyes); } if (p.look) this.gazeBias = null; /* told where to look */ if (p.mouth) this.mouth(p.mouth); if (p.ant) this.antennae(p.ant); if (p.wings) this.wings(p.wings); if (p.body) this.sit(p.body); if (p.hands) this.hands = p.hands; else if ((isGesture(this.hands) || this.hands === 'air') && (p.eyes || p.mouth || p.body)) this.hands = 'arms'; if (this.hands === 'air') this.hold = AIR; }
   eyes(e: Eyes | EyeName): void { if (e === 'away') { this.setEye('half'); this.gazeBias = [-0.95, -0.15]; } else { this.gazeBias = null; this.setEye(e === 'calm' || e === 'soft' ? this.rest : e); } }
   /** Her resting eyes: softer when there is no mouth to soften them. */
   private get rest(): EyeName { return this.mouthNext === 'none' ? 'soft' : 'calm'; }
@@ -134,11 +134,11 @@ export class Lumi {
     for (const s of this.ant) s.step(dt); this.ears.step(dt); this.wing[0].step(dt); this.wing[1].step(dt); if (this.flap > 0) this.flap -= dt;
     this.eyeK += (dt * 1000) / this.eyeMs; this.mouthK += dt * 9; if (this.mouthK > 0.5) this.mouthNow = this.mouthNext;
     this.blinkAt -= dt; if (this.blinkAt < 0) { this.blinkAt = 1.6 + Math.random() * 3.6; if (Math.random() < 0.16) this.blinkAt = 0.22; this.blinkT = 0; }
-    this.blinkT += dt; const b = this.blinkT; this.blink = b < 0.06 ? b / 0.06 : b < 0.1 ? 1 : b < 0.21 ? 1 - (b - 0.1) / 0.11 : 0; if (['closed', 'laugh'].includes(this.eyeName) || this.still) this.blink = 0;
+    this.blinkT += dt; const b = this.blinkT; this.blink = b < 0.06 ? b / 0.06 : b < 0.1 ? 1 : b < 0.21 ? 1 - (b - 0.1) / 0.11 : 0; if (['closed', 'laugh'].includes(this.eyeName) || this.still || this.stare) this.blink = 0;
     this.flush = Math.max(0, this.flush - dt * 0.22); this.blushNow = damp(this.blushNow, Math.max(this.blush, clamp(this.flush)), 0.12, dt); this.wetNow = damp(this.wetNow, this.wet, 0.2, dt); this.talkNow = damp(this.talkNow, this.talk > 0 ? this.talk * (0.35 + 0.65 * Math.abs(Math.sin(t * 13.5) * Math.sin(t * 5.1 + 1))) : 0, 0.02, dt); this.gapeNow = damp(this.gapeNow, this.gape, 0.05, dt); this.showNow = damp(this.showNow, this.show, 0.12, dt); this.colourNow = this.showNow < 0.03 ? this.colour : damp(this.colourNow, this.colour, 1.5, dt);
   }
   private smileTex: Tex | null = null; private smileArms: Tex | null = null;
-  private blinkT = 9;
+  private blinkT = 9; private stare = false;
   shut(): void { this.blinkT = 0; }
   /** 0..1: how far her mouth is open right now. */
   get talkLevel(): number { return this.talkNow; }

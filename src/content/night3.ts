@@ -63,9 +63,9 @@ export const night3: NightScript = {
     { fx: 'no-bill' }, { show: null },
     { pose: { body: 'sit', eyes: 'happy', mouth: 'wobble', ant: 'up', wings: 'open' }, ms: 600 },
     { tell: t('She comes out. The rain has moved her smile. Not far. Far enough. She checks it in a spoon that used to be yours.', 'Ella sale. La lluvia le corrió la sonrisa. No mucho. Lo suficiente. Se la revisa en una cuchara que antes era tuya.'), meanwhile: [{ at: 0.6 }, { show: 'spoon' }] },
-    { say: t('A whole BUS saw me like this. I WAVED.', 'Un AUTOBÚS entero me vio así. Y yo SALUDÉ.'), pose: { eyes: 'wide', ant: 'flat', wings: 'fold' } },
+    { say: t('A whole BUS saw me like this. I WAVED.', 'Un AUTOBÚS entero me vio así. Y yo SALUDÉ.'), pose: { eyes: 'wide', ant: 'flat', wings: 'fold' }, meanwhile: [{ show: null }] },
     { say: t("I HAD an umbrella. I didn't want it to get WET.", 'SÍ traía paraguas. No quería que se MOJARA.'), pose: { eyes: 'away', wings: 'droop' } },
-    { say: t('This spoon has me upside DOWN, lampy. You do it.', 'En esta cuchara salgo de CABEZA, lamparita. Hazlo tú.'), pose: { eyes: 'calm', ant: 'droop', body: 'lean' } },
+    { say: t('This spoon has me upside DOWN, lampy. You do it.', 'En esta cuchara salgo de CABEZA, lamparita. Hazlo tú.'), pose: { eyes: 'calm', ant: 'droop', body: 'lean' }, meanwhile: [{ show: 'spoon' }] },
     { show: null }, { fx: 'click' }, { fx: 'near' },
     { pose: { eyes: 'closed', ant: 'calm', wings: 'calm' }, ms: 500 },
     { tell: t('She gives you the lipstick and shuts her eyes. One line. She holds still. You did not know she could.', 'Te da el labial y cierra los ojos. Un solo trazo. Se queda quieta. No sabías que podía.') },
@@ -73,9 +73,10 @@ export const night3: NightScript = {
     { fx: 'far' },
     { pose: { body: 'sit', eyes: 'wide', ant: 'twitch' }, ms: 400 },
     { show: 'spoon' },
-    { tell: t('She looks in the spoon. Then in the back of the spoon, for a second opinion.', 'Se mira en la cuchara. Luego en la parte de atrás, para tener una segunda opinión.') },
+    { tell: t('She looks in the spoon. Then in the back of the spoon, for a second opinion.', 'Se mira en la cuchara. Luego en la parte de atrás, para tener una segunda opinión.'), meanwhile: [{ at: 0.42 }, { fx: 'spoon-back' }] },
+    { show: null },
     { say: t('Mommy looks like someone who sends back SOUP.~', 'Mami tiene cara de señora que regresa la SOPA.~'), near: 'smile', pose: { eyes: 'happy', ant: 'up', wings: 'open' } },
-    { show: null }, { fx: 'pat' }, // for the drawing
+    { fx: 'pat' }, // for the drawing
     { say: t('Your FACE just lit up, lampy!~ Is that for MOMMY?', '¡Se te ILUMINÓ la cara, lamparita!~ ¿Es por MAMI?'), pose: { body: 'lean', eyes: 'sly', ant: 'up', wings: 'open' } },
     { ask: [
       { t: t('That was the lamp.', 'Fue la lámpara.'), then: [
@@ -105,8 +106,8 @@ export const night3: NightScript = {
     { pose: { body: 'sit', eyes: 'wide', ant: 'twitch' }, ms: 400 },
     { show: 'spoon' },
     { tell: t('She looks in the spoon. This time she does not need a second opinion.', 'Se mira en la cuchara. Esta vez no necesita una segunda opinión.') },
-    { say: t('Mommy looks like she owns a BOAT.~', 'Mami tiene cara de tener YATE.~'), near: 'smile', pose: { eyes: 'happy', ant: 'up', wings: 'open' } },
     { show: null },
+    { say: t('Mommy looks like she owns a BOAT.~', 'Mami tiene cara de tener YATE.~'), near: 'smile', pose: { eyes: 'happy', ant: 'up', wings: 'open' } },
   ],
   before: [
     null,

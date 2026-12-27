@@ -3,7 +3,7 @@ import type { Game } from '../game.ts';
 import { RULES } from '../content/night3.ts';
 import { holds, type Kept, type Run } from '../game/run.ts';
 import { eyelids, type Eye } from './ending/eye.ts';
-import { tapped } from '../ui/cutin.ts';
+import { spoonBack, tapped } from '../ui/cutin.ts';
 import type { T } from '../engine/i18n.ts';
 
 /**
@@ -48,6 +48,7 @@ export function direct(g: Game, f: Fx): Promise<void> | null {
     case 'fridge-ease': if (!w.fridge) return Promise.resolve(); s.sfx('thud', { vol: 0.14, rate: 1.7, delay: 1100 }); w.fridge = 0; w.gently = true; return g.wait(300);
     case 'underline': void (async () => { for (const n of [0, 1]) { s.sfx('pencil', { vol: 0.6, rate: 0.9 + n * 0.15 }); await g.wait(260); } })(); w.slates.twice(); return g.wait(420);
     case 'tap-page': tapped(g); return g.wait(260);
+    case 'spoon-back': spoonBack(g); return g.wait(260);
     case 'green': w.lumi.colour = 1; return Promise.resolve();
     case 'wipe-face': s.sfx('mask', { vol: 0.35, rate: 1.2, delay: 260 }); s.sfx('mask', { vol: 0.5, rate: 0.95, delay: 960 }); s.sfx('pat', { vol: 0.5, rate: 0.8, delay: 1880 }); w.off.wipe(); return g.wait(260);
     case 'hand-over': s.sfx('wing_fold', { vol: 0.4, rate: 1.2 }); s.sfx('pat', { vol: 0.35, rate: 0.7, delay: 420 }); w.off.turn(); return g.wait(460);

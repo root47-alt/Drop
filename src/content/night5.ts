@@ -30,7 +30,7 @@ export const candle: Barks = {
   // By candle she only ever takes it when you said it was somewhere else.
   sheTook: [
     { write: t('oh. it was this one.', 'ah. sí era esta.'), pose: { eyes: 'calm', ant: 'calm' } },
-    { write: t("you didn't even blink. i've been practicing that all week.", 'ni parpadeaste. llevo toda la semana practicando eso.'), pose: { eyes: 'wide', ant: 'up' } },
+    { write: t("you didn't even blink. i've been practicing that all week.", 'ni parpadeaste. llevo toda la semana practicando eso.'), pose: { eyes: 'wide', stare: true, ant: 'up' } },
     { write: t("right. it's a game. i forgot.", 'cierto. es un juego. se me había olvidado.'), pose: { eyes: 'away', wings: 'fold' } },
   ],
   sheDodged: [

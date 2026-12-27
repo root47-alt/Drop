@@ -21,7 +21,7 @@ export type MouthShape = 'smile' | 'grin' | 'smirk' | 'open' | 'laugh' | 'pout' 
 export type Ant = 'calm' | 'up' | 'flat' | 'droop' | 'left' | 'right' | 'twitch' | 'ears';
 export type Wings = 'calm' | 'open' | 'fold' | 'flap' | 'droop';
 export type Body = 'sit' | 'lean' | 'back' | 'low' | 'flop' | 'turn' | 'gone';
-export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wings; body?: Body; /** 0 to 1. Fades by itself. */ blush?: number; /** Where she looks until her eyes change again. Without it they follow you. */ look?: 'you' | 'lamp' | 'window' | 'table' | 'candle' | 'hand' | 'ceiling' | 'paper' | 'fridge' | 'phone'; /** What her hands do for this moment (src/art/gestures.ts). The next pose without `hands` folds her arms again. 'air' = they hold five cards that are not there. */ hands?: 'arms' | 'air' | Gesture; /** A small thing that she holds up between thumb and finger (src/art/items.ts). Her arm comes up by itself, and the next pose without `item` puts it away. */ item?: Item }
+export interface Pose { eyes?: Eyes; /** She does not blink until her eyes change again. */ stare?: boolean; mouth?: MouthShape; ant?: Ant; wings?: Wings; body?: Body; /** 0 to 1. Fades by itself. */ blush?: number; /** Where she looks until her eyes change again. Without it they follow you. */ look?: 'you' | 'lamp' | 'window' | 'table' | 'candle' | 'hand' | 'ceiling' | 'paper' | 'fridge' | 'phone'; /** What her hands do for this moment (src/art/gestures.ts). The next pose without `hands` folds her arms again. 'air' = they hold five cards that are not there. */ hands?: 'arms' | 'air' | Gesture; /** A small thing that she holds up between thumb and finger (src/art/items.ts). Her arm comes up by itself, and the next pose without `item` puts it away. */ item?: Item }
 
 /**
  * What she can write on. Without it a line stands in the air: her inner voice.
@@ -67,6 +67,8 @@ export type Fx =
   | 'eyes-shut' | 'eyes-peek' | 'eyes-open'
   /** Twice, under what was written last on the bill. She taps on the picture that is up ({ show }). */
   | 'underline' | 'tap-page'
+  /** She turns the spoon over that is up ({ show: 'spoon' }). In its hollow she is upside down, the way she looks just now, on its back she is the right way up. */
+  | 'spoon-back'
   | 'tap' | 'knock' | 'thud' | 'fall' | 'fridge' | 'flicker' | 'thunder' | 'power-off' | 'power-on' | 'dust' | 'kiss' | 'bulb' | 'plug' | 'sparkle' | 'camera' | 'page' | 'door' | 'window' | 'toast' | 'wind' | 'click'
   /** Two pats on the head: yours (the picture nods, her hand comes from above) or the lamp's (it swings). */
   | 'pat' | 'pat-lamp'

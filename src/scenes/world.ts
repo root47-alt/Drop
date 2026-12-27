@@ -253,6 +253,7 @@ export class World {
   private nightSky(paint: RGB, alpha = 1): void {
     const g = this.g, N = (this.heaven ??= heavens(g, this.tex.open!.src as CanvasImageSource, this.tex.night.src as CanvasImageSource)), m = this.moonAt, f = smooth(0, 1, this.fullNow), v = this.view(0.55); g.sprite(N.sky, mul(this.room, place(OPEN.x, OPEN.y)), { tint: paint, alpha });
     if (f < 0.01) g.sprite(N.moon, mul(v, place(m.x, m.y, 0, 0.883, 0.883, 80, 80)), { tint: paint, alpha }); else { const s = lerp(68, 322, f) / 340; g.sprite(N.full, mul(v, place(lerp(m.x, 950, f), lerp(m.y, 392, f), 0, s, s, 350, 350)), { tint: mixc(paint, [1, 0.94, 0.94], 0.62 * f), alpha }); } if (this.dawnNow > 0.02) this.dawning(this.dawnNow); if (this.cityNow > 0.01 && alpha === 1) this.windows(paint); if (this.street >= 0) this.taillight(this.street); }
+  /** The moon that fills the window, for whatever else it shines into. */ get bigMoon(): CanvasImageSource | null { return this.full && this.heaven ? (this.heaven.full.src as CanvasImageSource) : null; }
   /** Everybody had tried the switch: four handfuls of windows, one after the other, and each of them flickers first. Where she has written on the glass, the lights behind it step back. */
   private windows(paint: RGB): void {
     const g = this.g, T = (this.town ??= ((a) => ({ houses: g.tex(a.houses, true), lit: a.lit }))(streetArt())), m = mul(this.room, place(OPEN.x, OPEN.y)), k = this.cityNow, w = 1 - 0.68 * this.pane.x; g.sprite(T.houses, m, { tint: mixc(paint, [1, 0.94, 1], 0.2), alpha: k });
