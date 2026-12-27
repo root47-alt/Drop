@@ -25,6 +25,10 @@
   font: 400 50px/1 var(--num);
   color: #4b2a86;
 }
+/* The longest names go a little into the margin. */
+.fr-bill .one-line {
+  margin-right: -30px;
+}
 .fr-bill p {
   font-size: 31px;
   line-height: 1.1;
@@ -107,7 +111,7 @@
 .fr-verdict {
   position: absolute;
   left: 50%;
-  bottom: 2px;
+  bottom: 10px;
   translate: -50% 0;
   white-space: nowrap;
 }

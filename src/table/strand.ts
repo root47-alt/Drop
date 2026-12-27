@@ -112,6 +112,11 @@ export class Strand implements Lights {
     swing.kick(socket < 4 ? -0.5 : 0.5);
   }
 
+  /** Somebody has flicked it with a finger. */
+  flick(socket: number): void {
+    this.hangings[socket].swing.kick(socket < 4 ? -0.9 : 0.9);
+  }
+
   /** All of them at once. */
   flareAll(): void {
     this.hangings.forEach((hanging, socket) => hanging.lamp && this.flare(socket));

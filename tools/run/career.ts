@@ -9,6 +9,7 @@
 import { afterRun, beginRun, hearMumble, keepBooks, type News } from '../../src/rules/books.ts';
 import { DEED_IDS } from '../../src/rules/deeds.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
+import { isClose } from '../../src/rules/nearly.ts';
 import { hardestOpenTariff, newProfile, rangeOf, type Plan, type Profile } from '../../src/rules/profile.ts';
 import { newRun, play } from '../../src/rules/run.ts';
 import { newRobot, think, type Robot } from './robots.ts';
@@ -89,7 +90,9 @@ function report(kind: Kind, careers: readonly Career[]): void {
     ).join(' ');
   console.log(`  things         ${average(({ arrived }) => arrived.length)}`);
   console.log(`  still to come  ${average(({ waiting }) => waiting)}`);
-  console.log(`  a goal nearby  ${share(({ news }, nth) => news[nth].nearly !== null)}`);
+  console.log(
+    `  a goal nearby  ${share(({ news }, nth) => !!news[nth].nearly && isClose(news[nth].nearly))}`,
+  );
   console.log(`  a new lamp     ${share(({ news }, nth) => news[nth].firsts.length > 0)}`);
   const longest = careers.map(({ news }) => longestGap(news)).sort((a, b) => a - b);
   console.log(

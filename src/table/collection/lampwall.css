@@ -40,6 +40,14 @@
 .co-lamp.sel .hl.is-shape .hl-picture {
   filter: brightness(0) var(--edge);
 }
+/* She has slept under it. The moon hangs next to its socket, where the glass has not begun yet. */
+.co-lamp .fr-moon {
+  position: absolute;
+  z-index: 1;
+  left: 12px;
+  top: -16px;
+  scale: 0.92;
+}
 /* It has come since the last visit. */
 .co-new {
   position: absolute;

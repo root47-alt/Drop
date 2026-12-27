@@ -1,0 +1,115 @@
+/* The last picture of a run (ending.ts). First it fills the screen, then it is a photo that lies on a pink stroke. */
+.ed {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #0b0714;
+  opacity: 0;
+  transition: opacity 0.6s;
+  pointer-events: none;
+}
+.ed.on {
+  opacity: 1;
+}
+
+.ed-photo {
+  left: 270px;
+  top: 43px;
+  /* The middle of the painting. It stands in the middle of the screen as long as it fills it. */
+  transform-origin: 690px 412px;
+  transform: translateY(85px) scale(1.62);
+  transition: transform 22s linear;
+}
+.ed.on .ed-photo {
+  transform: translateY(85px) scale(1.51);
+}
+.ed.is-photo .ed-photo {
+  transform: rotate(-1.6deg);
+  transition: transform 0.62s cubic-bezier(0.25, 1.35, 0.45, 1);
+}
+
+.ed-stroke {
+  position: absolute;
+  left: -90px;
+  top: 270px;
+  opacity: 0;
+  transform: rotate(-9deg);
+}
+.ed.is-photo .ed-stroke {
+  opacity: 1;
+  animation: ed-stroke 0.5s 0.1s cubic-bezier(0.3, 0, 0.2, 1) backwards;
+}
+@keyframes ed-stroke {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 -10% 0 0);
+  }
+}
+
+.ed-foot {
+  position: absolute;
+  left: 62px;
+  right: 62px;
+  bottom: 22px;
+  color: #17101f;
+}
+.ed-foot h1 {
+  margin: 0;
+  font: 700 100px/0.94 var(--title);
+  white-space: nowrap;
+}
+.ed-foot p {
+  margin: 4px 0 0;
+  font-size: 38px;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.ed-count {
+  position: absolute;
+  right: 62px;
+  bottom: 164px;
+  font: 34px/1 var(--num);
+  letter-spacing: 0.03em;
+  color: #6b5f7e;
+}
+.ed-stamp {
+  position: absolute;
+  right: 40px;
+  top: 40px;
+}
+.ed-flash {
+  position: absolute;
+  inset: 0;
+  background: #fff6e4;
+  animation: ed-flash 0.42s ease-out both;
+}
+@keyframes ed-flash {
+  from {
+    opacity: 0.92;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Whoever speaks here speaks at the lower edge, and the painting stays free. */
+.stage-ui:has(.ed) :is(.speech, .writing) {
+  left: 420px;
+  top: auto !important;
+  bottom: 44px;
+  width: 1080px;
+  min-height: 128px;
+  text-align: center;
+}
+.stage-ui:has(.ed) .speech {
+  padding: 40px 80px 42px;
+  transform-origin: 50% 100%;
+}
+.stage-ui:has(.ed) .speech::before {
+  display: none;
+}
+.stage-ui:has(.ed) .writing {
+  transform: rotate(-1deg);
+}

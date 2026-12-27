@@ -8,12 +8,13 @@ import { h } from '../engine/dom.ts';
 import type { Choice, Part } from '../rules/model.ts';
 import { trickKind, type TrickId } from '../rules/tricks.ts';
 import type { CardTable } from './cardtable.ts';
+import { wrongTarget } from './notnow.ts';
 
 type Way = Extract<Choice, { do: 'trick' }>;
 
 export class Aiming {
   /** Rings around the parts of her that can be chosen. */
-  readonly rings: HTMLElement[] = [];
+  private readonly rings: HTMLElement[] = [];
 
   constructor(
     private readonly table: CardTable,
@@ -41,19 +42,22 @@ export class Aiming {
     return ring;
   }
 
-  /** You have pointed at something. Nothing happens if the trick does not work there. */
+  /** You have pointed at something. If the trick does not work there, you are asked once more. */
   at(target: Pick<Way, 'card' | 'socket' | 'part'>): void {
     const way = this.ways.find(
       ({ card, socket, part }) => card === target.card && socket === target.socket && part === target.part,
     );
-    if (way) this.done(way);
+    if (way) return this.done(way);
+    wrongTarget(this.table);
   }
 
-  /** Can the trick be used on this card or this lamp? */
-  allows(target: { card: number } | { socket: number }): boolean {
-    return this.ways.some((way) =>
-      'card' in target ? way.card === target.card : way.socket === target.socket,
-    );
+  /** Keys and pads walk only over what the trick can be used on. */
+  targets(cards: readonly HTMLElement[], lamps: readonly HTMLElement[]): HTMLElement[] {
+    return [
+      ...this.rings,
+      ...cards.filter((_, nth) => this.ways.some(({ card }) => card === nth)),
+      ...lamps.filter((_, nth) => this.ways.some(({ socket }) => socket === nth)),
+    ];
   }
 
   end(): void {

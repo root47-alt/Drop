@@ -11,7 +11,9 @@ import type { StringId } from '../rules/strings.ts';
 import { lift } from '../scenes/play.ts';
 import { title } from '../scenes/title.ts';
 import { ask } from '../ui/parts.ts';
+import { askForChoice } from './asking.ts';
 import { CardTable } from './cardtable.ts';
+import { showEnding } from './ending.ts';
 import type { BillFacts } from './frame/bill.ts';
 import { showDeedNote } from './frame/deednote.ts';
 import { showResult, type AfterRun } from './result.ts';
@@ -61,7 +63,7 @@ export function resumeRun(run: Run): Scene {
 }
 
 /** Whoever gives up has lost, and sees the result like after any other run. */
-export const giveUpRun = (run: Run): Scene => resumeRun({ ...run, phase: 'lost' });
+export const giveUpRun = (run: Run): Scene => resumeRun({ ...run, phase: 'lost', gaveUp: true });
 
 /** ?table=7 starts a run with these cards, with everything in it. ?table=7&start=gossip&tariff=3 chooses the rest. */
 export function startRun(seed: number): Scene {
@@ -126,11 +128,16 @@ async function playUntilTheEnd(table: CardTable): Promise<void> {
   for (;;) {
     await playNights(table);
     const { plan } = g.data.profile.running ?? newRunning(table.run);
-    const next = await showResult(table, settleUp(table));
+    const facts = settleUp(table);
+    if (facts.news.ending.isNew && isPlayed(table)) await showEnding(g, facts.news.ending.id);
+    const next = await showResult(table, facts);
     if (next !== 'stay up') return leave(g, next, plan);
     await table.perform({ do: 'stay up' });
   }
 }
+
+/** By a person, not by a robot that has no time for pictures. */
+const isPlayed = ({ choose }: CardTable): boolean => choose === askForChoice;
 
 /** Nobody has touched a card tonight. */
 const hasJustBegun = ({ phase, round, table }: Run): boolean =>
@@ -158,9 +165,9 @@ function settleUp({ g, run }: CardTable): BillFacts {
 
 /** One more sentence for the bill: what this try at the run of the day was worth, or how many runs were won in a row. */
 function footOfTheBill(g: Game, before: Profile): string | null {
-  const day = before.running?.plan.day;
+  const { running } = before;
   const { streak } = g.data.profile;
-  if (day) return g.tr(before.days[day] ? RESULT.practice : RESULT.firstTry);
+  if (running?.plan.day) return g.tr(running.isPractice ? RESULT.practice : RESULT.firstTry);
   return streak > 1 ? g.tr(RESULT.inARow, { n: streak }) : null;
 }
 

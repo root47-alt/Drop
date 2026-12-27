@@ -53,7 +53,7 @@ export async function showNightCard(table: CardTable, run: Run, paid: number): P
   hud.el.append(stroke);
   await pullTheBrush(g, stroke);
   void countUp(g, watts, run.limit);
-  letHear(g, sound);
+  letHear(table, sound);
   const rules = run.tonight.length ? await pinTheRules(table, run) : null;
   const letters = (stroke.textContent + (rules?.textContent ?? '')).length;
   await g.wait(STAND + PER_LETTER * letters);
@@ -82,7 +82,7 @@ function uncover(el: HTMLElement, from: number, to: number): void {
 
 function strokeAcross(seed: number): string {
   const { w, h: height } = STROKE;
-  const pull = (fill: string): string => swash(w, height - 14, { seed, fill, dry: 17, run: 0.55 });
+  const pull = (fill: string): string => swash(w, height - 14, { seed, fill, dry: 17, run: 0.3 });
   return uri(w, height, group(pull(PINK), 0, 14) + pull(INK));
 }
 
@@ -91,9 +91,9 @@ const countUp = (g: Game, place: HTMLElement, watts: number): Promise<void> =>
     place.textContent = `${amount(watts * k)} W`;
   });
 
-function letHear({ snd }: Game, sound: NightText['sound']): void {
-  if (sound === 'thunder') snd.sfx('thunder', { delay: SOUND_AFTER });
-  if (sound === 'humming') snd.hum('sing', { delay: SOUND_AFTER, vol: 0.6 });
+function letHear({ g, sounds }: CardTable, sound: NightText['sound']): void {
+  if (sound === 'thunder') g.snd.sfx('thunder', { delay: SOUND_AFTER });
+  if (sound === 'humming') sounds.hum('sing', 0.6, SOUND_AFTER);
 }
 
 // ------------------------------------------------------------------ the rules of the house

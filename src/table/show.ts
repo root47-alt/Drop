@@ -7,6 +7,7 @@ import { allFreshSlips } from '../rules/slips.ts';
 import { actingLamp } from '../rules/sockets.ts';
 import { stickerKind } from '../rules/stickers.ts';
 import type { CardTable } from './cardtable.ts';
+import { countAgain } from './moments/again.ts';
 import { celebrateJackpot, sendToHerHead } from './moments/charge.ts';
 import { flopDown } from './moments/flop.ts';
 import { lightsOut } from './moments/lightsout.ts';
@@ -93,10 +94,11 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     await g.wait(120);
   },
 
-  async pair({ g, fan, partners, hud, sounds }, { picture, volts, nth, meter }) {
+  async pair(table, { picture, volts, nth, meter }, run) {
+    const { g, fan, partners, hud } = table;
     const { taken } = fan;
     if (taken) await partners.pair(taken, picture.id);
-    else sounds.pairCountsAgain(nth);
+    else countAgain(table, nth, run);
     await hud.floats.fly(`+${volts} V`, [960, 620], hud.meter.voltsAt, 'volts');
     hud.meter.show(meter);
     if (taken) partners.toThePile(taken, picture.id);
@@ -134,8 +136,9 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   async lamp({ g, strand, hud, sounds, pace }, { socket, change, meter }, run) {
     const ms = pace.next();
     strand.flare(socket);
-    sounds.lamp(socket, change);
-    const label = labelOf(change, !!lampKind(actingLamp(run, socket)?.id ?? 'warm').label);
+    const id = actingLamp(run, socket)?.id ?? 'warm';
+    sounds.lamp(socket, change, id);
+    const label = labelOf(change, !!lampKind(id).label);
     const [x, y] = strand.at(socket);
     if (label) hud.floats.pop(label.text, [x, y + 96], label.look);
     if (change.dust) hud.pockets.addDust(change.dust);
@@ -170,8 +173,11 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   },
 
   async umbrella({ g, hud, strand, sounds }, { socket }) {
-    sounds.umbrella();
-    if (socket !== null) strand.flare(socket);
+    if (socket === null) sounds.umbrella();
+    else {
+      sounds.fliesBack();
+      strand.flare(socket);
+    }
     hud.floats.pop(g.tr(socket === null ? TABLE.dripsOff : TABLE.fliesBack), [960, 520], 'big');
     await g.wait(700);
   },
