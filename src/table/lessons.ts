@@ -125,6 +125,11 @@ export class Lessons {
     const { readAt } = this.now!.paper;
     dir.hold();
     await dir.until(() => dir.hurried || dir.now > readAt + A_LITTLE_LONGER);
+    this.finish();
+  }
+
+  /** What the paper was about is over. */
+  finish(): void {
     this.close();
     this.putAway();
   }

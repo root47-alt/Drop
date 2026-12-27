@@ -141,7 +141,7 @@ export class Voice {
     const { lessons } = this.table;
     const isNew = lessons.explain('sleep');
     await talkInHerSleep(this.table, isNew ? TO_READ_THE_LESSON : 0);
-    lessons.close();
+    lessons.finish();
   }
 
   private speak({ say, write, pose }: Bark): void {
