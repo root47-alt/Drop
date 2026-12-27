@@ -569,16 +569,14 @@
   position: absolute;
   left: 500px;
   width: 920px;
-  top: 806px;
+  top: 862px;
   text-align: center;
   font: 400 44px/1 var(--num);
   color: var(--warm);
-  text-shadow: 0 4px 0 var(--ink);
+  -webkit-text-stroke: 12px var(--ink);
+  paint-order: stroke fill;
 }
 .tb-sign.low {
-  top: 902px;
-}
-.tb-sign.lowest {
   top: 972px;
 }
 
@@ -649,8 +647,8 @@
 }
 .tb.aiming .tb-sign {
   color: #ff8fbe;
-  font-size: 64px;
-  top: 796px;
+  font-size: 60px;
+  top: 852px;
 }
 .tb-ring {
   position: absolute;

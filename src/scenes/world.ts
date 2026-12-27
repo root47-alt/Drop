@@ -36,7 +36,7 @@ export interface Mark { part: Part; k: Spring; wrong: boolean }
 /** A paper tag on the free strip of one of her cards. `k` is its size, 1 when it is at rest. */
 export interface Tag { tex: Tex; k: Spring }
 /** From one tag to the next on the same card. */
-const TAG_STEP = 98;
+const TAG_STEP = 90;
 /** Something in the room that draws itself. */
 export interface Scenery { update(dt: number): void; draw(view: Mat): void }
 /** She, while she sleeps on the table: her wings hang behind it, the rest of her lies on it. */
@@ -44,8 +44,18 @@ export interface Sleeping extends Scenery { drawBehind(view: Mat): void }
 /** Another string of lamps over the table: it says how bright the room is. */
 export interface Lights extends Scenery { readonly light: number }
 /** How she holds her fan: the radius around which five cards turn, the widest step from card to card and the widest fan (radians). */
-export interface Grasp { readonly radius: number; readonly step: number; readonly angle: number }
-export const OLD_GRASP: Grasp = { radius: 360, step: 0.205, angle: 1.02 };
+export interface Grasp {
+  /** From the point the cards turn round to the middle of a card. */
+  readonly radius: number;
+  /** So much further for every card after the fifth. */
+  readonly growth: number;
+  /** From card to card, and from the first to the last at most (radians). */
+  readonly step: number;
+  readonly angle: number;
+  /** Her forearms lie on the table: the fan stands in front of its far edge, and her hands close around the lower end. */
+  readonly onTable: boolean;
+}
+export const OLD_GRASP: Grasp = { radius: 360, growth: 30, step: 0.205, angle: 1.02, onTable: false };
 export class CardView {
   x = new Spring(W / 2, W / 2, 190, 0.78); y = new Spring(-200, -200, 190, 0.78); r = new Spring(0, 0, 170, 0.7); s = new Spring(1, 1, 230, 0.62);
   /** 0 back, 1 face. */ flip = new Spring(0, 0, 150, 0.85);
@@ -136,7 +146,7 @@ export class World {
   add(c: Card, zone: Zone): CardView { const v = new CardView(c.id, c.sym); v.zone = zone; this.cards.set(c.id, v); return v; }
   clearCards(): void { this.cards.clear(); this.you.length = 0; this.hers.length = 0; this.selected = -1; this.liftedYou = -1; this.hoverYou = -1; this.finger = null; }
   /** The way two hands really hold cards: they lie on each other and turn around one point (W / 2, y) far below. R: from there to the middle of a card. */
-  private fan(n = this.hers.length): { R: number; y: number; step: number; s: number } { if (this.ritual) return { R: 900, y: 1532, step: 0.146, s: 0.92 }; const { radius, step, angle } = this.grasp, R = radius + Math.max(0, n - 5) * 30; return { R, y: 700 + R, step: n < 2 ? 0 : Math.min(step, angle / (n - 1)), s: 0.85 }; }
+  private fan(n = this.hers.length): { R: number; y: number; step: number; s: number } { if (this.ritual) return { R: 900, y: 1532, step: 0.146, s: 0.92 }; const { radius, growth, step, angle } = this.grasp, R = radius + Math.max(0, n - 5) * growth; return { R, y: 700 + R, step: n < 2 ? 0 : Math.min(step, angle / (n - 1)), s: 0.85 }; }
   /** Where her fingers close around a fan of n cards. */
   private grip(n: number, F: { R: number; y: number; step: number; s: number }): void { const a = (Math.max(0, n - 1) / 2) * F.step, half = (CW * F.s) / 2 - 8, low = this.ritual ? 62 : 42 - Math.max(0, n - 4) * 7; this.lumi.hold = { x: (Math.sin(a) * F.R + Math.cos(a) * half - Math.sin(a) * low) / SIZE, y: 896 - (1045 - (F.y - Math.cos(a) * F.R + Math.sin(a) * half + Math.cos(a) * low)) / SIZE, r: a * 0.55 }; }
   /** She squares her cards into one pile. With a side they part to the left and right, for the shuffle. */
@@ -144,20 +154,25 @@ export class World {
   /** Puts every card where its place in the fan is, and her fingers around the two outer ones. */
   layout(): void {
     const n = this.hers.length, F = this.fan(n), sel = this.hers.indexOf(this.selected); if (n && (this.slates.open || this.slates.beside)) this.slates.aside();
-    this.hers.forEach((id, i) => { const v = this.cards.get(id)!; v.zone = 'lumi'; v.z = i; const on = i === sel, a = (i - (n - 1) / 2) * F.step + (sel >= 0 && !on ? Math.sign(i - sel) * (this.ritual ? 0.012 : 0.036) : 0), q = F.R + (on ? (this.ritual ? 16 : 30) : 0); v.to(W / 2 + Math.sin(a) * q, F.y - Math.cos(a) * q, a, on ? F.s * 1.04 : F.s); v.hot = on ? 1 : 0; v.flip.to = v.open ? 1 : 0; });
+    this.hers.forEach((id, i) => { const v = this.cards.get(id)!; v.zone = 'lumi'; v.z = i; const on = i === sel, [lift, aside] = this.ritual ? [16, 0.012] : this.grasp.onTable ? [20, 0.055] : [30, 0.036], a = (i - (n - 1) / 2) * F.step + (sel >= 0 && !on ? Math.sign(i - sel) * aside : 0), q = F.R + (on ? lift : 0); v.to(W / 2 + Math.sin(a) * q, F.y - Math.cos(a) * q, a, on ? F.s * 1.04 : F.s); v.hot = on ? 1 : 0; v.flip.to = v.open ? 1 : 0; });
     this.grip(n, F);
-    const m = this.you.length, st = Math.min(0.094, 0.56 / Math.max(1, m - 1)); this.you.forEach((id, i) => { const v = this.cards.get(id)!; v.zone = 'you'; v.z = i; const up = id === this.liftedYou, on = id === this.hoverYou, a2 = (i - (m - 1) / 2) * st, q = 1400 + (up ? 74 : on ? 16 : 0); v.to(W / 2 + Math.sin(a2) * q, 2398 - Math.cos(a2) * q, a2, on || up ? 1.05 : 1); v.flip.to = 1; v.hot = up ? 0.7 : on ? 0.35 : 0; });
+    const m = this.you.length, st = Math.min(0.094, 0.56 / Math.max(1, m - 1)); this.you.forEach((id, i) => { const v = this.cards.get(id)!; v.zone = 'you'; v.z = i; const up = id === this.liftedYou, on = id === this.hoverYou, a2 = (i - (m - 1) / 2) * st, q = 1400 + (up ? 74 : on ? 16 : 0); v.to(W / 2 + Math.sin(a2) * q, (this.grasp.onTable ? 2430 : 2398) - Math.cos(a2) * q, a2, on || up ? 1.05 : 1); v.flip.to = 1; v.hot = up ? 0.7 : on ? 0.35 : 0; });
   }
   cardAt(p: Pt, whose: 'hers' | 'you'): number {
     if (whose === 'you') { if (p.y < 830) return -1; let best = -1, d = 96; for (const id of this.you) { const k = Math.abs(p.x - this.cards.get(id)!.x.to); if (k < d) { d = k; best = id; } } return best; }
     // Her fan, measured as an angle around its point. What counts is the strip of a card that the next one leaves free, and never where a lifted card has moved to.
-    const n = this.hers.length, F = this.fan(n), [x, y] = apply(invert(this.view(1)), p.x, p.y), dx = x - W / 2 - this.drift.x, dy = F.y + this.drift.y - y, q = Math.hypot(dx, dy), half = (CW * F.s) / 2, tall = (CH * F.s) / 2; if (!n || y > 838 || q < F.R - tall || q > F.R + tall + 56) return -1;
+    const n = this.hers.length, F = this.fan(n), [x, y] = apply(invert(this.view(1)), p.x, p.y), dx = x - W / 2 - this.drift.x, dy = F.y + this.drift.y - y, q = Math.hypot(dx, dy), half = (CW * F.s) / 2, tall = (CH * F.s) / 2; if (!n || y > (this.grasp.onTable ? 866 : 838) || q < F.R - tall || q > F.R + tall + 56) return -1;
     const at = Math.atan2(dx, dy), wide = Math.asin(half / q), a0 = -((n - 1) / 2) * F.step; if (at < a0 - wide - 0.04 || at > wide - a0 + 0.04) return -1; return this.hers[F.step ? clamp(Math.floor((at + wide - a0) / F.step), 0, n - 1) : 0];
   }
   /** Just above the upper edge of one of your cards, where her finger comes down. */
   above(id: number): [number, number] { const v = this.cards.get(id); return v ? [v.x.to + Math.sin(v.r.to) * 96, v.y.to - Math.cos(v.r.to) * 96] : [W / 2, 880]; }
   /** Where to point at one of her cards: the middle of the strip that shows. */
   cardSpot(id: number): [number, number] { const v = this.cards.get(id), i = this.hers.indexOf(id); if (!v || i < 0) return this.cardPos(id); const F = this.fan(), d = i === this.hers.length - 1 ? 0 : Math.min(0, (F.R * F.step - CW * F.s) / 2), a = v.r.to; return apply(this.view(1), v.x.to + Math.cos(a) * d + this.drift.x, v.y.to + Math.sin(a) * d - 20 + this.drift.y); }
+  /** Everything pinned to a card of hers sits on the strip that the next card leaves free: its middle, in units of the card. */
+  private stripMiddle({ R, step, s }: { R: number; step: number; s: number }): number {
+    const strip = step ? ((R + 60) * step) / s : CW;
+    return -CW / 2 + (this.grasp.onTable ? clamp(strip - 38, 26, 50) : Math.min(52, strip / 2));
+  }
   /** Stage position of a card, for effects. */
   cardPos(id: number): [number, number] { const v = this.cards.get(id); if (!v) return [W / 2, H / 2]; return v.zone === 'lumi' ? apply(this.view(1), v.x.x + this.drift.x, v.y.x + this.drift.y) : [v.x.x, v.y.x]; }
   mark(id: number, part: Part): boolean { const v = this.cards.get(id); if (!v || v.marks.some((m) => m.part === part)) return false; v.marks.push({ part, k: new Spring(2.4, 1, 320, 0.55), wrong: false }); return true; }
@@ -226,9 +241,9 @@ export class World {
     if (n < 0.5) this.props.room(this.view(0.55), paint, this.framed);
     this.backdrop?.draw(this.view(0.8));
     const cam = this.lumiCam, q = this.stand; if (q) g.sprite(q.tex, mul(this.view(1), place(q.x, q.y, q.r, q.k, q.k, q.tex.w / 2, q.tex.h / 2)), { alpha: q.a ?? 1 }); if (this.asleep) this.asleep.drawBehind(this.view(1.1)); else if (!this.outside) { this.lumi.draw(cam); this.off.draw(cam, this.view(1.12), this.sleeved, false); }
-    const order = [...this.cards.values()].sort((a, b) => a.z - b.z); for (const c of order) if (c.zone === 'lumi') this.card(c, this.view(1), true);
-    if (!this.outside && !this.asleep) this.lumi.front(cam); if (cold > 0.01) { glow(2010, 560, 1150, [0.5, 0.78, 1], 0.75 * cold); glow(1960, 960, 1500, [0.3, 0.55, 1], 0.4 * cold); } if (heat > 0.01) { const [hx, hy] = this.props.grill, f = heat * (0.9 + 0.1 * Math.sin(this.t * 7.3)); glow(hx, hy + 60, 1500, [1, 0.3, 0.03], 0.42 * f); glow(hx, hy - 60, 640, [1, 0.42, 0.06], 0.34 * f); }
-    if (this.strand) this.strand.draw(this.view(1.06)); else if (this.bulbsNow > 0.01 && n < 0.9) this.string(); this.slates.air(this.view(1.04), this.paperLight); if (this.tableNow > 0.01) { this.tabletop(); if (this.stripeNow > 0.01) this.moonStripe(); if (this.asleep) this.asleep.draw(this.view(1.1)); else if (!this.outside) this.lumi.onTable(cam); if (n < 0.5) this.props.table(mul(this.view(1.12), place(0, (1 - this.tableNow) * 420)), this.laidLight, 1, k); }
+    const order = [...this.cards.values()].sort((a, b) => a.z - b.z), { onTable } = this.grasp, hers = (): void => { for (const c of order) if (c.zone === 'lumi') this.card(c, this.view(1), true); };
+    if (!onTable) { hers(); if (!this.outside && !this.asleep) this.lumi.front(cam); } if (cold > 0.01) { glow(2010, 560, 1150, [0.5, 0.78, 1], 0.75 * cold); glow(1960, 960, 1500, [0.3, 0.55, 1], 0.4 * cold); } if (heat > 0.01) { const [hx, hy] = this.props.grill, f = heat * (0.9 + 0.1 * Math.sin(this.t * 7.3)); glow(hx, hy + 60, 1500, [1, 0.3, 0.03], 0.42 * f); glow(hx, hy - 60, 640, [1, 0.42, 0.06], 0.34 * f); }
+    if (this.strand) this.strand.draw(this.view(1.06)); else if (this.bulbsNow > 0.01 && n < 0.9) this.string(); this.slates.air(this.view(1.04), this.paperLight); if (this.tableNow > 0.01) { this.tabletop(); if (this.stripeNow > 0.01) this.moonStripe(); if (this.asleep) this.asleep.draw(this.view(1.1)); else if (!this.outside) this.lumi.onTable(cam); if (onTable) { const arms = (behind: boolean): void => { if (!this.outside && !this.asleep) this.lumi.armsAtCards(cam, behind); }; arms(true); hers(); arms(false); } if (n < 0.5) this.props.table(mul(this.view(1.12), place(0, (1 - this.tableNow) * 420)), this.laidLight, 1, k); }
     for (const m of this.motes) { const a = 0.13 * (k + this.moonNow * 1.6) * m.z * (0.6 + 0.4 * Math.sin(this.t * 0.7 + m.p)); g.sprite(A.dot, mul(this.view(1.2), place((m.x + this.t * 9 * m.z + Math.sin(this.t * 0.3 + m.p) * 40) % W, (m.y + Math.sin(this.t * 0.21 + m.p * 2) * 50 + this.t * 4) % 1000, 0, 0.13 * m.z)), { tint: mixc(mixc([1, 0.8, 0.6], [1, 1, 1], n), [0.6, 0.75, 1], this.moonNow), alpha: a * (1 - 0.6 * n), blend: 'add' }); }
     for (const z of ['pile', 'you', 'fly'] as const) { for (const c of order) if (c.zone === z) this.card(c, z === 'you' || z === 'fly' ? [1, 0, 0, 1, 0, 0] : this.view(1.15), false); if (z === 'you') this.hand(); } this.arms.draw(this.lumiCam, this.view(1.12), this.sleeved); if (!this.outside) this.off.draw(cam, this.view(1.12), this.sleeved, true);
     const wool = this.props.woolly * this.bulbsNow; if (wool > 0.01) { g.rect(0, 0, W, H, [0.3, 1, 0.8], 0.5 * wool, 'multiply'); glow(500, 170, 2100, [0.1, 0.86, 0.66], 0.24 * wool * k); }
@@ -323,7 +338,7 @@ export class World {
     g.sprite(t, base, { alpha: c.alpha, tint: [L, L * 0.985, L * 1.03].map((v) => Math.min(1.1, v * (1 - c.dim * 0.5) + c.hotNow * 0.06)) as RGB });
     if (c.worn > 0.01) { const o = front ? this.art.back : this.art.face[c.sym]; g.sprite(o, mul(at, place(0, 0, 0, -sx * 0.5, 0.5, o.w / 2, o.h / 2)), { alpha: c.alpha * c.worn * (front ? 0.14 : 0.46), tint: [L, L * 0.985, L * 1.03] }); }
     // Everything pinned to a card of hers sits on the strip that the next card leaves free.
-    const F = hers ? this.fan() : null, col = F && !this.ritual ? -CW / 2 + Math.min(52, ((F.R + 80) * F.step) / F.s / 2 || 52) : 0, side = F && this.ritual && c.id === this.hers[0] ? -16 : 0;
+    const F = hers ? this.fan() : null, col = F && !this.ritual ? this.stripMiddle(F) : 0, side = F && this.ritual && c.id === this.hers[0] ? -16 : 0;
     if (c.bow && !front) g.sprite(this.art.bow, mul(at, place(col, -CH / 2 + 4, -0.08, 0.58, 0.58, 64, 64)), { alpha: c.alpha, tint: [L, L, L] });
     if (c.seen && !front) { const f2 = this.art.face[c.sym]; g.sprite(f2, mul(at, place(col, CH / 2 - 66, 0.05, 0.18, 0.18, f2.w / 2, f2.h / 2)), { alpha: c.alpha, tint: [L, L, L] }); }
     c.tags.forEach((tag, i) => this.tag(tag, mul(at, place(col, -CH / 2 + 62 + i * TAG_STEP)), c.alpha));

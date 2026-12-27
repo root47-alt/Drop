@@ -1,5 +1,5 @@
 /** Her face at the table: the more light in her head, the dizzier she gets. And what each part does while it speaks. */
-import { loopOfCord } from '../art/dangling.ts';
+import { pieceOfCord } from '../art/dangling.ts';
 import type { Held } from '../art/lumi.ts';
 import type { Pose } from '../content/types.ts';
 import type { Gfx } from '../engine/gfx.ts';
@@ -49,10 +49,10 @@ const STAGES: readonly Stage[] = [
 ];
 /** Lamps are painted for the stage; in her hand they are measured in units of her drawing. */
 const HELD_SIZE = 0.9;
-/** A lamp that hangs on her raised finger by a loop of its cord. */
+/** A lamp that dangles by its cord from her hand. */
 export const inHerFingers = (gfx: Gfx, { tex, w, h }: LampPicture): Held => ({
   ...{ tex, w: w * HELD_SIZE, h: h * HELD_SIZE, ax: 0.5, ay: 0.04 },
-  loop: loopOfCord(gfx),
+  cord: pieceOfCord(gfx),
 });
 
 const ASLEEP: Pose = { eyes: 'closed', mouth: 'smile', ant: 'droop', wings: 'droop', body: 'flop' };
@@ -219,7 +219,7 @@ export class Mood {
     this.lumi.pose({ eyes: 'sly', mouth: 'smirk', ant: 'up', wings: 'open', hands: 'hold' });
   }
 
-  /** She has got a lamp for herself and lets it dangle from her finger. */
+  /** She has got a lamp for herself and lets it dangle from her fingers. */
   showOff(lamp: LampPicture): void {
     const { lumi } = this;
     lumi.held = inHerFingers(this.g.gfx, lamp);
