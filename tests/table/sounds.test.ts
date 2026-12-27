@@ -1,12 +1,18 @@
 /** Whoever renames or removes a sound must hear about it here, not in the game: a missing sound is only silence there. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PARTS } from '../../src/rules/model.ts';
+import { OVERLOAD_STEPS } from '../../src/rules/night.ts';
 import { TRICK_IDS } from '../../src/rules/tricks.ts';
+import { ARRIVALS } from '../../src/table/gulp.ts';
 import { TAKES } from '../../src/table/ladder.ts';
 import { pieceFor } from '../../src/table/pieces.ts';
+import { AT_ONCE } from '../../src/table/soundnames.ts';
 import type { TableSounds } from '../../src/table/sounds.ts';
 import { LAYERS } from '../../src/table/tipsy.ts';
-import { calmly, listen, manifest, only } from './listening.ts';
+import { calmly, listen, manifest, only, plainNight } from './listening.ts';
+
+/** Enough, and then so many times more: what the light can pass on its way. */
+const MARKS = [1, ...OVERLOAD_STEPS];
 
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
@@ -43,9 +49,11 @@ function playEverything(sounds: TableSounds): void {
   sounds.chargeLost(true);
   sounds.chargeLost(false);
   sounds.switchDown();
+  sounds.turnFan(5);
   sounds.jackpot();
-  for (const after of [0.1, 0.4, 0.7, 0.9, 2, 5, 50]) sounds.intoHerHead(0, after);
-  for (let nth = 0; nth < 12; nth++) sounds.passMark(nth);
+  sounds.intoHerHead(0.6, 0.6, 700);
+  for (const ms of ARRIVALS) sounds.intoHerHead(0, 50, ms);
+  for (const times of MARKS) sounds.passMark(times);
   sounds.stillSober();
   sounds.flop();
   sounds.dust();
@@ -82,6 +90,10 @@ describe('the sounds of the table', () => {
       expect(manifest.sfx[name]?.[take], `${name} ${take}`).toBeTruthy();
     for (const mood of hums) expect(manifest.hum[mood], mood).toBeTruthy();
     for (const place of places) if (place) expect(manifest.amb[place], place).toBeTruthy();
+  });
+
+  it('that must not be late are really there', () => {
+    for (const name of AT_ONCE) expect(manifest.sfx[name], name).toBeTruthy();
   });
 
   it('use every recording of the lamp and of the ha', () => {
@@ -138,6 +150,34 @@ describe('a chain of lamps', () => {
   });
 });
 
+describe('the light in her head', () => {
+  it('climbs on where the last lamp has stopped, and rings once when it is enough', () => {
+    const { sounds, effects } = listen();
+    const table = calmly(sounds);
+    table.switchDown();
+    for (const socket of [0, 1, 2]) table.lamp(socket);
+    table.intoHerHead(0.2, 3.4, 1820);
+    for (const times of [1, 2, 3]) table.passMark(times);
+    const heights = only('lamp', effects).map(({ take = 0, rate = 1 }) => 4 * take + 12 * Math.log2(rate));
+    expect(heights).toEqual([...heights].sort((a, b) => a - b));
+    expect(only('enough', effects)).toHaveLength(1);
+  });
+
+  it('shimmers from twice as much on, then throws sparks, then sings', () => {
+    const { sounds, effects } = listen();
+    const table = calmly(sounds);
+    table.intoHerHead(0, 25, 2600);
+    for (const times of MARKS.filter((mark) => mark <= 25)) table.passMark(times);
+    expect(only('over', effects).map(({ take }) => take)).toEqual([0, 1, 2]);
+  });
+
+  it('only knocks when it does not count', () => {
+    const { sounds, effects } = listen();
+    sounds.intoHerHead(0.6, 0.6, 700);
+    expect(effects.map(([name]) => name)).toEqual(['no_better']);
+  });
+});
+
 describe('the music', () => {
   it('stands still when the charge is lost, and turns again with the next card', () => {
     const { sounds, spins } = listen();
@@ -160,8 +200,23 @@ describe('the music', () => {
     expect(places.at(-1)).toBe('asleep');
   });
 
+  it('has her humming in it all night long when she puts her fingers in her ears', () => {
+    const { sounds, mixes } = listen({ ...plainNight(), tonight: ['earsShut'] });
+    sounds.play(0);
+    sounds.play(3);
+    expect(mixes.map(({ hum }) => hum)).toEqual([1, 1]);
+    expect(mixes[0].bass).toBe(1);
+  });
+
+  it('is tight again at once when she shakes her head', () => {
+    const { sounds, mixes } = listen();
+    sounds.play(4);
+    sounds.stillSober();
+    expect(mixes.map(({ bass }) => bass)).toEqual([0, 1]);
+  });
+
   it('comes in through another door on the second night of a piece', () => {
-    const run = { night: 0, again: false };
+    const run = plainNight();
     const { sounds, music, doors } = listen(run);
     for (run.night = 0; run.night < 4; run.night++) sounds.play(0);
     expect(music).toEqual(['late', 'late', 'waltz', 'waltz']);
@@ -169,7 +224,7 @@ describe('the music', () => {
   });
 
   it('is already that of the next night when you come back from the shop', () => {
-    const run = { night: 1, again: false };
+    const run = { ...plainNight(), night: 1 };
     const { sounds, music, prepared } = listen(run);
     sounds.enterShop();
     sounds.play(0);
@@ -180,7 +235,7 @@ describe('the music', () => {
   });
 
   it('stays the same when she stayed sober and comes for the same night again', () => {
-    const run = { night: 1, again: true };
+    const run = { ...plainNight(), night: 1, again: true };
     const { sounds, music } = listen(run);
     sounds.enterShop();
     run.again = false;

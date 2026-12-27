@@ -7,7 +7,7 @@ import numpy as np
 
 from sfx_cards import FX, fx, near
 from sfx_core import MAINS, SR, Mix, N, T, burst, colour, curve, db, decay, drift, fades, hp, hz, lag, lp, modes, norm, peak, pulse, resonate, room, shelf, stereo, svf, white
-from sfx_matter import air, cloth, crackle, crumple, filament, finger, flutter, glass, mains, musicbox, snap, spring, squeak, switch, wood
+from sfx_matter import air, bell, cloth, crackle, crumple, filament, finger, flutter, glass, mains, musicbox, snap, spring, squeak, switch, wood
 from sfx_table import around
 
 A3, APART, ENDLESS = 57, 4, 81                 # the same numbers stand in src/table/ladder.ts
@@ -90,11 +90,17 @@ def clack(v, r):
 
 
 # ---------------------------------------------------------------- the light runs into her head
+def like_the_gauge(x):
+    """The number over her head starts slowly, runs, and settles (inOutQuad). The hum does nearly the same, but it is still climbing when it arrives."""
+    x = np.clip(x, 0, 1)
+    return .55 * np.where(x < .5, 2 * x * x, 1 - (2 - 2 * x) ** 2 / 2) + .45 * x ** 1.4
+
+
 def tube(n, r, low, high, sec):
     """A transformer that is asked for more and more: its hum climbs, opens, and trembles faster."""
     x = T(n) / sec
-    climb = low * (high / low) ** np.clip(x, 0, 1) ** 1.35
-    open_ = curve([(0, 260), (sec * .5, 900), (sec, 4200)], n, .03, exp=True)
+    climb = low * (high / low) ** like_the_gauge(x)
+    open_ = curve([(0, 260), (sec * .5, 1000), (sec, 4200)], n, .03, exp=True)
     hum = svf(mains(n, r, climb, 1.0, .45, .10, top=6000), open_, 1.1, 'low')
     octave = svf(mains(n, r, climb * 1.5, 1.15, .2, .1, top=6000), open_, .8, 'low')
     tremble = 1 - .38 * (.5 + .5 * np.cos(2 * np.pi * np.cumsum(9 + 26 * np.clip(x, 0, 1) ** 1.6) / SR))
@@ -115,23 +121,43 @@ def bubbles(n, r, sec, first, last):
     return y
 
 
-@fx('into_head', 4, peak=-6, loud=-18, firm=.7, fout=.03)
+# (when the light arrives, the note the hum has reached by then). The seconds stand in src/table/sounds.ts too. Every note is a G, an A or a D: they belong to all three pieces.
+GULPS = ((.85, 55), (1.05, 57), (1.30, 62), (1.65, 67), (1.95, 69), (2.30, 74), (2.70, 79))
+
+
+@fx('into_head', 7, peak=-6, loud=-18, firm=.7, fout=.03)
 def into_head(v, r):
-    """wuuuUUIIP-blink. A drop of light, a cup, a jug, a bucket. The end is where it arrives, a little soft, as if it fell into a pillow."""
-    sec, high = ((.74, 165.0), (.88, 220.0), (1.03, 330.0), (1.18, 440.0))[v - 1]
-    m = Mix(sec + .5, 2)
+    """wuuuUUIIP-blink. A drop of light, a cup, a jug, a bucket, a bathtub. The end is where it arrives, a little soft, as if it fell into a pillow."""
+    sec, note = GULPS[v - 1]
+    high = float(hz(note))
+    m = Mix(sec + .5)
     n = N(sec + .06)
-    loud = curve([(0, .10), (sec * .3, .30), (sec * .9, 1), (sec, .8), (sec + .06, 0)], n, .015)
-    x = tube(n, r, 82.4, high, sec) * loud
-    m.add(stereo(x, curve([(0, .5), (sec, 0)], n)), 0, -9)
-    m.add(norm(bubbles(n, r, sec, 330, 330 * high / 110)) * loud, 0, -8, .1)
+    loud = curve([(0, .12), (sec * .3, .34), (sec * .85, 1), (sec, .8), (sec + .06, 0)], n, .015)
+    m.add(tube(n, r, 73.4, high, sec) * loud, 0, -9)
+    m.add(norm(bubbles(n, r, sec, 294, min(294 * high / 110, 1400))) * loud, 0, -8 - .7 * (v - 1))
     m.add(norm(air(n, r, curve([(0, 500), (sec, 3400)], n, exp=True), loud ** 1.5, 1.6, .1)), 0, -17)
     pop = N(.24)                                                                                                 # it arrives
     m.add(norm(modes(pop, np.array([high * 2, high * 3, high * 4]), [.16, .10, .07], [1, .5, .3], glide=1 - .25 * np.clip(T(pop) / .12, 0, 1))), sec, -6)
     m.add(norm(cloth(N(.12), r, pulse(N(.12), .01, .01, .10), .9)), sec, -11)
-    for i in range(1 + 2 * v):                                                                                    # and glitters for a moment
-        m.add(musicbox(float(hz(88 + (0, 3, 7, 10, 12, 15, 19, 22, 24)[i])), .4, 1, r, soft=1), sec + .03 + .03 * i, -21 - .6 * i, r.uniform(-.6, .6))
+    for i in range(1 + v):                                                                                        # and glitters for a moment
+        m.add(musicbox(float(hz(86 + (0, 5, 7, 12, 17, 19, 24, 29)[i])), .4, 1, r, soft=1), sec + .03 + .03 * i, -21 - .6 * i)
     return near(m.out, -18)
+
+
+@fx('no_better', 2, peak=-9, loud=-22, firm=.6, fout=.05)
+def no_better(v, r):
+    """wuuu-dok-ooh. The house rule says that only her best round counts, and this one was not. It knocks at the light that is up there already, and sinks back."""
+    up, down = (.36, .33)[v - 1], .36
+    m = Mix(.95)
+    n = N(up + down)
+    note = curve([(0, 38), (up, 53 - v), (up + down, 40)], n, .05)
+    loud = curve([(0, .15), (up * .9, 1), (up + .05, .55), (up + down, 0)], n, .02)
+    m.add(norm(svf(mains(n, r, hz(note), 1.0, .45, .1), curve([(0, 260), (up, 1100), (up + down, 260)], n, .03, exp=True), 1.1, 'low') * loud), 0, -6)
+    for i in range(2):                                                                                            # dok, dok: a round light against a round light
+        k = N(.12)
+        m.add(norm(modes(k, np.array([233, 470, 760]) * (1 - .10 * i), [.10, .06, .03], [1, .4, .2], glide=1 - .15 * np.clip(T(k) / .05, 0, 1))), up + .085 * i, -5 - 5 * i)
+    m.add(norm(cloth(N(.12), r, pulse(N(.12), .01, .01, .10), .9)), up + down - .04, -17)
+    return near(m.out, -19)
 
 
 @fx('over', 3, peak=-7, loud=-19, firm=0, fout=.12)
@@ -160,6 +186,22 @@ def over(v, r):
     return near(m.out, -16)
 
 
+@fx('enough', 2, peak=-6, loud=-18.5, firm=.3, fout=.12)
+def enough(v, r):
+    """dong-ding! Her head is full to the brim, the night is won: a kitchen bell, and a glass with one drop too many."""
+    m = Mix(1.05, 2)
+    n = N(.30)
+    m.add(norm(modes(n, np.array([73.4, 146.8, 220]), [.24, .20, .12], [1, .7, .3], glide=1 + .3 * decay(n, .08))), 0, -6)
+    for i, note in enumerate((62, 69, 74, 79, 86)[v - 1:] + (91, 98)[:v]):                                        # D A D G D, and G A D G: no third, so it fits every chord
+        m.add(musicbox(float(hz(note)), .95, 1, r, soft=.25), .022 * i, -5 - .7 * i, (-.5, .4, -.25, .55, 0, -.6)[i])
+    for i, t in enumerate((.055, .175)):
+        m.add(bell(r, 2349.3, .42, sec=.7, sour=.5), t, -11 - 5 * i, .15)
+    m.add(glass(r, 3136, .22, .4, .9, .5), .10, -14, -.3)
+    k = N(.35)
+    m.add(norm(crackle(k, r, 260, decay(k, .3), 2600, 8500)), .05, -22, -.2)
+    return near(m.out, -17)
+
+
 @fx('jackpot', 1, peak=-4.5, loud=-16.5, firm=0, fout=.12)
 def jackpot(v, r):
     """All six. Every lamp of the string shouts at once, and a handful of light goes up like coins."""
@@ -174,6 +216,35 @@ def jackpot(v, r):
     for i in range(14):
         m.add(norm(modes(N(.14), np.array([1, 2.41, 3.9]) * r.uniform(2300, 4300), [.10, .06, .03], [1, .5, .3])), .16 + .032 * i + r.uniform(0, .015), -17 - .5 * i, r.uniform(-.8, .8))
     return near(m.out, -17)
+
+
+# ---------------------------------------------------------------- she shakes her head
+@fx('sober', 2, peak=-7, loud=-19, firm=.5, fout=.05)
+def sober(v, r):
+    """wiuuuup .. frrrt. tk. All that light runs out of her head again, she shakes herself like a wet moth, and sits there as cool as a spoon."""
+    sec = (.46, .43)[v - 1]                                                                                      # the gauge needs 0.42 s
+    m = Mix(1.1, 2)
+    n = N(sec + .05)
+    x = T(n) / sec
+    fall = 440 * (73.4 / 440) ** like_the_gauge(x)
+    shut = curve([(0, 3800), (sec * .5, 1200), (sec, 240)], n, .02, exp=True)
+    loud = curve([(0, .5), (.03, 1), (sec * .7, .75), (sec, .25), (sec + .05, 0)], n, .012)
+    m.add(norm(svf(mains(n, r, fall, 1.0, .45, .1, top=6000), shut, 1.2, 'low') * loud), 0, -7)
+    drops, t, gap = np.zeros(n), .015, .026
+    while t < sec:                                                                                               # the light bumps down again, slower and slower
+        k = N(.06)
+        f = 900 * (220 / 900) ** (t / sec) * r.uniform(.98, 1.02)
+        i = N(t)
+        drops[i:i + k] += (modes(k, [f, f * 2.02], [.05, .025], [1, .25], glide=1 + .2 * np.clip(T(k) / .03, 0, 1)) * (1 - .5 * t / sec))[:n - i]
+        t, gap = t + gap, gap * 1.17
+    m.add(norm(drops), 0, -8, .1)
+    k = N(.30)                                                                                                   # frrrt: hair, two antennae, a pair of wings
+    shake = curve([(0, 0), (.04, 1), (.20, .7), (.30, 0)], k, .01)
+    m.add(norm(flutter(k, r, curve([(0, 19), (.10, 31), (.30, 16)], k), shake, .45)), sec + .05, -10, -.05)
+    m.add(norm(cloth(k, r, shake * (.6 + .4 * np.sin(2 * np.pi * 13 * T(k))), .8)), sec + .05, -16, .15)
+    m.add(finger(r), sec + .05 + (.36, .34)[v - 1], -8)                                                           # and both hands are back on the table
+    m.add(wood(r, .4, 1.3, .16), sec + .05 + (.36, .34)[v - 1] + .001, -15)
+    return near(m.out, -18)
 
 
 # ---------------------------------------------------------------- the charge is lost, or kept

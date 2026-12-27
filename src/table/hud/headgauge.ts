@@ -12,6 +12,14 @@ export const MARKS: readonly number[] = [1, ...OVERLOAD_STEPS];
 /** However many marks the light passes, it does not take longer than this. */
 const LONGEST_MS = 2600;
 
+/** So many milliseconds the light needs. Both numbers are parts of what she can take. */
+export function fillingTime(before: number, after: number): number {
+  return Math.min(LONGEST_MS, 620 + 420 * clamp(after - before) + 260 * marksBetween(before, after).length);
+}
+
+const marksBetween = (before: number, after: number): number[] =>
+  MARKS.filter((mark) => before < mark && after >= mark);
+
 export class HeadGauge {
   readonly el: HTMLElement;
   private readonly number = h('b');
@@ -45,10 +53,9 @@ export class HeadGauge {
   /** The light runs into her head. `onPass` hears about every mark on the way. */
   async fill(before: number, after: number, limit: number, onPass: (mark: number) => void): Promise<void> {
     this.tube.flash();
-    const marks = MARKS.filter((mark) => before < mark * limit && after >= mark * limit);
-    const ms = Math.min(LONGEST_MS, 620 + 420 * clamp((after - before) / limit) + 260 * marks.length);
+    const marks = marksBetween(before / limit, after / limit);
     const isShown = !this.g.dir.hurried;
-    await this.g.dir.tween(ms, (k) => {
+    await this.g.dir.tween(fillingTime(before / limit, after / limit), (k) => {
       const now = before + (after - before) * k;
       this.show(now, limit);
       while (marks.length && now >= marks[0] * limit) {

@@ -179,7 +179,7 @@ export class Fan {
 
   /** She turns all of them round, one after another: this is what you did not dare to take. */
   async turnOver(): Promise<void> {
-    this.sounds.turnCard();
+    this.sounds.turnFan(this.size);
     for (let card = 0; card < this.size; card++) {
       const view = this.view(card);
       this.open(card);

@@ -67,6 +67,11 @@ export function mixFor(dizzy: number): Mix {
   return MIXES[Math.max(0, Math.min(MIXES.length - 1, dizzy))];
 }
 
+/** She has her fingers in her ears and hums along with the band, however cool she is. */
+export function withHerHum(mix: Mix): Mix {
+  return { ...mix, hum: { ...mix.hum, level: 1 } };
+}
+
 /** Only the levels, as the mixer wants them. */
 export function levelsOf(mix: Mix): Record<Layer, number> {
   return Object.fromEntries(LAYERS.map((layer) => [layer, mix[layer].level])) as Record<Layer, number>;

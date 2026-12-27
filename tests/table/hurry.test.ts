@@ -1,5 +1,5 @@
 /** Whoever clicks on hurries a whole card into one moment. It must still be heard as one thing after the other. */
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Chain } from '../../src/table/chain.ts';
 import { TableSounds } from '../../src/table/sounds.ts';
 import { listen, only, type Effect } from './listening.ts';
@@ -44,6 +44,10 @@ describe('a chain', () => {
 });
 
 describe('a card in a hurry', () => {
+  // the clock stands still: everything happens in one moment, also on a slow machine
+  beforeEach(() => void vi.useFakeTimers());
+  afterEach(() => void vi.useRealTimers());
+
   it('is still heard in order: it lands, makes a pair, she is caught, the lamps climb', () => {
     const { sounds, effects } = listen();
     hurriedCard(sounds, { lies: 2, lamps: 3 });
@@ -65,13 +69,16 @@ describe('a card in a hurry', () => {
     const { sounds, effects } = listen();
     sounds.switchDown();
     for (let nth = 0; nth < 20; nth++) sounds.lamp(nth % 8);
-    sounds.intoHerHead(0.5, 6);
+    sounds.intoHerHead(0.5, 6, 0);
+    sounds.passMark(5);
     sounds.flop();
-    const [lastLamp] = whenOf('lamp', effects).slice(-1);
+    const lastLamp = whenOf('lamp', effects)[19];
     const [light] = whenOf('into_head', effects);
+    const [enough] = whenOf('enough', effects);
     const [fall] = whenOf('face_down', effects);
     expect(lastLamp).toBeLessThan(light);
-    expect(light).toBeLessThan(fall);
+    expect(light).toBeLessThan(enough);
+    expect(enough).toBeLessThan(fall);
   });
 
   it('does not make you wait for the next one', () => {

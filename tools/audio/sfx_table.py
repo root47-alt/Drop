@@ -129,6 +129,21 @@ def tag(v, r):
     return room(m.out, -24, 'bedroom')
 
 
+@fx('tag_lie', 4, peak=-12)
+def tag_lie(v, r):
+    """TP-tss-tss! No truth is left in that pile, so this one is a lie. The same little stamp, but it hits harder, and somebody scratches a cross into the wet ink."""
+    p = around(.80, .05, v, 4)
+    m = Mix(.24)
+    m.add(norm(modes(N(.08), np.array([392, 659, 1108]) * p, [.042, .030, .018], [1, .9, .5])), .001, -3)
+    m.add(norm(burst(.04, r, [-30, -18, -8, -2, 0, -3, -9, -20], [18, 20, 17, 13, 9, 7, 5, 4], rise=.0004)), 0, -1)
+    m.add(wood(r, .5, 1.1, .12), .001, -9)
+    for i, (at, d) in enumerate(((.062, .034), (.112, .042))):
+        k = N(d)
+        e = pulse(k, d * .4, d * .4, d * .6, .8)
+        m.add(norm(lp(peak(friction(k, r, e, soft=.4, grain=.7, fibre=.6), 1500 * p * (1 + .12 * i), 9, 1.6), 4200)), at, -10 + 1.5 * i)
+    return room(m.out, -23, 'bedroom')
+
+
 @fx('eyes', 4, peak=-15)
 def eyes(v, r):
     """plik. Her eyes point: one flick of long lashes, and a glint."""

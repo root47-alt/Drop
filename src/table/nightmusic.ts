@@ -2,10 +2,13 @@
 import type { Sound } from '../engine/audio.ts';
 import type { Run } from '../rules/model.ts';
 import { doorFor, pieceFor, type Piece } from './pieces.ts';
-import { LAYERS, levelsOf, mixFor } from './tipsy.ts';
+import { LAYERS, levelsOf, mixFor, withHerHum, type Mix } from './tipsy.ts';
 
 /** She falls for so many seconds, then her forehead meets the table. The sound `face_down` was made for this moment. */
 export const FALL = 0.27;
+
+/** What the music has to know about a run. */
+export type RunInMusic = Pick<Run, 'night' | 'again' | 'tonight'>;
 
 export class NightMusic {
   /** The night that is over, once you are in the shop and until the next one begins. */
@@ -13,7 +16,7 @@ export class NightMusic {
 
   constructor(
     private readonly snd: Sound,
-    private readonly run: Pick<Run, 'night' | 'again'>,
+    private readonly run: RunInMusic,
   ) {}
 
   private get night(): number {
@@ -27,11 +30,17 @@ export class NightMusic {
 
   /** `dizzy` is 0 as long as she is cool, and 4 when she can hardly hold her cards. */
   play(dizzy: number): void {
-    const mix = mixFor(dizzy);
+    const mix = this.mixFor(dizzy);
     this.snd.ambience(null, undefined, 0.8);
     this.snd.music(this.piece.track, levelsOf(mix), 1.2, doorFor(this.night));
     this.backToSpeed();
     for (const layer of LAYERS) this.snd.loosen(layer, mix[layer]);
+  }
+
+  /** On the night on which she cannot hear you, one hears why. */
+  private mixFor(dizzy: number): Mix {
+    const mix = mixFor(dizzy);
+    return this.run.tonight.includes('earsShut') ? withHerHum(mix) : mix;
   }
 
   /** Somebody has pulled the plug of the turntable, and it stands still until the next card. */
