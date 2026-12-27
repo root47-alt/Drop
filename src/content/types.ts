@@ -15,10 +15,11 @@ export type { T };
 /** 'fluster' = caught, squeezed shut, with the scribbled blush. Rare: only when she is really thrown. */
 export type Eyes = 'calm' | 'happy' | 'wide' | 'sly' | 'sad' | 'closed' | 'away' | 'cross' | 'fluster';
 export type MouthShape = 'smile' | 'grin' | 'smirk' | 'open' | 'laugh' | 'pout' | 'flat' | 'wobble' | 'kiss' | 'hey' | 'none';
-export type Ant = 'calm' | 'up' | 'flat' | 'droop' | 'left' | 'right' | 'twitch';
+/** 'ears' = both folded into points, like a cat's. */
+export type Ant = 'calm' | 'up' | 'flat' | 'droop' | 'left' | 'right' | 'twitch' | 'ears';
 export type Wings = 'calm' | 'open' | 'fold' | 'flap' | 'droop';
 export type Body = 'sit' | 'lean' | 'back' | 'low' | 'flop' | 'turn' | 'gone';
-export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wings; body?: Body; /** 0 to 1. Fades by itself. */ blush?: number; /** Where she looks until her eyes change again. Without it they follow you. */ look?: 'you' | 'lamp' | 'window' | 'table' | 'candle' | 'hand' | 'ceiling' }
+export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wings; body?: Body; /** 0 to 1. Fades by itself. */ blush?: number; /** What her hands do when there are no cards. 'folded' = on the table, as always. 'air' = they hold five cards that are not there. */ hands?: 'folded' | 'air'; /** Where she looks until her eyes change again. Without it they follow you. */ look?: 'you' | 'lamp' | 'window' | 'table' | 'candle' | 'hand' | 'ceiling' | 'paper' | 'fridge' }
 
 /**
  * What she can write on. Without it a line stands in the air: her inner voice.
@@ -31,13 +32,17 @@ export type Spot = 'table' | 'book' | 'square' | 'bill' | 'roll' | 'note' | 'gla
 /** What the story of a night puts down. `plate` = with toast on it. `toaster` = yours, with the lever down: it glows orange under her chin until { fx: 'toast' }. `stolen-spoon` and `stolen-bill` are yours and stick out of her `tin`: they leave with it. `bike` = its red light, blinking; `wheel` = rather more of it (the second week). `curtain` is the neighbour's, around her shoulders; `tube` = all that is left of the toilet paper, with the score of the week on it. `book`, `square`, `bill`, `roll` and `note` are pages to write on, `fog` is on the window; `stub` is last week's candle on the window sill; `moon` is as big as the window behind her, and sets with the dawn. */
 export type Prop = 'leaf' | 'leaf2' | 'tin' | 'stolen-spoon' | 'stolen-bill' | 'plate' | 'crumbs' | 'toaster' | 'bike' | 'wheel' | 'candle' | 'stub' | 'curtain' | 'tube' | 'book' | 'square' | 'bill' | 'roll' | 'note' | 'fog' | 'moon';
 /** What the camera can go and look at. `far` brings it back. */
-export type Sight = 'table' | 'window' | 'bulbs' | 'candle' | 'leaf' | 'plate' | 'bike' | 'hand' | 'stub';
+export type Sight = 'table' | 'window' | 'bulbs' | 'lamp' | 'candle' | 'leaf' | 'plate' | 'bike' | 'hand' | 'stub' | 'curtain';
+/** Where she is in your room. `table` = her chair, and wherever cards are dealt or she leaves she is back there by herself. `lamp` = the chair pulled up to your lamp. `window` = she stands at the window, small, and with { body: 'turn' } she looks out of it. `drapes` = behind your curtain, badly (first { body: 'gone' }; any other body brings her back). */
+export type Place = 'table' | 'lamp' | 'window' | 'drapes';
 
 export type Fx =
   /** { fx: 'leaf' } puts it there, { fx: 'no-leaf' } takes it away. Doing it twice changes nothing. It stays until then, also when the game is closed in between. */
   | Prop | `no-${Prop}`
   /** The camera goes there: { fx: 'see-leaf' }. { fx: 'far' } comes back. */
   | `see-${Sight}`
+  /** She goes there. */
+  | `to-${Place}`
   /** She shakes dust from a wing onto the table, to write in ({ write: …, on: 'table' }). She wipes it away with one arm, or with both. */
   | 'shed' | 'wipe' | 'wipe-both'
   /** Night 6: her right hand wipes her eyes, then the rest of her face. It takes the mouth along, falls on the table, and there is the smile on its back. It turns over. (When something makes her jump it goes back to the cards.) */
@@ -46,12 +51,14 @@ export type Fx =
   | 'window-open' | 'window-shut'
   /** The candle has burned down to its last number. She puts it back closer to herself. */
   | 'burnt' | 'candle-hers'
-  /** The door of your fridge: cold light from the right for as long as it is open. ('fridge' alone is only its hum and a flash.) */
-  | 'fridge-open' | 'fridge-shut'
+  /** The door of your fridge: cold light from the right for as long as it is open. `ease` = shut, but very gently. ('fridge' alone is only its hum and a flash.) */
+  | 'fridge-open' | 'fridge-shut' | 'fridge-ease'
   /** The dark gives her colour back: green and pink come into hair, wings and antennae while you watch. The lamps take a little of it every night. */
   | 'green'
   /** Something makes both of you jump. Her chair rocks under her. One of your cards falls off the table, and you pick it up. The brightest bulb swings and shines up, as if somebody had touched it. A small red light goes down to the street and is switched off there. */
   | 'startle' | 'wobble' | 'card-falls' | 'that-bulb' | 'red-dot'
+  /** A plane over your city: a small light that blinks, and goes where her antennae say ({ ant: 'left' }, { ant: 'right' }). It lands behind the roofs. */
+  | 'plane' | 'plane-lands'
   /** Twice, under what was written last on the bill. */
   | 'underline'
   | 'tap' | 'knock' | 'thud' | 'fall' | 'fridge' | 'flicker' | 'thunder' | 'power-off' | 'power-on' | 'dust' | 'kiss' | 'bulb' | 'plug' | 'sparkle' | 'camera' | 'page' | 'door' | 'window' | 'toast' | 'wind' | 'click'
@@ -93,7 +100,8 @@ export interface Choice { t: T; then?: Beat[]; do?: Effects }
 /** Her lips from very near, in a panel of their own, while she says it. */
 export type Near = 'smile' | 'grin' | 'laugh' | 'shout' | 'oh' | 'sulk' | 'kiss';
 /** A direction without words. */
-export type Stage = { pose: Pose; ms?: number } | { fx: Fx } | { wait: number } | { show: CutName | null } | { /** Only in `meanwhile`: goes on when this much of the line has been typed, 0 to 1. Unlike `wait` it keeps step with every text speed and every language. */ at: number } | { /** Number four on the bill is yours: null = it is still blank, a text = you write it there. */ four: T | null } | { /** The notebook, open at the page with these lines on it. She signed them on other nights. ({ fx: 'book' } is an empty page.) */ book: T[] };
+export type Stage = { pose: Pose; ms?: number } | { fx: Fx } | { wait: number } | { show: CutName | null } | { /** Only in `meanwhile`: goes on when this much of the line has been typed, 0 to 1. Unlike `wait` it keeps step with every text speed and every language. */ at: number } | { /** Number four on the bill is yours: null = it is still blank, a text = you write it there. */ four: T | null } | { /** The notebook, open at the page with these lines on it. She signed them on other nights. ({ fx: 'book' } is an empty page.) */ book: T[] } | { /** One small word, with a finger in the dust on the table, while somebody else is talking. */ dust: T } | { /** A drawing in the dust. She looks up between the lines. 'you' = your portrait. 'lamp' = the lamp, very small, in a corner of it. */ sketch: Sketch };
+export type Sketch = 'you' | 'lamp';
 /** What goes on while a line is being typed and read: { tell: …, meanwhile: [{ at: 0.6 }, { fx: 'window-open' }] }. Nobody waits for it. Whoever reads faster gets the rest at once, so the next line always finds the room as it has to be. */
 export interface Meanwhile { meanwhile?: Stage[] }
 export type Beat =

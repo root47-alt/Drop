@@ -20,8 +20,10 @@ const BACK_ROOT = [{ x: 528, y: 600 }, { x: 604, y: 598 }] as const;
 
 const ANTS: Record<Ant, [aL: number, bL: number, aR: number, bR: number]> = {
   // base angle from straight up (outward is positive), then how much it bends on the way to the tip
-  calm: [0.82, 0.62, 0.82, 0.62], up: [0.42, 0.5, 0.42, 0.5], flat: [1.25, 0.95, 1.25, 0.95], droop: [0.85, 1.75, 0.85, 1.75], left: [1.12, 0.5, 0.2, -0.75], right: [0.2, -0.75, 1.12, 0.5], twitch: [0.74, 0.6, 0.74, 0.6],
+  calm: [0.82, 0.62, 0.82, 0.62], up: [0.42, 0.5, 0.42, 0.5], flat: [1.25, 0.95, 1.25, 0.95], droop: [0.85, 1.75, 0.85, 1.75], left: [1.12, 0.5, 0.2, -0.75], right: [0.2, -0.75, 1.12, 0.5], twitch: [0.74, 0.6, 0.74, 0.6], ears: [-0.02, 0.1, -0.02, 0.1],
 };
+/** Folded in the middle, an antenna comes down again beside itself: a cat's ear. How far it turns at the fold. */
+const FOLD = 2.62;
 const WING: Record<Wings, [open: number, tilt: number]> = { calm: [0.78, 0.02], open: [1.04, -0.12], fold: [0.36, 0.16], flap: [0.9, -0.1], droop: [0.62, 0.42] };
 const BODY: Record<Body, { x: number; y: number; s: number; r: number; pitch: number }> = {
   sit: { x: 0, y: 0, s: 1, r: 0, pitch: 0 }, lean: { x: 0, y: 34, s: 1.1, r: 0.02, pitch: 0.4 }, back: { x: 0, y: -8, s: 0.93, r: -0.015, pitch: -0.4 }, low: { x: 0, y: 290, s: 1, r: 0, pitch: -0.5 },
@@ -36,7 +38,7 @@ export class Lumi {
   private bx = new Spring(0, 0, 120, 0.8); private by = new Spring(0, 0, 120, 0.72); private bs = new Spring(1, 1, 120, 0.8); private br = new Spring(0, 0, 110, 0.7);
   private hr = new Spring(0, 0, 90, 0.62); private yaw = new Spring(0, 0, 70, 0.75); private pitch = new Spring(0, 0, 80, 0.7); private hop = new Spring(0, 0, 210, 0.42); private squash = new Spring(0, 0, 260, 0.38);
   private ant = [0, 1, 2, 3].map((i) => new Spring(ANTS.calm[i], ANTS.calm[i], i % 2 ? 120 : 160, i % 2 ? 0.28 : 0.38));
-  private wing = [new Spring(0.72, 0.72, 90, 0.5), new Spring(0, 0, 80, 0.55)];
+  private ears = new Spring(0, 0, 170, 0.5); private wing = [new Spring(0.72, 0.72, 90, 0.5), new Spring(0, 0, 80, 0.55)];
   /** A step away from her chair, in units of the drawing, and how big she is from there. The endings use it to show what is behind her. */ readonly aside = { x: new Spring(0, 0, 30, 0.95), y: new Spring(0, 0, 30, 0.95), s: new Spring(1, 1, 60, 0.8) };
   private swing = new Spring(0, 0, 26, 0.32); private flap = 0; private twitch = 0;
   private eyeWas: EyeName = 'calm'; private eyeK = 1; private eyeName: EyeName = 'calm';
@@ -82,9 +84,9 @@ export class Lumi {
   /** One drawn expression becomes the next behind a half-closed lid, the way it is done by hand: which one shows now, and how far the lid is down. */
   private eyeStep(): [EyeName, number] { const k = clamp(this.eyeK), a = 0.4, shut = (n: EyeName) => n === 'closed' || n === 'laugh', top = shut(this.eyeName) || shut(this.eyeWas) ? 0.96 : 0.72; return k >= 1 ? [this.eyeName, 0] : k < a ? [this.eyeWas, (k / a) * top] : [this.eyeName, top * (1 - (k - a) / (1 - a)) ** 2]; }
   mouth(m: MouthShape): void { if (m === this.mouthNext) return; this.mouthNext = m; this.mouthK = 0; if (this.eyeName === 'calm' || this.eyeName === 'soft') this.setEye(this.rest); }
-  antennae(a: Ant): void { const v = ANTS[a]; v.forEach((x, i) => { this.ant[i].to = x; }); if (a === 'twitch') this.twitch = 0.9; if (a === 'up') { this.ant[1].kick(-7); this.ant[3].kick(-7); } }
+  antennae(a: Ant): void { const v = ANTS[a]; v.forEach((x, i) => { this.ant[i].to = x; }); this.ears.to = a === 'ears' ? 1 : 0; if (a === 'twitch') this.twitch = 0.9; if (a === 'up') { this.ant[1].kick(-7); this.ant[3].kick(-7); } }
   /** Both antennae lean toward a point on the stage side: -1 left .. 1 right. */
-  antennaeTo(x: number): void { const k = clamp(x, -1, 1); this.ant[0].to = 0.3 - k * 0.55; this.ant[1].to = 0.35 - k * 0.7; this.ant[2].to = 0.3 + k * 0.55; this.ant[3].to = 0.35 + k * 0.7; this.ant[1].kick(-5); this.ant[3].kick(-5); }
+  antennaeTo(x: number): void { const k = clamp(x, -1, 1); this.ears.to = 0; this.ant[0].to = 0.3 - k * 0.55; this.ant[1].to = 0.35 - k * 0.7; this.ant[2].to = 0.3 + k * 0.55; this.ant[3].to = 0.35 + k * 0.7; this.ant[1].kick(-5); this.ant[3].kick(-5); }
   wings(w: Wings): void { this.wing[0].to = WING[w][0]; this.wing[1].to = WING[w][1]; if (w === 'flap') this.flap = 0.9; if (w === 'open') this.wing[0].kick(2); }
   flutter(s = 0.6): void { this.flap = Math.max(this.flap, s); }
   shiver(s = 0.5): void { this.twitch = Math.max(this.twitch, s); }
@@ -96,7 +98,7 @@ export class Lumi {
   rock(): void { this.rocking = 1.5; } private rocking = 0;
   nod(v = 1): void { this.pitch.kick(9 * v); }
   shake(v = 1): void { this.yaw.kick(12 * v); this.hr.kick(1.2 * v); }
-  snap(): void { this.colourNow = this.colour; this.drapeNow = this.curtain ? 1 : 0; this.drape.snap(0); for (const s of [this.bx, this.by, this.bs, this.br, this.hr, this.yaw, this.pitch, this.hop, this.squash, ...this.ant, ...this.wing, this.swing, this.pupil]) s.snap(s.to); this.eyeK = 1; this.mouthNow = this.mouthNext; this.mouthK = 1; this.showNow = this.show; this.handsNow = this.handsWas = this.wanted; this.handsK = 1; }
+  snap(): void { this.colourNow = this.colour; this.drapeNow = this.curtain ? 1 : 0; this.drape.snap(0); for (const s of [this.bx, this.by, this.bs, this.br, this.hr, this.yaw, this.pitch, this.hop, this.squash, ...this.ant, this.ears, ...this.wing, this.swing, this.pupil]) s.snap(s.to); this.eyeK = 1; this.mouthNow = this.mouthNext; this.mouthK = 1; this.showNow = this.show; this.handsNow = this.handsWas = this.wanted; this.handsK = 1; }
   private get wanted(): Hands { return this.armsUp && this.hands === 'arms' ? 'none' : this.hands; }
   /** Something has caught her eye: the pupils tighten. */
   focus(): void { this.pupil.kick(-3.4); }
@@ -121,7 +123,7 @@ export class Lumi {
     this.swing.to = -this.yaw.x * 0.5 - this.bx.v * 0.002; this.swing.step(dt);
     if (this.twitch > 0) { this.twitch -= dt; if (Math.floor(t * 22) !== Math.floor((t - dt) * 22)) { const i = Math.random() < 0.5 ? 1 : 3; this.ant[i].kick((Math.random() - 0.5) * 26 * clamp(this.twitch * 2 + 0.3)); } }
     else if (idle && Math.random() < dt * 0.35) this.ant[Math.random() < 0.5 ? 1 : 3].kick((Math.random() - 0.5) * 9);
-    for (const s of this.ant) s.step(dt); this.wing[0].step(dt); this.wing[1].step(dt); if (this.flap > 0) this.flap -= dt;
+    for (const s of this.ant) s.step(dt); this.ears.step(dt); this.wing[0].step(dt); this.wing[1].step(dt); if (this.flap > 0) this.flap -= dt;
     this.eyeK += (dt * 1000) / this.eyeMs; this.mouthK += dt * 9; if (this.mouthK > 0.5) this.mouthNow = this.mouthNext;
     this.blinkAt -= dt; if (this.blinkAt < 0) { this.blinkAt = 1.6 + Math.random() * 3.6; if (Math.random() < 0.16) this.blinkAt = 0.22; this.blinkT = 0; }
     this.blinkT += dt; const b = this.blinkT; this.blink = b < 0.06 ? b / 0.06 : b < 0.1 ? 1 : b < 0.21 ? 1 - (b - 0.1) / 0.11 : 0; if (['closed', 'laugh'].includes(this.eyeName) || this.still) this.blink = 0;
@@ -158,26 +160,33 @@ export class Lumi {
   /** Where a point of the drawing is on the stage right now. */
   at(cam: Mat, x: number, y: number): [number, number] { const o = { x, y }; this.warp(x, y, o); return apply(this.matrix(cam), o.x, o.y); }
 
-  private look(extra = 0, rimK = 1): { tint: RGB; flat: { color: RGB; k: number }; rims: Rim[]; alpha: number; glow: RGB; vivid: number } {
-    const L = this.light; return { tint: [L.tint[0] * 0.92, L.tint[1] * 0.92, L.tint[2] * 0.92], flat: { color: L.shade, k: 0.96 * (1 - smooth(0, 0.46, L.lit)) }, rims: L.rims.map((r) => ({ ...r, k: r.k * rimK })), alpha: this.showNow, glow: [extra * 0.15, extra * 0.04, extra * 0.09], vivid: this.colourNow * 2 - 1 };
+  private look(extra = 0, rimK = 1, alpha = this.showNow): { tint: RGB; flat: { color: RGB; k: number }; rims: Rim[]; alpha: number; glow: RGB; vivid: number } {
+    const L = this.light; return { tint: [L.tint[0] * 0.92, L.tint[1] * 0.92, L.tint[2] * 0.92], flat: { color: L.shade, k: 0.96 * (1 - smooth(0, 0.46, L.lit)) }, rims: L.rims.map((r) => ({ ...r, k: r.k * rimK })), alpha, glow: [extra * 0.15, extra * 0.04, extra * 0.09], vivid: this.colourNow * 2 - 1 };
   }
-  /** Wings, antennae, body and face. Cards are drawn by the scene after this, then `front`. */
-  draw(cam: Mat): void {
-    if (this.showNow < 0.01) return; const g = this.g, m = this.matrix(cam), R = this.rig, T = this.tex; this.face(); const o = { x: 0, y: 0 };
-    const flap = this.flap > 0 ? Math.sin(this.t * 34) * 0.3 * clamp(this.flap * 3) : 0, idle = this.still ? 0 : Math.sin(this.t * 0.9) * 0.025;
-    const wi = clamp(Math.round(this.wear), 0, T.wing.length - 1), wp = R.wing[wi], wt = T.wing[wi];
-    const turned = this.body === 'turn', wings = (): void => { for (const k of [0, 1] as const) {
+  /** Her two wings. From behind they grow out of the middle of her back. */
+  private pair(m: Mat, turned = false, alpha = this.showNow): void {
+    const g = this.g, wi = clamp(Math.round(this.wear), 0, this.tex.wing.length - 1), wp = this.rig.wing[wi], wt = this.tex.wing[wi], o = { x: 0, y: 0 }, flap = this.flap > 0 ? Math.sin(this.t * 34) * 0.3 * clamp(this.flap * 3) : 0, idle = this.still ? 0 : Math.sin(this.t * 0.9) * 0.025;
+    for (const k of [0, 1] as const) {
       const root = turned ? BACK_ROOT[k] : WING_ROOT[k], dir = k ? 1 : -1, open = clamp(this.wing[0].x + flap + idle, 0.12, 1.15), tilt = this.wing[1].x + flap * 0.25, mesh = this.wingMesh[k], ct = Math.cos(tilt), st = Math.sin(tilt); this.warp(root.x, root.y, o); const ox = o.x, oy = o.y;
       mesh.deform((u, v, q) => { const lx = wp.x + u * wp.w - (wp.px ?? 0), ly = wp.y + v * wp.h - (wp.py ?? 0); const far = clamp(lx / wp.w); const X = lx * open, Y = ly * (1 + (1 - open) * 0.05) + (1 - open) * far * -30 + Math.sin(this.t * 1.2 + far * 2) * far * 3; q.x = ox + dir * (X * ct - Y * st); q.y = oy + X * st + Y * ct; });
-      g.mesh(wt, mesh, m, this.look(this.hot.wings, 0.8));
-    } };
-    const under = this.costume; if (!turned && under !== 'blanket') wings();
-    const ap = R.ant, len = ap.h * 0.78, wide = ap.w;
-    if (under !== 'hat' || !T.hat) for (const k of [0, 1] as const) {
-      const root = ANT_ROOT[k], dir = k ? 1 : -1, a = this.ant[k * 2].x + (this.still ? 0 : Math.sin(this.t * 1.1 + k * 1.7) * 0.03), b = this.ant[k * 2 + 1].x, mesh = this.antMesh[k]; this.warp(root.x, root.y, o); const ox = o.x, oy = o.y, tw = this.hr.x;
-      mesh.deform((u, v, q) => { const t = 1 - v; let x = 0, y = 0; const n = 6; for (let i = 0; i < n; i++) { const p = a + b * (((i + 0.5) / n) * t) ** 1.15; x += (Math.sin(p) * t * len) / n; y -= (Math.cos(p) * t * len) / n; } const p = a + b * t ** 1.15, off = (u - (ap.px ?? wide / 2) / wide) * wide; const X = dir * (x + Math.cos(p) * off), Y = y + Math.sin(p) * off; q.x = ox + X * Math.cos(tw) - Y * Math.sin(tw); q.y = oy + X * Math.sin(tw) + Y * Math.cos(tw); });
-      g.mesh(T.ant, mesh, m, this.look(this.hot.antennae, 0.7));
+      g.mesh(wt, mesh, m, this.look(this.hot.wings, 0.8, alpha));
     }
+  }
+  private feelers(m: Mat, alpha = this.showNow): void {
+    const g = this.g, ap = this.rig.ant, len = ap.h * 0.78, wide = ap.w, e = this.ears.x, o = { x: 0, y: 0 };
+    for (const k of [0, 1] as const) {
+      const root = ANT_ROOT[k], dir = k ? 1 : -1, a = this.ant[k * 2].x + (this.still ? 0 : Math.sin(this.t * 1.1 + k * 1.7) * 0.03), b = this.ant[k * 2 + 1].x, mesh = this.antMesh[k]; this.warp(root.x, root.y, o); const ox = o.x, oy = o.y, tw = this.hr.x; const n = e > 0.01 ? 24 : 6, turn = (s: number): number => a + b * s ** 1.15 + (e > 0.01 ? e * FOLD * smooth(0.42, 0.54, s) : 0);
+      mesh.deform((u, v, q) => { const t = 1 - v; let x = 0, y = 0; for (let i = 0; i < n; i++) { const p = turn(((i + 0.5) / n) * t); x += (Math.sin(p) * t * len) / n; y -= (Math.cos(p) * t * len) / n; } const p = turn(t), off = (u - (ap.px ?? wide / 2) / wide) * wide; const X = dir * (x + Math.cos(p) * off), Y = y + Math.sin(p) * off; q.x = ox + X * Math.cos(tw) - Y * Math.sin(tw); q.y = oy + X * Math.sin(tw) + Y * Math.cos(tw); });
+      g.mesh(this.tex.ant, mesh, m, this.look(this.hot.antennae, 0.7, alpha));
+    }
+  }
+  /** Only what is too wide for a curtain. */
+  behind(cam: Mat, alpha: number): void { const m = this.matrix(cam); if (this.costume !== 'blanket') this.pair(m, false, alpha); if (this.costume !== 'hat') this.feelers(m, alpha); }
+  /** Wings, antennae, body and face. Cards are drawn by the scene after this, then `front`. */
+  draw(cam: Mat): void {
+    if (this.showNow < 0.01) return; const g = this.g, m = this.matrix(cam), R = this.rig, T = this.tex; this.face();
+    const turned = this.body === 'turn', wings = (): void => this.pair(m, turned);
+    const under = this.costume; if (!turned && under !== 'blanket') wings(); if (under !== 'hat' || !T.hat) this.feelers(m);
     const dressed = (): void => { const cape = T.curtain, cp = R.curtain; if (cape && cp && this.drapeNow > 0.01 && under !== 'blanket') this.piece(cape, cp, m, this.drapeNow, 0.8, this.drape.x - (turned ? 16 : 0)); const t = under && T[under], p = under && R[under]; const a = clamp((this.fall.x + 330) / 60); if (under === 'hat' && T.shade && R.shade && !turned) this.piece(T.shade, R.shade, m, a * clamp(1 + this.fall.x / 120), 0, this.fall.x); if (t && p) this.piece(t, p, m, a, under === 'mask' ? 0.35 : 0.8, this.fall.x - (turned ? 16 : 0)); };
     if (turned) { this.piece(T.back, R.back, m); if (under !== 'blanket') wings(); if (under === 'hat' || this.drapeNow > 0.01) dressed(); return; }
     if (this.handsK < 1) this.piece(...this.torso(this.handsWas), m); this.piece(...this.torso(this.handsNow), m, this.handsK);

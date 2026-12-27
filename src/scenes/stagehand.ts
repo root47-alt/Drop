@@ -1,4 +1,4 @@
-import type { Fx, Prop, Sight, Spot } from '../content/types.ts';
+import type { Fx, Place, Prop, Sight, Spot, Stage } from '../content/types.ts';
 import type { Game } from '../game.ts';
 import { RULES } from '../content/night3.ts';
 import { holds, type Kept, type Run } from '../game/run.ts';
@@ -24,6 +24,7 @@ function put(g: Game, x: Prop, on: boolean): Promise<void> {
 /** The directions that belong to the stage. null = not one of them. */
 export function direct(g: Game, f: Fx): Promise<void> | null {
   const w = g.world, s = g.snd; if (isProp(f)) return put(g, f, true); if (f.startsWith('no-') && isProp(f.slice(3))) return put(g, f.slice(3) as Prop, false); if (f.startsWith('see-')) { if (f === 'see-hand') w.off.hurry(); w.see(f.slice(4) as Sight); return g.wait(200); }
+  if (f.startsWith('to-')) { const p = f.slice(3) as Place; if (w.at === p) return Promise.resolve(); if (p === 'lamp' || w.at === 'lamp') for (const n of [0, 1]) s.sfx('tap', { vol: 0.5 - n * 0.15, rate: 0.46 + n * 0.05, delay: n * 190 }); else s.sfx(p === 'drapes' ? 'wing_fold' : 'wing_flap', { vol: 0.5 }); w.go(p); return g.wait(420); }
   switch (f) {
     // Near to her, also when she stands in the window.
     case 'near': if (!w.outside || !w.peek) return null; w.look(26, -128, 1.75); return g.wait(260);
@@ -33,6 +34,7 @@ export function direct(g: Game, f: Fx): Promise<void> | null {
     case 'toast': s.sfx('toast'); w.shake(0.1); w.popToast(); return g.wait(420);
     case 'fridge-open': if (w.fridge) return Promise.resolve(); s.sfx('fridge'); s.sfx('door', { vol: 0.25, rate: 1.7 }); w.fridge = Infinity; return g.wait(320);
     case 'fridge-shut': if (!w.fridge) return Promise.resolve(); s.sfx('thud', { vol: 0.4, rate: 1.5 }); w.fridge = 0; return g.wait(220);
+    case 'fridge-ease': if (!w.fridge) return Promise.resolve(); s.sfx('thud', { vol: 0.14, rate: 1.7, delay: 1100 }); w.fridge = 0; w.gently = true; return g.wait(300);
     case 'underline': void (async () => { for (const n of [0, 1]) { s.sfx('pencil', { vol: 0.6, rate: 0.9 + n * 0.15 }); await g.wait(260); } })(); w.slates.twice(); return g.wait(420);
     case 'green': w.lumi.colour = 1; return Promise.resolve();
     case 'wipe-face': s.sfx('mask', { vol: 0.35, rate: 1.2, delay: 260 }); s.sfx('mask', { vol: 0.5, rate: 0.95, delay: 960 }); s.sfx('pat', { vol: 0.5, rate: 0.8, delay: 1880 }); w.off.wipe(); return g.wait(260);
@@ -43,6 +45,8 @@ export function direct(g: Game, f: Fx): Promise<void> | null {
     // Somebody has touched the brightest bulb, or wants to.
     case 'that-bulb': { const i = w.bulbs.map((b, k) => (b.on ? k : -1)).filter((k) => k >= 0).pop(); if (i === undefined) return Promise.resolve(); const b = w.bulbs[i]; b.hot = 1; b.swing.kick(0.9); b.glow.kick(5); s.sfx('bulb_squeak', { vol: 0.5, rate: 1.1 }); void g.wait(1700).then(() => { b.hot = 0; }); return g.wait(260); }
     case 'red-dot': w.street = 0; return g.wait(260);
+    case 'plane': w.plane.come(); return g.wait(260);
+    case 'plane-lands': w.plane.land(); return g.wait(400);
     case 'shed': s.sfx('dust'); s.sfx('wing_flap', { vol: 0.35, rate: 0.8 }); w.shed(); return g.wait(420);
     case 'wipe': case 'wipe-both': g.ui.hush('writing'); s.sfx('dust', { vol: 0.8, rate: 0.7 }); s.sfx('wing_fold', { vol: 0.35 }); w.arms.wipe(f === 'wipe-both'); return g.wait(260);
     case 'window-open': case 'window-shut': { const open = f === 'window-open'; if (w.windowOpen === open) return Promise.resolve(); s.sfx(open ? 'window_open' : 'window_close'); w.windowOpen = open; w.shake(0.12); return g.wait(380); }
@@ -51,10 +55,18 @@ export function direct(g: Game, f: Fx): Promise<void> | null {
   }
   return null;
 }
-/** Number four of the house rules belongs to you: null = the hand holds it out to you, still blank. A text = you write it, with a pencil. */
-export function four(g: Game, t: T | null): Promise<void> { g.world.slates.four(t); g.snd.sfx(t ? 'pencil' : 'page', { vol: t ? 0.6 : 0.4, rate: t ? 1 : 1.2 }); return g.wait(t ? 900 : 200); }
-/** Your notebook, with what she has signed in it on other nights. */
-export function notebook(g: Game, lines: readonly T[]): Promise<void> { const [name, vol, rate] = DOWN.book; g.world.slates.blank('book', lines); g.snd.sfx(name, { vol, rate }); return g.wait(180); }
+/** The directions with words or lines in them, which appear on something. null = not one of them. */
+export function inscribe(g: Game, b: Stage): Promise<void> | null {
+  const S = g.world.slates, s = g.snd;
+  // Number four of the house rules belongs to you: null = the hand holds it out to you, still blank. A text = you write it, with a pencil.
+  if ('four' in b) { S.four(b.four); s.sfx(b.four ? 'pencil' : 'page', { vol: b.four ? 0.6 : 0.4, rate: b.four ? 1 : 1.2 }); return g.wait(b.four ? 900 : 200); }
+  // Your notebook, with what she has signed in it on other nights.
+  if ('book' in b) { const [name, vol, rate] = DOWN.book; S.blank('book', b.book); s.sfx(name, { vol, rate }); return g.wait(180); }
+  if ('dust' in b) { S.word(b.dust); s.sfx('scratch', { vol: 0.4 }); return g.wait(260); }
+  // A drawing takes its time, and nobody waits for it.
+  if ('sketch' in b) { S.sketch(b.sketch); s.sfx('scratch', { vol: 0.45 }); if (b.sketch === 'you') void (async () => { for (const ms of [1500, 1600, 1500]) { await g.wait(ms); if (S.nib) s.sfx('scratch', { vol: 0.34, rate: 1.08 }); } })(); return g.wait(260); }
+  return null;
+}
 /** The last of your cards slides off the table. You are back up with it before anybody has to wait. */
 function cardFalls(g: Game): Promise<void> {
   const w = g.world, id = w.you[w.you.length - 1], v = w.cards.get(id); if (!v) return Promise.resolve(); const x = v.x.x, y = v.y.x, r = v.r.x; v.zone = 'fly'; g.snd.sfx('card_take', { vol: 0.6 });
