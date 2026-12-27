@@ -36,6 +36,7 @@ const PHOTO_MS = 640;
  */
 export async function showEnding(g: Game, id: EndingId, isNew = true): Promise<void> {
   const page = new EndingPage(g, id);
+  const stopListening = everyKeyLeadsOn(g);
   const stopHurrying = hurry(g); // ">>" in the corner leads to the photo at once
   await page.open();
   await page.tell();
@@ -43,7 +44,24 @@ export async function showEnding(g: Game, id: EndingId, isNew = true): Promise<v
   await page.takePhoto();
   if (isNew) await page.stampIt();
   await g.ui.next();
+  stopListening();
   page.leave();
+}
+
+/** There is no menu over an ending and no way back. So Escape and B lead on, as a click does. */
+function everyKeyLeadsOn(g: Game): () => void {
+  const stopListening = g.listen({
+    key: (key) => {
+      if (key !== 'menu' && key !== 'back') return false;
+      g.snd.sfx('page');
+      g.ui.fast = true;
+      return true;
+    },
+  });
+  return () => {
+    stopListening();
+    g.ui.fast = g.input.held.has('skip');
+  };
 }
 
 /** You are back in that night, until you have seen the photo. Meanwhile nothing on the page below it can be chosen. */
