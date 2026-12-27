@@ -45,7 +45,7 @@ export const evenings: EveningScript[] = [
     ] },
     glows: [
       { t: t('Mommy made a FRIEND!~ Sixty watts. Warm white. Comes with a PERSON.', '¡Mami hizo una AMIGA!~ Sesenta watts. Luz cálida. Viene con una PERSONA.'), at: t('a ROOFTOP', 'una AZOTEA'), pic: { pose: { eyes: 'away', ant: 'up', wings: 'open' }, prop: 'lamp' } },
-      { t: t("This is my ONLY account. There isn't another one. Stop LOOKING.", 'Esta es mi ÚNICA cuenta. No hay otra. Dejen de BUSCAR.'), pic: { pose: { eyes: 'sly', ant: 'twitch', wings: 'calm' }, prop: 'thumb' } },
+      { t: t("This is my ONLY account. There isn't another one. Stop LOOKING.", 'Esta es mi ÚNICA cuenta. No hay otra. Dejen de BUSCAR.'), pic: { pose: { eyes: 'sly', ant: 'twitch', wings: 'calm' }, prop: 'palm' } },
     ],
     nolights: [
       { t: t('i have one follower. nobody move', 'me sigue una persona. que nadie se mueva') },
@@ -267,7 +267,7 @@ export const evenings: EveningScript[] = [
     visit: [
       { if: { again: true },
         then: [
-          { tell: t("Noa fans out this week's photos of Lumi. Lamp, thumb, cup, cake, sleeve, card. No pairs.", 'Noa abre en abanico las fotos de Lumi de esta semana. Lámpara, pulgar, vaso, pastel, manga, carta. Ni un par.') },
+          { tell: t("Noa fans out this week's photos of Lumi. Lamp, palm, cup, cake, leaf, card. No pairs.", 'Noa abre en abanico las fotos de Lumi de esta semana. Lámpara, palma, vaso, pastel, hoja, carta. Ni un par.') },
           { tell: t('"She\'s bluffing," says Noa, and lends you the camera again.', '"Puro teatro", dice Noa, y te vuelve a prestar la cámara.') },
         ],
         else: [
@@ -418,7 +418,7 @@ export const evenings: EveningScript[] = [
       t('Say SOMETHING.', 'Di ALGO.'),
     ] },
     glows: [
-      { t: t("I'm GREAT. Never been greater. Slept like a LAMP.", 'Estoy GENIAL. Nunca estuve más genial. Dormí como una LÁMPARA.'), at: t('EVERYWHERE', 'en TODAS partes'), pic: { pose: { eyes: 'wide', ant: 'up', wings: 'open' }, prop: 'thumb' } },
+      { t: t("I'm GREAT. Never been greater. Slept like a LAMP.", 'Estoy GENIAL. Nunca estuve más genial. Dormí como una LÁMPARA.'), at: t('EVERYWHERE', 'en TODAS partes'), pic: { pose: { eyes: 'wide', ant: 'up', wings: 'open' }, prop: 'palm' } },
       { t: t('This candle FOLLOWED me home. Mommy says I can KEEP it.', 'Esta vela me SIGUIÓ a mi casa. Mami dice que me la puedo QUEDAR.'), pic: { pose: { eyes: 'away', ant: 'flat', wings: 'fold' }, prop: 'sleeve' } },
     ],
     nolights: [
@@ -634,7 +634,7 @@ export const eveningsAgain: Partial<Record<number, AgainScript>> = {
     ],
     glows: [
       { t: t("Mommy's back with her LAMP!~ Didn't see anybody else. Nice SOCKS.", '¡Mami volvió con su LÁMPARA!~ No vio a nadie más. Bonitos CALCETINES.'), at: t('the same ROOFTOP', 'la misma AZOTEA'), pic: { pose: { eyes: 'away', ant: 'up', wings: 'open' }, prop: 'lamp' } },
-      { t: t('There is STILL no other account. Did you LIKE it?', 'SIGO sin tener otra cuenta. ¿Te GUSTÓ?'), pic: { pose: { eyes: 'sly', ant: 'twitch', wings: 'calm' }, prop: 'thumb' } },
+      { t: t('There is STILL no other account. Did you LIKE it?', 'SIGO sin tener otra cuenta. ¿Te GUSTÓ?'), pic: { pose: { eyes: 'sly', ant: 'twitch', wings: 'calm' }, prop: 'palm' } },
     ],
     nolights: [
       { t: t('still one follower. the moon sent a request. it already follows me home', 'me sigue la misma persona. la luna me mandó solicitud. y eso que ya me sigue hasta la casa') },
@@ -765,7 +765,7 @@ export const eveningsAgain: Partial<Record<number, AgainScript>> = {
       t('come by anyway', 'ven de todos modos'),
     ],
     glows: [
-      { t: t("I'm completely CALM. This is my CALM thumb.", 'Estoy TRANQUILÍSIMA. Este es mi pulgar TRANQUILO.'), at: t('under TWELVE lamps', 'debajo de DOCE lámparas'), pic: { pose: { eyes: 'wide', ant: 'up', wings: 'open' }, prop: 'thumb' } },
+      { t: t("I'm completely CALM. These are my CALM arms.", 'Estoy TRANQUILÍSIMA. Estos son mis brazos TRANQUILOS.'), at: t('under TWELVE lamps', 'debajo de DOCE lámparas'), pic: { pose: { eyes: 'wide', ant: 'up', wings: 'open' }, prop: 'palm' } },
       { t: t("I RETURNED last week's candle and took this one. It's called a LIBRARY.", 'DEVOLVÍ la vela de la semana pasada y me llevé esta. Eso se llama BIBLIOTECA.'), pic: { pose: { eyes: 'away', ant: 'flat', wings: 'fold' }, prop: 'sleeve' } },
     ],
     nolights: [

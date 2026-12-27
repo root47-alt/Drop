@@ -151,7 +151,7 @@ export interface NightScript {
   barks: Barks;
 }
 
-export interface Post { t: T; /** Small line under the post, for example the time or the place. */ at?: T; /** Emoji-free description of the picture: which pose of the puppet, what hides her mouth. */ pic?: { pose: Pose; prop?: 'card' | 'sleeve' | 'thumb' | 'cup' | 'cake' | 'lamp' | 'leaf' } }
+export interface Post { t: T; /** Small line under the post, for example the time or the place. */ at?: T; /** Emoji-free description of the picture: which pose of the puppet, what hides her mouth. */ pic?: { pose: Pose; prop?: 'card' | 'sleeve' | 'palm' | 'cup' | 'cake' | 'lamp' | 'leaf' } }
 export interface Reply { t: T; kind: 'sweet' | 'excuse' | 'honest' | 'no'; do: Effects; back: T[] }
 /** One of two things you could write to a friend. It changes nothing but the answer. */
 export interface YourTurn { you: { t: T; back: T[] }[] }
