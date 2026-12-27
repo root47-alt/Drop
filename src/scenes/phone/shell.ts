@@ -94,8 +94,8 @@ export class Phone {
   }
   /** A message has come in. */
   buzz(k = 1): void { this.buzzing = 0.32; this.sw.kick(2.4 * k); this.g.snd.sfx('phone_buzz', { vol: 0.5 * k }); if (this.g.data.settings.shake) vibrate(Math.round(26 * k)); }
-  /** The other account says something. It slides out of the frame and leaves by itself. */
-  notify(text: T, tap: () => void): void { this.banners.push({ text, tap }); }
+  /** The other account says something. It slides out of the frame and leaves by itself. Not while you are reading that account: there the line appears on the page. */
+  notify(text: T, tap: () => void): void { if (this.app !== 'nolights') this.banners.push({ text, tap }); }
   /** You are reading something else now. It is written down in her feed anyway. */
   brief(): void { if (this.banner) this.banner.left = Math.min(this.banner.left, 1); }
   private slide(): void {
