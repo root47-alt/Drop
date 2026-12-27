@@ -25,7 +25,7 @@ async function perform(g: Game, s: Stage, show: Show, beats: readonly Beat[], co
     if (s.over) return never; if ('if' in b) { await perform(g, s, show, (g.run && holds(g.run, b.if) ? b.then : b.else) ?? [], count); continue; } const n = nameOf(b); count[n] = (count[n] ?? 0) + 1;
     const cue = cueOf(show, b, count); if (cue && (await cue(s, b)) === true) { if (s.over) return never; continue; } if (s.over) return never;
     if ('ask' in b) {
-      g.ui.hush('tell', 'paper'); if (b.id === 'name' && s.o.name) { s.corner?.classList.add('off'); const name = await s.o.name(); if (s.over) return never; s.corner?.classList.remove('off'); if (g.run) g.run.words.name = name; g.data.name = name; g.store(); continue; }
+      g.ui.hush('tell', 'paper'); if (b.id === 'name' && s.o.name) { s.corner?.classList.add('off'); const name = await (show.named ? show.named(s, s.o.name) : s.o.name()); if (s.over) return never; s.corner?.classList.remove('off'); if (g.run) g.run.words.name = name; g.data.name = name; g.store(); continue; }
       const k = await g.ui.choose(b.ask.map((c) => ({ t: c.t }))), c = b.ask[k]; if (s.over) return never; g.ui.hush(); await show.picked?.(s, b.ask[0].t.en, g.tr(c.t)); if (s.over) return never; if (c.do) effects(g, c.do); if (c.then) await perform(g, s, show, c.then, count);
     } else if (('say' in b && b.say.en.includes('{name}')) || ('write' in b && b.write.en.includes('{name}'))) {
       // Her own writing is always lowercase, also when she writes your name.
