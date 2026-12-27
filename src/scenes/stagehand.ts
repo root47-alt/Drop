@@ -55,6 +55,11 @@ export function direct(g: Game, f: Fx): Promise<void> | null {
   }
   return null;
 }
+/** What is still there after a scene that is not told a second time: only the last word about every thing. */
+export function remains(g: Game, did: readonly Fx[]): void {
+  const last = new Map<string, Fx>(); for (const f of did) { if ((isProp(f) && !isSpot(f)) || f.startsWith('no-') || f.startsWith('window-') || f === 'burnt' || f === 'candle-hers' || f === 'green') { const k = f.replace(/^no-|-open$|-shut$/g, ''); last.delete(k); last.set(k, f); } }
+  for (const f of last.values()) void direct(g, f);
+}
 /** The directions with words or lines in them, which appear on something. null = not one of them. */
 export function inscribe(g: Game, b: Stage): Promise<void> | null {
   const S = g.world.slates, s = g.snd;

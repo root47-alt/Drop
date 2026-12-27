@@ -51,11 +51,13 @@ export class Things {
   /** Up they come. */
   toast(): void { if (this.set.delete('toasting')) { this.set.add('toasted'); this.now.set('toasted', this.now.get('toasting') ?? 1); this.pop = 0; } }
   /** Without any coming and going. */
-  snap(): void { this.now.clear(); for (const x of this.set) this.now.set(x, 1); this.burnNow = this.burn; this.aside = this.cards ? 1 : 0; this.pop = 9; this.beanNow = this.beanOn; this.smoke = 0; }
+  snap(): void { this.now.clear(); for (const x of this.set) if (this.ready(x)) this.now.set(x, 1); this.burnNow = this.burn; this.aside = this.cards ? 1 : 0; this.pop = 9; this.beanNow = this.beanOn; this.smoke = 0; }
   update(dt: number, candle: number): void {
-    this.t += dt; this.pop += dt; this.aside = damp(this.aside, this.cards ? 1 : 0, 0.16, dt); for (const x of this.set) this.now.set(x, damp(this.now.get(x) ?? 0, 1, 0.09, dt)); for (const [x, a] of this.now) if (!this.set.has(x)) { const b = damp(a, 0, x === 'toasting' ? 0.5 : 0.12, dt); if (b < 0.01) this.now.delete(x); else this.now.set(x, b); }
+    this.t += dt; this.pop += dt; this.aside = damp(this.aside, this.cards ? 1 : 0, 0.16, dt); for (const x of this.set) if (this.ready(x)) this.now.set(x, damp(this.now.get(x) ?? 0, 1, 0.09, dt)); for (const [x, a] of this.now) if (!this.set.has(x)) { const b = damp(a, 0, x === 'toasting' ? 0.5 : 0.12, dt); if (b < 0.01) this.now.delete(x); else this.now.set(x, b); }
     this.beanNow = damp(this.beanNow, this.beanOn, 0.05, dt); if (candle > 0.5) { this.set.add('candle'); this.burn = Math.min(1, Math.max(this.burn, Math.min(0.72, this.burn + dt / 190))); } else if (this.lit > 0.5) this.smoke = 2.6; this.lit = candle; this.smoke = Math.max(0, this.smoke - dt); this.burnNow = Math.min(this.burn, this.burnNow + dt * 0.62);
   }
+  /** Its picture has arrived. Before that it is not there, and it gives no light either. */
+  private ready(x: Thing): boolean { return x === 'candle' || x === 'stub' || !!this.pic(x); }
   /** 0 to 1: how much of a thing is there already. */
   private there(x: Thing): number { return this.now.get(x) ?? 0; }
 

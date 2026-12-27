@@ -15,7 +15,7 @@ import { closeUp } from '../ui/closeup.ts';
 import { blotShape, paperShape } from '../ui/ink.ts';
 import { whole } from '../ui/loud.ts';
 import { S } from '../ui/strings.ts';
-import { direct, inscribe, scribble } from './stagehand.ts';
+import { direct, inscribe, remains, scribble } from './stagehand.ts';
 import { trickText } from './hud.ts';
 
 /** Plays what the writers wrote: lines, poses, sounds, choices. Returns an ending when a choice leads to one. */
@@ -133,9 +133,10 @@ export async function play(g: Game, beats: readonly Beat[] | null | undefined, o
   return null;
 }
 
-/** What a scene has done to the room, without its words: for a night that is played on after a break, or played again. */
-export function leaves(g: Game, beats: readonly Beat[] | null | undefined): void {
-  const w = g.world; for (const b of beats ?? []) { if ('if' in b) leaves(g, g.run && holds(g.run, b.if) ? b.then : b.else); else if ('fx' in b) { if (b.fx === 'power-on') { w.candle = 0; w.showBulbs = 1; g.snd.ambience('room'); } else if (b.fx === 'stripe') w.stripe = 1; } }
+/** What a scene has done to the room, without its words: for a night that is played on after a break, or played again. `all` = also the things of the stagehand. After a break they are there already (World.kept). */
+export function leaves(g: Game, beats: readonly Beat[] | null | undefined, all = false): void {
+  const w = g.world, did: Fx[] = [], walk = (l: readonly Beat[] | null | undefined): void => { for (const b of l ?? []) { if ('if' in b) walk(g.run && holds(g.run, b.if) ? b.then : b.else); else if ('fx' in b) did.push(b.fx); else if ('meanwhile' in b) for (const x of b.meanwhile ?? []) if ('fx' in x) did.push(x.fx); } };
+  walk(beats); if (did.includes('power-on')) { w.candle = 0; w.showBulbs = 1; g.snd.ambience('room'); } if (did.includes('stripe')) w.stripe = 1; if (all) remains(g, did);
 }
 
 /** A line during a hand. It does not stop the game: it stays long enough to be read and leaves by itself, or with `stay` when the player does the next thing. */

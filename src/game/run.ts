@@ -128,7 +128,7 @@ export const roomForMore = (from: Run, lost: Run): boolean => SOCKETS - from.bul
  */
 export function tryAgain(from: Run, lost: Run): Run {
   const r = JSON.parse(JSON.stringify(from)) as Run, both = (a: string[] = [], b: string[] = []) => [...new Set([...a, ...b])]; r.retry = lost.retry + 1; r.rng = [...lost.rng]; r.asked = both(r.asked, lost.asked); r.dared = both(r.dared, lost.dared); r.told = both(r.told, lost.told); r.seen = { ...lost.seen }; r.reader = { ...lost.reader };
-  r.flags = { ...r.flags, ...lost.flags }; r.words = { ...r.words, ...lost.words }; r.att = lost.att; r.trust = lost.trust; r.noes = lost.noes; r.mouth3 = lost.mouth3; r.mouth7 = lost.mouth7; if (!r.endless && (lost.rules[0] ?? lost.kept)) r.kept = lost.rules[0] ?? lost.kept;
+  r.flags = { ...r.flags, ...lost.flags }; r.words = { ...r.words, ...lost.words }; r.att = lost.att; r.trust = lost.trust; r.noes = lost.noes; r.mouth3 = lost.mouth3; r.mouth7 = lost.mouth7; if (!r.endless && (lost.rules[0] ?? lost.kept)) r.kept = lost.rules[0] ?? lost.kept; if (lost.stage?.lines) r.stage = { on: [], ...r.stage, lines: lost.stage.lines }; /* what she has written on a paper still stands there */
   for (let i = 0; i < r.retry; i++) if (!addBulb(r)) r.dust += EXTRA_DUST; if (r.met) startNight(r); return r;
 }
 export const heard = (r: Run, key: string): boolean => !!r.told?.includes(key);
