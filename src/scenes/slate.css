@@ -1,0 +1,10 @@
+/* Her inner voice stands left of her, and never on her wings: the line is narrow, and the picture moves over for the rest (World.inner). */
+div.writing { width: 460px; }
+/* Her handwriting on things. The line keeps its place and its size on the page, only its letters are drawn in the room (slate.ts). The arrow stands at the end of the real writing. */
+.line.writing.slated { background: none; transform: none; }
+.line.writing.slated .c { visibility: hidden; }
+.line.writing.slated:not(.slowly) .mark { position: absolute; left: var(--mx, 0); top: var(--my, 0); margin: 0; }
+/* Back to front on the window: first you try it yourself, then the line stands beside it the right way round. */
+.line.writing.slated.slowly { opacity: 0; }
+.line.writing.slated.slowly.read.on { background: var(--wash); opacity: 1; transition: opacity .5s 1.5s; }
+.line.writing.slated.slowly.read.on .c { visibility: visible; }

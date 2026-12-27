@@ -1,4 +1,4 @@
-import type { BulbId, Cond, Effects, EndingId, GiftId, RuleId, TrickId } from '../content/types.ts';
+import type { BulbId, Cond, Effects, EndingId, GiftId, RuleId, T, TrickId } from '../content/types.ts';
 import { liars, stake, type HandCfg, type HandState, defaultHand } from './duel.ts';
 import { newReader, type ReaderState } from './reader.ts';
 import { Rng, type RngState } from './rng.ts';
@@ -8,6 +8,8 @@ import { LIVE, actingFor, rehearse, type Change, type Part } from './talk.ts';
 export type Why = 'sleep' | 'dark' | 'waiting';
 export interface Bulb { kind: BulbId; on: boolean }
 export type Drawn = [number, number, number][][];
+/** The names are stage directions; `word` is the line whose word in quotation marks still stands in the dust. */
+export interface Kept { on: string[]; word?: T; /** How far the candle has burned down. */ burn?: number }
 export interface Run {
   v: 1; seed: number; rng: RngState;
   /** Second week and later: she remembers. */
@@ -31,6 +33,7 @@ export interface Run {
   /** The hands of tonight that deal you the Blackout. */ mine?: number[];
   /** The opening scene of tonight has been played: a retry, or a game that was closed after it, starts at the cards. */ met?: boolean;
   /** The night on which you last took the card her painted grin wanted: it pays once a night. */ lips?: number; /** The last bulb you put in yourself, until she has seen it. */ fresh?: { kind: BulbId; i: number };
+  /** What the story has left lying about tonight, for a night that goes on after a break (World.kept). */ stage?: Kept;
   /** For the paper on night 4 and the statistics page. */
   seen: { left: number; middle: number; right: number; lifted: number; held: number; hands: number; won: number; called: number; fed: number; lost: number };
 }
