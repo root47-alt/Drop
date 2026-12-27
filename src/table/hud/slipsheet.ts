@@ -46,6 +46,11 @@ export class SlipSheet {
     row.classList.toggle('must-lie', mustLie({ lies, truths }));
   }
 
+  /** House rules: these parts say nothing all night, so nobody has to count what they have left. */
+  silence(parts: readonly Part[]): void {
+    for (const part of PARTS) this.rows[part].classList.toggle('resting', parts.includes(part));
+  }
+
   /** These parts are pointing at what you look at. */
   light(parts: readonly Part[]): void {
     for (const part of PARTS) this.rows[part].classList.toggle('hot', parts.includes(part));

@@ -5,7 +5,7 @@
 import { isDarkCard } from '../rules/claims.ts';
 import { isLastNight } from '../rules/night.ts';
 import { afterSwitch } from '../rules/odds.ts';
-import { HOUSE_RULES, type HouseRuleId, type HouseRuleKind } from '../rules/houserules.ts';
+import { houseRule, type HouseRuleId } from '../rules/houserules.ts';
 import type { Part, Run } from '../rules/model.ts';
 import { pairsBeforeTheSwitch } from '../rules/round.ts';
 import type { CardTable } from './cardtable.ts';
@@ -40,7 +40,9 @@ export class Signs {
   private showOnHer(run: Run, isTonight: (id: HouseRuleId) => boolean): void {
     const { tonight, table } = run;
     const { mood, hud, g } = this.table;
-    mood.silence(silentPart(tonight));
+    const silent = tonight.flatMap((id) => houseRule(id).silent ?? []);
+    mood.silence(silent);
+    hud.slips.silence(silent);
     const holdsTheSwitch = isTonight('handOnSwitch') && table.pairs < pairsBeforeTheSwitch(run);
     hud.meter.guard(holdsTheSwitch);
     g.world.guard = holdsTheSwitch ? 1 : 0;
@@ -114,9 +116,4 @@ export class Signs {
     g.world.fridge = 3;
     g.world.burst('dot', x, y + 14, 9, [0.8, 0.9, 1], { v: 70, g: -46, s: 0.5, life: 1.3 });
   }
-}
-
-function silentPart(rules: readonly HouseRuleId[]): Part | null {
-  const kinds: readonly HouseRuleKind[] = rules.map((id) => HOUSE_RULES[id]);
-  return kinds.find(({ silent }) => silent)?.silent ?? null;
 }

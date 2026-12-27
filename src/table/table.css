@@ -147,7 +147,8 @@
 .tb-slip.hot {
   background: #ffe08a;
 }
-.tb-slip.silent {
+.tb-slip.silent,
+.tb-slip.resting {
   opacity: 0.35;
 }
 /* No truths left: this part can only lie. */

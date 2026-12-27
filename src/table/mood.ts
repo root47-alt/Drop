@@ -87,9 +87,9 @@ export class Mood {
     return STAGES.indexOf(this.stage);
   }
 
-  /** A house rule: this part of her says nothing all night, and one can see it. */
-  silence(part: Part | null): void {
-    this.frozen = part ? SILENT[part] : {};
+  /** House rules: these parts of her say nothing all night, and one can see it. */
+  silence(parts: readonly Part[]): void {
+    this.frozen = Object.assign({}, ...parts.map((part) => SILENT[part]));
     this.rest();
   }
 
