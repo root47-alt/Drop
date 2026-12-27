@@ -92,7 +92,15 @@ class ResultPage {
 
   /** As soon as you touch it, a paper says what it is. */
   private explain(button: HTMLElement | null, about: Label): void {
-    button?.addEventListener('pick', () => this.news.write(about));
+    button?.addEventListener('pick', () => {
+      this.makeRoomForPapers();
+      this.news.write(about);
+    });
+  }
+
+  /** After a lost run her bubble hangs where the papers do. */
+  private makeRoomForPapers(): void {
+    if (!this.isWon) this.table.g.ui.hush();
   }
 
   /** As long as something is still coming, the key only hurries it: nobody misses what is new. */
@@ -189,10 +197,9 @@ class ResultPage {
 
   /** What you have found comes down from the ceiling, one thing after the other. */
   private async hangUpTheNews(): Promise<void> {
-    const { g } = this.table;
-    await g.wait(500);
+    await this.table.g.wait(500);
     if (this.news.isEmpty) return;
-    if (!this.isWon) g.ui.hush();
+    this.makeRoomForPapers();
     await this.news.reveal();
   }
 
@@ -204,7 +211,7 @@ class ResultPage {
     const { firsts } = facts.news;
     const scraps = [reasonToPlayOn(g, facts.news, isWon)];
     if (news.isEmpty && firsts.length) scraps.unshift(firstsNote(g, firsts));
-    if (scraps.length > 1 && !isWon) g.ui.hush();
+    if (scraps.length > 1) this.makeRoomForPapers();
     news.addBelow(...scraps);
     sounds.paper();
   }
