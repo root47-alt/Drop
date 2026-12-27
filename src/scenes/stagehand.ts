@@ -1,5 +1,6 @@
 import type { Fx, Prop, Sight, Spot } from '../content/types.ts';
 import type { Game } from '../game.ts';
+import type { Run } from '../game/run.ts';
 
 /**
  * The stagehand: what the directions of the scripts do to the room, { fx: 'leaf' }, { fx: 'window-open' }, { fx: 'see-leaf' }.
@@ -8,18 +9,30 @@ import type { Game } from '../game.ts';
  */
 /** How it sounds when a thing is put down. */
 const DOWN: Record<Prop, [name: string, vol: number, rate: number]> = {
-  leaf: ['page', 0.35, 1.5], leaf2: ['page', 0.35, 1.6], tin: ['tap', 1, 0.62], plate: ['tap', 0.8, 1.45], crumbs: ['dust', 0.35, 1.4], bike: ['tap', 0.6, 1.25], candle: ['tap', 0.7, 0.85], stub: ['tap', 0.45, 1], curtain: ['mask', 0.6, 0.7], book: ['page', 0.7, 0.8], square: ['page', 0.4, 1.5],
+  leaf: ['page', 0.35, 1.5], leaf2: ['page', 0.35, 1.6], tin: ['tap', 1, 0.62], plate: ['tap', 0.8, 1.45], crumbs: ['dust', 0.35, 1.4], toaster: ['tap', 0.9, 0.55], bike: ['tap', 0.6, 1.25], candle: ['tap', 0.7, 0.85], stub: ['tap', 0.45, 1], curtain: ['mask', 0.6, 0.7], book: ['page', 0.7, 0.8], square: ['page', 0.4, 1.5],
 };
 const isProp = (s: string): s is Prop => s in DOWN;
 /** Puts a thing there, or takes it away. */
 function put(g: Game, x: Prop, on: boolean): Promise<void> {
   const w = g.world, [name, vol, rate] = DOWN[x]; if (x === 'book' || x === 'square') { if (on) w.slates.blank(x); else w.slates.away(x); } else if (x === 'curtain') { if (w.lumi.curtain === on) return Promise.resolve(); w.lumi.curtain = on; if (on) w.lumi.jump(0.25); }
+  else if (x === 'toaster') { const T = w.things; if (on ? T.has('toasting') : !T.has('toasting') && !T.has('toasted')) return Promise.resolve(); T.delete('toasting'); T.delete('toasted'); if (on) { T.add('toasting'); g.snd.sfx('lipstick', { vol: 0.5, rate: 0.6, delay: 170 }); } }
   else { if (w.things.has(x) === on) return Promise.resolve(); if (on) w.things.add(x); else w.things.delete(x); } g.snd.sfx(name, { vol: on ? vol : vol * 0.6, rate }); return g.wait(180);
 }
 /** The directions that belong to the stage. null = not one of them. */
 export function direct(g: Game, f: Fx): Promise<void> | null {
   const w = g.world, s = g.snd; if (isProp(f)) return put(g, f, true); if (f.startsWith('no-') && isProp(f.slice(3))) return put(g, f.slice(3) as Prop, false); if (f.startsWith('see-')) { w.see(f.slice(4) as Sight); return g.wait(200); }
   switch (f) {
+    // Every goodbye comes a little later in the morning.
+    case 'dawn': w.dawn = g.run && !g.run.endless ? Math.min(1, 0.42 + 0.1 * g.run.night) : 1; if (g.run?.night !== 3) s.ambience('dawn'); return g.wait(500);
+    // With the toaster on the table it jumps out of there. Without it, it was the one in the kitchen.
+    case 'toast': s.sfx('toast'); w.shake(0.1); w.popToast(); return g.wait(420);
+    case 'fridge-open': if (w.fridge) return Promise.resolve(); s.sfx('fridge'); s.sfx('door', { vol: 0.25, rate: 1.7 }); w.fridge = Infinity; return g.wait(320);
+    case 'fridge-shut': if (!w.fridge) return Promise.resolve(); s.sfx('thud', { vol: 0.4, rate: 1.5 }); w.fridge = 0; return g.wait(220);
+    case 'green': w.lumi.colour = 1; return Promise.resolve();
+    case 'startle': s.sfx('wing_flap', { vol: 0.6, rate: 1.15 }); w.startle(); return g.wait(260);
+    case 'wobble': for (const n of [0, 1, 2]) s.sfx('tap', { vol: 0.5 - n * 0.12, rate: 0.5 + n * 0.04, delay: 60 + n * 230 }); w.lumi.rock(); return g.wait(320);
+    case 'card-falls': return cardFalls(g);
+    case 'red-dot': w.street = 0; return g.wait(260);
     case 'shed': s.sfx('dust'); s.sfx('wing_flap', { vol: 0.35, rate: 0.8 }); w.shed(); return g.wait(420);
     case 'wipe': case 'wipe-both': g.ui.hush('writing'); s.sfx('dust', { vol: 0.8, rate: 0.7 }); s.sfx('wing_fold', { vol: 0.35 }); w.arms.wipe(f === 'wipe-both'); return g.wait(260);
     case 'window-open': case 'window-shut': { const open = f === 'window-open'; if (w.windowOpen === open) return Promise.resolve(); s.sfx(open ? 'window_open' : 'window_close'); w.windowOpen = open; w.shake(0.12); return g.wait(380); }
@@ -28,5 +41,12 @@ export function direct(g: Game, f: Fx): Promise<void> | null {
   }
   return null;
 }
+/** The last of your cards slides off the table. You are back up with it before anybody has to wait. */
+function cardFalls(g: Game): Promise<void> {
+  const w = g.world, id = w.you[w.you.length - 1], v = w.cards.get(id); if (!v) return Promise.resolve(); const x = v.x.x, y = v.y.x, r = v.r.x; v.zone = 'fly'; g.snd.sfx('card_take', { vol: 0.6 });
+  void (async () => { await g.dir.tween(820, (k) => { v.jump(x + 90 * k + Math.sin(k * 8) * 70 * k, y - 70 * Math.sin(k * 3.14) * (1 - k) + 520 * k * k, r + Math.sin(k * 9) * 0.45 * (1 - k * 0.4) + k * 0.5); }); g.snd.sfx('card_place', { vol: 0.5, rate: 0.7 }); await g.wait(2300); if (w.cards.get(id) === v) { w.layout(); g.snd.sfx('card_take', { vol: 0.4 }); } })(); return g.wait(420);
+}
+/** How much of her green and pink the lamps have left her by tonight, 0 to 1. 0.5 is how she was painted. */
+export function colourOf(r: Run): number { return r.endless ? 0.5 : [0.66, 0.6, 0.53, 0.46, 0.38, 0.3, 0.42, 0.3][r.night] ?? 0.5; }
 /** The sound of a finger or a pencil on it. */
 export function scribble(g: Game, on?: Spot): void { const w = g.world; if (on === 'glass' || on === 'fog') g.snd.sfx('bulb_squeak', { vol: 0.3, rate: 0.72 }); else g.snd.sfx(on === 'table' || (!on && (w.candle || w.lit < 0.4)) ? 'scratch' : 'pencil', { vol: 0.5 }); }

@@ -20,6 +20,7 @@ import { trickText } from './hud.ts';
 import { Duel, type HandEnd } from './duel.ts';
 import { play, pose, toBlack, type PlayOpt } from './play.ts';
 import { drawMouth, letters } from './draw.ts';
+import { colourOf } from './stagehand.ts';
 import { lastCards } from './finale.ts';
 import { resultSheet } from './sheet.ts';
 import type { Change } from '../game/talk.ts';
@@ -39,7 +40,7 @@ export function options(g: Game): PlayOpt {
 }
 /** Prepares the room for a night: bulbs, wings, light, sound. */
 export function dress(g: Game, first = false): void {
-  const r = g.run!, w = g.world, L = w.lumi, n = r.night; w.noon = 0; w.dawn = 0; w.dusk = 0; leftHere(w, r); w.candle = 0; w.candleNo = r.again ? 8 : 9; w.setBulbs(n === 1 && !r.endless && first ? r.bulbs.slice(0, 1) : r.bulbs, true); w.showBulbs = 1; w.showTable = 1; L.wear = 5 - r.wings; L.hands = 'arms'; L.drawn = r.endless ? null : n === 7 ? r.mouth7 : n === 3 || (n === 4 && !r.again) ? r.mouth3 : null; L.hang = n === 4 && !r.again && !r.endless && first ? 1 : 0; L.handSmile = 0; w.windowOpen = n === 7 && !r.endless; L.smear = 0; L.mouthAlpha = 1; w.outside = true; L.pose({ body: 'gone', eyes: 'calm', mouth: n === 0 ? 'none' : 'smile', ant: 'calm', wings: 'fold' }); worn(g); if (first) delete r.stage; w.restore(r.stage); const rain = r.endless ? n > 1 && n % 4 === 3 : n === 3; w.rain = rain ? 1 : 0; g.snd.ambience(rain ? 'rain' : 'room');
+  const r = g.run!, w = g.world, L = w.lumi, n = r.night; w.noon = 0; w.dawn = 0; w.dusk = 0; leftHere(w, r); w.candle = 0; w.candleNo = r.again ? 8 : 9; w.setBulbs(n === 1 && !r.endless && first ? r.bulbs.slice(0, 1) : r.bulbs, true); w.showBulbs = 1; w.showTable = 1; L.wear = 5 - r.wings; L.hands = 'arms'; L.drawn = r.endless ? null : n === 7 ? r.mouth7 : n === 3 || (n === 4 && !r.again) ? r.mouth3 : null; L.hang = n === 4 && !r.again && !r.endless && first ? 1 : 0; L.handSmile = 0; w.windowOpen = n === 7 && !r.endless; L.smear = 0; L.mouthAlpha = 1; w.outside = true; L.pose({ body: 'gone', eyes: 'calm', mouth: n === 0 ? 'none' : 'smile', ant: 'calm', wings: 'fold' }); worn(g); L.colour = colourOf(r); if (first) delete r.stage; w.restore(r.stage); const rain = r.endless ? n > 1 && n % 4 === 3 : n === 3; w.rain = rain ? 1 : 0; g.snd.ambience(rain ? 'rain' : 'room');
 }
 /** The clock and the name of the night, on black. */
 export async function titleCard(g: Game): Promise<void> {

@@ -52,7 +52,6 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'page': s.sfx('page'); await g.wait(240); return;
     case 'door': s.sfx('door'); await g.wait(420); return;
     case 'window': s.sfx(w.windowOpen ? 'window_close' : 'window_open'); w.windowOpen = !w.windowOpen; w.shake(0.12); await g.wait(420); return;
-    case 'toast': s.sfx('toast'); w.shake(0.1); await g.wait(420); return;
     case 'wind': s.sfx('wind', { vol: 0.8 }); w.lumi.sway(3); w.blow(); await g.wait(420); return;
     case 'click': s.sfx('lipstick'); if (g.run?.night === 4) w.lumi.drawn = null; await g.wait(320); return;
     case 'near': w.look(0, -72, 1.2); await g.wait(260); return;
@@ -66,7 +65,6 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'bean': w.things.add('bean'); w.beanOn = 0; void (async () => { for (const on of [1, 0, 1]) { w.beanOn = on; s.sfx('bulb_on', { vol: on ? 0.4 : 0.25, rate: on ? 1.7 : 1.35 }); await g.wait(on ? 620 : 520); } })(); return;
     case 'stripe': w.stripe = 1; await g.wait(700); return;
     case 'rosy': w.rosy = 1; await g.wait(900); void g.wait(2600).then(() => { w.rosy = 0; }); return;
-    case 'dawn': w.dawn = 1; if (g.run?.night !== 3) s.ambience('dawn'); await g.wait(500); return;
     case 'shake': w.shake(1); return;
     case 'pat': case 'pat-lamp': { // The hand comes from her: her arms leave the table for it.
       const lamp = f === 'pat-lamp', L = w.lumi, was = L.hands; if (was === 'arms') L.hands = 'none'; w.reachOver(true, lamp); await g.wait(lamp ? 380 : 360); for (const n of [0, 1]) { w.nod(); if (lamp) { w.bulbs[0].swing.kick(n ? -0.7 : 0.8); s.sfx('bulb_squeak', { vol: 0.25 }); if (w.bulbs[0].on) w.bulbs[0].flick = 0.16; } s.sfx('pat', { rate: (lamp ? 1.35 : 1) + n * 0.07, ...(lamp ? { vol: 0.7, pan: -0.25 } : {}) }); await g.wait(lamp ? 320 : 420); } w.reachOver(false); await g.wait(220); if (L.hands === 'none') L.hands = was; await g.wait(120); return; }
