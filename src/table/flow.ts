@@ -1,6 +1,6 @@
 /** A run from the first night to the last: the table, Watt's counter, the next night, the result, and the next run. */
 import type { Game } from '../game.ts';
-import { RESULT } from '../content/frame.ts';
+import { RESULT, TITLE } from '../content/frame.ts';
 import { afterRun, beginRun, keepBooks, newRunning } from '../rules/books.ts';
 import { dailyOf } from '../rules/daily.ts';
 import type { Run } from '../rules/model.ts';
@@ -8,6 +8,7 @@ import { FIRST_PLAN, rangeOf, type Plan, type Profile } from '../rules/profile.t
 import type { RunOptions } from '../rules/run.ts';
 import type { StringId } from '../rules/strings.ts';
 import { title } from '../scenes/title.ts';
+import { ask } from '../ui/parts.ts';
 import { CardTable } from './cardtable.ts';
 import type { BillFacts } from './frame/bill.ts';
 import { showDeedNote } from './frame/deednote.ts';
@@ -56,6 +57,15 @@ export function startRun(seed: number): Scene {
   };
 }
 
+/** Nobody throws a running run away by accident. */
+export async function mayStartAnew(g: Game): Promise<boolean> {
+  const run = g.data.table;
+  if (!run?.stats.cards || isOver(run)) return true;
+  return ask(g, g.tr(TITLE.stillRunning, { n: run.night + 1 }), g.tr(TITLE.newRun), g.tr(TITLE.keepOld), {
+    sub: g.tr(TITLE.newEndsOld),
+  });
+}
+
 /** A run that makes room for a new one counts as lost, unless nothing had happened in it yet. */
 function throwAwayRun(g: Game): void {
   const run = g.data.table;
@@ -67,8 +77,14 @@ function throwAwayRun(g: Game): void {
 const rangeFor = (g: Game, plan: Plan): RunOptions =>
   plan.day || g.q.has('table') ? {} : rangeOf(g.data.profile);
 
+/** It stays dark until the lamps hang over the table. */
 async function openTable(g: Game, run: Run): Promise<CardTable> {
+  const { post } = g.gfx;
+  post.fade = 1;
   const table = await CardTable.open(g, run);
+  void g.dir.tween(260, (part) => {
+    post.fade = 1 - part;
+  });
   g.data.table = structuredClone(run);
   g.store();
   keepBooksOf(table);
@@ -128,7 +144,11 @@ function footOfTheBill(g: Game, before: Profile): string | null {
   return streak > 1 ? g.tr(RESULT.inARow, { n: streak }) : null;
 }
 
+/** Whoever leaves the result page has decided: a won run does not wait for staying up any longer. */
 function leave(g: Game, next: Exclude<AfterRun, 'stay up'>, plan: Plan): void {
+  g.data.table = null;
+  g.data.profile = { ...g.data.profile, running: null };
+  g.store();
   const scenes: Record<typeof next, Scene> = {
     again: startPlan(plan),
     'another string': startPage,

@@ -1,57 +1,59 @@
 import '../ui/menu.css';
-import { curve, type P2, type P3 } from '../art/brush.ts';
-import { demo } from '../content/demo.ts';
-import { nights } from '../content/index.ts';
+import type { P2, P3 } from '../art/brush.ts';
 import type { Pose } from '../content/types.ts';
-import { DEMO, openStore } from '../demo.ts';
+import { DEMO } from '../demo.ts';
 import { h } from '../engine/dom.ts';
 import { getLang } from '../engine/i18n.ts';
 import { speak, spoken } from '../engine/langs.ts';
 import { erase, load } from '../engine/store.ts';
-import { spaceless, weigh } from '../engine/words.ts';
+import { spaceless } from '../engine/words.ts';
 import type { Game, SaveData } from '../game.ts';
-import { lights, newRun, sleepless, type Bulb, type Run } from '../game/run.ts';
+import type { Bulb, Run } from '../game/run.ts';
+import { isNewcomer } from '../rules/profile.ts';
 import { LOGO, sign } from '../ui/logo.ts';
 import { snug, whole } from '../ui/loud.ts';
 import { Nav } from '../ui/nav.ts';
-import { ask, btn, doodlePic, flip, lettering, mothArt, pic } from '../ui/parts.ts';
-import { CREAM, INK, PINK, area, at, clip, ink, line, paper, poly, ring, solid, spot, svg, swash, tape, type Doodle } from '../ui/scrawl.ts';
+import { btn, flip, lettering, mothArt, pic } from '../ui/parts.ts';
+import { loadLamps } from '../table/lampart.ts';
+import { CREAM, INK, PINK, area, ink, line, paper, ring, solid, spot, svg, swash, tape } from '../ui/scrawl.ts';
 import { BACK, DARK, HELLO, IDLE, M, NEW, PLEA, POKE, THREE, WAITING } from '../ui/strings_menu.ts';
 import { album, type Tab } from './album.ts';
 import { credits } from './credits.ts';
-import { insomniac } from './insomnia.ts';
 import { openOptions } from './options.ts';
 import '../engine/shell.ts';
-import { wear, type PropId } from './props.ts';
-import { far, week } from './week.ts';
+import { curtain } from '../ui/curtain.ts';
+import { entryButton, titleEntries, type TitleActions } from './title_entries.ts';
 
 /** Where she sits on the title: to the right, just far enough away that feathers and wings are in the picture. */
 const SEAT = { x: -372, y: -22, z: 1.06 };
 /** How she sits there. */
-const REST: Pose = { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open', body: 'lean' };
+const REST: Pose = { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open', body: 'lean', hands: 'arms' };
 /** The logo on the stage, and where a point of the drawing ends up there. */
 const SIGN = { x: 14, y: 20, w: 1000, turn: -1.6 };
 const onLogo = (x: number, y: number): [number, number] => { const k = SIGN.w / LOGO.w, a = SIGN.turn * 0.01745, X = (x - LOGO.bulb[0]) * k, Y = y * k; return [SIGN.x + LOGO.bulb[0] * k + X * Math.cos(a) - Y * Math.sin(a), SIGN.y + X * Math.sin(a) + Y * Math.cos(a)]; };
-interface Silly { id: string; pose: Pose; prop?: PropId; hang?: boolean; look?: [number, number, number]; outside?: boolean }
+interface Silly { id: string; pose: Pose; hang?: boolean; look?: [number, number, number]; outside?: boolean }
 /** What she looks like when the light comes back. A bag: nothing repeats until everything was seen. */
 const SILLY: readonly Silly[] = [
-  { id: 'hang', pose: { eyes: 'happy', ant: 'droop', wings: 'fold', body: 'sit', mouth: 'smile' }, hang: true }, { id: 'near', pose: { eyes: 'wide', ant: 'up', wings: 'open', body: 'sit', mouth: 'pout' }, look: [-124, -92, 2.35] },
-  { id: 'shade', pose: { eyes: 'calm', ant: 'flat', wings: 'calm', body: 'sit', mouth: 'flat' }, prop: 'shade' }, { id: 'nose', pose: { eyes: 'sly', ant: 'calm', wings: 'calm', body: 'lean', mouth: 'none' }, prop: 'nose' },
-  { id: 'bulb', pose: { eyes: 'away', ant: 'twitch', wings: 'fold', body: 'sit', mouth: 'none' }, prop: 'bulb' }, { id: 'sleep', pose: { eyes: 'closed', ant: 'droop', wings: 'droop', body: 'flop', mouth: 'smile' }, prop: 'zzz' },
-  { id: 'bag', pose: { eyes: 'wide', ant: 'up', wings: 'calm', body: 'sit', mouth: 'none' }, prop: 'bag' }, { id: 'low', pose: { eyes: 'sly', ant: 'up', wings: 'fold', body: 'low', mouth: 'none' } },
-  { id: 'party', pose: { eyes: 'happy', ant: 'flat', wings: 'open', body: 'sit', mouth: 'grin' }, prop: 'party' }, { id: 'cutout', pose: { body: 'gone' }, prop: 'cutout' }, { id: 'window', pose: { eyes: 'wide', ant: 'up', wings: 'open', body: 'sit', mouth: 'smile' }, outside: true, look: [-372, -86, 1.62] },
+  { id: 'hang', pose: { eyes: 'happy', ant: 'droop', wings: 'fold', body: 'sit', mouth: 'smile' }, hang: true },
+  { id: 'near', pose: { eyes: 'wide', ant: 'up', wings: 'open', body: 'sit', mouth: 'pout' }, look: [-124, -92, 2.35] },
+  { id: 'sleep', pose: { eyes: 'closed', ant: 'droop', wings: 'droop', body: 'flop', mouth: 'smile' } },
+  { id: 'low', pose: { eyes: 'sly', ant: 'up', wings: 'fold', body: 'low', mouth: 'none' } },
+  { id: 'window', pose: { eyes: 'wide', ant: 'up', wings: 'open', body: 'sit', mouth: 'smile' }, outside: true, look: [-372, -86, 1.62] },
+  { id: 'hide', pose: { eyes: 'closed', ant: 'flat', wings: 'fold', body: 'sit', mouth: 'grin', hands: 'hide' } },
+  { id: 'hush', pose: { eyes: 'sly', ant: 'up', wings: 'calm', body: 'lean', mouth: 'smirk', hands: 'hush' } },
+  { id: 'kiss', pose: { eyes: 'closed', ant: 'up', wings: 'open', body: 'lean', mouth: 'kiss', hands: 'kiss' } },
+  { id: 'heart', pose: { eyes: 'happy', ant: 'up', wings: 'open', body: 'sit', mouth: 'grin', hands: 'heart' } },
+  { id: 'cheer', pose: { eyes: 'happy', ant: 'up', wings: 'open', body: 'sit', mouth: 'laugh', hands: 'cheer' } },
 ];
 /** The line for three in the morning is said once. */
 let seen3 = false;
 const copy = <A>(x: A): A => JSON.parse(JSON.stringify(x)) as A;
-/** Somebody who still stands at the window has not begun anything: there is nothing to go on with and nothing to lose. */
-const begun = (r: Run | null): Run | null => (r && (r.night > 0 || r.met || r.hand > 0) ? r : null);
 export const seed = (): number => Date.now() % 2 ** 31;
 
 /** The title: she is already at the table. The lamp cord works. `open` shows the album at once: after an ending that was watched again. */
 export async function title(g: Game, open?: Tab): Promise<void> {
   const old = load<SaveData>('save'); if (import.meta.env.DEV && g.q.has('state')) (await import('../lab/states.ts')).prepare(g, g.q.get('state')!);
-  const aside = load<{ run: Run | null }>('aside'); if (aside) { g.data.run = aside.run; g.store(); erase('aside'); /* in this order: whoever pulls the plug in between has it twice, not never */ } g.run = g.recall(); /* what lies on the table is what was saved after the last hand */ const L = g.world.lumi; L.costume = null; L.hang = 0; L.handSmile = 0; L.wear = g.run ? 5 - g.run.wings : 0; if (!old && !g.q.has('state')) await welcome(g);
+  const aside = load<{ run: Run | null }>('aside'); if (aside) { g.data.run = aside.run; g.store(); erase('aside'); /* in this order: whoever pulls the plug in between has it twice, not never */ } g.run = null; /* an old week stays in the save file, but nobody goes on with it from here */ const L = g.world.lumi; L.costume = null; L.hang = 0; L.handSmile = 0; L.wear = 0; if (!old && !g.q.has('state')) await welcome(g);
   await new Title(g).run(open);
 }
 
@@ -60,14 +62,14 @@ class Title {
   private dark = false; private busy = false; private idle = 0; private tapped = false; private takeOff: (() => void) | null = null; private left = 0; private pleas = 0; private leaving = false; private leave: () => void = () => {}; private said = 0;
   private bulbs: Bulb[]; private onSign: HTMLElement; private offSign: HTMLElement; private night = h('div.tm-night'); private plate = h('div.tm-sign', { style: `left:${SIGN.x}px;top:${SIGN.y}px;width:${SIGN.w}px;height:${Math.round((SIGN.w * LOGO.h) / LOGO.w)}px;--turn:${SIGN.turn}deg` });
   constructor(private g: Game) {
-    this.bulbs = g.run ? copy(g.run.bulbs) : Array.from({ length: 4 }, () => ({ kind: 'warm', on: true }) as Bulb); if (lightsOf(this.bulbs) < 2) this.bulbs = [{ kind: 'warm', on: true }, { kind: 'warm', on: true }];
+    this.bulbs = Array.from({ length: 4 }, () => ({ kind: 'warm', on: true }) as Bulb);
     this.onSign = h('div.on', { html: sign(SIGN.w, true) }); this.offSign = h('div.dead');
     if (import.meta.env.DEV) Object.assign(window, { __title: this, __silly: SILLY }); this.plate.append(this.offSign, this.onSign); if (DEMO) this.plate.append(h('div.tm-demo', { html: svg(270, 118, paper(270, 118, { seed: 12, fill: '#fff3dc', drop: 7, line: 5 }) + `<g transform="translate(92 -16) rotate(-5)">${tape(88, 34, 5)}</g>`, 'style="overflow:visible"') }, h('b', null, lettering('DEMO', 9)))); this.cord = new Cord(g, () => void this.pull()); this.cord.knob.addEventListener('pick', () => this.perch(this.cord.knob));
     this.root.append(litter(g), h('div.tm-mass', { html: svg(1000, 1080, curtain()) }), this.menu, this.cord.el, this.plate, this.moth); g.ui.hud.append(this.root); this.cord.label(); g.ui.top.append(this.night);
   }
   async run(open?: Tab): Promise<void> {
     const g = this.g, w = g.world, L = w.lumi; w.setBulbs(this.bulbs, true); L.drawn = g.data.mouths.at(-1) ?? null; L.pose(REST); L.snap(); w.showTable = 1; w.look(SEAT.x, SEAT.y, SEAT.z + 0.16, true); w.look(SEAT.x, SEAT.y, SEAT.z); w.dust(16);
-    g.playMusic('title', 0.8); g.snd.ambience('room'); this.fill(); g.ticks.add((dt) => this.tick(dt)); g.gfx.post.fade = 1; void g.dir.tween(420, (k) => { g.gfx.post.fade = 1 - k; });
+    g.playMusic('title', 0.8); g.snd.ambience('room'); void loadLamps(g.gfx); /* so that the table opens at once */ this.fill(); g.ticks.add((dt) => this.tick(dt)); g.gfx.post.fade = 1; void g.dir.tween(420, (k) => { g.gfx.post.fade = 1 - k; });
     this.root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'backwards' }); this.plate.animate([{ transform: 'translateY(-520px) rotate(5deg)' }, { transform: `rotate(${SIGN.turn - 2.4}deg)`, offset: 0.55 }, { transform: `rotate(${SIGN.turn + 1}deg)`, offset: 0.8 }, { transform: `rotate(${SIGN.turn}deg)` }], { duration: 760, easing: 'ease-out' });
     // The entries stand below each other, the small ones side by side. The cord hangs to the right of all of them, and from there it goes back to where you came from.
     let from: HTMLElement | null = null; const knob = this.cord.knob, of = (q: string): HTMLElement[] => [...this.menu.querySelectorAll<HTMLElement>(q)]; this.nav = new Nav(g, this.root, { bare: true, round: true, stay: true, first: () => this.menu.querySelector<HTMLElement>('button'), rows: () => [...of(':scope > .tm-entry').map((e) => [e]), of('.low > .tm-entry')],
@@ -77,7 +79,7 @@ class Title {
   }
   private async greet(): Promise<void> {
     const g = this.g, hour = new Date().getHours(), at3 = (hour === 3 || g.q.get('clock') === '3') && !seen3; await g.wait(900); this.burnt(); await g.wait(600); if (this.dark || this.leaving || this.said || !this.nav?.on) return; if (at3) { seen3 = true; g.world.lumi.jump(0.7); g.snd.hum('gasp'); return this.say(THREE, 4.5); }
-    const on = !!begun(g.run), l = on ? WAITING : far(g.data) ? HELLO : g.data.nights[1] ? null : NEW; if (l) { const x = g.bag(on ? 'title.waiting' : 'title.hello', l); if (x) { g.snd.hum(on ? 'sly' : 'happy'); this.say(x, 3.4); } }
+    const on = !!g.data.table, l = on ? WAITING : isNewcomer(g.data.profile) ? NEW : HELLO; { const x = g.bag(on ? 'title.waiting' : 'title.hello', l); if (x) { g.snd.hum(on ? 'sly' : 'happy'); this.say(x, 3.4); } }
   }
   /** Once is an accident. The third time she says something about it. */
   private pokes = 0;
@@ -86,22 +88,45 @@ class Title {
 
   // ---------------------------------------------------------------- the menu
   private fill(): void {
-    const g = this.g, d = g.data, r = begun(d.run), done = far(d), m = this.menu; this.calm(); m.replaceChildren(); let n = 0; const add = (text: string, fn: () => void, o: { sub?: string; icon: Doodle; go?: string; small?: boolean; bulbs?: Run | null; look?: Pose; danger?: boolean }): HTMLElement => {
-      const s = ++n, e = h(`button.tm-entry${o.small ? '.small' : weigh(text) > 20 ? '.long' : ''}${o.sub ? '.two' : ''}`, { onclick: () => { if (!this.leaving) { this.idle = 0; g.snd.sfx('ui_ok'); fn(); } }, ...(o.go ? { 'data-go': o.go } : {}), ...(o.danger ? { 'data-danger': '' } : {}), style: `--i:${s};--x:${[0, 26, -4, 18, 6, 22, 0][s % 7]}px;--r:${[-1.4, 0.8, -0.6, 1.1, -0.9, 0.7, -1.2][s % 7]}deg` });
-      e.append(h('span.sw', { html: svg(760, 116, swash(760, 116, { seed: s + 4, fill: PINK, edge: INK, dry: 13 }), 'preserveAspectRatio="none"') }), doodlePic(o.icon, o.small ? 50 : 62, 'currentColor', 12, s, 'ic'), h('span.tx', null, lettering(text, s)));
-      if (o.sub) e.append(h('small', null, o.sub, o.bulbs ? h('span.count', { html: count(o.bulbs) }) : null)); e.addEventListener('pick', () => { this.idle = 0; this.perch(e); if (!this.dark && !this.busy && !this.takeOff && o.look) g.world.lumi.pose(o.look); }); (o.small ? low : m).append(e); return e;
-    };
-    const low = h('div.low'); m.classList.toggle('many', done); m.classList.toggle('few', !done); const never = !r && !done, book = !!d.nights[1] || d.endings.some((x) => x !== 'goodnight'); m.classList.toggle('first', never);
-    if (r) add(g.tr(M.cont), () => this.go(g.recall()!, true), { icon: 'cards', go: 'continue', bulbs: r, sub: about(g, r), look: { eyes: 'happy', ant: 'up', wings: 'open' } });
-    add(g.tr(never ? M.first : M.newWeek), () => void this.fresh(() => (never && d.run && !d.run.endless ? copy(d.run) : newRun(seed()))), { icon: 'moon', go: 'new', look: { eyes: r ? 'cross' : 'happy', ant: r ? 'flat' : 'up', wings: 'calm' } });
-    if (done) { add(g.tr(M.again), () => void this.fresh(() => ({ ...newRun(seed(), true), /* she does not ask again why you were awake */ why: d.nights.at(-1)?.why ?? 'sleep' })), { icon: 'lips', go: 'again', look: { eyes: 'sly', ant: 'calm', wings: 'fold' } }); add(g.tr(M.insomnia), () => void this.fresh(() => sleepless(seed())), { icon: 'eye', go: 'insomnia', sub: d.best ? g.tr(M.insomniaBest, { n: d.best }) : g.tr(M.insomniaNew), look: { eyes: 'wide', ant: 'twitch', wings: 'calm' } }); }
-    if (DEMO && !never) add(g.tr(demo.store), () => openStore(), { icon: 'moth', go: 'store', look: { eyes: 'wide', ant: 'up', wings: 'open' } });
-    m.append(low); if (book) add(g.tr(M.album), () => void this.over(() => album(g)), { icon: 'heart', go: 'album', small: true, look: { eyes: 'calm', ant: 'calm', wings: 'open' } });
-    add(g.tr(M.options), () => void this.over(() => openOptions(g)), { icon: 'bulb', go: 'options', small: true, look: { eyes: 'calm', ant: 'left', wings: 'calm' } });
-    if (done || d.taught.includes('credits')) add(g.tr(M.credits), () => this.roll(), { icon: 'moth', small: true, look: { eyes: 'happy', ant: 'up', wings: 'open' } });
-    if (window.shell) { const q = add(g.tr(M.quit), () => { if (g.robot || g.q.has('monkey')) return; if (this.pleas++ > 0) { window.shell!.quit(); return; } g.world.lumi.pose({ eyes: 'sad', ant: 'droop', wings: 'droop' }); g.snd.hum('sad'); const p = g.bag('title.plea', PLEA); if (p) this.say(p, 4); q.querySelector('.tx')!.replaceChildren(lettering(g.tr(M.quitNow), 3)); this.fit(low); if (this.nav?.el === q) this.perch(q); }, { icon: 'arrow', small: true, danger: true, look: { eyes: 'wide', ant: 'droop', wings: 'fold' } }); }
+    const { g, menu } = this;
+    const low = h('div.low');
+    const entries = titleEntries(g, this.actions);
+    const big = entries.filter(({ small }) => !small).length;
+    this.calm();
+    menu.replaceChildren();
+    menu.classList.toggle('first', big === 1);
+    menu.classList.toggle('few', big < 4);
+    menu.classList.toggle('many', big >= 4);
+    for (const [nth, entry] of entries.entries()) {
+      const button = entryButton(g, entry, nth + 1);
+      button.addEventListener('click', () => { if (this.leaving) return; this.idle = 0; g.snd.sfx('ui_ok'); entry.pick(button); });
+      button.addEventListener('pick', () => { this.idle = 0; this.perch(button); if (!this.dark && !this.busy && !this.takeOff) g.world.lumi.pose(entry.look); });
+      (entry.small ? low : menu).append(button);
+    }
+    menu.append(low);
     this.fit(low);
-    this.nav?.focus(m.querySelector<HTMLElement>('button'), true);
+    this.nav?.focus(menu.querySelector<HTMLElement>('button'), true);
+  }
+  private readonly actions: TitleActions = {
+    leaveFor: (scene) => this.leaveFor(scene),
+    turnTo: (scene) => { this.leaving = true; this.nav!.end(); this.g.flow(scene); },
+    open: (page) => void this.over(page),
+    options: () => void this.over(() => openOptions(this.g)),
+    credits: () => this.roll(),
+    quit: (button) => this.quit(button),
+  };
+  /** She has something to say about it. Whoever asks twice may go. */
+  private quit(button: HTMLElement): void {
+    const { g } = this;
+    if (g.robot || g.q.has('monkey')) return;
+    if (this.pleas++ > 0) return window.shell!.quit();
+    g.world.lumi.pose({ eyes: 'sad', ant: 'droop', wings: 'droop' });
+    g.snd.hum('sad');
+    const plea = g.bag('title.plea', PLEA);
+    if (plea) this.say(plea, 4);
+    button.querySelector('.tx')!.replaceChildren(lettering(g.tr(M.quitNow), 3));
+    this.fit(button.parentElement!);
+    if (this.nav?.el === button) this.perch(button);
   }
   /** The small ones share one line of the curtain, however many there are and however long the words. */
   private fit(low: HTMLElement): void { low.classList.toggle('tight', low.childElementCount > 3); low.style.removeProperty('--fs'); for (let f = 58; f > 38 && low.scrollWidth > 760; ) low.style.setProperty('--fs', `${(f -= 2)}px`); }
@@ -113,10 +138,10 @@ class Title {
   private calm(): void { this.root.classList.toggle('calm', !this.g.data.settings.flash); }
   /** The moth sits down next to the chosen entry. With a keyboard the first one is chosen while `Nav` is still being made. */
   private perch(e: HTMLElement): void { if (!this.nav) { queueMicrotask(() => this.perch(e)); return; } const b = this.nav.box(e), low = e.classList.contains('small'), [x, y, k] = low ? e.closest('.tight') ? [-36, -46, 0.74] /* not on the word before it */ : [-54, -16, 0.74] : e === this.cord.knob ? [-34, -44, 0.9] : [-66, -38, 1]; this.moth.style.transform = `translate(${Math.max(16, b.x0 + x)}px, ${b.y0 + y}px) rotate(-16deg) scale(${k})`; this.moth.classList.add('on'); this.moth.classList.remove('fly'); void this.moth.offsetWidth; this.moth.classList.add('fly'); }
-  private async fresh(make: () => Run): Promise<void> { const g = this.g, r = begun(g.data.run); if (r && !(await ask(g, r.night ? g.tr(M.over, { n: r.night }) : g.tr(M.contFirst) + (spaceless(getLang()) ? '。' : '.'), g.tr(M.overYes), g.tr(M.overNo), { sub: g.tr(M.overSub) }))) return; const x = make(); x.why = g.data.nights[nights.length - 1]?.why ?? g.data.nights[1]?.why ?? x.why; /* she remembers why you are awake, and asks again if you let her */ this.go(x, false); }
-  private go(r: Run, on: boolean): void {
-    if (this.leaving) return; this.leaving = true; const g = this.g, hand = on ? r.hand : 0; this.nav!.end(); g.ui.hush(); g.snd.sfx('bulb_off'); this.sign(false); this.root.classList.add('gone'); g.snd.muffle(0, 0.3); g.world.lumi.pose({ eyes: 'wide', ant: 'up' });
-    void g.dir.tween(360, (k) => { g.gfx.post.fade = k; }).then(() => { g.run = r; this.leave(); g.flow((x) => (r.endless ? insomniac(x, hand) : week(x, hand))); });
+  /** The lamp goes out, the curtain opens, and something else begins. */
+  private leaveFor(scene: (g: Game) => Promise<void>): void {
+    if (this.leaving) return; this.leaving = true; const g = this.g; this.nav!.end(); g.ui.hush(); g.snd.sfx('bulb_off'); this.sign(false); this.root.classList.add('gone'); g.snd.muffle(0, 0.3); g.world.lumi.pose({ eyes: 'wide', ant: 'up' });
+    void g.dir.tween(360, (k) => { g.gfx.post.fade = k; }).then(() => { this.leave(); g.flow(scene); });
   }
   /** Something else lies over the title for a while. */
   private async over(f: () => Promise<void>): Promise<void> { const g = this.g; this.takeOff?.(); g.ui.hush(); const lang = g.data.settings.lang; this.nav!.on = false; this.root.classList.add('under'); await f(); this.root.classList.remove('under'); this.nav!.on = true; this.idle = 0; this.calm(); if (lang !== g.data.settings.lang || !this.menu.querySelector('.tm-entry')) { this.cord.label(); this.fill(); } }
@@ -126,19 +151,19 @@ class Title {
   private async pull(): Promise<void> {
     if (this.busy || this.leaving) return; this.busy = true; const g = this.g, w = g.world, L = w.lumi, s = g.snd, set = g.data.settings; this.idle = 0; g.tally('cord'); for (const k of ['speech', 'writing'] as const) if (this.unread(k)) g.ui.lines[k].finish(); else g.ui.hush(k); /* a sentence is not cut off by the light */ this.dark = !this.dark;
     if (this.dark) {
-      s.sfx('cord'); s.sfx('bulb_off'); s.setVol('music', 0); s.setVol('amb', 0); this.night.classList.add('on'); this.bulbs.forEach((_, i) => { w.bulbs[i].on = false; w.bulbs[i].glow.to = 0; w.bulbs[i].glow.snap(0); }); w.shake(0.25); this.sign(false); this.undress(); await g.wait(60); this.burnt(); await g.wait(640);
+      s.sfx('cord'); s.sfx('bulb_off'); s.setVol('music', 0); s.setVol('amb', 0); this.night.classList.add('on'); this.bulbs.forEach((_, i) => { w.bulbs[i].on = false; w.bulbs[i].glow.to = 0; w.bulbs[i].glow.snap(0); }); w.shake(0.25); this.sign(false); this.takeOff?.(); await g.wait(60); this.burnt(); await g.wait(640);
       L.pose({ eyes: 'calm', ant: 'calm', wings: 'open', body: 'sit', mouth: 'smile' }); L.snap(); w.rim = 11; w.look(-372, -24, 1, true); this.night.classList.remove('on'); s.muffle(0.5, 0.1); s.setVol('music', set.music * 0.7); s.setVol('amb', set.amb); this.left = 2.6;
     } else {
-      s.sfx('cord'); s.sfx('bulb_on'); s.muffle(0, 0.1); w.rim = 0; g.apply(); const x = SILLY.find((q) => q.id === g.q.get('silly')) ?? g.bag('title.silly', SILLY)!; this.wearIt(x); w.setBulbs(this.bulbs, false); w.flicker(0.35); this.sign(true); if (set.flash) this.root.append(flashOf()); w.shake(0.2); this.left = 9; if (Math.random() < 0.7) { const l = g.bag('title.back', BACK); if (l && x.id !== 'cutout' && x.id !== 'sleep') void g.wait(650).then(() => { if (!this.dark && !this.leaving && !this.unread('speech')) this.say(l, 3); }); }
+      s.sfx('cord'); s.sfx('bulb_on'); s.muffle(0, 0.1); w.rim = 0; g.apply(); const x = SILLY.find((q) => q.id === g.q.get('silly')) ?? g.bag('title.silly', SILLY)!; this.surprise(x); w.setBulbs(this.bulbs, false); w.flicker(0.35); this.sign(true); if (set.flash) this.root.append(flashOf()); w.shake(0.2); this.left = 9; if (Math.random() < 0.7) { const l = g.bag('title.back', BACK); if (l && x.id !== 'sleep') void g.wait(650).then(() => { if (!this.dark && !this.leaving && !this.unread('speech')) this.say(l, 3); }); }
     }
     this.busy = false;
   }
   /** Has nobody had the time to read this sentence yet? */
   private unread(k: 'speech' | 'writing'): boolean { const l = this.g.ui.lines[k]; return !this.g.ui.fast && l.on && (l.typing || l.age < 0.7 + l.text.length * 0.045); }
-  private wearIt(x: Silly): void { const g = this.g, w = g.world, L = w.lumi; this.undress(); L.pose(x.pose); L.hang = x.hang ? 1 : 0; w.outside = !!x.outside; w.peek = !!x.outside; L.snap(); w.look(...(x.look ?? [SEAT.x, SEAT.y, SEAT.z]), true); const off = x.prop ? wear(g, x.prop, this.root) : null; if (x.outside) void g.wait(500).then(() => { if (w.outside) { g.snd.sfx('knock'); w.shake(0.15); } }); if (x.id === 'sleep') g.snd.hum('sleepy'); this.takeOff = () => { off?.(); L.hang = 0; w.outside = w.peek = false; this.takeOff = null; }; }
-  private undress(): void { this.takeOff?.(); }
+  /** The light is back, and she is up to something. */
+  private surprise(x: Silly): void { const g = this.g, w = g.world, L = w.lumi; this.takeOff?.(); L.pose(x.pose); L.hang = x.hang ? 1 : 0; w.outside = !!x.outside; w.peek = !!x.outside; L.snap(); w.look(...(x.look ?? [SEAT.x, SEAT.y, SEAT.z]), true); if (x.outside) void g.wait(500).then(() => { if (w.outside) { g.snd.sfx('knock'); w.shake(0.15); } }); if (x.id === 'sleep') g.snd.hum('sleepy'); this.takeOff = () => { L.hang = 0; w.outside = w.peek = false; this.takeOff = null; }; }
   /** Back to how she was, as if she had never moved. */
-  private settle(): void { const g = this.g, w = g.world, L = w.lumi; const was = !!this.takeOff; this.undress(); L.gaze = null; w.look(SEAT.x, SEAT.y, SEAT.z, was); L.pose(REST); if (was) { L.snap(); L.snapIn(); g.snd.sfx('wing_flap', { vol: 0.5 }); w.dust(8); } }
+  private settle(): void { const g = this.g, w = g.world, L = w.lumi; const was = !!this.takeOff; this.takeOff?.(); L.gaze = null; w.look(SEAT.x, SEAT.y, SEAT.z, was); L.pose(REST); if (was) { L.snap(); L.snapIn(); g.snd.sfx('wing_flap', { vol: 0.5 }); w.dust(8); } }
 
   // ---------------------------------------------------------------- every frame
   private tick(dt: number): void {
@@ -158,21 +183,9 @@ class Title {
     const l = g.bag('title.idle', IDLE); if (l) this.say(l, 4); await g.wait(1500); f.classList.add('away'); await g.wait(1800); f.remove(); glass.remove(); w.look(SEAT.x, SEAT.y, SEAT.z); L.pose(REST); L.hands = 'arms'; this.busy = false;
   }
 }
-const lightsOf = (b: readonly Bulb[]): number => b.filter((x) => x.on).length;
-function about(g: Game, r: Run): string { const k = lights(r), one = k === 1; return r.endless ? g.tr(one ? M.contEndless1 : M.contEndless, { n: r.night, k }) : r.night === 0 ? g.tr(M.contFirst) : g.tr(one ? M.contSub1 : M.contSub, { n: r.night, k }); }
-/** The bulbs on the string, the way they were. */
-function count(r: Run): string { return svg(8 * 28 + 6, 36, Array.from({ length: Math.max(1, r.bulbs.length) }, (_, i) => { const b = r.bulbs[i], x = 16 + i * 28; return !b ? '' : spot(x, 20, 12.5, INK, i) + spot(x, 19, 8.6, b.on ? '#ffc861' : '#3a2d61', i + 2) + (b.on ? spot(x - 2.6, 16, 2.6, '#fff', i) : ''); }).join('')); }
 const flashOf = (): HTMLElement => { const e = h('div.tm-flash'); setTimeout(() => e.remove(), 420); return e; };
 
 // ---------------------------------------------------------------- drawings
-/** A blackout curtain, drawn aside. The menu stands on it, and the cord next to it looks as if it belonged to it. */
-function curtain(): string {
-  const right: P2[] = [[862, -30], [846, 120], [812, 280], [796, 420], [806, 560], [838, 700], [856, 850], [848, 980], [872, 1120]], E = right.map((p) => [...p] as P2), box = (dx: number): string => poly([[-40, -30], ...curve(E.map(([x, y]) => [x + dx, y]), 8), [-40, 1120]]);
-  // Folds: long strokes that fall from the rail, a few of them catch the light of the room.
-  const fold = (x0: number, x1: number, w: number, c: string, sd: number, y0 = -30, y1 = 1120): string => line(Array.from({ length: 7 }, (_, i) => { const t = i / 6; return [x0 + (x1 - x0) * t + Math.sin(t * 5.4 + sd) * 13, y0 + (y1 - y0) * t, w * (0.25 + 0.9 * Math.sin(Math.PI * (0.08 + 0.84 * t)))] as P3; }), c, sd, 0.5);
-  let o = at(box(0), INK) + clip(box(0), at(box(-9), '#4b1a4f') + at(box(-20), '#170c2c') + at(box(-58), '#0a0613')); for (const [x0, x1, w, c, sd, y0, y1] of [[760, 716, 30, '#170c2c', 2, -30, 1120], [700, 640, 13, '#1f1138', 4, 420, 1120], [610, 560, 34, '#140b26', 5, -30, 1120], [470, 452, 14, '#1c1034', 6, 520, 1120], [380, 330, 38, '#130a24', 7, -30, 1120], [250, 214, 12, '#1c1034', 8, 460, 1120], [150, 96, 34, '#130a24', 9, -30, 1120], [40, 10, 20, '#1a0f30', 3, 300, 1120]] as const) o += clip(box(-14), fold(x0, x1, w, c, sd, y0, y1));
-  return o + line(E.map(([x, y], i) => [x, y, [2, 5, 9, 6, 3, 8, 10, 5, 2][i]] as P3), PINK, 3, 0.6) + line(E.slice(1, 5).map(([x, y], i) => [x - 34, y + 20, [0, 4, 3, 0][i]] as P3), '#7a2a6a', 5, 0.5) + line(E.slice(4, 8).map(([x, y], i) => [x - 40, y + 30, [0, 5, 4, 0][i]] as P3), '#7a2a6a', 6, 0.5);
-}
 /** What is left on the table from last time: a pair and the odd one. They lie flat, so they are seen from the side. */
 function litter(g: Game): HTMLElement { const u = g.world.art.urls as Record<string, string>, k = Object.keys(u).filter((x) => x !== 'blackout'), one = k[3 % k.length]; const card = (n: string, x: number, y: number, r: number): HTMLElement => h('i', { style: `left:${x}px;top:${y}px;transform:perspective(900px) rotateX(58deg) rotate(${r}deg);background-image:${u[n]}` }); return h('div.tm-litter', null, card(one, 836, 834, -26), card(one, 890, 852, -10), card('blackout', 1016, 842, 19)); }
 const ripples = (s: number): string => ring(180, 180, 60, 9, CREAM, s + 1, 4.8, 0.4) + ring(180, 180, 104, 6, CREAM, s + 3, 4.2, 1.7) + ring(180, 180, 148, 3.6, CREAM, s + 5, 3.6, 3.1);

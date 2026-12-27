@@ -86,7 +86,7 @@ const variables = (values: Record<string, string | number>): string =>
     .join(';');
 
 export function setLook(lamp: HTMLElement, look: LampLook): void {
-  for (const each of LOOKS) lamp.classList.toggle(each, each === look);
+  for (const each of LOOKS) lamp.classList.toggle(`is-${each}`, each === look);
 }
 
 /** Somebody has touched it, or it has just been let down. */

@@ -63,6 +63,26 @@ export class FrameSounds {
     this.snd.sfx('award', { vol: 0.6 });
   }
 
+  // ------------------------------------------------------------------ before a run
+  /** Every string has its own note. */
+  choosesString(nth: number): void {
+    this.snd.sfx('bulb_on', { vol: 0.5 });
+    this.snd.note(nth);
+  }
+
+  /** The needle clicks, higher for every step. */
+  turnsDial(tariff: number): void {
+    this.snd.sfx('tap', { vol: 0.8, rate: 0.85 + tariff * 0.06 });
+  }
+
+  isLocked(): void {
+    this.snd.sfx('ui_deny');
+  }
+
+  lightsOn(): void {
+    this.again();
+  }
+
   // ------------------------------------------------------------------ into the next run
   again(): void {
     this.snd.sfx('plug');

@@ -3,6 +3,8 @@ import { t } from './t.ts';
 
 export const TITLE = {
   running: t('Night {n}, {string}', 'Noche {n}, {string}'),
+  /** The run was won, and she waits for your answer. */
+  sheSleeps: t('She sleeps on your table.', 'Ella duerme en tu mesa.'),
   /** The run of the day. In Spanish a string is simply its lights: "las luces". */
   daily: t("Tonight's string", 'Las luces de hoy'),
   dailyNew: t('{string}, tariff {n}', '{string}, tarifa {n}'),
@@ -14,22 +16,48 @@ export const TITLE = {
   stillRunning: t('Your run is still on: night {n}.', 'Tu partida sigue en curso: noche {n}.'),
   newEndsOld: t('A new run ends it.', 'Una partida nueva la termina.'),
   newRun: t('New run', 'Partida nueva'),
-  keepOld: t('Back to the old one', 'Volver a la otra'),
+  keepOld: t('Keep the old one', 'Conservar la otra'),
 };
 
 export const START = {
   heading: t('Which string tonight?', '¿Qué luces hoy?'),
   tariff: t('Tariff {n}', 'Tarifa {n}'),
-  andBefore: t('Plus everything from the tariffs before.', 'Más todo lo de las tarifas anteriores.'),
+  andBefore: t('and all the ones before', 'y todas las anteriores'),
   tariffLocked: t(
     'Opens when you win a run on tariff {n}.',
     'Se abre cuando ganes una partida con la tarifa {n}.',
   ),
   stringLocked: t('What opens it:', 'Para tenerlas:'),
   best: t('Night {n}', 'Noche {n}'),
-  won: t('Won!', '¡Ganada!'),
+  won: t('Won! Tariff {n}', '¡Ganada! Tarifa {n}'),
   notYet: t('Never lit', 'Sin estrenar'),
   lightsOn: t('Lights on!', '¡A encender!'),
+  back: t('Title', 'Inicio'),
+  /** What she says the first time that you pick a string. */
+  sheSays: {
+    leftovers: t('Watt says leftovers. Mommy says BREAKFAST.', 'Watt dice sobras. Mami dice DESAYUNO.'),
+    birthday: t('Two candles. Mommy stopped COUNTING.', 'Dos velas. Mami dejó de CONTAR.'),
+    savings: t(
+      "You kept my dust? In a JAR? Mommy's not CRYING.",
+      '¿Guardaste mi polvo? ¿En un FRASCO? Mami no está LLORANDO.',
+    ),
+    gossip: t(
+      "All four at once? Mommy can't keep that many STORIES straight!",
+      '¿Las cuatro a la vez? ¡Mami no puede con tantos CUENTOS!',
+    ),
+    album: t(
+      'Who put stickers on EVERYTHING? ...Is there one of ME?',
+      '¿Quién le pegó calcomanías a TODO? ...¿Hay una de MÍ?',
+    ),
+    shortCord: t(
+      'A short cord! Now you have to sit CLOSER.~',
+      '¡Cable corto! Ahora tienes que sentarte más CERCA.~',
+    ),
+    jumpStart: t(
+      "Jump start? Mommy's heart does that by ITSELF.",
+      '¿Arranque con cables? El corazón de Mami arranca SOLO.',
+    ),
+  },
 };
 
 export const RESULT = {

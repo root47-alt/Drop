@@ -41,19 +41,19 @@
   opacity: 0;
   transition: opacity 0.25s;
 }
-.hl.lit .hl-glow {
+.hl.is-lit .hl-glow {
   opacity: 0.42;
 }
-.hl.off .hl-picture {
+.hl.is-off .hl-picture {
   filter: brightness(0.38) saturate(0.55);
 }
-.hl.off .hl-tint {
+.hl.is-off .hl-tint {
   opacity: 0.3;
 }
 /* Nobody knows it yet: a black shape with a thin line around it. */
-.hl.shape .hl-picture {
+.hl.is-shape .hl-picture {
   filter: brightness(0) drop-shadow(0 0 1.5px #8d78c8) drop-shadow(0 0 1.5px #8d78c8);
 }
-.hl.shape .hl-tint {
+.hl.is-shape .hl-tint {
   display: none;
 }
