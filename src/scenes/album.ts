@@ -18,7 +18,7 @@ import { Nav } from '../ui/nav.ts';
 import { btn, cap, doodlePic, lettering, paint, print, win } from '../ui/parts.ts';
 import { BLUSH, CREAM, INK, PINK, WARM, at, dice, doodle, edges, hatch, line, paper, peg, poly, scribble, spot, svg, swash, tape, wob, type Doodle, type Sheet } from '../ui/scrawl.ts';
 import { M } from '../ui/strings_menu.ts';
-import { MOUTHS } from './draw.ts';
+import { MOUTHS, ready } from './draw.ts';
 import { rerun } from './ending.ts';
 import { compose, fileOf } from './ending/poster.ts';
 import { photo } from './photo.ts';
@@ -169,7 +169,7 @@ export async function poster(g: Game, m: Drawn, n = 1): Promise<HTMLCanvasElemen
   const shot = photo(g, { pose: { ...MOOD[n % MOOD.length], wings: 'open' }, drawn: m, zoom: 1.42, y: 30, back: 'night' }, 960, 860); await draw(`<rect width="${S}" height="${S}" fill="#ff5c9b"/>` + Array.from({ length: 16 }, (_, i) => `<g transform="translate(${(i % 4) * 280 - 20 + (Math.floor(i / 4) % 2) * 120} ${Math.floor(i / 4) * 280 - 10}) rotate(${Math.round(wob(i, 6) * 30)}) scale(1.1)">${doodle(i % 2 ? 'moth' : 'lips', '#ff7fb2', 5, i % 4)}</g>`).join('') + `<g transform="translate(34 24) rotate(-1.2 500 500)">${paper(1012, 1030, { seed: 5, fill: '#fffaf0', drop: 16, line: 7, bow: 0.5 })}</g>`);
   x.save(); x.translate(S / 2, S / 2); x.rotate(-0.021); x.translate(-S / 2, -S / 2); x.drawImage(shot, 74, 66, 932, 835); x.restore();
   await draw(`<g transform="rotate(-1.2 540 540)">${edges([[73, 65], [1007, 67], [1006, 901], [74, 902]], 9, 4, 12)}</g><g transform="translate(420 2) rotate(2)">${tape(240, 66, 5)}</g><g transform="translate(664 846) rotate(-3) scale(${384 / 1360})">${logo({ lit: true, wire: false })}</g>`);
-  const said = g.tr(M.mouthPic), pen = `64px ${face('hand')}`; try { await document.fonts.load(pen, said); } catch { /* the default hand will do */ } x.save(); x.translate(92, 988); x.rotate(-0.035); x.font = pen; x.fillStyle = x.strokeStyle = INK; x.lineWidth = 64 * thick(); x.fillText(said, 0, 0, 530); if (x.lineWidth && thick()) x.strokeText(said, 0, 0, 530); x.restore(); return c;
+  const said = g.tr(ready(m) ? M.mouthTaken : M.mouthPic), pen = `64px ${face('hand')}`; try { await document.fonts.load(pen, said); } catch { /* the default hand will do */ } x.save(); x.translate(92, 988); x.rotate(-0.035); x.font = pen; x.fillStyle = x.strokeStyle = INK; x.lineWidth = 64 * thick(); x.fillText(said, 0, 0, 530); if (x.lineWidth && thick()) x.strokeText(said, 0, 0, 530); x.restore(); return c;
 }
 
 // ---------------------------------------------------------------- achievements
