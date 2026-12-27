@@ -24,7 +24,7 @@ export interface Moment {
   at: number;
 }
 
-type ListName = Exclude<keyof typeof BARKS, 'tricks' | 'firstFlare'>;
+export type ListName = Exclude<keyof typeof BARKS, 'tricks' | 'firstFlare'>;
 
 /** The more light she gets at once, the more there is to say. As parts of what she can take. */
 const MUCH_LIGHT = 0.5;

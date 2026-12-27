@@ -6,7 +6,7 @@ import { nextLine } from '../../game/lines.ts';
 import type { Run } from '../../rules/model.ts';
 import { levelOf } from '../mood.ts';
 import type { Step } from '../steps.ts';
-import { momentsIn, type Moment, type Weight } from './moments.ts';
+import { momentsIn, type ListName, type Moment, type Weight } from './moments.ts';
 
 /** The longer she has been quiet, the more she wants to talk. `silence` counts choices without a line. */
 const CHANCE: Record<Weight, (silence: number) => number> = {
@@ -54,9 +54,9 @@ export class Choosing {
     return null;
   }
 
-  /** You are taking your time. */
-  thinking(run: Run): Bark | null {
-    return this.lineFor({ topic: 'thinking', lines: BARKS.thinking, weight: 'sometimes' }, run);
+  /** Nothing has been chosen: you are taking your time, or you play with your lamps. */
+  meanwhile(topic: ListName, run: Run): Bark | null {
+    return this.lineFor({ topic, lines: BARKS[topic], weight: 'sometimes' }, run);
   }
 
   /** A line that she has not said yet and that is as dizzy as she is. For a big moment a clearer one will do, too. */

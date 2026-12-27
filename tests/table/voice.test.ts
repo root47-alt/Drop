@@ -1,5 +1,6 @@
 /** What she talks about at the card table, how often, and where her words stand. The rules play for real. */
 import { describe, expect, it } from 'vitest';
+import { BARKS } from '../../src/content/barks.ts';
 import { randomFrom, rollBelow } from '../../src/rules/random.ts';
 import { choices } from '../../src/rules/run.ts';
 import type { LampId } from '../../src/rules/lamps.ts';
@@ -157,6 +158,14 @@ describe('whether she says something', () => {
     expect(chatty.next(steps, null, true)).toBeNull();
   });
 
+  it('has something new to say each time you flick a lamp, and then she has said it all', () => {
+    const choosing = new Choosing({});
+    const run = table();
+    const barks = Array.from({ length: 30 }, () => choosing.meanwhile('flicked', run)).filter(Boolean);
+    expect(new Set(barks)).toEqual(new Set(BARKS.flicked.cool));
+    expect(barks).toHaveLength(BARKS.flicked.cool!.length);
+  });
+
   it('is out of breath after a line, unless it is something big', () => {
     const quiet = new Choosing({}, () => 0);
     expect(quiet.next(takeCard(table(['wings', 0]), 'key'), null, true)).toBeNull();
@@ -183,6 +192,13 @@ describe('where her words stand', () => {
     expect(roomFor('say', { ...nothing, hands: 'wave' }).side).toBe('left');
     expect(roomFor('say', { ...nothing, hands: 'hold' }).side).toBe('right');
     expect(roomFor('write', { ...nothing, hands: 'hold' }).side).toBe('right');
+  });
+
+  it('and not behind the paper of a lamp, whatever else is in the way', () => {
+    expect(roomFor('say', { ...nothing, paper: 'left' }).side).toBe('right');
+    expect(roomFor('say', { ...nothing, paper: 'right' }).side).toBe('left');
+    const pointing = { ...nothing, cards: [{ part: 'wings' as const, card: 6 }] };
+    expect(roomFor('say', { ...pointing, paper: 'left' }).side).toBe('right');
   });
 
   it('and never in front of the tags on the two words', () => {

@@ -3,9 +3,10 @@ import type { TrickId } from '../rules/tricks.ts';
 import type { CardTable } from './cardtable.ts';
 
 /** The switch needs more pairs. */
-export function tooEarly({ sounds, hud }: CardTable): void {
+export function tooEarly({ sounds, hud, voice }: CardTable): void {
   sounds.notPossible();
   hud.meter.rattle();
+  voice.notices('locked');
 }
 
 /** This trick would not change anything now. */
@@ -21,8 +22,9 @@ export function wrongTarget({ sounds, hud }: CardTable): void {
 }
 
 /** You cannot give this lamp away now, but you can flick it with your finger. */
-export function flickLamp({ sounds, strand, run }: CardTable, socket: number): void {
+export function flickLamp({ sounds, strand, run, voice }: CardTable, socket: number): void {
   if (!run.sockets[socket]) return;
   strand.flick(socket);
   sounds.flickLamp(socket);
+  voice.notices('flicked');
 }

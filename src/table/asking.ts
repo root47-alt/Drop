@@ -16,6 +16,7 @@ import { Aiming } from './aiming.ts';
 import type { CardTable } from './cardtable.ts';
 import { Looking } from './looking.ts';
 import { flickLamp, noUse, tooEarly } from './notnow.ts';
+import { pokeHer } from './poking.ts';
 import { askAtTheCounter } from './shop.ts';
 import { SOCKET_PLACES } from './strand.ts';
 
@@ -142,15 +143,22 @@ class Asking {
 
   /** The mouse is here. Cards and lamps lie on the canvas, so they have to be asked. */
   private look(p: Pt): void {
-    const { fan, strand, run, g } = this.table;
+    const { run, g } = this.table;
     if (this.question || run.phase === 'word') return;
+    const { card, socket } = this.thingAt(p);
+    const isThing = card !== null || socket !== null;
+    if (card !== null) this.nav.focus(this.cards[card]);
+    else if (socket !== null) this.nav.focus(this.lamps[socket]);
+    else if (this.nav.el?.classList.contains('tb-spot')) this.leaveFocus();
+    g.stage.root.style.cursor = isThing ? 'pointer' : '';
+  }
+
+  /** The card or the lamp that lies here. An empty socket is nothing. */
+  private thingAt(p: Pt): { card: number | null; socket: number | null } {
+    const { fan, strand, run } = this.table;
     const card = fan.at(p);
     const socket = card === null ? strand.hit(p) : -1;
-    const isLamp = socket >= 0 && !!run.sockets[socket];
-    if (card !== null) this.nav.focus(this.cards[card]);
-    else if (isLamp) this.nav.focus(this.lamps[socket]);
-    else if (this.nav.el?.classList.contains('tb-spot')) this.leaveFocus();
-    g.stage.root.style.cursor = card !== null || isLamp ? 'pointer' : '';
+    return { card, socket: run.sockets[socket] ? socket : null };
   }
 
   private leaveFocus(): void {
@@ -161,13 +169,16 @@ class Asking {
   // ------------------------------------------------------------------ choosing
 
   private press(p: Pt): boolean {
-    const { fan, strand, run } = this.table;
-    if (run.phase === 'word') return false;
-    const card = fan.at(p);
+    if (this.table.run.phase === 'word') return false;
+    const { card, socket } = this.thingAt(p);
     if (this.question) this.stepBack();
     else if (card !== null) this.tapCard(card);
-    else if (strand.hit(p) >= 0) this.pressLamp(strand.hit(p));
-    else this.stepBack();
+    else if (socket !== null) this.pressLamp(socket);
+    else if (this.aiming) this.stepBack();
+    else {
+      this.leaveFocus();
+      pokeHer(this.table, p);
+    }
     return true;
   }
 

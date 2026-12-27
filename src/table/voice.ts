@@ -23,6 +23,10 @@ const BREATH = 4;
 /** So long she can keep quiet while you think, and so often she tells you in one night. */
 const PATIENCE = 14;
 const NUDGES = 2;
+/** What you can play with instead of choosing a card: with her, with your lamps, and with the switch while it is locked. */
+type Toy = 'poked' | 'flicked' | 'locked';
+/** Once is an accident. The third time she has something to say about it. */
+const TEMPER = 3;
 
 /** The first time she talks in her sleep, a paper explains it. That takes so many seconds more. */
 const TO_READ_THE_LESSON = 2.5;
@@ -56,6 +60,8 @@ export class Voice {
   private hasAnEntrance = false;
   private thinking = 0;
   private nudges = NUDGES;
+  /** So often you have played with something since your last card, or since she said something about it. */
+  private played = 0;
 
   constructor(private readonly table: CardTable) {
     const { g, hud, mood, run } = table;
@@ -70,6 +76,7 @@ export class Voice {
   prepare(steps: readonly Step[]): void {
     const { g, lessons } = this.table;
     this.steps = steps;
+    this.played = 0;
     const isOutOfBreath = g.dir.now - this.lastSpoke < BREATH;
     // Whoever is about to learn something does not need small talk.
     this.planned = this.choosing.next(steps, this.greeting(), isOutOfBreath || !!lessons.next);
@@ -140,7 +147,7 @@ export class Voice {
     const line = g.tr(text);
     const tongue = say ? 'say' : 'write';
     const hands = g.world.lumi.hands === 'cards' ? undefined : pose?.hands;
-    const room = roomFor(tongue, { ...this.pointing(), hands });
+    const room = roomFor(tongue, { ...this.pointing(), hands, paper: this.paper });
     this.bubble.show({ text: line, tongue, room, dizzy: mood.level }, () =>
       mood.relax(g.spot === 'table' ? this.pointing().cards.map(({ part }) => part) : []),
     );
@@ -148,6 +155,12 @@ export class Voice {
     mood.wear(pose ?? {});
     if (say) sounds.hum(TILDE.test(line) ? 'coo' : (HUM[pose?.eyes ?? 'half'] ?? 'talk'), 0.6);
     else g.snd.sfx('page', { vol: 0.35, rate: 1.2 });
+  }
+
+  /** The side of the table where a paper about a lamp or a trick is open just now (tips.ts). */
+  private get paper(): Pointing['paper'] {
+    const paper = this.table.hud.el.querySelector('.tb-tip');
+    return paper ? (paper.matches('.left') ? 'left' : 'right') : undefined;
   }
 
   /** What her parts are pointing at, or will point at in a moment. */
@@ -167,7 +180,7 @@ export class Voice {
   }
 
   private watchYouThink(dt: number): void {
-    const { g, run, lessons } = this.table;
+    const { g, lessons } = this.table;
     if (g.spot !== 'table' || lessons.isOpen) {
       this.thinking = 0;
       return;
@@ -176,7 +189,21 @@ export class Voice {
     if (this.thinking < PATIENCE || !this.nudges || this.bubble.isUp) return;
     this.thinking = 0;
     this.nudges--;
-    const bark = this.choosing.thinking(run);
+    this.speaksMeanwhile('thinking');
+  }
+
+  /** You are playing with something. */
+  notices(toy: Toy): void {
+    const { lessons, run } = this.table;
+    const isBusy = this.bubble.isUp || lessons.isOpen || run.phase !== 'card';
+    if (isBusy || ++this.played < TEMPER) return;
+    this.played = 0;
+    this.thinking = 0;
+    this.speaksMeanwhile(toy);
+  }
+
+  private speaksMeanwhile(topic: Toy | 'thinking'): void {
+    const bark = this.choosing.meanwhile(topic, this.table.run);
     if (bark) this.speak(bark);
   }
 
