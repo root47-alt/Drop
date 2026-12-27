@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { randomFrom, rollBelow } from '../../src/rules/random.ts';
 import { choices } from '../../src/rules/run.ts';
+import type { LampId } from '../../src/rules/lamps.ts';
 import type { Part, Run } from '../../src/rules/model.ts';
 import { playInSteps, startInSteps, type Step } from '../../src/table/steps.ts';
 import { Choosing, type Planned } from '../../src/table/voice/choosing.ts';
@@ -77,6 +78,19 @@ describe('what is worth talking about', () => {
     expect(weightOf('lostSome', losing(20))).toBe('always');
     expect(weightOf('lostMuch', losing(2_000))).toBe('always');
     expect(weightOf('lostEverything', losing(20_000))).toBe('always');
+  });
+
+  it('a night that she survives, with a lamp for her or without one', () => {
+    const lastRound = (lamps: LampId[]): Step[] => {
+      const run = tableWith(lamps);
+      layCards(run, ...FAN);
+      letPoint(run, ['eyes', 3]);
+      run.round = run.rounds - 1;
+      run.table.words = 0;
+      return takeCard(run, 'blackout');
+    };
+    expect(weightOf('stillSober', lastRound(['warm']))).toBe('always');
+    expect(weightOf('nothingToTake', lastRound([]))).toBe('always');
   });
 
   it('the UFO that takes the Blackout away', () => {

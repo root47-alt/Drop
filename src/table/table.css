@@ -561,6 +561,9 @@
 .tb-sign.low {
   top: 902px;
 }
+.tb-sign.bottom {
+  top: 996px;
+}
 
 /* ---- what can be chosen ---- */
 .tb-spot {

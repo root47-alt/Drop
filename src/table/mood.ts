@@ -202,14 +202,19 @@ export class Mood {
     this.stage = STAGES[0];
     this.rest();
     this.lumi.shake(1.6);
-    this.lumi.pose({ eyes: 'sly', mouth: 'smirk', ant: 'up', wings: 'open', body: 'sit' });
+    this.look({ eyes: 'sly', mouth: 'smirk', ant: 'up', wings: 'open', body: 'sit' });
   }
 
-  /** She has got a lamp for herself and lets it dangle from her fingertips. */
+  /** Her hand is already up when the lamp comes flying. */
+  reach(): void {
+    this.lumi.pose({ eyes: 'sly', mouth: 'smirk', ant: 'up', wings: 'open', hands: 'hold' });
+  }
+
+  /** She has got a lamp for herself. She holds it by the glass, like somebody who has just unscrewed it. */
   showOff(lamp: LampPicture): void {
     const { lumi } = this;
     const { tex, w, h } = lamp;
-    lumi.held = { tex, w: w * HELD_SIZE, h: h * HELD_SIZE, ax: 0.5, ay: 0.05, r: 0.05 };
+    lumi.held = { tex, w: w * HELD_SIZE, h: h * HELD_SIZE, ax: 0.5, ay: 0.86, r: 0.05 };
     lumi.pose({ eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'flap', hands: 'hold' });
   }
 

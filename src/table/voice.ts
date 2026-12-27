@@ -93,13 +93,20 @@ export class Voice {
     if (event && COUNTING.has(event.type)) this.hush();
     if (event) this.hands.before(event);
     const isHerTurn = this.planned?.at === index;
-    if (isHerTurn) this.speak(this.planned!.bark);
+    // First she takes her lamp. Then she is asked to speak (moments/sober.ts).
+    if (isHerTurn && event?.type !== 'still sober') this.speak(this.planned!.bark);
     if (event?.type === 'she flops') {
       // Famous last words. She does not get any further.
       if (isHerTurn) await this.bubble.untilSaid();
       this.hush();
     }
     if (!event && !this.table.isPlaying) await this.saysGoodNight();
+  }
+
+  /** The show of a step has come to the place where she has something to say, and waits for her. */
+  async sayIt(): Promise<void> {
+    if (this.planned) this.speak(this.planned.bark);
+    await this.bubble.untilRead();
   }
 
   /** Nobody is playing any more, so for once there is time. After the last night the result page lets her talk. */

@@ -54,10 +54,14 @@ export class Hud {
     this.pockets.show(run);
   }
 
-  /** The line on the edge of the table: what is going on, or what to do. `low` leaves room for a card in the middle. */
-  say(text: string | null, place: 'edge' | 'low' = 'edge'): void {
+  /**
+   * The line on the edge of the table: what is going on, or what to do.
+   * `low` leaves room for a card in the middle, and `bottom` for her arms when no cards lie on the table.
+   */
+  say(text: string | null, place: 'edge' | 'low' | 'bottom' = 'edge'): void {
     this.sign.classList.toggle('off', !text);
     this.sign.classList.toggle('low', place === 'low');
+    this.sign.classList.toggle('bottom', place === 'bottom');
     this.sign.textContent = text ?? '';
   }
 }

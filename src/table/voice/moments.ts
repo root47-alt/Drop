@@ -84,7 +84,11 @@ function endOfTheNight(story: Story): Moment[] {
     const { list } = LAST_WORDS.find(({ overload }) => flop.overload >= overload)!;
     return [moment(list, 'always', story.before('she flops'))];
   }
-  if (story.has('still sober')) return [moment('stillSober', 'always', story.before('still sober'))];
+  const stays = story.event('still sober');
+  if (stays) {
+    const list = stays.takes.length ? 'stillSober' : 'nothingToTake';
+    return [moment(list, 'always', story.before('still sober'))];
+  }
   if (story.has('lights out')) return [moment('lightsOut', 'always', story.before('lights out'))];
   return [];
 }

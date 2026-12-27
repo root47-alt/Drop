@@ -88,46 +88,67 @@ export const lastWordsOfTheSun: Barks = {
   ],
 };
 
-/** She is still sober after the last round, and takes a lamp home. */
+/** She is still awake after the last round. She holds up the lamp that she takes home, whatever she says. */
 export const stillSober: Barks = {
   cool: [
     {
       say: t("It's a loan, sweetie. With INTEREST!~", 'Es un préstamo, mi cielo. ¡Con INTERESES!~'),
-      pose: { ...SMUG, hands: 'point' },
+      pose: { ...SMUG, hands: 'hold' },
     },
     {
       say: t("Mommy's wide awake.~ What's for BREAKFAST?", 'Mami no tiene sueño.~ ¿Qué hay de DESAYUNAR?'),
-      pose: { ...LAUGHING, hands: 'cheer' },
+      pose: { ...LAUGHING, hands: 'hold' },
     },
     {
       say: t(
         "This one's coming home with Mommy.~ It ASKED.",
         'Esta se viene a casa con Mami.~ Ella lo PIDIÓ.',
       ),
-      pose: { ...BEAMING, hands: 'heart' },
+      pose: { ...BEAMING, hands: 'hold' },
     },
     {
       say: t(
         "You tried, sweetie.~ Mommy's putting it on the FRIDGE.",
         'Lo intentaste, mi cielo.~ Mami lo pega en el REFRIGERADOR.',
       ),
-      pose: { ...SMUG, hands: 'chin' },
+      pose: { ...SMUG, hands: 'hold' },
     },
   ],
   giggly: [
     {
       say: t('HA! Still up! ...Which way is UP?', '¡JA! ¡Sigo arriba! ...¿Dónde es ARRIBA?'),
-      pose: { ...AMAZED, hands: 'cheer' },
+      pose: { ...AMAZED, hands: 'hold' },
     },
   ],
   dizzy: [
     {
       say: t('Mommy wins. Somebody tell her KNEES.', 'Ganó Mami. Que alguien les avise a sus RODILLAS.'),
-      pose: { ...CONTENT, hands: 'cheek' },
+      pose: { ...CONTENT, hands: 'hold' },
     },
     {
       write: t('you almost had me. the rest was stubbornness.', 'casi me duermes. lo demás fue terquedad.'),
-      pose: SOFT,
+      pose: { ...SOFT, hands: 'hold' },
+    },
+  ],
+};
+
+/** Still awake, and not one lamp burns that she could take. */
+export const nothingToTake: Barks = {
+  always: [
+    {
+      say: t(
+        'Not a single lamp? Sweetie, we need to TALK.',
+        '¿Ni una lámpara? Mi cielo, tenemos que HABLAR.',
+      ),
+      pose: { ...STRICT, hands: 'chin' },
+    },
+    {
+      say: t('Not even Mommy can steal THIS.', 'Esto no lo puede robar ni MAMI.'),
+      pose: { ...BLANK, hands: 'cheek' },
+    },
+    {
+      say: t("You live like this? Mommy's bringing a CANDLE.", '¿Así vives? Mami te trae una VELA.'),
+      pose: { ...STARTLED, hands: 'point' },
     },
   ],
 };
