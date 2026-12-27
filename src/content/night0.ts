@@ -94,10 +94,10 @@ export const night0: NightScript = {
   won: [[
     { say: t("That one didn't COUNT. You could see my FACE.", 'Esa no CUENTA. Se me veía la CARA.'), pose: { eyes: 'cross', mouth: 'pout', wings: 'fold' } },
     { say: t('Wait. Let me fix it.', 'Espérame. Me arreglo la cara.'), pose: { eyes: 'sly', mouth: 'flat' } },
-    { pose: { body: 'turn' }, ms: 700 },
-    { fx: 'click' },
-    { tell: t('She turns to the dark window and uses it as a mirror. Something clicks. A lipstick.', 'Se voltea hacia la ventana oscura y la usa de espejo. Algo hace clic. Un labial.') },
-    { pose: { body: 'sit', eyes: 'sly', mouth: 'grin', ant: 'up', wings: 'open' }, ms: 500 },
+    { pose: { body: 'turn', eyes: 'calm', look: 'table', ant: 'calm' }, ms: 300 }, { fx: 'to-mirror' }, { fx: 'see-window' },
+    { tell: t('She turns to the dark window and uses it as a mirror. Something clicks. A lipstick.', 'Se voltea hacia la ventana oscura y la usa de espejo. Algo hace clic. Un labial.'),
+      meanwhile: [{ at: 0.6 }, { fx: 'click' }, { pose: { item: 'lipstick' } }, { at: 0.86 }, { pose: { eyes: 'sly', mouth: 'grin', hands: 'hold' } }] }, // in the glass she looks at you with the new one
+    { fx: 'to-table' }, { fx: 'far' }, { pose: { body: 'sit', eyes: 'sly', mouth: 'grin', ant: 'up', wings: 'open' }, ms: 500 },
     { say: t("There.~ Now Mommy's UNREADABLE.", 'Listo.~ Ahora Mami es INDESCIFRABLE.'), near: 'smile' },
   ]],
   leave: [],

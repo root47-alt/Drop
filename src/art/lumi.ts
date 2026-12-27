@@ -190,6 +190,8 @@ export class Lumi {
   }
   /** Only what is too wide for a curtain. */
   behind(cam: Mat, alpha: number): void { const m = this.matrix(cam); if (this.costume !== 'blanket') this.pair(m, false, alpha); if (this.costume !== 'hat') this.feelers(m, alpha); }
+  /** Her front while she turns her back to you: what a mirror shows. */
+  image(cam: Mat): void { const was = this.body; if (was === 'turn') this.body = 'sit'; this.draw(cam); this.body = was; }
   /** Wings, antennae, body and face. Cards are drawn by the scene after this, then `front`. */
   draw(cam: Mat): void {
     if (this.showNow < 0.01) return; const g = this.g, m = this.matrix(cam), R = this.rig, T = this.tex; this.face();

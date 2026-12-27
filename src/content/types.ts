@@ -35,8 +35,8 @@ export type Spot = 'table' | 'book' | 'square' | 'bill' | 'roll' | 'note' | 'gla
 export type Prop = 'leaf' | 'leaf2' | 'tin' | 'stolen-spoon' | 'stolen-bill' | 'plate' | 'crumbs' | 'toaster' | 'bike' | 'wheel' | 'candle' | 'stub' | 'curtain' | 'tube' | 'book' | 'square' | 'bill' | 'roll' | 'note' | 'fog' | 'moon';
 /** What the camera can go and look at. `far` brings it back. */
 export type Sight = 'table' | 'window' | 'bulbs' | 'lamp' | 'candle' | 'leaf' | 'plate' | 'bike' | 'hand' | 'stub' | 'curtain';
-/** Where she is in your room. `table` = her chair, and wherever cards are dealt or she leaves she is back there by herself. `lamp` = the chair pulled up to your lamp. `window` = she stands at the window, small, and with { body: 'turn' } she looks out of it. `drapes` = behind your curtain, badly (first { body: 'gone' }; any other body brings her back). */
-export type Place = 'table' | 'lamp' | 'window' | 'drapes';
+/** Where she is in your room. `table` = her chair, and wherever cards are dealt or she leaves she is back there by herself. `lamp` = the chair pulled up to your lamp. `window` = she stands at the window, small, and with { body: 'turn' } she looks out of it. `mirror` = there too, with { body: 'turn' } and a shut window: the dark glass shows her face, with the eyes, the mouth and the hands of her pose, and she watches you in it. `drapes` = behind your curtain, badly (first { body: 'gone' }; any other body brings her back). */
+export type Place = 'table' | 'lamp' | 'window' | 'mirror' | 'drapes';
 
 export type Fx =
   /** { fx: 'leaf' } puts it there, { fx: 'no-leaf' } takes it away. Doing it twice changes nothing. It stays until then, also when the game is closed in between. */
