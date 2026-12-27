@@ -88,6 +88,12 @@ export const night1: NightScript = {
         { say: t("Fine. She's pretty. In a DAIRY way.", 'Bueno. Es linda. En un estilo muy LÁCTEO.'), pose: { body: 'sit', eyes: 'away', mouth: 'pout', ant: 'up', wings: 'fold' } },
         { tell: t('When she sits down again there is a note on the fridge door.', 'Cuando vuelve a sentarse, hay una nota en la puerta del refrigerador.') },
         { write: t("she's cold. just saying.", 'es fría. yo solo digo.') },
+        // Her body tells its first lie, badly and out loud. Hand 3 is played with ACTING antennae (WEEK in run.ts).
+        { tell: t('You look at her antennae before every card. Only now does she notice.', 'Antes de cada carta le miras las antenas. Ella apenas se da cuenta.'), pose: { eyes: 'wide', mouth: 'flat', ant: 'up', wings: 'fold' } },
+        { say: t('Excuse me, sweetie. The MOUTH is over HERE.', 'Perdón, mi cielo. La BOCA está por ACÁ.'), pose: { eyes: 'cross', look: 'you', mouth: 'smile', ant: 'flat' } },
+        { say: t('Fine! Then THEY can lie too. Antennae! ACT!', '¡Muy bien! Entonces que mientan ELLAS también. ¡Antenas! ¡ACTÚEN!'), pose: { body: 'lean', eyes: 'closed', mouth: 'open', ant: 'up', wings: 'open' } },
+        { tell: t('The antennae have never been spoken to before. One of them bows.', 'A las antenas nunca les habían dirigido la palabra. Una hace una reverencia.'), pose: { ant: 'twitch' } },
+        { say: t('Did you SEE that? Pure TALENT.~ From MOMMY.', '¿VISTE eso? Puro TALENTO.~ De MAMI lo heredaron.'), pose: { body: 'sit', eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'open' } },
       ] },
   ]],
   won: [

@@ -165,7 +165,7 @@ export function settleHand(r: Run, s: HandState, burning: number[], wool = false
   return o;
 }
 /** Prizes for a won hand. The dearest hands of a night pay one more. */
-export const prizes = (r: Run, double: boolean): number => (double ? 2 : 1) + (planOf(r).base >= 3 && !r.endless ? 1 : 0);
+export const prizes = (r: Run, double: boolean): number => (double ? 2 : 1) + (planOf(r).base >= 4 && !r.endless ? 1 : 0);
 export type RewardKind = 'truth' | 'dare' | 'dust';
 export const ALL_TRICKS: TrickId[] = ['flashlight', 'photo', 'sugar', 'takeback', 'sweater', 'letter'];
 export function giveTrick(r: Run, id: TrickId | 'any'): TrickId | null {
