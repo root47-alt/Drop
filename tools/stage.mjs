@@ -21,7 +21,7 @@ try {
     const g = window.game, { play } = await import('/src/scenes/play.ts'), { dress, options } = await import('/src/scenes/night.ts'), { usual } = await import('/src/scenes/stagehand.ts'), N = {}, hand = g.run.hand;
     for (const f of ['night0', 'night1', 'night2', 'night3', 'night4', 'night5', 'night6', 'night7', 'dares', 'relight', 'endings', 'presents']) { try { Object.assign(N, await import(`/src/content/${f}.ts`)); } catch { /* the demo has only some of them */ } }
     window.__over = false; g.flow(async () => {
-      const w = g.world, L = w.lumi; dress(g, !hand); const kept = hand > 0 ? usual(g.run, hand) : undefined; if (kept) w.restore(kept); w.outside = false; L.pose({ body: 'sit', eyes: 'calm', mouth: 'smile', ant: 'calm', wings: 'calm' }); L.snap(); w.black = false; g.gfx.post.fade = 0; w.cut(); g.ui.hush();
+      const w = g.world, L = w.lumi; dress(g, !hand); const kept = hand > 0 ? usual(g.run, hand) : undefined; if (kept) w.restore(kept); w.outside = false; L.pose({ body: 'sit', eyes: 'calm', mouth: (g.run.night === 5 && hand === 1) || (g.run.night === 6 && hand > 1) ? 'none' : 'smile', ant: 'calm', wings: 'calm' }); L.snap(); w.black = false; g.gfx.post.fade = 0; w.cut(); g.ui.hush();
       const js = (code, ...names) => new Function(...names, code); if (pre) await js(`return (async () => { ${pre} })()`, 'g', 'w', 'L', 'N')(g, w, L, N);
       await play(g, js(`return ${beats}`, 'N', 'g')(N, g), options(g)); window.__over = true; await new Promise(() => {});
     });
