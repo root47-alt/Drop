@@ -116,7 +116,7 @@ export const deal: Barks = {
     {
       say: t(
         'Mommy had seven cards. Now she has a FEELING.',
-        'Mami tenía siete cartas. Ahora tiene un PRESENTIMIENTO.',
+        'Mami tenía siete cartas. Ahora tiene una CORAZONADA.',
       ),
       pose: BLANK,
     },

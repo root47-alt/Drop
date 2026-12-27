@@ -25,7 +25,7 @@ const PLACE: Record<Tongue, { out: number; bottom: number; tight: number }> = {
 };
 /** The night note on the left and the pockets on the right: her brush runs dry before them. */
 const EDGES = { left: 404, right: 1560 };
-/** A line with more rows than this gets smaller letters, or it would grow up into the lamps. */
+/** A line with more rows than this would grow up into the lamps. */
 const MOST_ROWS = 4;
 /** The tail ends at the corner of her lips: so far from the place where the dotted lines of her mouth begin. */
 const LIPS = { beside: 74, above: 24 };
@@ -78,9 +78,11 @@ export class Bubble {
 
   /** Puts the text beside her head and paints what is behind it. All sizes are known only now. */
   private place(el: HTMLElement, text: HTMLElement, { tongue, room: { side, isTight } }: Line): void {
-    el.classList.toggle('long', isTight || rowsOf(text).length > MOST_ROWS);
-    // As wide as its longest row, and a little more, because these sizes are rounded.
-    text.style.width = `${Math.max(...rowsOf(text).map((row) => row.w)) + 3}px`;
+    // Where there is no room for it, her letters are smaller.
+    el.classList.toggle('long', isTight || !hasRoom(rowsOf(text), side));
+    // As wide as its longest row, or a very long word would run over her face. The sizes are rounded, so a little more.
+    const width = `${widest(rowsOf(text)) + 3}px`;
+    Object.assign(text.style, { width, maxWidth: width });
     const rows = rowsOf(text);
     const { out, bottom, tight } = PLACE[tongue];
     const left = side === 'right' ? MIDDLE + out : MIDDLE - out - el.offsetWidth;
@@ -161,6 +163,14 @@ export class Bubble {
       })
       .then(() => el.remove());
   }
+}
+
+const widest = (rows: readonly Row[]): number => Math.max(...rows.map((row) => row.w));
+
+/** It stays below the lamps, and no word is so long that it reaches the papers at the edge. */
+function hasRoom(rows: readonly Row[], side: Side): boolean {
+  const room = Math.abs(EDGES[side] - MIDDLE) - PLACE.say.out;
+  return rows.length <= MOST_ROWS && widest(rows) <= room;
 }
 
 /** Where the browser has broken the lines. */

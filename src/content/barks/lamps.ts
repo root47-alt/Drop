@@ -224,7 +224,10 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     say: t("There's a rabbit in there. Has it EATEN?", 'Ahí adentro hay un conejo. ¿Ya COMIÓ?'),
     pose: STARTLED,
   },
-  cone: { say: t('Is your ceiling under CONSTRUCTION?', '¿Tu techo está en CONSTRUCCIÓN?'), pose: BLANK },
+  cone: {
+    say: t('A cone? Are they repairing your CEILING?', '¿Un cono? ¿Te están arreglando el TECHO?'),
+    pose: BLANK,
+  },
   genie: { say: t('You made a wish? Was it MOMMY?~', '¿Pediste un deseo? ¿Era MAMI?~'), pose: SMUG },
   chandelier: {
     say: t('A chandelier? On the SIXTH floor?', '¿Un candelabro? ¿En un SEXTO piso?'),
