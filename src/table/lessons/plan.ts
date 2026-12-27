@@ -2,13 +2,18 @@
 import type { LessonId } from '../../content/lessons.ts';
 import { lampKind } from '../../rules/lamps.ts';
 import { PARTS_OF_COLOUR, type Run } from '../../rules/model.ts';
+import { afterSwitch } from '../../rules/odds.ts';
 import { canFlipSwitch } from '../../rules/round.ts';
+import { choices } from '../../rules/run.ts';
 
 export interface Moment {
   run: Run;
   /** She has stayed sober, and your spare fuse has paid for it. */
   fuseIsGone: boolean;
 }
+
+/** The sockets on the left side of her head, the nearest one first, and then those on the right side. */
+const FROM_HER_HEAD = [3, 2, 1, 0, 4, 5, 6, 7];
 
 interface Lesson {
   id: LessonId;
@@ -20,18 +25,20 @@ const BASICS: readonly Lesson[] = [
   { id: 'take', isDue: ({ run }) => run.table.free },
   { id: 'truth', isDue: ({ run }) => run.table.claims.length > 0 },
   { id: 'switch', isDue: ({ run }) => canFlipSwitch(run) },
+  { id: 'enough', isDue: ({ run }) => afterSwitch(run).next !== null },
   { id: 'light', isDue: ({ run }) => run.table.pairs > 0 },
 ];
 
 /** The rest can wait for its turn: one in every round, and none in the very first one. */
 const LATER: readonly Lesson[] = [
   { id: 'fuse', isDue: ({ fuseIsGone }) => fuseIsGone },
+  { id: 'row', isDue: ({ run }) => run.inARow > 0 },
   { id: 'notebook', isDue: () => true },
   { id: 'rule', isDue: ({ run }) => run.tonight.length > 0 },
   { id: 'trick', isDue: ({ run }) => run.tricks.length > 0 },
   { id: 'kiss', isDue: ({ run }) => run.table.kissed.length > 0 },
   { id: 'tempt', isDue: ({ run }) => run.night > 0 && temptingSocket(run) !== null },
-  { id: 'give', isDue: ({ run }) => run.night > 0 && helpsToGive(run) },
+  { id: 'give', isDue: ({ run }) => helpsToGive(run) },
 ];
 
 /** You hold the Blackout, and there is one word that you can say. */
@@ -53,14 +60,15 @@ export function nextLesson(
 /** Can this lesson wait, so that one of them in a round is enough? */
 export const canWait = (id: LessonId): boolean => LATER.some((lesson) => lesson.id === id);
 
-/** The first lamp on the string that gives a part of her one more lie. */
+/** A lamp that gives one part of her one more lie. The nearest one to the left of her head is the best one to show. */
 export function temptingSocket({ sockets }: Run): number | null {
-  const socket = sockets.findIndex(
-    (lamp) => lamp && !lamp.dark && PARTS_OF_COLOUR[lampKind(lamp.id).colour].length > 0,
-  );
-  return socket < 0 ? null : socket;
+  const tempts = (socket: number): boolean => {
+    const lamp = sockets[socket];
+    return !!lamp && !lamp.dark && PARTS_OF_COLOUR[lampKind(lamp.id).colour].length === 1;
+  };
+  return FROM_HER_HEAD.find(tempts) ?? null;
 }
 
-/** Giving a light helps only as long as one of her parts may be lying. */
-const helpsToGive = ({ table, sockets }: Run): boolean =>
-  !table.free && !table.magic.honest && table.claims.length > 0 && sockets.some((lamp) => lamp && !lamp.dark);
+/** A gift helps as soon as she is pointing at something. */
+const helpsToGive = (run: Run): boolean =>
+  run.table.claims.length > 0 && choices(run).some((choice) => choice.do === 'give');

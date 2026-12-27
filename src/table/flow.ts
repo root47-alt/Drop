@@ -1,6 +1,7 @@
 /** A run from the first night to the last: the table, Watt's counter, the next night, the result, and the next run. */
 import type { Game } from '../game.ts';
 import { RESULT, TITLE } from '../content/frame.ts';
+import { FIRST_RUN_SEED } from '../content/lessons.ts';
 import { afterRun, beginRun, keepBooks, newRunning } from '../rules/books.ts';
 import { dailyOf } from '../rules/daily.ts';
 import type { Run } from '../rules/model.ts';
@@ -20,21 +21,24 @@ import './table.css';
 
 type Scene = (g: Game) => Promise<void>;
 
-/** Starts a run. The cards of a day are the same for everybody, all others are dealt anew. */
-export function startPlan(
-  plan: Plan,
-  seed = plan.day ? dailyOf(plan.day).seed : Date.now() % 2 ** 31,
-): Scene {
+/** Starts a run. */
+export function startPlan(plan: Plan, seed?: number): Scene {
   return async (g) => {
     throwAwayRun(g);
     g.data.profile = beginRun(g.data.profile, plan);
-    const { run, steps } = startInSteps(seed, { ...plan, ...rangeFor(g, plan) });
+    const { run, steps } = startInSteps(seed ?? seedFor(g, plan), { ...plan, ...rangeFor(g, plan) });
     const isPrepared = !!(await testbench())?.prepare(run, g.q);
     const table = await openTable(g, run);
     if (isPrepared) table.restore();
     else await table.showSteps(steps);
     await playUntilTheEnd(table);
   };
+}
+
+/** The cards of a day are the same for everybody, and those of your very first run teach the game. */
+function seedFor({ data }: Game, plan: Plan): number {
+  if (plan.day) return dailyOf(plan.day).seed;
+  return data.profile.runs === 0 ? FIRST_RUN_SEED : Date.now() % 2 ** 31;
 }
 
 /** Goes on with the run that was saved. */

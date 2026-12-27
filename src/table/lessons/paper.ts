@@ -41,7 +41,8 @@ export class LessonPaper {
     const paper = h(`div.paper.${side}`, null, text, id === 'truth' && tagLegend(g));
     this.el.append(paper);
     host.append(this.el);
-    const left = side === 'left' ? STAGE.w / 2 - FROM_HER - paper.offsetWidth : STAGE.w / 2 + FROM_HER;
+    const beside = side === 'left' ? STAGE.w / 2 - FROM_HER - paper.offsetWidth : STAGE.w / 2 + FROM_HER;
+    const left = place.left ?? beside;
     Object.assign(paper.style, { left: `${left}px`, top: `${top}px` });
     note(paper, { seed: id.length + 5, drop: 10, line: 5.5 });
     paper.append(pic(tape(120, 44, id.length), 120, 44, 'strip'));

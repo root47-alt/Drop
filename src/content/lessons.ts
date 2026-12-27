@@ -13,7 +13,7 @@ export const LESSONS = {
     'Take one of her cards, but not the Blackout! The first try is free.',
     'Toma una de sus cartas, ¡pero no el Apagón! El primer intento es gratis.',
   ),
-  /** The one that everything hangs on. Three tiny pictures stand below it (TAGS). */
+  /** The one that everything hangs on. Three tiny cards stand below it (TAGS). */
   truth: t(
     'Every tag says: this card is the Blackout!\n✗ is a lie,\n✓ is the truth.',
     'Cada etiqueta dice: ¡esta carta es el Apagón!\n✗ es mentira,\n✓ es verdad.',
@@ -22,39 +22,47 @@ export const LESSONS = {
     'Send your light to her head before the Blackout takes it. With {n} W in {rounds} rounds, she falls asleep.',
     'Manda tu luz a su cabeza antes de que se la lleve el Apagón. Con {n} W en {rounds} rondas se queda dormida.',
   ),
+  /** `times` is the next goal, as it stands on the paper at the switch. */
+  enough: t(
+    'That is enough light: she would fall asleep now! With x{times}, more dust falls off her wings.',
+    'Esa luz ya alcanza: ¡se quedaría dormida! Con x{times}, cae más polvo de sus alas.',
+  ),
   light: t(
-    'Your light is volts times amps. Pairs bring volts, and every lie that you catch brings an amp.',
-    'Tu luz son voltios por amperios. Los pares traen voltios, y cada mentira que pescas trae un amperio.',
+    'Your light is volts times amps. Pairs bring volts, and the lies that you catch bring amps.',
+    'Tu luz son voltios por amperios. Los pares traen voltios, y las mentiras que pescas traen amperios.',
   ),
-  word: t(
-    'With the right word, she takes the Blackout back. Every tag says: this word is the wrong one!',
-    'Con la palabra correcta, acepta el Apagón de vuelta. Cada etiqueta dice: ¡esta palabra es la equivocada!',
-  ),
+  /** The sign on the table says already what the right word does. */
+  word: t('Here, every tag says: this is the wrong word!', 'Aquí cada etiqueta dice: ¡esta palabra no es!'),
 
   // ---------------------------------------------------------------- one in every round, from the second on
+  row: t(
+    'Catch lie after lie, and each one brings one amp more. If one gets away, you start at 1 again.',
+    'Pesca mentira tras mentira, y cada una trae un amperio más. Si una se te escapa, empiezas otra vez en 1.',
+  ),
   notebook: t(
-    'Here you can see the lies ✗ and truths ✓ she has left. The more ✗, the safer her card.',
-    'Aquí ves las mentiras ✗ y verdades ✓ que le quedan. Mientras más ✗, más segura su carta.',
+    'Here is what she has left: lies ✗ and truths ✓. A pink row can only lie!',
+    'Aquí ves lo que le queda: mentiras ✗ y verdades ✓. ¡Una fila rosa solo puede mentir!',
   ),
   kiss: t(
     'She has kissed this lamp. It works twice, but if you lose the round, it goes out for tonight.',
     'Besó esta lámpara. Funciona dos veces, pero si pierdes la ronda, se apaga por esta noche.',
   ),
+  /** The arrow points at the little sign beside the lamp. */
   tempt: t(
-    'This sign shows who a lamp tempts. That part of her has one more lie for you to catch.',
-    'Esta señal muestra a quién tienta la lámpara. Esa parte de ella tiene una mentira más que puedes pescar.',
+    'This lamp tempts her to lie: this part of her has one more lie for you to catch.',
+    'Esta lámpara la tienta a mentir: esta parte de ella tiene una mentira más para pescar.',
   ),
   give: t(
-    'Press a lamp, and it is hers for good. Then everything that she shows for this card is true.',
-    'Presiona una lámpara y será de ella para siempre. Entonces todo lo que muestra para esta carta es verdad.',
+    'Press the lamp she has kissed, and it is hers for good. Until your next card, she cannot lie.',
+    'Presiona la lámpara que besó y será suya para siempre. Hasta tu próxima carta, no puede mentir.',
   ),
   trick: t(
     'This trick works only once. You choose the moment.',
     'Este truco funciona una sola vez. Tú eliges el momento.',
   ),
   rule: t(
-    'From now on, every night has a rule of its own. It stands on this paper.',
-    'Desde ahora, cada noche tiene su propia regla. Está en este papel.',
+    "This is the house rule that you chose at Watt's. It counts all night.",
+    'Esta es la regla de la casa que elegiste en el mostrador de Watt. Vale toda la noche.',
   ),
   fuse: t(
     'Your spare fuse has burned out, so you play this night once more. Without one, the week would be over.',
@@ -76,7 +84,7 @@ export const TAGS = {
 
 /**
  * The cards of the very first run of a player. They have been picked by hand, so that the second lesson always fits:
- * whatever you take first, her mouth then lies about one card, and another part of her tells the truth.
- * It is a multiple of 3^7, which gives every night its first version (nights.ts).
+ * whatever you take first, her mouth then lies about one card, and another part of her tells the truth about the Blackout.
+ * A multiple of 5^7 gives every night its first version (nights.ts).
  */
-export const FIRST_RUN_SEED = 1629315;
+export const FIRST_RUN_SEED = 222 * 5 ** 7;

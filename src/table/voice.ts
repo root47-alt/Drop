@@ -6,12 +6,13 @@ import type { Bark, Pose } from '../content/types.ts';
 import { nightText } from '../content/nights.ts';
 import type { T } from '../engine/i18n.ts';
 import { TILDE } from '../engine/words.ts';
-import type { Claim, Event, Part, Run } from '../rules/model.ts';
+import type { Event, Run } from '../rules/model.ts';
 import type { CardTable } from './cardtable.ts';
 import type { Step } from './steps.ts';
-import { Bubble, type Side } from './voice/bubble.ts';
+import { Bubble } from './voice/bubble.ts';
 import { Choosing, type Planned } from './voice/choosing.ts';
 import { Hands } from './voice/hands.ts';
+import { roomFor, type Pointing } from './voice/room.ts';
 import { talkInHerSleep } from './voice/sleeptalk.ts';
 import './voice.css';
 
@@ -20,6 +21,9 @@ const BREATH = 4;
 /** So long she can keep quiet while you think, and so often she tells you in one night. */
 const PATIENCE = 14;
 const NUDGES = 2;
+
+/** The first time she talks in her sleep, a paper explains it. That takes so many seconds more. */
+const TO_READ_THE_LESSON = 2.5;
 
 /** When these begin, numbers are going to count up, and she falls silent. */
 const COUNTING: ReadonlySet<Event['type']> = new Set(['pair', 'switch', 'jackpot', 'to her head']);
@@ -103,7 +107,10 @@ export class Voice {
     await this.bubble.untilRead();
     if (!this.isAbout('she flops') || this.isAbout('won')) return;
     this.table.g.dir.hold();
-    await talkInHerSleep(this.table);
+    const { lessons } = this.table;
+    const isNew = lessons.explain('sleep');
+    await talkInHerSleep(this.table, isNew ? TO_READ_THE_LESSON : 0);
+    lessons.close();
   }
 
   private speak({ say, write, pose }: Bark): void {
@@ -111,9 +118,9 @@ export class Voice {
     const text = say ?? write;
     if (!text) return;
     const line = g.tr(text);
-    this.bubble.show(
-      { text: line, tongue: say ? 'say' : 'write', side: this.freeSide(!!say), dizzy: mood.level },
-      () => mood.relax(this.pointing()),
+    const tongue = say ? 'say' : 'write';
+    this.bubble.show({ text: line, tongue, room: roomFor(tongue, this.pointing()), dizzy: mood.level }, () =>
+      mood.relax(g.spot === 'table' ? this.pointing().cards.map(({ part }) => part) : []),
     );
     this.lastSpoke = g.dir.now;
     mood.wear(pose ?? {});
@@ -121,26 +128,20 @@ export class Voice {
     else g.snd.sfx('page', { vol: 0.35, rate: 1.2 });
   }
 
-  /** She speaks on the right and writes on the left, unless her wing or an antenna is pointing there. */
-  private freeSide(isSpoken: boolean): Side {
-    const middle = (this.table.fan.size - 1) / 2;
-    const beside = this.claims().filter(({ part }) => part === 'wings' || part === 'antennae');
-    const right = beside.filter(({ card }) => card > middle).length;
-    const left = beside.length - right;
-    if (right !== left) return right > left ? 'left' : 'right';
-    return isSpoken ? 'right' : 'left';
-  }
-
   /** What her parts are pointing at, or will point at in a moment. */
-  private claims(): readonly Omit<Claim, 'lie'>[] {
-    const { g, run } = this.table;
-    if (g.spot === 'table') return run.table.claims;
-    const next = this.steps.slice(this.index).find(({ event }) => event.type === 'points')?.event;
-    return next?.type === 'points' ? next.claims : [];
-  }
-
-  private pointing(): Part[] {
-    return this.table.g.spot === 'table' ? this.claims().map(({ part }) => part) : [];
+  private pointing(): Pointing {
+    const { g, fan, run } = this.table;
+    if (g.spot === 'table') {
+      const { claims, wordClaims } = run.table;
+      const words = run.phase === 'word' ? wordClaims.map(({ word }) => word) : [];
+      return { cards: claims, fan: fan.size, words };
+    }
+    const pointing: Pointing = { cards: [], fan: fan.size, words: [] };
+    for (const { event } of this.steps.slice(this.index)) {
+      if (event.type === 'points') return { ...pointing, cards: event.claims };
+      if (event.type === 'words') return { ...pointing, words: event.claims.map(({ word }) => word) };
+    }
+    return pointing;
   }
 
   private watchYouThink(dt: number): void {

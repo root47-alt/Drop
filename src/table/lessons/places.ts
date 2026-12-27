@@ -1,12 +1,14 @@
 /** Where a lesson lies, and what its arrow points at. The free space is over her wings, to the left and right of her head. */
 import type { LessonId } from '../../content/lessons.ts';
 import type { CardTable } from '../cardtable.ts';
-import type { Side } from '../voice/bubble.ts';
+import type { Side } from '../voice/bubbleart.ts';
 import type { Spot } from './arrow.ts';
 import { temptingSocket } from './plan.ts';
 
 export interface Place {
   side: Side;
+  /** The left edge of the paper. Without it, the paper lies beside her head. */
+  left?: number;
   /** The upper edge of the paper. */
   top: number;
   /** Where the arrow leaves the paper, from left to right. Without it, that is where the target is nearest. */
@@ -23,8 +25,13 @@ const HIGHER = 190;
 /** Things that never move (table.css). */
 const NOTEBOOK: Spot = [336, 710];
 const SWITCH: Spot = [1534, 890];
-const POCKET: Spot = [1614, 394];
-const FUSE: Spot = [1874, 318];
+const POCKET: Spot = [1616, 548];
+const FUSE: Spot = [1876, 322];
+/** The slip over the amps, and the place on the table where she talks in her sleep. */
+const NEXT_LIE: Spot = [1786, 586];
+const SLEEP_TALK: Spot = [566, 936];
+/** The room between the night note and the notebook. */
+const BELOW_THE_NOTE = { left: 20, top: 458 };
 
 export function placeOf(id: LessonId, table: CardTable): Place {
   const { fan, run, hud } = table;
@@ -34,34 +41,33 @@ export function placeOf(id: LessonId, table: CardTable): Place {
     case 'truth':
       return { side: 'right', top: 96, to: tagOf(table), bend: -0.12 };
     case 'switch':
+    case 'enough':
       return { side: 'right', top: HIGHER, to: SWITCH, bend: -0.2 };
+    case 'row':
+      return { side: 'right', top: HIGHER, to: NEXT_LIE, bend: -0.2 };
     case 'notebook':
       return { side: 'left', top: FREE, to: NOTEBOOK, bend: 0.2 };
     case 'word':
-      return { side: 'left', top: FREE, to: [590, 640], bend: 0.1 };
-    case 'kiss':
-      return besideLamp(table, run.table.kissed[0]);
+      return besideWord(table);
     case 'tempt':
       return signOfLamp(table, temptingSocket(run) ?? 0);
+    case 'kiss':
     case 'give':
-      return besideLamp(
-        table,
-        run.sockets.findIndex((lamp) => lamp && !lamp.dark),
-      );
+      return besideLamp(table, run.table.kissed[0]);
     case 'light': {
       const [x, y] = hud.meter.voltsAt;
       return { side: 'right', top: HIGHER, to: [x - 74, y - 20], bend: -0.2 };
     }
     case 'trick':
-      return { side: 'right', top: 330, from: 1460, to: POCKET, bend: 0.35 };
+      return { side: 'right', top: 330, from: 1460, to: POCKET, bend: -0.6 };
     case 'fuse':
       return { side: 'right', top: FREE, to: FUSE, bend: 0.24 };
     case 'rule': {
       const { offsetTop, offsetHeight } = hud.night.el;
-      return { side: 'left', top: FREE, to: [250, offsetTop + offsetHeight + 22], bend: 0.3 };
+      return { side: 'left', top: FREE, to: [290, offsetTop + offsetHeight + 16], bend: 0.7 };
     }
     case 'sleep':
-      return { side: 'right', top: FREE, to: [1130, 470], bend: 0.2 };
+      return { side: 'left', ...BELOW_THE_NOTE, to: SLEEP_TALK, bend: 0.2 };
   }
 }
 
@@ -74,6 +80,16 @@ function tagOf({ fan, run }: CardTable): Spot {
   const { card } = claims.find(({ part }) => part === 'mouth') ?? claims[0];
   const [x, y] = fan.spot(card);
   return [x + 40, y - 40];
+}
+
+/** The tags hang on top of the two words. A lamp hangs over the left one, so the paper lies beside it. */
+function besideWord({ run, words }: CardTable): Place {
+  const { wordClaims } = run.table;
+  const onRight = wordClaims.some(({ word }) => word === 'yours');
+  const [x, y] = words.tagPlace(onRight ? 'yours' : 'mine');
+  if (onRight) return { side: 'right', top: 150, to: [x + 4, y - 74], bend: 0.1 };
+  const reach = 62 * wordClaims.length;
+  return { side: 'left', ...BELOW_THE_NOTE, to: [x - reach, y], bend: -0.12 };
 }
 
 /** Lamps hang right above the papers, so the arrow climbs up beside its lamp, on the side that is nearer to her. */
@@ -89,8 +105,8 @@ function besideLamp({ strand }: CardTable, socket: number): Place {
   };
 }
 
-/** The little sign with a part of her hangs to the left of its lamp. */
+/** The little sign with a part of her hangs to the left of its lamp. The arrow finds its way between two lamps. */
 function signOfLamp(table: CardTable, socket: number): Place {
   const [x, y] = table.strand.at(socket);
-  return { ...besideLamp(table, socket), to: [x - 44, y - 60] };
+  return { ...besideLamp(table, socket), from: x - 66, to: [x - 56, y - 36], bend: 0.08 };
 }

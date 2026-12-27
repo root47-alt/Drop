@@ -4,6 +4,7 @@
  * The sentences: src/content/lessons.ts. Which one comes when: src/table/lessons/plan.ts.
  */
 import type { LessonId } from '../content/lessons.ts';
+import { afterSwitch } from '../rules/odds.ts';
 import { askForChoice } from './asking.ts';
 import type { CardTable } from './cardtable.ts';
 import { LessonPaper } from './lessons/paper.ts';
@@ -38,11 +39,15 @@ export class Lessons {
     if (steps.some(({ event }) => event.type === 'still sober')) this.fuseIsGone = true;
   }
 
+  /** Robots do not read. */
+  private get isRobot(): boolean {
+    return this.table.choose !== askForChoice;
+  }
+
   /** What there is to learn before the next choice. */
   get next(): LessonId | null {
-    const { run, choose } = this.table;
-    const isRobot = choose !== askForChoice;
-    if (isRobot) return null;
+    if (this.isRobot) return null;
+    const { run } = this.table;
     const { rounds } = run.stats;
     const isEnough = rounds === 1 || rounds === this.taughtInRound;
     return nextLesson({ run, fuseIsGone: this.fuseIsGone }, (id) => this.isKnown(id), isEnough);
@@ -62,10 +67,17 @@ export class Lessons {
     if (turn === this.turn) this.lay(id);
   }
 
+  /** A lesson outside of your turn. Tells whether there is something new to read. */
+  explain(id: LessonId): boolean {
+    if (this.isRobot || this.isKnown(id)) return false;
+    this.lay(id);
+    return true;
+  }
+
   private lay(id: LessonId): void {
     const { table } = this;
     const { g, hud, run } = table;
-    const values = { n: amount(run.limit), rounds: run.rounds };
+    const values = { n: amount(run.limit), rounds: run.rounds, times: afterSwitch(run).next?.times ?? 2 };
     this.now = {
       id,
       paper: new LessonPaper(g, hud.el, id, values, placeOf(id, table)),
