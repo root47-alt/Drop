@@ -1,6 +1,6 @@
-# MOTH GIRL BLACKOUT: design, version 2 (locked)
+# MOTH GIRL BLACKOUT: design, version 3
 
-*A clingy moth lady climbs in your window at 3 AM to play cards. Her poker face is terrible, so she is learning to lie. Reach for a card, watch her body argue with itself, choose which part of her to believe. Lose, and she puts out your light bulbs. Cute with the lights on. Honest in the dark.*
+*A moth lady in black lipstick climbs in your window at 3 AM to play cards. She calls herself Mommy and says she LOVES you!~ Her mouth is painted on, so do not believe a word of it. Her poker face is terrible, and she is learning to lie. Reach for a card, watch her body argue with itself, choose which part of her to believe. Lose, and she puts out your light bulbs. Cute with the lights on. Honest in the dark.*
 
 This page is the contract. Code, text, music and pictures follow it. Numbers come from `tools/sim_week.ts` and may be tuned; rules may not.
 
@@ -24,7 +24,8 @@ This page is the contract. Code, text, music and pictures follow it. Numbers com
 - A **REAL** part perks up at the Blackout. (She is happy because she wants you to take it.)
 - An **ACTING** part perks up at a harmless card. Each acting part picks its own.
 - The words on screen are ACTING and REAL, never "lying": acting means *ignore it*.
-- **Her mouth is always acting.** Nights 1 to 3 it always pushes a harmless card, and a clever player may use that. From night 4 on ("You only trust me when I lie. New plan.") she paints it on **before the deal**, so it knows nothing and may point anywhere.
+- **Her mouth is always acting.** Nights 1 to 3 it always pushes a harmless card, and a clever player may use that. From night 4 on, and in the whole second week ("You only trust me when I lie. New plan."), she paints it on **before the deal**, so it knows nothing and may point anywhere. Then the notebook says NO IDEA.
+- **While her mouth is on she shuffles her fan** before each of your risky draws. A card is never proven for long.
 - **The last two cards are a ritual.** She lifts both in front of her mouth, the music drops, the camera moves in. Only her body argues: eyes, antennae, wings.
 
 ### 2.2 Light makes her act
@@ -34,15 +35,15 @@ This page is the contract. Code, text, music and pictures follow it. Numbers com
 | 4 to 5 | 1 |
 | 6 to 8 | 2 |
 
-Never all three, except the first hand of night 6. One paper mask hangs on the string for each acting part, so the number is always visible. (So with 4 or 5 lights, avoid what most of her cheers for; with 6 or more, most of her is theatre.)
+Night 1 is gentler: in hands 1 and 2 only her mouth acts, in hand 3 her antennae act as well, and she announces it. The moon and a night light do not count. Never all three living parts, except in the first hand of night 6. One paper mask hangs on the string for each acting part, so the number is always visible. (So with 4 or 5 lights, avoid what most of her cheers for; with 6 or more, most of her is theatre.)
 
 ### 2.3 What stays true
 - After a hand everything turns over: which parts were acting, and on which card.
 - Then **she changes exactly one thing**. The paper says so, never what.
-- Notes: pencil = who was acting last hand. Ink = proven in this hand.
+- **The notebook** (left) shows what is proven in ink, what she did last hand in pencil, and your own guesses: click a row to mark it. It is always right.
 
 ### 2.4 Give her a light
-Hold a lit bulb for 0.6 s (the room dims while you hold; let go early to cancel). That bulb is gone for good. For this draw **everything she shows is true**: the masks fall and all living parts point at the Blackout. Learned on night 2.
+Hold a lit bulb for 0.6 s (the room dims while you hold; let go early to cancel). That bulb is gone for good. For this draw **everything she shows is true**: the masks fall and all living parts point at the Blackout. Learned on night 2, in the power cut.
 
 ### 2.5 Stake
 Losing a hand costs *base* lights plus 1 for every time the Blackout **came back** to you. Lip prints on the bulbs show the price.
@@ -51,28 +52,32 @@ Losing a hand costs *base* lights plus 1 for every time the Blackout **came back
 |---|---|---|---|
 | 0 practice | 2 | 0 | 1 |
 | 1 | 3 3 4 | 1 1 1 | 3 |
-| 2 | 3 3 4 | 1 2 2 | 4 |
-| 3 | 3 4 4 5 | 1 2 2 3 | 5 |
-| 4 | 3 4 4 5 (you start with the Blackout in hands 1 and 3) | 2 2 3 3 | 6 |
-| 5 | 3 (candle), 5 | 0, 3 | 5 |
-| 6 | 4 4 3 | 2 3 0 | 6 |
+| 2 | 3 5 5 | 1 1 2 | 4 |
+| 3 | 5 5 5 7 (hand 2 or 3: you hold the Blackout) | 1 2 2 3 | 5 |
+| 4 | 4 5 6 7 (hand 1 and one more: you hold the Blackout) | 2 2 3 4 | 6 |
+| 5 | 3 (candle), 6, 7 (one of the two: you hold the Blackout) | 0 3 4 | 5 |
+| 6 | 5 5 3 | 3 4 0 | 6 |
 | 7 | 7 | the week | 6 |
 
-- From night 3 she asks **"Two lights?"** before each hand (*Double*): +1 light at stake, two rewards if you win.
+- Who is dealt the Blackout is drawn anew every night. Nobody knows it before the bet. With the Blackout in your hand the number of pairs is even.
+- From night 3 she asks **"Two lights?"** before each hand (*Double*): +1 light at stake, two prizes if you win. A hand with 4 or more at stake pays one more prize.
 - Zero lights on nights 1 to 6 = LIGHTS OUT. The same night starts again with one extra light. Nothing else is lost.
 
 ### 2.6 "Called it!"
-Take a harmless card that an acting part pushed: 1 dust shakes loose, and she is **flustered**: on the next draw acting parts react 600 ms late and clumsily.
+Take a harmless card that acting parts pushed: 1 dust shakes loose for each lie you caught (her mouth pays only once a night, and never when it has NO IDEA), and she is **flustered**.
+- **A part that was caught stays honest for the rest of the hand.** If there is a part left that has not been caught, exactly one of those acts in its place.
+- When all are caught, her body cannot lie any more in this hand.
 
 ### 2.7 When you hold the Blackout
-- Nights 1 to 3: one verb, **lift a card** as bait. At first she loves a card that sticks out. Every time it burns her she trusts it less.
-- From night 4: she rests a finger on a card and asks. You answer **HOLD ON** or **LET GO**. Then she decides. She learns only from cards that were turned over, never from peeking, and the paper prints her true statistics about you ("left side: 4 times out of 5").
+- Nights 1 to 3: one verb, **lift a card** as bait. She always takes a lifted card.
+- From night 4 she rests a finger on a card and asks. You answer **HOLD ON** or **LET GO**. **Her page about you** (a square of toilet paper, on the right) says in three notes what she does with that: what HOLD ON means to her, what LET GO means, whether she takes a card that sticks out or leaves it, and perhaps a place she avoids. She always does exactly what her page says. Your word counts first, the lifted card second.
+- She learns only from what she saw: a card that turned over, and at the end of a hand the Blackout, wherever it was. Then she corrects her page in front of you. So lie to her the way her page expects the truth.
+- With the sleep mask on she can only guess.
 
 ### 2.8 Rewards for a won hand: pick one
 - **Truth**: choose one of two questions. She answers in writing. Trust +1.
 - **Dare**: she does something silly. You get a trick (from night 3; before that 1 dust). Attachment +1.
 - **Dust**: +3 dust. Her wings wear one stage. Her mouth says "It grows BACK!" while her antennae droop.
-- With 6 or more lights lit, any win also drops 1 extra dust.
 
 ### 2.9 Special hands
 - **Night 5, by candle.** In the dark she does not act and she does not play to win. When she holds the Blackout she tells you where it is, in writing. When **you** hold it she rests a finger on a card and asks: "is it this one?" and **believes your answer**. A lie wins the hand and costs Trust, and she quotes it later. The truth loses the hand and earns Trust. No lights at stake.
@@ -88,6 +93,7 @@ Take a harmless card that an acting part pushed: 1 dust shakes loose, and she is
 | Rose bulb | 2 | Her eyes cannot act for one hand. Then it burns out. |
 | Mint bulb | 2 | Her antennae cannot act for one hand. Then it burns out. |
 | Violet bulb | 2 | Her wings cannot act for one hand. Then it burns out. |
+| *all bulbs* | +1 | for every light you have beyond four |
 | Night light | 3 | A light that does not make her act more. |
 | Gold bulb | 3 | While it burns, every hand you win drops 1 dust. |
 | Moon lamp | 4 | She will not put it out. It saves you from LIGHTS OUT once. |
@@ -103,9 +109,9 @@ Take a harmless card that an acting part pushed: 1 dust shakes loose, and she is
 
 | House rule (nights 3 and 4, and in Insomnia; choose 1 of 2) | Rule |
 |---|---|
-| Open book | Three parts speak instead of two, and one more of them is acting. |
-| Pretty bow | On each draw one of her cards wears a bow. If it is harmless, it is worth 1 dust. She ties it without looking. |
-| Sleep mask | Her eyes are covered. They never speak, and on her turn she can only guess. |
+| Open book | Three parts speak instead of two, and one more of them is acting (never more than two living ones). |
+| Pretty bow | On each draw one of her cards wears a bow. If it is harmless, it is worth 2 dust. She ties it to a card that some part of her points at. |
+| Sleep mask | Her eyes are covered. They never speak. Your cards she can only guess: her page about you does not count. |
 | Big hat | Her antennae are hidden. They never speak. |
 | Cold night | She is wrapped in your blanket. Her wings never speak. |
 | Hot seat | Every hand costs 1 more light and pays 2 more dust. |
@@ -120,6 +126,7 @@ When a part is hidden, at least one living part you can see is always real.
 - **Chat with Lumi**: one exchange, three replies, or leave her on read. Usually something sweet, an excuse, an honest answer. An honest **no** lowers Attachment and raises Trust.
 - **Two accounts.** `@lumi.glows`: her performance, capitals and sparkle, may lie. `@nolights`: her private account, lowercase, always true, one follower. It hints at **which part she practised today**.
 - **Watt's lamp shop** (from evening 2): three or four items for dust.
+- **One present for Lumi** stands on Watt's counter from evening 3 on (a mug that says MOMMY, a scarf, a very small light), and **one question a day** about the bulb that is not for sale. Both cost dust and do nothing for your cards. She gets the present on the next nights and keeps it.
 - **One choice of three**: *stay up writing to her* (Attachment +2, she brings a trick), *go and see Noa* (Attachment -1, Trust +1, Noa sends you home with something), *fix a bulb* (+1 light).
 
 (Warm answers count 0.4 of a step, cold ones 0.7, so that a normal week stays clear of both ends.) Meters are shown in the picture, not as bars: **Attachment** (0 to 10, starts at 3) is her profile picture and how much of your room she has decorated; **Trust** (0 to 6) is the lock on `@nolights`; **Wings** (5 to 0) are on her body.
@@ -134,10 +141,10 @@ When a part is hidden, at least one living part you can see is always real.
 - So the last night asks for the opposite of the whole game: turn the lights off yourself and take the losing card on purpose.
 
 ### 5.2 People
-- **Lumi, 26.** Teasing, vain, possessive, terrible at secrets. Has opinions about landlords, buses and toast. Jealous only of **things that glow**, never of people. Never uses loneliness or dying to win an argument. Calls you "lampy" (es: "lamparita"). She never asks your name, and the game never points that out until the end.
+- **Lumi, 26.** Teasing, vain, possessive, terrible at secrets. **She calls herself Mommy**: the colour of her black lipstick is called MOMMY, and she thought it was instructions. So the mouth dotes, bosses, sings (`LOVE you!~`) and never means it, until it does. It is a role, played in a doorway, never sexual and never about the player being small. Her own handwriting never says Mommy and never says love (chapter "Mommy" in `WRITING.md`). Has opinions about landlords, buses and toast. Jealous only of **things that glow**, never of people. Never uses loneliness or dying to win an argument. Calls you "lampy" (es: "lamparita"). She never asks your name, and the game never points that out until the end.
 - **You.** No name, no gender (in Spanish write around it). You keep a light on because you do not like the dark quiet. On night 0 she asks why your light is on; your answer comes back on night 7.
 - **Noa.** Your friend. The funny one. Sure that Lumi is a scam. "is she asking for money" / "light bulbs" / "HOW MANY WATTS".
-- **Watt.** Runs the lamp shop at the corner. Buys dust, asks nothing. One dead bulb with a faded kiss stands in his window, NOT FOR SALE. He is gluing a wing back together. Fourteen years. He has nearly one.
+- **Watt.** Runs the lamp shop at the corner. Buys dust, asks nothing. One dead bulb with a faded kiss stands in his window, NOT FOR SALE; questions about it cost five dust. He is gluing a wing back together. Fourteen years. He has nearly one.
 
 ### 5.3 Two voices (the most important writing rule)
 1. **Capitals and sparkle = the painted mouth.** It may lie. Every bright line is a claim her body contradicts; write the body note with the line.
@@ -145,7 +152,7 @@ When a part is hidden, at least one living part you can see is always real.
 3. **White paper = the game.** Rules, notes, results. Always true, plain, short.
 4. "lampy" is a mouth word. In lowercase she says "you".
 5. Fifteen words at most per line, 70 characters is the target, one joke, funny word last. No baby talk, no memes, no "uwu".
-6. She never says *lonely*, *dying* or *love*. She says *toast*, *moon*, *bus*.
+6. In her own writing she never says *lonely*, *dying* or *love*. She says *toast*, *moon*, *bus*. The mouth says LOVE all week long; she comes back to it at the very end ("i said love you thirty-one times").
 7. Toast: she cannot eat and never says so. She asks you to describe your food.
 8. No "luna moth" and no "lives about a week" before night 6, store page included.
 
@@ -197,7 +204,7 @@ Last draw, two cards. The mouth you drew: "ONE MORE AFTER THIS, LAMPY!" Eyes agr
 
 ## 7. Look
 - Nearly flat colour, loose uneven brush-ink lines, flame-shaped hair with light tips, solid blacks, ringed eyes, hot pink edge light from behind, paper grain. Master drawing: `art-src/lumi_master.png`.
-- A small messy bedroom, a low table, laundry, a fridge that hums. **Round window with the full moon behind her.** The bulbs hang in an arch around her. Corners stay empty for webcams.
+- A small messy bedroom, a low table, laundry, a fridge that hums. **A tall window with the full moon behind her.** It really opens. The bulbs hang in an arch around her. Corners stay empty for webcams.
 - Not to be used: anything from other games as image input, artist names, shelves of bottles, felt mats, cathedral windows, crosses and stitches on her dress.
 - Palette: ink `#0b0712`, night `#1a1033`, violet `#4b2a86`, hot pink `#ff3d8b`, mint `#dfe5c8`, cream `#fff3dc`, warm bulb `#ffc861`, lipstick `#ff2f6e`.
 
@@ -207,20 +214,21 @@ She cannot speak, so she **hums**. One eight-note hummed hook is the theme of ev
 ## 9. Interface
 - Fixed 1920 x 1080 stage. Important text 40 px, no text under 28 px. Nothing you tap is smaller than 120 px.
 - Select, then confirm. Mouse: point, click. Touch: slide on the lower third, pull down or press TAKE. Pad: left/right, A. She holds her pose until another card is selected.
-- Words appear at four moments per hand: deal, last draw, result, reward. Pointing at cards only moves her body and her hum.
+- Words appear at four moments per hand: deal, last draw, result, reward. Rules are taught once, one at a time, when they matter for the first time; the pages RULES in the pause menu say everything again. Pointing at cards only moves her body and her hum.
 - Everything can be skipped from the first viewing. Losing never costs more than the current night.
-- English and Spanish. No typing with a keyboard anywhere.
+- English and Spanish are written side by side; Simplified Chinese, Japanese and Brazilian Portuguese are translated from both. No typing with a keyboard anywhere.
 
 ## 10. Balance targets
-| Player | Hands won at 4 to 5 lights | at 6 or more |
-|---|---|---|
-| picks blind | 58% | 58% |
-| avoids what her body cheers for | 78% | 46% |
-| takes what most of her cheers for | 38% | 70% |
-| reasons about one draw, remembers nothing | 80% | 78% |
-| remembers what was proven | 93% | 92% |
+Measured with `tools/sim_week.ts` (400 weeks each, all nights played to the end):
 
-LIGHTS OUT per week: blind about 1.5, casual 0.1 to 0.5, second week about 1. **Any new item that sends a scripted player to 100% does not ship.**
+| Player | Weeks without LIGHTS OUT | |
+|---|---|---|
+| picks blind | 18% | about 2.4 times LIGHTS OUT a week |
+| casual (believes what most of her says) | 90% | wins 98 95 94 87 95 99 % of the hands of nights 1 to 6 |
+| reasons about one draw, remembers nothing | 99% | |
+| remembers what was proven | 99% | |
+
+A clever player can win nearly every hand, on purpose: the danger is in Double, in high stakes and in dust that is better spent on her than on bulbs. Insomnia is where it gets hard: the reasoning player goes dark around night 7 to 41. **Any new item that sends a blind player to 100% does not ship.**
 
 ## 11. "Done" means
 Nights 0 to 7, the evening phone, all 14 endings, Insomnia, English and Spanish, a robot that plays whole weeks and reports dead ends, screenshots of every screen at monitor and phone size, a Windows build and a private phone build.
