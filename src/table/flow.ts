@@ -143,7 +143,7 @@ const isPlayed = ({ choose }: CardTable): boolean => choose === askForChoice;
 const hasJustBegun = ({ phase, round, table }: Run): boolean =>
   phase === 'card' && round === 0 && table.pairs === 0;
 
-const isOver = ({ phase }: Run): boolean => phase === 'won' || phase === 'lost';
+export const isOver = ({ phase }: Run): boolean => phase === 'won' || phase === 'lost';
 
 /** Night after night, until one of them is lost for good or she has slept seven times. */
 async function playNights(table: CardTable): Promise<void> {

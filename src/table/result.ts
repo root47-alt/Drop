@@ -2,6 +2,7 @@
 import { RESULT } from '../content/frame.ts';
 import { h } from '../engine/dom.ts';
 import type { Game } from '../game.ts';
+import { nextPicture } from '../rules/nearly.ts';
 import { btn, type BtnOpt } from '../ui/parts.ts';
 import { INK, PINK } from '../ui/scrawl.ts';
 import { Nav } from '../ui/nav.ts';
@@ -10,7 +11,7 @@ import { Bill, type BillFacts } from './frame/bill.ts';
 import { Dimmer } from './frame/dimmer.ts';
 import { loadLampMeasures } from './frame/hanglamp.ts';
 import { lightsOut, sheSitsUp, sheSleeps, sheStirs } from './frame/herpart.ts';
-import { firstsNote, moonsNote, nearlyNote, waitingNote } from './frame/smallnotes.ts';
+import { firstsNote, moonsNote, nearlyNote, pictureNote, waitingNote } from './frame/smallnotes.ts';
 import { NewsWall } from './frame/news.ts';
 import { OwnString } from './frame/ownstring.ts';
 import { FrameSounds } from './frame/sounds.ts';
@@ -172,12 +173,14 @@ class ResultPage {
     sounds.paper();
   }
 
-  /** What is waiting already, or what was nearly done. */
+  /** What is waiting already, or what was nearly done. Whoever has done everything plays for the last pictures and for the moons. */
   private reasonToPlayOn(): HTMLElement {
     const { g } = this.table;
     const { nearly, waiting } = this.facts.news;
     if (waiting) return waitingNote(g, waiting);
-    return nearly ? nearlyNote(g, nearly) : moonsNote(g);
+    if (nearly) return nearlyNote(g, nearly);
+    const picture = nextPicture(g.data.profile);
+    return picture && !this.isWon ? pictureNote(g, picture) : moonsNote(g);
   }
 
   // ------------------------------------------------------------------ what you can do

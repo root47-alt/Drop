@@ -9,7 +9,7 @@ import { title } from '../scenes/title.ts';
 import { ask, btn, lettering, win, type BtnOpt, type Pane } from '../ui/parts.ts';
 import { INK, PINK } from '../ui/scrawl.ts';
 import { M } from '../ui/strings_menu.ts';
-import { giveUpRun, resumeRun } from './flow.ts';
+import { giveUpRun, isOver, resumeRun } from './flow.ts';
 import { HeldBreath } from './pause/breath.ts';
 import { openHowItWorks } from './pause/howto.ts';
 import { toDoList } from './pause/todo.ts';
@@ -17,9 +17,9 @@ import './pause.css';
 
 type Next = 'play on' | 'give up' | 'title';
 
-/** Cards are on the table or Watt is at his counter, and no page lies over it. */
-export const isPlayingARun = (g: Game): boolean =>
-  !!g.data.table && !!g.ui.hud.querySelector('.tb:not(.rs-away)');
+/** Cards are on the table or Watt is at his counter, and no page lies over it. What comes after the last card needs no pause. */
+export const isPlayingARun = ({ data, ui }: Game): boolean =>
+  !!data.table && !isOver(data.table) && !!ui.hud.querySelector('.tb:not(.rs-away)');
 
 /** Resolves when the sheet is gone. Then the game goes on, or somewhere else. */
 export async function pauseTheTable(g: Game): Promise<void> {

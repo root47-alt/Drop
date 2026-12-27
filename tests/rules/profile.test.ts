@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { afterRun, beginRun, keepBooks } from '../../src/rules/books.ts';
 import { DEED_IDS, type DeedId } from '../../src/rules/deeds.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
-import { isClose, nearestDeed, openDeeds } from '../../src/rules/nearly.ts';
+import { ENDING_IDS } from '../../src/rules/endings.ts';
+import { isClose, nearestDeed, nextPicture, openDeeds } from '../../src/rules/nearly.ts';
 import { NIGHTS } from '../../src/rules/night.ts';
 import {
   bestLiar,
@@ -203,6 +204,23 @@ describe('after a run', () => {
   it('the start page remembers the last choice, but not the run of the day', () => {
     const profile = beginRun(newProfile(), { start: 'leftovers', tariff: 3 });
     expect(beginRun(profile, { start: 'gossip', tariff: 7, day: '2026-12-27' }).plan).toEqual(profile.plan);
+  });
+});
+
+describe('the next picture', () => {
+  it('is never one for which you would have to lose', () => {
+    const all = ENDING_IDS.map((_, nth) =>
+      nextPicture({ ...newProfile(), endings: ENDING_IDS.slice(0, nth) }),
+    );
+    for (const lost of ['goodnight', 'window', 'sleep', 'stairs', 'lightsout', 'knock']) {
+      expect(all).not.toContain(lost);
+    }
+    expect(all[0]).toBe('bzzt');
+  });
+
+  it('is missing when only her knock is still to come', () => {
+    const endings = ENDING_IDS.filter((id) => id !== 'knock');
+    expect(nextPicture({ ...newProfile(), endings })).toBeNull();
   });
 });
 
