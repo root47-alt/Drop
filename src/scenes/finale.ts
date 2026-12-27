@@ -19,7 +19,7 @@ const alight = (g: Game): number[] => g.world.bulbs.map((b, i) => (b.on ? i : -1
  * `lost`: she got rid of her last pair before it came to that (you were holding the Blackout). Then only the lights are left to decide. */
 export async function lastCards(g: Game, d: Duel, lost = false): Promise<boolean> {
   const w = g.world, L = w.lumi, c = lastChoice, root = g.ui.root.classList; let said = 0, nudged = false, shaken = false; const end = (e: EndingId): true => { g.finale = e; g.ui.hush(); root.remove('last'); d.hud.show(false); return true; };
-  d.hud.masks(0); d.hud.tricks([], () => false); if (!lost) { d.setRitual(true); d.say('last', 3); await g.wait(400); await g.ui.heard(); g.ui.hush(); root.add('last'); /* the narrator steps aside: what he talks about lies in the middle of the table */ const first = await play(g, c.offer); if (first) return end(first); } else root.add('last');
+  d.hud.tricks([], () => false); if (!lost) { d.setRitual(true); d.say('last', 3); await g.wait(400); await g.ui.heard(); g.ui.hush(); root.add('last'); /* the narrator steps aside: what he talks about lies in the middle of the table */ const first = await play(g, c.offer); if (first) return end(first); } else root.add('last');
 
   /** What her body says about the two cards. In full light her eyes and her wings are on the side of the mouth, only the antennae lean to the window. With the lights the acting goes, first the wings and then the eyes: less light, less acting. */
   let acting: Part[] = ['eyes', 'wings'];

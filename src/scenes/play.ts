@@ -85,7 +85,7 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
 export function effects(g: Game, e: Effects, show: (() => Promise<unknown>)[] = []): EndingId | null {
   const r = g.run; if (!r) return e.ending ?? null; const a = apply(r, e), { trick } = a;
   if (trick) show.push(() => gift(g, trick)); else if (e.trick) show.push(() => { g.purse.gain(1); return g.ui.line('paper', S.full); }); if (a.dust > 0) g.purse.gain(a.dust);
-  if (a.bulbs) { g.world.setBulbs(r.bulbs, false); g.snd.sfx('bulb_on'); g.ui.toast(S.plusLight); show.push(() => g.ui.rest(900)); } return a.ending ?? null;
+  if (a.bulbs) { g.world.setBulbs(r.bulbs, false); g.snd.sfx('bulb_on'); const [x, y] = g.world.bulbAt(r.fresh?.i ?? r.bulbs.length - 1), e = h('div.plus', { style: { left: `${x}px`, top: `${y + 78}px` } }, g.tr(S.plusLight)); g.ui.top.append(e); void g.wait(2200).then(() => e.remove()); show.push(() => g.ui.rest(900)); } return a.ending ?? null;
 }
 /** A trick for your pocket. The first of its kind lies on the table until you have read what it does. Later you know it, and it only flies past. */
 export async function gift(g: Game, id: TrickId): Promise<void> {
