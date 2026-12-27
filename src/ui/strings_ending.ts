@@ -53,7 +53,7 @@ export const CREDITS: readonly Line[] = [
   { id: 'wall', who: t('Card testing', 'Pruebas de cartas'), what: t('a wall', 'una pared') },
   { id: 'ai', text: t('Made with the help of generative AI for pictures, sound and text, directed and edited by hand.', 'Hecho con ayuda de IA generativa para imágenes, sonido y texto, dirigido y editado a mano.') },
   { id: 'letters', head: t('LETTERS', 'LETRAS') },
-  { id: 'fonts', text: 'ZCOOL KuaiLe, ZCOOL QingKe HuangYou, Long Cang, Yusei Magic, Yomogi, RocknRoll One, Reggae One,' }, // for Chinese and Japanese (tools/fonts.mjs). One sentence with the next line
+  { id: 'fonts', text: 'ZCOOL KuaiLe, ZCOOL QingKe HuangYou, Long Cang, Yusei Magic, Yomogi, RocknRoll One, Reggae One, New Rocker,' }, // Chinese and Japanese (tools/fonts.mjs), the last one is in the title. One sentence with the next line
   { id: 'fonts', text: t('Itim, Caveat Brush, Londrina Solid and Grenze Gotisch, used under the SIL Open Font License 1.1', 'Itim, Caveat Brush, Londrina Solid y Grenze Gotisch, usadas bajo la licencia SIL Open Font License 1.1') },
   { id: 'total', head: t('TOTAL', 'TOTAL'), w: '359 W' },
   { id: 'harm', text: t('No lamps were harmed. Several were kissed.', 'Ninguna lámpara salió lastimada. A varias las besaron.') },

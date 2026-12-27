@@ -40,7 +40,7 @@ This list is for whoever builds the game. Our texts promise these things, and no
 - [ ] **Notes for the reviewer:** the way out ("Quit", then "Quit anyway"), the first achievement after about five minutes, and a way into the late nights. Today `?jump=` works in the browser version only, so [HOW TO JUMP] is still open.
 - [ ] **Content survey:** the files and lines quoted in [`forms/content-survey.en.md`](forms/content-survey.en.md) still exist.
 - [ ] **Nothing goes online:** ten minutes with the Wi-Fi off, and the final version blocks connections to the outside.
-- [ ] **Licences:** `LICENSES.txt` in the game folder and the credits name every font and instrument from the legal line. On 26 December the credits had four of the five fonts and no instruments. The one missing is New Rocker, from the title.
+- [ ] **Licences:** `LICENSES.txt` in the game folder and the credits name every font and instrument from the legal line. The credits name all twelve fonts since 27 December, but no instruments yet.
 - [ ] **Devlog 2:** if the rules changed, measure its numbers again with `node tools/ladder.ts 400`.
 
 **What nobody can look up from outside**
