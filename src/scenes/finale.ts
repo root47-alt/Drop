@@ -68,17 +68,17 @@ export async function lastCards(g: Game, d: Duel, lost = false): Promise<boolean
   const slide = async (): Promise<void> => { const id = w.hers.pop(), v = id === undefined ? null : w.cards.get(id); if (!v) return; await g.wait(500); const [x, y] = w.cardPos(v.id); v.zone = 'fly'; v.z = 60; v.jump(x, y, v.r.x, v.s.x); v.flip.to = 1; g.snd.sfx('card_flip'); L.gaze = { x: 0, y: 0.8 }; await g.wait(420); v.to(960, 890, -0.05, 1); g.snd.sfx('card_place'); await g.wait(500); L.gaze = { x: 0, y: 0 }; };
   const lose = async (): Promise<true> => { await play(g, c.lostLit.slice(0, 1)); /* her hands are quicker than your answer, and they are the first to understand it */ void d.gather(() => !g.finale && !g.run?.flags.switch); const e = await play(g, c.lostLit.slice(1)); if (e) return end(e); await decide(false); return end(moonOr(g)); };
   if (lost) return lose();
-  for (;;) {
+  for (let round = 0; ; round += alight(g).length ? 0 : 1) { // in the dark you may let go of it as often as you like: twice she has something to say about it, then you both know how it goes
     d.setRitual(true); sides(); const id = await decide(true), dark = !alight(g).length; await d.takeCard(id, false);
     if (d.s.over) { if (!dark) { await d.close(); return end('winner'); } 
       L.hands = 'none'; await play(g, c.wonDark.slice(0, 1)); const told = play(g, c.wonDark.slice(1, 2)); await slide(); await told; const e = await play(g, c.wonDark.slice(2)); return end(e === 'moonrise' || !e ? moonOr(g) : e); }
     if (!dark) {
       await d.hers(); if (!d.s.over) continue; await d.close(); return lose();
     }
-    await play(g, c.tookIt); const odd = d.s.you.find((x) => x.sym === 'blackout')!.id, other = d.s.you.find((x) => x.id !== odd)!.id; await d.hover(odd); const asked = await play(g, c.asks); if (asked) return end(asked);
+    if (round < 2) await play(g, c.tookIt); const odd = d.s.you.find((x) => x.sym === 'blackout')!.id, other = d.s.you.find((x) => x.id !== odd)!.id; await d.hover(odd); const asked = await play(g, [c.asks, c.asksAgain][round] ?? []); if (asked) return end(asked);
     const hold = g.robot ? true : (await g.ui.choose([{ t: S.hold }, { t: S.let }], { cols: 2, cls: 'side' })) === 0; g.ui.hush();
     // Her hand does what the narrator says, while he says it.
     if (hold) { await play(g, c.heldOn.slice(0, -1)); await d.hover(other); await play(g, c.heldOn.slice(-1)); await d.giveCard(other, [], false); return end(moonOr(g)); }
-    const told = play(g, c.letGo.slice(0, 1)); await g.wait(500); await d.giveCard(odd, [], false); await told; await play(g, c.letGo.slice(1));
+    const last = [c.letGo, c.letGoAgain][round] ?? [], told = play(g, last.slice(0, 1)); await g.wait(500); await d.giveCard(odd, [], false); await told; await play(g, last.slice(1));
   }
 }

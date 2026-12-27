@@ -23,7 +23,7 @@ export const dares: Dare[] = get('dares', []);
 /** Dares that work without a mouth. */
 export const silentDares: readonly string[] = get('silentDares', []);
 export const endings: Ending[] = get('endings', []);
-export const lastChoice: LastChoice = get('lastChoice', { offer: [], nudge: [], bulbs: [], shake: [], dark: [], tookIt: [], asks: [], heldOn: [], letGo: [], wonDark: [], lostLit: [] });
+export const lastChoice: LastChoice = get('lastChoice', { offer: [], nudge: [], bulbs: [], shake: [], dark: [], tookIt: [], asks: [], heldOn: [], letGo: [], asksAgain: [], letGoAgain: [], wonDark: [], lostLit: [] });
 const none = {} as Record<string, ItemText>;
 export const items = { bulbs: get('bulbs', none) as Record<BulbId, ItemText>, tricks: get('tricks', none) as Record<TrickId, ItemText>, rules: get('rules', none) as Record<RuleId, ItemText> };
 export const achievements: Achievement[] = get('achievements', []);

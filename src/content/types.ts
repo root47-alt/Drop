@@ -216,6 +216,8 @@ export interface LastChoice {
   heldOn: Beat[];
   /** You let go: she takes it back, and the hand goes on. */
   letGo: Beat[];
+  /** The second time around. After that nobody says anything. */
+  asksAgain: Beat[]; letGoAgain: Beat[];
   /** Lights off, but you got rid of it. "do you want it?" The first choice must carry { ending: 'moonrise' }. */
   wonDark: Beat[];
   /** Lights on and you lost. "ONE MORE?" Yes: { ending: 'onemore' }. No: { flag: 'switch' }, the player goes to the lights. */
