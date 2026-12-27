@@ -28,7 +28,7 @@ export async function week(g: Game, hand = 0, eve = false): Promise<void> {
       if (DEMO && r.night >= LAST_NIGHT) return demoEnd(g);
       if (r.night >= nights.length - 1) return finish(g, 'goodnight');
     }
-    eve = false; const before = copy(r), e = (await evening(g)) ?? (DEMO ? hold(r) : early(r)); if (e) return finish(g, e, before); nextNight(r); g.checkpoint();
+    eve = false; r.flags.eve = true; g.checkpoint(); /* whoever puts the phone down now finds this evening again, and not last night's goodbye */ const before = copy(r), e = (await evening(g)) ?? (DEMO ? hold(r) : early(r)); if (e) return finish(g, e, before); nextNight(r); delete r.flags.eve; g.checkpoint();
   }
 }
 /** The first visit once more, without its first scene: straight to the cards. Why you are awake is what you said last time. */
@@ -41,7 +41,7 @@ const tonight = (g: Game, r: Run): Run => { const at = g.data.open; return (at?.
  * the same night is waiting with one more light, whether you go on now or come back to it from the title.
  */
 export async function noLight(g: Game): Promise<boolean> {
-  const r = g.run!, sub = roomForMore(tonight(g, r), r) ? S.relightSub : S.relightDust; let way: string; if (g.data.endings.includes('lightsout')) way = await lightsOut(g, sub); else { g.tally('dark'); g.unlock('dark'); way = await ending(g, 'lightsout', { keep: true, ways: [{ id: 'again', t: S.relight, sub, go: true, dark: true }, { id: 'menu', t: S.menu }] }); }
+  const r = g.run!, sub = roomForMore(tonight(g, r), r) ? S.relightSub : S.relightDust; let way: string; if (g.data.endings.includes('lightsout')) way = await lightsOut(g, sub); else { g.tally('dark'); g.unlock('dark'); way = await ending(g, 'lightsout', { keep: true, ways: [{ id: 'again', t: S.relight, sub, go: true, dark: true }, { id: 'menu', t: M.toTitle }] }); }
   g.run = tryAgain(tonight(g, r), r); g.checkpoint(); if (way === 'again') return true; if (far(g.data) && g.first('news')) { g.store(); await news(g); } g.flow(title); return false;
 }
 
@@ -67,6 +67,6 @@ export async function finish(g: Game, e: EndingId, /** The week before the eveni
  */
 async function detour(g: Game, e: EndingId, before?: Run): Promise<void> {
   const r = g.run!, first = r.night === 0, worn = e === 'threadbare' || !before; const way = await ending(g, e, { keep: true, wall: false, ways: first ? [{ id: 'on', t: E.window, go: true, dark: true }] : [{ id: 'on', t: worn ? E.night : E.evening, sub: worn ? E.nightSub : E.eveningSub, go: true, dark: true }, { id: 'menu', t: M.toTitle }] });
-  if (first) { g.run = newRun(r.seed, r.again); g.run.why = r.why; g.run.flags.still = true; } else if (worn) { g.run = copy(tonight(g, r)); g.run.rng = [...r.rng]; } else g.run = before;
+  if (first) { g.run = newRun(r.seed, r.again); g.run.why = r.why; g.run.flags.still = true; } else if (worn) { g.run = copy(tonight(g, r)); g.run.rng = [...r.rng]; delete g.run.flags.eve; } else g.run = before;
   g.checkpoint(); if (way === 'menu') g.flow(title); else g.flow((x) => week(x, first || worn ? 0 : x.run!.hand, !first && !worn));
 }

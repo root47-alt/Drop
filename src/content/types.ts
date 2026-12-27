@@ -40,6 +40,12 @@ export type Fx =
   | Prop | `no-${Prop}`
   /** The camera goes there: { fx: 'see-leaf' }. { fx: 'far' } comes back. */
   | `see-${Sight}`
+  /** She hangs from your ceiling, until the next thud. */
+  | 'hang'
+  /** You light the candle. */
+  | 'match'
+  /** The rain has moved her mouth, until somebody paints a new one. */
+  | 'smear'
   /** She shakes dust from a wing onto the table, to write in ({ write: …, on: 'table' }). She wipes it away with one arm, or with both. */
   | 'shed' | 'wipe' | 'wipe-both'
   /** Night 6: her right hand wipes her eyes, then the rest of her face. It takes the mouth along, falls on the table, and there is the smile on its back. It turns over. (When something makes her jump it goes back to the cards.) */
@@ -56,7 +62,7 @@ export type Fx =
   | 'startle' | 'wobble' | 'card-falls' | 'that-bulb' | 'red-dot'
   /** Twice, under what was written last on the bill. */
   | 'underline'
-  | 'tap' | 'knock' | 'thud' | 'fall' | 'fridge' | 'flicker' | 'thunder' | 'power-off' | 'power-on' | 'dust' | 'kiss' | 'bulb' | 'plug' | 'sparkle' | 'camera' | 'page' | 'door' | 'window' | 'toast' | 'wind' | 'click'
+  | 'tap' | 'knock' | 'thud' | 'fall' | 'fridge' | 'flicker' | 'thunder' | 'power-off' | 'power-on' | 'moonlight' | 'dust' | 'kiss' | 'bulb' | 'plug' | 'sparkle' | 'camera' | 'page' | 'door' | 'window' | 'toast' | 'wind' | 'click'
   /** Two pats on the head: yours (the picture nods, her hand comes from above) or the lamp's (it swings). */
   | 'pat' | 'pat-lamp'
   /** The moon lays a stripe across the table (until dawn). The room turns pink and gold for a few seconds. */

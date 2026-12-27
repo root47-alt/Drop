@@ -1,7 +1,8 @@
 import { Spring, clamp, damp, lerp, smooth } from '../engine/ease.ts';
-import { Mesh, apply, mul, place, type Gfx, type Mat, type RGB, type Rim, type Tex } from '../engine/gfx.ts';
+import { Mesh, apply, mul, place, type Draw, type Gfx, type Mat, type RGB, type Rim, type Tex } from '../engine/gfx.ts';
 import type { Ant, Body, Eyes, MouthShape, Pose, Wings } from '../content/types.ts';
 import { shape } from './brush.ts';
+import { CORD, LOOP, RAISED_FINGER } from './dangling.ts';
 import { FACE_BOX, drawEyes, drawMouth, lips, type EyeName, type FaceLook, type Strokes } from './face.ts';
 import { CUT_ROW, SEAM, isGesture, live, type Gesture, type GesturePieces, type GestureTex } from './gestures.ts';
 
@@ -33,8 +34,8 @@ export interface LumiLight { /** 0 dark, 1 fully lit */ lit: number; /** colour 
 /** Hands in front of her own face and dress: hardly any light from behind falls on their edge. */
 const OVER_HERSELF: ReadonlySet<Gesture> = new Set(['kiss', 'heart', 'hush', 'cheek', 'chin', 'hide']);
 export type Hands = 'cards' | 'arms' | 'fan' | 'none' | Gesture;
-/** A thing between her fingers (gesture `hold`): size in units of the drawing, and the point of it that she holds, 0..1. */
-export interface Held { tex: Tex; w: number; h: number; ax: number; ay: number; r?: number }
+/** A thing between her fingers (gesture `hold`): size in units of the drawing, and the point of it that she holds, 0..1. With a `loop` it hangs by its cord on her raised finger instead. */
+export interface Held { tex: Tex; w: number; h: number; ax: number; ay: number; r?: number; loop?: Tex }
 
 export class Lumi {
   // springs, all in master units or radians
@@ -203,8 +204,17 @@ export class Lumi {
   }
   private over(h: Hands, m: Mat, alpha: number): void {
     const G = this.act(h); if (!G || alpha <= 0) return; const part = (t?: Tex, p?: Piece): void => { if (t && p) this.piece(t, p, m, alpha, OVER_HERSELF.has(G.h) ? 0.25 : 0.8, 0, 99, G.h, true); }; part(G.t.over, G.p.over);
-    const i = G.p.item, q = this.held; if (!i || !q) return; const o = { x: i[0], y: i[1] }; live(G.h, this.since, this.talkNow, i[0], i[1], o); const ex = o.x - i[0], ey = o.y - i[1]; this.warp(i[0], i[1], o); const l = this.look(0, 0.6); l.alpha *= alpha; l.vivid = 0; for (const r of l.rims) r.hard = true;
+    const q = this.held, i = q?.loop && G.p.item ? RAISED_FINGER : G.p.item; if (!i || !q) return; const o = { x: i[0], y: i[1] }; live(G.h, this.since, this.talkNow, i[0], i[1], o); const ex = o.x - i[0], ey = o.y - i[1]; this.warp(i[0], i[1], o); const l = this.look(0, 0.6); l.alpha *= alpha; l.vivid = 0; for (const r of l.rims) r.hard = true;
+    if (q.loop) { this.dangle(q, q.loop, m, o.x + ex, o.y + ey + this.rise.x, l); return; }
     this.g.sprite(q.tex, mul(m, place(o.x + ex, o.y + ey + this.rise.x, i[2] + (q.r ?? 0), q.w / q.tex.w, q.h / q.tex.h, q.ax * q.tex.w, q.ay * q.tex.h)), l); part(G.t.grip, G.p.grip); // her thumb lies on it
+  }
+  /** It has just been hung up, so it still swings, and never quite stops. */
+  private dangle(thing: Held, loop: Tex, m: Mat, x: number, y: number, look: Draw): void {
+    const swing = Math.exp(-this.since * 1.1) * 0.5 * Math.sin(this.since * 6) + 0.05 * Math.sin(this.since * 2.3);
+    this.g.sprite(loop, mul(m, place(x, y, swing, LOOP.w / loop.w, LOOP.h / loop.h, (LOOP.x * loop.w) / LOOP.w, (LOOP.y * loop.h) / LOOP.h)), look);
+    const { tex, w, h, ax } = thing;
+    const top = CORD - thing.ay * h;
+    this.g.sprite(tex, mul(m, place(x, y, swing, w / tex.w, h / tex.h, ax * tex.w, (-top * tex.h) / h)), look);
   }
   private torso(h: Hands): [Tex, Piece] { const T = this.tex, R = this.rig; return (h === 'fan' || this.hang) && T.fan && R.fan ? [T.fan, R.fan] : h === 'arms' || isGesture(h) ? [T.arms, R.arms] : [T.body, R.body]; }
   /** `rows` cuts the picture off below a row of the mesh. A part of a gesture also moves with it. */

@@ -7,6 +7,7 @@ import type { Run } from '../rules/model.ts';
 import { FIRST_PLAN, rangeOf, type Plan, type Profile } from '../rules/profile.ts';
 import type { RunOptions } from '../rules/run.ts';
 import type { StringId } from '../rules/strings.ts';
+import { lift } from '../scenes/play.ts';
 import { title } from '../scenes/title.ts';
 import { ask } from '../ui/parts.ts';
 import { CardTable } from './cardtable.ts';
@@ -16,9 +17,13 @@ import { showResult, type AfterRun } from './result.ts';
 import { visitShop } from './shop.ts';
 import { startPage } from './start.ts';
 import { startInSteps } from './steps.ts';
+import { isVisitDue, playVisit } from './visit.ts';
 import './table.css';
 
 type Scene = (g: Game) => Promise<void>;
+
+/** The light comes on over the table. */
+const FADE_MS = 260;
 
 /** Starts a run. The cards of a day are the same for everybody, all others are dealt anew. */
 export function startPlan(
@@ -32,7 +37,8 @@ export function startPlan(
     const isPrepared = !!(await testbench())?.prepare(run, g.q);
     const table = await openTable(g, run);
     if (isPrepared) table.restore();
-    else await table.showSteps(steps);
+    if (isPrepared || !isVisitDue(table, run.night)) void lift(g, FADE_MS);
+    if (!isPrepared) await table.showSteps(steps);
     await playUntilTheEnd(table);
   };
 }
@@ -41,8 +47,10 @@ export function startPlan(
 export function resumeRun(run: Run): Scene {
   return async (g) => {
     const table = await openTable(g, structuredClone(run));
+    if (hasJustBegun(run) && isVisitDue(table, run.night)) await playVisit(table, run.night);
     if (isOver(run)) table.showOnlyHer();
     else table.restore();
+    void lift(g, FADE_MS);
     await playUntilTheEnd(table);
   };
 }
@@ -79,18 +87,15 @@ function throwAwayRun(g: Game): void {
 const rangeFor = (g: Game, plan: Plan): RunOptions =>
   plan.day || g.q.has('table') ? {} : rangeOf(g.data.profile);
 
-/** It stays dark until the lamps hang over the table. */
+/** The lamps are hung up in the dark. Whoever has opened the table turns the light on. */
 async function openTable(g: Game, run: Run): Promise<CardTable> {
-  const { post } = g.gfx;
-  post.fade = 1;
+  g.gfx.post.fade = 1;
+  g.world.black = true;
   const table = await CardTable.open(g, run);
-  void g.dir.tween(260, (part) => {
-    post.fade = 1 - part;
-  });
   g.data.table = structuredClone(run);
   g.store();
   keepBooksOf(table);
-  (await testbench())?.sitDown(table, g.q);
+  await (await testbench())?.sitDown(table, g.q);
   return table;
 }
 
@@ -120,6 +125,10 @@ async function playUntilTheEnd(table: CardTable): Promise<void> {
     await table.perform({ do: 'stay up' });
   }
 }
+
+/** Nobody has touched a card tonight. */
+const hasJustBegun = ({ phase, round, table }: Run): boolean =>
+  phase === 'card' && round === 0 && table.pairs === 0;
 
 const isOver = ({ phase }: Run): boolean => phase === 'won' || phase === 'lost';
 

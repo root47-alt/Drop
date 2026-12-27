@@ -92,6 +92,11 @@ function textsInSource(folder: string): Text[] {
   );
 }
 
+/** The short scenes at the table tell the best parts of the old nights once more. */
+const isRetold = (a: Text, b: Text): boolean =>
+  [a, b].some(({ where }) => where.startsWith('content/visits.ts')) &&
+  [a, b].some(({ where }) => /^content\/night\d/.test(where));
+
 /** Long lines that stand in two places. */
 function repeats(texts: readonly Text[]): Map<Text, string> {
   const first = new Map<string, Text>();
@@ -100,7 +105,7 @@ function repeats(texts: readonly Text[]): Map<Text, string> {
     if (text.en.length <= 24 || text.kind === 'rule') continue;
     const line = text.en.toLowerCase();
     const before = first.get(line);
-    if (before) found.set(text, `same line as ${before.where}`);
+    if (before && !isRetold(before, text)) found.set(text, `same line as ${before.where}`);
     else first.set(line, text);
   }
   return found;
