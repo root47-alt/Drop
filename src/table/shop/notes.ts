@@ -49,7 +49,7 @@ function oneNote(g: Game, run: Run, note: number, take: () => void): HTMLButtonE
   const isTheOnlyOne = run.shop!.notes.length === 1;
   const dust = run.again ? 0 : payFor(rules);
   const el = h(
-    'button.sp-note',
+    `button.sp-note${rules.length > 1 ? '.two-rules' : ''}`,
     { onclick: take, disabled: isTheOnlyOne },
     h('i.sp-tick', { html: tickBox(note) }),
     dust > 0 && reward(dust, note),
@@ -64,7 +64,7 @@ function oneNote(g: Game, run: Run, note: number, take: () => void): HTMLButtonE
 function ruleText(g: Game, id: HouseRuleId): HTMLElement {
   const { name, text, limit } = houseRule(id);
   const words = limit ? withoutLastSentence(g.tr(text)) : g.tr(text);
-  return h('div.sp-rule', null, h('b', null, g.tr(name)), h('p', null, ...inColours(words)));
+  return h('div.sp-rule', null, h('b', null, g.tr(name)), ' ', h('p', null, ...inColours(words)));
 }
 
 /** The last sentence of these house rules says how much she can take. Here stands the number itself. */

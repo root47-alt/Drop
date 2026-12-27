@@ -1,18 +1,19 @@
 /* Her two notes, side by side. Nothing on them moves or grows while you look or choose. */
 .sp-notes {
   left: 2px;
-  bottom: 0;
-  width: 654px;
+  bottom: -5px;
+  width: 704px;
   display: flex;
+  align-items: flex-end;
   /* The sheets have a margin around them, and may share it. */
   justify-content: space-between;
 }
 .sp-note {
   position: relative;
-  flex: 0 0 334px;
+  flex: 0 0 359px;
   display: flex;
   flex-direction: column;
-  padding: 36px 34px 34px 38px;
+  padding: 34px 32px 32px 36px;
   color: var(--ink);
   background: var(--rest) 0 0 / 100% 100% no-repeat;
   font-size: 28px;
@@ -37,6 +38,20 @@
   display: block;
   font: 400 31px/1.02 var(--num);
   color: var(--lip);
+}
+/* Two of them need the room: the sentence begins right behind its name. */
+.sp-note.two-rules {
+  padding-top: 32px;
+  line-height: 1.02;
+}
+.two-rules .sp-rule + .sp-rule {
+  margin-top: 5px;
+}
+.two-rules .sp-rule > :is(b, p) {
+  display: inline;
+}
+.two-rules .sp-rule > b {
+  margin-right: 4px;
 }
 .sp-note p {
   margin-top: 4px;
@@ -109,7 +124,7 @@
 }
 .sp-or {
   position: absolute;
-  left: 327px;
+  left: 356px;
   top: 50%;
   translate: -50% -50%;
   z-index: 3;

@@ -1,5 +1,5 @@
 /** What a paper says about a lamp: its name, one sentence, its colour, and what it does right now. */
-import { COLOUR_NAMES, EVERY_COLOUR } from '../../content/colours.ts';
+import { COLOUR_NAMES } from '../../content/colours.ts';
 import { COUNTER } from '../../content/counter.ts';
 import type { T } from '../../engine/i18n.ts';
 import { h } from '../../engine/dom.ts';
@@ -28,7 +28,7 @@ export function lampWords(g: Game, id: LampId, string: Run): HTMLElement[] {
 function itsColour(g: Game, parts: readonly Part[]): HTMLElement {
   const isEvery = parts.length === PARTS.length;
   const words = isEvery
-    ? g.tr(COUNTER.oneMoreLieEach, { colour: g.tr(EVERY_COLOUR) })
+    ? g.tr(COUNTER.oneMoreLieEach)
     : g.tr(COUNTER.oneMoreLie, { colour: g.tr(COLOUR_NAMES[parts[0]]) });
   const signs = parts.map((part) => h('i', { style: { backgroundImage: signUrl(part) } }));
   return h(

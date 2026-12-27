@@ -42,3 +42,44 @@
 .sp-mine.full:not(:has(.sp-closeup)) .sp-make-room {
   visibility: visible;
 }
+/* What a lamp says that you have just bought: its number, as it will say it at the table. */
+.sp-answer {
+  position: absolute;
+  z-index: 3;
+  translate: -50% -50%;
+  font: 400 62px/1 var(--num);
+  white-space: nowrap;
+  -webkit-text-stroke: 10px var(--ink);
+  paint-order: stroke fill;
+  animation: sp-answer 1.2s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+}
+.sp-answer b {
+  font-weight: 400;
+}
+.sp .sp-answer .volts {
+  color: var(--volts);
+}
+.sp .sp-answer .amps {
+  color: var(--amps);
+}
+.sp .sp-answer .times {
+  color: #fff;
+}
+@keyframes sp-answer {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  16% {
+    opacity: 1;
+    transform: translateY(6px) scale(1.15);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(34px) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(40px) scale(0.96);
+  }
+}

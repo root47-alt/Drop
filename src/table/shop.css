@@ -106,6 +106,9 @@
 .sp-hints .sp-lamp {
   opacity: 0.5;
 }
+.sp-hints .sp-lamp.too-dear {
+  opacity: 0.26;
+}
 .sp-works-with {
   position: absolute;
   translate: -50% -78px;

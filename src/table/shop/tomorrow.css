@@ -18,6 +18,9 @@
   margin-top: 6px;
   color: #5d4d78;
 }
+.sp-tomorrow.short .training {
+  display: none;
+}
 .sp-tomorrow .training b {
   font-weight: 400;
   color: #7a5aa8;

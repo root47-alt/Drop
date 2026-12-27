@@ -9,6 +9,9 @@ import { limitLine, Notes } from './notes.ts';
 import { keepOnPaper } from './paper.ts';
 import './tomorrow.css';
 
+/** The sheets are cut a little smaller than their boxes, so the boxes may lie over each other. */
+const SHARED_MARGIN = 6;
+
 export class Tomorrow {
   readonly el: HTMLElement;
   readonly notes: Notes;
@@ -27,6 +30,15 @@ export class Tomorrow {
       !areThereNotes && limitLine(g, limit),
     );
     keepOnPaper(this.el, 7);
+    requestAnimationFrame(() => this.makeRoom());
+  }
+
+  /** Her longest notes reach up to here. What she has trained with is the only thing that you can do without. */
+  private makeRoom(): void {
+    const { el, notes } = this;
+    if (!notes.all.length) return;
+    const bottom = el.offsetTop + el.offsetHeight;
+    el.classList.toggle('short', bottom - notes.el.offsetTop > SHARED_MARGIN);
   }
 
   /** You have taken the other note. */

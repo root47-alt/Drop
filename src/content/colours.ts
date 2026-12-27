@@ -9,6 +9,3 @@ export const COLOUR_NAMES: Record<Part, T> = {
   antennae: t('mint', 'menta'),
   wings: t('violet', 'violeta'),
 };
-
-/** A lamp that has all of them. */
-export const EVERY_COLOUR = t('every color', 'todos los colores');
