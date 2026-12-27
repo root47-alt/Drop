@@ -56,10 +56,10 @@ export function resumeRun(run: Run): Scene {
   return async (g) => {
     const table = await openTable(g, structuredClone(run));
     if (hasJustBegun(run) && isVisitDue(table, run.night)) await playVisit(table, run.night);
-    if (table.isPlaying) table.restore();
-    else table.showOnlyHer();
-    const isAtWatts = run.phase === 'shop'; // he turns on his own light
-    if (!isAtWatts) void lightUp(table);
+    if (table.isPlaying) {
+      table.restore();
+      void lightUp(table);
+    } else table.showOnlyHer(); // still in the dark: Watt turns on his own light, and an ending is dark at first
     await playUntilTheEnd(table);
   };
 }
@@ -147,6 +147,7 @@ async function playUntilTheEnd(table: CardTable): Promise<void> {
     const { plan } = g.data.profile.running ?? newRunning(table.run);
     const facts = settleUp(table);
     if (facts.news.ending.isNew && isPlayed(table)) await showEnding(g, facts.news.ending.id);
+    if (g.world.black) void lightUp(table); // somebody gave up, or came back to the bill
     const next = await showResult(table, facts);
     if (next !== 'stay up') return leave(g, next, plan);
     await table.perform({ do: 'stay up' });
