@@ -20,20 +20,18 @@
 }
 .co-tabs .co-tab + .kc {
   position: static;
-  margin-top: 26px;
+  margin-top: 40px;
 }
 .co-tab {
   position: relative;
   flex: none;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  height: 84px;
-  margin-top: 16px;
-  padding: 13px 24px 12px 53px;
+  height: 114px;
+  margin-top: 12px;
+  padding: 0 24px 8px 53px;
   background: 0 0 / 100% 100% no-repeat;
   color: #3c2a63;
   font: 400 36px/1 var(--num);
+  text-align: left;
   white-space: nowrap;
   transition: translate 0.16s cubic-bezier(0.3, 1.8, 0.5, 1);
 }
@@ -41,8 +39,13 @@
 .co-tab + .co-tab {
   margin-left: -13px;
 }
+.co-tab :is(b, small) {
+  display: block;
+  font-weight: 400;
+}
 .co-tab small {
-  font-size: 28px;
+  margin-top: 1px;
+  font-size: 30px;
   color: #6a5a86;
 }
 .co-tab:nth-child(odd) {
@@ -57,6 +60,10 @@
 }
 .co-tab.open small {
   color: #d9155a;
+}
+/* Nothing is missing on this page. */
+.co-tab.complete small {
+  color: #1d7a4a;
 }
 .co-tab.sel {
   filter: var(--edge);

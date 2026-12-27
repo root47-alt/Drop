@@ -13,7 +13,7 @@ import type { Showcase } from './showcase.ts';
 import './endingwall.css';
 
 const SMALL = 214;
-const LARGE = 430;
+const LARGE = 540;
 
 /** She has been there, and she remembers. */
 const MEMORIES: Partial<Record<EndingId, Pose>> = {
