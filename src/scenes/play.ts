@@ -19,7 +19,7 @@ import { direct, four, notebook, scribble } from './stagehand.ts';
 import { trickText } from './hud.ts';
 
 /** Plays what the writers wrote: lines, poses, sounds, choices. Returns an ending when a choice leads to one. */
-export interface PlayOpt { /** What { fx: 'camera' } does here. On nights 3 and 7 the player draws her mouth. */ camera?: () => Promise<void>; /** A choice with { id: 'name' } opens the letters. */ name?: () => Promise<string>; /** Night music, for { fx: 'music' }. */ music?: () => void }
+export interface PlayOpt { /** What { fx: 'camera' } does here. On nights 3 and 7 the player draws her mouth. */ camera?: () => Promise<void>; /** A choice with { id: 'name' } opens the letters. */ name?: () => Promise<string>; /** Night music, for { fx: 'music' }. */ music?: () => void; /** Your lamps go out, or on again. */ power?: (on: boolean) => void; /** The scene is broken off before the next beat. */ isOver?: () => boolean }
 
 const HUM: Record<string, string> = { happy: 'happy', sly: 'sly', wide: 'gasp', sad: 'sad', closed: 'sleepy', away: 'hmm', cross: 'sulk', calm: 'curious', fluster: 'hiccup' };
 /** The hum she makes with a line. She cannot speak, so this is her voice. A line with a ~ is sung. */
@@ -48,8 +48,9 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'fridge': s.sfx('fridge'); flash(0.22, [0.7, 0.85, 1], 1600); await g.wait(400); return;
     case 'flicker': s.sfx('bulb_flicker'); w.flicker(0.7); await g.wait(500); return;
     case 'thunder': flash(0.5, [0.86, 0.88, 1], 700); s.sfx('thunder', { delay: 350 }); await g.wait(500); return;
-    case 'power-off': s.sfx('power_down'); s.music(null, undefined, 0.3); s.ambience('dark'); w.showBulbs = 0; await g.wait(700); return;
-    case 'power-on': s.sfx('power_up'); w.candle = 0; w.showBulbs = 1; w.flicker(0.9); flash(0.5, [1, 0.93, 0.8], 900); s.ambience('room'); w.shake(0.4); await g.wait(500); return;
+    case 'power-off': s.sfx('power_down'); s.music(null, undefined, 0.3); s.ambience('dark'); w.showBulbs = 0; o.power?.(false); await g.wait(700); return;
+    case 'moonlight': s.ambience('night'); w.showBulbs = 0; o.power?.(false); w.full = w.moon = 1; return;
+    case 'power-on': s.sfx('power_up'); if (w.moon) w.lumi.colour = 0.5; w.candle = w.moon = 0; w.showBulbs = 1; o.power?.(true); w.flicker(0.9); flash(0.5, [1, 0.93, 0.8], 900); s.ambience('room'); w.shake(0.4); await g.wait(500); return;
     case 'dust': s.sfx('dust'); w.dust(); await g.wait(260); return;
     case 'kiss': s.sfx('bulb_kiss'); await g.wait(300); return;
     case 'bulb': { const i = w.bulbs.map((b, k) => (b.on ? k : -1)).filter((k) => k >= 0).pop(); if (i !== undefined && w.count > 1) { s.sfx('bulb_off'); w.snuff(i, false); } await g.wait(620); return; }
@@ -62,7 +63,10 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'wind': s.sfx('wind', { vol: 0.8 }); w.lumi.sway(3); w.blow(); await g.wait(420); return;
     case 'click': s.sfx('lipstick'); if (g.run?.night === 4) w.lumi.drawn = null; await g.wait(320); return;
     case 'near': w.look(0, -72, 1.2); await g.wait(260); return;
-    case 'far': w.look(0, 0, 1); await g.wait(260); return;
+    case 'far': w.sitBack(); await g.wait(260); return;
+    case 'hang': w.lumi.hang = 1; return;
+    case 'smear': w.lumi.smear = 0.85; return;
+    case 'match': s.sfx('match'); s.ambience('candle'); w.candle = 1; await lift(g); return;
     case 'black': await toBlack(g, 420); if (w.fly >= 0) { w.fly = -1; w.lumi.show = 0; } return;
     case 'light': if (g.run?.night === 5 && !g.run.endless && !w.showBulbs) { s.sfx('match'); s.ambience('candle'); w.candle = 1; } await lift(g); return;
     case 'umbrella': if (!w.things.delete('umbrella')) w.things.add('umbrella'); await g.wait(200); return;
@@ -110,6 +114,7 @@ export function besides(g: Game): void { const s = g.world.slates; for (const x 
 export async function play(g: Game, beats: readonly Beat[] | null | undefined, o: PlayOpt = {}): Promise<EndingId | null> {
   const ui = g.ui, w = g.world; if (!beats) return null; const you = g.data.name ? { name: g.data.name } : undefined, soft = you && { name: small(you.name, getLang()) }; // she writes your name small, she says it with a capital
   for (let i = 0; i < beats.length; i++) {
+    if (o.isOver?.()) return null;
     const b = beats[i]; if ('write' in b && (b.on === 'glass' || b.on === 'fog')) await fx(g, 'window-shut'); const done = beside(g, 'meanwhile' in b ? b.meanwhile : undefined, o, ui.lines['say' in b ? 'speech' : 'write' in b ? 'writing' : 'paper' in b ? 'paper' : 'tell']);
     if ('write' in b || 'paper' in b) clearLeft(g);
     if ('say' in b) { if (b.pose) void pose(g, b.pose); if (b.near) { clearLeft(g); closeUp(g, b.near); } humFor(g, b.pose, 1, b.say); await ui.line('speech', b.say, you); if (b.near) closeUp(g, null); }

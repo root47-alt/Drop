@@ -6,6 +6,8 @@
  *   ?table=7&auto=reader&until=word    until this moment, then it is your turn (see MOMENTS)
  * The run starts with other things on the table:
  *   ?table=7&tricks=sugar,flashlight&lamps=disco,siren,rose&dust=9&night=3&head=0.5&rules=bow&kissed=0,1
+ * How she comes in on the third night, also if this player knows it already:
+ *   ?table=7&visit=3
  */
 import { newRobot, think, type Robot } from '../../tools/run/robots.ts';
 import type { HouseRuleId } from '../rules/houserules.ts';
@@ -16,6 +18,7 @@ import { newLamp } from '../rules/shop.ts';
 import type { TrickId } from '../rules/tricks.ts';
 import { askForChoice } from './asking.ts';
 import type { CardTable } from './cardtable.ts';
+import { playVisit } from './visit.ts';
 
 const READS: Record<string, Robot['reads']> = { reader: 'well', glance: 'glance', blind: 'blind' };
 
@@ -30,8 +33,9 @@ const MOMENTS: Record<string, (run: Run) => boolean> = {
   charged: (run) => run.phase === 'card' && run.table.pairs >= 3,
 };
 
-/** A robot takes your chair, until the moment that `until` names. */
-export function sitDown(table: CardTable, q: URLSearchParams): void {
+/** A robot takes your chair, until the moment that `until` names. Or you see one of the scenes. */
+export async function sitDown(table: CardTable, q: URLSearchParams): Promise<void> {
+  if (q.has('visit')) await playVisit(table, Number(q.get('visit')) - 1);
   const kind = q.get('auto');
   if (!kind) return;
   const reads = READS[kind] ?? 'glance';

@@ -1,46 +1,120 @@
-import { shape, stroke } from '../art/brush.ts';
+import { OPEN_HAND, sleeveEnd } from '../art/bighands.ts';
 import type { CardArt } from '../art/cards.ts';
 import type { Lumi } from '../art/lumi.ts';
-import { clamp, damp, lerp, smooth } from '../engine/ease.ts';
-import { Mesh, apply, place, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
-import { canvas, lie } from './slate.ts';
+import { clamp, lerp, smooth } from '../engine/ease.ts';
+import { apply, place, type Gfx, type Mat, type RGB } from '../engine/gfx.ts';
+import { Sleeve, type Side } from './sleeve.ts';
+import { lie } from './slate.ts';
 
-/**
- * Her arms over the table. The paintings are hands with a lace cuff. The black silk between her shoulder and the cuff is drawn here, with an elbow in it, so that a hand belongs to somebody.
- */
-const WHITE = '#f4f0f6', PINK = '#e2569a';
-interface Stroke { side: 1 | -1; /** The way of the hand across the table, as it is seen from above. */ from: number; to: number; now: number }
+/** One hand that sweeps over the table. All places are on the table as it is seen from above. */
+interface Sweep {
+  side: Side;
+  from: number;
+  to: number;
+  now: number;
+}
+
+/** When the sweep begins, ends and is forgotten, in seconds. */
+const START = 0.16;
+const END = 1.25;
+const OVER = 1.5;
+/** An arm comes and goes so fast that nobody sees through it. */
+const FADE = 0.06;
+
+const ONE_ARM: readonly Sweep[] = [{ side: 1, from: 640, to: 1660, now: 640 }];
+const BOTH_ARMS: readonly Sweep[] = [
+  { side: 1, from: 1000, to: 1680, now: 1000 },
+  { side: -1, from: 920, to: 240, now: 920 },
+];
+
+/** How large the hand is, and how far away from her the sweep goes in the middle. */
+const SIZE = 0.36;
+const REACH = { near: 226, far: 76 };
+
+type Rub = (from: number, to: number, side: number) => void;
+
+/** She wipes the table with one arm or with both. The paintings are only hands; their sleeves are drawn by `Sleeve`. */
 export class Arms {
-  private silk: Tex | null = null; private mesh = new Mesh(1, 1, 3, 40); private t = -1; private strokes: Stroke[] = []; private a = 0;
-  constructor(private g: Gfx, private art: CardArt, private lumi: Lumi) {}
-  /** She wipes the table, with one arm from left to right or with both, from the middle to the sides. */
-  get busy(): boolean { return this.t >= 0; }
-  wipe(both: boolean): void { this.t = 0; this.strokes = both ? [{ side: 1, from: 980, to: 1700, now: 980 }, { side: -1, from: 940, to: 220, now: 940 }] : [{ side: 1, from: 200, to: 1700, now: 200 }]; }
-  stop(): void { this.t = -1; this.a = 0; }
-  /** Where the hands are, for her eyes: -1 left .. 1 right. With two hands she looks at the right one. */ get eye(): number | null { return this.t >= 0 && this.t < 1.3 ? clamp((this.strokes[0].now - 960) / 620, -1, 1) : null; }
-  /** `rub` is told where a hand has been since the last picture, `done` when it is over. */
-  update(dt: number, rub: (from: number, to: number, side: number) => void, done: () => void): void {
-    this.a = damp(this.a, this.t >= 0 && this.t < 1.25 ? 1 : 0, 0.07, dt); if (this.t < 0) return; this.t += dt; const e = smooth(0.16, 1.25, this.t); for (const s of this.strokes) { const x = lerp(s.from, s.to, e); if (x !== s.now) rub(s.now, x, s.side); s.now = x; } if (this.t > 1.5) { this.t = -1; done(); }
+  readonly sleeve: Sleeve;
+  private time = -1;
+  private sweeps: Sweep[] = [];
+  private alpha = 0;
+
+  private readonly gfx: Gfx;
+  private readonly art: CardArt;
+  private readonly lumi: Lumi;
+
+  constructor(gfx: Gfx, art: CardArt, lumi: Lumi) {
+    this.gfx = gfx;
+    this.art = art;
+    this.lumi = lumi;
+    this.sleeve = new Sleeve(gfx, lumi);
   }
-  /** `cam` is the camera for her, `table` the one for the table. */
-  draw(cam: Mat, table: Mat, tint: RGB): void {
-    if (this.a < 0.02) return; const t = this.art.palm, e = smooth(0.16, 1.25, this.t < 0 ? 9 : this.t); for (const s of this.strokes) {
-      const [x, y] = apply(table, ...lie(s.now, 196 + 70 * Math.sin(Math.PI * e))), [ax] = this.shoulder(cam, s.side), far = ((ax - x) * s.side) / 700, r = s.side * clamp(0.12 + 0.95 * far, -0.75, 1.15), k = 0.36, q = this.lumi.light.rims.map((z) => ({ ...z, k: z.k * 0.7 }));
-      this.sleeve(cam, x + Math.sin(r) * 196, y - Math.cos(r) * 196, s.side, this.a, tint, 176); if (!t) continue; const at = (dx: number, dy: number): Mat => place(x + dx, y + dy, r, k * -s.side /* thumbs inside */, k * 0.94, t.w / 2, t.h * 0.7); this.g.sprite(t, at(10, 14), { alpha: this.a * 0.32, tint: [0, 0, 0] }); this.g.sprite(t, at(0, 0), { alpha: this.a, tint: tint.map((v) => v * 0.86) as RGB, rims: q });
+
+  get busy(): boolean {
+    return this.time >= 0;
+  }
+
+  /** With one arm from left to right, or with both from the middle to the sides. */
+  wipe(both: boolean): void {
+    this.time = 0;
+    this.sweeps = (both ? BOTH_ARMS : ONE_ARM).map((sweep) => ({ ...sweep }));
+  }
+
+  stop(): void {
+    this.time = -1;
+    this.alpha = 0;
+  }
+
+  /** Where she looks while she wipes: -1 left to 1 right. With two hands she follows the right one. */
+  get eye(): number | null {
+    const isSweeping = this.busy && this.time < 1.3;
+    return isSweeping ? clamp((this.sweeps[0].now - 960) / 620, -1, 1) : null;
+  }
+
+  /** `rub` hears where a hand has been since the last picture, `done` when it is over. */
+  update(dt: number, rub: Rub, done: () => void): void {
+    const isThere = this.busy && this.time < END;
+    this.alpha = clamp(this.alpha + (isThere ? dt : -dt) / FADE);
+    if (!this.busy) return;
+    this.time += dt;
+    for (const sweep of this.sweeps) {
+      const x = lerp(sweep.from, sweep.to, this.progress);
+      if (x !== sweep.now) rub(sweep.now, x, sweep.side);
+      sweep.now = x;
+    }
+    if (this.time > OVER) {
+      this.time = -1;
+      done();
     }
   }
-  private shoulder(cam: Mat, side: number): [number, number] { return this.lumi.at(cam, 566 + side * 168, 640); }
-  /** From her shoulder over the elbow to a cuff at x, y on the stage. */
-  sleeve(cam: Mat, x: number, y: number, side: number, alpha: number, tint: RGB, cuff = 98): void {
-    const t = (this.silk ??= this.g.tex(silk(), true)), [ax, ay] = this.shoulder(cam, side), d = Math.hypot(x - ax, y - ay), bend = lerp(150, 70, clamp(d / 420)), bx = (side > 0 ? Math.max(ax, x) : Math.min(ax, x)) * 0.6 + ((ax + x) / 2) * 0.4 + side * bend * 0.7, by = Math.max(ay, y) + bend * 0.62, at = (p: number): [number, number] => { const m = 1 - p; return [m * m * ax + 2 * m * p * bx + p * p * x, m * m * ay + 2 * m * p * by + p * p * y]; };
-    this.mesh.deform((u, v, q) => { const [px, py] = at(v), [qx, qy] = at(v + 0.02), dx = qx - px, dy = qy - py, l = Math.hypot(dx, dy) || 1, half = (0.5 - u) * side * lerp(176, cuff, smooth(0, 0.8, v)); q.x = px - (dy / l) * half; q.y = py + (dx / l) * half; });
-    this.g.mesh(t, this.mesh, [1, 0, 0, 1, 0, 0], { alpha, tint, rims: this.lumi.light.rims.map((e) => ({ ...e, k: e.k * 0.6 })) });
+
+  /** `cam` is the camera for her, `table` the one for the table. */
+  draw(cam: Mat, table: Mat, tint: RGB): void {
+    if (this.alpha < 0.02) return;
+    for (const sweep of this.sweeps) this.drawSweep(sweep, cam, table, tint);
   }
-}
-/** A sleeve of black silk, its shoulder at the top: solid black like the painted ones, with the same few white folds and a pink one. */
-function silk(): HTMLCanvasElement {
-  const [e, c] = canvas(200, 520); shape(c, [[14, 0], [186, 0], [190, 150], [178, 300], [184, 430], [172, 520], [30, 520], [18, 420], [24, 280], [8, 140]], '#000000');
-  const folds: [x: number, y: number, long: number, bend: number, width: number, ink: string][] = [[52, 90, 120, 20, 3.6, WHITE], [136, 170, 96, -16, 3.2, WHITE], [70, 330, 84, 14, 3, WHITE], [150, 60, 74, 12, 2.6, PINK], [44, 250, 60, -10, 2.4, PINK]];
-  for (const [x, y, long, bend, width, ink] of folds) stroke(c, [[x, y, 0.4], [x + bend, y + long * 0.5, width], [x + bend * 0.4, y + long, 0.4]], ink, 0.5, x);
-  return e;
+
+  private get progress(): number {
+    return smooth(START, END, this.busy ? this.time : OVER);
+  }
+
+  private drawSweep({ now, side }: Sweep, cam: Mat, table: Mat, tint: RGB): void {
+    const { palm } = this.art;
+    if (!palm) return;
+    const depth = REACH.near + REACH.far * Math.sin(Math.PI * this.progress);
+    const [x, y] = apply(table, ...lie(now, depth));
+    const [shoulderX] = this.sleeve.shoulder(cam, side);
+    const inward = ((shoulderX - x) * side) / 700;
+    const turn = side * clamp(0.12 + 0.95 * inward, -0.75, 1.15);
+
+    // The thumb of a hand lies inside, so the picture is mirrored for the arm on the right.
+    const at = (dx: number, dy: number): Mat =>
+      place(x + dx, y + dy, turn, SIZE * -side, SIZE * 0.94, ...OPEN_HAND.middle);
+    const rims = this.lumi.light.rims.map((rim) => ({ ...rim, k: rim.k * 0.7 }));
+    const skin = tint.map((v) => v * 0.94) as RGB;
+    this.gfx.sprite(palm, at(10, 14), { alpha: this.alpha * 0.32, tint: [0, 0, 0] });
+    this.gfx.sprite(palm, at(0, 0), { alpha: this.alpha, tint: skin, rims });
+    this.sleeve.draw(cam, side, sleeveEnd(at(0, 0), OPEN_HAND), this.alpha, tint);
+  }
 }
