@@ -29,7 +29,7 @@ export const bulbs: Record<BulbId, ItemText> = {
   night: {
     name: t('Night light', 'Luz de noche'),
     rule: t('A light that does not make her act more.', 'Una luz que no la hace actuar más.'),
-    lumi: t('Aw! When does it get its GROWN-UP light?', '¡Ay, qué chiquita! ¿Cuándo le sale la luz de ADULTA?'),
+    lumi: t('Aw!~ When does it get its GROWN-UP light?', '¡Ay, qué chiquita!~ ¿Cuándo le sale la luz de ADULTA?'),
   },
   gold: {
     name: t('Gold bulb', 'Foco dorado'),
@@ -47,7 +47,7 @@ export const tricks: Record<TrickId, ItemText> = {
   flashlight: {
     name: t('Flashlight', 'Linterna'),
     rule: t('See the face of one of her cards.', 'Mira la cara de una de sus cartas.'),
-    lumi: t('That is SO rude. And so bright. Do it again.', 'Qué GROSERÍA. Y qué luz. Hazlo otra vez.'),
+    lumi: t('Mommy did not RAISE you like this. Do it AGAIN.', 'Mami no te EDUCÓ así. Hazlo OTRA vez.'),
   },
   photo: {
     name: t('Photo', 'Foto'),
@@ -58,7 +58,7 @@ export const tricks: Record<TrickId, ItemText> = {
   sugar: {
     name: t('Sugar water', 'Agua con azúcar'),
     rule: t('While two parts are acting, one of them stops for this hand, and you see which.', 'Si actúan dos partes, una deja de actuar en esta mano, y ves cuál es.'),
-    lumi: t("Delicious! I had the WHOLE glass. Don't look at the glass.", '¡Delicioso! Me acabé el vaso ENTERO. No mires el vaso.'),
+    lumi: t("Delicious!~ Mommy had the WHOLE glass. Don't look at the GLASS.", '¡Delicioso!~ Mami se tomó el vaso ENTERO. No mires el VASO.'),
   },
   takeback: {
     name: t('Take-backsies', 'Mejor no'),
@@ -68,12 +68,12 @@ export const tricks: Record<TrickId, ItemText> = {
   sweater: {
     name: t('Wool sweater', 'Suéter de lana'),
     rule: t('If you lose this hand you lose no lights, because she is too offended.', 'Si pierdes esta mano no pierdes luces, porque ella está demasiado ofendida.'),
-    lumi: t("WOOL? In front of ME? I'm not that kind of moth.", '¿LANA? ¿Delante de MÍ? Yo no soy esa clase de polilla.'),
+    lumi: t('You put on a SWEATER!~ Mommy is so proud. ...Is that WOOL?', '¡Te pusiste un SUÉTER!~ Qué orgullo para Mami. ...¿Eso es LANA?'),
   },
   letter: {
     name: t('Love letter', 'Carta de amor'),
     rule: t('On her turn she takes the card you lifted, for certain.', 'En su turno se lleva la carta que levantaste, sin falta.'),
-    lumi: t('Somebody ADORES me, lampy! They recommend this card.', '¡Alguien me ADORA, lamparita! Y me recomienda esta carta.'),
+    lumi: t('Somebody ADORES Mommy, lampy!~ They recommend this card.', '¡Alguien ADORA a Mami, lamparita!~ Y le recomienda esta carta.'),
   },
 };
 
@@ -81,12 +81,12 @@ export const rules: Record<RuleId, ItemText> = {
   open: {
     name: t('Open book', 'Libro abierto'),
     rule: t('Three parts speak instead of two, and one more of them is acting, two at most.', 'Hablan tres partes en vez de dos, y actúa una más, dos como máximo.'),
-    lumi: t("I'm an open BOOK. Don't skip to the end.", 'Soy un LIBRO abierto. No te saltes al final.'),
+    lumi: t("Mommy's an open BOOK.~ Don't skip to the end.", 'Mami es un LIBRO abierto.~ No te saltes al final.'),
   },
   bow: {
     name: t('Pretty bow', 'Moño bonito'),
-    rule: t('Each draw she ties a bow on a card without looking: if harmless, it is worth 1 dust.', 'Cada vez que tomas, le pone un moño a una carta sin mirar: si es inofensiva, vale 1 de polvo.'),
-    lumi: t("I tied it with my eyes SHUT. It's a present or a trap.", 'Lo até con los ojos CERRADOS. Es un regalo o una trampa.'),
+    rule: t('Each draw, one card that some part of her wants you to take wears a bow. If it is harmless, you get 2 dust.', 'En cada jugada hay una carta con moño: alguna parte de ella quiere que la tomes. Si es inofensiva, te da 2 de polvo.'),
+    lumi: t("Mommy wrapped it HERSELF.~ It's a present or a trap.", 'Mami lo envolvió con sus PROPIAS manos.~ Es un regalo o una trampa.'),
   },
   mask: {
     name: t('Sleep mask', 'Antifaz para dormir'),
@@ -101,22 +101,22 @@ export const rules: Record<RuleId, ItemText> = {
   blanket: {
     name: t('Cold night', 'Noche fría'),
     rule: t('She is wrapped in your blanket, so her wings never speak.', 'Está envuelta en tu cobija, así que sus alas nunca hablan.'),
-    lumi: t("This is MY blanket now. We've been through a lot.", 'Esta cobija ya es MÍA. Hemos pasado muchas cosas juntas.'),
+    lumi: t('You looked COLD, lampy. So Mommy took the BLANKET.', 'Mami te vio con FRÍO, lamparita. Así que se puso la COBIJA.'),
   },
   hot: {
     name: t('Hot seat', 'Silla caliente'),
     rule: t('Every hand costs 1 more light and pays 2 more dust.', 'Cada mano cuesta 1 luz más y paga 2 de polvo más.'),
-    lumi: t("I've been keeping your chair WARM. Since noon.", 'Te estuve calentando la SILLA. Desde el mediodía.'),
+    lumi: t("Careful, sweetie, it's HOT.~ Mommy put a BULB under it.", 'Cuidado, mi cielo, que QUEMA.~ Mami le puso un FOCO abajo.'),
   },
   lucky: {
     name: t('Lucky Blackout', 'Apagón de la suerte'),
     rule: t('Whoever is left with the Blackout wins, so she points at the card she wants to keep.', 'Gana quien se quede con el Apagón, así que ella señala la carta que quiere conservar.'),
-    lumi: t("Losing is WINNING now? Then I've been a genius for weeks.", '¿Ahora perder es GANAR? Entonces llevo semanas siendo un genio.'),
+    lumi: t("Losing is WINNING now? Then Mommy's been a genius for WEEKS.", '¿Ahora perder es GANAR? Entonces Mami lleva SEMANAS siendo un genio.'),
   },
   two: {
     name: t('Two Blackouts', 'Dos apagones'),
     rule: t('You each start with a Blackout: bring them together and nobody loses.', 'Cada quien empieza con un Apagón: si los juntan, nadie pierde.'),
-    lumi: t('TWO of them! They should MEET. What do I wear?', '¡Son DOS! Tendrían que CONOCERSE. ¿Qué me pongo?'),
+    lumi: t('TWO of them!~ They should MEET. What does Mommy wear?', '¡Son DOS!~ Tendrían que CONOCERSE. ¿Qué se pone Mami?'),
   },
   long: {
     name: t('Long game', 'Partida larga'),

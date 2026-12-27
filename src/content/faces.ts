@@ -15,26 +15,26 @@ export const faces: Bark[] = [
 export const reads: Record<'holdTake' | 'holdLeave' | 'letTake' | 'letLeave', Bark[]> = {
   holdTake: [
     { pose: { eyes: 'happy', mouth: 'grin', ant: 'up' }, say: t('You want to KEEP it? Then Mommy wants it MORE!', '¿Te la quieres QUEDAR? ¡Entonces Mami la quiere MÁS!') },
-    { pose: { eyes: 'sly', mouth: 'smile', ant: 'up' }, say: t('What a GRIP, lampy! It must be a GOOD one.', '¡Cómo la AGARRAS, lamparita! Ha de ser de las BUENAS.') },
+    { pose: { eyes: 'sly', mouth: 'smile', ant: 'up' }, say: t('What a GRIP, lampy! It must be a GOOD one.', '¡Cómo la AGARRAS, lamparita! Debe ser de las BUENAS.') },
     { pose: { eyes: 'happy', mouth: 'smile', ant: 'up' }, say: t('Let Mommy SEE that, sweetie.~', 'A ver, mi cielo, dale eso a MAMI.~') },
     { pose: { eyes: 'sly', mouth: 'smirk', ant: 'twitch' }, say: t("Hands off? I've already TOUCHED it.", '¿Que no la toque? Ya la TOQUÉ.') },
   ],
   holdLeave: [
     { pose: { eyes: 'sly', mouth: 'smirk', ant: 'twitch' }, say: t('You said that too FAST. Next!', 'Lo dijiste muy RÁPIDO. ¡La que sigue!') },
     { pose: { eyes: 'calm', mouth: 'flat', ant: 'flat' }, say: t('Nobody holds a NICE card like that.', 'Nadie agarra ASÍ una carta buena.') },
-    { pose: { eyes: 'sly', mouth: 'smile', ant: 'twitch' }, say: t('Mommy KNOWS that face. Something is BROKEN.', 'Mami CONOCE esa cara. Es de que algo se ROMPIÓ.') },
-    { pose: { eyes: 'closed', mouth: 'pout', ant: 'flat' }, say: t('Fine, KEEP it. It felt damp.', 'Pues QUÉDATELA. Estaba húmeda.') },
+    { pose: { eyes: 'sly', mouth: 'smile', ant: 'twitch' }, say: t('Mommy KNOWS that face. Something is BROKEN.', 'Mami CONOCE esa cara. ¿Qué ROMPISTE?') },
+    { pose: { eyes: 'closed', mouth: 'pout', ant: 'flat' }, say: t('Fine, KEEP it. It felt damp.', 'Pues QUÉDATELA. Estaba toda SUDADA.') },
   ],
   letTake: [
     { pose: { eyes: 'sad', mouth: 'pout', ant: 'droop' }, say: t("You don't want it? Then who's going to LOVE it?", '¿No la quieres? ¿Y quién la va a QUERER?') },
     { pose: { eyes: 'happy', mouth: 'smile', ant: 'up' }, say: t("Too late. We've BONDED.", 'Muy tarde. Ya nos ENCARIÑAMOS.') },
-    { pose: { eyes: 'cross', mouth: 'pout', ant: 'flat' }, say: t("Don't tell Mommy what to PICK.", 'A Mami no le digas cuál ELEGIR.') },
+    { pose: { eyes: 'cross', mouth: 'pout', ant: 'flat' }, say: t("Don't tell Mommy what to PICK.", 'A Mami nadie le dice qué HACER.') },
     { pose: { eyes: 'sly', mouth: 'grin', ant: 'twitch' }, say: t("You're BLUFFING. I read about bluffing.", 'Estás FINGIENDO. Leí sobre eso.') },
   ],
   letLeave: [
     { pose: { eyes: 'sly', mouth: 'smirk', ant: 'twitch' }, say: t("Oh, you'd LIKE that. No, thank you!", 'Ah, eso QUISIERAS. ¡No, gracias!') },
     { pose: { eyes: 'closed', mouth: 'smile', ant: 'calm' }, say: t('Mommy never takes the FIRST offer.', 'Mami nunca acepta la PRIMERA oferta.') },
-    { pose: { eyes: 'sly', mouth: 'flat', ant: 'twitch' }, say: t("That was EASY. What's wrong with it?", 'Muy FÁCIL. ¿Qué tiene de malo?') },
+    { pose: { eyes: 'sly', mouth: 'flat', ant: 'twitch' }, say: t("That was EASY. What's wrong with it?", 'Muy FÁCIL. A ver, ¿qué TIENE?') },
     { pose: { eyes: 'wide', mouth: 'open', ant: 'flat' }, say: t("Let go? That's what I'd say if it BIT.", '¿Que la suelte? Eso diría yo si MORDIERA.') },
   ],
 };

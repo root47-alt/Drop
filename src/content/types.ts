@@ -111,6 +111,9 @@ export interface NightScript {
 
 export interface Post { t: T; /** Small line under the post, for example the time or the place. */ at?: T; /** Emoji-free description of the picture: which pose of the puppet, what hides her mouth. */ pic?: { pose: Pose; prop?: 'card' | 'sleeve' | 'thumb' | 'cup' | 'cake' | 'lamp' | 'leaf' } }
 export interface Reply { t: T; kind: 'sweet' | 'excuse' | 'honest' | 'no'; do: Effects; back: T[] }
+/** One of two things you could write to a friend. It changes nothing but the answer. */
+export interface YourTurn { you: { t: T; back: T[] }[] }
+
 export interface EveningScript {
   day: number;
   /** Her messages. Written on the phone with lipstick on: capitals and sparkle. From evening 6 on lowercase. */
@@ -126,8 +129,8 @@ export interface EveningScript {
   secret?: { trust: number; post: Post }[];
   /** @nolights: which part she practised today. Only the one that fits is shown. */
   practised?: Record<Exclude<Part, 'mouth'>, Post>;
-  /** One or two texts from Noa, always visible. */
-  noa: T[];
+  /** A short talk with Noa. Noa writes first, then you choose one of your own lines, and each has its own answer. */
+  noa: (T | YourTurn)[];
   /** What happens for each of the three choices: two or three short lines of narration or messages. */
   write: Beat[];
   visit: Beat[];

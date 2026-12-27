@@ -27,9 +27,9 @@ export const night1: NightScript = {
     { tell: t('She looks up at them for nine seconds. You cough, to exist.', 'Las mira durante nueve segundos. Toses, para existir.') },
     { say: t('Sorry, lampy!~ Keep glowing. TALKING. Keep talking.', '¡Perdón, lamparita!~ Sigue brillando. HABLANDO. Sigue hablando.'), pose: { body: 'lean', eyes: 'happy', mouth: 'grin', ant: 'up' } },
     { say: t("Mommy's mouth has never told a LIE.~ It's four MINUTES old.", 'La boca de Mami nunca ha dicho una MENTIRA.~ Tiene cuatro MINUTOS.'), near: 'smile', pose: { body: 'sit', eyes: 'away', mouth: 'smile', ant: 'twitch', wings: 'fold' } },
-    { say: t("If Mommy wins, Mommy gets one of those LIGHTS.~ Mommy's thirsty.", 'Si gana Mami, Mami se lleva una de esas LUCES.~ Mami tiene sed.'), pose: { eyes: 'away', mouth: 'grin', ant: 'right', wings: 'open' } },
+    { say: t("If Mommy wins, Mommy gets one of those LIGHTS.~ Mommy's thirsty.", 'Si gana Mami, se lleva una de esas LUCES.~ Mami tiene sed.'), pose: { eyes: 'away', mouth: 'grin', ant: 'right', wings: 'open' } },
     { ask: [
-      { t: t('And if I win?', '¿Y si gano yo?'), then: [{ say: t('Then you may ask Mommy ONE thing. Mommy will hate it.', 'Entonces puedes preguntarle UNA cosa a Mami. Mami lo va a odiar.'), pose: { eyes: 'cross', mouth: 'pout', ant: 'up', wings: 'flap' } }] },
+      { t: t('And if I win?', '¿Y si gano yo?'), then: [{ say: t('Then you may ask Mommy ONE thing. Mommy will hate it.', 'Entonces puedes preguntarle UNA cosa a Mami. No le va a gustar NADA.'), pose: { eyes: 'cross', mouth: 'pout', ant: 'up', wings: 'flap' } }] },
       { t: t("There's water in the kitchen.", 'En la cocina hay agua.'), then: [{ say: t('WATER? Does Mommy look like a FERN?', '¿AGUA? ¿Mami tiene cara de HELECHO?'), pose: { eyes: 'cross', mouth: 'open', ant: 'droop', wings: 'fold' } }] },
       { t: t('What does a light taste like?', '¿A qué sabe una luz?'), then: [{ say: t('The white ones taste of DENTIST.', 'Las blancas saben a DENTISTA.'), pose: { eyes: 'closed', mouth: 'smirk', ant: 'twitch' } }] },
     ] },
@@ -59,12 +59,12 @@ export const night1: NightScript = {
       { t: t('Golden. Crunchy at the corners.', 'Dorado. Crujiente en las esquinas.'), do: { att: 1, flag: 'toast-gold' }, then: [{ say: t('And the butter? What is the BUTTER doing?', '¿Y la mantequilla? ¿Qué está haciendo la MANTEQUILLA?'), pose: { eyes: 'closed', mouth: 'smile', ant: 'up', wings: 'open' } }] },
       { t: t('One side is burnt.', 'Se quemó de un lado.'), do: { trust: 1, flag: 'toast-burnt' }, then: [{ say: t('Good. Toast should have a PAST.', 'Mejor. Me gusta el pan con PASADO.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'up' } }] },
       { t: t('Do you want a piece?', '¿Quieres un pedazo?'), do: { flag: 'toast-offered' }, then: [
-        { say: t('No, no! YOU eat. Mommy already ate. Mommy had a BOWL.', '¡No, no! Come TÚ. Mami ya comió. Mami se comió un TAZÓN.'), pose: { eyes: 'away', mouth: 'grin', ant: 'droop', wings: 'fold' } },
+        { say: t('No, no! YOU eat. Mommy already ate. Mommy had a BOWL.', '¡No, no! Come TÚ. Mami ya comió. Se comió un TAZÓN.'), pose: { eyes: 'away', mouth: 'grin', ant: 'droop', wings: 'fold' } },
         { tell: t('She holds the plate for you. With both hands.', 'Te sostiene el plato. Con las dos manos.') },
       ] },
     ] },
     { show: null },
-    { say: t("Mmm.~ Mommy's so FULL. Deal!", 'Mmm.~ Mami quedó LLENÍSIMA. ¡Reparte!'), pose: { body: 'back', eyes: 'wide', mouth: 'smile', ant: 'droop', wings: 'calm' } },
+    { say: t("Good LAMPY!~ Mommy's so FULL. Deal!", '¡Esa es mi LAMPARITA!~ Mami quedó LLENÍSIMA. ¡Reparte!'), pose: { body: 'back', eyes: 'happy', mouth: 'smile', ant: 'droop', wings: 'calm' } },
   ], [
     { fx: 'fridge' }, { show: 'fridge' },
     { if: { again: true },
@@ -115,11 +115,11 @@ export const night1: NightScript = {
     { say: t('SIXTH floor! Mommy never forgets a floor!~ LOVE you! BYE!', '¡SEXTO piso! ¡Mami nunca olvida un piso!~ ¡TE QUIERO! ¡BYE!'), pose: { body: 'back', eyes: 'happy', mouth: 'grin', ant: 'twitch', wings: 'open' } },
     { pose: { body: 'gone' }, ms: 700 },
     { if: { again: true },
-      then: [{ tell: t('She says it on purpose this time. The drainpipe gets a wave.', 'Esta vez lo dice a propósito. A la tubería de la lluvia la saluda con la mano.') }],
+      then: [{ tell: t('She says it on purpose this time. The drainpipe gets a wave.', 'Esta vez lo dice a propósito. A la cañería la saluda con la mano.') }],
       else: [
         { tell: t('She said it the way people say it at the end of a phone call.', 'Lo dijo como lo dice la gente antes de colgar el teléfono.') },
         { fx: 'thud' },
-        { tell: t('Outside, she has just heard it too. The drainpipe will recover.', 'Afuera, ella también lo acaba de oír. La tubería de la lluvia se va a recuperar.') },
+        { tell: t('Outside, she has just heard it too. The drainpipe will recover.', 'Afuera, ella también lo acaba de oír. La cañería se va a recuperar.') },
       ] },
     { tell: t('The curtains calm down. There is one line on the fogged glass.', 'Las cortinas se calman. En el vidrio empañado hay una línea escrita.') },
     { if: { again: true },
@@ -151,9 +151,10 @@ export const night1: NightScript = {
     ],
     youDodged: [
       { say: t("I'm not SULKING. This is how I fold my wings.", 'No estoy OFENDIDA. Así es como doblo las alas.'), pose: { body: 'low', eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' } },
-      { say: t("Mommy isn't ANGRY. Mommy's just disappointed.", 'Mami no está ENOJADA. Mami está decepcionada.'), pose: { eyes: 'sad', mouth: 'smile', ant: 'droop', wings: 'calm' } },
+      { say: t("Mommy isn't ANGRY. Mommy's disappointed. The LAMP is angry.", 'Mami no está ENOJADA. Está decepcionada. La enojada es la LÁMPARA.'), pose: { eyes: 'sad', mouth: 'smile', ant: 'droop', wings: 'calm' } },
       { say: t('The LAMP would have taken the other one. The lamp is nice.', 'La LÁMPARA habría elegido la otra. Ella sí es amable.'), pose: { body: 'turn', eyes: 'away', mouth: 'pout', ant: 'droop' } },
       { say: t('Oh, THAT one? It suits you. Very BEIGE.', 'Ah, ¿ESA? Te queda bien. Muy BEIGE.'), pose: { eyes: 'wide', mouth: 'smile', ant: 'flat', wings: 'droop' } },
+      { say: t('The TOASTER never does this to me.~ LOVE you, toaster!', 'La TOSTADORA nunca me hace esto.~ ¡TE QUIERO, tostadora!'), pose: { body: 'back', eyes: 'away', mouth: 'pout', ant: 'droop', wings: 'fold' } },
     ],
     called: [
       { say: t("That was the lipstick. It's still WET.", 'Fue el labial. Todavía está FRESCO.'), pose: { eyes: 'wide', mouth: 'wobble', ant: 'twitch', wings: 'fold' } },
@@ -167,7 +168,7 @@ export const night1: NightScript = {
     ],
     sheDodged: [
       { say: t('Mommy sees EVERYTHING.~ Ooh, a bulb just FLICKERED.', 'Mami lo ve TODO.~ Uy, PARPADEÓ un foco.'), pose: { eyes: 'away', mouth: 'smirk', ant: 'up' } },
-      { say: t('Please. My antennae went to SCHOOL for this.', 'Por favor. Mis antenas ESTUDIARON para esto.'), pose: { body: 'back', eyes: 'closed', mouth: 'smile', ant: 'twitch', wings: 'open' } },
+      { say: t("Please. Mommy's antennae have a DIPLOMA.", 'Por favor. Las antenas de Mami tienen DIPLOMA.'), pose: { body: 'back', eyes: 'closed', mouth: 'smile', ant: 'twitch', wings: 'open' } },
       { say: t("You can't fool MOMMY.~ You blinked twice. With the SAME eye.", 'A MAMI no la engañas.~ Parpadeaste dos veces. Con el MISMO ojo.'), pose: { body: 'lean', eyes: 'sly', mouth: 'grin', ant: 'calm' } },
     ],
     won: [

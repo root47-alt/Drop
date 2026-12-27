@@ -33,7 +33,7 @@ Ninguno va en las imágenes de portada. Valve solo permite el dibujo y el nombre
 | 26 logros, 13 de ellos ocultos | contado |
 | 7 tipos de foco, 6 trucos | contado |
 | 10 reglas de la casa, 4 solo en Insomnio | contado |
-| 16 preguntas que contesta por escrito, 10 retos | contado |
+| 18 preguntas que contesta por escrito, 11 retos | contado |
 | Unas 15 mil palabras en español | contado, va a cambiar un poco |
 | La primera semana cabe en una sola noche tuya | calculado a partir de los textos: entre 55 y 80 minutos. No pongas "dos horas", no hay con qué respaldarlo. Un número puede venir después, cuando la hayan jugado con reloj personas que no la conocían |
 | En la noche 3 le dibujas la boca y ella se la deja puesta hasta que se va | visto en el juego el 26 de diciembre |

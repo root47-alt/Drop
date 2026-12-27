@@ -9,7 +9,7 @@ export const E = {
   wall: t('Endings', 'Finales'), of: t('{n} of {m}', '{n} de {m}'), missing: t('{n} are missing.', 'Faltan {n}.'), missing1: t('One is missing.', 'Falta uno.'), all: t('The wall is full.', 'La pared está llena.'),
   hint: t('Number {n}', 'Número {n}'), noHint: t('No more hints. She has moved in.', 'No quedan pistas. Ya se mudó aquí.'),
   // ---- in the scenes
-  cut: t('And ANOTHER thing, lampy, your curt', 'Y OTRA cosa, lamparita, tus cort'), nine: t('Nine days later', 'Nueve días después'), haha: t('ha', 'ja'),
+  cut: t('And ANOTHER thing, lampy, Mommy is not ma', 'Y OTRA cosa, lamparita, a Mami el dinero no le sa'), nine: t('Nine days later', 'Nueve días después'), haha: t('ha', 'ja'),
   label: t('CLOTHES MOTH', 'POLILLA DE LA ROPA'), trainee: t('TRAINEE', 'APRENDIZ'), thursday: t('THU', 'JUE'), shopName: t("WATT'S", 'WATT'), opposite: t('across the street', 'enfrente'),
   now: t('now', 'ahora'), nolights: t('@nolights', '@nolights'), noa: t('Noa', 'Noa'), you: t('you', 'tú'), guest: t('guest book', 'libro de visitas'),
   // ---- after WINNER: her credits break off
@@ -35,7 +35,7 @@ export const CREDITS: readonly Line[] = [
   { id: 'top', head: t('ELECTRICITY BILL', 'RECIBO DE LUZ') },
   { id: 'sub', text: t('for one week, always at 3:04', 'por una semana, siempre a las 3:04') },
   { id: 'lumi', who: t('Lumi', 'Lumi'), what: t('as herself, mostly', 'como ella misma, casi siempre'), w: '-6 W' },
-  { id: 'mouth', who: t('Her mouth', 'Su boca'), what: t('lipstick, holds 24 hours', 'labial, dura 24 horas'), w: '100 W' },
+  { id: 'mouth', who: t('Her mouth', 'Su boca'), what: t('as Mommy, holds 24 hours', 'en el papel de Mami, dura 24 horas'), w: '100 W' },
   { id: 'lamp', who: t('The lamp', 'La lámpara'), what: t('no comment', 'sin comentarios'), w: '60 W' },
   { id: 'noa', who: t('Noa', 'Noa'), what: t('still typing', 'sigue escribiendo'), w: '5 W' },
   { id: 'watt', who: t('Watt', 'Watt'), what: t('nearly has a wing', 'ya casi tiene un ala'), w: '1 W' },
@@ -77,8 +77,8 @@ export const CORRECTION: readonly Line[] = [
 export const FAKE = {
   title: t('THE END', 'FIN'),
   lines: [
-    t('A game by LUMI', 'Un juego de LUMI'), t('Starring LUMI', 'Con LUMI'), t('and, as the lamp, the LAMP', 'y, como la lámpara, la LÁMPARA'), t('Directed by LUMI, from the table', 'Dirigido por LUMI, desde la mesa'), t('Wings: LUMI. All FOUR', 'Alas: LUMI. Las CUATRO'),
-    t('Stunts: LUMI. It was ONE stunt', 'Acrobacias: LUMI. Fue UNA sola'), t('Singing: LUMI and a FRIDGE', 'Voces: LUMI y un REFRIGERADOR'), t('Lights: ON', 'Luces: ENCENDIDAS'), t('You were played by YOU. Quite well', 'En tu papel: TÚ. Bastante bien'),
+    t('A game by LUMI', 'Un juego de LUMI'), t('Starring LUMI as MOMMY', 'Con LUMI en el papel de MAMI'), t('and, as the lamp, the LAMP', 'y, como la lámpara, la LÁMPARA'), t('Directed by MOMMY, from the table', 'Dirigido por MAMI, desde la mesa'), t('Wings: LUMI. All FOUR', 'Alas: LUMI. Las CUATRO'),
+    t('Stunts: LUMI. It was ONE stunt', 'Acrobacias: LUMI. Fue UNA sola'), t('Singing: LUMI and a FRIDGE', 'Voces: LUMI y un REFRIGERADOR'), t('Lights: ON', 'Luces: ENCENDIDAS'), t('You were played by YOU. Mommy CRIED', 'En tu papel: TÚ. Mami LLORÓ'),
   ],
   last: t('No moths were SAD during the making of thi', 'Ninguna polilla estuvo TRISTE durante la realización de es'),
 } as const;

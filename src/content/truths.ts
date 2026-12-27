@@ -5,6 +5,7 @@ import type { Truth } from './types.ts';
  * Reward "Truth": the player picks one of two questions and she answers in writing. Always true (DESIGN 5.1).
  * No pose sets the mouth, so every answer also works on night 6 after the smile came off.
  * Sorted by the first night they can come up. Offer the newest ones first: those from nights 5 and 6 have few chances.
+ * "mother" is the last one on purpose: first the kitchen window and the soup ("mommy"), then the mother who had to leave early.
  */
 export const truths: Truth[] = [
   { id: 'age', from: 1, q: t('Are you really 26?', '¿De verdad tienes 26?'), a: [
@@ -56,6 +57,12 @@ export const truths: Truth[] = [
     { write: t('i keep trying to look at you one at a time.', 'intento mirar a cada quien por separado.'), pose: { eyes: 'away', ant: 'twitch' } },
     { write: t('one of you is very bright.', 'alguien ahí brilla mucho.'), pose: { eyes: 'closed', ant: 'up' } },
   ] },
+  { id: 'mommy', from: 5, q: t('Who taught you to shout?', '¿Quién te enseñó a gritar así?'), a: [
+    { write: t('a kitchen window. there was a mother in it.', 'la ventana de una cocina. adentro había una mamá.'), pose: { eyes: 'away', ant: 'up', wings: 'calm' } },
+    { write: t("first she shouts. then there's soup.", 'primero grita. después hay sopa.'), pose: { eyes: 'calm', ant: 'calm' } },
+    { wait: 600 },
+    { write: t('i never get as far as the soup.', 'yo nunca llego a la sopa.'), pose: { eyes: 'closed', ant: 'droop', wings: 'fold' } },
+  ] },
   { id: 'thirsty', from: 5, q: t('Are you really thirsty?', '¿De verdad tienes sed?'), a: [
     { write: t('my mouth said so.', 'eso dijo mi boca.'), pose: { eyes: 'calm', ant: 'calm' } },
     { write: t('it also said i was good at cards.', 'también dijo que soy buena para las cartas.'), pose: { eyes: 'sly', ant: 'droop' } },
@@ -73,5 +80,11 @@ export const truths: Truth[] = [
     { write: t('yes.', 'sí.'), pose: { body: 'low', eyes: 'wide', ant: 'flat' } },
     { write: t("it's right behind me.", 'está justo detrás de mí.'), pose: { eyes: 'away', wings: 'fold' } },
     { write: t('act normal.', 'actúa normal.'), pose: { body: 'sit', eyes: 'calm', ant: 'calm', wings: 'calm' } },
+  ] },
+  { id: 'mother', from: 6, q: t('What was your mother like?', '¿Cómo era tu mamá?'), a: [
+    { write: t('busy. three hundred of us in one evening.', 'ocupada. fuimos trescientos en una noche.'), pose: { eyes: 'calm', ant: 'calm', wings: 'calm' } },
+    { write: t("she'd left before any of us were up.", 'se fue antes de que nos despertáramos.'), pose: { eyes: 'away', ant: 'droop', wings: 'fold' } },
+    { wait: 600 },
+    { write: t('she left breakfast out, though. a whole tree.', 'dejó el desayuno, eso sí. un árbol entero.'), pose: { eyes: 'calm', ant: 'up' } },
   ] },
 ];

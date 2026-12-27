@@ -30,5 +30,5 @@ Every achievement needs a picture of its own, 256 x 256, called `NAME_ACHIEVED.p
 | `ARTIST` |  | **A REAL Artist**<br>Draw her mouth for her. | **Mano de ARTISTA**<br>Dibújale la boca. |
 | `NOES` |  | **Nicely, Though**<br>Tell her an honest no three times. | **De buena manera**<br>Dile tres veces un no honesto. |
 | `NOTICED` | yes | **My Hand Slipped**<br>Take the Blackout from her when you know exactly where it is. | **Se me fue la mano**<br>Quítale el Apagón sabiendo perfectamente dónde está. |
-| `INSOMNIA_5` |  | **Five More Minutes**<br>Reach night 5 in Insomnia. | **Cinco minutitos más**<br>Llega a la noche 5 en Insomnio. |
+| `INSOMNIA_5` |  | **Five More HOURS**<br>Reach night 5 in Insomnia. | **Cinco HORITAS más**<br>Llega a la noche 5 en Insomnio. |
 | `INSOMNIA_12` |  | **The Milk Has an Idea**<br>Reach night 12 in Insomnia. | **La leche tiene una idea**<br>Llega a la noche 12 en Insomnio. |

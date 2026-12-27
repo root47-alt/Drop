@@ -7,10 +7,11 @@ const inside: Beat[] = [
   { pose: { body: 'sit', eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'calm' } },
   { say: t("Hi, GORGEOUS!~ Mommy's HERE.", '¡Hola, PRECIOSA!~ Ya llegó MAMI.'), pose: { eyes: 'away' } },
   { tell: t('She is talking to the lamp.', 'Le está hablando a la lámpara.') },
-  { say: t('On all night? All by YOURSELF? Does nobody even DUST you?', '¿Toda la noche encendida? ¿Tú SOLITA? ¿Y nadie te quita el POLVO?'), pose: { eyes: 'away', ant: 'up' } },
+  { say: t('On all night? All by YOURSELF? Does nobody even DUST you?', '¿Toda la noche encendida? ¿Tú SOLITA? ¿Y nadie te pasa ni un TRAPITO?'), pose: { eyes: 'away', ant: 'up' } },
   { say: t('Oh.', 'Ah.'), pose: { eyes: 'calm', mouth: 'flat', ant: 'calm' } },
   { say: t('You come with it.', 'Tú vienes con ella.'), pose: { eyes: 'sly', mouth: 'smirk' } },
   { say: t('Well! Mommy has TWO hands.~', '¡Bueno! Mami tiene DOS manos.~'), pose: { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' } },
+  { fx: 'pat-lamp' }, { fx: 'pat' }, // the lamp first, then you
   { ask: [
     { t: t('Who are you?', '¿Quién eres?'), then: [{ say: t('Lumi! But everybody calls me MOMMY.~ I ASK them to.', '¡Lumi! Pero todo el mundo me dice MAMI.~ Yo se los PIDO.'), pose: { wings: 'open', eyes: 'happy', mouth: 'grin' } }] },
     { t: t("It's three in the morning.", 'Son las tres de la mañana.'), then: [{ say: t("I KNOW!~ And look at you, still UP. Mommy's so proud.", '¡Ya SÉ!~ Y tú sin DORMIR. Qué orgullo para Mami.'), pose: { eyes: 'happy', mouth: 'grin' } }] },
@@ -74,7 +75,7 @@ export const night0: NightScript = {
     { tell: t('3:04. A tap on the glass. You had already undone the latch.', 'Las 3:04. Tocan el vidrio. Ya le habías quitado el seguro a la ventana.') },
     { fx: 'window' }, { fx: 'wind' },
     { pose: { body: 'sit', eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'open' } },
-    { say: t('Hi, gorgeous!~ Hi, lampy!~ See? Mommy has no FAVOURITES.', '¡Hola, preciosa!~ ¡Hola, lamparita!~ ¿Ves? Mami no tiene PREFERENCIAS.'), pose: { eyes: 'away' } },
+    { say: t('Hi, gorgeous!~ Hi, lampy!~ See? Mommy has no FAVOURITES.', '¡Hola, preciosa!~ ¡Hola, lamparita!~ ¿Ves? Mami no tiene FAVORITOS.'), pose: { eyes: 'away' } },
     { fx: 'page' },
     { write: t('lumi, 26. here for: see last week.', 'lumi, 26. motivo de la visita: véase la semana pasada.') },
     { say: t("Mommy's been practising. You won't get ANYTHING out of this face.~", 'Mami estuvo practicando. De esta cara no vas a sacar NADA.~'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'twitch', wings: 'flap' } },

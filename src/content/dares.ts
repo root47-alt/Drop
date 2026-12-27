@@ -17,7 +17,7 @@ export const dares: Dare[] = [
     { tell: t('You hold a page up to her. It gets no brighter. You turn the page anyway, to be polite.', 'Le acercas una página. No se ilumina nada. Aun así pasas a la siguiente, por cortesía.') },
     { fx: 'click' },
     { tell: t('You switch her off. Nothing happens.', 'La apagas. No pasa nada.') },
-    { say: t('There is no OFF. This is the DELUXE model.', 'No trae APAGADO. Es el modelo de LUJO.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'twitch' } },
+    { say: t('Mommy has no OFF.~ This is the DELUXE model.', 'Mami no tiene botón de APAGADO.~ Es el modelo de LUJO.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'twitch' } },
   ] },
   { id: 'fridge', from: 2, t: t('Compliment the fridge light', 'Échale un piropo al refrigerador'), beats: [
     { fx: 'fridge' },
@@ -35,6 +35,15 @@ export const dares: Dare[] = [
     { tell: t('Six floors down, a cat stops walking and looks up.', 'Seis pisos más abajo, un gato se detiene y mira hacia arriba.') },
     { pose: { body: 'low', eyes: 'wide', ant: 'flat', wings: 'fold' }, ms: 700 },
     { tell: t('She has never seen those ears before in her life.', 'Ella no ha visto esas orejas en su vida.') },
+  ] },
+  { id: 'story', from: 3, t: t('Tell the lamp a bedtime story', 'Cuéntale un cuento a la lámpara'), beats: [
+    { tell: t('She pulls her chair up to the lamp and tucks in the cable.', 'Arrima la silla a la lámpara y le arropa el cable.') },
+    { say: t('Once upon a time there was a LAMP.~ And in the wall there lived a SWITCH.', 'Había una vez una LÁMPARA.~ Y en la pared vivía un INTERRUPTOR.'), pose: { body: 'lean', eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' } },
+    { fx: 'flicker' },
+    { say: t('No, no! He was a NICE switch! He only clicked ONCE.', '¡No, no! ¡Era un interruptor BUENO! Solo hizo clic UNA vez.'), pose: { eyes: 'wide', mouth: 'open', ant: 'twitch', wings: 'calm' } },
+    { fx: 'pat-lamp' },
+    { say: t("Shh.~ There's no SWITCH under the table. Mommy LOOKED.", 'Shh.~ Debajo de la mesa no hay ningún INTERRUPTOR. Mami ya MIRÓ.'), pose: { eyes: 'calm', mouth: 'smile', ant: 'droop', wings: 'fold' } },
+    { tell: t('Tonight the lamp will only sleep with the light on.', 'Esta noche la lámpara solo quiere dormir con la luz encendida.') },
   ] },
   { id: 'plane', from: 3, t: t('Land a plane', 'Haz aterrizar un avión'), beats: [
     { tell: t('A small light is blinking over the city. She climbs on the chair and opens both wings.', 'Una lucecita parpadea sobre la ciudad. Se sube a la silla y abre las dos alas.') },
@@ -63,7 +72,7 @@ export const dares: Dare[] = [
     { say: t("\"Pay by the ninth.\" There's a DEADLINE! Oh, this is GOOD.", '"Fecha límite de pago." ¡Hay FECHA LÍMITE! Ay, qué BUENO está.'), pose: { body: 'sit', eyes: 'wide', mouth: 'grin', ant: 'twitch', wings: 'fold' } },
   ] },
   { id: 'whisper', from: 3, t: t('Whisper', 'Habla bajito'), beats: [
-    { say: t('THIS is me whispering.', 'ASÍ hablo bajito.'), pose: { body: 'lean', eyes: 'sly', mouth: 'smirk', ant: 'flat', wings: 'fold' } },
+    { say: t('THIS is Mommy whispering.', 'ASÍ habla Mami bajito.'), pose: { body: 'lean', eyes: 'sly', mouth: 'smirk', ant: 'flat', wings: 'fold' } },
     { fx: 'thud' },
     { tell: t('Downstairs, the neighbour hits the ceiling with a broom.', 'Abajo, tu vecino golpea el techo con una escoba.') },
     { say: t("Somebody's LISTENING to us!", '¡Alguien nos está OYENDO!'), pose: { eyes: 'wide', mouth: 'grin', ant: 'up', wings: 'open' } },

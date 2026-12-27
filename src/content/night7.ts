@@ -6,7 +6,8 @@ import type { NightScript } from './types.ts';
  * Body note: ant 'right' means her antennae lean to the window. Nobody ever mentions it. Body 'gone' with open eyes: she is outside.
  * After { fx: 'camera' } the drawing stands in for every mouth shape. The names still choose her hum (laugh, grin) and are what
  * you see if nothing was drawn. Never name 'none' after that point: it would hide the drawing.
- * There are no "won" and "lost" barks on purpose: the endings speak first.
+ * There are no "won" and "lost" barks on purpose: the endings speak first. Nor "called" and "asks": nothing about her can be
+ * caught tonight and she does not ask about single cards, so nobody would ever hear them.
  */
 export const night7: NightScript = {
   id: 7,
@@ -34,6 +35,8 @@ export const night7: NightScript = {
     { tell: t('The notebook is still on the table. She signs in.', 'La libreta sigue en la mesa. Ella se registra.') },
     { write: t('lumi, 26. here for: the toast.', 'lumi, 26. motivo de la visita: el pan tostado.') },
     { tell: t('The line above it is hers too. It says "the lamp".', 'La línea de arriba también es suya. Dice "la lámpara".') },
+    { fx: 'pat-lamp' },
+    { tell: t('The lamp gets two pats, the kind people get when they retire.', 'La lámpara recibe dos palmaditas, de esas que se dan cuando alguien se jubila.') },
     { wait: 700 },
     { if: { why: 'sleep' }, then: [
       { write: t("the first night you said you can't sleep.", 'la primera noche dijiste que no puedes dormir.'), pose: { eyes: 'calm', ant: 'calm' } },
@@ -56,14 +59,17 @@ export const night7: NightScript = {
     { show: 'spoon' },
     { tell: t('She looks at it in a spoon. It takes a while. It is a small spoon.', 'Se mira en una cuchara. Tarda un rato. Es una cuchara chica.') },
     { show: null }, { fx: 'music' }, { pose: { body: 'sit', eyes: 'wide', mouth: 'laugh', ant: 'up', wings: 'open' }, ms: 300 },
-    { say: t('I look like a BUS. I LOVE it.', 'Parezco un AUTOBÚS. Me ENCANTA.'), near: 'smile' },
+    { say: t('Mommy looks like a BUS!~ I LOVE it.', '¡Mami parece un AUTOBÚS!~ Me ENCANTA.'), near: 'smile' },
     { ask: [
       { t: t('Which bus?', '¿Qué autobús?'), then: [{ say: t('The NINE. It stops right at your window.', 'El NUEVE. Para justo en tu ventana.'), pose: { eyes: 'happy', mouth: 'grin', wings: 'flap' } }] },
       { t: t("It's a bit crooked.", 'Quedó un poco torcida.'), then: [{ say: t("Crooked? It's going round a CORNER.", '¿Torcida? Está dando la VUELTA.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'up' } }] },
-      { t: t('It suits you.', 'Te queda bien.'), do: { att: 1 }, then: [{ say: t("I KNOW. I'm going to wear it out.", 'Ya SÉ. Me la llevo puesta.'), pose: { eyes: 'closed', mouth: 'smile', ant: 'right' } }] },
+      { t: t('It suits you, Mommy.', 'Te queda bien, Mami.'), do: { att: 1 }, then: [{ if: { flag: 'thanked' },
+        then: [{ say: t('Thank YOU, lampy!~ See? No FRIDGE.', '¡Gracias a TI, lamparita!~ ¿Ves? Sin REFRIGERADOR.'), pose: { eyes: 'happy', mouth: 'smile', ant: 'up', blush: 0.6 } }], // night 3: "Thank you, Mommy." sent her to stand in front of it
+        else: [{ say: t("I KNOW!~ Mommy's going to wear it OUT.", '¡Ya SÉ!~ Mami se la lleva PUESTA.'), pose: { eyes: 'closed', mouth: 'smile', ant: 'right', blush: 0.6 } }] }] },
     ] },
     { tell: t('She is loud again. It is the kind of loud people are in the shower.', 'Vuelve a hacer ruido. Es el ruido que hace la gente cuando canta en la ducha.') },
-    { say: t('Seven pairs, lampy. Cancel your MORNING.', 'Siete parejas, lamparita. Cancela tu MAÑANA.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'right', wings: 'open' } },
+    { say: t("You drew this all by YOURSELF!~ Mommy's so proud. So am I.", '¡Y la dibujaste SIN AYUDA!~ Qué orgullo para Mami. Para mí también.'), pose: { body: 'lean', eyes: 'happy', mouth: 'grin', ant: 'calm', wings: 'open' } },
+    { say: t("Did you go to the bathroom? It's SEVEN pairs.", '¿Ya fuiste al BAÑO? Son SIETE parejas.'), pose: { body: 'sit', eyes: 'happy', mouth: 'grin', ant: 'right', wings: 'open' } },
   ],
   enterAgain: [
     { pose: { body: 'gone', eyes: 'calm', mouth: 'none', ant: 'calm', wings: 'calm' } },
@@ -80,32 +86,32 @@ export const night7: NightScript = {
     { write: t('lumi, 26. here for: the toast. still.', 'lumi, 26. motivo de la visita: el pan tostado. todavía.') },
     { write: t('the one you drew lasted longer than the box said. same person, please. different bus.', 'la que dibujaste duró más de lo que decía la caja. la misma persona, por favor. otro autobús.'), pose: { eyes: 'closed', body: 'lean', ant: 'calm' } },
     { fx: 'camera' }, { pose: { body: 'sit', eyes: 'wide', mouth: 'laugh', ant: 'up', wings: 'open' }, ms: 400 }, { fx: 'music' },
-    { say: t('Ooh! This one goes to the BEACH!', '¡Uy! ¡Este va a la PLAYA!'), near: 'smile' },
-    { say: t('Seven pairs. You know how it ends. No SPOILERS.', 'Siete parejas. Ya sabes cómo termina. No me CUENTES.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'right', wings: 'open' } },
+    { say: t('Ooh! This one goes to the BEACH!~ Mommy packed TOAST!', '¡Uy! ¡Este va a la PLAYA!~ ¡Mami ya hizo el PAN TOSTADO!'), near: 'smile' },
+    { say: t("Seven pairs. We know how it ends. Don't tell MOMMY.", 'Siete parejas. Ya sabemos cómo termina. No le digas a MAMI.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'right', wings: 'open' } },
   ],
   won: [null],
   lost: [null],
   leave: [],
   barks: {
     deal: [
-      { say: t('Tickets, please! I mean CARDS.', '¡Boletos, por favor! Digo, CARTAS.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'open' } },
+      { say: t("All ABOARD!~ Mommy's driving. I never got a LICENCE.", '¡Todo el mundo a BORDO!~ Maneja Mami. Yo no tengo LICENCIA.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'open' } },
       { say: t('Evening, MOON. Sit anywhere.', 'Buenas noches, LUNA. Siéntate donde quieras.'), pose: { eyes: 'away', mouth: 'smile', ant: 'right' } },
+      { say: t("Mommy's back by popular DEMAND!~ I DEMANDED it.", '¡Mami vuelve a petición del PÚBLICO!~ El público soy YO.'), pose: { eyes: 'sly', mouth: 'grin', ant: 'twitch', wings: 'open' } },
     ],
     last: [
       { say: t('Who turned the MUSIC down?', '¿Quién bajó la MÚSICA?'), pose: { eyes: 'wide', ant: 'right', wings: 'fold' } },
       { say: t('We have ALL night, lampy! What time is it?', '¡Tenemos TODA la noche, lamparita! ¿Qué hora es?'), pose: { eyes: 'away', ant: 'right', wings: 'calm' } },
     ],
     youTook: [
-      { say: t('Lucky you! You got the WINDOW seat!', '¡Qué suerte! ¡Te tocó VENTANILLA!'), pose: { eyes: 'happy', mouth: 'laugh', ant: 'calm', wings: 'flap' } },
-      { say: t('It comes with a free MOON! Look at me instead.', '¡Incluye una LUNA gratis! Mejor mírame a mí.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'right', body: 'lean' } },
+      { say: t('Lucky LAMPY! Mommy saved you the WINDOW seat!', '¡Qué suerte, LAMPARITA! ¡Mami te guardó la VENTANILLA!'), pose: { eyes: 'happy', mouth: 'laugh', ant: 'calm', wings: 'flap' } },
+      { say: t("Look, a MOON! Wave to the nice moon.~ That's ENOUGH.", '¡Mira, una LUNA! Saluda a la señora.~ SUFICIENTE.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'right', body: 'lean' } },
+      { say: t("Don't blame ME! You drew MOMMY!", '¡A mí no me MIRES! ¡A Mami la dibujaste TÚ!'), pose: { eyes: 'closed', mouth: 'laugh', ant: 'twitch', wings: 'fold' } },
     ],
     youDodged: [
-      { say: t('Well played! BOO! Look, this mouth does BOTH!', '¡Bien jugado! ¡BUU! ¡Mira, esta boca hace las DOS cosas!'), pose: { eyes: 'closed', mouth: 'laugh', ant: 'droop', wings: 'fold' } },
+      { say: t('BOO! That was MOMMY. Well played! That was ME.', '¡BUU! Esa fue MAMI. ¡Bien jugado! Esa fui YO.'), pose: { eyes: 'closed', mouth: 'laugh', ant: 'droop', wings: 'fold' } },
       { say: t("You've read me all week and I'm only one PAGE!", '¡Llevas toda la semana leyéndome y soy una sola PÁGINA!'), pose: { eyes: 'wide', mouth: 'open', ant: 'up' } },
-    ],
-    called: [
-      { say: t("Don't blame me! YOU drew this mouth!", '¡A mí no me mires! ¡Esta boca la dibujaste TÚ!'), pose: { eyes: 'closed', mouth: 'laugh', ant: 'twitch', wings: 'fold' } },
       { say: t("This mouth is an HOUR old. It'll say anything.", 'Esta boca tiene una HORA de vida. Dice cualquier cosa.'), pose: { eyes: 'away', mouth: 'wobble', ant: 'calm', wings: 'flap' } },
+      { say: t('You play like someone who had a good TEACHER.~ Go on. SAY it.', 'Juegas como quien tuvo una buena MAESTRA.~ Anda. DILO.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'up', body: 'lean' } },
     ],
     sheTook: [
       { say: t("Just like the bus. It comes when you're not LOOKING.", 'Igualito que el autobús. Llega cuando no MIRAS.'), pose: { eyes: 'closed', mouth: 'grin', ant: 'droop', wings: 'droop' } },
@@ -113,7 +119,8 @@ export const night7: NightScript = {
     ],
     sheDodged: [
       { say: t('HA! Not my stop!', '¡JA! ¡Esa no es mi parada!'), pose: { eyes: 'happy', mouth: 'laugh', ant: 'right', wings: 'open' } },
-      { say: t("I'd like to thank my left antenna. And TOAST.", 'Quiero agradecerle a mi antena izquierda. Y al PAN.'), pose: { eyes: 'closed', mouth: 'smile', ant: 'left', body: 'back' } },
+      { say: t('Mommy would like to thank my left antenna.~ And TOAST.', 'Mami quiere agradecerle a mi antena izquierda.~ Y al PAN.'), pose: { eyes: 'closed', mouth: 'smile', ant: 'left', body: 'back' } },
+      { say: t('Was this seat TAKEN? It is NOW.~', '¿Este asiento estaba OCUPADO? AHORA sí.~'), pose: { eyes: 'sly', mouth: 'grin', ant: 'up', body: 'lean' } },
     ],
     fed: [
       { write: t("one less. you're getting good at this.", 'una menos. ya le estás agarrando la mano.'), pose: { eyes: 'calm', mouth: 'smile', ant: 'up', wings: 'open' } },
@@ -122,10 +129,6 @@ export const night7: NightScript = {
     thrice: [
       { say: t('The moon and I have a BET on that one.', 'La luna y yo hicimos una APUESTA por esa.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'right' } },
       { say: t("You're tucking it in, lampy. It's a CARD.", 'La estás arropando, lamparita. Es una CARTA.'), pose: { eyes: 'happy', mouth: 'smile', ant: 'calm', body: 'lean' } },
-    ],
-    asks: [
-      { say: t('This one? No hurry. I learned to WAIT.', '¿Esta? Sin prisa. Aprendí a ESPERAR.'), pose: { eyes: 'calm', mouth: 'smile', ant: 'calm', wings: 'calm' } },
-      { say: t('Excuse me, is this card TAKEN?', 'Disculpa, ¿esta carta está OCUPADA?'), pose: { eyes: 'sly', mouth: 'grin', ant: 'up', body: 'lean' } },
     ],
   },
 };

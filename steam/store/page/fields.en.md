@@ -33,7 +33,7 @@ Neither may go on a capsule picture. Valve allows only the art and the name ther
 | 26 achievements, 13 of them hidden | counted |
 | 7 kinds of bulb, 6 tricks | counted |
 | 10 house rules, 4 only in Insomnia | counted |
-| 16 questions she answers in writing, 10 dares | counted |
+| 18 questions she answers in writing, 11 dares | counted |
 | About 16,000 English words | counted, will change a little |
 | The first week fits into one evening | estimated from the texts: 55 to 80 minutes. Do not write "two hours", nothing supports that. A number may follow when people who have never played have been timed |
 | You draw her mouth on night 3 and she keeps it on until she leaves | seen in the game on 26 December |

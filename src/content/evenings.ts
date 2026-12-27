@@ -10,21 +10,25 @@ import type { AgainScript, Beat, EveningScript, Reply } from './types.ts';
  * - The effects of write / visit / fix are inside the beats. Tricks start on night 3, so evening 1 gives dust instead.
  * - Every picture of her has something in front of her mouth. Noa notices on evening 3.
  * - An excuse gains nothing, and she always knows. Until day 5 only @nolights says so. On day 6 she says it to you.
+ * - Chat and @lumi.glows are the painted mouth: Mommy while she shows off or fusses, "I" as soon as she is caught. So there is hardly any Mommy
+ *   in the chat of day 5 and none on day 6. @nolights never says the word, and never says what she shouted at the window on night 1. It only says whom it was for.
+ * - Noa hears the word on day 1, jokes about it every day, finds out on day 5 that it is the name of a lipstick, and on day 6 just asks how she is.
+ *   Watt believes it: your mother rang (day 5), your mother was at his window (second week, day 4). She does not go in before day 6 of that week.
  */
 export const evenings: EveningScript[] = [
   {
     day: 1,
     chat: [
-      t("HI! It's Lumi, from last night! I was the one with the WINGS.", '¡HOLA! ¡Soy Lumi, la de anoche! Yo era la de las ALAS.'),
+      t("HI!~ It's MOMMY, from last night! The one with the WINGS.", '¡HOLA!~ ¡Soy MAMI, la de la ventana! La de las ALAS.'),
       t("Your number was on the electricity bill. I couldn't put it DOWN.", 'Tu número estaba en el recibo de la luz. No pude SOLTARLO.'),
-      t("How's the LAMP? Did she ask about me?", '¿Cómo está la LÁMPARA? ¿Preguntó por mí?'),
+      t('That "LOVE you" was for the LAMP, obviously. How is she?', 'El "TE QUIERO" era para la LÁMPARA, claro. ¿Cómo está?'),
     ],
     replies: [
       { kind: 'sweet', t: t("She hasn't been the same since.", 'Desde anoche ya no es la misma.'), do: { att: 1 }, back: [
-        t('I KNEW it. Did she flicker? Tell me she FLICKERED.', 'Lo SABÍA. ¿Parpadeó? Dime que PARPADEÓ.'),
+        t('I KNEW it. Did she flicker? Tell Mommy she FLICKERED.', 'Lo SABÍA. ¿Parpadeó? Dile a Mami que PARPADEÓ.'),
       ] },
       { kind: 'excuse', t: t("Can't talk. Battery at 1%.", 'No puedo hablar. Batería al 1%.'), do: {}, back: [
-        t('Your last ONE percent? And you spent it on ME?', '¿Tu último UNO por ciento? ¿Y lo gastas en MÍ?'),
+        t('Your last ONE percent? And you spent it on MOMMY?', '¿Tu último UNO por ciento? ¿Y lo gastas en MAMI?'),
         t("@nolights: it says 84. you can read it from the tree. i didn't say anything", '@nolights: dice 84. se lee desde el árbol. no dije nada'),
       ] },
       { kind: 'honest', t: t("I'm fine too, thanks.", 'Yo también estoy bien, gracias.'), do: { trust: 1 }, back: [
@@ -33,15 +37,16 @@ export const evenings: EveningScript[] = [
       ] },
     ],
     onRead: { do: { att: -1 }, back: [
-      t("Two little BLUE lights! For ME? You shouldn't have!", '¡Dos lucecitas AZULES! ¿Para MÍ? ¡No te hubieras molestado!'),
+      t("Two little BLUE lights! For MOMMY?~ You shouldn't have!", '¡Dos lucecitas AZULES! ¿Para MAMI?~ ¡No te hubieras molestado!'),
       t('@nolights: i know what the two blue ticks mean', '@nolights: sé lo que significan las dos marquitas azules'),
     ] },
     glows: [
-      { t: t('Made a FRIEND last night! Sixty watts. Warm white. Comes with a PERSON.', '¡Anoche hice una AMIGA! Sesenta watts. Luz cálida. Viene con una PERSONA.'), at: t('a ROOFTOP', 'una AZOTEA'), pic: { pose: { eyes: 'away', ant: 'up', wings: 'open' }, prop: 'lamp' } },
+      { t: t('Mommy made a FRIEND!~ Sixty watts. Warm white. Comes with a PERSON.', '¡Mami hizo una AMIGA!~ Sesenta watts. Luz cálida. Viene con una PERSONA.'), at: t('a ROOFTOP', 'una AZOTEA'), pic: { pose: { eyes: 'away', ant: 'up', wings: 'open' }, prop: 'lamp' } },
       { t: t("This is my ONLY account. There isn't another one. Stop LOOKING.", 'Esta es mi ÚNICA cuenta. No hay otra. Dejen de BUSCAR.'), pic: { pose: { eyes: 'sly', ant: 'twitch', wings: 'calm' }, prop: 'thumb' } },
     ],
     nolights: [
       { t: t('i have one follower. nobody move', 'me sigue una persona. que nadie se mueva') },
+      { t: t("it wasn't for the lamp. i turned round to see who'd said it. drainpipe", 'no era para la lámpara. me di la vuelta para ver quién lo había dicho. ahí estaba la cañería') },
       { t: t('was on my way somewhere last night. there was a light on', 'anoche iba camino a otro lado. había una luz encendida'), at: t('a tree', 'un árbol') },
     ],
     secret: [
@@ -55,6 +60,7 @@ export const evenings: EveningScript[] = [
     noa: [
       t('wait. through the window. SIXTH floor. is she asking you for money', 'espera. por la ventana. SEXTO piso. ¿te está pidiendo dinero?'),
       t('what do you mean light bulbs. HOW MANY WATTS', '¿cómo que focos? ¿DE CUÁNTOS WATTS?'),
+      t('hold on. she calls herself WHAT', 'perdón, ¿se hace llamar CÓMO?'),
     ],
     write: [
       { if: { again: true },
@@ -97,12 +103,13 @@ export const evenings: EveningScript[] = [
     day: 2,
     chat: [
       t('If your neighbour asks, last night was a pigeon. A very PRETTY one.', 'Si tu vecino pregunta, lo de anoche fue una paloma. Una muy BONITA.'),
-      t('Now hold the phone up to the lamp. I have something to SAY.', 'Ahora acércale el teléfono a la lámpara. Tengo algo que DECIRLE.'),
+      t('Now hold the phone up to the lamp. Mommy wants a WORD.', 'Acerca el teléfono a la lámpara. Mami quiere HABLAR con ella.'),
     ],
     replies: [
       { kind: 'sweet', t: t("Okay. She's listening.", 'Ya. Te está escuchando.'), do: { att: 1 }, back: [
-        t("Hi, GORGEOUS. It's me. Blink if they never DUST you.", 'Hola, PRECIOSA. Soy yo. Parpadea si nunca te quitan el POLVO.'),
-        t('I SAW that.', 'Eso lo VI.'),
+        t("Hi, GORGEOUS!~ It's Mommy. You never CALL.", '¡Hola, PRECIOSA!~ Soy Mami. Nunca me LLAMAS.'),
+        t("Blink if they won't LET you. ...I SAW that.", 'Parpadea si no te DEJAN. ...Ya te VI.'),
+        t('LOVE you!~ No, YOU hang up. ...Put your PERSON back on.', '¡TE QUIERO!~ No, cuelga TÚ. ...Pásame a tu PERSONA.'),
       ] },
       { kind: 'excuse', t: t("She's asleep.", 'Está dormida.'), do: {}, back: [
         t('With the light ON? What a PROFESSIONAL.', '¿Con la luz ENCENDIDA? Qué PROFESIONAL.'),
@@ -115,15 +122,16 @@ export const evenings: EveningScript[] = [
     ],
     onRead: { do: { att: -1 }, back: [
       t('So QUIET. Oh! You already gave her the phone!', 'Qué SILENCIO. ¡Ah! ¡Ya le diste el teléfono!'),
-      t('Hi, gorgeous. Great TALK.', 'Hola, preciosa. Qué buena CHARLA.'),
+      t('Hi, gorgeous! Great TALK.~ LOVE you! Bye!', '¡Hola, preciosa! Qué buena CHARLA.~ ¡TE QUIERO! ¡Bye!'),
     ] },
     glows: [
       { t: t("Somebody on the 9 bus called me a BUTTERFLY. I've blocked the BUS.", 'Alguien en el autobús 9 me dijo MARIPOSA. Ya bloqueé al AUTOBÚS.'), pic: { pose: { eyes: 'cross', ant: 'flat', wings: 'open' }, prop: 'cup' } },
-      { t: t('Had cake for lunch. The WHOLE cake. Very good. Very ROUND.', 'Almorcé pastel. El pastel ENTERO. Muy rico. Muy REDONDO.'), at: t('PARIS', 'PARÍS'), pic: { pose: { eyes: 'closed', ant: 'up', wings: 'calm' }, prop: 'cake' } },
+      { t: t('Mommy had cake for lunch.~ The WHOLE cake. Very good. Very ROUND.', 'Mami almorzó pastel.~ El pastel ENTERO. Muy rico. Muy REDONDO.'), at: t('PARIS', 'PARÍS'), pic: { pose: { eyes: 'closed', ant: 'up', wings: 'calm' }, prop: 'cake' } },
     ],
     nolights: [
       { t: t("went to another window first. it had a television in it. i'm not proud", 'primero fui a otra ventana. tenía un televisor adentro. no me enorgullece') },
       { t: t('it was dark for four seconds last night. i remember all four', 'anoche estuvo oscuro cuatro segundos. me acuerdo de los cuatro'), at: t('the same tree', 'el mismo árbol') },
+      { t: t('for the record. i know where the lamp is', 'que conste. sí sé dónde está la lámpara') },
     ],
     secret: [
       { trust: 2, post: { t: t("asked about tomorrow last night. it's not a word i use much", 'anoche pregunté por mañana. no es una palabra que use mucho') } },
@@ -134,7 +142,7 @@ export const evenings: EveningScript[] = [
       wings: { t: t('opened my wings at nothing eighty times. a pigeon applauded, or left. same sound', 'abrí las alas ochenta veces por nada. una paloma aplaudió, o se fue. suena igual') },
     },
     noa: [
-      t("so she tried your NEIGHBOUR'S window first", 'o sea que primero probó con la ventana del VECINO'),
+      t("so mommy tried your NEIGHBOUR'S window first", 'o sea que mami primero probó con la ventana del VECINO'),
       t('ask her if she has a ROUTE', 'pregúntale si tiene una RUTA'),
     ],
     watt: t('Bulbs start at two. Questions start at five.', 'Los focos, desde dos. Las preguntas, desde cinco.'),
@@ -167,11 +175,11 @@ export const evenings: EveningScript[] = [
       { if: { again: true },
         then: [
           { tell: t('The note on the stairs has one new line: NOBODY TELL ME HOW IT ENDS.', 'El papel de la escalera tiene un renglón nuevo: QUE NADIE ME CUENTE EL FINAL.') },
-          { tell: t('Underneath, in pink lipstick: she opens the WINDOW. Signed, a pigeon.', 'Debajo, con labial rosa: ella abre la VENTANA. Firma: una paloma.') },
+          { tell: t('Underneath, in lipstick: she opens the WINDOW. Signed, a pigeon.', 'Debajo, con labial: ella abre la VENTANA. Firma: una paloma.') },
         ],
         else: [
           { tell: t('On your way up with a new bulb you pass the note on the stairs. Two new lines: WHO HIT MY WINDOW. WHO STEALS HALF A CURTAIN.', 'Subes con un foco nuevo y pasas junto al papel de la escalera. Dos renglones más: ¿QUIÉN CHOCÓ CON MI VENTANA? ¿QUIÉN SE ROBA MEDIA CORTINA?') },
-          { tell: t('Somebody has answered in pink lipstick: a very PRETTY pigeon.', 'Alguien contestó con labial rosa: una paloma muy BONITA.') },
+          { tell: t('Somebody has answered in lipstick: a very PRETTY pigeon.', 'Alguien contestó con labial: una paloma muy BONITA.') },
         ] },
       { fx: 'bulb' }, { do: { light: 1 } },
     ],
@@ -179,8 +187,9 @@ export const evenings: EveningScript[] = [
   {
     day: 3,
     chat: [
-      t("I looked into it. Noa doesn't GLOW. What a nice person.", 'Ya investigué. Noa no BRILLA. Qué buena persona.'),
-      t('I forgot my umbrella at yours. By ACCIDENT. Is it EATING?', 'Se me olvidó el paraguas en tu casa. Sin QUERER. ¿Está comiendo BIEN?'),
+      t("Mommy looked into Noa. Doesn't GLOW. What a nice person.", 'Mami ya investigó a Noa. No BRILLA. Qué buena persona.'),
+      t('I forgot my umbrella at yours. By ACCIDENT.', 'Se me olvidó el paraguas en tu casa. Sin QUERER.'),
+      t('Mommy worries.~ Has it EATEN? Send a PICTURE.', 'Mami se preocupa.~ ¿Ya COMIÓ? Manda FOTO.'),
     ],
     replies: [
       { kind: 'sweet', t: t('It has its own hook now.', 'Ya tiene su propio gancho.'), do: { att: 1 }, back: [
@@ -188,6 +197,7 @@ export const evenings: EveningScript[] = [
       ] },
       { kind: 'excuse', t: t('What umbrella?', '¿Qué paraguas?'), do: {}, back: [
         t('The one in the MIDDLE of the ROOM.', 'El que está en MEDIO del CUARTO.'),
+        t("You'd lose your BULBS if they weren't screwed IN.", 'No pierdes los FOCOS porque los tienes ENROSCADOS.'),
         t("@nolights: they've been stepping over it all day. very carefully", '@nolights: lleva todo el día esquivándolo. con mucho cuidado'),
       ] },
       { kind: 'no', t: t('Please pick it up tonight.', 'Llévatelo esta noche, por favor.'), do: { no: 1, trust: 1, att: -1 }, back: [
@@ -200,7 +210,7 @@ export const evenings: EveningScript[] = [
       t('The fourth floor across the street has a DIMMER, by the way.', 'El cuarto piso de enfrente tiene luz REGULABLE, por cierto.'),
     ] },
     glows: [
-      { t: t('A REAL artist did my lipstick last night. Look at it. LOOK.', 'Anoche me pintó los labios una mano de ARTISTA. Miren. MIREN.'), pic: { pose: { eyes: 'happy', ant: 'up', wings: 'open' }, prop: 'sleeve' } },
+      { t: t("A REAL artist did Mommy's lipstick last night.~ Look at it. LOOK.", 'Anoche a Mami le pintó los labios una mano de ARTISTA.~ Miren. MIREN.'), pic: { pose: { eyes: 'happy', ant: 'up', wings: 'open' }, prop: 'sleeve' } },
       { t: t('The moon has watched ALL my stories. Get a HOBBY.', 'La luna vio TODAS mis historias. Que se busque un PASATIEMPO.'), at: t('VIP area', 'zona VIP'), pic: { pose: { body: 'turn', eyes: 'away', ant: 'flat', wings: 'fold' }, prop: 'card' } },
     ],
     nolights: [
@@ -218,6 +228,7 @@ export const evenings: EveningScript[] = [
     noa: [
       t('serious question. does she like you or your electricity', 'pregunta seria. ¿le gustas tú o tu electricidad?'),
       t("you've been typing for four minutes", 'llevas cuatro minutos escribiendo'),
+      t("if it starts with 'mommy' i'm blocking you", "si empieza con 'mami', te bloqueo"),
     ],
     watt: t("That one? Fourteen years. That's not the price.", '¿Ese? Catorce años. No es el precio.'),
     write: [
@@ -260,12 +271,14 @@ export const evenings: EveningScript[] = [
   {
     day: 4,
     chat: [
-      t("Quick SURVEY! I'm making a chart.", '¡ENCUESTA rápida! Estoy haciendo una gráfica.'),
+      t('Quick SURVEY!~ Be HONEST with Mommy.', '¡ENCUESTA rápida!~ A Mami no se le MIENTE.'),
       t('Do I GLOW? Yes, very much, or BLINDING?', '¿Yo BRILLO? Opciones: sí, muchísimo o CEGADORA.'),
     ],
     replies: [
       { kind: 'sweet', t: t("Blinding. I'm typing by feel.", 'Cegadora. Escribo a tientas.'), do: { att: 1 }, back: [
         t("That's NINE votes for blinding! Eight are MINE!", '¡Ya van NUEVE votos por cegadora! ¡Ocho son MÍOS!'),
+        t('Careful, lampy! Text Mommy when you get HOME.~', '¡Con cuidado, lamparita! Avísale a Mami cuando llegues a CASA.~'),
+        t("@nolights: they're home. i can see the toaster", '@nolights: está en su casa. desde aquí veo la tostadora'),
       ] },
       { kind: 'excuse', t: t('It depends on the angle.', 'Depende del ángulo.'), do: {}, back: [
         t("WHICH angle? I'm moving IN.", '¿QUÉ ángulo? Me mudo AHÍ.'),
@@ -276,15 +289,17 @@ export const evenings: EveningScript[] = [
       ] },
     ],
     onRead: { do: { att: -1 }, back: [
-      t("No answer. You're SQUINTING.", 'No contestas. Ya te ENCANDILÉ.'),
+      t('No answer. GOOD. Never talk to STRANGERS.~', 'No contestas. BIEN. No hables con DESCONOCIDOS.~'),
+      t("That's how Mommy got IN.", 'Así entró MAMI.'),
     ] },
     glows: [
-      { t: t('New LOOK! The light goes straight THROUGH my wings now. Very exclusive.', '¡Cambio de LOOK! La luz ya me ATRAVIESA las alas. Muy exclusivo.'), pic: { pose: { eyes: 'closed', ant: 'droop', wings: 'open' }, prop: 'lamp' } },
-      { t: t('Back from my ceiling RETREAT. Great view. Lampy never once looked UP.', 'De vuelta de mi RETIRO en el techo. Gran vista. Lamparita nunca miró para ARRIBA.'), at: t('a SPA', 'un SPA'), pic: { pose: { body: 'flop', eyes: 'sly', ant: 'droop' }, prop: 'cup' } },
+      { t: t("Mommy's new LOOK!~ The light goes straight THROUGH my wings now. Very exclusive.", '¡Mami cambió de LOOK!~ La luz ya me ATRAVIESA las alas. Muy exclusivo.'), pic: { pose: { eyes: 'closed', ant: 'droop', wings: 'open' }, prop: 'lamp' } },
+      { t: t('Mommy took some ME time.~ On the ceiling. Great view. Lampy never looked UP.', 'Un tiempito para MAMI.~ En el techo. Gran vista. Lamparita nunca miró para ARRIBA.'), at: t('a SPA', 'un SPA'), pic: { pose: { body: 'flop', eyes: 'sly', ant: 'droop' }, prop: 'cup' } },
     ],
     nolights: [
       { t: t('only went up to the ceiling for a minute. came down and it was a different day', 'subí al techo solo un minuto. cuando bajé ya era otro día') },
       { t: t('tried not looking at the window for a while. nine seconds. personal best', 'intenté no mirar la ventana un rato. nueve segundos. récord personal'), at: t('the tree, facing the other way', 'el árbol, mirando para otro lado') },
+      { t: t("didn't shout anything last night. the drainpipe had braced itself", 'anoche no grité nada. la cañería ya esperaba el golpe') },
     ],
     secret: [
       { trust: 3, post: { t: t("you can see the tree through my wing today. luckily it's a good tree", 'hoy se ve el árbol a través de mi ala. por suerte es un buen árbol') } },
@@ -295,7 +310,7 @@ export const evenings: EveningScript[] = [
       wings: { t: t("my wings were so happy they knocked over four bicycles. i wasn't involved", 'mis alas se pusieron tan contentas que tiraron cuatro bicicletas. yo no tuve nada que ver') },
     },
     noa: [
-      t('she was on your CEILING', '¿estaba en tu TECHO?'),
+      t('mommy was on your CEILING', '¿mami estaba en tu TECHO?'),
       t('ok new theory. she works for the power company', 'ok, teoría nueva. trabaja para la compañía de luz'),
     ],
     watt: t('Green dust. Same price. I look at it longer.', 'Polvo verde. Mismo precio. Lo miro más rato.'),
@@ -350,7 +365,8 @@ export const evenings: EveningScript[] = [
   {
     day: 5,
     chat: [
-      t('About last night. NOTHING happened. It was dark. Nobody SAW.', 'Lo de anoche no PASÓ. Estaba oscuro. Nadie vio NADA.'),
+      t('About last night. NOTHING happened.', 'Lo de anoche no PASÓ.'),
+      t("Don't read in the dark, you'll ruin your EYES. Put a LIGHT on.", 'No leas a oscuras, que te arruinas la VISTA. Prende la LUZ.'),
       t("Did I write something? I didn't. What did it SAY?", '¿Escribí algo? No escribí nada. ¿Qué DECÍA?'),
     ],
     replies: [
@@ -362,7 +378,7 @@ export const evenings: EveningScript[] = [
         t('@nolights: they were holding the candle', '@nolights: la vela no la tenía yo'),
       ] },
       { kind: 'honest', t: t("To ask you when it's dark.", 'Que te pregunte cuando esté oscuro.'), do: { trust: 1 }, back: [
-        t("That wasn't ME. ...Is it dark YET?", 'Esa no fui YO. ...¿Ya está OSCURO?'),
+        t("That wasn't MOMMY. ...Is it dark YET?", 'Esa no fue MAMI. ...¿Ya está OSCURO?'),
         t('@nolights: it was back to front. they read it anyway', '@nolights: estaba escrito al revés. lo leyó de todos modos'),
       ] },
     ],
@@ -372,7 +388,7 @@ export const evenings: EveningScript[] = [
     ] },
     glows: [
       { t: t("I'm GREAT. Never been greater. Slept like a LAMP.", 'Estoy GENIAL. Nunca estuve más genial. Dormí como una LÁMPARA.'), at: t('EVERYWHERE', 'en TODAS partes'), pic: { pose: { eyes: 'wide', ant: 'up', wings: 'open' }, prop: 'thumb' } },
-      { t: t('Candles are just lamps with no AMBITION. Anyway, this one FOLLOWED me home.', 'Las velas son lámparas sin AMBICIÓN. En fin, esta me SIGUIÓ a mi casa.'), pic: { pose: { eyes: 'away', ant: 'flat', wings: 'fold' }, prop: 'sleeve' } },
+      { t: t('This candle FOLLOWED me home. Mommy says I can KEEP it.', 'Esta vela me SIGUIÓ a mi casa. Mami dice que me la puedo QUEDAR.'), pic: { pose: { eyes: 'away', ant: 'flat', wings: 'fold' }, prop: 'sleeve' } },
     ],
     nolights: [
       { t: t("muted lumi.glows today. she's a lot", 'hoy silencié a lumi.glows. es muy intensa') },
@@ -390,8 +406,9 @@ export const evenings: EveningScript[] = [
     noa: [
       t("called the power company. she doesn't work there. left a moth guide at your door", 'llamé a la compañía de luz. no trabaja ahí. te dejé una guía de polillas en la puerta'),
       t("one page is torn out. there's lipstick on the edge. not my shade", 'le arrancaron una página. hay labial en el borde. no es mi tono'),
+      t("mommy is the SHADE? five days of jokes and it's a LIPSTICK", '¿mami es el TONO? cinco días de chistes y era un LABIAL'),
     ],
-    watt: t('Power cut. No sales. Worth every cent.', 'Se fue la luz. Cero ventas. Valió cada centavo.'),
+    watt: t('Power cut. No sales. Worth every cent. Your mother rang. The bulbs are fine.', 'Se fue la luz. Cero ventas. Valió cada centavo. Llamó tu mamá. Los focos están bien.'),
     unknown: {
       t: [
         t("You didn't take the case. We respect that.", 'No quisiste la vitrina. Lo respetamos.'),
@@ -467,6 +484,7 @@ export const evenings: EveningScript[] = [
     ],
     secret: [
       { trust: 3, post: { t: t('asked how they were before i asked about the lamp. sorry, lamp', 'primero le pregunté cómo estaba y después por la lámpara. perdón, lámpara') } },
+      { trust: 4, post: { t: t('stopped at a kitchen window today. stayed for the soup this time', 'hoy me paré en la ventana de una cocina. esta vez me quedé hasta la sopa') } },
       { trust: 5, post: { t: t("i've known where the switch is all week. it isn't my switch", 'sé dónde está el interruptor desde el primer día. no es mi interruptor') } },
     ],
     practised: {
@@ -552,20 +570,21 @@ export const quietNight: Beat[] = [
 export const eveningsAgain: Partial<Record<number, AgainScript>> = {
   1: {
     chat: [
-      t("HI! It's Lumi, from last week! Still the one with the WINGS.", '¡HOLA! ¡Soy Lumi, la de la semana pasada! Sigo siendo la de las ALAS.'),
+      t("HI!~ It's MOMMY, from last week! Still the one with the WINGS.", '¡HOLA!~ ¡Soy MAMI, la de la semana pasada! Todavía con ALAS.'),
       t("I've started your new electricity bill. At last, a SEQUEL.", 'Ya empecé tu nuevo recibo de la luz. Por fin salió la SECUELA.'),
-      t("How's the LAMP? She looked tired.", '¿Cómo está la LÁMPARA? La vi cansada.'),
+      t('How\'s the LAMP? She looked tired. Half of that "LOVE you" was HERS.', '¿Y la LÁMPARA? La vi cansada. La mitad del "TE QUIERO" era SUYA.'),
     ],
     noa: [
       t('you opened the window AGAIN', '¿le abriste OTRA vez?'),
       t("at this point it's a subscription", 'a estas alturas ya es una suscripción'),
     ],
     glows: [
-      { t: t("Back with my LAMP! Didn't see anybody else. Nice SOCKS.", '¡De vuelta con mi LÁMPARA! No vi a nadie más. Lindos CALCETINES.'), at: t('the same ROOFTOP', 'la misma AZOTEA'), pic: { pose: { eyes: 'away', ant: 'up', wings: 'open' }, prop: 'lamp' } },
+      { t: t("Mommy's back with her LAMP!~ Didn't see anybody else. Nice SOCKS.", '¡Mami volvió con su LÁMPARA!~ No vio a nadie más. Lindos CALCETINES.'), at: t('the same ROOFTOP', 'la misma AZOTEA'), pic: { pose: { eyes: 'away', ant: 'up', wings: 'open' }, prop: 'lamp' } },
       { t: t('There is STILL no other account. Did you LIKE it?', 'SIGO sin tener otra cuenta. ¿Te GUSTÓ?'), pic: { pose: { eyes: 'sly', ant: 'twitch', wings: 'calm' }, prop: 'thumb' } },
     ],
     nolights: [
       { t: t('still one follower. the moon sent a request. it already follows me home', 'me sigue la misma persona. la luna me mandó solicitud. y eso que ya me sigue hasta la casa') },
+      { t: t("it wasn't half. the lamp got about one watt", 'no fue la mitad. a la lámpara le tocó como un watt') },
       { t: t('left an hour early this time. got exactly as far', 'esta vez salí una hora antes. llegué exactamente al mismo lugar'), at: t('the tree. it kept my branch free', 'el árbol. me guardó la rama') },
     ],
     secret: [
@@ -580,7 +599,7 @@ export const eveningsAgain: Partial<Record<number, AgainScript>> = {
   2: {
     chat: [
       t('Your neighbour is crying AGAIN. All I did was tell him the ENDING.', 'Tu vecino está llorando OTRA vez. Yo solo le conté el FINAL.'),
-      t("Put the lamp on the phone. I've prepared a SPEECH.", 'Pásame a la lámpara. Preparé un DISCURSO.'),
+      t("Put the lamp on, sweetie. Mommy's prepared a SPEECH.", 'Pásame a la lámpara, mi cielo. Mami preparó un DISCURSO.'),
     ],
     noa: [
       t('my theory from last week still stands', 'mi teoría de la semana pasada sigue en pie'),
@@ -588,7 +607,7 @@ export const eveningsAgain: Partial<Record<number, AgainScript>> = {
     ],
     glows: [
       { t: t('Got back TOGETHER with the 9 bus. We lasted two STOPS.', 'VOLVÍ con el autobús 9. Duramos dos PARADAS.'), pic: { pose: { eyes: 'cross', ant: 'flat', wings: 'open' }, prop: 'cup' } },
-      { t: t('Ate the SAME cake again! All of it! It keeps so WELL.', '¡Me volví a comer el MISMO pastel! ¡Entero! Qué bien se CONSERVA.'), at: t('still PARIS', 'PARÍS, todavía'), pic: { pose: { eyes: 'closed', ant: 'up', wings: 'calm' }, prop: 'cake' } },
+      { t: t('Mommy ate the SAME cake again!~ All of it! It keeps so WELL.', '¡Mami repitió del MISMO pastel!~ ¡Entero! Qué bien se CONSERVA.'), at: t('still PARIS', 'PARÍS, todavía'), pic: { pose: { eyes: 'closed', ant: 'up', wings: 'calm' }, prop: 'cake' } },
     ],
     nolights: [
       { t: t('it was three episodes. i cried into his half of the curtain. he said keep it', 'fueron tres episodios. lloré en su mitad de la cortina. me dijo que me la quedara') },
@@ -607,11 +626,12 @@ export const eveningsAgain: Partial<Record<number, AgainScript>> = {
   3: {
     chat: [
       t('I forgot the umbrella AGAIN. I think it does it on PURPOSE.', 'OTRA vez se me olvidó el paraguas. Creo que lo hace a PROPÓSITO.'),
-      t('Is it all right? Did it say ANYTHING?', '¿Está bien? ¿Dijo ALGO?'),
+      t('Is it all right? Did it ask for MOMMY?', '¿Está bien? ¿Preguntó por MAMI?'),
     ],
     noa: [
       t('still waiting for an answer. you or your electricity', 'sigo esperando la respuesta. ¿tú o tu electricidad?'),
       t("and don't type for an hour like last time", 'y no tardes una hora como la otra vez'),
+      t('also did you eat. asking for your mommy', 'otra cosa. ¿ya comiste? pregunto de parte de tu mami'),
     ],
     glows: [
       { t: t('My artist is in a BOAT period. The sleeve is part of the WORK.', 'Mi artista está en su etapa del YATE. La manga es parte de la OBRA.'), pic: { pose: { eyes: 'happy', ant: 'up', wings: 'open' }, prop: 'sleeve' } },
@@ -642,7 +662,7 @@ export const eveningsAgain: Partial<Record<number, AgainScript>> = {
     ],
     glows: [
       { t: t('My wings are BRIGHT and airy now. People pay EXTRA for that.', 'Mis alas ahora son LUMINOSAS y ventiladas. Eso se cobra APARTE.'), pic: { pose: { eyes: 'closed', ant: 'droop', wings: 'open' }, prop: 'lamp' } },
-      { t: t('My ceiling RETREAT has a cushion now. I landed right ON it.', 'Mi RETIRO en el techo ahora incluye cojín. Caí justo ENCIMA.'), at: t('right NEXT to it', 'justo al LADO'), pic: { pose: { body: 'flop', eyes: 'sly', ant: 'droop' }, prop: 'cup' } },
+      { t: t("Mommy's ceiling RETREAT has a cushion now.~ She landed right ON it.", 'El RETIRO de Mami en el techo ya incluye cojín.~ Cayó justo ENCIMA.'), at: t('right NEXT to it', 'justo al LADO'), pic: { pose: { body: 'flop', eyes: 'sly', ant: 'droop' }, prop: 'cup' } },
     ],
     nolights: [
       { t: t('they put out a cushion for me. i looked at it the whole way down. missed', 'me pusieron un cojín. lo fui mirando todo el camino. caí al lado') },
@@ -656,7 +676,7 @@ export const eveningsAgain: Partial<Record<number, AgainScript>> = {
       antennae: { t: t("my antennae are on the bench until the second half tonight. they've been stretching since nine", 'hoy mis antenas empiezan en la banca. entran en el segundo tiempo. llevan estirándose desde las nueve') },
       wings: { t: t("my wings have a scene in the second half tonight. they've already taken a bow", 'esta noche mis alas tienen una escena en el segundo acto. ya hicieron la reverencia') },
     },
-    watt: t('Green dust again. Same price. I hold my breath.', 'Otra vez polvo verde. Mismo precio. Aguanto la respiración.'),
+    watt: t('Your mother looked in. Four hours. Paid in leaves.', 'Tu mamá se asomó. Cuatro horas. Pagó con hojas.'),
   },
   5: {
     chat: [
@@ -665,7 +685,7 @@ export const eveningsAgain: Partial<Record<number, AgainScript>> = {
     ],
     noa: [
       t('got you the moth guide AGAIN. the librarian winked at me', 'te saqué OTRA vez la guía de polillas. en la biblioteca me guiñaron el ojo'),
-      t("same page gone. same lipstick. she's not even trying", 'falta la misma página. el mismo labial. ya ni disimula'),
+      t("same page gone. same lipstick. mommy's not even trying", 'falta la misma página. el mismo labial. mami ya ni disimula'),
     ],
     glows: [
       { t: t("I'm completely CALM. This is my CALM thumb.", 'Estoy TRANQUILÍSIMA. Este es mi pulgar TRANQUILO.'), at: t('under TWELVE lamps', 'debajo de DOCE lámparas'), pic: { pose: { eyes: 'wide', ant: 'up', wings: 'open' }, prop: 'thumb' } },

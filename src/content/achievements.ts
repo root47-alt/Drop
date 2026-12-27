@@ -31,6 +31,6 @@ export const achievements: Achievement[] = [
   { id: 'artist', name: t('A REAL Artist', 'Mano de ARTISTA'), desc: t('Draw her mouth for her.', 'Dibújale la boca.') },
   { id: 'noes', name: t('Nicely, Though', 'De buena manera'), desc: t('Tell her an honest no three times.', 'Dile tres veces un no honesto.') },
   { id: 'noticed', name: t('My Hand Slipped', 'Se me fue la mano'), desc: t('Take the Blackout from her when you know exactly where it is.', 'Quítale el Apagón sabiendo perfectamente dónde está.'), hidden: true },
-  { id: 'insomnia-5', name: t('Five More Minutes', 'Cinco minutitos más'), desc: t('Reach night 5 in Insomnia.', 'Llega a la noche 5 en Insomnio.') },
+  { id: 'insomnia-5', name: t('Five More HOURS', 'Cinco HORITAS más'), desc: t('Reach night 5 in Insomnia.', 'Llega a la noche 5 en Insomnio.') },
   { id: 'insomnia-12', name: t('The Milk Has an Idea', 'La leche tiene una idea'), desc: t('Reach night 12 in Insomnia.', 'Llega a la noche 12 en Insomnio.') },
 ];

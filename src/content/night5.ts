@@ -137,6 +137,10 @@ export const night5: NightScript = {
       { t: t("Don't you want a light?", '¿No quieres una luz?'), then: [{ write: t("you haven't got one. i looked.", 'no tienes ninguna. ya miré.'), pose: { eyes: 'away' } }] },
     ] },
     { write: t("acting is a lot of work. i'm on my break.", 'actuar da mucho trabajo. estoy en mi descanso.'), pose: { eyes: 'closed', body: 'back' } },
+    { tell: t('"And where is Mommy tonight?" you ask.', '"¿Y dónde está Mami hoy?", preguntas.') },
+    { write: t("in my pocket. it's the name of the lipstick.", 'en mi bolsillo. así se llama el labial.'), pose: { eyes: 'calm' } },
+    { wait: 900 },
+    { write: t('they had two left. the other one was called accountant.', 'solo quedaban dos. el otro se llamaba contadora.'), pose: { eyes: 'away', ant: 'up' } },
     { tell: t('She looks better than she has all week. Maybe it is a good candle after all.', 'Se ve mejor que en toda la semana. A lo mejor sí es una gran vela.') },
     { pose: { body: 'sit', eyes: 'calm' } },
   ],
@@ -150,8 +154,13 @@ export const night5: NightScript = {
     { tell: t('You go back and walk into the chair. You tell it you are sorry.', 'Regresas y chocas con la silla. Le pides perdón.') },
     { fx: 'window' }, { pose: { body: 'sit', eyes: 'happy', mouth: 'none', ant: 'calm', wings: 'open' }, ms: 500 },
     { write: t('there. hi.', 'ahora sí. hola.') },
+    { write: t('hold the candle a bit further away. you have eyebrows.', 'aleja un poco la vela. tienes cejas.'), pose: { eyes: 'calm', ant: 'up' } },
     { write: t('nothing to win again. my favourite kind.', 'otra vez no hay nada que ganar. mi tipo preferido.'), pose: { eyes: 'closed' } },
     { write: t("i'm on my break again. you'll have to be the interesting one.", 'otra vez estoy en mi descanso. te toca a ti hacer lo interesante.'), pose: { eyes: 'sly', body: 'back' } },
+    { tell: t('"And how is Mommy?" you ask.', '"¿Y cómo está Mami?", preguntas.') },
+    { write: t('still in my pocket. i went back to the shop for accountant.', "sigue en mi bolsillo. volví a la tienda por el 'contadora'."), pose: { eyes: 'calm' } },
+    { wait: 900 },
+    { write: t("sold. somebody out there is doing sums now and doesn't know why.", 'ya no estaba. por ahí anda alguien haciendo cuentas y no sabe por qué.'), pose: { eyes: 'away', ant: 'up' } },
   ],
   // Still by candle, until the power comes back in the middle of her sentence.
   before: [null, [
@@ -183,7 +192,7 @@ export const night5: NightScript = {
     { write: t("then it's 3:04 and you've moved your laundry. and that's why i never", 'y luego son las 3:04 y ya quitaste la ropa de la silla. y por eso nunca'), pose: { eyes: 'calm', body: 'lean' } },
     { fx: 'power-on' }, { fx: 'fridge' }, { fx: 'far' }, { fx: 'music' },
     { pose: { body: 'sit', eyes: 'wide', mouth: 'grin', ant: 'up', wings: 'open' }, ms: 300 },
-    { say: t('OH. So BRIGHT. Deal, lampy!', 'AH. Cuánta LUZ. ¡Reparte, lamparita!') },
+    { say: t("OH!~ So BRIGHT! Mommy's BACK! Deal, lampy!", '¡AH!~ ¡Cuánta LUZ! ¡Volvió MAMI! ¡Reparte, lamparita!') },
     { tell: t('She is smiling. You did not see it start.', 'Está sonriendo. No viste cuándo empezó.') },
     { if: { again: true }, then: [
       { ask: [
@@ -197,16 +206,28 @@ export const night5: NightScript = {
       ] },
     ], else: [
       { ask: [
-        { t: t('You never what?', '¿Nunca qué?'), do: { trust: 1 }, then: [{ say: t('Never LOSE. Obviously. Ask anyone.', 'Nunca PIERDO. Obviamente. Pregunta por ahí.'), pose: { eyes: 'away', mouth: 'grin', ant: 'droop' } }] },
-        { t: t('Can you still smell the onions?', '¿Todavía hueles la cebolla?'), then: [{ say: t('What ONIONS? All I get is LAMP.', '¿Qué CEBOLLA? A mí solo me llega la LÁMPARA.'), pose: { eyes: 'wide', mouth: 'laugh', ant: 'flat' } }] },
+        { t: t('You never what?', '¿Nunca qué?'), do: { trust: 1 }, then: [{ say: t('Never you MIND, lampy.', 'Nunca digas NUNCA, lamparita.'), pose: { eyes: 'away', mouth: 'grin', ant: 'droop' } }] },
+        { t: t('Can you still smell the onions?', '¿Todavía hueles la cebolla?'), then: [{ say: t('What ONIONS? All Mommy can smell is LAMP.', '¿Qué CEBOLLA? A Mami todo le huele a LÁMPARA.'), pose: { eyes: 'wide', mouth: 'laugh', ant: 'flat' } }] },
         justDeal,
       ] },
     ] },
-    { if: { flag: 'liedByCandle' }, then: [{ say: t("And you LIED to me in the dark! I'm so proud of you!", '¡Y me MENTISTE a oscuras! ¡Qué orgullo!'), pose: { eyes: 'happy', mouth: 'grin', ant: 'droop', wings: 'fold' } }] },
-    { if: { flag: 'toldByCandle' }, then: [{ say: t('You played a whole hand without LYING. Are you feeling all right?', 'Jugaste una mano entera sin MENTIR. ¿Te sientes bien?'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'up', wings: 'flap' } }] },
-    { say: t('And who WROTE all over your table? Some people.', '¿Y quién te RAYÓ la mesa? Qué gente.'), pose: { eyes: 'away', mouth: 'pout', ant: 'flat' } },
+    { if: { flag: 'liedByCandle' }, then: [{ say: t("And you LIED to Mommy in the dark! Mommy's so PROUD of you!~", '¡Y le MENTISTE a Mami a oscuras! ¡Está que no cabe de ORGULLO!~'), pose: { eyes: 'happy', mouth: 'grin', ant: 'droop', wings: 'fold' } }] },
+    { if: { flag: 'toldByCandle' }, then: [{ say: t('A whole hand without LYING? Come here. Let Mommy feel your FOREHEAD.', '¿Una mano entera sin MENTIR? A ver, que Mami te toque la FRENTE.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'up', wings: 'flap' } }] },
+    { say: t('Mommy looks away for ONE minute and somebody writes all over the TABLE.', 'Mami se descuida UN minuto y alguien raya toda la MESA.'), pose: { eyes: 'away', mouth: 'pout', ant: 'flat' } },
     { fx: 'dust' },
     { tell: t('This time she wipes it with both arms. She misses one word. It says "sorry".', 'Esta vez la limpia con los dos brazos. Se le pasa una palabra. Dice "perdón".') },
+  ], [
+    // The light nearly goes again. Whatever she says about the dark: look where her hand is.
+    { fx: 'flicker' },
+    { if: { again: true }, then: [
+      { tell: t('The bulbs flicker, once. Your hand gets to the candle first. Hers lands on top of it.', 'Los focos parpadean, una vez. Tu mano llega primero a la vela. La de ella cae encima.') },
+      { say: t("I'm only checking it isn't HOT.", 'Solo reviso que no QUEME.'), pose: { body: 'sit', eyes: 'away', mouth: 'smile', ant: 'up', wings: 'fold', blush: 0.6 } },
+      { tell: t('It is not lit. She checks for quite a while.', 'Está apagada. Ella revisa un buen rato.') },
+    ], else: [
+      { tell: t('The bulbs flicker, once. She has the candle in her hand before you have looked up.', 'Los focos parpadean, una vez. Ella ya tiene la vela en la mano antes de que mires hacia arriba.') },
+      { say: t("What? I'm just being PREPARED.", '¿Qué? Mujer PREVENIDA vale por DOS.'), pose: { body: 'sit', eyes: 'wide', mouth: 'grin', ant: 'up', wings: 'fold' } },
+      { tell: t('The light stays on. She puts the candle back, a little closer to her side.', 'La luz no se va. Ella vuelve a dejar la vela en la mesa, un poco más cerca de su lado.') },
+    ] },
   ]],
   won: [null, null],
   lost: [null, [
@@ -217,6 +238,8 @@ export const night5: NightScript = {
     { tell: t('She stops on the sill. The whole street is lit up. Everybody had tried the switch.', 'Se detiene en la ventana. Toda la calle está encendida. Todo el mundo había probado el interruptor.') },
     { say: t('Look at them. Two HUNDRED windows. Show-offs.', 'Míralas. DOSCIENTAS ventanas. Presumidas.'), pose: { body: 'turn', eyes: 'away', mouth: 'pout', ant: 'flat' } },
     { tell: t('Then she turns round and checks that yours is still here.', 'Después se da la vuelta y revisa que la tuya siga aquí.') },
+    { pose: { body: 'sit', eyes: 'happy', mouth: 'smile', ant: 'up' }, ms: 300 }, { fx: 'pat-lamp' },
+    { tell: t('Two pats. This time it really is the lamp.', 'Dos palmaditas. Esta vez sí es la lámpara.') }, // on the nights before it was your head
     { say: t("You'll leave it on tomorrow? The LAMP. I only mean the lamp.", '¿La dejas encendida mañana? La LÁMPARA. Hablo solo de la lámpara.'), pose: { body: 'sit', eyes: 'away', mouth: 'smile', ant: 'up' } },
     { ask: [
       { t: t('The lamp. And the chair.', 'La lámpara. Y la silla.'), do: { att: 1 }, then: [{ say: t("What CHAIR? I don't know any chairs.", '¿Qué SILLA? Yo no conozco ninguna silla.'), pose: { eyes: 'away', mouth: 'pout', ant: 'up', wings: 'flap' } }] },
@@ -228,7 +251,7 @@ export const night5: NightScript = {
     ] },
     { wait: 700 },
     { tell: t('For a moment she says nothing. You can hear the bulbs buzz.', 'Por un momento no dice nada. Se oye el zumbido de los focos.') },
-    { say: t("I'm leaving LOUDLY now. So nobody gets a feeling!", 'Ahora me voy haciendo mucho RUIDO. ¡Para que nadie sienta nada!'), near: 'laugh', pose: { eyes: 'happy', mouth: 'laugh', ant: 'droop', wings: 'flap' } },
+    { say: t('LOVE you! LOUDLY! So nobody gets a FEELING!', '¡TE QUIERO! ¡A GRITOS! ¡Para que a nadie le dé un SENTIMIENTO!'), near: 'laugh', pose: { eyes: 'happy', mouth: 'laugh', ant: 'droop', wings: 'flap' } },
     { fx: 'window' }, { fx: 'thud' }, { pose: { body: 'gone' }, ms: 700 },
     { write: t("that sentence had an end. ask me when it's dark.", 'esa frase tenía final. pregúntame cuando esté oscuro.') },
     { tell: t('It is on the outside of the glass, in dust, back to front. It takes you a minute.', 'Está del otro lado del vidrio, en polvo y al revés. Tardas un minuto.') },
@@ -238,30 +261,32 @@ export const night5: NightScript = {
     { fx: 'dawn' },
     { tell: t('The whole street is lit up again. This time she does not count the windows.', 'Toda la calle está encendida otra vez. Esta vez ella no cuenta las ventanas.') },
     { say: t('Leave it on tomorrow. The LAMP, I mean. You can be on too.', 'Mañana la dejas encendida. La LÁMPARA, digo. Tú también te puedes quedar.'), pose: { body: 'sit', eyes: 'away', mouth: 'smile', ant: 'up' } },
+    { fx: 'pat' }, // last week it was the lamp
     { wait: 700 },
     { tell: t('She hears what she said. You can hear the bulbs buzz.', 'Se da cuenta de lo que dijo. Se oye el zumbido de los focos.') },
-    { say: t("I'm leaving even LOUDER this time!", '¡Esta vez me voy haciendo MÁS ruido todavía!'), near: 'laugh', pose: { eyes: 'happy', mouth: 'laugh', ant: 'droop', wings: 'flap' } },
+    { say: t('LOVE you! LOUDER than last week! Somebody got a FEELING last week!', '¡TE QUIERO! ¡Más FUERTE que la semana pasada! ¡Es que a alguien le dio un SENTIMIENTO!'), near: 'laugh', pose: { eyes: 'happy', mouth: 'laugh', ant: 'droop', wings: 'flap' } },
     { fx: 'window' }, { fx: 'thud' }, { pose: { body: 'gone' }, ms: 700 },
     { write: t("i've been practising the end of that sentence. ask me when it's dark.", 'estuve practicando el final de esa frase. pregúntame cuando esté oscuro.') },
     { tell: t("Tonight's candle is gone. Last week's is back on the sill. There is less of it.", 'La vela de hoy ya no está. La de la semana pasada volvió a la ventana. Queda menos.') },
   ],
-  /** Hand 2: the lights are back, the mouth is back, and none of it ever happened. */
+  /** Hands 2 and 3: the lights are back, the mouth is back, and none of it ever happened. */
   barks: {
     deal: [
-      { say: t('I only BLINKED. What did I miss?', 'Solo PARPADEÉ. ¿Qué me perdí?'), pose: { eyes: 'wide', mouth: 'grin', ant: 'droop' } },
+      { say: t("Mommy wasn't quiet. Mommy was only resting her MOUTH.", 'Mami no estaba callada. Solo estaba descansando la BOCA.'), pose: { eyes: 'wide', mouth: 'grin', ant: 'droop' } },
       { say: t('That candle saw NOTHING. Cards.', 'Esa vela no vio NADA. Cartas.'), pose: { eyes: 'sly', mouth: 'flat', ant: 'twitch' } },
+      { say: t("Don't sit so close to that CANDLE, lampy. You'll get IDEAS.", 'No te sientes tan cerca de esa VELA, lamparita. Se te meten IDEAS.'), pose: { eyes: 'away', mouth: 'pout', ant: 'twitch', wings: 'fold' } },
       { say: t('Never again. The dark has TERRIBLE lighting.', 'Nunca más. La oscuridad tiene una iluminación PÉSIMA.'), pose: { eyes: 'away', mouth: 'pout', ant: 'calm', wings: 'droop' } },
-      { say: t("The fridge is back ON. I'm almost happy for her.", 'El refrigerador ya volvió. Casi me da GUSTO.'), pose: { eyes: 'cross', mouth: 'smile', ant: 'flat' } },
+      { say: t("The fridge is back ON. Mommy's almost happy for her.", 'El refrigerador ya volvió. A Mami casi le da GUSTO.'), pose: { eyes: 'cross', mouth: 'smile', ant: 'flat' } },
     ],
     last: [
       { say: t('Stop looking at me like the lights are OFF.', 'Deja de mirarme como si no hubiera LUZ.'), pose: { eyes: 'away', ant: 'up', wings: 'fold' } },
-      { say: t("My lips are SEALED. I've said enough tonight.", 'Mis labios están SELLADOS. Hoy ya dije bastante.'), pose: { eyes: 'wide', ant: 'twitch' } },
+      { say: t('Did Mommy SAY something in the dark? No. Then stop SMILING.', '¿Mami DIJO algo a oscuras? No. ¿Entonces de qué te RÍES?'), pose: { eyes: 'wide', ant: 'twitch' } },
       { say: t('"Is it this one?" Ha! Who ASKS that?', '"¿Es esta?" ¡Ja! ¿Quién PREGUNTA eso?'), pose: { eyes: 'away', ant: 'droop' } },
       { say: t("Your window's in here, in the DARK. Don't get sentimental.", 'Aquí está tu ventana, a OSCURAS. No me salgas con sentimientos.'), pose: { eyes: 'sad', ant: 'calm', wings: 'droop' } },
     ],
     youTook: [
-      { say: t('There you go! Your own PRIVATE power cut!', '¡Ahí tienes! ¡Tu apagón PRIVADO!'), pose: { eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'open' } },
-      { say: t("I'd hold your hand, but look what's IN it.", 'Te tomaría la mano, pero mira lo que TIENE.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'twitch', wings: 'flap' } },
+      { say: t('There you go!~ Your own PRIVATE power cut! Love, MOMMY.', '¡Ahí tienes!~ ¡Tu apagón PRIVADO! Con cariño, MAMI.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'open' } },
+      { say: t("Mommy would hold your hand, but look what's IN it.", 'Mami te daría la mano, pero mira lo que tienes AHÍ.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'twitch', wings: 'flap' } },
       { say: t("Careful, it's dark in there. Say sorry to the FURNITURE.", 'Cuidado, ahí está oscuro. Pídeles perdón a los MUEBLES.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'up' } },
       { say: t('This time nobody TOLD you! Now it\'s a game!', '¡Esta vez nadie te AVISÓ! ¡Ahora sí es un juego!'), pose: { eyes: 'wide', mouth: 'laugh', ant: 'droop', wings: 'flap' } },
     ],
@@ -269,11 +294,12 @@ export const night5: NightScript = {
       { say: t('You were much nicer by CANDLE.', 'Con la VELA eras mucho más amable.'), pose: { eyes: 'cross', mouth: 'pout', ant: 'up', wings: 'fold' } },
       { say: t("I nearly TOLD you which one. What's wrong with me?", 'Casi te DIGO cuál era. ¿Qué me pasa?'), pose: { eyes: 'wide', mouth: 'wobble', ant: 'twitch' } },
       { say: t('Give it a minute. My FACE is still warming up.', 'Dale un minuto. Mi CARA todavía se está calentando.'), pose: { eyes: 'cross', mouth: 'wobble', ant: 'droop' } },
-      { say: t("How did you KNOW? I've got my MOUTH on and everything!", '¿Cómo SUPISTE? ¡Si ya tengo la BOCA puesta y todo!'), pose: { eyes: 'wide', mouth: 'open', ant: 'flat' } },
+      { say: t("How did you KNOW? I've got MOMMY on and everything!", '¿Cómo SUPISTE? ¡Si ya tengo puesta a MAMI y todo!'), pose: { eyes: 'wide', mouth: 'open', ant: 'flat' } },
     ],
     called: [
       { say: t('Static! I hugged the LAMP too fast!', '¡Estática! ¡Abracé muy rápido a la LÁMPARA!'), pose: { eyes: 'wide', mouth: 'wobble', ant: 'twitch', wings: 'flap' } },
       { say: t('You read me with the lights ON? Is nothing private?', '¿Me lees con la luz ENCENDIDA? ¿Ya no hay privacidad?'), pose: { eyes: 'closed', mouth: 'open', ant: 'twitch', wings: 'fold' } },
+      { say: t('YOU try acting after eleven minutes in a POCKET!', '¡A ver, actúa TÚ después de once minutos en un BOLSILLO!'), pose: { eyes: 'fluster', mouth: 'open', ant: 'flat', wings: 'flap', blush: 0.7 } },
       { say: t("I did that BADLY on purpose. It's an advanced move.", 'Eso lo hice MAL a propósito. Es una técnica avanzada.'), pose: { eyes: 'away', mouth: 'smirk', ant: 'droop' } },
     ],
     sheTook: [
@@ -282,9 +308,11 @@ export const night5: NightScript = {
       { say: t("Ah. So THAT'S where the dark went.", 'Ah. Conque AQUÍ se metió la oscuridad.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'droop', wings: 'fold' } },
     ],
     sheDodged: [
-      { say: t('My hand is shaking with SKILL.', 'Me tiembla la mano de puro TALENTO.'), pose: { eyes: 'wide', mouth: 'grin', ant: 'twitch' } },
-      { say: t('I know you like your electricity bill. By HEART.', 'Te conozco como a tu recibo de la luz. De MEMORIA.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'up', body: 'lean' } },
-      { say: t('HA! And nobody had to tell me the TRUTH!', '¡JA! ¡Y nadie tuvo que decirme la VERDAD!'), pose: { eyes: 'happy', mouth: 'laugh', ant: 'droop', wings: 'open' } },
+      { say: t("Mommy's hand is shaking with SKILL.", 'A Mami le tiembla la mano de puro TALENTO.'), pose: { eyes: 'wide', mouth: 'grin', ant: 'twitch' } },
+      { say: t('Mommy knows you by HEART.~ Like your electricity BILL.', 'Mami te conoce de MEMORIA.~ Como a tu recibo de la LUZ.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'up', body: 'lean' } },
+      { say: t('HA! And nobody had to tell Mommy the TRUTH!~', '¡JA! ¡Y nadie tuvo que decirle a Mami la VERDAD!~'), pose: { eyes: 'happy', mouth: 'laugh', ant: 'droop', wings: 'open' } },
+      { say: t('Nothing stops MOMMY! Only windows. Who SAID that?', '¡A Mami no hay quien la PARE! Solo las ventanas. ¿Quién DIJO eso?'), pose: { eyes: 'wide', mouth: 'grin', ant: 'twitch', wings: 'flap' } },
+      { say: t("That one's covered in FINGERPRINTS. And Mommy just did the WINDOWS!", 'Esa está toda llena de DEDOS. ¡Y Mami que acaba de limpiar las VENTANAS!'), pose: { eyes: 'closed', mouth: 'smirk', ant: 'up', wings: 'fold' } },
     ],
     won: [
       { say: t("I let you win for the FRIDGE. She's had a hard night.", 'Te dejé ganar por el REFRIGERADOR. Tuvo una noche difícil.'), pose: { eyes: 'away', mouth: 'pout', ant: 'flat', wings: 'fold' } },
@@ -293,10 +321,10 @@ export const night5: NightScript = {
     ],
     // On nights 1 to 6 her antennae lean to the window ('right') whenever she kisses a bulb. Nobody mentions it.
     lost: [
-      { say: t("Eleven minutes without you. I'm PARCHED.", 'Once minutos sin ti. Estoy SECA.'), pose: { body: 'lean', eyes: 'closed', mouth: 'smile', ant: 'right' } },
-      { say: t('This one keeps SHOUTING at me. Come here.', 'Esta no para de GRITARME. Ven acá.'), pose: { body: 'lean', eyes: 'wide', mouth: 'open', ant: 'right' } },
-      { say: t('This bulb saw me by CANDLE. No WITNESSES.', 'Este foco me vio a la luz de una VELA. Nada de TESTIGOS.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'right', wings: 'fold' } },
-      { say: t('Ooh, FRESH. This one came back on ten minutes ago.', 'Uy, FRESCA. Esta volvió hace diez minutos.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'right', wings: 'open' } },
+      { say: t("Light of my LIFE!~ Look how thin you are. Don't they FEED you?", '¡Luz de mi VIDA!~ Mira qué flaca estás. ¿No te dan de COMER?'), pose: { body: 'lean', eyes: 'sad', mouth: 'open', ant: 'right' } },
+      { say: t('This one keeps SHOUTING. We do NOT shout in this house!', 'Esta no para de GRITAR. ¡En esta casa NO se grita!'), pose: { body: 'lean', eyes: 'wide', mouth: 'open', ant: 'right' } },
+      { say: t('This bulb saw Mommy without her FACE on. No WITNESSES.', 'Este foco vio a Mami sin PINTAR. Nada de TESTIGOS.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'right', wings: 'fold' } },
+      { say: t('Ooh, FRESH.~ This one came back on ten minutes ago.', 'Uy, FRESQUITA.~ Esta volvió hace diez minutos.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'right', wings: 'open' } },
     ],
     fed: [
       { write: t('right. where was i.', 'a ver. ¿en qué estaba?'), pose: { eyes: 'calm', mouth: 'flat', ant: 'calm', wings: 'calm' } },
@@ -310,7 +338,10 @@ export const night5: NightScript = {
       { say: t("I'm not ASKING. My finger is tired.", 'No estoy PREGUNTANDO. Se me cansó el dedo.'), pose: { eyes: 'away', mouth: 'smirk', ant: 'up' } },
       { say: t("This is easier in the DARK. So I've HEARD.", 'Esto es más fácil a OSCURAS. Eso DICEN.'), pose: { eyes: 'away', mouth: 'smile', ant: 'droop' } },
       { say: t("This one's warm. You've been HOLDING it.", 'Esta está tibia. La estabas APRETANDO.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'up', body: 'lean' } },
-      { say: t("I'll take this one unless you FLINCH. Go on. Flinch.", 'Me llevo esta, a menos que TIEMBLES. Anda. Tiembla.'), pose: { eyes: 'wide', mouth: 'grin', wings: 'fold' } },
+      { say: t('Mommy will take this one unless you FLINCH.~ Go on. Flinch.', 'Mami se lleva esta, a menos que TIEMBLES.~ Anda. Tiembla.'), pose: { eyes: 'wide', mouth: 'grin', wings: 'fold' } },
+      { say: t('You never tell Mommy ANYTHING. This card, for example.', 'A Mami nunca le cuentas NADA. Esta carta, por ejemplo.'), pose: { eyes: 'away', mouth: 'pout', ant: 'twitch', body: 'lean' } },
+      { say: t('Swear it on your LAMP. Look at her when you SAY it.', 'Júramelo por tu LÁMPARA. Y MÍRALA cuando lo digas.'), pose: { eyes: 'sly', mouth: 'smile', ant: 'up', wings: 'fold' } },
+      { say: t('In WORDS, sweetie.~ Your eyebrows are MUMBLING.', 'Con PALABRAS, mi cielo.~ Con las CEJAS no se te entiende nada.'), pose: { eyes: 'wide', mouth: 'smirk', ant: 'up', body: 'lean' } }, // by candle: "you have eyebrows"
     ],
   },
 };
