@@ -1,0 +1,382 @@
+/** The seven nights of the week, and how much light she can take in each of them. Five versions for every night. */
+import { t } from '../t.ts';
+import type { NightText } from '../nights.ts';
+
+export const WEEK: readonly (readonly NightText[])[] = [
+  // 60 W
+  [
+    {
+      training: t('A fridge, with the door open.', 'Un refrigerador con la puerta abierta.'),
+      arrival: t('There is frost on the tips of her antennae.', 'Tiene escarcha en la punta de las antenas.'),
+      hello: t(
+        'Mommy held the door for a fridge all day. Not one THANK you.',
+        'Mami le sostuvo la puerta a un refrigerador. Ni las GRACIAS dio.',
+      ),
+    },
+    {
+      training: t(
+        'The little light in an oven, all through a lasagna.',
+        'La lucecita de un horno, durante toda una lasaña.',
+      ),
+      arrival: t(
+        'She smells of cheese and will not talk about it.',
+        'Huele a queso y no quiere hablar de eso.',
+      ),
+      hello: t(
+        'Mommy watched a whole lasagna.~ She CRIED at the cheese.',
+        'Mami vio una lasaña completa.~ LLORÓ en la parte del queso.',
+      ),
+    },
+    {
+      training: t(
+        "Somebody's phone on the night bus. She read along.",
+        'El teléfono de alguien en el autobús nocturno. Fue leyendo.',
+      ),
+      arrival: t('She got off eleven stops too late.', 'Se bajó once paradas después.'),
+      hello: t(
+        "He's still TYPING. Mommy couldn't get off.~",
+        'Él sigue ESCRIBIENDO. Mami no se pudo bajar.~',
+      ),
+    },
+    {
+      training: t('The lamp above an aquarium.', 'La lámpara de una pecera.'),
+      arrival: t(
+        'She opens and closes her mouth. No sound comes out.',
+        'Abre y cierra la boca. No sale ningún sonido.',
+      ),
+      hello: t(
+        'Mommy had a staring contest with a fish.~ It CHEATED.',
+        'Mami jugó con un pez a no parpadear.~ Hizo TRAMPA.',
+      ),
+    },
+    {
+      training: t(
+        "Somebody's reading lamp. The book was good.",
+        'La lámpara de alguien que leía. El libro estaba bueno.',
+      ),
+      arrival: t('She has a bookmark in her hair.', 'Trae un separador de libros en el pelo.'),
+      hello: t(
+        'It was the butler! ...Were you still READING that?',
+        '¡Fue el mayordomo! ...¿Todavía lo estabas LEYENDO?',
+      ),
+    },
+  ],
+  // 150 W
+  [
+    {
+      training: t('A street lamp. She stood right under it.', 'Un farol de la calle. Se paró justo debajo.'),
+      arrival: t(
+        'Three small moths are waiting outside for an autograph.',
+        'Afuera, tres polillas chiquitas esperan un autógrafo.',
+      ),
+      hello: t('The street lamp blinked FIRST.~', 'El farol parpadeó PRIMERO.~'),
+    },
+    {
+      training: t('The vending machine at the bus stop.', 'La máquina expendedora de la parada.'),
+      arrival: t(
+        'Her pockets rattle with coins. They are not hers.',
+        'Le suenan monedas en los bolsillos. No son suyas.',
+      ),
+      hello: t('Mommy waited for B4 all day. It never FELL.', 'Mami esperó el B4 todo el día. Nunca CAYÓ.'),
+    },
+    {
+      training: t('A copy machine, with the lid open.', 'Una fotocopiadora con la tapa abierta.'),
+      arrival: t(
+        'She has brought sixty pictures of her own face.',
+        'Trajo sesenta copias de su propia cara.',
+      ),
+      hello: t('Sixty Mommies.~ And not one of them can SHUFFLE.', 'Sesenta Mamis.~ Y ninguna sabe BARAJAR.'),
+    },
+    {
+      training: t(
+        'A photo booth. Four flashes for one coin.',
+        'Una cabina de fotos. Cuatro flashes por una moneda.',
+      ),
+      arrival: t('She shows you four pictures of a curtain.', 'Te enseña cuatro fotos de una cortina.'),
+      hello: t(
+        "Mommy looks best in the third one.~ That's her ELBOW.",
+        'En la tercera Mami salió divina.~ Es su CODO.',
+      ),
+    },
+    {
+      training: t(
+        'The jukebox in the diner. It knows one song.',
+        'La rocola de la cafetería. Se sabe una canción.',
+      ),
+      arrival: t(
+        'She is humming. Soon you will be humming it, too.',
+        'Viene tarareando. En un rato vas a tararear tú.',
+      ),
+      hello: t(
+        'Mommy knows all the words now.~ There are TWO.',
+        'Mami ya se sabe toda la letra.~ Son DOS palabras.',
+      ),
+    },
+  ],
+  // 420 W
+  [
+    {
+      training: t('A shop window on the corner.', 'Una vitrina en la esquina.'),
+      arrival: t(
+        'There is still a price tag on her left wing.',
+        'Todavía trae la etiqueta del precio en el ala izquierda.',
+      ),
+      hello: t(
+        'Three people waved at Mommy.~ Two were PLASTIC.',
+        'Tres personas saludaron a Mami.~ Dos eran de PLÁSTICO.',
+      ),
+    },
+    {
+      training: t(
+        "A dentist's lamp. She kept her mouth open.",
+        'La lámpara de un dentista. No cerró la boca.',
+      ),
+      arrival: t('She has a sticker. It says VERY BRAVE.', 'Trae una calcomanía. Dice MUY VALIENTE.'),
+      hello: t(
+        'He said open wide.~ So Mommy opened her WINGS.',
+        'Dijo "abra grande".~ Y Mami abrió las ALAS.',
+      ),
+    },
+    {
+      training: t(
+        'A parked car that had left its lights on.',
+        'Un auto estacionado con las luces prendidas.',
+      ),
+      arrival: t('Downstairs a man is calling a tow truck.', 'Allá abajo un señor está llamando a la grúa.'),
+      hello: t(
+        "His lights were on. Mommy stayed until they WEREN'T.",
+        'Dejó las luces prendidas. Mami se quedó hasta que NO.',
+      ),
+    },
+    {
+      training: t(
+        'A claw machine at the arcade. From the inside.',
+        'Una máquina de peluches. Desde adentro.',
+      ),
+      arrival: t(
+        'Under her arm there is a duck that is new here.',
+        'Trae bajo el brazo un pato que es nuevo aquí.',
+      ),
+      hello: t('They paid eleven times and never GOT Mommy.~', 'Pagaron once veces y nunca SACARON a Mami.~'),
+    },
+    {
+      training: t('The big clock at the train station.', 'El reloj grande de la estación.'),
+      arrival: t(
+        'She comes in at eleven on the dot. It is a quarter past.',
+        'Llega a las once en punto. Son las once y cuarto.',
+      ),
+      hello: t(
+        'Mommy sat on the big hand.~ Everybody was LATE.',
+        'Mami se sentó en la manecilla grande.~ Todos llegaron TARDE.',
+      ),
+    },
+  ],
+  // 1,200 W
+  [
+    {
+      training: t('The movies. She sat very close.', 'El cine. Se sentó muy cerca.'),
+      arrival: t('There is popcorn in her hair.', 'Tiene palomitas en el pelo.'),
+      hello: t(
+        'Mommy sat on the projector.~ The film got WINGS.',
+        'Mami se sentó en el proyector.~ A la película le salieron ALAS.',
+      ),
+    },
+    {
+      training: t(
+        'A spotlight in a theater. Nobody had asked her.',
+        'El reflector de un teatro. Nadie la había llamado.',
+      ),
+      arrival: t('She is carrying flowers. The card says Hamlet.', 'Trae flores. La tarjeta dice Hamlet.'),
+      hello: t(
+        'They all stood up for Mommy.~ She was in the WAY.',
+        'Todos se pararon a ver a Mami.~ Es que TAPABA.',
+      ),
+    },
+    {
+      training: t('A carousel, nineteen times around.', 'Un carrusel, diecinueve vueltas.'),
+      arrival: t('She walks in slightly to the left.', 'Entra un poco hacia la izquierda.'),
+      hello: t(
+        "Nineteen rounds.~ Mommy's horse came in FOURTH.",
+        'Diecinueve vueltas.~ El caballo de Mami llegó CUARTO.',
+      ),
+    },
+    {
+      training: t('The ice rink. The light comes from below.', 'La pista de hielo. La luz viene de abajo.'),
+      arrival: t(
+        'Her knees are wet, and she is very proud of them.',
+        'Trae las rodillas mojadas y está muy orgullosa.',
+      ),
+      hello: t(
+        'Mommy did one spin.~ The ice did the other NINE.',
+        'Mami dio una vuelta.~ Las otras nueve las dio el HIELO.',
+      ),
+    },
+    {
+      training: t(
+        'The sign of the all-night pharmacy. All three colors.',
+        'El letrero de la farmacia de turno. Los tres colores.',
+      ),
+      arrival: t(
+        'There is a bandage on her antenna. It is only for show.',
+        'Trae una curita en la antena. Es de adorno.',
+      ),
+      hello: t(
+        'They asked where it hurts. Mommy said on TUESDAYS.',
+        'Le preguntaron dónde le duele. Mami dijo que los MARTES.',
+      ),
+    },
+  ],
+  // 3,500 W
+  [
+    {
+      training: t('The stadium. All four towers of it.', 'El estadio. Las cuatro torres.'),
+      arrival: t('She has grass on her elbows, and a whistle.', 'Trae pasto en los codos y un silbato.'),
+      hello: t(
+        'Twenty-two people came to watch Mommy.~ They brought a BALL.',
+        'Veintidós personas fueron a ver a Mami.~ Llevaron una PELOTA.',
+      ),
+    },
+    {
+      training: t(
+        'A film crew that was making daylight at midnight.',
+        'Un rodaje donde hacían de día a medianoche.',
+      ),
+      arrival: t('Somebody has powdered her nose.', 'Alguien le empolvó la nariz.'),
+      hello: t(
+        'They shouted CUT. Mommy had only just started.~',
+        'Gritaron CORTE. Y Mami apenas iba empezando.~',
+      ),
+    },
+    {
+      training: t(
+        'A greenhouse. The tomatoes are up late too.',
+        'Un invernadero. Los tomates tampoco duermen.',
+      ),
+      arrival: t('She has brought you a tomato. It is exhausted.', 'Te trajo un tomate. Está agotado.'),
+      hello: t(
+        "The tomatoes think it's noon.~ Mommy didn't SAY anything.",
+        'Los tomates creen que es mediodía.~ Mami no DIJO nada.',
+      ),
+    },
+    {
+      training: t('The Ferris wheel. Every single bulb.', 'La rueda de la fortuna. Foco por foco.'),
+      arrival: t(
+        'There is cotton candy on her, in several places.',
+        'Trae algodón de azúcar en varios lugares.',
+      ),
+      hello: t(
+        "From up there Mommy can see everybody's KITCHEN.~",
+        'Desde allá arriba Mami le ve a todos la COCINA.~',
+      ),
+    },
+    {
+      training: t(
+        'The night market. Two hundred bulbs and a man with corn.',
+        'El mercado nocturno. Doscientos focos y un señor con elotes.',
+      ),
+      arrival: t('She has bought everything. She paid with leaves.', 'Lo compró todo. Pagó con hojas.'),
+      hello: t('Mommy haggled like a tiger.~ She paid DOUBLE.', 'Mami regateó como fiera.~ Pagó el DOBLE.'),
+    },
+  ],
+  // 10,000 W
+  [
+    {
+      training: t('The lighthouse.', 'El faro.'),
+      arrival: t('Every ten seconds she looks at the wall.', 'Cada diez segundos mira la pared.'),
+      hello: t(
+        'It looks away every ten seconds. Mommy WON.~',
+        'Cada diez segundos mira para otro lado. GANÓ Mami.~',
+      ),
+    },
+    {
+      training: t(
+        'The fireworks over the harbor, from the inside.',
+        'Los fuegos artificiales del puerto, desde adentro.',
+      ),
+      arrival: t('She smells of smoke and applause.', 'Huele a humo y a aplausos.'),
+      hello: t("They all said 'ooh.'~ Mommy took a BOW.", 'Todos dijeron "ooh".~ Mami hizo una REVERENCIA.'),
+    },
+    {
+      training: t('The moon. She says it was an accident.', 'La luna. Dice que fue un accidente.'),
+      arrival: t(
+        'There is moon dust on her sleeves. She says it is flour.',
+        'Trae polvo de luna en las mangas. Dice que es harina.',
+      ),
+      hello: t(
+        'Moon? WHAT moon? Mommy was at the dentist.',
+        '¿Luna? ¿CUÁL luna? Mami estaba en el dentista.',
+      ),
+    },
+    {
+      training: t('A concert. She was up with the lights.', 'Un concierto. Lo vio desde los reflectores.'),
+      arrival: t('She is talking much too loudly.', 'Está hablando demasiado fuerte.'),
+      hello: t("WHAT? Mommy can't HEAR you!", '¿QUÉ? ¡Mami no te OYE!'),
+    },
+    {
+      training: t('The harbor. They unload the ships at night.', 'El puerto. De noche descargan los barcos.'),
+      arrival: t('There is a very small anchor in her hair.', 'Trae un ancla muy chiquita en el pelo.'),
+      hello: t('Mommy waved at a ship.~ It PARKED.', 'Mami saludó a un barco.~ Se ESTACIONÓ.'),
+    },
+  ],
+  // 26,000 W
+  [
+    {
+      training: t('The airport. Both runways.', 'El aeropuerto. Las dos pistas.'),
+      arrival: t(
+        'She comes in with her arms out, and lands well.',
+        'Entra con los brazos abiertos y aterriza bien.',
+      ),
+      hello: t(
+        'All those lights are for Mommy.~ The planes are just LOST.',
+        'Todas esas luces son para Mami.~ Los aviones andan PERDIDOS.',
+      ),
+    },
+    {
+      training: t(
+        'A power plant. They asked her to leave.',
+        'Una central eléctrica. Le pidieron que se fuera.',
+      ),
+      arrival: t('Her hair has not come down yet.', 'Todavía no se le baja el pelo.'),
+      hello: t(
+        'Mommy pressed one little button.~ It was the TOWN.',
+        'Mami apretó un botoncito.~ Era el PUEBLO.',
+      ),
+    },
+    {
+      training: t(
+        'Lightning. She waited on the roof with her arms up.',
+        'Un rayo. Lo esperó en la azotea con los brazos arriba.',
+      ),
+      arrival: t(
+        'Now comes the thunder. She says it is always late.',
+        'Ahora llega el trueno. Ella dice que siempre se tarda.',
+      ),
+      hello: t('Lightning never comes twice. SNOB.', 'El rayo nunca cae dos veces. Qué CREÍDO.'),
+    },
+    {
+      training: t(
+        'A house with Christmas lights. The pilots know it.',
+        'Una casa con luces de Navidad. Los pilotos ya la conocen.',
+      ),
+      arrival: t(
+        'There is tinsel on her wings. It is not December.',
+        'Trae guirnaldas en las alas. No es diciembre.',
+      ),
+      hello: t(
+        'Mommy held still for an hour.~ They put a STAR on her.',
+        'Mami se quedó quieta una hora.~ Le pusieron una ESTRELLA.',
+      ),
+    },
+    {
+      training: t('A rocket. She says that it started it.', 'Un cohete. Dice que él empezó.'),
+      arrival: t(
+        'Her eyebrows are a little shorter than yesterday.',
+        'Trae las cejas un poco más cortas que ayer.',
+      ),
+      hello: t(
+        'Mommy did the whole countdown. And it left WITHOUT her.',
+        'Mami hizo toda la cuenta regresiva. Y se fue SIN ella.',
+      ),
+    },
+  ],
+];
