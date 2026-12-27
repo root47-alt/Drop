@@ -82,9 +82,9 @@ export class ShopRoom implements Lights {
   }
 }
 
-/** The room takes the place of the bedroom. Returns the way back. */
+/** The room takes the place of the bedroom, and she goes on sleeping there, not on Watt's counter. Returns the way back. */
 export function walkOver(world: World, room: ShopRoom): () => void {
-  const { strand, backdrop } = world;
-  Object.assign(world, { strand: room, backdrop: null, outside: true, showTable: 0 });
-  return () => Object.assign(world, { strand, backdrop, outside: false, showTable: 1 });
+  const { strand, backdrop, asleep } = world;
+  Object.assign(world, { strand: room, backdrop: null, asleep: null, outside: true, showTable: 0 });
+  return () => Object.assign(world, { strand, backdrop, asleep, outside: false, showTable: 1 });
 }
