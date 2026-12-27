@@ -56,19 +56,19 @@ export const HOUSE_RULES = {
       'She is so excited that everything on her fidgets.',
       'Está tan emocionada que no se le queda quieto nada.',
     ),
-    text: t('Three parts point at every card.', 'En cada carta señalan tres partes.'),
+    text: t('One more part points at every card.', 'En cada carta señala una parte más.'),
     advice: t('More lies to catch, fewer quiet cards.', 'Más mentiras que descubrir, menos cartas calladas.'),
     from: 2,
   },
   looseContact: {
     name: t('LOOSE CONTACT', 'FALSO CONTACTO'),
     sign: t(
-      'The light flickers. For every third card it is off.',
-      'La luz parpadea. En cada tercera carta se va.',
+      'The light flickers. Before every third pair it goes out.',
+      'La luz parpadea. Antes de cada tercer par se va.',
     ),
     text: t(
-      'Every third card nobody points, and a pair brings +4 A.',
-      'En cada tercera carta nadie señala, y un par da +4 A.',
+      'In the dark nobody points. The pair you take there: +4 A.',
+      'A oscuras nadie señala. El par que tomes ahí: +4 A.',
     ),
     advice: t('Stop before the dark, or gamble.', 'Para antes de la oscuridad, o arriésgate.'),
     from: 2,
@@ -118,8 +118,8 @@ export const HOUSE_RULES = {
     name: t('STICKY FINGER', 'DEDO PEGAJOSO'),
     sign: t('She keeps a finger on your first lamp.', 'Ella deja un dedo sobre tu primera lámpara.'),
     text: t(
-      'The lamp in the first socket does nothing tonight.',
-      'La lámpara del primer enchufe no hace nada esta noche.',
+      'Your first lamp does not work tonight. Its color still tempts her.',
+      'Tu primera lámpara no funciona esta noche. Su color la sigue tentando.',
     ),
     advice: t('Hang your weakest lamp there.', 'Cuelga ahí tu lámpara más débil.'),
     from: 2,
@@ -200,7 +200,7 @@ export const HOUSE_RULES = {
   },
   hurry: {
     name: t('SUN IS COMING', 'YA VIENE EL SOL'),
-    sign: t('The window is already grey.', 'La ventana ya está gris.'),
+    sign: t('The window is already gray.', 'La ventana ya está gris.'),
     text: t('You have only three rounds tonight.', 'Esta noche tienes solo tres rondas.'),
     advice: t(
       'No careful rounds. Tricks are for tonight.',

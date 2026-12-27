@@ -1,0 +1,182 @@
+/** What she says while she deals. */
+import { t } from '../t.ts';
+import type { Barks } from '../barks.ts';
+import { SMUG, BEAMING, LAUGHING, STRICT, HURT, BLANK, SOFT, FAR_AWAY, AMAZED, CONTENT } from './faces.ts';
+
+/** She deals, and it is not the last round. */
+export const deal: Barks = {
+  cool: [
+    {
+      say: t(
+        "Mommy's only saying this ONCE. That one. That one. THAT one.",
+        'Mami lo dice UNA sola vez. Esa. Esa. ESA.',
+      ),
+      pose: STRICT,
+    },
+    {
+      say: t('Look both WAYS before you take one.~', 'Mira a los dos LADOS antes de tomar una.~'),
+      pose: SMUG,
+    },
+    {
+      say: t('All nice cards, sweetie. And one AUNT.', 'Puras cartas lindas, mi cielo. Y una TÍA.'),
+      pose: SMUG,
+    },
+    {
+      say: t('Mommy shuffled them. Then Mommy PEEKED.', 'Mami las barajó. Luego Mami ESPIÓ.'),
+      pose: BEAMING,
+    },
+    {
+      say: t(
+        "Wash your hands. You've been touching the TRUTH.",
+        'Lávate las manos. Anduviste tocando la VERDAD.',
+      ),
+      pose: STRICT,
+    },
+    {
+      say: t(
+        'No rush. Mommy has all night. ONLY night.',
+        'Sin prisa. Mami tiene toda la noche. SOLO la noche.',
+      ),
+      pose: BEAMING,
+    },
+    {
+      say: t("Fresh out of Mommy's SLEEVE.~", 'Recién salidas de la MANGA de Mami.~'),
+      pose: SMUG,
+    },
+    {
+      say: t("Good luck!~ Mommy doesn't MEAN that.", '¡Suerte!~ Mami no lo dice en SERIO.'),
+      pose: BEAMING,
+    },
+  ],
+  giggly: [
+    {
+      say: t('Mommy is NOT dizzy. The ROOM is dizzy!~', 'Mami NO está mareada. ¡El CUARTO está mareado!~'),
+      pose: STRICT,
+    },
+    {
+      say: t('WHO keeps moving these? ...Oh. Mommy does.', '¿QUIÉN mueve estas cartas? ...Ah. Mami.'),
+      pose: BLANK,
+    },
+    {
+      say: t("This chair goes fast.~ Where's the BELT?", 'Esta silla va rápido.~ ¿Y el CINTURÓN?'),
+      pose: LAUGHING,
+    },
+    {
+      say: t(
+        'Mommy can deal with her eyes shut.~ Are they SHUT?',
+        'Mami reparte con los ojos cerrados.~ ¿Están CERRADOS?',
+      ),
+      pose: AMAZED,
+    },
+    {
+      say: t(
+        "Your lamp just winked at me. I'm at WORK, lamp.",
+        'Tu lámpara me guiñó el ojo. Estoy TRABAJANDO, lámpara.',
+      ),
+      pose: STRICT,
+    },
+    {
+      say: t("They're all in order.~ Of WARMTH.", 'Van en orden.~ De CALORCITO.'),
+      pose: BEAMING,
+    },
+    {
+      say: t("Ooh, cards!~ Who's winning? Don't TELL me.", '¡Uy, cartas!~ ¿Quién va ganando? No me DIGAS.'),
+      pose: LAUGHING,
+    },
+  ],
+  dizzy: [
+    {
+      say: t('There are two of you. Mommy will tuck in BOTH.~', 'Te veo doble. Mami te arropa DOS veces.~'),
+      pose: CONTENT,
+    },
+    {
+      say: t('Is this a fan, or one very WIDE card?', '¿Es un abanico o una carta muy ANCHA?'),
+      pose: AMAZED,
+    },
+    {
+      say: t('Which hand is mine? They all WAVED.', '¿Cuál mano es la mía? Todas me SALUDARON.'),
+      pose: CONTENT,
+    },
+    {
+      say: t('Can somebody turn the FLOOR down?', '¿Alguien le baja el volumen al PISO?'),
+      pose: FAR_AWAY,
+    },
+    {
+      say: t("I'm not dizzy. I'm a CHANDELIER.~", 'No estoy mareada. Soy un CANDELABRO.~'),
+      pose: CONTENT,
+    },
+    {
+      say: t(
+        'Hold still, sweetie. You have a FACE on your face.',
+        'No te muevas, mi cielo. Tienes una CARA en la cara.',
+      ),
+      pose: AMAZED,
+    },
+    {
+      say: t("LAMPY. Lampy. ...You're so YELLOW.~", 'LAMPARITA. Lamparita. ...Cuánto AMARILLO.~'),
+      pose: AMAZED,
+    },
+    {
+      say: t(
+        "Love you. Love the lamp. Who's the COAT?",
+        'Te quiero. Quiero a la lámpara. ¿Quién es el ABRIGO?',
+      ),
+      pose: CONTENT,
+    },
+    {
+      write: t("i'm holding these very tightly. it helps.", 'las estoy agarrando muy fuerte. eso ayuda.'),
+      pose: SOFT,
+    },
+  ],
+};
+
+export const lastRound: Barks = {
+  cool: [
+    {
+      say: t('Last round, sweetie.~ Mommy brought a BAG.', 'Última ronda, mi cielo.~ Mami trajo BOLSA.'),
+      pose: SMUG,
+    },
+    {
+      say: t('Last stop, lampy.~ Everybody OFF.', 'Última parada, lamparita.~ Se BAJAN todos.'),
+      pose: STRICT,
+    },
+    {
+      say: t(
+        "Who wants the last one? Mommy. It's always MOMMY.",
+        '¿Quién quiere la última? Mami. Siempre es MAMI.',
+      ),
+      pose: SMUG,
+    },
+    {
+      say: t(
+        'Last round! Mommy has already picked her LAMP.~',
+        '¡Última ronda! Mami ya escogió su LÁMPARA.~',
+      ),
+      pose: BEAMING,
+    },
+  ],
+  giggly: [
+    {
+      say: t('The last one? But Mommy just got COMFY.~', '¿La última? Si Mami apenas se ACOMODÓ.~'),
+      pose: HURT,
+    },
+    {
+      say: t('One more round.~ Mommy says that every ROUND.', 'Una ronda más.~ Mami dice eso en cada RONDA.'),
+      pose: LAUGHING,
+    },
+  ],
+  dizzy: [
+    {
+      say: t('Which last round? I see THREE.', '¿Cuál última ronda? Yo veo TRES.'),
+      pose: AMAZED,
+    },
+    {
+      say: t('Go home? The floor is coming to ME.', '¿Irme a casa? Si el piso ya viene a MÍ.'),
+      pose: CONTENT,
+    },
+    {
+      write: t("it's the last round. i wouldn't mind another.", 'es la última ronda. no me molestaría otra.'),
+      pose: SOFT,
+    },
+  ],
+};

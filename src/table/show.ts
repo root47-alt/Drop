@@ -150,7 +150,8 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
 
   async 'charge lost'({ g, hud, sounds }, { saved }) {
     sounds.chargeLost();
-    hud.floats.pop(g.tr(saved ? TABLE.saved : TABLE.chargeLost), hud.meter.voltsAt, 'big', 1100);
+    const text = saved ? g.tr(TABLE.saved, { n: amount(saved) }) : g.tr(TABLE.chargeLost);
+    hud.floats.pop(text, hud.meter.voltsAt, 'big', 1100);
     if (!saved) hud.meter.show({ volts: 0, amps: 1 });
     await g.wait(600);
   },
@@ -201,7 +202,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     fan.clear();
     partners.clear();
     mood.triumph();
-    hud.say(g.tr(TABLE.sheTakes));
+    hud.say(g.tr(TABLE.sheTakes[takes.length]));
     for (const { socket } of takes) strand.flare(socket);
     await g.wait(600);
     strand.show(run);

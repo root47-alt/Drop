@@ -1,0 +1,151 @@
+/** How a night ends: she falls onto the table, or she does not. */
+import { t } from '../t.ts';
+import type { Barks } from '../barks.ts';
+import {
+  SMUG,
+  BEAMING,
+  LAUGHING,
+  STRICT,
+  STARTLED,
+  BLANK,
+  SOFT,
+  FAR_AWAY,
+  AMAZED,
+  CONTENT,
+} from './faces.ts';
+
+/** Her last words before she falls onto the table. Short, or she does not get to the end. */
+export const lastWords: Barks = {
+  always: [
+    { say: t('So this moth walks into a LAMP...', 'Llega una polilla a una LÁMPARA y...'), pose: BEAMING },
+    { say: t('Let me just check the TABLE.', 'Solo voy a revisar la MESA.'), pose: BLANK },
+    { say: t('Mommy has never felt BETTER.', 'Mami nunca se ha sentido MEJOR.'), pose: BEAMING },
+    { say: t("I'm awake. I'm awake. I'm a...", 'Estoy despierta. Estoy despierta. Es...'), pose: AMAZED },
+    { say: t("Mommy's only closing ONE eye.", 'Mami solo va a cerrar UN ojo.'), pose: SMUG },
+    { say: t('Oh, look. A PILLOW.', 'Ay, mira. Una ALMOHADA.'), pose: CONTENT },
+    { say: t('Back in a MINUTE.', 'Vuelvo en un MINUTO.'), pose: BLANK },
+    { say: t('What a nice CEIL...', 'Qué lindo TECH...'), pose: AMAZED },
+    { say: t('And ANOTHER thing...', 'Y OTRA cosa...'), pose: STRICT },
+    { say: t("Nobody touch the lamp until I'm...", 'Que nadie toque la lámpara hasta que...'), pose: STRICT },
+    { say: t('I could do this all NIGH...', 'Yo podría seguir toda la NOCH...'), pose: BEAMING },
+    { say: t('Here comes the TABLE.', 'Ahí viene la MESA.'), pose: AMAZED },
+  ],
+};
+
+/** Twice what she can take, or more. */
+export const lastWordsBright: Barks = {
+  always: [
+    { say: t('Two MOONS? In this room?', '¿Dos LUNAS? ¿En este cuarto?'), pose: AMAZED },
+    { say: t("Oh. That's a LOT of morning.", 'Ay. Es MUCHA mañana.'), pose: AMAZED },
+    { say: t('Who turned on the WALL?', '¿Quién prendió la PARED?'), pose: AMAZED },
+    { say: t('I can see my HOUSE from here.', 'Desde aquí veo mi CASA.'), pose: AMAZED },
+    { say: t('Wait. Wait. WAI...', 'Espera. Espera. ESPE...'), pose: STARTLED },
+    { say: t('I think I swallowed a BUS.', 'Creo que me tragué un AUTOBÚS.'), pose: BLANK },
+    { say: t('Is it TOMORROW already?', '¿Ya es MAÑANA?'), pose: AMAZED },
+  ],
+};
+
+/** Five times. */
+export const lastWordsBlinding: Barks = {
+  always: [
+    { say: t('Tell the moon I WON.', 'Dile a la luna que GANÉ.'), pose: CONTENT },
+    { say: t('I can see NEXT WEEK.', 'Veo la SEMANA que viene.'), pose: AMAZED },
+    { say: t('So THIS is what lamps feel like.', 'Así que ESTO sienten las lámparas.'), pose: AMAZED },
+    { say: t("There's light in my ELBOWS.", 'Tengo luz en los CODOS.'), pose: AMAZED },
+    { say: t('My shadow just LEFT.', 'Se me fue la SOMBRA.'), pose: AMAZED },
+  ],
+};
+
+/** Ten times and more. */
+export const lastWordsOfTheSun: Barks = {
+  always: [
+    { say: t("Oh. So that's what the moon was FOR.", 'Ah. Para ESO era la luna.'), pose: AMAZED },
+    { say: t("I'm the LAMP now.", 'Ahora la lámpara soy YO.'), pose: CONTENT },
+    { say: t('The sun is just very old TOAST.', 'El sol es puro pan TOSTADO.'), pose: AMAZED },
+    { say: t('Somebody turn the DAY off.', 'Alguien apague el DÍA.'), pose: FAR_AWAY },
+    { write: t('oh. hello, everything.', 'ah. hola, todo.'), pose: AMAZED },
+  ],
+};
+
+/** She is still sober after the last round, and takes a lamp home. */
+export const stillSober: Barks = {
+  cool: [
+    {
+      say: t("It's a loan, sweetie. With INTEREST!~", 'Es un préstamo, mi cielo. ¡Con INTERESES!~'),
+      pose: SMUG,
+    },
+    {
+      say: t("Mommy's wide awake.~ What's for BREAKFAST?", 'Mami no tiene sueño.~ ¿Qué hay de DESAYUNAR?'),
+      pose: LAUGHING,
+    },
+    {
+      say: t(
+        "This one's coming home with Mommy.~ It ASKED.",
+        'Esta se viene a casa con Mami.~ Ella lo PIDIÓ.',
+      ),
+      pose: BEAMING,
+    },
+    {
+      say: t(
+        "You tried, sweetie.~ Mommy's putting it on the FRIDGE.",
+        'Lo intentaste, mi cielo.~ Mami lo pega en el REFRIGERADOR.',
+      ),
+      pose: SMUG,
+    },
+  ],
+  giggly: [
+    {
+      say: t('HA! Still up! ...Which way is UP?', '¡JA! ¡Sigo arriba! ...¿Dónde es ARRIBA?'),
+      pose: AMAZED,
+    },
+  ],
+  dizzy: [
+    {
+      say: t('Mommy wins. Somebody tell her KNEES.', 'Ganó Mami. Que alguien les avise a sus RODILLAS.'),
+      pose: CONTENT,
+    },
+    {
+      write: t('you almost had me. the rest was stubbornness.', 'casi me duermes. lo demás fue terquedad.'),
+      pose: SOFT,
+    },
+  ],
+};
+
+/** The run is over, and it is dark. She says goodbye the way people hang up the phone. */
+export const lightsOut: Barks = {
+  always: [
+    {
+      say: t('LOVE you!~ Leave the window OPEN!', '¡Te QUIERO!~ ¡Deja la ventana ABIERTA!'),
+      pose: BEAMING,
+    },
+    {
+      say: t("Same time tomorrow.~ Mommy's bringing NOTHING.", 'Mañana a la misma hora.~ Mami no trae NADA.'),
+      pose: SMUG,
+    },
+    {
+      say: t(
+        "Good game, lampy. Mommy's taking the CHAIR too.",
+        'Buen juego, lamparita. Mami se lleva también la SILLA.',
+      ),
+      pose: LAUGHING,
+    },
+    {
+      write: t(
+        "it's dark now. sleep. i'll get the curtain.",
+        'ya está oscuro. duerme. yo cierro la cortina.',
+      ),
+      pose: SOFT,
+    },
+    {
+      write: t('i took the lamps. i left you the fridge.', 'me llevé las lámparas. te dejé el refrigerador.'),
+      pose: SOFT,
+    },
+    {
+      write: t(
+        'you lost. it was a good game, though. i only write true things.',
+        'perdiste. pero fue una buena partida. yo solo escribo cosas ciertas.',
+      ),
+      pose: SOFT,
+    },
+  ],
+};

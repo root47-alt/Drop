@@ -140,7 +140,10 @@ export const LAMPS = {
   }),
   spot: lamp({
     name: t('Spotlight', 'Reflector'),
-    text: t('The part with the most lies points every time.', 'La parte con más mentiras señala siempre.'),
+    text: t(
+      'The part that starts a round with the most lies points at every card.',
+      'La parte que empieza la ronda con más mentiras señala en cada carta.',
+    ),
     colour: 'clear',
     price: 4,
     on: {},
@@ -182,7 +185,7 @@ export const LAMPS = {
   grow: lamp({
     name: t('Grow light', 'Luz para plantas'),
     text: t(
-      'Starts with its volts. Each lie you catch: 2 more, for ever.',
+      'Starts with its volts. Each lie you catch: 2 more, forever.',
       'Empieza con sus voltios. Cada mentira que descubras: 2 más, para siempre.',
     ),
     colour: 'violet',
@@ -279,7 +282,7 @@ export const LAMPS = {
   exit: lamp({
     name: t('Exit sign', 'Letrero de salida'),
     text: t(
-      'Starts with its volts. Each time you flip the switch: 10 more, for ever.',
+      'Starts with its volts. Each time you flip the switch: 10 more, forever.',
       'Empieza con sus voltios. Cada vez que uses el interruptor: 10 más, para siempre.',
     ),
     colour: 'mint',
@@ -315,7 +318,10 @@ export const LAMPS = {
   }),
   fireflies: lamp({
     name: t('Firefly jar', 'Frasco de luciérnagas'),
-    text: t('Switch, with four lights or fewer: x3.', 'Interruptor, con cuatro luces o menos: x3.'),
+    text: t(
+      'Switch, with four dark sockets or more: x3.',
+      'Interruptor, con cuatro enchufes a oscuras o más: x3.',
+    ),
     colour: 'clear',
     price: 6,
     deed: 'dark',
@@ -356,7 +362,7 @@ export const LAMPS = {
   spark: lamp({
     name: t('Spark bulb', 'Foco chispa'),
     text: t(
-      'Starts with its amps. Each Blackout you take: 2 more, for ever.',
+      'Starts with its amps. Each Blackout you take: 2 more, forever.',
       'Empieza con sus amperios. Cada Apagón que saques: 2 más, para siempre.',
     ),
     colour: 'red',
@@ -368,7 +374,7 @@ export const LAMPS = {
   battery: lamp({
     name: t('Battery lamp', 'Lámpara de pilas'),
     text: t(
-      'Starts with its volts. Each round you lose: 8 more, for ever.',
+      'Starts with its volts. Each round you lose: 8 more, forever.',
       'Empieza con sus voltios. Cada ronda que pierdas: 8 más, para siempre.',
     ),
     colour: 'clear',
@@ -457,7 +463,7 @@ export const LAMPS = {
   twin: lamp({
     name: t('Twin bulb', 'Foco gemelo'),
     text: t(
-      'Switch: +3 A for each lamp in your most common colour.',
+      'Switch: +3 A for each lamp in your most common color.',
       'Interruptor: +3 A por cada lámpara de tu color más repetido.',
     ),
     colour: 'violet',
@@ -477,7 +483,7 @@ export const LAMPS = {
   snail: lamp({
     name: t('Snail lamp', 'Lámpara caracol'),
     text: t(
-      'Starts with its amps. Every night: 3 more, for ever.',
+      'Starts with its amps. Every night: 3 more, forever.',
       'Empieza con sus amperios. Cada noche: 3 más, para siempre.',
     ),
     colour: 'mint',
