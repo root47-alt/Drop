@@ -142,7 +142,7 @@ export class World {
     const R = (t: Tex, tint: RGB, alpha: number) => { const s = Math.max(W / t.w, H / t.h) * 1.06; g.sprite(t, mul(this.view(0.55), place(W / 2, H / 2, 0, s, s, t.w / 2, t.h / 2)), { tint, alpha }); };
     let paint: RGB = [1, 1, 1]; if (n < 0.99) { let c = mixc([0.1, 0.1, 0.23], [0.66, 0.58, 0.7], smooth(0, 1, k)); if (this.candleNow > 0.01) c = mixc(c, [0.62, 0.4, 0.3], this.candleNow * 0.6); if (this.dawnNow > 0.01) c = mixc(c, [0.72, 0.68, 0.86], this.dawnNow); if (this.duskNow > 0.01) c = mixc(c, [1.02, 0.72, 0.74], this.duskNow); if (this.moonNow > 0.01) c = mixc(c, [0.3, 0.37, 0.74], this.moonNow); paint = c; R(this.tex.night, c, 1); } const wet = this.rainNow > 0.01 && n < 0.5 && !!this.tex.window, her = (this.outside && this.peek) || this.fly >= 0, open = n < 0.99 && this.sash.x > 0.004 && !!this.tex.open && !!this.tex.window, moon = this.moonNow > 0.01, disc = (s: number, tint: RGB, alpha: number) => g.sprite(A.glow, mul(this.view(0.55), place(MOON.x, MOON.y, 0, s / 256, s / 256, 128, 128)), { tint, alpha: alpha * this.moonNow, blend: 'add' });
     // The bright part of the moonlight stays behind the frame and behind her, the haze lies over everything.
-    if (open) this.swing(paint); if (moon) { disc(620, [0.5, 0.62, 1], 0.6); disc(250, [0.95, 0.97, 1], 0.9); } if (wet || her || open || moon) this.behindGlass(paint, wet, her, open); if (moon) { disc(1900, [0.2, 0.3, 0.9], 0.55); if (this.fly >= 0) this.flying(true); } if (n > 0.01) R(this.tex.noon, [1, 1, 1], n);
+    if (open) this.swing(paint, her && this.fly < 0); if (moon) { disc(620, [0.5, 0.62, 1], 0.6); disc(250, [0.95, 0.97, 1], 0.9); } if (wet || her || open || moon) this.behindGlass(paint, wet, her && !(open && this.fly < 0), open); if (moon) { disc(1900, [0.2, 0.3, 0.9], 0.55); if (this.fly >= 0) this.flying(true); } if (n > 0.01) R(this.tex.noon, [1, 1, 1], n);
     const glow = (x: number, y: number, s: number, c: RGB, a: number, par = 1) => g.sprite(A.glow, mul(this.view(par), place(x, y, 0, s / A.glow.w, s / A.glow.h, A.glow.w / 2, A.glow.h / 2)), { tint: c, alpha: a, blend: 'add' });
     if (n < 0.5) glow(W / 2, 330, 1900, mixc([0.5, 0.18, 0.62], [1, 0.62, 0.36], this.candleNow), 0.1 + 0.3 * k * (1 - this.dawnNow), 0.8);
     const cam = this.lumiCam, q = this.stand; if (q) g.sprite(q.tex, mul(this.view(1), place(q.x, q.y, q.r, q.k, q.k, q.tex.w / 2, q.tex.h / 2))); if (!this.outside) this.lumi.draw(cam);
@@ -170,9 +170,9 @@ export class World {
   private shutters(): { frame: Tex; leaf: Tex; mesh: Mesh } {
     if (this.casement) return this.casement; const [e, c] = cv(this.tex.window!.w, this.tex.window!.h); c.drawImage(this.tex.window!.src as CanvasImageSource, 0, 0); c.globalCompositeOperation = 'destination-out'; c.drawImage(this.tex.open!.src as CanvasImageSource, OPEN.x - PANE.x, OPEN.y - PANE.y); return (this.casement = { frame: this.g.tex(e, true), leaf: this.g.tex(windowLeaf(), true), mesh: new Mesh(OPEN.w, OPEN.h, 8, 1) });
   }
-  /** Both leaves turn away from us, out into the night, in front of a sky without bars. */
-  private swing(paint: RGB): void {
-    const g = this.g, { leaf, mesh } = this.shutters(), room = this.room, a = 1.12 * this.sash.x, c = Math.cos(a), s = Math.sin(a) / 820, y0 = 380; g.sprite(this.tex.open!, mul(room, place(OPEN.x, OPEN.y)), { tint: paint });
+  /** Both leaves turn away from us, out into the night, in front of a sky without bars. Whoever stands out there stands behind them. */
+  private swing(paint: RGB, her: boolean): void {
+    const g = this.g, { leaf, mesh } = this.shutters(), room = this.room, a = 1.12 * this.sash.x, c = Math.cos(a), s = Math.sin(a) / 820, y0 = 380; g.sprite(this.tex.open!, mul(room, place(OPEN.x, OPEN.y)), { tint: paint }); if (her) this.outsideHer();
     OPEN.hinge.forEach((h, i) => { mesh.deform((x, y, q) => { const p = 1 / (1 + x * s); q.x = h + (i ? -1 : 1) * x * c * p; q.y = OPEN.y + y0 + (y - y0) * p; }); g.mesh(leaf, mesh, room, { tint: paint }); });
   }
   /** Out of the window and up, smaller and smaller, until she is a crumb in front of the moon. She waves as long as one can see it. The second time she is only a shadow, laid over the haze, which would make her pale otherwise. */

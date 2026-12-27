@@ -1,13 +1,13 @@
 import type { Pose } from '../../content/types.ts';
 import { h } from '../../engine/dom.ts';
-import { inOutQuad, outBack, outCubic, type Ease } from '../../engine/ease.ts';
+import { inOutQuad, outBack, outCubic, smooth, type Ease } from '../../engine/ease.ts';
 import type { Tex } from '../../engine/gfx.ts';
 import type { Game } from '../../game.ts';
 import type { Bulb } from '../../game/run.ts';
 import { CREAM, INK, data, doodle, group, outline, poly, sheetBack, svg, wob, type P2 } from '../../ui/scrap.ts';
 import { E } from '../../ui/strings_ending.ts';
 import { card } from '../../ui/cutin.ts';
-import type { PlayOpt } from '../play.ts';
+import { pose, type PlayOpt } from '../play.ts';
 import { bubble } from '../phone/shell.ts';
 import { eyelids, type Eye } from './eye.ts';
 import { led, radio } from './minute.ts';
@@ -53,6 +53,10 @@ export class Stage {
     const { w, L } = this, r = this.g.run; w.clearCards(); w.ritual = 0; w.finger = null; w.holding = -1; w.hush = 0; w.clutter = 0; w.dawn = o.dawn ?? 0; w.noon = o.noon ?? 0; w.dusk = o.dusk ?? 0; w.candle = o.candle ?? 0; w.moon = o.moon ?? 0; w.fly = -1; w.rain = 0; w.windowOpen = !!o.open; w.showTable = o.table ?? 1; w.showBulbs = 1; const list = r?.bulbs ?? []; w.setBulbs(typeof o.bulbs === 'number' ? list.map((b, i) => ({ ...b, on: i < (o.bulbs as number) })) : (o.bulbs ?? list), true); for (const b of w.bulbs) { b.stake = 0; b.hold = 0; b.hot = 0; }
     L.hands = 'arms'; L.gape = 0; L.hang = 0; L.handSmile = 0; L.smear = 0; L.mouthAlpha = 1; L.gaze = null; L.still = false; L.blush = 0; L.wet = 0; L.costume = null; L.drawn = null; L.tilt(0); L.wear = o.wear ?? 5 - (r?.wings ?? 5); w.outside = !o.her; w.peek = !!o.peek; L.pose({ body: o.her ? 'sit' : 'gone', eyes: 'calm', mouth: 'smile', ant: 'calm', wings: 'calm', ...(o.her ?? o.peek) }); if (o.peek) L.show = 1; L.snap(); w.look(0, 0, 1, true); if (w.black) w.cut();
   }
+  /** She stands at the window with her back to you: open the wings, and off the sill. */
+  async leap(y = 0): Promise<void> { const { g, w, L } = this; L.pose({ wings: 'open' }); g.snd.sfx('wing_open'); await g.wait(420); if (this.over) return; g.snd.sfx('wing_flap'); w.dust(20); await this.tween(360, (k) => { L.aside.y.snap(y - 240 * k * k); L.show = 1 - smooth(0.35, 0.9, k); }); L.aside.x.snap(0); L.aside.y.snap(0); await pose(g, { body: 'gone', eyes: 'closed' }); }
+  /** Now she is on the other side of the glass, and one sees her eyes. */
+  outside(p: Pose): void { const { w, L } = this; w.fly = -1; w.outside = w.peek = true; L.pose({ body: 'gone', ...p }); L.snap(); void this.tween(420, (k) => { L.show = k; }); }
   /** Black until something lifts it. */
   dark(): void { this.w.black = true; this.g.gfx.post.fade = 1; }
   async lift(ms = 700): Promise<void> { const p = this.g.gfx.post; if (!this.w.black && p.fade <= 0) return; this.w.black = false; const f = p.fade; await this.g.dir.tween(this.g.ui.fast ? Math.min(ms, 160) : ms, (k) => { if (!this.closed && !this.w.black) p.fade = f * (1 - k); }, inOutQuad); }
@@ -82,7 +86,7 @@ export class Stage {
   /** The clock by the bed. `day`: the sun is on it. */
   clock(time: string, at: Partial<At> = {}, day = false): Prop & { time: (t: string) => void } { let now = time; const b = h('b', { html: led(time, day) }), p = this.put(h('div.en-clock', null, h('i', { html: radio() }), b), at) as Prop & { time: (t: string) => void }; p.time = (t) => { if (now === t) return; now = t; b.innerHTML = led(t, day); b.animate([{ opacity: 0.2, transform: 'translateY(6px)' }, {}], { duration: 260 }); this.g.snd.sfx('ui_move', { vol: 0.5, rate: 0.7 }); }; return p; }
   /** Her ID, the same card that she leaves on the first night. */
-  id(at: Partial<At> = {}): Prop { return this.put(card(this.g, h('img', { src: 'art/cut/id.webp', alt: '' })), at); }
+  id(at: Partial<At> = {}, cls = ''): Prop { return this.put(card(this.g, h('img', { src: 'art/cut/id.webp', alt: '' })), at, cls); }
   /** A photo is taken. */
   snapshot(): void { this.g.snd.sfx('t_photo'); this.flash(0.55, [1, 1, 1], 320); }
 

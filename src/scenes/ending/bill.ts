@@ -1,7 +1,7 @@
 import { kiss } from '../../art/cards.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
-import { CREAM, INK, LILAC, PINK, WARM, area, bend, dice, doodle, fill, form, group, line, poly, round, spot, svg, wob, type P2, type P3 } from '../../ui/scrap.ts';
+import { CREAM, INK, PINK, WARM, area, bend, dice, doodle, fill, form, group, line, poly, round, spot, svg, wob, type P2, type P3 } from '../../ui/scrap.ts';
 import type { Line } from '../../ui/strings_ending.ts';
 import { within } from './ink.ts';
 import { bus9 } from './minute.ts';

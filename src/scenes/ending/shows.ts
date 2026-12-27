@@ -3,14 +3,15 @@ import { SYMBOLS } from '../../game/duel.ts';
 import { falseCredits } from '../credits.ts';
 import { PRESETS } from '../draw.ts';
 import { pose } from '../play.ts';
-import { damp, inOutCubic, inOutQuad, lerp, outBack, outCubic, smooth } from '../../engine/ease.ts';
+import { damp, inOutCubic, inOutQuad, lerp, outBack, outCubic } from '../../engine/ease.ts';
 import { h } from '../../engine/dom.ts';
 import { getLang } from '../../engine/i18n.ts';
 import { spaceless, words } from '../../engine/words.ts';
-import { INK, area, data, group, hatch, line, round, sheetBack, svg } from '../../ui/scrap.ts';
+import { data, group, sheetBack, svg } from '../../ui/scrap.ts';
 import { E } from '../../ui/strings_ending.ts';
 import { breath, quilted, tin } from './bed.ts';
-import { calendar, leaf, leg, note, spoons, zapper } from './props.ts';
+import { LEH, LEW, NBH, NBW, hangs, idcard, leg, notebook, type Zapper } from './buzz.ts';
+import { calendar, leaf, note, rack } from './props.ts';
 import { across, type Across } from './across.ts';
 import { handset, knobs } from './handset.ts';
 import { Silk, kneeLine, knees } from './silk.ts';
@@ -174,20 +175,40 @@ let case6: Prop, box6: HTMLElement, label6: Prop, run6 = 0, lit6 = false;
 /** Three times left and right, behind the glass. */
 const wave6 = async (s: Stage): Promise<void> => { const e = h('i.en-palm', { html: palm() }); box6.prepend(e); s.g.snd.hum('happy', { vol: 0.5 }); const at = (y: number, r: number): void => { e.style.transform = `translateY(${y}px) rotate(${r}deg)`; }; await s.tween(200, (k) => at(420 * (1 - k), 10)); await s.tween(1050, (k) => at(0, 10 + 17 * Math.sin(k * Math.PI * 6))); await s.tween(200, (k) => at(420 * k, 10)); e.remove(); };
 
-// ================================================================ 7 BZZT
-const zap = (s: Stage): void => { s.flash(0.6, [0.55, 0.8, 1], 420); s.g.snd.sfx('bulb_flicker', { rate: 1.5 }); s.w.shake(0.3); s.L.shiver(1); zap7?.el.animate([{ filter: 'brightness(2.4)' }, { filter: 'none' }], { duration: 420 }); };
-const kick = async (s: Stage, late: number, lazy = false): Promise<void> => { s.L.pose({ body: 'flop', eyes: 'closed', mouth: 'open', ant: 'twitch', wings: 'droop' }); s.g.snd.sfx('flop'); zap(s); await leg7?.to({ y: 1190, r: -4 }, 120, inOutQuad); await s.g.wait(late); if (s.over || !bit7) return; s.g.snd.sfx('wing_flap', { vol: 0.4, rate: lazy ? 0.7 : 1.2 }); await leg7?.to({ y: lazy ? 690 : 610, r: lazy ? 9 : -4 }, lazy ? 900 : 260, lazy ? inOutQuad : outBack); if (!lazy) void s.tween(700, (k) => { leg7?.set({ r: -4 + Math.sin(k * 25) * 9 * (1 - k) }); }); };
-const bzzt: Show = {
-  cut: true, enter: (s) => { s.room({ her: { body: 'sit', eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' } }); bit7 = true; zap7 = s.put(zapper(false), { x: 420, y: 230, k: 1 }, 'en-hangs'); s.L.gaze = { x: -0.9, y: -0.3 }; const hole = h('div.en-behind'); s.box.append(hole); leg7 = s.put(leg(), { x: 1330, y: 1190, r: -4 }); hole.append(leg7.el); return s.lift(500); },
-  cues: {
-    'fx:plug': async (s) => { s.g.snd.sfx('plug'); await s.g.wait(420); zap7!.el.innerHTML = zapper(true); zap(s); s.L.gaze = null; return true; }, 'BZZT!': (s) => { zap(s); s.g.snd.sfx('flop'); }, 'It was blue': (s) => { void zap7!.to({ r: 4 }, 300).then(() => zap7!.to({ r: 0 }, 900)); },
-    'The first time': (s) => { bit7 = true; void (async () => { await kick(s, 160); await s.said(0.5); if (!bit7) return; await leg7?.to({ y: 1190, r: -4 }, 200, inOutQuad); await s.said(0.62); if (bit7) await kick(s, 900, true); })(); }, 'pose:sit': (s) => { bit7 = false; void s.g.wait(260).then(() => leg7!.to({ y: 1190 }, 200, inOutQuad)); s.w.look(0, -50, 1.14); },
-    'who is it for?': (s) => { s.L.gaze = { x: -0.8, y: -0.2 }; }, 'You said mosquitoes': (s) => { s.L.gaze = { x: 0, y: 0 }; }, 'fx:window': (s) => { s.w.look(0, 0, 1); }, 'fx:window#2': done, // it shuts when her ID is out as well
-    'She took her ID': (s) => { const p = s.id({ x: 700, y: 720, k: 0.5, r: -10 }); s.g.snd.sfx('page'); void p.to({ x: 930, y: 380, k: 0.2, r: 200, a: 0.9 }, 760, inOutCubic).then(async () => { await p.out({}, 90); s.g.snd.sfx('window_close'); s.w.windowOpen = false; s.w.shake(0.2); await s.g.wait(520); s.g.snd.sfx('window_close', { rate: 1.2, vol: 0.6 }); s.w.shake(0.1); }); },
-  },
-  leave: async (s) => { await s.g.wait(300); zap7!.el.innerHTML = zapper(false); s.g.snd.sfx('bulb_off'); await s.g.wait(300); }, rest: (s) => s.room(),
+// ================================================================ 7 BZZT: a lamp that is no lamp
+/** Down she goes, and up goes the leg. `late` is how long the leg needs to remember. The lamp makes no noise at all: what one hears is her. */
+const kick = async (s: Stage, late: number, lazy = false): Promise<void> => {
+  s.L.pose({ body: 'flop', eyes: 'closed', mouth: 'open', ant: 'twitch', wings: 'droop' }); s.g.snd.sfx('flop', { vol: lazy ? 0.6 : 1 }); s.w.shake(lazy ? 0.1 : 0.3); await leg7.to({ y: 1190, r: -4 }, 120, inOutQuad); await s.g.wait(late); if (s.over || !bit7) return;
+  s.g.snd.sfx('wing_flap', { vol: 0.4, rate: lazy ? 0.7 : 1.2 }); await leg7.to({ y: lazy ? 668 : 588, r: lazy ? 11 : -4 }, lazy ? 900 : 260, lazy ? inOutQuad : outBack); if (!lazy) void s.tween(900, (k) => { leg7.set({ r: -4 + Math.sin(k * 30) * 9 * (1 - k) }); });
 };
-let zap7: Prop | null = null, leg7: Prop | null = null, bit7 = true;
+const bzzt: Show = {
+  cut: true,
+  enter: async (s) => {
+    const [z, l, n] = await Promise.all([hangs(), bake(data(leg()), LEW, LEH), bake(data(notebook()), NBW, NBH)]); if (s.over) return; s.room({ her: { body: 'sit', eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' } }); bit7 = true; lamp7 = z; zap7 = s.put(z.el, { x: 330, y: 214, k: 0.78 }, 'en-hangs'); s.L.gaze = { x: -0.9, y: -0.4 };
+    const hole = h('div.en-behind'); s.box.append(hole); leg7 = s.put(l, { x: 1345, y: 1190, r: -4 }); hole.append(leg7.el); id7 = s.put(idcard(s.g, true), { x: 1690, y: 886, k: 0.72, r: -16 }); s.put(n, { x: 1748, y: 942, k: 0.84, r: 3 }); return s.lift(500);
+  },
+  cues: {
+    'fx:plug': async (s) => { s.g.snd.sfx('plug'); await s.g.wait(420); if (s.over) return true; lamp7.lit(true); s.w.moon = 0.34; s.L.pop(); s.L.pose({ eyes: 'wide' }); await s.g.wait(700); s.L.gaze = null; return true; },
+    'BZZT!': async (s, b) => { s.flash(0.6, [0.55, 0.8, 1], 420); lamp7.zap(); s.L.shiver(1); void kick(s, 160); s.g.snd.hum('gasp'); await s.g.ui.line('speech', (b as { say: never }).say); return true; },
+    // One takes a closer look at it. It really does look like a lamp.
+    'It was blue': (s) => { s.g.ui.hush('speech'); void zap7.to({ x: 300, y: 336, k: 1.16, r: 3 }, 520).then(() => zap7.to({ r: 0 }, 900)); void s.said(0.72).then(() => { if (bit7) void s.tween(800, (k) => { leg7.set({ r: -4 + Math.sin(k * 25) * 7 * (1 - k) }); }); }); },
+    // The second time nothing flashes, and one sees how it is done.
+    'The first time': (s) => { void zap7.to({ x: 330, y: 214, k: 0.78 }, 420); void (async () => { await s.said(0.47); if (!bit7) return; void leg7.to({ y: 1190, r: -4 }, 200, inOutQuad); s.L.pose({ body: 'sit', eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' }); await s.g.wait(1250); if (bit7) await kick(s, 900, true); })(); },
+    'pose:sit': async (s) => { bit7 = false; await leg7.to({ y: 1190 }, 220, inOutQuad); s.w.look(0, -50, 1.14); }, 'The third time': (s) => { s.L.gaze = { x: -0.8, y: -0.5 }; void s.typed().then(() => { if (!s.over) s.L.gaze = { x: 0, y: 0.2 }; }); },
+    'who is it for?': (s) => { s.L.gaze = { x: -0.8, y: -0.3 }; }, 'You said mosquitoes': (s) => { s.L.gaze = { x: 0, y: 0 }; void s.said(0.55).then(() => { if (!s.over) s.L.gaze = { x: -0.7, y: -0.4 }; }); },
+    // She sees it sticking out of your notebook, and she takes it. She does not say a word.
+    'fx:window': async (s) => { const { g, L } = s; g.ui.hush(); s.w.look(0, 0, 1); L.gaze = { x: 0.9, y: 0.7 }; await g.wait(760); if (s.over) return; g.snd.sfx('page', { vol: 0.5 }); L.pose({ body: 'lean' }); await id7.to({ x: 1500, y: 846, r: -7 }, 300, outCubic); await g.wait(200); if (s.over) return; g.snd.sfx('card_take'); void id7.out({ x: 1230, y: 812, k: 0.44, r: -26 }, 360); await g.wait(460); L.gaze = null; L.pose({ body: 'turn', wings: 'fold', ant: 'flat' }); await g.wait(620); },
+    'pose:gone': async (s) => { await s.g.wait(300); await s.leap(0); if (s.over) return true; s.outside({ eyes: 'calm', mouth: 'smile', ant: 'flat', wings: 'calm' }); await s.g.wait(500); return true; }, 'fx:window#2': done,
+    // The window has its handle inside. It takes two tries.
+    'She took her ID': (s) => {
+      const { g, w, L } = s, shut = (vol: number): void => { w.windowOpen = false; void g.wait(150).then(() => { g.snd.sfx('window_close', { vol }); w.shake(0.16 * vol); }); };
+      void (async () => { await s.said(0.5); if (s.over) return; shut(1); await g.wait(760); if (s.over) return; g.snd.sfx('window_open', { vol: 0.3, rate: 1.3 }); w.windowOpen = true; L.pose({ eyes: 'wide' }); await g.wait(300); if (s.over) return; shut(0.7); L.pose({ eyes: 'calm' }); await s.typed(); await g.wait(500); if (!s.over) L.gaze = { x: -0.9, y: -0.2 }; })();
+    },
+  },
+  // She looks at the blue light once more. Then there is only the blue light, and then you pull the plug.
+  leave: async (s) => { const { g, w, L } = s; w.windowOpen = false; L.pose({ eyes: 'closed' }); await g.wait(420); g.snd.sfx('wing_flap', { vol: 0.35 }); await s.tween(260, (k) => { L.show = 1 - k; }); w.peek = false; await g.wait(900); lamp7.lit(false); g.snd.sfx('plug', { vol: 0.8, rate: 0.8 }); w.moon = 0; await g.wait(500); }, rest: (s) => s.room(),
+};
+let zap7: Prop, lamp7: Zapper, leg7: Prop, id7: Prop, bit7 = true;
 
 // ================================================================ 8 SLEEP MODE
 const sleep: Show = {
@@ -294,19 +315,28 @@ const moonrise: Show = {
     // She stands at the window with her back to you: first the leaves swing out, then hers do.
     'fx:window': (s) => { void fog12?.out({ y: 60 }, 420); s.w.look(-20, -50, 1.1); s.L.aside.x.to = 215; }, 'pose:sit#2': async (s) => { s.g.snd.sfx('wing_open', { vol: 0.3 }); await s.g.wait(420); return true; },
     'She opens the window as far': (s) => { void s.said(0.48).then(() => { if (s.over) return; s.L.pose({ ant: 'up', wings: 'open' }); s.L.pop(); s.w.dust(26); s.g.snd.sfx('wing_open'); s.w.look(-10, -20, 1.03); }); }, "ask:It's dark now. You never what?": (s) => { s.L.pose({ body: 'sit', eyes: 'calm', ant: 'calm' }); s.L.aside.x.to = 190; s.L.aside.y.to = 0; s.w.look(20, -50, 1.12); },
-    'You hold out her ID': (s) => { const p = s.id({ x: 1130, y: 1340, k: 0.62, r: 6 }); id12 = p; void (async () => { await p.to({ y: 640, r: -4 }, 420); s.g.snd.sfx('card_place'); await s.g.wait(1300); s.L.pose({ body: 'lean', eyes: 'happy' }); s.g.snd.sfx('card_take', { rate: 0.8 }); await p.to({ x: 560, y: 742, r: -9, k: 0.66 }, 620, inOutCubic); s.L.pose({ body: 'sit' }); })(); },
-    "about the dark. there's a moon": (s) => { void id12?.out({ y: 1300 }, 300); },
+    // You hold it up so that one can read it. She pushes it back flat, over the table.
+    'You hold out her ID': (s) => {
+      const big = s.id({ x: 560, y: 1380, k: 0.98, r: 7 }, 'en-moonlit'), { g, L } = s; id12 = big; L.gaze = { x: -0.8, y: 0.5 };
+      void (async () => {
+        await big.to({ y: 640, r: -4 }, 420); await s.said(0.4); await g.wait(500); if (s.over || id12 !== big) return; L.pose({ body: 'lean', eyes: 'happy' }); g.snd.sfx('card_take', { rate: 0.8 }); void big.out({ x: 700, y: 800, k: 0.5, r: -10 }, 260); const flat = (id12 = s.put(idcard(g, true), { x: 760, y: 838, k: 0.66, r: 5, a: 0 }, 'en-moonlit')); await flat.to({ a: 1 }, 200); g.snd.sfx('page', { vol: 0.5, rate: 0.8 }); await flat.to({ x: 190, y: 940, k: 0.88, r: -9 }, 760, inOutCubic); if (s.over) return; L.pose({ body: 'sit' }); L.gaze = null;
+      })();
+    },
+    "about the dark. there's a moon": (s) => { s.L.gaze = null; void id12?.out({ y: 1300 }, 300); id12 = null; },
     // One look at the sky, one deep breath, and off the sill.
     'pose:gone': async (s) => {
-      const { g, L, w } = s; g.ui.hush(); L.pose({ body: 'turn', eyes: 'calm', ant: 'up', wings: 'fold' }); L.aside.x.to = 0; L.aside.y.to = 60; w.look(-20, -80, 1.16); await g.wait(1300); L.pose({ wings: 'open' }); g.snd.sfx('wing_open'); await g.wait(420); if (s.over) return true;
-      g.snd.sfx('wing_flap'); w.dust(20); await s.tween(360, (k) => { L.aside.y.snap(60 - 240 * k * k); L.show = 1 - smooth(0.35, 0.9, k); }); w.blow(); L.aside.x.snap(0); L.aside.y.snap(0); await pose(g, { body: 'gone', eyes: 'closed' }); w.look(-10, -110, 1.26); await g.wait(500); return true;
+      const { g, L, w } = s; g.ui.hush(); L.pose({ body: 'turn', eyes: 'calm', ant: 'up', wings: 'fold' }); L.aside.x.to = 0; L.aside.y.to = 60; w.look(-20, -80, 1.16); await g.wait(1300); await s.leap(60); if (s.over) return true; w.blow(); w.look(-10, -110, 1.26); await g.wait(500); return true;
     },
     'fx:hum#2': (s) => { s.g.snd.hum('sing_dark', { vol: 0.4 }); void s.g.wait(2600).then(() => { if (!s.over) s.g.snd.hum('sing_dark', { vol: 0.16, rate: 1 }); }); return true; }, 'You can hear her humming': (s) => { void s.g.wait(4200).then(() => { if (!s.over) s.g.snd.music(null, undefined, 3.2); }); },
     'Dark, and quiet': (s) => { s.w.dusk = 0; s.w.look(0, 0, 1); }, 'The fridge starts to hum': (s) => { s.g.snd.hum('sing', { vol: 0.42, rate: 0.52 }); }, 'One floor down': (s) => { s.g.snd.hum('sing_dark', { vol: 0.5, rate: 0.66 }); s.w.shake(0.05); }, 'You close your eyes': (s) => { void s.typed().then(() => s.lids(1, 1800)); },
     'fx:black': async (s) => { s.g.ui.hush(); await s.lids(1, 420); s.dark(); s.shut = 0; return true; }, 'fx:dawn': (s) => { s.room({ noon: 1, bulbs: 0, open: true }); s.dark(); s.w.showBulbs = 0; s.g.snd.ambience('day'); return s.g.wait(300).then(done); }, 'fx:light': async (s) => { s.shut = 1; s.g.gfx.post.fade = 0; s.w.black = false; await s.lids(0.5, 900); await s.lids(0.8, 300); await s.lids(0, 900); return true; },
-    'You wake at noon': (s) => { s.id({ x: 300, y: 772, k: 0.5, r: -11 }); }, // the deposit is still here
-    'There is a leaf': (s) => { const p = s.put(leaf(), { x: 1180, y: -120, r: -40, k: 1.05 }); leaf12 = p; fall12 = true; void s.tween(1900, (k) => { if (fall12) p.set({ x: 1180 - k * 520 + Math.sin(k * 9) * 90 * (1 - k), y: -120 + k * 860, r: -40 + Math.sin(k * 8) * 50 * (1 - k) + k * 32 }); }, (k) => k).then(() => { if (fall12) s.g.snd.sfx('card_place', { vol: 0.3 }); }); void s.typed().then(() => { if (s.over || !fall12) return; spoon12 = s.drop(spoons(), { x: 1430, y: -160 }, { x: 1430, y: 170, r: -2, k: 1.1 }, 420); s.g.snd.sfx('bell', { vol: 0.25, rate: 1.7 }); }); },
-    'Six messages from Noa': async (s, b) => { fall12 = false; /* Somebody who taps fast gets here while the leaf is still in the air. */ void spoon12?.out({ y: -200 }, 260); void leaf12?.to({ x: 150, y: 950, k: 0.72 }, 400); phone12 = s.drop(handset('noa', s.g.tr(E.noa), h('img', { src: 'art/av/noa.webp', alt: '' })).el, { x: 960, y: 1800, r: 14 }, { x: 950, y: 690, r: -0.6, k: 1 }, 460); await s.g.wait(420); return buzz(s, b); }, '10:15:': buzz, '11:31:': buzz, '11:32:': buzz,
+    'You wake at noon': (s) => { s.put(idcard(s.g, true), { x: 180, y: 944, k: 0.88, r: -8 }); }, // the deposit is still here
+    'There is a leaf': (s) => {
+      const p = s.put(leaf(), { x: 1180, y: -140, r: -40, k: 0.95 }), { g } = s; leaf12 = p; fall12 = true; void s.tween(1900, (k) => { if (fall12) p.set({ x: 1180 - k * 560 + Math.sin(k * 9) * 90 * (1 - k), y: -140 + k * 926, r: -40 + Math.sin(k * 8) * 50 * (1 - k) + k * 32 }); }, (k) => k).then(() => { if (fall12) g.snd.sfx('card_place', { vol: 0.3 }); });
+      // You really do count them. After the third one there is a small silence.
+      void (async () => { await s.said(0.36); if (s.over || !fall12) return; const r = rack(); spoon12 = s.drop(r.el, { x: 1450, y: -240 }, { x: 1450, y: 196, r: -1.5, k: 1 }, 420); await g.wait(620); for (let i = 0; i < 6; i++) { if (s.over || !fall12) return; if (r.ding(i)) g.snd.sfx('bell', { vol: 0.16, rate: 1.5 + i * 0.09 }); await g.wait(i === 3 ? 620 : 300); } })();
+    },
+    'Six messages from Noa': async (s, b) => { fall12 = false; /* Somebody who taps fast gets here while the leaf is still in the air. */ void spoon12?.out({ y: -260 }, 260); void leaf12?.to({ x: 1716, y: 944, k: 0.8 }, 400); phone12 = s.drop(handset('noa', s.g.tr(E.noa), h('img', { src: 'art/av/noa.webp', alt: '' })).el, { x: 960, y: 1800, r: 14 }, { x: 950, y: 690, r: -0.6, k: 1 }, 460); await s.g.wait(420); return buzz(s, b); }, '10:15:': buzz, '11:31:': buzz, '11:32:': buzz,
     'Noa: "who is this"': reply, 'Noa: "how much"': reply, 'Noa: "with your WIRING': reply,
     'And one new post': (s) => { s.clear(); void phone12?.out({ y: 1800 }, 300); void leaf12?.out(); const p = s.post('art/post/moon.webp', '12:09', { x: 960 }, true); void s.g.wait(500).then(() => p.to({ k: 1.03, r: -1.2 }, 9000, inOutQuad)); s.g.snd.music(null); s.g.playMusic('moonrise', 1.2); }, "it's so big out here": (s) => { s.g.ui.hush('tell'); },
   },

@@ -22,7 +22,8 @@ export function notice(g: Game): (id: string) => void {
   };
   const BUTTONS = 'button, .choice, .corner, [data-go]', MUST = `${BUTTONS}, [data-clear="1"]`, ALL = `${BUTTONS}, [data-clear]`, SPOTS = [960, 900, 830, 760, 690, 620, 1050, 1150, 1250, 1350, 1450, 1550];
   const near = (W: number, spots = SPOTS): number | undefined => spots.find((x) => free(x, W, ALL)) ?? spots.find((x) => free(x, W, MUST)), place = (W: number): number | undefined => near(W) ?? SPOTS.find((x) => free(x, W, BUTTONS));
-  const quiet = (): boolean => !g.paused && !g.ui.waiting && !g.ui.choosing && !g.ui.top.childElementCount && !g.world.black;
+  // In the middle of an ending nobody wants a prize. It waits until the picture hangs.
+  const quiet = (): boolean => !g.ui.hud.querySelector('.en-stage') && !g.paused && !g.ui.waiting && !g.ui.choosing && !g.ui.top.childElementCount && !g.world.black;
   /** Returns false when there is no room for it at the moment. */
   const make = (id: string): boolean => {
     const a = achievements.find((q) => q.id === id); if (!a) return true; const name = h('b', null, g.tr(a.name)), text = h('div', null, h('small', null, g.tr(AWARD)), name), el = h('div.notice', { style: { height: `${H}px`, visibility: 'hidden' } }, text); g.ui.root.append(el); let s = 50; while (name.offsetWidth > 660 && s > 38) name.style.fontSize = `${(s -= 2)}px`; const W = Math.max(500, Math.ceil(name.offsetWidth) + LEFT + RIGHT), x = place(W); if (x === undefined) { el.remove(); return false; }
