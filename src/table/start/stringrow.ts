@@ -115,8 +115,9 @@ const brushStroke = (seed: number): HTMLElement =>
     html: svg(436, 134, swash(436, 134, { seed: seed + 4, fill: PINK, edge: INK, dry: 9 })),
   });
 
+/** At the edges of the tag: the name begins right beside the first one. */
 const pegs = (): HTMLElement[] =>
-  [452, 762].map((x, nth) => h('i.sr-peg', { style: `left:${x}px`, html: svg(60, 110, peg(nth + 2)) }));
+  [444, 762].map((x, nth) => h('i.sr-peg', { style: `left:${x}px`, html: svg(60, 110, peg(nth + 2)) }));
 
 function padlock(): HTMLElement {
   const bow = line(
