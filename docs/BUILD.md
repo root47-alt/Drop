@@ -150,6 +150,7 @@ Stage pixels: the edge of the table y 845, the free window x 710 to 1190 and y 1
 ### Traps
 - `eyes: 'down'` and `'half'` do not exist. Looking down is `look: 'table'`.
 - A pose with `eyes` but without `look` makes her look at you again. In a bark `body: 'turn'` becomes `low`: her cards would lie on her back.
+- What she can hold (`item`): `card back spoon lipstick leaf slice nine one page square bike` (`one` = what is left of the 9).
 - `hands` and `item` last until her next pose with a face or a body: repeat them in every pose that should keep them. The paintings load after the start, the wanted one first.
 - Hands in front of her mouth hide the only thing that lies. White writing on her cream wings cannot be read.
 - `'window'` turns the window round and belongs to the endings, `'fridge'` alone is only its hum.
