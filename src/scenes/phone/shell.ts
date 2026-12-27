@@ -92,6 +92,15 @@ export class Phone {
   badge(id: AppId, n: number): void {
     const b = this.tabs.get(id)?.querySelector<HTMLElement>('.ph-badge'), old = this.count.get(id) ?? 0; this.count.set(id, n); if (!b || (old === n && !b.classList.contains('off'))) return; const up = n > old; b.classList.toggle('off', !n); b.textContent = String(n); if (n) { b.style.backgroundImage = uri(72, 72, blotch(36, 34, 5)); if (up) b.animate([{ transform: 'scale(1.9) rotate(20deg)' }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2,1.8,.4,1)' }); }
   }
+  /**
+   * A finger beside the screen, on the case or on what hangs from it. Nothing depends on it, but it gives way, swings and makes a sound: some people have to touch everything.
+   * The point is one of the stage and is turned back into the phone's own millimetres, as it lies crooked.
+   */
+  poke(p: { x: number; y: number }): void {
+    if (this.asleep) return; const a = (-this.r.x * Math.PI) / 180, dx = (p.x - this.x.x - 450) / this.s.x, dy = (p.y - this.y.x - 600) / this.s.x, x = 450 + dx * Math.cos(a) - dy * Math.sin(a), y = 600 + dx * Math.sin(a) + dy * Math.cos(a);
+    if (x > 822 && x < 950 && y > 30 && y < 250) { this.sw.kick(x > 886 ? 6 : -6); this.g.snd.sfx('bulb_squeak', { vol: 0.35, rate: 1.4 }); }
+    else if (x > 0 && x < PHONE.w && y > 0) { const k = x > PHONE.w / 2 ? 1 : -1; this.r.kick(20 * k); this.sw.kick(-2.4 * k); this.g.snd.sfx('tap', { vol: 0.4, rate: 0.75 }); }
+  }
   /** A message has come in. */
   buzz(k = 1): void { this.buzzing = 0.32; this.sw.kick(2.4 * k); this.g.snd.sfx('phone_buzz', { vol: 0.5 * k }); if (this.g.data.settings.shake) vibrate(Math.round(26 * k)); }
   /** The other account says something. It slides out of the frame and leaves by itself. Not while you are reading that account: there the line appears on the page. */
