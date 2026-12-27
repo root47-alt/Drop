@@ -1,7 +1,9 @@
 import '../ui/menu.css';
 import { curve, type P2, type P3 } from '../art/brush.ts';
+import { demo } from '../content/demo.ts';
 import { nights } from '../content/index.ts';
 import type { Pose } from '../content/types.ts';
+import { DEMO, openStore } from '../demo.ts';
 import { h } from '../engine/dom.ts';
 import { getLang } from '../engine/i18n.ts';
 import { speak, spoken } from '../engine/langs.ts';
@@ -61,7 +63,7 @@ class Title {
   constructor(private g: Game) {
     this.bulbs = g.run ? copy(g.run.bulbs) : Array.from({ length: 4 }, () => ({ kind: 'warm', on: true }) as Bulb); if (lightsOf(this.bulbs) < 2) this.bulbs = [{ kind: 'warm', on: true }, { kind: 'warm', on: true }];
     this.onSign = h('div.on', { html: sign(SIGN.w, true) }); this.offSign = h('div.dead');
-    if (import.meta.env.DEV) Object.assign(window, { __title: this, __silly: SILLY }); this.plate.append(this.offSign, this.onSign); this.cord = new Cord(g, () => void this.pull()); this.cord.knob.addEventListener('pick', () => this.perch(this.cord.knob));
+    if (import.meta.env.DEV) Object.assign(window, { __title: this, __silly: SILLY }); this.plate.append(this.offSign, this.onSign); if (DEMO) this.plate.append(h('div.tm-demo', { html: svg(270, 118, paper(270, 118, { seed: 12, fill: '#fff3dc', drop: 7, line: 5 }) + `<g transform="translate(92 -16) rotate(-5)">${tape(88, 34, 5)}</g>`, 'style="overflow:visible"') }, h('b', null, lettering('DEMO', 9)))); this.cord = new Cord(g, () => void this.pull()); this.cord.knob.addEventListener('pick', () => this.perch(this.cord.knob));
     this.root.append(litter(g), h('div.tm-mass', { html: svg(1000, 1080, curtain()) }), this.menu, this.cord.el, this.plate, this.moth); g.ui.hud.append(this.root); this.cord.label(); g.ui.top.append(this.night);
   }
   async run(open?: Tab): Promise<void> {
@@ -94,6 +96,7 @@ class Title {
     if (r) add(g.tr(M.cont), () => this.go(g.recall()!, true), { icon: 'cards', go: 'continue', bulbs: r, sub: about(g, r), look: { eyes: 'happy', ant: 'up', wings: 'open' } });
     add(g.tr(never ? M.first : M.newWeek), () => void this.fresh(() => (never && d.run && !d.run.endless ? copy(d.run) : newRun(seed()))), { icon: 'moon', go: 'new', look: { eyes: r ? 'cross' : 'happy', ant: r ? 'flat' : 'up', wings: 'calm' } });
     if (done) { add(g.tr(M.again), () => void this.fresh(() => newRun(seed(), true)), { icon: 'lips', go: 'again', look: { eyes: 'sly', ant: 'calm', wings: 'fold' } }); add(g.tr(M.insomnia), () => void this.fresh(() => sleepless(seed())), { icon: 'eye', go: 'insomnia', sub: d.best ? g.tr(M.insomniaBest, { n: d.best }) : g.tr(M.insomniaNew), look: { eyes: 'wide', ant: 'twitch', wings: 'calm' } }); }
+    if (DEMO && !never) add(g.tr(demo.store), () => openStore(), { icon: 'moth', go: 'store', look: { eyes: 'wide', ant: 'up', wings: 'open' } });
     m.append(low); if (book) add(g.tr(M.album), () => void this.over(() => album(g)), { icon: 'heart', go: 'album', small: true, look: { eyes: 'calm', ant: 'calm', wings: 'open' } });
     add(g.tr(M.options), () => void this.over(() => openOptions(g)), { icon: 'bulb', go: 'options', small: true, look: { eyes: 'calm', ant: 'left', wings: 'calm' } });
     if (done || d.taught.includes('credits')) add(g.tr(M.credits), () => this.roll(), { icon: 'moth', small: true, look: { eyes: 'happy', ant: 'up', wings: 'open' } });

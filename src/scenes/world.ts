@@ -1,19 +1,19 @@
 import { CH, CW, type CardArt } from '../art/cards.ts';
 import { stroke, shape, type P3 } from '../art/brush.ts';
 import { LIP, smudge } from '../art/face.ts';
-import { texture } from '../art/load.ts';
 import { Lumi, MID } from '../art/lumi.ts';
-import { mug } from '../art/mug.ts';
-import { gifts } from '../content/index.ts';
-import { tr } from '../engine/i18n.ts';
 import { Spring, clamp, damp, lerp, smooth } from '../engine/ease.ts';
 import { Mesh, apply, invert, mul, place, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
 import { H, W, type Pt } from '../engine/stage.ts';
-import type { BulbId } from '../content/types.ts';
+import type { BulbId, Sight, Wings } from '../content/types.ts';
 import type { Card, Sym } from '../game/duel.ts';
-import type { Bulb } from '../game/run.ts';
+import type { Bulb, Kept } from '../game/run.ts';
 import type { Part } from '../game/talk.ts';
 import { Flyer } from './ending/flyer.ts';
+import { Arms } from './arms.ts';
+import { Drapes } from './drapes.ts';
+import { Slates, lie } from './slate.ts';
+import { Things } from './things.ts';
 
 /** Sockets in the order they fill up: your own lamp first, then pairs left and right, hugging her like a mirror frame. */
 export const SOCKETS: readonly [number, number][] = [[606, 62], [1314, 62], [468, 138], [1452, 138], [378, 262], [1542, 262], [344, 402], [1576, 402]];
@@ -23,6 +23,9 @@ const LEVEL = [0, 0.56, 0.66, 0.75, 0.82, 0.88, 0.93, 0.97, 1];
 const GLOW: Record<BulbId, RGB> = { warm: [1, 0.66, 0.28], rose: [1, 0.36, 0.6], mint: [0.45, 1, 0.68], violet: [0.62, 0.45, 1], night: [0.35, 0.6, 1], gold: [1, 0.74, 0.1], moon: [0.8, 0.86, 1] };
 const PINK: RGB = [1, 0.3, 0.62], BLUE: RGB = [0.45, 0.6, 1];
 const mixc = (a: RGB, b: RGB, t: number): RGB => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
+
+/** Where the left edge of her wing is beside the line of her inner voice, and how far to the right that line goes. */
+const EDGE: Record<Wings, number> = { calm: 520, open: 418, flap: 418, fold: 620, droop: 414 }, LANE = 512;
 
 export type Zone = 'lumi' | 'fly' | 'you' | 'pile';
 export interface Mark { part: Part; k: Spring; wrong: boolean }
@@ -45,20 +48,20 @@ const PANE = { x: 566, y: 69, w: 2304, h: 1317 };
 const GLASS = { x: 860, y: 176, w: 562, h: 640 };
 export type Sky = 'night' | 'noon';
 
-/** Where the moon hangs in the painted window. */
-const MOON = { x: 924, y: 202 };
+/** Where the moon hangs in the painted window, and where it hangs while she stands in the open one: beside her head and not behind her antennae. */
+const MOON = { x: 924, y: 202 }, BESIDE = { x: 786, y: 200 };
 /** The open window, in pixels of the room picture: where its sky lies, where the two leaves hang, and how big one is. */
 const OPEN = { x: 850, y: 176, hinge: [858, 1416], w: 290, h: 640 } as const;
-export type Thing = 'umbrella' | 'toaster' | 'spoons' | 'leaves' | 'slippers' | /** Presents from Watt's shop: on her side of the table, and around the neck of your lamp. */ 'mug' | 'bean' | 'scarf';
-/** Where her things lie (the foot of each picture), how wide they are and how they are turned. */
-const THINGS: Record<Thing, { x: number; y: number; s: number; r?: number; px?: number; py?: number; on?: 'table' | 'lamp' }> = { toaster: { x: 1512, y: 652, s: 128 }, leaves: { x: 1650, y: 655, s: 98 }, spoons: { x: 404, y: 644, s: 92, r: -0.12 }, umbrella: { x: 1604, y: 792, s: 290, r: -1.92, px: 0.45, py: 0.3 }, slippers: { x: 1790, y: 842, s: 150 }, mug: { x: 488, y: 846, s: 124, on: 'table' }, bean: { x: 590, y: 850, s: 58, on: 'table' }, scarf: { x: 110, y: -34, s: 176, py: 0, on: 'lamp' } };
+export type { Thing } from './things.ts';
+/** Where the camera looks when it goes to a thing: the middle of the picture on the stage, and how near. */
+const SIGHTS: Record<Sight, readonly [number, number, number]> = { table: [960, 640, 1.16], window: [955, 420, 1.3], bulbs: [960, 420, 1.12], candle: [800, 625, 1.22], leaf: [780, 690, 1.34], plate: [960, 660, 1.24], bike: [1180, 680, 1.3], stub: [1020, 560, 1.5] };
 /** The bedroom, the lights, Lumi, the table and every card. It has no rules: scenes tell it what to show. */
 export class World {
   readonly lumi: Lumi; readonly cards = new Map<number, CardView>(); readonly bulbs = SOCKETS.map(() => new BulbView());
   cam = { x: new Spring(0, 0, 46, 0.95), y: new Spring(0, 0, 46, 0.95), z: new Spring(1, 1, 46, 0.95) }; private quake = 0; shakeOk = true;
   /** 0..1: candle on the table, daylight, held breath, curtain of black in front of the room only. */
-  candle = 0; private candleNow = 0; /** A birthday candle, the kind that is a number. */ candleNo: 8 | 9 = 9; private wax: Partial<Record<8 | 9, Tex>> = {}; noon = 0; private noonNow = 0; hush = 0; private hushNow = 0; /** Light from outside, for the hour before dawn. */ dawn = 0; private dawnNow = 0; /** The end of the afternoon, for the phone scene. */ dusk = 0; private duskNow = 0; /** The moon through the window, as a stripe on the table. */ stripe = 0; private stripeNow = 0; private stripeTex: Tex | null = null; /** Pink and gold, for the moment when the string of lights comes on. */ rosy = 0; private rosyNow = 0; private skyTex: Tex | null = null; /** Her things in your room: she moves in, one spoon at a time. */ things = new Set<Thing>(); private thingTex = new Map<Thing, Tex | null>(); /** Rain on the window: the moon goes behind clouds. */ rain = 0; private rainNow = 0; private wetTex: { veil: Tex; streaks: Tex } | null = null;
-  /** She is not in the room. With `peek` her eyes shine behind the window. */ outside = false; peek = false; windowOpen = false; black = false; /** More light on her outline. In the dark she is almost covered by her own shade, so it takes about 10 to see the edge of her wings. */ rim = 0; /** The lamp has lost its shade. */ bare = false;
+  candle = 0; private candleNow = 0; noon = 0; private noonNow = 0; hush = 0; private hushNow = 0; /** Light from outside, for the hour before dawn. */ dawn = 0; private dawnNow = 0; /** The end of the afternoon, for the phone scene. */ dusk = 0; private duskNow = 0; /** The moon through the window, as a stripe on the table. */ stripe = 0; private stripeNow = 0; private stripeTex: Tex | null = null; /** Pink and gold, for the moment when the string of lights comes on. */ rosy = 0; private rosyNow = 0; private skyTex: Tex | null = null; /** Rain on the window: the moon goes behind clouds. */ rain = 0; private rainNow = 0; private wetTex: { veil: Tex; streaks: Tex } | null = null;
+  /** She is not in the room. With `peek` her eyes shine behind the window. */ outside = false; peek = false; windowOpen = false; black = false; /** More light on her outline. In the dark she is almost covered by her own shade, so it takes about 10 to see the edge of her wings. */ rim = 0; /** The lamp has lost its shade. */ bare = false; /** Your fridge is open: this many seconds from now it falls shut by itself. Cold light, from the right. */ fridge = 0; private coldNow = 0; /** Seconds since a small red light went down to the street, -1 when there is none. */ street = -1; /** Something on the inside of the window, behind its bars. The zero is the upper left corner of the panes. */ onGlass: ((room: Mat) => void) | null = null; /** A picture of its own instead of the room. */ shot: (() => void) | null = null;
   /** Moonlight, when every lamp is out and she turns round to it: cold, and from behind. */ moon = 0; private moonNow = 0; /** Seconds since she flew off toward it, -1 when she is not flying. */ fly = -1; /** How long her flight takes, until she is a crumb in front of the moon. */ flight = 8; private flyer: Flyer | null = null; private sash = new Spring(0, 0, 90, 0.62); private casement: { frame: Tex; leaf: Tex; mesh: Mesh } | null = null;
   lit = 0; t = 0; private bits: Bit[] = []; private shadeTex: Tex; private cable: Tex; private table: Tex; private motes: { x: number; y: number; z: number; p: number }[] = Array.from({ length: 26 }, (_, i) => ({ x: (i * 397) % W, y: (i * 263) % 900, z: 0.4 + ((i * 7) % 10) / 14, p: i * 1.7 }));
   /** Something that stands behind her: its middle in stage pixels, how big, how far turned. */ stand: { tex: Tex; x: number; y: number; k: number; r: number; a?: number } | null = null; /** Another top for the table, of the same size. */ board: Tex | null = null;
@@ -66,12 +69,23 @@ export class World {
   /** Where her finger rests on your cards, or null. */ finger: { x: number; y: number; /** where it will end up: decides which hand she uses */ to?: number } | null = null; private fingerNow = { x: W / 2, y: 500, a: 0, vx: 0 };
   /** While someone holds a bulb. */ holding = -1; private palm = new Spring(0, 0, 90, 0.72); private patLamp = false; private armMesh = new Mesh(1, 1, 4, 20);
 
-  constructor(readonly g: Gfx, readonly art: CardArt, readonly tex: WorldTex, lumi: Lumi) { this.lumi = lumi; this.shadeTex = g.tex(lampShade(), true); this.cable = g.tex(cable(), true); this.table = g.tex(tableTop(!tex.grain), true); }
+  /** 1 = the moon fills the whole window, and she sits in front of it. */ full = 0; private fullNow = 0;
+  /** The curtains, when there is wind. */ private drapes: Drapes; private beside = 0; private get moonAt(): { x: number; y: number } { const b = smooth(0, 1, this.beside); return { x: lerp(MOON.x, BESIDE.x, b), y: lerp(MOON.y, BESIDE.y, b) }; }
+  /** What lies about: her things in your room (she moves in, one spoon at a time), and what the story puts on the table. */ readonly props: Things; get things(): Things['set'] { return this.props.set; } get beanOn(): number { return this.props.beanOn; } set beanOn(v: number) { this.props.beanOn = v; } set candleNo(n: 8 | 9) { this.props.no = n; }
+  /** What she writes on things. */ readonly slates: Slates; /** Her arms, when they lie on the table and do something there. */ readonly arms: Arms; /** How much of the writing arm can be seen. */ private sleeveNow = 0;
+
+  constructor(readonly g: Gfx, readonly art: CardArt, readonly tex: WorldTex, lumi: Lumi) { this.slates = new Slates(g); this.props = new Things(g, art); this.arms = new Arms(g, art, lumi); this.drapes = new Drapes(g, tex.night); this.lumi = lumi; this.shadeTex = g.tex(lampShade(), true); this.cable = g.tex(cable(), true); this.table = g.tex(tableTop(!tex.grain), true); }
 
   // ------------------------------------------------------------ camera
-  view(par = 1): Mat { const z = 1 + (this.cam.z.x - 1) * par, q = this.shakeOk ? this.quake : 0; const sx = q * Math.sin(this.t * 61) * 13, sy = q * Math.cos(this.t * 53) * 11; return place(W / 2 - this.cam.x.x * par + sx, H / 2 - this.cam.y.x * par + sy, 0, z, z, W / 2, H / 2); }
+  view(par = 1): Mat {
+    const d = this.desk.x, p = this.pane.x, c = this.cam; let x = c.x.x, y = c.y.x, z = c.z.x; if (d) { z = lerp(z, 1 + (z - 1) * 0.3, d); x *= 1 - d; y = lerp(y, 108 + (z - 1) * 380, d); } if (p) { x = lerp(x, -14, p); y = lerp(y, -226, p); z = lerp(z, 1.46, p); } x -= this.over.x;
+    const k = 1 + (z - 1) * par, q = this.shakeOk ? this.quake : 0, sx = q * Math.sin(this.t * 61) * 13, sy = q * Math.cos(this.t * 53) * 11; return place(W / 2 - x * par + sx, H / 2 - y * par + sy, 0, k, k, W / 2, H / 2);
+  }
+  /** Something is being written on the table: you look down at it, and she takes her arms off. Or on the window: you go there. */ private desk = new Spring(0, 0, 46, 0.95); private pane = new Spring(0, 0, 30, 1); /** Her inner voice stands left of her: the picture moves over until her wing does not lie under it. */ inner = false; private over = new Spring(0, 0, 22, 1);
   /** Moves the camera: x, y in stage pixels around the middle, zoom. */
-  look(x: number, y: number, z: number, snap = false): void { this.cam.x.to = x * z; this.cam.y.to = y * z; this.cam.z.to = z; if (snap) for (const s of [this.cam.x, this.cam.y, this.cam.z]) s.snap(s.to); }
+  look(x: number, y: number, z: number, snap = false): void { this.visit = false; this.cam.x.to = x * z; this.cam.y.to = y * z; this.cam.z.to = z; if (snap) for (const s of [this.cam.x, this.cam.y, this.cam.z]) s.snap(s.to); }
+  /** The camera goes to a thing. look(0, 0, 1) comes back. */
+  see(s: Sight): void { const [x, y, z] = SIGHTS[s]; this.look(x - W / 2, y - H / 2, z); this.visit = true; } private visit = false;
   shake(k = 1): void { this.quake = Math.min(1.6, this.quake + k); }
   /** Her open hand comes down from above and stays over your head, or goes away again. */
   reachOver(on: boolean, lamp = false): void { this.palm.to = on ? 1 : 0; if (on) this.patLamp = lamp; }
@@ -83,7 +97,8 @@ export class World {
   /** Copies the state of the string without any show. */
   setBulbs(list: readonly Bulb[], snap = true): void { this.bulbs.forEach((b, i) => { const s = list[i]; b.there = s ? 1 : 0; b.on = !!s?.on; if (s) b.kind = s.kind; if (s?.on) b.kissed = false; b.glow.to = b.on ? 1 : 0; if (snap) b.glow.snap(b.glow.to); }); }
   /** A cut behind a black screen: the light of the last scene does not glide into the next one. */
-  cut(): void { this.candleNow = this.candle; this.noonNow = this.noon; this.dawnNow = this.dawn; this.duskNow = this.dusk; this.stripeNow = this.stripe; this.rosyNow = this.rosy; this.hushNow = this.hush; this.rainNow = this.rain; this.moonNow = this.moon * (1 - Math.max(this.dawn, this.noon)); this.tableNow = this.showTable; this.bulbsNow = this.showBulbs; this.sash.snap(this.windowOpen ? 1 : 0); }
+  cut(): void { this.over.snap(0); this.desk.snap(this.slates.open && !this.hers.length ? 1 : 0); this.pane.snap(this.slates.window && this.outside && !this.visit ? 1 : 0); this.candleNow = this.candle; this.noonNow = this.noon; this.dawnNow = this.dawn; this.duskNow = this.dusk; this.stripeNow = this.stripe; this.rosyNow = this.rosy; this.hushNow = this.hush; this.rainNow = this.rain; this.moonNow = this.moon * (1 - Math.max(this.dawn, this.noon)); this.tableNow = this.showTable; this.bulbsNow = this.showBulbs; this.sash.snap(this.windowOpen ? 1 : 0); this.beside = this.framed ? 1 : 0; this.drapes.still(this.windowOpen); this.props.snap(); }
+  /** She stands on the other side of the window. */ private get framed(): boolean { return this.outside && this.peek && this.fly < 0; }
   /** What her mouth leaves on glass: a kiss, or on the nights when you drew it for her, exactly your line. */
   private lips(): Tex | null { const d = this.lumi.drawn; if (!d?.length) return null; if (d !== this.inked) { this.inked = d; this.inkedTex = this.g.tex(lipPrint(d), true); } return this.inkedTex; } private inked: unknown = null; private inkedTex: Tex | null = null;
   plug(i: number, kind: BulbId): void { const b = this.bulbs[i]; b.there = 1; b.on = true; b.kind = kind; b.kissed = false; b.glow.to = 1; b.glow.kick(9); b.swing.kick(0.7); this.burst('dot', ...this.bulbAt(i), 10, GLOW[kind]); }
@@ -104,7 +119,7 @@ export class World {
   pack(side = 0): void { const F = this.fan(1), n = this.hers.length; this.hers.forEach((id, i) => { const v = this.cards.get(id)!, d = side ? ((i + side) % 2 ? 1 : -1) : 0; v.zone = 'lumi'; v.z = side % 2 ? n - i : i; v.hot = 0; v.to(W / 2 + d * 150 + (i - (n - 1) / 2) * 2, F.y - F.R + d * 12, d * 0.24 + (i - (n - 1) / 2) * 0.006, F.s); }); this.grip(side ? 2 : 1, this.fan(2)); }
   /** Puts every card where its place in the fan is, and her fingers around the two outer ones. */
   layout(): void {
-    const n = this.hers.length, F = this.fan(n), sel = this.hers.indexOf(this.selected);
+    const n = this.hers.length, F = this.fan(n), sel = this.hers.indexOf(this.selected); if (n && (this.slates.open || this.slates.up('bill') || this.slates.up('note'))) this.slates.aside();
     this.hers.forEach((id, i) => { const v = this.cards.get(id)!; v.zone = 'lumi'; v.z = i; const on = i === sel, a = (i - (n - 1) / 2) * F.step + (sel >= 0 && !on ? Math.sign(i - sel) * (this.ritual ? 0.012 : 0.036) : 0), q = F.R + (on ? (this.ritual ? 16 : 30) : 0); v.to(W / 2 + Math.sin(a) * q, F.y - Math.cos(a) * q, a, on ? F.s * 1.04 : F.s); v.hot = on ? 1 : 0; v.flip.to = 0; });
     this.grip(n, F);
     const m = this.you.length, st = Math.min(0.094, 0.56 / Math.max(1, m - 1)); this.you.forEach((id, i) => { const v = this.cards.get(id)!; v.zone = 'you'; v.z = i; const up = id === this.liftedYou, on = id === this.hoverYou, a2 = (i - (m - 1) / 2) * st, q = 1400 + (up ? 74 : on ? 16 : 0); v.to(W / 2 + Math.sin(a2) * q, 2398 - Math.cos(a2) * q, a2, on || up ? 1.05 : 1); v.flip.to = 1; v.hot = up ? 0.7 : on ? 0.35 : 0; });
@@ -126,26 +141,42 @@ export class World {
 
   // ------------------------------------------------------------ little things that fly
   burst(kind: 'dot' | 'star', x: number, y: number, n: number, c: RGB = [1, 1, 1], o: { v?: number; g?: number; s?: number; life?: number } = {}): void { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = (o.v ?? 260) * (0.3 + Math.random()); const life = (o.life ?? 0.8) * (0.6 + Math.random() * 0.7); this.bits.push({ t: kind === 'star' ? this.art.star : this.art.dot, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, g: o.g ?? 260, r: Math.random() * 6, vr: (Math.random() - 0.5) * 6, s: (o.s ?? (kind === 'star' ? 0.5 : 0.22)) * (0.5 + Math.random() * 0.8), life, max: life, c, add: kind === 'dot', sway: 0 }); } }
+  /** Her sleeve goes over the table: what was written there comes off and flies. */
+  private rubbed(a: number, b: number, side: number): void { if (!this.slates.rub(a, b)) return; const [x, y] = apply(this.view(1.12), ...lie(b, 230)); for (let i = 0; i < 3; i++) { const life = 0.7 + Math.random(); this.bits.push({ t: Math.random() < 0.2 ? this.art.star : this.art.dot, x: x + side * 60, y: y + (Math.random() - 0.5) * 130, vx: side * (120 + Math.random() * 420) * Math.sign((b - a) * side || 1), vy: -40 - Math.random() * 190, g: 230, r: 0, vr: 1, s: 0.07 + Math.random() * 0.17, life, max: life, c: [0.95, 0.9, 0.7], add: true, sway: 20 }); } }
+  /** She shakes one wing over the table: the dust comes down there, and there is something to write in. */
+  shed(): void { for (let i = 0; i < 46; i++) { const life = 1 + Math.random() * 1.1; this.bits.push({ t: Math.random() < 0.25 ? this.art.star : this.art.dot, x: 560 + Math.random() * 620, y: 300 + Math.random() * 260, vx: 60 + Math.random() * 130, vy: 60 + Math.random() * 120, g: 210, r: 0, vr: 1, s: 0.08 + Math.random() * 0.22, life, max: life, c: [0.95, 0.92, 0.7], add: true, sway: 22 }); } this.lumi.flutter(0.7); this.slates.blank('table'); }
+  /** The toast shoots up out of the toaster, if that is on the table. */
+  popToast(): void { if (!this.things.has('toasting')) return; this.props.toast(); const [x, y] = apply(this.view(1.12), ...this.props.grill); this.burst('dot', x, y + 40, 16, [1, 0.62, 0.25], { v: 420, g: 1100, s: 0.12, life: 0.8 }); }
+  /** She jumps, and so do you. */
+  startle(): void { const L = this.lumi; L.jump(1.15); L.flutter(0.6); L.antennae('up'); L.focus(); this.cam.y.kick(this.shakeOk ? -330 : -80); this.shake(0.25); for (const id of this.hers) this.cards.get(id)!.shake = 0.5; }
   /** Wind through the open window. */
-  blow(): void { for (let i = 0; i < 26; i++) { const life = 0.9 + Math.random() * 1.1; this.bits.push({ t: this.art.dot, x: 900 + (Math.random() - 0.5) * 500, y: 160 + Math.random() * 460, vx: (Math.random() < 0.5 ? -1 : 1) * (380 + Math.random() * 700), vy: (Math.random() - 0.3) * 130, g: 30, r: 0, vr: 0, s: 0.05 + Math.random() * 0.13, life, max: life, c: [0.86, 0.9, 1], add: true, sway: 60 }); } }
+  blow(): void { this.drapes.blow(1); for (let i = 0; i < 26; i++) { const life = 0.9 + Math.random() * 1.1; this.bits.push({ t: this.art.dot, x: 900 + (Math.random() - 0.5) * 500, y: 160 + Math.random() * 460, vx: (Math.random() < 0.5 ? -1 : 1) * (380 + Math.random() * 700), vy: (Math.random() - 0.3) * 130, g: 30, r: 0, vr: 0, s: 0.05 + Math.random() * 0.13, life, max: life, c: [0.86, 0.9, 1], add: true, sway: 60 }); } }
   /** Dust that comes off her wings and sinks slowly. */
   dust(n = 26): void { for (let i = 0; i < n; i++) { const side = i % 2 ? 1 : -1; const life = 1.6 + Math.random() * 1.6; this.bits.push({ t: Math.random() < 0.3 ? this.art.star : this.art.dot, x: W / 2 + side * (220 + Math.random() * 330), y: 180 + Math.random() * 380, vx: -side * Math.random() * 50, vy: 20 + Math.random() * 40, g: 26, r: 0, vr: 1, s: 0.1 + Math.random() * 0.24, life, max: life, c: [0.9, 1, 0.72], add: true, sway: 26 }); } }
 
-  reset(): void { this.clearCards(); this.bits = []; this.stand = this.board = null; this.fly = -1; this.flight = 8; this.moon = this.candle = this.noon = this.hush = this.dawn = this.dusk = this.stripe = this.rosy = this.rain = 0; this.things.clear(); this.beanOn = 1; this.outside = this.peek = this.windowOpen = this.black = false; this.rim = 0; this.bare = false; this.ritual = 0; this.holding = -1; this.showTable = 1; this.showBulbs = 1; for (const b of this.bulbs) { b.stake = 0; b.hold = 0; b.hot = 0; } this.look(0, 0, 1); const L = this.lumi; L.hands = 'arms'; L.talk = 0; L.gaze = null; L.drawn = null; L.smear = 0; L.blush = L.flush = 0; this.palm.snap(0); L.wet = 0; L.mouthAlpha = 1; L.hot = { eyes: 0, antennae: 0, wings: 0, mouth: 0 }; L.still = false; this.g.post.fade = 0; this.g.post.flashK = 0; this.g.post.lids = 0; this.g.post.aberration = 0; this.g.post.wave = 0; }
+  // ------------------------------------------------------------ what the story has changed
+  /** As stage directions, for the saved run. */
+  get kept(): Kept { const p = this.props, word = this.slates.left; return { on: [...p.kept, ...(this.lumi.curtain ? ['curtain'] : []), ...(this.full ? ['moon'] : []), ...(this.lumi.colour === 1 ? ['green'] : []), ...(p.nearHer ? ['candle-hers'] : [])], ...(p.burn ? { burn: Math.round(p.burn * 100) / 100 } : {}), ...(word ? { word } : {}), ...(this.slates.rules.length ? { bill: [...this.slates.rules] } : {}) }; }
+  /** Everything lies where it lay before the break. */
+  restore(k?: Kept): void { const p = this.props; p.burn = k?.burn ?? 0; p.nearHer = !!k?.on.includes('candle-hers'); this.lumi.curtain = !!k?.on.includes('curtain'); this.full = this.fullNow = k?.on.includes('moon') ? 1 : 0; if (k?.on.includes('green')) this.lumi.colour = 1; for (const x of k?.on ?? []) if (p.knows(x)) p.set.add(x); p.snap(); if (k?.word) this.slates.leave(k.word); this.slates.rules = [...(k?.bill ?? [])]; }
+
+  reset(): void { this.slates.clear(); this.arms.stop(); this.clearCards(); this.bits = []; this.stand = this.board = null; this.fly = -1; this.flight = 8; this.moon = this.candle = this.noon = this.hush = this.dawn = this.dusk = this.stripe = this.rosy = this.rain = 0; this.things.clear(); this.props.beanOn = 1; this.props.burn = 0; this.props.nearHer = false; this.props.snap(); this.outside = this.peek = this.windowOpen = this.black = false; this.onGlass = this.shot = null; this.rim = 0; this.bare = false; this.full = this.fridge = 0; this.street = -1; this.ritual = 0; this.holding = -1; this.showTable = 1; this.showBulbs = 1; for (const b of this.bulbs) { b.stake = 0; b.hold = 0; b.hot = 0; } this.look(0, 0, 1); const L = this.lumi; L.hands = 'arms'; L.curtain = false; L.colour = 0.5; L.talk = 0; L.gaze = null; L.drawn = null; L.smear = 0; L.blush = L.flush = 0; this.palm.snap(0); L.wet = 0; L.mouthAlpha = 1; L.hot = { eyes: 0, antennae: 0, wings: 0, mouth: 0 }; L.still = false; this.g.post.fade = 0; this.g.post.flashK = 0; this.g.post.lids = 0; this.g.post.aberration = 0; this.g.post.wave = 0; }
 
   // ------------------------------------------------------------ time
   update(dt: number): void {
-    this.t += dt; this.g.time = this.t; for (const s of [this.cam.x, this.cam.y, this.cam.z, this.palm]) s.step(dt); this.quake = Math.max(0, this.quake - dt * 2.6);
+    this.t += dt; this.g.time = this.t; this.desk.to = (this.slates.open || this.arms.busy) && !this.hers.length ? 1 : 0; this.pane.to = this.slates.window && this.outside && !this.visit ? 1 : 0; this.over.to = this.inner && !this.hers.length && !this.outside ? clamp(LANE - (W / 2 - (W / 2 - EDGE[this.lumi.lastPose.wings ?? 'calm']) * this.cam.z.to), 0, 150) : 0; for (const s of [this.cam.x, this.cam.y, this.cam.z, this.palm, this.desk, this.pane, this.over]) s.step(dt); this.quake = Math.max(0, this.quake - dt * 2.6);
     let sum = 0; for (const b of this.bulbs) { b.glow.step(dt); b.swing.step(dt); b.stakeNow = damp(b.stakeNow, b.stake, 0.08, dt); b.hotNow = damp(b.hotNow, b.hot, 0.06, dt); if (b.flick > 0) b.flick -= dt; if (Math.random() < dt * 0.05) b.swing.kick((Math.random() - 0.5) * 0.12); sum += clamp(this.bulbLevel(b)); }
-    this.beanNow = damp(this.beanNow, this.beanOn, 0.05, dt); this.candleNow = damp(this.candleNow, this.candle, 0.25, dt); this.noonNow = damp(this.noonNow, this.noon, 0.4, dt); this.hushNow = damp(this.hushNow, this.hush, 0.1, dt); this.dawnNow = damp(this.dawnNow, this.dawn, 0.8, dt); this.duskNow = damp(this.duskNow, this.dusk, 0.5, dt); this.stripeNow = damp(this.stripeNow, this.stripe * (1 - Math.max(this.dawn, this.noon)), 0.8, dt); this.rosyNow = damp(this.rosyNow, this.rosy, this.rosy > this.rosyNow ? 0.25 : 1.6, dt); this.rainNow = damp(this.rainNow, this.rain, 0.6, dt); this.moonNow = damp(this.moonNow, this.moon * (1 - Math.max(this.dawn, this.noon)), 0.9, dt); this.sash.to = this.windowOpen ? 1 : 0; this.sash.step(dt); if (this.fly >= 0 && (this.fly += dt) > this.flight) { this.fly = -1; this.lumi.show = 0; } this.tableNow = damp(this.tableNow, this.showTable, 0.12, dt); this.bulbsNow = damp(this.bulbsNow, this.showBulbs, 0.15, dt);
+    this.candleNow = damp(this.candleNow, this.candle, 0.25, dt); this.props.cards = this.hers.length > 0; this.props.update(dt, this.candleNow); this.fridge = Math.max(0, this.fridge - dt); this.coldNow = damp(this.coldNow, this.fridge > 0 ? 1 : 0, this.fridge > 0 ? 0.09 : 0.05, dt); if (this.street >= 0 && (this.street += dt) > 6) this.street = -1; this.noonNow = damp(this.noonNow, this.noon, 0.4, dt); this.hushNow = damp(this.hushNow, this.hush, 0.1, dt); this.dawnNow = damp(this.dawnNow, this.dawn, 0.8, dt); this.duskNow = damp(this.duskNow, this.dusk, 0.5, dt); this.stripeNow = damp(this.stripeNow, this.stripe * (1 - Math.max(this.dawn, this.noon)), 0.8, dt); this.rosyNow = damp(this.rosyNow, this.rosy, this.rosy > this.rosyNow ? 0.25 : 1.6, dt); this.rainNow = damp(this.rainNow, this.rain, 0.6, dt); this.fullNow = damp(this.fullNow, this.full, 0.75, dt); this.moonNow = damp(this.moonNow, this.moon * (1 - Math.max(this.dawn, this.noon)), 0.9, dt); if (this.windowOpen && !this.sash.to) this.drapes.blow(0.45); this.sash.to = this.windowOpen ? 1 : 0; this.sash.step(dt); this.drapes.update(dt, this.windowOpen); /* she covers the place where it hung, so nobody sees it jump */ if (this.framed) this.beside = 1; else if (!this.outside || this.moon) this.beside = damp(this.beside, 0, 0.4, dt); if (this.moon) this.lumi.colour = 1; if (this.fly >= 0 && (this.fly += dt) > this.flight) { this.fly = -1; this.lumi.show = 0; } this.tableNow = damp(this.tableNow, this.showTable, 0.12, dt); this.bulbsNow = damp(this.bulbsNow, this.showBulbs, 0.15, dt);
     const i = Math.floor(sum), f = sum - i; const lv = lerp(LEVEL[Math.min(8, i)], LEVEL[Math.min(8, i + 1)], f) * this.bulbsNow; const fl = 0.92 + 0.05 * Math.sin(this.t * 9.1) + 0.04 * Math.sin(this.t * 14.7 + 2);
     this.lit = Math.max(lv, this.candleNow * 0.58 * fl, this.noonNow, this.dawnNow * 0.55, this.duskNow * 0.8, this.moonNow * 0.21) * (1 - 0.55 * this.hushNow);
-    const L = this.lumi, k = this.lit; const warm = clamp(1 - this.noonNow - this.dawnNow); let tint = mixc([0.42, 0.36, 0.78], mixc([1, 0.92, 0.86], [1, 1, 1], smooth(0.55, 0.95, k)), smooth(0.05, 0.8, k)); if (this.candleNow > 0.01) tint = mixc(tint, [1.04, 0.92 * fl, 0.73 * fl], this.candleNow * 0.8); if (this.dawnNow > 0.01) tint = mixc(tint, [0.92, 0.86, 1], this.dawnNow * 0.7); if (this.duskNow > 0.01) tint = mixc(tint, [1, 0.86, 0.84], this.duskNow * 0.7); const mo = this.moonNow; if (mo > 0.01) tint = mixc(tint, [0.66, 0.74, 1.12], mo); const edge = mixc(mixc(BLUE, PINK, smooth(0.1, 0.6, k)), [0.72, 0.84, 1], mo), ek = lerp(0.2, 0.28, smooth(0, 0.4, k)) + 0.62 * k * warm + 0.3 * mo + this.rim;
+    const L = this.lumi, k = this.lit; const warm = clamp(1 - this.noonNow - this.dawnNow); let tint = mixc([0.42, 0.36, 0.78], mixc([1, 0.92, 0.86], [1, 1, 1], smooth(0.55, 0.95, k)), smooth(0.05, 0.8, k)); if (this.candleNow > 0.01) tint = mixc(tint, [1.04, 0.92 * fl, 0.73 * fl], this.candleNow * 0.8); if (this.dawnNow > 0.01) tint = mixc(tint, [0.92, 0.86, 1], this.dawnNow * 0.7); if (this.duskNow > 0.01) tint = mixc(tint, [1, 0.86, 0.84], this.duskNow * 0.7); const mo = this.moonNow; if (mo > 0.01) tint = mixc(tint, [0.66, 0.74, 1.12], mo); const edge = mixc(mixc(mixc(BLUE, PINK, smooth(0.1, 0.6, k)), [0.72, 0.84, 1], mo), [1, 0.9, 0.86], 0.8 * this.fullNow), ek = lerp(0.2, 0.28, smooth(0, 0.4, k)) + 0.62 * k * warm + 0.3 * mo + 0.5 * this.fullNow + this.rim;
     L.light = { lit: k, tint, shade: mixc([0.045, 0.02, 0.1], [0.075, 0.09, 0.26], mo), rims: this.noonNow > 0.5 ? [{ x: -5, y: -6, color: [1, 0.96, 0.8], k: 0.5 }] : [{ x: -7, y: -6, color: edge, k: ek }, { x: 7, y: -6, color: edge, k: ek }] };
-    L.update(dt); for (const c of this.cards.values()) c.step(dt);
+    // Light that belongs to a thing: orange from the toaster under her chin, cold from the open fridge, red with every blink of a bicycle light. The strongest gets the edge.
+    const heat = this.outside ? 0 : this.props.heat, cold = this.coldNow, red = this.props.red; if (heat + cold + red > 0.01) { L.light.tint = mixc(mixc(mixc(tint, [1.24, 0.7, 0.34], 0.86 * heat), [0.78, 0.94, 1.22], 0.5 * cold), [1.2, 0.78, 0.82], 0.2 * red); L.light.rims.push(cold > heat && cold > red ? { x: 10, y: -1, color: [0.62, 0.86, 1], k: 1.9 * cold } : heat > red ? { x: 0, y: 9, color: [1, 0.5, 0.12], k: 1.7 * heat } : { x: 9, y: 3, color: [1, 0.12, 0.16], k: 1.3 * red }); }
+    L.armsUp = this.desk.to > 0 || this.props.inMiddle; const eye = this.arms.eye, pen = this.slates.nib; L.glance = this.outside ? null : eye !== null ? { x: eye, y: 0.95 } : pen ? { x: clamp((pen.x - W / 2) / 560, -1, 1), y: 0.95 } : null; L.update(dt); this.slates.update(dt, this.view(1.12), mul(this.room, place(GLASS.x, GLASS.y))); this.arms.update(dt, (a, b, side) => this.rubbed(a, b, side), () => this.slates.rubbed()); const nib = this.slates.nib, tip = this.finger ?? (nib && !this.outside ? { x: nib.x, y: nib.y, to: W } : null); for (const c of this.cards.values()) c.step(dt);
     const o = L.at([1, 0, 0, 1, 0, 0], 566, 660); this.drift.x = damp(this.drift.x, clamp((o[0] - 566) * SIZE, -60, 60), 0.06, dt); this.drift.y = damp(this.drift.y, clamp((o[1] - 660) * SIZE, -30, 60), 0.06, dt);
-    if (this.finger && this.fingerNow.a < 0.04) { const k = (this.reach = this.lumi.handSmile > 0 || (this.finger.to ?? this.finger.x) > W / 2 + 1 ? 1 : 0); [this.fingerNow.x, this.fingerNow.y] = this.from(k); }
-    const fx = this.fingerNow.x; if (this.finger) { this.fingerNow.x = damp(fx, this.finger.x, 0.07, dt); this.fingerNow.y = damp(this.fingerNow.y, this.finger.y, 0.07, dt); } this.fingerNow.vx = damp(this.fingerNow.vx, dt > 0 ? (this.fingerNow.x - fx) / dt : 0, 0.05, dt); this.fingerNow.a = damp(this.fingerNow.a, this.finger ? 1 : 0, 0.07, dt);
+    if (tip && this.fingerNow.a < 0.04) { const k = (this.reach = nib || this.lumi.handSmile > 0 || ((tip as { to?: number }).to ?? tip.x) > W / 2 + 1 ? 1 : 0); [this.fingerNow.x, this.fingerNow.y] = this.from(k); }
+    const fx = this.fingerNow.x; if (tip) { const m = nib ? 0.035 : 0.07; this.fingerNow.x = damp(fx, tip.x, m, dt); this.fingerNow.y = damp(this.fingerNow.y, tip.y, m, dt); } this.fingerNow.vx = damp(this.fingerNow.vx, dt > 0 ? (this.fingerNow.x - fx) / dt : 0, 0.05, dt); this.fingerNow.a = damp(this.fingerNow.a, tip ? 1 : 0, 0.07, dt); this.sleeveNow = damp(this.sleeveNow, L.armsUp && !this.finger ? 1 : 0, 0.05, dt);
     L.away[0] = this.reach === 0 ? this.fingerNow.a : 0; L.away[1] = this.reach === 1 ? this.fingerNow.a : 0;
     for (const b of this.bits) { b.life -= dt; b.vy += b.g * dt; b.vx *= 1 - dt * 1.4; b.x += b.vx * dt + (b.sway ? Math.sin(this.t * 2 + b.y * 0.02) * b.sway * dt : 0); b.y += b.vy * dt; b.r += b.vr * dt; } this.bits = this.bits.filter((b) => b.life > 0);
   }
@@ -154,44 +185,32 @@ export class World {
   // ------------------------------------------------------------ drawing
   draw(): void {
     const g = this.g, A = this.art, k = this.lit, n = this.noonNow; g.begin([0.02, 0.012, 0.04]);
+    if (this.shot) { this.shot(); g.end(); return; }
     const R = (t: Tex, tint: RGB, alpha: number) => { const s = Math.max(W / t.w, H / t.h) * 1.06; g.sprite(t, mul(this.view(0.55), place(W / 2, H / 2, 0, s, s, t.w / 2, t.h / 2)), { tint, alpha }); };
-    let paint: RGB = [1, 1, 1]; if (n < 0.99) { let c = mixc([0.1, 0.1, 0.23], [0.66, 0.58, 0.7], smooth(0, 1, k)); if (this.candleNow > 0.01) c = mixc(c, [0.62, 0.4, 0.3], this.candleNow * 0.6); if (this.dawnNow > 0.01) c = mixc(c, [0.72, 0.68, 0.86], this.dawnNow); if (this.duskNow > 0.01) c = mixc(c, [1.02, 0.72, 0.74], this.duskNow); if (this.moonNow > 0.01) c = mixc(c, [0.3, 0.37, 0.74], this.moonNow); paint = c; R(this.tex.night, c, 1); } const wet = this.rainNow > 0.01 && n < 0.5 && !!this.tex.window, her = (this.outside && this.peek) || this.fly >= 0, grey = n < 0.5 && !!this.tex.window ? this.dawnNow : 0, open = n < 0.99 && this.sash.x > 0.004 && !!this.tex.open && !!this.tex.window, moon = this.moonNow > 0.01, disc = (s: number, tint: RGB, alpha: number) => g.sprite(A.glow, mul(this.view(0.55), place(MOON.x, MOON.y, 0, s / 256, s / 256, 128, 128)), { tint, alpha: alpha * this.moonNow, blend: 'add' });
+    let paint: RGB = [1, 1, 1]; if (n < 0.99) { let c = mixc([0.1, 0.1, 0.23], [0.66, 0.58, 0.7], smooth(0, 1, k)); if (this.candleNow > 0.01) c = mixc(c, [0.62, 0.4, 0.3], this.candleNow * 0.6); if (this.dawnNow > 0.01) c = mixc(c, [0.72, 0.68, 0.86], this.dawnNow); if (this.duskNow > 0.01) c = mixc(c, [1.02, 0.72, 0.74], this.duskNow); if (this.moonNow > 0.01) c = mixc(c, [0.3, 0.37, 0.74], this.moonNow); paint = c; R(this.tex.night, c, 1); } const wet = this.rainNow > 0.01 && n < 0.5 && !!this.tex.window, her = (this.outside && this.peek) || this.fly >= 0, grey = n < 0.5 && !!this.tex.window ? this.dawnNow : 0, open = n < 0.99 && this.sash.x > 0.004 && !!this.tex.open && !!this.tex.window, moon = this.moonNow > 0.01, full = this.fullNow > 0.01, mo = this.moonAt, disc = (s: number, tint: RGB, alpha: number) => g.sprite(A.glow, mul(this.view(0.55), place(mo.x, mo.y, 0, s / 256, s / 256, 128, 128)), { tint, alpha: alpha * this.moonNow, blend: 'add' });
     // The bright part of the moonlight stays behind the frame and behind her, the haze lies over everything.
-    if (grey > 0.02) { const S = (this.skyTex ??= g.tex(greySky(), true)); g.sprite(S, mul(this.room, place(GLASS.x, GLASS.y, 0, GLASS.w / S.w, GLASS.h / S.h)), { alpha: Math.min(1, grey) * (1 - 0.6 * this.rainNow) }); }
-    if (open) this.swing(paint, her && this.fly < 0); if (moon) { disc(620, [0.5, 0.62, 1], 0.6); disc(250, [0.95, 0.97, 1], 0.9); } if (wet || her || open || moon || grey > 0.02) this.behindGlass(paint, wet, her && !(open && this.fly < 0), open); if (moon) { disc(1900, [0.2, 0.3, 0.9], 0.55); if (this.fly >= 0) this.flying(true); } if (n > 0.01) { R(this.tex.noon, [1, 1, 1], n); if (this.sash.x > 0.004 && this.tex.day && this.tex.window && this.tex.open) this.swing([1.04, 1, 0.9], false, this.tex.day, n); }
+    if (grey > 0.02 && !open) this.dawning(grey);
+    if (open) this.swing(paint, her && this.fly < 0); else if (((her && this.fly < 0) || full) && n < 0.5 && this.tex.open) this.nightSky(paint); if (moon) { disc(620, [0.5, 0.62, 1], 0.6); disc(250, [0.95, 0.97, 1], 0.9); } if (wet || her || open || moon || full || grey > 0.02 || this.slates.window || this.onGlass) this.behindGlass(paint, wet, her && !(open && this.fly < 0), open); if (n < 0.5) this.drapes.draw(this.room, paint); if (moon) { disc(1900, [0.2, 0.3, 0.9], 0.55); if (this.fly >= 0) this.flying(true); } if (n > 0.01) { R(this.tex.noon, [1, 1, 1], n); if (this.sash.x > 0.004 && this.tex.day && this.tex.window && this.tex.open) this.swing([1.04, 1, 0.9], false, this.tex.day, n); }
     const glow = (x: number, y: number, s: number, c: RGB, a: number, par = 1) => g.sprite(A.glow, mul(this.view(par), place(x, y, 0, s / A.glow.w, s / A.glow.h, A.glow.w / 2, A.glow.h / 2)), { tint: c, alpha: a, blend: 'add' });
     if (n < 0.5) glow(W / 2, 330, 1900, mixc([0.5, 0.18, 0.62], [1, 0.62, 0.36], this.candleNow), 0.1 + 0.3 * k * (1 - this.dawnNow), 0.8);
     if (this.rosyNow > 0.01) { const q = this.rosyNow; glow(380, 240, 1900, [1, 0.24, 0.56], 0.5 * q, 0.8); glow(1560, 250, 1900, [1, 0.62, 0.12], 0.5 * q, 0.8); }
-    if (n < 0.5) for (const t of this.things) if (!THINGS[t].on) this.thing(t, paint);
+    if (full && n < 0.5) for (const x of [560, 950, 1340]) glow(x, 380, 1500, [0.72, 0.52, 0.66], 0.13 * this.fullNow, 0.55);
+    const cold = this.coldNow, heat = this.outside ? 0 : this.props.heat; if (cold > 0.01) glow(2060, 520, 2500, [0.2, 0.44, 0.95], 0.8 * cold, 0.55);
+    if (n < 0.5) this.props.room(this.view(0.55), paint);
     const cam = this.lumiCam, q = this.stand; if (q) g.sprite(q.tex, mul(this.view(1), place(q.x, q.y, q.r, q.k, q.k, q.tex.w / 2, q.tex.h / 2)), { alpha: q.a ?? 1 }); if (!this.outside) this.lumi.draw(cam);
     const order = [...this.cards.values()].sort((a, b) => a.z - b.z); for (const c of order) if (c.zone === 'lumi') this.card(c, this.view(1), true);
-    if (!this.outside) this.lumi.front(cam); if (this.bulbsNow > 0.01 && n < 0.9) this.string(); if (this.tableNow > 0.01) { this.tabletop(); if (this.stripeNow > 0.01) this.moonStripe(); if (!this.outside) this.lumi.onTable(cam); if (n < 0.5) for (const t of this.things) if (THINGS[t].on === 'table') this.onTable(t); }
+    if (!this.outside) this.lumi.front(cam); if (cold > 0.01) { glow(2010, 560, 1150, [0.5, 0.78, 1], 0.75 * cold); glow(1960, 960, 1500, [0.3, 0.55, 1], 0.4 * cold); } if (heat > 0.01) { const [hx, hy] = this.props.grill, f = heat * (0.9 + 0.1 * Math.sin(this.t * 7.3)); glow(hx, hy + 60, 1500, [1, 0.3, 0.03], 0.42 * f); glow(hx, hy - 60, 640, [1, 0.42, 0.06], 0.34 * f); }
+    if (this.bulbsNow > 0.01 && n < 0.9) this.string(); this.slates.air(this.view(1.04), this.paperLight); if (this.tableNow > 0.01) { this.tabletop(); if (this.stripeNow > 0.01) this.moonStripe(); if (!this.outside) this.lumi.onTable(cam); if (n < 0.5) this.props.table(mul(this.view(1.12), place(0, (1 - this.tableNow) * 420)), this.laidLight, 1, k); }
     for (const m of this.motes) { const a = 0.13 * (k + this.moonNow * 1.6) * m.z * (0.6 + 0.4 * Math.sin(this.t * 0.7 + m.p)); g.sprite(A.dot, mul(this.view(1.2), place((m.x + this.t * 9 * m.z + Math.sin(this.t * 0.3 + m.p) * 40) % W, (m.y + Math.sin(this.t * 0.21 + m.p * 2) * 50 + this.t * 4) % 1000, 0, 0.13 * m.z)), { tint: mixc(mixc([1, 0.8, 0.6], [1, 1, 1], n), [0.6, 0.75, 1], this.moonNow), alpha: a * (1 - 0.6 * n), blend: 'add' }); }
-    for (const z of ['pile', 'you', 'fly'] as const) { for (const c of order) if (c.zone === z) this.card(c, z === 'you' || z === 'fly' ? [1, 0, 0, 1, 0, 0] : this.view(1.15), false); if (z === 'you') this.hand(); }
+    for (const z of ['pile', 'you', 'fly'] as const) { for (const c of order) if (c.zone === z) this.card(c, z === 'you' || z === 'fly' ? [1, 0, 0, 1, 0, 0] : this.view(1.15), false); if (z === 'you') this.hand(); } this.arms.draw(this.lumiCam, this.view(1.12), this.sleeved);
     for (const b of this.bits) { const a = clamp(b.life / b.max * 1.8); g.sprite(b.t, place(b.x, b.y, b.r, b.s, b.s, b.t.w / 2, b.t.h / 2), { tint: b.c, alpha: a, blend: b.add ? 'add' : 'normal' }); }
     if (this.palm.x > 0.02) this.arm(this.palm.x);
     g.post.bloom = 0.5 + 0.25 * (1 - k); g.post.saturation = 0.82 + 0.2 * k; g.end();
   }
-  /** The pictures are only loaded when something lies there. The mug speaks the language of the game. */
-  private thingPic(name: Thing): Tex | null {
-    const word = name === 'mug' ? tr(gifts.mugWord) : ''; if (word && word !== this.mugWord) { this.mugWord = word; this.thingTex.delete('mug'); }
-    const t = this.thingTex.get(name); if (t !== undefined) return t; this.thingTex.set(name, null); void (word ? mug(word).then((c) => this.g.tex(c, true)) : texture(this.g, `props/${name}.webp`)).then((x) => this.thingTex.set(name, x)).catch(() => {}); return null;
-  }
-  private mugWord = '';
-  /** Her small light is on. It does not need the lamp, so in the dark it is all there is. */ beanOn = 1; private beanNow = 0;
-  /** A present on her side of the table. */
-  private onTable(name: Thing): void {
-    const t = this.thingPic(name), g = this.g; if (!t) return; const { x, y, s, r = 0 } = THINGS[name], v = mul(this.view(1.12), place(0, (1 - this.tableNow) * 420)), k = s / t.w, q = smooth(0, 1, this.lit); let c = mixc([0.24, 0.2, 0.46], [1, 0.97, 1], q); if (this.candleNow > 0.01) c = mixc(c, [1, 0.8, 0.62], this.candleNow * 0.6); if (this.moonNow > 0.01) c = mixc(c, [0.5, 0.58, 1], this.moonNow * 0.8); const bean = name === 'bean' ? this.beanNow : 0;
-    g.sprite(this.art.glow, mul(v, place(x + 8, y - 5, 0, (s * 1.35) / 256, (s * 0.34) / 256, 128, 128)), { tint: [0.02, 0.01, 0.05], alpha: 0.8 }); if (bean > 0.02) g.sprite(this.art.glow, mul(v, place(x - s * 0.1, y - s * 0.2, 0, 420 / 256, 300 / 256, 128, 128)), { tint: [1, 0.74, 0.36], alpha: 0.44 * bean, blend: 'add' });
-    g.sprite(t, mul(v, place(x, y, r, k, k, t.w / 2, t.h)), { tint: bean > 0 ? mixc(c, [1, 0.97, 0.9], 0.6 * bean) : c }); if (bean > 0.02) { const [ex, ey] = apply(v, x - s * 0.12, y - s * 0.21); for (const [z, a] of [[150, 0.7], [54, 1]]) g.sprite(this.art.glow, place(ex, ey, 0, z / 256, z / 256, 128, 128), { tint: [1, 0.86, 0.55], alpha: a * bean, blend: 'add' }); }
-  }
-  /** One of her things, as dark as the room around it. */
-  private thing(name: Thing, paint: RGB): void {
-    const g = this.g, t = this.thingPic(name); if (!t) return;
-    const { x, y, s, r = 0, px = 0.5, py = 1 } = THINGS[name], v = this.view(0.55), k = s / t.w; const at = place(x, y, r, k, k, t.w * px, t.h * py);
-    g.sprite(this.art.glow, mul(v, place(x + 6, y - 6, 0, (s * 1.25) / 256, 0.16 * (s / 150), 128, 128)), { tint: [0.02, 0.01, 0.05], alpha: 0.75 });
-    g.sprite(t, mul(v, at), { tint: [paint[0] * 1.04, paint[1] * 0.86, paint[2] * 1.1] });
-  }
+  /** The light on whatever lies on the table. */
+  private get laidLight(): RGB { let c = mixc([0.24, 0.2, 0.46], [1, 0.97, 1], smooth(0, 1, this.lit)); if (this.candleNow > 0.01) c = mixc(c, [1, 0.8, 0.62], this.candleNow * 0.6); if (this.moonNow > 0.01) c = mixc(c, [0.5, 0.58, 1], this.moonNow * 0.8); return c; }
+  /** And on a paper beside her: whatever is written there can be read, even when nearly every light is out. */
+  private get paperLight(): RGB { return this.laidLight.map((v) => lerp(0.5, 1, clamp(v))) as RGB; }
   /** Her arm. For a pat on your head it comes out of the picture and leaves it at the top, so you see it from below. For the lamp it only goes as far as the lamp. */
   private arm(up: number): void {
     const g = this.g, t = this.art.palm; if (!t || this.outside) return; const lamp = this.patLamp, cam = this.lumiCam, [ax, ay] = this.lumi.at(cam, lamp ? 418 : 380, 640), [lx, ly] = this.bulbAt(0); const to = lamp ? { x: lx + 34, y: ly - 58 } : { x: W / 2 - 250, y: -400 }, via = lamp ? { x: ax - 150, y: (ay + ly) / 2 + 60 } : { x: ax - 26, y: ay - 330 }, far = lamp ? 0.42 : 1.56, l = 0.46 + 0.5 * this.lit;
@@ -202,14 +221,15 @@ export class World {
   /** Everything on the other side of the glass: clouds and rain, or two eyes and a shape. The painted window frame goes on top. */
   private behindGlass(paint: RGB, wet: boolean, her: boolean, open: boolean): void {
     const g = this.g, t = open ? this.shutters().frame : this.tex.window, room = this.room, q = this.rainNow; const T = wet ? (this.wetTex ??= rainArt(g)) : null; const pale = mixc([0.3, 0.32, 0.62], [0.66, 0.64, 0.92], smooth(0, 1, this.lit));
-    if (T) g.sprite(T.veil, mul(room, place(GLASS.x, GLASS.y, 0, GLASS.w / 8, GLASS.h / 8)), { flat: { color: [paint[0] * 0.13, paint[1] * 0.12, paint[2] * 0.27], k: 1 }, alpha: 0.84 * q });
-    if (her) this.outsideHer();
+    if (T && !open) this.veil(paint); if (her) this.outsideHer();
     if (T) {
       for (let i = 0; i < 26; i++) { const near = i % 3 === 0, v = near ? 1900 : 1350, h = GLASS.h - 150, y = (i * 211.7 + this.t * v) % h, x = GLASS.x + ((i * 137.3 + Math.floor((i * 211.7 + this.t * v) / h) * 89.1) % (GLASS.w - 60)) - (y / h) * 40; g.sprite(T.streaks, mul(room, place(x + 30, GLASS.y + 8 + y, 0, near ? 1.15 : 0.8, near ? 1.1 : 0.85)), { tint: pale, alpha: (near ? 0.62 : 0.36) * q, blend: 'add' }); }
       if (!open) for (let i = 0; i < 16; i++) { const f = this.t * (0.05 + (i % 5) * 0.02) + i * 0.37, u = f % 1, y = u + 0.035 * Math.sin(f * 60) * (i % 2), x = GLASS.x + 24 + ((i * 97.7 + Math.floor(f) * 61) % (GLASS.w - 48)); g.sprite(this.art.dot, mul(room, place(x + Math.sin(y * 22 + i) * 5, GLASS.y + 20 + clamp(y) * (GLASS.h - 60), 0, 0.11, 0.17, 32, 32)), { tint: pale, alpha: 0.85 * q * Math.min(1, u * 8, (1 - u) * 8) }); }
     }
-    if (t) g.sprite(t, mul(room, place(PANE.x, PANE.y)), { tint: paint });
+    this.slates.glass(mul(room, place(GLASS.x, GLASS.y)), this.dawnNow); this.onGlass?.(mul(room, place(GLASS.x, GLASS.y))); if (t) g.sprite(t, mul(room, place(PANE.x, PANE.y)), { tint: paint });
   }
+  /** Rain clouds, between the sky and whoever stands out there. */
+  private veil(paint: RGB): void { const T = (this.wetTex ??= rainArt(this.g)); this.g.sprite(T.veil, mul(this.room, place(GLASS.x, GLASS.y, 0, GLASS.w / 8, GLASS.h / 8)), { flat: { color: [paint[0] * 0.13, paint[1] * 0.12, paint[2] * 0.27], k: 1 }, alpha: (this.onGlass ? 1 : 0.84) * this.rainNow }); }
   /** From pixels of the room picture to the stage. */
   private get room(): Mat { const s = Math.max(W / PANE.w, H / PANE.h) * 1.06; return mul(this.view(0.55), place(W / 2, H / 2, 0, s, s, PANE.w / 2, PANE.h / 2)); }
   /** The painted frame without its bars, and one leaf of the window. Made when it is opened for the first time. */
@@ -218,17 +238,28 @@ export class World {
   }
   /** Both leaves turn away from us, out into the night, in front of a sky without bars. Whoever stands out there stands behind them. */
   private swing(paint: RGB, her: boolean, sky = this.tex.open!, alpha = 1): void {
-    const g = this.g, { leaf, mesh } = this.shutters(), room = this.room, a = 1.12 * this.sash.x, c = Math.cos(a), s = Math.sin(a) / 820, y0 = 380; g.sprite(sky, mul(room, place(OPEN.x, OPEN.y)), { tint: alpha < 1 || sky !== this.tex.open ? [1, 1, 1] : paint, alpha }); if (her) this.outsideHer();
+    const g = this.g, { leaf, mesh } = this.shutters(), room = this.room, a = 1.12 * this.sash.x, c = Math.cos(a), s = Math.sin(a) / 820, y0 = 380; if (sky !== this.tex.open) g.sprite(sky, mul(room, place(OPEN.x, OPEN.y)), { alpha }); else { this.nightSky(paint); if (this.rainNow > 0.01) this.veil(paint); } if (her) this.outsideHer();
     OPEN.hinge.forEach((h, i) => { mesh.deform((x, y, q) => { const p = 1 / (1 + x * s); q.x = h + (i ? -1 : 1) * x * c * p; q.y = OPEN.y + y0 + (y - y0) * p; }); g.mesh(leaf, mesh, room, { tint: paint, alpha }); });
   }
+  /** The night sky without its moon, the moon without its sky, and the moon of the nights on which it fills the window. */ private heaven: { sky: Tex; moon: Tex; full: Tex } | null = null;
+  private nightSky(paint: RGB): void {
+    const g = this.g, N = (this.heaven ??= heavens(g, this.tex.open!.src as CanvasImageSource, this.tex.night.src as CanvasImageSource)), m = this.moonAt, f = smooth(0, 1, this.fullNow), v = this.view(0.55); g.sprite(N.sky, mul(this.room, place(OPEN.x, OPEN.y)), { tint: paint });
+    if (f < 0.01) g.sprite(N.moon, mul(v, place(m.x, m.y, 0, 0.883, 0.883, 80, 80)), { tint: paint }); else { const s = lerp(68, 322, f) / 340; g.sprite(N.full, mul(v, place(lerp(m.x, 950, f), lerp(m.y, 392, f), 0, s, s, 350, 350)), { tint: mixc(paint, [1, 0.94, 0.94], 0.62 * f) }); } if (this.dawnNow > 0.02) this.dawning(this.dawnNow); if (this.street >= 0) this.taillight(this.street); }
+  /** The light of a bicycle: down between the roofs, where it goes on blinking until somebody switches it off. */
+  private taillight(t: number): void { const u = clamp(t / 2.3), a = t > 4.5 ? 0 : clamp(0.75 + 1.4 * Math.sin(t * 6.6)) * (1 - 0.3 * u), m = this.view(0.55), x = 1000 + 74 * u + Math.sin(u * 10) * 20 * (1 - u), y = lerp(430, 640, u ** 1.5); for (const [s, k] of [[150, 0.55], [44, 1], [20, 1]]) this.g.sprite(this.art.glow, mul(m, place(x, y, 0, (s * (1.3 - 0.4 * u)) / 256, (s * (1.3 - 0.4 * u)) / 256, 128, 128)), { tint: s < 30 ? [1, 0.7, 0.6] : [1, 0.12, 0.14], alpha: k * a, blend: 'add' }); }
+  /** The hour before the sun, laid over the night outside. */
+  private dawning(k: number): void { const S = (this.skyTex ??= this.g.tex(greySky(), true)); this.g.sprite(S, mul(this.room, place(GLASS.x, GLASS.y, 0, GLASS.w / S.w, GLASS.h / S.h)), { alpha: Math.min(1, k) * (1 - 0.6 * this.rainNow) }); }
   /** Out of the window and up, smaller and smaller, until she is a crumb in front of the moon. She waves as long as one can see it. The second time she is only a shadow, laid over the haze, which would make her pale otherwise. */
   private flying(shadow: boolean): void {
-    const L = this.lumi, u = clamp(this.fly / this.flight), s = 0.66 * 0.034 ** (u ** 0.82), far = smooth(0.36, 0.6, u), x = MOON.x + 12 + 128 * Math.sin(u * 7.4) * (1 - u) ** 1.35, y = lerp(690, MOON.y + 12, 1 - (1 - u) ** 2.1), a = L.show * (1 - smooth(0.97, 1, u)) * (shadow ? far : 1); if (a < 0.01) return; this.flyer ??= new Flyer(this.g, L.tex, L.rig);
+    const L = this.lumi, u = clamp(this.fly / this.flight), s = 0.66 * 0.034 ** (u ** 0.82), far = smooth(0.36, 0.6, u), m = this.moonAt, x = m.x + 12 + 128 * Math.sin(u * 7.4) * (1 - u) ** 1.35, y = lerp(690, m.y + 12, 1 - (1 - u) ** 2.1), a = L.show * (1 - smooth(0.97, 1, u)) * (shadow ? far : 1); if (a < 0.01) return; this.flyer ??= new Flyer(this.g, L.tex, L.rig);
     this.flyer.draw(mul(this.view(0.55), place(x, y, 0.15 * Math.cos(u * 7.4) * (1 - u) ** 1.2, s, s, MID.x, 640)), L.wear, { t: this.t, wave: smooth(0.13, 0.2, u), beat: lerp(1.7, 2.7, far), tint: mixc([0.4, 0.33, 0.56], [0.42, 0.5, 0.92], this.moonNow), dark: shadow ? [0.32, 0.34, 0.46] : [0.02, 0.025, 0.09], k: shadow ? 1 : lerp(0.24, 0.9, far), rim: shadow ? 0 : 1.2 * (1 - far), alpha: a, shadow });
   }
   private outsideHer(): void {
     const L = this.lumi, keep = L.light; if (this.fly >= 0) { this.flying(false); return; }
-    L.light = { lit: 0.02, tint: [0.5, 0.5, 0.8], shade: [0.03, 0.025, 0.09], rims: [{ x: -4, y: -7, color: [0.75, 0.8, 1], k: 0.75 }] }; L.draw(mul(this.view(0.55), place(934, 372, 0, 0.86, 0.86, MID.x, MID.y))); L.light = keep;
+    // Behind the glass she is two eyes and a shape. In the open window the light of your lamps reaches her, and she stands a step away from it, with the moon at her side.
+    const q = smooth(0, 1, this.sash.x), s = lerp(0.72, 0.64, q), warm = q * clamp(0.3 + 0.7 * this.lit); L.light = { lit: lerp(0.02, 0.62, warm), tint: mixc([0.5, 0.5, 0.8], [0.8, 0.7, 0.86], warm), shade: mixc([0.03, 0.025, 0.09], [0.07, 0.05, 0.16], q), rims: [{ x: -4 - 2 * q, y: -7, color: [0.75 + 0.15 * q, 0.8 + 0.08 * q, 1], k: lerp(0.75, 0.9, q) }] }; L.draw(mul(this.view(0.55), place(lerp(1014, 1002, q), lerp(352, 412, q), 0, s, s, MID.x, MID.y))); L.light = keep;
+    // The tips of her hair end above the sill: the dark at the bottom of the window takes them in.
+    if (q < 1) for (const x of [740, 790, 1010]) this.g.sprite(this.art.glow, mul(this.view(0.55), place(x, 672, 0, 1.3, 0.8, 128, 128)), { flat: { color: [0.06, 0.045, 0.14], k: 1 }, alpha: L.show * (1 - q) });
   }
   private card(c: CardView, m: Mat, hers: boolean): void {
     if (c.alpha < 0.01) return; const g = this.g, f = Math.cos(clamp(c.flip.x) * Math.PI), front = f < 0, t = front ? this.art.face[c.sym] : this.art.back; const sx = Math.max(0.03, Math.abs(f)); const dx = hers ? this.drift.x : 0, dy = hers ? this.drift.y : 0, q = c.shake > 0 ? Math.sin(this.t * 60) * 7 * Math.min(1, c.shake * 3) : 0;
@@ -250,13 +281,13 @@ export class World {
       if (l > 0.02) { const [gx, gy] = apply(m, 110, 135); for (const [sz, al] of [[560, 0.26], [230, 0.6]]) g.sprite(A.glow, place(gx, gy, 0, (sz * (1 + 0.2 * h)) / 256, (sz * (1 + 0.2 * h)) / 256, 128, 128), { tint: c, alpha: al * l * a, blend: 'add' }); }
       g.sprite(A.bulbOff, m, { alpha: a, tint: [0.6 + 0.4 * this.lit, 0.6 + 0.4 * this.lit, 0.7 + 0.3 * this.lit] }); if (l > 0.02) g.sprite(A.bulbOn[b.kind], m, { alpha: clamp(l) * a, tint: [1.02, 1, 0.98] });
       if (i === 0 && !this.bare) g.sprite(this.shadeTex, mul(m, place(110, 66, 0, 0.98, 0.98, 150, 92)), { alpha: a, tint: mixc([0.4, 0.34, 0.6], [1, 1, 1], clamp(l)), glow: [0.2 * l, 0.07 * l, 0.06 * l] });
-      if (i === 0 && !this.bare && this.things.has('scarf')) { const t = this.thingPic('scarf'), q = THINGS.scarf; if (t) g.sprite(t, mul(m, place(q.x, q.y, -b.swing.x * 0.1, q.s / t.w, q.s / t.w, t.w / 2, 0)), { alpha: a, tint: mixc([0.42, 0.36, 0.62], [1, 0.98, 1], clamp(l * 0.6 + this.lit * 0.4)) }); }
+      if (i === 0 && !this.bare) this.props.scarf(m, b.swing.x, a, mixc([0.42, 0.36, 0.62], [1, 0.98, 1], clamp(l * 0.6 + this.lit * 0.4)));
       if (b.kissed && !b.on) g.sprite(b.print ?? A.kissOff, mul(m, place(116, 146, 0.1, 0.72, 0.72, 64, 64)), { alpha: a }); else if (b.stakeNow > 0.02) g.sprite(this.lips() ?? A.kiss, mul(m, place(112, 142, 0.1, 0.8 * (1 + 0.06 * Math.sin(this.t * 6)), 0.8 * (1 + 0.06 * Math.sin(this.t * 6)), 64, 64)), { alpha: b.stakeNow * a * 0.92 });
     });
   }
   private tabletop(): void {
-    const t = this.board ?? this.table, k = this.lit, y = (1 - this.tableNow) * 420; const v = this.view(1.12); const s = 2060 / t.w; let c = mixc([0.2, 0.17, 0.4], [0.98, 0.94, 0.98], smooth(0, 1, k)); if (this.candleNow > 0.01) c = mixc(c, [1, 0.72, 0.5], this.candleNow * 0.5); if (this.moonNow > 0.01) c = mixc(c, [0.42, 0.5, 1], this.moonNow); this.g.sprite(t, mul(v, place(W / 2, 800 + y, 0, s, s, t.w / 2, 0)), { tint: c }); const gr = this.tex.grain; if (gr) this.g.sprite(gr, mul(v, place(W / 2, 800 + y, 0, 2060 / gr.w, 2060 / gr.w, gr.w / 2, 0)), { tint: c }); if (this.moonNow > 0.01) this.g.sprite(this.art.glow, mul(v, place(W / 2, 960, 0, 1500 / 256, 300 / 256, 128, 128)), { tint: [0.3, 0.42, 1], alpha: 0.42 * this.moonNow, blend: 'add' });
-    if (this.candleNow > 0.02) { const q = this.candleNow, f = 1 + 0.06 * Math.sin(this.t * 11) + 0.05 * Math.sin(this.t * 17); const [x, z] = apply(v, 520, 806 + y); const A = this.art.glow; this.g.sprite(A, place(x, z - 96, 0, (760 * f) / 256, (760 * f) / 256, 128, 128), { tint: [1, 0.55, 0.2], alpha: 0.42 * q, blend: 'add' }); const wax = (this.wax[this.candleNo] ??= this.g.tex(numberCandle(this.candleNo), true)); const fx = x + 7, fy = z - 172; this.g.sprite(A, place(fx, fy, 0, 1.1 * f, 1.1 * f, 128, 128), { tint: [1, 0.5, 0.16], alpha: 0.5 * q, blend: 'add' }); this.g.sprite(wax, place(x, z + 40, 0.03, 0.62, 0.62, 110, 320), { alpha: q, tint: [1, 0.93, 0.86] }); this.g.sprite(this.art.dot, place(fx + Math.sin(this.t * 7) * 2, fy - 8, Math.sin(this.t * 5) * 0.05, 0.52, 1.15 * f, 32, 32), { tint: [1, 0.72, 0.26], alpha: q, blend: 'add' }); this.g.sprite(this.art.dot, place(fx, fy + 4, 0, 0.27, 0.6 * f, 32, 32), { tint: [1, 1, 0.9], alpha: q, blend: 'add' }); }
+    const t = this.board ?? this.table, k = this.lit, y = (1 - this.tableNow) * 420; const v = this.view(1.12); const s = 2060 / t.w; let c = mixc([0.2, 0.17, 0.4], [0.98, 0.94, 0.98], smooth(0, 1, k)); if (this.candleNow > 0.01) c = mixc(c, [1, 0.72, 0.5], this.candleNow * 0.5); if (this.moonNow > 0.01) c = mixc(c, [0.42, 0.5, 1], this.moonNow); this.g.sprite(t, mul(v, place(W / 2, 800 + y, 0, s, s, t.w / 2, 0)), { tint: c }); const gr = this.tex.grain; if (gr) { const q = 2060 / gr.w; this.g.sprite(gr, mul(v, place(W / 2, 800 + y, 0, q, q, gr.w / 2, 0)), { tint: c }); /* the part under your nose, for when you look down: the same boards turned round, and nearer */ if (!this.board) this.g.sprite(gr, mul(v, place(W / 2 + 90, 800 + y + gr.h * q, 0, -q * 1.2, q * 1.1, gr.w / 2, 0)), { tint: c }); } if (this.moonNow > 0.01) this.g.sprite(this.art.glow, mul(v, place(W / 2, 960, 0, 1500 / 256, 300 / 256, 128, 128)), { tint: [0.3, 0.42, 1], alpha: 0.42 * this.moonNow, blend: 'add' });
+    this.slates.table(mul(v, place(0, y)), c, this.tableNow, k);
   }
   /** The light of the window lies on the table, with the shadow of its bars in it. */
   private moonStripe(): void {
@@ -265,11 +296,12 @@ export class World {
   }
   /** Which of her hands has let go of the fan (as in the picture: 0 left, 1 right), and where it held it. */
   private reach: 0 | 1 = 0; private from(k: 0 | 1): [number, number] { const h = this.lumi.hold; return this.lumi.at(this.lumiCam, 566 + (k ? 1 : -1) * (h.x + 24), h.y + 30) as [number, number]; }
+  /** The light on her hands and sleeves. */ private get sleeved(): RGB { const q = 0.6 + 0.4 * smooth(0, 0.6, this.lit); return this.lumi.light.tint.map((v) => v * q) as RGB; }
   /** Her hand over your cards. Only the hand: it lets go of the fan, comes over and hangs in the air, leaning a little toward her. */
   private hand(): void {
     const f = this.fingerNow; if (f.a < 0.02) return; const t = this.art.finger, g = this.g; if (!t) { g.sprite(this.art.glow, place(f.x, f.y - 20, 0, 0.5, 0.5, 128, 128), { alpha: f.a, tint: [0.9, 1, 0.75], blend: 'add' }); return; }
-    const k = this.reach, s = (250 / t.h) * (0.86 + 0.14 * f.a), r = clamp((W / 2 - f.x) / 2100 + (k ? 0.13 : -0.13) - f.vx * 0.00016, -0.5, 0.5), y = f.y + 5 * Math.sin(this.t * 2.6), at = (dx: number, dy: number): Mat => place(f.x + dx, y + dy, r, k ? -s : s, s, t.w / 2, t.h), alpha = clamp(f.a * 1.5);
-    g.sprite(t, at(12, 16), { alpha: alpha * 0.34, tint: [0, 0, 0] }); g.sprite(t, at(0, 0), { alpha, tint: [0.6 + 0.4 * this.lit, 0.58 + 0.42 * this.lit, 0.7 + 0.3 * this.lit], rims: this.lumi.light.rims.map((q) => ({ ...q, k: q.k * 0.7 })) });
+    const k = this.reach, z = this.sleeveNow, s = (250 / t.h) * (0.86 + 0.14 * f.a), r = lerp(clamp((W / 2 - f.x) / 2100 + (k ? 0.13 : -0.13) - f.vx * 0.00016, -0.5, 0.5), lerp(0.92, -0.42, smooth(620, 1420, f.x)), z), y = f.y + (1 - z) * 5 * Math.sin(this.t * 2.6), at = (dx: number, dy: number): Mat => place(f.x + dx, y + dy, r, k ? -s : s, s, t.w / 2, t.h), alpha = clamp(f.a * 1.5), tint = this.sleeved;
+    g.sprite(t, at(12, 16), { alpha: alpha * 0.34, tint: [0, 0, 0] }); if (z > 0.02) this.arms.sleeve(this.lumiCam, f.x + Math.sin(r) * 218, y - Math.cos(r) * 218, 1, alpha * z, tint); g.sprite(t, at(0, 0), { alpha, tint, rims: this.lumi.light.rims.map((e) => ({ ...e, k: e.k * 0.7 })) });
   }
 }
 
@@ -289,6 +321,15 @@ function moonlight(): HTMLCanvasElement {
   // Where the brush was dry the table shows through.
   c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 16; i++) { const v = 0.06 + ((i * 0.618) % 1) * 0.9, u = (i * 0.37) % 0.7, [x, y] = at(u, v), [x2, y2] = at(u + 0.22 + 0.12 * Math.sin(i), v + 0.01); stroke(c, [[x, y, 0.6], [(x + x2) / 2, (y + y2) / 2 + 1.5, 2.4 + v * 2], [x2, y2, 0.6]], 'rgba(0,0,0,.55)', 0.5, i); } return e;
 }
+/** The painted sky for an open window has its moon in it. Here the two are taken apart: the moon goes into a picture of its own, and the hole is filled from both sides. */
+function heavens(g: Gfx, open: CanvasImageSource, night: CanvasImageSource): { sky: Tex; moon: Tex; full: Tex } {
+  const [a, c] = cv(572, 640), [b, d] = cv(160, 160); c.drawImage(open, 0, 0); const D = c.getImageData(0, 0, 572, 200), p = D.data, x0 = 172, x1 = 344; for (let y = 16; y < 184; y++) { const r = Math.max(44, y) * 572; for (let x = x0; x <= x1; x++) { const i = (y * 572 + x) * 4, k = (x - x0) / (x1 - x0); if (Math.hypot(x - 258, y - 100) < 84) for (let q = 0; q < 3; q++) p[i + q] = lerp(p[(r + x0) * 4 + q], p[(r + x1) * 4 + q], k); } } c.putImageData(D, 0, 0);
+  d.beginPath(); d.arc(80, 80, 77, 0, 7); d.clip(); d.drawImage(night, -1028, -195);
+  // The big one: the same flat colour, a few craters, no smoother than anything else here.
+  const [e, q] = cv(700, 700); q.fillStyle = '#ecd7bf'; q.beginPath(); for (let i = 0; i <= 90; i++) { const u = (i / 90) * 6.2832, r = 339 + 2.4 * Math.sin(u * 7) + 1.8 * Math.sin(u * 17 + 2); q.lineTo(350 + r * Math.cos(u), 350 + r * Math.sin(u)); } q.fill(); q.save(); q.clip();
+  for (const [x, y, r, k] of [[120, 250, 62, 1], [196, 150, 30, 0.8], [566, 210, 74, 1], [470, 96, 26, 0.7], [610, 400, 40, 0.8], [78, 410, 34, 0.7], [180, 560, 70, 1], [520, 590, 52, 0.9], [350, 640, 24, 0.7]] as const) { q.fillStyle = '#e2c8b2'; q.beginPath(); q.ellipse(x, y, r, r * 0.86, 0.3, 0, 7); q.fill(); const arc = (from: number, to: number, w: number, s: number): void => stroke(q, Array.from({ length: 9 }, (_, i) => { const u = from + ((to - from) * i) / 8; return [x + r * Math.cos(u), y + r * 0.86 * Math.sin(u), w * Math.sin((i / 8) * 3.1416) + 0.6] as P3; }), '#b8947f', 1.1, s); arc(2.4, 5.3, 6 * k, x); arc(-0.3, 1.2, 3 * k, y); }
+  q.restore(); return { sky: g.tex(a, true), moon: g.tex(b, true), full: g.tex(e, true) };
+}
 /** The hour before the sun: a pale stripe over the roofs, and clouds like wiped chalk. */
 function greySky(): HTMLCanvasElement {
   const [e, c] = cv(281, 320), f = c.createLinearGradient(0, 0, 0, 320); for (const [k, q] of [[0, 'rgba(96,96,140,.86)'], [0.4, 'rgba(142,134,170,.88)'], [0.66, 'rgba(204,178,190,.9)'], [0.78, 'rgba(236,200,186,.8)'], [0.9, 'rgba(150,120,150,.3)'], [1, 'rgba(90,80,120,.1)']] as const) f.addColorStop(k, q); c.fillStyle = f; c.fillRect(0, 0, 281, 320);
@@ -307,18 +348,9 @@ function rainArt(g: Gfx): { veil: Tex; streaks: Tex } {
   const c = document.createElement('canvas'); c.width = 120; c.height = 140; const x = c.getContext('2d')!; x.fillStyle = '#fff'; for (const [px, py, l, w] of [[22, 6, 84, 2.6], [47, 52, 60, 1.8], [70, 20, 104, 3], [92, 0, 46, 1.6], [108, 66, 70, 2.4]] as const) { x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px - l * 0.05 + w, py + l * 0.5, px - l * 0.12, py + l); x.quadraticCurveTo(px - l * 0.05 - w * 0.4, py + l * 0.5, px, py); x.fill(); }
   return { veil: g.tex(v, true), streaks: g.tex(c, true) };
 }
-/** Pink wax with white stripes, on a saucer. She takes the 9 for the 9 bus. */
-function numberCandle(n: 8 | 9): HTMLCanvasElement {
-  const [e, c] = cv(220, 330), loop = (x: number, y: number, rx: number, ry: number, w: number, a0 = 0): P3[] => Array.from({ length: 13 }, (_, i) => { const a = a0 + (i / 12) * Math.PI * 2; return [x + Math.cos(a) * rx, y + Math.sin(a) * ry, w] as P3; });
-  const lines = (w: number): P3[][] => n === 9 ? [loop(110, 104, 40, 42, w), [[150, 104, w], [151, 150, w], [140, 204, w], [112, 244, w], [84, 258, w * 0.96]]] : [loop(110, 92, 33, 34, w, 1.5), loop(110, 192, 45, 50, w, -1.6)];
-  stroke(c, [[20, 296, 10], [60, 312, 26], [110, 316, 30], [160, 312, 26], [200, 296, 10]], '#07050b', 0.4, 2); stroke(c, [[32, 296, 5], [70, 306, 15], [110, 309, 18], [150, 306, 15], [188, 296, 5]], '#dfe5c8', 0.4, 3); stroke(c, [[110, 250, 13], [111, 300, 13]], '#07050b', 0.3, 4);
-  stroke(c, [[112, 44, 6], [116, 26, 5], [119, 14, 3]], '#07050b', 0.4, 5); for (const p of lines(58)) stroke(c, p, '#07050b', 0.5, 6);
-  const [m, d] = cv(220, 330); for (const p of lines(34)) stroke(d, p, '#fff', 0.35, 7); d.globalCompositeOperation = 'source-in'; d.fillStyle = '#ff6ba6'; d.fillRect(0, 0, 220, 330); d.globalCompositeOperation = 'source-atop'; d.fillStyle = '#fff3dc'; for (let i = -1; i < 9; i++) { const y = i * 58; d.beginPath(); d.moveTo(-10, y + 46); d.lineTo(230, y - 44); d.lineTo(230, y - 20); d.lineTo(-10, y + 70); d.fill(); } c.drawImage(m, 0, 0);
-  stroke(c, [[84, 74, 3], [98, 62, 7], [116, 58, 4]], '#ffffff', 0.4, 8); return e;
-}
 function lampShade(): HTMLCanvasElement { const [e, c] = cv(300, 190); shape(c, [[96, 12], [204, 12], [282, 150], [18, 150]], '#f0709f', false); shape(c, [[96, 12], [132, 12], [92, 150], [18, 150]], '#ff9dc0', false); shape(c, [[182, 12], [204, 12], [282, 150], [222, 150]], '#bd4577', false); stroke(c, [[96, 12, 8], [18, 151, 9], [150, 158, 8], [282, 151, 9], [204, 12, 8], [96, 12, 7]], '#07050b', 0.7, 3); stroke(c, [[30, 138, 3], [150, 145, 4], [270, 138, 3]], '#ffe3ee', 0.5, 4); for (let i = 0; i < 9; i++) { const x = 32 + i * 29.5; stroke(c, [[x, 154, 4], [x + Math.sin(i) * 3, 176, 5], [x, 184, 2]], '#ffd0e0', 0.5, i); } return e; }
 function tableTop(grain: boolean): HTMLCanvasElement {
-  const w = 2060, [e, c] = cv(w, 320); const top = (x: number) => 64 - 54 * Math.sin((x / w) * Math.PI); const pts: [number, number][] = []; for (let i = 0; i <= 24; i++) pts.push([(i / 24) * w, top((i / 24) * w)]); shape(c, [...pts, [w, 320], [0, 320]], '#4a3050', false);
+  const w = 2060, h = 560, [e, c] = cv(w, h); const top = (x: number) => 64 - 54 * Math.sin((x / w) * Math.PI); const pts: [number, number][] = []; for (let i = 0; i <= 24; i++) pts.push([(i / 24) * w, top((i / 24) * w)]); shape(c, [...pts, [w, h], [0, h]], '#4a3050', false);
   shape(c, [...pts, ...[...pts].reverse().map(([x, y]) => [x, y + 20 + 8 * Math.sin(x * 0.01)] as [number, number])], '#7b4d70', false); if (grain) for (let i = 0; i < 16; i++) { const x = 60 + ((i * 251) % (w - 220)), y = top(x) + 48 + ((i * 53) % 210), l = 120 + ((i * 97) % 260); stroke(c, [[x, y, 0.8], [x + l * 0.3, y - 3, 4], [x + l * 0.7, y + 3, 3], [x + l, y, 0.6]], i % 3 ? '#2b1b38' : '#6a4164', 0.9, i); }
   stroke(c, pts.map(([x, y], i) => [x, y, 8 + 3 * Math.sin(i * 1.3)] as P3), '#07050b', 1, 4); return e;
 }

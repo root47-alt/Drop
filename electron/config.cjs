@@ -25,6 +25,8 @@ module.exports = {
   depots: { win32: 481, linux: 482, darwin: 483 },
   /** What upload.bat sends. Windows alone is enough: Linux and the Steam Deck play that one too. Others: 'linux', 'darwin'. */
   upload: ['win32'],
+  /** The free demo is an app of its own on Steam, with numbers of its own: steam/README.md, "The free demo". Until you make one, leave them as they are. */
+  demo: { appId: 480, depots: { win32: 484, linux: 485, darwin: 486 } },
 
   bundleId: 'com.studioname.mothgirlblackout',   // macOS only
   copyright: 'Copyright 2026 Studio Name',

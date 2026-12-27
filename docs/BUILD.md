@@ -32,8 +32,12 @@ MOTH GIRL BLACKOUT. TypeScript + Vite, no framework, own WebGL2 renderer, DOM on
 | `closeUp(g, near)` | the comic panel with her painted mouth: `near: 'smile grin laugh shout oh sulk kiss'` (one of them) on a `say` beat |
 | `cutin(g, name)`, `{ show: name }` | a torn picture on the table, `public/art/cut/<name>.webp`, its place in `PLACE` (`src/ui/cutin.ts`); `{ show: null }` takes it away |
 | `g.purse` | your dust, top right: book first, then `gain(n)` makes it fly in; `pin(true)` keeps it visible; `counting` while it flies |
-| `notice(g)` | the strip for an achievement. It waits while `g.atTable`, on the poster and on the wall of endings (`quiet`) |
-| `first(key)`, `Duel.lesson()`, `TEACH` | one thing is taught once in a lifetime; a lesson that matters waits for a click |
+| `notice(g)` | the strip for an achievement. It never comes while a night is running (`g.atTable`, from the title card until the curtain falls): what was earned there is shown on the black after the night, all together (`g.awards()`). It also waits on the poster and on the wall of endings (`quiet`) |
+| `first(key)`, `Duel.lesson()`, `TEACH` | one thing is taught once in a lifetime; a lesson that matters waits for a click; `ui.keep()` = this paper is a rule, so when it leaves it flies into the menu button, where the rules page is |
+| `gift(g, trick)` | a new trick: the first of its kind lies on the table until you have read what it does, later only its picture flies into your pocket |
+| `Run.told`, `heard()`, `hear()` | what was said and shown tonight, by keys. Scenes between the hands and lines at the table never come twice in a night, also not in the second try after LIGHTS OUT. `short` in `content/relight.ts` has the short way through a scene she remembers, `leaves()` in `play.ts` what a scene has done to the room |
+| `nextLine()` (`src/game/lines.ts`) | which of her short lines comes next. A list lasts for weeks, nothing comes twice in a night, and when a list is used up tonight she only makes the face. `node tools/sim_lines.ts 200` counts it |
+| `questions(run, ever)` (`src/game/ask.ts`) | the two questions of the reward Truth: first what has just happened, then one that nobody should miss |
 | `reader.ts`, `PAGE`, `hud.about()` | **her page about you.** From night 4 she reads your word and your lifted card. Three notes on her page say what she does with them, and she always does what they say. She learns only from what she saw. |
 | `presents.ts` | presents for Lumi in Watt's shop (`presentFor(run)`, `wrapped`, `GIVEN` in `night.ts` says on which night she gets them), questions about the old bulb (`asks`) |
 
@@ -68,7 +72,8 @@ MOTH GIRL BLACKOUT. TypeScript + Vite, no framework, own WebGL2 renderer, DOM on
 - `node tools/lint_text.ts` checks every text (capitals in her handwriting, length, words we do not use).
 - `node tools/strings.ts` counts the texts, `list <lang> <file…>` makes a worklist, `build <lang>` makes the book of a language and lists what is missing. A changed English or Spanish line needs new translations.
 - `BASE=… V=1 C=1 LIMIT=60 node tools/robot.mjs "robot=notes&weeks=2&seed=1"` plays whole weeks. The robot answers `ui.choose` by itself; in `Nav` screens it presses random buttons that carry `data-go`. `?monkey=30` mashes everything (`…robot.mjs "monkey=30&seed=2"`, add `&jump=3` for a night).
-- Before you finish: `npx tsc --noEmit`, `npx vitest run`, robot and monkey without errors, every state photographed at 1280×720 and 844×390, in both languages.
+- `BASE=… node tools/keys.mjs` plays the table once with the keyboard and once with a pad (40 seconds) and says which key does not do what it promises. The robot never presses a key.
+- Before you finish: `npx tsc --noEmit`, `npx vitest run`, robot and monkey without errors, `tools/keys.mjs`, every state photographed at 1280×720 and 844×390, in both languages.
 - The machine has 4 cores and is painting pictures and rendering music at the same time. One browser at a time, no command over 90 seconds, close what you open. Software rendering is slow: a 1280×720 picture takes a few seconds. That is the machine, not your code.
 
 ## 5. Who owns what

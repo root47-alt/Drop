@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { deal, isRisky, take, type HandState } from '../src/game/duel.ts';
 import * as R from '../src/game/run.ts';
 import { LIVE } from '../src/game/talk.ts';
+import { newBelief } from '../src/game/infer.ts';
+import { Rng } from '../src/game/rng.ts';
+import { changeText } from '../src/ui/strings.ts';
+import { playHand } from '../tools/bots.ts';
 import { photo, quietParts, sugar, takeback, usable, wipeMouth, type TrickCtx } from '../src/game/tricks.ts';
 
 const ctx: TrickCtx = { before: null, wool: false, letter: false, lifted: null };
@@ -15,13 +19,33 @@ describe('a week', () => {
   it('tries a night again after its opening scene: one more light, other cards, and what she told you stays told', () => {
     const r = at(3); r.met = true; r.trust = 2; const from: R.Run = JSON.parse(JSON.stringify(r)); R.prepareHand(r, false); r.asked.push('age'); r.seen.hands = 4; R.loseLights(r, 8); expect(R.lights(r)).toBe(0);
     const x = R.tryAgain(from, r); expect(x.met).toBe(true); expect(x.hand).toBe(0); expect(x.retry).toBe(1); expect(x.trust).toBe(2); expect(x.asked).toContain('age'); expect(x.seen.hands).toBe(4); expect(R.lights(x)).toBe(R.MIN_LIGHTS[3] + 1); expect(x.rng).not.toEqual(from.rng); expect(x.acting).toContain(x.practised); expect(from.retry).toBe(0);
-    const y = R.tryAgain(x, x); expect(y.retry).toBe(2); expect(R.lights(y)).toBe(R.MIN_LIGHTS[3] + 2); R.nextNight(y); expect(y.met).toBe(false);
+    const y = R.tryAgain(from, x); expect(y.retry).toBe(2); expect(R.lights(y)).toBe(R.MIN_LIGHTS[3] + 2); R.nextNight(y); expect(y.met).toBe(false);
+  });
+  it('gives every new try one light more than you had, whatever you had, and dust for a light without a socket', () => {
+    const r = at(4); R.addBulb(r); r.met = true; const from: R.Run = JSON.parse(JSON.stringify(r)), n = R.lights(from); expect(n).toBe(R.MIN_LIGHTS[4] + 1); expect(R.roomForMore(from, r)).toBe(true); const x = R.tryAgain(from, r); expect(R.lights(x)).toBe(n + 1); expect(x.dust).toBe(from.dust);
+    while (R.addBulb(r)); const full: R.Run = JSON.parse(JSON.stringify(r)); expect(R.roomForMore(full, r)).toBe(false); const y = R.tryAgain(full, r); expect(R.lights(y)).toBe(R.SOCKETS); expect(y.dust).toBe(full.dust + R.EXTRA_DUST); expect(R.roomForMore(full, y)).toBe(false); const z = R.tryAgain(full, y); expect(z.dust).toBe(full.dust + 2 * R.EXTRA_DUST);
+  });
+  it('remembers over LIGHTS OUT what was said, answered and chosen, and forgets the lines of a night with the next one', () => {
+    const r = at(4); r.met = true; const from: R.Run = JSON.parse(JSON.stringify(r)); R.hear(r, 'before.1'); r.flags.lied = true; r.trust = 3; r.noes = 1; r.words.name = 'x'; R.addRule(r, R.offerRules(r)[0]); const rule = r.rules[0], wings = r.wings; r.wings--;
+    const x = R.tryAgain(from, r); expect(R.heard(x, 'before.1')).toBe(true); expect(R.heard(from, 'before.1')).toBe(false); expect(x.flags.lied).toBe(true); expect(x.trust).toBe(3); expect(x.noes).toBe(1); expect(x.words.name).toBe('x'); expect(x.wings).toBe(wings); expect(x.rules).toEqual([]); const two = R.offerRules(x); expect(two[0]).toBe(rule); expect(two[1]).not.toBe(rule); expect(two).toHaveLength(2);
+    const y = R.tryAgain(from, x); expect(R.offerRules(y)[0]).toBe(rule); R.nextNight(x); expect(R.heard(x, 'before.1')).toBe(false); expect(x.kept).toBeUndefined();
+  });
+  it('lets you choose one of two tricks after a dare from night 3 on, both new, and none when your pockets are full', () => {
+    expect(R.offerTricks(at(2))).toEqual([]); for (let seed = 1; seed < 80; seed++) { const r = at(4, seed); r.tricks = ['photo']; const two = R.offerTricks(r); expect(two).toHaveLength(2); expect(two[0]).not.toBe(two[1]); expect(two).not.toContain('photo'); expect(R.reward(r, 'dare', two[1])).toBe(two[1]); expect(r.tricks).toContain(two[1]); r.tricks = ['photo', 'sugar', 'letter']; expect(R.offerTricks(r)).toEqual([]); }
   });
   it('shows as many acting parts as the light allows, and trains the part @nolights talks about', () => {
     for (let seed = 1; seed < 60; seed++) { const a = at(2, seed); expect(R.prepareHand(a, false).cfg.acting).toEqual([a.practised]); const b = at(4, seed); const h = R.prepareHand(b, false); expect(h.cfg.acting.length).toBe(2); expect(h.cfg.acting).toContain(b.practised); }
   });
   it('changes exactly one thing between two hands', () => { for (let seed = 1; seed < 80; seed++) { const r = at(3, seed); const a = R.prepareHand(r, false).cfg.acting; r.hand = 1; const h = R.prepareHand(r, false); expect(h.change).toBe('swap'); expect(h.cfg.acting.filter((p) => !a.includes(p)).length).toBe(1); } });
   it('says that she acts less only when there is less light', () => { for (let seed = 1; seed < 60; seed++) for (const n of [1, 2, 3, 4, 5, 6]) { const r = at(n, seed); for (r.hand = 0; r.hand < R.handsIn(r); r.hand++) { const lit = R.glare(r), h = R.prepareHand(r, false); if (r.hand && !h.plan.special && !h.plan.act) expect(h.change === 'less').toBe(false); expect(R.glare(r)).toBe(lit); } } });
+  it('says between two hands what is true: how many parts act now, and in which direction it went', () => {
+    const seen = new Set<string>(), say = (t: { en: string; es: string }, n: number) => [t.en, t.es].map((x) => x.replace('{n}', String(n)));
+    for (let seed = 1; seed < 120; seed++) for (const endless of [false, true]) { const r = endless ? R.sleepless(seed) : R.newRun(seed, seed % 3 === 0); for (let night = 1; night <= 6; night++) { r.night = night; if (endless) { r.rules = [(['open', 'mask', 'hat', 'shy'] as const)[(seed + night) % 4]]; for (let i = 0; i < 3; i++) R.addBulb(r); } R.startNight(r); let was: number | null = null; const rng = new Rng(seed * 31 + night);
+      for (r.hand = 0; r.hand < R.handsIn(r); r.hand++) { const h = R.prepareHand(r, false), n = h.cfg.acting.length;
+        if (was !== null && h.change && !h.plan.special) { seen.add(`${h.change}${n}`); expect(h.change).toBe(n < was ? 'less' : n > was ? 'more' : h.change); if (h.change === 'less') expect(n).toBeLessThan(was); if (h.change === 'more') expect(n).toBeGreaterThan(was); const [en, es] = say(changeText(h.change, n), n); if (h.change === 'less' || h.change === 'more') { expect(en).toMatch(n === 0 ? /whole body is REAL/ : n === 1 ? /[Oo]ne part of her is acting/ : new RegExp(`${n} parts of her are acting`)); expect(es).toMatch(n === 0 ? /todo su cuerpo es REAL/ : n === 1 ? /actúa una parte/ : new RegExp(`actúan ${n} partes`)); } }
+        const p = playHand('reason', h.cfg, newBelief(n, h.cfg.hidden, h.cfg.honest), r.reader, R.lights(r), rng); for (let k = 0; k < p.fed + (seed % 5 === 0 ? 1 : 0); k++) { const i = R.nextOut(r, 1)[0]; if (i !== undefined && R.lights(r) > 1) R.putOut(r, i); } const o = R.settleHand(r, p.s, h.burning); was = h.plan.special === 'candle' ? null : r.acting.length; if (o.dark) break; } } }
+    for (const k of ['swap1', 'less0', 'less1', 'more1', 'more2']) expect(seen).toContain(k);
+  });
   it('pays one prize more for the dearest hands, and one more when you double', () => { const r = at(3); expect(R.prizes(r, false)).toBe(1); expect(R.prizes(r, true)).toBe(2); const q = at(4); q.hand = R.WEEK[4].findIndex((h) => h.base >= 4); expect(q.hand).toBeGreaterThan(0); expect(R.prizes(q, false)).toBe(2); expect(R.prizes(q, true)).toBe(3); });
   it('asks more for a bulb the more of them are lit, and never more for a trick', () => { const r = at(3), bulb: R.Ware = { kind: 'bulb', id: 'warm', cost: 2 }, trick: R.Ware = { kind: 'trick', id: 'photo', cost: 2 }; r.bulbs = Array.from({ length: 4 }, () => ({ kind: 'warm' as const, on: true })); expect(R.costOf(r, bulb)).toBe(2); r.bulbs.push({ kind: 'warm', on: true }, { kind: 'warm', on: true }); expect(R.costOf(r, bulb)).toBe(4); expect(R.costOf(r, trick)).toBe(2); });
   it('lets every hand come down to two last cards', () => {

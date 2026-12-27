@@ -1,5 +1,5 @@
 import { loadCards } from './art/cards.ts';
-import { loadRig, texture } from './art/load.ts';
+import { loadGestures, loadRig, texture } from './art/load.ts';
 import { Lumi } from './art/lumi.ts';
 import type { EndingId } from './content/types.ts';
 import { Sound } from './engine/audio.ts';
@@ -32,10 +32,10 @@ export class Game {
   /** Developer switches from the address bar: ?jump=3&hand=1&lang=es&seed=5&fast=1 */
   readonly q = new URLSearchParams(location.search);
   run: Run | null = null; /** How the last hand of the week was decided. */ finale: EndingId | null = null; /** Set by the test tools: plays instead of a person. */ robot: Robot | null = null;
-  private tense = false; /** What the game is waiting for, for the test tools: 'draw', 'offer', 'lights'. */ spot = ''; /** Cards are on the table: nothing else may ask for attention. */ atTable = false; /** How much dust you have, in the corner. */ purse!: Purse;
+  private tense = false; /** What the game is waiting for, for the test tools: 'draw', 'offer', 'lights'. */ spot = ''; /** From the title card of a night until the curtain falls after it: nothing else may ask for attention. */ atTable = false; /** How much dust you have, in the corner. */ purse!: Purse;
   /** Runs every frame while set. Scenes use it for things that follow the pointer. */
   readonly ticks = new Set<(dt: number) => void>();
-  private last = 0; paused = false; /** Open HTML screens, the newest last. */ navs: Nav[] = []; /** The menu key or the corner button. Set by the menu. */ onMenu: () => void = () => {}; onUnlock: (id: string) => void = () => {}; private slow = 0;
+  private last = 0; paused = false; /** Open HTML screens, the newest last. */ navs: Nav[] = []; /** The menu key or the corner button. Set by the menu. */ onMenu: () => void = () => {}; /** Achievements: `onUnlock` takes one, it is shown as soon as the game rests. */ onUnlock: (id: string) => void = () => {}; /** The story makes a pause, on black: shows all that have come together. */ awards: () => Promise<void> = async () => {}; private slow = 0;
 
   async boot(host: HTMLElement, step: (k: number) => void = () => {}): Promise<void> {
     const d = load<SaveData>('save'); if (d?.v === 1) { this.data = { ...fresh(), ...d, settings: { ...fresh().settings, ...d.settings } }; } const lang = this.q.get('lang') as Lang | null; if (lang) this.data.settings.lang = lang; if (!speaks(this.data.settings.lang)) this.data.settings.lang = 'en'; if (window.shell) this.data.settings.full = window.shell.isFullscreen(); /* belongs to the computer, not to the save */ const words = speak(this.data.settings.lang);
@@ -46,7 +46,7 @@ export class Game {
     this.input.onAny = () => { this.snd.unlock(); }; this.ui.onSound = (n) => this.snd.sfx(n, { vol: 0.6 }); let hum = 0;
     this.ui.onChar = (k) => { if (k === 'speech' && ++hum % 3 === 0) this.snd.sfx('ui_type', { vol: 0.5, rate: 1.25, vary: 0.12 }); else if (k === 'writing' && ++hum % 3 === 0) this.snd.sfx('ui_type', { vol: 0.4, rate: 0.8 }); else if (k === 'tell' && ++hum % 4 === 0) this.snd.sfx('ui_type', { vol: 0.34 }); };
     addEventListener('visibilitychange', () => this.snd.sleep(document.hidden)); this.input.add({ key: (k) => { if (k === 'skip') { this.ui.fast = true; return true; } if (k === 'menu') { this.onMenu(); return true; } }, keyUp: (k) => { if (k === 'skip') this.ui.fast = false; } }); if (this.q.has('fast')) { this.ui.speed = 9; this.dir.speed = 4; }
-    this.purse = new Purse(this); connect(this); step(1); requestAnimationFrame((t) => { this.last = t; this.loop(t); });
+    this.purse = new Purse(this); connect(this); step(1); setTimeout(() => void loadGestures(g, lumi), 1500); requestAnimationFrame((t) => { this.last = t; this.loop(t); });
   }
   apply(): void { const s = this.data.settings; setLang(s.lang); for (const k of ['master', 'music', 'sfx', 'voice', 'amb'] as const) this.snd.setVol(k, s[k]); this.ui.speed = this.q.has('fast') ? 9 : s.text; this.ui.auto = s.auto ? 1.1 : 0; if (this.world) this.world.shakeOk = s.shake; window.shell?.setFullscreen(s.full); }
   /** Freezes the scene: nothing moves, waits do not run on. Windows over the game (menu, album) use it. */
@@ -64,7 +64,7 @@ export class Game {
     if (raw > 0.026 && !document.hidden) { if (++this.slow > 90 && this.stage.quality > 0.5) { this.stage.quality *= 0.82; this.stage.fit(); this.slow = 0; } } else this.slow = Math.max(0, this.slow - 1);
     this.step(dt); this.world.draw(); this.stage.empty = false;
   };
-  step(dt: number): void { const L = this.world.lumi, p = this.input.p; L.talk = this.ui.lines.speech.typing && this.ui.lines.speech.on ? 1 : 0; L.follow = this.input.mode === 'mouse' && p.x > -999 ? { x: (p.x - 960) / 1100, y: (p.y - 470) / 700 } : null; this.dir.update(dt); for (const f of [...this.ticks]) f(dt); this.ui.update(dt); this.world.update(dt); }
+  step(dt: number): void { const L = this.world.lumi, p = this.input.p; L.talk = this.ui.lines.speech.typing && this.ui.lines.speech.on ? 1 : 0; this.world.inner = this.ui.lines.writing.on && !this.world.slates.taken; L.follow = this.input.mode === 'mouse' && p.x > -999 ? { x: (p.x - 960) / 1100, y: (p.y - 470) / 700 } : null; this.dir.update(dt); for (const f of [...this.ticks]) f(dt); this.ui.update(dt); this.world.update(dt); }
 
   // ---------------------------------------------------------------- music that follows the lights
   track = 'duel';
@@ -89,6 +89,6 @@ export class Game {
   /** Draws from a bag, so that nothing repeats until everything has been said. */
   bag<A>(name: string, list: readonly A[]): A | null { if (!list.length) return null; let b = (this.data.bags[name] ?? []).filter((i) => i < list.length); if (!b.length) { b = list.map((_, i) => i); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } } const i = b.pop()!; this.data.bags[name] = b; return list[i]; }
   tally(k: string, d = 1): number { return (this.data.n[k] = (this.data.n[k] ?? 0) + d); }
-  unlock(id: string): void { if (this.data.done.includes(id)) return; this.data.done.push(id); window.shell?.unlock(id); this.onUnlock(id); this.store(); }
+  unlock(id: string): void { if (this.data.done.includes(id)) return; this.data.done.push(id); this.onUnlock(id); this.store(); }
   tr(t: T | string, v?: Record<string, string | number>): string { return tr(t, v); }
 }

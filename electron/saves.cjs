@@ -31,12 +31,14 @@ exports.put = (f, raw) => { fill(`${f}.tmp`, raw); fs.renameSync(`${f}.tmp`, f);
  * Whose folder? The one of the Steam account; without Steam the one of the last account that played here, so that a day without Steam
  * does not look like lost progress. If nobody remembers who that was (settings.json is gone), the folder that was played in last.
  * Who has never had Steam running plays in "local", and takes those saves along when Steam appears.
+ * `demo`: where the free demo keeps its saves. Who starts the full game for the first time goes on with the week from there. It is a copy, the demo keeps its own.
  */
-exports.folder = (root, account, last) => {
+exports.folder = (root, account, last, demo = null) => {
   const of = (who) => path.join(root, who); let who = account || last;
   if (!who) { const [best] = (fs.existsSync(root) ? fs.readdirSync(root) : []).filter((d) => /^(\d+|local)$/.test(d) && age(of(d))).sort((a, b) => age(of(b)) - age(of(a))); who = best ?? 'local'; }
   const dir = of(who); fs.mkdirSync(dir, { recursive: true });
   if (account && !saved(dir).length) for (const f of saved(of('local'))) try { patient(() => fs.renameSync(path.join(of('local'), f), path.join(dir, f))); } catch (e) { if (f.endsWith('.json')) throw e; /* a copy may stay behind, a save may not */ }
+  if (demo && !saved(dir).length) for (const from of new Set([who, 'local'])) try { const raw = text(path.join(demo, from, 'save.json')); if (raw && raw !== GONE && whole(raw)) { exports.put(path.join(dir, 'save.json'), raw); break; } } catch { /* then it is a new week. The demo still has the old one */ }
   return dir;
 };
 

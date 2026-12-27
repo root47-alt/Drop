@@ -131,7 +131,7 @@ Why: the computer that uploads remembers the login of this account. Should someb
    - **MothGirlBlackout-Windows**: the same game to try out, without Steam. For yourself and for friends.
    - **check-Windows**: pictures and notes from a computer at GitHub that started the game and played it.
 
-The other two choices make the game only to try out. For that you need no AppID, so you can do it today.
+Two choices make the game only to try out. For that you need no AppID, so you can do it today. The last one is the free demo, further down on this page.
 
 The downloads disappear after a week. If GitHub says that there is no more room: open the old runs and delete them (the three dots at the top right).
 
@@ -296,7 +296,32 @@ Right-click the ZIP > **Extract All**, then double-click `MothGirlBlackout.exe`.
 
 ---
 
-**The demo: not in here yet.** For Steam it is a game of its own, with its own AppID and its own depot, and the program has to know that it ends early. The scripts in this folder send the full game.
+## The free demo
+
+Nights 0 to 3, right up to the smile that the player paints. For Steam it is an app of its own: own AppID, own depot, own review. The program for it is ready. It has only what these nights need: no later text and no later picture is inside, so nobody can find the endings in its files.
+
+**Once**
+
+1. The page of your game in Steamworks > **All Associated Packages, DLC, Demos And Tools** > **Add Demo**. Steam gives it a number.
+2. In `electron/config.cjs` there is a line `demo`. Put this number behind `appId`, and the number of the demo's depot behind `win32` (step 3 shows where it stands, this time in the settings of the demo). The game's own numbers stay as they are: the button "The full game on Steam" needs them.
+3. Do steps 2 to 5 and step 12 in the settings of the demo. Three things are different there:
+
+| Where | Value |
+|---|---|
+| Step 2, install folder | `Moth Girl Blackout Demo` |
+| Step 2, executable | `MothGirlBlackoutDemo.exe` |
+| Step 12, subdirectory | `StudioName/MothGirlBlackoutDemo/saves/{64BitSteamID}`, with your own `studioFolder` |
+
+4. No step 11: a demo has no achievements in Steam. What somebody reaches in it is kept, and the full game tells Steam about it later.
+5. The account from step 6 needs its two rights for the demo as well.
+
+**Every time**
+
+Steps 7 to 10, with two changes: in step 7 choose `the free demo, for Steam`, in step 8 double-click `upload-demo.bat` instead of `upload.bat`. With your own computer: `npm run pack:demo -- --steam`.
+
+**From the demo into the game.** Who buys the game goes on with the week from the demo, on the same computer, without doing anything: at its first start the game looks into the folder of the demo. Across two computers it does not work, except if you type the AppID of the game into the box **Shared cloud APP ID** of the demo. Leave that empty: it is not worth the trouble.
+
+- [ ] Try it once: play the demo until the end, close it, start the full game. "Continue" has to be there, and night 4 comes next.
 
 ---
 
@@ -328,8 +353,8 @@ Valve's own help: `partner.steamgames.com/doc/sdk/uploading`. Its video "Buildin
 
 | | |
 |---|---|
-| `upload.bat`, `upload.sh` | send the game (Windows, Linux) |
-| `app_build.vdf`, `depot_build_*.vdf` | what is sent where |
+| `upload.bat`, `upload-demo.bat`, `upload.sh` | send the game or its free demo (Windows, Windows, Linux) |
+| `app_build*.vdf`, `depot_build_*.vdf` | what is sent where |
 | `achievements/` | two tables for step 11 and one to read |
 | `controller_config/` | the controllers. The package has a copy of it |
 | `files.mjs` | writes all of these from `electron/config.cjs`, the achievements, the keys and the languages of the game: `npm run steam:files`. Do not change them by hand |

@@ -7,7 +7,7 @@
  */
 const { app, BrowserWindow, Menu, crashReporter, dialog, ipcMain, net, powerSaveBlocker, protocol, screen, session, shell } = require('electron');
 const fs = require('node:fs'), os = require('node:os'), path = require('node:path'); const { pathToFileURL } = require('node:url');
-const config = require('./config.cjs'), steam = require('./steam.cjs'), files = require('./saves.cjs'), pads = require('./pads.cjs'), starts = require('./starts.cjs');
+const config = require('./edition.cjs'), steam = require('./steam.cjs'), files = require('./saves.cjs'), pads = require('./pads.cjs'), starts = require('./starts.cjs');
 const born = Date.now(), has = (flag) => process.argv.includes(flag), windows = process.platform === 'win32', tests = !steam.steamBuild;
 
 // ---------------------------------------------------------------- folders, before anything touches them
@@ -15,7 +15,7 @@ const born = Date.now(), has = (flag) => process.argv.includes(flag), windows = 
 const roaming = () => { try { return app.getPath('appData'); } catch { return process.env.APPDATA || path.join(os.homedir(), 'AppData', 'Roaming'); } };
 /** On Linux ~/.local/share: Steam Cloud has a name for that one, but none for ~/.config, where Electron would go. Tests (check.mjs) bring a folder of their own. */
 const base = (tests && process.env.MGB_DATA) || (process.platform === 'linux' ? process.env.XDG_DATA_HOME || path.join(os.homedir(), '.local/share') : roaming());
-const root = path.join(base, config.studioFolder, config.gameFolder), at = (f) => path.join(root, f);
+const root = path.join(base, config.studioFolder, config.gameFolder), at = (f) => path.join(root, f), demo = config.isDemo ? null : path.join(base, config.studioFolder, config.demoFolder, 'saves');
 app.setPath('userData', root); app.setPath('sessionData', at('webdata')); app.setPath('crashDumps', at('crashes')); // Chromium's own files stay away from the saves
 
 const log = (...a) => { const l = `${new Date().toISOString()} ${a.map((x) => (typeof x === 'string' ? x : JSON.stringify(x))).join(' ')}\n`; try { fs.appendFileSync(at('game.log'), l); } catch { /* no log is no reason to stop */ } if (!app.isPackaged) process.stdout.write(l); };
@@ -104,10 +104,10 @@ app.whenReady().then(() => {
   log('start', app.getVersion(), { electron: process.versions.electron, system: `${process.platform} ${os.release()}`, careful, steamBuild: steam.steamBuild, args: process.argv.slice(1).filter((a) => a.startsWith('--')) });
   /** There is a save, but the computer does not hand it out. To go on without it would mean an empty week, and with the next save the loss of the real one. */
   const shut = (e) => { log('fatal', 'the save cannot be opened', String(e)); if (starts.fine(mine, careful)) keep(); leave('read'); };
-  try { saves = files.open(files.folder(at('saves'), who.account, mine.account), log, () => send('trouble')); } catch (e) { shut(e); return; }
+  try { saves = files.open(files.folder(at('saves'), who.account, mine.account, demo), log, () => send('trouble')); } catch (e) { shut(e); return; }
   protocol.handle('game', serve); session.defaultSession.setPermissionRequestHandler((_w, _what, answer) => answer(false));
 
-  listen('info', (e) => { e.returnValue = { version: app.getVersion(), steam: who.ok, deck: who.deck, language: who.language, name: who.name, full: mine.full }; });
+  listen('info', (e) => { e.returnValue = { version: app.getVersion(), steam: who.awards, deck: who.deck, language: who.language, name: who.name, full: mine.full }; });
   listen('load', (e, name) => { let raw = null; try { raw = saves.load(name); } catch (x) { if (x.code) shut(x); else log('load', String(x)); } e.returnValue = raw; });
   listen('save', (_e, name, raw) => { try { saves.save(name, raw); } catch (x) { log('save', String(x)); } });
   listen('unlock', (_e, id) => steam.unlock(id)); listen('store', () => steam.openStore()); listen('setFull', (_e, v) => setFull(v)); listen('quit', () => win.close()); ipcMain.handle('picture', picture); listen('pictures', () => void shell.openPath(album()));

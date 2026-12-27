@@ -1,0 +1,15 @@
+// Written by `npm run steam:files`. Changes in here are lost at the next run: change electron/config.cjs.
+"DepotBuild"
+{
+	"DepotID"		"484"
+	"FileMapping"
+	{
+		"LocalPath"		"MothGirlBlackoutDemo-win32-x64\*"
+		"DepotPath"		"."
+		"Recursive"		"1"
+	}
+	"FileExclusion"		"*.pdb"
+	"FileExclusion"		"*.map"
+	"FileExclusion"		"*.log"
+	"FileExclusion"		"steam_appid.txt"
+}

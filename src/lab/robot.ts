@@ -16,10 +16,13 @@ import { week } from '../scenes/week.ts';
  * Plays the real game without a person: ?robot=notes&weeks=5
  * It clicks through every scene, plays the cards with the knowledge a person has, and writes down what happened.
  * Time is not real: the clock is stepped as fast as the scenes can follow, and pictures are only drawn when asked for.
+ * With &pace it reads like a person: text at normal speed, every line to its end, and a moment of thinking before every decision (THINK). `clock` in the report says how many minutes each night takes that way.
  */
 export type Skill = 'blind' | 'reason' | 'notes';
 export interface Log { week: number; end: string; nights: number; dark: number; dust: number; att: number; trust: number; wings: number; error?: string }
-export interface Report { logs: Log[]; errors: string[]; choices: Record<string, number>; seconds: number; done: boolean }
+export interface Report { logs: Log[]; errors: string[]; choices: Record<string, number>; seconds: number; done: boolean; /** Minutes for each night and the evening after it, with `pace`. */ clock?: Record<number, number> }
+/** Seconds that somebody looks at her, or at the buttons, before deciding. */
+const THINK = { point: 7, lift: 4, hold: 5, honest: 3, choice: 4 };
 
 export function brain(skill: Skill, rnd: () => number): Robot {
   const least = (v: number[]): number => { const m = Math.min(...v); const l = v.map((_, i) => i).filter((i) => v[i] <= m + 1e-9); return l[Math.floor(rnd() * l.length)]; };
@@ -50,16 +53,18 @@ function chooser(g: Game, rnd: () => number, tally: Record<string, number>, scri
 
 const tick = (() => { const c = new MessageChannel(); const q: (() => void)[] = []; c.port1.onmessage = () => q.shift()?.(); return () => new Promise<void>((r) => { q.push(r); c.port2.postMessage(0); }); })();
 
-export async function robot(g: Game, o: { skill: Skill; weeks: number; seed: number; again?: boolean; endless?: boolean; from?: number; script?: number[]; fast?: boolean; limit?: number }): Promise<Report> {
+export async function robot(g: Game, o: { skill: Skill; weeks: number; seed: number; again?: boolean; endless?: boolean; from?: number; script?: number[]; fast?: boolean; limit?: number; pace?: boolean }): Promise<Report> {
   let s = (o.seed * 2654435761) >>> 0; const rnd = (): number => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   const rep: Report = { logs: [], errors: [], choices: {}, seconds: 0, done: false }; Object.assign(window, { __report: rep }); const t0 = performance.now(); const w = window as unknown as { __error?: string };
   addEventListener('error', (e) => rep.errors.push(String(e.message))); addEventListener('unhandledrejection', (e) => rep.errors.push(String((e as PromiseRejectionEvent).reason?.stack ?? (e as PromiseRejectionEvent).reason)));
   g.snd.setMuted(true); g.robot = brain(o.skill, rnd); g.ui.onChoice = chooser(g, rnd, rep.choices, [...(o.script ?? [])]); if (o.fast !== false) { g.paused = true; g.ui.speed = 50; }
+  const spend = (secs: number): void => { const n = g.run?.night ?? 0, c = rep.clock!; c[n] = (c[n] ?? 0) + secs / 60; };
+  if (o.pace) { rep.clock = {}; g.ui.speed = 1; g.ui.auto = 1.1; const b = g.robot, slow = g.ui.onChoice; g.robot = { point: (d) => { spend(THINK.point); return b.point(d); }, lift: (d, a) => { spend(THINK.lift); return b.lift(d, a); }, hold: (d, a) => { spend(THINK.hold); return b.hold(d, a); }, honest: (...a) => { spend(THINK.honest); return b.honest(...a); } }; g.ui.onChoice = (...a) => { spend(THINK.choice); slow?.(...a); }; }
   for (let k = 0; k < o.weeks; k++) {
     const before = [...g.data.endings]; let dark = 0, over = false; w.__error = undefined; g.data.endings = []; const n0 = g.data.n.dark ?? 0; g.run = o.endless ? sleepless(o.seed * 1000 + k) : newRun(o.seed * 1000 + k, !!o.again); g.run.night = o.from ?? (o.endless ? 1 : 0); g.finale = null; let nights = 0, last = { dust: 0, att: 0, trust: 0, wings: 0 };
     g.flow(o.endless ? insomniac : (x) => week(x)); const flow = g.dir as Director; let stuck = performance.now(), mark = '', beat = 0;
     while (!over) {
-      if (o.fast !== false) { g.ui.fast = true; g.step(0.05); await tick(); } else await new Promise((r) => requestAnimationFrame(r)); if (g.dir !== flow) { over = true; break; } const nav = g.navs.at(-1); if (nav?.on && !g.ui.choosing && !g.ui.waiting && ++beat % 6 === 0) { const l = nav.auto(rnd); if (l) { rep.choices[l] = (rep.choices[l] ?? 0) + 1; stuck = performance.now(); } } if (g.run) { nights = Math.max(nights, g.run.night); last = { dust: g.run.dust, att: Math.round(g.run.att * 10) / 10, trust: g.run.trust, wings: g.run.wings }; }
+      if (o.fast !== false) { g.ui.fast = !o.pace; g.step(0.05); if (o.pace) spend(0.05); await tick(); } else await new Promise((r) => requestAnimationFrame(r)); if (g.dir !== flow) { over = true; break; } const nav = g.navs.at(-1); if (nav?.on && !g.ui.choosing && !g.ui.waiting && ++beat % (o.pace ? 80 : 6) === 0) { g.ui.fast = true; /* its two clicks come close together in real time */ const l = nav.auto(rnd); g.ui.fast = !o.pace && o.fast !== false; if (l) { rep.choices[l] = (rep.choices[l] ?? 0) + 1; stuck = performance.now(); } } if (g.run) { nights = Math.max(nights, g.run.night); last = { dust: g.run.dust, att: Math.round(g.run.att * 10) / 10, trust: g.run.trust, wings: g.run.wings }; }
       const now = `${g.run?.night}/${g.run?.hand}/${g.data.n.hands}/${Object.values(g.ui.lines).map((l) => l.text).join('|').length}/${Object.keys(rep.choices).length}/${g.world.cards.size}/${g.run?.dust}`; if (now !== mark) { mark = now; stuck = performance.now(); }
       if (w.__error) { rep.errors.push(`week ${k}: ${w.__error}`); over = true; } if (performance.now() - stuck > (o.limit ?? 6000)) { rep.errors.push(`week ${k}: stuck at night ${g.run?.night} hand ${g.run?.hand} spot "${g.spot}" text "${g.ui.lines.speech.text}" / "${g.ui.lines.tell.text}" / "${g.ui.lines.paper.text}"`); over = true; }
       if (g.dir !== flow) over = true;

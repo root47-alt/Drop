@@ -1,4 +1,5 @@
 import { h } from '../engine/dom.ts';
+import { have } from '../demo.ts';
 import { tr } from '../engine/i18n.ts';
 import type { CutName } from '../content/types.ts';
 import { t } from '../content/t.ts';
@@ -44,4 +45,4 @@ export function cutin(g: Game, name: CutName | null): void {
 }
 /** Loads the paintings before they are needed. */
 let warm = false;
-export function warmCutins(): void { if (warm) return; warm = true; for (const n of Object.keys(PLACE)) new Image().src = `art/cut/${n}.webp`; }
+export function warmCutins(): void { if (warm) return; warm = true; for (const n of Object.keys(PLACE)) if (have(`art/cut/${n}.webp`)) new Image().src = `art/cut/${n}.webp`; }

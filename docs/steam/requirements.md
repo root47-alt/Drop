@@ -22,11 +22,11 @@ Contents: 1 What decides the plan. 2 Timeline. 3 Master checklist. 4 Account, fe
 3. **The February 2027 Next Fest is cancelled.** Next one: 14 to 21 June 2027, registration closes 25 April 2027. A game gets one Next Fest ever, and only before release. [Valve] (section 10)
 4. **The new Personal Calendar rewards an exact date that is public at least 60 days ahead**, and removes a game that slips by more than 24 hours inside the last two weeks. [Valve] (section 12)
 5. **AI use must be disclosed for this project**: art, music, sound, story text, translation, store art and marketing. AI help with code is not the focus of the rule. (section 6.4)
-6. **The Tooth Fairy must read as an adult at first glance**, with no nudity or sexual content. Valve's judgement on apparent minors is final and "intentions" do not matter. (section 6.3)
-7. **All capsule art must be PG-13**: no blood, no severed fingers, even if the game itself has them. At least five screenshots should be clean enough to mark as suitable for all ages. [Valve] (section 5)
+6. **Lumi must read as an adult at first glance**, with no nudity or sexual content. Valve's judgement on apparent minors is final and "intentions" do not matter. (section 6.3)
+7. **All capsule art must be PG-13**, whatever the game itself shows. At least five screenshots should be clean enough to mark as suitable for all ages. [Valve] (section 5)
 8. **Day-one build list** that reviewers actually test: quit button in the menu, every listed language selectable, controller support as declared, cloud saves that sync between two computers, achievements complete, at most 100 achievements, five minutes played through Steam. [Valve] (section 9)
 9. **$4.99 with a 10 to 15% launch discount**, configured before release. (section 11)
-10. **A close premise is already announced**: *Shark Dentist*, a horror roguelike with its own demo page. Our page has to lead with the relationship and the bluffing, not with dentist horror. (section 13)
+10. **The page has to say what is special in the first two lines**: a moth girl who plays Old Maid for your light bulbs, whose mouth lies while the rest of her cannot. The two games it will be compared with are named in section 13; both sell for about the same price.
 
 ---
 
@@ -49,8 +49,8 @@ Two launch paths:
 | Next Fest registration | not possible | by Sun 25 Apr, 11:59pm PDT |
 | Demo build and page submitted | when ready | Mon 10 May for the Press Preview, Mon 24 May at the latest |
 | Final build submitted, recommended (5 weeks) | Tue 16 Mar | Tue 8 Jun |
-| Final build submitted, latest (12 + 5 business days) | Fri 26 Mar | Fri 18 Jun |
-| Front-page calendar window opens (21 days) | Tue 30 Mar | Tue 22 Jun |
+| Final build submitted, latest (12 + 5 business days) | Fri 26 Mar | Wed 16 Jun |
+| Can appear in the front page's calendar (21 days before; only with an exact date that has been public since the first line) | Tue 30 Mar | Tue 22 Jun |
 | Date can no longer move (14 days) | Tue 6 Apr | Tue 29 Jun |
 | 14-day launch discount ends | Tue 4 May | Tue 27 Jul |
 | Next own discount possible (30 days after that) | Thu 3 Jun | Thu 26 Aug |

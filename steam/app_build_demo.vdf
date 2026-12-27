@@ -1,0 +1,14 @@
+// Written by `npm run steam:files`. Changes in here are lost at the next run: change electron/config.cjs.
+"AppBuild"
+{
+	"AppID"		"480"
+	"Desc"		"v0.1.0"	// a note for you, players never see it
+	"Preview"		"0"	// 1 = a rehearsal: everything is checked, nothing is uploaded
+	"SetLive"		""	// the name of a beta branch, if every upload should go there at once. The branch "default" can only be changed on the website
+	"ContentRoot"		"..\release\steam-demo"
+	"BuildOutput"		"..\release\steam-output"	// logs, and a memory that makes the next upload faster
+	"Depots"
+	{
+		"484"		"depot_build_demo_windows.vdf"	// Windows
+	}
+}

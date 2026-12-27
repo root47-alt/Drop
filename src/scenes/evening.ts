@@ -48,7 +48,7 @@ function room(g: Game, warm: boolean): void { const w = g.world, r = g.run!; g.u
 /** Two seconds of black with the time on it: the night is over, and it is not morning. Everything heavy is made ready below it. */
 function card(g: Game): { over: Promise<void>; off: () => Promise<void> } {
   g.ui.hush(); clear(g.ui.top); const c = h('div.card', null, h('div.clock', null, CLOCK), h('div.name.small', null, g.tr(M.whereEve, { n: g.run!.night }))); g.ui.top.append(c); c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); g.snd.sfx('phone_buzz', { vol: 0.4 });
-  return { over: g.wait(60).then(() => skippable(g, 1900)), off: async () => { c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }); await g.wait(260); c.remove(); } };
+  return { over: g.wait(60).then(async () => { await skippable(g, 1900); }), off: async () => { c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' }); await g.wait(260); c.remove(); } };
 }
 /**
  * The long night. What she writes stands on the phone, in her own hand when it is her own hand: a few big lines between all the scribbling, and each of them waits for you.
