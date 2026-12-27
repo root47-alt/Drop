@@ -29,7 +29,7 @@ const until = async (what, f, ms = 40000) => { const end = Date.now() + ms; for 
 const freePort = () => new Promise((r) => { const s = createServer().listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => r(port)); }); });
 
 let bad = 0; const say = (ok, what, more = '') => { if (!ok) bad++; console.log(`${ok ? 'ok   ' : 'FAIL '} ${what}${more === '' ? '' : `   (${more})`}`); };
-const running = new Set(), CODES = { Enter: 13, Escape: 27, F1: 112, F2: 113, F3: 114, F6: 117, F7: 118, F8: 119, F9: 120, F11: 122, F12: 123, PageUp: 33, PageDown: 34, End: 35, Home: 36, Equal: 187, KeyR: 82 };
+const running = new Set(), CODES = { Enter: 13, Escape: 27, F1: 112, F2: 113, F3: 114, F6: 117, F7: 118, F8: 119, F9: 120, F11: 122, F12: 123, PageUp: 33, PageDown: 34, End: 35, Home: 36, ArrowRight: 39, ArrowDown: 40, Equal: 187, KeyR: 82 };
 
 /** A folder for one player. */
 const player = (name) => { const root = path.join(work, name, config.studioFolder, config.gameFolder); return { env: { MGB_DATA: path.join(work, name) }, root, log: () => read(path.join(root, 'game.log')), at: (...f) => path.join(root, ...f) }; };
@@ -132,6 +132,16 @@ const checks = {
     const r = await launch(me, {}, ['--no-steam']); say((await r.run('shell.steam')) === false && (await r.run('game.data.done.length')) === 2, 'a day without Steam: same saves, no achievements, no error'); await r.quit();
     if (fs.existsSync(path.join(import.meta.dirname, '../src/content/lang/zh.ts'))) { const z = await launch(player('letters'), steam({ language: 'schinese' })), got = await z.run('({ lang: document.documentElement.lang, fonts: [...document.fonts].filter((f) => / ZH\\W*$/.test(f.family)).map((f) => f.status) })'); say(got.lang === 'zh-Hans' && got.fonts.length > 3 && got.fonts.every((x) => x === 'loaded'), 'Steam speaks Chinese: the game too, and its letters are in the package', JSON.stringify(got)); await z.shot('chinese'); await z.quit(); }
   },
+  async pictures(me) {
+    // A picture that the player keeps, and the way out through the title. On Linux another home and a pretend xdg-open say where it went. Elsewhere it would land among somebody's own pictures.
+    if (demo) { console.log('--    left out: the album of the demo is empty'); return; } if (!linux) { console.log('--    left out: it would put a picture among your own'); return; }
+    const home = path.join(work, 'home'), bin = path.join(work, 'bin'), opened = path.join(work, 'opened.txt'), kept = () => fs.readdirSync(home, { recursive: true }).filter((f) => f.endsWith('.png')), one = '.tm-bigend [data-go=save]'; fs.mkdirSync(home); fs.mkdirSync(bin); fs.writeFileSync(path.join(bin, 'xdg-open'), `#!/bin/sh\necho "$@" >> '${opened}'\n`, { mode: 0o755 });
+    fs.mkdirSync(me.at('saves/local'), { recursive: true }); fs.writeFileSync(me.at('saves/local/save.json'), JSON.stringify({ v: 1, endings: ['goodnight', 'lightsout'] })); const p = await launch(me, { HOME: home, XDG_CONFIG_HOME: path.join(home, '.config'), PATH: `${bin}:${process.env.PATH}` }), push = (s) => p.run(`document.querySelector(${JSON.stringify(s)}).click()`), word = (s) => p.run(`document.querySelector(${JSON.stringify(s)})?.textContent ?? ''`);
+    await sleep(2500); await push('[data-go=album]'); await sleep(1500); await push('[data-go="ending.lightsout"]'); await sleep(900); const was = await word(one); await push(one); await until('the picture', async () => kept().length > 0 && !(await word(one)).startsWith(was), 30000); say(kept().length === 1 && kept()[0].includes(config.game), 'a kept picture lies in a folder of the game among the pictures', kept()[0]); await p.shot('kept');
+    await push(one); await until('the folder', () => read(opened).includes(config.game), 9000); await sleep(300); say(kept().length === 1, 'the next press opens that folder and keeps nothing twice', await word(one));
+    for (let i = 0; i < 2; i++) { await p.press('Escape'); await sleep(1200); } for (const k of ['ArrowDown', 'ArrowRight', 'ArrowRight']) { await p.press(k); await sleep(250); } const last = await word('.tm-entry.sel'); await p.press('Enter'); await sleep(1300); const plea = await word('.speech'); await p.press('Enter').catch(() => {});
+    say((await Promise.race([p.over, sleep(9000).then(() => 'still running')])) === 0, 'the last entry of the title closes the program, after one word from her', `${last}: ${plea}`);
+  },
   async window(me) {
     let p = await launch(me); const full = () => p.run('({ full: shell.isFullscreen(), fills: innerWidth >= screen.width && innerHeight >= screen.height, w: innerWidth, h: innerHeight })'), kept = () => JSON.parse(read(me.at('settings.json'))).full; let s = await full();
     if (!s.fills) console.log(`--    full screen left out: nothing here makes windows big (no window manager?) ${JSON.stringify(s)}`);
@@ -140,8 +150,9 @@ const checks = {
       p = await launch(me); await sleep(300); s = await full(); say(!s.full && !s.fills, 'the next start remembers it'); await p.press('Enter', 1); await sleep(900); s = await full(); say(s.full && s.fills && kept(), 'Alt+Enter: full screen again'); await p.run('(() => { game.data.settings.full = false; game.apply(); })()'); await sleep(900); s = await full(); say(!s.fills && !kept(), 'the switch in the options does the same');
     }
     for (const [w, h] of [[1920, 1080], [1280, 800], [1366, 768], [3440, 1440], [1024, 768]]) {
-      await p.ask('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false }); await sleep(700); const r = await p.run('(() => { const r = game.stage.canvas.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()'), k = Math.min(w / 16, h / 9);
-      say(Math.abs(r[2] - k * 16) < 2 && Math.abs(r[3] - k * 9) < 2 && Math.abs(r[0] - (w - r[2]) / 2) < 2 && Math.abs(r[1] - (h - r[3]) / 2) < 2, `${w} x ${h}: the whole picture, black bars around it`, r.map(Math.round).join(' ')); await p.shot(`size-${w}x${h}`);
+      await p.ask('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 1, mobile: false }); const k = Math.min(w / 16, h / 9); let r = [], good = false;
+      const fits = async () => { r = await p.run('(() => { const r = game.stage.canvas.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; })()'); return (good = Math.abs(r[2] - k * 16) < 2 && Math.abs(r[3] - k * 9) < 2 && Math.abs(r[0] - (w - r[2]) / 2) < 2 && Math.abs(r[1] - (h - r[3]) / 2) < 2); };
+      await until('the new size', fits, 9000).catch(() => {}); await sleep(300); say(good, `${w} x ${h}: the whole picture, black bars around it`, r.map(Math.round).join(' ')); await p.shot(`size-${w}x${h}`);
     }
     await p.quit();
   },
