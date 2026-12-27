@@ -132,9 +132,11 @@ function ordinaryLight(story: Story): Moment[] {
   return [moment(gain >= GOOD_LIGHT ? 'goodLight' : 'littleLight', 'often', at)];
 }
 
-/** She does not talk while numbers are counting up. So she waits until all lamps have answered. */
+/** She does not talk while numbers are counting up. All lamps have answered when one of these begins. */
+const AFTER_THE_LAMPS = ['points', 'words', 'deal', 'she flops', 'still sober', 'lights out'] as const;
+
 const whenAllIsCounted = (story: Story): number =>
-  Math.max(story.before('points'), story.before('deal'), story.before('words'), 0);
+  Math.max(...AFTER_THE_LAMPS.map((type) => story.before(type)));
 
 /** The first time in a run that a lamp does something. */
 function lampsThatWorked(story: Story): Moment[] {
