@@ -11,7 +11,7 @@ import { mul, place, type Gfx, type Mat, type Tex } from '../engine/gfx.ts';
 import type { Game } from '../game.ts';
 import { newRun, type Drawn } from '../game/run.ts';
 import { hurry } from '../ui/corners.ts';
-import { keeper } from '../ui/keep.ts';
+import { saver } from '../ui/keep.ts';
 import { logo } from '../ui/logo.ts';
 import { face, thick, whole } from '../ui/loud.ts';
 import { Nav } from '../ui/nav.ts';
@@ -119,11 +119,11 @@ export async function demoEnd(g: Game): Promise<void> {
 /** The sheet beside her: what else there is, and where. Resolves when the scene is over. */
 async function card(g: Game, P: Pane): Promise<void> {
   const w = g.world, L = w.lumi; let out!: (f: () => void) => void; const left = new Promise<() => void>((x) => { out = x; }); P.cam.x = 430; g.snd.sfx('poster', { vol: 0.6 }); g.playMusic('title', 4);
-  const keep = btn(g.tr(M.save), () => run(), { seed: 5, icon: 'heart', cls: 'big' }), run = keeper(g, 'moth-girl-window.png', () => shoot(g, P), (t, sub) => { const x = btn(g.tr(t), () => {}, { seed: 5, icon: 'heart', cls: 'big', ...(sub ? { sub: g.tr(sub) } : {}) }); keep.replaceChildren(...x.childNodes); keep.className = x.className; });
+  const keep = saver(g, 'moth-girl-window.png', () => shoot(g, P));
   const rows: [string, HTMLElement][] = [['store', btn(g.tr(demo.store), () => { g.snd.sfx('ui_ok'); openStore(); }, { seed: 2, icon: 'moth', cls: 'big', go: 'store', fill: '#ff3d8b', edge: INK })], ['save', keep], ['again', btn(g.tr(demo.again), () => void again(), { seed: 7, icon: 'cards', cls: 'big' })], ['menu', btn(g.tr(demo.menu), () => { g.snd.sfx('ui_ok'); out(() => g.flow(title)); }, { seed: 8, icon: 'arrow', cls: 'big', go: 'menu' })]];
   const again = async (): Promise<void> => { g.snd.sfx('ui_ok'); if (!(await ask(g, g.tr(M.over, { n: g.run!.night }), g.tr(M.overYes), g.tr(M.overNo), { sub: g.tr(M.overSub) }))) return; out(() => { g.run = newRun(Date.now() % 2 ** 31); g.run.why = g.data.nights[1]?.why ?? g.run.why; g.flow((x) => week(x)); }); };
   const text = h('p.more', null, ...whole(g.tr(demo.more))), root = h('div.demo-card', null, h('div.sign', { html: logo({ width: 600, lit: true, wire: false }) }), text, h('div.ways', null, ...rows.map(([, b]) => b))); g.ui.layer.append(root); note(text, { seed: 5, fill: '#fff6e4', drop: 12, line: 6 });
-  for (const [, b] of rows) { const wide = b.offsetWidth; if (wide > 620) b.style.zoom = String(620 / wide); }
+  for (const [, b] of rows) { b.dataset.perch = 'side'; /* they are not equally wide: at the corner the moth would sit on the word above */ const wide = b.offsetWidth; if (wide > 620) b.style.zoom = String(620 / wide); }
   root.animate([{ transform: 'translateX(900px) rotate(4deg)' }, { transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2,1.1,.4,1)' }); await g.wait(900);
   // She has to know what you will press.
   let was = ''; const pose = (k: string): void => { if (k === was) return; was = k; L.pose({ body: 'gone', ...(LOOK[k] ?? LOOK.store) }); L.show = 1; }; pose('store'); L.gaze = { x: 0.8, y: 0.2 };
