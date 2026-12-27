@@ -67,6 +67,7 @@ class EndingPage {
     g.ui.hush();
     g.ui.hud.append(root);
     g.playMusic(ENDING_WORDS[this.id].music, 1.2);
+    g.snd.ambience(null, undefined, 1.2); // she may snore at the table, but not in the painting
     void root.offsetWidth;
     root.classList.add('on');
     await g.wait(FADE_MS);

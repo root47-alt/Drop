@@ -24,6 +24,7 @@ export class FrameSounds {
 
   /** The week is over, and she sleeps on your table. The string has said good night already (TableSounds.won). */
   sheSleeps(): void {
+    this.snd.ambience('asleep', undefined, 1.6); // goes on if it can be heard already
     this.snd.hum('sleepy', { vol: 0.8, delay: 900 });
     this.snd.music('moonrise', undefined, 1.6);
     this.prepareFirstNight();
@@ -75,9 +76,9 @@ export class FrameSounds {
     this.snd.sfx('new_lamp', { take, vary: 0, vol: 0.8 });
   }
 
-  /** The wall of the collection gets brighter: a little scale that begins again after eight lamps. */
+  /** One lamp after the other lights up on the wall of the collection, or gets its moon: a little scale that begins again after two octaves. */
   shinesOnTheWall(nth: number): void {
-    this.snd.sfx('lamp', { take: nth % 8, vary: 0, vol: 0.45 });
+    this.lamp(nth % 11, 0.45);
   }
 
   opens(): void {
@@ -91,8 +92,7 @@ export class FrameSounds {
   // ------------------------------------------------------------------ before a run
   /** Every string has its own height, like the lamps over the table. */
   choosesString(nth: number): void {
-    const { take, rate } = lampNote(IN_TUNE_WITH_THE_TITLE, nth);
-    this.snd.sfx('lamp', { take, rate, vary: 0, vol: 0.7 });
+    this.lamp(nth, 0.7);
   }
 
   /** The needle clicks, higher for every step. */
@@ -102,6 +102,11 @@ export class FrameSounds {
 
   isLocked(): void {
     this.snd.sfx('ui_deny');
+  }
+
+  private lamp(nth: number, vol: number): void {
+    const { take, rate } = lampNote(IN_TUNE_WITH_THE_TITLE, nth);
+    this.snd.sfx('lamp', { take, rate, vary: 0, vol });
   }
 
   // ------------------------------------------------------------------ into the next run
