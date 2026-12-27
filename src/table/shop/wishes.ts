@@ -50,9 +50,8 @@ export class Wishes {
 
   private async choosePicture(): Promise<void> {
     const { counter } = this;
-    const album = counter.openAlbum();
-    const picture = await album.ask();
-    if (picture === null) album.close();
+    const picture = await counter.openAlbum().ask();
+    if (picture === null) counter.closeAlbum();
     else counter.perform({ do: 'buy sticker', picture });
   }
 
