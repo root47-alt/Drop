@@ -165,7 +165,7 @@ export class Bubble {
 }
 
 /** Where the browser has broken the lines. */
-function rowsOf(text: HTMLElement): Row[] {
+export function rowsOf(text: HTMLElement): Row[] {
   const rows: Row[] = [];
   for (const word of text.querySelectorAll<HTMLElement>('.w')) {
     const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: height } = word;

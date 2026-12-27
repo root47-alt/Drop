@@ -13,13 +13,14 @@ import { photo } from './photo.ts';
 import { keepRoll, openRoll } from './roll.ts';
 import { openRules } from './rules.ts';
 import { title } from './title.ts';
+import { isPlayingARun, pauseTheTable } from '../table/pause.ts';
 export { openOptions };
 
 /** The pause menu. `installMenu` is called once at the start: it hangs on `g.onMenu` (Esc, Start, the corner button). */
 export function installMenu(g: Game): void {
-  let open = false; const go = async (): Promise<void> => { document.querySelector<HTMLElement>('.tm-leave')?.click(); if (open || !playing(g)) return; open = true; try { await pause(g); } finally { open = false; } }; g.onMenu = () => void go(); const b = g.ui.corner('menu', () => void go()); b.classList.add('off'); pokes(g); keepRoll(g);
+  let open = false; const go = async (): Promise<void> => { document.querySelector<HTMLElement>('.tm-leave')?.click(); if (open || !(playing(g) || isPlayingARun(g))) return; open = true; try { await (isPlayingARun(g) ? pauseTheTable(g) : pause(g)); } finally { open = false; } }; g.onMenu = () => void go(); const b = g.ui.corner('menu', () => void go()); b.classList.add('off'); pokes(g); keepRoll(g);
   // The button hangs outside the layers that a new flow clears. It belongs to a running week and to nothing else.
-  setInterval(() => { show(b, playing(g) && !open); hint(); }, 120);
+  setInterval(() => { show(b, (playing(g) || isPlayingARun(g)) && !open); hint(); }, 120);
   // Somebody has lost for the first time and has never looked at the rules: once, the button tells where they are. It waits for your turn, when nobody is speaking and you have the time to go there.
   let tag: HTMLElement | null = null, left = 0; const hint = (): void => {
     if (tag) { if (!playing(g) || open || g.finale) { tag.remove(); tag = null; } else if (!g.paused && (left -= 0.12) < 0) { tag.classList.remove('now'); if (left < -0.4) { tag.remove(); tag = null; } } return; }

@@ -1,4 +1,5 @@
 /** Her face at the table: the more light in her head, the dizzier she gets. And what each part does while it speaks. */
+import type { Held } from '../art/lumi.ts';
 import type { Pose } from '../content/types.ts';
 import type { Game } from '../game.ts';
 import { PARTS, type Part } from '../rules/model.ts';
@@ -47,6 +48,12 @@ const STAGES: readonly Stage[] = [
 /** Lamps are painted for the stage; in her hand they are measured in units of her drawing. */
 const HELD_SIZE = 0.9;
 const ASLEEP: Pose = { eyes: 'closed', mouth: 'smile', ant: 'droop', wings: 'droop', body: 'flop' };
+
+/** A lamp between her thumb and her finger, upside down. */
+export const inHerFingers = ({ tex, w, h }: LampPicture): Held => ({
+  ...{ tex, w: w * HELD_SIZE, h: h * HELD_SIZE },
+  ...{ ax: 0.5, ay: 0.1, r: Math.PI + 0.12 },
+});
 
 /** How a part of her looks while a house rule keeps it silent. */
 const SILENT: Record<Part, Pose> = {
@@ -208,8 +215,7 @@ export class Mood {
   /** She has got a lamp for herself and holds it up. */
   showOff(lamp: LampPicture): void {
     const { lumi } = this;
-    const { tex, w, h } = lamp;
-    lumi.held = { tex, w: w * HELD_SIZE, h: h * HELD_SIZE, ax: 0.5, ay: 0.1, r: Math.PI + 0.12 };
+    lumi.held = inHerFingers(lamp);
     lumi.pose({ eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'flap', hands: 'hold' });
   }
 

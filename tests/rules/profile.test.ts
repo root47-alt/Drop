@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { afterRun, beginRun, keepBooks } from '../../src/rules/books.ts';
-import { DEED_IDS, DEEDS } from '../../src/rules/deeds.ts';
+import { DEED_IDS, DEEDS, type DeedId } from '../../src/rules/deeds.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
-import { COUNTS, nearestDeed } from '../../src/rules/nearly.ts';
+import { COUNTS, nearestDeed, openDeeds } from '../../src/rules/nearly.ts';
 import { NIGHTS } from '../../src/rules/night.ts';
 import {
   bestLiar,
@@ -205,6 +205,18 @@ describe('the nearest deed', () => {
     run.stats.mostDust = 14;
     expect(nearestDeed(newProfile(), run)).toEqual({ deed: 'rich', have: 14, need: 15 });
     expect(nearestDeed({ ...newProfile(), deeds: ['rich'] }, run)?.deed).toBe('blackouts');
+  });
+
+  it('stands at the top of a list of everything that is still open', () => {
+    const run = tableWith([]);
+    run.night = 0;
+    run.stats.mostDust = 14;
+    const profile = { ...newProfile(), deeds: ['win', 'mouth'] as DeedId[] };
+    const list = openDeeds(profile, run);
+    expect(list).toHaveLength(DEED_IDS.length - 2);
+    expect(list[0]).toEqual({ deed: 'rich', have: 14, need: 15 });
+    expect(list.map(({ deed }) => deed)).not.toContain('win');
+    expect(list).toContainEqual({ deed: 'confession', have: 0, need: 1 });
   });
 
   it('hears of a Blackout that really was taken', () => {

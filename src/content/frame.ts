@@ -141,61 +141,66 @@ export const PAUSE = {
   howItWorks: t('How it works', 'Cómo funciona'),
   giveUp: t('Give up', 'Rendirse'),
   where: t('Night {n}, round {round} of {rounds}', 'Noche {n}, ronda {round} de {rounds}'),
-  counter: t("At Watt's counter, after night {n}", 'En el mostrador de Watt, tras la noche {n}'),
+  counter: t("At Watt's counter, after night {n}", 'Con Watt, tras la noche {n}'),
   reallyGiveUp: t('End this run?', '¿Terminar esta partida?'),
   whatStays: t('What you have found stays yours.', 'Lo que has encontrado sigue siendo tuyo.'),
   endIt: t('End it', 'Terminarla'),
-  isSaved: t(
-    'Your run is saved after every choice. It waits for you.',
-    'Tu partida se guarda después de cada decisión. Te espera.',
-  ),
+  /** Below the way back to the title. */
+  isSaved: t('Your run waits for you.', 'Tu partida te espera.'),
+
+  /** Below the photo of her, once she could not hold her breath any longer. */
+  sheMadeIt: t('She made it {n} seconds.', 'Aguantó {n} segundos.'),
+  toDo: t('To do', 'Pendientes'),
+  toDoWhy: t('Each one brings something new.', 'Cada uno trae algo nuevo.'),
 };
 
-/** Two sheets: how a round goes, and how a night goes. */
+/** What her painted mouth says about it. The paper has counted the seconds. */
+export const OUT_OF_BREATH = [
+  t('That was an HOUR!~', '¡Eso fue una HORA!~'),
+  t('Mommy only stopped to look at YOU.', 'Mami solo paró para mirarte a TI.'),
+  t('Your clock is BROKEN.', 'Tu reloj está MAL.'),
+  t('I could do this ALL night.', 'Así aguanto TODA la noche.'),
+  t('That one was only PRACTICE.', 'Esa fue de PRÁCTICA.'),
+];
+
+/** Two pages of a comic: how a round goes, and how a night goes. */
 export const HOW_IT_WORKS = {
   round: t('A round', 'Una ronda'),
-  roundSteps: [
-    t(
-      'Draw a card from her hand. If its partner lies in front of you, the pair charges your lamps with volts.',
-      'Saca una carta de su mano. Si su pareja está frente a ti, el par carga tus lámparas con voltios.',
+  roundSteps: {
+    pair: t(
+      'Draw a card from her. Every pair charges your lamps with volts.',
+      'Saca una carta de ella. Cada par carga tus lámparas con voltios.',
     ),
-    t(
-      'One of her cards is the Blackout. It takes the whole charge. Only your first card is free.',
-      'Una de sus cartas es el Apagón. Se lleva toda la carga. Solo tu primera carta es gratis.',
+    blackout: t(
+      'One of them is the Blackout. It takes the whole charge. Only your first card is free.',
+      'Una es el Apagón. Se lleva toda la carga. Solo tu primera carta es gratis.',
     ),
-    t(
-      'Two parts of her point at a card and claim: that is the Blackout.',
-      'Dos partes de ella señalan una carta y afirman: ese es el Apagón.',
+    claims: t(
+      'Two parts of her say where it is. The truth points at the Blackout, a lie at a picture. Follow the liar!',
+      'Dos partes de ella dicen dónde está. La verdad señala el Apagón; la mentira, una imagen. ¡Sigue a la que miente!',
     ),
-  ],
-  truth: t('Who tells the truth points at the Blackout.', 'Quien dice la verdad señala el Apagón.'),
-  lie: t('Who lies points at a picture. Take that one!', 'Quien miente señala una imagen. ¡Toma esa!'),
-  roundEnd: t(
-    'Every lie you catch gives 1 amp. Flip the switch in time: volts times amps go to her head.',
-    'Cada mentira descubierta da 1 amperio. Baja el interruptor a tiempo: voltios por amperios van a su cabeza.',
-  ),
+    switch: t(
+      'Every lie you catch brings amps, and each one in a row more. Flip the switch in time: volts x amps go to her head.',
+      'Atrapar mentiras da amperios, y cada vez más si van seguidas. Baja el interruptor: voltios x amperios van a su cabeza.',
+    ),
+  },
   night: t('A night', 'Una noche'),
-  nightSteps: [
-    t(
+  nightSteps: {
+    asleep: t(
       'Fill her head before the moons run out. Then she falls asleep, and the night is yours.',
       'Llena su cabeza antes de que se acaben las lunas. Entonces se duerme y la noche es tuya.',
     ),
-    t(
-      'Still sober? She takes a lamp home, and the night starts again. That costs your spare fuse.',
-      '¿Sigue sobria? Se lleva una lámpara y la noche empieza otra vez. Eso cuesta tu fusible de repuesto.',
+    awake: t(
+      'Not dizzy enough? She takes a lamp home, and the night starts again. That burns your spare fuse. Without one the run is over.',
+      '¿No se mareó? Se lleva una lámpara y la noche empieza otra vez. Eso quema tu fusible. Sin fusible se acaba la partida.',
     ),
-    t('No fuse left: the lights go out. The run is over.', 'Sin fusible se va la luz. Se acabó la partida.'),
-    t(
-      'Watt pays with lamps for the dust from her wings. Lamps work from left to right.',
-      'Watt cambia lámparas por el polvo de sus alas. Trabajan de izquierda a derecha.',
+    watt: t(
+      'Watt sells lamps for the dust from her wings. They work from left to right.',
+      'Watt vende lámparas por el polvo de sus alas. Trabajan de izquierda a derecha.',
     ),
-    t(
-      'Red, rose, mint and violet lamps make her lie more. Lies are good for you.',
-      'Las lámparas rojas, rosas, menta y violeta la hacen mentir más. Las mentiras te convienen.',
+    colours: t(
+      'Colored lamps make her lie more, and that is good for you. A kissed lamp works twice.',
+      'Las lámparas de color la hacen mentir más, y eso te conviene. Una lámpara besada trabaja dos veces.',
     ),
-    t(
-      'A lamp she has kissed works twice. If you lose the charge, it goes out for tonight.',
-      'Una lámpara besada trabaja dos veces. Si pierdes la carga, se apaga por esta noche.',
-    ),
-  ],
+  },
 };

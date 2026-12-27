@@ -8,7 +8,7 @@ import { DEEDS, DEED_IDS, type DeedId } from '../../rules/deeds.ts';
 import { openedBy, type Profile } from '../../rules/profile.ts';
 import { snug } from '../../ui/loud.ts';
 import { note } from '../../ui/parts.ts';
-import { doodle, edges, INK, svg } from '../../ui/scrawl.ts';
+import { checkbox } from '../frame/checkbox.ts';
 import { noveltiesOf } from '../frame/novelties.ts';
 import { amount } from '../numbers.ts';
 import type { Board, Exhibit } from './exhibit.ts';
@@ -80,20 +80,4 @@ function recordsOf(profile: Profile): [name: T, value: string][] {
     [COLLECTION.streak, amount(longestStreak)],
     [COLLECTION.daysInARow, amount(daysInARow(days, dayOf(new Date())))],
   ];
-}
-
-function checkbox(isDone: boolean): HTMLElement {
-  const box = edges(
-    [
-      [14, 16],
-      [86, 14],
-      [87, 86],
-      [13, 85],
-    ],
-    7,
-    3,
-    2,
-    INK,
-  );
-  return h('i', { html: svg(100, 100, box + (isDone ? doodle('tick', '#1d7a4a', 13, 2) : '')) });
 }
