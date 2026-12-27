@@ -1,0 +1,29 @@
+/* What is written on the paper about a lamp of yours. */
+.sp-closeup .sp-colour {
+  justify-content: flex-start;
+}
+.sp-closeup .sp-dots {
+  justify-content: flex-start;
+}
+.sp-paper p.sp-order {
+  font-size: 28px;
+  color: #6b4aa0;
+}
+.sp-paper p.sp-finger {
+  color: #d9155a;
+}
+/* In the corner, beside the name. */
+.sp-sell {
+  position: absolute;
+  right: 38px;
+  top: 34px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font: 400 34px/1 var(--num);
+  color: #a8620a;
+}
+.sp-sell .sp-jar {
+  width: 32px;
+  height: 38px;
+}

@@ -1,0 +1,137 @@
+/* Her two notes, side by side. Nothing on them moves or grows while you look or choose. */
+.sp-notes {
+  left: 2px;
+  bottom: -5px;
+  width: 704px;
+  display: flex;
+  align-items: flex-end;
+  /* The sheets have a margin around them, and may share it. */
+  justify-content: space-between;
+}
+.sp-note {
+  position: relative;
+  flex: 0 0 359px;
+  display: flex;
+  flex-direction: column;
+  padding: 34px 32px 32px 36px;
+  color: var(--ink);
+  background: var(--rest) 0 0 / 100% 100% no-repeat;
+  font-size: 28px;
+  line-height: 1.07;
+  text-align: left;
+}
+.sp-note + .sp-note {
+  margin-left: -14px;
+}
+/* The one that does not hold lies in the shade, but everything on it can be read. */
+.sp-note:not(.chosen) {
+  filter: brightness(0.86) saturate(0.9);
+}
+.sp-note.sel {
+  background-image: var(--on);
+  filter: none;
+}
+.sp-rule + .sp-rule {
+  margin-top: 8px;
+}
+.sp-rule > b {
+  display: block;
+  font: 400 31px/1.02 var(--num);
+  color: var(--lip);
+}
+/* Two of them need the room: the sentence begins right behind its name. */
+.sp-note.two-rules {
+  padding-top: 32px;
+  line-height: 1.02;
+}
+.two-rules .sp-rule + .sp-rule {
+  margin-top: 5px;
+}
+.two-rules .sp-rule > :is(b, p) {
+  display: inline;
+}
+.two-rules .sp-rule > b {
+  margin-right: 4px;
+}
+.sp-note p {
+  margin-top: 4px;
+  text-wrap: pretty;
+}
+.sp-note .advice {
+  color: #1d7a4a;
+}
+/* The number that she can take stands at the same height on both. */
+.sp-limit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  column-gap: 10px;
+  font: 400 29px/1 var(--num);
+}
+.sp-note .sp-limit {
+  margin-top: auto;
+  padding-top: 8px;
+}
+.sp-limit b {
+  margin-left: auto;
+  font-weight: 400;
+  font-size: 35px;
+  color: #d9155a;
+}
+.sp-tick {
+  position: absolute;
+  left: 24px;
+  top: -18px;
+  width: 58px;
+  height: 58px;
+}
+.sp-tick svg {
+  display: block;
+  overflow: visible;
+}
+.sp-note:not(.chosen) .mark {
+  opacity: 0;
+}
+.sp-note.chosen .mark {
+  animation: sp-ticked 0.18s;
+}
+@keyframes sp-ticked {
+  from {
+    clip-path: inset(-20px 100% -20px -20px);
+  }
+  to {
+    clip-path: inset(-20px);
+  }
+}
+/* What you get for daring it. */
+.sp-reward {
+  position: absolute;
+  right: 22px;
+  top: -14px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 14px 11px 16px;
+  font: 400 40px/1 var(--num);
+  color: var(--ink);
+  background: 0 0 / 100% 100% no-repeat;
+  rotate: 3deg;
+}
+.sp-reward .sp-jar {
+  width: 32px;
+  height: 38px;
+}
+.sp-or {
+  position: absolute;
+  left: 356px;
+  top: 50%;
+  translate: -50% -50%;
+  z-index: 3;
+  padding: 8px 17px 14px 15px;
+  font: 400 34px/1 var(--num);
+  color: #4b2a86;
+  background: 0 0 / 100% 100% no-repeat;
+  rotate: -5deg;
+  pointer-events: none;
+}

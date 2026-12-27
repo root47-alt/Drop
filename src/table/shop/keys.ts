@@ -1,31 +1,45 @@
 /** Keys and pad at Watt's counter: where the arrows lead, and what is chosen when nothing is. */
-import type { NavOpt } from '../../ui/nav.ts';
+import type { Dir, NavOpt } from '../../ui/nav.ts';
 
-/** Everything that can be chosen, as it hangs and lies there from the left to the right. */
+/** Everything that can be chosen, row by row from top to bottom, and from the left to the right. */
 export interface Places {
   onYourString: readonly HTMLElement[];
+  newspaper: HTMLElement;
   onTheCable: readonly HTMLElement[];
   inYourPockets: () => readonly HTMLElement[];
-  papers: () => readonly (HTMLElement | undefined)[];
-  /** Goods, and at the very end the way out. */
-  onTheCounter: readonly HTMLElement[];
+  /** Her notes for tomorrow. */
+  notes: readonly HTMLElement[];
+  /** From the trick to the bell. */
+  goods: readonly HTMLElement[];
+  wayOut: HTMLElement;
 }
 
-/** `chosen` is what the moth sits on. It may have been sold a moment ago. */
-export function ways(places: Places, chosen: () => HTMLElement | null): Pick<NavOpt, 'rows' | 'first'> {
-  const { onYourString, onTheCable, inYourPockets, papers, onTheCounter } = places;
-  const isAtThePapers = (): boolean => papers().includes(chosen()!);
-  const isAtTheCounter = (): boolean => onTheCounter.includes(chosen()!);
-  // From above you always come down to the goods. The papers beside them are reached along the counter.
-  const lowest = () => (isAtThePapers() || isAtTheCounter() ? [...papers(), ...onTheCounter] : onTheCounter);
+export interface Ways extends Pick<NavOpt, 'rows' | 'first'> {
+  /** Beyond the end of a row. */
+  beyond: (dir: Dir) => HTMLElement | undefined;
+}
+
+/**
+ * `chosen` is what the moth sits on. It may have been sold a moment ago.
+ * The way out is a row of its own: whoever comes down from the lamps meets the goods first. Along the counter it is the last thing on the right.
+ */
+export function ways(places: Places, chosen: () => HTMLElement | null): Ways {
+  const { onYourString, newspaper, onTheCable, inYourPockets, notes, goods, wayOut } = places;
+  const onTheCounter = [...notes, ...goods];
   return {
-    rows: () => [onYourString, [...onTheCable, ...inYourPockets()], lowest()],
+    rows: () => [onYourString, [newspaper, ...onTheCable, ...inYourPockets()], onTheCounter, [wayOut]],
     first: () =>
       besideSold(onYourString, chosen()) ??
       besideSold(onTheCable, chosen()) ??
-      besideSold(onTheCounter, chosen()) ??
+      besideSold(goods, chosen()) ??
       onTheCable.find(isThere) ??
-      onTheCounter.at(-1),
+      goods.find(isThere) ??
+      wayOut,
+    beyond: (dir) => {
+      const last = onTheCounter.findLast(isThere);
+      if (dir === 'right' && chosen() === last) return wayOut;
+      return dir === 'left' && chosen() === wayOut ? last : undefined;
+    },
   };
 }
 

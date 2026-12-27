@@ -7,9 +7,6 @@ import type { Flights, Place } from './flights.ts';
 import { closeUp, inColours } from './paper.ts';
 import { Purse } from './purse.ts';
 
-/** Where the paper about a trick or the fuse hangs: below the pockets, beside the last lamp. */
-const BELOW_POCKETS: Place = [1714, 512];
-
 const FUSE = { name: SHOP.fuse, text: SHOP.fuseText };
 
 export class MyPockets {
@@ -56,7 +53,7 @@ export class MyPockets {
     const { g } = this.table;
     const { name, text } = thing === this.fuse ? FUSE : trickKind(thing.dataset.trick as TrickId);
     const words = [h('b.sp-name', null, g.tr(name)), h('p', null, ...inColours(g.tr(text)))];
-    return closeUp(BELOW_POCKETS, words);
+    return closeUp('of-my-pockets', words);
   }
 
   placeOfTrick(pocket: number): Place {

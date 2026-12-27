@@ -1,7 +1,7 @@
 /** A painted lamp as a piece of the page: it hangs on Watt's cable, flies, or follows your hand. (The lamps on your own string are drawn by strand.ts.) */
-import { iconUrl, STAMP } from '../../art/icons.ts';
 import { h } from '../../engine/dom.ts';
 import type { LampId } from '../../rules/lamps.ts';
+import { signUrl } from '../colours.ts';
 import { lampUrl, type LampPicture, type LampPictures } from '../lampart.ts';
 import { partsOf } from './matches.ts';
 import './lampview.css';
@@ -66,5 +66,5 @@ function inPixels({ w, h: high, ax, ay, gx, gy, gr, light }: LampPicture): Recor
 const signsOf = (id: LampId, hook: number): HTMLElement[] =>
   partsOf(id).map((part, nth) => {
     const top = hook + FIRST_SIGN + nth * SIGN_GAP;
-    return h('i.sp-sign', { style: { top: `${top}px`, backgroundImage: iconUrl(part, 132, STAMP[part]) } });
+    return h('i.sp-sign', { style: { top: `${top}px`, backgroundImage: signUrl(part) } });
   });

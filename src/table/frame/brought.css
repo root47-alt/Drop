@@ -1,0 +1,28 @@
+/* Something that a deed brings. Whoever uses it says how large it is: --big. */
+.fr-brought {
+  position: relative;
+  display: block;
+  flex: none;
+  width: var(--big);
+  height: var(--big);
+  background: center / contain no-repeat;
+}
+.fr-brought.string > i {
+  position: absolute;
+  width: 34%;
+  height: 62%;
+  translate: -50%;
+  background: 50% 0 / contain no-repeat;
+}
+.fr-brought.string > .wire {
+  left: 0;
+  top: 12%;
+  width: 100%;
+  height: 24%;
+  translate: none;
+}
+.fr-brought .wire svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}

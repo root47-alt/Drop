@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { blackoutsIn } from '../../src/rules/claims.ts';
+import { blackoutsIn, pointAtWord } from '../../src/rules/claims.ts';
+import type { LampId } from '../../src/rules/lamps.ts';
 import type { Choice, Event, Part, Run } from '../../src/rules/model.ts';
 import { startNight } from '../../src/rules/night.ts';
 import { afterSwitch, chanceOfMine, risks } from '../../src/rules/odds.ts';
 import { randomFrom, rollBelow, type RandomState } from '../../src/rules/random.ts';
 import { canFlipSwitch, dealRound } from '../../src/rules/round.ts';
 import { choices, newRun, play } from '../../src/rules/run.ts';
+import { newLamp } from '../../src/rules/shop.ts';
 import {
   flip,
   has,
@@ -292,6 +294,16 @@ describe('a round', () => {
     expect(gifts()).toEqual([{ do: 'give', socket: 1 }]);
   });
 
+  it('a lamp as a present still hangs in its socket when one hears about it: from there it flies to her', () => {
+    const run = tableWith(['moon', 'cellar']);
+    run.table.kissed = [1];
+    const hung: (string | undefined)[] = [];
+    play(run, { do: 'give', socket: 1 }, ({ type }) => {
+      if (type === 'gift') hung.push(run.sockets[1]?.id);
+    });
+    expect([hung, run.sockets[1]]).toEqual([['cellar'], null]);
+  });
+
   it('a lamp as a present: for this card everything she shows is true', () => {
     for (let seed = 1; seed <= 50; seed++) {
       const run = tableWith(['moon'], seed);
@@ -428,21 +440,39 @@ describe('tricks', () => {
     expect(run.table.meter.volts).toBe(19);
   });
 
-  it('sugar: this part tells the truth for three cards', () => {
+  it('sugar: this part tells the truth the next three times it points', () => {
     const run = withTrick('sugar');
     letPoint(run, ['eyes', 0]);
     play(run, { do: 'trick', trick: 'sugar', part: 'eyes' });
     expect(run.table.claims).toEqual([{ part: 'eyes', card: 3, lie: false }]);
-    for (const [picture, left] of [
-      ['cat', 'eyes'],
-      ['cake', 'eyes'],
-      ['spool', null],
-    ] as const) {
-      expect(run.table.magic.sweet).toBe('eyes');
-      layCards(run, picture, 'key', 'blackout');
-      take(run, picture);
-      expect(run.table.magic.sweet).toBe(left);
-    }
+    const timesLeft = ['eyes', 'mouth', 'eyes', 'eyes'].map((part) => {
+      layCards(run, 'cat', 'key', 'blackout');
+      take(run, 'cat', part as Part);
+      return run.table.magic.sweet && run.table.magic.sweetCards;
+    });
+    expect(timesLeft).toEqual([2, 2, 1, null]);
+  });
+
+  it('sugar: a word at which this part points is a time, too', () => {
+    const run = withTrick('sugar');
+    play(run, { do: 'trick', trick: 'sugar', part: 'eyes' });
+    layCards(run, 'cat', 'key', 'blackout');
+    take(run, 'blackout');
+    run.table.wordClaims = [pointAtWord(run, 'eyes')];
+    expect(run.table.wordClaims[0].lie).toBe(false);
+    say(run, 'right');
+    expect(run.table.magic.sweetCards).toBe(2);
+  });
+
+  it('lipstick: the kiss you point at moves, and the other one stays', () => {
+    const run = withTrick('lipstick');
+    run.sockets = ['moon', 'ghost', 'doorbell', 'lava'].map((id) => newLamp(id as LampId));
+    run.sockets[3]!.dark = true;
+    run.table.kissed = [0, 1];
+    const ways = choices(run).filter((choice) => choice.do === 'trick');
+    expect(ways).toEqual([0, 1].map((from) => ({ do: 'trick', trick: 'lipstick', from, socket: 2 })));
+    play(run, ways[1]);
+    expect(run.table.kissed).toEqual([0, 2]);
   });
 
   it('coffee: one more round tonight', () => {
@@ -459,5 +489,23 @@ describe('tricks', () => {
     play(run, { do: 'trick', trick: 'alarm' });
     expect(run.table.fan).toHaveLength(4);
     expect(run.table.meter.volts).toBe(9);
+  });
+
+  it('alarm clock: what you saw in her fan before you see there again, and a bent corner only if stickers count', () => {
+    for (const [tonight, open] of [
+      [['fullMoon'], 1],
+      [['cleanBacks'], 0],
+    ] as const) {
+      const run = tableWith([]);
+      for (const picture of run.pictures) if (tonight[0] === 'cleanBacks') picture.sticker = 'corner';
+      Object.assign(run, { tonight, tricks: ['alarm'] });
+      dealRound({ run, tell: () => {} });
+      run.table.free = false;
+      const seen = run.table.fan.findIndex((card) => card.open);
+      play(run, { do: 'take', card: seen >= 0 ? seen : run.table.fan.findIndex(({ picture }) => picture) });
+      play(run, { do: 'trick', trick: 'alarm' });
+      expect(run.table.fan).toHaveLength(7);
+      expect(run.table.fan.filter((card) => card.open)).toHaveLength(open);
+    }
   });
 });

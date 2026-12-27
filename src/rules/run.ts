@@ -2,9 +2,10 @@
  * A run from the first night to the last one.
  * `newRun` starts it, `choices` lists what the player can do, `play` does it and tells what happened.
  */
+import { possibleRules } from './houserules.ts';
 import { kissPrice, socketsForGlass } from './kisses.ts';
-import { LAMP_IDS, PLAIN_LAMPS, lampKind, type LampId } from './lamps.ts';
-import { canUse, giveLamp, PARTS_TO_SWEETEN, useTrick } from './magic.ts';
+import { isForSale, LAMP_IDS, lampKind, type LampId } from './lamps.ts';
+import { canUse, giveLamp, lampsToKiss, PARTS_TO_SWEETEN, useTrick } from './magic.ts';
 import type { Choice, Event, Picture, Run, Session, Stats } from './model.ts';
 import { callItANight, SOCKETS, startNight } from './night.ts';
 import { PICTURE_IDS } from './pictures.ts';
@@ -32,7 +33,7 @@ import {
 import { litSockets } from './sockets.ts';
 import { STICKER_IDS, stickerKind } from './stickers.ts';
 import { stringKind, type StringId } from './strings.ts';
-import { fusesAtStart } from './tariffs.ts';
+import { fusesAtStart, houseRulesFrom } from './tariffs.ts';
 import { TRICK_IDS, trickKind, type TrickId } from './tricks.ts';
 
 export interface RunOptions {
@@ -88,7 +89,7 @@ export function newRun(seed: number, options: RunOptions = {}, tell: Session['te
     start,
     tariff,
     gentle,
-    range: { lamps: lamps.filter((id) => !PLAIN_LAMPS.includes(id)), tricks: [...tricks] },
+    range: { lamps: lamps.filter((id) => isForSale(id, tariff)), tricks: [...tricks] },
     fresh: { lamps: [], tricks: [] },
     phase: 'card',
     night: 0,
@@ -118,6 +119,7 @@ export function newRun(seed: number, options: RunOptions = {}, tell: Session['te
   for (const picture of pickSome(random, run.pictures, stickers)) {
     [picture.sticker] = pickSome(random, STICKER_IDS, 1);
   }
+  if (houseRulesFrom(tariff) === 0) run.tomorrow = pickSome(random, possibleRules(run, 0), 1);
   startNight({ run, tell });
   return run;
 }
@@ -143,7 +145,7 @@ function choicesAtACard(run: Run): Choice[] {
   if (canFlipSwitch(run)) list.push({ do: 'switch' });
   list.push(...presents(run));
   for (const trick of new Set(run.tricks)) {
-    if (canUse(run, trick)) list.push(...waysToUse(run, trick, litSockets(run)));
+    if (canUse(run, trick)) list.push(...waysToUse(run, trick));
   }
   list.push({ do: 'call it a night' });
   return list;
@@ -157,7 +159,7 @@ function presents(run: Run): Choice[] {
   return kissed.filter((socket) => lit.includes(socket)).map((socket) => ({ do: 'give', socket }));
 }
 
-function waysToUse(run: Run, trick: TrickId, lit: readonly number[]): Choice[] {
+function waysToUse(run: Run, trick: TrickId): Choice[] {
   const { fan, kissed, magic } = run.table;
   switch (trickKind(trick).target) {
     case 'card':
@@ -165,7 +167,9 @@ function waysToUse(run: Run, trick: TrickId, lit: readonly number[]): Choice[] {
         card.open || magic.seen.includes(index) ? [] : [{ do: 'trick', trick, card: index }],
       );
     case 'socket':
-      return lit.flatMap((socket) => (kissed.includes(socket) ? [] : [{ do: 'trick', trick, socket }]));
+      return kissed.flatMap((from) =>
+        lampsToKiss(run).map((socket): Choice => ({ do: 'trick', trick, socket, from })),
+      );
     case 'part':
       return PARTS_TO_SWEETEN(run).map((part) => ({ do: 'trick', trick, part }));
     default:

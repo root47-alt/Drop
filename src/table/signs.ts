@@ -8,6 +8,7 @@ import { afterSwitch } from '../rules/odds.ts';
 import { houseRule, type HouseRuleId } from '../rules/houserules.ts';
 import type { Part, Run } from '../rules/model.ts';
 import { pairsBeforeTheSwitch } from '../rules/round.ts';
+import { touchedSocket } from '../rules/sockets.ts';
 import { Snow } from '../scenes/snow.ts';
 import { GLASS } from '../scenes/world.ts';
 import type { CardTable } from './cardtable.ts';
@@ -62,7 +63,7 @@ export class Signs {
     const { g, strand } = this.table;
     g.world.full = isTonight('fullMoon') ? 1 : 0;
     g.world.dawn = isTonight('hurry') ? DAWN : 0;
-    strand.touched = isTonight('stickyFinger') ? 0 : null;
+    strand.touched = touchedSocket(run);
     this.letItSnow(isTonight('coldStart'));
     this.contact(!isDarkCard(run) || run.phase === 'word'); // Only the card is taken in the dark.
   }

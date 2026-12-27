@@ -127,6 +127,11 @@ class Answer implements Flare {
     this.change.grown += by;
   }
 
+  shows(number: number): void {
+    this.lamp.grown = number;
+    this.change.shows = number;
+  }
+
   breaks(): void {
     if (this.lamp.underGlass) return;
     this.run.sockets[this.run.sockets.indexOf(this.lamp)] = null;
@@ -134,7 +139,7 @@ class Answer implements Flare {
   }
 
   didSomething(): boolean {
-    const { volts, amps, times, dust, grown, broke } = this.change;
-    return broke || times !== 1 || volts !== 0 || amps !== 0 || dust !== 0 || grown !== 0;
+    const { volts, amps, times, dust, grown, broke, shows } = this.change;
+    return broke || !!shows || times !== 1 || volts !== 0 || amps !== 0 || dust !== 0 || grown !== 0;
   }
 }
