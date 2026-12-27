@@ -104,7 +104,7 @@ export class Duel {
 
   /** Select a card: her eyes jump at once, her body answers after a short rest. */
   private select(id: number, sound = true): void {
-    const { g } = this, w = g.world, L = w.lumi; if (id === this.sel) return; this.yourTurn(false); this.sel = id; w.selected = id; w.layout(); const i = w.hers.indexOf(id); if (sound) { g.snd.note(i); g.snd.sfx('card_hover', { vol: 0.35 }); } L.gaze = this.lookAt(id); L.focus(); this.tok++; const t = this.tok; void g.dir.wait(g.robot ? 1 : 110).then(() => { if (t === this.tok) this.react(id); });
+    const { g } = this, w = g.world, L = w.lumi; if (id === this.sel) return; if (sound) this.yourTurn(false); this.sel = id; w.selected = id; w.layout(); const i = w.hers.indexOf(id); if (sound) { g.snd.note(i); g.snd.sfx('card_hover', { vol: 0.35 }); } L.gaze = this.lookAt(id); L.focus(); this.tok++; const t = this.tok; void g.dir.wait(g.robot ? 1 : 110).then(() => { if (t === this.tok) this.react(id); });
     const n = (this.visited.get(id) ?? 0) + 1; this.visited.set(id, n); if (n === 3 && !this.thrice && !this.ritual) { this.thrice = true; this.say('thrice'); } if (sound) g.ui.stir(); if (g.input.mode === 'touch') { this.hud.canTake(true, this.torch ? S.look : S.take); vibrate(6); }
   }
   /** Each part that speaks perks up at its own card and rests at the others. */
@@ -123,10 +123,10 @@ export class Duel {
 
   private point(): Promise<Act> {
     const { g } = this, w = g.world, inp = g.input; return new Promise((done) => {
-      let before = this.sel, at = 0, from: Pt = { x: 0, y: 0 }, moved = false, walking = false; const born = performance.now(), next = () => nextOut(this.r, 1)[0] ?? -1;
+      let before = this.sel, at = 0, from: Pt = { x: 0, y: 0 }, moved = false, walking = false, meant = false; const born = performance.now(), next = () => nextOut(this.r, 1)[0] ?? -1;
       const grip = new Grip(g, this.hud, { need: () => Math.max(0.05, g.data.settings.hold), call: () => (this.calls && may() ? next() : -1), done: (i) => end({ feed: i }) });
-      const end = (a: Act) => { g.spot = ''; off(); g.ticks.delete(tick); this.hud.onFeed = () => {}; this.hud.onTake = () => {}; this.hud.onTrick = () => {}; this.hud.leaveTricks(); grip.end(); this.calls = this.early = false; done(a); };
-      const grab = () => { if (this.sel >= 0 && performance.now() - born > 160) end({ take: this.sel }); };
+      const end = (a: Act) => { g.spot = ''; off(); this.hud.hint(''); g.ticks.delete(tick); this.hud.onFeed = () => {}; this.hud.onTake = () => {}; this.hud.onTrick = () => {}; this.hud.leaveTricks(); grip.end(); this.calls = this.early = false; done(a); };
+      const grab = () => { if (this.sel >= 0 && performance.now() - born > 250) end({ take: this.sel }); }; // the click that ended a line is not the click that takes a card
       const may = () => !this.hud.feed.classList.contains('off'); const start = (i: number) => i >= 0 && may() && grip.start(i);
       const tick = (dt: number) => grip.tick(dt);
       const near = (p: Pt): number => { let best = -1, d = 1e9; for (const id of w.hers) { const [x] = w.cardSpot(id); const q = Math.abs(p.x - x); if (q < d) { d = q; best = id; } } return best; };
@@ -137,15 +137,14 @@ export class Duel {
         up: (p, touch) => { grip.stop(); if (touch && !moved && performance.now() - at < 260 && this.sel === before && this.sel >= 0 && w.cardAt(p, 'hers') === this.sel) grab(); return true; },
         key: (k: Key) => {
           if (walking) { if (k === 'left' || k === 'right') this.hud.walk(this.r.tricks, k === 'left' ? -1 : 1); else if (k === 'ok') tryTrick(this.r.tricks[this.hud.trickAt]); else { walking = false; this.hud.leaveTricks(); } return true; }
-          if (k === 'left' || k === 'right') { const n = w.hers.length, i = w.hers.indexOf(this.sel); this.select(w.hers[i < 0 ? (k === 'left' ? 0 : n - 1) : clamp(i + (k === 'left' ? -1 : 1), 0, n - 1)]); return true; }
-          if (k === 'ok' || k === 'up') { grab(); return true; } if (k === 'light') { start(next()); return true; } if (k === 'trick') { if (this.r.tricks.length) { walking = true; this.hud.walk(this.r.tricks, 0); } return true; } if (k === 'note' && this.r.rules.length) { this.hud.ruleTip(); return true; } return false;
+          if (k === 'left' || k === 'right') { const n = w.hers.length, i = w.hers.indexOf(this.sel), d = k === 'left' ? -1 : 1; meant = true; this.yourTurn(false); this.select(w.hers[i < 0 ? (d < 0 ? n - 1 : 0) : (i + d + n) % n]); return true; }
+          if (k === 'ok' || k === 'up') { if (meant) grab(); else if (performance.now() - born > 250) { meant = true; if (this.sel < 0) this.select(w.hers[0]); const v = w.cards.get(this.sel); if (v) v.shake = 0.3; g.snd.sfx('card_hover'); } return true; } // whoever is still pressing Enter to read on has not chosen this card: it only hops if (k === 'light') { start(next()); return true; } if (k === 'trick') { if (this.r.tricks.length) { walking = true; this.hud.walk(this.r.tricks, 0); } return true; } if (k === 'note' && this.r.rules.length) { this.hud.ruleTip(); return true; } return false;
         },
         keyUp: (k) => { if (k === 'light') grip.stop(); },
       });
-      this.hud.onFeed = (d) => { if (d) start(next()); else grip.stop(); }; this.hud.onTake = grab; this.hud.onTrick = tryTrick; g.ticks.add(tick); this.hint('yours'); g.spot = 'draw';
+      this.hud.onFeed = (d) => { if (d) start(next()); else grip.stop(); }; this.hud.onTake = grab; this.hud.onTrick = tryTrick; g.ticks.add(tick); this.hud.hint('yours'); g.spot = 'draw'; if (g.input.mode === 'keys' && this.sel < 0) this.select(w.hers[0], false); // with keys a card is always chosen, and you see which
     });
   }
-  private hint(k: 'yours' | 'hers'): void { const { g } = this; if (g.input.mode !== 'keys') { this.hud.hint(''); return; } const kb = (x: string) => `<kbd>${x}</kbd>`; const t = k === 'yours' ? `${kb('◀')}${kb('▶')} ${kb('OK')}${this.hud.feed.classList.contains('off') ? '' : ` · ${kb('F')}`}${this.r.tricks.length ? ` · ${kb('E')}` : ''}` : `${kb('◀')}${kb('▶')} ${kb('▲')} ${kb('OK')}`; this.hud.hint(t); }
 
   /** True when a sheet of paper came up. Then she stays quiet for a moment. One lesson for a draw: the first in this list that is true now and new to you. A paper that the player was too fast for comes back at the next draw. */
   private lessons(): boolean {
@@ -246,15 +245,15 @@ export class Duel {
       /** Her finger stays on the card it has chosen, wherever you move it. */
       const slide = (id: number, j: number) => { const i = w.you.indexOf(id); if (i < 0 || j < 0 || j >= w.you.length || i === j) return; w.you.splice(i, 1); w.you.splice(j, 0, id); g.snd.sfx('card_hover', { vol: 0.5 }); w.layout(); if (asked >= 0) { const [x, y] = w.above(asked); w.finger = { x, y }; } };
       const lift = (id: number) => { if (id < 0) return; if (this.o.practice && id !== odd) { w.cards.get(id)!.shake = 0.4; g.snd.sfx('ui_deny'); return; } w.liftedYou = w.liftedYou === id ? -1 : id; g.snd.sfx(w.liftedYou < 0 ? 'card_place' : 'card_lift'); w.layout(); g.world.lumi.gaze = w.liftedYou < 0 ? { x: 0, y: 1 } : this.lookAt(id); if (w.liftedYou >= 0) { g.world.lumi.antennae('up'); g.snd.hum('curious', { vol: 0.35 }); } if (this.o.practice) refresh(); };
-      const end = (x: 'go' | 'hold' | 'let' | 'takeback') => { g.spot = ''; off(); w.hoverYou = -1; this.hud.onTrick = () => {}; this.hud.leaveTricks(); g.ui.closeChoice(); g.ui.acted(); g.ui.hush('paper'); w.layout(); done(x); };
+      const end = (x: 'go' | 'hold' | 'let' | 'takeback') => { g.spot = ''; off(); this.hud.hint(''); w.hoverYou = -1; this.hud.onTrick = () => {}; this.hud.leaveTricks(); g.ui.closeChoice(); g.ui.acted(); g.ui.hush('paper'); w.layout(); done(x); };
       const tryTrick = (id: TrickId) => { const why = usable(this.s, id, this.ctx()); if (id === 'letter' && why === 'ok' && w.liftedYou < 0) { this.hud.refuse(id, S.liftFirst); return; } if (why === 'ok') { this.spend(id); if (id === 'takeback') { end('takeback'); return; } if (id === 'letter') { this.letter = true; this.quip('tricks', id, 'grin'); end(asked < 0 ? 'go' : 'hold'); return; } if (id === 'sweater') { this.wool = true; this.stakes(); this.knit(); this.quip('tricks', id); this.hud.tricks(r.tricks, (q) => usable(this.s, q, this.ctx()) === 'ok'); } } else this.hud.refuse(id, S.why[why]); };
       const refresh = () => { if (g.ui.choosing) g.ui.closeChoice(); if (this.o.practice && w.liftedYou < 0) return; void g.ui.choose(asked < 0 ? [{ t: S.pick }] : [{ t: S.hold }, { t: S.let }], { cls: 'side', cols: 2 }).then((i) => end(asked < 0 ? 'go' : i === 0 ? 'hold' : 'let')); if (zone === 'cards') g.ui.blurChoice(); };
       const off = g.listen({
         move: (p, touch) => { if (drag >= 0 && g.input.down) { if (Math.abs(p.x - from.x) > 46) { const i = w.you.indexOf(drag); let j = i, d = 1e9; w.you.forEach((id, k) => { const q = Math.abs(p.x - w.cards.get(id)!.x.to); if (q < d) { d = q; j = k; } }); if (j !== i) { slide(drag, j); slid = true; } } return true; } if (touch) return; const id = w.cardAt(p, 'you'); if (id !== w.hoverYou) { w.hoverYou = id; w.layout(); if (id >= 0) { g.snd.note(w.you.indexOf(id), 0.6); g.world.lumi.gaze = this.lookAt(id); } } g.stage.root.style.cursor = id >= 0 ? 'pointer' : ''; },
         down: (p) => { from = { ...p }; slid = false; drag = w.cardAt(p, 'you'); return drag >= 0; }, up: () => { if (drag >= 0 && !slid) lift(drag); drag = -1; },
-        key: (k) => { if (k === 'up' && zone === 'cards') { zone = 'buttons'; w.hoverYou = -1; w.layout(); g.ui.focusChoice(0); return true; } if (k === 'down' && zone === 'buttons') { zone = 'cards'; g.ui.blurChoice(); w.hoverYou = w.you[w.you.length >> 1]; w.layout(); return true; } if (k === 'trick' && r.tricks.length) { this.hud.walk(r.tricks, 1); return true; } if (this.hud.trickAt >= 0) { if (k === 'ok') tryTrick(r.tricks[this.hud.trickAt]); else if (k === 'left' || k === 'right') this.hud.walk(r.tricks, k === 'left' ? -1 : 1); else this.hud.leaveTricks(); return true; } if (zone === 'buttons') return false; if (k === 'left' || k === 'right') { const n = w.you.length, i = w.you.indexOf(w.hoverYou); if (i >= 0 && w.liftedYou === w.hoverYou) { slide(w.hoverYou, i + (k === 'left' ? -1 : 1)); return true; } /* a card in your hand moves with you */ w.hoverYou = w.you[i < 0 ? n >> 1 : clamp(i + (k === 'left' ? -1 : 1), 0, n - 1)]; w.layout(); g.snd.note(w.you.indexOf(w.hoverYou), 0.6); return true; } if (k === 'ok') { lift(w.hoverYou >= 0 ? w.hoverYou : odd); return true; } return false; },
+        key: (k) => { if (k === 'up' && zone === 'cards') { zone = 'buttons'; w.hoverYou = -1; w.layout(); g.ui.focusChoice(0); return true; } if (k === 'down' && zone === 'buttons') { zone = 'cards'; g.ui.blurChoice(); w.hoverYou = w.you[w.you.length >> 1]; w.layout(); return true; } if (k === 'trick' && r.tricks.length) { this.hud.walk(r.tricks, 1); return true; } if (this.hud.trickAt >= 0) { if (k === 'ok') tryTrick(r.tricks[this.hud.trickAt]); else if (k === 'left' || k === 'right') this.hud.walk(r.tricks, k === 'left' ? -1 : 1); else this.hud.leaveTricks(); return true; } if (zone === 'buttons') return false; if (k === 'left' || k === 'right') { const n = w.you.length, i = w.you.indexOf(w.hoverYou); if (i >= 0 && w.liftedYou === w.hoverYou) { slide(w.hoverYou, i + (k === 'left' ? -1 : 1)); return true; } /* a card in your hand moves with you */ w.hoverYou = w.you[i < 0 ? n >> 1 : (i + (k === 'left' ? -1 : 1) + n) % n]; w.layout(); g.snd.note(w.you.indexOf(w.hoverYou), 0.6); return true; } if (k === 'ok') { lift(w.hoverYou >= 0 ? w.hoverYou : odd); return true; } return false; },
       });
-      this.hud.onTrick = tryTrick; refresh(); this.hint('hers'); g.spot = 'offer';
+      this.hud.onTrick = tryTrick; refresh(); this.hud.hint('hers'); g.spot = 'offer'; if (g.input.mode === 'keys' && zone === 'cards') { w.hoverYou = odd; w.layout(); }
     });
   }
   /** Her finger comes down on one of your cards. */

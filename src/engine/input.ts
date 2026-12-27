@@ -39,7 +39,8 @@ export class Input {
   constructor(private stage: Stage) {
     const at = (e: PointerEvent) => { const q = stage.map(e.clientX, e.clientY); this.p.x = q.x; this.p.y = q.y; this.setMode(e.pointerType === 'touch' ? 'touch' : 'mouse'); return { ...this.p }; };
     const t = (e: PointerEvent) => e.pointerType === 'touch'; const el = stage.canvas;
-    addEventListener('pointermove', (e) => { const q = at(e); this.send((l) => l.move?.(q, t(e))); });
+    // When cards or buttons move under a mouse that lies still, the browser reports its old place again. Nobody has touched it, so whoever plays with keys goes on with keys.
+    let still = ''; addEventListener('pointermove', (e) => { const here = `${e.clientX} ${e.clientY}`; if (!t(e) && here === still) return; still = here; const q = at(e); this.send((l) => l.move?.(q, t(e))); });
     addEventListener('pointerdown', () => this.onAny(), true);
     el.addEventListener('pointerdown', (e) => { const q = at(e); this.down = true; try { el.setPointerCapture(e.pointerId); } catch { /* not all pointers can be captured */ } this.send((l) => l.down?.(q, t(e))); });
     const up = (e: PointerEvent) => { const q = at(e); if (!this.down) return; this.down = false; this.send((l) => l.up?.(q, t(e))); if (t(e)) { this.p.x = -9999; this.p.y = -9999; } };
