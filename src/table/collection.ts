@@ -72,7 +72,7 @@ class CollectionPage {
       h('div.tm-mass', { html: svg(1000, 1080, curtain()) }),
       this.wall,
       this.tabs.el,
-      btn(g.tr(START.back), close, { seed: 8, cls: 'co-back', go: 'title' }),
+      btn(g.tr(START.back), close, { seed: 8, cls: 'co-back', go: 'title', key: 'back' }),
       this.showcase.el,
     );
     g.ui.hud.append(this.root);
