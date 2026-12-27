@@ -30,6 +30,8 @@ export class Sound {
   private ready = new Map<string, AudioBuffer>();
   private last = new Map<string, number>();
   private now = new Map<string, number>();
+  /** The last one of every effect. */
+  private ringing = new Map<string, GainNode>();
   private cur: Partial<Record<'music' | 'amb', Playing>> = {};
   private want: { slot: 'music' | 'amb'; name: string; layers?: Record<string, number>; fade: number; door?: number }[] = [];
   muted = false;
@@ -64,19 +66,23 @@ export class Sound {
 
   private pickVar(key: string, n: number): number { if (n < 2) return 0; const l = this.last.get(key) ?? -1; let i = Math.floor(Math.random() * (n - (l >= 0 ? 1 : 0))); if (l >= 0 && i >= l) i++; this.last.set(key, i); return i; }
   sfx(name: string, o: SfxOpt = {}): void {
-    const files = this.man.sfx[name]; if (!files?.length || !this.ctx) return; const t = performance.now(); if (t - (this.now.get(name) ?? -99) < 28) return; this.now.set(name, t);
-    this.shot(files[o.take ?? this.pickVar(name, files.length)] ?? files[0], o, o.bus ?? 'sfx');
+    const files = this.man.sfx[name]; if (!files?.length || !this.ctx) return; const t = performance.now() + (o.delay ?? 0) /* when it is heard, not when it is ordered */; if (Math.abs(t - (this.now.get(name) ?? -99)) < 28) return; this.now.set(name, t);
+    this.shot(files[o.take ?? this.pickVar(name, files.length)] ?? files[0], o, o.bus ?? 'sfx', name);
   }
   /** One hummed syllable. Moods come from the manifest: happy, sad, curious, giggle, sulk, gasp, sleepy, sing... */
   hum(mood: string, o: SfxOpt = {}): void { const files = this.man.hum[mood] ?? this.man.hum.happy; if (files?.length) this.shot(files[this.pickVar('hum' + mood, files.length)], { vary: 0.05, ...o }, 'voice'); }
   /** Her fan played like a keyboard: one note for each card. */
   note(i: number, vol = 1): void { const f = this.man.hum.note; if (f?.length && i >= 0) this.shot(f[Math.min(f.length - 1, i)], { vol: 0.55 * vol, vary: 0 }, 'voice'); }
-  private shot(file: string, o: SfxOpt, bus: Bus): void {
+  private shot(file: string, o: SfxOpt, bus: Bus, name?: string): void {
     const go = (b: AudioBuffer | null) => {
       if (!b || !this.ctx) return; const c = this.ctx, s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = (o.rate ?? 1) * (1 + (Math.random() * 2 - 1) * (o.vary ?? 0.03));
-      const g = c.createGain(); g.gain.value = o.vol ?? 1; s.connect(g); let n: AudioNode = g; if (o.pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = o.pan; g.connect(p); n = p; } n.connect(this.bus[bus]); s.start(c.currentTime + (o.delay ?? 0) / 1000);
+      const g = c.createGain(); g.gain.value = o.vol ?? 1; s.connect(g); if (name) this.ringing.set(name, g); let n: AudioNode = g; if (o.pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = o.pan; g.connect(p); n = p; } n.connect(this.bus[bus]); s.start(c.currentTime + (o.delay ?? 0) / 1000);
     };
     const r = this.ready.get(file); if (r) go(r); else void this.fetchBuf(file).then(go);
+  }
+  /** An effect that is still ringing fades away. It begins after `wait` seconds. */
+  hush(name: string, secs: number, wait = 0): void {
+    if (this.ctx) this.ringing.get(name)?.gain.setTargetAtTime(0, this.ctx.currentTime + wait, secs / 3);
   }
 
   /** Cross-fade to a track. Layers not mentioned play at full level. With a `door` a track that did not play yet begins at that one of its doors, at once and on the beat. */
@@ -114,21 +120,23 @@ export class Sound {
     p.loose[name] = looseness;
     p.layers.get(name)?.end.set(looseness, secs);
   }
-  /** Slows the whole music down like a record on a turntable without power (0 stands still), or brings it up to speed again (1). All layers stay together. */
-  spin(speed: number, secs: number): void {
+  /** Slows the whole music down like a record on a turntable without power (0 stands still), or brings it up to speed again (1). All layers stay together. It begins after `wait` seconds. */
+  spin(speed: number, secs: number, wait = 0): void {
     const p = this.cur.music;
     if (!p || !this.ctx || p.speed === speed) return;
     p.speed = speed;
     const now = this.ctx.currentTime;
+    const start = now + wait;
     for (const { s } of p.layers.values()) {
       const from = s.playbackRate.value;
       s.playbackRate.cancelScheduledValues(now);
       s.playbackRate.setValueAtTime(from, now);
-      s.playbackRate.linearRampToValueAtTime(speed, now + secs);
+      s.playbackRate.setValueAtTime(from, start);
+      s.playbackRate.linearRampToValueAtTime(speed, start + secs);
     }
     const { gain } = p.out;
     gain.cancelScheduledValues(now);
-    gain.setTargetAtTime(speed ? 1 : 0, now + (speed ? 0 : secs * 0.7), secs * 0.12);
+    gain.setTargetAtTime(speed ? 1 : 0, start + (speed ? 0 : secs * 0.7), secs * 0.12);
   }
   /** Loads a track ahead of time, so that it starts at once when it is wanted. */
   prepare(name: string): void {
