@@ -4,7 +4,7 @@ import { SHE_JUST_WON, SHE_WAKES_UP, SHE_WON, WON_WITH_TARIFF } from '../../cont
 import type { Game } from '../../game.ts';
 import type { Run } from '../../rules/model.ts';
 import type { CardTable } from '../cardtable.ts';
-import { nextMumble } from '../moments/sleeptalk.ts';
+import { nextMumble } from '../voice/sleeptalk.ts';
 import type { Dimmer } from './dimmer.ts';
 import type { FrameSounds } from './sounds.ts';
 

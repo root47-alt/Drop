@@ -21,11 +21,6 @@
 .tb-write .c {
   display: inline-block;
 }
-/* The last light is out and the table is gone (table.css). Her eyes stay, and what she says. */
-.tb.gone > .tb-say,
-.tb.gone > .tb-write {
-  opacity: 1;
-}
 /* Whoever looks at a lamp wants to read about the lamp. */
 .tb:has(.tb-tip) .tb-say,
 .tb:has(.tb-tip) .tb-write {
@@ -133,15 +128,6 @@
 }
 .tb-write.right {
   rotate: 3deg;
-}
-/* She talks in her sleep: a long strip on the table, so that you can still see her. */
-.tb-write.front {
-  padding: 24px 60px 34px;
-  text-align: center;
-  rotate: -0.8deg;
-}
-.tb-write.front p {
-  max-width: 830px;
 }
 @keyframes tb-write {
   from {
