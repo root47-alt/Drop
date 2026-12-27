@@ -2,7 +2,7 @@ import { Spring, clamp, damp, lerp, smooth } from '../engine/ease.ts';
 import { Mesh, apply, mul, place, type Gfx, type Mat, type RGB, type Rim, type Tex } from '../engine/gfx.ts';
 import type { Ant, Body, Eyes, MouthShape, Pose, Wings } from '../content/types.ts';
 import { FACE_BOX, drawEyes, drawMouth, type EyeName, type FaceLook, type Strokes } from './face.ts';
-import { CUT_ROW, isGesture, live, type Gesture, type GesturePieces, type GestureTex } from './gestures.ts';
+import { CUT_ROW, SEAM, isGesture, live, type Gesture, type GesturePieces, type GestureTex } from './gestures.ts';
 
 /** Where every cut-out sits in the master drawing (1152 x 896). Written by art-src/cut.py. */
 export interface Piece { file: string; x: number; y: number; w: number; h: number; /** pivot, in master units */ px?: number; py?: number }
@@ -192,7 +192,7 @@ export class Lumi {
   }
   private torso(h: Hands): [Tex, Piece] { const T = this.tex, R = this.rig; return (h === 'fan' || this.hang) && T.fan && R.fan ? [T.fan, R.fan] : h === 'arms' || isGesture(h) ? [T.arms, R.arms] : [T.body, R.body]; }
   /** `rows` cuts the picture off below a row of the mesh. A part of a gesture also moves with it. */
-  private piece(t: Tex, p: Piece, m: Mat, alpha = 1, rim = 1, dy = 0, rows = 99, g?: Gesture, whole = false): void { const B = this.bodyMesh, last = (rows * B.h) / B.rows; this.bodyMesh.deform((x, y, q) => { const X = p.x + x * (p.w / B.w), Y = p.y + Math.min(y, last) * (p.h / B.h); this.warp(X, Y, q); q.y += dy; if (g) { live(g, this.since, this.talkNow, X, Y, q); q.y += this.rise.x * (whole ? 1 : smooth(575, 690, Y)); } }); const l = this.look(0, rim); l.alpha *= alpha; this.g.mesh(t, this.bodyMesh, m, l); }
+  private piece(t: Tex, p: Piece, m: Mat, alpha = 1, rim = 1, dy = 0, rows = 99, g?: Gesture, whole = false): void { const B = this.bodyMesh, last = (rows * B.h) / B.rows; this.bodyMesh.deform((x, y, q) => { const X = p.x + x * (p.w / B.w), Y = p.y + Math.min(y, last) * (p.h / B.h); this.warp(X, Y, q); q.y += dy; if (g) { const x0 = q.x, y0 = q.y; live(g, this.since, this.talkNow, X, Y, q); if (!whole) { const k = smooth(SEAM, SEAM + 74, Y); q.x = x0 + (q.x - x0) * k; q.y = y0 + (q.y - y0) * k + this.rise.x * smooth(575, 690, Y); } else q.y += this.rise.x; } }); const l = this.look(0, rim); l.alpha *= alpha; this.g.mesh(t, this.bodyMesh, m, l); }
   /** Her folded arms lie on the table: the scene draws this after the table. They slip off when she ducks. */
   onTable(cam: Mat): void {
     if (this.showNow < 0.01 || this.hang || this.body === 'turn') return; const gone = 1 - smooth(50, 110, Math.abs(this.by.x)), on = (h: Hands): [Tex, Piece, Gesture | undefined] | null => { const G = this.act(h); if (G) return G.p.front && G.t.front ? [G.t.front, G.p.front, G.h] : null; return (h === 'arms' || isGesture(h)) && this.rig.front && this.tex.front ? [this.tex.front, this.rig.front, undefined] : null; }; const now = on(this.handsNow), was = this.handsK < 1 ? on(this.handsWas) : null, a = (now ? (was ? 1 : this.handsK) : was ? 1 - this.handsK : 0) * gone; if (a <= 0.01) return; const m = this.matrix(cam);

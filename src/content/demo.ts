@@ -9,9 +9,9 @@ export const LAST_NIGHT = 3;
 /** Pictures and music of the later nights, by their place in the public folder. The demo does not have them. */
 export const LATER = /^(art\/cut\/(report|guide|bike)\.|art\/post\/(d[3-6]|moon)|art\/end\/(?!goodnight|lightsout)|art\/cards\/moth\.|audio\/music\/(candle|fake|knock|moonrise)[_.])/;
 
-/** Her last minute in the demo. She has come back to the window, and it is raining. Her smile is a print on the glass. */
+/** Her last minute in the demo. She has come back to the window, and it is raining. The mouth that you drew for her is a print on the glass. */
 export const demo = {
-  smile: t('It is raining on the window. Somebody has left a smile on it.', 'Llueve en la ventana. Alguien dejó una sonrisa en el vidrio.'),
+  smile: t('It is raining on the window. Somebody has left a mouth on it.', 'Llueve en la ventana. Alguien dejó una boca en el vidrio.'),
   list: t("Don't wish on a STAR, lampy. Wish on a LIST!~", 'No le pidas un deseo a una ESTRELLA, lamparita. ¡Ponlo en la LISTA!~'),
   /** You wrote "Come back tomorrow." on her rules (flag ruleTomorrow). */
   four: t('rule four is for you too.', 'la regla cuatro también es para ti.'),

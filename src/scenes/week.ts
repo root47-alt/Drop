@@ -1,11 +1,14 @@
+import { LAST_NIGHT } from '../content/demo.ts';
 import { nights } from '../content/index.ts';
 import type { EndingId } from '../content/types.ts';
+import { DEMO, hold } from '../demo.ts';
 import type { Game, SaveData } from '../game.ts';
 import { early, newRun, nextNight, tryAgain, type Run } from '../game/run.ts';
 import { S } from '../ui/strings.ts';
 import { E } from '../ui/strings_ending.ts';
 import { M } from '../ui/strings_menu.ts';
 import { credits, news } from './credits.ts';
+import { demoEnd } from './demo.ts';
 import { ending } from './ending.ts';
 import { evening } from './evening.ts';
 import { lightsOut, runNight } from './night.ts';
@@ -22,9 +25,10 @@ export async function week(g: Game, hand = 0, eve = false): Promise<void> {
       const x = await runNight(g, hand); hand = 0; if (x.end) return finish(g, x.end);
       if (x.dark) { if (await noLight(g)) continue; return; }
       if (r.night === 0) { nextNight(r); g.checkpoint(); continue; }
+      if (DEMO && r.night >= LAST_NIGHT) return demoEnd(g);
       if (r.night >= nights.length - 1) return finish(g, 'goodnight');
     }
-    eve = false; const before = copy(r), e = (await evening(g)) ?? early(r); if (e) return finish(g, e, before); nextNight(r); g.checkpoint();
+    eve = false; const before = copy(r), e = (await evening(g)) ?? (DEMO ? hold(r) : early(r)); if (e) return finish(g, e, before); nextNight(r); g.checkpoint();
   }
 }
 /** The first visit once more, without its first scene: straight to the cards. Why you are awake is what you said last time. */

@@ -265,6 +265,75 @@
     372,
     0
    ]
+  },
+  "heart": {
+   "low": {
+    "file": "g_heart_low.webp",
+    "x": 30.0,
+    "y": 565.0,
+    "w": 1087.0,
+    "h": 226.0
+   },
+   "front": {
+    "file": "g_heart_front.webp",
+    "x": 254.0,
+    "y": 662.0,
+    "w": 642.0,
+    "h": 184.0
+   },
+   "over": {
+    "file": "g_heart_over.webp",
+    "x": 422.0,
+    "y": 544.0,
+    "w": 239.0,
+    "h": 98.0
+   }
+  },
+  "wave": {
+   "low": {
+    "file": "g_wave_low.webp",
+    "x": 30.0,
+    "y": 565.0,
+    "w": 1087.0,
+    "h": 226.0
+   },
+   "front": {
+    "file": "g_wave_front.webp",
+    "x": 254.0,
+    "y": 662.0,
+    "w": 667.0,
+    "h": 184.0
+   },
+   "over": {
+    "file": "g_wave_over.webp",
+    "x": 787.0,
+    "y": 226.0,
+    "w": 224.0,
+    "h": 416.0
+   }
+  },
+  "kiss": {
+   "low": {
+    "file": "g_kiss_low.webp",
+    "x": 30.0,
+    "y": 565.0,
+    "w": 1087.0,
+    "h": 226.0
+   },
+   "front": {
+    "file": "g_kiss_front.webp",
+    "x": 254.0,
+    "y": 662.0,
+    "w": 642.0,
+    "h": 184.0
+   },
+   "over": {
+    "file": "g_kiss_over.webp",
+    "x": 427.0,
+    "y": 422.0,
+    "w": 256.0,
+    "h": 220.0
+   }
   }
  }
 }
