@@ -26,7 +26,11 @@ export function openShop({ run }: Session): void {
 function layOutGoods(run: Run): void {
   const shop = run.shop!;
   const owned = run.sockets.map((lamp) => lamp?.id);
-  shop.lamps = pickSome(run.random, run.range.lamps.filter((id) => !owned.includes(id)), LAMPS_ON_THE_COUNTER);
+  shop.lamps = pickSome(
+    run.random,
+    run.range.lamps.filter((id) => !owned.includes(id)),
+    LAMPS_ON_THE_COUNTER,
+  );
   shop.trick = pickSome(run.random, run.range.tricks, 1)[0] ?? null;
   shop.sticker = run.night >= FIRST_STICKER_NIGHT ? pickSome(run.random, STICKER_IDS, 1)[0] : null;
 }

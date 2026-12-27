@@ -71,7 +71,8 @@ export function finishRound(session: Session, watts: number): void {
   else sheStaysSober(session);
 }
 
-export const overloadDust = (overload: number): number => OVERLOAD.find(({ times }) => overload >= times)?.dust ?? 0;
+export const overloadDust = (overload: number): number =>
+  OVERLOAD.find(({ times }) => overload >= times)?.dust ?? 0;
 
 function sheFlops(session: Session): void {
   const { run, tell } = session;
@@ -118,7 +119,9 @@ function sheStaysSober(session: Session): void {
 /** She takes the lamp she kissed last, and on the higher tariffs your dearest one as well. */
 function takeLampsHome(run: Run): { socket: number; lamp: ReturnType<typeof lampIn> }[] {
   const sockets = run.sockets.flatMap((lamp, socket) => (lamp ? [socket] : []));
-  const dearestFirst = sockets.sort((a, b) => lampKind(lampIn(run, b)).price - lampKind(lampIn(run, a)).price);
+  const dearestFirst = sockets.sort(
+    (a, b) => lampKind(lampIn(run, b)).price - lampKind(lampIn(run, a)).price,
+  );
   const kissed = run.table.kissed.filter((socket) => run.sockets[socket]);
   const favourites = [...new Set([...kissed.slice(0, 1), ...dearestFirst])];
   return favourites.slice(0, lampsSheTakes(run.tariff)).map((socket) => {

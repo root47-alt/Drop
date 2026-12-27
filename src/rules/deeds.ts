@@ -33,7 +33,10 @@ export const DEEDS = {
     done: (run) => run.stats.blackouts >= 5,
   },
   returned: {
-    text: t('Make her take the Blackout back three times in one run.', 'Haz que reciba de vuelta el Apagón tres veces en una partida.'),
+    text: t(
+      'Make her take the Blackout back three times in one run.',
+      'Haz que reciba de vuelta el Apagón tres veces en una partida.',
+    ),
     done: (run) => run.stats.returned >= 3,
   },
   rich: {

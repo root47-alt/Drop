@@ -15,14 +15,19 @@ export function risks(run: Run): number[] {
   const { fan, claims, magic } = round;
   const blackouts = blackoutsIn(round).length;
   const harmless = fan.length - blackouts;
-  const honesty = claims.map((claim) => (magic.seesLies ? (claim.lie ? 0 : 1) : chanceOfTruth(round, claim.part)));
+  const honesty = claims.map((claim) =>
+    magic.seesLies ? (claim.lie ? 0 : 1) : chanceOfTruth(round, claim.part),
+  );
 
   /** How well a set of cards explains what she shows, if exactly these cards are the Blackouts. */
   const likelihood = (cards: readonly number[]): number =>
-    claims.reduce((product, claim, index) => {
-      const pointsAtBlackout = cards.includes(claim.card);
-      return product * (pointsAtBlackout ? honesty[index] / blackouts : (1 - honesty[index]) / harmless);
-    }, cards.every((card) => couldBeBlackout(round, card)) ? 1 : 0);
+    claims.reduce(
+      (product, claim, index) => {
+        const pointsAtBlackout = cards.includes(claim.card);
+        return product * (pointsAtBlackout ? honesty[index] / blackouts : (1 - honesty[index]) / harmless);
+      },
+      cards.every((card) => couldBeBlackout(round, card)) ? 1 : 0,
+    );
 
   const weights = new Array<number>(fan.length).fill(0);
   let total = 0;

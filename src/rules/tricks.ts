@@ -25,7 +25,10 @@ export const TRICKS = {
   },
   photo: {
     name: t('Photo', 'Foto'),
-    text: t('Say cheese! The silent parts point too, for this card.', '¡Sonríe! Las partes calladas también señalan, en esta carta.'),
+    text: t(
+      'Say cheese! The silent parts point too, for this card.',
+      '¡Sonríe! Las partes calladas también señalan, en esta carta.',
+    ),
     price: 2,
   },
   magnifier: {
@@ -35,7 +38,10 @@ export const TRICKS = {
   },
   sugar: {
     name: t('Sugar water', 'Agua con azúcar'),
-    text: t('One part of her tells only the truth for this round.', 'Una parte de ella dice solo la verdad en esta ronda.'),
+    text: t(
+      'One part of her tells only the truth for this round.',
+      'Una parte de ella dice solo la verdad en esta ronda.',
+    ),
     price: 2,
     target: 'part',
   },
@@ -46,7 +52,10 @@ export const TRICKS = {
   },
   gloves: {
     name: t('Rubber gloves', 'Guantes de goma'),
-    text: t('The Blackout cannot take the charge of this round.', 'El Apagón no puede llevarse la carga de esta ronda.'),
+    text: t(
+      'The Blackout cannot take the charge of this round.',
+      'El Apagón no puede llevarse la carga de esta ronda.',
+    ),
     price: 3,
   },
   letter: {
@@ -81,7 +90,10 @@ export const TRICKS = {
   },
   alarm: {
     name: t('Alarm clock', 'Despertador'),
-    text: t('All pairs go back into her fan. The charge stays.', 'Todos los pares vuelven a su abanico. La carga se queda.'),
+    text: t(
+      'All pairs go back into her fan. The charge stays.',
+      'Todos los pares vuelven a su abanico. La carga se queda.',
+    ),
     price: 4,
     deed: 'jackpots',
   },

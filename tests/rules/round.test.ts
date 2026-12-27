@@ -1,0 +1,265 @@
+import { describe, expect, it } from 'vitest';
+import { blackoutsIn } from '../../src/rules/claims.ts';
+import type { Choice, Run } from '../../src/rules/model.ts';
+import { chanceOfMine, risks } from '../../src/rules/odds.ts';
+import { randomFrom, rollBelow, type RandomState } from '../../src/rules/random.ts';
+import { choices, newRun, play } from '../../src/rules/run.ts';
+import {
+  flip,
+  has,
+  layCards,
+  letPoint,
+  listen,
+  loseRound,
+  putSticker,
+  setSlips,
+  tableWith,
+  take,
+  wattsIn,
+} from './table.ts';
+
+/** Somebody who does anything that is allowed. */
+function playWildly(seed: number, watch: (run: Run, choice: Choice) => void, moves = 400): Run {
+  const run = newRun(seed);
+  const dice: RandomState = randomFrom(seed + 1000);
+  for (let move = 0; move < moves; move++) {
+    const possible = choices(run);
+    if (!possible.length || run.phase === 'won') break;
+    const choice = possible[rollBelow(dice, possible.length)];
+    watch(run, choice);
+    play(run, choice);
+  }
+  return run;
+}
+
+describe('what she shows', () => {
+  it('a truth points at a Blackout, a lie at a harmless card', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      playWildly(seed, ({ phase, table }) => {
+        if (phase !== 'card') return;
+        for (const { lie, card } of table.claims) expect(table.fan[card].picture === null).toBe(!lie);
+      });
+    }
+  });
+
+  it('with the Blackout in your hand a truth points at the wrong word, a lie at the right one', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      playWildly(seed, ({ phase, table }) => {
+        if (phase !== 'word') return;
+        for (const { lie, word } of table.wordClaims) expect(word === table.rightWord).toBe(lie);
+      });
+    }
+  });
+
+  it('on the first card of a run her mouth points, and it lies', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      const { claims } = newRun(seed).table;
+      expect(claims.find(({ part }) => part === 'mouth')?.lie).toBe(true);
+    }
+  });
+
+  it('no part ever has fewer than no slips, and a part without lies picks all of them up again', () => {
+    for (let seed = 1; seed <= 60; seed++) {
+      playWildly(seed, ({ table }) => {
+        for (const { lies, truths } of Object.values(table.slips)) {
+          expect(truths).toBeGreaterThanOrEqual(0);
+          expect(lies).toBeGreaterThanOrEqual(0);
+        }
+      });
+    }
+    const run = tableWith([]);
+    layCards(run, 'cat', 'cake', 'blackout');
+    setSlips(run, { eyes: { lies: 1, truths: 1 } });
+    take(run, 'cat', 'eyes');
+    expect(run.table.slips.eyes).toEqual({ lies: 1, truths: 2 });
+  });
+
+  it('whoever counts the slips knows the odds: cards go wrong exactly as often as they say', () => {
+    let expected = 0;
+    let happened = 0;
+    let cards = 0;
+    for (let seed = 1; seed <= 1500; seed++) {
+      playWildly(seed, (run, choice) => {
+        if (choice.do !== 'take' || run.phase !== 'card') return;
+        expected += risks(run)[choice.card];
+        happened += blackoutsIn(run.table).includes(choice.card) ? 1 : 0;
+        cards++;
+      });
+    }
+    expect(cards).toBeGreaterThan(5000);
+    expect(Math.abs(expected - happened) / cards).toBeLessThan(0.012);
+  });
+
+  it('the odds of the two words are right as well', () => {
+    let expected = 0;
+    let happened = 0;
+    let words = 0;
+    for (let seed = 1; seed <= 1500; seed++) {
+      playWildly(seed, (run, choice) => {
+        if (run.phase !== 'word' || choice.do !== 'say') return;
+        expected += chanceOfMine(run);
+        happened += run.table.rightWord === 'mine' ? 1 : 0;
+        words++;
+      });
+    }
+    expect(words).toBeGreaterThan(1000);
+    expect(Math.abs(expected - happened) / words).toBeLessThan(0.03);
+  });
+});
+
+describe('a round', () => {
+  it('flipping the switch sends volts x amps to her head', () => {
+    const run = tableWith([]);
+    layCards(run, 'cat', 'cake', 'spool', 'blackout');
+    take(run, 'cat', 'mouth', 'eyes');
+    take(run, 'cake');
+    expect(wattsIn(flip(run))).toBe(9 * 3);
+    expect(run.head).toBe(27);
+    expect(run.round).toBe(1);
+  });
+
+  it('the switch waits for the first pair', () => {
+    const run = tableWith([]);
+    expect(choices(run).some((choice) => choice.do === 'switch')).toBe(false);
+    layCards(run, 'cat', 'cake', 'blackout');
+    take(run, 'cat');
+    expect(choices(run).some((choice) => choice.do === 'switch')).toBe(true);
+  });
+
+  it('all pictures taken is a jackpot: twice the amps', () => {
+    const run = tableWith([]);
+    layCards(run, 'cat', 'spool', 'blackout');
+    take(run, 'cat', 'mouth');
+    const events = take(run, 'spool');
+    expect(has(events, 'jackpot')).toBe(true);
+    expect(wattsIn(events)).toBe(6 * 2 * 2);
+  });
+
+  it('the first card is free: a Blackout goes back into the fan', () => {
+    const run = tableWith([]);
+    layCards(run, 'cat', 'spool', 'blackout');
+    run.table.free = true;
+    const events = take(run, 'blackout');
+    expect(has(events, 'free blackout')).toBe(true);
+    expect(run.phase).toBe('card');
+    expect(run.table.fan).toHaveLength(3);
+  });
+
+  it('with the Blackout in your hand you have one word: right, and she takes it back', () => {
+    const run = tableWith([]);
+    layCards(run, 'cat', 'spool', 'blackout');
+    take(run, 'cat');
+    take(run, 'blackout');
+    expect(run.phase).toBe('word');
+    play(run, { do: 'say', word: run.table.rightWord });
+    expect(run.phase).toBe('card');
+    expect(run.table.meter.volts).toBe(5);
+    take(run, 'blackout'); // a second one, and nothing left to say
+    expect(run.head).toBe(0);
+    expect(run.round).toBe(1);
+  });
+
+  it('a wrong word costs the charge, and the kissed lamp goes out', () => {
+    const run = tableWith(['moon', 'cellar']);
+    layCards(run, 'cat', 'spool', 'blackout');
+    take(run, 'cat');
+    run.table.kissed = [1];
+    take(run, 'blackout');
+    const wrong = run.table.rightWord === 'mine' ? 'yours' : 'mine';
+    const events = listen((tell) => play(run, { do: 'say', word: wrong }, tell));
+    expect(has(events, 'charge lost')).toBe(true);
+    expect(run.sockets.slice(0, 2).map((lamp) => lamp!.dark)).toEqual([false, true]);
+  });
+
+  it('a lamp as a present: for this card everything she shows is true', () => {
+    for (let seed = 1; seed <= 50; seed++) {
+      const run = tableWith(['moon'], seed);
+      play(run, { do: 'give', socket: 0 });
+      expect(run.sockets[0]).toBeNull();
+      expect(run.table.claims.length).toBeGreaterThan(0);
+      for (const { card } of run.table.claims) expect(run.table.fan[card].picture).toBeNull();
+    }
+  });
+});
+
+describe('stickers', () => {
+  it('do what they say', () => {
+    const run = tableWith([]);
+    putSticker(run, 'cat', 'bolt');
+    putSticker(run, 'cake', 'star');
+    putSticker(run, 'lamp', 'bell');
+    putSticker(run, 'key', 'lips');
+    putSticker(run, 'snail', 'glitter');
+    layCards(run, 'cat', 'cake', 'lamp', 'key', 'snail', 'spool', 'blackout');
+    take(run, 'cat');
+    expect(run.table.meter).toEqual({ volts: 5 + 8, amps: 1 });
+    take(run, 'cake');
+    expect(run.table.meter).toEqual({ volts: 17, amps: 4 });
+    take(run, 'lamp');
+    expect(run.table.meter.volts).toBe(17 + 2 + 2);
+    take(run, 'key', 'mouth');
+    expect(run.table.meter.amps).toBe(4 + 2);
+    take(run, 'snail');
+    expect(run.dust).toBe(1);
+  });
+
+  it('the umbrella keeps one Blackout off', () => {
+    const run = tableWith([]);
+    putSticker(run, 'cat', 'umbrella');
+    layCards(run, 'cat', 'cake', 'spool', 'blackout');
+    take(run, 'cat');
+    expect(has(take(run, 'blackout'), 'umbrella')).toBe(true);
+    expect(run.phase).toBe('card');
+    take(run, 'blackout');
+    expect(run.phase).toBe('word');
+  });
+});
+
+describe('tricks', () => {
+  const withTrick = (trick: Run['tricks'][number]): Run => {
+    const run = tableWith(['moon']);
+    run.tricks = [trick];
+    layCards(run, 'cat', 'cake', 'spool', 'blackout');
+    return run;
+  };
+
+  it('gloves: the Blackout cannot take the charge', () => {
+    const run = withTrick('gloves');
+    take(run, 'cat');
+    play(run, { do: 'trick', trick: 'gloves' });
+    expect(wattsIn(loseRound(run))).toBe(5);
+    expect(run.tricks).toEqual([]);
+  });
+
+  it('extension cord: the next pair counts three times', () => {
+    const run = withTrick('cord');
+    play(run, { do: 'trick', trick: 'cord' });
+    take(run, 'cat');
+    expect(run.table.meter.volts).toBe(15);
+    take(run, 'cake');
+    expect(run.table.meter.volts).toBe(19);
+  });
+
+  it('sugar: this part tells the truth for the rest of the round', () => {
+    const run = withTrick('sugar');
+    letPoint(run, ['eyes', 0]);
+    play(run, { do: 'trick', trick: 'sugar', part: 'eyes' });
+    expect(run.table.claims).toEqual([{ part: 'eyes', card: 3, lie: false }]);
+  });
+
+  it('coffee: one more round tonight', () => {
+    const run = withTrick('coffee');
+    const { rounds } = run;
+    play(run, { do: 'trick', trick: 'coffee' });
+    expect(run.rounds).toBe(rounds + 1);
+  });
+
+  it('alarm clock: the pictures on the table go back into her fan', () => {
+    const run = withTrick('alarm');
+    take(run, 'cat');
+    take(run, 'cake');
+    play(run, { do: 'trick', trick: 'alarm' });
+    expect(run.table.fan).toHaveLength(4);
+    expect(run.table.meter.volts).toBe(9);
+  });
+});

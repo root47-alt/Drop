@@ -252,7 +252,10 @@ export const LAMPS = {
   }),
   lava: lamp({
     name: t('Lava lamp', 'Lámpara de lava'),
-    text: t('Switch: +1 A for each pair you made tonight.', 'Interruptor: +1 A por cada par que hiciste esta noche.'),
+    text: t(
+      'Switch: +1 A for each pair you made tonight.',
+      'Interruptor: +1 A por cada par que hiciste esta noche.',
+    ),
     colour: 'violet',
     price: 5,
     on: { switch: (flare) => flare.amps(flare.run.pairsTonight) },
@@ -282,7 +285,10 @@ export const LAMPS = {
     colour: 'mint',
     price: 5,
     label: 'V',
-    on: { deal: (flare) => flare.volts(flare.lamp.grown), switch: (flare) => !flare.jackpot && flare.grow(10) },
+    on: {
+      deal: (flare) => flare.volts(flare.lamp.grown),
+      switch: (flare) => !flare.jackpot && flare.grow(10),
+    },
   }),
   sunrise: lamp({
     name: t('Sunrise lamp', 'Lámpara amanecer'),
@@ -299,7 +305,10 @@ export const LAMPS = {
   // The dark.
   saver: lamp({
     name: t('Energy saver', 'Foco ahorrador'),
-    text: t('Every round starts with +2 A for each dark socket.', 'Cada ronda empieza con +2 A por cada enchufe a oscuras.'),
+    text: t(
+      'Every round starts with +2 A for each dark socket.',
+      'Cada ronda empieza con +2 A por cada enchufe a oscuras.',
+    ),
     colour: 'clear',
     price: 5,
     on: { deal: (flare) => flare.amps(2 * flare.darkSockets) },
@@ -324,7 +333,10 @@ export const LAMPS = {
   }),
   taped: lamp({
     name: t('Taped bulb', 'Foco con cinta'),
-    text: t('Switch: x2. Lose a round, and it breaks for good.', 'Interruptor: x2. Si pierdes una ronda, se rompe para siempre.'),
+    text: t(
+      'Switch: x2. Lose a round, and it breaks for good.',
+      'Interruptor: x2. Si pierdes una ronda, se rompe para siempre.',
+    ),
     colour: 'clear',
     price: 4,
     on: { switch: (flare) => flare.times(2), lost: (flare) => flare.breaks() },
@@ -388,7 +400,10 @@ export const LAMPS = {
   }),
   phone: lamp({
     name: t('Telephone lamp', 'Lámpara teléfono'),
-    text: t('Switch, if she took a Blackout back: x3.', 'Interruptor, si ella recibió de vuelta un Apagón: x3.'),
+    text: t(
+      'Switch, if she took a Blackout back: x3.',
+      'Interruptor, si ella recibió de vuelta un Apagón: x3.',
+    ),
     colour: 'red',
     price: 6,
     deed: 'returned',
@@ -431,7 +446,10 @@ export const LAMPS = {
   }),
   heart: lamp({
     name: t('Heart bulb', 'Foco corazón'),
-    text: t('Kissed lamps work three times, not twice.', 'Las lámparas besadas funcionan tres veces, no dos.'),
+    text: t(
+      'Kissed lamps work three times, not twice.',
+      'Las lámparas besadas funcionan tres veces, no dos.',
+    ),
     colour: 'rose',
     price: 5,
     on: {},
@@ -469,7 +487,10 @@ export const LAMPS = {
   }),
   globe: lamp({
     name: t('Snow globe', 'Bola de nieve'),
-    text: t('A third of your volts stays for the next round.', 'Un tercio de tus voltios se queda para la siguiente ronda.'),
+    text: t(
+      'A third of your volts stays for the next round.',
+      'Un tercio de tus voltios se queda para la siguiente ronda.',
+    ),
     colour: 'clear',
     price: 5,
     label: 'V',

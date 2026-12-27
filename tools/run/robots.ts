@@ -24,7 +24,12 @@ export interface Plan {
   goal: number;
 }
 
-const plan = (pointed: number, quiet: number, pairs: number, goal = 1): Plan => ({ pointed, quiet, pairs, goal });
+const plan = (pointed: number, quiet: number, pairs: number, goal = 1): Plan => ({
+  pointed,
+  quiet,
+  pairs,
+  goal,
+});
 export const PLANS: readonly Plan[] = [
   plan(0.12, 0.25, 3),
   plan(0.4, 0.3, 3),
@@ -64,7 +69,12 @@ interface Outlook {
   worth: (head: number, roundsLeft: number) => number;
 }
 
-export const newRobot = (reads: Robot['reads'], buys: Robot['buys'], seed: number, wants: readonly LampId[] = []): Robot => ({
+export const newRobot = (
+  reads: Robot['reads'],
+  buys: Robot['buys'],
+  seed: number,
+  wants: readonly LampId[] = [],
+): Robot => ({
   reads,
   buys,
   random: randomFrom(seed ^ 0x5bd1e995),
@@ -101,7 +111,12 @@ function copyRound(round: Round): Round {
 function copyForOneRound(run: Run, random: RandomState): Run {
   return {
     ...run,
-    random: [rollBelow(random, 2 ** 32) | 0, rollBelow(random, 2 ** 32) | 0, rollBelow(random, 2 ** 32) | 0, 1],
+    random: [
+      rollBelow(random, 2 ** 32) | 0,
+      rollBelow(random, 2 ** 32) | 0,
+      rollBelow(random, 2 ** 32) | 0,
+      1,
+    ],
     sockets: run.sockets.map(copyLamp),
     tricks: run.tricks.slice(),
     table: copyRound(run.table),
@@ -160,7 +175,8 @@ function follow(run: Run, { pointed, quiet, pairs, goal }: Plan, needed: number)
     const { bestPointed, bestQuiet } = safestCards(run, risk);
     if (table.free) play(run, { do: 'take', card: bestPointed >= 0 ? bestPointed : bestQuiet });
     else if (bestPointed >= 0 && risk[bestPointed] <= pointed) play(run, { do: 'take', card: bestPointed });
-    else if (bestQuiet >= 0 && (risk[bestQuiet] <= quiet || !canStop)) play(run, { do: 'take', card: bestQuiet });
+    else if (bestQuiet >= 0 && (risk[bestQuiet] <= quiet || !canStop))
+      play(run, { do: 'take', card: bestQuiet });
     else if (canStop) play(run, { do: 'switch' });
     else play(run, { do: 'take', card: bestPointed });
   }
@@ -205,7 +221,8 @@ function forecast(run: Run, random: RandomState, count: number, needed: number):
 }
 
 const once = (run: Run): boolean => run.tonight.includes('allAtOnce');
-const together = (run: Run, head: number, watts: number): number => (once(run) ? Math.max(head, watts) : head + watts);
+const together = (run: Run, head: number, watts: number): number =>
+  once(run) ? Math.max(head, watts) : head + watts;
 
 /** How likely she flops from here on, if every coming round is played by the plan that suits it best. */
 function lookAhead(run: Run, robot: Robot): Outlook {
@@ -228,7 +245,10 @@ function lookAhead(run: Run, robot: Robot): Outlook {
     return best;
   };
   const roundsAfter = run.rounds - run.round - 1;
-  const ranked = forecasts.map((entry) => ({ plan: entry.plan, value: average(entry.watts, run.head, roundsAfter) }));
+  const ranked = forecasts.map((entry) => ({
+    plan: entry.plan,
+    value: average(entry.watts, run.head, roundsAfter),
+  }));
   ranked.sort((a, b) => b.value - a.value);
   robot.outlook = { key, plan: ranked[0].plan, worth };
   return robot.outlook;
@@ -245,7 +265,8 @@ export function think(run: Run, robot: Robot): Choice {
 }
 
 function speak(run: Run, robot: Robot): Choice {
-  if (robot.reads === 'blind' && run.table.words > 0) return { do: 'say', word: pickOne(robot.random, ['mine', 'yours']) };
+  if (robot.reads === 'blind' && run.table.words > 0)
+    return { do: 'say', word: pickOne(robot.random, ['mine', 'yours']) };
   const worthALetter = run.tricks.includes('letter') && wattsOf(run.table.meter) > 0.2 * run.limit;
   return worthALetter ? { do: 'trick', trick: 'letter' } : bestWord(run);
 }
@@ -253,7 +274,8 @@ function speak(run: Run, robot: Robot): Choice {
 function guess(run: Run, robot: Robot): Choice {
   const { table } = run;
   const enough = run.head + wattsOf(table.meter) >= run.limit;
-  if (canFlipSwitch(run) && (enough || roll(robot.random) < 0.1 + 0.08 * table.pairs)) return { do: 'switch' };
+  if (canFlipSwitch(run) && (enough || roll(robot.random) < 0.1 + 0.08 * table.pairs))
+    return { do: 'switch' };
   return { do: 'take', card: rollBelow(robot.random, table.fan.length) };
 }
 
@@ -265,11 +287,13 @@ function glance(run: Run, robot: Robot): Choice {
   const watts = wattsOf(table.meter);
   const needed = once(run) ? run.limit : run.limit - run.head;
   const canStop = canFlipSwitch(run);
-  if (canStop && (watts >= needed * Math.min(1, plan.goal) || table.pairs >= plan.pairs)) return { do: 'switch' };
+  if (canStop && (watts >= needed * Math.min(1, plan.goal) || table.pairs >= plan.pairs))
+    return { do: 'switch' };
   if (roll(random) < 0.16) return { do: 'take', card: rollBelow(random, table.fan.length) };
   const risk = risks(run).map((value) => value * (0.6 + 0.8 * roll(random)));
   const { bestPointed, bestQuiet } = safestCards(run, risk);
-  if (bestPointed >= 0 && (table.free || risk[bestPointed] <= plan.pointed)) return { do: 'take', card: bestPointed };
+  if (bestPointed >= 0 && (table.free || risk[bestPointed] <= plan.pointed))
+    return { do: 'take', card: bestPointed };
   if (bestQuiet >= 0 && (risk[bestQuiet] <= plan.quiet || !canStop)) return { do: 'take', card: bestQuiet };
   return canStop ? { do: 'switch' } : { do: 'take', card: bestPointed >= 0 ? bestPointed : bestQuiet };
 }
@@ -283,7 +307,11 @@ function ponder(run: Run, robot: Robot): Choice {
   const needed = once(run) ? run.limit : run.limit - run.head;
   const worth = (watts: number): number => outlook.worth(together(run, run.head, watts), roundsAfter);
   const plans = [outlook.plan, PLANS[5], PLANS[7], PLANS[2]];
-  const options = sensibleCards(run, risk).map((card) => ({ card, risk: risk[card], values: plans.map(() => 0) }));
+  const options = sensibleCards(run, risk).map((card) => ({
+    card,
+    risk: risk[card],
+    values: plans.map(() => 0),
+  }));
   const worlds = 12;
   for (let n = 0; n < worlds; n++) {
     const world = imagine(run, risk, robot.random);
@@ -354,8 +382,11 @@ function helpFor(run: Run, card: number, risk: number, needed: number, stop: num
   if (risk < 0.1 && trick('cord')) return trick('cord')!;
   if (table.fan.length <= 3 && watts > 0.2 * needed && trick('alarm')) return trick('alarm')!;
   if (risk <= 0.2 || watts <= 0.2 * needed) return null;
-  const look = possible.find((choice) => choice.do === 'trick' && choice.trick === 'flashlight' && choice.card === card);
-  const help = trick('magnifier') ?? trick('photo') ?? look ?? trick('gloves') ?? trick('sugar') ?? trick('plugs');
+  const look = possible.find(
+    (choice) => choice.do === 'trick' && choice.trick === 'flashlight' && choice.card === card,
+  );
+  const help =
+    trick('magnifier') ?? trick('photo') ?? look ?? trick('gloves') ?? trick('sugar') ?? trick('plugs');
   if (help) return help;
   const plain = run.sockets.findIndex((lamp) => lamp && !lamp.dark && PLAIN_LAMPS.includes(lamp.id));
   const worthALamp = risk > 0.25 && watts * 2 > needed && stop < 1 && !table.magic.honest;
@@ -366,7 +397,9 @@ function kissTheBest(run: Run, possible: readonly Choice[]): Choice | null {
   if (!run.tricks.includes('lipstick') || !run.table.kissed.length) return null;
   const price = (socket: number): number => lampKind(run.sockets[socket]!.id).price;
   const options = possible.filter((choice) => choice.do === 'trick' && choice.trick === 'lipstick');
-  const best = options.sort((a, b) => price((b as { socket: number }).socket) - price((a as { socket: number }).socket))[0];
+  const best = options.sort(
+    (a, b) => price((b as { socket: number }).socket) - price((a as { socket: number }).socket),
+  )[0];
   return best && price((best as { socket: number }).socket) > price(run.table.kissed[0]) + 1 ? best : null;
 }
 
@@ -389,7 +422,15 @@ function buyAnything(run: Run, { random }: Robot): Choice {
 }
 
 /** What a growing lamp has probably collected after two nights: a good buyer thinks ahead. */
-const SOON: Partial<Record<LampId, number>> = { grow: 16, exit: 20, spark: 8, battery: 16, snail: 6, candle: 6, globe: 15 };
+const SOON: Partial<Record<LampId, number>> = {
+  grow: 16,
+  exit: 20,
+  spark: 8,
+  battery: 16,
+  snail: 6,
+  candle: 6,
+  globe: 15,
+};
 
 function buyWithAPlan(run: Run, robot: Robot): Choice {
   const now = valueOfString(run, run.sockets, robot);
@@ -397,11 +438,16 @@ function buyWithAPlan(run: Run, robot: Robot): Choice {
   run.shop!.lamps.forEach((id, offer) => {
     if (!id || run.dust < lampKind(id).price) return;
     for (const socket of placesFor(run)) {
-      const string = run.sockets.map((lamp, at) => (at === socket ? { id, dark: false, grown: SOON[id] ?? 0 } : lamp));
+      const string = run.sockets.map((lamp, at) =>
+        at === socket ? { id, dark: false, grown: SOON[id] ?? 0 } : lamp,
+      );
       const bonus = robot.wants.includes(id) ? 4 : 1;
       const value = valueOfString(run, string, robot) * bonus;
       if (value > now * 1.05 && value > (best?.value ?? 0)) {
-        best = { value, choice: run.sockets[socket] ? { do: 'sell', socket } : { do: 'buy lamp', offer, socket } };
+        best = {
+          value,
+          choice: run.sockets[socket] ? { do: 'sell', socket } : { do: 'buy lamp', offer, socket },
+        };
       }
     }
   });

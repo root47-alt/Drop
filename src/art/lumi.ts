@@ -30,6 +30,8 @@ const BODY: Record<Body, { x: number; y: number; s: number; r: number; pitch: nu
 };
 
 export interface LumiLight { /** 0 dark, 1 fully lit */ lit: number; /** colour of the lit side */ tint: RGB; /** light from behind */ rims: Rim[]; /** colour she sinks into in the dark */ shade: RGB }
+/** Hands in front of her own face and dress: hardly any light from behind falls on their edge. */
+const OVER_HERSELF: ReadonlySet<Gesture> = new Set(['kiss', 'heart', 'hush', 'cheek', 'chin', 'hide']);
 export type Hands = 'cards' | 'arms' | 'fan' | 'none' | Gesture;
 /** A thing between her fingers (gesture `hold`): size in units of the drawing, and the point of it that she holds, 0..1. */
 export interface Held { tex: Tex; w: number; h: number; ax: number; ay: number; r?: number }
@@ -176,8 +178,8 @@ export class Lumi {
     const flap = this.flap > 0 ? Math.sin(this.t * 34) * 0.3 * clamp(this.flap * 3) : 0, idle = this.still ? 0 : Math.sin(this.t * 0.9) * 0.025;
     const wi = clamp(Math.round(this.wear), 0, T.wing.length - 1), wp = R.wing[wi], wt = T.wing[wi];
     const turned = this.body === 'turn', wings = (): void => { for (const k of [0, 1] as const) {
-      const root = turned ? BACK_ROOT[k] : WING_ROOT[k], dir = k ? 1 : -1, open = clamp(this.wing[0].x + flap + idle, 0.12, 1.15), tilt = this.wing[1].x + flap * 0.25, mesh = this.wingMesh[k], ct = Math.cos(tilt), st = Math.sin(tilt); this.warp(root.x, root.y, o); const ox = o.x, oy = o.y;
-      mesh.deform((u, v, q) => { const lx = wp.x + u * wp.w - (wp.px ?? 0), ly = wp.y + v * wp.h - (wp.py ?? 0); const far = clamp(lx / wp.w); const X = lx * open, Y = ly * (1 + (1 - open) * 0.05) + (1 - open) * far * -30 + Math.sin(this.t * 1.2 + far * 2) * far * 3; q.x = ox + dir * (X * ct - Y * st); q.y = oy + X * st + Y * ct; });
+      const root = turned ? BACK_ROOT[k] : WING_ROOT[k], dir = k ? 1 : -1, open = clamp(this.wing[0].x + flap + idle, 0.12, 1.15), tilt = this.wing[1].x + flap * 0.25, /* the curled tail stays behind her hair until she opens them */ tucked = 1 - smooth(0.82, 0.98, open), mesh = this.wingMesh[k], ct = Math.cos(tilt), st = Math.sin(tilt); this.warp(root.x, root.y, o); const ox = o.x, oy = o.y;
+      mesh.deform((u, v, q) => { const lx = wp.x + u * wp.w - (wp.px ?? 0), ly = wp.y + v * wp.h - (wp.py ?? 0); const far = clamp(lx / wp.w), tuck = 1 - 0.55 * tucked * smooth(0.74, 0.86, v); const X = lx * open * tuck, Y = ly * (1 + (1 - open) * 0.05) + (1 - open) * far * -30 + Math.sin(this.t * 1.2 + far * 2) * far * 3; q.x = ox + dir * (X * ct - Y * st); q.y = oy + X * st + Y * ct; });
       g.mesh(wt, mesh, m, this.look(this.hot.wings, 0.8));
     } };
     const under = this.costume; if (!turned && under !== 'blanket') wings();
@@ -199,7 +201,7 @@ export class Lumi {
     const G = this.act(h); if (!G) { this.piece(...this.torso(h), m, alpha); return; } this.piece(G.t.low, G.p.low, m, alpha, 1, 0, 99, G.h); this.piece(this.tex.arms, this.rig.arms, m, alpha, 1, 0, CUT_ROW); /* the upper picture hides the seam and the light on it */
   }
   private over(h: Hands, m: Mat, alpha: number): void {
-    const G = this.act(h); if (!G || alpha <= 0) return; const part = (t?: Tex, p?: Piece): void => { if (t && p) this.piece(t, p, m, alpha, 0.8, 0, 99, G.h, true); }; part(G.t.over, G.p.over);
+    const G = this.act(h); if (!G || alpha <= 0) return; const part = (t?: Tex, p?: Piece): void => { if (t && p) this.piece(t, p, m, alpha, OVER_HERSELF.has(G.h) ? 0.25 : 0.8, 0, 99, G.h, true); }; part(G.t.over, G.p.over);
     const i = G.p.item, q = this.held; if (!i || !q) return; const o = { x: i[0], y: i[1] }; live(G.h, this.since, this.talkNow, i[0], i[1], o); const ex = o.x - i[0], ey = o.y - i[1]; this.warp(i[0], i[1], o); const l = this.look(0, 0.6); l.alpha *= alpha; l.vivid = 0; for (const r of l.rims) r.hard = true;
     this.g.sprite(q.tex, mul(m, place(o.x + ex, o.y + ey + this.rise.x, i[2] + (q.r ?? 0), q.w / q.tex.w, q.h / q.tex.h, q.ax * q.tex.w, q.ay * q.tex.h)), l); part(G.t.grip, G.p.grip); // her thumb lies on it
   }

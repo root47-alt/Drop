@@ -16,7 +16,9 @@ export function giveLamp(session: Session, socket: number): void {
   run.stats.givenLamps++;
   round.kissed = round.kissed.filter((kissed) => kissed !== socket);
   round.magic.honest = true;
-  const speakers = round.claims.length ? round.claims.map(({ part }) => part) : speakingParts(run).slice(0, 2);
+  const speakers = round.claims.length
+    ? round.claims.map(({ part }) => part)
+    : speakingParts(run).slice(0, 2);
   round.claims = speakers.map((part) => pointAtCard(run, part, false));
   tellClaims(session);
 }
@@ -32,7 +34,9 @@ const TRICK_EFFECTS: Record<TrickId, (session: Session, choice: TrickChoice) => 
   flashlight: ({ run }, { card }) => run.table.magic.seen.push(card!),
   photo: (session) => {
     const { run } = session;
-    const silent = speakingParts(run).filter((part) => !run.table.claims.some((claim) => claim.part === part));
+    const silent = speakingParts(run).filter(
+      (part) => !run.table.claims.some((claim) => claim.part === part),
+    );
     run.table.claims.push(...silent.map((part) => pointAtCard(run, part, drawsALie(run, part))));
     tellClaims(session);
   },
@@ -42,7 +46,9 @@ const TRICK_EFFECTS: Record<TrickId, (session: Session, choice: TrickChoice) => 
   sugar: (session, { part }) => {
     const round = session.run.table;
     round.magic.sweet = part!;
-    round.claims = round.claims.map((claim) => (claim.part === part ? pointAtCard(session.run, part, false) : claim));
+    round.claims = round.claims.map((claim) =>
+      claim.part === part ? pointAtCard(session.run, part, false) : claim,
+    );
     tellClaims(session);
   },
   plugs: (session) => shuffleAndPoint(session),

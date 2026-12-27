@@ -80,7 +80,9 @@ export function newRun(seed: number, options: RunOptions = {}, tell: Session['te
     head: 0,
     dust,
     fuses: fusesAtStart(tariff),
-    sockets: Array.from({ length: sockets }, (_, socket) => (firstLamps[socket] ? newLamp(firstLamps[socket]) : null)),
+    sockets: Array.from({ length: sockets }, (_, socket) =>
+      firstLamps[socket] ? newLamp(firstLamps[socket]) : null,
+    ),
     pictures: PICTURE_IDS.map((id): Picture => ({ id, sticker: null })),
     tricks: [],
     tonight: [],
@@ -152,7 +154,8 @@ function choicesInTheShop(run: Run): Choice[] {
   const free = run.sockets.flatMap((lamp, socket) => (lamp ? [] : [socket]));
   const list: Choice[] = [];
   lamps.forEach((id, offer) => {
-    if (id && run.dust >= lampKind(id).price) list.push(...free.map((socket): Choice => ({ do: 'buy lamp', offer, socket })));
+    if (id && run.dust >= lampKind(id).price)
+      list.push(...free.map((socket): Choice => ({ do: 'buy lamp', offer, socket })));
   });
   if (trick && run.dust >= trickKind(trick).price && canCarryMore(run)) list.push({ do: 'buy trick' });
   if (sticker && run.dust >= stickerKind(sticker).price) {

@@ -4,7 +4,9 @@ import type { Lamp, LampChange, Round, Run, Session } from './model.ts';
 import { actingLamp, darkSockets, isLit } from './sockets.ts';
 
 /** What a moment is about. Everything that is not mentioned is "no" or "nobody". */
-export type Occasion = Partial<Pick<Flare, 'quiet' | 'changed' | 'sticker' | 'part' | 'nth' | 'free' | 'jackpot'>>;
+export type Occasion = Partial<
+  Pick<Flare, 'quiet' | 'changed' | 'sticker' | 'part' | 'nth' | 'free' | 'jackpot'>
+>;
 
 export function fire({ run, tell }: Session, moment: Moment, occasion: Occasion = {}): void {
   for (let socket = 0; socket < run.sockets.length; socket++) {
@@ -14,7 +16,8 @@ export function fire({ run, tell }: Session, moment: Moment, occasion: Occasion 
     for (let answers = answersOf(run, socket); answers > 0; answers--) {
       const answer = new Answer(run, lamp, occasion);
       effect(answer);
-      if (answer.didSomething()) tell({ type: 'lamp', socket, change: answer.change, meter: { ...run.table.meter } });
+      if (answer.didSomething())
+        tell({ type: 'lamp', socket, change: answer.change, meter: { ...run.table.meter } });
       if (answer.change.broke) break;
     }
   }

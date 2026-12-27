@@ -65,7 +65,10 @@ function newRound(run: Run): Round {
 function dealFan(run: Run): Card[] {
   const magnets = run.pictures.filter((picture) => stickerOf(run, picture) === 'magnet');
   const others = run.pictures.filter((picture) => !magnets.includes(picture));
-  const inFan = [...magnets, ...pickSome(run.random, others, PICTURES_IN_HER_FAN)].slice(0, PICTURES_IN_HER_FAN);
+  const inFan = [...magnets, ...pickSome(run.random, others, PICTURES_IN_HER_FAN)].slice(
+    0,
+    PICTURES_IN_HER_FAN,
+  );
   const fan: Card[] = inFan.map((picture) => ({ picture, open: stickerOf(run, picture) === 'corner' }));
   if (isTonight(run, 'fullMoon')) fan[rollBelow(run.random, fan.length)].open = true;
   const blackouts = isTonight(run, 'twoBlackouts') ? 2 : 1;
@@ -79,7 +82,9 @@ function chooseKisses(run: Run): number[] {
   const count = 1 + (isTonight(run, 'kissyNight') ? 1 : 0) + (isLit(run, 'kisses') ? 1 : 0);
   const useful = run.sockets.flatMap((_, socket) => {
     const lamp = workingLamp(run, socket);
-    return lamp && (lamp.id === 'fairy' || lamp.id === 'toast' || Object.keys(lampKind(lamp.id).on).length) ? [socket] : [];
+    return lamp && (lamp.id === 'fairy' || lamp.id === 'toast' || Object.keys(lampKind(lamp.id).on).length)
+      ? [socket]
+      : [];
   });
   return pickSome(run.random, useful, count);
 }
@@ -107,7 +112,8 @@ export function shuffleAndPoint({ run, tell }: Session): void {
 }
 
 /** What everybody may know about a claim: not whether it is a lie. */
-const shownClaims = (claims: readonly Claim[]): Omit<Claim, 'lie'>[] => claims.map(({ part, card }) => ({ part, card }));
+const shownClaims = (claims: readonly Claim[]): Omit<Claim, 'lie'>[] =>
+  claims.map(({ part, card }) => ({ part, card }));
 
 // ------------------------------------------------------------------ taking a card
 
@@ -164,7 +170,10 @@ function countPair(session: Session, picture: Picture, how: { quiet: boolean; ch
   const round = run.table;
   const sticker = stickerOf(run, picture);
   const { volts } = PICTURES[picture.id];
-  const times = round.magic.nextPairCounts + (sticker === 'bell' ? 1 : 0) + (round.pairs === 4 ? strengthOf(run, 'toast') : 0);
+  const times =
+    round.magic.nextPairCounts +
+    (sticker === 'bell' ? 1 : 0) +
+    (round.pairs === 4 ? strengthOf(run, 'toast') : 0);
   round.magic.nextPairCounts = 1;
   for (let nth = 1; nth <= times; nth++) {
     round.meter.volts += volts;
@@ -181,7 +190,8 @@ function useSticker({ run, tell }: Session, sticker: StickerId): void {
   round.meter.amps += amps;
   run.dust += dust;
   if (sticker === 'umbrella') round.magic.umbrella = true;
-  if (volts || amps || dust || sticker === 'umbrella') tell({ type: 'sticker', sticker, meter: { ...round.meter } });
+  if (volts || amps || dust || sticker === 'umbrella')
+    tell({ type: 'sticker', sticker, meter: { ...round.meter } });
 }
 
 /** Everybody who lied about this card is caught. */
@@ -189,7 +199,9 @@ function catchLiars(session: Session, picture: Picture, claims: readonly Claim[]
   const { run, tell } = session;
   const round = run.table;
   const countsTwice = stickerOf(run, picture) === 'lips';
-  const liars = claims.filter((claim) => claim.lie).flatMap(({ part }) => (countsTwice ? [part, part] : [part]));
+  const liars = claims
+    .filter((claim) => claim.lie)
+    .flatMap(({ part }) => (countsTwice ? [part, part] : [part]));
   liars.forEach((part, index) => {
     round.meter.amps++;
     round.caught.push(part);

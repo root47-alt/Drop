@@ -42,20 +42,29 @@ export const STRINGS = {
   },
   gossip: {
     name: t('GOSSIP', 'CHISME'),
-    text: t('Red, rose, mint and violet: all of her lies more.', 'Rojo, rosa, menta y violeta: toda ella miente más.'),
+    text: t(
+      'Red, rose, mint and violet: all of her lies more.',
+      'Rojo, rosa, menta y violeta: toda ella miente más.',
+    ),
     lamps: ['red', 'rose', 'mint', 'violet'],
     deed: 'confession',
   },
   album: {
     name: t('STICKER ALBUM', 'ÁLBUM DE CALCOMANÍAS'),
-    text: t('One warm bulb. Six of your pictures have a sticker.', 'Un foco cálido. Seis de tus imágenes tienen calcomanía.'),
+    text: t(
+      'One warm bulb. Six of your pictures have a sticker.',
+      'Un foco cálido. Seis de tus imágenes tienen calcomanía.',
+    ),
     lamps: ['warm'],
     stickers: 6,
     deed: 'stickers',
   },
   shortCord: {
     name: t('SHORT CORD', 'CABLE CORTO'),
-    text: t('Only four sockets, but five rounds a night.', 'Solo cuatro enchufes, pero cinco rondas por noche.'),
+    text: t(
+      'Only four sockets, but five rounds a night.',
+      'Solo cuatro enchufes, pero cinco rondas por noche.',
+    ),
     lamps: ['warm', 'warm'],
     sockets: 4,
     rounds: 5,

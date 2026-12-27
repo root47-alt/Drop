@@ -58,7 +58,11 @@ function chooseSpeakers(run: Run): Part[] {
   const always = partThatAlwaysPoints(run, able);
   let speakers: Part[] = [];
   for (let attempt = 0; attempt < 5; attempt++) {
-    const others = pickSome(run.random, able.filter((part) => part !== always), always ? count - 1 : count);
+    const others = pickSome(
+      run.random,
+      able.filter((part) => part !== always),
+      always ? count - 1 : count,
+    );
     speakers = PARTS.filter((part) => part === always || others.includes(part));
     if (speakers.join() !== round.pointedLast || able.length <= count) break;
   }

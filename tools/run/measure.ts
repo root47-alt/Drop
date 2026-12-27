@@ -138,7 +138,8 @@ function playRun(seed: number, kind: Kind, tally: Tally, { tariff, start, onlyNe
 
 // ------------------------------------------------------------------ reports
 
-const percent = (part: number, whole: number): string => (whole ? `${Math.round((100 * part) / whole)}%` : '-');
+const percent = (part: number, whole: number): string =>
+  whole ? `${Math.round((100 * part) / whole)}%` : '-';
 const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
 
 function quantile(values: readonly number[], q: number): number {
@@ -177,8 +178,13 @@ function report(name: string, tally: Tally): void {
     );
   }
   const rules = [...tally.rules].sort((a, b) => b[1][0] / b[1][1] - a[1][0] / a[1][1]);
-  console.log('  house rules: ' + rules.map(([rule, [won, played]]) => `${rule} ${percent(won, played)}/${played}`).join(', '));
-  console.log(`  best round of a run: middle ${quantile(tally.bestWatts, 0.5)} W, best tenth ${quantile(tally.bestWatts, 0.9)} W`);
+  console.log(
+    '  house rules: ' +
+      rules.map(([rule, [won, played]]) => `${rule} ${percent(won, played)}/${played}`).join(', '),
+  );
+  console.log(
+    `  best round of a run: middle ${quantile(tally.bestWatts, 0.5)} W, best tenth ${quantile(tally.bestWatts, 0.9)} W`,
+  );
 }
 
 /** Runs with a lamp in the string at the end, against runs without it. */
@@ -194,19 +200,23 @@ function reportLamps(runs: number, kind: Kind, settings: Settings): void {
   const rows = LAMP_IDS.filter((id) => !PLAIN_LAMPS.includes(id)).map((id) => {
     const withIt = results.filter(({ bought }) => bought.has(id));
     const without = results.filter(({ bought }) => !bought.has(id));
-    const share = (list: typeof results): number => list.filter(({ won }) => won).length / Math.max(1, list.length);
+    const share = (list: typeof results): number =>
+      list.filter(({ won }) => won).length / Math.max(1, list.length);
     return { id, count: withIt.length, withIt: share(withIt), without: share(without) };
   });
   rows.sort((a, b) => b.withIt - b.without - (a.withIt - a.without));
   console.log('\nlamp: runs that end with it, wins with it, wins without it');
   for (const row of rows) {
-    console.log(`  ${row.id.padEnd(12)} ${String(row.count).padStart(4)}  ${percent(row.withIt, 1).padStart(4)}  ${percent(row.without, 1).padStart(4)}`);
+    console.log(
+      `  ${row.id.padEnd(12)} ${String(row.count).padStart(4)}  ${percent(row.withIt, 1).padStart(4)}  ${percent(row.without, 1).padStart(4)}`,
+    );
   }
 }
 
 function main(): void {
   const args = process.argv.slice(2);
-  const option = (key: string): string | undefined => args.find((arg) => arg.startsWith(`${key}=`))?.slice(key.length + 1);
+  const option = (key: string): string | undefined =>
+    args.find((arg) => arg.startsWith(`${key}=`))?.slice(key.length + 1);
   const runs = Number(args[0] ?? 100);
   const settings: Settings = {
     tariff: Number(option('tariff') ?? 1),
@@ -225,8 +235,11 @@ function main(): void {
   if (args.includes('ways')) {
     for (const [name, wants] of Object.entries(WAYS)) {
       const tally = new Tally();
-      for (let index = 0; index < runs; index++) playRun(settings.from + index, 'expert', tally, { ...settings, wants });
-      console.log(`${name}: wins ${percent(tally.won, runs)}, best round ${quantile(tally.bestWatts, 0.5)} / ${quantile(tally.bestWatts, 0.9)} W`);
+      for (let index = 0; index < runs; index++)
+        playRun(settings.from + index, 'expert', tally, { ...settings, wants });
+      console.log(
+        `${name}: wins ${percent(tally.won, runs)}, best round ${quantile(tally.bestWatts, 0.5)} / ${quantile(tally.bestWatts, 0.9)} W`,
+      );
     }
     return;
   }

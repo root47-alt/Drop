@@ -17,7 +17,8 @@ import { stickerKind } from '../../src/rules/stickers.ts';
 import { trickKind } from '../../src/rules/tricks.ts';
 
 const print = (line = ''): void => console.log(line);
-const signed = (value: number, unit: string): string => (value ? `${value > 0 ? '+' : ''}${value} ${unit} ` : '');
+const signed = (value: number, unit: string): string =>
+  value ? `${value > 0 ? '+' : ''}${value} ${unit} ` : '';
 
 function lampName(run: Run, socket: number): string {
   const lamp = run.sockets[socket];
@@ -93,12 +94,18 @@ function describe(run: Run, event: Event): string | null {
 
 function showTable(run: Run): void {
   const { table } = run;
-  print(`\nNight ${run.night + 1}, round ${run.round + 1} of ${run.rounds}. Her head: ${run.head} of ${run.limit} W. Dust ${run.dust}, fuses ${run.fuses}.`);
+  print(
+    `\nNight ${run.night + 1}, round ${run.round + 1} of ${run.rounds}. Her head: ${run.head} of ${run.limit} W. Dust ${run.dust}, fuses ${run.fuses}.`,
+  );
   for (const rule of run.tonight) print(`House rule ${houseRule(rule).name.en}: ${houseRule(rule).text.en}`);
   print('String: ' + run.sockets.map((_, socket) => lampName(run, socket)).join(' | '));
-  print(`Meter: ${table.meter.volts} V x ${table.meter.amps} A = ${wattsOf(table.meter)} W. Pairs: ${table.pairs}.${table.free ? ' (first card is FREE)' : ''}`);
+  print(
+    `Meter: ${table.meter.volts} V x ${table.meter.amps} A = ${wattsOf(table.meter)} W. Pairs: ${table.pairs}.${table.free ? ' (first card is FREE)' : ''}`,
+  );
   print('In her fan: ' + picturesLeft(run) + ' + the Blackout');
-  const slips = PARTS.map((part) => `${part} ${'L'.repeat(table.slips[part].lies)}${'t'.repeat(table.slips[part].truths)}`);
+  const slips = PARTS.map(
+    (part) => `${part} ${'L'.repeat(table.slips[part].lies)}${'t'.repeat(table.slips[part].truths)}`,
+  );
   print('Slips (L = lie, t = truth): ' + slips.join('   '));
   if (run.phase === 'card') showFan(run);
   else showWords(run);
@@ -107,7 +114,10 @@ function showTable(run: Run): void {
 const picturesLeft = (run: Run): string =>
   run.table.fan
     .flatMap(({ picture }) => (picture ? [picture] : []))
-    .map((picture) => `${PICTURES[picture.id].name.en} ${PICTURES[picture.id].volts}V${picture.sticker ? ` (${picture.sticker})` : ''}`)
+    .map(
+      (picture) =>
+        `${PICTURES[picture.id].name.en} ${PICTURES[picture.id].volts}V${picture.sticker ? ` (${picture.sticker})` : ''}`,
+    )
     .sort()
     .join(', ');
 
@@ -117,7 +127,9 @@ function showFan({ table }: Run): void {
     const face = known ? (card.picture ? PICTURES[card.picture.id].name.en : 'BLACKOUT') : '?';
     const claims = table.claims.filter((claim) => claim.card === index);
     const seen = (lie: boolean): string => (table.magic.seesLies ? (lie ? ' (LIE)' : ' (true)') : '');
-    const said = claims.map((claim) => `her ${claim.part}: "that one is the Blackout!"${seen(claim.lie)}`).join(' + ');
+    const said = claims
+      .map((claim) => `her ${claim.part}: "that one is the Blackout!"${seen(claim.lie)}`)
+      .join(' + ');
     print(`  card ${index + 1}: ${face}${table.magic.bow === index ? ' [BOW]' : ''}  ${said}`);
   });
   if (table.magic.honest) print('  (Everything she shows is true.)');
@@ -131,12 +143,29 @@ function showWords({ table }: Run): void {
 
 function showShop(run: Run): void {
   const shop = run.shop!;
-  print(`\n--- WATT'S LAMP SHOP --- Dust ${run.dust}, fuses ${run.fuses}. ${run.again ? 'She comes again' : `Next: night ${run.night + 2}`}.`);
-  for (const rule of run.tomorrow) print(`Tomorrow ${houseRule(rule).name.en}: ${houseRule(rule).text.en} (Watt: ${houseRule(rule).advice.en})`);
-  for (const id of shop.lamps) if (id) print(`  LAMP ${lampKind(id).name.en} (${lampKind(id).colour}), ${lampKind(id).price} dust: ${lampKind(id).text.en}`);
-  if (shop.trick) print(`  TRICK ${trickKind(shop.trick).name.en}, ${trickKind(shop.trick).price} dust: ${trickKind(shop.trick).text.en}`);
-  if (shop.sticker) print(`  STICKER ${stickerKind(shop.sticker).name.en}, ${stickerKind(shop.sticker).price} dust: ${stickerKind(shop.sticker).text.en}`);
-  print('  Your string: ' + run.sockets.map((_, socket) => `${socket + 1} ${lampName(run, socket)}`).join(' | '));
+  print(
+    `\n--- WATT'S LAMP SHOP --- Dust ${run.dust}, fuses ${run.fuses}. ${run.again ? 'She comes again' : `Next: night ${run.night + 2}`}.`,
+  );
+  for (const rule of run.tomorrow)
+    print(
+      `Tomorrow ${houseRule(rule).name.en}: ${houseRule(rule).text.en} (Watt: ${houseRule(rule).advice.en})`,
+    );
+  for (const id of shop.lamps)
+    if (id)
+      print(
+        `  LAMP ${lampKind(id).name.en} (${lampKind(id).colour}), ${lampKind(id).price} dust: ${lampKind(id).text.en}`,
+      );
+  if (shop.trick)
+    print(
+      `  TRICK ${trickKind(shop.trick).name.en}, ${trickKind(shop.trick).price} dust: ${trickKind(shop.trick).text.en}`,
+    );
+  if (shop.sticker)
+    print(
+      `  STICKER ${stickerKind(shop.sticker).name.en}, ${stickerKind(shop.sticker).price} dust: ${stickerKind(shop.sticker).text.en}`,
+    );
+  print(
+    '  Your string: ' + run.sockets.map((_, socket) => `${socket + 1} ${lampName(run, socket)}`).join(' | '),
+  );
   print('  Your tricks: ' + (run.tricks.map((id) => trickKind(id).name.en).join(', ') || 'none'));
 }
 
@@ -194,7 +223,8 @@ function main(): void {
   };
   let run: Run = existsSync(file) ? (JSON.parse(readFileSync(file, 'utf8')) as Run) : newRun(1);
   if (command === 'new') run = newRun(Number(rest[0] ?? 1), {});
-  else if (command === 'swap') play(run, { do: 'swap', from: Number(rest[0]) - 1, to: Number(rest[1]) - 1 }, tell);
+  else if (command === 'swap')
+    play(run, { do: 'swap', from: Number(rest[0]) - 1, to: Number(rest[1]) - 1 }, tell);
   else if (command) {
     const choice = shortList(run)[Number(command) - 1];
     if (!choice) print('There is no such number.');
