@@ -168,5 +168,19 @@ export const lightsOut: Barks = {
       ),
       pose: { ...SOFT, hands: 'pinky' },
     },
+    {
+      say: t(
+        'You can keep the DARK, sweetie.~ Mommy has plenty.',
+        'Quédate con lo OSCURO, mi cielo.~ A Mami le sobra.',
+      ),
+      pose: SMUG,
+    },
+    {
+      write: t(
+        "i'll be at the window tomorrow. you know how it goes.",
+        'mañana voy a estar en la ventana. ya sabes cómo es.',
+      ),
+      pose: SOFT,
+    },
   ],
 };

@@ -34,12 +34,12 @@ export const TABLE = {
     'Una de estas palabras hace que la acepte de vuelta.',
   ),
   giveUp: t('Give up', 'Me rindo'),
-  caught: t('Caught!', '¡La caché!'),
+  caught: t('Caught!', '¡Te pesqué!'),
   inARow: t('{n} in a row!', '¡{n} seguidas!'),
   jackpot: t('All six!', '¡Los seis!'),
   blackout: t('Blackout!', '¡Apagón!'),
   chargeLost: t('The charge is gone', 'Se fue la carga'),
-  /** A fuse saves half of it, rubber gloves save all of it. */
+  /** Rubber gloves and the glass fuse save half of it. */
   saved: t('{n} W are saved', 'Se salvaron {n} W'),
   itWorked: t('She takes it back!', '¡La acepta de vuelta!'),
   itDidNot: t('Wrong word.', 'Palabra equivocada.'),

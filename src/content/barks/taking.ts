@@ -43,6 +43,14 @@ export const quiet: Barks = {
       say: t("That one wasn't even in the SHOW.", 'Esa ni siquiera salía en el SHOW.'),
       pose: HURT,
     },
+    {
+      say: t(
+        'You like the quiet ones? What are you doing HERE?',
+        '¿Te gustan las calladas? ¿Y qué haces AQUÍ?',
+      ),
+      pose: SMUG,
+    },
+    { say: t('Now the other cards are JEALOUS.', 'Ahora las otras cartas están CELOSAS.'), pose: HURT },
   ],
   giggly: [
     {
@@ -96,6 +104,15 @@ export const dodged: Barks = {
       say: t('Who let the truth out? It still BITES.', '¿Quién dejó salir la verdad? Todavía MUERDE.'),
       pose: STARTLED,
     },
+    {
+      say: t("Fine, that was the truth. Don't get USED to it.", 'Bueno, era la verdad. No te ACOSTUMBRES.'),
+      pose: HURT,
+    },
+    {
+      say: t('You listened to me? ...I need to sit DOWN.', '¿Me hiciste caso? ...Necesito SENTARME.'),
+      pose: STARTLED,
+    },
+    { say: t('One true thing a week. That was IT.', 'Una verdad por semana. Era ESA.'), pose: SHY },
   ],
   giggly: [
     {
@@ -140,6 +157,10 @@ export const toldYou: Barks = {
       say: t('Nobody listens to MOMMY.~ Thank you.', 'Nadie le hace caso a MAMI.~ Gracias.'),
       pose: BEAMING,
     },
+    {
+      say: t('Mommy said HOT. And what did you do?', 'Mami dijo CALIENTE. ¿Y tú qué hiciste?'),
+      pose: STRICT,
+    },
   ],
 };
 
@@ -176,6 +197,11 @@ export const thinking: Barks = {
       say: t("You're making a noise. Like the FRIDGE.", 'Estás haciendo un ruido. Como el REFRIGERADOR.'),
       pose: BLANK,
     },
+    {
+      say: t("It's a card, sweetie. Not a HAIRCUT.", 'Es una carta, mi cielo. No un corte de PELO.'),
+      pose: SMUG,
+    },
+    { say: t('Mommy can hear you thinking. It SQUEAKS.', 'Mami te oye pensar. RECHINAS.'), pose: BLANK },
   ],
   giggly: [
     {
