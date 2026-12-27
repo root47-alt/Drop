@@ -38,6 +38,12 @@ export interface Lamp {
   grown: number;
 }
 
+/** Things for Watt's counter. */
+export interface Wares {
+  lamps: LampId[];
+  tricks: TrickId[];
+}
+
 /** One of your twelve pictures. */
 export interface Picture {
   id: PictureId;
@@ -135,6 +141,10 @@ export interface Shop {
   lamps: (LampId | null)[];
   trick: TrickId | null;
   sticker: StickerId | null;
+  /** What a deed has just brought: these goods wear a ribbon. */
+  fresh: Wares;
+  /** You have done something here. From now on Watt takes nothing away from under your nose. */
+  isTouched: boolean;
   /** How often Watt has shown other goods. */
   rerolls: number;
   /** House rules for tomorrow: you choose one of these notes. */
@@ -177,6 +187,8 @@ export interface Stats {
   /** Rounds in which all four parts were caught. */
   fullConfessions: number;
   tricks: number;
+  /** Pictures that you have put a sticker on yourself. */
+  stuckOn: PictureId[];
   fullString: boolean;
   /** She stayed sober, but less than a tenth was missing. */
   lostByLittle: boolean;
@@ -192,7 +204,9 @@ export interface Run {
   /** How hard it is, from 1 on. */
   tariff: number;
   /** What Watt can sell in this run. */
-  range: { lamps: LampId[]; tricks: TrickId[] };
+  range: Wares;
+  /** What a deed has just brought, until he puts it on his counter. */
+  fresh: Wares;
   phase: Phase;
   /** Somebody went to bed in the middle of it. */
   gaveUp?: boolean;

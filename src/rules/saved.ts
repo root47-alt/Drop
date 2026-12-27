@@ -1,19 +1,23 @@
 /** Runs that come out of a save file. The game may have grown since they were saved. */
 import { LAMP_IDS } from './lamps.ts';
 import type { Run } from './model.ts';
-import { newRun } from './run.ts';
+import { newRun, noStats } from './run.ts';
+import { emptyShop } from './shop.ts';
 import { TRICK_IDS } from './tricks.ts';
 
-/** The saved run, if it can still be played. An older one may lack things that the rules count on by now. */
+/** The saved run, if it can still be played. Whatever the rules have learned to count since then begins at nothing. */
 export function playable(saved: Run | null | undefined): Run | null {
-  if (!saved) return null;
+  if (!saved || !knowsItsThings(saved)) return null;
   const today = newRun(0);
-  const isWhole = hasEverythingOf(today, saved) && hasEverythingOf(today.stats, saved.stats);
-  return isWhole && knowsItsThings(saved) ? saved : null;
+  const magic = { ...today.table.magic, ...saved.table.magic };
+  return {
+    ...today,
+    ...saved,
+    table: { ...today.table, ...saved.table, magic },
+    shop: saved.shop && { ...emptyShop(), ...saved.shop },
+    stats: { ...noStats(), ...saved.stats },
+  };
 }
-
-const hasEverythingOf = (today: object, saved: object): boolean =>
-  Object.keys(today).every((key) => key in saved);
 
 /** Lamps and tricks may have left the game since. */
 function knowsItsThings({ sockets, tricks }: Run): boolean {

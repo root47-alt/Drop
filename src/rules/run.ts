@@ -43,10 +43,12 @@ export interface RunOptions {
   gentle?: boolean;
 }
 
-const NO_STATS: Omit<Stats, 'caught'> = {
+/** What a run counts, before anything has happened. */
+export const noStats = (): Stats => ({
   rounds: 0,
   cards: 0,
   bestWatts: 0,
+  caught: { mouth: 0, eyes: 0, antennae: 0, wings: 0 },
   longestRow: 0,
   blackouts: 0,
   returned: 0,
@@ -66,10 +68,11 @@ const NO_STATS: Omit<Stats, 'caught'> = {
   blindNights: 0,
   fullConfessions: 0,
   tricks: 0,
+  stuckOn: [],
   fullString: false,
   lostByLittle: false,
   won: false,
-};
+});
 
 export function newRun(seed: number, options: RunOptions = {}, tell: Session['tell'] = () => {}): Run {
   const { start = 'leftovers', tariff = 1, lamps = LAMP_IDS, tricks = TRICK_IDS, gentle = false } = options;
@@ -83,6 +86,7 @@ export function newRun(seed: number, options: RunOptions = {}, tell: Session['te
     tariff,
     gentle,
     range: { lamps: lamps.filter((id) => !PLAIN_LAMPS.includes(id)), tricks: [...tricks] },
+    fresh: { lamps: [], tricks: [] },
     phase: 'card',
     night: 0,
     again: false,
@@ -106,7 +110,7 @@ export function newRun(seed: number, options: RunOptions = {}, tell: Session['te
     pastRules: [],
     table: { kissed: [] } as unknown as Run['table'],
     shop: null,
-    stats: { ...NO_STATS, caught: { mouth: 0, eyes: 0, antennae: 0, wings: 0 } },
+    stats: noStats(),
   };
   for (const picture of pickSome(random, run.pictures, stickers)) {
     [picture.sticker] = pickSome(random, STICKER_IDS, 1);
@@ -206,6 +210,7 @@ function choicesInTheShop(run: Run): Choice[] {
 /** Does what the player has chosen. Tells what happened, in the order in which it has to be shown. */
 export function play(run: Run, choice: Choice, tell: (event: Event) => void = () => {}): void {
   const session: Session = { run, tell };
+  if (run.shop) run.shop.isTouched = true;
   switch (choice.do) {
     case 'take':
       return takeCard(session, choice.card);

@@ -1,9 +1,9 @@
 /** Watt's lamp shop, between the nights. He sells light, and he buys dust. */
 import { HOUSE_RULE_IDS, houseRule, payFor, type HouseRuleId } from './houserules.ts';
 import { lampKind, type LampId } from './lamps.ts';
-import type { Run, Session } from './model.ts';
+import type { Run, Session, Shop, Wares } from './model.ts';
 import { NIGHTS, startNight } from './night.ts';
-import { pickSome } from './random.ts';
+import { pickSome, shuffle } from './random.ts';
 import { isLit } from './sockets.ts';
 import { STICKER_IDS, stickerKind } from './stickers.ts';
 import { houseRulesFrom, houseRulesOnLastNight } from './tariffs.ts';
@@ -16,10 +16,22 @@ export const FUSE_PRICE = 6;
 /** Watt shows stickers from the second evening on: one new thing at a time. */
 const FIRST_STICKER_NIGHT = 1;
 
+/** A counter with nothing on it. */
+export const emptyShop = (): Shop => ({
+  lamps: [],
+  trick: null,
+  sticker: null,
+  fresh: { lamps: [], tricks: [] },
+  isTouched: false,
+  rerolls: 0,
+  notes: [],
+  chosenNote: 0,
+});
+
 export function openShop({ run }: Session): void {
   run.phase = 'shop';
   for (const lamp of run.sockets) if (lamp) lamp.dark = false;
-  run.shop = { lamps: [], trick: null, sticker: null, rerolls: 0, notes: [], chosenNote: 0 };
+  run.shop = emptyShop();
   layOutGoods(run);
   run.shop.notes = run.again ? [run.tonight] : writeNotes(run);
   chooseNote({ run }, 0);
@@ -30,11 +42,46 @@ function layOutGoods(run: Run): void {
   const owned = run.sockets.map((lamp) => lamp?.id);
   shop.lamps = pickSome(
     run.random,
-    run.range.lamps.filter((id) => !owned.includes(id)),
+    run.range.lamps.filter((id) => !owned.includes(id) && !run.fresh.lamps.includes(id)),
     LAMPS_ON_THE_COUNTER,
   );
   shop.trick = pickSome(run.random, run.range.tricks, 1)[0] ?? null;
   shop.sticker = run.night >= FIRST_STICKER_NIGHT ? pickSome(run.random, STICKER_IDS, 1)[0] : null;
+  shop.fresh = { lamps: [], tricks: [] };
+  putOutFreshGoods(run, true);
+}
+
+// ------------------------------------------------------------------ what a deed has brought
+
+/**
+ * A deed has just been done, and Watt sells what it brings from now on. It lies on his counter as soon as there is a place.
+ * In the run of the day everything is there from the start, so nothing in it is ever new.
+ */
+export function bringToTheCounter(run: Run, { lamps, tricks }: Wares): void {
+  const { range, fresh } = run;
+  const newLamps = lamps.filter((id) => !range.lamps.includes(id));
+  const newTricks = tricks.filter((id) => !range.tricks.includes(id));
+  range.lamps.push(...newLamps);
+  range.tricks.push(...newTricks);
+  fresh.lamps.push(...newLamps);
+  fresh.tricks.push(...newTricks);
+  if (run.shop) putOutFreshGoods(run, !run.shop.isTouched);
+}
+
+/** New goods take the empty places. As long as you have not touched anything, others may also make room for them. */
+function putOutFreshGoods({ random, shop, fresh }: Run, canMakeRoom: boolean): void {
+  if (!shop || !(fresh.lamps.length || fresh.tricks.length)) return;
+  const isFree = (id: LampId | null): boolean => !id || (canMakeRoom && !shop.fresh.lamps.includes(id));
+  const places = shop.lamps.flatMap((id, place) => (isFree(id) ? [place] : []));
+  shuffle(random, places);
+  for (const place of places.slice(0, fresh.lamps.length)) {
+    shop.lamps[place] = fresh.lamps.shift()!;
+    shop.fresh.lamps.push(shop.lamps[place]);
+  }
+  const canChangeTrick = !shop.trick || (canMakeRoom && !shop.fresh.tricks.length);
+  if (!fresh.tricks.length || !canChangeTrick) return;
+  shop.trick = fresh.tricks.shift()!;
+  shop.fresh.tricks.push(shop.trick);
 }
 
 /** From the third night on she writes two notes and you choose one, the kinder note first. On the hardest nights there are two rules on each. */
@@ -81,10 +128,13 @@ export function buyTrick({ run }: Session): void {
   run.shop!.trick = null;
 }
 
-export function buySticker({ run }: Session, picture: number): void {
+export function buySticker({ run }: Session, nth: number): void {
   const sticker = run.shop!.sticker!;
+  const picture = run.pictures[nth];
+  const { stuckOn } = run.stats;
   pay(run, stickerKind(sticker).price);
-  run.pictures[picture].sticker = sticker;
+  picture.sticker = sticker;
+  if (!stuckOn.includes(picture.id)) stuckOn.push(picture.id);
   run.shop!.sticker = null;
 }
 

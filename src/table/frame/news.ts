@@ -17,8 +17,6 @@ const HEIGHT = 178;
 const GAPS = [33, 163, 296, 429] as const;
 /** Which gaps they take when one, two, three or four things are new. */
 const TAKEN: readonly (readonly number[])[] = [[], [2], [1, 3], [1, 2, 3], [0, 1, 2, 3]];
-/** What comes later peeps out above your lamps. */
-const ABOVE_YOUR_LAMPS = [229, 362, 96] as const;
 /** Neighbours need a little more room. */
 const sizeOf = (count: number): number => (count > 2 ? 0.88 : 1);
 /** A long text needs more time than a short one. Whoever is faster clicks. */
@@ -34,25 +32,23 @@ export class NewsWall {
   /** Below the things: the paper about the chosen one, and whatever else belongs there. */
   private readonly papers = h('div.fr-papers', null, this.paper);
   private readonly things: Novelty[];
-  /** They come after the next run. Until then only their lower ends can be seen. */
-  private readonly next: Novelty[];
   private readonly size: number;
 
   constructor(
     private readonly g: Game,
     private readonly sounds: FrameSounds,
-    { arrived, next, tariff }: News,
+    { arrived, tariff }: News,
     /** So far down may the papers reach. */
     private readonly lowest: number,
     /** A new lamp shines, and the room gets a little brighter. */
     private readonly onLight: () => void,
   ) {
-    const count = arrived.length + (tariff ? 1 : 0);
+    // The first of them have been told at the table already.
+    const shown = arrived.slice(-(GAPS.length - (tariff ? 1 : 0)));
+    const count = shown.length + (tariff ? 1 : 0);
     this.size = sizeOf(count);
-    this.next = noveltiesOf(g, next, this.size);
-    this.things = noveltiesOf(g, arrived, this.size);
+    this.things = noveltiesOf(g, shown, this.size);
     if (tariff) this.things.push(newTariff(g, tariff, this.size));
-    this.next.forEach((thing, nth) => this.hang(thing, ABOVE_YOUR_LAMPS[nth % ABOVE_YOUR_LAMPS.length]));
     this.things.forEach((thing, nth) => this.hang(thing, GAPS[TAKEN[count][nth]]));
     // Without anything new the papers lie at the bottom, so that her words above them stay readable.
     if (count) this.papers.style.top = `${HEIGHT * this.size + 22}px`;
@@ -88,10 +84,6 @@ export class NewsWall {
       this.tellOf(thing);
       await g.wait(thing === this.things.at(-1) ? LAST_ONE_MS : readingTime(thing));
     }
-    this.next.forEach(({ el }, nth) => {
-      el.classList.add('peeps');
-      swing(el, nth % 2 ? -6 : 6);
-    });
   }
 
   private hang(thing: Novelty, left: number): void {

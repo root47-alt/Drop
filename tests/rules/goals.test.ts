@@ -1,0 +1,207 @@
+import { describe, expect, it } from 'vitest';
+import { afterRun, beginRun, closeBooks, doneSince, keepBooks } from '../../src/rules/books.ts';
+import { DEED_IDS, deedKind, type DeedId } from '../../src/rules/deeds.ts';
+import { GOALS, goalsOf, nearestGoal, nextGoals, SURPRISES, type Goal } from '../../src/rules/goals.ts';
+import type { Run } from '../../src/rules/model.ts';
+import { FIRST_PLAN, newProfile, openedBy, rangeOf, type Profile } from '../../src/rules/profile.ts';
+import { newRun, play } from '../../src/rules/run.ts';
+import { bringToTheCounter } from '../../src/rules/shop.ts';
+import { tableWith } from './table.ts';
+
+/** Somebody who has only these goals left. */
+const profileWithOnly = (...open: DeedId[]): Profile => ({
+  ...newProfile(),
+  deeds: DEED_IDS.filter((id) => !open.includes(id)),
+});
+
+/** A run in which nothing has happened yet that a deed could ask for. */
+function quietRun(): Run {
+  const run = tableWith([]);
+  run.night = 0;
+  return run;
+}
+
+const over = (run: Run): Run => ({ ...run, phase: 'lost' });
+const idsOf = (goals: readonly Goal[]): DeedId[] => goals.map(({ deed }) => deed);
+
+describe('goals', () => {
+  it('are the first six deeds that are still to be done', () => {
+    const goals = goalsOf(newProfile(), null);
+    expect(goals).toHaveLength(GOALS);
+    expect(idsOf(goals)).toEqual(DEED_IDS.filter((id) => !SURPRISES.includes(id)).slice(0, GOALS));
+    for (const { deed, have, need, brings } of goals) {
+      expect(have).toBe(0);
+      expect(need).toBe(deedKind(deed).goal);
+      expect(brings).toEqual(openedBy(deed));
+    }
+  });
+
+  it('never name what only bad luck brings', () => {
+    let profile = newProfile();
+    while (nextGoals(profile).length) {
+      for (const id of nextGoals(profile)) expect(SURPRISES).not.toContain(id);
+      profile = { ...profile, deeds: [...profile.deeds, ...nextGoals(profile)] };
+    }
+    expect(profile.deeds).toHaveLength(DEED_IDS.length - SURPRISES.length);
+  });
+
+  it('say how far one has come: in this run, or in all of them', () => {
+    const profile = { ...profileWithOnly('rich', 'eightNights'), nightsWon: 5 };
+    const run = quietRun();
+    run.stats.mostDust = 17;
+    const have = (from: Run | null): Record<string, number> =>
+      Object.fromEntries(goalsOf(profile, from).map((goal) => [goal.deed, goal.have]));
+    expect(have(run)).toEqual({ rich: 17, eightNights: 5 });
+    expect(have(null)).toEqual({ rich: 0, eightNights: 5 });
+  });
+
+  it('stay for the whole run, also when they are done', () => {
+    const begun = beginRun(newProfile(), FIRST_PLAN);
+    const run = quietRun();
+    const before = idsOf(goalsOf(begun, run));
+    run.stats.caught.mouth = 99;
+    const profile = keepBooks(begun, run);
+    expect(profile.deeds).toEqual(['mouth']);
+    expect(idsOf(goalsOf(profile, run))).toEqual(before);
+    expect(goalsOf(profile, run).find(({ deed }) => deed === 'mouth')).toMatchObject({
+      have: deedKind('mouth').goal,
+      need: deedKind('mouth').goal,
+    });
+  });
+
+  it('move up when the run is over', () => {
+    const run = quietRun();
+    run.stats.caught.mouth = 99;
+    const { news, profile } = afterRun(beginRun(newProfile(), FIRST_PLAN), over(run));
+    expect(news.arrived).toEqual([{ deed: 'mouth', brings: openedBy('mouth') }]);
+    expect(idsOf(news.goals)).toEqual(nextGoals(profile));
+    expect(news.goals.filter(({ isNew }) => isNew)).toHaveLength(1);
+    expect(news.goals.at(-1)!.isNew).toBe(true);
+  });
+
+  it('are all that can be done in a run, except for what bad luck brings', () => {
+    const run = quietRun();
+    const later = DEED_IDS.filter((id) => !nextGoals(newProfile()).includes(id));
+    expect(later).toContain('hugeOverload');
+    Object.assign(run.stats, { mostOverload: 1000, lostRounds: 99 });
+    expect(keepBooks(beginRun(newProfile(), FIRST_PLAN), run).deeds).toEqual(['unlucky']);
+  });
+
+  it('are done at the first card if they were reached before they moved up', () => {
+    const profile = { ...profileWithOnly('eightNights'), nightsWon: 30 };
+    const [goal] = goalsOf(profile, null);
+    expect(goal).toMatchObject({ have: 8, need: 8 });
+    expect(keepBooks(beginRun(profile, FIRST_PLAN), quietRun()).deeds).toContain('eightNights');
+  });
+
+  it('of the run of the day bring no string', () => {
+    const daily = { ...FIRST_PLAN, day: '2026-12-27' };
+    const goals = beginRun(profileWithOnly('win', 'rich'), daily).running!.goals;
+    expect(goals).toEqual(['rich']);
+  });
+
+  it('know which one was nearly done', () => {
+    const profile = beginRun(profileWithOnly('rich', 'eightNights', 'present'), FIRST_PLAN);
+    const run = quietRun();
+    expect(nearestGoal(goalsOf(profile, run))).toBeNull();
+    run.stats.mostDust = 19;
+    expect(nearestGoal(goalsOf(profile, run))).toMatchObject({ deed: 'rich', have: 19, need: 20 });
+    run.stats.mostDust = 20;
+    expect(nearestGoal(goalsOf(profile, run))).toBeNull();
+  });
+});
+
+describe('what a deed brings', () => {
+  it('is there for the next run', () => {
+    expect(rangeOf(newProfile()).lamps).not.toContain('piggy');
+    expect(rangeOf({ ...newProfile(), deeds: ['rich'] }).lamps).toContain('piggy');
+  });
+
+  it('is known from then on, but not yours', () => {
+    const run = quietRun();
+    run.stats.mostDust = 20;
+    const begun = beginRun(profileWithOnly('rich'), FIRST_PLAN);
+    const profile = keepBooks(begun, run);
+    expect(doneSince(begun, profile)).toEqual(['rich']);
+    expect(profile.lamps).toEqual({ seen: ['piggy'], owned: [] });
+  });
+
+  it('stays, also if the run makes room for another one', () => {
+    const run = quietRun();
+    run.stats.mostDust = 20;
+    const profile = closeBooks(beginRun(profileWithOnly('rich'), FIRST_PLAN), { ...run, gaveUp: true });
+    expect(profile.deeds).toContain('rich');
+  });
+});
+
+describe('something new on his counter', () => {
+  /** A run of somebody who has done nothing yet, one flip away from Watt's counter. */
+  function almostAtTheCounter(seed = 5): Run {
+    const run = newRun(seed, rangeOf(newProfile()));
+    run.table.pairs = 2;
+    run.table.meter = { volts: run.limit, amps: 1 };
+    return run;
+  }
+
+  const moonAndCord = { lamps: ['moon'], tricks: ['cord'] } as const;
+  const bring = (run: Run): void =>
+    bringToTheCounter(run, { lamps: [...moonAndCord.lamps], tricks: ['cord'] });
+
+  it('lies there the next time you come, in the place of something else', () => {
+    const run = almostAtTheCounter();
+    bring(run);
+    play(run, { do: 'switch' });
+    expect(run.shop!.lamps).toHaveLength(4);
+    expect(run.shop!.lamps).toContain('moon');
+    expect(run.shop).toMatchObject({ trick: 'cord', fresh: moonAndCord });
+    expect(run.fresh).toEqual({ lamps: [], tricks: [] });
+  });
+
+  it('comes at once if the night that opened the shop has brought it', () => {
+    const run = almostAtTheCounter();
+    play(run, { do: 'switch' });
+    const before = [...run.shop!.lamps];
+    bring(run);
+    expect(run.shop!.lamps.filter((id) => !before.includes(id))).toEqual(['moon']);
+    expect(run.shop).toMatchObject({ trick: 'cord', fresh: moonAndCord });
+  });
+
+  it('takes only empty places while you are buying, and waits for the others', () => {
+    const run = almostAtTheCounter();
+    play(run, { do: 'switch' });
+    run.dust = 50;
+    play(run, { do: 'buy fuse' });
+    const before = [...run.shop!.lamps];
+    bring(run);
+    expect(run.shop!.lamps).toEqual(before);
+    expect(run.fresh.lamps).toEqual(['moon']);
+    play(run, { do: 'reroll' });
+    expect(run.shop!.lamps).toContain('moon');
+    expect(run.shop!.trick).toBe('cord');
+  });
+
+  it('hangs where you have just bought something', () => {
+    const run = almostAtTheCounter();
+    play(run, { do: 'switch' });
+    run.dust = 50;
+    play(run, { do: 'buy lamp', offer: 2, socket: 5 });
+    bring(run);
+    expect(run.shop!.lamps[2]).toBe('moon');
+  });
+
+  it('wears its ribbon only once', () => {
+    const run = almostAtTheCounter();
+    bring(run);
+    play(run, { do: 'switch' });
+    run.dust = 50;
+    play(run, { do: 'reroll' });
+    expect(run.shop!.fresh).toEqual({ lamps: [], tricks: [] });
+  });
+
+  it('is nothing new where everything is there from the start', () => {
+    const run = newRun(5);
+    bring(run);
+    expect(run.fresh).toEqual({ lamps: [], tricks: [] });
+    expect(new Set(run.range.lamps).size).toBe(run.range.lamps.length);
+  });
+});

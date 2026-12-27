@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { afterRun, beginRun, keepBooks } from '../../src/rules/books.ts';
-import { DEED_IDS, type DeedId } from '../../src/rules/deeds.ts';
+import { afterRun, beginRun, closeBooks, counts, keepBooks } from '../../src/rules/books.ts';
+import { DEED_IDS } from '../../src/rules/deeds.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
-import { ENDING_IDS } from '../../src/rules/endings.ts';
-import { deedsToAimAt, isClose, nearestDeed, nextPicture } from '../../src/rules/nearly.ts';
 import { NIGHTS } from '../../src/rules/night.ts';
 import {
   bestLiar,
@@ -18,8 +16,8 @@ import {
   type Plan,
   type Profile,
 } from '../../src/rules/profile.ts';
-import { randomFrom, rollBelow } from '../../src/rules/random.ts';
-import { choices, newRun, play } from '../../src/rules/run.ts';
+import { newRun } from '../../src/rules/run.ts';
+import { emptyShop } from '../../src/rules/shop.ts';
 import { HARDEST_TARIFF } from '../../src/rules/tariffs.ts';
 import { layCards, tableWith, take } from './table.ts';
 
@@ -54,11 +52,11 @@ describe('a profile', () => {
     expect(profile.plan).toEqual(FIRST_PLAN);
   });
 
-  it('opens nothing that needs a deed before the deed has brought it', () => {
+  it('opens nothing that needs a deed before the deed is done', () => {
     const range = rangeOf(newProfile());
     expect(range.strings).toEqual(['leftovers']);
     expect(range.lamps).not.toContain('disco');
-    expect(rangeOf({ ...newProfile(), arrived: ['confession'] }).lamps).toContain('disco');
+    expect(rangeOf({ ...newProfile(), deeds: ['confession'] }).lamps).toContain('disco');
   });
 
   it('gets exactly one new thing for every deed', () => {
@@ -70,16 +68,6 @@ describe('a profile', () => {
 });
 
 describe('the books of a run', () => {
-  it('count a deed at once, and tell of it when the run is over', () => {
-    const run = tableWith(['gold']);
-    run.stats.mostDust = 20;
-    const during = keepBooks(beginRun(newProfile(), FIRST_PLAN), run);
-    expect(during.deeds).toEqual(['rich']);
-    run.phase = 'lost';
-    const { news } = afterRun(during, run);
-    expect(news.arrived).toEqual([{ deed: 'rich', lamps: ['piggy'], tricks: [], strings: [] }]);
-  });
-
   it('do not change the profile they are given', () => {
     const before = beginRun(newProfile(), FIRST_PLAN);
     const copy = structuredClone(before);
@@ -89,14 +77,7 @@ describe('the books of a run', () => {
 
   it('note what was seen on the counter and what hung on the string', () => {
     const run = tableWith(['gold', 'eye']);
-    run.shop = {
-      lamps: ['moth', null],
-      trick: 'photo',
-      sticker: 'star',
-      rerolls: 0,
-      notes: [[]],
-      chosenNote: 0,
-    };
+    run.shop = { ...emptyShop(), lamps: ['moth', null], trick: 'photo', sticker: 'star' };
     const profile = keepBooks(newProfile(), run);
     expect(profile.lamps).toEqual({ seen: ['gold', 'eye', 'moth'], owned: ['gold', 'eye'] });
     expect(profile.tricks).toEqual({ seen: ['photo'], owned: [] });
@@ -117,6 +98,20 @@ describe('the books of a run', () => {
     expect(fooled).toEqual({ mouth: 0, eyes: 1, antennae: 0, wings: 0 });
     expect(bestLiar(fooled)).toBe('eyes');
     expect(bestLiar({ mouth: 0, eyes: 0, antennae: 0, wings: 0 })).toBeNull();
+  });
+
+  it('do not call somebody a liar who has pointed at the Blackout itself', () => {
+    const run = tableWith([]);
+    layCards(run, 'key', 'blackout');
+    run.tonight = ['earsShut'];
+    const events = take(run, 'blackout', 'eyes');
+    expect(keepBooks(newProfile(), run, events).running!.fooled.eyes).toBe(0);
+  });
+
+  it('count every night in which she has fallen asleep', () => {
+    const asleep: Event = { type: 'she flops', overload: 1, dust: 4, sentences: 3 };
+    const profile = keepBooks(newProfile(), tableWith([]), [asleep]);
+    expect(keepBooks(profile, tableWith([]), []).nightsWon).toBe(1);
   });
 });
 
@@ -215,67 +210,61 @@ describe('after a run', () => {
   });
 });
 
-describe('the next picture', () => {
-  it('is never one for which you would have to lose', () => {
-    const all = ENDING_IDS.map((_, nth) =>
-      nextPicture({ ...newProfile(), endings: ENDING_IDS.slice(0, nth) }),
-    );
-    for (const lost of ['goodnight', 'window', 'sleep', 'stairs', 'lightsout', 'knock']) {
-      expect(all).not.toContain(lost);
-    }
-    expect(all[0]).toBe('bzzt');
+describe('the run of the day', () => {
+  const daily: Plan = { start: 'gossip', tariff: 7, day: '2026-12-27' };
+
+  it('opens no tariff, and the start page knows nothing of it', () => {
+    const won = after(newProfile(), daily, NIGHTS);
+    expect(won.news).toMatchObject({ tariff: null, isFirstWin: false });
+    expect(hardestOpenTariff(won.profile)).toBe(1);
+    expect(bestWith(won.profile, 'gossip')).toBeNull();
+    expect(won.profile).toMatchObject({ runs: 1, wins: 1, streak: 1 });
   });
 
-  it('is missing when only her knock is still to come', () => {
-    const endings = ENDING_IDS.filter((id) => id !== 'knock');
-    expect(nextPicture({ ...newProfile(), endings })).toBeNull();
+  it('is only for fun the second time', () => {
+    const lost = after(newProfile(), daily, 2);
+    const again = after(lost.profile, daily, NIGHTS, 1_000_000).profile;
+    for (const key of [
+      'days',
+      'runs',
+      'wins',
+      'streak',
+      'moons',
+      'best',
+      'bestWatts',
+      'bestNight',
+    ] as const) {
+      expect(again[key], key).toEqual(lost.profile[key]);
+    }
+  });
+
+  it('cannot be tried again by giving up', () => {
+    const run = Object.assign(newRun(1, daily), { phase: 'lost', gaveUp: true });
+    const profile = closeBooks(beginRun(newProfile(), daily), run);
+    expect(profile.days).toEqual({ '2026-12-27': { night: 1, watts: 0, won: false } });
+    expect(beginRun(profile, daily).running!.isPractice).toBe(true);
   });
 });
 
-describe('the nearest deed', () => {
-  it('is one that is still open, and close when half of it is done', () => {
-    const run = tableWith([]);
-    run.night = 0;
-    expect(isClose(nearestDeed(newProfile(), run)!)).toBe(false);
-    expect(nearestDeed({ ...newProfile(), deeds: [...DEED_IDS] }, run)).toBeNull();
-    run.stats.blackouts = 7;
-    run.stats.mostDust = 19;
-    expect(nearestDeed(newProfile(), run)).toEqual({ deed: 'rich', have: 19, need: 20 });
-    expect(isClose(nearestDeed(newProfile(), run)!)).toBe(true);
-    expect(nearestDeed({ ...newProfile(), deeds: ['rich'] }, run)?.deed).toBe('blackouts');
+describe('a run that is given up', () => {
+  const givenUp = (night: number): Run => ({ ...finished(FIRST_PLAN, night, 500), gaveUp: true });
+
+  it('does not count before the second night, but what was done in it stays', () => {
+    const won = after(newProfile(), FIRST_PLAN, NIGHTS).profile;
+    const run = givenUp(1);
+    run.stats.lostRounds = 5;
+    expect(counts(run)).toBe(false);
+    const { deeds, streak, runs } = closeBooks(beginRun(won, FIRST_PLAN), run);
+    expect({ streak, runs }).toEqual({ streak: 1, runs: 1 });
+    expect(deeds).toContain('unlucky');
   });
 
-  it('is never one for which you would have to lose', () => {
-    const run = tableWith([]);
-    Object.assign(run.stats, { lostRounds: 4, lampsOut: 7, biggestLoss: 2999 });
-    const names = deedsToAimAt(newProfile(), run).map(({ deed }) => deed);
-    for (const bad of ['unlucky', 'kissedOut', 'bigLoss', 'closeCall']) expect(names).not.toContain(bad);
-    expect(names).toHaveLength(DEED_IDS.length - 4);
+  it('is a lost one from the second night on', () => {
+    expect(counts(givenUp(2))).toBe(true);
+    expect(closeBooks(beginRun(newProfile(), FIRST_PLAN), givenUp(2))).toMatchObject({ runs: 1, streak: 0 });
   });
 
-  it('is never one that is done but not written down yet', () => {
-    const run = tableWith([]);
-    run.stats.mostDust = 23;
-    const names = deedsToAimAt(newProfile(), run).map(({ deed }) => deed);
-    expect(names).not.toContain('rich');
-  });
-
-  it('stands at the top of a list of everything that is still open', () => {
-    const run = tableWith([]);
-    run.night = 0;
-    run.stats.mostDust = 19;
-    const profile = { ...newProfile(), deeds: ['win', 'mouth'] as DeedId[] };
-    const list = deedsToAimAt(profile, run);
-    expect(list[0]).toEqual({ deed: 'rich', have: 19, need: 20 });
-    expect(list.map(({ deed }) => deed)).not.toContain('win');
-    expect(list).toContainEqual({ deed: 'confession', have: 0, need: 1 });
-  });
-
-  it('hears of a Blackout that really was taken', () => {
-    const run = tableWith([]);
-    layCards(run, 'key', 'blackout');
-    run.tonight = ['earsShut'];
-    const events = take(run, 'blackout', 'eyes');
-    expect(keepBooks(newProfile(), run, events).running!.fooled.eyes).toBe(0);
+  it('is something else than a first night that was lost', () => {
+    expect(counts(finished(FIRST_PLAN, 1, 0))).toBe(true);
   });
 });

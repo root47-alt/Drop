@@ -1,14 +1,14 @@
 /** Keeps the books of a player: what happens in a run, and what is left of it when it is over. */
-import { deedsOf } from './deeds.ts';
-import { countWaiting, deliveriesAfterRun, type Delivery } from './delivery.ts';
-import { endingOf, type EndingId } from './endings.ts';
+import type { DeedId } from './deeds.ts';
+import { alsoEarnedBy, endingOf, type EndingId } from './endings.ts';
+import { deedsOf, goalsFor, goalsOf, nearestGoal, rewardOf, type Goal, type Reward } from './goals.ts';
 import { LAMP_IDS, type LampId } from './lamps.ts';
 import type { Event, Part, Run } from './model.ts';
-import { nearestDeed, type Nearly } from './nearly.ts';
 import {
   hardestOpenTariff,
   hasWonWith,
   noOneFooled,
+  openedBy,
   type Best,
   type Met,
   type Plan,
@@ -25,15 +25,21 @@ export interface Ended {
   isNew: boolean;
 }
 
+/** A goal for the next run. */
+export interface NextGoal extends Goal {
+  /** It has just moved up, because another one is done. */
+  isNew: boolean;
+}
+
 /** What the page after a run has to tell. */
 export interface News {
   ending: Ended;
-  /** New lamps, tricks and strings, and the deeds that have brought them. */
-  arrived: Delivery[];
-  /** What the next run will bring for sure, because it is earned already. */
-  next: Delivery[];
-  /** So many things are still to come. */
-  waiting: number;
+  /** What this run has brought: the deeds in the order in which they were done, each with its lamp, trick or string. */
+  arrived: Reward[];
+  /** What there is to do from now on. */
+  goals: NextGoal[];
+  /** The goal that this run came closest to without reaching it, or null if none was close. */
+  nearly: Goal | null;
   /** A tariff that has just opened. */
   tariff: number | null;
   /** The first run that this player has won with its tariff. */
@@ -46,15 +52,15 @@ export interface News {
   moons: LampId[];
   /** Nobody has told this player yet what they are. */
   isFirstMoon: boolean;
-  /** The open deed that this run came closest to. */
-  nearly: Nearly | null;
   /** Whose lies ended in a Blackout, and how often. */
   fooled: Record<Part, number>;
 }
 
-export const newRunning = (plan: Plan): Running => ({
+const newRunning = (plan: Plan, goals: DeedId[]): Running => ({
   plan,
   isPractice: false,
+  goals,
+  done: [],
   firsts: [],
   fooled: noOneFooled(),
   counted: false,
@@ -66,26 +72,42 @@ export function beginRun(profile: Profile, plan: Plan): Profile {
   return {
     ...profile,
     plan: plan.day ? profile.plan : plan,
-    running: { ...newRunning(plan), isPractice },
+    running: { ...newRunning(plan, goalsFor(profile, plan)), isPractice },
   };
 }
 
-/** Goes on with the notes about a run, or begins them for a run that has none. */
-const runningOf = ({ running }: Profile, { start, tariff }: Run): Running =>
-  running ?? newRunning({ start, tariff });
+/** Goes on with the notes about a run. For a run that has none, or older ones, whatever is missing begins here. */
+function runningOf(profile: Profile, { start, tariff }: Run): Running {
+  const plan = profile.running?.plan ?? { start, tariff };
+  return { ...newRunning(plan, goalsFor(profile, plan)), ...profile.running };
+}
 
 // ------------------------------------------------------------------ while a run is running
 
-/** Notes what has just happened. Deeds count at once: nobody loses them by leaving. */
+/** Notes what has just happened. Deeds count at once, and so does what they bring: nobody loses it by leaving. */
 export function keepBooks(before: Profile, run: Run, events: readonly Event[] = []): Profile {
   const profile = structuredClone(before);
   const running = (profile.running = runningOf(profile, run));
   noteThings(profile, running, run);
   noteLiars(running, events);
+  profile.nightsWon += events.filter(({ type }) => type === 'she flops').length;
   // Some deeds count over all runs, so they come last.
-  addNew(profile.deeds, deedsOf(run, profile));
+  noteDeeds(profile, running, run);
   return profile;
 }
+
+/** What a deed has brought is shown at once, so from now on this player knows it. */
+function noteDeeds(profile: Profile, running: Running, run: Run): void {
+  const done = addNew(profile.deeds, deedsOf(run, profile, running.goals));
+  running.done.push(...done);
+  for (const { lamps, tricks } of done.map(openedBy)) {
+    see(profile.lamps, lamps);
+    see(profile.tricks, tricks);
+  }
+}
+
+/** What was done between two states of the same books, in the order in which it happened. */
+export const doneSince = (before: Profile, { deeds }: Profile): DeedId[] => deeds.slice(before.deeds.length);
 
 function noteThings(profile: Profile, running: Running, run: Run): void {
   const lamps = run.sockets.flatMap((lamp) => (lamp ? [lamp.id] : []));
@@ -136,67 +158,70 @@ export const hearMumble = (profile: Profile, id: string): Profile =>
 /** The night it ended in, counted from 1. */
 export const lastNightOf = (run: Run): number => run.night + 1;
 
-/** Closes the books of a run, and tells what it was worth. What was earned earlier may arrive now. */
+/** Whoever goes to bed before the second night has not played: no statistics, no ending. Only what was done in it stays. */
+export const counts = ({ gaveUp, night }: Run): boolean => !gaveUp || night > 0;
+
+/** Closes the books of a run, and tells what it was worth. */
 export function afterRun(before: Profile, run: Run): { profile: Profile; news: News } {
   const profile = closeBooks(before, run);
   const running = profile.running!;
   const [wasOpen, isOpen] = [before, profile].map(hardestOpenTariff);
-  const arrived = deliveriesAfterRun(profile, profile.runs);
-  for (const delivery of arrived) receive(profile, delivery);
   const news: News = {
     ending: noteEnding(profile, running, run),
-    arrived,
-    next: deliveriesAfterRun(profile, profile.runs + 1),
-    waiting: countWaiting(profile),
+    arrived: running.done.map(rewardOf),
+    goals: goalsOf(profile, null).map((goal) => ({ ...goal, isNew: !running.goals.includes(goal.deed) })),
+    nearly: nearestGoal(goalsOf(profile, run)),
     tariff: isOpen > wasOpen ? isOpen : null,
     isFirstWin: hasWonWith(profile, run.tariff) && !hasWonWith(before, run.tariff),
     records: recordsOf(before, profile),
     firsts: running.firsts,
     moons: LAMP_IDS.filter((id) => (profile.moons[id] ?? 0) > (before.moons[id] ?? 0)),
     isFirstMoon: hasMoons(profile) && !hasMoons(before),
-    nearly: nearestDeed(profile, run),
     fooled: running.fooled,
   };
   return { profile: { ...profile, running: run.phase === 'won' ? running : null }, news };
 }
 
-/** Whoever comes back to a run that is won already sees the same picture again, and no other. */
-function noteEnding({ endings }: Profile, running: Running, run: Run): Ended {
+/**
+ * One picture for every run. What else it has earned waits for another run.
+ * Whoever comes back to a run that is won already sees the same picture again, and no other.
+ */
+function noteEnding(profile: Profile, running: Running, run: Run): Ended {
   const isWon = run.phase === 'won';
   if (isWon && running.wonIn) return { id: running.wonIn, isNew: false };
-  const id = endingOf(run, endings);
+  const id = endingOf(run, profile);
+  const isNew = addNew(profile.endings, [id]).length > 0;
+  addNew(profile.earned, alsoEarnedBy(run, profile.endings));
+  profile.earned = profile.earned.filter((other) => other !== id);
   if (isWon) running.wonIn = id;
-  return { id, isNew: addNew(endings, [id]).length > 0 };
-}
-
-/** The page after the run shows it, so from now on this player knows it. */
-function receive(profile: Profile, { deed, lamps, tricks }: Delivery): void {
-  profile.arrived.push(deed);
-  see(profile.lamps, lamps);
-  see(profile.tricks, tricks);
+  return { id, isNew };
 }
 
 /** Whoever wins and stays up comes here twice: then only the records can still change. */
 export function closeBooks(before: Profile, run: Run): Profile {
   const profile = keepBooks(before, run);
   const running = profile.running!;
-  noteBest(profile, run);
-  noteDay(profile, running, run);
-  if (!running.counted) countRun(profile, running, run);
+  const { plan, isPractice } = running;
+  if (isPractice) return profile;
+  if (plan.day) noteDay(profile, plan.day, run);
+  if (!counts(run)) return profile;
+  noteRecords(profile, run);
+  // The run of the day is a world of its own: it opens no tariff, and the start page knows nothing of it.
+  if (!plan.day) noteBest(profile, run, !running.counted);
+  if (!running.counted) countRun(profile, run);
+  running.counted = true;
   return profile;
 }
 
-function countRun(profile: Profile, running: Running, run: Run): void {
+function countRun(profile: Profile, run: Run): void {
   const { won } = run.stats;
   profile.runs++;
   if (won) {
     profile.wins++;
-    profile.best[run.start]![run.tariff].wins++;
     growMoons(profile, run);
   }
   profile.streak = won ? profile.streak + 1 : 0;
   profile.longestStreak = Math.max(profile.longestStreak, profile.streak);
-  running.counted = true;
 }
 
 /** Every lamp on the string remembers the hardest tariff it has won with. */
@@ -206,24 +231,25 @@ function growMoons({ moons }: Profile, { sockets, tariff }: Run): void {
 
 const hasMoons = ({ moons }: Profile): boolean => Object.keys(moons).length > 0;
 
-function noteBest(profile: Profile, run: Run): void {
-  const night = lastNightOf(run);
-  const watts = run.stats.bestWatts;
-  const byTariff = (profile.best[run.start] ??= {});
-  const best: Best = byTariff[run.tariff] ?? { night: 0, watts: 0, wins: 0 };
-  byTariff[run.tariff] = {
-    ...best,
-    night: Math.max(best.night, night),
-    watts: Math.max(best.watts, watts),
-  };
-  profile.bestNight = Math.max(profile.bestNight, night);
-  profile.bestWatts = Math.max(profile.bestWatts, watts);
+function noteRecords(profile: Profile, run: Run): void {
+  profile.bestNight = Math.max(profile.bestNight, lastNightOf(run));
+  profile.bestWatts = Math.max(profile.bestWatts, run.stats.bestWatts);
 }
 
-/** Only the first try counts. If it was won, the endless nights still belong to it. */
-function noteDay(profile: Profile, { plan: { day }, isPractice }: Running, run: Run): void {
-  if (!day || isPractice) return;
-  profile.days[day] = {
+/** The best with this string on this tariff. A win counts only once, however long the winner stays up. */
+function noteBest({ best }: Profile, run: Run, isFirstTime: boolean): void {
+  const byTariff = (best[run.start] ??= {});
+  const { night, watts, wins }: Best = byTariff[run.tariff] ?? { night: 0, watts: 0, wins: 0 };
+  byTariff[run.tariff] = {
+    night: Math.max(night, lastNightOf(run)),
+    watts: Math.max(watts, run.stats.bestWatts),
+    wins: wins + (run.stats.won && isFirstTime ? 1 : 0),
+  };
+}
+
+/** Only the first try counts, also if it was given up at once. If it was won, the endless nights still belong to it. */
+function noteDay({ days }: Profile, day: string, run: Run): void {
+  days[day] = {
     night: lastNightOf(run),
     watts: run.stats.bestWatts,
     won: run.stats.won,

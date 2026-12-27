@@ -21,12 +21,11 @@ export class Slip extends PaperSlip {
   /** It is not here yet. Instead of the tariff stands the deed that opens it. */
   showLocked(start: StringId): void {
     const { g } = this;
-    const deed = stringKind(start).deed!;
-    const isDone = g.data.profile.deeds.includes(deed);
+    const { text } = DEEDS[stringKind(start).deed!];
     this.write(
       ...this.about(start),
-      h('h3', null, g.tr(isDone ? START.onItsWay : START.stringLocked)),
-      h('p.fr-red', null, g.tr(isDone ? START.comesSoon : DEEDS[deed].text)),
+      h('h3', null, g.tr(START.stringLocked)),
+      h('p.fr-red', null, g.tr(text)),
     );
   }
 

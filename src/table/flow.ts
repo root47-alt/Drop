@@ -2,11 +2,13 @@
 import type { Game } from '../game.ts';
 import { RESULT, TITLE } from '../content/frame.ts';
 import { FIRST_RUN_SEED } from '../content/lessons.ts';
-import { afterRun, beginRun, closeBooks, keepBooks, newRunning } from '../rules/books.ts';
+import { afterRun, beginRun, closeBooks, counts, doneSince, keepBooks } from '../rules/books.ts';
 import { dailyOf } from '../rules/daily.ts';
+import type { DeedId } from '../rules/deeds.ts';
 import type { Run } from '../rules/model.ts';
-import { FIRST_PLAN, isNewcomer, rangeOf, type Plan, type Profile } from '../rules/profile.ts';
+import { FIRST_PLAN, isNewcomer, openedBy, rangeOf, type Plan, type Profile } from '../rules/profile.ts';
 import type { RunOptions } from '../rules/run.ts';
+import { bringToTheCounter } from '../rules/shop.ts';
 import type { StringId } from '../rules/strings.ts';
 import { lift } from '../scenes/play.ts';
 import { title } from '../scenes/title.ts';
@@ -18,7 +20,7 @@ import type { BillFacts } from './frame/bill.ts';
 import { showDeedNote } from './frame/deednote.ts';
 import type { AfterRun } from './frame/nextbuttons.ts';
 import { showResult } from './result.ts';
-import { visitShop } from './shop.ts';
+import { showNewGoods, visitShop } from './shop.ts';
 import { startPage } from './start.ts';
 import { startInSteps } from './steps.ts';
 import { isVisitDue, playVisit } from './visit.ts';
@@ -68,8 +70,18 @@ export function resumeRun(run: Run): Scene {
   };
 }
 
-/** Whoever gives up has lost, and sees the result like after any other run. */
-export const giveUpRun = (run: Run): Scene => resumeRun({ ...run, phase: 'lost', gaveUp: true });
+/** Whoever gives up has lost, and sees the result like after any other run. Before the second night there is nothing to see yet. */
+export function giveUpRun(run: Run): Scene {
+  const lost = givenUp(run);
+  return counts(lost) ? resumeRun(lost) : forgetTheRun;
+}
+
+const givenUp = (run: Run): Run => ({ ...run, phase: 'lost', gaveUp: true });
+
+async function forgetTheRun(g: Game): Promise<void> {
+  throwAwayRun(g);
+  g.flow(title);
+}
 
 /** ?table=7 starts a run with these cards, with everything in it. ?table=7&start=gossip&tariff=3 chooses the rest. */
 export function startRun(seed: number): Scene {
@@ -90,11 +102,12 @@ export async function mayStartAnew(g: Game): Promise<boolean> {
   });
 }
 
-/** A run that makes room for a new one counts as lost, unless nothing had happened in it yet. What it has earned comes later. */
+/** A run that makes room for something else has been given up, unless nothing had happened in it yet. */
 function throwAwayRun(g: Game): void {
   const run = g.data.table;
-  if (run?.stats.cards) g.data.profile = closeBooks(g.data.profile, run);
+  if (run?.stats.cards) g.data.profile = closeBooks(g.data.profile, isOver(run) ? run : givenUp(run));
   g.data.table = null;
+  g.store();
 }
 
 /** What is in the game for this player. In the run of the day it is everything, for everybody. */
@@ -138,17 +151,24 @@ function keepBooksOf(table: CardTable): void {
     const before = g.data.profile;
     const events = steps.map(({ event }) => event);
     g.data.profile = keepBooks(before, run, events);
+    if (!isOver(run)) for (const deed of doneSince(before, g.data.profile)) reward(table, deed);
     g.store();
-    const done = g.data.profile.deeds.filter((deed) => !before.deeds.includes(deed));
-    if (!isOver(run)) for (const deed of done) showDeedNote(g, deed);
   };
+}
+
+/** What a deed brings is there at once: a paper shows it, and Watt puts it on his counter. */
+function reward({ g, run }: CardTable, deed: DeedId): void {
+  showDeedNote(g, deed);
+  bringToTheCounter(run, openedBy(deed));
+  showNewGoods();
+  g.data.table = structuredClone(run);
 }
 
 async function playUntilTheEnd(table: CardTable): Promise<void> {
   const { g } = table;
   for (;;) {
     await playNights(table);
-    const { plan } = g.data.profile.running ?? newRunning(table.run);
+    const plan = g.data.profile.running?.plan ?? planOf(table.run);
     const facts = settleUp(table);
     if (facts.news.ending.isNew && isPlayed(table)) await showEnding(g, facts.news.ending.id);
     if (g.world.black) void lightUp(table); // somebody gave up, or came back to the bill
@@ -157,6 +177,8 @@ async function playUntilTheEnd(table: CardTable): Promise<void> {
     await table.perform({ do: 'stay up' });
   }
 }
+
+const planOf = ({ start, tariff }: Run): Plan => ({ start, tariff });
 
 /** By a person, not by a robot that has no time for pictures. */
 const isPlayed = ({ choose }: CardTable): boolean => choose === askForChoice;

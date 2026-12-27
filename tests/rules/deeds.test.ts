@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { beginRun, hearMumble, keepBooks } from '../../src/rules/books.ts';
-import { DEED_IDS, deedKind, deedsOf } from '../../src/rules/deeds.ts';
-import { FIRST_PLAN, newProfile } from '../../src/rules/profile.ts';
-import { newRun } from '../../src/rules/run.ts';
+import { hearMumble } from '../../src/rules/books.ts';
+import { DEED_IDS, deedKind, isDone, progressOf, type DeedId } from '../../src/rules/deeds.ts';
+import type { Run } from '../../src/rules/model.ts';
+import { newProfile } from '../../src/rules/profile.ts';
+import { newRun, play } from '../../src/rules/run.ts';
+import { emptyShop } from '../../src/rules/shop.ts';
 import { flip, layCards, loseRound, tableWith } from './table.ts';
 
 /** How the goals are written in the texts. */
@@ -23,9 +25,12 @@ const IN_WORDS: Record<number, RegExp> = {
   100_000: /100,000 W/,
 };
 
+/** Everything that somebody has done who plays for the first time. */
+const doneIn = (run: Run): DeedId[] => DEED_IDS.filter((id) => isDone(id, run, newProfile()));
+
 describe('deeds', () => {
   it('none is done when the first run begins', () => {
-    expect(deedsOf(newRun(1), newProfile())).toEqual([]);
+    expect(doneIn(newRun(1))).toEqual([]);
   });
 
   it('say in their text how far they go', () => {
@@ -41,7 +46,7 @@ describe('deeds', () => {
     run.table.meter = { volts: 300, amps: 11 };
     loseRound(run);
     expect(run.stats.biggestLoss).toBe(3300);
-    expect(deedsOf(run, newProfile())).toContain('bigLoss');
+    expect(doneIn(run)).toContain('bigLoss');
   });
 
   it('count a night that was won after three lost charges', () => {
@@ -69,9 +74,30 @@ describe('deeds', () => {
     }
   });
 
-  it('some count over all runs', () => {
-    let profile = beginRun(newProfile(), FIRST_PLAN);
-    for (let nth = 0; nth < 15; nth++) profile = hearMumble(profile, `sentence ${nth}`);
-    expect(keepBooks(profile, newRun(1)).deeds).toEqual(['sleepTalk', 'eightNights']);
+  it('want stickers that you have put there yourself', () => {
+    const run = newRun(1, { start: 'album' });
+    expect(run.pictures.filter(({ sticker }) => sticker)).toHaveLength(6);
+    expect(progressOf('stickers', run, newProfile())).toBe(0);
+    run.phase = 'shop';
+    for (const picture of [3, 4, 3]) {
+      run.shop = { ...emptyShop(), sticker: 'star' };
+      run.dust = 9;
+      play(run, { do: 'buy sticker', picture });
+    }
+    expect(progressOf('stickers', run, newProfile())).toBe(2);
+  });
+
+  it('some count over all runs, the nights and the things she says one by one', () => {
+    let profile = { ...newProfile(), nightsWon: 3 };
+    for (let nth = 0; nth < 15; nth++) profile = hearMumble(profile, `sentence ${nth}`) as typeof profile;
+    expect(progressOf('sleepTalk', null, profile)).toBe(15);
+    expect(progressOf('eightNights', null, profile)).toBe(3);
+  });
+
+  it('that belong to one run stand at nothing between two runs', () => {
+    const run = tableWith([]);
+    run.stats.mostDust = 12;
+    expect(progressOf('rich', run, newProfile())).toBe(12);
+    expect(progressOf('rich', null, newProfile())).toBe(0);
   });
 });

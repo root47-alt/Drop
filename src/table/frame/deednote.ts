@@ -3,7 +3,9 @@ import { NOTE } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { DEEDS, type DeedId } from '../../rules/deeds.ts';
+import { rewardOf } from '../../rules/goals.ts';
 import { doodlePic, note } from '../../ui/parts.ts';
+import { noveltiesOf } from './novelties.ts';
 import { FrameSounds } from './sounds.ts';
 import './deednote.css';
 
@@ -25,7 +27,7 @@ export function showDeedNote(g: Game, deed: DeedId): void {
     null,
     h('h3', null, doodlePic('tick', 44, '#1d7a4a', 13), g.tr(NOTE.done)),
     h('p', null, g.tr(DEEDS[deed].text)),
-    h('p.later', null, g.tr(NOTE.later)),
+    ...noveltiesOf(g, [rewardOf(deed)], 1).map(({ kind, name }) => h('p.later', null, `${kind}: ${name}`)),
   );
   const place = placeFor(g);
   const delay = untilItsTurn(place);
