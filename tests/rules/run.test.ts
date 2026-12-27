@@ -29,6 +29,10 @@ function playWildly(run: Run, seed: number, moves: number): Event[] {
 const shine = (run: Run, watts: number): Event[] => listen((note) => finishRound({ run, tell: note }, watts));
 
 describe('a run', () => {
+  it('has a whole number, whatever clock it was drawn from: the newspaper looks up its photo with it', () => {
+    expect(newRun(1735334402123.75).seed).toBe(1735334402123 >>> 0);
+  });
+
   it('is the same again with the same number and the same moves', () => {
     for (const seed of [3, 77, 4711]) {
       const [one, two] = [newRun(seed), newRun(seed)];
