@@ -14,8 +14,8 @@ function lid(up: boolean): string {
   for (let j = 0; j < 9; j++) { const off = 8 + j * 11, k = 1 - j / 9; let x = -80 + 260 * dice(j, 2 + z); while (x < W + 40) { const l = (140 + 760 * dice(Math.round(x) + j, 4 + z)) * (0.25 + 0.75 * k), n = Math.max(3, Math.round(l / 110)), p: P3[] = Array.from({ length: n + 1 }, (_, i) => { const q = x + (l * i) / n; return [q, edge(up, q) + s * (off + 3 * wob(i + j * 5, 6 + z)), (15 * k + 3) * Math.sin(Math.PI * (0.06 + 0.88 * (i / n))) ** 0.6 + 0.4]; }); r += ln(p, DARK, j * 17 + Math.round(x), 0.7, 5); x += l + (20 + 420 * (1 - k) ** 1.4) * (0.4 + dice(Math.round(x), j + z)); } }
   return svg(W, up ? UP : LOW, r);
 }
-export interface Eye { el: HTMLElement; /** 0 open, 1 shut. */ set(k: number): void }
+export interface Eye { el: HTMLElement; /** 0 open, 1 shut. `y` moves the place where the lids meet. */ set(k: number, y?: number): void }
 export function eyelids(): Eye {
   const make = (up: boolean): HTMLImageElement => { const i = h('img', { src: data(lid(up)), alt: '' }) as HTMLImageElement; i.style.left = '-40px'; return i; }, up = make(true), low = make(false);
-  return { el: h('div.en-eye', null, up, low), set(k) { up.style.transform = `translateY(${(lerp(-250, 664, k) - 860).toFixed(1)}px)`; low.style.transform = `translateY(${(lerp(1270, 596, k) - 240).toFixed(1)}px)`; } };
+  return { el: h('div.en-eye', null, up, low), set(k, y = 0) { up.style.transform = `translateY(${(lerp(-250, 664, k) - 860 + y).toFixed(1)}px)`; low.style.transform = `translateY(${(lerp(1270, 596, k) - 240 + y).toFixed(1)}px)`; } };
 }

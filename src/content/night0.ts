@@ -5,7 +5,7 @@ import type { Beat, NightScript } from './types.ts';
 export const SIGNED = { lamp: t('lumi, 26. here for: the lamp.', 'lumi, 26. motivo de la visita: la lámpara.'), toast: t('lumi, 26. here for: the toast.', 'lumi, 26. motivo de la visita: el pan tostado.'), again: t('lumi, 26. here for: see last week.', 'lumi, 26. motivo de la visita: véase la semana pasada.') };
 
 const inside: Beat[] = [
-  { fx: 'window-open' }, { fx: 'wind' },
+  { fx: 'eyes-open' }, { fx: 'window-open' }, { fx: 'wind' },
   { tell: t('Cold air comes in. Then a great deal of wing.', 'Entra aire frío. Luego entran unas alas enormes.'), meanwhile: [{ at: 0.55 }, { pose: { wings: 'open' } }] },
   { pose: { body: 'sit', eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'calm' } },
   { say: t("Hi, GORGEOUS!~ Mommy's HERE.", '¡Hola, PRECIOSA!~ Ya llegó MAMI.'), pose: { eyes: 'wide', look: 'lamp' } },
@@ -61,15 +61,16 @@ export const night0: NightScript = {
     { ask: [
       { t: t('Open the window', 'Abrir la ventana'), then: inside },
       { t: t('Pretend to sleep', 'Fingir que duermes'), then: [
-        { tell: t('You close your eyes. The light stays on. It is not a very good act.', 'Cierras los ojos. La luz sigue prendida. No engañas a nadie.') },
+        { tell: t('You close your eyes. The light stays on. It is not a very good act.', 'Cierras los ojos. La luz sigue prendida. No engañas a nadie.'), meanwhile: [{ fx: 'eyes-shut' }, { at: 0.75 }, { fx: 'eyes-peek' }] },
         { fx: 'tap' }, { fx: 'tap' },
-        { say: t('HELLO?~ Mommy can see you BREATHING.', '¿HOLA?~ Mami te está viendo RESPIRAR.') },
+        { say: t('HELLO?~ Mommy can see you BREATHING.', '¿HOLA?~ Mami te está viendo RESPIRAR.'), pose: { eyes: 'wide', look: 'you' } },
         { ask: [
           { t: t('Open the window', 'Abrir la ventana'), then: inside },
           { t: t('Snore a little', 'Roncar un poquito'), then: [
+            { fx: 'eyes-shut' },
             { say: t("Fine. Mommy will wait. Mommy's GREAT at waiting.", 'Está bien. Mami espera. Mami es BUENÍSIMA para esperar.') },
             { tell: t('She waits for eleven seconds.', 'Aguantó once segundos.') },
-            { fx: 'tap' }, { fx: 'tap' }, { fx: 'tap' },
+            { fx: 'tap' }, { fx: 'tap' }, { fx: 'tap' }, { fx: 'eyes-peek' },
             { ask: [
               { t: t('Open the window', 'Abrir la ventana'), then: inside },
               { t: t('Pull the blanket over your head', 'Taparte la cabeza con la cobija'), do: { ending: 'goodnight' } },

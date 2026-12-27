@@ -61,6 +61,8 @@ export type Fx =
   | 'startle' | 'wobble' | 'card-falls' | 'that-bulb' | 'red-dot'
   /** A plane over your city: a small light that blinks, and goes where her antennae say ({ ant: 'left' }, { ant: 'right' }). It lands behind the roofs. */
   | 'plane' | 'plane-lands'
+  /** Your own eyes. When you peek, there is a slit, and the window is in it. */
+  | 'eyes-shut' | 'eyes-peek' | 'eyes-open'
   /** Twice, under what was written last on the bill. */
   | 'underline'
   | 'tap' | 'knock' | 'thud' | 'fall' | 'fridge' | 'flicker' | 'thunder' | 'power-off' | 'power-on' | 'dust' | 'kiss' | 'bulb' | 'plug' | 'sparkle' | 'camera' | 'page' | 'door' | 'window' | 'toast' | 'wind' | 'click'

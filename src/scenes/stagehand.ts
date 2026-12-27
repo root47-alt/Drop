@@ -2,6 +2,7 @@ import type { Fx, Place, Prop, Sight, Spot, Stage } from '../content/types.ts';
 import type { Game } from '../game.ts';
 import { RULES } from '../content/night3.ts';
 import { holds, type Kept, type Run } from '../game/run.ts';
+import { eyelids, type Eye } from './ending/eye.ts';
 import type { T } from '../engine/i18n.ts';
 
 /**
@@ -20,6 +21,12 @@ function put(g: Game, x: Prop, on: boolean): Promise<void> {
   else if (x === 'moon') { const was = w.full; w.full = on ? 1 : 0; if (was === w.full || !on) return Promise.resolve(); }
   else if (x === 'toaster') { const T = w.things; if (on ? T.has('toasting') : !T.has('toasting') && !T.has('toasted')) return Promise.resolve(); T.delete('toasting'); T.delete('toasted'); if (on) { T.add('toasting'); g.snd.sfx('lipstick', { vol: 0.5, rate: 0.6, delay: 170 }); } }
   else { if (w.things.has(x) === on) return Promise.resolve(); if (x === 'tube' && g.run) w.props.score = [g.run.seen.won, g.run.seen.lost]; if (on) w.things.add(x); else { w.things.delete(x); if (x === 'tin') for (const y of ['stolen-spoon', 'stolen-bill'] as const) w.things.delete(y); } } g.snd.sfx(name, { vol: on ? vol : vol * 0.6, rate }); return g.wait(180);
+}
+/** Your own eyelids, painted black. They lie over the picture and under the words. */
+let lids: { eye: Eye; k: number } | null = null;
+function blink(g: Game, to: number, ms: number): Promise<void> {
+  if (!lids?.eye.el.isConnected) { if (!to) return Promise.resolve(); lids = { eye: eyelids(), k: 0 }; lids.eye.set(0); g.ui.hud.append(lids.eye.el); } const l = lids, from = l.k; g.snd.sfx('mask', { vol: 0.16, rate: 0.7 });
+  return g.dir.tween(ms, (t) => { l.k = from + (to - from) * t; l.eye.set(l.k, -252 * Math.min(1, l.k / 0.7)); /* they meet at the window */ }).then(() => { if (!l.k) l.eye.el.remove(); });
 }
 /** The directions that belong to the stage. null = not one of them. */
 export function direct(g: Game, f: Fx): Promise<void> | null {
@@ -50,6 +57,9 @@ export function direct(g: Game, f: Fx): Promise<void> | null {
     case 'shed': s.sfx('dust'); s.sfx('wing_flap', { vol: 0.35, rate: 0.8 }); w.shed(); return g.wait(420);
     case 'wipe': case 'wipe-both': g.ui.hush('writing'); s.sfx('dust', { vol: 0.8, rate: 0.7 }); s.sfx('wing_fold', { vol: 0.35 }); w.arms.wipe(f === 'wipe-both'); return g.wait(260);
     case 'window-open': case 'window-shut': { const open = f === 'window-open'; if (w.windowOpen === open) return Promise.resolve(); s.sfx(open ? 'window_open' : 'window_close'); w.windowOpen = open; w.shake(0.12); return g.wait(380); }
+    case 'eyes-shut': return blink(g, 1, 420);
+    case 'eyes-peek': return blink(g, 0.79, 700);
+    case 'eyes-open': return blink(g, 0, 300);
     case 'burnt': w.props.burn = 1; return Promise.resolve();
     case 'candle-hers': w.props.nearHer = true; s.sfx('tap', { vol: 0.6, rate: 0.8 }); return g.wait(180);
   }
