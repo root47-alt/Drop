@@ -6,6 +6,7 @@ import { Spring } from '../../engine/ease.ts';
 import { tr } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import { buy, canBuy, costOf, type Ware } from '../../game/run.ts';
+import { whole } from '../../ui/loud.ts';
 import { P } from '../../ui/strings_phone.ts';
 import { CREAM, INK, LIP, MINT, PINK, WARM, dot, drift, g as grp, hatch, lined, ln, path, poly, rnd, sh, sheet, svg, tone, uri, wob } from './draw.ts';
 import { NERVOUS, drawn, skin, strip, type App, type Live, type Phone } from './shell.ts';
@@ -32,8 +33,8 @@ export class Shop implements App {
   /** The paper on the counter: his one line, or what the thing does. */
   private show(relic = false): void {
     const s = this.sel, r = this.g.run!; for (const x of this.slots) { x.el.classList.toggle('on', x === s); this.price(x); } this.card.classList.toggle('talk', !s); this.buyB.classList.toggle('off', !s || s.sold); this.buyB.toggleAttribute('data-go', false);
-    if (!s) this.card.replaceChildren(h('img', { src: 'art/av/watt.webp', alt: '', draggable: false }), h('p', null, tr(this.line)));
-    else { const x = this.text(s.w), can = canBuy(r, s.w); this.card.replaceChildren(h('i.gap'), h('b', null, tr(x.name)), h('p', null, tr(x.rule)), ...(can === 'ok' || s.sold ? [] : [h('small', null, tr(can === 'dust' ? P.poor : s.w.kind === 'trick' ? P.noPocket : P.noSocket))])); this.buyB.textContent = tr(P.buy); this.buyB.classList.toggle('poor', can !== 'ok'); if (can === 'ok') this.buyB.dataset.go = 'buy'; skin(this.buyB, (w, hh) => strip(w, hh, 5, can === 'ok' ? PINK : '#8d8499', 7)); }
+    if (!s) this.card.replaceChildren(h('img', { src: 'art/av/watt.webp', alt: '', draggable: false }), h('p', null, ...whole(tr(this.line))));
+    else { const x = this.text(s.w), can = canBuy(r, s.w); this.card.replaceChildren(h('i.gap'), h('b', null, tr(x.name)), h('p', null, ...whole(tr(x.rule))), ...(can === 'ok' || s.sold ? [] : [h('small', null, tr(can === 'dust' ? P.poor : s.w.kind === 'trick' ? P.noPocket : P.noSocket))])); this.buyB.textContent = tr(P.buy); this.buyB.classList.toggle('poor', can !== 'ok'); if (can === 'ok') this.buyB.dataset.go = 'buy'; skin(this.buyB, (w, hh) => strip(w, hh, 5, can === 'ok' ? PINK : '#8d8499', 7)); }
     skin(this.card, (w, hh) => sheet(w, hh, s ? 14 + this.slots.indexOf(s) : 13, { torn: s ? 'b' : '', fill: s ? CREAM : '#f1e6cf', ink: 6, amp: 7 })); this.card.animate([{ transform: 'translateY(16px) rotate(1.4deg)' }, { transform: 'none' }], { duration: 170, easing: 'cubic-bezier(.2,1.6,.4,1)' }); if (relic) this.card.animate([{ transform: 'rotate(-1.4deg)' }, { transform: 'rotate(1.2deg)' }, { transform: 'none' }], { duration: 260 });
   }
   private pay(now: number): void {

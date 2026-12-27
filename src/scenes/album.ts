@@ -11,7 +11,7 @@ import type { Game } from '../game.ts';
 import { newRun, type Drawn, type Run } from '../game/run.ts';
 import { cornerArt, house, lampArt, receipt, sagging, tabArt, windowArt } from '../ui/album_art.ts';
 import { logo } from '../ui/logo.ts';
-import { face, thick } from '../ui/loud.ts';
+import { face, snug, thick, whole } from '../ui/loud.ts';
 import { Nav } from '../ui/nav.ts';
 import { btn, doodlePic, lettering, paint, print, win } from '../ui/parts.ts';
 import { BLUSH, CREAM, INK, PINK, WARM, at, dice, doodle, edges, hatch, line, paper, peg, poly, scribble, spot, svg, swash, tape, wob, type Doodle, type Sheet } from '../ui/scrawl.ts';
@@ -68,7 +68,7 @@ function endingsPage(p: Page): void {
   const hang = (i: number, e: HTMLElement, w: number): void => { const c = i % 5, r = Math.floor(i / 5), x = 50 + c * P, t = (x + w / 2) / W, y = Y0[r] + Math.sin(t * Math.PI) * 40; e.style.cssText += `;left:${x}px;top:${y + 14}px;--r:${(wob(i, 5) * 3.6).toFixed(1)}deg;--i:${i}`; e.append(h('span.peg', { html: `<svg viewBox="0 0 60 110" width="46" height="84">${peg(i + 1, ['#e8b878', '#ff9dc0', '#dfe5c8'][i % 3])}</svg>`, style: `left:${w / 2 - 23}px` })); leaf.append(e); };
   [...endings].sort((a, b) => a.n - b.n).forEach((e, i) => { const yes = got(e), im = h('img', { src: art(e.id), alt: '', draggable: false }); const b = h(`button.end1${yes ? '' : '.no'}`, { 'data-go': `ending.${e.id}`, onclick: () => bigEnding(p, e) }, print(im, 268, 153, { seed: e.n, pad: 10, foot: 46, cap: yes ? g.tr(e.name).toLowerCase() : '???' }), yes ? null : h('span.what', { html: svg(120, 130, unknown(e.n)) })); hang(i, b, 320); });
   const s = g.data.n, rows: [string, number][] = [[g.tr(M.stats.weeks), g.data.weeks], [g.tr(M.stats.hands), s.hands ?? 0], [g.tr(M.stats.won), s.won ?? 0], [g.tr(M.stats.dark), s.dark ?? 0], [g.tr(M.stats.best), g.data.best], [g.tr(M.stats.cord), s.cord ?? 0]];
-  if (endings.length < 15) hang(14, h('div.end1.bill', null, h('span', { html: svg(250, 280, receipt(250, 280)) }), h('div.rows', null, ...rows.map(([a, b]) => h('p', null, h('span', null, a), h('b', null, String(b)))))), 250);
+  const lines = rows.map(([a, b]) => h('p', null, h('span', null, a), h('b', null, String(b)))); if (endings.length < 15) hang(14, h('div.end1.bill', null, h('span', { html: svg(250, 280, receipt(250, 280)) }), h('div.rows', null, ...lines)), 250); requestAnimationFrame(() => { for (const x of lines) if (x.isConnected) snug(x, 60, x.offsetWidth, 28); });
 }
 /** Moths on the wall of her page, so thin that nobody looks at them twice. */
 const wallpaper = (): string => Array.from({ length: 28 }, (_, i) => { const x = 60 + (i % 7) * 232 + (Math.floor(i / 7) % 2) * 110, y = 60 + Math.floor(i / 7) * 262; return `<g transform="translate(${x} ${y}) rotate(${Math.round(wob(i, 2) * 24)}) scale(.62)" opacity=".5">${doodle('moth', '#8d2a69', 6, i % 5)}</g>`; }).join('');
@@ -78,7 +78,7 @@ const SIGN: Partial<Record<EndingId, Doodle>> = { goodnight: 'zzz', lightsout: '
 function bigEnding(p: Page, e: Ending): void {
   const { g } = p, yes = g.data.endings.includes(e.id), im = h('img', { src: art(e.id), alt: '', draggable: false }); g.snd.sfx('page'); p.nav.on = false;
   const w = win(g, { w: 1740, h: 990, y: 40, rot: 0.6, cls: 'tm-bigend', tape: false, sheet: { seed: e.n + 20, torn: 'r', ear: 'bl', drop: 18 }, dim: 0.72, first: (q) => q.querySelector<HTMLElement>('.tm-btn'), onClose: () => { p.nav.on = true; } });
-  w.page.append(h(`div.shot1${yes ? '' : '.no'}`, null, print(im, 1090, 623, { seed: e.n, pad: 20, foot: 22 }), yes ? null : h('span.what', { html: svg(120, 130, unknown(e.n)) }), h('span.tp1', { html: svg(230, 66, tape(230, 66, 5)) })), h('div.banner', null, lettering(yes ? g.tr(e.name) : g.tr(M.locked), e.n, 0.8)), h('p.closer', null, g.tr(yes ? e.closer : e.hint)),
+  w.page.append(h(`div.shot1${yes ? '' : '.no'}`, null, print(im, 1090, 623, { seed: e.n, pad: 20, foot: 22 }), yes ? null : h('span.what', { html: svg(120, 130, unknown(e.n)) }), h('span.tp1', { html: svg(230, 66, tape(230, 66, 5)) })), h('div.banner', null, lettering(yes ? g.tr(e.name) : g.tr(M.locked), e.n, 0.8)), h('p.closer', null, ...whole(g.tr(yes ? e.closer : e.hint))),
     h('p.no1', null, `${e.n}/${endings.length}`), h('span.sign', { html: svg(120, 120, `<g transform="translate(10 10)">${doodle(SIGN[e.id] ?? 'moth', yes ? PINK : '#b9add6', 5.5, e.n)}</g>`) }), h('div.stack', null, yes ? btn(g.tr(M.watch), () => { g.snd.sfx('ui_ok'); w.close(); p.leave(); replay(g, e.id); }, { seed: 4, fill: PINK, edge: INK, icon: 'eye', go: 'watch', cls: 'big' }) : null, btn(g.tr(M.back), () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 6, go: 'back', cls: 'big' })));
   const ban = w.page.querySelector<HTMLElement>('.banner')!; paint(ban, (a, b) => swash(a, b, { seed: e.n + 3, fill: INK, edge: PINK, run: 0.25 }));
 }

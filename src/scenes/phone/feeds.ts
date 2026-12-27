@@ -4,7 +4,7 @@ import { damp } from '../../engine/ease.ts';
 import { tr } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import type { Part } from '../../game/talk.ts';
-import { loud } from '../../ui/loud.ts';
+import { loud, whole } from '../../ui/loud.ts';
 import { scroller } from '../../ui/nav.ts';
 import { P } from '../../ui/strings_phone.ts';
 import { pace } from '../../ui/ui.ts';
@@ -52,7 +52,7 @@ export class NoLights implements App {
     if (e.practised) this.post(e.practised[part as 'eyes'], '', part); e.nolights.forEach((p, i) => this.post(p, e.day === 3 && i === 1 ? 'd3c' : e.day === 6 && i === 2 ? 'd6a' : '')); for (const s of e.secret ?? []) this.shut(s.trust, s.post); this.draw();
   }
   private post(p: Post, pic = '', part?: Part, top = false): HTMLElement {
-    const say = h('p'), el = h(`div.ph-line${part ? '.part' : pic ? '.has' : ''}`, null, part ? h('i.doodle', { html: svg(150, 150, grp(PRACTICE[part as 'eyes'](), 'translate(75 75)')) }) : null, h('div.tx', null, pic ? h('div.pic', { html: svg(230, 246, print()) }, picture(pic)) : null, say, p.at ? h('small') : null)); this.live.do(() => { say.textContent = bare(p.t); const at = el.querySelector('small'); if (at && p.at) at.textContent = `@ ${tr(p.at)}`; });
+    const say = h('p'), el = h(`div.ph-line${part ? '.part' : pic ? '.has' : ''}`, null, part ? h('i.doodle', { html: svg(150, 150, grp(PRACTICE[part as 'eyes'](), 'translate(75 75)')) }) : null, h('div.tx', null, pic ? h('div.pic', { html: svg(230, 246, print()) }, picture(pic)) : null, say, p.at ? h('small') : null)); this.live.do(() => { say.replaceChildren(...whole(bare(p.t))); const at = el.querySelector('small'); if (at && p.at) at.textContent = `@ ${tr(p.at)}`; });
     if (top) this.inner.prepend(el); else this.inner.append(el); return el;
   }
   /** What she says about you while you chat ends up here as well. */
@@ -70,7 +70,7 @@ export class NoLights implements App {
     if (s.open) return; if (this.trust() < s.trust) { this.g.snd.sfx('ui_deny', { vol: 0.6 }); s.el.animate([{ transform: 'translateX(-7px)' }, { transform: 'translateX(8px)' }, { transform: 'translateX(-4px)' }, { transform: 'none' }], { duration: 200 }); return; }
     // The lock gives way, the scribble is wiped off, and the line writes itself.
     s.open = true; this.g.snd.sfx('bulb_squeak', { vol: 0.5, rate: 1.3 }); this.g.snd.sfx('scratch', { delay: 260, vol: 0.5 }); this.phone.r.kick(5); const lock = s.el.querySelector<HTMLElement>('.lock')!, bar = s.el.querySelector<HTMLElement>('.bar')!; lock.innerHTML = svg(110, 120, padlock(true, WARM)); lock.animate([{ transform: 'rotate(-14deg) scale(1.3)' }, { transform: 'rotate(8deg) scale(1.1)', offset: 0.4 }, { transform: 'translateY(160px) rotate(60deg)', opacity: 0 }], { duration: 620, easing: 'ease-in', fill: 'forwards' }); bar.animate([{ clipPath: 'inset(-10px -10px -10px 0)' }, { clipPath: 'inset(-10px -10px -10px 100%)' }], { duration: 520, delay: 160, easing: 'ease-in-out', fill: 'forwards' });
-    const e = this.post(s.post); s.el.after(e); e.classList.add('told'); s.el.inert = true; const p = e.querySelector('p')!; const cs = [...tr(s.post.t)].map((c) => h('span', null, c)); p.replaceChildren(...cs); for (const c of cs) c.style.opacity = '0'; this.writing = { cs, n: 0, at: -0.45 }; this.goal = Math.max(0, e.offsetTop + e.offsetHeight - this.list.clientHeight + 40); s.el.classList.add('gone'); if (this.g.input.mode === 'keys') this.g.navs.at(-1)?.focus(this.list, true);
+    const e = this.post(s.post); s.el.after(e); e.classList.add('told'); s.el.inert = true; const p = e.querySelector('p')!; const cs: HTMLElement[] = [], letters = (t: string): HTMLElement[] => [...t].map((c) => { const e = h('span', null, c); cs.push(e); return e; }); p.replaceChildren(...whole(tr(s.post.t)).flatMap((n) => { if (typeof n === 'string') return letters(n); (n as HTMLElement).replaceChildren(...letters(n.textContent ?? '')); return [n]; })); for (const c of cs) c.style.opacity = '0'; this.writing = { cs, n: 0, at: -0.45 }; this.goal = Math.max(0, e.offsetTop + e.offsetHeight - this.list.clientHeight + 40); s.el.classList.add('gone'); if (this.g.input.mode === 'keys') this.g.navs.at(-1)?.focus(this.list, true);
   }
   step(dt: number): void {
     const w = this.writing; if (w) { w.at += dt * (this.g.ui.fast ? 20 : 1); while (w.n < w.cs.length && w.at > 0) { w.cs[w.n++].style.opacity = '1'; w.at -= 1 / pace('writing'); } if (w.n >= w.cs.length) this.writing = null; }

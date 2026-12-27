@@ -5,7 +5,7 @@ import type { Game } from '../game.ts';
 import { Nav } from './nav.ts';
 import { CREAM, INK, PINK, area, at, dice, doodle, drift, line, paper, peg, poly, scribble, edges, solid, spot, svg, swash, tape, uri, wob, type Doodle, type Sheet } from './scrawl.ts';
 import type { P2, P3 } from '../art/brush.ts';
-import { snug } from './loud.ts';
+import { snug, whole } from './loud.ts';
 import { S } from './strings.ts';
 import { M } from './strings_menu.ts';
 
@@ -79,7 +79,7 @@ export function ask(g: Game, text: string, yes: string, no: string, o: { danger?
 // ---------------------------------------------------------------- the controls of the options page
 /** A lamp switch. In a `panel` several of them stand side by side with the word below. */
 export function flip(on: () => boolean, set: (v: boolean) => void, label: string, g: Game, seed = 1, panel = false): HTMLElement {
-  const face = h('span.sw'), lb = h('span.lb', null, ...(panel && spaceless(getLang()) ? words(label, getLang()).map((w) => h('span', { style: 'white-space:nowrap' }, w.s)) : [label])) as HTMLElement; /* フルスクリーン stays in one piece */ const draw = (): void => { const v = on(); face.innerHTML = svg(154, 104, switchArt(v, seed)); e.classList.toggle('yes', v); e.setAttribute('aria-pressed', String(v)); state.textContent = g.tr(v ? M.on : M.off); }; const state = h('em');
+  const face = h('span.sw'), lb = h('span.lb', null, ...(panel ? whole(label) : [label])) as HTMLElement; /* フルスクリーン stays in one piece */ const draw = (): void => { const v = on(); face.innerHTML = svg(154, 104, switchArt(v, seed)); e.classList.toggle('yes', v); e.setAttribute('aria-pressed', String(v)); state.textContent = g.tr(v ? M.on : M.off); }; const state = h('em');
   const e = h(`button.tm-flip${panel ? '.panel' : ''}`, { onclick: () => { set(!on()); g.snd.sfx(on() ? 'bulb_on' : 'bulb_off', { vol: 0.5 }); draw(); face.animate([{ transform: 'scale(1.18) rotate(-4deg)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,1.7,.4,1)' }); }, ...(panel ? {} : { 'data-lr': '' }) }, lb, face, state) as HTMLElement; if (panel) requestAnimationFrame(() => { if (lb.isConnected) snug(lb, 120, 214); }); e.addEventListener('lr', (ev) => { if (((ev as CustomEvent<number>).detail > 0) !== on()) e.click(); }); draw(); return e;
 }
 /** A small lamp whose cap is at (x, 0). */

@@ -7,7 +7,7 @@ import { words } from '../../engine/words.ts';
 import type { Game, SaveData } from '../../game.ts';
 import { brushShape, paperShape } from '../../ui/ink.ts';
 import { logo } from '../../ui/logo.ts';
-import { face } from '../../ui/loud.ts';
+import { face, whole } from '../../ui/loud.ts';
 import { Nav } from '../../ui/nav.ts';
 import { CREAM, INK, LILAC, PINK, WARM, back, data, doodle, group, line, outline, peg, pin, scribble, sheet, sheetBack, stampFrame, svg, swipe, tape, type P3 } from '../../ui/scrap.ts';
 import { E } from '../../ui/strings_ending.ts';
@@ -37,7 +37,7 @@ function sheetOf(g: Game, e: Ending, fresh: boolean): HTMLElement {
   const name = h('div.en-name', null, h('span', null, g.tr(e.name))), no = art('div.en-no', svg(400, 88, tape(400, 88, e.n)) + `<b>${g.tr(E.no, { n: e.n, m: endings.length })}</b>`);
   return h('div.en-poster', { style: { width: `${PW}px`, height: `${PH}px` } }, art('div.en-paper', svg(PW, PH, sheet(PW, PH, { seed: e.n + 2, torn: e.n % 2 ? 'b' : 'br', line: 6, drop: 16 }))),
     h('div.en-pic', { style: { left: `${IX}px`, top: `${IY}px`, width: `${IW}px`, height: `${IH}px` } }, h('img', { src: picture(e.id), alt: '', draggable: false }), art('i', svg(IW, IH, frame(IW, IH, e.n)))),
-    name, h('div.en-closer', null, g.tr(e.closer)), art('div.en-logo', logo({ width: 236, lit: e.id !== 'lightsout' && e.id !== 'oldmaids' })), no,
+    name, h('div.en-closer', null, h('span', null, ...whole(g.tr(e.closer)))), art('div.en-logo', logo({ width: 236, lit: e.id !== 'lightsout' && e.id !== 'oldmaids' })), no,
     art('div.en-pin', svg(64, 64, pin(PINK, e.n))), fresh ? h('div.en-new', { style: { backgroundImage: sheetBack(300, 172, { seed: 4, line: 4, drop: 7 }) } }, art('i', svg(300, 172, group(stampFrame(250, 118), 24, 24))), h('b', null, g.tr(E.fresh))) : null);
 }
 

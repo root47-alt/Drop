@@ -8,3 +8,5 @@ html:is(:lang(zh-Hans), :lang(ja)) :is(.speech .loud, .ph-row.lumi b) { -webkit-
 /* Where English simply writes a capital, there is only the colour left to show it: the narrator, an answer, a friend. */
 html:is(:lang(zh-Hans), :lang(ja)) :is(.tell .loud, .choice.dark b) { color: var(--pink); }
 html:is(:lang(zh-Hans), :lang(ja)) :is(.choice:not(.dark) b, .ph-row:not(.lumi) .ph-b b) { color: #d9155a; }
+html:is(:lang(zh-Hans), :lang(ja)) .whole { white-space: nowrap; }
+html:lang(ja) .bill .rows { left: 22px; right: 18px; } /* kana are wide, this bill is not */
