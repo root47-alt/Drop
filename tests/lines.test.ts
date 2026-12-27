@@ -1,0 +1,14 @@
+import { describe, expect, it } from 'vitest';
+import { nextLine } from '../src/game/lines.ts';
+
+describe('her lines at the table', () => {
+  it('never come twice in a night, whatever was left in the bag, and then she is silent', () => {
+    const bags: Record<string, number[]> = { a: [2] }, told: string[] = [], out = Array.from({ length: 7 }, () => nextLine(bags, told, 'a', 5)); expect(out[0]).toBe(2); expect(new Set(out.slice(0, 5)).size).toBe(5); expect(out.slice(5)).toEqual([-1, -1]);
+  });
+  it('come back in a later night only when the whole list has been said', () => {
+    const bags: Record<string, number[]> = {}, seen: number[] = []; for (let night = 0; night < 3; night++) { const told: string[] = []; for (let k = 0; k < 2; k++) seen.push(nextLine(bags, told, 'a', 6)); } expect(new Set(seen).size).toBe(6);
+  });
+  it('do not mix up two lists, and survive a list that has become shorter', () => {
+    const told = ['a#0'], bags: Record<string, number[]> = { b: [0, 7, 9] }; expect(nextLine(bags, told, 'b', 2)).toBe(0); expect(nextLine(bags, told, 'b', 2)).toBe(1); expect(nextLine(bags, told, 'b', 2)).toBe(-1); expect(nextLine(bags, told, 'a', 1)).toBe(-1); expect(nextLine(bags, told, 'c', 0)).toBe(-1);
+  });
+});

@@ -11,10 +11,10 @@ for (const bot of ['blind', 'casual', 'reason', 'notes', 'greedy'] as Bot[]) {
   for (let i = 0; i < N; i++) {
     const rng = new Rng(i * 7919 + 5), run = R.newRun(i + 1, again); let died = 0, over = false; run.why = 'sleep';
     for (let n = 1; n <= 6 && !over; n++) {
-      const t = T[n]; run.night = n; const keep = JSON.stringify(run);
+      const t = T[n]; run.night = n; let open: R.Run | null = null;
       for (let attempt = 0; attempt < 12; attempt++) {
-        if (attempt) { Object.assign(run, JSON.parse(keep)); run.retry = 1; run.seed++; run.rng[0] ^= attempt * 977; }
-        if (n >= 3) run.rules = [rng.pick(R.offerRules(run))]; R.startNight(run); t.tries++; if (!attempt) { t.start += R.lights(run); t.dust += run.dust; t.tricks += run.tricks.length; }
+        if (open) Object.assign(run, R.tryAgain(open, JSON.parse(JSON.stringify(run)))); else { run.rules = []; R.startNight(run); run.met = true; open = JSON.parse(JSON.stringify(run)); } // the same second try as in the game
+        if (n >= 3) R.addRule(run, rng.pick(R.offerRules(run))); t.tries++; if (!attempt) { t.start += R.lights(run); t.dust += run.dust; t.tricks += run.tricks.length; }
         let b = newBelief(run.acting.length), dead = false, first = true, paid = false;
         for (run.hand = 0; run.hand < R.handsIn(run); run.hand++) {
           const old = run.acting; const dbl = R.doubleOffered(run) && (bot === 'blind' ? rng.chance(0.3) : bot === 'casual' ? rng.chance(0.4) && R.lights(run) > 4 : R.lights(run) > R.planOf(run).base + 2); const h = R.prepareHand(run, dbl); const c = h.cfg;

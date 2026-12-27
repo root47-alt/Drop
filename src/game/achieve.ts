@@ -34,7 +34,7 @@ export function watch(g: Game, show: (id: string) => void = notice(g)): void {
   };
   const after = <T extends object, K extends keyof T>(o: T, k: K): void => { const f = o[k] as unknown as (...a: unknown[]) => unknown; o[k] = ((...a: unknown[]) => { const v = f.apply(o, a); look(); return v; }) as unknown as T[K]; };
   after(g, 'store'); after(g, 'checkpoint'); after(g, 'tally'); after(g.world, 'setBulbs');
-  g.onUnlock = (id) => { if (window.shell?.steam !== true) show(id); }; // Steam hears of it in Game.unlock, and shows its own notice
+  g.onUnlock = show;
   // Saves from before this file existed, or a game that was closed between an ending and its stamp.
   for (const e of g.data.endings) if (!g.data.done.includes('end.' + e)) g.unlock('end.' + e);
 }

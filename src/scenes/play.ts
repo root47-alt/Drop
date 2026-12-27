@@ -1,4 +1,6 @@
-import type { Bark, Beat, Effects, EndingId, Fx, Pose } from '../content/types.ts';
+import type { Bark, Beat, Effects, EndingId, Fx, Pose, TrickId } from '../content/types.ts';
+import { iconUrl } from '../art/icons.ts';
+import { h } from '../engine/dom.ts';
 import { outCubic, inOutQuad } from '../engine/ease.ts';
 import { getLang, marked, type T } from '../engine/i18n.ts';
 import { vibrate } from '../engine/input.ts';
@@ -9,8 +11,11 @@ import { habit } from '../content/habits.ts';
 import { items } from '../content/index.ts';
 import { cutin } from '../ui/cutin.ts';
 import { closeUp } from '../ui/closeup.ts';
+import { blotShape, paperShape } from '../ui/ink.ts';
+import { whole } from '../ui/loud.ts';
 import { S } from '../ui/strings.ts';
 import { direct, scribble } from './stagehand.ts';
+import { trickText } from './hud.ts';
 
 /** Plays what the writers wrote: lines, poses, sounds, choices. Returns an ending when a choice leads to one. */
 export interface PlayOpt { /** What { fx: 'camera' } does here. On nights 3 and 7 the player draws her mouth. */ camera?: () => Promise<void>; /** A choice with { id: 'name' } opens the letters. */ name?: () => Promise<string>; /** Night music, for { fx: 'music' }. */ music?: () => void }
@@ -77,33 +82,50 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
   }
 }
 
-/** Applies what a choice changed and shows the parts that are not secret. */
-export function effects(g: Game, e: Effects): EndingId | null {
-  const r = g.run; if (!r) return e.ending ?? null; const a = apply(r, e);
-  if (a.trick) { g.ui.toast(S.plusTrick, { x: g.tr(items.tricks[a.trick]?.name ?? a.trick) }); g.snd.sfx('trick'); } else if (e.trick && a.trick === null) g.ui.toast(S.full); if (a.dust > 0) g.purse.gain(a.dust);
-  if (a.bulbs) { g.world.setBulbs(r.bulbs, false); g.snd.sfx('bulb_on'); g.ui.toast(S.plusLight); } return a.ending ?? null;
+/** Applies what a choice changed and shows the parts that are not secret. What wants a look of its own goes into `show`, and comes when her words about it are over. */
+export function effects(g: Game, e: Effects, show: (() => Promise<unknown>)[] = []): EndingId | null {
+  const r = g.run; if (!r) return e.ending ?? null; const a = apply(r, e), { trick } = a;
+  if (trick) show.push(() => gift(g, trick)); else if (e.trick) show.push(() => { g.purse.gain(1); return g.ui.line('paper', S.full); }); if (a.dust > 0) g.purse.gain(a.dust);
+  if (a.bulbs) { g.world.setBulbs(r.bulbs, false); g.snd.sfx('bulb_on'); const [x, y] = g.world.bulbAt(r.fresh?.i ?? r.bulbs.length - 1), e = h('div.plus', { style: { left: `${x}px`, top: `${y + 78}px` } }, g.tr(S.plusLight)); g.ui.top.append(e); void g.wait(2200).then(() => e.remove()); show.push(() => g.ui.rest(900)); } return a.ending ?? null;
 }
+/** A trick for your pocket. The first of its kind lies on the table until you have read what it does. Later you know it, and it only flies past. */
+export async function gift(g: Game, id: TrickId): Promise<void> {
+  const name = g.tr(items.tricks[id]?.name ?? id), first = g.first(`trick.${id}`), e = first ? h('div.newtrick', null, h('i', { style: { backgroundImage: iconUrl(id, 190) } }), h('div', null, h('small', null, g.tr(S.plusTrick, { x: '' }).replace(/[:：]?\s*$/, '')), h('b', null, name), h('span', null, ...whole(trickText(g, id)), h('i.mark')))) : h('div.newtrick.known', null, h('i', { style: { backgroundImage: iconUrl(id, 160) } }), h('b', null, name));
+  g.ui.hush(); g.ui.top.append(e); if (first) e.style.backgroundImage = paperShape(e.offsetWidth, e.offsetHeight, 7); else (e.firstChild as HTMLElement).style.background = `${iconUrl(id, 160)} center / 62% no-repeat, ${blotShape(200, 4, '#1d1233', '#ff3d8b')} center / 100% 100% no-repeat`; g.snd.sfx('trick'); const at = first ? 'rotate(-1.5deg)' : 'rotate(4deg)';
+  e.animate([{ transform: 'translate(-50%, 60px) rotate(9deg) scale(.7)', opacity: 0 }, { transform: `translate(-50%, 0) ${at}`, opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,1.4,.4,1)', fill: 'forwards' }); await g.wait(320);
+  if (first) { e.classList.add('ready'); await g.ui.next(); } else await g.ui.rest(850); // into the corner where your tricks lie during a hand
+  g.snd.sfx('card_place', { vol: 0.6 }); e.animate([{ transform: `translate(-50%, 0) ${at}`, opacity: 1 }, { transform: 'translate(calc(-50% + 840px), 90px) rotate(16deg) scale(.22)', opacity: 0.2 }], { duration: 340, easing: 'ease-in', fill: 'forwards' }); await g.wait(330); e.remove();
+}
+
+/** Her handwriting and the papers have their place on the left. A picture that lies there is put away first. */
+function clearLeft(g: Game): void { const c = g.ui.hud.querySelector<HTMLElement>('.cutin'); if (c && c.offsetLeft < 600) cutin(g, null); }
 
 export async function play(g: Game, beats: readonly Beat[] | null | undefined, o: PlayOpt = {}): Promise<EndingId | null> {
   const ui = g.ui, w = g.world; if (!beats) return null; const you = g.data.name ? { name: g.data.name } : undefined, soft = you && { name: small(you.name, getLang()) }; // she writes your name small, she says it with a capital
   for (let i = 0; i < beats.length; i++) {
     const b = beats[i];
+    if ('write' in b || 'paper' in b) clearLeft(g);
     if ('say' in b) { if (b.pose) void pose(g, b.pose); if (b.near) closeUp(g, b.near); humFor(g, b.pose, 1, b.say); await ui.line('speech', b.say, you); if (b.near) closeUp(g, null); }
     else if ('write' in b) { const own = b.write.en === '{habit}' && g.run ? habit(g.run) : null, text = own?.text ?? b.write, v = own ? { ...soft, ...own.v } : soft; if (b.pose) void pose(g, b.pose); if (b.on === 'glass' || b.on === 'fog') await fx(g, 'window-shut'); scribble(g, b.on); ui.put('writing', text, v); if (b.on) w.slates.write(b.on, ui.lines.writing, () => marked(text, v), b); else w.slates.free(); const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.next(); }
     else if ('paper' in b) { g.snd.sfx('page', { vol: 0.6 }); await ui.line('paper', b.paper); }
     else if ('tell' in b) { if (b.on) w.slates.leave(b.tell, w.arms.busy); await ui.line('tell', b.tell); }
     else if ('ask' in b) {
       ui.hush('tell', 'paper'); if (b.id === 'name' && o.name) { const n = await o.name(); if (g.run) g.run.words.name = n; g.data.name = n; g.store(); continue; }
-      ui.fast = g.input.held.has('skip'); const k = await ui.choose(b.ask.map((c) => ({ t: c.t }))); const c = b.ask[k]; ui.hush(); if (g.run && b.id) g.run.words[b.id] = String(k); if (c.do) { const e = effects(g, c.do); if (e) return e; } const e = await play(g, c.then, o); if (e) return e;
+      ui.fast = g.input.held.has('skip'); const k = await ui.choose(b.ask.map((c) => ({ t: c.t }))); const c = b.ask[k]; ui.hush(); if (g.run && b.id) g.run.words[b.id] = String(k); const show: (() => Promise<unknown>)[] = []; if (c.do) { const e = effects(g, c.do, show); if (e) return e; } const e = await play(g, c.then, o); if (e) return e; for (const f of show) await f();
     }
     else if ('pose' in b) { if (b.pose.body && b.pose.body !== w.lumi.body) ui.hush('speech'); /* a bubble must not hang where her mouth was */ await pose(g, b.pose, b.ms); }
     else if ('fx' in b) await fx(g, b.fx, o);
     else if ('wait' in b) { if (b.wait >= 900) ui.hush(); await g.wait(b.wait); }
     else if ('show' in b) cutin(g, b.show);
-    else if ('do' in b) { const e = effects(g, b.do); if (e) return e; }
+    else if ('do' in b) { const show: (() => Promise<unknown>)[] = [], e = effects(g, b.do, show); if (e) return e; for (const f of show) await f(); }
     else if ('if' in b) { const e = await play(g, g.run && holds(g.run, b.if) ? b.then : b.else, o); if (e) return e; }
   }
   return null;
+}
+
+/** What a scene has done to the room, without its words: for a night that is played on after a break, or played again. */
+export function leaves(g: Game, beats: readonly Beat[] | null | undefined): void {
+  const w = g.world; for (const b of beats ?? []) { if ('if' in b) leaves(g, g.run && holds(g.run, b.if) ? b.then : b.else); else if ('fx' in b) { if (b.fx === 'power-on') { w.candle = 0; w.showBulbs = 1; g.snd.ambience('room'); } else if (b.fx === 'stripe') w.stripe = 1; } }
 }
 
 /** A line during a hand. It does not stop the game: it stays long enough to be read and leaves by itself, or with `stay` when the player does the next thing. */
@@ -112,6 +134,6 @@ export function bark(g: Game, b: Bark | null, hold = 0, stay = false): void {
   // With cards in her hands she cannot turn her back: they would lie on it. She ducks instead, and comes up again.
   const L = g.world.lumi; if (b.pose?.body === 'turn') { void pose(g, { ...b.pose, body: 'low' }); void g.dir.wait((hold || 2.2) * 1000 + 200).then(() => { if (L.body === 'low') void pose(g, { body: 'sit' }); }); } else if (b.pose) void pose(g, b.pose);
   if (b.say) { humFor(g, b.pose, 0.8, b.say); g.ui.put('speech', b.say); g.ui.fadeAfter('speech', hold || 2.2); } else if (b.write) { g.snd.sfx('scratch', { vol: 0.4 }); g.ui.put('writing', b.write); g.world.slates.free(); g.ui.fadeAfter('writing', hold || 2.6); }
-  if (stay) g.ui.lines[b.say ? 'speech' : 'writing'].stay = true;
+  if (stay && (b.say || b.write)) g.ui.lines[b.say ? 'speech' : 'writing'].stay = true;
 }
 export const lit = (g: Game): number => (g.run ? lights(g.run) : 1);

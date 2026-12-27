@@ -61,7 +61,7 @@ Losing a hand costs *base* lights plus 1 for every time the Blackout **came back
 
 - Who is dealt the Blackout is drawn anew every night. Nobody knows it before the bet. With the Blackout in your hand the number of pairs is even.
 - From night 3 she asks **"Two lights?"** before each hand (*Double*): +1 light at stake, two prizes if you win. A hand with 4 or more at stake pays one more prize.
-- Zero lights on nights 1 to 6 = LIGHTS OUT. The same night starts again with one extra light. Nothing else is lost.
+- Zero lights on nights 1 to 6 = LIGHTS OUT. The same night starts again at the cards, with one light more than the last time (2 dust when every socket is taken). Nothing else is lost: what she has told you stays told, scenes you have seen are cut short, your answers count, and the house rule you had is offered again.
 
 ### 2.6 "Called it!"
 Take a harmless card that acting parts pushed: 1 dust shakes loose for each lie you caught (her mouth pays only once a night, and never when it has NO IDEA), and she is **flustered**.
@@ -75,9 +75,9 @@ Take a harmless card that acting parts pushed: 1 dust shakes loose for each lie 
 - With the sleep mask on she can only guess.
 
 ### 2.8 Rewards for a won hand: pick one
-- **Truth**: choose one of two questions. She answers in writing. Trust +1.
-- **Dare**: she does something silly. You get a trick (from night 3; before that 1 dust). Attachment +1.
-- **Dust**: +3 dust. Her wings wear one stage. Her mouth says "It grows BACK!" while her antennae droop.
+- **Truth**: choose one of two questions: what has just happened, and one of the big ones. She answers in writing. Trust +1.
+- **Dare**: she does something silly. From night 3 on you choose one of two tricks, before that you get 1 dust. Attachment +1.
+- **Dust**: +3 dust. Her wings wear one stage. No fanfare: the music stops, you see the wing from close by, and then she writes one line about it.
 
 ### 2.9 Special hands
 - **Night 5, by candle.** In the dark she does not act and she does not play to win. When she holds the Blackout she tells you where it is, in writing. When **you** hold it she rests a finger on a card and asks: "is it this one?" and **believes your answer**. A lie wins the hand and costs Trust, and she quotes it later. The truth loses the hand and earns Trust. No lights at stake.

@@ -1,5 +1,5 @@
 /** Scripted players. They see only what a person sees: icons, masks, and what the paper has proven. Used by the balance tools and the robot. */
-import { canFeed, give, isRisky, plan, take, touch, trusting, deal, type HandCfg, type HandState } from '../src/game/duel.ts';
+import { canFeed, give, isRisky, plan, spare, take, touch, trusting, deal, type HandCfg, type HandState } from '../src/game/duel.ts';
 import { price } from '../src/game/run.ts';
 import { photo, sugar, takeback, usable, type TrickCtx } from '../src/game/tricks.ts';
 import { feed } from '../src/game/duel.ts';
@@ -41,22 +41,24 @@ export function guide(bot: Bot, s: HandState, r: ReaderState, base: readonly Cue
   return base.map((c) => ({ ...c, lifted: c.id === lift, grip: asks && c.id === at ? grip : 0 }));
 }
 export interface Played { s: HandState; reader: ReaderState; b: Belief; fed: number; /** Lies of her body that you took: 1 dust each. */ called: number; /** The mouth, which pays once a night. */ mouth: number; bows: number; wool: boolean; used: TrickId[]; draws: number }
+/** The moments of a hand that she has lines for. */
+export type Happens = 'last' | 'youDodged' | 'youTook' | 'called' | 'bare' | 'sheDodged' | 'sheTook' | 'fed' | 'asks' | 'holdTake' | 'holdLeave' | 'letTake' | 'letLeave' | 'tells';
 /** Plays one hand. `lit` = lights left to give away. Tricks are used the moment they help. */
-export function playHand(bot: Bot, cfg: HandCfg, b: Belief, reader: ReaderState, lit: number, rng: Rng, tricks: TrickId[] = [], candle = false, asks = true): Played {
+export function playHand(bot: Bot, cfg: HandCfg, b: Belief, reader: ReaderState, lit: number, rng: Rng, tricks: TrickId[] = [], candle = false, asks = true, /** What happens, for whoever wants to know when she talks. */ on: (what: Happens) => void = () => {}): Played {
   let s = deal(cfg, rng.int(2 ** 31)), fed = 0, called = 0, mouth = 0, bows = 0, wool = false, draws = 0, letter = false; const left = [...tricks], used: TrickId[] = []; let seen = new Map<number, boolean>(), before: HandState | null = null;
   const ctx = (): TrickCtx => ({ before, wool, letter, lifted: null }); const use = (id: TrickId) => { const i = left.indexOf(id); if (i < 0 || bot === 'blind' || usable(s, id, ctx()) !== 'ok') return false; left.splice(i, 1); used.push(id); return true; };
   while (!s.over) {
     if (s.turn === 'you') {
-      const risky = isRisky(s); seen = new Map([...seen].filter(([id]) => s.lumi.some((c) => c.id === id)));
+      const risky = isRisky(s); if (risky && candle) on('tells'); else if (risky && s.lumi.length === 2) on('last'); seen = new Map([...seen].filter(([id]) => s.lumi.some((c) => c.id === id)));
       if (risky) { if (s.cfg.acting.length && use('sugar')) { const x = sugar(s); s = x.state; b = fresh(s); } if (choose(bot, s, b, rng, seen).risk > 0.3) { if (use('flashlight')) { const c = rng.pick(s.lumi.filter((x) => !seen.has(x.id))); seen.set(c.id, c.sym === 'blackout'); } else if (use('photo')) s = photo(s); } if (price(s) >= 2) if (use('sweater')) wool = true; }
-      let c = choose(bot, s, b, rng, seen); if (risky && bot !== 'blind' && canFeed(s, lit - fed) && c.risk * price(s) > 0.8 && lit - fed > price(s)) { s = feed(s); fed++; c = choose('logic', s, b, rng, seen); }
-      if (risky) { b = observe(b, s, c.id); draws++; } const prev = s; const t = take(s, c.id); const live = t.called.filter((p) => p !== 'mouth').length; called += live; if (t.called.includes('mouth')) mouth++; if (t.bow) bows++; s = t.state; if (live) b = shifted(b, s); before = t.blackout && !t.pair ? prev : null;
+      let c = choose(bot, s, b, rng, seen); if (risky && bot !== 'blind' && canFeed(s, lit - fed) && c.risk * price(s) > 0.8 && lit - fed > price(s)) { s = feed(s); fed++; on('fed'); c = choose('logic', s, b, rng, seen); }
+      if (risky) { b = observe(b, s, c.id); draws++; } const prev = s; const t = take(s, c.id); const live = t.called.filter((p) => p !== 'mouth').length; called += live; if (t.called.includes('mouth')) mouth++; if (t.bow) bows++; s = t.state; if (live) b = shifted(b, s); before = t.blackout && !t.pair ? prev : null; if (risky) on(t.blackout ? 'youTook' : live ? (spare(s).length ? 'called' : 'bare') : 'youDodged');
       if (before && use('takeback')) { s = takeback(before); seen = new Map(); before = null; }
-    } else if (candle) { const id = rng.pick(s.you).id; const odd = s.you.find((c) => c.id === id)!.sym === 'blackout'; const x = trusting(s, id, isRisky(s) && !odd); s = give(x.state, x.id, reader).state; }
+    } else if (candle) { const risky = isRisky(s), id = rng.pick(s.you).id; if (risky) on('asks'); const odd = s.you.find((c) => c.id === id)!.sym === 'blackout'; const x = trusting(s, id, isRisky(s) && !odd); const g = give(x.state, x.id, reader); s = g.state; if (risky && !s.over) on(g.blackout ? 'sheTook' : 'sheDodged'); }
     else {
       const base = inHand(s, rng); let q = base; if (isRisky(s) && use('letter')) { const odd = s.you.find((c) => c.sym === 'blackout')!; s = give(s, odd.id, reader).state; before = null; continue; }
-      if (isRisky(s)) { let at = -1; if (asks) { const t = touch(s, reader, base); s = t.state; at = t.id; } q = guide(bot, s, reader, base, at, asks, rng); }
-      const p = plan(s, reader, q); const g = give(p.state, p.id, reader, asks ? q : []); s = g.state; reader = g.reader; before = null;
+      const risky = isRisky(s); let at = -1; if (risky) { if (asks) { const t = touch(s, reader, base); s = t.state; at = t.id; on('asks'); } q = guide(bot, s, reader, base, at, asks, rng); }
+      const p = plan(s, reader, q); if (at >= 0) on(`${q.find((c) => c.id === at)!.grip > 0 ? 'hold' : 'let'}${p.id === at ? 'Take' : 'Leave'}`); const g = give(p.state, p.id, reader, asks ? q : []); s = g.state; reader = g.reader; before = null; if (risky && !s.over) on(g.blackout ? 'sheTook' : 'sheDodged');
     }
   }
   return { s, reader, b, fed, called, mouth, bows, wool, used, draws };

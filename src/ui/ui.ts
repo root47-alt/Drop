@@ -11,6 +11,10 @@ import { S } from './strings.ts';
 export type Voice = 'speech' | 'writing' | 'paper' | 'tell';
 export interface Option { t: T | string; sub?: T | string | (() => string); big?: boolean; dark?: boolean; off?: boolean; html?: string; cls?: string }
 const CPS: Record<Voice, number> = { speech: 44, writing: 30, paper: 90, tell: 62 };
+/** Stands for OK in a text about keys. It is drawn as the key itself: Enter, or the button of the pad that is in your hands (style.css). */
+const CAP = '\uE002';
+/** Whoever ends a line with a click or a key does not mean the answer that comes up in the same moment. Seconds. */
+const LOCK = 0.25;
 /** Signs per second at normal speed. A Chinese or Japanese sign takes as long as two letters. */
 export const pace = (k: Voice): number => CPS[k] * (spaceless(getLang()) ? 0.5 : 1);
 
@@ -20,7 +24,7 @@ class Line {
   set(say: () => string, seed: number): void {
     const text = say(); this.say = say; this.seed = seed; this.text = text; this.age = 0; this.asked = this.stay = this.seen = false; this.leave = Infinity; clear(this.body); this.cs = []; this.n = 0; this.at = 0; this.pause = 0; this.typing = true;
     // Words in capitals are her mouth putting on a show: bigger and brighter. On paper they are terms.
-    const mark = h('span.mark'), lang = getLang(), show = this.kind === 'speech' || this.kind === 'paper' || (this.kind === 'tell' && spaceless(lang)); for (const w of words(text, lang)) { if (w.space) { this.body.append(' '); continue; } const sung = w.sung && this.kind === 'speech', e = h(`span.w${w.loud && show ? '.loud' : ''}${sung ? '.sung' : ''}`); for (const ch of w.s) { const c = h(`span.c${sung && TILDE.test(ch) ? '.til' : ''}`, null, ch); if (sung) c.style.setProperty('--i', String(this.cs.length)); this.cs.push(c); e.append(c); } const l = w.hangs ? this.body.lastElementChild : null; if (l) { const both = h('span.whole'); l.replaceWith(both); both.append(l, e); } else this.body.append(e); } (this.body.lastElementChild ?? this.body).append(mark);
+    const mark = h('span.mark'), lang = getLang(), show = this.kind === 'speech' || this.kind === 'paper' || (this.kind === 'tell' && spaceless(lang)); for (const w of words(this.kind === 'paper' ? text.replace(/\bOK\b/g, CAP) : text, lang)) { if (w.space) { this.body.append(' '); continue; } const sung = w.sung && this.kind === 'speech', e = h(`span.w${w.loud && show ? '.loud' : ''}${sung ? '.sung' : ''}`); for (const ch of w.s) { const c = ch === CAP ? h('kbd.c', { 'data-b': 'A' }, 'Enter') : h(`span.c${sung && TILDE.test(ch) ? '.til' : ''}`, null, ch); if (sung) c.style.setProperty('--i', String(this.cs.length)); this.cs.push(c); e.append(c); } const l = w.hangs ? this.body.lastElementChild : null; if (l) { const both = h('span.whole'); l.replaceWith(both); both.append(l, e); } else this.body.append(e); } (this.body.lastElementChild ?? this.body).append(mark);
     this.el.classList.remove('on', 'ready', 'dim'); void this.el.offsetWidth; this.el.classList.add('on'); settle(getComputedStyle(this.body).display === 'inline' ? this.el : this.body); // the narrator's strip is a grid, the lines are one level deeper
     const w = this.el.offsetWidth, hh = this.el.offsetHeight; if (this.kind === 'tell') this.el.style.top = hh > 176 ? `${1066 - hh}px` : ''; /* three lines grow upwards, not over the edge */ if (this.kind === 'speech' || this.kind === 'tell') this.el.style.backgroundImage = brushShape(w, hh, seed % 7 + 1); else if (this.kind === 'paper') this.el.style.backgroundImage = paperShape(w, hh, seed % 9 + 1); else {
       const rows: number[][] = []; for (const e of this.body.children) { const x = e as HTMLElement, l = x.offsetLeft, t = x.offsetTop, r = l + x.offsetWidth, b = t + x.offsetHeight, last = rows[rows.length - 1]; if (last && Math.abs(last[1] - t) < 20) last[2] = Math.max(last[2], r); else rows.push([l, t, r, b]); }
@@ -54,7 +58,7 @@ export class Ui {
   onChar: (k: Voice, ch: string) => void = () => {};
   onSound: (name: string) => void = () => {};
   private waiter: (() => void) | null = null; private waited = 0; private seed = 1;
-  private pick: { els: HTMLButtonElement[]; i: number; cols: number; done: (i: number) => void; label: () => void } | null = null;
+  private pick: { els: HTMLButtonElement[]; i: number; cols: number; done: (i: number) => void; label: () => void; /** Seconds since the buttons came up. */ age: number } | null = null;
   /** Called with every open choice, for the robot and for the screenshots. */
   onChoice: ((opts: Option[], pick: (i: number) => void) => void) | null = null;
 
@@ -69,13 +73,14 @@ export class Ui {
   private key(k: Key): boolean {
     const p = this.pick; if (p) {
       const n = p.els.length, move = (d: number) => { let i = p.i; for (let s = 0; s < n; s++) { i = (i + d + n) % n; if (!p.els[i].disabled) break; } this.focus(i); };
-      if (k === 'left' || (k === 'up' && p.cols < 2)) move(-1); else if (k === 'right' || (k === 'down' && p.cols < 2)) move(1); else if (k === 'up') move(-p.cols); else if (k === 'down') move(p.cols); else if (k === 'ok') { if (p.i < 0) move(1); else p.els[p.i].click(); } else return false; return true;
+      if (k === 'left' || (k === 'up' && p.cols < 2)) move(-1); else if (k === 'right' || (k === 'down' && p.cols < 2)) move(1); else if (k === 'up') move(-p.cols); else if (k === 'down') move(p.cols); else if (k === 'ok') { if (p.age < LOCK && !this.fast) return true; if (p.i < 0) move(1); else p.els[p.i].click(); } else return false; return true;
     }
     return k === 'ok' ? this.tap() : false;
   }
   private focus(i: number): void { const p = this.pick; if (!p || i === p.i) return; p.els.forEach((e, k) => e.classList.toggle('sel', k === i)); p.i = i; this.onSound('ui_move'); }
 
   update(dt: number): void {
+    if (this.pick) this.pick.age += dt;
     for (const l of Object.values(this.lines)) { l.update(dt, this.fast, this.speed); if (l.on && !l.stay && l.age > l.leave && (this.fast || l.read)) l.hide(); }
     if (this.look && (this.look.left -= dt) <= 0) this.seen(); if (this.row.length && this.free) this.row.shift()!(); if (this.ear && !this.row.length && this.calm) { const f = this.ear; this.ear = null; f(); } if (!this.waiter) return; const typing = Object.values(this.lines).some((l) => l.typing); if (typing) { this.waited = 0; return; }
     if (this.waited === 0) for (const l of Object.values(this.lines)) if (l.on && l === this.lastLine) l.el.classList.add('ready'); this.waited += dt; if (this.fast ? this.waited > 0.05 : this.auto && this.waited > this.auto + weigh(this.lastLine?.text ?? '') * 0.028) this.go();
@@ -123,7 +128,7 @@ export class Ui {
   choose(opts: Option[], o: { high?: boolean; cols?: number; cls?: string } = {}): Promise<number> {
     return new Promise((done) => {
       const box = h(`div.choices${o.high ? '.high' : ''}${o.cls ? '.' + o.cls : ''}`); const els = opts.map((x, i) => {
-        const b = h(`button.choice${x.dark ? '.dark' : ''}${x.cls ? '.' + x.cls : ''}`, { disabled: !!x.off, onclick: () => finish(i), onpointerenter: (e: Event) => { if ((e as PointerEvent).pointerType === 'mouse') this.focus(i); } }) as HTMLButtonElement; box.append(b); return b;
+        const b = h(`button.choice${x.dark ? '.dark' : ''}${x.cls ? '.' + x.cls : ''}`, { disabled: !!x.off, onclick: () => { if (this.fast || (this.pick?.age ?? 0) >= LOCK) finish(i); }, onpointermove: (e: Event) => { if ((e as PointerEvent).pointerType === 'mouse' && this.input.mode === 'mouse') this.focus(i); } }) as HTMLButtonElement; box.append(b); return b;
       });
       const label = (): void => {
         els.forEach((b, i) => { const x = opts[i]; b.replaceChildren(...(x.html ? [h('span', { html: x.html })] : []), ...(x.big ? [h('span.big', null, ...caps(x.t))] : caps(x.t)), ...(x.sub ? [h('small', null, ...whole(typeof x.sub === 'function' ? x.sub() : tr(x.sub)))] : [])); });
@@ -131,7 +136,7 @@ export class Ui {
       };
       const finish = (i: number) => { if (!this.pick || els[i].disabled) return; this.pick = null; this.onSound('ui_ok'); box.remove(); done(i); };
       this.layer.append(box); label();
-      this.pick = { els, i: -1, cols: o.cols ?? 1, done: finish, label }; if (this.input.mode === 'keys') this.focus(els.findIndex((e) => !e.disabled)); this.onChoice?.(opts, finish);
+      this.pick = { els, i: -1, cols: o.cols ?? 1, done: finish, label, age: 0 }; if (this.input.mode === 'keys') this.focus(els.findIndex((e) => !e.disabled)); this.onChoice?.(opts, finish);
     });
   }
   /** Takes the open buttons away without an answer. */
