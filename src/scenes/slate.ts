@@ -30,21 +30,28 @@ export const canvas = (w: number, h: number): [HTMLCanvasElement, CanvasRenderin
 // ---------------------------------------------------------------- letters
 interface Letter { s: string; x: number; y: number; r: number; k: number }
 export interface Laid { list: Letter[]; size: number; w: number; h: number }
-export interface Room { wide: number; high: number; sizes: readonly number[]; /** Distance of the lines, in sizes. */ gap?: number; left?: boolean; /** Whose letters. */ font?: 'hand' | 'body'; seed?: number; /** How unsteady the hand is. */ shake?: number; /** Upright window bars in front of it: a row moves a little, so that they cover as few letters as possible. */ bars?: readonly (readonly [number, number])[]; /** The middle of each row, when they do not simply follow each other. */ rows?: (n: number, size: number) => P2[] }
+export interface Room { wide: number; high: number; sizes: readonly number[]; /** Distance of the lines, in sizes. */ gap?: number; left?: boolean; /** Whose letters. */ font?: 'hand' | 'body'; seed?: number; /** How unsteady the hand is. */ shake?: number; /** Upright window bars in front of it: a finger jumps over them, so no letter ever stands behind one. */ bars?: readonly (readonly [number, number])[]; /** From where to where the glass can be seen at this height. */ clear?: (y: number) => readonly [number, number]; /** The middle of each row, when they do not simply follow each other. */ rows?: (n: number, size: number) => P2[] }
+/** One row on a window. It moves a little to the side, or leaves a gap where a bar is, rather between two words than inside of one. Gives the place of every letter, and how much of the row does not fit. */
+function hop(all: readonly { s: string; x: number; w: number }[], from: number, [a0, a1]: readonly [number, number], bars: NonNullable<Room['bars']>): [at: number[], over: number] {
+  let at: number[] = [], over = 0, least = Infinity; const mid = from + (all.at(-1)!.x + all.at(-1)!.w) / 2; for (let d = -80; d <= 80; d += 4) {
+    let push = 0, pain = 0; const p = all.map((q, i) => { for (const [x0, x1] of bars) { const l = from + d + push + q.x + q.w * 0.08; if (l + q.w * 0.8 > x0 + 3 && l < x1 - 3) { const j = x1 - l + 1; push += j; pain += i && q.x - all[i - 1].x - all[i - 1].w > 2 ? j * 0.25 : j; } } return from + d + push + q.x; }), end = p.at(-1)! + all.at(-1)!.w, out = Math.max(0, a0 - p[0]) + Math.max(0, end - a1), cost = pain + out * 9 + Math.abs((p[0] + end) / 2 - mid) * 0.35;
+    if (cost < least) { least = cost; at = p; over = out; }
+  } return [at, over];
+}
 /** Puts a text into lines that fit, as big as possible, and shakes every letter a little: a finger is not a printer. Everything counts from the upper left corner of the block. */
 export function lay(text: string, o: Room): Laid {
-  const [, c] = canvas(2, 2), lang = getLang(), gap = o.gap ?? 1, seed = o.seed ?? 1, q = o.shake ?? 1, list = words(text, lang); let out: Laid = { list: [], size: 0, w: 0, h: 0 };
+  const [, c] = canvas(2, 2), lang = getLang(), gap = o.gap ?? 1, seed = o.seed ?? 1, q = o.shake ?? 1, list = words(text, lang); let out: Laid = { list: [], size: 0, w: 0, h: 0 }, over = 0;
   for (const size of o.sizes) {
     c.font = `${size}px ${face(o.font ?? 'hand')}`; const long = (s: string): number => c.measureText(s).width, rows: { s: string; x: number }[][] = [[]], ends = [0]; let at = 0; const next = (): void => { rows.push([]); ends.push(0); at = 0; }, put = (s: string, l: number): void => { rows.at(-1)!.push({ s, x: at }); at += l; ends[rows.length - 1] = at; };
     if (spaceless(lang)) { let x = 0; const p = list.map((w) => { const l = long(w.s), r = { s: w.s, x, w: l }; x += l; return r; }), cut = new Set(fold(p, o.wide)); p.forEach((a, i) => { if (a.s.trim()) put(a.s, a.w); else at += a.w; if (cut.has(i)) next(); }); }
     else for (const w of list) { const l = long(w.space ? ' ' : w.s); if (w.space) { if (at) at += l; continue; } if (at + l > o.wide && at) next(); put(w.s, l); }
-    const mids = o.rows?.(rows.length, size), w = Math.max(...ends); out = { list: [], size, w: mids ? o.wide : w, h: rows.length * size * gap };
+    const mids = o.rows?.(rows.length, size), w = Math.max(...ends); out = { list: [], size, w: mids ? o.wide : w, h: rows.length * size * gap }; over = 0;
     rows.forEach((r, j) => {
-      const all = r.flatMap((p) => { const l = [...p.s]; return l.map((s, i) => ({ s, x: p.x + long(l.slice(0, i).join('')), w: long(s) })); }); let from = mids ? mids[j][0] - ends[j] / 2 : o.left ? 0 : (w - ends[j]) / 2;
-      if (o.bars) { const bad = (d: number): number => all.reduce((n, a) => n + o.bars!.reduce((q, [x0, x1]) => q + Math.max(0, Math.min(from + d + a.x + a.w * 0.86, x1) - Math.max(from + d + a.x + a.w * 0.1, x0)) / a.w, 0), Math.abs(d) * 0.006); let best = 0; for (let d = -36; d <= 36; d += 4) if (bad(d) < bad(best)) best = d; from += best; }
-      all.forEach((a, n) => { const k = out.list.length; out.list.push({ s: a.s, x: from + a.x, y: (mids ? mids[j][1] + size * 0.3 : (j + 0.76) * size * gap) + q * size * (0.03 * Math.sin(n * 0.55 + j * 2 + seed) + 0.03 * (dice(k, seed) - 0.5)), r: q * 0.08 * (dice(k, seed + 3) - 0.5), k: 1 + q * 0.1 * (dice(k, seed + 5) - 0.5) }); });
+      const all = r.flatMap((p) => { const l = [...p.s]; return l.map((s, i) => ({ s, x: p.x + long(l.slice(0, i).join('')), w: long(s) })); }), from = mids ? mids[j][0] - ends[j] / 2 : o.left ? 0 : (w - ends[j]) / 2; let at: number[] | null = null;
+      if (o.bars && mids && all.length) { const [p, n] = hop(all, from, o.clear?.(mids[j][1]) ?? [0, o.wide], o.bars); at = p; over = Math.max(over, n); }
+      all.forEach((a, n) => { const k = out.list.length; out.list.push({ s: a.s, x: at ? at[n] : from + a.x, y: (mids ? mids[j][1] + size * 0.3 : (j + 0.76) * size * gap) + q * size * (0.03 * Math.sin(n * 0.55 + j * 2 + seed) + 0.03 * (dice(k, seed) - 0.5)), r: q * 0.08 * (dice(k, seed + 3) - 0.5), k: 1 + q * 0.1 * (dice(k, seed + 5) - 0.5) }); });
     });
-    if (out.h <= o.high && Math.max(...ends) <= o.wide) break;
+    if (out.h <= o.high && Math.max(...ends) <= o.wide && over < 2) break;
   }
   return out;
 }
@@ -108,8 +115,8 @@ type Pen = (c: CanvasRenderingContext2D, l: Letter, x: number, y: number, size: 
 interface Kind { size: (l: Laid) => [number, number]; room: (seed: number, mirrored: boolean) => Room; paint: (c: CanvasRenderingContext2D, w: number, h: number, seed: number) => void; pen: Pen; at: [number, number, number]; /** Where the text begins, when it does not stand in the middle. */ from?: [number, number] }
 /** The panes in the picture of the window (world.ts, GLASS), its two upright bars, and the rows above and below the one that lies across. The moon needs the upper half for itself, as long as there are not too many words. */
 export const PANES = { w: 562, h: 640 } as const; const BARS = [[136, 160], [349, 373]] as const, RULE = 78;
-const across = (mirrored: boolean) => (n: number, size: number): P2[] => { const low = Math.min(n, size * 3.1 < 300 ? 3 : 2), up = n - low, x = (v: number): number => (mirrored ? PANES.w - v : v); return [...Array.from({ length: up }, (_, i): P2 => [x(256), 292 - (up - 1 - i) * size * 1.02 - size * 0.04]), ...Array.from({ length: low }, (_, i): P2 => [x(272), 344 + size * 0.46 + (270 - low * size * 1.02) * 0.4 + i * size * 1.02])]; };
-const pane = (sizes: readonly number[]) => (seed: number, mirrored: boolean): Room => ({ wide: 474, high: 560, sizes, gap: 1.02, seed, rows: across(mirrored), bars: BARS.map(([a, b]) => (mirrored ? [PANES.w - b, PANES.w - a] : [a, b])) });
+const across = (mirrored: boolean) => (n: number, size: number): P2[] => { const low = Math.min(n, size * 3.1 < 300 ? 3 : 2), up = n - low, x = (v: number): number => (mirrored ? PANES.w - v : v); return [...Array.from({ length: up }, (_, i): P2 => [x(261), 292 - (up - 1 - i) * size * 1.02 - size * 0.2]), ...Array.from({ length: low }, (_, i): P2 => [x(281), 344 + size * 0.46 + (270 - low * size * 1.02) * 0.4 + i * size * 1.02])]; };
+const pane = (sizes: readonly number[]) => (seed: number, mirrored: boolean): Room => ({ wide: 474, high: 560, sizes, gap: 1.02, seed, rows: across(mirrored), bars: BARS.map(([a, b]) => (mirrored ? [PANES.w - b, PANES.w - a] : [a, b])), clear: (y) => { const a = 14, b = y < 318 ? 508 : 548; /* the cupboard covers a corner */ return mirrored ? [PANES.w - b, PANES.w - a] : [a, b]; } });
 /** The bill, in stage pixels: how big, where its first row begins, how much of it can be written on. Number four has its number in her hand and the rest in yours. */
 const BILL = { w: 520, h: 484, x: 40, wide: 440, size: 43, gap: 5, yours: 48 } as const;
 /** Where the first row stands on it, and how much of the paper can be written on: the roll itself lies across the top of the strip. */

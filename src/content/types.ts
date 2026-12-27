@@ -28,8 +28,8 @@ export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wing
  */
 export type Spot = 'table' | 'book' | 'square' | 'bill' | 'roll' | 'note' | 'glass' | 'fog';
 
-/** What the story of a night puts down. `plate` = with toast on it. `toaster` = yours, with the lever down: it glows orange under her chin until { fx: 'toast' }. `curtain` is the neighbour's, around her shoulders; `tube` = all that is left of the toilet paper, with the score of the week on it. `book`, `square`, `bill`, `roll` and `note` are pages to write on, `fog` is on the window; `stub` is last week's candle on the window sill; `moon` is as big as the window behind her, and sets with the dawn. */
-export type Prop = 'leaf' | 'leaf2' | 'tin' | 'plate' | 'crumbs' | 'toaster' | 'bike' | 'candle' | 'stub' | 'curtain' | 'tube' | 'book' | 'square' | 'bill' | 'roll' | 'note' | 'fog' | 'moon';
+/** What the story of a night puts down. `plate` = with toast on it. `toaster` = yours, with the lever down: it glows orange under her chin until { fx: 'toast' }. `stolen-spoon` and `stolen-bill` are yours and stick out of her `tin`: they leave with it. `curtain` is the neighbour's, around her shoulders; `tube` = all that is left of the toilet paper, with the score of the week on it. `book`, `square`, `bill`, `roll` and `note` are pages to write on, `fog` is on the window; `stub` is last week's candle on the window sill; `moon` is as big as the window behind her, and sets with the dawn. */
+export type Prop = 'leaf' | 'leaf2' | 'tin' | 'stolen-spoon' | 'stolen-bill' | 'plate' | 'crumbs' | 'toaster' | 'bike' | 'candle' | 'stub' | 'curtain' | 'tube' | 'book' | 'square' | 'bill' | 'roll' | 'note' | 'fog' | 'moon';
 /** What the camera can go and look at. `far` brings it back. */
 export type Sight = 'table' | 'window' | 'bulbs' | 'candle' | 'leaf' | 'plate' | 'bike' | 'stub';
 
