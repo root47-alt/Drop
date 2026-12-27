@@ -21,10 +21,10 @@ import { Purse } from './ui/purse.ts';
 export interface Settings { lang: Lang; master: number; music: number; sfx: number; voice: number; amb: number; /** 0.7 slow, 1 normal, 1.6 fast, 9 at once */ text: number; shake: boolean; flash: boolean; full: boolean; auto: boolean; /** seconds a bulb must be held; 0 = a click is enough */ hold: number }
 /** Everything that survives a week. The running week itself is `run`; `nights` keeps how every night began. */
 export interface SaveData {
-  v: 1; settings: Settings; run: Run | null; nights: (Run | null)[]; /** The running night right after its opening scene. A retry starts here. */ open: Run | null; endings: EndingId[]; done: string[]; truths: string[]; dares: string[]; mouths: Drawn[]; taught: string[]; bags: Record<string, number[]>; best: number; weeks: number; name: string;
+  v: 1; settings: Settings; run: Run | null; nights: (Run | null)[]; /** The running night right after its opening scene. A retry starts here. */ open: Run | null; endings: EndingId[]; done: string[]; truths: string[]; dares: string[]; mouths: Drawn[]; taught: string[]; bags: Record<string, number[]>; best: number; weeks: number; name: string; /** The week as it was when an ending came, for showing it again in the same light. */ was: Partial<Record<EndingId, Run>>;
   /** Counters for achievements and the statistics page. */ n: Record<string, number>;
 }
-const fresh = (): SaveData => ({ v: 1, settings: { lang: guessLang(spoken.map((l) => l.id)), master: 0.9, music: 0.7, sfx: 0.85, voice: 0.9, amb: 0.7, text: 1, shake: true, flash: true, full: false, auto: false, hold: 0.6 }, run: null, nights: [], open: null, endings: [], done: [], truths: [], dares: [], mouths: [], taught: [], bags: {}, best: 0, weeks: 0, name: '', n: {} });
+const fresh = (): SaveData => ({ v: 1, settings: { lang: guessLang(spoken.map((l) => l.id)), master: 0.9, music: 0.7, sfx: 0.85, voice: 0.9, amb: 0.7, text: 1, shake: true, flash: true, full: false, auto: false, hold: 0.6 }, run: null, nights: [], open: null, endings: [], done: [], truths: [], dares: [], mouths: [], taught: [], bags: {}, best: 0, weeks: 0, name: '', was: {}, n: {} });
 
 /** Holds the parts of the program together. Scenes are plain async functions that receive it. */
 export class Game {

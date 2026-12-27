@@ -82,6 +82,19 @@ const serve = async (req) => {
   try { const r = await net.fetch(pathToFileURL(f).href), h = new Headers(r.headers); h.set('content-security-policy', RULES); return new Response(r.body, { status: r.status, headers: h }); } catch { return new Response('', { status: 404 }); }
 };
 
+/**
+ * Pictures that the player keeps get a folder of their own among his other ones. Windows would ask where to put each of them, in a window that no pad can use.
+ * The page hands over a name and the bytes, never a path: only names of our own kind, and only what really is a PNG.
+ */
+const album = () => { for (const k of ['pictures', 'documents', 'home']) { try { return path.join(app.getPath(k), config.game); } catch { /* this computer has none: the next one */ } } return at('pictures'); };
+const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+const picture = async (e, name, bytes) => {
+  try {
+    const b = e.senderFrame?.url.startsWith('game://app/') && /^moth-girl-[a-z0-9-]{1,60}\.png$/.test(name) && (bytes instanceof Uint8Array || bytes instanceof ArrayBuffer) ? Buffer.from(bytes) : null; if (!b || b.length > 3e7 || !b.subarray(0, 8).equals(PNG)) return false;
+    await fs.promises.mkdir(album(), { recursive: true }); await fs.promises.writeFile(path.join(album(), name), b); return true;
+  } catch (x) { log('picture', String(x)); return false; }
+};
+
 /** Full screen is the window's, not the page's: Escape belongs to the game. */
 const setFull = (v) => { mine.full = !!v; keep(); win?.setFullScreen(mine.full); };
 const listen = (channel, f) => ipcMain.on(channel, (e, ...a) => { if (e.senderFrame?.url.startsWith('game://app/')) f(e, ...a); });
@@ -97,7 +110,7 @@ app.whenReady().then(() => {
   listen('info', (e) => { e.returnValue = { version: app.getVersion(), steam: who.ok, deck: who.deck, language: who.language, name: who.name, full: mine.full }; });
   listen('load', (e, name) => { let raw = null; try { raw = saves.load(name); } catch (x) { if (x.code) shut(x); else log('load', String(x)); } e.returnValue = raw; });
   listen('save', (_e, name, raw) => { try { saves.save(name, raw); } catch (x) { log('save', String(x)); } });
-  listen('unlock', (_e, id) => steam.unlock(id)); listen('store', () => steam.openStore()); listen('setFull', (_e, v) => setFull(v)); listen('quit', () => win.close());
+  listen('unlock', (_e, id) => steam.unlock(id)); listen('store', () => steam.openStore()); listen('setFull', (_e, v) => setFull(v)); listen('quit', () => win.close()); ipcMain.handle('picture', picture); listen('pictures', () => void shell.openPath(album()));
   listen('ready', (_e, card) => { log(up ? 'the page is back' : `ready after ${Date.now() - born} ms`, `drawn by ${String(card).slice(0, 200)}`); up = true; watch(0); if (starts.fine(mine, careful)) keep(); greet(); });
 
   Menu.setApplicationMenu(process.platform === 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }]) : null); // no menu: no Ctrl+R, no Ctrl+W, no zoom keys. On a Mac Cmd+Q stays

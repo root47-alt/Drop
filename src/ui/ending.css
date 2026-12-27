@@ -20,11 +20,11 @@
 @keyframes en-land { from { transform: translate(420px, -330px) rotate(-60deg) scale(.6); } 60% { transform: translate(-60px, 20px) rotate(30deg) scale(1.1); } }
 
 /* ---- buttons ---- */
-.en-btn { position: relative; min-width: 400px; min-height: 136px; padding: 22px 48px 28px; background-size: 100% 100%; color: #17101f; font-family: var(--num); font-size: 58px; line-height: 1; letter-spacing: .01em; text-align: center; transition: transform .12s; }
+.en-btn { position: relative; min-width: 400px; min-height: 136px; padding: 22px 48px 28px; background: var(--rest) 0 0 / 100% 100% no-repeat; color: #17101f; font-family: var(--num); font-size: 58px; line-height: 1; letter-spacing: .01em; text-align: center; transition: transform .12s; }
 .en-btn.dark { color: var(--cream); font-size: 70px; } .en-btn .t { display: block; } .en-btn small { display: block; margin-top: 8px; font-family: var(--body); font-size: 34px; line-height: 1.08; letter-spacing: 0; opacity: .85; }
-.en-btn.sel { transform: translateY(-8px) rotate(-1.6deg) scale(1.05); filter: drop-shadow(0 0 0 var(--pink)) drop-shadow(0 0 14px var(--pink)); } .en-btn:active { transform: scale(.95); }
+.en-btn.sel, .en-btn:active { background-image: var(--on); } .en-btn.sel { transform: rotate(-1.6deg) scale(1.05); } .en-btn:active { transform: scale(.95); } .en-btn .kc { margin: 10px 0 0; font-size: 30px; }
 .en-side { position: absolute; right: 26px; bottom: 44px; width: 430px; display: flex; flex-direction: column; align-items: stretch; gap: 26px; }
-.en-btn.save { display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 48px; padding: 14px 26px 20px 30px; } .en-btn.save .pic, .en-btn.save .pic svg { width: 76px; height: 76px; display: block; flex: none; }
+.en-btn.save { display: flex; align-items: center; justify-content: center; gap: 16px; font-size: 44px; padding: 14px 26px 20px 30px; } .en-btn.save .ws { min-width: 0; } .en-btn.save .t { white-space: nowrap; } .en-btn.save small { font-size: 31px; margin-top: 6px; } .en-btn.save .pic, .en-btn.save .pic svg { width: 76px; height: 76px; display: block; flex: none; }
 
 /* ---- all the pictures ---- */
 .en-gallery, .en-cords, .en-cords svg, .en-arrow, .en-arrow svg { position: absolute; left: 0; top: 0; }
@@ -32,12 +32,13 @@
 .en-print { position: absolute; width: 236px; height: 158px; transform: rotate(var(--r)); transform-origin: 50% -20px; animation: en-hang 4.8s infinite alternate ease-in-out; } .en-print:nth-child(3n) { animation-duration: 6.1s } .en-print:nth-child(4n) { animation-duration: 5.4s; animation-delay: -2s }
 @keyframes en-hang { from { transform: rotate(calc(var(--r) - .9deg)) } to { transform: rotate(calc(var(--r) + .9deg)) } }
 .en-print .bg, .en-print .bg svg { position: absolute; left: 0; top: 0; } .en-print img { position: absolute; left: 17px; top: 15px; width: 202px; height: 122px; object-fit: cover; }
-.en-print b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--num); font-size: 76px; color: var(--cream); text-shadow: 0 4px 0 var(--ink); }
+.en-print > b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--num); font-size: 76px; color: var(--cream); text-shadow: 0 4px 0 var(--ink); } .en-num { position: absolute; left: -16px; bottom: -8px; width: 84px; height: 56px; transform: rotate(-7deg); } .en-num b { position: absolute; inset: 0 0 4px; display: grid; place-items: center; font: 400 42px/1 var(--num); color: #17101f; }
 html:not(:lang(en), :lang(es)) .en-print.none { width: 236px; } /* .none is also the empty page of the album (menu.css) and wider: the number stood next to its paper */
 .en-peg { position: absolute; left: 95px; top: -58px; width: 60px; height: 120px; transform: scale(.72); } .en-peg svg { display: block; }
-.en-print.sel { z-index: 3; animation: none; transform: rotate(0deg) scale(1.14); filter: drop-shadow(0 0 16px var(--pink)); } .en-print.new { animation: en-new .5s cubic-bezier(.2,1.7,.4,1), en-hang 4.8s .5s infinite alternate ease-in-out; } @keyframes en-new { from { transform: rotate(-14deg) scale(1.2) } }
-.en-count { position: absolute; left: 84px; top: 26px; display: flex; align-items: baseline; gap: 34px; } .en-count b { font-family: var(--num); font-size: 118px; line-height: 1; color: var(--cream); } .en-count span { font-size: 46px; color: var(--blush); }
-.en-cap { position: absolute; right: 90px; top: 46px; font-family: var(--title); font-weight: 700; font-size: 74px; line-height: 1; color: var(--pink); text-align: right; text-shadow: 0 4px 0 var(--ink); }
+.en-print.sel { z-index: 3; animation: none; transform: rotate(0deg) scale(1.14); filter: drop-shadow(5px 0 0 var(--pink)) drop-shadow(-5px 0 0 var(--pink)) drop-shadow(0 5px 0 var(--pink)) drop-shadow(0 -5px 0 var(--pink)); } .en-none.sel { filter: none; } .en-none.sel::before { content: ''; position: absolute; inset: 8px; background: var(--pink); border-radius: 3% 5% 4% 6% / 6% 4% 7% 5%; } .en-print.new { animation: en-new .5s cubic-bezier(.2,1.7,.4,1), en-hang 4.8s .5s infinite alternate ease-in-out; } @keyframes en-new { from { transform: rotate(-14deg) scale(1.2) } }
+.en-count { position: absolute; left: 84px; top: 26px; display: flex; align-items: flex-start; gap: 34px; } .en-count b { font-family: var(--num); font-size: 118px; line-height: 1; color: var(--cream); white-space: nowrap; } .en-count span { padding-top: 12px; font-size: 46px; line-height: 1.1; color: var(--blush); } .en-count small { display: block; width: 580px; margin-top: 6px; font-size: 35px; line-height: 1.12; color: var(--cream); text-wrap: balance; }
+.en-cap { position: absolute; z-index: 4; padding: 12px 54px 20px 44px; background: 0 0 / 100% 100% no-repeat; font-family: var(--title); font-weight: 700; font-size: 50px; line-height: 1; color: var(--cream); white-space: nowrap; pointer-events: none; opacity: 0; } .en-cap.on { opacity: 1; } .en-cap.en-clue { font: 400 42px/1 var(--num); color: var(--warm); }
+.en-look { position: absolute; inset: 0; z-index: 6; }
 .en-hint { position: absolute; left: 250px; top: 800px; width: 980px; min-height: 212px; padding: 34px 56px 50px; background-size: 100% 100%; color: #17101f; transform: rotate(-1.4deg); font-size: 46px; line-height: 1.12; } .en-hint b { display: block; font-family: var(--num); font-size: 46px; color: #b3123f; margin-bottom: 6px; }
 .en-last { position: absolute; right: 44px; bottom: 60px; width: 420px; }
 

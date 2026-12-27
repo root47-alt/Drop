@@ -8,8 +8,10 @@ import type { Game } from '../game.ts';
 import { holds, newRun, type Run } from '../game/run.ts';
 import '../ui/ending.css';
 import { PRESETS } from './draw.ts';
-import { options } from './night.ts';
+import { dress, options } from './night.ts';
 import { effects, humFor, play, pose, toBlack } from './play.ts';
+import { corner } from '../ui/corners.ts';
+import { M } from '../ui/strings_menu.ts';
 import { hang, type Way } from './ending/poster.ts';
 import { UNDER, nameOf, shows, type Cue, type Show } from './ending/shows.ts';
 import { Stage } from './ending/stage.ts';
@@ -20,6 +22,7 @@ export function cueOf(show: Show, b: Beat, count: Record<string, number>, after 
   return show.cues[`${pre}${n}#${count[n] ?? 1}`] ?? show.cues[pre + n];
 }
 const never = new Promise<never>(() => {});
+const copy = <A>(x: A): A => JSON.parse(JSON.stringify(x)) as A;
 
 /** Plays the beats of an ending with its pictures. The lines, poses and sounds themselves are those of play.ts. */
 async function perform(g: Game, s: Stage, show: Show, beats: readonly Beat[], count: Record<string, number>): Promise<void> {
@@ -49,10 +52,10 @@ export interface EndOpt { /** The week goes on after this one (Insomnia, and the
  * It may also be called without a run (the album shows one again): then a sensible week is made up and thrown away.
  */
 export async function ending(g: Game, id: EndingId, o: EndOpt = {}): Promise<string> {
-  const e = find(id), show = shows[id]; if (!e) return 'on'; const kept = g.run, fresh = !g.data.endings.includes(id); if (!g.run) { g.run = newRun(7); g.run.night = 7; } if (id === 'knock' && g.data.name) { g.run.flags.named = true; g.run.words.name = g.data.name; } /* She has asked before. */ if (fresh) g.data.endings.push(id); if (kept) g.store(); g.finale = id; // THE STAIRS: her wings do not carry her, and pose() asks for it here
+  const e = find(id), show = shows[id]; if (!e) return 'on'; const kept = g.run, fresh = !g.data.endings.includes(id); if (!g.run) { g.run = newRun(7); g.run.night = 7; } if (id === 'knock' && g.data.name) { g.run.flags.named = true; g.run.words.name = g.data.name; } /* She has asked before. */ if (fresh) g.data.endings.push(id); if (kept && !o.again) g.data.was[id] = copy(kept); if (kept) g.store(); g.finale = id; // THE STAIRS: her wings do not carry her, and pose() asks for it here
   await sweep(g, id === 'winner'); const s = new Stage(g, options(g)); if (show.cut) { if (!g.world.black) await toBlack(g, 360); clear(g.ui.layer); g.world.noon = g.world.dusk = g.world.dawn = 0; g.snd.music(null, undefined, 0.8); g.snd.ambience('room'); }
   // The way out: everything that runs is finished at once, and the picture comes.
-  let left!: () => void; const skipped = new Promise<void>((r) => { left = r; }), skip = g.ui.corner('skip', () => { if (s.over || g.ui.root.querySelector('.letters')) return; s.over = true; g.snd.sfx('page'); left(); }); skip.classList.add('en-solid'); s.corner = skip; s.undo(() => skip.remove());
+  let left!: () => void; const skipped = new Promise<void>((r) => { left = r; }), leave = (): void => { if (s.over || g.ui.root.querySelector('.letters')) return; s.over = true; g.snd.sfx('page'); left(); }, skip = g.ui.corner('skip', leave); skip.classList.add('en-solid'); s.corner = skip; s.undo(corner(g, skip, { word: M.skip, go: leave, sure: !o.again }));
   const all = (async () => { await show.enter?.(s); if (s.over) return never; await perform(g, s, show, e.beats, {}); g.ui.hush(); if (!s.over) await show.leave?.(s); })(); await Promise.race([all, skipped]); skip.remove();
   if (s.over) { g.ui.hush(); g.ui.closeChoice(); g.dir.rush(); await g.dir.frame(); await g.dir.frame(); g.dir.hold(); await toBlack(g, 160); s.close(); show.rest(s); g.world.black = false; g.gfx.post.fade = 0; } else { s.over = true; s.close(); }
   g.ui.hush(); clear(g.ui.top); const [tune, air] = UNDER[id]; g.snd.ambience(air); if (tune) g.playMusic(tune, 3); else g.snd.music(null, undefined, 1.2); o.again?.(); const way = await hang(g, e, { fresh, ...(o.ways ? { ways: o.ways } : {}), ...(o.wall === undefined ? {} : { wall: o.wall }), again: !!o.again });
@@ -67,10 +70,10 @@ export function usual(g: Game, id: EndingId, seed = 7, again = false): Run {
   const [night, on] = USUAL[id], r = newRun(seed, again), own = g.data.mouths.at(-1); r.night = night; r.why = 'dark'; r.flags['met'] = r.met = true; r.mouth3 = own ?? PRESETS[1]; r.mouth7 = own ?? PRESETS[4]; r.endless = id === 'oldmaids'; r.wings = id === 'threadbare' ? 0 : id === 'stairs' ? 2 : 4;
   while (r.bulbs.length < Math.max(on, 6)) r.bulbs.push({ kind: r.bulbs.length % 4 === 3 ? 'rose' : 'warm', on: true }); r.bulbs.forEach((b, i) => { b.on = i < on; }); return r;
 }
-/** The table at the moment when the last hand is over: some endings go on from there. */
+/** The room at the moment when the last hand is over: some endings go on from there, the others begin in the dark. Everything that belongs to a night (bulbs, what she has left here, the window, her clothes) comes from `dress`, as in the story. */
 export function lastHand(g: Game, id: EndingId): void {
-  const w = g.world, L = w.lumi, r = g.run!; w.setBulbs(r.bulbs, true); w.windowOpen = r.night === 7; L.wear = 5 - r.wings; L.drawn = r.night === 7 ? r.mouth7 : null; const dark = !r.bulbs.some((b) => b.on); L.pose({ body: 'sit', eyes: dark ? 'calm' : 'happy', mouth: dark ? 'none' : 'laugh', ant: 'right', wings: dark ? 'calm' : 'open' }); L.snap(); g.snd.ambience(dark ? 'dark' : 'room'); if (!dark) g.playMusic(id === 'winner' || id === 'onemore' ? 'last' : 'duel');
-  if (id === 'winner') { w.hers.push(1); w.add({ id: 1, sym: 'blackout', bow: false }, 'lumi').jump(960, 700); L.hands = 'cards'; } if (id === 'moonrise' || id === 'stairs' || id === 'onemore') { for (const [i, z] of [[1, 'you'], [2, 'you']] as const) { w[z].push(i); w.add({ id: i, sym: i === 1 ? 'blackout' : 'bell', bow: false }, z).jump(960, 1100); } } w.layout();
+  const w = g.world, L = w.lumi, r = g.run!; dress(g); w.outside = w.peek = w.black = false; g.gfx.post.fade = 0; if (id === 'moonrise' || id === 'stairs') w.beanOn = 0; const dark = !r.bulbs.some((b) => b.on); L.pose({ body: 'sit', eyes: dark ? 'calm' : 'happy', mouth: dark ? 'none' : 'laugh', ant: 'right', wings: dark ? 'calm' : 'open' }); L.snap(); g.snd.ambience(dark ? 'dark' : 'room'); if (!dark) g.playMusic(id === 'winner' || id === 'onemore' ? 'last' : 'duel');
+  if (id === 'winner') { w.hers.push(1); w.add({ id: 1, sym: 'blackout', bow: false }, 'lumi').jump(960, 700); L.hands = 'cards'; } if (id === 'moonrise' || id === 'stairs' || id === 'onemore') { for (const [i, z] of [[1, 'you'], [2, 'you']] as const) { w[z].push(i); w.add({ id: i, sym: i === 1 ? 'blackout' : 'bell', bow: false }, z).jump(960, 1100); } } w.layout(); w.cut(); if (shows[id].cut) { w.black = true; g.gfx.post.fade = 1; }
 }
-/** An ending once more, out of the album. The week that is really running is not touched. `up` runs when the picture hangs. */
-export async function rerun(g: Game, id: EndingId, up: () => void): Promise<void> { g.run = usual(g, id); lastHand(g, id); await ending(g, id, { wall: false, again: up }); }
+/** An ending once more, out of the album, in the light and with the things of the evening when it was seen. The week that is really running is not touched. `up` runs when the picture hangs. */
+export async function rerun(g: Game, id: EndingId, up: () => void): Promise<void> { const was = g.data.was[id]; g.run = was ? copy(was) : usual(g, id); lastHand(g, id); await ending(g, id, { wall: false, again: up }); }

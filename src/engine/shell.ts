@@ -1,6 +1,6 @@
 import { t } from '../content/t.ts';
 import type { Lang } from './i18n.ts';
-import type { Key } from './input.ts';
+import type { Key, PadKind } from './input.ts';
 import type { Game } from '../game.ts';
 
 /**
@@ -20,10 +20,11 @@ export interface Shell {
   openStore(): void;
   onPad(f: (m: PadNews) => void): void;
   /** The disk has refused the save for some seconds. Comes again about once a minute as long as that goes on. */ onTrouble(f: () => void): void;
+  /** Puts a PNG into the folder of the game among the player's pictures. False if that did not work. */ savePicture?(name: string, png: Uint8Array): Promise<boolean>; /** Shows that folder. */ openPictures?(): void;
   /** The game has reached its first picture. `card` is the name of the graphics card, for the log. */ ready(card: string): void;
 }
 /** From the program: the buttons that are down now, as heard by one source, or which kind of pad it is. */
-export interface PadNews { from?: string; held?: Key[]; kind?: 'xbox' | 'ps' | null }
+export interface PadNews { from?: string; held?: Key[]; kind?: PadKind | null }
 declare global { interface Window { shell?: Shell } }
 
 /** The switch "full screen" in the options. An iPhone cannot, the desktop program always can. */

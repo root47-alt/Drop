@@ -4,9 +4,11 @@ import { t } from '../content/t.ts';
 export const E = {
   // ---- the picture on the wall
   no: t('Ending {n} of {m}', 'Final {n} de {m}'), fresh: t('NEW', 'NUEVO'), cont: t('Continue', 'Continuar'),
-  save: t('Save picture', 'Guardar imagen'), saving: t('One moment', 'Un momento'), saved: t('Saved', 'Guardada'), failed: t('That did not work', 'No se pudo'),
+  // ---- an ending before night 7 was ever reached: the picture, and on it goes from where it could have gone another way
+  still: t('Still.', 'Todavía.'), window: t('Back to the window', 'Volver a la ventana'), evening: t('Back to that evening', 'Volver a esa tarde'), eveningSub: t('Nothing is decided yet.', 'Todavía no hay nada decidido.'), night: t('That night again', 'Otra vez esa noche'), nightSub: t('Her wings are as they were.', 'Sus alas están como estaban.'),
   // ---- all the pictures
   wall: t('Endings', 'Finales'), of: t('{n} of {m}', '{n} de {m}'), missing: t('{n} are missing.', 'Faltan {n}.'), missing1: t('One is missing.', 'Falta uno.'), all: t('The wall is full.', 'La pared está llena.'),
+  how: t('Pick a picture to see it big, or a number for its hint.', 'Elige una foto para verla en grande, o un número para su pista.'), howAll: t('Pick a picture to see it big.', 'Elige una foto para verla en grande.'), clue: t('Hint', 'Pista'),
   hint: t('Number {n}', 'Número {n}'), noHint: t('No more hints. She has moved in.', 'No quedan pistas. Ya se mudó aquí.'),
   // ---- in the scenes
   cut: t('And ANOTHER thing, lampy, Mommy is not ma', 'Y OTRA cosa, lamparita, a Mami el dinero no le sa'), nine: t('Nine days later', 'Nueve días después'), haha: t('ha', 'ja'),
