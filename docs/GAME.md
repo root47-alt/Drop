@@ -53,7 +53,7 @@ Won or lost: deeds open new lamps, tricks and starting strings, for good. A won 
 | `src/table/` | What you see. `flow.ts` leads through a run, `cardtable.ts` is the table, `steps.ts` turns one choice into steps (event + a picture of the run at that moment), `show.ts` has one small function for every event, `asking.ts` waits for your choice. |
 | `src/table/{strand,tube,fan,partners,tags,mood}.ts` | Lamps, neon tube, her cards, your pictures, paper tags, her face. Drawn by `src/scenes/world.ts` and Lumi. |
 | `src/table/hud/` | Everything made of paper and numbers. |
-| `src/table/sounds.ts` | Every sound, named after what happens. |
+| `src/table/sounds.ts`, `countersounds.ts` | Every sound, named after what happens, at the table and at Watt's counter. How the music comes apart, how the lamps climb, what a hurry sounds like: `docs/AUDIO.md`, "The card table". |
 | `src/table/voice.ts`, `src/content/barks.ts` | What she says while you play. |
 | `src/content/table.ts` | Labels of the table. |
 | `tests/rules/`, `tools/run/` | Tests, and robots that measure who wins how often: `node tools/run/measure.ts 200 reader`. |
