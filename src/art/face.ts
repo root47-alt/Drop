@@ -69,10 +69,10 @@ function lids(e: InkEye): Lids {
 }
 const edge = (l: Lids, side: number[], x: number): number => { const t = Math.max(0, Math.min(side.length - 1, x - l.x0)), i = Math.floor(t); return side[i] + ((side[Math.min(side.length - 1, i + 1)]) - side[i]) * (t - i); };
 
-function iris(c: CanvasRenderingContext2D, k: 0 | 1, x: number, y: number, rx: number, ry: number, turn: number, f: FaceLook): void {
+export function iris(c: CanvasRenderingContext2D, k: 0 | 1, x: number, y: number, rx: number, ry: number, turn: number, seed: number): void {
   c.save(); c.translate(x, y); c.rotate(turn); c.scale(rx, ry);
   // A hand never closes a circle evenly: the outline is thick on one side and thin on the other.
-  const ring = (r: number, w: number): void => { c.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2, q = r * (1 + 0.016 * Math.sin(a * 2 + 1 + f.seed) + 0.012 * Math.sin(a * 3 + 2)) + w * Math.cos(a - 2.2); if (i) c.lineTo(Math.cos(a) * q, Math.sin(a) * q); else c.moveTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); };
+  const ring = (r: number, w: number): void => { c.beginPath(); for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2, q = r * (1 + 0.016 * Math.sin(a * 2 + 1 + seed) + 0.012 * Math.sin(a * 3 + 2)) + w * Math.cos(a - 2.2); if (i) c.lineTo(Math.cos(a) * q, Math.sin(a) * q); else c.moveTo(Math.cos(a) * q, Math.sin(a) * q); } c.closePath(); };
   ring(1.03, 0.025); c.fillStyle = INK; c.fill(); ring(0.885, -0.015); c.fillStyle = IRIS; c.fill(); c.clip();
   c.beginPath(); c.arc(-0.1, -0.5, 1.12, 0, 7); c.arc(0, 0, 3, 0, 7, true); c.fillStyle = IRIS_LOW; c.fill('evenodd');
   c.fillStyle = INK; c.beginPath(); for (const s of RING_INK[k]) { for (let i = 0; i < s.length; i += 2) { const u = s[i] / 1000, v = s[i + 1] / 1000; if (i) c.lineTo(u, v); else c.moveTo(u, v); } c.closePath(); } c.fill('evenodd');
@@ -87,7 +87,7 @@ function eye(c: CanvasRenderingContext2D, k: 0 | 1, f: FaceLook): void {
       const o = e.open; c.save(); c.beginPath(); for (let i = 0; i < o.length; i += 2) { const x = o[i] / 10, y = o[i + 1] / 10, under = y - edge(L, L.up, x) < edge(L, L.lo, x) - y ? 1.6 : 0, p: P2 = at ? [at(x, y)[0], Math.min(at(x, y)[1], Math.max(y, edge(L, L.lo, x)))] /* never below the lower lid: on a dark face one would see it */ : [x, y]; if (i) c.lineTo(p[0], p[1] - under); else c.moveTo(p[0], p[1] - under); } c.closePath(); c.fillStyle = f.glow > 0.5 ? '#1a0a1f' : WHITE; c.fill(); c.clip();
       const [ix, iy, rx, ry, turn = 0] = e.iris, z = f.pupil * (mood.iris ?? 1), gx = f.gx * 11, gy = f.gy * 7;
       if (k === 1 && mood.ink === 'calm' && f.glow < 0.5) ink(c, CORNER_INK, '#6b0a1c', seed);
-      iris(c, k, ix + gx, iy + gy, rx * z, ry * z, (turn * Math.PI) / 180, f);
+      iris(c, k, ix + gx, iy + gy, rx * z, ry * z, (turn * Math.PI) / 180, seed);
       // the flat shadow the lid throws on the eye
       c.beginPath(); for (let x = L.x0; x <= L.x1; x += 3) { const u = edge(L, L.up, x), l = edge(L, L.lo, x), y = u + (l - u) * b; if (x === L.x0) c.moveTo(x, y - 3); else c.lineTo(x, y - 3); } for (let x = L.x1; x >= L.x0; x -= 3) { const u = edge(L, L.up, x), l = edge(L, L.lo, x), t = (x - L.x0) / (L.x1 - L.x0); c.lineTo(x, u + (l - u) * b + 8.5 * Math.sin(Math.PI * (k ? 0.96 - 0.9 * t : 0.06 + 0.9 * t) ** 0.8 * 1) + Math.sin(x * 0.4) * 0.6); } c.closePath(); c.globalCompositeOperation = 'multiply'; c.fillStyle = COOL; c.fill(); c.globalCompositeOperation = 'source-over';
       const hi = mood.hi ?? 0; if (hi) { c.fillStyle = '#fff'; shape(c, [[ix + gx - 13, iy + gy - 9], [ix + gx - 8, iy + gy - 15], [ix + gx - 2, iy + gy - 12], [ix + gx - 5, iy + gy - 4], [ix + gx - 11, iy + gy - 3]], '#fff'); shape(c, [[ix + gx + 8, iy + gy + 9], [ix + gx + 12, iy + gy + 6], [ix + gx + 13, iy + gy + 10], [ix + gx + 9.5, iy + gy + 13]], '#fff'); }

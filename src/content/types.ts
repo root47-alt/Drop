@@ -61,6 +61,8 @@ export type Fx =
   | 'startle' | 'wobble' | 'card-falls' | 'that-bulb' | 'red-dot'
   /** A plane over your city: a small light that blinks, and goes where her antennae say ({ ant: 'left' }, { ant: 'right' }). It lands behind the roofs. */
   | 'plane' | 'plane-lands'
+  /** The four rings on her wings open and look at you, one after the other. The one on that side looks at the lamp. They close when she turns back to you. */
+  | 'wing-eyes' | 'wing-eye-lamp'
   /** Your own eyes. When you peek, there is a slit, and the window is in it. */
   | 'eyes-shut' | 'eyes-peek' | 'eyes-open'
   /** Twice, under what was written last on the bill. She taps on the picture that is up ({ show }). */

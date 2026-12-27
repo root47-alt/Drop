@@ -59,6 +59,8 @@ export function direct(g: Game, f: Fx): Promise<void> | null {
     case 'shed': s.sfx('dust'); s.sfx('wing_flap', { vol: 0.35, rate: 0.8 }); w.shed(); return g.wait(420);
     case 'wipe': case 'wipe-both': g.ui.hush('writing'); s.sfx('dust', { vol: 0.8, rate: 0.7 }); s.sfx('wing_fold', { vol: 0.35 }); w.arms.wipe(f === 'wipe-both'); return g.wait(260);
     case 'window-open': case 'window-shut': { const open = f === 'window-open'; if (w.windowOpen === open) return Promise.resolve(); s.sfx(open ? 'window_open' : 'window_close'); w.windowOpen = open; w.shake(0.12); return g.wait(380); }
+    case 'wing-eyes': if (!w.lumi.wingEyes.open) for (const n of [0, 1, 2, 3]) s.sfx('tap', { vol: 0.32, rate: 1.7 + n * 0.12, delay: 40 + n * 200 }); w.lumi.wingEyes.open = true; return g.wait(260);
+    case 'wing-eye-lamp': w.lumi.wingEyes.open = w.lumi.wingEyes.astray = true; return g.wait(200);
     case 'eyes-shut': return blink(g, 1, 420);
     case 'eyes-peek': return blink(g, 0.79, 700);
     case 'eyes-open': return blink(g, 0, 300);

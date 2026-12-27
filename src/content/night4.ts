@@ -61,7 +61,7 @@ export const night4: NightScript = {
     { say: t('You only trust me when I LIE. New plan.', 'Solo confías en mí cuando MIENTO. Plan nuevo.'), pose: { eyes: 'sly', ant: 'up', body: 'lean' } },
     { say: t('And no peeking, lampy.~ Mommy has eyes on her WINGS.', 'Y sin espiar, lamparita.~ Mami tiene ojos hasta en las ALAS.'), pose: { eyes: 'sly', ant: 'twitch', wings: 'open' } },
     { pose: { body: 'turn', ant: 'calm' }, ms: 700 },
-    { tell: t('She does. When she turns around, you count four. Three are on you. One is on the lamp.', 'Es cierto. Cuando se da la vuelta, cuentas cuatro. Tres te miran a ti. Uno mira la lámpara.') },
+    { tell: t('She does. When she turns around, you count four. Three are on you. One is on the lamp.', 'Es cierto. Cuando se da la vuelta, cuentas cuatro. Tres te miran a ti. Uno mira la lámpara.'), meanwhile: [{ at: 0.35 }, { fx: 'wing-eyes' }, { at: 0.8 }, { fx: 'wing-eye-lamp' }] },
     { tell: t('Taking off the line you drew is the slow part.', 'Lo más lento es quitarse la línea que le dibujaste.') },
     { fx: 'click' },
     { tell: t('The new one goes on without a mirror, the way people sign for packages.', 'La nueva se la pinta sin espejo, como quien firma para recibir un paquete.') },

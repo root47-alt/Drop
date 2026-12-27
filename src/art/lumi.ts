@@ -3,6 +3,7 @@ import { Mesh, apply, mul, place, type Gfx, type Mat, type RGB, type Rim, type T
 import type { Ant, Body, Eyes, MouthShape, Pose, Wings } from '../content/types.ts';
 import { shape } from './brush.ts';
 import { FACE_BOX, drawEyes, drawMouth, lips, type EyeName, type FaceLook, type Strokes } from './face.ts';
+import { WingEyes } from './wingeyes.ts';
 import { CUT_ROW, SEAM, isGesture, live, type Gesture, type GesturePieces, type GestureTex } from './gestures.ts';
 
 /** Where every cut-out sits in the master drawing (1152 x 896). Written by art-src/cut.py. */
@@ -59,6 +60,7 @@ export class Lumi {
   hot = { eyes: 0, antennae: 0, wings: 0, mouth: 0 };
   /** The green in her hair and wings, the pink in her antennae: 0 pale, 0.5 as she is painted, 1 as fresh as on her first night. Lamplight takes it, the dark gives it back, slowly enough to watch it. */
   colour = 0.5; private colourNow = 0.5;
+  /** The four rings on her wings. */ readonly wingEyes = new WingEyes();
   /** House rules that cover a part of her. */
   costume: 'mask' | 'hat' | 'blanket' | null = null; /** The neighbour's curtain around her shoulders (night 2). It goes with a mask or a hat. */ curtain = false; private drape = new Spring(0, 0, 230, 0.6); private drapeNow = 0; /** The sleep mask covers her eyes only while there are cards on the table. In between she pushes it up into her hair. */ maskDown = false;
   private fall = new Spring(0, 0, 230, 0.5); private wornNow: Lumi['costume'] = null;
@@ -96,7 +98,7 @@ export class Lumi {
   wings(w: Wings): void { this.wing[0].to = WING[w][0]; this.wing[1].to = WING[w][1]; if (w === 'flap') this.flap = 0.9; if (w === 'open') this.wing[0].kick(2); }
   flutter(s = 0.6): void { this.flap = Math.max(this.flap, s); }
   shiver(s = 0.5): void { this.twitch = Math.max(this.twitch, s); }
-  sit(b: Body): void { this.body = b; const p = BODY[b]; this.bx.to = p.x; this.by.to = p.y; this.bs.to = p.s; this.br.to = p.r; this.pitchPose = p.pitch; this.show = b === 'gone' ? 0 : 1; }
+  sit(b: Body): void { if (b !== 'turn') this.wingEyes.open = false; this.body = b; const p = BODY[b]; this.bx.to = p.x; this.by.to = p.y; this.bs.to = p.s; this.br.to = p.r; this.pitchPose = p.pitch; this.show = b === 'gone' ? 0 : 1; }
   private pitchPose = 0;
   tilt(r: number): void { this.hr.to = r; }
   jump(v = 1): void { this.hop.kick(-420 * v); this.squash.kick(3 * v); this.swing.kick(2 * v); }
@@ -124,7 +126,7 @@ export class Lumi {
     this.gx = damp(this.gx, gx, 0.045, dt); this.gy = damp(this.gy, gy, 0.045, dt);
     const idle = this.still ? 0 : 1; this.yaw.to = this.gx * 0.75 + idle * Math.sin(t * 0.43) * 0.16; this.pitch.to = this.gy * 0.7 + this.pitchPose + idle * Math.sin(t * 0.61) * 0.1; this.yaw.step(dt); this.pitch.step(dt); this.hr.step(dt);
     const h = this.wanted; if (h !== this.handsNow) { this.handsWas = this.handsNow; this.handsNow = h; this.handsK = this.showNow < 0.05 ? 1 : 0; this.since = 0; if (isGesture(this.hands) || isGesture(this.handsWas)) this.rise.snap(this.still ? 0 : 24); this.rise.to = 0; } this.handsK = Math.min(1, this.handsK + dt * 6.5); this.since += dt; this.rise.step(dt);
-    this.fall.to = this.costume === 'mask' ? (this.maskDown ? 22 : -132) : 0; /* low enough to cover both eyes when she looks down */ if (this.costume !== this.wornNow) { this.wornNow = this.costume; this.fall.snap(this.still || this.showNow < 0.3 ? this.fall.to : -330); if (this.fall.x < this.fall.to) this.squash.kick(3); } this.fall.step(dt);
+    this.wingEyes.update(dt, this.follow); this.fall.to = this.costume === 'mask' ? (this.maskDown ? 22 : -132) : 0; /* low enough to cover both eyes when she looks down */ if (this.costume !== this.wornNow) { this.wornNow = this.costume; this.fall.snap(this.still || this.showNow < 0.3 ? this.fall.to : -330); if (this.fall.x < this.fall.to) this.squash.kick(3); } this.fall.step(dt);
     if (this.curtain && this.drapeNow < 0.01) this.drape.snap(this.still || this.showNow < 0.3 ? 0 : -120); this.drapeNow = this.showNow < 0.05 ? (this.curtain ? 1 : 0) : damp(this.drapeNow, this.curtain ? 1 : 0, 0.13, dt); this.drape.to = this.curtain ? 0 : 60; this.drape.step(dt);
     this.swing.to = -this.yaw.x * 0.5 - this.bx.v * 0.002; this.swing.step(dt);
     if (this.twitch > 0) { this.twitch -= dt; if (Math.floor(t * 22) !== Math.floor((t - dt) * 22)) { const i = Math.random() < 0.5 ? 1 : 3; this.ant[i].kick((Math.random() - 0.5) * 26 * clamp(this.twitch * 2 + 0.3)); } }
@@ -174,8 +176,8 @@ export class Lumi {
     const g = this.g, wi = clamp(Math.round(this.wear), 0, this.tex.wing.length - 1), wp = this.rig.wing[wi], wt = this.tex.wing[wi], o = { x: 0, y: 0 }, flap = this.flap > 0 ? Math.sin(this.t * 34) * 0.3 * clamp(this.flap * 3) : 0, idle = this.still ? 0 : Math.sin(this.t * 0.9) * 0.025;
     for (const k of [0, 1] as const) {
       const root = turned ? BACK_ROOT[k] : WING_ROOT[k], dir = k ? 1 : -1, open = clamp(this.wing[0].x + flap + idle, 0.12, 1.15), tilt = this.wing[1].x + flap * 0.25, mesh = this.wingMesh[k], ct = Math.cos(tilt), st = Math.sin(tilt); this.warp(root.x, root.y, o); const ox = o.x, oy = o.y;
-      mesh.deform((u, v, q) => { const lx = wp.x + u * wp.w - (wp.px ?? 0), ly = wp.y + v * wp.h - (wp.py ?? 0); const far = clamp(lx / wp.w); const X = lx * open, Y = ly * (1 + (1 - open) * 0.05) + (1 - open) * far * -30 + Math.sin(this.t * 1.2 + far * 2) * far * 3; q.x = ox + dir * (X * ct - Y * st); q.y = oy + X * st + Y * ct; });
-      g.mesh(wt, mesh, m, this.look(this.hot.wings, 0.8, alpha));
+      const spot = (u: number, v: number, q: { x: number; y: number }): void => { const lx = wp.x + u * wp.w - (wp.px ?? 0), ly = wp.y + v * wp.h - (wp.py ?? 0); const far = clamp(lx / wp.w); const X = lx * open, Y = ly * (1 + (1 - open) * 0.05) + (1 - open) * far * -30 + Math.sin(this.t * 1.2 + far * 2) * far * 3; q.x = ox + dir * (X * ct - Y * st); q.y = oy + X * st + Y * ct; };
+      mesh.deform(spot); g.mesh(wt, mesh, m, this.look(this.hot.wings, 0.8, alpha)); if (this.wingEyes.seen) this.wingEyes.draw(g, k, m, spot, { ...this.look(0, 0, alpha), rims: [] });
     }
   }
   private feelers(m: Mat, alpha = this.showNow): void {
