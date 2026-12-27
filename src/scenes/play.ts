@@ -58,6 +58,10 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'black': await toBlack(g, 420); if (w.fly >= 0) { w.fly = -1; w.lumi.show = 0; } return;
     case 'light': if (g.run?.night === 5 && !g.run.endless && !w.showBulbs) { s.sfx('match'); s.ambience('candle'); w.candle = 1; } await lift(g); return;
     case 'umbrella': if (!w.things.delete('umbrella')) w.things.add('umbrella'); await g.wait(200); return;
+    case 'mug': w.things.add('mug'); s.sfx('tap', { vol: 0.8, rate: 0.6 }); w.shake(0.12); await g.wait(260); return;
+    case 'scarf': w.things.add('scarf'); s.sfx('t_sweater', { vol: 0.7 }); w.bulbs[0].swing.kick(0.6); await g.wait(300); return;
+    // On, off, on: while the line about it stands there.
+    case 'bean': w.things.add('bean'); w.beanOn = 0; void (async () => { for (const on of [1, 0, 1]) { w.beanOn = on; s.sfx('bulb_on', { vol: on ? 0.4 : 0.25, rate: on ? 1.7 : 1.35 }); await g.wait(on ? 620 : 520); } })(); return;
     case 'curtain': { const L = w.lumi; L.costume = L.costume === 'curtain' ? null : 'curtain'; s.sfx('page', { vol: 0.5, rate: 0.55 }); await g.wait(300); return; }
     case 'stripe': w.stripe = 1; await g.wait(700); return;
     case 'rosy': w.rosy = 1; await g.wait(900); void g.wait(2600).then(() => { w.rosy = 0; }); return;

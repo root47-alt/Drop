@@ -16,5 +16,7 @@ export const P = {
   tired: t('Your eyes are closing.', 'Se te cierran los ojos.'),
   sleep: t('Good night', 'Buenas noches'), sleepWhy: t('She is already at the window.', 'Ya está en la ventana.'),
   lamps: t('lamps', 'lámparas'), notForSale: t('NOT FOR SALE', 'NO SE VENDE'), buy: t('BUY', 'COMPRAR'), sold: t('SOLD', 'VENDIDO'), poor: t('Not enough dust.', 'No te alcanza el polvo.'), noPocket: t('Your pockets are full.', 'Tienes los bolsillos llenos.'), noSocket: t('Every bulb is lit already.', 'Ya brillan todos los focos.'),
+  /** The bulb that is not for sale, and what stands on the counter for Lumi. */
+  ask: t('ASK', 'PREGUNTAR'), askCost: t('5 dust. One question a day.', '5 de polvo. Una pregunta al día.'), forHer: t('For Lumi. She gets it tonight.', 'Para Lumi. Se la das esta noche.'),
   app: { chat: t('Messages', 'Mensajes'), glows: '@lumi.glows', nolights: '@nolights', shop: t('Lamp shop', 'Tienda de lámparas') },
 } as const;

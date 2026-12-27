@@ -1,4 +1,4 @@
-import type { BulbId, Cond, Effects, EndingId, RuleId, TrickId } from '../content/types.ts';
+import type { BulbId, Cond, Effects, EndingId, GiftId, RuleId, TrickId } from '../content/types.ts';
 import { liars, stake, type HandCfg, type HandState, defaultHand } from './duel.ts';
 import { newReader, type ReaderState } from './reader.ts';
 import { Rng, type RngState } from './rng.ts';
@@ -106,7 +106,7 @@ export const doubleOffered = (r: Run): boolean => { const p = planOf(r); return 
 function endlessPlan(r: Run, hand: number): HandPlan { const n = r.night; const long = r.rules.includes('long'), p = H(long ? 7 : hand === 0 ? 4 : 5, CLIMB.base + Math.floor((n - 1) / CLIMB.every) + hand); return !long && r.mine?.includes(hand) ? even(p) : p; }
 /** How Insomnia gets harder: what a hand costs, and what Watt charges at that hour. */
 export const CLIMB = { base: 2, every: 2, price: 2 };
-export const costOf = (r: Run, w: Ware): number => w.cost + (w.kind === 'bulb' ? Math.max(0, lights(r) - 4) : 0) + (r.endless ? Math.floor((r.night - 1) / CLIMB.price) : 0);
+export const costOf = (r: Run, w: Ware): number => w.cost + (w.kind === 'bulb' ? Math.max(0, lights(r) - 4) : 0) + (r.endless && w.kind !== 'ask' ? Math.floor((r.night - 1) / CLIMB.price) : 0);
 
 /** Screws in warm bulbs until night `n` can begin. The evening does it for the coming night before you choose anything: every bulb you add there is then a real gain. */
 export function topUp(r: Run, n = r.night): number { let added = 0; if (!r.endless) while (lights(r) < Math.min(SOCKETS, MIN_LIGHTS[n] + (n === r.night ? r.retry : 0))) { if (!addBulb(r)) break; added++; } return added; }
@@ -202,17 +202,22 @@ export function spendEvening(r: Run, w: EveningPlan): Applied {
   if (w === 'visit') return apply(r, { att: -1, trust: 1, ...(r.night % 2 ? { dust: 1 } : { trick: 'any' as const }) });
   return apply(r, { light: 1 });
 }
-export type Ware = { kind: 'bulb'; id: BulbId; cost: number } | { kind: 'trick'; id: TrickId; cost: number };
+export type Ware = { kind: 'bulb'; id: BulbId; cost: number } | { kind: 'trick'; id: TrickId; cost: number } | { kind: 'gift'; id: GiftId; cost: number } | /** A question about the bulb that is not for sale. */ { kind: 'ask'; id: number; cost: number };
+/** A present for Lumi stands on the counter from the third evening on, another one every evening. `gift-x` means bought, `has-x` means given: then it is in the room. */
+const COUNTER: Partial<Record<number, GiftId>> = { 3: 'mug', 4: 'scarf', 5: 'light' };
+export function presentFor(r: Run): GiftId | null { if (r.endless || r.night < 3) return null; const left = (['light', 'scarf', 'mug'] as GiftId[]).filter((x) => !r.flags[`gift-${x}`] && !r.flags[`has-${x}`]), today = COUNTER[r.night]; return r.night > 5 ? left[0] ?? null : today && left.includes(today) ? today : null; }
+/** The presents she has not been given yet. */
+export const wrapped = (r: Run): GiftId[] => (['mug', 'scarf', 'light'] as GiftId[]).filter((x) => r.flags[`gift-${x}`] && !r.flags[`has-${x}`]);
 export const TRICK_COST: Record<TrickId, number> = { flashlight: 1, photo: 2, sugar: 2, takeback: 3, sweater: 2, letter: 2 };
 /** Three bulbs and one trick, new every evening. The warm bulb is always there. */
 export function shop(r: Run): Ware[] {
   return roll(r, (g) => { const fancy = g.sample(['rose', 'mint', 'violet', 'night', 'gold', 'moon'] as BulbId[], 2); const trick = g.pick(ALL_TRICKS); return [{ kind: 'bulb', id: 'warm', cost: BULB_COST.warm }, ...fancy.map((id): Ware => ({ kind: 'bulb', id, cost: BULB_COST[id] })), { kind: 'trick', id: trick, cost: TRICK_COST[trick] }]; });
 }
 export function canBuy(r: Run, w: Ware): 'ok' | 'dust' | 'full' {
-  if (r.dust < costOf(r, w)) return 'dust'; if (w.kind === 'trick') return r.tricks.length >= MAX_TRICKS ? 'full' : 'ok';
+  if (r.dust < costOf(r, w)) return 'dust'; if (w.kind === 'gift' || w.kind === 'ask') return 'ok'; if (w.kind === 'trick') return r.tricks.length >= MAX_TRICKS ? 'full' : 'ok';
   return r.bulbs.length < SOCKETS || r.bulbs.some((b) => !b.on) ? 'ok' : 'full';
 }
-export function buy(r: Run, w: Ware): boolean { if (canBuy(r, w) !== 'ok') return false; r.dust -= costOf(r, w); if (w.kind === 'bulb') yours(r, w.id); else r.tricks.push(w.id); return true; }
+export function buy(r: Run, w: Ware): boolean { if (canBuy(r, w) !== 'ok') return false; r.dust -= costOf(r, w); if (w.kind === 'bulb') yours(r, w.id); else if (w.kind === 'trick') r.tricks.push(w.id); else if (w.kind === 'gift') r.flags[`gift-${w.id}`] = true; return true; }
 
 export const WEEK_RULES: RuleId[] = ['open', 'bow', 'mask', 'hat', 'blanket', 'hot'];
 export const NIGHT_RULES: RuleId[] = [...WEEK_RULES, 'lucky', 'two', 'long', 'shy'];

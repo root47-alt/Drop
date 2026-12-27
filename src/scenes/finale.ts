@@ -1,4 +1,4 @@
-import { lastChoice } from '../content/index.ts';
+import { gifts, lastChoice } from '../content/index.ts';
 import type { EndingId } from '../content/types.ts';
 import { clamp } from '../engine/ease.ts';
 import { vibrate } from '../engine/input.ts';
@@ -21,7 +21,10 @@ export async function lastCards(g: Game, d: Duel, lost = false): Promise<boolean
 
   /** One bulb goes out. The last one is hard to do. */
   const out = async (i: number): Promise<void> => { putOut(g.run!, i); w.snuff(i, false); g.snd.sfx('bulb_off', { rate: 1 - 0.05 * said }); vibrate(20); g.tuneMusic(0.8); L.jump(0.15); const left = alight(g).length, line = c.bulbs[Math.min(c.bulbs.length - 1, Math.max(0, c.bulbs.length - 1 - left))]; said++; if (line) { g.ui.put('tell', line); g.ui.fadeAfter('tell', 3); } if (left === 0) { d.hud.canFeed(false); d.hud.feeding(0); await nightfall(); } };
-  const nightfall = async (): Promise<void> => { g.snd.music(null, undefined, 0.6); g.snd.ambience('dark'); g.snd.sfx('power_down', { vol: 0.5 }); L.gaze = null; void pose(g, { eyes: 'calm', wings: 'calm' }); g.ui.hush(); await g.wait(1300); g.snd.hum('sing_dark'); await play(g, c.dark.slice(0, -1)); lean(); await play(g, c.dark.slice(-1)); };
+  const nightfall = async (): Promise<void> => { g.snd.music(null, undefined, 0.6); g.snd.ambience('dark'); g.snd.sfx('power_down', { vol: 0.5 }); L.gaze = null; void pose(g, { eyes: 'calm', wings: 'calm' }); g.ui.hush(); await g.wait(1300);
+    // The small light from Watt's shop is still on. She puts it out herself.
+    if (w.things.has('bean') && w.beanOn) { await g.wait(900); L.gaze = { x: -0.7, y: 0.8 }; await g.wait(700); w.beanOn = 0; g.snd.sfx('bulb_on', { vol: 0.35, rate: 1.35 }); await g.ui.line('tell', gifts.lastClick); g.ui.hush(); L.gaze = null; await g.wait(300); }
+    g.snd.hum('sing_dark'); await play(g, c.dark.slice(0, -1)); lean(); await play(g, c.dark.slice(-1)); };
   const lean = (): void => { const odd = d.s.lumi.find((x) => x.sym === 'blackout'); if (!odd || !w.hers.includes(odd.id)) return; L.antennaeTo(w.hers.indexOf(odd.id) === 0 ? -1 : 1); };
 
   /** Your draw. Resolves with a card, or -1 when only the lights matter. */

@@ -30,10 +30,14 @@ export type Fx =
   | 'umbrella'
   /** She puts the neighbour's curtain on; the second time she takes it off. */
   | 'curtain'
+  /** What you bought for her at Watt's: the mug and the small light on the table, the scarf around the lamp. */
+  | 'mug' | 'scarf' | 'bean'
   | 'near' | 'far' | 'black' | 'light' | 'dawn' | 'shake' | 'tremble' | 'hum' | 'silence' | 'music';
 
 export type TrickId = 'flashlight' | 'photo' | 'sugar' | 'takeback' | 'sweater' | 'letter';
 export type BulbId = 'warm' | 'rose' | 'mint' | 'violet' | 'night' | 'gold' | 'moon';
+/** Presents for Lumi (src/content/presents.ts). */
+export type GiftId = 'mug' | 'scarf' | 'light';
 export type RuleId = 'open' | 'bow' | 'mask' | 'hat' | 'blanket' | 'hot' | 'lucky' | 'two' | 'long' | 'shy';
 export type EndingId = 'goodnight' | 'lightsout' | 'wrapped' | 'window' | 'threadbare' | 'specimen' | 'bzzt' | 'sleep' | 'winner' | 'onemore' | 'stairs' | 'moonrise' | 'knock' | 'oldmaids';
 
@@ -146,6 +150,7 @@ export interface EveningScript {
 /** The same evening in the second week and every week after it, when she remembers. What is missing here is taken from the first week. */
 export type AgainScript = Pick<EveningScript, 'chat' | 'noa'> & Partial<Pick<EveningScript, 'glows' | 'nolights' | 'secret' | 'practised' | 'watt'>>;
 
+export interface Present { id: GiftId; cost: number; name: T; rule: T; /** What happens when you give it to her. */ given: Beat[] }
 export interface Truth { id: string; /** First night it can come up. */ from: number; q: T; a: Beat[] }
 export interface Dare { id: string; from: number; t: T; beats: Beat[] }
 export interface Ending { id: EndingId; n: number; name: T; /** Hint on the wall while it is still locked. */ hint: T; beats: Beat[]; /** The last dry line on the ending picture. */ closer: T }

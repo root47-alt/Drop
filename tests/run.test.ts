@@ -50,6 +50,13 @@ describe('a week', () => {
     const c = at(1); R.loseLights(c, 2); R.addBulb(c, 'moon'); expect(R.lights(c)).toBe(1); const o = lose(c); expect(o.saved).toBe(true); expect(o.dark).toBe(false); expect(R.lights(c)).toBe(1); expect(lose(c).dark).toBe(true);
   });
   it('plays the first hand of night 5 and the last of night 6 for nothing', () => { const r = at(5); expect(R.price(deal(R.prepareHand(r, false).cfg, 1))).toBe(0); const q = at(6); q.hand = 2; expect(R.price(deal(R.prepareHand(q, false).cfg, 1))).toBe(0); });
+  it('puts one present for her on the counter from the third evening on, and offers again what you left there', () => {
+    const r = at(2); expect(R.presentFor(r)).toBe(null); r.night = 3; expect(R.presentFor(r)).toBe('mug'); r.night = 4; expect(R.presentFor(r)).toBe('scarf'); r.night = 5; expect(R.presentFor(r)).toBe('light'); r.night = 6; expect(R.presentFor(r)).toBe('light');
+    r.night = 5; r.dust = 6; const light: R.Ware = { kind: 'gift', id: 'light', cost: 7 }; expect(R.buy(r, light)).toBe(false); expect(R.wrapped(r)).toEqual([]); r.dust = 9; expect(R.buy(r, light)).toBe(true); expect(r.dust).toBe(2); expect(R.wrapped(r)).toEqual(['light']); expect(R.presentFor(r)).toBe(null);
+    r.night = 6; expect(R.presentFor(r)).toBe('scarf'); r.flags['gift-scarf'] = r.flags['has-scarf'] = true; expect(R.presentFor(r)).toBe('mug'); r.flags['has-light'] = true; expect(R.wrapped(r)).toEqual([]);
+    const e = R.newRun(3, false, true); e.night = 5; expect(R.presentFor(e)).toBe(null);
+  });
+  it('takes the same for every question to Watt, however many bulbs are lit', () => { const r = at(4), ask: R.Ware = { kind: 'ask', id: 0, cost: 5 }; r.dust = 5; for (let k = 0; k < 4; k++) R.addBulb(r, 'warm'); expect(R.costOf(r, ask)).toBe(5); const n = r.tricks.length; expect(R.buy(r, ask)).toBe(true); expect(r.dust).toBe(0); expect(r.tricks.length).toBe(n); expect(R.canBuy(r, ask)).toBe('dust'); });
   it('never offers two rules that hide her', () => { for (let s = 1; s < 200; s++) { const r = R.newRun(s, false, true); r.night = 4; for (let k = 0; k < 4; k++) { const o = R.offerRules(r); expect(new Set(o).size).toBe(2); r.rules.push(o[0]); } expect(R.hiddenBy(r).length).toBeLessThanOrEqual(1); expect(r.rules.includes('two') && r.rules.includes('lucky')).toBe(false); } });
   it('saves as plain data and replays the same way', () => { const r = at(3, 99); const copy = JSON.parse(JSON.stringify(r)) as R.Run; expect(R.offerRules(r)).toEqual(R.offerRules(copy)); expect(R.shop(r)).toEqual(R.shop(copy)); expect(R.prepareHand(r, true)).toEqual(R.prepareHand(copy, true)); });
 });
