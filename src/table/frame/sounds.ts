@@ -1,9 +1,11 @@
 /** Everything that is heard before and after a run. Every sound has a name here, so that it can be exchanged in one place. */
 import type { Sound } from '../../engine/audio.ts';
 import type { LampId } from '../../rules/lamps.ts';
+import type { TrickId } from '../../rules/tricks.ts';
 import { lampNote } from '../ladder.ts';
 import { LampWords } from '../lampwords.ts';
 import { pieceFor } from '../pieces.ts';
+import { TRICKS } from '../soundnames.ts';
 
 /** So many recordings there are of a new lamp, each of them a step higher. */
 const NEW_LAMPS = 10;
@@ -12,8 +14,8 @@ const GO_ROUND = 5;
 /** The waltz and the music of the title are both in A minor. */
 const IN_TUNE_WITH_THE_TITLE = pieceFor(2);
 
-/** You flick a lamp: the glass answers first, and then the lamp itself. */
-const AFTER_THE_GLASS = 90;
+/** You flick against something: the glass or the paper answers first, and then the thing itself. */
+const AFTER_THE_FLICK = 90;
 
 export class FrameSounds {
   private readonly words = new LampWords();
@@ -88,12 +90,24 @@ export class FrameSounds {
     this.lamp(nth % 11, 0.45);
   }
 
-  /** You flick against a lamp in the collection. Some of them have a word of their own. */
+  /** You flick against something in the collection. Lamps squeak in their sockets, all the rest hangs there on paper. */
+  flicks(isLamp: boolean): void {
+    if (isLamp) this.snd.sfx('bulb_squeak', { vol: 0.6 });
+    else this.snd.sfx('page', { vol: 0.4, rate: 1.25 });
+  }
+
+  /** Some lamps have a word of their own. */
   speaks(lamp: LampId): void {
     const word = this.words.next(lamp, performance.now());
     if (!word) return;
-    this.snd.hush('bulb_squeak', 0.1, AFTER_THE_GLASS / 1000);
-    this.snd.sfx('lamp_says', { ...word, vary: 0.01, delay: AFTER_THE_GLASS });
+    this.snd.hush('bulb_squeak', 0.1, AFTER_THE_FLICK / 1000);
+    this.snd.sfx('lamp_says', { ...word, vary: 0.01, delay: AFTER_THE_FLICK });
+  }
+
+  /** And a trick does what it does on the table. */
+  tries(trick: TrickId): void {
+    this.snd.hush('page', 0.1, AFTER_THE_FLICK / 1000);
+    this.snd.sfx(TRICKS[trick], { vol: 0.7, delay: AFTER_THE_FLICK });
   }
 
   opens(): void {

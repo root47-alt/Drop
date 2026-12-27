@@ -9,6 +9,7 @@ import { STICKER_IDS, stickerKind, type StickerId } from '../../rules/stickers.t
 import { TRICK_IDS, trickKind, type TrickId } from '../../rules/tricks.ts';
 import { lettering, note } from '../../ui/parts.ts';
 import { peg, svg } from '../../ui/scrawl.ts';
+import { FrameSounds } from '../frame/sounds.ts';
 import { stickerUrl } from '../stickerart.ts';
 import { trickUrl } from '../trickart.ts';
 import { stateOf, type Board, type Exhibit, type State } from './exhibit.ts';
@@ -29,11 +30,13 @@ const SIGNS: Partial<Record<HouseRuleId, Pose>> = {
 export class ThingsBoard implements Board {
   readonly el = h('div.co-things');
   readonly first: HTMLElement;
+  private readonly sounds: FrameSounds;
 
   constructor(
     private readonly g: Game,
     private readonly showcase: Showcase,
   ) {
+    this.sounds = new FrameSounds(g.snd);
     const buttons = {
       tricks: TRICK_IDS.map((id) => this.trick(id)),
       stickers: STICKER_IDS.map((id) => this.sticker(id)),
@@ -57,7 +60,9 @@ export class ThingsBoard implements Board {
 
   private trick(id: TrickId): HTMLElement {
     const state = stateOf(this.g.data.profile.tricks, id);
-    return this.picture(`url(${trickUrl(id)})`, state, trickKind(id));
+    const button = this.picture(`url(${trickUrl(id)})`, state, trickKind(id));
+    if (state === 'yours') button.addEventListener('click', () => this.sounds.tries(id));
+    return button;
   }
 
   private sticker(id: StickerId): HTMLElement {

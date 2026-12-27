@@ -88,7 +88,7 @@ export class LampWall implements Board {
     button.addEventListener('pick', () => this.showcase.show(this.exhibit(id)));
     button.addEventListener('click', () => {
       swing(lamp);
-      this.showcase.touch();
+      this.showcase.touch(true);
       if (this.stateOf(id) !== 'unknown') this.sounds.speaks(id);
     });
     return button;
