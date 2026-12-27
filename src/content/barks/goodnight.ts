@@ -1,6 +1,7 @@
 /** How a night ends: she falls onto the table, or she does not. */
 import { t } from '../t.ts';
 import type { Barks } from '../barks.ts';
+import type { Pose } from '../types.ts';
 import {
   SMUG,
   BEAMING,
@@ -160,12 +161,15 @@ export const nothingToTake: Barks = {
   ],
 };
 
-/** The run is over, and it is dark. She says goodbye the way people hang up the phone. */
+/** It is dark, and only her eyes can still be seen. */
+const WATCHING: Pose = { ...SOFT, eyes: 'calm' };
+
+/** The run is over. She says goodbye the way people hang up the phone, with open eyes: there is nothing else to see. */
 export const lightsOut: Barks = {
   always: [
     {
       say: t('LOVE you!~ Leave the window OPEN!', '¡Te QUIERO!~ ¡Deja la ventana ABIERTA!'),
-      pose: { ...BEAMING, hands: 'wave' },
+      pose: { ...BEAMING, eyes: 'wide', hands: 'wave' },
     },
     {
       say: t("Same time tomorrow.~ Mommy's bringing NOTHING.", 'Mañana a la misma hora.~ Mami no trae NADA.'),
@@ -176,25 +180,25 @@ export const lightsOut: Barks = {
         "Good game, lampy. Mommy's taking the CHAIR too.",
         'Buen juego, lamparita. Mami se lleva también la SILLA.',
       ),
-      pose: { ...LAUGHING, hands: 'wave' },
+      pose: { ...LAUGHING, eyes: 'sly', hands: 'wave' },
     },
     {
       write: t(
         "it's dark now. sleep. i'll get the curtain.",
         'ya está oscuro. duerme. yo cierro la cortina.',
       ),
-      pose: SOFT,
+      pose: WATCHING,
     },
     {
       write: t('i took the lamps. i left you the fridge.', 'me llevé las lámparas. te dejé el refrigerador.'),
-      pose: { ...SOFT, hands: 'heart' },
+      pose: { ...WATCHING, hands: 'heart' },
     },
     {
       write: t(
         'you lost. it was a good game, though. i only write true things.',
         'perdiste. pero fue una buena partida. yo solo escribo cosas ciertas.',
       ),
-      pose: { ...SOFT, hands: 'pinky' },
+      pose: { ...WATCHING, hands: 'pinky' },
     },
     {
       say: t(
@@ -208,7 +212,7 @@ export const lightsOut: Barks = {
         "i'll be at the window tomorrow. you know how it goes.",
         'mañana voy a estar en la ventana. ya sabes cómo es.',
       ),
-      pose: SOFT,
+      pose: WATCHING,
     },
   ],
 };
