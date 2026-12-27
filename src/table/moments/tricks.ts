@@ -3,7 +3,7 @@ import type { Event, Run } from '../../rules/model.ts';
 import type { TrickId } from '../../rules/tricks.ts';
 import type { CardTable } from '../cardtable.ts';
 import { flash } from '../flash.ts';
-import { trickUrl } from '../hud/pockets.ts';
+import { trickUrl } from '../trickart.ts';
 
 type TrickEvent = Extract<Event, { type: 'trick' }>;
 type Effect = (table: CardTable, event: TrickEvent, run: Run) => Promise<void> | void;

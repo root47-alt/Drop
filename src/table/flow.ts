@@ -1,52 +1,163 @@
-/** A run from the first night to the last: the table, Watt's counter, the next night, the result. */
-import { clear } from '../engine/dom.ts';
+/** A run from the first night to the last: the table, Watt's counter, the next night, the result, and the next run. */
 import type { Game } from '../game.ts';
+import { RESULT, TITLE } from '../content/frame.ts';
+import { afterRun, beginRun, keepBooks, newRunning } from '../rules/books.ts';
+import { dailyOf } from '../rules/daily.ts';
 import type { Run } from '../rules/model.ts';
+import { FIRST_PLAN, rangeOf, type Plan, type Profile } from '../rules/profile.ts';
+import type { RunOptions } from '../rules/run.ts';
+import type { StringId } from '../rules/strings.ts';
+import { title } from '../scenes/title.ts';
+import { ask } from '../ui/parts.ts';
 import { CardTable } from './cardtable.ts';
+import type { BillFacts } from './frame/bill.ts';
+import { showDeedNote } from './frame/deednote.ts';
 import { showResult, type AfterRun } from './result.ts';
 import { visitShop } from './shop.ts';
+import { startPage } from './start.ts';
 import { startInSteps } from './steps.ts';
 import './table.css';
 
-/** Starts a new run. */
-export function startRun(seed: number) {
-  return async (g: Game): Promise<void> => {
-    const { run, steps } = startInSteps(seed);
-    const bench = import.meta.env.DEV ? await import('./testbench.ts') : null;
-    const isPrepared = !!bench?.prepare(run, g.q);
-    const table = await CardTable.open(g, run);
-    bench?.sitDown(table, g.q);
+type Scene = (g: Game) => Promise<void>;
+
+/** Starts a run. The cards of a day are the same for everybody, all others are dealt anew. */
+export function startPlan(
+  plan: Plan,
+  seed = plan.day ? dailyOf(plan.day).seed : Date.now() % 2 ** 31,
+): Scene {
+  return async (g) => {
+    throwAwayRun(g);
+    g.data.profile = beginRun(g.data.profile, plan);
+    const { run, steps } = startInSteps(seed, { ...plan, ...rangeFor(g, plan) });
+    const isPrepared = !!(await testbench())?.prepare(run, g.q);
+    const table = await openTable(g, run);
     if (isPrepared) table.restore();
     else await table.showSteps(steps);
-    await playRun(table);
+    await playUntilTheEnd(table);
   };
 }
 
-/** Goes on with a run that was saved. */
-export function resumeRun(run: Run) {
-  return async (g: Game): Promise<void> => {
-    const table = await CardTable.open(g, structuredClone(run));
-    table.restore();
-    await playRun(table);
+/** Goes on with the run that was saved. */
+export function resumeRun(run: Run): Scene {
+  return async (g) => {
+    const table = await openTable(g, structuredClone(run));
+    if (isOver(run)) table.strand.show(run);
+    else table.restore();
+    await playUntilTheEnd(table);
   };
 }
 
-async function playRun(table: CardTable): Promise<AfterRun> {
+/** Whoever gives up has lost, and sees the result like after any other run. */
+export const giveUpRun = (run: Run): Scene => resumeRun({ ...run, phase: 'lost' });
+
+/** ?table=7 starts a run with these cards, with everything in it. ?table=7&start=gossip&tariff=3 chooses the rest. */
+export function startRun(seed: number): Scene {
+  return (g) => {
+    const start = (g.q.get('start') ?? FIRST_PLAN.start) as StringId;
+    const tariff = Number(g.q.get('tariff') ?? FIRST_PLAN.tariff);
+    return startPlan({ start, tariff }, seed)(g);
+  };
+}
+
+/** Nobody throws a running run away by accident. */
+export async function mayStartAnew(g: Game): Promise<boolean> {
+  const run = g.data.table;
+  if (!run?.stats.cards || isOver(run)) return true;
+  return ask(g, g.tr(TITLE.stillRunning, { n: run.night + 1 }), g.tr(TITLE.newRun), g.tr(TITLE.keepOld), {
+    sub: g.tr(TITLE.newEndsOld),
+  });
+}
+
+/** A run that makes room for a new one counts as lost, unless nothing had happened in it yet. */
+function throwAwayRun(g: Game): void {
+  const run = g.data.table;
+  if (run?.stats.cards) g.data.profile = afterRun(g.data.profile, run).profile;
+  g.data.table = null;
+}
+
+/** What is in the game for this player. In the run of the day it is everything, for everybody. */
+const rangeFor = (g: Game, plan: Plan): RunOptions =>
+  plan.day || g.q.has('table') ? {} : rangeOf(g.data.profile);
+
+/** It stays dark until the lamps hang over the table. */
+async function openTable(g: Game, run: Run): Promise<CardTable> {
+  const { post } = g.gfx;
+  post.fade = 1;
+  const table = await CardTable.open(g, run);
+  void g.dir.tween(260, (part) => {
+    post.fade = 1 - part;
+  });
+  g.data.table = structuredClone(run);
+  g.store();
+  keepBooksOf(table);
+  (await testbench())?.sitDown(table, g.q);
+  return table;
+}
+
+/** Switches in the address bar, for trying things out. They exist only while the game is being made. */
+const testbench = async () => (import.meta.env.DEV ? import('./testbench.ts') : null);
+
+/** Everything that is seen, owned or done counts at once, also if the run is never finished. */
+function keepBooksOf(table: CardTable): void {
+  const { g, run } = table;
+  table.onChoice = (steps) => {
+    const before = g.data.profile;
+    const events = steps.map(({ event }) => event);
+    g.data.profile = keepBooks(before, run, events);
+    g.store();
+    const done = g.data.profile.deeds.filter((deed) => !before.deeds.includes(deed));
+    if (!isOver(run)) for (const deed of done) showDeedNote(g, deed);
+  };
+}
+
+async function playUntilTheEnd(table: CardTable): Promise<void> {
+  const { g } = table;
   for (;;) {
-    switch (table.run.phase) {
-      case 'card':
-      case 'word':
-        await table.playNight();
-        break;
-      case 'shop':
-        await visitShop(table);
-        break;
-      case 'won':
-      case 'lost': {
-        const next = await showResult(table);
-        clear(table.g.ui.hud);
-        return next;
-      }
-    }
+    await playNights(table);
+    const { plan } = g.data.profile.running ?? newRunning(table.run);
+    const next = await showResult(table, closeBooks(table));
+    if (next !== 'stay up') return leave(g, next, plan);
+    await table.perform({ do: 'stay up' });
   }
+}
+
+const isOver = ({ phase }: Run): boolean => phase === 'won' || phase === 'lost';
+
+/** Night after night, until she stays sober for good or has slept seven times. */
+async function playNights(table: CardTable): Promise<void> {
+  while (!isOver(table.run)) {
+    if (table.run.phase === 'shop') await visitShop(table);
+    else await table.playNight();
+  }
+}
+
+/** The run is over and stands in the books. A won one stays saved until you decide whether you stay up. */
+function closeBooks({ g, run }: CardTable): BillFacts {
+  const before = g.data.profile;
+  const { profile, news } = afterRun(before, run);
+  g.data.profile = profile;
+  if (run.phase === 'lost') g.data.table = null;
+  g.store();
+  return { run, news, foot: footOfTheBill(g, before) };
+}
+
+/** One more sentence for the bill: what this try at the run of the day was worth, or how many runs were won in a row. */
+function footOfTheBill(g: Game, before: Profile): string | null {
+  const day = before.running?.plan.day;
+  const { streak } = g.data.profile;
+  if (day) return g.tr(before.days[day] ? RESULT.practice : RESULT.firstTry);
+  return streak > 1 ? g.tr(RESULT.inARow, { n: streak }) : null;
+}
+
+/** Whoever leaves the result page has decided: a won run does not wait for staying up any longer. */
+function leave(g: Game, next: Exclude<AfterRun, 'stay up'>, plan: Plan): void {
+  g.data.table = null;
+  g.data.profile = { ...g.data.profile, running: null };
+  g.store();
+  const scenes: Record<typeof next, Scene> = {
+    again: startPlan(plan),
+    'another string': startPage,
+    title: (game) => title(game),
+  };
+  g.flow(scenes[next]);
 }

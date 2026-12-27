@@ -40,9 +40,9 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     await showNightCard(table, run, paid);
   },
 
-  async deal({ g, fan, partners, strand, hud, sounds, chain }, { kissed }, run) {
+  async deal({ g, fan, partners, strand, hud, sounds, pace }, { kissed }, run) {
     fan.taken = null;
-    chain.start();
+    pace.start();
     strand.show(run);
     hud.show({ ...run, table: { ...run.table, meter: { volts: 0, amps: 1 } } });
     for (const socket of kissed) {
@@ -68,8 +68,8 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   },
 
   // ---------------------------------------------------------------- a card
-  async reveal({ fan, hud, g, chain }, { card, blackouts, claims }, run) {
-    chain.start();
+  async reveal({ fan, hud, g, pace }, { card, blackouts, claims }, run) {
+    pace.start();
     hud.say(null);
     hud.chalk.clear();
     fan.judge(claims, run.table.slips);
@@ -102,20 +102,22 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     hud.meter.showRow(0);
   },
 
-  async bow({ hud }, { meter }) {
+  async bow({ hud, sounds }, { meter }) {
+    sounds.bow();
     await hud.floats.fly('x1.5', [960, 600], hud.meter.ampsAt, 'times');
     hud.meter.show(meter);
   },
 
-  async 'in the dark'({ hud }, { meter }) {
+  async 'in the dark'({ hud, sounds }, { meter }) {
+    sounds.inTheDark();
     await hud.floats.fly('+4 A', [960, 600], hud.meter.ampsAt, 'amps');
     hud.meter.show(meter);
   },
 
-  async lamp({ g, strand, hud, sounds, chain }, { socket, change, meter }, run) {
-    const { nth, ms } = chain.next();
+  async lamp({ g, strand, hud, sounds, pace }, { socket, change, meter }, run) {
+    const ms = pace.next();
     strand.flare(socket);
-    sounds.lamp(nth);
+    sounds.lamp(socket);
     const label = labelOf(change, !!lampKind(actingLamp(run, socket)?.id ?? 'warm').label);
     const [x, y] = strand.at(socket);
     if (label) hud.floats.pop(label.text, [x, y + 96], label.look);
@@ -124,14 +126,14 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     await g.wait(ms);
   },
 
-  async sticker({ g, hud, sounds, chain }, { sticker, meter }, run) {
-    const { nth, ms } = chain.next();
+  async sticker({ g, hud, sounds, pace }, { sticker, meter }, run) {
+    const ms = pace.next();
     const { volts, amps, dust } = stickerKind(sticker);
     const text = volts ? `+${volts} V` : amps ? `+${amps} A` : dust ? `+${dust}` : '★';
     const look = volts ? 'volts' : amps ? 'amps' : 'dust';
     hud.floats.pop(text, [1050, 560], look);
     if (dust) hud.pockets.addDust(dust);
-    sounds.lamp(nth);
+    sounds.stickerWorks();
     hud.meter.show(meter);
     hud.meter.showTricks(run.table.magic);
     await g.wait(ms);
@@ -143,13 +145,15 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   },
 
   // ---------------------------------------------------------------- the Blackout
-  async 'free blackout'({ g, hud, mood }) {
+  async 'free blackout'({ g, hud, mood, sounds }) {
     mood.triumph();
+    sounds.freeBlackout();
     hud.floats.pop(g.tr(TABLE.freeOne), [960, 520], 'big');
     await g.wait(700);
   },
 
-  async umbrella({ g, hud, strand }, { socket }) {
+  async umbrella({ g, hud, strand, sounds }, { socket }) {
+    sounds.umbrella();
     if (socket !== null) strand.flare(socket);
     hud.floats.pop(g.tr(socket === null ? TABLE.dripsOff : TABLE.fliesBack), [960, 520], 'big');
     await g.wait(700);
@@ -184,8 +188,9 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   },
 
   async 'charge lost'({ g, hud, sounds }, { saved }) {
-    sounds.chargeLost();
-    hud.floats.pop(g.tr(saved ? TABLE.saved : TABLE.chargeLost), hud.meter.voltsAt, 'big', 1100);
+    sounds.chargeLost(saved > 0);
+    const text = saved ? g.tr(TABLE.saved, { n: amount(saved) }) : g.tr(TABLE.chargeLost);
+    hud.floats.pop(text, hud.meter.voltsAt, 'big', 1100);
     if (!saved) hud.meter.show({ volts: 0, amps: 1 });
     await g.wait(600);
   },
@@ -199,8 +204,8 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   // ---------------------------------------------------------------- to her head
   jackpot: celebrateJackpot,
 
-  async switch({ fan, hud, sounds, chain }, { claims }, run) {
-    chain.start();
+  async switch({ fan, hud, sounds, pace }, { claims }, run) {
+    pace.start();
     hud.say(null);
     fan.judge(claims, run.table.slips);
     sounds.switchDown();
@@ -213,13 +218,15 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   'still sober': stillSober,
   'lights out': lightsOut,
 
-  async won({ g, hud }) {
+  async won({ g, hud, sounds }) {
+    sounds.won();
     hud.floats.banner(g.tr(TABLE.won), [960, 330], 'gold', 2400);
     await g.wait(1900);
   },
 
   // ---------------------------------------------------------------- small things
-  'burned down'({ strand }, _event, run) {
+  'burned down'({ strand, sounds }, _event, run) {
+    sounds.burnedDown();
     strand.show(run);
   },
 

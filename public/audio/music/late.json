@@ -1,0 +1,30 @@
+{
+ "len": 97.95918367346938,
+ "pre": 0.5,
+ "stems": {
+  "bass": "music/late_bass.mp3",
+  "drums": "music/late_drums.mp3",
+  "keys": "music/late_keys.mp3",
+  "pluck": "music/late_pluck.mp3",
+  "bells": "music/late_bells.mp3",
+  "pad": "music/late_pad.mp3",
+  "hum": "music/late_hum.mp3",
+  "box": "music/late_box.mp3"
+ },
+ "bpm": 196,
+ "meter": "8/4",
+ "bars": 40,
+ "key": "D dorian",
+ "swing": 0.58,
+ "pan": {
+  "pluck": -0.3,
+  "bells": 0.34,
+  "box": 0.1
+ },
+ "doors": [
+  0.0,
+  39.1837,
+  19.5918,
+  58.7755
+ ]
+}

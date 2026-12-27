@@ -1,28 +1,12 @@
 /** Your trick pockets, your dust and your spare fuse. */
-import { iconUrl, type Icon } from '../../art/icons.ts';
+import { iconUrl } from '../../art/icons.ts';
 import { clear, h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import type { Run } from '../../rules/model.ts';
 import { POCKETS } from '../../rules/shop.ts';
 import { trickKind, type TrickId } from '../../rules/tricks.ts';
+import { trickUrl } from '../trickart.ts';
 
-/** Until its painting is there, a trick borrows an icon of the old game. */
-const ICONS: Record<TrickId, Icon> = {
-  flashlight: 'flashlight',
-  photo: 'photo',
-  sugar: 'sugar',
-  letter: 'letter',
-  gloves: 'lifted',
-  magnifier: 'question',
-  plugs: 'plug',
-  lipstick: 'lips',
-  cord: 'bow',
-  box: 'shop',
-  coffee: 'heart',
-  alarm: 'moon',
-};
-
-export const trickUrl = (id: TrickId): string => iconUrl(ICONS[id], 160).slice(4, -1).replace(/"/g, '');
 
 export class Pockets {
   readonly el = h('div.tb-pockets');
@@ -76,7 +60,7 @@ export class Pockets {
     const pocket = h('button.tb-trick', {
       'aria-label': this.g.tr(trickKind(id).name),
       'data-trick': id,
-      style: { backgroundImage: iconUrl(ICONS[id], 160) },
+      style: { backgroundImage: `url(${trickUrl(id)})` },
       onclick: () => this.onUse(id),
     });
     pocket.addEventListener('pick', () => this.onLook(id, pocket));

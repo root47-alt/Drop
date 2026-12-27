@@ -50,6 +50,8 @@ class Hanging {
   /** 0 dark, 1 lit, more for a moment when it flares. */
   readonly glow = new Spring(0, 0, 150, 0.5);
   readonly swing = new Spring(0, 0, 38, 0.15);
+  /** How far it still is from its socket, while lamps change places on Watt's counter. */
+  readonly aside = new Spring(0, 0, 190, 0.7);
   /** Hovered or chosen, 0..1. */
   hot = 0;
   hotNow = 0;
@@ -58,6 +60,7 @@ class Hanging {
     this.glow.to = this.lamp && this.lit ? 1 : 0;
     this.glow.step(dt);
     this.swing.step(dt);
+    this.aside.step(dt);
     this.hotNow = damp(this.hotNow, this.hot, 0.06, dt);
     const draught = Math.random() < dt * 0.06;
     if (draught) this.swing.kick((Math.random() - 0.5) * 0.14);
@@ -209,7 +212,7 @@ export class Strand implements Lights {
     const isTouched = this.touched !== null && hanging === this.hangings[this.touched];
     const level = clamp(hanging.glow.x, 0, 2) * this.powerNow * (isTouched ? 0.25 : 1);
     const size = 1 + 0.07 * hanging.hotNow + 0.1 * clamp(level - 1);
-    const hung = mul(this.view, place(x, y, hanging.swing.x * 0.24, size));
+    const hung = mul(this.view, place(x + hanging.aside.x, y, hanging.swing.x * 0.24, size));
     const inFile = picture.tex.w / picture.w;
     const at = mul(hung, place(0, 0, 0, 1 / inFile, 1 / inFile, picture.ax * inFile, picture.ay * inFile));
     const [gx, gy] = apply(hung, picture.gx - picture.ax, picture.gy - picture.ay);

@@ -2,12 +2,12 @@
 import type { Game } from '../game.ts';
 import type { Choice, Run } from '../rules/model.ts';
 import { askForChoice } from './asking.ts';
-import { Chain } from './chain.ts';
 import { CirclingLights } from './circling.ts';
 import { Fan } from './fan.ts';
 import { Hud } from './hud/hud.ts';
 import { loadLamps } from './lampart.ts';
 import { Mood } from './mood.ts';
+import { Pace } from './pace.ts';
 import { Partners } from './partners.ts';
 import { showStep } from './show.ts';
 import { Signs } from './signs.ts';
@@ -32,9 +32,11 @@ export class CardTable {
   readonly voice: Voice;
   readonly words: WordBubbles;
   readonly signs: Signs;
-  readonly chain = new Chain();
+  readonly pace = new Pace();
   /** Who decides: you, or a robot that tests the table. */
   choose: (table: CardTable) => Promise<Choice> = askForChoice;
+  /** Whoever keeps the books of the player hears of every choice, once it has been shown. */
+  onChoice: (steps: readonly Step[]) => void = () => {};
 
   private constructor(
     readonly g: Game,
@@ -44,8 +46,7 @@ export class CardTable {
     readonly circling: CirclingLights,
     readonly sleeper: Sleeper,
   ) {
-    this.sounds = new TableSounds(g.snd);
-    this.voice = new Voice(g);
+    this.sounds = new TableSounds(g.snd, run);
     const tags = new TagPictures(g.gfx);
     this.fan = new Fan(g, tags, this.sounds);
     this.words = new WordBubbles(g, tags);
@@ -54,6 +55,7 @@ export class CardTable {
     this.partners = new Partners(g, this.hud.labels, this.sounds);
     this.mood = new Mood(g);
     this.signs = new Signs(this);
+    this.voice = new Voice(this);
   }
 
   static async open(g: Game, run: Run): Promise<CardTable> {
@@ -119,18 +121,21 @@ export class CardTable {
     this.g.data.table = structuredClone(this.run);
     this.g.store();
     await this.showSteps(steps);
+    this.onChoice(steps);
   }
 
   async showSteps(steps: readonly Step[]): Promise<void> {
-    const { g } = this;
+    const { g, voice } = this;
     const hurry = g.listen({
       down: () => void g.dir.rush(),
       key: (key) => key === 'ok' && void g.dir.rush(),
     });
-    for (const step of steps) {
-      this.voice.react(step);
+    voice.prepare(steps);
+    for (const [index, step] of steps.entries()) {
+      await voice.before(index);
       await showStep(this, step);
     }
+    await voice.before(steps.length);
     hurry();
   }
 }

@@ -1,0 +1,30 @@
+{
+ "len": 93.7795918367347,
+ "pre": 0.5,
+ "stems": {
+  "bass": "music/waltz_bass.mp3",
+  "drums": "music/waltz_drums.mp3",
+  "keys": "music/waltz_keys.mp3",
+  "pluck": "music/waltz_pluck.mp3",
+  "bells": "music/waltz_bells.mp3",
+  "pad": "music/waltz_pad.mp3",
+  "hum": "music/waltz_hum.mp3",
+  "box": "music/waltz_box.mp3"
+ },
+ "bpm": 156,
+ "meter": "3/4",
+ "bars": 80,
+ "key": "A minor",
+ "swing": 0.53,
+ "pan": {
+  "pluck": -0.3,
+  "bells": 0.34,
+  "box": 0.1
+ },
+ "doors": [
+  0.0,
+  36.9231,
+  18.4615,
+  55.3846
+ ]
+}

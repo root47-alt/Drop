@@ -1,9 +1,190 @@
 /** The page after a run: how far you came, what you have found, and the button that everybody presses. */
+import { RESULT } from '../content/frame.ts';
+import { h } from '../engine/dom.ts';
+import type { Game } from '../game.ts';
+import { btn, type BtnOpt } from '../ui/parts.ts';
+import { INK, PINK } from '../ui/scrawl.ts';
+import { Nav } from '../ui/nav.ts';
 import type { CardTable } from './cardtable.ts';
+import { Bill, type BillFacts } from './frame/bill.ts';
+import { Dimmer } from './frame/dimmer.ts';
+import { loadLampMeasures } from './frame/hanglamp.ts';
+import { lightsOut, sheSitsUp, sheSleeps, sheStirs, sitStraight } from './frame/herpart.ts';
+import { firstsNote, nearlyNote } from './frame/smallnotes.ts';
+import { NewsWall } from './frame/news.ts';
+import { OwnString } from './frame/ownstring.ts';
+import { FrameSounds } from './frame/sounds.ts';
+import './result.css';
 
-export type AfterRun = 'again' | 'title';
+export type AfterRun = 'again' | 'another string' | 'stay up' | 'title';
 
-export async function showResult(table: CardTable): Promise<AfterRun> {
-  await table.g.wait(2500);
-  return 'title';
+/** Shows the result over the living picture and waits for what you want next. The buttons work from the first moment on. */
+export async function showResult(table: CardTable, facts: BillFacts): Promise<AfterRun> {
+  await loadLampMeasures();
+  const page = new ResultPage(table, facts);
+  const shown = page.show();
+  const next = await page.answer;
+  if (next === 'stay up') {
+    table.g.dir.rush();
+    await shown;
+    table.g.dir.hold();
+    await page.stayUp();
+  }
+  page.close();
+  return next;
+}
+
+const LIGHT_OF_A_NEW_LAMP = 0.035;
+
+class ResultPage {
+  readonly answer: Promise<AfterRun>;
+  readonly room: Dimmer;
+  readonly sounds: FrameSounds;
+  private readonly root: HTMLElement;
+  private readonly bill: Bill;
+  private readonly news: NewsWall;
+  private readonly lamps: OwnString;
+  private readonly buttons = h('div.rs-buttons');
+  private readonly nav: Nav;
+  private readonly before: Pick<Game['world'], 'strand' | 'backdrop'>;
+  private readonly stopListening: () => void;
+  private isPrinted = false;
+  private choose!: (next: AfterRun) => void;
+
+  constructor(
+    readonly table: CardTable,
+    private readonly facts: BillFacts,
+  ) {
+    const { g } = table;
+    this.answer = new Promise((resolve) => {
+      this.choose = resolve;
+    });
+    this.root = h(`div.rs.${facts.run.phase}`);
+    this.before = { strand: g.world.strand, backdrop: g.world.backdrop };
+    this.room = new Dimmer(table.strand);
+    this.sounds = new FrameSounds(g.snd);
+    this.bill = new Bill(g, this.sounds, facts);
+    this.news = new NewsWall(g, this.sounds, facts.news, () => {
+      this.room.level += LIGHT_OF_A_NEW_LAMP;
+    });
+    this.lamps = new OwnString(table);
+    this.clearTheTable();
+    this.addButtons();
+    this.root.append(this.lamps.el, this.bill.el, this.news.el, this.buttons);
+    g.ui.layer.append(this.root);
+    this.nav = new Nav(g, this.root, {
+      first: () => this.buttons.querySelector<HTMLElement>('.again'),
+      back: () => this.choose('title'),
+      key: (key) => key === 'ok' && this.hurry(),
+      stay: true,
+    });
+    this.stopListening = g.listen({ down: () => void g.dir.rush() });
+  }
+
+  /** Who still presses the key for the last card has not chosen anything here yet. */
+  private hurry(): boolean {
+    if (this.isPrinted) return false;
+    void this.table.g.dir.rush();
+    return true;
+  }
+
+  private get isWon(): boolean {
+    return this.facts.run.phase === 'won';
+  }
+
+  /** Whoever is in a hurry clicks: once for the bill, once for the news, once for her. */
+  async show(): Promise<void> {
+    const { table, bill, news } = this;
+    const { dir, ui } = table.g;
+    dir.hold();
+    if (this.isWon) await sheSleeps(this);
+    else await lightsOut(this);
+    await bill.print();
+    this.isPrinted = true;
+    dir.hold();
+    await table.g.wait(500);
+    if (news.rows) {
+      if (!this.isWon) ui.hush();
+      await news.reveal();
+    }
+    this.showWhatElse();
+    dir.hold();
+    if (this.isWon) await sheStirs(this, this.facts.news.tariff !== null);
+  }
+
+  /** The papers leave, and she is awake again. */
+  async stayUp(): Promise<void> {
+    this.root.classList.add('rs-leaves');
+    await sheSitsUp(this);
+  }
+
+  close(): void {
+    const { g } = this.table;
+    sitStraight(g);
+    this.stopListening();
+    this.nav.end();
+    this.root.remove();
+    this.table.hud.el.classList.remove('rs-away');
+    Object.assign(g.world, this.before, { rim: 0 });
+    g.ui.hush();
+  }
+
+  // ------------------------------------------------------------------ the picture
+
+  /** Cards, numbers and papers of the table leave. She stays. */
+  private clearTheTable(): void {
+    const { g, fan, partners, hud } = this.table;
+    fan.clear();
+    partners.clear();
+    g.world.clearCards();
+    hud.say(null);
+    hud.el.classList.add('rs-away');
+    g.world.strand = this.room;
+    g.world.backdrop = null;
+  }
+
+  /** Whoever has just found a lot needs no other reason for the next run. */
+  private showWhatElse(): void {
+    const { news, sounds } = this;
+    const { g } = this.table;
+    const { firsts, nearly } = this.facts.news;
+    const scraps: HTMLElement[] = [];
+    if (!news.rows && firsts.length) scraps.push(firstsNote(g, firsts));
+    if (news.rows <= 1 && nearly) scraps.push(nearlyNote(g, nearly));
+    if (!scraps.length) return;
+    if (scraps.length > 1 && !this.isWon) g.ui.hush();
+    news.addBelow(...scraps);
+    sounds.paper();
+  }
+
+  // ------------------------------------------------------------------ what you can do
+
+  /** The next run is the biggest one. After a won run the night may go on. */
+  private addButtons(): void {
+    this.buttons.append(this.button('again', { seed: 4, fill: PINK, edge: INK, key: 'ok' }));
+    if (this.isWon) this.buttons.append(this.button('stay up', { seed: 9, icon: 'moon' }));
+    const others = h(
+      'div.rs-others',
+      null,
+      this.button('another string', { seed: 6 }),
+      this.button('title', { seed: 8 }),
+    );
+    this.buttons.append(others);
+  }
+
+  private button(next: AfterRun, look: BtnOpt): HTMLElement {
+    const { g } = this.table;
+    const words = {
+      again: RESULT.again,
+      'stay up': RESULT.stayUp,
+      'another string': RESULT.anotherString,
+      title: RESULT.toTitle,
+    };
+    const leave = (): void => {
+      if (next === 'again') this.sounds.again();
+      else g.snd.sfx('ui_ok');
+      this.choose(next);
+    };
+    return btn(g.tr(words[next]), leave, { ...look, cls: next.split(' ')[0], go: next });
+  }
 }

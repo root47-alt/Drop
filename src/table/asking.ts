@@ -14,10 +14,12 @@ import { btn } from '../ui/parts.ts';
 import { Nav } from '../ui/nav.ts';
 import { Aiming } from './aiming.ts';
 import type { CardTable } from './cardtable.ts';
+import { askAtTheCounter } from './shop.ts';
 import { SOCKET_PLACES } from './strand.ts';
 import { Tips } from './tips.ts';
 
 export function askForChoice(table: CardTable): Promise<Choice> {
+  if (table.run.phase === 'shop') return askAtTheCounter();
   return new Promise((resolve) => new Asking(table, resolve));
 }
 

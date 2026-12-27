@@ -8,7 +8,7 @@ import type { TrickId } from '../../rules/tricks.ts';
 import { TABLE } from '../../content/table.ts';
 import { amount } from '../numbers.ts';
 import { MARKS } from './headgauge.ts';
-import { trickUrl } from './pockets.ts';
+import { trickUrl } from '../trickart.ts';
 
 export class ChargeMeter {
   readonly el: HTMLElement;

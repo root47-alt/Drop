@@ -1,10 +1,23 @@
 /** Web Audio mixer: buses, sound effects with variations, layered music that stays in sync, and Lumi's humming voice. */
-export type Bus = 'music' | 'sfx' | 'voice' | 'amb';
-export interface Track { len: number; pre: number; /** Seconds into the track: after the first time only the part from here on repeats. */ from?: number; stems: Record<string, string>; /** The light set for phones mixes several layers into one file: file name → the layers in it. */ groups?: Record<string, string[]> }
-export interface Manifest { sfx: Record<string, string[]>; music: Record<string, Track>; amb: Record<string, Track>; hum: Record<string, string[]>; /** Small files glued together: name → [file, start, bytes]. */ pack?: Record<string, [string, number, number]> }
-export interface SfxOpt { vol?: number; rate?: number; vary?: number; pan?: number; delay?: number; bus?: Bus }
+import { LooseEnd, TIGHT, type Looseness } from './loose.ts';
 
-interface Playing { name: string; out: GainNode; layers: Map<string, { g: GainNode; s: AudioBufferSourceNode }>; level: Record<string, number> }
+export type Bus = 'music' | 'sfx' | 'voice' | 'amb';
+export interface Track { len: number; pre: number; /** Seconds into the track: after the first time only the part from here on repeats. */ from?: number; stems: Record<string, string>; /** Where a layer stands, from -1 (left) to 1 (right). */ pan?: Record<string, number>; /** Seconds into the track at which it can also begin. */ doors?: number[]; /** The light set for phones mixes several layers into one file: file name → the layers in it. */ groups?: Record<string, string[]> }
+export interface Manifest { sfx: Record<string, string[]>; music: Record<string, Track>; amb: Record<string, Track>; hum: Record<string, string[]>; /** Small files glued together: name → [file, start, bytes]. */ pack?: Record<string, [string, number, number]> }
+export interface SfxOpt { /** Which of the variations, from 0 on. Left out: another one every time. */ take?: number; vol?: number; rate?: number; vary?: number; pan?: number; delay?: number; bus?: Bus }
+
+/** A track that comes in through a door is there after so many seconds, just before its first beat. */
+const UPBEAT = 0.1;
+
+interface Playing {
+  name: string;
+  out: GainNode;
+  layers: Map<string, { g: GainNode; s: AudioBufferSourceNode; end: LooseEnd }>;
+  level: Record<string, number>;
+  loose: Record<string, Looseness>;
+  /** 1 as recorded, 0 stands still. */
+  speed: number;
+}
 
 export class Sound {
   ctx: AudioContext | null = null;
@@ -18,7 +31,7 @@ export class Sound {
   private last = new Map<string, number>();
   private now = new Map<string, number>();
   private cur: Partial<Record<'music' | 'amb', Playing>> = {};
-  private want: { slot: 'music' | 'amb'; name: string; layers?: Record<string, number>; fade: number }[] = [];
+  private want: { slot: 'music' | 'amb'; name: string; layers?: Record<string, number>; fade: number; door?: number }[] = [];
   muted = false;
   base = 'audio/';
 
@@ -31,7 +44,7 @@ export class Sound {
       const c = (this.ctx = new AC({ latencyHint: 'interactive', sampleRate: 44100 }) /* as in the files: less memory, exact loops */); this.master = c.createGain(); const comp = c.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.18;
       this.master.connect(comp); comp.connect(c.destination); this.lp = c.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 20000; this.lp.connect(this.master);
       for (const b of ['music', 'sfx', 'voice', 'amb'] as Bus[]) { const g = c.createGain(); this.bus[b] = g; g.connect(b === 'music' || b === 'amb' ? this.lp : this.master); } this.applyVols();
-      const w = this.want; this.want = []; for (const x of w) void this.start(x.slot, x.name, x.layers, x.fade);
+      const w = this.want; this.want = []; for (const x of w) void this.start(x.slot, x.name, x.layers, x.fade, x.door);
     }
     if (this.ctx.state !== 'running') void this.ctx.resume();
   }
@@ -52,7 +65,7 @@ export class Sound {
   private pickVar(key: string, n: number): number { if (n < 2) return 0; const l = this.last.get(key) ?? -1; let i = Math.floor(Math.random() * (n - (l >= 0 ? 1 : 0))); if (l >= 0 && i >= l) i++; this.last.set(key, i); return i; }
   sfx(name: string, o: SfxOpt = {}): void {
     const files = this.man.sfx[name]; if (!files?.length || !this.ctx) return; const t = performance.now(); if (t - (this.now.get(name) ?? -99) < 28) return; this.now.set(name, t);
-    this.shot(files[this.pickVar(name, files.length)], o, o.bus ?? 'sfx');
+    this.shot(files[o.take ?? this.pickVar(name, files.length)] ?? files[0], o, o.bus ?? 'sfx');
   }
   /** One hummed syllable. Moods come from the manifest: happy, sad, curious, giggle, sulk, gasp, sleepy, sing... */
   hum(mood: string, o: SfxOpt = {}): void { const files = this.man.hum[mood] ?? this.man.hum.happy; if (files?.length) this.shot(files[this.pickVar('hum' + mood, files.length)], { vary: 0.05, ...o }, 'voice'); }
@@ -66,25 +79,61 @@ export class Sound {
     const r = this.ready.get(file); if (r) go(r); else void this.fetchBuf(file).then(go);
   }
 
-  /** Cross-fade to a track. Layers not mentioned play at full level. */
-  music(name: string | null, layers?: Record<string, number>, fade = 1.6): void { void this.start('music', name ?? '', layers, fade); }
+  /** Cross-fade to a track. Layers not mentioned play at full level. With a `door` a track that did not play yet begins at that one of its doors, at once and on the beat. */
+  music(name: string | null, layers?: Record<string, number>, fade = 1.6, door?: number): void { void this.start('music', name ?? '', layers, fade, door); }
   ambience(name: string | null, layers?: Record<string, number>, fade = 2): void { void this.start('amb', name ?? '', layers, fade); }
-  private async start(slot: 'music' | 'amb', name: string, layers: Record<string, number> | undefined, fade: number): Promise<void> {
-    if (!this.ctx) { this.want = this.want.filter((w) => w.slot !== slot); if (name) this.want.push({ slot, name, layers, fade }); return; }
+  private async start(slot: 'music' | 'amb', name: string, layers: Record<string, number> | undefined, fade: number, door?: number): Promise<void> {
+    if (!this.ctx) { this.want = this.want.filter((w) => w.slot !== slot); if (name) this.want.push({ slot, name, layers, fade, door }); return; }
     const old = this.cur[slot]; if (old?.name === name) { if (layers) for (const [k, v] of Object.entries(layers)) this.layer(k, v, fade, slot); return; }
-    const c = this.ctx; if (old) { old.out.gain.setTargetAtTime(0, c.currentTime, fade / 3); setTimeout(() => { for (const l of old.layers.values()) { try { l.s.stop(); } catch { /* already stopped */ } } old.out.disconnect(); }, fade * 1000 + 600); }
+    const c = this.ctx; if (old) { old.out.gain.setTargetAtTime(0, c.currentTime, fade / 3); setTimeout(() => { for (const l of old.layers.values()) { try { l.s.stop(); l.end.stop(); } catch { /* already stopped */ } } old.out.disconnect(); }, fade * 1000 + 600); }
     delete this.cur[slot]; const tr = this.man[slot === 'music' ? 'music' : 'amb'][name]; if (!tr) return;
-    const out = c.createGain(); out.gain.value = 0; out.connect(this.bus[slot]); const p: Playing = { name, out, layers: new Map(), level: { ...layers } }; this.cur[slot] = p;
+    const out = c.createGain(); out.gain.value = 0; out.connect(this.bus[slot]); const p: Playing = { name, out, layers: new Map(), level: { ...layers }, loose: {}, speed: 1 }; this.cur[slot] = p;
     const keep = new Set(Object.values(this.cur).flatMap((x) => (x ? Object.values(this.man[x === this.cur.music ? 'music' : 'amb'][x.name]?.stems ?? {}) : [])));
     for (const kind of ['music', 'amb'] as const) for (const t of Object.values(this.man[kind])) for (const f of Object.values(t.stems)) if (!keep.has(f)) { this.buf.delete(f); this.ready.delete(f); }
     const bufs = await Promise.all(Object.entries(tr.stems).map(async ([k, f]) => [k, await this.fetchBuf(f)] as const)); if (this.cur[slot] !== p) return;
-    const at = c.currentTime + 0.06;
-    for (const [k, b] of bufs) { if (!b) continue; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = tr.pre + (tr.from ?? 0); s.loopEnd = Math.min(b.duration, tr.pre + tr.len); const g = c.createGain(); g.gain.value = this.levelOf(p, tr, k); s.connect(g); g.connect(out); s.start(at, tr.pre); p.layers.set(k, { g, s }); }
-    out.gain.setValueAtTime(0, at); out.gain.linearRampToValueAtTime(1, at + fade);
+    const at = c.currentTime + 0.06, rise = door === undefined ? fade : UPBEAT, first = tr.pre + (door === undefined ? 0 : (tr.doors?.[door % tr.doors.length] ?? 0) - UPBEAT);
+    for (const [k, b] of bufs) { if (!b) continue; const s = c.createBufferSource(); s.buffer = b; s.loop = true; s.loopStart = tr.pre + (tr.from ?? 0); s.loopEnd = Math.min(b.duration, tr.pre + tr.len); const g = c.createGain(); g.gain.value = this.levelOf(p, tr, k); s.playbackRate.value = p.speed; const end = new LooseEnd(c, p.layers.size); end.set(p.loose[k] ?? TIGHT, 0.01); s.connect(end.node).connect(g); this.placed(g, tr.pan?.[k]).connect(out); s.start(at, first); p.layers.set(k, { g, s, end }); }
+    out.gain.setValueAtTime(0, at); out.gain.linearRampToValueAtTime(1, at + rise);
   }
   /** Change the level of one layer of the running track. */
   layer(name: string, level: number, secs = 1.2, slot: 'music' | 'amb' = 'music'): void { const p = this.cur[slot]; if (!p || !this.ctx) return; p.level[name] = level; const tr = this.man[slot][p.name]; for (const [k, l] of p.layers) if (k === name || tr?.groups?.[k]?.includes(name)) l.g.gain.setTargetAtTime(this.levelOf(p, tr, k), this.ctx.currentTime, secs / 3); }
   private levelOf(p: Playing, tr: Track | undefined, k: string): number { const g = tr?.groups?.[k]; return g ? g.reduce((a, x) => a + (p.level[x] ?? 1), 0) / g.length : p.level[k] ?? 1; }
+  /** A layer in one channel gets its place on the stage. */
+  private placed(node: AudioNode, pan: number | undefined): AudioNode {
+    if (!pan || !this.ctx) return node;
+    const place = this.ctx.createStereoPanner();
+    place.pan.value = pan;
+    const asBefore = this.ctx.createGain();
+    asBefore.gain.value = Math.SQRT2; // a panner takes 3 dB from a single channel
+    return node.connect(asBefore).connect(place);
+  }
+  /** Lets one layer of the running music fall behind the others, or sway in pitch. */
+  loosen(name: string, looseness: Looseness, secs = 1.5): void {
+    const p = this.cur.music;
+    if (!p) return;
+    p.loose[name] = looseness;
+    p.layers.get(name)?.end.set(looseness, secs);
+  }
+  /** Slows the whole music down like a record on a turntable without power (0 stands still), or brings it up to speed again (1). All layers stay together. */
+  spin(speed: number, secs: number): void {
+    const p = this.cur.music;
+    if (!p || !this.ctx || p.speed === speed) return;
+    p.speed = speed;
+    const now = this.ctx.currentTime;
+    for (const { s } of p.layers.values()) {
+      const from = s.playbackRate.value;
+      s.playbackRate.cancelScheduledValues(now);
+      s.playbackRate.setValueAtTime(from, now);
+      s.playbackRate.linearRampToValueAtTime(speed, now + secs);
+    }
+    const { gain } = p.out;
+    gain.cancelScheduledValues(now);
+    gain.setTargetAtTime(speed ? 1 : 0, now + (speed ? 0 : secs * 0.7), secs * 0.12);
+  }
+  /** Loads a track ahead of time, so that it starts at once when it is wanted. */
+  prepare(name: string): void {
+    if (this.ctx) for (const file of Object.values(this.man.music[name]?.stems ?? {})) void this.fetchBuf(file);
+  }
   /** Muffle music and ambience (0 clear, 1 under water). Used for held breaths and the dark. */
   muffle(k: number, secs = 0.3): void { if (this.ctx) this.lp.frequency.setTargetAtTime(20000 * (320 / 20000) ** k, this.ctx.currentTime, secs / 3); }
   /** Dip the music for a moment. */

@@ -1,0 +1,34 @@
+.fr-scrap {
+  position: relative;
+  margin-top: 14px;
+  padding: 26px 46px 26px 40px;
+  color: #17101f;
+  background: 0 0 / 100% 100% no-repeat;
+  rotate: 0.8deg;
+}
+.fr-scrap h3 {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font: 400 42px/1 var(--num);
+  color: #d9155a;
+  white-space: nowrap;
+}
+.fr-scrap em {
+  margin-left: auto;
+  font-style: normal;
+  color: #4b2a86;
+}
+.fr-scrap p {
+  margin-top: 4px;
+  font-size: 34px;
+  line-height: 1.08;
+}
+.fr-row {
+  position: relative;
+  height: 92px;
+  margin-top: 12px;
+}
+.fr-row .hl {
+  position: absolute;
+}

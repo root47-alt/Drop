@@ -1,0 +1,106 @@
+/* Seven strings below each other on the curtain, like washing on a line. */
+.sr {
+  position: absolute;
+  left: 0;
+  top: calc(118px + var(--nth) * 122px);
+  width: 850px;
+  height: 118px;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: sr-comes 0.34s calc(var(--nth) * 38ms) backwards cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes sr-comes {
+  from {
+    opacity: 0;
+    transform: translateY(-90px);
+  }
+}
+.sr-stroke {
+  position: absolute;
+  left: 424px;
+  top: -4px;
+  opacity: 0;
+  transform: scaleX(0.4);
+  transform-origin: 0 50%;
+  transition:
+    transform 0.16s cubic-bezier(0.2, 1.2, 0.4, 1),
+    opacity 0.08s;
+}
+.sr .fr-garland {
+  position: absolute;
+  left: 24px;
+  top: 6px;
+}
+.sr-tag {
+  position: absolute;
+  left: 436px;
+  top: 10px;
+  width: 396px;
+  height: 114px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 30px 16px 34px;
+  background: 0 0 / 100% 100% no-repeat;
+  rotate: calc((var(--nth) - 3) * 0.4deg);
+  transition: transform 0.14s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.sr-tag b {
+  flex: 1;
+  font: 400 36px/0.94 var(--num);
+  color: #17101f;
+  text-wrap: balance;
+}
+.sr-tag .fr-stamp {
+  flex: none;
+  max-width: 150px;
+}
+.sr-peg {
+  position: absolute;
+  top: -4px;
+  scale: 0.42;
+  transform-origin: 0 0;
+  translate: 0 0;
+}
+.sr.locked .sr-tag b {
+  color: #4a3d63;
+}
+.sr-lock {
+  flex: none;
+  transform-origin: 50% 0;
+}
+/* Next to the lamps, on the same cable. */
+.sr-extra {
+  position: absolute;
+  left: 288px;
+  top: 14px;
+  height: 92px;
+  rotate: 4deg;
+}
+.sr.locked .sr-extra {
+  filter: brightness(0) drop-shadow(0 0 1.5px #8d78c8) drop-shadow(0 0 1.5px #8d78c8);
+}
+/* On the dark cloth the lamps have to be seen even while they are off. */
+.sr .hl.is-off .hl-picture,
+.sr:not(.chosen, .locked) .sr-extra {
+  filter: brightness(0.7) saturate(0.75);
+}
+.sr .hl.is-off .hl-tint {
+  opacity: 0.55;
+}
+/* What is not chosen steps back a little. */
+.sr:not(.chosen) .sr-tag {
+  filter: brightness(0.86);
+}
+.sr:not(.chosen):hover .sr-tag {
+  filter: none;
+  transform: translateY(-3px) rotate(-1deg);
+}
+.sr.chosen .sr-stroke {
+  opacity: 1;
+  transform: none;
+}
+.sr.chosen .sr-tag {
+  transform: translateX(8px) scale(1.04);
+}

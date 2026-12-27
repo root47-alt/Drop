@@ -56,9 +56,15 @@ const SILENT: Record<Part, Pose> = {
   mouth: {},
 };
 
+/** How dizzy so much light makes her, from 0 (cool) to 4 (hardly holding the cards). */
+export const levelOf = (head: number, limit: number): number =>
+  STAGES.findLastIndex(({ from }) => head / limit >= from);
+
 export class Mood {
   private stage: Stage = STAGES[0];
-  /** Tonight this part of her does not move. */
+  /** The face that goes with what she is saying or feeling just now. It wins over every other one. */
+  private face: Pose = {};
+  /** Tonight this part of her does not move, whatever she says or feels. */
   private frozen: Pose = {};
 
   constructor(private readonly g: Game) {}
@@ -78,13 +84,9 @@ export class Mood {
     this.rest();
   }
 
-  private pose(pose: Pose): void {
-    this.lumi.pose({ ...pose, ...this.frozen });
-  }
-
   /** As much light in her head as `head` of `limit`. */
   show(head: number, limit: number): void {
-    this.stage = STAGES.filter(({ from }) => head / limit >= from).at(-1)!;
+    this.stage = STAGES[levelOf(head, limit)];
     this.rest();
   }
 
@@ -94,8 +96,33 @@ export class Mood {
     lumi.dizzy = this.stage.dizzy;
     lumi.blush = this.stage.blush;
     lumi.tilt(0);
-    this.pose(this.stage.pose);
+    this.look(this.stage.pose);
     this.light([]);
+  }
+
+  /** While she holds her cards, her hands have nothing else to do. */
+  private look(pose: Pose): void {
+    const { hands, ...face } = { ...pose, ...this.face, ...this.frozen };
+    const hasCards = this.lumi.hands === 'cards';
+    this.lumi.pose(hands && !hasCards ? { ...face, hands } : face);
+  }
+
+  /** She says something and makes a face. It stays until she has finished, whatever happens meanwhile. */
+  wear(face: Pose): void {
+    this.face = face;
+    this.look({});
+  }
+
+  /** She has finished. The parts that point at a card go on pointing, the rest looks the way she feels. */
+  relax(pointing: readonly Part[]): void {
+    this.face = {};
+    const { eyes, mouth, ant, wings } = this.stage.pose;
+    this.look({
+      ...(!pointing.includes('eyes') && { eyes }),
+      ...(!pointing.includes('mouth') && { mouth }),
+      ...(!pointing.includes('antennae') && { ant }),
+      ...(!pointing.includes('wings') && { wings }),
+    });
   }
 
   /** These parts of her glow, because you look at the card they point at. */
@@ -131,17 +158,17 @@ export class Mood {
 
   /** She has been caught at a lie. */
   caught(): void {
-    this.pose({ eyes: 'fluster', mouth: 'wobble', ant: 'twitch' });
+    this.look({ eyes: 'fluster', mouth: 'wobble', ant: 'twitch' });
     this.lumi.jump(0.5);
   }
 
   /** You drew the Blackout. */
   triumph(): void {
-    this.pose({ eyes: 'sly', mouth: 'grin', ant: 'up', wings: 'open' });
+    this.look({ eyes: 'sly', mouth: 'grin', ant: 'up', wings: 'open' });
   }
 
   sulk(): void {
-    this.pose({ eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' });
+    this.look({ eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' });
   }
 
   /** So excited that nothing on her keeps still. */
@@ -152,13 +179,13 @@ export class Mood {
   }
 
   smileForAPhoto(): void {
-    this.pose({ eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'open' });
+    this.look({ eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'open' });
     this.lumi.pop();
   }
 
   /** All that light is on its way to her. */
   brace(): void {
-    this.pose({ eyes: 'wide', mouth: 'open', ant: 'up', wings: 'flap' });
+    this.look({ eyes: 'wide', mouth: 'open', ant: 'up', wings: 'flap' });
     this.lumi.jump(0.6);
   }
 
@@ -195,6 +222,7 @@ export class Mood {
 
   /** She has had enough: down on the table, asleep. */
   flop(): void {
+    this.face = {};
     this.lumi.dizzy = 0;
     this.lumi.tilt(0);
     this.lumi.hands = 'arms';

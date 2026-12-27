@@ -39,7 +39,8 @@ export const TABLE = {
   jackpot: t('All six!', '¡Los seis!'),
   blackout: t('Blackout!', '¡Apagón!'),
   chargeLost: t('The charge is gone', 'Se fue la carga'),
-  saved: t('Half of it is saved', 'Se salvó la mitad'),
+  /** A fuse saves half of it, rubber gloves save all of it. */
+  saved: t('{n} W are saved', 'Se salvaron {n} W'),
   itWorked: t('She takes it back!', '¡La acepta de vuelta!'),
   itDidNot: t('Wrong word.', 'Palabra equivocada.'),
   dripsOff: t('It drips off your umbrella', 'Te resbala por el paraguas'),
@@ -47,8 +48,8 @@ export const TABLE = {
   freeOne: t('That one was free', 'Esa fue gratis'),
   giveLamp: t('Give her this light', 'Darle esta luz'),
   giveLampWhy: t(
-    'Everything she shows for this card is true then.',
-    'Entonces todo lo que muestra para esta carta es verdad.',
+    'Then everything she shows for this card is true. The lamp is hers for good.',
+    'Entonces todo lo que muestra para esta carta es verdad. La lámpara ya es de ella.',
   ),
   everyPartLies: t('Every part of her lies once more.', 'Cada parte de ella miente una vez más.'),
   oneMoreLie: {
@@ -63,8 +64,22 @@ export const TABLE = {
   notBetter: t('Your best round is still better', 'Tu mejor ronda sigue siendo mejor'),
   dust: t('Dust', 'Polvo'),
   nextNight: t('Next night', 'Siguiente noche'),
-  stillSober: t('Still sober!', '¡Sigue sobria!'),
-  sheTakes: t('She is still sober, and she takes a light home.', 'Sigue sobria y se lleva una luz.'),
+  stillSober: t('Not dizzy at all!', '¡Ni un poquito mareada!'),
+  /** By the number of lights she finds. From the fourth tariff on she looks for two. */
+  sheTakes: [
+    t(
+      'She is not dizzy at all. There is no light left to take.',
+      'No está ni un poquito mareada. Ya no hay luz que llevarse.',
+    ),
+    t(
+      'She is not dizzy at all, and she takes a light home.',
+      'No está ni un poquito mareada, y se lleva una luz.',
+    ),
+    t(
+      'She is not dizzy at all, and she takes two lights home.',
+      'No está ni un poquito mareada, y se lleva dos luces.',
+    ),
+  ],
   lightsOut: t('Lights out', 'Se apagó todo'),
   won: t('You made it through the week', 'Sobreviviste la semana'),
 };
