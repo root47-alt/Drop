@@ -130,6 +130,15 @@ export const OTHERS_LINES = [
   t('The bell is not for sale. People ask.', 'La campana no se vende. La gente pregunta.'),
 ];
 
+/** You take the other one of her two notes for tomorrow. */
+export const NOTE_LINES = [
+  t('The other one. There goes my bet.', 'La otra. Ahí va mi apuesta.'),
+  t('Her idea. My counter. Your problem.', 'Su idea. Mi mostrador. Tu problema.'),
+  t('You may still change your mind. She does.', 'Todavía puedes cambiar de idea. Ella cambia mucho.'),
+  t('I read both. I would stay in bed.', 'Leí las dos. Yo me quedaría en la cama.'),
+  t('Good choice. I say that about both.', 'Buena elección. Lo digo de las dos.'),
+];
+
 /** The very first evening. */
 export const FIRST_LINE = t('Evening. I sell light. I take dust.', 'Buenas. Vendo luz. Cobro en polvo.');
 /** She stayed sober, and one of your lamps went home with her. */

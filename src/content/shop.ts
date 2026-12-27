@@ -15,10 +15,12 @@ export const SHOP = {
   leave: t('Good night, Watt', 'Buenas noches, Watt'),
   /** She stayed sober: the same night once more. */
   onceMore: t('Night {n} once more', 'Otra vez la noche {n}'),
-  tomorrow: t('Tomorrow', 'Mañana'),
+  tomorrow: t('Tomorrow: night {n}', 'Mañana: noche {n}'),
   /** In front of what she has done all day, see `training` in nights.ts. */
   trainedWith: t('She trained with:', 'Entrenó con:'),
   sheCanTake: t('She can take', 'Aguanta'),
+  /** On her second note with house rules: you may take that one. */
+  instead: t('or rather', 'o mejor'),
   /** On the paper about one of your own lamps, until you have moved one. */
   order: t(
     'Your lamps light up from left to right. Moving them is free.',

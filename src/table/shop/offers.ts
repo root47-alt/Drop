@@ -109,7 +109,7 @@ export class Offer {
   private hangUp(lamp: LampView): HTMLElement[] {
     const { g } = this;
     const paper = h('div.sp-paper', null, ...lampWords(g, lamp.id));
-    const flag = hasOwned(g, lamp.id) ? [] : [h('em.sp-new', null, g.tr(SHOP.isNew))];
+    const flag = hasOwned(g, lamp.id) ? [] : [h('em.sp-flag', null, g.tr(SHOP.isNew))];
     onPaper(paper, this.place + 11);
     this.el.setAttribute('aria-label', g.tr(lampKind(lamp.id).name));
     return [lamp.el, ...flag, this.tag.el, paper];

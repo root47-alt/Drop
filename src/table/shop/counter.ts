@@ -46,7 +46,7 @@ export class Counter {
   readonly flights: Flights;
   /** Your pictures, while you choose one for a sticker. */
   album: Album | null = null;
-  private readonly tomorrow: Tomorrow;
+  readonly tomorrow: Tomorrow;
   private readonly newspaper: Newspaper;
   private readonly wayOut: HTMLElement;
   private readonly hand: Hand;
@@ -82,13 +82,13 @@ export class Counter {
     });
     this.till = new Till(g, sounds);
     this.pockets = new MyPockets(table, this.flights);
-    this.tomorrow = new Tomorrow(g);
+    this.tomorrow = new Tomorrow(g, run, (note) => wishes.note(note));
     this.newspaper = new Newspaper(g, run);
     this.wayOut = this.makeWayOut();
     this.hand = new Hand(this);
     this.hints = new Hints(this);
     this.el.append(
-      h('div.sp-news-of-the-day', null, this.tomorrow.el, this.newspaper.el),
+      h('div.sp-news-of-the-day', null, this.tomorrow.el, ...this.tomorrow.notes.all, this.newspaper.el),
       this.offers.el,
       this.goods.el,
       this.till.el,
@@ -121,9 +121,13 @@ export class Counter {
   private navigate(): Nav {
     const { trick, sticker, fuse, others } = this.goods.all;
     const onTheCable = this.offers.all.map(({ el }) => el);
-    const onTheCounter = [this.newspaper.el, trick.el, sticker.el, fuse.el, others.el, this.wayOut];
+    const onTheCounter = [trick.el, sticker.el, fuse.el, others.el, this.wayOut];
     return new Nav(this.g, this.table.hud.el, {
-      rows: () => [this.mine.sockets, [...onTheCable, ...this.pockets.tricks], onTheCounter],
+      rows: () => [
+        this.mine.sockets,
+        [...onTheCable, ...this.pockets.tricks],
+        [this.newspaper.el, this.tomorrow.notes.other, ...onTheCounter],
+      ],
       first: () => onTheCable.find((offer) => !offer.hasAttribute('inert')) ?? this.wayOut,
       key: (key) => this.hand.key(key),
       back: () => this.nav.focus(this.wayOut),
@@ -139,7 +143,6 @@ export class Counter {
     table.fan.clear();
     table.partners.clear();
     table.sounds.enterShop();
-    this.tomorrow.show(run);
     this.pockets.fill();
     this.pockets.purse.show(run.dust);
     this.refresh();

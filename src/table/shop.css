@@ -2,7 +2,7 @@
 
 /* ---- what of the table stays, and what goes ---- */
 .tb.shop > :not(.tb-pockets, .tb-chalk, .sp) { visibility: hidden; }
-.tb.shop .tb-pockets { pointer-events: none; } .tb.shop .tb-trick:is(button) { pointer-events: auto; }
+.tb.shop .tb-pockets { translate: 0 -34px; pointer-events: none; } .tb.shop .tb-trick:is(button) { pointer-events: auto; }
 .tb.shop.busy * { pointer-events: none !important; }
 .sp { position: absolute; inset: 0; isolation: isolate; transition: opacity .16s; }
 .sp.leaving { opacity: 0; pointer-events: none; }
@@ -25,18 +25,19 @@
 .sel .sp-paper { background-image: var(--on); }
 .sp-name { display: block; font: 400 38px/1 var(--num); color: #4b2a86; }
 .sp-paper p { margin-top: 6px; text-wrap: balance; }
-.sp-paper b.volts { color: #a86f00; } .sp-paper b.amps { color: #d9155a; } .sp-paper b.times { color: #1d7a4a; }
-.sp-paper p b { font-weight: 400; white-space: nowrap; }
+:is(.sp-paper, .sp-note) :is(b.volts, b.amps, b.times) { font-weight: 400; white-space: nowrap; }
+.sp b.volts { color: #a86f00; } .sp b.amps { color: #d9155a; } .sp b.times { color: #1d7a4a; }
 .sp-lie { position: absolute; left: 50%; bottom: -24px; translate: -50%; display: flex; align-items: center; gap: 5px; font: 400 46px/1 var(--num); white-space: nowrap; }
 .sp-lie i { width: 58px; height: 58px; background: center / contain no-repeat; } .sp-lie i + i { margin-left: -16px; }
 .sp-lie b { font-weight: 400; -webkit-text-stroke: 10px #fff5e2; paint-order: stroke fill; }
 .poor .sp-lie { filter: brightness(.7); } .sel .sp-lie { filter: none; }
 .sp-paper:has(> .sp-lie) { padding-bottom: 38px !important; }
-.sp-new { position: absolute; left: 34px; top: 22px; z-index: 2; padding: 2px 12px 5px; font: 400 30px/1 var(--num); font-style: normal; color: var(--cream); background: #ff3d8b; rotate: -7deg; border: 4px solid var(--ink); }
+.sp-flag { position: absolute; z-index: 2; padding: 2px 12px 5px; font: 400 30px/1 var(--num); font-style: normal; color: var(--cream); background: #ff3d8b; rotate: -7deg; border: 4px solid var(--ink); }
 
 /* ---- a price on a thread ---- */
 .sp-tag { position: absolute; display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; column-gap: 2px; padding: 8px 14px 11px 34px; color: var(--ink); background: var(--rest) 0 0 / 100% 100% no-repeat; font: 400 48px/1 var(--num); white-space: nowrap; }
-.sp-tag b { font-weight: 400; } .sp-tag i { width: 40px; height: 40px; background: center / contain no-repeat; }
+.sp-tag b { font-weight: 400; }
+.sp-jar { width: 38px; height: 46px; background: url('/art/table/jar.webp') center / contain no-repeat; }
 .sp-tag small { grid-column: 1 / -1; font-size: 29px; line-height: 1; color: #d9155a; }
 
 /* ---- his four lamps ---- */
@@ -44,7 +45,7 @@
 .sp-offer { position: absolute; width: 0; height: 0; }
 .sp-lot { position: absolute; left: 0; top: 0; }
 .sp-lot::before { content: ''; position: absolute; left: -142px; top: -6px; width: 284px; height: 220px; }
-.sp-lot .sp-tag { left: 34px; top: 116px; transform-origin: 0 -100px; z-index: 2; }
+.sp-lot .sp-flag { left: 34px; top: 22px; } .sp-lot .sp-tag { left: 34px; top: 116px; transform-origin: 0 -100px; z-index: 2; }
 .sp-lot .sp-paper { position: absolute; left: -157px; top: 204px; width: 314px; min-height: 160px; padding: 28px 30px 28px; transform-origin: 50% 0; transition: transform .1s; }
 .sp-offer.sel { z-index: 3; } .sp-offer.sel .sp-paper { transform: rotate(-1deg) scale(1.14); }
 
@@ -68,14 +69,23 @@
 .sp-paper p.sp-order { margin-top: 12px; font-size: 28px; color: #6b4aa0; }
 .sp-grown { color: #1d7a4a; } .sp-sell { display: block; margin-top: 10px; text-align: right; font: 400 34px/1 var(--num); color: #a8620a; }
 
-/* ---- tomorrow, and below it today's paper. A long tomorrow pushes it down. ---- */
-.sp-news-of-the-day { left: 20px; top: 316px; width: 350px; min-height: 790px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
-.sp-tomorrow { position: relative; padding: 24px 28px 28px 32px; color: var(--ink); background-size: 100% 100%; background-repeat: no-repeat; font-size: 28px; line-height: 1.07; }
-.sp-tomorrow h4 { font: 400 32px/1 var(--num); color: #7a5aa8; }
-.sp-tomorrow h3 { font: 400 56px/1 var(--num); color: #4b2a86; }
-.sp-tomorrow .training { margin-top: 8px; color: #5d4d78; } .sp-tomorrow .training b { display: block; font-weight: 400; color: #7a5aa8; }
-.sp-tomorrow .limit { margin-top: 12px; font: 400 34px/1 var(--num); } .sp-tomorrow .limit b { display: block; font-weight: 400; font-size: 58px; color: #d9155a; }
-.sp-tomorrow .sp-rule { margin-top: 14px; } .sp-tomorrow .sp-rule b { display: block; font: 400 34px/1.05 var(--num); color: var(--lip); } .sp-tomorrow .sp-rule em { display: block; margin-top: 6px; font-style: normal; color: #1d7a4a; }
+/* ---- tomorrow, her notes, and below them today's paper. Long notes push it down. ---- */
+.sp-news-of-the-day { left: 20px; top: 276px; width: 350px; min-height: 830px; display: flex; flex-direction: column; }
+.sp-tomorrow, .sp-note { position: relative; padding: 26px 28px 28px 32px; color: var(--ink); background: var(--rest) 0 0 / 100% 100% no-repeat; font-size: 28px; line-height: 1.07; text-align: left; }
+.sp-tomorrow h3 { font: 400 40px/1 var(--num); color: #4b2a86; }
+.sp-tomorrow .training { margin-top: 8px; color: #5d4d78; } .sp-tomorrow .training b { font-weight: 400; color: #7a5aa8; }
+.sp-tomorrow .limit { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; margin-top: 10px; font: 400 30px/1 var(--num); } .sp-tomorrow .limit b { font-weight: 400; font-size: 43px; color: #d9155a; }
+.sp-note.chosen { order: 1; margin-top: -24px; z-index: 1; }
+.sp-note { order: 2; margin-top: -4px; } .sp-note.sel { background-image: var(--on); translate: 0 var(--lift); z-index: 2; }
+.sp-news { order: 3; margin-top: auto !important; }
+.sp-rule + .sp-rule { margin-top: 10px; }
+.sp-rule > b { display: flex; justify-content: space-between; gap: 8px; font: 400 34px/1.02 var(--num); color: var(--lip); }
+.sp-pay { display: inline-flex; align-items: center; align-self: start; height: 34px; color: #a8620a; }
+.sp-note p { margin-top: 4px; text-wrap: pretty; } .sp-note .advice { color: #1d7a4a; }
+.sp-note:not(.chosen, .sel) .advice, .sp-note.two:not(.chosen, .sel) p { display: none; }
+.sp-note .sp-flag { left: 76px; top: -10px; } .sp-note.chosen .sp-flag, .sp-note:not(.chosen) .sp-tape { display: none; }
+.sp-tape { position: absolute; left: 128px; top: -2px; rotate: -2deg; }
+.sp-note:not(.chosen) { padding-top: 38px; rotate: -.8deg; }
 
 /* ---- the evening paper ---- */
 .sp-news { position: relative; flex: none; align-self: center; width: 340px; height: 396px; padding: 20px 20px; color: var(--ink); background-size: 100% 100%; rotate: -2deg; }

@@ -3,6 +3,7 @@ import {
   ANY_LAMP_LINES,
   FUSE_LINE,
   LAMP_LINES,
+  NOTE_LINES,
   OTHERS_LINES,
   SELLING_LINES,
   STICKER_LINES,
@@ -36,6 +37,8 @@ export function showDeal(counter: Counter, choice: Choice, before: Run, from?: F
       return showSticker(counter, before, choice.picture);
     case 'buy fuse':
       return showFuse(counter, before);
+    case 'choose note':
+      return showNote(counter);
   }
 }
 
@@ -124,4 +127,12 @@ function showFuse(counter: Counter, before: Run): void {
     table.sounds.intoPocket();
     pockets.fill();
   });
+}
+
+/** You have thought again about tomorrow. */
+function showNote(counter: Counter): void {
+  const { g, run, tomorrow } = counter;
+  g.snd.sfx('page', { vol: 0.6, rate: 1.2 });
+  tomorrow.show(run);
+  counter.say(counter.oneOf('notes', NOTE_LINES));
 }

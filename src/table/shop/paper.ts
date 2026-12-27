@@ -42,6 +42,11 @@ export function onPaper(el: HTMLElement, seed: number): void {
   });
 }
 
+/** The same for a paper that is longer at one time than at another. */
+export function keepOnPaper(el: HTMLElement, seed: number): void {
+  new ResizeObserver(() => onPaper(el, seed)).observe(el);
+}
+
 /** Half the width of a close-up. */
 const HALF = 190;
 
@@ -95,10 +100,7 @@ export class PriceTag {
     const why = missing > 0 ? this.g.tr(SHOP.short, { n: missing }) : problem;
     if (this.shown === `${price} ${why}`) return;
     this.shown = `${price} ${why}`;
-    this.el.replaceChildren(
-      h('b', null, String(price)),
-      h('i', { style: { backgroundImage: iconUrl('dust', 96) } }),
-    );
+    this.el.replaceChildren(h('b', null, String(price)), h('i.sp-jar'));
     if (why) this.el.append(h('small', null, why));
     requestAnimationFrame(() => this.cut());
   }

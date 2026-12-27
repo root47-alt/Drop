@@ -22,6 +22,15 @@ export class Wishes {
     else if (this.canPay(lampKind(id).price)) counter.perform({ do: 'buy lamp', offer, socket });
   }
 
+  /** Her other note for tomorrow. It costs nothing, and you can have the first one back. */
+  note(note: number): void {
+    const { counter } = this;
+    const { notes } = counter.tomorrow;
+    if (counter.onlyLooks(notes.all[note])) return;
+    counter.perform({ do: 'choose note', note });
+    counter.focus(notes.other!);
+  }
+
   good(name: GoodName): void {
     const { counter } = this;
     if (!counter.onlyLooks(counter.goods.all[name].el)) this[name]();

@@ -1,46 +1,59 @@
-/** The paper about tomorrow: which night it is, how much light she can take, and which house rule waits for you. */
+/** The paper about tomorrow: which night it is, what she has trained with, and how much light she can take. Her notes hang on it. */
 import { tomorrowsText } from '../../content/nights.ts';
 import { SHOP } from '../../content/shop.ts';
-import { TABLE } from '../../content/table.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
-import { houseRule, type HouseRuleId } from '../../rules/houserules.ts';
 import type { Run } from '../../rules/model.ts';
 import { play } from '../../rules/run.ts';
-import { note } from '../../ui/parts.ts';
 import { amount } from '../numbers.ts';
+import { Notes } from './notes.ts';
+import { keepOnPaper } from './paper.ts';
+
+/** The number runs to its new value in this time. */
+const COUNT_MS = 260;
 
 export class Tomorrow {
-  readonly el = h('div.sp-tomorrow');
+  readonly el: HTMLElement;
+  readonly notes: Notes;
+  private readonly limit = h('b');
+  private shown: number;
 
-  constructor(private readonly g: Game) {}
-
-  show(run: Run): void {
-    const { g, el } = this;
-    const { night, limit, tonight } = nextNightOf(run);
-    el.replaceChildren(
-      h('h4', null, g.tr(SHOP.tomorrow)),
-      h('h3', null, g.tr(run.again ? SHOP.onceMore : TABLE.night, { n: night + 1 })),
-      h('p.training', null, h('b', null, g.tr(SHOP.trainedWith)), g.tr(tomorrowsText(run).training)),
-      h('p.limit', null, g.tr(SHOP.sheCanTake), h('b', null, `${amount(limit)} W`)),
-      ...tonight.map((id) => this.rule(id, tonight.length > 1)),
+  constructor(
+    private readonly g: Game,
+    run: Run,
+    takeNote: (note: number) => void,
+  ) {
+    const { night, limit } = nextNightOf(run);
+    const title = run.again ? SHOP.onceMore : SHOP.tomorrow;
+    this.shown = limit;
+    this.limit.textContent = inWatts(limit);
+    this.el = h(
+      'div.sp-tomorrow',
+      null,
+      h('h3', null, g.tr(title, { n: night + 1 })),
+      h('p.training', null, h('b', null, g.tr(SHOP.trainedWith)), ' ', g.tr(tomorrowsText(run).training)),
+      h('p.limit', null, h('span', null, g.tr(SHOP.sheCanTake)), this.limit),
     );
-    requestAnimationFrame(() => note(el, { seed: 7, drop: 9 }));
+    keepOnPaper(this.el, 7);
+    this.notes = new Notes(g, run, takeNote);
   }
 
-  /** With two rules in one night there is no room for good advice. */
-  private rule(id: HouseRuleId, isShort: boolean): HTMLElement {
-    const { name, text, advice } = houseRule(id);
-    const { g } = this;
-    return h(
-      'p.sp-rule',
-      null,
-      h('b', null, g.tr(name)),
-      h('span', null, g.tr(text)),
-      isShort ? null : h('em', null, g.tr(advice)),
-    );
+  /** You have taken the other note. Some house rules change how much she can take. */
+  show(run: Run): void {
+    this.notes.choose(run.shop!.chosenNote);
+    const from = this.shown;
+    const { limit: to } = nextNightOf(run);
+    this.shown = to;
+    if (from === to) return;
+    this.limit.animate([{ scale: '1.25' }, { scale: '1' }], COUNT_MS);
+    void this.g.dir.tween(COUNT_MS, (k) => {
+      const isStillTrue = this.shown === to;
+      if (isStillTrue) this.limit.textContent = inWatts(Math.round(from + (to - from) * k));
+    });
   }
 }
+
+const inWatts = (limit: number): string => `${amount(limit)} W`;
 
 /** Goes there in a copy of the run and looks around. */
 function nextNightOf(run: Run): Run {
