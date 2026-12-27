@@ -31,6 +31,7 @@ const LOOKS: Record<State, LampLook> = { yours: 'lit', seen: 'off', unknown: 'sh
 export class LampWall implements Board {
   readonly el = h('div.co-lamps');
   readonly first: HTMLElement;
+  private readonly sounds: FrameSounds;
   private readonly fresh: readonly LampId[];
   private readonly lamps = new Map<LampId, HTMLElement>();
 
@@ -38,6 +39,7 @@ export class LampWall implements Board {
     private readonly g: Game,
     private readonly showcase: Showcase,
   ) {
+    this.sounds = new FrameSounds(g.snd);
     this.fresh = newOnTheWall(g.data.profile);
     const { cables, size } = bestFor(LAMP_IDS.length);
     const buttons = shareOut(LAMP_IDS, cables).flatMap((lamps, nth) => {
@@ -59,7 +61,6 @@ export class LampWall implements Board {
     const { profile } = g.data;
     g.data.profile = { ...profile, admired: [...profile.lamps.owned] };
     g.store();
-    const sounds = new FrameSounds(g.snd);
     await g.wait(300);
     for (const [nth, id] of fresh.entries()) {
       if (!this.el.isConnected) return;
@@ -67,7 +68,7 @@ export class LampWall implements Board {
       setLook(lamp, 'lit');
       swing(lamp, nth % 2 ? -8 : 8);
       if (fresh.length <= MOST_TAGS) lamp.after(h('b.co-new', null, g.tr(COLLECTION.isNew)));
-      sounds.shinesOnTheWall(nth);
+      this.sounds.shinesOnTheWall(nth);
       await g.wait(Math.min(LIGHTING_UP.perLamp, LIGHTING_UP.longest / fresh.length));
     }
   }
@@ -88,6 +89,7 @@ export class LampWall implements Board {
     button.addEventListener('click', () => {
       swing(lamp);
       this.showcase.touch();
+      if (this.stateOf(id) !== 'unknown') this.sounds.speaks(id);
     });
     return button;
   }
