@@ -7,6 +7,7 @@ The game is written in English and Spanish at the same time. Every other languag
 - Write `tools/lang/<lang>/<file without .ts>.json`: `{ "<id>": "<text>", … }`.
 - `node tools/strings.ts build <lang>` checks every line and writes `src/content/lang/<lang>.ts`. Zero remarks is the goal.
 - Chinese and Japanese: then `node tools/fonts.mjs <lang>`. The game only carries the signs that its texts use. A new sign comes from some other font until you do that, and `npx vitest run tests/langs.test.ts` names it.
+- Chinese and Japanese have no spaces, so the game decides where a line may end (`src/engine/words.ts`) and picks the ends where a reader would stop: after a sentence, a comma, a particle. If you see a word torn in two on the screen, 身份|证 or しゃ|べって, do not rewrite the text: add the word to `KNOWN` (Chinese), `HOLD` or `FRESH` (Japanese). If a single phrase is too long for its paper, make the text shorter.
 - Read the source file as well. A line without its scene cannot be translated: who speaks, what her body does at that moment, which answer the player gave before.
 - When English and Spanish tell a different joke, take the better one or find a third.
 - Keep `{slots}` exactly. `{name}` is a name the player typed, in any alphabet. `{n}` is a number.

@@ -2238,7 +2238,7 @@ const book: Record<string, string> = {
   "If you lose, she puts out lights. One more for each time the BLACKOUT came back to you.": "你输了，她就熄灯。停电牌每回到你手里一次，就多熄一盏。",
   "A part that is REAL perks up at the BLACKOUT.": "真的部位：你指到停电牌，它就来劲。",
   "A part that is ACTING perks up at a harmless card.": "演的部位：你指到安全牌，它就来劲。",
-  "Ignore it.": "别理它。",
+  "Ignore it.": "别理。",
   "Her mouth is painted on. It is always ACTING.": "她的嘴是画上去的。它永远是演的。",
   "Her mouth is painted on before the deal. It may point anywhere.": "她发牌前就画好了嘴。它指哪张都有可能。",
   "Lights on: how much of her body is ACTING": "亮着几盏灯，决定她身上有几处是演的",

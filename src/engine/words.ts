@@ -6,12 +6,12 @@ export const spaceless = (l: Lang): boolean => l === 'zh' || l === 'ja';
 
 const CLOSE = /^[、。，．・·：；！？!?,.:;…‥—–ー〜～」』）】〉》〕｝)\]”’%％々ゝゞぁぃぅぇぉっゃゅょァィゥェォッャュョ]/, OPEN = /(?:[「『（【〈《〔｛(\[“‘@#$]|^[…‥—–]+)$/, KANA = /^[\p{sc=Hiragana}ー]+$/u, STOP = /[、。，．・：；！？!?,.:;…‥—–」』）】〉》〕｝)\]”’]$/;
 /** Chinese: small words that hang on the one before them (说|了, 灯|的), a sign that stands alone and belongs to the next one (不|知道, 夜班公|交), and numbers with what they count (四|个). A dictionary cuts there, a line should not. */
-const HANGS = /^(?:[的了吗呢吧啊呀嘛着过们地得儿上里]|的是|过的|了一|着眼|得很|[得不][到了见出起])$/, ALONE = /^\p{sc=Han}$/u, COUNTS = /[一二两三四五六七八九十百千万零几半多这那哪每]$/,
+const HANGS = /^(?:[的了吗呢吧啊呀嘛着过们地得儿上里]|的是|过的|了一|着眼|[得不][到了见出起])$/, ALONE = /^\p{sc=Han}$/u, COUNTS = /[一二两三四五六七八九十百千万零几半多这那哪每]$/,
   /** Words of this game that the dictionary cuts in two. The longer one comes first. */
   KNOWN = new RegExp(`(${[
     '自行车|公交站牌|公交车|冰箱门|车棚|车灯|彩灯|灭蚊灯|洗发水|吐司边|整条街|楼梯口|自动门|柜门|展柜|铁盒|纸筒|卫生纸|书页|相册|别人家|说明书|身份证|蝴蝶结|飞蛾|证物|家规|电费|供电局|艺术家|管理员|工人',
     '感叹号|小动作|生成式|百分之一|胳膊肘|下巴上|脸上|身后|墙头|(?<!明)明天|本月|上星期|一阵子|头一回|一整局|第一片|六楼|六层|静音|真巧|好看|金黄|满满|湿透|及格|没事|不用|怎么样|怎么回事|太好了|有没有|要是(?!的)',
-    '配不成对|画过的|点点头|指指|问问|讲讲|试了试|说句话|不好意思|好意思|过意不去|绝不会|睡不着|睁不开|逃不过|塞进来|掉下来|停下来|停不下来|递过来|扣过去|转过身|回过头|进来|下来|发来|发牌|抽牌|关上|坐车|握紧|选错|屏住|捂住|弄掉|翘起|倒吸|顺口|预热|签收|背对着',
+    '配不成对|画过的|点点头|指指|问问|讲讲|试了试|说句话|不好意思|好意思|过意不去|绝不会|睡不着|睁不开|逃不过|塞进来|掉下来|停下来|停不下来|递过来|扣过去|转过身|回过头|进来|下来|发来|发牌|抽牌|关上|坐车|握紧|选错|屏住|捂住|弄掉|翘起|倒吸|顺口|预热|签收|背对着|得(?=很)',
   ].join('|')})`);
 /**
  * Japanese: hiragana after a word are its endings and stay with it, だっ|た. In a long row of them the dictionary is lost, so these words are looked for by name: after a particle a line may end before them.
