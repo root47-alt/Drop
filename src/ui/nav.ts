@@ -6,6 +6,8 @@ export type Dir = 'left' | 'right' | 'up' | 'down';
 export interface NavOpt {
   /** Backspace, or B on a pad. In a modal screen also the menu key. */
   back?: () => void;
+  /** For pages that fill the screen: there the menu key (Escape) leads back as well. */
+  escape?: boolean;
   /** Sees a key before anybody else. Return true to keep it. */
   key?: (k: Key) => boolean | void;
   /** For windows that lie over the game: nothing below them hears anything. */
@@ -86,7 +88,7 @@ export class Nav {
   /** Nothing there: it leans that way and comes back. */
   nod(x: number, y: number): void { this.el!.animate([{ translate: `${x}px ${y}px` }, { translate: '0 0' }], { duration: 170, easing: 'ease-out' }); const now = performance.now(); if (now - this.bumped > 300) this.g.snd.sfx('ui_move', { vol: 0.25, rate: 0.6 }); this.bumped = now; }
   key(k: Key): boolean {
-    if (this.o.key?.(k)) return true; if (k === 'back' || (k === 'menu' && this.o.modal)) { if (!this.o.back) return false; this.o.back(); return true; }
+    if (this.o.key?.(k)) return true; if (k === 'back' || (k === 'menu' && (this.o.modal || this.o.escape))) { if (!this.o.back) return false; this.o.back(); return true; }
     if (k === 'ok') { if (this.el && this.open(this.el)) this.el.click(); else this.focus(this.start()); return true; }
     const d = this.o.turn ? turning(this.g, k) : 0; if (d) { this.o.turn!(d); return true; }
     if ((k === 'left' || k === 'right') && this.el?.dataset.lr !== undefined && this.open(this.el)) { this.el.dispatchEvent(new CustomEvent('lr', { detail: k === 'left' ? -1 : 1 })); return true; }

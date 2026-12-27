@@ -30,7 +30,7 @@ import './collection.css';
 export async function collectionPage(g: Game): Promise<void> {
   const [sleeper] = await Promise.all([Sleeper.load(g), loadLampMeasures()]);
   await new CollectionPage(g, sleeper).closed;
-  g.flow(title);
+  g.flow((game) => title(game, undefined, 'collection'));
 }
 
 /** She sits far to the right, so that the wall gets most of the picture. */
@@ -77,7 +77,13 @@ class CollectionPage {
     g.ui.hud.append(this.root);
     g.world.look(...SEAT);
     g.playMusic('title', 0.8);
-    this.nav = new Nav(g, this.root, { bare: true, stay: true, back: close, turn: (by) => this.turn(by) });
+    this.nav = new Nav(g, this.root, {
+      bare: true,
+      stay: true,
+      back: close,
+      escape: true,
+      turn: (by) => this.turn(by),
+    });
     this.turnTo('lamps', true);
   }
 

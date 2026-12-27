@@ -1,5 +1,6 @@
 /** The page after a run: how far you came, what you have found, and the button that everybody presses. */
 import { h } from '../engine/dom.ts';
+import type { Key } from '../engine/input.ts';
 import type { Game } from '../game.ts';
 import { Nav } from '../ui/nav.ts';
 import type { CardTable } from './cardtable.ts';
@@ -28,6 +29,8 @@ export async function showResult(table: CardTable, facts: BillFacts): Promise<Af
   return next;
 }
 
+/** The keys that lead away from here. */
+const ANSWERS: readonly Key[] = ['ok', 'back', 'menu'];
 const LIGHT_OF_A_NEW_LAMP = 0.035;
 /** Down to here may the papers on the right side reach. After a won run there is one button more, and it stands below them. */
 const LOWEST_PAPER = { won: 934, lost: 1062 };
@@ -83,7 +86,8 @@ class ResultPage {
       first: () => this.buttons.again,
       rows: () => [this.lamps.buttons, [this.bill.photo, ...this.news.buttons], ...this.buttons.rows],
       back: () => this.choose('title'),
-      key: (key) => key === 'ok' && this.hurry(),
+      escape: true,
+      key: (key) => ANSWERS.includes(key) && this.hurry(),
       stay: true,
     });
     this.stopListening = g.listen({ down: () => void (this.nav.on && g.dir.rush()) });
@@ -103,7 +107,7 @@ class ResultPage {
     if (!this.isWon) this.table.g.ui.hush();
   }
 
-  /** As long as something is still coming, the key only hurries it: nobody misses what is new. */
+  /** As long as something is still coming, a key only hurries it: nobody misses what is new. */
   private hurry(): boolean {
     if (this.isComplete) return false;
     void this.table.g.dir.rush();

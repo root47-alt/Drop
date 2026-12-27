@@ -26,7 +26,7 @@ export async function startPage(g: Game): Promise<void> {
   const page = new StartPage(g);
   const plan = await page.answer;
   await page.leave(plan !== null);
-  g.flow(plan ? startPlan(plan) : title);
+  g.flow(plan ? startPlan(plan) : (game) => title(game, undefined, 'play'));
 }
 
 /** On the title she sits closer. Here the camera draws back, so that there is room on the table. */
@@ -81,6 +81,7 @@ class StartPage {
     this.nav = new Nav(g, this.root, {
       bare: true,
       back: () => this.goBack(),
+      escape: true,
       key: (key) => this.press(key),
     });
     this.show();
