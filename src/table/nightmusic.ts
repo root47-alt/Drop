@@ -2,7 +2,7 @@
 import type { Sound } from '../engine/audio.ts';
 import type { Run } from '../rules/model.ts';
 import { doorFor, pieceFor, type Piece } from './pieces.ts';
-import { LAYERS, levelsOf, mixFor, withHerHum, type Mix } from './tipsy.ts';
+import { LAYERS, levelsOf, mixFor, onTiptoe, withHerHum, type Mix } from './tipsy.ts';
 
 /** She falls for so many seconds, then her forehead meets the table. The sound `face_down` was made for this moment. */
 export const FALL = 0.27;
@@ -13,6 +13,8 @@ export type RunInMusic = Pick<Run, 'night' | 'again' | 'tonight'>;
 export class NightMusic {
   /** The night that is over, once you are in the shop and until the next one begins. */
   private nightOver: number | null = null;
+  private dizzy = 0;
+  private isDark = false;
 
   constructor(
     private readonly snd: Sound,
@@ -30,16 +32,29 @@ export class NightMusic {
 
   /** `dizzy` is 0 as long as she is cool, and 4 when she can hardly hold her cards. */
   play(dizzy: number): void {
-    const mix = this.mixFor(dizzy);
+    this.dizzy = dizzy;
     this.snd.ambience(null, undefined, 0.8);
-    this.snd.music(this.piece.track, levelsOf(mix), 1.2, doorFor(this.night));
+    this.follow(1.2);
     this.backToSpeed();
+  }
+
+  /** The light goes out while the band is playing, or it is back. */
+  light(isOn: boolean): void {
+    this.isDark = !isOn;
+    this.follow(0.3);
+  }
+
+  /** The band plays what fits her head and the light, in so many seconds. */
+  private follow(seconds: number): void {
+    const { mix } = this;
+    this.snd.music(this.piece.track, levelsOf(mix), seconds, doorFor(this.night));
     for (const layer of LAYERS) this.snd.loosen(layer, mix[layer]);
   }
 
-  /** On the night on which she cannot hear you, one hears why. */
-  private mixFor(dizzy: number): Mix {
-    const mix = mixFor(dizzy);
+  private get mix(): Mix {
+    const mix = mixFor(this.dizzy);
+    if (this.isDark) return onTiptoe(mix);
+    // On the night on which she cannot hear you, one hears why.
     return this.run.tonight.includes('earsShut') ? withHerHum(mix) : mix;
   }
 

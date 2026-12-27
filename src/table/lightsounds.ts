@@ -1,0 +1,83 @@
+/** What the light sounds like: one lamp after the other climbs the scale of the running music, and then all of it runs into her head. */
+import type { Sound } from '../engine/audio.ts';
+import type { Chain } from './chain.ts';
+import { Climb, type Flare } from './climb.ts';
+import { sideOf } from './countersounds.ts';
+import { gulpFor, QUICK_GULP } from './gulp.ts';
+import type { NightMusic } from './nightmusic.ts';
+
+/** Whoever hurries hears the lamps so many milliseconds apart. */
+export const NEXT_LAMP = 36;
+/** A lamp that comes later than this is left out. */
+const PATIENCE = 1100;
+/** From this strength on (see climb.ts) a lamp throws sparks: from the third one on. */
+const SPARKS_FROM = 0.3;
+/** From so many times more than she can take on, the light shimmers, throws sparks, sings. */
+const OVERLOADS = [2, 5, 10];
+
+export class LightSounds {
+  private readonly climb = new Climb();
+  /** How many of the overloads one has heard already while the light runs into her head. Null as long as it is not enough. */
+  private overload: number | null = null;
+
+  constructor(
+    private readonly snd: Sound,
+    private readonly chain: Chain,
+    private readonly music: NightMusic,
+  ) {}
+
+  /** The next lamp stands on this step of the ladder, and the ones after it are higher. */
+  begin(lowest: number): void {
+    this.climb.begin(lowest);
+  }
+
+  /** One lamp flares: a note higher than the one before, a little louder, and with more and more sparks. */
+  lamp(socket: number): void {
+    if (this.chain.backlog > PATIENCE) return;
+    const pan = sideOf(socket);
+    const { delay, strength, vol } = this.flare(pan);
+    if (strength > SPARKS_FROM) this.snd.sfx('lamp_spark', { pan, delay, vol: vol * strength });
+  }
+
+  /** One step up the ladder. */
+  private flare(pan = 0): Flare & { delay: number } {
+    const delay = this.chain.take(NEXT_LAMP);
+    const flare = this.climb.next(this.music.piece, performance.now() + delay);
+    const { take, rate, vol } = flare;
+    this.snd.sfx('lamp', { take, rate, vary: 0, pan, delay, vol });
+    return { ...flare, delay };
+  }
+
+  /**
+   * The light runs into her head for `ms` milliseconds: the more it is, the longer and the higher it hums.
+   * If somebody hurries (0), it is one quick gulp. `isEnough`: she is not going to giggle about it.
+   */
+  intoHerHead(ms: number, isEnough: boolean): void {
+    this.overload = null;
+    const { take, rate, arrives } = ms ? gulpFor(ms) : QUICK_GULP;
+    const wait = this.chain.take(ms ? 50 : arrives);
+    this.snd.duck(0.5, (wait + arrives) / 1000);
+    this.snd.sfx('into_head', { take, rate, vary: 0, vol: 0.8 + 0.08 * take, delay: wait });
+    if (!isEnough) this.snd.hum('giggle', { vol: 0.45, delay: wait + arrives + 60 });
+  }
+
+  /** The light reaches what she can take (1), and then many times as much. Every one of these marks is a note higher than the last lamp. */
+  passMark(times: number): void {
+    const { delay } = this.flare();
+    if (this.overload === null) this.snd.sfx('enough', { vol: 0.9, delay });
+    const overload = OVERLOADS.filter((from) => times >= from).length;
+    if (overload > (this.overload ?? 0)) this.shimmer(overload, delay);
+    this.overload = overload;
+  }
+
+  /** The next shimmer takes the place of the one before, or a thousand times too much would only be noise. */
+  private shimmer(overload: number, delay: number): void {
+    this.snd.hush('over', 0.1, delay / 1000);
+    this.snd.sfx('over', { take: overload - 1, vary: 0.01, vol: 0.45 + 0.2 * overload, delay });
+  }
+
+  /** Whatever still hums or shimmers is gone within so many seconds. */
+  swallow(seconds: number, wait: number): void {
+    for (const light of ['into_head', 'over']) this.snd.hush(light, seconds, wait);
+  }
+}

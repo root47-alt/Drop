@@ -205,11 +205,12 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   // ---------------------------------------------------------------- to her head
   jackpot: celebrateJackpot,
 
-  async switch({ fan, hud, sounds, pace }, { claims }, run) {
+  async switch({ fan, hud, signs, sounds, pace }, { claims }, run) {
     pace.start();
     hud.say(null);
     fan.judge(claims, run.table.slips);
     sounds.switchDown();
+    signs.contact(true);
     void fan.turnOver();
     await hud.meter.clack();
   },

@@ -3,40 +3,33 @@ import type { SfxOpt, Sound } from '../engine/audio.ts';
 import type { Part } from '../rules/model.ts';
 import type { TrickId } from '../rules/tricks.ts';
 import { Chain } from './chain.ts';
-import { Climb, type Flare } from './climb.ts';
-import { CounterSounds, sideOf } from './countersounds.ts';
-import { gulpFor, QUICK_GULP } from './gulp.ts';
+import { CounterSounds } from './countersounds.ts';
+import { LightSounds, NEXT_LAMP } from './lightsounds.ts';
 import { FALL, NightMusic, type RunInMusic } from './nightmusic.ts';
 import { AT_ONCE, HER_PARTS, TRICKS } from './soundnames.ts';
 
 /** So long after `turnCard` the card lies on the table, in milliseconds. */
 const CARD_LANDS = 175;
-/** From so many times more than she can take on, the light shimmers, throws sparks, sings. */
-const OVERLOADS = [2, 5, 10];
 /** "Ha!" is recorded on so many steps of a scale. */
 const STEPS_OF_HA = 6;
 
-/** Whoever hurries hears the lamps so many milliseconds apart. */
-const NEXT_LAMP = 36;
-/** From this strength on (see climb.ts) a lamp throws sparks: from the third one on. */
-const SPARKS_FROM = 0.3;
 /** She turns her cards round so many milliseconds one after the other. */
 const NEXT_CARD_OF_FAN = 40;
 /** In a hurry a sound can come too late to be worth it. After so many milliseconds it is left out. */
-const PATIENCE = { noise: 150, tag: 700, lamp: 1100 };
+const PATIENCE = { noise: 150, tag: 700 };
 
 export class TableSounds extends CounterSounds {
   private readonly music: NightMusic;
   private readonly chain = new Chain();
-  private readonly climb = new Climb();
+  private readonly light: LightSounds;
   /** Pairs of this round. Every further one sounds a little higher, and so do its lamps. */
   private pairs = 0;
-  /** How many of the overloads one has heard already while the light runs into her head. Null as long as it is not enough. */
-  private overload: number | null = null;
+  private isLightOn = true;
 
   constructor(snd: Sound, run: RunInMusic) {
     super(snd);
     this.music = new NightMusic(snd, run);
+    this.light = new LightSounds(snd, this.chain, this.music);
     void snd.preload([...AT_ONCE]);
   }
 
@@ -65,7 +58,7 @@ export class TableSounds extends CounterSounds {
   // ---------------------------------------------------------------- cards
   deal(): void {
     this.pairs = 0;
-    this.climb.begin(0);
+    this.light.begin(0);
     this.music.backToSpeed();
     this.next('deal', 60, { vol: 0.8 });
   }
@@ -80,7 +73,7 @@ export class TableSounds extends CounterSounds {
   }
 
   takeCard(): void {
-    this.climb.begin(this.pairs);
+    this.light.begin(this.pairs);
     this.answer('pull', 60, { vol: 0.8 });
   }
 
@@ -127,26 +120,21 @@ export class TableSounds extends CounterSounds {
   }
 
   // ---------------------------------------------------------------- lamps
-  /** One lamp flares: a note higher than the one before, a little louder, and with more and more sparks. */
   lamp(socket: number): void {
-    if (this.chain.backlog > PATIENCE.lamp) return;
-    const pan = sideOf(socket);
-    const { delay, strength, vol } = this.flare(pan);
-    if (strength > SPARKS_FROM) this.snd.sfx('lamp_spark', { pan, delay, vol: vol * strength });
-  }
-
-  /** One step up the ladder. */
-  private flare(pan = 0): Flare & { delay: number } {
-    const delay = this.chain.take(NEXT_LAMP);
-    const flare = this.climb.next(this.music.piece, performance.now() + delay);
-    const { take, rate, vol } = flare;
-    this.snd.sfx('lamp', { take, rate, vary: 0, pan, delay, vol });
-    return { ...flare, delay };
+    this.light.lamp(socket);
   }
 
   /** A sticker on a picture has done something. */
   stickerWorks(): void {
-    this.next('lamp_spark', NEXT_LAMP, { vol: 0.7 }, PATIENCE.lamp);
+    this.next('lamp_spark', NEXT_LAMP, { vol: 0.7 }, PATIENCE.tag);
+  }
+
+  /** On a night with a loose contact the light fails before every third pair, and the band goes on tiptoe. */
+  contact(holds: boolean): void {
+    if (holds === this.isLightOn) return;
+    this.isLightOn = holds;
+    this.next(holds ? 'bulb_on' : 'bulb_flicker', 60, { vol: 0.6 }, PATIENCE.tag);
+    this.music.light(holds);
   }
 
   inTheDark(): void {
@@ -178,7 +166,7 @@ export class TableSounds extends CounterSounds {
 
   // ---------------------------------------------------------------- the Blackout
   blackout(): void {
-    this.climb.begin(0);
+    this.light.begin(0);
     this.next('blackout_take', 250, { vol: 0.9 });
     this.snd.hum('proud', { vol: 0.6, delay: 300 });
   }
@@ -209,7 +197,7 @@ export class TableSounds extends CounterSounds {
 
   // ---------------------------------------------------------------- to her head
   switchDown(): void {
-    this.climb.begin(0);
+    this.light.begin(0);
     this.snd.duck(0.5, 1);
     this.answer('clack', 130);
   }
@@ -223,33 +211,15 @@ export class TableSounds extends CounterSounds {
     this.next('jackpot', 250, { vol: 0.9 });
   }
 
-  /**
-   * The light runs into her head for `ms` milliseconds: the more it is, the longer and the higher it hums.
-   * If somebody hurries (0), it is one quick gulp. `before` and `after` are parts of what she can take: 1 is enough.
-   */
+  /** The light runs into her head for `ms` milliseconds, 0 if somebody hurries. `before` and `after` are parts of what she can take: 1 is enough. */
   intoHerHead(before: number, after: number, ms: number): void {
-    this.overload = null;
-    if (after === before) return this.next('no_better', 300, { vol: 0.8 });
-    const { take, rate, arrives } = ms ? gulpFor(ms) : QUICK_GULP;
-    const wait = this.chain.take(ms ? 50 : arrives);
-    this.snd.duck(0.5, (wait + arrives) / 1000);
-    this.snd.sfx('into_head', { take, rate, vary: 0, vol: 0.8 + 0.08 * take, delay: wait });
-    if (after < 1) this.snd.hum('giggle', { vol: 0.45, delay: wait + arrives + 60 });
+    if (after === before) this.next('no_better', 300, { vol: 0.8 });
+    else this.light.intoHerHead(ms, after >= 1);
   }
 
-  /** The light reaches what she can take (1), and then many times as much. Every one of these marks is a note higher than the last lamp. */
+  /** The light in her head has just reached so many times what she can take. */
   passMark(times: number): void {
-    const { delay } = this.flare();
-    if (this.overload === null) this.snd.sfx('enough', { vol: 0.9, delay });
-    const overload = OVERLOADS.filter((from) => times >= from).length;
-    if (overload > (this.overload ?? 0)) this.shimmer(overload, delay);
-    this.overload = overload;
-  }
-
-  /** The next shimmer takes the place of the one before, or a thousand times too much would only be noise. */
-  private shimmer(overload: number, delay: number): void {
-    this.snd.hush('over', 0.1, delay / 1000);
-    this.snd.sfx('over', { take: overload - 1, vary: 0.01, vol: 0.45 + 0.2 * overload, delay });
+    this.light.passMark(times);
   }
 
   /** All that light runs out again, she shakes her head, and the band plays as if nothing had happened. */
@@ -262,7 +232,7 @@ export class TableSounds extends CounterSounds {
   flop(): void {
     const wait = this.chain.take(400);
     this.snd.sfx('face_down', { vary: 0, delay: wait });
-    for (const light of ['into_head', 'over']) this.snd.hush(light, FALL, wait / 1000);
+    this.light.swallow(FALL, wait / 1000);
     this.music.fallAsleep(wait / 1000);
   }
 

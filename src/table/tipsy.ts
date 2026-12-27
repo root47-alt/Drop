@@ -72,6 +72,16 @@ export function withHerHum(mix: Mix): Mix {
   return { ...mix, hum: { ...mix.hum, level: 1 } };
 }
 
+/** The light is gone, and so is the band. Only the bass goes on, on tiptoe, and she hums to herself. */
+export function onTiptoe({ bass, box, hum, pad }: Mix): Mix {
+  return {
+    ...{ ...NOBODY, box },
+    bass: { ...bass, level: 0.7 * bass.level },
+    pad: { ...pad, level: 0.4 * pad.level },
+    hum: { ...hum, level: Math.max(0.8, hum.level) },
+  };
+}
+
 /** Only the levels, as the mixer wants them. */
 export function levelsOf(mix: Mix): Record<Layer, number> {
   return Object.fromEntries(LAYERS.map((layer) => [layer, mix[layer].level])) as Record<Layer, number>;

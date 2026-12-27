@@ -34,7 +34,9 @@ function playEverything(sounds: TableSounds): void {
   sounds.freshSlips();
   sounds.bow();
   sounds.stickerWorks();
+  sounds.contact(false);
   sounds.inTheDark();
+  sounds.contact(true);
   sounds.kissedLamp();
   sounds.lampOut();
   sounds.burnedDown();
@@ -216,6 +218,19 @@ describe('the music', () => {
     sounds.play(3);
     expect(mixes.map(({ hum }) => hum)).toEqual([1, 1]);
     expect(mixes[0].bass).toBe(1);
+  });
+
+  it('goes on tiptoe as long as the light is out, whatever she can still take', () => {
+    const { sounds, effects, mixes } = listen();
+    sounds.play(1);
+    sounds.contact(true);
+    expect(effects).toEqual([]);
+    sounds.contact(false);
+    sounds.play(2);
+    sounds.contact(true);
+    expect(effects.map(([name]) => name)).toEqual(['bulb_flicker', 'bulb_on']);
+    expect(mixes.map(({ keys }) => keys)).toEqual([1, 0, 0, 1]);
+    for (const { bass, hum } of mixes.slice(1, 3)) expect(Math.min(bass, hum)).toBeGreaterThan(0.5);
   });
 
   it('is tight again at once when she shakes her head', () => {
