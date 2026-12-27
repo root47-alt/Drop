@@ -46,8 +46,7 @@ export class Pockets {
 
   /** Where this trick waits, on the stage. */
   placeOf(trick: TrickId): [number, number] {
-    const pocket = this.buttons.find((button) => button.dataset.trick === trick);
-    return this.middleOf(pocket ?? this.slots);
+    return this.middleOf(this.pocketOf(trick) ?? this.slots);
   }
 
   private middleOf(el: HTMLElement): [number, number] {
@@ -76,6 +75,15 @@ export class Pockets {
     for (const button of this.buttons) {
       button.classList.toggle('idle', !usable.has(button.dataset.trick as TrickId));
     }
+  }
+
+  /** This trick does not help now. */
+  shake(trick: TrickId): void {
+    this.pocketOf(trick)?.animate([{ rotate: '-7deg' }, { rotate: '7deg' }, { rotate: '0deg' }], 200);
+  }
+
+  private pocketOf(trick: TrickId): HTMLButtonElement | undefined {
+    return this.buttons.find((button) => button.dataset.trick === trick);
   }
 
   /** This trick is out of the pocket and waits for something to be pointed at. */

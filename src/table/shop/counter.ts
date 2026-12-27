@@ -228,7 +228,7 @@ export class Counter {
 
   /** No, not like that. */
   shakeHead(): void {
-    this.table.sounds.noDust();
+    this.table.sounds.notPossible();
     this.pockets.purse.shake();
     this.nav.el?.animate([{ rotate: '-2deg' }, { rotate: '2deg' }, { rotate: '0deg' }], 200);
   }

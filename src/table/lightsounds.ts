@@ -1,11 +1,13 @@
 /** What the light sounds like: one lamp after the other climbs the scale of the running music, and then all of it runs into her head. */
 import type { Sound } from '../engine/audio.ts';
 import { clamp } from '../engine/ease.ts';
+import type { LampId } from '../rules/lamps.ts';
 import type { LampChange } from '../rules/model.ts';
 import type { Chain } from './chain.ts';
 import { Climb, type Flare } from './climb.ts';
 import { sideOf } from './countersounds.ts';
 import { gulpFor, QUICK_GULP } from './gulp.ts';
+import { LampWords } from './lampwords.ts';
 import type { NightMusic } from './nightmusic.ts';
 
 /** Whoever hurries hears the lamps so many milliseconds apart. */
@@ -21,6 +23,7 @@ const OVERLOADS = [2, 5, 10];
 
 export class LightSounds {
   private readonly climb = new Climb();
+  private readonly words = new LampWords();
   /** How many of the overloads one has heard already while the light runs into her head. Null as long as it is not enough. */
   private overload: number | null = null;
 
@@ -35,8 +38,12 @@ export class LightSounds {
     this.climb.begin(lowest);
   }
 
-  /** One lamp flares: a note higher than the one before, a little louder, and with more and more sparks. */
-  lamp(socket: number, { times = 1, dust = 0, broke = false }: Partial<LampChange>): void {
+  newNight(): void {
+    this.words.wakeUp();
+  }
+
+  /** One lamp flares: a note higher than the one before, a little louder, and with more and more sparks. Some have a word of their own on top. */
+  lamp(socket: number, { times = 1, dust = 0, broke = false }: Partial<LampChange>, id?: LampId): void {
     if (this.chain.backlog > PATIENCE) return;
     const pan = sideOf(socket);
     if (broke) return this.snd.sfx('lamp_breaks', { pan, delay: this.chain.take(NEXT_LAMP) });
@@ -44,6 +51,13 @@ export class LightSounds {
     if (strength > SPARKS_FROM) this.snd.sfx('lamp_spark', { pan, delay, vol: vol * strength });
     if (dust) this.snd.sfx('dust', { pan, delay, vol: 0.35 });
     if (times > 1) this.multiply(times, pan, delay);
+    if (id) this.speak(id, delay, pan);
+  }
+
+  /** What this lamp has to say, `delay` milliseconds from now. Most of them only have their note. */
+  speak(id: LampId, delay: number, pan = 0): void {
+    const word = this.words.next(id, performance.now() + delay);
+    if (word) this.snd.sfx('lamp_says', { ...word, vary: 0.01, pan, delay });
   }
 
   /** What a lamp multiplies is heard twice: in the weight of the blow, and in the steps that it climbs at once. */
