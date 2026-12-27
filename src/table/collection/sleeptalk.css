@@ -33,9 +33,9 @@
 }
 .co-sleep > p {
   position: absolute;
-  left: 258px;
+  left: 306px; /* beside the button and its key */
   top: 872px;
-  width: 820px;
+  width: 780px;
   color: #b7a9cc;
   font-size: 36px;
   line-height: 1.05;

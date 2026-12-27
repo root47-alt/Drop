@@ -48,6 +48,10 @@
   top: -14px;
   background: var(--ink);
 }
+/* Enter presses what is chosen. While that is something else, the label is off. */
+.rs-buttons .again:not(.sel) .kc {
+  visibility: hidden;
+}
 .rs-buttons .stay {
   padding: 14px 80px 18px 32px;
   font-size: 50px;
