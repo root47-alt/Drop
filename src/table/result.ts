@@ -1,5 +1,5 @@
 /** The page after a run: how far you came, what you have found, and the button that everybody presses. */
-import { HER, MUMBLES, RESULT } from '../content/frame.ts';
+import { RESULT } from '../content/frame.ts';
 import { h } from '../engine/dom.ts';
 import type { Game } from '../game.ts';
 import { btn, type BtnOpt } from '../ui/parts.ts';
@@ -9,6 +9,7 @@ import type { CardTable } from './cardtable.ts';
 import { Bill, type BillFacts } from './frame/bill.ts';
 import { Dimmer } from './frame/dimmer.ts';
 import { loadLampMeasures } from './frame/hanglamp.ts';
+import { lightsOut, sheSitsUp, sheSleeps, sheStirs, sitStraight } from './frame/herpart.ts';
 import { firstsNote, nearlyNote } from './frame/smallnotes.ts';
 import { NewsWall } from './frame/news.ts';
 import { OwnString } from './frame/ownstring.ts';
@@ -27,22 +28,19 @@ export async function showResult(table: CardTable, facts: BillFacts): Promise<Af
     table.g.dir.rush();
     await shown;
     table.g.dir.hold();
+    await page.stayUp();
   }
   page.close();
   return next;
 }
 
-/** How dark the room gets when she has won, and when she sleeps. */
-const DARKNESS = { lost: 0.6, won: 0.25 };
 const LIGHT_OF_A_NEW_LAMP = 0.035;
-/** How she lies on your table: high enough to see her face, and clear of the bill. */
-const ASLEEP = { x: 90, y: -140 };
 
 class ResultPage {
   readonly answer: Promise<AfterRun>;
-  private readonly root = h('div.rs');
-  private readonly room: Dimmer;
-  private readonly sounds: FrameSounds;
+  readonly room: Dimmer;
+  readonly sounds: FrameSounds;
+  private readonly root: HTMLElement;
   private readonly bill: Bill;
   private readonly news: NewsWall;
   private readonly lamps: OwnString;
@@ -50,16 +48,18 @@ class ResultPage {
   private readonly nav: Nav;
   private readonly before: Pick<Game['world'], 'strand' | 'backdrop'>;
   private readonly stopListening: () => void;
+  private isPrinted = false;
   private choose!: (next: AfterRun) => void;
 
   constructor(
-    private readonly table: CardTable,
+    readonly table: CardTable,
     private readonly facts: BillFacts,
   ) {
     const { g } = table;
     this.answer = new Promise((resolve) => {
       this.choose = resolve;
     });
+    this.root = h(`div.rs.${facts.run.phase}`);
     this.before = { strand: g.world.strand, backdrop: g.world.backdrop };
     this.room = new Dimmer(table.strand);
     this.sounds = new FrameSounds(g.snd);
@@ -75,34 +75,52 @@ class ResultPage {
     this.nav = new Nav(g, this.root, {
       first: () => this.buttons.querySelector<HTMLElement>('.again'),
       back: () => this.choose('title'),
+      key: (key) => key === 'ok' && this.hurry(),
       stay: true,
     });
     this.stopListening = g.listen({ down: () => void g.dir.rush() });
+  }
+
+  /** Who still presses the key for the last card has not chosen anything here yet. */
+  private hurry(): boolean {
+    if (this.isPrinted) return false;
+    void this.table.g.dir.rush();
+    return true;
   }
 
   private get isWon(): boolean {
     return this.facts.run.phase === 'won';
   }
 
+  /** Whoever is in a hurry clicks: once for the bill, once for the news, once for her. */
   async show(): Promise<void> {
     const { table, bill, news } = this;
-    const { g } = table;
-    g.dir.hold();
-    if (this.isWon) await this.sheSleeps();
-    else await this.lightsOut();
+    const { dir, ui } = table.g;
+    dir.hold();
+    if (this.isWon) await sheSleeps(this);
+    else await lightsOut(this);
     await bill.print();
-    await g.wait(500);
+    this.isPrinted = true;
+    dir.hold();
+    await table.g.wait(500);
     if (news.rows) {
-      g.ui.hush('speech');
+      if (!this.isWon) ui.hush();
       await news.reveal();
     }
     this.showWhatElse();
+    dir.hold();
+    if (this.isWon) await sheStirs(this, this.facts.news.tariff !== null);
+  }
+
+  /** The papers leave, and she is awake again. */
+  async stayUp(): Promise<void> {
+    this.root.classList.add('rs-leaves');
+    await sheSitsUp(this);
   }
 
   close(): void {
     const { g } = this.table;
-    const { lumi } = g.world;
-    lumi.dizzy = lumi.aside.x.to = lumi.aside.y.to = 0;
+    sitStraight(g);
     this.stopListening();
     this.nav.end();
     this.root.remove();
@@ -125,48 +143,6 @@ class ResultPage {
     g.world.backdrop = null;
   }
 
-  /** One lamp after the other goes out, until only her eyes are left. */
-  private async lightsOut(): Promise<void> {
-    const { table, room, sounds } = this;
-    const { g, strand } = table;
-    const { lumi } = g.world;
-    lumi.dizzy = lumi.blush = 0;
-    lumi.pose({ eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'open', body: 'sit', hands: 'cheer' });
-    const lit = strand.hangings.filter(({ lamp, lit }) => lamp && lit);
-    for (const [nth, hanging] of lit.entries()) {
-      hanging.lit = false;
-      sounds.lampDies(nth);
-      await g.wait(120);
-    }
-    await g.dir.tween(500, (part) => {
-      room.level = 1 - DARKNESS.lost * part;
-    });
-    lumi.pose({ eyes: 'sly', mouth: 'grin', hands: 'chin' });
-    g.world.rim = 2.5;
-    sounds.sheHasWon();
-    const line = g.bag('result.lost', HER.won);
-    if (line) g.ui.put('speech', line.say);
-    await g.wait(700);
-  }
-
-  /** The week is over: she sleeps, and the lamps stay on. */
-  private async sheSleeps(): Promise<void> {
-    const { table, room, sounds } = this;
-    const { g } = table;
-    table.mood.flop();
-    sounds.sheSleeps();
-    g.world.dust(30);
-    await g.dir.tween(600, (part) => {
-      room.level = 1 - DARKNESS.won * part;
-    });
-    const { x, y } = g.world.lumi.aside;
-    x.to = ASLEEP.x;
-    y.to = ASLEEP.y;
-    const mumble = g.bag('result.mumble', MUMBLES);
-    if (mumble) g.ui.put('writing', mumble.write);
-    await g.wait(700);
-  }
-
   /** Whoever has just found a lot needs no other reason for the next run. */
   private showWhatElse(): void {
     const { news, sounds } = this;
@@ -176,7 +152,7 @@ class ResultPage {
     if (!news.rows && firsts.length) scraps.push(firstsNote(g, firsts));
     if (news.rows <= 1 && nearly) scraps.push(nearlyNote(g, nearly));
     if (!scraps.length) return;
-    if (scraps.length > 1) g.ui.hush('speech');
+    if (scraps.length > 1 && !this.isWon) g.ui.hush();
     news.addBelow(...scraps);
     sounds.paper();
   }

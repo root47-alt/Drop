@@ -39,15 +39,38 @@
   padding: 6px 76px 10px 34px;
   font-size: 42px;
 }
-/* What she says in her sleep is written on the table, right in front of her. */
-.stage-ui:has(.rs) .writing {
+/* She has won: her honest notes stand where her bubble stands. */
+.stage-ui:has(.rs.lost) .writing {
+  left: 1300px;
+  top: 470px;
+  width: 560px;
+}
+/* She lies on the table: whatever she says or mumbles stands right in front of her. */
+.stage-ui:has(.rs.won) :is(.speech, .writing) {
   left: 566px;
-  top: 814px;
-  width: 740px;
+  top: auto;
+  bottom: 152px;
+  width: 760px;
   min-height: 0;
-  font-size: 46px;
+  padding: 12px 50px 14px;
+  font-size: 40px;
+  line-height: 1.06;
   text-align: center;
   text-wrap: balance;
+}
+.stage-ui:has(.rs.won) .speech {
+  transform-origin: 50% 0;
+}
+.stage-ui:has(.rs.won) .speech::before {
+  left: 350px;
+  top: -30px;
+  width: 44px;
+  height: 52px;
+  clip-path: polygon(20% 100%, 100% 100%, 70% 0);
+}
+.rs-leaves > * {
+  opacity: 0;
+  transition: opacity 0.25s;
 }
 .rs-lamp {
   position: absolute;

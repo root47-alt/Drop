@@ -1,5 +1,4 @@
 /** Everything around a run: title, start page, result, collection, pause. It stands on white paper, so it is always true. */
-import type { T } from '../engine/i18n.ts';
 import { t } from './t.ts';
 
 export const TITLE = {
@@ -170,38 +169,3 @@ export const HOW_IT_WORKS = {
     ),
   ],
 };
-
-interface Said {
-  say: T;
-}
-interface Mumble {
-  id: string;
-  write: T;
-}
-
-/** What she says about the result. */
-export const HER: { won: Said[]; wakesUp: Said[] } = {
-  /** The lights are out, and she is very pleased with herself. */
-  won: [
-    { say: t('Mommy WINS!~ Who wants a hug?', '¡Mami GANA!~ ¿Quién quiere un abrazo?') },
-    { say: t('Your lamps are coming home with MOMMY.~', 'Tus lámparas se van a casa con MAMI.~') },
-    { say: t('Mommy sees VERY well in the dark.', 'Mami ve MUY bien en la oscuridad.') },
-    { say: t('There, there. The bill was too BIG for you.', 'Ya, ya. Te quedó GRANDE el recibo.') },
-  ],
-  /** She had fallen asleep, and you have decided to stay up. */
-  wakesUp: [
-    { say: t('Mommy was only resting her EYES.', 'Mami solo descansaba los OJOS.') },
-    { say: t('WHO turned the night back on?', '¿QUIÉN volvió a encender la noche?') },
-  ],
-};
-
-/** What she says in her sleep. It is always true. */
-export const MUMBLES: Mumble[] = [
-  { id: 'spoon', write: t('the spoon started it.', 'empezó la cuchara.') },
-  {
-    id: 'chair',
-    write: t('that chair is nice. it is by the lamp.', 'esa silla es buena. está junto a la lámpara.'),
-  },
-  { id: 'moon', write: t('i waved at the moon today. just in case.', 'hoy saludé a la luna. por si acaso.') },
-  { id: 'count', write: t('i let you win once. not today.', 'una vez te dejé ganar. hoy no.') },
-];

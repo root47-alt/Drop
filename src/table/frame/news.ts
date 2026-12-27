@@ -16,7 +16,7 @@ const DENSITIES = [
   { upTo: 3, columns: 3, size: 1 },
   { upTo: 4, columns: 4, size: 0.86 },
   { upTo: 8, columns: 4, size: 0.8 },
-  { upTo: Infinity, columns: 6, size: 0.6 },
+  { upTo: Infinity, columns: 6, size: 0.68 },
 ];
 const ROW = 178;
 

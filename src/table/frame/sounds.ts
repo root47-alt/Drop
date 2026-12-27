@@ -22,6 +22,11 @@ export class FrameSounds {
     this.snd.music('moonrise', undefined, 1.6);
   }
 
+  /** She has not slept, no. */
+  sheWakesUp(): void {
+    this.snd.hum('gasp');
+  }
+
   // ------------------------------------------------------------------ paper
   paper(): void {
     this.snd.sfx('page', { vol: 0.8 });

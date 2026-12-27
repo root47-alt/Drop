@@ -113,6 +113,10 @@ function noteLiars({ fooled }: Running, events: readonly Event[]): void {
   }
 }
 
+/** She has said something in her sleep. The collection keeps it. */
+export const hearMumble = (profile: Profile, id: string): Profile =>
+  profile.mumbles.includes(id) ? profile : { ...profile, mumbles: [...profile.mumbles, id] };
+
 // ------------------------------------------------------------------ when it is over
 
 /** The night it ended in, counted from 1. */
