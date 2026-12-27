@@ -140,6 +140,16 @@ describe('a chain of lamps', () => {
     expect(afterTheSwitch).toBe(first);
   });
 
+  it('begins at the bottom again with every round', () => {
+    const { sounds, effects } = listen();
+    const table = calmly(sounds);
+    table.deal();
+    for (const socket of [0, 1, 2]) table.lamp(socket);
+    table.deal();
+    table.lamp(0);
+    expect(only('lamp', effects).at(-1)).toEqual(only('lamp', effects)[0]);
+  });
+
   it('comes from the side on which the lamp hangs', () => {
     const { sounds, effects } = listen();
     sounds.lamp(0);

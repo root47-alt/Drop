@@ -65,6 +65,7 @@ export class TableSounds extends CounterSounds {
   // ---------------------------------------------------------------- cards
   deal(): void {
     this.pairs = 0;
+    this.climb.begin(0);
     this.music.backToSpeed();
     this.next('deal', 60, { vol: 0.8 });
   }
