@@ -84,7 +84,7 @@ export async function sheStirs(stage: HerStage, isFirstWin: boolean): Promise<vo
   if (!line) return;
   await g.wait(1600);
   if (stage.hasChosen) return;
-  sheSits(stage, line.pose);
+  sheSits(stage, { ...line.pose, hands: 'chin' }); // Her bubble hangs in front of the table, and her hands stay above it.
   say(g, line);
   await g.wait(AWAKE_FOR);
   if (stage.hasChosen) return;
@@ -99,17 +99,17 @@ export async function sheStirs(stage: HerStage, isFirstWin: boolean): Promise<vo
 export async function sheSitsUp(stage: HerStage): Promise<void> {
   const { room, table } = stage;
   table.g.ui.hush();
-  sheSits(stage, { eyes: 'wide', mouth: 'open', ant: 'up', wings: 'open' });
+  sheSits(stage, { eyes: 'wide', mouth: 'open', ant: 'up', wings: 'open', hands: 'arms' });
   await table.g.dir.tween(700, (part) => {
     room.level = Math.max(room.level, part);
   });
 }
 
 /** From one moment to the next she is no longer asleep. */
-function sheSits({ table: { g, sleeper }, sounds }: HerStage, face: Pose = {}): void {
+function sheSits({ table: { g, sleeper }, sounds }: HerStage, pose: Pose): void {
   const { lumi } = g.world;
   sleeper.wakeUp();
-  lumi.pose({ ...face, body: 'sit', hands: 'arms' });
+  lumi.pose({ ...pose, body: 'sit' });
   lumi.jump(1);
   sounds.sheWakesUp();
 }

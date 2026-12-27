@@ -68,11 +68,11 @@
   top: 470px;
   width: 560px;
 }
-/* She lies on the table: whatever she says or mumbles stands right in front of her. */
+/* She lies on the table: whatever she says or mumbles stands right in front of her, and the moth on "Again!" has room below. */
 .stage-ui:has(.rs.won) :is(.speech, .writing) {
   left: 566px;
   top: auto;
-  bottom: 152px;
+  bottom: 190px;
   width: 760px;
   min-height: 0;
   padding: 12px 50px 14px;
