@@ -5,7 +5,7 @@ One line of reason for every decision. The words in this list are the same in ev
 ## People and names
 | English | 日本語 | why |
 |---|---|---|
-| Lumi | **ルミ**, in her own hand **るみ** | るみ is the "small letter" of Japanese. Her ID and the chat header are painted and stay `Lumi`. |
+| Lumi | **ルミ**, in her own hand **るみ** | るみ is the "small letter" of Japanese. Her ID and the chat header say ルミ like everybody else. |
 | lumi.glows / @nolights | unchanged | account names |
 | Noa | **ノア** | works for anybody, no 彼/彼女 anywhere |
 | Watt | **ワット** | also the unit; he talks like a price tag, no わし, no 〜じゃ |

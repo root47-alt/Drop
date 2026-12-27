@@ -2070,7 +2070,7 @@ const book: Record<string, string> = {
   "Antennae": "触角",
   "Wings": "翅膀",
   "Ending {n} of {m}": "结局 {n}/{m}",
-  "NEW": "初见",
+  "NEW": "新结局",
   "Save picture": "保存图片",
   "One moment": "稍等",
   "Saved": "已保存",
