@@ -30,7 +30,7 @@ export const NEWS = [
  * The real credits, set like an electricity bill: who used the power, for what, and how much. `id` picks the drawing beside it and what she does when it comes by.
  * `moon` shows only after somebody has put the last light out. The watts add up: whoever changes one has to change the total.
  */
-export interface Line { id?: string; head?: ReturnType<typeof t>; who?: ReturnType<typeof t>; what?: ReturnType<typeof t>; text?: ReturnType<typeof t>; w?: string; moon?: boolean }
+export interface Line { id?: string; head?: ReturnType<typeof t>; who?: ReturnType<typeof t>; what?: ReturnType<typeof t>; text?: ReturnType<typeof t> | string; w?: string; moon?: boolean }
 export const CREDITS: readonly Line[] = [
   { id: 'top', head: t('ELECTRICITY BILL', 'RECIBO DE LUZ') },
   { id: 'sub', text: t('for one week, always at 3:04', 'por una semana, siempre a las 3:04') },
@@ -53,6 +53,7 @@ export const CREDITS: readonly Line[] = [
   { id: 'wall', who: t('Card testing', 'Pruebas de cartas'), what: t('a wall', 'una pared') },
   { id: 'ai', text: t('Made with the help of generative AI for pictures, sound and text, directed and edited by hand.', 'Hecho con ayuda de IA generativa para imágenes, sonido y texto, dirigido y editado a mano.') },
   { id: 'letters', head: t('LETTERS', 'LETRAS') },
+  { id: 'fonts', text: 'ZCOOL KuaiLe, ZCOOL QingKe HuangYou, Long Cang, Yusei Magic, Yomogi, RocknRoll One, Reggae One, New Rocker,' }, // Chinese and Japanese (tools/fonts.mjs), the last one is in the title. One sentence with the next line
   { id: 'fonts', text: t('Itim, Caveat Brush, Londrina Solid and Grenze Gotisch, used under the SIL Open Font License 1.1', 'Itim, Caveat Brush, Londrina Solid y Grenze Gotisch, usadas bajo la licencia SIL Open Font License 1.1') },
   { id: 'total', head: t('TOTAL', 'TOTAL'), w: '359 W' },
   { id: 'harm', text: t('No lamps were harmed. Several were kissed.', 'Ninguna lámpara salió lastimada. A varias las besaron.') },

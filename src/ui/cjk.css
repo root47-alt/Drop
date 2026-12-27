@@ -1,0 +1,19 @@
+/* What Chinese and Japanese have in common. Comes with fonts/zh.css and fonts/ja.css, so nobody else loads it. */
+html:is(:lang(zh-Hans), :lang(ja)) { font-synthesis: none; line-break: strict; text-wrap: pretty; } /* no faked bold or slanted signs, no 。 at the start of a line, no single sign left over in the last one */
+html:is(:lang(zh-Hans), :lang(ja)) * { letter-spacing: 0 !important; } /* these gaps were made for Latin capitals */
+/* Her pen. Both fonts are thinner than Caveat Brush, a stroke of their own colour makes up for it. */
+html:is(:lang(zh-Hans), :lang(ja)) :is(.writing, .notes .row, .letters .name, .key.own, .tm-knob .tag i, .tm-hello .phones, .tm-print .cap, .tm-options .plea, .bill p, .truth .a, .side .hand, .ph-banner span, .ph-row.soft .ph-b, .nolights .nm, .ph-line, .ph-shut, .en-fog span, .en-post b) { -webkit-text-stroke-width: var(--thick); }
+/* Loud words. These signs have three times as many strokes as a letter: a thick outline would fill them up. */
+html:is(:lang(zh-Hans), :lang(ja)) :is(.speech .loud, .ph-row.lumi b) { -webkit-text-stroke-width: .012em; }
+/* Where English simply writes a capital, there is only the colour left to show it: the narrator, an answer, a friend. */
+html:is(:lang(zh-Hans), :lang(ja)) :is(.tell .loud, .choice.dark b) { color: var(--pink); }
+html:is(:lang(zh-Hans), :lang(ja)) :is(.choice:not(.dark) b, .ph-row:not(.lumi) .ph-b b) { color: #d9155a; }
+html:is(:lang(zh-Hans), :lang(ja)) :is(.whole, b.key) { white-space: nowrap; }
+html:is(:lang(zh-Hans), :lang(ja)) .en-fog span { width: 500px; font-size: 52px; text-wrap: balance; } html:lang(ja) .en-fog span { font-size: 43px; } /* one sentence on each line of the window */
+html:lang(ja) .bill .rows { left: 22px; right: 18px; } /* kana are wide, this bill is not */
+html:is(:lang(zh-Hans), :lang(ja)) .ph-card .gap ~ p { display: flow-root; } /* every line next to the button is as wide as the first, so all of them can end where a reader stops */
+/* Places that were drawn around the small letters of one English word. */
+html:lang(zh-Hans) .tm-knob .tag i { top: 45px; font-size: 47px; } /* two signs on the paper of three words */
+html:lang(zh-Hans) .strip .nm { top: 33px; font-size: 50px; } html:lang(zh-Hans) .strip .ds { top: 89px; } /* the paper is torn off just above */
+html:is(:lang(zh-Hans), :lang(ja)) .en-lip { -webkit-text-stroke-width: .04em; } html:is(:lang(zh-Hans), :lang(ja)) .en-lip.big { -webkit-text-stroke-width: .03em; } /* a lipstick is no pencil */
+html:is(:lang(zh-Hans), :lang(ja)) .en-lip b { font-size: 1.16em; } html:is(:lang(zh-Hans), :lang(ja)) .en-lip.big, html:is(:lang(zh-Hans), :lang(ja)) .en-lip.big b { font-size: 250px; } /* these signs are as tall as the line, capitals only fill two thirds of it */

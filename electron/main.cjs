@@ -94,7 +94,7 @@ app.whenReady().then(() => {
   try { saves = files.open(files.folder(at('saves'), who.account, mine.account), log, () => send('trouble')); } catch (e) { shut(e); return; }
   protocol.handle('game', serve); session.defaultSession.setPermissionRequestHandler((_w, _what, answer) => answer(false));
 
-  listen('info', (e) => { e.returnValue = { version: app.getVersion(), steam: who.ok, deck: who.deck, language: who.language, full: mine.full }; });
+  listen('info', (e) => { e.returnValue = { version: app.getVersion(), steam: who.ok, deck: who.deck, language: who.language, name: who.name, full: mine.full }; });
   listen('load', (e, name) => { let raw = null; try { raw = saves.load(name); } catch (x) { if (x.code) shut(x); else log('load', String(x)); } e.returnValue = raw; });
   listen('save', (_e, name, raw) => { try { saves.save(name, raw); } catch (x) { log('save', String(x)); } });
   listen('unlock', (_e, id) => steam.unlock(id)); listen('store', () => steam.openStore()); listen('setFull', (_e, v) => setFull(v)); listen('quit', () => win.close());

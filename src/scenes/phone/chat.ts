@@ -2,12 +2,14 @@ import type { EveningScript, Reply, T, YourTurn } from '../../content/types.ts';
 import { clear, h } from '../../engine/dom.ts';
 import { damp } from '../../engine/ease.ts';
 import { tr } from '../../engine/i18n.ts';
+import { weigh } from '../../engine/words.ts';
 import type { Game } from '../../game.ts';
 import { iconUrl } from '../../art/icons.ts';
+import { caps, loud, settle, whole } from '../../ui/loud.ts';
 import { scroller } from '../../ui/nav.ts';
 import { P } from '../../ui/strings_phone.ts';
 import { INK, LIP, PINK, blobPts, dot, g as grp, hatch, heartPts, lined, ln, path, pen, poly, ring, rnd, sh, sheet, svg, tone, uri, wob } from './draw.ts';
-import { NERVOUS, arriving, blotch, bubble, gone, loud, ready, skin, snug, strip, type App, type Live, type Phone } from './shell.ts';
+import { NERVOUS, arriving, blotch, bubble, gone, ready, skin, snug, strip, type App, type Live, type Phone } from './shell.ts';
 import { feeler, heart } from './things.ts';
 
 /** The chat: her messages come in one after the other, you answer once, she answers back. Noa and the unknown number have their own threads. */
@@ -25,7 +27,7 @@ class Thread {
     if (this.follow) { const to = this.el.scrollHeight - this.el.clientHeight; if (Math.abs(to - this.el.scrollTop) > 1) this.el.scrollTop = damp(this.el.scrollTop, to + 2, 0.045, dt); } this.busy = !!this.dots;
     if (!this.queue.length || (this.left -= dt * (this.g.ui.fast ? 12 : this.g.ui.speed > 4 ? 4 : 1)) > 0) return; const l = this.queue[0];
     if (isNote(l.t)) { this.queue.shift(); this.o.onNote(l.t); this.left = 0.5; return; }
-    if (!this.dots && l.by !== 'you' && !this.rush) { this.dot(l.by); this.left = 0.45 + Math.min(1.25, tr(l.t).length * 0.017); return; }
+    if (!this.dots && l.by !== 'you' && !this.rush) { this.dot(l.by); this.left = 0.45 + Math.min(1.25, weigh(tr(l.t)) * 0.017); return; }
     this.queue.shift(); this.dots?.remove(); this.dots = null; this.rush = 0; this.put(l.by, l.t); this.left = 0.55; if (!this.o.seen()) this.unread++; this.o.onLine();
   }
   /** Everything that was still on its way is there. */
@@ -40,7 +42,7 @@ class Thread {
   think(on: boolean): void { if (on === !!this.dots) return; if (on) this.dot('lumi'); else { this.dots?.remove(); this.dots = null; } this.busy = on; }
   private dot(by: By): void { this.dots = h(`div.ph-row.${by}.wait`, null, h('div.ph-b', { html: svg(150, 80, (this.soft ? '' : bubble(150, 80, 3, COLOR[by].fill, COLOR[by])) + [46, 78, 110].map((x, i) => grp(dot(x, 42, 8, by === 'lumi' ? PINK : INK, i), '', `d${i}`)).join('')) })); this.inner.append(this.dots); this.follow = true; }
   put(by: By, t: T): HTMLElement {
-    const b = h('div.ph-b'), row = h(`div.ph-row.${by}${this.soft && by === 'lumi' ? '.soft' : ''}`, null, b), n = ++this.n; this.inner.append(row); this.live.do(() => { const s = h('span', null, ...(by === 'lumi' && !this.soft ? loud(tr(t)) : [tr(t)])); b.replaceChildren(s); if (this.soft && by === 'lumi') return; snug(b, s); skin(b, (w, hh) => by === 'you' ? strip(w, hh, n + 2) : by === 'them' ? label(w, hh, n) : bubble(w, hh, n, COLOR[by].fill, COLOR[by])); });
+    const b = h('div.ph-b'), row = h(`div.ph-row.${by}${this.soft && by === 'lumi' ? '.soft' : ''}`, null, b), n = ++this.n; this.inner.append(row); this.live.do(() => { const s = h('span', null, ...(by === 'lumi' ? (this.soft ? whole(tr(t)) : loud(t)) : caps(t))); b.replaceChildren(s); if (this.soft && by === 'lumi') return; settle(b); snug(b, s); skin(b, (w, hh) => by === 'you' ? strip(w, hh, n + 2) : by === 'them' ? label(w, hh, n) : bubble(w, hh, n, COLOR[by].fill, COLOR[by])); });
     b.style.transform = `rotate(${(wob(n, by.length) * 1.1).toFixed(2)}deg)`; if (by !== 'you') row.animate([{ transform: 'translate(-30px, 34px) scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,1.7,.4,1)' }); this.follow = true; this.last = row; return row;
   }
   /** Two blue ticks under her last words. */
@@ -77,7 +79,7 @@ export class Chat implements App {
   select(w: Who, quiet = false): void {
     if (!quiet) { this.g.snd.sfx('ui_move', { vol: 0.6 }); this.phone.brief(); } this.who = w; let k = 0; for (const [x, b] of this.heads) { b.classList.remove('s0', 's1', 's2'); b.classList.add(x === w ? 's0' : `s${++k}`); } for (const [x, t] of this.threads) gone(t.el, x !== w); this.el.dataset.who = w; const soft = w === 'lumi' && this.o.soft; this.head.innerHTML = svg(784, 172, headShape(w, soft)); this.wall.style.backgroundImage = wallpaper(w, soft); this.names(); this.count(); this.layout();
   }
-  private names(): void { this.name.textContent = this.who === 'lumi' ? 'Lumi' : this.who === 'noa' ? 'Noa' : tr(P.stranger); this.name.classList.toggle('long', this.who === 'them'); this.status(); }
+  private names(): void { this.name.textContent = tr(this.who === 'lumi' ? P.lumi : this.who === 'noa' ? P.noa : P.stranger); this.name.classList.toggle('long', this.who === 'them'); this.status(); }
   private status(): void { const t = this.threads.get(this.who)!, s = this.who === 'them' ? '' : tr(t.busy ? P.typing : P.online); if (this.state.textContent !== s) this.state.textContent = s; this.state.classList.toggle('typing', t.busy); }
   shown(): void { this.count(); this.layout(); }
   hidden(): void { this.layout(); }
@@ -113,7 +115,7 @@ export class Chat implements App {
   /** They fly in exactly where a finger in a hurry is still tapping. Nobody has read them yet, so nobody has chosen one. */
   private early(e: MouseEvent): boolean { const b = e.currentTarget as HTMLElement; return !this.g.ui.fast && (e.timeStamp - (this.births.get(b) ?? this.born) < 450 || arriving(b)); } private born = 0; private births = new WeakMap<HTMLElement, number>();
   private strip(r: Reply, i: number, then?: () => void): HTMLElement { const b = this.paper(this.strips, r.t, i, () => { this.answer(r, i, b); then?.(); }); return b; }
-  private paper(to: HTMLElement, t: T, i: number, send: () => void): HTMLElement { const b = h('button.ph-strip', { onclick: (e: MouseEvent) => { if (!this.early(e)) send(); }, 'data-go': 'reply' }, h('span')); to.append(b); this.births.set(b, performance.now()); this.live.do(() => { b.firstElementChild!.textContent = tr(t); skin(b, (w, hh) => strip(w, hh, i + 11, '#fff6e4', 6)); }); this.enter(b, i); return b; }
+  private paper(to: HTMLElement, t: T, i: number, send: () => void): HTMLElement { const b = h('button.ph-strip', { onclick: (e: MouseEvent) => { if (!this.early(e)) send(); }, 'data-go': 'reply' }, h('span')); to.append(b); this.births.set(b, performance.now()); this.live.do(() => { b.firstElementChild!.replaceChildren(...whole(tr(t))); settle(b); skin(b, (w, hh) => strip(w, hh, i + 11, '#fff6e4', 6)); }); this.enter(b, i); return b; }
   private enter(b: HTMLElement, i: number): void { b.animate([{ transform: `translate(${i % 2 ? 60 : -60}px, 260px) rotate(${i % 2 ? 9 : -9}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { id: 'in', duration: 300, delay: i * 60, easing: 'cubic-bezier(.2,1.35,.4,1)', fill: 'backwards' }); if (!i) this.g.snd.sfx('page', { vol: 0.5 }); }
   private clearStrips(but?: HTMLElement): void { this.answered = true; this.fall(this.strips, but); this.o.turn?.(false); }
   private fall(from: HTMLElement, but?: HTMLElement): void { for (const [i, e] of [...from.children].entries()) { if (e === but) continue; (e as HTMLElement).inert = true; const a = e.animate([{ transform: 'none' }, { transform: `translate(${wob(i, 3) * 90}px, 420px) rotate(${wob(i, 5) * 24}deg)` }], { duration: 300, easing: 'ease-in', fill: 'forwards' }); a.onfinish = () => { e.remove(); this.layout(); }; } }
@@ -142,7 +144,7 @@ export class Chat implements App {
     const u = this.o.script.unknown!, t = this.threads.get('them')!; this.heads.get('them')!.classList.remove('off'); t.say(u.t, 'them', 0.1);
     const b = h('button.ph-offer', { onclick: (e: MouseEvent) => { if (!this.o.canPay()) { this.g.snd.sfx('ui_deny'); b.animate([{ transform: 'translateX(-9px)' }, { transform: 'translateX(9px)' }, { transform: 'none' }], { duration: 160 }); this.price(); return; } if (!this.armed) { this.armed = 9; this.at = e.timeStamp; this.g.snd.sfx('ui_ok', { rate: 0.7 }); this.price(); return; } if (e.timeStamp - this.at >= NERVOUS) this.o.onOffer(); else this.at = e.timeStamp; } }, h('b'), h('span.cost', null, h('i', { style: { backgroundImage: iconUrl('dust', 120) } }), String(u.cost)), h('small')); this.offer = b; this.phone.over.append(b); this.live.do(() => this.price()); this.layout(); this.count();
   }
-  private price(): void { const b = this.offer, can = this.o.canPay(); if (!b) return; if (!can) this.armed = 0; b.classList.toggle('armed', this.armed > 0); b.classList.toggle('poor', !can); b.firstElementChild!.textContent = tr(this.o.script.unknown!.offer); b.lastElementChild!.textContent = !can ? tr(P.poor) : this.armed ? tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more) : ''; skin(b, (w, hh) => tag(w, hh)); }
+  private price(): void { const b = this.offer, can = this.o.canPay(); if (!b) return; if (!can) this.armed = 0; b.classList.toggle('armed', this.armed > 0); b.classList.toggle('poor', !can); b.firstElementChild!.replaceChildren(...whole(tr(this.o.script.unknown!.offer))); b.lastElementChild!.textContent = !can ? tr(P.poor) : this.armed ? tr(this.g.input.mode === 'keys' ? P.moreKeys : P.more) : ''; skin(b, (w, hh) => tag(w, hh)); }
   end(): void { this.strips.remove(); this.mine.remove(); this.offer?.remove(); }
 }
 /** A paper tag with a hole and a pin through it. */

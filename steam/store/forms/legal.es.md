@@ -37,11 +37,11 @@ Edit Store Page > Basic Info > Legal Lines. Texto simple, sin enlaces y sin EULA
 
 En inglés:
 
-> © 2027 [STUDIO NAME]. All music was made for this game. Instruments: VCSL and VSCO 2 Community Edition by Versilian Studios (CC0), MuseScore_General and FluidR3 (MIT License). Fonts: Caveat Brush, Grenze Gotisch, Itim, Londrina Solid and New Rocker (SIL Open Font License 1.1).
+> © 2027 [STUDIO NAME]. All music was made for this game. Instruments: VCSL and VSCO 2 Community Edition by Versilian Studios (CC0), MuseScore_General and FluidR3 (MIT License). Fonts: Caveat Brush, Grenze Gotisch, Itim, Londrina Solid, Long Cang, New Rocker, Reggae One, RocknRoll One, Yomogi, Yusei Magic, ZCOOL KuaiLe and ZCOOL QingKe HuangYou (SIL Open Font License 1.1).
 
 En español:
 
-> © 2027 [NOMBRE DEL ESTUDIO]. Toda la música se hizo para este juego. Instrumentos: VCSL y VSCO 2 Community Edition de Versilian Studios (CC0), MuseScore_General y FluidR3 (licencia MIT). Tipografías: Caveat Brush, Grenze Gotisch, Itim, Londrina Solid y New Rocker (SIL Open Font License 1.1).
+> © 2027 [NOMBRE DEL ESTUDIO]. Toda la música se hizo para este juego. Instrumentos: VCSL y VSCO 2 Community Edition de Versilian Studios (CC0), MuseScore_General y FluidR3 (licencia MIT). Tipografías: Caveat Brush, Grenze Gotisch, Itim, Londrina Solid, Long Cang, New Rocker, Reggae One, RocknRoll One, Yomogi, Yusei Magic, ZCOOL KuaiLe y ZCOOL QingKe HuangYou (SIL Open Font License 1.1).
 
 Los textos completos de las licencias también tienen que ir en la carpeta del juego. El paquete para Steam ya los trae. Abre la carpeta una vez y mira:
 - [ ] `LICENSES.txt`: Electron, la parte que habla con Steam, las tipografías, los instrumentos

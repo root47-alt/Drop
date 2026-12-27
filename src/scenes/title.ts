@@ -2,10 +2,14 @@ import '../ui/menu.css';
 import { curve, type P2, type P3 } from '../art/brush.ts';
 import type { Pose } from '../content/types.ts';
 import { h } from '../engine/dom.ts';
+import { getLang } from '../engine/i18n.ts';
+import { speak, spoken } from '../engine/langs.ts';
 import { erase, load } from '../engine/store.ts';
+import { spaceless, weigh } from '../engine/words.ts';
 import type { Game, SaveData } from '../game.ts';
 import { lights, newRun, sleepless, type Bulb, type Run } from '../game/run.ts';
 import { LOGO, sign } from '../ui/logo.ts';
+import { snug, whole } from '../ui/loud.ts';
 import { Nav } from '../ui/nav.ts';
 import { ask, btn, doodlePic, flip, lettering, mothArt, pic, round } from '../ui/parts.ts';
 import { hand } from '../ui/prop_art.ts';
@@ -54,7 +58,7 @@ class Title {
     this.bulbs = g.run ? copy(g.run.bulbs) : Array.from({ length: 4 }, () => ({ kind: 'warm', on: true }) as Bulb); if (lightsOf(this.bulbs) < 2) this.bulbs = [{ kind: 'warm', on: true }, { kind: 'warm', on: true }];
     this.onSign = h('div.on', { html: sign(SIGN.w, true) }); this.offSign = h('div.dead');
     if (import.meta.env.DEV) Object.assign(window, { __title: this, __silly: SILLY }); this.plate.append(this.offSign, this.onSign); this.cord = new Cord(g, () => void this.pull()); this.cord.knob.addEventListener('pick', () => this.perch(this.cord.knob));
-    this.root.append(litter(g), h('div.tm-mass', { html: svg(1000, 1080, curtain()) }), this.menu, this.cord.el, this.plate, this.moth); g.ui.hud.append(this.root); g.ui.top.append(this.night);
+    this.root.append(litter(g), h('div.tm-mass', { html: svg(1000, 1080, curtain()) }), this.menu, this.cord.el, this.plate, this.moth); g.ui.hud.append(this.root); this.cord.label(); g.ui.top.append(this.night);
   }
   async run(open?: Tab): Promise<void> {
     const g = this.g, w = g.world, L = w.lumi; w.setBulbs(this.bulbs, true); L.drawn = g.data.mouths.at(-1) ?? null; L.pose(REST); L.snap(); w.showTable = 1; w.look(SEAT.x, SEAT.y, SEAT.z + 0.16, true); w.look(SEAT.x, SEAT.y, SEAT.z); w.dust(16);
@@ -72,7 +76,7 @@ class Title {
   // ---------------------------------------------------------------- the menu
   private fill(): void {
     const g = this.g, d = g.data, r = d.run, done = d.endings.length > 0, m = this.menu; this.calm(); m.replaceChildren(); let n = 0; const add = (text: string, fn: () => void, o: { sub?: string; icon: Doodle; go?: string; small?: boolean; bulbs?: Run | null; look?: Pose; danger?: boolean }): HTMLElement => {
-      const s = ++n, e = h(`button.tm-entry${o.small ? '.small' : text.length > 20 ? '.long' : ''}${o.sub ? '.two' : ''}`, { onclick: () => { if (!this.leaving) { this.idle = 0; g.snd.sfx('ui_ok'); fn(); } }, ...(o.go ? { 'data-go': o.go } : {}), ...(o.danger ? { 'data-danger': '' } : {}), style: `--i:${s};--x:${[0, 26, -4, 18, 6, 22, 0][s % 7]}px;--r:${[-1.4, 0.8, -0.6, 1.1, -0.9, 0.7, -1.2][s % 7]}deg` });
+      const s = ++n, e = h(`button.tm-entry${o.small ? '.small' : weigh(text) > 20 ? '.long' : ''}${o.sub ? '.two' : ''}`, { onclick: () => { if (!this.leaving) { this.idle = 0; g.snd.sfx('ui_ok'); fn(); } }, ...(o.go ? { 'data-go': o.go } : {}), ...(o.danger ? { 'data-danger': '' } : {}), style: `--i:${s};--x:${[0, 26, -4, 18, 6, 22, 0][s % 7]}px;--r:${[-1.4, 0.8, -0.6, 1.1, -0.9, 0.7, -1.2][s % 7]}deg` });
       e.append(h('span.sw', { html: svg(760, 116, swash(760, 116, { seed: s + 4, fill: PINK, edge: INK, dry: 13 }), 'preserveAspectRatio="none"') }), doodlePic(o.icon, o.small ? 50 : 62, 'currentColor', 12, s, 'ic'), h('span.tx', null, lettering(text, s)));
       if (o.sub) e.append(h('small', null, o.sub, o.bulbs ? h('span.count', { html: count(o.bulbs) }) : null)); e.addEventListener('pick', () => { this.idle = 0; this.perch(e); if (!this.dark && !this.busy && !this.takeOff && o.look) g.world.lumi.pose(o.look); }); (o.small ? low : m).append(e); return e;
     };
@@ -91,13 +95,13 @@ class Title {
   private calm(): void { this.root.classList.toggle('calm', !this.g.data.settings.flash); }
   /** The moth sits down next to the chosen entry. With a keyboard the first one is chosen while `Nav` is still being made. */
   private perch(e: HTMLElement): void { if (!this.nav) { queueMicrotask(() => this.perch(e)); return; } const b = this.nav.box(e), low = e.classList.contains('small'), [x, y, k] = low ? [-54, -16, 0.74] : e === this.cord.knob ? [-34, -44, 0.9] : [-66, -38, 1]; this.moth.style.transform = `translate(${Math.max(16, b.x0 + x)}px, ${b.y0 + y}px) rotate(-16deg) scale(${k})`; this.moth.classList.add('on'); this.moth.classList.remove('fly'); void this.moth.offsetWidth; this.moth.classList.add('fly'); }
-  private async fresh(make: () => Run): Promise<void> { const g = this.g, r = g.data.run; if (r && !(await ask(g, r.night ? g.tr(M.over, { n: r.night }) : g.tr(M.contFirst) + '.', g.tr(M.overYes), g.tr(M.overNo), { sub: g.tr(M.overSub) }))) return; this.go(make(), false); }
+  private async fresh(make: () => Run): Promise<void> { const g = this.g, r = g.data.run; if (r && !(await ask(g, r.night ? g.tr(M.over, { n: r.night }) : g.tr(M.contFirst) + (spaceless(getLang()) ? '。' : '.'), g.tr(M.overYes), g.tr(M.overNo), { sub: g.tr(M.overSub) }))) return; this.go(make(), false); }
   private go(r: Run, on: boolean): void {
     if (this.leaving) return; this.leaving = true; const g = this.g, hand = on ? r.hand : 0; this.nav!.end(); g.ui.hush(); g.snd.sfx('bulb_off'); this.sign(false); this.root.classList.add('gone'); g.snd.muffle(0, 0.3); g.world.lumi.pose({ eyes: 'wide', ant: 'up' });
     void g.dir.tween(360, (k) => { g.gfx.post.fade = k; }).then(() => { g.run = r; this.leave(); g.flow((x) => (r.endless ? insomniac(x, hand) : week(x, hand))); });
   }
   /** Something else lies over the title for a while. */
-  private async over(f: () => Promise<void>): Promise<void> { const g = this.g; this.takeOff?.(); g.ui.hush(); const lang = g.data.settings.lang; this.nav!.on = false; this.root.classList.add('under'); await f(); this.root.classList.remove('under'); this.nav!.on = true; this.idle = 0; this.calm(); if (lang !== g.data.settings.lang || !this.menu.querySelector('.tm-entry')) this.fill(); }
+  private async over(f: () => Promise<void>): Promise<void> { const g = this.g; this.takeOff?.(); g.ui.hush(); const lang = g.data.settings.lang; this.nav!.on = false; this.root.classList.add('under'); await f(); this.root.classList.remove('under'); this.nav!.on = true; this.idle = 0; this.calm(); if (lang !== g.data.settings.lang || !this.menu.querySelector('.tm-entry')) { this.cord.label(); this.fill(); } }
 
   // ---------------------------------------------------------------- the lamp cord
   private sign(on: boolean): void { this.onSign.classList.toggle('off2', !on); this.root.classList.toggle('dark', !on); }
@@ -159,10 +163,15 @@ class Cord {
   /** It comes out from behind the wing and falls down next to the curtain. */ private readonly top = { x: onLogo(...LOGO.cord)[0], y: onLogo(...LOGO.cord)[1] }; private readonly len = 318; private x = this.top.x + 26; private y = this.top.y + this.len - 2;
   constructor(private g: Game, private onPull: () => void) {
     this.el = h('div.tm-cord', { html: `<svg width="1920" height="1080" viewBox="0 0 1920 1080"><path fill="${INK}"/><path fill="#ff9dc0"/></svg>` }); [this.path, this.core] = [...this.el.querySelectorAll('path')] as [SVGPathElement, SVGPathElement];
-    this.knob = h('button.tm-knob', { 'aria-label': 'lamp', html: svg(150, 210, tassel()) }, h('span.tag', { html: svg(250, 96, `<path d="${ink([[8, 50, 3], [30, 40, 5], [52, 46, 4]], 2)}" fill="${INK}"/><g transform="translate(34 4)">${paper(212, 84, { seed: 6, fill: '#fff3dc', drop: 6, line: 4.5, bow: 0.6 })}</g>`) }, h('i', null, g.tr(M.tag)))); this.el.append(this.knob);
+    this.knob = h('button.tm-knob', { 'aria-label': 'lamp', html: svg(150, 210, tassel()) }, h('span.tag')); this.el.append(this.knob);
     const k = this.knob, at = (e: PointerEvent): { x: number; y: number } => g.stage.map(e.clientX, e.clientY); let id = -1, y0 = 0, x0 = 0; this.draw();
     k.addEventListener('pointerdown', (e) => { id = e.pointerId; try { k.setPointerCapture(id); } catch { /* works without */ } const q = at(e); x0 = q.x; y0 = q.y; this.moved = 0; this.hold = q; g.snd.sfx('ui_move', { vol: 0.4, rate: 0.7 }); }); k.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const q = at(e); this.moved = Math.max(this.moved, Math.hypot(q.x - x0, q.y - y0)); this.hold = q; });
     const up = (e: PointerEvent): void => { if (e.pointerId !== id) return; id = -1; this.hold = null; if (this.moved < 16) this.tug(); }; k.addEventListener('pointerup', up); k.addEventListener('pointercancel', up); k.addEventListener('click', (e) => { if (e.detail === 0) this.tug(); });
+  }
+  /** What she wrote on the tag. It is as wide as her words, up to a point. */
+  label(): void {
+    const tag = this.knob.querySelector('.tag')!, i = h('i', null, this.g.tr(M.tag)); tag.replaceChildren(i); snug(i, 99, 232); const w = Math.max(190, i.offsetWidth + 8); i.style.width = `${w}px`;
+    tag.innerHTML = svg(w + 60, 96, `<path d="${ink([[8, 50, 3], [30, 40, 5], [52, 46, 4]], 2)}" fill="${INK}"/><g transform="translate(34 4)">${paper(w + 22, 84, { seed: 6, fill: '#fff3dc', drop: 6, line: 4.5, bow: 0.6 })}</g>`); tag.append(i);
   }
   /** One short pull without a hand. */
   tug(): void { if (this.tugAt <= 0 && !this.hold) this.tugAt = 0.2; }
@@ -200,9 +209,10 @@ async function welcome(g: Game): Promise<void> {
   const root = h('div.tm.tm-hello'), W = 1010, H = 850; g.ui.hud.append(root); let done: () => void = () => {}; const over = new Promise<void>((r) => { done = r; }); let nav: Nav | null = null;
   const draw = (): void => {
     root.replaceChildren(h('div.sheet0', { html: svg(W, H, paper(W, H, { seed: 21, torn: 'b', drop: 16, line: 6.5, eaten: 'br', bites: [[846, 664, 17], [742, 772, 11]] })) }, h('div.tp', { html: svg(230, 64, tape(230, 64, 7)) }), h('h1', null, lettering(g.tr(M.before), 5)),
-      h('div.langs', null, ...(['en', 'es'] as const).map((l) => h(`button.lang${s.lang === l ? '.yes' : ''}`, { 'data-lang': l, onclick: () => { if (s.lang !== l) { s.lang = l; g.apply(); draw(); nav?.focus(root.querySelector<HTMLElement>(`[data-lang="${l}"]`), true); } g.snd.sfx('stamp'); g.snd.sfx('pencil'); } }, h('span', { html: s.lang === l ? svg(400, 120, swash(400, 120, { seed: l === 'en' ? 3 : 8, fill: PINK, edge: INK, run: 0.25 })) : '' }), lettering(l === 'en' ? 'English' : 'Español', l === 'en' ? 2 : 4)))),
+      h(`div.langs${spoken.length > 2 ? '.many' : ''}`, null, ...spoken.map(({ id: l, name }, i) => h(`button.lang.lang-${l}${s.lang === l ? '.yes' : ''}`, { 'data-lang': l, onclick: () => { g.snd.sfx('stamp'); g.snd.sfx('pencil'); if (s.lang !== l) void speak(l).then((ok) => { if (!ok) return; s.lang = l; g.apply(); g.store(); if (!root.isConnected || g.data.taught.includes('start')) return; draw(); nav?.focus(root.querySelector<HTMLElement>(`[data-lang="${l}"]`), true); }); } }, h('span'), lettering(name, i * 2 + 2)))),
       row(flip(() => s.flash, (v) => { s.flash = v; g.apply(); if (v) { w.flicker(0.5); } }, g.tr(M.flash), g, 2), g.tr(M.flashSub)), row(flip(() => s.shake, (v) => { s.shake = v; g.apply(); if (v) { w.shake(0.7); root.firstElementChild?.animate([{ transform: 'translate(-9px,4px) rotate(-2deg)' }, { transform: 'translate(8px,-5px) rotate(-.6deg)' }, { transform: 'rotate(-1.4deg)' }], { duration: 260 }); } }, g.tr(M.shake), g, 3), g.tr(M.shakeSub)),
-      h('p.phones', null, pic(phones(), 128, 122), h('span', null, g.tr(M.phones))), h('p.later', null, g.tr(M.later))), btn(g.tr(M.go), () => { g.first('start'); g.store(); g.snd.sfx('ui_ok'); done(); }, { seed: 7, fill: INK, edge: PINK, go: 'start', cls: 'start' }));
+      h('p.phones', null, pic(phones(), 128, 122), h('span', null, ...whole(g.tr(M.phones)))), h('p.later', null, ...whole(g.tr(M.later)))), btn(g.tr(M.go), () => { g.first('start'); g.store(); g.snd.sfx('ui_ok'); done(); }, { seed: 7, fill: INK, edge: PINK, go: 'start', cls: 'start' }));
+    snug(root.querySelector<HTMLElement>('.phones span:last-child')!, 92); const mine = root.querySelector<HTMLElement>('.lang.yes'); if (mine) { const wide = mine.offsetWidth + (spoken.length > 2 ? 40 : 0) + (spaceless(getLang()) ? 26 : 0); /* the last sign would lie where the brush runs dry */ mine.firstElementChild!.innerHTML = svg(wide, 120, swash(wide, 120, { seed: s.lang === 'es' ? 8 : 3, fill: PINK, edge: INK, run: 0.25 })); }
   };
   const row = (x: HTMLElement, sub: string): HTMLElement => { x.querySelector('.lb')!.append(h('small', null, sub)); return x; };
   const eyes = (): void => { const p = g.input.p; w.lumi.gaze = p.x > -999 ? { x: (p.x - 1360) / 900, y: (p.y - 330) / 600 } : { x: -0.5, y: 0.3 }; }; g.ticks.add(eyes);

@@ -3,7 +3,9 @@ import type { EndingId, NightScript, RuleId, TrickId } from '../content/types.ts
 import { relight } from '../content/relight.ts';
 import { iconUrl } from '../art/icons.ts';
 import { clamp, outCubic } from '../engine/ease.ts';
+import { getLang } from '../engine/i18n.ts';
 import { vibrate } from '../engine/input.ts';
+import { glue } from '../engine/words.ts';
 import type { Game } from '../game.ts';
 import { liars } from '../game/duel.ts';
 import { facts, newBelief, rehearsed, revealed, type Belief } from '../game/infer.ts';
@@ -28,7 +30,7 @@ export const trackOf = (r: Run): string => r.endless ? (r.night % 2 ? 'duel2' : 
 /** The script of tonight. Endless nights are put together from the Insomnia texts. */
 export function nightOf(r: Run): NightScript {
   if (!r.endless) return nights[r.night]; const l = insomnia.nights, line = l[(r.night - 1) % Math.max(1, l.length)];
-  return { id: r.night, title: { en: `Night ${r.night}`, es: `Noche ${r.night}` }, clock: '3:04', enter: [{ fx: 'light' }, { fx: 'music' }, { pose: { body: 'sit', eyes: r.night % 3 ? 'happy' : 'sly', mouth: 'smile', ant: 'up', wings: 'open' }, ms: 500 }, ...(line ? [{ tell: line }] : [])], leave: [{ pose: { eyes: 'closed', mouth: 'smile', ant: 'droop', wings: 'fold' }, ms: 700 }, { fx: 'black' }], barks: insomnia.barks };
+  return { id: r.night, title: S.night, clock: '3:04', enter: [{ fx: 'light' }, { fx: 'music' }, { pose: { body: 'sit', eyes: r.night % 3 ? 'happy' : 'sly', mouth: 'smile', ant: 'up', wings: 'open' }, ms: 500 }, ...(line ? [{ tell: line }] : [])], leave: [{ pose: { eyes: 'closed', mouth: 'smile', ant: 'droop', wings: 'fold' }, ms: 700 }, { fx: 'black' }], barks: insomnia.barks };
 }
 const copy = <A>(x: A): A => JSON.parse(JSON.stringify(x)) as A;
 
@@ -41,7 +43,7 @@ export function dress(g: Game, first = false): void {
 }
 /** The clock and the name of the night, on black. */
 export async function titleCard(g: Game): Promise<void> {
-  const r = g.run!, s = nightOf(r), post = g.gfx.post; g.world.black = true; post.fade = 1; g.snd.music(null, undefined, 1); const c = g.ui.title(s.clock, s.title); g.snd.sfx('tap', { vol: 0.25 }); c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: 'forwards' });
+  const r = g.run!, s = nightOf(r), post = g.gfx.post; g.world.black = true; post.fade = 1; g.snd.music(null, undefined, 1); const c = g.ui.title(s.clock, g.tr(s.title, { n: r.night })); g.snd.sfx('tap', { vol: 0.25 }); c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: 'forwards' });
   await skippable(g, 2300); c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: 'forwards' }); await g.wait(480); c.remove();
 }
 /** Waits, but a tap is enough. */
@@ -125,7 +127,7 @@ export async function kissed(g: Game, out: number[], kiss = true): Promise<void>
 
 // ================================================================ prizes
 async function choosePrize(g: Game, more: boolean): Promise<EndingId | null> {
-  const r = g.run!, L = g.world.lumi; g.ui.hush(); if (L.body !== 'sit') void pose(g, { body: 'sit' }); g.ui.put('paper', more ? S.again : S.pickReward); g.purse.pin(true); const whole = (t: string): string => t.replace(/ (?=\S+ \S+$)| (?=\S+$)/g, '\u00a0'); const k = await g.ui.choose([{ t: S.truth, sub: S.truthSub, big: true }, { t: S.dare, sub: r.endless || r.night >= 3 ? S.dareSub : S.dareSub0, big: true }, { t: S.dustPick, sub: r.wings < 1 ? S.wingsNone : g.tr(S.dustSub) + ' ' + whole(g.tr(r.wings === 1 ? S.wingsLast : S.wingsLeft, { n: r.wings })), big: true, off: r.wings < 1, dark: r.wings === 1 }], { cols: 3, cls: 'wide' }); g.purse.pin(false); g.ui.hush(); const kind = (['truth', 'dare', 'dust'] as RewardKind[])[k]; g.tally('prize.' + kind);
+  const r = g.run!, L = g.world.lumi; g.ui.hush(); if (L.body !== 'sit') void pose(g, { body: 'sit' }); g.ui.put('paper', more ? S.again : S.pickReward); g.purse.pin(true); const whole = (t: string): string => t.replace(/ (?=\S+ \S+$)| (?=\S+$)/g, '\u00a0'); const k = await g.ui.choose([{ t: S.truth, sub: S.truthSub, big: true }, { t: S.dare, sub: r.endless || r.night >= 3 ? S.dareSub : S.dareSub0, big: true }, { t: S.dustPick, sub: r.wings < 1 ? S.wingsNone : () => glue(getLang(), g.tr(S.dustSub), whole(g.tr(r.wings === 1 ? S.wingsLast : S.wingsLeft, { n: r.wings }))), big: true, off: r.wings < 1, dark: r.wings === 1 }], { cols: 3, cls: 'wide' }); g.purse.pin(false); g.ui.hush(); const kind = (['truth', 'dare', 'dust'] as RewardKind[])[k]; g.tally('prize.' + kind);
   if (kind === 'truth') { const e = await truth(g); reward(r, 'truth'); return e; }
   if (kind === 'dare') { const e = await dare(g); const t = reward(r, 'dare'); if (t) await gift(g, t); else g.purse.gain(1); return e; }
   g.snd.sfx('dust'); void pose(g, { eyes: 'closed', ant: 'droop', wings: 'open' }); g.world.dust(40); L.flutter(1); await g.wait(500); reward(r, 'dust'); L.wear = 5 - r.wings; g.purse.gain(3); await g.wait(900); L.pose({ wings: 'droop', eyes: 'away' }); await g.wait(500); return null;

@@ -78,6 +78,7 @@ const parts = [
   ['Steamworks SDK', 'The Steam library that comes with this game (steam_api64.dll, libsteam_api.so or libsteam_api.dylib) is property of Valve Corporation, which allows games to ship it.'],
   ...(platform === 'win32' ? [['koffi', read('node_modules/koffi/LICENSE.txt')]] : []),
   ...fonts.map((f) => [`Font: ${f}`, read('node_modules/@fontsource', f, 'LICENSE')]),
+  ...fs.readdirSync(from('src/ui/fonts/licences')).sort().map((f) => [`Font: ${f.replace('.txt', '')} (only the signs that this game needs)`, read('src/ui/fonts/licences', f)]),
   ['Sound and music', read('public/audio/LICENSES.txt')],
 ];
 fs.chmodSync(dir, 0o755);                                // made as a temporary folder, which only its owner may open

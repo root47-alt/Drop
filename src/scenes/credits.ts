@@ -1,10 +1,11 @@
 import { clear, h } from '../engine/dom.ts';
 import { inOutQuad, outBack } from '../engine/ease.ts';
-import { getLang, onLang } from '../engine/i18n.ts';
-import { words } from '../engine/words.ts';
+import { getLang, marked, onLang } from '../engine/i18n.ts';
+import { weigh, words } from '../engine/words.ts';
 import type { Game } from '../game.ts';
 import { PRESETS } from './draw.ts';
 import { INK, PINK, group, line, outline, pin, sheetBack, svg, type P2, type P3 } from '../ui/scrap.ts';
+import { whole } from '../ui/loud.ts';
 import { Nav } from '../ui/nav.ts';
 import { CORRECTION, CREDITS, E, FAKE, NEWS } from '../ui/strings_ending.ts';
 import '../ui/ending.css';
@@ -97,9 +98,9 @@ export async function falseCredits(g: Game, o: { host?: HTMLElement; over?: () =
     () => { L.pose({ body: 'lean', eyes: 'sly', mouth: 'grin', ant: 'up', wings: 'open' }); snd.hum('proud', { vol: 0.6 }); }, () => { L.pose({ body: 'sit', eyes: 'happy', mouth: 'laugh' }); L.pop(); }, () => { L.pose({ eyes: 'happy', mouth: 'smile' }); L.gaze = { x: 1, y: -1 }; w.flicker(0.4); snd.sfx('bulb_flicker', { vol: 0.4 }); }, () => { L.gaze = null; L.pose({ body: 'back', eyes: 'closed', mouth: 'grin' }); snd.sfx('tap', { vol: 0.6 }); }, () => { L.pose({ body: 'sit', eyes: 'happy', mouth: 'laugh', wings: 'flap' }); w.dust(20); snd.sfx('wing_flap'); },
     () => { L.pose({ eyes: 'wide', mouth: 'open' }); L.jump(1.3); w.shake(0.35); snd.sfx('flop', { vol: 0.6 }); }, () => { L.pose({ eyes: 'closed', mouth: 'open', ant: 'up' }); snd.hum('sing', { vol: 0.7 }); snd.sfx('fridge', { vol: 0.35 }); }, () => { L.pose({ eyes: 'happy', mouth: 'grin', wings: 'open' }); w.flicker(0.5); for (const b of w.bulbs) if (b.on) b.glow.kick(5); snd.sfx('bulb_on'); }, () => { L.pose({ body: 'lean', eyes: 'happy', mouth: 'smile', ant: 'up' }); L.gaze = { x: 0, y: 0 }; L.blush = 0.5; snd.hum('yes', { vol: 0.6 }); },
   ];
-  L.pose({ body: 'sit', eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'open' }); L.jump(0.8); await write(g.tr(FAKE.title), 620, { big: true, r: -7, gem: 'heart' }); pop(590, 590, 11); snd.sfx('bell', { vol: 0.5 }); await wait(700);
-  const R = [-3.5, 2, -1.5, 3, -2.5, 1.5, -3, 2.5, -1.5]; for (let i = 0; i < FAKE.lines.length; i++) { acts[i]?.(); const text = g.tr(FAKE.lines[i]); await write(text, 260 + text.length * 14, { r: R[i], ...(i === 1 ? { gem: 'star' as const } : i === 4 ? { gem: 'moth' as const } : i === 8 ? { gem: 'heart' as const } : {}) }); await wait(1430 - 260 - text.length * 14); }
-  L.gaze = null; L.pose({ body: 'sit', eyes: 'closed', mouth: 'laugh', ant: 'up', wings: 'open' }); await write(g.tr(FAKE.last), 1150, { r: 1.5 });
+  L.pose({ body: 'sit', eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'open' }); L.jump(0.8); await write(marked(FAKE.title), 620, { big: true, r: -7, gem: 'heart' }); pop(590, 590, 11); snd.sfx('bell', { vol: 0.5 }); await wait(700);
+  const R = [-3.5, 2, -1.5, 3, -2.5, 1.5, -3, 2.5, -1.5]; for (let i = 0; i < FAKE.lines.length; i++) { acts[i]?.(); const text = marked(FAKE.lines[i]), ms = 260 + weigh(text) * 14; await write(text, ms, { r: R[i], ...(i === 1 ? { gem: 'star' as const } : i === 4 ? { gem: 'moth' as const } : i === 8 ? { gem: 'heart' as const } : {}) }); await wait(1430 - ms); }
+  L.gaze = null; L.pose({ body: 'sit', eyes: 'closed', mouth: 'laugh', ant: 'up', wings: 'open' }); await write(marked(FAKE.last), 1150, { r: 1.5 });
   // It breaks off here. Nobody had planned any further.
   snd.music(null, undefined, 0.02); snd.sfx('press', { vol: 0.7, rate: 1.4 }); L.still = true; L.pose({ eyes: 'wide', mouth: 'open', ant: 'flat' }); pen.classList.add('snap'); await wait(1700); if (over()) return never; pen.classList.remove('on'); L.still = false; L.pose({ eyes: 'calm', mouth: 'smile', ant: 'right', wings: 'droop' }); L.gaze = { x: -0.2, y: 0.9 }; await wait(1500);
   box.classList.add('wiped'); snd.sfx('dust', { vol: 0.6 }); await wait(620); box.remove(); L.gaze = null; L.aside.x.to = 0; w.look(0, 0, 1); await wait(300); await g.ui.line('paper', E.after); if (over()) return never; g.ui.hush();
@@ -109,7 +110,7 @@ export async function falseCredits(g: Game, o: { host?: HTMLElement; over?: () =
 /** After the first week: one sheet on the wall that says what else there is. */
 export async function news(g: Game): Promise<void> {
   const w = g.world, L = w.lumi, W = 1130, H = 960; g.ui.hush(); const s = new Stage(g); s.room({ bulbs: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ kind: 'warm', on: i % 2 === 1 })), her: { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' }, wear: 1 }); w.look(-160, 0, 1.12, true); L.aside.x.snap(241); L.gaze = { x: -0.8, y: 0 }; g.snd.ambience('room'); g.playMusic('title', 1.2); void s.lift(500); g.gfx.post.fade = 0; w.black = false;
-  const row = (n: (typeof NEWS)[number], i: number): HTMLElement => h('div.en-new1', { style: { transform: `rotate(${[-0.8, 0.6, -0.5, 0.7][i]}deg)` } }, h('i.en-ico', { html: ICON[n.icon === 'moth' ? 'lumi' : n.icon]() }), h('div', null, h('b', null, g.tr(n.name)), h('span', null, g.tr(n.text))));
+  const row = (n: (typeof NEWS)[number], i: number): HTMLElement => h('div.en-new1', { style: { transform: `rotate(${[-0.8, 0.6, -0.5, 0.7][i]}deg)` } }, h('i.en-ico', { html: ICON[n.icon === 'moth' ? 'lumi' : n.icon]() }), h('div', null, h('b', null, g.tr(n.name)), h('span', null, ...whole(g.tr(n.text)))));
   const pins = h('i.en-pins', { html: svg(W, 90, group(pin(PINK, 2), 60, 14) + group(pin('#ffc861', 4), W - 130, 8)) }), page = h('div.en-news', { style: { width: `${W}px`, height: `${H}px`, backgroundImage: sheetBack(W, H, { seed: 12, line: 7, drop: 18, torn: 'b', ruled: 0 }) } }, pins, h('h2', null, g.tr(E.news)), h('p', null, g.tr(E.newsSub)), h('i.en-under', { html: svg(760, 40, line([[8, 20, 3], [250, 12, 11], [520, 24, 9], [750, 14, 2]] as P3[], PINK, 3)) }), ...NEWS.map(row));
   let res!: () => void; const pressed = new Promise<void>((r) => { res = r; }), go = button(g, { id: 'news', t: E.ok, go: true, dark: true }, 4, () => { g.snd.sfx('ui_ok'); res(); }); go.classList.add('en-okay'); page.querySelector('h2')!.dataset.clear = '1'; const root = h('div.en-wall', null, page, go); g.ui.layer.append(root); cut(go); g.snd.sfx('poster');
   page.style.transform = 'translateY(-1200px) rotate(-6deg)'; await g.dir.tween(520, (k) => { page.style.transform = `translateY(${(k - 1) * 1200}px) rotate(${-1.6 - 4 * (1 - k)}deg)`; }, outBack); w.shake(0.15); const rows = [...page.querySelectorAll<HTMLElement>('.en-new1')]; rows.forEach((e, i) => e.animate([{ opacity: 0, translate: '-60px 0' }, { opacity: 1, translate: '0 0' }], { duration: 260, delay: i * 90, fill: 'backwards', easing: 'cubic-bezier(.2,1.5,.4,1)' }));

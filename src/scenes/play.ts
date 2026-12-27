@@ -1,8 +1,8 @@
 import type { Bark, Beat, Effects, EndingId, Fx, Pose } from '../content/types.ts';
 import { outCubic, inOutQuad } from '../engine/ease.ts';
-import type { T } from '../engine/i18n.ts';
+import { getLang, type T } from '../engine/i18n.ts';
 import { vibrate } from '../engine/input.ts';
-import { TILDE } from '../engine/words.ts';
+import { TILDE, small } from '../engine/words.ts';
 import type { Game } from '../game.ts';
 import { apply, holds, lights } from '../game/run.ts';
 import { habit } from '../content/habits.ts';
@@ -84,11 +84,11 @@ export function effects(g: Game, e: Effects): EndingId | null {
 }
 
 export async function play(g: Game, beats: readonly Beat[] | null | undefined, o: PlayOpt = {}): Promise<EndingId | null> {
-  const ui = g.ui, w = g.world; if (!beats) return null; const you = g.data.name ? { name: g.data.name } : undefined, soft = you && { name: you.name.toLowerCase() }; // she writes your name small, she says it with a capital
+  const ui = g.ui, w = g.world; if (!beats) return null; const you = g.data.name ? { name: g.data.name } : undefined, soft = you && { name: small(you.name, getLang()) }; // she writes your name small, she says it with a capital
   for (let i = 0; i < beats.length; i++) {
     const b = beats[i];
     if ('say' in b) { if (b.pose) void pose(g, b.pose); if (b.near) closeUp(g, b.near); humFor(g, b.pose, 1, b.say); await ui.line('speech', b.say, you); if (b.near) closeUp(g, null); }
-    else if ('write' in b) { const own = b.write.en === '{habit}' && g.run ? habit(g.run) : b.write; if (b.pose) void pose(g, b.pose); g.snd.sfx(w.candle || w.lit < 0.4 ? 'scratch' : 'pencil', { vol: 0.5 }); const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { ui.put('writing', own, soft); await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.line('writing', own, soft); }
+    else if ('write' in b) { const own = b.write.en === '{habit}' && g.run ? habit(g.run) : null, text = own?.text ?? b.write, v = own ? { ...soft, ...own.v } : soft; if (b.pose) void pose(g, b.pose); g.snd.sfx(w.candle || w.lit < 0.4 ? 'scratch' : 'pencil', { vol: 0.5 }); const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { ui.put('writing', text, v); await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.line('writing', text, v); }
     else if ('paper' in b) { g.snd.sfx('page', { vol: 0.6 }); await ui.line('paper', b.paper); }
     else if ('tell' in b) await ui.line('tell', b.tell);
     else if ('ask' in b) {

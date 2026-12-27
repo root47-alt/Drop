@@ -7,6 +7,7 @@ import { words } from '../../engine/words.ts';
 import type { Game, SaveData } from '../../game.ts';
 import { brushShape, paperShape } from '../../ui/ink.ts';
 import { logo } from '../../ui/logo.ts';
+import { face, whole } from '../../ui/loud.ts';
 import { Nav } from '../../ui/nav.ts';
 import { CREAM, INK, LILAC, PINK, WARM, back, data, doodle, group, line, outline, peg, pin, scribble, sheet, sheetBack, stampFrame, svg, swipe, tape, wob, type P3 } from '../../ui/scrap.ts';
 import { E } from '../../ui/strings_ending.ts';
@@ -33,11 +34,13 @@ const art = (cls: string, s: string): HTMLElement => h(cls, { html: s });
 /** A moth that has found the poster. */
 export const sitter = (): HTMLElement => h('div.en-moth', null, h('i.l'), h('i.r'), h('i.m'));
 
+/** "Ending 10 of 14", and how big it may be: the tape is as long in every language. */
+function count(g: Game, e: Ending): { s: string; px: number } { const s = g.tr(E.no, { n: e.n, m: endings.length }), x = document.createElement('canvas').getContext('2d')!; x.font = `400 48px ${face('num')}`; return { s, px: Math.min(48, Math.floor((48 * 326) / x.measureText(s).width)) }; }
 function sheetOf(g: Game, e: Ending, fresh: boolean): HTMLElement {
-  const name = h('div.en-name', null, h('span', null, g.tr(e.name))), no = art('div.en-no', svg(400, 88, tape(400, 88, e.n)) + `<b>${g.tr(E.no, { n: e.n, m: endings.length })}</b>`);
+  const name = h('div.en-name', null, h('span', null, g.tr(e.name))), tab = count(g, e), no = art('div.en-no', svg(400, 88, tape(400, 88, e.n)) + `<b style="font-size:${tab.px}px">${tab.s}</b>`);
   return h('div.en-poster', { style: { width: `${PW}px`, height: `${PH}px` } }, art('div.en-paper', svg(PW, PH, sheet(PW, PH, { seed: e.n + 2, torn: e.n % 2 ? 'b' : 'br', line: 6, drop: 16 }))),
     h('div.en-pic', { style: { left: `${IX}px`, top: `${IY}px`, width: `${IW}px`, height: `${IH}px` } }, h('img', { src: picture(e.id), alt: '', draggable: false }), art('i', svg(IW, IH, frame(IW, IH, e.n)))),
-    name, h('div.en-closer', null, g.tr(e.closer)), art('div.en-logo', logo({ width: 236, lit: e.id !== 'lightsout' && e.id !== 'oldmaids' })), no,
+    name, h('div.en-closer', null, h('span', null, ...whole(g.tr(e.closer)))), art('div.en-logo', logo({ width: 236, lit: e.id !== 'lightsout' && e.id !== 'oldmaids' })), no,
     art('div.en-pin', svg(64, 64, pin(PINK, e.n))), fresh ? h('div.en-new', { style: { backgroundImage: sheetBack(300, 172, { seed: 4, line: 4, drop: 7 }) } }, art('i', svg(300, 172, group(stampFrame(250, 118), 24, 24))), h('b', null, g.tr(E.fresh))) : null);
 }
 
@@ -86,7 +89,7 @@ async function gallery(g: Game, root: HTMLElement, P: HTMLElement, e: Ending): P
   const have = g.data.endings.filter((x) => endings.some((y) => y.id === x)).length, left = endings.length - have, hint = nextHint(g.data), s = slot(e.n - 1); const cord = (y: number, k: number): string => { const p = (d: number, a: number, b: number): P3[] => [[-20, y - 34 + d, a], [480, y + 12 + d, b], [960, y + 26 + d, a], [1440, y + 10 + d, b], [1940, y - 40 + d, a]]; let twist = ''; for (let i = 0; i < 74; i++) { const x = i * 26 + 9 * wob(i, k), u = x / 960 - 1, yy = y + 26 - 63 * u * u; twist += line([[x - 5, yy + 4, 0.8], [x + 1, yy, 2.6], [x + 6, yy - 4, 0.8]] as P3[], INK, i); } return line(p(3, 10, 12), INK, k) + line(p(0, 5, 6.5), '#6d55a6', k) + line(p(-1.5, 0.8, 2), '#a994dc', k + 1) + twist; };
   const lines = art('div.en-cords', svg(1920, 700, cord(274, 3) + cord(536, 8))), prints = endings.map((x) => print(x, g.data.endings.includes(x.id))), name = h('div.en-cap'), head = h('div.en-count');
   const note = h('div.en-hint'); let res!: () => void; const pressed = new Promise<void>((r) => { res = r; }); const go = button(g, { id: 'wall', t: E.cont, go: true, dark: true }, 3, () => { g.snd.sfx('ui_ok'); res(); }); go.classList.add('en-last'); const wall = h('div.en-gallery', null, lines, ...prints, head, name, note, go); head.dataset.clear = '1'; name.dataset.clear = '2'; root.insertBefore(wall, P); let shown = e; const live = speaks(wall);
-  live.do(() => { head.replaceChildren(h('b', null, g.tr(E.of, { n: have, m: endings.length })), h('span', null, left ? (left === 1 ? g.tr(E.missing1) : g.tr(E.missing, { n: left })) : g.tr(E.all))); name.textContent = g.tr(shown.name); note.replaceChildren(h('b', null, hint ? g.tr(E.hint, { n: hint.n }) : ''), h('span', null, g.tr(hint ? hint.hint : E.noHint))); note.style.backgroundImage = sheetBack(note.offsetWidth, note.offsetHeight, { seed: 6, fill: '#ffe08a', torn: 'b', drop: 9 }); const t = go.querySelector<HTMLElement>('.t')!; t.textContent = g.tr(E.cont); t.style.fontSize = ''; cut(go); });
+  live.do(() => { head.replaceChildren(h('b', null, g.tr(E.of, { n: have, m: endings.length })), h('span', null, left ? (left === 1 ? g.tr(E.missing1) : g.tr(E.missing, { n: left })) : g.tr(E.all))); name.textContent = g.tr(shown.name); note.replaceChildren(h('b', null, hint ? g.tr(E.hint, { n: hint.n }) : ''), h('span', null, ...whole(g.tr(hint ? hint.hint : E.noHint)))); note.style.backgroundImage = sheetBack(note.offsetWidth, note.offsetHeight, { seed: 6, fill: '#ffe08a', torn: 'b', drop: 9 }); const t = go.querySelector<HTMLElement>('.t')!; t.textContent = g.tr(E.cont); t.style.fontSize = ''; cut(go); });
   if (hint) { g.data.n['hint.' + hint.id] = (g.data.n['hint.' + hint.id] ?? 0) + 1; g.store(); const q = slot(hint.n - 1), x0 = 470, x1 = q.x + CW / 2, y1 = q.y + CH + 26, dx = Math.sign(x1 - 700) || 1; wall.append(art('div.en-arrow', svg(1920, 1080, line([[Math.min(1180, Math.max(x0, x1 - dx * 190)), 812, 3], [x1 - dx * 60, 812 - (812 - y1) * 0.42, 6], [x1, y1, 7]] as P3[], WARM, 5) + line([[x1 - 26, y1 + 30, 2], [x1, y1 - 4, 8], [x1 + 27, y1 + 26, 2]] as P3[], WARM, 6)))); }
   // The big one becomes the small one.
   const mine = prints[e.n - 1], wash = root.querySelector<HTMLElement>('.en-wash')!; mine.style.opacity = '0'; wall.style.opacity = '0'; g.world.look(0, 0, 1); g.snd.sfx('page'); const k0 = CW / PW, x0 = 70, y0 = 50; P.style.transformOrigin = '0 0'; const hurry = g.listen({ down: () => { g.dir.rush(); return true; }, key: (k) => { if (k !== 'ok') return false; g.dir.rush(); return true; } });
@@ -96,8 +99,6 @@ async function gallery(g: Game, root: HTMLElement, P: HTMLElement, e: Ending): P
 }
 
 // ---------------------------------------------------------------- a picture to keep
-/** The letters of the chosen language: a canvas does not know CSS variables. */
-const face = (v: 'title' | 'num' | 'body'): string => getComputedStyle(document.documentElement).getPropertyValue(`--${v}`).trim() || 'serif';
 const load = (src: string): Promise<HTMLImageElement | null> => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 /** The same poster as a 1920 x 1080 picture: the painting over the whole sheet, a torn strip with the words. */
 export async function draw(g: Game, e: Ending): Promise<HTMLCanvasElement> {
@@ -106,7 +107,7 @@ export async function draw(g: Game, e: Ending): Promise<HTMLCanvasElement> {
   if (paper) x.drawImage(paper, -60, H - strip); x.textBaseline = 'alphabetic'; let size = 148; const font = (s: number): string => `700 ${s}px ${face('title')}`; x.font = font(size); while (x.measureText(name).width > 1500 && size > 70) x.font = font((size -= 4)); const nw = x.measureText(name).width; const b = await load(brushShape(Math.round(nw + 150), 186, e.n % 7 + 1, INK, PINK).slice(5, -2));
   x.save(); x.translate(70, H - strip + 60); x.rotate(-0.03); if (b) x.drawImage(b, -14, -130, nw + 150, 186); x.fillStyle = CREAM; x.fillText(name, 52, size * 0.3 - 40 + 18); x.restore();
   x.fillStyle = '#17101f'; let fs = 50; const text = g.tr(e.closer), rows = (s: number): string[] => { x.font = `400 ${s}px ${face('body')}`; const out: string[] = []; let row = ''; for (const wd of words(text, getLang())) { if (!wd.space && row.trim() && x.measureText(row + wd.s).width > 1370) { out.push(row.trim()); row = wd.s; } else if (row || !wd.space) row += wd.s; } out.push(row.trim()); return out; }; let R = rows(fs); while (R.length > 2 && fs > 38) R = rows((fs -= 2)); R.forEach((r, i) => x.fillText(r, 108, H - 100 + (i - (R.length - 1) / 2) * fs * 1.2 + 14));
-  if (mark) { const lw = 340, lh = (lw * mark.height) / mark.width; x.drawImage(mark, W - lw - 44, H - lh - 28, lw, lh); } x.save(); x.translate(250, 74); x.rotate(-0.05); if (tab) x.drawImage(tab, -210, -48); x.fillStyle = '#17101f'; x.font = `400 50px ${face('num')}`; x.textAlign = 'center'; x.fillText(g.tr(E.no, { n: e.n, m: endings.length }), 0, 17); x.restore(); return c;
+  if (mark) { const lw = 340, lh = (lw * mark.height) / mark.width; x.drawImage(mark, W - lw - 44, H - lh - 28, lw, lh); } x.save(); x.translate(250, 74); x.rotate(-0.05); if (tab) x.drawImage(tab, -210, -48); x.fillStyle = '#17101f'; const no = count(g, e); x.font = `400 ${no.px + 2}px ${face('num')}`; x.textAlign = 'center'; x.fillText(no.s, 0, 17); x.restore(); return c;
 }
 const compose = async (g: Game, e: Ending): Promise<Blob | null> => { const c = await draw(g, e); return new Promise((r) => c.toBlob(r, 'image/png')); };
 /** Gives the picture to the person: the share sheet on a phone, a download everywhere else. */

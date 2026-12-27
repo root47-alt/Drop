@@ -9,10 +9,10 @@ const { appId, achievement } = require('./config.cjs');
 const steamBuild = require('../package.json').steamBuild === true;
 
 let lib = null, client = null, why = null, log = () => {};
-/** Test builds only: MGB_FAKE_STEAM='{"language":"latam","deck":true}' plays the part of Steam, so that what hangs on its answers can be tried without it. */
+/** Test builds only: MGB_FAKE_STEAM='{"language":"latam","deck":true,"name":"Robin"}' plays the part of Steam, so that what hangs on its answers can be tried without it. */
 const fake = !steamBuild && process.env.MGB_FAKE_STEAM ? JSON.parse(process.env.MGB_FAKE_STEAM) : null;
 const pretend = (f, have = new Set(f.done)) => ({
-  localplayer: { getSteamId: () => ({ steamId64: f.user ?? '76561190000000000' }) },
+  localplayer: { getSteamId: () => ({ steamId64: f.user ?? '76561190000000000' }), getName: () => f.name ?? '' },
   apps: { currentGameLanguage: () => f.language ?? '' }, utils: { isSteamRunningOnSteamDeck: () => !!f.deck },
   achievement: { isActivated: (n) => have.has(n), activate: (n) => { if ((f.busy ?? 0) > 0) { f.busy--; return false; } have.add(n); return true; } },
   input: { init() {}, getControllers: () => (f.pad ? [{ getType: () => f.pad }] : []) }, overlay: { activateToStore() {} },
@@ -32,8 +32,8 @@ exports.init = (logger) => {
   if (client) try { client.input.init(); } catch (e) { log('steam input', String(e)); }
   log('steam', client ? { app: appId, language: exports.info().language, deck: exports.info().deck, fake: !!fake } : `not there: ${why?.message ?? why ?? 'switched off'}`);
 };
-/** `language` is Steam's own word: "english", "spanish" (Spain), "latam" (Latin America), "german"... */
-exports.info = () => ({ ok: !!client, account: ask((c) => String(c.localplayer.getSteamId().steamId64), null), language: ask((c) => c.apps.currentGameLanguage(), null) || null, deck: ask((c) => !!c.utils.isSteamRunningOnSteamDeck(), false) });
+/** `language` is Steam's own word: "english", "spanish" (Spain), "latam" (Latin America), "german"... `name` is what the player calls himself there. */
+exports.info = () => ({ ok: !!client, name: ask((c) => c.localplayer.getName(), null) || null, account: ask((c) => String(c.localplayer.getSteamId().steamId64), null), language: ask((c) => c.apps.currentGameLanguage(), null) || null, deck: ask((c) => !!c.utils.isSteamRunningOnSteamDeck(), false) });
 
 // Steam knows its achievements only a moment after the start. What it refuses is tried again for about two minutes, and at the next start the game sends everything once more.
 const open = new Set(); let tries = 0, timer = null;

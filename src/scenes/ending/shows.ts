@@ -300,10 +300,12 @@ const stairs: Show = {
 // ================================================================ 12 MOONRISE
 /** What she writes on the glass, in mirror writing. The same words as the line that follows (the unit test compares them). */
 export const FOG = { en: "sorry i'm late. there was a light on.", es: 'perdón por la tardanza. había una luz prendida.' };
-/** "9:02: "coffee?"" and so on: the messages inside a line of the narrator go to the phone, the rest stays with him. */
-export const messages = (text: string): { rest: string; list: { time: string; text: string }[] } => { const list: { time: string; text: string }[] = []; const rest = text.replace(/(\d+:\d\d): "([^"]+)"/g, (_, time: string, t: string) => { list.push({ time, text: t }); return ''; }).trim(); return { rest, list }; };
+/** "9:02: "coffee?"" and so on: the messages inside a line of the narrator go to the phone, the rest stays with him. Every language has its own marks around what somebody says: “ ”, 「 」. */
+export const messages = (text: string): { rest: string; list: { time: string; text: string }[] } => { const list: { time: string; text: string }[] = []; const rest = text.replace(/(\d+)(?:[:：]|時)(\d+)分?\s*[:：]?\s*["“「『]([^"”」』]+)["”」』][、，,。]?\s*/g, (_, h: string, m: string, t: string) => { list.push({ time: `${h}:${m.padStart(2, '0')}`, text: t }); return ''; }).trim(); return { rest, list }; };
+/** What Noa answers in one line: Noa: "how much" */
+export const answer = (text: string): string | null => /^[^\s:：“「『"]{1,12}\s*[:：]?\s*["“「『](.+)["”」』]$/.exec(text.trim())?.[1] ?? null;
 const buzz: Cue = async (s, b) => { if (!('tell' in b)) return false; const m = messages(s.g.tr(b.tell)); if (!m.list.length) return false; const g = s.g; if (m.rest) g.ui.put('tell', m.rest); else g.ui.hush(); for (const x of m.list) { await g.wait(520); if (s.over) return true; s.strip(x.text, x.time); void phone12?.to({ r: -1.6 }, 60).then(() => phone12?.to({ r: -0.6 }, 160)); } await g.wait(200); await g.ui.next(); return true; };
-const reply: Cue = async (s, b) => { if (!('tell' in b)) return false; const m = /^Noa: "(.+)"$/.exec(s.g.tr(b.tell)); if (!m) return false; await s.g.wait(700); s.strip(m[1], '12:07'); await s.g.wait(200); await s.g.ui.next(); return true; };
+const reply: Cue = async (s, b) => { if (!('tell' in b)) return false; const m = answer(s.g.tr(b.tell)); if (!m) return false; await s.g.wait(700); s.strip(m, '12:07'); await s.g.wait(200); await s.g.ui.next(); return true; };
 /** She looks at both sides of her hands. */
 const palms = (s: Stage): void => { s.L.gaze = { x: -0.3, y: 1 }; void s.g.wait(1100).then(() => { if (s.over) return; s.L.gaze = { x: 0.3, y: 1 }; s.L.tilt(0.05); }); };
 const moonrise: Show = {

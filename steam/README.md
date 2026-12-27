@@ -182,7 +182,7 @@ There are 26. The list to read is `achievements/achievements.md`.
 You need: the two `.csv` files in `steam/achievements/`, and 26 pictures, 256 x 256 pixels, PNG. A picture is called like the achievement with `_ACHIEVED` behind it, for example `END_GOODNIGHT_ACHIEVED.png`. Valve accepts no placeholders.
 
 1. **Stats & Achievements > Achievements**. Click the banner at the top: it opens the new editor.
-2. Tab **Bulk Import/Export** > **Configure Languages**: tick English, Spanish - Spain and Spanish - Latin America. If the game has learned more languages by then, tick those too: the first line of `achievements-localization.csv` names all of them. This comes first, or the texts have nowhere to go.
+2. Tab **Bulk Import/Export** > **Configure Languages**: tick English, Spanish - Spain, Spanish - Latin America, Simplified Chinese, Japanese and Portuguese - Brazil. If in doubt, the first line of `achievements-localization.csv` names all languages that are in the file. This comes first, or the texts have nowhere to go.
 3. Drag both `.csv` files and all pictures onto the upload box. Tick **Automatically generate unachieved icons**: that makes the grey ones.
 4. Under **Pending Changes** it has to say 26 new ones. Press **Save imported data**. Before that nothing is saved.
 5. Publish (step 5).

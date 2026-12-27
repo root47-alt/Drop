@@ -1,16 +1,19 @@
 import { h } from '../engine/dom.ts';
-import type { Lang, T } from '../engine/i18n.ts';
+import { getLang, marked, tr, type Lang, type T } from '../engine/i18n.ts';
+import { spaceless, weigh, words } from '../engine/words.ts';
 import type { Game } from '../game.ts';
 import { Nav } from './nav.ts';
 import { CREAM, INK, PINK, area, at, dice, doodle, drift, line, paper, peg, poly, scribble, edges, solid, spot, svg, swash, tape, uri, wob, type Doodle, type Sheet } from './scrawl.ts';
 import type { P2, P3 } from '../art/brush.ts';
+import { snug, whole } from './loud.ts';
+import { S } from './strings.ts';
 import { M } from './strings_menu.ts';
 
 /** Pieces that the title, the pause sheet, the options and the album are built from. All of them are ink, none of them is a box. */
 
-/** Hand lettering: every letter stands a little crooked. */
+/** Hand lettering: every letter stands a little crooked. A line ends between words, also where words have no spaces. */
 export function lettering(text: string, seed = 1, k = 1): HTMLElement {
-  const e = h('span.tm-let', { 'aria-label': text }); let n = 0; for (const [i, w] of text.split(' ').entries()) { if (i) e.append(' '); const b = h('span.tm-w', { 'aria-hidden': 'true' }); for (const ch of w) { const s = n++ + seed * 17; b.append(h('i', { style: `transform:translateY(${(wob(s, 3) * 0.035 * k).toFixed(3)}em) rotate(${(wob(s, 5) * 3.4 * k).toFixed(1)}deg)` }, ch)); } e.append(b); } return e;
+  const e = h('span.tm-let', { 'aria-label': text }); let n = 0; for (const { s: w, space } of words(text, getLang())) { if (space) { e.append(' '); continue; } const b = h('span.tm-w', { 'aria-hidden': 'true' }); for (const ch of w) { const s = n++ + seed * 17; b.append(h('i', { style: `transform:translateY(${(wob(s, 3) * 0.035 * k).toFixed(3)}em) rotate(${(wob(s, 5) * 3.4 * k).toFixed(1)}deg)` }, ch)); } e.append(b); } return e;
 }
 /** Paints the background of an element once it has a size. Elements that are not on screen yet are painted with the given size. */
 export function paint(e: HTMLElement, f: (w: number, h: number) => string, w0 = 0, h0 = 0): void { const w = e.offsetWidth || w0, hh = e.offsetHeight || h0; if (w && hh) e.style.backgroundImage = uri(w, hh, f(w, hh)); }
@@ -20,15 +23,19 @@ export const note = (e: HTMLElement, o: Sheet): void => paint(e, (w, hh) => pape
 export const pic = (inner: string, w: number, hh: number, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: svg(w, hh, inner), 'aria-hidden': 'true' });
 export const doodlePic = (k: Doodle, size: number, c = INK, w = 5, seed = 1, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: `<svg viewBox="-6 -6 112 112" width="${size}" height="${size}">${doodle(k, c, w, seed)}</svg>`, 'aria-hidden': 'true' });
 
-/** The words that carry the rules stand out: REAL is green, ACTING is red, the Blackout is black. */
-export function keyed(text: string): HTMLElement {
-  const e = h('span'); for (const w of text.split(/((?:\p{Lu}{2,} )*\p{Lu}{3,}(?: \p{Lu}{2,})*)/u)) { if (!w) continue; const k = /^(REAL)$/.test(w) ? 'real' : /^ACT/.test(w) ? 'acting' : /^[\p{Lu} ]{3,}$/u.test(w) ? 'odd' : ''; e.append(k ? h(`b.key.${k}`, null, w) : w); } return e;
+/** The first letters of the longest word, without accents: ACTÚA, ACTÚAN and ACTUABA are the same word. */
+const stem = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').split(' ').sort((a, b) => b.length - a.length)[0].slice(0, 4);
+/** The words that carry the rules stand out: REAL is green, ACTING is red, the Blackout is black. They stand in capitals; Chinese and Japanese have them between stars or simply in the text. */
+export function keyed(text: T): HTMLElement {
+  const e = h('span'), real = tr(S.real), act = tr(S.acting), cjk = spaceless(getLang()), at = cjk ? new RegExp(`(\\*[^*]+\\*|${[real, act, tr(S.blackout)].join('|')})`) : /((?:\p{Lu}{2,} )*\p{Lu}{3,}(?: \p{Lu}{2,})*)/u;
+  marked(text).split(at).forEach((x, i) => { const w = x.replaceAll('*', ''), is = (s: string): boolean => (cjk ? w.includes(s) : stem(w) === stem(s)); if (w) e.append(...(i % 2 ? [h(`b.key.${is(real) ? 'real' : is(act) ? 'acting' : 'odd'}`, null, w)] : whole(w))); }); return e;
 }
 /** A photo on its own sheet of paper, with a line of handwriting below. `body` is a canvas or a picture. */
 export function print(body: HTMLElement, w: number, hh: number, o: { seed?: number; cap?: string; pad?: number; foot?: number; cls?: string; fill?: string } = {}): HTMLElement {
   const s = o.seed ?? 1, p = o.pad ?? 20, f = o.foot ?? 78, W = w + p * 2 + 32, H = hh + p + f + 32; const edge: P2[] = []; const run = (a: P2, b: P2, q: number): void => { for (let i = 0; i < 6; i++) { const t = i / 6; edge.push([a[0] + (b[0] - a[0]) * t + drift(t * 3 + q, s) * 2.6, a[1] + (b[1] - a[1]) * t + drift(t * 3 + q, s + 4) * 2.6]); } }; run([3, 3], [w - 3, 2], 1); run([w - 3, 2], [w - 2, hh - 3], 5); run([w - 2, hh - 3], [2, hh - 2], 9); run([2, hh - 2], [3, 3], 13);
   body.style.cssText += `;position:absolute;left:0;top:0;width:${w}px;height:${hh}px;clip-path:polygon(${edge.map((q) => `${q[0].toFixed(1)}px ${q[1].toFixed(1)}px`).join(',')})`;
-  return h(`div.tm-print${o.cls ? '.' + o.cls : ''}`, { style: `width:${W}px;height:${H}px` }, h('span.sheet1', { html: svg(W, H, paper(W, H, { seed: s, fill: o.fill ?? '#fffaf0', drop: 9, line: 4.5, bow: 0.5 })) }), h('span.shot', { style: `left:${p + 16}px;top:${p + 16}px` }, body, h('span.rim', { html: svg(w, hh, edges([[3, 3], [w - 3, 2], [w - 2, hh - 3], [2, hh - 2]], Math.max(4.5, Math.min(8, w / 90)), s, 4)) })), o.cap !== undefined ? h(`span.cap${o.cap.length > 21 ? '.long' : ''}`, { style: `height:${f}px` }, o.cap) : null);
+  const cap = o.cap === undefined ? null : h(`span.cap${weigh(o.cap) > 21 ? '.long' : ''}`, { style: `height:${f}px` }, o.cap); if (cap?.classList.contains('long')) requestAnimationFrame(() => { if (cap.isConnected) snug(cap, f - 8); });
+  return h(`div.tm-print${o.cls ? '.' + o.cls : ''}`, { style: `width:${W}px;height:${H}px` }, h('span.sheet1', { html: svg(W, H, paper(W, H, { seed: s, fill: o.fill ?? '#fffaf0', drop: 9, line: 4.5, bow: 0.5 })) }), h('span.shot', { style: `left:${p + 16}px;top:${p + 16}px` }, body, h('span.rim', { html: svg(w, hh, edges([[3, 3], [w - 3, 2], [w - 2, hh - 3], [2, hh - 2]], Math.max(4.5, Math.min(8, w / 90)), s, 4)) })), cap);
 }
 /** Cut out of a magazine with bad scissors: a pale edge, an ink line, a shadow. */
 export function cutout(body: HTMLElement, w: number, hh: number, seed = 1, fill = '#fffaf0'): HTMLElement {
@@ -42,7 +49,7 @@ export const backArt = (w: number, hh: number, seed = 1): string => paper(w, hh,
 export interface BtnOpt { seed?: number; /** Colour of the brush stroke. */ fill?: string; edge?: string; color?: string; icon?: Doodle; go?: string; danger?: boolean; cls?: string; sub?: string; /** Paper instead of a brush stroke. */ paper?: boolean; /** How far back the brush runs dry, for narrow buttons. */ run?: number; off?: boolean }
 /** A button that is one stroke of ink (or one scrap of paper) with crooked letters on it. */
 export function btn(text: string, fn: (e: HTMLElement) => void, o: BtnOpt = {}): HTMLElement {
-  const s = o.seed ?? 1, b = h(`button.tm-btn${o.paper ? '.scrap' : ''}${o.fill === PINK ? '.hot' : ''}${o.cls ? '.' + o.cls : ''}`, { onclick: () => fn(b), disabled: !!o.off, ...(o.go !== undefined ? { 'data-go': o.go } : {}), ...(o.danger ? { 'data-danger': '' } : {}) }, o.icon ? doodlePic(o.icon, 56, o.paper ? INK : CREAM, 7, s, 'ic') : null, h('span.tx', null, lettering(text, s)), o.sub ? h('small', null, o.sub) : null);
+  const s = o.seed ?? 1, b = h(`button.tm-btn${o.paper ? '.scrap' : ''}${o.fill === PINK ? '.hot' : ''}${o.cls ? '.' + o.cls : ''}`, { onclick: () => fn(b), disabled: !!o.off, ...(o.go !== undefined ? { 'data-go': o.go } : {}), ...(o.danger ? { 'data-danger': '' } : {}) }, o.icon ? doodlePic(o.icon, 56, o.paper ? INK : CREAM, 7, s, 'ic') : null, h('span.tx', null, lettering(text, s)), o.sub ? h('small', null, ...whole(o.sub)) : null);
   if (o.color) b.style.color = o.color; requestAnimationFrame(() => { if (o.paper) note(b, { seed: s + 2, fill: o.fill ?? CREAM, drop: 7, line: 4.5, bow: 0.8 }); else stripe(b, s, o.fill ?? INK, o.edge ?? PINK, undefined, o.run ?? 0.16); }); return b;
 }
 
@@ -64,15 +71,16 @@ export function round(nav: Nav | null, l: readonly HTMLElement[], k: string): bo
 export function ask(g: Game, text: string, yes: string, no: string, o: { danger?: boolean; sub?: string } = {}): Promise<boolean> {
   return new Promise((r) => {
     let v = false; const w = win(g, { w: 980, h: 470, rot: 1.4, cls: 'tm-ask', sheet: { seed: 9, torn: 'b', drop: 16 }, dim: 0.5, first: (p) => p.querySelector<HTMLElement>('.stay'), onClose: () => r(v) }); const stay = btn(no, () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 5, go: 'stay', cls: 'big.stay', ...(o.danger ? { fill: PINK, edge: INK } : {}) });
-    w.page.append(h('p.q', null, text), o.sub ? h('p.s', null, o.sub) : '', h('div.row', null, btn(yes, () => { v = true; g.snd.sfx('ui_ok'); w.close(); }, { seed: 8, ...(o.danger ? {} : { fill: PINK, edge: INK }), danger: o.danger, go: o.danger ? undefined : 'yes', cls: 'big' }), stay)); g.snd.sfx('page', { vol: 0.7 });
+    const row = h('div.row', null, btn(yes, () => { v = true; g.snd.sfx('ui_ok'); w.close(); }, { seed: 8, ...(o.danger ? {} : { fill: PINK, edge: INK }), danger: o.danger, go: o.danger ? undefined : 'yes', cls: 'big' }), stay); w.page.append(h('p.q', null, ...whole(text)), o.sub ? h('p.s', null, ...whole(o.sub)) : '', row); g.snd.sfx('page', { vol: 0.7 });
+    const two = [...row.children] as HTMLElement[]; for (let s = 60; s > 42 && two[0]!.offsetWidth + two[1]!.offsetWidth > 860;) { s--; for (const b of two) b.style.fontSize = `${s}px`; } // both have to stay on the paper
   });
 }
 
 // ---------------------------------------------------------------- the controls of the options page
 /** A lamp switch. In a `panel` several of them stand side by side with the word below. */
 export function flip(on: () => boolean, set: (v: boolean) => void, label: string, g: Game, seed = 1, panel = false): HTMLElement {
-  const face = h('span.sw'); const draw = (): void => { const v = on(); face.innerHTML = svg(154, 104, switchArt(v, seed)); e.classList.toggle('yes', v); e.setAttribute('aria-pressed', String(v)); state.textContent = g.tr(v ? M.on : M.off); }; const state = h('em');
-  const e = h(`button.tm-flip${panel ? '.panel' : ''}`, { onclick: () => { set(!on()); g.snd.sfx(on() ? 'bulb_on' : 'bulb_off', { vol: 0.5 }); draw(); face.animate([{ transform: 'scale(1.18) rotate(-4deg)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,1.7,.4,1)' }); }, ...(panel ? {} : { 'data-lr': '' }) }, h('span.lb', null, label), face, state) as HTMLElement; e.addEventListener('lr', (ev) => { if (((ev as CustomEvent<number>).detail > 0) !== on()) e.click(); }); draw(); return e;
+  const face = h('span.sw'), lb = h('span.lb', null, ...(panel ? whole(label) : [label])) as HTMLElement; /* フルスクリーン stays in one piece */ const draw = (): void => { const v = on(); face.innerHTML = svg(154, 104, switchArt(v, seed)); e.classList.toggle('yes', v); e.setAttribute('aria-pressed', String(v)); state.textContent = g.tr(v ? M.on : M.off); }; const state = h('em');
+  const e = h(`button.tm-flip${panel ? '.panel' : ''}`, { onclick: () => { set(!on()); g.snd.sfx(on() ? 'bulb_on' : 'bulb_off', { vol: 0.5 }); draw(); face.animate([{ transform: 'scale(1.18) rotate(-4deg)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,1.7,.4,1)' }); }, ...(panel ? {} : { 'data-lr': '' }) }, lb, face, state) as HTMLElement; if (panel) requestAnimationFrame(() => { if (lb.isConnected) snug(lb, 120, 214); }); e.addEventListener('lr', (ev) => { if (((ev as CustomEvent<number>).detail > 0) !== on()) e.click(); }); draw(); return e;
 }
 /** A small lamp whose cap is at (x, 0). */
 function lampArt(x: number, on: boolean, s: number): string {
@@ -96,8 +104,8 @@ export function slider(get: () => number, set: (v: number) => void, label: strin
   rail.addEventListener('pointerdown', (ev) => { id = ev.pointerId; try { rail.setPointerCapture(id); } catch { /* fine without */ } knob.classList.add('hold'); put(at(ev)); ev.preventDefault(); }); rail.addEventListener('pointermove', (ev) => { if (ev.pointerId === id) put(at(ev)); }); const end = (ev: PointerEvent): void => { if (ev.pointerId !== id) return; id = -1; knob.classList.remove('hold'); done(); }; rail.addEventListener('pointerup', end); rail.addEventListener('pointercancel', end); draw(); return e;
 }
 /** One of a few words. The chosen one is circled. */
-export function picker<A>(items: readonly { v: A; t: string; danger?: boolean }[], get: () => A, set: (v: A) => void, label: string, g: Game, seed = 1): HTMLElement {
-  const row = h('span.opts'); const e = h('div.tm-pick', null, h('span.lb', null, label), row); const bs = items.map((x, i) => h('button.tm-opt', { onclick: () => { set(x.v); g.snd.sfx('pencil', { vol: 0.7 }); draw(); } }, lettering(x.t, seed + i, 0.6)) as HTMLElement); row.append(...bs);
+export function picker<A>(items: readonly { v: A; t: string; cls?: string }[], get: () => A, set: (v: A) => void, label: string, g: Game, seed = 1): HTMLElement {
+  const row = h('span.opts'); const e = h('div.tm-pick', null, h('span.lb', null, label), row); const bs = items.map((x, i) => h(`button.tm-opt${x.cls ? '.' + x.cls : ''}`, { onclick: () => { set(x.v); g.snd.sfx('pencil', { vol: 0.7 }); draw(); } }, lettering(x.t, seed + i, 0.6)) as HTMLElement); row.append(...bs);
   const draw = (): void => bs.forEach((b, i) => { const on = items[i].v === get(); b.classList.toggle('yes', on); b.setAttribute('aria-pressed', String(on)); if (on) requestAnimationFrame(() => paint(b, (w, hh) => loop(w, hh, seed + i))); else b.style.backgroundImage = ''; }); draw(); return e;
 }
 /** A word circled in one go with a red pen. Fuller than an ellipse, so that it keeps off the first and the last letter. */

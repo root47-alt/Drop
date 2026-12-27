@@ -91,6 +91,6 @@ Se pueden usar en artículos, videos y publicaciones sobre el juego.
 | Quienes lo probaron | [NOMBRES, CON SU PERMISO] |
 | Herramientas | IA generativa para imágenes, música, sonidos, textos, traducción y programa |
 | Instrumentos | VCSL y VSCO 2 Community Edition (CC0), MuseScore_General y FluidR3 (licencia MIT) |
-| Letras | Caveat Brush, Grenze Gotisch, Itim, Londrina Solid. El título está recortado de New Rocker. Todas con licencia SIL Open Font License 1.1 |
+| Letras | Caveat Brush, Grenze Gotisch, Itim, Londrina Solid. Chino: Long Cang, ZCOOL KuaiLe, ZCOOL QingKe HuangYou. Japonés: Reggae One, RocknRoll One, Yomogi, Yusei Magic. El título está recortado de New Rocker. Todas con licencia SIL Open Font License 1.1 |
 
 © 2027 [NOMBRE DEL ESTUDIO]

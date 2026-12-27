@@ -5,6 +5,7 @@ import type { Tex } from '../../engine/gfx.ts';
 import type { Game } from '../../game.ts';
 import type { Bulb } from '../../game/run.ts';
 import { CREAM, INK, data, doodle, group, outline, poly, sheetBack, svg, wob, type P2 } from '../../ui/scrap.ts';
+import { whole } from '../../ui/loud.ts';
 import { E } from '../../ui/strings_ending.ts';
 import { pose, type PlayOpt } from '../play.ts';
 import { bubble } from '../phone/shell.ts';
@@ -101,7 +102,7 @@ export class Stage {
   }
   /** A message in the chat that is open on the big phone, in the same bubbles as in the evenings. Older ones move up, under the head. */
   strip(text: string, time: string, mine = false): Prop {
-    const w = mine ? 640 : 716, i = this.seed++, e = h(`div.en-strip${mine ? '.mine' : ''}`, { style: { width: `${w}px` } }, h('small', null, time), h('span', null, text, h('i.en-more'))); this.strips.at(-1)?.el.classList.remove('last'); const p = this.put(e, { x: mine ? 1230 : 700, y: 760, r: mine ? 3 : -3, k: 0.6 }, 'last'), hh = e.offsetHeight; e.style.backgroundImage = `url("${data(svg(w, hh, bubble(w, hh, i, mine ? '#fff6e4' : '#ffd873', { ink: 6, tail: mine ? 1 : -1 })))}")`; this.g.snd.sfx(mine ? 'phone_send' : 'phone_buzz');
+    const w = mine ? 640 : 716, i = this.seed++, e = h(`div.en-strip${mine ? '.mine' : ''}`, { style: { width: `${w}px` } }, h('small', null, time), h('span', null, ...whole(text), h('i.en-more'))); this.strips.at(-1)?.el.classList.remove('last'); const p = this.put(e, { x: mine ? 1230 : 700, y: 760, r: mine ? 3 : -3, k: 0.6 }, 'last'), hh = e.offsetHeight; e.style.backgroundImage = `url("${data(svg(w, hh, bubble(w, hh, i, mine ? '#fff6e4' : '#ffd873', { ink: 6, tail: mine ? 1 : -1 })))}")`; this.g.snd.sfx(mine ? 'phone_send' : 'phone_buzz');
     for (const q of this.strips) { const y = q.at.y - hh - 6; void q.to({ y, a: y - q.el.offsetHeight / 2 < 262 ? 0 : 1 }, 260, outCubic); } this.strips.push(p); void p.to({ x: mine ? 966 : 900, y: 884 - hh / 2, r: wob(i, 7) * 0.8, k: 1 }, 280); return p;
   }
   clear(): void { for (const p of this.strips) void p.out({ y: p.at.y - 60 }); this.strips = []; }
