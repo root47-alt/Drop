@@ -1,0 +1,260 @@
+/**
+ * What is worth talking about. Reads the steps of one choice and finds the moments for which she has lines.
+ * Nothing in here knows the screen, so all of it can be tested.
+ */
+import { BARKS, type Barks } from '../../content/barks.ts';
+import { BEAMING } from '../../content/barks/faces.ts';
+import { nightText } from '../../content/nights.ts';
+import { isTonight } from '../../rules/houserules.ts';
+import type { Event, Part } from '../../rules/model.ts';
+import { wattsOf } from '../../rules/round.ts';
+import type { Step } from '../steps.ts';
+
+/** Big moments always get a line, others often, and the small ones now and then. */
+export type Weight = 'always' | 'often' | 'sometimes';
+
+export interface Moment {
+  /** By this name she remembers what she has said. Without a name there is only one line, for this one occasion. */
+  topic: string | null;
+  lines: Barks;
+  weight: Weight;
+  /** She speaks right before the step with this number. After the last step: how many steps there are. */
+  at: number;
+}
+
+type EventOf<Type extends Event['type']> = Extract<Event, { type: Type }>;
+type ListName = Exclude<keyof typeof BARKS, 'tricks' | 'firstFlare'>;
+
+/** The more light she gets at once, the more there is to say. As parts of what she can take. */
+const MUCH_LIGHT = 0.5;
+const GOOD_LIGHT = 0.12;
+
+const LAST_WORDS: readonly { overload: number; list: ListName }[] = [
+  { overload: 10, list: 'lastWordsOfTheSun' },
+  { overload: 5, list: 'lastWordsBlinding' },
+  { overload: 2, list: 'lastWordsBright' },
+  { overload: 0, list: 'lastWords' },
+];
+const LOST_WATTS: readonly { watts: number; list: ListName }[] = [
+  { watts: 100_000, list: 'lostEverything' },
+  { watts: 1_000, list: 'lostMuch' },
+  { watts: 100, list: 'lostSome' },
+  { watts: 0, list: 'lostSmall' },
+];
+
+/** The steps of one choice, and short questions about them. */
+class Story {
+  constructor(readonly steps: readonly Step[]) {}
+
+  all<Type extends Event['type']>(type: Type): EventOf<Type>[] {
+    return this.steps.flatMap(({ event }) => (event.type === type ? [event as EventOf<Type>] : []));
+  }
+
+  event<Type extends Event['type']>(type: Type): EventOf<Type> | undefined {
+    return this.all(type).at(-1);
+  }
+
+  has(type: Event['type']): boolean {
+    return this.steps.some(({ event }) => event.type === type);
+  }
+
+  before(type: Event['type']): number {
+    return this.steps.findLastIndex(({ event }) => event.type === type);
+  }
+
+  after(type: Event['type']): number {
+    return this.before(type) + 1;
+  }
+
+  /** From this step on, but not before the last lamp has answered. */
+  quietFrom(index: number): number {
+    return Math.max(index, this.after('lamp'));
+  }
+}
+
+/**
+ * Everything she could talk about now, in groups. The most important group comes first. The moments of one group are
+ * worth the same, she takes any of them. `again`: she comes for the second time for this night.
+ */
+export function momentsIn(steps: readonly Step[], again: boolean): Moment[][] {
+  const story = new Story(steps);
+  return [
+    endOfTheNight(story),
+    beginningOfTheNight(story, again),
+    gifts(story),
+    blindingLight(story),
+    word(story),
+    lostCharge(story),
+    freeBlackout(story),
+    liesCaught(story),
+    lampsThatFlared(story),
+    takenCard(story),
+    newRound(story),
+  ].filter((group) => group.length > 0);
+}
+
+/** A moment that has a list of its own. */
+const moment = (list: ListName, weight: Weight, at: number): Moment => ({
+  topic: list,
+  lines: BARKS[list],
+  weight,
+  at,
+});
+
+// ------------------------------------------------------------------ a night
+
+function endOfTheNight(story: Story): Moment[] {
+  const flop = story.event('she flops');
+  if (flop) {
+    const { list } = LAST_WORDS.find(({ overload }) => flop.overload >= overload)!;
+    return [moment(list, 'always', story.before('she flops'))];
+  }
+  if (story.has('still sober')) return [moment('stillSober', 'always', story.before('still sober'))];
+  if (story.has('lights out')) return [moment('lightsOut', 'always', story.before('lights out'))];
+  return [];
+}
+
+function beginningOfTheNight(story: Story, again: boolean): Moment[] {
+  if (!story.has('night')) return [];
+  const { hello } = nightText({ ...story.steps[0].run, again });
+  const lines: Barks = { always: [{ say: hello, pose: BEAMING }] };
+  return [{ topic: null, lines, weight: 'always', at: story.quietFrom(story.before('deal')) }];
+}
+
+/** Her new cards, the lamp she has kissed, or the light that is still in her ears. */
+function newRound(story: Story): Moment[] {
+  if (!story.has('deal')) return [];
+  const { run } = story.steps[story.before('deal')];
+  const at = story.quietFrom(story.before('deal'));
+  const isLast = run.round === run.rounds - 1;
+  return [
+    moment(isLast ? 'lastRound' : 'deal', 'often', at),
+    ...(run.table.kissed.length > 0 ? [moment('kiss', 'often', at)] : []),
+    ...ordinaryLight(story),
+  ];
+}
+
+// ------------------------------------------------------------------ light
+
+/** How much of what she can take has just gone to her head. Null: nothing, because you lost it. */
+function gainOf(story: Story): number | null {
+  const light = story.event('to her head');
+  return light && !story.has('charge lost') ? (light.after - light.before) / light.limit : null;
+}
+
+function blindingLight(story: Story): Moment[] {
+  const gain = gainOf(story);
+  if (gain === null) return [];
+  const at = story.quietFrom(story.after('to her head'));
+  if (story.has('jackpot')) return [moment('jackpot', 'always', at)];
+  return gain >= MUCH_LIGHT ? [moment('muchLight', 'always', at)] : [];
+}
+
+function ordinaryLight(story: Story): Moment[] {
+  const gain = gainOf(story);
+  if (gain === null || gain >= MUCH_LIGHT) return [];
+  const at = story.quietFrom(story.after('to her head'));
+  return [moment(gain >= GOOD_LIGHT ? 'goodLight' : 'littleLight', 'often', at)];
+}
+
+/** She does not talk while numbers are counting up. So she waits until all lamps have answered. */
+const whenAllIsCounted = (story: Story): number =>
+  Math.max(story.before('points'), story.before('deal'), story.before('words'), 0);
+
+/** The first time in a run that a lamp does something. */
+function lampsThatFlared(story: Story): Moment[] {
+  const at = whenAllIsCounted(story);
+  const flared = new Set(
+    story.steps.flatMap(({ event, run }) => (event.type === 'lamp' ? [run.sockets[event.socket]?.id] : [])),
+  );
+  if (story.all('pair').some(({ nth }) => nth > 1) && hangs(story, 'toast')) flared.add('toast');
+  return [...flared].flatMap((id) => {
+    const line = id && BARKS.firstFlare[id];
+    return line ? [{ topic: `flare.${id}`, lines: { always: [line] }, weight: 'often' as const, at }] : [];
+  });
+}
+
+const hangs = (story: Story, id: string): boolean =>
+  story.steps[0].run.sockets.some((lamp) => lamp?.id === id);
+
+function gifts(story: Story): Moment[] {
+  if (story.has('gift')) return [moment('gift', 'always', story.after('gift'))];
+  const used = story.event('trick');
+  if (!used) return [];
+  const { trick } = used;
+  return [
+    { topic: `trick.${trick}`, lines: BARKS.tricks[trick], weight: 'always', at: story.after('trick') },
+  ];
+}
+
+// ------------------------------------------------------------------ the Blackout
+
+function freeBlackout(story: Story): Moment[] {
+  if (story.has('umbrella')) return [moment('umbrella', 'always', story.after('umbrella'))];
+  return story.has('free blackout') ? [moment('freeOne', 'often', story.after('free blackout'))] : [];
+}
+
+function word(story: Story): Moment[] {
+  const said = story.event('word');
+  if (said) {
+    const at = story.after('word');
+    return [said.works ? moment('rightWord', 'often', at) : moment('wrongWord', 'always', at)];
+  }
+  // You hold the Blackout. One of her had told you.
+  return story.has('words') && wasTold(story) ? [moment('toldYou', 'often', story.before('words'))] : [];
+}
+
+function lostCharge(story: Story): Moment[] {
+  const lost = story.event('charge lost');
+  if (!lost) return [];
+  if (lost.saved) return [moment('lostButSaved', 'always', story.quietFrom(story.after('to her head')))];
+  const { run } = story.steps[0];
+  const watts = wattsOf(run.table.meter);
+  const { list } = LOST_WATTS.find((loss) => watts >= loss.watts)!;
+  const at = story.before('charge lost');
+  const youHadAWord = run.table.returned > 0 && !isTonight(run, 'earsShut');
+  return [
+    moment(list, 'always', at),
+    ...(story.has('lamp out') ? [moment('kissedOut', 'always', at)] : []),
+    ...(youHadAWord ? [moment('noWord', 'always', at)] : []),
+    ...(wasTold(story) ? [moment('toldYou', 'always', at)] : []),
+  ];
+}
+
+/** A part of her had told the truth about the card that you took: it was the Blackout. */
+function wasTold(story: Story): boolean {
+  const card = story.event('reveal');
+  return (
+    !!card && card.blackouts.includes(card.card) && card.claims.some((c) => !c.lie && c.card === card.card)
+  );
+}
+
+// ------------------------------------------------------------------ a card
+
+function liesCaught(story: Story): Moment[] {
+  const caught = story.all('caught').map(({ part }) => part);
+  if (!caught.length) return [];
+  const at = whenAllIsCounted(story);
+  const allOfThisRound = story.steps[story.before('caught')].run.table.caught;
+  const before = allOfThisRound.slice(0, allOfThisRound.length - caught.length);
+  if (countParts(allOfThisRound) === 4 && countParts(before) < 4) return [moment('allFour', 'always', at)];
+  if (countParts(caught) > 1) return [moment('twoAtOnce', 'often', at)];
+  return [];
+}
+
+const countParts = (parts: readonly Part[]): number => new Set(parts).size;
+
+/** An ordinary card: she was caught, you were careful, or nobody had said a word about it. */
+function takenCard(story: Story): Moment[] {
+  const card = story.event('reveal');
+  if (!card || !story.has('pair') || !card.claims.length) return [];
+  const at = whenAllIsCounted(story);
+  const caught = story.event('caught');
+  const isQuiet = card.claims.every((claim) => claim.card !== card.card);
+  const hadBeenTold = card.claims.some((claim) => !claim.lie);
+  return [
+    ...(caught ? [moment(caught.part, 'sometimes', at)] : []),
+    ...(isQuiet ? [moment('quiet', 'sometimes', at)] : []),
+    ...(hadBeenTold ? [moment('dodged', 'sometimes', at)] : []),
+  ];
+}

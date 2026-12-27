@@ -14,6 +14,7 @@ const GRASP: Grasp = { radius: 560, step: 0.145, angle: 0.84 };
 /** Where a card lies after you have taken it. */
 const MIDDLE = { x: 960, y: 722 } as const;
 
+const isHers = (id: number): boolean => id >= FIRST_ID && id < FIRST_ID + 100;
 const symbolOf = (card: Card): Sym => card.picture?.id ?? 'blackout';
 
 /** Which part a tag belongs to, so that it can be found again. */
@@ -64,9 +65,23 @@ export class Fan {
   }
 
   clear(): void {
-    for (const id of this.world.hers) this.world.cards.delete(id);
+    for (const id of this.world.cards.keys()) if (isHers(id)) this.world.cards.delete(id);
     this.world.hers.length = 0;
     this.world.selected = -1;
+    this.pointing = [];
+  }
+
+  /** She lets go of all of them, and they flutter off the table. */
+  scatter(): void {
+    const { hers, cards } = this.world;
+    for (const id of hers) {
+      const view = cards.get(id)!;
+      view.zone = 'fly';
+      view.tags = [];
+      view.to(view.x.x + (Math.random() - 0.5) * 900, 1330, (Math.random() - 0.5) * 5, view.s.x);
+      view.y.kick(-900 - Math.random() * 700);
+    }
+    hers.length = 0;
     this.pointing = [];
   }
 
@@ -121,10 +136,12 @@ export class Fan {
 
   // ------------------------------------------------------------------ tags
 
-  /** This part of her points at the card. */
+  /** This part of her points at the card. Several parts on one card are clipped together: all of them lie, or none. */
   tag({ part, card }: Omit<Claim, 'lie'>, slips: Slips): void {
+    const view = this.view(card);
     this.pointing.push({ part, card });
-    this.view(card).tags.push({ tex: this.tags.open(part, slips), k: new Spring(2.2, 1, 300, 0.55) });
+    view.tags.push({ tex: this.tags.open(part, slips), k: new Spring(2.2, 1, 300, 0.55) });
+    view.clip = this.tags.clip;
   }
 
   /** The tags show what they were: a lie or the truth. */
@@ -136,6 +153,44 @@ export class Fan {
       view.tags[index].tex = this.tags.judged(tag.part, slips[tag.part], verdict);
       k.kick(5);
     });
+  }
+
+  /** Takes away the tags of parts that do not point there any more. Returns the claims that need a new tag. */
+  keepTags(claims: readonly Omit<Claim, 'lie'>[]): Omit<Claim, 'lie'>[] {
+    const isStill = (tag: PartTag): boolean =>
+      claims.some(({ part, card }) => part === tag.part && card === tag.card);
+    const gone = this.pointing.filter((tag) => !isStill(tag));
+    for (const tag of gone.reverse()) this.untag(tag);
+    return claims.filter(({ part }) => !this.pointing.some((tag) => tag.part === part));
+  }
+
+  private untag(tag: PartTag): void {
+    const onTheCard = this.pointing.filter(({ card }) => card === tag.card);
+    this.view(tag.card).tags.splice(onTheCard.indexOf(tag), 1);
+    this.pointing.splice(this.pointing.indexOf(tag), 1);
+  }
+
+  /** You may look at this card: it stays open until she shuffles. */
+  open(card: number): void {
+    const view = this.view(card);
+    view.open = true;
+    view.flip.to = 1;
+  }
+
+  /** She turns all of them round, one after another: this is what you did not dare to take. */
+  async turnOver(): Promise<void> {
+    this.sounds.turnCard();
+    for (let card = 0; card < this.size; card++) {
+      const view = this.view(card);
+      this.open(card);
+      view.hot = view.sym === 'blackout' ? 1 : 0;
+      await this.g.wait(40);
+    }
+  }
+
+  /** Her bow jumps to this card, or to none. */
+  tieBow(card: number | null): void {
+    for (let i = 0; i < this.size; i++) this.view(i).bow = i === card;
   }
 
   /** Which parts point at this card. */
@@ -155,19 +210,11 @@ export class Fan {
 
   // ------------------------------------------------------------------ taking a card
 
-  /** The card leaves her hands, comes to you and turns round. */
-  async takeOut(card: number): Promise<void> {
+  /** The card leaves her hands, comes to you and turns round. `keepTags`: one still sees who has pointed at it. */
+  async takeOut(card: number, keepTags = false): Promise<void> {
     const { world, g } = this;
-    const view = this.view(card);
-    const [x, y] = world.cardPos(view.id);
-    world.hers.splice(world.hers.indexOf(view.id), 1);
-    world.selected = -1;
-    view.zone = 'fly';
-    view.z = 200;
-    view.jump(x, y, view.r.x, view.s.x);
-    view.to(MIDDLE.x, MIDDLE.y, 0, 1.24);
-    view.tags = [];
-    this.taken = view;
+    const view = this.pull(card);
+    if (!keepTags) view.tags = [];
     this.sounds.takeCard();
     await g.wait(110);
     view.flip.to = 1;
@@ -176,11 +223,36 @@ export class Fan {
     await g.wait(230);
   }
 
+  /** The card lies open in the middle, without any show. */
+  layInTheMiddle(card: number): void {
+    const view = this.pull(card);
+    view.tags = [];
+    view.jump(MIDDLE.x, MIDDLE.y, 0, 1.24);
+    view.flip.snap(1);
+    this.world.layout();
+  }
+
+  /** Out of her fan and on the way to the middle. */
+  private pull(card: number): CardView {
+    const { world } = this;
+    const view = this.view(card);
+    const [x, y] = world.cardPos(view.id);
+    world.hers.splice(world.hers.indexOf(view.id), 1);
+    world.selected = -1;
+    view.zone = 'fly';
+    view.z = 200;
+    view.jump(x, y, view.r.x, view.s.x);
+    view.to(MIDDLE.x, MIDDLE.y, 0, 1.24);
+    this.taken = view;
+    return view;
+  }
+
   /** The card in the middle goes back into her hands before she shuffles. */
   putBack(): void {
     const view = this.taken;
     if (!view) return;
     this.taken = null;
+    view.tags = [];
     view.flip.to = 0;
     view.zone = 'lumi';
     view.z = 50;

@@ -1,0 +1,17 @@
+/* The collection. The curtain is the one of the title, drawn further across the room. */
+.co .tm-mass svg {
+  transform: scaleX(1.4);
+  transform-origin: 0 0;
+}
+.co-wall {
+  position: absolute;
+  inset: 0;
+}
+.co-back {
+  position: absolute;
+  z-index: 3;
+  left: 34px;
+  bottom: 14px;
+  min-height: 74px;
+  font-size: 44px;
+}

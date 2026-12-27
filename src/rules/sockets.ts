@@ -11,11 +11,20 @@ export function workingLamp(run: Run, socket: number): Lamp | null {
   return underHerFinger ? null : lamp;
 }
 
-/** Fairy lights do what the lamp on their left does. */
+/** Two lamps have nothing to do on their own: they do what their neighbour does, on the left or on the right. */
+const NEIGHBOUR: Partial<Record<LampId, -1 | 1>> = { fairy: -1, mirror: 1 };
+
+/** The lamp whose work is done in this socket. Two that copy each other do nothing. */
 export function actingLamp(run: Run, socket: number): Lamp | null {
-  let at = socket;
-  while (at >= 0 && workingLamp(run, at)?.id === 'fairy') at--;
-  return at >= 0 ? workingLamp(run, at) : null;
+  const asked = new Set<number>();
+  for (let at = socket; !asked.has(at);) {
+    const lamp = workingLamp(run, at);
+    const step = lamp && NEIGHBOUR[lamp.id];
+    if (!step) return lamp;
+    asked.add(at);
+    at += step;
+  }
+  return null;
 }
 
 export const isLit = (run: Run, id: LampId): boolean =>

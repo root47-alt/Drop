@@ -5,7 +5,8 @@
 import { blackoutsIn } from '../../src/rules/claims.ts';
 import { LAMPS, PLAIN_LAMPS, lampKind, type LampId } from '../../src/rules/lamps.ts';
 import type { Choice, Lamp, Round, Run } from '../../src/rules/model.ts';
-import { overloadDust } from '../../src/rules/night.ts';
+import { houseRule, payFor, type HouseRuleId } from '../../src/rules/houserules.ts';
+import { NIGHTS, overloadDust } from '../../src/rules/night.ts';
 import { chanceOfMine, risks } from '../../src/rules/odds.ts';
 import { pickOne, randomFrom, roll, rollBelow, shuffle, type RandomState } from '../../src/rules/random.ts';
 import { canFlipSwitch, dealRound, wattsOf } from '../../src/rules/round.ts';
@@ -31,6 +32,7 @@ const plan = (pointed: number, quiet: number, pairs: number, goal = 1): Plan => 
   goal,
 });
 export const PLANS: readonly Plan[] = [
+  plan(0.25, 0.3, 2),
   plan(0.12, 0.25, 3),
   plan(0.4, 0.3, 3),
   plan(0.12, 0.2, 4),
@@ -42,12 +44,17 @@ export const PLANS: readonly Plan[] = [
   plan(0.25, 0.3, 99, 0.34),
 ];
 
+/** What a thinking robot imagines besides the plan of the night: all or nothing, half of it, and a careful middle. */
+const PLANS_TO_COMPARE = [PLANS[6], PLANS[8], PLANS[3]];
+
 export interface Robot {
   reads: 'blind' | 'glance' | 'well';
   buys: 'random' | 'well';
   random: RandomState;
   /** Lamps it is after. */
   wants: readonly LampId[];
+  /** The night for which it has already chosen a note. */
+  noteOfNight: number;
   /** What it knows about the string it has right now. */
   outlook: Outlook | null;
   diary: Diary;
@@ -79,6 +86,7 @@ export const newRobot = (
   buys,
   random: randomFrom(seed ^ 0x5bd1e995),
   wants,
+  noteOfNight: -1,
   outlook: null,
   diary: { cards: 0, braver: 0, risk: 0, close: 0, stops: 0 },
 });
@@ -107,7 +115,7 @@ function copyRound(round: Round): Round {
   };
 }
 
-/** A copy in which only the current round is played: after it she is sober and the run is over. Its watts are in `head`. */
+/** A copy of the night in which nothing is too much for her. After a round its watts are in `head`. */
 function copyForOneRound(run: Run, random: RandomState): Run {
   return {
     ...run,
@@ -122,7 +130,6 @@ function copyForOneRound(run: Run, random: RandomState): Run {
     table: copyRound(run.table),
     stats: { ...run.stats, caught: { ...run.stats.caught } },
     limit: Infinity,
-    rounds: run.round + 1,
     fuses: 0,
     head: 0,
   };
@@ -158,9 +165,10 @@ function drawBlackouts(risk: readonly number[], count: number, random: RandomSta
   return drawn;
 }
 
-/** Plays the round to its end by a fixed plan and returns its watts. */
+/** Plays this one round to its end by a fixed plan and returns its watts. */
 function follow(run: Run, { pointed, quiet, pairs, goal }: Plan, needed: number): number {
-  while (run.phase === 'card' || run.phase === 'word') {
+  const { round } = run;
+  while (run.round === round && (run.phase === 'card' || run.phase === 'word')) {
     if (run.phase === 'word') {
       play(run, bestWord(run));
       continue;
@@ -205,14 +213,14 @@ interface Forecast {
   score: number;
 }
 
-/** Many imagined rounds with this string for every plan, the best plan first. */
+/** Many imagined rounds with this string for every plan, the best plan first. They are spread over the rest of the night. */
 function forecast(run: Run, random: RandomState, count: number, needed: number): Forecast[] {
+  const roundsLeft = Math.max(1, run.rounds - run.round);
   const results = PLANS.map((tried): Forecast => {
-    const watts = Array.from({ length: count }, () => {
+    const watts = Array.from({ length: count }, (_, index) => {
       const copy = copyForOneRound(run, random);
-      copy.rounds++; // the round that is dealt now is the one that counts
+      copy.round = run.round + (index % roundsLeft);
       dealRound({ run: copy, tell: () => {} });
-      copy.rounds = copy.round + 1;
       return follow(copy, tried, needed);
     });
     return { plan: tried, watts, score: watts.reduce((sum, value) => sum + Math.sqrt(value), 0) / count };
@@ -252,6 +260,39 @@ function lookAhead(run: Run, robot: Robot): Outlook {
   ranked.sort((a, b) => b.value - a.value);
   robot.outlook = { key, plan: ranked[0].plan, worth };
   return robot.outlook;
+}
+
+/** What a string brings in one round, if it is played by the plan that suits it best. */
+export interface Trial {
+  plan: Plan;
+  /** The middle of all rounds. */
+  watts: number;
+  /** Rounds that end with nothing. */
+  lost: number;
+  /** Rounds that make her flop on their own. */
+  pays: number;
+  score: number;
+}
+
+export function tryString(run: Run, robot: Robot, rounds: number): Trial {
+  const trials = forecast(run, robot.random, rounds, run.limit).map(({ plan, watts, score }): Trial => {
+    const share = (test: (value: number) => boolean): number => watts.filter(test).length / rounds;
+    const pays = share((value) => value >= run.limit);
+    return {
+      plan,
+      pays,
+      lost: share((value) => value === 0),
+      watts: [...watts].sort((a, b) => a - b)[Math.floor(rounds / 2)],
+      score: pays + Math.min(1, score / Math.sqrt(run.limit)) / 4,
+    };
+  });
+  return trials.sort((a, b) => b.score - a.score)[0];
+}
+
+/** How likely she flops tonight, seen from the first card of the night. */
+export function chanceTonight(run: Run, robot: Robot): number {
+  robot.outlook = null;
+  return Math.min(1, lookAhead(run, robot).worth(run.head, run.rounds - run.round));
 }
 
 // ------------------------------------------------------------------ deciding
@@ -306,7 +347,7 @@ function ponder(run: Run, robot: Robot): Choice {
   const roundsAfter = run.rounds - run.round - 1;
   const needed = once(run) ? run.limit : run.limit - run.head;
   const worth = (watts: number): number => outlook.worth(together(run, run.head, watts), roundsAfter);
-  const plans = [outlook.plan, PLANS[5], PLANS[7], PLANS[2]];
+  const plans = [outlook.plan, ...PLANS_TO_COMPARE];
   const options = sensibleCards(run, risk).map((card) => ({
     card,
     risk: risk[card],
@@ -388,9 +429,9 @@ function helpFor(run: Run, card: number, risk: number, needed: number, stop: num
   const help =
     trick('magnifier') ?? trick('photo') ?? look ?? trick('gloves') ?? trick('sugar') ?? trick('plugs');
   if (help) return help;
-  const plain = run.sockets.findIndex((lamp) => lamp && !lamp.dark && PLAIN_LAMPS.includes(lamp.id));
-  const worthALamp = risk > 0.25 && watts * 2 > needed && stop < 1 && !table.magic.honest;
-  return worthALamp && plain >= 0 ? { do: 'give', socket: plain } : null;
+  const isLastChance = run.round === run.rounds - 1 && (run.fuses === 0 || run.night === NIGHTS - 1);
+  const gift = possible.find((choice) => choice.do === 'give');
+  return isLastChance && risk > 0.25 && watts * 2 > needed && stop < 1 && gift ? gift : null;
 }
 
 function kissTheBest(run: Run, possible: readonly Choice[]): Choice | null {
@@ -418,18 +459,25 @@ function buyAnything(run: Run, { random }: Robot): Choice {
     if (plain >= 0) return { do: 'sell', socket: plain };
     if (roll(random) < 0.3) return { do: 'sell', socket: rollBelow(random, run.sockets.length) };
   }
+  if (run.shop!.notes.length > 1 && run.shop!.chosenNote === 0 && roll(random) < 0.5)
+    return { do: 'choose note', note: 1 };
   return { do: 'next night' };
 }
 
 /** What a growing lamp has probably collected after two nights: a good buyer thinks ahead. */
-const SOON: Partial<Record<LampId, number>> = {
-  grow: 16,
+export const SOON: Partial<Record<LampId, number>> = {
+  grow: 15,
   exit: 20,
   spark: 8,
   battery: 16,
   snail: 6,
-  candle: 6,
+  candle: 4,
   globe: 15,
+  microphone: 20,
+  bicycle: 8,
+  bus: 9,
+  stars: 6,
+  tophat: 6,
 };
 
 function buyWithAPlan(run: Run, robot: Robot): Choice {
@@ -452,7 +500,7 @@ function buyWithAPlan(run: Run, robot: Robot): Choice {
     }
   });
   if (best) return (best as { choice: Choice }).choice;
-  return smallThings(run);
+  return smallThings(run, robot);
 }
 
 /** The first free socket, else the first plain bulb, else any lamp may go. */
@@ -463,14 +511,31 @@ function placesFor(run: Run): number[] {
   return plain >= 0 ? [plain] : run.sockets.map((_, socket) => socket);
 }
 
-function smallThings(run: Run): Choice {
+/** The note that leaves more of her head to spare. Dust for the nasty one counts a little. */
+function betterNote(run: Run, robot: Robot): number {
+  const values = run.shop!.notes.map((rules) => {
+    const limit = rules.reduce((factor, id: HouseRuleId) => factor * (houseRule(id).limit ?? 1), 1);
+    const watts = valueOfString({ ...run, tomorrow: rules }, run.sockets, robot);
+    return (watts / limit) * (1 + 0.12 * payFor(rules));
+  });
+  return values.indexOf(Math.max(...values));
+}
+
+function smallThings(run: Run, robot: Robot): Choice {
   const possible = choices(run);
   const can = (what: Choice['do']): Choice | undefined => possible.find((choice) => choice.do === what);
-  const { sticker, rerolls } = run.shop!;
+  const { sticker, rerolls, notes, chosenNote } = run.shop!;
   if (can('buy fuse')) return { do: 'buy fuse' };
   if (sticker && can('buy sticker')) return { do: 'buy sticker', picture: pictureForSticker(run) };
   if (can('buy trick') && run.dust >= 4) return { do: 'buy trick' };
   if (can('reroll') && rerolls < 3 && run.dust >= 5 + rerollPrice(run)) return { do: 'reroll' };
+  if (notes.length > 1) {
+    const note = betterNote(run, robot);
+    if (note !== chosenNote && robot.noteOfNight !== run.night) {
+      robot.noteOfNight = run.night;
+      return { do: 'choose note', note };
+    }
+  }
   return { do: 'next night' };
 }
 

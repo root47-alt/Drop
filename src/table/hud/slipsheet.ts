@@ -5,6 +5,7 @@ import type { Game } from '../../game.ts';
 import { PARTS, type Part, type Round, type Slips } from '../../rules/model.ts';
 import { TABLE } from '../../content/table.ts';
 import { note } from '../../ui/parts.ts';
+import { mustLie } from '../tags.ts';
 
 export class SlipSheet {
   readonly el: HTMLElement;
@@ -36,6 +37,7 @@ export class SlipSheet {
     for (let i = 0; i < lies; i++) marks.append(h('b.lie', null, '✗'));
     for (let i = 0; i < truths; i++) marks.append(h('b.truth', null, '✓'));
     this.rows[part].classList.toggle('silent', lies + truths === 0);
+    this.rows[part].classList.toggle('must-lie', mustLie({ lies, truths }));
   }
 
   /** These parts are pointing at what you look at. */
@@ -43,8 +45,26 @@ export class SlipSheet {
     for (const part of PARTS) this.rows[part].classList.toggle('hot', parts.includes(part));
   }
 
-  /** She picks all her slips up again. */
-  fresh(part: Part): void {
-    this.rows[part].animate([{ background: '#ffd9e6' }, { background: 'transparent' }], { duration: 700 });
+  /** A lie or a truth has been used: the first one of its kind falls off the page. */
+  spend(claims: readonly { part: Part; lie: boolean }[]): void {
+    for (const { part, lie } of claims) {
+      const mark = this.rows[part].querySelector<HTMLElement>(`${lie ? '.lie' : '.truth'}:not(.spent)`);
+      if (!mark) continue;
+      mark.classList.add('spent');
+      mark.animate(
+        [
+          { transform: 'none', opacity: 1 },
+          { transform: 'scale(1.7) rotate(-14deg)', opacity: 1, offset: 0.3 },
+          { transform: 'translate(10px, 60px) rotate(40deg)', opacity: 0 },
+        ],
+        { duration: 420, easing: 'ease-in', fill: 'forwards' },
+      );
+    }
+  }
+
+  /** The last lie of this part is gone, so she picks all its slips up again. */
+  fresh(part: Part, slips: Slips): void {
+    this.write(part, slips);
+    this.rows[part].animate([{ background: '#ff8fbe' }, { background: 'transparent' }], { duration: 900 });
   }
 }

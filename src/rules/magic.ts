@@ -1,13 +1,17 @@
 /** What you can do to a round besides taking cards: tricks out of your pocket, and giving her a lamp. */
 import { pointAtCard, speakingParts } from './claims.ts';
+import { fire } from './flares.ts';
 import type { Choice, Part, Run, Session } from './model.ts';
-import { sayWord, shuffleAndPoint } from './round.ts';
+import { sayWord, shownClaims, shuffleAndPoint } from './round.ts';
 import { drawsALie } from './slips.ts';
+import { isLit } from './sockets.ts';
 import type { TrickId } from './tricks.ts';
+
+const CARDS_WITH_SUGAR = 3;
 
 type TrickChoice = Extract<Choice, { do: 'trick' }>;
 
-/** You unscrew a lamp and give it to her, for good. She is so happy that for this card everything she shows is true. */
+/** You unscrew the lamp she has kissed and give it to her, for good. She is so happy that for this card everything she shows is true. */
 export function giveLamp(session: Session, socket: number): void {
   const { run, tell } = session;
   const round = run.table;
@@ -25,61 +29,87 @@ export function giveLamp(session: Session, socket: number): void {
 
 export function useTrick(session: Session, choice: TrickChoice): void {
   const { run, tell } = session;
+  const { change, then } = TRICK_EFFECTS[choice.trick];
   run.tricks.splice(run.tricks.indexOf(choice.trick), 1);
+  change?.(run, choice);
+  run.stats.tricks++;
   tell({ ...choice, type: 'trick' });
-  TRICK_EFFECTS[choice.trick](session, choice);
+  fire(session, 'trick');
+  then?.(session);
 }
 
-const TRICK_EFFECTS: Record<TrickId, (session: Session, choice: TrickChoice) => void> = {
-  flashlight: ({ run }, { card }) => run.table.magic.seen.push(card!),
-  photo: (session) => {
-    const { run } = session;
-    const silent = speakingParts(run).filter(
-      (part) => !run.table.claims.some((claim) => claim.part === part),
-    );
-    run.table.claims.push(...silent.map((part) => pointAtCard(run, part, drawsALie(run, part))));
-    tellClaims(session);
+/** What a trick changes at once, and what happens because of it. */
+interface TrickEffect {
+  change?: (run: Run, choice: TrickChoice) => void;
+  then?: (session: Session) => void;
+}
+
+const TRICK_EFFECTS: Record<TrickId, TrickEffect> = {
+  flashlight: { change: ({ table }, { card }) => table.magic.seen.push(card!) },
+  photo: {
+    change: (run) => {
+      const { claims } = run.table;
+      const isSilent = (part: Part): boolean => !claims.some((claim) => claim.part === part);
+      const silent = speakingParts(run).filter(isSilent);
+      claims.push(...silent.map((part) => pointAtCard(run, part, drawsALie(run, part))));
+    },
+    then: tellClaims,
   },
-  magnifier: ({ run }) => {
-    run.table.magic.seesLies = true;
+  magnifier: {
+    change: ({ table }) => {
+      table.magic.seesLies = true;
+    },
   },
-  sugar: (session, { part }) => {
-    const round = session.run.table;
-    round.magic.sweet = part!;
-    round.claims = round.claims.map((claim) =>
-      claim.part === part ? pointAtCard(session.run, part, false) : claim,
-    );
-    tellClaims(session);
+  sugar: {
+    change: (run, { part }) => {
+      const { table } = run;
+      Object.assign(table.magic, { sweet: part, sweetCards: CARDS_WITH_SUGAR });
+      table.claims = table.claims.map((claim) =>
+        claim.part === part ? pointAtCard(run, part, false) : claim,
+      );
+    },
+    then: tellClaims,
   },
-  plugs: (session) => shuffleAndPoint(session),
-  gloves: ({ run }) => {
-    run.table.magic.safe = true;
+  plugs: { then: shuffleAndPoint },
+  gloves: {
+    change: ({ table }) => {
+      table.magic.safe = true;
+    },
   },
-  letter: (session) => sayWord(session, null),
-  lipstick: ({ run, tell }, { socket }) => {
-    const round = run.table;
-    round.kissed = [socket!, ...round.kissed.slice(1)];
-    tell({ type: 'kiss moves', kissed: round.kissed });
+  letter: { then: (session) => sayWord(session, null) },
+  lipstick: {
+    change: ({ table }, { socket }) => {
+      table.kissed = [socket!, ...table.kissed.slice(1)];
+    },
+    then: ({ run, tell }) => tell({ type: 'kiss moves', kissed: run.table.kissed }),
   },
-  cord: ({ run }) => {
-    run.table.magic.nextPairCounts = 3;
+  cord: {
+    change: ({ table }) => {
+      table.magic.nextPairCounts = 3;
+    },
   },
-  box: ({ run }) => {
-    for (const lamp of run.sockets) if (lamp) lamp.dark = false;
+  box: {
+    change: ({ sockets }) => {
+      for (const lamp of sockets) if (lamp) lamp.dark = false;
+    },
   },
-  coffee: ({ run }) => {
-    run.rounds++;
+  coffee: {
+    change: (run) => {
+      run.rounds++;
+    },
   },
-  alarm: (session) => {
-    const round = session.run.table;
-    round.fan.push(...round.onTable.map((picture) => ({ picture, open: picture.sticker === 'corner' })));
-    round.onTable = [];
-    shuffleAndPoint(session);
+  alarm: {
+    change: ({ table }) => {
+      const pairs = table.onTable.map((picture) => ({ picture, open: picture.sticker === 'corner' }));
+      table.fan.push(...pairs);
+      table.onTable = [];
+    },
+    then: shuffleAndPoint,
   },
 };
 
 function tellClaims({ run, tell }: Session): void {
-  tell({ type: 'points', claims: run.table.claims.map(({ part, card }) => ({ part, card })) });
+  tell({ type: 'points', claims: shownClaims(run.table.claims), shuffled: false });
 }
 
 /** Which tricks make sense right now. */
@@ -96,7 +126,7 @@ export function canUse(run: Run, trick: TrickId): boolean {
     case 'sugar':
       return !magic.sweet;
     case 'gloves':
-      return !magic.safe;
+      return !magic.safe && !isLit(run, 'fuse');
     case 'cord':
       return magic.nextPairCounts === 1;
     case 'box':

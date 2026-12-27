@@ -1,0 +1,11 @@
+/* Lamps on a cable between two nails. */
+.fr-garland {
+  position: relative;
+  display: block;
+  height: 0;
+}
+.fr-garland > span:first-child {
+  position: absolute;
+  left: 0;
+  top: 0;
+}

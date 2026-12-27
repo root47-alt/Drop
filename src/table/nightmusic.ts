@@ -1,0 +1,63 @@
+/** The music of the table: which piece belongs to this night, how it comes apart while she gets dizzier, and how it falls over with her. */
+import type { Sound } from '../engine/audio.ts';
+import type { Run } from '../rules/model.ts';
+import { doorFor, pieceFor, type Piece } from './pieces.ts';
+import { LAYERS, levelsOf, mixFor } from './tipsy.ts';
+
+/** She falls for so many seconds, then her forehead meets the table. The sound `face_down` was made for this moment. */
+export const FALL = 0.27;
+
+export class NightMusic {
+  /** The night that is over, once you are in the shop and until the next one begins. */
+  private nightOver: number | null = null;
+
+  constructor(
+    private readonly snd: Sound,
+    private readonly run: Pick<Run, 'night' | 'again'>,
+  ) {}
+
+  private get night(): number {
+    return this.run.night === this.nightOver ? this.run.night + 1 : this.run.night;
+  }
+
+  /** The lamps play in the key of this piece. */
+  get piece(): Piece {
+    return pieceFor(this.night);
+  }
+
+  /** `dizzy` is 0 as long as she is cool, and 4 when she can hardly hold her cards. */
+  play(dizzy: number): void {
+    const mix = mixFor(dizzy);
+    this.snd.ambience(null, undefined, 0.8);
+    this.snd.music(this.piece.track, levelsOf(mix), 1.2, doorFor(this.night));
+    this.backToSpeed();
+    for (const layer of LAYERS) this.snd.loosen(layer, mix[layer]);
+  }
+
+  /** Somebody has pulled the plug of the turntable, and it stands still until the next card. */
+  runDown(): void {
+    this.snd.spin(0, 0.7);
+  }
+
+  backToSpeed(): void {
+    this.snd.spin(1, 0.5);
+  }
+
+  /** The music falls with her and stops when her head arrives. One breath of nothing, then crickets. `wait`: she falls in so many seconds. */
+  fallAsleep(wait: number): void {
+    this.snd.spin(0, FALL, wait);
+    this.snd.ambience('asleep', undefined, 0.3); // as long as the music still runs, or the mixer would forget it
+    this.snd.music(null, undefined, 0.6 + 3 * wait);
+  }
+
+  lightsOut(): void {
+    this.snd.spin(0, 0.9);
+    this.snd.music(null, undefined, 1.5);
+  }
+
+  /** While you look at lamps, the music of the next night is made ready. If she stayed sober, it is the same night once more. */
+  prepareNextNight(): void {
+    this.nightOver = this.run.again ? null : this.run.night;
+    this.snd.prepare(this.piece.track);
+  }
+}

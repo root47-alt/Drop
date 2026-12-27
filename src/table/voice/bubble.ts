@@ -1,0 +1,177 @@
+/**
+ * What she says, painted beside her head, and what she writes, on a small torn paper.
+ * It stands there for as long as it takes to read it. The game goes on meanwhile.
+ */
+import { h } from '../../engine/dom.ts';
+import type { Game } from '../../game.ts';
+import { MARGIN, brushed, torn, type Row, type Side } from './bubbleart.ts';
+
+export type { Side };
+import { lettered, pauseAfter } from './letters.ts';
+
+/** say = her painted mouth. write = her own hand. */
+export type Tongue = 'say' | 'write';
+
+export interface Line {
+  text: string;
+  tongue: Tongue;
+  side: Side;
+  /** 0 to 4, like Mood.level: her letters sway, and from 3 on you see them twice. */
+  dizzy: number;
+}
+
+/** The middle of the table. The two places beside her head mirror each other. */
+const MIDDLE = 960;
+/** From the middle to the first letter, and from the top of the stage to the lower end of the text. */
+const PLACE: Record<Tongue, { out: number; bottom: number }> = {
+  say: { out: 200, bottom: 520 },
+  write: { out: 176, bottom: 560 },
+};
+/** A line with more rows than this gets smaller letters, or it would grow up into the lamps. */
+const MOST_ROWS = 4;
+/** The tail ends at the corner of her lips: so far from the place where the dotted lines of her mouth begin. */
+const LIPS = { beside: 74, above: 24 };
+/** Seconds from word to word, and how long a line stays once all of it stands there. */
+const PACE: Record<Tongue, number> = { say: 0.085, write: 0.13 };
+const TO_READ = { atLeast: 1.5, perLetter: 0.05 };
+const THE_JOKE = 0.6;
+
+interface TimedWord {
+  el: HTMLElement;
+  at: number;
+}
+
+export class Bubble {
+  private el: HTMLElement | null = null;
+  private words: TimedWord[] = [];
+  private isSpoken = false;
+  private age = 0;
+  /** When the last word is there, and when everybody has read it. */
+  private complete = 0;
+  private read = 0;
+  private finished: () => void = () => {};
+
+  constructor(
+    private readonly g: Game,
+    private readonly host: HTMLElement,
+    /** Where her mouth is just now. */
+    private readonly mouth: () => [number, number],
+  ) {
+    g.ticks.add((dt) => this.tick(dt));
+  }
+
+  get isUp(): boolean {
+    return !!this.el;
+  }
+
+  /** `finished` is called when the line is gone, whatever the reason. */
+  show(line: Line, finished: () => void): void {
+    this.fold();
+    this.finished = finished;
+    const el = h(`div.tb-${line.tongue}.${line.side}`, { 'data-dizzy': line.dizzy });
+    const text = h('p', null, lettered(line.text));
+    el.append(text);
+    this.host.append(el);
+    this.el = el;
+    this.isSpoken = line.tongue === 'say';
+    this.place(el, text, line);
+    this.setTheClock(text, line);
+  }
+
+  /** Puts the text beside her head and paints what is behind it. All sizes are known only now. */
+  private place(el: HTMLElement, text: HTMLElement, { tongue, side }: Line): void {
+    el.classList.toggle('long', rowsOf(text).length > MOST_ROWS);
+    // As wide as its longest row, and a little more, because these sizes are rounded.
+    text.style.width = `${Math.max(...rowsOf(text).map((row) => row.w)) + 3}px`;
+    const rows = rowsOf(text);
+    const { out, bottom } = PLACE[tongue];
+    const left = side === 'right' ? MIDDLE + out : MIDDLE - out - el.offsetWidth;
+    const top = bottom - el.offsetHeight;
+    Object.assign(el.style, { left: `${left}px`, top: `${top}px` });
+    if (tongue === 'write') el.style.backgroundImage = torn(el.offsetWidth, el.offsetHeight, rows.length + 2);
+    else el.prepend(this.paintBehind(text, rows, side, [left, top]));
+  }
+
+  private paintBehind(
+    text: HTMLElement,
+    rows: Row[],
+    side: Side,
+    [left, top]: [number, number],
+  ): HTMLElement {
+    const [x, y] = this.mouth();
+    const beside = side === 'right' ? LIPS.beside : -LIPS.beside;
+    const mouth: [number, number] = [x + beside - left, y - LIPS.above - top];
+    const { offsetWidth: w, offsetHeight } = text;
+    const paint = h('i.paint', { style: { inset: `${-MARGIN}px` } });
+    paint.style.backgroundImage = brushed({ w, h: offsetHeight, rows, side, mouth, seed: w % 23 });
+    return paint;
+  }
+
+  private setTheClock(text: HTMLElement, { tongue, dizzy }: Line): void {
+    let at = 0.06;
+    const pace = PACE[tongue] * (dizzy > 2 ? 1.5 : 1);
+    this.words = [...text.querySelectorAll<HTMLElement>('.w')].map((el) => {
+      const word = { el, at };
+      at += pace + pauseAfter(el.textContent!);
+      return word;
+    });
+    this.age = 0;
+    this.complete = this.words.at(-1)!.at + 0.1;
+    const { atLeast, perLetter } = TO_READ;
+    this.read = this.complete + Math.max(atLeast, 0.7 + perLetter * text.textContent!.length);
+  }
+
+  private tick(dt: number): void {
+    if (!this.el) return;
+    const { g } = this;
+    this.age += dt * g.ui.speed;
+    if (g.dir.hurried || g.ui.fast) this.age = Math.max(this.age, this.complete);
+    while (this.words[0]?.at <= this.age) this.bringIn(this.words.shift()!);
+    if (this.isSpoken && this.age < this.complete) g.world.lumi.talk = 1;
+    if (this.age > this.read) this.fold();
+  }
+
+  private bringIn({ el }: TimedWord): void {
+    el.classList.add('in');
+    if (this.isSpoken)
+      this.g.snd.sfx('ui_type', { vol: el.classList.contains('loud') ? 0.7 : 0.4, rate: 1.25, vary: 0.12 });
+    else this.g.snd.sfx('pencil', { vol: 0.25, vary: 0.15 });
+  }
+
+  /** The few times when the game does wait for her. A click hurries. */
+  untilRead(): Promise<void> {
+    return this.g.dir.until(() => !this.el || this.g.dir.hurried);
+  }
+
+  /** Every word is there, and it has been long enough to get the joke. */
+  untilSaid(): Promise<void> {
+    return this.g.dir.until(() => !this.el || this.g.dir.hurried || this.age > this.complete + THE_JOKE);
+  }
+
+  /** The paint dries up at once. */
+  fold(): void {
+    const { el, g } = this;
+    if (!el) return;
+    this.el = null;
+    this.words = [];
+    this.finished();
+    void g.dir
+      .tween(150, (k) => {
+        el.style.opacity = `${1 - k}`;
+        el.style.scale = `${1 - 0.06 * k}`;
+      })
+      .then(() => el.remove());
+  }
+}
+
+/** Where the browser has broken the lines. */
+function rowsOf(text: HTMLElement): Row[] {
+  const rows: Row[] = [];
+  for (const word of text.querySelectorAll<HTMLElement>('.w')) {
+    const { offsetLeft: x, offsetTop: y, offsetWidth: w, offsetHeight: height } = word;
+    const row = rows.at(-1);
+    if (row && y < row.y + row.h * 0.6) row.w = x + w - row.x;
+    else rows.push({ x, y, w, h: height });
+  }
+  return rows;
+}

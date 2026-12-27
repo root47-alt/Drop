@@ -2,8 +2,7 @@
 import { houseRule, isTonight } from './houserules.ts';
 import { PARTS, type Claim, type Part, type Round, type Run, type Word, type WordClaim } from './model.ts';
 import { pickOne, pickSome, rollBelow } from './random.ts';
-import { biggestLiar, drawsALie } from './slips.ts';
-import { isLit } from './sockets.ts';
+import { drawsALie } from './slips.ts';
 
 export const isBlackout = (round: Round, card: number): boolean => round.fan[card].picture === null;
 export const blackoutsIn = (round: Round): number[] =>
@@ -16,8 +15,8 @@ export const speakingParts = (run: Run): Part[] =>
 
 /** Two parts point, three when she is excited, and one less when only two pictures are left: she pulls herself together. */
 export function claimsPerCard(run: Run): number {
-  const excited = isTonight(run, 'openBook') ? 3 : 2;
-  return picturesIn(run.table) <= 2 ? excited - 1 : excited;
+  const pointing = isTonight(run, 'openBook') ? 3 : 2;
+  return picturesIn(run.table) <= 2 ? pointing - 1 : pointing;
 }
 
 /** Every third card of a night with a loose contact is taken in the dark. */
@@ -55,7 +54,7 @@ function chooseSpeakers(run: Run): Part[] {
   const round = run.table;
   const able = speakingParts(run);
   const count = Math.min(able.length, claimsPerCard(run));
-  const always = partThatAlwaysPoints(run, able);
+  const always = run.stats.cards === 0 ? 'mouth' : null;
   let speakers: Part[] = [];
   for (let attempt = 0; attempt < 5; attempt++) {
     const others = pickSome(
@@ -68,9 +67,4 @@ function chooseSpeakers(run: Run): Part[] {
   }
   round.pointedLast = speakers.join();
   return speakers;
-}
-
-function partThatAlwaysPoints(run: Run, able: readonly Part[]): Part | null {
-  if (run.stats.cards === 0) return 'mouth';
-  return isLit(run, 'spot') ? biggestLiar(run, able) : null;
 }

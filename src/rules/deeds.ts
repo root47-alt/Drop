@@ -67,6 +67,45 @@ export const DEEDS = {
     text: t('Put a sticker on five pictures.', 'Pon calcomanías en cinco imágenes.'),
     done: (run) => run.pictures.filter((picture) => picture.sticker).length >= 5,
   },
+  tricks: {
+    text: t('Use five tricks in one run.', 'Usa cinco trucos en una partida.'),
+    done: (run) => run.stats.tricks >= 5,
+  },
+  firstRound: {
+    text: t('Win a night in the first round.', 'Gana una noche en la primera ronda.'),
+    done: (run) => run.stats.firstRoundNights > 0,
+  },
+  blind: {
+    text: t('Win a night without catching a lie.', 'Gana una noche sin descubrir ninguna mentira.'),
+    done: (run) => run.stats.blindNights > 0,
+  },
+  unlucky: {
+    text: t('Lose five rounds in one run.', 'Pierde cinco rondas en una partida.'),
+    done: (run) => run.stats.lostRounds >= 5,
+  },
+  thousand: {
+    text: t('Send 1,000 W to her head in one round.', 'Mándale 1,000 W a la cabeza en una ronda.'),
+    done: (run) => run.stats.bestWatts >= 1000,
+  },
+  tenTimes: {
+    text: t('Give her ten times what she can take.', 'Dale diez veces lo que aguanta.'),
+    done: (run) => run.stats.mostOverload >= 10,
+  },
+  rules: {
+    text: t(
+      'Live through four house rules in one run.',
+      'Sobrevive a cuatro reglas de la casa en una partida.',
+    ),
+    done: (run) => run.pastRules.length - run.tonight.length >= 4,
+  },
+  halfway: {
+    text: t('Reach night 4.', 'Llega a la noche 4.'),
+    done: (run) => run.night >= 3,
+  },
+  lastNight: {
+    text: t('Reach night 7.', 'Llega a la noche 7.'),
+    done: (run) => run.night >= 6,
+  },
   win: {
     text: t('Win a run.', 'Gana una partida.'),
     done: (run) => run.stats.won,

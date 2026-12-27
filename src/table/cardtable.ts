@@ -2,18 +2,23 @@
 import type { Game } from '../game.ts';
 import type { Choice, Run } from '../rules/model.ts';
 import { askForChoice } from './asking.ts';
+import { CirclingLights } from './circling.ts';
 import { Fan } from './fan.ts';
 import { Hud } from './hud/hud.ts';
 import { loadLamps } from './lampart.ts';
 import { Mood } from './mood.ts';
+import { Pace } from './pace.ts';
 import { Partners } from './partners.ts';
 import { showStep } from './show.ts';
+import { Signs } from './signs.ts';
+import { Sleeper } from './sleeper.ts';
 import { TableSounds } from './sounds.ts';
 import { playInSteps, type Step } from './steps.ts';
 import { Strand } from './strand.ts';
 import { TagPictures } from './tags.ts';
 import { HeadTube } from './tube.ts';
 import { Voice } from './voice.ts';
+import { WordBubbles } from './wordbubbles.ts';
 
 /** She sits a little further away than in the old game, so that the string and the tube have room. */
 const CAMERA = { x: 0, y: -18, zoom: 0.95 } as const;
@@ -25,46 +30,77 @@ export class CardTable {
   readonly mood: Mood;
   readonly sounds: TableSounds;
   readonly voice: Voice;
+  readonly words: WordBubbles;
+  readonly signs: Signs;
+  readonly pace = new Pace();
   /** Who decides: you, or a robot that tests the table. */
   choose: (table: CardTable) => Promise<Choice> = askForChoice;
+  /** Whoever keeps the books of the player hears of every choice, once it has been shown. */
+  onChoice: (steps: readonly Step[]) => void = () => {};
 
   private constructor(
     readonly g: Game,
     readonly run: Run,
     readonly strand: Strand,
-    tube: HeadTube,
+    private readonly tube: HeadTube,
+    readonly circling: CirclingLights,
+    readonly sleeper: Sleeper,
   ) {
     this.sounds = new TableSounds(g.snd, run);
-    this.voice = new Voice(g);
-    this.fan = new Fan(g, new TagPictures(g.gfx), this.sounds);
+    const tags = new TagPictures(g.gfx);
+    this.fan = new Fan(g, tags, this.sounds);
+    this.words = new WordBubbles(g, tags);
     this.hud = new Hud(g, tube);
+    this.hud.el.append(this.words.el);
     this.partners = new Partners(g, this.hud.labels, this.sounds);
     this.mood = new Mood(g);
+    this.signs = new Signs(this);
+    this.voice = new Voice(this);
   }
 
   static async open(g: Game, run: Run): Promise<CardTable> {
-    const pictures = await loadLamps(g.gfx);
+    const [pictures, sleeper] = await Promise.all([loadLamps(g.gfx), Sleeper.load(g)]);
     const strand = new Strand(g.gfx, g.world.art, pictures);
     const tube = new HeadTube(g.gfx);
-    g.world.strand = strand;
-    g.world.backdrop = tube;
+    const circling = lightsOverHerHead(g, strand);
+    hangUp(g, strand, tube, circling);
     g.world.look(CAMERA.x, CAMERA.y, CAMERA.zoom, true);
-    const table = new CardTable(g, run, strand, tube);
+    const table = new CardTable(g, run, strand, tube, circling, sleeper);
     if (import.meta.env.DEV) Object.assign(window, { __table: table });
     return table;
   }
 
   /** The whole table as the run is now, without any show. */
   restore(): void {
-    const { run, strand, fan, partners, hud, mood } = this;
+    const { run, strand, fan, partners, hud, mood, sleeper } = this;
+    sleeper.wakeUp();
     strand.show(run);
     hud.show(run);
     mood.show(run.head, run.limit);
     this.g.world.lumi.hands = 'cards';
     fan.lay(run.table.fan);
-    for (const claim of run.table.claims) fan.tag(claim, run.table.slips[claim.part]);
     partners.lay(run);
+    if (run.phase === 'word') this.restoreWords();
+    else for (const claim of run.table.claims) fan.tag(claim, run.table.slips[claim.part]);
+    this.signs.show(run);
     this.sounds.play(mood.level);
+  }
+
+  /** Switches the power of the whole room: 1 on, 0 off. */
+  power(power: number): void {
+    this.strand.power = power;
+    this.tube.power = power;
+    this.hud.el.classList.toggle('dark', power < 0.5);
+  }
+
+  /** The Blackout lies in the middle and you have not said anything yet. */
+  private restoreWords(): void {
+    const { fan, partners, words, run } = this;
+    const { fan: cards, wordClaims, slips } = run.table;
+    fan.layInTheMiddle(cards.findIndex((card) => !card.picture));
+    partners.duck(true);
+    words.open();
+    for (const claim of wordClaims) words.tag(claim, slips[claim.part]);
   }
 
   get isPlaying(): boolean {
@@ -85,18 +121,52 @@ export class CardTable {
     this.g.data.table = structuredClone(this.run);
     this.g.store();
     await this.showSteps(steps);
+    this.onChoice(steps);
   }
 
   async showSteps(steps: readonly Step[]): Promise<void> {
-    const { g } = this;
+    const { g, voice } = this;
     const hurry = g.listen({
       down: () => void g.dir.rush(),
       key: (key) => key === 'ok' && void g.dir.rush(),
     });
-    for (const step of steps) {
-      this.voice.react(step);
+    voice.prepare(steps);
+    for (const [index, step] of steps.entries()) {
+      await voice.before(index);
       await showStep(this, step);
     }
+    await voice.before(steps.length);
     hurry();
   }
+}
+
+/** What hangs behind her and in front of her. */
+function hangUp(g: Game, strand: Strand, tube: HeadTube, circling: CirclingLights): void {
+  g.world.backdrop = {
+    update: (dt) => {
+      tube.update(dt);
+      circling.update(dt);
+    },
+    draw: (view) => {
+      tube.draw(view);
+      circling.draw('behind');
+    },
+  };
+  g.world.strand = {
+    get light() {
+      return strand.light;
+    },
+    update: (dt) => strand.update(dt),
+    draw: (view) => {
+      circling.draw('in front');
+      strand.draw(view);
+    },
+  };
+}
+
+/** Small copies of the plainest lamps. */
+function lightsOverHerHead(g: Game, strand: Strand): CirclingLights {
+  const lamps = (['gold', 'rose', 'mint'] as const).flatMap((id) => strand.pictureFor(id) ?? []);
+  const { world } = g;
+  return new CirclingLights(g.gfx, world.art, lamps, () => world.lumi.at(world.lumiCam, 572, 112));
 }

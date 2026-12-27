@@ -140,7 +140,7 @@ def length_of_the_radio():
 
 PLACES.clear()
 PLACES.update(asleep=asleep_, counter=counter_)
-LOUD.update(asleep=-32.0, counter=-31.5)
+LOUD.update(asleep=-29.5, counter=-26.5)
 
 if __name__ == '__main__':
     SECS.update(asleep=37.8, counter=length_of_the_radio())

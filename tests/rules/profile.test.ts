@@ -1,0 +1,210 @@
+import { describe, expect, it } from 'vitest';
+import { afterRun, beginRun, keepBooks } from '../../src/rules/books.ts';
+import { DEED_IDS, DEEDS } from '../../src/rules/deeds.ts';
+import type { Event, Run } from '../../src/rules/model.ts';
+import { COUNTS, nearestDeed } from '../../src/rules/nearly.ts';
+import { NIGHTS } from '../../src/rules/night.ts';
+import {
+  bestLiar,
+  bestWith,
+  completeProfile,
+  FIRST_PLAN,
+  hardestOpenTariff,
+  newProfile,
+  openedBy,
+  rangeOf,
+  type Plan,
+  type Profile,
+} from '../../src/rules/profile.ts';
+import { randomFrom, rollBelow } from '../../src/rules/random.ts';
+import { choices, newRun, play } from '../../src/rules/run.ts';
+import { HARDEST_TARIFF } from '../../src/rules/tariffs.ts';
+import { layCards, tableWith, take } from './table.ts';
+
+/** A run with this plan that has come to its end in the given night (counted from 1). */
+function finished(plan: Plan, night: number, watts: number): Run {
+  const run = newRun(1, plan);
+  const won = night >= NIGHTS;
+  Object.assign(run, { night: night - 1, phase: night === NIGHTS ? 'won' : 'lost' });
+  Object.assign(run.stats, { bestWatts: watts, won });
+  return run;
+}
+
+/** Begins a run and ends it. */
+function after(profile: Profile, plan: Plan, night: number, watts = 100) {
+  return afterRun(beginRun(profile, plan), finished(plan, night, watts));
+}
+
+describe('a profile', () => {
+  it('grows out of any old save', () => {
+    expect(completeProfile(undefined)).toEqual(newProfile());
+    expect(completeProfile({ runs: 3 })).toEqual({ ...newProfile(), runs: 3 });
+  });
+
+  it('forgets names that have left the game', () => {
+    const old = JSON.parse(
+      '{"deeds":["win","flying"],"lamps":{"seen":["gold","torch"]},"plan":{"start":"nets"}}',
+    );
+    const profile = completeProfile(old);
+    expect(profile.deeds).toEqual(['win']);
+    expect(profile.lamps).toEqual({ seen: ['gold'], owned: [] });
+    expect(profile.plan).toEqual(FIRST_PLAN);
+  });
+
+  it('opens nothing that needs a deed before the deed is done', () => {
+    const range = rangeOf(newProfile());
+    expect(range.strings).toEqual(['leftovers']);
+    expect(range.lamps).not.toContain('disco');
+    expect(rangeOf({ ...newProfile(), deeds: ['confession'] }).lamps).toContain('disco');
+  });
+
+  it('gets something new for every deed', () => {
+    for (const deed of DEED_IDS) {
+      const { lamps, tricks, strings } = openedBy(deed);
+      expect(lamps.length + tricks.length + strings.length, deed).toBeGreaterThan(0);
+    }
+  });
+});
+
+describe('the books of a run', () => {
+  it('count a deed at once, and tell of it when the run is over', () => {
+    const run = tableWith(['gold']);
+    run.stats.mostDust = 15;
+    const during = keepBooks(beginRun(newProfile(), FIRST_PLAN), run);
+    expect(during.deeds).toEqual(['rich']);
+    run.phase = 'lost';
+    const { news } = afterRun(during, run);
+    expect(news.deeds).toEqual([{ deed: 'rich', lamps: ['piggy'], tricks: [], strings: ['savings'] }]);
+  });
+
+  it('do not change the profile they are given', () => {
+    const before = beginRun(newProfile(), FIRST_PLAN);
+    const copy = structuredClone(before);
+    afterRun(before, finished(FIRST_PLAN, 4, 900));
+    expect(before).toEqual(copy);
+  });
+
+  it('note what was seen on the counter and what hung on the string', () => {
+    const run = tableWith(['gold', 'eye']);
+    run.shop = { lamps: ['moth', null], trick: 'photo', sticker: 'star', rerolls: 0 };
+    const profile = keepBooks(newProfile(), run);
+    expect(profile.lamps).toEqual({ seen: ['gold', 'eye', 'moth'], owned: ['gold', 'eye'] });
+    expect(profile.tricks).toEqual({ seen: ['photo'], owned: [] });
+    expect(profile.running!.firsts).toEqual(['gold', 'eye']);
+    expect(keepBooks(profile, run).running!.firsts).toEqual(['gold', 'eye']);
+  });
+
+  it('remember whose lies ended in a Blackout', () => {
+    const run = tableWith([]);
+    layCards(run, 'key', 'bell', 'blackout');
+    run.table.words = 0;
+    const events: Event[] = [
+      { type: 'reveal', card: 2, blackouts: [2], claims: [claim('eyes', 0, true), claim('wings', 2, false)] },
+      { type: 'reveal', card: 0, blackouts: [2], claims: [claim('mouth', 0, true)] },
+    ];
+    const { fooled } = keepBooks(newProfile(), run, events).running!;
+    expect(fooled).toEqual({ mouth: 0, eyes: 1, antennae: 0, wings: 0 });
+    expect(bestLiar(fooled)).toBe('eyes');
+    expect(bestLiar({ mouth: 0, eyes: 0, antennae: 0, wings: 0 })).toBeNull();
+  });
+});
+
+const claim = (part: 'mouth' | 'eyes' | 'wings', card: number, lie: boolean) => ({ part, card, lie });
+
+describe('after a run', () => {
+  it('a won one opens the next tariff, a lost one does not', () => {
+    const lost = after(newProfile(), FIRST_PLAN, 6);
+    expect(lost.news.tariff).toBeNull();
+    expect(hardestOpenTariff(lost.profile)).toBe(1);
+    const won = after(lost.profile, FIRST_PLAN, NIGHTS);
+    expect(won.news.tariff).toBe(2);
+    expect(hardestOpenTariff(won.profile)).toBe(2);
+    expect(after(won.profile, FIRST_PLAN, NIGHTS).news.tariff).toBeNull();
+  });
+
+  it('there is no tariff after the hardest one', () => {
+    const plan: Plan = { start: 'leftovers', tariff: HARDEST_TARIFF };
+    expect(hardestOpenTariff(after(newProfile(), plan, NIGHTS).profile)).toBe(HARDEST_TARIFF);
+  });
+
+  it('keeps the best of every string and tariff', () => {
+    let { profile } = after(newProfile(), FIRST_PLAN, 3, 500);
+    ({ profile } = after(profile, FIRST_PLAN, 2, 900));
+    expect(profile.best.leftovers).toEqual({ 1: { night: 3, watts: 900, wins: 0 } });
+    ({ profile } = after(profile, { start: 'leftovers', tariff: 2 }, NIGHTS, 700));
+    expect(bestWith(profile, 'leftovers')).toEqual({ night: NIGHTS, watts: 700, wins: 1, tariff: 2 });
+    expect(bestWith(profile, 'gossip')).toBeNull();
+  });
+
+  it('counts runs, wins and runs won in a row', () => {
+    let { profile } = after(newProfile(), FIRST_PLAN, NIGHTS);
+    ({ profile } = after(profile, FIRST_PLAN, NIGHTS));
+    expect(profile).toMatchObject({ runs: 2, wins: 2, streak: 2, longestStreak: 2 });
+    ({ profile } = after(profile, FIRST_PLAN, 1));
+    expect(profile).toMatchObject({ runs: 3, wins: 2, streak: 0, longestStreak: 2 });
+  });
+
+  it('speaks of records from the second run on', () => {
+    const first = after(newProfile(), FIRST_PLAN, 3, 500);
+    expect(first.news.records).toEqual([]);
+    const second = after(first.profile, FIRST_PLAN, 3, 800);
+    expect(second.news.records).toEqual(['watts']);
+    expect(after(second.profile, FIRST_PLAN, 2, 100).news.records).toEqual([]);
+  });
+
+  it('counts a run once, also if the winner stays up', () => {
+    const won = after(newProfile(), FIRST_PLAN, NIGHTS, 9000);
+    const later = afterRun(won.profile, finished(FIRST_PLAN, NIGHTS + 2, 90_000));
+    expect(later.profile).toMatchObject({ runs: 1, wins: 1, streak: 1, bestNight: 9, bestWatts: 90_000 });
+    expect(later.profile.running).toBeNull();
+    expect(later.news.tariff).toBeNull();
+  });
+
+  it('counts only the first try at the run of a day, with its endless nights', () => {
+    const plan: Plan = { ...FIRST_PLAN, day: '2026-12-27' };
+    const won = after(newProfile(), plan, NIGHTS, 9000);
+    const later = afterRun(won.profile, finished(plan, NIGHTS + 1, 50_000));
+    expect(later.profile.days).toEqual({ '2026-12-27': { night: 8, watts: 50_000, won: true } });
+    expect(after(later.profile, plan, 2).profile.days).toEqual(later.profile.days);
+  });
+
+  it('the start page remembers the last choice, but not the run of the day', () => {
+    const profile = beginRun(newProfile(), { start: 'leftovers', tariff: 3 });
+    expect(beginRun(profile, { start: 'gossip', tariff: 7, day: '2026-12-27' }).plan).toEqual(profile.plan);
+  });
+});
+
+describe('the nearest deed', () => {
+  it('counts exactly like the deeds themselves', () => {
+    const dice = randomFrom(5);
+    for (let seed = 1; seed <= 60; seed++) {
+      const run = newRun(seed);
+      while (choices(run).length && run.phase !== 'won') {
+        const possible = choices(run);
+        play(run, possible[rollBelow(dice, possible.length)]);
+      }
+      for (const [deed, count] of Object.entries(COUNTS)) {
+        const [have, need] = count(run);
+        if (deed !== 'win') expect(DEEDS[deed as keyof typeof COUNTS].done(run), deed).toBe(have >= need);
+      }
+    }
+  });
+
+  it('is one that is open and at least half done', () => {
+    const run = tableWith([]);
+    run.night = 0;
+    expect(nearestDeed(newProfile(), run)).toBeNull();
+    run.stats.blackouts = 3;
+    run.stats.mostDust = 14;
+    expect(nearestDeed(newProfile(), run)).toEqual({ deed: 'rich', have: 14, need: 15 });
+    expect(nearestDeed({ ...newProfile(), deeds: ['rich'] }, run)?.deed).toBe('blackouts');
+  });
+
+  it('hears of a Blackout that really was taken', () => {
+    const run = tableWith([]);
+    layCards(run, 'key', 'blackout');
+    run.table.words = 0;
+    const events = take(run, 'blackout', 'eyes');
+    expect(keepBooks(newProfile(), run, events).running!.fooled.eyes).toBe(0);
+  });
+});

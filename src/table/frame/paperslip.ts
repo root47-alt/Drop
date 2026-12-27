@@ -1,0 +1,29 @@
+/** A torn sheet from a note pad, in front of her on the table. It tells about whatever you have chosen. */
+import { h } from '../../engine/dom.ts';
+import { note } from '../../ui/parts.ts';
+import './paperslip.css';
+
+const SHEET = { seed: 23, torn: 'b', holes: 'l', drop: 10, line: 5 } as const;
+
+export class PaperSlip {
+  readonly el = h('div.fr-slip');
+  protected readonly page = h('div.fr-slippage');
+
+  constructor() {
+    this.el.append(this.page);
+    requestAnimationFrame(() => note(this.el, SHEET));
+  }
+
+  write(...lines: HTMLElement[]): void {
+    this.page.replaceChildren(...lines);
+    this.nod();
+  }
+
+  /** A paper that was just touched. */
+  protected nod(): void {
+    this.el.animate([{ transform: 'translateY(7px) rotate(-0.7deg)' }, { transform: 'none' }], {
+      duration: 180,
+      easing: 'cubic-bezier(.2,1.6,.4,1)',
+    });
+  }
+}

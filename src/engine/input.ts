@@ -1,10 +1,12 @@
 import { LAYOUT } from './shell.ts';
 import type { Pt, Stage } from './stage.ts';
 
-export type Key = 'left' | 'right' | 'up' | 'down' | 'ok' | 'back' | 'light' | 'trick' | 'note' | 'menu' | 'skip';
+/** `n1` to `n7` are the number keys: the cards in her fan. */
+export type Key = 'left' | 'right' | 'up' | 'down' | 'ok' | 'back' | 'light' | 'trick' | 'note' | 'menu' | 'skip' | `n${1 | 2 | 3 | 4 | 5 | 6 | 7}`;
 const KEYS: Record<string, Key> = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down',
   Enter: 'ok', NumpadEnter: 'ok', Space: 'ok', Escape: 'menu', Backspace: 'back', KeyF: 'light', KeyQ: 'light', KeyE: 'trick', KeyT: 'trick', Tab: 'note', KeyN: 'note', ShiftLeft: 'skip', ShiftRight: 'skip', ControlLeft: 'skip',
+  ...Object.fromEntries(([1, 2, 3, 4, 5, 6, 7] as const).flatMap((n) => [[`Digit${n}`, `n${n}`], [`Numpad${n}`, `n${n}`]] as [string, Key][])),
 };
 /** Standard gamepad mapping (also Steam Deck). */
 const PAD: [number, Key][] = [[0, 'ok'], [1, 'back'], [2, 'light'], [3, 'trick'], [4, 'note'], [5, 'skip'], [7, 'skip'], [9, 'menu'], [8, 'note'], [12, 'up'], [13, 'down'], [14, 'left'], [15, 'right']];
@@ -46,7 +48,7 @@ export class Input {
     const t = (e: PointerEvent) => e.pointerType === 'touch'; const el = stage.canvas;
     let rest = { x: 0, y: 0 }; addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || this.mode !== 'keys') rest = { x: e.clientX, y: e.clientY }; else if (Math.hypot(e.clientX - rest.x, e.clientY - rest.y) < NUDGE) return; const q = at(e); this.send((l) => l.move?.(q, t(e))); });
     addEventListener('pointerdown', () => this.onAny(), true);
-    el.addEventListener('pointerdown', (e) => { const q = at(e); this.down = true; try { el.setPointerCapture(e.pointerId); } catch { /* not all pointers can be captured */ } this.send((l) => l.down?.(q, t(e))); });
+    el.addEventListener('pointerdown', (e) => { const q = at(e); if (e.button === 2) { this.press('back'); return; } /* the right button takes a step back */ this.down = true; try { el.setPointerCapture(e.pointerId); } catch { /* not all pointers can be captured */ } this.send((l) => l.down?.(q, t(e))); });
     const up = (e: PointerEvent) => { const q = at(e); if (!this.down) return; this.down = false; this.send((l) => l.up?.(q, t(e))); if (t(e)) { this.p.x = -9999; this.p.y = -9999; } };
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
     addEventListener('blur', () => { this.far.clear(); lay.clear(); this.letGo(); });

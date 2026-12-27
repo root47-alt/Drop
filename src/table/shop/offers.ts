@@ -171,7 +171,7 @@ export class Offer {
 }
 
 /** Has this lamp ever hung on a string of yours? */
-const hasOwned = (g: Game, id: LampId): boolean => g.data.taught.includes(`lamp.${id}`);
+const hasOwned = (g: Game, id: LampId): boolean => g.data.profile.lamps.owned.includes(id);
 
 /** His cable, from one end of the picture to the other, in soft bows. */
 function cable(): string {

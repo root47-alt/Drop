@@ -5,8 +5,9 @@ import { Spring, clamp, damp, lerp } from '../engine/ease.ts';
 import { apply, mul, place, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
 import type { Pt } from '../engine/stage.ts';
 import { lampKind, type LampId } from '../rules/lamps.ts';
-import { PART_OF_COLOUR, type Run } from '../rules/model.ts';
+import { PARTS_OF_COLOUR, type Run } from '../rules/model.ts';
 import type { Lights } from '../scenes/world.ts';
+import { Current } from './current.ts';
 import type { LampPicture, LampPictures } from './lampart.ts';
 
 /** Where the lamps hang, in stage pixels. They work from left to right. */
@@ -28,6 +29,10 @@ const CABLE: readonly (readonly [x: number, y: number])[] = [
   ...SOCKET_PLACES.slice(4),
   [1940, -8],
 ];
+const CABLE_POINTS = inSoftBows(CABLE);
+
+/** Both ends of the tube over her head: there the light leaves the cable. */
+const TUBE_ENDS = { left: 632, right: 1288 } as const;
 
 /** The room is never quite dark, and every lamp makes it a little brighter. */
 const LIGHT_WITHOUT_LAMPS = 0.5;
@@ -64,7 +69,14 @@ class Hanging {
 
 export class Strand implements Lights {
   readonly hangings = SOCKET_PLACES.map(() => new Hanging());
+  /** 1 as long as there is power, 0 when it fails. */
+  power = 1;
+  private powerNow = 1;
+  private readonly current = new Current(cableHeight);
+  /** She keeps a finger on this lamp tonight. */
+  touched: number | null = null;
   private readonly cable: Tex;
+  private readonly fingerprint: Tex;
   private view: Mat = [1, 0, 0, 1, 0, 0];
   private time = 0;
 
@@ -74,12 +86,13 @@ export class Strand implements Lights {
     private readonly pictures: LampPictures,
   ) {
     this.cable = gfx.tex(paintCable(), true);
+    this.fingerprint = gfx.tex(paintFingerprint(), true);
   }
 
   /** Brightness of the room, 0..1. */
   get light(): number {
     const lit = this.hangings.reduce((sum, { glow }) => sum + clamp(glow.x), 0);
-    return lerp(LIGHT_WITHOUT_LAMPS, LIGHT_WITH_ALL, lit / this.hangings.length);
+    return lerp(LIGHT_WITHOUT_LAMPS, LIGHT_WITH_ALL, lit / this.hangings.length) * this.powerNow;
   }
 
   /** Hangs up what the run has. */
@@ -97,6 +110,53 @@ export class Strand implements Lights {
     const { glow, swing } = this.hangings[socket];
     glow.kick(14);
     swing.kick(socket < 4 ? -0.5 : 0.5);
+  }
+
+  /** All of them at once. */
+  flareAll(): void {
+    this.hangings.forEach((hanging, socket) => hanging.lamp && this.flare(socket));
+  }
+
+  /** The sockets with light, from left to right. */
+  get litSockets(): number[] {
+    return this.hangings.flatMap(({ lamp, lit }, socket) => (lamp && lit ? [socket] : []));
+  }
+
+  putOut(socket: number): void {
+    this.hangings[socket].lit = false;
+    this.hangings[socket].swing.kick(0.6);
+  }
+
+  /** Somebody has unscrewed this lamp. */
+  take(socket: number): void {
+    this.hangings[socket].lamp = null;
+  }
+
+  /** The painting of a lamp, for showing it somewhere else. */
+  pictureFor(lamp: LampId): LampPicture | null {
+    return this.pictures[lamp] ?? this.pictures.gold ?? null;
+  }
+
+  /** Every lamp sends its light to her head. Returns how many milliseconds the last one needs. */
+  send(): number {
+    const arrivals = this.hangings.map(({ lamp, lit }, socket) => {
+      const picture = lamp && lit && this.pictures[lamp];
+      if (!picture) return 0;
+      const fromTheLeft = socket < 4;
+      const place = fromTheLeft ? socket : 7 - socket;
+      this.flare(socket);
+      const [x] = SOCKET_PLACES[socket];
+      const end = fromTheLeft ? TUBE_ENDS.left : TUBE_ENDS.right;
+      return this.current.send(x, end, picture.light, place * 0.05);
+    });
+    return Math.max(0.12, ...arrivals) * 1000;
+  }
+
+  /** This lamp is being looked at, or none. */
+  point(socket: number | null): void {
+    this.hangings.forEach((hanging, i) => {
+      hanging.hot = i === socket ? 1 : 0;
+    });
   }
 
   /** The middle of its light, on the stage. */
@@ -119,6 +179,8 @@ export class Strand implements Lights {
   update(dt: number): void {
     this.time += dt;
     for (const hanging of this.hangings) hanging.step(dt);
+    this.current.update(dt);
+    this.powerNow = damp(this.powerNow, this.power, this.power < this.powerNow ? 0.012 : 0.03, dt);
   }
 
   draw(view: Mat): void {
@@ -129,10 +191,15 @@ export class Strand implements Lights {
       if (picture) this.drawLamp(hanging, picture, SOCKET_PLACES[socket]);
       else this.drawEmptySocket(SOCKET_PLACES[socket]);
     });
+    this.current.draw((x, y, size, colour, alpha) => {
+      const [at, height] = apply(view, x, y);
+      this.shine(at, height, size, colour, alpha);
+    });
   }
 
+  /** The picture of a lamp, or of a plain one as long as its own is missing. */
   private pictureOf({ lamp }: Hanging): LampPicture | null {
-    return lamp ? (this.pictures[lamp] ?? this.pictures.gold ?? null) : null;
+    return lamp && this.pictureFor(lamp);
   }
 
   private drawEmptySocket([x, y]: readonly [number, number]): void {
@@ -142,20 +209,26 @@ export class Strand implements Lights {
 
   private drawLamp(hanging: Hanging, picture: LampPicture, [x, y]: readonly [number, number]): void {
     const { gfx } = this;
-    const level = clamp(hanging.glow.x, 0, 2);
+    const isTouched = this.touched !== null && hanging === this.hangings[this.touched];
+    const level = clamp(hanging.glow.x, 0, 2) * this.powerNow * (isTouched ? 0.25 : 1);
     const size = 1 + 0.07 * hanging.hotNow + 0.1 * clamp(level - 1);
     const hung = mul(this.view, place(x + hanging.aside.x, y, hanging.swing.x * 0.24, size));
     const inFile = picture.tex.w / picture.w;
     const at = mul(hung, place(0, 0, 0, 1 / inFile, 1 / inFile, picture.ax * inFile, picture.ay * inFile));
     const [gx, gy] = apply(hung, picture.gx - picture.ax, picture.gy - picture.ay);
 
-    if (level > 0.02) this.shine(gx, gy, 480, picture.light, 0.34 * level);
+    // Most of the light lies behind the lamp, or a white one would be nothing but a white spot.
+    const isLit = level > 0.02;
+    if (isLit) this.shine(gx, gy, 480, picture.light, 0.34 * level);
+    if (isLit) this.shine(gx, gy, picture.gr * 5.4, picture.light, 0.5 * level);
     const tint = DARK.map((dark) => lerp(dark, 1, clamp(level))) as RGB;
-    const inner = picture.light.map((c) => c * 0.22 * clamp(level - 0.2, 0, 1.2)) as RGB;
+    const flare = clamp(level - 1);
+    const inner = picture.light.map((c) => c * (0.05 * clamp(level) + 0.3 * flare)) as RGB;
     gfx.sprite(picture.tex, at, { tint, glow: inner });
-    if (level > 0.02) this.shine(gx, gy, picture.gr * 5.4, picture.light, 0.5 * level);
+    if (isLit) this.shine(gx, gy, picture.gr * 4, picture.light, 0.14 * level + 0.4 * flare);
     if (hanging.kissed) this.drawKiss(hung, picture);
-    this.drawPart(hung, hanging);
+    if (isTouched) this.drawFingerprint(hung, picture);
+    this.drawParts(hung, hanging);
   }
 
   private shine(x: number, y: number, size: number, tint: RGB, alpha: number): void {
@@ -174,12 +247,20 @@ export class Strand implements Lights {
     });
   }
 
+  /** Something sticky and pink. She has had cake. */
+  private drawFingerprint(hung: Mat, { gx, gy, ax, ay }: LampPicture): void {
+    const print = this.fingerprint;
+    this.gfx.sprite(print, mul(hung, place(gx - ax, gy - ay, 0.25, 0.62, 0.62, print.w / 2, print.h / 2)));
+  }
+
   /** A coloured lamp gives one of her parts one more lie. Its sign hangs at the socket. */
-  private drawPart(hung: Mat, { lamp }: Hanging): void {
-    const part = lamp && PART_OF_COLOUR[lampKind(lamp).colour];
-    if (!part) return;
-    const sign = this.art.stamp[part];
-    this.gfx.sprite(sign, mul(hung, place(-40, 16, -0.12, 0.27, 0.27, sign.w / 2, sign.h / 2)));
+  private drawParts(hung: Mat, { lamp }: Hanging): void {
+    if (!lamp) return;
+    PARTS_OF_COLOUR[lampKind(lamp).colour].forEach((part, nth) => {
+      const sign = this.art.stamp[part];
+      const at = place(-40, 16 + nth * 38, -0.12, 0.27, 0.27, sign.w / 2, sign.h / 2);
+      this.gfx.sprite(sign, mul(hung, at));
+    });
   }
 }
 
@@ -187,8 +268,41 @@ function paintCable(): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = 1920;
   canvas.height = 140;
-  stroke(canvas.getContext('2d')!, inSoftBows(CABLE), INK, 0.25);
+  stroke(canvas.getContext('2d')!, CABLE_POINTS, INK, 0.25);
   return canvas;
+}
+
+/** The lines of a fingertip, in pink. */
+function paintFingerprint(): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = 130;
+  canvas.height = 170;
+  const ctx = canvas.getContext('2d')!;
+  ctx.fillStyle = 'rgba(255, 61, 139, 0.55)';
+  ctx.beginPath();
+  ctx.ellipse(65, 85, 52, 74, 0, 0, Math.PI * 2);
+  ctx.fill();
+  const LINES = 6;
+  for (let i = 0; i < LINES; i++) {
+    const size = 1 - i / LINES;
+    const arch = Array.from({ length: 13 }, (_, k): P3 => {
+      const angle = Math.PI * (1.12 + (k / 12) * 0.76 * 1.02);
+      return [65 + Math.cos(angle) * 50 * size, 96 + Math.sin(angle) * 74 * size + i * 9, 6];
+    });
+    stroke(ctx, arch, '#a3104f', 0.35, i + 1);
+  }
+  return canvas;
+}
+
+/** How high the cable hangs at this place. */
+function cableHeight(x: number): number {
+  const next = Math.max(
+    1,
+    CABLE_POINTS.findIndex(([px]) => px >= x),
+  );
+  const [x0, y0] = CABLE_POINTS[next - 1];
+  const [x1, y1] = CABLE_POINTS[next];
+  return lerp(y0, y1, clamp((x - x0) / Math.max(1, x1 - x0)));
 }
 
 /** Points between the sockets, so that the cable hangs in soft bows. */

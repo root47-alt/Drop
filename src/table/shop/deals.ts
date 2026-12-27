@@ -55,7 +55,6 @@ function showLamp(counter: Counter, before: Run, offer: number, socket: number):
     name: g.tr(name),
     price: String(price),
   });
-  g.first(`lamp.${id}`);
   offers.all[offer].sell();
   mine.lift(lamp);
   const from = { place: offers.all[offer].hook, size: OFFER_SIZE };
