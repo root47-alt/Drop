@@ -30,13 +30,14 @@ export class Album {
 
   constructor(
     private readonly g: Game,
-    private readonly pictures: readonly Picture[],
+    pictures: readonly Picture[],
     private readonly sticker: StickerId,
   ) {
     const { name, text } = stickerKind(sticker);
     this.inHand = h('i.sp-sticker.held', { style: { backgroundImage: stickerUrl(sticker) } });
     this.cards = pictures.map((picture, i) => this.card(picture, i));
     this.notNow = btn(g.tr(SHOP.notNow), () => this.answer(null), { seed: 5, key: 'back' });
+    this.notNow.addEventListener('pick', () => this.lookAt(null));
     this.el.append(
       h('h2', null, g.tr(SHOP.whichPicture)),
       h('p.what', null, h('b', null, g.tr(name)), ' ', ...inColours(g.tr(text))),
@@ -47,7 +48,8 @@ export class Album {
     );
   }
 
-  private card({ id, sticker }: Picture, i: number): HTMLElement {
+  private card(picture: Picture, i: number): HTMLElement {
+    const { id, sticker } = picture;
     const { name, volts } = PICTURES[id];
     const card = h(
       'button.sp-picture',
@@ -59,7 +61,7 @@ export class Album {
       h('b', null, `${volts} V`),
       sticker && h('i.sp-sticker', { style: { backgroundImage: stickerUrl(sticker) } }),
     );
-    card.addEventListener('pick', () => this.lookAt(i));
+    card.addEventListener('pick', () => this.lookAt(picture));
     return card;
   }
 
@@ -82,9 +84,9 @@ export class Album {
   }
 
   /** A picture has room for one sticker, so the old one comes off. */
-  private lookAt(i: number): void {
+  private lookAt(picture: Picture | null): void {
     const { g } = this;
-    const old = this.pictures[i].sticker;
+    const old = picture?.sticker;
     this.warning.textContent = old ? g.tr(SHOP.replaces, { name: g.tr(stickerKind(old).name) }) : '';
   }
 

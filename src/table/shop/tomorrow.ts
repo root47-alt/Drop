@@ -33,7 +33,7 @@ export class Tomorrow {
     const { name, text, advice } = houseRule(id);
     const { g } = this;
     return h(
-      'p.rule',
+      'p.sp-rule',
       null,
       h('b', null, g.tr(name)),
       h('span', null, g.tr(text)),
