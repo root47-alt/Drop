@@ -146,5 +146,5 @@ export class Ui {
   /** The clock and the name of the night, on black. */
   title(clock: string, name: T | string): HTMLElement { const e = h('div.card', null, h('div.clock', null, clock), h('div.name', null, tr(name))); this.top.append(e); return e; }
   corner(kind: 'menu' | 'skip', fn: () => void): HTMLElement { const name = (): string => tr(kind === 'menu' ? S.menu : S.skip), b = h(`button.corner.${kind}`, { onclick: fn, title: name(), onpointerenter: () => { b.title = name(); } }, h('i')); b.style.backgroundImage = blotShape(104, kind === 'menu' ? 2 : 5); this.root.append(b); return b; }
-  reset(): void { this.hush(); this.waiter = this.ear = this.look = null; this.pick = null; clear(this.layer); clear(this.hud); clear(this.top); }
+  reset(): void { this.root.classList.remove('last'); this.hush(); this.waiter = this.ear = this.look = null; this.pick = null; clear(this.layer); clear(this.hud); clear(this.top); }
 }

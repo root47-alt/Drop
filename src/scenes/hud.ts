@@ -1,5 +1,7 @@
 import { STAMP, iconUrl, bulbUrl } from '../art/icons.ts';
 import { h, clear } from '../engine/dom.ts';
+import { clamp } from '../engine/ease.ts';
+import { vibrate } from '../engine/input.ts';
 import { items } from '../content/index.ts';
 import type { RuleId, TrickId } from '../content/types.ts';
 import { onLang, type T } from '../engine/i18n.ts';
@@ -14,23 +16,40 @@ import { PAGE, PART, S } from '../ui/strings.ts';
 
 /** What a trick does, and when it does nothing: whoever keeps it for the last two cards has to know before they get there. */
 export const trickText = (g: Pick<Game, 'tr'>, id: TrickId): string => { const x = items.tricks[id]; return g.tr(x?.rule ?? '') + (id === 'photo' || id === 'sweater' ? '' : ' ' + g.tr(S.notLast)); };
+const ROUND = 'M100 17C146 15 185 53 183 101C182 148 146 184 99 183C53 182 16 146 17 99C18 53 54 19 99 17', RING = `<svg viewBox="0 0 200 200" fill="none" stroke-linecap="round"><path class="t" d="${ROUND}"/><path class="l" d="${ROUND}"/><path class="f" pathLength="100" d="${ROUND}"/></svg>`;
+/** Holding a bulb is the same everywhere: a ring fills up around it, and whoever lets go too early sees what was missing. `heavy`: this one does not want to go out. `call`: a bulb that asks to be held. */
+export class Grip {
+  i = -1; private held = 0; private over = -1;
+  constructor(private g: Game, private hud: Hud, private o: { need: () => number; done: (i: number) => void; heavy?: () => boolean; call?: () => number }) {}
+  start(i: number): boolean { const { g } = this; if (!g.world.bulbs[i]?.on) return false; this.i = i; this.held = 0; g.snd.sfx('bulb_squeak', { vol: 0.8 }); return true; }
+  stop(early = true): void { const { g } = this, i = this.i; if (i < 0) return; this.i = -1; g.world.bulbs[i].hold = 0; g.world.hush = 0; this.hud.feeding(0); if (early) { this.hud.longer(); g.snd.sfx('bulb_squeak', { vol: 0.45, rate: 0.8 }); } }
+  /** The pointer is over this bulb, or over none. */
+  hover(i: number): void { const w = this.g.world; this.over = i >= 0 && w.bulbs[i].on ? i : -1; w.bulbs.forEach((b, k) => { b.hot = k === this.over ? 1 : 0; }); if (this.i >= 0 && i !== this.i) this.stop(); }
+  tick(dt: number): void {
+    const { g, o } = this, w = g.world; if (this.i < 0) { const c = this.over >= 0 ? this.over : o.call?.() ?? -1; this.hud.ring(c >= 0 && w.bulbs[c].on ? w.bulbAt(c) : null, 0, this.over < 0); return; }
+    const i = this.i, before = this.held, heavy = !!o.heavy?.(), k = clamp((this.held += dt) / o.need()); w.bulbs[i].hold = k; w.hush = heavy ? k * 0.5 : k; this.hud.feeding(k); const [x, y] = w.bulbAt(i), shiver = heavy ? 2 + 5 * k : 0; this.hud.ring([x + (Math.random() - 0.5) * shiver, y + (Math.random() - 0.5) * shiver], k);
+    if (heavy) { w.shake(dt * 2.4 * k); if (Math.floor(this.held * 2.2) !== Math.floor(before * 2.2)) { g.snd.sfx('heartbeat', { vol: 0.5 + 0.5 * k }); vibrate(12); } }
+    if (k >= 1) { this.stop(false); this.hud.ring(null); o.done(i); }
+  }
+  end(): void { this.i = this.over = -1; this.g.world.hush = 0; this.g.world.bulbs.forEach((b) => { b.hold = b.hot = 0; }); this.hud.feeding(0); this.hud.ring(null); }
+}
 /** Notebook, tricks and buttons around the table. */
 export class Hud {
   private notes = h('div.notes.away'); private head = h('div.head'); private rows = new Map<Part, { row: HTMLElement; em: HTMLElement; now: string }>();
   private bag = h('div.tricks'); private stake = h('div.stakebox'); private tip = h('div.tip.off'); private keys = h('div.keys'); private wall = h('div.wall'); private wallAt = -1;
   private page = h('div.onyou.away'); private lines = new Map<'hold' | 'let' | 'lift' | 'home', HTMLElement>(); private open = false; private guess = new Map<Part, 0 | 1 | 2>(); private last: [Belief, HandState, readonly Part[] | null] | null = null;
-  readonly feed: HTMLButtonElement; readonly take: HTMLButtonElement; private bar = h('span.bar'); private tipFor: TrickId | null = null; trickAt = -1;
+  readonly feed: HTMLButtonElement; readonly take: HTMLButtonElement; private halo = h('div.halo.off', { html: RING }); private word = h('b'); private tipFor: TrickId | null = null; trickAt = -1;
   onTrick: (id: TrickId) => void = () => {}; onFeed: (down: boolean) => void = () => {}; onTake: () => void = () => {};
 
   constructor(private g: Game) {
     const hud = g.ui.hud; this.notes.append(this.head, ...PARTS.map((p) => { const em = h('em'), row = h('div.row', { onclick: () => this.pencil(p) }, h('i', { style: { backgroundImage: iconUrl(p, 108, STAMP[p]) } }), em); this.rows.set(p, { row, em, now: '' }); return row; }));
-    this.feed = h('button.feed.off', { onpointerdown: () => this.onFeed(true), onpointerup: () => this.onFeed(false), onpointerleave: () => this.onFeed(false), onpointercancel: () => this.onFeed(false) }, h('i', { style: { backgroundImage: bulbUrl('warm') } }), h('span.label', null, g.tr(S.light)), h('small', null, g.tr(S.lightHold)), this.bar) as HTMLButtonElement;
-    this.take = h('button.takeit.off', { onclick: () => this.onTake() }, g.tr(S.take)) as HTMLButtonElement; hud.append(this.notes, this.page, this.stake, this.bag, this.feed, this.take, this.tip, this.keys, this.wall); this.rules(g.run?.rules ?? []);
-    this.notes.style.backgroundImage = paperShape(378, 330, 4, '#fff6e4', '#0b0712', true); const off = onLang(() => { if (this.notes.isConnected) this.again(); else off(); }); this.feed.style.backgroundImage = brushShape(470, 96, 3, '#07050b', '#ffc861'); this.take.style.backgroundImage = brushShape(400, 150, 2, '#d9155a', '#07050b'); clear(this.keys);
+    this.feed = h('button.feed.off', { onpointerdown: () => this.onFeed(true), onpointerup: () => this.onFeed(false), onpointerleave: () => this.onFeed(false), onpointercancel: () => this.onFeed(false) }, h('span.bar'), h('i', { style: { backgroundImage: bulbUrl('warm') } }), h('span.label', null, g.tr(S.light)), h('small', null, h('span', null, g.tr(S.lightHold)), h('kbd', { 'data-b': 'X' }, 'F'))) as HTMLButtonElement; this.word.textContent = g.tr(S.lightHold); this.halo.append(this.word);
+    this.take = h('button.takeit.off', { onclick: () => this.onTake() }, g.tr(S.take)) as HTMLButtonElement; hud.append(this.notes, this.page, this.stake, this.bag, this.halo, this.feed, this.take, this.tip, this.keys, this.wall); this.rules(g.run?.rules ?? []);
+    this.notes.style.backgroundImage = paperShape(378, 330, 4, '#fff6e4', '#0b0712', true); const off = onLang(() => { if (this.notes.isConnected) this.again(); else off(); }); this.feed.style.backgroundImage = brushShape(400, 108, 3, '#07050b', '#ffc861'); this.take.style.backgroundImage = brushShape(400, 150, 2, '#d9155a', '#07050b'); clear(this.keys);
   }
   /** What stands on the table right now, so that a change of language in the options reaches it too. */
   private now: { acting?: number; stake?: number; feed?: T; take?: T; notes?: Parameters<Hud['write']> } = {};
-  private again(): void { const n = this.now; this.feed.querySelector('small')!.textContent = this.g.tr(S.lightHold); if (n.acting !== undefined) this.masks(n.acting); if (n.stake !== undefined) this.price(n.stake); this.feed.querySelector('.label')!.textContent = this.g.tr(n.feed ?? S.light); this.take.textContent = this.g.tr(n.take ?? S.take); if (n.notes) { for (const r of this.rows.values()) r.now = ''; this.write(...n.notes); } this.hideTip(); }
+  private again(): void { const n = this.now; this.word.textContent = this.feed.querySelector('small span')!.textContent = this.g.tr(S.lightHold); if (n.acting !== undefined) this.masks(n.acting); if (n.stake !== undefined) this.price(n.stake); this.feed.querySelector('.label')!.textContent = this.g.tr(n.feed ?? S.light); this.take.textContent = this.g.tr(n.take ?? S.take); if (n.notes) { for (const r of this.rows.values()) r.now = ''; this.write(...n.notes); } this.hideTip(); }
   // ---------------------------------------------------------------- notebook
   show(on: boolean): void { this.notes.classList.toggle('away', !on); if (!on) this.shut(); this.stake.classList.toggle('off', !on); this.bag.classList.toggle('away', !on); if (!on) { this.feed.classList.add('off'); this.take.classList.add('off'); this.hideTip(); this.hint(''); } }
   /** She has got a light: for this one draw nothing about her is acted. */
@@ -70,13 +89,19 @@ export class Hud {
   talk(parts: readonly Part[]): void { for (const [p, r] of this.rows) r.row.classList.toggle('talk', parts.includes(p)); }
   row(p: Part): HTMLElement { return this.rows.get(p)!.row; }
   // ---------------------------------------------------------------- price, buttons
-  price(n: number, all = false): void { this.now.stake = n; this.stake.textContent = this.g.tr(all ? S.stakeAll : n > 0 ? S.stake : S.free, { n }); this.stake.classList.toggle('hot', n >= 3 || all); this.stake.classList.toggle('all', all); }
+  /** Below zero: there is no light left that could be at stake. */
+  price(n: number, all = false): void { this.now.stake = n; this.stake.textContent = n < 0 ? '' : this.g.tr(all ? S.stakeAll : n > 0 ? S.stake : S.free, { n }); this.stake.classList.toggle('hot', n >= 3 || all); this.stake.classList.toggle('all', all); }
   /** The last two cards: no numbers now. */
   close(on: boolean): void { this.stake.style.opacity = on ? '0' : ''; }
   /** Each key also carries the button that does the same on a pad; style.css shows whichever was used last. */
   hint(html: string): void { this.keys.innerHTML = html.replace(/<kbd>(OK|F|E)</g, (_m, k: string) => `<kbd data-b="${{ OK: 'A', F: 'X', E: 'Y' }[k]}">${k}<`); }
-  canFeed(on: boolean, label: T = S.light): void { this.now.feed = label; this.feed.classList.toggle('off', !on); const e = this.feed.querySelector('.label'); if (e) e.textContent = this.g.tr(label); }
-  feeding(k: number): void { this.bar.style.width = `${Math.round(k * 420)}px`; }
+  /** `quiet`: it would change nothing now, because nothing about her is acted. */
+  canFeed(on: boolean, label: T = S.light, quiet = false): void { this.now.feed = label; this.feed.classList.toggle('off', !on); this.feed.classList.toggle('quiet', quiet); if (!on) this.ring(null); const e = this.feed.querySelector('.label'); if (e) e.textContent = this.g.tr(label); }
+  feeding(k: number): void { this.feed.style.setProperty('--k', k.toFixed(3)); }
+  /** The ring around a bulb that can be held: empty while you point at it, and it fills up while you hold. `call`: this is the one, look. */
+  ring(at: readonly [number, number] | null, k = 0, call = false): void { const e = this.halo; e.classList.toggle('off', !at); if (!at) return; e.style.left = `${at[0]}px`; e.style.top = `${at[1]}px`; e.style.setProperty('--k', k.toFixed(3)); e.classList.toggle('call', call); }
+  /** Let go too early: the word that says what to do jumps. */
+  longer(): void { for (const e of [this.halo, this.feed]) { e.classList.remove('more'); void e.offsetWidth; e.classList.add('more'); } }
   canTake(on: boolean, label: T = S.take): void { this.now.take = label; this.take.classList.toggle('off', !on); this.take.textContent = this.g.tr(label); }
   // ---------------------------------------------------------------- tricks
   tricks(list: readonly TrickId[], ok: (id: TrickId) => boolean): void {
