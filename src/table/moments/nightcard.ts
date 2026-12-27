@@ -82,7 +82,7 @@ function uncover(el: HTMLElement, from: number, to: number): void {
 
 function strokeAcross(seed: number): string {
   const { w, h: height } = STROKE;
-  const pull = (fill: string): string => swash(w, height - 14, { seed, fill, dry: 17, run: 0.55 });
+  const pull = (fill: string): string => swash(w, height - 14, { seed, fill, dry: 17, run: 0.3 });
   return uri(w, height, group(pull(PINK), 0, 14) + pull(INK));
 }
 
