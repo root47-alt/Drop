@@ -1,7 +1,7 @@
 /** Watt's counter between two nights, and everything that lies on it. The rules decide, the counter shows what happened. */
 import { SHOP } from '../../content/shop.ts';
 import { TABLE } from '../../content/table.ts';
-import { FIRST_LINE, LAST_EVENING_LINE, SOBER_LINE, WELCOME_LINES } from '../../content/watt.ts';
+import { FIRST_LINE, LAST_EVENING_LINE, ONCE_MORE_LINE, WELCOME_LINES } from '../../content/watt.ts';
 import { h } from '../../engine/dom.ts';
 import { outQuad } from '../../engine/ease.ts';
 import type { T } from '../../engine/i18n.ts';
@@ -151,7 +151,7 @@ export class Counter {
   }
 
   private welcome(): T {
-    if (this.run.again) return SOBER_LINE;
+    if (this.run.again) return ONCE_MORE_LINE;
     if (this.run.night === NIGHTS - 2) return LAST_EVENING_LINE;
     return this.g.first('shop.welcome') ? FIRST_LINE : this.oneOf('welcome', WELCOME_LINES);
   }

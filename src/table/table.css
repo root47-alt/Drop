@@ -194,10 +194,10 @@
 .tb-trick {
   width: 100px;
   height: 100px;
-  padding: 8px;
   border-radius: 16px;
-  /* Some tricks are tall and some are wide. All of them fit into a pocket. */
-  background: rgba(20, 10, 36, 0.6) center / contain no-repeat content-box border-box;
+  padding: 9px;
+  background: rgba(20, 10, 36, 0.6) center / contain no-repeat content-box;
+  background-clip: border-box;
   border: 4px solid var(--ink);
 }
 .tb-trick.empty {

@@ -10,10 +10,13 @@ export const SHOP = {
   noPocket: t('no pocket', 'sin bolsillo'),
   isNew: t('new', 'nueva'),
   fuse: t('Spare fuse', 'Fusible de repuesto'),
-  fuseText: t('If she stays sober, the night begins again.', 'Si sigue sobria, la noche empieza otra vez.'),
+  fuseText: t(
+    'If you do not make her dizzy in time, the night begins again.',
+    'Si no la mareas a tiempo, la noche empieza otra vez.',
+  ),
   others: t('Show me others', 'Enséñame otras'),
   leave: t('Good night, Watt', 'Buenas noches, Watt'),
-  /** She stayed sober: the same night once more. */
+  /** She did not get dizzy enough: the same night once more. */
   onceMore: t('Night {n} once more', 'Otra vez la noche {n}'),
   tomorrow: t('Tomorrow: night {n}', 'Mañana: noche {n}'),
   /** In front of what she has done all day, see `training` in nights.ts. */
