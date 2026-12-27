@@ -13,8 +13,12 @@
 .tb.shop .tb-trick:is(button) {
   pointer-events: auto;
 }
-.tb.shop.busy * {
+.tb.shop:is(.busy, .gone) * {
   pointer-events: none !important;
+}
+/* On the way back to the table everything is gone before you are there. */
+.tb.shop.gone > * {
+  transition: opacity 0.16s;
 }
 /* Papers about deeds that you have done hang above everything else here, side by side, so that tomorrow stays readable. The button for the pause is in the corner. */
 :root:has(.tb.shop) .fr-deeds {
@@ -28,11 +32,6 @@
   position: absolute;
   inset: 0;
   isolation: isolate;
-  transition: opacity 0.16s;
-}
-.sp.leaving {
-  opacity: 0;
-  pointer-events: none;
 }
 .sp > * {
   position: absolute;
