@@ -20,10 +20,10 @@ export function installMenu(g: Game): void {
   let open = false; const go = async (): Promise<void> => { document.querySelector<HTMLElement>('.tm-leave')?.click(); if (open || !playing(g)) return; open = true; try { await pause(g); } finally { open = false; } }; g.onMenu = () => void go(); const b = g.ui.corner('menu', () => void go()); b.classList.add('off'); pokes(g); keepRoll(g);
   // The button hangs outside the layers that a new flow clears. It belongs to a running week and to nothing else.
   setInterval(() => { show(b, playing(g) && !open); hint(); }, 120);
-  // Somebody has lost for the first time and has never looked at the rules: once, the button tells where they are. Not in an ending, where there is nothing left to look up.
+  // Somebody has lost for the first time and has never looked at the rules: once, the button tells where they are. It waits for your turn, when nobody is speaking and you have the time to go there.
   let tag: HTMLElement | null = null, left = 0; const hint = (): void => {
     if (tag) { if (!playing(g) || open || g.finale) { tag.remove(); tag = null; } else if (!g.paused && (left -= 0.12) < 0) { tag.classList.remove('now'); if (left < -0.4) { tag.remove(); tag = null; } } return; }
-    if (!g.data.n.lost || g.robot || open || g.finale || !playing(g) || g.world.black || g.ui.choosing || g.ui.top.childElementCount || g.navs.length || g.data.taught.includes('t.book') || !g.first('hint.rules')) return;
+    if (!g.data.n.lost || g.robot || open || g.finale || !playing(g) || g.spot !== 'draw' || g.ui.talking || g.ui.choosing || g.ui.top.childElementCount || g.navs.length || g.data.taught.includes('t.book') || !g.first('hint.rules')) return;
     tag = h('div.nook.l.now', null, cap('menu'), h('span', null, g.tr(M.rulesHere))); b.after(tag); note(tag, { seed: 8, drop: 5, line: 4, bow: 0.6 }); left = 9; g.snd.sfx('page', { vol: 0.5 }); b.animate([{ transform: 'rotate(-14deg) scale(1.3)' }, { transform: 'rotate(9deg) scale(1.15)' }, {}], { duration: 420, easing: 'ease-out' });
   };
 }

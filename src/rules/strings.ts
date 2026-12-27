@@ -1,0 +1,83 @@
+/** What hangs on your string when a run begins. Every one of them asks for another way to play. */
+import { t } from '../content/t.ts';
+import type { T } from '../engine/i18n.ts';
+import type { DeedId } from './deeds.ts';
+import type { LampId } from './lamps.ts';
+
+export interface StringKind {
+  name: T;
+  text: T;
+  lamps: LampId[];
+  dust?: number;
+  /** Eight, if nothing else is said. */
+  sockets?: number;
+  /** Rounds a night: four, if nothing else is said. */
+  rounds?: number;
+  /** So many of your pictures already have a sticker. */
+  stickers?: number;
+  /** What she can take is multiplied by this. */
+  limit?: number;
+  /** You have it only after this deed. */
+  deed?: DeedId;
+}
+
+export const STRINGS = {
+  leftovers: {
+    name: t("WATT'S LEFTOVERS", 'LAS SOBRAS DE WATT'),
+    text: t('A rose, a mint and a violet bulb.', 'Un foco rosa, uno menta y uno violeta.'),
+    lamps: ['rose', 'mint', 'violet'],
+  },
+  birthday: {
+    name: t('BIRTHDAY', 'CUMPLEAÑOS'),
+    text: t('Two candle bulbs. They burn down.', 'Dos focos vela. Se consumen.'),
+    lamps: ['candle', 'candle'],
+    deed: 'win',
+  },
+  savings: {
+    name: t('SAVINGS', 'AHORROS'),
+    text: t('One warm bulb, and 12 dust in a jar.', 'Un foco cálido y 12 de polvo en un frasco.'),
+    lamps: ['warm'],
+    dust: 12,
+    deed: 'rich',
+  },
+  gossip: {
+    name: t('GOSSIP', 'CHISME'),
+    text: t(
+      'Red, rose, mint and violet: all of her lies more.',
+      'Rojo, rosa, menta y violeta: toda ella miente más.',
+    ),
+    lamps: ['red', 'rose', 'mint', 'violet'],
+    deed: 'confession',
+  },
+  album: {
+    name: t('STICKER ALBUM', 'ÁLBUM DE CALCOMANÍAS'),
+    text: t(
+      'One warm bulb. Six of your pictures have a sticker.',
+      'Un foco cálido. Seis de tus imágenes tienen calcomanía.',
+    ),
+    lamps: ['warm'],
+    stickers: 6,
+    deed: 'stickers',
+  },
+  shortCord: {
+    name: t('SHORT CORD', 'CABLE CORTO'),
+    text: t(
+      'Only four sockets, but five rounds a night.',
+      'Solo cuatro enchufes, pero cinco rondas por noche.',
+    ),
+    lamps: ['warm', 'warm'],
+    sockets: 4,
+    rounds: 5,
+    deed: 'dark',
+  },
+  jumpStart: {
+    name: t('JUMP START', 'ARRANQUE CON CABLES'),
+    text: t('A battery lamp, a spark bulb and a fuse.', 'Una lámpara de pilas, un foco chispa y un fusible.'),
+    lamps: ['battery', 'spark', 'fuse'],
+    deed: 'blackouts',
+  },
+} satisfies Record<string, StringKind>;
+
+export type StringId = keyof typeof STRINGS;
+export const STRING_IDS = Object.keys(STRINGS) as StringId[];
+export const stringKind = (id: StringId): StringKind => STRINGS[id];

@@ -124,7 +124,7 @@ const BILL = { w: 520, h: 484, x: 40, wide: 440, size: 43, gap: 5, yours: 48 } a
 const ROOF = { bill: { y: 52, high: 392 }, roll: { y: 96, high: 344 } } as const;
 const KIND: Record<Spot, Kind> = {
   table: { size: (l) => [Math.max(l.w, 470) + 230, Math.max(l.h, 150) + 84], room: (seed) => ({ wide: 860, high: 262, sizes: [190, 150, 124, 108, 94, 82, 72, 64, 58], gap: 0.98, seed }), paint: film, pen: plough, at: [1010, 172, -0.012] },
-  book: { size: () => [1200, 396], room: (seed) => ({ wide: 1040, high: 84, sizes: [78, 72, 66, 60, 54, 48, 43], gap: 1.05, left: true, seed, shake: 0.6 }), paint: (c, w, h) => book(c, w, h, RULE), pen: (...a) => ink(...a, '#2a1240', 1.24), at: [960, 206, 0.012], from: [112, 72] },
+  book: { size: () => [1200, 396], room: (seed) => ({ wide: 1040, high: 84, sizes: spaceless(getLang()) ? [62, 57, 52, 47, 43] /* a Chinese sign fills its whole square: any bigger, and two rows touch */ : [78, 72, 66, 60, 54, 48, 43], gap: 1.05, left: true, seed, shake: 0.6 }), paint: (c, w, h) => book(c, w, h, RULE), pen: (...a) => ink(...a, '#2a1240', 1.24), at: [960, 206, 0.012], from: [112, 72] },
   square: { size: () => [700, 470], room: (seed) => ({ wide: 570, high: 350, sizes: [96, 84, 74, 66, 58, 50], gap: 1.04, left: true, seed, shake: 0.8 }), paint: square, pen: (...a) => ink(...a, '#2a1240'), at: [960, 190, -0.05] },
   glass: { size: () => [PANES.w * 1.5, PANES.h * 1.5], room: pane([92, 84, 78, 72, 66, 60, 54]), paint: () => {}, pen: dab, at: [0, 0, 0] },
   fog: { size: () => [PANES.w * 1.5, PANES.h * 1.5], room: pane([86, 80, 74, 68, 62, 56, 50]), paint: () => {}, pen: wipe, at: [0, 0, 0] },
@@ -177,12 +177,14 @@ export class Slates {
   /** The line is over, she has to finish her drawing. */
   hurry(): void { for (const s of this.list) s.art?.hurry(); }
   /** Something that is there at once, and that nobody wipes away: the word she missed. */
-  leave(text: T, wiping = false): void { this.list = this.list.filter((x) => { if (x.stays) this.g.free(x.tex); return !x.stays; }); const say = (): string => quoted(tr(text)), laid = lay(say(), { wide: 420, high: 130, sizes: [118, 100, 86, 74, 62], seed: 41 }); if (!laid.list.length) return; const s = this.make('table', laid, say); Object.assign(s, { px: 1700, py: 214, r: 0.07, k: 0.8, stays: text, ...(wiping ? { under: true, to: 0 } : {}) }); this.bend(s); this.fill(s); this.list.push(s); }
+  leave(text: T, wiping = false): void { this.list = this.list.filter((x) => { if (x.stays) this.g.free(x.tex); return !x.stays; }); const say = (): string => quoted(tr(text)), laid = lay(say(), { wide: 420, high: 130, sizes: [118, 100, 86, 74, 62], seed: 41 }); if (!laid.list.length) return; const s = this.make('table', laid, say); Object.assign(s, { px: 1800, py: 214, r: 0.07, k: 0.8, stays: text, ...(wiping ? { under: true, to: 0 } : {}) }); this.bend(s); this.fill(s); this.list.push(s); }
   /** A paper is held up beside her. */ get beside(): boolean { return this.list.some((s) => held(s.on) && s.to === 1); }
   /** Her inner voice and the printed rules stand at the same place: the paper goes down for them. */
   lower(): void { for (const s of this.list) if (held(s.on) && s.to) this.away(s.on); }
   up(on: Spot): boolean { return this.list.some((s) => s.on === on && s.to === 1); }
   get left(): T | null { return this.list.find((s) => s.stays)?.stays ?? null; }
+  /** The word that nobody wiped away makes room: in the evening it lies at least this far to the right, where the narrator's box does not cover half of it, and in the endings it is gone (null), because other things stand on that side of the table. The next night puts it back. */
+  budge(x: number | null): void { for (const s of this.list) if (s.stays) { if (x === null) s.to = 0; else if (s.px < x) { s.px = x; this.bend(s); } } }
   /** What lay in the middle makes room. Dust with words in it goes to the side of the table, an empty patch is used up. */
   aside(on?: Spot): void { let i = 0; for (const o of [...this.list].reverse()) { if (o.stays || o.clean !== undefined) continue; if (o.on !== 'table') { if (!on || o.on === on || place3(on) === place3(o.on)) o.to = 0; continue; } const p = OLD[i]; if (!p || empty(o)) { o.to = 0; continue; } i++; o.art?.finish(); if (o.px === p.px && o.py === p.py) continue; Object.assign(o, p, { k: Math.min(0.6, 470 / o.c.width), alpha: 0, to: 0.66 }); this.bend(o); } if (!on || this.now?.to !== 1) this.free(); }
   /** One kind of thing is taken away. */

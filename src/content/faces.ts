@@ -40,6 +40,13 @@ export const reads: Record<'holdTake' | 'holdLeave' | 'letTake' | 'letLeave', Ba
   ],
 };
 
+/** You have lost in Noa's sweater. She has won and gets nothing for it, and nobody but her is to blame. */
+export const wool: Bark[] = [
+  { pose: { eyes: 'closed', mouth: 'pout', ant: 'flat', wings: 'fold' }, say: t("Mommy WINS! And she's not THIRSTY. She's OFFENDED.", '¡Ganó MAMI! Y no tiene SED. Está OFENDIDA.') },
+  { pose: { eyes: 'away', mouth: 'pout', ant: 'flat', wings: 'fold' }, say: t('Keep your light, lampy. Mommy is not THAT kind of moth.', 'Quédate con tu luz, lamparita. Mami no es ESA clase de polilla.') },
+  { pose: { eyes: 'sad', mouth: 'flat', ant: 'droop', wings: 'droop' }, say: t("There's a cold SHEEP somewhere, lampy. Now Mommy can't EAT.", 'Por ahí hay una OVEJA con frío, lamparita. Así Mami no puede COMER.') },
+];
+
 /** You took the dust off her wings. What she writes about it, by how much of them is left, from none to four of five. Every one can come only once, because it only ever gets less. */
 export const dusted: Beat[] = [
   { write: t("that's all there was.", 'eso era todo.'), pose: { eyes: 'away', ant: 'droop', wings: 'fold' } },

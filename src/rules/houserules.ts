@@ -1,0 +1,218 @@
+/**
+ * House rules turn a night upside down. One sees them on her, on the light, on the cards or on the table.
+ * She never wears anything else for them. Every house rule has an answer, and Watt tells it.
+ */
+import { t } from '../content/t.ts';
+import type { T } from '../engine/i18n.ts';
+import type { Part, Run } from './model.ts';
+
+export interface HouseRuleKind {
+  name: T;
+  /** What one sees of it. */
+  sign: T;
+  /** One sentence, always true. */
+  text: T;
+  /** What helps. */
+  advice: T;
+  /** The first night on which it can come, counted from 0. */
+  from: number;
+  /** What she can take is multiplied by this. */
+  limit?: number;
+  /** This part of her stays silent. */
+  silent?: Part;
+}
+
+export const HOUSE_RULES = {
+  eyesShut: {
+    name: t('EYES SHUT', 'OJOS CERRADOS'),
+    sign: t('She plays with her eyes closed.', 'Ella juega con los ojos cerrados.'),
+    text: t('Her eyes never point tonight.', 'Esta noche sus ojos no señalan nada.'),
+    advice: t(
+      'The other three speak more often. Their slips run out sooner.',
+      'Las otras tres hablan más. Se les acaban antes los papelitos.',
+    ),
+    from: 2,
+    silent: 'eyes',
+  },
+  flatAntennae: {
+    name: t('FLAT ANTENNAE', 'ANTENAS APLASTADAS'),
+    sign: t('She presses her antennae flat to her hair.', 'Ella se aplasta las antenas contra el pelo.'),
+    text: t('Her antennae never point tonight.', 'Esta noche sus antenas no señalan nada.'),
+    advice: t('Lean on her eyes, her wings and her mouth.', 'Fíjate en sus ojos, sus alas y su boca.'),
+    from: 2,
+    silent: 'antennae',
+  },
+  foldedWings: {
+    name: t('FOLDED WINGS', 'ALAS PLEGADAS'),
+    sign: t('She folds her wings tight behind her back.', 'Ella pliega las alas bien pegadas a la espalda.'),
+    text: t('Her wings never point tonight.', 'Esta noche sus alas no señalan nada.'),
+    advice: t('Lean on her eyes, her antennae and her mouth.', 'Fíjate en sus ojos, sus antenas y su boca.'),
+    from: 2,
+    silent: 'wings',
+  },
+  openBook: {
+    name: t('OPEN BOOK', 'LIBRO ABIERTO'),
+    sign: t(
+      'She is so excited that everything on her fidgets.',
+      'Está tan emocionada que no se le queda quieto nada.',
+    ),
+    text: t('Three parts point at every card.', 'En cada carta señalan tres partes.'),
+    advice: t('More lies to catch, fewer quiet cards.', 'Más mentiras que descubrir, menos cartas calladas.'),
+    from: 2,
+  },
+  looseContact: {
+    name: t('LOOSE CONTACT', 'FALSO CONTACTO'),
+    sign: t(
+      'The light flickers. For every third card it is off.',
+      'La luz parpadea. En cada tercera carta se va.',
+    ),
+    text: t(
+      'Every third card nobody points, and a pair brings +4 A.',
+      'En cada tercera carta nadie señala, y un par da +4 A.',
+    ),
+    advice: t('Stop before the dark, or gamble.', 'Para antes de la oscuridad, o arriésgate.'),
+    from: 2,
+  },
+  fullMoon: {
+    name: t('FULL MOON', 'LUNA LLENA'),
+    sign: t('The moon shines through one of her cards.', 'La luna atraviesa una de sus cartas.'),
+    text: t(
+      'You see one picture all round long. She can take a quarter more.',
+      'Ves una imagen durante toda la ronda. Ella aguanta un cuarto más.',
+    ),
+    advice: t(
+      'It is a safe card. Keep it for the last two.',
+      'Es una carta segura. Guárdala para las dos últimas.',
+    ),
+    from: 2,
+    limit: 1.25,
+  },
+  bow: {
+    name: t('A BOW ON A CARD', 'UN MOÑO EN UNA CARTA'),
+    sign: t(
+      'One card wears a pink bow. It jumps to another card every time.',
+      'Una carta lleva un moño rosa. Cada vez salta a otra.',
+    ),
+    text: t(
+      'The card with the bow: x1.5. She can take half as much again.',
+      'La carta con el moño: x1.5. Ella aguanta la mitad más.',
+    ),
+    advice: t(
+      'Read that card first. Take it when it is cheap.',
+      'Lee esa carta primero. Tómala cuando sea barata.',
+    ),
+    from: 2,
+    limit: 1.5,
+  },
+  earsShut: {
+    name: t('FINGERS IN HER EARS', 'DEDOS EN LOS OÍDOS'),
+    sign: t('She puts her fingers in her ears and hums.', 'Ella se tapa los oídos y tararea.'),
+    text: t('You cannot talk to her tonight.', 'Esta noche no puedes hablar con ella.'),
+    advice: t(
+      'Stop earlier. A love letter still works: she can read.',
+      'Para antes. Una carta de amor sí sirve: sabe leer.',
+    ),
+    from: 2,
+  },
+  stickyFinger: {
+    name: t('STICKY FINGER', 'DEDO PEGAJOSO'),
+    sign: t('She keeps a finger on your first lamp.', 'Ella deja un dedo sobre tu primera lámpara.'),
+    text: t(
+      'The lamp in the first socket does nothing tonight.',
+      'La lámpara del primer enchufe no hace nada esta noche.',
+    ),
+    advice: t('Hang your weakest lamp there.', 'Cuelga ahí tu lámpara más débil.'),
+    from: 2,
+  },
+  coldStart: {
+    name: t('COLD START', 'ARRANQUE EN FRÍO'),
+    sign: t('The room is cold. You can see her breath.', 'Hace frío. Se le ve el aliento.'),
+    text: t('The first card is not free tonight.', 'Esta noche la primera carta no es gratis.'),
+    advice: t('Start with a quiet card.', 'Empieza con una carta callada.'),
+    from: 2,
+  },
+  cleanBacks: {
+    name: t('CLEAN CARDS', 'CARTAS LIMPIAS'),
+    sign: t('She has wiped every card.', 'Ella limpió todas las cartas.'),
+    text: t('Stickers do nothing tonight.', 'Esta noche las calcomanías no hacen nada.'),
+    advice: t('Trust your lamps, not your pictures.', 'Confía en tus lámparas, no en tus imágenes.'),
+    from: 3,
+  },
+  handOnSwitch: {
+    name: t('HAND ON THE SWITCH', 'MANO EN EL INTERRUPTOR'),
+    sign: t('Her hand lies on the light switch.', 'Su mano está sobre el interruptor.'),
+    text: t(
+      'You may flip the switch only from the fourth pair on.',
+      'Solo puedes usar el interruptor desde el cuarto par.',
+    ),
+    advice: t(
+      'Take the quiet cards first and the lies late.',
+      'Primero las cartas calladas, después las mentiras.',
+    ),
+    from: 3,
+  },
+  allAtOnce: {
+    name: t('ALL AT ONCE', 'TODO DE UNA VEZ'),
+    sign: t(
+      'She shakes her head after every round. It is clear again at once.',
+      'Después de cada ronda sacude la cabeza y ya está despejada.',
+    ),
+    text: t(
+      'Only your best round counts. She can take a quarter less.',
+      'Solo cuenta tu mejor ronda. Ella aguanta un cuarto menos.',
+    ),
+    advice: t(
+      'Small charges are worth nothing. Go for the jackpot.',
+      'Las cargas chicas no valen nada. Ve por el premio mayor.',
+    ),
+    from: 3,
+    limit: 0.75,
+  },
+  kissyNight: {
+    name: t('KISSY NIGHT', 'NOCHE DE BESOS'),
+    sign: t('Two of your lamps wear a kiss.', 'Dos de tus lámparas llevan un beso.'),
+    text: t(
+      'She kisses one more lamp: it works twice, and it can go out.',
+      'Ella besa una lámpara más: funciona doble, y se puede apagar.',
+    ),
+    advice: t(
+      'The best night to be brave, the worst to be careless.',
+      'La mejor noche para atreverse, la peor para descuidarse.',
+    ),
+    from: 3,
+  },
+  twoBlackouts: {
+    name: t('TWO BLACKOUTS', 'DOS APAGONES'),
+    sign: t(
+      'Her fan is bigger tonight, and she giggles.',
+      'Su abanico es más grande esta noche, y ella se ríe.',
+    ),
+    text: t(
+      'Two of her eight cards are Blackouts. She can take only half.',
+      'Dos de sus ocho cartas son Apagones. Ella aguanta solo la mitad.',
+    ),
+    advice: t(
+      'Quiet cards are worse, lies are better. Stop a card earlier.',
+      'Las cartas calladas son peores y las mentiras, mejores. Para una carta antes.',
+    ),
+    from: 3,
+    limit: 0.5,
+  },
+  hurry: {
+    name: t('SUN IS COMING', 'YA VIENE EL SOL'),
+    sign: t('The window is already grey.', 'La ventana ya está gris.'),
+    text: t('You have only three rounds tonight.', 'Esta noche tienes solo tres rondas.'),
+    advice: t(
+      'No careful rounds. Tricks are for tonight.',
+      'Nada de rondas prudentes. Los trucos son para hoy.',
+    ),
+    from: 3,
+  },
+} satisfies Record<string, HouseRuleKind>;
+
+export type HouseRuleId = keyof typeof HOUSE_RULES;
+export const HOUSE_RULE_IDS = Object.keys(HOUSE_RULES) as HouseRuleId[];
+export const houseRule = (id: HouseRuleId): HouseRuleKind => HOUSE_RULES[id];
+
+/** Does this house rule hold tonight? */
+export const isTonight = (run: Run, id: HouseRuleId): boolean => run.tonight.includes(id);

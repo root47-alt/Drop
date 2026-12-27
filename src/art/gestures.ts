@@ -7,7 +7,7 @@ import type { Piece } from './lumi.ts';
  * A gesture belongs to one moment. It ends with the next `pose` that says nothing about her hands, so nobody has to clear it away.
  */
 /** hush = a hand over her mouth, her eyes look over it. hide = both hands in front of her whole face. hold = a thing between thumb and finger. point = a raised finger. pinky = a promise. */
-export const GESTURES = ['write', 'chin', 'cheek', 'hush', 'hide', 'hold', 'wave', 'heart', 'kiss', 'cheer', 'point', 'pinky'] as const;
+export const GESTURES = ['chin', 'cheek', 'hush', 'hide', 'hold', 'wave', 'heart', 'kiss', 'cheer', 'point', 'pinky'] as const;
 export type Gesture = (typeof GESTURES)[number];
 export const isGesture = (h: string): h is Gesture => (GESTURES as readonly string[]).includes(h);
 
@@ -26,7 +26,6 @@ export const SEAM = 588;
  */
 interface Life { x: number; y: number; r: number; px?: number; py?: number; still?: number; move: (s: number, talk: number) => [dx: number, dy: number, turn: number] }
 export const LIFE: Partial<Record<Gesture, Life>> = {
-  write: { x: 585, y: 840, r: 92, move: (s) => { const k = s < 1.7 ? 1 : 0; return [Math.sin(s * 9.5) * 7 * k + (s < 1.7 ? s * 6 - 5 : 5), Math.cos(s * 12.3) * 2.6 * k, 0]; } },
   // It got away from her. When she speaks, it mumbles into the hand.
   hush: { x: 575, y: 470, r: 210, px: 545, py: 625, still: 610, move: (s, talk) => [Math.sin(s * 27) * 1.4 * smooth(0.9, 0.2, s), Math.sin(s * 1.9) * 1.8 + Math.sin(s * 10) * 2.4 * talk, Math.sin(s * 1.3) * 0.012] },
   hide: { x: 566, y: 470, r: 190, move: (s) => [Math.sin(s * 31) * 1.6 * smooth(1.1, 0.2, s), Math.sin(s * 1.9) * 2.4, 0] },

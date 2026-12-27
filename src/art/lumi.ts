@@ -33,6 +33,8 @@ const BODY: Record<Body, { x: number; y: number; s: number; r: number; pitch: nu
 };
 
 export interface LumiLight { /** 0 dark, 1 fully lit */ lit: number; /** colour of the lit side */ tint: RGB; /** light from behind */ rims: Rim[]; /** colour she sinks into in the dark */ shade: RGB }
+/** Hands in front of her own face and dress: hardly any light from behind falls on their edge. */
+const OVER_HERSELF: ReadonlySet<Gesture> = new Set(['kiss', 'heart', 'hush', 'cheek', 'chin', 'hide']);
 export type Hands = 'cards' | 'air' | 'arms' | 'fan' | 'none' | Gesture;
 /** Where her hands are when they hold cards that are not there: higher than with real ones, nothing hides them. */
 const AIR = { x: 160, y: 560, r: 0.2 };
@@ -55,7 +57,9 @@ export class Lumi {
   private t = 0; private showNow = 1; private last: Pose = {};
   get lastPose(): Pose { return this.last; }
   /** What the scene sets directly. */
-  show = 1; talk = 0; gaze: { x: number; y: number } | null = null; /** What her own hands do just now: it draws her eyes for as long as it lasts, whatever the scene has told them. */ glance: { x: number; y: number } | null = null; blush = 0; /** A blush that fades by itself: stays while it is over 1. */ flush = 0; wet = 0; drawn: Strokes | null = null; smear = 0; mouthAlpha = 1; wear = 0; /** One closed eye opens a little (0 to 1). */ peek = 0; hands: Hands = 'arms'; /** Her folded arms leave the table, because she needs the place. */ armsUp = false; still = false; breathe = 1; /** The mouth that somebody drew for her opens, 0..1. */ gape = 0;
+  show = 1; talk = 0; gaze: { x: number; y: number } | null = null; /** What her own hands do just now: it draws her eyes for as long as it lasts, whatever the scene has told them. */ glance: { x: number; y: number } | null = null; blush = 0; /** A blush that fades by itself: stays while it is over 1. */ flush = 0; wet = 0; drawn: Strokes | null = null; smear = 0; mouthAlpha = 1; wear = 0; /** One closed eye opens a little (0 to 1). */ peek = 0;
+  /** 0 sober, 1 so full of light that everything turns: spirals in her eyes, and she cannot sit straight. */ dizzy = 0; private dizzyNow = 0; private spin = 0;
+  hands: Hands = 'arms'; /** Her folded arms leave the table, because she needs the place. */ armsUp = false; still = false; breathe = 1; /** The mouth that somebody drew for her opens, 0..1. */ gape = 0;
   /** Extra light on one part while it speaks, 0..1. */
   hot = { eyes: 0, antennae: 0, wings: 0, mouth: 0 };
   /** The green in her hair and wings, the pink in her antennae: 0 pale, 0.5 as she is painted, 1 as fresh as on her first night. Lamplight takes it, the dark gives it back, slowly enough to watch it. */
@@ -124,7 +128,10 @@ export class Lumi {
     for (const k of ['x', 'y', 'r'] as const) this.holdNow[k] = damp(this.holdNow[k], this.hold[k], 0.09, dt);
     const own = this.glance, g = own ?? this.gaze ?? this.follow, bias = own ? null : this.gazeBias; const gx = bias ? bias[0] : g ? clamp(g.x, -1.5, 1.5) : Math.sin(t * 0.37) * 0.12, gy = bias ? bias[1] : g ? clamp(g.y, -2, 1.6) : 0.05;
     this.gx = damp(this.gx, gx, 0.045, dt); this.gy = damp(this.gy, gy, 0.045, dt);
-    const idle = this.still ? 0 : 1; this.yaw.to = this.gx * 0.75 + idle * Math.sin(t * 0.43) * 0.16; this.pitch.to = this.gy * 0.7 + this.pitchPose + idle * Math.sin(t * 0.61) * 0.1; this.yaw.step(dt); this.pitch.step(dt); this.hr.step(dt);
+    const idle = this.still ? 0 : 1; this.yaw.to = this.gx * 0.75 + idle * Math.sin(t * 0.43) * 0.16; this.pitch.to = this.gy * 0.7 + this.pitchPose + idle * Math.sin(t * 0.61) * 0.1;
+    this.dizzyNow = damp(this.dizzyNow, this.dizzy, 0.3, dt); this.spin += dt * 2.6 * this.dizzyNow;
+    if (this.dizzyNow > 0.01) { this.yaw.to += Math.sin(t * 1.5) * 0.9 * this.dizzyNow; this.pitch.to += Math.sin(t * 1.5 + 1.6) * 0.5 * this.dizzyNow; }
+    this.yaw.step(dt); this.pitch.step(dt); this.hr.step(dt);
     const h = this.wanted; if (h !== this.handsNow) { this.handsWas = this.handsNow; this.handsNow = h; this.handsK = this.showNow < 0.05 ? 1 : 0; this.since = 0; if (isGesture(this.hands) || isGesture(this.handsWas)) this.rise.snap(this.still ? 0 : 24); this.rise.to = 0; } this.handsK = Math.min(1, this.handsK + dt * 6.5); this.since += dt; this.rise.step(dt);
     this.wingEyes.update(dt, this.follow); this.fall.to = this.costume === 'mask' ? (this.maskDown ? 22 : -132) : 0; /* low enough to cover both eyes when she looks down */ if (this.costume !== this.wornNow) { this.wornNow = this.costume; this.fall.snap(this.still || this.showNow < 0.3 ? this.fall.to : -330); if (this.fall.x < this.fall.to) this.squash.kick(3); } this.fall.step(dt);
     if (this.curtain && this.drapeNow < 0.01) this.drape.snap(this.still || this.showNow < 0.3 ? 0 : -120); this.drapeNow = this.showNow < 0.05 ? (this.curtain ? 1 : 0) : damp(this.drapeNow, this.curtain ? 1 : 0, 0.13, dt); this.drape.to = this.curtain ? 0 : 60; this.drape.step(dt);
@@ -150,8 +157,8 @@ export class Lumi {
   // ---------------------------------------------------------------- drawing
   private face(): void {
     const glow = 1 - smooth(0.04, 0.3, this.light.lit); const [e, dip] = this.eyeStep(); const seed = this.still ? 1 : 1 + (Math.floor(this.t * 5) % 3); const mk = clamp(this.mouthK), sy = mk < 0.5 ? 1 - mk * 1.5 : 0.25 + (mk - 0.5) * 1.5;
-    const f: FaceLook = { eyes: e, blink: Math.max(this.blink, dip), gx: this.gx, gy: this.gy, pupil: clamp(this.pupil.x, 0.4, 1.7), blush: this.blushNow, wet: this.wetNow, glow, seed, peek: this.peek };
-    const sig = [this.eyeName, clamp(this.eyeK).toFixed(2), this.blink.toFixed(2), this.gx.toFixed(2), this.gy.toFixed(2), f.pupil.toFixed(2), f.blush.toFixed(2), f.wet.toFixed(2), glow.toFixed(2), seed, this.mouthNow, mk.toFixed(2), this.talkNow.toFixed(2), this.gapeNow.toFixed(2), this.smear.toFixed(2), this.mouthAlpha.toFixed(2), this.drawn?.length ?? 0, this.peek.toFixed(2)].join();
+    const f: FaceLook = { eyes: e, blink: Math.max(this.blink, dip), gx: this.gx, gy: this.gy, pupil: clamp(this.pupil.x, 0.4, 1.7), blush: this.blushNow, wet: this.wetNow, glow, seed, peek: this.peek, swirl: clamp(this.dizzyNow * 1.6 - 0.6), spin: this.spin };
+    const sig = [this.eyeName, clamp(this.eyeK).toFixed(2), this.blink.toFixed(2), this.gx.toFixed(2), this.gy.toFixed(2), f.pupil.toFixed(2), f.blush.toFixed(2), f.wet.toFixed(2), glow.toFixed(2), seed, this.mouthNow, mk.toFixed(2), this.talkNow.toFixed(2), this.gapeNow.toFixed(2), this.smear.toFixed(2), this.mouthAlpha.toFixed(2), this.drawn?.length ?? 0, this.peek.toFixed(2), f.swirl ? `${f.swirl.toFixed(2)}/${this.spin.toFixed(1)}` : ''].join();
     if (sig === this.sig) return; this.sig = sig; const c = this.ctx; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.canvas.width, this.canvas.height); c.setTransform(3, 0, 0, 3, -FACE_BOX.x * 3, -FACE_BOX.y * 3);
     drawEyes(c, f); drawMouth(c, { shape: this.mouthNow, talk: this.talkNow, drawn: this.drawn, gape: this.gapeNow, smear: this.smear, alpha: this.mouthAlpha * (1 - glow), seed }, 1 + (1 - sy) * 0.15, sy); this.g.update(this.faceTex, this.canvas);
   }
@@ -175,8 +182,8 @@ export class Lumi {
   private pair(m: Mat, turned = false, alpha = this.showNow): void {
     const g = this.g, wi = clamp(Math.round(this.wear), 0, this.tex.wing.length - 1), wp = this.rig.wing[wi], wt = this.tex.wing[wi], o = { x: 0, y: 0 }, flap = this.flap > 0 ? Math.sin(this.t * 34) * 0.3 * clamp(this.flap * 3) : 0, idle = this.still ? 0 : Math.sin(this.t * 0.9) * 0.025;
     for (const k of [0, 1] as const) {
-      const root = turned ? BACK_ROOT[k] : WING_ROOT[k], dir = k ? 1 : -1, open = clamp(this.wing[0].x + flap + idle, 0.12, 1.15), tilt = this.wing[1].x + flap * 0.25, mesh = this.wingMesh[k], ct = Math.cos(tilt), st = Math.sin(tilt); this.warp(root.x, root.y, o); const ox = o.x, oy = o.y;
-      const spot = (u: number, v: number, q: { x: number; y: number }): void => { const lx = wp.x + u * wp.w - (wp.px ?? 0), ly = wp.y + v * wp.h - (wp.py ?? 0); const far = clamp(lx / wp.w); const X = lx * open, Y = ly * (1 + (1 - open) * 0.05) + (1 - open) * far * -30 + Math.sin(this.t * 1.2 + far * 2) * far * 3; q.x = ox + dir * (X * ct - Y * st); q.y = oy + X * st + Y * ct; };
+      const root = turned ? BACK_ROOT[k] : WING_ROOT[k], dir = k ? 1 : -1, open = clamp(this.wing[0].x + flap + idle, 0.12, 1.15), tilt = this.wing[1].x + flap * 0.25, /* the curled tail stays behind her hair until she opens them */ tucked = 1 - smooth(0.82, 0.98, open), mesh = this.wingMesh[k], ct = Math.cos(tilt), st = Math.sin(tilt); this.warp(root.x, root.y, o); const ox = o.x, oy = o.y;
+      const spot = (u: number, v: number, q: { x: number; y: number }): void => { const lx = wp.x + u * wp.w - (wp.px ?? 0), ly = wp.y + v * wp.h - (wp.py ?? 0); const far = clamp(lx / wp.w), tuck = 1 - 0.55 * tucked * smooth(0.74, 0.86, v); const X = lx * open * tuck, Y = ly * (1 + (1 - open) * 0.05) + (1 - open) * far * -30 + Math.sin(this.t * 1.2 + far * 2) * far * 3; q.x = ox + dir * (X * ct - Y * st); q.y = oy + X * st + Y * ct; };
       mesh.deform(spot); g.mesh(wt, mesh, m, this.look(this.hot.wings, 0.8, alpha)); if (this.wingEyes.seen) this.wingEyes.draw(g, k, m, spot, { ...this.look(0, 0, alpha), rims: [] });
     }
   }
@@ -209,7 +216,7 @@ export class Lumi {
     const G = this.act(h); if (!G) { this.piece(...this.torso(h), m, alpha); return; } this.piece(G.t.low, G.p.low, m, alpha, 1, 0, 99, G.h); this.piece(this.tex.arms, this.rig.arms, m, alpha, 1, 0, CUT_ROW); /* the upper picture hides the seam and the light on it */
   }
   private over(h: Hands, m: Mat, alpha: number): void {
-    const G = this.act(h); if (!G || alpha <= 0) return; const part = (t?: Tex, p?: Piece): void => { if (t && p) this.piece(t, p, m, alpha, 0.8, 0, 99, G.h, true); }; part(G.t.over, G.p.over);
+    const G = this.act(h); if (!G || alpha <= 0) return; const part = (t?: Tex, p?: Piece): void => { if (t && p) this.piece(t, p, m, alpha, OVER_HERSELF.has(G.h) ? 0.25 : 0.8, 0, 99, G.h, true); }; part(G.t.over, G.p.over);
     const i = G.p.item, q = this.held; if (!i || !q) return; const o = { x: i[0], y: i[1] }; live(G.h, this.since, this.talkNow, i[0], i[1], o); const ex = o.x - i[0], ey = o.y - i[1]; this.warp(i[0], i[1], o); const l = this.look(0, 0.6); l.alpha *= alpha; l.vivid = 0; for (const r of l.rims) r.hard = true;
     this.g.sprite(q.tex, mul(m, place(o.x + ex, o.y + ey + this.rise.x, i[2] + (q.r ?? 0), q.w / q.tex.w, q.h / q.tex.h, q.ax * q.tex.w, q.ay * q.tex.h)), l); part(G.t.grip, G.p.grip); // her thumb lies on it
   }

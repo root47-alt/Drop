@@ -44,7 +44,8 @@ export interface FaceLook {
   /** Only the eyes shine, for the dark. 0..1 */
   glow: number;
   /** Changes a few times a second so that the lines breathe. */
-  seed: number; /** 0 to 1: with both eyes closed, one of them looks anyway. */ peek?: number }
+  seed: number; /** 0 to 1: with both eyes closed, one of them looks anyway. */ peek?: number;
+  /** 0 to 1: she is dizzy with light, the rings in her eyes have become a spiral. */ swirl?: number; /** How far that spiral has turned, in radians. */ spin?: number }
 /** Middles of the eyes in the master drawing. The head is tilted a little, so the two are not twins. */
 export const EYE_AT = [{ x: 492, y: 385 }, { x: 631, y: 379 }] as const;
 
@@ -79,15 +80,87 @@ export function iris(c: CanvasRenderingContext2D, k: 0 | 1, x: number, y: number
   c.restore();
 }
 
+/** Drunk on light: one loose brush line runs from the middle of the eye to its rim, and it turns. The two eyes never turn together. */
+const SWIRL = { turns: 2.6, core: 0.07, rim: 0.93, steps: 64, width: 0.15 };
+function swirl(c: CanvasRenderingContext2D, k: 0 | 1, x: number, y: number, rx: number, ry: number, amount: number, spin: number): void {
+  const turned = k ? spin : -spin * 0.82 + 1.3, side = k ? 1 : -1;
+  const line: P3[] = [];
+  for (let i = 0; i <= SWIRL.steps; i++) {
+    const along = i / SWIRL.steps, angle = turned + side * along * SWIRL.turns * Math.PI * 2, radius = SWIRL.core + (SWIRL.rim - SWIRL.core) * along;
+    const uneven = 0.75 + 0.45 * Math.sin(along * 21 + k * 2);
+    line.push([x + Math.cos(angle) * radius * rx, y + Math.sin(angle) * radius * ry, SWIRL.width * rx * uneven * (0.5 + 0.7 * along)]);
+  }
+  c.save();
+  c.globalAlpha = amount;
+  c.beginPath(); c.ellipse(x, y, rx * 0.94, ry * 0.94, 0, 0, Math.PI * 2);
+  c.fillStyle = IRIS_LOW; c.fill();
+  stroke(c, line, INK, 0, 3);
+  c.beginPath(); c.ellipse(x, y, rx * 0.95, ry * 0.95, 0, 0, Math.PI * 2);
+  c.lineWidth = rx * 0.13; c.strokeStyle = INK; c.stroke();
+  c.restore();
+}
+
+function outline(c: CanvasRenderingContext2D, points: readonly P2[]): void {
+  c.beginPath();
+  points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+  c.closePath();
+}
+
+const openings = new Map<readonly number[], P2[]>();
+/**
+ * The edge of the open eye. Toward the nose no line closes it, there its white runs out in a point under the lashes:
+ * on a dark face one would see a cut edge.
+ */
+function openingOf(open: readonly number[], l: Lids, k: 0 | 1): readonly P2[] {
+  const known = openings.get(open);
+  if (known) return known;
+  const corner = k ? l.x0 : l.x1, reach = (l.x1 - l.x0) * 0.24;
+  const points: P2[] = [];
+  for (let i = 0; i < open.length; i += 2) {
+    const next = (i + 2) % open.length;
+    const [x0, y0, x1, y1] = [open[i] / 10, open[i + 1] / 10, open[next] / 10, open[next + 1] / 10];
+    const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 1.5));
+    for (let n = 0; n < steps; n++) {
+      const x = x0 + ((x1 - x0) * n) / steps, y = y0 + ((y1 - y0) * n) / steps;
+      const near = Math.min(1, Math.max(0, 1 - Math.abs(x - corner) / reach)), upper = edge(l, l.up, x);
+      points.push([x, y > upper ? upper + (y - upper) * Math.sqrt(1 - near ** 2) : y]);
+    }
+  }
+  openings.set(open, points);
+  return points;
+}
+
+/** When she looks aside, the edge of the eye cuts her iris. A pen would close it there, so the outline goes on along the edge. */
+function closeIris(c: CanvasRenderingContext2D, opening: readonly P2[], x: number, y: number, rx: number, ry: number): void {
+  c.save();
+  c.beginPath();
+  c.ellipse(x, y, rx * 1.05, ry * 1.05, 0, 0, Math.PI * 2);
+  c.clip();
+  outline(c, opening);
+  c.strokeStyle = INK;
+  c.lineWidth = 4.6; // half of it lies outside of the eye
+  c.lineJoin = 'round';
+  c.stroke();
+  c.restore();
+}
+
 function eye(c: CanvasRenderingContext2D, k: 0 | 1, f: FaceLook): void {
   const mood = MOODS[f.eyes], e = (EYE_INK[mood.ink] ?? EYE_INK.calm)[k], b = Math.min(1, Math.max(0, f.blink)), seed = f.seed; let at: Fill | undefined;
   if (e.open && e.iris) {
     const L = lids(e); const wide = L.x1 - L.x0, near = k ? L.x0 + wide * 0.13 : L.x1 - wide * 0.13; at = b > 0.004 ? (x, y) => { if (k ? x < near : x > near) return [x, y + (edge(L, L.lo, near) - edge(L, L.up, near)) * b * (1 - 0.35 * b * Math.min(1, Math.abs(x - near) / 14))]; const u = edge(L, L.up, x), l = edge(L, L.lo, x); return [x, y <= u ? y + (l - u) * b : y < l ? l - (l - y) * (1 - b) : y]; } : undefined;
     if (b < 0.94) {
-      const o = e.open; c.save(); c.beginPath(); for (let i = 0; i < o.length; i += 2) { const x = o[i] / 10, y = o[i + 1] / 10, under = y - edge(L, L.up, x) < edge(L, L.lo, x) - y ? 1.6 : 0, p: P2 = at ? [at(x, y)[0], Math.min(at(x, y)[1], Math.max(y, edge(L, L.lo, x)))] /* never below the lower lid: on a dark face one would see it */ : [x, y]; if (i) c.lineTo(p[0], p[1] - under); else c.moveTo(p[0], p[1] - under); } c.closePath(); c.fillStyle = f.glow > 0.5 ? '#1a0a1f' : WHITE; c.fill(); c.clip();
-      const [ix, iy, rx, ry, turn = 0] = e.iris, z = f.pupil * (mood.iris ?? 1), gx = f.gx * 11, gy = f.gy * 7;
+      const opening = openingOf(e.open, L, k).map(([x, y]): P2 => {
+        const under = y - edge(L, L.up, x) < edge(L, L.lo, x) - y ? 1.6 : 0;
+        if (!at) return [x, y - under];
+        const [movedX, movedY] = at(x, y);
+        return [movedX, Math.min(movedY, Math.max(y, edge(L, L.lo, x))) - under]; // never below the lower lid: on a dark face one would see it
+      });
+      c.save(); outline(c, opening); c.fillStyle = f.glow > 0.5 ? '#1a0a1f' : WHITE; c.fill(); c.clip();
+      const [ix, iy, rx, ry, turn = 0] = e.iris, z = f.pupil * (mood.iris ?? 1), towardNose = k ? f.gx < 0 : f.gx > 0, gx = f.gx * (towardNose ? 8 : 11), gy = f.gy * 7;
       if (k === 1 && mood.ink === 'calm' && f.glow < 0.5) ink(c, CORNER_INK, '#6b0a1c', seed);
       iris(c, k, ix + gx, iy + gy, rx * z, ry * z, (turn * Math.PI) / 180, seed);
+      if (f.swirl) swirl(c, k, ix + gx, iy + gy, rx * z, ry * z, f.swirl, f.spin ?? 0);
+      closeIris(c, opening, ix + gx, iy + gy, rx * z, ry * z);
       // the flat shadow the lid throws on the eye
       c.beginPath(); for (let x = L.x0; x <= L.x1; x += 3) { const u = edge(L, L.up, x), l = edge(L, L.lo, x), y = u + (l - u) * b; if (x === L.x0) c.moveTo(x, y - 3); else c.lineTo(x, y - 3); } for (let x = L.x1; x >= L.x0; x -= 3) { const u = edge(L, L.up, x), l = edge(L, L.lo, x), t = (x - L.x0) / (L.x1 - L.x0); c.lineTo(x, u + (l - u) * b + 8.5 * Math.sin(Math.PI * (k ? 0.96 - 0.9 * t : 0.06 + 0.9 * t) ** 0.8 * 1) + Math.sin(x * 0.4) * 0.6); } c.closePath(); c.globalCompositeOperation = 'multiply'; c.fillStyle = COOL; c.fill(); c.globalCompositeOperation = 'source-over';
       const hi = mood.hi ?? 0; if (hi) { c.fillStyle = '#fff'; shape(c, [[ix + gx - 13, iy + gy - 9], [ix + gx - 8, iy + gy - 15], [ix + gx - 2, iy + gy - 12], [ix + gx - 5, iy + gy - 4], [ix + gx - 11, iy + gy - 3]], '#fff'); shape(c, [[ix + gx + 8, iy + gy + 9], [ix + gx + 12, iy + gy + 6], [ix + gx + 13, iy + gy + 10], [ix + gx + 9.5, iy + gy + 13]], '#fff'); }
@@ -148,7 +221,7 @@ export interface MouthLook { shape: MouthShape; /** 0..1: opens and closes while
 const SIZE = 1.1;
 /** What she shows with her mouth shut, half open and open: which painting, how wide, how high, where, how tipped, how it trembles. */
 type Cel = readonly [name: Lip, w: number, h: number, dx: number, dy: number, turn: number, wave?: number];
-const CELS: Record<Exclude<MouthShape, 'none'>, readonly [Cel, Cel, Cel]> = {
+const CELS: Record<Exclude<MouthShape, 'none' | 'dizzy'>, readonly [Cel, Cel, Cel]> = {
   smile: [['smile', 0.62, 0.62, 0, 1, 0], ['half', 0.84, 0.92, 0, 1, 0], ['open', 0.68, 0.7, 0, 1, 0]],
   smirk: [['smile', 0.52, 0.5, 6, 0, -0.16], ['half', 0.86, 0.95, 5, 0, -0.18], ['open', 0.58, 0.56, 6, 0, -0.14]],
   grin: [['grin', 0.76, 0.8, 0, 0, 0], ['grin', 0.74, 0.9, 0, 1, 0], ['shout', 0.9, 0.7, 0, -2, 0]],
@@ -160,6 +233,26 @@ const CELS: Record<Exclude<MouthShape, 'none'>, readonly [Cel, Cel, Cel]> = {
   flat: [['sulk', 0.78, 0.56, 0, 1, 0.05], ['sulk', 0.78, 0.76, 0, 1, 0.05], ['half', 0.8, 0.95, 0, 1, 0.05]],
   wobble: [['sulk', 0.8, 0.64, 0, 1, 0, 1.3], ['sulk', 0.8, 0.84, 0, 1, 0, 1.3], ['half', 0.84, 1, 0, 1, 0, 1.3]],
 };
+/** Drunk on light: her lipstick has gone all wavy. The wave wanders along the line, and when she talks a small round mouth opens in it. */
+function dizzyMouth(c: CanvasRenderingContext2D, open: number, color: string, seed: number): void {
+  const left = 541, right = 593, waves = 2.5, points = 15;
+  const line: P3[] = [];
+  for (let i = 0; i < points; i++) {
+    const along = i / (points - 1), swell = Math.sin(Math.PI * Math.min(1, along * 0.9 + 0.08));
+    const y = 457 + Math.sin(along * waves * Math.PI * 2 + seed * 1.1) * (3.2 + 2.4 * swell);
+    line.push([left + (right - left) * along, y, 2.4 + 5.2 * swell]);
+  }
+  smudge(c, line, color, seed);
+  if (!open) return;
+  const height = open === 1 ? 5.5 : 9;
+  c.beginPath(); c.ellipse(567, 459, 10, height, 0.08, 0, Math.PI * 2);
+  c.fillStyle = '#4a0a24'; c.fill();
+  c.lineWidth = 4.4; c.strokeStyle = color; c.stroke();
+  c.save(); c.clip();
+  c.beginPath(); c.ellipse(568, 459 + height, 7, height * 0.8, 0, 0, Math.PI * 2);
+  c.fillStyle = '#f07f9f'; c.fill();
+  c.restore();
+}
 /** `sx` and `sy` squash the mouth around its middle while it changes. */
 export function drawMouth(c: CanvasRenderingContext2D, m: MouthLook, sx = 1, sy = 1): void {
   if (m.shape === 'none' || m.alpha === 0) return; const s = m.seed, col = m.color ?? LIP; c.save(); c.globalAlpha = m.alpha ?? 1; c.translate(566, 456); c.scale(sx, sy); c.translate(-566, -456);
@@ -168,6 +261,7 @@ export function drawMouth(c: CanvasRenderingContext2D, m: MouthLook, sx = 1, sy 
   const t = m.talk, pose = t < 0.22 ? 0 : t < 0.58 ? 1 : 2;
   if (m.drawn?.length && (m.gape ?? 0) > 0.02) { gaping(c, m.drawn, m.gape!, col, s); c.restore(); return; }
   if (m.drawn?.length) { c.translate(0, pose); for (const [i, k] of m.drawn.entries()) smudge(c, k.map(([x, y, w]) => [x, y + (y > 456 ? pose * 2.6 : -pose), w * 1.3] as P3), col, s + i); c.restore(); return; }
+  if (m.shape === 'dizzy') { dizzyMouth(c, pose, col, s); c.restore(); return; }
   const [n, w, h, dx, dy, turn, wave] = CELS[m.shape][pose]; lips(c, n, 566 + dx, 456 + dy, w * SIZE, h * SIZE, turn, s, wave); c.restore();
 }
 /** Whatever somebody has drawn there: the strokes are pulled apart like rubber, and between them is an inside. */

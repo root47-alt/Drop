@@ -3,7 +3,6 @@ import { clear, h } from '../engine/dom.ts';
 import type { Game } from '../game.ts';
 import type { Sym } from '../game/duel.ts';
 import type { Outcome } from '../game/run.ts';
-import { price } from '../game/run.ts';
 import { PARTS, type Part, type Voice } from '../game/talk.ts';
 import { paperShape } from '../ui/ink.ts';
 import { S } from '../ui/strings.ts';
@@ -22,7 +21,9 @@ export async function resultSheet(g: Game, e: HandEnd, o: Outcome, known: Record
     const row = h('div.r', null, h('span.ic', { style: `background-image:${iconUrl(p, 96, STAMP[p])}` }), h('span.cards', null, ...ev.map((x) => { const v = x.voices.find((y) => y.part === p)!, k: Sym = v.card === x.oddId ? 'blackout' : sym.get(v.card!) ?? 'blackout'; const el = h(`span.th${k === 'blackout' ? '.odd' : ''}${lie(v, x.oddId) ? '.false' : ''}`, { style: `background-image:${g.world.art.urls[k]}` }, x.fed ? h('i.lit', { style: { backgroundImage: bulbUrl('warm') } }) : null); /* you had given her a light: whoever acted was honest for this one card */ if (x === wrong && lie(v, x.oddId)) lies.push(el); return el; })));
     const st = h(`span.st${blank ? '.blank-face' : caught ? '.caught' : acting ? '.acting' : '.real'}`, null, g.tr(blank ? S.noIdea : caught ? S.caught : acting ? S.acting : S.real)); if (known[p] !== '?' && p !== 'mouth') st.classList.add('known'); row.append(st); box.append(row); stamps.push({ el: st, acting });
   }
-  const n = price(s); sheet.append(h('div.pay', null, o.won ? (o.dust ? g.tr(S.plusDust, { n: o.dust }) : ' ') : o.nobody ? ' ' : e.wool || n === 0 ? g.tr(S.pay0) : n === 1 ? g.tr(S.pay1) : g.tr(S.payN, { n }))); sheet.style.backgroundImage = paperShape(sheet.offsetWidth, sheet.offsetHeight, 4); g.snd.sfx('page'); /* whoever has seen enough clicks, and all of it lies there at once */ let quick = false; const beat = async (ms: number): Promise<void> => { if (!quick) quick = await g.ui.rest(ms); }; await beat(420);
+  const n = o.out.length; /* what really goes out: with two lights left she cannot take three */ sheet.append(h('div.pay', null, o.won ? (o.dust ? g.tr(o.bright ? S.plusBright : S.plusDust, { n: o.dust }) : ' ') : o.nobody ? ' ' : n === 0 ? g.tr(S.pay0) : n === 1 ? g.tr(S.pay1) : g.tr(S.payN, { n })));
+  const note = !o.won && !o.nobody && lies.length ? h('div.lie-note', null, g.tr(S.lie)) : null; if (note) sheet.append(note); // its line is there from the start, or the paper would grow under your eyes
+  sheet.style.backgroundImage = paperShape(sheet.offsetWidth, sheet.offsetHeight, 4); g.snd.sfx('page'); /* whoever has seen enough clicks, and all of it lies there at once */ let quick = false; const beat = async (ms: number): Promise<void> => { if (!quick) quick = await g.ui.rest(ms); }; await beat(420);
   for (const x of stamps) { x.el.classList.add('on'); g.snd.sfx('stamp', { rate: x.acting ? 0.92 : 1.1 }); g.world.shake(0.07); await beat(190); }
-  if (!o.won && !o.nobody && lies.length) { await beat(160); g.snd.sfx('reveal', { vol: 0.8 }); lies.forEach((x) => x.classList.add('lie')); sheet.append(h('div.lie-note', null, g.tr(S.lie))); await beat(700); }
+  if (note) { await beat(160); g.snd.sfx('reveal', { vol: 0.8 }); lies.forEach((x) => x.classList.add('lie')); note.classList.add('on'); await beat(700); }
 }

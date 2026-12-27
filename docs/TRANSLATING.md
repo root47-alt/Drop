@@ -60,7 +60,7 @@ Put your decisions into `tools/lang/<lang>/GLOSSARY.md` before you translate the
 - **Blackout / Apagón**: the odd card, the one you do not want. A power cut. Short, because it stands on buttons.
 - **ACTING / REAL**: stamped on the paper after each hand. *Acting* means "ignore it", not "lying". Two words that are easy to tell apart at a glance.
 - **light / bulb, dust, trust, the stake, a hand, a pair, a trick, a house rule, a Truth, a Dare.**
-- **"Called it!"**, **"HOLD ON / LET GO"**, **"Two lights?"**, **"one more"**: they come back often and must sound good every time.
+- **"Called it!"**, **"HOLD ON / LET GO"**, **"DOUBLE IT?"**, **"one more"**: they come back often and must sound good every time.
 - **Old Maid / la Solterona**: the classic game behind this one has a well-known name in every country (抽鬼牌, ババ抜き, …). The last hidden ending plays with it.
 - **Luna moth**: the real animal, named once on evening or night 6, and "adults have no mouth. they live about a week." Correct, plain, like a field guide.
 - **The title.** *Moth Girl Blackout* may stay in English. If you translate it: she is an adult. Never 少女, 萝莉, 女の子, 娘 or menina.

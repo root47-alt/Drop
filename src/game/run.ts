@@ -167,12 +167,12 @@ export function prepareHand(r: Run, double: boolean): Ready {
 /** What losing the running hand would cost. Nothing on the hands that are played for free. */
 export const price = (s: HandState): number => (s.cfg.baseStake === 0 ? 0 : stake(s));
 
-export interface Outcome { won: boolean; nobody: boolean; dust: number; out: number[]; burnt: number[]; saved: boolean; dark: boolean; rewards: number }
+export interface Outcome { won: boolean; nobody: boolean; dust: number; /** One of it is for playing in so much light, and the paper says so. */ bright: boolean; out: number[]; burnt: number[]; saved: boolean; dark: boolean; rewards: number }
 /** Books the result of a finished hand: lights out, dust in, coloured bulbs burnt. */
 export function settleHand(r: Run, s: HandState, burning: number[], wool = false): Outcome {
   const w = s.over!.winner, won = w === 'you', nobody = w === 'nobody'; r.acting = liars(s); /* she goes on from where the hand ended, caught parts and sugar included */ r.seen.hands++; if (won) r.seen.won++;
-  const o: Outcome = { won, nobody, dust: 0, out: [], burnt: burning.filter((i) => r.bulbs[i]?.on), saved: false, dark: false, rewards: 0 };
-  if (won && s.cfg.baseStake > 0) { o.dust = (glare(r) >= 6 ? 1 : 0) + r.bulbs.filter((b) => b.on && b.kind === 'gold').length + (r.rules.includes('hot') ? 2 : 0); r.dust += o.dust; o.rewards = prizes(r, s.cfg.double); }
+  const o: Outcome = { won, nobody, dust: 0, bright: won && s.cfg.baseStake > 0 && glare(r) >= 6, out: [], burnt: burning.filter((i) => r.bulbs[i]?.on), saved: false, dark: false, rewards: 0 };
+  if (won && s.cfg.baseStake > 0) { o.dust = (o.bright ? 1 : 0) + r.bulbs.filter((b) => b.on && b.kind === 'gold').length + (r.rules.includes('hot') ? 2 : 0); r.dust += o.dust; o.rewards = prizes(r, s.cfg.double); }
   o.burnt.forEach((i) => putOut(r, i));
   if (!won && !nobody) { const l = loseLights(r, wool ? 0 : price(s)); o.out = l.out; o.saved = l.saved; }
   if (lights(r) === 0 && !o.saved) { if (hasMoon(r)) { loseLights(r, 0); o.saved = true; } else o.dark = true; }

@@ -13,7 +13,7 @@ export const P = {
   plusTrick: t('+1 trick', '+1 truco'), plusDust: t('+1 dust', '+1 de polvo'), plusLight: t('+1 light', '+1 luz'), pockets: t('pockets full', 'bolsillos llenos'), string: t('all 8 are lit', 'ya brillan los 8'),
   /** More light, more lies. Said before you pay for it. */
   acts: [t('With {n} lights, one part of her acts.', 'Con {n} luces, una parte de ella actúa.'), t('With {n} lights, two parts of her act.', 'Con {n} luces, dos partes de ella actúan.')] as const,
-  spares: t('(+{n} spare)', '(+{n} de repuesto)'), lastPocket: t('It fills your last pocket. After that, every new trick turns into dust.', 'Llena tu último bolsillo. Después, cada truco nuevo se vuelve polvo.'),
+  spares: t('(+{n} spare)', '(+{n} de repuesto)'), /** What comes of that, the papers say when the time has come: "+1 dust, pockets full". */ lastPocket: t('It fills your last pocket.', 'Llena tu último bolsillo.'),
   dust: t('Dust from her wings', 'Polvo de sus alas'), dustTip: t('Watt takes it as money.', 'Watt lo acepta como dinero.'),
   /** Your string of lights, when you point at it. */
   lit: t('{n} lights', '{n} luces'), lit1: t('1 light', '1 luz'), litTip: t('When the last one goes out, the night is over.', 'Cuando se apaga la última, se acaba la noche.'), out: t('Out', 'Apagado'), outTip: t('Room for a new bulb.', 'Lugar para un foco nuevo.'),

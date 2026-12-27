@@ -9,14 +9,14 @@ const talk = (s: HandState) => s.lumi.map((c) => ({ id: c.id, blackout: c.sym ==
 export const ritual = (s: HandState): boolean => (s.turn === 'you' ? s.lumi : s.you).length <= 2;
 
 export type Why = 'ok' | 'free' | 'last' | 'none' | 'turn' | 'used';
-export interface TrickCtx { /** State before you took the Blackout just now. */ before: HandState | null; wool: boolean; letter: boolean; lifted: number | null }
+export interface TrickCtx { /** State before you took the Blackout just now. */ before: HandState | null; wool: boolean; letter: boolean; lifted: number | null; /** The flashlight is on and has not shown a card yet. */ torch?: boolean }
 /** Can this trick be played right now? The reason is shown on paper when it cannot. */
 export function usable(s: HandState, id: TrickId, x: TrickCtx): Why {
   if (s.over) return 'turn'; const mine = s.turn === 'you' && isRisky(s) && !!s.voices, hers = s.turn === 'lumi' && isRisky(s);
   switch (id) {
     case 'sweater': return x.wool ? 'used' : 'ok';
     case 'photo': return !mine ? (s.turn === 'you' ? 'free' : 'turn') : s.fed || quietParts(s).length === 0 ? 'none' : 'ok';
-    case 'flashlight': return !mine ? (s.turn === 'you' ? 'free' : 'turn') : ritual(s) ? 'last' : 'ok';
+    case 'flashlight': return !mine ? (s.turn === 'you' ? 'free' : 'turn') : ritual(s) ? 'last' : x.torch ? 'used' : 'ok';
     case 'sugar': return !mine ? (s.turn === 'you' ? 'free' : 'turn') : ritual(s) ? 'last' : s.cfg.acting.length < 2 || s.fed ? 'none' : 'ok';
     case 'takeback': return !x.before ? 'turn' : x.before.lumi.length <= 2 ? 'last' : 'ok';
     case 'letter': return !hers ? 'turn' : ritual(s) ? 'last' : x.letter ? 'used' : 'ok';

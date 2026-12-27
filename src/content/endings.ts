@@ -524,6 +524,14 @@ export const lastChoice: LastChoice = {
     { tell: t('You let go. She takes it back and tucks it in behind the other one.', 'La sueltas. Ella la recupera y la acomoda detrás de la otra.') },
     { write: t("it's ok. it's heavier than it looks.", 'no pasa nada. pesa más de lo que parece.'), pose: { body: 'sit', eyes: 'calm', ant: 'calm' } },
   ],
+  asksAgain: [
+    { tell: t('Her turn. The same finger, the same card.', 'Le toca a ella. El mismo dedo, la misma carta.') },
+    { write: t('you can keep practicing.', 'puedes seguir practicando.'), pose: { body: 'lean', eyes: 'happy', ant: 'up' } },
+  ],
+  letGoAgain: [
+    { tell: t('She takes it back. She does not ask why.', 'Ella la recupera. No pregunta por qué.') },
+    { write: t("take your time. it's only 3:04.", 'tómate tu tiempo. apenas son las 3:04.'), pose: { body: 'sit', eyes: 'calm', ant: 'calm' } },
+  ],
   wonDark: [
     { tell: t('You win. It is the quietest one of the week.', 'Ganas. Es la victoria más callada de la semana.') },
     { tell: t('She turns the Blackout over and slides it across the table.', 'Ella voltea el Apagón y lo desliza por la mesa.') },

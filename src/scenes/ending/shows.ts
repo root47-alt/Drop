@@ -18,7 +18,7 @@ import { calendar, leaf, note, rack } from './props.ts';
 import { across, type Across } from './across.ts';
 import { handset, knobs } from './handset.ts';
 import { Silk, kneeLine, knees } from './silk.ts';
-import { PLH6, PLW6, VH, VW, caseBack, caseFront, lamp6, palm, pinned, plate6 } from './vitrine.ts';
+import { PLH6, PLW6, VH, VW, caseBack, caseFront, lamp6, pinned, plate6 } from './vitrine.ts';
 import { bubble } from '../phone/shell.ts';
 import { BENH, BENW, COUNTER, DUSTH, DUSTW, TILLH, TILLW, WATH, WATW, bench, cardigan, counterTop, ding, dustJar, gluedWing, lampWall, needle, till, wattHand } from './watts.ts';
 import { noteDown, yourHand } from './awake.ts';
@@ -177,7 +177,7 @@ const specimen: Show = {
 };
 let case6: Prop, box6: HTMLElement, label6: Prop, run6 = 0, lit6 = false;
 /** Three times left and right, behind the glass. */
-const wave6 = async (s: Stage): Promise<void> => { const e = h('i.en-palm', { html: palm() }); box6.prepend(e); s.g.snd.hum('happy', { vol: 0.5 }); const at = (y: number, r: number): void => { e.style.transform = `translateY(${y}px) rotate(${r}deg)`; }; await s.tween(200, (k) => at(420 * (1 - k), 10)); await s.tween(1050, (k) => at(0, 10 + 17 * Math.sin(k * Math.PI * 6))); await s.tween(200, (k) => at(420 * k, 10)); e.remove(); };
+const wave6 = async (s: Stage): Promise<void> => { const e = h('i.en-palm', {}, h('img', { src: 'art/cards/inner.webp', alt: '' })); box6.prepend(e); s.g.snd.hum('happy', { vol: 0.5 }); const at = (y: number, r: number): void => { e.style.transform = `translateY(${y}px) rotate(${r}deg)`; }; await s.tween(200, (k) => at(420 * (1 - k), 10)); await s.tween(1050, (k) => at(0, 10 + 17 * Math.sin(k * Math.PI * 6))); await s.tween(200, (k) => at(420 * k, 10)); e.remove(); };
 
 // ================================================================ 7 BZZT: a lamp that is no lamp
 /** Down she goes, and up goes the leg. `late` is how long the leg needs to remember. The lamp makes no noise at all: what one hears is her. */
@@ -264,7 +264,7 @@ const onemore: Show = {
     // She lays a card over the clock. Later it has slipped off, and it did not help.
     "Don't look at the clock": (s) => { void s.said(0.4).then(() => { if (s.over) return; card10 = s.drop(h('img.en-card', { src: 'art/cards/back.webp', alt: '' }), { x: 760, y: 700, r: 40, k: 0.7 }, { x: 176, y: 866, r: -8, k: 1 }, 380); s.g.snd.sfx('card_place'); void s.g.wait(330).then(() => { void time.to({ r: 3, k: 0.71 }, 90).then(() => time.to({ r: -2, k: 0.74 }, 200)); }); }); },
     'Much later': async (s) => {
-      await s.lids(1, 220); await s.g.wait(500); if (s.over) return; void card10?.out({ x: 60, y: 1320, r: -60 }, 420); card10 = null; const cup = await coffee(); if (s.over) return; s.drop(cup, { x: 1730, y: 1400 }, { x: 1744, y: 842, k: 0.8, r: 0 }, 420); void s.lids(0, 360).then(() => { void time.to({ r: 2, k: 0.82 }, 180).then(() => time.to({ r: -2, k: 0.74 }, 260)); });
+      s.g.ui.hush('speech'); await s.lids(1, 220); await s.g.wait(500); if (s.over) return; void card10?.out({ x: 60, y: 1320, r: -60 }, 420); card10 = null; const cup = await coffee(); if (s.over) return; s.drop(cup, { x: 1730, y: 1400 }, { x: 1744, y: 842, k: 0.8, r: 0 }, 420); void s.lids(0, 360).then(() => { void time.to({ r: 2, k: 0.82 }, 180).then(() => time.to({ r: -2, k: 0.74 }, 260)); });
     },
     'Down in the street': async (s) => { const { el, bus } = await nine10; if (s.over) return; const p = s.panel(el, STW, STH, { x: -520, y: 262, r: -5 }); bus.style.transform = 'translateX(-700px)'; void p.to({ x: 452, y: 268, r: 1.6, k: 0.9 }, 420); s.g.snd.sfx('page', { rate: 0.8 }); s.g.snd.sfx('wind', { vol: 0.3, rate: 1.3 }); let t = 0; s.tick((dt) => { t += dt; bus.style.transform = `translate(${(-112 - 588 * Math.exp(-t / 3.2)).toFixed(1)}px, ${(Math.sin(t * 46) * 0.9).toFixed(1)}px)`; }); },
     'Last one. I PROMISE': (s) => { s.w.look(0, -24, 1.06); },
@@ -355,7 +355,7 @@ const moonrise: Show = {
     },
     // The page she signed on her first and on her last night, on the same place of the table. You lean over it, and for a moment after the last word nobody says anything.
     'Your notebook lies open': (s) => { lie12(); /* Somebody who taps fast gets here while the leaf is still in the air. */ void spoon12?.out({ y: -260 }, 260); spoon12 = null; s.w.slates.blank('book', signed(!!s.g.run?.again)); s.g.snd.sfx('page', { vol: 0.35 }); s.w.look(0, 0, 1.7); void leaf12?.to({ x: 1716, y: 948, r: 6, k: 0.85 }, 300); },
-    'last correction.': (s) => { s.g.ui.hush('tell'); }, '>last correction.': async (s) => { await s.g.wait(1300); s.w.slates.away('book'); s.w.look(0, 0, 1); await s.g.wait(260); },
+    'last correction.': (s) => { s.g.ui.hush('tell'); }, '>last correction.': async (s) => { await s.g.wait(1300); s.g.ui.hush('writing'); await s.g.wait(220); /* without its page the line would stand in the air */ s.w.slates.away('book'); s.w.look(0, 0, 1); await s.g.wait(260); },
     'Six messages from Noa': async (s, b) => { phone12 = s.drop(handset('noa', s.g.tr(E.noa), h('img', { src: 'art/av/noa.webp', alt: '' })).el, { x: 960, y: 1800, r: 14 }, { x: 950, y: 690, r: -0.6, k: 1 }, 460); await s.g.wait(420); return buzz(s, b); }, '10:15:': buzz, '11:31:': buzz, '11:32:': buzz,
     'Noa: "who is this"': reply, 'Noa: "how much"': reply, 'Noa: "with your WIRING': reply,
     'And one new post': (s) => { s.clear(); void phone12?.out({ y: 1800 }, 300); void leaf12?.out(); const p = s.post('art/post/moon.webp', '12:09', { x: 960 }, true); void s.g.wait(500).then(() => p.to({ k: 1.03, r: -1.2 }, 9000, inOutQuad)); s.g.snd.music(null); s.g.playMusic('moonrise', 1.2); }, "it's so big out here": (s) => { s.g.ui.hush('tell'); },

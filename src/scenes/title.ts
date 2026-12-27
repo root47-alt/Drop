@@ -15,7 +15,6 @@ import { LOGO, sign } from '../ui/logo.ts';
 import { snug, whole } from '../ui/loud.ts';
 import { Nav } from '../ui/nav.ts';
 import { ask, btn, doodlePic, flip, lettering, mothArt, pic } from '../ui/parts.ts';
-import { hand } from '../ui/prop_art.ts';
 import { CREAM, INK, PINK, area, at, clip, ink, line, paper, poly, ring, solid, spot, svg, swash, tape, type Doodle } from '../ui/scrawl.ts';
 import { BACK, DARK, HELLO, IDLE, M, NEW, PLEA, POKE, THREE, WAITING } from '../ui/strings_menu.ts';
 import { album, type Tab } from './album.ts';
@@ -47,7 +46,7 @@ let seen3 = false;
 const copy = <A>(x: A): A => JSON.parse(JSON.stringify(x)) as A;
 /** Somebody who still stands at the window has not begun anything: there is nothing to go on with and nothing to lose. */
 const begun = (r: Run | null): Run | null => (r && (r.night > 0 || r.met || r.hand > 0) ? r : null);
-const seed = (): number => Date.now() % 2 ** 31;
+export const seed = (): number => Date.now() % 2 ** 31;
 
 /** The title: she is already at the table. The lamp cord works. `open` shows the album at once: after an ending that was watched again. */
 export async function title(g: Game, open?: Tab): Promise<void> {
@@ -71,7 +70,7 @@ class Title {
     g.playMusic('title', 0.8); g.snd.ambience('room'); this.fill(); g.ticks.add((dt) => this.tick(dt)); g.gfx.post.fade = 1; void g.dir.tween(420, (k) => { g.gfx.post.fade = 1 - k; });
     this.root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'backwards' }); this.plate.animate([{ transform: 'translateY(-520px) rotate(5deg)' }, { transform: `rotate(${SIGN.turn - 2.4}deg)`, offset: 0.55 }, { transform: `rotate(${SIGN.turn + 1}deg)`, offset: 0.8 }, { transform: `rotate(${SIGN.turn}deg)` }], { duration: 760, easing: 'ease-out' });
     // The entries stand below each other, the small ones side by side. The cord hangs to the right of all of them, and from there it goes back to where you came from.
-    let from: HTMLElement | null = null; const knob = this.cord.knob, of = (q: string): HTMLElement[] => [...this.menu.querySelectorAll<HTMLElement>(q)]; this.nav = new Nav(g, this.root, { bare: true, round: true, first: () => this.menu.querySelector<HTMLElement>('button'), rows: () => [...of(':scope > .tm-entry').map((e) => [e]), of('.low > .tm-entry')],
+    let from: HTMLElement | null = null; const knob = this.cord.knob, of = (q: string): HTMLElement[] => [...this.menu.querySelectorAll<HTMLElement>(q)]; this.nav = new Nav(g, this.root, { bare: true, round: true, stay: true, first: () => this.menu.querySelector<HTMLElement>('button'), rows: () => [...of(':scope > .tm-entry').map((e) => [e]), of('.low > .tm-entry')],
       key: (k) => { this.idle = 0; if (k === 'light') { this.cord.tug(); return true; } if (this.nav?.el !== knob || (k !== 'left' && k !== 'up' && k !== 'down')) return false; this.nav.focus(from?.isConnected ? from : this.menu.querySelector<HTMLElement>('button')); return true; }, edge: (k) => { if (k !== 'right' || this.nav!.el === knob) return false; from = this.nav!.el; this.nav!.focus(knob); return true; } });
     const poke = (): void => this.poked(), off0 = (): void => removeEventListener('poke', poke); addEventListener('poke', poke); const off = g.listen({ move: () => { this.idle = 0; }, down: (p) => { this.idle = 0; if (g.input.mode === 'touch') { L.gaze = { x: (p.x - 1350) / 900, y: (p.y - 440) / 600 }; this.left = Math.max(this.left, 0.01); } } });
     if (open) void this.over(() => album(g, open)); else void this.greet(); await new Promise<void>((r) => { this.leave = r; }); off(); off0();
@@ -102,7 +101,7 @@ class Title {
     if (done || d.taught.includes('credits')) add(g.tr(M.credits), () => this.roll(), { icon: 'moth', small: true, look: { eyes: 'happy', ant: 'up', wings: 'open' } });
     if (window.shell) { const q = add(g.tr(M.quit), () => { if (g.robot || g.q.has('monkey')) return; if (this.pleas++ > 0) { window.shell!.quit(); return; } g.world.lumi.pose({ eyes: 'sad', ant: 'droop', wings: 'droop' }); g.snd.hum('sad'); const p = g.bag('title.plea', PLEA); if (p) this.say(p, 4); q.querySelector('.tx')!.replaceChildren(lettering(g.tr(M.quitNow), 3)); this.fit(low); if (this.nav?.el === q) this.perch(q); }, { icon: 'arrow', small: true, danger: true, look: { eyes: 'wide', ant: 'droop', wings: 'fold' } }); }
     this.fit(low);
-    if (g.input.mode === 'keys') this.nav?.focus(m.querySelector<HTMLElement>('button'), true);
+    this.nav?.focus(m.querySelector<HTMLElement>('button'), true);
   }
   /** The small ones share one line of the curtain, however many there are and however long the words. */
   private fit(low: HTMLElement): void { low.classList.toggle('tight', low.childElementCount > 3); low.style.removeProperty('--fs'); for (let f = 58; f > 38 && low.scrollWidth > 760; ) low.style.setProperty('--fs', `${(f -= 2)}px`); }
@@ -154,9 +153,9 @@ class Title {
   private seen: [number, number] = [0, 0];
   /** Nobody touches anything: she taps on the glass between you and her. Once. */
   private async knock(): Promise<void> {
-    const g = this.g, w = g.world, L = w.lumi; this.busy = true; L.pose({ eyes: 'wide', ant: 'up', wings: 'calm', body: 'lean' }); w.look(SEAT.x + 26, SEAT.y - 34, 1.62); g.snd.hum('curious'); await g.wait(620); const f = h('div.tm-finger', { html: svg(460, 640, hand()) }), glass = h('div.tm-glass'); this.root.append(glass, f); await g.wait(260);
+    const g = this.g, w = g.world, L = w.lumi; this.busy = true; L.pose({ eyes: 'wide', ant: 'up', wings: 'calm', body: 'lean' }); L.hands = 'none'; /* one of them is about to come up */ w.look(SEAT.x + 26, SEAT.y - 34, 1.62); g.snd.hum('curious'); await g.wait(620); const f = h('div.tm-hand', {}, h('img', { src: 'art/cards/inner.webp', alt: '' })), glass = h('div.tm-glass'); this.root.append(glass, f); await g.wait(260);
     for (let i = 0; i < 2; i++) { f.animate([{ transform: 'rotate(-9deg) scale(.94)' }, { transform: 'translate(-6px,14px) rotate(-12deg)', offset: 0.45 }, { transform: 'rotate(-9deg) scale(.94)' }], { duration: 260, easing: 'ease-in-out' }); await g.wait(120); g.snd.sfx('tap', { vol: 1 }); w.shake(0.35); glass.append(h('i', { html: svg(360, 360, ripples(i)) })); await g.wait(240); }
-    const l = g.bag('title.idle', IDLE); if (l) this.say(l, 4); await g.wait(1500); f.classList.add('away'); await g.wait(1800); f.remove(); glass.remove(); w.look(SEAT.x, SEAT.y, SEAT.z); L.pose(REST); this.busy = false;
+    const l = g.bag('title.idle', IDLE); if (l) this.say(l, 4); await g.wait(1500); f.classList.add('away'); await g.wait(1800); f.remove(); glass.remove(); w.look(SEAT.x, SEAT.y, SEAT.z); L.pose(REST); L.hands = 'arms'; this.busy = false;
   }
 }
 const lightsOf = (b: readonly Bulb[]): number => b.filter((x) => x.on).length;

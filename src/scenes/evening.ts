@@ -43,7 +43,7 @@ function poster(g: Game, level: number): HTMLCanvasElement | null {
   const pinks = [[168, 30, 86], [214, 78, 134], [234, 122, 168], [250, 170, 201]]; for (let i = 0; i < q.length; i += 4) { const l = q[i] * 0.3 + q[i + 1] * 0.59 + q[i + 2] * 0.11, p = pinks[l < 38 ? 0 : l < 96 ? 1 : l < 158 ? 2 : 3]; q[i] = p[0]; q[i + 1] = p[1]; q[i + 2] = p[2]; } k.putImageData(d, 0, 0); return c;
 }
 /** Nobody is there. The sun has just gone behind the house across the street. */
-function room(g: Game, warm: boolean): void { const w = g.world, r = g.run!; g.ui.hush(); clear(g.ui.hud); w.clearCards(); w.outside = true; w.peek = false; w.candle = 0; w.noon = 0; w.dawn = 0; w.windowOpen = false; w.dusk = warm ? 1 : 0.4; w.showBulbs = 1; w.showTable = 1; w.look(0, 26, 1.07, true); w.setBulbs(r.bulbs, true); for (let i = 0; i < 60; i++) w.update(0.05); }
+function room(g: Game, warm: boolean): void { const w = g.world, r = g.run!; g.ui.hush(); clear(g.ui.hud); w.clearCards(); w.outside = true; w.peek = false; w.candle = 0; w.noon = 0; w.dawn = 0; w.windowOpen = false; w.dusk = warm ? 1 : 0.4; w.showBulbs = 1; w.showTable = 1; for (const on of ['glass', 'fog', 'table', 'square', 'book', 'bill', 'roll', 'note'] as const) w.slates.away(on); /* what she wrote last night: a day has gone over it, and the bus would drive through the words */ w.slates.budge(1766); w.look(0, 26, 1.07, true); w.setBulbs(r.bulbs, true); for (let i = 0; i < 60; i++) w.update(0.05); }
 
 /** Two seconds of black with the time on it: the night is over, and it is not morning. Everything heavy is made ready below it. */
 function card(g: Game): { over: Promise<void>; off: () => Promise<void> } {
@@ -123,15 +123,17 @@ function store(g: Game, desk: Desk, phone: Phone, line: T, plans: () => Plans, /
 function drive(g: Game, desk: Desk, phone: Phone, chat: Chat | null, plans: Plans): Nav {
   const inside = (): HTMLElement | null | undefined => (phone.app === 'chat' && chat ? chat.start : ['.ware:not(.sold)', '.ph-post', '.hit'].map((q) => phone.apps.get(phone.app)!.el.querySelector<HTMLElement>(q)).find((e) => !!e) ?? phone.tab(phone.app));
   let tall = false; const key = (k: Key): boolean => {
-    tall = k === 'up' || k === 'down'; if (k === 'back') { if (phone.app !== 'chat' && chat) phone.open('chat'); else if (!chat?.home()) return false; if (nav.el && phone.el.contains(nav.el)) nav.focus(inside(), true); return true; }
+    tall = k === 'up' || k === 'down'; if (k === 'back') { /* from a paper to the phone, from another app or person to her chat, and there it ends */ const on = !!nav.el && phone.el.contains(nav.el), away = phone.app !== 'chat' && !!chat; if (away) phone.open('chat'); if (away || chat?.home() || !on) nav.focus(inside(), true); else nav.nod(-12, 0); return true; }
     const e = nav.el; if (!e || !nav.open(e) || !phone.el.contains(e)) return false; const up = k === 'up' ? -1 : k === 'down' ? 1 : 0;
     if (k === 'ok' && e.matches('.ph-face')) { e.click(); nav.focus(inside(), true); return true; }
-    if (e.classList.contains('ph-tab')) { if (up) { const l = [...phone.apps.keys()]; nav.focus(phone.tab(l[l.indexOf(phone.app) + up]) ?? e); return true; } if (k === 'left') return true; if (k !== 'right' && k !== 'ok') return false; nav.focus(inside()); return true; }
+    // OK on something to read: it is written faster, or there is something to answer, or there is nothing more.
+    if (k === 'ok' && e.matches('.ph-log, .ph-notes')) { if (phone.apps.get(phone.app)?.hurry?.()) return true; const r = phone.app === 'chat' ? chat?.firstReply() : null; if (r) nav.focus(r); else nav.nod(0, 9); return true; }
+    if (e.classList.contains('ph-tab')) { if (up) { const l = [...phone.apps.keys()], to = phone.tab(l[l.indexOf(phone.app) + up]); if (to) nav.focus(to); else nav.nod(0, up * 9); return true; } if (k === 'left') { nav.nod(-12, 0); return true; } if (k !== 'right' && k !== 'ok') return false; nav.focus(inside()); return true; }
     // Something to read moves under the frame. Only when there is no more of it the focus goes on.
-    if (e.matches('.ph-log, .ph-notes') && up) { const t = e.scrollTop, s = up < 0 ? t : e.scrollHeight - e.clientHeight - t; if (s > 4) { e.scrollTop = t + up * Math.min(s, 220); return true; } if (e.matches('.ph-log') && up > 0) { const r = chat?.firstReply(); if (r) nav.focus(r); return true; } if (up < 0 && !e.matches('.ph-log')) return true; } return false;
+    if (e.matches('.ph-log, .ph-notes') && up) { const t = e.scrollTop, s = up < 0 ? t : e.scrollHeight - e.clientHeight - t; if (s > 4) { e.scrollTop = t + up * Math.min(s, 220); return true; } if (e.matches('.ph-log') && up > 0) { const r = chat?.firstReply(); if (r) nav.focus(r); else nav.nod(0, 9); return true; } if (up < 0 && !e.matches('.ph-log')) { nav.nod(0, -9); return true; } } return false;
   };
   const nav: Nav = new Nav(g, desk.root, { key, first: inside, rows: () => plans.rows(), edge: (k) => { if (k !== 'left' || !nav.el) return false; nav.focus(phone.el.contains(nav.el) ? phone.tab(phone.app) : inside()); return true; }, turn: (d) => { const tab = !!nav.el?.classList.contains('ph-tab'), on = !!nav.el && phone.el.contains(nav.el); phone.turn(d); if (on) nav.focus(tab ? phone.tab(phone.app) : inside(), true); } });
-  g.listen({ down: () => nav.on && (phone.apps.get(phone.app)?.hurry?.() ?? false) }); const end = nav.end.bind(nav), open = nav.open.bind(nav), list = nav.list.bind(nav); nav.end = () => { end(); desk.end(); }; nav.open = (e) => ready(e) && open(e);
+  const off = g.listen({ down: () => nav.on && (phone.apps.get(phone.app)?.hurry?.() ?? false) }), end = nav.end.bind(nav), open = nav.open.bind(nav), list = nav.list.bind(nav); nav.end = () => { off(); end(); desk.end(); }; nav.open = (e) => ready(e) && open(e);
   /* Up and down never lead off the phone, and its tabs are only reached over the left edge: always the one that is open. */ nav.list = () => { const e = nav.el; return e && phone.el.contains(e) && !e.matches('.ph-tab') ? list().filter((x) => !x.matches('.ph-tab') && (!tall || phone.el.contains(x))) : list(); }; return nav;
 }
 

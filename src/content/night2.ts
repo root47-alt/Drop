@@ -176,7 +176,7 @@ export const night2: NightScript = {
       { say: t('Enjoy it. I SAT on that one.', 'Que la disfrutes. En esa me SENTÉ.'), pose: { body: 'turn', eyes: 'away', mouth: 'smirk', ant: 'flat', wings: 'calm' } },
     ],
     called: [
-      { say: t('That was the understudy. The professional called in SICK.', 'Esa era la suplente. La profesional se reportó ENFERMA.'), pose: { eyes: 'wide', mouth: 'wobble', ant: 'twitch', wings: 'fold' } },
+      { of: 1, say: t('That was the understudy. The professional called in SICK.', 'Esa era la suplente. La profesional se reportó ENFERMA.'), pose: { eyes: 'wide', mouth: 'wobble', ant: 'twitch', wings: 'fold' } },
       { say: t('But the PIGEON believed it!', '¡Pero la PALOMA se lo creyó!'), pose: { body: 'flop', eyes: 'sad', mouth: 'open', ant: 'droop', wings: 'fold' } },
       { say: t("That wasn't ME! That was MOMMY!", '¡Esa no fui YO! ¡Esa fue MAMI!'), pose: { eyes: 'fluster', mouth: 'hey', ant: 'twitch', wings: 'fold', blush: 1 } },
       { say: t("That was the REHEARSAL! The audience isn't even IN yet!", '¡Eso era el ENSAYO! ¡El público todavía no ENTRA!'), pose: { eyes: 'wide', mouth: 'open', ant: 'flat', wings: 'fold' } },

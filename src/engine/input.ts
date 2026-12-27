@@ -49,7 +49,7 @@ export class Input {
     el.addEventListener('pointerdown', (e) => { const q = at(e); this.down = true; try { el.setPointerCapture(e.pointerId); } catch { /* not all pointers can be captured */ } this.send((l) => l.down?.(q, t(e))); });
     const up = (e: PointerEvent) => { const q = at(e); if (!this.down) return; this.down = false; this.send((l) => l.up?.(q, t(e))); if (t(e)) { this.p.x = -9999; this.p.y = -9999; } };
     addEventListener('pointerup', up); addEventListener('pointercancel', up);
-    addEventListener('blur', () => { this.down = false; this.far.clear(); lay.clear(); for (const k of [...this.held]) this.release(k); });
+    addEventListener('blur', () => { this.far.clear(); lay.clear(); this.letGo(); });
     const lay = new Set<Key>(), pads = (e: KeyboardEvent, on: boolean) => { const k = LAYOUT[e.code]; if (!k || e.altKey || e.ctrlKey || e.metaKey) return false; e.preventDefault(); if (on) lay.add(k); else lay.delete(k); if (!e.repeat) this.feed('layout', [...lay]); return true; };
     addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('keydown', (e) => {
@@ -62,6 +62,8 @@ export class Input {
   private setMode(m: Mode, pad = ''): void { const d = document.documentElement.dataset; if ((d.pad ?? '') !== pad) d.pad = pad; if (m === this.mode) return; this.mode = m; document.documentElement.dataset.input = m; this.onMode(m); }
   private send(f: (l: Layer) => boolean | void): boolean { for (let i = this.layers.length - 1; i >= 0; i--) if (f(this.layers[i])) return true; return false; }
   press(k: Key): boolean { return this.send((l) => l.key?.(k)); }
+  /** Nothing is held any more: a menu has come up, or another window. Everybody hears it, or behind the menu a light would go out that nobody is holding. */
+  letGo(): void { this.down = false; for (const l of [...this.layers]) l.up?.({ x: -9999, y: -9999 }, false); for (const k of [...this.held]) this.release(k); }
   private release(k: Key): void { if (this.held.delete(k)) this.send((l) => l.keyUp?.(k)); }
   /** Returns a function that removes the layer. */
   add(l: Layer): () => void { this.layers.push(l); return () => { const i = this.layers.indexOf(l); if (i >= 0) this.layers.splice(i, 1); }; }

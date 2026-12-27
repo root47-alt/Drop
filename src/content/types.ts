@@ -16,7 +16,7 @@ export type { T };
 /** Body language. The puppet knows these names. Leave a field out to keep what it was. */
 /** 'fluster' = caught, squeezed shut, with the scribbled blush. Rare: only when she is really thrown. */
 export type Eyes = 'calm' | 'happy' | 'wide' | 'sly' | 'sad' | 'closed' | 'away' | 'cross' | 'fluster';
-export type MouthShape = 'smile' | 'grin' | 'smirk' | 'open' | 'laugh' | 'pout' | 'flat' | 'wobble' | 'kiss' | 'hey' | 'none';
+export type MouthShape = 'smile' | 'grin' | 'smirk' | 'open' | 'laugh' | 'pout' | 'flat' | 'wobble' | 'dizzy' | 'kiss' | 'hey' | 'none';
 /** 'ears' = both folded into points, like a cat's. */
 export type Ant = 'calm' | 'up' | 'flat' | 'droop' | 'left' | 'right' | 'twitch' | 'ears';
 export type Wings = 'calm' | 'open' | 'fold' | 'flap' | 'droop';
@@ -128,7 +128,7 @@ export type Beat =
   | { if: Cond; then: Beat[]; else?: Beat[] };
 
 /** One short line during a hand, with the body note that contradicts it. */
-export interface Bark { say?: T; write?: T; pose?: Pose; /** Something that happens with the line, or `late` milliseconds after it. */ fx?: Fx; late?: number }
+export interface Bark { say?: T; write?: T; pose?: Pose; /** Something that happens with the line, or `late` milliseconds after it. */ fx?: Fx; late?: number; /** For `called`: it speaks of this part, or of so many of them, and only then she says it. */ of?: Part | 1 | 2 }
 /**
  * When she talks during a hand:
  * deal       right after the cards are dealt
@@ -144,7 +144,7 @@ export interface Bark { say?: T; write?: T; pose?: Pose; /** Something that happ
  * thrice     you pointed at the same card three times
  * asks       from night 4: her finger rests on one of your cards
  */
-export type BarkKind = 'deal' | 'last' | 'youTook' | 'youDodged' | 'called' | 'sheTook' | 'sheDodged' | 'won' | 'lost' | 'fed' | 'thrice' | 'asks';
+export type BarkKind = 'deal' | 'last' | 'youTook' | 'youDodged' | 'called' | 'sheTook' | 'sheDodged' | 'won' | 'lost' | /** Both Blackouts have met: only in Insomnia, with that house rule. */ 'nobody' | 'fed' | 'thrice' | 'asks';
 export type Barks = Partial<Record<BarkKind, Bark[]>>;
 
 export interface NightScript {
@@ -167,7 +167,7 @@ export interface NightScript {
   barks: Barks;
 }
 
-export interface Post { t: T; /** Small line under the post, for example the time or the place. */ at?: T; /** Emoji-free description of the picture: which pose of the puppet, what hides her mouth. */ pic?: { pose: Pose; prop?: 'card' | 'sleeve' | 'thumb' | 'cup' | 'cake' | 'lamp' | 'leaf' } }
+export interface Post { t: T; /** Small line under the post, for example the time or the place. */ at?: T; /** Emoji-free description of the picture: which pose of the puppet, what hides her mouth. */ pic?: { pose: Pose; prop?: 'card' | 'sleeve' | 'palm' | 'cup' | 'cake' | 'lamp' | 'leaf' } }
 export interface Reply { t: T; kind: 'sweet' | 'excuse' | 'honest' | 'no'; do: Effects; back: T[] }
 /** One of two things you could write to a friend. It changes nothing but the answer. */
 export interface YourTurn { you: { t: T; back: T[] }[] }
@@ -232,6 +232,8 @@ export interface LastChoice {
   heldOn: Beat[];
   /** You let go: she takes it back, and the hand goes on. */
   letGo: Beat[];
+  /** The second time around. After that nobody says anything. */
+  asksAgain: Beat[]; letGoAgain: Beat[];
   /** Lights off, but you got rid of it. "do you want it?" The first choice must carry { ending: 'moonrise' }. */
   wonDark: Beat[];
   /** Lights on and you lost. "ONE MORE?" Yes: { ending: 'onemore' }. No: { flag: 'switch' }, the player goes to the lights. */

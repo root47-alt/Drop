@@ -1,0 +1,76 @@
+/** Who points at what: "that one is the Blackout!" A truth points at a Blackout, a lie at a harmless card. */
+import { houseRule, isTonight } from './houserules.ts';
+import { PARTS, type Claim, type Part, type Round, type Run, type Word, type WordClaim } from './model.ts';
+import { pickOne, pickSome, rollBelow } from './random.ts';
+import { biggestLiar, drawsALie } from './slips.ts';
+import { isLit } from './sockets.ts';
+
+export const isBlackout = (round: Round, card: number): boolean => round.fan[card].picture === null;
+export const blackoutsIn = (round: Round): number[] =>
+  round.fan.flatMap((card, index) => (card.picture ? [] : [index]));
+export const picturesIn = (round: Round): number => round.fan.length - blackoutsIn(round).length;
+
+/** The parts of her that speak tonight. A house rule can silence one. */
+export const speakingParts = (run: Run): Part[] =>
+  PARTS.filter((part) => !run.tonight.some((id) => houseRule(id).silent === part));
+
+/** Two parts point, three when she is excited, and one less when only two pictures are left: she pulls herself together. */
+export function claimsPerCard(run: Run): number {
+  const excited = isTonight(run, 'openBook') ? 3 : 2;
+  return picturesIn(run.table) <= 2 ? excited - 1 : excited;
+}
+
+/** Every third card of a night with a loose contact is taken in the dark. */
+export const isDarkCard = (run: Run): boolean => isTonight(run, 'looseContact') && run.table.pairs % 3 === 2;
+
+/** Lets her point at the cards. `everythingTrue`: you gave her a lamp. */
+export function pointAtCards(run: Run): void {
+  const round = run.table;
+  if (isDarkCard(run)) {
+    round.claims = [];
+    return;
+  }
+  round.claims = chooseSpeakers(run).map((part) => pointAtCard(run, part, drawsALie(run, part)));
+}
+
+export function pointAtCard(run: Run, part: Part, lie: boolean): Claim {
+  const blackouts = blackoutsIn(run.table);
+  const harmless = run.table.fan.flatMap((card, index) => (card.picture ? [index] : []));
+  return { part, lie, card: pickOne(run.random, lie ? harmless : blackouts) };
+}
+
+/** Lets her point at the two words. The rule stays the same: a truth points at what will hurt you. */
+export function pointAtWords(run: Run): void {
+  const round = run.table;
+  round.rightWord = rollBelow(run.random, 2) === 0 ? 'mine' : 'yours';
+  const wrongWord: Word = round.rightWord === 'mine' ? 'yours' : 'mine';
+  round.wordClaims = chooseSpeakers(run).map((part): WordClaim => {
+    const lie = drawsALie(run, part);
+    return { part, lie, word: lie ? round.rightWord : wrongWord };
+  });
+}
+
+/** Never the same parts twice in a row, if she has a choice. The very first card of a run always has her mouth, and catches her. */
+function chooseSpeakers(run: Run): Part[] {
+  const round = run.table;
+  const able = speakingParts(run);
+  const count = Math.min(able.length, claimsPerCard(run));
+  const always = partThatAlwaysPoints(run, able);
+  let speakers: Part[] = [];
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const others = pickSome(
+      run.random,
+      able.filter((part) => part !== always),
+      always ? count - 1 : count,
+    );
+    speakers = PARTS.filter((part) => part === always || others.includes(part));
+    if (speakers.join() !== round.pointedLast || able.length <= count) break;
+  }
+  round.pointedLast = speakers.join();
+  return speakers;
+}
+
+function partThatAlwaysPoints(run: Run, able: readonly Part[]): Part | null {
+  if (run.stats.cards === 0) return 'mouth';
+  return isLit(run, 'spot') ? biggestLiar(run, able) : null;
+}

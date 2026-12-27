@@ -13,7 +13,7 @@ import { cornerArt, house, lampArt, receipt, sagging, tabArt, windowArt } from '
 import { logo } from '../ui/logo.ts';
 import { face, snug, thick, whole } from '../ui/loud.ts';
 import { corner } from '../ui/corners.ts';
-import { keeper } from '../ui/keep.ts';
+import { saver } from '../ui/keep.ts';
 import { Nav } from '../ui/nav.ts';
 import { btn, cap, doodlePic, lettering, paint, print, win } from '../ui/parts.ts';
 import { BLUSH, CREAM, INK, PINK, WARM, at, dice, doodle, edges, hatch, line, paper, peg, poly, scribble, spot, svg, swash, tape, wob, type Doodle, type Sheet } from '../ui/scrawl.ts';
@@ -114,11 +114,9 @@ function bigEnding(p: Page, e: Ending): void {
   const w = win(g, { w: 1740, h: 990, y: 40, rot: 0.6, cls: 'tm-bigend', tape: false, sheet: { seed: e.n + 20, torn: 'r', drop: 18 }, dim: 0.72, first: (q) => q.querySelector<HTMLElement>('.tm-btn'), onClose: () => { p.nav.on = true; } });
   w.page.append(h(`div.shot1${yes ? '' : '.no'}`, null, print(im, 1090, 623, { seed: e.n, pad: 20, foot: 22 }), yes ? null : h('span.what', { html: svg(120, 130, unknown(e.n)) }), h('span.tp1', { html: svg(230, 66, tape(230, 66, 5)) })), h('div.banner', null, lettering(yes ? g.tr(e.name) : g.tr(M.locked), e.n, 0.8)), h('p.closer', null, ...whole(g.tr(yes ? e.closer : e.hint))),
     h('p.no1', null, `${e.n}/${endings.length}`), h('span.sign', { html: svg(120, 120, `<g transform="translate(10 10)">${doodle(SIGN[e.id] ?? 'moth', yes ? PINK : '#b9add6', 5.5, e.n)}</g>`) }), h('div.stack', null, yes && g.paused ? h('p.later', null, ...whole(g.tr(M.watchLater))) : yes ? btn(g.tr(M.watch), () => { g.snd.sfx('ui_ok'); w.close(); p.leave(); replay(g, e.id); }, { seed: 4, fill: PINK, edge: INK, icon: 'eye', go: 'watch', cls: 'big' }) : null, yes ? saver(g, fileOf(e), () => compose(g, e)) : null, btn(g.tr(M.back), () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 6, go: 'back', cls: 'big', key: 'back' })));
+  // Three lines of it would run off the sheet.
+  const last = w.page.querySelector<HTMLElement>('.closer')!; for (let f = 42; f > 32 && last.offsetHeight > 118; f -= 2) last.style.fontSize = `${f}px`;
   const ban = w.page.querySelector<HTMLElement>('.banner')!; paint(ban, (a, b) => swash(a, b, { seed: e.n + 3, fill: INK, edge: PINK, run: 0.25 }));
-}
-/** "Save picture" on a sheet of the album. */
-function saver(g: Game, name: string, make: () => Promise<Blob | null>): HTMLElement {
-  const press = keeper(g, name, make, (t, sub) => { b.querySelector('.tx')!.replaceChildren(lettering(g.tr(t), 2, 0.6)); small.textContent = sub ? g.tr(sub) : ''; }), b = btn(g.tr(M.save), press, { seed: 5, icon: 'heart', go: 'save', cls: 'big.keep' }), small = h('small'); b.append(small); return b;
 }
 /** The one that was watched last: she waits there when you come back. */ let seen: EndingId | null = null;
 /** Shows an ending again, with a cross in the corner to leave early. The week on the table is put aside first: an ending clears the table, and the title puts it back (see `title`). */

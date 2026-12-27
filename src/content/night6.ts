@@ -315,9 +315,10 @@ export const night6: NightScript = {
       { say: t('That was a TEST! You passed! I hate tests!', '¡Era una PRUEBA! ¡La pasaste! ¡Odio las pruebas!'), pose: { eyes: 'closed', mouth: 'smile', wings: 'fold' } },
     ],
     called: [
-      { say: t('You caught ONE of us. The others are furious.', 'Atrapaste a UNA de nosotras. Las demás están furiosas.'), pose: { eyes: 'cross', mouth: 'wobble', ant: 'flat', wings: 'flap' } },
+      { of: 1, say: t('You caught ONE of us. The others are furious.', 'Atrapaste a UNA de nosotras. Las demás están furiosas.'), pose: { eyes: 'cross', mouth: 'wobble', ant: 'flat', wings: 'flap' } },
+      { of: 2, say: t('You caught TWO of us. The third one is taking NOTES.', 'Atrapaste a DOS de nosotras. La tercera está tomando NOTA.'), pose: { eyes: 'wide', mouth: 'wobble', ant: 'flat', wings: 'fold' } },
       { say: t("I'm not overdoing it! THIS is overdoing it!", '¡No estoy exagerando! ¡ESTO es exagerar!'), pose: { eyes: 'fluster', mouth: 'laugh', ant: 'twitch', wings: 'flap' } },
-      { say: t("That part is new. It's still in TRAINING.", 'Esa parte es nueva. Sigue en ENTRENAMIENTO.'), pose: { eyes: 'away', mouth: 'smirk', wings: 'fold' } },
+      { of: 1, say: t("That part is new. It's still in TRAINING.", 'Esa parte es nueva. Sigue en ENTRENAMIENTO.'), pose: { eyes: 'away', mouth: 'smirk', wings: 'fold' } },
     ],
     sheTook: [
       { say: t('I MEANT that! I mean everything! All the time!', '¡Fue a PROPÓSITO! ¡Todo es a propósito! ¡Siempre!'), pose: { eyes: 'wide', mouth: 'grin', ant: 'droop' } },
