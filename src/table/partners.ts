@@ -9,6 +9,8 @@ import type { TableSounds } from './sounds.ts';
 
 const FIRST_ID = 200;
 const FIRST_PILE_ID = 300;
+/** How far your pictures go down when they make room. */
+const DUCK = 112;
 /** Where finished pairs lie, between your pictures and the switch. */
 const PILE = { x: 1432, y: 962 } as const;
 
@@ -17,6 +19,7 @@ const idOf = (picture: PictureId): number => FIRST_ID + PICTURE_IDS.indexOf(pict
 export class Partners {
   private readonly labels = new Map<PictureId, HTMLElement>();
   private pile: CardView[] = [];
+  private ducked = false;
 
   constructor(
     private readonly g: Game,
@@ -38,6 +41,12 @@ export class Partners {
     for (const id of this.world.you) this.world.cards.get(id)!.flip.snap(1);
   }
 
+  /** Pairs have gone back into her fan: their partners come back as well. */
+  catchUp(run: Run): void {
+    const pictures = run.table.fan.filter((card) => card.picture).length;
+    if (pictures !== this.labels.size) this.lay(run);
+  }
+
   private add(picture: Picture): void {
     const view = this.world.add({ id: idOf(picture.id), sym: picture.id, bow: false }, 'you');
     view.jump(960, 1260, 0, 1);
@@ -48,11 +57,18 @@ export class Partners {
     this.layer.append(label);
   }
 
+  /** Your pictures make room for something more important, or come back. */
+  duck(on: boolean): void {
+    this.ducked = on;
+    this.arrange();
+  }
+
   /** Cards slide together, and their volts go with them. */
   private arrange(): void {
     this.world.layout();
     for (const [picture, label] of this.labels) {
       const view = this.world.cards.get(idOf(picture))!;
+      if (this.ducked) view.y.to += DUCK;
       const x = view.x.to - 58 + Math.sin(view.r.to) * 100;
       const y = view.y.to - 112;
       label.style.transform = `translate(${x}px, ${y}px) rotate(${view.r.to}rad)`;
@@ -61,9 +77,30 @@ export class Partners {
 
   clear(): void {
     const { world } = this;
-    for (const id of [...world.you, ...this.pile.map((view) => view.id)]) world.cards.delete(id);
+    this.ducked = false;
+    for (const id of world.cards.keys()) if (id >= FIRST_ID) world.cards.delete(id);
     world.you.length = 0;
     this.pile = [];
+    for (const label of this.labels.values()) label.remove();
+    this.labels.clear();
+  }
+
+  /** All finished pairs hop for joy. */
+  jump(): void {
+    this.pile.forEach((view, i) => {
+      view.y.kick(-520 - i * 50);
+      view.r.kick((i % 2 ? 1 : -1) * 2.4);
+    });
+  }
+
+  /** The table shakes, and your cards slide off it. */
+  scatter(): void {
+    for (const id of this.world.you) {
+      const view = this.world.cards.get(id)!;
+      view.zone = 'fly';
+      view.to(view.x.x + (Math.random() - 0.5) * 300, 1400, (Math.random() - 0.5) * 3, view.s.x);
+    }
+    this.world.you.length = 0;
     for (const label of this.labels.values()) label.remove();
     this.labels.clear();
   }

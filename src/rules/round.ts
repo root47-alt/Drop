@@ -1,14 +1,14 @@
 /** One round: she deals, you take card after card, and either you flip the switch or the Blackout takes the charge. */
 import { blackoutsIn, isBlackout, isDarkCard, picturesIn, pointAtCards, pointAtWords } from './claims.ts';
-import { answersOf, fire, strengthOf } from './flares.ts';
+import { answersOf, fire, strengthOf, type Occasion } from './flares.ts';
 import { isTonight } from './houserules.ts';
-import { lampKind } from './lamps.ts';
+import { lampKind, type LampId } from './lamps.ts';
 import type { Card, Claim, Magic, Meter, Part, Picture, Round, Run, Session, Word } from './model.ts';
 import { finishRound } from './night.ts';
 import { PICTURES } from './pictures.ts';
 import { pickSome, rollBelow, shuffle } from './random.ts';
 import { allFreshSlips, useSlips } from './slips.ts';
-import { isLit, workingLamp } from './sockets.ts';
+import { isLit, litSockets, workingLamp } from './sockets.ts';
 import { stickerKind, type StickerId } from './stickers.ts';
 import { firstCardIsFree } from './tariffs.ts';
 
@@ -21,6 +21,7 @@ const NO_MAGIC: Magic = {
   honest: false,
   seesLies: false,
   sweet: null,
+  sweetCards: 0,
   safe: false,
   umbrella: false,
   nextPairCounts: 1,
@@ -70,21 +71,29 @@ function dealFan(run: Run): Card[] {
     PICTURES_IN_HER_FAN,
   );
   const fan: Card[] = inFan.map((picture) => ({ picture, open: stickerOf(run, picture) === 'corner' }));
-  if (isTonight(run, 'fullMoon')) fan[rollBelow(run.random, fan.length)].open = true;
+  const moreOpenCards = (isTonight(run, 'fullMoon') ? 1 : 0) + (isLit(run, 'keyhole') ? 1 : 0);
+  for (const card of pickSome(run.random, fan, moreOpenCards)) card.open = true;
   const blackouts = isTonight(run, 'twoBlackouts') ? 2 : 1;
   for (let n = 0; n < blackouts; n++) fan.push({ picture: null, open: false });
   return fan;
 }
 
-/** She kisses lamps that have something to do. On the very first round she has not thought of it yet. */
+/** Lamps that work without a moment of their own, and work twice when kissed. */
+const WORTH_A_KISS: readonly LampId[] = ['fairy', 'mirror', 'toast', 'cuckoo', 'plasma'];
+
+/**
+ * She kisses lamps that have something to do, and never the same one twice in a row.
+ * On the very first round she has not thought of it yet.
+ */
 function chooseKisses(run: Run): number[] {
   if (run.stats.rounds === 0) return [];
+  const kissedLast = run.table.kissed;
   const count = 1 + (isTonight(run, 'kissyNight') ? 1 : 0) + (isLit(run, 'kisses') ? 1 : 0);
   const useful = run.sockets.flatMap((_, socket) => {
+    if (kissedLast.includes(socket)) return [];
     const lamp = workingLamp(run, socket);
-    return lamp && (lamp.id === 'fairy' || lamp.id === 'toast' || Object.keys(lampKind(lamp.id).on).length)
-      ? [socket]
-      : [];
+    const isUseful = lamp && (WORTH_A_KISS.includes(lamp.id) || Object.keys(lampKind(lamp.id).on).length > 0);
+    return isUseful ? [socket] : [];
   });
   return pickSome(run.random, useful, count);
 }
@@ -108,11 +117,11 @@ export function shuffleAndPoint({ run, tell }: Session): void {
   Object.assign(round.magic, { honest: false, seesLies: false, seen: [] });
   round.magic.bow = isTonight(run, 'bow') ? rollBelow(run.random, round.fan.length) : null;
   pointAtCards(run);
-  tell({ type: 'points', claims: shownClaims(round.claims) });
+  tell({ type: 'points', claims: shownClaims(round.claims), shuffled: true });
 }
 
 /** What everybody may know about a claim: not whether it is a lie. */
-const shownClaims = (claims: readonly Claim[]): Omit<Claim, 'lie'>[] =>
+export const shownClaims = (claims: readonly Claim[]): Omit<Claim, 'lie'>[] =>
   claims.map(({ part, card }) => ({ part, card }));
 
 // ------------------------------------------------------------------ taking a card
@@ -126,8 +135,14 @@ export function takeCard(session: Session, card: number): void {
   run.stats.cards++;
   tell({ type: 'reveal', card, blackouts: blackoutsIn(round), claims: round.claims });
   if (!round.magic.honest) spendSlips(session, round.claims);
+  sugarMelts(round.magic);
   if (picture) takePicture(session, card, picture);
   else takeBlackout(session, wasFree);
+}
+
+function sugarMelts(magic: Magic): void {
+  if (!magic.sweet || --magic.sweetCards > 0) return;
+  magic.sweet = null;
 }
 
 function spendSlips({ run, tell }: Session, used: readonly { part: Part; lie: boolean }[]): void {
@@ -138,6 +153,8 @@ function takePicture(session: Session, card: number, picture: Picture): void {
   const { run, tell } = session;
   const round = run.table;
   const claims = round.claims.filter((claim) => claim.card === card);
+  const truths = round.claims.filter((claim) => !claim.lie);
+  const atEnd = card === 0 || card === round.fan.length - 1;
   const inTheDark = isDarkCard(run);
   const hadBow = round.magic.bow === card;
   const wasQuiet = round.quiet > 0;
@@ -149,8 +166,10 @@ function takePicture(session: Session, card: number, picture: Picture): void {
   run.pairsTonight++;
   round.quiet = quiet ? round.quiet + 1 : 0;
 
-  countPair(session, picture, { quiet, changed: round.pairs > 1 && quiet !== wasQuiet });
-  catchLiars(session, picture, claims);
+  countPair(session, picture, { quiet, changed: round.pairs > 1 && quiet !== wasQuiet, atEnd });
+  if (claims.some((claim) => claim.lie)) catchLiars(session, picture, claims);
+  else if (round.claims.some((claim) => claim.lie)) endRow(session);
+  for (const { part } of truths) fire(session, 'truth', { part });
   if (hadBow) {
     multiplyAmps(round.meter, BOW_FACTOR);
     tell({ type: 'bow', meter: { ...round.meter } });
@@ -165,7 +184,7 @@ function takePicture(session: Session, card: number, picture: Picture): void {
 }
 
 /** A pair brings its volts, its sticker does its bit, and the lamps answer. Some pairs count more than once. */
-function countPair(session: Session, picture: Picture, how: { quiet: boolean; changed: boolean }): void {
+function countPair(session: Session, picture: Picture, how: Occasion): void {
   const { run, tell } = session;
   const round = run.table;
   const sticker = stickerOf(run, picture);
@@ -173,13 +192,14 @@ function countPair(session: Session, picture: Picture, how: { quiet: boolean; ch
   const times =
     round.magic.nextPairCounts +
     (sticker === 'bell' ? 1 : 0) +
-    (round.pairs === 4 ? strengthOf(run, 'toast') : 0);
+    (round.pairs === 4 ? strengthOf(run, 'toast') : 0) +
+    (run.pairsTonight % 3 === 0 ? strengthOf(run, 'cuckoo') : 0);
   round.magic.nextPairCounts = 1;
   for (let nth = 1; nth <= times; nth++) {
     round.meter.volts += volts;
     tell({ type: 'pair', picture, volts, nth, meter: { ...round.meter } });
     if (sticker) useSticker(session, sticker);
-    fire(session, 'pair', { ...how, sticker });
+    fire(session, 'pair', { ...how, sticker, picture: picture.id, worth: volts });
   }
 }
 
@@ -194,7 +214,7 @@ function useSticker({ run, tell }: Session, sticker: StickerId): void {
     tell({ type: 'sticker', sticker, meter: { ...round.meter } });
 }
 
-/** Everybody who lied about this card is caught. */
+/** Everybody who lied about this card is caught. In a row, every lie brings one amp more than the one before. The row lives all night. */
 function catchLiars(session: Session, picture: Picture, claims: readonly Claim[]): void {
   const { run, tell } = session;
   const round = run.table;
@@ -203,13 +223,23 @@ function catchLiars(session: Session, picture: Picture, claims: readonly Claim[]
     .filter((claim) => claim.lie)
     .flatMap(({ part }) => (countsTwice ? [part, part] : [part]));
   liars.forEach((part, index) => {
-    round.meter.amps++;
+    const amps = ++run.inARow;
+    round.meter.amps += amps;
     round.caught.push(part);
+    run.caughtTonight++;
     run.stats.caught[part]++;
-    tell({ type: 'caught', part, meter: { ...round.meter } });
+    run.stats.longestRow = Math.max(run.stats.longestRow, run.inARow);
+    tell({ type: 'caught', part, amps, meter: { ...round.meter } });
     fire(session, 'lie', { part, nth: index + 1 });
   });
   if (liars.length && new Set(round.caught).size === 4) run.stats.fullConfessions++;
+}
+
+/** She got away with a lie, or you hold the Blackout. */
+function endRow({ run, tell }: Session): void {
+  if (run.inARow === 0) return;
+  run.inARow = 0;
+  tell({ type: 'got away' });
 }
 
 function winJackpot(session: Session): void {
@@ -223,8 +253,15 @@ function winJackpot(session: Session): void {
 
 // ------------------------------------------------------------------ the switch
 
+/** The first card of a round is free, so the switch works only from the second pair on: no charge without a risk. */
+const PAIRS_BEFORE_THE_SWITCH = 2;
+const PAIRS_UNDER_HER_HAND = 4;
+
+export const pairsBeforeTheSwitch = (run: Run): number =>
+  isTonight(run, 'handOnSwitch') ? PAIRS_UNDER_HER_HAND : PAIRS_BEFORE_THE_SWITCH;
+
 export const canFlipSwitch = (run: Run): boolean =>
-  run.phase === 'card' && run.table.pairs >= (isTonight(run, 'handOnSwitch') ? 4 : 1);
+  run.phase === 'card' && run.table.pairs >= pairsBeforeTheSwitch(run);
 
 export function flipSwitch(session: Session): void {
   const { run, tell } = session;
@@ -249,9 +286,7 @@ function multiplyAmps(meter: Meter, factor: number): void {
 function takeBlackout(session: Session, free: boolean): void {
   const { run, tell } = session;
   const round = run.table;
-  if (!free && round.magic.umbrella) {
-    round.magic.umbrella = false;
-    tell({ type: 'umbrella' });
+  if (!free && isSaved(session)) {
     shuffleAndPoint(session);
     return;
   }
@@ -262,6 +297,7 @@ function takeBlackout(session: Session, free: boolean): void {
     shuffleAndPoint(session);
     return;
   }
+  endRow(session);
   const canTalk = round.words > 0 || run.tricks.includes('letter');
   tell({ type: 'blackout', canTalk });
   fire(session, 'blackout');
@@ -272,6 +308,20 @@ function takeBlackout(session: Session, free: boolean): void {
   run.phase = 'word';
   pointAtWords(run);
   tell({ type: 'words', claims: round.wordClaims.map(({ part, word }) => ({ part, word })) });
+}
+
+/** An umbrella on a picture saves you once, and so does a UFO that has not flown tonight. */
+function isSaved({ run, tell }: Session): boolean {
+  const { magic } = run.table;
+  const ufo = litSockets(run).find((at) => {
+    const lamp = workingLamp(run, at);
+    return lamp?.id === 'ufo' && lamp.grown > 0;
+  });
+  if (magic.umbrella) magic.umbrella = false;
+  else if (ufo !== undefined) run.sockets[ufo]!.grown = 0;
+  else return false;
+  tell({ type: 'umbrella', socket: ufo ?? null });
+  return true;
 }
 
 /** You hold the Blackout and say "mine!" or "yours!". `word` is null if a love letter speaks for you. */
@@ -289,6 +339,7 @@ export function sayWord(session: Session, word: Word | null): void {
   round.returned++;
   run.stats.returned++;
   run.phase = 'card';
+  fire(session, 'returned');
   shuffleAndPoint(session);
 }
 
@@ -303,7 +354,7 @@ function loseRound(session: Session): void {
   const round = run.table;
   const watts = wattsOf(round.meter);
   const hasFuse = isLit(run, 'fuse');
-  const saved = round.magic.safe ? watts : hasFuse ? Math.ceil(watts / 2) : 0;
+  const saved = round.magic.safe || hasFuse ? Math.ceil(watts / 2) : 0;
   run.stats.lostRounds++;
   tell({ type: 'charge lost', saved });
   fire(session, 'lost');

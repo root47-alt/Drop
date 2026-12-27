@@ -48,14 +48,16 @@ export class Hud {
   show(run: Run): void {
     this.head.show(run.head, run.limit);
     this.meter.show(run.table.meter);
+    this.meter.showRow(run.inARow);
     this.slips.show(run.table.slips);
     this.night.show(run);
     this.pockets.show(run);
   }
 
-  /** The line on the edge of the table: what is going on, or what to do. */
-  say(text: string | null): void {
+  /** The line on the edge of the table: what is going on, or what to do. `low` leaves room for a card in the middle. */
+  say(text: string | null, place: 'edge' | 'low' = 'edge'): void {
     this.sign.classList.toggle('off', !text);
+    this.sign.classList.toggle('low', place === 'low');
     this.sign.textContent = text ?? '';
   }
 }

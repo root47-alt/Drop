@@ -3,7 +3,7 @@
  *
  * She holds a fan of pictures and one Blackout, you hold the partner of every picture.
  * Two parts of her point at a card and say "that one is the Blackout!". Some of them lie.
- * Every pair charges your lamps with volts, every lie you catch adds amps.
+ * Every pair charges your lamps with volts. Every lie you catch adds amps, and in a row each one adds more than the last.
  * Flip the switch, and volts x amps go to her head. Draw the Blackout first, and the charge is gone.
  */
 import type { HouseRuleId } from './houserules.ts';
@@ -18,14 +18,15 @@ import type { TrickId } from './tricks.ts';
 export type Part = 'mouth' | 'eyes' | 'antennae' | 'wings';
 export const PARTS: readonly Part[] = ['mouth', 'eyes', 'antennae', 'wings'];
 
-/** The colour of a lamp's glass. Every colour belongs to one part of her, clear glass to none. */
-export type Colour = 'red' | 'rose' | 'mint' | 'violet' | 'clear';
-export const PART_OF_COLOUR: Record<Colour, Part | null> = {
-  red: 'mouth',
-  rose: 'eyes',
-  mint: 'antennae',
-  violet: 'wings',
-  clear: null,
+/** The colour of a lamp's glass. Every colour belongs to one part of her, clear glass to none, the rainbow to all. */
+export type Colour = 'red' | 'rose' | 'mint' | 'violet' | 'clear' | 'every';
+export const PARTS_OF_COLOUR: Record<Colour, readonly Part[]> = {
+  red: ['mouth'],
+  rose: ['eyes'],
+  mint: ['antennae'],
+  violet: ['wings'],
+  clear: [],
+  every: PARTS,
 };
 
 /** A lamp on your string. */
@@ -109,13 +110,14 @@ export interface Round {
 }
 
 export interface Magic {
-  /** You gave her a lamp: everything she shows for this card is true. */
+  /** You gave her the lamp she had kissed: everything she shows for this card is true. */
   honest: boolean;
   /** You see who is lying about this card. */
   seesLies: boolean;
-  /** This part tells only the truth in this round. */
+  /** This part tells only the truth, for so many more cards. */
   sweet: Part | null;
-  /** The Blackout cannot take the charge of this round. */
+  sweetCards: number;
+  /** If you lose this round, half the charge still reaches her. */
   safe: boolean;
   /** The next Blackout drips off. */
   umbrella: boolean;
@@ -135,6 +137,9 @@ export interface Shop {
   sticker: StickerId | null;
   /** How often Watt has shown other goods. */
   rerolls: number;
+  /** House rules for tomorrow: you choose one of these notes. */
+  notes: HouseRuleId[][];
+  chosenNote: number;
 }
 
 /** What a run has seen so far. Endings, deeds and achievements are read from it. */
@@ -143,6 +148,8 @@ export interface Stats {
   cards: number;
   bestWatts: number;
   caught: Record<Part, number>;
+  /** The most lies caught in a row. */
+  longestRow: number;
   blackouts: number;
   returned: number;
   jackpots: number;
@@ -157,8 +164,11 @@ export interface Stats {
   lastRoundNights: number;
   /** Nights won with three lit lamps or fewer. */
   darkNights: number;
+  /** Nights won without a single caught lie. */
+  blindNights: number;
   /** Rounds in which all four parts were caught. */
   fullConfessions: number;
+  tricks: number;
   fullString: boolean;
   /** She stayed sober, but less than a tenth was missing. */
   lostByLittle: boolean;
@@ -180,9 +190,12 @@ export interface Run {
   night: number;
   /** She stayed sober and comes again: the next night is this one once more. */
   again: boolean;
-  /** Rounds and pairs played tonight. */
+  /** Rounds, pairs and caught lies of tonight. */
   round: number;
   pairsTonight: number;
+  caughtTonight: number;
+  /** Lies caught in a row tonight. Every one brings one amp more than the one before. */
+  inARow: number;
   /** Rounds you have tonight. */
   rounds: number;
   /** Watts she can take tonight, and watts in her head. */
@@ -195,6 +208,7 @@ export interface Run {
   pictures: Picture[];
   tricks: TrickId[];
   tonight: HouseRuleId[];
+  /** What you have chosen in the shop. */
   tomorrow: HouseRuleId[];
   pastRules: HouseRuleId[];
   table: Round;
@@ -217,6 +231,7 @@ export type Choice =
   | { do: 'sell'; socket: number }
   | { do: 'swap'; from: number; to: number }
   | { do: 'reroll' }
+  | { do: 'choose note'; note: number }
   | { do: 'next night' }
   | { do: 'stay up' };
 
@@ -228,19 +243,24 @@ export interface Session {
 
 /** What happened, in the order in which it has to be shown. */
 export type Event =
-  | { type: 'night'; night: number; limit: number; rules: HouseRuleId[] }
+  /** `paid`: dust for daring to choose a nasty house rule. */
+  | { type: 'night'; night: number; limit: number; rules: HouseRuleId[]; paid: number }
   | { type: 'deal'; round: number; kissed: number[] }
-  | { type: 'points'; claims: Omit<Claim, 'lie'>[] }
+  /** She points at her cards. `shuffled`: they lie in another order now. */
+  | { type: 'points'; claims: Omit<Claim, 'lie'>[]; shuffled: boolean }
   | { type: 'reveal'; card: number; blackouts: number[]; claims: Claim[] }
   | { type: 'pair'; picture: Picture; volts: number; nth: number; meter: Meter }
-  | { type: 'caught'; part: Part; meter: Meter }
+  | { type: 'caught'; part: Part; amps: number; meter: Meter }
+  /** Somebody lied and was not caught: the row of caught lies ends. */
+  | { type: 'got away' }
   | { type: 'bow'; meter: Meter }
   | { type: 'in the dark'; meter: Meter }
   | { type: 'lamp'; socket: number; change: LampChange; meter: Meter }
   | { type: 'sticker'; sticker: StickerId; meter: Meter }
   | { type: 'fresh slips'; part: Part }
   | { type: 'free blackout' }
-  | { type: 'umbrella' }
+  /** Something has saved you: the umbrella, or the lamp in this socket. */
+  | { type: 'umbrella'; socket: number | null }
   | { type: 'blackout'; canTalk: boolean }
   | { type: 'words'; claims: Omit<WordClaim, 'lie'>[] }
   | { type: 'word'; word: Word | null; works: boolean; claims: WordClaim[] }

@@ -12,12 +12,12 @@ import './table.css';
 export function startRun(seed: number) {
   return async (g: Game): Promise<void> => {
     const { run, steps } = startInSteps(seed);
+    const bench = import.meta.env.DEV ? await import('./testbench.ts') : null;
+    const isPrepared = !!bench?.prepare(run, g.q);
     const table = await CardTable.open(g, run);
-    if (import.meta.env.DEV && g.q.has('auto')) {
-      const { sitDown } = await import('./robotseat.ts');
-      sitDown(table, g.q.get('auto')!, g.q.get('until'));
-    }
-    await table.showSteps(steps);
+    bench?.sitDown(table, g.q);
+    if (isPrepared) table.restore();
+    else await table.showSteps(steps);
     await playRun(table);
   };
 }

@@ -2,6 +2,7 @@
 import type { Pose } from '../content/types.ts';
 import type { Game } from '../game.ts';
 import { PARTS, type Part } from '../rules/model.ts';
+import type { LampPicture } from './lampart.ts';
 
 /** From cool to asleep on the table. `from` is the part of what she can take. */
 interface Stage {
@@ -43,10 +44,22 @@ const STAGES: readonly Stage[] = [
     pose: { eyes: 'half', mouth: 'dizzy', ant: 'droop', wings: 'droop', body: 'lean' },
   },
 ];
+/** Lamps are painted for the stage; in her hand they are measured in units of her drawing. */
+const HELD_SIZE = 0.9;
 const ASLEEP: Pose = { eyes: 'closed', mouth: 'smile', ant: 'droop', wings: 'droop', body: 'flop' };
+
+/** How a part of her looks while a house rule keeps it silent. */
+const SILENT: Record<Part, Pose> = {
+  eyes: { eyes: 'closed' },
+  antennae: { ant: 'flat' },
+  wings: { wings: 'fold' },
+  mouth: {},
+};
 
 export class Mood {
   private stage: Stage = STAGES[0];
+  /** Tonight this part of her does not move. */
+  private frozen: Pose = {};
 
   constructor(private readonly g: Game) {}
 
@@ -57,6 +70,16 @@ export class Mood {
   /** How dizzy she is, from 0 (cool) to 4 (hardly holding the cards). */
   get level(): number {
     return STAGES.indexOf(this.stage);
+  }
+
+  /** A house rule: this part of her says nothing all night, and one can see it. */
+  silence(part: Part | null): void {
+    this.frozen = part ? SILENT[part] : {};
+    this.rest();
+  }
+
+  private pose(pose: Pose): void {
+    this.lumi.pose({ ...pose, ...this.frozen });
   }
 
   /** As much light in her head as `head` of `limit`. */
@@ -70,13 +93,19 @@ export class Mood {
     const { lumi } = this;
     lumi.dizzy = this.stage.dizzy;
     lumi.blush = this.stage.blush;
-    lumi.pose(this.stage.pose);
+    lumi.tilt(0);
+    this.pose(this.stage.pose);
     this.light([]);
   }
 
   /** These parts of her glow, because you look at the card they point at. */
   light(parts: readonly Part[]): void {
     for (const part of PARTS) this.lumi.hot[part] = parts.includes(part) ? 1 : 0;
+  }
+
+  /** Her eyes follow a place on the stage, or nothing in particular. */
+  watch(place: readonly [x: number, y: number] | null): void {
+    this.lumi.gaze = place && { x: (place[0] - 960) / 330, y: Math.min(1, (place[1] - 430) / 260) };
   }
 
   /** One part of her speaks: it moves and lights up for a moment. */
@@ -102,22 +131,72 @@ export class Mood {
 
   /** She has been caught at a lie. */
   caught(): void {
-    this.lumi.pose({ eyes: 'fluster', mouth: 'wobble', ant: 'twitch' });
+    this.pose({ eyes: 'fluster', mouth: 'wobble', ant: 'twitch' });
     this.lumi.jump(0.5);
   }
 
   /** You drew the Blackout. */
   triumph(): void {
-    this.lumi.pose({ eyes: 'sly', mouth: 'grin', ant: 'up', wings: 'open' });
+    this.pose({ eyes: 'sly', mouth: 'grin', ant: 'up', wings: 'open' });
   }
 
   sulk(): void {
-    this.lumi.pose({ eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' });
+    this.pose({ eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' });
+  }
+
+  /** So excited that nothing on her keeps still. */
+  fidget(): void {
+    this.lumi.rock();
+    this.lumi.shiver(0.8);
+    this.lumi.flutter(0.4);
+  }
+
+  smileForAPhoto(): void {
+    this.pose({ eyes: 'happy', mouth: 'laugh', ant: 'up', wings: 'open' });
+    this.lumi.pop();
+  }
+
+  /** All that light is on its way to her. */
+  brace(): void {
+    this.pose({ eyes: 'wide', mouth: 'open', ant: 'up', wings: 'flap' });
+    this.lumi.jump(0.6);
+  }
+
+  /** She cannot hold her head up any more. `to` is the side she leans to: -1 left, 1 right. */
+  sway(to: number): void {
+    this.lumi.dizzy = 1;
+    this.lumi.pose({ eyes: 'half', mouth: 'dizzy', ant: 'droop', wings: 'droop', body: 'lean' });
+    this.lumi.tilt(0.2 * to);
+    this.lumi.sway(5 * to);
+  }
+
+  /** She shakes her head, and it is clear again. */
+  sober(): void {
+    this.stage = STAGES[0];
+    this.rest();
+    this.lumi.shake(1.6);
+    this.lumi.pose({ eyes: 'sly', mouth: 'smirk', ant: 'up', wings: 'open', body: 'sit' });
+  }
+
+  /** She has got a lamp for herself and holds it up. */
+  showOff(lamp: LampPicture): void {
+    const { lumi } = this;
+    const { tex, w, h } = lamp;
+    lumi.held = { tex, w: w * HELD_SIZE, h: h * HELD_SIZE, ax: 0.5, ay: 0.1, r: Math.PI + 0.12 };
+    lumi.pose({ eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'flap', hands: 'hold' });
+  }
+
+  /** Both hands go back to the cards. */
+  letGo(): void {
+    this.lumi.hands = 'cards';
+    this.lumi.held = null;
+    this.rest();
   }
 
   /** She has had enough: down on the table, asleep. */
   flop(): void {
     this.lumi.dizzy = 0;
+    this.lumi.tilt(0);
     this.lumi.hands = 'arms';
     this.lumi.pose(ASLEEP);
     this.g.world.shake(1);

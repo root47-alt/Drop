@@ -20,6 +20,8 @@ export interface HouseRuleKind {
   limit?: number;
   /** This part of her stays silent. */
   silent?: Part;
+  /** What you get for choosing it: the nastier, the more. */
+  dust?: number;
 }
 
 export const HOUSE_RULES = {
@@ -213,6 +215,10 @@ export const HOUSE_RULES = {
 export type HouseRuleId = keyof typeof HOUSE_RULES;
 export const HOUSE_RULE_IDS = Object.keys(HOUSE_RULES) as HouseRuleId[];
 export const houseRule = (id: HouseRuleId): HouseRuleKind => HOUSE_RULES[id];
+
+/** Dust for a note with these house rules. */
+export const payFor = (rules: readonly HouseRuleId[]): number =>
+  rules.reduce((dust, id) => dust + (houseRule(id).dust ?? 0), 0);
 
 /** Does this house rule hold tonight? */
 export const isTonight = (run: Run, id: HouseRuleId): boolean => run.tonight.includes(id);

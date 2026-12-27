@@ -43,8 +43,26 @@ export class SlipSheet {
     for (const part of PARTS) this.rows[part].classList.toggle('hot', parts.includes(part));
   }
 
-  /** She picks all her slips up again. */
-  fresh(part: Part): void {
-    this.rows[part].animate([{ background: '#ffd9e6' }, { background: 'transparent' }], { duration: 700 });
+  /** A lie or a truth has been used: the first one of its kind falls off the page. */
+  spend(claims: readonly { part: Part; lie: boolean }[]): void {
+    for (const { part, lie } of claims) {
+      const mark = this.rows[part].querySelector<HTMLElement>(`${lie ? '.lie' : '.truth'}:not(.spent)`);
+      if (!mark) continue;
+      mark.classList.add('spent');
+      mark.animate(
+        [
+          { transform: 'none', opacity: 1 },
+          { transform: 'scale(1.7) rotate(-14deg)', opacity: 1, offset: 0.3 },
+          { transform: 'translate(10px, 60px) rotate(40deg)', opacity: 0 },
+        ],
+        { duration: 420, easing: 'ease-in', fill: 'forwards' },
+      );
+    }
+  }
+
+  /** The last lie of this part is gone, so she picks all its slips up again. */
+  fresh(part: Part, slips: Slips): void {
+    this.write(part, slips);
+    this.rows[part].animate([{ background: '#ff8fbe' }, { background: 'transparent' }], { duration: 900 });
   }
 }

@@ -41,8 +41,9 @@ export class TableSounds {
     this.snd.sfx('stamp', { vol: 0.5 });
   }
 
-  caught(): void {
-    this.snd.sfx('called', { vol: 0.8 });
+  /** A lie is caught. The more of them in a row, the higher it sounds. */
+  caught(inARow: number): void {
+    this.snd.sfx('called', { vol: 0.8, rate: Math.min(1.5, 0.94 + inARow * 0.06) });
   }
 
   freshSlips(): void {
@@ -73,6 +74,11 @@ export class TableSounds {
     this.snd.hum('proud', { vol: 0.6 });
   }
 
+  /** She enjoys it. */
+  laugh(): void {
+    this.snd.hum('giggle', { vol: 0.8 });
+  }
+
   word(works: boolean): void {
     this.snd.sfx(works ? 'reward' : 'lose', { vol: 0.7 });
   }
@@ -100,6 +106,17 @@ export class TableSounds {
     this.snd.hum('giggle', { vol: 0.5 });
   }
 
+  /** Enough light (1), or many times as much as she can take. */
+  enough(times: number): void {
+    this.snd.sfx(times === 1 ? 'reward' : 'award', { vol: 0.7, rate: 1 + Math.min(10, times) * 0.03 });
+  }
+
+  /** She shakes her head, and all that light was for nothing. */
+  stillSober(): void {
+    this.snd.sfx('power_down', { vol: 0.6 });
+    this.snd.hum('proud', { vol: 0.7 });
+  }
+
   flop(): void {
     this.snd.sfx('flop', { vol: 0.9 });
   }
@@ -110,6 +127,18 @@ export class TableSounds {
 
   trick(): void {
     this.snd.sfx('trick', { vol: 0.7 });
+  }
+
+  camera(): void {
+    this.snd.sfx('t_photo', { vol: 0.8 });
+  }
+
+  sip(): void {
+    this.snd.sfx('t_sugar', { vol: 0.8 });
+  }
+
+  alarm(): void {
+    this.snd.sfx('bell', { vol: 0.8 });
   }
 
   // ---------------------------------------------------------------- music

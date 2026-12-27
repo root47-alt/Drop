@@ -6,14 +6,15 @@ import { TABLE } from '../../content/table.ts';
 import { amount } from '../numbers.ts';
 import type { HeadTube } from '../tube.ts';
 
-/** From here on the numbers say how many times over she has had enough. */
-const OVERLOADS = [2, 5, 10];
+/** Enough (1), and from here on so many times over. */
+export const MARKS = [1, 2, 5, 10, 25, 100];
 
 export class HeadGauge {
   readonly el: HTMLElement;
   private readonly number = h('b');
   private readonly limit = h('span');
   private readonly over = h('em');
+  private shown = { head: 0, max: 1 };
 
   constructor(
     private readonly g: Game,
@@ -24,19 +25,41 @@ export class HeadGauge {
 
   show(head: number, limit: number): void {
     const times = head / limit;
+    this.shown = { head, max: limit };
     this.number.textContent = amount(head);
     this.limit.textContent = ` / ${amount(limit)} W`;
     this.tube.fill = times;
     this.el.classList.toggle('full', times >= 1);
-    const overload = OVERLOADS.filter((x) => times >= x).at(-1);
+    const overload = MARKS.filter((mark) => mark > 1 && times >= mark).at(-1);
     this.over.textContent = overload ? `x${overload}` : '';
   }
 
-  /** The light runs into her head. */
-  async fill(before: number, after: number, limit: number): Promise<void> {
+  /** What would be in her head if the switch went down now: a faint light in the tube. */
+  promise(head: number): void {
+    this.tube.promise = head / this.shown.max;
+  }
+
+  /** The light runs into her head. `onPass` hears about every mark on the way. */
+  async fill(before: number, after: number, limit: number, onPass: (mark: number) => void): Promise<void> {
     this.tube.flash();
-    const ms = 700 + 500 * clamp((after - before) / limit);
-    await this.g.dir.tween(ms, (k) => this.show(before + (after - before) * k, limit));
+    const marks = MARKS.filter((mark) => before < mark * limit && after >= mark * limit);
+    const ms = 620 + 420 * clamp((after - before) / limit) + 260 * marks.length;
+    const isShown = !this.g.dir.hurried;
+    await this.g.dir.tween(ms, (k) => {
+      const now = before + (after - before) * k;
+      this.show(now, limit);
+      while (marks.length && now >= marks[0] * limit) {
+        const mark = marks.shift()!;
+        if (isShown || !marks.length) onPass(mark);
+      }
+    });
     this.show(after, limit);
+    this.promise(0);
+  }
+
+  /** All that light has done nothing: her head is clear again. */
+  async empty(): Promise<void> {
+    const { head, max } = this.shown;
+    await this.g.dir.tween(420, (k) => this.show(head * (1 - k), max));
   }
 }

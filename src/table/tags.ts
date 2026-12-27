@@ -22,14 +22,23 @@ export class TagPictures {
 
   /** The tag while nobody knows whether it is true. */
   open(part: Part, slips: Slips): Tex {
-    return this.once(`${part} ${slips.lies} ${slips.truths}`, () => paintTag(part, slips, null));
+    return this.once(`${part} ${slips.lies} ${slips.truths}`, () => this.openPicture(part, slips));
   }
 
   /** The tag once the card has been turned. */
   judged(part: Part, slips: Slips, verdict: Verdict): Tex {
     return this.once(`${part} ${slips.lies} ${slips.truths} ${verdict}`, () =>
-      paintTag(part, slips, verdict),
+      this.judgedPicture(part, slips, verdict),
     );
+  }
+
+  /** The same tags as pictures for the page, for whatever is not painted on the stage. */
+  openPicture(part: Part, slips: Slips): HTMLCanvasElement {
+    return paintTag(part, slips, null);
+  }
+
+  judgedPicture(part: Part, slips: Slips, verdict: Verdict): HTMLCanvasElement {
+    return paintTag(part, slips, verdict);
   }
 
   private once(key: string, paint: () => HTMLCanvasElement): Tex {

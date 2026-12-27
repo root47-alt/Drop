@@ -26,7 +26,13 @@ const CLIPS = [0.3, 0.6, 0.85];
 export class HeadTube implements Scenery {
   /** How full her head is: 1 is all she can take. */
   fill = 0;
+  /** How full it would be if you flipped the switch now. */
+  promise = 0;
+  /** 1 as long as there is power. */
+  power = 1;
+  private powerNow = 1;
   private lit = 0;
+  private promised = 0;
   /** A push of light, for a moment. */
   private surge = 0;
   private time = 0;
@@ -52,16 +58,33 @@ export class HeadTube implements Scenery {
   update(dt: number): void {
     this.time += dt;
     this.lit = damp(this.lit, this.fill, 0.05, dt);
+    this.promised = damp(this.promised, this.promise, 0.08, dt);
     this.surge = Math.max(0, this.surge - dt * 1.6);
+    this.powerNow = damp(this.powerNow, this.power, 0.02, dt);
   }
 
   draw(view: Mat): void {
     const { gfx, mesh } = this;
     this.bend(1, THICKNESS);
     gfx.mesh(this.back, mesh, view);
+    this.drawPromise(view);
     this.drawLight(view, clamp(this.lit));
     this.bend(1, THICKNESS);
     gfx.mesh(this.glass, mesh, view);
+  }
+
+  /** The charge that waits at the switch: a faint light that breathes, and gold as soon as it is enough. */
+  private drawPromise(view: Mat): void {
+    if (this.promised <= this.lit + 0.004) return;
+    const { gfx, mesh } = this;
+    const isEnough = this.promise >= 1;
+    const breath = 0.5 + 0.5 * Math.sin(this.time * (isEnough ? 7 : 3.4));
+    const full = clamp(this.promised);
+    this.bend(full, THICKNESS);
+    gfx.mesh(this.light, mesh, view, {
+      tint: scaled(isEnough ? GOLD : PINK, (0.42 + 0.3 * breath) * this.powerNow),
+      uv: [0, 0, full, 1],
+    });
   }
 
   private drawLight(view: Mat, full: number): void {
@@ -69,12 +92,12 @@ export class HeadTube implements Scenery {
     const { gfx, mesh } = this;
     const color = this.lit >= 1 ? GOLD : PINK;
     const flicker = 0.94 + 0.04 * Math.sin(this.time * 7.3) + 0.02 * Math.sin(this.time * 31);
-    const strength = flicker + this.surge * 0.8;
+    const strength = (flicker + this.surge * 0.8) * this.powerNow;
     this.bend(full, SHINE);
     gfx.mesh(this.shine, mesh, view, { tint: color, alpha: 0.55 * strength, blend: 'add' });
     this.bend(full, THICKNESS);
     gfx.mesh(this.light, mesh, view, {
-      tint: lighter(color, 0.25 + this.surge * 0.5),
+      tint: scaled(lighter(color, 0.25 + this.surge * 0.5), lerp(0.25, 1, this.powerNow)),
       glow: scaled(color, 0.45 * strength),
       uv: [0, 0, full, 1],
     });

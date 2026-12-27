@@ -3,7 +3,7 @@
  * They lie open on the table, so whoever counts them knows more and more.
  */
 import { LAMPS } from './lamps.ts';
-import { PART_OF_COLOUR, PARTS, type Part, type Run, type Slips } from './model.ts';
+import { PARTS_OF_COLOUR, PARTS, type Part, type Run, type Slips } from './model.ts';
 import { rollBelow } from './random.ts';
 
 /** Her painted mouth is the worst liar. The rest of her mostly tells the truth. */
@@ -12,7 +12,8 @@ const TRUTHS_OF_HER_OWN: Record<Part, number> = { mouth: 1, eyes: 2, antennae: 2
 
 /** More light makes her a bigger liar: every lit lamp puts one more lie into the part of its colour. */
 const liesFromLamps = (run: Run, part: Part): number =>
-  run.sockets.filter((lamp) => lamp && !lamp.dark && PART_OF_COLOUR[LAMPS[lamp.id].colour] === part).length;
+  run.sockets.filter((lamp) => lamp && !lamp.dark && PARTS_OF_COLOUR[LAMPS[lamp.id].colour].includes(part))
+    .length;
 
 /** What a part of her starts a round with. On the first night her mouth only lies, and the rest of her knows no lies but those of the lamps. */
 export function freshSlips(run: Run, part: Part): Slips {
@@ -56,9 +57,5 @@ export function useSlips(run: Run, used: readonly { part: Part; lie: boolean }[]
   }
   return refilled;
 }
-
-/** The part with the most lies, for the spotlight. */
-export const biggestLiar = (run: Run, among: readonly Part[]): Part =>
-  among.reduce((worst, part) => (freshSlips(run, part).lies > freshSlips(run, worst).lies ? part : worst));
 
 export { PARTS };

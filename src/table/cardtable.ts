@@ -2,18 +2,22 @@
 import type { Game } from '../game.ts';
 import type { Choice, Run } from '../rules/model.ts';
 import { askForChoice } from './asking.ts';
+import { Chain } from './chain.ts';
+import { CirclingLights } from './circling.ts';
 import { Fan } from './fan.ts';
 import { Hud } from './hud/hud.ts';
 import { loadLamps } from './lampart.ts';
 import { Mood } from './mood.ts';
 import { Partners } from './partners.ts';
 import { showStep } from './show.ts';
+import { Signs } from './signs.ts';
 import { TableSounds } from './sounds.ts';
 import { playInSteps, type Step } from './steps.ts';
 import { Strand } from './strand.ts';
 import { TagPictures } from './tags.ts';
 import { HeadTube } from './tube.ts';
 import { Voice } from './voice.ts';
+import { WordBubbles } from './wordbubbles.ts';
 
 /** She sits a little further away than in the old game, so that the string and the tube have room. */
 const CAMERA = { x: 0, y: -18, zoom: 0.95 } as const;
@@ -25,6 +29,9 @@ export class CardTable {
   readonly mood: Mood;
   readonly sounds: TableSounds;
   readonly voice: Voice;
+  readonly words: WordBubbles;
+  readonly signs: Signs;
+  readonly chain = new Chain();
   /** Who decides: you, or a robot that tests the table. */
   choose: (table: CardTable) => Promise<Choice> = askForChoice;
 
@@ -32,24 +39,29 @@ export class CardTable {
     readonly g: Game,
     readonly run: Run,
     readonly strand: Strand,
-    tube: HeadTube,
+    private readonly tube: HeadTube,
+    readonly circling: CirclingLights,
   ) {
     this.sounds = new TableSounds(g.snd);
     this.voice = new Voice(g);
-    this.fan = new Fan(g, new TagPictures(g.gfx), this.sounds);
+    const tags = new TagPictures(g.gfx);
+    this.fan = new Fan(g, tags, this.sounds);
+    this.words = new WordBubbles(g, tags);
     this.hud = new Hud(g, tube);
+    this.hud.el.append(this.words.el);
     this.partners = new Partners(g, this.hud.labels, this.sounds);
     this.mood = new Mood(g);
+    this.signs = new Signs(this);
   }
 
   static async open(g: Game, run: Run): Promise<CardTable> {
     const pictures = await loadLamps(g.gfx);
     const strand = new Strand(g.gfx, g.world.art, pictures);
     const tube = new HeadTube(g.gfx);
-    g.world.strand = strand;
-    g.world.backdrop = tube;
+    const circling = lightsOverHerHead(g, strand);
+    hangUp(g, strand, tube, circling);
     g.world.look(CAMERA.x, CAMERA.y, CAMERA.zoom, true);
-    const table = new CardTable(g, run, strand, tube);
+    const table = new CardTable(g, run, strand, tube, circling);
     if (import.meta.env.DEV) Object.assign(window, { __table: table });
     return table;
   }
@@ -62,9 +74,28 @@ export class CardTable {
     mood.show(run.head, run.limit);
     this.g.world.lumi.hands = 'cards';
     fan.lay(run.table.fan);
-    for (const claim of run.table.claims) fan.tag(claim, run.table.slips[claim.part]);
     partners.lay(run);
+    if (run.phase === 'word') this.restoreWords();
+    else for (const claim of run.table.claims) fan.tag(claim, run.table.slips[claim.part]);
+    this.signs.show(run);
     this.sounds.play(mood.level);
+  }
+
+  /** Switches the power of the whole room: 1 on, 0 off. */
+  power(power: number): void {
+    this.strand.power = power;
+    this.tube.power = power;
+    this.hud.el.classList.toggle('dark', power < 0.5);
+  }
+
+  /** The Blackout lies in the middle and you have not said anything yet. */
+  private restoreWords(): void {
+    const { fan, partners, words, run } = this;
+    const { fan: cards, wordClaims, slips } = run.table;
+    fan.layInTheMiddle(cards.findIndex((card) => !card.picture));
+    partners.duck(true);
+    words.open();
+    for (const claim of wordClaims) words.tag(claim, slips[claim.part]);
   }
 
   get isPlaying(): boolean {
@@ -99,4 +130,35 @@ export class CardTable {
     }
     hurry();
   }
+}
+
+/** What hangs behind her and in front of her. */
+function hangUp(g: Game, strand: Strand, tube: HeadTube, circling: CirclingLights): void {
+  g.world.backdrop = {
+    update: (dt) => {
+      tube.update(dt);
+      circling.update(dt);
+    },
+    draw: (view) => {
+      tube.draw(view);
+      circling.draw('behind');
+    },
+  };
+  g.world.strand = {
+    get light() {
+      return strand.light;
+    },
+    update: (dt) => strand.update(dt),
+    draw: (view) => {
+      circling.draw('in front');
+      strand.draw(view);
+    },
+  };
+}
+
+/** Small copies of the plainest lamps. */
+function lightsOverHerHead(g: Game, strand: Strand): CirclingLights {
+  const lamps = (['gold', 'rose', 'mint'] as const).flatMap((id) => strand.pictureFor(id) ?? []);
+  const { world } = g;
+  return new CirclingLights(g.gfx, world.art, lamps, () => world.lumi.at(world.lumiCam, 572, 112));
 }

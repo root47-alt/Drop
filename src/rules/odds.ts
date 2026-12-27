@@ -1,6 +1,7 @@
-/** What somebody knows who counts the slips. The game never says it aloud; robots and tests ask here. */
+/** What somebody knows who counts the slips and does the sums. The game never says the risks aloud; robots and tests ask here. */
 import { blackoutsIn } from './claims.ts';
 import type { Part, Round, Run } from './model.ts';
+import { canFlipSwitch, flipSwitch } from './round.ts';
 
 /** How likely this part is honest right now. */
 function chanceOfTruth(round: Round, part: Part): number {
@@ -51,6 +52,19 @@ function possibleBlackouts({ fan, magic }: Round, count: number): number[][] {
   if (count === 1) return known.length ? [known] : all.map((card) => [card]);
   const pairs = all.flatMap((first) => all.slice(first + 1).map((second) => [first, second]));
   return pairs.filter((pair) => known.every((card) => pair.includes(card)));
+}
+
+/** Watts in her head if you flip the switch now, after the last word of every lamp. The tube over her head shows it. */
+export function headAfterSwitch(run: Run): number {
+  if (!canFlipSwitch(run)) return run.head;
+  let { head } = run;
+  flipSwitch({
+    run: structuredClone(run),
+    tell: (event) => {
+      if (event.type === 'to her head') head = event.after;
+    },
+  });
+  return head;
 }
 
 /** How likely "mine!" is the right word. A truth points at the wrong word, a lie at the right one. */
