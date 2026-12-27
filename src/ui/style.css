@@ -140,7 +140,7 @@ b, .loud { font-weight: 400; }
 .tip em { display: block; margin-top: 10px; font-style: normal; color: #d9155a; } .tip.up { bottom: 372px; }
 /* While a tip lies open at the right, her bubble makes room for it: both can be read. */
 .speech { transition: opacity .16s, translate .18s cubic-bezier(.2,1.2,.4,1); } .stage-ui:has(.tip:not(.off):not(.atwall)) .speech { translate: 0 -118px; } .stage-ui:has(.tip.up:not(.off)) .speech { translate: 0 -262px; }
- .stakebox.all { animation: throb .9s infinite ease-in-out; } .stakebox.all.near { display: flex; align-items: flex-end; height: 2em; margin-top: -1em; max-width: 350px; line-height: 1; white-space: normal; word-break: keep-all; } /* longer words grow upwards: to the right lie your cards */ @keyframes throb { 50% { transform: scale(1.07); } }
+ .stakebox.all { animation: throb .9s infinite ease-in-out; } .stakebox.all.near { display: flex; flex-direction: column; justify-content: flex-end; height: 2em; margin-top: -1em; line-height: 1; } /* longer words grow upwards: to the right lie your cards */ @keyframes throb { 50% { transform: scale(1.07); } }
 .tip.atwall { left: 146px; right: auto; top: 136px; bottom: auto; }
 .card .name.small { font-family: var(--body); font-weight: 400; font-size: 48px; margin-top: 26px; color: var(--blush); }
 
@@ -160,7 +160,7 @@ b, .loud { font-weight: 400; }
 .sheet .th.lie { transform: scale(1.18) rotate(-4deg); box-shadow: 0 0 0 5px #d9155a; z-index: 1; animation: beat .5s 3; }
 .sheet .st { flex: none; padding: 6px 14px 4px; border: 5px solid currentColor; border-radius: 10px; font-family: var(--num); font-size: 38px; line-height: 1; letter-spacing: .04em; transform: rotate(-5deg) scale(2.2); opacity: 0; }
 .sheet .st.acting { color: #d9155a; } .sheet .st.real { color: #1d7a4a; } .sheet .st.caught { color: #fff6e4; background: #d9155a; border-color: #d9155a; } .sheet .st.blank-face { color: #4b2a86; } .sheet .st.on { opacity: .92; transform: rotate(-5deg); transition: transform .16s cubic-bezier(.3,0,.2,1), opacity .08s; }
-.sheet .pay { min-height: 46px; margin-top: 14px; font-size: 40px; line-height: 1.1; } .sheet .lie-note { margin-top: 6px; font-family: var(--num); font-size: 38px; color: #d9155a; animation: stampin .3s; }
+.sheet .pay { min-height: 46px; margin-top: 14px; font-size: 40px; line-height: 1.1; } .sheet .lie-note { width: fit-content; min-height: 46px; margin-top: 6px; font-family: var(--num); font-size: 38px; color: #d9155a; transform-origin: 0 50%; opacity: 0; } .sheet .lie-note.on { opacity: 1; animation: lienote .28s cubic-bezier(.2,1.7,.4,1); } @keyframes lienote { from { transform: scale(1.35) rotate(3deg); opacity: 0 } }
 
 /* ---- drawing her mouth ---- */
 .lipbar { position: absolute; left: 0; right: 0; bottom: 30px; display: grid; justify-items: center; gap: 16px; } .lipbar .row { display: flex; gap: 20px; align-items: stretch; }

@@ -48,8 +48,8 @@ export class Hud {
     this.notes.style.backgroundImage = paperShape(378, 330, 4, '#fff6e4', '#0b0712', true); const off = onLang(() => { if (this.notes.isConnected) this.again(); else off(); }); this.feed.style.backgroundImage = brushShape(400, 108, 3, '#07050b', '#ffc861'); this.take.style.backgroundImage = brushShape(400, 150, 2, '#d9155a', '#07050b'); clear(this.keys);
   }
   /** What stands on the table right now, so that a change of language in the options reaches it too. */
-  private now: { stake?: number; feed?: T; take?: T; notes?: Parameters<Hud['write']> } = {};
-  private again(): void { const n = this.now; this.word.textContent = this.feed.querySelector('small span')!.textContent = this.g.tr(S.lightHold); if (n.stake !== undefined) this.price(n.stake); this.feed.querySelector('.label')!.textContent = this.g.tr(n.feed ?? S.light); this.take.textContent = this.g.tr(n.take ?? S.take); if (n.notes) { for (const r of this.rows.values()) r.now = ''; this.write(...n.notes); } this.hideTip(); }
+  private now: { stake?: [n: number, all: boolean]; feed?: T; take?: T; notes?: Parameters<Hud['write']> } = {};
+  private again(): void { const n = this.now; this.word.textContent = this.feed.querySelector('small span')!.textContent = this.g.tr(S.lightHold); if (n.stake) this.price(...n.stake); this.feed.querySelector('.label')!.textContent = this.g.tr(n.feed ?? S.light); this.take.textContent = this.g.tr(n.take ?? S.take); if (n.notes) { for (const r of this.rows.values()) r.now = ''; this.write(...n.notes); } this.hideTip(); }
   // ---------------------------------------------------------------- notebook
   show(on: boolean): void { this.notes.classList.toggle('away', !on); if (!on) this.shut(); this.stake.classList.toggle('off', !on); this.bag.classList.toggle('away', !on); if (!on) { this.feed.classList.add('off'); this.take.classList.add('off'); this.hideTip(); this.hint(''); } }
   /** The heading: how many parts of her body are acting, with a paper mask when it is any. Below zero: she has a light in her hands. */
@@ -89,7 +89,7 @@ export class Hud {
   row(p: Part): HTMLElement { return this.rows.get(p)!.row; }
   // ---------------------------------------------------------------- price, buttons
   /** Below zero: there is no light left that could be at stake. */
-  price(n: number, all = false): void { this.now.stake = n; this.stake.textContent = n < 0 ? '' : this.g.tr(all ? S.stakeAll : n > 0 ? S.stake : S.free, { n }); this.stake.classList.toggle('hot', n >= 3 || all); this.stake.classList.toggle('all', all); }
+  price(n: number, all = false): void { this.now.stake = [n, all]; const s = n < 0 ? '' : this.g.tr(all ? S.stakeAll : n > 0 ? S.stake : S.free, { n }), at = all ? s.search(/[:：]/) + 1 : 0; /* "every light" stays together when it needs a second line */ this.stake.replaceChildren(...(at ? [h('span', null, s.slice(0, at)), ' ', h('span', null, s.slice(at).trim())] : [s])); this.stake.classList.toggle('hot', n >= 3 || all); this.stake.classList.toggle('all', all); }
   /** The last two cards: now it is about exactly this. `low`: the camera looks up at her, and the table lies deeper in the picture. */
   close(on: boolean, low = false): void { this.stake.classList.toggle('near', on); this.stake.classList.toggle('low', on && low); }
   /** What the arrows and Enter do now. Seen only while somebody plays with keys or a pad. On your turn it stands above the button for the light, on hers under the two answers. */
