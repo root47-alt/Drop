@@ -4,7 +4,7 @@ import { SHE_JUST_WON, SHE_WAKES_UP, SHE_WON, WON_WITH_TARIFF } from '../../cont
 import type { Game } from '../../game.ts';
 import type { Run } from '../../rules/model.ts';
 import type { CardTable } from '../cardtable.ts';
-import { nextMumble } from '../moments/sleeptalk.ts';
+import { nextMumble } from '../voice/sleeptalk.ts';
 import type { Dimmer } from './dimmer.ts';
 import type { FrameSounds } from './sounds.ts';
 
@@ -13,6 +13,8 @@ export interface HerStage {
   /** The light of the room. */
   room: Dimmer;
   sounds: FrameSounds;
+  /** You have pressed a button, so she must not begin anything new. */
+  readonly hasChosen: boolean;
 }
 
 /** How much light is left in the room when she has won, and when she sleeps. */
@@ -71,7 +73,7 @@ export async function sheSleeps({ table, room, sounds }: HerStage): Promise<void
   g.world.dust(30);
   await changeLight(g, room, LIGHT.won, 600);
   sleeper.stir();
-  g.ui.put('writing', nextMumble(g));
+  g.ui.put('writing', nextMumble(g).write);
   await g.wait(700);
 }
 
@@ -81,9 +83,11 @@ export async function sheStirs(stage: HerStage, isFirstWin: boolean): Promise<vo
   const line = isFirstWin ? WON_WITH_TARIFF[run.tariff - 1] : g.bag('result.awake', SHE_WAKES_UP);
   if (!line) return;
   await g.wait(1600);
+  if (stage.hasChosen) return;
   sheSits(stage, line.pose);
   say(g, line);
   await g.wait(AWAKE_FOR);
+  if (stage.hasChosen) return;
   g.ui.hush();
   mood.flop();
   await g.wait(FALL_MS);

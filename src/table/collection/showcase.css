@@ -5,14 +5,14 @@
   height: 328px;
 }
 .co-show .fr-slip p {
-  font-size: 42px;
+  font-size: calc(42px * var(--text, 1));
 }
 /* The deed that has brought it. */
 .co-show .fr-slip .co-earned {
   display: flex;
   align-items: center;
   gap: 14px;
-  font-size: 34px;
+  font-size: max(28px, 34px * var(--text, 1));
 }
 .co-hook {
   position: absolute;

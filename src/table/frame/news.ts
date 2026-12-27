@@ -8,6 +8,7 @@ import { doodlePic, note } from '../../ui/parts.ts';
 import { swing } from './hanglamp.ts';
 import { newTariff, noveltiesOf, type Label, type Novelty } from './novelties.ts';
 import type { FrameSounds } from './sounds.ts';
+import { writeSmaller } from './writesmaller.ts';
 import './news.css';
 
 const TOP = 250;
@@ -18,8 +19,6 @@ const sizeOf = (count: number): number => (count > 3 ? 0.86 : 1);
 const TIME_TO_READ = 1500;
 /** A name stands on one line. */
 const NAME = { high: 64, wide: 484 };
-/** The longer a text, the smaller it is written. */
-const TEXT_SIZES = [1, 0.94, 0.88, 0.82];
 
 export class NewsWall {
   readonly el = h('div.fr-news');
@@ -118,11 +117,8 @@ export class NewsWall {
   private fit(): void {
     const { style } = this.papers;
     style.marginTop = '0';
-    for (const size of TEXT_SIZES) {
-      style.setProperty('--text', String(size));
-      if (this.overlap <= 0) return;
-    }
-    style.marginTop = `${-this.overlap}px`;
+    const isFree = writeSmaller(this.papers, () => this.overlap <= 0);
+    if (!isFree) style.marginTop = `${-this.overlap}px`;
   }
 
   /** So much of the buttons would be hidden. */

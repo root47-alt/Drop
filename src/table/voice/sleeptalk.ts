@@ -31,7 +31,7 @@ export async function talkInHerSleep({ g, hud, sleeper }: CardTable, more = 0): 
 }
 
 /** A sentence that she has not said for the longest time. The notebook remembers it. */
-function nextMumble(g: Game): Mumble {
+export function nextMumble(g: Game): Mumble {
   const mumble = g.bag('result.mumble', MUMBLES)!;
   g.data.profile = hearMumble(g.data.profile, mumble.id);
   g.store();

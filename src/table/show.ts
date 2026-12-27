@@ -13,6 +13,7 @@ import { showNightCard } from './moments/nightcard.ts';
 import { powerCut } from './moments/powercut.ts';
 import { stillSober } from './moments/sober.ts';
 import { showTrick } from './moments/tricks.ts';
+import { weekIsWon } from './moments/won.ts';
 import { amount } from './numbers.ts';
 import { pointAtCards, pointAtWords } from './pointing.ts';
 import type { Step } from './steps.ts';
@@ -225,12 +226,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   'she flops': flopDown,
   'still sober': stillSober,
   'lights out': lightsOut,
-
-  async won({ g, hud, sounds }) {
-    sounds.won();
-    hud.floats.banner(g.tr(TABLE.won), [960, 330], 'gold', 2400);
-    await g.wait(1900);
-  },
+  won: weekIsWon,
 
   // ---------------------------------------------------------------- small things
   'burned down'({ strand, sounds }, _event, run) {
