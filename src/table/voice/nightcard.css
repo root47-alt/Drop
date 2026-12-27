@@ -1,0 +1,37 @@
+/* The night begins: one pull of the brush across the whole stage (nightcard.ts). */
+.tb-card {
+  position: absolute;
+  left: -90px;
+  top: 606px;
+  width: 2080px;
+  height: 350px;
+  padding: 42px 70px 0 90px;
+  color: var(--cream);
+  background: 0 0 / 100% 100% no-repeat;
+  text-align: center;
+  rotate: -1.6deg;
+  pointer-events: none;
+}
+.tb-card .first {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 90px;
+}
+.tb-card h2 {
+  font: 700 156px/1 var(--title);
+}
+.tb-card .limit {
+  font: 400 40px/1 var(--num);
+  text-align: left;
+}
+.tb-card b {
+  display: block;
+  min-width: 3.6ch;
+  color: var(--warm);
+  font: 400 118px/0.98 var(--num);
+}
+.tb-card p {
+  margin-top: 14px;
+  font: 400 50px/1.1 var(--body);
+}

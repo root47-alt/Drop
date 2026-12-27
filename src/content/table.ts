@@ -17,7 +17,6 @@ export const TABLE = {
   pickCard: t('Pick a card', 'Elige una carta'),
   round: t('Round {n} of {all}', 'Ronda {n} de {all}'),
   night: t('Night {n}', 'Noche {n}'),
-  canTake: t('She can take {n} W', 'Aguanta {n} W'),
   mine: t('Mine!', '¡Mía!'),
   yours: t('Yours!', '¡Tuya!'),
   sayIt: t(

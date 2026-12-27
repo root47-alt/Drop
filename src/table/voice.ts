@@ -3,14 +3,19 @@
  * Nothing ever waits for her: a line stands beside her head while the game goes on.
  */
 import type { Bark, Pose } from '../content/types.ts';
+import { nightText } from '../content/nights.ts';
 import { TILDE } from '../engine/words.ts';
-import type { Claim, Event, Part } from '../rules/model.ts';
+import type { Claim, Event, Part, Run } from '../rules/model.ts';
 import type { CardTable } from './cardtable.ts';
 import type { Step } from './steps.ts';
 import { Bubble, type Side } from './voice/bubble.ts';
 import { Choosing, type Planned } from './voice/choosing.ts';
 import { Hands } from './voice/hands.ts';
+import { showNightCard } from './voice/nightcard.ts';
+import { talkInHerSleep } from './voice/sleeptalk.ts';
 import './voice.css';
+import './voice/nightcard.css';
+import './voice/sleeptalk.css';
 
 /** Seconds after a line in which only something big makes her speak again. */
 const BREATH = 4;
@@ -60,11 +65,20 @@ export class Voice {
     const { g } = this.table;
     this.steps = steps;
     this.planned = this.choosing.next(steps, this.again, g.dir.now - this.lastSpoke < BREATH);
-    if (this.isAbout('night')) {
-      this.again = false;
-      this.nudges = NUDGES;
-    }
     if (this.isAbout('still sober')) this.again = true;
+  }
+
+  /** A night begins: which one it is, and how her day was. */
+  async announce(run: Run): Promise<void> {
+    const { g, hud } = this.table;
+    const { again } = this;
+    this.again = false;
+    this.nudges = NUDGES;
+    g.dir.hold();
+    const { training, arrival } = nightText({ ...run, again });
+    // Watt's paper has told about her training already, but not before the very first night.
+    const story = run.night ? arrival : training;
+    await showNightCard(g, hud.el, { night: run.night, again, limit: run.limit, story });
   }
 
   private isAbout(type: Event['type']): boolean {
@@ -84,7 +98,16 @@ export class Voice {
       if (isHerTurn) await this.bubble.untilSaid();
       this.hush();
     }
-    if (!event && !this.table.isPlaying) await this.bubble.untilRead();
+    if (!event && !this.table.isPlaying) await this.saysGoodNight();
+  }
+
+  /** Nobody is playing any more, so for once there is time. After the last night the result page lets her talk. */
+  private async saysGoodNight(): Promise<void> {
+    const { g, hud } = this.table;
+    await this.bubble.untilRead();
+    if (!this.isAbout('she flops') || this.isAbout('won')) return;
+    g.dir.hold();
+    await talkInHerSleep(g, hud.el);
   }
 
   private speak({ say, write, pose }: Bark): void {

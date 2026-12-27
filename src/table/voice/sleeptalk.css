@@ -1,0 +1,44 @@
+/* What she says in her sleep: her own hand, in the air over her head, like breath (sleeptalk.ts). */
+.tb-asleep {
+  position: absolute;
+  left: 520px;
+  top: 226px;
+  width: 880px;
+  height: 260px;
+  display: grid;
+  align-content: end;
+  justify-items: center;
+  color: #f3f8dc;
+  font: 400 66px/1.04 var(--hand);
+  text-align: center;
+  text-shadow:
+    0 0 4px var(--ink),
+    0 0 10px var(--ink),
+    0 3px 0 var(--ink),
+    0 0 26px rgba(223, 229, 200, 0.55);
+  pointer-events: none;
+}
+.tb-asleep p {
+  text-wrap: balance;
+}
+.tb-asleep .tm-pic {
+  position: absolute;
+  left: 560px;
+  top: 270px;
+}
+.tb-asleep .w {
+  display: inline-block;
+  white-space: pre;
+  opacity: 0;
+  filter: blur(7px);
+  transform: translateY(22px) scale(0.94);
+  transition:
+    opacity 0.55s,
+    filter 0.55s,
+    transform 0.7s cubic-bezier(0.2, 0.8, 0.3, 1);
+}
+.tb-asleep .w.in {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}

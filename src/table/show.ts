@@ -19,14 +19,13 @@ export async function showStep(table: CardTable, { event, run }: Step): Promise<
 
 const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   // ---------------------------------------------------------------- a night and its rounds
-  async night({ g, hud, strand, mood, sounds }, { night, limit }, run) {
+  async night({ hud, strand, mood, sounds, voice }, { limit }, run) {
     sounds.play(0);
     strand.show(run);
     hud.show(run);
     hud.head.show(0, limit);
     mood.show(0, limit);
-    hud.say(`${g.tr(TABLE.night, { n: night + 1 })}: ${g.tr(TABLE.canTake, { n: amount(limit) })}`);
-    await g.wait(900);
+    await voice.announce(run);
   },
 
   async deal({ g, fan, partners, strand, hud, sounds }, { kissed }, run) {
