@@ -53,11 +53,12 @@ The new game has its own music and its own sounds. In the code every moment has 
 | 4 nearly out | Only the music box (`box`) and her humming, a little out of tune with each other. |
 | she sways | The chair creaks, and the whole band leans to one side with her: a little slower, a little faster, a little slower. |
 | she flops | The music falls with her like a record without power and stops when her forehead meets the table. The recording `face_down` and the picture share one number for that: `FALL_MS` in `src/table/moments/flop.ts`. One breath of nothing, then crickets, and she snores as often as one sees her breathe (`src/table/sleeper.ts`). Only then does the dust fall: one shower, and every flake that lands in your purse is a step higher. |
-| you hold the Blackout | The band plays behind a wall until it is decided: you hold your breath. |
+| you hold the Blackout | The band plays behind a wall until it is decided: you hold your breath. Opening the menu in between does not let you breathe again (`cover` in `src/engine/audio.ts`). |
 | she shakes her head | All the light runs out again, and the band is tight at once, as if nothing had happened. |
 | fingers in her ears | A house rule: she hums along all night long, however cool she is. |
 | the light goes out | A house rule, the loose contact: only the bass goes on, on tiptoe, and she hums to herself. When the light is back, so is the band. |
 | the run is lost | Every lamp that goes out takes an instrument with it: drums, pluck, keys, bell, pad, music box, and the bass at last. Her humming is still there when the last light dies. |
+| a run ends in a painting | The picture has its own music, and nobody snores in it. On the bill after a won run she snores again. |
 
 Falling behind and swaying is done while the game runs (`src/engine/loose.ts`: a short delay for every layer), not in the files. For a new piece that means: eight layers of the same length, written with `tools/audio/music_table.py`. The band is mixed to -18 LUFS without `hum` and `box`. `box` never plays together with the band and has to carry the tune alone, with `hum` beside it. `python tools/audio/check.py level` measures all five states.
 
@@ -65,7 +66,7 @@ Falling behind and swaying is done while the game runs (`src/engine/loose.ts`: a
 
 **The lamps climb** (`src/table/lightsounds.ts`, `ladder.ts`, `climb.ts`). Every lamp that flares in one go plays the next note of a scale of five (`src/table/pieces.ts`), a little louder than the one before. Of all such scales it rubs least against the chords of the piece: one note in ten stands a semitone beside a note of the band. Most chains have three or four lamps, so the first four already gain half of the strength. Lamps that follow each other quickly ring into each other, and each of them is quieter for it. The lamp is recorded at nine heights. The upper ones are built of octaves only, so after the top the ladder goes round and still seems to climb: twenty lamps never become shrill. A lamp that multiplies hits harder than one that adds: a blow like gas that catches fire (`lamp_times`), and it climbs as many steps at once as it multiplies. A lamp that gives dust rustles, and one that breaks does not ring at all. Within a round every further pair starts one step higher. The switch starts from the bottom. If the mouse runs along the string, every lamp whispers its note, and it rings if you flick it.
 
-**Fifteen lamps have a word of their own** (`src/table/lampwords.ts`): the cuckoo calls, the toast pops up, the telephone rings. The word (`lamp_says`) lies on top of the note, 3 to 6 dB below it. Only one of them talks at a time, and whoever has said it once says it more quietly for the rest of the night. At Watt's a new lamp says its word as soon as it is screwed in.
+**Fifteen lamps have a word of their own** (`src/table/lampwords.ts`): the cuckoo calls, the toast pops up, the telephone rings. The word (`lamp_says`) lies on top of the note, 3 to 6 dB below it. Only one of them talks at a time, and whoever has said it once says it more quietly for the rest of the night. At Watt's a new lamp says its word as soon as it is screwed in, and in the collection when you flick it.
 
 **Nothing is dead** (`src/table/notnow.ts`). The switch before there are enough pairs, a trick that does not help now, a trick pointed at the wrong thing, something at Watt's that you cannot pay: it knocks (`ui_deny`), and whatever says why gives a jump.
 

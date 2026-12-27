@@ -1,6 +1,8 @@
 /** Everything that is heard before and after a run. Every sound has a name here, so that it can be exchanged in one place. */
 import type { Sound } from '../../engine/audio.ts';
+import type { LampId } from '../../rules/lamps.ts';
 import { lampNote } from '../ladder.ts';
+import { LampWords } from '../lampwords.ts';
 import { pieceFor } from '../pieces.ts';
 
 /** So many recordings there are of a new lamp, each of them a step higher. */
@@ -10,7 +12,12 @@ const GO_ROUND = 5;
 /** The waltz and the music of the title are both in A minor. */
 const IN_TUNE_WITH_THE_TITLE = pieceFor(2);
 
+/** You flick a lamp: the glass answers first, and then the lamp itself. */
+const AFTER_THE_GLASS = 90;
+
 export class FrameSounds {
+  private readonly words = new LampWords();
+
   constructor(private readonly snd: Sound) {}
 
   // ------------------------------------------------------------------ the end of a run
@@ -24,6 +31,7 @@ export class FrameSounds {
 
   /** The week is over, and she sleeps on your table. The string has said good night already (TableSounds.won). */
   sheSleeps(): void {
+    this.snd.ambience('asleep', undefined, 1.6); // goes on if it can be heard already
     this.snd.hum('sleepy', { vol: 0.8, delay: 900 });
     this.snd.music('moonrise', undefined, 1.6);
     this.prepareFirstNight();
@@ -75,9 +83,17 @@ export class FrameSounds {
     this.snd.sfx('new_lamp', { take, vary: 0, vol: 0.8 });
   }
 
-  /** The wall of the collection gets brighter: a little scale that begins again after eight lamps. */
+  /** One lamp after the other lights up on the wall of the collection, or gets its moon: a little scale that begins again after two octaves. */
   shinesOnTheWall(nth: number): void {
-    this.snd.sfx('lamp', { take: nth % 8, vary: 0, vol: 0.45 });
+    this.lamp(nth % 11, 0.45);
+  }
+
+  /** You flick against a lamp in the collection. Some of them have a word of their own. */
+  speaks(lamp: LampId): void {
+    const word = this.words.next(lamp, performance.now());
+    if (!word) return;
+    this.snd.hush('bulb_squeak', 0.1, AFTER_THE_GLASS / 1000);
+    this.snd.sfx('lamp_says', { ...word, vary: 0.01, delay: AFTER_THE_GLASS });
   }
 
   opens(): void {
@@ -91,8 +107,7 @@ export class FrameSounds {
   // ------------------------------------------------------------------ before a run
   /** Every string has its own height, like the lamps over the table. */
   choosesString(nth: number): void {
-    const { take, rate } = lampNote(IN_TUNE_WITH_THE_TITLE, nth);
-    this.snd.sfx('lamp', { take, rate, vary: 0, vol: 0.7 });
+    this.lamp(nth, 0.7);
   }
 
   /** The needle clicks, higher for every step. */
@@ -102,6 +117,11 @@ export class FrameSounds {
 
   isLocked(): void {
     this.snd.sfx('ui_deny');
+  }
+
+  private lamp(nth: number, vol: number): void {
+    const { take, rate } = lampNote(IN_TUNE_WITH_THE_TITLE, nth);
+    this.snd.sfx('lamp', { take, rate, vary: 0, vol });
   }
 
   // ------------------------------------------------------------------ into the next run

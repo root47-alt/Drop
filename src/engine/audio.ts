@@ -8,6 +8,8 @@ export interface SfxOpt { /** Which of the variations, from 0 on. Left out: anot
 
 /** A track that comes in through a door is there after so many seconds, just before its first beat. */
 const UPBEAT = 0.1;
+/** So thick is the menu that lies over the music (see `muffle`). */
+const COVER = 0.62;
 
 interface Playing {
   name: string;
@@ -34,6 +36,9 @@ export class Sound {
   private ringing = new Map<string, GainNode>();
   private cur: Partial<Record<'music' | 'amb', Playing>> = {};
   private want: { slot: 'music' | 'amb'; name: string; layers?: Record<string, number>; fade: number; door?: number }[] = [];
+  /** How far away the game wants the music to be: see `muffle`. */
+  private muffled = 0;
+  private isCovered = false;
   muted = false;
   base = 'audio/';
 
@@ -144,11 +149,18 @@ export class Sound {
   }
   /** Muffle music and ambience (0 clear, 1 under water). Used for held breaths and the dark. It begins after `wait` seconds, unless something else is asked for before that. */
   muffle(k: number, secs = 0.3, wait = 0): void {
+    this.muffled = k;
     if (!this.ctx) return;
     const { frequency } = this.lp;
     const start = this.ctx.currentTime + wait;
+    const thickest = this.isCovered ? Math.max(k, COVER) : k;
     frequency.cancelScheduledValues(start);
-    frequency.setTargetAtTime(20000 * (320 / 20000) ** k, start, secs / 3);
+    frequency.setTargetAtTime(20000 * (320 / 20000) ** thickest, start, secs / 3);
+  }
+  /** The menu lies over the game like a blanket. When it is gone, the music is as near or as far as it was before. */
+  cover(isCovered: boolean): void {
+    this.isCovered = isCovered;
+    this.muffle(this.muffled, 0.4);
   }
   /** Dip the music for a moment. If it stands still, it stays silent. */
   duck(level: number, secs: number): void { const p = this.cur.music; if (!p?.speed || !this.ctx) return; const t = this.ctx.currentTime; p.out.gain.cancelScheduledValues(t); p.out.gain.setTargetAtTime(level, t, 0.05); p.out.gain.setTargetAtTime(1, t + secs, 0.5); }

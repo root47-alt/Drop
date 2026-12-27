@@ -7,6 +7,8 @@ import type { CardTable } from '../cardtable.ts';
 import { moonFor, stick } from './moon.ts';
 import type { FrameSounds } from './sounds.ts';
 
+/** The stamp on the bill is heavy: whatever comes at the same moment is neither seen nor heard. */
+const AFTER_THE_STAMP_MS = 320;
 const NEXT_MOON_MS = 110;
 
 export class OwnString {
@@ -27,7 +29,9 @@ export class OwnString {
 
   /** The run is won: these lamps get a moon, one after the other. */
   async giveMoons(lamps: readonly LampId[], sounds: FrameSounds): Promise<void> {
+    if (!lamps.length) return;
     const { g, run, strand } = this.table;
+    await g.wait(AFTER_THE_STAMP_MS);
     let nth = 0;
     for (const [socket, button] of this.places) {
       if (!lamps.includes(run.sockets[socket]!.id)) continue;

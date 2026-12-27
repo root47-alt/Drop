@@ -10,13 +10,13 @@ export function countAgain({ strand, sounds }: CardTable, nth: number, run: Run)
   sounds.pairCountsAgain(nth, lamp?.id);
 }
 
-/** The first count is the pair itself. Sugar and stickers let it count again too, and they have no lamp. */
+/** The second count belongs to the first of these lamps, the third to the next one, or to the same one if she has kissed it. Sugar and stickers let a pair count again too, without a lamp. */
 function lampBehind(run: Run, nth: number): { id: LampId; socket: number } | undefined {
   const helpers = run.sockets.flatMap((_, socket) => {
     const id = actingLamp(run, socket)?.id;
     return id && repeatsNow(run, id) ? [{ id, socket }] : [];
   });
-  return helpers[nth - 2];
+  return helpers[Math.min(nth - 2, helpers.length - 1)];
 }
 
 /** These two do their work without an event of their own (see `countPair` in the rules). */

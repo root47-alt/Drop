@@ -54,7 +54,7 @@ export class Game {
   }
   apply(): void { const s = this.data.settings; setLang(s.lang); for (const k of ['master', 'music', 'sfx', 'voice', 'amb'] as const) this.snd.setVol(k, s[k]); this.ui.speed = this.q.has('fast') ? 9 : s.text; this.ui.auto = s.auto ? 1.1 : 0; if (this.world) this.world.shakeOk = s.shake; window.shell?.setFullscreen(s.full); }
   /** Freezes the scene: nothing moves, waits do not run on. Windows over the game (menu, album) use it. */
-  pause(on: boolean): void { this.paused = on; if (on) this.input.letGo(); this.ui.fast = false; this.snd.muffle(on ? 0.62 : 0, 0.4); }
+  pause(on: boolean): void { this.paused = on; if (on) this.input.letGo(); this.ui.fast = false; this.snd.cover(on); }
   /** Writes the save file: settings, album, counters. The running week in it stays as it was at the last checkpoint, so that closing the game in the middle of a hand neither costs nor wins anything. */
   store(): void { save('save', this.data); }
   /** Saves the week as it stands now: when a night begins, after every hand, after an evening. With `run = null` it forgets the saved week. */
