@@ -1,8 +1,7 @@
-/** She has had enough light. She sways, she says she is not dizzy, down she goes, and she talks in her sleep. */
+/** She has had enough light. She sways, she says she is not dizzy, and down she goes. */
 import { TABLE } from '../../content/table.ts';
 import type { Event } from '../../rules/model.ts';
 import type { CardTable } from '../cardtable.ts';
-import { talkInHerSleep } from './sleeptalk.ts';
 
 type Flops = Extract<Event, { type: 'she flops' }>;
 
@@ -43,10 +42,8 @@ export async function flopDown(table: CardTable, { overload, dust }: Flops): Pro
   await payDust(table, dust);
   fan.clear();
   partners.clear();
+  await g.wait(700);
   table.circling.amount = 0;
-  if (table.run.stats.won)
-    await g.wait(700); // The page of the result has a sentence of its own.
-  else await talkInHerSleep(table);
 }
 
 /** Dust falls off her wings, and you sweep it up. */

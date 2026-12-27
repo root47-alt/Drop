@@ -1,10 +1,10 @@
 /** Your trick pockets, your dust and your spare fuse. */
-import { iconUrl } from '../../art/icons.ts';
 import { clear, h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import type { Run } from '../../rules/model.ts';
 import { POCKETS } from '../../rules/shop.ts';
 import { trickKind, type TrickId } from '../../rules/tricks.ts';
+import { spareFuse } from '../shop/drawings.ts';
 import { trickUrl } from '../trickart.ts';
 
 export class Pockets {
@@ -12,7 +12,8 @@ export class Pockets {
   private readonly dust = h('b');
   private readonly purse: HTMLElement;
   private readonly slots = h('div.tb-tricks');
-  private readonly fuse = h('i.tb-fuse');
+  /** With keys the moth sits on its right shoulder, or she would hide the number of your dust. */
+  readonly fuse = h('i.tb-fuse', { html: spareFuse(), 'data-perch': 'right' });
   /** You press a trick, or only look at it. */
   onUse: (trick: TrickId) => void = () => {};
   onLook: (trick: TrickId, pocket: HTMLElement) => void = () => {};

@@ -159,6 +159,8 @@ export interface Stats {
   /** The most watts that a Blackout has swallowed at once. */
   biggestLoss: number;
   mostDust: number;
+  /** Dust that Watt got for lamps, tricks, stickers and fuses. */
+  paid: number;
   /** The most times over that she got what she can take. */
   mostOverload: number;
   /** Nights won in the first and in the last round. */
@@ -192,6 +194,8 @@ export interface Run {
   /** What Watt can sell in this run. */
   range: { lamps: LampId[]; tricks: TrickId[] };
   phase: Phase;
+  /** Somebody went to bed in the middle of it. */
+  gaveUp?: boolean;
   /** From 0 on. The week has seven nights, after that it goes on for as long as you can. */
   night: number;
   /** She stayed sober and comes again: the next night is this one once more. */

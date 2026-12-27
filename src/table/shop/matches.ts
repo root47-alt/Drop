@@ -84,10 +84,11 @@ function livesOn(lamps: LampNames, me: number, other: number): boolean {
   }
 }
 
-/** The sockets whose lamps work together with this one, if it hangs in the socket `place`. */
-export function friendsOf(id: LampId, string: LampNames, place: number): number[] {
-  const lamps = string.with(place, id);
-  const isFriend = (socket: number): boolean =>
-    livesOn(lamps, place, socket) || livesOn(lamps, socket, place);
-  return lamps.flatMap((lamp, socket) => (lamp && socket !== place && isFriend(socket) ? [socket] : []));
+/** The sockets whose lamps work together with this one, if it hangs in the socket `place`. Without a place it has no neighbours yet. */
+export function friendsOf(id: LampId, string: LampNames, place: number | null): number[] {
+  const me = place ?? string.length + 1;
+  const lamps = [...string];
+  lamps[me] = id;
+  const isFriend = (socket: number): boolean => livesOn(lamps, me, socket) || livesOn(lamps, socket, me);
+  return string.flatMap((lamp, socket) => (lamp && socket !== me && isFriend(socket) ? [socket] : []));
 }

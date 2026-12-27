@@ -10,29 +10,36 @@
   transform-origin: 100% 0;
   pointer-events: none;
 }
-.tb.shop .tb-trick:is(button) {
+.tb.shop :is(button.tb-trick, .tb-fuse:not(.gone)) {
   pointer-events: auto;
 }
-.tb.shop.busy * {
+.tb.shop:is(.busy, .gone) * {
   pointer-events: none !important;
 }
-/* Papers about deeds that you have done hang above everything else here, side by side, so that tomorrow stays readable. The button for the pause is in the corner. */
+/* On the way back to the table everything is gone before you are there. */
+.tb.shop.gone > * {
+  transition: opacity 0.16s;
+}
+/* A paper about a deed drops down in front of his sign: the only place here where it covers neither your lamps nor his. */
 :root:has(.tb.shop) .fr-deeds {
-  left: 128px;
-  top: 14px;
-  flex-direction: row;
-  align-items: flex-start;
-  transition: top 0.3s;
+  --away: translateY(-120%) rotate(5deg);
+  left: 745px;
+  top: 12px;
+  transition:
+    left 0.3s,
+    top 0.3s;
 }
 .sp {
   position: absolute;
   inset: 0;
   isolation: isolate;
-  transition: opacity 0.16s;
+  animation: sp-arrive 0.25s;
 }
-.sp.leaving {
-  opacity: 0;
-  pointer-events: none;
+/* His things come with his light. Their paper is drawn in the first moment, so nobody sees words without it. */
+@keyframes sp-arrive {
+  from {
+    opacity: 0;
+  }
 }
 .sp > * {
   position: absolute;
@@ -92,4 +99,14 @@
 }
 .sp-hints .sp-lamp {
   opacity: 0.5;
+}
+.sp-works-with {
+  position: absolute;
+  translate: -50% -78px;
+  font: 400 34px/1 var(--num);
+  color: var(--cream);
+  text-shadow:
+    0 0 6px #000,
+    0 3px 0 var(--ink);
+  white-space: nowrap;
 }

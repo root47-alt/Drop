@@ -92,10 +92,10 @@ function textsInSource(folder: string): Text[] {
   );
 }
 
-/** The short scenes at the table tell the best parts of the old nights once more. */
+/** The card table tells the best parts of the old nights and endings once more. */
 const isRetold = (a: Text, b: Text): boolean =>
-  [a, b].some(({ where }) => where.startsWith('content/visits.ts')) &&
-  [a, b].some(({ where }) => /^content\/night\d/.test(where));
+  [a, b].some(({ where }) => /^content\/(visits|endinglines)\.ts/.test(where)) &&
+  [a, b].some(({ where }) => /^content\/(night\d|endings\.ts)/.test(where));
 
 /** Long lines that stand in two places. */
 function repeats(texts: readonly Text[]): Map<Text, string> {

@@ -8,8 +8,12 @@
  *   ?table=7&tricks=sugar,flashlight&lamps=disco,siren,rose&dust=9&night=3&head=0.5&rules=bow&kissed=0,1
  * How she comes in on the third night, also if this player knows it already:
  *   ?table=7&visit=3
+ * Some of the fourteen endings, one after the other:
+ *   ?table=7&end=winner,moonrise
  */
 import { newRobot, think, type Robot } from '../../tools/run/robots.ts';
+import type { Game } from '../game.ts';
+import type { EndingId } from '../rules/endings.ts';
 import type { HouseRuleId } from '../rules/houserules.ts';
 import type { LampId } from '../rules/lamps.ts';
 import type { Run } from '../rules/model.ts';
@@ -18,6 +22,7 @@ import { newLamp } from '../rules/shop.ts';
 import type { TrickId } from '../rules/tricks.ts';
 import { askForChoice } from './asking.ts';
 import type { CardTable } from './cardtable.ts';
+import { showEnding } from './ending.ts';
 import { playVisit } from './visit.ts';
 
 const READS: Record<string, Robot['reads']> = { reader: 'well', glance: 'glance', blind: 'blind' };
@@ -36,6 +41,7 @@ const MOMENTS: Record<string, (run: Run) => boolean> = {
 /** A robot takes your chair, until the moment that `until` names. Or you see one of the scenes. */
 export async function sitDown(table: CardTable, q: URLSearchParams): Promise<void> {
   if (q.has('visit')) await playVisit(table, Number(q.get('visit')) - 1);
+  for (const id of (q.get('end')?.split(',') ?? []) as EndingId[]) await seeEnding(table.g, id);
   const kind = q.get('auto');
   if (!kind) return;
   const reads = READS[kind] ?? 'glance';
@@ -46,6 +52,11 @@ export async function sitDown(table: CardTable, q: URLSearchParams): Promise<voi
     left ||= isMyTurn(table.run);
     return left ? askForChoice(table) : think(table.run, robot);
   };
+}
+
+async function seeEnding(g: Game, id: EndingId): Promise<void> {
+  g.data.profile.endings.push(id);
+  await showEnding(g, id);
 }
 
 /** Changes a fresh run as the address bar says. Returns false if it says nothing. */

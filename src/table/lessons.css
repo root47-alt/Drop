@@ -10,8 +10,8 @@
 }
 .tb-lesson .paper {
   position: absolute;
-  width: 396px;
-  padding: 50px 22px 42px 34px;
+  width: 404px;
+  padding: 50px 30px 42px 34px;
   color: var(--ink);
   background: 0 0 / 100% 100% no-repeat;
   font: 400 42px/1.1 var(--body);
@@ -20,7 +20,7 @@
   rotate: -1.4deg;
 }
 .tb-lesson .paper.right {
-  width: 430px;
+  width: 438px;
   rotate: 1.2deg;
 }
 .tb-lesson .strip {

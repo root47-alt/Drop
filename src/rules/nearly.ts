@@ -9,7 +9,7 @@ export interface Nearly {
   need: number;
 }
 
-/** Less than half of it is not nearly. */
+/** Less than half of it is not close. */
 const CLOSE = 0.5;
 
 /** Every deed that this player has not done yet, the closest one first. */
@@ -23,7 +23,7 @@ export function openDeeds(profile: Profile, run: Run): Nearly[] {
 
 const shareOf = ({ have, need }: Nearly): number => have / need;
 
-export function nearestDeed(profile: Profile, run: Run): Nearly | null {
-  const [nearest] = openDeeds(profile, run);
-  return nearest && shareOf(nearest) >= CLOSE ? nearest : null;
-}
+export const isClose = (deed: Nearly): boolean => shareOf(deed) >= CLOSE;
+
+/** What to aim at in the next run. Null for somebody who has done everything. */
+export const nearestDeed = (profile: Profile, run: Run): Nearly | null => openDeeds(profile, run)[0] ?? null;

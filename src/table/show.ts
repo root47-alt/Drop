@@ -3,6 +3,7 @@ import { TABLE } from '../content/table.ts';
 import { isDarkCard } from '../rules/claims.ts';
 import { lampKind } from '../rules/lamps.ts';
 import type { Event, LampChange, Run } from '../rules/model.ts';
+import { allFreshSlips } from '../rules/slips.ts';
 import { actingLamp } from '../rules/sockets.ts';
 import { stickerKind } from '../rules/stickers.ts';
 import type { CardTable } from './cardtable.ts';
@@ -14,6 +15,7 @@ import { showNightCard } from './moments/nightcard.ts';
 import { powerCut } from './moments/powercut.ts';
 import { stillSober } from './moments/sober.ts';
 import { showTrick } from './moments/tricks.ts';
+import { weekIsWon } from './moments/won.ts';
 import { amount } from './numbers.ts';
 import { pointAtCards, pointAtWords } from './pointing.ts';
 import type { Step } from './steps.ts';
@@ -31,6 +33,12 @@ export async function showStep(table: CardTable, { event, run }: Step): Promise<
   await show(table, event, run);
 }
 
+/** What the papers say before a round begins: nothing is on the meter yet, and nobody has lied. */
+const beforeTheRound = (run: Run): Run => ({
+  ...run,
+  table: { ...run.table, meter: { volts: 0, amps: 1 }, slips: allFreshSlips(run) },
+});
+
 const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   // ---------------------------------------------------------------- a night and its rounds
   async night(table, { limit, paid }, run) {
@@ -40,7 +48,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     if (isVisitDue(table, run.night)) await playVisit(table, run.night);
     hud.el.classList.remove('gone');
     strand.show(run);
-    hud.show({ ...run, dust: run.dust - paid });
+    hud.show(beforeTheRound({ ...run, dust: run.dust - paid }));
     mood.show(0, limit);
     signs.show(run);
     sounds.play(0);
@@ -51,7 +59,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     fan.taken = null;
     pace.start();
     strand.show(run);
-    hud.show({ ...run, table: { ...run.table, meter: { volts: 0, amps: 1 } } });
+    hud.show(beforeTheRound(run));
     for (const socket of kissed) {
       strand.flare(socket);
       sounds.kissedLamp();
@@ -235,12 +243,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   'she flops': flopDown,
   'still sober': stillSober,
   'lights out': lightsOut,
-
-  async won({ g, hud, sounds }) {
-    sounds.won();
-    hud.floats.banner(g.tr(TABLE.won), [960, 330], 'gold', 2400);
-    await g.wait(1900);
-  },
+  won: weekIsWon,
 
   // ---------------------------------------------------------------- small things
   'burned down'({ strand, sounds }, _event, run) {

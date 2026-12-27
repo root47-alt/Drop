@@ -4,7 +4,7 @@
  */
 import { BARKS, type Barks } from '../../content/barks.ts';
 import { BEAMING } from '../../content/barks/faces.ts';
-import { nightText } from '../../content/nights.ts';
+import type { T } from '../../engine/i18n.ts';
 import { isTonight } from '../../rules/houserules.ts';
 import type { LampId } from '../../rules/lamps.ts';
 import type { Part, Run } from '../../rules/model.ts';
@@ -48,13 +48,13 @@ const LOST_WATTS: readonly { watts: number; list: ListName }[] = [
 
 /**
  * Everything she could talk about now, in groups. The most important group comes first. The moments of one group are
- * worth the same, she takes any of them. `again`: she comes for the second time for this night.
+ * worth the same, she takes any of them. `hello` is what she says when a night begins with these steps, if anything.
  */
-export function momentsIn(steps: readonly Step[], again: boolean): Moment[][] {
+export function momentsIn(steps: readonly Step[], hello: T | null = null): Moment[][] {
   const story = new Story(steps);
   return [
     endOfTheNight(story),
-    beginningOfTheNight(story, again),
+    hello ? beginningOfTheNight(story, hello) : [],
     gifts(story),
     blindingLight(story),
     word(story),
@@ -93,9 +93,7 @@ function endOfTheNight(story: Story): Moment[] {
   return [];
 }
 
-function beginningOfTheNight(story: Story, again: boolean): Moment[] {
-  if (!story.has('night')) return [];
-  const { hello } = nightText({ ...story.beginning, again });
+function beginningOfTheNight(story: Story, hello: T): Moment[] {
   const lines: Barks = { always: [{ say: hello, pose: BEAMING }] };
   return [{ topic: null, lines, weight: 'always', at: story.quietFrom(story.before('deal')) }];
 }

@@ -20,7 +20,7 @@ The twist: before every card two parts of her body point at a card and say "that
 When you draw the Blackout and there is a charge to lose, you may say one of two **words**, "Mine!" or "Yours!". One of them makes her take it back. The same parts that point at cards point at the words, by the same rule: whoever tells the truth points at the word that does *not* work.
 
 ## How you can know: slips
-Every part draws its next claim from a little pile of paper slips. Her mouth has two lies and one truth, the other parts one lie and two truths each. The notebook always shows what is left in every pile (✗ lie, ✓ truth). When the last lie of a part is gone, it takes all its slips back. So counting makes some claims certain: a part that has only lies left gets a big red cross on its tag.
+Every part draws its next claim from a little pile of paper slips. Her mouth has two lies and one truth, the other parts one lie and two truths each. (On the first night her mouth only lies, and the rest of her would tell the truth if there were no lamps.) The notebook always shows what is left in every pile (✗ lie, ✓ truth). When the last lie of a part is gone, it takes all its slips back. So counting makes some claims certain: a part that has only lies left gets a big red cross on its tag.
 The glass of your lamps **tempts her to lie**: every lit red lamp gives her mouth one more lie, rose her eyes, mint her antennae, violet her wings. More lies are good for you: a lie is a tip *and* amps.
 
 ## A night
@@ -49,6 +49,13 @@ The first time a player reaches a night, a short scene shows how she comes in: h
 | 5 | She has been on the ceiling for a while. |
 | 6 | No power. A birthday candle, and a Lumi without a mouth. |
 | 7 | The lamps are off. She comes anyway, with the whole moon behind her, and asks first. |
+
+## How a newcomer learns it
+There is no page to read. In the first runs one short white paper at a time says what matters right now, with an arrow to the thing it talks about, and it leaves as soon as you have chosen. Every paper comes once in a lifetime. The first six (take a card, what a tag says, volts and amps, the switch, enough light, the two words) come when they are needed, all the others wait for their turn: one in a round.
+The cards of the very first run are always the same (`FIRST_RUN_SEED` in `src/content/lessons.ts`). Whatever a newcomer takes first, her mouth then lies about one card, and another part of her tells the truth about the Blackout.
+
+## What she says
+A speech bubble is her painted mouth: capitals, a brush, sometimes a lie. A small pink paper is her own hand: lowercase, always true. In her sleep she talks in the dust on the table, and that is always true as well. White paper is the game. She has a line for about every third choice, nothing waits for it, and nothing comes twice in a run. How to write one: `WRITING.md`, "The card table".
 
 ## Principles
 - **The gameplay is the main thing.** A story moment is short, is seen once and can be skipped with one key.
@@ -85,7 +92,8 @@ Pure functions and plain data, no graphics. `run.ts` is the door: `newRun(seed, 
 | `signs.ts` | Everything that lasts: a silent part, a full moon, a sticky finger. |
 | `hud/` | Everything made of paper and numbers. |
 | `shop/`, `start/`, `frame/`, `collection/` | Watt's counter, the start page, the page after a run, the collection. |
-| `voice.ts`, `voice/` | What she says while you play. The lines are in `src/content/barks.ts` and its folder. |
+| `voice.ts`, `voice/` | What she says while you play: when (`moments.ts`), which line (`choosing.ts`), on which side of her head (`room.ts`), what her hands do meanwhile (`hands.ts`), and what she mumbles in her sleep. The lines are in `src/content/barks.ts` and its folder. |
+| `lessons.ts`, `lessons/` | The papers for newcomers: which one comes when (`plan.ts`) and what its arrow points at (`places.ts`). The sentences are in `src/content/lessons.ts`. |
 | `sounds.ts`, `countersounds.ts`, `nightmusic.ts` | Every sound, named after what happens: see `docs/AUDIO.md`, "The card table". |
 | `testbench.ts` | Switches in the address bar, only while developing. |
 

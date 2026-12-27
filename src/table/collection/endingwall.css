@@ -1,0 +1,41 @@
+/* The photos of the endings: four in a row, none of them quite straight. */
+.co-endings {
+  position: absolute;
+  left: 36px;
+  top: 132px;
+  width: 1080px;
+  display: grid;
+  grid-template-columns: repeat(4, 262px);
+  gap: 14px 10px;
+}
+.co-ending {
+  position: relative;
+  height: 186px;
+  transition: scale 0.14s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.co-ending:nth-child(odd) {
+  rotate: -1.8deg;
+}
+.co-ending:nth-child(3n) {
+  rotate: 2.2deg;
+}
+.co-ending.sel {
+  z-index: 1;
+  scale: 1.1;
+  filter: var(--edge);
+}
+.co-photo .tm-print {
+  left: -240px;
+  top: 0;
+  rotate: -2deg;
+}
+.fr-nophoto {
+  display: grid;
+  place-content: center;
+  background: #0d0818;
+  color: #4b3a78;
+  font: 400 90px/1 var(--num);
+}
+.co-large .fr-nophoto {
+  font-size: 150px;
+}

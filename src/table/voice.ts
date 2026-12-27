@@ -3,16 +3,17 @@
  * Nothing ever waits for her: a line stands beside her head while the game goes on.
  */
 import type { Bark, Pose } from '../content/types.ts';
-import { nightText } from '../content/nights.ts';
+import { nightText, type NightText } from '../content/nights.ts';
 import type { T } from '../engine/i18n.ts';
 import { TILDE } from '../engine/words.ts';
 import type { Event, Run } from '../rules/model.ts';
 import type { CardTable } from './cardtable.ts';
 import type { Step } from './steps.ts';
+import { isVisitDue } from './visit.ts';
 import { Bubble } from './voice/bubble.ts';
 import { Choosing, type Planned } from './voice/choosing.ts';
 import { Hands } from './voice/hands.ts';
-import { ON_THE_TABLE, roomFor, type Pointing } from './voice/room.ts';
+import { roomFor, type Pointing } from './voice/room.ts';
 import { talkInHerSleep } from './voice/sleeptalk.ts';
 import './voice.css';
 
@@ -48,8 +49,10 @@ export class Voice {
   private index = 0;
   private planned: Planned | null = null;
   private lastSpoke = -Infinity;
-  /** She has stayed sober and comes for the same night once more. */
+  /** She has stayed awake and comes for the same night once more. */
   private again: boolean;
+  /** A scene brings her in before this night begins, and in there she says hello (visit.ts). */
+  private hasAnEntrance = false;
   private thinking = 0;
   private nudges = NUDGES;
 
@@ -68,18 +71,27 @@ export class Voice {
     this.steps = steps;
     const isOutOfBreath = g.dir.now - this.lastSpoke < BREATH;
     // Whoever is about to learn something does not need small talk.
-    this.planned = this.choosing.next(steps, this.again, isOutOfBreath || !!lessons.next);
+    this.planned = this.choosing.next(steps, this.greeting(), isOutOfBreath || !!lessons.next);
     if (this.isAbout('still sober')) this.again = true;
   }
 
-  /** A night begins. How her day was, and whether it is the same night once more, because she has stayed sober. */
-  startNight(run: Run): { again: boolean; story: T } {
+  /** The first thing she says tonight, if a night begins now and no scene has done it for her. */
+  private greeting(): T | null {
+    const night = this.steps.find(({ event }) => event.type === 'night')?.run;
+    this.hasAnEntrance = !!night && isVisitDue(this.table, night.night);
+    return night && !this.hasAnEntrance ? nightText({ ...night, again: this.again }).hello : null;
+  }
+
+  /** A night begins. How her day was, and whether it is the same night once more, because she has stayed awake. */
+  startNight(run: Run): { again: boolean; story: T; sound?: NightText['sound'] } {
     const { again } = this;
     this.again = false;
     this.nudges = NUDGES;
-    const { training, arrival } = nightText({ ...run, again });
-    // Watt's paper has told about her training already, but not before the very first night.
-    return { again, story: run.night ? arrival : training };
+    this.hands.welcome(this.hasAnEntrance);
+    const { training, arrival, sound } = nightText({ ...run, again });
+    // Before the very first night there was no paper at Watt's that has told about her training.
+    const isBeginning = run.night === 0 && !again;
+    return isBeginning ? { again, story: training } : { again, story: arrival, sound };
   }
 
   private isAbout(type: Event['type']): boolean {
@@ -165,15 +177,6 @@ export class Voice {
     this.nudges--;
     const bark = this.choosing.thinking(run);
     if (bark) this.speak(bark);
-  }
-
-  /** What she mumbles in her sleep lies on the table in front of her, in her own hand. */
-  async mumble(text: T): Promise<void> {
-    this.bubble.show(
-      { text: this.table.g.tr(text), tongue: 'write', room: ON_THE_TABLE, dizzy: 0 },
-      () => {},
-    );
-    await this.bubble.untilSaid();
   }
 
   hush(): void {

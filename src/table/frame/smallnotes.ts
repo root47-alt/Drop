@@ -1,14 +1,16 @@
-/** Scraps of paper on the result page, for runs that have not brought much: what is new on your wall, what was nearly done. */
+/** Scraps of paper on the result page: what is new on your wall, and what to aim at in the next run. */
 import { RESULT } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { DEEDS } from '../../rules/deeds.ts';
-import type { LampId } from '../../rules/lamps.ts';
-import type { Nearly } from '../../rules/nearly.ts';
+import { LAMP_IDS, type LampId } from '../../rules/lamps.ts';
+import { isClose, type Nearly } from '../../rules/nearly.ts';
+import { HARDEST_TARIFF } from '../../rules/tariffs.ts';
 import { note } from '../../ui/parts.ts';
 import { INK, ring, spot, svg } from '../../ui/scrawl.ts';
 import { amount } from '../numbers.ts';
 import { hangingLamp } from './hanglamp.ts';
+import { moonFor } from './moon.ts';
 import './smallnotes.css';
 
 /** More of them would not fit side by side. */
@@ -34,11 +36,23 @@ export function waitingNote(g: Game, count: number): HTMLElement {
 }
 
 /** The deed that was closest to being done. It is there to make the next run start. */
-export function nearlyNote(g: Game, { deed, have, need }: Nearly): HTMLElement {
-  const count = h('em', null, g.tr(RESULT.count, { have: amount(have), need: amount(need) }));
-  const heading = h('h3', null, g.tr(RESULT.nearly), need <= MOST_BULBS && bulbs(have, need), count);
+export function nearlyNote(g: Game, nearly: Nearly): HTMLElement {
+  const { deed, have, need } = nearly;
+  const heading = isClose(nearly)
+    ? h('h3', null, g.tr(RESULT.nearly), need <= MOST_BULBS && bulbs(have, need), count(g, have, need))
+    : h('h3', null, g.tr(RESULT.forNextTime));
   return scrap(31, heading, h('p', null, g.tr(DEEDS[deed].text)));
 }
+
+/** All deeds are done. What is left is the wall of lamps. */
+export function moonsNote(g: Game): HTMLElement {
+  const have = Object.keys(g.data.profile.moons).length;
+  const heading = h('h3', null, moonFor(HARDEST_TARIFF), g.tr(RESULT.moons), count(g, have, LAMP_IDS.length));
+  return scrap(37, heading, h('p', null, g.tr(RESULT.aMoonForEach)));
+}
+
+const count = (g: Game, have: number, need: number): HTMLElement =>
+  h('em', null, g.tr(RESULT.count, { have: amount(have), need: amount(need) }));
 
 function scrap(seed: number, ...lines: HTMLElement[]): HTMLElement {
   const paper = h('div.fr-scrap', null, ...lines);

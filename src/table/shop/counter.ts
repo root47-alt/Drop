@@ -5,6 +5,7 @@ import { h } from '../../engine/dom.ts';
 import { outQuad } from '../../engine/ease.ts';
 import type { Game } from '../../game.ts';
 import type { Choice, Run } from '../../rules/model.ts';
+import { lift } from '../../scenes/play.ts';
 import { snug } from '../../ui/loud.ts';
 import { Nav } from '../../ui/nav.ts';
 import { btn } from '../../ui/parts.ts';
@@ -17,6 +18,7 @@ import { Flights, type Flying } from './flights.ts';
 import { Goods } from './goods.ts';
 import { Hand } from './hand.ts';
 import { Hints } from './hints.ts';
+import { ways, type Places } from './keys.ts';
 import { MyPockets } from './mypockets.ts';
 import { MyString } from './mystring.ts';
 import { Newspaper } from './newspaper.ts';
@@ -99,6 +101,7 @@ export class Counter {
     );
     hud.el.append(this.el);
     hud.el.classList.add('shop');
+    hud.el.classList.remove('gone'); // whoever stays up, or goes on with a saved run, comes from an empty table
     this.nav = this.navigate();
     this.walkBack = walkOver(g.world, room);
     g.ticks.add(this.tick);
@@ -120,15 +123,17 @@ export class Counter {
 
   private navigate(): Nav {
     const { trick, sticker, fuse, others } = this.goods.all;
-    const onTheCable = this.offers.all.map(({ el }) => el);
-    const onTheCounter = [trick.el, sticker.el, fuse.el, others.el, this.wayOut];
+    const places: Places = {
+      onYourString: this.mine.sockets,
+      onTheCable: this.offers.all.map(({ el }) => el),
+      inYourPockets: () => this.pockets.things,
+      papers: () => [this.newspaper.el, this.tomorrow.notes.other],
+      onTheCounter: [trick.el, sticker.el, fuse.el, others.el, this.wayOut],
+    };
+    // It asks for the first time while it is being made: then nothing is chosen yet.
+    const chosen = (): HTMLElement | null => this.nav?.el ?? null;
     return new Nav(this.g, this.table.hud.el, {
-      rows: () => [
-        this.mine.sockets,
-        [...onTheCable, ...this.pockets.tricks],
-        [this.newspaper.el, this.tomorrow.notes.other, ...onTheCounter],
-      ],
-      first: () => onTheCable.find((offer) => !offer.hasAttribute('inert')) ?? this.wayOut,
+      ...ways(places, chosen),
       key: (key) => this.hand.key(key),
       back: () => this.nav.focus(this.wayOut),
     });
@@ -147,6 +152,8 @@ export class Counter {
     this.pockets.purse.show(run.dust);
     this.refresh();
     this.watt.welcomes();
+    // Whoever goes on with a saved run here comes out of the dark, not from the table.
+    void lift(g, WALK_MS);
     await g.dir.tween(WALK_MS, (k) => (this.room.there = k), outQuad);
   }
 
@@ -155,6 +162,7 @@ export class Counter {
     return new Promise((resolve) => (this.leave = resolve));
   }
 
+  /** Back to the table. Its papers are still about the last night, so they stay away until the new one comes. */
   async close(): Promise<void> {
     const { g, el, room, table } = this;
     const { strand, hud, sounds } = table;
@@ -164,7 +172,7 @@ export class Counter {
     this.mine.read(null);
     g.spot = '';
     sounds.leaveShop();
-    el.classList.add('leaving');
+    table.showOnlyHer();
     this.walkBack();
     g.world.strand = room;
     await g.dir.tween(WALK_MS, (k) => (room.there = 1 - k), outQuad);
@@ -172,7 +180,6 @@ export class Counter {
     g.ticks.delete(this.tick);
     el.remove();
     hud.el.classList.remove('shop');
-    strand.show(this.run);
     sounds.play(0);
   }
 

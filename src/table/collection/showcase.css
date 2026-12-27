@@ -5,14 +5,14 @@
   height: 328px;
 }
 .co-show .fr-slip p {
-  font-size: 42px;
+  font-size: calc(42px * var(--text, 1));
 }
-/* The deed that has brought it. */
-.co-show .fr-slip .co-earned {
+/* What you have been through with it: the deed that has brought it, and whether she has slept under it. */
+.co-show .fr-slip :is(.co-earned, .co-asleep) {
   display: flex;
   align-items: center;
   gap: 14px;
-  font-size: 34px;
+  font-size: max(28px, 34px * var(--text, 1));
 }
 .co-hook {
   position: absolute;
@@ -33,10 +33,11 @@
 .co-show.without-paper .fr-slip {
   translate: 0 420px;
 }
-/* She lies on the table, and what she says stands in the air above her. */
+/* She lies on the table, and what she says is written on it in front of her. */
 .stage-ui:has(.co) .writing {
   left: 1240px;
-  top: 96px;
+  top: auto;
+  bottom: 30px;
   width: 640px;
   font-size: 56px;
   text-align: center;
