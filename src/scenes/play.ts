@@ -106,7 +106,7 @@ function beside(g: Game, list: readonly Stage[] = [], o: PlayOpt, l = g.ui.lines
   void (async () => { await null; /* the pose of the line itself comes first */ while (!over && i < list.length) await one(list[i++]); })(); return () => { over = true; while (i < list.length) void one(list[i++]); };
 }
 /** Her inner voice and the printed rules stand where a paper is held up beside her: it goes down for them. */
-function besides(g: Game): void { const s = g.world.slates; for (const x of ['bill', 'roll', 'note'] as const) if (s.up(x)) s.away(x); }
+export function besides(g: Game): void { const s = g.world.slates; for (const x of ['bill', 'roll', 'note'] as const) if (s.up(x)) s.away(x); }
 export async function play(g: Game, beats: readonly Beat[] | null | undefined, o: PlayOpt = {}): Promise<EndingId | null> {
   const ui = g.ui, w = g.world; if (!beats) return null; const you = g.data.name ? { name: g.data.name } : undefined, soft = you && { name: small(you.name, getLang()) }; // she writes your name small, she says it with a capital
   for (let i = 0; i < beats.length; i++) {

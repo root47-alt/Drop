@@ -19,7 +19,7 @@ import { hurry } from '../ui/corners.ts';
 import { toCards } from './week.ts';
 import { Duel, type HandEnd } from './duel.ts';
 import { trickText } from './hud.ts';
-import { gift, leaves, play, pose, toBlack, type PlayOpt } from './play.ts';
+import { besides, gift, leaves, play, pose, toBlack, type PlayOpt } from './play.ts';
 import { drawMouth, letters } from './draw.ts';
 import { colourOf, usual } from './stagehand.ts';
 import { lastCards } from './finale.ts';
@@ -94,11 +94,11 @@ function carry(r: Game['run'], old: { s: HandEnd['s']; ready: Ready } | null, re
 
 // ================================================================ between the hands
 /** A rule on paper, between two hands. It waits for a click and goes to the others. */
-async function rule(g: Game, text: T): Promise<void> { const read = g.ui.line('paper', text); g.ui.keep(g.first('kept')); await read; g.ui.hush('paper'); }
+async function rule(g: Game, text: T): Promise<void> { besides(g); const read = g.ui.line('paper', text); g.ui.keep(g.first('kept')); await read; g.ui.hush('paper'); }
 /** What is different about her in the next hand. `why`: the rule behind it, which says the same and more. */
-async function notice(g: Game, c: Change, n: number, why?: T): Promise<void> { const L = g.world.lumi; g.snd.sfx('page'); g.world.lumi.pose({ eyes: 'sly', body: 'turn' }); void pose(g, { ant: 'twitch', wings: 'flap' }); if (why) await rule(g, why); else await g.ui.line('paper', changeText(c, n), { n }); g.ui.hush('paper'); L.pose({ body: 'sit', eyes: 'calm', ant: 'calm', wings: 'calm' }); }
+async function notice(g: Game, c: Change, n: number, why?: T): Promise<void> { const L = g.world.lumi; besides(g); g.snd.sfx('page'); g.world.lumi.pose({ eyes: 'sly', body: 'turn' }); void pose(g, { ant: 'twitch', wings: 'flap' }); if (why) await rule(g, why); else await g.ui.line('paper', changeText(c, n), { n }); g.ui.hush('paper'); L.pose({ body: 'sit', eyes: 'calm', ant: 'calm', wings: 'calm' }); }
 async function twoLights(g: Game): Promise<boolean> {
-  void pose(g, { body: 'lean', eyes: 'sly', ant: 'up', wings: 'calm' }); g.snd.hum('sly'); const shout = g.ui.shout(S.double, 'stay small'); const r = g.run!, n = baseOf(r), lit = lights(r), cost = (x: number, p: number): string => `${g.tr(x >= lit ? S.lossAll : x === 1 ? S.loss1 : S.lossN, { n: x })}\n${g.tr(p === 1 ? S.gain1 : S.gainN, { n: p })}`; const k = await g.ui.choose([{ t: S.doubleNo, sub: cost(n, prizes(r, false)), big: true }, { t: S.doubleYes, sub: cost(n + 1, prizes(r, true)), big: true, dark: true }], { cols: 2 }); shout.remove(); g.ui.hush('paper'); if (k === 1) { g.tally('doubles'); g.snd.sfx('bulb_kiss'); g.world.flicker(0.3); g.world.lumi.jump(0.7); await g.wait(300); } g.world.lumi.pose({ body: 'sit' }); return k === 1;
+  besides(g); void pose(g, { body: 'lean', eyes: 'sly', ant: 'up', wings: 'calm' }); g.snd.hum('sly'); const shout = g.ui.shout(S.double, 'stay small'); const r = g.run!, n = baseOf(r), lit = lights(r), cost = (x: number, p: number): string => `${g.tr(x >= lit ? S.lossAll : x === 1 ? S.loss1 : S.lossN, { n: x })}\n${g.tr(p === 1 ? S.gain1 : S.gainN, { n: p })}`; const k = await g.ui.choose([{ t: S.doubleNo, sub: cost(n, prizes(r, false)), big: true }, { t: S.doubleYes, sub: cost(n + 1, prizes(r, true)), big: true, dark: true }], { cols: 2 }); shout.remove(); g.ui.hush('paper'); if (k === 1) { g.tally('doubles'); g.snd.sfx('bulb_kiss'); g.world.flicker(0.3); g.world.lumi.jump(0.7); await g.wait(300); } g.world.lumi.pose({ body: 'sit' }); return k === 1;
 }
 async function houseRule(g: Game): Promise<void> {
   const r = g.run!; const two = offerRules(r); g.ui.hush(); g.snd.sfx('page'); g.ui.put('paper', S.rule); g.purse.pin(true); const k = await g.ui.choose(two.map((x) => ({ t: items.rules[x]?.name ?? x, sub: items.rules[x]?.rule, big: true, html: icon(x) })), { cols: 2, cls: 'wide' }); g.purse.pin(false); const id: RuleId = two[k], gone = addRule(r, id); g.tally('rule.' + id); g.ui.hush(); worn(g); if (gone) { g.snd.sfx('page', { rate: 0.8 }); g.ui.put('paper', S.ruleOut, { x: g.tr(items.rules[gone]?.name ?? gone) }); await g.ui.heard(); g.ui.hush(); } const say = items.rules[id]?.lumi; void pose(g, { eyes: 'sly', ant: 'up', wings: 'open' }); if (!say || heard(r, `rule.${id}`)) return; hear(r, `rule.${id}`); g.snd.hum('sly'); await g.ui.line('speech', say); g.ui.hush();
