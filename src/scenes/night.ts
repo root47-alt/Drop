@@ -80,7 +80,7 @@ async function night(g: Game, from: number): Promise<NightResult> {
     });
     if (h === 0 && g.track !== trackOf(r)) g.playMusic(trackOf(r)); g.tuneMusic(); w.lumi.maskDown = true; const end = await d.play(); w.lumi.maskDown = false; if (special === 'final' && !end.stopped) await lastCards(g, d, true); if (special === 'final' || end.stopped) { const e = g.finale; if (e) return { end: e }; }
     old = { s: end.s, ready }; const o2 = await after(g, d, end, ready); if (o2.dark) { await d.tidy(); return { end: null, dark: true }; }
-    if (special === 'candle') { hear(r, 'candle'); await play(g, end.lied ? extra.lied : extra.toldTruth, o); } if (special === 'quiet' && end.noticed) await play(g, extra.noticed, o);
+    if (special === 'candle') { hear(r, 'candle'); d.takeUp(); await play(g, end.lied ? extra.lied : extra.toldTruth, o); } if (special === 'quiet' && end.noticed) await play(g, extra.noticed, o);
     await d.tidy(); if (o2.rewards) for (let i = 0; i < o2.rewards; i++) { const e = await choosePrize(g, i > 0); if (e) return { end: e }; }
     const e = o2.nobody ? null : await scene(`${o2.won ? 'won' : 'lost'}.${h}`, (o2.won ? s.won : s.lost)?.[h]); if (e) return { end: e }; g.ui.hush(); r.hand = h + 1; r.stage = w.kept; g.checkpoint();
   }

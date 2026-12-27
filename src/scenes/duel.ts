@@ -1,6 +1,7 @@
 import type { Bark, BarkKind, Barks, BulbId, T, TrickId } from '../content/types.ts';
 import { clamp, outCubic } from '../engine/ease.ts';
 import { vibrate, type Key } from '../engine/input.ts';
+import { apply, invert } from '../engine/gfx.ts';
 import type { Pt } from '../engine/stage.ts';
 import type { Game } from '../game.ts';
 import { likes } from '../content/faces.ts';
@@ -245,6 +246,7 @@ export class Duel {
   private async offer(): Promise<{ id: number; cues: Cue[] } | 'back'> {
     const { g, r } = this, w = g.world, asks = !!this.o.asks; let asked = -1; const blind = this.s.cfg.blind; if (asks) this.hud.about(r.reader, { wants: this.s.cfg.lucky, blind });
     if (asks) { const p = touch(this.s, r.reader, this.cues()); this.s = p.state; asked = p.id; await this.hover(asked); this.say('asks', 3); } else pose(g, { eyes: 'sly', ant: 'twitch', wings: 'calm' });
+    if (asks && !blind && !this.knows('hold')) await g.ui.heard(); // the first time: her finger, what she says about it, and then the rule comes together with the two answers it speaks of
     if (this.o.practice && !r.again) this.teach('lift', true); else if (!asks) this.teach('lift'); else if (!blind && !this.teach('hold') && r.reader.home) this.teach(g.input.mode === 'keys' ? 'homeKeys' : 'home');
     const pick = await this.answer(asked); if (pick === 'takeback') { await this.goBack(); return 'back'; }
     if (this.letter) { const id = w.liftedYou; this.letter = false; await this.hover(id); return { id, cues: this.cues() }; } if (this.o.practice) { const id = this.s.you.find((c) => c.sym === 'blackout')!.id; await this.hover(id); return { id, cues: this.cues() }; }
@@ -312,6 +314,8 @@ export class Duel {
     else if (o.winner === 'lumi') { g.snd.sfx('lose'); g.ui.shout(S.lose, 'cold'); pose(g, { eyes: 'happy', ant: 'up', wings: 'open', ...(this.s.cfg.mouth === 'none' ? {} : { mouth: 'laugh' as const }) }); w.lumi.jump(1); } else { g.snd.sfx('reveal'); g.ui.shout(S.nobody, 'small'); }
     await g.ui.rest(1250); if (this.o.practice && !this.r.again) { g.ui.put('paper', hers ? S.leftHer : S.leftYou); await g.ui.heard(); g.ui.hush('paper'); }
   }
+  /** By candle she takes the Blackout up again: she looks at it, and the table is free for what her finger writes on it. It stands where a single card stands in her hands. */
+  takeUp(): void { const { g } = this, w = g.world, v = [...w.cards.values()].find((c) => c.sym === 'blackout'); if (!v) return; const [x, y] = apply(invert(w.view()), v.x.x, v.y.x); v.zone = 'lumi'; v.jump(x, y, v.r.x, v.s.x); v.flip.to = 0; v.to(960, 700, 0, 0.85); g.snd.sfx('card_take', { vol: 0.6 }); }
   /** Puts the cards away. */
   async tidy(): Promise<void> { const { g } = this, w = g.world; for (const v of w.cards.values()) { v.zone = 'fly'; v.to(960, 1300, 0, 0.6); } g.snd.sfx('card_shuffle', { vol: 0.6 }); await g.wait(260); w.clearCards(); w.lumi.hands = 'arms'; w.lumi.blush = 0; /* with the cards goes what she was ashamed of */ w.ritual = 0; this.yourTurn(false); for (const b of w.bulbs) b.stake = 0; this.hud.show(false); }
 }
