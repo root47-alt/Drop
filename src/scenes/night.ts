@@ -124,7 +124,7 @@ async function after(g: Game, d: Duel, end: HandEnd, ready: Ready): Promise<Outc
   const r = g.run!, w = g.world, special = ready.plan.special; const o = settleHand(r, end.s, ready.burning, end.wool); g.tally('hands'); g.tally(o.won ? 'won' : o.nobody ? 'nobody' : 'lost'); if (o.won && r.seen.won === 1) g.unlock('first-win');
   const quiet = special === 'practice' || special === 'candle' || special === 'quiet'; if (!quiet && o.won && r.bulbs.filter((b) => b.on).length + o.burnt.length === 1) g.unlock('one-light'); const news = o.out.length + o.burnt.length > 0 || o.saved;
   // One thing after the other: the paper with what was a lie, then what she has to say and what happens to the lights, then the prize.
-  d.hud.show(false); if (!quiet) { await resultSheet(g, end, o, facts(end.belief), d.sym); await g.ui.next(); g.ui.hush(); g.ui.top.replaceChildren(); } d.say(o.won ? 'won' : o.nobody ? 'nobody' : 'lost', 2.2); await g.wait(news || quiet ? 500 : 60);
+  d.hud.show(false); if (!quiet) { await resultSheet(g, end, o, facts(end.belief), d.sym); await g.ui.next(); g.ui.hush(); g.ui.top.replaceChildren(); } if (end.wool && !o.won && !o.nobody && !quiet && end.s.cfg.mouth !== 'none') d.offended(); else d.say(o.won ? 'won' : o.nobody ? 'nobody' : 'lost', 2.2); await g.wait(news || quiet ? 500 : 60);
   if (o.out.length) await kissed(g, o.out, end.s.cfg.mouth !== 'none');
   if (!o.dark && o.burnt.length) { await g.ui.heard(); g.ui.hush(); } for (const i of o.burnt) { g.snd.sfx('bulb_flicker'); w.snuff(i, false); await g.wait(260); }
   if (o.dark) { g.tuneMusic(); await g.ui.rest(900); g.ui.hush(); return o; } // the night ends with its last light, nothing is counted any more

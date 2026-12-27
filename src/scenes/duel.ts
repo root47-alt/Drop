@@ -4,7 +4,7 @@ import { vibrate, type Key } from '../engine/input.ts';
 import { apply, invert } from '../engine/gfx.ts';
 import type { Pt } from '../engine/stage.ts';
 import type { Game } from '../game.ts';
-import { likes } from '../content/faces.ts';
+import { likes, wool } from '../content/faces.ts';
 import { extra, items } from '../content/index.ts';
 import { canFeed, deal, feed, give, isRisky, plan, shuffles, spare, take, touch, trusting, type Card, type HandState } from '../game/duel.ts';
 import { newBelief, observe, shifted, type Belief } from '../game/infer.ts';
@@ -47,6 +47,8 @@ export class Duel {
   say(k: BarkKind, hold = 0, stay = false, found: readonly Part[] = []): void {
     // The house rule where the Blackout wins: what she says about who has got it would be the wrong way round. There her face says enough.
     if (this.s?.cfg.lucky && WHO.includes(k)) { this.g.ui.soon(() => this.mood(k === 'youDodged' || k === 'sheTook')); return; } const { g, r } = this, l = this.barks[k], list = listName(r.endless ? 'x' : r.night, this.o.candle ? 'c' : this.o.quiet || this.barks !== this.o.barks ? 'q' : '', k); if (!l?.length || (SMALL.includes(k) && g.ui.talking)) return; g.ui.soon(() => { const b = this.line(list, l, ({ of }) => of === undefined || of === found.length || found.includes(of as Part)); bark(g, this.ritual && b?.pose?.body ? { ...b, pose: { ...b.pose, body: 'sit' } } : b, hold, stay); }); /* with two cards left her eyes are all you have: she does not duck then */ }
+  /** She has won, and because of the sweater no light goes out. Then she cannot talk about the one she has just kissed. */
+  offended(): void { this.g.ui.soon(() => bark(this.g, this.line('wool', wool), 2.2)); }
   /** What she says next from one of her lists. When tonight has used it up, only the face that goes with it. */
   private line(list: string, l: readonly Bark[], fits: (b: Bark) => boolean = () => true): Bark | null { if (!l.length) return null; const i = nextLine(this.g.data.bags, (this.r.told ??= []), list, l.length, undefined, (at) => fits(l[at])), pose = l[Math.floor(Math.random() * l.length)].pose; return i >= 0 ? l[i] : pose ? { pose } : null; }
   private knows(k: keyof typeof TEACH): boolean { return this.g.data.taught.includes('t.' + k); }
