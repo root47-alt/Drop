@@ -116,13 +116,15 @@ export const hiddenBy = (r: Run): Part[] => [...(r.rules.includes('mask') ? ['ey
 /** Coloured bulbs that burn now: these parts cannot act during the next hand. */
 export const calmedBy = (r: Run): Part[] => r.bulbs.filter((b) => b.on && TINT_OF[b.kind]).map((b) => TINT_OF[b.kind]!);
 
+/** Lights that a lost hand costs before anything else happens. */
+export const baseOf = (r: Run): number => { const b = planOf(r).base; return b && b + (r.again ? 1 : 0) + (r.rules.includes('hot') ? 1 : 0); };
 export interface Ready { cfg: HandCfg; plan: HandPlan; /** What she changed since the last hand. */ change: Change | null; /** Coloured bulbs that work in this hand and burn out after it. */ burning: number[] }
 /** Decides who is acting in the coming hand and returns the full configuration for `deal`. */
 export function prepareHand(r: Run, double: boolean): Ready {
   const plan = planOf(r), hidden = hiddenBy(r), calm = plan.special ? [] : calmedBy(r); let change: Change | null = null;
   const open = LIVE.filter((p) => !hidden.includes(p) && !calm.includes(p)); // An open book speaks with three voices, so one more of them has to lie.
   const want = Math.min(open.length, plan.act ?? Math.min(2, actingFor(glare(r), hidden) + (r.rules.includes('open') ? 1 : 0)));
-  if (plan.act !== undefined) { r.acting = plan.act >= 3 ? open : []; if (r.hand > 0) change = plan.act ? 'more' : 'less'; }
+  if (plan.act !== undefined) { const was = r.acting.length; r.acting = plan.act >= 3 ? open : []; if (r.hand > 0 && r.acting.length !== was) change = r.acting.length > was ? 'more' : 'less'; }
   else if (r.hand > 0 && !r.endless && WEEK[r.night][r.hand - 1].special === 'candle') { r.acting = rehearsedToday(r, want).filter((p) => open.includes(p)); if (r.acting.length < want) r.acting = LIVE.filter((p) => r.acting.includes(p) || (open.includes(p) && !r.acting.length)).slice(0, want); change = want ? 'more' : 'same'; }
   else if (r.hand === 0 && (r.acting.length !== want || r.acting.some((p) => !open.includes(p)))) r.acting = recast(r, open, want);
   else if (r.hand > 0) { const x = roll(r, (g) => rehearse(r.acting.filter((p) => open.includes(p)), want, g, [...hidden, ...calm])); r.acting = x.acting; change = x.change; }
@@ -132,7 +134,7 @@ export function prepareHand(r: Run, double: boolean): Ready {
     // Who begins depends on the number of pairs, so that every hand comes down to two last cards.
     first: practice || (plan.pairs % 2 === 1) === !plan.you ? 'you' : 'lumi',
     mouth: none ? 'none' : late ? 'paint' : 'act', acting: [...r.acting], voices: practice || plan.special === 'quiet' ? 3 : r.rules.includes('open') ? 3 : 2, hidden, always: [], quiet: r.rules.includes('shy') ? 0.35 : 0,
-    bow: r.rules.includes('bow'), lucky: r.rules.includes('lucky'), readSkill: r.rules.includes('mask') ? 0 : r.night >= 4 || r.endless ? 1.4 : 1, baseStake: plan.base === 0 ? 0 : plan.base + (r.again ? 1 : 0) + (r.rules.includes('hot') ? 1 : 0), double, soft: false,
+    bow: r.rules.includes('bow'), lucky: r.rules.includes('lucky'), readSkill: r.rules.includes('mask') ? 0 : r.night >= 4 || r.endless ? 1.4 : 1, baseStake: baseOf(r), double, soft: false,
   };
   return { cfg, plan, change, burning: plan.special ? [] : r.bulbs.map((b, i) => (b.on && TINT_OF[b.kind] ? i : -1)).filter((i) => i >= 0) };
 }

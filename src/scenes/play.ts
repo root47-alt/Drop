@@ -69,7 +69,7 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
 /** Applies what a choice changed and shows the parts that are not secret. */
 export function effects(g: Game, e: Effects): EndingId | null {
   const r = g.run; if (!r) return e.ending ?? null; const a = apply(r, e);
-  if (a.trick) { g.ui.toast(S.plusTrick, { x: g.tr(items.tricks[a.trick]?.name ?? a.trick) }); g.snd.sfx('trick'); } else if (e.trick && a.trick === null) g.ui.toast(S.full); if (a.dust > 0) { g.ui.toast(S.plusDust, { n: a.dust }); g.snd.sfx('dust'); }
+  if (a.trick) { g.ui.toast(S.plusTrick, { x: g.tr(items.tricks[a.trick]?.name ?? a.trick) }); g.snd.sfx('trick'); } else if (e.trick && a.trick === null) g.ui.toast(S.full); if (a.dust > 0) g.purse.gain(a.dust);
   if (a.bulbs) { g.world.setBulbs(r.bulbs, false); g.snd.sfx('bulb_on'); g.ui.toast(S.plusLight); } return a.ending ?? null;
 }
 

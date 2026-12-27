@@ -44,7 +44,7 @@ b, .loud { font-weight: 400; }
 .choice:nth-child(2) { animation-delay: .06s } .choice:nth-child(3) { animation-delay: .12s } .choice:nth-child(4) { animation-delay: .18s }
 @keyframes rise { from { transform: translateY(120px); opacity: 0 } }
 .choice.sel { transform: translateY(-12px) rotate(-1.2deg) scale(1.04); z-index: 2; filter: drop-shadow(0 0 0 var(--pink)) drop-shadow(0 0 14px var(--pink)); }
-.choice small { display: block; margin-top: 8px; font-size: 30px; line-height: 1.12; opacity: .78; }
+.choice small { white-space: pre-line; display: block; margin-top: 8px; font-size: 30px; line-height: 1.12; opacity: .78; }
 .choice .big { display: block; font-family: var(--num); font-size: 58px; line-height: 1; letter-spacing: .02em; }
 .choice[disabled] { filter: grayscale(1) brightness(.75); }
 .choice.dark { color: var(--cream); }
@@ -72,13 +72,23 @@ b, .loud { font-weight: 400; }
 .toast { position: absolute; left: 960px; top: 210px; transform: translateX(-50%); padding: 20px 46px 22px; font-size: 38px; color: #17101f; background-size: 100% 100%; animation: toast 2.2s forwards; white-space: nowrap; }
 @keyframes toast { 0% { transform: translate(-50%, -160px) rotate(-6deg); opacity: 0 } 12%, 82% { transform: translate(-50%, 0) rotate(-1deg); opacity: 1 } 100% { transform: translate(-50%, -60px); opacity: 0 } }
 
+/* Whose turn it is: a word on the edge of the table, until you do something. */
+.whose { position: absolute; left: 960px; top: 852px; transform: translate(-50%, -50%) rotate(-1.5deg); font-family: var(--num); font-size: 50px; line-height: 1; letter-spacing: .05em; color: var(--warm); -webkit-text-stroke: 9px var(--ink); paint-order: stroke fill; white-space: nowrap; pointer-events: none; animation: whosein .28s cubic-bezier(.2,1.6,.4,1), whosebob 1.5s .28s infinite ease-in-out; }
+@keyframes whosein { from { transform: translate(-50%, -50%) rotate(-7deg) scale(1.9); opacity: 0 } } @keyframes whosebob { 50% { transform: translate(-50%, -62%) rotate(-1.5deg) } }
+/* Your dust, in the corner where it is earned and spent. */
+.purse { position: absolute; right: 146px; top: 26px; width: 230px; height: 92px; display: flex; align-items: center; gap: 14px; padding: 0 26px 4px 26px; background-size: 100% 100%; font-family: var(--num); font-size: 54px; line-height: 1; color: var(--cream); pointer-events: none; z-index: 6; transition: transform .3s cubic-bezier(.2,1.2,.3,1); } .purse.away { transform: translateY(-170px); }
+.purse i { width: 58px; height: 58px; flex: none; background: center / contain no-repeat; } .purse b { font-weight: 400; } .purse em { position: absolute; right: 100%; margin-right: 6px; font-style: normal; font-size: 60px; color: var(--warm); -webkit-text-stroke: 8px var(--ink); paint-order: stroke fill; }
+/* A new trick: picture, name, rule. */
+.gift { position: absolute; left: 960px; top: 330px; transform: translate(-50%, 0) rotate(-1.5deg); display: flex; align-items: center; gap: 30px; width: 820px; min-height: 230px; padding: 30px 50px 34px 40px; color: #17101f; background-size: 100% 100%; } .gift > i { width: 190px; height: 190px; flex: none; background: center / contain no-repeat; }
+.gift small, .gift b, .gift span { display: block; } .gift small { font-size: 32px; opacity: .72; } .gift b { font-family: var(--num); font-weight: 400; font-size: 64px; line-height: 1; margin: 2px 0 8px; } .gift span { font-size: 38px; line-height: 1.14; }
+
 /* ---- title card, corner buttons ---- */
 .card { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .card .clock { font-family: var(--num); font-size: 190px; line-height: 1; color: var(--pink); letter-spacing: .04em; } .card .name { font-family: var(--title); font-weight: 700; font-size: 96px; color: var(--cream); }
 .corner { position: absolute; width: 104px; height: 104px; background-size: 100% 100%; opacity: .72; } .corner:hover { opacity: 1; } .corner.menu { left: 22px; top: 20px; } .corner.skip { right: 22px; top: 20px; } .corner i { position: absolute; inset: 30px; background: var(--cream); }
 .corner.menu i { clip-path: polygon(0 0,100% 0,100% 18%,0 18%,0 41%,100% 41%,100% 59%,0 59%,0 82%,100% 82%,100% 100%,0 100%,0 0); } .corner.skip i { clip-path: polygon(0 0,50% 50%,50% 0,100% 50%,50% 100%,50% 50%,0 100%); }
 .keys { position: absolute; right: 40px; bottom: 300px; font-size: 30px; opacity: .8; } [data-input="touch"] .mouseonly { display: none; }
-@media (prefers-reduced-motion: reduce) { .choice, .speech.on, .paper.on { animation-duration: .01s; } .speech .sung .c.in { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .choice, .speech.on, .paper.on { animation-duration: .01s; } .whose { animation: none; } .speech .sung .c.in { animation: none; } }
 .notes .head { display: flex; align-items: center; gap: 6px; } .notes .head .mask { width: 46px; height: 46px; background-size: contain; background-repeat: no-repeat; background-position: center; flex: none; }
 .notes .row.gone { opacity: .22; } .feed small { font-size: 28px; opacity: .75; margin-left: 12px; } .stakebox.hot { color: var(--pink); }
 .tip { position: absolute; right: 30px; bottom: 172px; width: 520px; padding: 30px 40px 34px; color: #17101f; background-size: 100% 100%; font-size: 34px; line-height: 1.14; z-index: 3; } .tip b { display: block; font-family: var(--num); font-size: 42px; margin-bottom: 6px; }
@@ -102,6 +112,7 @@ b, .loud { font-weight: 400; }
 .sheet { position: absolute; left: 36px; top: 96px; width: 640px; min-height: 420px; padding: 34px 40px 34px 44px; color: #17101f; background-size: 100% 100%; transform: rotate(-1.2deg); animation: slip .32s cubic-bezier(.2,1.2,.4,1); }
 .sheet h2 { margin: 0 0 14px; font-family: var(--num); font-weight: 400; font-size: 62px; line-height: 1; letter-spacing: .02em; } .sheet h2.won { color: #1d7a4a; } .sheet h2.lost { color: #d9155a; }
 .sheet .r { display: flex; align-items: center; height: 104px; gap: 12px; border-top: 3px solid rgba(23,16,31,.14); }
+.sheet .heads { display: flex; justify-content: space-between; margin: -4px 6px 6px 78px; font-size: 30px; line-height: 1; opacity: .7; }
 .sheet .ic { width: 66px; height: 66px; flex: none; background: center / contain no-repeat; }
 .sheet .cards { display: flex; gap: 6px; flex: 1; min-width: 0; } .sheet .th { width: 58px; height: 84px; flex: 0 1 58px; background: center / contain no-repeat; border-radius: 6px; transition: transform .25s, box-shadow .25s; }
 .sheet .th.lie { transform: scale(1.18) rotate(-4deg); box-shadow: 0 0 0 5px #d9155a; z-index: 1; animation: beat .5s 3; }

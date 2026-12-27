@@ -10,6 +10,8 @@ import { lights, nextOut, price, putOut, roll, type Ready } from '../game/run.ts
 import { LIVE, type Part } from '../game/talk.ts';
 import { photo, sugar, takeback, usable } from '../game/tricks.ts';
 import { S, TEACH } from '../ui/strings.ts';
+import { h } from '../engine/dom.ts';
+import { closeUp } from '../ui/closeup.ts';
 import { cutin } from '../ui/cutin.ts';
 import { Hud } from './hud.ts';
 import { bark, pose } from './play.ts';
@@ -37,7 +39,7 @@ export class Duel {
 
   // ================================================================ the hand
   async play(): Promise<HandEnd> {
-    await this.deal(); while (!this.s.over && !this.stopped) { if (this.s.turn === 'you') await this.yours(); else await this.hers(); } if (!this.stopped) await this.close();
+    this.g.atTable = true; await this.deal(); while (!this.s.over && !this.stopped) { if (this.s.turn === 'you') await this.yours(); else await this.hers(); } if (!this.stopped) await this.close(); this.g.atTable = false;
     return { s: this.s, belief: this.belief, wool: this.wool, lied: this.lied, asked: this.asked, noticed: this.noticed, stopped: this.stopped };
   }
   private async deal(): Promise<void> {
@@ -45,20 +47,23 @@ export class Duel {
     cutin(g, null); w.clearCards(); L.hands = 'cards'; L.gaze = { x: 0, y: 0.7 }; g.snd.sfx('card_shuffle'); this.hud.masks(s.cfg.acting.length); this.hud.write(this.belief, s, this.o.old); this.hud.price(price(s)); if (this.o.notes) this.hud.show(true); this.hud.tricks(r.tricks, () => false); this.stakes();
     for (const c of [...s.you, ...s.lumi]) { const v = w.add(c, 'fly'); v.jump(960, 790, 0, 0.5); v.z = -1; } await g.wait(260);
     const a = [...s.lumi], b = [...s.you]; while (a.length || b.length) { const x = a.shift(); if (x) { w.hers.push(x.id); w.layout(); g.snd.sfx('card_deal', { vol: 0.6 }); await g.wait(52); } const y = b.shift(); if (y) { w.you.push(y.id); w.layout(); g.snd.sfx('card_deal', { vol: 0.7, rate: 1.1 }); await g.wait(52); } }
-    await g.wait(320); L.gaze = null; this.say('deal');
+    await g.wait(320); L.gaze = null; this.say('deal'); if (s.turn === 'lumi' && !this.o.practice) { const t = this.flag(S.herFirst); await g.wait(950); t.remove(); }
   }
+  /** A word on the edge of the table, between her cards and yours. */
+  private flag(text: (typeof S)['go']): HTMLElement { const e = h('div.whose', null, this.g.tr(text)); this.g.ui.top.append(e); return e; }
+  private mine: HTMLElement | null = null; private yourTurn(on: boolean): void { this.mine?.remove(); this.mine = on ? this.flag(S.go) : null; }
   /** Lip prints on the bulbs she would take now. */
   stakes(): void { const n = this.wool ? 0 : price(this.s); const at = new Set(nextOut(this.r, n)); this.g.world.bulbs.forEach((b, i) => { b.stake = at.has(i) ? 1 : 0; }); this.hud.price(n); }
 
   // ================================================================ your turn
   private async yours(): Promise<void> {
-    const { g, r } = this, w = g.world; if (!isRisky(this.s)) { this.calm(); await g.wait(120); const id = roll(r, (x) => x.pick(this.s.lumi).id); await this.takeCard(id, true); return; }
+    const { g, r } = this, w = g.world; if (!isRisky(this.s)) { this.calm(); if (!r.endless && !this.o.practice) this.teach('safe'); await g.wait(260); const id = roll(r, (x) => x.pick(this.s.lumi).id); await this.takeCard(id, true); return; }
     if (this.o.middle && !this.middleDone && (this.draws >= 1 || this.s.lumi.length <= 3)) { this.middleDone = true; this.neutral(); this.hud.show(false); this.s = await this.o.middle(this); this.belief = newBelief(0); this.hud.masks(0); this.hud.show(true); this.hud.write(this.belief, this.s, null); this.stakes(); }
     if (this.s.lumi.length === 2 && !this.ritual) this.setRitual(true); if (this.s.lumi.length === 2 && this.o.last) { if (await this.o.last(this)) { this.stopped = true; return; } }
     this.sel = -1; this.torch = false; this.visited.clear(); this.known = new Set([...this.known].filter((id) => this.s.lumi.some((c) => c.id === id))); w.unmark(); this.marksBow(); this.hud.talk(this.s.voices!.map((v) => v.part)); this.neutral(); const taught = this.lessons();
     if (this.o.tells) { const odd = this.s.lumi.find((c) => c.sym === 'blackout')!.id; bark(g, g.bag('candle.tells', this.o.tells), 3); await g.wait(500); this.select(odd); w.lumi.gaze = this.lookAt(odd); }
     else if (this.ritual && !taught) this.say('last', 3);
-    for (;;) {
+    this.yourTurn(true); for (;;) {
       this.buttons(true); const a = g.robot ? await g.wait(40).then(() => g.robot!.point(this)) : await this.point(); this.buttons(false);
       if ('feed' in a) await this.light(a.feed); else if ('trick' in a) await this.trick(a.trick); else if (this.torch) await this.shine(a.take); else { await this.takeCard(a.take, false); return; }
     }
@@ -70,7 +75,7 @@ export class Duel {
 
   /** Select a card: her eyes jump at once, her body answers after a short rest. */
   private select(id: number, sound = true): void {
-    const { g } = this, w = g.world, L = w.lumi; if (id === this.sel) return; this.sel = id; w.selected = id; w.layout(); const i = w.hers.indexOf(id); if (sound) { g.snd.note(i); g.snd.sfx('card_hover', { vol: 0.35 }); } L.gaze = this.lookAt(id); L.focus(); this.tok++; const t = this.tok; void g.dir.wait(g.robot ? 1 : 110).then(() => { if (t === this.tok) this.react(id); });
+    const { g } = this, w = g.world, L = w.lumi; if (id === this.sel) return; this.yourTurn(false); this.sel = id; w.selected = id; w.layout(); const i = w.hers.indexOf(id); if (sound) { g.snd.note(i); g.snd.sfx('card_hover', { vol: 0.35 }); } L.gaze = this.lookAt(id); L.focus(); this.tok++; const t = this.tok; void g.dir.wait(g.robot ? 1 : 110).then(() => { if (t === this.tok) this.react(id); });
     const n = (this.visited.get(id) ?? 0) + 1; this.visited.set(id, n); if (n === 3 && !this.thrice && !this.ritual) { this.thrice = true; this.say('thrice'); } if (g.input.mode === 'touch') { this.hud.canTake(true, this.torch ? S.look : S.take); vibrate(6); }
   }
   /** Each part that speaks perks up at its own card and rests at the others. */
@@ -121,20 +126,21 @@ export class Duel {
 
   // ---------------------------------------------------------------- taking a card
   async takeCard(id: number, free: boolean): Promise<void> {
-    const { g, r } = this, w = g.world, L = w.lumi, prev = this.s, v = w.cards.get(id)!; this.tok++; this.draws += free ? 0 : 1; if (!free) { this.belief = observe(this.belief, prev, id); g.ui.hush('paper'); }
+    const { g, r } = this, w = g.world, L = w.lumi, prev = this.s, v = w.cards.get(id)!; this.yourTurn(false); this.tok++; this.draws += free ? 0 : 1; if (!free) { this.belief = observe(this.belief, prev, id); g.ui.hush('paper'); }
     const sure = !free && this.o.quiet && prev.voices!.some((x) => x.card === id) && (this.visited.get(id) ?? 0) > 0; const x = take(prev, id); this.s = x.state; const [px, py] = w.cardPos(id); v.zone = 'fly'; v.z = 50; v.jump(px, py, v.r.x, v.s.x); v.marks = []; v.bow = false; w.hers.splice(w.hers.indexOf(id), 1); w.selected = -1; this.sel = -1; w.layout(); L.still = false; for (const p of ['eyes', 'antennae', 'wings', 'mouth'] as const) L.hot[p] = 0; L.blush = 0;
-    g.snd.sfx('card_take'); v.to(960, free ? 760 : 700, 0, free ? 1 : 1.25); L.gaze = { x: 0, y: 0.8 }; /* her eyes stay in sight above the card */ await g.wait(free ? 170 : 330); v.flip.to = 1; g.snd.sfx('card_flip'); await g.wait(free ? 170 : x.blackout ? 210 : 330);
+    g.snd.sfx('card_take'); v.to(960, free ? 760 : 700, 0, free ? 1 : 1.25); L.gaze = { x: 0, y: 0.8 }; /* her eyes stay in sight above the card */ await g.wait(free ? 300 : 330); v.flip.to = 1; g.snd.sfx('card_flip'); await g.wait(free ? 280 : x.blackout ? 210 : 330);
     if (x.blackout) await this.gotIt(v.id, !!x.pair);
     else {
-      if (!free) { this.hud.write(this.belief, prev, this.o.old); v.to(960, 850, -0.03, 0.96); if (x.called.length) await this.called(); else if (!this.ritual || !this.s.over) this.dodge(); if (x.bow) { r.dust++; g.ui.toast(S.plusDust, { n: 1 }); g.snd.sfx('dust'); } }
+      if (!free) { this.hud.write(this.belief, prev, this.o.old); v.to(960, 850, -0.03, 0.96); if (x.called.length) await this.called(); else if (!this.ritual || !this.s.over) this.dodge(); if (x.bow) { r.dust++; g.purse.gain(1); } }
       await this.pair(id, x.pair!.id, 'you', free);
     }
     if (x.pair && x.blackout) await this.pair(id, x.pair.id, 'you', false); if (!free) { w.unmark(); this.hud.talk([]); } this.before = x.blackout && !x.pair ? prev : null; if (sure && x.blackout) this.noticed = true; if (this.ritual && !this.s.over) this.setRitual(false);
   }
+  /** Her face when the Blackout goes home: once per hand from close up. */ private gasped = false;
   private dodge(): void { if (Math.random() < 0.75 || this.draws === 1) this.say('youDodged'); else pose(this.g, { eyes: 'cross', ant: 'flat', wings: 'fold' }); }
   /** Only the first bluff you catch in a hand shakes dust loose. */ private caught = false;
   private async called(): Promise<void> {
-    const { g, r } = this, L = g.world.lumi, first = !this.caught; this.caught = true; if (first) r.dust++; r.seen.called++; g.tally('called'); g.snd.sfx('called'); g.ui.shout(S.called, 'small'); g.world.burst('star', 960, 420, 14); if (first) { g.world.dust(8); g.ui.toast(S.plusDust, { n: 1 }); } await g.wait(420); L.eyes('fluster'); L.mouth('hey'); L.antennae('twitch'); L.wings('flap'); L.blush = 1; L.jump(0.7); await g.wait(160); this.say('called');
+    const { g, r } = this, L = g.world.lumi, first = !this.caught; this.caught = true; if (first) r.dust++; r.seen.called++; g.tally('called'); g.snd.sfx('called'); g.ui.shout(S.called, 'small'); g.world.burst('star', 960, 420, 14); if (first) { g.world.dust(8); g.purse.gain(1); } await g.wait(420); L.eyes('fluster'); L.mouth('hey'); L.antennae('twitch'); L.wings('flap'); L.blush = 1; L.jump(0.7); await g.wait(160); this.say('called');
   }
   /** The Blackout reaches you. */
   private async gotIt(id: number, united: boolean): Promise<void> {
@@ -146,7 +152,7 @@ export class Duel {
   /** Two equal cards meet and leave the table. */
   private async pair(a: number, b: number, who: 'you' | 'lumi', free: boolean): Promise<void> {
     const { g } = this, w = g.world, va = w.cards.get(a)!, vb = w.cards.get(b)!; const out = who === 'you' ? w.you : w.hers; const i = out.indexOf(b); if (i >= 0) { const [x, y] = w.cardPos(b); out.splice(i, 1); vb.jump(x, y, vb.r.x, vb.s.x); } vb.zone = 'fly'; vb.z = 49; vb.marks = []; vb.hot = 0; va.hot = 0; vb.flip.to = 1; va.flip.to = 1; w.layout(); const y = who === 'you' ? 808 : 772, s = free ? 0.86 : 1; /* below her chin: her face is the news */ va.to(960 - 78 * s, y, -0.07, s); vb.to(960 + 78 * s, y + 6, 0.08, s);
-    await g.wait(free ? 210 : 300); g.snd.sfx('card_pair', { vol: free ? 0.55 : 0.9 }); va.s.kick(3); vb.s.kick(3); w.burst('star', 960, y - 30, free ? 5 : 12, [1, 1, 1], { v: 340 }); await g.wait(free ? 150 : 420); const k = who === 'you' ? this.s.pairsYou.length / 2 : this.s.pairsLumi.length / 2, bx = who === 'you' ? 498 : 1420, by = who === 'you' ? 936 - k * 5 : 884 - k * 4; va.to(bx - 10, by, -0.12 + k * 0.05, 0.3); vb.to(bx + 12, by - 4, 0.1 - k * 0.03, 0.3); va.z = -20 + k; vb.z = -19 + k; await g.wait(free ? 60 : 160); va.zone = vb.zone = 'pile'; const inv = 1; void inv;
+    await g.wait(free ? 260 : 320); g.snd.sfx('card_pair', { vol: free ? 0.6 : 0.9 }); va.s.kick(3); vb.s.kick(3); w.burst('star', 960, y - 30, free ? 5 : 12, [1, 1, 1], { v: 340 }); await g.wait(free ? 300 : 460); const k = who === 'you' ? this.s.pairsYou.length / 2 : this.s.pairsLumi.length / 2, bx = who === 'you' ? 498 : 1420, by = who === 'you' ? 936 - k * 5 : 884 - k * 4; va.to(bx - 10, by, -0.12 + k * 0.05, 0.3); vb.to(bx + 12, by - 4, 0.1 - k * 0.03, 0.3); va.z = -20 + k; vb.z = -19 + k; await g.wait(free ? 120 : 180); va.zone = vb.zone = 'pile'; const inv = 1; void inv;
   }
 
   // ================================================================ lights and tricks
@@ -170,8 +176,8 @@ export class Duel {
   // ================================================================ her turn
   private cues(asked = -1, grip = 0): Cue[] { const ids = this.g.world.you; return ids.map((id, i) => ({ id, x: ids.length < 2 ? 0.5 : i / (ids.length - 1), lifted: id === this.g.world.liftedYou, grip: id === asked ? grip : 0 })); }
   async hers(): Promise<void> {
-    const { g, r } = this, w = g.world, L = w.lumi; if (!isRisky(this.s)) { if (this.ritual) this.setRitual(false); const p = plan(this.s, r.reader, []); this.s = p.state; await g.wait(110); await this.giveCard(p.id, [], true); return; }
-    const last = this.s.you.length === 2; if (last) this.setRitual(true); L.gaze = { x: 0, y: 1 }; w.liftedYou = -1; w.layout(); this.hud.tricks(r.tricks, (id) => usable(this.s, id, this.ctx()) === 'ok'); let id = -1, cues = this.cues();
+    const { g, r } = this, w = g.world, L = w.lumi; if (!isRisky(this.s)) { if (this.ritual) this.setRitual(false); const p = plan(this.s, r.reader, []); this.s = p.state; await g.wait(240); await this.hover(p.id, 340); await this.giveCard(p.id, [], true); return; }
+    g.ui.hush('paper'); const last = this.s.you.length === 2; if (last) this.setRitual(true); L.gaze = { x: 0, y: 1 }; w.liftedYou = -1; w.layout(); this.hud.tricks(r.tricks, (id) => usable(this.s, id, this.ctx()) === 'ok'); let id = -1, cues = this.cues();
     if (this.o.candle) id = await this.believes();
     else {
       const x = await this.offer(); if (x === 'back') return; cues = x.cues; id = x.id;
@@ -205,11 +211,11 @@ export class Duel {
     });
   }
   /** Her finger comes down on one of your cards. */
-  async hover(id: number): Promise<void> { const { g } = this, w = g.world, [x, y] = w.above(id); w.finger = { x, y }; w.lumi.gaze = this.lookAt(id); g.snd.note(w.you.indexOf(id), 0.8); await g.wait(420); }
+  async hover(id: number, ms = 420): Promise<void> { const { g } = this, w = g.world, [x, y] = w.above(id); w.finger = { x, y }; w.lumi.gaze = this.lookAt(id); g.snd.note(w.you.indexOf(id), 0.8); await g.wait(ms); }
   /** She walks along your cards before she decides. */
   private async wander(id: number, asked: number): Promise<void> {
     const { g } = this, w = g.world, last = this.s.you.length === 2; if (last) { g.snd.sfx('rise', { vol: 0.7 }); g.snd.sfx('heartbeat', { vol: 0.8 }); } if (asked === id && !last) { await g.wait(160); return; } const path = asked < 0 || last ? [...w.you].sort((a, b) => (a === id ? 1 : b === id ? -1 : w.you.indexOf(a) - w.you.indexOf(b))).slice(-Math.min(4, w.you.length)) : [id];
-    for (const x of path) { const [px, py] = w.above(x); w.finger = { x: px, y: py, to: w.above(id)[0] }; w.lumi.gaze = this.lookAt(x); g.snd.note(w.you.indexOf(x), 0.8); await g.wait(last ? 420 : 190); } if (last) await g.wait(420);
+    for (const x of path) { const [px, py] = w.above(x); w.finger = { x: px, y: py, to: w.above(id)[0] }; w.lumi.gaze = this.lookAt(x); g.snd.note(w.you.indexOf(x), 0.8); await g.wait(last ? 460 : 250); } await g.wait(last ? 460 : 140);
   }
   /** Night 5: "is it this one?" She believes you. */
   private async believes(): Promise<number> {
@@ -221,8 +227,11 @@ export class Duel {
   }
   async giveCard(id: number, cues: Cue[], free: boolean): Promise<void> {
     const { g, r } = this, w = g.world, L = w.lumi, prevLast = this.s.you.length === 2; const x = give(this.s, id, r.reader, cues); this.s = x.state; r.reader = x.reader; const v = w.cards.get(id)!; this.before = null; w.finger = null; const i = w.you.indexOf(id); w.you.splice(i, 1); w.liftedYou = -1; w.hoverYou = -1; v.zone = 'fly'; v.z = 50; v.hot = 0; w.layout(); g.snd.sfx('card_take', { rate: 1.08 }); v.to(960, free ? 740 : 712, 0.03, free ? 0.9 : 1); if (!free) { L.gaze = { x: 0, y: 0.5 }; L.eyes('wide'); }
-    await g.wait(free ? 190 : prevLast ? 620 : 380);
-    if (x.blackout && !x.pair) { v.flip.to = 0; g.snd.sfx('blackout_give'); vibrate(16); w.shake(0.2); pose(g, { eyes: 'wide', ant: 'droop', wings: 'droop' }); L.jump(-0.5); await g.wait(240); this.say('sheTook', 2); w.hers.splice(this.s.lumi.findIndex((c) => c.id === id), 0, id); w.layout(); g.snd.sfx('card_place'); await g.wait(420); }
+    await g.wait(free ? 320 : prevLast ? 640 : 420);
+    if (x.blackout && !x.pair) { // The moment you have worked for: she looks at what she has got, and so do you.
+      const painted = this.cfg.mouth !== 'none' && !this.o.quiet, near = painted && !this.gasped && !g.ui.fast; this.gasped = true; g.snd.sfx('blackout_give'); vibrate(16); w.shake(0.25); v.s.kick(5); void pose(g, { eyes: 'wide', ant: 'droop', wings: 'droop', ...(painted ? { mouth: 'open' as const } : {}) }); L.gaze = { x: 0, y: 0.9 }; L.jump(-0.6); w.burst('star', 960, 640, 14, [1, 1, 1], { v: 380 }); await g.wait(260); if (near) closeUp(g, 'oh'); await g.wait(near ? 640 : 380); if (near) closeUp(g, null);
+      v.flip.to = 0; g.snd.sfx('card_flip'); this.say('sheTook', 2); await g.wait(300); w.hers.splice(this.s.lumi.findIndex((c) => c.id === id), 0, id); w.layout(); g.snd.sfx('card_place'); L.gaze = null; await g.wait(620);
+    }
     else { if (!free && !this.s.over) this.say('sheDodged'); await this.pair(id, x.pair!.id, 'lumi', free); }
     this.stakes();
   }
@@ -233,12 +242,14 @@ export class Duel {
   }
   async close(): Promise<void> {
     const { g } = this, w = g.world; const o = this.s.over!; if (this.ritual) this.setRitual(false); this.hud.talk([]); this.hud.canFeed(false); this.hud.canTake(false); this.hud.hint(''); w.finger = null; g.ui.hush('paper');
-    const left = [...this.s.lumi, ...this.s.you].find((c) => c.sym === 'blackout'); if (left && this.s.lumi.includes(left)) { const v = w.cards.get(left.id)!; const [x, y] = w.cardPos(left.id); w.hers.splice(w.hers.indexOf(left.id), 1); v.zone = 'fly'; v.jump(x, y, 0, v.s.x); v.to(960, 780, 0, 1.08); v.flip.to = 1; g.snd.sfx('card_flip'); await g.wait(420); }
+    // One card is left on the table. Whoever has it, it comes to the middle, and the paper says whose it was.
+    const left = [...this.s.lumi, ...this.s.you].find((c) => c.sym === 'blackout'), hers = !!left && this.s.lumi.includes(left);
+    if (left && o.winner !== 'nobody') { const v = w.cards.get(left.id)!, from = hers ? w.hers : w.you; await g.wait(300); w.lumi.gaze = { x: 0, y: 0.9 }; if (hers) void pose(g, { eyes: 'wide', ant: 'droop', wings: 'fold' }); await g.wait(260); const [x, y] = w.cardPos(left.id); from.splice(from.indexOf(left.id), 1); w.layout(); v.zone = 'fly'; v.z = 60; v.jump(x, y, 0, v.s.x); v.to(960, 760, 0, 1.2); await g.wait(260); v.flip.to = 1; g.snd.sfx('card_flip'); g.snd.sfx('reveal', { vol: 0.8 }); w.shake(0.15); g.ui.put('paper', hers ? S.leftHer : S.leftYou); await g.wait(720); w.lumi.gaze = null; }
     if (o.winner === 'you') { g.snd.sfx('win'); g.ui.shout(S.win); w.burst('star', 960, 420, 26, [1, 1, 1], { v: 520 }); pose(g, { eyes: 'cross', ant: 'flat', wings: 'fold', ...(this.s.cfg.mouth === 'none' ? {} : { mouth: 'pout' as const }) }); }
     else if (o.winner === 'lumi') { g.snd.sfx('lose'); g.ui.shout(S.lose, 'cold'); pose(g, { eyes: 'happy', ant: 'up', wings: 'open', ...(this.s.cfg.mouth === 'none' ? {} : { mouth: 'laugh' as const }) }); w.lumi.jump(1); } else { g.snd.sfx('reveal'); g.ui.shout(S.nobody, 'small'); }
-    await g.wait(1150);
+    await g.wait(1250); g.ui.hush('paper');
   }
   /** Puts the cards away. */
-  async tidy(): Promise<void> { const { g } = this, w = g.world; for (const v of w.cards.values()) { v.zone = 'fly'; v.to(960, 1300, 0, 0.6); } g.snd.sfx('card_shuffle', { vol: 0.6 }); await g.wait(260); w.clearCards(); w.lumi.hands = 'arms'; w.ritual = 0; for (const b of w.bulbs) b.stake = 0; this.hud.show(false); }
+  async tidy(): Promise<void> { const { g } = this, w = g.world; for (const v of w.cards.values()) { v.zone = 'fly'; v.to(960, 1300, 0, 0.6); } g.snd.sfx('card_shuffle', { vol: 0.6 }); await g.wait(260); w.clearCards(); w.lumi.hands = 'arms'; w.ritual = 0; this.yourTurn(false); for (const b of w.bulbs) b.stake = 0; this.hud.show(false); }
 }
 export const visibleLive = (hidden: readonly Part[]): Part[] => LIVE.filter((p) => !hidden.includes(p));
