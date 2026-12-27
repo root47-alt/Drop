@@ -1,0 +1,25 @@
+/** More papers on Watt's counter: her two notes, your own lamps, and what is still missing. They are always true. */
+import { t } from './t.ts';
+
+export const COUNTER = {
+  /** Between her two notes for tomorrow: this one or that one. */
+  or: t('or', 'o'),
+  /** Below the name of a lamp: its color, and what the color does with her. */
+  oneMoreLie: t('{colour}: +1 lie', '{colour}: +1 mentira'),
+  /** The same for a lamp that has all four. */
+  oneMoreLieEach: t('{colour}: +1 lie each', '{colour}: +1 mentira cada uno'),
+  /** What a lamp does as your string hangs now, if its own sentence does not say the number. */
+  now: t('Now: {what}', 'Ahora: {what}'),
+  /** The same for a lamp that you have not bought yet. */
+  onYourString: t('On your string: {what}', 'En tu tira: {what}'),
+  /** A lamp that does what its neighbor does, and there is none. */
+  nothing: t('nothing', 'nada'),
+  /** The first lamp, if you have chosen the note with the sticky finger. */
+  underHerFinger: t('Her finger is on it tomorrow.', 'Mañana le pone el dedo encima.'),
+  /** Every socket has its lamp. */
+  makeRoom: t('Sell one to make room', 'Vende una para hacer lugar'),
+  /** At the fuse, after a night that you lost. */
+  burnedOut: t('Yours has burned out.', 'El tuyo se quemó.'),
+  /** You cannot carry more than three tricks. */
+  pocketsFull: t('Your pockets are full.', 'Tus bolsillos están llenos.'),
+};

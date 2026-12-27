@@ -1,75 +1,118 @@
-/** Her notes with the house rules for tomorrow. One of them holds. From the third night on there is a second one, and you may take that instead. */
+/**
+ * Her two notes for tomorrow, side by side on the counter. Each says all that it changes: its house rules, how much light she can take with them, and the dust that you get for it.
+ * Each has its own place. When you take the other one, only the tick moves.
+ */
+import { COUNTER } from '../../content/counter.ts';
 import { SHOP } from '../../content/shop.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
-import { houseRule, type HouseRuleId } from '../../rules/houserules.ts';
+import { houseRule, payFor, type HouseRuleId } from '../../rules/houserules.ts';
 import type { Run } from '../../rules/model.ts';
-import { svg, tape } from '../../ui/scrawl.ts';
-import { comeUp, inColours, keepOnPaper } from './paper.ts';
+import { at, edges, line, PAPER, PINK, poly, svg } from '../../ui/scrawl.ts';
+import { amount } from '../numbers.ts';
+import { tomorrowWith } from './ahead.ts';
+import { inColours, keepOnPaper } from './paper.ts';
+import { onScrap } from './scrap.ts';
+import './notes.css';
 
-/** The two change places in this time. */
-const SWAP_MS = 230;
+/** The side of the box for the tick. */
+const BOX = 58;
+/** Paper in the colour of moth dust: what is written on it is yours. */
+const DUST = '#d3f0c4';
 
 export class Notes {
-  /** In the order of the rules, wherever they lie now. */
+  readonly el = h('div.sp-notes');
+  /** Empty on the first evenings: she has no house rules yet. */
   readonly all: readonly HTMLButtonElement[];
-  private chosen: number;
 
-  constructor(g: Game, { shop }: Run, take: (note: number) => void) {
-    const { notes, chosenNote } = shop!;
-    const withRules = notes.filter((rules) => rules.length > 0);
-    this.all = withRules.map((rules, note) => oneNote(g, rules, note, () => take(note)));
-    this.chosen = chosenNote;
-    this.arrange();
+  constructor(g: Game, run: Run, take: (note: number) => void) {
+    const { notes, chosenNote } = run.shop!;
+    const hasRules = notes.some((rules) => rules.length > 0);
+    this.all = hasRules ? notes.map((_, note) => oneNote(g, run, note, () => take(note))) : [];
+    this.el.append(...this.all);
+    if (this.all.length > 1) this.el.append(orSign(g));
+    this.choose(chosenNote);
   }
 
-  /** The one that you can have instead. */
-  get other(): HTMLElement | undefined {
-    return this.all.find((_, note) => note !== this.chosen);
-  }
-
-  /** The other one holds now. It flies up, over the one that comes down. */
+  /** This one holds now. */
   choose(note: number): void {
-    const before = this.all.map(({ offsetTop }) => offsetTop);
-    this.chosen = note;
-    this.arrange();
     this.all.forEach((el, i) => {
-      const zIndex = i === note ? 3 : 0;
-      const start = { translate: `0 ${before[i] - el.offsetTop}px`, zIndex };
-      el.animate([start, { zIndex }], { duration: SWAP_MS, easing: 'cubic-bezier(.2, 1.3, .4, 1)' });
-    });
-  }
-
-  private arrange(): void {
-    this.all.forEach((el, note) => {
-      const isChosen = note === this.chosen;
-      el.classList.toggle('chosen', isChosen);
-      el.disabled = isChosen;
+      el.classList.toggle('chosen', i === note);
+      el.setAttribute('aria-pressed', String(i === note));
     });
   }
 }
 
-/** The one that holds is taped on. With two house rules on one note there is no room for good advice. */
-function oneNote(g: Game, rules: readonly HouseRuleId[], nth: number, take: () => void): HTMLButtonElement {
+/** Good advice only stands on a note with a single house rule. Two of them fill the paper. */
+function oneNote(g: Game, run: Run, note: number, take: () => void): HTMLButtonElement {
+  const rules = run.shop!.notes[note];
+  const isTheOnlyOne = run.shop!.notes.length === 1;
+  const dust = run.again ? 0 : payFor(rules);
   const el = h(
-    `button.sp-note${rules.length > 1 ? '.two' : ''}`,
-    { onclick: take },
-    h('em.sp-flag', null, g.tr(SHOP.instead)),
-    h('i.sp-tape', { html: svg(96, 28, tape(96, 28, nth + 2)) }),
+    'button.sp-note',
+    { onclick: take, disabled: isTheOnlyOne },
+    h('i.sp-tick', { html: tickBox(note) }),
+    dust > 0 && reward(dust, note),
     ...rules.map((id) => ruleText(g, id)),
     rules.length === 1 && h('p.advice', null, g.tr(houseRule(rules[0]).advice)),
+    limitLine(g, tomorrowWith(run, note).limit),
   ) as HTMLButtonElement;
-  keepOnPaper(el, 33 + nth);
-  el.addEventListener('pick', () => comeUp(el));
+  keepOnPaper(el, 33 + note);
   return el;
 }
 
 function ruleText(g: Game, id: HouseRuleId): HTMLElement {
-  const { name, text, dust = 0 } = houseRule(id);
-  return h(
-    'div.sp-rule',
-    null,
-    h('b', null, g.tr(name), dust > 0 && h('span.sp-pay', null, `+${dust}`, h('i.sp-jar'))),
-    h('p', null, ...inColours(g.tr(text))),
+  const { name, text, limit } = houseRule(id);
+  const words = limit ? withoutLastSentence(g.tr(text)) : g.tr(text);
+  return h('div.sp-rule', null, h('b', null, g.tr(name)), h('p', null, ...inColours(words)));
+}
+
+/** The last sentence of these house rules says how much she can take. Here stands the number itself. */
+export const withoutLastSentence = (text: string): string =>
+  text
+    .split(/(?<=[.!?])\s+/)
+    .slice(0, -1)
+    .join(' ');
+
+/** How much light she can take on that night. */
+export const limitLine = (g: Game, limit: number): HTMLElement =>
+  h('p.sp-limit', null, h('span', null, g.tr(SHOP.sheCanTake)), h('b', null, `${amount(limit)} W`));
+
+/** What you get for daring it, on a scrap at its corner. */
+function reward(dust: number, note: number): HTMLElement {
+  const scrap = h('span.sp-reward', null, `+${dust}`, h('i.sp-jar'));
+  onScrap(scrap, 51 + note, DUST);
+  return scrap;
+}
+
+function orSign(g: Game): HTMLElement {
+  const sign = h('b.sp-or', null, g.tr(COUNTER.or));
+  onScrap(sign, 12);
+  return sign;
+}
+
+/** An empty box in ink. The tick of the chosen note stands in it and shoots over its corner. */
+function tickBox(note: number): string {
+  const corners: [number, number][] = [
+    [6, 9],
+    [BOX - 11, 6],
+    [BOX - 8, BOX - 9],
+    [8, BOX - 7],
+  ];
+  const tick = line(
+    [
+      [12, 27, 5],
+      [25, 43, 11],
+      [36, 24, 9],
+      [BOX + 4, -6, 3],
+    ],
+    PINK,
+    note + 3,
+    0.7,
+  );
+  return svg(
+    BOX,
+    BOX,
+    at(poly(corners), PAPER) + edges(corners, 5, note + 8, 5) + `<g class="mark">${tick}</g>`,
   );
 }

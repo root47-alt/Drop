@@ -1,5 +1,6 @@
 /** The four lamps on Watt's cable. Each has a price on a thread, and a paper that says what it does. */
 import type { P3 } from '../../art/brush.ts';
+import { COUNTER } from '../../content/counter.ts';
 import { SHOP } from '../../content/shop.ts';
 import { h } from '../../engine/dom.ts';
 import { damp, Spring } from '../../engine/ease.ts';
@@ -10,7 +11,9 @@ import { INK, line, svg } from '../../ui/scrawl.ts';
 import type { LampPictures } from '../lampart.ts';
 import type { Place } from './flights.ts';
 import { LampView } from './lampview.ts';
-import { lampWords, onPaper } from './paper.ts';
+import { lampWords, nowLine } from './lampwords.ts';
+import { withLamp } from './now.ts';
+import { keepOnPaper } from './paper.ts';
 import type { Shining } from './room.ts';
 import { ThreadPrice } from './threadprice.ts';
 import './offers.css';
@@ -24,8 +27,8 @@ const HOOKS: readonly Place[] = [
 ];
 /** They hang closer to you than the lamps on your string. */
 export const OFFER_SIZE = 1.12;
-/** A lamp that you cannot have keeps a little of its light. */
-const OUT_OF_REACH = 0.3;
+/** A lamp that is too expensive keeps a little of its light. */
+const OUT_OF_REACH = 0.45;
 
 /** A lamp that goes back to its shelf is pulled up, as if somebody drew in the cable. */
 const PULLED_UP: Keyframe = { transform: 'translateY(-420px) rotate(-14deg)', opacity: 0 };
@@ -64,6 +67,7 @@ export class Offer {
   readonly el: HTMLElement;
   /** What hangs there. It is thrown away and made again for every lamp. */
   private lot = h('div.sp-lot');
+  private paper = h('div.sp-paper');
   private lamp: LampView | null = null;
   private readonly price: ThreadPrice;
   private readonly swing = new Spring(0, 0, 30, 0.1);
@@ -82,14 +86,24 @@ export class Offer {
     this.el.append(this.lot);
   }
 
-  show(id: LampId | null, { dust, sockets }: Run): void {
+  /** A lamp that you can pay stays bright, also when every socket has its lamp: you only have to sell one. */
+  show(id: LampId | null, run: Run): void {
     if (id !== (this.lamp?.id ?? null)) this.change(id);
     if (!id) return;
     const { price } = lampKind(id);
-    const hasPlace = sockets.includes(null);
-    this.isPossible = hasPlace && dust >= price;
-    this.price.show(price, dust, hasPlace ? undefined : this.g.tr(SHOP.noSocket));
+    this.isPossible = run.dust >= price;
+    this.price.show(price, run.dust);
     this.el.classList.toggle('poor', !this.isPossible);
+    this.write(id, run);
+  }
+
+  /** What it says depends on your string, and that changes with everything that you buy and sell. */
+  private write(id: LampId, run: Run): void {
+    const { g, paper } = this;
+    const place = run.sockets.indexOf(null);
+    const string = place < 0 ? run : withLamp(run, id, place);
+    const now = place < 0 ? null : nowLine(g, string, place, COUNTER.onYourString);
+    paper.replaceChildren(...lampWords(g, id, string), ...(now ? [now] : []));
   }
 
   /** It is yours. The lamp flies away by itself, see flights.ts. */
@@ -110,12 +124,12 @@ export class Offer {
 
   private hangUp(lamp: LampView): HTMLElement[] {
     const { g } = this;
-    const paper = h('div.sp-paper', null, ...lampWords(g, lamp.id));
     const flag = hasOwned(g, lamp.id) ? [] : [h('em.sp-flag', null, g.tr(SHOP.isNew))];
-    onPaper(paper, this.place + 11);
+    this.paper = h('div.sp-paper');
+    keepOnPaper(this.paper, this.place + 11);
     this.price.hangBeside(lamp.edge * OFFER_SIZE);
     this.el.setAttribute('aria-label', g.tr(lampKind(lamp.id).name));
-    return [lamp.el, ...flag, this.price.el, paper];
+    return [lamp.el, ...flag, this.price.el, this.paper];
   }
 
   private takeAway(lot: HTMLElement, way: Keyframe): void {
@@ -176,25 +190,35 @@ export class Offer {
 /** Has this lamp ever hung on a string of yours? */
 const hasOwned = (g: Game, id: LampId): boolean => g.data.profile.lamps.owned.includes(id);
 
-/** Where his cable comes down from the ceiling: between two lamps of yours. On the other side it goes up again. */
-const FROM_THE_CEILING: readonly P3[] = [
-  [440, -20, 4.5],
-  [440, 110, 5],
-  [448, 206, 6],
-  [476, 256, 7],
-];
-const mirrored = ([x, y, wide]: P3): P3 => [HOOKS[0][0] + HOOKS[3][0] - x, y, wide];
+/** Two wires carry his cable. They come down beside his sign: the only place where they cross none of your lamps. */
+const WIRES = [716, 1208] as const;
+const WIRE_ENDS = 262;
 
-/** From lamp to lamp it hangs in soft bows. */
+/** From hook to hook, and up to the two wires in between, it hangs in soft bows. */
 function cable(): string {
-  const bows = HOOKS.slice(1).flatMap(([x1, y1], i): P3[] => {
-    const [x0, y0] = HOOKS[i];
+  const [first, second, third, last] = HOOKS;
+  const held = WIRES.map((x): Place => [x, WIRE_ENDS]);
+  const way = [first, held[0], second, third, held[1], last];
+  const bows = way.slice(1).flatMap(([x1, y1], i): P3[] => {
+    const [x0, y0] = way[i];
+    const slack = Math.abs(x1 - x0) * 0.11;
     return [0, 0.25, 0.5, 0.75].map((t): P3 => [
       x0 + (x1 - x0) * t,
-      y0 + (y1 - y0) * t + 34 * t * (1 - t),
+      y0 + (y1 - y0) * t + slack * 4 * t * (1 - t),
       7,
     ]);
   });
-  const up = FROM_THE_CEILING.map(mirrored).reverse();
-  return svg(1920, 400, line([...FROM_THE_CEILING, ...bows, [...HOOKS[3], 7], ...up], INK, 4, 0.3));
+  const wires = WIRES.map((x) =>
+    line(
+      [
+        [x, -20, 4],
+        [x + 1, 120, 4.5],
+        [x, WIRE_ENDS + 2, 5],
+      ],
+      INK,
+      x,
+      0.3,
+    ),
+  );
+  return svg(1920, 400, wires.join('') + line([...bows, [...last, 7]], INK, 4, 0.3));
 }

@@ -11,7 +11,7 @@ import { btn } from '../../ui/parts.ts';
 import { stickerUrl } from '../stickerart.ts';
 import type { Place } from './flights.ts';
 import { inColours } from './paper.ts';
-import { A_LOOK_MS } from './wishes.ts';
+import { A_LOOK_MS } from './patience.ts';
 import './album.css';
 
 const IN_A_ROW = 6;

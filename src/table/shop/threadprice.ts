@@ -2,7 +2,7 @@
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { INK, line, svg } from '../../ui/scrawl.ts';
-import { PriceTag } from './paper.ts';
+import { PriceTag } from './pricetag.ts';
 
 /** From the neck of the lamp down to the tag. */
 const LONG = 98;
@@ -23,8 +23,8 @@ export class ThreadPrice {
     new ResizeObserver(() => this.tie()).observe(this.tag.el);
   }
 
-  show(price: number, dust: number, problem?: string): void {
-    this.tag.show(price, dust, problem);
+  show(price: number, dust: number): void {
+    this.tag.show(price, dust);
   }
 
   hangBeside(edge: number): void {

@@ -2,19 +2,21 @@
  * Your string at Watt's counter. You can read every lamp, take it in your hand, hang it somewhere else or drop it into his drawer.
  * The lamps are painted by strand.ts. Here are only the places to press, and the one lamp that is off its socket.
  */
-import { SHOP } from '../../content/shop.ts';
+import { COUNTER } from '../../content/counter.ts';
 import { h } from '../../engine/dom.ts';
 import { apply, type RGB } from '../../engine/gfx.ts';
 import type { Pt } from '../../engine/stage.ts';
 import { lampKind, type LampId } from '../../rules/lamps.ts';
 import type { Lamp } from '../../rules/model.ts';
 import { sellingPrice } from '../../rules/shop.ts';
+import { uri } from '../../ui/scrawl.ts';
 import type { CardTable } from '../cardtable.ts';
-import { growthOf } from '../growth.ts';
 import { SOCKET_PLACES } from '../strand.ts';
 import type { Flying, Place } from './flights.ts';
 import { friendsOf, lampsOf } from './matches.ts';
-import { closeUp, lampWords } from './paper.ts';
+import { HAS_MOVED, paperAbout } from './mylamp.ts';
+import { tagPaper } from './pricetag.ts';
+import { onScrap } from './scrap.ts';
 import './mystring.css';
 
 /** The string is drawn a little nearer than the room. */
@@ -24,16 +26,14 @@ const SPARKS = 26;
 const LIKE_A_WELDER = { v: 560, g: 620, s: 0.11, life: 0.7 };
 /** From one lamp that greets to the next. */
 const GREETING_MS = 95;
-/** Where the paper about a lamp hangs. */
-const BELOW_STRING = 262;
-/** You have moved a lamp once, so you know that it can be done. */
-const HAS_MOVED = 'shop.moved';
 
 export class MyString {
   readonly el = h('div.sp-mine');
   /** One button for every socket, over the painted lamp. */
   readonly sockets: readonly HTMLElement[];
   private paper: HTMLElement | null = null;
+  /** Hangs below Watt's sign as long as every socket has its lamp. */
+  private readonly makeRoom: HTMLElement;
   /** Lamps in somebody's hand, or still flying. Their sockets look empty. */
   private readonly inTheAir = new Set<Lamp>();
 
@@ -44,9 +44,11 @@ export class MyString {
     this.sockets = table.run.sockets.map((_, socket) => {
       const [x, y] = this.hookOf(socket);
       const style = { left: `${x}px`, top: `${y}px` };
-      return h('button.sp-socket', { style, onclick: () => press(socket) }, h('span.sp-worth'));
+      return h('button.sp-socket', { style, onclick: () => press(socket) });
     });
-    this.el.append(...this.sockets);
+    this.makeRoom = h('b.sp-make-room', null, table.g.tr(COUNTER.makeRoom));
+    onScrap(this.makeRoom, 27);
+    this.el.append(...this.sockets, this.makeRoom);
   }
 
   /** Where the lamp of this socket is hooked in, on the stage. */
@@ -75,20 +77,20 @@ export class MyString {
     return distances.indexOf(Math.min(...distances));
   }
 
-  /** Brings the picture up to date with the run. Her kisses of last night are wiped off. */
+  /** Brings the picture up to date with the run. Her kisses of last night are wiped off. On a full string every lamp shows what Watt would give for it. */
   show(): void {
     const { run, strand, g } = this.table;
     strand.show(run);
     for (const hanging of strand.hangings) hanging.kissed = false;
     const isFull = !run.sockets.includes(null);
+    this.el.classList.toggle('full', isFull);
     run.sockets.forEach((lamp, socket) => {
       const button = this.sockets[socket];
       const isAway = !!lamp && this.inTheAir.has(lamp);
       if (isAway) strand.hangings[socket].lamp = null;
       button.setAttribute('aria-label', lamp ? g.tr(lampKind(lamp.id).name) : '');
       button.toggleAttribute('inert', !lamp);
-      const worth = lamp && isFull && !isAway ? [`+${sellingPrice(lamp.id)}`, h('i.sp-jar')] : [];
-      button.firstElementChild!.replaceChildren(...worth);
+      button.replaceChildren(...(lamp && isFull && !isAway ? [worthTag(sellingPrice(lamp.id))] : []));
     });
   }
 
@@ -148,24 +150,15 @@ export class MyString {
     this.table.g.first(HAS_MOVED);
   }
 
-  /** The paper below a lamp says what it does, and what Watt would give for it. */
+  /** The paper about this lamp, and a brighter light for the ones that it works with. */
   read(socket: number | null): void {
-    const { run, strand, g } = this.table;
+    const { run } = this.table;
     const lamp = socket === null ? null : run.sockets[socket];
     this.paper?.remove();
     this.paper = null;
-    strand.hangings.forEach((hanging, i) => (hanging.hot = lamp && i === socket ? 1 : 0));
-    if (socket === null || !lamp) return;
-    const growth = growthOf(lamp);
-    this.paper = closeUp(
-      [this.hookOf(socket)[0], BELOW_STRING],
-      [
-        ...lampWords(g, lamp.id),
-        !!growth && h('p.sp-grown', null, growth),
-        !g.data.taught.includes(HAS_MOVED) && h('p.sp-order', null, g.tr(SHOP.order)),
-        h('b.sp-sell', null, `${g.tr(SHOP.wattPays)} ${sellingPrice(lamp.id)}`, h('i.sp-jar')),
-      ],
-    );
+    if (socket === null || !lamp) return this.highlight([]);
+    this.highlight([socket, ...friendsOf(lamp.id, lampsOf(run), socket)]);
+    this.paper = paperAbout(this.table, socket);
     this.el.append(this.paper);
   }
 
@@ -173,4 +166,15 @@ export class MyString {
   highlight(sockets: readonly number[]): void {
     this.table.strand.hangings.forEach((hanging, i) => (hanging.hot = sockets.includes(i) ? 1 : 0));
   }
+}
+
+/** What Watt would give for a lamp, on a small tag at its neck. */
+function worthTag(price: number): HTMLElement {
+  const [wide, high] = [72, 40];
+  const style = {
+    width: `${wide}px`,
+    height: `${high}px`,
+    backgroundImage: uri(wide, high, tagPaper(wide, high, price)),
+  };
+  return h('span.sp-worth', { style }, String(price), h('i.sp-jar'));
 }

@@ -1,0 +1,33 @@
+/* A price on its thread. */
+.sp-tag {
+  position: absolute;
+  display: grid;
+  grid-template-columns: auto auto;
+  align-items: center;
+  justify-content: center;
+  column-gap: 2px;
+  padding: 8px 14px 11px 34px;
+  color: var(--ink);
+  background: var(--rest) 0 0 / 100% 100% no-repeat;
+  font: 400 48px/1 var(--num);
+  white-space: nowrap;
+}
+.sp-tag b {
+  font-weight: 400;
+}
+.sp-tag .free {
+  grid-column: 1 / -1;
+  margin: 0 -8px 0 -6px;
+  font-size: 35px;
+  color: #1d7a4a;
+}
+.sp-tag small {
+  grid-column: 1 / -1;
+  font-size: 29px;
+  line-height: 1;
+  color: #d9155a;
+}
+/* Not enough dust for it. */
+.sp-tag.short > b {
+  color: #d9155a;
+}

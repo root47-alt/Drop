@@ -1,0 +1,29 @@
+/**
+ * The Evening Bulb has fourteen issues. Every evening at Watt's lies the first one that you do not have yet, and you take it along when you leave.
+ * What you have is remembered with the things that you have been told already (`taught`).
+ */
+import { POSTS, type Post } from '../content/newspaper.ts';
+import type { Game } from '../game.ts';
+
+/** Three that everybody should see in the first week: her new friend, her other account, and Watt. */
+const FIRST: readonly string[] = ['d1a', 'd2a', 'd3c', 'shop'];
+
+/** In the order in which they are printed. */
+export const ISSUES: readonly Post[] = [
+  ...FIRST.flatMap((name) => POSTS.find(({ photo }) => photo === name) ?? []),
+  ...POSTS.filter(({ photo }) => !FIRST.includes(photo)),
+];
+
+const markOf = ({ photo }: Post): string => `news.${photo}`;
+
+/** The number on its front page. */
+export const issueOf = (post: Post): number => ISSUES.indexOf(post) + 1;
+
+export const hasIssue = (taught: readonly string[], post: Post): boolean => taught.includes(markOf(post));
+
+/** Whoever has all of them gets the old ones again. Some are worth a second look. */
+export function todaysPost(taught: readonly string[]): Post {
+  return ISSUES.find((post) => !hasIssue(taught, post)) ?? ISSUES[taught.length % ISSUES.length];
+}
+
+export const keepIssue = (g: Game, post: Post): void => void g.first(markOf(post));

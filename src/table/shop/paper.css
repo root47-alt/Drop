@@ -33,53 +33,6 @@
 .sp b.times {
   color: #1d7a4a;
 }
-.sp-lie {
-  position: absolute;
-  left: 50%;
-  top: calc(100% - 34px);
-  translate: -50%;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 0 5px;
-  width: max-content;
-  max-width: 330px;
-  font: 400 46px/1 var(--num);
-}
-.sp-lie i {
-  width: 58px;
-  height: 58px;
-  background: center / contain no-repeat;
-}
-.sp-lie i + i {
-  margin-left: -16px;
-}
-.sp-lie :is(b, small) {
-  font-weight: 400;
-  -webkit-text-stroke: 10px #fff5e2;
-  paint-order: stroke fill;
-}
-/* When you look closer, words take the place of the sign. */
-.sp-lie small {
-  font-size: 32px;
-}
-.sp-lie small,
-:is(.sel, .sp-closeup) .sp-lie b {
-  display: none;
-}
-:is(.sel, .sp-closeup) .sp-lie small {
-  display: inline;
-}
-.poor .sp-lie {
-  filter: brightness(0.7);
-}
-.sel .sp-lie {
-  filter: none;
-}
-.sp-paper:has(> .sp-lie):not(.sp-closeup) {
-  padding-bottom: 38px !important;
-}
 .sp-flag {
   position: absolute;
   z-index: 2;
@@ -91,55 +44,40 @@
   rotate: -7deg;
   border: 4px solid var(--ink);
 }
-.sp-tag {
-  position: absolute;
-  display: grid;
-  grid-template-columns: auto auto;
-  align-items: center;
-  justify-content: center;
-  column-gap: 2px;
-  padding: 8px 14px 11px 34px;
-  color: var(--ink);
-  background: var(--rest) 0 0 / 100% 100% no-repeat;
-  font: 400 48px/1 var(--num);
-  white-space: nowrap;
-}
-.sp-tag b {
-  font-weight: 400;
-}
-.sp-tag .free {
-  grid-column: 1 / -1;
-  margin: 0 -8px 0 -6px;
-  font-size: 35px;
-  color: #1d7a4a;
-}
 .sp-jar {
   width: 38px;
   height: 46px;
   background: url('/art/table/jar.webp') center / contain no-repeat;
 }
-.sp-tag small {
-  grid-column: 1 / -1;
-  font-size: 29px;
-  line-height: 1;
-  color: #d9155a;
-}
-/* A larger sheet about something that is yours. */
+/* A larger sheet about something that is yours. It has two places, and neither covers anything that can be read. */
 .sp-closeup {
   position: absolute;
-  width: 380px;
-  margin-left: -190px;
-  padding: 26px 36px 30px 34px;
+  padding: 32px 40px 36px;
   font-size: 32px;
-  z-index: 4;
+  z-index: 7;
+  animation: sp-come-close 0.12s;
+}
+@keyframes sp-come-close {
+  from {
+    transform: scale(0.94);
+    opacity: 0.4;
+  }
+}
+/* In front of Watt's sign, between the two halves of your string. */
+.sp-closeup.of-my-string {
+  left: 692px;
+  top: 4px;
+  width: 536px;
+}
+.sp-closeup.of-my-string p {
+  text-wrap: pretty;
+}
+/* Below your pockets, in front of the till. */
+.sp-closeup.of-my-pockets {
+  left: 1560px;
+  top: 492px;
+  width: 358px;
 }
 .sp-closeup .sp-name {
   font-size: 42px;
-}
-/* There is room for it here: it is a line like the others. */
-.sp-closeup .sp-lie {
-  position: static;
-  translate: none;
-  justify-content: flex-start;
-  margin: 8px 0 0 -8px;
 }

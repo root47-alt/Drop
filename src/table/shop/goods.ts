@@ -1,4 +1,5 @@
 /** What stands on Watt's counter: a trick, a sticker, a spare fuse, and the bell that calls for other lamps. */
+import { COUNTER } from '../../content/counter.ts';
 import { SHOP } from '../../content/shop.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
@@ -11,7 +12,8 @@ import { stickerUrl } from '../stickerart.ts';
 import { trickUrl } from '../trickart.ts';
 import { spareFuse } from './drawings.ts';
 import type { Place } from './flights.ts';
-import { inColours, onPaper, PriceTag } from './paper.ts';
+import { inColours, onPaper } from './paper.ts';
+import { PriceTag } from './pricetag.ts';
 import './goods.css';
 
 export type GoodName = 'trick' | 'sticker' | 'fuse' | 'others';
@@ -20,7 +22,7 @@ export type GoodName = 'trick' | 'sticker' | 'fuse' | 'others';
 interface Ware {
   name: string;
   text?: string;
-  /** Said before you try to buy it: why you cannot take it, even with all the dust of the world. */
+  /** Written on its paper: why you cannot take it, even with all the dust of the world. */
   problem?: string;
   price: number;
   picture: Partial<CSSStyleDeclaration> | string;
@@ -64,7 +66,7 @@ export class Goods {
     return {
       name: this.g.tr(name),
       text: this.g.tr(text),
-      problem: canCarryMore(run) ? undefined : this.g.tr(SHOP.noPocket),
+      problem: canCarryMore(run) ? undefined : this.g.tr(COUNTER.pocketsFull),
       price,
       picture: { backgroundImage: `url(${trickUrl(id)})` },
     };
@@ -120,21 +122,25 @@ export class Good {
     this.el.toggleAttribute('inert', !ware);
     if (!ware) return void (this.shown = '');
     const isPossible = dust >= ware.price && !ware.problem;
-    this.tag.show(ware.price, dust, ware.problem);
+    this.tag.show(ware.price, dust);
     this.el.classList.toggle('poor', !isPossible);
     this.write(ware);
   }
 
-  private write({ name, text = '', picture }: Ware): void {
-    if (name === this.shown) return;
-    this.shown = name;
+  private write({ name, text, problem, picture }: Ware): void {
+    const says = `${name} ${problem}`;
+    if (says === this.shown) return;
+    const isAnotherThing = !this.shown.startsWith(name);
+    this.shown = says;
     this.el.setAttribute('aria-label', name);
     if (typeof picture === 'string') this.thing.innerHTML = picture;
     else Object.assign(this.thing.style, picture);
-    const words = [h('b.sp-name', null, name), h('p', null, ...inColours(text))];
-    this.paper.replaceChildren(...(text ? words : [h('b.sp-only', null, name)]));
+    const words = problem ? h('p.sp-problem', null, problem) : h('p', null, ...inColours(text ?? ''));
+    this.paper.replaceChildren(
+      ...(text ? [h('b.sp-name', null, name), words] : [h('b.sp-only', null, name)]),
+    );
     onPaper(this.paper, this.seed);
-    this.popUp();
+    if (isAnotherThing) this.popUp();
   }
 
   /** It is put on the counter. */
