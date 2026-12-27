@@ -10,7 +10,7 @@ import { canFeed, deal, feed, give, isRisky, plan, shuffles, spare, take, touch,
 import { newBelief, observe, shifted, type Belief } from '../game/infer.ts';
 import { listName, nextLine } from '../game/lines.ts';
 import { changed, type Cue } from '../game/reader.ts';
-import { lights, nextOut, price, putOut, roll, SOCKETS, type Ready } from '../game/run.ts';
+import { handsIn, lights, nextOut, price, putOut, roll, SOCKETS, type Ready } from '../game/run.ts';
 import { LIVE, PARTS, type Part } from '../game/talk.ts';
 import { photo, sugar, takeback, usable } from '../game/tricks.ts';
 import { MOVED, S, TEACH } from '../ui/strings.ts';
@@ -323,6 +323,6 @@ export class Duel {
     g.snd.sfx('card_take', { vol: 0.6 }); w.pack(); await g.wait(420); while (more()) { g.snd.sfx('card_shuffle', { vol: 0.4 }); for (const k of [1, 2, 3, 0]) { w.pack(k); await g.wait(115); } await g.wait(260); } w.pack(1);
   }
   /** Puts the cards away. */
-  async tidy(): Promise<void> { const { g } = this, w = g.world; for (const v of w.cards.values()) { v.zone = 'fly'; v.to(960, 1300, 0, 0.6); } g.snd.sfx('card_shuffle', { vol: 0.6 }); await g.wait(260); w.clearCards(); w.lumi.hands = 'arms'; w.lumi.blush = 0; /* with the cards goes what she was ashamed of */ w.ritual = 0; this.yourTurn(false); for (const b of w.bulbs) b.stake = 0; this.hud.show(false); }
+  async tidy(): Promise<void> { const { g } = this, w = g.world; for (const v of w.cards.values()) { v.zone = 'fly'; v.to(960, 1300, 0, 0.6); } g.snd.sfx('card_shuffle', { vol: 0.6 }); await g.wait(260); w.clearCards(); w.lumi.hands = 'arms'; w.lumi.blush = 0; /* with the cards goes what she was ashamed of */ w.ritual = 0; this.yourTurn(false); for (const b of w.bulbs) b.stake = 0; this.hud.show(false); if (this.r.hand + 1 >= handsIn(this.r) || !lights(this.r)) this.hud.bare(); }
 }
 export const visibleLive = (hidden: readonly Part[]): Part[] => LIVE.filter((p) => !hidden.includes(p));
