@@ -77,11 +77,9 @@ export const RESULT = {
   won: t('Sweet dreams', 'Dulces sueños'),
   record: t('Record!', '¡Récord!'),
   inARow: t('{n} runs won in a row', '{n} partidas ganadas seguidas'),
-  firstTry: t("Tonight's string: this try counts.", 'Las luces de hoy: este intento cuenta.'),
-  practice: t(
-    "Tonight's string: only the first try counts.",
-    'Las luces de hoy: solo cuenta el primer intento.',
-  ),
+  /** Of the run of the day only the first try counts. One line each. */
+  firstTry: t("Tonight's string: this one counts.", 'Las luces de hoy: esta cuenta.'),
+  practice: t("Tonight's string, just for fun.", 'Las luces de hoy, por diversión.'),
 
   /** Watt sells them from the next run on. */
   newLamp: t("New lamp at Watt's", 'Lámpara nueva donde Watt'),
