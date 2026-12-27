@@ -18,7 +18,7 @@ export const S = {
   dust: t('dust', 'polvo'), plusDust: t('+{n} dust', '+{n} de polvo'), plusLight: t('+1 light', '+1 luz'), plusTrick: t('New trick: {x}', 'Truco nuevo: {x}'), full: t('No pocket left for it: +1 dust', 'No te cabe en los bolsillos: +1 de polvo'),
   pickReward: t('You won. Pick one.', 'Ganaste. Elige una cosa.'), again: t('And one more.', 'Y una más.'),
   truth: t('Truth', 'Verdad'), truthSub: t('She answers one question in writing.', 'Ella responde una pregunta por escrito.'),
-  dare: t('Dare', 'Reto'), dareSub: t('She does something silly. You get a trick.', 'Ella hace una tontería. Te llevas un truco.'), dareSub0: t('She does something silly. +1 dust.', 'Ella hace una tontería. +1 de polvo.'),
+  dare: t('Dare', 'Reto'), dareSub: t('She does something silly. You get a trick.', 'Ella hace una tontería. Te llevas un truco.'), dareSub0: t('She does something silly. +1 dust.', 'Ella hace una tontería. +1 de polvo.'), /** Three tricks are all you can carry. */ dareFull: t('She does something silly. Your pockets are full: +1 dust.', 'Ella hace una tontería. Ya no te caben más trucos: +1 de polvo.'),
   dustPick: t('Dust', 'Polvo'), dustSub: t('+3 dust from her wings.', '+3 de polvo de sus alas.'), wingsLeft: t('Her wings: {n} of 5', 'Sus alas: {n} de 5'),
   ask: t('Ask her one thing', 'Pregúntale una cosa'),
   rule: t('House rule for tonight', 'Regla de la casa para esta noche'),
