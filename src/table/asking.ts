@@ -86,7 +86,11 @@ class Asking {
 
   /** An invisible button over something that is painted on the stage. */
   private spot([x, y]: readonly [number, number], press: () => void, look: () => void): HTMLElement {
-    const button = h('button.tb-spot', { style: { left: `${x}px`, top: `${y}px` }, onclick: press });
+    const button = h('button.tb-spot', {
+      'data-painted': '',
+      style: { left: `${x}px`, top: `${y}px` },
+      onclick: press,
+    });
     button.addEventListener('pick', look);
     this.root.append(button);
     return button;
@@ -174,11 +178,12 @@ class Asking {
   }
 
   private lookAtLamp(socket: number): void {
-    const { strand, run } = this.table;
+    const { strand, run, sounds } = this.table;
     const lamp = run.sockets[socket];
     this.lookAway();
     if (!lamp) return;
     strand.point(socket);
+    sounds.lookAtLamp(socket);
     this.tips.lamp(lamp, strand.at(socket));
   }
 

@@ -72,6 +72,11 @@ export class TableSounds extends CounterSounds {
     this.snd.sfx('card_hover', { vol: 0.3 });
   }
 
+  /** The mouse runs along your string, and every lamp whispers its note. */
+  lookAtLamp(socket: number): void {
+    this.ring(this.music.piece, socket, 0.12);
+  }
+
   takeCard(): void {
     this.light.begin(this.pairs);
     this.answer('pull', 60, { vol: 0.8 });

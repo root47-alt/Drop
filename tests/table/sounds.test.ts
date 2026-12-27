@@ -27,6 +27,7 @@ function playEverything(sounds: TableSounds): void {
   sounds.deal();
   sounds.shuffle();
   sounds.lookAtCard();
+  for (let socket = 0; socket < 8; socket++) sounds.lookAtLamp(socket);
   for (const part of PARTS) sounds.speak(part);
   sounds.tag();
   sounds.takeCard();

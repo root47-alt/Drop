@@ -1,7 +1,7 @@
 /** Every sound of Watt's counter, named after what happens there. The table has them too (sounds.ts), because the way is short. */
 import type { Sound } from '../engine/audio.ts';
 import { lampNote } from './ladder.ts';
-import { pieceFor } from './pieces.ts';
+import { pieceFor, type Piece } from './pieces.ts';
 
 /** The old radio in Watt's back room plays this piece, and your lamps are in tune with it. */
 const ON_THE_RADIO = pieceFor(0);
@@ -76,17 +76,17 @@ export class CounterSounds {
 
   /** A neighbour makes room for the lamp in your hand. */
   makeRoom(socket: number): void {
-    this.ring(socket, 0.22);
+    this.ring(ON_THE_RADIO, socket, 0.22);
   }
 
   /** A lamp greets a new one that it likes. */
   greet(socket: number): void {
-    this.ring(socket, 0.45);
+    this.ring(ON_THE_RADIO, socket, 0.45);
   }
 
-  /** The string is a xylophone: further to the right is higher. */
-  private ring(socket: number, vol: number): void {
-    const { take, rate } = lampNote(ON_THE_RADIO, socket);
+  /** The string is a xylophone, in tune with the piece that is playing: further to the right is higher. */
+  protected ring(piece: Piece, socket: number, vol: number): void {
+    const { take, rate } = lampNote(piece, socket);
     this.snd.sfx('lamp', { take, rate, vary: 0, vol, pan: sideOf(socket) });
   }
 }
