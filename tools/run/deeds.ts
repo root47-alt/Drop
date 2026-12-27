@@ -13,9 +13,10 @@ import { newProfile } from '../../src/rules/profile.ts';
 import { newRun, play } from '../../src/rules/run.ts';
 import { newRobot, think, type Robot } from './robots.ts';
 
-type Kind = 'blind' | 'reader' | 'builder' | 'expert';
+type Kind = 'blind' | 'newcomer' | 'reader' | 'builder' | 'expert';
 const KINDS: Record<Kind, [Robot['reads'], Robot['buys']]> = {
   blind: ['blind', 'random'],
+  newcomer: ['glance', 'random'],
   reader: ['well', 'random'],
   builder: ['glance', 'well'],
   expert: ['well', 'well'],

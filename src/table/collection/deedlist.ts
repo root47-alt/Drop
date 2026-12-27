@@ -8,7 +8,8 @@ import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import { dayOf, daysInARow } from '../../rules/daily.ts';
 import { DEEDS, DEED_IDS, type DeedId } from '../../rules/deeds.ts';
-import { openedBy, type Profile } from '../../rules/profile.ts';
+import { rewardOf } from '../../rules/goals.ts';
+import type { Profile } from '../../rules/profile.ts';
 import { snug } from '../../ui/loud.ts';
 import { note } from '../../ui/parts.ts';
 import { checkbox } from '../frame/checkbox.ts';
@@ -85,19 +86,16 @@ export class DeedList implements Board {
     return row;
   }
 
-  /** Until it has come, there are only black shapes. */
+  /** Until it is done, there are only black shapes. */
   private reward(id: DeedId): Exhibit {
     const { g } = this;
-    const hasCome = g.data.profile.arrived.includes(id);
-    const things = noveltiesOf(g, [{ deed: id, ...openedBy(id) }], REWARD_SIZE).map(
-      ({ el, name, lightUp }) => {
-        el.classList.add('there');
-        if (hasCome) lightUp();
-        const label = hasCome ? name : this.isDone(id) && g.tr(COLLECTION.onItsWay);
-        return h('span.co-reward', null, el, label && h('b', null, label));
-      },
-    );
-    return { state: hasCome ? 'yours' : 'unknown', things, lines: this.records() };
+    const isDone = this.isDone(id);
+    const things = noveltiesOf(g, [rewardOf(id)], REWARD_SIZE).map(({ el, name, lightUp }) => {
+      el.classList.add('there');
+      if (isDone) lightUp();
+      return h('span.co-reward', null, el, isDone && h('b', null, name));
+    });
+    return { state: isDone ? 'yours' : 'unknown', things, lines: this.records() };
   }
 
   private records(): HTMLElement[] {

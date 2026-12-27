@@ -1,7 +1,7 @@
 /**
  * Robots play the main game, and this counts what happens.
  *
- *   node tools/run/measure.ts 200 blind reader builder expert   whole runs of each robot
+ *   node tools/run/measure.ts 200 newcomer reader builder expert   whole runs of each robot
  *   node tools/run/measure.ts 200 expert tariff=3 from=5000     another tariff, other seeds
  *   node tools/run/measure.ts 200 expert new                    only what a new player can find
  *   node tools/run/measure.ts 200 reader limits=60,150,400,1000,2300,5500,13000   other nights
@@ -16,9 +16,11 @@ import type { StringId } from '../../src/rules/strings.ts';
 import { TRICK_IDS, TRICKS, type TrickId } from '../../src/rules/tricks.ts';
 import { newRobot, think, type Robot } from './robots.ts';
 
-type Kind = 'blind' | 'reader' | 'builder' | 'expert';
+type Kind = 'blind' | 'newcomer' | 'reader' | 'builder' | 'expert';
+/** A newcomer reads at a glance and buys whatever looks nice. A builder reads like that too, but knows what to buy. */
 const KINDS: Record<Kind, [Robot['reads'], Robot['buys']]> = {
   blind: ['blind', 'random'],
+  newcomer: ['glance', 'random'],
   reader: ['well', 'random'],
   builder: ['glance', 'well'],
   expert: ['well', 'well'],

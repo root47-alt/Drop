@@ -33,9 +33,6 @@ export const START = {
     'Se abre cuando ganes una partida con la tarifa {n}.',
   ),
   stringLocked: t('What opens it:', 'Para tenerlas:'),
-  /** The deed is done, but not everything comes at once. */
-  onItsWay: t('On its way', 'En camino'),
-  comesSoon: t('It comes after one of your next runs.', 'Llegan después de una de tus próximas partidas.'),
   best: t('Night {n}', 'Noche {n}'),
   won: t('Won! Tariff {n}', '¡Ganada! Tarifa {n}'),
   notYet: t('Never lit', 'Sin estrenar'),
@@ -90,10 +87,6 @@ export const RESULT = {
   newTariff: t('New tariff', 'Tarifa nueva'),
   /** Lamps that were yours for the first time. */
   newOnYourWall: t('New on your wall', 'Nuevas en tu pared'),
-  /** Not everything comes at once. */
-  stillToCome: t('{n} more to come', 'Vienen {n} más'),
-  oneToCome: t('One more to come', 'Viene una más'),
-  aFewAfterEveryRun: t('A few come after every run.', 'Unas pocas tras cada partida.'),
   nearly: t('So close', 'Por poquito'),
   forNextTime: t('For next time', 'Para la próxima'),
   count: t('{have} of {need}', '{have} de {need}'),
@@ -117,7 +110,6 @@ export const RESULT = {
 
 export const NOTE = {
   done: t('Done!', '¡Hecho!'),
-  later: t('Something new is coming.', 'Algo nuevo viene en camino.'),
 };
 
 export const COLLECTION = {
@@ -130,11 +122,6 @@ export const COLLECTION = {
   unknown: t('Nobody has seen it yet', 'Nadie la ha visto aún'),
   needsDeed: t('What brings it here:', 'Lo que la trae aquí:'),
   askWatt: t('Watt has it now and then.', 'Watt la tiene de vez en cuando.'),
-  comesSoon: t(
-    'It is yours. It comes after one of the next runs.',
-    'Ya te toca. Llega después de una de las próximas partidas.',
-  ),
-  onItsWay: t('on its way', 'en camino'),
   neverOwned: t('You have seen it, but it was never yours.', 'La has visto, pero nunca fue tuya.'),
   /** A run was won while this lamp hung on the string. The moon in front of the words grows with the tariff. */
   sleptUnder: t('Tariff {n}: she fell asleep under it.', 'Tarifa {n}: se durmió debajo de ella.'),

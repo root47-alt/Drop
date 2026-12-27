@@ -43,6 +43,10 @@ export interface Running {
   plan: Plan;
   /** One more try at the run of a day. Only the first one counts. */
   isPractice: boolean;
+  /** What can be done in this run, see goals.ts. */
+  goals: DeedId[];
+  /** What it has brought so far. */
+  done: DeedId[];
   /** Lamps that hang on this player's string for the first time. */
   firsts: LampId[];
   /** Whose lies ended in a Blackout, and how often. */
@@ -55,10 +59,8 @@ export interface Running {
 
 export interface Profile {
   version: 1;
-  /** Everything this player has done. */
+  /** Everything this player has done. Every deed has brought a lamp, a trick or a string. */
   deeds: DeedId[];
-  /** The deeds whose lamps, tricks and strings have come. That takes a while, see delivery.ts. */
-  arrived: DeedId[];
   best: Partial<Record<StringId, Record<number, Best>>>;
   runs: number;
   wins: number;
@@ -67,6 +69,8 @@ export interface Profile {
   longestStreak: number;
   bestWatts: number;
   bestNight: number;
+  /** How often she has fallen asleep on your table. */
+  nightsWon: number;
   lamps: Met<LampId>;
   /** Lamps that have shone on the wall of the collection already. The others light up at the next visit. */
   admired: LampId[];
@@ -81,6 +85,8 @@ export interface Profile {
   mumbles: string[];
   /** The pictures in which runs of this player have ended. */
   endings: EndingId[];
+  /** Pictures that some run has earned while another one went first. They still have to come. */
+  earned: EndingId[];
   /** What was played last. The start page offers it again. */
   plan: Plan;
   running: Running | null;
@@ -93,7 +99,6 @@ const nothingMet = <Id>(): Met<Id> => ({ seen: [], owned: [] });
 export const newProfile = (): Profile => ({
   version: 1,
   deeds: [],
-  arrived: [],
   best: {},
   runs: 0,
   wins: 0,
@@ -101,6 +106,7 @@ export const newProfile = (): Profile => ({
   longestStreak: 0,
   bestWatts: 0,
   bestNight: 0,
+  nightsWon: 0,
   lamps: nothingMet(),
   admired: [],
   moons: {},
@@ -110,6 +116,7 @@ export const newProfile = (): Profile => ({
   days: {},
   mumbles: [],
   endings: [],
+  earned: [],
   plan: FIRST_PLAN,
   running: null,
 });
@@ -126,7 +133,6 @@ export function completeProfile(saved: Partial<Profile> = {}): Profile {
   return {
     ...all,
     deeds: known(DEED_IDS, all.deeds),
-    arrived: known(DEED_IDS, saved.arrived ?? all.deeds),
     lamps: met(LAMP_IDS, all.lamps),
     admired: known(LAMP_IDS, all.admired),
     moons: Object.fromEntries(
@@ -136,6 +142,7 @@ export function completeProfile(saved: Partial<Profile> = {}): Profile {
     stickers: met(STICKER_IDS, all.stickers),
     houseRules: known(HOUSE_RULE_IDS, all.houseRules),
     endings: known(ENDING_IDS, all.endings),
+    earned: known(ENDING_IDS, all.earned),
     plan: STRING_IDS.includes(all.plan.start) ? all.plan : FIRST_PLAN,
   };
 }
@@ -148,9 +155,8 @@ export interface Range {
   strings: StringId[];
 }
 
-/** Everything that needs no deed, and everything that a deed has brought. */
-export const rangeOf = ({ arrived }: Profile): Range =>
-  rangeWhere(({ deed }) => !deed || arrived.includes(deed));
+/** Everything that needs no deed, and everything whose deed is done. */
+export const rangeOf = ({ deeds }: Profile): Range => rangeWhere(({ deed }) => !deed || deeds.includes(deed));
 
 /** What one deed brings into the game. */
 export const openedBy = (id: DeedId): Range => rangeWhere(({ deed }) => deed === id);

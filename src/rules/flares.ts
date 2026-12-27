@@ -2,7 +2,7 @@
 import { lampKind, type Flare, type LampId, type Moment } from './lamps.ts';
 import type { Lamp, LampChange, Round, Run, Session } from './model.ts';
 import { rollBelow } from './random.ts';
-import { actingLamp, darkSockets, isLit } from './sockets.ts';
+import { actingLamp, darkSockets, isKissed, isLit } from './sockets.ts';
 
 /** What a moment is about. Everything that is not mentioned is "no" or "nobody". */
 export type Occasion = Partial<
@@ -37,14 +37,20 @@ export function fire({ run, tell }: Session, moment: Moment, occasion: Occasion 
   }
 }
 
-/** Once, twice with her kiss on it, three times if a heart bulb burns as well. */
+/** Once, twice with a kiss on it, three times if a heart bulb burns as well. */
 export function answersOf(run: Run, socket: number): number {
-  if (!run.table.kissed.includes(socket)) return 1;
+  if (!isKissed(run, socket)) return 1;
   return isLit(run, 'heart') ? 3 : 2;
 }
 
-/** How often a lamp works that has no moment of its own. 0: it does not burn. */
-export function strengthOf(run: Run, id: LampId): number {
+/** These lamps have no moment at which they answer. The rules ask for them, and count how often they work. */
+const COUNTED = ['toast', 'cuckoo', 'plasma', 'ufo'] as const satisfies readonly LampId[];
+type Counted = (typeof COUNTED)[number];
+
+export const isCounted = (id: LampId): id is Counted => (COUNTED as readonly LampId[]).includes(id);
+
+/** How often a counted lamp works. 0: it does not burn. */
+export function strengthOf(run: Run, id: Counted): number {
   let strength = 0;
   for (let socket = 0; socket < run.sockets.length; socket++) {
     if (actingLamp(run, socket)?.id === id) strength += answersOf(run, socket);
@@ -122,6 +128,7 @@ class Answer implements Flare {
   }
 
   breaks(): void {
+    if (this.lamp.underGlass) return;
     this.run.sockets[this.run.sockets.indexOf(this.lamp)] = null;
     this.change.broke = true;
   }

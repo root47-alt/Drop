@@ -492,16 +492,53 @@ describe('lamps that bend the rules', () => {
     expect(wattsIn(flip(run))).toBe(19 * (1 + 3));
   });
 
-  it('UFO: takes one Blackout back every night, and only one', () => {
-    const run = tableWith(['ufo']);
-    startNight({ run, tell: SILENT });
-    expect(run.sockets[0]!.grown).toBe(1);
-    run.table.free = false;
-    layCards(run, 'spool', 'cat', 'blackout');
-    expect(has(take(run, 'blackout'), 'umbrella')).toBe(true);
-    expect(run.phase).toBe('card');
-    layCards(run, 'spool', 'cat', 'blackout');
-    expect(has(take(run, 'blackout'), 'blackout')).toBe(true);
+  describe('UFO', () => {
+    /** Takes the Blackout until it stays with you, and says who has saved you before that. */
+    function saviours(run: Run): (number | null)[] {
+      run.stats.rounds = 0; // she does not kiss anything yet
+      startNight({ run, tell: SILENT });
+      const saved: (number | null)[] = [];
+      while (run.phase === 'card') {
+        run.table.free = false;
+        layCards(run, 'spool', 'cat', 'blackout');
+        for (const event of take(run, 'blackout')) if (event.type === 'umbrella') saved.push(event.socket);
+      }
+      return saved;
+    }
+
+    it('takes one Blackout back every night, and only one', () => {
+      const run = tableWith([null, 'ufo']);
+      expect(saviours(run)).toEqual([1]);
+      run.phase = 'card';
+      expect(saviours(run)).toEqual([1]);
+    });
+
+    it('flies twice with a kiss on it, or with a lamp that does the same', () => {
+      const run = tableWith(['ufo']);
+      run.sockets[0]!.underGlass = true;
+      expect(saviours(run)).toEqual([0, 0]);
+      expect(saviours(tableWith(['ufo', 'fairy']))).toEqual([0, 0]);
+    });
+
+    it('waits as long as the umbrella on a picture is open', () => {
+      const run = tableWith(['ufo']);
+      startNight({ run, tell: SILENT });
+      run.table.free = false;
+      run.table.magic.umbrella = true;
+      layCards(run, 'spool', 'cat', 'blackout');
+      expect(take(run, 'blackout')).toContainEqual({ type: 'umbrella', socket: null });
+      expect(run.sockets[0]!.grown).toBe(0);
+    });
+
+    it('makes the telephone lamp ring: she has taken a Blackout back', () => {
+      const run = tableWith(['ufo', 'phone']);
+      layCards(run, 'spool', 'cat', 'blackout');
+      take(run, 'blackout');
+      layCards(run, 'spool', 'cat', 'blackout');
+      run.table.meter = { volts: 10, amps: 1 };
+      run.table.pairs = 2;
+      expect(wattsIn(flip(run))).toBe(10 * 3);
+    });
   });
 
   it('vanity mirror: does what the lamp on its right does', () => {

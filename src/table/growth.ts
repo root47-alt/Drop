@@ -5,8 +5,8 @@ import { lampKind } from '../rules/lamps.ts';
 import type { Lamp } from '../rules/model.ts';
 
 /** One line for the paper of a lamp. Empty for lamps that never change. */
-export function growthOf({ id, grown }: Pick<Lamp, 'id' | 'grown'>): string {
+export function growthOf({ id, grown, underGlass }: Pick<Lamp, 'id' | 'grown' | 'underGlass'>): string {
   const { label, burnsFor } = lampKind(id);
-  if (burnsFor) return tr(TABLE.roundsLeft, { n: grown });
+  if (burnsFor) return underGlass ? '' : tr(TABLE.roundsLeft, { n: grown });
   return label && grown > 0 ? tr(TABLE.grown, { n: `${grown} ${label}` }) : '';
 }
