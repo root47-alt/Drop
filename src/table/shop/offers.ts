@@ -10,8 +10,9 @@ import { INK, line, svg } from '../../ui/scrawl.ts';
 import type { LampPictures } from '../lampart.ts';
 import type { Place } from './flights.ts';
 import { LampView } from './lampview.ts';
-import { lampWords, onPaper, PriceTag } from './paper.ts';
+import { lampWords, onPaper } from './paper.ts';
 import type { Shining } from './room.ts';
+import { ThreadPrice } from './threadprice.ts';
 import './offers.css';
 
 /** Where his lamps hang, in stage pixels. */
@@ -64,7 +65,7 @@ export class Offer {
   /** What hangs there. It is thrown away and made again for every lamp. */
   private lot = h('div.sp-lot');
   private lamp: LampView | null = null;
-  private readonly tag: PriceTag;
+  private readonly price: ThreadPrice;
   private readonly swing = new Spring(0, 0, 30, 0.1);
   private glow = 0;
   private isPossible = true;
@@ -76,7 +77,7 @@ export class Offer {
     private readonly place: number,
     press: () => void,
   ) {
-    this.tag = new PriceTag(g, place + 3);
+    this.price = new ThreadPrice(g, place + 3);
     this.el = h('button.sp-offer', { style: { left: `${hook[0]}px`, top: `${hook[1]}px` }, onclick: press });
     this.el.append(this.lot);
   }
@@ -87,7 +88,7 @@ export class Offer {
     const { price } = lampKind(id);
     const hasPlace = sockets.includes(null);
     this.isPossible = hasPlace && dust >= price;
-    this.tag.show(price, dust, hasPlace ? undefined : this.g.tr(SHOP.noSocket));
+    this.price.show(price, dust, hasPlace ? undefined : this.g.tr(SHOP.noSocket));
     this.el.classList.toggle('poor', !this.isPossible);
   }
 
@@ -112,8 +113,9 @@ export class Offer {
     const paper = h('div.sp-paper', null, ...lampWords(g, lamp.id));
     const flag = hasOwned(g, lamp.id) ? [] : [h('em.sp-flag', null, g.tr(SHOP.isNew))];
     onPaper(paper, this.place + 11);
+    this.price.hangBeside(lamp.edge * OFFER_SIZE);
     this.el.setAttribute('aria-label', g.tr(lampKind(lamp.id).name));
-    return [lamp.el, ...flag, this.tag.el, paper];
+    return [lamp.el, ...flag, this.price.el, paper];
   }
 
   private takeAway(lot: HTMLElement, way: Keyframe): void {
@@ -150,7 +152,7 @@ export class Offer {
     this.glow = damp(this.glow, this.brightness(isChosen), 0.08, dt);
     lamp?.hang(0, 0, OFFER_SIZE * (isChosen ? 1.06 : 1), swing.x * 0.2);
     lamp?.el.style.setProperty('--lit', this.glow.toFixed(2));
-    this.tag.el.style.transform = `rotate(${(swing.x * 0.5).toFixed(3)}rad)`;
+    this.price.swing(swing.x * 0.5);
   }
 
   /** Brighter while you look at it. */

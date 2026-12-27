@@ -23,14 +23,21 @@
   height: 220px;
 }
 .sp-lot .sp-flag {
-  left: 34px;
+  left: 46px;
   top: 22px;
 }
-.sp-lot .sp-tag {
-  left: 34px;
-  top: 116px;
-  transform-origin: 0 -100px;
+/* The knot around the neck of the lamp. Everything below it swings. */
+.sp-price {
+  position: absolute;
+  left: 0;
+  top: 18px;
+  width: 0;
+  height: 0;
   z-index: 2;
+}
+.sp-thread svg {
+  position: absolute;
+  overflow: visible;
 }
 .sp-lot .sp-paper {
   position: absolute;

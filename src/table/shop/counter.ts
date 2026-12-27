@@ -17,6 +17,7 @@ import { Flights, type Flying } from './flights.ts';
 import { Goods } from './goods.ts';
 import { Hand } from './hand.ts';
 import { Hints } from './hints.ts';
+import { ways, type Places } from './keys.ts';
 import { MyPockets } from './mypockets.ts';
 import { MyString } from './mystring.ts';
 import { Newspaper } from './newspaper.ts';
@@ -120,15 +121,17 @@ export class Counter {
 
   private navigate(): Nav {
     const { trick, sticker, fuse, others } = this.goods.all;
-    const onTheCable = this.offers.all.map(({ el }) => el);
-    const onTheCounter = [trick.el, sticker.el, fuse.el, others.el, this.wayOut];
+    const places: Places = {
+      onYourString: this.mine.sockets,
+      onTheCable: this.offers.all.map(({ el }) => el),
+      inYourPockets: () => this.pockets.tricks,
+      papers: () => [this.newspaper.el, this.tomorrow.notes.other],
+      onTheCounter: [trick.el, sticker.el, fuse.el, others.el, this.wayOut],
+    };
+    // It asks for the first time while it is being made: then nothing is chosen yet.
+    const chosen = (): HTMLElement | null => this.nav?.el ?? null;
     return new Nav(this.g, this.table.hud.el, {
-      rows: () => [
-        this.mine.sockets,
-        [...onTheCable, ...this.pockets.tricks],
-        [this.newspaper.el, this.tomorrow.notes.other, ...onTheCounter],
-      ],
-      first: () => onTheCable.find((offer) => !offer.hasAttribute('inert')) ?? this.wayOut,
+      ...ways(places, chosen),
       key: (key) => this.hand.key(key),
       back: () => this.nav.focus(this.wayOut),
     });
