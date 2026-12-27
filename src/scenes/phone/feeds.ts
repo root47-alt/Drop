@@ -1,7 +1,8 @@
 import type { EveningScript, Post, T } from '../../content/types.ts';
 import { h } from '../../engine/dom.ts';
 import { damp } from '../../engine/ease.ts';
-import { tr } from '../../engine/i18n.ts';
+import { getLang, tr } from '../../engine/i18n.ts';
+import { glue } from '../../engine/words.ts';
 import type { Game } from '../../game.ts';
 import type { Part } from '../../game/talk.ts';
 import { loud, whole } from '../../ui/loud.ts';
@@ -61,7 +62,7 @@ export class NoLights implements App {
   private shut(trust: number, post: Post): void { const el = h('button.ph-shut', { 'data-perch': 'right' }, h('i.lock'), h('div.bar'), h('small')); const s: Shut = { trust, post, el, open: false }; el.addEventListener('click', () => this.tap(s)); this.shuts.push(s); this.inner.append(el); this.live.do(() => this.paint(s)); }
   private paint(s: Shut): void {
     if (s.open) return; const n = this.trust(), can = n >= s.trust, left = Math.ceil(s.trust) - Math.floor(n), first = this.shuts.find((x) => !x.open && n < x.trust) === s; s.el.classList.toggle('can', can); s.el.toggleAttribute('data-go', can); if (can) s.el.dataset.go = 'open'; s.el.querySelector('.bar')!.innerHTML = svg(560, 52, scribble(s.trust * 7 + this.shuts.indexOf(s), can ? '#4d3f86' : '#2c2450'));
-    s.el.querySelector('.lock')!.innerHTML = svg(110, 120, padlock(false, can ? WARM : '#7d74a6')); s.el.querySelector('small')!.replaceChildren(...whole(can ? tr(P.open) : `${tr(left > 1 ? P.links : P.link1, { n: left })}${first ? ` ${tr(P.breaks)}` : ''}`));
+    s.el.querySelector('.lock')!.innerHTML = svg(110, 120, padlock(false, can ? WARM : '#7d74a6')); s.el.querySelector('small')!.replaceChildren(...whole(can ? tr(P.open) : glue(getLang(), tr(left > 1 ? P.links : P.link1, { n: left }), first ? tr(P.breaks) : '')));
   }
   /** Six links between you and her. One snaps for every step of trust. */
   private draw(): void {
