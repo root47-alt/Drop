@@ -8,6 +8,7 @@ import { play } from '../../rules/run.ts';
 import { amount } from '../numbers.ts';
 import { Notes } from './notes.ts';
 import { keepOnPaper } from './paper.ts';
+import './tomorrow.css';
 
 /** The number runs to its new value in this time. */
 const COUNT_MS = 260;

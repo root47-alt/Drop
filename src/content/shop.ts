@@ -6,18 +6,21 @@ export const SHOP = {
   sign: t("WATT'S", 'WATT'),
   /** Below a price: why you cannot have it. */
   short: t('{n} short', 'faltan {n}'),
+  /** A price of nothing. */
+  free: t('free', 'gratis'),
   noSocket: t('no socket', 'sin enchufe'),
   noPocket: t('no pocket', 'sin bolsillo'),
   isNew: t('new', 'nueva'),
   fuse: t('Spare fuse', 'Fusible de repuesto'),
   fuseText: t(
-    'If you do not make her dizzy in time, the night begins again.',
+    'If she is not dizzy by morning, the night begins again.',
     'Si no la mareas a tiempo, la noche empieza otra vez.',
   ),
   others: t('Show me others', 'Enséñame otras'),
   leave: t('Good night, Watt', 'Buenas noches, Watt'),
-  /** She did not get dizzy enough: the same night once more. */
-  onceMore: t('Night {n} once more', 'Otra vez la noche {n}'),
+  /** She did not get dizzy enough: the same night begins again. On the plan for tomorrow, and on the way out. */
+  onceMore: t('Night {n} once more', 'Noche {n}, otra vez'),
+  tryAgain: t('Once more', 'Otra vez'),
   tomorrow: t('Tomorrow: night {n}', 'Mañana: noche {n}'),
   /** In front of what she has done all day, see `training` in nights.ts. */
   trainedWith: t('She trained with:', 'Entrenó con:'),
@@ -29,7 +32,8 @@ export const SHOP = {
     'Your lamps light up from left to right. Moving them is free.',
     'Tus lámparas se prenden de izquierda a derecha. Moverlas es gratis.',
   ),
-  wattPays: t('Watt pays {n}', 'Watt te paga {n}'),
+  /** The price stands behind it. */
+  wattPays: t('Watt pays', 'Watt te paga'),
   whichPicture: t('Which picture gets it?', '¿A qué imagen se la pones?'),
   replaces: t('This one comes off: {name}', 'Esta se despega: {name}'),
   notNow: t('Not now', 'Ahora no'),

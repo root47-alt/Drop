@@ -89,8 +89,8 @@ export class Counter {
     this.hints = new Hints(this);
     this.el.append(
       h('div.sp-news-of-the-day', null, this.tomorrow.el, ...this.tomorrow.notes.all, this.newspaper.el),
-      this.offers.el,
       this.goods.el,
+      this.offers.el,
       this.till.el,
       this.wayOut,
       this.hints.el,
@@ -105,9 +105,9 @@ export class Counter {
   }
 
   private makeWayOut(): HTMLElement {
-    const { g } = this;
+    const { g, run } = this;
     const go = (): void => this.leave({ do: 'next night' });
-    const out = btn(g.tr(TABLE.nextNight), go, {
+    const out = btn(g.tr(run.again ? SHOP.tryAgain : TABLE.nextNight), go, {
       fill: PINK,
       cls: 'big.sp-out',
       sub: g.tr(SHOP.leave),

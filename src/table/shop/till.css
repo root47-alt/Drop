@@ -1,0 +1,51 @@
+/* The till: its drawer, and what it prints. */
+.sp-drawer {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.sp-till.hot .sp-drawer {
+  filter: brightness(1.3);
+}
+.sp-receipt {
+  position: absolute;
+  left: 1572px;
+  top: 660px;
+  width: 300px;
+  padding: 20px 24px 30px 28px;
+  rotate: 2deg;
+  transform-origin: 50% 0;
+  color: #2b2140;
+  background-size: 100% 100%;
+  font: 400 34px/1.08 var(--num);
+  text-wrap: balance;
+}
+.sp-receipt .item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 6px;
+  margin-bottom: 8px;
+  border-bottom: 3px dashed #b7a9d6;
+  color: #4b2a86;
+}
+.sp-receipt .item b {
+  font-weight: 400;
+}
+.sp-receipt.offer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  transition: scale 0.12s;
+}
+.sp-receipt.offer span {
+  margin-right: auto;
+}
+.sp-receipt.offer b {
+  font: 400 54px/0.8 var(--num);
+  color: #a8620a;
+}
+.sp-till.hot .offer {
+  scale: 1.1;
+}

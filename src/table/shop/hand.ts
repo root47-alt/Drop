@@ -17,6 +17,8 @@ const DRAG = 9;
 const STRING_ENDS = 340;
 /** With keys a lamp in your hand hangs this far below its socket, or above the drawer. */
 const LIFTED = 40;
+/** There it hangs a little to the left, so that you can read what Watt pays. */
+const BESIDE_RECEIPT = 62;
 
 interface Held {
   lamp: Lamp;
@@ -80,7 +82,8 @@ export class Hand {
     mine.read(null);
     mine.lift(lamp);
     flights.el.append(view.el);
-    till.open(sellingPrice(lamp.id));
+    till.open();
+    till.offer(sellingPrice(lamp.id));
     table.sounds.takeLamp();
     this.counter.busy(true);
   }
@@ -150,7 +153,7 @@ export class Hand {
     held.isOverTill = isOver;
     till.warm(isOver);
     if (!isOver) return this.hangBelow(run.sockets.indexOf(held.lamp));
-    this.x.to = DRAWER[0];
+    this.x.to = DRAWER[0] - BESIDE_RECEIPT;
     this.y.to = DRAWER[1] - held.view.drop - 60;
   }
 

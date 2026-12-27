@@ -1,8 +1,8 @@
 /** Things that fly over the counter. Nobody has to wait for them: you can buy the next lamp while the last one is still in the air. */
-import { iconUrl } from '../../art/icons.ts';
 import { h } from '../../engine/dom.ts';
 import { inCubic, lerp, outCubic } from '../../engine/ease.ts';
 import type { Game } from '../../game.ts';
+import { grainOfDust } from './drawings.ts';
 import type { LampView } from './lampview.ts';
 
 export type Place = readonly [x: number, y: number];
@@ -88,5 +88,5 @@ export class Flights {
   }
 }
 
-const grain = (): HTMLElement =>
-  h('i.sp-grain', { style: { backgroundImage: iconUrl('dust', 96, '#ffc861') } });
+const GRAIN = { backgroundImage: grainOfDust() };
+const grain = (): HTMLElement => h('i.sp-grain', { style: GRAIN });

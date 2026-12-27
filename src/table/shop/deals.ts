@@ -1,8 +1,8 @@
 /** What you see and hear for everything that can be done at the counter. The rules are through with it by then: nobody decides anything here. */
 import {
-  ANY_LAMP_LINES,
   FUSE_LINE,
   LAMP_LINES,
+  type LampForSale,
   NOTE_LINES,
   OTHERS_LINES,
   SELLING_LINES,
@@ -50,20 +50,21 @@ function pay({ pockets, run, table }: Counter, before: Run): void {
 /** A new lamp flies up to your string and is screwed in. */
 function showLamp(counter: Counter, before: Run, offer: number, socket: number): void {
   const { run, g, offers, mine, flights, pictures, table } = counter;
-  const id = before.shop!.lamps[offer]!;
+  const id = before.shop!.lamps[offer] as LampForSale;
   const lamp = run.sockets[socket]!;
   const { name, price } = lampKind(id);
   pay(counter, before);
-  counter.say(LAMP_LINES[id] ?? counter.oneOf('lamp', ANY_LAMP_LINES), {
-    name: g.tr(name),
-    price: String(price),
-  });
+  counter.say(LAMP_LINES[id], { name: g.tr(name), price: String(price) });
   offers.all[offer].sell();
   mine.lift(lamp);
   const from = { place: offers.all[offer].hook, size: OFFER_SIZE };
+  const home = (): Flying => mine.homeOf(lamp);
   const view = new LampView(pictures, id);
-  const flight = flights.toSocket(view, from, () => mine.homeOf(lamp), () => table.sounds.screwIn()); // prettier-ignore
-  void flight.then(() => mine.land(lamp, view.picture.light));
+  const screwIn = (): void => table.sounds.screwIn();
+  void flights.toSocket(view, from, home, screwIn).then(() => {
+    mine.land(lamp, view.picture.light);
+    return mine.greet(lamp);
+  });
 }
 
 /** A lamp of yours falls into the drawer, and dust comes out of it. */
@@ -72,7 +73,7 @@ function showSale(counter: Counter, before: Run, socket: number, from?: Flying):
   const { id } = before.sockets[socket]!;
   const place = from ?? { place: mine.hookOf(socket), size: mine.size };
   const price = run.dust - before.dust;
-  till.open(price);
+  till.open();
   counter.say(counter.oneOf('selling', SELLING_LINES), { name: g.tr(lampKind(id).name), price: `+${price}` });
   void flights.toDrawer(new LampView(pictures, id), place, DRAWER).then(() => {
     till.shut();

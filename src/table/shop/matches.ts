@@ -3,7 +3,7 @@
  * This says no more than a look at both papers does. It never calculates what would be best.
  */
 import { lampKind, type LampId } from '../../rules/lamps.ts';
-import { PARTS, PARTS_OF_COLOUR, type Part } from '../../rules/model.ts';
+import { PARTS, PARTS_OF_COLOUR, type Part, type Run } from '../../rules/model.ts';
 
 /** These lamps wait for the lies of one part. A coloured lamp gives this part one more. */
 const WAITS_FOR: Partial<Record<LampId, Part>> = {
@@ -24,6 +24,9 @@ const FRIENDS: readonly (readonly [LampId, LampId])[] = [
   ['genie', 'piggy'],
   ['plasma', 'piggy'],
 ];
+
+/** The names of the lamps on a string, with `null` for every free socket. */
+export const lampsOf = ({ sockets }: Run): (LampId | null)[] => sockets.map((lamp) => lamp?.id ?? null);
 
 /** The parts of her that get one more lie from this lamp. */
 export const partsOf = (id: LampId): readonly Part[] => PARTS_OF_COLOUR[lampKind(id).colour];
@@ -47,9 +50,10 @@ function mostTempted(lamps: readonly (LampId | null)[]): Part | null {
   return most ? PARTS.find((part) => count(part) === most)! : null;
 }
 
-/** The sockets whose lamps would work together with this one, if it hung in the socket `place`. */
+/** The sockets whose lamps work together with this one, if it hangs in the socket `place`. */
 export function friendsOf(id: LampId, sockets: readonly (LampId | null)[], place: number): number[] {
-  const common = mostTempted(sockets);
+  const others = sockets.map((lamp, socket) => (socket === place ? null : lamp));
+  const common = mostTempted(others);
   const isFriend = (lamp: LampId, socket: number): boolean => {
     switch (id) {
       case 'fairy':
@@ -64,5 +68,5 @@ export function friendsOf(id: LampId, sockets: readonly (LampId | null)[], place
         return workTogether(id, lamp);
     }
   };
-  return sockets.flatMap((lamp, socket) => (lamp && isFriend(lamp, socket) ? [socket] : []));
+  return others.flatMap((lamp, socket) => (lamp && isFriend(lamp, socket) ? [socket] : []));
 }

@@ -1,17 +1,18 @@
 /** The four lamps on Watt's cable. Each has a price on a thread, and a paper that says what it does. */
+import type { P3 } from '../../art/brush.ts';
 import { SHOP } from '../../content/shop.ts';
 import { h } from '../../engine/dom.ts';
 import { damp, Spring } from '../../engine/ease.ts';
 import type { Game } from '../../game.ts';
 import { lampKind, type LampId } from '../../rules/lamps.ts';
 import type { Run } from '../../rules/model.ts';
-import type { P3 } from '../../art/brush.ts';
 import { INK, line, svg } from '../../ui/scrawl.ts';
 import type { LampPictures } from '../lampart.ts';
 import type { Place } from './flights.ts';
 import { LampView } from './lampview.ts';
 import { lampWords, onPaper, PriceTag } from './paper.ts';
 import type { Shining } from './room.ts';
+import './offers.css';
 
 /** Where his lamps hang, in stage pixels. */
 const HOOKS: readonly Place[] = [
@@ -173,16 +174,25 @@ export class Offer {
 /** Has this lamp ever hung on a string of yours? */
 const hasOwned = (g: Game, id: LampId): boolean => g.data.profile.lamps.owned.includes(id);
 
-/** His cable, from one end of the picture to the other, in soft bows. */
+/** Where his cable comes down from the ceiling: between two lamps of yours. On the other side it goes up again. */
+const FROM_THE_CEILING: readonly P3[] = [
+  [440, -20, 4.5],
+  [440, 110, 5],
+  [448, 206, 6],
+  [476, 256, 7],
+];
+const mirrored = ([x, y, wide]: P3): P3 => [HOOKS[0][0] + HOOKS[3][0] - x, y, wide];
+
+/** From lamp to lamp it hangs in soft bows. */
 function cable(): string {
-  const ends: Place[] = [[340, 250], ...HOOKS, [1590, 250]];
-  const points = ends.slice(1).flatMap(([x1, y1], i): P3[] => {
-    const [x0, y0] = ends[i];
+  const bows = HOOKS.slice(1).flatMap(([x1, y1], i): P3[] => {
+    const [x0, y0] = HOOKS[i];
     return [0, 0.25, 0.5, 0.75].map((t): P3 => [
       x0 + (x1 - x0) * t,
       y0 + (y1 - y0) * t + 34 * t * (1 - t),
       7,
     ]);
   });
-  return svg(1920, 400, line([...points, [1590, 250, 7]], INK, 4, 0.3));
+  const up = FROM_THE_CEILING.map(mirrored).reverse();
+  return svg(1920, 400, line([...FROM_THE_CEILING, ...bows, [...HOOKS[3], 7], ...up], INK, 4, 0.3));
 }

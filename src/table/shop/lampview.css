@@ -1,0 +1,46 @@
+/* A painted lamp. `--lit` is how bright it burns. */
+.sp-lamp {
+  --lit: 1;
+  position: absolute;
+  pointer-events: none;
+}
+.sp-lamp i {
+  position: absolute;
+}
+.sp-lamp .sp-glass {
+  inset: 0;
+  background: center / 100% 100% no-repeat;
+  filter: brightness(calc(0.42 + 0.62 * var(--lit)));
+}
+.sp-lamp .sp-halo,
+.sp-lamp .sp-shine {
+  left: var(--gx);
+  top: var(--gy);
+  border-radius: 50%;
+  translate: -50% -50%;
+  opacity: var(--lit);
+}
+.sp-lamp .sp-halo {
+  width: calc(var(--gr) * 9);
+  aspect-ratio: 1;
+  background: radial-gradient(
+    closest-side,
+    rgb(var(--light) / 0.42),
+    rgb(var(--light) / 0.14) 45%,
+    transparent
+  );
+}
+.sp-lamp .sp-shine {
+  width: calc(var(--gr) * 4.4);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, rgb(var(--light) / 0.4), transparent);
+  mix-blend-mode: screen;
+}
+.sp-lamp .sp-sign {
+  left: -40px;
+  top: -4px;
+  width: 50px;
+  height: 50px;
+  background: center / contain no-repeat;
+  rotate: -7deg;
+}

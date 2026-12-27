@@ -1,11 +1,15 @@
 /** Watt says very little, and every line sounds like a price. He never speaks: his till prints it. */
 import type { T } from '../engine/i18n.ts';
+import type { LampId } from '../rules/lamps.ts';
 import type { StickerId } from '../rules/stickers.ts';
 import type { TrickId } from '../rules/tricks.ts';
 import { t } from './t.ts';
 
-/** On the receipt when you buy this lamp, by its id. The five plain bulbs are never for sale. */
-export const LAMP_LINES: Readonly<Record<string, T | undefined>> = {
+/** The five plain bulbs hang on your string from the start. Nobody has to sell them. */
+export type LampForSale = Exclude<LampId, 'warm' | 'red' | 'rose' | 'mint' | 'violet'>;
+
+/** On the receipt when you buy this lamp. */
+export const LAMP_LINES: Record<LampForSale, T> = {
   eye: t('It watches the till. Somebody has to.', 'Vigila la caja. Alguien tiene que hacerlo.'),
   radio: t('One station. Rain.', 'Una sola estación. Lluvia.'),
   moth: t("The moth came with it. I don't ask.", 'La polilla venía adentro. Yo no pregunto.'),
@@ -73,14 +77,6 @@ export const LAMP_LINES: Readonly<Record<string, T | undefined>> = {
   keyhole: t('There used to be a door around it.', 'Antes tenía una puerta alrededor.'),
   rainbow: t('All the colors, one price. I must be tired.', 'Todos los colores, un precio. Ando cansado.'),
 };
-
-/** For a lamp that has no line of its own yet. */
-export const ANY_LAMP_LINES = [
-  t('It works. I tried it once.', 'Funciona. La probé una vez.'),
-  t('I had two of them. Now I have none.', 'Tenía dos. Ahora no tengo ninguna.'),
-  t('A good choice. I say that at every price.', 'Buena elección. Se lo digo a cualquier precio.'),
-  t('Do not thank me. Thank the last owner.', 'No me des las gracias a mí. Dáselas al dueño anterior.'),
-];
 
 export const TRICK_LINES: Record<TrickId, T> = {
   flashlight: t("It shows what's there. I promise nothing else.", 'Muestra lo que hay. Más no prometo.'),

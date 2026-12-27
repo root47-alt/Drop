@@ -10,6 +10,7 @@ import { snug } from '../../ui/loud.ts';
 import { skins } from '../../ui/parts.ts';
 import { at, edges, INK, line, PAPER, paper, PINK, poly, ring, uri, type Sheet } from '../../ui/scrawl.ts';
 import { partsOf } from './matches.ts';
+import './paper.css';
 
 /** The colours of her four parts, dark enough for paper. */
 const ON_PAPER: Record<Part, string> = {
@@ -96,12 +97,14 @@ export class PriceTag {
   ) {}
 
   show(price: number, dust: number, problem?: string): void {
+    const { g, el } = this;
     const missing = price - dust;
-    const why = missing > 0 ? this.g.tr(SHOP.short, { n: missing }) : problem;
+    const why = missing > 0 ? g.tr(SHOP.short, { n: missing }) : problem;
     if (this.shown === `${price} ${why}`) return;
     this.shown = `${price} ${why}`;
-    this.el.replaceChildren(h('b', null, String(price)), h('i.sp-jar'));
-    if (why) this.el.append(h('small', null, why));
+    if (price) el.replaceChildren(h('b', null, String(price)), h('i.sp-jar'));
+    else el.replaceChildren(h('b.free', null, g.tr(SHOP.free)));
+    if (why) el.append(h('small', null, why));
     requestAnimationFrame(() => this.cut());
   }
 

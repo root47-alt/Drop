@@ -1,0 +1,79 @@
+/* What stands on the counter, each thing with its price beside it and its paper below. */
+.sp-good {
+  position: absolute;
+  top: 742px;
+  height: 326px;
+}
+.sp-good.the-trick {
+  left: 372px;
+  width: 330px;
+}
+.sp-good.the-sticker {
+  left: 690px;
+  width: 346px;
+}
+.sp-good.the-fuse {
+  left: 1024px;
+  width: 304px;
+}
+.sp-good.the-others {
+  left: 1306px;
+  width: 236px;
+}
+.sp-good.gone {
+  visibility: hidden;
+}
+.sp-thing {
+  position: absolute;
+  left: 44px;
+  top: 20px;
+  width: 146px;
+  height: 128px;
+  background: center bottom / contain no-repeat;
+}
+.sp-good .sp-tag {
+  left: 188px;
+  top: 60px;
+}
+.sp-only {
+  display: block;
+  padding: 4px 0 6px;
+  font: 400 42px/0.98 var(--num);
+  color: #4b2a86;
+  text-wrap: balance;
+}
+.sp-good.the-others .sp-thing {
+  left: 20px;
+}
+.sp-good.the-others .sp-tag {
+  left: 158px;
+}
+.sp-good.the-fuse .sp-thing {
+  left: 10px;
+  top: 4px;
+}
+.sp-good.the-fuse .sp-tag {
+  left: 136px;
+}
+.sp-good .sp-paper {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 150px;
+  padding: 24px 30px 24px;
+  min-height: 100px;
+  transform-origin: 50% 100%;
+  transition: transform 0.1s;
+}
+.sp-good.sel {
+  z-index: 3;
+}
+.sp-good.sel .sp-paper {
+  transform: rotate(-0.6deg) scale(1.1);
+}
+.sp-good.poor .sp-thing {
+  filter: brightness(0.55) saturate(0.6);
+}
+.sp-good.sel .sp-thing {
+  transform: translateY(-10px) rotate(-3deg) scale(1.06);
+}

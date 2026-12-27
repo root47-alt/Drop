@@ -8,8 +8,21 @@ import { trickKind } from '../../rules/tricks.ts';
 import type { Counter } from './counter.ts';
 import type { GoodName } from './goods.ts';
 
+/** Nobody can see something new and want it in less time. */
+export const A_LOOK_MS = 350;
+
 export class Wishes {
+  /** The other note, or four new lamps, have only just come under the mouse. */
+  private isAllNew = false;
+
   constructor(private readonly counter: Counter) {}
+
+  /** The second half of a double click would take the note back, or pay for lamps that you have not seen. */
+  private async lookFirst(): Promise<void> {
+    this.isAllNew = true;
+    await this.counter.g.dir.wait(A_LOOK_MS);
+    this.isAllNew = false;
+  }
 
   /** A lamp from Watt's cable, for the first free socket. */
   lamp(offer: number): void {
@@ -26,9 +39,10 @@ export class Wishes {
   note(note: number): void {
     const { counter } = this;
     const { notes } = counter.tomorrow;
-    if (counter.onlyLooks(notes.all[note])) return;
+    if (this.isAllNew || counter.onlyLooks(notes.all[note])) return;
     counter.perform({ do: 'choose note', note });
     counter.focus(notes.other!);
+    void this.lookFirst();
   }
 
   good(name: GoodName): void {
@@ -54,7 +68,9 @@ export class Wishes {
   }
 
   private others(): void {
-    if (this.canPay(rerollPrice(this.counter.run))) this.counter.perform({ do: 'reroll' });
+    if (this.isAllNew || !this.canPay(rerollPrice(this.counter.run))) return;
+    this.counter.perform({ do: 'reroll' });
+    void this.lookFirst();
   }
 
   private async choosePicture(): Promise<void> {

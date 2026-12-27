@@ -29,7 +29,6 @@ export class NeonSign {
   constructor(
     private readonly gfx: Gfx,
     name: string,
-    private readonly mayFlicker: boolean,
   ) {
     const looseLetter = name.indexOf('T');
     this.steady = gfx.tex(
@@ -43,10 +42,11 @@ export class NeonSign {
     this.wires = gfx.tex(paintWires(), true);
   }
 
-  update(dt: number): void {
+  /** Whoever has switched off flashing lights gets a steady sign. */
+  update(dt: number, mayFlicker: boolean): void {
     this.time += dt;
     this.contact = Math.min(1, this.contact + dt * 5);
-    if (!this.mayFlicker || this.time < this.nextSpark) return;
+    if (!mayFlicker || this.time < this.nextSpark) return;
     this.contact = Math.random() * 0.3;
     const isStuttering = Math.random() < 0.6;
     this.nextSpark = this.time + (isStuttering ? 0.12 : 2 + Math.random() * 5);
