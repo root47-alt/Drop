@@ -1,5 +1,5 @@
 import { CANDLE, numberCandle } from '../art/candle.ts';
-import { stroke, type P2 } from '../art/brush.ts';
+import { shape, stroke, type P2 } from '../art/brush.ts';
 import type { CardArt } from '../art/cards.ts';
 import { texture } from '../art/load.ts';
 import { mug } from '../art/mug.ts';
@@ -13,16 +13,16 @@ import { canvas } from './slate.ts';
  * Things that lie about: hers in your room, presents on her side of the table, and whatever the story puts down. A scene only says that a thing is there (world.things) or not. It comes and goes by itself, a little softer than a cut.
  */
 export type Thing = 'umbrella' | 'toaster' | 'spoons' | 'leaves' | 'slippers' | /** Presents from Watt's shop: on her side of the table, and around the neck of your lamp. */ 'mug' | 'bean' | 'scarf'
-  /** What a story puts on the table. */ | 'leaf' | 'leaf2' | 'tin' | 'plate' | 'crumbs' | 'bike' | /** Your toaster with its lever down, and with two slices standing in it. */ 'toasting' | 'toasted'
+  /** What a story puts on the table. */ | 'leaf' | 'leaf2' | 'tin' | 'plate' | 'crumbs' | 'tube' | 'bike' | /** Your toaster with its lever down, and with two slices standing in it. */ 'toasting' | 'toasted'
   /** The birthday candle: it stands there without a flame too. The stub of last week, on the window sill. */ | 'candle' | 'stub';
 /** The foot of each picture, how wide it is and how it is turned. */
-interface Place { x: number; y: number; s: number; r?: number; px?: number; py?: number; on?: 'table' | 'lamp'; /** It lies flat: how much of its height is left. */ flat?: number; /** Its picture, when it has another name. */ pic?: string; draw?: () => HTMLCanvasElement; /** It stands in the middle of the table, between her and you. When there are cards it stands here instead. */ side?: { x: number; y: number; s: number } }
+interface Place { x: number; y: number; s: number; r?: number; px?: number; py?: number; on?: 'table' | 'lamp'; /** It lies flat: how much of its height is left. */ flat?: number; /** Its picture, when it has another name. */ pic?: string; draw?: (score: readonly [you: number, her: number]) => HTMLCanvasElement; /** It stands in the middle of the table, between her and you. When there are cards it stands here instead. */ side?: { x: number; y: number; s: number } }
 const GRILL = { x: 1000, y: 1022, s: 336, px: 0.44, on: 'table', pic: 'props/toaster0', side: { x: 1668, y: 1012, s: 232 } } as const;
 export const THINGS: Record<Exclude<Thing, 'candle'>, Place> = {
   toaster: { x: 1512, y: 652, s: 128 }, leaves: { x: 1650, y: 655, s: 98 }, spoons: { x: 404, y: 644, s: 92, r: -0.12 }, umbrella: { x: 1604, y: 792, s: 290, r: -1.92, px: 0.45, py: 0.3 }, slippers: { x: 1790, y: 842, s: 150 }, stub: { x: 1130, y: 692, s: 52, pic: ' ' },
   mug: { x: 420, y: 850, s: 124, on: 'table' }, bean: { x: 590, y: 850, s: 58, on: 'table' }, scarf: { x: 110, y: -34, s: 176, py: 0, on: 'lamp' },
   leaf: { x: 640, y: 872, s: 104, r: 1.2, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, leaf2: { x: 790, y: 902, s: 96, r: -1.35, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, tin: { x: 1500, y: 896, s: 250, on: 'table', pic: 'cut/tin' }, plate: { x: 960, y: 985, s: 330, on: 'table', pic: 'cut/toast', side: { x: 1650, y: 1000, s: 256 } }, toasting: GRILL, toasted: GRILL,
-  crumbs: { x: 1480, y: 930, s: 190, py: 0.5, flat: 0.55, on: 'table', draw: crumbs }, bike: { x: 1450, y: 880, s: 132, r: 0.1, on: 'table', pic: 'cut/bike' },
+  crumbs: { x: 1480, y: 930, s: 190, py: 0.5, flat: 0.55, on: 'table', draw: crumbs }, tube: { x: 1500, y: 905, s: 330, r: -0.04, on: 'table', draw: tube }, bike: { x: 1450, y: 880, s: 132, r: 0.1, on: 'table', pic: 'cut/bike' },
 };
 /** What Watt sold you, what she left here on the nights before: night.ts puts these out itself. All others belong to the story of tonight and are remembered in the saved run. */
 const HOUSE = new Set<Thing>(['umbrella', 'toaster', 'spoons', 'leaves', 'slippers', 'mug', 'bean', 'scarf']);
@@ -35,6 +35,7 @@ export class Things {
   readonly set = new Set<Thing>(); private now = new Map<Thing, number>(); private tex = new Map<string, Tex | null>(); private mugWord = '';
   /** Her small light is on. It does not need the lamp, so in the dark it is all there is. */ beanOn = 1; private beanNow = 0;
   /** The kind that is a number. */ no: 8 | 9 = 9; /** How far the candle has burned down, 0 to 1. */ burn = 0; private burnNow = 0; /** She has put it back a little closer to herself. */ nearHer = false; private wax: { tex: Tex; wick: P2; k: number; n: number } | null = null; private sill: Tex | null = null; private smoke = 0; private lit = 0; private t = 0;
+  /** Hands you have won and hands you have lost this week: she writes it on the tube. */ private won: readonly [number, number] = [0, 0]; set score(s: readonly [number, number]) { this.won = s; const t = this.tex.get('props/tube'); if (t) this.g.free(t); this.tex.delete('props/tube'); }
   constructor(private g: Gfx, private art: CardArt) {}
 
   /** What the saved run has to know: everything that is not simply there every night. */
@@ -58,7 +59,7 @@ export class Things {
 
   /** The pictures are only loaded when something lies there. The mug speaks the language of the game. */
   private pic(name: Exclude<Thing, 'candle'>): Tex | null {
-    const p = THINGS[name], file = p.pic ?? `props/${name}`, word = name === 'mug' ? tr(gifts.mugWord) : ''; if (word && word !== this.mugWord) { this.mugWord = word; this.tex.delete(file); } const t = this.tex.get(file); if (t !== undefined) return t; if (p.draw) { const d = this.g.tex(p.draw(), true); this.tex.set(file, d); return d; }
+    const p = THINGS[name], file = p.pic ?? `props/${name}`, word = name === 'mug' ? tr(gifts.mugWord) : ''; if (word && word !== this.mugWord) { this.mugWord = word; this.tex.delete(file); } const t = this.tex.get(file); if (t !== undefined) return t; if (p.draw) { const d = this.g.tex(p.draw(this.won), true); this.tex.set(file, d); return d; }
     this.tex.set(file, null); void (word ? mug(word).then((c) => this.g.tex(c, true)) : texture(this.g, `${file}.webp`)).then((x) => this.tex.set(file, x)).catch(() => {}); return null;
   }
   /** One of her things in the room, as dark as the room around it. */
@@ -107,4 +108,15 @@ export class Things {
 function crumbs(): HTMLCanvasElement {
   const [e, c] = canvas(380, 220), r = (i: number, s: number): number => { const x = Math.sin(i * 91.7 + s * 47.3) * 9301.7; return x - Math.floor(x); };
   for (let i = 0; i < 23; i++) { const a = r(i, 1) * 6.283, q = r(i, 2) ** 0.7, x = 190 + Math.cos(a) * 160 * q, y = 110 + Math.sin(a) * 84 * q, s = 4 + 11 * r(i, 3) ** 2, t = r(i, 4) * 3; stroke(c, [[x - s * 0.5, y, s + 6], [x + Math.cos(t) * s * 0.7, y + Math.sin(t) * s * 0.6, s + 7]], '#07050b', 0.9, i); stroke(c, [[x - s * 0.5, y - 1, s], [x + Math.cos(t) * s * 0.7, y + Math.sin(t) * s * 0.6 - 1, s + 1]], i % 4 ? '#d9974a' : '#8a4f22', 0.9, i); if (s > 9) stroke(c, [[x - 3, y - 3, 1], [x + 2, y - 4, 3]], '#ffe0a0', 0.6, i); } return e;
+}
+/** The cardboard tube of a roll of toilet paper, and on it the score: a lamp for you, a moth for her, and a stroke for every hand. */
+function tube([you, her]: readonly [number, number]): HTMLCanvasElement {
+  const [e, c] = canvas(660, 250), body: P2[] = [[60, 58], [590, 40], [618, 122], [592, 206], [62, 222], [38, 140]], INKED = '#07050b'; shape(c, body.map(([x, y]) => [x + 8, y + 11] as P2), 'rgba(7,5,11,.55)', false); shape(c, body, '#c79a6b', false); shape(c, [[60, 176], [600, 160], [592, 206], [62, 222]], '#9c7149', false); shape(c, [[60, 62], [592, 44], [596, 62], [60, 82]], '#e2bb8c', false);
+  for (const x of [190, 372, 540]) stroke(c, [[x, 52, 2], [x - 34, 134, 4], [x - 80, 216, 2]], 'rgba(92,58,34,.5)', 1, x); // it is wound, like all of them
+  c.fillStyle = '#5d3f2b'; c.beginPath(); c.ellipse(604, 122, 29, 82, 0, 0, 7); c.fill(); c.fillStyle = '#2b1a18'; c.beginPath(); c.ellipse(608, 124, 19, 66, 0, 0, 7); c.fill(); stroke(c, [[60, 58, 7], [330, 47, 10], [592, 40, 7]], INKED, 0.8, 2); stroke(c, [[62, 222, 8], [330, 216, 11], [594, 205, 8]], INKED, 0.8, 3); stroke(c, [[60, 58, 7], [36, 140, 11], [62, 222, 8]], INKED, 0.8, 4);
+  const ring = (x: number, y: number, a: number, b: number, w: number): void => stroke(c, Array.from({ length: 14 }, (_, i) => [x + a * Math.cos(i / 13 * 6.2832), y + b * Math.sin(i / 13 * 6.2832), w * (0.8 + 0.4 * Math.sin(i * 2.1))] as const), INKED, 0.7, 5); ring(604, 122, 29, 82, 7); ring(608, 124, 19, 66, 4);
+  const tally = (x: number, y: number, n: number): void => { for (let i = 0; i < Math.min(n, 15); i++) { const g = Math.floor(i / 5), k = i % 5, x0 = x + g * 128 + k * 21; if (k < 4) stroke(c, [[x0 + 3, y - 22, 2.6], [x0, y, 5.4], [x0 - 2, y + 23, 2.8]], '#2a1240', 0.9, i + y); else stroke(c, [[x0 - 92, y + 13, 2.6], [x0 - 44, y, 5.4], [x0 + 6, y - 15, 2.8]], '#2a1240', 0.9, i + y); } };
+  stroke(c, [[84, 96, 4], [98, 72, 6], [122, 72, 6], [136, 94, 4], [84, 97, 5]], '#2a1240', 0.7, 6); stroke(c, [[110, 98, 5], [110, 112, 6]], '#2a1240', 0.7, 7); tally(166, 92, you); // a lampshade
+  stroke(c, [[110, 176, 5], [88, 150, 7], [80, 172, 6], [108, 184, 4]], '#2a1240', 0.7, 8); stroke(c, [[112, 176, 5], [134, 150, 7], [142, 172, 6], [114, 184, 4]], '#2a1240', 0.7, 9); stroke(c, [[111, 160, 6], [111, 196, 4]], '#2a1240', 0.7, 10); tally(166, 170, her); // two wings
+  return e;
 }

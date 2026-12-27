@@ -72,13 +72,15 @@ export class Lumi {
 
   // ---------------------------------------------------------------- posing
   pose(p: Pose): void { this.last = { ...this.last, ...p }; if (p.blush !== undefined) this.flush = p.blush && p.blush + 0.6; else if (p.eyes === 'sad') this.flush = Math.min(this.flush, 0.45); /* nobody is sad and proud of herself */ if (p.eyes) this.eyes(p.eyes === 'happy' && p.mouth === 'laugh' ? 'laugh' : p.eyes); if (p.look) this.gazeBias = null; /* told where to look */ if (p.mouth) this.mouth(p.mouth); if (p.ant) this.antennae(p.ant); if (p.wings) this.wings(p.wings); if (p.body) this.sit(p.body); }
-  eyes(e: Eyes | EyeName): void { if (e === 'away') { this.setEye('half'); this.gazeBias = [-0.95, -0.15]; } else { this.gazeBias = null; this.setEye(e); } }
+  eyes(e: Eyes | EyeName): void { if (e === 'away') { this.setEye('half'); this.gazeBias = [-0.95, -0.15]; } else { this.gazeBias = null; this.setEye(e === 'calm' || e === 'soft' ? this.rest : e); } }
+  /** Her resting eyes: softer when there is no mouth to soften them. */
+  private get rest(): EyeName { return this.mouthNext === 'none' ? 'soft' : 'calm'; }
   private gazeBias: [number, number] | null = null;
   private setEye(n: EyeName, ms = 150): void { if (n === this.eyeName) return; this.eyeWas = this.eyeK < 0.4 ? this.eyeWas : this.eyeName; this.eyeName = n; this.eyeK = 0; this.eyeMs = ms; if (n === 'wide' || n === 'fluster') { this.squash.kick(-2.6); this.pupil.kick(-3); } }
   private eyeMs = 150;
   /** One drawn expression becomes the next behind a half-closed lid, the way it is done by hand: which one shows now, and how far the lid is down. */
   private eyeStep(): [EyeName, number] { const k = clamp(this.eyeK), a = 0.4, shut = (n: EyeName) => n === 'closed' || n === 'laugh', top = shut(this.eyeName) || shut(this.eyeWas) ? 0.96 : 0.72; return k >= 1 ? [this.eyeName, 0] : k < a ? [this.eyeWas, (k / a) * top] : [this.eyeName, top * (1 - (k - a) / (1 - a)) ** 2]; }
-  mouth(m: MouthShape): void { if (m === this.mouthNext) return; this.mouthNext = m; this.mouthK = 0; }
+  mouth(m: MouthShape): void { if (m === this.mouthNext) return; this.mouthNext = m; this.mouthK = 0; if (this.eyeName === 'calm' || this.eyeName === 'soft') this.setEye(this.rest); }
   antennae(a: Ant): void { const v = ANTS[a]; v.forEach((x, i) => { this.ant[i].to = x; }); if (a === 'twitch') this.twitch = 0.9; if (a === 'up') { this.ant[1].kick(-7); this.ant[3].kick(-7); } }
   /** Both antennae lean toward a point on the stage side: -1 left .. 1 right. */
   antennaeTo(x: number): void { const k = clamp(x, -1, 1); this.ant[0].to = 0.3 - k * 0.55; this.ant[1].to = 0.35 - k * 0.7; this.ant[2].to = 0.3 + k * 0.55; this.ant[3].to = 0.35 + k * 0.7; this.ant[1].kick(-5); this.ant[3].kick(-5); }
@@ -109,7 +111,7 @@ export class Lumi {
   update(dt: number): void {
     this.t += dt; const t = this.t; if (this.rocking > 0) { this.rocking -= dt; this.br.to = BODY[this.body].r + (this.rocking > 0 ? 0.075 * Math.min(1, this.rocking) * (Math.sin(t * 11) > 0 ? 1 : -1) : 0); } for (const s of [this.bx, this.by, this.bs, this.br, this.hop, this.squash, this.pupil, this.aside.x, this.aside.y, this.aside.s]) s.step(dt);
     for (const k of ['x', 'y', 'r'] as const) this.holdNow[k] = damp(this.holdNow[k], this.hold[k], 0.09, dt);
-    const own = this.glance, g = own ?? this.gaze ?? this.follow, bias = own ? null : this.gazeBias; const gx = bias ? bias[0] : g ? clamp(g.x, -1, 1) : Math.sin(t * 0.37) * 0.12, gy = bias ? bias[1] : g ? clamp(g.y, -1, 1) : 0.05;
+    const own = this.glance, g = own ?? this.gaze ?? this.follow, bias = own ? null : this.gazeBias; const gx = bias ? bias[0] : g ? clamp(g.x, -1.5, 1.5) : Math.sin(t * 0.37) * 0.12, gy = bias ? bias[1] : g ? clamp(g.y, -2, 1.6) : 0.05;
     this.gx = damp(this.gx, gx, 0.045, dt); this.gy = damp(this.gy, gy, 0.045, dt);
     const idle = this.still ? 0 : 1; this.yaw.to = this.gx * 0.75 + idle * Math.sin(t * 0.43) * 0.16; this.pitch.to = this.gy * 0.7 + this.pitchPose + idle * Math.sin(t * 0.61) * 0.1; this.yaw.step(dt); this.pitch.step(dt); this.hr.step(dt);
     const h = this.wanted; if (h !== this.handsNow) { this.handsWas = this.handsNow; this.handsNow = h; this.handsK = this.showNow < 0.05 ? 1 : 0; } this.handsK = Math.min(1, this.handsK + dt * 6.5);
