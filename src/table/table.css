@@ -1,0 +1,74 @@
+/* The card table: paper, neon and numbers over the painted stage. 1920 x 1080. */
+.tb { position: absolute; inset: 0; font-family: var(--body); color: var(--cream); }
+.tb h3 { font: 400 40px/1 var(--num); letter-spacing: .02em; }
+.tb-labels, .tb-asking { position: absolute; inset: 0; }
+.tb-chalk { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+.tb-chalk path { fill: none; stroke: #fff3dc; stroke-width: 6; stroke-linecap: round; stroke-dasharray: 2 15; filter: drop-shadow(0 0 5px #ff3d8b); }
+
+/* ---- the numbers over her head ---- */
+.tb-head { position: absolute; left: 610px; top: 48px; width: 700px; text-align: center; white-space: nowrap; font: 400 40px/1 var(--num); color: var(--cream); text-shadow: 0 0 6px #000, 0 0 16px #000, 0 3px 0 var(--ink); }
+.tb-head b { font-weight: 400; font-size: 60px; color: #ff8fbe; }
+.tb-head em { margin-left: 14px; font-style: normal; font-size: 60px; color: var(--warm); }
+.tb-head.full b { color: var(--warm); }
+
+/* ---- papers on the left ---- */
+.tb-night, .tb-slips { position: absolute; left: 26px; width: 372px; padding: 26px 32px 28px; color: var(--ink); background-size: 100% 100%; background-repeat: no-repeat; }
+.tb-night { top: 316px; }
+.tb-slips { top: 706px; }
+.tb-night h3, .tb-slips h3 { color: #4b2a86; }
+.tb-moons { display: flex; gap: 10px; margin: 12px 0 4px; }
+.tb-moons i { width: 34px; height: 34px; border-radius: 50%; border: 4px solid var(--ink); background: #ffe08a; }
+.tb-moons i.gone { background: transparent; opacity: .4; }
+.tb-moons i.now { box-shadow: 0 0 0 4px #ff3d8b; }
+.tb-rule { margin-top: 12px; font-size: 28px; line-height: 1.08; }
+.tb-rule b { display: block; font: 400 34px/1.05 var(--num); color: var(--lip); }
+.tb-slip { display: flex; align-items: center; gap: 16px; height: 68px; border-top: 2px solid rgba(75, 42, 134, .18); }
+.tb-slip i { width: 58px; height: 58px; background-size: contain; background-repeat: no-repeat; }
+.tb-slip .marks { font: 400 48px/1 var(--num); letter-spacing: 4px; }
+.tb-slip .lie { color: #d9155a; } .tb-slip .truth { color: #1d7a4a; }
+.tb-slip.hot { background: #ffe08a; }
+.tb-slip.silent { opacity: .35; }
+
+/* ---- pockets, dust, fuse ---- */
+.tb-pockets { position: absolute; left: 1540px; top: 330px; width: 350px; display: flex; flex-wrap: wrap; align-items: center; gap: 14px; justify-content: flex-end; }
+.tb-dust { display: flex; align-items: center; gap: 8px; font: 400 58px/1 var(--num); color: var(--warm); text-shadow: 0 3px 0 var(--ink); }
+.tb-dust i { width: 56px; height: 56px; background-size: contain; }
+.tb-fuse { width: 26px; height: 58px; border-radius: 9px; border: 5px solid var(--ink); background: linear-gradient(#b8892f 22%, #ffe9b0 22% 78%, #b8892f 78%); }
+.tb-fuse.gone { filter: grayscale(1) brightness(.4); }
+.tb-tricks { display: flex; gap: 12px; }
+.tb-trick { width: 100px; height: 100px; border-radius: 16px; background: rgba(20, 10, 36, .6) center / 76% no-repeat; border: 4px solid var(--ink); }
+.tb-trick.empty { border-style: dashed; border-color: rgba(183, 169, 214, .4); background: none; }
+.tb-trick:disabled { filter: grayscale(.7) brightness(.6); }
+.tb-trick.sel { border-color: #ff3d8b; transform: scale(1.08); }
+
+/* ---- the meter and the switch ---- */
+.tb-meter { position: absolute; left: 1500px; top: 606px; width: 396px; text-align: center; font-family: var(--num); text-shadow: 0 4px 0 var(--ink); }
+.tb-charge { display: flex; align-items: baseline; justify-content: center; gap: 6px; line-height: 1; }
+.tb-charge b { display: inline-block; font-size: 112px; }
+.tb-charge u { text-decoration: none; font-size: 52px; } .tb-charge s { text-decoration: none; font-size: 44px; margin: 0 6px; opacity: .8; }
+.tb-charge .volts, .tb-charge .volts + u { color: #ffd23d; } .tb-charge .amps, .tb-charge .amps + u { color: #ff5c9f; }
+.tb-watts { font-size: 54px; line-height: 1; }
+.tb-switch { position: relative; width: 340px; height: 210px; margin-top: 18px; border-radius: 26px; border: 7px solid var(--ink); background: linear-gradient(#5a3a99, #2d1a5c); color: var(--cream); }
+.tb-switch i { position: absolute; left: 141px; top: 20px; width: 44px; height: 104px; border-radius: 14px; border: 6px solid var(--ink); background: linear-gradient(#ff7fb0 48%, #c91a63 48%); transform-origin: 50% 92%; transition: transform .1s; }
+.tb-switch.down i { transform: rotateX(180deg); }
+.tb-switch span { position: absolute; left: 0; right: 0; bottom: 16px; font: 400 44px/1 var(--num); }
+.tb-switch:disabled { filter: grayscale(.8) brightness(.55); }
+.tb-switch.sel { box-shadow: 0 0 0 6px #ff3d8b; }
+
+/* ---- your pictures ---- */
+.tb-volts { position: absolute; left: 0; top: 0; padding: 2px 12px 4px; font: 400 32px/1 var(--num); color: var(--ink); background: #ffd23d; border: 4px solid var(--ink); border-radius: 14px; transition: transform .18s; }
+.tb-volts b { font-size: 38px; } .tb-volts i { font-style: normal; color: #d9155a; margin-left: 6px; }
+
+/* ---- words that jump up ---- */
+.tb-float { position: absolute; left: 0; top: 0; white-space: nowrap; font: 400 64px/1 var(--num); color: var(--cream); -webkit-text-stroke: 10px var(--ink); paint-order: stroke fill; }
+.tb-float.volts { color: #ffd23d; } .tb-float.amps { color: #ff7fb0; } .tb-float.times { color: #9dffb8; font-size: 84px; } .tb-float.dust { color: #ffc861; }
+.tb-float.caught { font-size: 84px; color: #ff3d8b; } .tb-float.big { font-size: 120px; color: #ffc861; }
+.tb-sign { position: absolute; left: 500px; width: 920px; top: 806px; text-align: center; font: 400 44px/1 var(--num); color: var(--warm); text-shadow: 0 4px 0 var(--ink); }
+
+/* ---- what can be chosen ---- */
+.tb-spot { position: absolute; width: 60px; height: 60px; margin: -30px 0 0 -30px; pointer-events: none !important; }
+.tb-tip { position: absolute; width: 340px; padding: 20px 24px; color: var(--ink); background: #fff3dc; border: 5px solid var(--ink); border-radius: 12px; font-size: 30px; line-height: 1.1; }
+.tb-tip b { display: block; font: 400 38px/1 var(--num); color: #4b2a86; }
+.tb-tip p { margin-top: 8px; } .tb-tip .more { color: #d9155a; } .tb-tip .give { color: #1d7a4a; }
+.tb-word { position: absolute; top: 560px; } .tb-word.mine { left: 500px; } .tb-word.yours { left: 1180px; }
+.tb-wordtag { display: inline-block; margin: 8px; padding: 6px 14px; color: var(--ink); background: #fff3dc; border: 4px solid var(--ink); }

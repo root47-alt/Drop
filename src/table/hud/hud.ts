@@ -1,0 +1,61 @@
+/** Everything on the table that is made of paper, neon and numbers. */
+import { h } from '../../engine/dom.ts';
+import type { Game } from '../../game.ts';
+import type { Run } from '../../rules/model.ts';
+import type { HeadTube } from '../tube.ts';
+import { ChalkLines } from './chalk.ts';
+import { Floats } from './floats.ts';
+import { HeadGauge } from './headgauge.ts';
+import { ChargeMeter } from './meter.ts';
+import { NightNote } from './nightnote.ts';
+import { Pockets } from './pockets.ts';
+import { SlipSheet } from './slipsheet.ts';
+
+export class Hud {
+  readonly el = h('div.tb');
+  readonly labels = h('div.tb-labels');
+  readonly head: HeadGauge;
+  readonly meter: ChargeMeter;
+  readonly slips: SlipSheet;
+  readonly night: NightNote;
+  readonly pockets: Pockets;
+  readonly chalk: ChalkLines;
+  readonly floats: Floats;
+  private readonly sign = h('div.tb-sign.off');
+
+  constructor(g: Game, tube: HeadTube) {
+    this.head = new HeadGauge(g, tube);
+    this.meter = new ChargeMeter(g);
+    this.slips = new SlipSheet(g);
+    this.night = new NightNote(g);
+    this.pockets = new Pockets(g);
+    this.chalk = new ChalkLines(g);
+    this.floats = new Floats(g, this.el);
+    this.el.append(
+      this.labels,
+      this.chalk.el,
+      this.night.el,
+      this.slips.el,
+      this.pockets.el,
+      this.meter.el,
+      this.head.el,
+      this.sign,
+    );
+    g.ui.hud.append(this.el);
+  }
+
+  /** Brings every number up to date. */
+  show(run: Run): void {
+    this.head.show(run.head, run.limit);
+    this.meter.show(run.table.meter);
+    this.slips.show(run.table.slips);
+    this.night.show(run);
+    this.pockets.show(run);
+  }
+
+  /** The line on the edge of the table: what is going on, or what to do. */
+  say(text: string | null): void {
+    this.sign.classList.toggle('off', !text);
+    this.sign.textContent = text ?? '';
+  }
+}

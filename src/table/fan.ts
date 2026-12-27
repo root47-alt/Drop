@@ -1,0 +1,187 @@
+/** The cards in her hands. The card with number i lies at place i, counted from the left. */
+import type { Sym } from '../game/duel.ts';
+import type { Game } from '../game.ts';
+import { Spring } from '../engine/ease.ts';
+import type { Pt } from '../engine/stage.ts';
+import type { Card, Claim, Part, Round, Slips } from '../rules/model.ts';
+import type { CardView, Grasp } from '../scenes/world.ts';
+import type { TagPictures, Verdict } from './tags.ts';
+
+const FIRST_ID = 100;
+/** Seven cards: a flat fan, so that her fingers stay above the edge of the table. */
+const GRASP: Grasp = { radius: 560, step: 0.145, angle: 0.84 };
+/** Where a card lies after you have taken it. */
+const MIDDLE = { x: 960, y: 722 } as const;
+
+const symbolOf = (card: Card): Sym => card.picture?.id ?? 'blackout';
+
+/** Which part a tag belongs to, so that it can be found again. */
+interface PartTag {
+  part: Part;
+  card: number;
+}
+
+export class Fan {
+  private pointing: PartTag[] = [];
+  /** The card you have just taken, as long as it lies in the middle. */
+  taken: CardView | null = null;
+
+  constructor(
+    private readonly g: Game,
+    private readonly tags: TagPictures,
+  ) {
+    g.world.grasp = GRASP;
+  }
+
+  private get world() {
+    return this.g.world;
+  }
+
+  get size(): number {
+    return this.world.hers.length;
+  }
+
+  view(card: number): CardView {
+    return this.world.cards.get(FIRST_ID + card)!;
+  }
+
+  /** Puts these cards into her hands at once. */
+  lay(cards: readonly Card[]): void {
+    const places = this.world.hers.map((id) => this.world.cards.get(id)!);
+    this.clear();
+    cards.forEach((card, place) => {
+      const view = this.world.add({ id: FIRST_ID + place, sym: symbolOf(card), bow: false }, 'lumi');
+      const before = places[place] ?? places.at(-1);
+      if (before) view.jump(before.x.x, before.y.x, before.r.x, before.s.x);
+      else view.jump(960, 700, 0, 0.6);
+      view.open = card.open;
+      view.flip.snap(card.open ? 1 : 0);
+      this.world.hers.push(view.id);
+    });
+    this.world.layout();
+  }
+
+  clear(): void {
+    for (const id of this.world.hers) this.world.cards.delete(id);
+    this.world.hers.length = 0;
+    this.world.selected = -1;
+    this.pointing = [];
+  }
+
+  /** New cards flutter into her hands. */
+  async deal(cards: readonly Card[]): Promise<void> {
+    this.clear();
+    this.world.lumi.hands = 'cards';
+    this.g.snd.sfx('card_shuffle', { vol: 0.7 });
+    this.lay(cards);
+    this.world.pack();
+    await this.g.wait(220);
+    this.world.layout();
+    await this.g.wait(260);
+  }
+
+  /** She shuffles, so quickly that nobody can follow. */
+  async shuffle(cards: readonly Card[]): Promise<void> {
+    const { world, g } = this;
+    this.select(null);
+    g.snd.sfx('card_shuffle', { vol: 0.5, rate: 1.15 });
+    for (const side of [0, 1, 2]) {
+      world.pack(side);
+      await g.wait(70);
+    }
+    this.lay(cards);
+    world.pack(3);
+    await g.wait(70);
+    world.layout();
+    await g.wait(150);
+  }
+
+  /** The card under the pointer, or null. */
+  at(p: Pt): number | null {
+    const id = this.world.cardAt(p, 'hers');
+    return id < 0 ? null : id - FIRST_ID;
+  }
+
+  /** The middle of the strip of a card that shows. */
+  spot(card: number): [number, number] {
+    return this.world.cardSpot(FIRST_ID + card);
+  }
+
+  select(card: number | null): void {
+    const id = card === null ? -1 : FIRST_ID + card;
+    if (this.world.selected === id) return;
+    this.world.selected = id;
+    this.world.layout();
+    this.eachTag((tag, k) => {
+      k.to = tag.card === card ? 1.22 : 1;
+    });
+  }
+
+  // ------------------------------------------------------------------ tags
+
+  /** This part of her points at the card. */
+  tag({ part, card }: Omit<Claim, 'lie'>, slips: Slips): void {
+    this.pointing.push({ part, card });
+    this.view(card).tags.push({ tex: this.tags.open(part, slips), k: new Spring(2.2, 1, 300, 0.55) });
+  }
+
+  /** The tags show what they were: a lie or the truth. */
+  judge(claims: readonly Claim[], slips: Round['slips']): void {
+    this.eachTag((tag, k, view, index) => {
+      const claim = claims.find(({ part, card }) => part === tag.part && card === tag.card);
+      if (!claim) return;
+      const verdict: Verdict = claim.lie ? 'lie' : 'truth';
+      view.tags[index].tex = this.tags.judged(tag.part, slips[tag.part], verdict);
+      k.kick(5);
+    });
+  }
+
+  /** Which parts point at this card. */
+  accusers(card: number): Part[] {
+    return this.pointing.filter((tag) => tag.card === card).map(({ part }) => part);
+  }
+
+  private eachTag(visit: (tag: PartTag, k: Spring, view: CardView, index: number) => void): void {
+    const seen = new Map<number, number>();
+    for (const tag of this.pointing) {
+      const index = seen.get(tag.card) ?? 0;
+      seen.set(tag.card, index + 1);
+      const view = this.world.cards.get(FIRST_ID + tag.card);
+      if (view?.tags[index]) visit(tag, view.tags[index].k, view, index);
+    }
+  }
+
+  // ------------------------------------------------------------------ taking a card
+
+  /** The card leaves her hands, comes to you and turns round. */
+  async takeOut(card: number): Promise<void> {
+    const { world, g } = this;
+    const view = this.view(card);
+    const [x, y] = world.cardPos(view.id);
+    world.hers.splice(world.hers.indexOf(view.id), 1);
+    world.selected = -1;
+    view.zone = 'fly';
+    view.z = 200;
+    view.jump(x, y, view.r.x, view.s.x);
+    view.to(MIDDLE.x, MIDDLE.y, 0, 1.24);
+    view.tags = [];
+    this.taken = view;
+    g.snd.sfx('card_take', { vol: 0.8 });
+    await g.wait(110);
+    view.flip.to = 1;
+    g.snd.sfx('card_flip', { vol: 0.7 });
+    world.layout();
+    await g.wait(230);
+  }
+
+  /** The card in the middle goes back into her hands before she shuffles. */
+  putBack(): void {
+    const view = this.taken;
+    if (!view) return;
+    this.taken = null;
+    view.flip.to = 0;
+    view.zone = 'lumi';
+    view.z = 50;
+    this.world.hers.push(view.id);
+  }
+}

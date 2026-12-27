@@ -12,6 +12,7 @@ import { connect } from './engine/shell.ts';
 import { Stage } from './engine/stage.ts';
 import { load, save } from './engine/store.ts';
 import { lights, type Drawn, type Run } from './game/run.ts';
+import type { Run as TableRun } from './rules/model.ts';
 import type { Robot } from './scenes/duel.ts';
 import { World } from './scenes/world.ts';
 import type { Nav } from './ui/nav.ts';
@@ -23,8 +24,9 @@ export interface Settings { lang: Lang; master: number; music: number; sfx: numb
 export interface SaveData {
   v: 1; settings: Settings; run: Run | null; nights: (Run | null)[]; /** The running night right after its opening scene. A retry starts here. */ open: Run | null; endings: EndingId[]; done: string[]; truths: string[]; dares: string[]; mouths: Drawn[]; taught: string[]; bags: Record<string, number[]>; best: number; weeks: number; name: string; /** The week as it was when an ending came, for showing it again in the same light. */ was: Partial<Record<EndingId, Run>>;
   /** Counters for achievements and the statistics page. */ n: Record<string, number>;
+  /** The running run at the card table (src/rules), as it was after the last choice. */ table: TableRun | null;
 }
-const fresh = (): SaveData => ({ v: 1, settings: { lang: guessLang(spoken.map((l) => l.id)), master: 0.9, music: 0.7, sfx: 0.85, voice: 0.9, amb: 0.7, text: 1, shake: true, flash: true, full: false, auto: false, hold: 0.6 }, run: null, nights: [], open: null, endings: [], done: [], truths: [], dares: [], mouths: [], taught: [], bags: {}, best: 0, weeks: 0, name: '', was: {}, n: {} });
+const fresh = (): SaveData => ({ v: 1, settings: { lang: guessLang(spoken.map((l) => l.id)), master: 0.9, music: 0.7, sfx: 0.85, voice: 0.9, amb: 0.7, text: 1, shake: true, flash: true, full: false, auto: false, hold: 0.6 }, run: null, nights: [], open: null, endings: [], done: [], truths: [], dares: [], mouths: [], taught: [], bags: {}, best: 0, weeks: 0, name: '', was: {}, n: {}, table: null });
 
 /** Holds the parts of the program together. Scenes are plain async functions that receive it. */
 export class Game {

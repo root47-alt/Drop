@@ -15,7 +15,7 @@ export type { T };
 
 /** Body language. The puppet knows these names. Leave a field out to keep what it was. */
 /** 'fluster' = caught, squeezed shut, with the scribbled blush. Rare: only when she is really thrown. */
-export type Eyes = 'calm' | 'happy' | 'wide' | 'sly' | 'sad' | 'closed' | 'away' | 'cross' | 'fluster';
+export type Eyes = 'calm' | 'happy' | 'wide' | 'sly' | 'sad' | 'closed' | 'away' | 'cross' | 'fluster' | 'half';
 export type MouthShape = 'smile' | 'grin' | 'smirk' | 'open' | 'laugh' | 'pout' | 'flat' | 'wobble' | 'dizzy' | 'kiss' | 'hey' | 'none';
 export type Ant = 'calm' | 'up' | 'flat' | 'droop' | 'left' | 'right' | 'twitch';
 export type Wings = 'calm' | 'open' | 'fold' | 'flap' | 'droop';
