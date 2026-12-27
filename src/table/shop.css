@@ -33,6 +33,13 @@
   inset: 0;
   isolation: isolate;
 }
+  animation: sp-arrive 0.25s;
+}
+/* His things come with his light. Their paper is drawn in the first moment, so nobody sees words without it. */
+@keyframes sp-arrive {
+  from {
+    opacity: 0;
+  }
 .sp > * {
   position: absolute;
 }
