@@ -25,6 +25,7 @@
 .sp-lot .sp-flag {
   left: 46px;
   top: 22px;
+  z-index: 3;
 }
 /* The knot around the neck of the lamp. Everything below it swings. */
 .sp-price {
