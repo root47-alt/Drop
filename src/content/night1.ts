@@ -88,8 +88,8 @@ export const night1: NightScript = {
         ] },
         { show: null }, { fx: 'fridge-shut' },
         { say: t("Fine. She's pretty. In a DAIRY way.", 'Bueno. Es bonita. Muy LÁCTEA.'), pose: { body: 'sit', eyes: 'away', mouth: 'pout', ant: 'up', wings: 'fold' } },
-        { tell: t('When she sits down again there is a note on the fridge door.', 'Cuando vuelve a sentarse, hay una nota en la puerta del refrigerador.') },
-        { write: t("she's cold. just saying.", 'es fría. solo digo.') },
+        { tell: t('When she sits down again there is a note on the fridge door.', 'Cuando vuelve a sentarse, hay una nota en la puerta del refrigerador.'), meanwhile: [{ at: 0.6 }, { fx: 'note' }] },
+        { write: t("she's cold. just saying.", 'es fría. solo digo.'), on: 'note' }, { fx: 'no-note' },
         // Her body tells its first lie, badly and out loud. Hand 3 is played with ACTING antennae (WEEK in run.ts).
         { tell: t('You look at her antennae before every card. Only now does she notice.', 'Antes de cada carta le miras las antenas. Ella apenas se da cuenta.'), pose: { eyes: 'wide', mouth: 'flat', ant: 'up', wings: 'fold' } },
         { say: t('Excuse me, sweetie. The MOUTH is over HERE.', 'Perdón, mi cielo. La BOCA está por ACÁ.'), pose: { eyes: 'cross', look: 'you', mouth: 'smile', ant: 'flat' } },
@@ -114,8 +114,8 @@ export const night1: NightScript = {
     { say: t('WHO left the sun on again? Mommy is not made of MONEY.', '¿QUIÉN dejó el sol prendido otra vez? A Mami el dinero no le sale de las ALAS.'), pose: { body: 'turn', eyes: 'cross', mouth: 'pout', ant: 'up', wings: 'fold' } },
     { pose: { body: 'lean', eyes: 'calm', look: 'you', mouth: 'smile', ant: 'twitch', wings: 'calm' }, ms: 400 },
     { if: { again: true },
-      then: [{ tell: t('She packs the cards, the same spoon as last week and your new electricity bill. You had left them both out for her.', 'Ella guarda las cartas, la misma cuchara de la semana pasada y tu nuevo recibo de la luz. Le habías dejado las dos cosas a la mano.') }],
-      else: [{ tell: t('She packs the cards. Also one of your spoons, and your electricity bill. She looks you in the eye the whole time.', 'Ella guarda las cartas. También una de tus cucharas y tu recibo de la luz. Todo sin dejar de mirarte a los ojos.') }] },
+      then: [{ tell: t('She packs the cards, the same spoon as last week and your new electricity bill. You had left them both out for her.', 'Ella guarda las cartas, la misma cuchara de la semana pasada y tu nuevo recibo de la luz. Le habías dejado las dos cosas a la mano.'), meanwhile: [{ at: 0.05 }, { fx: 'tin' }, { at: 0.3 }, { fx: 'stolen-spoon' }, { at: 0.6 }, { fx: 'stolen-bill' }] }],
+      else: [{ tell: t('She packs the cards. Also one of your spoons, and your electricity bill. She looks you in the eye the whole time.', 'Ella guarda las cartas. También una de tus cucharas y tu recibo de la luz. Todo sin dejar de mirarte a los ojos.'), meanwhile: [{ at: 0.05 }, { fx: 'tin' }, { at: 0.34 }, { fx: 'stolen-spoon' }, { at: 0.58 }, { fx: 'stolen-bill' }] }] },
     { ask: [
       { t: t("That's my spoon.", 'Esa cuchara es mía.'), then: [{ say: t("It's a MIRROR, sweetie. You've been eating soup with a mirror.", 'Es un ESPEJO, mi cielo. Llevas años tomando sopa con un espejo.'), pose: { eyes: 'sly', mouth: 'smirk', ant: 'twitch' } }] },
       { t: t("That's my electricity bill.", 'Ese es mi recibo de la luz.'), then: [{ say: t("It's a letter from the LIGHT. You never wrote back.", 'Es una carta de la LUZ. Y tú nunca le contestaste.'), pose: { eyes: 'cross', mouth: 'pout', ant: 'up' } }] },
@@ -124,7 +124,7 @@ export const night1: NightScript = {
     { say: t('Leave the light on tomorrow. Not for MOMMY. The lamp worries.', 'Mañana déjame la luz prendida. No por MAMI. La lámpara se preocupa.'), pose: { body: 'lean', eyes: 'calm', mouth: 'pout', ant: 'up', wings: 'calm' } },
     { fx: 'window-open' }, { fx: 'wind' },
     { say: t('SIXTH floor! Mommy never forgets a floor!~ LOVE you! BYE!', '¡SEXTO piso! ¡Mami nunca olvida un piso!~ ¡TE QUIERO! ¡BYE!'), pose: { body: 'back', eyes: 'happy', mouth: 'grin', ant: 'twitch', wings: 'open' } },
-    { pose: { body: 'gone' }, ms: 700 },
+    { fx: 'no-tin' }, { pose: { body: 'gone' }, ms: 700 },
     { if: { again: true },
       then: [{ tell: t('She says it on purpose this time. The drainpipe gets a wave.', 'Esta vez lo dice a propósito. A la cañería la saluda con la mano.') }],
       else: [

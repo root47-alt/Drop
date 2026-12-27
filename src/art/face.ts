@@ -11,7 +11,7 @@ import { LIP_PX, LIP_SHEET } from './lipsheet.ts';
 export const LIP = '#08040a';
 const WINE = '#5e0d24', WHITE = '#ffffff', COOL = '#d5cdec', IRIS = '#ff5cb0', IRIS_LOW = '#ff83c6', HATCH = '#ef3f6b';
 
-export type EyeName = Exclude<Eyes, 'away'> | 'laugh' | 'half' | 'fluster';
+export type EyeName = Exclude<Eyes, 'away'> | 'laugh' | 'half' | 'fluster' | 'soft';
 /** What is not in the paintings' ink: brows (over her hair) and how the eye behaves. Brow points belong to her right eye, measured from its middle; x grows toward the nose. */
 interface Mood { ink: string; brow: P3[]; /** iris size */ iris?: number; /** white sparkle 0..1 */ hi?: number }
 export const MOODS: Record<EyeName, Mood> = {
@@ -20,6 +20,8 @@ export const MOODS: Record<EyeName, Mood> = {
   wide: { ink: 'wide', brow: [[-34, -66, 0.6], [-14, -74, 3], [10, -73, 2.4], [32, -63, 0.4]], iris: 0.86 },
   sly: { ink: 'sly', brow: [[-38, -50, 0.6], [-14, -52, 3.6], [12, -43, 3], [36, -29, 0.4]] },
   half: { ink: 'half', brow: [[-36, -45, 0.6], [-14, -52, 3], [10, -51, 2.4], [32, -44, 0.4]] },
+  /** Calm, when no painted mouth smiles below it: with the lids of `calm` she would look angry in the most tender scenes. */
+  soft: { ink: 'half', brow: [[-37, -43, 0.6], [-15, -52, 3], [9, -54, 2.4], [31, -49, 0.4]] },
   sad: { ink: 'sad', brow: [[-40, -40, 0.6], [-18, -51, 3], [8, -62, 3], [28, -70, 0.4]], hi: 1 },
   closed: { ink: 'closed', brow: [[-34, -44, 0.6], [-14, -51, 3], [10, -49, 2.4], [32, -39, 0.4]] },
   laugh: { ink: 'laugh', brow: [[-36, -56, 0.6], [-14, -65, 3], [10, -63, 2.4], [32, -51, 0.4]] },

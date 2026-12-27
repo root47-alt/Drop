@@ -25,13 +25,13 @@ export interface Pose { eyes?: Eyes; mouth?: MouthShape; ant?: Ant; wings?: Wing
 /**
  * What she can write on. Without it a line stands in the air: her inner voice.
  * table = with a finger in the dust, it stays there until somebody wipes it ({ fx: 'wipe' }). book = she signs in the notebook from your table. square = one square of toilet paper.
- * bill = the back of your electricity bill, held up beside her: the rules of the house. It keeps every line of the night, a new one goes below the others. note = on the door of your fridge.
+ * bill = the back of your electricity bill, held up beside her: the rules of the house. roll = the same with toilet paper: her report about you. Both keep every line of the night, and a new one goes below the others. note = on the door of your fridge.
  * glass = dust on the outside of the window. fog = with a finger on the fogged window.
  */
-export type Spot = 'table' | 'book' | 'square' | 'bill' | 'note' | 'glass' | 'fog';
+export type Spot = 'table' | 'book' | 'square' | 'bill' | 'roll' | 'note' | 'glass' | 'fog';
 
-/** What the story of a night puts down. `plate` = with toast on it. `toaster` = yours, with the lever down: it glows orange under her chin until { fx: 'toast' }. `curtain` is the neighbour's, around her shoulders; `book`, `square`, `bill` and `note` are pages to write on; `stub` is last week's candle on the window sill; `moon` is as big as the window behind her, and sets with the dawn. */
-export type Prop = 'leaf' | 'leaf2' | 'tin' | 'plate' | 'crumbs' | 'toaster' | 'bike' | 'candle' | 'stub' | 'curtain' | 'book' | 'square' | 'bill' | 'note' | 'fog' | 'moon';
+/** What the story of a night puts down. `plate` = with toast on it. `toaster` = yours, with the lever down: it glows orange under her chin until { fx: 'toast' }. `stolen-spoon` and `stolen-bill` are yours and stick out of her `tin`: they leave with it. `curtain` is the neighbour's, around her shoulders; `tube` = all that is left of the toilet paper, with the score of the week on it. `book`, `square`, `bill`, `roll` and `note` are pages to write on, `fog` is on the window; `stub` is last week's candle on the window sill; `moon` is as big as the window behind her, and sets with the dawn. */
+export type Prop = 'leaf' | 'leaf2' | 'tin' | 'stolen-spoon' | 'stolen-bill' | 'plate' | 'crumbs' | 'toaster' | 'bike' | 'candle' | 'stub' | 'curtain' | 'tube' | 'book' | 'square' | 'bill' | 'roll' | 'note' | 'fog' | 'moon';
 /** What the camera can go and look at. `far` brings it back. */
 export type Sight = 'table' | 'window' | 'bulbs' | 'candle' | 'leaf' | 'plate' | 'bike' | 'stub';
 
@@ -50,8 +50,8 @@ export type Fx =
   | 'fridge-open' | 'fridge-shut'
   /** The dark gives her colour back: green and pink come into hair, wings and antennae while you watch. The lamps take a little of it every night. */
   | 'green'
-  /** Something makes both of you jump. Her chair rocks under her. One of your cards falls off the table, and you pick it up. A small red light goes down to the street and is switched off there. */
-  | 'startle' | 'wobble' | 'card-falls' | 'red-dot'
+  /** Something makes both of you jump. Her chair rocks under her. One of your cards falls off the table, and you pick it up. The brightest bulb swings and shines up, as if somebody had touched it. A small red light goes down to the street and is switched off there. */
+  | 'startle' | 'wobble' | 'card-falls' | 'that-bulb' | 'red-dot'
   /** Twice, under what was written last on the bill. */
   | 'underline'
   | 'tap' | 'knock' | 'thud' | 'fall' | 'fridge' | 'flicker' | 'thunder' | 'power-off' | 'power-on' | 'dust' | 'kiss' | 'bulb' | 'plug' | 'sparkle' | 'camera' | 'page' | 'door' | 'window' | 'toast' | 'wind' | 'click'

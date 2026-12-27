@@ -2,7 +2,7 @@ import { INK, shape, stroke, type P2, type P3 } from '../art/brush.ts';
 import { lerp } from '../engine/ease.ts';
 import { face } from '../ui/loud.ts';
 
-/** Papers that stand upright beside her instead of lying on the table: the back of your electricity bill with the rules of the house on it, and the door of your fridge. Drawn once a night each, with the brush. */
+/** Papers that stand upright beside her instead of lying on the table: the back of your electricity bill with the rules of the house on it, the roll of toilet paper with her report, and the door of your fridge. Drawn once a night each, with the brush. */
 type C = CanvasRenderingContext2D;
 const dice = (i: number, s: number): number => { const x = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return x - Math.floor(x); };
 /** One edge, as somebody draws it who is in no hurry. */
@@ -18,6 +18,17 @@ export function bill(c: C, w: number, h: number): void {
   c.fillStyle = 'rgba(120,96,130,.13)'; c.beginPath(); c.moveTo(R - 46, T); c.lineTo(R + 10, T); c.lineTo(R + 10, B); c.lineTo(R - 20, B); c.fill(); c.restore();
   const flap: P2[] = [[L - 4, T - 26], [w * 0.45, T - 31], [R + 4, T - 30], [R - 6, T + 23], [w * 0.5, T + 17], [L + 8, T + 21]]; shape(c, flap.map(([x, y]) => [x + 3, y + 10] as P2), 'rgba(60,40,70,.5)', false); shape(c, flap, '#fbf3e4', false); shape(c, [[L + 6, T - 8], [w * 0.6, T - 12], [w * 0.6, T + 8], [L + 12, T + 11]], '#8d63b8', false); c.fillStyle = '#c9b8d6'; c.fillRect(w * 0.66, T - 10, w * 0.2, 9); c.fillRect(w * 0.66, T + 4, w * 0.13, 7);
   edge(c, L - 4, T - 26, R + 4, T - 30, 8, 1); edge(c, L + 8, T + 21, R - 6, T + 23, 6, 4); edge(c, L - 4, T - 26, L + 8, T + 21, 7, 7); edge(c, R + 4, T - 30, R - 6, T + 23, 7, 9); edge(c, L + 6, T + 20, L - 4, h * 0.36, 8, 11); edge(c, L - 4, h * 0.36, L + 2, h * 0.69, 7, 13); edge(c, L + 2, h * 0.69, L - 6, B, 8, 15); edge(c, R - 5, T + 22, R + 3, h * 0.36, 8, 17); edge(c, R + 3, h * 0.36, R - 3, h * 0.69, 7, 19); edge(c, R - 3, h * 0.69, R + 5, B - 4, 8, 21); edge(c, L - 6, B, R + 5, B - 4, 8, 23);
+}
+
+/** Toilet paper, straight from the roll: soft, a little crooked, with a row of holes after every square. What has been read goes back up into the roll. */
+export function roll(c: C, w: number, h: number): void {
+  const L = 34, R = w - 44, T = 62, sheet: P2[] = [[L + 2, T], [R, T], [R + 5, h * 0.42], [R - 2, h * 0.75], [R + 3, h + 4], [L - 5, h + 4], [L + 3, h * 0.7], [L - 4, h * 0.36]]; shape(c, sheet.map(([x, y]) => [x + 12, y + 9] as P2), INK, false); shape(c, sheet, '#f6eee4', false);
+  c.save(); c.beginPath(); sheet.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.clip(); for (let j = 0; j < 15; j++) for (let i = 0; i < 17; i++) { const x = L + 24 + i * 43 + (j % 2) * 21, y = T + 44 + j * 44; stroke(c, [[x - 5, y + 2, 0.6], [x, y - 2, 2], [x + 6, y + 1, 0.6]], 'rgba(176,160,176,.34)', 0.4, i + j * 12); } for (const [x, a] of [[0.26, 0.26], [0.7, 0.2]]) stroke(c, [[w * x, T, 2], [w * x + 14, h * 0.45, 13], [w * x - 8, h, 3]], `rgba(196,180,196,${a})`, 1.5, x * 10); c.restore();
+  for (const y of [0.4, 0.735]) { for (let x = L + 8, i = 0; x < R - 6; x += 21, i++) stroke(c, [[x, h * y + 2 * dice(i, 3), 2.2], [x + 10, h * y + 2 * dice(i, 4), 2.6]], 'rgba(98,74,110,.62)', 0.5, i); for (const x of [L, R + 2]) shape(c, [[x - 7, h * y - 7], [x + 7, h * y - 7], [x + (x < 99 ? 9 : -9), h * y + 1], [x + 7, h * y + 8], [x - 7, h * y + 8]], INK, false); }
+  edge(c, L + 2, T, L - 4, h * 0.36, 7, 11); edge(c, L - 4, h * 0.36, L + 3, h * 0.7, 6, 13); edge(c, L + 3, h * 0.7, L - 5, h, 7, 15); edge(c, R, T, R + 5, h * 0.42, 7, 17); edge(c, R + 5, h * 0.42, R - 2, h * 0.75, 6, 19); edge(c, R - 2, h * 0.75, R + 3, h, 7, 21);
+  // The roll lies across the top, and one looks into its right end.
+  shape(c, [[14, 12], [w - 32, 6], [w - 32, 84], [14, 88]], INK, false); shape(c, [[20, 18], [w - 32, 12], [w - 32, 78], [20, 81]], '#fffaf0', false); shape(c, [[20, 58], [w - 32, 54], [w - 32, 78], [20, 81]], '#d9cbd6', false); for (const y of [30, 44]) stroke(c, [[60, y + 2, 1], [w * 0.5, y - 1, 3], [w - 80, y, 1]], 'rgba(176,160,176,.5)', 0.6, y);
+  c.fillStyle = INK; c.beginPath(); c.ellipse(w - 32, 45, 27, 42, 0, 0, 7); c.fill(); c.fillStyle = '#efe3dc'; c.beginPath(); c.ellipse(w - 32, 45, 21, 35, 0, 0, 7); c.fill(); for (const k of [0.8, 0.62]) { c.strokeStyle = 'rgba(120,98,130,.7)'; c.lineWidth = 2; c.beginPath(); c.ellipse(w - 32, 45, 21 * k, 35 * k, 0, 0.4, 6.4); c.stroke(); } c.fillStyle = '#a57a4e'; c.beginPath(); c.ellipse(w - 32, 45, 10, 17, 0, 0, 7); c.fill(); c.fillStyle = INK; c.beginPath(); c.ellipse(w - 31, 46, 6.5, 12.5, 0, 0, 7); c.fill();
 }
 
 /** A piece of your fridge as a small picture of its own, shut, with a note under a magnet. */

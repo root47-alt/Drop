@@ -25,8 +25,8 @@ const HUM: Record<string, string> = { happy: 'happy', sly: 'sly', wide: 'gasp', 
 /** The hum she makes with a line. She cannot speak, so this is her voice. A line with a ~ is sung. */
 export function humFor(g: Game, p?: Pose, loud = 1, say?: T): void { const L = g.world.lumi; const m = say && TILDE.test(g.tr(say)) ? 'coo' : p?.mouth === 'laugh' ? 'giggle' : p?.mouth === 'grin' && p.eyes !== 'sly' ? 'proud' : HUM[p?.eyes ?? L.lastPose.eyes ?? 'calm'] ?? 'happy'; g.snd.hum(m, { vol: loud }); }
 
-/** Your lamp hangs up on the left, the window is behind her. */
-const LOOK = { you: { x: 0, y: 0.12 }, lamp: { x: -0.8, y: -0.85 }, window: { x: 0.95, y: -0.45 }, table: { x: 0, y: 0.95 }, candle: { x: -0.72, y: 0.7 }, ceiling: { x: 0.12, y: -1 } };
+/** Your lamp hangs up on the left, the window is behind her. Beyond 1 her lids cut the irises, so that one sees at once where she looks. */
+const LOOK = { you: { x: 0, y: 0.12 }, lamp: { x: -1.35, y: -1.2 }, window: { x: 1.4, y: -0.5 }, table: { x: 0, y: 1.4 }, candle: { x: -1.45, y: 1 }, ceiling: { x: 0.12, y: -1.8 } };
 /** Poses that move her in or out of the room also move the darkness. */
 export async function pose(g: Game, p: Pose, ms = 0): Promise<void> {
   const w = g.world, L = w.lumi, before = L.body; if (p.body === 'turn' && !w.count && !w.candle && g.run?.night === 7 && !g.run.endless && !w.moon) { w.moon = 1; g.snd.sfx('rise', { vol: 0.35 }); } if (p.body === 'gone' && before !== 'gone' && w.moon && g.finale !== 'stairs') { w.fly = 0; p = { ...p, wings: 'flap' }; } if (p.body === 'gone' && before !== 'gone') cutin(g, null); if (p.body) { w.outside = p.body === 'gone'; w.peek = p.body === 'gone' && !!p.eyes && p.eyes !== 'closed'; if (w.black) void lift(g); }
@@ -106,14 +106,14 @@ function beside(g: Game, list: readonly Stage[] = [], o: PlayOpt, l = g.ui.lines
   void (async () => { await null; /* the pose of the line itself comes first */ while (!over && i < list.length) await one(list[i++]); })(); return () => { over = true; while (i < list.length) void one(list[i++]); };
 }
 /** Her inner voice and the printed rules stand where a paper is held up beside her: it goes down for them. */
-function besides(g: Game): void { const s = g.world.slates; for (const x of ['bill', 'note'] as const) if (s.up(x)) s.away(x); }
+function besides(g: Game): void { const s = g.world.slates; for (const x of ['bill', 'roll', 'note'] as const) if (s.up(x)) s.away(x); }
 export async function play(g: Game, beats: readonly Beat[] | null | undefined, o: PlayOpt = {}): Promise<EndingId | null> {
   const ui = g.ui, w = g.world; if (!beats) return null; const you = g.data.name ? { name: g.data.name } : undefined, soft = you && { name: small(you.name, getLang()) }; // she writes your name small, she says it with a capital
   for (let i = 0; i < beats.length; i++) {
     const b = beats[i]; if ('write' in b && (b.on === 'glass' || b.on === 'fog')) await fx(g, 'window-shut'); const done = beside(g, 'meanwhile' in b ? b.meanwhile : undefined, o, ui.lines['say' in b ? 'speech' : 'write' in b ? 'writing' : 'paper' in b ? 'paper' : 'tell']);
     if ('write' in b || 'paper' in b) clearLeft(g);
     if ('say' in b) { if (b.pose) void pose(g, b.pose); if (b.near) closeUp(g, b.near); humFor(g, b.pose, 1, b.say); await ui.line('speech', b.say, you); if (b.near) closeUp(g, null); }
-    else if ('write' in b) { const own = b.write.en === '{habit}' && g.run ? habit(g.run) : null, text = own?.text ?? b.write, v = own ? { ...soft, ...own.v } : soft; if (b.pose) void pose(g, b.pose); scribble(g, b.on); ui.put('writing', text, v); if (b.on) w.slates.write(b.on, ui.lines.writing, () => marked(text, v), b); else { w.slates.free(); besides(g); } const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.next(); }
+    else if ('write' in b) { const own = b.write.en === '{habit}' && g.run ? habit(g.run) : null, text = own?.text ?? b.write, v = own ? { ...soft, ...own.v } : soft; if (b.pose) void pose(g, b.pose); scribble(g, b.on); ui.put('writing', text, v); if (b.on) w.slates.write(b.on, ui.lines.writing, () => marked(text, v), { ...b, write: text, v }); else { w.slates.free(); besides(g); } const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.next(); }
     else if ('paper' in b) { if (b.pose) void pose(g, b.pose); besides(g); g.snd.sfx('page', { vol: 0.6 }); await ui.line('paper', b.paper); }
     else if ('tell' in b) { if (b.pose) void pose(g, b.pose); if (b.on) w.slates.leave(b.tell, w.arms.busy); await ui.line('tell', b.tell); }
     else if ('ask' in b) {
