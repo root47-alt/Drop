@@ -595,7 +595,7 @@ export const LAMPS = {
   microphone: lamp({
     name: t('Microphone', 'Micrófono'),
     text: t(
-      'Starts with its volts. Each word that works: 15 more, for ever.',
+      'Starts with its volts. Each word that works: 15 more, forever.',
       'Empieza con sus voltios. Cada palabra que funcione: 15 más, para siempre.',
     ),
     colour: 'red',
@@ -628,7 +628,7 @@ export const LAMPS = {
   bicycle: lamp({
     name: t('Bicycle lamp', 'Luz de bicicleta'),
     text: t(
-      'Starts with its amps. Each round you have left when she flops: 2 more, for ever.',
+      'Starts with its amps. Each round you have left when she flops: 2 more, forever.',
       'Empieza con sus amperios. Cada ronda que te sobre cuando ella caiga: 2 más, para siempre.',
     ),
     colour: 'mint',
@@ -656,7 +656,7 @@ export const LAMPS = {
   stars: lamp({
     name: t('Star projector', 'Proyector de estrellas'),
     text: t(
-      'Starts with its amps. Each jackpot: 3 more, for ever.',
+      'Starts with its amps. Each jackpot: 3 more, forever.',
       'Empieza con sus amperios. Cada premio mayor: 3 más, para siempre.',
     ),
     colour: 'violet',
@@ -668,7 +668,7 @@ export const LAMPS = {
   tophat: lamp({
     name: t('Top hat', 'Sombrero de copa'),
     text: t(
-      'Starts with its amps. Each trick you use: 3 more, for ever.',
+      'Starts with its amps. Each trick you use: 3 more, forever.',
       'Empieza con sus amperios. Cada truco que uses: 3 más, para siempre.',
     ),
     colour: 'violet',

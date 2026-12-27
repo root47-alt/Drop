@@ -181,8 +181,8 @@ export const HOW_IT_WORKS = {
       'Llena su cabeza antes de que se acaben las lunas. Entonces se duerme y la noche es tuya.',
     ),
     t(
-      'Still sober? She takes a lamp home, and the night starts again. That costs your spare fuse.',
-      '¿Sigue sobria? Se lleva una lámpara y la noche empieza otra vez. Eso cuesta tu fusible de repuesto.',
+      'Not dizzy at the end? She takes a lamp home, and the night starts again. That costs your spare fuse.',
+      '¿No se mareó? Se lleva una lámpara y la noche empieza otra vez. Eso cuesta tu fusible de repuesto.',
     ),
     t('No fuse left: the lights go out. The run is over.', 'Sin fusible se va la luz. Se acabó la partida.'),
     t(
