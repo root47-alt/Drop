@@ -8,3 +8,8 @@ export function nextLine(bags: Record<string, number[]>, told: string[], list: s
   let bag = bags[list]?.length ? bags[list] : all, open = fresh(bag); if (!open.length) { bag = all; open = fresh(all); } if (!open.length) return -1;
   const i = open[Math.floor(random() * open.length)]; bags[list] = bag.filter((x) => x !== i && x < size); told.push(key(i)); return i;
 }
+/**
+ * The name under which a list is remembered: the night (`x`: Insomnia), whose words they are (`c` by candle, `q` once her mouth is off) and the moment.
+ * The game and tools/sim_lines.ts both ask here, so that the same words have the same name in every hand of the night.
+ */
+export const listName = (night: number | 'x', own: '' | 'c' | 'q', moment: string): string => `${night === 'x' ? 'x' : `n${night}`}${own}.${moment}`;

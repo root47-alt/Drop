@@ -1,7 +1,7 @@
 /** Does she repeat herself? Plays whole weeks with the real rules, notes every moment that she has a line for, and draws the lines the way the game does. node tools/sim_lines.ts [weeks]
  *  Prints how often a line came twice in a night (a second try after LIGHTS OUT is the same night), twice in a week, and how often a list was used up, so that she only made the face. */
 import type { Bark, Barks } from '../src/content/types.ts';
-import { nextLine } from '../src/game/lines.ts';
+import { listName, nextLine } from '../src/game/lines.ts';
 import { newBelief } from '../src/game/infer.ts';
 import { Rng } from '../src/game/rng.ts';
 import * as R from '../src/game/run.ts';
@@ -26,7 +26,7 @@ for (const bot of ['casual', 'reason', 'blind'] as Bot[]) {
           const k = `${list}#${i}`; said++; const was = tonight.get(k); if (was !== undefined) { twiceNight++; if (was !== attempt) twiceTry++; } tonight.set(k, attempt); if (week.has(k) && was === undefined) twiceWeek++; week.set(k, n);
         };
         for (run.hand = attempt && n === 5 ? 1 : 0; run.hand < R.handsIn(run); run.hand++) {
-          const h = R.prepareHand(run, R.doubleOffered(run) && rng.chance(0.4)), special = h.plan.special, own = special === 'candle' ? candle : barks[n]; let mute = special === 'quiet'; const list = (k: string): string => `n${n}${special === 'candle' ? 'c' : mute ? 'q' : ''}.${k}`, line = (k: keyof Barks): void => say(list(k), (mute ? quiet : own)[k]);
+          const h = R.prepareHand(run, R.doubleOffered(run) && rng.chance(0.4)), special = h.plan.special, own = special === 'candle' ? candle : barks[n]; let mute = special === 'quiet'; const list = (k: string): string => listName(n, special === 'candle' ? 'c' : mute ? 'q' : '', k), line = (k: keyof Barks): void => say(list(k), (mute ? quiet : own)[k]);
           line('deal'); if (rng.chance(0.3)) line('thrice'); let draws = 0;
           const on = (x: Happens): void => {
             if (special === 'smile' && draws >= 1) mute = true; if (x === 'youDodged' || x === 'called' || x === 'bare' || x === 'youTook') draws++;

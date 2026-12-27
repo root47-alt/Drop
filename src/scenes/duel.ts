@@ -7,7 +7,7 @@ import { likes } from '../content/faces.ts';
 import { extra, items } from '../content/index.ts';
 import { canFeed, deal, feed, give, isRisky, plan, shuffles, spare, take, touch, trusting, type Card, type HandState } from '../game/duel.ts';
 import { newBelief, observe, shifted, type Belief } from '../game/infer.ts';
-import { nextLine } from '../game/lines.ts';
+import { listName, nextLine } from '../game/lines.ts';
 import { changed, type Cue } from '../game/reader.ts';
 import { lights, nextOut, price, putOut, roll, type Ready } from '../game/run.ts';
 import { LIVE, PARTS, type Part } from '../game/talk.ts';
@@ -45,7 +45,7 @@ export class Duel {
   /** One of her short lines, as soon as the last thing has been read. `stay`: it stands there until the player does the next thing. */
   say(k: BarkKind, hold = 0, stay = false): void {
     // The house rule where the Blackout wins: what she says about who has got it would be the wrong way round. There her face says enough.
-    if (this.s?.cfg.lucky && WHO.includes(k)) { this.g.ui.soon(() => this.mood(k === 'youDodged' || k === 'sheTook')); return; } const { g, r } = this, l = this.barks[k], list = `${r.endless ? 'x' : `n${r.night}`}${this.o.candle ? 'c' : ''}${this.barks === this.o.barks ? '' : 'q'}.${k}`; if (!l?.length || (SMALL.includes(k) && g.ui.talking)) return; g.ui.soon(() => bark(g, this.line(list, l), hold, stay)); }
+    if (this.s?.cfg.lucky && WHO.includes(k)) { this.g.ui.soon(() => this.mood(k === 'youDodged' || k === 'sheTook')); return; } const { g, r } = this, l = this.barks[k], list = listName(r.endless ? 'x' : r.night, this.o.candle ? 'c' : this.o.quiet || this.barks !== this.o.barks ? 'q' : '', k); if (!l?.length || (SMALL.includes(k) && g.ui.talking)) return; g.ui.soon(() => bark(g, this.line(list, l), hold, stay)); }
   /** What she says next from one of her lists. When tonight has used it up, only the face that goes with it. */
   private line(list: string, l: readonly Bark[]): Bark | null { if (!l.length) return null; const i = nextLine(this.g.data.bags, (this.r.told ??= []), list, l.length), pose = l[Math.floor(Math.random() * l.length)].pose; return i >= 0 ? l[i] : pose ? { pose } : null; }
   private knows(k: keyof typeof TEACH): boolean { return this.g.data.taught.includes('t.' + k); }
