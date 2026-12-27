@@ -25,7 +25,7 @@ export class Arms {
   draw(cam: Mat, table: Mat, tint: RGB): void {
     if (this.a < 0.02) return; const t = this.art.palm, e = smooth(0.16, 1.25, this.t < 0 ? 9 : this.t); for (const s of this.strokes) {
       const [x, y] = apply(table, ...lie(s.now, 196 + 70 * Math.sin(Math.PI * e))), [ax] = this.shoulder(cam, s.side), far = ((ax - x) * s.side) / 700, r = s.side * clamp(0.12 + 0.95 * far, -0.75, 1.15), k = 0.36, q = this.lumi.light.rims.map((z) => ({ ...z, k: z.k * 0.7 }));
-      this.sleeve(cam, x + Math.sin(r) * 196, y - Math.cos(r) * 196, s.side, this.a, tint, 176); if (!t) continue; const at = (dx: number, dy: number): Mat => place(x + dx, y + dy, r, k * s.side, k * 0.94, t.w / 2, t.h * 0.7); this.g.sprite(t, at(10, 14), { alpha: this.a * 0.32, tint: [0, 0, 0] }); this.g.sprite(t, at(0, 0), { alpha: this.a, tint: tint.map((v) => v * 0.86) as RGB, rims: q });
+      this.sleeve(cam, x + Math.sin(r) * 196, y - Math.cos(r) * 196, s.side, this.a, tint, 176); if (!t) continue; const at = (dx: number, dy: number): Mat => place(x + dx, y + dy, r, k * -s.side /* thumbs inside */, k * 0.94, t.w / 2, t.h * 0.7); this.g.sprite(t, at(10, 14), { alpha: this.a * 0.32, tint: [0, 0, 0] }); this.g.sprite(t, at(0, 0), { alpha: this.a, tint: tint.map((v) => v * 0.86) as RGB, rims: q });
     }
   }
   private shoulder(cam: Mat, side: number): [number, number] { return this.lumi.at(cam, 566 + side * 168, 640); }

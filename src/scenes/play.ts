@@ -15,7 +15,7 @@ import { closeUp } from '../ui/closeup.ts';
 import { blotShape, paperShape } from '../ui/ink.ts';
 import { whole } from '../ui/loud.ts';
 import { S } from '../ui/strings.ts';
-import { direct, four, scribble } from './stagehand.ts';
+import { direct, four, notebook, scribble } from './stagehand.ts';
 import { trickText } from './hud.ts';
 
 /** Plays what the writers wrote: lines, poses, sounds, choices. Returns an ending when a choice leads to one. */
@@ -26,7 +26,7 @@ const HUM: Record<string, string> = { happy: 'happy', sly: 'sly', wide: 'gasp', 
 export function humFor(g: Game, p?: Pose, loud = 1, say?: T): void { const L = g.world.lumi; const m = say && TILDE.test(g.tr(say)) ? 'coo' : p?.mouth === 'laugh' ? 'giggle' : p?.mouth === 'grin' && p.eyes !== 'sly' ? 'proud' : HUM[p?.eyes ?? L.lastPose.eyes ?? 'calm'] ?? 'happy'; g.snd.hum(m, { vol: loud }); }
 
 /** Your lamp hangs up on the left, the window is behind her. Beyond 1 her lids cut the irises, so that one sees at once where she looks. */
-const LOOK = { you: { x: 0, y: 0.12 }, lamp: { x: -1.35, y: -1.2 }, window: { x: 1.4, y: -0.5 }, table: { x: 0, y: 1.4 }, candle: { x: -1.45, y: 1 }, ceiling: { x: 0.12, y: -1.8 } };
+const LOOK = { you: { x: 0, y: 0.12 }, lamp: { x: -1.35, y: -1.2 }, window: { x: 1.4, y: -0.5 }, table: { x: 0, y: 1.4 }, candle: { x: -1.45, y: 1 }, hand: { x: -1.35, y: 1.35 }, ceiling: { x: 0.12, y: -1.8 } };
 /** Poses that move her in or out of the room also move the darkness. */
 export async function pose(g: Game, p: Pose, ms = 0): Promise<void> {
   const w = g.world, L = w.lumi, before = L.body; if (p.body === 'turn' && !w.count && !w.candle && g.run?.night === 7 && !g.run.endless && !w.moon) { w.moon = 1; g.snd.sfx('rise', { vol: 0.35 }); } if (p.body === 'gone' && before !== 'gone' && w.moon && g.finale !== 'stairs') { w.fly = 0; p = { ...p, wings: 'flap' }; } if (p.body === 'gone' && before !== 'gone') cutin(g, null); if (p.body) { w.outside = p.body === 'gone'; w.peek = p.body === 'gone' && !!p.eyes && p.eyes !== 'closed'; if (w.black) void lift(g); }
@@ -102,7 +102,7 @@ function clearLeft(g: Game): void { const c = g.ui.hud.querySelector<HTMLElement
 
 /** The directions beside a line. They start with it. When the reader is faster, the rest happens at once. */
 function beside(g: Game, list: readonly Stage[] = [], o: PlayOpt, l = g.ui.lines.tell): () => void {
-  let i = 0, over = false; const far = (): number => { const n = l.typing ? l.el.querySelectorAll('.c').length : 0; return n ? l.el.querySelectorAll('.c.in').length / n : 1; }; const one = async (b: Stage): Promise<void> => { if ('pose' in b) await pose(g, b.pose, over ? 0 : b.ms); else if ('fx' in b) await fx(g, b.fx, o); else if ('show' in b) cutin(g, b.show); else if ('four' in b) await four(g, b.four); else if (over) return; else if ('at' in b) await g.dir.until(() => over || far() >= b.at); else await g.wait(b.wait); };
+  let i = 0, over = false; const far = (): number => { const n = l.typing ? l.el.querySelectorAll('.c').length : 0; return n ? l.el.querySelectorAll('.c.in').length / n : 1; }; const one = async (b: Stage): Promise<void> => { if ('pose' in b) await pose(g, b.pose, over ? 0 : b.ms); else if ('fx' in b) await fx(g, b.fx, o); else if ('show' in b) cutin(g, b.show); else if ('four' in b) await four(g, b.four); else if ('book' in b) await notebook(g, b.book); else if (over) return; else if ('at' in b) await g.dir.until(() => over || far() >= b.at); else await g.wait(b.wait); };
   void (async () => { await null; /* the pose of the line itself comes first */ while (!over && i < list.length) await one(list[i++]); })(); return () => { over = true; while (i < list.length) void one(list[i++]); };
 }
 /** Her inner voice and the printed rules stand where a paper is held up beside her: it goes down for them. */
@@ -125,7 +125,7 @@ export async function play(g: Game, beats: readonly Beat[] | null | undefined, o
     else if ('at' in b) continue;
     else if ('wait' in b) { if (b.wait >= 900) ui.hush(); await g.wait(b.wait); }
     else if ('show' in b) cutin(g, b.show);
-    else if ('four' in b) await four(g, b.four);
+    else if ('four' in b) await four(g, b.four); else if ('book' in b) await notebook(g, b.book);
     else if ('do' in b) { const show: (() => Promise<unknown>)[] = [], e = effects(g, b.do, show); if (e) return e; for (const f of show) await f(); }
     else if ('if' in b) { const e = await play(g, g.run && holds(g.run, b.if) ? b.then : b.else, o); if (e) return e; }
     done();
