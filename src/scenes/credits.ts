@@ -28,7 +28,7 @@ const SECS: Record<Roll, number> = { room: 40, moon: 40, door: 15 };
 
 /** The real credits: the electricity bill of the week runs past while she sits there and has opinions. Resolves when they are over or skipped. */
 export async function credits(g: Game, kind: Roll = 'room'): Promise<void> {
-  const w = g.world, L = w.lumi, snd = g.snd; g.ui.hush(); if (!w.black) await toBlack(g, 360); clear(g.ui.layer); clear(g.ui.top); const s = new Stage(g), seen = g.data.endings.some((x) => x === 'moonrise' || x === 'stairs'); s.box.classList.add('en-front', 'tm-noMenu' /* no week is running: Esc leaves, like Backspace */);
+  const w = g.world, L = w.lumi, snd = g.snd; g.ui.hush(); if (!w.black) await toBlack(g, 360); w.slates.clear(); /* half of what she wrote on the window would look out behind the bill */ clear(g.ui.layer); clear(g.ui.top); const s = new Stage(g), seen = g.data.endings.some((x) => x === 'moonrise' || x === 'stairs'); s.box.classList.add('en-front', 'tm-noMenu' /* no week is running: Esc leaves, like Backspace */);
   // She sits to the right of the bill. Moving the camera alone would show where the room ends.
   const seat = (): void => { w.look(-175, 6, 1.14, true); L.aside.x.snap(225); };
   if (kind === 'moon') { s.room({ moon: 1, open: true, bulbs: 0 }); w.look(-492, -282, 1.9, true); snd.ambience('dark'); g.playMusic('moonrise', 1.5); }
@@ -53,7 +53,7 @@ export async function credits(g: Game, kind: Roll = 'room'): Promise<void> {
   const from = 1130, end = (): number => Math.min(120, 1080 - 210 - b.height); let to = end(), base = (from - to) / SECS[kind], y = from, v = 0, hold = false, push = 0, still = 0, t = 0, kissed = false; const done = new Set<string>();
   // Another language makes another paper. It goes on where the old one was.
   s.undo(onLang(() => { const old = b; b = print(); old.el.remove(); if (y < 0) y *= b.height / old.height; to = end(); base = (from - to) / SECS[kind]; b.el.style.transform = `translateY(${y}px)`; if (kissed) b.rows.find((r) => r.id === 'harm')?.el.append(paid()); }));
-  g.listen({ down: () => { hold = true; return true; }, up: () => { hold = false; }, key: (k) => { if (k === 'ok' || k === 'down') { push = 2400; return true; } return false; } });
+  s.undo(g.listen({ down: () => { hold = true; return true; }, up: () => { hold = false; }, key: (k) => { if (k === 'ok' || k === 'down') { push = 2400; return true; } return false; } })); /* after MOONRISE the knock on the door comes in the same breath: it has to hear the next click */
   s.tick((dt) => {
     const k = (g.ui.fast ? 24 : 1) * g.dir.speed; t += dt; push = Math.max(0, push - dt * 4200); v += (base * (hold ? 8 : 1) * k + push - v) * Math.min(1, dt * 7); y = Math.max(to, y - v * dt); b.el.style.transform = `translateY(${y}px)`; if (kind !== 'door' && Math.floor(t / 3.6) !== Math.floor((t - dt) / 3.6)) L.sway(Math.random() < 0.5 ? 0.7 : -0.7);
     for (const r of b.rows) if (!done.has(r.id) && y + r.y < 730) { done.add(r.id); cues[r.id]?.(); if (r.id === 'harm' && !kissed) { kissed = true; const p = paid(); r.el.append(p); p.animate([{ transform: 'rotate(-30deg) scale(2.2)', opacity: 0 }, {}], { duration: 200, easing: 'cubic-bezier(.2,1.5,.4,1)' }); } }

@@ -74,7 +74,7 @@ export class Ui {
   private go(): void { const w = this.waiter; this.waiter = null; for (const l of Object.values(this.lines)) l.el.classList.remove('ready'); w?.(); }
   private key(k: Key): boolean {
     const p = this.pick; if (p) {
-      const n = p.els.length, move = (d: number) => { let i = p.i; for (let s = 0; s < n; s++) { i = (i + d + n) % n; if (!p.els[i].disabled) break; } this.focus(i); };
+      const n = p.els.length, move = (d: number) => { let i = p.i; for (let s = 0; s < n; s++) { i = (i + d + n) % n; if (!p.els[i].disabled) break; } if (i !== p.i) { this.focus(i); return; } /* nothing that way: it nods, as everywhere */ p.els[i].animate([{ translate: `0 ${d < 0 ? -9 : 9}px` }, { translate: '0 0' }], { duration: 170, easing: 'ease-out' }); this.onSound('ui_move'); };
       if (k === 'left' || (k === 'up' && p.cols < 2)) move(-1); else if (k === 'right' || (k === 'down' && p.cols < 2)) move(1); else if (k === 'up') move(-p.cols); else if (k === 'down') move(p.cols); else if (k === 'ok') { if (p.age < LOCK && !this.fast) return true; if (p.i < 0) move(1); else p.els[p.i].click(); } else return false; return true;
     }
     return k === 'ok' ? this.tap() : false;

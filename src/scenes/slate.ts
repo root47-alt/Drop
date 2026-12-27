@@ -143,6 +143,8 @@ type Rule = NonNullable<Kept['lines']>[number];
 interface Slate { on: Spot; /** On the bill and the roll: how many lines are older than this one, whether you write it, and how many of your letters are there already. */ upto?: number; you?: boolean; auto?: number; c: HTMLCanvasElement; tex: Tex; mesh: Mesh; say: () => string; laid: Laid; above: readonly T[]; mirrored: boolean; seed: number; /** Where the text starts on the picture. */ x: number; y: number; shown: number; alpha: number; to: number; /** Where its middle lies on the table, how it is turned, how big it is. */ px: number; py: number; r: number; k: number; /** How far a hand has wiped over it, in its own pixels. */ clean?: number; /** Nobody wipes this. */ stays?: T; /** It comes to light when the hand has gone over it. */ under?: boolean }
 /** Where an older line goes when a new one needs the middle: beside her arms, left and right. */
 const OLD = [{ px: 1716, py: 176, r: 0.12 }, { px: 226, py: 262, r: -0.11 }, { px: 1694, py: 338, r: -0.06 }, { px: 268, py: 420, r: 0.08 }] as const;
+/** Where the one word is that she missed when she wiped the table. */
+const MISSED = 1700;
 const NONE: Laid = { list: [], size: 60, w: 0, h: 0 };
 const still = (): string => '';
 
@@ -166,10 +168,12 @@ export class Slates {
     if (s) { s.say = say; s.laid = laid; this.start(s); } else { this.aside(on); this.list.push((s = this.make(on, laid, say, o.above ?? [], !!o.mirrored))); } this.now = s; this.line = line; line.el.classList.add('slated'); if (o.mirrored) line.el.classList.add('slowly');
   }
   /** Something that is there at once, and that nobody wipes away: the word she missed. */
-  leave(text: T, wiping = false): void { this.list = this.list.filter((x) => { if (x.stays) this.g.free(x.tex); return !x.stays; }); const say = (): string => quoted(tr(text)), laid = lay(say(), { wide: 420, high: 130, sizes: [118, 100, 86, 74, 62], seed: 41 }); if (!laid.list.length) return; const s = this.make('table', laid, say); Object.assign(s, { px: 1700, py: 214, r: 0.07, k: 0.8, stays: text, ...(wiping ? { under: true, to: 0 } : {}) }); this.bend(s); this.fill(s); this.list.push(s); }
+  leave(text: T, wiping = false): void { this.list = this.list.filter((x) => { if (x.stays) this.g.free(x.tex); return !x.stays; }); const say = (): string => quoted(tr(text)), laid = lay(say(), { wide: 420, high: 130, sizes: [118, 100, 86, 74, 62], seed: 41 }); if (!laid.list.length) return; const s = this.make('table', laid, say); Object.assign(s, { px: MISSED, py: 214, r: 0.07, k: 0.8, stays: text, ...(wiping ? { under: true, to: 0 } : {}) }); this.bend(s); this.fill(s); this.list.push(s); }
   /** A paper is held up beside her. */ get beside(): boolean { return this.list.some((s) => held(s.on) && s.to === 1); }
   up(on: Spot): boolean { return this.list.some((s) => s.on === on && s.to === 1); }
   get left(): T | null { return this.list.find((s) => s.stays)?.stays ?? null; }
+  /** The word that nobody wiped away makes room: further right in the evening, where the narrator's box would cover half of it, and gone (null) in the endings, where other things stand on that side of the table. The next night puts it back. */
+  budge(dx: number | null): void { for (const s of this.list) if (s.stays) { if (dx === null) s.to = 0; else { s.px = MISSED + dx; this.bend(s); } } }
   /** What lay in the middle makes room. Dust with words in it goes to the side of the table, an empty patch is used up. */
   aside(on?: Spot): void { let i = 0; for (const o of [...this.list].reverse()) { if (o.stays || o.clean !== undefined) continue; if (o.on !== 'table') { if (!on || o.on === on || place3(on) === place3(o.on)) o.to = 0; continue; } const p = OLD[i]; if (!p || !o.laid.list.length) { o.to = 0; continue; } i++; if (o.px === p.px && o.py === p.py) continue; Object.assign(o, p, { k: Math.min(0.6, 470 / o.c.width), alpha: 0, to: 0.66 }); this.bend(o); } if (!on || this.now?.to !== 1) this.free(); }
   /** One kind of thing is taken away. */

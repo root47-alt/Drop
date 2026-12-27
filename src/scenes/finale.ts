@@ -70,7 +70,7 @@ export async function lastCards(g: Game, d: Duel, lost = false): Promise<boolean
       await d.hers(); if (!d.s.over) continue; await d.close(); return lose();
     }
     await play(g, c.tookIt); const odd = d.s.you.find((x) => x.sym === 'blackout')!.id, other = d.s.you.find((x) => x.id !== odd)!.id; await d.hover(odd); const asked = await play(g, c.asks); if (asked) return end(asked);
-    const hold = g.robot ? true : (await g.ui.choose([{ t: S.hold }, { t: S.let }], { cols: 2, cls: 'side' })) === 0; g.ui.hush();
+    const hold = g.robot ? true : (await g.ui.choose([{ t: S.hold }, { t: S.let }], { cols: 1, cls: 'side' /* here one stands below the other */ })) === 0; g.ui.hush();
     // Her hand does what the narrator says, while he says it.
     if (hold) { await play(g, c.heldOn.slice(0, -1)); await d.hover(other); await play(g, c.heldOn.slice(-1)); await d.giveCard(other, [], false); return end(moonOr(g)); }
     const told = play(g, c.letGo.slice(0, 1)); await g.wait(500); await d.giveCard(odd, [], false); await told; await play(g, c.letGo.slice(1));
