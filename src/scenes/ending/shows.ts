@@ -9,13 +9,14 @@ import { getLang } from '../../engine/i18n.ts';
 import { spaceless, words } from '../../engine/words.ts';
 import { INK, area, data, group, hatch, line, round, sheetBack, svg } from '../../ui/scrap.ts';
 import { E } from '../../ui/strings_ending.ts';
-import { blanket, bus, calendar, cup, hand, leaf, leg, note, spoons, zapper } from './props.ts';
+import { blanket, calendar, hand, leaf, leg, note, spoons, zapper } from './props.ts';
 import { across, type Across } from './across.ts';
 import { handset, knobs } from './handset.ts';
 import { Silk, kneeLine, knees } from './silk.ts';
 import { PLH6, PLW6, VH, VW, caseBack, caseFront, lamp6, palm, pinned, plate6 } from './vitrine.ts';
 import { bubble } from '../phone/shell.ts';
 import { BENH, BENW, COUNTER, DUSTH, DUSTW, TILLH, TILLW, WATH, WATW, bench, cardigan, counterTop, ding, dustJar, gluedWing, lampWall, needle, till, wattHand } from './watts.ts';
+import { STH, STW, arriving, coffee, led } from './minute.ts';
 import { FLH, FLW, LIH, LIW, flight, landing3, landing5, lift, street, type Lift } from './stairs.ts';
 import { MOONLIGHT, embers, front, plate, steam, toast, toaster, under } from './kitchen.ts';
 import { DH, DW, DX, DY, HALL_H, boot, boots, chain, door, hallSheet, slipped, stairwell, toes, umbrella, underDoor } from './hall.ts';
@@ -183,7 +184,7 @@ const sleep: Show = {
   cues: {
     'pose:gone': done, 'You write "haha"': (s) => { const ha = s.g.tr(E.haha); chat8.parentElement!.classList.add('on'); void (async () => { await s.g.wait(500); for (const ch of ha) { chat8.textContent += ch; s.g.snd.sfx('ui_type'); await s.g.wait(240); } await s.g.wait(500); await s.lids(0.55, 700); await s.lids(0.3, 500); s.g.snd.hum('sleepy', { vol: 0.35, rate: 0.8 }); await s.lids(1, 1100); })(); },
     'fx:black': async (s) => { await s.lids(1, 260); s.dark(); s.g.gfx.post.lids = 0; void phone8.out({}, 60); s.w.look(0, 0, 1, true); return true; }, 'fx:tap': (s) => { s.g.snd.sfx('tap', { vol: 0.5 }); }, '3:04. Something taps': (s) => { const t = s.put(h('div.en-glowtime', null, '3:04'), { x: 960, y: 420, a: 0 }); void t.to({ a: 1 }, 700, inOutQuad); clock8 = t; void s.g.wait(1300).then(() => s.g.snd.sfx('tap', { vol: 0.5, pan: -0.1 })); }, wait: (s) => { void clock8.out({}, 700); },
-    'fx:dawn': (s) => { s.room({ noon: 0.8, dusk: 1, bulbs: 0 }); s.dark(); s.g.snd.ambience('evening'); const c = s.clock('4:07', { x: 1560, y: 706, r: 3 }); c.el.classList.add('en-day'); const n = s.put(note('tick').replace(/<path[^>]*2f7a52[^>]*>/, ''), { x: 800, y: 770, r: -9, k: 0.8 }); note8 = n; return true; }, 'fx:light': async (s) => { s.g.gfx.post.lids = 1; s.g.gfx.post.fade = 0; s.w.black = false; await s.lids(0.4, 700); await s.lids(0.75, 380); await s.lids(0, 700); return true; },
+    'fx:dawn': (s) => { s.room({ noon: 0.8, dusk: 1, bulbs: 0 }); s.dark(); s.g.snd.ambience('evening'); s.clock('4:07', { x: 1560, y: 706, r: 3 }, true); const n = s.put(note('tick').replace(/<path[^>]*2f7a52[^>]*>/, ''), { x: 800, y: 770, r: -9, k: 0.8 }); note8 = n; return true; }, 'fx:light': async (s) => { s.g.gfx.post.lids = 1; s.g.gfx.post.fade = 0; s.w.black = false; await s.lids(0.4, 700); await s.lids(0.75, 380); await s.lids(0, 700); return true; },
     'i played for both': (s) => { s.g.playMusic('gone', 6); void note8.out({ y: 640, k: 1.2 }, 200); s.write('page'); s.leaf(3); }, 'And on the back of your left hand': (s) => { s.write('air'); s.g.ui.hush(); hand8 = s.put(h('div.en-hands', null, h('i', { html: hand(0, false) }), h('i', { html: hand(1) }), h('i', { html: hand(0) })), { x: 930, y: 1860, r: -4, k: 0.93 }); void hand8.to({ y: 612 }, 620); grip(0); s.g.snd.hum('curious', { vol: 0.5 }); },
     'You close your hand': (s) => { void (async () => { for (let i = 0; i < 9 && !s.over; i++) { grip(1); void hand8.to({ k: 0.89, r: -7 }, 120); s.g.snd.sfx('press', { vol: 0.3 }); if (!i) s.g.snd.hum('happy', { vol: 0.6 }); await s.g.wait(1300); grip(2); void hand8.to({ k: 0.93, r: -4 }, 200); if (!i) s.g.snd.hum('sleepy', { vol: 0.7 }); await s.g.wait(1700); } })(); },
   },
@@ -204,20 +205,35 @@ const winner: Show = {
 let card9 = -1;
 
 // ================================================================ 10 ONE MORE GAME: it is always the same minute
+/** 3:04, and it stays 3:04. The bus is painted while she deals. */
+let nine10: ReturnType<typeof arriving>, card10: Prop | null = null;
 const onemore: Show = {
   enter: (s) => {
-    const { g, w, L } = s; w.clearCards(); w.ritual = 0; L.hands = 'cards'; time = s.clock('3:04', { x: 300, y: 660, r: -4, k: 0.98 }); void time.set({ x: -300 }).to({ x: 270 }, 400); let id = 100, t = 0, pile = 0; 
-    // Hands that nobody will remember: dealt, played, swept away, a little faster every time.
-    s.tick((dt) => { t -= dt; if (t > 0) return; const n = w.hers.length + w.you.length; if (n < 9 && !pile) { const mine = n % 2 === 1, c = w.add({ id: id++, sym: mine ? SYMBOLS[(id * 5) % SYMBOLS.length] : 'blackout', bow: false }, mine ? 'you' : 'lumi'); c.jump(960, 330, 0.4, 0.7); (mine ? w.you : w.hers).push(c.id); w.layout(); g.snd.sfx('card_deal', { vol: 0.35 }); t = 0.13; } else if (!pile) { pile = 1; t = 1.5; } else { const c = w.you.pop() ?? w.hers.pop(); if (c === undefined) { pile = 0; t = 0.5; return; } const v = w.cards.get(c)!; v.zone = 'fly'; v.to(960, -260, 1, 0.7); void g.wait(420).then(() => w.cards.delete(c)); w.layout(); g.snd.sfx('card_take', { vol: 0.25 }); t = 0.1; } });
+    const { g, w, L } = s; w.clearCards(); w.ritual = 0; L.hands = 'cards'; card10 = null; nine10 = g.wait(1200).then(arriving); time = s.clock('3:04', { x: 180, y: 872, r: -2, k: 0.74 }); void time.set({ x: -300 }).to({ x: 180 }, 420); let id = 100, t = 0, n = 0, pile = 0, round = 0;
+    // Hands that nobody will remember. The cards come up from the table and go back to it, a little faster every time, and never in front of her eyes: she wants to be looked at.
+    s.tick((dt) => {
+      const low = g.ui.lines.tell.on; t -= dt;
+      if (t <= 0) {
+        const quick = Math.max(0.55, 1 - round * 0.12); if (!pile && n < 9) { const mine = n++ % 2 === 1, c = w.add({ id: id++, sym: mine ? SYMBOLS[(id * 5) % SYMBOLS.length] : 'blackout', bow: false }, mine ? 'you' : 'lumi'); c.jump(960, mine ? 760 : 930, 0.4, 0.7); (mine ? w.you : w.hers).push(c.id); g.snd.sfx('card_deal', { vol: 0.35 }); t = 0.13 * quick; }
+        else if (!pile) { pile = 1; t = 1.6 * quick; }
+        else { const mine = w.you.length >= w.hers.length, c = (mine ? w.you : w.hers).pop(); if (c === undefined) { pile = n = 0; round++; t = 0.5 * quick; } else { const v = w.cards.get(c)!; v.zone = 'fly'; v.flip.to = 0; v.to(960, 1240, mine ? 0.5 : -0.4, 0.8); void g.wait(420).then(() => w.cards.delete(c)); g.snd.sfx('card_take', { vol: 0.25 }); t = 0.09 * quick; } }
+        w.layout();
+      }
+      // While somebody tells something, your own cards wait below, and not half behind the words.
+      for (const c of w.you) { const v = w.cards.get(c); if (v) v.y.to = Math.min(v.y.to, 1090) + (low ? 260 : 0); }
+    });
   },
   cues: {
-    "Don't look at the clock": (s) => { void time.to({ r: 8 }, 120).then(() => time.to({ r: -4 }, 300)); }, 'Much later': (s) => { const p = s.drop(cup(), { x: 1640, y: 1300 }, { x: 1660, y: 740, k: 1.12, r: 2 }, 420); p.el.append(h('i.en-steam', { html: svg(160, 200, [0, 1, 2].map((i) => line([[40 + i * 40, 190, 3], [26 + i * 40, 130, 9], [54 + i * 40, 70, 9], [36 + i * 40, 10, 2]], '#fff3dc', i)).join('')) })); void time.to({ r: 5, k: 1.12 }, 180).then(() => time.to({ r: -4, k: 0.98 }, 260)); },
-    'Down in the street': (s) => { const p = s.panel(svg(700, 420, area([[-10, -10], [710, -10], [710, 430], [-10, 430]], '#241a45', false) + area([[-10, 300], [710, 290], [710, 430], [-10, 430]], '#120b26', false) + line([[-10, 300, 5], [350, 294, 9], [710, 290, 5]], INK, 3) + hatch(30, 40, 200, 200, '#1a1233', { gap: 26, width: 9 })), 700, 420, { x: -500, y: 250, r: -5 }), b = h('div.en-bus', { html: bus() }, h('b', null, '9')); b.style.left = '-560px'; p.inner.append(b); void p.to({ x: 460, y: 264, r: 2, k: 0.88 }, 420); s.g.snd.sfx('page', { rate: 0.8 }); let x = -560; s.tick((dt) => { x += (40 - x) * dt * 0.22 * Math.max(0.05, 1 - Math.max(0, x + 260) / 300); b.style.left = `${x}px`; }); },
+    // She lays a card over the clock. Later it has slipped off, and it did not help.
+    "Don't look at the clock": (s) => { void s.said(0.4).then(() => { if (s.over) return; card10 = s.drop(h('img.en-card', { src: 'art/cards/back.webp', alt: '' }), { x: 760, y: 700, r: 40, k: 0.7 }, { x: 176, y: 866, r: -8, k: 1 }, 380); s.g.snd.sfx('card_place'); void s.g.wait(330).then(() => { void time.to({ r: 3, k: 0.71 }, 90).then(() => time.to({ r: -2, k: 0.74 }, 200)); }); }); },
+    'Much later': async (s) => {
+      await s.lids(1, 220); await s.g.wait(500); if (s.over) return; void card10?.out({ x: 60, y: 1320, r: -60 }, 420); card10 = null; const cup = await coffee(); if (s.over) return; s.drop(cup, { x: 1730, y: 1400 }, { x: 1744, y: 842, k: 0.8, r: 0 }, 420); void s.lids(0, 360).then(() => { void time.to({ r: 2, k: 0.82 }, 180).then(() => time.to({ r: -2, k: 0.74 }, 260)); });
+    },
+    'Down in the street': async (s) => { const { el, bus } = await nine10; if (s.over) return; const p = s.panel(el, STW, STH, { x: -520, y: 262, r: -5 }); bus.style.transform = 'translateX(-700px)'; void p.to({ x: 452, y: 268, r: 1.6, k: 0.9 }, 420); s.g.snd.sfx('page', { rate: 0.8 }); s.g.snd.sfx('wind', { vol: 0.3, rate: 1.3 }); let t = 0; s.tick((dt) => { t += dt; bus.style.transform = `translate(${(-112 - 588 * Math.exp(-t / 3.2)).toFixed(1)}px, ${(Math.sin(t * 46) * 0.9).toFixed(1)}px)`; }); },
     'Last one. I PROMISE': (s) => { s.w.look(0, -24, 1.06); },
   },
   leave: (s) => s.g.wait(200), rest: (s) => s.room({ open: true, her: { eyes: 'happy', mouth: 'smile', ant: 'right', wings: 'droop' } }),
 };
-
 /** When she has turned to the moon it lights her face. Without this little bit more her eyes keep the pink glow of the dark, and that look is for LIGHTS OUT. */
 const MOONLIT = 0.42;
 

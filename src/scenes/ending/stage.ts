@@ -9,7 +9,7 @@ import { E } from '../../ui/strings_ending.ts';
 import { card } from '../../ui/cutin.ts';
 import type { PlayOpt } from '../play.ts';
 import { bubble } from '../phone/shell.ts';
-import { clock } from './props.ts';
+import { led, radio } from './minute.ts';
 
 /** Everything an ending needs besides the room and her: things that lie, drop, fly and pop up. They lie under the lines, so the words stay readable. */
 export interface At { x: number; y: number; k: number; r: number; a: number }
@@ -75,7 +75,8 @@ export class Stage {
     const c: P2[] = [[8 + wob(1, seed) * 6, 10], [w - 8, 8 + wob(2, seed) * 7], [w - 10 + wob(3, seed) * 6, hh - 10], [10, hh - 8 + wob(4, seed) * 6]], box = h('div.en-in', typeof inner === 'string' ? { html: inner } : null, typeof inner === 'string' ? null : inner); box.style.clipPath = `polygon(${c.map(([x, y]) => `${x}px ${y}px`).join(',')})`;
     const p = this.put(h('div.en-panel', { style: { width: `${w}px`, height: `${hh}px` } }, h('i.en-shade', { html: svg(w + 30, hh + 30, `<path d="${poly(c.map(([x, y]) => [x + 14, y + 18]))}" fill="${INK}" opacity=".7"/>`) }), box, h('i.en-frame', { html: svg(w, hh, outline(c, 10, INK, seed, false)) })), at) as Panel; p.inner = box; return p;
   }
-  clock(time: string, at: Partial<At> = {}): Prop & { time: (t: string) => void } { const b = h('b', null, time), p = this.put(h('div.en-clock', null, h('i', { html: clock() }), b), at) as Prop & { time: (t: string) => void }; p.time = (t) => { if (b.textContent === t) return; b.textContent = t; b.animate([{ opacity: 0.2, transform: 'translateY(6px)' }, {}], { duration: 260 }); this.g.snd.sfx('ui_move', { vol: 0.5, rate: 0.7 }); }; return p; }
+  /** The clock by the bed. `day`: the sun is on it. */
+  clock(time: string, at: Partial<At> = {}, day = false): Prop & { time: (t: string) => void } { let now = time; const b = h('b', { html: led(time, day) }), p = this.put(h('div.en-clock', null, h('i', { html: radio() }), b), at) as Prop & { time: (t: string) => void }; p.time = (t) => { if (now === t) return; now = t; b.innerHTML = led(t, day); b.animate([{ opacity: 0.2, transform: 'translateY(6px)' }, {}], { duration: 260 }); this.g.snd.sfx('ui_move', { vol: 0.5, rate: 0.7 }); }; return p; }
   /** Her ID, the same card that she leaves on the first night. */
   id(at: Partial<At> = {}): Prop { return this.put(card(this.g, h('img', { src: 'art/cut/id.webp', alt: '' })), at); }
   /** A photo is taken. */
