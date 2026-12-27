@@ -12,7 +12,8 @@ import { Pockets } from './pockets.ts';
 import { SlipSheet } from './slipsheet.ts';
 
 export class Hud {
-  readonly el = h('div.tb');
+  /** Nobody sees it before there is something to read on it. */
+  readonly el = h('div.tb.gone');
   readonly labels = h('div.tb-labels');
   readonly head: HeadGauge;
   readonly meter: ChargeMeter;
