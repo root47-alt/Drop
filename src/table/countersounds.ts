@@ -34,7 +34,8 @@ export class CounterSounds {
     this.snd.sfx('dust', { vol: 0.5 });
   }
 
-  noDust(): void {
+  /** No, not like that: too expensive, too early, or it does not work there. */
+  notPossible(): void {
     this.snd.sfx('ui_deny', { vol: 0.8 });
   }
 

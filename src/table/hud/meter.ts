@@ -140,9 +140,16 @@ export class ChargeMeter {
     return h('i', { style: { backgroundImage: `url(${trickUrl(trick)})` } }, text);
   }
 
-  /** Can the switch be flipped right now? */
-  allow(on: boolean): void {
+  /** Can the switch be flipped right now? If not, somebody may still pull at it. */
+  allow(on: boolean, onTooEarly: (() => void) | null = null): void {
     this.lever.disabled = !on;
+    this.lever.onpointerdown = onTooEarly; // a locked button gets no click
+  }
+
+  /** It only rattles, and the number of missing pairs jumps at you. */
+  rattle(): void {
+    this.lever.animate([{ rotate: '-2deg' }, { rotate: '2deg' }, { rotate: '0deg' }], 180);
+    this.prize.animate([{ scale: 1.3 }, { scale: 1 }], { duration: 260, easing: 'ease-out' });
   }
 
   /** The knife switch goes down with a clack, and up again. */

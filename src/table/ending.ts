@@ -1,0 +1,127 @@
+/**
+ * How a run ends: a painting fills the screen, a few lines are said, and then somebody takes a photo of it.
+ * The words: src/content/endinglines.ts. Which run ends in which picture: src/rules/endings.ts.
+ */
+import { ENDING_WORDS, type Line } from '../content/endinglines.ts';
+import { ENDING } from '../content/frame.ts';
+import { h } from '../engine/dom.ts';
+import type { T } from '../engine/i18n.ts';
+import type { Game } from '../game.ts';
+import { ENDING_IDS, type EndingId } from '../rules/endings.ts';
+import { hurry } from '../ui/corners.ts';
+import { snug } from '../ui/loud.ts';
+import { print } from '../ui/parts.ts';
+import { PINK, svg, swash } from '../ui/scrawl.ts';
+import type { Voice } from '../ui/ui.ts';
+import { pictureOf } from './frame/endingphoto.ts';
+import { press, stampMark } from './frame/stamp.ts';
+import './ending.css';
+
+/** The photo, without its paper. */
+const WIDTH = 1296;
+const HEIGHT = 741;
+/** The white paper below it. There stand the name and the last sentence. */
+const FOOT = 196;
+const NAME_HIGH = 98;
+/** To the right of it stands how many you have seen. */
+const NAME_WIDE = 1010;
+const CLOSER_HIGH = 88;
+
+const FADE_MS = 700;
+const PHOTO_MS = 640;
+
+/** Resolves when you have seen it. The next page may be built below it already while it fades. */
+export async function showEnding(g: Game, id: EndingId): Promise<void> {
+  const page = new EndingPage(g, id);
+  const stopHurrying = hurry(g); // ">>" in the corner leads to the photo at once
+  await page.open();
+  await page.tell();
+  stopHurrying();
+  await page.takePhoto();
+  await g.ui.next();
+  page.leave();
+}
+
+class EndingPage {
+  private readonly picture: HTMLImageElement;
+  private readonly name = h('h1');
+  private readonly closer = h('p');
+  private readonly photo: HTMLElement;
+  private readonly root: HTMLElement;
+
+  constructor(
+    private readonly g: Game,
+    private readonly id: EndingId,
+  ) {
+    this.picture = h('img', { src: pictureOf(id), alt: '', draggable: false }) as HTMLImageElement;
+    this.photo = print(this.picture, WIDTH, HEIGHT, { seed: 5, pad: 26, foot: FOOT, cls: 'ed-photo' });
+    this.photo.append(h('div.ed-foot', { style: `height:${FOOT}px` }, this.name, this.closer));
+    this.root = h(
+      'div.ed',
+      null,
+      h('div.ed-stroke', { html: svg(2100, 520, swash(2100, 520, { seed: 4, fill: PINK })) }),
+      this.photo,
+    );
+  }
+
+  /** The painting comes out of the dark, a little too close, and slowly moves away for as long as somebody talks. */
+  async open(): Promise<void> {
+    const { g, root, picture } = this;
+    await picture.decode().catch(() => {});
+    g.ui.hush();
+    g.ui.hud.append(root);
+    g.playMusic(ENDING_WORDS[this.id].music, 1.2);
+    void root.offsetWidth;
+    root.classList.add('on');
+    await g.wait(FADE_MS);
+    g.covered = true;
+  }
+
+  async tell(): Promise<void> {
+    const { g } = this;
+    for (const line of ENDING_WORDS[this.id].lines) {
+      g.ui.hush();
+      if (line.sound) g.snd.sfx(line.sound);
+      await g.ui.line(...voiceOf(line));
+    }
+    g.ui.hush();
+  }
+
+  /** Click! Now it is a photo on white paper, with a name. */
+  async takePhoto(): Promise<void> {
+    const { g, root, photo } = this;
+    this.write();
+    g.snd.sfx('t_photo');
+    if (g.data.settings.flash) root.append(h('div.ed-flash'));
+    root.classList.add('is-photo');
+    await g.wait(PHOTO_MS);
+    const stamp = stampMark(g.tr(ENDING.fresh), { size: 84, colour: PINK, turn: 9, seed: 3 });
+    photo.append(h('div.ed-stamp', null, stamp));
+    g.snd.sfx('stamp');
+    press(stamp, photo);
+    await g.wait(260);
+  }
+
+  leave(): void {
+    this.g.covered = false;
+    this.root.classList.remove('on');
+    setTimeout(() => this.root.remove(), FADE_MS);
+  }
+
+  private write(): void {
+    const { g, name, closer } = this;
+    const words = ENDING_WORDS[this.id];
+    const seen = g.data.profile.endings.length;
+    name.textContent = g.tr(words.name);
+    closer.textContent = g.tr(words.closer);
+    this.photo.append(h('div.ed-count', null, g.tr(ENDING.count, { n: seen, m: ENDING_IDS.length })));
+    snug(name, NAME_HIGH, NAME_WIDE);
+    snug(closer, CLOSER_HIGH);
+  }
+}
+
+function voiceOf(line: Line): [Voice, T] {
+  if ('say' in line) return ['speech', line.say];
+  if ('write' in line) return ['writing', line.write];
+  return ['tell', line.tell];
+}

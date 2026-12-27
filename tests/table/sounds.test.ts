@@ -1,11 +1,13 @@
 /** Whoever renames or removes a sound must hear about it here, not in the game: a missing sound is only silence there. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SfxOpt } from '../../src/engine/audio.ts';
+import type { LampId } from '../../src/rules/lamps.ts';
 import { PARTS } from '../../src/rules/model.ts';
 import { OVERLOAD_STEPS } from '../../src/rules/night.ts';
 import { TRICK_IDS } from '../../src/rules/tricks.ts';
 import { ARRIVALS } from '../../src/table/gulp.ts';
 import { TAKES } from '../../src/table/ladder.ts';
+import { TALKERS } from '../../src/table/lampwords.ts';
 import { pieceFor } from '../../src/table/pieces.ts';
 import { AT_ONCE } from '../../src/table/soundnames.ts';
 import type { TableSounds } from '../../src/table/sounds.ts';
@@ -22,7 +24,10 @@ const LOUDEST = 1.3;
 const FALL = 170;
 
 /** Sounds whose recordings are the steps of something, and not variations of one another. */
-const IN_ORDER = ['lamp', 'lamp_times', 'ha', 'got_away', 'say', 'into_head', 'over', 'lamp_dies'];
+const IN_ORDER = [
+  ...['lamp', 'lamp_times', 'lamp_says', 'lamp_dies'],
+  ...['ha', 'got_away', 'say', 'into_head', 'over'],
+];
 
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
@@ -37,16 +42,19 @@ function playEverything(sounds: TableSounds): void {
   sounds.shuffle();
   sounds.lookAtCard();
   for (let socket = 0; socket < 8; socket++) sounds.lookAtLamp(socket);
+  sounds.flickLamp(3);
   for (const part of PARTS) sounds.speak(part);
   sounds.tag();
   sounds.takeCard();
   sounds.turnCard();
   sounds.pair();
   sounds.pairCountsAgain(2);
+  sounds.pairCountsAgain(3, 'cuckoo');
   for (let nth = 0; nth < 25; nth++) sounds.lamp(nth % 8);
   for (const times of [2, 3, 4, 7]) sounds.lamp(0, { times });
   sounds.lamp(0, { dust: 2 });
   sounds.lamp(0, { broke: true });
+  for (const talker of TALKERS) sounds.lamp(0, {}, talker);
   sounds.sureLie();
   for (let length = 1; length <= LONGEST_ROW; length++) {
     for (let inARow = 1; inARow <= length; inARow++) sounds.caught(inARow);
@@ -72,6 +80,7 @@ function playEverything(sounds: TableSounds): void {
   sounds.say('yours');
   sounds.freeBlackout();
   sounds.umbrella();
+  sounds.fliesBack();
   sounds.word(true);
   sounds.word(false);
   sounds.chargeLost(true);
@@ -103,12 +112,13 @@ function goShopping(sounds: TableSounds): void {
   sounds.receipt();
   sounds.screwIn();
   sounds.lightUp();
+  sounds.lightUp('ufo');
   sounds.takeLamp();
   for (let socket = 0; socket < 8; socket++) sounds.makeRoom(socket);
   sounds.drawer(true);
   sounds.drawer(false);
   sounds.sell();
-  sounds.noDust();
+  sounds.notPossible();
   sounds.album(true);
   sounds.album(false);
   sounds.sticker();
@@ -345,6 +355,38 @@ describe('a chain of lamps', () => {
     const [left, right] = effects.map(([, { pan }]) => pan!);
     expect(left).toBeLessThan(0);
     expect(right).toBeCloseTo(-left, 6);
+  });
+});
+
+describe('the word of a lamp', () => {
+  const heard = (sounds: TableSounds, lamps: readonly LampId[]) =>
+    lamps.forEach((lamp, socket) => sounds.lamp(socket, {}, lamp));
+
+  it('lies on top of its note, and most lamps have none', () => {
+    const { sounds, effects } = listen();
+    heard(sounds, ['cuckoo', 'warm']);
+    expect(effects.map(([name]) => name)).toEqual(['lamp', 'lamp_says', 'lamp']);
+  });
+
+  it('is only heard if no other lamp is talking', () => {
+    const { sounds, effects } = listen();
+    heard(sounds, ['siren', 'phone']);
+    vi.advanceTimersByTime(500);
+    heard(sounds, ['timer', 'cat']);
+    expect(only('lamp_says', effects).map(({ take }) => TALKERS[take!])).toEqual(['siren', 'timer']);
+  });
+
+  it('gets quieter the more often it is said, until the next night', () => {
+    const { sounds, effects } = listen();
+    const table = calmly(sounds);
+    heard(table, ['radio', 'radio', 'radio', 'radio']);
+    table.enterShop();
+    heard(table, ['radio']);
+    const [first, second, third, fourth, nextNight] = only('lamp_says', effects).map(({ vol }) => vol!);
+    expect(second).toBeLessThan(first);
+    expect(third).toBeLessThan(second);
+    expect(fourth).toBe(third);
+    expect(nextNight).toBe(first);
   });
 });
 

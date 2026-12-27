@@ -6,7 +6,7 @@ import { friendsOf, partsOf } from '../../src/table/shop/matches.ts';
 type LampString = readonly (LampId | null)[];
 
 /** The lamps on this string that would like a new one, if it hung in the socket `place`. */
-const friends = (id: LampId, string: LampString, place = string.indexOf(null)): LampId[] =>
+const friends = (id: LampId, string: LampString, place: number | null = string.indexOf(null)): LampId[] =>
   friendsOf(id, string, place).map((socket) => string[socket]!);
 
 describe('lamps that like each other', () => {
@@ -55,6 +55,14 @@ describe('lamps that like each other', () => {
     expect(friends('fairy', string)).toEqual(['moon']);
     expect(friends('mirror', string)).toEqual(['timer']);
     expect(friends('fairy', [null, 'moon'])).toEqual([]);
+  });
+
+  it('has friends on a full string too, but no neighbours', () => {
+    const full: LampString = ['rose', 'fairy', 'warm', 'mirror', 'mint'];
+    expect(friends('neon', full, null)).toEqual(['rose', 'fairy', 'mirror', 'mint']);
+    expect(friends('fairy', full, null)).toEqual([]);
+    expect(friends('mirror', full, null)).toEqual([]);
+    expect(friends('toast', full, null)).toEqual([]);
   });
 
   it('is copied by fairy lights on its right and by a mirror on its left', () => {

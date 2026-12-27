@@ -11,14 +11,15 @@ export const HER_PARTS: Record<Exclude<Part, 'mouth'>, string> = {
 
 /**
  * What must not be late by the blink that a recording needs to load, not even the first time.
- * All of it is loaded when the table is set (24 MB of memory).
+ * All of it is loaded when the table is set (31 MB of memory).
  */
 export const AT_ONCE: readonly string[] = [
   ...['pull', 'turn', 'land', 'pair', 'whip', 'ha', 'got_away', 'deal', 'shuffle', 'card_hover'],
   ...['tag', 'tag_lie', ...Object.values(HER_PARTS), 'page'],
   ...['lamp', 'lamp_spark', 'lamp_times', 'bulb_kiss', 'bulb_off'],
-  ...['blackout_take', 'bubbles', 'say', 'run_down', 'saved', 'puff', 'drip'],
-  ...['clack', 'jackpot', 'into_head', 'no_better', 'enough', 'over', 'sway', 'face_down', 'dust', 'flake'],
+  ...['blackout_take', 'bubbles', 'say', 'word_works', 'word_fails', 'run_down', 'saved', 'puff', 'drip'],
+  ...['clack', 'jackpot', 'into_head', 'no_better', 'enough', 'over', 'sober', 'sway', 'face_down'],
+  ...['dust', 'flake', 'lamp_dies', 'bulb_on', 'ui_deny', 'ui_open', 'shop_pocket'],
 ];
 
 export const TRICKS: Record<TrickId, string> = {

@@ -9,8 +9,8 @@ export const TITLE = {
   daily: t("Tonight's string", 'Las luces de hoy'),
   dailyNew: t('{string}, tariff {n}', '{string}, tarifa {n}'),
   dailyMoon: t('Full moon! {string}, tariff {n}', '¡Luna llena! {string}, tarifa {n}'),
-  dailyDone: t('Today: night {n}, {watts} W', 'Hoy: noche {n}, {watts} W'),
-  dailyWon: t('She sleeps already. {watts} W', 'Ella ya duerme. {watts} W'),
+  dailyDone: t('Today: night {n}, {watts}', 'Hoy: noche {n}, {watts}'),
+  dailyWon: t('She sleeps already. {watts}', 'Ella ya duerme. {watts}'),
   collection: t('Collection', 'Colección'),
   /** They light up as soon as you go and look. */
   newLamps: t('{n} new lamps', '{n} lámparas nuevas'),
@@ -93,7 +93,11 @@ export const RESULT = {
   oneToCome: t('One more to come', 'Viene una más'),
   aFewAfterEveryRun: t('A few come after every run.', 'Unas pocas tras cada partida.'),
   nearly: t('So close', 'Por poquito'),
+  forNextTime: t('For next time', 'Para la próxima'),
   count: t('{have} of {need}', '{have} de {need}'),
+  /** For somebody who has done all deeds. Every lamp gets a moon when a run is won with it. */
+  moons: t('Moons', 'Lunas'),
+  aMoonForEach: t('Win a run with every lamp.', 'Gana una partida con cada lámpara.'),
 
   again: t('Again!', '¡Otra vez!'),
   anotherString: t('Another string', 'Otras luces'),
@@ -113,6 +117,7 @@ export const COLLECTION = {
   lamps: t('Lamps', 'Lámparas'),
   things: t('Tricks and rules', 'Trucos y reglas'),
   deeds: t('Deeds', 'Hazañas'),
+  endings: t('Endings', 'Finales'),
   her: t('Her', 'Ella'),
   isNew: t('new', 'nueva'),
   unknown: t('Nobody has seen it yet', 'Nadie la ha visto aún'),
@@ -124,6 +129,9 @@ export const COLLECTION = {
   ),
   onItsWay: t('on its way', 'en camino'),
   neverOwned: t('You have seen it, but it was never yours.', 'La has visto, pero nunca fue tuya.'),
+  /** A run was won while this lamp hung on the string. The moon in front of the words grows with the tariff. */
+  sleptUnder: t('Tariff {n}: she fell asleep under it.', 'Tarifa {n}: se durmió debajo de ella.'),
+  notYetUnder: t('She never fell asleep under this one.', 'Debajo de esta nunca se ha dormido.'),
   tricks: t('Tricks', 'Trucos'),
   stickers: t('Stickers', 'Calcomanías'),
   houseRules: t('House rules', 'Reglas de la casa'),
@@ -176,6 +184,13 @@ export const OUT_OF_BREATH = [
 ];
 
 /** Two pages of a comic: how a round goes, and how a night goes. */
+/** The photo at the end of a run, and the wall where all of them hang. */
+export const ENDING = {
+  fresh: t('New!', '¡Nuevo!'),
+  count: t('{n} of {m} endings', '{n} de {m} finales'),
+  missing: t('Still dark', 'Todavía a oscuras'),
+};
+
 export const HOW_IT_WORKS = {
   round: t('A round', 'Una ronda'),
   roundSteps: {

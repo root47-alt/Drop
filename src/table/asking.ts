@@ -14,6 +14,7 @@ import { btn } from '../ui/parts.ts';
 import { Nav } from '../ui/nav.ts';
 import { Aiming } from './aiming.ts';
 import type { CardTable } from './cardtable.ts';
+import { flickLamp, noUse, tooEarly } from './notnow.ts';
 import { askAtTheCounter } from './shop.ts';
 import { SOCKET_PLACES } from './strand.ts';
 import { Tips } from './tips.ts';
@@ -99,8 +100,14 @@ class Asking {
   private offerSwitch(): void {
     const { meter } = this.table.hud;
     const flip = this.find((choice) => choice.do === 'switch');
-    meter.allow(!!flip);
+    meter.allow(!!flip, flip ? null : () => tooEarly(this.table));
     meter.lever.onclick = () => flip && this.done(flip);
+  }
+
+  private pullSwitch(): void {
+    const { lever } = this.table.hud.meter;
+    if (lever.disabled) tooEarly(this.table);
+    else lever.click();
   }
 
   private offerTricks(): void {
@@ -128,7 +135,7 @@ class Asking {
 
   private rows(): HTMLElement[][] {
     if (this.question) return [[this.question]];
-    if (this.aiming?.rings.length) return [this.aiming.rings];
+    if (this.aiming) return [this.aiming.targets(this.cards, this.lamps)];
     const { pockets, meter } = this.table.hud;
     const rows = [this.lamps, this.words, [...this.cards, ...pockets.buttons, meter.lever]];
     return rows.filter((row) => row.length);
@@ -217,12 +224,16 @@ class Asking {
     else this.done({ do: 'take', card });
   }
 
-  /** A lamp is given away for good, so the paper below it asks first. */
   private pressLamp(socket: number): void {
     if (this.aiming) return this.aiming.at({ socket });
-    const { g } = this.table;
     const gift = this.find((choice) => choice.do === 'give' && choice.socket === socket);
-    if (!gift) return;
+    if (gift) this.askForGift(socket, gift);
+    else flickLamp(this.table, socket);
+  }
+
+  /** A lamp is given away for good, so the paper below it asks first. */
+  private askForGift(socket: number, gift: Choice): void {
+    const { g } = this.table;
     this.nav.focus(this.lamps[socket]);
     this.lookAtLamp(socket);
     this.table.sounds.question();
@@ -232,12 +243,14 @@ class Asking {
 
   private useTrick(trick: TrickId): void {
     const ways = this.possible.filter((choice) => choice.do === 'trick').filter((c) => c.trick === trick);
+    const isInHand = this.aiming?.trick === trick;
+    if (!ways.length) return noUse(this.table, trick);
     this.stepBack();
+    if (isInHand) return;
     if (ways.length === 1) return this.done(ways[0]);
-    if (!ways.length) return;
     this.aiming = new Aiming(this.table, trick, ways, this.root, (choice) => this.done(choice));
     this.table.sounds.trickInHand(true);
-    this.nav.rest();
+    if (this.table.g.input.mode === 'keys') this.nav.rest();
   }
 
   /** Closes the question, puts the trick back, or lets go of what is lifted. */
@@ -253,12 +266,18 @@ class Asking {
     hud.say(g.tr(run.table.free ? TABLE.freeCard : TABLE.pickCard));
   }
 
+  /** A trick is in your hand, or a paper has asked you something. Esc ends that before it opens the menu. */
+  private get isUndecided(): boolean {
+    return !!this.aiming || !!this.question;
+  }
+
   /** Keys that need no walking around: 1 to 7 for the cards, F for the switch, E for the tricks. */
   private shortCut(key: Key): boolean {
-    const { meter, pockets } = this.table.hud;
+    const { pockets } = this.table.hud;
     const card = CARD_KEYS.indexOf(key);
     if (card >= 0 && card < this.cards.length) this.liftOrTake(card);
-    else if (key === 'light' && !meter.lever.disabled) meter.lever.click();
+    else if (key === 'light') this.pullSwitch();
+    else if (key === 'menu' && this.isUndecided) this.stepBack();
     else if (key === 'trick') this.nav.focus(pockets.buttons.find((button) => !button.disabled));
     else return false;
     return true;

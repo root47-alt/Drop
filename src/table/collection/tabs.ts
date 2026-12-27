@@ -1,4 +1,4 @@
-/** Four paper tags on a cable: the pages of the collection, and how much of each you have found. */
+/** Paper tags on a cable: the pages of the collection, and how much of each you have found. */
 import { COLLECTION } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
@@ -7,7 +7,7 @@ import { peg, svg } from '../../ui/scrawl.ts';
 import { cable } from '../frame/garland.ts';
 import './tabs.css';
 
-export const PAGES = ['lamps', 'things', 'deeds', 'her'] as const;
+export const PAGES = ['lamps', 'things', 'deeds', 'endings', 'her'] as const;
 export type PageId = (typeof PAGES)[number];
 
 /** So many are found, of so many that there are. */

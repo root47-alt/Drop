@@ -65,4 +65,9 @@ export class Hud {
     this.sign.classList.toggle('lowest', place === 'lowest');
     this.sign.textContent = text ?? '';
   }
+
+  /** For whoever has not read the line. */
+  sayAgain(): void {
+    this.sign.animate([{ scale: 1.12 }, { scale: 1 }], { duration: 240, easing: 'ease-out' });
+  }
 }

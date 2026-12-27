@@ -6,8 +6,9 @@ import { lampUrl, type LampPicture, type LampPictures } from '../lampart.ts';
 import { partsOf } from './matches.ts';
 import './lampview.css';
 
-/** Several signs hang below each other. */
+/** Several signs hang below each other, the first one a little higher than the hook. */
 const SIGN_GAP = 46;
+const FIRST_SIGN = -7;
 
 export class LampView {
   readonly el: HTMLElement;
@@ -25,7 +26,7 @@ export class LampView {
       h('i.sp-halo'),
       h('i.sp-glass', { style: { backgroundImage: `url(${lampUrl(painted)})` } }),
       h('i.sp-shine'),
-      ...signsOf(id),
+      ...signsOf(id, this.picture.ay),
     );
   }
 
@@ -62,9 +63,8 @@ function inPixels({ w, h: high, ax, ay, gx, gy, gr, light }: LampPicture): Recor
 }
 
 /** A coloured lamp carries the sign of the part that it tempts, like on the string. */
-const signsOf = (id: LampId): HTMLElement[] =>
-  partsOf(id).map((part, nth) =>
-    h('i.sp-sign', {
-      style: { top: `${nth * SIGN_GAP - 4}px`, backgroundImage: iconUrl(part, 132, STAMP[part]) },
-    }),
-  );
+const signsOf = (id: LampId, hook: number): HTMLElement[] =>
+  partsOf(id).map((part, nth) => {
+    const top = hook + FIRST_SIGN + nth * SIGN_GAP;
+    return h('i.sp-sign', { style: { top: `${top}px`, backgroundImage: iconUrl(part, 132, STAMP[part]) } });
+  });

@@ -11,6 +11,7 @@ import type { Drawn } from '../../game/run.ts';
 import type { Lights } from '../../scenes/world.ts';
 import { swing } from '../frame/hanglamp.ts';
 import { PaperSlip } from '../frame/paperslip.ts';
+import type { Sleeper } from '../sleeper.ts';
 import type { Exhibit, State } from './exhibit.ts';
 import './showcase.css';
 
@@ -32,13 +33,11 @@ const MOODS: Record<State, { light: number; pose: Pose }> = {
   seen: { light: 0.36, pose: { ...AWAKE, eyes: 'half', mouth: 'pout', ant: 'droop' } },
   unknown: { light: 0.04, pose: { ...AWAKE, eyes: 'sly', mouth: 'grin', ant: 'twitch' } },
 };
-const ASLEEP: Pose = { eyes: 'closed', mouth: 'smile', ant: 'droop', wings: 'droop', body: 'flop' };
+const LIGHT_ASLEEP = 0.6;
 /** Where she looks when something hangs there. */
 const AT_THE_HOOK = { x: -0.95, y: -0.2 };
 /** Between two things that hang next to each other. */
 const APART = 176;
-/** Asleep she lies low. Then she is lifted, so that her face can be seen. */
-const LIFTED = -215;
 
 export class Showcase {
   readonly el = h('div.co-show');
@@ -47,7 +46,10 @@ export class Showcase {
   private readonly room = new LightOfTheThing();
   private state: State | 'asleep' | null = null;
 
-  constructor(private readonly g: Game) {
+  constructor(
+    private readonly g: Game,
+    private readonly sleeper: Sleeper,
+  ) {
     g.world.strand = this.room;
     this.el.append(this.slip.el, this.hook);
   }
@@ -81,33 +83,32 @@ export class Showcase {
 
   // ------------------------------------------------------------------ the page about her
 
-  /** She sleeps on the table, and what she says is written above her. Null: she keeps it to herself. */
+  /** She sleeps on the table, and what she says is written on it in front of her. Null: she keeps it to herself. */
   talkInHerSleep(words: T | null): void {
-    const { g } = this;
+    const { g, sleeper } = this;
     if (this.state !== 'asleep') this.putHerToSleep();
     if (!words) return g.ui.hush();
+    sleeper.stir();
     g.ui.put('writing', words);
     g.snd.hum('sleepy', { vol: 0.5 });
   }
 
   private putHerToSleep(): void {
-    const { lumi } = this.g.world;
-    if (this.state === null || lumi.drawn) this.wakeHer();
     this.state = 'asleep';
-    this.room.to = 0.6;
+    this.room.to = LIGHT_ASLEEP;
     this.hook.replaceChildren();
     this.el.classList.add('without-paper');
-    lumi.gaze = null;
-    lumi.aside.y.to = LIFTED;
-    lumi.pose(ASLEEP);
+    this.sleeper.fallAsleep();
   }
 
   private wakeHer(): void {
-    const { lumi } = this.g.world;
+    const { g, sleeper } = this;
     this.el.classList.remove('without-paper');
-    this.g.ui.hush();
-    lumi.aside.y.to = 0;
-    lumi.drawn = null;
+    g.ui.hush();
+    g.world.lumi.drawn = null;
+    if (this.state !== 'asleep') return;
+    sleeper.wakeUp();
+    g.snd.ambience('room');
   }
 
   /** A mouth that somebody drew for her. She is proud of every single one. */

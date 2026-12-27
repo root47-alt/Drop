@@ -86,6 +86,7 @@ export class MyString {
       const isAway = !!lamp && this.inTheAir.has(lamp);
       if (isAway) strand.hangings[socket].lamp = null;
       button.setAttribute('aria-label', lamp ? g.tr(lampKind(lamp.id).name) : '');
+      button.toggleAttribute('inert', !lamp);
       const worth = lamp && isFull && !isAway ? [`+${sellingPrice(lamp.id)}`, h('i.sp-jar')] : [];
       button.firstElementChild!.replaceChildren(...worth);
     });
@@ -110,7 +111,7 @@ export class MyString {
     if (socket < 0) return;
     strand.hangings[socket].aside.snap(0);
     strand.flare(socket);
-    sounds.lightUp();
+    sounds.lightUp(colourOfSparks && lamp.id);
     strand.hangings[socket - 1]?.swing.kick(-0.8);
     strand.hangings[socket + 1]?.swing.kick(0.8);
     if (!colourOfSparks) return;

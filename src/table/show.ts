@@ -3,9 +3,11 @@ import { TABLE } from '../content/table.ts';
 import { isDarkCard } from '../rules/claims.ts';
 import { lampKind } from '../rules/lamps.ts';
 import type { Event, LampChange, Run } from '../rules/model.ts';
+import { allFreshSlips } from '../rules/slips.ts';
 import { actingLamp } from '../rules/sockets.ts';
 import { stickerKind } from '../rules/stickers.ts';
 import type { CardTable } from './cardtable.ts';
+import { countAgain } from './moments/again.ts';
 import { celebrateJackpot, sendToHerHead } from './moments/charge.ts';
 import { flopDown } from './moments/flop.ts';
 import { lightsOut } from './moments/lightsout.ts';
@@ -31,6 +33,12 @@ export async function showStep(table: CardTable, { event, run }: Step): Promise<
   await show(table, event, run);
 }
 
+/** What the papers say before a round begins: nothing is on the meter yet, and nobody has lied. */
+const beforeTheRound = (run: Run): Run => ({
+  ...run,
+  table: { ...run.table, meter: { volts: 0, amps: 1 }, slips: allFreshSlips(run) },
+});
+
 const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   // ---------------------------------------------------------------- a night and its rounds
   async night(table, { limit, paid }, run) {
@@ -40,7 +48,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     if (isVisitDue(table, run.night)) await playVisit(table, run.night);
     hud.el.classList.remove('gone');
     strand.show(run);
-    hud.show({ ...run, dust: run.dust - paid });
+    hud.show(beforeTheRound({ ...run, dust: run.dust - paid }));
     mood.show(0, limit);
     signs.show(run);
     sounds.play(0);
@@ -51,7 +59,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     fan.taken = null;
     pace.start();
     strand.show(run);
-    hud.show({ ...run, table: { ...run.table, meter: { volts: 0, amps: 1 } } });
+    hud.show(beforeTheRound(run));
     for (const socket of kissed) {
       strand.flare(socket);
       sounds.kissedLamp();
@@ -86,10 +94,11 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     await g.wait(120);
   },
 
-  async pair({ g, fan, partners, hud, sounds }, { picture, volts, nth, meter }) {
+  async pair(table, { picture, volts, nth, meter }, run) {
+    const { g, fan, partners, hud } = table;
     const { taken } = fan;
     if (taken) await partners.pair(taken, picture.id);
-    else sounds.pairCountsAgain(nth);
+    else countAgain(table, nth, run);
     await hud.floats.fly(`+${volts} V`, [960, 620], hud.meter.voltsAt, 'volts');
     hud.meter.show(meter);
     if (taken) partners.toThePile(taken, picture.id);
@@ -127,8 +136,9 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   async lamp({ g, strand, hud, sounds, pace }, { socket, change, meter }, run) {
     const ms = pace.next();
     strand.flare(socket);
-    sounds.lamp(socket, change);
-    const label = labelOf(change, !!lampKind(actingLamp(run, socket)?.id ?? 'warm').label);
+    const id = actingLamp(run, socket)?.id ?? 'warm';
+    sounds.lamp(socket, change, id);
+    const label = labelOf(change, !!lampKind(id).label);
     const [x, y] = strand.at(socket);
     if (label) hud.floats.pop(label.text, [x, y + 96], label.look);
     if (change.dust) hud.pockets.addDust(change.dust);
@@ -163,8 +173,11 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   },
 
   async umbrella({ g, hud, strand, sounds }, { socket }) {
-    sounds.umbrella();
-    if (socket !== null) strand.flare(socket);
+    if (socket === null) sounds.umbrella();
+    else {
+      sounds.fliesBack();
+      strand.flare(socket);
+    }
     hud.floats.pop(g.tr(socket === null ? TABLE.dripsOff : TABLE.fliesBack), [960, 520], 'big');
     await g.wait(700);
   },

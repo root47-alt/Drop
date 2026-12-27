@@ -1,0 +1,8 @@
+.fr-moon {
+  display: block;
+  flex: none;
+  width: 54px;
+  height: 54px;
+  rotate: 18deg;
+  pointer-events: none;
+}

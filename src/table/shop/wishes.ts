@@ -28,10 +28,10 @@ export class Wishes {
     const { counter } = this;
     const { run } = counter;
     const id = run.shop!.lamps[offer];
-    const socket = run.sockets.indexOf(null);
     if (!id || counter.onlyLooks(counter.offers.all[offer].el)) return;
-    if (socket < 0) this.refuse('no socket');
-    else if (this.canPay(lampKind(id).price)) counter.perform({ do: 'buy lamp', offer, socket });
+    const socket = run.sockets.indexOf(null);
+    const { price } = lampKind(id);
+    if (this.canHave(price, socket < 0 && 'no socket')) counter.perform({ do: 'buy lamp', offer, socket });
   }
 
   /** Her other note for tomorrow. It costs nothing, and you can have the first one back. */
@@ -53,21 +53,21 @@ export class Wishes {
     const { counter } = this;
     const { trick } = counter.run.shop!;
     if (!trick) return;
-    if (!canCarryMore(counter.run)) this.refuse('no pocket');
-    else if (this.canPay(trickKind(trick).price)) counter.perform({ do: 'buy trick' });
+    const { price } = trickKind(trick);
+    if (this.canHave(price, !canCarryMore(counter.run) && 'no pocket')) counter.perform({ do: 'buy trick' });
   }
 
   private sticker(): void {
     const { sticker } = this.counter.run.shop!;
-    if (sticker && this.canPay(stickerKind(sticker).price)) void this.choosePicture();
+    if (sticker && this.canHave(stickerKind(sticker).price)) void this.choosePicture();
   }
 
   private fuse(): void {
-    if (this.canPay(FUSE_PRICE)) this.counter.perform({ do: 'buy fuse' });
+    if (this.canHave(FUSE_PRICE)) this.counter.perform({ do: 'buy fuse' });
   }
 
   private others(): void {
-    if (this.isAllNew || !this.canPay(rerollPrice(this.counter.run))) return;
+    if (this.isAllNew || !this.canHave(rerollPrice(this.counter.run))) return;
     this.counter.perform({ do: 'reroll' });
     void this.lookFirst();
   }
@@ -79,10 +79,11 @@ export class Wishes {
     else counter.perform({ do: 'buy sticker', picture });
   }
 
-  private canPay(price: number): boolean {
-    const isEnough = this.counter.run.dust >= price;
-    if (!isEnough) this.refuse('no dust');
-    return isEnough;
+  /** Watt complains about the same thing as the price tag: first about the dust, then about the place for it. */
+  private canHave(price: number, noPlace: Refusal | false = false): boolean {
+    const problem = this.counter.run.dust < price ? 'no dust' : noPlace;
+    if (problem) this.refuse(problem);
+    return !problem;
   }
 
   private refuse(because: Refusal): void {

@@ -9,10 +9,21 @@ const UNITS = [
 
 /** 1,234 or 5.67 M. The unit (W, V, A) is written by whoever asks. */
 export function amount(n: number): string {
+  const [number, prefix] = shorten(n);
+  return prefix ? `${number} ${prefix}` : number;
+}
+
+/** 1,234 W or 5.67 MW: the number and its unit. */
+export function inWatts(n: number): [number: string, unit: string] {
+  const [number, prefix] = shorten(n);
+  return [number, `${prefix}W`];
+}
+
+function shorten(n: number): [number: string, prefix: string] {
   const unit = UNITS.find(({ from }) => n >= from);
-  if (!unit) return whole(n);
+  if (!unit) return [whole(n), ''];
   const digits = n / unit.from < 100 ? 2 : 0;
-  return `${(n / unit.from).toLocaleString(locale(), { maximumFractionDigits: digits })} ${unit.sign}`;
+  return [(n / unit.from).toLocaleString(locale(), { maximumFractionDigits: digits }), unit.sign];
 }
 
 const whole = (n: number): string => Math.round(n).toLocaleString(locale(), { maximumFractionDigits: 0 });

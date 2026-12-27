@@ -9,8 +9,12 @@ import type { Run } from '../../rules/model.ts';
 import { loud } from '../../ui/loud.ts';
 import { note, win } from '../../ui/parts.ts';
 import { edges, svg } from '../../ui/scrawl.ts';
+import { comeUp } from './paper.ts';
 import { A_LOOK_MS } from './wishes.ts';
 import './newspaper.css';
+
+/** From the masthead down to her chin. */
+const HER_FACE = 292;
 
 const photoUrl = ({ photo }: Post): string =>
   `url(${new URL(`art/post/${photo}.webp`, document.baseURI).href})`;
@@ -32,6 +36,7 @@ export class Newspaper {
       h('b.sp-masthead', null, g.tr(SHOP.newspaper)),
       photo(this.post, 300),
     );
+    this.el.addEventListener('pick', () => comeUp(this.el, HER_FACE));
     requestAnimationFrame(() => note(this.el, { seed: 41, drop: 8, fill: '#efe6d2', line: 4 }));
   }
 

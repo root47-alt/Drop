@@ -9,11 +9,13 @@ import { erase, load } from '../engine/store.ts';
 import { spaceless } from '../engine/words.ts';
 import type { Game, SaveData } from '../game.ts';
 import type { Bulb, Run } from '../game/run.ts';
+import { isTimeToKnock } from '../rules/endings.ts';
 import { isNewcomer } from '../rules/profile.ts';
 import { LOGO, sign } from '../ui/logo.ts';
 import { snug, whole } from '../ui/loud.ts';
 import { Nav } from '../ui/nav.ts';
 import { btn, flip, lettering, mothArt, pic } from '../ui/parts.ts';
+import { knockKnock } from '../table/knock.ts';
 import { loadLamps } from '../table/lampart.ts';
 import { CREAM, INK, PINK, area, ink, line, paper, ring, solid, spot, svg, swash, tape } from '../ui/scrawl.ts';
 import { BACK, DARK, HELLO, IDLE, M, NEW, PLEA, POKE, THREE, WAITING } from '../ui/strings_menu.ts';
@@ -52,6 +54,7 @@ export const seed = (): number => Date.now() % 2 ** 31;
 
 /** The title: she is already at the table. The lamp cord works. `open` shows the album at once: after an ending that was watched again. */
 export async function title(g: Game, open?: Tab, /** The entry you come back from. */ from?: string): Promise<void> {
+  if (isTimeToKnock(g.data.profile.endings) && !g.robot) return void g.flow(knockKnock);
   const old = load<SaveData>('save'); if (import.meta.env.DEV && g.q.has('state')) (await import('../lab/states.ts')).prepare(g, g.q.get('state')!);
   const aside = load<{ run: Run | null }>('aside'); if (aside) { g.data.run = aside.run; g.store(); erase('aside'); /* in this order: whoever pulls the plug in between has it twice, not never */ } g.run = null; /* an old week stays in the save file, but nobody goes on with it from here */ const L = g.world.lumi; L.costume = null; L.hang = 0; L.handSmile = 0; L.wear = 0; if (!old && !g.q.has('state')) await welcome(g);
   await new Title(g).run(open, from);
@@ -101,7 +104,7 @@ class Title {
     this.calm();
     menu.replaceChildren();
     menu.classList.toggle('first', big === 1);
-    menu.classList.toggle('few', big < 4);
+    menu.classList.toggle('few', big < 3);
     menu.classList.toggle('many', big >= 4);
     for (const [nth, entry] of entries.entries()) {
       const button = entryButton(g, entry, nth + 1);
