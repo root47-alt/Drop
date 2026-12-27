@@ -1,21 +1,26 @@
 @echo off
 rem Sends the game to Steam. Double-click it. What has to be ready before: steam\README.md, steps 1 to 6.
+rem The free demo is sent by upload-demo.bat, which starts this file with the word demo.
 rem Password and Steam Guard code are asked by Valve's own program, steamcmd. This file never sees them.
 setlocal
 cd /d "%~dp0"
 title Upload to Steam
+set "BUILD=app_build.vdf"
+set "FROM=steam"
+if /i "%~1"=="demo" set "BUILD=app_build_demo.vdf"
+if /i "%~1"=="demo" set "FROM=steam-demo"
 
-if not exist app_build.vdf (
+if not exist %BUILD% (
   echo This file is alone. Unpack the whole ZIP first ^(right click, Extract All^), then start it from the unpacked folder.
   goto end
 )
-findstr /c:"\"480\"" app_build.vdf >nul && (
+findstr /c:"\"480\"" %BUILD% >nul && (
   echo The game still has the test number 480. Put your own AppID and depot number into electron\config.cjs
   echo and make the package again: steam\README.md, steps 1 and 7.
   goto end
 )
-dir /b /ad "..\release\steam\*-*-*" >nul 2>nul || (
-  echo There is no game to send in release\steam. How to get it: steam\README.md, step 7.
+dir /b /ad "..\release\%FROM%\*-*-*" >nul 2>nul || (
+  echo There is no game to send in release\%FROM%. How to get it: steam\README.md, step 7.
   goto end
 )
 
@@ -40,7 +45,7 @@ echo Now Valve's program asks for the password and for the code from the phone o
 echo It is normal when you do not see what you type. Next time it remembers you.
 echo.
 mkdir "..\release\steam-output" 2>nul
-steamcmd\steamcmd.exe +login "%ACCOUNT%" +run_app_build ..\app_build.vdf +quit
+steamcmd\steamcmd.exe +login "%ACCOUNT%" +run_app_build ..\%BUILD% +quit
 if errorlevel 1 (
   echo.
   echo Something went wrong. The reason stands above, or in the newest .log file in release\steam-output.

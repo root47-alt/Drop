@@ -11,10 +11,10 @@ import { LAYOUT, STEAM } from '../src/engine/shell.ts';
 
 /** What the desktop program does without a window: the save files, and everything in steam/. The window itself is tried by electron/check.mjs. */
 interface Saves { load(name: string): string | null; save(name: string, raw: string): void; flush(last?: boolean): boolean }
-interface Config { appId: number; exe: string; studioFolder: string; gameFolder: string; depots: Record<string, number>; upload: string[]; achievement(id: string): string }
+interface Config { appId: number; game: string; exe: string; studioFolder: string; gameFolder: string; depots: Record<string, number>; upload: string[]; demo: { appId: number; depots: Record<string, number> }; isDemo?: boolean; store?: number; achievement(id: string): string }
 type Node = [string, string | Node[]];
 const require = createRequire(import.meta.url), top = path.join(import.meta.dirname, '..'), config = require('../electron/config.cjs') as Config;
-const saves = require('../electron/saves.cjs') as { folder(root: string, account: string | null, last?: string | null): string; open(dir: string, log?: (...a: unknown[]) => void, trouble?: () => void): Saves; put(f: string, raw: string): void };
+const saves = require('../electron/saves.cjs') as { folder(root: string, account: string | null, last?: string | null, demo?: string | null): string; open(dir: string, log?: (...a: unknown[]) => void, trouble?: () => void): Saves; put(f: string, raw: string): void };
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'mgb-test-')); let n = 0; const dir = (): string => fs.mkdtempSync(path.join(work, `${n++}-`)), read = (f: string): string => fs.readFileSync(f, 'utf8');
 afterAll(() => fs.rmSync(work, { recursive: true, force: true }));
 
@@ -87,6 +87,20 @@ const vdf = (text: string): Node[] => {
 const all = (list: Node[], ...names: string[]): (string | Node[])[] => names.reduce<(string | Node[])[]>((at, name) => at.flatMap((x) => (typeof x === 'string' ? [] : x.filter(([k]) => k === name).map(([, v]) => v))), [list]);
 const made = await import(/* @vite-ignore */ new URL('../steam/files.mjs', import.meta.url).href) as { files(): Record<string, string>; languages: string[]; waiting: Record<string, number> }, steam = made.files();
 
+describe('the free demo', () => {
+  const { of } = require('../electron/edition.cjs') as { of(c: Config, demo: boolean): Config }, game = of(config, false), demo = of({ ...config, appId: 3123450, demo: { appId: 3123460, depots: { win32: 3123461 } } }, true);
+  it('is a program of its own: own number, own folder, own name, and its button leads to the game', () => { expect([demo.appId, demo.store, demo.depots.win32]).toEqual([3123460, 3123450, 3123461]); for (const k of ['game', 'gameFolder', 'exe'] as const) expect(demo[k]).not.toBe(game[k]); expect(demo.studioFolder).toBe(game.studioFolder); expect([game.isDemo, game.store]).toEqual([false, config.appId]); });
+  /** The saves of a demo: who played, and what stands in the file. */
+  const played = (who: Record<string, string>): string => { const d = dir(); for (const [k, raw] of Object.entries(who)) { fs.mkdirSync(path.join(d, k)); fs.writeFileSync(path.join(d, k, 'save.json'), raw); } return d; }, got = (at: string): string | null => saves.open(at).load('save');
+  it('the full game goes on with the week of the demo, and leaves the demo its own', () => {
+    const d = played({ 111: '{"i":1}', local: '{"i":2}' }); expect(got(saves.folder(dir(), '111', null, d))).toBe('{"i":1}'); expect(got(saves.folder(dir(), '222', null, d))).toBe('{"i":2}'); expect(got(saves.folder(dir(), null, null, d))).toBe('{"i":2}'); expect(read(path.join(d, '111/save.json'))).toBe('{"i":1}');
+  });
+  it('but never puts it over a game that has been started, nor brings back a deleted one', () => {
+    const d = played({ 111: '{"i":1}' }), root = dir(), a = saves.folder(root, '111', null, d), s = saves.open(a); s.save('save', '{"i":9}'); s.flush(true); expect(got(saves.folder(root, '111', null, d))).toBe('{"i":9}'); s.save('save', ''); s.flush(true); expect(got(saves.folder(root, '111', null, d))).toBe(null);
+  });
+  it('a demo that was never played, was deleted or is broken: a new week', () => { for (const d of [path.join(work, 'nothing'), played({ 111: 'null' }), played({ 111: '{"i":' })]) expect(got(saves.folder(dir(), '111', null, d))).toBe(null); });
+});
+
 describe('after a start that went wrong', () => {
   type Mine = { starts: number; spared: boolean; careful: string }; const starts = require('../electron/starts.cjs') as { careful(m: Mine, version: string): boolean; fine(m: Mine, careful: boolean): boolean };
   const fresh = (): Mine => ({ starts: 0, spared: false, careful: '' });
@@ -96,13 +110,17 @@ describe('after a start that went wrong', () => {
   it('an accident is forgotten again', () => { expect(life(5, (i) => i === 0)).toBe('xCNNN'); expect(life(4, () => false)).toBe('NNNN'); });
 });
 
-const names = await import(/* @vite-ignore */ new URL('../electron/names.mjs', import.meta.url).href) as { wrong(c: object, steam?: boolean, text?: string): [number, string][]; slip(text: string, stack: string): [number, string] };
+const names = await import(/* @vite-ignore */ new URL('../electron/names.mjs', import.meta.url).href) as { wrong(c: object, steam?: boolean, text?: string, demo?: boolean): [number, string][]; slip(text: string, stack: string): [number, string] };
 describe('the file with the names and numbers', () => {
   const mine = { ...config, studio: "Moth's Den", studioFolder: 'MothsDen', appId: 3123450, upload: ['win32'], depots: { win32: 3123451, linux: 482, darwin: 483 } }, says = (c: object, steam = true): string => names.wrong({ ...mine, ...c }, steam).map(([, w]) => w).join(' ');
   it('as it is, it is good enough to try the game out', () => { expect(names.wrong(config)).toEqual([]); expect(says({})).toBe(''); });
   it('what does not work is said in words', () => {
     expect(says({ appId: '3123450' })).toContain('without quotes'); expect(says({ appId: 480 })).toContain('test number 480'); expect(says({ depots: { win32: 481 } })).toContain('test game'); expect(says({ depots: { win32: 3123450 } })).toContain('is the AppID');
     expect(says({ studioFolder: "Moth's Den" })).toContain('only have the letters'); expect(says({ studioFolder: 'StudioName' })).toContain('can never change again'); expect(says({ studioFolder: 'StudioName' }, false)).toBe(''); expect(says({ upload: [] })).toContain('win32');
+  });
+  it('the numbers of the demo are only asked for when the demo is made', () => {
+    const ask = (d: object, steam = true): string => names.wrong({ ...mine, demo: d }, steam, '', true).map(([, w]) => w).join(' '), good = { appId: 3123460, depots: { win32: 3123461 } }; expect(names.wrong({ ...mine, demo: undefined }, true)).toEqual([]); expect(ask(good)).toBe(''); expect(names.wrong(config, false, '', true)).toEqual([]);
+    expect(ask({ ...good, appId: 480 })).toContain('test number 480'); expect(ask({ ...good, appId: '1' })).toContain('without quotes'); expect(ask({ ...good, appId: mine.appId })).toContain('app of its own'); expect(ask({ ...good, depots: { win32: 484 } })).toContain('test game'); expect(ask({})).toContain('has to be a number');
   });
   it('a slip of the pen is found by its line', () => {
     const [a, curly] = names.slip("module.exports = {\n  // it's fine\n  studio: \u2018Moth\u2019,\n};", 'config.cjs:3'); expect(a).toBe(3); expect(curly).toContain('curly');
@@ -117,6 +135,7 @@ describe('files for Steam', () => {
     const depots = all(app!, 'Depots')[0] as [string, string][]; expect(depots.map(([d]) => Number(d))).toEqual(config.upload.map((p) => config.depots[p]));
     for (const [id, file] of depots) { const [d] = all(vdf(steam[file]!), 'DepotBuild') as Node[][]; expect(all(d!, 'DepotID')).toEqual([id]); expect(String(all(d!, 'FileMapping', 'LocalPath')[0])).toMatch(new RegExp(`^${config.exe}-[a-z0-9]+-[a-z0-9]+\\\\\\*$`)); expect(all(d!, 'FileExclusion')).toContain('steam_appid.txt'); }
   });
+  it('the demo is sent from a folder of its own', () => { const [app] = all(vdf(steam['app_build_demo.vdf']!), 'AppBuild') as Node[][]; expect(all(app!, 'AppID')).toEqual([String(config.demo.appId)]); expect(all(app!, 'ContentRoot')).toEqual(['..\\release\\steam-demo']); for (const [id, file] of all(app!, 'Depots')[0] as [string, string][]) { const [d] = all(vdf(steam[file]!), 'DepotBuild') as Node[][]; expect(all(d!, 'DepotID')).toEqual([id]); expect(String(all(d!, 'FileMapping', 'LocalPath')[0])).toMatch(new RegExp(`^${config.exe}Demo-`)); } });
   it('the names that must never change have no letters that a folder may not have', () => { for (const s of [config.studioFolder, config.gameFolder, config.exe]) expect(s).toMatch(/^[A-Za-z0-9]+$/); });
   it('achievements: names that Steam takes, each one once, texts in every language', () => {
     const names = achievements.map((a) => config.achievement(a.id)); expect(new Set(names).size).toBe(names.length); for (const x of names) expect(x).toMatch(/^[A-Z0-9_]{1,60}$/); expect(names.length).toBeLessThanOrEqual(100);
@@ -143,16 +162,17 @@ describe('the upload script', () => {
   /** steam/ in a folder with a space in its name, with a stand-in for Valve's program that only says what it was asked. */
   const set = (id: string, game: boolean): string => {
     const d = path.join(dir(), 'my games/steam'), cmd = path.join(d, 'steamcmd'); fs.mkdirSync(cmd, { recursive: true }); if (game) fs.mkdirSync(path.join(d, `../release/steam/${config.exe}-win32-x64`), { recursive: true });
-    for (const f of [...Object.keys(steam).filter((x) => /^\w+\.vdf$/.test(x)), 'upload.sh', 'upload.bat']) fs.copyFileSync(path.join(top, 'steam', f), path.join(d, f)); fs.writeFileSync(path.join(d, 'app_build.vdf'), steam['app_build.vdf']!.replace(/"AppID"\t\t"\d+"/, `"AppID"\t\t"${id}"`));
+    for (const f of [...Object.keys(steam).filter((x) => /^\w+\.vdf$/.test(x)), 'upload.sh', 'upload.bat', 'upload-demo.bat']) fs.copyFileSync(path.join(top, 'steam', f), path.join(d, f)); for (const f of ['app_build.vdf', 'app_build_demo.vdf']) fs.writeFileSync(path.join(d, f), steam[f]!.replace(/"AppID"\t\t"\d+"/, `"AppID"\t\t"${id}"`)); if (game) fs.mkdirSync(path.join(d, `../release/steam-demo/${config.exe}Demo-win32-x64`), { recursive: true });
     if (win) { fs.copyFileSync(process.execPath, path.join(cmd, 'steamcmd.exe')); fs.writeFileSync(path.join(d, '+login'), 'console.log("ASKED", process.argv.slice(2).join(" "));'); } // node.exe in disguise: it runs the file that its first word names
     else fs.writeFileSync(path.join(cmd, 'steamcmd.sh'), 'echo "ASKED $2 $3 $4 $5"; cat "$4"\n'); return d;
   };
-  const run = (d: string): string => { const r = win ? spawnSync('cmd.exe', ['/d', '/c', 'upload.bat'], { cwd: d, input: 'builder\r\n\r\n', encoding: 'utf8' }) : spawnSync('bash', ['upload.sh', 'builder'], { cwd: d, encoding: 'utf8' }); return `${r.stdout}${r.stderr}`; };
+  const run = (d: string, demo = false): string => { const r = win ? spawnSync('cmd.exe', ['/d', '/c', demo ? 'upload-demo.bat' : 'upload.bat'], { cwd: d, input: 'builder\r\n\r\n', encoding: 'utf8' }) : spawnSync('bash', ['upload.sh', ...(demo ? ['demo'] : []), 'builder'], { cwd: d, encoding: 'utf8' }); return `${r.stdout}${r.stderr}`; };
   it('stops with the test number, and without a package', () => { const a = run(set('480', true)), b = run(set('1234560', false)); expect(a).toMatch(/480/); expect(b).toMatch(/There is no game to send/); expect(a + b).not.toMatch(/ASKED/); });
   it('hands the build to Valve\'s program', () => {
     const out = run(set('1234560', true)); expect(out).toMatch(/Sent\./);
     if (win) expect(out).toMatch(/ASKED builder \+run_app_build \.\.\\app_build\.vdf \+quit/); else { expect(out).toMatch(/ASKED builder \+run_app_build \/.*my games\/steam\/app_build\.tmp\.vdf \+quit/); expect(out).toContain('"../release/steam"'); expect(out).toContain('"depot_build_windows.tmp.vdf"'); }
   });
+  it('sends the demo when it is asked for the demo', () => { const out = run(set('1234560', true), true); expect(out).toMatch(/Sent\./); if (win) expect(out).toMatch(/run_app_build \.\.\\app_build_demo\.vdf/); else { expect(out).toMatch(/app_build_demo\.tmp\.vdf/); expect(out).toContain('"../release/steam-demo"'); expect(out).toContain('"depot_build_demo_windows.tmp.vdf"'); } expect(run(set('1234560', false), true)).toMatch(/release.steam-demo/); });
   it.skipIf(win)('is a proper script', () => { execFileSync('bash', ['-n', path.join(top, 'steam/upload.sh')]); });
-  it('the one for Windows has line ends that Windows reads', () => { const t = read(path.join(top, 'steam/upload.bat')); expect(t.split('\n').length).toBeGreaterThan(20); expect(/[^\r]\n/.test(t)).toBe(false); });
+  it('the ones for Windows have line ends that Windows reads', () => { for (const f of ['upload.bat', 'upload-demo.bat']) { const t = read(path.join(top, 'steam', f)); expect(t.split('\n').length).toBeGreaterThan(2); expect(/[^\r]\n/.test(t)).toBe(false); } });
 });

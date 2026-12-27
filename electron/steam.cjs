@@ -4,7 +4,7 @@
  * missing the binding does not load, the game still starts, and the log says why there are no achievements.
  */
 const { app, shell } = require('electron');
-const { appId, achievement } = require('./config.cjs');
+const { appId, store, isDemo, achievement } = require('./edition.cjs');
 /** Set by the pack script, and only in the package that goes to Steam. */
 const steamBuild = require('../package.json').steamBuild === true;
 
@@ -33,7 +33,7 @@ exports.init = (logger) => {
   log('steam', client ? { app: appId, language: exports.info().language, deck: exports.info().deck, fake: !!fake } : `not there: ${why?.message ?? why ?? 'switched off'}`);
 };
 /** `language` is Steam's own word: "english", "spanish" (Spain), "latam" (Latin America), "german"... `name` is what the player calls himself there. */
-exports.info = () => ({ ok: !!client, name: ask((c) => c.localplayer.getName(), null) || null, account: ask((c) => String(c.localplayer.getSteamId().steamId64), null), language: ask((c) => c.apps.currentGameLanguage(), null) || null, deck: ask((c) => !!c.utils.isSteamRunningOnSteamDeck(), false) });
+exports.info = () => ({ ok: !!client, /** The game does not have to show its achievements itself. A demo has none in Steam: the full game sends them on. */ awards: !!client && !isDemo, name: ask((c) => c.localplayer.getName(), null) || null, account: ask((c) => String(c.localplayer.getSteamId().steamId64), null), language: ask((c) => c.apps.currentGameLanguage(), null) || null, deck: ask((c) => !!c.utils.isSteamRunningOnSteamDeck(), false) });
 
 // Steam knows its achievements only a moment after the start. What it refuses is tried again for about two minutes, and at the next start the game sends everything once more.
 const open = new Set(); let tries = 0, timer = null;
@@ -41,10 +41,10 @@ const send = () => {
   timer = null; for (const n of [...open]) if (ask((c) => c.achievement.isActivated(n), false)) open.delete(n); else if (ask((c) => c.achievement.activate(n), false)) { open.delete(n); log('steam: achievement', n); }
   if (!open.size) return; if (++tries < 12) timer = setTimeout(send, Math.min(15000, 500 * 2 ** tries)); else log('steam: does not know these achievements', [...open]);
 };
-exports.unlock = (id) => { if (!client) return; open.add(achievement(id)); tries = 0; timer ??= setTimeout(send, 30); };
+exports.unlock = (id) => { if (!client || isDemo) return; open.add(achievement(id)); tries = 0; timer ??= setTimeout(send, 30); };
 
-/** On the Deck the overlay always works. Elsewhere Steam's own window is the safe way: nobody can tell from here whether the overlay is on. */
-exports.openStore = () => { if (exports.info().deck) ask((c) => c.overlay.activateToStore(appId, 0)); else void shell.openExternal(client ? `steam://store/${appId}` : `https://store.steampowered.com/app/${appId}/`); };
+/** The page of the full game, also from the demo. On the Deck the overlay always works. Elsewhere Steam's own window is the safe way: nobody can tell from here whether the overlay is on. */
+exports.openStore = () => { if (exports.info().deck) ask((c) => c.overlay.activateToStore(store, 0)); else void shell.openExternal(client ? `steam://store/${store}` : `https://store.steampowered.com/app/${store}/`); };
 
 /** Which kind of pad is in the player's hands, for the right button pictures: Steam knows it even when it shows the game a made-up Xbox pad. */
 exports.pad = () => { const t = ask((c) => c.input.getControllers()[0]?.getType(), null); return !t || t === 'Unknown' ? null : /^PS\d/.test(t) ? 'ps' : 'xbox'; };
