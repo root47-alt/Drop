@@ -79,9 +79,10 @@ export class Sound {
   /** Her fan played like a keyboard: one note for each card. */
   note(i: number, vol = 1): void { const f = this.man.hum.note; if (f?.length && i >= 0) this.shot(f[Math.min(f.length - 1, i)], { vol: 0.55 * vol, vary: 0 }, 'voice'); }
   private shot(file: string, o: SfxOpt, bus: Bus, name?: string): void {
+    const c = this.ctx; if (!c) return; const g = c.createGain(); g.gain.value = o.vol ?? 1; if (name) this.ringing.set(name, g); // now, so that it can be hushed while it is still loading
     const go = (b: AudioBuffer | null) => {
-      if (!b || !this.ctx) return; const c = this.ctx, s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = (o.rate ?? 1) * (1 + (Math.random() * 2 - 1) * (o.vary ?? 0.03));
-      const g = c.createGain(); g.gain.value = o.vol ?? 1; s.connect(g); if (name) this.ringing.set(name, g); let n: AudioNode = g; if (o.pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = o.pan; g.connect(p); n = p; } n.connect(this.bus[bus]); s.start(c.currentTime + (o.delay ?? 0) / 1000);
+      if (!b) return; const s = c.createBufferSource(); s.buffer = b; s.playbackRate.value = (o.rate ?? 1) * (1 + (Math.random() * 2 - 1) * (o.vary ?? 0.03));
+      s.connect(g); let n: AudioNode = g; if (o.pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = o.pan; g.connect(p); n = p; } n.connect(this.bus[bus]); s.start(c.currentTime + (o.delay ?? 0) / 1000);
     };
     const r = this.ready.get(file); if (r) go(r); else void this.fetchBuf(file).then(go);
   }
