@@ -155,7 +155,7 @@ export const PAUSE = {
   howItWorks: t('How it works', 'Cómo funciona'),
   giveUp: t('Give up', 'Rendirse'),
   where: t('Night {n}, round {round} of {rounds}', 'Noche {n}, ronda {round} de {rounds}'),
-  counter: t("At Watt's counter, after night {n}", 'Con Watt, tras la noche {n}'),
+  counter: t("At Watt's, after night {n}", 'Con Watt, tras la noche {n}'),
   reallyGiveUp: t('End this run?', '¿Terminar esta partida?'),
   whatStays: t('What you have found stays yours.', 'Lo que has encontrado sigue siendo tuyo.'),
   endIt: t('End it', 'Terminarla'),
