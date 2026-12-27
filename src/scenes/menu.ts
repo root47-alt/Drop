@@ -32,7 +32,7 @@ const playing = (g: Game): boolean => !!g.run && !document.querySelector('.tm-ti
 
 /** Where in the week you are. The first evening is a lesson and has no number. */
 const phoning = (): boolean => !!document.querySelector('.ph-root');
-const whereabouts = (g: Game): string => { const r = g.run; return !r || !r.night ? '' : g.tr(phoning() ? r.endless ? M.whereShop : M.whereEve : r.endless ? M.whereEndless : M.where, { n: r.night, k: r.hand + 1 }); };
+const whereabouts = (g: Game): string => { const r = g.run; return !r ? '' : g.tr(!r.night ? M.contFirst : phoning() ? r.endless ? M.whereShop : M.whereEve : r.endless ? M.whereEndless : M.where, { n: r.night, k: r.hand + 1 }); };
 /** The question before the title, and what is lost: the hand, the evening, or a scene that starts over. */
 const leaving = (g: Game): Promise<boolean> => {
   const r = g.run!, [q, yes, sub] = phoning() ? [M.leavePhone, M.leavePhoneYes, M.savedEve] : r.met || r.hand ? [M.leave, M.leaveYes, M.saved] : r.night ? [M.leave, M.leaveYes, M.savedNight] : [M.leaveWindow, M.leaveYes, M.savedWindow];

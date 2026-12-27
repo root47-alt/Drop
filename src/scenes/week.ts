@@ -67,6 +67,6 @@ export async function finish(g: Game, e: EndingId, /** The week before the eveni
  */
 async function detour(g: Game, e: EndingId, before?: Run): Promise<void> {
   const r = g.run!, first = r.night === 0, worn = e === 'threadbare' || !before; const way = await ending(g, e, { keep: true, wall: false, ways: first ? [{ id: 'on', t: E.window, go: true, dark: true }] : [{ id: 'on', t: worn ? E.night : E.evening, sub: worn ? E.nightSub : E.eveningSub, go: true, dark: true }, { id: 'menu', t: M.toTitle }] });
-  if (first) { g.run = newRun(r.seed, r.again); g.run.why = r.why; g.run.flags.still = true; } else if (worn) { g.run = copy(tonight(g, r)); g.run.rng = [...r.rng]; } else g.run = before;
+  if (first) { g.run = newRun(r.seed, r.again); g.run.why = r.why; g.run.flags.still = true; } else if (worn) { g.run = copy(tonight(g, r)); g.run.rng = [...r.rng]; delete g.run.flags.eve; } else g.run = before;
   g.checkpoint(); if (way === 'menu') g.flow(title); else g.flow((x) => week(x, first || worn ? 0 : x.run!.hand, !first && !worn));
 }

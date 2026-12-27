@@ -3,6 +3,8 @@
 .tm svg { display: block; overflow: visible; }
 /* The browser draws its own thin frame around a button that was clicked, as soon as somebody touches the keys. In this game the moth shows where you are. */
 .stage-ui :focus { outline: none; }
+/* No single word alone on the last line, neither in what is told nor in an answer. */
+.tell, .choice, .choice small { text-wrap: balance; }
 .tm-w { display: inline-block; white-space: nowrap; } .tm-w i { display: inline-block; font-style: normal; } .tm-let { display: inline; }
 .tm-pic { display: inline-block; flex: none; }
 
