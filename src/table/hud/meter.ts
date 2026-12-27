@@ -1,9 +1,14 @@
 /** Volts, amps, and the switch that sends them to her head. */
-import { h } from '../../engine/dom.ts';
+import { clear, h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
-import type { Meter } from '../../rules/model.ts';
+import { plural } from '../../engine/i18n.ts';
+import type { Magic, Meter } from '../../rules/model.ts';
+import type { Prospect } from '../../rules/odds.ts';
+import type { TrickId } from '../../rules/tricks.ts';
 import { TABLE } from '../../content/table.ts';
 import { amount } from '../numbers.ts';
+import { MARKS } from './headgauge.ts';
+import { trickUrl } from '../trickart.ts';
 
 export class ChargeMeter {
   readonly el: HTMLElement;
@@ -11,6 +16,11 @@ export class ChargeMeter {
   private readonly volts = h('b.volts');
   private readonly amps = h('b.amps');
   private readonly watts = h('b.watts');
+  private readonly nextLie = h('b');
+  private readonly row = h('div.tb-row', null, h('i', null, '✗'), this.nextLie, 'A');
+  private readonly waiting = h('div.tb-waiting');
+  /** Below the words on the switch: what it brings now and what it could bring, or how many pairs are missing. */
+  private readonly prize = h('div.tb-prize');
   private shown: Meter = { volts: 0, amps: 1 };
 
   constructor(private readonly g: Game) {
@@ -32,8 +42,11 @@ export class ChargeMeter {
         this.amps,
         h('u', null, 'A'),
       ),
+      this.row,
+      this.waiting,
       h('div.tb-watts', null, '= ', this.watts, ' W'),
       this.lever,
+      this.prize,
     );
   }
 
@@ -44,6 +57,59 @@ export class ChargeMeter {
     this.shown = { ...meter };
   }
 
+  /** What the next lie brings that you catch: one amp more for every lie in a row. */
+  showRow(inARow: number): void {
+    const text = `+${inARow + 1}`;
+    if (this.nextLie.textContent === text) return;
+    const grows = inARow > 0;
+    this.nextLie.textContent = text;
+    this.row.classList.toggle('hot', grows);
+    this.row.style.setProperty('--size', `${Math.min(1.45, 1 + inARow * 0.09)}`);
+    const from = grows ? 'scale(1.7) rotate(-9deg)' : 'translateY(26px) rotate(16deg)';
+    this.row.animate([{ transform: from }, {}], { duration: 260, easing: 'cubic-bezier(.2,1.7,.4,1)' });
+  }
+
+  /** What you get if you stop now, and the next goal. `dustCounts`: after the last night nobody sells anything. */
+  showProspect({ head, dust, next }: Prospect, limit: number, dustCounts: boolean): void {
+    this.el.classList.toggle('enough', dust > 0);
+    clear(this.prize);
+    if (!dust) return;
+    const now = MARKS.findLast((mark) => head >= mark * limit)!;
+    this.prize.append(this.step(now, dust, dustCounts, 'now'));
+    if (next) this.prize.append(this.step(next.times, next.dust, dustCounts, 'next'));
+  }
+
+  /** One step of the ladder: so many times over, so much dust. */
+  private step(times: number, dust: number, dustCounts: boolean, look: 'now' | 'next'): HTMLElement {
+    return h(
+      `p.${look}`,
+      null,
+      times > 1 && h('b', null, `x${times}`),
+      dustCounts && h('span', null, `+${dust}`),
+      dustCounts && h('i.jar'),
+    );
+  }
+
+  /** The switch cannot be used yet: so many pairs are missing. */
+  showMissingPairs(count: number): void {
+    this.el.classList.remove('enough');
+    const { one, many } = TABLE.missingPairs;
+    clear(this.prize);
+    this.prize.append(h('p', null, plural(count, this.g.tr(one), this.g.tr(many))));
+  }
+
+  /** Everything runs out of it, into her head. */
+  drain(): void {
+    const { volts, amps } = this.shown;
+    void this.g.dir.tween(420, (k) => {
+      this.volts.textContent = amount(Math.round(volts * (1 - k)));
+      this.watts.textContent = amount(Math.round(volts * amps * (1 - k)));
+    });
+    this.shown = { volts: 0, amps };
+    this.el.classList.remove('enough');
+    clear(this.prize);
+  }
+
   private set(el: HTMLElement, value: number, before: number): void {
     el.textContent = amount(value);
     if (value <= before) return;
@@ -52,6 +118,24 @@ export class ChargeMeter {
       duration: 240,
       easing: 'cubic-bezier(.2,1.6,.4,1)',
     });
+  }
+
+  /** Her hand lies on the switch, or not. */
+  guard(on: boolean): void {
+    this.lever.classList.toggle('guarded', on);
+  }
+
+  /** Tricks that wait for their moment. */
+  showTricks({ safe, umbrella, nextPairCounts, sweet, sweetCards }: Magic): void {
+    clear(this.waiting);
+    if (safe) this.waiting.append(this.badge('gloves', '½'));
+    if (sweet) this.waiting.append(this.badge('sugar', String(sweetCards)));
+    if (nextPairCounts > 1) this.waiting.append(this.badge('cord', `x${nextPairCounts}`));
+    if (umbrella) this.waiting.append(h('i.umbrella'));
+  }
+
+  private badge(trick: TrickId, text: string): HTMLElement {
+    return h('i', { style: { backgroundImage: `url(${trickUrl(trick)})` } }, text);
   }
 
   /** Can the switch be flipped right now? */

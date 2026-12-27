@@ -20,6 +20,8 @@ export interface HouseRuleKind {
   limit?: number;
   /** This part of her stays silent. */
   silent?: Part;
+  /** What you get for choosing it: the nastier, the more. */
+  dust?: number;
 }
 
 export const HOUSE_RULES = {
@@ -56,22 +58,27 @@ export const HOUSE_RULES = {
       'She is so excited that everything on her fidgets.',
       'Está tan emocionada que no se le queda quieto nada.',
     ),
-    text: t('Three parts point at every card.', 'En cada carta señalan tres partes.'),
+    text: t(
+      'One more part points at every card. She can take a quarter more.',
+      'En cada carta señala una parte más. Ella aguanta un cuarto más.',
+    ),
     advice: t('More lies to catch, fewer quiet cards.', 'Más mentiras que descubrir, menos cartas calladas.'),
     from: 2,
+    limit: 1.25,
   },
   looseContact: {
     name: t('LOOSE CONTACT', 'FALSO CONTACTO'),
     sign: t(
-      'The light flickers. For every third card it is off.',
-      'La luz parpadea. En cada tercera carta se va.',
+      'The light flickers. Before every third pair it goes out.',
+      'La luz parpadea. Antes de cada tercer par se va.',
     ),
     text: t(
-      'Every third card nobody points, and a pair brings +4 A.',
-      'En cada tercera carta nadie señala, y un par da +4 A.',
+      'In the dark nobody points. The pair you take there: +4 A.',
+      'A oscuras nadie señala. El par que tomes ahí: +4 A.',
     ),
     advice: t('Stop before the dark, or gamble.', 'Para antes de la oscuridad, o arriésgate.'),
     from: 2,
+    dust: 2,
   },
   fullMoon: {
     name: t('FULL MOON', 'LUNA LLENA'),
@@ -85,6 +92,7 @@ export const HOUSE_RULES = {
       'Es una carta segura. Guárdala para las dos últimas.',
     ),
     from: 2,
+    dust: 1,
     limit: 1.25,
   },
   bow: {
@@ -113,16 +121,18 @@ export const HOUSE_RULES = {
       'Para antes. Una carta de amor sí sirve: sabe leer.',
     ),
     from: 2,
+    dust: 3,
   },
   stickyFinger: {
     name: t('STICKY FINGER', 'DEDO PEGAJOSO'),
     sign: t('She keeps a finger on your first lamp.', 'Ella deja un dedo sobre tu primera lámpara.'),
     text: t(
-      'The lamp in the first socket does nothing tonight.',
-      'La lámpara del primer enchufe no hace nada esta noche.',
+      'Your first lamp does not work tonight. Its color still tempts her.',
+      'Tu primera lámpara no funciona esta noche. Su color la sigue tentando.',
     ),
     advice: t('Hang your weakest lamp there.', 'Cuelga ahí tu lámpara más débil.'),
     from: 2,
+    dust: 1,
   },
   coldStart: {
     name: t('COLD START', 'ARRANQUE EN FRÍO'),
@@ -130,6 +140,7 @@ export const HOUSE_RULES = {
     text: t('The first card is not free tonight.', 'Esta noche la primera carta no es gratis.'),
     advice: t('Start with a quiet card.', 'Empieza con una carta callada.'),
     from: 2,
+    dust: 1,
   },
   cleanBacks: {
     name: t('CLEAN CARDS', 'CARTAS LIMPIAS'),
@@ -137,6 +148,7 @@ export const HOUSE_RULES = {
     text: t('Stickers do nothing tonight.', 'Esta noche las calcomanías no hacen nada.'),
     advice: t('Trust your lamps, not your pictures.', 'Confía en tus lámparas, no en tus imágenes.'),
     from: 3,
+    dust: 2,
   },
   handOnSwitch: {
     name: t('HAND ON THE SWITCH', 'MANO EN EL INTERRUPTOR'),
@@ -150,6 +162,7 @@ export const HOUSE_RULES = {
       'Primero las cartas calladas, después las mentiras.',
     ),
     from: 3,
+    dust: 1,
   },
   allAtOnce: {
     name: t('ALL AT ONCE', 'TODO DE UNA VEZ'),
@@ -166,6 +179,7 @@ export const HOUSE_RULES = {
       'Las cargas chicas no valen nada. Ve por el premio mayor.',
     ),
     from: 3,
+    dust: 2,
     limit: 0.75,
   },
   kissyNight: {
@@ -200,19 +214,24 @@ export const HOUSE_RULES = {
   },
   hurry: {
     name: t('SUN IS COMING', 'YA VIENE EL SOL'),
-    sign: t('The window is already grey.', 'La ventana ya está gris.'),
+    sign: t('The window is already gray.', 'La ventana ya está gris.'),
     text: t('You have only three rounds tonight.', 'Esta noche tienes solo tres rondas.'),
     advice: t(
       'No careful rounds. Tricks are for tonight.',
       'Nada de rondas prudentes. Los trucos son para hoy.',
     ),
     from: 3,
+    dust: 3,
   },
 } satisfies Record<string, HouseRuleKind>;
 
 export type HouseRuleId = keyof typeof HOUSE_RULES;
 export const HOUSE_RULE_IDS = Object.keys(HOUSE_RULES) as HouseRuleId[];
 export const houseRule = (id: HouseRuleId): HouseRuleKind => HOUSE_RULES[id];
+
+/** Dust for a note with these house rules. */
+export const payFor = (rules: readonly HouseRuleId[]): number =>
+  rules.reduce((dust, id) => dust + (houseRule(id).dust ?? 0), 0);
 
 /** Does this house rule hold tonight? */
 export const isTonight = (run: Run, id: HouseRuleId): boolean => run.tonight.includes(id);

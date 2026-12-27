@@ -8,10 +8,23 @@ import { t } from '../content/t.ts';
 import type { T } from '../engine/i18n.ts';
 import type { DeedId } from './deeds.ts';
 import type { Colour, Lamp, Part, Round, Run } from './model.ts';
+import type { PictureId } from './pictures.ts';
 import type { StickerId } from './stickers.ts';
 
 /** The moments at which lamps answer, always from left to right. */
-export type Moment = 'night' | 'deal' | 'pair' | 'lie' | 'switch' | 'jackpot' | 'blackout' | 'lost';
+export type Moment =
+  | 'night'
+  | 'deal'
+  | 'pair'
+  | 'lie'
+  | 'truth'
+  | 'switch'
+  | 'jackpot'
+  | 'blackout'
+  | 'returned'
+  | 'lost'
+  | 'trick'
+  | 'flop';
 
 /** What a lamp sees and what it can do when its moment comes. */
 export interface Flare {
@@ -24,8 +37,13 @@ export interface Flare {
   readonly quiet: boolean;
   /** Somebody pointed at this card and nobody at the last one, or the other way round. */
   readonly changed: boolean;
+  /** The picture of this pair, and the volts it brings. */
+  readonly picture: PictureId | null;
+  readonly worth: number;
   /** The sticker on this picture, if stickers count tonight. */
   readonly sticker: StickerId | null;
+  /** This card was the first or the last one in her fan. */
+  readonly atEnd: boolean;
   /** The part you have just caught, and the how manieth it is at this card. */
   readonly part: Part | null;
   readonly nth: number;
@@ -34,6 +52,10 @@ export interface Flare {
   /** You took all six pictures. */
   readonly jackpot: boolean;
   readonly darkSockets: number;
+  /** Rounds you did not need tonight. */
+  readonly roundsLeft: number;
+  /** True one time in so many. */
+  chance(oneIn: number): boolean;
   volts(more: number): void;
   amps(more: number): void;
   times(factor: number): void;
@@ -132,18 +154,24 @@ export const LAMPS = {
   }),
   lipstick: lamp({
     name: t('Lipstick lamp', 'Lámpara labial'),
-    text: t('Switch: x1.5 for each lie of her mouth.', 'Interruptor: x1.5 por cada mentira de su boca.'),
+    text: t(
+      'Switch, two lies of her mouth: x2, three: x3, four: x4 ...',
+      'Interruptor, dos mentiras de su boca: x2, tres: x3, cuatro: x4...',
+    ),
     colour: 'red',
     price: 6,
     deed: 'mouth',
-    on: { switch: (flare) => flare.times(1.5 ** liesOf(flare.round, 'mouth')) },
+    on: { switch: (flare) => flare.times(Math.max(1, liesOf(flare.round, 'mouth'))) },
   }),
   spot: lamp({
     name: t('Spotlight', 'Reflector'),
-    text: t('The part with the most lies points every time.', 'La parte con más mentiras señala siempre.'),
+    text: t(
+      'Catch the same part twice in a row: +8 A.',
+      'Descubre a la misma parte dos veces seguidas: +8 A.',
+    ),
     colour: 'clear',
-    price: 4,
-    on: {},
+    price: 5,
+    on: { lie: (flare) => flare.part === flare.round.caught.at(-2) && flare.amps(8) },
   }),
 
   // Every lie.
@@ -171,24 +199,24 @@ export const LAMPS = {
   disco: lamp({
     name: t('Disco ball', 'Bola disco'),
     text: t(
-      'Switch: x1.5 for each different part you caught.',
-      'Interruptor: x1.5 por cada parte distinta que descubriste.',
+      'Switch, two different parts caught: x2, three: x3, all four: x4.',
+      'Interruptor, dos partes distintas descubiertas: x2, tres: x3, las cuatro: x4.',
     ),
     colour: 'violet',
     price: 8,
     deed: 'confession',
-    on: { switch: (flare) => flare.times(1.5 ** new Set(flare.round.caught).size) },
+    on: { switch: (flare) => flare.times(Math.max(1, new Set(flare.round.caught).size)) },
   }),
   grow: lamp({
     name: t('Grow light', 'Luz para plantas'),
     text: t(
-      'Starts with its volts. Each lie you catch: 2 more, for ever.',
-      'Empieza con sus voltios. Cada mentira que descubras: 2 más, para siempre.',
+      'Starts with its volts. Each lie you catch: 1 more, forever.',
+      'Empieza con sus voltios. Cada mentira que descubras: 1 más, para siempre.',
     ),
     colour: 'violet',
     price: 5,
     label: 'V',
-    on: { deal: (flare) => flare.volts(flare.lamp.grown), lie: (flare) => flare.grow(2) },
+    on: { deal: (flare) => flare.volts(flare.lamp.grown), lie: (flare) => flare.grow(1) },
   }),
 
   // Quiet cards.
@@ -246,7 +274,7 @@ export const LAMPS = {
     name: t('Moon lamp', 'Lámpara de luna'),
     text: t('Jackpot: x3 on top.', 'Premio mayor: x3 además.'),
     colour: 'violet',
-    price: 7,
+    price: 8,
     deed: 'jackpots',
     on: { jackpot: (flare) => flare.times(3) },
   }),
@@ -279,7 +307,7 @@ export const LAMPS = {
   exit: lamp({
     name: t('Exit sign', 'Letrero de salida'),
     text: t(
-      'Starts with its volts. Each time you flip the switch: 10 more, for ever.',
+      'Starts with its volts. Each time you flip the switch: 10 more, forever.',
       'Empieza con sus voltios. Cada vez que uses el interruptor: 10 más, para siempre.',
     ),
     colour: 'mint',
@@ -306,29 +334,29 @@ export const LAMPS = {
   saver: lamp({
     name: t('Energy saver', 'Foco ahorrador'),
     text: t(
-      'Every round starts with +2 A for each dark socket.',
-      'Cada ronda empieza con +2 A por cada enchufe a oscuras.',
+      'Every round starts with +1 A for each dark socket.',
+      'Cada ronda empieza con +1 A por cada enchufe a oscuras.',
     ),
     colour: 'clear',
     price: 5,
-    on: { deal: (flare) => flare.amps(2 * flare.darkSockets) },
+    on: { deal: (flare) => flare.amps(flare.darkSockets) },
   }),
   fireflies: lamp({
     name: t('Firefly jar', 'Frasco de luciérnagas'),
-    text: t('Switch, with four lights or fewer: x3.', 'Interruptor, con cuatro luces o menos: x3.'),
+    text: t('Switch, with three lights or fewer: x3.', 'Interruptor, con tres luces o menos: x3.'),
     colour: 'clear',
     price: 6,
     deed: 'dark',
-    on: { switch: (flare) => flare.darkSockets >= 4 && flare.times(3) },
+    on: { switch: (flare) => litLamps(flare.run).length <= 3 && flare.times(3) },
   }),
 
   // Short lives.
   candle: lamp({
     name: t('Candle bulb', 'Foco vela'),
-    text: t('Switch: x3. Burns down after six rounds.', 'Interruptor: x3. Se consume en seis rondas.'),
+    text: t('Switch: x3. Burns down after four rounds.', 'Interruptor: x3. Se consume en cuatro rondas.'),
     colour: 'clear',
     price: 4,
-    burnsFor: 6,
+    burnsFor: 4,
     on: { switch: (flare) => flare.times(3) },
   }),
   taped: lamp({
@@ -356,7 +384,7 @@ export const LAMPS = {
   spark: lamp({
     name: t('Spark bulb', 'Foco chispa'),
     text: t(
-      'Starts with its amps. Each Blackout you take: 2 more, for ever.',
+      'Starts with its amps. Each Blackout you take: 2 more, forever.',
       'Empieza con sus amperios. Cada Apagón que saques: 2 más, para siempre.',
     ),
     colour: 'red',
@@ -368,7 +396,7 @@ export const LAMPS = {
   battery: lamp({
     name: t('Battery lamp', 'Lámpara de pilas'),
     text: t(
-      'Starts with its volts. Each round you lose: 8 more, for ever.',
+      'Starts with its volts. Each round you lose: 8 more, forever.',
       'Empieza con sus voltios. Cada ronda que pierdas: 8 más, para siempre.',
     ),
     colour: 'clear',
@@ -457,7 +485,7 @@ export const LAMPS = {
   twin: lamp({
     name: t('Twin bulb', 'Foco gemelo'),
     text: t(
-      'Switch: +3 A for each lamp in your most common colour.',
+      'Switch: +3 A for each lamp in your most common color.',
       'Interruptor: +3 A por cada lámpara de tu color más repetido.',
     ),
     colour: 'violet',
@@ -472,12 +500,12 @@ export const LAMPS = {
     ),
     colour: 'clear',
     price: 6,
-    on: { switch: (flare) => litColours(flare.run).size === 4 && flare.times(3) },
+    on: { switch: (flare) => allColoursBurn(flare.run) && flare.times(3) },
   }),
   snail: lamp({
     name: t('Snail lamp', 'Lámpara caracol'),
     text: t(
-      'Starts with its amps. Every night: 3 more, for ever.',
+      'Starts with its amps. Every night: 3 more, forever.',
       'Empieza con sus amperios. Cada noche: 3 más, para siempre.',
     ),
     colour: 'mint',
@@ -507,6 +535,237 @@ export const LAMPS = {
     price: 4,
     on: { pair: (flare) => flare.sticker && flare.amps(5) },
   }),
+
+  // Luck, places and favourite pictures.
+  dice: lamp({
+    name: t('Dice lamp', 'Lámpara dado'),
+    text: t('Each pair: one time in four, x2.', 'Cada par: una de cada cuatro veces, x2.'),
+    colour: 'clear',
+    price: 6,
+    on: { pair: (flare) => flare.chance(4) && flare.times(2) },
+  }),
+  arrow: lamp({
+    name: t('Arrow sign', 'Letrero de flechas'),
+    text: t(
+      'A card from the left or right end of her fan: +2 A.',
+      'Una carta de la orilla izquierda o derecha de su abanico: +2 A.',
+    ),
+    colour: 'red',
+    price: 5,
+    on: { pair: (flare) => flare.atEnd && flare.amps(2) },
+  }),
+  dollhouse: lamp({
+    name: t('Dollhouse', 'Casita de muñecas'),
+    text: t('Each pair with 1 V: +5 A.', 'Cada par de 1 V: +5 A.'),
+    colour: 'rose',
+    price: 4,
+    on: { pair: (flare) => flare.worth === 1 && flare.amps(5) },
+  }),
+  cat: lamp({
+    name: t('Cat lamp', 'Lámpara gato'),
+    text: t('The pair of cats: x3.', 'El par de gatos: x3.'),
+    colour: 'violet',
+    price: 4,
+    on: { pair: (flare) => flare.picture === 'cat' && flare.times(3) },
+  }),
+  cuckoo: lamp({
+    name: t('Cuckoo clock', 'Reloj cucú'),
+    text: t('Every third pair of the night counts twice.', 'Cada tercer par de la noche cuenta doble.'),
+    colour: 'mint',
+    price: 5,
+    on: {},
+  }),
+
+  // What she says.
+  ring: lamp({
+    name: t('Ring light', 'Aro de luz'),
+    text: t('Each tag that told the truth: +2 A.', 'Cada etiqueta que dijo la verdad: +2 A.'),
+    colour: 'clear',
+    price: 5,
+    on: { truth: (flare) => flare.amps(2) },
+  }),
+  pumpkin: lamp({
+    name: t('Pumpkin lantern', 'Calabaza'),
+    text: t('Switch, if you caught nobody: x3.', 'Interruptor, si no descubriste a nadie: x3.'),
+    colour: 'clear',
+    price: 5,
+    deed: 'blind',
+    on: { switch: (flare) => flare.round.caught.length === 0 && flare.times(3) },
+  }),
+  microphone: lamp({
+    name: t('Microphone', 'Micrófono'),
+    text: t(
+      'Starts with its volts. Each word that works: 15 more, for ever.',
+      'Empieza con sus voltios. Cada palabra que funcione: 15 más, para siempre.',
+    ),
+    colour: 'red',
+    price: 5,
+    deed: 'returned',
+    label: 'V',
+    on: { deal: (flare) => flare.volts(flare.lamp.grown), returned: (flare) => flare.grow(15) },
+  }),
+
+  // Early and late in the night.
+  sparkler: lamp({
+    name: t('Sparkler', 'Luz de bengala'),
+    text: t(
+      'Switch, in the first round of a night: x3.',
+      'Interruptor, en la primera ronda de la noche: x3.',
+    ),
+    colour: 'rose',
+    price: 6,
+    deed: 'firstRound',
+    on: { switch: (flare) => flare.run.round === 0 && flare.times(3) },
+  }),
+  emergency: lamp({
+    name: t('Emergency light', 'Luz de emergencia'),
+    text: t('Switch, in the last round of a night: x3.', 'Interruptor, en la última ronda de la noche: x3.'),
+    colour: 'red',
+    price: 5,
+    deed: 'lastRound',
+    on: { switch: (flare) => flare.run.round === flare.run.rounds - 1 && flare.times(3) },
+  }),
+  bicycle: lamp({
+    name: t('Bicycle lamp', 'Luz de bicicleta'),
+    text: t(
+      'Starts with its amps. Each round you have left when she flops: 2 more, for ever.',
+      'Empieza con sus amperios. Cada ronda que te sobre cuando ella caiga: 2 más, para siempre.',
+    ),
+    colour: 'mint',
+    price: 5,
+    label: 'A',
+    on: { deal: (flare) => flare.amps(flare.lamp.grown), flop: (flare) => flare.grow(2 * flare.roundsLeft) },
+  }),
+  bus: lamp({
+    name: t('Bus lamp', 'Lámpara autobús'),
+    text: t(
+      'Starts with its amps. Each round you do not lose: 3 more. Lose one: back to zero.',
+      'Empieza con sus amperios. Cada ronda que no pierdas: 3 más. Si pierdes una: vuelve a cero.',
+    ),
+    colour: 'red',
+    price: 5,
+    label: 'A',
+    on: {
+      deal: (flare) => flare.amps(flare.lamp.grown),
+      switch: (flare) => flare.grow(3),
+      lost: (flare) => flare.grow(-flare.lamp.grown),
+    },
+  }),
+
+  // Collecting.
+  stars: lamp({
+    name: t('Star projector', 'Proyector de estrellas'),
+    text: t(
+      'Starts with its amps. Each jackpot: 3 more, for ever.',
+      'Empieza con sus amperios. Cada premio mayor: 3 más, para siempre.',
+    ),
+    colour: 'violet',
+    price: 5,
+    deed: 'jackpots',
+    label: 'A',
+    on: { deal: (flare) => flare.amps(flare.lamp.grown), jackpot: (flare) => flare.grow(3) },
+  }),
+  tophat: lamp({
+    name: t('Top hat', 'Sombrero de copa'),
+    text: t(
+      'Starts with its amps. Each trick you use: 3 more, for ever.',
+      'Empieza con sus amperios. Cada truco que uses: 3 más, para siempre.',
+    ),
+    colour: 'violet',
+    price: 5,
+    deed: 'tricks',
+    label: 'A',
+    on: { deal: (flare) => flare.amps(flare.lamp.grown), trick: (flare) => flare.grow(3) },
+  }),
+  cone: lamp({
+    name: t('Road works lamp', 'Luz de obra'),
+    text: t(
+      'Switch: +3 A for each house rule of this run.',
+      'Interruptor: +3 A por cada regla de la casa de esta partida.',
+    ),
+    colour: 'clear',
+    price: 5,
+    deed: 'rules',
+    on: { switch: (flare) => flare.amps(3 * flare.run.pastRules.length) },
+  }),
+  genie: lamp({
+    name: t('Magic oil lamp', 'Lámpara maravillosa'),
+    text: t('Every night: 2 dust.', 'Cada noche: 2 de polvo.'),
+    colour: 'violet',
+    price: 5,
+    on: { night: (flare) => flare.dust(2) },
+  }),
+  plasma: lamp({
+    name: t('Plasma ball', 'Bola de plasma'),
+    text: t('Dust for too much light counts twice.', 'El polvo por luz de más cuenta doble.'),
+    colour: 'violet',
+    price: 4,
+    deed: 'tenTimes',
+    on: {},
+  }),
+  bag: lamp({
+    name: t('Shop sign', 'Letrero de tienda'),
+    text: t(
+      "At Watt's, the first look at other goods is free.",
+      'Con Watt, pedir otras cosas es gratis la primera vez.',
+    ),
+    colour: 'clear',
+    price: 3,
+    on: {},
+  }),
+
+  // The rules themselves.
+  chandelier: lamp({
+    name: t('Chandelier', 'Candelabro'),
+    text: t('Switch: +2 A for each lamp that burns.', 'Interruptor: +2 A por cada lámpara prendida.'),
+    colour: 'rose',
+    price: 5,
+    deed: 'halfway',
+    on: { switch: (flare) => flare.amps(2 * litLamps(flare.run).length) },
+  }),
+  transformer: lamp({
+    name: t('Transformer', 'Transformador'),
+    text: t('Switch: +1 A for every 5 V.', 'Interruptor: +1 A por cada 5 V.'),
+    colour: 'clear',
+    price: 6,
+    deed: 'thousand',
+    on: { switch: (flare) => flare.amps(Math.floor(flare.round.meter.volts / 5)) },
+  }),
+  ufo: lamp({
+    name: t('UFO', 'Ovni'),
+    text: t(
+      'Once a night, the Blackout flies back to her by itself.',
+      'Una vez por noche, el Apagón regresa volando a ella.',
+    ),
+    colour: 'mint',
+    price: 7,
+    deed: 'unlucky',
+    on: { night: (flare) => flare.grow(1 - flare.lamp.grown) },
+  }),
+  mirror: lamp({
+    name: t('Vanity mirror', 'Espejo de tocador'),
+    text: t('Does what the lamp on its right does.', 'Hace lo mismo que la lámpara de su derecha.'),
+    colour: 'rose',
+    price: 6,
+    deed: 'fullString',
+    on: {},
+  }),
+  keyhole: lamp({
+    name: t('Keyhole', 'Ojo de la cerradura'),
+    text: t('In every round, one of her cards lies open.', 'En cada ronda, una de sus cartas está abierta.'),
+    colour: 'clear',
+    price: 7,
+    deed: 'halfway',
+    on: {},
+  }),
+  rainbow: lamp({
+    name: t('Rainbow bulb', 'Foco arcoíris'),
+    text: t('Counts as every colour.', 'Cuenta como todos los colores.'),
+    colour: 'every',
+    price: 6,
+    deed: 'lastNight',
+    on: {},
+  }),
 } satisfies Record<string, LampKind>;
 
 export type LampId = keyof typeof LAMPS;
@@ -517,19 +776,14 @@ export const lampKind = (id: LampId): LampKind => LAMPS[id];
 
 const litLamps = (run: Run): Lamp[] => run.sockets.filter((lamp): lamp is Lamp => !!lamp && !lamp.dark);
 
-/** The colours that burn. Clear glass does not count. */
-function litColours(run: Run): Set<Colour> {
-  const colours = new Set(litLamps(run).map((lamp) => lampKind(lamp.id).colour));
-  colours.delete('clear');
-  return colours;
-}
+const GLASS_COLOURS: readonly Colour[] = ['red', 'rose', 'mint', 'violet'];
+const isOfColour = (lamp: Lamp, colour: Colour): boolean =>
+  [colour, 'every'].includes(lampKind(lamp.id).colour);
+
+/** Is there a light in every colour? */
+const allColoursBurn = (run: Run): boolean =>
+  GLASS_COLOURS.every((colour) => litLamps(run).some((lamp) => isOfColour(lamp, colour)));
 
 /** How many lamps burn in the colour you have most of. */
-function mostCommonColour(run: Run): number {
-  const count = new Map<Colour, number>();
-  for (const lamp of litLamps(run)) {
-    const { colour } = lampKind(lamp.id);
-    if (colour !== 'clear') count.set(colour, (count.get(colour) ?? 0) + 1);
-  }
-  return Math.max(0, ...count.values());
-}
+const mostCommonColour = (run: Run): number =>
+  Math.max(...GLASS_COLOURS.map((colour) => litLamps(run).filter((lamp) => isOfColour(lamp, colour)).length));

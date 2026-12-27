@@ -1,0 +1,57 @@
+/* An old electricity meter. Its needle points at the tariff. */
+.sd {
+  position: absolute;
+  width: 292px;
+  height: 367px;
+  pointer-events: none;
+  filter: drop-shadow(0 14px 10px rgb(7 5 11 / 45%));
+}
+.sd svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.sd [data-tariff] {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.sd-field {
+  fill: transparent;
+}
+.sd text {
+  font: 400 54px/1 var(--num);
+  fill: #17101f;
+  text-anchor: middle;
+  dominant-baseline: central;
+  transition: fill 0.15s;
+}
+.sd [data-tariff]:hover text {
+  fill: #d9155a;
+}
+.sd .chosen text {
+  fill: #d9155a;
+}
+.sd .locked text,
+.sd .locked:hover text {
+  fill: #c3bccb;
+}
+.sd-glow {
+  fill: #ffd45c;
+  opacity: 0;
+  filter: blur(8px);
+}
+.sd-on {
+  opacity: 0;
+}
+.sd .won .sd-on {
+  opacity: 1;
+}
+.sd .won .sd-glow {
+  opacity: 0.75;
+}
+.sd-needle {
+  pointer-events: none;
+  transform-origin: 240px 224px;
+  transition: transform 0.45s cubic-bezier(0.3, 1.9, 0.45, 1);
+}

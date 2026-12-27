@@ -1,0 +1,165 @@
+/** What stands on Watt's counter: a trick, a sticker, a spare fuse, and the bell that calls for other lamps. */
+import { SHOP } from '../../content/shop.ts';
+import { h } from '../../engine/dom.ts';
+import type { Game } from '../../game.ts';
+import type { Run } from '../../rules/model.ts';
+import { canCarryMore, FUSE_PRICE, MOST_FUSES, rerollPrice } from '../../rules/shop.ts';
+import { stickerKind } from '../../rules/stickers.ts';
+import { trickKind } from '../../rules/tricks.ts';
+import { ding } from '../../scenes/ending/watts.ts';
+import { stickerUrl } from '../stickerart.ts';
+import { trickUrl } from '../trickart.ts';
+import { spareFuse } from './drawings.ts';
+import type { Place } from './flights.ts';
+import { inColours, onPaper, PriceTag } from './paper.ts';
+
+export type GoodName = 'trick' | 'sticker' | 'fuse' | 'others';
+
+/** One thing on the counter, as you read it. */
+interface Ware {
+  name: string;
+  text?: string;
+  /** Said before you try to buy it: why you cannot take it, even with all the dust of the world. */
+  problem?: string;
+  price: number;
+  picture: Partial<CSSStyleDeclaration> | string;
+}
+
+export class Goods {
+  readonly el = h('div.sp-goods');
+  readonly all: Readonly<Record<GoodName, Good>>;
+
+  constructor(
+    private readonly g: Game,
+    press: (name: GoodName) => void,
+  ) {
+    const good = (name: GoodName, seed: number): Good => new Good(g, name, seed, () => press(name));
+    this.all = {
+      trick: good('trick', 21),
+      sticker: good('sticker', 22),
+      fuse: good('fuse', 23),
+      others: good('others', 24),
+    };
+    this.el.append(...Object.values(this.all).map(({ el }) => el));
+  }
+
+  show(run: Run): void {
+    const { trick, sticker, fuse, others } = this.all;
+    trick.show(this.trick(run), run.dust);
+    sticker.show(this.sticker(run), run.dust);
+    fuse.show(this.fuse(run), run.dust);
+    others.show(this.others(run), run.dust);
+  }
+
+  /** Somebody hits the bell. */
+  ring(): void {
+    this.all.others.jingle();
+  }
+
+  private trick(run: Run): Ware | null {
+    const id = run.shop!.trick;
+    if (!id) return null;
+    const { name, text, price } = trickKind(id);
+    return {
+      name: this.g.tr(name),
+      text: this.g.tr(text),
+      problem: canCarryMore(run) ? undefined : this.g.tr(SHOP.noPocket),
+      price,
+      picture: { backgroundImage: `url(${trickUrl(id)})` },
+    };
+  }
+
+  private sticker({ shop }: Run): Ware | null {
+    const id = shop!.sticker;
+    if (!id) return null;
+    const { name, text, price } = stickerKind(id);
+    return {
+      name: this.g.tr(name),
+      text: this.g.tr(text),
+      price,
+      picture: { backgroundImage: stickerUrl(id) },
+    };
+  }
+
+  private fuse(run: Run): Ware | null {
+    if (run.fuses >= MOST_FUSES) return null;
+    return {
+      name: this.g.tr(SHOP.fuse),
+      text: this.g.tr(SHOP.fuseText),
+      price: FUSE_PRICE,
+      picture: spareFuse(),
+    };
+  }
+
+  private others(run: Run): Ware {
+    return { name: this.g.tr(SHOP.others), price: rerollPrice(run), picture: ding() };
+  }
+}
+
+/** A thing, its price and its paper. */
+export class Good {
+  readonly el: HTMLElement;
+  private readonly thing = h('i.sp-thing');
+  private readonly paper = h('div.sp-paper');
+  private readonly tag: PriceTag;
+  private shown = '';
+
+  constructor(
+    g: Game,
+    name: GoodName,
+    private readonly seed: number,
+    press: () => void,
+  ) {
+    this.tag = new PriceTag(g, seed);
+    this.el = h(`button.sp-good.the-${name}`, { onclick: press }, this.thing, this.tag.el, this.paper);
+  }
+
+  show(ware: Ware | null, dust: number): void {
+    this.el.classList.toggle('gone', !ware);
+    this.el.toggleAttribute('inert', !ware);
+    if (!ware) return void (this.shown = '');
+    const isPossible = dust >= ware.price && !ware.problem;
+    this.tag.show(ware.price, dust, ware.problem);
+    this.el.classList.toggle('poor', !isPossible);
+    this.write(ware);
+  }
+
+  private write({ name, text = '', picture }: Ware): void {
+    if (name === this.shown) return;
+    this.shown = name;
+    this.el.setAttribute('aria-label', name);
+    if (typeof picture === 'string') this.thing.innerHTML = picture;
+    else Object.assign(this.thing.style, picture);
+    this.paper.replaceChildren(h('b.sp-name', null, name), h('p', null, ...inColours(text)));
+    onPaper(this.paper, this.seed);
+    this.popUp();
+  }
+
+  /** It is put on the counter. */
+  private popUp(): void {
+    this.el.animate([{ transform: 'translateY(60px)', opacity: 0 }, { transform: 'none' }], {
+      duration: 260,
+      easing: 'cubic-bezier(.2, 1.6, .4, 1)',
+    });
+  }
+
+  jingle(): void {
+    const left = { transform: 'rotate(-9deg)' };
+    const right = { transform: 'rotate(8deg)' };
+    this.thing.animate([left, right, left, right, { transform: 'none' }], 320);
+  }
+
+  /** The middle of the thing itself, measured from the corner of its button. */
+  get place(): Place {
+    const { offsetLeft: x, offsetTop: y } = this.el;
+    const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = this.thing;
+    return [x + offsetLeft + offsetWidth / 2, y + offsetTop + offsetHeight / 2];
+  }
+
+  /** A picture of the thing, for its flight. */
+  copy(): HTMLElement {
+    const copy = this.thing.cloneNode(true) as HTMLElement;
+    copy.classList.add('flying');
+    return copy;
+  }
+}

@@ -39,8 +39,8 @@ export const TRICKS = {
   sugar: {
     name: t('Sugar water', 'Agua con azúcar'),
     text: t(
-      'One part of her tells only the truth for this round.',
-      'Una parte de ella dice solo la verdad en esta ronda.',
+      'One part of her tells only the truth for three cards.',
+      'Una parte de ella dice solo la verdad durante tres cartas.',
     ),
     price: 2,
     target: 'part',
@@ -53,8 +53,8 @@ export const TRICKS = {
   gloves: {
     name: t('Rubber gloves', 'Guantes de goma'),
     text: t(
-      'The Blackout cannot take the charge of this round.',
-      'El Apagón no puede llevarse la carga de esta ronda.',
+      'If you lose this round, half the charge still reaches her.',
+      'Si pierdes esta ronda, la mitad de la carga igual le llega.',
     ),
     price: 3,
   },
@@ -66,8 +66,8 @@ export const TRICKS = {
   },
   lipstick: {
     name: t('Lipstick', 'Labial'),
-    text: t('Put her kiss on the lamp you like.', 'Pon su beso en la lámpara que quieras.'),
-    price: 2,
+    text: t('Her kiss moves to the lamp you choose.', 'Su beso se muda a la lámpara que elijas.'),
+    price: 3,
     target: 'socket',
   },
   cord: {

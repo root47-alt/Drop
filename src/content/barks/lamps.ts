@@ -1,0 +1,173 @@
+/** She has an opinion about every one of your lamps. */
+import { t } from '../t.ts';
+import type { LampId } from '../../rules/lamps.ts';
+import type { Bark } from '../types.ts';
+import {
+  SMUG,
+  BEAMING,
+  LAUGHING,
+  STRICT,
+  HURT,
+  SHY,
+  STARTLED,
+  BLANK,
+  SOFT,
+  AMAZED,
+  CONTENT,
+} from './faces.ts';
+
+/** The first time in a run that a lamp does something. Plain bulbs do not get a line, and some lamps never flare. */
+export const firstFlare: Partial<Record<LampId, Bark>> = {
+  eye: {
+    say: t("That one's LOOKING at me. Make it stop.", 'Esa me está MIRANDO. Dile que pare.'),
+    pose: SHY,
+  },
+  radio: {
+    say: t('Turn it up!~ This is my favorite STATIC.', '¡Súbele!~ Es mi ESTÁTICA favorita.'),
+    pose: LAUGHING,
+  },
+  moth: {
+    say: t("Is that supposed to be me? I'm WIDER.", '¿Esa se supone que soy yo? Soy más ANCHA.'),
+    pose: HURT,
+  },
+  lipstick: {
+    say: t('Same shade as mine. One of us has to CHANGE.', 'Mi mismo tono. Una de las dos se CAMBIA.'),
+    pose: HURT,
+  },
+  neon: {
+    say: t('It buzzes when I lie. Who INSTALLED that?', 'Zumba cuando miento. ¿Quién INSTALÓ eso?'),
+    pose: STARTLED,
+  },
+  strobe: {
+    say: t('Stop that. I look like a slide SHOW.', 'Ya basta. Parezco una PRESENTACIÓN.'),
+    pose: STARTLED,
+  },
+  siren: {
+    say: t("I didn't DO it! ...Oh. It's a lamp.", '¡Yo no FUI! ...Ah. Es una lámpara.'),
+    pose: STARTLED,
+  },
+  disco: {
+    say: t('Mommy does not dance. ...ONE song.', 'Mami no baila. ...UNA canción.'),
+    pose: SMUG,
+  },
+  grow: {
+    say: t("It's growing. Stop feeding it my LIES.", 'Está creciendo. Ya no le des mis MENTIRAS.'),
+    pose: STARTLED,
+  },
+  ghost: {
+    say: t('A night light? For MOMMY? ...Leave it on.', '¿Una luz de noche? ¿Para MAMI? ...Déjala prendida.'),
+    pose: SMUG,
+  },
+  banker: {
+    say: t('Shh. That lamp is READING.', 'Shhh. Esa lámpara está LEYENDO.'),
+    pose: BLANK,
+  },
+  traffic: {
+    say: t('Green! Red! Make up your MIND!', '¡Verde! ¡Rojo! ¡DECÍDETE!'),
+    pose: STRICT,
+  },
+  cellar: {
+    say: t('Why does it smell like POTATOES?', '¿Por qué huele a PAPAS?'),
+    pose: BLANK,
+  },
+  lighthouse: {
+    say: t('It looked at me. ...It looked at me AGAIN.', 'Me miró. ...Me miró OTRA vez.'),
+    pose: STARTLED,
+  },
+  toast: {
+    say: t('It popped!~ Mommy gets the CORNER.', '¡Ya saltó!~ La ESQUINA es de Mami.'),
+    pose: LAUGHING,
+  },
+  moon: {
+    say: t("Is that the moon? Tell it I'm OUT.", '¿Esa es la luna? Dile que SALÍ.'),
+    pose: SHY,
+  },
+  lava: {
+    say: t("It's been digesting since the SEVENTIES.", 'Lleva haciendo la digestión desde los SETENTA.'),
+    pose: BLANK,
+  },
+  timer: {
+    say: t("Ding! Who's in the oven? Is it ME?", '¡Ding! ¿Quién está en el horno? ¿YO?'),
+    pose: STARTLED,
+  },
+  doorbell: {
+    say: t('Your doorbell GLOWS? Let it in.~', '¿Tu timbre BRILLA? Que pase.~'),
+    pose: SMUG,
+  },
+  exit: {
+    say: t('EXIT? But we just got here.', '¿SALIDA? Si acabamos de llegar.'),
+    pose: HURT,
+  },
+  sunrise: {
+    say: t("That's not funny. What TIME is it?", 'Eso no da risa. ¿Qué HORA es?'),
+    pose: STARTLED,
+  },
+  saver: {
+    say: t('Look at it, saving. What a CHEAPSKATE.', 'Mírala cómo ahorra. Qué TACAÑA.'),
+    pose: HURT,
+  },
+  fireflies: {
+    say: t("Don't wave. I know two of THEM.", 'No saludes. A dos de esas las CONOZCO.'),
+    pose: SHY,
+  },
+  candle: {
+    say: t('Nobody BREATHE.', 'Que nadie RESPIRE.'),
+    pose: STARTLED,
+  },
+  taped: {
+    say: t("That one's held together by tape. SAME.", 'Esa se sostiene con cinta. IGUAL que yo.'),
+    pose: CONTENT,
+  },
+  spark: {
+    say: t('It grows when you lose. I LIKE it.', 'Crece cuando pierdes. Me cae BIEN.'),
+    pose: SMUG,
+  },
+  battery: {
+    say: t("Be nice to that one. It's been through a LOT.", 'Trátala bien. Ha pasado por MUCHO.'),
+    pose: SOFT,
+  },
+  black: {
+    say: t('Why does everybody have TEETH?', '¿Por qué todo el mundo tiene DIENTES?'),
+    pose: STARTLED,
+  },
+  ship: {
+    say: t('Are we sailing? My stomach says YES.', '¿Vamos en barco? Mi panza dice que SÍ.'),
+    pose: AMAZED,
+  },
+  phone: {
+    say: t("If that's for me, I'm HERE.", 'Si es para mí, SÍ estoy.'),
+    pose: AMAZED,
+  },
+  gold: {
+    say: t("Is it real gold? I'll just BITE it.", '¿Es oro de verdad? A ver, lo MUERDO.'),
+    pose: SMUG,
+  },
+  piggy: {
+    say: t('It eats DUST? Finally, a friend.', '¿Come POLVO? Por fin alguien me entiende.'),
+    pose: BEAMING,
+  },
+  fairy: {
+    say: t("It's COPYING the other one. I'm telling.", 'Está COPIANDO a la de al lado. La acuso.'),
+    pose: STRICT,
+  },
+  twin: {
+    say: t("Two of them. I'm not even DIZZY yet.", 'Son dos. Y yo ni estoy MAREADA.'),
+    pose: BLANK,
+  },
+  prism: {
+    say: t('Every color at once? Pick a SIDE.', '¿Todos los colores a la vez? ESCOGE uno.'),
+    pose: STRICT,
+  },
+  snail: {
+    say: t("Shh. It thinks it's FAST.", 'Shhh. Se cree RÁPIDA.'),
+    pose: SMUG,
+  },
+  globe: {
+    say: t("It's snowing in there. We should CALL somebody.", 'Ahí adentro está nevando. Hay que AVISAR.'),
+    pose: STARTLED,
+  },
+  lantern: {
+    say: t("Paper AND fire? Who's in charge of this?", '¿Papel Y fuego? ¿Quién está a cargo?'),
+    pose: STRICT,
+  },
+};

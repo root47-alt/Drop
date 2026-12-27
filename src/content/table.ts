@@ -8,16 +8,25 @@ export const TABLE = {
   volts: t('V', 'V'),
   amps: t('A', 'A'),
   switch: t('To her head!', '¡A su cabeza!'),
-  /** On the switch while nothing is charged. */
-  switchOff: t('Find a pair first', 'Primero busca un par'),
+  /** Below the switch, as long as it cannot be used. */
+  missingPairs: {
+    one: t('1 more pair first', 'Falta 1 par'),
+    many: t('{n} more pairs first', 'Faltan {n} pares'),
+  },
   liesLeft: t('What she still has', 'Lo que le queda'),
   lies: t('lies', 'mentiras'),
   truths: t('truths', 'verdades'),
   freeCard: t('The first card is free', 'La primera carta es gratis'),
   pickCard: t('Pick a card', 'Elige una carta'),
+  /** A trick wants to be pointed at something. */
+  which: {
+    card: t('Which card?', '¿Qué carta?'),
+    socket: t('Which lamp?', '¿Qué lámpara?'),
+    part: t('Which part of her?', '¿Qué parte de ella?'),
+  },
   round: t('Round {n} of {all}', 'Ronda {n} de {all}'),
   night: t('Night {n}', 'Noche {n}'),
-  canTake: t('She can take {n} W', 'Aguanta {n} W'),
+  sheCanTake: t('She can take', 'Aguanta'),
   mine: t('Mine!', '¡Mía!'),
   yours: t('Yours!', '¡Tuya!'),
   sayIt: t(
@@ -26,19 +35,23 @@ export const TABLE = {
   ),
   giveUp: t('Give up', 'Me rindo'),
   caught: t('Caught!', '¡La caché!'),
-  jackpot: t('All six pairs! Amps x2', '¡Los seis pares! Amperios x2'),
+  inARow: t('{n} in a row!', '¡{n} seguidas!'),
+  jackpot: t('All six!', '¡Los seis!'),
   blackout: t('Blackout!', '¡Apagón!'),
   chargeLost: t('The charge is gone', 'Se fue la carga'),
-  saved: t('Half of it is saved', 'Se salvó la mitad'),
+  /** A fuse saves half of it, rubber gloves save all of it. */
+  saved: t('{n} W are saved', 'Se salvaron {n} W'),
   itWorked: t('She takes it back!', '¡La acepta de vuelta!'),
   itDidNot: t('Wrong word.', 'Palabra equivocada.'),
   dripsOff: t('It drips off your umbrella', 'Te resbala por el paraguas'),
+  fliesBack: t('The UFO flies it back to her', 'El ovni se lo lleva de regreso'),
   freeOne: t('That one was free', 'Esa fue gratis'),
   giveLamp: t('Give her this light', 'Darle esta luz'),
   giveLampWhy: t(
-    'Everything she shows for this card is true then.',
-    'Entonces todo lo que muestra para esta carta es verdad.',
+    'Then everything she shows for this card is true. The lamp is hers for good.',
+    'Entonces todo lo que muestra para esta carta es verdad. La lámpara ya es de ella.',
   ),
+  everyPartLies: t('Every part of her lies once more.', 'Cada parte de ella miente una vez más.'),
   oneMoreLie: {
     mouth: t('Her mouth has one more lie.', 'Su boca tiene una mentira más.'),
     eyes: t('Her eyes have one more lie.', 'Sus ojos tienen una mentira más.'),
@@ -47,9 +60,26 @@ export const TABLE = {
   },
   grown: t('So far: +{n}', 'Hasta ahora: +{n}'),
   overload: t('Overload x{n}', 'Sobrecarga x{n}'),
+  /** Only the best round of the night counts, and this one was weaker. */
+  notBetter: t('Your best round is still better', 'Tu mejor ronda sigue siendo mejor'),
   dust: t('Dust', 'Polvo'),
   nextNight: t('Next night', 'Siguiente noche'),
-  sheTakes: t('She is still sober, and she takes a light home.', 'Sigue sobria y se lleva una luz.'),
+  stillSober: t('Not dizzy at all!', '¡Ni un poquito mareada!'),
+  /** By the number of lights she finds. From the fourth tariff on she looks for two. */
+  sheTakes: [
+    t(
+      'She is not dizzy at all. There is no light left to take.',
+      'No está ni un poquito mareada. Ya no hay luz que llevarse.',
+    ),
+    t(
+      'She is not dizzy at all, and she takes a light home.',
+      'No está ni un poquito mareada, y se lleva una luz.',
+    ),
+    t(
+      'She is not dizzy at all, and she takes two lights home.',
+      'No está ni un poquito mareada, y se lleva dos luces.',
+    ),
+  ],
   lightsOut: t('Lights out', 'Se apagó todo'),
   won: t('You made it through the week', 'Sobreviviste la semana'),
 };

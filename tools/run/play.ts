@@ -6,7 +6,7 @@
  *   node tools/run/play.ts game.json 3           does what stands behind number 3
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { houseRule } from '../../src/rules/houserules.ts';
+import { houseRule, payFor, type HouseRuleId } from '../../src/rules/houserules.ts';
 import { lampKind } from '../../src/rules/lamps.ts';
 import { PARTS, type Choice, type Event, type Run } from '../../src/rules/model.ts';
 import { PICTURES } from '../../src/rules/pictures.ts';
@@ -33,7 +33,7 @@ function lampName(run: Run, socket: number): string {
 function describe(run: Run, event: Event): string | null {
   switch (event.type) {
     case 'night':
-      return `\n=== NIGHT ${event.night + 1} === She can take ${event.limit} W tonight.`;
+      return `\n=== NIGHT ${event.night + 1} === She can take ${event.limit} W tonight.${event.paid ? ` +${event.paid} dust for the nasty note.` : ''}`;
     case 'deal':
       return `\n--- round ${event.round + 1} of ${run.rounds} ---`;
     case 'reveal':
@@ -41,7 +41,9 @@ function describe(run: Run, event: Event): string | null {
     case 'pair':
       return `  Pair: ${PICTURES[event.picture.id].name.en}${event.nth > 1 ? ` (${event.nth}. time)` : ''}, +${event.volts} V`;
     case 'caught':
-      return `  CAUGHT! Her ${event.part} lied. +1 A`;
+      return `  CAUGHT! Her ${event.part} lied. +${event.amps} A`;
+    case 'got away':
+      return '  She got away with a lie. The row ends.';
     case 'lamp': {
       const { volts, amps, times, dust, broke } = event.change;
       const what = `${signed(volts, 'V')}${signed(amps, 'A')}${times === 1 ? '' : `x${times} `}${signed(dust, 'dust')}${broke ? 'BREAKS' : ''}`;
@@ -133,7 +135,8 @@ function showFan({ table }: Run): void {
     print(`  card ${index + 1}: ${face}${table.magic.bow === index ? ' [BOW]' : ''}  ${said}`);
   });
   if (table.magic.honest) print('  (Everything she shows is true.)');
-  if (table.magic.sweet) print(`  (Her ${table.magic.sweet} tells only the truth this round.)`);
+  if (table.magic.sweet)
+    print(`  (Her ${table.magic.sweet} tells only the truth, for ${table.magic.sweetCards} more cards.)`);
 }
 
 function showWords({ table }: Run): void {
@@ -146,10 +149,9 @@ function showShop(run: Run): void {
   print(
     `\n--- WATT'S LAMP SHOP --- Dust ${run.dust}, fuses ${run.fuses}. ${run.again ? 'She comes again' : `Next: night ${run.night + 2}`}.`,
   );
-  for (const rule of run.tomorrow)
-    print(
-      `Tomorrow ${houseRule(rule).name.en}: ${houseRule(rule).text.en} (Watt: ${houseRule(rule).advice.en})`,
-    );
+  shop.notes.forEach((rules, note) => {
+    if (rules.length) print(`  ${note === shop.chosenNote ? 'TOMORROW' : 'or instead'}: ${noteText(rules)}`);
+  });
   for (const id of shop.lamps)
     if (id)
       print(
@@ -167,6 +169,15 @@ function showShop(run: Run): void {
     '  Your string: ' + run.sockets.map((_, socket) => `${socket + 1} ${lampName(run, socket)}`).join(' | '),
   );
   print('  Your tricks: ' + (run.tricks.map((id) => trickKind(id).name.en).join(', ') || 'none'));
+}
+
+function noteText(rules: readonly HouseRuleId[]): string {
+  const paid = payFor(rules) ? ` [+${payFor(rules)} dust]` : '';
+  const texts = rules.map((id) => {
+    const { name, text, advice } = houseRule(id);
+    return `${name.en}: ${text.en} (Watt: ${advice.en})`;
+  });
+  return texts.join(' AND ') + paid;
 }
 
 function nameOf(run: Run, choice: Choice): string {
@@ -197,6 +208,8 @@ function nameOf(run: Run, choice: Choice): string {
       return `buy a spare fuse (${FUSE_PRICE} dust)`;
     case 'sell':
       return `sell ${lampName(run, choice.socket)} for ${sellingPrice(run.sockets[choice.socket]!.id)} dust`;
+    case 'choose note':
+      return `tomorrow rather ${noteText(run.shop!.notes[choice.note])}`;
     case 'reroll':
       return `new goods (${rerollPrice(run)} dust)`;
     default:

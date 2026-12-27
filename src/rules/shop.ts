@@ -1,9 +1,10 @@
 /** Watt's lamp shop, between the nights. He sells light, and he buys dust. */
-import { HOUSE_RULE_IDS, houseRule, type HouseRuleId } from './houserules.ts';
+import { HOUSE_RULE_IDS, houseRule, payFor, type HouseRuleId } from './houserules.ts';
 import { lampKind, type LampId } from './lamps.ts';
 import type { Run, Session } from './model.ts';
 import { NIGHTS, startNight } from './night.ts';
 import { pickSome } from './random.ts';
+import { isLit } from './sockets.ts';
 import { STICKER_IDS, stickerKind } from './stickers.ts';
 import { houseRulesFrom, houseRulesOnLastNight } from './tariffs.ts';
 import { TRICK_IDS, trickKind, type TrickId } from './tricks.ts';
@@ -18,9 +19,10 @@ const FIRST_STICKER_NIGHT = 1;
 export function openShop({ run }: Session): void {
   run.phase = 'shop';
   for (const lamp of run.sockets) if (lamp) lamp.dark = false;
-  run.shop = { lamps: [], trick: null, sticker: null, rerolls: 0 };
+  run.shop = { lamps: [], trick: null, sticker: null, rerolls: 0, notes: [], chosenNote: 0 };
   layOutGoods(run);
-  run.tomorrow = run.again ? run.tonight : chooseHouseRules(run);
+  run.shop.notes = run.again ? [run.tonight] : writeNotes(run);
+  chooseNote({ run }, 0);
 }
 
 function layOutGoods(run: Run): void {
@@ -35,17 +37,24 @@ function layOutGoods(run: Run): void {
   shop.sticker = run.night >= FIRST_STICKER_NIGHT ? pickSome(run.random, STICKER_IDS, 1)[0] : null;
 }
 
-/** From the third night on there is a house rule, on the hardest nights there are two. No rule comes back before all others were there. */
-function chooseHouseRules(run: Run): HouseRuleId[] {
+/** From the third night on she writes two notes and you choose one, the kinder note first. On the hardest nights there are two rules on each. */
+function writeNotes(run: Run): HouseRuleId[][] {
   const night = run.night + 1;
-  if (night < houseRulesFrom(run.tariff)) return [];
+  if (night < houseRulesFrom(run.tariff)) return [[]];
   const count = night >= NIGHTS ? 2 : night === NIGHTS - 1 ? houseRulesOnLastNight(run.tariff) : 1;
   const possible = HOUSE_RULE_IDS.filter((id) => houseRule(id).from <= Math.max(2, night));
   const fresh = possible.filter((id) => !run.pastRules.includes(id));
-  return pickSome(run.random, fresh.length >= count ? fresh : possible, count);
+  const rules = pickSome(run.random, fresh.length >= count * 2 ? fresh : possible, count * 2);
+  return [rules.slice(0, count), rules.slice(count)].sort((a, b) => payFor(a) - payFor(b));
 }
 
-export const rerollPrice = (run: Run): number => 1 + run.shop!.rerolls;
+export function chooseNote({ run }: Pick<Session, 'run'>, note: number): void {
+  run.shop!.chosenNote = note;
+  run.tomorrow = [...run.shop!.notes[note]];
+}
+
+/** Every new look costs one more than the last. A shop sign on your string makes them all one cheaper. */
+export const rerollPrice = (run: Run): number => 1 + run.shop!.rerolls - (isLit(run, 'bag') ? 1 : 0);
 /** Watt gives half of what he took, but never nothing. */
 export const sellingPrice = (id: LampId): number => Math.max(1, Math.floor(lampKind(id).price / 2));
 

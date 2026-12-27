@@ -43,6 +43,43 @@ export class Floats {
     el.remove();
   }
 
+  /** Large letters for the large moments. They go away by themselves. */
+  banner(text: string, [x, y]: Place, look: string, ms: number): void {
+    const el = h(`div.tb-banner.${look}`, null, text);
+    this.layer.append(el);
+    const at = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(-3deg)`;
+    const widest = 1500;
+    const fit = Math.min(1, widest / Math.max(1, el.offsetWidth));
+    el.animate(
+      [
+        { transform: `${at} scale(${2.1 * fit})`, opacity: 0, easing: 'cubic-bezier(.3,0,.2,1)' },
+        { transform: `${at} scale(${0.94 * fit})`, opacity: 1, offset: 0.12 },
+        { transform: `${at} scale(${fit})`, opacity: 1, offset: 0.2 },
+        { transform: `${at} scale(${1.03 * fit})`, opacity: 1, offset: 0.84 },
+        { transform: `${at} scale(${1.12 * fit})`, opacity: 0 },
+      ],
+      { duration: this.time(ms), fill: 'forwards' },
+    ).onfinish = () => el.remove();
+  }
+
+  /** A picture is carried from one place to another, for example a lamp out of its socket. */
+  async carry(url: string, from: Place, to: Place, size: number, ms = 460): Promise<void> {
+    const el = h('div.tb-carried', { style: { backgroundImage: `url(${url})` } });
+    this.layer.append(el);
+    const at = ([x, y]: Place): string => `translate(${x}px, ${y}px) translate(-50%, -50%)`;
+    const top: Place = [(from[0] + to[0]) / 2, Math.min(from[1], to[1]) - 60];
+    el.animate(
+      [
+        { transform: `${at(from)} scale(.6)` },
+        { transform: `${at(top)} scale(${size}) rotate(-14deg)`, offset: 0.55 },
+        { transform: `${at(to)} scale(${size}) rotate(4deg)` },
+      ],
+      { duration: this.time(ms), fill: 'forwards', easing: 'ease-in-out' },
+    );
+    await this.g.wait(ms);
+    el.remove();
+  }
+
   private make(text: string, look: string): HTMLElement {
     const el = h(`div.tb-float${look ? `.${look}` : ''}`, null, text);
     this.layer.append(el);

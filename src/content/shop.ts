@@ -1,0 +1,29 @@
+/** The papers on Watt's counter: labels, prices, tomorrow. The game says them, so they are always true. */
+import { t } from './t.ts';
+
+export const SHOP = {
+  /** His neon sign. */
+  sign: t("WATT'S", 'WATT'),
+  /** Below a price: why you cannot have it. */
+  short: t('{n} short', 'faltan {n}'),
+  noSocket: t('no socket', 'sin enchufe'),
+  noPocket: t('no pocket', 'sin bolsillo'),
+  isNew: t('new', 'nueva'),
+  fuse: t('Spare fuse', 'Fusible de repuesto'),
+  fuseText: t('If she stays sober, the night begins again.', 'Si sigue sobria, la noche empieza otra vez.'),
+  others: t('Show me others', 'Enséñame otras'),
+  leave: t('Good night, Watt', 'Buenas noches, Watt'),
+  /** She stayed sober: the same night once more. */
+  onceMore: t('Night {n} once more', 'Otra vez la noche {n}'),
+  tomorrow: t('Tomorrow', 'Mañana'),
+  /** In front of what she has done all day, see `training` in nights.ts. */
+  trainedWith: t('She trained with:', 'Entrenó con:'),
+  sheCanTake: t('She can take', 'Aguanta'),
+  wattPays: t('Watt pays {n}', 'Watt te paga {n}'),
+  whichPicture: t('Which picture gets it?', '¿A qué imagen se la pones?'),
+  replaces: t('This one comes off: {name}', 'Esta se despega: {name}'),
+  notNow: t('Not now', 'Ahora no'),
+  newspaper: t('The Evening Bulb', 'El Foco de la Tarde'),
+  issue: t('Issue {n}', 'Edición {n}'),
+  weather: t('Weather: night', 'Clima: noche'),
+};
