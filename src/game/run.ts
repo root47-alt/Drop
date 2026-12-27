@@ -29,7 +29,7 @@ export interface Run {
   mouth3: Drawn | null; mouth7: Drawn | null;
   retry: number;
   /** The opening scene of tonight has been played: a retry, or a game that was closed after it, starts at the cards. */ met?: boolean;
-  /** The night on which you last took the card her painted grin wanted: it pays once a night. */ lips?: number;
+  /** The night on which you last took the card her painted grin wanted: it pays once a night. */ lips?: number; /** The last bulb you put in yourself, until she has seen it. */ fresh?: { kind: BulbId; i: number };
   /** For the paper on night 4 and the statistics page. */
   seen: { left: number; middle: number; right: number; lifted: number; held: number; hands: number; won: number; called: number; fed: number; lost: number };
 }
@@ -73,10 +73,14 @@ export const lights = (r: Run): number => r.bulbs.filter((b) => b.on && b.kind !
 export const glare = (r: Run): number => r.bulbs.filter((b) => b.on && b.kind !== 'moon' && b.kind !== 'night').length;
 export const hasMoon = (r: Run): boolean => r.bulbs.some((b) => b.on && b.kind === 'moon');
 /** Screws a bulb into the first dead or free socket. False when the string is full. */
-export function addBulb(r: Run, kind: BulbId = 'warm'): boolean {
-  const dead = r.bulbs.findIndex((b) => !b.on); if (dead >= 0) { r.bulbs[dead] = { kind, on: true }; return true; }
-  if (r.bulbs.length >= SOCKETS) return false; r.bulbs.push({ kind, on: true }); return true;
+export function addBulb(r: Run, kind: BulbId = 'warm'): boolean { return plugIn(r, kind) >= 0; }
+/** The socket the bulb went into, or -1 when they are all taken. */
+function plugIn(r: Run, kind: BulbId): number {
+  const dead = r.bulbs.findIndex((b) => !b.on); if (dead >= 0) { r.bulbs[dead] = { kind, on: true }; return dead; }
+  return r.bulbs.length >= SOCKETS ? -1 : r.bulbs.push({ kind, on: true }) - 1;
 }
+/** A bulb of your own choice. She will have something to say about it. */
+function yours(r: Run, kind: BulbId): boolean { const i = plugIn(r, kind); if (i >= 0) r.fresh = { kind, i }; return i >= 0; }
 /** She takes the plain bright ones first and leaves what you care about for last. */
 const TASTE: BulbId[] = ['warm', 'rose', 'mint', 'violet', 'gold', 'night'];
 export function nextOut(r: Run, n: number): number[] { const on = r.bulbs.map((b, i) => ({ b, i })).filter((x) => x.b.on && x.b.kind !== 'moon'); on.sort((a, b) => TASTE.indexOf(a.b.kind) - TASTE.indexOf(b.b.kind) || b.i - a.i); return on.slice(0, n).map((x) => x.i); }
@@ -176,7 +180,7 @@ export const trusts = (r: Run, d: number): void => meter(r, 'trust', d > 0 ? d *
 export interface Applied { trick?: TrickId | null; bulbs: number; dust: number; ending?: EndingId }
 export function apply(r: Run, e: Effects): Applied {
   const a: Applied = { bulbs: 0, dust: 0 }; if (e.att) warm(r, e.att); if (e.trust) trusts(r, e.trust); if (e.wings) meter(r, 'wings', e.wings);
-  if (e.dust) { r.dust = Math.max(0, r.dust + e.dust); a.dust = e.dust; } if (e.light) for (let i = 0; i < e.light; i++) if (addBulb(r)) a.bulbs++; else { r.dust++; a.dust++; }
+  if (e.dust) { r.dust = Math.max(0, r.dust + e.dust); a.dust = e.dust; } if (e.light) for (let i = 0; i < e.light; i++) if (yours(r, 'warm')) a.bulbs++; else { r.dust++; a.dust++; }
   if (e.no) r.noes += e.no; if (e.flag) r.flags[e.flag] = true; if (e.why) r.why = e.why; if (e.trick) a.trick = giveTrick(r, e.trick); if (e.ending) a.ending = e.ending; return a;
 }
 export const holds = (r: Run, c: Cond): boolean => (c.flag === undefined || !!r.flags[c.flag]) && (c.not === undefined || !r.flags[c.not]) && (c.again === undefined || c.again === r.again) && (c.why === undefined || c.why === r.why) && (c.trust === undefined || r.trust >= c.trust) && (c.att === undefined || r.att >= c.att) && (c.wingsAtMost === undefined || r.wings <= c.wingsAtMost);
@@ -201,7 +205,7 @@ export function canBuy(r: Run, w: Ware): 'ok' | 'dust' | 'full' {
   if (r.dust < costOf(r, w)) return 'dust'; if (w.kind === 'trick') return r.tricks.length >= MAX_TRICKS ? 'full' : 'ok';
   return r.bulbs.length < SOCKETS || r.bulbs.some((b) => !b.on) ? 'ok' : 'full';
 }
-export function buy(r: Run, w: Ware): boolean { if (canBuy(r, w) !== 'ok') return false; r.dust -= costOf(r, w); if (w.kind === 'bulb') addBulb(r, w.id); else r.tricks.push(w.id); return true; }
+export function buy(r: Run, w: Ware): boolean { if (canBuy(r, w) !== 'ok') return false; r.dust -= costOf(r, w); if (w.kind === 'bulb') yours(r, w.id); else r.tricks.push(w.id); return true; }
 
 export const WEEK_RULES: RuleId[] = ['open', 'bow', 'mask', 'hat', 'blanket', 'hot'];
 export const NIGHT_RULES: RuleId[] = [...WEEK_RULES, 'lucky', 'two', 'long', 'shy'];

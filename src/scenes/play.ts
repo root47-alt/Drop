@@ -27,7 +27,7 @@ export async function pose(g: Game, p: Pose, ms = 0): Promise<void> {
   if (ms) await g.wait(ms);
 }
 export async function lift(g: Game, ms = 900): Promise<void> { const w = g.world; if (!w.black) return; w.black = false; const from = g.gfx.post.fade; await g.dir.tween(ms, (k) => { g.gfx.post.fade = from * (1 - k); }, inOutQuad); }
-export async function toBlack(g: Game, ms = 500): Promise<void> { const w = g.world; w.black = true; const from = g.gfx.post.fade; await g.dir.tween(ms, (k) => { g.gfx.post.fade = from + (1 - from) * k; }, outCubic); }
+export async function toBlack(g: Game, ms = 500): Promise<void> { const w = g.world; /* the dust you just got is counted before the curtain falls, and does not float over the title of the next night */ if (g.purse.counting) { await g.wait(900); g.purse.pin(false); } w.black = true; const from = g.gfx.post.fade; await g.dir.tween(ms, (k) => { g.gfx.post.fade = from + (1 - from) * k; }, outCubic); }
 
 export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
   const w = g.world, s = g.snd, post = g.gfx.post, flash = (k: number, c: [number, number, number], ms: number) => { if (!g.data.settings.flash) k *= 0.25; post.flash = c; post.flashK = k; void g.dir.tween(ms, (t) => { post.flashK = k * (1 - t); }, outCubic); };

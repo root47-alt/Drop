@@ -2,7 +2,7 @@ import { dares, extra, insomnia, items, nights, silentDares, truths } from '../c
 import type { EndingId, NightScript, RuleId, TrickId } from '../content/types.ts';
 import { relight } from '../content/relight.ts';
 import { iconUrl } from '../art/icons.ts';
-import { outCubic } from '../engine/ease.ts';
+import { clamp, outCubic } from '../engine/ease.ts';
 import { vibrate } from '../engine/input.ts';
 import type { Game } from '../game.ts';
 import { liars } from '../game/duel.ts';
@@ -52,7 +52,7 @@ export async function runNight(g: Game, from = 0): Promise<NightResult> {
   const r = g.run!, n = r.endless ? -1 : r.night, s = nightOf(r), w = g.world, o = options(g); let old: { s: HandEnd['s']; ready: Ready } | null = null;
   warmCutins(); warmClose(); if (from === 0 && !r.met) {
     if (!r.endless) g.data.nights[n] = copy({ ...r, retry: 0 }); startNight(r); g.checkpoint(); dress(g, true); await titleCard(g);
-    const e = await play(g, r.again && s.enterAgain ? s.enterAgain : s.enter, o); if (e) return { end: e }; r.met = true; g.data.open = copy(r); g.checkpoint(); if (ruleDue(r)) await houseRule(g);
+    const e = await play(g, r.again && s.enterAgain ? s.enterAgain : s.enter, o); if (e) return { end: e }; r.met = true; g.data.open = copy(r); g.checkpoint(); if (ruleDue(r)) await houseRule(g); await newBulb(g);
   } else { // Coming back in the middle of a night, or trying it again: the same lights as before, no top-up.
     r.hand = from; dress(g); if (n === 4) w.lumi.drawn = null; if (n === 6 && from >= 2) w.lumi.handSmile = 1; w.outside = false; w.lumi.pose({ body: 'sit', eyes: 'calm', mouth: w.lumi.handSmile ? 'none' : 'smile', ant: 'calm', wings: 'calm' }); w.lumi.snap(); w.black = false; g.gfx.post.fade = 0; if (n === 5 && from < 2) { w.candle = 1; w.showBulbs = 0; } o.music?.();
     if (from === 0 && r.retry) { if (n === 5) g.snd.sfx('match'); else { g.snd.sfx('power_up'); w.flicker(0.9); } await g.wait(500); await play(g, relight[Math.min(relight.length - 1, r.retry > 2 ? 4 : (n + r.retry) % 4)], o); g.ui.hush(); } if (from === 0 && ruleDue(r)) await houseRule(g); }
@@ -87,6 +87,11 @@ async function twoLights(g: Game): Promise<boolean> {
 }
 async function houseRule(g: Game): Promise<void> {
   const r = g.run!; const two = offerRules(r); g.ui.hush(); g.snd.sfx('page'); g.ui.put('paper', S.rule); g.purse.pin(true); const k = await g.ui.choose(two.map((x) => ({ t: items.rules[x]?.name ?? x, sub: items.rules[x]?.rule, big: true, html: icon(x) })), { cols: 2, cls: 'wide' }); g.purse.pin(false); const id: RuleId = two[k], gone = addRule(r, id); g.tally('rule.' + id); g.ui.hush(); if (gone) { g.ui.toast(S.ruleOut, { x: g.tr(items.rules[gone]?.name ?? gone) }); g.snd.sfx('page', { rate: 0.8 }); } worn(g); const say = items.rules[id]?.lumi; if (say) { void pose(g, { eyes: 'sly', ant: 'up', wings: 'open' }); g.snd.hum('sly'); await g.ui.line('speech', say); g.ui.hush(); }
+}
+/** A bulb that was not there last night. She sees it before she sees you. Coloured ones speak for themselves in the hand they burn in; without her mouth on, and before the last hand, she says nothing. */
+async function newBulb(g: Game): Promise<void> {
+  const r = g.run!, w = g.world, f = r.fresh, L = w.lumi; if (!f || (r.night === 5 && !r.endless)) return; delete r.fresh; const say = items.bulbs[f.kind]?.lumi, k = `quip.${f.kind}`; if (!say || r.flags[k] || (r.night === 7 && !r.endless) || !r.bulbs[f.i]?.on || r.bulbs[f.i].kind !== f.kind || f.kind === 'rose' || f.kind === 'mint' || f.kind === 'violet') return; r.flags[k] = true;
+  g.ui.hush(); const b = w.bulbs[f.i], [x, y] = w.bulbAt(f.i); b.swing.kick(0.8); g.snd.sfx('bulb_squeak', { vol: 0.5 }); L.gaze = { x: clamp((x - 960) / 420, -1, 1), y: clamp((y - 430) / 260, -1, 0) }; void pose(g, { body: 'sit', eyes: 'wide', ant: 'up', wings: 'calm' }); await g.wait(420); g.snd.hum('sly'); void pose(g, { mouth: f.kind === 'warm' || f.kind === 'night' ? 'smile' : 'pout' }); await g.ui.line('speech', say); L.gaze = null; g.ui.hush();
 }
 const icon = (x: RuleId): string => `<i class="pic" style='background-image:${iconUrl(x, 150)}'></i>`;
 /** What of hers is in your room by now. On night 3 she leaves the umbrella, on night 4 she has to come back for it. */

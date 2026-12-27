@@ -12,6 +12,8 @@ export class Purse {
   private out(on: boolean): void { this.el.classList.toggle('away', !on); this.el.title = this.g.tr(S.purse); }
   /** Stays out while you choose something that has to do with dust. */
   pin(on: boolean): void { this.pinned = on; clearTimeout(this.hide); if (on) { this.num.textContent = String(this.n); this.plus.textContent = ''; } this.out(on); }
+  /** Something is being counted right now. */
+  get counting(): boolean { return !this.pinned && !this.el.classList.contains('away'); }
   /** Call it after the dust has been booked. */
   gain(n: number): void {
     if (!n) return; const to = this.n; let at = Math.max(0, to - n); this.num.textContent = String(at); this.plus.textContent = `+${n}`; this.plus.getAnimations().forEach((a) => a.cancel()); this.plus.animate([{ transform: 'scale(2.2) rotate(12deg)', opacity: 0 }, { transform: 'scale(1)', opacity: 1, offset: 0.25 }, { transform: 'scale(1)', opacity: 1, offset: 0.8 }, { transform: 'translateX(-40px) scale(.6)', opacity: 0 }], { duration: 1500, fill: 'forwards' });

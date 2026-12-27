@@ -15,6 +15,6 @@ export const MOUTHS: Drawn[] = [
 export function prepare(g: Game, k: string): void {
   const d = g.data; d.run = null; d.taught.push('start'); if (k === 'none') return; if (k === 'run' || k === 'all') d.run = at(3, 1, 5); if (k === 'endless') { d.run = sleepless(4); d.run.night = 6; d.run.hand = 1; d.run.seen.hands = 9; } if (k === 'low') d.run = at(6, 1, 1);
   if (k === 'done' || k === 'all' || k === 'endless') {
-    const some = k === 'all' ? endings.length : 5; d.endings = endings.slice(0, some).map((e) => e.id) as EndingId[]; d.done = achievements.slice(0, k === 'all' ? 26 : 9).map((a) => a.id); d.truths = truths.slice(0, k === 'all' ? 16 : 6).map((t) => t.id); d.mouths = copy(k === 'all' ? [...MOUTHS, ...MOUTHS, MOUTHS[0]] : MOUTHS); d.nights = Array.from({ length: k === 'all' ? 8 : 5 }, (_, i) => at(i, 0, Math.max(1, Math.min(6, i + 2)))); d.best = 7; d.weeks = 2; Object.assign(d.n, { hands: 63, won: 41, lost: 19, nobody: 3, dark: 2, cord: 17 });
+    const some = k === 'all' ? endings.length : 5; d.endings = endings.slice(0, some).map((e) => e.id) as EndingId[]; d.done = achievements.slice(0, k === 'all' ? achievements.length : 9).map((a) => a.id); d.truths = truths.slice(0, k === 'all' ? truths.length : 6).map((t) => t.id); d.mouths = copy(k === 'all' ? [...MOUTHS, ...MOUTHS, MOUTHS[0]] : MOUTHS); d.nights = Array.from({ length: k === 'all' ? 8 : 5 }, (_, i) => at(i, 0, Math.max(1, Math.min(6, i + 2)))); d.best = 7; d.weeks = 2; Object.assign(d.n, { hands: 63, won: 41, lost: 19, nobody: 3, dark: 2, cord: 17 });
   }
 }
