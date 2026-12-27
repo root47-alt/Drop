@@ -10,8 +10,9 @@ import type { Part, Slips } from '../rules/model.ts';
 
 const W = 156;
 const H = 188;
-/** More marks than this do not fit into one row. */
-const MARKS_IN_A_ROW = 4;
+/** So many marks fit into one row, and so many of the large ones. */
+const MARKS_IN_A_ROW = 5;
+const LARGE_MARKS_IN_A_ROW = 4;
 
 export const LIE_RED = '#d9155a';
 export const TRUTH_GREEN = '#1d7a4a';
@@ -94,7 +95,7 @@ function paintTag(part: Part, { lies, truths }: Slips, verdict: Verdict | null):
 function drawMarks(ctx: CanvasRenderingContext2D, lies: number, truths: number): void {
   const marks = [...Array<Verdict>(lies).fill('lie'), ...Array<Verdict>(truths).fill('truth')];
   const rows = Math.ceil(marks.length / MARKS_IN_A_ROW);
-  const size = rows > 1 ? 24 : 32;
+  const size = marks.length > LARGE_MARKS_IN_A_ROW ? 24 : 32;
   marks.forEach((mark, i) => {
     const row = Math.floor(i / MARKS_IN_A_ROW);
     const inRow = Math.min(MARKS_IN_A_ROW, marks.length - row * MARKS_IN_A_ROW);

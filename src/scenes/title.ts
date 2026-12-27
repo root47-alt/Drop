@@ -31,7 +31,7 @@ import { curtain } from '../ui/curtain.ts';
 import { entryButton, titleEntries, type TitleActions } from './title_entries.ts';
 
 /** Where she sits on the title: to the right, just far enough away that feathers and wings are in the picture. */
-const SEAT = { x: -372, y: -22, z: 1.06 };
+const SEAT = { x: -402, y: 4, z: 0.98 };
 /** How she sits there. */
 const REST: Pose = { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open', body: 'lean', hands: 'arms' };
 /** The logo on the stage, and where a point of the drawing ends up there. */
