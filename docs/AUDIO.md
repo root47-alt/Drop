@@ -28,6 +28,9 @@ Two people write to this file: build it with `tools/audio/manifest.py`, which sc
 | `title` | bed, keys, hum | Title screen. The hook, slow, lamp light. |
 | `duel` | bass, drums, keys, pluck, bells, pad, hum, tension | The main loop, nights 1 to 3. 104 to 118 BPM with swing, 24 to 40 bars so it does not tire. **Each pair of lit bulbs adds a layer**: any order of bass, pluck, keys, drums, bells must sound finished. `tension` replaces the rest at the last two cards: a pulse, a held string, one creeping line, same tempo and harmony. `hum` alone must work in the dark. |
 | `duel2` | same names | Nights 4, 6 and Insomnia. Same hook, sharper, more syncopated, a little faster. |
+| `late` | bass, drums, keys, pluck, bells, pad, hum, box | The card table, nights 1 and 2. Three in the morning in the kitchen: D dorian, 98 BPM, a swung limp of 3+3+2, 98 s. The fridge hums an A, and every chord was chosen so that it may stay. |
+| `waltz` | bass, drums, keys, pluck, bells, pad, hum, box | The card table, nights 3 to 5. A moth goes round a lamp and bumps into it twice: A minor, a waltz that breathes (156 BPM), 94 s. In every eighth bar the threes become twos. |
+| `glare` | bass, drums, keys, pluck, bells, pad, hum, box | The card table, nights 6 and 7. A synthesizer that has had too much light: E minor, 125 BPM, 92 s. The sparks repeat after seven sixteenths, the bells after three eighths, the band counts to four. |
 | `phone` | bed, keys | The evening. Small, warm, from a phone speaker next door. |
 | `candle` | music, hum | Night 5. Music box and air. The hook in slow three-four. |
 | `last` | bass, drums, keys, pluck, bells, pad, hum, tension | Night 7. The same material grown up, warm, a little too bright. |
@@ -36,8 +39,33 @@ Two people write to this file: build it with `tools/audio/manifest.py`, which sc
 | `fake` | all | WINNER: false credits in lipstick. A far too cheerful little variety-show version of the hook, 20 to 30 s loop, toy trumpet and claps. It is cut off in the middle of a bar by the game. |
 | `gone` | all | LIGHTS OUT and other odd endings. Bulbs buzzing in the harmony of the hook. |
 
+## The card table
+The new game has its own music and its own sounds. In the code every moment has a name in `src/table/sounds.ts` (the table) or `src/table/countersounds.ts` (Watt's counter), and these files alone decide what is heard.
+
+**The music comes apart while she gets dizzier** (`src/table/tipsy.ts`). All layers run all the time, only their levels change, so nothing ever has to wait for a bar line.
+
+| How dizzy | What is left |
+|---|---|
+| 0 cool | bass, drums, keys, pluck, pad. Everything is tight. |
+| 1 pink cheeks | A bell joins. |
+| 2 giggling | The drums fall 45 ms behind, the keys begin to sway, she hums along. |
+| 3 sees double | The bass is gone. The keys sway by 30 cents, the drums stumble after them. |
+| 4 nearly out | Only the music box (`box`) and her humming, a little out of tune with each other. |
+| she flops | The music falls with her like a record without power and stops when her forehead meets the table. One breath of nothing, then crickets. |
+
+Falling behind and swaying is done while the game runs (`src/engine/loose.ts`: a short delay for every layer), not in the files. For a new piece that means: eight layers of the same length, written with `tools/audio/music_table.py`. The band is mixed to -18 LUFS without `hum` and `box`. `box` never plays together with the band and has to carry the tune alone, with `hum` beside it. `python tools/audio/check.py level` measures all five states.
+
+**Every night has its piece, and the piece has doors** (`src/table/pieces.ts`): bars in which it may begin. On the second night of a piece the music comes in through the second door, so nobody always hears the same first minute. While you are in the shop the next piece is loaded, so it starts at once.
+
+**The lamps climb** (`src/table/ladder.ts`). Every lamp that flares in one go plays the next note of a scale of five that fits every chord of the piece (`src/table/pieces.ts`), a little louder than the one before. The lamp is recorded at nine heights. The upper ones are built of octaves only, so after the top the ladder goes round and still seems to climb: twenty lamps never become shrill. Within a round every further pair starts one step higher. The switch starts from the bottom.
+
+**Dose.** What is heard most often is short, dry and quiet, and has the most variations. Shuffling comes before every card and stays in the back. Loud is only what somebody has waited for: the switch, the lamps, the light in her head, the fall.
+
+The three pieces take the place of the music of the old duel (`duel`, `duel2`, `last`: 24 MB). As long as both are in the folder it is larger than it should be, and `manifest.py` says so.
+
 ## Ambience (loops, 20 to 40 s)
-`room` (fridge hum, a clock, far city), `rain`, `dark` (room without electricity, breath, wood), `candle` (flame, distant thunder rumble), `dawn` (first birds, far traffic), `day` (open window, noon), `evening` (half past six: a tram far away, plates in another flat, somebody else's television through the wall)., `night` (the first start screen: a window left open, one cricket)
+`room` (fridge hum, a clock, far city), `rain`, `dark` (room without electricity, breath, wood), `candle` (flame, distant thunder rumble), `dawn` (first birds, far traffic), `day` (open window, noon), `evening` (half past six: a tram far away, plates in another flat, somebody else's television through the wall), `night` (the first start screen: a window left open, one cricket)
+For the card table (`music_amb_table.py`): `asleep` (she lies on the table: three crickets, and somebody small who snores through her nose), `counter` (Watt's shop: a neon sign, a clock, and in the back room an old radio that plays the piece of the first nights)
 
 ## Effects (number = how many variations)
 Interface: `ui_move` 3, `ui_ok` 2, `ui_back`, `ui_deny`, `ui_open`, `ui_type` 4 (soft tick for text)
@@ -47,9 +75,18 @@ Bulbs: `bulb_on` 3, `bulb_off` 3, `bulb_squeak` 2 (unscrewing), `bulb_buzz` (1.2
 Lumi: `wing_flap` 3, `wing_open`, `wing_fold`, `ant_twitch` 3 (tiny spring), `bell` 3 (the bell on her bow), `flop` (face on the table), `dust` 3 (shimmer), `pat` 3 (her hand on your head, heard from the inside)
 Reading her: `press` 3 (an icon is stamped on a card), `mask` 2 (a paper mask falls), `reveal`, `real`, `acting`
 Results: `win` and `lose` (under 2.5 s, made from the hook), `called` (caught!), `reward`, `trick`, `double`, `stamp` 2 (rubber stamp on paper, used for ACTING / REAL on the result sheet), `award` (an achievement: the tiny bell and a breath of dust), `poster` (a sheet of paper unrolls and is pinned to the wall), `cord` 2 (the pull cord of a lamp: a bead chain, a click)
-World: `tap` 3 (fingernail on glass), `knock` 2, `door`, `window_open`, `window_close`, `thud`, `crash`, `fridge`, `thunder` 3, `page` 3, `pencil` 3, `lipstick`, `draw` (0.8 s of lipstick on skin or paper), `match`, `blow`, `toast`, `wind`, `scratch`
+World: `tap` 3 (fingernail on glass), `knock` 2, `door`, `window_open`, `window_close`, `thud`, `crash`, `fridge`, `thunder` 3, `page` 3, `pencil` 3, `lipstick`, `draw` (0.8 s of lipstick on skin or paper), `match`, `blow`, `toast`, `wind`, `scratch` 3
 Phone: `phone_buzz`, `phone_send`, `phone_get`, `phone_post`, `shop` (door bell of the lamp shop), `pay`
-Tricks: `t_flashlight`, `t_photo`, `t_sugar`, `t_takeback`, `t_sweater`, `t_letter`
+Tricks: `t_flashlight`, `t_photo`, `t_sugar`, `t_takeback`, `t_sweater`, `t_letter`, `t_magnifier` (a lens catches the light), `t_plugs` (pardon?), `t_gloves` (rubber, up to the elbow), `t_box` (a carton of bulbs), `t_coffee`, `t_alarm` (a small clock, and the hand that stops it)
+
+### The card table
+Cards: `deal` 3 (seven cards fly into her hands), `shuffle` 5, `pull` 6 (a card leaves her fingers), `turn` 6, `land` 6 (it lies on the table), `pair` 6 (two cards kiss, a plug clicks)
+She points: `tag` 6 (a small dry stamp), `eyes` 4, `ants` 4, `wings` 4. A lie is caught: `whip` 4 (chalk across a slate), `ha` 6 (in order, every one a step higher)
+Lamps: `lamp` 9 (in order, from A3 on every fourth semitone), `lamp_spark` 5 (on top, the more the merrier), `jackpot`, `in_dark` (nothing is lit, two eyes open)
+The switch and her head: `clack` 3 (heavy, with a spring in it), `into_head` 4 (in order: a drop, a cup, a jug, a bucket of light), `over` 3 (in order: twice, five times, ten times too much), `face_down` 2 (her forehead arrives after 0.27 s)
+The charge is lost: `run_down` 2 (a turntable without power), `saved` (a fuse catches it), `puff` 3 (a free Blackout), `drip` 3 (an umbrella), `word_works`, `word_fails`
+Watt's counter: `shop_buy` 3 (the till), `shop_sell` 2 (the till, lower), `shop_drawer` 2 (in order: opens, shuts), `shop_receipt` 3 (his little printer, seven lines), `shop_swap` 4 (a bulb is turned into its socket), `shop_others` 3 (the bell on the counter, four other lamps swing in), `shop_sticker` 2, `shop_pocket` 3 (a small thing falls into a pocket), `shop_leave` 2 (the door and its bell)
+Before and after a run: `lamp_dies` 8 (in order, every one a step lower), `run_lost`, `run_won`, `print_line` 4 (one line of the electricity bill), `new_lamp` 5 (in order, every one a step higher), `deed` (a tick on a list), `again` (the button that everybody presses)
 
 ## Her voice (`hum`)
 Closed-mouth female hum, adult, low and warm (speaking pitch about 220 to 330 Hz), a little nasal, cute through timing and pitch, not through being high. 0.25 to 1.1 s each.

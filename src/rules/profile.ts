@@ -1,0 +1,175 @@
+/**
+ * What a player has earned. It stays when a run is over.
+ * A profile is plain data and part of the save file. The rules of a run never look at it:
+ * they only get the lamps, tricks and strings that it opens.
+ */
+import { DEED_IDS, type DeedId } from './deeds.ts';
+import { HOUSE_RULE_IDS, type HouseRuleId } from './houserules.ts';
+import { LAMP_IDS, lampKind, type LampId } from './lamps.ts';
+import { PARTS, type Part } from './model.ts';
+import { STICKER_IDS, type StickerId } from './stickers.ts';
+import { STRING_IDS, stringKind, type StringId } from './strings.ts';
+import { HARDEST_TARIFF } from './tariffs.ts';
+import { TRICK_IDS, trickKind, type TrickId } from './tricks.ts';
+
+/** Which things a player has met so far: on Watt's counter, and in their own hands. */
+export interface Met<Id> {
+  seen: Id[];
+  owned: Id[];
+}
+
+/** The best that was done with one string on one tariff. */
+export interface Best {
+  /** The last night somebody got to, counted from 1. */
+  night: number;
+  watts: number;
+  wins: number;
+}
+
+/** The first try at the run of a day. */
+export type DayResult = Omit<Best, 'wins'> & { won: boolean };
+
+/** What a player has chosen before a run. */
+export interface Plan {
+  start: StringId;
+  tariff: number;
+  /** For the run of the day: which day, as 2026-12-27. */
+  day?: string;
+}
+
+/** The run on the table, as far as the rules do not know about it. */
+export interface Running {
+  plan: Plan;
+  /** Deeds that were done in this run, and lamps that hang on this player's string for the first time. */
+  deeds: DeedId[];
+  firsts: LampId[];
+  /** Whose lies ended in a Blackout, and how often. */
+  fooled: Record<Part, number>;
+  /** It was won and stands in the books. What comes now is only for the records. */
+  counted: boolean;
+}
+
+export interface Profile {
+  version: 1;
+  deeds: DeedId[];
+  best: Partial<Record<StringId, Record<number, Best>>>;
+  runs: number;
+  wins: number;
+  /** Runs won in a row, now and at best. */
+  streak: number;
+  longestStreak: number;
+  bestWatts: number;
+  bestNight: number;
+  lamps: Met<LampId>;
+  tricks: Met<TrickId>;
+  stickers: Met<StickerId>;
+  /** House rules this player has lived through. */
+  houseRules: HouseRuleId[];
+  days: Record<string, DayResult>;
+  /** What she has said in her sleep: the ids of the sentences. */
+  mumbles: string[];
+  /** What was played last. The start page offers it again. */
+  plan: Plan;
+  running: Running | null;
+}
+
+export const FIRST_PLAN: Plan = { start: 'leftovers', tariff: 1 };
+
+const nothingMet = <Id>(): Met<Id> => ({ seen: [], owned: [] });
+
+export const newProfile = (): Profile => ({
+  version: 1,
+  deeds: [],
+  best: {},
+  runs: 0,
+  wins: 0,
+  streak: 0,
+  longestStreak: 0,
+  bestWatts: 0,
+  bestNight: 0,
+  lamps: nothingMet(),
+  tricks: nothingMet(),
+  stickers: nothingMet(),
+  houseRules: [],
+  days: {},
+  mumbles: [],
+  plan: FIRST_PLAN,
+  running: null,
+});
+
+/** Makes a whole profile of whatever a save file holds: older ones lack fields, and names may have left the game since. */
+export function completeProfile(saved: Partial<Profile> = {}): Profile {
+  const all = { ...newProfile(), ...saved };
+  const known = <Id extends string>(ids: readonly Id[], from: readonly Id[] = []): Id[] =>
+    ids.filter((id) => from.includes(id));
+  const met = <Id extends string>(ids: readonly Id[], from: Met<Id>): Met<Id> => ({
+    seen: known(ids, from.seen),
+    owned: known(ids, from.owned),
+  });
+  return {
+    ...all,
+    deeds: known(DEED_IDS, all.deeds),
+    lamps: met(LAMP_IDS, all.lamps),
+    tricks: met(TRICK_IDS, all.tricks),
+    stickers: met(STICKER_IDS, all.stickers),
+    houseRules: known(HOUSE_RULE_IDS, all.houseRules),
+    plan: STRING_IDS.includes(all.plan.start) ? all.plan : FIRST_PLAN,
+  };
+}
+
+// ------------------------------------------------------------------ what is there for this player
+
+export interface Range {
+  lamps: LampId[];
+  tricks: TrickId[];
+  strings: StringId[];
+}
+
+/** Everything that needs no deed, and everything whose deed is done. */
+export const rangeOf = ({ deeds }: Profile): Range => rangeWhere(({ deed }) => !deed || deeds.includes(deed));
+
+/** What one deed brings into the game. */
+export const openedBy = (id: DeedId): Range => rangeWhere(({ deed }) => deed === id);
+
+function rangeWhere(isThere: (kind: { deed?: DeedId }) => boolean): Range {
+  return {
+    lamps: LAMP_IDS.filter((id) => isThere(lampKind(id))),
+    tricks: TRICK_IDS.filter((id) => isThere(trickKind(id))),
+    strings: STRING_IDS.filter((id) => isThere(stringKind(id))),
+  };
+}
+
+/** A tariff is open as soon as a run was won on the one before it, with whatever string. */
+export function hardestOpenTariff(profile: Profile): number {
+  const won = Object.values(profile.best).flatMap((byTariff) =>
+    Object.entries(byTariff).flatMap(([tariff, { wins }]) => (wins ? [Number(tariff)] : [])),
+  );
+  return Math.min(HARDEST_TARIFF, 1 + Math.max(0, ...won));
+}
+
+/** The best with this string, whatever the tariff: wins on hard tariffs count most, then nights, then watts. */
+export function bestWith(profile: Profile, start: StringId): (Best & { tariff: number }) | null {
+  const results = Object.entries(profile.best[start] ?? {}).map(([tariff, best]) => ({
+    ...best,
+    tariff: Number(tariff),
+  }));
+  results.sort(
+    (a, b) =>
+      Number(b.wins > 0) - Number(a.wins > 0) ||
+      (a.wins ? b.tariff - a.tariff : 0) ||
+      b.night - a.night ||
+      b.watts - a.watts,
+  );
+  return results[0] ?? null;
+}
+
+/** Who has never finished a run gets no questions before the first one. */
+export const isNewcomer = ({ runs }: Profile): boolean => runs === 0;
+
+export const noOneFooled = (): Record<Part, number> => ({ mouth: 0, eyes: 0, antennae: 0, wings: 0 });
+
+/** The part of her whose lies have cost the most, or null if none has. */
+export function bestLiar(fooled: Record<Part, number>): Part | null {
+  const most = Math.max(...PARTS.map((part) => fooled[part]));
+  return most ? PARTS.find((part) => fooled[part] === most)! : null;
+}

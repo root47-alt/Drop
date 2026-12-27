@@ -1,0 +1,59 @@
+/* A lamp on its cable. The element itself is a point: where the cable ends and the lamp begins. */
+.hl {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-origin: 0 calc(var(--cable) * -1);
+}
+.hl > * {
+  position: absolute;
+  pointer-events: none;
+}
+.hl-cable {
+  left: -3px;
+  top: calc(var(--cable) * -1);
+  width: 6px;
+  height: calc(var(--cable) + 6px);
+  background: #17101f;
+  border-right: 2px solid #4a3a72;
+}
+.hl-picture,
+.hl-tint {
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  height: var(--h);
+  max-width: none;
+  transition: filter 0.25s;
+}
+.hl-tint {
+  background: var(--light);
+  mask: var(--picture) center / 100% 100% no-repeat;
+  mix-blend-mode: color;
+}
+.hl-glow {
+  left: calc(var(--gx) - 230px * var(--size));
+  top: calc(var(--gy) - 230px * var(--size));
+  width: calc(460px * var(--size));
+  height: calc(460px * var(--size));
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--light), transparent);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.hl.is-lit .hl-glow {
+  opacity: 0.42;
+}
+.hl.is-off .hl-picture {
+  filter: brightness(0.38) saturate(0.55);
+}
+.hl.is-off .hl-tint {
+  opacity: 0.3;
+}
+/* Nobody knows it yet: a black shape with a thin line around it. */
+.hl.is-shape .hl-picture {
+  filter: brightness(0) drop-shadow(0 0 1.5px #8d78c8) drop-shadow(0 0 1.5px #8d78c8);
+}
+.hl.is-shape .hl-tint {
+  display: none;
+}

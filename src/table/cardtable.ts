@@ -27,6 +27,8 @@ export class CardTable {
   readonly voice: Voice;
   /** Who decides: you, or a robot that tests the table. */
   choose: (table: CardTable) => Promise<Choice> = askForChoice;
+  /** Whoever keeps the books of the player hears of every choice, once it has been shown. */
+  onChoice: (steps: readonly Step[]) => void = () => {};
 
   private constructor(
     readonly g: Game,
@@ -34,7 +36,7 @@ export class CardTable {
     readonly strand: Strand,
     tube: HeadTube,
   ) {
-    this.sounds = new TableSounds(g.snd);
+    this.sounds = new TableSounds(g.snd, run);
     this.fan = new Fan(g, new TagPictures(g.gfx), this.sounds);
     this.hud = new Hud(g, tube);
     this.partners = new Partners(g, this.hud.labels, this.sounds);
@@ -85,6 +87,7 @@ export class CardTable {
     this.g.data.table = structuredClone(this.run);
     this.g.store();
     await this.showSteps(steps);
+    this.onChoice(steps);
   }
 
   async showSteps(steps: readonly Step[]): Promise<void> {

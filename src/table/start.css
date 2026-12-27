@@ -1,0 +1,71 @@
+/* The page before a run. The curtain and she are the ones of the title. */
+.st h1 {
+  position: absolute;
+  left: 60px;
+  top: 22px;
+  font: 400 60px/1 var(--num);
+  color: var(--cream);
+  rotate: -1deg;
+  white-space: nowrap;
+}
+.st-back {
+  position: absolute;
+  left: 34px;
+  bottom: 14px;
+  min-height: 74px;
+  font-size: 44px;
+}
+.st .ss {
+  left: 872px;
+  top: 694px;
+}
+.st .sd {
+  left: 1392px;
+  top: 704px;
+}
+.st .sl {
+  left: 1626px;
+  top: 748px;
+}
+.st-keys {
+  position: absolute;
+  z-index: 3;
+}
+.st-keys.strings {
+  left: 610px;
+  top: 36px;
+}
+.st-keys.tariffs {
+  left: 1490px;
+  top: 1014px;
+}
+.st-keys.go {
+  left: 1730px;
+  top: 1016px;
+}
+.st .tm-moth {
+  z-index: 4;
+}
+.st.gone > :not(.tm-mass) {
+  opacity: 0;
+  transition: opacity 0.18s;
+}
+.st.gone .tm-mass {
+  animation: none;
+  transform: translateX(-1060px) skewX(9deg);
+  transition: transform 0.4s cubic-bezier(0.45, 0, 0.75, 0.5);
+}
+/* Her bubble hangs next to her head: the papers below have to stay readable. */
+.stage-ui:has(.st) .speech {
+  left: 1532px;
+  top: 22px;
+  width: 376px;
+  min-height: 0;
+}
+.stage-ui:has(.st) .speech::before {
+  left: 18px;
+  top: calc(100% - 34px);
+  width: 66px;
+  height: 74px;
+  clip-path: polygon(30% 0, 100% 24%, 0 100%);
+}

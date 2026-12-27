@@ -13,9 +13,11 @@ import type { TrickId } from '../rules/tricks.ts';
 import { btn } from '../ui/parts.ts';
 import { Nav } from '../ui/nav.ts';
 import type { CardTable } from './cardtable.ts';
+import { askAtTheCounter } from './shop.ts';
 import { SOCKET_PLACES } from './strand.ts';
 
 export function askForChoice(table: CardTable): Promise<Choice> {
+  if (table.run.phase === 'shop') return askAtTheCounter();
   return new Promise((resolve) => new Asking(table, resolve));
 }
 

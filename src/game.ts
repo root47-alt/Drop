@@ -13,6 +13,7 @@ import { Stage } from './engine/stage.ts';
 import { load, save } from './engine/store.ts';
 import { lights, type Drawn, type Run } from './game/run.ts';
 import type { Run as TableRun } from './rules/model.ts';
+import { completeProfile, newProfile, type Profile } from './rules/profile.ts';
 import type { Robot } from './scenes/duel.ts';
 import { World } from './scenes/world.ts';
 import type { Nav } from './ui/nav.ts';
@@ -24,9 +25,9 @@ export interface Settings { lang: Lang; master: number; music: number; sfx: numb
 export interface SaveData {
   v: 1; settings: Settings; run: Run | null; nights: (Run | null)[]; /** The running night right after its opening scene. A retry starts here. */ open: Run | null; endings: EndingId[]; done: string[]; truths: string[]; dares: string[]; mouths: Drawn[]; taught: string[]; bags: Record<string, number[]>; best: number; weeks: number; name: string; /** The week as it was when an ending came, for showing it again in the same light. */ was: Partial<Record<EndingId, Run>>;
   /** Counters for achievements and the statistics page. */ n: Record<string, number>;
-  /** The running run at the card table (src/rules), as it was after the last choice. */ table: TableRun | null;
+  /** The running run at the card table (src/rules), as it was after the last choice. */ table: TableRun | null; /** What the player has earned at the card table. */ profile: Profile;
 }
-const fresh = (): SaveData => ({ v: 1, settings: { lang: guessLang(spoken.map((l) => l.id)), master: 0.9, music: 0.7, sfx: 0.85, voice: 0.9, amb: 0.7, text: 1, shake: true, flash: true, full: false, auto: false, hold: 0.6 }, run: null, nights: [], open: null, endings: [], done: [], truths: [], dares: [], mouths: [], taught: [], bags: {}, best: 0, weeks: 0, name: '', was: {}, n: {}, table: null });
+const fresh = (): SaveData => ({ v: 1, settings: { lang: guessLang(spoken.map((l) => l.id)), master: 0.9, music: 0.7, sfx: 0.85, voice: 0.9, amb: 0.7, text: 1, shake: true, flash: true, full: false, auto: false, hold: 0.6 }, run: null, nights: [], open: null, endings: [], done: [], truths: [], dares: [], mouths: [], taught: [], bags: {}, best: 0, weeks: 0, name: '', was: {}, n: {}, table: null, profile: newProfile() });
 
 /** Holds the parts of the program together. Scenes are plain async functions that receive it. */
 export class Game {
@@ -40,7 +41,7 @@ export class Game {
   private last = 0; paused = false; /** Open HTML screens, the newest last. */ navs: Nav[] = []; /** The menu key or the corner button. Set by the menu. */ onMenu: () => void = () => {}; /** Achievements: `onUnlock` takes one, it is shown as soon as the game rests. */ onUnlock: (id: string) => void = () => {}; /** The story makes a pause, on black: shows all that have come together. */ awards: () => Promise<void> = async () => {}; private slow = 0;
 
   async boot(host: HTMLElement, step: (k: number) => void = () => {}): Promise<void> {
-    const d = load<SaveData>('save'); if (d?.v === 1) { this.data = { ...fresh(), ...d, settings: { ...fresh().settings, ...d.settings } }; } const lang = this.q.get('lang') as Lang | null; if (lang) this.data.settings.lang = lang; if (!speaks(this.data.settings.lang)) this.data.settings.lang = 'en'; if (window.shell) this.data.settings.full = window.shell.isFullscreen(); /* belongs to the computer, not to the save */ const words = speak(this.data.settings.lang);
+    const d = load<SaveData>('save'); if (d?.v === 1) { this.data = { ...fresh(), ...d, settings: { ...fresh().settings, ...d.settings }, profile: completeProfile(d.profile) }; } const lang = this.q.get('lang') as Lang | null; if (lang) this.data.settings.lang = lang; if (!speaks(this.data.settings.lang)) this.data.settings.lang = 'en'; if (window.shell) this.data.settings.full = window.shell.isFullscreen(); /* belongs to the computer, not to the save */ const words = speak(this.data.settings.lang);
     this.stage = new Stage(host); this.gfx = new Gfx(this.stage.canvas); this.input = new Input(this.stage); this.ui = new Ui(this.stage.ui, this.input); step(0.1); const g = this.gfx;
     const fonts = [['400 40px Itim'], ['400 40px "Caveat Brush"'], ['400 40px "Londrina Solid"'], ['700 40px "Grenze Gotisch"'], ['400 40px "Moth Names"', '简日']].map(([f, signs]) => document.fonts.load(f, signs).catch(() => null)); /* for every language: speak() fetches what zh and ja need on top */ const opt = (p: string) => texture(g, p).catch(() => null);
     const [rig, cards, night, noon, glass, open, day, grain] = await Promise.all([loadRig(g), loadCards(g), texture(g, 'room/night.webp'), opt('room/noon.webp'), opt('room/window.webp'), opt('room/open.webp'), opt('room/day.webp'), opt('room/grain.webp'), this.snd.init('audio/'), words, ...fonts]); step(0.9);

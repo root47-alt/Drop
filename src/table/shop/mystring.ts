@@ -1,0 +1,142 @@
+/**
+ * Your string at Watt's counter. You can read every lamp, take it in your hand, hang it somewhere else or drop it into his drawer.
+ * The lamps are painted by strand.ts. Here are only the places to press, and the one lamp that is off its socket.
+ */
+import { SHOP } from '../../content/shop.ts';
+import { TABLE } from '../../content/table.ts';
+import { h } from '../../engine/dom.ts';
+import { apply, type RGB } from '../../engine/gfx.ts';
+import type { Pt } from '../../engine/stage.ts';
+import { lampKind } from '../../rules/lamps.ts';
+import type { Lamp } from '../../rules/model.ts';
+import { sellingPrice } from '../../rules/shop.ts';
+import type { CardTable } from '../cardtable.ts';
+import { SOCKET_PLACES } from '../strand.ts';
+import type { Place } from './flights.ts';
+import { closeUp, lampWords } from './paper.ts';
+
+/** The string is drawn a little nearer than the room. */
+const NEAR = 1.06;
+/** Little stars when a lamp lights up in its new socket. */
+const SPARKS = 12;
+/** Where the paper about a lamp hangs. */
+const BELOW_STRING = 262;
+
+export class MyString {
+  readonly el = h('div.sp-mine');
+  /** One button for every socket, over the painted lamp. */
+  readonly sockets: readonly HTMLElement[];
+  private paper: HTMLElement | null = null;
+  /** Lamps in somebody's hand, or still flying. Their sockets look empty. */
+  private readonly inTheAir = new Set<Lamp>();
+
+  constructor(
+    private readonly table: CardTable,
+    press: (socket: number) => void,
+  ) {
+    this.sockets = table.run.sockets.map((_, socket) => {
+      const [x, y] = this.hookOf(socket);
+      const style = { left: `${x}px`, top: `${y}px` };
+      return h('button.sp-socket', { style, onclick: () => press(socket) }, h('span.sp-worth'));
+    });
+    this.el.append(...this.sockets);
+  }
+
+  /** Where the lamp of this socket is hooked in, on the stage. */
+  hookOf(socket: number): Place {
+    return apply(this.view, ...SOCKET_PLACES[socket]);
+  }
+
+  /** How large the lamps on the string are, compared with their paintings. */
+  get size(): number {
+    return this.view[0];
+  }
+
+  private get view() {
+    return this.table.g.world.view(NEAR);
+  }
+
+  /** The socket that is nearest to this place. */
+  nearest({ x }: Pt): number {
+    const distances = this.sockets.map((_, socket) => Math.abs(this.hookOf(socket)[0] - x));
+    return distances.indexOf(Math.min(...distances));
+  }
+
+  /** Brings the picture up to date with the run. Her kisses of last night are wiped off. */
+  show(): void {
+    const { run, strand, g } = this.table;
+    strand.show(run);
+    for (const hanging of strand.hangings) hanging.kissed = false;
+    const isFull = !run.sockets.includes(null);
+    run.sockets.forEach((lamp, socket) => {
+      const button = this.sockets[socket];
+      const isAway = !!lamp && this.inTheAir.has(lamp);
+      if (isAway) strand.hangings[socket].lamp = null;
+      button.setAttribute('aria-label', lamp ? g.tr(lampKind(lamp.id).name) : '');
+      button.firstElementChild!.textContent = lamp && isFull && !isAway ? `+${sellingPrice(lamp.id)}` : '';
+    });
+  }
+
+  /** This lamp is off its socket until `land` brings it back. */
+  lift(lamp: Lamp): void {
+    this.inTheAir.add(lamp);
+    this.show();
+  }
+
+  isInTheAir(lamp: Lamp): boolean {
+    return this.inTheAir.has(lamp);
+  }
+
+  /** The lamp sits in its socket. It lights up, its neighbours swing, and a new one throws sparks in its colour. */
+  land(lamp: Lamp, sparks?: RGB): void {
+    const { g, run, strand, sounds } = this.table;
+    this.inTheAir.delete(lamp);
+    this.show();
+    const socket = run.sockets.indexOf(lamp);
+    if (socket < 0) return;
+    strand.hangings[socket].aside.snap(0);
+    strand.flare(socket);
+    if (sparks) g.world.burst('star', ...strand.at(socket), SPARKS, sparks, { v: 420, g: 300, s: 0.2 });
+    sounds.lightUp();
+    strand.hangings[socket - 1]?.swing.kick(-0.8);
+    strand.hangings[socket + 1]?.swing.kick(0.8);
+  }
+
+  /** Two lamps have changed places. They glide there and keep their light. */
+  glide(one: number, other: number): void {
+    const { hangings } = this.table.strand;
+    const [a, b] = [hangings[one], hangings[other]];
+    const way = SOCKET_PLACES[other][0] - SOCKET_PLACES[one][0];
+    [a.glow.x, b.glow.x] = [b.glow.x, a.glow.x];
+    [a.swing.x, b.swing.x] = [b.swing.x, a.swing.x];
+    [a.aside.x, b.aside.x] = [b.aside.x + way, a.aside.x - way];
+    a.swing.kick(Math.sign(way) * 0.9);
+    b.swing.kick(Math.sign(way) * -0.9);
+    this.show();
+    this.table.sounds.makeRoom(other);
+  }
+
+  /** The paper below a lamp says what it does, and what Watt would give for it. */
+  read(socket: number | null): void {
+    const { run, strand, g } = this.table;
+    const lamp = socket === null ? null : run.sockets[socket];
+    this.paper?.remove();
+    this.paper = null;
+    strand.hangings.forEach((hanging, i) => (hanging.hot = lamp && i === socket ? 1 : 0));
+    if (socket === null || !lamp) return;
+    this.paper = closeUp(
+      [this.hookOf(socket)[0], BELOW_STRING],
+      [
+        ...lampWords(g, lamp.id),
+        lamp.grown > 0 && h('p.sp-grown', null, g.tr(TABLE.grown, { n: lamp.grown })),
+        h('b.sp-sell', null, g.tr(SHOP.wattPays, { n: sellingPrice(lamp.id) })),
+      ],
+    );
+    this.el.append(this.paper);
+  }
+
+  /** Lamps that would like the one you are looking at. */
+  highlight(sockets: readonly number[]): void {
+    this.table.strand.hangings.forEach((hanging, i) => (hanging.hot = sockets.includes(i) ? 1 : 0));
+  }
+}

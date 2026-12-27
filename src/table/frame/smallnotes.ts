@@ -1,0 +1,52 @@
+/** Scraps of paper on the result page, for runs that have not brought much: what is new on your wall, what was nearly done. */
+import { RESULT } from '../../content/frame.ts';
+import { h } from '../../engine/dom.ts';
+import type { Game } from '../../game.ts';
+import { DEEDS } from '../../rules/deeds.ts';
+import type { LampId } from '../../rules/lamps.ts';
+import type { Nearly } from '../../rules/nearly.ts';
+import { note } from '../../ui/parts.ts';
+import { INK, ring, spot, svg } from '../../ui/scrawl.ts';
+import { hangingLamp } from './hanglamp.ts';
+import './smallnotes.css';
+
+/** More of them would not fit side by side. */
+const MOST_BULBS = 5;
+const MOST_LAMPS = 6;
+/** Room for one lamp on the paper. */
+const LAMP_WIDTH = 78;
+
+/** Lamps that were yours for the first time. */
+export function firstsNote(g: Game, lamps: readonly LampId[]): HTMLElement {
+  const pictures = lamps.slice(0, MOST_LAMPS).map((id, nth) => {
+    const lamp = hangingLamp(id, { look: 'lit', size: 0.56, cable: 14 });
+    lamp.style.left = `${LAMP_WIDTH * (nth + 0.5)}px`;
+    return lamp;
+  });
+  return scrap(12, h('h3', null, g.tr(RESULT.newOnYourWall)), h('div.fr-row', null, ...pictures));
+}
+
+/** The deed that was closest to being done. It is there to make the next run start. */
+export function nearlyNote(g: Game, { deed, have, need }: Nearly): HTMLElement {
+  const count = h('em', null, g.tr(RESULT.count, { have, need }));
+  const heading = h('h3', null, g.tr(RESULT.nearly), need <= MOST_BULBS && bulbs(have, need), count);
+  return scrap(31, heading, h('p', null, g.tr(DEEDS[deed].text)));
+}
+
+function scrap(seed: number, ...lines: HTMLElement[]): HTMLElement {
+  const paper = h('div.fr-scrap', null, ...lines);
+  requestAnimationFrame(() => note(paper, { seed, ear: 'br', drop: 8, line: 5 }));
+  return paper;
+}
+
+/** One light for every time it happened, and an empty ring for every time it did not. */
+function bulbs(have: number, need: number): HTMLElement {
+  const step = 28;
+  const marks = Array.from({ length: need }, (_, nth) => {
+    const x = 15 + nth * step;
+    return nth < have
+      ? spot(x, 15, 13, INK, nth) + spot(x, 15, 9, '#ffd45c', nth + 3)
+      : ring(x, 15, 10, 3, INK, nth + 5);
+  });
+  return h('span', { html: svg(need * step + 4, 30, marks.join('')) });
+}

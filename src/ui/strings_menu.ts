@@ -61,7 +61,7 @@ export const M = {
 /** What she says when the light comes back and she looks like that. */
 export const BACK = [
   t("What? I didn't MOVE.", '¿Qué? Yo no me MOVÍ.'), t('I was ALWAYS like this.', 'SIEMPRE estuve así.'), t('Nothing happened. Ask the LAMP.', 'No pasó nada. Pregúntale a la LÁMPARA.'), t('The light is not a TOY. ...Do it AGAIN.', 'Con la luz no se JUEGA. ...Hazlo OTRA vez.'), t('You were gone for AGES.', 'Te fuiste SIGLOS.'), t("Do as Mommy SAYS. Mommy says don't LOOK.", 'Haz lo que Mami DICE. Y dice que no MIRES.'),
-  t('That noise was the chair.', 'Ese ruido fue la silla.'), t('This is my GOOD side.', 'Este es mi lado BUENO.'), t('I can explain. I will NOT.', 'Puedo explicarlo. NO lo haré.'), t('It is called FASHION.', 'Se llama MODA.'), t('You blinked first.', 'Tú parpadeaste primero.'), t("You'll see when you have LAMPS of your own.", 'Me vas a entender cuando tengas tus LÁMPARAS.'),
+  t('That noise was the chair.', 'Ese ruido fue la silla.'), t('This is my GOOD side.', 'Este es mi lado BUENO.'), t('I can explain. I will NOT.', 'Puedo explicarlo. NO lo haré.'), t('You blinked first.', 'Tú parpadeaste primero.'), t("You'll see when you have LAMPS of your own.", 'Me vas a entender cuando tengas tus LÁMPARAS.'),
 ];
 /** What appears in the dark. Always true. */
 export const DARK = [t('i can still see you', 'yo sí te veo'), t('hi', 'hola'), t('i am right here', 'aquí estoy'), t('it is quiet like this', 'así hay silencio'), t('take your time', 'tómate tu tiempo'), t('i like this part too', 'esta parte también me gusta'), t('your room looks bigger now', 'tu cuarto se ve más grande ahora')];

@@ -1,0 +1,31 @@
+{
+ "len": 92.16,
+ "pre": 0.5,
+ "stems": {
+  "bass": "music/glare_bass.mp3",
+  "drums": "music/glare_drums.mp3",
+  "keys": "music/glare_keys.mp3",
+  "pluck": "music/glare_pluck.mp3",
+  "bells": "music/glare_bells.mp3",
+  "pad": "music/glare_pad.mp3",
+  "hum": "music/glare_hum.mp3",
+  "box": "music/glare_box.mp3"
+ },
+ "bpm": 250,
+ "meter": "8/4",
+ "bars": 48,
+ "key": "E minor",
+ "swing": 0.53,
+ "pan": {
+  "pluck": -0.3,
+  "bells": 0.34,
+  "box": 0.1
+ },
+ "doors": [
+  0.0,
+  30.72,
+  76.8,
+  15.36,
+  46.08
+ ]
+}

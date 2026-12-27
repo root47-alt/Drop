@@ -1,0 +1,133 @@
+/** The papers of the counter: how they are cut, what a lamp says on one, and the price tag on its thread. */
+import { iconUrl, STAMP } from '../../art/icons.ts';
+import { SHOP } from '../../content/shop.ts';
+import { h } from '../../engine/dom.ts';
+import { clamp } from '../../engine/ease.ts';
+import type { Game } from '../../game.ts';
+import { lampKind, type LampId } from '../../rules/lamps.ts';
+import type { Part } from '../../rules/model.ts';
+import { skins } from '../../ui/parts.ts';
+import { at, edges, INK, line, PAPER, paper, PINK, poly, ring, uri, type Sheet } from '../../ui/scrawl.ts';
+import { partsOf } from './matches.ts';
+
+/** The colours of her four parts, dark enough for paper. */
+const ON_PAPER: Record<Part, string> = {
+  mouth: '#d9155a',
+  eyes: '#7b46c9',
+  antennae: '#1d7a4a',
+  wings: '#a86f00',
+};
+
+/** A sheet that lies in the dark, because you cannot have what it says. */
+const IN_THE_DARK = '#a99cc0';
+
+/** Puts a cut sheet behind the words: `--rest`, `--on` with a pink edge while somebody looks at it, and `--poor`. */
+export function onPaper(el: HTMLElement, seed: number): void {
+  const sheet = { seed, drop: 8, line: 4.5 };
+  requestAnimationFrame(() => {
+    const [w, high] = [el.offsetWidth, el.offsetHeight];
+    if (!w) return;
+    const put = (name: string, more: Sheet): void =>
+      el.style.setProperty(name, uri(w, high, paper(w, high, { ...sheet, ...more })));
+    put('--rest', {});
+    put('--on', { ink: PINK, line: 7, fill: '#fffaf0' });
+    put('--poor', { fill: IN_THE_DARK });
+  });
+}
+
+/** Half the width of a close-up. */
+const HALF = 190;
+
+/** A larger paper, only there while you look at something that is yours. `x` is its middle. */
+export function closeUp([x, y]: readonly [number, number], words: (Node | string | false)[]): HTMLElement {
+  const place = { left: `${clamp(x, HALF + 16, 1904 - HALF)}px`, top: `${y}px` };
+  const sheet = h('div.sp-paper.sp-closeup', { style: place }, ...words);
+  onPaper(sheet, 60);
+  return sheet;
+}
+
+/** Everything about a lamp that has to be read before you buy it: its name, one sentence, and its sign. */
+export function lampWords(g: Game, id: LampId): HTMLElement[] {
+  const { name, text } = lampKind(id);
+  return [
+    h('b.sp-name', null, g.tr(name)),
+    h('p', null, ...inColours(g.tr(text))),
+    ...partsOf(id).map(oneMoreLie),
+  ];
+}
+
+/** Her part, and the ✗ that it gets on top: the same signs as in the notebook. */
+function oneMoreLie(part: Part): HTMLElement {
+  const sign = h('i', { style: { backgroundImage: iconUrl(part, 132, STAMP[part]) } });
+  return h('span.sp-lie', { style: { color: ON_PAPER[part] } }, sign, h('b', null, '+✗'));
+}
+
+const NUMBERS = /([+]?\d[\d.,]*\s[VA]\b|x\d[\d.]*)/;
+
+/** Numbers have the colours of the meter, so that they can be found without reading. */
+export function inColours(text: string): (Node | string)[] {
+  const pieces = text.split(NUMBERS);
+  return pieces.map((piece, i) => (i % 2 ? h(`b.${unitOf(piece)}`, null, piece) : piece));
+}
+
+function unitOf(number: string): 'times' | 'volts' | 'amps' {
+  if (number.startsWith('x')) return 'times';
+  return number.endsWith('V') ? 'volts' : 'amps';
+}
+
+/** A price on a thread. It also says why you cannot have the thing: not enough dust, or no place for it. */
+export class PriceTag {
+  readonly el = h('span.sp-tag');
+  private shown = '';
+
+  constructor(
+    private readonly g: Game,
+    private readonly seed: number,
+  ) {}
+
+  show(price: number, dust: number, problem?: string): void {
+    const missing = price - dust;
+    const why = missing > 0 ? this.g.tr(SHOP.short, { n: missing }) : problem;
+    if (this.shown === `${price} ${why}`) return;
+    this.shown = `${price} ${why}`;
+    this.el.replaceChildren(
+      h('b', null, String(price)),
+      h('i', { style: { backgroundImage: iconUrl('dust', 96) } }),
+    );
+    if (why) this.el.append(h('small', null, why));
+    requestAnimationFrame(() => this.cut());
+  }
+
+  private cut(): void {
+    const draw = (w: number, high: number): string => tagPaper(w, high, this.seed);
+    skins(this.el, draw, draw);
+  }
+}
+
+/** Two corners are cut off beside the hole, as on every price tag. */
+function tagPaper(w: number, high: number, seed: number): string {
+  const corners: [number, number][] = [
+    [22, 5],
+    [w - 6, 7],
+    [w - 7, high - 9],
+    [20, high - 7],
+    [5, high * 0.66],
+    [6, high * 0.32],
+  ];
+  const shape = poly(corners);
+  return (
+    at(shape, INK, 'transform="translate(4 6)"') +
+    at(shape, PAPER) +
+    edges(corners, 4, seed, 3) +
+    ring(19, high / 2, 6, 3.4, INK, seed) +
+    line(
+      [
+        [19, high / 2, 2],
+        [6, high / 2 - 12, 2.4],
+        [-2, 0, 2],
+      ],
+      INK,
+      seed,
+    )
+  );
+}
