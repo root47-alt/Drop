@@ -6,7 +6,7 @@ import type { Pt } from '../../engine/stage.ts';
 import type { Game } from '../../game.ts';
 import { paint } from '../../ui/parts.ts';
 import { paper } from '../../ui/scrawl.ts';
-import type { TableSounds } from '../sounds.ts';
+import type { CounterSounds } from '../countersounds.ts';
 import { drawer } from './drawings.ts';
 import type { Place } from './flights.ts';
 
@@ -34,7 +34,7 @@ export class Till {
 
   constructor(
     private readonly g: Game,
-    private readonly sounds: TableSounds,
+    private readonly sounds: CounterSounds,
   ) {
     this.el.append(this.picture, this.offer);
   }
