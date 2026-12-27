@@ -3,8 +3,8 @@ import { COLLECTION } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import type { Drawn } from '../../game/run.ts';
-import { note } from '../../ui/parts.ts';
 import { INK, line, svg } from '../../ui/scrawl.ts';
+import { onPaper } from '../frame/onpaper.ts';
 import type { Showcase } from './showcase.ts';
 
 /** So many of them find room next to each other, the newest first. */
@@ -15,8 +15,11 @@ export function lipstickMarks(g: Game, showcase: Showcase): HTMLElement[] {
   const mouths = [...g.data.mouths].reverse().slice(0, MOST);
   if (!mouths.length) return [];
   const papers = mouths.map((mouth, nth) => {
-    const paper = h('button.co-mouth', { html: drawing(mouth) });
-    requestAnimationFrame(() => note(paper, { seed: nth + 40, drop: 5, line: 4 }));
+    const paper = onPaper(h('button.co-mouth', { html: drawing(mouth) }), {
+      seed: nth + 40,
+      drop: 5,
+      line: 4,
+    });
     paper.addEventListener('pick', () => showcase.wearMouth(mouth));
     return paper;
   });

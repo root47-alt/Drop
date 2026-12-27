@@ -126,7 +126,8 @@ function drawSureLie(ctx: CanvasRenderingContext2D): void {
 }
 
 /** Bent wire: three long strokes and three bows, with a thin light on it. */
-function paintClip(): HTMLCanvasElement {
+/** The page after a run uses the same clip for a photo. */
+export function paintClip(): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   canvas.width = 60;
   canvas.height = 132;

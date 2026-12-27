@@ -4,10 +4,11 @@
  *   node tools/run/career.ts 40               forty careers of eight runs for each robot
  *   node tools/run/career.ts 40 reader runs=12
  *
- * "Something new" is what stays: a lamp, a trick or a string that a deed has brought, or a tariff.
+ * "Something new" is what stays: a lamp, a trick or a string that a deed has brought, a tariff, or the picture of an ending.
  */
 import { afterRun, beginRun, hearMumble, keepBooks, type News } from '../../src/rules/books.ts';
 import { DEED_IDS } from '../../src/rules/deeds.ts';
+import { ENDING_IDS } from '../../src/rules/endings.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
 import { isClose } from '../../src/rules/nearly.ts';
 import { hardestOpenTariff, newProfile, rangeOf, type Plan, type Profile } from '../../src/rules/profile.ts';
@@ -68,7 +69,8 @@ function playOnce(before: Profile, kind: Kind, seed: number, nth: number): { pro
 /** After a won night she says something in her sleep, and never the same twice until all has been said. */
 const sheMumbles = (profile: Profile): Profile => hearMumble(profile, `sentence ${profile.mumbles.length}`);
 
-const isNew = ({ arrived, tariff }: News): boolean => arrived.length > 0 || tariff !== null;
+const isNew = ({ arrived, tariff, ending }: News): boolean =>
+  arrived.length > 0 || tariff !== null || ending.isNew;
 const percent = (part: number, whole: number): string => `${Math.round((100 * part) / whole)}%`.padStart(4);
 
 function report(kind: Kind, careers: readonly Career[]): void {
@@ -94,6 +96,7 @@ function report(kind: Kind, careers: readonly Career[]): void {
     `  a goal nearby  ${share(({ news }, nth) => !!news[nth].nearly && isClose(news[nth].nearly))}`,
   );
   console.log(`  a new lamp     ${share(({ news }, nth) => news[nth].firsts.length > 0)}`);
+  console.log(`  a new ending   ${share(({ news }, nth) => news[nth].ending.isNew)}`);
   const longest = careers.map(({ news }) => longestGap(news)).sort((a, b) => a - b);
   console.log(
     `  longest gap: middle ${longest[count >> 1]} runs, worst tenth ${longest[Math.floor(count * 0.9)]}`,
@@ -103,6 +106,8 @@ function report(kind: Kind, careers: readonly Career[]): void {
     careers.filter(({ profile }) => profile.deeds.includes(deed)).length,
   ]).sort((a, b) => b[1] - a[1]);
   console.log(`  deeds done: ${done.map(([deed, times]) => `${deed}${percent(times, count)}`).join(', ')}`);
+  const pictures = careers.reduce((sum, { profile }) => sum + profile.endings.length, 0) / count;
+  console.log(`  endings seen: ${pictures.toFixed(1)} of ${ENDING_IDS.length}`);
 }
 
 /** Runs in a row that left nothing new. */

@@ -17,10 +17,19 @@ export class OwnString {
   private readonly places = new Map<number, HTMLElement>();
   private tip: HTMLElement | null = null;
 
-  constructor(private readonly table: CardTable) {
+  constructor(
+    private readonly table: CardTable,
+    private readonly sounds: FrameSounds,
+  ) {
     for (const [socket, lamp] of table.run.sockets.entries())
       if (lamp) this.places.set(socket, this.button(socket));
     this.el.append(...this.buttons);
+    this.follow();
+    table.g.ticks.add(this.follow);
+  }
+
+  close(): void {
+    this.table.g.ticks.delete(this.follow);
   }
 
   get buttons(): HTMLElement[] {
@@ -28,9 +37,10 @@ export class OwnString {
   }
 
   /** The run is won: these lamps get a moon, one after the other. */
-  async giveMoons(lamps: readonly LampId[], sounds: FrameSounds): Promise<void> {
+  async giveMoons(lamps: readonly LampId[]): Promise<void> {
     if (!lamps.length) return;
-    const { g, run, strand } = this.table;
+    const { table, sounds } = this;
+    const { g, run, strand } = table;
     await g.wait(AFTER_THE_STAMP_MS);
     let nth = 0;
     for (const [socket, button] of this.places) {
@@ -44,11 +54,26 @@ export class OwnString {
     }
   }
 
+  /** The whole picture moves when she writes or falls on the table. What hangs on the lamps goes with them. */
+  private readonly follow = (): void => {
+    for (const [socket, { style }] of this.places) {
+      const [x, y] = this.table.strand.at(socket).map(Math.round);
+      style.left = `${x}px`;
+      style.top = `${y}px`;
+    }
+  };
+
   private button(socket: number): HTMLElement {
-    const [x, y] = this.table.strand.at(socket);
-    const button = h('button.rs-lamp', { style: { left: `${x}px`, top: `${y}px` } });
+    const button = h('button.rs-lamp');
     button.addEventListener('pick', () => this.tellOf(socket));
+    button.addEventListener('click', () => this.flick(socket));
     return button;
+  }
+
+  private flick(socket: number): void {
+    const { strand, run } = this.table;
+    strand.flare(socket);
+    this.sounds.flicksOwn(run.sockets[socket]!.id);
   }
 
   /** It lights up once more, and its paper tells what it did for you. */

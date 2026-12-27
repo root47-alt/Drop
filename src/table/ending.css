@@ -95,6 +95,20 @@
   }
 }
 
+/* The painting covers everything, so whatever lies below it is cut away, and clicks fall through to the painting.
+   Not with `inert`: Chromium sometimes leaves it on a child that was animated. A clip belongs to nobody but its element. */
+.hud:has(> .ed.covers) > :not(.ed) {
+  clip-path: inset(50%);
+}
+/* The page from which you look back: until it is covered, this pane catches the clicks. */
+.ed-below::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  pointer-events: auto;
+}
+
 /* Whoever speaks here speaks at the lower edge, and the painting stays free. */
 .stage-ui:has(.ed) :is(.speech, .writing) {
   left: 420px;

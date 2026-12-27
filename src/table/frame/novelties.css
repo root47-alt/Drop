@@ -26,8 +26,7 @@
   z-index: 2;
 }
 .fr-new.sel :is(.hl-picture, img, .fr-card) {
-  filter: drop-shadow(4px 0 0 #ff3d8b) drop-shadow(-4px 0 0 #ff3d8b) drop-shadow(0 4px 0 #ff3d8b)
-    drop-shadow(0 -4px 0 #ff3d8b);
+  filter: var(--edge);
 }
 .fr-cord {
   position: absolute;

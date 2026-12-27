@@ -32,6 +32,9 @@ const BREATH_SECONDS = 4.2;
 /** There the middle of her first breath comes so many seconds after the fall. */
 const FIRST_BREATH = 0.93;
 
+/** They are loaded once, for the table and for the collection. */
+let pictures: Promise<[painting: Tex, bubble: Tex]> | null = null;
+
 export class Sleeper implements Sleeping {
   private readonly squash = new Spring(0, 0, 210, 0.32);
   private readonly antennae = ANTENNAE.map(() => new Spring(0, 0, 130, 0.24));
@@ -47,7 +50,8 @@ export class Sleeper implements Sleeping {
   ) {}
 
   static async load(g: Game): Promise<Sleeper> {
-    return new Sleeper(g, await texture(g.gfx, PICTURE), paintBubble(g.gfx));
+    pictures ??= Promise.all([texture(g.gfx, PICTURE), paintBubble(g.gfx)]);
+    return new Sleeper(g, ...(await pictures));
   }
 
   private get lumi(): Lumi {

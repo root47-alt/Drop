@@ -4,7 +4,6 @@ import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { bestWith, type Profile } from '../../rules/profile.ts';
 import { stringKind, type StringId } from '../../rules/strings.ts';
-import { note } from '../../ui/parts.ts';
 import {
   INK,
   PINK,
@@ -19,6 +18,7 @@ import {
   type Doodle,
 } from '../../ui/scrawl.ts';
 import { Garland } from '../frame/garland.ts';
+import { onPaper } from '../frame/onpaper.ts';
 import { stampMark } from '../frame/stamp.ts';
 import './stringrow.css';
 
@@ -56,9 +56,7 @@ export class StringRow {
     tag.append(isOpen ? bestStamp(g, g.data.profile, id, nth) : padlock());
     this.el = h(`div.sr${isOpen ? '' : '.locked'}`, { style: `--nth:${nth}`, onclick: onPick });
     this.el.append(brushStroke(nth), this.lamps.el, tag, ...pegs());
-    requestAnimationFrame(() =>
-      note(tag, { seed: nth * 7 + 3, fill: isOpen ? '#fff3dc' : '#b7a9cc', drop: 6, line: 4.5 }),
-    );
+    onPaper(tag, { seed: nth * 7 + 3, fill: isOpen ? '#fff3dc' : '#b7a9cc', drop: 6, line: 4.5 });
   }
 
   setChosen(on: boolean): void {
@@ -86,7 +84,7 @@ function bestStamp(g: Game, profile: Profile, id: StringId, seed: number): HTMLE
       ? g.tr(START.won, { n: best.tariff })
       : g.tr(START.best, { n: best.night });
   const colour = best?.wins ? RED : best ? VIOLET : '#2a8a5c';
-  return stampMark(words, { size: 27, colour, turn: -7 + (seed % 3) * 4, seed });
+  return stampMark(words, { size: 28, colour, turn: -7 + (seed % 3) * 4, seed });
 }
 
 /** What a string brings besides its lamps hangs next to them. */

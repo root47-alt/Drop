@@ -1,6 +1,5 @@
 /** The page before a run: which string hangs over the table, and how much she can take. Everything was chosen last time already. */
 import { START } from '../content/frame.ts';
-import type { Pose } from '../content/types.ts';
 import { h } from '../engine/dom.ts';
 import type { Key } from '../engine/input.ts';
 import type { Game } from '../game.ts';
@@ -18,6 +17,7 @@ import { hangHouseLamps } from './frame/houselamps.ts';
 import { FrameSounds } from './frame/sounds.ts';
 import { TariffDial } from './start/dial.ts';
 import { LightSwitch } from './start/lightswitch.ts';
+import { HerOpinion } from './start/opinion.ts';
 import { Slip } from './start/slip.ts';
 import { ROW_HEIGHT, StringRow } from './start/stringrow.ts';
 import './start.css';
@@ -27,16 +27,12 @@ export async function startPage(g: Game): Promise<void> {
   const page = new StartPage(g);
   const plan = await page.answer;
   await page.leave(plan !== null);
-  g.flow(plan ? startPlan(plan) : title);
+  g.flow(plan ? startPlan(plan) : (game) => title(game, undefined, 'play'));
 }
 
 /** On the title she sits closer. Here the camera draws back, so that there is room on the table. */
 const TITLE_SEAT = [-372, -22, 1.06] as const;
-const SEAT = [-490, 100, 0.86] as const;
-const REST: Pose = { eyes: 'calm', mouth: 'smile', ant: 'up', wings: 'open', body: 'lean', hands: 'arms' };
-
-/** What she has said about a string, she does not say again until the game is closed. */
-const said = new Set<StringId>();
+const SEAT = [-468, 52, 0.9] as const;
 
 class StartPage {
   /** The run that shall begin, or null: back to the title. */
@@ -50,6 +46,7 @@ class StartPage {
   private readonly moth = h('div.tm-moth.on', { html: svg(92, 92, mothArt(3)) });
   private readonly nav: Nav;
   private readonly sounds: FrameSounds;
+  private readonly herOpinion: HerOpinion;
   private readonly hardest: number;
   private start: StringId;
   private tariff: number;
@@ -60,6 +57,7 @@ class StartPage {
       this.answerWith = resolve;
     });
     this.sounds = new FrameSounds(g.snd);
+    this.herOpinion = new HerOpinion(g);
     this.hardest = hardestOpenTariff(profile);
     this.start = profile.plan.start;
     this.tariff = Math.min(profile.plan.tariff, this.hardest);
@@ -82,6 +80,7 @@ class StartPage {
     this.nav = new Nav(g, this.root, {
       bare: true,
       back: () => this.goBack(),
+      escape: true,
       key: (key) => this.press(key),
     });
     this.show();
@@ -101,7 +100,6 @@ class StartPage {
     hangHouseLamps(this.g);
     world.look(...TITLE_SEAT, true);
     world.look(...SEAT);
-    world.lumi.pose(REST);
     gfx.post.fade = 0;
     this.g.playMusic('title', 0.8);
     this.sounds.prepareFirstNight();
@@ -150,9 +148,9 @@ class StartPage {
     const isNew = start !== this.start;
     this.start = start;
     this.sounds.choosesString(STRING_IDS.indexOf(start));
-    if (isNew) this.show();
-    else this.chosenRow.rattle();
-    if (isNew) this.sheReacts();
+    if (!isNew) return this.chosenRow.rattle();
+    this.show();
+    void this.herOpinion.about(start, this.chosenRow.isOpen);
   }
 
   private turnTo(tariff: number): void {
@@ -166,18 +164,6 @@ class StartPage {
     this.sounds.turnsDial(tariff);
     this.slip.show(this.start, tariff);
     this.showDial();
-  }
-
-  /** She looks at what you have picked, and she has an opinion about it. */
-  private sheReacts(): void {
-    const { g, start, chosenRow } = this;
-    const { lumi } = g.world;
-    const line = chosenRow.isOpen ? START.sheSays[start] : null;
-    lumi.pose({ ...REST, ...REACTIONS[start] });
-    if (!line || said.has(start)) return;
-    said.add(start);
-    g.ui.put('speech', line);
-    g.ui.fadeAfter('speech', 3);
   }
 
   // ------------------------------------------------------------------ leaving
@@ -208,7 +194,7 @@ class StartPage {
     if (!toTheTable) return;
     this.lights.flip();
     this.sounds.lightsOn();
-    g.world.lumi.pose({ eyes: 'wide', ant: 'up', wings: 'open' });
+    this.herOpinion.seesTheLight();
     await g.wait(170);
     this.root.classList.add('gone');
     await g.dir.tween(300, (part) => {
@@ -223,13 +209,3 @@ const keysToPress = (): HTMLElement[] => [
   h('span.st-keys.tariffs', null, cap('arrows')),
   h('span.st-keys.go', null, cap('ok')),
 ];
-
-const REACTIONS: Record<StringId, Pose> = {
-  leftovers: { eyes: 'happy', mouth: 'smile' },
-  birthday: { eyes: 'wide', mouth: 'open' },
-  savings: { eyes: 'wide', mouth: 'pout', ant: 'up' },
-  gossip: { eyes: 'sly', mouth: 'smirk' },
-  album: { eyes: 'half', mouth: 'pout', ant: 'left' },
-  shortCord: { eyes: 'sly', mouth: 'grin', body: 'lean' },
-  jumpStart: { eyes: 'wide', mouth: 'grin', ant: 'twitch' },
-};

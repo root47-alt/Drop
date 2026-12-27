@@ -5,6 +5,8 @@ export const TITLE = {
   running: t('Night {n}, {string}', 'Noche {n}, {string}'),
   /** The run was won, and she waits for your answer. */
   sheSleeps: t('She sleeps on your table.', 'Ella duerme en tu mesa.'),
+  /** The game was closed while the last light went out. */
+  billWaits: t('Your bill is on the table.', 'Tu recibo está en la mesa.'),
   /** The run of the day. In Spanish a string is simply its lights: "las luces". */
   daily: t("Tonight's string", 'Las luces de hoy'),
   dailyNew: t('{string}, tariff {n}', '{string}, tarifa {n}'),
@@ -69,12 +71,12 @@ export const START = {
 export const RESULT = {
   bill: t('Electricity bill', 'Recibo de luz'),
   night: t('Night {n}', 'Noche {n}'),
+  /** So little was missing in the last night. */
+  short: t('{watts} short', 'faltaron {watts}'),
   mostWatts: t('the most you gave her at once', 'lo más que le diste de una vez'),
   liesCaught: t('Lies you caught', 'Mentiras que pescaste'),
   fooledYou: t('Fooled you most', 'Lo que más te engañó'),
   nobodyFooled: t('Nothing about her fooled you.', 'Nada de ella te engañó.'),
-  lost: t('Lights out', 'Se fue la luz'),
-  won: t('Sweet dreams', 'Dulces sueños'),
   record: t('Record!', '¡Récord!'),
   inARow: t('{n} runs won in a row', '{n} partidas ganadas seguidas'),
   /** Of the run of the day only the first try counts. One line each. */
@@ -98,6 +100,11 @@ export const RESULT = {
   /** For somebody who has done all deeds. Every lamp gets a moon when a run is won with it. */
   moons: t('Moons', 'Lunas'),
   aMoonForEach: t('Win a run with every lamp.', 'Gana una partida con cada lámpara.'),
+  /** When the very first ones appear. */
+  whatMoonsAre: t(
+    'Every lamp that wins a run gets a moon. It grows with the tariff.',
+    'Cada lámpara que gana una partida recibe una luna. Crece con la tarifa.',
+  ),
 
   again: t('Again!', '¡Otra vez!'),
   anotherString: t('Another string', 'Otras luces'),
@@ -183,15 +190,17 @@ export const OUT_OF_BREATH = [
   t('That one was only PRACTICE.', 'Esa fue de PRÁCTICA.'),
 ];
 
-/** Two pages of a comic: how a round goes, and how a night goes. */
 /** The photo at the end of a run, and the wall where all of them hang. */
 export const ENDING = {
   fresh: t('New!', '¡Nuevo!'),
   count: t('{n} of {m} endings', '{n} de {m} finales'),
   missing: t('Still dark', 'Todavía a oscuras'),
+  /** After a run, as something to aim at. */
+  unseen: t('An unseen ending', 'Un final que te falta'),
   again: t('See it again', 'Verlo otra vez'),
 };
 
+/** Two pages of a comic: how a round goes, and how a night goes. */
 export const HOW_IT_WORKS = {
   round: t('A round', 'Una ronda'),
   roundSteps: {

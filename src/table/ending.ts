@@ -32,10 +32,11 @@ const PHOTO_MS = 640;
 
 /**
  * Resolves when you have seen it. The next page may be built below it already while it fades.
- * The first time the photo gets a stamp. Later the collection shows it again without one.
+ * The first time the photo gets a stamp.
  */
 export async function showEnding(g: Game, id: EndingId, isNew = true): Promise<void> {
   const page = new EndingPage(g, id);
+  const stopListening = everyKeyLeadsOn(g);
   const stopHurrying = hurry(g); // ">>" in the corner leads to the photo at once
   await page.open();
   await page.tell();
@@ -43,7 +44,35 @@ export async function showEnding(g: Game, id: EndingId, isNew = true): Promise<v
   await page.takePhoto();
   if (isNew) await page.stampIt();
   await g.ui.next();
+  stopListening();
   page.leave();
+}
+
+/** There is no menu over an ending and no way back. So Escape and B lead on, as a click does. */
+function everyKeyLeadsOn(g: Game): () => void {
+  const stopListening = g.listen({
+    key: (key) => {
+      if (key !== 'menu' && key !== 'back') return false;
+      g.snd.sfx('page');
+      g.ui.fast = true;
+      return true;
+    },
+  });
+  return () => {
+    stopListening();
+    g.ui.fast = g.input.held.has('skip');
+  };
+}
+
+/** You are back in that night, until you have seen the photo. Meanwhile nothing on the page below it can be chosen. */
+export async function lookBack(g: Game, id: EndingId): Promise<void> {
+  const nav = g.navs.at(-1)!;
+  g.snd.sfx('page');
+  nav.on = false;
+  nav.root.classList.add('ed-below');
+  await showEnding(g, id, false);
+  nav.root.classList.remove('ed-below');
+  nav.on = true;
 }
 
 class EndingPage {
@@ -80,6 +109,7 @@ class EndingPage {
     root.classList.add('on');
     await g.wait(FADE_MS);
     g.covered = true;
+    root.classList.add('covers');
   }
 
   async tell(): Promise<void> {
@@ -113,7 +143,7 @@ class EndingPage {
 
   leave(): void {
     this.g.covered = false;
-    this.root.classList.remove('on');
+    this.root.classList.remove('on', 'covers');
     setTimeout(() => this.root.remove(), FADE_MS);
   }
 

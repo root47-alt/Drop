@@ -27,8 +27,13 @@ export class FrameSounds {
   sheHasWon(): void {
     this.snd.sfx('run_lost');
     this.snd.hum('proud', { vol: 0.8, delay: 1300 });
-    this.snd.music('gone', undefined, 1.6);
+    this.sheGrins();
     this.prepareFirstNight();
+  }
+
+  /** Heard for as long as she looks at you out of the dark. */
+  sheGrins(): void {
+    this.snd.music('gone', undefined, 1.6);
   }
 
   /** The week is over, and she sleeps on your table. The string has said good night already (TableSounds.won). */
@@ -96,7 +101,13 @@ export class FrameSounds {
     else this.snd.sfx('page', { vol: 0.4, rate: 1.25 });
   }
 
-  /** Some lamps have a word of their own. */
+  /** You flick against a lamp on your own string. */
+  flicksOwn(lamp: LampId): void {
+    this.flicks(true);
+    this.speaks(lamp);
+  }
+
+  /** What a lamp answers when you flick against it. Some of them have a word of their own. */
   speaks(lamp: LampId): void {
     const word = this.words.next(lamp, performance.now());
     if (!word) return;

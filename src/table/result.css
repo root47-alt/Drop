@@ -2,7 +2,11 @@
 .rs {
   position: absolute;
   inset: 0;
+  isolation: isolate;
   font-family: var(--body);
+  /* What is chosen gets a marker line around it, as in every menu. */
+  --edge: drop-shadow(4px 0 0 var(--pink)) drop-shadow(-4px 0 0 var(--pink)) drop-shadow(0 4px 0 var(--pink))
+    drop-shadow(0 -4px 0 var(--pink));
 }
 .tb {
   transition: opacity 0.25s;
@@ -58,11 +62,11 @@
   padding: 6px 76px 10px 34px;
   font-size: 42px;
 }
-/* She lies on the table: whatever she says or mumbles stands right in front of her. */
+/* She lies on the table: whatever she says or mumbles stands right in front of her, and the moth on "Again!" has room below. */
 .stage-ui:has(.rs.won) :is(.speech, .writing) {
   left: 566px;
   top: auto;
-  bottom: 152px;
+  bottom: 190px;
   width: 760px;
   min-height: 0;
   padding: 12px 50px 14px;

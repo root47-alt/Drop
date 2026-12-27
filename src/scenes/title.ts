@@ -16,6 +16,7 @@ import { LOGO, sign } from '../ui/logo.ts';
 import { snug, whole } from '../ui/loud.ts';
 import { Nav } from '../ui/nav.ts';
 import { btn, flip, lettering, mothArt, pic } from '../ui/parts.ts';
+import { getPagesReady } from '../table/frame/ready.ts';
 import { knockKnock } from '../table/knock.ts';
 import { hangHouseLamps } from '../table/frame/houselamps.ts';
 import type { Strand } from '../table/strand.ts';
@@ -60,6 +61,7 @@ export async function title(g: Game, open?: Tab, /** The entry you come back fro
   if (isTimeToKnock(g.data.profile.endings) && !g.robot) return void g.flow(knockKnock);
   const old = load<SaveData>('save'); if (import.meta.env.DEV && g.q.has('state')) (await import('../lab/states.ts')).prepare(g, g.q.get('state')!);
   const aside = load<{ run: Run | null }>('aside'); if (aside) { g.data.run = aside.run; g.store(); erase('aside'); /* in this order: whoever pulls the plug in between has it twice, not never */ } g.run = null; /* an old week stays in the save file, but nobody goes on with it from here */ const L = g.world.lumi; L.costume = null; L.hang = 0; L.handSmile = 0; L.wear = 0; if (!old && !g.q.has('state')) await welcome(g);
+  void getPagesReady(g);
   await new Title(g).run(open, from);
 }
 
@@ -73,15 +75,26 @@ class Title {
     if (import.meta.env.DEV) Object.assign(window, { __title: this, __silly: SILLY }); this.plate.append(this.offSign, this.onSign); if (DEMO) this.plate.append(h('div.tm-demo', { html: svg(270, 118, paper(270, 118, { seed: 12, fill: '#fff3dc', drop: 7, line: 5 }) + `<g transform="translate(92 -16) rotate(-5)">${tape(88, 34, 5)}</g>`, 'style="overflow:visible"') }, h('b', null, lettering('DEMO', 9)))); this.cord = new Cord(g, () => void this.pull()); this.cord.knob.addEventListener('pick', () => this.perch(this.cord.knob));
     litter(g.world); this.root.append(h('div.tm-mass', { html: svg(1000, 1080, curtain()) }), this.menu, this.cord.el, this.plate, this.moth); g.ui.hud.append(this.root); this.cord.label(); g.ui.top.append(this.night);
   }
+  /** `back`: the page on this curtain that you come from. Then nothing goes dark, and she does not say hello again. */
   async run(open?: Tab, back?: string): Promise<void> {
-    const g = this.g, w = g.world, L = w.lumi; L.drawn = g.data.mouths.at(-1) ?? null; L.pose(REST); L.snap(); w.showTable = 1; w.look(SEAT.x, SEAT.y, SEAT.z + 0.16, true); w.look(SEAT.x, SEAT.y, SEAT.z); w.dust(16);
-    g.playMusic('title', 0.8); g.snd.ambience('room'); this.fill(); g.ticks.add((dt) => this.tick(dt)); g.gfx.post.fade = 1; void g.dir.tween(420, (k) => { g.gfx.post.fade = 1 - k; });
-    this.root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'backwards' }); this.plate.animate([{ transform: 'translateY(-520px) rotate(5deg)' }, { transform: `rotate(${SIGN.turn - 2.4}deg)`, offset: 0.55 }, { transform: `rotate(${SIGN.turn + 1}deg)`, offset: 0.8 }, { transform: `rotate(${SIGN.turn}deg)` }], { duration: 760, easing: 'ease-out' });
+    const g = this.g, w = g.world, L = w.lumi; L.drawn = g.data.mouths.at(-1) ?? null; L.pose(REST); w.showTable = 1; if (back) this.root.classList.add(`from-${back}`); else this.comeOutOfTheDark(); w.look(SEAT.x, SEAT.y, SEAT.z); w.dust(16);
+    g.playMusic('title', 0.8); g.snd.ambience('room'); this.fill(); g.ticks.add((dt) => this.tick(dt));
+    this.plate.animate([{ transform: 'translateY(-520px) rotate(5deg)' }, { transform: `rotate(${SIGN.turn - 2.4}deg)`, offset: 0.55 }, { transform: `rotate(${SIGN.turn + 1}deg)`, offset: 0.8 }, { transform: `rotate(${SIGN.turn}deg)` }], { duration: 760, easing: 'ease-out' });
     // The entries stand below each other, the small ones side by side. The cord hangs to the right of all of them, and from there it goes back to where you came from.
     let from: HTMLElement | null = null; const knob = this.cord.knob, of = (q: string): HTMLElement[] => [...this.menu.querySelectorAll<HTMLElement>(q)]; this.nav = new Nav(g, this.root, { bare: true, round: true, stay: true, first: () => this.menu.querySelector<HTMLElement>(`[data-go="${back ?? ''}"]`) ?? this.menu.querySelector<HTMLElement>('button'), rows: () => [...of(':scope > .tm-entry').map((e) => [e]), of('.low > .tm-entry')],
       key: (k) => { this.idle = 0; if (k === 'light') { this.cord.tug(); return true; } if (this.nav?.el !== knob || (k !== 'left' && k !== 'up' && k !== 'down')) return false; this.nav.focus(from?.isConnected ? from : this.menu.querySelector<HTMLElement>('button')); return true; }, edge: (k) => { if (k !== 'right' || this.nav!.el === knob) return false; from = this.nav!.el; this.nav!.focus(knob); return true; } });
     const poke = (): void => this.poked(), off0 = (): void => removeEventListener('poke', poke); addEventListener('poke', poke); const off = g.listen({ move: () => { this.idle = 0; }, down: (p) => { this.idle = 0; const [bx, by] = onLogo(LOGO.bulb[0], LOGO.bulb[1]); if (Math.hypot(p.x - bx, p.y - by) < (LOGO.bulb[2] * SIGN.w) / LOGO.w) this.loose(); if (g.input.mode === 'touch') { L.gaze = { x: (p.x - 1350) / 900, y: (p.y - 440) / 600 }; this.left = Math.max(this.left, 0.01); } } });
-    if (open) void this.over(() => album(g, open)); else void this.greet(); await new Promise<void>((r) => { this.leave = r; }); off(); off0();
+    if (open) void this.over(() => album(g, open)); else if (!back) void this.greet(); await new Promise<void>((r) => { this.leave = r; }); off(); off0();
+  }
+  private comeOutOfTheDark(): void {
+    const { dir, gfx, world } = this.g;
+    world.lumi.snap();
+    world.look(SEAT.x, SEAT.y, SEAT.z + 0.16, true);
+    gfx.post.fade = 1;
+    void dir.tween(420, (part) => {
+      gfx.post.fade = 1 - part;
+    });
+    this.root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'backwards' });
   }
   private async greet(): Promise<void> {
     const g = this.g, hour = new Date().getHours(), at3 = (hour === 3 || g.q.get('clock') === '3') && !seen3; await g.wait(900); this.burnt(); await g.wait(600); if (this.dark || this.leaving || this.said || !this.nav?.on) return; if (at3) { seen3 = true; g.world.lumi.jump(0.7); g.snd.hum('gasp'); return this.say(THREE, 4.5); }
@@ -122,12 +135,20 @@ class Title {
   }
   private readonly actions: TitleActions = {
     leaveFor: (scene) => this.leaveFor(scene),
-    turnTo: (scene) => { this.leaving = true; this.nav!.end(); this.g.flow(scene); },
+    turnTo: (scene) => void this.turnTo(scene),
     open: (page) => void this.over(page),
     options: () => void this.over(() => openOptions(this.g)),
     credits: () => this.roll(),
     quit: (button) => this.quit(button),
   };
+  /** The curtain stays: the other page opens as soon as nothing is missing in it. */
+  private async turnTo(scene: (g: Game) => Promise<void>): Promise<void> {
+    if (this.leaving) return;
+    this.leaving = true;
+    this.nav!.end();
+    await getPagesReady(this.g);
+    this.g.flow(scene);
+  }
   /** She has something to say about it. Whoever asks twice may go. */
   private quit(button: HTMLElement): void {
     const { g } = this;

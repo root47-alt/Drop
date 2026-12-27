@@ -7,24 +7,31 @@ import type { Game } from '../../game.ts';
 import { HOUSE_RULE_IDS, houseRule, type HouseRuleId } from '../../rules/houserules.ts';
 import { STICKER_IDS, stickerKind, type StickerId } from '../../rules/stickers.ts';
 import { TRICK_IDS, trickKind, type TrickId } from '../../rules/tricks.ts';
-import { lettering, note } from '../../ui/parts.ts';
+import { lettering } from '../../ui/parts.ts';
 import { peg, svg } from '../../ui/scrawl.ts';
 import { FrameSounds } from '../frame/sounds.ts';
 import { stickerUrl } from '../stickerart.ts';
 import { trickUrl } from '../trickart.ts';
+import { onPaper } from '../frame/onpaper.ts';
 import { stateOf, type Board, type Exhibit, type State } from './exhibit.ts';
 import type { Showcase } from './showcase.ts';
 import { linesAbout, type Ware } from './wares.ts';
 import './things.css';
 
-/** She shows you what some of her house rules look like. */
+/** She acts out her house rules for you. There is no room beside her head, so her hands stay near her face. */
 const SIGNS: Partial<Record<HouseRuleId, Pose>> = {
   eyesShut: { eyes: 'closed', mouth: 'smirk' },
   flatAntennae: { ant: 'flat', eyes: 'sly' },
   foldedWings: { wings: 'fold', eyes: 'sly' },
   openBook: { eyes: 'happy', mouth: 'laugh', ant: 'twitch', wings: 'flap' },
-  kissyNight: { hands: 'kiss', eyes: 'closed', mouth: 'kiss' },
-  hurry: { eyes: 'wide', mouth: 'wobble', ant: 'twitch' },
+  earsShut: { eyes: 'closed', mouth: 'smile', ant: 'flat' },
+  stickyFinger: { eyes: 'sly', mouth: 'smirk', hands: 'cheek' },
+  coldStart: { eyes: 'half', mouth: 'wobble', ant: 'droop', wings: 'fold' },
+  handOnSwitch: { eyes: 'sly', mouth: 'grin' },
+  allAtOnce: { eyes: 'wide', mouth: 'open' },
+  kissyNight: { eyes: 'closed', mouth: 'kiss', hands: 'kiss' },
+  twoBlackouts: { eyes: 'sly', mouth: 'grin', ant: 'twitch' },
+  hurry: { eyes: 'wide', mouth: 'wobble', ant: 'twitch', hands: 'cheek' },
 };
 
 export class ThingsBoard implements Board {
@@ -83,7 +90,8 @@ export class ThingsBoard implements Board {
     const name = state === 'yours' ? this.g.tr(houseRule(id).name) : '?';
     return this.button('button.co-rule', sheet(name, 4), state, () => {
       const large = onCord(sheet(name, 9), state);
-      return { state, things: [large], lines: this.linesAboutRule(id, state), look: SIGNS[id] };
+      const look = state === 'yours' ? SIGNS[id] : undefined;
+      return { state, things: [large], lines: this.linesAboutRule(id, state), look };
     });
   }
 
@@ -116,18 +124,12 @@ function onCord(thing: HTMLElement, state: State): HTMLElement {
   return h(`span.co-large.is-${state}`, null, h('i.fr-cord'), thing, clothespin);
 }
 
-function card(picture: HTMLElement): HTMLElement {
-  const paper = h('span.co-card', null, picture);
-  requestAnimationFrame(() => note(paper, { seed: 31, fill: '#d9caf3', drop: 9, line: 5 }));
-  return paper;
-}
+const card = (picture: HTMLElement): HTMLElement =>
+  onPaper(h('span.co-card', null, picture), { seed: 31, fill: '#d9caf3', drop: 9, line: 5 });
 
 /** The name of a house rule on its own scrap of paper. */
-function sheet(name: string, seed: number): HTMLElement {
-  const paper = h('span.co-sheet', null, name);
-  requestAnimationFrame(() => note(paper, { seed: seed + name.length, drop: 6, line: 4 }));
-  return paper;
-}
+const sheet = (name: string, seed: number): HTMLElement =>
+  onPaper(h('span.co-sheet', null, name), { seed: seed + name.length, drop: 6, line: 4 });
 
 const nudge = (thing: HTMLElement): void => {
   thing.animate([{ rotate: '-7deg' }, { rotate: '5deg' }, { rotate: '-2deg' }, {}], { duration: 380 });

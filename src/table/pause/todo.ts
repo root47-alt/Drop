@@ -5,8 +5,8 @@ import type { Game } from '../../game.ts';
 import { DEEDS } from '../../rules/deeds.ts';
 import type { Run } from '../../rules/model.ts';
 import { openDeeds, type Nearly } from '../../rules/nearly.ts';
-import { note } from '../../ui/parts.ts';
 import { checkbox } from '../frame/checkbox.ts';
+import { onPaper } from '../frame/onpaper.ts';
 import { amount } from '../numbers.ts';
 
 const MOST = 3;
@@ -22,8 +22,7 @@ export function toDoList(g: Game, run: Run): HTMLElement | null {
     ...deeds.map((deed) => lineFor(g, deed)),
     h('p.pa-why', null, g.tr(PAUSE.toDoWhy)),
   );
-  requestAnimationFrame(() => note(list, { seed: 12, torn: 'b', drop: 12, line: 5 }));
-  return list;
+  return onPaper(list, { seed: 12, torn: 'b', drop: 12, line: 5 });
 }
 
 function lineFor(g: Game, { deed, have, need }: Nearly): HTMLElement {

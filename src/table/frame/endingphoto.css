@@ -1,0 +1,25 @@
+/* A photo with a paper clip. Whoever uses it says where it hangs. */
+.fr-clipped {
+  position: absolute;
+  opacity: 0;
+  /* it hangs from its clip */
+  transform-origin: 0 0;
+}
+.fr-clipped .tm-print {
+  position: relative;
+}
+.fr-clipped.on {
+  opacity: 1;
+}
+.fr-clipped canvas {
+  position: absolute;
+  left: 22px;
+  top: -26px;
+  width: 38px;
+  height: 84px;
+  rotate: -8deg;
+}
+.fr-clipped.sel {
+  scale: 1.06;
+  filter: var(--edge);
+}

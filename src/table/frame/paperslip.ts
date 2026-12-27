@@ -1,6 +1,6 @@
 /** A torn sheet from a note pad, in front of her on the table. It tells about whatever you have chosen. */
 import { h } from '../../engine/dom.ts';
-import { note } from '../../ui/parts.ts';
+import { onPaper } from './onpaper.ts';
 import { writeSmaller } from './writesmaller.ts';
 import './paperslip.css';
 
@@ -12,7 +12,7 @@ export class PaperSlip {
 
   constructor() {
     this.el.append(this.page);
-    requestAnimationFrame(() => note(this.el, SHEET));
+    onPaper(this.el, SHEET);
   }
 
   write(...lines: HTMLElement[]): void {

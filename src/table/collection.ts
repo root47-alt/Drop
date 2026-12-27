@@ -31,11 +31,11 @@ import './collection.css';
 export async function collectionPage(g: Game): Promise<void> {
   const [sleeper] = await Promise.all([Sleeper.load(g), loadLampMeasures()]);
   await new CollectionPage(g, sleeper).closed;
-  g.flow(title);
+  g.flow((game) => title(game, undefined, 'collection'));
 }
 
 /** She sits far to the right, so that the wall gets most of the picture. */
-const SEAT = [-742, 100, 0.86] as const;
+const SEAT = [-701, 20, 0.9] as const;
 
 type BoardMaker = new (g: Game, showcase: Showcase) => Board;
 const BOARDS: Record<PageId, BoardMaker> = {
@@ -66,7 +66,7 @@ class CollectionPage {
         resolve();
       };
     });
-    this.showcase = new Showcase(g, sleeper);
+    this.showcase = new Showcase(g, sleeper, hangHouseLamps(g));
     this.tabs = new Tabs(g, countOf(g.data.profile), (page) => this.turnTo(page));
     this.root.append(
       h('div.tm-mass', { html: svg(1000, 1080, curtain()) }),
@@ -76,10 +76,15 @@ class CollectionPage {
       this.showcase.el,
     );
     g.ui.hud.append(this.root);
-    hangHouseLamps(g);
     g.world.look(...SEAT);
     g.playMusic('title', 0.8);
-    this.nav = new Nav(g, this.root, { bare: true, stay: true, back: close, turn: (by) => this.turn(by) });
+    this.nav = new Nav(g, this.root, {
+      bare: true,
+      stay: true,
+      back: close,
+      escape: true,
+      turn: (by) => this.turn(by),
+    });
     this.turnTo('lamps', true);
   }
 
@@ -96,6 +101,8 @@ class CollectionPage {
     this.wall.replaceChildren(board.el);
     this.wall.animate([{ opacity: 0, transform: 'translateX(-40px)' }, {}], {
       duration: 170,
+      delay: isFirst ? 130 : 0, // the curtain comes first
+      fill: 'backwards',
       easing: 'ease-out',
     });
     this.nav.focus(board.first, true);
