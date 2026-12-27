@@ -54,9 +54,13 @@ export const TABLE = {
   freeOne: t('That one was free', 'Esa fue gratis'),
   giveLamp: t('Give her this light', 'Darle esta luz'),
   giveLampWhy: t(
-    'Then everything she shows for this card is true. The lamp is hers for good.',
-    'Entonces todo lo que muestra para esta carta es verdad. La lámpara ya es de ella.',
+    'Until your next card, she cannot lie. The lamp is hers for good.',
+    'Hasta tu próxima carta, no puede mentir. La lámpara será suya para siempre.',
   ),
+  /** The paper of a lamp that she has kissed (src/table/kisses.ts). */
+  kissedTwice: t('With her kiss it works twice.', 'Con su beso funciona dos veces.'),
+  kissedThrice: t('With her kiss it works three times.', 'Con su beso funciona tres veces.'),
+  kissCosts: t('If you lose the round, it goes out.', 'Si pierdes la ronda, se apaga.'),
   everyPartLies: t('Every part of her lies once more.', 'Cada parte de ella miente una vez más.'),
   oneMoreLie: {
     mouth: t('Her mouth has one more lie.', 'Su boca tiene una mentira más.'),

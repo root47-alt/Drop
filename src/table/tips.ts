@@ -19,8 +19,8 @@ export class Tips {
     private readonly layer: HTMLElement,
   ) {}
 
-  /** What a lamp does. The paper hangs below it. */
-  lamp(lamp: Lamp, [x, y]: readonly [number, number]): void {
+  /** What a lamp does, and what her kiss adds. The paper hangs below it. */
+  lamp(lamp: Lamp, kiss: string, [x, y]: readonly [number, number]): void {
     const { g } = this;
     const { name, text, colour } = lampKind(lamp.id);
     const [part, ...others] = PARTS_OF_COLOUR[colour];
@@ -32,6 +32,7 @@ export class Tips {
       [
         h('b', null, g.tr(name)),
         h('p', null, g.tr(text)),
+        !!kiss && h('p.kiss', null, kiss),
         state && h('p.lie', null, g.tr(state)),
         !!growth && h('p.grown', null, growth),
       ],

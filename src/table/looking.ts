@@ -3,6 +3,7 @@ import { TABLE } from '../content/table.ts';
 import type { Part } from '../rules/model.ts';
 import type { TrickId } from '../rules/tricks.ts';
 import type { CardTable } from './cardtable.ts';
+import { kissOn } from './kisses.ts';
 import { Tips } from './tips.ts';
 
 export class Looking {
@@ -39,7 +40,7 @@ export class Looking {
     if (!lamp) return;
     strand.point(socket);
     sounds.lookAtLamp(socket);
-    this.tips.lamp(lamp, strand.at(socket));
+    this.tips.lamp(lamp, kissOn(run, socket), strand.at(socket));
   }
 
   atTrick(trick: TrickId, pocket: HTMLElement): void {

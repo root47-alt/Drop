@@ -81,8 +81,9 @@ function quietCard({ fan, run }: CardTable): number {
 
 /** The end of the first row in the notebook that has nothing but lies. */
 function pinkRowOf(notebook: HTMLElement): Spot {
-  const row = notebook.querySelector<HTMLElement>('.must-lie')!;
-  return [notebook.offsetLeft + row.offsetLeft + row.offsetWidth, notebook.offsetTop + row.offsetTop + 34];
+  const { offsetLeft, offsetTop, offsetWidth, offsetHeight } =
+    notebook.querySelector<HTMLElement>('.must-lie')!;
+  return [notebook.offsetLeft + offsetLeft + offsetWidth, notebook.offsetTop + offsetTop + offsetHeight / 2];
 }
 
 /** Her mouth has nothing but lies on the first night. If it points at a card, that is the tag to look at. */
