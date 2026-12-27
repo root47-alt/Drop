@@ -169,7 +169,7 @@ export const night1: NightScript = {
       { say: t('The TOASTER never does this to me.~ LOVE you, toaster!', 'La TOSTADORA nunca me hace esto.~ ¡TE QUIERO, tostadora!'), pose: { body: 'back', eyes: 'away', mouth: 'pout', ant: 'droop', wings: 'fold' } },
     ],
     called: [
-      { say: t("That was the lipstick. It's still WET.", 'Fue el labial. Todavía está FRESCO.'), pose: { eyes: 'wide', mouth: 'wobble', ant: 'twitch', wings: 'fold' } },
+      { of: 'mouth', say: t("That was the lipstick. It's still WET.", 'Fue el labial. Todavía está FRESCO.'), pose: { eyes: 'wide', mouth: 'wobble', ant: 'twitch', wings: 'fold' } },
       { say: t("Stop READING me. I'm not a cereal box.", 'Deja de LEERME. No soy una caja de cereal.'), pose: { eyes: 'closed', mouth: 'open', ant: 'flat', wings: 'fold' } },
       { say: t("This wing in my face? That's where I KEEP it.", '¿El ala en la cara? Ahí la GUARDO.'), pose: { eyes: 'away', mouth: 'wobble', ant: 'up', wings: 'fold' } },
     ],

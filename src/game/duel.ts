@@ -20,7 +20,7 @@ export interface HandCfg extends TalkCfg {
   /** She cannot see you (sleep mask): she only guesses which of your cards to take. */
   blind: boolean;
   baseStake: number;
-  /** "Two lights?" One more light at stake, one more reward if you win. */
+  /** "DOUBLE IT?" One more light at stake, one more reward if you win. */
   double: boolean;
   /** The first time the Blackout comes back to you costs nothing extra. */
   soft: boolean;

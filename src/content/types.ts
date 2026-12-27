@@ -112,7 +112,7 @@ export type Beat =
   | { if: Cond; then: Beat[]; else?: Beat[] };
 
 /** One short line during a hand, with the body note that contradicts it. */
-export interface Bark { say?: T; write?: T; pose?: Pose; /** Something that happens with the line, or `late` milliseconds after it. */ fx?: Fx; late?: number }
+export interface Bark { say?: T; write?: T; pose?: Pose; /** Something that happens with the line, or `late` milliseconds after it. */ fx?: Fx; late?: number; /** For `called`: it speaks of this part, or of so many of them, and only then she says it. */ of?: Part | 1 | 2 }
 /**
  * When she talks during a hand:
  * deal       right after the cards are dealt
@@ -128,7 +128,7 @@ export interface Bark { say?: T; write?: T; pose?: Pose; /** Something that happ
  * thrice     you pointed at the same card three times
  * asks       from night 4: her finger rests on one of your cards
  */
-export type BarkKind = 'deal' | 'last' | 'youTook' | 'youDodged' | 'called' | 'sheTook' | 'sheDodged' | 'won' | 'lost' | 'fed' | 'thrice' | 'asks';
+export type BarkKind = 'deal' | 'last' | 'youTook' | 'youDodged' | 'called' | 'sheTook' | 'sheDodged' | 'won' | 'lost' | /** Both Blackouts have met: only in Insomnia, with that house rule. */ 'nobody' | 'fed' | 'thrice' | 'asks';
 export type Barks = Partial<Record<BarkKind, Bark[]>>;
 
 export interface NightScript {
@@ -216,6 +216,8 @@ export interface LastChoice {
   heldOn: Beat[];
   /** You let go: she takes it back, and the hand goes on. */
   letGo: Beat[];
+  /** The second time around. After that nobody says anything. */
+  asksAgain: Beat[]; letGoAgain: Beat[];
   /** Lights off, but you got rid of it. "do you want it?" The first choice must carry { ending: 'moonrise' }. */
   wonDark: Beat[];
   /** Lights on and you lost. "ONE MORE?" Yes: { ending: 'onemore' }. No: { flag: 'switch' }, the player goes to the lights. */

@@ -35,7 +35,7 @@ export async function pose(g: Game, p: Pose, ms = 0): Promise<void> {
   if (ms) await g.wait(ms);
 }
 export async function lift(g: Game, ms = 900): Promise<void> { const w = g.world; if (!w.black) return; w.black = false; const from = g.gfx.post.fade; await g.dir.tween(ms, (k) => { g.gfx.post.fade = from * (1 - k); }, inOutQuad); }
-export async function toBlack(g: Game, ms = 500): Promise<void> { const w = g.world; /* the dust you just got is counted before the curtain falls, and does not float over the title of the next night */ if (g.purse.counting) { await g.wait(900); g.purse.pin(false); } w.black = true; const from = g.gfx.post.fade; await g.dir.tween(ms, (k) => { g.gfx.post.fade = from + (1 - from) * k; }, outCubic); }
+export async function toBlack(g: Game, ms = 500): Promise<void> { const w = g.world; cutin(g, null); /* the dust you just got is counted before the curtain falls, and does not float over the title of the next night */ if (g.purse.counting) { await g.wait(900); g.purse.pin(false); } w.black = true; const from = g.gfx.post.fade; await g.dir.tween(ms, (k) => { g.gfx.post.fade = from + (1 - from) * k; }, outCubic); }
 
 export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
   const job = direct(g, f); if (job) return job;
@@ -97,7 +97,7 @@ export async function gift(g: Game, id: TrickId): Promise<void> {
   g.snd.sfx('card_place', { vol: 0.6 }); e.animate([{ transform: `translate(-50%, 0) ${at}`, opacity: 1 }, { transform: 'translate(calc(-50% + 840px), 90px) rotate(16deg) scale(.22)', opacity: 0.2 }], { duration: 340, easing: 'ease-in', fill: 'forwards' }); await g.wait(330); e.remove();
 }
 
-/** Her handwriting and the papers have their place on the left. A picture that lies there is put away first. */
+/** Her handwriting, the papers and the picture of her mouth have their place on the left. Another picture that lies there is put away first. */
 function clearLeft(g: Game): void { const c = g.ui.hud.querySelector<HTMLElement>('.cutin'); if (c && c.offsetLeft < 600) cutin(g, null); }
 
 /** The directions beside a line. They start with it. When the reader is faster, the rest happens at once. */
@@ -106,13 +106,13 @@ function beside(g: Game, list: readonly Stage[] = [], o: PlayOpt, l = g.ui.lines
   void (async () => { await null; /* the pose of the line itself comes first */ while (!over && i < list.length) await one(list[i++]); })(); return () => { over = true; while (i < list.length) void one(list[i++]); };
 }
 /** Her inner voice and the printed rules stand where a paper is held up beside her: it goes down for them. */
-function besides(g: Game): void { const s = g.world.slates; for (const x of ['bill', 'roll', 'note'] as const) if (s.up(x)) s.away(x); }
+export function besides(g: Game): void { const s = g.world.slates; for (const x of ['bill', 'roll', 'note'] as const) if (s.up(x)) s.away(x); }
 export async function play(g: Game, beats: readonly Beat[] | null | undefined, o: PlayOpt = {}): Promise<EndingId | null> {
   const ui = g.ui, w = g.world; if (!beats) return null; const you = g.data.name ? { name: g.data.name } : undefined, soft = you && { name: small(you.name, getLang()) }; // she writes your name small, she says it with a capital
   for (let i = 0; i < beats.length; i++) {
     const b = beats[i]; if ('write' in b && (b.on === 'glass' || b.on === 'fog')) await fx(g, 'window-shut'); const done = beside(g, 'meanwhile' in b ? b.meanwhile : undefined, o, ui.lines['say' in b ? 'speech' : 'write' in b ? 'writing' : 'paper' in b ? 'paper' : 'tell']);
     if ('write' in b || 'paper' in b) clearLeft(g);
-    if ('say' in b) { if (b.pose) void pose(g, b.pose); if (b.near) closeUp(g, b.near); humFor(g, b.pose, 1, b.say); await ui.line('speech', b.say, you); if (b.near) closeUp(g, null); }
+    if ('say' in b) { if (b.pose) void pose(g, b.pose); if (b.near) { clearLeft(g); closeUp(g, b.near); } humFor(g, b.pose, 1, b.say); await ui.line('speech', b.say, you); if (b.near) closeUp(g, null); }
     else if ('write' in b) { const own = b.write.en === '{habit}' && g.run ? habit(g.run) : null, text = own?.text ?? b.write, v = own ? { ...soft, ...own.v } : soft; if (b.pose) void pose(g, b.pose); scribble(g, b.on); ui.put('writing', text, v); if (b.on) w.slates.write(b.on, ui.lines.writing, () => marked(text, v), { ...b, write: text, v }); else { w.slates.free(); besides(g); } const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.next(); }
     else if ('paper' in b) { if (b.pose) void pose(g, b.pose); besides(g); g.snd.sfx('page', { vol: 0.6 }); await ui.line('paper', b.paper); }
     else if ('tell' in b) { if (b.pose) void pose(g, b.pose); if (b.on) w.slates.leave(b.tell, w.arms.busy); await ui.line('tell', b.tell); }

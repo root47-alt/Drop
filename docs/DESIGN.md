@@ -60,7 +60,7 @@ Losing a hand costs *base* lights plus 1 for every time the Blackout **came back
 | 7 | 7 | the week | 6 |
 
 - Who is dealt the Blackout is drawn anew every night. Nobody knows it before the bet. With the Blackout in your hand the number of pairs is even.
-- From night 3 she asks **"Two lights?"** before each hand (*Double*): +1 light at stake, two prizes if you win. A hand with 4 or more at stake pays one more prize.
+- From night 3 she asks **"DOUBLE IT?"** before each hand (*Double*): +1 light at stake, two prizes if you win. A hand with 4 or more at stake pays one more prize.
 - Zero lights on nights 1 to 6 = LIGHTS OUT. The same night starts again at the cards, with one light more than the last time (2 dust when every socket is taken). Nothing else is lost: what she has told you stays told, scenes you have seen are cut short, your answers count, and the house rule you had is offered again.
 
 ### 2.6 "Called it!"
@@ -162,7 +162,7 @@ When a part is hidden, at least one living part you can see is always real.
 | **0 The window** | 3:04. A tap on the glass. Shining eyes. Open, or pretend to sleep (three times: GOOD NIGHT). She greets the lamp first: "Hi, gorgeous." "Oh. You come with it." She signs in ("Burglars don't sign in."): *lumi, 26*. She asks why your light is on. Practice hand. | Pointing makes her react. Pairs. The Blackout. Lifting a card. |
 | **1 The only light on** | "You can see my FACE. Not fair." She turns round and comes back with a mouth. | Her mouth is acting. A light at stake. Truth. |
 | **2 Practice** | Wrong window first; the neighbour shouts. She has practised with one part. | A body part can act. Less light, less acting. Give her a light. Dare, Dust. |
-| **3 House rules** | A polite knock, from the inside. Her lipstick is smudged and you fix it with one stroke; she wears your line all night. | House rules, tricks, "Two lights?" |
+| **3 House rules** | A polite knock, from the inside. Her lipstick is smudged and you fix it with one stroke; she wears your line all night. | House rules, tricks, "DOUBLE IT?" |
 | **4 I've been watching you** | She lowers herself from the ceiling. "How long were you up there?" "What day is it?" New plan. | You start with the Blackout. HOLD ON / LET GO. The mouth knows nothing. |
 | **5 Power cut** | The city is dark. She is lost; you call her with a candle. No mouth to be seen. Calm. Her colour comes back. "i was going to the moon. i stopped for a minute." The power returns in the middle of her sentence. | "is it this one?" She believes you. |
 | **6 The smile** | She waits outside the glass. Embarrassed, so she over-performs: everything acts at once. In hand 2 she laughs, wipes her face, and the smile comes off on her hand. Then only writing. "if i don't have a mouth, what have i been doing to your lights?" | All acting. Then nothing but the truth. |

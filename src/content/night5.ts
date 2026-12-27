@@ -70,8 +70,8 @@ export const tells: Bark[] = [
 /** After the candle hand, if the player lied to her at least once. Fits a false no and a false yes. Books the Trust itself. */
 export const lied: Beat[] = [
   { pose: { eyes: 'calm', ant: 'droop', wings: 'fold' }, ms: 500 },
-  { tell: t('She picks up the Blackout and looks at it for a while.', 'Ella recoge el Apagón y se le queda viendo un rato.') },
-  { write: t('you said it was somewhere else.', 'dijiste que estaba en otro lado.'), on: 'table' },
+  { tell: t('She picks up the Blackout and looks at it for a while.', 'Ella recoge el Apagón y se le queda viendo un rato.'), pose: { eyes: 'calm', look: 'table' } },
+  { write: t('you said it was somewhere else.', 'dijiste que estaba en otro lado.'), on: 'table', pose: { eyes: 'calm' } },
   { do: { trust: -1, flag: 'liedByCandle' } },
   { ask: [
     { t: t('Sorry.', 'Perdón.'), then: [{ write: t("it's all right. next time cough or something.", 'no pasa nada. la próxima vez tose o algo.'), on: 'table', pose: { eyes: 'calm', ant: 'calm' } }] },

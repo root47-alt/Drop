@@ -166,7 +166,7 @@ export class Slates {
     if (s) { s.say = say; s.laid = laid; this.start(s); } else { this.aside(on); this.list.push((s = this.make(on, laid, say, o.above ?? [], !!o.mirrored))); } this.now = s; this.line = line; line.el.classList.add('slated'); if (o.mirrored) line.el.classList.add('slowly');
   }
   /** Something that is there at once, and that nobody wipes away: the word she missed. */
-  leave(text: T, wiping = false): void { this.list = this.list.filter((x) => { if (x.stays) this.g.free(x.tex); return !x.stays; }); const say = (): string => quoted(tr(text)), laid = lay(say(), { wide: 420, high: 130, sizes: [118, 100, 86, 74, 62], seed: 41 }); if (!laid.list.length) return; const s = this.make('table', laid, say); Object.assign(s, { px: 1700, py: 214, r: 0.07, k: 0.8, stays: text, ...(wiping ? { under: true, to: 0 } : {}) }); this.bend(s); this.fill(s); this.list.push(s); }
+  leave(text: T, wiping = false): void { this.list = this.list.filter((x) => { if (x.stays) this.g.free(x.tex); return !x.stays; }); const say = (): string => quoted(tr(text)), laid = lay(say(), { wide: 420, high: 130, sizes: [118, 100, 86, 74, 62], seed: 41 }); if (!laid.list.length) return; const s = this.make('table', laid, say); Object.assign(s, { px: 1800, py: 214, r: 0.07, k: 0.8, stays: text, ...(wiping ? { under: true, to: 0 } : {}) }); this.bend(s); this.fill(s); this.list.push(s); }
   /** A paper is held up beside her. */ get beside(): boolean { return this.list.some((s) => held(s.on) && s.to === 1); }
   up(on: Spot): boolean { return this.list.some((s) => s.on === on && s.to === 1); }
   get left(): T | null { return this.list.find((s) => s.stays)?.stays ?? null; }

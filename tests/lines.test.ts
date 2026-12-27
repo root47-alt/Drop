@@ -14,4 +14,8 @@ describe('her lines at the table', () => {
   it('are remembered under one name for the same words: what she writes without a mouth is never mixed up with what the mouth says', () => {
     expect(listName(6, 'q', 'won')).toBe('n6q.won'); expect(new Set([listName(6, '', 'won'), listName(6, 'q', 'won'), listName(5, 'c', 'won'), listName('x', '', 'won')]).size).toBe(4);
   });
+  it('leaves out what does not fit right now, and keeps it for another time', () => {
+    const bags: Record<string, number[]> = {}, told: string[] = [], not0 = (i: number): boolean => i !== 0; expect([nextLine(bags, told, 'a', 3, undefined, not0), nextLine(bags, told, 'a', 3, undefined, not0)].sort()).toEqual([1, 2]);
+    expect(nextLine(bags, told, 'a', 3, undefined, not0)).toBe(-1); expect(bags.a).toEqual([0]); expect(nextLine(bags, [], 'a', 3)).toBe(0);
+  });
 });

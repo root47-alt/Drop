@@ -152,6 +152,8 @@ export class Ui {
   closeChoice(): void { this.pick = null; clear(this.layer); }
   focusChoice(i: number): void { this.focus(i); }
   blurChoice(): void { const p = this.pick; if (!p) return; p.els.forEach((e) => e.classList.remove('sel')); p.i = -1; }
+  /** A line lies on this spot of the stage, or so close that a ring around the spot would be cut. */
+  covers([x, y]: readonly [number, number], round = 80): boolean { return Object.values(this.lines).some(({ on, el: e }) => on && x > e.offsetLeft - round && x < e.offsetLeft + e.offsetWidth + round && y > e.offsetTop - round && y < e.offsetTop + e.offsetHeight + round); }
   get choosing(): boolean { return !!this.pick; }
   get waiting(): boolean { return !!this.waiter; }
 

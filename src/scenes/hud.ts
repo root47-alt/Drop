@@ -39,17 +39,18 @@ export class Hud {
   private bag = h('div.tricks'); private stake = h('div.stakebox'); private tip = h('div.tip.off'); private keys = h('div.keys'); private wall = h('div.wall'); private wallAt = -1;
   private page = h('div.onyou.away'); private lines = new Map<'hold' | 'let' | 'lift' | 'home', HTMLElement>(); private open = false; private guess = new Map<Part, 0 | 1 | 2>(); private last: [Belief, HandState, readonly Part[] | null] | null = null;
   readonly feed: HTMLButtonElement; readonly take: HTMLButtonElement; private halo = h('div.halo.off', { html: RING }); private word = h('b'); private tipFor: TrickId | null = null; private inBag = ''; trickAt = -1;
+  /** What lies on the table now. There is only ever one set of it. */ private static set: HTMLElement[] = [];
   onTrick: (id: TrickId) => void = () => {}; onFeed: (down: boolean) => void = () => {}; onTake: () => void = () => {};
 
   constructor(private g: Game) {
     const hud = g.ui.hud; this.notes.append(...PARTS.map((p) => { const em = h('em'), row = h('div.row', { onclick: () => this.pencil(p) }, h('i', { style: { backgroundImage: iconUrl(p, 108, STAMP[p]) } }), em); this.rows.set(p, { row, em, now: '' }); return row; })); this.notes.children[0].after(this.head); // Her mouth has a line of its own: the heading counts the three parts that stand under it.
     this.feed = h('button.feed.off', { onpointerdown: () => this.onFeed(true), onpointerup: () => this.onFeed(false), onpointerleave: () => this.onFeed(false), onpointercancel: () => this.onFeed(false) }, h('span.bar'), h('i', { style: { backgroundImage: bulbUrl('warm') } }), h('span.label', null, g.tr(S.light)), h('small', null, h('span', null, g.tr(S.lightHold)), h('kbd', { 'data-b': 'X' }, 'F'))) as HTMLButtonElement; this.word.textContent = g.tr(S.lightHold); this.halo.append(this.word);
-    this.take = h('button.takeit.off', { onclick: () => this.onTake() }, g.tr(S.take)) as HTMLButtonElement; hud.append(this.notes, this.page, this.stake, this.bag, this.halo, this.feed, this.take, this.tip, this.keys, this.wall); this.rules(g.run?.rules ?? []);
+    this.take = h('button.takeit.off', { onclick: () => this.onTake() }, g.tr(S.take)) as HTMLButtonElement; Hud.set.forEach((e) => e.remove()); /* the papers of the hand before */ hud.append(...(Hud.set = [this.notes, this.page, this.stake, this.bag, this.halo, this.feed, this.take, this.tip, this.keys, this.wall])); this.rules(g.run?.rules ?? []);
     this.notes.style.backgroundImage = paperShape(378, 330, 4, '#fff6e4', '#0b0712', true); const off = onLang(() => { if (this.notes.isConnected) this.again(); else off(); }); this.feed.style.backgroundImage = brushShape(400, 108, 3, '#07050b', '#ffc861'); this.take.style.backgroundImage = brushShape(400, 150, 2, '#d9155a', '#07050b'); clear(this.keys);
   }
   /** What stands on the table right now, so that a change of language in the options reaches it too. */
-  private now: { stake?: number; feed?: T; take?: T; notes?: Parameters<Hud['write']> } = {};
-  private again(): void { const n = this.now; this.word.textContent = this.feed.querySelector('small span')!.textContent = this.g.tr(S.lightHold); if (n.stake !== undefined) this.price(n.stake); this.feed.querySelector('.label')!.textContent = this.g.tr(n.feed ?? S.light); this.take.textContent = this.g.tr(n.take ?? S.take); if (n.notes) { for (const r of this.rows.values()) r.now = ''; this.write(...n.notes); } this.hideTip(); }
+  private now: { stake?: [n: number, all: boolean]; feed?: T; take?: T; notes?: Parameters<Hud['write']> } = {};
+  private again(): void { const n = this.now; this.word.textContent = this.feed.querySelector('small span')!.textContent = this.g.tr(S.lightHold); if (n.stake) this.price(...n.stake); this.feed.querySelector('.label')!.textContent = this.g.tr(n.feed ?? S.light); this.take.textContent = this.g.tr(n.take ?? S.take); if (n.notes) { for (const r of this.rows.values()) r.now = ''; this.write(...n.notes); } this.hideTip(); }
   // ---------------------------------------------------------------- notebook
   show(on: boolean): void { this.notes.classList.toggle('away', !on); if (!on) this.shut(); this.stake.classList.toggle('off', !on); this.bag.classList.toggle('away', !on); if (!on) { this.feed.classList.add('off'); this.take.classList.add('off'); this.hideTip(); this.hint(''); } }
   /** The heading: how many parts of her body are acting, with a paper mask when it is any. Below zero: she has a light in her hands. */
@@ -89,7 +90,7 @@ export class Hud {
   row(p: Part): HTMLElement { return this.rows.get(p)!.row; }
   // ---------------------------------------------------------------- price, buttons
   /** Below zero: there is no light left that could be at stake. */
-  price(n: number, all = false): void { this.now.stake = n; this.stake.textContent = n < 0 ? '' : this.g.tr(all ? S.stakeAll : n > 0 ? S.stake : S.free, { n }); this.stake.classList.toggle('hot', n >= 3 || all); this.stake.classList.toggle('all', all); }
+  price(n: number, all = false): void { this.now.stake = [n, all]; const s = n < 0 ? '' : this.g.tr(all ? S.stakeAll : n > 0 ? S.stake : S.free, { n }), at = all ? s.search(/[:：]/) + 1 : 0; /* "every light" stays together when it needs a second line */ this.stake.replaceChildren(...(at ? [h('span', null, s.slice(0, at)), ' ', h('span', null, s.slice(at).trim())] : [s])); this.stake.classList.toggle('hot', n >= 3 || all); this.stake.classList.toggle('all', all); }
   /** The last two cards: now it is about exactly this. `low`: the camera looks up at her, and the table lies deeper in the picture. */
   close(on: boolean, low = false): void { this.stake.classList.toggle('near', on); this.stake.classList.toggle('low', on && low); }
   /** What the arrows and Enter do now. Seen only while somebody plays with keys or a pad. On your turn it stands above the button for the light, on hers under the two answers. */
@@ -118,6 +119,11 @@ export class Hud {
   /** The house rules that hold tonight, on the wall next to the menu. */
   rules(list: readonly RuleId[]): void {
     clear(this.wall); list.forEach((id, i) => { const b = h('button.rule', { onpointermove: (e: Event) => { if ((e as PointerEvent).pointerType === 'mouse' && this.g.input.mode === 'mouse' && this.wallAt !== i) this.ruleTip(i); }, onpointerleave: (e: Event) => { if ((e as PointerEvent).pointerType === 'mouse' && this.g.input.mode === 'mouse') this.hideTip(); }, onclick: () => (this.wallAt === i && this.g.input.mode === 'touch' ? this.hideTip() : this.ruleTip(i)) }, h('i', { style: { backgroundImage: iconUrl(id, 140, '#17101f') } }), i ? null : h('kbd', { 'data-b': 'LB' }, 'N')); b.style.backgroundImage = paperShape(104, 104, i + 5); this.wall.append(b); });
+  }
+  /** After the last card of the night, or the last light, the rules come off the wall. In Insomnia they are up again tomorrow: there they only go with the light. */
+  bare(): void {
+    const { g } = this, l = [...this.wall.children] as HTMLElement[], stay = !!g.run?.endless && g.run.bulbs.some((b) => b.on); if (!l.length) return; this.hideTip(); this.wall.style.pointerEvents = 'none'; if (!stay) g.snd.sfx('page', { vol: 0.35 });
+    l.forEach((b, i) => b.animate(stay ? [{}, { opacity: 0 }] : [{}, { translate: '0 -16px', offset: 0.25 }, { translate: `${i % 2 ? 30 : -18}px 300px`, rotate: `${i % 2 ? 34 : -26}deg`, opacity: 0 }], { duration: 420 + i * 70, easing: 'ease-in', fill: 'forwards' })); void g.wait(720).then(() => clear(this.wall));
   }
   /** Without a number: the next one, then none. For the notes key. */
   ruleTip(i = this.wallAt + 1): void { const list = this.g.run?.rules ?? []; if (i >= list.length) { this.hideTip(); return; } this.wallAt = i; const x = items.rules[list[i]]; this.tipFor = null; clear(this.tip); this.tip.append(h('b', null, this.g.tr(x?.name ?? list[i])), h('span', null, ...whole(this.g.tr(x?.rule ?? '')))); this.tip.classList.remove('off'); this.tip.classList.add('atwall'); this.tip.style.backgroundImage = paperShape(520, this.tip.offsetHeight, 6); }

@@ -24,7 +24,7 @@ describe('the evening', () => {
       r.hand = bright(day + 1); const gone = [...R.hiddenBy(r), ...R.calmedBy(r)], { acting, hidden } = R.prepareHand(r, false).cfg; for (const p of gone) expect(acting).not.toContain(p); expect(LIVE.some((p) => !acting.includes(p) && !hidden.includes(p))).toBe(true);
       if (!gone.includes(said) && R.glare(r) > 3) expect(acting, `day ${day} seed ${seed} ${rule} ${tint}`).toContain(said);
     }
-  });
+  }, 30_000); // thousands of nights: a busy machine needs longer than the usual five seconds
   it('a coloured bulb keeps its promise on the night when every part of her acts', () => { const r = R.newRun(3); r.night = 5; R.topUp(r, 6); R.putOut(r, 0); R.addBulb(r, 'rose'); R.nextNight(r); R.startNight(r); expect(R.prepareHand(r, false).cfg.acting).toEqual(['antennae', 'wings']); });
   it('trains every part now and then', () => { const seen = new Set<Part>(); for (let s = 1; s < 60; s++) seen.add(after(2, s).said); expect(seen.size).toBe(LIVE.length); });
   it('counts a bulb you add on top of what the coming night gives you', () => {

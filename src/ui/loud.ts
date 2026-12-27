@@ -21,8 +21,8 @@ const tidy = (l: HTMLElement[], left = 180): void => { const wait: HTMLElement[]
 function piece(s: string): Node | string {
   if (!s.trim()) return s.includes('\n') ? '\n' : ' '; const e = h(s.length > 1 && s.length < 8 ? 'word.whole' : 'word', null, s); if (!fresh.length) queueMicrotask(() => { const l = fresh; fresh = []; tidy(l); }); fresh.push(e); return e;
 }
-/** One sentence or a label in pieces like that. */
-export const whole = (s: string): (Node | string)[] => (spaceless(getLang()) ? words(s, getLang()).map((w) => piece(w.s)) : [s]);
+/** One sentence or a label in pieces like that. Where the text begins a new line, it does so in every language. */
+export const whole = (s: string): (Node | string)[] => (spaceless(getLang()) ? s.split('\n').flatMap((line, i) => [...(i ? ['\n'] : []), ...words(line, getLang()).map((w) => piece(w.s))]) : [s]);
 /** A text for everything that is not typed sign by sign: posts, messages, notices, buttons. Loud words stand in <b>. Where a line may end is up to the browser, but it may not tear a word: in Chinese it would cut anywhere, 真|人, and in Japanese it looks for the end of a phrase (word-break: auto-phrase) and guesses wrong in one text out of seven, も|うじき. */
 export function loud(text: T | string, v?: Record<string, string | number>): (Node | string)[] {
   const out: (Node | string)[] = [], one = spaceless(getLang()); let b: Node | null = null; // *two words* are one loud piece there
