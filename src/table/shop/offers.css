@@ -14,12 +14,13 @@
   left: 0;
   top: 0;
 }
+/* From here to the end of its price tag you point at this lamp. Then the strip of the next one begins. */
 .sp-lot::before {
   content: '';
   position: absolute;
-  left: -142px;
+  left: -108px;
   top: -6px;
-  width: 284px;
+  width: 296px;
   height: 220px;
 }
 .sp-lot .sp-flag {

@@ -19,6 +19,7 @@ export class ThreadPrice {
   constructor(g: Game, seed: number) {
     this.tag = new PriceTag(g, seed);
     this.el.append(this.thread, this.tag.el);
+    // Its words change with your dust, and so does its width.
     new ResizeObserver(() => this.tie()).observe(this.tag.el);
   }
 
