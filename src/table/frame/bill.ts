@@ -1,0 +1,165 @@
+/** The electricity bill after a run: how far you came, your brightest moment, the lies you caught. */
+import { iconUrl } from '../../art/icons.ts';
+import { RESULT, START } from '../../content/frame.ts';
+import { h } from '../../engine/dom.ts';
+import type { Game } from '../../game.ts';
+import { lastNightOf, type News } from '../../rules/books.ts';
+import { PARTS, type Part, type Run } from '../../rules/model.ts';
+import { NIGHTS } from '../../rules/night.ts';
+import { bestLiar } from '../../rules/profile.ts';
+import { stringKind } from '../../rules/strings.ts';
+import { lettering, note } from '../../ui/parts.ts';
+import { INK, line, ring, spot, svg } from '../../ui/scrawl.ts';
+import { amount } from '../numbers.ts';
+import type { FrameSounds } from './sounds.ts';
+import { press, stampMark } from './stamp.ts';
+import './bill.css';
+
+export interface BillFacts {
+  run: Run;
+  news: News;
+  /** One more sentence at the foot: runs won in a row, or what the run of the day counts for. */
+  foot: string | null;
+}
+
+const LOST_RED = '#d9155a';
+const WON_VIOLET = '#6a3fc4';
+/** How long the big number runs up. */
+const COUNTING = 700;
+
+export class Bill {
+  readonly el = h('div.fr-bill');
+  private readonly watts = h('b');
+  private readonly lines: HTMLElement[];
+
+  constructor(
+    private readonly g: Game,
+    private readonly sounds: FrameSounds,
+    private readonly facts: BillFacts,
+  ) {
+    this.lines = [this.head(), this.nights(), this.brightest(), this.lies(), this.liar()];
+    if (facts.foot) this.lines.push(h('p.fr-foot', null, facts.foot));
+    this.el.append(...this.lines);
+    requestAnimationFrame(() => note(this.el, { seed: 14, torn: 'b', drop: 12, line: 5 }));
+  }
+
+  /** It is printed line by line, the big number runs up, and the stamp comes down. */
+  async print(): Promise<void> {
+    const { g, sounds } = this;
+    this.el.classList.add('there');
+    sounds.paper();
+    await g.wait(260);
+    for (const [nth, each] of this.lines.entries()) {
+      each.classList.add('printed');
+      sounds.printLine(nth);
+      if (each.contains(this.watts)) await this.countUp();
+      await g.wait(110);
+    }
+    this.stamp();
+  }
+
+  private head(): HTMLElement {
+    const { g, facts } = this;
+    const { start, tariff } = facts.run;
+    const string = g.tr(stringKind(start).name);
+    return h(
+      'header',
+      null,
+      h('h2', null, lettering(g.tr(RESULT.bill), 4, 0.6)),
+      h('p', null, `${string}, ${g.tr(START.tariff, { n: tariff })}`),
+    );
+  }
+
+  /** Seven moons: full for a night that was won, crossed out for the one that was not. */
+  private nights(): HTMLElement {
+    const { g } = this;
+    const { run } = this.facts;
+    const last = lastNightOf(run);
+    const wonNights = run.phase === 'won' ? last : last - 1;
+    const moons = Array.from({ length: NIGHTS }, (_, night) =>
+      moon(night < wonNights ? 'won' : night < last ? 'lost' : 'ahead', night),
+    );
+    return h(
+      'section.fr-nights',
+      null,
+      h('span.fr-moons', { html: moons.join('') }),
+      h('strong', null, g.tr(RESULT.night, { n: last })),
+    );
+  }
+
+  private brightest(): HTMLElement {
+    const { g, facts } = this;
+    const big = h('div.fr-watts', null, this.watts, h('u', null, 'W'));
+    this.watts.textContent = '0';
+    const row = h('section', null, big, h('p', null, g.tr(RESULT.mostWatts)));
+    if (facts.news.records.includes('watts')) big.append(this.record());
+    return row;
+  }
+
+  private record(): HTMLElement {
+    const text = this.g.tr(RESULT.record);
+    return h('span.fr-record', null, stampMark(text, { size: 34, colour: LOST_RED, turn: 9, seed: 6 }));
+  }
+
+  private lies(): HTMLElement {
+    const { caught } = this.facts.run.stats;
+    const parts = PARTS.map((part) =>
+      h(`span${caught[part] ? '' : '.zero'}`, null, partIcon(part), String(caught[part])),
+    );
+    return h('section', null, h('p', null, this.g.tr(RESULT.liesCaught)), h('div.fr-parts', null, ...parts));
+  }
+
+  private liar(): HTMLElement {
+    const { g } = this;
+    const { fooled } = this.facts.news;
+    const part = bestLiar(fooled);
+    if (!part) return h('p.fr-liar', null, g.tr(RESULT.nobodyFooled));
+    return h('p.fr-liar', null, g.tr(RESULT.fooledYou), partIcon(part), h('em', null, `x${fooled[part]}`));
+  }
+
+  private countUp(): Promise<void> {
+    const { g, sounds, watts } = this;
+    const goal = this.facts.run.stats.bestWatts;
+    let step = 0;
+    return g.dir.tween(COUNTING, (part) => {
+      watts.textContent = amount(goal * part);
+      if (part < 1 && Math.floor(part * 8) === step) sounds.count(step++);
+    });
+  }
+
+  private stamp(): void {
+    const { g, sounds, facts } = this;
+    const won = facts.run.phase === 'won';
+    const mark = stampMark(g.tr(won ? RESULT.won : RESULT.lost), {
+      size: 70,
+      colour: won ? WON_VIOLET : LOST_RED,
+      turn: -5,
+      seed: 3,
+    });
+    mark.classList.add('fr-verdict');
+    this.el.append(mark);
+    press(mark, this.el);
+    sounds.stamp();
+  }
+}
+
+const partIcon = (part: Part): HTMLElement =>
+  h('i.fr-part', { style: `background-image:${iconUrl(part, 128)}` });
+
+function moon(state: 'won' | 'lost' | 'ahead', seed: number): string {
+  const middle = 28;
+  const face =
+    state === 'won'
+      ? spot(middle, middle, 21, INK, seed) + spot(middle, middle, 16, '#ffd45c', seed + 3)
+      : ring(middle, middle, 18, state === 'lost' ? 6 : 4, INK, seed + 5);
+  const cross = line(
+    [
+      [8, 46, 5],
+      [28, 27, 9],
+      [50, 9, 4],
+    ],
+    LOST_RED,
+    seed,
+  );
+  return svg(56, 56, face + (state === 'lost' ? cross : ''), state === 'ahead' ? 'opacity=".32"' : '');
+}

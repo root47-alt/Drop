@@ -1,0 +1,73 @@
+/* The page after a run. She and your lamps stay in the picture, so everything stands around them. */
+.rs {
+  position: absolute;
+  inset: 0;
+  font-family: var(--body);
+}
+.tb {
+  transition: opacity 0.25s;
+}
+.tb.rs-away {
+  opacity: 0;
+  pointer-events: none;
+}
+.rs-buttons {
+  position: absolute;
+  left: 566px;
+  right: 24px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+}
+.rs-buttons .again {
+  padding: 14px 84px 18px 40px;
+  font-size: 104px;
+}
+.rs-buttons .stay {
+  padding: 14px 80px 18px 32px;
+  font-size: 50px;
+}
+.rs-others {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+}
+.rs-others .tm-btn {
+  min-height: 66px;
+  padding: 6px 76px 10px 34px;
+  font-size: 42px;
+}
+/* What she says in her sleep is written on the table, right in front of her. */
+.stage-ui:has(.rs) .writing {
+  left: 566px;
+  top: 814px;
+  width: 740px;
+  min-height: 0;
+  font-size: 46px;
+  text-align: center;
+  text-wrap: balance;
+}
+.rs-lamp {
+  position: absolute;
+  width: 120px;
+  height: 150px;
+  margin: -84px 0 0 -60px;
+}
+.rs-tip {
+  position: absolute;
+  width: 340px;
+  padding: 26px 30px;
+  color: #17101f;
+  background: 0 0 / 100% 100% no-repeat;
+  font-size: 32px;
+  line-height: 1.1;
+}
+.rs-tip b {
+  font: 400 42px/1 var(--num);
+  color: #4b2a86;
+}
+.rs-tip p {
+  margin-top: 6px;
+}

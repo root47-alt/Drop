@@ -1,7 +1,7 @@
 /** Keeps the books of a player: what happens in a run, and what is left of it when it is over. */
 import { deedsOf, type DeedId } from './deeds.ts';
 import type { LampId } from './lamps.ts';
-import type { Event, Run } from './model.ts';
+import type { Event, Part, Run } from './model.ts';
 import { nearestDeed, type Nearly } from './nearly.ts';
 import { NIGHTS } from './night.ts';
 import {
@@ -34,6 +34,8 @@ export interface News {
   firsts: LampId[];
   /** The deed that was closest, for the next run. */
   nearly: Nearly | null;
+  /** Whose lies ended in a Blackout, and how often. */
+  fooled: Record<Part, number>;
 }
 
 export const newRunning = (plan: Plan): Running => ({
@@ -131,6 +133,7 @@ export function afterRun(before: Profile, run: Run): { profile: Profile; news: N
     records: recordsOf(before, profile),
     firsts: running.firsts,
     nearly: nearestDeed(profile, run),
+    fooled: running.fooled,
   };
   return { profile: { ...profile, running: run.phase === 'won' ? running : null }, news };
 }

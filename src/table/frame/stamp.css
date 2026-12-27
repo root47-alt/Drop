@@ -1,0 +1,13 @@
+/* A rubber stamp. The mask takes ink away here and there, as a worn stamp does. Its grain grows with the letters. */
+.fr-stamp {
+  display: inline-block;
+  padding: 0.3em 0.5em 0.34em;
+  font-family: var(--num);
+  line-height: 0.9;
+  letter-spacing: 0.04em;
+  text-align: center;
+  text-wrap: balance;
+  text-transform: uppercase;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='a'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.045 .07' numOctaves='4' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -9 6.5'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23a)'/%3E%3C/svg%3E");
+  mask-size: 5.6em 5.6em;
+}
