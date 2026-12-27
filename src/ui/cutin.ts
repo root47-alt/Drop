@@ -31,8 +31,8 @@ function page(_g: Game, img: HTMLElement): HTMLElement { return h('div.ci-page',
 
 /** The spoon. Whatever mouth she wears, the player's drawing included, she has it in there too. */
 function mirror(g: Game, img: HTMLElement): HTMLElement {
-  const el = h('canvas.ci-lips') as HTMLCanvasElement, c = el.getContext('2d')!, d = g.world.lumi.drawn; el.width = el.height = 1080; c.translate(552, 658); c.scale(0.66, 0.66);
-  if (d?.length) d.forEach((q, i) => smudge(c, q.map(([x, y, w]) => [x - 566, y - 456, w * 1.15] as P3), LIP, i + 1, '#e7e1d9')); else lips(c, 'smile', 0, 0); return h('div.ci-spoon', null, img, el);
+  const el = h('canvas.ci-lips') as HTMLCanvasElement, c = el.getContext('2d')!, d = g.world.lumi.drawn; el.width = el.height = 1080; c.translate(552, 690); c.scale(0.9, 0.9);
+  if (d?.length) d.forEach((q, i) => smudge(c, q.map(([x, y, w]) => [x - 566, y - 456, w * 1.15] as P3), LIP, i + 1, '#e5e3e8')); else lips(c, 'smile', 0, 0); return h('div.ci-spoon', null, img, el);
 }
 
 let shown: HTMLElement | null = null;
