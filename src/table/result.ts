@@ -181,7 +181,7 @@ class ResultPage {
       title: RESULT.toTitle,
     };
     const leave = (): void => {
-      if (next === 'again') this.sounds.again();
+      if (next === 'again') this.sounds.lightsOn();
       else g.snd.sfx('ui_ok');
       this.choose(next);
     };
