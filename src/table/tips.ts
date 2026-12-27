@@ -63,8 +63,9 @@ export class Tips {
   private show([x, y]: readonly [number, number], lines: (HTMLElement | undefined | false)[]): void {
     this.hide();
     const left = Math.max(MARGIN, Math.min(1920 - WIDTH - MARGIN, x));
+    const side = left + WIDTH / 2 < 960 ? 'left' : 'right';
     this.paper = h(
-      'div.tb-tip',
+      `div.tb-tip.${side}`,
       { style: { left: `${left}px`, top: `${y}px`, width: `${WIDTH}px` } },
       ...lines.filter((line) => !!line),
     );
