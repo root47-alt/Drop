@@ -1,12 +1,11 @@
 /** Watt says very little, and every line sounds like a price. He never speaks: his till prints it. */
 import type { T } from '../engine/i18n.ts';
-import type { LampId } from '../rules/lamps.ts';
 import type { StickerId } from '../rules/stickers.ts';
 import type { TrickId } from '../rules/tricks.ts';
 import { t } from './t.ts';
 
-/** On the receipt when you buy this lamp. The five plain bulbs are never for sale. */
-export const LAMP_LINES: Partial<Record<LampId, T>> = {
+/** On the receipt when you buy this lamp, by its id. The five plain bulbs are never for sale. */
+export const LAMP_LINES: Readonly<Record<string, T | undefined>> = {
   eye: t('It watches the till. Somebody has to.', 'Vigila la caja. Alguien tiene que hacerlo.'),
   radio: t('One station. Rain.', 'Una sola estación. Lluvia.'),
   moth: t("The moth came with it. I don't ask.", 'La polilla venía adentro. Yo no pregunto.'),
@@ -49,7 +48,39 @@ export const LAMP_LINES: Partial<Record<LampId, T>> = {
   snail: t('It came by mail. On foot.', 'Llegó por correo. A pie.'),
   globe: t("Shake it. It's the only weather I sell.", 'Agítala. Es el único clima que vendo.'),
   lantern: t('Paper and fire. What could happen.', 'Papel y fuego. Qué puede pasar.'),
+  dice: t('I rolled it for the price. You lost.', 'Tiré el dado por el precio. Perdiste.'),
+  arrow: t('It pointed at my door for years. Nobody came.', 'Señaló mi puerta por años. No vino nadie.'),
+  dollhouse: t('Small rooms. Big rent.', 'Cuartos chicos. Renta grande.'),
+  cat: t('It sits where it wants. Also on the receipt.', 'Se sienta donde quiere. También en el recibo.'),
+  cuckoo: t('It says four. It has said four since May.', 'Dice que son las cuatro. Desde mayo.'),
+  ring: t('Everybody looks good in it. Even my bills.', 'Todos se ven bien con él. Hasta mis cuentas.'),
+  pumpkin: t('It has teeth. The price does not bite.', 'Tiene dientes. El precio no muerde.'),
+  microphone: t('Say something. No, not here.', 'Di algo. No, aquí no.'),
+  sparkler: t('It is short. So is my patience.', 'Dura poco. Mi paciencia también.'),
+  emergency: t('For the last minute. I sell a lot in that one.', 'Para el último minuto. Ahí vendo mucho.'),
+  bicycle: t('The rest of the bicycle is still riding.', 'El resto de la bicicleta sigue rodando.'),
+  bus: t('It never comes when you wait for it.', 'Nunca llega cuando lo esperas.'),
+  stars: t('All the stars. Batteries are extra.', 'Todas las estrellas. Las pilas van aparte.'),
+  tophat: t('There was a rabbit in it. He pays rent now.', 'Tenía un conejo. Ahora me paga renta.'),
+  cone: t('Somebody is still driving around it.', 'Alguien todavía le está dando la vuelta.'),
+  genie: t('The genie is on vacation. The dust is his.', 'El genio está de vacaciones. El polvo es suyo.'),
+  plasma: t('Touch it. Not with that hand.', 'Tócala. Con esa mano no.'),
+  bag: t('That is my own sign. Business is bad.', 'Es mi propio letrero. El negocio va mal.'),
+  chandelier: t('You need a higher ceiling. I sell none.', 'Te falta un techo más alto. No vendo techos.'),
+  transformer: t('It hums. The music is free.', 'Zumba. La música va gratis.'),
+  ufo: t('It landed on my roof. My roof, my lamp.', 'Aterrizó en mi techo. Mi techo, mi lámpara.'),
+  mirror: t('It shows you who pays.', 'Te muestra quién paga.'),
+  keyhole: t('There used to be a door around it.', 'Antes tenía una puerta alrededor.'),
+  rainbow: t('All the colors, one price. I must be tired.', 'Todos los colores, un precio. Ando cansado.'),
 };
+
+/** For a lamp that has no line of its own yet. */
+export const ANY_LAMP_LINES = [
+  t('It works. I tried it once.', 'Funciona. La probé una vez.'),
+  t('I had two of them. Now I have none.', 'Tenía dos. Ahora no tengo ninguna.'),
+  t('A good choice. I say that at every price.', 'Buena elección. Se lo digo a cualquier precio.'),
+  t('Do not thank me. Thank the last owner.', 'No me des las gracias a mí. Dáselas al dueño anterior.'),
+];
 
 export const TRICK_LINES: Record<TrickId, T> = {
   flashlight: t("It shows what's there. I promise nothing else.", 'Muestra lo que hay. Más no prometo.'),

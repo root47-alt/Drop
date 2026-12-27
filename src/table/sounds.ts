@@ -117,4 +117,72 @@ export class TableSounds {
   play(dizzy: number): void {
     this.snd.music('duel', { keys: 1, drums: dizzy < 3 ? 1 : 0.4, bells: dizzy > 1 ? 1 : 0 }, 1.2);
   }
+
+  // ---------------------------------------------------------------- the counter
+  /** The bell over Watt's door, and the small music of an evening that is nearly over. */
+  enterShop(): void {
+    this.snd.sfx('shop', { vol: 0.7 });
+    this.snd.music('phone', { bed: 0.9, keys: 0.6 }, 1);
+  }
+
+  leaveShop(): void {
+    this.snd.sfx('door', { vol: 0.6 });
+  }
+
+  /** The till rings, and dust runs out of your purse. */
+  buy(): void {
+    this.snd.sfx('pay', { vol: 0.75 });
+    this.snd.sfx('dust', { vol: 0.35 });
+  }
+
+  /** Half the price, in a lower voice. */
+  sell(): void {
+    this.snd.sfx('pay', { vol: 0.6, rate: 0.8 });
+    this.snd.sfx('dust', { vol: 0.5 });
+  }
+
+  noDust(): void {
+    this.snd.sfx('ui_deny', { vol: 0.5 });
+  }
+
+  /** A few letters of a small old printer. */
+  receipt(): void {
+    this.snd.sfx('pencil', { vol: 0.35, rate: 1.5 });
+  }
+
+  drawer(isOpen: boolean): void {
+    this.snd.sfx(isOpen ? 'ui_open' : 'card_place', { vol: 0.5, rate: 0.75 });
+  }
+
+  /** The bell on the counter, and lamps that change places on the cable. */
+  others(): void {
+    this.snd.sfx('bell', { vol: 0.8, rate: 1.2 });
+    this.snd.sfx('cord', { vol: 0.45 });
+  }
+
+  screwIn(): void {
+    this.snd.sfx('bulb_squeak', { vol: 0.5, rate: 1.25 });
+  }
+
+  lightUp(): void {
+    this.snd.sfx('bulb_on', { vol: 0.8 });
+  }
+
+  /** You unscrew a lamp of your own. */
+  takeLamp(): void {
+    this.snd.sfx('bulb_squeak', { vol: 0.35, rate: 1.5 });
+  }
+
+  /** A neighbour makes room. It is a scale: further to the right is higher. */
+  makeRoom(socket: number): void {
+    this.snd.sfx('card_hover', { vol: 0.5, rate: 0.85 + socket * 0.05 });
+  }
+
+  sticker(): void {
+    this.snd.sfx('stamp', { vol: 0.8 });
+  }
+
+  intoPocket(): void {
+    this.snd.sfx('card_place', { vol: 0.6 });
+  }
 }

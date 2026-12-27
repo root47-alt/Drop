@@ -1,0 +1,69 @@
+/** You press something on the counter. If you can have it, you get it. If not, Watt says why. */
+import { NO_CREDIT_LINES, POCKETS_FULL_LINE, STRING_FULL_LINE } from '../../content/watt.ts';
+import type { T } from '../../engine/i18n.ts';
+import { lampKind } from '../../rules/lamps.ts';
+import { canCarryMore, FUSE_PRICE, rerollPrice } from '../../rules/shop.ts';
+import { stickerKind } from '../../rules/stickers.ts';
+import { trickKind } from '../../rules/tricks.ts';
+import type { Counter } from './counter.ts';
+import type { GoodName } from './goods.ts';
+
+export class Wishes {
+  constructor(private readonly counter: Counter) {}
+
+  /** A lamp from Watt's cable, for the first free socket. */
+  lamp(offer: number): void {
+    const { counter } = this;
+    const { run } = counter;
+    const id = run.shop!.lamps[offer];
+    const socket = run.sockets.indexOf(null);
+    if (!id || counter.onlyLooks(counter.offers.all[offer].el)) return;
+    if (socket < 0) this.refuse(STRING_FULL_LINE);
+    else if (this.canPay(lampKind(id).price)) counter.perform({ do: 'buy lamp', offer, socket });
+  }
+
+  good(name: GoodName): void {
+    const { counter } = this;
+    if (!counter.onlyLooks(counter.goods.all[name].el)) this[name]();
+  }
+
+  private trick(): void {
+    const { counter } = this;
+    const { trick } = counter.run.shop!;
+    if (!trick) return;
+    if (!canCarryMore(counter.run)) this.refuse(POCKETS_FULL_LINE);
+    else if (this.canPay(trickKind(trick).price)) counter.perform({ do: 'buy trick' });
+  }
+
+  private sticker(): void {
+    const { sticker } = this.counter.run.shop!;
+    if (sticker && this.canPay(stickerKind(sticker).price)) void this.choosePicture();
+  }
+
+  private fuse(): void {
+    if (this.canPay(FUSE_PRICE)) this.counter.perform({ do: 'buy fuse' });
+  }
+
+  private others(): void {
+    if (this.canPay(rerollPrice(this.counter.run))) this.counter.perform({ do: 'reroll' });
+  }
+
+  private async choosePicture(): Promise<void> {
+    const { counter } = this;
+    const album = counter.openAlbum();
+    const picture = await album.ask();
+    if (picture === null) album.close();
+    else counter.perform({ do: 'buy sticker', picture });
+  }
+
+  private canPay(price: number): boolean {
+    const isEnough = this.counter.run.dust >= price;
+    if (!isEnough) this.refuse(this.counter.oneOf('credit', NO_CREDIT_LINES));
+    return isEnough;
+  }
+
+  private refuse(line: T): void {
+    this.counter.shakeHead();
+    this.counter.say(line);
+  }
+}
