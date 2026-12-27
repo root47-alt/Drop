@@ -22,7 +22,7 @@ export function moreActs(g: Game, kind: BulbId = 'warm'): string | null { const 
 export class Plans {
   readonly el = h('div.ph-side'); private bulbs: HTMLElement[] = []; private dust = h('div.ph-dust.hit', null, h('i', { style: { backgroundImage: iconUrl('dust', 140) } }), h('b')); private pockets = h('div.ph-pockets'); private string = h('div.ph-string'); private papers = new Map<string, HTMLElement>(); private armed = ''; private lead = h('div.ph-lead'); chosen = ''; private time = 0;
   /** Sockets that somebody has filled since last night, and what was in them before. They light up one after the other, as soon as `light` is called. */
-  private held = new Map<number, Bulb | undefined>(); private due = Infinity; private tip = h('div.ph-tip.off'); /** What the small paper is about, and how long a finger gets to read it. */ private about: HTMLElement | null = null; private stay = 0; private kept = '';
+  private held = new Map<number, Bulb | undefined>(); private due = Infinity; private tip = h('div.ph-tip.off'); /** What the small paper is about, and how long a finger gets to read it. */ private about: HTMLElement | null = null; /** Writes it once more: a bulb may light up while you read how many there are. */ private retell: (() => boolean) | null = null; private stay = 0; private kept = '';
   constructor(readonly g: Game, live: Live, readonly plans: Plan[], lead: () => string[], rules: readonly RuleId[] = [], filled: readonly (Bulb | undefined | null)[] = []) {
     // Before the second evening there are no tricks, so there is nothing to ask about yet.
     const r = g.run!; if (r.night < 2 && !r.tricks.length && !r.endless && !r.again) this.el.classList.add('bare');
@@ -39,7 +39,8 @@ export class Plans {
   private fit(b: HTMLElement, hh: number): void { const tx = b.querySelector<HTMLElement>('.tx')!, all = [['.warn', 34], ['.y', 34], ['.t', 48]] as const, part = (k: string): HTMLElement => b.querySelector<HTMLElement>(k)!; for (const [k] of all) part(k).style.fontSize = ''; for (const [k, least] of all) snug(part(k), hh - 60, Infinity, least, tx); tx.style.top = `${30 - clamp(tx.offsetHeight - (hh - 78), 0, 16)}px`; }
   /** A small paper about what you point at, with the mouse, with keys or with a finger. */
   private hint(e: HTMLElement, what: () => [string, string] | null): void {
-    const show = (): void => { const x = this.chosen ? null : what(); if (!x) return; this.about = e; this.stay = 5; this.tip.replaceChildren(h('b', null, x[0]), h('span', null, ...whole(x[1]))); this.tip.classList.remove('off'); skin(this.tip, (w, hh) => sheet(w, hh, 23, { torn: 'b', fill: '#fff6e4', ink: 5, amp: 7 })); this.tip.animate([{ transform: 'translateY(-14px) rotate(-1.4deg)' }, { transform: 'none' }], { duration: 160, easing: 'cubic-bezier(.2,1.6,.4,1)' }); };
+    const write = (): boolean => { const x = this.chosen ? null : what(); if (!x) return false; this.tip.replaceChildren(h('b', null, x[0]), h('span', null, ...whole(x[1]))); this.tip.classList.remove('off'); skin(this.tip, (w, hh) => sheet(w, hh, 23, { torn: 'b', fill: '#fff6e4', ink: 5, amp: 7 })); return true; };
+    const show = (): void => { if (!write()) return; this.about = e; this.retell = write; this.stay = 5; this.tip.animate([{ transform: 'translateY(-14px) rotate(-1.4deg)' }, { transform: 'none' }], { duration: 160, easing: 'cubic-bezier(.2,1.6,.4,1)' }); };
     e.addEventListener('pick', show); e.addEventListener('click', () => { if (this.about !== e) show(); e.animate([{ transform: 'rotate(-9deg)' }, { transform: 'rotate(7deg)' }, { transform: 'none' }], { duration: 220 }); });
   }
   /** What hangs there. The plain ones are your lights, all together. */
@@ -52,7 +53,7 @@ export class Plans {
   /** The refilled sockets light up now. */
   light(): void { this.due = Math.min(this.due, 0.1); }
   /** For keys: the string, what is in your pockets, and the papers, from top to bottom. */
-  rows(): HTMLElement[][] { return [this.bulbs, [this.dust, ...(this.pockets.children as unknown as HTMLElement[])].filter((e) => e.matches('.hit')), ...[...this.papers.values()].map((e) => [e])]; }
+  rows(): HTMLElement[][] { return [this.bulbs, [this.dust, ...(this.pockets.children as unknown as HTMLElement[])], ...[...this.papers.values()].map((e) => [e])].map((l) => l.filter((e) => e.matches('.hit, button'))); /* an empty socket has nothing to say */ }
   step(dt: number): void {
     if (this.about && !this.about.classList.contains('sel') && (this.g.input.mode !== 'touch' || (this.stay -= dt) <= 0)) { this.about = null; this.tip.classList.add('off'); }
     if (this.armed && !this.chosen && (this.time += dt) > 9) this.arm(''); if (this.held.size && !this.chosen && (this.due -= dt) <= 0) { const i = Math.min(...this.held.keys()); this.held.delete(i); this.due = 0.17; this.g.snd.sfx('bulb_on', { vol: 0.3, rate: 0.94 + 0.05 * i }); this.refresh(); if (!this.held.size) this.string.dataset.clear = '2'; }
@@ -64,7 +65,7 @@ export class Plans {
     const now = r.tricks.join(), had = this.kept ? this.kept.split(',').length : 0; if (now !== this.kept || quiet) {
       this.kept = now; this.pockets.replaceChildren(...Array.from({ length: MAX_TRICKS }, (_, i) => { const t = r.tricks[i], e = h(`i${t ? '.has.hit' : ''}`, null, t ? h('i.pic', { style: { backgroundImage: wareUrl(t) } }) : null, h('i.rim', { html: svg(90, 100, pocket(i, !!t)) })); if (t) this.hint(e, () => [tr(items.tricks[t].name), trickText(this.g, t)]); return e; }));
       if (!quiet && r.tricks.length > had) this.pockets.children[r.tricks.length - 1]?.animate([{ transform: 'scale(1.7) rotate(18deg)' }, { transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.2,1.7,.4,1)' });
-    } this.gains();
+    } this.gains(); if (this.about?.isConnected) this.retell?.();
   }
   /** Where a bought thing lands. */
   target(kind: 'bulb' | 'trick', i: number): HTMLElement { return kind === 'bulb' ? this.bulbs[i] : (this.pockets.children[i] as HTMLElement); }
