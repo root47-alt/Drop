@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lumi's lines</title>
+<meta name="claude:search" content="Every line that Lumi, the moth girl of a card game, says or writes, in the order in which the game plays them. A person reads night by night, switches between English and Spanish, searches, and marks lines to keep or to change, with a note. Violet night page with speech bubbles and handwriting, like a script reader or a dialogue review sheet.">
+<meta name="viewport" content="width=device-width">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&family=Grenze+Gotisch:wght@700&family=Itim&family=Londrina+Solid&display=swap">
+<style>
+:root { color-scheme: dark; --night: #1a1033; --room: #2c1c57; --table: #120a26; --edge: #4b2a86; --pink: #ff3d8b; --blush: #ffb3cf; --mint: #dfe5c8; --cream: #fff3dc; --ink: #07050b; --warm: #ffc861; --soft: #bcaee3; }
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-padding-top: 76px; }
+body { margin: 0; background: var(--night); color: var(--cream); font: 17px/1.5 Itim, "Trebuchet MS", sans-serif; overflow-x: clip; }
+header { background: var(--room); border-bottom: 10px solid var(--table); overflow: hidden; }
+.top { max-width: 1100px; margin: auto; padding: 0 20px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); align-items: end; gap: 12px; }
+.top > div { padding: 32px 0 28px; }
+.top img { display: block; width: 112%; height: auto; max-width: none; margin: 14px 0 -10px -4%; }
+h1 { font: 700 clamp(44px, 7vw, 68px)/1 "Grenze Gotisch", serif; margin: 0 0 12px; }
+.top p { margin: 0 0 14px; max-width: 34em; }
+#count { color: var(--warm); }
+main, .bar { max-width: 760px; margin: auto; padding-inline: 16px; }
+nav { background: var(--table); border-bottom: 3px solid var(--edge); }
+.scroll { display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px; max-width: 1100px; margin: auto; }
+.scroll a { flex: none; color: var(--cream); text-decoration: none; padding: 10px 14px; min-height: 44px; border-radius: 13px 17px 12px 18px; border: 2px solid var(--edge); }
+.scroll a[aria-current] { background: var(--pink); border-color: var(--pink); color: var(--ink); }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; padding-block: 18px 4px; align-items: center; }
+button, input, textarea { font: inherit; color: inherit; }
+.pick { display: flex; }
+.pick button { min-height: 44px; padding: 8px 14px; background: none; border: 2px solid var(--edge); margin-left: -2px; cursor: pointer; }
+.pick button:first-child { border-radius: 13px 0 0 13px; margin: 0; } .pick button:last-child { border-radius: 0 13px 13px 0; }
+.pick button[aria-pressed=true], .tog[aria-pressed=true] { background: var(--mint); color: var(--ink); border-color: var(--mint); }
+.tog { min-height: 44px; padding: 8px 14px; background: none; border: 2px solid var(--edge); border-radius: 13px; cursor: pointer; }
+#find { flex: 1 1 200px; min-height: 44px; padding: 8px 14px; background: var(--table); border: 2px solid var(--edge); border-radius: 13px; font-size: 16px; }
+:focus-visible { outline: 3px solid var(--warm); outline-offset: 2px; }
+h2 { font: 700 40px/1.05 "Grenze Gotisch", serif; margin: 26px 0 2px; }
+.sub { margin: 0 0 10px; color: var(--soft); }
+h3 { font: 400 22px/1.2 "Londrina Solid", Impact, sans-serif; color: var(--pink); margin: 34px 0 10px; }
+.row { margin: 9px 0; display: flex; flex-direction: column; align-items: flex-start; }
+.line { display: block; text-align: start; border: 0; background: none; padding: 4px 2px; max-width: 100%; cursor: pointer; position: relative; overflow-wrap: anywhere; }
+.line small { display: block; font-size: 15px; opacity: .78; margin-top: 3px; } .cond { font-size: 14px; color: var(--warm); margin: 6px 0 0; }
+.say .line { background: var(--cream); color: var(--ink); font-size: 19px; line-height: 1.35; padding: 11px 17px 12px; border-radius: 20px 24px 22px 5px; max-width: 94%; }
+.say b, .chat b, .glow b { font-weight: 400; font-size: 1.12em; color: #c40e55; letter-spacing: .01em; } .line i { font-style: normal; color: var(--pink); font-size: 1.2em; margin-left: .04em; }
+.write .line, .quiet .line { font: 24px/1.25 "Caveat Brush", "Comic Sans MS", cursive; color: var(--mint); padding-left: 14px; }
+.write .line small, .quiet .line small { font-size: 19px; }
+.tell .line { color: var(--soft); font-size: 16px; line-height: 1.45; }
+.paper .line { background: #fff; color: var(--ink); font-size: 16px; padding: 8px 14px; border-radius: 2px; }
+.you { align-items: flex-end; } .you .line { border: 2px solid var(--warm); color: var(--warm); padding: 9px 15px; border-radius: 16px 14px 5px 18px; max-width: 88%; }
+.chat .line { background: var(--blush); color: var(--ink); padding: 10px 16px; border-radius: 20px 22px 20px 5px; max-width: 90%; }
+.glow .line { background: var(--blush); color: var(--ink); padding: 12px 16px; border-radius: 4px; border-bottom: 5px solid var(--pink); max-width: 94%; }
+.quiet .line { background: var(--table); padding: 10px 16px 12px; border-radius: 4px; max-width: 94%; }
+.noa .line, .watt .line { background: var(--edge); padding: 10px 16px; border-radius: 20px 22px 20px 5px; max-width: 88%; }
+.in { padding-left: 18px; border-left: 3px solid var(--edge); margin-left: 6px; margin-block: 0; padding-block: 5px; }
+.line .slot { opacity: .7; }
+.has-love > .line { box-shadow: 0 0 0 3px var(--pink); } .has-change > .line { box-shadow: 0 0 0 3px var(--warm); } .has-love.write > .line, .has-change.write > .line, .has-love.tell > .line, .has-change.tell > .line { border-radius: 8px; padding-inline: 12px; }
+.flag { font-size: 14px; margin-top: 4px; color: var(--blush); } .has-change .flag { color: var(--warm); }
+.panel { width: 100%; max-width: 560px; background: var(--table); border: 2px solid var(--edge); border-radius: 14px; padding: 12px; margin: 8px 0 10px; display: grid; gap: 10px; }
+.panel div { display: flex; flex-wrap: wrap; gap: 8px; }
+.panel button { min-height: 44px; padding: 8px 16px; border-radius: 13px; border: 2px solid var(--edge); background: none; cursor: pointer; }
+.panel .love[aria-pressed=true] { background: var(--pink); border-color: var(--pink); color: var(--ink); } .panel .change[aria-pressed=true] { background: var(--warm); border-color: var(--warm); color: var(--ink); }
+textarea { width: 100%; min-height: 84px; font-size: 16px; padding: 10px 12px; background: var(--night); border: 2px solid var(--edge); border-radius: 10px; resize: vertical; }
+.end { margin: 44px 0 70px; display: grid; gap: 14px; } .end label { color: var(--soft); }
+.next { justify-self: start; display: inline-block; background: var(--pink); color: var(--ink); text-decoration: none; padding: 13px 22px; border-radius: 16px 20px 15px 21px; font-size: 19px; }
+.go { color: var(--soft); font-size: 14px; }
+#saved { color: var(--soft); font-size: 15px; min-height: 22px; margin: 0; }
+@media (max-width: 640px) { .top { grid-template-columns: minmax(0, 1fr); gap: 0; } .top > div { padding: 0 0 22px; order: 2; } .top img { width: 118%; margin: 10px 0 0 -9%; } h1 { font-size: 50px; } }
+</style>
+</head>
+<body>
+<header><div class="top">
+  <div><h1>Lumi's lines</h1>
+    <p>Everything she says, writes and posts, in the order you meet it in the game. Tap a line to say that you love it or want it changed. Claude reads your marks from this page, so there is nothing to send.</p>
+    <p id="count">No marks yet</p></div>
+  <img src="lumi.webp" alt="Lumi, a moth girl with pistachio hair and pink feather antennae, sits at the table with her cheek in her hand" width="1167" height="823">
+</div></header>
+<nav aria-label="Chapters"><div class="scroll" id="tabs"></div></nav>
+<div class="bar">
+  <div class="pick" id="lang" role="group" aria-label="Language"><button data-l="e">English</button><button data-l="x">Español</button><button data-l="b">Both</button></div>
+  <button class="tog" id="only" aria-pressed="false">Only her lines</button>
+  <input id="find" type="search" placeholder="Search all lines" aria-label="Search all lines">
+</div>
+<main id="main"><p>Fetching the lines…</p></main>
+<script>
+{
+  const $ = (id) => document.getElementById(id), make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const HERS = ['say', 'write', 'chat', 'glow', 'quiet'], WHO = { noa: 'Noa', watt: 'Watt', glow: '@lumi.glows', quiet: '@nolights' };
+  const keep = { get: (k, d) => { try { return JSON.parse(localStorage.getItem('lumi.' + k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem('lumi.' + k, JSON.stringify(v)); } catch { /* this visit only */ } } };
+  let sections = [], rows = [], byId = {}, marks = keep.get('marks', {}), notes = keep.get('notes', {}), lang = keep.get('lang', 'e'), only = keep.get('only', false), open = null, db = null, told = '';
+
+  // ---- saving: one small document for each marked line, so that Claude can read them
+  const waiting = {}, busy = {};
+  const push = async (path) => {
+    if (!db || busy[path]) return; busy[path] = true;
+    try { while (path in waiting) { const v = waiting[path]; delete waiting[path]; const doc = db.doc(path); if (v) await doc.set(v); else await doc.delete(); } say('Saved.'); }
+    catch { say('Could not save just now. Your marks are kept on this device.'); } busy[path] = false;
+  };
+  const later = {}; const save = (path, value, wait) => { waiting[path] = value; clearTimeout(later[path]); later[path] = setTimeout(() => push(path), wait); };
+  const say = (t) => { told = t; const s = $('saved'); if (s) s.textContent = t; };
+  function mark(r, change) {
+    const m = { ...(marks[r.i] ?? {}), ...change }; if (!m.m && !m.note) delete marks[r.i]; else marks[r.i] = m; keep.set('marks', marks); count();
+    save('marks/' + r.i, marks[r.i] ? { mark: m.m ?? '', note: m.note ?? '', en: r.e, es: r.x, where: r.s, at: Date.now() } : null, 'note' in change ? 700 : 0);
+  }
+  function count() { const v = Object.values(marks), a = v.filter((m) => m.m === 'love').length, b = v.filter((m) => m.m === 'change' || (!m.m && m.note)).length; $('count').textContent = a || b ? `${a} loved, ${b} to change` : 'No marks yet'; const t = document.querySelector('#tabs a[href="#marked"]'); if (t) t.textContent = a + b ? `Marked (${a + b})` : 'Marked'; }
+  async function connect() {
+    const api = window.claude; if (!api?.use) return; db = await api.use('db'); if (!db) return;
+    db.collection('marks').onSnapshot((snap) => { for (const c of snap.docChanges()) { const id = c.doc.id, d = c.doc.data() ?? {}; if (('marks/' + id) in waiting || busy['marks/' + id]) continue; if (c.type === 'removed') delete marks[id]; else marks[id] = { m: d.mark || undefined, note: d.note || '' }; for (const e of document.querySelectorAll(`[data-id="${id}"]`)) if (id !== open) dress(e, id); } keep.set('marks', marks); count(); }, () => { db = null; });
+    db.collection('notes').onSnapshot((snap) => { for (const c of snap.docChanges()) { notes[c.doc.id] = c.type === 'removed' ? '' : c.doc.data()?.text ?? ''; const f = $('note'); if (f && f.dataset.s === c.doc.id && document.activeElement !== f) f.value = notes[c.doc.id]; } keep.set('notes', notes); }, () => {});
+    for (const p of Object.keys(waiting)) push(p);
+  }
+
+  // ---- one line, lettered roughly as in the game: loud words are bigger, a tilde is sung
+  function words(el, text, loud) {
+    for (const part of text.replaceAll('{name}', '(your name)').replace(/\{\w+\}/g, '…').split(loud ? /(\p{Lu}[\p{Lu}'’]+|~)/u : /(~)/)) { if (!part) continue; if (part === '~') el.append(make('i', '', '~')); else if (loud && /^\p{Lu}[\p{Lu}'’]+$/u.test(part)) el.append(make('b', '', part)); else el.append(part); }
+  }
+  function dress(e, id) {
+    const m = marks[id], change = m && (m.m === 'change' || (!m.m && m.note)); e.classList.toggle('has-love', m?.m === 'love'); e.classList.toggle('has-change', !!change); e.querySelector(':scope > .flag')?.remove();
+    if (m) e.querySelector('.line').after(make('span', 'flag', (change ? 'To change' : 'Loved') + (m.note ? ': ' + m.note : '')));
+  }
+  function row(r, where) {
+    const e = make('div', `row ${r.k}${r.d ? ' in' : ''}`); e.dataset.id = r.i; if (r.d > 1) e.style.marginLeft = `${6 + (r.d - 1) * 16}px`;
+    if (r.c) e.append(make('span', 'cond', r.c[0].toUpperCase() + r.c.slice(1))); else if (WHO[r.k] && where) e.append(make('span', 'cond', WHO[r.k]));
+    const b = make('button', 'line'), loud = ['say', 'chat', 'glow'].includes(r.k); b.type = 'button'; b.setAttribute('aria-expanded', 'false'); words(b, lang === 'x' ? r.x : r.e, loud); if (lang === 'b') { const s = make('small'); words(s, r.x, loud); b.append(s); }
+    b.onclick = () => (e.querySelector('.panel') ? shut() : panel(e, r, b)); e.append(b); dress(e, r.i); if (where) { const a = make('a', 'go', sections.find((s) => s.sec === r.s).name); a.href = '#' + r.s; e.append(a); } return e;
+  }
+  function shut() { const p = document.querySelector('.panel'); if (!p) return; const e = p.parentElement; p.remove(); e.querySelector('.line').setAttribute('aria-expanded', 'false'); const id = open; open = null; dress(e, id); }
+  function panel(e, r, b) {
+    shut(); open = r.i; b.setAttribute('aria-expanded', 'true'); const p = make('div', 'panel'), set = make('div'), love = make('button', 'love', 'Love it'), change = make('button', 'change', 'Change it'), t = make('textarea'); t.id = 'why'; t.placeholder = 'What should be different? (you can leave this empty)'; t.setAttribute('aria-label', 'Note about this line'); t.value = marks[r.i]?.note ?? '';
+    const paint = () => { love.setAttribute('aria-pressed', String(marks[r.i]?.m === 'love')); change.setAttribute('aria-pressed', String(marks[r.i]?.m === 'change')); }; const to = (m) => { mark(r, { m: marks[r.i]?.m === m ? undefined : m }); paint(); if (m === 'love' && marks[r.i]?.m === 'love' && !t.value) setTimeout(shut, 260); };
+    love.onclick = () => to('love'); change.onclick = () => to('change'); t.oninput = () => mark(r, { note: t.value }); const close = make('button', '', 'Close'); close.onclick = shut; set.append(love, change, close); p.append(set, t); b.after(p); e.querySelector(':scope > .flag')?.remove(); paint();
+  }
+
+  // ---- the views
+  const shown = (r) => !only || HERS.includes(r.k); let limit = 0;
+  function list(rs, where) { const f = document.createDocumentFragment(); rs.forEach((r) => { if (r.h) f.append(make('h3', '', r.h)); else if (shown(r)) f.append(row(r, where)); }); for (const h of [...f.querySelectorAll('h3')]) if (!h.nextElementSibling || h.nextElementSibling.tagName === 'H3') h.remove(); return f; }
+  function draw(top) {
+    open = null; const main = $('main'), q = $('find').value.trim().toLowerCase(), at = location.hash.slice(1) || keep.get('at', 'night-0'); main.replaceChildren(); $('only').setAttribute('aria-pressed', String(only)); for (const b of $('lang').children) b.setAttribute('aria-pressed', String(b.dataset.l === lang));
+    for (const a of $('tabs').children) if (a.getAttribute('href') === '#' + at && !q) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (q) { const hit = rows.filter((r) => r.k && shown(r) && (r.e.toLowerCase().includes(q) || r.x.toLowerCase().includes(q))); main.append(make('h2', '', `${hit.length} ${hit.length === 1 ? 'line' : 'lines'}`), list(hit.slice(0, 150), true)); if (hit.length > 150) main.append(make('p', 'sub', 'The first 150 are shown. Type more of the line to find the rest.')); return; }
+    if (at === 'marked') { const l = Object.keys(marks).map((i) => byId[i]).filter(Boolean); main.append(make('h2', '', 'Your marks'), make('p', 'sub', l.length ? 'Everything you have marked so far. Claude can read this list.' : 'Nothing is marked yet. Tap any line in the chapters above.')); for (const r of l) main.append(row(r, true)); return; }
+    const i = Math.max(0, sections.findIndex((s) => s.sec === at)), s = sections[i], next = sections[i + 1]; keep.set('at', s.sec); main.append(make('h2', '', s.name), make('p', 'sub', lang === 'x' && s.es ? s.es : s.sub), list(rows.filter((r) => r.s === s.sec)));
+    const end = make('div', 'end'), l = make('label', '', `Anything about ${s.name} as a whole?`), t = make('textarea'); t.id = 'note'; l.htmlFor = 'note'; t.dataset.s = s.sec; t.value = notes[s.sec] ?? ''; t.oninput = () => { notes[s.sec] = t.value; keep.set('notes', notes); save('notes/' + s.sec, t.value ? { text: t.value, at: Date.now() } : null, 700); }; const p = make('p', '', told); p.id = 'saved'; end.append(l, t, p); if (next) { const a = make('a', 'next', `Next: ${next.name}`); a.href = '#' + next.sec; end.append(a); } main.append(end);
+    document.querySelector('#tabs [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'center' }); if (top) document.querySelector('nav').scrollIntoView();
+  }
+  $('lang').onclick = (e) => { const l = e.target.dataset?.l; if (l) { lang = l; keep.set('lang', l); draw(); } }; $('only').onclick = () => { only = !only; keep.set('only', only); draw(); };
+  $('find').oninput = () => { clearTimeout(limit); limit = setTimeout(() => draw(), 180); }; addEventListener('hashchange', () => { $('find').value = ''; draw(true); });
+
+  fetch('lines.json').then((r) => r.json()).then((all) => {
+    sections = all.filter((r) => r.sec); rows = all.filter((r) => r.s); for (const r of rows) if (r.i) byId[r.i] ??= r;
+    for (const s of [...sections, { sec: 'marked', name: 'Marked' }]) { const a = make('a', '', s.name); a.href = '#' + s.sec; $('tabs').append(a); } count(); draw(); connect();
+  }).catch(() => { $('main').textContent = 'The lines did not load. Please open the page again.'; });
+}
+</script>
+</body>
+</html>

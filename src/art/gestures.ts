@@ -6,7 +6,8 @@ import type { Piece } from './lumi.ts';
  * What her hands do when they do not hold cards: painted pictures that take the place of her folded arms.
  * A gesture belongs to one moment. It ends with the next `pose` that says nothing about her hands, so nobody has to clear it away.
  */
-export const GESTURES = ['write', 'chin', 'cheek', 'hush', 'hold', 'wave', 'heart', 'kiss', 'cheer', 'point'] as const;
+/** hush = both hands over her mouth, her eyes look over them. hide = both hands in front of her whole face. */
+export const GESTURES = ['write', 'chin', 'cheek', 'hush', 'hide', 'hold', 'wave', 'heart', 'kiss', 'cheer', 'point'] as const;
 export type Gesture = (typeof GESTURES)[number];
 export const isGesture = (h: string): h is Gesture => (GESTURES as readonly string[]).includes(h);
 
@@ -21,6 +22,7 @@ export const CUT_ROW = 15;
 interface Life { x: number; y: number; r: number; move: (s: number, talk: number) => [dx: number, dy: number, turn: number] }
 export const LIFE: Partial<Record<Gesture, Life>> = {
   write: { x: 585, y: 840, r: 92, move: (s) => { const k = s < 1.7 ? 1 : 0; return [Math.sin(s * 9.5) * 7 * k + (s < 1.7 ? s * 6 - 5 : 5), Math.cos(s * 12.3) * 2.6 * k, 0]; } },
+  hide: { x: 566, y: 470, r: 190, move: (s) => [Math.sin(s * 31) * 1.6 * smooth(1.1, 0.2, s), Math.sin(s * 1.9) * 2.4, 0] },
   wave: { x: 800, y: 560, r: 120, move: (s) => [0, 0, Math.sin(s * 8.2) * 0.17 * smooth(3.2, 2.2, s) + Math.sin(s * 1.3) * 0.02] },
   hold: { x: 340, y: 560, r: 130, move: (s) => [0, Math.sin(s * 2.1) * 3, Math.sin(s * 1.7) * 0.025] },
   point: { x: 800, y: 560, r: 120, move: (s, talk) => [0, Math.sin(s * 9) * 5 * talk, Math.sin(s * 4.5) * 0.05 * talk] },
