@@ -12,6 +12,7 @@ import { M } from '../ui/strings_menu.ts';
 import { giveUpRun, isOver, resumeRun } from './flow.ts';
 import { HeldBreath } from './pause/breath.ts';
 import { openHowItWorks } from './pause/howto.ts';
+import { standStill } from './pause/still.ts';
 import { toDoList } from './pause/todo.ts';
 import './pause.css';
 
@@ -31,11 +32,6 @@ export async function pauseTheTable(g: Game): Promise<void> {
   if (next === 'give up') g.flow(giveUpRun(run));
   else if (next === 'title') g.flow(title);
   else if (g.data.settings.lang !== lang) g.flow(resumeRun(run)); // every paper on the table is written again
-}
-
-function standStill(g: Game, still: boolean): void {
-  g.pause(still);
-  g.ui.root.classList.toggle('hushed', still);
 }
 
 class PauseSheet {
