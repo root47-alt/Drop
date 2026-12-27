@@ -26,16 +26,17 @@ export class Slip extends PaperSlip {
     );
   }
 
-  /** Nobody has it yet. Instead of the tariff stands the deed that opens it. */
+  /** It is not here yet. Instead of the tariff stands the deed that opens it. */
   showLocked(start: StringId): void {
     const { g } = this;
     const { name, text, deed } = stringKind(start);
+    const isDone = g.data.profile.deeds.includes(deed!);
     this.write(
       h('h2', null, g.tr(name)),
       h('p', null, g.tr(text)),
       h('hr'),
-      h('h3', null, g.tr(START.stringLocked)),
-      h('p.fr-red', null, g.tr(DEEDS[deed!].text)),
+      h('h3', null, g.tr(isDone ? START.onItsWay : START.stringLocked)),
+      h('p.fr-red', null, g.tr(isDone ? START.comesSoon : DEEDS[deed!].text)),
     );
   }
 

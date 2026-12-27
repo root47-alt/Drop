@@ -12,6 +12,9 @@ export const TITLE = {
   dailyDone: t('Today: night {n}, {watts} W', 'Hoy: noche {n}, {watts} W'),
   dailyWon: t('She sleeps already. {watts} W', 'Ella ya duerme. {watts} W'),
   collection: t('Collection', 'Colección'),
+  /** They light up as soon as you go and look. */
+  newLamps: t('{n} new lamps', '{n} lámparas nuevas'),
+  newLamp: t('One new lamp', 'Una lámpara nueva'),
   /** Before a new run throws the running one away. */
   stillRunning: t('Your run is still on: night {n}.', 'Tu partida sigue en curso: noche {n}.'),
   newEndsOld: t('A new run ends it.', 'Una partida nueva la termina.'),
@@ -28,6 +31,9 @@ export const START = {
     'Se abre cuando ganes una partida con la tarifa {n}.',
   ),
   stringLocked: t('What opens it:', 'Para tenerlas:'),
+  /** The deed is done, but not everything comes at once. */
+  onItsWay: t('On its way', 'En camino'),
+  comesSoon: t('It comes after one of your next runs.', 'Llegan después de una de tus próximas partidas.'),
   best: t('Night {n}', 'Noche {n}'),
   won: t('Won! Tariff {n}', '¡Ganada! Tarifa {n}'),
   notYet: t('Never lit', 'Sin estrenar'),
@@ -113,7 +119,7 @@ export const COLLECTION = {
   things: t('Tricks and rules', 'Trucos y reglas'),
   deeds: t('Deeds', 'Hazañas'),
   her: t('Her', 'Ella'),
-  count: t('{n} of {all}', '{n} de {all}'),
+  isNew: t('new', 'nueva'),
   unknown: t('Nobody has seen it yet', 'Nadie la ha visto aún'),
   needsDeed: t('What brings it here:', 'Lo que la trae aquí:'),
   askWatt: t('Watt has it now and then.', 'Watt la tiene de vez en cuando.'),
@@ -127,8 +133,6 @@ export const COLLECTION = {
   stickers: t('Stickers', 'Calcomanías'),
   houseRules: t('House rules', 'Reglas de la casa'),
   notMet: t('You have not met this one yet.', 'Con esta todavía no te encuentras.'),
-  brings: t('It brought you:', 'Te trajo:'),
-  willBring: t('Something new waits for it.', 'Algo nuevo te espera por esto.'),
 
   records: t('Records', 'Récords'),
   runs: t('Runs', 'Partidas'),

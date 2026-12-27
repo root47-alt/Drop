@@ -65,6 +65,11 @@ export class FrameSounds {
     this.snd.sfx('new_lamp', { take: Math.min(nth, NEW_LAMPS - 1), vary: 0, vol: 0.8 });
   }
 
+  /** The wall of the collection gets brighter: a little scale that begins again after eight lamps. */
+  shinesOnTheWall(nth: number): void {
+    this.snd.sfx('lamp', { take: nth % 8, vary: 0, vol: 0.45 });
+  }
+
   opens(): void {
     this.snd.sfx('award', { vol: 0.7 });
   }

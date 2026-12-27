@@ -123,7 +123,7 @@ export function afterRun(before: Profile, run: Run): { profile: Profile; news: N
   const running = profile.running!;
   const [wasOpen, isOpen] = [before, profile].map(hardestOpenTariff);
   const arrived = nextDeliveries(profile);
-  profile.arrived.push(...arrived.map(({ deed }) => deed));
+  for (const delivery of arrived) receive(profile, delivery);
   const news: News = {
     arrived,
     next: nextDeliveries(profile),
@@ -136,6 +136,13 @@ export function afterRun(before: Profile, run: Run): { profile: Profile; news: N
     fooled: running.fooled,
   };
   return { profile: { ...profile, running: run.phase === 'won' ? running : null }, news };
+}
+
+/** The page after the run shows it, so from now on this player knows it. */
+function receive(profile: Profile, { deed, lamps, tricks }: Delivery): void {
+  profile.arrived.push(deed);
+  see(profile.lamps, lamps);
+  see(profile.tricks, tricks);
 }
 
 /** Whoever wins and stays up comes here twice: then only the records can still change. */

@@ -28,10 +28,10 @@
   flex: none;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   height: 84px;
   margin-top: 16px;
-  padding: 13px 24px 12px 58px;
+  padding: 13px 18px 12px 52px;
   background: 0 0 / 100% 100% no-repeat;
   color: #3c2a63;
   font: 400 38px/1 var(--num);

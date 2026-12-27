@@ -44,6 +44,15 @@ describe('what a deed opens', () => {
     expect(rangeOf(profile).strings).toHaveLength(7);
   });
 
+  it('is known from then on, but not yours', () => {
+    const { profile, news } = playOn(veteran);
+    for (const { lamps, tricks } of news.arrived) {
+      expect(profile.lamps.seen).toEqual(expect.arrayContaining(lamps));
+      expect(profile.tricks.seen).toEqual(expect.arrayContaining(tricks));
+    }
+    expect(profile.lamps.owned).toEqual([]);
+  });
+
   it('can be seen one run ahead', () => {
     const { profile, news } = playOn(veteran);
     expect(news.next).toEqual(nextDeliveries(profile));

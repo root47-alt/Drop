@@ -9,7 +9,7 @@ import { weigh } from '../engine/words.ts';
 import type { Game } from '../game.ts';
 import { dailyOf, dayOf } from '../rules/daily.ts';
 import type { Run } from '../rules/model.ts';
-import { FIRST_PLAN, isNewcomer, type DayResult } from '../rules/profile.ts';
+import { FIRST_PLAN, isNewcomer, newOnTheWall, type DayResult } from '../rules/profile.ts';
 import { stringKind } from '../rules/strings.ts';
 import { collectionPage } from '../table/collection.ts';
 import { mayStartAnew, resumeRun, startPlan } from '../table/flow.ts';
@@ -61,7 +61,7 @@ export function titleEntries(g: Game, title: TitleActions): Entry[] {
     ...(table ? [goOn(g, table, title)] : []),
     play(title),
     tonight(g, title),
-    collection(title),
+    collection(g, title),
     ...(DEMO ? [store()] : []),
     ...forever,
   ];
@@ -117,13 +117,17 @@ function tonight(g: Game, title: TitleActions): Entry {
 const wayOfTheDay = (g: Game, { won, night, watts }: DayResult): string =>
   g.tr(won ? TITLE.dailyWon : TITLE.dailyDone, { n: night, watts: amount(watts) });
 
-const collection = (title: TitleActions): Entry => ({
-  text: TITLE.collection,
-  icon: 'heart',
-  go: 'collection',
-  look: { eyes: 'calm', ant: 'calm', wings: 'open' },
-  pick: () => title.turnTo(collectionPage),
-});
+function collection(g: Game, title: TitleActions): Entry {
+  const { length: n } = newOnTheWall(g.data.profile);
+  return {
+    text: TITLE.collection,
+    sub: n ? g.tr(n === 1 ? TITLE.newLamp : TITLE.newLamps, { n }) : undefined,
+    icon: 'heart',
+    go: 'collection',
+    look: { eyes: 'calm', ant: 'calm', wings: 'open' },
+    pick: () => title.turnTo(collectionPage),
+  };
+}
 
 const store = (): Entry => ({
   text: demo.store,

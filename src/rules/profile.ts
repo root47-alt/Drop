@@ -63,6 +63,8 @@ export interface Profile {
   bestWatts: number;
   bestNight: number;
   lamps: Met<LampId>;
+  /** Lamps that have shone on the wall of the collection already. The others light up at the next visit. */
+  admired: LampId[];
   tricks: Met<TrickId>;
   stickers: Met<StickerId>;
   /** House rules this player has lived through. */
@@ -91,6 +93,7 @@ export const newProfile = (): Profile => ({
   bestWatts: 0,
   bestNight: 0,
   lamps: nothingMet(),
+  admired: [],
   tricks: nothingMet(),
   stickers: nothingMet(),
   houseRules: [],
@@ -114,6 +117,7 @@ export function completeProfile(saved: Partial<Profile> = {}): Profile {
     deeds: known(DEED_IDS, all.deeds),
     arrived: known(DEED_IDS, saved.arrived ?? all.deeds),
     lamps: met(LAMP_IDS, all.lamps),
+    admired: known(LAMP_IDS, all.admired),
     tricks: met(TRICK_IDS, all.tricks),
     stickers: met(STICKER_IDS, all.stickers),
     houseRules: known(HOUSE_RULE_IDS, all.houseRules),
@@ -170,6 +174,10 @@ export function bestWith(profile: Profile, start: StringId): (Best & { tariff: n
   );
   return results[0] ?? null;
 }
+
+/** Lamps that this player has got since the last visit to the collection. */
+export const newOnTheWall = ({ lamps, admired }: Profile): LampId[] =>
+  lamps.owned.filter((id) => !admired.includes(id));
 
 /** Who has never finished a run gets no questions before the first one. */
 export const isNewcomer = ({ runs }: Profile): boolean => runs === 0;

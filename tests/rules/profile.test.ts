@@ -10,6 +10,7 @@ import {
   completeProfile,
   FIRST_PLAN,
   hardestOpenTariff,
+  newOnTheWall,
   newProfile,
   openedBy,
   rangeOf,
@@ -98,6 +99,7 @@ describe('the books of a run', () => {
     expect(profile.lamps).toEqual({ seen: ['gold', 'eye', 'moth'], owned: ['gold', 'eye'] });
     expect(profile.tricks).toEqual({ seen: ['photo'], owned: [] });
     expect(profile.running!.firsts).toEqual(['gold', 'eye']);
+    expect(newOnTheWall({ ...profile, admired: ['gold'] })).toEqual(['eye']);
     expect(keepBooks(profile, run).running!.firsts).toEqual(['gold', 'eye']);
   });
 
