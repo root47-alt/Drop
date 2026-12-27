@@ -112,7 +112,10 @@ export const night5: NightScript = {
     { tell: t('The only candle you own came off a birthday cake. It is a 9.', 'La única vela que tienes es de un pastel de cumpleaños. Es un 9.') },
     { ask: [
       { t: t('Lumi.', 'Lumi.'), then: [{ tell: t('You say it no louder than across the table. The bumping stops.', 'Lo dices sin levantar la voz, como si la tuvieras enfrente. Los golpes paran.') }] },
-      { t: t('Hold the candle to the glass', 'Acercar la vela al vidrio'), then: [{ tell: t('You hold a burning 9 up to the glass. Out in the dark, something changes direction.', 'Levantas un 9 prendido frente al vidrio. Afuera, a oscuras, algo cambia de rumbo.') }] },
+      { t: t('Hold the candle to the glass', 'Acercar la vela al vidrio'), then: [
+        { fx: 'candle-up' }, { fx: 'see-window' }, { tell: t('You hold a burning 9 up to the glass. Out in the dark, something changes direction.', 'Levantas un 9 prendido frente al vidrio. Afuera, a oscuras, algo cambia de rumbo.'), meanwhile: [{ at: 0.72 }, { pose: { body: 'gone', eyes: 'wide', look: 'candle', mouth: 'none', ant: 'up' } }] },
+        { fx: 'candle-down' }, { fx: 'far' },
+      ] },
       { t: t('Whistle the tune she hums', 'Silbar lo que ella tararea'), then: [
         { tell: t('You get one note wrong. From somewhere near the drainpipe, somebody corrects you.', 'Te sale mal una nota. Desde algún lugar cerca de la cañería, alguien te corrige.') }, { fx: 'hum' },
       ] },

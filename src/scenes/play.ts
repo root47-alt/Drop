@@ -26,7 +26,7 @@ const HUM: Record<string, string> = { happy: 'happy', sly: 'sly', wide: 'gasp', 
 export function humFor(g: Game, p?: Pose, loud = 1, say?: T): void { const L = g.world.lumi; const m = say && TILDE.test(g.tr(say)) ? 'coo' : p?.mouth === 'laugh' ? 'giggle' : p?.mouth === 'grin' && p.eyes !== 'sly' ? 'proud' : HUM[p?.eyes ?? L.lastPose.eyes ?? 'calm'] ?? 'happy'; g.snd.hum(m, { vol: loud }); }
 
 /** Your lamp hangs up on the left, the window is behind her. Beyond 1 her lids cut the irises, so that one sees at once where she looks. */
-const LOOK = { you: { x: 0, y: 0.12 }, lamp: { x: -1.35, y: -1.2 }, window: { x: 1.4, y: -0.5 }, table: { x: 0, y: 1.4 }, candle: { x: -1.45, y: 1 }, hand: { x: -1.35, y: 1.35 }, ceiling: { x: 0.12, y: -1.8 }, paper: { x: -1.4, y: 0.5 }, fridge: { x: 1.45, y: 0.2 } };
+const LOOK = { you: { x: 0, y: 0.12 }, lamp: { x: -1.35, y: -1.2 }, window: { x: 1.4, y: -0.5 }, table: { x: 0, y: 1.4 }, candle: { x: -1.45, y: 1 }, hand: { x: -1.35, y: 1.35 }, ceiling: { x: 0.12, y: -1.8 }, paper: { x: -1.4, y: 0.5 }, fridge: { x: 1.45, y: 0.2 }, phone: { x: -1.45, y: 1.25 } };
 /** A paper stands on her left hand's side or on the other one, she looks where it is. */
 const toward = (l: keyof typeof LOOK): { x: number; y: number } => (l === 'paper' && cutSide() > 0 ? { x: -LOOK.paper.x, y: LOOK.paper.y } : LOOK[l]);
 /** Poses that move her in or out of the room also move the darkness. */

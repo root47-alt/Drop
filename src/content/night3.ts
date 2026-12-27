@@ -111,14 +111,14 @@ export const night3: NightScript = {
   before: [
     null,
     [{ if: { again: true }, then: [
-      { pose: { eyes: 'wide', ant: 'up' }, ms: 400 },
+      { fx: 'phone' }, { pose: { eyes: 'wide', look: 'phone', ant: 'up' }, ms: 400 },
       { tell: t('Your phone lights up. Noa: "weird question. do you have one of my spoons?"', 'Se prende tu cel. Noa: "pregunta rara. ¿tienes una de mis cucharas?"') },
       { pose: { eyes: 'away', ant: 'flat', wings: 'fold' }, ms: 600 },
-      { tell: t('You send a photo of your drawer. Noa: "third from the left."', 'Le mandas una foto de tu cajón. Noa: "la tercera de la izquierda."') },
+      { tell: t('You send a photo of your drawer. Noa: "third from the left."', 'Le mandas una foto de tu cajón. Noa: "la tercera de la izquierda."'), meanwhile: [{ at: 0.5 }, { fx: 'phone' }] },
       { say: t('I left a LEAF! Did Noa mention the leaf?', '¡Dejé una HOJA de árbol! ¿Eso no te lo contó?'), pose: { eyes: 'wide', ant: 'up', wings: 'open' } },
-      { tell: t('Noa had not mentioned the leaf.', 'Noa no había dicho nada de la hoja.') },
+      { tell: t('Noa had not mentioned the leaf.', 'Noa no había dicho nada de la hoja.') }, { fx: 'no-phone' },
     ], else: [
-      { pose: { eyes: 'wide', ant: 'up' }, ms: 400 },
+      { fx: 'phone' }, { pose: { eyes: 'wide', look: 'phone', ant: 'up' }, ms: 400 },
       { tell: t('Your phone lights up. Noa: "is she there? count your spoons."', 'Se prende tu cel. Noa: "¿está ahí? cuenta las cucharas."') },
       { pose: { eyes: 'away', ant: 'calm', wings: 'fold' }, ms: 400 },
       { tell: t('Lumi puts the spoon behind her back.', 'Lumi esconde la cuchara detrás de la espalda.') },
@@ -135,7 +135,7 @@ export const night3: NightScript = {
           { say: t('Scams SELL you things. Mommy only TAKES them.', 'Las estafas te VENDEN cosas. Mami solo se las LLEVA.'), pose: { eyes: 'closed', wings: 'open' } },
         ] },
       ] },
-      { say: t('No PHONES at the table.~ It can go and glow at its OWN mommy.', 'En la mesa NO se usa el teléfono.~ Que vaya a brillarle a SU mami.'), pose: { eyes: 'away', ant: 'flat', body: 'sit', wings: 'fold' } },
+      { say: t('No PHONES at the table.~ It can go and glow at its OWN mommy.', 'En la mesa NO se usa el teléfono.~ Que vaya a brillarle a SU mami.'), pose: { eyes: 'cross', look: 'phone', ant: 'flat', body: 'sit', wings: 'fold' } }, { fx: 'no-phone' },
     ] }],
     [{ if: { again: true }, then: [
       { say: t('Did Mommy ever tell you about her LANDLORD?~ You know where to gasp.', '¿Mami ya te contó lo de su CASERO?~ Ya sabes dónde asustarte.'), pose: { body: 'lean', eyes: 'happy', ant: 'up', wings: 'open' } },
