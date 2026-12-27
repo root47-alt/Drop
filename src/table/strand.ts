@@ -73,6 +73,8 @@ export class Strand implements Lights {
   power = 1;
   private powerNow = 1;
   private readonly current = new Current(cableHeight);
+  /** Without the signs that are only needed for playing. */
+  private isDecoration = false;
   /** She keeps a finger on this lamp tonight. */
   touched: number | null = null;
   private readonly cable: Tex;
@@ -102,6 +104,17 @@ export class Strand implements Lights {
       hanging.lamp = lamp?.id ?? null;
       hanging.lit = !!lamp && !lamp.dark;
       hanging.kissed = table.kissed.includes(socket);
+    });
+  }
+
+  /** Hangs up these lamps, all of them lit, with nothing that belongs to a game. */
+  hang(lamps: readonly LampId[]): void {
+    this.isDecoration = true;
+    this.power = this.powerNow = 1;
+    this.hangings.forEach((hanging, socket) => {
+      hanging.lamp = lamps[socket] ?? null;
+      hanging.lit = hanging.lamp !== null;
+      hanging.glow.snap(hanging.lit ? 1 : 0);
     });
   }
 
@@ -260,7 +273,7 @@ export class Strand implements Lights {
 
   /** A coloured lamp gives one of her parts one more lie. Its sign hangs at the socket. */
   private drawParts(hung: Mat, { lamp }: Hanging): void {
-    if (!lamp) return;
+    if (!lamp || this.isDecoration) return;
     PARTS_OF_COLOUR[lampKind(lamp).colour].forEach((part, nth) => {
       const sign = this.art.stamp[part];
       const at = place(-40, 16 + nth * 38, -0.12, 0.27, 0.27, sign.w / 2, sign.h / 2);
