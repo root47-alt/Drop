@@ -1,6 +1,6 @@
 /**
  * The street outside your window when the power is back and everybody had tried the switch: two rows of houses down to the end of it, and every window lit.
- * Drawn in pixels of the painted sky. The windows come in four pictures, so that they go on a few at a time.
+ * Drawn in pixels of the painted sky. The windows come in four pictures, so that they go on a few at a time, and each picture is only drawn when it is needed: nobody notices a tenth of the work.
  */
 import { INK, shape, stroke, type P2 } from './brush.ts';
 
@@ -14,14 +14,15 @@ const ROWS: readonly (readonly [side: number, d0: number, d1: number, roof: numb
 ];
 const LIGHT = ['#ffd66f', '#ffc355', '#ffe6a4', '#ffb060', '#ffd66f', '#ff9fbc', '#ffe6a4', '#ffc355', '#ffb060', '#fff2cc', '#ffd66f', '#a9d9ff'];
 
-export function streetArt(): { houses: HTMLCanvasElement; lit: HTMLCanvasElement[] } {
+export function streetArt(): { houses: HTMLCanvasElement; lit: (() => HTMLCanvasElement)[] } {
   const make = (): [HTMLCanvasElement, CanvasRenderingContext2D] => { const e = document.createElement('canvas'); e.width = W; e.height = H; return [e, e.getContext('2d')!]; };
-  const [houses, c] = make(), lit = [0, 1, 2, 3].map(make); let n = 7; const rnd = (): number => { n = (n * 16807) % 2147483647; return n / 2147483647; }; for (let i = 0; i < 5; i++) rnd();
+  const [houses, c] = make(), lit: ((g: CanvasRenderingContext2D) => void)[][] = [[], [], [], []]; let n = 7; const rnd = (): number => { n = (n * 16807) % 2147483647; return n / 2147483647; }; for (let i = 0; i < 5; i++) rnd();
   const line = (g: CanvasRenderingContext2D, a: P2, b: P2, w: number, w2: number, col = INK): void => stroke(g, [[a[0], a[1], w], [(a[0] + b[0]) / 2 + rnd() * 1.2 - 0.6, (a[1] + b[1]) / 2 + rnd() * 1.2 - 0.6, (w + w2) / 2], [b[0], b[1], w2]], col, 0.7, Math.floor(rnd() * 90));
   // The street itself, and the house at its end.
   shape(c, [at(-1, 7.6, 1040), at(1, 7.6, 1040), [W + 60, H + 60], [-60, H + 60]], '#1c1733', false); for (let i = 0; i < 9; i++) { const x = V[0] + (rnd() - 0.5) * 60, y = 540 + i * 11; line(c, [x - 6 - i * 2, y], [x + 8 + i * 3, y + 1], 0.6, 2, i % 2 ? '#8d6a4e' : '#4d4276'); } const end: P2[] = [at(-1, 7.6, 40), [V[0], 384], at(1, 7.6, 40), at(1, 7.6, 1040), at(-1, 7.6, 1040)]; shape(c, end, '#6a5d95', false); line(c, end[0], end[1], 3, 3.4); line(c, end[1], end[2], 3.4, 3);
-  const pane = (q: readonly P2[], size: number, plain = false): void => {
-    const g = lit[Math.floor(rnd() * 4)][1], col = LIGHT[Math.floor(rnd() * LIGHT.length)], j = (p: P2, k: number): P2 => [p[0] + (rnd() - 0.5) * k, p[1] + (rnd() - 0.5) * k], p = q.map((x) => j(x, size * 0.05)), mix = (u: number, v: number): P2 => { const a: P2 = [p[0][0] + (p[1][0] - p[0][0]) * u, p[0][1] + (p[1][1] - p[0][1]) * u], b: P2 = [p[3][0] + (p[2][0] - p[3][0]) * u, p[3][1] + (p[2][1] - p[3][1]) * u]; return [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v]; };
+  const pane = (q: readonly P2[], size: number, plain = false): void => { lit[Math.floor(rnd() * 4)].push((g) => light(g, q, size, plain)); };
+  const light = (g: CanvasRenderingContext2D, q: readonly P2[], size: number, plain: boolean): void => {
+    const col = LIGHT[Math.floor(rnd() * LIGHT.length)], j = (p: P2, k: number): P2 => [p[0] + (rnd() - 0.5) * k, p[1] + (rnd() - 0.5) * k], p = q.map((x) => j(x, size * 0.05)), mix = (u: number, v: number): P2 => { const a: P2 = [p[0][0] + (p[1][0] - p[0][0]) * u, p[0][1] + (p[1][1] - p[0][1]) * u], b: P2 = [p[3][0] + (p[2][0] - p[3][0]) * u, p[3][1] + (p[2][1] - p[3][1]) * u]; return [a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * v]; };
     g.save(); g.shadowColor = col; g.shadowBlur = 3 + size * 0.16; shape(g, p, col, false); g.restore(); if (plain) return; g.save(); g.beginPath(); p.forEach((x, i) => (i ? g.lineTo(x[0], x[1]) : g.moveTo(x[0], x[1]))); g.closePath(); g.clip();
     // Whoever lives there: curtains, a plant, a cat, somebody who still has a hand on the switch.
     const who = rnd(), dark = 'rgba(74,34,70,.86)'; if (size > 16) { if (who < 0.34) { const cloth = rnd() < 0.5 ? '#e4577f' : '#c9824c'; shape(g, [mix(-0.05, -0.05), mix(0.34, -0.05), mix(0.2, 0.5), mix(0.26, 1.05), mix(-0.05, 1.05)], cloth); shape(g, [mix(1.05, -0.05), mix(0.68, -0.05), mix(0.82, 0.5), mix(0.74, 1.05), mix(1.05, 1.05)], cloth); }
@@ -39,6 +40,6 @@ export function streetArt(): { houses: HTMLCanvasElement; lit: HTMLCanvasElement
     const step = 0.21 * d0; for (let d = d0 + 0.07 * d0; d + step * 0.6 < d1; d += step) for (let y = roof + first; y < 1000; y += 98) { const q = [at(side, d, y), at(side, d + step * 0.56, y), at(side, d + step * 0.56, y + 60), at(side, d, y + 60)] as const; if (q[0][1] > H + 10) continue; pane(side < 0 ? q : [q[1], q[0], q[3], q[2]], 46 / d); }
   }
   // Far down there is the bus.
-  { const g = lit[2][1], [x, y] = [V[0] - 7, 556]; shape(c, [[x - 11, y - 20], [x + 11, y - 20], [x + 12, y + 7], [x - 12, y + 7]], '#c2466f', false); for (const [a, b] of [[[x - 11, y - 20], [x + 11, y - 20]], [[x + 11, y - 20], [x + 12, y + 7]], [[x + 12, y + 7], [x - 12, y + 7]], [[x - 12, y + 7], [x - 11, y - 20]]] as const) line(c, a as P2, b as P2, 1.8, 1.8); shape(g, [[x - 8, y - 10], [x + 8, y - 10], [x + 8.5, y - 1], [x - 8.5, y - 1]], '#fff2cc', false); g.fillStyle = '#fff2cc'; g.shadowColor = '#ffe6a4'; g.shadowBlur = 7; for (const s of [-8, 8]) { g.beginPath(); g.arc(x + s, y + 3.6, 1.9, 0, 7); g.fill(); } g.shadowBlur = 0; g.font = '700 8px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffd66f'; g.fillText('9', x, y - 12.4); }
-  return { houses, lit: lit.map(([e]) => e) };
+  { const [x, y] = [V[0] - 7, 556]; shape(c, [[x - 11, y - 20], [x + 11, y - 20], [x + 12, y + 7], [x - 12, y + 7]], '#c2466f', false); for (const [a, b] of [[[x - 11, y - 20], [x + 11, y - 20]], [[x + 11, y - 20], [x + 12, y + 7]], [[x + 12, y + 7], [x - 12, y + 7]], [[x - 12, y + 7], [x - 11, y - 20]]] as const) line(c, a as P2, b as P2, 1.8, 1.8); lit[2].push((g) => { shape(g, [[x - 8, y - 10], [x + 8, y - 10], [x + 8.5, y - 1], [x - 8.5, y - 1]], '#fff2cc', false); g.fillStyle = '#fff2cc'; g.shadowColor = '#ffe6a4'; g.shadowBlur = 7; for (const s of [-8, 8]) { g.beginPath(); g.arc(x + s, y + 3.6, 1.9, 0, 7); g.fill(); } g.shadowBlur = 0; g.font = '700 8px sans-serif'; g.textAlign = 'center'; g.fillStyle = '#ffd66f'; g.fillText('9', x, y - 12.4); }); }
+  return { houses, lit: lit.map((list) => () => { const [e, g] = make(); for (const f of list) f(g); return e; }) };
 }
