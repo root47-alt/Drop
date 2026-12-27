@@ -760,7 +760,7 @@ export const LAMPS = {
   }),
   rainbow: lamp({
     name: t('Rainbow bulb', 'Foco arcoíris'),
-    text: t('Counts as every colour.', 'Cuenta como todos los colores.'),
+    text: t('Counts as every color.', 'Cuenta como todos los colores.'),
     colour: 'every',
     price: 6,
     deed: 'fourColours',

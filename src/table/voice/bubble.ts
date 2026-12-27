@@ -15,7 +15,8 @@ export type Tongue = 'say' | 'write';
 export interface Line {
   text: string;
   tongue: Tongue;
-  side: Side;
+  /** Beside her head, or (only what she writes) on the table in front of her. */
+  side: Side | 'front';
   /** 0 to 4, like Mood.level: her letters sway, and from 3 on you see them twice. */
   dizzy: number;
 }
@@ -27,6 +28,8 @@ const PLACE: Record<Tongue, { out: number; bottom: number }> = {
   say: { out: 200, bottom: 520 },
   write: { out: 176, bottom: 560 },
 };
+/** The lower end of a paper that lies in front of her. */
+const IN_FRONT = 1068;
 /** A line with more rows than this gets smaller letters, or it would grow up into the lamps. */
 const MOST_ROWS = 4;
 /** The tail ends at the corner of her lips: so far from the place where the dotted lines of her mouth begin. */
@@ -79,17 +82,17 @@ export class Bubble {
   }
 
   /** Puts the text beside her head and paints what is behind it. All sizes are known only now. */
-  private place(el: HTMLElement, text: HTMLElement, { tongue, side }: Line): void {
+  private place(el: HTMLElement, text: HTMLElement, line: Line): void {
     el.classList.toggle('long', rowsOf(text).length > MOST_ROWS);
     // As wide as its longest row, and a little more, because these sizes are rounded.
     text.style.width = `${Math.max(...rowsOf(text).map((row) => row.w)) + 3}px`;
     const rows = rowsOf(text);
-    const { out, bottom } = PLACE[tongue];
-    const left = side === 'right' ? MIDDLE + out : MIDDLE - out - el.offsetWidth;
-    const top = bottom - el.offsetHeight;
+    const corner = cornerOf(el, line);
+    const [left, top] = corner;
     Object.assign(el.style, { left: `${left}px`, top: `${top}px` });
-    if (tongue === 'write') el.style.backgroundImage = torn(el.offsetWidth, el.offsetHeight, rows.length + 2);
-    else el.prepend(this.paintBehind(text, rows, side, [left, top]));
+    if (line.side === 'front' || line.tongue === 'write')
+      el.style.backgroundImage = torn(el.offsetWidth, el.offsetHeight, rows.length + 2);
+    else el.prepend(this.paintBehind(text, rows, line.side, corner));
   }
 
   private paintBehind(
@@ -162,6 +165,14 @@ export class Bubble {
       })
       .then(() => el.remove());
   }
+}
+
+/** The top left corner of a line on the stage. */
+function cornerOf({ offsetWidth, offsetHeight }: HTMLElement, { tongue, side }: Line): [number, number] {
+  if (side === 'front') return [MIDDLE - offsetWidth / 2, IN_FRONT - offsetHeight];
+  const { out, bottom } = PLACE[tongue];
+  const left = side === 'right' ? MIDDLE + out : MIDDLE - out - offsetWidth;
+  return [left, bottom - offsetHeight];
 }
 
 /** Where the browser has broken the lines. */

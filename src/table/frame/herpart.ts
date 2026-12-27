@@ -1,11 +1,10 @@
 /** Her part of the result page: in the dark with your lamps, or asleep on your table. */
 import type { Bark, Pose } from '../../content/types.ts';
-import { MUMBLES } from '../../content/mumbles.ts';
 import { SHE_JUST_WON, SHE_WAKES_UP, SHE_WON, WON_WITH_TARIFF } from '../../content/results.ts';
 import type { Game } from '../../game.ts';
 import type { Run } from '../../rules/model.ts';
-import { hearMumble } from '../../rules/books.ts';
 import type { CardTable } from '../cardtable.ts';
+import { nextMumble } from '../moments/sleeptalk.ts';
 import type { Dimmer } from './dimmer.ts';
 import type { FrameSounds } from './sounds.ts';
 
@@ -56,13 +55,8 @@ export async function sheSleeps({ table, room, sounds }: HerStage): Promise<void
   sounds.sheSleeps();
   g.world.dust(30);
   await darken(g, room, DARKNESS.won, 600);
-  const mumble = g.bag('result.mumble', MUMBLES);
-  if (mumble) {
-    sleeper.stir();
-    g.ui.put('writing', mumble.write);
-    g.data.profile = hearMumble(g.data.profile, mumble.id);
-    g.store();
-  }
+  sleeper.stir();
+  g.ui.put('writing', nextMumble(g));
   await g.wait(700);
 }
 
