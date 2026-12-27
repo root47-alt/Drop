@@ -108,7 +108,7 @@ export class Duel {
   }
   private marksBow(): void { for (const c of this.s.lumi) { const v = this.g.world.cards.get(c.id); if (v) v.bow = c.bow; } }
   private buttons(on: boolean): void { const { g } = this, feedOk = on && !this.o.practice && !this.o.candle && !this.o.quiet && (g.run!.endless || (this.knows('light') && !this.early)) && canFeed(this.s, lights(this.r)); this.hud.canFeed(feedOk, S.light, !this.s.cfg.acting.length); this.hud.canTake(on && g.input.mode === 'touch' && this.sel >= 0, this.torch ? S.look : S.take); this.hud.tricks(this.r.tricks, (id) => on && usable(this.s, id, this.ctx()) === 'ok'); }
-  private ctx() { return { before: this.before, wool: this.wool, letter: this.letter, lifted: this.g.world.liftedYou >= 0 ? this.g.world.liftedYou : null }; }
+  private ctx() { return { before: this.before, wool: this.wool, letter: this.letter, torch: this.torch, lifted: this.g.world.liftedYou >= 0 ? this.g.world.liftedYou : null }; }
   private lookAt(id: number): { x: number; y: number } { const [x, y] = this.g.world.cardSpot(id); return { x: clamp((x - 960) / 330, -1, 1), y: clamp((y - 430) / 260, 0.2, 1) }; }
 
   /** Select a card: her eyes jump at once, her body answers after a short rest. `you`: it was the player, who has moved on from what stood there. */
@@ -139,7 +139,8 @@ export class Duel {
       const end = (a: Act) => { g.spot = ''; off(); this.hud.hint(''); g.ticks.delete(tick); this.hud.onFeed = () => {}; this.hud.onTake = () => {}; this.hud.onTrick = () => {}; this.hud.leaveTricks(); grip.end(); this.calls = this.early = false; done(a); };
       const grab = () => { if (this.sel >= 0 && performance.now() - born > 250) end({ take: this.sel }); }; // the click that ended a line is not the click that takes a card
       const may = () => !this.hud.feed.classList.contains('off'); const start = (i: number) => i >= 0 && may() && grip.start(i);
-      const tick = (dt: number) => grip.tick(dt);
+      /** As long as the flashlight is on, its paper comes back after everything else that is said. */ const lamp = () => { const { ui } = g; if (this.torch && !ui.talking && !Object.values(ui.lines).some((l) => l.on)) ui.put('paper', S.torch); };
+      const tick = (dt: number) => { grip.tick(dt); lamp(); };
       const near = (p: Pt): number => { let best = -1, d = 1e9; for (const id of w.hers) { const [x] = w.cardSpot(id); const q = Math.abs(p.x - x); if (q < d) { d = q; best = id; } } return best; };
       const tryTrick = (id: TrickId) => { const why = usable(this.s, id, this.ctx()); if (why === 'ok') end({ trick: id }); else this.hud.refuse(id, S.why[why]); };
       const off = g.listen({
