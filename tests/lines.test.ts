@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextLine } from '../src/game/lines.ts';
+import { listName, nextLine } from '../src/game/lines.ts';
 
 describe('her lines at the table', () => {
   it('never come twice in a night, whatever was left in the bag, and then she is silent', () => {
@@ -10,5 +10,8 @@ describe('her lines at the table', () => {
   });
   it('do not mix up two lists, and survive a list that has become shorter', () => {
     const told = ['a#0'], bags: Record<string, number[]> = { b: [0, 7, 9] }; expect(nextLine(bags, told, 'b', 2)).toBe(0); expect(nextLine(bags, told, 'b', 2)).toBe(1); expect(nextLine(bags, told, 'b', 2)).toBe(-1); expect(nextLine(bags, told, 'a', 1)).toBe(-1); expect(nextLine(bags, told, 'c', 0)).toBe(-1);
+  });
+  it('are remembered under one name for the same words: what she writes without a mouth is never mixed up with what the mouth says', () => {
+    expect(listName(6, 'q', 'won')).toBe('n6q.won'); expect(new Set([listName(6, '', 'won'), listName(6, 'q', 'won'), listName(5, 'c', 'won'), listName('x', '', 'won')]).size).toBe(4);
   });
 });

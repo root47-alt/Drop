@@ -13,7 +13,7 @@ import { canvas } from './slate.ts';
  * Things that lie about: hers in your room, presents on her side of the table, and whatever the story puts down. A scene only says that a thing is there (world.things) or not. It comes and goes by itself, a little softer than a cut.
  */
 export type Thing = 'umbrella' | 'toaster' | 'spoons' | 'leaves' | 'slippers' | /** Presents from Watt's shop: on her side of the table, and around the neck of your lamp. */ 'mug' | 'bean' | 'scarf'
-  /** What a story puts on the table. */ | 'leaf' | 'leaf2' | 'tin' | /** Yours, and they stick out of her tin. */ 'stolen-spoon' | 'stolen-bill' | 'plate' | 'crumbs' | 'tube' | 'bike' | /** Your toaster with its lever down, and with two slices standing in it. */ 'toasting' | 'toasted'
+  /** What a story puts on the table. */ | 'leaf' | 'leaf2' | 'tin' | /** Yours, and they stick out of her tin. */ 'stolen-spoon' | 'stolen-bill' | 'plate' | 'crumbs' | 'tube' | 'bike' | /** Second week: more of the bicycle. It leans on the other side of the table, or stands next to her when she is outside. */ 'wheel' | /** Your toaster with its lever down, and with two slices standing in it. */ 'toasting' | 'toasted'
   /** The birthday candle: it stands there without a flame too. The stub of last week, on the window sill. */ | 'candle' | 'stub';
 /** The foot of each picture, how wide it is and how it is turned. */
 interface Place { x: number; y: number; s: number; r?: number; px?: number; py?: number; on?: 'table' | 'lamp'; /** It lies flat: how much of its height is left. */ flat?: number; /** Its picture, when it has another name. */ pic?: string; /** It stands in another thing and throws no shadow of its own. */ inside?: true; draw?: (score: readonly [you: number, her: number]) => HTMLCanvasElement; /** It stands in the middle of the table, between her and you. When there are cards it stands here instead. */ side?: { x: number; y: number; s: number } }
@@ -21,7 +21,7 @@ interface Place { x: number; y: number; s: number; r?: number; px?: number; py?:
 const IN_TIN = { w: 348, h: 383, top: 130, side: 60 } as const, WIDER = (IN_TIN.w + 2 * IN_TIN.side) / IN_TIN.w;
 const GRILL = { x: 1000, y: 1022, s: 336, px: 0.44, on: 'table', pic: 'props/toaster0', side: { x: 1668, y: 1012, s: 232 } } as const;
 export const THINGS: Record<Exclude<Thing, 'candle'>, Place> = {
-  toaster: { x: 1512, y: 652, s: 128 }, leaves: { x: 1650, y: 655, s: 98 }, spoons: { x: 404, y: 644, s: 92, r: -0.12 }, umbrella: { x: 1604, y: 792, s: 290, r: -1.92, px: 0.45, py: 0.3 }, slippers: { x: 1790, y: 842, s: 150 }, stub: { x: 1130, y: 692, s: 52, pic: ' ' },
+  toaster: { x: 1512, y: 652, s: 128 }, leaves: { x: 1650, y: 655, s: 98 }, spoons: { x: 404, y: 644, s: 92, r: -0.12 }, umbrella: { x: 1604, y: 792, s: 290, r: -1.92, px: 0.45, py: 0.3 }, slippers: { x: 1790, y: 842, s: 150 }, stub: { x: 1130, y: 692, s: 52, pic: ' ' }, wheel: { x: 1636, y: 866, s: 420, r: 0.05, draw: wheel },
   mug: { x: 420, y: 850, s: 124, on: 'table' }, bean: { x: 590, y: 850, s: 58, on: 'table' }, scarf: { x: 110, y: -34, s: 176, py: 0, on: 'lamp' },
   leaf: { x: 640, y: 872, s: 104, r: 1.2, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, leaf2: { x: 790, y: 902, s: 96, r: -1.35, py: 0.5, flat: 0.5, on: 'table', pic: 'cut/leaf' }, tin: { x: 1500, y: 896, s: 250, on: 'table', pic: 'cut/tin' }, 'stolen-spoon': { x: 1500, y: 896.1, s: 250 * WIDER, on: 'table', inside: true, draw: spoon }, 'stolen-bill': { x: 1500, y: 896.2, s: 250 * WIDER, on: 'table', inside: true, draw: letter }, plate: { x: 960, y: 985, s: 330, on: 'table', pic: 'cut/toast', side: { x: 1650, y: 1000, s: 256 } }, toasting: GRILL, toasted: GRILL,
   crumbs: { x: 1480, y: 930, s: 190, py: 0.5, flat: 0.55, on: 'table', draw: crumbs }, tube: { x: 1500, y: 905, s: 330, r: -0.04, on: 'table', draw: tube }, bike: { x: 1450, y: 880, s: 132, r: 0.1, on: 'table', pic: 'cut/bike' },
@@ -47,7 +47,7 @@ export class Things {
   /** Something stands in the middle of the table: her arms have no place there. */
   get inMiddle(): boolean { return !this.cards && [...this.set].some((x) => x !== 'candle' && !!THINGS[x].side); }
   /** 0 to 1: how hot it is under her chin. */ get heat(): number { return (this.now.get('toasting') ?? 0) * lerp(1, 0.34, this.aside); } /** Where the toaster stands. */ get grill(): P2 { return [lerp(GRILL.x, GRILL.side.x, this.aside), lerp(GRILL.y, GRILL.side.y, this.aside) - 240]; }
-  /** The bicycle light, while it is on for a moment. */ get red(): number { return this.there('bike') * Math.max(0, Math.sin(this.t * 5.2)) ** 0.35; }
+  /** The bicycle light on her, while it is on for a moment. When you play cards it leaves her alone: it blinks all night. */ get red(): number { return this.there('bike') * lerp(0.7, 0.2, this.aside) * Math.max(0, Math.sin(this.t * 5.2)) ** 0.35; }
   /** Up they come. */
   toast(): void { if (this.set.delete('toasting')) { this.set.add('toasted'); this.now.set('toasted', this.now.get('toasting') ?? 1); this.pop = 0; } }
   /** Without any coming and going. */
@@ -65,12 +65,14 @@ export class Things {
     this.tex.set(file, null); void (word ? mug(word).then((c) => this.g.tex(c, true)) : texture(this.g, `${file}.webp`)).then((x) => this.tex.set(file, x)).catch(() => {}); return null;
   }
   /** One of her things in the room, as dark as the room around it. */
-  room(v: Mat, paint: RGB): void {
+  room(v: Mat, paint: RGB, outside = false): void {
     const g = this.g; for (const [name, a0] of this.now) {
-      if (name === 'candle' || THINGS[name].on) continue; const a = name === 'toaster' ? a0 * (1 - Math.max(this.there('toasting'), this.there('toasted'))) : a0; const { x, y, s, r = 0, px = 0.5, py = 1 } = THINGS[name], t = name === 'stub' ? (this.sill ??= g.tex(numberCandle(9, 1).canvas, true)) : this.pic(name); if (!t) continue; const k = s / t.w;
+      if (name === 'candle' || THINGS[name].on || (name === 'wheel' && outside)) continue; const a = name === 'toaster' ? a0 * (1 - Math.max(this.there('toasting'), this.there('toasted'))) : a0; const { x, y, s, r = 0, px = 0.5, py = 1 } = THINGS[name], t = name === 'stub' ? (this.sill ??= g.tex(numberCandle(9, 1).canvas, true)) : this.pic(name); if (!t) continue; const k = s / t.w;
       if (name !== 'stub') g.sprite(this.art.glow, mul(v, place(x + 6, y - 6, 0, (s * 1.25) / 256, 0.16 * (s / 150), 128, 128)), { tint: [0.02, 0.01, 0.05], alpha: 0.75 * a }); g.sprite(t, mul(v, place(x, y, r, k, k, t.w * px, t.h * py)), { tint: [paint[0] * 1.04, paint[1] * 0.86, paint[2] * 1.1], alpha: a });
     }
   }
+  /** What she has with her on the other side of the window. */
+  outside(v: Mat, tint: RGB): void { const a = this.there('wheel'), t = a > 0.01 ? this.pic('wheel') : null; if (t) this.g.sprite(t, mul(v, place(1096, 706, 0.1, 0.56, 0.56, t.w / 2, t.h)), { tint, alpha: a }); }
   /** The scarf hangs on the lamp, which swings. */
   scarf(m: Mat, swing: number, alpha: number, tint: RGB): void { const a = this.there('scarf'), t = a > 0.01 ? this.pic('scarf') : null, q = THINGS.scarf; if (t) this.g.sprite(t, mul(m, place(q.x, q.y, -swing * 0.1, q.s / t.w, q.s / t.w, t.w / 2, 0)), { alpha: alpha * a, tint }); }
   /** Everything on the table, the far things first. `c` is the light there, `lit` how much of it there is. */
@@ -121,6 +123,20 @@ function tube([you, her]: readonly [number, number]): HTMLCanvasElement {
   stroke(c, [[84, 96, 4], [98, 72, 6], [122, 72, 6], [136, 94, 4], [84, 97, 5]], '#2a1240', 0.7, 6); stroke(c, [[110, 98, 5], [110, 112, 6]], '#2a1240', 0.7, 7); tally(166, 92, you); // a lampshade
   stroke(c, [[110, 176, 5], [88, 150, 7], [80, 172, 6], [108, 184, 4]], '#2a1240', 0.7, 8); stroke(c, [[112, 176, 5], [134, 150, 7], [142, 172, 6], [114, 184, 4]], '#2a1240', 0.7, 9); stroke(c, [[111, 160, 6], [111, 196, 4]], '#2a1240', 0.7, 10); tally(166, 170, her); // two wings
   return e;
+}
+/** Front wheel, fork, handlebar and bell of somebody's bicycle. Where the rest was, it ends. */
+function wheel(): HTMLCanvasElement {
+  const [e, c] = canvas(560, 640), C: P2 = [236, 424], ring = (a: number, b: number, w: number, col: string, seed: number): void => stroke(c, Array.from({ length: 25 }, (_, i) => [C[0] + a * Math.cos(i / 24 * 6.2832 + 0.7), C[1] + b * Math.sin(i / 24 * 6.2832 + 0.7), w * (0.88 + 0.2 * Math.sin(i * 1.9 + seed))] as const), col, 0.7, seed), PAINT = '#e9b23c', DARK = '#a86a1c', STEEL = '#cfc8e2';
+  const tube = (p: readonly (readonly [number, number, number])[], col: string, side: string, seed: number): void => { stroke(c, p.map(([x, y, w]) => [x, y, w + 13] as const), INK, 0.6, seed); stroke(c, p, col, 0.3, seed + 1); stroke(c, p.map(([x, y, w]) => [x + w * 0.24, y + w * 0.2, w * 0.34] as const), side, 0.5, seed + 2); };
+  for (let i = 0; i < 18; i++) { const a = i / 18 * 6.2832 + 0.12, b = a + (i % 2 ? 0.16 : -0.16); stroke(c, [[C[0] + 12 * Math.cos(b), C[1] + 13 * Math.sin(b), 4.4], [C[0] + 172 * Math.cos(a), C[1] + 184 * Math.sin(a), 3.4]], INK, 0.3, i); stroke(c, [[C[0] + 12 * Math.cos(b), C[1] + 13 * Math.sin(b), 2.2], [C[0] + 172 * Math.cos(a), C[1] + 184 * Math.sin(a), 1.6]], '#a49bc4', 0.3, i); }
+  ring(188, 201, 31, INK, 1); ring(171, 183, 12, STEEL, 2); ring(162, 173, 5, INK, 3); stroke(c, [[60, 372, 2], [96, 296, 5], [160, 246, 2]], '#6d5f8c', 0.6, 4);
+  // the frame, sawn off behind the head tube
+  tube([[332, 118, 22], [470, 146, 22]], PAINT, DARK, 5); tube([[326, 150, 24], [440, 262, 24]], PAINT, DARK, 8); for (const [x, y, r] of [[474, 146, 1.4], [446, 268, 2.3]] as const) { c.save(); c.translate(x, y); c.rotate(r - 1.57); c.globalCompositeOperation = 'destination-out'; c.beginPath(); c.moveTo(60, -40); for (const [u, v] of [[-3, -24], [6, -12], [-6, -3], [5, 7], [-5, 14], [4, 28]] as const) c.lineTo(u, v); c.lineTo(60, 40); c.fill(); c.restore(); stroke(c, [[x - 5, y - 15, 5], [x + 2, y, 7], [x - 7, y + 14, 4]], INK, 1, x); }
+  // the fork and the head tube
+  tube([[C[0], C[1], 13], [270, 300, 17], [312, 190, 19], [322, 150, 17]], PAINT, DARK, 11); tube([[320, 162, 26], [336, 96, 26]], PAINT, DARK, 14); c.fillStyle = INK; c.beginPath(); c.ellipse(C[0], C[1], 19, 20, 0, 0, 7); c.fill(); c.fillStyle = STEEL; c.beginPath(); c.ellipse(C[0] - 2, C[1] - 3, 9, 10, 0, 0, 7); c.fill();
+  // the handlebar, with a bell
+  tube([[336, 92, 12], [340, 66, 12]], STEEL, '#7d7598', 17); tube([[344, 62, 13], [386, 40, 13], [430, 50, 14], [470, 84, 14]], STEEL, '#7d7598', 20); tube([[344, 62, 13], [284, 34, 13], [216, 34, 13], [160, 70, 14]], STEEL, '#7d7598', 23); stroke(c, [[210, 36, 30], [176, 56, 34], [146, 88, 30]], INK, 0.6, 26); stroke(c, [[206, 34, 15], [174, 54, 19], [150, 80, 15]], '#e0568f', 0.4, 27); stroke(c, [[444, 56, 30], [466, 76, 34], [484, 108, 30]], INK, 0.6, 28); stroke(c, [[446, 58, 15], [466, 78, 19], [480, 100, 15]], '#e0568f', 0.4, 29);
+  c.fillStyle = INK; c.beginPath(); c.ellipse(276, 20, 27, 20, -0.1, 0, 7); c.fill(); c.fillStyle = '#e6e0f4'; c.beginPath(); c.ellipse(275, 17, 19, 13, -0.1, 0, 7); c.fill(); stroke(c, [[262, 12, 1], [270, 8, 4], [280, 8, 1]], '#ffffff', 0.4, 30); stroke(c, [[258, 26, 2], [276, 30, 5], [294, 24, 2]], '#8a80aa', 0.5, 31); return e;
 }
 /** What she has put into her tin (cut/tin.webp) is drawn in the pixels of that picture and ends at its front rim. */
 const inTin = (): [HTMLCanvasElement, CanvasRenderingContext2D] => { const [e, c] = canvas(IN_TIN.w + 2 * IN_TIN.side, IN_TIN.h + IN_TIN.top); c.translate(IN_TIN.side, 0); return [e, c]; }, RIM = (x: number): number => IN_TIN.top + (x < 160 ? lerp(206, 257, (x - 62) / 98) : lerp(257, 188, (x - 160) / 182));

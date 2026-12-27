@@ -1,7 +1,8 @@
 import { Spring, clamp, damp, lerp, smooth } from '../engine/ease.ts';
 import { Mesh, apply, mul, place, type Gfx, type Mat, type RGB, type Rim, type Tex } from '../engine/gfx.ts';
 import type { Ant, Body, Eyes, MouthShape, Pose, Wings } from '../content/types.ts';
-import { FACE_BOX, drawEyes, drawMouth, type EyeName, type FaceLook, type Strokes } from './face.ts';
+import { shape } from './brush.ts';
+import { FACE_BOX, drawEyes, drawMouth, lips, type EyeName, type FaceLook, type Strokes } from './face.ts';
 import { CUT_ROW, SEAM, isGesture, live, type Gesture, type GesturePieces, type GestureTex } from './gestures.ts';
 
 /** Where every cut-out sits in the master drawing (1152 x 896). Written by art-src/cut.py. */
@@ -130,7 +131,7 @@ export class Lumi {
     this.blinkT += dt; const b = this.blinkT; this.blink = b < 0.06 ? b / 0.06 : b < 0.1 ? 1 : b < 0.21 ? 1 - (b - 0.1) / 0.11 : 0; if (['closed', 'laugh'].includes(this.eyeName) || this.still) this.blink = 0;
     this.flush = Math.max(0, this.flush - dt * 0.22); this.blushNow = damp(this.blushNow, Math.max(this.blush, clamp(this.flush)), 0.12, dt); this.wetNow = damp(this.wetNow, this.wet, 0.2, dt); this.talkNow = damp(this.talkNow, this.talk > 0 ? this.talk * (0.35 + 0.65 * Math.abs(Math.sin(t * 13.5) * Math.sin(t * 5.1 + 1))) : 0, 0.02, dt); this.gapeNow = damp(this.gapeNow, this.gape, 0.05, dt); this.showNow = damp(this.showNow, this.show, 0.12, dt); this.colourNow = this.showNow < 0.03 ? this.colour : damp(this.colourNow, this.colour, 1.5, dt);
   }
-  private smileTex: Tex | null = null;
+  private smileTex: Tex | null = null; private smileArms: Tex | null = null;
   private blinkT = 9;
   shut(): void { this.blinkT = 0; }
   /** 0..1: how far her mouth is open right now. */
@@ -204,14 +205,19 @@ export class Lumi {
   onTable(cam: Mat): void {
     if (this.showNow < 0.01 || this.hang || this.body === 'turn') return; const gone = 1 - smooth(50, 110, Math.abs(this.by.x)), on = (h: Hands): [Tex, Piece, Gesture | undefined] | null => { const G = this.act(h); if (G) return G.p.front && G.t.front ? [G.t.front, G.p.front, G.h] : null; return (h === 'arms' || isGesture(h)) && this.rig.front && this.tex.front ? [this.tex.front, this.rig.front, undefined] : null; }; const now = on(this.handsNow), was = this.handsK < 1 ? on(this.handsWas) : null, a = (now ? (was ? 1 : this.handsK) : was ? 1 - this.handsK : 0) * gone; if (a <= 0.01) return; const m = this.matrix(cam);
     if (was) this.piece(was[0], was[1], m, (now ? 1 : 1 - this.handsK) * gone, 0, 0, 99, was[2]); if (now) this.piece(now[0], now[1], m, this.handsK * gone, 0, 0, 99, now[2]);
+    if (this.handSmile > 0) { const f = (this.handsNow === 'arms' ? this.handsK : this.handsWas === 'arms' ? 1 - this.handsK : 0) * gone; /* on the hand that lies folded */ const o = { x: 0, y: 0 }; this.warp(418, 674, o); this.g.sprite((this.smileArms ??= this.g.tex(smiling(false))), mul(m, place(o.x, o.y, 0, 0.5, 0.5, 70, 55)), { ...this.look(0, 0), alpha: this.showNow * f * this.handSmile, rims: [] }); }
     const cape = this.costume === 'blanket' ? { p: this.rig.blanket2, t: this.tex.blanket2, a: clamp((this.fall.x + 330) / 60), y: this.fall.x } : { p: this.rig.curtain2, t: this.tex.curtain2, a: this.drapeNow, y: this.drape.x }; if (cape.p && cape.t && cape.a > 0.01) this.piece(cape.t, cape.p, m, a * cape.a, 0, cape.y);
   }
   /** Hands and cuffs, over the cards. dx and dy move them with the fan (master units). */
   front(cam: Mat): void {
     if (this.hands !== 'cards' || this.showNow < 0.01 || this.body === 'turn') return; const m = this.matrix(cam); const o = { x: 0, y: 0 };
-    ([['handL', -1], ['handR', 1]] as const).forEach(([n, dir], k) => { const p = this.rig[n], h = this.holdNow, alone = this.away[1 - k], px = MID.x + dir * 56, hx = MID.x + dir * lerp(h.x, 26, alone * 0.7), hy = h.y; this.warp(p.x + p.w / 2, p.y + p.h / 2, o); const sx = o.x - (p.x + p.w / 2), sy = o.y - (p.y + p.h / 2), a = dir * h.r * (1 - alone), ca = Math.cos(a), sa = Math.sin(a); const put = (x: number, y: number): [number, number] => [hx + (x - px) * ca - (y - 655) * sa + sx, hy + (x - px) * sa + (y - 655) * ca + sy]; this.handMesh[k].deform((u, v, q) => { [q.x, q.y] = put(p.x + u * p.w, p.y + v * p.h); }); const l = this.look(); l.alpha *= 1 - this.away[k]; this.g.mesh(this.tex[n], this.handMesh[k], m, l); if (k === 0 && this.handSmile > 0) { const t2 = (this.smileTex ??= this.g.tex(handSmile())); this.g.sprite(t2, mul(m, place(...put(p.x + p.w * 0.6, p.y + p.h * 0.205), a - 0.1, 0.5, 0.56, 100, 50)), { ...l, alpha: l.alpha * this.handSmile }); } });
+    ([['handL', -1], ['handR', 1]] as const).forEach(([n, dir], k) => { const p = this.rig[n], h = this.holdNow, alone = this.away[1 - k], px = MID.x + dir * 56, hx = MID.x + dir * lerp(h.x, 26, alone * 0.7), hy = h.y; this.warp(p.x + p.w / 2, p.y + p.h / 2, o); const sx = o.x - (p.x + p.w / 2), sy = o.y - (p.y + p.h / 2), a = dir * h.r * (1 - alone), ca = Math.cos(a), sa = Math.sin(a); const put = (x: number, y: number): [number, number] => [hx + (x - px) * ca - (y - 655) * sa + sx, hy + (x - px) * sa + (y - 655) * ca + sy]; this.handMesh[k].deform((u, v, q) => { [q.x, q.y] = put(p.x + u * p.w, p.y + v * p.h); }); const l = this.look(); l.alpha *= 1 - this.away[k]; this.g.mesh(this.tex[n], this.handMesh[k], m, l); if (k === 0 && this.handSmile > 0) this.g.mesh((this.smileTex ??= this.g.tex(smiling(true))), this.handMesh[k], m, { ...l, alpha: l.alpha * this.handSmile, rims: [] }); });
   }
 }
 
-/** The painted smile after it came off: a little smeared, still smiling. */
-function handSmile(): HTMLCanvasElement { const e = document.createElement('canvas'); e.width = 200; e.height = 100; const c = e.getContext('2d')!; c.scale(2, 2); c.translate(-516, -431); drawMouth(c, { shape: 'smile', talk: 0, seed: 3, smear: 0.12, drawn: [[[541, 445, 2], [551, 456, 4], [566, 460, 5], [583, 455, 4], [595, 441, 2]]] }); return e; }
+/** Night 6, from then on: what the smile looks like on the hand it came off on. Over the hand at the cards (as big as that picture), or small, for the folded arms. The lines of the hand that were in its way are gone. */
+function smiling(cards: boolean): HTMLCanvasElement {
+  const e = document.createElement('canvas'); [e.width, e.height] = cards ? [332, 564] : [140, 110]; const c = e.getContext('2d')!, skin = (...p: [number, number][]): void => shape(c, p, '#fefefe', false);
+  if (cards) skin([160, 85], [180, 88], [216, 88], [240, 85], [249, 89], [247, 102], [216, 103], [180, 101], [161, 91]); else skin([60, 12], [84, 8], [100, 20], [122, 40], [126, 66], [112, 78], [80, 80], [66, 74], [62, 50]);
+  if (cards) c.translate(199, 89); else c.translate(84, 48); const w = cards ? 1 : 0.82; lips(c, 'smile', 0, 0, w, w * 1.15, 0.1); return e;
+}

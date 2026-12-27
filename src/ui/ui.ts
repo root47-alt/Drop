@@ -28,15 +28,17 @@ class Line {
     this.el.classList.remove('on', 'ready', 'dim'); void this.el.offsetWidth; this.el.classList.add('on'); settle(getComputedStyle(this.body).display === 'inline' ? this.el : this.body); // the narrator's strip is a grid, the lines are one level deeper
     const w = this.el.offsetWidth, hh = this.el.offsetHeight; if (this.kind === 'tell') this.el.style.top = hh > 176 ? `${1066 - hh}px` : ''; /* three lines grow upwards, not over the edge */ if (this.kind === 'speech') { const up = Math.max(0, 446 + hh - this.floor()); this.el.style.top = up ? `${446 - up}px` : ''; this.el.style.setProperty('--tail', `${66 + up}px`); } /* and the tail goes on pointing at her mouth */ if (this.kind === 'speech' || this.kind === 'tell') this.el.style.backgroundImage = brushShape(w, hh, seed % 7 + 1); else if (this.kind === 'paper') this.el.style.backgroundImage = paperShape(w, hh, seed % 9 + 1); else {
       const rows: number[][] = []; for (const e of this.body.children) { const x = e as HTMLElement, l = x.offsetLeft, t = x.offsetTop, r = l + x.offsetWidth, b = t + x.offsetHeight, last = rows[rows.length - 1]; if (last && Math.abs(last[1] - t) < 20) last[2] = Math.max(last[2], r); else rows.push([l, t, r, b]); }
-      this.el.style.setProperty('--wash', washShape(w, hh, rows, seed % 9 + 1));
+      this.el.style.setProperty('--wash', washShape(w, hh, rows, seed % 9 + 1)); this.el.style.setProperty('--wet', 'inset(0 100% 0 0)');
     }
   }
   update(dt: number, fast: boolean, speed: number): void {
     this.age += dt; this.pace = speed; if (!this.typing) return; if (fast) { this.finish(); return; } if ((this.pause -= dt) > 0) return; this.at += dt * pace(this.kind) * speed;
     while (this.n < this.cs.length && this.n < this.at) { const c = this.cs[this.n++]; c.classList.add('in'); const ch = c.textContent!; if ((this.n % 2 || spaceless(getLang())) && /[\p{L}\p{N}]/u.test(ch)) this.onChar(this.kind, ch); if (this.kind !== 'paper' && /[.!?…,:。！？，、：；~～]/.test(ch) && this.n < this.cs.length && !TILDE.test(this.cs[this.n].textContent!)) { this.pause = /[,:，、：；]/.test(ch) ? 0.1 : 0.22; this.at = this.n; break; } }
-    if (this.n >= this.cs.length) this.finish();
+    if (this.n >= this.cs.length) this.finish(); else if (this.kind === 'writing' && this.n) this.wet(this.cs[this.n - 1]);
   }
-  finish(): void { for (; this.n < this.cs.length; this.n++) this.cs[this.n].classList.add('in'); this.typing = false; }
+  /** The dark stroke behind her handwriting is painted while she writes: everything above this letter's row, and the row as far as she has come. */
+  private wet(c: HTMLElement): void { const x = c.offsetLeft + c.offsetWidth, y = c.offsetTop, b = y + c.offsetHeight + 5; this.el.style.setProperty('--wet', `polygon(-60px -40px, 120% -40px, 120% ${y}px, ${x + 40}px ${y}px, ${x + 18}px ${b}px, -60px ${b}px)`); }
+  finish(): void { for (; this.n < this.cs.length; this.n++) this.cs[this.n].classList.add('in'); this.typing = false; this.el.style.setProperty('--wet', 'none'); }
   hide(): void { const k = this.on ? this.keep : null; this.keep = null; k?.(); this.el.classList.remove('on', 'ready', 'dim'); this.typing = false; }
   /** The same sentence in another language: somebody has opened the options in the middle of it. */
   again(): void { if (!this.on) return; const was = ['ready', 'dim'].filter((c) => this.el.classList.contains(c)), { age, asked, stay, seen, leave, keep } = this; this.set(this.say, this.seed); this.finish(); this.el.classList.add(...was); Object.assign(this, { age, asked, stay, seen, leave, keep }); }

@@ -1,3 +1,4 @@
+import { SIGNED } from './night0.ts';
 import { t } from './t.ts';
 import type { NightScript } from './types.ts';
 
@@ -15,10 +16,10 @@ export const night7: NightScript = {
   clock: '3:04',
   enter: [
     { pose: { body: 'gone', eyes: 'calm', mouth: 'none', ant: 'calm', wings: 'calm' } },
-    { tell: t('3:04. The window is open. She is standing on the last centimeter of outside.', 'Las 3:04. La ventana está abierta. Ella está parada en el último centímetro de afuera.') },
+    { tell: t('3:04. The window is open. She is standing on the last centimeter of outside.', 'Las 3:04. La ventana está abierta. Ella está parada en el último centímetro de afuera.'), meanwhile: [{ fx: 'wind' }, { at: 0.55 }, { fx: 'near' }] },
     { write: t('can i?', '¿puedo?') },
     { ask: [
-      { t: t('Yes.', 'Sí.'), then: [{ tell: t('She comes in so quietly that the curtain does not notice.', 'Ella entra con tan poco ruido que la cortina no se entera.') }] },
+      { t: t('Yes.', 'Sí.'), then: [{ tell: t('She comes in so quietly that the curtain does not notice.', 'Ella entra con tan poco ruido que la cortina no se entera.'), meanwhile: [{ fx: 'far' }, { at: 0.3 }, { pose: { body: 'back', eyes: 'calm', ant: 'calm', wings: 'calm' } }] }] },
       { t: t('You can always come in.', 'Siempre puedes entrar.'), do: { att: 1 }, then: [
         { write: t('no, let me ask. i practiced all day.', 'no, déjame preguntar. practiqué todo el día.'), pose: { eyes: 'wide', ant: 'up' } },
         { tell: t('She asks again. You say yes again. It goes even better the second time.', 'Ella pregunta otra vez. Le dices que sí otra vez. La segunda sale todavía mejor.') },
@@ -30,13 +31,12 @@ export const night7: NightScript = {
         { write: t('you say no to me. so when you say yes i believe it.', 'me dices que no. por eso, cuando dices que sí, te creo.'), pose: { eyes: 'happy' } },
       ] },
     ] },
-    { pose: { body: 'back', eyes: 'calm', ant: 'calm', wings: 'calm' }, ms: 600 }, { pose: { body: 'sit' }, ms: 300 }, // no flap on the way in
-    { fx: 'page' },
-    { tell: t('The notebook is still on the table. She signs in.', 'La libreta sigue en la mesa. Ella se registra.') },
-    { write: t('lumi, 26. here for: the toast.', 'lumi, 26. motivo de la visita: el pan tostado.') },
+    { fx: 'far' }, { pose: { body: 'back', eyes: 'calm', ant: 'calm', wings: 'calm' }, ms: 600 }, { pose: { body: 'sit' }, ms: 300 }, // no flap on the way in
+    { tell: t('The notebook is still on the table. She signs in.', 'La libreta sigue en la mesa. Ella se registra.'), meanwhile: [{ at: 0.3 }, { book: [SIGNED.lamp] }] },
+    { write: SIGNED.toast, on: 'book', above: [SIGNED.lamp] },
     { tell: t('The line above it is hers too. It says "the lamp".', 'La línea de arriba también es suya. Dice "la lámpara".') },
-    { fx: 'pat-lamp' },
-    { tell: t('The lamp gets two pats, the kind people get when they retire.', 'La lámpara recibe dos palmaditas, de esas que se dan cuando alguien se jubila.') },
+    { fx: 'no-book' },
+    { tell: t('The lamp gets two pats, the kind people get when they retire.', 'La lámpara recibe dos palmaditas, de esas que se dan cuando alguien se jubila.'), meanwhile: [{ fx: 'pat-lamp' }] },
     { wait: 700 },
     { if: { why: 'sleep' }, then: [
       { write: t("the first night you said you can't sleep.", 'la primera noche dijiste que no puedes dormir.'), pose: { eyes: 'calm', ant: 'calm' } },
@@ -73,17 +73,18 @@ export const night7: NightScript = {
   ],
   enterAgain: [
     { pose: { body: 'gone', eyes: 'calm', mouth: 'none', ant: 'calm', wings: 'calm' } },
-    { tell: t('3:04. She is on the last centimeter of outside again. She has the spoon ready.', 'Las 3:04. Ella está otra vez en el último centímetro de afuera. Ya trae lista la cuchara.') },
+    { tell: t('3:04. She is on the last centimeter of outside again. She has the spoon ready.', 'Las 3:04. Ella está otra vez en el último centímetro de afuera. Ya trae lista la cuchara.'), meanwhile: [{ fx: 'wind' }, { at: 0.55 }, { fx: 'near' }] },
     { write: t("can i? you said yes last time. i'm still asking.", '¿puedo? la otra vez dijiste que sí. aun así pregunto.') },
     { ask: [
-      { t: t('Yes, again.', 'Sí, otra vez.'), then: [{ tell: t('She comes in. The curtain has gotten used to it.', 'Ella entra. La cortina ya se acostumbró.') }] },
+      { t: t('Yes, again.', 'Sí, otra vez.'), then: [{ tell: t('She comes in. The curtain has gotten used to it.', 'Ella entra. La cortina ya se acostumbró.'), meanwhile: [{ fx: 'far' }, { pose: { body: 'back', eyes: 'happy', ant: 'up' } }] }] },
       { t: t('Not yet, again.', 'Todavía no, otra vez.'), do: { no: 1, trust: 1, att: -1 }, then: [
         { write: t('ok. i brought something to do.', 'ok. traje algo que hacer.'), pose: { eyes: 'calm', ant: 'up' } },
         { tell: t('She polishes the spoon. After a while you nod. She holds up one finger and finishes the spoon.', 'Le saca brillo a la cuchara. Al rato le dices que sí. Ella levanta un dedo y termina la cuchara.') },
       ] },
     ] },
-    { pose: { body: 'back', eyes: 'happy', ant: 'up' }, ms: 500 }, { pose: { body: 'sit' }, ms: 300 }, { fx: 'page' },
-    { write: t('lumi, 26. here for: the toast. still.', 'lumi, 26. motivo de la visita: el pan tostado. todavía.') },
+    { fx: 'far' }, { pose: { body: 'back', eyes: 'happy', ant: 'up' }, ms: 500 }, { pose: { body: 'sit' }, ms: 300 }, { book: [SIGNED.toast, SIGNED.again] },
+    { write: t('lumi, 26. here for: the toast. still.', 'lumi, 26. motivo de la visita: el pan tostado. todavía.'), on: 'book', above: [SIGNED.toast, SIGNED.again] },
+    { fx: 'no-book' },
     { write: t('the one you drew lasted longer than the box said. same person, please. different bus.', 'la que dibujaste duró más de lo que decía la caja. la misma persona, por favor. otro autobús.'), pose: { eyes: 'closed', body: 'lean', ant: 'calm' } },
     { fx: 'camera' }, { pose: { body: 'sit', eyes: 'wide', mouth: 'laugh', ant: 'up', wings: 'open' }, ms: 400 }, { fx: 'music' },
     { say: t('Ooh! This one goes to the BEACH!~ Mommy packed TOAST!', '¡Uy! ¡Este va a la PLAYA!~ ¡Mami ya hizo el PAN TOSTADO!'), near: 'smile' },

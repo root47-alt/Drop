@@ -1,4 +1,4 @@
-import { dares, extra, gifts, insomnia, items, nights, presents, silentDares } from '../content/index.ts';
+import { extra, gifts, insomnia, items, nights, presents } from '../content/index.ts';
 import { dusted } from '../content/faces.ts';
 import type { Beat, EndingId, NightScript, RuleId, T, TrickId } from '../content/types.ts';
 import { relight, short } from '../content/relight.ts';
@@ -6,7 +6,7 @@ import { iconUrl } from '../art/icons.ts';
 import { clamp, outCubic } from '../engine/ease.ts';
 import { vibrate } from '../engine/input.ts';
 import type { Game } from '../game.ts';
-import { askedOut, questions } from '../game/ask.ts';
+import { questions, refill, sillies } from '../game/ask.ts';
 import { liars } from '../game/duel.ts';
 import { facts, newBelief, rehearsed, revealed, type Belief } from '../game/infer.ts';
 import { addRule, apply, baseOf, doubleOffered, handsIn, hear, heard, hiddenBy, lights, MAX_TRICKS, offerRules, offerTricks, prepareHand, prizes, reward, ruleDue, settleHand, SOCKETS, startNight, wrapped, type Outcome, type Ready, type RewardKind, type Run } from '../game/run.ts';
@@ -71,9 +71,8 @@ async function night(g: Game, from: number): Promise<NightResult> {
   let back = from > 0; while (r.hand < handsIn(r)) {
     const h = r.hand; if (h > 0 && GIVEN[n] === h) await present(g, o); if (h > 0) { const e = await scene(`before.${h}`, s.before?.[h]); if (e) return { end: e }; if (told) g.checkpoint(); } g.ui.hush();
     let double = false; if (doubleOffered(r)) { if (told || back) { back = false; void pose(g, { body: 'sit', eyes: 'calm', ant: 'calm', wings: 'calm' }); await g.ui.rest(900); } /* one breath between a story and a bet, and when you have only just sat down again */ double = await twoLights(g); }
-    const ready = prepareHand(r, double); const special = ready.plan.special; if (special === 'candle') { w.candle = 1; w.showBulbs = 0; } if (old && ready.change && !special) await notice(g, ready.change, ready.cfg.acting.length);
+    const ready = prepareHand(r, double); const special = ready.plan.special; if (special === 'candle') { w.candle = 1; w.showBulbs = 0; } if (old && ready.change && !special) await notice(g, ready.change, ready.cfg.acting.length, n === 2 && ready.change === 'less' && g.first('t.less') ? TEACH.less : undefined);
     if (h === 0 && ready.cfg.baseStake === 1 && !r.endless && n === 1) g.first('t.counts') && (await rule(g, TEACH.counts));
-    if (n === 2 && h > 0 && ready.change === 'less' && g.first('t.less')) await rule(g, TEACH.less);
 
     const belief = carry(r, old, ready); const d = new Duel(g, {
       ready, belief, old: old && !special ? liars(old.s) : null, barks: special === 'candle' ? extra.candle : special === 'quiet' ? extra.quiet : s.barks, notes: !special || special === 'smile', practice: special === 'practice', candle: special === 'candle', quiet: special === 'quiet', asks: (r.endless || n === 4 || (n >= 5 && !special) || special === 'smile') && n !== 7,
@@ -96,17 +95,18 @@ function carry(r: Game['run'], old: { s: HandEnd['s']; ready: Ready } | null, re
 // ================================================================ between the hands
 /** A rule on paper, between two hands. It waits for a click and goes to the others. */
 async function rule(g: Game, text: T): Promise<void> { const read = g.ui.line('paper', text); g.ui.keep(g.first('kept')); await read; g.ui.hush('paper'); }
-async function notice(g: Game, c: Change, n: number): Promise<void> { const L = g.world.lumi; g.snd.sfx('page'); g.world.lumi.pose({ eyes: 'sly', body: 'turn' }); void pose(g, { ant: 'twitch', wings: 'flap' }); await g.ui.line('paper', changeText(c, n), { n }); g.ui.hush('paper'); L.pose({ body: 'sit', eyes: 'calm', ant: 'calm', wings: 'calm' }); }
+/** What is different about her in the next hand. `why`: the rule behind it, which says the same and more. */
+async function notice(g: Game, c: Change, n: number, why?: T): Promise<void> { const L = g.world.lumi; g.snd.sfx('page'); g.world.lumi.pose({ eyes: 'sly', body: 'turn' }); void pose(g, { ant: 'twitch', wings: 'flap' }); if (why) await rule(g, why); else await g.ui.line('paper', changeText(c, n), { n }); g.ui.hush('paper'); L.pose({ body: 'sit', eyes: 'calm', ant: 'calm', wings: 'calm' }); }
 async function twoLights(g: Game): Promise<boolean> {
   void pose(g, { body: 'lean', eyes: 'sly', ant: 'up', wings: 'calm' }); g.snd.hum('sly'); const shout = g.ui.shout(S.double, 'stay small'); const r = g.run!, n = baseOf(r), lit = lights(r), cost = (x: number, p: number): string => `${g.tr(x >= lit ? S.lossAll : x === 1 ? S.loss1 : S.lossN, { n: x })}\n${g.tr(p === 1 ? S.gain1 : S.gainN, { n: p })}`; const k = await g.ui.choose([{ t: S.doubleNo, sub: cost(n, prizes(r, false)), big: true }, { t: S.doubleYes, sub: cost(n + 1, prizes(r, true)), big: true, dark: true }], { cols: 2 }); shout.remove(); g.ui.hush('paper'); if (k === 1) { g.tally('doubles'); g.snd.sfx('bulb_kiss'); g.world.flicker(0.3); g.world.lumi.jump(0.7); await g.wait(300); } g.world.lumi.pose({ body: 'sit' }); return k === 1;
 }
 async function houseRule(g: Game): Promise<void> {
   const r = g.run!; const two = offerRules(r); g.ui.hush(); g.snd.sfx('page'); g.ui.put('paper', S.rule); g.purse.pin(true); const k = await g.ui.choose(two.map((x) => ({ t: items.rules[x]?.name ?? x, sub: items.rules[x]?.rule, big: true, html: icon(x) })), { cols: 2, cls: 'wide' }); g.purse.pin(false); const id: RuleId = two[k], gone = addRule(r, id); g.tally('rule.' + id); g.ui.hush(); worn(g); if (gone) { g.snd.sfx('page', { rate: 0.8 }); g.ui.put('paper', S.ruleOut, { x: g.tr(items.rules[gone]?.name ?? gone) }); await g.ui.heard(); g.ui.hush(); } const say = items.rules[id]?.lumi; void pose(g, { eyes: 'sly', ant: 'up', wings: 'open' }); if (!say || heard(r, `rule.${id}`)) return; hear(r, `rule.${id}`); g.snd.hum('sly'); await g.ui.line('speech', say); g.ui.hush();
 }
-/** A bulb that was not there last night. She sees it before she sees you. Coloured ones speak for themselves in the hand they burn in; without her mouth on, and before the last hand, she says nothing. */
+/** A bulb that was not there last night. She sees it before she sees you, for a slow second, and you see it too. Coloured ones speak for themselves in the hand they burn in; without her mouth on, and before the last hand, she says nothing. */
 async function newBulb(g: Game): Promise<void> {
   const r = g.run!, w = g.world, f = r.fresh, L = w.lumi; if (!f || (r.night === 5 && !r.endless)) return; delete r.fresh; const say = items.bulbs[f.kind]?.lumi, k = `quip.${f.kind}`; if (!say || r.flags[k] || (r.night === 7 && !r.endless) || !r.bulbs[f.i]?.on || r.bulbs[f.i].kind !== f.kind || f.kind === 'rose' || f.kind === 'mint' || f.kind === 'violet') return; r.flags[k] = true;
-  g.ui.hush(); const b = w.bulbs[f.i], [x, y] = w.bulbAt(f.i); b.swing.kick(0.8); g.snd.sfx('bulb_squeak', { vol: 0.5 }); void pose(g, { body: 'sit', eyes: 'wide', ant: 'up', wings: 'calm' }); L.gaze = { x: clamp((x - 960) / 420, -1, 1), y: clamp((y - 430) / 260, -1, 0) }; await g.wait(420); g.snd.hum('sly'); void pose(g, { mouth: f.kind === 'warm' || f.kind === 'night' ? 'smile' : 'pout' }); await g.ui.line('speech', say); L.gaze = null; g.ui.hush();
+  g.ui.hush(); const b = w.bulbs[f.i], [x, y] = w.bulbAt(f.i); b.swing.kick(0.8); g.snd.sfx('bulb_squeak', { vol: 0.5 }); void pose(g, { body: 'sit', eyes: 'wide', ant: 'up', wings: 'calm' }); L.gaze = { x: clamp((x - 960) / 420, -1, 1), y: clamp((y - 430) / 260, -1, 0) }; b.glow.kick(3); w.look(clamp((x - 960) * 0.3, -110, 110), -58, 1.14); await g.wait(1200); g.snd.hum('sly'); void pose(g, { mouth: f.kind === 'warm' || f.kind === 'night' ? 'smile' : 'pout' }); const back = (): void => { L.gaze = null; w.look(0, 0, 1); }; void g.dir.wait(800).then(back); await g.ui.line('speech', say); back(); g.ui.hush();
 }
 const icon = (x: RuleId | TrickId): string => `<i class="pic" style='background-image:${iconUrl(x, 150)}'></i>`;
 /** Before which hand she gets what you bought at Watt's. Night 5: when the light is back. Night 6: after the last hand, when nobody is playing any more. */
@@ -142,7 +142,9 @@ export async function kissed(g: Game, out: number[], kiss = true): Promise<void>
 
 // ================================================================ prizes
 async function choosePrize(g: Game, more: boolean): Promise<EndingId | null> {
-  const r = g.run!, L = g.world.lumi; g.ui.hush(); if (L.body !== 'sit') void pose(g, { body: 'sit' }); if (g.first('t.dust')) { g.purse.pin(true); await g.ui.line('paper', TEACH.dust); } g.ui.put('paper', more ? S.again : S.pickReward); g.purse.pin(true); /* every sentence has its own line */ const rows = (...t: T[]): string => t.map((x) => g.tr(x, { n: r.wings }).replace(/([.。！])\s*(?=\S)/g, '$1\n')).join('\n'); const k = await g.ui.choose([{ t: S.truth, sub: S.truthSub, big: true }, { t: S.dare, sub: () => rows(!r.endless && r.night < 3 ? S.dareSub0 : r.tricks.length < MAX_TRICKS ? S.dareSub : S.dareFull), big: true }, { t: S.dustPick, sub: () => (r.wings < 1 ? rows(S.wingsNone) : rows(S.dustSub, r.wings === 1 ? S.wingsLast : S.wingsLeft)), big: true, off: r.wings < 1, dark: r.wings === 1 }], { cols: 3, cls: 'wide' }); g.purse.pin(false); g.ui.hush(); const kind = (['truth', 'dare', 'dust'] as RewardKind[])[k]; g.tally('prize.' + kind);
+  const r = g.run!, L = g.world.lumi; g.ui.hush(); refill(r); if (L.body !== 'sit') void pose(g, { body: 'sit' }); if (g.first('t.dust')) { g.purse.pin(true); await g.ui.line('paper', TEACH.dust); } g.ui.put('paper', more ? S.again : S.pickReward); g.purse.pin(true); /* every sentence has its own line */ const rows = (...t: T[]): string => t.map((x) => g.tr(x, { n: r.wings }).replace(/([.。！])\s*(?=\S)/g, '$1\n')).join('\n'); const asks = questions(r, g.data.truths).length > 0, fun = sillies(r, g.data.dares).length > 0; /* No answer and no silly thing comes twice in a week. The paper says so before you choose, and the dare still pays. */
+  const pays = (): string => { const l = rows(!r.endless && r.night < 3 ? S.dareSub0 : r.tricks.length < MAX_TRICKS ? S.dareSub : S.dareFull); return fun ? l : [g.tr(S.dareOut), ...l.split('\n').slice(1)].join('\n'); };
+  const k = await g.ui.choose([{ t: S.truth, sub: asks ? S.truthSub : S.truthOut, big: true, off: !asks }, { t: S.dare, sub: pays, big: true }, { t: S.dustPick, sub: () => (r.wings < 1 ? rows(S.wingsNone) : rows(S.dustSub, r.wings === 1 ? S.wingsLast : S.wingsLeft)), big: true, off: r.wings < 1, dark: r.wings === 1 }], { cols: 3, cls: 'wide' }); g.purse.pin(false); g.ui.hush(); const kind = (['truth', 'dare', 'dust'] as RewardKind[])[k]; g.tally('prize.' + kind);
   if (kind === 'truth') { const e = await truth(g); reward(r, 'truth'); return e; }
   if (kind === 'dare') { const e = await dare(g); g.ui.hush(); const t = reward(r, 'dare', e ? 'any' : await pickTrick(g)); if (e) return e; if (t) await gift(g, t); else g.purse.gain(1); return null; }
   // The one prize that costs her something. No fanfare: the music holds its breath, you see the wing from close by, and then what is missing.
@@ -155,12 +157,11 @@ async function pickTrick(g: Game): Promise<TrickId | 'any'> {
 }
 /** She answers in writing, with her sleeve over her mouth. */
 async function truth(g: Game): Promise<EndingId | null> {
-  const r = g.run!; if (askedOut(r)) r.asked = []; const two = questions(r, g.data.truths); if (!two.length) return null;
+  const r = g.run!, two = questions(r, g.data.truths); if (!two.length) return null;
   g.ui.put('paper', S.ask); const k = await g.ui.choose(two.map((t) => ({ t: t.q }))); const t = two[k]; r.asked.push(t.id); if (!g.data.truths.includes(t.id)) g.data.truths.push(t.id); g.ui.hush(); return play(g, t.a, options(g));
 }
 async function dare(g: Game): Promise<EndingId | null> {
-  const r = g.run!, mute = !r.endless && r.night === 6 && r.hand >= 1; const all = dares.filter((d) => d.from <= (r.endless ? 7 : r.night) && (!mute || silentDares.includes(d.id))); let pool = all.filter((d) => !r.dared.includes(d.id)); if (!pool.length) pool = all; if (!pool.length) return null;
-  pool = [...pool].sort((a, b) => Number(g.data.dares.includes(a.id)) - Number(g.data.dares.includes(b.id)) || b.from - a.from); const two = pool.slice(0, 2); g.ui.put('paper', S.dare); const k = await g.ui.choose(two.map((d) => ({ t: d.t }))); const d = two[k]; r.dared.push(d.id); if (!g.data.dares.includes(d.id)) g.data.dares.push(d.id); g.ui.hush(); return play(g, d.beats, options(g));
+  const r = g.run!, two = sillies(r, g.data.dares); if (!two.length) { void pose(g, { eyes: 'away', ant: 'droop', wings: 'calm' }); return null; } g.ui.put('paper', S.dare); const k = await g.ui.choose(two.map((d) => ({ t: d.t }))); const d = two[k]; r.dared.push(d.id); if (!g.data.dares.includes(d.id)) g.data.dares.push(d.id); g.ui.hush(); return play(g, d.beats, options(g));
 }
 
 // ================================================================ lights out

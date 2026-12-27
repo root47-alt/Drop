@@ -55,9 +55,9 @@ export function lay(text: string, o: Room): Laid {
   }
   return out;
 }
-/** Several rules in one line of the script: every number begins a row of its own. */
-function page(text: string, o: Room): Laid {
-  const out: Laid = { list: [], size: o.sizes[0], w: 0, h: 0 }; for (const part of text.split(/(?<=[\s。])(?=\d+\.\s|その\d|[一二三四五六七八]、)/)) { const l = lay(part, o); for (const q of l.list) out.list.push({ ...q, y: q.y + out.h }); out.h += l.h; out.w = Math.max(out.w, l.w); } return out;
+/** Several rules in one line of the script: on the bill every number begins a row of its own. In her report a number is only a number. */
+function page(text: string, o: Room, on: Spot = 'bill'): Laid {
+  if (on !== 'bill') return lay(text, o); const out: Laid = { list: [], size: o.sizes[0], w: 0, h: 0 }; for (const part of text.split(/(?<=[\s。])(?=\d+\.\s|その\d|[一二三四五六七八]、)/)) { const l = lay(part, o); for (const q of l.list) out.list.push({ ...q, y: q.y + out.h }); out.h += l.h; out.w = Math.max(out.w, l.w); } return out;
 }
 
 // ---------------------------------------------------------------- what she writes on
@@ -161,7 +161,7 @@ export class Slates {
   blank(on: Spot, above: readonly T[] = []): void { if (!this.list.some((s) => s.on === on && s.to === 1 && (grows(on) || !s.laid.list.length))) { this.aside(on); this.list.push(this.make(on, NONE, still, above)); } }
   /** From now on this line is written on something. Call it right after the line was put up. `say` is the text in the language of the moment. */
   write(on: Spot, line: Typed, say: () => string, o: { above?: readonly T[]; mirrored?: boolean; write?: T; v?: Record<string, string | number> } = {}): void {
-    this.free(); if (grows(on)) { if (o.write) this.rules.push({ t: o.write, ...(o.v && /\{\w/.test(o.write.en) ? { v: o.v } : {}) }); const a = this.swap(on), s = this.make(on, page(line.text, KIND[on].room(this.seed, false)), say, [], false, this.rules.length - 1); s.alpha = a; this.list.push(s); this.now = s; this.line = line; line.el.classList.add('slated'); return; }
+    this.free(); if (grows(on)) { if (o.write) this.rules.push({ t: o.write, ...(o.v && /\{\w/.test(o.write.en) ? { v: o.v } : {}) }); const a = this.swap(on), s = this.make(on, page(line.text, KIND[on].room(this.seed, false), on), say, [], false, this.rules.length - 1); s.alpha = a; this.list.push(s); this.now = s; this.line = line; line.el.classList.add('slated'); return; }
     this.seed = (this.seed % 90) + 7; const k = KIND[on], laid = fit(on, line.text, this.seed, !!o.mirrored); let s = this.list.find((x) => x.on === on && x.to === 1 && !x.laid.list.length && x.c.width >= k.size(laid)[0]);
     if (s) { s.say = say; s.laid = laid; this.start(s); } else { this.aside(on); this.list.push((s = this.make(on, laid, say, o.above ?? [], !!o.mirrored))); } this.now = s; this.line = line; line.el.classList.add('slated'); if (o.mirrored) line.el.classList.add('slowly');
   }
@@ -185,7 +185,7 @@ export class Slates {
   private mine(t: T): Laid { const l = lay(tr(t), { ...KIND.bill.room(this.seed, false), wide: BILL.wide - BILL.yours, font: 'body', shake: 0.5, sizes: [BILL.size - 5] }); for (const q of l.list) q.x += BILL.yours; return l; }
   /** The older rules, from the top. When there is no room left for the newest one, the paper is pulled up, and the first rules disappear behind its fold. */
   private older(s: Slate): void {
-    let y = 0; const c = s.c.getContext('2d')!, G = BILL.gap, T = ROOF[s.on as keyof typeof ROOF], rows = this.rules.slice(0, s.upto).map((r, i) => { const l = r.you ? this.mine(r.t!) : page(r.t ? tr(r.t, r.v) : '4.', KIND.bill.room(9 + i * 5, false)), q = { r, l, y }; y += l.h + G; return q; }), up = Math.max(0, y + s.laid.h - T.high); s.x = BILL.x; s.y = T.y + y - up; c.save(); c.scale(1.5, 1.5);
+    let y = 0; const c = s.c.getContext('2d')!, G = BILL.gap, T = ROOF[s.on as keyof typeof ROOF], rows = this.rules.slice(0, s.upto).map((r, i) => { const l = r.you ? this.mine(r.t!) : page(r.t ? tr(r.t, r.v) : '4.', KIND.bill.room(9 + i * 5, false), s.on), q = { r, l, y }; y += l.h + G; return q; }), up = Math.max(0, y + s.laid.h - T.high); s.x = BILL.x; s.y = T.y + y - up; c.save(); c.scale(1.5, 1.5);
     const four = (at: number): void => { for (const q of page('4.', KIND.bill.room(29, false)).list) ink(c, q, BILL.x, at, BILL.size, '#2a1240'); };
     for (const { r, l, y: y0 } of rows) { const at = T.y + y0 - up, row = l.size * 1.06; /* whole rows only: no row loses its head under the fold */ for (const q of l.list) if (at + (Math.round(q.y / row - 0.76) + 0.76) * row > T.y + row * 0.6) (r.you ? yours : (KIND.bill.pen as typeof yours))(c, q, BILL.x, at, l.size); if (r.you) four(at); else if (!r.t) stroke(c, [[BILL.x + 52, at + row * 0.8, 2], [BILL.x + 200, at + row * 0.83, 3], [BILL.x + 410, at + row * 0.78, 1.6]], '#2a1240', 0.8, 5); if (r.twice) for (const d of [0, 9]) stroke(c, [[BILL.x + 46, at + l.h + 1 + d, 2.4], [BILL.x + 46 + l.w * 0.5, at + l.h - 2 + d, 5], [BILL.x + 58 + l.w, at + l.h + 2 + d, 2]], '#d9558f', 0.9, 6 + d); }
     if (s.you) four(s.y); c.restore();
@@ -199,7 +199,7 @@ export class Slates {
   /** The fog is an old drawing: her breath on the window, from the ending in which she says good night there. */
   private mist(s: Slate): void { const put = (b: HTMLCanvasElement): void => { const c = s.c.getContext('2d')!; c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-over'; c.globalAlpha = 0.9; const top = Math.min(...s.laid.list.map((l) => l.y), 420) * 1.5 - 150; c.drawImage(b, -0.09 * s.c.width, top, 1.18 * s.c.width, 1.03 * s.c.height - top); c.restore(); this.g.update(s.tex, s.c); }; if (this.breath) put(this.breath); else void Promise.all([import('./ending/bed.ts'), import('./ending/stage.ts'), import('../ui/scrap.ts')]).then(([b, st, sc]) => st.bake(sc.data(b.breath()), b.FGW, b.FGH)).then((b) => { this.breath = b; if (this.list.includes(s)) { const n = s.shown; put(b); s.c.getContext('2d')!.globalCompositeOperation = 'source-over'; s.shown = 0; this.letters(s, n); this.g.update(s.tex, s.c); } }).catch(() => {}); }
   /** The same line in another language: somebody has opened the options. */
-  private again(s: Slate): void { const o = { px: s.px, py: s.py, r: s.r, k: s.k, alpha: s.alpha, to: s.to, stays: s.stays, clean: s.clean }, K = KIND[s.on], text = s.say(), laid = grows(s.on) ? (s.you ? this.mine(this.rules[s.upto!].t!) : text ? page(text, K.room(s.seed, false)) : NONE) : !text ? NONE : s.stays ? lay(text, { wide: 420, high: 130, sizes: [118, 100, 86, 74, 62], seed: 41 }) : fit(s.on, text, s.seed, s.mirrored), n = this.make(s.on, laid, s.say, s.above, s.mirrored, s.upto, s.you); this.g.free(s.tex); Object.assign(s, n, o); this.bend(s); this.fill(s); }
+  private again(s: Slate): void { const o = { px: s.px, py: s.py, r: s.r, k: s.k, alpha: s.alpha, to: s.to, stays: s.stays, clean: s.clean }, K = KIND[s.on], text = s.say(), laid = grows(s.on) ? (s.you ? this.mine(this.rules[s.upto!].t!) : text ? page(text, K.room(s.seed, false), s.on) : NONE) : !text ? NONE : s.stays ? lay(text, { wide: 420, high: 130, sizes: [118, 100, 86, 74, 62], seed: 41 }) : fit(s.on, text, s.seed, s.mirrored), n = this.make(s.on, laid, s.say, s.above, s.mirrored, s.upto, s.you); this.g.free(s.tex); Object.assign(s, n, o); this.bend(s); this.fill(s); }
   private fill(s: Slate): void { this.letters(s, s.laid.list.length); this.g.update(s.tex, s.c); }
   private letters(s: Slate, n: number): void { const c = s.c.getContext('2d')!, z = place3(s.on) ? 1.5 : 1, pen = s.you ? yours : KIND[s.on].pen; c.save(); c.scale(z, z); for (; s.shown < n; s.shown++) pen(c, s.laid.list[s.shown], s.x, s.y, s.laid.size); c.restore(); }
   private bend(s: Slate): void { if (place3(s.on)) return; const { width: w, height: h } = s.c; s.mesh.deform((x, y, q) => { [q.x, q.y] = this.at(s, x - w / 2, y - h / 2); }); }

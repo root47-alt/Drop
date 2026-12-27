@@ -7,7 +7,7 @@ import { likes } from '../content/faces.ts';
 import { extra, items } from '../content/index.ts';
 import { canFeed, deal, feed, give, isRisky, plan, shuffles, spare, take, touch, trusting, type Card, type HandState } from '../game/duel.ts';
 import { newBelief, observe, shifted, type Belief } from '../game/infer.ts';
-import { nextLine } from '../game/lines.ts';
+import { listName, nextLine } from '../game/lines.ts';
 import { changed, type Cue } from '../game/reader.ts';
 import { lights, nextOut, price, putOut, roll, type Ready } from '../game/run.ts';
 import { LIVE, PARTS, type Part } from '../game/talk.ts';
@@ -45,7 +45,7 @@ export class Duel {
   /** One of her short lines, as soon as the last thing has been read. `stay`: it stands there until the player does the next thing. */
   say(k: BarkKind, hold = 0, stay = false): void {
     // The house rule where the Blackout wins: what she says about who has got it would be the wrong way round. There her face says enough.
-    if (this.s?.cfg.lucky && WHO.includes(k)) { this.g.ui.soon(() => this.mood(k === 'youDodged' || k === 'sheTook')); return; } const { g, r } = this, l = this.barks[k], list = `${r.endless ? 'x' : `n${r.night}`}${this.o.candle ? 'c' : ''}${this.barks === this.o.barks ? '' : 'q'}.${k}`; if (!l?.length || (SMALL.includes(k) && g.ui.talking)) return; g.ui.soon(() => bark(g, this.line(list, l), hold, stay)); }
+    if (this.s?.cfg.lucky && WHO.includes(k)) { this.g.ui.soon(() => this.mood(k === 'youDodged' || k === 'sheTook')); return; } const { g, r } = this, l = this.barks[k], list = listName(r.endless ? 'x' : r.night, this.o.candle ? 'c' : this.o.quiet || this.barks !== this.o.barks ? 'q' : '', k); if (!l?.length || (SMALL.includes(k) && g.ui.talking)) return; g.ui.soon(() => bark(g, this.line(list, l), hold, stay)); }
   /** What she says next from one of her lists. When tonight has used it up, only the face that goes with it. */
   private line(list: string, l: readonly Bark[]): Bark | null { if (!l.length) return null; const i = nextLine(this.g.data.bags, (this.r.told ??= []), list, l.length), pose = l[Math.floor(Math.random() * l.length)].pose; return i >= 0 ? l[i] : pose ? { pose } : null; }
   private knows(k: keyof typeof TEACH): boolean { return this.g.data.taught.includes('t.' + k); }
@@ -83,10 +83,12 @@ export class Duel {
 
   // ================================================================ your turn
   private async yours(): Promise<void> {
-    const { g, r } = this, w = g.world; this.hud.shut(true); if (!isRisky(this.s)) { this.calm(); if (!r.endless && !this.o.practice) await this.lesson('safe'); await g.wait(260); const id = roll(r, (x) => x.pick(this.s.lumi).id); await this.takeCard(id, true); return; }
+    const { g, r } = this, w = g.world; this.hud.shut(true);
     if (this.o.last && this.s.lumi.length === 2) this.s = { ...this.s, lumi: [...this.s.lumi].sort((a, b) => Number(a.sym === 'blackout') - Number(b.sym === 'blackout')) }; // At the end of the week the card with the window lies on the side of the window: her antennae mean both.
     if (this.stale) { this.stale = false; await this.shuffle(); }
+    // Also when the Blackout is with you and this draw plays itself: whoever keeps it to the end would never see her lose her smile.
     if (this.o.middle && !this.middleDone && (this.draws >= 1 || this.s.lumi.length <= 3)) { this.middleDone = true; await g.ui.heard(); g.ui.hush(); this.neutral(); this.hud.show(false); this.s = await this.o.middle(this); this.belief = newBelief(0); this.hud.show(true); this.hud.write(this.belief, this.s, null); this.stakes(); }
+    if (!isRisky(this.s)) { this.calm(); if (!r.endless && !this.o.practice) await this.lesson('safe'); await g.wait(260); const id = roll(r, (x) => x.pick(this.s.lumi).id); await this.takeCard(id, true); return; }
     if (this.s.lumi.length === 2 && !this.ritual) this.setRitual(true); if (this.s.lumi.length === 2 && this.o.last) { if (await this.o.last(this)) { this.stopped = true; return; } }
     this.sel = -1; this.torch = false; this.unlit = null; this.visited.clear(); this.known = new Set([...this.known].filter((id) => this.s.lumi.some((c) => c.id === id))); w.unmark(); this.marksBow(); this.hud.talk(this.s.voices!.map((v) => v.part)); this.neutral(); const taught = this.lessons();
     if (this.o.tells) { const odd = this.s.lumi.find((c) => c.sym === 'blackout')!.id; await g.ui.heard(); bark(g, this.line('candle.tells', this.o.tells), 3, true); await g.wait(500); this.select(odd, true, false); w.lumi.gaze = this.lookAt(odd); }
@@ -307,6 +309,6 @@ export class Duel {
     await g.ui.rest(1250); if (this.o.practice && !this.r.again) { g.ui.put('paper', hers ? S.leftHer : S.leftYou); await g.ui.heard(); g.ui.hush('paper'); }
   }
   /** Puts the cards away. */
-  async tidy(): Promise<void> { const { g } = this, w = g.world; for (const v of w.cards.values()) { v.zone = 'fly'; v.to(960, 1300, 0, 0.6); } g.snd.sfx('card_shuffle', { vol: 0.6 }); await g.wait(260); w.clearCards(); w.lumi.hands = 'arms'; w.ritual = 0; this.yourTurn(false); for (const b of w.bulbs) b.stake = 0; this.hud.show(false); }
+  async tidy(): Promise<void> { const { g } = this, w = g.world; for (const v of w.cards.values()) { v.zone = 'fly'; v.to(960, 1300, 0, 0.6); } g.snd.sfx('card_shuffle', { vol: 0.6 }); await g.wait(260); w.clearCards(); w.lumi.hands = 'arms'; w.lumi.blush = 0; /* with the cards goes what she was ashamed of */ w.ritual = 0; this.yourTurn(false); for (const b of w.bulbs) b.stake = 0; this.hud.show(false); }
 }
 export const visibleLive = (hidden: readonly Part[]): Part[] => LIVE.filter((p) => !hidden.includes(p));

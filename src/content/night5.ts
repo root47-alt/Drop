@@ -186,7 +186,7 @@ export const night5: NightScript = {
     { if: { again: true },
       then: [{ write: t('tonight i came straight here. then i waited for the thud and the sorry.', 'hoy vine directo. después esperé el golpe y el perdón.'), on: 'table', pose: { ant: 'up' } }],
       else: [{ write: t('tonight i picked wrong six times. then somebody said sorry to a chair.', 'hoy elegí mal seis veces. hasta que alguien le pidió perdón a una silla.'), on: 'table', pose: { ant: 'up' } }] },
-    { tell: t('You both look at the chair. She is sitting in it.', 'Miran la silla al mismo tiempo. Ella está sentada ahí.') },
+    { tell: t('You both look at the chair. She is sitting in it.', 'Miran la silla al mismo tiempo. Ella está sentada ahí.'), meanwhile: [{ at: 0.55 }, { fx: 'wobble' }] },
     { wait: 800 },
     { if: { again: true }, then: [{ write: t("i'll write faster this time.", 'esta vez voy a escribir más rápido.'), on: 'table', pose: { eyes: 'wide', wings: 'fold' } }] },
     { write: t('every evening i think: tonight, the moon.', 'todas las tardes pienso: hoy sí, la luna.'), on: 'table', pose: { eyes: 'calm', ant: 'calm' } },

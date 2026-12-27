@@ -55,7 +55,7 @@ export const dares: Dare[] = [
     { pose: { body: 'low', eyes: 'closed', ant: 'droop', wings: 'fold' }, ms: 600 },
     { tell: t('Forty minutes later it lands, at the airport. She bows.', 'Cuarenta minutos después aterriza, en el aeropuerto. Ella hace una reverencia.') },
   ] },
-  { id: 'me', from: 3, t: t('Do an impression of me', 'Imítame'), beats: [
+  { id: 'me', from: 2, t: t('Do an impression of me', 'Imítame'), beats: [
     { pose: { body: 'sit', eyes: 'calm', mouth: 'flat', ant: 'flat', wings: 'fold' }, ms: 600 },
     { tell: t('She holds up five cards that are not there and stares at one of them.', 'Ella levanta cinco cartas que no existen y se queda mirando una.') },
     { say: t('Is it THIS one? ...Is it this one NOW?', '¿Es ESTA? ...¿Y AHORA es esta?'), pose: { eyes: 'wide', mouth: 'wobble', body: 'lean' } },
@@ -63,7 +63,7 @@ export const dares: Dare[] = [
     { say: t('And then you look at ME.', 'Y después me miras a MÍ.'), pose: { eyes: 'calm', mouth: 'smile', ant: 'up' } },
     { tell: t('The impression ends there. She goes on looking.', 'Ahí termina la imitación. Ella sigue mirando.') },
   ] },
-  { id: 'bill', from: 3, t: t('Read me the electricity bill', 'Léeme el recibo de la luz'), beats: [
+  { id: 'bill', from: 2, t: t('Read me the electricity bill', 'Léeme el recibo de la luz'), beats: [
     { tell: t('You go and look for it. She already has it in her hand.', 'Vas a buscarlo. Ella ya lo tiene en la mano.') },
     { fx: 'page' },
     { say: t('"Dear customer." DEAR! Already!', '"Apreciable cliente." ¡APRECIABLE! ¡Así, de entrada!'), pose: { body: 'lean', eyes: 'wide', mouth: 'open', ant: 'up' } },

@@ -76,7 +76,7 @@ Take a harmless card that acting parts pushed: 1 dust shakes loose for each lie 
 
 ### 2.8 Rewards for a won hand: pick one
 - **Truth**: choose one of two questions: what has just happened, and one of the big ones. She answers in writing. Trust +1.
-- **Dare**: she does something silly. From night 3 on you choose one of two tricks, before that you get 1 dust. Attachment +1.
+- **Dare**: she does something silly. From night 3 on you choose one of two tricks, before that you get 1 dust. Attachment +1. No question and no dare comes twice in a week. When tonight has nothing new, the paper says so before you choose: Truth is closed, and the dare still pays.
 - **Dust**: +3 dust. Her wings wear one stage. No fanfare: the music stops, you see the wing from close by, and then she writes one line about it.
 
 ### 2.9 Special hands
@@ -223,7 +223,7 @@ Measured with `tools/sim_week.ts` (400 weeks each, all nights played to the end)
 
 | Player | Weeks without LIGHTS OUT | |
 |---|---|---|
-| picks blind | 18% | about 2.4 times LIGHTS OUT a week |
+| picks blind | 18% | about 2.1 times LIGHTS OUT a week |
 | casual (believes what most of her says) | 90% | wins 98 95 94 87 95 99 % of the hands of nights 1 to 6 |
 | reasons about one draw, remembers nothing | 99% | |
 | remembers what was proven | 99% | |

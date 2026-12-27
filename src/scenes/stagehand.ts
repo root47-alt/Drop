@@ -11,7 +11,7 @@ import type { T } from '../engine/i18n.ts';
  */
 /** How it sounds when a thing is put down. */
 const DOWN: Record<Prop, [name: string, vol: number, rate: number]> = {
-  leaf: ['page', 0.35, 1.5], leaf2: ['page', 0.35, 1.6], tin: ['tap', 1, 0.62], 'stolen-spoon': ['tap', 0.7, 1.9], 'stolen-bill': ['page', 0.6, 1.3], plate: ['tap', 0.8, 1.45], crumbs: ['dust', 0.35, 1.4], toaster: ['tap', 0.9, 0.55], bike: ['tap', 0.6, 1.25], candle: ['tap', 0.7, 0.85], stub: ['tap', 0.45, 1], curtain: ['mask', 0.6, 0.7], book: ['page', 0.7, 0.8], square: ['page', 0.4, 1.5], bill: ['page', 0.7, 1.1], roll: ['page', 0.6, 1.35], tube: ['pencil', 0.6, 1], note: ['tap', 0.5, 1.3], fog: ['dust', 0.25, 0.6], moon: ['rise', 0.22, 1.25],
+  leaf: ['page', 0.35, 1.5], leaf2: ['page', 0.35, 1.6], tin: ['tap', 1, 0.62], 'stolen-spoon': ['tap', 0.7, 1.9], 'stolen-bill': ['page', 0.6, 1.3], plate: ['tap', 0.8, 1.45], crumbs: ['dust', 0.35, 1.4], toaster: ['tap', 0.9, 0.55], bike: ['tap', 0.6, 1.25], wheel: ['tap', 0.8, 0.8], candle: ['tap', 0.7, 0.85], stub: ['tap', 0.45, 1], curtain: ['mask', 0.6, 0.7], book: ['page', 0.7, 0.8], square: ['page', 0.4, 1.5], bill: ['page', 0.7, 1.1], roll: ['page', 0.6, 1.35], tube: ['pencil', 0.6, 1], note: ['tap', 0.5, 1.3], fog: ['dust', 0.25, 0.6], moon: ['rise', 0.22, 1.25],
 };
 const isProp = (s: string): s is Prop => s in DOWN, isSpot = (s: Prop): s is Prop & Spot => s === 'book' || s === 'square' || s === 'bill' || s === 'roll' || s === 'note' || s === 'fog';
 /** Puts a thing there, or takes it away. */
@@ -23,8 +23,10 @@ function put(g: Game, x: Prop, on: boolean): Promise<void> {
 }
 /** The directions that belong to the stage. null = not one of them. */
 export function direct(g: Game, f: Fx): Promise<void> | null {
-  const w = g.world, s = g.snd; if (isProp(f)) return put(g, f, true); if (f.startsWith('no-') && isProp(f.slice(3))) return put(g, f.slice(3) as Prop, false); if (f.startsWith('see-')) { w.see(f.slice(4) as Sight); return g.wait(200); }
+  const w = g.world, s = g.snd; if (isProp(f)) return put(g, f, true); if (f.startsWith('no-') && isProp(f.slice(3))) return put(g, f.slice(3) as Prop, false); if (f.startsWith('see-')) { if (f === 'see-hand') w.off.hurry(); w.see(f.slice(4) as Sight); return g.wait(200); }
   switch (f) {
+    // Near to her, also when she stands in the window.
+    case 'near': if (!w.outside || !w.peek) return null; w.look(26, -128, 1.75); return g.wait(260);
     // Every goodbye comes a little later in the morning.
     case 'dawn': w.full = 0; w.dawn = g.run && !g.run.endless ? Math.min(1, 0.42 + 0.1 * g.run.night) : 1; if (g.run?.night !== 3) s.ambience('dawn'); return g.wait(500);
     // With the toaster on the table it jumps out of there. Without it, it was the one in the kitchen.
@@ -33,7 +35,9 @@ export function direct(g: Game, f: Fx): Promise<void> | null {
     case 'fridge-shut': if (!w.fridge) return Promise.resolve(); s.sfx('thud', { vol: 0.4, rate: 1.5 }); w.fridge = 0; return g.wait(220);
     case 'underline': void (async () => { for (const n of [0, 1]) { s.sfx('pencil', { vol: 0.6, rate: 0.9 + n * 0.15 }); await g.wait(260); } })(); w.slates.twice(); return g.wait(420);
     case 'green': w.lumi.colour = 1; return Promise.resolve();
-    case 'startle': s.sfx('wing_flap', { vol: 0.6, rate: 1.15 }); w.startle(); return g.wait(260);
+    case 'wipe-face': s.sfx('mask', { vol: 0.35, rate: 1.2, delay: 260 }); s.sfx('mask', { vol: 0.5, rate: 0.95, delay: 960 }); s.sfx('pat', { vol: 0.5, rate: 0.8, delay: 1880 }); w.off.wipe(); return g.wait(260);
+    case 'hand-over': s.sfx('wing_fold', { vol: 0.4, rate: 1.2 }); s.sfx('pat', { vol: 0.35, rate: 0.7, delay: 420 }); w.off.turn(); return g.wait(460);
+    case 'startle': s.sfx('wing_flap', { vol: 0.6, rate: 1.15 }); if (w.off.busy) { w.off.home(); w.lumi.handSmile = 1; } w.startle(); return g.wait(260);
     case 'wobble': for (const n of [0, 1, 2]) s.sfx('tap', { vol: 0.5 - n * 0.12, rate: 0.5 + n * 0.04, delay: 60 + n * 230 }); w.lumi.rock(); return g.wait(320);
     case 'card-falls': return cardFalls(g);
     // Somebody has touched the brightest bulb, or wants to.
@@ -49,14 +53,16 @@ export function direct(g: Game, f: Fx): Promise<void> | null {
 }
 /** Number four of the house rules belongs to you: null = the hand holds it out to you, still blank. A text = you write it, with a pencil. */
 export function four(g: Game, t: T | null): Promise<void> { g.world.slates.four(t); g.snd.sfx(t ? 'pencil' : 'page', { vol: t ? 0.6 : 0.4, rate: t ? 1 : 1.2 }); return g.wait(t ? 900 : 200); }
+/** Your notebook, with what she has signed in it on other nights. */
+export function notebook(g: Game, lines: readonly T[]): Promise<void> { const [name, vol, rate] = DOWN.book; g.world.slates.blank('book', lines); g.snd.sfx(name, { vol, rate }); return g.wait(180); }
 /** The last of your cards slides off the table. You are back up with it before anybody has to wait. */
 function cardFalls(g: Game): Promise<void> {
   const w = g.world, id = w.you[w.you.length - 1], v = w.cards.get(id); if (!v) return Promise.resolve(); const x = v.x.x, y = v.y.x, r = v.r.x; v.zone = 'fly'; g.snd.sfx('card_take', { vol: 0.6 });
-  void (async () => { await g.dir.tween(820, (k) => { v.jump(x + 90 * k + Math.sin(k * 8) * 70 * k, y - 70 * Math.sin(k * 3.14) * (1 - k) + 520 * k * k, r + Math.sin(k * 9) * 0.45 * (1 - k * 0.4) + k * 0.5); }); g.snd.sfx('card_place', { vol: 0.5, rate: 0.7 }); await g.wait(2300); if (w.cards.get(id) === v) { w.layout(); g.snd.sfx('card_take', { vol: 0.4 }); } })(); return g.wait(420);
+  void (async () => { await g.dir.tween(820, (k) => { v.jump(x + 660 * k + Math.sin(k * 8) * 40 * k, y - 330 * Math.sin(Math.min(1, k * 1.2) * 3.14) + 330 * k * k * k, r + Math.sin(k * 7) * 0.5 + k * 1.9); }); g.snd.sfx('card_place', { vol: 0.5, rate: 0.7 }); await g.wait(2300); if (w.cards.get(id) === v) { w.layout(); g.snd.sfx('card_take', { vol: 0.4 }); } })(); return g.wait(420);
 }
 /** How much of her green and pink the lamps have left her by tonight, 0 to 1. 0.5 is how she was painted. */
 export function colourOf(r: Run): number { return r.endless ? 0.5 : [0.66, 0.6, 0.53, 0.46, 0.38, 0.3, 0.42, 0.3][r.night] ?? 0.5; }
 /** What normally lies there before hand `from`, for a night that was saved without its things. */
-export function usual(r: Run, from: number): Kept | undefined { return r.endless ? undefined : r.night === 2 ? { on: ['curtain'] } : r.night === 3 ? { on: [], lines: r.again ? [{ t: RULES.again }] : [{ t: RULES.one }, { t: RULES.two }, ...(['ruleDoor', 'ruleClothes', 'ruleTomorrow'] as const).filter((f) => holds(r, { flag: f })).map((f) => ({ t: RULES.four[f], you: true as const }))] } : r.night === 4 ? { on: ['window-open'] } : r.night === 5 ? { on: ['candle'], burn: from > 1 ? 1 : 0.4 } : undefined; }
+export function usual(r: Run, from: number): Kept | undefined { return r.endless ? undefined : r.night === 2 ? { on: ['curtain'] } : r.night === 3 ? { on: [], lines: r.again ? [{ t: RULES.again }] : [{ t: RULES.one }, { t: RULES.two }, ...(['ruleDoor', 'ruleClothes', 'ruleTomorrow'] as const).filter((f) => holds(r, { flag: f })).map((f) => ({ t: RULES.four[f], you: true as const }))] } : r.night === 4 ? { on: ['window-open'] } : r.night === 5 ? { on: ['candle'], burn: from > 1 ? 1 : 0.4 } : r.night === 6 && from ? { on: r.again ? ['bike', 'wheel'] : ['bike'] } : undefined; }
 /** The sound of a finger or a pencil on it. */
 export function scribble(g: Game, on?: Spot): void { const w = g.world; if (on === 'glass' || on === 'fog') g.snd.sfx('bulb_squeak', { vol: 0.3, rate: 0.72 }); else g.snd.sfx(on === 'table' || (!on && (w.candle || w.lit < 0.4)) ? 'scratch' : 'pencil', { vol: 0.5 }); }
