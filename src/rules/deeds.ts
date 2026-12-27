@@ -68,19 +68,19 @@ export const DEEDS = {
 
   // ---- they come with a longer run
   blackouts: {
-    text: t('Take twelve Blackouts in one run.', 'Saca doce Apagones en una partida.'),
+    text: t('Take twenty Blackouts in one run.', 'Saca veinte Apagones en una partida.'),
     count: ({ stats }) => stats.blackouts,
-    goal: 12,
+    goal: 20,
   },
   kissedOut: {
-    text: t('Lose five kissed lamps in one run.', 'Pierde cinco lámparas besadas en una partida.'),
+    text: t('Lose eight kissed lamps in one run.', 'Pierde ocho lámparas besadas en una partida.'),
     count: ({ stats }) => stats.lampsOut,
-    goal: 5,
+    goal: 8,
   },
   bigLoss: {
-    text: t('Lose a charge of 1,000 W or more.', 'Pierde una carga de 1,000 W o más.'),
+    text: t('Lose a charge of 3,000 W or more.', 'Pierde una carga de 3,000 W o más.'),
     count: ({ stats }) => stats.biggestLoss,
-    goal: 1000,
+    goal: 3000,
   },
   fullString: {
     text: t('Fill every socket.', 'Llena todos los enchufes.'),
@@ -88,9 +88,9 @@ export const DEEDS = {
     goal: 1,
   },
   bigCharge: {
-    text: t('Send 5,000 W to her head in one round.', 'Mándale 5,000 W a la cabeza en una ronda.'),
+    text: t('Send 15,000 W to her head in one round.', 'Mándale 15,000 W a la cabeza en una ronda.'),
     count: ({ stats }) => stats.bestWatts,
-    goal: 5000,
+    goal: 15_000,
   },
   lastNight: {
     text: t('Reach night seven.', 'Llega a la noche siete.'),
