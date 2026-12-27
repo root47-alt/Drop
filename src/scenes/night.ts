@@ -44,10 +44,10 @@ export function dress(g: Game, first = false): void {
 /** The clock and the name of the night, on black. */
 export async function titleCard(g: Game): Promise<void> {
   const r = g.run!, s = nightOf(r), post = g.gfx.post; g.world.black = true; post.fade = 1; g.snd.music(null, undefined, 1); const c = g.ui.title(s.clock, g.tr(s.title, { n: r.night })); g.snd.sfx('tap', { vol: 0.25 }); c.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: 'forwards' });
-  await skippable(g, 2300); c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: 'forwards' }); await g.wait(480); c.remove();
+  await g.ui.rest(2300); c.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, fill: 'forwards' }); await g.wait(480); c.remove();
 }
 /** Waits, but a tap is enough. */
-export function skippable(g: Game, ms: number): Promise<void> { return new Promise((r) => { let done = false; const end = () => { if (done) return; done = true; off(); r(); }; const off = g.listen({ down: () => { end(); return true; }, key: (k) => { if (k === 'ok') { end(); return true; } return false; } }); void g.wait(ms).then(end); }); }
+export const skippable = (g: Game, ms: number): Promise<boolean> => g.ui.rest(ms);
 
 export type NightResult = { end: EndingId } | { end: null; dark: boolean };
 export async function runNight(g: Game, from = 0): Promise<NightResult> {
@@ -110,11 +110,11 @@ export function worn(g: Game): void { const h = hiddenBy(g.run!); g.world.lumi.c
 /** Lights out, dust, what was a lie and what was not. */
 async function after(g: Game, d: Duel, end: HandEnd, ready: Ready): Promise<Outcome> {
   const r = g.run!, w = g.world, special = ready.plan.special; const o = settleHand(r, end.s, ready.burning, end.wool); g.tally('hands'); g.tally(o.won ? 'won' : o.nobody ? 'nobody' : 'lost'); if (o.won && r.seen.won === 1) g.unlock('first-win');
-  const quiet = special === 'practice' || special === 'candle' || special === 'quiet'; if (!quiet && o.won && r.bulbs.filter((b) => b.on).length + o.burnt.length === 1) g.unlock('one-light'); const news = o.out.length + o.burnt.length > 0 || o.saved; if (!quiet) { d.hud.show(false); await resultSheet(g, end, o, facts(end.belief), d.sym); }
-  // What happens to the lights is worth seeing: the paper goes away first.
-  if (!quiet && news) { await g.ui.next(); g.ui.hush(); g.ui.top.replaceChildren(); await g.wait(120); } d.say(o.won ? 'won' : 'lost', 2.2); await g.wait(500);
+  const quiet = special === 'practice' || special === 'candle' || special === 'quiet'; if (!quiet && o.won && r.bulbs.filter((b) => b.on).length + o.burnt.length === 1) g.unlock('one-light'); const news = o.out.length + o.burnt.length > 0 || o.saved;
+  // One thing after the other: the paper with what was a lie, then what she has to say and what happens to the lights, then the prize.
+  if (!quiet) { d.hud.show(false); await resultSheet(g, end, o, facts(end.belief), d.sym); await g.ui.next(); g.ui.hush(); g.ui.top.replaceChildren(); } d.say(o.won ? 'won' : 'lost', 2.2); await g.wait(news || quiet ? 500 : 60);
   if (o.out.length) await kissed(g, o.out, end.s.cfg.mouth !== 'none'); if (o.burnt.length) { for (const i of o.burnt) { g.snd.sfx('bulb_flicker'); w.snuff(i, false); await g.wait(260); } g.ui.toast(S.burnt); } if (o.saved) { g.ui.toast(S.moon); g.snd.hum('sulk'); w.setBulbs(r.bulbs, false); await g.wait(900); } if (o.dust) g.purse.gain(o.dust);
-  g.tuneMusic(); await g.wait(news ? 900 : 420); if (!quiet && !news) { await g.ui.next(); g.ui.hush(); g.ui.top.replaceChildren(); } return o;
+  g.tuneMusic(); if (news) await g.ui.rest(900); await g.ui.heard(); g.ui.hush(); return o;
 }
 let kissedOn = -1;
 /** She kisses the bulbs out, faster and faster. Without a mouth there is no kiss on the glass. Her antennae lean to the window every time. */
@@ -135,7 +135,7 @@ async function choosePrize(g: Game, more: boolean): Promise<EndingId | null> {
 /** A new trick is worth a look: its picture, its name and what it does. */
 async function gift(g: Game, id: TrickId): Promise<void> {
   const x = items.tricks[id], e = el('div.gift', null, el('i', { style: { backgroundImage: iconUrl(id, 190) } }), el('div', null, el('small', null, g.tr(S.plusTrick, { x: '' }).replace(/[:：]?\s*$/, '')), el('b', null, g.tr(x?.name ?? id)), el('span', null, trickText(g, id)))); g.ui.top.append(e); e.style.backgroundImage = paperShape(e.offsetWidth, e.offsetHeight, 7); g.snd.sfx('trick');
-  e.animate([{ transform: 'translate(-50%, 60px) rotate(9deg) scale(.7)', opacity: 0 }, { transform: 'translate(-50%, 0) rotate(-1.5deg)', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,1.4,.4,1)', fill: 'forwards' }); await g.wait(500); await skippable(g, 4200); const out = e.animate([{ transform: 'translate(-50%, 0) rotate(-1.5deg)', opacity: 1 }, { transform: 'translate(260px, 420px) rotate(14deg) scale(.2)', opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' }); await g.wait(240); out.cancel(); e.remove();
+  e.animate([{ transform: 'translate(-50%, 60px) rotate(9deg) scale(.7)', opacity: 0 }, { transform: 'translate(-50%, 0) rotate(-1.5deg)', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,1.4,.4,1)', fill: 'forwards' }); await g.wait(500); await g.ui.rest(4200); const out = e.animate([{ transform: 'translate(-50%, 0) rotate(-1.5deg)', opacity: 1 }, { transform: 'translate(260px, 420px) rotate(14deg) scale(.2)', opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' }); await g.wait(240); out.cancel(); e.remove();
 }
 /** She answers in writing, with her sleeve over her mouth. */
 async function truth(g: Game): Promise<EndingId | null> {
