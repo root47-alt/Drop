@@ -48,15 +48,6 @@
 .st .tm-moth {
   z-index: 4;
 }
-.st.gone > :not(.tm-mass) {
-  opacity: 0;
-  transition: opacity 0.18s;
-}
-.st.gone .tm-mass {
-  animation: none;
-  transform: translateX(-1060px) skewX(9deg);
-  transition: transform 0.4s cubic-bezier(0.45, 0, 0.75, 0.5);
-}
 /* Her bubble hangs next to her head: the papers below have to stay readable. */
 .stage-ui:has(.st) .speech {
   left: 1532px;

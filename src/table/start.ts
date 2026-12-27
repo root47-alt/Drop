@@ -14,6 +14,7 @@ import { svg } from '../ui/scrawl.ts';
 import { mayStartAnew, startPlan } from './flow.ts';
 import { loadLampMeasures } from './frame/hanglamp.ts';
 import { hangHouseLamps } from './frame/houselamps.ts';
+import { sitDown } from './frame/sitdown.ts';
 import { FrameSounds } from './frame/sounds.ts';
 import { TariffDial } from './start/dial.ts';
 import { LightSwitch } from './start/lightswitch.ts';
@@ -197,9 +198,7 @@ class StartPage {
     this.herOpinion.seesTheLight();
     await g.wait(170);
     this.root.classList.add('gone');
-    await g.dir.tween(300, (part) => {
-      g.gfx.post.fade = part;
-    });
+    await sitDown(g);
   }
 }
 
