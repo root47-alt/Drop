@@ -13,6 +13,8 @@ export interface HerStage {
   /** The light of the room. */
   room: Dimmer;
   sounds: FrameSounds;
+  /** You have pressed a button, so she must not begin anything new. */
+  readonly hasChosen: boolean;
 }
 
 /** How much light is left in the room when she has won, and when she sleeps. */
@@ -81,9 +83,11 @@ export async function sheStirs(stage: HerStage, isFirstWin: boolean): Promise<vo
   const line = isFirstWin ? WON_WITH_TARIFF[run.tariff - 1] : g.bag('result.awake', SHE_WAKES_UP);
   if (!line) return;
   await g.wait(1600);
+  if (stage.hasChosen) return;
   sheSits(stage, line.pose);
   say(g, line);
   await g.wait(AWAKE_FOR);
+  if (stage.hasChosen) return;
   g.ui.hush();
   mood.flop();
   await g.wait(FALL_MS);
