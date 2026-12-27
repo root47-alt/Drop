@@ -8,7 +8,7 @@ import { choices } from '../../rules/run.ts';
 
 export interface Moment {
   run: Run;
-  /** She has stayed sober, and your spare fuse has paid for it. */
+  /** She has stayed awake, and your spare fuse has paid for it. */
   fuseIsGone: boolean;
 }
 
