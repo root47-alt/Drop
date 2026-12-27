@@ -5,6 +5,7 @@
 import { t } from '../content/t.ts';
 import type { T } from '../engine/i18n.ts';
 import type { Part, Run } from './model.ts';
+import { firstCardIsFree } from './tariffs.ts';
 
 export interface HouseRuleKind {
   name: T;
@@ -16,6 +17,8 @@ export interface HouseRuleKind {
   advice: T;
   /** The first night on which it can come, counted from 0. */
   from: number;
+  /** She writes no rule that would change nothing in this run. */
+  onlyIf?: (run: Run) => boolean;
   /** What she can take is multiplied by this. */
   limit?: number;
   /** This part of her stays silent. */
@@ -33,7 +36,7 @@ export const HOUSE_RULES = {
       'The other three speak more often. Their slips run out sooner.',
       'Las otras tres hablan más. Se les acaban antes los papelitos.',
     ),
-    from: 2,
+    from: 0,
     silent: 'eyes',
   },
   flatAntennae: {
@@ -41,7 +44,7 @@ export const HOUSE_RULES = {
     sign: t('She presses her antennae flat to her hair.', 'Ella se aplasta las antenas contra el pelo.'),
     text: t('Her antennae never point tonight.', 'Esta noche sus antenas no señalan nada.'),
     advice: t('Lean on her eyes, her wings and her mouth.', 'Fíjate en sus ojos, sus alas y su boca.'),
-    from: 2,
+    from: 0,
     silent: 'antennae',
   },
   foldedWings: {
@@ -49,7 +52,7 @@ export const HOUSE_RULES = {
     sign: t('She folds her wings tight behind her back.', 'Ella pliega las alas bien pegadas a la espalda.'),
     text: t('Her wings never point tonight.', 'Esta noche sus alas no señalan nada.'),
     advice: t('Lean on her eyes, her antennae and her mouth.', 'Fíjate en sus ojos, sus antenas y su boca.'),
-    from: 2,
+    from: 0,
     silent: 'wings',
   },
   openBook: {
@@ -63,7 +66,7 @@ export const HOUSE_RULES = {
       'En cada carta señala una parte más. Ella aguanta un cuarto más.',
     ),
     advice: t('More lies to catch, fewer quiet cards.', 'Más mentiras que pescar, menos cartas calladas.'),
-    from: 2,
+    from: 0,
     limit: 1.25,
   },
   looseContact: {
@@ -77,7 +80,7 @@ export const HOUSE_RULES = {
       'A oscuras nadie señala. El par que tomes ahí: +4 A.',
     ),
     advice: t('Stop before the dark, or gamble.', 'Para antes de la oscuridad, o arriésgate.'),
-    from: 2,
+    from: 1,
     dust: 2,
   },
   fullMoon: {
@@ -91,7 +94,7 @@ export const HOUSE_RULES = {
       'It is a safe card. Keep it for the last two.',
       'Es una carta segura. Guárdala para las dos últimas.',
     ),
-    from: 2,
+    from: 1,
     dust: 1,
     limit: 1.25,
   },
@@ -109,7 +112,7 @@ export const HOUSE_RULES = {
       'Read that card first. Take it when it is cheap.',
       'Lee esa carta primero. Tómala cuando sea barata.',
     ),
-    from: 2,
+    from: 0,
     limit: 1.5,
   },
   earsShut: {
@@ -120,7 +123,7 @@ export const HOUSE_RULES = {
       'Stop earlier. A love letter still works: she can read.',
       'Para antes. Una carta de amor sí sirve: sabe leer.',
     ),
-    from: 2,
+    from: 1,
     dust: 3,
   },
   stickyFinger: {
@@ -131,7 +134,8 @@ export const HOUSE_RULES = {
       'Tu primera lámpara no funciona esta noche. Su color la sigue tentando.',
     ),
     advice: t('Hang your weakest lamp there.', 'Cuelga ahí tu lámpara más débil.'),
-    from: 2,
+    from: 0,
+    onlyIf: (run) => run.sockets.some((lamp) => lamp),
     dust: 1,
   },
   coldStart: {
@@ -139,7 +143,8 @@ export const HOUSE_RULES = {
     sign: t('It is snowing outside. The room is cold.', 'Afuera nieva. El cuarto está frío.'),
     text: t('The first card is not free tonight.', 'Esta noche la primera carta no es gratis.'),
     advice: t('Start with a quiet card.', 'Empieza con una carta callada.'),
-    from: 2,
+    from: 0,
+    onlyIf: (run) => firstCardIsFree(run.tariff),
     dust: 1,
   },
   cleanBacks: {
@@ -147,7 +152,8 @@ export const HOUSE_RULES = {
     sign: t('She has wiped every card.', 'Ella limpió todas las cartas.'),
     text: t('Stickers do nothing tonight.', 'Esta noche las calcomanías no hacen nada.'),
     advice: t('Trust your lamps, not your pictures.', 'Confía en tus lámparas, no en tus imágenes.'),
-    from: 3,
+    from: 1,
+    onlyIf: (run) => run.pictures.some(({ sticker }) => sticker),
     dust: 2,
   },
   handOnSwitch: {
@@ -161,7 +167,7 @@ export const HOUSE_RULES = {
       'Take the quiet cards first and the lies late.',
       'Primero las cartas calladas, después las mentiras.',
     ),
-    from: 3,
+    from: 2,
     dust: 1,
   },
   allAtOnce: {
@@ -178,7 +184,7 @@ export const HOUSE_RULES = {
       'Small charges are worth nothing. Go for the jackpot.',
       'Las cargas chicas no valen nada. Ve por el premio mayor.',
     ),
-    from: 3,
+    from: 2,
     dust: 2,
     limit: 0.75,
   },
@@ -193,7 +199,7 @@ export const HOUSE_RULES = {
       'The best night to be brave, the worst to be careless.',
       'La mejor noche para atreverse, la peor para descuidarse.',
     ),
-    from: 3,
+    from: 1,
   },
   twoBlackouts: {
     name: t('TWO BLACKOUTS', 'DOS APAGONES'),
@@ -209,7 +215,7 @@ export const HOUSE_RULES = {
       'Quiet cards are worse, lies are better. Stop a card earlier.',
       'Las cartas calladas son peores y las mentiras, mejores. Para una carta antes.',
     ),
-    from: 3,
+    from: 2,
     limit: 0.5,
   },
   hurry: {
@@ -220,7 +226,7 @@ export const HOUSE_RULES = {
       'No careful rounds. Tricks are for tonight.',
       'Nada de rondas prudentes. Los trucos son para hoy.',
     ),
-    from: 3,
+    from: 2,
     dust: 3,
   },
 } satisfies Record<string, HouseRuleKind>;
@@ -228,6 +234,10 @@ export const HOUSE_RULES = {
 export type HouseRuleId = keyof typeof HOUSE_RULES;
 export const HOUSE_RULE_IDS = Object.keys(HOUSE_RULES) as HouseRuleId[];
 export const houseRule = (id: HouseRuleId): HouseRuleKind => HOUSE_RULES[id];
+
+/** What she can write on a note for this night, counted from 0. */
+export const possibleRules = (run: Run, night: number): HouseRuleId[] =>
+  HOUSE_RULE_IDS.filter((id) => houseRule(id).from <= night && (houseRule(id).onlyIf?.(run) ?? true));
 
 /** Dust for a note with these house rules. */
 export const payFor = (rules: readonly HouseRuleId[]): number =>

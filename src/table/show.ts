@@ -272,18 +272,19 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     sounds.kissedLamp();
   },
 
-  'kiss moves'({ strand, sounds }, { kissed }, run) {
+  'kiss moves'({ strand, sounds }, { to }, run) {
     strand.show(run);
-    strand.flare(kissed[0]);
+    strand.flare(to);
     sounds.kissedLamp();
   },
 };
 
 /** What jumps out of a lamp when it answers. `collects`: this lamp wears a label with what it has collected. */
 function labelOf(
-  { times, volts, amps, dust, grown }: LampChange,
+  { times, volts, amps, dust, grown, shows }: LampChange,
   collects: boolean,
 ): { text: string; look: string } | null {
+  if (shows) return { text: String(shows), look: 'grown' };
   if (times > 1) return { text: `x${times}`, look: 'times' };
   if (volts > 0) return { text: `+${volts} V`, look: 'volts' };
   if (amps > 0) return { text: `+${amps} A`, look: 'amps' };

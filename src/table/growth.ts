@@ -8,5 +8,6 @@ import type { Lamp } from '../rules/model.ts';
 export function growthOf({ id, grown, underGlass }: Pick<Lamp, 'id' | 'grown' | 'underGlass'>): string {
   const { label, burnsFor } = lampKind(id);
   if (burnsFor) return underGlass ? '' : tr(TABLE.roundsLeft, { n: grown });
+  if (label === 'pairs') return grown ? tr(TABLE.stopAfter, { n: grown }) : '';
   return label && grown > 0 ? tr(TABLE.grown, { n: `${grown} ${label}` }) : '';
 }
