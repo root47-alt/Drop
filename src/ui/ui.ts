@@ -15,10 +15,10 @@ const CPS: Record<Voice, number> = { speech: 44, writing: 30, paper: 90, tell: 6
 export const pace = (k: Voice): number => CPS[k] * (spaceless(getLang()) ? 0.5 : 1);
 
 class Line {
-  readonly el: HTMLElement; private body = h('span'); private cs: HTMLElement[] = []; private n = 0; private at = 0; private pause = 0; private say = (): string => ''; private seed = 1; typing = false; text = ''; /** Seconds since it came up. */ age = 0; /** A newer line stands next to it: steps back as soon as it can have been read. */ back = false;
+  readonly el: HTMLElement; private body = h('span'); private cs: HTMLElement[] = []; private n = 0; private at = 0; private pause = 0; private say = (): string => ''; private seed = 1; typing = false; text = ''; /** Seconds since it came up. */ age = 0; /** In a story somebody waits for a click on it, so it has been read when the next one comes. */ asked = false; /** Seconds after which it leaves by itself. */ leave = Infinity; /** It answers something you did, and stands there until you do the next thing. */ stay = false; private seen = false; private pace = 1;
   constructor(readonly kind: Voice, private onChar: (k: Voice, ch: string) => void) { this.el = h(`div.line.${kind}`, null, this.body); }
   set(say: () => string, seed: number): void {
-    const text = say(); this.say = say; this.seed = seed; this.text = text; this.age = 0; this.back = false; clear(this.body); this.cs = []; this.n = 0; this.at = 0; this.pause = 0; this.typing = true;
+    const text = say(); this.say = say; this.seed = seed; this.text = text; this.age = 0; this.asked = this.stay = this.seen = false; this.leave = Infinity; clear(this.body); this.cs = []; this.n = 0; this.at = 0; this.pause = 0; this.typing = true;
     // Words in capitals are her mouth putting on a show: bigger and brighter. On paper they are terms.
     const mark = h('span.mark'), lang = getLang(), show = this.kind === 'speech' || this.kind === 'paper' || (this.kind === 'tell' && spaceless(lang)); for (const w of words(text, lang)) { if (w.space) { this.body.append(' '); continue; } const sung = w.sung && this.kind === 'speech', e = h(`span.w${w.loud && show ? '.loud' : ''}${sung ? '.sung' : ''}`); for (const ch of w.s) { const c = h(`span.c${sung && TILDE.test(ch) ? '.til' : ''}`, null, ch); if (sung) c.style.setProperty('--i', String(this.cs.length)); this.cs.push(c); e.append(c); } const l = w.hangs ? this.body.lastElementChild : null; if (l) { const both = h('span.whole'); l.replaceWith(both); both.append(l, e); } else this.body.append(e); } (this.body.lastElementChild ?? this.body).append(mark);
     this.el.classList.remove('on', 'ready', 'dim'); void this.el.offsetWidth; this.el.classList.add('on'); settle(getComputedStyle(this.body).display === 'inline' ? this.el : this.body); // the narrator's strip is a grid, the lines are one level deeper
@@ -28,14 +28,18 @@ class Line {
     }
   }
   update(dt: number, fast: boolean, speed: number): void {
-    this.age += dt; if (!this.typing) return; if (fast) { this.finish(); return; } if ((this.pause -= dt) > 0) return; this.at += dt * pace(this.kind) * speed;
+    this.age += dt; this.pace = speed; if (!this.typing) return; if (fast) { this.finish(); return; } if ((this.pause -= dt) > 0) return; this.at += dt * pace(this.kind) * speed;
     while (this.n < this.cs.length && this.n < this.at) { const c = this.cs[this.n++]; c.classList.add('in'); const ch = c.textContent!; if ((this.n % 2 || spaceless(getLang())) && /[\p{L}\p{N}]/u.test(ch)) this.onChar(this.kind, ch); if (this.kind !== 'paper' && /[.!?…,:。！？，、：；~～]/.test(ch) && this.n < this.cs.length && !TILDE.test(this.cs[this.n].textContent!)) { this.pause = /[,:，、：；]/.test(ch) ? 0.1 : 0.22; this.at = this.n; break; } }
     if (this.n >= this.cs.length) this.finish();
   }
   finish(): void { for (; this.n < this.cs.length; this.n++) this.cs[this.n].classList.add('in'); this.typing = false; }
   hide(): void { this.el.classList.remove('on', 'ready', 'dim'); this.typing = false; }
   /** The same sentence in another language: somebody has opened the options in the middle of it. */
-  again(): void { if (!this.on) return; const was = ['ready', 'dim'].filter((c) => this.el.classList.contains(c)); this.set(this.say, this.seed); this.finish(); this.el.classList.add(...was); }
+  again(): void { if (!this.on) return; const was = ['ready', 'dim'].filter((c) => this.el.classList.contains(c)), { age, asked, stay, seen, leave } = this; this.set(this.say, this.seed); this.finish(); this.el.classList.add(...was); Object.assign(this, { age, asked, stay, seen, leave }); }
+  /** The player has gone on: then it has been read. */
+  skim(): void { this.finish(); this.seen = true; }
+  /** Everybody has had the time to read it, slow readers too. Counted from the first letter. */
+  get read(): boolean { return !this.on || (!this.typing && (this.seen || this.age > (1 + weigh(this.text) * 0.065) / Math.min(1.3, Math.max(0.7, this.pace)))); }
   get on(): boolean { return this.el.classList.contains('on'); }
 }
 
@@ -60,7 +64,7 @@ export class Ui {
     input.add({ down: () => this.tap(), key: (k) => this.key(k) }); onLang(() => { for (const l of Object.values(this.lines)) l.again(); this.pick?.label(); });
   }
   /** Click anywhere: finish the sentence, then go on. */
-  private tap(): boolean { if (this.pick) return false; const typing = Object.values(this.lines).some((l) => l.typing); if (typing && this.waiter) { for (const l of Object.values(this.lines)) if (l.typing) l.finish(); return true; } if (this.waiter && this.waited > 0.12) { this.go(); return true; } return false; }
+  private tap(): boolean { if (this.pick) { this.skim(); return false; } const typing = Object.values(this.lines).some((l) => l.typing); if (typing && this.waiter) { for (const l of Object.values(this.lines)) if (l.typing) l.finish(); return true; } if (this.waiter) { if (this.waited > 0.12) this.go(); return true; } const busy = !!this.ear || !!this.look; this.skim(); this.seen(true); return busy; }
   private go(): void { const w = this.waiter; this.waiter = null; for (const l of Object.values(this.lines)) l.el.classList.remove('ready'); w?.(); }
   private key(k: Key): boolean {
     const p = this.pick; if (p) {
@@ -72,24 +76,48 @@ export class Ui {
   private focus(i: number): void { const p = this.pick; if (!p || i === p.i) return; p.els.forEach((e, k) => e.classList.toggle('sel', k === i)); p.i = i; this.onSound('ui_move'); }
 
   update(dt: number): void {
-    for (const l of Object.values(this.lines)) { l.update(dt, this.fast, this.speed); if (l.back && l.on && (this.fast || l.age > 0.7 + l.text.length * 0.045)) { l.back = false; l.el.classList.add('dim'); } } for (const f of [...this.fades]) if ((f.left -= dt) <= 0) { this.fades = this.fades.filter((x) => x !== f); if (this.seed === f.id || !this.waiter) this.lines[f.k].hide(); } if (!this.waiter) return; const typing = Object.values(this.lines).some((l) => l.typing); if (typing) { this.waited = 0; return; }
+    for (const l of Object.values(this.lines)) { l.update(dt, this.fast, this.speed); if (l.on && !l.stay && l.age > l.leave && (this.fast || l.read)) l.hide(); }
+    if (this.look && (this.look.left -= dt) <= 0) this.seen(); if (this.row.length && this.free) this.row.shift()!(); if (this.ear && !this.row.length && this.calm) { const f = this.ear; this.ear = null; f(); } if (!this.waiter) return; const typing = Object.values(this.lines).some((l) => l.typing); if (typing) { this.waited = 0; return; }
     if (this.waited === 0) for (const l of Object.values(this.lines)) if (l.on && l === this.lastLine) l.el.classList.add('ready'); this.waited += dt; if (this.fast ? this.waited > 0.05 : this.auto && this.waited > this.auto + weigh(this.lastLine?.text ?? '') * 0.028) this.go();
   }
   private lastLine: Line | null = null;
   /** Shows a line in one voice. Resolves when the player has read it. */
-  line(kind: Voice, text: T | string, v?: Record<string, string | number>): Promise<void> { this.put(kind, text, v); return this.next(); }
+  line(kind: Voice, text: T | string, v?: Record<string, string | number>): Promise<void> { this.put(kind, text, v); this.lines[kind].asked = true; return this.next(); }
   put(kind: Voice, text: T | string, v?: Record<string, string | number>): void {
-    const l = this.lines[kind]; this.fades = this.fades.filter((f) => f.k !== kind); l.set(() => marked(text, v), this.seed++); this.lastLine = l; this.waited = 0;
-    // The two voices may stand side by side. The older one steps back.
-    for (const o of Object.values(this.lines)) if (o !== l && o.on) { const pair = (kind === 'speech' && (o.kind === 'writing' || o.kind === 'paper')) || (o.kind === 'speech' && (kind === 'writing' || kind === 'paper')); if (pair) { o.finish(); o.back = true; o.el.classList.remove('ready'); } else o.hide(); }
+    const l = this.lines[kind]; l.set(() => marked(text, v), this.seed++); this.lastLine = l; this.waited = 0;
+    // In a story two voices may stand side by side, and the older one steps back: it has been read. At the table it leaves.
+    for (const o of Object.values(this.lines)) if (o !== l && o.on) { const pair = (kind === 'speech' && (o.kind === 'writing' || o.kind === 'paper')) || (o.kind === 'speech' && (kind === 'writing' || kind === 'paper')); if (pair && o.asked) { o.finish(); o.el.classList.remove('ready'); o.el.classList.add('dim'); } else o.hide(); }
   }
-  /** Nobody could have read it yet. */
-  reading(k: Voice): boolean { const l = this.lines[k]; return !this.fast && l.on && (l.typing || l.age < 0.7 + l.text.length * 0.045); }
-  /** The line leaves by itself, unless a newer one has taken its place. */
-  fadeAfter(k: Voice, secs: number): void { const l = this.lines[k], id = this.seed; const t = { k, id, left: secs + weigh(l.text) * 0.03 }; this.fades = [...this.fades.filter((f) => f.k !== k), t]; }
-  private fades: { k: Voice; id: number; left: number }[] = [];
+  /** The line leaves by itself, but never before it can have been read. */
+  fadeAfter(k: Voice, secs: number): void { const l = this.lines[k]; l.leave = l.age + secs + weigh(l.text) * 0.03; }
+
+  // ---------------------------------------------------------------- table talk
+  /**
+   * During a hand nobody waits for a click, and still every line has to be seen. So there is one rule for everything that is said, written or laid down at the table:
+   * nothing new comes before the last thing can have been read. What is too early stands in this row. Whoever reads faster clicks, or simply plays on.
+   */
+  private row: (() => void)[] = []; private ear: (() => void) | null = null; private look: { left: number; done: (clicked: boolean) => void } | null = null;
+  /** Nobody is in the middle of a line. */
+  private get calm(): boolean { return this.fast || Object.values(this.lines).every((l) => l.read); }
+  private get free(): boolean { return this.calm && (this.fast || !Object.values(this.lines).some((l) => l.on && l.stay)); }
+  /** Something is being read, or is still to come. */
+  get talking(): boolean { return !!this.row.length || !this.calm; }
+  /** Says it now, or as soon as the last thing has been read. */
+  soon(go: () => void): void { if (this.free && !this.row.length) go(); else this.row.push(go); }
+  /** Resolves when everything that was said can have been read, or with a click. */
+  heard(): Promise<void> { return this.fast || !this.talking ? Promise.resolve() : new Promise((r) => { this.ear = r; }); }
+  /** A moment to look at something. A click is enough, and then the answer is true. */
+  rest(ms: number): Promise<boolean> { return new Promise((done) => { this.look = { left: this.fast ? 0.04 : ms / 1000, done }; }); }
+  private seen(clicked = false): void { const x = this.look; this.look = null; x?.done(clicked); }
+  /** The player points at something else: nothing has to stay longer than it takes to read it. */
+  stir(): void { for (const l of Object.values(this.lines)) l.stay = false; }
+  /** The player has played on. What stands there has been read, and what was still to come belongs to a moment that is over. */
+  acted(): void { this.row = []; this.stir(); for (const l of Object.values(this.lines)) l.skim(); }
+  /** A click that nobody waits for: the first one finishes the sentence, the second one says "I have read that". */
+  private skim(): void { const l = Object.values(this.lines), typing = l.filter((x) => x.typing); if (typing.length) typing.forEach((x) => x.finish()); else l.forEach((x) => x.skim()); }
+
   next(): Promise<void> { return new Promise((r) => { this.waiter = r; this.waited = 0; }); }
-  hush(...k: Voice[]): void { for (const l of k.length ? k.map((x) => this.lines[x]) : Object.values(this.lines)) l.hide(); }
+  hush(...k: Voice[]): void { if (!k.length) this.row = []; for (const l of k.length ? k.map((x) => this.lines[x]) : Object.values(this.lines)) l.hide(); }
 
   /** Big buttons at the bottom (or in the middle). Resolves with the index. */
   choose(opts: Option[], o: { high?: boolean; cols?: number; cls?: string } = {}): Promise<number> {
@@ -118,5 +146,5 @@ export class Ui {
   /** The clock and the name of the night, on black. */
   title(clock: string, name: T | string): HTMLElement { const e = h('div.card', null, h('div.clock', null, clock), h('div.name', null, tr(name))); this.top.append(e); return e; }
   corner(kind: 'menu' | 'skip', fn: () => void): HTMLElement { const name = (): string => tr(kind === 'menu' ? S.menu : S.skip), b = h(`button.corner.${kind}`, { onclick: fn, title: name(), onpointerenter: () => { b.title = name(); } }, h('i')); b.style.backgroundImage = blotShape(104, kind === 'menu' ? 2 : 5); this.root.append(b); return b; }
-  reset(): void { this.fades = []; this.hush(); this.waiter = null; this.pick = null; clear(this.layer); clear(this.hud); clear(this.top); }
+  reset(): void { this.root.classList.remove('last'); this.hush(); this.waiter = this.ear = this.look = null; this.pick = null; clear(this.layer); clear(this.hud); clear(this.top); }
 }
