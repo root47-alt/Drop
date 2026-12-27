@@ -122,15 +122,17 @@ class Title {
   // ---------------------------------------------------------------- the lamp cord
   private sign(on: boolean): void { this.onSign.classList.toggle('off2', !on); this.root.classList.toggle('dark', !on); }
   private async pull(): Promise<void> {
-    if (this.busy || this.leaving) return; this.busy = true; const g = this.g, w = g.world, L = w.lumi, s = g.snd, set = g.data.settings; this.idle = 0; g.tally('cord'); for (const k of ['speech', 'writing'] as const) if (g.ui.reading(k)) g.ui.lines[k].finish(); else g.ui.hush(k); /* a sentence is not cut off by the light */ this.dark = !this.dark;
+    if (this.busy || this.leaving) return; this.busy = true; const g = this.g, w = g.world, L = w.lumi, s = g.snd, set = g.data.settings; this.idle = 0; g.tally('cord'); for (const k of ['speech', 'writing'] as const) if (this.unread(k)) g.ui.lines[k].finish(); else g.ui.hush(k); /* a sentence is not cut off by the light */ this.dark = !this.dark;
     if (this.dark) {
       s.sfx('cord'); s.sfx('bulb_off'); s.setVol('music', 0); s.setVol('amb', 0); this.night.classList.add('on'); this.bulbs.forEach((_, i) => { w.bulbs[i].on = false; w.bulbs[i].glow.to = 0; w.bulbs[i].glow.snap(0); }); w.shake(0.25); this.sign(false); this.undress(); await g.wait(60); this.burnt(); await g.wait(640);
       L.pose({ eyes: 'calm', ant: 'calm', wings: 'open', body: 'sit', mouth: 'smile' }); L.snap(); w.rim = 11; w.look(-372, -24, 1, true); this.night.classList.remove('on'); s.muffle(0.5, 0.1); s.setVol('music', set.music * 0.7); s.setVol('amb', set.amb); this.left = 2.6;
     } else {
-      s.sfx('cord'); s.sfx('bulb_on'); s.muffle(0, 0.1); w.rim = 0; g.apply(); const x = SILLY.find((q) => q.id === g.q.get('silly')) ?? g.bag('title.silly', SILLY)!; this.wearIt(x); w.setBulbs(this.bulbs, false); w.flicker(0.35); this.sign(true); if (set.flash) this.root.append(flashOf()); w.shake(0.2); this.left = 9; if (Math.random() < 0.7) { const l = g.bag('title.back', BACK); if (l && x.id !== 'cutout' && x.id !== 'sleep') void g.wait(650).then(() => { if (!this.dark && !this.leaving && !g.ui.reading('speech')) this.say(l, 3); }); }
+      s.sfx('cord'); s.sfx('bulb_on'); s.muffle(0, 0.1); w.rim = 0; g.apply(); const x = SILLY.find((q) => q.id === g.q.get('silly')) ?? g.bag('title.silly', SILLY)!; this.wearIt(x); w.setBulbs(this.bulbs, false); w.flicker(0.35); this.sign(true); if (set.flash) this.root.append(flashOf()); w.shake(0.2); this.left = 9; if (Math.random() < 0.7) { const l = g.bag('title.back', BACK); if (l && x.id !== 'cutout' && x.id !== 'sleep') void g.wait(650).then(() => { if (!this.dark && !this.leaving && !this.unread('speech')) this.say(l, 3); }); }
     }
     this.busy = false;
   }
+  /** Has nobody had the time to read this sentence yet? */
+  private unread(k: 'speech' | 'writing'): boolean { const l = this.g.ui.lines[k]; return !this.g.ui.fast && l.on && (l.typing || l.age < 0.7 + l.text.length * 0.045); }
   private wearIt(x: Silly): void { const g = this.g, w = g.world, L = w.lumi; this.undress(); L.pose(x.pose); L.hang = x.hang ? 1 : 0; w.outside = !!x.outside; w.peek = !!x.outside; L.snap(); w.look(...(x.look ?? [SEAT.x, SEAT.y, SEAT.z]), true); const off = x.prop ? wear(g, x.prop, this.root) : null; if (x.outside) void g.wait(500).then(() => { if (w.outside) { g.snd.sfx('knock'); w.shake(0.15); } }); if (x.id === 'sleep') g.snd.hum('sleepy'); this.takeOff = () => { off?.(); L.hang = 0; w.outside = w.peek = false; this.takeOff = null; }; }
   private undress(): void { this.takeOff?.(); }
   /** Back to how she was, as if she had never moved. */

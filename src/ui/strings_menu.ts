@@ -4,6 +4,8 @@ import { t } from '../content/t.ts';
 export const M = {
   // ---- the keys, where they have a name
   keyOk: t('Enter', 'Enter'), keyBack: t('Backspace', 'Retroceso'), skip: t('Skip', 'Saltar'), really: t('Really? Once more', '¿De verdad? Otra vez'), toAlbum: t('Back to the album', 'Volver al álbum'),
+  // ---- what was said tonight, on a roll of paper. The three headings are in her hand, so they are true
+  said: t('What did she say?', '¿Qué dijo?'), rollHead: t('everything we said tonight. word for word.', 'todo lo que nos dijimos esta noche. palabra por palabra.'), rollMore: t('the rest is in the bathroom.', 'lo demás está en el baño.'), rollNone: t('nothing yet. give me a minute.', 'todavía nada. dame un minuto.'),
   // ---- the lipstick in your hand
   mouthHere: t('Draw her mouth. Or take one with the arrows.', 'Dibújale la boca. O elige una con las flechas.'), mouthKeys: t('Choose a mouth. With a mouse you can draw your own.', 'Elige una boca. Con el mouse puedes dibujar la tuya.'), inAlbum: t('In the album', 'En el álbum'),
   // ---- a picture to keep: the same words under every picture
@@ -33,7 +35,7 @@ export const M = {
   rActing: t('A part that is ACTING perks up at a harmless card.', 'Una parte que ACTÚA se anima con otra carta.'),
   rCovered: t('One part is covered: one fewer.', 'Una parte está tapada: una menos.'),
   // ---- page two. What is still to come is only hinted at
-  rMore: t('Small print', 'Letra chica'), rLater: t('Later.', 'Más adelante.'),
+  rMore: t('Small print', 'Letra chica'), /** Once, at the menu button, after the first hand that was lost. */ rulesHere: t('The rules are in here.', 'Aquí están las reglas.'), rLater: t('Later.', 'Más adelante.'),
   rCalled: t('Take a card that a lie points at: CALLED IT! 1 dust for every lie.', 'Toma una carta señalada por una mentira: ¡LO SABÍA! 1 de polvo por cada mentira.'),
   rMoves: t('The part you caught is REAL for the rest of the hand. The lie moves to another part.', 'La parte que atrapaste es REAL el resto de la mano. La mentira se pasa a otra.'),
   rShuffle: t('She shuffles before you draw. Watch her, not the cards.', 'Baraja antes de que elijas. Mírala a ella, no a las cartas.'),
@@ -52,7 +54,7 @@ export const M = {
   // ---- album
   endings: t('Endings', 'Finales'), truths: t('Truths', 'Verdades'), mouths: t('Mouths', 'Bocas'), feats: t('Achievements', 'Logros'), nights: t('Nights', 'Noches'),
   clue: t('hint', 'pista'), endClue: t('Ending {n}. {hint}', 'Final {n}. {hint}'), truthsSub: t('Win a hand and pick Truth. What she writes down is true.', 'Gana una mano y elige Verdad. Lo que ella escribe es cierto.'), mouthsSub: t('She lets you draw one on night 3 and one on night 7. The album keeps the last {n}.', 'Te deja dibujar una en la noche 3 y otra en la noche 7. El álbum guarda las últimas {n}.'),
-  watch: t('Watch it again', 'Verlo otra vez'), locked: t('Not yet', 'Todavía no'), noMouths: t('You have not drawn her a mouth yet. Night 3.', 'Todavía no le dibujas una boca. Noche 3.'), hid: t('Secret', 'Secreto'), secretSub: t('You will know when it happens.', 'Cuando pase, lo sabrás.'), play: t('Play this night', 'Jugar esta noche'), nightSub: t('It starts the way it started for you.', 'Empieza como empezó para ti.'), night: t('Night {n}', 'Noche {n}'), mouthMe: t('i wore it all night', 'la usé toda la noche'), mouthPic: t('drawn by you. worn by me.', 'la hiciste tú. la uso yo.'), mouthNo: t('Mouth {n} of {k}', 'Boca {n} de {k}'),
+  watch: t('Watch it again', 'Verlo otra vez'), /** The same two, while a hand is waiting on the table behind the album. */ watchLater: t('To watch it again, open the album from the title.', 'Para verlo otra vez, abre el álbum desde el inicio.'), playLater: t('To play it again, open the album from the title.', 'Para jugarla otra vez, abre el álbum desde el inicio.'), locked: t('Not yet', 'Todavía no'), noMouths: t('You have not drawn her a mouth yet. Night 3.', 'Todavía no le dibujas una boca. Noche 3.'), hid: t('Secret', 'Secreto'), secretSub: t('You will know when it happens.', 'Cuando pase, lo sabrás.'), play: t('Play this night', 'Jugar esta noche'), nightSub: t('It starts the way it started for you.', 'Empieza como empezó para ti.'), night: t('Night {n}', 'Noche {n}'), mouthMe: t('i wore it all night', 'la usé toda la noche'), mouthPic: t('drawn by you. worn by me.', 'la hiciste tú. la uso yo.'), mouthNo: t('Mouth {n} of {k}', 'Boca {n} de {k}'),
   stats: { weeks: t('Weeks', 'Semanas'), hands: t('Hands', 'Manos'), won: t('Won', 'Ganadas'), dark: t('Lights out', 'Focos menos'), best: t('Insomnia', 'Insomnio'), cord: t('Cord pulled', 'Jalones') },
 } as const;
 

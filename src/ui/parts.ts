@@ -21,8 +21,8 @@ export function paint(e: HTMLElement, f: (w: number, h: number) => string, w0 = 
 export const stripe = (e: HTMLElement, seed: number, fill = INK, edge: string | undefined = PINK, dry?: number, run = 0.3): void => paint(e, (w, hh) => swash(w, hh, { seed, fill, edge, dry, run }));
 export const note = (e: HTMLElement, o: Sheet): void => paint(e, (w, hh) => paper(w, hh, o));
 /** The cap of a key. With a pad in the hands it shows that button instead (menu.css). */
-const CAPS = { ok: ['A', M.keyOk], /** Out of a window. */ back: ['B', 'Esc'], /** Out of a scene, where Esc is the menu. */ del: ['B', M.keyBack], prev: ['LB', 'Q'], next: ['RB', 'E'], skip: ['RB', 'Shift'], menu: ['MENU', 'Esc'], arrows: ['PAD', '\u25C0 \u25B6'] } as const;
-export const cap = (k: keyof typeof CAPS): HTMLElement => { const [b, t] = CAPS[k]; return h('kbd.kc', { 'data-b': b }, typeof t === 'string' ? t : tr(t)); };
+const CAPS = { ok: ['A', M.keyOk], /** Out of a window. */ back: ['B', 'Esc'], /** Out of a scene, where Esc is the menu. */ del: ['B', M.keyBack], prev: ['LB', 'Q'], next: ['RB', 'E'], skip: ['RB', 'Shift'], menu: ['MENU', 'Esc'], arrows: ['PAD', '\u25C0 \u25B6'], updown: ['PAD', '\u25B2 \u25BC'] } as const;
+export const cap = (k: keyof typeof CAPS): HTMLElement => { const [b, t] = CAPS[k]; return h(`kbd.kc${k === 'updown' ? '.up' : ''}`, { 'data-b': b }, typeof t === 'string' ? t : tr(t)); };
 export const pic = (inner: string, w: number, hh: number, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: svg(w, hh, inner), 'aria-hidden': 'true' });
 export const doodlePic = (k: Doodle, size: number, c = INK, w = 5, seed = 1, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: `<svg viewBox="-6 -6 112 112" width="${size}" height="${size}">${doodle(k, c, w, seed)}</svg>`, 'aria-hidden': 'true' });
 
@@ -68,10 +68,6 @@ export function win(g: Game, o: WinOpt): Pane {
   const el = h(`div.tm.tm-win${o.cls ? '.' + o.cls : ''}`, null, h('div.tm-dim', { style: `--dim:${o.dim ?? 0.62}` }), page); g.ui.root.append(el); let open = true, res: () => void = () => {}; const done = new Promise<void>((d) => { res = d; });
   const close = (): void => { if (!open) return; open = false; nav.end(); el.classList.add('out'); g.snd.sfx('page', { vol: 0.5, rate: 0.9 }); o.onClose?.(); res(); setTimeout(() => el.remove(), 260); };
   const nav: Nav = new Nav(g, el, { modal: true, back: o.back ?? close, first: () => o.first?.(page) ?? null, key: o.key, ...(o.rows ? { rows: () => o.rows!(page) } : {}), round: o.round, turn: o.turn, edge: o.edge, bare: o.bare }); queueMicrotask(() => { if (open && !nav.el && g.input.mode === 'keys') nav.focus(o.first?.(page) ?? nav.list()[0], true); }); return { el, page, nav, close, done };
-}
-/** A list of entries that goes round: up from the first one leads to the last one, and the other way about. For the `key` of a Nav. */
-export function round(nav: Nav | null, l: readonly HTMLElement[], k: string): boolean {
-  const e = nav?.el; if (!nav || !e || l.length < 2 || !l.includes(e) || (k !== 'up' && k !== 'down') || !l.every((x) => (k === 'up' ? x.offsetTop > e.offsetTop - 20 : x.offsetTop < e.offsetTop + 20))) return false; nav.focus(k === 'up' ? l[l.length - 1] : l[0]); return true;
 }
 /** One question, two answers. True means yes. The careful answer is chosen first, and where something can be lost for good it is the pink one. */
 export function ask(g: Game, text: string, yes: string, no: string, o: { danger?: boolean; sub?: string } = {}): Promise<boolean> {
