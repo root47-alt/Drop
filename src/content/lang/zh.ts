@@ -2259,7 +2259,7 @@ const book: Record<string, string> = {
   "Not yet": "还没到时候",
   "You have not drawn her a mouth yet. Night 3.": "你还没替她画过嘴。第3夜。",
   "Save the picture": "保存图片",
-  "In your downloads": "存到“下载”里了",
+  "In your downloads": "已存到下载",
   "Secret": "隐藏成就",
   "You will know when it happens.": "到时候你就知道了。",
   "Play this night": "重玩这一夜",

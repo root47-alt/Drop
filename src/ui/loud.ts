@@ -1,17 +1,32 @@
 /** Words outside of the typed lines. */
 import { h } from '../engine/dom.ts';
 import { getLang, marked, tr, type T } from '../engine/i18n.ts';
-import { spaceless, words } from '../engine/words.ts';
+import { fold, spaceless, words } from '../engine/words.ts';
 
-/** A word that may not be cut. Long ones may, or they would hang out of a narrow note. */
-const piece = (s: string): Node | string => (s.length > 1 && s.length < 8 ? h('span.whole', null, s) : s);
+/**
+ * Chinese and Japanese: the lines of a text end where a reader would stop (see fold), not where the paper happens to end. `e` is the block that holds the pieces, on the page already.
+ * There are as many lines as before, so everything that was measured before is still right; only a bubble that grows with its text has to be drawn afterwards.
+ */
+export function settle(e: HTMLElement): void {
+  if (!spaceless(getLang()) || !e.offsetWidth || e.querySelector('br')) return; const l: HTMLElement[] = [], PIECE = 'word, .w, .whole'; let odd = false;
+  const walk = (x: Element): void => { for (const n of x.childNodes) { if (!(n instanceof HTMLElement)) { if (n.textContent!.trim()) odd = true; continue; } const { display, position } = getComputedStyle(n); if (position === 'absolute' || display === 'none') continue; if (!display.startsWith('inline')) odd = true; else if (n.matches(PIECE) || !n.querySelector(PIECE)) l.push(n); else walk(n); } };
+  walk(e); if (odd || l.some((x) => x.offsetParent !== l[0]!.offsetParent)) return; const c = getComputedStyle(e), wide = e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
+  const was = e.style.whiteSpace; e.style.whiteSpace = 'nowrap'; const at = l.map((x) => ({ s: x.textContent!, x: x.offsetLeft, w: x.offsetWidth })); e.style.whiteSpace = was; for (const i of fold(at, wide)) l[i]!.after(h('br'));
+}
+/** The pieces that were made just now. As soon as their text stands on the page, its lines are settled. */
+let fresh: HTMLElement[] = [];
+const block = (e: HTMLElement): HTMLElement | null => { let p = e.isConnected ? e.parentElement : null; while (p && getComputedStyle(p).display === 'inline') p = p.parentElement; return p; };
+/** A word that may not be cut. Long ones may, or they would hang out of a narrow note. Its own tag, because many a style sheet has plans for every span. */
+function piece(s: string): Node | string {
+  if (!s.trim()) return ' '; const e = h(s.length > 1 && s.length < 8 ? 'word.whole' : 'word', null, s); if (!fresh.length) queueMicrotask(() => { const l = new Set(fresh.map(block)); fresh = []; for (const x of l) if (x) settle(x); }); fresh.push(e); return e;
+}
 /** One sentence or a label in pieces like that. */
 export const whole = (s: string): (Node | string)[] => (spaceless(getLang()) ? words(s, getLang()).map((w) => piece(w.s)) : [s]);
 /** A text for everything that is not typed sign by sign: posts, messages, notices, buttons. Loud words stand in <b>. Where a line may end is up to the browser, but it may not tear a word: in Chinese it would cut anywhere, 真|人, and in Japanese it looks for the end of a phrase (word-break: auto-phrase) and guesses wrong in one text out of seven, も|うじき. */
 export function loud(text: T | string, v?: Record<string, string | number>): (Node | string)[] {
   const out: (Node | string)[] = [], one = spaceless(getLang()); let b: Node | null = null; // *two words* are one loud piece there
   for (const w of words(marked(text, v), getLang())) {
-    const n = one ? piece(w.s) : w.s, i = out.length - 1, p = out[i]; if (w.hangs && b) { out[i] = h('span.whole', null, b, w.s); b = null; continue; } if (w.loud) { if (one && b) b.appendChild(typeof n === 'string' ? document.createTextNode(n) : n); else out.push((b = h('b', null, n))); continue; }
+    const n = one ? piece(w.s) : w.s, p = out.at(-1); let i = out.length - 1; if (w.hangs && p instanceof Node) { const q = p === b && b.childNodes.length > 1 ? (i++, h('b', null, b.lastChild)) : p; /* of a loud piece only the last word */ out[i] = h('word.whole', null, q, w.loud ? h('b', null, n) : w.s); b = null; continue; } if (w.loud) { if (one && b) b.appendChild(typeof n === 'string' ? document.createTextNode(n) : n); else out.push((b = h('b', null, n))); continue; }
     b = null; if (typeof p === 'string' && typeof n === 'string') out[i] = p + n; else out.push(n);
   }
   return out;
@@ -20,7 +35,7 @@ export function loud(text: T | string, v?: Record<string, string | number>): (No
 export const caps = (text: T | string, v?: Record<string, string | number>): (Node | string)[] => (spaceless(getLang()) ? loud(text, v) : [tr(text, v)]);
 /** A translation may be longer than its paper. Makes the letters smaller until they (or all of `box`, when they share it) are no higher than `high` and no wider than `wide`, but never too small to read. The element has to be on the page already. */
 export function snug(e: HTMLElement, high: number, wide = Infinity, least = getLang() === 'ja' ? 30 : 28, box = e): void {
-  const keep = e.style.height; e.style.height = 'auto'; let s = parseFloat(getComputedStyle(e).fontSize); while (s > least && (box.offsetHeight > high || e.scrollWidth > wide)) e.style.fontSize = `${--s}px`; e.style.height = keep;
+  for (const x of e.querySelectorAll('br')) x.remove(); const keep = e.style.height; e.style.height = 'auto'; let s = parseFloat(getComputedStyle(e).fontSize); while (s > least && (box.offsetHeight > high || e.scrollWidth > wide)) e.style.fontSize = `${--s}px`; e.style.height = keep; settle(e);
 }
 const css = (v: string): string => getComputedStyle(document.documentElement).getPropertyValue(`--${v}`).trim();
 /** The letters of the chosen language by their role: a canvas does not know CSS variables. */

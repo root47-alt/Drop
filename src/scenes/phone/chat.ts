@@ -5,7 +5,7 @@ import { tr } from '../../engine/i18n.ts';
 import { weigh } from '../../engine/words.ts';
 import type { Game } from '../../game.ts';
 import { iconUrl } from '../../art/icons.ts';
-import { caps, loud, whole } from '../../ui/loud.ts';
+import { caps, loud, settle, whole } from '../../ui/loud.ts';
 import { scroller } from '../../ui/nav.ts';
 import { P } from '../../ui/strings_phone.ts';
 import { INK, LIP, PINK, blobPts, dot, g as grp, hatch, heartPts, lined, ln, path, pen, poly, ring, rnd, sh, sheet, svg, tone, uri, wob } from './draw.ts';
@@ -42,7 +42,7 @@ class Thread {
   think(on: boolean): void { if (on === !!this.dots) return; if (on) this.dot('lumi'); else { this.dots?.remove(); this.dots = null; } this.busy = on; }
   private dot(by: By): void { this.dots = h(`div.ph-row.${by}.wait`, null, h('div.ph-b', { html: svg(150, 80, (this.soft ? '' : bubble(150, 80, 3, COLOR[by].fill, COLOR[by])) + [46, 78, 110].map((x, i) => grp(dot(x, 42, 8, by === 'lumi' ? PINK : INK, i), '', `d${i}`)).join('')) })); this.inner.append(this.dots); this.follow = true; }
   put(by: By, t: T): HTMLElement {
-    const b = h('div.ph-b'), row = h(`div.ph-row.${by}${this.soft && by === 'lumi' ? '.soft' : ''}`, null, b), n = ++this.n; this.inner.append(row); this.live.do(() => { b.replaceChildren(...(by === 'lumi' ? (this.soft ? [tr(t)] : loud(t)) : caps(t))); if (this.soft && by === 'lumi') return; skin(b, (w, hh) => by === 'you' ? strip(w, hh, n + 2) : by === 'them' ? label(w, hh, n) : bubble(w, hh, n, COLOR[by].fill, COLOR[by])); });
+    const b = h('div.ph-b'), row = h(`div.ph-row.${by}${this.soft && by === 'lumi' ? '.soft' : ''}`, null, b), n = ++this.n; this.inner.append(row); this.live.do(() => { b.replaceChildren(...(by === 'lumi' ? (this.soft ? whole(tr(t)) : loud(t)) : caps(t))); if (this.soft && by === 'lumi') return; settle(b); skin(b, (w, hh) => by === 'you' ? strip(w, hh, n + 2) : by === 'them' ? label(w, hh, n) : bubble(w, hh, n, COLOR[by].fill, COLOR[by])); });
     b.style.transform = `rotate(${(wob(n, by.length) * 1.1).toFixed(2)}deg)`; if (by !== 'you') row.animate([{ transform: 'translate(-30px, 34px) scale(.7)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,1.7,.4,1)' }); this.follow = true; this.last = row; return row;
   }
   /** Two blue ticks under her last words. */
@@ -113,7 +113,7 @@ export class Chat implements App {
   }
   /** They fly in exactly where a finger in a hurry is still tapping. Nobody has read them yet, so nobody has chosen one. */
   private early(e: MouseEvent): boolean { return !this.g.ui.fast && (e.timeStamp - this.born < 450 || arriving(e.currentTarget as HTMLElement)); } private born = 0;
-  private strip(r: Reply, i: number, then?: () => void): HTMLElement { const b = h('button.ph-strip', { onclick: (e: MouseEvent) => { if (this.early(e)) return; this.answer(r, i, b); then?.(); }, 'data-go': 'reply' }, h('span')); this.strips.append(b); this.live.do(() => { b.firstElementChild!.replaceChildren(...whole(tr(r.t))); skin(b, (w, hh) => strip(w, hh, i + 11, '#fff6e4', 6)); }); this.enter(b, i); return b; }
+  private strip(r: Reply, i: number, then?: () => void): HTMLElement { const b = h('button.ph-strip', { onclick: (e: MouseEvent) => { if (this.early(e)) return; this.answer(r, i, b); then?.(); }, 'data-go': 'reply' }, h('span')); this.strips.append(b); this.live.do(() => { b.firstElementChild!.replaceChildren(...whole(tr(r.t))); settle(b); skin(b, (w, hh) => strip(w, hh, i + 11, '#fff6e4', 6)); }); this.enter(b, i); return b; }
   private enter(b: HTMLElement, i: number): void { b.animate([{ transform: `translate(${i % 2 ? 60 : -60}px, 260px) rotate(${i % 2 ? 9 : -9}deg)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { id: 'in', duration: 300, delay: i * 60, easing: 'cubic-bezier(.2,1.35,.4,1)', fill: 'backwards' }); if (!i) this.g.snd.sfx('page', { vol: 0.5 }); }
   private clearStrips(but?: HTMLElement): void { this.answered = true; for (const [i, e] of [...this.strips.children].entries()) { if (e === but) continue; (e as HTMLElement).inert = true; const a = e.animate([{ transform: 'none' }, { transform: `translate(${wob(i, 3) * 90}px, 420px) rotate(${wob(i, 5) * 24}deg)` }], { duration: 300, easing: 'ease-in', fill: 'forwards' }); a.onfinish = () => { e.remove(); this.layout(); }; } this.o.turn?.(false); }
   /** Your paper flies into the chat and stays there. */
