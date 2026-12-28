@@ -1,5 +1,6 @@
 import type { Eyes, MouthShape } from '../content/types.ts';
 import { INK, curve, shape, stroke, type P2, type P3 } from './brush.ts';
+import { withHerMood } from './drawnmouth.ts';
 import { CORNER_INK, EYE_INK, MOUTH_INK, RING_INK, type InkEye } from './faceink.ts';
 import { LIP_PX, LIP_SHEET } from './lipsheet.ts';
 
@@ -144,6 +145,25 @@ function closeIris(c: CanvasRenderingContext2D, opening: readonly P2[], x: numbe
   c.restore();
 }
 
+/** How far the lid has to come down above this place until the eye is shut: most in the middle, little at the corners. */
+function wayOfTheLid(e: InkEye): (x: number) => number {
+  if (!e.open) return () => 7;
+  const { x0, x1, up, lo } = lids(e);
+  const most = Math.max(...lo.map((y, i) => y - up[i]));
+  return (x) => most * (1 - 0.85 * Math.min(1, Math.abs((2 * x - x0 - x1) / (x1 - x0))) ** 2);
+}
+
+/** The fold above the eye comes down together with the lid, and it is gone before the eye is shut. */
+function crease(c: CanvasRenderingContext2D, e: InkEye, shut: number, seed: number): void {
+  if (shut > 0.95) return;
+  const way = wayOfTheLid(e);
+  const down: Fill = (x, y) => [x, y + way(x) * shut];
+  c.globalAlpha = Math.min(1, (0.95 - shut) * 2);
+  ink(c, e.fold[0], WINE, seed, shut > 0.004 ? down : undefined);
+  ink(c, e.fold[1], INK, seed, shut > 0.004 ? down : undefined);
+  c.globalAlpha = 1;
+}
+
 function eye(c: CanvasRenderingContext2D, k: 0 | 1, f: FaceLook): void {
   const mood = MOODS[f.eyes], e = (EYE_INK[mood.ink] ?? EYE_INK.calm)[k], b = Math.min(1, Math.max(0, f.blink)), seed = f.seed; let at: Fill | undefined;
   if (e.open && e.iris) {
@@ -168,7 +188,7 @@ function eye(c: CanvasRenderingContext2D, k: 0 | 1, f: FaceLook): void {
       c.restore();
     }
   }
-  if (b < 0.7) { c.globalAlpha = 1 - b; const down: Fill | undefined = b > 0.004 ? (x, y) => [x, y + 7 * b] : undefined; ink(c, e.fold[0], WINE, seed, down); ink(c, e.fold[1], INK, seed, down); c.globalAlpha = 1; }
+  crease(c, e, b, seed);
   ink(c, e.low[0], WINE, seed); ink(c, e.low[1], INK, seed); ink(c, e.lash[0], WINE, seed, at); ink(c, e.lash[1], INK, seed, at);
   const m = EYE_AT[k], d = k ? -1 : 1, br = mood.brow.map(([x, y, w], i) => [m.x + x * d * (k ? 0.95 : 1), m.y + y * (k ? 0.97 : 1) + b * 3 + (k && i === 1 ? 1.5 : 0), w] as P3);
   stroke(c, br, INK, 0.5, seed + 9); stroke(c, [[br[1][0] - 9 * d, br[1][1] + 6.4, 0.3], [br[1][0] + 5 * d, br[1][1] + 4.4, 1.1], [br[2][0] + 2 * d, br[2][1] + 4.6, 0.3]], INK, 0.3, seed + 4);
@@ -252,9 +272,9 @@ export function drawMouth(c: CanvasRenderingContext2D, m: MouthLook, sx = 1, sy 
   if (m.shape === 'none' || m.alpha === 0) return; const s = m.seed, col = m.color ?? LIP; c.save(); c.globalAlpha = m.alpha ?? 1; c.translate(566, 456); c.scale(sx, sy); c.translate(-566, -456);
   if (m.smear) { const a = c.globalAlpha; for (let i = 0; i < 8; i++) { c.globalAlpha = a * (0.16 + 0.09 * (i % 3)) * Math.min(1, m.smear * 1.6); smudge(c, [[548 + i * 4, 452 + i * 1.8, 3 + (i % 3)], [584 + i * 8, 451 - i * 2, 5 + (i % 2) * 2], [604 + 34 * m.smear + i * 5, 441 - i * 3.3, 1]], col, s + i); } c.globalAlpha = a * (1 - 0.35 * m.smear); }
   // Talking is drawn in poses, not in between them: shut, half open, open.
-  const t = m.talk, pose = t < 0.22 ? 0 : t < 0.58 ? 1 : 2;
-  if (m.drawn?.length && (m.gape ?? 0) > 0.02) { gaping(c, m.drawn, m.gape!, col, s); c.restore(); return; }
-  if (m.drawn?.length) { c.translate(0, pose); for (const [i, k] of m.drawn.entries()) smudge(c, k.map(([x, y, w]) => [x, y + (y > 456 ? pose * 2.6 : -pose), w * 1.3] as P3), col, s + i); c.restore(); return; }
+  const t = m.talk, pose = t < 0.22 ? 0 : t < 0.58 ? 1 : 2, drawn = m.drawn?.length ? withHerMood(m.drawn, m.shape, s) : null;
+  if (drawn && (m.gape ?? 0) > 0.02) { gaping(c, drawn, m.gape!, col, s); c.restore(); return; }
+  if (drawn) { c.translate(0, pose); for (const [i, k] of drawn.entries()) smudge(c, k.map(([x, y, w]) => [x, y + (y > 456 ? pose * 2.6 : -pose), w * 1.3] as P3), col, s + i); c.restore(); return; }
   if (m.shape === 'dizzy') { dizzyMouth(c, pose, s); c.restore(); return; }
   const [n, w, h, dx, dy, turn, wave] = CELS[m.shape][pose]; lips(c, n, 566 + dx, 456 + dy, w * SIZE, h * SIZE, turn, s, wave); c.restore();
 }
