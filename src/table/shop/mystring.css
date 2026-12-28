@@ -25,10 +25,11 @@
 .sp-socket.sel .sp-worth {
   scale: 1.15;
 }
+/* It is about your string, so it hangs there, in the gap above the neon sign: further down it would lie on the lamps for sale. */
 .sp-make-room {
   position: absolute;
   left: 960px;
-  top: 236px;
+  top: 62px;
   translate: -50%;
   padding: 8px 28px 13px;
   font: 400 34px/1 var(--num);
@@ -37,6 +38,12 @@
   white-space: nowrap;
   rotate: -1deg;
   visibility: hidden;
+}
+/* A kiss under glass stands there. Between its paper and the lamps below there is room for a small one. */
+.sp:has(.the-kiss:not(.gone)) .sp-make-room {
+  top: 222px;
+  padding: 9px 24px 9px;
+  font-size: 29px;
 }
 /* The paper about a lamp of yours hangs lower, and already says what Watt pays. */
 .sp-mine.full:not(:has(.sp-closeup)) .sp-make-room {
