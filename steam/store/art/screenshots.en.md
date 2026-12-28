@@ -1,94 +1,137 @@
 # Eight screenshots, in this order
 
-**Rules from Valve:** at least five, 1920 x 1080 or larger, 16:9, real pictures from the game. No slogans on them, no prizes, no painted extras. Every picture has two marks, and all eight of ours get both: "gameplay" and "suitable for all ages".
+For whoever takes the pictures and whoever uploads them. For each one: what has to be seen, why it is on the page, and what must not be in it.
 
-**Language.** Every picture twice, English and Spanish, taken at the same moment. The interface stays on: the speech boxes are half of the joke. Upload the English one first, then drop the Spanish one onto the same small picture. The ending of the file name tells Steam the language: `01_point_latam.png`. The same file can go in once more as `_spanish`.
+Most people see only the first four, small and on a phone. So each of those four shows a hand of cards being played, and each says something new: she can be read, it can go wrong, the light gets enormous, and she does not take it well.
 
-**Order.** Wherever else the game shows up in the store, Steam takes the first five that are marked as gameplay. So the first five have to do the whole job: what you do, what nobody else has, how it begins, how odd it gets, and that there is a real rule behind it.
-
----
-
-**1 · Point at a card** (`01_point`)
-Night 1. Four dark cards. Lips are stamped on the second one, antennae on the fourth, and both her antennae stand straight up. The sheet on the left says that the mouth is ACTING and the antennae are REAL.
-- EN: Just watch my mouth. The rest of me is FURNITURE.
-- ES: Tú mírame la boca. El resto de mí son MUEBLES.
-
-*Why first:* whoever looks for three seconds can solve this hand. Then they have already played.
-
-**2 · Draw her mouth** (`02_mouth`)
-Night 3. Her face fills the screen, half a zigzag is drawn, she blushes. The lipstick at the bottom gets shorter.
-- EN: Draw her mouth.
-- ES: Dibújale la boca.
-
-*Why:* nobody scrolls past this one. Take it with the line half finished, so that you can see that a hand is at work.
-
-**3 · Two eyes** (`03_window`)
-The first minute. A dark room, a lamp, two eyes outside on the sixth floor. Two papers to choose from.
-- EN: Open the window / Pretend to sleep
-- ES: Abrir la ventana / Fingir que duermes
-
-*Why:* the whole premise without a word of explanation, and one quiet picture between two loud ones.
-
-**4 · From the ceiling** (`04_ceiling`)
-Night 4. Upside down, wide eyes.
-- EN: What DAY is it?
-- ES: ¿Qué DÍA es hoy?
-
-*Why:* shows that no two nights are alike. And it is the joke that needs the fewest words.
-
-**5 · What was true** (`05_sheet`)
-A lost hand on night 2. The sheet with four stamps: ACTING, REAL, ACTING, REAL. Behind it a bulb that has just gone out, with a kiss on it.
-- EN: I was only checking that it WORKS. It doesn't.
-- ES: Solo quería ver si FUNCIONABA. Ya no.
-
-*Why:* the second half of the rule: some of her was acting. For people who want to know if there is a game in it.
-
-**6 · Your phone** (`06_phone`)
-The first evening, the pink page. On the right the three papers for the evening: write to her, see Noa, fix a bulb.
-- EN: This is my ONLY account. There isn't another one. Stop LOOKING.
-- ES: Esta es mi ÚNICA cuenta. No hay otra. Dejen de BUSCAR.
-
-*Why:* a completely different picture, and people who like her will want to read the other account.
-
-**7 · A true answer** (`07_truth`)
-A hand you won, "Truth". Her answer in handwriting, her eyes on the lamp.
-- EN: a lighthouse. it looked at me every ten seconds.
-- ES: un faro. me miraba cada diez segundos.
-
-*Why:* the first picture that is not funny. It says that there is something behind the jokes.
-
-**8 · Candle** (`08_candle`)
-Night 5, a dark city, one candle, her cards.
-
-*Why last:* it is the calmest and darkest picture. If no page background is uploaded, Steam makes one out of the last screenshot. **Choose a moment in which the cards cover the lower half of her face.** Do not write anywhere why.
+Every picture exists twice, in English and in Spanish: same cards, same moment.
 
 ---
 
-**In reserve:** the last two cards (night 4), LIGHTS OUT, the shelf of the lamp shop, the three voices on one screen.
+## 1 · Which card is safe?
 
-**Not at all:** anything after the fifth night, no ending, not the title screen either. Valve wants the game, not the menu.
+`01_safe_card`
+
+**To be seen:** Night 4, eight lamps, 2,880 of 4,800 watts, a fan of five cards. The tag of her mouth hangs on the first card, the tag of her antennae on the last. On the tag of her mouth there are only pink waves, and in the notebook its row is pink: she has nothing left but lies. So the first card is safe.
+
+**Why:** Whoever looks for three seconds can solve it, and has already played.
+
+**Not in it:** a speech bubble in front of the cards, a white lesson paper, the pointer on a card (it turns the pink row yellow).
+
+## 2 · Mine or yours?
+
+`02_mine_yours`
+
+**To be seen:** All the lamps are out. Only her eyes and her teeth glow. You are holding the Blackout, 48 watts are missing, and there are two bubbles: **Mine!** and **Yours!** Her eyes have put a tag on the first, her mouth on the second. The row of her mouth is pink again, so this one can be solved too: "Yours!" is right.
+
+**Why:** It shows what can go wrong. And a nearly black picture stands out in a row of loud ones.
+
+**Not in it:** a lamp that is still lit.
+
+## 3 · The number
+
+`03_watts`
+
+**To be seen:** Night 7, eight lamps, the switch has just gone down. 28 V x 5,835 A, and below it in big yellow digits **163,380 W**. She can take 120,000.
+
+**Why:** Lamps that set each other off, one big switch, a number with six digits. Whoever likes this kind of game needs no more words.
+
+**Not in it:** a speech bubble. The number is what one should look at.
+
+## 4 · Four in a row
+
+`04_caught`
+
+**To be seen:** Night 4. You have just caught her fourth lie in a row: 22 V x 11 A = 4,752 W, and only 48 are missing. Wide eyes.
+- EN: I only have four liars. Did you want a FIFTH?
+- ES: Solo tengo cuatro mentirosas. ¿Querías una QUINTA?
+
+**Why:** Reading her is the game, and she has opinions about it.
+
+**Not in it:** a second bubble.
+
+## 5 · Asleep
+
+`05_asleep`
+
+**To be seen:** Night 4 is won: 7,326 of 4,800 watts. Her forehead is on the table, and next to her stands what she says in her sleep.
+- EN: the dark is fine. it's the click before it.
+- ES: la oscuridad está bien. lo malo es el clic de antes.
+
+**Why:** This is how a night is won, and this is what you get for it. It is also the first quiet picture.
+
+**Not in it:** the bill, or anything else that covers her.
+
+## 6 · Watt's counter
+
+`06_shop`
+
+**To be seen:** The evening before night 4. The sign, four lamps with prices, the jar of dust, the newspaper, and at the lower left her two notes for tomorrow: FLAT ANTENNAE or OPEN BOOK, each with its own number of watts.
+
+**Why:** It shows the other half of the game: you build something, and you choose your own trouble.
+
+**Not in it:** an explanation that covers the prices.
+
+## 7 · Her mouth
+
+`07_mouth`
+
+**To be seen:** Her face fills the screen, her eyes are shut, and a black line is half drawn. The lipstick is the pointer.
+
+**Why:** No other picture on the page looks like this. With the line half finished you can see that somebody is drawing it.
+
+**Not in it:** a finished, pretty mouth. Crooked is better.
+
+## 8 · The wall
+
+`08_lamps`
+
+**To be seen:** The collection with all 71 lamps lit, and her next to it.
+
+**Why:** It says how much there is, without a list.
+
+**Not in it:** the page with the endings or the one with her sentences. Those are for players.
 
 ---
 
-## Where to find them
+## In reserve
 
-Add these to the end of the address, in the browser version for builders. Tested on 26 December 2026, except 6, 7 and 8, where the pictures were still being worked on. `&lang=es` for Spanish.
+- **The last night.** The lamps are off, the window is open, the moon fills it behind her: "can i?" It is beautiful, but it is the last scene of the week. Only if one of the eight does not work.
+- **A night with a house rule:** FULL MOON, or COLD START with snow at the window.
+- **The start page** with the seven strings.
 
-| No. | Start | Then |
-|---|---|---|
-| 1 | `?jump=1&hand=2&seed=4&fast=1` | pointer to 899, then to 1147, at height 715; wait a second |
-| 2 | `?jump=3&seed=8` | read on to "Draw her mouth."; draw from 850 to 1000, height 560 to 630; do not let go |
-| 3 | `?jump=0&seed=5` | read on to the two papers |
-| 4 | `?jump=4&seed=5` | read on |
-| 5 | `?jump=2&hand=2&seed=8` | lose the hand |
-| 6 | the evening after night 1 | tap the lips |
-| 7 | `?jump=2&seed=5` | win, "Truth", then the question about another lamp. It is one of a few and does not come every time |
-| 8 | `?jump=5&seed=5` | the first hand by candlelight |
+**Not at all:** the endings, the options, the credits.
 
-**Before the upload**
+---
 
-- [ ] No pointer in the picture, except in 1 and 2.
-- [ ] No picture frames still empty on the phone (number 6).
-- [ ] She looks like a grown woman in every single one.
-- [ ] Nothing in English on the Spanish pictures, except the names of her accounts.
-- [ ] Looked at on a phone in half the size: the words are still readable.
+## Uploading
+
+- Valve wants at least five, 1920 x 1080 or larger, 16:9, straight from the game, with nothing written on top.
+- Numbers 1 to 7 get the mark "gameplay". Number 8 is a page of the menu, and Valve wants its own label for those. All eight are "suitable for all ages".
+- Upload the English picture first, then drop the Spanish one onto the same small picture. The end of the file name tells Steam the language: `01_safe_card_latam.png`, and the same file once more as `01_safe_card_spanish.png`.
+- Wherever else the game shows up in the store, Steam takes the first five with the mark "gameplay". One more reason to keep the order.
+
+**Look at every picture once more, on a phone, at half size:**
+
+- [ ] The words can be read.
+- [ ] No pointer, except the one on the switch in number 3 and the lipstick in number 7.
+- [ ] Nothing in English on the Spanish pictures.
+- [ ] Two arms, two hands, five fingers each. She is a grown woman in her long black dress.
+- [ ] It is the newest version of the game.
+
+---
+
+## For whoever takes them
+
+Development version, at the end of the address. `&lang=es` for Spanish. Cards are counted from the left. Played through with the rules of 28 December 2026: if the rules change, the cards change too.
+
+`L4` stands for `lamps=toast,rose,mirror,disco,lava,moon,siren,chandelier`.
+
+- **1:** `?table=362&night=4&head=0.6&L4`, take card 5, then card 1. Now the first card is safe and the last one is the Blackout.
+- **2:** `?table=19804&night=4&L4`, take 3, 6, 3, 2, flip the switch, take 6, 1, 5, 1.
+- **3:** `?table=203&night=7&lamps=prism,cuckoo,kisses,mirror,cat,toast,dice,heart&auto=reader&until=charged`, wait until the robot gives you the table, flip the switch. The picture comes about a second and a half later.
+- **4:** like 2, but stop after the first four cards.
+- **5:** like 2, then say "Yours!" and flip the switch.
+- **6:** `?table=21&night=3&dust=14&lamps=toast,rose,mirror,disco&auto=reader&until=shop`
+- **7:** `?table=7&visit=4`, read on until the lipstick appears.
+- **8:** the collection, with a save in which all lamps are won.

@@ -1,94 +1,137 @@
 # Ocho capturas, en este orden
 
-**Reglas de Valve:** mínimo cinco, 1920 x 1080 o más, 16:9, imágenes reales del juego. Sin frases de venta encima, sin premios, sin nada pintado aparte. Cada imagen lleva dos marcas, y las ocho nuestras llevan las dos: "gameplay" y "suitable for all ages" (apta para todas las edades).
+Para quien toma las capturas y para quien las sube. De cada una dice qué se tiene que ver, por qué está en la página y qué no debe salir.
 
-**Idioma.** Cada imagen va dos veces, en español y en inglés, tomada en el mismo momento. La interfaz se queda: los globos son la mitad del chiste. Sube primero la de inglés y luego suelta la de español encima de esa miniatura. El final del nombre le dice a Steam el idioma: `01_point_latam.png`. El mismo archivo puede entrar otra vez como `_spanish`.
+La mayoría solo ve las primeras cuatro, en chiquito y en el teléfono. Por eso en cada una de esas cuatro se está jugando una ronda, y cada una dice algo nuevo: que ella se deja leer, que puede salir mal, que la luz se vuelve enorme y que ella no se lo toma nada bien.
 
-**Orden.** Cuando el juego aparece en otras partes de la tienda, Steam usa las primeras cinco que tengan la marca "gameplay". Esas cinco tienen que hacer todo el trabajo: qué haces, qué no tiene nadie más, cómo empieza, qué tan raro se pone, y que atrás hay una regla de verdad.
-
----
-
-**1 · Señala una carta** (`01_point`)
-Noche 1. Cuatro cartas oscuras. La segunda tiene estampada una boca, la cuarta unas antenas, y a ella las antenas se le levantaron de golpe. La hoja de la izquierda dice que la boca ACTÚA y las antenas son REAL.
-- ES: Tú mírame la boca. El resto de mí son MUEBLES.
-- EN: Just watch my mouth. The rest of me is FURNITURE.
-
-*Por qué va primero:* quien mira tres segundos ya puede resolver esta mano. O sea que ya jugó.
-
-**2 · Dibújale la boca** (`02_mouth`)
-Noche 3. Su cara llena la pantalla, hay medio zigzag dibujado y ella tiene las mejillas rojas. Abajo se va acabando el labial.
-- ES: Dibújale la boca.
-- EN: Draw her mouth.
-
-*Por qué:* a esta nadie le pasa de largo. Tómala con la línea a medias, para que se note que hay una mano dibujando.
-
-**3 · Dos ojos** (`03_window`)
-El primer minuto. Un cuarto oscuro, una lámpara y dos ojos afuera, en un sexto piso. Dos papelitos para elegir.
-- ES: Abrir la ventana / Fingir que duermes
-- EN: Open the window / Pretend to sleep
-
-*Por qué:* cuenta de qué va sin explicar nada, y da un respiro entre dos imágenes ruidosas.
-
-**4 · Desde el techo** (`04_ceiling`)
-Noche 4. De cabeza, con los ojos muy abiertos.
-- ES: ¿Qué DÍA es hoy?
-- EN: What DAY is it?
-
-*Por qué:* enseña que no hay dos noches iguales. Y es el chiste que menos palabras necesita.
-
-**5 · Lo que era cierto** (`05_sheet`)
-Una mano perdida en la noche 2. La hoja con cuatro sellos: ACTÚA, REAL, ACTÚA, REAL. Atrás, un foco recién apagado con un beso en el vidrio.
-- ES: Solo quería ver si FUNCIONABA. Ya no.
-- EN: I was only checking that it WORKS. It doesn't.
-
-*Por qué:* es la otra mitad de la regla: una parte de ella estaba actuando. Para quien quiere saber si ahí hay un juego.
-
-**6 · Tu teléfono** (`06_phone`)
-La primera tarde, la página rosa. A la derecha, los tres papeles de la tarde: escribirle, ir a ver a Noa, cambiar un foco.
-- ES: Esta es mi ÚNICA cuenta. No hay otra. Dejen de BUSCAR.
-- EN: This is my ONLY account. There isn't another one. Stop LOOKING.
-
-*Por qué:* se ve completamente distinta, y a quien ya le cayó bien le van a dar ganas de leer la otra cuenta.
-
-**7 · Una respuesta sincera** (`07_truth`)
-Ganaste la mano y elegiste "Verdad". Su respuesta escrita a mano; ella mira la lámpara.
-- ES: un faro. me miraba cada diez segundos.
-- EN: a lighthouse. it looked at me every ten seconds.
-
-*Por qué:* es la primera que no da risa. Dice que atrás de los chistes hay algo.
-
-**8 · La vela** (`08_candle`)
-Noche 5, la ciudad a oscuras, una vela, sus cartas.
-
-*Por qué va al final:* es la más tranquila y la más oscura. Si no subes un fondo para la página, Steam lo arma con la última captura. **Elige un momento en que las cartas le tapen la mitad de abajo de la cara.** Y no escribas en ningún lado por qué.
+Cada captura existe dos veces, en español y en inglés: las mismas cartas, el mismo momento.
 
 ---
 
-**De reserva:** las dos últimas cartas (noche 4), SIN LUZ, el mostrador de la tienda de lámparas, las tres voces en una sola pantalla.
+## 1 · ¿Cuál carta es segura?
 
-**Estas no:** nada de lo que pasa después de la quinta noche, ningún final y tampoco la pantalla del título. Valve quiere ver el juego, no el menú.
+`01_safe_card`
+
+**Qué se ve:** Noche 4, ocho lámparas, 2,880 de 4,800 watts, un abanico de cinco cartas. El papelito de la boca cuelga de la primera carta y el de las antenas, de la última. En el papelito de la boca solo hay ondas rosas, y en la libreta su renglón está rosa: ya no le quedan más que mentiras. O sea que la primera carta es segura.
+
+**Por qué:** quien la mira tres segundos la puede resolver, y con eso ya jugó.
+
+**Qué no:** un globo encima de las cartas, un papel blanco de los que enseñan a jugar, el puntero sobre una carta (pone amarillo el renglón rosa).
+
+## 2 · ¿Mía o tuya?
+
+`02_mine_yours`
+
+**Qué se ve:** Todas las lámparas apagadas. Solo brillan sus ojos y sus dientes. Tienes el Apagón en la mano, faltan 48 watts y hay dos globos: **¡Mía!** y **¡Tuya!** Los ojos le pusieron su papelito al primero; la boca, al segundo. El renglón de la boca está rosa otra vez, así que esta también se puede resolver: la buena es "¡Tuya!".
+
+**Por qué:** enseña lo que puede salir mal. Y una imagen casi negra resalta entre varias ruidosas.
+
+**Qué no:** una lámpara que siga prendida.
+
+## 3 · El número
+
+`03_watts`
+
+**Qué se ve:** Noche 7, ocho lámparas, el interruptor acaba de bajar. 28 V x 5,835 A, y abajo, en números amarillos y grandes, **163,380 W**. Ella aguanta 120,000.
+
+**Por qué:** lámparas que se ayudan entre sí, un interruptor grande y un número de seis cifras. A quien le gustan estos juegos no hay que decirle más.
+
+**Qué no:** un globo. Lo que hay que mirar es el número.
+
+## 4 · Cuatro seguidas
+
+`04_caught`
+
+**Qué se ve:** Noche 4. Acabas de atrapar su cuarta mentira seguida: 22 V x 11 A = 4,752 W, y solo faltan 48. Ojos muy abiertos.
+- ES: Solo tengo cuatro mentirosas. ¿Querías una QUINTA?
+- EN: I only have four liars. Did you want a FIFTH?
+
+**Por qué:** el juego es leerla a ella, y ella tiene su opinión al respecto.
+
+**Qué no:** un segundo globo.
+
+## 5 · Dormida
+
+`05_asleep`
+
+**Qué se ve:** La noche 4 está ganada: 7,326 de 4,800 watts. Tiene la frente en la mesa, y junto a ella está escrito lo que dice dormida.
+- ES: la oscuridad está bien. lo malo es el clic de antes.
+- EN: the dark is fine. it's the click before it.
+
+**Por qué:** así se gana una noche, y esto es lo que te llevas. Además es la primera imagen tranquila.
+
+**Qué no:** el recibo, ni nada que la tape.
+
+## 6 · El mostrador de Watt
+
+`06_shop`
+
+**Qué se ve:** La tarde antes de la noche 4. El letrero, cuatro lámparas con precio, el frasco de polvo, el periódico, y abajo a la izquierda las dos notas de Lumi para mañana: ANTENAS APLASTADAS o LIBRO ABIERTO, cada una con sus watts.
+
+**Por qué:** enseña la otra mitad del juego: vas armando algo y tú eliges en qué problema te metes.
+
+**Qué no:** una explicación que tape los precios.
+
+## 7 · Su boca
+
+`07_mouth`
+
+**Qué se ve:** Su cara llena la pantalla, tiene los ojos cerrados y hay una línea negra a medio dibujar. El labial es el puntero.
+
+**Por qué:** ninguna otra imagen de la página se parece a esta. Con la línea a medias se nota que alguien la está dibujando.
+
+**Qué no:** una boca terminada y bonita. Mejor chueca.
+
+## 8 · La pared
+
+`08_lamps`
+
+**Qué se ve:** La colección con las 71 lámparas prendidas, y ella al lado.
+
+**Por qué:** dice cuánto hay sin hacer una lista.
+
+**Qué no:** la página de los finales ni la de sus frases. Esas son para quien juega.
 
 ---
 
-## Dónde están
+## De reserva
 
-Esto se agrega al final de la dirección, en la versión de navegador para quien programa. Probado el 26 de diciembre de 2026, menos la 6, la 7 y la 8, porque esas imágenes todavía no estaban terminadas.
+- **La última noche.** Las lámparas están apagadas, la ventana está abierta y la luna la llena toda detrás de ella: "¿puedo?" Es preciosa, pero es la última escena de la semana. Solo si alguna de las ocho no funciona.
+- **Una noche con regla de la casa:** LUNA LLENA, o ARRANQUE EN FRÍO con nieve en la ventana.
+- **La página de inicio** con las siete series de luces.
 
-| N.º | Inicio | Después |
-|---|---|---|
-| 1 | `?jump=1&hand=2&seed=4&fast=1&lang=es` | puntero a 899 y luego a 1147, a la altura 715; esperar un segundo |
-| 2 | `?jump=3&seed=8&lang=es` | avanzar hasta "Dibújale la boca."; dibujar de 850 a 1000, a la altura 560 a 630; no soltar |
-| 3 | `?jump=0&seed=5&lang=es` | avanzar hasta los dos papelitos |
-| 4 | `?jump=4&seed=5&lang=es` | avanzar |
-| 5 | `?jump=2&hand=2&seed=8&lang=es` | perder la mano |
-| 6 | la tarde después de la noche 1 | tocar los labios |
-| 7 | `?jump=2&seed=5&lang=es` | ganar, "Verdad" y la pregunta por otra lámpara. Es una de varias y no sale siempre |
-| 8 | `?jump=5&seed=5&lang=es` | la primera mano a la luz de la vela |
+**Nunca:** los finales, las opciones, los créditos.
 
-**Antes de subirlas**
+---
 
-- [ ] Sin puntero en la imagen, menos en la 1 y la 2.
-- [ ] En el teléfono no queda ningún marco de foto vacío (número 6).
-- [ ] En todas se ve que es una mujer adulta.
-- [ ] En las de español no hay nada en inglés, salvo los nombres de sus cuentas.
-- [ ] Vistas en un teléfono a la mitad del tamaño, las palabras todavía se leen.
+## Al subirlas
+
+- Valve pide mínimo cinco, de 1920 x 1080 o más, 16:9, tal como salen del juego y sin nada escrito encima.
+- De la 1 a la 7 llevan la marca "gameplay". La 8 es una página del menú, y para esas Valve pide su propia etiqueta. Las ocho son "suitable for all ages" (aptas para todas las edades).
+- Primero sube la de inglés y luego suelta la de español encima de esa misma miniatura. El final del nombre le dice a Steam el idioma: `01_safe_card_latam.png`, y el mismo archivo otra vez como `01_safe_card_spanish.png`.
+- Cuando el juego aparece en otras partes de la tienda, Steam usa las primeras cinco que tengan la marca "gameplay". Otra razón para no cambiar el orden.
+
+**Mira cada una otra vez, en un teléfono y a la mitad del tamaño:**
+
+- [ ] Las palabras se pueden leer.
+- [ ] No sale el puntero, salvo el que está sobre el interruptor en la 3 y el labial en la 7.
+- [ ] En las capturas en español no hay nada en inglés.
+- [ ] Dos brazos, dos manos, cinco dedos en cada una. Es una mujer adulta con su vestido negro largo.
+- [ ] Es la versión más nueva del juego.
+
+---
+
+## Para quien las toma
+
+Versión de desarrollo, al final de la dirección. `&lang=es` para español. Las cartas se cuentan desde la izquierda. Jugado con las reglas del 28 de diciembre de 2026: si cambian las reglas, cambian las cartas.
+
+`L4` quiere decir `lamps=toast,rose,mirror,disco,lava,moon,siren,chandelier`.
+
+- **1:** `?table=362&night=4&head=0.6&L4`, toma la carta 5 y luego la 1. Ahora la primera es segura y la última es el Apagón.
+- **2:** `?table=19804&night=4&L4`, toma 3, 6, 3, 2, baja el interruptor, toma 6, 1, 5, 1.
+- **3:** `?table=203&night=7&lamps=prism,cuckoo,kisses,mirror,cat,toast,dice,heart&auto=reader&until=charged`, espera a que el robot te deje la mesa y baja el interruptor. La imagen llega más o menos un segundo y medio después.
+- **4:** igual que la 2, pero para después de las primeras cuatro cartas.
+- **5:** igual que la 2, luego di "¡Tuya!" y baja el interruptor.
+- **6:** `?table=21&night=3&dust=14&lamps=toast,rose,mirror,disco&auto=reader&until=shop`
+- **7:** `?table=7&visit=4`, sigue leyendo hasta que salga el labial.
+- **8:** la colección, con una partida guardada que tenga todas las lámparas.
