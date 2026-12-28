@@ -1,17 +1,17 @@
 # Todo el papeleo que pide Steam
 
-Textos, respuestas, imágenes y listas para el camino al lanzamiento. Empieza por **[`CHECKLIST.es.md`](CHECKLIST.es.md)**. Ahí dice qué archivo necesitas cada día.
+Textos, respuestas, imágenes y listas para el camino al lanzamiento. Empieza por **[`CHECKLIST.es.md`](CHECKLIST.es.md)**. Ahí dice qué hacer cada día y con qué archivo.
 
 In English: [`README.md`](README.md). Cómo entra el programa en Steam: [`../README.md`](../README.md), en inglés.
 
 ## Cómo usarlo en el teléfono
 
 - **`.txt`** es para pegar: el archivo entero y nada más. Ábrelo en GitHub y toca los dos cuadritos encimados. Si no los ves: **Raw**, deja el dedo sobre el texto, seleccionar todo, copiar.
-- **`.md`** es para leer. Lo que se pega de ahí está detrás de un `>`, en un recuadro gris o entre dos líneas.
-- **[CORCHETES]** quieren decir: aquí falta algo, llénalo. Nada entre corchetes sale publicado. La única excepción son los dos archivos `about`. Ahí los corchetes son el formato de Steam y se quedan.
+- **`.md`** es para leer. Lo que se pega de ahí lleva una raya gris a la izquierda, está en un recuadro gris o va entre dos líneas largas.
+- **[CORCHETES]** quieren decir: aquí falta algo, llénalo. No publiques nada que esté entre corchetes. La única excepción son los dos archivos `about`: ahí los corchetes son el formato de Steam y se quedan.
 - **`es`** es español de Latinoamérica, **`en`** es inglés.
-- **`zh`, `ja` y `pt`** (chino, japonés, portugués) quedaron de una versión vieja del juego. No pegues nada de ahí. Otros idiomas vienen después, quizá.
-- Steamworks está en inglés. Por eso los nombres de botones y casillas aparecen en inglés.
+- **`zh`, `ja` y `pt`** (chino, japonés, portugués) quedaron de una versión vieja del juego. Déjalos como están y no pegues nada de ahí.
+- Steamworks, el sitio donde se llena todo esto, está en inglés. Por eso los botones y las casillas aparecen aquí con su nombre en inglés.
 
 ## Qué hay en cada carpeta
 
@@ -21,21 +21,21 @@ In English: [`README.md`](README.md). Cómo entra el programa en Steam: [`../REA
 |---|---|
 | `short.*.txt` | Description > Short Description |
 | `about.*.txt` | Description > About This Game |
-| `short-variants.md` | tres versiones de la descripción corta, en orden y con lo que miden (en inglés, con los textos en los dos idiomas) |
-| `fields.*.md` | lemas, de dónde sale cada número, una línea para quienes transmiten, etiquetas, vecinos, género, funciones, idiomas, accesibilidad, las tres imágenes del texto |
+| `short-variants.md` | tres versiones de la descripción corta, para escoger una |
+| `fields.*.md` | etiquetas, género, funciones, idiomas, accesibilidad y las tres imágenes del texto. También los lemas, respuestas para streamers y de dónde sale cada número de la página |
 
-**`forms/`** · preguntas con casillas
+**`forms/`** · respuestas para los formularios de Steam
 
 | Archivo | Va en |
 |---|---|
-| `content-survey.*.md` | Content Survey. También las respuestas para IARC, por si vendes en otra tienda |
+| `content-survey.*.md` | Content Survey. También las respuestas para IARC, la clasificación por edad de otras tiendas |
 | `mature.*.txt` | solo si alguien de la revisión pide una descripción |
 | `ai.*.txt` | Content Survey > IA generativa. Steam lo muestra en la página |
-| `ai-notes.*.md` | qué incluye el texto de IA, una frase más para después, respuestas para los comentarios |
+| `ai-notes.*.md` | en ningún lado. Qué incluye el texto de IA, una frase más para después, respuestas para los comentarios |
 | `system-requirements.*.md` | System Requirements. Todavía son suposiciones |
-| `legal.*.md` | contacto de soporte, nombres, líneas legales, por qué no hay EULA, revisar el título |
+| `legal.*.md` | contacto de soporte, nombres, líneas legales. También, cómo revisar que el título esté libre |
 | `privacy.*.txt` | tu página web, o una tienda que lo pida |
-| `prices.*.md` | precio, precios por región, descuento, impuestos, cuánto queda |
+| `prices.*.md` | precio, precios por región, descuento. También los impuestos y cuánto te queda |
 | `reviewer-notes.*.txt` | notas para la segunda revisión. Se pega la de inglés, la de español es para ti |
 
 **`art/`** · imágenes y video
@@ -46,9 +46,9 @@ In English: [`README.md`](README.md). Cómo entra el programa en Steam: [`../REA
 | `logo/` | el nombre del juego como imagen, para prensa y publicaciones |
 | `screenshots.*.md` | las ocho capturas: qué se ve, en qué orden, cómo se llaman los archivos |
 | `trailer.*.md` | el tráiler: unos 80 segundos del juego real, con palabras en los dos idiomas |
-| `capsule-brief.*.md` | no hace falta, a menos que quieras que una persona vuelva a pintar la portada |
+| `capsule-brief.*.md` | solo si quieres que una persona vuelva a pintar la portada |
 
-**`launch/`** · contarlo
+**`launch/`** · contárselo a la gente
 
 | Archivo | Cuándo |
 |---|---|
@@ -59,6 +59,8 @@ In English: [`README.md`](README.md). Cómo entra el programa en Steam: [`../REA
 | `announcement.*.txt` | el día del lanzamiento. La primera línea es el título |
 
 ## Si algo cambia en el juego
+
+Para quien arma el juego. Tú te puedes saltar esta tabla.
 
 El juego todavía se está armando. A la izquierda, lo que cambia. A la derecha, los archivos que hablan de eso, en los dos idiomas.
 
@@ -80,6 +82,4 @@ El juego todavía se está armando. A la izquierda, lo que cambia. A la derecha,
 | Tipografías o instrumentos | `forms/legal` sección 3, `forms/ai-notes`, `launch/press-kit` |
 | Cualquier cosa sobre IA | `forms/ai`, `forms/ai-notes`, `forms/reviewer-notes`, `launch/mails`, `launch/press-kit`, `launch/posts` |
 
-## Lo que falta comprobar
-
-Está en un solo lugar, en inglés: **VERIFY BEFORE RELEASE**, al principio de [`CHECKLIST.md`](CHECKLIST.md#verify-before-release). Le toca a quien arma el juego. Lo que te toca a ti está en [`CHECKLIST.es.md`](CHECKLIST.es.md), con la marca **TÚ**.
+Lo que falta probar en el programa terminado está en inglés: **VERIFY BEFORE RELEASE**, al final de [`CHECKLIST.md`](CHECKLIST.md#verify-before-release).

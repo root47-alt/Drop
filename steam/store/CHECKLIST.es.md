@@ -6,9 +6,9 @@ Nunca has hecho esto. No pasa nada. Casi todo es llenar formularios, esperar y a
 
 **Ahora mismo:** el paso 1, media hora en el teléfono. **El lunes 4 de enero:** el paso 2. Lo demás puede esperar.
 
-Versión en inglés: [`CHECKLIST.md`](CHECKLIST.md). Las reglas se revisaron en las páginas de Valve el 26 de diciembre de 2026.
+Hay dos nombres que salen a cada rato. **Valve** es la empresa que está detrás de Steam. **Steamworks** es su sitio para la gente que vende juegos ahí.
 
-Lo que falta comprobar en el juego está en un solo lugar, al principio de la versión en inglés: [**VERIFY BEFORE RELEASE**](CHECKLIST.md#verify-before-release). Le toca a quien arma el juego. Lo que te toca a ti está aquí.
+Versión en inglés: [`CHECKLIST.md`](CHECKLIST.md). Las reglas se revisaron en las páginas de Valve el 26 de diciembre de 2026. Para quien arma el juego: lo que hay que probar antes del lanzamiento está en inglés, al final de esa versión, en [**VERIFY BEFORE RELEASE**](CHECKLIST.md#verify-before-release).
 
 ---
 
@@ -18,7 +18,7 @@ Lo que falta comprobar en el juego está en un solo lugar, al principio de la ve
 |---|---|---|
 | 1 | Antes de pagar | esta semana |
 | 2 | Inscribirse y pagar | lunes 4 de enero |
-| 3 | Valve te revisa | más o menos hasta el miércoles 3 de febrero |
+| 3 | Valve revisa tus datos | más o menos hasta el miércoles 3 de febrero |
 | 4 | Crear el juego | el día que terminen |
 | 5 | Llenar la página de la tienda | una tarde, justo después |
 | 6 | Primera revisión: la página | pública más o menos el martes 23 de febrero |
@@ -32,7 +32,7 @@ Lo que falta comprobar en el juego está en un solo lugar, al principio de la ve
 | 14 | La primera semana | del 13 al 20 de julio |
 | 15 | Después | a partir del martes 27 de julio |
 
-Los pasos del 8 al 12 se enciman. El [calendario](#calendario-del-plan-b) de más abajo pone cada día en orden.
+Los pasos del 8 al 12 se cruzan. El [calendario](#calendario-del-plan-b) de más abajo los pone en orden, día por día.
 
 ### Las marcas
 
@@ -40,10 +40,10 @@ Los pasos del 8 al 12 se enciman. El [calendario](#calendario-del-plan-b) de má
 - **COPIAR** · El texto ya está en esta carpeta. Copiar, pegar, listo.
 - **JUEGO** · Le toca a quien arma el juego. A ti te basta con saber que existe.
 - **ESPERAR** · Valve está trabajando. Haz otra cosa mientras tanto.
-- Sin marca: una cosa chica, también para ti.
+- Sin marca: algo rápido, y también te toca a ti.
 - (PC) · Hace falta una computadora. Todo lo demás se puede desde el teléfono.
 
-**Las casillas.** GitHub las muestra aquí, pero no deja tocarlas. Si las quieres ir marcando, abre un *issue* nuevo en el proyecto y pega ahí todo este texto. En un *issue* sí funcionan las casillas. Los enlaces a los archivos solo funcionan aquí.
+**Las casillas.** GitHub las muestra aquí, pero no deja tocarlas. Si las quieres ir marcando, abre en el proyecto un *issue* nuevo, que es una especie de nota, y pega ahí todo este texto. Ahí sí funcionan las casillas. Los enlaces a los archivos solo funcionan aquí.
 
 ---
 
@@ -53,14 +53,14 @@ Los pasos del 8 al 12 se enciman. El [calendario](#calendario-del-plan-b) de má
 |---|---|---|
 | Lanzamiento | martes 20 de abril de 2027 | **martes 13 de julio de 2027** |
 | Next Fest | se pierde para siempre | sí, del 14 al 21 de junio |
-| Tiempo para juntar listas de deseados | de 8 a 12 semanas | unos 5 meses |
+| Tiempo para que la gente lo agregue a su lista de deseados | de 8 a 12 semanas | unos 5 meses |
 | Oferta de verano | sí | no |
 
-**Toma el plan B.** El Next Fest es un escenario gratis frente a toda la gente a la que le gustan las demos. Cada juego se sube ahí una sola vez en la vida, y solo antes de salir a la venta. A un juego que nadie conoce le hace falta justo eso.
+**Quédate con el plan B.** El Next Fest es la gran semana de demos de Steam. Cada juego puede participar una sola vez, y solo antes de salir a la venta. A un juego que nadie conoce le hace falta justo eso.
 
-Puedes cambiar de opinión hasta el **viernes 19 de febrero**. Ese día, el plan A ya tendría que enseñar su fecha en la página.
+Puedes cambiar de opinión hasta el **viernes 19 de febrero**. Para el plan A, la fecha exacta tiene que estar en la página ese día.
 
-A finales de febrero o en marzo ya estaría permitido salir. Sería salir a una sala vacía.
+También se podría salir a finales de febrero o en marzo, pero para entonces casi nadie conocería el juego.
 
 ---
 
@@ -70,21 +70,21 @@ A finales de febrero o en marzo ya estaría permitido salir. Sería salir a una 
 
 ### 1a. Tu cuenta y tus nombres
 
-- [ ] **TÚ** Elige la cuenta de Steam que va a ser dueña del juego. La que paga la cuota es la dueña. La tuya de siempre está bien. Antes revisa tu perfil: el nombre y la foto que tengas ahí van a salir en cada noticia del juego.
-- [ ] **TÚ** Instala la app de Steam en el teléfono y activa Steam Guard, o sea, entrar con un código del teléfono. Cuando el juego ya esté a la venta, Steam te va a preguntar ahí antes de publicar una versión nueva. Si cambias de correo o de número, eso se bloquea tres días. Por eso conviene hacerlo ya.
+- [ ] **TÚ** Elige la cuenta de Steam que va a ser dueña del juego. La que paga la cuota es la dueña. La tuya de siempre está bien. Antes revisa tu perfil: el nombre y la foto que tengas ahí van a aparecer en cada noticia del juego.
+- [ ] **TÚ** Instala la app de Steam en el teléfono y activa Steam Guard, o sea, entrar con un código del teléfono. Cuando el juego ya esté a la venta, Steam te va a preguntar ahí antes de publicar una versión nueva. Si le cambias el correo o el teléfono a la cuenta, durante tres días no puedes publicar versiones nuevas. Por eso conviene dejar los dos listos desde ahora.
 - [ ] **TÚ** Elige el nombre del estudio. Lo van a ver los jugadores. Primero búscalo en Steam. No tiene que ser tu nombre, y no necesitas una empresa.
-- [ ] **TÚ** Abre un correo nuevo para los jugadores. La dirección va a ser pública. **COPIAR** La respuesta automática: [`forms/legal.es.md`](forms/legal.es.md#1-contacto-de-soporte), sección 1.
-- [ ] **TÚ** Revisa que el título esté libre: [`forms/legal.es.md`](forms/legal.es.md#6-el-nombre), sección 6. Después de la primera revisión, el nombre ya no se mueve.
+- [ ] **TÚ** Abre un correo nuevo para los jugadores. Todo el mundo va a poder verlo. **COPIAR** La respuesta automática: [`forms/legal.es.md`](forms/legal.es.md#1-contacto-de-soporte), sección 1.
+- [ ] **TÚ** Revisa que el título esté libre: [`forms/legal.es.md`](forms/legal.es.md#6-el-nombre), sección 6. Después de la primera revisión, el nombre ya no se puede cambiar.
 
 ### 1b. Tus papeles
 
-- [ ] **TÚ** Ten a la mano: identificación oficial o pasaporte, tu número de contribuyente y, del banco, el número de cuenta, el código SWIFT y la dirección. La cuenta tiene que estar a tu nombre legal.
+- [ ] **TÚ** Ten a la mano: identificación oficial o pasaporte, tu número de contribuyente y, del banco, el número de cuenta, el código SWIFT y su dirección. La cuenta tiene que estar a tu nombre legal.
 - [ ] **TÚ** Pregunta en tu banco si esa cuenta puede recibir dólares del extranjero y cuánto te cobran. Fuera de Estados Unidos, Valve no paga de otra manera.
 - [ ] ¿Menos de 18 años? Las páginas de Valve no dicen una edad mínima. Pregunta antes al soporte de Steam, o que tu mamá o tu papá ponga la cuenta a su nombre y firme.
 
 Valve no hace negocios con personas en Cuba, Irán, Corea del Norte y Crimea.
 
-**Tu identificación, tu número de contribuyente y los datos de tu banco van en los formularios de Valve y en ningún otro lado.** Ni en un chat, ni en esta carpeta, ni con quienes ayudan con el juego. La dirección verdadera es `partner.steamgames.com`.
+**Tu identificación, tu número de contribuyente y los datos de tu banco van en los formularios de Valve y en ningún otro lado.** Ni en un chat, ni en esta carpeta, ni en manos de quienes te ayudan con el juego. La dirección verdadera es `partner.steamgames.com`.
 
 ---
 
@@ -97,42 +97,42 @@ Valve no hace negocios con personas en Cuba, Irán, Corea del Norte y Crimea.
 - [ ] **TÚ** Abre [partner.steamgames.com/steamdirect](https://partner.steamgames.com/steamdirect) y entra con la cuenta del paso 1.
 - [ ] **TÚ** Nombre de la empresa (*Company Name*): tu nombre y tus apellidos legales, igual que en el banco. Ni nombre de estudio, ni apodos, ni acentos: la á se escribe a, la ñ se escribe n. Tipo de empresa (*Company Form*): `Sole Proprietorship`.
 - [ ] **TÚ** Lee y firma los dos acuerdos: uno de confidencialidad (Non Disclosure Agreement) y uno para vender en Steam (Steam Distribution Agreement).
-- [ ] **TÚ** Paga la cuota de 100 dólares. Con saldo de la Cartera de Steam no se puede. En algunos países se suma un impuesto. No hay reembolso, pero la recuperas en un pago cuando el juego haya juntado 1,000 dólares.
+- [ ] **TÚ** Paga la cuota de 100 dólares. Con saldo de la Cartera de Steam no se puede. En algunos países se suma un impuesto. No hay reembolso, pero Valve te la devuelve cuando el juego haya juntado 1,000 dólares.
 - [ ] Anota el día en que pagaste: `__________`. El juego puede salir 21 días después, no antes. Las guías viejas dicen 30.
 
 ### 2b. Banco, impuestos, foto
 
 - [ ] **TÚ** Datos del banco, con el mismo nombre.
-- [ ] **TÚ** Preguntas de impuestos, de 5 a 10 minutos. No se puede parar a la mitad. La página la lleva otra empresa por encargo de Valve y se llama TaxIdentity. Así debe ser, siempre que hayas llegado por el enlace de Steamworks. Fuera de Estados Unidos termina en el formulario W-8BEN.
-- [ ] **TÚ** Ahí mismo pon de una vez el número de contribuyente de tu país. Si lo pones después, Valve no te devuelve lo que ya se retuvo. Cuánto te van a retener: [`forms/prices.es.md`](forms/prices.es.md#impuestos-en-estados-unidos), "Impuestos en Estados Unidos".
-- [ ] **TÚ** Demuestra quién eres. Si te piden una foto en la que sostienes tu identificación: cara completa, sin gorra, sin lentes a menos que salgan en la foto de la identificación, las cuatro esquinas visibles, letras legibles, en JPEG.
+- [ ] **TÚ** Preguntas de impuestos, de 5 a 10 minutos. No se pueden dejar a la mitad. La página la lleva otra empresa por encargo de Valve y se llama TaxIdentity. Está bien así, siempre que hayas llegado por el enlace de Steamworks. Fuera de Estados Unidos terminas en el formulario W-8BEN.
+- [ ] **TÚ** Ahí mismo pon de una vez el número de contribuyente de tu país. Si lo pones después, no te devuelven el impuesto que ya te descontaron. Cuánto te van a retener: [`forms/prices.es.md`](forms/prices.es.md#impuestos-en-estados-unidos), "Impuestos en Estados Unidos".
+- [ ] **TÚ** Comprueba tu identidad. Si te piden una foto con tu identificación en la mano: cara completa, sin gorra, sin lentes a menos que salgan en la foto de la identificación, las cuatro esquinas a la vista, letras legibles, en JPEG.
 
 ---
 
-## Paso 3. Valve te revisa
+## Paso 3. Valve revisa tus datos
 
 *De 15 a 30 días*
 
 - [ ] **ESPERAR**
-- [ ] **TÚ** Revisa tu correo todos los días, también el spam. Si piden un documento, contesta ese mismo día. Mientras no contestes, el reloj está parado.
+- [ ] **TÚ** Revisa tu correo todos los días, también el spam. Si piden un documento, contesta ese mismo día. Mientras no contestes, no avanza nada.
 
-En noviembre de 2026 Valve escribió que las inscripciones tardan más de lo normal, y en diciembre que ya va mejor. Calcula 30 días. Mientras no acepten los datos del banco y de impuestos, no puede salir ningún juego.
+En noviembre de 2026 Valve escribió que las inscripciones estaban tardando más de lo normal, y en diciembre, que ya iban mejor. Calcula 30 días. Mientras no acepten los datos del banco y de impuestos, no puede salir ningún juego.
 
 ### 3a. Lo que haces tú mientras tanto
 
-- [ ] **TÚ** (PC) Abre el juego en una computadora real con Windows. Nadie lo ha hecho todavía (28 de diciembre). Se puede sin Steam y sin AppID: [`steam/README.md`](../README.md#the-first-hour-on-a-real-windows-computer), en inglés, "The first hour on a real Windows computer". Ninguna otra hora de todo este camino vale tanto.
+- [ ] **TÚ** (PC) Abre el juego en una computadora real con Windows. Nadie lo ha hecho todavía (28 de diciembre). Para eso no hace falta Steam: [`steam/README.md`](../README.md#the-first-hour-on-a-real-windows-computer), en inglés, "The first hour on a real Windows computer". Es la hora más útil de toda esta lista.
 - [ ] **TÚ** Juega tres partidas en español y tres en inglés. Anota todo lo que te moleste. Después marca las cuatro casillas de [`forms/ai-notes.es.md`](forms/ai-notes.es.md#una-frase-más-en-cuanto-sea-cierta).
-- [ ] **TÚ** Pídeles a dos personas que no conozcan el juego que lo prueben. No digas nada, solo mira. Anota cuánto dura una partida y después de cuántas lo dejan. La página dice de 20 a 30 minutos, y el precio cuenta con gente que vuelve a jugar.
+- [ ] **TÚ** Pídeles a dos personas que no conozcan el juego que lo prueben. No digas nada, solo mira. Anota cuánto dura una partida y después de cuántas lo dejan. La página dice que de 20 a 30 minutos, y el precio supone que la gente vuelve a jugar.
 - [ ] **TÚ** Elige una de las tres descripciones cortas: [`page/short-variants.md`](page/short-variants.md). La primera ya está puesta en los archivos.
-- [ ] **TÚ** Haz una lista de 50 canales chicos que jueguen juegos de cartas raros. Nombre, idioma, dirección. El correo sale en mayo.
+- [ ] **TÚ** Haz una lista de 50 canales chicos de juegos de cartas raros. Nombre, idioma, correo. Les vas a escribir en mayo.
 
 ### 3b. Lo que se arma mientras tanto
 
-- [x] **JUEGO** Portada, imágenes de biblioteca, iconos, el nombre como imagen. Listos.
-- [x] **JUEGO** Las imágenes de los 54 logros. Listas.
+- [x] **JUEGO** Portada, imágenes de biblioteca, íconos, el nombre como imagen. Ya están.
+- [x] **JUEGO** Las imágenes de los 54 logros. Ya están.
 - [ ] **JUEGO** Ocho capturas, el tráiler, las tres imágenes para el texto de la página.
 - [ ] **JUEGO** La demo.
-- [ ] **JUEGO** Lo demás de la lista en inglés, "VERIFY BEFORE RELEASE".
+- [ ] **JUEGO** Lo demás de la lista en inglés, ["VERIFY BEFORE RELEASE"](CHECKLIST.md#verify-before-release).
 
 ---
 
@@ -140,11 +140,11 @@ En noviembre de 2026 Valve escribió que las inscripciones tardan más de lo nor
 
 *15 minutos, en cuanto Valve te deje entrar*
 
-- [ ] **TÚ** En el panel de Steamworks: "Create new app". El juego recibe un número, el AppID. Anótalo: `__________`. No es secreto. Pásaselo a quien arma el juego.
+- [ ] **TÚ** En la página de inicio de Steamworks: "Create new app". El juego recibe un número, el AppID. Anótalo: `__________`. No es secreto. Pásaselo a quien arma el juego.
 - [ ] **TÚ** En Users & Permissions, en tu propia cuenta: activa "Receive Steamworks Communication" y confirma el correo que te llega. Por ahí mandan la invitación al Next Fest.
-- [ ] **TÚ** Crea una segunda cuenta de Steam que solo sirva para subir archivos ([`steam/README.md`](../README.md#step-6-an-account-only-for-uploading), paso 6). En Users & Permissions invita a su correo, acepta desde allá y apruébala aquí antes de 7 días. Dale dos permisos: "Edit App Metadata" y "Publish App Changes To Steam". Así, la subida nunca toca los datos de tu banco.
+- [ ] **TÚ** Crea una segunda cuenta de Steam que solo sirva para subir archivos ([`steam/README.md`](../README.md#step-6-an-account-only-for-uploading), paso 6). En Users & Permissions invita a su correo, acepta la invitación con la cuenta nueva y luego apruébala con la tuya antes de 7 días. Dale dos permisos: "Edit App Metadata" y "Publish App Changes To Steam". Así, la subida nunca se acerca a los datos de tu banco.
 
-Cuenta tres semanas desde ese día. Después ya puedes pedir claves para quienes transmiten.
+Tres semanas después de ese día ya puedes pedir claves. Una clave es un código que alguien cambia por el juego.
 
 ---
 
@@ -154,18 +154,18 @@ Cuenta tres semanas desde ese día. Después ya puedes pedir claves para quienes
 
 ### 5a. Los textos
 
-Primero el inglés, Steam lo pide en todos los campos.
+Primero el inglés: Steam lo pide en todos los campos.
 
 - [ ] **COPIAR** Nombre, desarrollador, editor, contacto de soporte, líneas legales: [`forms/legal.es.md`](forms/legal.es.md)
 - [ ] **COPIAR** Género, funciones, idiomas, etiquetas, accesibilidad: [`page/fields.es.md`](page/fields.es.md). Logros, nube y control se quedan sin marcar hasta que el paso 7 los compruebe.
 - [ ] **COPIAR** Descripción corta en inglés: [`page/short.en.txt`](page/short.en.txt)
 - [ ] **COPIAR** Acerca de este juego en inglés: [`page/about.en.txt`](page/about.en.txt). Steam abre aquí un editor visual. **Antes** de pegar, cámbialo al editor viejo, el de BBCode. Si no, en tu página se van a leer corchetes como `[h2]`.
 - [ ] **COPIAR** Cambia el idioma de los cuadros de texto a **Spanish - Latin America** y pega [`page/short.es.txt`](page/short.es.txt) y [`page/about.es.txt`](page/about.es.txt).
-- [ ] **COPIAR** Haz lo mismo una vez más en **Spanish - Spain**, con los mismos textos. Suponemos que mucha gente en Latinoamérica tiene Steam así. Eso vale solo para la página: en la tabla de idiomas se marca Latinoamérica.
+- [ ] **COPIAR** Haz lo mismo una vez más en **Spanish - Spain**, con los mismos textos. Suponemos que mucha gente en Latinoamérica tiene Steam así. Esto es solo para la página: en la tabla de idiomas se marca Latinoamérica.
 
 ### 5b. Imágenes y preguntas
 
-- [ ] Portada, imágenes de biblioteca, iconos. Qué archivo va en qué casilla: [`art/pictures/README.md`](art/pictures/README.md), en inglés
+- [ ] Portada, imágenes de biblioteca, íconos. Qué archivo va en qué casilla: [`art/pictures/README.md`](art/pictures/README.md), en inglés
 - [ ] Ocho capturas, en español y en inglés: [`art/screenshots.es.md`](art/screenshots.es.md)
 - [ ] Las tres imágenes dentro del texto de la página: [`page/fields.es.md`](page/fields.es.md#10-las-tres-imágenes-dentro-de-acerca-de-este-juego), sección 10
 - [ ] El tráiler, si ya está. La página puede salir sin él. La segunda revisión y el Next Fest lo piden.
@@ -175,9 +175,9 @@ Primero el inglés, Steam lo pide en todos los campos.
 
 ### 5c. La fecha, y publicar
 
-- [ ] De vuelta en la página del juego, del lado derecho, "Specified release date". En Steamworks: 13 de julio de 2027. Lo que ven los jugadores: "Q3 2027".
-- [ ] No queda ningún texto entre [CORCHETES] en ninguna parte.
-- [ ] Aprieta **Save** en cada pestaña. Después abre la pestaña **Publish**, aprieta **Prepare for Publishing** y sigue los botones hasta el final. Lo que solo se guarda nunca llega a la tienda.
+- [ ] De vuelta en la página del juego, del lado derecho: "Specified release date". Para Steamworks pon el 13 de julio de 2027. Para los jugadores elige "Q3 2027".
+- [ ] Ya no queda ningún texto entre [CORCHETES]. Los únicos que se quedan son los del formato de "Acerca de este juego".
+- [ ] Aprieta **Save** en cada pestaña. Después abre la pestaña **Publish**, aprieta **Prepare for Publishing** y sigue los botones hasta el final. Si solo guardas, en la tienda no cambia nada.
 
 ---
 
@@ -188,11 +188,11 @@ Primero el inglés, Steam lo pide en todos los campos.
 - [ ] Abre la vista previa ("Preview changes in store", arriba a la derecha) y lee toda la página en voz alta, una vez por idioma.
 - [ ] En la página del juego aprieta **Mark as ready for review**, por lo menos 7 días hábiles antes de que la quieras publicada.
 - [ ] **ESPERAR**
-- [ ] ¿Falta algo? Te escriben qué es. Se arregla y se aprieta otra vez.
-- [ ] **TÚ** Aprobada: aprieta el botón verde **Post as Coming Soon**. La página no sale sola.
-- [ ] Mírala en una ventana privada del navegador. Pídele a alguien que la agregue a su lista de deseados.
-- [ ] **COPIAR** Publica el primer diario, [`launch/devlogs.es.md`](launch/devlogs.es.md#diario-1), y la número 1 de [`launch/posts.es.md`](launch/posts.es.md).
-- [ ] Con la página se abre también un foro. Échale un ojo una vez por semana.
+- [ ] ¿Falta algo? Te dicen qué. Arréglalo y aprieta otra vez.
+- [ ] **TÚ** Cuando la aprueben, aprieta el botón verde **Post as Coming Soon**. La página no se publica sola.
+- [ ] Mírala en una ventana privada del navegador. Pídele a alguien que agregue el juego a su lista de deseados.
+- [ ] **COPIAR** Publica el primer diario, [`launch/devlogs.es.md`](launch/devlogs.es.md#diario-1), y la publicación número 1 de [`launch/posts.es.md`](launch/posts.es.md).
+- [ ] La página trae también un foro. Échale un ojo una vez por semana.
 
 Lo mínimo es que la página esté dos semanas a la vista. En el plan B van a ser unos cinco meses. Los cambios que le hagas después ya no pasan por revisión: Save, Publish y listo.
 
@@ -208,24 +208,24 @@ La guía técnica, [`steam/README.md`](../README.md), está en inglés y trae ca
 
 - [ ] **TÚ** El nombre del estudio y el AppID van en un solo archivo, `electron/config.cjs` (1). Ese archivo también le da nombre a la carpeta de las partidas guardadas. Después del lanzamiento, el nombre de esa carpeta ya no se cambia nunca. El nombre del estudio va además en los créditos del juego, `src/content/credits.ts`.
 - [ ] La opción de inicio (*launch option*) es `MothGirlBlackout.exe`, y hay que marcar **Visual C++** (2). Sin esa marca no hay logros en un Windows recién instalado.
-- [ ] Un *depot*, o sea la caja con los archivos del juego, para los dos idiomas (3). Tiene que estar en el paquete de la tienda **y** en "Developer Comp" (4). Olvidar uno es la razón clásica por la que Steam no instala nada.
+- [ ] Un *depot*, o sea la caja con los archivos del juego, para los dos idiomas (3). Tiene que estar en el paquete de la tienda **y** en "Developer Comp" (4). Si falta en uno de los dos, Steam no instala nada.
 - [ ] Aprieta **Publish** en Steamworks (5). Sin eso, Steam dice "invalid app config".
 
 ### 7b. Subirlo y jugarlo
 
 - [ ] **JUEGO** GitHub arma el paquete que se sube (7). Lo puedes arrancar desde el teléfono.
 - [ ] **TÚ** Entra con la cuenta de subir archivos y arranca la subida con `upload.bat` (8).
-- [ ] **TÚ** SteamPipe > Builds: pon la versión nueva en la rama `default`, la que le llega a todo el mundo (9).
+- [ ] **TÚ** SteamPipe > Builds: pon la versión nueva (*build*) en la rama `default`. Es la que le llega a todo el mundo (9).
 - [ ] **TÚ** En una computadora que nunca haya tenido el juego: instálalo desde Steam, aprieta el botón verde de Jugar y juega cinco minutos (10). Steam revisa que alguien lo haya hecho en los últimos 7 días o desde la última subida.
 
 ### 7c. Lo que la página puede prometer
 
 - [x] **JUEGO** Los 54 logros están en el programa, y las tablas para Steam están escritas. Listo desde el 28 de diciembre.
-- [ ] **TÚ** Ponlos en Steam: nombres en los dos idiomas y dos imágenes ya listas para cada uno, conseguido y sin conseguir (11). Uno ya saltó de verdad.
+- [ ] **TÚ** Ponlos en Steam: nombres en los dos idiomas y dos imágenes ya listas para cada uno, conseguido y sin conseguir (11). Después juega hasta que salte uno.
 - [ ] Nube: juega en una computadora y sigue en otra (12).
 - [ ] Control: una noche entera sin tocar el mouse, ni siquiera para salir (13).
 - [ ] Lo que funcionó se marca ahora en la página de la tienda. Save, Publish. Lo que nadie probó se queda sin marcar.
-- [ ] **TÚ** Toda la lista "The first hour on a real Windows computer" de esa guía, ahora con Steam.
+- [ ] **TÚ** Repasa otra vez la lista "The first hour on a real Windows computer" de esa guía, ahora con Steam.
 
 ---
 
@@ -235,26 +235,26 @@ La guía técnica, [`steam/README.md`](../README.md), está en inglés y trae ca
 
 ### 8a. Qué es
 
-- [ ] **JUEGO** La demo está terminada. El 28 de diciembre todavía no. Esto es lo que tiene que ser:
+- [ ] **JUEGO** La demo está terminada. El 28 de diciembre todavía no lo estaba. Lo que tiene que ser:
 
 Las primeras cuatro noches de una partida, las veces que quieras, con las lámparas que están desde el principio. La cuarta noche empieza con la escena en la que le dibujas una boca nueva. Cuando esa noche termina, se acaba la demo, y ella se queda con la boca.
 
-La boca y todo lo que desbloqueaste pasan al juego completo, en la misma computadora. No van en la demo: logros, Las luces de hoy, noches sin fin. Nadie ha medido todavía cuánto dura.
+La boca y todo lo que desbloqueaste pasan al juego completo, en la misma computadora. No van en la demo: logros, Las luces de hoy, noches sin fin. Nadie ha medido todavía cuánto dura la demo.
 
 ### 8b. Entregarla
 
-- [ ] **TÚ** Página del juego en Steamworks > "All associated packages, DLC, demos and tools" > **Add Demo**. Es una app chiquita aparte: su número, su subida, su revisión.
+- [ ] **TÚ** Página del juego en Steamworks > "All associated packages, DLC, demos and tools" > **Add Demo**. Es una app chica aparte, con su propio número, su propia subida y su propia revisión.
 - [ ] **TÚ** (PC) Ponle su número a la demo y súbela: [`steam/README.md`](../README.md#the-free-demo), en inglés, la parte "The free demo".
 - [ ] **COPIAR** Otra vez la encuesta de contenido y el texto de IA. Las mismas respuestas.
-- [ ] **TÚ** Martes 13 de abril: entrégala. La demo tiene dos listas, una de imágenes y textos y otra del programa. Las dos pasan a revisión, aunque no haga falta una página de tienda aparte.
+- [ ] **TÚ** Martes 13 de abril: entrégala. En Steamworks la demo tiene dos listas, una de imágenes y textos y otra del programa. Las dos pasan a revisión, aunque la demo no tenga página propia en la tienda.
 - [ ] **TÚ** Sube el paquete de prensa, [`launch/press-kit.es.md`](launch/press-kit.es.md) con las imágenes, a una página o a una carpeta compartida. Los correos llevan ese enlace.
 
 ### 8c. El día que sale, martes 4 de mayo
 
-- [ ] **TÚ** Aprieta **Release Demo**. Luego ve al juego principal: Edit Store Page > Special Settings > Associated Demos. Ahí tiene que aparecer la demo. Si no está, escribe su número. Elige el cuadro verde grande.
+- [ ] **TÚ** Aprieta **Release Demo**. Luego ve al juego principal: Edit Store Page > Special Settings > Associated Demos. Ahí tiene que aparecer la demo. Si no está, escribe su número. Para el botón de descarga elige el cuadro verde grande, el que va en medio de la página.
 - [ ] **TÚ** Guarda y aprieta **Publish** otra vez en la página del juego principal. Sin eso, nadie ve el botón para descargarla.
 - [ ] **TÚ** Abre un hilo en el foro del juego principal ("¿Qué boca le dibujaste?") y fíjalo hasta arriba.
-- [ ] **COPIAR** El correo para quienes transmiten, [`launch/mails.es.md`](launch/mails.es.md#1-para-un-canal-chico), el segundo diario, [`launch/devlogs.es.md`](launch/devlogs.es.md#diario-2), y la número 7 de [`launch/posts.es.md`](launch/posts.es.md). La demo no necesita clave.
+- [ ] **COPIAR** El correo para streamers, [`launch/mails.es.md`](launch/mails.es.md#1-para-un-canal-chico), el segundo diario, [`launch/devlogs.es.md`](launch/devlogs.es.md#diario-2), y la publicación número 7 de [`launch/posts.es.md`](launch/posts.es.md). La demo no necesita clave.
 - [ ] **TÚ** Hasta el martes 18 de mayo puedes mandar **un** aviso a toda la gente que tiene el juego en su lista de deseados. El botón está en la página de la demo en Steamworks. Apriétalo cuando la demo lleve unos días sin fallar.
 
 ---
@@ -265,9 +265,9 @@ La boca y todo lo que desbloqueaste pasan al juego completo, en la misma computa
 
 - [ ] **TÚ** Inscríbete en la página del juego en Steamworks, a más tardar el viernes 23 de abril. Cierra el **domingo 25 de abril de 2027 a las 23:59, hora del Pacífico**. Elige una o dos categorías.
 - [ ] Para entonces la página necesita un tráiler público. De ahí escoge Valve los juegos para su propio video. Si te escriben, contesta antes de dos semanas.
-- [ ] Más o menos el lunes 10 de mayo, Valve enseña cómo queda acomodado el festival ("Developer Preview"). ¿Quedó en el rincón equivocado? Corrige las etiquetas.
-- [ ] Solo si la demo se atrasa: se entrega a más tardar el lunes 10 de mayo para la prensa; el lunes 24 de mayo es el último día. Pública 30 minutos antes de empezar, lunes 14 de junio, 10:00 del Pacífico.
-- [ ] Esa semana: lee los comentarios todos los días y arregla primero los errores que cierran el juego. **COPIAR** La número 9 de [`launch/posts.es.md`](launch/posts.es.md).
+- [ ] Más o menos el lunes 10 de mayo, Valve enseña cómo queda acomodado el festival ("Developer Preview"). ¿El juego quedó en el rincón equivocado? Corrige sus etiquetas.
+- [ ] Solo si la demo se atrasa: entrégala a más tardar el lunes 10 de mayo si quieres que la prensa la vea; el lunes 24 de mayo es el último día de todos. El festival empieza el lunes 14 de junio a las 10:00 del Pacífico. Publica la demo por lo menos 30 minutos antes.
+- [ ] Esa semana: lee los comentarios todos los días y arregla primero lo que cierre el juego de golpe. **COPIAR** La publicación número 9 de [`launch/posts.es.md`](launch/posts.es.md).
 - [ ] ¿La demo no quedó bien? Hasta el miércoles 2 de junio puedes quitar la marca en la página de inscripción e ir en octubre. Cada juego va una sola vez.
 
 ---
@@ -276,7 +276,7 @@ La boca y todo lo que desbloqueaste pasan al juego completo, en la misma computa
 
 *20 minutos, y de 1 a 2 días hábiles*
 
-- [ ] **COPIAR** Números y razones: [`forms/prices.es.md`](forms/prices.es.md). En resumen: 4.99 dólares, y siete monedas con un precio más bajo, puesto a mano.
+- [ ] **COPIAR** Números y razones: [`forms/prices.es.md`](forms/prices.es.md). En resumen: 4.99 dólares, y en siete monedas un precio más bajo, que se escribe a mano.
 - [ ] **TÚ** Envía el precio a más tardar el martes 1 de junio. Sin un precio aprobado y publicado, la lista de la segunda revisión no se pone verde.
 - [ ] **ESPERAR**
 - [ ] Aprieta **Publish** también para el precio.
@@ -288,25 +288,25 @@ La boca y todo lo que desbloqueaste pasan al juego completo, en la misma computa
 
 *De 3 a 5 días hábiles; hasta 12 en noviembre de 2026*
 
-- [ ] **JUEGO** La lista en inglés, "VERIFY BEFORE RELEASE", está terminada.
+- [ ] **JUEGO** La lista en inglés, ["VERIFY BEFORE RELEASE"](CHECKLIST.md#verify-before-release), está terminada.
 - [ ] La lista del lado derecho en Steamworks está toda en verde: archivos, precio, tráiler, logros, cinco minutos jugados.
 - [ ] **COPIAR** Notas para quien revisa, en inglés: [`forms/reviewer-notes.en.txt`](forms/reviewer-notes.en.txt)
 - [ ] **TÚ** Aprieta **Mark as ready for review** el martes 8 de junio. El último día es el miércoles 16 de junio. El viernes 18 de junio y el lunes 5 de julio son días festivos en Estados Unidos.
 - [ ] **ESPERAR**
-- [ ] ¿Rechazado? Lee, arregla, entrega de nuevo. Vuelves a la fila. Por eso son cinco semanas.
-- [ ] Después de la aprobación puedes seguir actualizando el juego. Solo arreglos pequeños: ya nadie los revisa por ti.
+- [ ] ¿Lo rechazaron? Lee por qué, arréglalo y entrégalo otra vez. Te toca hacer fila de nuevo. Por eso el plan deja aquí cinco semanas.
+- [ ] Después de la aprobación puedes seguir actualizando el juego. Solo arreglos chicos: ya nadie los revisa por ti.
 
 ---
 
 ## Paso 12. Los últimos 60 días
 
-- [ ] Viernes 14 de mayo: en "Specified release date" cambia "Q3 2027" por la fecha exacta, 13 de julio de 2027. Con 60 días o más, el juego puede salir en el calendario personal de Steam. Ponla también en el paquete de prensa: hasta ese día nuestros textos solo dicen "julio".
+- [ ] Viernes 14 de mayo: en "Specified release date" cambia "Q3 2027" por la fecha exacta, 13 de julio de 2027. Si faltan 60 días o más, el juego puede salir en el calendario que Steam le arma a cada jugador. Pon la fecha también en el paquete de prensa: hasta ese día nuestros textos solo dicen "julio".
 - [ ] **TÚ** Mediados de junio: "Request Steam Product Keys", unas 50 del tipo "Release State Override", para gente que puede jugar antes. Solo las puede descargar la cuenta que las pidió. **COPIAR** [`launch/mails.es.md`](launch/mails.es.md), números 2 y 3.
-- [ ] **COPIAR** Mediados de junio: Curator Connect. Hasta 100 curadores de Steam reciben el juego, sin claves. [`launch/mails.es.md`](launch/mails.es.md#4-para-curadores-de-steam), número 4.
+- [ ] **COPIAR** Mediados de junio: Curator Connect. Hasta 100 curadores, gente que recomienda juegos en Steam, reciben el juego sin claves. [`launch/mails.es.md`](launch/mails.es.md#4-para-curadores-de-steam), número 4.
 - [ ] Martes 29 de junio: desde aquí la fecha ya no se toca. Un retraso de más de 24 horas saca al juego del calendario. **COPIAR** Tercer diario: [`launch/devlogs.es.md`](launch/devlogs.es.md#diario-3)
 - [ ] ¿Está puesto el descuento de lanzamiento?
 - [ ] Los últimos tres días no toques los tráilers: mientras uno se convierte, el juego no puede salir.
-- [ ] **COPIAR** Deja el anuncio listo como borrador: [`launch/announcement.es.txt`](launch/announcement.es.txt)
+- [ ] **COPIAR** Deja el anuncio listo como borrador, en el mismo lugar que los diarios: [`launch/announcement.en.txt`](launch/announcement.en.txt) y [`launch/announcement.es.txt`](launch/announcement.es.txt). La primera línea es el título.
 
 ---
 
@@ -314,24 +314,24 @@ La boca y todo lo que desbloqueaste pasan al juego completo, en la misma computa
 
 *Martes 13 de julio de 2027, 10:00 del Pacífico*
 
-Son las 11:00 en Ciudad de México, Guatemala y San José; las 12:00 en Bogotá, Lima, Quito y Panamá; las 13:00 en Santiago, Caracas, La Paz y Nueva York; las 14:00 en Buenos Aires, Montevideo y São Paulo; las 19:00 en Madrid.
+Son las 11:00 en Ciudad de México, Guatemala y San José (Costa Rica); las 12:00 en Bogotá, Lima, Quito y Panamá; las 13:00 en Santiago, Caracas, La Paz y Nueva York; las 14:00 en Buenos Aires, Montevideo y São Paulo; las 19:00 en Madrid.
 
-Un martes en horario de oficina de Steam, para que haya alguien si un botón no responde.
+Es un martes en horario de oficina de Steam, para que haya alguien si un botón no responde.
 
 - [ ] Una hora antes: precio, descuento, versión final en `default`, teléfono cargado.
-- [ ] **TÚ** Aprieta **Release App**, luego **Publish Now** y luego **Release Now**. Nadie lo hace por ti, tampoco a medianoche.
+- [ ] **TÚ** Aprieta **Release App**, luego **Publish Now** y luego **Release Now**. El juego no sale solo.
 - [ ] Diez minutos después: mira la página en una ventana privada. Pídele a alguien que lo compre y te diga si abre.
 - [ ] Steam le escribe a toda la gente que tiene el juego en su lista de deseados. Tú no tienes que hacer nada.
-- [ ] **COPIAR** Publica el anuncio y la número 10 de [`launch/posts.es.md`](launch/posts.es.md).
+- [ ] **COPIAR** Publica el anuncio y la publicación número 10 de [`launch/posts.es.md`](launch/posts.es.md).
 - [ ] Quédate dos horas para las preguntas.
 
 ---
 
 ## Paso 14. La primera semana
 
-- [ ] Cada mañana: foro, correo, reseñas. En este orden: no abre, pierde el avance, todo lo demás.
+- [ ] Cada mañana: foro, correo, reseñas. Arregla en este orden: el juego no abre, se pierde el avance, todo lo demás.
 - [ ] Junta los arreglos en una o dos actualizaciones, no en diez. Después de cada una escribe dos líneas para contarlo.
-- [ ] Nunca discutas con una reseña. Si alguien cuenta un error, puedes contestar una vez: "Quedó arreglado hoy, gracias."
+- [ ] Nunca discutas con una reseña. Si en una te avisan de un error, puedes contestar una vez: "Hoy quedó arreglado, gracias."
 - [ ] Algunos reembolsos son normales, también de gente a la que le gustó.
 - [ ] No pidas reseñas adentro del juego y no ofrezcas nada a cambio de ellas. Valve prohíbe las dos cosas.
 - [ ] Correos que piden claves gratis "para mis 2 millones de seguidores": casi todos son revendedores. Ofréceles la demo.
@@ -343,16 +343,14 @@ Un martes en horario de oficina de Steam, para que haya alguien si un botón no 
 
 - [ ] Martes 27 de julio: el descuento de lanzamiento termina solo.
 - [ ] Fines de agosto: el primer dinero, si se juntaron por lo menos 100 dólares. En tu país eso cuenta como ingreso. Antes de que llegue, habla veinte minutos con un contador.
-- [ ] Desde el jueves 26 de agosto: ya se puede el siguiente descuento propio. Con 20% o más, les llega un correo a quienes lo tienen en su lista de deseados.
+- [ ] Desde el jueves 26 de agosto: ya se puede el siguiente descuento propio. Con 20% o más, Steam le escribe a toda la gente que lo tiene en su lista de deseados.
 - [ ] Primera oferta grande: otoño de 2027, todavía sin fecha.
-- [ ] Si algún día haces una actualización de verdad (lámparas nuevas, otro idioma), puede usar una de las cinco "Update Visibility Rounds". No las gastes en arreglos.
+- [ ] Si algún día haces una actualización de verdad (lámparas nuevas, otro idioma), puede usar una de las cinco "Update Visibility Rounds". Entonces Steam la enseña un tiempo en su portada. No las gastes en arreglos chicos.
 - [ ] Mediados de marzo de 2028: si vives fuera de Estados Unidos, Valve te manda el formulario 1042-S. Dice cuánto se ganó allá y cuánto se retuvo. El contador lo va a pedir.
 
 ---
 
 ## Calendario del plan B
-
-Contado hacia atrás desde el lanzamiento, escrito hacia adelante.
 
 | Día | Qué |
 |---|---|
@@ -398,7 +396,7 @@ Si empiezas una semana después, solo se mueven las líneas hasta la primera sub
 | martes 4 de mayo | Termina el descuento de lanzamiento |
 | desde el jueves 24 de junio | Oferta de verano, con descuento si quieres |
 
-El punto débil: si la página no está pública el 19 de febrero, la fecha se tiene que mover. Regla: día de la página más 60 días, y de ahí el siguiente martes. Y la demo sale sin que nadie la esté mirando.
+El punto débil: si la página no está pública el 19 de febrero, la fecha se tiene que mover. La regla: 60 días después de que salió la página, y de ahí el siguiente martes. Y sin el Next Fest casi nadie va a encontrar la demo.
 
 ---
 
@@ -406,25 +404,25 @@ El punto débil: si la página no está pública el 19 de febrero, la fecha se t
 
 | Qué | Dólares |
 |---|---|
-| Cuota del juego | 100, regresan después de juntar 1,000 |
+| Cuota del juego | 100, te los devuelven después de los primeros 1,000 |
 | Portada | 0, ya está terminada |
 | Tráiler | 0, sale del juego |
 | Firma digital para Windows | por ver, lee abajo |
 | Música, tipografías, herramientas | 0 |
 
-Solo si quieres que una persona vuelva a pintar la portada: eso cuesta dinero y unas semanas. Todavía no le hemos preguntado a nadie, así que pide dos o tres presupuestos. Qué mandarle: [`art/capsule-brief.es.md`](art/capsule-brief.es.md).
+Solo si quieres que una persona vuelva a pintar la portada: eso cuesta dinero y unas semanas. Todavía no le hemos preguntado a nadie, así que pide dos o tres presupuestos. Qué mandarle a cada quien: [`art/capsule-brief.es.md`](art/capsule-brief.es.md).
 
-**Firma digital para Windows.** Windows 11 puede frenar programas que no la tienen, aunque vengan de Steam. Steam no la pide. La oferta barata de Microsoft (desde 10 dólares al mes) solo acepta a particulares de Estados Unidos y Canadá; las demás hay que compararlas. **JUEGO** Antes de pagar nada hay que probarlo en un Windows 11 de verdad.
+**Firma digital para Windows.** Es un sello que dice quién hizo un programa. Windows 11 puede frenar los programas que no la traen, aunque vengan de Steam. Steam no la pide. La oferta barata de Microsoft (desde 10 dólares al mes) solo acepta a particulares de Estados Unidos y Canadá; las demás todavía hay que compararlas. **JUEGO** Pruébalo en un Windows 11 de verdad antes de que alguien pague algo.
 
 ## Qué puede salir mal
 
 | Qué | Entonces |
 |---|---|
 | Valve tarda más de 30 días | El plan B tiene semanas de sobra. Sigue con la demo |
-| Rechazan la página | Se arregla y se entrega otra vez. Cuesta una semana |
+| Rechazan la página | Se arregla y se entrega otra vez. Se va una semana |
 | La revisión del juego tarda 12 días hábiles | Para eso son las cinco semanas |
-| La demo no está lista | Octubre en lugar de junio, y el lanzamiento después |
-| Pocas listas de deseados | Es normal en un primer juego. Los juegos que ganaron entre 10,000 y 249,000 dólares juntaron de 80 a 440 cuando salió su página y tenían unas 8,000 el día del lanzamiento. Sal de todos modos |
+| La demo no está lista | El Next Fest de octubre en lugar del de junio, y el lanzamiento después |
+| Pocas listas de deseados | Es normal en un primer juego. Los juegos que ganaron entre 10,000 y 249,000 dólares juntaron de 80 a 440 cuando salió su página y tenían unas 8,000 el día del lanzamiento. Lánzalo de todos modos |
 | Se te quitan las ganas | Deja la página arriba y descansa un mes. Mientras la fecha no sea pública, se puede mover las veces que quieras |
 
 ## Si un botón ya se llama de otra manera
