@@ -90,9 +90,11 @@ export class Aiming {
     this.dim(false);
   }
 
+  /** Your own cards go down, and the question stands in their place. */
   private dim(on: boolean): void {
-    const { hud } = this.table;
+    const { hud, partners } = this.table;
     hud.el.classList.toggle('aiming', on);
     hud.pockets.aim(on ? this.trick : null);
+    partners.duck(on);
   }
 }

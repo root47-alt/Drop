@@ -1,18 +1,36 @@
-/** Small papers that say what you are looking at: a lamp on the string, a trick in your pocket. */
+/** Small papers that say what you are looking at. None of them lies over her face or her arms. */
+import { EXPLAIN } from '../content/explain.ts';
 import { TABLE } from '../content/table.ts';
 import { h } from '../engine/dom.ts';
+import { tr } from '../engine/i18n.ts';
 import type { Game } from '../game.ts';
 import { lampKind } from '../rules/lamps.ts';
-import { PARTS_OF_COLOUR, type Lamp } from '../rules/model.ts';
+import { PARTS_OF_COLOUR, type Lamp, type Picture } from '../rules/model.ts';
+import { PICTURES } from '../rules/pictures.ts';
+import { stickerKind } from '../rules/stickers.ts';
 import { trickKind, type TrickId } from '../rules/tricks.ts';
 import { note } from '../ui/parts.ts';
+import type { Thing } from './explaining.ts';
 import { growthOf } from './growth.ts';
+import { boxOf } from './hud/middleof.ts';
+import { withMarks } from './lessons/marks.ts';
+import { keepUnits } from './numbers.ts';
 
-const WIDTH = 380;
+const STAGE = { width: 1920, height: 1080 };
 const MARGIN = 24;
+/** Between a thing and its paper. */
+const GAP = 14;
+/** A paper that hangs on the string of lamps, or beside her, ends above this line. */
+const ABOVE_HER_SLEEVES = 780;
+const BESIDE_HER_HEAD = 640;
+
+/** Where a paper hangs, once one knows how large it is. */
+type Hang = (width: number, height: number) => readonly [left: number, top: number];
+type Line = HTMLElement | undefined | false;
 
 export class Tips {
   private paper: HTMLElement | null = null;
+  private hang: Hang = () => [0, 0];
 
   constructor(
     private readonly g: Game,
@@ -28,10 +46,10 @@ export class Tips {
     const moreLies = others.length ? TABLE.everyPartLies : part && TABLE.oneMoreLie[part];
     const state = lamp.dark ? TABLE.outTonight : moreLies;
     this.show(
-      [x - WIDTH / 2, y + 96],
+      (width, height) => [x - width / 2, Math.min(y + 96, ABOVE_HER_SLEEVES - height)],
       [
         h('b', null, g.tr(name)),
-        h('p', null, g.tr(text)),
+        h('p', null, keepUnits(g.tr(text))),
         !!kiss && h('p.kiss', null, kiss),
         state && h('p.lie', null, g.tr(state)),
         !!growth && h('p.grown', null, growth),
@@ -43,9 +61,37 @@ export class Tips {
   trick(id: TrickId, pocket: HTMLElement): void {
     const { g } = this;
     const { name, text } = trickKind(id);
-    const box = pocket.getBoundingClientRect();
-    const corner = g.stage.map(box.left, box.bottom);
-    this.show([corner.x - WIDTH / 2, corner.y + 18], [h('b', null, g.tr(name)), h('p', null, g.tr(text))]);
+    const { left, bottom } = boxOf(g, pocket);
+    this.show(
+      (width) => [left - width / 2, bottom + 18],
+      [h('b', null, g.tr(name)), h('p', null, g.tr(text))],
+    );
+  }
+
+  /** What one of your pictures brings, or its sticker. The paper lies across the lower half of your cards, so all volts stay in sight. */
+  picture({ id, sticker }: Picture, x: number, stickersWork: boolean): void {
+    const aboutIt = stickersWork ? sticker && stickerKind(sticker).text : EXPLAIN.noStickers;
+    const text = tr(sticker && aboutIt ? aboutIt : EXPLAIN.picture, { n: PICTURES[id].volts });
+    this.show(
+      (width, height) => [x - width / 2, STAGE.height - height - 4],
+      [h('p', null, text)],
+      '.short.low',
+    );
+  }
+
+  /** One line about something that lies on the table. */
+  thing({ text, box, side }: Thing): void {
+    const middle = (from: number, to: number, size: number): number => (from + to - size) / 2;
+    const { left, top, right, bottom } = box;
+    const beside: Record<Thing['side'], Hang> = {
+      left: (width, height) => [
+        left - GAP - width,
+        Math.min(middle(top, bottom, height), ABOVE_HER_SLEEVES - height),
+      ],
+      above: (_, height) => [left, top - GAP - height],
+      below: (width) => [middle(left, right, width), bottom + GAP],
+    };
+    this.show(beside[side], [h('p', null, ...withMarks(keepUnits(text)))], '.short');
   }
 
   /** Adds a question to the paper that is open, and returns the button. Her kiss no longer matters, and makes room for it. */
@@ -55,7 +101,7 @@ export class Tips {
     if (why) this.paper!.append(h('p.why', null, why));
     this.paper!.append(button);
     this.paper!.classList.add('asking');
-    this.dress();
+    this.pin();
     return button;
   }
 
@@ -64,20 +110,24 @@ export class Tips {
     this.paper = null;
   }
 
-  private show([x, y]: readonly [number, number], lines: (HTMLElement | undefined | false)[]): void {
+  private show(hang: Hang, lines: readonly Line[], look = ''): void {
     this.hide();
-    const left = Math.max(MARGIN, Math.min(1920 - WIDTH - MARGIN, x));
-    const side = left + WIDTH / 2 < 960 ? 'left' : 'right';
-    this.paper = h(
-      `div.tb-tip.${side}`,
-      { style: { left: `${left}px`, top: `${y}px`, width: `${WIDTH}px` } },
-      ...lines.filter((line) => !!line),
-    );
+    this.hang = hang;
+    this.paper = h(`div.tb-tip${look}`, null, ...lines.filter((line) => !!line));
     this.layer.append(this.paper);
-    this.dress();
+    this.pin();
   }
 
-  private dress(): void {
-    note(this.paper!, { seed: 11, drop: 9 });
+  /** Puts the paper where it belongs, now that everything is written on it. */
+  private pin(): void {
+    const paper = this.paper!;
+    const { offsetWidth: width, offsetHeight: height } = paper;
+    const [left, top] = this.hang(width, height);
+    const inside = Math.max(MARGIN, Math.min(STAGE.width - width - MARGIN, left));
+    const isLeft = inside + width / 2 < STAGE.width / 2;
+    // What she says stands beside her head, and makes room for a paper that lies there.
+    if (top < BESIDE_HER_HEAD) paper.classList.add(isLeft ? 'left' : 'right');
+    Object.assign(paper.style, { left: `${inside}px`, top: `${top}px` });
+    note(paper, { seed: 11, drop: 9 });
   }
 }

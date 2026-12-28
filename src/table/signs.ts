@@ -11,6 +11,9 @@ import { pairsBeforeTheSwitch } from '../rules/round.ts';
 import { Snow } from '../scenes/snow.ts';
 import { GLASS } from '../scenes/world.ts';
 import type { CardTable } from './cardtable.ts';
+import { stepReached } from './hud/headgauge.ts';
+import type { Step } from './hud/prize.ts';
+import { trueSum } from './truesum.ts';
 
 /** The power that is left while the contact is loose. */
 const LOOSE_CONTACT = 0.12;
@@ -113,14 +116,25 @@ export class Signs {
     else fan.judge(claims.filter(isCertain));
   }
 
-  /** The charge at the switch, in the tube over her head. The decision to stop should not need a calculator. */
+  /** The charge at the switch, in the tube over her head and beside the switch. The decision to stop should not need a calculator. */
   private showWhatWaits(run: Run): void {
     const { head, meter } = this.table.hud;
-    const prospect = afterSwitch(run);
-    head.promise(prospect.head);
     const missingPairs = pairsBeforeTheSwitch(run) - run.table.pairs;
-    if (missingPairs > 0) meter.showMissingPairs(missingPairs);
-    else meter.showProspect(prospect, run.limit, !isLastNight(run));
+    head.promise(afterSwitch(run).head);
+    meter.show(run);
+    meter.showMissing(run.limit - trueSum(run).head, run.round === run.rounds - 1);
+    if (missingPairs > 0) meter.prize.missingPairs(missingPairs);
+    else this.showPrize(run);
+  }
+
+  /** What stopping brings, and what the next goal needs. After the last night of the week nobody sells anything any more. */
+  private showPrize(run: Run): void {
+    const { prize } = this.table.hud.meter;
+    const { dust, next, head, watts } = afterSwitch(run);
+    if (!dust) return prize.clear();
+    const step = (times: number, brings: number): Step => ({ times, dust: isLastNight(run) ? null : brings });
+    const needs = next ? next.times * run.limit - (head - watts) : 0;
+    prize.steps(step(stepReached(head / run.limit), dust), next && step(next.times, next.dust), needs);
   }
 
   private update(dt: number): void {

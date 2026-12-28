@@ -1,11 +1,12 @@
 /** Your side of the table: the partner of every picture in her fan, and the pile of finished pairs. */
 import { h } from '../engine/dom.ts';
+import type { Pt } from '../engine/stage.ts';
 import type { Game } from '../game.ts';
 import type { Picture, Run } from '../rules/model.ts';
 import { PICTURES, PICTURE_IDS, type PictureId } from '../rules/pictures.ts';
-import { stickerKind } from '../rules/stickers.ts';
 import type { CardView } from '../scenes/world.ts';
 import type { TableSounds } from './sounds.ts';
+import { stickerUrl } from './stickerart.ts';
 
 const FIRST_ID = 200;
 const FIRST_PILE_ID = 300;
@@ -13,6 +14,9 @@ const FIRST_PILE_ID = 300;
 const DUCK = 190;
 /** Where finished pairs lie, between your pictures and the switch. */
 const PILE = { x: 1466, y: 966 } as const;
+
+/** On no card. */
+const NOBODY = -1;
 
 const idOf = (picture: PictureId): number => FIRST_ID + PICTURE_IDS.indexOf(picture);
 
@@ -52,10 +56,28 @@ export class Partners {
     const view = this.world.add({ id: idOf(picture.id), sym: picture.id, bow: false }, 'you');
     view.jump(960, 1260, 0, 1);
     this.world.you.push(view.id);
-    const label = h('div.tb-volts', null, h('b', null, `${PICTURES[picture.id].volts}`), 'V');
-    if (picture.sticker) label.append(h('i', { title: this.g.tr(stickerKind(picture.sticker).name) }, '★'));
-    this.labels.set(picture.id, label);
+    const { id, sticker } = picture;
+    const volts = h('span.volts', null, h('b', null, `${PICTURES[id].volts}`), 'V');
+    const label = h('div.tb-mine', null, volts);
+    if (sticker) label.append(h('i.sticker', { style: { backgroundImage: stickerUrl(sticker) } }));
+    this.labels.set(id, label);
     this.layer.append(label);
+  }
+
+  /** Which of your pictures lies here? */
+  at(p: Pt): PictureId | null {
+    const id = this.ducked ? NOBODY : this.world.cardAt(p, 'you');
+    return id === NOBODY ? null : PICTURE_IDS[id - FIRST_ID];
+  }
+
+  /** You look at this picture, and it comes a little nearer. Answers how far from the left it lies. */
+  look(picture: PictureId | null): number {
+    const id = picture ? idOf(picture) : NOBODY;
+    if (this.world.hoverYou !== id) {
+      this.world.hoverYou = id;
+      this.arrange();
+    }
+    return this.world.cards.get(id)?.x.to ?? 0;
   }
 
   /** Your pictures make room for something more important, or come back. */

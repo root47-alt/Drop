@@ -13,10 +13,16 @@ export const TABLE = {
     one: t('1 more pair first', 'Falta 1 par'),
     many: t('{n} more pairs first', 'Faltan {n} pares'),
   },
+  /** Below the sum, as long as she would stay awake. */
+  wattsMissing: t('{watts} to go', 'Faltan {watts}'),
+  /** The same in the last round of the night. */
+  notEnough: t('Not enough: {watts} are missing', 'No alcanza: faltan {watts}'),
+  /** The next goal: "x3 +9 dust", and below it so many watts as the switch would have to send. */
+  atWatts: t('at {watts}', 'con {watts}'),
   liesLeft: t('What she still has', 'Lo que le queda'),
   lies: t('lies', 'mentiras'),
   truths: t('truths', 'verdades'),
-  freeCard: t('The first card is free', 'La primera carta es gratis'),
+  freeCard: t('The first card is free', 'La primera es gratis'),
   pickCard: t('Pick a card', 'Elige una carta'),
   /** A trick wants to be pointed at something. */
   which: {
@@ -78,7 +84,7 @@ export const TABLE = {
   blackout: t('Blackout!', '¡Apagón!'),
   chargeLost: t('The charge is gone', 'Se fue la carga'),
   /** Rubber gloves and the glass fuse save half of it. */
-  saved: t('{n} W are saved', 'Se salvaron {n} W'),
+  saved: t('{watts} are saved', 'Se salvaron {watts}'),
   itWorked: t('She takes it back!', '¡La acepta de vuelta!'),
   itDidNot: t('Wrong word.', 'Palabra equivocada.'),
   dripsOff: t('It drips off your umbrella', 'Te resbala por el paraguas'),
