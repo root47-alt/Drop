@@ -1,6 +1,6 @@
-# Support, legal lines, EULA, privacy
+# Support, names, legal lines, EULA, privacy
 
-Not legal advice. This file collects what Valve asks for and what a small game needs.
+What Valve asks for and what a small game needs. Sections 1 to 3 have texts to paste. Section 6 comes first in time: do it before you pay the fee. Nothing in here is legal advice.
 
 ---
 
@@ -12,7 +12,7 @@ Steam wants one public way to reach you: an email address, a phone number or a w
 - Website: [WEBSITE, OPTIONAL]
 - Phone: leave it empty
 
-Make a **new** mailbox for this, for example with the name of the game in it. The address is public. It should not contain your name and should not be the mailbox of your bank.
+Make a **new** mailbox for this, for example with the name of the game in it. Everybody can see the address. It should not contain your name, and it should not be the one your bank writes to.
 
 Automatic answer for that mailbox:
 
@@ -27,7 +27,7 @@ Automatic answer for that mailbox:
 
 Both are visible to everybody. A studio name is fine here. The legal name from your papers is only for the contract, the tax form and the bank.
 
-In two texts you will find [STUDIO FOLDER]. That is the studio name without spaces and accents, exactly as it stands in `electron/config.cjs`.
+In two texts you will find [STUDIO FOLDER]. That is the studio name without spaces and accents. Whoever builds the game has written it into `electron/config.cjs`; it has to be the same here.
 
 ---
 
@@ -47,17 +47,11 @@ The full license texts have to be inside the game folder as well. The package fo
 
 ## 4. EULA: not needed
 
-Leave App Admin > Installation > EULA empty.
+A EULA is a license contract of your own. Leave App Admin > Installation > EULA empty. Valve does not require one, and every buyer has already accepted the Steam Subscriber Agreement, which allows them to use the game for personal, non-commercial purposes.
 
-Why:
-1. Every buyer has already accepted the Steam Subscriber Agreement. It allows them to use the game for personal, non-commercial purposes. That is the license.
-2. Valve asks for one only "if your game has a EULA". Nobody has to have one.
-3. A EULA of your own pays off when a game has accounts, online play, purchases inside the game or content that players share. We have none of these.
-4. It would put a wall of legal text in front of a game that starts with a tap on a window.
+You would need one if you ever add accounts, purchases inside the game, mods or online scores. Then ask a lawyer.
 
-One thing the Steam agreement does not cover: videos and streams that earn money. That permission is written in `../launch/press-kit.en.md`.
-
-You would need one if you add mods, online scores or an editor later. Then ask a lawyer.
+One thing Steam's agreement does not cover: videos and streams that earn money. That permission is written in `../launch/press-kit.en.md`.
 
 ---
 
@@ -71,7 +65,7 @@ The long version is `privacy.en.txt`. We found no field on Steam that asks for i
 
 This is only true as long as nobody adds statistics, crash reports or online scores. Ask before you say yes to a tool that "just counts players". Steam already gives you numbers without names.
 
-- [ ] Play for ten minutes with the network cable out or the Wi-Fi off. Everything has to work.
+- [ ] Play for ten minutes without internet. Everything has to work.
 - [ ] Whoever builds the final version confirms that it blocks connections to the outside. The program of 28 December does: only its own files may be loaded (`electron/main.cjs`). The demo has one button that opens the store page, in Steam or in the browser.
 
 ---
@@ -84,4 +78,4 @@ This is only true as long as nobody adds statistics, crash reports or online sco
 - [ ] Search the web for the full title in quotation marks.
 - [ ] Look in the free trademark search of your country, and in WIPO's Global Brand Database.
 
-If the full title is free, fine. If you find something close, ask before you go on: after the review of the page, only Valve can change the name, and they will want to know why.
+If the full title is free, go on. If you find something close to it, get advice before you pay. After the review of the page only Valve can change the name, and they will want to know why.

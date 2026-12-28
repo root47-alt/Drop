@@ -1,13 +1,13 @@
 # Price
 
-Short answer: **$4.99, with 10% off for the first 14 days.** Let Steam fill in the other currencies and lower seven of them by hand (table below).
+**$4.99, with 10% off for the first 14 days.** Let Steam fill in the other currencies and lower seven of them by hand. Where to type it, and which seven, is written below.
 
 ---
 
 ## Why $4.99
 
 - The closest game in size and mood costs $4.99 and has more than 16,000 reviews, 96% of them good.
-- Seven games from the same shelf cost between $2.99 and $15.99 at full price (`../page/fields.en.md`, section 5). Nobody knows us yet, so we stand at the lower end.
+- Seven similar games cost between $2.99 and $15.99 at full price (`../page/fields.en.md`, section 5). Nobody knows us yet, so we stay at the lower end.
 - $4.99 leaves room for 20 to 40% in the big sales without going under $2.99.
 
 ## What a player gets for it
@@ -21,26 +21,26 @@ One run takes 20 to 30 minutes. That is our estimate, nobody has timed it with r
 | 10 | about 4 hours | $1.20 |
 | 15 | about 6 hours | $0.80 |
 
-Is there enough for 15 runs? On 28 December six robots played 15 runs each. They start without a clue, get better, and go for the deeds that are still open. In more than 8 of 10 runs they got something new: a lamp, a trick, a string, a tariff or an ending. At the end they had done a little more than 30 of the 40 deeds and seen 5 of the 14 endings. They were robots, not people. To repeat it: `node tools/run/career.ts 6 learner aims runs=15`.
+Is there enough for 15 runs? On 28 December six robots, programs that play the game by themselves, played 15 runs each. They start without a clue, get better, and go for the deeds that are still open. In more than 8 of 10 runs they got something new: a lamp, a trick, a string, a tariff or an ending. At the end they had done a little more than 30 of the 40 deeds and seen 5 of the 14 endings. They were robots, not people. Whoever builds the game can repeat it: `node tools/run/career.ts 6 learner aims runs=15`.
 
 Steam gives the money back when somebody has played less than two hours and asks within 14 days. Two hours are four to six runs. So the first five runs have to bring something new every time. Ask your testers exactly that. If they stop after two or three runs and say they have seen it all, think about $3.99.
 
 ## Where to type it
 
-1. On the landing page of the game: "Adjust pricing". If the link is not there: "All Associated Packages, DLC, Demos And Tools" > the store package > pricing.
+1. On the landing page of the game in Steamworks: "Adjust pricing". If the link is not there: "All Associated Packages, DLC, Demos And Tools" > the store package > pricing.
 2. US price: 4.99. Then let Steam fill in the other currencies. It offers three ways to do it. Take **Multi-variable conversion**.
 3. Change the seven numbers below.
 4. Submit. Valve looks at it, usually within one or two working days.
-5. A mail says when it is approved. If the page then asks you to **publish** the price, do it. Without that, the point stays open in the checklist.
+5. A mail says when it is approved. If the page then asks you to **publish** the price, do it. Without that, the point stays open on Steam's own checklist.
 6. Launch discount: right below the release date, **before** the release. 10%, 14 days. Afterwards it is too late.
 
 A currency without a price means that nobody there can buy the game. Never leave one empty.
 
 ## Regional prices
 
-"Usual" is what 24 or 25 of the 30 newest games for $4.99 charge, so it is almost certainly Valve's suggestion. "Neighbor" is the closest comparable game. Both read on the public pages on 28 December 2026.
+"Usual" is what 24 or 25 of the 30 newest games for $4.99 charge, so it is almost certainly Valve's suggestion. "Similar game" is the closest one to ours. Both were read on the public pages on 28 December 2026.
 
-| Currency | Usual | Neighbor | My proposal |
+| Currency | Usual | Similar game | Our price |
 |---|---|---|---|
 | Mexico, MXN | 66.99 | 46.99 | **49.99** |
 | Colombia, COP | 12,999 | 6,999 | **7,900** |
@@ -57,11 +57,11 @@ A currency without a price means that nobody there can buy the game. Never leave
 | China, CNY | 19 | 15 | Valve's suggestion |
 | Everything else | | | Valve's suggestion |
 
-Why lower in Latin America: the game speaks that Spanish, and a price that hurts sells nothing. Why lower in Poland: the suggestion is as high as in Germany, and the neighbor asks for half. If a field refuses a number, take the nearest one it accepts.
+Why lower in Latin America: the game speaks that Spanish, and a price that hurts sells nothing. Why lower in Poland: the suggestion is as high as in Germany, and the similar game asks for half. If a field refuses a number, take the nearest one it accepts.
 
-## What stays with you
+## What you keep
 
-- About **$2.27 to $2.97 per copy** at full price, $2.04 to $2.67 with 10% off. Valve keeps 30%, then refunds, sales tax and cheaper countries come off. An estimate, taxes not included.
+- About **$2.27 to $2.97 per copy** at full price, $2.04 to $2.67 with 10% off. Valve keeps 30%, then refunds, sales tax and cheaper countries come off. This is an estimate, before your own taxes.
 - The $100 fee comes back once the game has taken in $1,000. That is 201 copies at $4.99, and more in practice: refunds do not count, and a copy sold for less counts for less.
 - Valve pays at the end of the following month, once at least $100 is waiting, in US dollars.
 
@@ -79,8 +79,8 @@ Source: IRS Tax Treaty Table 1, column for copyrights and software. The table of
 
 ## Discounts after the launch
 
-- Leave the price alone for the first 30 days. After a price increase, 30 days without any discount.
+- Leave the price alone for the first 30 days. If you ever raise it, there can be no discount for 30 days after that.
 - The next discount of your own: at the earliest 30 days after the launch discount has ended.
-- The big seasonal sales ignore that waiting time. But nobody gets into a sale during the first 30 days after the release.
-- 20% or more sends a mail to the people who have the game on their wishlist. Less than 20% sends nothing.
+- The big seasonal sales ignore that waiting time. But no game gets into a sale during its first 30 days.
+- With 20% or more, Steam mails the people who have the game on their wishlist. With less, it sends nothing.
 - First big sale: 20%. Keep 50% for the second year.

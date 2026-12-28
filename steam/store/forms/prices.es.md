@@ -1,13 +1,13 @@
 # Precio
 
-Respuesta corta: **4.99 dólares, con 10% de descuento los primeros 14 días.** Deja que Steam llene las demás monedas y baja siete a mano (tabla de abajo).
+**4.99 dólares, con 10% de descuento los primeros 14 días.** Deja que Steam llene las demás monedas y baja siete a mano. Más abajo está dónde se pone y cuáles son esas siete.
 
 ---
 
 ## Por qué 4.99
 
-- El juego más parecido en tamaño y en humor cuesta 4.99 y tiene más de 16,000 reseñas, 96% buenas.
-- Siete juegos del mismo estante cuestan entre 2.99 y 15.99 a precio completo (`../page/fields.es.md`, sección 5). A nosotros todavía no nos conoce nadie, así que vamos en la parte de abajo.
+- El juego más parecido en tamaño y en ambiente cuesta 4.99 y tiene más de 16,000 reseñas, 96% buenas.
+- Siete juegos parecidos cuestan entre 2.99 y 15.99 a precio completo (`../page/fields.es.md`, sección 5). A nosotros todavía no nos conoce nadie, así que nos quedamos entre los baratos.
 - Con 4.99 puedes dar de 20 a 40% en las ofertas grandes sin bajar de 2.99.
 
 ## Lo que recibe quien lo compra
@@ -21,26 +21,26 @@ Una partida dura de 20 a 30 minutos. Es nuestra estimación: nadie la ha medido 
 | 10 | unas 4 horas | 1.20 |
 | 15 | unas 6 horas | 0.80 |
 
-¿Alcanza para 15 partidas? El 28 de diciembre, seis robots jugaron 15 partidas cada uno. Empiezan sin saber nada, van mejorando y buscan las hazañas que les faltan. En más de 8 de cada 10 partidas les tocó algo nuevo: una lámpara, un truco, unas luces, una tarifa o un final. Al terminar habían hecho poco más de 30 de las 40 hazañas y visto 5 de los 14 finales. Eran robots, no personas. Para repetirlo: `node tools/run/career.ts 6 learner aims runs=15`.
+¿Alcanza para 15 partidas? El 28 de diciembre, seis robots, programas que juegan solos, jugaron 15 partidas cada uno. Empiezan sin saber nada, van mejorando y buscan las hazañas que les faltan. En más de 8 de cada 10 partidas les tocó algo nuevo: una lámpara, un truco, una serie de luces, una tarifa o un final. Al terminar habían hecho poco más de 30 de las 40 hazañas y visto 5 de los 14 finales. Eran robots, no personas. Quien arma el juego puede repetirlo: `node tools/run/career.ts 6 learner aims runs=15`.
 
 Steam devuelve el dinero cuando alguien jugó menos de dos horas y lo pide en los primeros 14 días. Dos horas son de cuatro a seis partidas. Así que las primeras cinco tienen que traer algo nuevo cada vez. Pregúntales eso mismo a quienes prueben el juego. Si dejan de jugar después de dos o tres partidas y dicen que ya lo vieron todo, piensa en 3.99.
 
-## Dónde se escribe
+## Dónde se pone
 
-1. En la página principal del juego: "Adjust pricing". Si no está ese enlace: "All Associated Packages, DLC, Demos And Tools" > el paquete de la tienda > precios.
+1. En la página principal del juego en Steamworks: "Adjust pricing". Si no está ese enlace: "All Associated Packages, DLC, Demos And Tools" > el paquete de la tienda > precios.
 2. Precio en Estados Unidos: 4.99. Luego deja que Steam llene las demás monedas. Hay tres maneras de hacerlo. Elige **Multi-variable conversion**.
 3. Cambia los siete números de abajo.
 4. Envía. Valve lo revisa, casi siempre en uno o dos días hábiles.
-5. Te llega un correo cuando está aprobado. Si la página te pide **publicar** el precio (Publish), publícalo. Si no, ese punto se queda abierto en la lista.
+5. Cuando esté aprobado te llega un correo. Si después la página te pide **publicar** el precio (Publish), publícalo. Si no lo haces, ese punto se queda abierto en la lista de Steam.
 6. Descuento de lanzamiento: justo debajo de la fecha, **antes** de que salga el juego. 10%, 14 días. Después ya no se puede.
 
 Una moneda sin precio significa que ahí nadie puede comprar el juego. No dejes ninguna vacía.
 
 ## Precios por región
 
-"Habitual" es lo que cobran 24 o 25 de los 30 juegos más nuevos de 4.99, así que es casi seguro la sugerencia de Valve. "Vecino" es el juego más parecido. Los dos datos salen de las páginas públicas, el 28 de diciembre de 2026.
+"Habitual" es lo que cobran 24 o 25 de los 30 juegos más nuevos de 4.99, así que casi seguro es la sugerencia de Valve. "Parecido" es el juego que más se parece al nuestro. Los dos datos son de las páginas públicas del 28 de diciembre de 2026.
 
-| Moneda | Habitual | Vecino | Mi propuesta |
+| Moneda | Habitual | Parecido | Nuestro precio |
 |---|---|---|---|
 | México, MXN | 66.99 | 46.99 | **49.99** |
 | Colombia, COP | 12,999 | 6,999 | **7,900** |
@@ -57,17 +57,17 @@ Una moneda sin precio significa que ahí nadie puede comprar el juego. No dejes 
 | China, CNY | 19 | 15 | la sugerencia de Valve |
 | Todo lo demás | | | la sugerencia de Valve |
 
-Por qué más barato en Latinoamérica: el juego habla ese español, y un precio que duele no vende nada. Por qué más barato en Polonia: la sugerencia es tan alta como en Alemania, y el vecino pide la mitad. Si un campo no acepta tu número, pon el más cercano que sí acepte.
+Por qué más barato en Latinoamérica: el juego habla ese español, y un precio que duele no vende nada. Por qué más barato en Polonia: la sugerencia es tan alta como en Alemania, y el juego parecido cobra la mitad. Si un campo no acepta tu número, pon el más cercano que sí acepte.
 
 ## Lo que te queda
 
-- Entre **2.27 y 2.97 dólares por copia** a precio completo; de 2.04 a 2.67 con 10% de descuento. Valve se queda con 30%, y después se restan reembolsos, impuestos de venta y países más baratos. Es una estimación, sin tus impuestos.
+- Entre **2.27 y 2.97 dólares por copia** a precio completo; de 2.04 a 2.67 con 10% de descuento. Valve se queda con 30%, y después se restan reembolsos, impuestos de venta y países más baratos. Es una estimación, sin contar tus propios impuestos.
 - La cuota de 100 dólares regresa cuando el juego haya juntado 1,000. Son 201 copias a 4.99, y en la práctica más: los reembolsos no cuentan, y una copia vendida más barata cuenta menos.
 - Valve paga al final del mes siguiente, cuando haya por lo menos 100 dólares, y paga en dólares.
 
 ## Impuestos en Estados Unidos
 
-Valve tiene que retener una parte de lo que se vende **a clientes en Estados Unidos**. Cuánto depende de dónde pagas impuestos y del formulario (W-8BEN para quienes viven fuera de Estados Unidos). Para las tasas bajas hace falta tu número de contribuyente.
+Valve tiene que retener una parte de lo que se vende **a clientes en Estados Unidos**. Cuánto retiene depende de dónde pagas impuestos y del formulario (W-8BEN para quienes viven fuera de Estados Unidos). Para las tasas bajas hace falta tu número de contribuyente.
 
 | Pagas impuestos en | Se retiene de las ventas en EE. UU. |
 |---|---|
@@ -79,8 +79,8 @@ Fuente: IRS Tax Treaty Table 1, columna de derechos de autor y software. La tabl
 
 ## Descuentos después del lanzamiento
 
-- Los primeros 30 días, no toques el precio. Después de subirlo, pasan 30 días sin poder hacer ningún descuento.
+- Los primeros 30 días, no toques el precio. Si algún día lo subes, durante los 30 días siguientes no puedes hacer descuentos.
 - Tu siguiente descuento propio: por lo menos 30 días después de que termine el de lanzamiento.
-- En las ofertas grandes de temporada esa espera no cuenta. Pero en los primeros 30 días después del lanzamiento nadie entra en una oferta.
+- En las ofertas grandes de temporada esa espera no cuenta. Pero ningún juego entra en una oferta en sus primeros 30 días.
 - Con 20% o más, Steam les manda un correo a quienes tienen el juego en su lista de deseados. Con menos de 20% no manda nada.
 - Primera oferta grande: 20%. Guarda el 50% para el segundo año.

@@ -11,13 +11,13 @@ Lo que se queda en tu computadora
 Tu avance, tus ajustes y la boca que dibujas se guardan en una carpeta de tu propia computadora:
 %APPDATA%\[CARPETA DEL ESTUDIO]\MothGirlBlackout
 La demo gratis usa la carpeta "MothGirlBlackoutDemo", que está al lado. El juego completo la lee una sola vez, al abrirse por primera vez en esa misma computadora, para traerse lo que desbloqueaste.
-Ahí, la carpeta "saves" tiene una carpeta por cada cuenta de Steam, con su número de Steam como nombre. El archivo "game.log" es un diario técnico: cuándo se abrió y se cerró el juego, su versión, tu versión de Windows, tu tarjeta gráfica, tu control, si es una Steam Deck, el idioma de tu Steam, los logros que le avisó a Steam y los errores que hubo. Nos lo puedes mandar si algo no funciona. En un error puede aparecer la ruta de una carpeta, y en ella tu nombre de usuario de Windows. Si el juego falla y se cierra, también queda un archivo sobre la falla. Nada de esto se manda solo.
+Ahí, la carpeta "saves" tiene una carpeta por cada cuenta de Steam, con su número de Steam como nombre. El archivo "game.log" es un registro técnico: cuándo se abrió y se cerró el juego, su versión, tu versión de Windows, tu tarjeta gráfica, tu control, si es una Steam Deck, el idioma de tu Steam, los logros que le avisó a Steam y los errores que hubo. Nos lo puedes mandar si algo no funciona. En un error puede aparecer la ruta de una carpeta, y en ella tu nombre de usuario de Windows. Si el juego falla y se cierra, también queda un archivo sobre la falla. Nada de esto se manda solo.
 
 Lo que hace Steam
 Compras, descargas y abres el juego con Steam. Steam guarda tu compra, tu tiempo de juego y tus logros. Si usas Steam Cloud, Steam guarda también una copia de tu partida. De eso responde Valve. Su política de privacidad está en store.steampowered.com, en "Política de Privacidad". Nosotros vemos ventas y tiempo de juego en totales, sin nombres.
 
 Si nos escribes
-Leemos tu mensaje y tu dirección, y solo los usamos para contestarte. No se los damos a nadie. Borramos los mensajes viejos después de [12 MESES]. Si quieres que borremos el tuyo antes, dinos.
+Leemos tu mensaje y tu dirección, y solo los usamos para contestarte. No se los damos a nadie. Borramos los mensajes viejos después de [12 MESES]. Si quieres que borremos el tuyo antes, avísanos.
 
 Cómo borrar todo
 Apaga Steam Cloud para este juego (clic derecho en el juego, Propiedades). Desinstálalo. Borra las dos carpetas de arriba.
@@ -28,4 +28,4 @@ El juego no recopila nada de nadie, así que tampoco de menores.
 Contacto
 [CORREO DE SOPORTE]
 
-Si algo de esto cambia, el texto nuevo va a estar aquí, con fecha nueva, antes de que el cambio llegue al juego.
+Si algo de esto cambia, aquí va a estar el texto nuevo, con su fecha, antes de que el cambio llegue al juego.

@@ -10,8 +10,8 @@ The game has no account, no advertising, no statistics and no online features. I
 What stays on your computer
 Your progress, your settings and the mouth you draw are saved in a folder on your own computer:
 %APPDATA%\[STUDIO FOLDER]\MothGirlBlackout
-The free demo uses the folder "MothGirlBlackoutDemo" next to it. The full game reads that one once, at its first start on the same computer, so that what you unlocked comes along.
-The folder "saves" in there has one folder for each Steam account, named after its Steam number. The file "game.log" is a technical diary: when the game was started and closed, its version, your version of Windows, your graphics card, your controller, whether it is a Steam Deck, the language of your Steam, the achievements it reported to Steam, and error messages. You can send it to us if something is broken. An error message can contain the path of a folder and with it the name of your Windows user. If the game crashes, a crash file is written. None of this is sent anywhere by itself.
+The free demo uses the folder "MothGirlBlackoutDemo" next to it. The full game reads that folder once, at its first start on the same computer, so that what you unlocked comes along.
+Inside, the folder "saves" has one folder for each Steam account, named after its Steam number. The file "game.log" is a technical log: when the game was started and closed, its version, your version of Windows, your graphics card, your controller, whether it is a Steam Deck, the language of your Steam, the achievements it reported to Steam, and error messages. You can send it to us if something is broken. An error message can contain the path of a folder and with it the name of your Windows user. If the game crashes, a crash file is written. None of this is sent anywhere by itself.
 
 What Steam does
 You buy, download and start the game through Steam. Steam keeps your purchase, your play time and your achievements. If you use Steam Cloud, Steam also keeps a copy of your saved game. Valve is responsible for that. Its privacy policy is on store.steampowered.com under "Privacy Policy". We see sales and play time as totals, without names.
@@ -28,4 +28,4 @@ The game collects nothing from anybody, so it collects nothing from children.
 Contact
 [SUPPORT EMAIL]
 
-If this ever changes, the new text will stand here with a new date before the change reaches the game.
+If this ever changes, the new text will be here, with a new date, before the change reaches the game.

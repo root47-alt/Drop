@@ -2,19 +2,19 @@ Notas para quien revisa (solo para que sepas qué dice; en Steamworks se pega la
 
 MOTH GIRL BLACKOUT es una comedia de cartas para una sola persona. Una mujer con alas de polilla entra de noche por tu ventana y te juegas con ella tus lámparas. Una partida tiene siete noches, con hasta cuatro rondas cada una. Ella tiene seis imágenes y una carta mala, el Apagón. Partes de su cuerpo señalan una carta y dicen "esta carta es el Apagón". Algunas mienten, y entonces esa carta es segura.
 
-Abrir: botón Jugar de Steam. Sin cuentas, sin programa aparte, sin internet. Abre en pantalla completa, con F11 pasa a ventana. Si la imagen se queda negra, hay que abrirlo con --safe-graphics.
-Primeros pasos: la primera página pregunta por el idioma, los destellos y las sacudidas de pantalla. Se aprieta "Abrir la ventana", luego "Jugar" y "¡A prender!". Las reglas son una historieta corta: tecla H, o el "?" de arriba a la izquierda.
-Salir: Esc (o el botón de arriba a la izquierda) > "Volver al inicio" > "Salir". Lumi te pide una vez que te quedes, y el botón cambia a "Salir de todos modos". Se aprieta. Alt+F4 funciona siempre.
+Abrir: botón Jugar de Steam. Sin cuentas, sin programa aparte, sin internet. Abre en pantalla completa; con F11 pasa a ventana. Si la imagen se queda negra, ábrelo con --safe-graphics.
+Primeros pasos: la primera página pregunta por el idioma, los destellos y las sacudidas de pantalla. Aprieta "Abrir la ventana", luego "Jugar" y "¡A prender!". Las reglas son un cómic corto: tecla H, o el "?" de arriba a la izquierda.
+Salir: Esc (o el botón de arriba a la izquierda) > "Volver al inicio" > "Salir". Lumi te pide una vez que te quedes, y el botón cambia a "Salir de todos modos". Apriétalo. Alt+F4 funciona siempre.
 Idioma: Opciones > Idioma, en la pantalla de inicio y en la pausa. Inglés y español de Latinoamérica. Los dos están completos.
 Se juega con: mouse, pantalla táctil o teclado. [CONTROL: ESCRIBE LO QUE DECLARASTE EN LA PÁGINA]
 
-Primer logro ("De dientes para afuera"): atrapa a su boca mintiendo cinco veces en una partida. En la primera noche de una partida guardada nueva, su boca no hace más que mentir, así que una carta con un papelito de labios es segura. Se toma. Desde la segunda noche su boca también sabe una verdad. Entonces esa carta solo es segura si en el papelito hay puras ondas rosas y ninguna carta negra.
+Primer logro ("De dientes para afuera"): atrapa a su boca mintiendo cinco veces en una partida. En la primera noche de una partida guardada nueva, su boca no hace más que mentir, así que una carta con un papelito de labios es segura. Tómala. Desde la segunda noche su boca también sabe una verdad. Entonces esa carta solo es segura si en el papelito hay puras ondas rosas y ninguna carta negra.
 Primer final ("Mejor actuación bajo una cobija"): gana la primera noche, empieza la segunda y luego Esc > "Rendirse" > "Terminarla". Hay 14 finales, cada uno con su imagen. 13 llegan al terminar una partida; el último, cuando ya se vieron todos los demás.
-Noches avanzadas: [PENDIENTE: COMPROBAR QUE FUNCIONA] abrir el juego con --all-nights (clic derecho en el juego > Propiedades > General > Parámetros de lanzamiento).
+Últimas noches: [PENDIENTE: COMPROBAR QUE FUNCIONA] abre el juego con --all-nights (clic derecho en el juego > Propiedades > General > Launch Options).
 
 Momentos un poco inquietantes, en escenas cortas que salen una sola vez por partida guardada: algo toca una ventana en un sexto piso (noche 1), tres golpes desde adentro de un clóset (noche 4), ella cuelga del techo (noche 5), un corte de luz con una sola vela (noche 6). Cuando tomas el Apagón se va la luz y solo le brillan los ojos y los dientes.
 No hay violencia, sangre, desnudos, contenido sexual, groserías, alcohol, tabaco, drogas ni apuestas con dinero. "Jackpot" ("premio mayor") quiere decir que le quitaste las seis imágenes de una ronda.
-Destellos: lámparas que destellan, relámpagos, un corte de luz y el flash de una cámara. En las opciones hay un interruptor que los suaviza, y el juego pregunta por eso en su primera página.
+Destellos: lámparas que destellan, relámpagos, un corte de luz y el flash de una cámara. En las opciones hay un interruptor que los suaviza, y el juego pregunta por ellos en su primera página.
 
 IA: imágenes, música, sonidos, textos, traducción y programa se hicieron con ayuda de herramientas de IA generativa durante el desarrollo, y está declarado en la encuesta. El juego no genera nada mientras se juega.
 

@@ -2,13 +2,13 @@ Notes for the reviewer
 
 MOTH GIRL BLACKOUT is a single-player comedy card game. A woman with moth wings comes in through your window at night, and you play cards with her for your lamps. One run has seven nights with up to four rounds each. She holds six pictures and one bad card, the Blackout. Parts of her body point at a card and say "this card is the Blackout". Some of them lie, and then that card is safe.
 
-Start: press Play in Steam. No account, no launcher, no internet connection. It opens in full screen, F11 makes it a window. If the picture stays black, start it with --safe-graphics.
-First steps: the first page asks for the language, for flashes and for screen shake. Press "Open the window", then "Play" and "Lights on!". The rules are a short comic: press H, or the "?" at the top left.
+Start: press Play in Steam. No account, no launcher, no internet connection. It opens in full screen; F11 switches to a window. If the picture stays black, start it with --safe-graphics.
+First steps: the first page asks about language, flashes and screen shake. Press "Open the window", then "Play" and "Lights on!". The rules are a short comic: press H, or the "?" at the top left.
 Quit: Esc (or the button at the top left) > "Back to title" > "Quit". Lumi asks you once to stay, and the button changes to "Quit anyway". Press it. Alt+F4 works at any time.
 Language: Options > Language, on the title screen and in the pause menu. English and Spanish - Latin America. Both are complete.
 Input: mouse, touch screen or keyboard. [CONTROLLER: WRITE WHAT YOU DECLARED ON THE PAGE]
 
-First achievement ("Read Her Lips"): catch her mouth lying five times in one run. On the first night of a new save her mouth does nothing but lie, so a card that carries a paper tag with lips is safe. Take it. From the second night on her mouth also knows one truth. Then such a card is safe only if the tag shows nothing but pink waves and no black card.
+First achievement ("Read Her Lips"): catch her mouth lying five times in one run. On the first night of a new save her mouth does nothing but lie, so a card that carries a paper tag with lips is safe. Take it. From the second night on her mouth also knows one truth. Then such a card is safe only if the tag shows nothing but pink waves, no black card.
 First ending ("Best Performance in a Blanket"): win the first night, start the second one, then Esc > "Give up" > "End it". There are 14 endings, each with its own picture. 13 come at the end of a run, the last one when all the others have been seen.
 Late nights: [OPEN: CHECK THAT IT WORKS] start the game with --all-nights (right-click the game > Properties > General > Launch Options).
 
