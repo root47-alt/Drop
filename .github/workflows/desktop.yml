@@ -55,7 +55,7 @@ jobs:
       - name: Put the numbers of electron/config.cjs into the files for Steam
         run: npm run steam:files
       - name: Try the save files and the upload script
-        run: npx vitest run tests/desktop.test.ts
+        run: npx vitest run tests/desktop
       - name: Make the package
         run: npm run $MAKE
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

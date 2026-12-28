@@ -7,7 +7,7 @@
  *   achievements/                      two tables for the import, one to read       from src/content/achievements.ts
  *   controller_config/                 what the buttons of a pad do, Steam Input    from LAYOUT in src/engine/steam.ts and src/content/pad.ts
  *
- * Run it when one of these has changed or when the game has learned a language, and commit the result. tests/desktop.test.ts notices when somebody forgot.
+ * Run it when one of these has changed or when the game has learned a language, and commit the result. tests/desktop/steam.test.ts notices when somebody forgot.
  */
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
