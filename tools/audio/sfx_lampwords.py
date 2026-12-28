@@ -5,10 +5,9 @@ Whatever has a pitch uses G, E, C, A or D: these belong to all three pieces of t
 """
 import numpy as np
 
-from sfx_cards import FX, fx
+from sfx_cards import fx
 from sfx_core import SR, Mix, N, T, burst, curve, decay, drift, hp, hz, lp, modes, norm, peak, pulse, resonate, room, svf, white
-from sfx_matter import air, cloth, crackle, finger, spring, switch, wood
-from sfx_phone import cup
+from sfx_matter import air, cloth, crackle, cup, finger, spring, switch, wood
 
 COMB = (1, 2.01, 3.03, 4.1, 5.2)                                 # how far the notes of a small gong lie apart
 

@@ -289,10 +289,3 @@ def drums(notes, n, seed=0, late=None, wet=.16, crush=.35, gain=1.0, tone=12500,
     b = around(b, lambda z: comp(z, -20, 2.5, .005, .08)); b = space(sat(b * 2, 1, .06) / 2, wet, 'bedroom', lo=300); a = space(a, .05, 'bedroom', lo=60, hi=1200); y = around(a + b, lambda z: lp(hp(z, 32, 2), tone, 1)) * gain
     if dusty: y = y + dust(n, seed + 3, .9 * dusty, .8 * dusty, 4)
     return lowmono(y)
-
-
-def tension(grid, pulse, line, held, thumps, ticks, seed=0, rub='', waves=4):
-    """The last two cards: a heart (plucked bass, felt drum), a clock, one held string that trembles, one low clarinet creeping. pulse, line, held, rub: note text. thumps, ticks: [Note]."""
-    n = grid.n; a = upright([q.copy(d=.13) for q in bars(grid, pulse, vel=.6)], n, seed=seed, slap=.2, late=0, sus=.35, growl=.7) + drums(thumps + ticks, n, seed=seed + 1, dusty=.8, wet=.3)
-    s = strings(bars(grid, held, vel=.5), n, seed + 2, 'solotrem', attack=.5, rel=.6, lo=400, hi=6500, bright=(1500, 4500), wet=.6, width_=.8); f = strings(bars(grid, rub, vel=.42), n, seed + 3, 'solotrem', attack=.7, rel=.6, lo=400, hi=6500, bright=(1500, 4500), wet=.6, width_=.8) if rub else 0
-    sw = .72 + .28 * np.sin(np.arange(n) / n * 2 * np.pi * waves - 1.2); c = reed(bars(grid, line, vel=.55), n, seed + 4, 'clarinet', attack=.09, rel=.16, wet=.35, vib=.10); return a + (s * .30 + f * .26) * sw[:, None] + c * .50

@@ -5,8 +5,8 @@ MOTH GIRL BLACKOUT, sound and music: where everything comes from
 ---------------
 All melodies, harmonies, arrangements, sound effects and the humming voice were made for this game.
 The voice is a mathematical model of a throat and a nose (tools/audio/voice.py); no person was recorded and no
-voice model was used. Sound effects (tools/audio/sfx*.py) and ambiences (tools/audio/music_amb.py: the room, rain,
-thunder, birds, the tram, the neighbours and their television) are pure synthesis; there are no field recordings in
+voice model was used. Sound effects (tools/audio/sfx*.py) and ambiences (tools/audio/music_amb*.py: the room, rain,
+thunder, birds, a cricket, a lamp shop, her sleeping breath) are pure synthesis; there are no field recordings in
 them and nobody says a real word. There are no recordings of other music, no lyrics and no loops from sample packs.
 Everything can be rendered again with the scripts in tools/audio/.
 

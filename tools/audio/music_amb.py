@@ -1,20 +1,19 @@
 #!/usr/bin/env python3
-"""AMBIENCES. Eight places that breathe. Everything here is synthesis: noise with a drawn spectrum, and small events placed on a ring, so no loop has an end.
+"""AMBIENCES. Six places that breathe. Everything here is synthesis: noise with a drawn spectrum, and small events placed on a ring, so no loop has an end.
 
     python music_amb.py                 all of them
-    python music_amb.py dark evening    only these
+    python music_amb.py dark night      only these
 
-room      the fridge, a cheap clock, far city, the bulbs                    rain      night 3, on the glass and in the gutter
+room      the fridge, a cheap clock, far city, the bulbs                    rain      on the glass and in the gutter
 dark      no electricity: somebody breathing, wood, wind in the frame        candle    a flame that trembles, thunder that is going away
-dawn      first birds, the first bus somewhere                              day       noon, window open, sparrows, a bicycle
-evening   half past six: a tram, plates in another flat, a television through the wall      night      outside, on her side of the glass (the very first screen)
+day       noon, window open, sparrows, a bicycle                            night     outside, on her side of the glass (the very first screen)
 Loops have odd lengths on purpose: together with the music they never line up twice in the same way.
 """
 from music_kitchen import *
 from music_band import *
 
-LOUD = {'room': -33.0, 'rain': -28.0, 'dark': -36.0, 'candle': -33.0, 'dawn': -30.0, 'day': -28.5, 'evening': -31.0, 'night': -33.0}
-SECS = {'room': 37, 'rain': 31, 'dark': 38, 'candle': 40, 'dawn': 39, 'day': 35, 'evening': 40, 'night': 34}
+LOUD = {'room': -33.0, 'rain': -28.0, 'dark': -36.0, 'candle': -33.0, 'day': -28.5, 'night': -33.0}
+SECS = {'room': 37, 'rain': 31, 'dark': 38, 'candle': 40, 'day': 35, 'night': 34}
 
 
 def pn(n, r, pts):
@@ -96,17 +95,6 @@ def tit(r, k=4):
     return syrinx(r, s, .05, .5, 95, .35, .10, .04, .08)
 
 
-def robin(r):
-    """Silver paper: short runs that never come twice, and now and then one note that he likes."""
-    t = 0; s = []
-    for _ in range(int(r.integers(3, 6))):
-        f = r.uniform(3000, 6200); k = int(r.integers(2, 7)); q = 2 ** r.uniform(-.16, .12); d = r.uniform(.028, .075)
-        for _ in range(k): e = d * r.uniform(.7, 1.4); s.append((t, e, f * r.uniform(.94, 1.06), f * 2 ** r.uniform(-.35, .35), r.uniform(-.2, .2), r.uniform(.35, 1))); t += e * r.uniform(1.05, 1.5); f = float(np.clip(f * q, 2600, 7000))
-        if r.random() < .6: g = r.uniform(2700, 4200); e = r.uniform(.10, .20); s.append((t, e, g, g * 2 ** r.uniform(-.3, .1), r.uniform(-.12, .12), .8)); t += e
-        t += r.uniform(.04, .20)
-    return syrinx(r, s, .025, .3, 75, .18, .08, .02, .10)
-
-
 def sparrow(r, k=3):
     s = []; t = 0
     for _ in range(k): f = r.uniform(3000, 3900); d = r.uniform(.06, .11); s += [(t, d, f * 1.25, f * .95, .22, 1), (t + d * .4, d * .6, f * 1.9, f * 1.5, .1, .25)]; t += r.uniform(.17, .42)
@@ -171,19 +159,6 @@ def candle_(n, r):
 def far(x, wet=1.0, hi=6500, lo=700): return around(space(x, wet, 'night', lo=lo, hi=hi, dry=.55), lambda z: lp(z, hi, 1))
 
 
-def dawn_(n, r):
-    air = wide(n, r, [(25, -20), (60, -3), (130, 0), (320, -5), (800, -13), (2200, -24), (6000, -32), (14000, -50)], .25) * (.0048 * (1 + .25 * lfo(n, r, .2)))[:, None]; c = Ring(n)
-    for t, d, s, g in ((2, 12, 1, .0052), (13, 9, -1, .0040), (24, 13, 1, .0062), (33, 8, -1, .0036)): c.put(passing(r, d, .0, 85, 520, s), t, g)
-    b = Ring(n); q = Ring(n)
-    for t, p in ((1.0, -.5), (6.4, -.5), (11.2, -.48), (17.9, -.5), (23.5, -.5), (29.7, -.52), (35.4, -.5)): b.put(blackbird(r), t + r.uniform(-.4, .4), .020 * r.uniform(.75, 1.1), p)                      # one who always sits on the same aerial
-    for t in (4.1, 9.3, 15.4, 21.0, 27.6, 32.9): q.put(blackbird(r), t + r.uniform(-.3, .3), .0065 * r.uniform(.7, 1.1), .75)                                                                                  # and one three streets away who answers
-    for t, k in ((8.6, 4), (20.2, 5), (31.6, 3)): q.put(tit(r, k), t, .0050, .35)
-    for t in (13.6, 26.0, 37.6): q.put(robin(r), t, .0052, .05)
-    e = Ring(n)
-    for t, k in ((12.2, 2), (13.1, 4), (14.6, 1), (30.6, 3), (31.9, 2)): e.put(sparrow(r, k), t, .0050, .3)          # and somebody under the roof is awake as well (a dove would be nicer, but made of sines she is a steam whistle)
-    return air + c.x + far(b.x, .8) + far(q.x, 1.4, 5200) + far(e.x, .6, 6500)
-
-
 def day_(n, r):
     air = wide(n, r, [(25, -18), (60, -2), (140, 0), (380, -4), (900, -9), (2000, -16), (5000, -24), (12000, -36), (18000, -60)], .2) * (.0062 * (1 + .18 * lfo(n, r, .3)))[:, None]; c = Ring(n)
     for t, d, s, g, k in ((1, 8, 1, .0095, .6), (7.5, 6, -1, .0070, .4), (12.5, 9, 1, .0110, .9), (20, 7, -1, .0085, .6), (26, 9, -1, .0065, .3), (31, 7, 1, .0090, .7)): c.put(passing(r, d, k, 110, 950, s), t, g)
@@ -193,34 +168,6 @@ def day_(n, r):
     for i in range(8): j = N(.045 * i); z = ringing(1.2, [2380, 2452, 4710, 6890], [.55, .50, .28, .14], [1, .8, .45, .2], r)[:L]; m = min(L, len(y) - j); y[j:j + m] += z[:m] * r.uniform(.6, 1)
     q.put(y, 12.2, .0070, -.3); q.put(y, 12.9, .0055, -.25); f = Ring(n); L = N(1.6); w = shaped(L, r, 500, 3800, 1); f.put(w / w.std() * hump(L, .4, 1.8) * np.clip(.4 + np.interp(np.arange(L), np.linspace(0, L, 40), r.uniform(-.4, .9, 40)), 0, 1), 5.6, .0030, .1); f.put(w[::-1] / w.std() * hump(L, .5, 1.8), 28.3, .0022, .0); f.put(ringing(.1, [900, 1650, 2900], [.05, .03, .02], [1, .6, .3], r), 6.7, .006, .2)       # the curtain, and one of its rings
     return air + c.x + leaf + far(b.x, .45, 8500) + far(q.x, 1.0, 6000) + space(f.x, .25, 'bedroom')
-
-
-def talk(r, d, f0, lively=1.0):
-    """Somebody on television, words already lost: only pitch, rhythm and importance are left."""
-    y = np.zeros(N(d + .4)); t = 0; k = 0; base = f0 * 2 ** (r.uniform(.05, .22))
-    while t < d:
-        s = float(np.clip(r.gamma(7, .026), .09, .34)); L = N(s); x = np.arange(L) / SR; g = base * 2 ** (-.35 * t / d + .16 * lively * r.normal() + (.28 if t > d - .5 and lively > 1 else 0)); f = g * 2 ** (r.uniform(-.12, .10) * x / s); ph = 2 * np.pi * np.cumsum(f) / SR; F1 = r.uniform(260, 720); F2 = r.uniform(900, 1900); z = sum(np.sin(h * ph + h) * (np.exp(-((h * g - F1) / 150) ** 2) + .4 * np.exp(-((h * g - F2) / 260) ** 2) + .18) / h ** .6 for h in range(1, 13)); i = N(t); y[i:i + L] += z * np.sin(np.pi * np.clip(x / s, 0, 1)) ** .55 * r.uniform(.55, 1); t += s * r.uniform(.86, 1.02) + (r.uniform(.10, .26) if r.uniform() < .16 else 0)
-    return y
-
-
-def evening_(n, r):
-    T = n / SR; air = wide(n, r, [(25, -18), (60, -2), (130, 0), (320, -5), (800, -13), (2200, -25), (6000, -36), (14000, -55)], .25) * (.0040 * (1 + .2 * lfo(n, r, .25)))[:, None]; c = Ring(n); c.put(passing(r, 9, .2, 95, 600, -1), 19, .0050); c.put(passing(r, 8, .1, 95, 560, 1), 33.5, .0044)
-    v = Ring(n); t = .2; who = 0                                                  # the television: a man who knows everything, a woman who knows better, and people who are paid to clap
-    for d, f, l, g in ((2.6, 118, 1.0, 1), (1.7, 208, 1.3, .8), (3.3, 114, 1.1, 1), (1.0, 214, 1.6, .85), (0, 0, 0, 0), (2.4, 121, 1.2, 1), (2.9, 203, 1.1, .8), (1.3, 116, 1.6, 1), (2.2, 210, 1.3, .8), (0, 0, 0, 0), (3.0, 117, 1.0, 1), (1.6, 206, 1.4, .8), (2.4, 119, 1.2, 1)):
-        if d == 0: L = N(2.8); h = shaped(L, r, 260, 1500, 1); v.put(h / h.std() * hump(L, .25, 1.2) * (1 + .3 * np.interp(np.arange(L), np.linspace(0, L, 60), r.normal(0, 1, 60))), t, .22); t += 2.5; continue
-        v.put(talk(r, d, f, l), t, .30 * g); t += d + r.uniform(.25, .7)
-    tv = around(v.x, lambda z: lp(eq(hp(z, 85, 2), (165, 5, 1.8), (300, 3, 2.2)), 330, 2)) * .042; tv = pan(space(tv, .5, 'bedroom', lo=90, hi=900), -.6)
-    p = Ring(n)                                                                   # washing up, one floor lower, window open
-    for a, k in ((3.2, 3), (4.9, 1), (10.6, 4), (16.4, 2), (23.8, 5), (29.5, 1), (30.4, 2), (37.2, 3)):
-        t = a
-        for _ in range(k): f = r.uniform(1350, 2900); u = r.uniform(.5, 1); p.put(ringing(.5, [f, f * 1.72, f * 2.44, f * 3.31], [.30 * u, .20 * u, .11 * u, .06], [1, .7, .45, .25], r) + shaped(N(.5), r, 800, 5000) * np.exp(-np.arange(N(.5)) / SR / .003) * .8, t, .0105 * r.uniform(.35, 1), .5 + r.normal(0, .06)); t += r.choice([.13, .22, .41, .7]) * r.uniform(.8, 1.2)
-    pl = around(space(p.x, 1.1, 'hall', lo=400, dry=.6), lambda z: lp(z, 4200, 1)); L = N(4.6); w = shaped(L, r, 380, 1700, 1); p2 = Ring(n); p2.put(w / w.std() * hump(L, .35, .8), 12.0, .0017, .5)
-    m = Ring(n); L = N(11.5); x = np.linspace(0, 1, L); f = np.interp(x, [0, .22, .55, .72, 1], [120, 268, 296, 210, 92]); ph = 2 * np.pi * np.cumsum(f) / SR; e = hump(L, .46, 1.7); y = (np.sin(ph) + .5 * np.sin(2.01 * ph) + .28 * np.sin(5.03 * ph) + .10 * np.sin(8.1 * ph)) * (1 + .12 * np.sin(2 * np.pi * 9 * x * 11.5)) * .30; ru = shaped(L, r, 45, 230, 1); y = (y + ru / ru.std() * .9) * e; q = shaped(L, r, 2050, 2450, 2); y += q / q.std() * np.exp(-((x - .70) / .07) ** 2) * .10       # a tram: it sings when it goes, and squeals a little in the curve
-    for i in range(9):
-        for o in (0, .17): j = N(2.4 + i * .82 + o); z = ringing(.2, [88, 143, 260], [.12, .08, .04], [1, .6, .25], r); y[j:j + len(z)] += z * e[j] * 1.1
-    s = np.linspace(-.9, .7, L); m.put(np.stack([y * np.cos((s + 1) * np.pi / 4), y * np.sin((s + 1) * np.pi / 4)], 1), 24.0, .0105); g = Ring(n)
-    for o in (0, .30): g.put(ringing(1.6, [1046, 2110, 2890, 4180], [1.1, .7, .4, .2], [1, .5, .35, .15], r), 26.4 + o, .0060, -.55)
-    tram = around(space(m.x, .5, 'night', lo=120, hi=3000), lambda z: lp(z, 2600, 1)) + far(g.x, 1.6, 3600, 500); return air + c.x + tv + pl + space(p2.x, .4, 'hall', lo=300) + tram
 
 
 def night_(n, r):
@@ -242,7 +189,7 @@ def night_(n, r):
     return air + c.x + w + pan(np.repeat(wh[:, None], 2, 1), .5) + space(k.x, .15, 'night', lo=900) + space(m.x, .25, 'night', lo=300) + b
 
 
-PLACES = {'room': room_, 'rain': rain_, 'dark': dark_, 'candle': candle_, 'dawn': dawn_, 'day': day_, 'evening': evening_, 'night': night_}
+PLACES = {'room': room_, 'rain': rain_, 'dark': dark_, 'candle': candle_, 'day': day_, 'night': night_}
 
 
 def render(name_, write=True):

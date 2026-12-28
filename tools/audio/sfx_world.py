@@ -1,9 +1,9 @@
 """The room and the night outside, and the small things in it."""
 import numpy as np
 
-from sfx_core import MAINS, Mix, N, SR, T, bp, burst, colour, curve, db, decay, drift, fades, grains, hp, hz, lag, lp, modes, norm, peak, pulse, resonate, rms, room, sat, shelf, stereo, svf, tap, white
-from sfx_cards import FX, fx, near, stroke
-from sfx_matter import air, bell, cloth, crackle, crumple, filament, finger, flutter, friction, glass, leather, mains, musicbox, snap, spring, squeak, switch, wood
+from sfx_core import Mix, N, SR, T, burst, colour, curve, db, decay, drift, grains, hp, lp, modes, norm, pulse, resonate, rms, room, sat, stereo, svf, tap, white
+from sfx_cards import fx, near
+from sfx_matter import air, cloth, crackle, finger, friction, glass, switch, wood
 
 
 def pane(r, hard=.8, size=1.0, sec=.35):
@@ -143,36 +143,6 @@ def thud(v, r):
     for t, g, p in ((.062, -19, .5), (.095, -23, .45), (.150, -26, .5)):                               # something on a shelf notices
         m.add(norm(modes(N(.08), np.array([1130, 1960, 2870]) * r.uniform(.99, 1.01), [.035, .022, .014], [1, .6, .35])), t, g, p)
     return room(m.out, -14, 'bedroom')
-
-
-@fx('crash', peak=-4, loud=-15, floor=-50)
-def crash(v, r):
-    """One shelf's worth: thump, a tin box, spoons, two glasses that survive, and a lid that takes its time."""
-    m = Mix(2.4, 2)
-    m.add(wood(r, .3, .75, .5, 1.5), 0, 0)
-    m.add(norm(lp(burst(.2, r, [-4, 0, -1, -4, -9, -16, -26, -40], [100, 80, 55, 36, 22, 14, 8, 5], rise=.0015), 3000)), 0, -4)
-    tin = np.array([412, 655, 987, 1390, 1875, 2460, 3320, 4400])
-    for t, g, p in ((.045, -2, -.3), (.12, -6, .2), (.205, -5, -.1), (.30, -10, .35), (.37, -13, -.3)):
-        n = N(.4)
-        x = tap(.0006, n, .6)
-        m.add(norm(resonate(x, tin * r.uniform(.96, 1.04, 8), [.16, .14, .12, .10, .08, .06, .04, .03], r.uniform(.5, 1, 8))), t, g - 3, p)
-        m.add(norm(burst(.1, r, [-40, -28, -14, -6, -1, 0, -3, -10], [40, 34, 28, 22, 16, 12, 8, 6])), t, g - 8, p)
-    for i in range(11):                                        # spoons
-        t = .10 + .55 * r.beta(1.2, 2.2)
-        f = r.uniform(1650, 3900)
-        m.add(norm(modes(N(.3), [f, f * 2.76, f * 1.31], [r.uniform(.08, .24), .06, .1], [1, .45, .5])), t, -12 - 9 * t - r.uniform(0, 4), r.uniform(-.8, .8))
-    for t, f, p in ((.19, 2150, .6), (.31, 2630, .7), (.52, 2390, .6)):
-        m.add(glass(r, f, .30, .6, .9, .8), t, -10 - 8 * t, p)
-    t, step = .62, .150                                        # the lid: wowowowow-wow-owowow
-    i = 0
-    while step > .0125 and t < 2.1:
-        k = N(.07)
-        m.add(norm(modes(k, np.array([905, 1490, 2240, 3130]) * (1 + .018 * (-1) ** i), [.055, .045, .03, .02], [1, .8, .5, .3])), t, -13 - 3 * (t - .62), -.55 + .14 * np.sin(i))
-        t += step
-        step *= .905
-        i += 1
-    m.add(norm(modes(N(.12), [880, 1450], [.05, .03], [1, .6])), t + .01, -15, -.5)
-    return room(m.out, -14, 'bedroom', trim=-54)
 
 
 @fx('fridge', peak=-7, loud=-20, floor=-50)

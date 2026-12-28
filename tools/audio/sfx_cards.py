@@ -1,8 +1,8 @@
 """Interface, cards, and everything made of paper."""
 import numpy as np
 
-from sfx_core import Mix, N, T, burst, colour, curve, db, decay, drift, fades, grains, hp, hz, lp, modes, norm, peak, pulse, resonate, rms, room, sat, shelf, stereo, svf, tap, white
-from sfx_matter import air, crumple, finger, flutter, friction, glass, leather, musicbox, snap, spring, wood
+from sfx_core import Mix, N, T, burst, colour, curve, decay, drift, hp, modes, norm, peak, pulse, room, stereo, svf, white
+from sfx_matter import air, crumple, finger, flutter, friction, leather, snap, wood
 
 FX = {}
 
@@ -124,19 +124,6 @@ def card_hover(v, r):
     return room(m.out, -22, 'bedroom')
 
 
-@fx('card_lift', 2, peak=-9)
-def card_lift(v, r):
-    """Drawn half out of the fan, against its neighbours."""
-    d = (.15, .185)[v - 1]
-    m = Mix(.3)
-    n = N(d)
-    sp = curve([(0, .12), (d * .35, .45), (d * .82, .95), (d, 0)], n, .008)
-    m.add(norm(friction(n, r, sp, soft=.4, grain=.4, fibre=.25)), 0, -6)
-    m.add(snap(r, .3, .9, low=1), d * .84, -5)
-    m.add(snap(r, .2, .7), d * .84 + (.024, .031)[v - 1], -15)
-    return near(m.out)
-
-
 @fx('card_take', 3, peak=-6)
 def card_take(v, r):
     """Pulled out of her fingers: a slide that gets away, a snap, and the fan closes behind it."""
@@ -173,25 +160,6 @@ def card_place(v, r):
     return near(m.out)
 
 
-@fx('card_pair', 3, peak=-5, firm=1.0)
-def card_pair(v, r):
-    """Clack, clack: two cards find each other on the table, and something glows for a moment (E and B, one step from home)."""
-    gap = (.066, .074, .058)[v - 1]
-    m = Mix(.8, 2)
-    n = N(.025)
-    m.add(norm(friction(n, r, pulse(n, .016, .016, .009), soft=.4)), 0, -17)
-    m.add(snap(r, .55, .92, low=1), .014, -4, -.12)
-    m.add(wood(r, .35, 1.3, .2), .015, -8)
-    at = .014 + gap
-    m.add(snap(r, .72, 1.0, low=3), at, 0, .08)
-    m.add(wood(r, .45, 1.06, .3), at + .0006, -3)
-    m.add(finger(r), at + .002, -9)
-    lo, hi, d = ((76, 83, .055), (71, 76, .062), (76, 83, .045))[v - 1]
-    m.add(musicbox(hz(lo), .5, 1, r, soft=.8) * decay(N(.5), .55), at + .006, -21, -.15)
-    m.add(musicbox(hz(hi), .6, 1, r, soft=.8) * decay(N(.6), .6), at + .006 + d, -19.5, .15)
-    return near(m.out, -18)
-
-
 @fx('card_shuffle', 2, peak=-7)
 def card_shuffle(v, r):
     m = Mix(1.2, 2)
@@ -221,43 +189,7 @@ def card_shuffle(v, r):
     return near(m.out, -19)
 
 
-@fx('card_flip', 3, peak=-7)
-def card_flip(v, r):
-    """The nail gets under the edge, half a turn in the air, face up."""
-    fly = (.070, .085, .060)[v - 1]
-    m = Mix(.32)
-    n = N(.035)
-    m.add(norm(friction(n, r, curve([(0, .2), (.024, .9), (.035, 0)], n, .004), soft=.35)), 0, -13)
-    m.add(snap(r, .35, .7, sec=.05), .024, -10)
-    n = N(fly)
-    m.add(norm(air(n, r, curve([(0, 700), (fly * .5, 1500), (fly, 800)], n), pulse(n, fly * .45, fly * .45, fly * .55), 1.1, .15)), .028, -14)
-    at = .03 + fly
-    m.add(snap(r, (.6, .52, .66)[v - 1], .95, low=2), at, -1)
-    m.add(wood(r, .28, 1.15, .18), at + .0007, -7)
-    n = N(.04)
-    m.add(norm(friction(n, r, curve([(0, .7), (.04, 0)], n), soft=.5)), at + .004, -18)
-    return near(m.out)
-
-
-# ---------------------------------------------------------------- reading her
-@fx('press', 3, peak=-7)
-def press(v, r):
-    """An icon is stamped on a card: rubber, ink, and the ink lets go."""
-    p = (1.0, .93, 1.08)[v - 1]
-    m = Mix(.35)
-    m.add(wood(r, .4, 1.25 * p, .2), .001, -3)
-    m.add(finger(r), .001, -8)
-    m.add(snap(r, .4, 1.1, low=2), .0015, -3)
-    n = N(.06)                                                 # rubber gives
-    m.add(norm(svf(white(n, r), curve([(0, 1400), (.06, 350)], n), 1.4, 'band') * decay(n, .05)), .003, -10)
-    t = (.098, .112, .088)[v - 1]                              # and comes off again: tk
-    m.add(norm(modes(N(.05), np.array([760, 1320, 2250]) * p, [.018, .012, .008], [.8, 1, .5], glide=1 + .25 * (1 - np.exp(-T(N(.05)) / .006)))), t, -13)
-    m.add(norm(burst(.04, r, [-40, -34, -20, -8, 0, -1, -5, -14], [12, 14, 12, 10, 8, 6, 5, 4])), t, -15)
-    n = N(.05)
-    m.add(norm(friction(n, r, pulse(n, .012, .012, .038), soft=.6)), t, -23)
-    return near(m.out)
-
-
+# ---------------------------------------------------------------- a stamp
 @fx('stamp', 2, peak=-5, loud=-18, firm=1.1)
 def stamp(v, r):
     """A rubber stamp comes down on the result sheet and means it. Desk, wooden handle, rubber; then the ink lets go: tchk."""
@@ -291,71 +223,6 @@ def stamp(v, r):
     return near(m.out, -17)
 
 
-@fx('mask', 2, peak=-9)
-def mask(v, r):
-    """The string lets go, a paper face swings down through the air and lands on its nose."""
-    m = Mix(1.0, 2)
-    m.add(norm(modes(N(.2), np.array([523, 1046, 1580]) * (1, .94)[v - 1], [.09, .05, .03], [1, .5, .25], glide=1 + .03 * decay(N(.2), .05))), .0, -15, .1)
-    m.add(snap(r, .5, .5, low=-8, sec=.04), 0, -11, .1)
-    swings = ((.05, .20, -.35), (.23, .19, .35), (.40, .16, -.2)) if v == 1 else ((.04, .24, .35), (.27, .20, -.35))
-    for i, (t, d, pan) in enumerate(swings):                   # a leaf-fall: slow at the ends, fast in the middle
-        n = N(d)
-        e = pulse(n, d * .5, d * .5, d * .5, 1.3)
-        m.add(norm(air(n, r, 380 + 620 * e, e, 1.0, .25, dust=.35)), t, -13 + i, pan)
-        m.add(norm(flutter(n, r, 26 + 34 * e, e, .6)), t, -16 + i, pan * .7)
-    at = swings[-1][0] + swings[-1][1] - .01
-    m.add(snap(r, .3, 1.45, low=7), at, -2)
-    m.add(finger(r), at + .001, -6)
-    m.add(snap(r, .2, 1.2, low=3, sec=.06), at + .046, -10, .1)
-    n = N(.11)
-    m.add(norm(friction(n, r, pulse(n, .02, .02, .09), soft=.7, fibre=.3)), at + .04, -17)
-    return near(m.out, -17)
-
-
-@fx('reveal', peak=-6, firm=0)
-def reveal(v, r):
-    """A row of cards turns over like a wave, and the truth is a quiet open fifth."""
-    m = Mix(1.2, 2)
-    n = N(.36)
-    m.add(norm(friction(n, r, pulse(n, .2, .2, .16), soft=.4)), 0, -17)
-    for i in range(9):
-        u = i / 8
-        t = .012 + .29 * u ** .9 + r.normal(0, .003)
-        m.add(snap(r, .4 + .2 * u, 1.05 - .22 * u, low=3 - 3 * u, sec=.06), t, -9 + 4 * u, -.6 + 1.2 * u)
-    m.add(snap(r, .65, 1.1, low=6), .335, -3, .3)
-    m.add(wood(r, .3, 1.05, .25), .336, -5, .2)
-    for k, (nte, t, g, pan) in enumerate(((64, .345, -14, -.3), (71, .375, -13, .3), (76, .42, -15, -.1), (83, .48, -19, .2))):
-        m.add(musicbox(hz(nte), .9, 1, r, soft=.7), t, g, pan)
-    return near(m.out, -16)
-
-
-@fx('real', peak=-7, loud=-19, firm=0)
-def real(v, r):
-    """Stamp, then the plain call of the hook: E, C. Straight, in tune, nothing to hide."""
-    m = Mix(1.0, 2)
-    m.add(press(1, r) * .5, 0, 0)
-    m.add(musicbox(hz(76), .8, 1, r, soft=.35), .02, -9, -.12)
-    m.add(musicbox(hz(64), .8, 1, r, soft=.7), .02, -15, .0)
-    m.add(musicbox(hz(72), 1.0, 1, r, soft=.35), .155, -8, .12)
-    m.add(musicbox(hz(60), 1.0, 1, r, soft=.7), .155, -14, .0)
-    return near(m.out, -18)
-
-
-@fx('acting', peak=-7, loud=-19, firm=0)
-def acting(v, r):
-    """The same call with the sweet wrong note, and the smile slips: E, C sharp, and down it bends."""
-    m = Mix(1.0, 2)
-    m.add(press(2, r) * .5, 0, 0)
-    n = N(.09)
-    m.add(norm(flutter(n, r, 64, pulse(n, .02, .02, .07), .5)), .0, -17)
-    wob = lambda t: 22 * np.sin(2 * np.pi * 5.5 * t) * np.clip(t / .15, 0, 1)
-    slip = lambda t: 34 * np.sin(2 * np.pi * 6.5 * t) * np.exp(-t / .5) - 150 * np.clip((t - .16) / .42, 0, 1) ** 1.6
-    m.add(musicbox(hz(76), .8, 1, r, wob, .35), .02, -9, .12)
-    m.add(musicbox(hz(73), 1.0, 1, r, slip, .35), .155, -8, -.12)
-    m.add(musicbox(hz(61) * 1.007, 1.0, 1, r, slip, .7), .155, -13, 0)
-    return near(m.out, -18)
-
-
 # ---------------------------------------------------------------- pages, pencils, lipstick
 @fx('page', 3, peak=-8)
 def page(v, r):
@@ -373,43 +240,6 @@ def page(v, r):
     m.add(snap(r, .3, 1.7, low=6), d * .86, -5, -.35)
     m.add(finger(r), d * .86 + .003, -9, -.35)
     return near(m.out, -18)
-
-
-@fx('poster', peak=-6, loud=-19)
-def poster(v, r):
-    """A stiff sheet rolls itself open down the wall, a flat hand strokes it, and a drawing pin says yes. Then the other one."""
-    m = Mix(1.75, 2)
-    d = .40
-    n = N(d)
-    sp = curve([(0, .12), (.05, .45), (.13, .38), (.24, .75), (.36, 1.1), (d, .5)], n, .02)
-    pan = curve([(0, .35), (d, -.05)], n, .05)
-    m.add(stereo(norm(friction(n, r, sp, soft=.45, grain=.6, fibre=.35)), pan), 0, -11)
-    m.add(stereo(norm(flutter(n, r, curve([(0, 74), (d, 26)], n), sp, .5)), pan), 0, -10)                 # turns of the roll slapping by, slower as they grow
-    m.add(stereo(crumple(n, r, 260 * sp + 20, sp, .72), pan), 0, -10)
-    m.add(stereo(norm(air(n, r, 240 + 420 * sp, sp ** 1.4, .8, .5, dust=.25)), pan), 0, -13)
-    sheet = lambda t60, f0: norm(modes(N(.34), np.array([f0, f0 * 1.58, f0 * 2.21, f0 * 3.04, f0 * 4.1, f0 * 5.7]) * r.uniform(.97, 1.03, 6), t60 * np.array([1, .9, .7, .5, .35, .22]), [.7, 1, .9, .7, .5, .35], glide=1 + .16 * np.exp(-T(N(.34)) / .03)) * np.clip(T(N(.34)) / .002, 0, 1))
-    at = .385                                                  # the lower edge meets the wall: fwopp
-    m.add(snap(r, .5, 1.9, low=9, sec=.14), at, -2, -.05)
-    m.add(sheet(.11, 128), at, -5, 0)
-    m.add(norm(lp(burst(.13, r, [-9, -4, 0, -3, -7, -12, -18, -26], [75, 60, 42, 26, 16, 11, 8, 5], rise=.0014), 5200)), at, -5)
-    for t, g, s in ((.105, -11, 1.6), (.172, -17, 1.4)):       # swings back, twice
-        m.add(snap(r, .22, s, low=6, sec=.09), at + t, g, .12)
-        m.add(sheet(.06, 146), at + t, g - 3, .12)
-    t0, d = .67, .24                                           # the palm
-    n = N(d)
-    e = pulse(n, .09, .09, .15, .9)
-    x = colour(n, r, [(140, -16), (330, -4), (800, 0), (1700, -3), (3600, -8), (8000, -18), (14000, -36)])
-    m.add(stereo(norm(svf(x, 900 + 3600 * e, .7, 'low') * e * np.maximum(1 + .22 * drift(n, r, 70, 1), .1)), curve([(0, -.3), (d, .35)], n)), t0, -11)
-    m.add(stereo(crumple(n, r, 170 * e, e, .8), .15), t0, -17)
-    for t, g, p, pan_ in ((1.02, 0, 1.0, -.3), (1.235, -2.5, 1.09, .3)):                                    # tk. tk. thumb, steel point, plaster
-        m.add(norm(modes(N(.05), np.array([2350, 3720, 5600]) * p, [.012, .008, .005], [1, .7, .4])), t, g - 13, pan_)
-        m.add(snap(r, .55, .62, low=0, sec=.05), t, g - 7, pan_)
-        m.add(norm(modes(N(.16), np.array([163, 271, 402, 655, 1010]) * p, [.07, .058, .042, .026, .014], [.6, 1, .85, .5, .3]) * np.clip(T(N(.16)) / .0012, 0, 1)), t + .0006, g - 5, pan_ * .7)
-        m.add(finger(r), t + .001, g - 9, pan_)
-        m.add(norm(flutter(N(.09), r, 48, decay(N(.09), .07), .6)), t + .004, g - 21, pan_)
-    n = N(.16)
-    m.add(norm(crumple(n, r, curve([(0, 90), (.16, 10)], n), 1, .9)), 1.31, -25, .3)                        # one corner has not given up
-    return near(m.out, -16)
 
 
 def stroke(r, d, speed, wide=1.0, soft=.35):

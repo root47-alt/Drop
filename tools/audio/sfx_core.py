@@ -6,6 +6,7 @@ Every random choice comes from a generator seeded with the name of the effect, s
 import json
 import os
 import subprocess
+import tempfile
 import zlib
 from pathlib import Path
 
@@ -17,7 +18,7 @@ from scipy import signal
 SR = 44100
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'public' / 'audio'
-TMP = Path(os.environ.get('SFX_TMP', '/tmp/claude-0/s/526822425406/scratchpad/audio/sfxdesigner/wav'))
+TMP = Path(os.environ.get('MGB_TMP', Path(tempfile.gettempdir()) / 'mgb-audio'))
 # Light bulbs buzz at A in this world (see music_hook.py): home is the lamp.
 MAINS = 110.0
 
@@ -169,10 +170,6 @@ def hp(x, f, order=2):
 
 def lp(x, f, order=2):
     return sos(x, 'low', f, order)
-
-
-def bp(x, a, b, order=2):
-    return sos(x, 'band', [a, b], order)
 
 
 def peak(x, f, gain, q=1.0):

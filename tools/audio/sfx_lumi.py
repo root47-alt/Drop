@@ -1,9 +1,9 @@
 """Lumi's body: wings of soft leather, antennae on springs, a bell that is not quite in tune, dust that shimmers."""
 import numpy as np
 
-from sfx_core import Mix, N, SR, T, burst, colour, curve, db, decay, drift, fades, grains, hp, hz, lag, lp, modes, norm, peak, pulse, resonate, rms, rng, room, sat, shelf, stereo, svf, tap, white
-from sfx_cards import FX, fx, near
-from sfx_matter import BELL, air, bell, cloth, crumple, finger, flutter, friction, glass, leather, musicbox, snap, spring, wood
+from sfx_core import Mix, N, T, burst, colour, curve, decay, drift, fades, hz, lp, modes, norm, pulse, rng, room, svf
+from sfx_cards import fx, near
+from sfx_matter import BELL, air, bell, cloth, crumple, finger, flutter, glass, leather, musicbox, spring
 
 
 def beat(r, d, freq=300.0, weight=1.0, tone=1.0, soft=0.0):
@@ -100,27 +100,6 @@ def bell_(v, r):
     m = Mix(.95, 2)
     m.add(bell(r, f, .42, hits, .9), 0, 0, -.06)
     m.add(norm(crumple(N(.35), r, 60, decay(N(.35), .4), 1.6)), 0, -27, .1)                          # the pea rolls
-    return near(m.out, -17)
-
-
-@fx('flop', peak=-5, loud=-19)
-def flop(v, r):
-    """Face on the table. Hair, sleeves, a forehead, the cards jump, the bell has the last word."""
-    m = Mix(1.0, 2)
-    n = N(.12)
-    m.add(norm(cloth(n, r, pulse(n, .10, .10, .02), .5)), 0, -13)
-    at = .095
-    m.add(wood(r, .22, .92, .45, 1.5), at, 0)
-    m.add(wood(r, .5, 1.25, .3), at + .001, -6)
-    m.add(finger(r), at + .002, -5)
-    m.add(norm(lp(burst(.12, r, [-8, -3, 0, -4, -10, -18, -30, -40], [80, 60, 45, 30, 18, 12, 8, 5], rise=.0025), 1800)), at, -4)
-    for i, (t, g, p) in enumerate(((.058, -12, .5), (.078, -14, -.45), (.112, -15, .25), (.150, -18, -.2))):      # cards land again
-        m.add(snap(r, .4, .9, low=1, sec=.06), at + t, g, p)
-    n = N(.30)
-    m.add(norm(cloth(n, r, pulse(n, .05, .05, .25), .8)), at + .03, -21, -.2)
-    m.add(wood(r, .6, 1.9, .1), at + .066, -20, .4)                                                # something on the table hops
-    m.add(wood(r, .6, 1.95, .1), at + .118, -25, .4)
-    m.add(bell(r, BELL, .4, ((0, .7), (.07, .4), (.16, .18)), .5), at + .20, -20, -.15)
     return near(m.out, -17)
 
 

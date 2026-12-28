@@ -1,7 +1,7 @@
 """Renders every sound effect of the brief into public/audio/sfx.
 
   python sfx.py                  everything
-  python sfx.py card_pair bell   some of them
+  python sfx.py card_take bell   some of them
   python sfx.py list             what exists, checked against docs/AUDIO.md
 """
 import importlib
@@ -11,20 +11,14 @@ import time
 
 from sfx_core import OUT, ROOT, master, rng, save
 
-FAMILIES = ['sfx_cards', 'sfx_bulbs', 'sfx_lumi', 'sfx_world', 'sfx_phone', 'sfx_results', 'sfx_table', 'sfx_lamps', 'sfx_lampwords', 'sfx_counter', 'sfx_frame']
+FAMILIES = ['sfx_cards', 'sfx_bulbs', 'sfx_lumi', 'sfx_world', 'sfx_results', 'sfx_table', 'sfx_lamps', 'sfx_lampwords', 'sfx_counter', 'sfx_tricks', 'sfx_frame']
 
 
 def registry():
-    reg = {}
-    for f in FAMILIES:
-        try:
-            m = importlib.import_module(f)
-        except ModuleNotFoundError as e:
-            if e.name != f:
-                raise
-            continue
-        reg.update(m.FX)
-    return reg
+    """{name: effect}. Every family writes its effects into the one list of sfx_cards.py as soon as it is imported."""
+    for family in FAMILIES:
+        importlib.import_module(family)
+    return importlib.import_module('sfx_cards').FX
 
 
 def wanted():

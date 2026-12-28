@@ -3,7 +3,7 @@
 
     python tools/audio/check.py                      everything (a few minutes)
     python tools/audio/check.py files loops          only these chapters: files, loops, level, music, effects
-    python tools/audio/check.py --only duel,tap      only these names
+    python tools/audio/check.py --only late,tap      only these names
     python tools/audio/check.py --plots DIR          draws what it measured: seams, balance, notes, effects over the music
     python tools/audio/check.py --json FILE          all numbers, to compare two versions
     python tools/audio/check.py -v                   also list everything that is fine
@@ -36,17 +36,15 @@ TRUE_PEAK = -1.5                    # dB, full mixes
 LEAD = 15.0                         # ms of silence before an attack
 MOOD_SPREAD = 3.0                   # dB between the moods of her voice
 TWIN = .90                          # two variations of an effect are the same sound above this correlation
-SECONDS = {'win': (.8, 2.5), 'lose': (.8, 2.5), 'rise': (2.5, 3.6), 'bulb_buzz': (.9, 1.6), 'draw': (.6, 1.1), 'sing': (3.2, 5.2), 'sing_dark': (4, 9), 'note': (.15, .8)}
-INTERFACE = ('ui_move', 'ui_ok', 'ui_back', 'ui_deny', 'ui_open', 'ui_type', 'card_hover', 'note', 'ant_twitch', 'tap', 'press', 'page', 'dust', 'bell',
+SECONDS = {'win': (.8, 2.5), 'draw': (.6, 1.1), 'sing': (3.2, 5.2), 'note': (.15, .8)}
+INTERFACE = ('ui_move', 'ui_ok', 'ui_back', 'ui_deny', 'ui_open', 'ui_type', 'card_hover', 'note', 'ant_twitch', 'tap', 'page', 'dust', 'bell',
              'tag', 'eyes', 'ants', 'wings', 'shuffle', 'lamp_spark', 'shop_swap', 'shop_receipt', 'shop_pocket', 'print_line', 'comes_down', 'tag_lie')
-BIG = ('crash', 'thunder', 'win', 'lose', 'called', 'stamp', 'blackout_take', 'power_down', 'power_up', 'thud', 'flop', 'reveal', 'reward', 'trick', 'double', 'poster', 'knock', 'toast', 'plug', 'bulb_kiss', 't_photo', 'card_pair', 'window_close', 'door',
+BIG = ('thunder', 'win', 'stamp', 'blackout_take', 'power_down', 'power_up', 'thud', 'knock', 'toast', 'plug', 'bulb_kiss', 't_photo', 'window_close', 'door',
        'clack', 'jackpot', 'face_down', 'run_lost', 'again', 'word_works')  # these may hit
-SWELL = ('rise', 'wind', 'fridge', 'dust', 'heartbeat', 'blow', 'bulb_buzz', 'thunder', 'power_up', 'wing_open', 'lipstick', 'draw', 'phone_buzz', 'bulb_squeak',
+SWELL = ('wind', 'fridge', 'dust', 'blow', 'thunder', 'power_up', 'wing_open', 'lipstick', 'draw', 'bulb_squeak',
          'pull', 'into_head', 'over', 'face_down', 'in_dark', 'run_won', 'new_lamp', 'again', 'shop_sticker', 'shop_drawer', 'shop_receipt', 't_plugs', 't_gloves', 't_box', 't_coffee', 'no_better')  # these may take their time
 IN_ORDER = ('note', 'lamp', 'lamp_says', 'lamp_dies', 'new_lamp', 'ha', 'got_away', 'say', 'into_head', 'over', 'lamp_times', 'shop_drawer')   # a scale or a row of sizes: the game picks the one it needs, so two of them may be alike
-# What the game does with the layers (levels() in src/game.ts): lamps -> gain of every stem. Buses as in src/engine/audio.ts.
-LAMPS = {0: dict(bass=1, pad=.25, hum=.8), 1: dict(bass=1, pluck=1, pad=.7, hum=.8), 3: dict(bass=1, pluck=1, keys=1, pad=.7, hum=.35), 5: dict(bass=1, pluck=1, keys=1, drums=1, pad=.7, hum=.35),
-         7: dict(bass=1, pluck=1, keys=1, drums=1, bells=1, pad=.7, hum=.35), 'two cards': dict(bass=.25, pad=.3, tension=1)}
+SOFT = {'pad': .7, 'hum': .35}      # these two lie under the others
 BAND = ('bass', 'drums', 'keys', 'pluck', 'bells', 'pad')           # what plays together in a piece of the card table; `box` stands in for the band when she can hardly hold her cards
 LENGTH = {'fake': (20, 30), 'moonrise': (80, 100), 'late': (90, 130), 'waltz': (90, 130), 'glare': (90, 130)}      # seconds; every other track 30 to 80
 BUS = {k: v * v * 1.2 for k, v in dict(master=.9, music=.7, sfx=.9, voice=.9, amb=.7).items()}
@@ -202,9 +200,6 @@ def brief():
     two, notes = rest.split('Notes for')
     hum = {n: 4 for n in re.findall(r'`([a-z_]+)`', four)} | {n: 2 for n in re.findall(r'`([a-z_]+)`', two)} | {n: int(c) for n, c in re.findall(r'`([a-z_]+)` (\d)', notes)}
     music = {m[1]: [s.strip() for s in m[2].split(',')] for m in re.finditer(r'^\| `([a-z0-9_]+)` \| ([^|]+) \|', part('Music'), re.M)}
-    for k, s in music.items():
-        if s == ['same names']:
-            music[k] = music['duel']
     return dict(sfx=sfx, hum=hum, music=music, amb=re.findall(r'`([a-z]+)`', part('Ambience')))
 
 
@@ -277,9 +272,6 @@ def files(R, man, only):
         R.put(lo <= t['len'] <= hi, f'music {n} length', f'{t["len"]:.2f} s', f'{lo} to {hi}')
     for n, t in man['amb'].items():
         R.put(20 <= t['len'] <= 40, f'amb {n} length', f'{t["len"]:.2f} s', '20 to 40')
-    d = man['music'].get('duel', {})
-    if 'bpm' in d:
-        R.put(104 <= d['bpm'] <= 118 and 24 <= d['bars'] <= 40, 'duel form', f'{d["bpm"]} BPM, {d["bars"]} bars', '104 to 118 BPM, 24 to 40 bars')
 
 
 # ------------------------------------------------------------------ 2 loops
@@ -398,10 +390,6 @@ def body(man, kind, n, s):
     return x[a:a + int(round(t['len'] * SR))].astype(np.float64)
 
 
-def full_mix(man, n):
-    return sum(body(man, 'music', n, s) for s in man['music'][n]['stems'] if s != 'tension')
-
-
 def presence(stem, rest):
     """Share of the time a stem is playing in which at least one ear band belongs to it, and by how much (dB, median over that time)."""
     a, _ = excite(stem, 2048, 1024)
@@ -420,7 +408,7 @@ def level(R, man, only, plots):
             continue
         stems = {s: body(man, 'music', n, s) for s in t['stems']}
         for_table = 'box' in stems
-        full = sum(x for s, x in stems.items() if (s in BAND if for_table else s != 'tension'))
+        full = sum(x for s, x in stems.items() if not for_table or s in BAND)
         L, P = lufs(full), true_peak(full)
         R.put(abs(L - MIX) <= (MIX_OFF if n in ('gone', 'moonrise', 'candle') else 1.0), f'{n} full mix', f'{L:.1f} LUFS, true peak {P:.1f} dB, loudest 3 s {windows(full, 3.0).max():.1f}', f'about {MIX:.0f} LUFS')
         R.put(P <= TRUE_PEAK, f'{n} true peak', f'{P:.1f} dB', f'under {TRUE_PEAK}')
@@ -442,22 +430,6 @@ def level(R, man, only, plots):
                 R.put(p <= TRUE_PEAK and abs(l - L) <= 3, f'{n}, dizzy {step}', f'{l:.1f} LUFS, true peak {p:.1f} dB, {l - L:+.1f} against the whole band', f'within 3, peak under {TRUE_PEAK}')
             R.keep(f'{n} dizzy', line)
             g = {s: 1 for s in BAND}
-        elif 'tension' in stems:
-            last = None
-            line = []
-            for k, g in LAMPS.items():
-                y = sum(stems[s] * v for s, v in g.items())
-                l, p = lufs(y), true_peak(y)
-                line.append((k, l))
-                R.put(p <= TRUE_PEAK, f'{n}, {k if isinstance(k, str) else f"{k} lamps"}', f'{l:.1f} LUFS, true peak {p:.1f} dB, {l - L:+.1f} against the full mix' + (f', new layer adds {l - last:+.1f}' if last is not None and k != 'two cards' else ''), f'peak under {TRUE_PEAK}')
-                if k != 'two cards':
-                    if last is not None and k > 1:
-                        R.put(.2 <= l - last <= 5, f'{n}, step to {k} lamps', f'{l - last:+.1f} LU', 'between +0.2 and +5', look=True)
-                    last = l
-                else:
-                    R.put(abs(l - last) <= 5, f'{n}, last two cards', f'{l - last:+.1f} LU against all lamps', 'within 5', look=True)
-            R.keep(f'{n} lamps', {str(k): round(l, 1) for k, l in line})
-            g = LAMPS[7]
         else:
             g = {s: 1 for s in stems}
         play = {s: stems[s] * v for s, v in g.items()}
@@ -652,7 +624,7 @@ def heard(x, at, lo=40, hi=98, length=.17):
 
 
 def music(R, man, only, plots):
-    R.start('music', 'the hook, wrong notes, repetition, tension')
+    R.start('music', 'the hook, wrong notes, repetition')
     try:
         sys.path.insert(0, str(HERE))
         from music_check import beats, chord
@@ -715,7 +687,7 @@ def music(R, man, only, plots):
                 if (top[3] - p0 + 7) % 12 == 0 and beat_at(t1) - end < 2.1 * max(1, sc):
                     landed.append((s, who, where(b0), where(beat_at(t1) % total), name(top[3])))
             for s2, l in notes.items():
-                if s2 in (s, 'tension', 'bass') or s == 'tension' or never_together(s, s2):
+                if s2 in (s, 'bass') or never_together(s, s2):
                     continue
                 for w2 in dict.fromkeys(q[0] for q in l):
                     if w2 in SINGERS and w2 != 'buzz':
@@ -755,8 +727,8 @@ def music(R, man, only, plots):
             ch = beats(m.T.chords)
             slot = [(b, k) for b in range(total) for k in (0, 1)]
             at = [min(G.at(b // G.meter + 1, b % G.meter + 1 + .5 * k) + .015, G.len - .25) for b, k in slot]
-            band = [s for s in x if s not in ('tension', 'drums')]
-            act = {s: heard(x[s] * LAMPS[7].get(s, 1), at) for s in band if s != 'bass'} | ({'tension': heard(x['tension'], at)} if 'tension' in x else {})
+            band = [s for s in x if s != 'drums']
+            act = {s: heard(x[s] * SOFT.get(s, 1), at) for s in band if s != 'bass'}
             if 'bass' in band:                                            # low notes need a longer look
                 act['bass'] = np.pad(heard(x['bass'], at, 28, 72, .25), ((0, 26), (0, 0)))[12:]
             level_ = np.max([act[s].max(0) for s in band], 0)
@@ -811,7 +783,7 @@ def music(R, man, only, plots):
             R.keep(f'{n} unwritten', round(share, 4))
         # ---- repetition
         if G.bars >= 16 and not hasattr(G, 'map'):
-            full = sum(x[s] * LAMPS[7].get(s, 1) for s in x if s != 'tension') if 'tension' in x else sum(x[s] for s in x if 'box' not in x or s in BAND)
+            full = sum(x[s] for s in x if 'box' not in x or s in BAND)
             S = same_bars(full, G)
             np.fill_diagonal(S, 0)
             twin = [(i + 1, int(np.argmax(S[i])) + 1, S[i].max()) for i in range(G.bars) if S[i].max() > .93]
@@ -819,27 +791,6 @@ def music(R, man, only, plots):
             ph = [lufs(full[int(i * 4 * G.meter * beat * SR):int((i + 1) * 4 * G.meter * beat * SR)]) for i in range(G.bars // 4)]
             R.put(len(twin) <= G.bars // 4 and nxt.mean() < .85, f'{n} variety', f'{G.bars - len(twin)} of {G.bars} bars have no twin, a bar is {1 - nxt.mean():.0%} different from the next one, phrases of 4 bars between {min(ph):.1f} and {max(ph):.1f} LUFS' + (f', twins: {", ".join(f"{a}={b}" for a, b, _ in twin)}' if twin else ''), 'at most a quarter of the bars twice')
             R.keep(f'{n} variety', dict(twins=[(a, b, round(float(c), 2)) for a, b, c in twin], next=round(float(nxt.mean()), 3), phrases=[round(p, 1) for p in ph]))
-        # ---- tension
-        if 'tension' in x:
-            pulse = lambda s, who: sorted({round(q[1] % G.len, 3) for q in notes[s] if q[0] == who and q[4] > .4})
-            (late, clear), (late2, clear2) = lag_of(x['tension'], pulse('tension', 'drums'), G), lag_of(x['drums'], pulse('drums', 'drums'), G)
-            R.put(clear > 4 and abs(late - late2) < 15, f'{n} tension keeps time', f'its {len(pulse("tension", "drums"))} beats come {late - late2:+.0f} ms against the drums of the duel (they stand out by {clear:.0f} and {clear2:.0f} sigma)', 'under 15 ms')
-            a = act['tension']
-            pedal = int(np.argmax([np.median(a[[q for q in range(len(a)) if (q + 40) % 12 == c]].sum(0)) for c in range(12)]))          # the held string may stay where it is
-
-            def inside(shift):
-                """How much of what is heard belongs to the chord of the duel, `shift` beats later."""
-                v = []
-                for j, (b, k) in enumerate(slot):
-                    pcs = chord(ch[(b + shift) % len(ch)])[0]
-                    if pcs:
-                        v.append((a[[q for q in range(len(a)) if (q + 40) % 12 in pcs | {pedal}], j].sum() / (a[:, j].sum() + 1e-9), slot[j]))
-                return v
-            fit = {d: float(np.mean([v for v, _ in inside(d)])) for d in range(-8, 9)}
-            other = max((v, d) for d, v in fit.items() if abs(d) > 1)
-            worst = sorted(inside(0))[:4]
-            R.put(fit[0] > .6 and fit[0] >= max(fit.values()) - .005, f'{n} tension harmony', f'{fit[0]:.0%} of what is heard belongs to the chord of the duel or is the held {NOTES[pedal]}; moved by {other[1]} beats it would be {other[0]:.0%}. Least at ' + ', '.join(f'{where(s_[0] + s_[1] * .5)} ({v:.0%} in {ch[s_[0]]})' for v, s_ in worst), 'over 60 %, and nowhere better than in its place')
-            R.keep(f'{n} tension', dict(late=round(late - late2, 1), clear=round(clear, 1), inside={str(k): round(v, 2) for k, v in fit.items()}))
         if plots:
             note_plot(plots / f'notes_{n}.png', n, x, notes, G, beat_at, voices)
 
@@ -870,24 +821,6 @@ def longest(slots):
         run = run + [q] if run and (q[0] * 2 + q[1]) - (run[-1][0] * 2 + run[-1][1]) == 1 else [q]
         best = max(best, run, key=len)
     return best
-
-
-def lag_of(x, times, G, hop=64, far=.12):
-    """How late the attacks in the sound are against a list of written times (ms), and how much that place stands out of all others: the written beats are slid over the rise of energy."""
-    p, _ = excite(x, 512, hop)
-    q = 10 * np.log10(p + 1e-8)
-    up = np.maximum(0, q[:, 4:] - q[:, :-4]).mean(0)
-    n = int(round(G.len * SR / hop))
-    up = np.pad(up, (2, 0))[:n]
-    up = np.pad(up, (0, n - len(up)))
-    train = np.zeros(n)
-    np.add.at(train, np.round(np.asarray(times) * SR / hop).astype(int) % n, 1)
-    c = np.fft.irfft(np.fft.rfft(up - up.mean()) * np.conj(np.fft.rfft(train)), n)
-    k = int(far * SR / hop)
-    i = np.arange(-k, k + 1)
-    best = i[np.argmax(c[i])]
-    rest = np.delete(c, np.arange(best - k, best + k + 1) % n)
-    return float(best * hop / SR * 1000), float(c[best] / (np.std(rest) + 1e-9))
 
 
 def same_bars(x, G):
@@ -1020,7 +953,7 @@ def effects(R, man, only, plots):
                 before = float(dB(np.sqrt((y[max(0, stop - int(.011 * SR)):max(1, stop - int(.007 * SR))] ** 2).mean()) + 1e-9) - pk)
                 R.put(first <= LEAD, f'{f} starts', f'{first:.1f} ms of nothing', f'under {LEAD:.0f}')
                 if n not in SWELL and kind == 'sfx':
-                    R.put(rise <= 60 or n in ('door', 'crash'), f'{f} attack', f'{rise:.0f} ms until it is there', 'quick', look=True)
+                    R.put(rise <= 60 or n == 'door', f'{f} attack', f'{rise:.0f} ms until it is there', 'quick', look=True)
                 R.put(dc < 1e-3, f'{f} DC', f'{dc:.5f}', 'none')
                 R.put(end < -55 and before < -20, f'{f} ends', f'last 3 ms {end:.0f} dB, 9 ms before it falls silent {before:.0f} dB against its peak', 'no hard cut')
                 R.put(tp <= -3 and pk >= -24, f'{f} peak', f'{pk:.1f} dB, true peak {tp:.1f}', 'about -6, small ones about -16')
@@ -1062,7 +995,7 @@ def effects(R, man, only, plots):
                 R.put(worst[0] < TWIN and worst[1] > 1.5, f'{n} variations', f'closest pair {worst[2]}: correlation {worst[0]:.2f}, {worst[1]:.1f} dB apart', f'under {TWIN}')
             table.append((n, c, l - around, most - around, lo))
     if plots and len(table) > 4:
-        level_plot(plots / 'effects_over_duel.png', table)
+        level_plot(plots / 'effects_over_music.png', table)
 
 
 def level_plot(path, table):

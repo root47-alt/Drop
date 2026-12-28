@@ -4,7 +4,7 @@
     python3 tools/audio/manifest.py
 
   sfx/ and hum/    name.mp3, or name_1.mp3 name_2.mp3 ... for variations (sorted as numbers: hum/note_1 to note_8 stay in order)
-  music/ and amb/  one small <track>.json next to the files: { "len": seconds, "pre": 0.5, "stems": { "bass": "music/duel_bass.mp3" } }
+  music/ and amb/  one small <track>.json next to the files: { "len": seconds, "pre": 0.5, "stems": { "bass": "music/late_bass.mp3" } }
                    other fields are copied when the game can use them (bpm, meter, bars, from, pan, doors)
 Files that belong to nothing and stems that are missing are reported. Exit code 1 if something is wrong.
 """

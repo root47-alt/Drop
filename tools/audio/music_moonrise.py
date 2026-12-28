@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """MOONRISE. About a minute and a half, 68 BPM, breathing. A minor, and at the very end A major.
 
-She hums the hook with nothing under it (1-3), again with one cello walking down below her (4-7), then the window opens: harp, strings, the long
-melody of the duel's middle part (8-15). It rises to one held chord (16-17). The hook a last time, every wrong note at home in its chord (18-19),
+She hums the hook with nothing under it (1-3), again with one cello walking down below her (4-7), then the window opens: harp, strings and one long
+melody (8-15). It rises to one held chord (16-17). The hook a last time, every wrong note at home in its chord (18-19),
 and the ninth note, A, lands (20). What follows is only breath: two waves on the last chord.
 
 The file loops as a whole (it ends in near silence, she starts again), or, if the player understands "from", only the last two waves repeat.

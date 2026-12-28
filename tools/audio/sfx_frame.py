@@ -3,11 +3,11 @@ The notes belong to the ladder of the lamps (src/table/ladder.ts): A C D E G. No
 """
 import numpy as np
 
-from sfx_cards import FX, fx, near
-from sfx_core import MAINS, Mix, N, T, burst, curve, decay, drift, fades, hz, lp, modes, norm, peak, pulse, room, svf
+from sfx_cards import fx, near
+from sfx_core import MAINS, Mix, N, T, curve, decay, fades, hz, modes, norm, peak, pulse, room, svf
 from sfx_counter import needles
 from sfx_lamps import crackle, lever, octaves, turntable
-from sfx_matter import air, filament, finger, friction, glass, mains, musicbox, snap, spring, squeak, switch, wood
+from sfx_matter import air, friction, glass, mains, musicbox, spring, switch
 from sfx_table import around
 
 LADDER = (57, 60, 62, 64, 67, 69, 72, 74, 76, 79, 81)

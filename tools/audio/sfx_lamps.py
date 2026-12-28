@@ -5,8 +5,8 @@ Everything electric hums at A, like all lamps of this game (MAINS).
 """
 import numpy as np
 
-from sfx_cards import FX, fx, near
-from sfx_core import MAINS, SR, Mix, N, T, burst, colour, curve, db, decay, drift, fades, hp, hz, lag, lp, modes, norm, peak, pulse, resonate, room, shelf, stereo, svf, white
+from sfx_cards import fx, near
+from sfx_core import SR, Mix, N, T, burst, curve, decay, drift, hp, hz, lag, lp, modes, norm, peak, pulse, resonate, room, svf, white
 from sfx_matter import air, bell, cloth, crackle, filament, finger, flutter, glass, leather, mains, musicbox, snap, spring, switch, wood
 from sfx_table import around
 

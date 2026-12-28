@@ -1,9 +1,9 @@
 """Light bulbs, electricity, and the card called Blackout. Bulbs hum at A (110 Hz): home is the lamp."""
 import numpy as np
 
-from sfx_core import MAINS, Mix, N, SR, T, burst, colour, curve, db, decay, drift, fades, grains, hp, hz, lag, lp, bp, modes, norm, peak, pulse, resonate, rms, rng, room, sat, shelf, stereo, svf, tap, tail_cut, white
-from sfx_cards import FX, fx, near
-from sfx_matter import air, bell, crackle, filament, finger, friction, glass, leather, mains, musicbox, smack, snap, squeak, switch, wood
+from sfx_core import MAINS, Mix, N, SR, T, colour, curve, decay, drift, fades, grains, hp, hz, lag, lp, modes, norm, pulse, resonate, room, sat, stereo, svf, white
+from sfx_cards import fx, near
+from sfx_matter import crackle, filament, friction, glass, leather, mains, musicbox, smack, snap, squeak, switch, wood
 from voice import phrase, sing
 
 
@@ -67,20 +67,6 @@ def bulb_squeak(v, r):
         m.add(glass(r, 2600 * r.uniform(.94, 1.06), .045, .12, .8, .6), t + dt, g)
         m.add(filament(r, .2, 1450, 50, .12), t + dt, g - 7)
     return near(m.out)
-
-
-@fx('bulb_buzz', peak=-9, loud=-21, floor=-50, firm=0)
-def bulb_buzz(v, r):
-    """1.2 seconds of a nervous bulb."""
-    n = N(1.2)
-    fl = 1 - .32 * np.clip(drift(n, r, 9, 1), 0, 2) - .18 * (np.sin(2 * np.pi * 27.5 * T(n)) > .55) * curve([(0, 0), (.5, 0), (.62, 1), (.78, 0), (1.2, 0)], n)
-    e = curve([(0, 0), (.035, 1), (1.06, .92), (1.2, 0)], n, .015)
-    m = Mix(1.2, 2)
-    m.add(norm(mains(n, r, MAINS * (1 + .004 * drift(n, r, 2, 1)), .95, .85, .3) * lag(fl, .004) * e), 0, 0)
-    m.add(norm(crackle(n, r, 26, e * np.clip(drift(n, r, 6, 1), 0, 2))), 0, -21, .2)
-    k = N(.9)
-    m.add(norm(modes(k, np.array([1480, 1935, 2610]), [.8, .6, .4], [1, .6, .3]) * np.sin(np.pi * np.arange(k) / k) * (1 + .5 * np.sin(2 * np.pi * 110 * T(k)))), .15, -24, -.2)
-    return room(m.out, -23, 'bedroom')
 
 
 @fx('bulb_kiss', 2, peak=-6, loud=-20)
@@ -270,60 +256,3 @@ def blackout_take(v, r):
     cold = colour(n, r, [(200, -24), (700, -9), (1500, 0), (3200, -7), (8000, -26)])
     m.add(stereo(norm(cold * pulse(n, .16, .16, .9, 1.6)), .3 * drift(n, r, 2, 1).clip(-1, 1)), at + .02, -22)
     return room(m.out, -13, 'dark', trim=-60)
-
-
-@fx('blackout_give', peak=-7, loud=-20, firm=0)
-def blackout_give(v, r):
-    """She took it. A card slides away, one bulb breathes in, and shoulders come down: C, E, B, all of them warm."""
-    m = Mix(1.4, 2)
-    n = N(.10)
-    m.add(norm(friction(n, r, curve([(0, .2), (.07, 1), (.10, 0)], n, .005), soft=.45)), 0, -9)
-    m.add(snap(r, .45, 1.0, low=2), .088, -3)
-    n = N(.55)
-    e = pulse(n, .16, .16, .39, 1.2)
-    m.add(stereo(norm(air(n, r, 420 + 520 * e, e, .7, .15)), 0), .10, -17)
-    n = N(1.05)
-    e = curve([(0, 0), (.14, 1), (.45, .7), (1.05, 0)], n, .03)
-    m.add(norm(swell(n, r, e, buzz=.1, tilt=1.25, open_=260 + 1300 * e)), .10, -17)
-    for t, nte, g, p in ((.115, 60, -8, -.25), (.138, 64, -8, .1), (.170, 71, -8, -.1), (.222, 76, -9, .3)):
-        m.add(musicbox(hz(nte), 1.1, 1, r, soft=.85), t, g, p)
-    m.add(glass(r, 3000, .14, .4, .7, .4), .115, -14, .2)
-    return near(m.out, -17)
-
-
-@fx('heartbeat', peak=-6, loud=-22, floor=-46, firm=1.0)
-def heartbeat(v, r):
-    """Lub-dub, from the inside. The knock between 200 and 600 Hz is there for small speakers."""
-    m = Mix(.62)
-    for t, f0, g, d in ((0, 62, 0, .034), (.258, 76, -3.5, .026)):
-        n = N(.28)
-        q = T(n)
-        ph = 2 * np.pi * np.cumsum(f0 * (1 + 1.3 * np.exp(-q / .014))) / SR
-        b = (np.sin(ph) + .5 * np.sin(2 * ph) + .3 * np.sin(3 * ph)) * np.exp(-q / d) * np.clip(q / .005, 0, 1)
-        m.add(norm(lp(sat(b * 1.6), 900)), t, g - 5)
-        m.add(norm(modes(n, np.array([212, 318, 455, 640]) * (1 + .14 * (t > 0)), [.075, .06, .045, .03], [1, .9, .7, .4]) * np.clip(q / .004, 0, 1)), t + .002, g - 1)
-        m.add(norm(lp(white(n, r), 1100) * decay(n, .05) * np.clip(q / .004, 0, 1)), t, g - 10)
-    return m.out
-
-
-@fx('rise', peak=-8, loud=-20, floor=-60, fout=.03, firm=0)
-def rise(v, r):
-    """Three seconds of held breath: air creeping in, a filament starting to sing, the hum leaning up a half step. Then it stops."""
-    L = 3.0
-    n = N(L)
-    t = T(n)
-    u = t / L
-    m = Mix(L + .05, 2)
-    e = (.05 + .95 * u ** 1.7) * np.clip((L - .012 - t) / .025, 0, 1)
-    for ch, pan in ((0, -.7), (1, .7)):
-        x = colour(n, r, [(150, -16), (400, -4), (900, 0), (2000, -3), (5000, -12), (10000, -26)])
-        x = svf(x, 380 * 2 ** (2.3 * u ** 1.3), 1.5, 'band') + .25 * svf(x, 1100 * 2 ** (1.6 * u), 3, 'band')
-        m.add(norm(x * e * (1 + .10 * np.sin(2 * np.pi * (1.1 * t + .9 * t * u)))), 0, -8, pan)
-    h = mains(n, r, MAINS * 2 ** (u ** 2 / 12), 1.0, .6, .15)
-    m.add(norm(svf(h, 220 + 2600 * u ** 2, .7, 'low') * (u ** 1.3) * np.clip((L - .012 - t) / .02, 0, 1)), 0, -9)
-    for f, g, p, bt in ((659.3, -11, -.35, 1.3), (987.8, -13, .35, 1.7), (1318.5, -16, 0, 2.3)):       # E, B, E: glass rims
-        s = np.sin(2 * np.pi * np.cumsum(f * 2 ** (u ** 2 / 12 * .5)) / SR) + .7 * np.sin(2 * np.pi * np.cumsum(f * 1.0032 * 2 ** (u ** 2 / 12 * .5)) / SR)
-        m.add(norm(s * u ** 2.2 * (1 + .25 * np.sin(2 * np.pi * bt * (1 + 1.5 * u) * t)) * np.clip((L - .012 - t) / .02, 0, 1)), 0, g, p)
-    trem = .5 + .5 * np.sin(2 * np.pi * np.cumsum(3 + 9 * u ** 1.5) / SR)
-    m.add(norm(crackle(n, r, 5 + 60 * u ** 3, u ** 2 * trem)), 0, -24, .2)
-    return room(m.out, -17, 'dark', trim=-60)

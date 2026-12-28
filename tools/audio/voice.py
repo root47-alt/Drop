@@ -394,13 +394,6 @@ def sing(h, r, bright=0.0):
     return y, lead
 
 
-# test gestures that copy the outline of two real hums, only used for measuring
-TEST = {
-    'question': Hum(st=[(0, -.4), (.1, -.6), (.25, -1.3), (.34, -1), (.42, 3.5), (.5, 10), (.58, 12)], amp=[(0, -30), (.04, -4), (.12, 0), (.42, 0), (.5, -4), (.58, -22), (.62, -45)], rd=[(0, 1.5), (.1, 1.05), (.45, 1.2), (.6, 2.2)]),
-    'pensive': Hum(st=[(0, 7.6), (.1, 7), (.3, 2.5), (.5, -2), (.65, -4), (.78, -4)], amp=[(0, -26), (.04, -5), (.15, -2), (.35, 0), (.6, -2), (.74, -12), (.8, -40)], rd=[(0, 1.4), (.1, 1.0), (.6, 1.1), (.8, 2.2)], breath=[(.74, .5, -24, 'out')]),
-}
-
-
 # ---------------------------------------------------------------- drawing gestures
 ONSET = {'soft': (.060, 2.1, -30), 'h': (.034, 1.9, -26), 'v': (.045, 2.4, -13), 'firm': (.020, 1.2, -40), 'stop': (.009, .95, -42)}     # rise time, Rd, air
 ENDING = {'fade': (.120, 2.3), 'open': (.065, 1.9), 'cut': (.018, 1.2), 'puff': (.040, 1.8), 'hang': (.200, 2.1)}
@@ -540,13 +533,6 @@ def moods():
             P((0, .23, [(0, -1.4), (.4, -2.4), (1, -2.8)], -3, 'soft', 'open'), (.295, .36, [(0, -.4), (.35, 3.4), (.7, 4.4), (1, 6)], 0, 'v', 'open'), rd=1.12, tongue=[(0, .3), (.5, .05)]),
             P((0, .13, [(0, 1.6), (1, 2)], -4, 'firm', 'open'), (.18, .27, [(0, 5), (.25, 7.2), (1, 1.6)], 0, 'v', 'open'), rd=.98),
         ],
-        # mm-mm: high, low, the throat shuts between
-        'no': [
-            P((0, .15, [(0, 4.6), (.5, 5), (1, 3.8)], -1, 'firm', 'cut'), (.205, .28, [(0, .8), (.4, 0), (1, -2.4)], 0, 'stop', 'fade'), rd=1.02),
-            P((0, .19, [(0, 2.2), (.5, 2.8), (1, 1.4)], -1, 'soft', 'cut'), (.255, .34, [(0, -1.4), (.4, -2), (1, -4)], 0, 'stop', 'fade'), rd=1.0, tongue=[(0, .4), (.5, .1)]),
-            P((0, .13, [(0, 3), (1, 2.6)], -2, 'firm', 'cut'), (.185, .13, [(0, 0), (1, -.6)], -2, 'stop', 'cut'), (.37, .32, [(0, 2.4), (.3, 3), (1, -.6)], 0, 'stop', 'fade'), rd=1.02),
-            P((0, .11, [(0, 6), (1, 5)], -1, 'firm', 'cut'), (.165, .24, [(0, 2), (.3, 1.4), (1, -3)], 0, 'stop', 'puff'), rd=.96),
-        ],
         # thinking: level, long, undecided
         'hmm': [
             P((0, .90, [(0, .4), (.12, -.8), (.4, -1.2), (.6, -.6), (.85, -1.4), (1, -2.4)], 0, 'h', 'fade'), rd=1.12, tongue=[(0, 0), (.45, .5), (.9, .2)]),
@@ -588,14 +574,12 @@ def moods():
     }
 
 
-def melody(notes, r, style='room', slide=.085, late=.03):
+def melody(notes, r, slide=.085):
     """Hum any tune. notes: [(start s, length s, midi, options)], options: h (breathy start), join (sung on from the last
     note), late (seconds), vib (cents), lift (semitones at the very end), dB, straight (no wander). Returns (signal, lead-in)."""
-    dark = style == 'dark'
     st, amp, rd, asp, br = [], [], [], [], []
     vib = []
-    base = 2.0 if dark else 1.2
-    air = -17 if dark else -36
+    base, air = 1.2, -36
     for i, (t, d, m, o) in enumerate(notes):
         s0 = m - 57
         t = t + o.get('late', 0)
@@ -609,11 +593,11 @@ def melody(notes, r, style='room', slide=.085, late=.03):
             amp += [(t - .012, lv - 3.2), (t + .05, lv - .6)]
         else:
             st += [(t - .01, s0 - o.get('scoop', 1.3)), (t + .075 + o.get('late', 0), s0 + .12), (t + .15, s0)]
-            amp += [(t - .012, -56), (t + .016, lv - 11), (t + (.055 if dark else .038), lv - 2)]
+            amp += [(t - .012, -56), (t + .016, lv - 11), (t + .038, lv - 2)]
             rd += [(t, base + .7), (t + .07, base)]
             asp += [(t, air + 8), (t + .08, air)]
             if o.get('h', True):
-                br.append((t - .085, .12, lv - (17 if dark else 25), 'out'))
+                br.append((t - .085, .12, lv - 25, 'out'))
         st = [q for k, q in enumerate(st) if k == 0 or q[0] > st[k - 1][0] + .003]
         stay = end - slide * .5 if nxt and nxt[3].get('join') else end
         if stay > st[-1][0] + .02:
@@ -626,7 +610,7 @@ def melody(notes, r, style='room', slide=.085, late=.03):
         if o.get('vib'):
             vib.append((t, end, o['vib']))
     fix = lambda p: [q for k, q in enumerate(sorted(p)) if k == 0 or q[0] > sorted(p)[k - 1][0] + .002]
-    h = Hum(st=fix(st), amp=fix(amp), rd=fix(rd), asp=fix(asp), breath=br, round=.030, drift=9 if not dark else 14, tongue=[(0, .12), (notes[-1][0], .3)], jit=.0008 if not dark else .0012, end=notes[-1][0] + notes[-1][1] + .02)
+    h = Hum(st=fix(st), amp=fix(amp), rd=fix(rd), asp=fix(asp), breath=br, round=.030, drift=9, tongue=[(0, .12), (notes[-1][0], .3)], jit=.0008, end=notes[-1][0] + notes[-1][1] + .02)
     h.vibs = vib
     return h
 
@@ -648,23 +632,13 @@ def hook_notes(beat, swing=.63, plain=True):
 
 
 def songs():
-    """sing: the hook in the tempo of the duel. sing_dark: slower, close to the ear, more breath than voice."""
-    t = hook()['tempo']
-    out = []
-    for i in (1, 2):
-        out.append((f'sing_{i}', melody(hook_notes(60 / t, plain=i == 1), rng('sing', i)), 'room'))
-    for i, bpm in ((1, 84), (2, 78)):
-        h = melody(hook_notes(60 / bpm, swing=.60, plain=i == 1), rng('sing dark', i), 'dark', slide=.12)
-        h.breath.append((-.62, .50, -13, 'in'))
-        h.breath.append((h.end - .04, .60, -19, 'out'))
-        if i == 2:                                            # she takes a second breath before the lie
-            h.breath.append((hook_notes(60 / bpm, .60)[3][0] - .30, .22, -18, 'in'))
-        out.append((f'sing_dark_{i}', h, 'dark'))
-    return out
+    """`sing`: the whole hook, twice."""
+    beat = 60 / hook()['tempo']
+    return [(f'sing_{i}', melody(hook_notes(beat, plain=i == 1), rng('sing', i))) for i in (1, 2)]
 
 
 def notes():
-    """Eight short soft notes from the scale of the duel, for the fan of cards."""
+    """Eight short soft notes from the scale of the hook, one after the other upwards."""
     for i, m in enumerate(hook()['scale']['midi'], 1):
         s0 = m - 57
         hi = max(0, s0 - 7) / 7
@@ -678,8 +652,8 @@ def takes():
     for mood, hs in moods().items():
         for i, h in enumerate(hs, 1):
             out[f'{mood}_{i}'] = (h, rng('hum ' + mood, i), 'room')
-    for name, h, kind in songs():
-        out[name] = (h, rng(name), kind)
+    for name, h in songs():
+        out[name] = (h, rng(name), 'room')
     for name, h in notes():
         out[name] = (h, rng(name), 'note')
     return out
@@ -700,14 +674,11 @@ LIFT = {'sad': 2.5, 'sleepy': 3.0}
 
 
 def finish(y, kind='room', mood=''):
-    """A little of her room around the voice, then the level. dark: right at your ear."""
+    """A little of her room around the voice, then the level."""
     if mood in LIFT:
         y = shelf(y, 700, LIFT[mood])
     if mood == 'gasp':
         y = peak(y, 4300, -3.0, .8)                            # the edge that would hurt at this level
-    if kind == 'dark':
-        x = room(shelf(y, 260, 2.5, high=False), -25, 'dark')
-        return master(_head(x), -7, -20, fin=.008, fout=.08, floor=-58, low=80)
     y = shelf(y, 330, 2.2, high=False)                         # chest
     if kind == 'note':
         return master(_head(room(y, -25, 'bedroom')), -9, -21, fin=.002, fout=.03, floor=-52, low=80)

@@ -6,7 +6,7 @@ from music_core import *
 
 class Track:
     """stems: {name: (function returning a periodic stereo array, target LUFS)}. tape: (wow cents, flutter cents)."""
-    def __init__(self, name_, grid, stems, tape=(3.5, .8), full=None, total=-18.0, chords=None, key='A minor', quality=3, mono=(), folder='music', info=None, frm=None, alone=('hum', 'tension'), ceil=-2.6):
+    def __init__(self, name_, grid, stems, tape=(3.5, .8), full=None, total=-18.0, chords=None, key='A minor', quality=3, mono=(), folder='music', info=None, frm=None, alone=('hum',), ceil=-2.6):
         self.name, self.grid, self.stems, self.tape, self.total, self.chords, self.key, self.quality, self.mono, self.folder, self.info, self.frm, self.alone, self.ceil = name_, grid, stems, tape, total, chords, key, quality, mono, folder, info or {}, frm, alone, ceil; self.full = full or [s for s in stems if s != 'tension']
 
     def path(self, s): return TMP / f'{self.name}_{s}.npy'
@@ -23,7 +23,7 @@ class Track:
         for s, (_, lv) in self.stems.items():
             x = np.load(self.path(s)).astype(float); x = x - x.mean(0); x = x * db(lv - lufs(x)); out[s] = warp(x, sh) if sh is not None else x
         f = sum(out[s] for s in self.full); g = db(self.total - lufs(f)); out = {s: x * g for s, x in out.items()}
-        # One bus compressor for the band: every stem gets the same gain curve, so layers still add up exactly. The voice and the tension stay out of it, they also play alone.
+        # One bus compressor for the band: every stem gets the same gain curve, so layers still add up exactly. The voice stays out of it, it also sings alone.
         band = [s for s in self.full if s not in self.alone] or self.full
         for _ in range(2):
             f = sum(out[s] for s in band); gc = comp(np.concatenate([f[-SR * 3:], f]), -17, 1.8, .012, .2, 8, ret=True)[SR * 3:]; y = f * gc[:, None] + sum(out[s] for s in self.full if s not in band); y2 = limit(y, self.ceil); m = np.abs(y).max(1); lim = np.where(m > 1e-5, np.abs(y2).max(1) / np.maximum(m, 1e-5), 1.0); k = db(self.total - lufs(y2))

@@ -9,7 +9,7 @@ Needs (not in the repository, all free for commercial use, see public/audio/LICE
 Everything is written as notes in plain text (see `bars`) and rendered here. Loops are periodic: whatever rings over the end comes back at the start.
 Units: seconds, MIDI numbers, linear gain, float arrays (n, 2) at 44.1 kHz.
 """
-import ctypes, glob, json, os, pathlib, re, subprocess, zlib
+import ctypes, glob, json, os, pathlib, re, subprocess, tempfile, zlib
 import numpy as np
 import soundfile as sf
 from numba import njit
@@ -19,8 +19,8 @@ from scipy.signal import fftconvolve
 SR = 44100
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / 'public' / 'audio'
-SMP = pathlib.Path(os.environ.get('MGB_SAMPLES', '/tmp/claude-0/s/526822425406/scratchpad/audio/composer/smp'))
-TMP = pathlib.Path(os.environ.get('MGB_TMP', '/tmp/claude-0/s/526822425406/scratchpad/audio/composer/tmp')); TMP.mkdir(parents=True, exist_ok=True)
+SMP = pathlib.Path(os.environ.get('MGB_SAMPLES', pathlib.Path.home() / 'mgb-samples'))
+TMP = pathlib.Path(os.environ.get('MGB_TMP', pathlib.Path(tempfile.gettempdir()) / 'mgb-audio')); TMP.mkdir(parents=True, exist_ok=True)     # finished stems and loaded samples: a second run is much faster
 FRAME = 1152                                                  # samples in one mp3 frame
 SF2 = {'mus': '/usr/share/sounds/sf2/MuseScore_General_Full.sf2', 'flu': '/usr/share/sounds/sf2/FluidR3_GM.sf2'}
 PRE = 0.5
@@ -434,13 +434,6 @@ def make_room(size=(3.6, 4.3, 2.5), rt=(0.42, 0.36, 0.22), pre=0.0, bright=6500,
     for (lo, hi), q in zip(((40, 260), (260, 2600), (2600, bright)), rt):
         for ch in range(2): x = r.standard_normal(n); x = signal.sosfilt(signal.butter(2, [lo, min(hi, 20000)], 'band', fs=SR, output='sos'), x); tail[:, ch] += x * 10 ** (-3 * np.maximum(t - pre, 0) / q)
     tail *= on[:, None]; tail /= np.sqrt((tail ** 2).sum(0).mean()); e = np.sqrt((out ** 2).sum(0).mean()) + 1e-9; out = out / e * er * .7 + tail * late; return out / np.sqrt((out ** 2).sum(0).mean())
-
-
-def reverb(x, ir, wet=0.2, dry=1.0, lo=None, hi=None):
-    y = np.stack([fftconvolve(x[:, c], ir[:, c]) for c in range(2)], 1)[:len(x) + len(ir)]; y = y[:max(len(x), 1)] if len(y) > len(x) else y
-    if lo: y = hp(y, lo)
-    if hi: y = lp(y, hi)
-    return x * dry + y * wet
 
 
 # ------------------------------------------------------------------ loops and tape

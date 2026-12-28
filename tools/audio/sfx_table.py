@@ -5,9 +5,9 @@ there are many variations of each, and whatever comes several times in a row cli
 """
 import numpy as np
 
-from sfx_cards import FX, fx, near
-from sfx_core import Mix, N, T, burst, curve, db, decay, drift, fades, hp, hz, lp, modes, norm, peak, pulse, room, shelf, svf, white
-from sfx_matter import air, crackle, finger, flutter, friction, glass, snap, spring, switch, wood
+from sfx_cards import fx, near
+from sfx_core import Mix, N, T, burst, curve, decay, drift, hp, lp, modes, norm, peak, pulse, room, shelf, svf, white
+from sfx_matter import air, crackle, finger, flutter, friction, snap, spring, switch, wood
 
 
 def around(centre, spread, v, count):

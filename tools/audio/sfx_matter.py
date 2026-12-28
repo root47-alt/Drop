@@ -5,7 +5,7 @@ gone after 15 ms, its low end lasts 40 to 90 ms, and friction is a hiss that cli
 """
 import numpy as np
 
-from sfx_core import MAINS, N, SR, T, burst, colour, curve, db, decay, drift, fades, grains, hp, lag, lp, bp, modes, norm, peak, pulse, resonate, rms, sat, stereo, svf, tap, white
+from sfx_core import MAINS, N, SR, T, burst, colour, db, decay, drift, fades, grains, hp, lp, modes, norm, peak, resonate, rms, svf, tap, white
 
 
 # ---------------------------------------------------------------- paper
@@ -125,6 +125,21 @@ def bell(r, f=BELL, t60=0.5, hits=((0, 1),), sec=0.8, sour=1.0):
         y += resonate(x, f * ra * s * (1 + sour * r.uniform(-.006, .006, 6)), t60 * np.array([.9, .7, .7, .65, .4, .3]), np.array([.42, .10, .8, .67, .38, .26]) * g)
     c = resonate(x, [5200, 9400, 12600], [.007, .005, .004], [.5, .5, .4])
     return norm(y + .6 * c)
+
+
+def cup(r, f, hits, sec, ratio, amps, t60):
+    """A small brass cup, struck: one low note that stays and a handful of notes far above it that do not. (Eight partials side by side, struck in an even beat, make a telephone.)"""
+    n = N(sec)
+    y = np.zeros((n, 2))
+    beat = .0011 * np.array([1, .6, -.8, .5, -.4])
+    for t, g in hits:
+        i = N(t)
+        w = np.array(amps) * r.uniform(.55, 1, 5) * g
+        w[0] = amps[0] * g
+        ex = tap(.00010 + .00008 * (1 - g), n - i, .3)
+        for c in (0, 1):
+            y[i:, c] += resonate(ex, np.array(ratio) * f * (1 + beat * (1 if c else -1)), t60, w)
+    return norm(y)
 
 
 # ---------------------------------------------------------------- electricity
@@ -263,7 +278,7 @@ def squeak(n, r, freq, amp, rough=0.35, dry=0.25, body=((1850, 7), (3100, 9), (4
     return y * np.broadcast_to(amp, n)
 
 
-# ---------------------------------------------------------------- small instruments for results (all in the key of the hook)
+# ---------------------------------------------------------------- small instruments (all in the key of the hook)
 def musicbox(f, sec=1.4, vel=1.0, r=None, bend=None, soft=0.0):
     """One tooth of a music box comb: pin release, then steel with a second mode far above."""
     n = N(sec)

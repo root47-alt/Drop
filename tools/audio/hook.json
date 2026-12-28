@@ -131,7 +131,7 @@
  ],
  "feel": "Lazy: the long notes arrive 20 to 40 ms late, with a small slide up into them. The C# is held a little straighter and sweeter than everything else, as if nothing was wrong. The last note hangs, with a tiny lift at its end, like a question.",
  "scale": {
-  "why": "A dorian/natural mix that fits every bar of the duel tracks",
+  "why": "A dorian/natural mix: every note sits well under or over the hook",
   "names": [
    "A3",
    "B3",
@@ -181,34 +181,6 @@
     2
    ],
    "chord_at_end": "E9 (E G# B D F#)"
-  },
-  "lose": {
-   "idea": "The honest half, sagging. Every note slides down into the next one, the last one is a bulb going out.",
-   "names": [
-    "E4",
-    "A3",
-    "C4",
-    "D#4",
-    "D4",
-    "B3"
-   ],
-   "midi": [
-    64,
-    57,
-    60,
-    63,
-    62,
-    59
-   ],
-   "beats": [
-    0,
-    0.63,
-    1,
-    2,
-    2.5,
-    3
-   ],
-   "chord_at_end": "Fmaj7 (F A C E) or E7b9"
   }
  }
 }

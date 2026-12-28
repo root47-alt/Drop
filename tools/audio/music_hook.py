@@ -37,7 +37,7 @@ CANDIDATES = [
     ('stairs down',   'E4 C4 A3- E4 C#4x A3- D4 B3',       'Good calls, but the long notes are home. The ninth note would be no news. Out.'),
     ('mirror',        'A3 C4 E4- E4- C#4x A3 D4 B3',       'Up in minor, down in major. Clever on paper, a bugle in the ear. Out.'),
     ('elise',         'E4 D#4x E4 C4 A3- C4 D4 B3',        'Wrong note as a neighbour of the fifth: everybody had that piano lesson. Out.'),
-    ('cellar door',   'E4 C4 A3- D#4x C4 A3- D4 B3',       'Tritone instead of major third. Sounds evil, not fibbing. Out as hook, kept as the creeping line of the tension layer.'),
+    ('cellar door',   'E4 C4 A3- D#4x C4 A3- D4 B3',       'Tritone instead of major third. Sounds evil, not fibbing. Out.'),
     ('detective',     'A3 B3 C4 E4 D#4x E4- C4 B3',        'Every cartoon burglar ever. The wrong note is only decoration. Out.'),
     ('long sigh',     'E4- C4 B3 C4 A3- C#4x D4- B3',      'The best tune of the losers, but you cannot tap it and the lie passes too fast. Its shape lives on in the B part.'),
     ('sixth',         'E3 C4 B3 G#3 A3 C#4x D4 B3',        'Starts with a jump of a sixth. A ballad, and nobody hits that in the shower. Out.'),
@@ -70,10 +70,9 @@ def data():
         'tap': 'x x X - - - x x X - - - X - X -',
         'chords': [{'beat': 0, 'chord': 'Am', 'bass': 'A'}, {'beat': 4, 'chord': 'A7', 'bass': 'G'}, {'beat': 6, 'chord': 'Dm', 'bass': 'F'}, {'beat': 7, 'chord': 'E7', 'bass': 'E'}],
         'feel': 'Lazy: the long notes arrive 20 to 40 ms late, with a small slide up into them. The C# is held a little straighter and sweeter than everything else, as if nothing was wrong. The last note hangs, with a tiny lift at its end, like a question.',
-        'scale': {'why': 'A dorian/natural mix that fits every bar of the duel tracks', 'names': ['A3', 'B3', 'C4', 'D4', 'E4', 'G4', 'A4', 'B4'], 'midi': [57, 59, 60, 62, 64, 67, 69, 71]},
+        'scale': {'why': 'A dorian/natural mix: every note sits well under or over the hook', 'names': ['A3', 'B3', 'C4', 'D4', 'E4', 'G4', 'A4', 'B4'], 'midi': [57, 59, 60, 62, 64, 67, 69, 71]},
         'jingles': {
             'win':  {'idea': 'The sweet half, going up, stopping on the step before home with a wink. Fast triplets at 112, bells and harpsichord.', 'names': ['E4', 'A4', 'C#5', 'E5', 'D5', 'B5'], 'midi': [64, 69, 73, 76, 74, 83], 'beats': [0, 0.333, 0.667, 1, 1.667, 2], 'chord_at_end': 'E9 (E G# B D F#)'},
-            'lose': {'idea': 'The honest half, sagging. Every note slides down into the next one, the last one is a bulb going out.', 'names': ['E4', 'A3', 'C4', 'D#4', 'D4', 'B3'], 'midi': [64, 57, 60, 63, 62, 59], 'beats': [0, 0.63, 1, 2, 2.5, 3], 'chord_at_end': 'Fmaj7 (F A C E) or E7b9'},
         },
     }
 

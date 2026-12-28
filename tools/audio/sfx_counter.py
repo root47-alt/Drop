@@ -1,10 +1,9 @@
-"""Watt's counter between two nights: a till that is older than he is, a drawer full of lamps, a doorbell. And the tricks he sells, when you use them."""
+"""Watt's counter between two nights: a till that is older than he is, a drawer full of lamps, a doorbell."""
 import numpy as np
 
-from sfx_cards import FX, fx, near
-from sfx_core import MAINS, Mix, N, T, burst, colour, curve, decay, drift, grains, hz, lp, modes, norm, peak, pulse, resonate, room, svf, tap, white
-from sfx_matter import air, cloth, crackle, filament, finger, friction, glass, mains, musicbox, snap, spring, squeak, switch, wood
-from sfx_phone import cup
+from sfx_cards import fx
+from sfx_core import MAINS, Mix, N, burst, colour, curve, decay, drift, grains, hz, norm, peak, pulse, resonate, room, svf, tap
+from sfx_matter import air, cloth, cup, finger, friction, glass, mains, musicbox, snap, spring, squeak, switch, wood
 from sfx_table import around
 
 TIN = np.array([380, 640, 1010, 1490, 2270, 3150, 4420])
@@ -178,6 +177,19 @@ def shop_sticker(v, r):
     return room(m.out, -20, 'shop', trim=-54)
 
 
+# ---------------------------------------------------------------- the door
+@fx('shop', peak=-7, loud=-20, floor=-52)
+def shop(v, r):
+    """A door, and a brass bell on a spring that has been waiting all day. It swings as it likes."""
+    m = Mix(2.1, 2)
+    m.add(switch(r, .55, .1, .018), 0, -13, -.2)
+    m.add(wood(r, .3, .8, .3, 1.3), .012, -12, -.2)
+    m.add(cup(r, 1740, ((.06, 1.0), (.215, .55), (.365, .8), (.60, .45), (.98, .22)), 2.0, (1, 3.17, 3.36, 5.39, 6.46), (.35, .75, 1, .4, .35), [1.44, .72, .68, .36, .25]), 0, -1)
+    s = spring(r, 190, 11, .10, .8, 1.0, .02)                                                          # the coil it hangs from
+    m.add(norm(peak(s, 900, 5, 1)), .06, -26, .1)
+    return room(m.out, -14, 'shop', trim=-54)
+
+
 @fx('shop_leave', 2, peak=-8, loud=-22, floor=-52, fout=.05)
 def shop_leave(v, r):
     """The door, the bell above it, a mouthful of night air, and the door again."""
@@ -192,93 +204,3 @@ def shop_leave(v, r):
     m.add(norm(burst(.16, r, [-3, 0, -2, -6, -11, -16, -22, -30], [80, 60, 42, 28, 18, 12, 8, 5], rise=.0006)), .74, -5, .3)
     m.add(switch(r, .5, .1, .014), .752, -14, .3)
     return room(m.out, -16, 'shop', trim=-54)
-
-
-# ---------------------------------------------------------------- the tricks that had no sound of their own yet
-@fx('t_magnifier', peak=-9, loud=-22, firm=0)
-def t_magnifier(v, r):
-    """fwp, tiiing. A lens comes out of its cloth and catches the light."""
-    m = Mix(.9, 2)
-    n = N(.10)
-    m.add(norm(cloth(n, r, pulse(n, .05, .05, .05), .7)), 0, -8, -.1)
-    k = N(.7)
-    lens = np.array([1760, 2637, 4698, 6271])
-    m.add(norm(modes(k, lens, [.55, .40, .20, .12], [1, .55, .3, .15], glide=1 + .10 * np.clip(T(k) / .16, 0, 1) - .04)), .09, -5, .1)
-    m.add(norm(modes(k, lens * 1.003, [.55, .40, .20, .12], [1, .55, .3, .15])), .09, -12, -.3)
-    return near(m.out, -18)
-
-
-@fx('t_plugs', peak=-9, loud=-22, firm=0)
-def t_plugs(v, r):
-    """skwp. skwp. Pardon?"""
-    m = Mix(.6, 2)
-    for t, side, low in ((0, -.7, 640), (.17, .7, 760)):
-        n = N(.075)
-        m.add(norm(squeak(n, r, curve([(0, low), (.075, low * 1.7)], n), pulse(n, .05, .05, .025), .3, .3, ((900, 6), (1700, 5)))), t, -7, side)
-        k = N(.06)
-        m.add(norm(modes(k, [330, 560], [.045, .03], [1, .5], glide=1 - .35 * np.clip(T(k) / .04, 0, 1))), t + .072, -2, side)
-    return near(m.out, -20)
-
-
-@fx('t_gloves', peak=-7, loud=-21)
-def t_gloves(v, r):
-    """eeeek-FWAP. Rubber gloves, all the way up to the elbow."""
-    m = Mix(.7, 2)
-    n = N(.20)
-    m.add(norm(squeak(n, r, curve([(0, 420), (.20, 830)], n), pulse(n, .16, .16, .04), .5, .4, ((1100, 6), (2100, 7)))), 0, -11)
-    m.add(norm(burst(.12, r, [-10, -5, -1, 0, -2, -5, -10, -18], [50, 40, 28, 20, 14, 9, 6, 4], rise=.0001)), .205, 0)
-    k = N(.16)
-    m.add(norm(modes(k, [196, 370, 640], [.11, .06, .035], [1, .7, .4], glide=1 + .5 * decay(k, .08))), .205, -4)
-    m.add(snap(r, .7, .8, 0, .06), .205, -6)
-    return near(m.out, -18)
-
-
-@fx('t_box', peak=-8, loud=-21, firm=.5)
-def t_box(v, r):
-    """A carton of bulbs is shaken and opened, and they all look up."""
-    m = Mix(1.2, 2)
-    for i in range(3):                                                                                    # shaken
-        t = .085 * i
-        m.add(wood(r, .2, 1.5 * (1 + .05 * i), .1), t, -9, -.1)
-        for _ in range(3):
-            m.add(glass(r, r.uniform(1800, 3000), .07, .2, .6, .3), t + r.uniform(0, .04), -15 - r.uniform(0, 4), r.uniform(-.5, .5))
-    n = N(.09)
-    m.add(norm(friction(n, r, pulse(n, .05, .05, .04), .3, .7, .5)), .27, -9)                                 # the lid
-    m.add(snap(r, .5, 1.25, 3), .35, -6)
-    for i, note in enumerate((69, 76, 81, 88)):                                                           # and light
-        m.add(musicbox(float(hz(note)), .6, 1, r, soft=.5), .40 + .045 * i, -8 - i, -.4 + .27 * i)
-    k = N(.45)
-    m.add(norm(svf(mains(k, r), curve([(0, 300), (.12, 2400), (.45, 500)], k), .9, 'low') * pulse(k, .10, .10, .34)), .38, -11)
-    return near(m.out, -18)
-
-
-@fx('t_coffee', peak=-9, loud=-22, firm=0)
-def t_coffee(v, r):
-    """A cup, a pot, and the note that climbs while the cup is getting full."""
-    m = Mix(1.3, 2)
-    m.add(cup(r, 1175, ((0, 1.0),), .4, (1, 2.7, 3.4, 5.1, 6.6), (.8, .8, .5, .3, .2), [.20, .14, .10, .07, .05]), 0, -9, -.1)
-    n = N(.70)
-    rises = curve([(0, 520), (.70, 1250)], n, exp=True)
-    pour = grains(n, r, 900, pulse(n, .10, .10, .55), 1.6)
-    m.add(norm(svf(pour, rises, 7, 'band')), .10, -4, .05)
-    m.add(norm(svf(pour, rises * 2.1, 5, 'band')), .10, -13, .05)
-    m.add(norm(lp(white(n, r), 700) * pulse(n, .10, .10, .55)), .10, -20)
-    for t, f in ((.80, 980), (.90, 1240)):                                                                # the last two drops
-        k = N(.07)
-        m.add(norm(modes(k, [f], [.05], [1], glide=1 + .6 * np.clip(T(k) / .045, 0, 1) ** 2)), t, -9)
-    return near(m.out, -18)
-
-
-@fx('t_alarm', peak=-9, loud=-22, floor=-52, firm=0)
-def t_alarm(v, r):
-    """drrrrrring-CLAP. A small alarm clock with two bells and a hammer that cannot decide. A hand ends it."""
-    m = Mix(1.1, 2)
-    t = 0.0
-    while t < .52:
-        for f, side in ((1980, -.35), (2210, .35)):
-            m.add(norm(resonate(tap(.0002, N(.2), .2), np.array([f, f * 2.32, f * 3.9]) * r.uniform(.998, 1.002, 3), [.15, .08, .04], [1, .5, .25])), t, -9 - r.uniform(0, 2) - 5 * (t < .03), side)
-            t += .021 * r.uniform(.92, 1.08)
-    m.add(finger(r), .53, -3)
-    m.add(wood(r, .3, 1.2, .2), .531, -4)
-    m.add(norm(peak(spring(r, 520, 17, .1, .3, .4, .05), 1200, 5, 1)), .56, -22)
-    return near(m.out, -18)

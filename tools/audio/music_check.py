@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Ears for somebody who cannot listen: chords bar by bar, layer prefixes, balance, loop seam, decoded files.
 
-  python music_check.py duel            everything about one track, from the finished mp3 files
-  python music_check.py duel bars       chord table, bar by bar and stem by stem
+  python music_check.py late            everything about one track, from the finished mp3 files
+  python music_check.py late bars       chord table, bar by bar and stem by stem
   python music_check.py all             short line per file
 """
 import json, sys
@@ -11,7 +11,6 @@ from scipy import signal
 from music_core import *
 from music_kitchen import bands
 
-PREFIX = ['bass', 'pluck', 'keys', 'drums', 'bells']
 CH = {'': (0, 4, 7), 'm': (0, 3, 7), '7': (0, 4, 7, 10), 'm7': (0, 3, 7, 10), 'maj7': (0, 4, 7, 11), 'mM7': (0, 3, 7, 11), '6': (0, 4, 7, 9), 'm6': (0, 3, 7, 9), 'm7b5': (0, 3, 6, 10), 'dim7': (0, 3, 6, 9), '7b9': (0, 4, 7, 10, 1), '7sus': (0, 5, 7, 10), '9': (0, 4, 7, 10, 2), 'm9': (0, 3, 7, 10, 2), 'maj9': (0, 4, 7, 11, 2), '13': (0, 4, 7, 10, 2, 9), 'add9': (0, 4, 7, 2), '69': (0, 4, 7, 9, 2), 'sus4': (0, 5, 7), 'maj7#11': (0, 4, 7, 11, 6), 'mM7': (0, 3, 7, 11), 'aug': (0, 4, 8), '7#5': (0, 4, 8, 10), 'm11': (0, 3, 7, 10, 2, 5), 'sus2': (0, 2, 7), '5': (0, 7), 'maj13': (0, 4, 7, 11, 2, 9), 'dim': (0, 3, 6), '7sus4': (0, 5, 7, 10), '9sus': (0, 5, 7, 10, 2), '7b13': (0, 4, 7, 10, 8), 'mmaj7': (0, 3, 7, 11), '7#9': (0, 4, 7, 10, 3), '7#11': (0, 4, 7, 10, 6), 'maj7/9': (0, 4, 7, 11, 2), '13b9': (0, 4, 7, 10, 1, 9), '13#11': (0, 4, 7, 10, 2, 9, 6), 'maj9#11': (0, 4, 7, 11, 2, 6), '13sus': (0, 5, 7, 10, 2, 9), 'm69': (0, 3, 7, 9, 2)}
 
 
@@ -38,10 +37,6 @@ def chroma(x, t0, t1, lo=45, hi=96):
     return out / (out.max() + 1e-9)
 
 
-def bass_note(x, t0, t1):
-    s = x[N(t0):N(t1)].mean(1); n = 1 << 17; S = np.abs(np.fft.rfft(s * np.hanning(len(s)), n)); f = np.arange(len(S)) * SR / n; k = (f > 38) & (f < 200); i = np.argmax(S * k); return 69 + 12 * np.log2(f[i] / 440)
-
-
 def table(stems, grid_beat, chords, which=None, every=1):
     """Notes heard per beat that do not belong to the written chord, with their strength."""
     b = beats(chords); bad = 0
@@ -62,7 +57,6 @@ def score(parts, grid, chords=None, least=.3, quiet=False):
     ev = [(s, q) for s, l in parts.items() for q in l if not isinstance(q.m, str)]; b = grid.beat; out = []
     for i, (s, q) in enumerate(ev):
         for u, w in ev[i + 1:]:
-            if (s[:2] == 't_') != (u[:2] == 't_'): continue                           # the tension stem never plays with the others
             lo, hi = sorted((round(q.m), round(w.m))); iv = hi - lo; both = min(q.t + q.d, w.t + w.d) - max(q.t, w.t)
             if both > least * b and iv in (1, 13, 25): out.append((max(q.t, w.t), f'{s} {name(q.m)} x {u} {name(w.m)}', both / b))
     if hasattr(grid, 'map'):                                                  # a breathing grid: count in beats again
@@ -98,7 +92,7 @@ def body(x, d, pre=PRE): return x[N(pre):N(pre) + int(round(d['len'] * SR))]
 def one(track, kind='music'):
     d, a = load(track, kind); print(f"{track}: len {d['len']:.6f} s, {len(a)} stems")
     for s, x in a.items(): e, j, st = seam(x, d); y = body(x, d); print(f'  {s:8s} file {len(x) / SR:.3f} s  {lufs(y):6.1f} LUFS  tp {truepeak(x):6.1f}  dc {np.abs(y.mean(0)).max():.5f}  seam error {e:5.0f} dB, jump {j:.4f} (normal step {st:.4f})')
-    full = sum(body(x, d) for s, x in a.items() if s != 'tension'); print(f'  full mix {lufs(full):.1f} LUFS, true peak {truepeak(full):.1f} dB'); return d, a
+    full = sum(body(x, d) for x in a.values()); print(f'  full mix {lufs(full):.1f} LUFS, true peak {truepeak(full):.1f} dB'); return d, a
 
 
 if __name__ == '__main__':
