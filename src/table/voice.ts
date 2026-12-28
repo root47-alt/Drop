@@ -9,12 +9,13 @@ import type { T } from '../engine/i18n.ts';
 import { TILDE } from '../engine/words.ts';
 import type { Event, Run } from '../rules/model.ts';
 import type { CardTable } from './cardtable.ts';
+import { recordBefore } from './explosion.ts';
 import type { Step } from './steps.ts';
 import { isVisitDue } from './visit.ts';
 import { Bubble } from './voice/bubble.ts';
 import { Choosing, type Planned } from './voice/choosing.ts';
 import { Hands } from './voice/hands.ts';
-import { roomFor, type Pointing, type Room } from './voice/room.ts';
+import { roomFor, withRoomForWords, type Pointing, type Room } from './voice/room.ts';
 import { talkInHerSleep } from './voice/sleeptalk.ts';
 import './voice.css';
 
@@ -79,7 +80,9 @@ export class Voice {
     this.played = 0;
     const isOutOfBreath = g.dir.now - this.lastSpoke < BREATH;
     // Whoever is about to learn something does not need small talk.
-    this.planned = this.choosing.next(steps, this.greeting(), isOutOfBreath || !!lessons.next);
+    const isQuiet = isOutOfBreath || !!lessons.next;
+    const record = recordBefore(g.data.profile, steps[0].run);
+    this.planned = this.choosing.next(steps, this.greeting(), isQuiet, record);
     if (this.isAbout('still sober')) this.again = true;
   }
 
@@ -142,20 +145,21 @@ export class Voice {
     lessons.finish();
   }
 
-  private speak({ say, write, pose }: Bark): void {
+  private speak({ say, write, pose = {} }: Bark): void {
     const { g, mood, sounds } = this.table;
+    const face = withRoomForWords(pose);
     const text = say ?? write;
     if (!text) return;
     const line = g.tr(text);
     const tongue = say ? 'say' : 'write';
-    const hands = g.world.lumi.hands === 'cards' ? undefined : pose?.hands;
+    const hands = g.world.lumi.hands === 'cards' ? undefined : face.hands;
     const room = roomFor(tongue, { ...this.pointing(), hands, paper: this.paper });
     this.bubble.show({ text: line, tongue, room, dizzy: mood.level }, () =>
       mood.relax(g.spot === 'table' ? this.pointing().cards.map(({ part }) => part) : []),
     );
     this.lastSpoke = g.dir.now;
-    mood.wear(pose ?? {});
-    if (say) sounds.hum(TILDE.test(line) ? 'coo' : (HUM[pose?.eyes ?? 'half'] ?? 'talk'), 0.6);
+    mood.wear(face);
+    if (say) sounds.hum(TILDE.test(line) ? 'coo' : (HUM[face.eyes ?? 'half'] ?? 'talk'), 0.6);
     else g.snd.sfx('page', { vol: 0.35, rate: 1.2 });
   }
 

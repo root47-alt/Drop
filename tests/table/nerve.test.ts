@@ -101,11 +101,12 @@ describe('she notices when you call it a night', () => {
 });
 
 describe('her last words', () => {
-  const after = (watts: number, limit: number): string | null => {
+  const flipped = (watts: number, limit: number): Step[] => {
     const run = Object.assign(table([]), { limit });
     Object.assign(run.table, { pairs: 4, meter: { volts: watts, amps: 1 } });
-    return topicsOf(playInSteps(run, { do: 'switch' }))[0];
+    return playInSteps(run, { do: 'switch' });
   };
+  const after = (watts: number, limit: number): string | null => topicsOf(flipped(watts, limit))[0];
 
   it('are as big as the light was', () => {
     expect(after(100, 100)).toBe('lastWords');
@@ -118,6 +119,13 @@ describe('her last words', () => {
 
   it('but a million watts are nothing special if she can take them', () => {
     expect(after(1_500_000, 1_000_000)).toBe('lastWords');
+  });
+
+  it('may be about a record, if it is one', () => {
+    const topics = (record: number) =>
+      momentsIn(flipped(300, 100), null, record)[0].map(({ topic }) => topic);
+    expect(topics(299)).toEqual(['lastWordsBright', 'lastWordsOfARecord']);
+    expect(topics(300)).toEqual(['lastWordsBright']);
   });
 });
 

@@ -761,6 +761,10 @@
 .tb-banner.low {
   font-size: 134px;
 }
+.tb-banner.record {
+  font-size: 96px;
+  -webkit-text-stroke-width: 18px;
+}
 .tb-banner.pink {
   color: #ff8fbe;
   filter: drop-shadow(7px 9px 0 #4b2a86);
