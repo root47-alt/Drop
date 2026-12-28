@@ -144,6 +144,11 @@ describe('files for Steam', () => {
     for (const r of texts) { expect(r.length, r.join()).toBe(head!.length); expect(names).toContain(r[0]); expect(['name', 'description']).toContain(r[1]); for (const c of r) expect(c.trim()).not.toBe(''); }
     const [top2, ...defs] = rows('achievements/achievements-definitions.csv'); expect(top2![0]).toBe('api_name'); expect(defs.map((r) => r[0])).toEqual(names); expect(defs.filter((r) => r[3] === 'true').length).toBe(achievements.filter((a) => a.hidden).length);
   });
+  it('achievements: every one has its two pictures, and no picture is left over', () => {
+    const folder = new URL('../steam/achievements/pictures/', import.meta.url), wanted = achievements.flatMap(({ id }) => ['ACHIEVED', 'UNACHIEVED'].map((kind) => `${config.achievement(id)}_${kind}.png`));
+    expect(fs.readdirSync(folder).sort()).toEqual(wanted.sort());
+    for (const file of wanted) { const png = fs.readFileSync(new URL(file, folder)); expect([png.readUInt32BE(16), png.readUInt32BE(20)], file).toEqual([256, 256]); }
+  });
   it('every language of the game is known to Steam, and only what the game speaks is told to Steam', () => { expect(new Set(Object.values(STEAM))).toEqual(new Set(LANGS.map((l) => l.id))); expect(new Set(made.languages.map((l) => STEAM[l]))).toEqual(new Set(spoken.map((l) => l.id).filter((l) => !made.waiting[l]))); }); // a book that is still being written waits
   it('pads: every button of the game is on every pad, and Steam finds a name for it in every language', () => {
     const word: Record<string, string> = { PageUp: 'PAGE_UP', PageDown: 'PAGE_DOWN', Home: 'HOME', End: 'END' }, keys = Object.keys(LAYOUT).map((c) => word[c] ?? c).sort();

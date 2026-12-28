@@ -1,10 +1,18 @@
-/** What Steam notices: so far one for each of the fourteen endings. The names joke, the descriptions do not. */
+/**
+ * What Steam notices: the fourteen endings and the forty deeds. The names joke, the descriptions do not.
+ * The pictures are in steam/achievements/pictures. `npm run steam:files` writes the lists for Steamworks from here.
+ */
 import type { T } from '../engine/i18n.ts';
+import { DEED_IDS, DEEDS, type DeedId } from '../rules/deeds.ts';
+import { SURPRISES } from '../rules/goals.ts';
 import type { Profile } from '../rules/profile.ts';
 import { t } from './t.ts';
 
 export interface Achievement {
-  /** "end." and the id of the ending (src/rules/endings.ts). Steam knows it by this name, so it must never change. */
+  /**
+   * "end." and the id of an ending (src/rules/endings.ts), or "deed." and the id of a deed (src/rules/deeds.ts).
+   * Steam knows it by this name, so it must never change.
+   */
   id: string;
   name: T;
   desc: T;
@@ -12,7 +20,7 @@ export interface Achievement {
   hidden?: boolean;
 }
 
-export const achievements: readonly Achievement[] = [
+const FOR_ENDINGS: readonly Achievement[] = [
   {
     id: 'end.goodnight',
     name: t('Best Performance in a Blanket', 'Mejor actuación bajo una cobija'),
@@ -25,7 +33,7 @@ export const achievements: readonly Achievement[] = [
   },
   {
     id: 'end.wrapped',
-    name: t('Arms In', 'Brazos adentro'),
+    name: t('Do Not Unplug', 'No desconectar'),
     desc: t('Ending 3: WRAPPED UP.', 'Final 3: PARA REGALO.'),
     hidden: true,
   },
@@ -37,7 +45,7 @@ export const achievements: readonly Achievement[] = [
   },
   {
     id: 'end.threadbare',
-    name: t('Employee of the Month', 'Empleada del mes'),
+    name: t('Valued Customer', 'Cliente distinguido'),
     desc: t('Ending 5: THREADBARE.', 'Final 5: DESHILACHADA.'),
     hidden: true,
   },
@@ -49,7 +57,7 @@ export const achievements: readonly Achievement[] = [
   },
   {
     id: 'end.bzzt',
-    name: t('Tough Crowd', 'Público difícil'),
+    name: t('It Was the Weather', 'Fue el clima'),
     desc: t('Ending 7: BZZT.', 'Final 7: BZZT.'),
     hidden: true,
   },
@@ -97,6 +105,61 @@ export const achievements: readonly Achievement[] = [
   },
 ];
 
+const DEED_NAMES: Record<DeedId, T> = {
+  returned: t('Return to Sender', 'Devolver al remitente'),
+  mouth: t('Read Her Lips', 'De dientes para afuera'),
+  unlucky: t('All Part of the Plan', 'Todo es parte del plan'),
+  halfway: t('Halfway to Sunday', 'A medio camino del domingo'),
+  jackpots: t('All Six, Five Times', 'Las seis, cinco veces'),
+  nights: t('Night Shift', 'Turno de noche'),
+  stickerKinds: t('Stuck on You', 'Tienes pegue'),
+  confession: t('Four-Part Harmony', 'Coro a cuatro voces'),
+  present: t('Hers Anyway', 'Ya era suya'),
+  fullString: t('The Neighbors Got Curtains', 'Los vecinos pusieron cortinas'),
+  lampKinds: t('Just Looking, Thanks', 'Solo estoy viendo, gracias'),
+  blackouts: t('The Opposite of a Moth', 'Lo contrario de una polilla'),
+  firstRound: t('Early Night', 'Hoy se duerme temprano'),
+  lastRound: t('Never in Doubt', 'Nunca lo dudé'),
+  kissedOut: t('Kiss Goodnight', 'Beso de buenas noches'),
+  bigLoss: t('I Had It, Though', 'Pero ya la tenía'),
+  ruleKinds: t('Terms and Conditions', 'Términos y condiciones'),
+  bigCharge: t('Straight to Her Head', 'Se le subió a la cabeza'),
+  manyReturned: t('Not My Card', 'Esa no es mía'),
+  lastNight: t('It Is Already Sunday', 'Ya es domingo'),
+  dared: t('Hazard Pay', 'Bono por riesgo'),
+  sleepTalk: t('Off the Record', 'Que no salga de aquí'),
+  fourColours: t('Mood Lighting', 'Luz de ambiente'),
+  closeCall: t('Missing: One Toaster', 'Faltó un tostador'),
+  stickers: t('Do Not Peel', 'No despegar'),
+  trickKinds: t('Up Both Sleeves', 'Bajo las dos mangas'),
+  tricks: t('Technically Legal', 'Técnicamente legal'),
+  rich: t('Nobody Vacuums Here', 'Aquí nadie aspira'),
+  blind: t('Benefit of the Doubt', 'El beneficio de la duda'),
+  manyJackpots: t('Empty Hands', 'Con las manos vacías'),
+  collector: t('Nearly the Whole Catalog', 'Casi todo el catálogo'),
+  row: t('Under Oath', 'Bajo juramento'),
+  win: t("I'm NOT Tired", 'NO tengo sueño'),
+  overload: t('Hello, Ceiling', 'Hola, techo'),
+  manyNights: t('Permanent Position', 'Plaza fija'),
+  comeback: t("Fourth Time's the Charm", 'A la cuarta es la vencida'),
+  dark: t('Saving Electricity', 'Ahorro de energía'),
+  hugeCharge: t('The Whole Street Went Out', 'Se fue la luz en toda la calle'),
+  hardTariff: t('Peak Hours', 'Hora pico'),
+  hugeOverload: t('Oh. Hello, Everything.', 'Ah. Hola, todo.'),
+};
+
+/** What to do says the deed itself. The ones that only bad luck brings stay secret here as well. */
+const FOR_DEEDS: readonly Achievement[] = DEED_IDS.map((id) => ({
+  id: `deed.${id}`,
+  name: DEED_NAMES[id],
+  desc: DEEDS[id].text,
+  hidden: SURPRISES.includes(id),
+}));
+
+export const achievements: readonly Achievement[] = [...FOR_ENDINGS, ...FOR_DEEDS];
+
 /** The ones that this player has earned. */
-export const achievementsOf = ({ endings }: Pick<Profile, 'endings'>): string[] =>
-  endings.map((id) => `end.${id}`);
+export const achievementsOf = ({ endings, deeds }: Pick<Profile, 'endings' | 'deeds'>): string[] => [
+  ...endings.map((id) => `end.${id}`),
+  ...deeds.map((id) => `deed.${id}`),
+];

@@ -1,29 +1,109 @@
-api_name,field,english,latam,spanish,brazilian,schinese,japanese
-END_GOODNIGHT,name,Best Performance in a Blanket,Mejor actuación bajo una cobija,Mejor actuación bajo una cobija,Melhor atuação sob um cobertor,最佳被窝演技奖,最優秀たぬき寝入り賞
-END_GOODNIGHT,description,Ending 1: GOOD NIGHT.,Final 1: BUENAS NOCHES.,Final 1: BUENAS NOCHES.,Final 1: BOA NOITE.,结局1：晚安。,エンディング1「おやすみ」
-END_LIGHTSOUT,name,It Was Here Somewhere,Por aquí estaba,Por aquí estaba,Estava por aqui,开关就在这一带,たしか、このへんに
-END_LIGHTSOUT,description,Ending 2: LIGHTS OUT.,Final 2: SIN LUZ.,Final 2: SIN LUZ.,Final 2: TUDO APAGADO.,结局2：熄灯。,エンディング2「消灯」
-END_WRAPPED,name,Arms In,Brazos adentro,Brazos adentro,Braços pra dentro,胳膊收进来,はい、腕も入れて
-END_WRAPPED,description,Ending 3: WRAPPED UP.,Final 3: PARA REGALO.,Final 3: PARA REGALO.,Final 3: PRA PRESENTE.,结局3：作茧自缚。,エンディング3「ぐるぐる巻き」
-END_WINDOW,name,Nothing Personal,Nada personal,Nada personal,Nada pessoal,不是针对你,悪く思わないで
-END_WINDOW,description,Ending 4: SOMEONE ELSE'S WINDOW.,Final 4: LA VENTANA DE ALGUIEN MÁS.,Final 4: LA VENTANA DE ALGUIEN MÁS.,Final 4: JANELA ALHEIA.,结局4：别人的窗。,エンディング4「よその窓」
-END_THREADBARE,name,Employee of the Month,Empleada del mes,Empleada del mes,Funcionária do mês,本月优秀员工,今月の優秀社員
-END_THREADBARE,description,Ending 5: THREADBARE.,Final 5: DESHILACHADA.,Final 5: DESHILACHADA.,Final 5: ESFARRAPADA.,结局5：掉粉。,エンディング5「すりきれるまで」
-END_SPECIMEN,name,Read the Label,Lee la etiqueta,Lee la etiqueta,Leia a etiqueta,请先阅读标签,ラベルをよくお読みください
-END_SPECIMEN,description,Ending 6: SPECIMEN.,Final 6: EJEMPLAR.,Final 6: EJEMPLAR.,Final 6: ESPÉCIME.,结局6：标本。,エンディング6「標本」
-END_BZZT,name,Tough Crowd,Público difícil,Público difícil,Público difícil,今天的观众有点冷,きょうの客は重い
-END_BZZT,description,Ending 7: BZZT.,Final 7: BZZT.,Final 7: BZZT.,Final 7: BZZT.,结局7：滋滋。,エンディング7「バチッ」
-END_SLEEP,name,Talk to the Hand,De puño y letra,De puño y letra,De próprio punho,有话跟手说,お話は、手がうかがいます
-END_SLEEP,description,Ending 8: SLEEP MODE.,Final 8: MODO SUEÑO.,Final 8: MODO SUEÑO.,Final 8: MODO SONECA.,结局8：睡眠模式。,エンディング8「スリープモード」
-END_WINNER,name,"Congratulations, Probably","Felicidades, supongo","Felicidades, supongo","Parabéns, eu acho",恭喜，应该吧,おめでとう、たぶん
-END_WINNER,description,Ending 9: WINNER.,Final 9: GANASTE.,Final 9: GANASTE.,Final 9: VITÓRIA.,结局9：赢家。,エンディング9「優勝」
-END_ONEMORE,name,"3:04, Then 3:04","Las 3:04, y luego las 3:04","Las 3:04, y luego las 3:04","3:04, depois 3:04",3:04，然后3:04,3時4分、のち3時4分
-END_ONEMORE,description,Ending 10: ONE MORE GAME.,Final 10: UNA PARTIDA MÁS.,Final 10: UNA PARTIDA MÁS.,Final 10: SÓ MAIS UMA.,结局10：再来一局。,エンディング10「もう1回だけ」
-END_STAIRS,name,Good Step,Buen escalón,Buen escalón,Bom degrau,这级台阶不错,いい段
-END_STAIRS,description,Ending 11: THE STAIRS.,Final 11: LAS ESCALERAS.,Final 11: LAS ESCALERAS.,Final 11: DE ESCADA.,结局11：楼梯。,エンディング11「階段」
-END_MOONRISE,name,There Was a Light On,Había una luz prendida,Había una luz prendida,Tinha uma luz acesa,路上有盏灯亮着,明かりがついてたから
-END_MOONRISE,description,Ending 12: MOONRISE.,Final 12: SALE LA LUNA.,Final 12: SALE LA LUNA.,Final 12: NASCER DA LUA.,结局12：月出。,エンディング12「月の出」
-END_KNOCK,name,You Had a Door,Tenías puerta,Tenías puerta,Você tinha uma porta,原来你家有门,ドアがあったなんて
-END_KNOCK,description,Ending 13: KNOCK KNOCK.,Final 13: TOC TOC.,Final 13: TOC TOC.,Final 13: TOC TOC.,结局13：咚咚咚。,エンディング13「コンコン」
-END_OLDMAIDS,name,Since the Second Fridge,Desde el segundo refrigerador,Desde el segundo refrigerador,Desde a segunda geladeira,自从换了第二台冰箱,2台目の冷蔵庫のころから
-END_OLDMAIDS,description,Ending 14: OLD MAIDS.,Final 14: LA SOLTERONA.,Final 14: LA SOLTERONA.,Final 14: COM O MICO NA MÃO.,结局14：两只老乌龟。,エンディング14「ババ抜き」
+api_name,field,english,latam,spanish
+END_GOODNIGHT,name,Best Performance in a Blanket,Mejor actuación bajo una cobija,Mejor actuación bajo una cobija
+END_GOODNIGHT,description,Ending 1: GOOD NIGHT.,Final 1: BUENAS NOCHES.,Final 1: BUENAS NOCHES.
+END_LIGHTSOUT,name,It Was Here Somewhere,Por aquí estaba,Por aquí estaba
+END_LIGHTSOUT,description,Ending 2: LIGHTS OUT.,Final 2: SIN LUZ.,Final 2: SIN LUZ.
+END_WRAPPED,name,Do Not Unplug,No desconectar,No desconectar
+END_WRAPPED,description,Ending 3: WRAPPED UP.,Final 3: PARA REGALO.,Final 3: PARA REGALO.
+END_WINDOW,name,Nothing Personal,Nada personal,Nada personal
+END_WINDOW,description,Ending 4: SOMEONE ELSE'S WINDOW.,Final 4: LA VENTANA DE ALGUIEN MÁS.,Final 4: LA VENTANA DE ALGUIEN MÁS.
+END_THREADBARE,name,Valued Customer,Cliente distinguido,Cliente distinguido
+END_THREADBARE,description,Ending 5: THREADBARE.,Final 5: DESHILACHADA.,Final 5: DESHILACHADA.
+END_SPECIMEN,name,Read the Label,Lee la etiqueta,Lee la etiqueta
+END_SPECIMEN,description,Ending 6: SPECIMEN.,Final 6: EJEMPLAR.,Final 6: EJEMPLAR.
+END_BZZT,name,It Was the Weather,Fue el clima,Fue el clima
+END_BZZT,description,Ending 7: BZZT.,Final 7: BZZT.,Final 7: BZZT.
+END_SLEEP,name,Talk to the Hand,De puño y letra,De puño y letra
+END_SLEEP,description,Ending 8: SLEEP MODE.,Final 8: MODO SUEÑO.,Final 8: MODO SUEÑO.
+END_WINNER,name,"Congratulations, Probably","Felicidades, supongo","Felicidades, supongo"
+END_WINNER,description,Ending 9: WINNER.,Final 9: GANASTE.,Final 9: GANASTE.
+END_ONEMORE,name,"3:04, Then 3:04","Las 3:04, y luego las 3:04","Las 3:04, y luego las 3:04"
+END_ONEMORE,description,Ending 10: ONE MORE GAME.,Final 10: UNA PARTIDA MÁS.,Final 10: UNA PARTIDA MÁS.
+END_STAIRS,name,Good Step,Buen escalón,Buen escalón
+END_STAIRS,description,Ending 11: THE STAIRS.,Final 11: LAS ESCALERAS.,Final 11: LAS ESCALERAS.
+END_MOONRISE,name,There Was a Light On,Había una luz prendida,Había una luz prendida
+END_MOONRISE,description,Ending 12: MOONRISE.,Final 12: SALE LA LUNA.,Final 12: SALE LA LUNA.
+END_KNOCK,name,You Had a Door,Tenías puerta,Tenías puerta
+END_KNOCK,description,Ending 13: KNOCK KNOCK.,Final 13: TOC TOC.,Final 13: TOC TOC.
+END_OLDMAIDS,name,Since the Second Fridge,Desde el segundo refrigerador,Desde el segundo refrigerador
+END_OLDMAIDS,description,Ending 14: OLD MAIDS.,Final 14: LA SOLTERONA.,Final 14: LA SOLTERONA.
+DEED_RETURNED,name,Return to Sender,Devolver al remitente,Devolver al remitente
+DEED_RETURNED,description,Make her take the Blackout back twice in one run.,Regrésale el Apagón dos veces en una partida.,Regrésale el Apagón dos veces en una partida.
+DEED_MOUTH,name,Read Her Lips,De dientes para afuera,De dientes para afuera
+DEED_MOUTH,description,Catch her mouth lying five times in one run.,Atrapa a su boca mintiendo cinco veces en una partida.,Atrapa a su boca mintiendo cinco veces en una partida.
+DEED_UNLUCKY,name,All Part of the Plan,Todo es parte del plan,Todo es parte del plan
+DEED_UNLUCKY,description,Lose five rounds in one run.,Pierde cinco rondas en una partida.,Pierde cinco rondas en una partida.
+DEED_HALFWAY,name,Halfway to Sunday,A medio camino del domingo,A medio camino del domingo
+DEED_HALFWAY,description,Reach night four.,Llega a la noche cuatro.,Llega a la noche cuatro.
+DEED_JACKPOTS,name,"All Six, Five Times","Las seis, cinco veces","Las seis, cinco veces"
+DEED_JACKPOTS,description,Win five jackpots in one run.,Gana cinco premios mayores en una partida.,Gana cinco premios mayores en una partida.
+DEED_NIGHTS,name,Night Shift,Turno de noche,Turno de noche
+DEED_NIGHTS,description,"Put her to sleep ten times, across all your runs.","Duérmela diez veces, entre todas tus partidas.","Duérmela diez veces, entre todas tus partidas."
+DEED_STICKERKINDS,name,Stuck on You,Tienes pegue,Tienes pegue
+DEED_STICKERKINDS,description,"Own six different stickers, across all your runs.","Consigue seis calcomanías distintas, entre todas tus partidas.","Consigue seis calcomanías distintas, entre todas tus partidas."
+DEED_CONFESSION,name,Four-Part Harmony,Coro a cuatro voces,Coro a cuatro voces
+DEED_CONFESSION,description,Catch all four parts of her lying in one round.,Atrapa a sus cuatro partes mintiendo en una sola ronda.,Atrapa a sus cuatro partes mintiendo en una sola ronda.
+DEED_PRESENT,name,Hers Anyway,Ya era suya,Ya era suya
+DEED_PRESENT,description,Give her a lamp that she has kissed.,Regálale una lámpara que ella haya besado.,Regálale una lámpara que ella haya besado.
+DEED_FULLSTRING,name,The Neighbors Got Curtains,Los vecinos pusieron cortinas,Los vecinos pusieron cortinas
+DEED_FULLSTRING,description,Have a lamp in every socket.,Ten una lámpara en cada sóquet.,Ten una lámpara en cada sóquet.
+DEED_LAMPKINDS,name,"Just Looking, Thanks","Solo estoy viendo, gracias","Solo estoy viendo, gracias"
+DEED_LAMPKINDS,description,"Hang up twenty-five different lamps, across all your runs.","Cuelga veinticinco lámparas distintas, entre todas tus partidas.","Cuelga veinticinco lámparas distintas, entre todas tus partidas."
+DEED_BLACKOUTS,name,The Opposite of a Moth,Lo contrario de una polilla,Lo contrario de una polilla
+DEED_BLACKOUTS,description,Take twenty Blackouts in one run.,Toma veinte Apagones en una partida.,Toma veinte Apagones en una partida.
+DEED_FIRSTROUND,name,Early Night,Hoy se duerme temprano,Hoy se duerme temprano
+DEED_FIRSTROUND,description,"Win three nights in the first round, all in one run.","Gana tres noches en la primera ronda, todas en una partida.","Gana tres noches en la primera ronda, todas en una partida."
+DEED_LASTROUND,name,Never in Doubt,Nunca lo dudé,Nunca lo dudé
+DEED_LASTROUND,description,Win a night in the last round.,Gana una noche en la última ronda.,Gana una noche en la última ronda.
+DEED_KISSEDOUT,name,Kiss Goodnight,Beso de buenas noches,Beso de buenas noches
+DEED_KISSEDOUT,description,Have eight kissed lamps go out in one run.,Que se te apaguen ocho lámparas besadas en una partida.,Que se te apaguen ocho lámparas besadas en una partida.
+DEED_BIGLOSS,name,"I Had It, Though",Pero ya la tenía,Pero ya la tenía
+DEED_BIGLOSS,description,"Lose a round with 3,000 W or more.","Pierde una ronda con 3,000 W o más.","Pierde una ronda con 3,000 W o más."
+DEED_RULEKINDS,name,Terms and Conditions,Términos y condiciones,Términos y condiciones
+DEED_RULEKINDS,description,"Play with twelve different house rules, across all your runs.","Juega con doce reglas de la casa distintas, entre todas tus partidas.","Juega con doce reglas de la casa distintas, entre todas tus partidas."
+DEED_BIGCHARGE,name,Straight to Her Head,Se le subió a la cabeza,Se le subió a la cabeza
+DEED_BIGCHARGE,description,"Send 20,000 W to her head in one round.","Mándale 20,000 W a la cabeza en una ronda.","Mándale 20,000 W a la cabeza en una ronda."
+DEED_MANYRETURNED,name,Not My Card,Esa no es mía,Esa no es mía
+DEED_MANYRETURNED,description,Make her take the Blackout back twelve times in one run.,Regrésale el Apagón doce veces en una partida.,Regrésale el Apagón doce veces en una partida.
+DEED_LASTNIGHT,name,It Is Already Sunday,Ya es domingo,Ya es domingo
+DEED_LASTNIGHT,description,Reach night seven.,Llega a la noche siete.,Llega a la noche siete.
+DEED_DARED,name,Hazard Pay,Bono por riesgo,Bono por riesgo
+DEED_DARED,description,"Choose three house rules that pay dust, all in one run.","Elige tres reglas de la casa que paguen polvo, todas en una partida.","Elige tres reglas de la casa que paguen polvo, todas en una partida."
+DEED_SLEEPTALK,name,Off the Record,Que no salga de aquí,Que no salga de aquí
+DEED_SLEEPTALK,description,Hear sixty different things that she says in her sleep.,Escucha sesenta cosas distintas que ella dice dormida.,Escucha sesenta cosas distintas que ella dice dormida.
+DEED_FOURCOLOURS,name,Mood Lighting,Luz de ambiente,Luz de ambiente
+DEED_FOURCOLOURS,description,"Have a red, a rose, a mint and a violet lamp lit at the same time.","Ten prendidas a la vez una lámpara roja, una rosa, una menta y una violeta.","Ten prendidas a la vez una lámpara roja, una rosa, una menta y una violeta."
+DEED_CLOSECALL,name,Missing: One Toaster,Faltó un tostador,Faltó un tostador
+DEED_CLOSECALL,description,Lose a night by less than a tenth of the watts she can take.,Pierde una noche por menos de la décima parte de los watts que ella aguanta.,Pierde una noche por menos de la décima parte de los watts que ella aguanta.
+DEED_STICKERS,name,Do Not Peel,No despegar,No despegar
+DEED_STICKERS,description,Put stickers on five pictures.,Pon calcomanías en cinco imágenes.,Pon calcomanías en cinco imágenes.
+DEED_TRICKKINDS,name,Up Both Sleeves,Bajo las dos mangas,Bajo las dos mangas
+DEED_TRICKKINDS,description,"Own eight different tricks, across all your runs.","Consigue ocho trucos distintos, entre todas tus partidas.","Consigue ocho trucos distintos, entre todas tus partidas."
+DEED_TRICKS,name,Technically Legal,Técnicamente legal,Técnicamente legal
+DEED_TRICKS,description,Use four tricks in one run.,Usa cuatro trucos en una partida.,Usa cuatro trucos en una partida.
+DEED_RICH,name,Nobody Vacuums Here,Aquí nadie aspira,Aquí nadie aspira
+DEED_RICH,description,Have twenty dust in your jar.,Junta veinte de polvo en tu frasco.,Junta veinte de polvo en tu frasco.
+DEED_BLIND,name,Benefit of the Doubt,El beneficio de la duda,El beneficio de la duda
+DEED_BLIND,description,Win a night without catching a lie.,Gana una noche sin atrapar ninguna mentira.,Gana una noche sin atrapar ninguna mentira.
+DEED_MANYJACKPOTS,name,Empty Hands,Con las manos vacías,Con las manos vacías
+DEED_MANYJACKPOTS,description,Win ten jackpots in one run.,Gana diez premios mayores en una partida.,Gana diez premios mayores en una partida.
+DEED_COLLECTOR,name,Nearly the Whole Catalog,Casi todo el catálogo,Casi todo el catálogo
+DEED_COLLECTOR,description,"Hang up fifty-five different lamps, across all your runs.","Cuelga cincuenta y cinco lámparas distintas, entre todas tus partidas.","Cuelga cincuenta y cinco lámparas distintas, entre todas tus partidas."
+DEED_ROW,name,Under Oath,Bajo juramento,Bajo juramento
+DEED_ROW,description,Catch ten lies in a row.,Atrapa diez mentiras seguidas.,Atrapa diez mentiras seguidas.
+DEED_WIN,name,I'm NOT Tired,NO tengo sueño,NO tengo sueño
+DEED_WIN,description,Win a run.,Gana una partida.,Gana una partida.
+DEED_OVERLOAD,name,"Hello, Ceiling","Hola, techo","Hola, techo"
+DEED_OVERLOAD,description,Give her eight times what she can take.,Dale ocho veces lo que aguanta.,Dale ocho veces lo que aguanta.
+DEED_MANYNIGHTS,name,Permanent Position,Plaza fija,Plaza fija
+DEED_MANYNIGHTS,description,"Put her to sleep ninety times, across all your runs.","Duérmela noventa veces, entre todas tus partidas.","Duérmela noventa veces, entre todas tus partidas."
+DEED_COMEBACK,name,Fourth Time's the Charm,A la cuarta es la vencida,A la cuarta es la vencida
+DEED_COMEBACK,description,Win a night after losing three of its rounds.,Gana una noche después de perder tres de sus rondas.,Gana una noche después de perder tres de sus rondas.
+DEED_DARK,name,Saving Electricity,Ahorro de energía,Ahorro de energía
+DEED_DARK,description,Win night four or a later one with three lit lamps or fewer.,Gana la noche cuatro o una posterior con tres lámparas prendidas o menos.,Gana la noche cuatro o una posterior con tres lámparas prendidas o menos.
+DEED_HUGECHARGE,name,The Whole Street Went Out,Se fue la luz en toda la calle,Se fue la luz en toda la calle
+DEED_HUGECHARGE,description,"Send 100,000 W to her head in one round.","Mándale 100,000 W a la cabeza en una ronda.","Mándale 100,000 W a la cabeza en una ronda."
+DEED_HARDTARIFF,name,Peak Hours,Hora pico,Hora pico
+DEED_HARDTARIFF,description,Win a run on tariff three or a harder one.,Gana una partida con la tarifa tres o una más difícil.,Gana una partida con la tarifa tres o una más difícil.
+DEED_HUGEOVERLOAD,name,"Oh. Hello, Everything.","Ah. Hola, todo.","Ah. Hola, todo."
+DEED_HUGEOVERLOAD,description,Give her twenty times what she can take.,Dale veinte veces lo que aguanta.,Dale veinte veces lo que aguanta.

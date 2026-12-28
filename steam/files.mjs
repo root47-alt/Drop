@@ -60,7 +60,7 @@ const table = () => `# The ${achievements.length} achievements
 
 Written by \`npm run steam:files\` from \`src/content/achievements.ts\`. To read, not to type: the two .csv files next to this one hold the same for the import (steam/README.md, step 11).
 
-Every achievement needs a picture of its own, 256 x 256, called \`NAME_ACHIEVED.png\`, for example \`${api(achievements[0])}_ACHIEVED.png\`. Steam makes the grey one by itself.
+Every achievement has two pictures in \`pictures/\`, for example \`${api(achievements[0])}_ACHIEVED.png\` and, for those who do not have it yet, \`${api(achievements[0])}_UNACHIEVED.png\`.
 
 | Name for the program | Hidden | ${mine.map((l) => l.name).join(' | ')} |
 |---|---|${mine.map(() => '---|').join('')}

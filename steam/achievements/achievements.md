@@ -1,22 +1,62 @@
-# The 14 achievements
+# The 54 achievements
 
 Written by `npm run steam:files` from `src/content/achievements.ts`. To read, not to type: the two .csv files next to this one hold the same for the import (steam/README.md, step 11).
 
-Every achievement needs a picture of its own, 256 x 256, called `NAME_ACHIEVED.png`, for example `END_GOODNIGHT_ACHIEVED.png`. Steam makes the grey one by itself.
+Every achievement has two pictures in `pictures/`, for example `END_GOODNIGHT_ACHIEVED.png` and, for those who do not have it yet, `END_GOODNIGHT_UNACHIEVED.png`.
 
-| Name for the program | Hidden | English | Español | Português | 简体中文 | 日本語 |
-|---|---|---|---|---|---|---|
-| `END_GOODNIGHT` |  | **Best Performance in a Blanket**<br>Ending 1: GOOD NIGHT. | **Mejor actuación bajo una cobija**<br>Final 1: BUENAS NOCHES. | **Melhor atuação sob um cobertor**<br>Final 1: BOA NOITE. | **最佳被窝演技奖**<br>结局1：晚安。 | **最優秀たぬき寝入り賞**<br>エンディング1「おやすみ」 |
-| `END_LIGHTSOUT` |  | **It Was Here Somewhere**<br>Ending 2: LIGHTS OUT. | **Por aquí estaba**<br>Final 2: SIN LUZ. | **Estava por aqui**<br>Final 2: TUDO APAGADO. | **开关就在这一带**<br>结局2：熄灯。 | **たしか、このへんに**<br>エンディング2「消灯」 |
-| `END_WRAPPED` | yes | **Arms In**<br>Ending 3: WRAPPED UP. | **Brazos adentro**<br>Final 3: PARA REGALO. | **Braços pra dentro**<br>Final 3: PRA PRESENTE. | **胳膊收进来**<br>结局3：作茧自缚。 | **はい、腕も入れて**<br>エンディング3「ぐるぐる巻き」 |
-| `END_WINDOW` | yes | **Nothing Personal**<br>Ending 4: SOMEONE ELSE'S WINDOW. | **Nada personal**<br>Final 4: LA VENTANA DE ALGUIEN MÁS. | **Nada pessoal**<br>Final 4: JANELA ALHEIA. | **不是针对你**<br>结局4：别人的窗。 | **悪く思わないで**<br>エンディング4「よその窓」 |
-| `END_THREADBARE` | yes | **Employee of the Month**<br>Ending 5: THREADBARE. | **Empleada del mes**<br>Final 5: DESHILACHADA. | **Funcionária do mês**<br>Final 5: ESFARRAPADA. | **本月优秀员工**<br>结局5：掉粉。 | **今月の優秀社員**<br>エンディング5「すりきれるまで」 |
-| `END_SPECIMEN` | yes | **Read the Label**<br>Ending 6: SPECIMEN. | **Lee la etiqueta**<br>Final 6: EJEMPLAR. | **Leia a etiqueta**<br>Final 6: ESPÉCIME. | **请先阅读标签**<br>结局6：标本。 | **ラベルをよくお読みください**<br>エンディング6「標本」 |
-| `END_BZZT` | yes | **Tough Crowd**<br>Ending 7: BZZT. | **Público difícil**<br>Final 7: BZZT. | **Público difícil**<br>Final 7: BZZT. | **今天的观众有点冷**<br>结局7：滋滋。 | **きょうの客は重い**<br>エンディング7「バチッ」 |
-| `END_SLEEP` | yes | **Talk to the Hand**<br>Ending 8: SLEEP MODE. | **De puño y letra**<br>Final 8: MODO SUEÑO. | **De próprio punho**<br>Final 8: MODO SONECA. | **有话跟手说**<br>结局8：睡眠模式。 | **お話は、手がうかがいます**<br>エンディング8「スリープモード」 |
-| `END_WINNER` | yes | **Congratulations, Probably**<br>Ending 9: WINNER. | **Felicidades, supongo**<br>Final 9: GANASTE. | **Parabéns, eu acho**<br>Final 9: VITÓRIA. | **恭喜，应该吧**<br>结局9：赢家。 | **おめでとう、たぶん**<br>エンディング9「優勝」 |
-| `END_ONEMORE` | yes | **3:04, Then 3:04**<br>Ending 10: ONE MORE GAME. | **Las 3:04, y luego las 3:04**<br>Final 10: UNA PARTIDA MÁS. | **3:04, depois 3:04**<br>Final 10: SÓ MAIS UMA. | **3:04，然后3:04**<br>结局10：再来一局。 | **3時4分、のち3時4分**<br>エンディング10「もう1回だけ」 |
-| `END_STAIRS` | yes | **Good Step**<br>Ending 11: THE STAIRS. | **Buen escalón**<br>Final 11: LAS ESCALERAS. | **Bom degrau**<br>Final 11: DE ESCADA. | **这级台阶不错**<br>结局11：楼梯。 | **いい段**<br>エンディング11「階段」 |
-| `END_MOONRISE` | yes | **There Was a Light On**<br>Ending 12: MOONRISE. | **Había una luz prendida**<br>Final 12: SALE LA LUNA. | **Tinha uma luz acesa**<br>Final 12: NASCER DA LUA. | **路上有盏灯亮着**<br>结局12：月出。 | **明かりがついてたから**<br>エンディング12「月の出」 |
-| `END_KNOCK` | yes | **You Had a Door**<br>Ending 13: KNOCK KNOCK. | **Tenías puerta**<br>Final 13: TOC TOC. | **Você tinha uma porta**<br>Final 13: TOC TOC. | **原来你家有门**<br>结局13：咚咚咚。 | **ドアがあったなんて**<br>エンディング13「コンコン」 |
-| `END_OLDMAIDS` | yes | **Since the Second Fridge**<br>Ending 14: OLD MAIDS. | **Desde el segundo refrigerador**<br>Final 14: LA SOLTERONA. | **Desde a segunda geladeira**<br>Final 14: COM O MICO NA MÃO. | **自从换了第二台冰箱**<br>结局14：两只老乌龟。 | **2台目の冷蔵庫のころから**<br>エンディング14「ババ抜き」 |
+| Name for the program | Hidden | English | Español |
+|---|---|---|---|
+| `END_GOODNIGHT` |  | **Best Performance in a Blanket**<br>Ending 1: GOOD NIGHT. | **Mejor actuación bajo una cobija**<br>Final 1: BUENAS NOCHES. |
+| `END_LIGHTSOUT` |  | **It Was Here Somewhere**<br>Ending 2: LIGHTS OUT. | **Por aquí estaba**<br>Final 2: SIN LUZ. |
+| `END_WRAPPED` | yes | **Do Not Unplug**<br>Ending 3: WRAPPED UP. | **No desconectar**<br>Final 3: PARA REGALO. |
+| `END_WINDOW` | yes | **Nothing Personal**<br>Ending 4: SOMEONE ELSE'S WINDOW. | **Nada personal**<br>Final 4: LA VENTANA DE ALGUIEN MÁS. |
+| `END_THREADBARE` | yes | **Valued Customer**<br>Ending 5: THREADBARE. | **Cliente distinguido**<br>Final 5: DESHILACHADA. |
+| `END_SPECIMEN` | yes | **Read the Label**<br>Ending 6: SPECIMEN. | **Lee la etiqueta**<br>Final 6: EJEMPLAR. |
+| `END_BZZT` | yes | **It Was the Weather**<br>Ending 7: BZZT. | **Fue el clima**<br>Final 7: BZZT. |
+| `END_SLEEP` | yes | **Talk to the Hand**<br>Ending 8: SLEEP MODE. | **De puño y letra**<br>Final 8: MODO SUEÑO. |
+| `END_WINNER` | yes | **Congratulations, Probably**<br>Ending 9: WINNER. | **Felicidades, supongo**<br>Final 9: GANASTE. |
+| `END_ONEMORE` | yes | **3:04, Then 3:04**<br>Ending 10: ONE MORE GAME. | **Las 3:04, y luego las 3:04**<br>Final 10: UNA PARTIDA MÁS. |
+| `END_STAIRS` | yes | **Good Step**<br>Ending 11: THE STAIRS. | **Buen escalón**<br>Final 11: LAS ESCALERAS. |
+| `END_MOONRISE` | yes | **There Was a Light On**<br>Ending 12: MOONRISE. | **Había una luz prendida**<br>Final 12: SALE LA LUNA. |
+| `END_KNOCK` | yes | **You Had a Door**<br>Ending 13: KNOCK KNOCK. | **Tenías puerta**<br>Final 13: TOC TOC. |
+| `END_OLDMAIDS` | yes | **Since the Second Fridge**<br>Ending 14: OLD MAIDS. | **Desde el segundo refrigerador**<br>Final 14: LA SOLTERONA. |
+| `DEED_RETURNED` |  | **Return to Sender**<br>Make her take the Blackout back twice in one run. | **Devolver al remitente**<br>Regrésale el Apagón dos veces en una partida. |
+| `DEED_MOUTH` |  | **Read Her Lips**<br>Catch her mouth lying five times in one run. | **De dientes para afuera**<br>Atrapa a su boca mintiendo cinco veces en una partida. |
+| `DEED_UNLUCKY` | yes | **All Part of the Plan**<br>Lose five rounds in one run. | **Todo es parte del plan**<br>Pierde cinco rondas en una partida. |
+| `DEED_HALFWAY` |  | **Halfway to Sunday**<br>Reach night four. | **A medio camino del domingo**<br>Llega a la noche cuatro. |
+| `DEED_JACKPOTS` |  | **All Six, Five Times**<br>Win five jackpots in one run. | **Las seis, cinco veces**<br>Gana cinco premios mayores en una partida. |
+| `DEED_NIGHTS` |  | **Night Shift**<br>Put her to sleep ten times, across all your runs. | **Turno de noche**<br>Duérmela diez veces, entre todas tus partidas. |
+| `DEED_STICKERKINDS` |  | **Stuck on You**<br>Own six different stickers, across all your runs. | **Tienes pegue**<br>Consigue seis calcomanías distintas, entre todas tus partidas. |
+| `DEED_CONFESSION` |  | **Four-Part Harmony**<br>Catch all four parts of her lying in one round. | **Coro a cuatro voces**<br>Atrapa a sus cuatro partes mintiendo en una sola ronda. |
+| `DEED_PRESENT` |  | **Hers Anyway**<br>Give her a lamp that she has kissed. | **Ya era suya**<br>Regálale una lámpara que ella haya besado. |
+| `DEED_FULLSTRING` |  | **The Neighbors Got Curtains**<br>Have a lamp in every socket. | **Los vecinos pusieron cortinas**<br>Ten una lámpara en cada sóquet. |
+| `DEED_LAMPKINDS` |  | **Just Looking, Thanks**<br>Hang up twenty-five different lamps, across all your runs. | **Solo estoy viendo, gracias**<br>Cuelga veinticinco lámparas distintas, entre todas tus partidas. |
+| `DEED_BLACKOUTS` |  | **The Opposite of a Moth**<br>Take twenty Blackouts in one run. | **Lo contrario de una polilla**<br>Toma veinte Apagones en una partida. |
+| `DEED_FIRSTROUND` |  | **Early Night**<br>Win three nights in the first round, all in one run. | **Hoy se duerme temprano**<br>Gana tres noches en la primera ronda, todas en una partida. |
+| `DEED_LASTROUND` |  | **Never in Doubt**<br>Win a night in the last round. | **Nunca lo dudé**<br>Gana una noche en la última ronda. |
+| `DEED_KISSEDOUT` | yes | **Kiss Goodnight**<br>Have eight kissed lamps go out in one run. | **Beso de buenas noches**<br>Que se te apaguen ocho lámparas besadas en una partida. |
+| `DEED_BIGLOSS` | yes | **I Had It, Though**<br>Lose a round with 3,000 W or more. | **Pero ya la tenía**<br>Pierde una ronda con 3,000 W o más. |
+| `DEED_RULEKINDS` |  | **Terms and Conditions**<br>Play with twelve different house rules, across all your runs. | **Términos y condiciones**<br>Juega con doce reglas de la casa distintas, entre todas tus partidas. |
+| `DEED_BIGCHARGE` |  | **Straight to Her Head**<br>Send 20,000 W to her head in one round. | **Se le subió a la cabeza**<br>Mándale 20,000 W a la cabeza en una ronda. |
+| `DEED_MANYRETURNED` |  | **Not My Card**<br>Make her take the Blackout back twelve times in one run. | **Esa no es mía**<br>Regrésale el Apagón doce veces en una partida. |
+| `DEED_LASTNIGHT` |  | **It Is Already Sunday**<br>Reach night seven. | **Ya es domingo**<br>Llega a la noche siete. |
+| `DEED_DARED` |  | **Hazard Pay**<br>Choose three house rules that pay dust, all in one run. | **Bono por riesgo**<br>Elige tres reglas de la casa que paguen polvo, todas en una partida. |
+| `DEED_SLEEPTALK` |  | **Off the Record**<br>Hear sixty different things that she says in her sleep. | **Que no salga de aquí**<br>Escucha sesenta cosas distintas que ella dice dormida. |
+| `DEED_FOURCOLOURS` |  | **Mood Lighting**<br>Have a red, a rose, a mint and a violet lamp lit at the same time. | **Luz de ambiente**<br>Ten prendidas a la vez una lámpara roja, una rosa, una menta y una violeta. |
+| `DEED_CLOSECALL` | yes | **Missing: One Toaster**<br>Lose a night by less than a tenth of the watts she can take. | **Faltó un tostador**<br>Pierde una noche por menos de la décima parte de los watts que ella aguanta. |
+| `DEED_STICKERS` |  | **Do Not Peel**<br>Put stickers on five pictures. | **No despegar**<br>Pon calcomanías en cinco imágenes. |
+| `DEED_TRICKKINDS` |  | **Up Both Sleeves**<br>Own eight different tricks, across all your runs. | **Bajo las dos mangas**<br>Consigue ocho trucos distintos, entre todas tus partidas. |
+| `DEED_TRICKS` |  | **Technically Legal**<br>Use four tricks in one run. | **Técnicamente legal**<br>Usa cuatro trucos en una partida. |
+| `DEED_RICH` |  | **Nobody Vacuums Here**<br>Have twenty dust in your jar. | **Aquí nadie aspira**<br>Junta veinte de polvo en tu frasco. |
+| `DEED_BLIND` |  | **Benefit of the Doubt**<br>Win a night without catching a lie. | **El beneficio de la duda**<br>Gana una noche sin atrapar ninguna mentira. |
+| `DEED_MANYJACKPOTS` |  | **Empty Hands**<br>Win ten jackpots in one run. | **Con las manos vacías**<br>Gana diez premios mayores en una partida. |
+| `DEED_COLLECTOR` |  | **Nearly the Whole Catalog**<br>Hang up fifty-five different lamps, across all your runs. | **Casi todo el catálogo**<br>Cuelga cincuenta y cinco lámparas distintas, entre todas tus partidas. |
+| `DEED_ROW` |  | **Under Oath**<br>Catch ten lies in a row. | **Bajo juramento**<br>Atrapa diez mentiras seguidas. |
+| `DEED_WIN` |  | **I'm NOT Tired**<br>Win a run. | **NO tengo sueño**<br>Gana una partida. |
+| `DEED_OVERLOAD` |  | **Hello, Ceiling**<br>Give her eight times what she can take. | **Hola, techo**<br>Dale ocho veces lo que aguanta. |
+| `DEED_MANYNIGHTS` |  | **Permanent Position**<br>Put her to sleep ninety times, across all your runs. | **Plaza fija**<br>Duérmela noventa veces, entre todas tus partidas. |
+| `DEED_COMEBACK` |  | **Fourth Time's the Charm**<br>Win a night after losing three of its rounds. | **A la cuarta es la vencida**<br>Gana una noche después de perder tres de sus rondas. |
+| `DEED_DARK` |  | **Saving Electricity**<br>Win night four or a later one with three lit lamps or fewer. | **Ahorro de energía**<br>Gana la noche cuatro o una posterior con tres lámparas prendidas o menos. |
+| `DEED_HUGECHARGE` |  | **The Whole Street Went Out**<br>Send 100,000 W to her head in one round. | **Se fue la luz en toda la calle**<br>Mándale 100,000 W a la cabeza en una ronda. |
+| `DEED_HARDTARIFF` |  | **Peak Hours**<br>Win a run on tariff three or a harder one. | **Hora pico**<br>Gana una partida con la tarifa tres o una más difícil. |
+| `DEED_HUGEOVERLOAD` |  | **Oh. Hello, Everything.**<br>Give her twenty times what she can take. | **Ah. Hola, todo.**<br>Dale veinte veces lo que aguanta. |

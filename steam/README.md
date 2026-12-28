@@ -177,14 +177,14 @@ If you would rather look before everybody else does: make a branch `test` on the
 
 ### Step 11. Achievements
 
-There are 14, one for every ending. The list to read is `achievements/achievements.md`.
+There are 54: 14 for the endings and 40 for the deeds. The list to read is `achievements/achievements.md`.
 
-You need: the two `.csv` files in `steam/achievements/`, and 14 pictures, 256 x 256 pixels, PNG. A picture is called like the achievement with `_ACHIEVED` behind it, for example `END_GOODNIGHT_ACHIEVED.png`. Valve accepts no placeholders.
+You need: the two `.csv` files in `steam/achievements/` and the 108 pictures in `steam/achievements/pictures/`. Every achievement has two of them: `END_GOODNIGHT_ACHIEVED.png` for those who have it, and `END_GOODNIGHT_UNACHIEVED.png`, the same in the dark, for all others.
 
 1. **Stats & Achievements > Achievements**. Click the banner at the top: it opens the new editor.
 2. Tab **Bulk Import/Export** > **Configure Languages**: tick English, Spanish - Spain, Spanish - Latin America, Simplified Chinese, Japanese and Portuguese - Brazil. If in doubt, the first line of `achievements-localization.csv` names all languages that are in the file. This comes first, or the texts have nowhere to go.
-3. Drag both `.csv` files and all pictures onto the upload box. Tick **Automatically generate unachieved icons**: that makes the grey ones.
-4. Under **Pending Changes** it has to say 14 new ones. Press **Save imported data**. Before that nothing is saved.
+3. Drag both `.csv` files and all 108 pictures onto the upload box. Leave **Automatically generate unachieved icons** without a tick: the dark ones are among them.
+4. Under **Pending Changes** it has to say 54 new ones. Press **Save imported data**. Before that nothing is saved.
 5. Publish (step 5).
 6. On the store page, under the supported features, tick **Steam Achievements**.
 
@@ -273,7 +273,7 @@ Right-click the ZIP > **Extract All**, then double-click `MothGirlBlackout.exe`.
 
 - [ ] It starts with the green Play button, and Steam says that you are playing.
 - [ ] Shift+Tab opens Steam's window over the game, and it does not freeze.
-- [ ] Play a run until it ends in a picture: in the corner Steam names an achievement.
+- [ ] Play until a goal of your run is done: in the corner Steam names an achievement.
 - [ ] F12 takes a picture, and it is not black.
 - [ ] A whole night with an Xbox controller, a whole night with a PlayStation controller. With the second one the hints show the signs of PlayStation.
 - [ ] Somebody whose Steam is in Spanish starts it for the very first time: the game speaks Spanish.
@@ -355,7 +355,7 @@ Valve's own help: `partner.steamgames.com/doc/sdk/uploading`. Its video "Buildin
 |---|---|
 | `upload.bat`, `upload-demo.bat`, `upload.sh` | send the game or its free demo (Windows, Windows, Linux) |
 | `app_build*.vdf`, `depot_build_*.vdf` | what is sent where |
-| `achievements/` | two tables for step 11 and one to read |
+| `achievements/` | two tables for step 11, one to read, and the pictures |
 | `controller_config/` | the controllers. The package has a copy of it |
 | `files.mjs` | writes all of these from `electron/config.cjs`, the achievements, the keys and the languages of the game: `npm run steam:files`. Do not change them by hand |
 | `store/` | texts, pictures and forms for the store page |
