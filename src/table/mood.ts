@@ -216,6 +216,7 @@ export class Mood {
 
   /** Her hand is already up when the lamp comes flying. */
   reach(): void {
+    this.lumi.held = null;
     this.lumi.pose({ eyes: 'sly', mouth: 'smirk', ant: 'up', wings: 'open', hands: 'dangle' });
   }
 
@@ -226,10 +227,9 @@ export class Mood {
     lumi.pose({ eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'flap', hands: 'dangle' });
   }
 
-  /** Both hands go back to the cards. */
+  /** Both hands go back to the cards. The lamp leaves the picture together with the hand that holds it. */
   letGo(): void {
     this.lumi.hands = 'cards';
-    this.lumi.held = null;
     this.rest();
   }
 

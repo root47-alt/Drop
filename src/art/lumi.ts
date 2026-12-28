@@ -30,6 +30,10 @@ const ANTS: Record<Ant, [aL: number, bL: number, aR: number, bR: number]> = {
 /** Folded in the middle, an antenna comes down again beside itself: a cat's ear. How far it turns at the fold. */
 const FOLD = 2.62;
 const WING: Record<Wings, [open: number, tilt: number]> = { calm: [0.78, 0.02], open: [1.04, -0.12], fold: [0.36, 0.16], flap: [0.9, -0.1], droop: [0.62, 0.42] };
+/** So far (units) she sinks before her arms leave the table. */
+const DUCKED = 60;
+/** Where the far edge of the table crosses her drawing. */
+const TABLE_EDGE = 688;
 const BODY: Record<Body, { x: number; y: number; s: number; r: number; pitch: number }> = {
   sit: { x: 0, y: 0, s: 1, r: 0, pitch: 0 }, lean: { x: 0, y: 34, s: 1.1, r: 0.02, pitch: 0.4 }, back: { x: 0, y: -8, s: 0.93, r: -0.015, pitch: -0.4 }, low: { x: 0, y: 290, s: 1, r: 0, pitch: -0.5 },
   flop: { x: -30, y: 330, s: 1.04, r: -0.2, pitch: 0.7 }, turn: { x: 0, y: 0, s: 0.98, r: 0, pitch: 0 }, gone: { x: 0, y: 40, s: 0.96, r: 0, pitch: 0 },
@@ -52,6 +56,8 @@ export interface Held { tex: Tex; w: number; h: number; ax: number; ay: number; 
 
 export class Lumi {
   // springs, all in master units or radians
+  /** The last place of her body before her head fell onto the table. Her arms lie there already and stay. */
+  private seat = { x: 0, y: 0, s: 1, r: 0 };
   private bx = new Spring(0, 0, 120, 0.8); private by = new Spring(0, 0, 120, 0.72); private bs = new Spring(1, 1, 120, 0.8); private br = new Spring(0, 0, 110, 0.7);
   private hr = new Spring(0, 0, 90, 0.62); private yaw = new Spring(0, 0, 70, 0.75); private pitch = new Spring(0, 0, 80, 0.7); private hop = new Spring(0, 0, 210, 0.42); private squash = new Spring(0, 0, 260, 0.38);
   private ant = [0, 1, 2, 3].map((i) => new Spring(ANTS.calm[i], ANTS.calm[i], i % 2 ? 120 : 160, i % 2 ? 0.28 : 0.38));
@@ -155,7 +161,7 @@ export class Lumi {
 
   // ---------------------------------------------------------------- time
   update(dt: number): void {
-    this.t += dt; const t = this.t; this.apartNow = damp(this.apartNow, this.apart, 0.06, dt); this.followsNow = damp(this.followsNow, this.follows, 0.16, dt); if (this.rocking > 0) { this.rocking -= dt; this.br.to = BODY[this.body].r + (this.rocking > 0 ? 0.075 * Math.min(1, this.rocking) * (Math.sin(t * 11) > 0 ? 1 : -1) : 0); } for (const s of [this.bx, this.by, this.bs, this.br, this.hop, this.squash, this.pupil, this.aside.x, this.aside.y, this.aside.s]) s.step(dt);
+    this.t += dt; const t = this.t; this.apartNow = damp(this.apartNow, this.apart, 0.06, dt); this.followsNow = damp(this.followsNow, this.follows, 0.16, dt); if (this.rocking > 0) { this.rocking -= dt; this.br.to = BODY[this.body].r + (this.rocking > 0 ? 0.075 * Math.min(1, this.rocking) * (Math.sin(t * 11) > 0 ? 1 : -1) : 0); } for (const s of [this.bx, this.by, this.bs, this.br, this.hop, this.squash, this.pupil, this.aside.x, this.aside.y, this.aside.s]) s.step(dt); if (this.body !== 'flop') this.seat = this.sits;
     for (const k of ['x', 'y', 'r'] as const) this.holdNow[k] = damp(this.holdNow[k], this.hold[k], 0.09, dt);
     const own = this.glance, g = own ?? this.gaze ?? this.follow, bias = own ? null : this.gazeBias; const gx = bias ? bias[0] : g ? clamp(g.x, -1.5, 1.5) : Math.sin(t * 0.37) * 0.12, gy = bias ? bias[1] : g ? clamp(g.y, -2, 1.6) : 0.05;
     this.gx = damp(this.gx, gx, 0.045, dt); this.gy = damp(this.gy, gy, 0.045, dt);
@@ -203,8 +209,13 @@ export class Lumi {
     const loose = smooth(430, 860, y) * Math.min(1, Math.abs(side)) ** 1.3; px += loose * (this.swing.x * 26 + Math.sin(this.t * 1.35 + y * 0.011 + side * 2.2) * 3.4); py += loose * Math.cos(this.t * 1.1 + x * 0.012) * 2.2;
     o.x = px; o.y = py;
   };
+  private get sits(): { x: number; y: number; s: number; r: number } { return { x: this.bx.x, y: this.by.x, s: this.bs.x, r: this.br.x }; }
   /** Her own placement in the room: feet of the picture stay behind the table. */
-  matrix(cam: Mat): Mat { const s = this.bs.x * this.aside.s.x, q = this.squash.x * 0.02; return mul(cam, place(MID.x + this.bx.x + this.aside.x.x + this.followsNow, 896 + this.by.x + this.aside.y.x + this.hop.x * 0.1, this.br.x, s * (1 + q), s * (1 - q), MID.x, 896)); }
+  matrix(cam: Mat, at = this.sits): Mat { const s = at.s * this.aside.s.x, q = this.squash.x * 0.02; return mul(cam, place(MID.x + at.x + this.aside.x.x + this.followsNow, 896 + at.y + this.aside.y.x + this.hop.x * 0.1, at.r, s * (1 + q), s * (1 - q), MID.x, 896)); }
+  /** The same for her arms on the table: they do not move when her head falls onto them. */
+  private armsLieAt(cam: Mat): Mat { return this.matrix(cam, this.body === 'flop' ? this.seat : undefined); }
+  /** She ducks behind the table: her arms are gone from it in one cut. Nothing of her ever fades. */
+  private get hasDucked(): boolean { return this.body !== 'flop' && Math.abs(this.by.x) > DUCKED; }
   /** Where a point of the drawing is on the stage right now. */
   at(cam: Mat, x: number, y: number): [number, number] { const o = { x, y }; this.warp(x, y, o); return apply(this.matrix(cam), o.x, o.y); }
 
@@ -280,14 +291,14 @@ export class Lumi {
     this.g.sprite(tex, hanging(0, 0), look);
   }
   private torso(h: Hands): [Tex, Piece] { const T = this.tex, R = this.rig; return (h === 'fan' || this.hang) && T.fan && R.fan ? [T.fan, R.fan] : h === 'arms' || isGesture(h) ? [T.arms, R.arms] : [T.body, R.body]; }
-  /** `rows` cuts the picture off below a row of the mesh. `g`: a part of this gesture, `arm`: the raised arm itself, `whole`: all of it above the table. */
-  private piece(t: Tex, p: Piece, m: Mat, alpha = 1, rim = 1, dy = 0, rows = 99, g?: Gesture, arm = false, whole = false): void { const B = this.bodyMesh, last = (rows * B.h) / B.rows; this.bodyMesh.deform((x, y, q) => { const X = p.x + x * (p.w / B.w), Y = p.y + Math.min(y, last) * (p.h / B.h); this.warp(X, Y, q); q.y += dy; if (g) { if (arm) live(g, this.since, this.talkNow, X, Y, q); q.y += this.rise.x * (whole ? 1 : smooth(575, 690, Y)); } }); const l = this.look(0, rim); l.alpha *= alpha; if (rim !== 1 && !g) l.vivid = 0; /* clothes and presents keep their colours */ if (whole) for (const r of l.rims) r.hard = true; this.g.mesh(t, this.bodyMesh, m, l); }
-  /** Her folded arms lie on the table: the scene draws this after the table. They slip off when she ducks. */
+  /** `rows` cuts the picture off below a row of the mesh. `g`: a part of this gesture, `arm`: the raised arm itself, `whole`: all of it above the table. `sunk`: so far her shoulders have sunk behind the table. */
+  private piece(t: Tex, p: Piece, m: Mat, alpha = 1, rim = 1, dy = 0, rows = 99, g?: Gesture, arm = false, whole = false, sunk = 0): void { const B = this.bodyMesh, last = (rows * B.h) / B.rows; this.bodyMesh.deform((x, y, q) => { const X = p.x + x * (p.w / B.w), Y = p.y + Math.min(y, last) * (p.h / B.h); this.warp(X, Y, q); q.y += dy; if (g) { if (arm) live(g, this.since, this.talkNow, X, Y, q); q.y += this.rise.x * (whole ? 1 : smooth(575, 690, Y)); } if (sunk && q.y < TABLE_EDGE) q.y = Math.min(q.y + sunk, TABLE_EDGE); }); const l = this.look(0, rim); l.alpha *= alpha; if (rim !== 1 && !g) l.vivid = 0; /* clothes and presents keep their colours */ if (whole) for (const r of l.rims) r.hard = true; this.g.mesh(t, this.bodyMesh, m, l); }
+  /** Her folded arms lie on the table: the scene draws this after the table. */
   onTable(cam: Mat): void {
-    if (this.showNow < 0.01 || this.hang || this.body === 'turn') return; const gone = 1 - smooth(50, 110, Math.abs(this.by.x)), on = (h: Hands): [Tex, Piece, Gesture | undefined] | null => { const G = this.act(h); if (G) return G.p.front && G.t.front ? [G.t.front, G.p.front, G.h] : null; return (h === 'arms' || isGesture(h)) && this.rig.front && this.tex.front ? [this.tex.front, this.rig.front, undefined] : null; }; const now = on(this.handsNow); if (!now || gone <= 0.01) return; const m = this.matrix(cam);
-    this.piece(now[0], now[1], m, gone, 0, 0, 99, now[2], true);
-    if (this.handSmile > 0) { const f = this.handsNow === 'arms' ? gone : 0; /* on the hand that lies folded */ const o = { x: 0, y: 0 }; this.warp(418, 674, o); this.g.sprite((this.smileArms ??= this.g.tex(smiling(false))), mul(m, place(o.x, o.y, 0, 0.5, 0.5, 70, 55)), { ...this.look(0, 0), alpha: this.showNow * f * this.handSmile, rims: [] }); }
-    const cape = this.costume === 'blanket' ? { p: this.rig.blanket2, t: this.tex.blanket2, a: clamp((this.fall.x + 330) / 60), y: this.fall.x } : { p: this.rig.curtain2, t: this.tex.curtain2, a: this.drapeNow, y: this.drape.x }; if (cape.p && cape.t && cape.a > 0.01) this.piece(cape.t, cape.p, m, gone * cape.a, 0, cape.y);
+    if (this.showNow < 0.01 || this.hang || this.body === 'turn' || this.hasDucked) return; const on = (h: Hands): [Tex, Piece, Gesture | undefined] | null => { const G = this.act(h); if (G) return G.p.front && G.t.front ? [G.t.front, G.p.front, G.h] : null; return (h === 'arms' || isGesture(h)) && this.rig.front && this.tex.front ? [this.tex.front, this.rig.front, undefined] : null; }; const now = on(this.handsNow); if (!now) return; const m = this.armsLieAt(cam);
+    this.piece(now[0], now[1], m, 1, 0, 0, 99, now[2], true, false, this.body === 'flop' ? Math.max(0, this.by.x - this.seat.y) : 0);
+    if (this.handSmile > 0) { const f = this.handsNow === 'arms' ? 1 : 0; /* on the hand that lies folded */ const o = { x: 0, y: 0 }; this.warp(418, 674, o); this.g.sprite((this.smileArms ??= this.g.tex(smiling(false))), mul(m, place(o.x, o.y, 0, 0.5, 0.5, 70, 55)), { ...this.look(0, 0), alpha: this.showNow * f * this.handSmile, rims: [] }); }
+    const cape = this.costume === 'blanket' ? { p: this.rig.blanket2, t: this.tex.blanket2, a: clamp((this.fall.x + 330) / 60), y: this.fall.x } : { p: this.rig.curtain2, t: this.tex.curtain2, a: this.drapeNow, y: this.drape.x }; if (cape.p && cape.t && cape.a > 0.01) this.piece(cape.t, cape.p, m, cape.a, 0, cape.y);
   }
   /**
    * Both arms lie on the table, her hands close around the lower end of a fan. The scene draws them twice, after the table:
@@ -296,14 +307,14 @@ export class Lumi {
    */
   armsAtCards(cam: Mat, behind: boolean): void {
     if (this.handsNow !== 'cards' || this.showNow < 0.01 || this.hang || this.body === 'turn') return;
-    const ducked = smooth(50, 110, Math.abs(this.by.x));
+    if (this.hasDucked) return;
     (behind ? (['cardsL', 'cardsR'] as const) : (['nearL', 'nearR'] as const)).forEach((name, side) => {
       const piece = this.rig[name];
       const tex = this.tex[name];
-      if (!piece || !tex || ducked > 0.99 || this.away[side] > AWAY) return;
+      if (!piece || !tex || this.away[side] > AWAY) return;
       const outwards = side ? 1 : -1;
       const aside = outwards * (FROM_THE_CORNERS * this.apartNow - TO_THE_MIDDLE * this.away[1 - side]);
-      this.piece(tex, piece, mul(this.matrix(cam), place(aside, 0)), 1 - ducked, 0);
+      this.piece(tex, piece, mul(this.armsLieAt(cam), place(aside, 0)), 1, 0);
     });
   }
   /** Hands and cuffs, over the cards. dx and dy move them with the fan (master units). */

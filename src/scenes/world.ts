@@ -84,6 +84,8 @@ export class CardView {
   jump(x: number, y: number, r = 0, s = 1): this { this.x.snap(x); this.y.snap(y); this.r.snap(r); this.s.snap(s); return this; }
   step(dt: number): void { this.x.step(dt); this.y.step(dt); this.r.step(dt); this.s.step(dt); this.flip.step(dt); this.hotNow = damp(this.hotNow, this.hot, 0.05, dt); for (const m of this.marks) m.k.step(dt); for (const tag of this.tags) tag.k.step(dt); this.shake = Math.max(0, this.shake - dt); }
 }
+/** However far you lean back: the painted room still reaches past both sides of the screen, even while it shakes. */
+const ROOM_FILLS = 0.957;
 class BulbView { glow = new Spring(0, 0, 160, 0.55); swing = new Spring(0, 0, 40, 0.16); there = 0; on = false; kind: BulbId = 'warm'; kissed = false; print: Tex | null = null; stake = 0; stakeNow = 0; hold = 0; flick = 0; hot = 0; hotNow = 0 }
 /** Where the dust flies up when she wipes the table, seen from the middle of her hand: behind her fingertips and below them. */
 const SWEPT = { behind: 130, below: 44 };
@@ -134,7 +136,7 @@ export class World {
   // ------------------------------------------------------------ camera
   view(par = 1): Mat {
     const d = this.desk.x, p = this.pane.x, c = this.cam; let x = c.x.x, y = c.y.x, z = c.z.x; if (d) { z = lerp(z, 1 + (z - 1) * 0.3, d); x *= 1 - d; y = lerp(y, 108 + (z - 1) * 380, d); } if (p) { x = lerp(x, -14, p); y = lerp(y, -226, p); z = lerp(z, 1.46, p); } const o = this.over.x * (par < 0.6 ? 0.34 : par); // the room behind moves less: its picture ends just outside of the screen
-    const k = 1 + (z - 1) * par, q = this.shakeOk ? this.quake : 0, sx = q * Math.sin(this.t * 61) * 13, sy = q * Math.cos(this.t * 53) * 11; return place(W / 2 - x * par + o + sx, H / 2 - y * par + sy, 0, k, k, W / 2, H / 2);
+    const k = Math.max(par < 0.6 ? ROOM_FILLS : 0, 1 + (z - 1) * par), q = this.shakeOk ? this.quake : 0, sx = q * Math.sin(this.t * 61) * 13, sy = q * Math.cos(this.t * 53) * 11; return place(W / 2 - x * par + o + sx, H / 2 - y * par + sy, 0, k, k, W / 2, H / 2);
   }
   /** Something is being written on the table: you look down at it, and she takes her arms off. Or on the window: you go there. */ private desk = new Spring(0, 0, 46, 0.95); private pane = new Spring(0, 0, 30, 1); /** Her inner voice stands left of her: the picture moves over until her wing does not lie under it. */ inner = false; private over = new Spring(0, 0, 22, 1);
   /** Moves the camera: x, y in stage pixels around the middle, zoom. */
