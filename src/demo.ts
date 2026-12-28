@@ -5,7 +5,8 @@ import type { CardTable } from './table/cardtable.ts';
 import type { AfterTheDemo } from './table/demoend.ts';
 import { nightsWonIn } from './table/frame/nightswon.ts';
 
-export const DEMO: boolean = import.meta.env.MODE === 'demo';
+/** Tools that run under Node have no `env`. */
+export const DEMO: boolean = import.meta.env?.MODE === 'demo';
 
 /** She sleeps, and it was the last night that the demo has. This run goes on in the full game. */
 export const isTheEndOfTheDemo = (run: Run): boolean =>

@@ -92,7 +92,7 @@ Players took *charge* and *light* for two different things. So a thing has one n
 | You see through a lie | catch | **atrapar** | *pescar* (nobody in Mexico says it), *cachar* (a rude word in Peru) |
 | What a round collects | light, in watts = volts x amps | luz, watts = volts x amperes | charge, energy; *vatios, voltios, amperios* |
 | The thing on your string | lamp | lámpara (a bulb: foco) | light |
-| The string, and the place on it | string, socket | serie de luces, sóquet | *guirnalda*; *contacto* is the outlet in the wall |
+| The string, and the place on it | string, socket | serie de luces, sóquet | *guirnalda*. The outlet in the wall is *enchufe*: *contacto* is that only in Mexico, elsewhere it is somebody one knows |
 | It works, it does not | lit, out | prendida, apagada | *encendida* |
 | You send the light to her | flip the switch, "At the switch" | bajar el interruptor, "Al bajar el interruptor" | cash in |
 | The odd card | the Blackout | el Apagón | black card |

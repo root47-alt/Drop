@@ -177,6 +177,13 @@ interface Bit {
   add: boolean;
   sway: number;
 }
+/** How sparks fly apart: how fast, how hard they are pulled down, how big they are, and for how many seconds. */
+interface Pace {
+  v: number;
+  g: number;
+  s: number;
+  life: number;
+}
 
 /** The painted room (public/art/room). */
 export interface WorldTex {
@@ -184,9 +191,8 @@ export interface WorldTex {
   noon: Tex;
   /** The window frame with the glass cut out: things outside are drawn behind it. */
   window: Tex;
-  /** The sky without the bars, for when the window is open, at night and by day. */
+  /** The sky without the bars, for when the window is open. */
   open: Tex;
-  day: Tex;
   /** Painted wood grain, only the ink of it, laid over the table. */
   grain: Tex;
 }
@@ -569,28 +575,22 @@ export class World {
   }
 
   // ------------------------------------------------------------ little things that fly
-  burst(
-    kind: 'dot' | 'star',
-    x: number,
-    y: number,
-    n: number,
-    c: RGB = [1, 1, 1],
-    o: { v?: number; g?: number; s?: number; life?: number } = {},
-  ): void {
-    for (let i = 0; i < n; i++) {
-      const a = Math.random() * 6.283,
-        v = (o.v ?? 260) * (0.3 + Math.random());
-      const life = (o.life ?? 0.8) * (0.6 + Math.random() * 0.7);
+  /** So many dots of light or stars fly apart from one point. */
+  burst(kind: 'dot' | 'star', x: number, y: number, count: number, c: RGB, pace: Pace): void {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * 2 * Math.PI;
+      const speed = pace.v * (0.3 + Math.random());
+      const life = pace.life * (0.6 + Math.random() * 0.7);
       this.bits.push({
-        t: kind === 'star' ? this.art.star : this.art.dot,
+        t: this.art[kind],
         x,
         y,
-        vx: Math.cos(a) * v,
-        vy: Math.sin(a) * v - 60,
-        g: o.g ?? 260,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 60,
+        g: pace.g,
         r: Math.random() * 6,
         vr: (Math.random() - 0.5) * 6,
-        s: (o.s ?? (kind === 'star' ? 0.5 : 0.22)) * (0.5 + Math.random() * 0.8),
+        s: pace.s * (0.5 + Math.random() * 0.8),
         life,
         max: life,
         c,
@@ -1042,12 +1042,9 @@ export class World {
   }
 
   private drawRoom(): void {
-    const { g, tex } = this;
     const { noon } = this.now;
     if (noon < 0.99) this.drawNight(this.paint);
-    if (noon < 0.01) return;
-    g.sprite(tex.noon, this.room, { alpha: noon });
-    if (this.isSashOpen) this.swing([1.04, 1, 0.9], false, tex.day, noon);
+    if (noon > 0.01) this.g.sprite(this.tex.noon, this.room, { alpha: noon });
   }
 
   private get isSashOpen(): boolean {
@@ -1156,14 +1153,11 @@ export class World {
    * Both leaves turn away from us, out into the night, in front of a sky without bars.
    * She stands behind them while they open. Once she leans on the sill, she is nearer to you than they are.
    */
-  private swing(paint: RGB, isSheThere: boolean, day?: Tex, alpha = 1): void {
+  private swing(paint: RGB, isSheThere: boolean): void {
     const { g, room } = this;
     const { leaf, mesh } = this.shutters();
-    if (day) g.sprite(day, mul(room, place(OPEN.x, OPEN.y)), { alpha });
-    else {
-      this.nightSky(paint);
-      if (this.now.rain > 0.01) this.veil(paint);
-    }
+    this.nightSky(paint);
+    if (this.now.rain > 0.01) this.veil(paint);
     const leansOnTheSill = this.sash.x > 0.9;
     if (isSheThere && !leansOnTheSill) this.outsideHer();
     const angle = 1.12 * this.sash.x;
@@ -1174,11 +1168,11 @@ export class World {
         point.x = hinge + (right ? -1 : 1) * x * Math.cos(angle) * nearness;
         point.y = OPEN.y + middle + (y - middle) * nearness;
       });
-      g.mesh(leaf, mesh, room, { tint: paint, alpha });
+      g.mesh(leaf, mesh, room, { tint: paint });
     });
     if (isSheThere && leansOnTheSill) this.outsideHer();
     this.sill ??= g.tex(windowSill(), true);
-    g.sprite(this.sill, mul(room, place(SILL.x, SILL.y)), { tint: paint, alpha });
+    g.sprite(this.sill, mul(room, place(SILL.x, SILL.y)), { tint: paint });
   }
 
   private nightSky(paint: RGB): void {
@@ -1205,11 +1199,6 @@ export class World {
     const sky = withoutItsMoon(tex.open.src as CanvasImageSource);
     this.heaven = { sky: g.tex(sky, true), moon: g.tex(moon, true), full: g.tex(full, true) };
     return this.heaven;
-  }
-
-  /** The moon that fills the window, for whatever else it shines into. */
-  get bigMoon(): CanvasImageSource | null {
-    return this.full && this.heaven ? (this.heaven.full.src as CanvasImageSource) : null;
   }
 
   /** The hour before the sun, laid over the night outside. */
@@ -1392,10 +1381,10 @@ export class World {
   }
 
   /** The table in a photo: `cam` looks at the drawing of her, and in its units the table is 1776 wide and begins at 700. */
-  tableInPhoto(cam: Mat, tint: RGB): void {
+  tableInPhoto(cam: Mat): void {
     for (const top of [this.table, this.tex.grain]) {
       const size = 1776 / top.w;
-      this.g.sprite(top, mul(cam, place(576, 700, 0, size, size, top.w / 2, 0)), { tint });
+      this.g.sprite(top, mul(cam, place(576, 700, 0, size, size, top.w / 2, 0)), { tint: [0.94, 0.9, 0.95] });
     }
   }
 

@@ -63,7 +63,7 @@ export function win(g: Game, o: WinOpt): Pane {
 export function ask(g: Game, text: string, yes: string, no: string, o: { danger?: boolean; /** A run goes: not everything, but the pink stroke is not on that either. */ loss?: boolean; sub?: string } = {}): Promise<boolean> {
   const keep = o.danger || o.loss;
   return new Promise((r) => {
-    let v = false; const w = win(g, { w: 980, h: 470, rot: 1.4, cls: 'tm-ask', sheet: { seed: 9, torn: 'b', drop: 16 }, dim: 0.5, first: (p) => p.querySelector<HTMLElement>('.stay'), onClose: () => r(v) }); const stay = btn(no, () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 5, go: 'stay', cls: 'big.stay', ...(keep ? { fill: PINK, edge: INK } : {}) });
+    let v = false; const w = win(g, { w: 980, h: 470, rot: 1.4, cls: 'tm-ask', sheet: { seed: 9, torn: 'b', drop: 16 }, dim: 0.5, first: (p) => p.querySelector<HTMLElement>('.stay'), onClose: () => r(v) }); const stay = btn(no, () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 5, go: 'stay', cls: 'big.stay', ...(keep ? { fill: PINK } : {}) });
     const row = h('div.row', null, btn(yes, () => { v = true; g.snd.sfx('ui_ok'); w.close(); }, { seed: 8, ...(keep ? {} : { fill: PINK }), danger: o.danger, go: o.danger ? undefined : 'yes', cls: 'big' }), stay); w.page.append(h('p.q', null, ...whole(text)), o.sub ? h('p.s', null, ...whole(o.sub)) : '', row); g.snd.sfx('page', { vol: 0.7 });
     const two = [...row.children] as HTMLElement[]; for (let s = 60; s > 42 && two[0]!.offsetWidth + two[1]!.offsetWidth > 860;) { s--; for (const b of two) b.style.fontSize = `${s}px`; } // both have to stay on the paper
   });

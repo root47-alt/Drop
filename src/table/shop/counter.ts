@@ -105,7 +105,6 @@ export class Counter {
     );
     hud.el.append(this.el);
     hud.el.classList.add('shop');
-    hud.el.classList.remove('gone'); // whoever stays up, or goes on with a saved run, comes from an empty table
     this.nav = navigate(this);
     this.walkBack = walkOver(g.world, room);
     g.ticks.add(this.tick);
@@ -120,6 +119,10 @@ export class Counter {
 
   private async arrive(): Promise<void> {
     const { g, run, table } = this;
+    const { hud } = table;
+    // Whoever stays up, or goes on with a saved run, comes from an empty table: the jar has not been in sight there.
+    const isTheTableEmpty = hud.el.classList.contains('gone');
+    hud.el.classList.remove('gone');
     g.dir.hold();
     g.spot = 'shop';
     table.fan.clear();
@@ -131,7 +134,7 @@ export class Counter {
     this.refresh();
     this.watt.welcomes();
     this.grace.begin(Infinity); // no press counts before the counter stands
-    await this.room.turnOn(this.el);
+    await this.room.turnOn(this.el, ...(isTheTableEmpty ? [hud.pockets.el] : []));
     this.grace.begin(FIRST_LOOK_MS);
   }
 

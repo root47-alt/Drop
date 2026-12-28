@@ -110,18 +110,17 @@ export class Game {
   private async loadPictures(): Promise<World> {
     const { gfx } = this;
     const room = (name: string): Promise<Tex> => texture(gfx, `room/${name}.webp`);
-    const [her, cards, night, noon, window, open, day, grain] = await Promise.all([
+    const [her, cards, night, noon, window, open, grain] = await Promise.all([
       loadRig(gfx),
       loadCards(gfx),
       room('night'),
       room('noon'),
       room('window'),
       room('open'),
-      room('day'),
       room('grain'),
     ]);
     const lumi = new Lumi(gfx, her.rig, her.tex);
-    return new World(gfx, cards, { night, noon, window, open, day, grain }, lumi);
+    return new World(gfx, cards, { night, noon, window, open, grain }, lumi);
   }
 
   private connectSound(): void {

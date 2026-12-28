@@ -202,8 +202,8 @@ export const LAMPS = {
   spot: lamp({
     name: t('Spotlight', 'Reflector'),
     text: t(
-      'Catch the same part twice in a row: +12 A.',
-      'Atrapa a la misma parte dos veces seguidas: +12 A.',
+      'In one round, catch the same part twice in a row: +12 A.',
+      'En una ronda, atrapa a la misma parte dos veces seguidas: +12 A.',
     ),
     colour: 'clear',
     price: 3,
@@ -238,8 +238,8 @@ export const LAMPS = {
   disco: lamp({
     name: t('Disco ball', 'Bola disco'),
     text: t(
-      'At the switch: amps x2 if you caught three different parts of her. All four: x4.',
-      'Atrapa a tres partes distintas: amperes x2 al bajar el interruptor. A las cuatro: x4.',
+      'Catch three parts of her in a round: amps x2 at the switch. All four: x4.',
+      'Atrapa a tres partes en una ronda: amperes x2 al bajar el interruptor. Cuatro: x4.',
     ),
     colour: 'violet',
     price: 8,

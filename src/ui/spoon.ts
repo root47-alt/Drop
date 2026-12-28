@@ -10,46 +10,30 @@ const BOWL = { x: 419, y: 438, rx: 272, ry: 332 };
 /** The photo of her that the spoon bends. */
 const PHOTO = 640;
 
-/** With the mouth that she wears, smeared or drawn by you. When the moon fills the window, it fills the spoon as well. */
+/** With the mouth that she wears, smeared or drawn by you. */
 export function reflection(g: Game): HTMLElement {
-  const { lumi, bigMoon } = g.world;
-  const { eyes, mouth = 'smile', ant = 'calm' } = lumi.lastPose;
+  const { lumi } = g.world;
+  const { eyes, mouth, ant } = lumi.lastPose;
   const herself = photo(
     g,
     {
-      pose: {
-        eyes: eyes && eyes !== 'closed' && eyes !== 'away' ? eyes : 'calm',
-        mouth,
-        ant,
-        wings: bigMoon ? 'fold' : 'open',
-      },
+      pose: { eyes, mouth, ant, wings: 'open' },
       drawn: lumi.drawn,
       smear: lumi.smear,
       colour: lumi.colour,
-      hands: 'none',
-      bare: true,
-      zoom: bigMoon ? 0.66 : 0.98,
-      y: bigMoon ? 228 : 82,
+      // Her only drawing that does not end at the edge of a table. The cards themselves are not in it.
+      hands: 'cards',
+      zoom: 0.98,
+      y: 82,
     },
     PHOTO,
     PHOTO,
   );
-  const pen = herself.getContext('2d')!;
-  if (bigMoon) drawMoonBehind(pen, bigMoon);
-
+  const inTheBowl = bent(herself.getContext('2d')!.getImageData(0, 0, PHOTO, PHOTO));
   const canvas = h('canvas.ci-lips') as HTMLCanvasElement;
   canvas.width = canvas.height = PAINTING;
-  const inTheBowl = bent(pen.getImageData(0, 0, PHOTO, PHOTO));
   canvas.getContext('2d')!.putImageData(inTheBowl, BOWL.x - BOWL.rx, BOWL.y - BOWL.ry);
   return canvas;
-}
-
-function drawMoonBehind(pen: CanvasRenderingContext2D, moon: CanvasImageSource): void {
-  const radius = PHOTO * 0.43;
-  pen.globalCompositeOperation = 'destination-over';
-  pen.drawImage(moon, PHOTO * 0.5 - radius, PHOTO * 0.42 - radius, radius * 2, radius * 2);
-  pen.fillStyle = '#2c2452';
-  pen.fillRect(0, 0, PHOTO, PHOTO);
 }
 
 /** The photo the way the hollow side of a spoon shows it: upside down, big in the middle and small toward the rim. */
