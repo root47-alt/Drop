@@ -14,8 +14,8 @@ const PLACE = { x: 960, y: 822, scale: 0.8, foot: [1008, 836] } as const;
 
 /** From here on everything is measured in pixels of the painting. Turned means radians from straight up. */
 const ANTENNAE = [
-  { x: 628, y: 248, turned: -1.01, size: 0.62 },
-  { x: 754, y: 164, turned: -0.45, size: 0.62 },
+  { x: 628, y: 248, turned: -1.01, size: 0.75 },
+  { x: 926, y: 126, turned: 0.1, size: 0.75 },
 ] as const;
 const WINGS = [
   { x: 840, y: 500, side: -1, turned: 0.34 },
