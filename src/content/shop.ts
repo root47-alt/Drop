@@ -36,8 +36,8 @@ export const SHOP = {
   sheCanTake: t('She can take', 'Aguanta'),
   /** On the paper about one of your own lamps, until you have moved one. */
   order: t(
-    'Your lamps work from left to right. Only here you can move them, and it is free.',
-    'Tus lámparas funcionan de izquierda a derecha. Solo aquí puedes moverlas, y es gratis.',
+    'Your lamps work from left to right. You can only move them here, and it is free.',
+    'Tus lámparas funcionan de izquierda a derecha. Solo puedes moverlas aquí, y es gratis.',
   ),
   /** The price stands behind it. */
   wattPays: t('Watt pays', 'Watt te paga'),

@@ -11,7 +11,7 @@ export const COUNTER = {
   /** What a lamp does as your string hangs now, if its own sentence does not say the number. */
   now: t('Now: {what}', 'Ahora: {what}'),
   /** The same for a lamp that you have not bought yet. */
-  onYourString: t('With yours: {what}', 'Contigo: {what}'),
+  onYourString: t('With yours: {what}', 'Con las tuyas: {what}'),
   /** A lamp that does what its neighbor does, and there is none. */
   nothing: t('nothing', 'nada'),
   /** The first lamp, if you have chosen the note with the sticky finger. */

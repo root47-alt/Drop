@@ -48,7 +48,7 @@ const STEPS: readonly Step[] = [
     changes: { houseRulesFrom: { one: 0, two: 3 } },
   },
   {
-    text: t('Every night has one round less.', 'Cada noche tiene una ronda menos.'),
+    text: t('Every night is one round shorter.', 'Cada noche tiene una ronda menos.'),
     changes: { roundsLess: 1 },
   },
   {
@@ -61,7 +61,7 @@ const STEPS: readonly Step[] = [
   },
   {
     text: t(
-      'The first card of a round is not free any more.',
+      'The first card of a round is no longer free.',
       'La primera carta de cada ronda ya no es gratis.',
     ),
     changes: { firstCardIsFree: false },

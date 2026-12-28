@@ -59,7 +59,7 @@ export const HOUSE_RULES = {
   openBook: {
     name: t('OPEN BOOK', 'LIBRO ABIERTO'),
     sign: t(
-      'She is so excited that everything on her fidgets.',
+      'She is so excited that every part of her fidgets.',
       'Está tan emocionada que no se le queda quieto nada.',
     ),
     text: t(
@@ -77,11 +77,11 @@ export const HOUSE_RULES = {
     name: t('LOOSE CONTACT', 'FALSO CONTACTO'),
     sign: t(
       'The light flickers. Before every third pair it goes out.',
-      'La luz parpadea. Antes de cada tercer par se va.',
+      'La luz parpadea. Cada tres pares se va.',
     ),
     text: t(
-      'The card for every third pair comes in the dark: nobody points. That pair: +4 A.',
-      'La carta de cada tercer par sale a oscuras: nadie señala. Ese par: +4 A.',
+      'You make every third pair in the dark: nobody points. That pair: +4 A.',
+      'De cada tres pares, el tercero sale a oscuras: nadie señala. Ese par: +4 A.',
     ),
     advice: t('Stop before the dark, or take a chance.', 'Detente antes de la oscuridad, o arriésgate.'),
     from: 1,
@@ -167,10 +167,10 @@ export const HOUSE_RULES = {
     name: t('HAND ON THE SWITCH', 'NO TAN RÁPIDO'),
     sign: t('Her hand lies on the light switch.', 'Su mano está sobre el interruptor.'),
     text: t(
-      'You may flip the switch only from the fourth pair on.',
-      'El interruptor sirve solo desde el cuarto par.',
+      'The switch works only once you have four pairs.',
+      'El interruptor solo sirve cuando ya tienes cuatro pares.',
     ),
-    advice: t('Four pairs are a long way. Take what is safe.', 'Cuatro pares son muchos. Toma lo seguro.'),
+    advice: t('Four pairs is a long way. Take what is safe.', 'Cuatro pares son muchos. Toma lo seguro.'),
     from: 2,
     dust: 1,
   },
@@ -196,7 +196,7 @@ export const HOUSE_RULES = {
     name: t('KISSY NIGHT', 'NOCHE DE BESOS'),
     sign: t('Two of your lamps wear a kiss.', 'Dos de tus lámparas llevan un beso.'),
     text: t(
-      'She kisses one lamp more. It works twice. Lose, and it goes out.',
+      'She kisses one more lamp. It works twice. Lose, and it goes out.',
       'Ella besa una lámpara más. Funciona dos veces. Si pierdes, se apaga.',
     ),
     advice: t('Be brave, but be careful.', 'Atrévete, pero con cuidado.'),
@@ -224,7 +224,7 @@ export const HOUSE_RULES = {
     sign: t('The window is already gray.', 'La ventana ya está gris.'),
     text: t('You have only three rounds tonight.', 'Esta noche tienes solo tres rondas.'),
     advice: t(
-      'Three rounds must be enough. Use your tricks!',
+      'Three rounds have to be enough. Use your tricks!',
       'Tres rondas tienen que bastar. ¡Usa tus trucos!',
     ),
     from: 2,

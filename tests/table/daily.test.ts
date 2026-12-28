@@ -31,7 +31,7 @@ describe('a tariff in plain words', () => {
       says(/two of them from the fourth/, terms.houseRulesFrom.two === 3);
       says(/no free card/i, !terms.firstCardIsFree);
       says(/only one part of her points at a word/, terms.firstHints === 1);
-      says(/one round less/i, terms.roundsLess === 1);
+      says(/one round shorter|one less round/i, terms.roundsLess === 1);
       says(/1 dust less/, terms.dustLess === 1);
       says(/two lamps/, terms.lampsSheTakes === 2);
     }
