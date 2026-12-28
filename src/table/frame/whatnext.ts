@@ -10,7 +10,6 @@ import { clear, h } from '../../engine/dom.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import type { News } from '../../rules/books.ts';
-import { DEEDS, type DeedId } from '../../rules/deeds.ts';
 import { endingKind, nextPicture, type EndingId } from '../../rules/endings.ts';
 import { LAMP_IDS } from '../../rules/lamps.ts';
 import { HARDEST_TARIFF } from '../../rules/tariffs.ts';
@@ -31,8 +30,8 @@ export interface Label {
   kind: string;
   name: string;
   text: string;
-  /** What it was earned with. */
-  deed?: DeedId;
+  /** What it was earned with. It gets a green tick. */
+  earned?: string;
 }
 
 /** A name stands on one line. */
@@ -71,15 +70,17 @@ export class WhatNext {
     this.el.classList.add('there');
   }
 
-  tell({ kind, name, text, deed }: Label): void {
+  tell({ kind, name, text, earned }: Label): void {
     const { g, el, about } = this;
     const heading = h('h3', null, name);
     clear(about);
     about.append(h('span', null, kind), heading, h('p', null, ...inColours(text)));
-    if (deed) about.append(h('p.deed', null, doodlePic('tick', 34, '#1d7a4a', 12), g.tr(DEEDS[deed].text)));
+    if (earned) about.append(h('p.earned', null, doodlePic('tick', 34, '#1d7a4a', 12), earned));
     el.classList.add('tells');
     snug(heading, NAME.high, NAME.wide);
-    writeSmaller(about, () => about.offsetHeight <= this.room);
+    about.classList.remove('tight');
+    const fits = writeSmaller(about, () => about.offsetHeight <= this.room);
+    about.classList.toggle('tight', !fits);
   }
 
   rest(): void {
