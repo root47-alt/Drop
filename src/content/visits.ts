@@ -93,7 +93,7 @@ const THE_TOAST: readonly Beat[] = [
       'Is that TOAST? Tell Mommy about it.~ SLOWLY. Start at the edges.',
       '¿Eso es PAN TOSTADO? Cuéntale a Mami.~ DESPACIO. Empieza por los bordes.',
     ),
-    pose: { body: 'lean', eyes: 'wide', mouth: 'smile', ant: 'up', wings: 'calm' },
+    pose: { body: 'lean', eyes: 'wide', mouth: 'smile', ant: 'up', wings: 'calm', hands: 'chin' },
   },
   {
     ask: [
@@ -105,7 +105,7 @@ const THE_TOAST: readonly Beat[] = [
               'And the butter? What is the BUTTER doing?',
               '¿Y la mantequilla? ¿Qué está haciendo la MANTEQUILLA?',
             ),
-            pose: { eyes: 'closed', mouth: 'smile', ant: 'up', wings: 'open' },
+            pose: { eyes: 'closed', mouth: 'smile', ant: 'up', wings: 'open', hands: 'chin' },
           },
         ],
       },
@@ -114,7 +114,7 @@ const THE_TOAST: readonly Beat[] = [
         then: [
           {
             say: t('Good. Toast should have a PAST.', 'Mejor. Me gusta el pan con PASADO.'),
-            pose: { eyes: 'sly', mouth: 'smirk', ant: 'up' },
+            pose: { eyes: 'sly', mouth: 'smirk', ant: 'up', hands: 'chin' },
           },
         ],
       },
@@ -126,7 +126,7 @@ const THE_TOAST: readonly Beat[] = [
               'No, no! YOU eat. Mommy already ate. Mommy had a BOWL.',
               '¡No, no! Come TÚ. Mami ya comió. Se comió un TAZÓN.',
             ),
-            pose: { eyes: 'away', mouth: 'grin', ant: 'droop', wings: 'fold' },
+            pose: { eyes: 'away', mouth: 'grin', ant: 'droop', wings: 'fold', hands: 'chin' },
           },
         ],
       },
