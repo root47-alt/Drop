@@ -10,6 +10,7 @@ import {
   SURPRISES,
   type Goal,
 } from '../../src/rules/goals.ts';
+import { LAMP_IDS } from '../../src/rules/lamps.ts';
 import type { Run } from '../../src/rules/model.ts';
 import { FIRST_PLAN, newProfile, openedBy, rangeOf, type Profile } from '../../src/rules/profile.ts';
 import { newRun, play } from '../../src/rules/run.ts';
@@ -119,6 +120,28 @@ describe('goals', () => {
     const [goal] = goalsOf(profile, null);
     expect(goal).toMatchObject({ have: 8, need: 8 });
     expect(keepBooks(beginRun(profile, FIRST_PLAN), quietRun()).deeds).toContain('nights');
+  });
+
+  it('come with the run that has made room for them, if they were reached long ago', () => {
+    const profile = {
+      ...newProfile(),
+      deeds: DEED_IDS.filter((id) => !['nights', 'manyNights'].includes(id)),
+    };
+    const books = beginRun({ ...profile, nightsWon: 60 }, FIRST_PLAN);
+    const { news } = afterRun(
+      { ...books, running: { ...books.running!, goals: ['nights'] } },
+      over(quietRun()),
+    );
+    expect(news.arrived.map(({ deed }) => deed)).toEqual(['nights', 'manyNights']);
+    expect(news.goals).toEqual([]);
+  });
+
+  it('that move up when a run is over are never full already', () => {
+    const { lamps, ...profile } = newProfile();
+    const books = beginRun({ ...profile, lamps: { ...lamps, owned: LAMP_IDS.slice(0, 45) } }, FIRST_PLAN);
+    const { news } = afterRun({ ...books, nightsWon: 60 }, over(quietRun()));
+    for (const { have, need } of news.goals) expect(have).toBeLessThan(need);
+    expect(news.arrived.map(({ deed }) => deed)).toEqual(['nights', 'lampKinds']);
   });
 
   it('of the run of the day bring no string', () => {

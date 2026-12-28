@@ -56,15 +56,15 @@ export class Floats {
   banner(text: string, [x, y]: Place, look: string, ms: number): void {
     const el = h(`div.tb-banner.${look}`, null, text);
     this.layer.append(el);
-    const at = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(-3deg)`;
+    el.style.translate = `calc(${x}px - 50%) calc(${y}px - 50%)`;
     const fit = fitsInto(ROOM_FOR_A_BANNER, el);
     el.animate(
       [
-        { transform: `${at} scale(${2.1 * fit})`, opacity: 0, easing: 'cubic-bezier(.3,0,.2,1)' },
-        { transform: `${at} scale(${0.94 * fit})`, opacity: 1, offset: 0.12 },
-        { transform: `${at} scale(${fit})`, opacity: 1, offset: 0.2 },
-        { transform: `${at} scale(${1.03 * fit})`, opacity: 1, offset: 0.84 },
-        { transform: `${at} scale(${1.12 * fit})`, opacity: 0 },
+        { scale: 2.1 * fit, opacity: 0, easing: 'cubic-bezier(.3,0,.2,1)' },
+        { scale: 0.94 * fit, opacity: 1, offset: 0.12 },
+        { scale: fit, opacity: 1, offset: 0.2 },
+        { scale: 1.03 * fit, opacity: 1, offset: 0.84 },
+        { scale: 1.12 * fit, opacity: 0 },
       ],
       { duration: this.time(ms), fill: 'forwards' },
     ).onfinish = () => el.remove();

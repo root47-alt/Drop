@@ -92,7 +92,7 @@ export class Goods {
     if (run.fuses >= MOST_FUSES) return null;
     return {
       name: this.g.tr(SHOP.fuse),
-      text: this.g.tr(run.again ? COUNTER.burnedOut : SHOP.fuseText),
+      text: this.g.tr(run.again ? COUNTER.burnedOut : COUNTER.fuse),
       price: FUSE_PRICE,
       picture: spareFuse(),
     };
@@ -109,6 +109,8 @@ export class Good {
   private readonly thing = h('i.sp-thing');
   private readonly paper = h('div.sp-paper');
   private readonly tag: PriceTag;
+  /** A long paper pushes it up. */
+  private readonly top: HTMLElement;
   private ribbon: HTMLElement | null = null;
   private shown = '';
 
@@ -119,7 +121,9 @@ export class Good {
     press: () => void,
   ) {
     this.tag = new PriceTag(g, seed);
-    this.el = h(`button.sp-good.the-${name}`, { onclick: press }, this.thing, this.tag.el, this.paper);
+    this.top = h('div.sp-top', null, this.thing, this.tag.el);
+    const below = h('div.sp-below', null, this.paper);
+    this.el = h(`button.sp-good.the-${name}`, { onclick: press }, this.top, below);
   }
 
   show(ware: Ware | null, dust: number): void {
@@ -152,7 +156,7 @@ export class Good {
   private wrap(isFresh = false): void {
     this.ribbon?.remove();
     this.ribbon = isFresh ? ribbon(this.g, COUNTER.newTrick) : null;
-    if (this.ribbon) this.el.append(this.ribbon);
+    if (this.ribbon) this.top.append(this.ribbon);
   }
 
   /** It is put on the counter. */
@@ -169,11 +173,12 @@ export class Good {
     this.thing.animate([left, right, left, right, { transform: 'none' }], 320);
   }
 
-  /** The middle of the thing itself, measured from the corner of its button. */
+  /** The middle of the thing itself on the picture. */
   get place(): Place {
-    const { offsetLeft: x, offsetTop: y } = this.el;
-    const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = this.thing;
-    return [x + offsetLeft + offsetWidth / 2, y + offsetTop + offsetHeight / 2];
+    const { el, top, thing } = this;
+    const x = el.offsetLeft + top.offsetLeft + thing.offsetLeft;
+    const y = el.offsetTop + top.offsetTop + thing.offsetTop;
+    return [x + thing.offsetWidth / 2, y + thing.offsetHeight / 2];
   }
 
   /** A picture of the thing, for its flight. */

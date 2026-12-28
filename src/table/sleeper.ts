@@ -1,12 +1,13 @@
-/** She has flopped onto the table and sleeps there: one painting, her own wings, antennae and mouth, and a bubble at her nose. */
-import { INK, stroke } from '../art/brush.ts';
+/** She has flopped onto the table and sleeps there: one painting, her own wings, antennae and mouth, and the z's of her snore. */
+import { INK, stroke, type P3 } from '../art/brush.ts';
 import { drawMouth } from '../art/face.ts';
 import { texture } from '../art/load.ts';
 import type { Lumi } from '../art/lumi.ts';
-import { Spring, clamp, lerp, smooth } from '../engine/ease.ts';
+import { Spring, lerp, smooth } from '../engine/ease.ts';
 import { mul, place, type Gfx, type Mat, type Tex } from '../engine/gfx.ts';
 import type { Game } from '../game.ts';
 import type { Sleeping } from '../scenes/world.ts';
+import { CREAM } from '../ui/scrawl.ts';
 
 const PICTURE = 'table/asleep.webp';
 /** Where the painting lies. `foot` is the point in it that touches the edge of the table. */
@@ -25,9 +26,18 @@ const WINGS = [
 const UNIT = 1.55;
 /** How far her wings are open while she sleeps, 0..1. */
 const OPEN = 0.92;
-const NOSE = { x: 930, y: 612 } as const;
 const MOUTH = { x: 976, y: 611, turned: -0.68, size: 1.55 } as const;
-const BUBBLE = { smallest: 9, largest: 50, seconds: 2.2 } as const;
+/** Her snore, as in a comic: one z after the other leaves her hair and floats up to the lamps. Never near her face. */
+const SNORE = {
+  from: [1156, 236],
+  to: [1296, 6],
+  sway: 13,
+  sizes: [0.42, 1.05],
+  seconds: 3.6,
+  every: 1.3,
+} as const;
+/** She is quiet for so many seconds after she has moved or said something. */
+const QUIET_SECONDS = 1.5;
 const FACE = { x: 926, y: 592, radius: 180 } as const;
 
 /** The same as in the recording of her snore (public/audio/amb/asleep), so that one sees what one hears. */
@@ -44,14 +54,15 @@ const LIPS = { x: 496, y: 411, w: 140, h: 90, pixels: 3, middle: [566, 456] } as
 const WORD_SECONDS = 0.13;
 
 /** They are loaded once, for the table and for the collection. */
-let pictures: Promise<[painting: Tex, bubble: Tex]> | null = null;
+let pictures: Promise<[painting: Tex, letter: Tex]> | null = null;
 
 export class Sleeper implements Sleeping {
   private readonly squash = new Spring(0, 0, 210, 0.32);
   private readonly antennae = ANTENNAE.map(() => new Spring(0, 0, 130, 0.24));
   private readonly flutter = new Spring(0, 0, 190, 0.2);
-  /** 0 just popped, 1 grown. */
-  private bubble = 0;
+  /** The z's that are in the air: how old they are, in seconds. */
+  private snore: number[] = [];
+  private nextLetter = 0;
   private time = 0;
   private readonly lips = document.createElement('canvas');
   private readonly lipsTex: Tex;
@@ -62,7 +73,7 @@ export class Sleeper implements Sleeping {
   private constructor(
     private readonly g: Game,
     private readonly painting: Tex,
-    private readonly bubbleTex: Tex,
+    private readonly letterTex: Tex,
   ) {
     this.lips.width = LIPS.w * LIPS.pixels;
     this.lips.height = LIPS.h * LIPS.pixels;
@@ -70,7 +81,7 @@ export class Sleeper implements Sleeping {
   }
 
   static async load(g: Game): Promise<Sleeper> {
-    pictures ??= Promise.all([texture(g.gfx, PICTURE), paintBubble(g.gfx)]);
+    pictures ??= Promise.all([texture(g.gfx, PICTURE), paintLetter(g.gfx)]);
     return new Sleeper(g, ...(await pictures));
   }
 
@@ -84,7 +95,7 @@ export class Sleeper implements Sleeping {
     this.squash.x = 1;
     this.time = -FIRST_BREATH;
     this.g.snd.ambience('asleep', undefined, 0.3); // goes on if it can be heard already
-    this.bubble = 0;
+    this.snore = [];
     this.paintLips(false);
     this.stir();
   }
@@ -96,17 +107,18 @@ export class Sleeper implements Sleeping {
     this.lumi.snapIn();
   }
 
-  /** She dreams something: a twitch, and the bubble at her nose bursts. */
+  /** She dreams something: a twitch, and for a moment she does not snore. */
   stir(): void {
     this.antennae[0].kick(-3.4);
     this.antennae[1].kick(2.6);
     this.flutter.kick(3);
-    this.bubble = 0;
+    this.nextLetter = QUIET_SECONDS;
   }
 
   /** One word of what she says in her sleep. */
   mumble(): void {
     this.word = WORD_SECONDS;
+    this.nextLetter = QUIET_SECONDS;
   }
 
   /** A point of the painting on the stage. Her words come from there. */
@@ -126,10 +138,18 @@ export class Sleeper implements Sleeping {
     this.squash.step(dt);
     this.flutter.step(dt);
     for (const antenna of this.antennae) antenna.step(dt);
-    this.bubble = Math.min(1, this.bubble + dt / BUBBLE.seconds);
+    this.keepSnoring(dt);
     this.word -= dt;
     const isParted = this.word > 0;
     if (isParted !== this.isParted) this.paintLips(isParted);
+  }
+
+  private keepSnoring(dt: number): void {
+    this.snore = this.snore.map((age) => age + dt).filter((age) => age < SNORE.seconds);
+    this.nextLetter -= dt;
+    if (this.nextLetter > 0) return;
+    this.snore.push(0);
+    this.nextLetter = SNORE.every;
   }
 
   private paintLips(isParted: boolean): void {
@@ -178,7 +198,7 @@ export class Sleeper implements Sleeping {
     this.antennae.forEach((spring, i) => this.drawAntenna(at, ANTENNAE[i], spring.x));
     this.g.gfx.sprite(this.painting, at, this.lumi.look(0, 0.7));
     this.drawLips(at);
-    this.drawBubble(at);
+    this.drawSnore(at);
   }
 
   private drawShadow(at: Mat): void {
@@ -212,46 +232,44 @@ export class Sleeper implements Sleeping {
     this.g.gfx.sprite(ant, mul(at, antenna), this.lumi.look(0, 0.7));
   }
 
-  /** It grows while the air goes out and shrinks while it comes in. */
-  private drawBubble(at: Mat): void {
-    const { smallest, largest } = BUBBLE;
+  private drawSnore(at: Mat): void {
+    const { from, to, sway, sizes, seconds } = SNORE;
     const { tint } = this.lumi.look();
-    const size = lerp(smallest, largest, 0.5 - 0.5 * this.breath) * clamp(this.bubble * 1.4 - 0.4);
-    if (size < 1) return;
-    const k = size / (this.bubbleTex.w / 2 - 6);
-    const middle = place(
-      NOSE.x - 0.45 * size,
-      NOSE.y + 0.9 * size,
-      0,
-      k,
-      k,
-      this.bubbleTex.w / 2,
-      this.bubbleTex.h / 2,
-    );
-    this.g.gfx.sprite(this.bubbleTex, mul(at, middle), { tint });
+    const { w, h } = this.letterTex;
+    for (const age of this.snore) {
+      const way = age / seconds;
+      const x = lerp(from[0], to[0], way) + sway * Math.sin(way * 9);
+      const y = lerp(from[1], to[1], way);
+      const size = lerp(sizes[0], sizes[1], way);
+      const turn = 0.2 * Math.sin(way * 5 + 0.6);
+      const alpha = smooth(0, 0.14, way) * (1 - smooth(0.7, 1, way));
+      this.g.gfx.sprite(this.letterTex, mul(at, place(x, y, turn, size, size, w / 2, h / 2)), {
+        tint,
+        alpha,
+      });
+    }
   }
 }
 
-/** A thin bubble with a rough ink line and two lights on it. */
-function paintBubble(gfx: Gfx): Tex {
-  const size = 132;
-  const middle = size / 2;
-  const radius = middle - 6;
+/** A z in three strokes of the brush, light with an edge of ink. */
+function paintLetter(gfx: Gfx): Tex {
   const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
+  canvas.width = canvas.height = 128;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = 'rgba(206, 232, 255, 0.42)';
-  ctx.beginPath();
-  ctx.arc(middle, middle, radius, 0, Math.PI * 2);
-  ctx.fill();
-  const arc = (r: number, from: number, to: number, width: number): [number, number, number][] =>
-    Array.from({ length: 25 }, (_, i) => {
-      const angle = lerp(from, to, i / 24);
-      const swell = 0.6 + 0.4 * Math.sin((i / 24) * Math.PI);
-      return [middle + r * Math.cos(angle), middle + r * Math.sin(angle), width * swell];
+  const corners = [
+    [30, 36],
+    [96, 28],
+    [34, 98],
+    [102, 92],
+  ] as const;
+  const paint = (width: number, colour: string): void => {
+    corners.slice(1).forEach(([x, y], i) => {
+      const [fromX, fromY] = corners[i];
+      const line: P3[] = [0, 0.25, 0.5, 0.75, 1].map((k) => [lerp(fromX, x, k), lerp(fromY, y, k), width]);
+      stroke(ctx, line, colour, 0.25, i + 3);
     });
-  stroke(ctx, arc(radius, -0.4, Math.PI * 2 - 0.3, 6), INK, 0.3, 5);
-  stroke(ctx, arc(radius * 0.68, 3.5, 4.5, 9), '#ffffff', 0.2, 6);
-  stroke(ctx, arc(radius * 0.68, 0.7, 1.05, 6), '#ffffff', 0.2, 7);
+  };
+  paint(30, INK);
+  paint(15, CREAM);
   return gfx.tex(canvas, true);
 }

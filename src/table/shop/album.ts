@@ -59,6 +59,8 @@ export class Album {
       {
         style: { backgroundImage: this.g.world.art.urls[id] },
         'aria-label': this.g.tr(name),
+        // On its other corner the moth would sit on the volts.
+        'data-perch': 'right',
         onclick: () => this.answer(i),
       },
       h('b', null, `${volts} V`),

@@ -2,7 +2,21 @@
 .sp-good {
   position: absolute;
   top: 724px;
-  height: 348px;
+  height: 352px;
+  /* A long paper grows upwards, or its end would be out of the picture. It pushes the thing and its price up. */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+}
+.sp-top {
+  position: relative;
+  flex: none;
+  height: 138px;
+}
+.sp-below {
+  flex: none;
+  min-height: 214px;
 }
 .sp-good.the-trick {
   left: 702px;
@@ -31,15 +45,16 @@
   height: 124px;
   background: center bottom / contain no-repeat;
 }
+/* It ends where the paper of the next thing begins: that one may be tall. */
 .sp-good .sp-tag {
-  left: 142px;
+  left: 119px;
   top: 58px;
 }
 .sp-good.the-fuse .sp-thing {
   left: 0;
 }
 .sp-good.the-fuse .sp-tag {
-  left: 108px;
+  left: 92px;
 }
 .sp-good.the-others .sp-thing {
   left: 20px;
@@ -54,15 +69,9 @@
   padding-inline: 24px;
 }
 .sp-good .sp-paper {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 138px;
   padding: 28px 26px 32px;
   min-height: 100px;
   text-align: center;
-  /* A long one grows upwards, or its end would be out of the picture. */
-  translate: 0 min(0px, 214px - 100%);
 }
 .sp-good .sp-name {
   font-size: 34px;

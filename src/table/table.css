@@ -788,6 +788,7 @@
   position: absolute;
   left: 0;
   top: 0;
+  rotate: -3deg;
   padding: 0 40px;
   white-space: nowrap;
   font: 400 200px/1 var(--title);
@@ -800,9 +801,10 @@
   color: #ffd23d;
   filter: drop-shadow(7px 9px 0 #a3104f);
 }
-/* On the table below her hands there is less room than over her head. */
+/* Between her sleeves and the edge of the screen there is less room than over her head. */
 .tb-banner.low {
-  font-size: 134px;
+  rotate: -1.5deg;
+  font-size: 112px;
 }
 .tb-banner.record {
   font-size: 96px;

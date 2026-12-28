@@ -26,6 +26,10 @@
   font-weight: 400;
   white-space: nowrap;
 }
+/* The question about it lies on the papers, not on her. */
+.stage-ui:has(:is(.st, .da)) .tm-ask .tm-page {
+  margin-left: -400px;
+}
 .st-keys {
   position: absolute;
   z-index: 3;
