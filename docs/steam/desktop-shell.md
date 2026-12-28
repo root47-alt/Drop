@@ -107,7 +107,7 @@ Sources: the published npm packages; [steamworks.js](https://github.com/ceifa/st
 
 **Main calls (steamworks.js):** `init(appId)`, `restartAppIfNecessary(appId)`, `achievement.activate(id)`, `achievement.isActivated(id)`, `stats.getInt/setInt/store`, `cloud.readFile/writeFile`, `overlay.activateToWebPage(url)`, `apps.currentGameLanguage()`, `utils.isSteamRunningOnSteamDeck()`, `utils.showFloatingGamepadTextInput(...)`. Call `init` before creating the first window.
 
-Achievement rules: names and icons must be suitable for all ages, and new games start with a limit of 100 ([Valve](https://partner.steamgames.com/doc/features/achievements)) [S]. That matters for a game about bitten fingers.
+Achievement rules: names and icons must be suitable for all ages, and new games start with a limit of 100 ([Valve](https://partner.steamgames.com/doc/features/achievements)) [S].
 
 ## 6. Steam overlay
 
@@ -166,7 +166,7 @@ The default changed in exactly the version where the reports begin.
 
 **Why we cannot shrug it off.** Valve says about a quarter of controller sessions in 2020 used Steam Input, including nearly half of PlayStation sessions (same page) [S]. On the Deck everything goes through it.
 
-**Plan: the game asks for actions, never for buttons.** Use names such as `touch`, `press`, `nextTooth`, `prevTooth`, `tool1`, `pause`. Feed them from several sources, all active at once:
+**Plan: the game asks for actions, never for buttons.** Use names such as `ok`, `back`, `light` (the switch), `trick`, `menu` (the list is `Key` in `src/engine/input.ts`). Feed them from several sources, all active at once:
 
 1. **Steam Input API, read in the main process and sent to the game by IPC.** It talks to Steam directly and does not involve Chromium's gamepad code [I]. Valve recommends it for Deck Verified, and it supplies the correct button pictures as PNG or SVG files. `steamworks-ffi-node` has every call needed: `setInputActionManifestFilePath`, `runFrame`, `getDigitalActionData`, `getDigitalActionOrigins`, `getGlyphPNGForActionOrigin`. Its README warns that this part was only tested with a virtual gamepad.
 2. **XInput read directly in the main process** through `koffi`. This is the same Windows interface that worked in Electron 26. My short reader is below; I checked the memory layout (12 and 16 bytes) but could not run it on Windows.
@@ -376,7 +376,7 @@ Requirements are from Valve's [compatibility page](https://partner.steamgames.co
 
 | Requirement | Design decision |
 |---|---|
-| Default controller setup reaches all content, with no settings to change | Cursor snaps from tooth to tooth; every shop and menu screen works with stick and buttons |
+| Default controller setup reaches all content, with no settings to change | The cursor jumps from card to card, to the lamps and to the switch; the shop and every menu work with stick and buttons |
 | Button pictures match the device; no keyboard or mouse pictures while a pad is active | Take pictures from Steam Input; switch on the last device used |
 | Text entry must open the on-screen keyboard | **No typing anywhere.** |
 | 30 fps at 1280x800 on Deck, 1080p on Steam Machine | Easy for 2D; test the heaviest effects |
@@ -408,9 +408,9 @@ All four pass on performance. Every failure is a design matter that we can plan 
 - [ ] Steam Input: all controllers opted in, bundled configuration.
 - [ ] Steam Cloud: section 10. Use "developers only" until tested.
 - [ ] Languages: English, Spanish - Spain (`spanish`) and Spanish - Latin America (`latam`) are separate entries ([list](https://partner.steamgames.com/doc/store/localization/languages)) [S]. Tick only what the game really contains.
-- [ ] Achievements: unique names and icons, suitable for all ages. No bitten fingers in icons.
+- [ ] Achievements: unique names and icons, suitable for all ages.
 - [ ] Store images: no gore, even for an adult-rated game ([review process](https://partner.steamgames.com/doc/store/review_process)) [S].
-- [ ] Content survey: describe the finger biting, and **declare which parts were made with AI**. Valve asks for this explicitly [S].
+- [ ] Content survey (`steam/store/forms/content-survey.en.md`): **declare which parts were made with AI**. Valve asks for this explicitly [S].
 
 **Upload from Linux:** `steamcmd` has a Linux version. A script can put a build live on a test branch, but not on the default branch; that needs a click in Steamworks ([docs](https://partner.steamgames.com/doc/sdk/uploading)) [S]. Not tested: it needs a Steamworks account.
 
@@ -669,7 +669,7 @@ const [out] = await packager({
     if (!p.startsWith('/node_modules/steamworks.js/')) return true;
     return /\.(d\.ts|md|lib)$/.test(p) || ['win64', 'linux64', 'osx'].some((d) => d !== NATIVE && p.includes(`/dist/${d}`));
   },
-  appBundleId: 'com.studioname.gametitle', appCategoryType: 'public.app-category.games', appCopyright: 'Copyright 2026 Studio Name',
+  appBundleId: 'com.studioname.gametitle', appCategoryType: 'public.app-category.games', appCopyright: 'Copyright 2027 Studio Name',
   win32metadata: { CompanyName: 'Studio Name', FileDescription: 'Game Title', ProductName: 'Game Title', OriginalFilename: `${EXE}.exe`, InternalName: EXE },
   afterCopy: [async ({ buildPath }) => {                  // buildPath = the app folder before it becomes app.asar
     const f = path.join(buildPath, 'package.json'); const j = JSON.parse(await fs.readFile(f, 'utf8'));

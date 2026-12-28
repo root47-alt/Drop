@@ -182,7 +182,7 @@ There are 54: 14 for the endings and 40 for the deeds. The list to read is `achi
 You need: the two `.csv` files in `steam/achievements/` and the 108 pictures in `steam/achievements/pictures/`. Every achievement has two of them: `END_GOODNIGHT_ACHIEVED.png` for those who have it, and `END_GOODNIGHT_UNACHIEVED.png`, the same in the dark, for all others.
 
 1. **Stats & Achievements > Achievements**. Click the banner at the top: it opens the new editor.
-2. Tab **Bulk Import/Export** > **Configure Languages**: tick English, Spanish - Spain, Spanish - Latin America, Simplified Chinese, Japanese and Portuguese - Brazil. If in doubt, the first line of `achievements-localization.csv` names all languages that are in the file. This comes first, or the texts have nowhere to go.
+2. Tab **Bulk Import/Export** > **Configure Languages**: tick English, Spanish - Spain and Spanish - Latin America, and every other language that the first line of `achievements-localization.csv` names. This comes first, or the texts have nowhere to go.
 3. Drag both `.csv` files and all 108 pictures onto the upload box. Leave **Automatically generate unachieved icons** without a tick: the dark ones are among them.
 4. Under **Pending Changes** it has to say 54 new ones. Press **Save imported data**. Before that nothing is saved.
 5. Publish (step 5).
@@ -240,10 +240,10 @@ What that does: the files in `controller_config/` tell Steam that the button A o
 | D-pad, left stick | choose |
 | A (Cross) | choose, go on |
 | B (Circle) | back |
-| X (Square), hold | give her a light |
-| Y (Triangle) | tricks |
-| LB (L1), View | house rules |
-| RB (R1), RT (R2), hold | skip text |
+| X (Square) | flip the switch, or one page back |
+| Y (Triangle) | use a trick, or one page on |
+| LB (L1), View | how it works |
+| RB (R1), RT (R2), hold | go faster |
 | Menu (Options) | menu |
 | Steam Deck, right pad | mouse |
 

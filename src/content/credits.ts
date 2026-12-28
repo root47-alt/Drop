@@ -80,10 +80,10 @@ export const CREDITS: readonly BillLine[] = [
   },
 
   { id: 'letters', head: t('LETTERS AND INSTRUMENTS', 'LETRAS E INSTRUMENTOS') },
-  // The letters of Chinese and Japanese (tools/fonts.mjs), and the one in the title. It is one sentence with the next line.
+  // The letters of Chinese and Japanese (tools/fonts.mjs). It is one sentence with the next line.
   {
     id: 'fonts',
-    line: 'ZCOOL KuaiLe, ZCOOL QingKe HuangYou, Long Cang, Yusei Magic, Yomogi, RocknRoll One, Reggae One, New Rocker,',
+    line: 'ZCOOL KuaiLe, ZCOOL QingKe HuangYou, Long Cang, Yusei Magic, Yomogi, RocknRoll One, Reggae One,',
   },
   {
     id: 'fonts',
