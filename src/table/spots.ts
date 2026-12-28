@@ -56,8 +56,12 @@ export class Spots {
 
   /** In no special order. */
   get all(): HTMLElement[] {
-    const { cards, lamps, pictures, around } = this;
-    return [...cards, ...lamps, ...pictures, ...Object.values(around).flat()];
+    return [...this.cards, ...this.lamps, ...this.explaining];
+  }
+
+  /** Those that can only say what they are. */
+  get explaining(): HTMLElement[] {
+    return [...this.pictures, ...Object.values(this.around).flat()];
   }
 
   private overCard(card: number): HTMLElement {
