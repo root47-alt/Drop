@@ -11,12 +11,12 @@ import { openOptions } from '../scenes/options.ts';
 import { title } from '../scenes/title.ts';
 import { snug } from '../ui/loud.ts';
 import { ask, btn, lettering, win, type BtnOpt, type Pane } from '../ui/parts.ts';
-import { INK, PINK } from '../ui/scrawl.ts';
+import { PINK } from '../ui/scrawl.ts';
 import { isTheTryThatCounts } from './daily/today.ts';
 import { giveUpRun, isOver, resumeRun } from './flow.ts';
 import { HeldBreath } from './pause/breath.ts';
 import { askToCallItANight, callItANight, canCallItANight } from './pause/callitanight.ts';
-import { openHowItWorks } from './pause/howto.ts';
+import { getComicReady, openHowItWorks } from './pause/howto.ts';
 import { standStill } from './pause/still.ts';
 import { toDoList } from './pause/todo.ts';
 import './pause.css';
@@ -75,7 +75,13 @@ class PauseSheet {
     sheet.page.querySelector('.pa-sheet')?.remove();
     sheet.el.querySelector('.gl')?.remove();
     const where = h('p.pa-where', null, whereabouts(run));
-    const text = h('div.pa-sheet', null, h('h1', null, lettering(g.tr(PAUSE_MENU.title), 3)), where, this.list());
+    const text = h(
+      'div.pa-sheet',
+      null,
+      h('h1', null, lettering(g.tr(PAUSE_MENU.title), 3)),
+      where,
+      this.list(),
+    );
     sheet.page.append(text, breath.photo);
     snug(where, WHERE.high, WHERE.wide);
     breath.write();
@@ -89,8 +95,8 @@ class PauseSheet {
     return h(
       `div.pa-list${canEndTheNight ? '.six' : ''}`,
       null,
-      this.button(PAUSE.goOn, () => this.leave('play on'), { icon: 'cards', fill: PINK, edge: INK }),
-      this.button(PAUSE.howItWorks, () => this.lookInto(openHowItWorks), { icon: 'eye' }),
+      this.button(PAUSE.goOn, () => this.leave('play on'), { icon: 'cards', fill: PINK }),
+      this.button(PAUSE.howItWorks, () => this.lookInto(openHowItWorks, getComicReady(g)), { icon: 'eye' }),
       this.button(BUTTONS.options, () => this.lookInto(openOptions), { icon: 'spiral' }),
       canEndTheNight &&
         this.button(PAUSE_MENU.callItANight, () => this.endTheNight(), { icon: 'moon', danger: true }),
@@ -128,11 +134,13 @@ class PauseSheet {
     if (isSure) this.leave('give up');
   }
 
-  /** Another page opens on top of this one. */
-  private async lookInto(open: (g: Game) => Promise<void>): Promise<void> {
+  /** Another page opens on top of this one, which stays in sight until the other one has its pictures. */
+  private async lookInto(open: (g: Game) => Promise<void>, ready?: Promise<unknown>): Promise<void> {
     const { nav, el, page } = this.sheet;
+    if (!nav.on) return; // Pressed twice.
     const at = Math.max(0, buttonsOn(page).indexOf(nav.el!));
     nav.on = false;
+    await ready;
     el.classList.add('under');
     await open(this.g);
     el.classList.remove('under');

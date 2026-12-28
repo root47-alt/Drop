@@ -40,10 +40,10 @@ export async function loadRig(gfx: Gfx): Promise<{ rig: RigFile; tex: RigTex }> 
 
 /**
  * Her gestures come one after the other once the game runs: nobody waits for them, and until one is there she folds her arms.
- * The one that a scene asks for goes first.
+ * The one that a scene asks for goes first. Whoever cannot wait for all of them says which ones it needs (`only`).
  */
-export async function loadGestures(gfx: Gfx, lumi: Lumi): Promise<void> {
-  const left = new Set<Gesture>(GESTURES);
+export async function loadGestures(gfx: Gfx, lumi: Lumi, only: readonly Gesture[] = GESTURES): Promise<void> {
+  const left = new Set(only.filter((gesture) => !lumi.gestures[gesture]));
   while (left.size) {
     const wanted = lumi.hands as Gesture;
     const next = left.has(wanted) ? wanted : [...left][0];

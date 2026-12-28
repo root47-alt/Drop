@@ -3,15 +3,15 @@ import { TABLE } from '../content/table.ts';
 import { isDarkCard } from '../rules/claims.ts';
 import { NO_MAGIC } from '../rules/dealing.ts';
 import type { Event, Run } from '../rules/model.ts';
-import { wattsOf } from '../rules/round.ts';
 import { allFreshSlips } from '../rules/slips.ts';
 import { stickerKind } from '../rules/stickers.ts';
 import type { CardTable } from './cardtable.ts';
 import { countAgain } from './moments/again.ts';
 import { celebrateJackpot, flipTheSwitch, sendToHerHead } from './moments/charge.ts';
 import { getNervous } from './moments/cornered.ts';
-import { askForAWord, hearYourWord, payAPart } from './moments/duel.ts';
+import { askForAWord, hearYourWord, loseTheCharge, payAPart } from './moments/duel.ts';
 import { flopDown } from './moments/flop.ts';
+import { flyToTheMeter, untilNumbersLand } from './moments/gain.ts';
 import { giveLight } from './moments/gift.ts';
 import { answerOfALamp } from './moments/lamp.ts';
 import { lightsOut } from './moments/lightsout.ts';
@@ -22,14 +22,16 @@ import { showTrick } from './moments/tricks.ts';
 import { tellHowItEnded } from './moments/verdict.ts';
 import { weekIsWon } from './moments/won.ts';
 import { isCornered } from './nerves.ts';
-import { watts } from './numbers.ts';
 import { pointAtCards } from './pointing.ts';
 import type { Step } from './steps.ts';
 import { isVisitDue, playVisit } from './visit.ts';
-import { BESIDE, ROOM_BESIDE_HER, THE_PAIR } from './ways.ts';
+import { OTHER } from './voice/room.ts';
+import { besideHer, ROOM_BESIDE_HER, THE_PAIR } from './ways.ts';
 
 /** So long "Caught!" stands beside her. */
 const CAUGHT_MS = 900;
+/** One looks at a card for a moment before its partner comes, and a little longer at a Blackout. */
+const LOOK_MS = { pair: 60, blackout: 120 } as const;
 
 type EventOf<Type extends Event['type']> = Extract<Event, { type: Type }>;
 type Show<Type extends Event['type']> = (
@@ -40,6 +42,7 @@ type Show<Type extends Event['type']> = (
 
 export async function showStep(table: CardTable, { event, run }: Step): Promise<void> {
   const show = SHOWS[event.type] as Show<Event['type']>;
+  await untilNumbersLand(table, event);
   await show(table, event, run);
 }
 
@@ -104,7 +107,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     await pointAtCards(table, fresh, run);
     if (isCornered(run) && !mood.isNervous) await getNervous(table);
     signs.show(run);
-    hud.say(g.tr(run.table.free ? TABLE.freeCard : TABLE.pickCard));
+    hud.askForACard(run);
     mood.light([]);
   },
 
@@ -115,29 +118,30 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     hud.chalk.clear();
     fan.tags.judge(claims);
     hud.slips.spend(claims, run.table.magic);
-    await fan.takeOut(card, blackouts.includes(card));
-    await g.wait(120);
+    const isBlackout = blackouts.includes(card);
+    await fan.takeOut(card, isBlackout);
+    await g.wait(isBlackout ? LOOK_MS.blackout : LOOK_MS.pair);
   },
 
   async pair(table, { picture, volts, nth }, run) {
-    const { g, fan, partners, hud } = table;
+    const { fan, partners } = table;
     const { taken } = fan;
     if (taken) await partners.pair(taken, picture.id);
     else countAgain(table, nth, run);
-    await hud.floats.fly(`+${volts} V`, THE_PAIR, hud.meter.voltsAt, 'volts');
-    hud.meter.show(run);
+    await flyToTheMeter(table, `+${volts} V`, 'volts', run);
     if (taken) partners.toThePile(taken, picture.id);
     fan.taken = null;
-    if (nth > 1) await g.wait(60);
   },
 
-  async caught({ g, hud, mood, sounds }, { part, amps }, run) {
+  async caught(table, { part, amps }, run) {
+    const { g, hud, lessons, mood, sounds, voice } = table;
     mood.caught();
     sounds.caught(amps);
     const word = g.tr(amps > 1 ? TABLE.inARow : TABLE.caught, { n: amps });
-    hud.floats.pop(word, BESIDE[part], 'caught', CAUGHT_MS, ROOM_BESIDE_HER);
-    await hud.floats.fly(`+${amps} A`, THE_PAIR, hud.meter.ampsAt, 'amps');
-    hud.meter.show(run);
+    // On one side of her you may still be reading the paper of a lesson, or she is going to say something there.
+    const side = OTHER[lessons.side ?? voice.nextSide ?? 'left'];
+    hud.floats.pop(word, besideHer(part, side), 'caught', CAUGHT_MS, ROOM_BESIDE_HER);
+    await flyToTheMeter(table, `+${amps} A`, 'amps', run);
     hud.meter.showRow(amps);
   },
 
@@ -146,16 +150,14 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     sounds.gotAway();
   },
 
-  async bow({ hud, sounds }, _event, run) {
-    sounds.bow();
-    await hud.floats.fly('x1.5', THE_PAIR, hud.meter.ampsAt, 'times');
-    hud.meter.show(run);
+  bow(table, _event, run) {
+    table.sounds.bow();
+    return flyToTheMeter(table, 'x1.5', 'times', run);
   },
 
-  async 'in the dark'({ hud, sounds }, _event, run) {
-    sounds.inTheDark();
-    await hud.floats.fly('+4 A', THE_PAIR, hud.meter.ampsAt, 'amps');
-    hud.meter.show(run);
+  'in the dark'(table, _event, run) {
+    table.sounds.inTheDark();
+    return flyToTheMeter(table, '+4 A', 'amps', run);
   },
 
   lamp(table, event, run) {
@@ -164,7 +166,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   },
 
   async sticker({ g, hud, sounds, pace }, { sticker }, run) {
-    const ms = pace.next();
+    const ms = pace.nextAnswer();
     const { volts, amps, dust } = stickerKind(sticker);
     const text = volts ? `+${volts} V` : amps ? `+${amps} A` : dust ? `+${dust}` : '★';
     const look = volts ? 'volts' : amps ? 'amps' : 'dust';
@@ -203,12 +205,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   bribe: payAPart,
   word: hearYourWord,
 
-  'charge lost'(table, { saved }, run) {
-    if (!wattsOf(run.table.meter)) return; // There was nothing to lose.
-    table.sounds.chargeLost(saved > 0);
-    if (!saved) table.hud.meter.count({ volts: 0, amps: 1 });
-    return tellHowItEnded(table, saved ? TABLE.saved : TABLE.chargeLost, { watts: watts(saved) });
-  },
+  'charge lost': loseTheCharge,
 
   async 'lamp out'({ g, strand, sounds }, _event, run) {
     strand.show(run);

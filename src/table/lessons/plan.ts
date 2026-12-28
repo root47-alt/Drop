@@ -1,12 +1,13 @@
 /** Which lesson comes when. Only the rules are asked here, so that it can be tested without a table. */
 import type { LessonId } from '../../content/lessons.ts';
-import { canTalk, picturesIn } from '../../rules/claims.ts';
+import { canTalk, isDarkCard, picturesIn } from '../../rules/claims.ts';
 import { lampKind } from '../../rules/lamps.ts';
 import { PARTS_OF_COLOUR, type Claim, type Event, type Part, type Run } from '../../rules/model.ts';
 import { afterSwitch } from '../../rules/odds.ts';
 import { canFlipSwitch } from '../../rules/round.ts';
 import { choices } from '../../rules/run.ts';
 import { mustBeTrue, mustLie } from '../tags.ts';
+import { missingAt } from './opening.ts';
 
 /** It is your turn. */
 export interface Moment {
@@ -35,7 +36,7 @@ const WITH_TIME: readonly Lesson[] = [
   { id: 'light', isDue: ({ run }) => run.table.pairs > 0 },
   { id: 'jackpot', isDue: ({ run }) => picturesIn(run.table) <= 2 },
   { id: 'fresh', isDue: (moment) => refilled(moment) !== null },
-  { id: 'notebook', isDue: ({ run }) => Object.values(run.table.slips).some(mustLie) },
+  { id: 'notebook', isDue: ({ run }) => !missingAt(run).includes('notebook') && hasPinkRow(run) },
   { id: 'row', isDue: ({ run }) => run.inARow > 1 },
   { id: 'trick', isDue: ({ run }) => run.tricks.length > 0 },
   { id: 'rule', isDue: ({ run }) => run.tonight.length > 0 },
@@ -57,15 +58,20 @@ const WORDS: readonly Lesson[] = [
 /**
  * The lesson for this moment, if there is one.
  * `isRested`: you have just had a turn without a paper, so there is time for something that is not urgent.
+ * It also waits for the light: in the dark, the pink row that a paper talks about is not pink.
  */
 export function nextLesson(
   moment: Moment,
   isKnown: (id: LessonId) => boolean,
   isRested: boolean,
 ): LessonId | null {
-  const lessons = moment.run.phase === 'word' ? WORDS : isRested ? [...AT_ONCE, ...WITH_TIME] : AT_ONCE;
+  const { run } = moment;
+  const hasTime = isRested && !isDarkCard(run);
+  const lessons = run.phase === 'word' ? WORDS : hasTime ? [...AT_ONCE, ...WITH_TIME] : AT_ONCE;
   return lessons.find(({ id, isDue }) => !isKnown(id) && isDue(moment))?.id ?? null;
 }
+
+const hasPinkRow = ({ table }: Run): boolean => Object.values(table.slips).some(mustLie);
 
 /** A part of her that has nothing but lies left points at this card. */
 export function certainLie({ table }: Run): Claim | null {

@@ -27,6 +27,8 @@ export class Partners {
   private readonly labels = new Map<PictureId, HTMLElement>();
   private pile: CardView[] = [];
   private ducked = false;
+  /** Your pictures while they are out of the way. */
+  private below: number[] = [];
 
   constructor(
     private readonly g: Game,
@@ -74,6 +76,15 @@ export class Partners {
     return id === NOBODY ? null : PICTURE_IDS[id - FIRST_ID];
   }
 
+  /** All of them from left to right, and where they lie. */
+  get places(): { picture: PictureId; at: readonly [x: number, y: number] }[] {
+    if (this.ducked) return [];
+    return [...this.labels.keys()].map((picture) => {
+      const { x, y } = this.world.cards.get(idOf(picture))!;
+      return { picture, at: [x.to, y.to] as const };
+    });
+  }
+
   /** You look at this picture, and it comes a little nearer. Answers how far from the left it lies. */
   look(picture: PictureId | null): number {
     const id = picture ? idOf(picture) : NOBODY;
@@ -84,10 +95,18 @@ export class Partners {
     return this.world.cards.get(id)?.x.to ?? 0;
   }
 
-  /** Your pictures make room for something more important, or come back. */
+  /**
+   * Your pictures make room for something more important, or come back. Meanwhile the world does not know them: it would
+   * lay them out again with every card of hers that you lift.
+   */
   duck(on: boolean): void {
     if (on === this.ducked) return; // her own cards would jump back to their places, too
     this.ducked = on;
+    const { you, cards } = this.world;
+    if (on) {
+      this.below = you.splice(0);
+      for (const id of this.below) cards.get(id)!.y.to += DUCK;
+    } else you.push(...this.below.splice(0));
     this.arrange();
   }
 
@@ -96,7 +115,6 @@ export class Partners {
     this.world.layout();
     for (const [picture, label] of this.labels) {
       const view = this.world.cards.get(idOf(picture))!;
-      if (this.ducked) view.y.to += DUCK;
       const x = view.x.to - 58 + Math.sin(view.r.to) * 100;
       const y = view.y.to - 112;
       label.style.transform = `translate(${x}px, ${y}px) rotate(${view.r.to}rad)`;
@@ -106,6 +124,7 @@ export class Partners {
   clear(): void {
     const { world } = this;
     this.ducked = false;
+    this.below = [];
     for (const id of world.cards.keys()) if (id >= FIRST_ID) world.cards.delete(id);
     world.you.length = 0;
     this.pile = [];
@@ -121,14 +140,14 @@ export class Partners {
     });
   }
 
-  /** The table shakes, and your cards slide off it. */
+  /** The table shakes, and your cards slide off it, the finished pairs as well. */
   scatter(): void {
-    for (const id of this.world.you) {
-      const view = this.world.cards.get(id)!;
+    const { you, cards } = this.world;
+    for (const view of [...you.map((id) => cards.get(id)!), ...this.pile]) {
       view.zone = 'fly';
       view.to(view.x.x + (Math.random() - 0.5) * 300, 1400, (Math.random() - 0.5) * 3, view.s.x);
     }
-    this.world.you.length = 0;
+    you.length = 0;
     for (const label of this.labels.values()) label.remove();
     this.labels.clear();
   }

@@ -14,6 +14,8 @@ const STEPS_OF_HA = 10;
 const HIGHEST_WHIP = 5;
 /** So many steps the row of caught lies tumbles down at most. */
 const LONGEST_TUMBLE = 6;
+/** You draw the Blackout, and even she says nothing for so many milliseconds. Then she cannot keep it to herself any longer. */
+const SPEECHLESS = 850;
 /** In a hurry a sound can come too late to be worth it. After so many milliseconds it is left out. */
 export const PATIENCE = { noise: 150, tag: 700 };
 
@@ -89,13 +91,24 @@ export class HerSounds extends CounterSounds {
   }
 
   // ---------------------------------------------------------------- the Blackout
-  /** The light is gone, and the band is far away until it is decided. If a lot is at stake she says nothing yet: she laughs in a moment. */
+  /** The light is gone, and for a moment there is nothing else to hear. If a lot is at stake she says nothing yet: she laughs in a moment. */
   blackout(isBig: boolean): void {
     this.light.begin(0);
     this.snd.hush('got_away', 0.05); // now there is something worse
-    this.music.holdBreath(true);
+    this.music.lightFails();
     this.next('blackout_take', 250, { vol: 0.9 });
-    if (!isBig) this.hum('proud', 0.6, 300);
+    if (!isBig) this.hum('proud', 0.6, SPEECHLESS);
+  }
+
+  /** The light tries to come back for `ms` milliseconds. It is so quiet that one hears the wires. */
+  lightStutters(ms: number): void {
+    this.next('bulb_flicker', 0, { vol: 0.4 }, PATIENCE.noise);
+    this.snd.hush('bulb_flicker', 0.1, ms / 1000);
+  }
+
+  /** You come back to a question that has waited for you in the dark: the band is as far away as when you left. */
+  stillInTheDark(): void {
+    this.music.holdBreath(true);
   }
 
   /** Her lips get a picture of their own. */

@@ -17,9 +17,9 @@
 .tb-faster span {
   display: none;
 }
-html:not([data-input='touch'], [data-input='keys']) .tb-faster .mouse,
-html[data-input='touch'] .tb-faster .touch,
-html[data-input='keys'] .tb-faster .keys {
+html:not([data-input='touch'], [data-input='keys']) .tb-faster .by-mouse,
+html[data-input='touch'] .tb-faster .by-touch,
+html[data-input='keys'] .tb-faster .by-keys {
   display: inline;
 }
 .tb-faster .kc {

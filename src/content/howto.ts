@@ -34,8 +34,8 @@ export const HOW_IT_WORKS = {
           'Una de sus cartas es el Apagón. Se lleva toda tu luz.',
         ),
         small: t(
-          'The first card of a round is free: there it costs nothing. Not on a COLD START night, and not from tariff {tariff} on.',
-          'La primera carta de cada ronda es gratis: ahí no cuesta nada. No vale con ARRANQUE EN FRÍO ni desde la tarifa {tariff}.',
+          'The first card of a round is free: there it costs nothing. Not on a COLD START night, and not from tariff {noFreeCard} on.',
+          'La primera carta de cada ronda es gratis: ahí no cuesta nada. No vale con ARRANQUE EN FRÍO ni desde la tarifa {noFreeCard}.',
         ),
       },
       claims: {
@@ -136,8 +136,8 @@ export const HOW_IT_WORKS = {
       },
       awake: {
         words: t(
-          'Still awake? She takes a lamp home, your spare fuse burns out, and you play this night again. Without a fuse the run is over.',
-          '¿Sigue despierta? Se lleva una lámpara, se quema tu fusible de repuesto y juegas esta noche otra vez. Sin fusible se acaba la partida.',
+          'Still awake? She takes {lamps} home, your spare fuse burns out, and you play this night again. Without a fuse the run is over.',
+          '¿Sigue despierta? Se lleva {lamps}, se quema tu fusible de repuesto y juegas esta noche otra vez. Sin fusible se acaba la partida.',
         ),
       },
       kiss: {
@@ -173,8 +173,8 @@ export const HOW_IT_WORKS = {
       },
       house: {
         words: t(
-          'Later in the week, every night has a house rule. You choose one of two, and the nasty ones pay dust.',
-          'Más adelante, cada noche tiene una regla de la casa. Tú eliges una de dos, y las más malas pagan polvo.',
+          'Later in the week, every night has a house rule. You choose one of two: the nasty ones pay dust, or she can take less.',
+          'Más adelante, cada noche tiene una regla de la casa. Tú eliges una de dos: las más malas pagan polvo, o ella aguanta menos.',
         ),
       },
       tariffs: {
@@ -186,3 +186,9 @@ export const HOW_IT_WORKS = {
     },
   },
 } satisfies Record<string, ComicPage>;
+
+/** What she takes home when she stays awake. The tariff says how many (`lampsSheTakes`). */
+export const LAMPS_SHE_TAKES = {
+  1: t('a lamp', 'una lámpara'),
+  2: t('two lamps', 'dos lámparas'),
+};

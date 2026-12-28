@@ -23,6 +23,8 @@ const ASIDE = [
   { x: 1.4, y: 0.1 },
 ] as const;
 const GLANCE_MS = 420;
+/** In the dark her eyes are nearly all one sees of her. So she does not shut them, not even for a laugh. */
+const IN_THE_DARK: Partial<Record<NonNullable<Pose['eyes']>, Pose['eyes']>> = { happy: 'sly', closed: 'sly' };
 
 export class Mood {
   private stage: Stage = STAGES[0];
@@ -32,6 +34,8 @@ export class Mood {
   private frozen: Pose = {};
   /** She has nothing but lies left, and it shows. */
   isNervous = false;
+  /** The power is gone. */
+  isInTheDark = false;
 
   constructor(private readonly g: Game) {}
 
@@ -72,9 +76,14 @@ export class Mood {
   }
 
   private look(pose: Pose): void {
-    const { hands: wish, ...face } = { ...pose, ...this.face, ...this.frozen };
+    const { hands: wish, ...face } = { ...this.withOpenEyes({ ...pose, ...this.face }), ...this.frozen };
     const hands = this.handsFor(wish);
     this.lumi.pose(hands ? { ...face, hands } : face);
+  }
+
+  private withOpenEyes(pose: Pose): Pose {
+    const open = this.isInTheDark && pose.eyes && IN_THE_DARK[pose.eyes];
+    return open ? { ...pose, eyes: open } : pose;
   }
 
   /** While she holds something, her hands go on holding it, whatever they would like to do. */
@@ -207,6 +216,7 @@ export class Mood {
 
   /** Her hand is already up when the lamp comes flying. */
   reach(): void {
+    this.lumi.held = null;
     this.lumi.pose({ eyes: 'sly', mouth: 'smirk', ant: 'up', wings: 'open', hands: 'dangle' });
   }
 
@@ -217,10 +227,9 @@ export class Mood {
     lumi.pose({ eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'flap', hands: 'dangle' });
   }
 
-  /** Both hands go back to the cards. */
+  /** Both hands go back to the cards. The lamp leaves the picture together with the hand that holds it. */
   letGo(): void {
     this.lumi.hands = 'cards';
-    this.lumi.held = null;
     this.rest();
   }
 

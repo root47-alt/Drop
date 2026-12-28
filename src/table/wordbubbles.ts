@@ -11,12 +11,16 @@ import type { P2 } from '../art/brush.ts';
 import type { TagPictures, Verdict } from './tags.ts';
 
 const WORDS: readonly Word[] = ['mine', 'yours'];
+const OTHER: Record<Word, Word> = { mine: 'yours', yours: 'mine' };
+const GOLD = '#ffd23d';
 const WIDTH = 380;
 const HEIGHT = 250;
 /** Before you answer her, you have to have seen that she asks. */
 const TIME_TO_SEE_MS = 700;
 /** The middle of each bubble on the stage. */
 const PLACES: Record<Word, readonly [number, number]> = { mine: [604, 662], yours: [1316, 662] };
+/** From the middle of a bubble to its end that is further away from her. */
+const OUTWARDS = 200;
 /** Corners of the bubble. Its tail points down at you, because it is you who speaks. */
 const OUTLINE: P2[] = [
   [26, 58],
@@ -35,8 +39,8 @@ export class WordBubbles {
   readonly el = h('div.tb-words.off');
   /** Since when you see them, on the clock of `performance.now()`. */
   private openedAt = 0;
-  /** She asks again in this round, and fewer parts of her give themselves away than before. */
-  hasLearned = false;
+  /** She asks again in this round, and only so many parts of her give themselves away now. Null if they are not fewer than before. */
+  learnedTo: number | null = null;
   /** So many of them pointed when she asked for the last time. */
   private pointing = 0;
   private readonly bubbles: Record<Word, HTMLButtonElement>;
@@ -55,9 +59,11 @@ export class WordBubbles {
     const place = { left: `${x - WIDTH / 2}px`, top: `${y - HEIGHT / 2}px` };
     const bubble = h(
       `button.tb-bubble.${word}`,
-      { style: place, onclick: () => this.onWord(word) },
+      // It turns pink when it is chosen. The moth of the keys would only sit beside her mouth.
+      { style: place, onclick: () => this.onWord(word), 'data-perch': 'none' },
       h('span.skin', { html: bubbleShape(CREAM) }),
       h('span.skin.hot', { html: bubbleShape(PINK) }),
+      h('span.skin.gold', { html: bubbleShape(GOLD) }),
       h('span.word', null, this.g.tr(TABLE[word])),
       h('span.tags'),
     );
@@ -82,7 +88,7 @@ export class WordBubbles {
   open(): void {
     this.openedAt = performance.now();
     this.el.classList.remove('off');
-    for (const word of WORDS) this.bubbles[word].classList.remove('said', 'unsaid');
+    for (const word of WORDS) this.bubbles[word].classList.remove('said', 'unsaid', 'right', 'wrong');
     this.clearTags();
     this.allow(null);
   }
@@ -93,7 +99,7 @@ export class WordBubbles {
 
   /** She asks for the `nth` time in this round, and so many parts of her point at a word. */
   count(pointing: number, nth: number): void {
-    this.hasLearned = nth > 1 && pointing < this.pointing;
+    this.learnedTo = nth > 1 && pointing < this.pointing ? pointing : null;
     this.pointing = pointing;
   }
 
@@ -132,6 +138,19 @@ export class WordBubbles {
     this.allow(null);
     for (const word of WORDS) this.bubbles[word].classList.add(word === said ? 'said' : 'unsaid');
     this.judge(claims);
+  }
+
+  /** Now one sees which word saves the round, also if you have said the other one. */
+  reveal(said: Word, works: boolean): void {
+    const right = works ? said : OTHER[said];
+    this.bubbles[right].classList.add('right');
+    this.bubbles[OTHER[right]].classList.add('wrong');
+  }
+
+  /** From here stars can fly without coming near her face. */
+  outerEnd(word: Word): [x: number, y: number] {
+    const [x, y] = PLACES[word];
+    return [x + (word === 'mine' ? -1 : 1) * OUTWARDS, y];
   }
 
   /** These tags show whether they lie. */

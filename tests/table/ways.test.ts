@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { PARTS } from '../../src/rules/model.ts';
 import {
-  BESIDE,
+  besideHer,
   HER_FAN,
   HER_HAND,
   ON_THE_TABLE,
@@ -64,6 +65,24 @@ describe('the ways over the table', () => {
   });
 
   it('carries the amps of a caught lie past the word that says so', () => {
-    for (const word of Object.values(BESIDE)) expect(nearest(THE_PAIR, AMPS, word)).toBeGreaterThan(90);
+    for (const part of PARTS) expect(nearest(THE_PAIR, AMPS, besideHer(part, 'right'))).toBeGreaterThan(90);
+  });
+
+  it('leaves room between the lamps and the words beside her, and between two of these words', () => {
+    const LOWEST_LABEL_OF_A_LAMP = 343;
+    const HALF_A_WORD = 40;
+    const heights = PARTS.map((part) => besideHer(part, 'right')[1]).sort((a, b) => a - b);
+    expect(heights[0] - HALF_A_WORD).toBeGreaterThan(LOWEST_LABEL_OF_A_LAMP);
+    for (const [nth, y] of heights.slice(1).entries())
+      expect(y - heights[nth]).toBeGreaterThanOrEqual(2 * HALF_A_WORD);
+  });
+
+  it('keeps the words beside her as far from her face on both sides', () => {
+    for (const part of PARTS) {
+      const [left, high] = besideHer(part, 'left');
+      const [right, asHigh] = besideHer(part, 'right');
+      expect(960 - left).toBe(right - 960);
+      expect(high).toBe(asHigh);
+    }
   });
 });

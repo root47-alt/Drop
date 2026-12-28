@@ -10,7 +10,7 @@ import { PICTURES } from '../rules/pictures.ts';
 import { stickerKind } from '../rules/stickers.ts';
 import { trickKind, type TrickId } from '../rules/tricks.ts';
 import { note } from '../ui/parts.ts';
-import type { Thing } from './explaining.ts';
+import type { Paper } from './explaining.ts';
 import { growthOf } from './growth.ts';
 import { boxOf } from './hud/middleof.ts';
 import { withMarks } from './lessons/marks.ts';
@@ -25,6 +25,8 @@ const ABOVE_HER_SLEEVES = 780;
 /** And one that reaches as far as the arm next to the switch ends above her shoulder. */
 const HER_ARM = { right: 1262, shoulder: 640 };
 const BESIDE_HER_HEAD = 640;
+/** Below the string of lamps, at the edge of the table. While you look for the right word, nothing may hide it or her tags. */
+const AT_THE_EDGE = 296;
 
 /** Where a paper hangs, once one knows how large it is. */
 type Hang = (width: number, height: number) => readonly [left: number, top: number];
@@ -39,16 +41,18 @@ export class Tips {
     private readonly layer: HTMLElement,
   ) {}
 
-  /** What a lamp does, and what her kiss adds. The paper hangs below it. */
-  lamp(lamp: Lamp, kiss: string, [x, y]: readonly [number, number]): void {
+  /** What a lamp does, and what her kiss adds. The paper hangs below it, or at the edge of the table on the same side. */
+  lamp(lamp: Lamp, kiss: string, [x, y]: readonly [number, number], isAtTheEdge = false): void {
     const { g } = this;
     const { name, text, colour } = lampKind(lamp.id);
     const [part, ...others] = PARTS_OF_COLOUR[colour];
     const growth = growthOf(lamp);
     const moreLies = others.length ? TABLE.everyPartLies : part && TABLE.oneMoreLie[part];
     const state = lamp.dark ? TABLE.outTonight : moreLies;
+    const edge = x < STAGE.width / 2 ? 0 : STAGE.width;
     this.show(
-      (width, height) => [x - width / 2, Math.min(y + 96, ABOVE_HER_SLEEVES - height)],
+      (width, height) =>
+        isAtTheEdge ? [edge, AT_THE_EDGE] : [x - width / 2, Math.min(y + 96, ABOVE_HER_SLEEVES - height)],
       [
         h('b', null, g.tr(name)),
         h('p', null, keepUnits(g.tr(text))),
@@ -59,13 +63,13 @@ export class Tips {
     );
   }
 
-  /** What a trick does. The paper lies to the left of the pocket. */
-  trick(id: TrickId, pocket: HTMLElement): void {
+  /** What a trick does. The paper hangs below the pocket, or at the edge of the table. */
+  trick(id: TrickId, pocket: HTMLElement, isAtTheEdge = false): void {
     const { g } = this;
     const { name, text } = trickKind(id);
     const { left, bottom } = boxOf(g, pocket);
     this.show(
-      (width) => [left - width / 2, bottom + 18],
+      (width) => [isAtTheEdge ? STAGE.width : left - width / 2, bottom + 18],
       [h('b', null, g.tr(name)), h('p', null, g.tr(text))],
     );
   }
@@ -82,10 +86,10 @@ export class Tips {
   }
 
   /** One line about something that lies on the table. */
-  thing({ text, box, side }: Thing): void {
+  thing({ text, box, side }: Paper): void {
     const middle = (from: number, to: number, size: number): number => (from + to - size) / 2;
     const { left, top, right, bottom } = box;
-    const beside: Record<Thing['side'], Hang> = {
+    const beside: Record<Paper['side'], Hang> = {
       left: (width, height) => {
         const from = left - GAP - width;
         const lowest = from < HER_ARM.right ? HER_ARM.shoulder : ABOVE_HER_SLEEVES;
@@ -99,7 +103,8 @@ export class Tips {
 
   /** Adds a question to the paper that is open, and returns the button. Her kiss no longer matters, and makes room for it. */
   ask(question: string, why: string, yes: () => void): HTMLElement {
-    const button = h('button.tb-yes', { onclick: yes, 'data-perch': 'side' }, question);
+    // Nothing else can be pressed now, and it turns pink. The moth of the keys would only hide its first letter.
+    const button = h('button.tb-yes', { onclick: yes, 'data-perch': 'none' }, question);
     this.paper!.querySelector('.kiss')?.remove();
     if (why) this.paper!.append(h('p.why', null, why));
     this.paper!.append(button);

@@ -13,27 +13,28 @@ import { recordBefore } from './explosion.ts';
 import type { Step } from './steps.ts';
 import { isVisitDue } from './visit.ts';
 import { Bubble } from './voice/bubble.ts';
+import type { Side } from './voice/bubbleart.ts';
 import { Choosing, type Planned } from './voice/choosing.ts';
 import { Hands } from './voice/hands.ts';
+import { Idling, type Idle } from './voice/idling.ts';
 import { roomFor, withRoomForWords, type Pointing, type Room } from './voice/room.ts';
 import { talkInHerSleep } from './voice/sleeptalk.ts';
 import './voice.css';
 
 /** Seconds after a line in which only something big makes her speak again. */
 const BREATH = 4;
-/** So long she can keep quiet while you think, and so often she tells you in one night. */
-const PATIENCE = 14;
-const NUDGES = 2;
-/** What you can play with instead of choosing a card: with her, with your lamps, and with the switch while it is locked. */
-type Toy = 'poked' | 'flicked' | 'locked';
-/** Once is an accident. The third time she has something to say about it. */
-const TEMPER = 3;
-
 /** After a lost run the bill lies on the left side of the page. */
 const BESIDE_THE_BILL: Room = { side: 'right', isTight: false };
 
-/** When these begin she falls silent: numbers are going to count up, or the lights go out. */
-const SILENT: ReadonlySet<Event['type']> = new Set(['pair', 'blackout', 'switch', 'jackpot', 'to her head']);
+/** When these begin she falls silent: numbers are going to count up, the lights go out, or you have answered her. */
+const SILENT: ReadonlySet<Event['type']> = new Set([
+  'pair',
+  'blackout',
+  'word',
+  'switch',
+  'jackpot',
+  'to her head',
+]);
 
 /** The sound of her voice goes with her eyes (public/audio/manifest.json, hum). */
 const HUM: Partial<Record<NonNullable<Pose['eyes']>, string>> = {
@@ -51,6 +52,8 @@ export class Voice {
   private readonly bubble: Bubble;
   private readonly choosing: Choosing;
   private readonly hands: Hands;
+  /** What she notices while you choose nothing. */
+  readonly idling: Idling;
   private steps: readonly Step[] = [];
   private index = 0;
   private planned: Planned | null = null;
@@ -59,10 +62,6 @@ export class Voice {
   private again: boolean;
   /** A scene brings her in before this night begins, and in there she says hello (visit.ts). */
   private hasAnEntrance = false;
-  private thinking = 0;
-  private nudges = NUDGES;
-  /** So often you have played with something since your last card, or since she said something about it. */
-  private played = 0;
 
   constructor(private readonly table: CardTable) {
     const { g, hud, mood, run } = table;
@@ -70,14 +69,15 @@ export class Voice {
     this.choosing = new Choosing(g.data.bags);
     this.hands = new Hands(table);
     this.again = run.again;
-    g.ticks.add((dt) => this.watchYouThink(dt));
+    const isSpeaking = (): boolean => this.bubble.isUp;
+    this.idling = new Idling(table, isSpeaking, (about) => this.speaksMeanwhile(about));
   }
 
   /** All steps of a choice are known before the first one is shown, so she can pick the best of them. */
   prepare(steps: readonly Step[]): void {
     const { g, lessons } = this.table;
     this.steps = steps;
-    this.played = 0;
+    this.idling.end();
     const isOutOfBreath = g.dir.now - this.lastSpoke < BREATH;
     // Whoever is about to learn something does not need small talk.
     const isQuiet = isOutOfBreath || !!lessons.next;
@@ -98,7 +98,7 @@ export class Voice {
   startNight(run: Run): { again: boolean; story: T[]; sound?: NightText['sound'] } {
     const { again } = this;
     this.again = false;
-    this.nudges = NUDGES;
+    this.idling.startNight();
     this.hands.welcome(this.hasAnEntrance);
     const { training, arrival, sound } = nightText({ ...run, again });
     // Before the very first night there was no paper at Watt's that has told about her training.
@@ -146,22 +146,36 @@ export class Voice {
     lessons.finish();
   }
 
-  private speak({ say, write, pose = {} }: Bark): void {
+  private speak(bark: Bark): void {
     const { g, mood, sounds } = this.table;
+    const { say, write, pose = {} } = bark;
     const face = withRoomForWords(pose);
     const text = say ?? write;
     if (!text) return;
     const line = g.tr(text);
     const tongue = say ? 'say' : 'write';
-    const hands = g.world.lumi.hands === 'cards' ? undefined : face.hands;
-    const room = roomFor(tongue, { ...this.pointing(), hands, paper: this.paper });
-    this.bubble.show({ text: line, tongue, room, dizzy: mood.level }, () =>
+    this.bubble.show({ text: line, tongue, room: this.roomOf(bark), dizzy: mood.level }, () =>
       mood.relax(g.spot === 'table' ? this.pointing().cards.map(({ part }) => part) : []),
     );
     this.lastSpoke = g.dir.now;
     mood.wear(face);
     if (say) sounds.hum(TILDE.test(line) ? 'coo' : (HUM[face.eyes ?? 'half'] ?? 'talk'), 0.6);
     else g.snd.sfx('page', { vol: 0.35, rate: 1.2 });
+  }
+
+  private roomOf({ say, pose = {} }: Bark): Room {
+    const { hands } = this.table.g.world.lumi;
+    return roomFor(say ? 'say' : 'write', {
+      ...this.pointing(),
+      hands: hands === 'cards' ? undefined : withRoomForWords(pose).hands,
+      paper: this.paper,
+    });
+  }
+
+  /** Where her words will stand as soon as everything has been counted. Null: she has nothing to say about it. */
+  get nextSide(): Side | null {
+    const { planned, index } = this;
+    return planned && planned.at > index ? this.roomOf(planned.bark).side : null;
   }
 
   /** She has won the whole run, and talks on in the dark. Her face stays as it is: her eyes are the only light there. */
@@ -174,9 +188,10 @@ export class Voice {
     );
   }
 
-  /** The side of the table where a paper lies just now: about a lamp or a trick (tips.ts), or a lesson that you may still be reading. */
+  /** The side of the table where a paper lies just now: about the rule of the first night (moments/nightcard.ts), about a lamp or a trick (tips.ts), or a lesson that you may still be reading. */
   private get paper(): Pointing['paper'] {
     const { hud, lessons } = this.table;
+    if (hud.el.querySelector('.tb-tonight')) return 'left';
     const paper = hud.el.querySelector('.tb-tip');
     return paper ? (paper.matches('.left') ? 'left' : 'right') : lessons.side;
   }
@@ -199,36 +214,13 @@ export class Voice {
     return pointing;
   }
 
-  private watchYouThink(dt: number): void {
-    const { g, lessons } = this.table;
-    if (g.spot !== 'table' || lessons.isOpen) {
-      this.thinking = 0;
-      return;
-    }
-    this.thinking += dt;
-    if (this.thinking < PATIENCE || !this.nudges || this.bubble.isUp) return;
-    this.thinking = 0;
-    this.nudges--;
-    this.speaksMeanwhile('thinking');
-  }
-
   /** The light of a whole round leaves the table, and she sees it coming. `gain`: in parts of what she can take. */
   feels(gain: number): void {
     this.hands.feel(gain);
   }
 
-  /** You are playing with something. */
-  notices(toy: Toy): void {
-    const { lessons, run } = this.table;
-    const isBusy = this.bubble.isUp || lessons.isOpen || run.phase !== 'card';
-    if (isBusy || ++this.played < TEMPER) return;
-    this.played = 0;
-    this.thinking = 0;
-    this.speaksMeanwhile(toy);
-  }
-
-  private speaksMeanwhile(topic: Toy | 'thinking'): void {
-    const bark = this.choosing.meanwhile(topic, this.table.run);
+  private speaksMeanwhile(about: Idle): void {
+    const bark = this.choosing.meanwhile(about, this.table.run);
     if (bark) this.speak(bark);
   }
 

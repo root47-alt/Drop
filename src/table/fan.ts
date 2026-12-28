@@ -10,12 +10,17 @@ import type { TableSounds } from './sounds.ts';
 import type { TagPictures } from './tags.ts';
 
 const FIRST_ID = 100;
-/** Where a card lies after you have taken it. */
-const MIDDLE = { x: 960, y: 722, size: 1.24 } as const;
+/** Where a card lies after you have taken it: as low as the pair that it makes, so that its edge never touches her lips. */
+const MIDDLE = { x: 960, y: 744, size: 1.2 } as const;
 /** The Blackout stays between her fingers until the word is said, low enough to leave her face free. */
 const HELD = { x: 960, y: 756, size: 1.14 } as const;
+/** Out of the picture, also the ones that stood highest. */
+const BELOW_THE_PICTURE = 700;
 /** So far above the fan you still hit a card (World.cardAt), because a lifted one reaches up there. */
 const ABOVE = 56;
+/** She shuffles before almost every card, so it has to be quick: from here to there and back, and the fan opens. */
+const ONE_SWAP_MS = 60;
+const SPREAD_MS = 110;
 
 const isHers = (id: number): boolean => id >= FIRST_ID && id < FIRST_ID + 100;
 const symbolOf = (card: Card): CardFace => card.picture?.id ?? 'blackout';
@@ -85,6 +90,20 @@ export class Fan {
     this.tags.forget();
   }
 
+  /**
+   * She wants her hands for something else: all cards slide off the table on your side, also a Blackout that she still
+   * holds. The next deal takes them away.
+   */
+  putAway(): void {
+    const { hers, cards, lumi } = this.world;
+    for (const id of hers) cards.get(id)!.y.to += BELOW_THE_PICTURE;
+    if (this.taken) {
+      this.taken.zone = 'fly';
+      this.taken.y.to += BELOW_THE_PICTURE;
+    }
+    lumi.hands = 'arms';
+  }
+
   /** New cards flutter into her hands. */
   async deal(cards: readonly Card[]): Promise<void> {
     this.clear();
@@ -104,13 +123,13 @@ export class Fan {
     this.sounds.shuffle();
     for (const side of [0, 1, 2]) {
       world.pack(side);
-      await g.wait(70);
+      await g.wait(ONE_SWAP_MS);
     }
     this.lay(cards);
     world.pack(3);
-    await g.wait(70);
+    await g.wait(ONE_SWAP_MS);
     world.layout();
-    await g.wait(150);
+    await g.wait(SPREAD_MS);
   }
 
   /** The card under the pointer, or null. Above the fan is her mouth, unless a card is lifted there already. */

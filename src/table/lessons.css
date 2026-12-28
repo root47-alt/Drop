@@ -23,6 +23,12 @@
   width: 456px;
   rotate: 1.2deg;
 }
+.tb-lesson .paper.wide {
+  width: max-content;
+  max-width: 770px;
+  padding-right: 60px;
+  rotate: 0.7deg;
+}
 .tb-lesson .strip {
   position: absolute;
   left: 140px;

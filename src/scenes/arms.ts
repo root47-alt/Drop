@@ -30,6 +30,8 @@ const TABLE = 752;
 /** If her arm is too short for the end of a line, she moves over: from here to there, so far. */
 const LEAN = { from: 40, to: 320, far: 130 };
 const HOLDING_ELBOW = { x: 262, y: TABLE };
+/** Next to the hand at her cards this one must not look like a giant's, and a smaller hand leaves more of her forearm to see. */
+const HOLDING_HAND = 0.93;
 
 /** What lies on the table is a little nearer than she is, so her hand is larger there. */
 const NEARER = 1.06;
@@ -122,7 +124,7 @@ export class Arms {
     const [startX, startY] = spot(120, 716);
     const at: P2 = [lerp(startX, thing[0], on), lerp(startY, thing[1], on)];
     const elbow = spot(lerp(300, HOLDING_ELBOW.x, on), HOLDING_ELBOW.y);
-    const size = { hand: unit * NEARER, elbow: unit * NEARER, shoulder: unit };
+    const size = { hand: unit * HOLDING_HAND, elbow: unit * NEARER, shoulder: unit };
     const look = { light, parts: [part] };
     return this.arm.draw({ hand: 'flat', side: 1, at, elbow, shoulder, size, ...look });
   }

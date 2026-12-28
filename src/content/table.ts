@@ -10,14 +10,20 @@ export const TABLE = {
     many: t('{n} more pairs first', 'Faltan {n} pares'),
   },
   /** Below the sum, as long as she would stay awake. */
-  wattsMissing: t('{watts} to go', 'Faltan {watts}'),
+  wattsMissing: {
+    one: t('1 W to go', 'Falta 1 W'),
+    many: t('{watts} to go', 'Faltan {watts}'),
+  },
   /** The same in the last round of the night. */
-  notEnough: t('Not enough: {watts} are missing', 'No alcanza: faltan {watts}'),
+  notEnough: {
+    one: t('Not enough: 1 W is missing', 'No alcanza: falta 1 W'),
+    many: t('Not enough: {watts} are missing', 'No alcanza: faltan {watts}'),
+  },
   /** The next goal: "x3 +9 dust", and below it so many watts as the switch would have to send. */
   atWatts: t('at {watts}', 'con {watts}'),
   liesLeft: t('What she still has', 'Lo que le queda'),
   /** The first card of a round is free. Players asked: free of what? */
-  freeCard: t('The Blackout costs nothing yet', 'El Apagón todavía no cuesta nada'),
+  freeCard: t('The Blackout costs nothing yet', 'El Apagón aún no cuesta nada'),
   pickCard: t('Pick a card', 'Elige una carta'),
   /** Before she points: so nobody believes that a card stays in its place. */
   shuffles: t('She shuffles the cards', 'Ella baraja las cartas'),
@@ -37,24 +43,32 @@ export const TABLE = {
   sheCanTake: t('She can take', 'Aguanta'),
   mine: t('Mine!', '¡Mía!'),
   yours: t('Yours!', '¡Tuya!'),
-  /** You hold the Blackout: what the two words are about. */
+  /**
+   * You hold the Blackout: what the two words are about, and what her tags on them mean. On a card the same tag says:
+   * here is the Blackout. In a hurry one takes a tag on a word for a good sign, so this line says it every time.
+   */
   sayIt: t(
-    'One word saves this round. The other one costs it.',
-    'Una palabra salva esta ronda. La otra te la cuesta.',
+    'One word saves this round. Every tag says: not this one!',
+    'Una palabra salva esta ronda. Cada papelito dice: ¡esta no!',
   ),
   /** She asks again in the same round, and fewer parts of her point at a word than before. */
   sheHasLearned: {
     one: t(
-      'She has learned: only one part gives itself away now.',
-      'Ya aprendió: ahora solo se delata una parte de ella.',
+      'She has learned: only one part says "not this one!" now.',
+      'Ya aprendió: ahora solo una parte dice "¡esta no!".',
     ),
     many: t(
-      'She has learned: only {n} parts give themselves away now.',
-      'Ya aprendió: ahora solo se delatan {n} partes de ella.',
+      'She has learned: only {n} parts say "not this one!" now.',
+      'Ya aprendió: ahora solo {n} partes dicen "¡esta no!".',
     ),
   },
   /** She has got a lamp from you. */
-  cannotLieNow: t('She cannot lie until your next card.', 'No puede mentir hasta tu próxima carta.'),
+  cannotLieNow: t(
+    'She cannot lie now. A word with a tag is the wrong word.',
+    'Ahora no miente: la palabra con papelito es la equivocada.',
+  ),
+  /** Below it. */
+  untilYourNextCard: t('It stays like that until your next card.', 'Así se queda hasta tu próxima carta.'),
   /** Below it, for whoever does not know the answer: "Not sure? Pay a part 2 dust or use your love letter." */
   notSure: t('Not sure? {ways}.', '¿Dudas? {ways}.'),
   waysOut: {
@@ -128,13 +142,15 @@ export const TABLE = {
   },
   /** She has fallen asleep on the table: the night is won. */
   asleep: t('Out like a light!', '¡Se le fue la luz!'),
+  /** On a small tag below each sentence: so many of them you have heard by now. */
+  thingsHeard: t('{n} of {all} things she says in her sleep', '{n} de {all} cosas que dice dormida'),
   overload: t('Overload x{n}', 'Sobrecarga x{n}'),
   /** Only the best round of the night counts, and this one was weaker. */
   notBetter: t('Your best round is still better', 'Tu mejor ronda sigue siendo mejor'),
   nextNight: t('Next night', 'Siguiente noche'),
   /** Her head was not full after the last round. She may well be dizzy, but she has not fallen asleep. */
   stillSober: t('Still awake!', '¡Sigue despierta!'),
-  /** By the number of lights she finds. From the fourth tariff on she looks for two. */
+  /** By the number of lamps she takes. The tariff says how many she looks for (`lampsSheTakes`). */
   sheTakes: [
     t(
       'She is still awake. There is no lamp left to take.',

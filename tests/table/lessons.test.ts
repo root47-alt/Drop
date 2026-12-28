@@ -5,6 +5,7 @@ import { nightText } from '../../src/content/nights.ts';
 import { WEEK } from '../../src/content/nights/week.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
 import { play } from '../../src/rules/run.ts';
+import { missingAt, type Thing } from '../../src/table/lessons/opening.ts';
 import { nextLesson, refilled, temptation } from '../../src/table/lessons/plan.ts';
 import { cardOfMouth, firstRun, fitsAsFirstRun } from '../../tools/run/firstrun.ts';
 import { letPoint, listen, setSlips, tableWith } from '../rules/table.ts';
@@ -19,6 +20,20 @@ const lessonAtOnce = (run: Run, known: readonly LessonId[]): LessonId | null =>
   nextLesson({ run, events: [] }, (id) => known.includes(id), false);
 /** Somebody who has read everything but this. */
 const allBut = (...ids: LessonId[]): LessonId[] => ALL.filter((id) => !ids.includes(id));
+
+/** What the arrows point at, if it can be missing in the first night. */
+const POINTS_AT: [LessonId, Thing][] = [
+  ['light', 'charge'],
+  ['row', 'row'],
+  ['switch', 'switch'],
+  ['enough', 'switch'],
+  ['more', 'switch'],
+  ['notebook', 'notebook'],
+  ['fresh', 'notebook'],
+  ['learned', 'notebook'],
+  ['trick', 'tricks'],
+  ['rule', 'night'],
+];
 
 describe('the very first run', () => {
   it('begins with one certain lie, and then shows both signs, whatever you take first', () => {
@@ -45,6 +60,15 @@ describe('the very first run', () => {
     takeWhatHerMouthSays();
     expect(lessonAtOnce(run, ['take', 'truth', 'switch'])).toBe('enough');
   });
+
+  it.each(POINTS_AT)('has no paper "%s" before there is something to point at', (id, thing) => {
+    // Whoever gives up in the first night begins it again, and knows some of the papers already.
+    const run = firstRun(FIRST_RUN_SEED);
+    for (let card = 0; card < 3; card++) {
+      if (missingAt(run).includes(thing)) expect(lesson(run, allBut(id))).toBeNull();
+      play(run, { do: 'take', card: cardOfMouth(run) });
+    }
+  });
 });
 
 describe('one paper after the other', () => {
@@ -68,6 +92,16 @@ describe('one paper after the other', () => {
     expect(lesson(run, allBut('notebook'))).toBe('notebook');
     for (const slips of Object.values(run.table.slips)) slips.truths = 1;
     expect(lesson(run, allBut('notebook'))).toBeNull();
+  });
+
+  it('waits for the light with everything that is not urgent: in the dark no row is pink', () => {
+    const run = tableWith(['rose'], 5);
+    setSlips(run, { mouth: { lies: 2, truths: 0 } });
+    run.tonight = ['looseContact'];
+    run.table.pairs = 2;
+    expect(lesson(run, allBut('notebook'))).toBeNull();
+    run.table.pairs = 3;
+    expect(lesson(run, allBut('notebook'))).toBe('notebook');
   });
 
   it('says that she has learned to lie at the first card after the first night', () => {

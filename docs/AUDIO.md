@@ -50,6 +50,7 @@ In the code every moment has a name in `src/table/sounds.ts` (the table), `src/t
 | 4 nearly out | Only the music box (`box`) and her humming, a little out of tune with each other. |
 | she sways | The chair creaks, and the whole band leans to one side with her: a little slower, a little faster, a little slower. |
 | she flops | The music falls with her like a record without power and stops when her forehead meets the table. The recording `face_down` and the picture share one number for that: `FALL_MS` in `src/table/moments/flop.ts`. One breath of nothing, then crickets, and she snores as often as one sees her breathe (`src/table/sleeper.ts`). Only then does the dust fall: one shower, and every flake that lands in your purse is a step higher. |
+| you draw the Blackout | The light fails and the band with it. For a second there is nothing but the wires, while the light tries to come back, and then her voice. No other moment is as quiet as this one (`lightFails` in `src/table/nightmusic.ts`). |
 | you hold the Blackout | The band plays behind a wall until it is decided: you hold your breath. Opening the menu in between does not let you breathe again (`cover` in `src/engine/audio.ts`). |
 | she shakes her head | All the light runs out again, and the band is tight at once, as if nothing had happened. |
 | fingers in her ears | A house rule: she hums along all night long, however cool she is. |

@@ -22,6 +22,15 @@
   transform-origin: 0 0;
 }
 
+/* Your answers lie in front of her hands and never on them, also the one that comes up because it is chosen. */
+.visit .choices {
+  bottom: 18px;
+}
+.visit .choice {
+  min-height: 108px;
+  padding-block: 16px 18px;
+}
+
 /* Nobody sees her yet, so the tail of her bubble points at the place where her voice comes from. */
 .speech[data-from='wardrobe'] {
   left: 962px;

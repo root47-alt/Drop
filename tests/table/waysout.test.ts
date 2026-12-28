@@ -54,17 +54,26 @@ describe('what is at stake', () => {
       .slice(0, count)
       .map((part) => ({ part, word: 'mine' as const, lie: false }));
 
-  it('explains the question when she asks for the first time', () => {
-    expect(stakes({ ...table, wordClaims: pointing(2) }, false, english)).toContain('One word saves');
+  it('explains the question and her tags when she asks for the first time', () => {
+    const sign = stakes({ ...table, wordClaims: pointing(2) }, null, english);
+    expect(sign).toContain('One word saves');
+    expect(sign).toContain('not this one!');
   });
 
-  it('says so when fewer parts give themselves away', () => {
-    expect(stakes({ ...table, wordClaims: pointing(1) }, true, english)).toContain('only one part');
-    expect(stakes({ ...table, wordClaims: pointing(2) }, true, english)).toContain('2');
+  it('says so when fewer parts point, and still what a tag means', () => {
+    const one = stakes({ ...table, wordClaims: pointing(1) }, 1, english);
+    expect(one).toContain('only one part');
+    expect(one).toContain('not this one!');
+    expect(stakes({ ...table, wordClaims: pointing(2) }, 2, english)).toContain('2');
   });
 
-  it('says that she cannot lie after a present', () => {
+  it('no longer says "only two parts" once you have paid one of them yourself', () => {
+    expect(stakes({ ...table, wordClaims: pointing(2) }, 1, english)).toContain('One word saves');
+  });
+
+  it('says after a present that she cannot lie, and which word is the wrong one then', () => {
     const round = { ...table, magic: { ...table.magic, honest: true }, wordClaims: pointing(2) };
-    expect(stakes(round, true, english)).toContain('cannot lie');
+    expect(stakes(round, 2, english)).toContain('cannot lie');
+    expect(stakes(round, 2, english)).toContain('A word with a tag is the wrong word');
   });
 });

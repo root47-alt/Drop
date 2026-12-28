@@ -31,10 +31,13 @@ export function advice(ways: readonly WayOut[], tr: Translate, language: string)
 
 const withSmallLetter = (text: string): string => text.charAt(0).toLowerCase() + text.slice(1);
 
-/** What a word can do for you now. `hasLearned`: fewer parts of her point than when she asked before. */
-export function stakes({ magic, wordClaims }: Round, hasLearned: boolean, tr: Translate): string {
+/**
+ * What a word can do for you now. `learnedTo`: only so many parts of her still point by themselves.
+ * Once you have paid another one, that is no longer what is new.
+ */
+export function stakes({ magic, wordClaims }: Round, learnedTo: number | null, tr: Translate): string {
   if (magic.honest) return tr(TABLE.cannotLieNow);
-  if (!hasLearned) return tr(TABLE.sayIt);
+  if (wordClaims.length !== learnedTo) return tr(TABLE.sayIt);
   const { one, many } = TABLE.sheHasLearned;
-  return tr(wordClaims.length === 1 ? one : many, { n: wordClaims.length });
+  return tr(learnedTo === 1 ? one : many, { n: learnedTo });
 }

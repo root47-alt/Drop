@@ -7,7 +7,7 @@ import type { CardTable } from './cardtable.ts';
 export function tooEarly({ sounds, hud, voice }: CardTable): void {
   sounds.notPossible();
   hud.meter.rattle();
-  voice.notices('locked');
+  voice.idling.notices('locked');
 }
 
 /** This trick would not change anything now. */
@@ -34,5 +34,5 @@ export function flickLamp({ sounds, strand, run, voice }: CardTable, socket: num
   if (!run.sockets[socket]) return;
   strand.flick(socket);
   sounds.flickLamp(socket);
-  voice.notices('flicked');
+  voice.idling.notices('flicked');
 }

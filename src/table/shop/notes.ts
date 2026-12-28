@@ -68,7 +68,7 @@ function ruleText(g: Game, id: HouseRuleId): HTMLElement {
 }
 
 /** The last sentence of these house rules says how much she can take. Here stands the number itself. */
-export const withoutLastSentence = (text: string): string =>
+const withoutLastSentence = (text: string): string =>
   text
     .split(/(?<=[.!?])\s+/)
     .slice(0, -1)

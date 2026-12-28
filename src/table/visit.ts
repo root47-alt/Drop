@@ -16,7 +16,7 @@ import { lookItUp } from './pause/howto.ts';
 const USUAL_COLOUR = 0.5;
 
 /** From here one sees all of her, from the antennae to her arms on the table, above the narrator's words. */
-const SEAT = { x: 0, y: 80, zoom: 0.87 } as const;
+const SEAT = { x: 0, y: 85, zoom: 0.87 } as const;
 
 /** This is what stands in the save as soon as a scene has been seen, or skipped. */
 const seen = (night: number): string => `visit.${night}`;

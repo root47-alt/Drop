@@ -4,7 +4,7 @@ import { RESULT } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { btn, type BtnOpt } from '../../ui/parts.ts';
-import { INK, PINK } from '../../ui/scrawl.ts';
+import { PINK } from '../../ui/scrawl.ts';
 import type { FrameSounds } from './sounds.ts';
 
 export type AfterRun = 'again' | 'another string' | 'stay up' | 'title';
@@ -37,7 +37,7 @@ export class NextButtons {
     private readonly choose: (next: AfterRun) => void,
   ) {
     const deal = g.tr(isSameDeal ? BILL.sameCards : BILL.newCards);
-    this.again = this.button('again', { seed: 4, fill: PINK, edge: INK, key: 'ok', sub: deal });
+    this.again = this.button('again', { seed: 4, fill: PINK, key: 'ok', sub: deal });
     this.stayUp = mayStayUp ? this.button('stay up', { seed: 9, icon: 'moon' }) : null;
     this.another = this.button('another string', { seed: 6 });
     this.title = this.button('title', { seed: 8 });

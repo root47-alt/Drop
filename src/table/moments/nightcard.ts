@@ -61,21 +61,22 @@ export async function showNightCard(table: CardTable, run: Run, paid: number): P
   const rules = run.tonight.length ? await pinTheRules(table, run) : null;
   const letters = (stroke.textContent + (rules?.textContent ?? '')).length;
   const toRead = g.wait(STAND + PER_LETTER * letters);
+  const makeRoom = () => Promise.all([wipeAway(g, stroke), rules && flyToTheWall(g, rules)]);
   if (isAtOnce) {
-    void Promise.race([toRead, aCardIsTaken(table)]).then(() => wipeAway(g, stroke));
+    void Promise.race([toRead, aCardIsTaken(table)]).then(makeRoom);
     return;
   }
   await toRead;
   if (paid) await payDust(table, paid);
-  await Promise.all([wipeAway(g, stroke), rules && flyToTheWall(g, rules)]);
+  await makeRoom();
 }
 
 /**
- * Whoever plays again wants cards, and quickly. The first night has no rules and pays no dust, so its stroke hangs
- * above her head, and she deals below it while you read.
+ * Whoever plays again wants cards, and quickly. So on the first night, which pays no dust, the stroke hangs above her
+ * head and the rule of the house beside her, and she deals while you read.
  */
 const mayDealAtOnce = ({ lessons }: CardTable, run: Run, again: boolean): boolean =>
-  run.night === 0 && !again && !run.tonight.length && !lessons.next;
+  run.night === 0 && !again && !lessons.next;
 
 const aCardIsTaken = ({ g, fan }: CardTable): Promise<void> => g.dir.until(() => !!fan.taken);
 

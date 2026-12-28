@@ -31,6 +31,7 @@ import { getPagesReady } from '../table/frame/ready.ts';
 import { knockKnock } from '../table/knock.ts';
 import { hangHouseLamps } from '../table/frame/houselamps.ts';
 import { goToTheTable } from '../table/frame/tothetable.ts';
+import { Sleeper } from '../table/sleeper.ts';
 import type { Strand } from '../table/strand.ts';
 import { CREAM, INK, PINK, area, ink, line, paper, ring, solid, spot, svg, swash, tape } from '../ui/scrawl.ts';
 import { credits } from './credits.ts';
@@ -50,19 +51,29 @@ const CHEERFUL: Pose = { eyes: 'happy', mouth: 'laugh' };
 /** The logo on the stage, and where a point of the drawing ends up there. */
 const SIGN = { x: 14, y: 20, w: 1000, turn: -1.6 };
 const onLogo = (x: number, y: number): [number, number] => { const k = SIGN.w / LOGO.w, a = SIGN.turn * 0.01745, X = (x - LOGO.bulb[0]) * k, Y = y * k; return [SIGN.x + LOGO.bulb[0] * k + X * Math.cos(a) - Y * Math.sin(a), SIGN.y + X * Math.sin(a) + Y * Math.cos(a)]; };
-interface Silly { id: string; pose: Pose; hang?: boolean; look?: [number, number, number]; outside?: boolean }
+interface Silly {
+  id: string;
+  pose: Pose;
+  hang?: boolean;
+  look?: [number, number, number];
+  outside?: boolean;
+  /** On the table, with her head on her arms. */
+  asleep?: boolean;
+  /** The tag of the cord would lie on her face or her arm. So she has taken it down. */
+  tagless?: boolean;
+}
 /** What she looks like when the light comes back. A bag: nothing repeats until everything was seen. */
 const SILLY: readonly Silly[] = [
   { id: 'hang', pose: { eyes: 'happy', ant: 'droop', wings: 'fold', body: 'sit', mouth: 'smile' }, hang: true },
-  { id: 'near', pose: { eyes: 'wide', ant: 'up', wings: 'open', body: 'sit', mouth: 'pout' }, look: [-124, -92, 2.35] },
-  { id: 'sleep', pose: { eyes: 'closed', ant: 'droop', wings: 'droop', body: 'flop', mouth: 'smile' } },
+  { id: 'near', pose: { eyes: 'wide', ant: 'up', wings: 'open', body: 'sit', mouth: 'pout' }, look: [-162, -92, 2.35], tagless: true },
+  { id: 'sleep', pose: { eyes: 'closed', ant: 'droop', wings: 'fold', body: 'sit', mouth: 'smile' }, asleep: true, tagless: true },
   { id: 'low', pose: { eyes: 'sly', ant: 'up', wings: 'fold', body: 'low', mouth: 'none' } },
   { id: 'window', pose: { eyes: 'wide', ant: 'up', wings: 'open', body: 'sit', mouth: 'smile' }, outside: true, look: [-372, -86, 1.62] },
   { id: 'hide', pose: { eyes: 'closed', ant: 'flat', wings: 'fold', body: 'sit', mouth: 'grin', hands: 'hide' } },
   { id: 'hush', pose: { eyes: 'sly', ant: 'up', wings: 'calm', body: 'lean', mouth: 'smirk', hands: 'hush' } },
   { id: 'kiss', pose: { eyes: 'closed', ant: 'up', wings: 'open', body: 'lean', mouth: 'kiss', hands: 'kiss' } },
   { id: 'heart', pose: { eyes: 'happy', ant: 'up', wings: 'open', body: 'sit', mouth: 'grin', hands: 'heart' } },
-  { id: 'cheer', pose: { eyes: 'happy', ant: 'up', wings: 'open', body: 'sit', mouth: 'laugh', hands: 'cheer' } },
+  { id: 'cheer', pose: { eyes: 'happy', ant: 'up', wings: 'open', body: 'sit', mouth: 'laugh', hands: 'cheer' }, look: [-560, 40, 0.86], tagless: true },
 ];
 /** The line for three in the morning is said once. */
 let seen3 = false;
@@ -88,8 +99,8 @@ class Title {
   }
   /** `back`: the page on this curtain that you come from. Then nothing goes dark, and she does not say hello again. */
   async run(back?: string): Promise<void> {
-    const g = this.g, w = g.world, L = w.lumi; L.drawn = mouthBetweenRuns(g); L.pose(REST); w.showTable = 1; if (back) this.root.classList.add(`from-${back}`); else this.comeOutOfTheDark(); w.look(SEAT.x, SEAT.y, SEAT.z); w.dust(16);
-    g.playMusic('title', 0.8); g.snd.ambience('room'); this.fill(); g.ticks.add((dt) => this.tick(dt));
+    const g = this.g, w = g.world, L = w.lumi; L.drawn = mouthBetweenRuns(g); L.pose(REST); L.dizzy = 0; L.tilt(0); /* the light in her head stays at the table */ w.showTable = 1; if (back) this.root.classList.add(`from-${back}`); else this.comeOutOfTheDark(); w.look(SEAT.x, SEAT.y, SEAT.z); w.dust(16);
+    g.playMusic('title', 0.8); g.snd.ambience('room'); g.snd.muffle(0, 0.3); /* whoever comes here out of the dark at the table brings it along */ this.fill(); g.ticks.add((dt) => this.tick(dt));
     this.plate.animate([{ transform: 'translateY(-520px) rotate(5deg)' }, { transform: `rotate(${SIGN.turn - 2.4}deg)`, offset: 0.55 }, { transform: `rotate(${SIGN.turn + 1}deg)`, offset: 0.8 }, { transform: `rotate(${SIGN.turn}deg)` }], { duration: 760, easing: 'ease-out' });
     // The entries stand below each other, the small ones side by side. The cord hangs to the right of all of them, and from there it goes back to where you came from.
     let from: HTMLElement | null = null; const knob = this.cord.knob, of = (q: string): HTMLElement[] => [...this.menu.querySelectorAll<HTMLElement>(q)]; this.nav = new Nav(g, this.root, { bare: true, round: true, stay: true, back: () => this.wayOut(), escape: true, first: () => this.menu.querySelector<HTMLElement>(`[data-go="${back ?? ''}"]`) ?? this.menu.querySelector<HTMLElement>('button'), rows: () => [...of(':scope > .tm-entry').map((e) => [e]), of('.low > .tm-entry')],
@@ -108,16 +119,16 @@ class Title {
     this.root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'backwards' });
   }
   private async greet(): Promise<void> {
-    const g = this.g, hour = new Date().getHours(), at3 = (hour === 3 || g.q.get('clock') === '3') && !seen3; await g.wait(900); this.burnt(); await g.wait(600); if (this.dark || this.leaving || this.said || !this.nav?.on) return; if (at3) { seen3 = true; g.world.lumi.jump(0.7); g.snd.hum('gasp'); return this.say(AT_THREE, 4.5); }
+    const g = this.g, hour = new Date().getHours(), at3 = (hour === 3 || g.q.get('clock') === '3') && !seen3; await g.wait(900); this.burnt(); await g.wait(600); if (this.dark || this.leaving || this.said || this.takeOff || !this.nav?.on) return; if (at3) { seen3 = true; g.world.lumi.jump(0.7); g.snd.hum('gasp'); return this.say(AT_THREE, 4.5); }
     const on = !!g.data.table, l = on ? YOUR_CARDS_WAITED : isNewcomer(g.data.profile) ? TO_A_STRANGER : WELCOME_BACK; { const x = g.bag(on ? 'title.waiting' : 'title.hello', l); if (x) { g.snd.hum(on ? 'sly' : 'happy'); this.say(x, 3.4); } }
   }
   /** Once is an accident. The third time she says something about it. */
   private pokes = 0;
-  private poked(): void { const g = this.g, L = g.world.lumi; if (this.leaving || this.busy || this.dark || !this.nav?.on) return; this.idle = 0; if (++this.pokes % 3) { if (this.pokes % 3 === 2) L.pose({ eyes: 'wide', ant: 'twitch' }); return; } const l = g.bag('title.poke', POKED); const cross: Pose = { eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' }; L.pose(cross); g.snd.hum('hmm'); if (l) this.say(l, 3, cross); this.left = 4; }
+  private poked(): void { const g = this.g, L = g.world.lumi; if (this.leaving || this.busy || this.dark || !this.nav?.on) return; this.idle = 0; if (g.world.asleep) return this.settle(); if (++this.pokes % 3) { if (this.pokes % 3 === 2) this.change({ eyes: 'wide', ant: 'twitch' }); return; } const l = g.bag('title.poke', POKED); const cross: Pose = { eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' }; L.pose(cross); g.snd.hum('hmm'); if (l) this.say(l, 3, cross); this.left = 4; }
   /** A finger on the bulb in the logo: it sits a little loose in its socket, and she looks up to see who that was. */
   private loose(): void {
     const g = this.g, L = g.world.lumi, T = SIGN.turn; if (this.dark || this.busy || this.leaving || !this.nav?.on) return; g.snd.sfx('bulb_squeak', { vol: 0.5 }); this.plate.animate([{ transform: `rotate(${T}deg)` }, { transform: `rotate(${T + 1.7}deg)`, offset: 0.22 }, { transform: `rotate(${T - 0.9}deg)`, offset: 0.55 }, { transform: `rotate(${T}deg)` }], { duration: 460, easing: 'ease-out' });
-    if (!this.takeOff) { L.pose({ eyes: 'wide', ant: 'up' }); L.gaze = { x: -0.7, y: -0.5 }; this.left = 1.5; } if (!g.data.settings.flash) return; this.burnt(); g.snd.sfx('bulb_flicker', { vol: 0.4 });
+    if (!this.takeOff) { this.change({ eyes: 'wide', ant: 'up' }); L.gaze = { x: -0.7, y: -0.5 }; this.left = 1.5; } if (!g.data.settings.flash) return; this.burnt(); g.snd.sfx('bulb_flicker', { vol: 0.4 });
     const out = [0, 1, 1, 0, 0, 1, 0], at = [0, 0.12, 0.3, 0.34, 0.6, 0.68, 0.8]; for (const [e, on] of [[this.onSign, true], [this.offSign, false]] as const) e.animate(out.map((x, i) => ({ opacity: on ? 1 - x : x, offset: at[i], easing: 'step-end' })), 420);
   }
   private say(x: { en: string; es: string }, secs = 3, face: Pose = CHEERFUL): void {
@@ -133,6 +144,11 @@ class Title {
     this.g.world.lumi.pose({ ...face, hands: 'chin' });
     this.left = Math.max(this.left, 1);
   }
+  /** Another face. While her bubble still hangs there, her hands stay up. */
+  private change(face: Pose): void {
+    const { ui, world } = this.g;
+    world.lumi.pose(ui.lines.speech.on ? { ...face, hands: 'chin' } : face);
+  }
 
   // ---------------------------------------------------------------- the menu
   private fill(): void {
@@ -147,7 +163,7 @@ class Title {
     for (const [nth, entry] of entries.entries()) {
       const button = entryButton(g, entry, nth + 1);
       button.addEventListener('click', () => { if (this.leaving) return; this.idle = 0; g.snd.sfx('ui_ok'); entry.pick(button); });
-      button.addEventListener('pick', () => { this.idle = 0; this.perch(button); if (!this.dark && !this.busy && !this.takeOff) g.world.lumi.pose(entry.look); });
+      button.addEventListener('pick', () => { this.idle = 0; this.perch(button); if (!this.dark && !this.busy && !this.takeOff) this.change(entry.look); });
       (entry.small ? low : menu).append(button);
       this.under(button);
     }
@@ -162,11 +178,24 @@ class Title {
     credits: () => this.roll(),
     quit: (button) => this.quit(button),
   };
+  /**
+   * Somebody leaves. The other pages know nothing of what was going on here: so she sits on her chair again, whatever
+   * she was up to, and the music no longer comes out of the dark. False: somebody is leaving already.
+   */
+  private goes(): boolean {
+    if (this.leaving) return false;
+    const { g, nav, takeOff } = this;
+    this.leaving = true;
+    nav!.end();
+    if (takeOff) this.settle();
+    g.world.rim = 0;
+    g.snd.muffle(0, 0.3);
+    g.apply();
+    return true;
+  }
   /** The curtain stays: the other page opens as soon as nothing is missing in it. */
   private async turnTo(scene: Scene): Promise<void> {
-    if (this.leaving) return;
-    this.leaving = true;
-    this.nav!.end();
+    if (!this.goes()) return;
     await getPagesReady(this.g);
     this.g.flow(scene);
   }
@@ -181,6 +210,7 @@ class Title {
   private quit(button: HTMLElement): void {
     const { g } = this;
     if (this.pleas++ > 0) return window.shell!.quit();
+    if (g.world.asleep) this.settle();
     const sad: Pose = { eyes: 'sad', ant: 'droop', wings: 'droop' };
     g.world.lumi.pose(sad);
     g.snd.hum('sad');
@@ -198,7 +228,7 @@ class Title {
   /** The small ones share one line of the curtain, however long the words are. */
   private fit(low: HTMLElement): void { low.style.removeProperty('--fs'); for (let f = 58; f > 38 && low.scrollWidth > 760; ) low.style.setProperty('--fs', `${(f -= 2)}px`); }
   /** Who made this. */
-  private roll(): void { if (this.leaving) return; this.leaving = true; const g = this.g; this.nav!.end(); g.ui.hush(); g.flow(async (x) => { await credits(x); x.flow((y) => title(y, 'credits')); }); }
+  private roll(): void { if (!this.goes()) return; const g = this.g; g.ui.hush(); g.flow(async (x) => { await credits(x); x.flow((y) => title(y, 'credits')); }); }
   /** The dark logo costs as much to draw as the bright one, so it is made while nobody waits. */
   private burnt(): void { if (!this.offSign.firstChild) this.offSign.innerHTML = sign(SIGN.w, false); }
   /** Without flashes the lamp in the logo burns steadily. */
@@ -208,7 +238,7 @@ class Title {
     const b = this.nav.box(e), low = e.classList.contains('small'), [x, y, k] = low ? [-54, -16, 0.74] : e === this.cord.knob ? [-34, -44, 0.9] : [-66, -38, 1]; this.moth.style.transform = `translate(${Math.max(16, b.x0 + x)}px, ${b.y0 + y}px) rotate(-16deg) scale(${k})`; this.moth.classList.add('on'); this.moth.classList.remove('fly'); void this.moth.offsetWidth; this.moth.classList.add('fly'); }
   /** The lamp goes out, the curtain opens, and something else begins. */
   private leaveFor(scene: Scene): void {
-    if (this.leaving) return; this.leaving = true; const g = this.g; this.nav!.end(); g.ui.hush(); g.snd.sfx('bulb_off'); this.sign(false); this.root.classList.add('gone'); g.snd.muffle(0, 0.3); g.world.lumi.pose({ eyes: 'wide', ant: 'up' });
+    if (!this.goes()) return; const g = this.g; g.ui.hush(); g.snd.sfx('bulb_off'); this.sign(false); this.root.classList.add('gone'); g.world.lumi.pose({ eyes: 'wide', ant: 'up' });
     void goToTheTable(g).then(() => { this.leave(); g.flow(scene); });
   }
   /** Something else lies over the title for a while. */
@@ -222,7 +252,7 @@ class Title {
       s.sfx('cord'); s.sfx('bulb_off'); s.setVol('music', 0); s.setVol('amb', 0); this.night.classList.add('on'); this.lamps.power = 0; w.shake(0.25); this.sign(false); this.takeOff?.(); await g.wait(60); this.burnt(); await g.wait(640);
       L.pose({ eyes: 'calm', ant: 'calm', wings: 'open', body: 'sit', mouth: 'smile' }); L.snap(); w.rim = 11; w.look(-372, -24, 1, true); this.night.classList.remove('on'); s.muffle(0.5, 0.1); s.setVol('music', set.music * 0.7); s.setVol('amb', set.amb); this.left = 2.6;
     } else {
-      s.sfx('cord'); s.sfx('bulb_on'); s.muffle(0, 0.1); w.rim = 0; g.apply(); const x = SILLY.find((q) => q.id === g.q.get('silly')) ?? g.bag('title.silly', SILLY)!; this.surprise(x); this.lamps.power = 1; this.lamps.flareAll(); this.sign(true); if (set.flash) this.root.append(flashOf()); w.shake(0.2); this.left = 9; if (this.backs++ < 2 || Math.random() < 0.7) { const l = g.bag('title.back', CAUGHT_BY_THE_LIGHT); if (l && x.id !== 'sleep') void g.wait(650).then(() => g.dir.until(() => !this.unread('writing'))).then(() => { if (this.dark || this.leaving || this.unread('speech')) return; g.ui.hush('writing'); /* it hangs where she is going to speak */ this.say(l, 3); }); }
+      s.sfx('cord'); s.sfx('bulb_on'); s.muffle(0, 0.1); w.rim = 0; g.apply(); const x = SILLY.find((q) => q.id === g.q.get('silly')) ?? g.bag('title.silly', SILLY)!; await this.surprise(x); this.lamps.power = 1; this.lamps.flareAll(); this.sign(true); if (set.flash) this.root.append(flashOf()); w.shake(0.2); this.left = 9; if (this.backs++ < 2 || Math.random() < 0.7) { const l = g.bag('title.back', CAUGHT_BY_THE_LIGHT); if (l && x.id !== 'sleep') void g.wait(650).then(() => g.dir.until(() => !this.unread('writing'))).then(() => { if (this.dark || this.leaving || this.unread('speech')) return; g.ui.hush('writing'); /* it hangs where she is going to speak */ this.say(l, 3); }); }
     }
     this.busy = false;
   }
@@ -231,7 +261,37 @@ class Title {
   /** Has nobody had the time to read this sentence yet? */
   private unread(k: 'speech' | 'writing'): boolean { const l = this.g.ui.lines[k]; return !this.g.ui.fast && l.on && (l.typing || l.age < 0.7 + l.text.length * 0.045); }
   /** The light is back, and she is up to something. */
-  private surprise(x: Silly): void { const g = this.g, w = g.world, L = w.lumi; this.takeOff?.(); L.pose(x.pose); L.hang = x.hang ? 1 : 0; w.outside = !!x.outside; w.peek = !!x.outside; L.snap(); w.look(...(x.look ?? [SEAT.x, SEAT.y, SEAT.z]), true); if (x.outside) void g.wait(500).then(() => { if (w.outside) { g.snd.sfx('knock'); w.shake(0.15); } }); if (x.id === 'sleep') g.snd.hum('sleepy'); this.takeOff = () => { L.hang = 0; w.outside = w.peek = false; this.takeOff = null; }; }
+  private async surprise({ id, pose, hang, look, outside, asleep, tagless }: Silly): Promise<void> {
+    const { g, cord } = this;
+    const { world, snd } = g;
+    const { lumi } = world;
+    const sleeper = asleep ? await Sleeper.load(g) : null;
+    this.takeOff?.();
+    lumi.pose(pose);
+    lumi.hang = hang ? 1 : 0;
+    world.outside = world.peek = !!outside;
+    lumi.snap();
+    world.look(...(look ?? [SEAT.x, SEAT.y, SEAT.z]), true);
+    cord.knob.classList.toggle('tagless', !!tagless);
+    if (outside) void this.knocksAtTheWindow();
+    if (id === 'sleep') snd.hum('sleepy');
+    sleeper?.fallAsleep();
+    this.takeOff = () => {
+      lumi.hang = 0;
+      world.outside = world.peek = false;
+      cord.knob.classList.remove('tagless');
+      sleeper?.wakeUp();
+      if (sleeper) snd.ambience('room');
+      this.takeOff = null;
+    };
+  }
+  private async knocksAtTheWindow(): Promise<void> {
+    const { g } = this;
+    await g.wait(500);
+    if (!g.world.outside) return;
+    g.snd.sfx('knock');
+    g.world.shake(0.15);
+  }
   /** Back to how she was, as if she had never moved. */
   private settle(): void { const g = this.g, w = g.world, L = w.lumi; const was = !!this.takeOff; this.takeOff?.(); L.gaze = null; w.look(SEAT.x, SEAT.y, SEAT.z, was); L.pose(REST); if (was) { L.snap(); L.snapIn(); g.snd.sfx('wing_flap', { vol: 0.5 }); w.dust(8); } }
 
@@ -270,8 +330,8 @@ class Title {
     hand.remove();
     g.world.look(SEAT.x, SEAT.y, SEAT.z);
     L.pose(REST);
-    L.hands = 'arms';
     this.busy = false;
+    if (g.ui.lines.speech.on) this.handsUp(REST);
   }
   /** Her fingertips touch the glass, and rings run over it. */
   private async tap(hand: HTMLElement, knock: number): Promise<void> {
@@ -354,7 +414,7 @@ async function welcome(g: Game): Promise<void> {
     root.replaceChildren(h('div.sheet0', { html: svg(W, H, paper(W, H, { seed: 21, torn: 'b', drop: 16, line: 6.5, eaten: 'br', bites: [[846, 664, 17], [742, 772, 11]] })) }, h('div.tp', { html: svg(230, 64, tape(230, 64, 7)) }), h('h1', null, lettering(g.tr(BEFORE_SHE_COMES.title), 5)),
       h(`div.langs${spoken.length > 2 ? '.many' : ''}`, null, ...spoken.map(({ id: l, name }, i) => h(`button.lang.lang-${l}${s.lang === l ? '.yes' : ''}`, { 'data-lang': l, onclick: () => { g.snd.sfx('stamp'); g.snd.sfx('pencil'); /* yes, this one: with keys that is an answer too, and it leads on */ if (s.lang === l && g.input.mode === 'keys') nav?.focus(root.querySelector<HTMLElement>('.start')); if (s.lang !== l) void speak(l).then((ok) => { if (!ok) return; s.lang = l; g.apply(); g.store(); if (!root.isConnected || g.data.taught.includes('start')) return; draw(); nav?.focus(root.querySelector<HTMLElement>(`[data-lang="${l}"]`), true); }); } }, h('span'), lettering(name, i * 2 + 2)))),
       row(flip(() => s.flash, (v) => { s.flash = v; g.apply(); }, g.tr(BEFORE_SHE_COMES.flashes), g, 2), g.tr(BEFORE_SHE_COMES.flashesMean)), row(flip(() => s.shake, (v) => { s.shake = v; g.apply(); if (v) { w.shake(0.7); root.firstElementChild?.animate([{ transform: 'translate(-9px,4px) rotate(-2deg)' }, { transform: 'translate(8px,-5px) rotate(-.6deg)' }, { transform: 'rotate(-1.4deg)' }], { duration: 260 }); } }, g.tr(BEFORE_SHE_COMES.shake), g, 3), g.tr(BEFORE_SHE_COMES.shakeMeans)),
-      h('p.phones', null, pic(phones(), 128, 122), h('span', null, ...whole(g.tr(BEFORE_SHE_COMES.headphones)))), h('p.later', null, ...whole(g.tr(BEFORE_SHE_COMES.later)))), btn(g.tr(BEFORE_SHE_COMES.openTheWindow), () => { g.first('start'); g.store(); g.snd.sfx('ui_ok'); done(); }, { seed: 7, fill: INK, edge: PINK, go: 'start', cls: 'start' }));
+      h('p.phones', null, pic(phones(), 128, 122), h('span', null, ...whole(g.tr(BEFORE_SHE_COMES.headphones)))), h('p.later', null, ...whole(g.tr(BEFORE_SHE_COMES.later)))), btn(g.tr(BEFORE_SHE_COMES.openTheWindow), () => { g.first('start'); g.store(); g.snd.sfx('ui_ok'); done(); }, { seed: 7, go: 'start', cls: 'start' }));
     snug(root.querySelector<HTMLElement>('.phones span:last-child')!, 92); const mine = root.querySelector<HTMLElement>('.lang.yes'); if (mine) { const many = spoken.length > 2, tall = many ? 104 : 120, wide = mine.offsetWidth + (many ? 62 : 0); /* a little longer than the word, or its last letter would lie where the brush runs dry */ mine.firstElementChild!.innerHTML = svg(wide, tall, swash(wide, tall, { seed: s.lang === 'es' ? 8 : 3, fill: PINK, edge: INK, run: many ? 0.06 : 0.25 })); }
   };
   const row = (x: HTMLElement, sub: string): HTMLElement => { x.querySelector('.lb')!.append(h('small', null, sub)); return x; };

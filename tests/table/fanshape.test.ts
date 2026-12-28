@@ -25,6 +25,14 @@ describe('the fan in her hands', () => {
     }
   });
 
+  it('opens wider for the last two or three cards, because these are the hardest choices', () => {
+    const strip = (cards: number): number => strips(Array.from({ length: cards }, () => plain))[0];
+    expect(strip(2)).toBeGreaterThan(2 * STEP);
+    expect(strip(3)).toBeGreaterThan(STEP);
+    expect(strip(3)).toBeLessThan(strip(2));
+    expect(strip(6)).toBeCloseTo(STEP);
+  });
+
   it('gives a card with a tag more room than a plain one, and most to a card with two', () => {
     const [none, one, two] = strips([
       plain,

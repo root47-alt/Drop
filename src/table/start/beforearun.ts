@@ -7,9 +7,9 @@ import type { LightSwitch } from './lightswitch.ts';
 import type { HerOpinion } from './opinion.ts';
 import './beforearun.css';
 
-/** On the title she sits closer. Here the camera draws back, so that there is room on the table. */
+/** On the title she sits closer. Here the camera draws back: both her sleeves can be seen above the papers on the table. */
 const TITLE_SEAT = [-372, -22, 1.06] as const;
-const SEAT = [-490, 52, 0.9] as const;
+const SEAT = [-526, 130, 0.8] as const;
 
 export function setTheScene(g: Game, sounds: FrameSounds): void {
   const { world, gfx } = g;

@@ -51,10 +51,11 @@ export const STRINGS = {
   gossip: {
     name: t('GOSSIP', 'CHISME'),
     text: t(
-      'A red, a rose, a mint and a violet bulb: one more lie for every part of her.',
-      'Un foco rojo, uno rosa, uno menta y uno violeta: una mentira más para cada parte de ella.',
+      'A bulb of every color, one more lie for every part of her, and 4 dust in a jar.',
+      'Un foco de cada color, una mentira más para cada parte de ella, y 4 de polvo en un frasco.',
     ),
     lamps: ['red', 'rose', 'mint', 'violet'],
+    dust: 4,
     deed: 'row',
   },
   album: {

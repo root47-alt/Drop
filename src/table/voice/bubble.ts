@@ -29,6 +29,8 @@ const EDGES = { left: 404, right: 1560 };
 const MOST_ROWS = 4;
 /** The tail ends at the corner of her lips: so far from the place where the dotted lines of her mouth begin. */
 const LIPS = { beside: 74, above: 24 };
+/** Above the tags of the two words her eye is in the way. There the tail is a short flick down into her hair: so far from the corner of the text. */
+const HAIR = { beside: 16, below: 44 };
 /** Seconds from word to word, and how long a line stays once all of it stands there. */
 const PACE: Record<Tongue, number> = { say: 0.085, write: 0.13 };
 const TO_READ = { atLeast: 1.5, perLetter: 0.05 };
@@ -89,23 +91,17 @@ export class Bubble {
     const top = (isTight ? tight : bottom) - el.offsetHeight;
     Object.assign(el.style, { left: `${left}px`, top: `${top}px` });
     if (tongue === 'write') el.style.backgroundImage = torn(el.offsetWidth, el.offsetHeight, rows.length + 2);
-    else el.prepend(this.paintBehind(text, rows, side, [left, top]));
+    else {
+      const tip = isTight ? besideHerEye(text, side) : this.cornerOfHerLips(side, [left, top]);
+      el.prepend(paintBehind(text, rows, side, tip, EDGES[side] - left));
+    }
   }
 
-  private paintBehind(
-    text: HTMLElement,
-    rows: Row[],
-    side: Side,
-    [left, top]: [number, number],
-  ): HTMLElement {
+  /** Seen from the top left corner of the text, like everything that the brush paints. */
+  private cornerOfHerLips(side: Side, [left, top]: [number, number]): [number, number] {
     const [x, y] = this.mouth();
     const beside = side === 'right' ? LIPS.beside : -LIPS.beside;
-    const mouth: [number, number] = [x + beside - left, y - LIPS.above - top];
-    const { offsetWidth: w, offsetHeight } = text;
-    const end = EDGES[side] - left;
-    const paint = h('i.paint', { style: { inset: `${-MARGIN}px` } });
-    paint.style.backgroundImage = brushed({ w, h: offsetHeight, rows, side, mouth, end, seed: w % 23 });
-    return paint;
+    return [x + beside - left, y - LIPS.above - top];
   }
 
   private setTheClock(text: HTMLElement, { tongue, dizzy }: Line): void {
@@ -163,6 +159,25 @@ export class Bubble {
       })
       .then(() => el.remove());
   }
+}
+
+const besideHerEye = ({ offsetWidth, offsetHeight }: HTMLElement, side: Side): [number, number] => [
+  side === 'right' ? -HAIR.beside : offsetWidth + HAIR.beside,
+  offsetHeight + HAIR.below,
+];
+
+/** The strokes of the brush, with a tail that ends at `tip`. Nothing runs further than `end`. */
+function paintBehind(
+  text: HTMLElement,
+  rows: Row[],
+  side: Side,
+  tip: [number, number],
+  end: number,
+): HTMLElement {
+  const { offsetWidth: w, offsetHeight } = text;
+  const paint = h('i.paint', { style: { inset: `${-MARGIN}px` } });
+  paint.style.backgroundImage = brushed({ w, h: offsetHeight, rows, side, mouth: tip, end, seed: w % 23 });
+  return paint;
 }
 
 const widest = (rows: readonly Row[]): number => Math.max(...rows.map((row) => row.w));

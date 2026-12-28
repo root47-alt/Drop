@@ -6,11 +6,11 @@ import { BARKS, type Barks } from '../../content/barks.ts';
 import { BEAMING } from '../../content/barks/faces.ts';
 import type { T } from '../../engine/i18n.ts';
 import { isTonight } from '../../rules/houserules.ts';
-import type { LampId } from '../../rules/lamps.ts';
 import type { Part, Run } from '../../rules/model.ts';
 import { wattsOf } from '../../rules/round.ts';
 import type { Step } from '../steps.ts';
-import { moment, type ListName, type Moment, type Weight } from './moment.ts';
+import { firstTime, lampsThatWorked } from './lampmoments.ts';
+import { moment, type ListName, type Moment } from './moment.ts';
 import { countedOut, justCornered, tooBold, tooSafe } from './nerve.ts';
 import { Story } from './story.ts';
 
@@ -58,7 +58,7 @@ export function momentsIn(
     freeBlackout(story),
     justCornered(story),
     liesCaught(story),
-    tooBold(story, whenAllIsCounted(story)),
+    tooBold(story, story.whenAllIsCounted),
     lampsThatWorked(story),
     brokenRow(story),
     takenCard(story),
@@ -139,40 +139,6 @@ function ordinaryLight(story: Story): Moment[] {
   return [moment(gain >= GOOD_LIGHT ? 'goodLight' : 'littleLight', 'often', at)];
 }
 
-/** She does not talk while numbers are counting up. All lamps have answered when one of these begins. */
-const AFTER_THE_LAMPS = ['points', 'words', 'deal', 'she flops', 'still sober', 'lights out'] as const;
-
-const whenAllIsCounted = (story: Story): number =>
-  Math.max(...AFTER_THE_LAMPS.map((type) => story.before(type)));
-
-/** The first time in a run that a lamp does something. */
-function lampsThatWorked(story: Story): Moment[] {
-  const flared = story.steps.flatMap(({ event, run }) =>
-    event.type === 'lamp' ? [run.sockets[event.socket]?.id] : [],
-  );
-  const at = whenAllIsCounted(story);
-  return [...new Set([...flared, ...silentHelpers(story)])].flatMap((id) =>
-    id ? firstTime(id, 'often', at) : [],
-  );
-}
-
-function firstTime(id: LampId, weight: Weight, at: number): Moment[] {
-  const line = BARKS.firstFlare[id];
-  return line ? [{ topic: `flare.${id}`, lines: { always: [line] }, weight, at }] : [];
-}
-
-/** Some lamps do their work without an event of their own. */
-function silentHelpers(story: Story): LampId[] {
-  const helpers: LampId[] = [];
-  const again = story.steps.find(({ event }) => event.type === 'pair' && event.nth > 1);
-  if (again && again.run.table.pairs === 4) helpers.push('toast');
-  if (again && again.run.pairsTonight % 3 === 0) helpers.push('cuckoo');
-  if (story.has('deal')) helpers.push('keyhole');
-  return helpers.filter((id) => burns(story.beginning, id));
-}
-
-const burns = (run: Run, id: LampId): boolean => run.sockets.some((lamp) => lamp?.id === id && !lamp.dark);
-
 /** What you give her: the kissed lamp, some dust, or something out of your pocket. */
 function gifts(story: Story): Moment[] {
   if (story.has('gift'))
@@ -247,7 +213,7 @@ function wasTold(story: Story): boolean {
 function liesCaught(story: Story): Moment[] {
   const caught = story.all('caught').map(({ part }) => part);
   if (!caught.length) return [];
-  const at = whenAllIsCounted(story);
+  const at = story.whenAllIsCounted;
   const allOfThisRound = story.steps[story.before('caught')].run.table.caught;
   const before = allOfThisRound.slice(0, allOfThisRound.length - caught.length);
   if (countParts(allOfThisRound) === 4 && countParts(before) < 4) return [moment('allFour', 'always', at)];
@@ -264,14 +230,14 @@ const countParts = (parts: readonly Part[]): number => new Set(parts).size;
 /** She lied about another card, and nobody has caught her. */
 function brokenRow(story: Story): Moment[] {
   const hadARow = story.has('pair') && story.has('got away') && story.beginning.inARow > 1;
-  return hadARow ? [moment('gotAway', 'often', whenAllIsCounted(story))] : [];
+  return hadARow ? [moment('gotAway', 'often', story.whenAllIsCounted)] : [];
 }
 
 /** An ordinary card: she was caught, you were careful, or nobody had said a word about it. */
 function takenCard(story: Story): Moment[] {
   const card = story.event('reveal');
   if (!card || !story.has('pair') || !card.claims.length) return [];
-  const at = whenAllIsCounted(story);
+  const at = story.whenAllIsCounted;
   const caught = story.event('caught');
   const isQuiet = card.claims.every((claim) => claim.card !== card.card);
   const hadBeenTold = card.claims.some((claim) => !claim.lie);

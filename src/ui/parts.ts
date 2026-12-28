@@ -39,7 +39,7 @@ export function cutout(body: HTMLElement, w: number, hh: number, seed = 1): HTML
   return h('span.tm-cut', { style: `width:${w}px;height:${hh}px` }, h('span', { html: svg(w, hh, at(poly(outer), INK, 'transform="translate(9 12)"') + at(poly(outer), '#fffaf0') + line(o3, INK, seed, 0.6)) }), body);
 }
 
-export interface BtnOpt { seed?: number; /** Colour of the brush stroke. */ fill?: string; edge?: string; icon?: Doodle; go?: string; danger?: boolean; cls?: string; sub?: string; /** Paper instead of a brush stroke. */ paper?: boolean; /** The key that does the same. */ key?: keyof typeof CAPS }
+export interface BtnOpt { seed?: number; /** Colour of the brush stroke. */ fill?: string; icon?: Doodle; go?: string; danger?: boolean; cls?: string; sub?: string; /** Paper instead of a brush stroke. */ paper?: boolean; /** The key that does the same. */ key?: keyof typeof CAPS }
 /** Two skins for one button: how it lies there, and how it looks while it is chosen. In every menu pink means: this one. (menu.css) */
 export const skins = (e: HTMLElement, rest: (w: number, h: number) => string, on: (w: number, h: number) => string): void => { const w = e.offsetWidth, hh = e.offsetHeight; if (!w || !hh) return; e.style.setProperty('--rest', uri(w, hh, rest(w, hh))); e.style.setProperty('--on', uri(w, hh, on(w, hh))); };
 /** A button that is one stroke of ink (or one scrap of paper) with crooked letters on it. A `fill` of PINK is the answer we suggest: it is pink until something else is chosen. */
@@ -64,7 +64,7 @@ export function ask(g: Game, text: string, yes: string, no: string, o: { danger?
   const keep = o.danger || o.loss;
   return new Promise((r) => {
     let v = false; const w = win(g, { w: 980, h: 470, rot: 1.4, cls: 'tm-ask', sheet: { seed: 9, torn: 'b', drop: 16 }, dim: 0.5, first: (p) => p.querySelector<HTMLElement>('.stay'), onClose: () => r(v) }); const stay = btn(no, () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 5, go: 'stay', cls: 'big.stay', ...(keep ? { fill: PINK, edge: INK } : {}) });
-    const row = h('div.row', null, btn(yes, () => { v = true; g.snd.sfx('ui_ok'); w.close(); }, { seed: 8, ...(keep ? {} : { fill: PINK, edge: INK }), danger: o.danger, go: o.danger ? undefined : 'yes', cls: 'big' }), stay); w.page.append(h('p.q', null, ...whole(text)), o.sub ? h('p.s', null, ...whole(o.sub)) : '', row); g.snd.sfx('page', { vol: 0.7 });
+    const row = h('div.row', null, btn(yes, () => { v = true; g.snd.sfx('ui_ok'); w.close(); }, { seed: 8, ...(keep ? {} : { fill: PINK }), danger: o.danger, go: o.danger ? undefined : 'yes', cls: 'big' }), stay); w.page.append(h('p.q', null, ...whole(text)), o.sub ? h('p.s', null, ...whole(o.sub)) : '', row); g.snd.sfx('page', { vol: 0.7 });
     const two = [...row.children] as HTMLElement[]; for (let s = 60; s > 42 && two[0]!.offsetWidth + two[1]!.offsetWidth > 860;) { s--; for (const b of two) b.style.fontSize = `${s}px`; } // both have to stay on the paper
   });
 }

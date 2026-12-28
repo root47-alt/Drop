@@ -22,6 +22,8 @@ export class Duel {
   readonly words: HTMLElement[];
   /** The parts of her that can be paid, in the notebook from top to bottom. */
   readonly parts: HTMLElement[];
+  /** She would take the lamps in these sockets. */
+  readonly gifts: number[];
 
   constructor(
     private readonly table: CardTable,
@@ -31,7 +33,8 @@ export class Duel {
   ) {
     const { run, hud, strand } = table;
     hud.el.classList.add('duel');
-    strand.isKissBeating = possible.some((choice) => choice.do === 'give');
+    this.gifts = possible.flatMap((choice) => (choice.do === 'give' ? [choice.socket] : []));
+    strand.isKissBeating = this.gifts.length > 0;
     this.words = canTalk(run) ? this.offerWords() : this.offerToGiveUp();
     this.parts = canTalk(run) && !run.table.magic.honest ? this.offerParts() : [];
     this.explain();
@@ -66,14 +69,14 @@ export class Duel {
 
   // ------------------------------------------------------------------ what the sign says
 
-  /** What is at stake, and what else you could do. */
+  /** What is at stake, what her tags mean, and what else you could do. */
   private explain(): void {
     const { g, hud, run, words } = this.table;
     const tr = g.tr.bind(g);
     if (!canTalk(run)) return hud.say(tr(TABLE.onlyTheLetter), 'low');
     const isCertain = run.table.magic.honest;
-    const more = isCertain ? '' : advice(waysOut(this.possible), tr, getLang());
-    hud.say(stakes(run.table, words.hasLearned, tr), 'low', more);
+    const more = isCertain ? tr(TABLE.untilYourNextCard) : advice(waysOut(this.possible), tr, getLang());
+    hud.say(stakes(run.table, words.learnedTo, tr), 'low', more);
   }
 
   private lookAway(): void {

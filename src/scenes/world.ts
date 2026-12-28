@@ -43,6 +43,8 @@ const mixc = (a: RGB, b: RGB, t: number): RGB => [
 
 /** How far away something is: the camera moves what lies behind her less than herself, and the table more. */
 const DEPTH = { room: 0.55, lamps: 1.06, table: 1.12 } as const;
+/** However far you lean back: the painted room still reaches past both sides of the screen, even while it shakes. */
+const ROOM_FILLS = 0.957;
 
 /** Where the left edge of her wing is beside the line of her inner voice, and how far to the right that line goes. */
 const EDGE: Record<Wings, number> = { calm: 520, open: 418, flap: 418, fold: 620, droop: 414 };
@@ -342,11 +344,12 @@ export class World {
     const zoom = lerp(this.cam.z.x, 1 + (this.cam.z.x - 1) * 0.3, down);
     const x = this.cam.x.x * (1 - down);
     const y = lerp(this.cam.y.x, 108 + (zoom - 1) * 380, down);
-    const over = this.over.x * (depth < 0.6 ? 0.34 : depth); // the picture of the room ends just outside of the screen
+    const isTheRoom = depth < 0.6;
+    const over = this.over.x * (isTheRoom ? 0.34 : depth); // its picture ends just outside of the screen
     const quake = this.shakeOk ? this.quake : 0;
     const shakeX = quake * Math.sin(this.t * 61) * 13;
     const shakeY = quake * Math.cos(this.t * 53) * 11;
-    const size = 1 + (zoom - 1) * depth;
+    const size = Math.max(isTheRoom ? ROOM_FILLS : 0, 1 + (zoom - 1) * depth);
     return place(W / 2 - x * depth + over + shakeX, H / 2 - y * depth + shakeY, 0, size, size, W / 2, H / 2);
   }
 
@@ -363,7 +366,7 @@ export class World {
     this.look(this.chair.x, this.chair.y, this.chair.zoom, snap);
   }
 
-  shake(k = 1): void {
+  shake(k: number): void {
     this.quake = Math.min(1.6, this.quake + k);
   }
 
@@ -1148,7 +1151,10 @@ export class World {
     return this.casement;
   }
 
-  /** Both leaves turn away from us, out into the night, in front of a sky without bars. Whoever stands out there stands behind them. */
+  /**
+   * Both leaves turn away from us, out into the night, in front of a sky without bars.
+   * She stands behind them while they open. Once she leans on the sill, she is nearer to you than they are.
+   */
   private swing(paint: RGB, isSheThere: boolean, day?: Tex, alpha = 1): void {
     const { g, room } = this;
     const { leaf, mesh } = this.shutters();
@@ -1157,7 +1163,8 @@ export class World {
       this.nightSky(paint);
       if (this.now.rain > 0.01) this.veil(paint);
     }
-    if (isSheThere) this.outsideHer();
+    const leansOnTheSill = this.sash.x > 0.9;
+    if (isSheThere && !leansOnTheSill) this.outsideHer();
     const angle = 1.12 * this.sash.x;
     const middle = 380;
     OPEN.hinge.forEach((hinge, right) => {
@@ -1168,6 +1175,7 @@ export class World {
       });
       g.mesh(leaf, mesh, room, { tint: paint, alpha });
     });
+    if (isSheThere && leansOnTheSill) this.outsideHer();
     this.sill ??= g.tex(windowSill(), true);
     g.sprite(this.sill, mul(room, place(SILL.x, SILL.y)), { tint: paint, alpha });
   }
@@ -1244,7 +1252,7 @@ export class World {
       rims: [{ x: -4 - 2 * open, y: -7, color, k: lerp(0.75, 0.9, open) }],
     };
     const size = lerp(0.72, 0.64, open);
-    const at = place(lerp(1014, 1002, open), lerp(352, ON_THE_SILL, open), 0, size, size, MID.x, MID.y);
+    const at = place(lerp(1014, 978, open), lerp(352, ON_THE_SILL, open), 0, size, size, MID.x, MID.y);
     return { light, at: mul(this.view(0.55), at) };
   }
 

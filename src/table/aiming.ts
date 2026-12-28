@@ -84,9 +84,9 @@ export class Aiming {
 
   /** The trick is used, or back in the pocket. You are still asked for a card. */
   end(): void {
-    const { g, hud, run } = this.table;
+    const { hud, run } = this.table;
     if (this.parts.length) hud.slips.withdraw();
-    hud.say(g.tr(run.table.free ? TABLE.freeCard : TABLE.pickCard));
+    hud.askForACard(run);
     this.dim(false);
   }
 

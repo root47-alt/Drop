@@ -31,7 +31,7 @@ const MOUTHS: Partial<Record<EndingId, Place>> = {
   specimen: { patch: [1439, 642], middle: [1474, 657], unit: 1.17, degrees: 0.5, shape: 'pout' },
   goodnight: { patch: [919, 637], middle: [974, 663], unit: 1.17, degrees: 4.5, shape: 'smile' },
   knock: { patch: [901, 513], middle: [938, 532], unit: 0.73, degrees: 2.5, shape: 'smile' },
-  wrapped: { patch: [959, 449], middle: [1008, 474], unit: 0.98, degrees: 0, shape: 'smile' },
+  wrapped: { patch: [962, 384], middle: [1007, 408], unit: 0.91, degrees: 0, shape: 'smile' },
   /** On the back of your hand. */
   sleep: { patch: [72, 492], middle: [306, 641], unit: 5.2, degrees: -16, shape: 'smile' },
 };

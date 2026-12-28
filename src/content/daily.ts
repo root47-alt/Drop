@@ -8,7 +8,8 @@ export const DAILY = {
     'Hoy todos empiezan con las mismas luces y las mismas cartas.',
   ),
   firstTry: t('Only your first try counts.', 'Solo cuenta tu primer intento.'),
-  fullMoon: t('Full moon! The hardest tariff there is.', '¡Luna llena! La tarifa más difícil que hay.'),
+  /** Beside the number of the tariff, in the same row: on such a day the paper is full. */
+  fullMoon: t('Full moon! The hardest one.', '¡Luna llena! La más difícil.'),
 
   /** On the switch, once the first try is over. */
   forFun: t('Just for fun', 'Por diversión'),
@@ -37,18 +38,20 @@ export const DAILY = {
 
 /** What several tariffs bring together, as short as it can be said. Every other line about them comes from TARIFFS. */
 export const TARIFFS_TOGETHER = {
-  halfMore: t('She can take 1.5 times the usual light.', 'Ella aguanta 1.5 veces la luz de siempre.'),
-  twoHouseRules: t(
-    'House rules every night, two of them from the fourth on.',
-    'Reglas de la casa cada noche, y dos desde la cuarta.',
+  lessEveryNight: t(
+    'One round less every night, and 1 dust less when you win it.',
+    'Una ronda menos cada noche, y 1 de polvo menos si la ganas.',
   ),
-  noFreeCard: t('The first card of a round is not free.', 'La primera carta de cada ronda no es gratis.'),
+  lessWonOrLost: t(
+    'One round less every night. If you win it, 1 dust less. If not, she takes two lamps.',
+    'Una ronda menos cada noche. Si la ganas, 1 de polvo menos. Si no, se lleva dos lámparas.',
+  ),
+  noFreeCard: t(
+    'No free card, and one round less every night. If you win it, 1 dust less. If not, she takes two lamps.',
+    'Sin carta gratis, y una ronda menos cada noche. Si la ganas, 1 de polvo menos. Si no, se lleva dos lámparas.',
+  ),
   onePart: t(
-    'No free card, and only one part of her points at a word.',
-    'Sin carta gratis, y solo una parte señala una palabra.',
-  ),
-  oneRoundLess: t(
-    'One round less a night, no free card, and only one part of her points at a word.',
-    'Una ronda menos, sin carta gratis, y solo una parte señala una palabra.',
+    'She can take a quarter more light, and only one part of her points at a word.',
+    'Ella aguanta un cuarto más de luz, y solo una parte de ella señala una palabra.',
   ),
 };

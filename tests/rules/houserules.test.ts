@@ -11,8 +11,9 @@ import {
 import type { Choice, Run } from '../../src/rules/model.ts';
 import { dustWith, LIMITS, limitWith, NIGHTS, startNight } from '../../src/rules/night.ts';
 import { pairsBeforeTheSwitch } from '../../src/rules/round.ts';
-import { choices, play } from '../../src/rules/run.ts';
+import { choices, newRun, play } from '../../src/rules/run.ts';
 import { touchedSocket, workingLamp } from '../../src/rules/sockets.ts';
+import { HARDEST_TARIFF } from '../../src/rules/tariffs.ts';
 import { flip, layCards, putSticker, shine, tableWith, take, wattsIn } from './table.ts';
 
 const tell = () => {};
@@ -171,7 +172,7 @@ describe('what she writes on her notes', () => {
     expect(possibleRules(run, 6)).not.toContain('cleanBacks');
     run.pictures[0].sticker = 'bolt';
     expect(possibleRules(run, 6)).toEqual(HOUSE_RULE_IDS);
-    run.tariff = 5;
+    run.tariff = HARDEST_TARIFF; // no first card is free there
     expect(possibleRules(run, 6)).not.toContain('coldStart');
     run.sockets = [null, null];
     expect(possibleRules(run, 6)).not.toContain('stickyFinger');
@@ -230,16 +231,22 @@ describe('notes with house rules', () => {
     }
   });
 
-  it('for the last night dust is worth nothing: there every dust makes her a twentieth weaker', () => {
-    const run = inTheShopAfterNight(NIGHTS - 2);
-    run.shop!.notes = [['kissyNight'], ['hurry']];
-    const [kind, nasty] = run.shop!.notes;
-    expect([dustWith(run, nasty), limitWith(run, kind)]).toEqual([0, LIMITS[NIGHTS - 1]]);
-    expect(limitWith(run, nasty)).toBeCloseTo(LIMITS[NIGHTS - 1] * 0.85, -3);
-    const { dust } = run;
-    play(run, { do: 'choose note', note: 1 });
-    play(run, { do: 'next night' });
-    expect([run.dust, run.stats.paidNotes]).toEqual([dust, 0]);
+  it('for the last night dust is worth nothing, and for the second too much: there every dust makes her a twentieth weaker', () => {
+    for (const night of [1, NIGHTS - 1]) {
+      const run = inTheShopAfterNight(night - 1, 2);
+      run.shop!.notes = [['kissyNight'], ['hurry']];
+      const [kind, nasty] = run.shop!.notes;
+      expect([dustWith(run, nasty), limitWith(run, kind)]).toEqual([0, LIMITS[night]]);
+      expect(limitWith(run, nasty) / LIMITS[night]).toBeCloseTo(0.85, 1);
+      const { dust } = run;
+      play(run, { do: 'choose note', note: 1 });
+      play(run, { do: 'next night' });
+      expect([run.dust, run.stats.paidNotes]).toEqual([dust, 0]);
+    }
+  });
+
+  it('nobody has chosen what holds in the very first night, so it pays nothing either', () => {
+    for (let seed = 1; seed < 30; seed++) expect(newRun(seed, { tariff: 2, start: 'album' }).dust).toBe(0);
   });
 
   it('when the same night comes again, there is nothing to choose and nothing to earn', () => {

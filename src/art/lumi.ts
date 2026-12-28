@@ -92,8 +92,15 @@ const WING: Record<Wings, readonly [open: number, tilt: number]> = {
   flap: [0.9, -0.1],
   droop: [0.62, 0.42],
 };
-/** Where she sits, how large and how far tipped, and how far her head nods forward. */
-const BODY: Record<Body, { x: number; y: number; s: number; r: number; pitch: number }> = {
+/** Where her body is, how large and how far tipped. */
+interface Seat {
+  x: number;
+  y: number;
+  s: number;
+  r: number;
+}
+/** Her seat in every pose, and how far her head nods forward. */
+const BODY: Record<Body, Seat & { pitch: number }> = {
   sit: { x: 0, y: 0, s: 1, r: 0, pitch: 0 },
   lean: { x: 0, y: 34, s: 1.1, r: 0.02, pitch: 0.4 },
   back: { x: 0, y: -8, s: 0.93, r: -0.015, pitch: -0.4 },
@@ -101,6 +108,10 @@ const BODY: Record<Body, { x: number; y: number; s: number; r: number; pitch: nu
   flop: { x: -30, y: 330, s: 1.04, r: -0.2, pitch: 0.7 },
   gone: { x: 0, y: 40, s: 0.96, r: 0, pitch: 0 },
 };
+/** So far (units) she sinks before her arms leave the table. */
+const DUCKED = 60;
+/** Where the far edge of the table crosses her drawing. */
+const TABLE_EDGE = 688;
 
 export interface LumiLight {
   /** 0 dark, 1 fully lit. */
@@ -137,7 +148,6 @@ export interface Held {
 
 /** How a cut-out is drawn. */
 interface PieceLook {
-  alpha?: number;
   /** How much light from behind falls on its edge. */
   rim?: number;
   /** Cuts the picture off below this row of the mesh. */
@@ -147,6 +157,8 @@ interface PieceLook {
   isRaised?: boolean;
   /** All of it is above the table: the arm comes up in one piece. */
   isAboveTheTable?: boolean;
+  /** So far (units) her shoulders have sunk behind the table, and with them what her arms show above its edge. */
+  sunk?: number;
 }
 
 /** The face is painted on a canvas with so many pixels for one unit of the drawing. */
@@ -211,6 +223,8 @@ export class Lumi {
   private readonly br = new Spring(0, 0, 110, 0.7);
   private readonly hop = new Spring(0, 0, 210, 0.42);
   private readonly squash = new Spring(0, 0, 260, 0.38);
+  /** The last place of her body before her head fell onto the table. Her arms lie there already and stay. */
+  private seat: Seat = { x: 0, y: 0, s: 1, r: 0 };
   /** Her head: tipped to the side, turned, nodding. */
   private readonly hr = new Spring(0, 0, 90, 0.62);
   private readonly yaw = new Spring(0, 0, 70, 0.75);
@@ -471,6 +485,7 @@ export class Lumi {
     this.rockTheChair(dt);
     const { bx, by, bs, br, hop, squash, pupil, aside } = this;
     for (const spring of [bx, by, bs, br, hop, squash, pupil, aside]) spring.step(dt);
+    if (this.body !== 'flop') this.seat = this.sits;
     this.moveEyes(dt);
     this.moveHead(dt);
     this.changeHands(dt);
@@ -604,13 +619,26 @@ export class Lumi {
     return point;
   }
 
+  private get sits(): Seat {
+    return { x: this.bx.x, y: this.by.x, s: this.bs.x, r: this.br.x };
+  }
+
   /** Her own place in the room: the lower edge of the picture stays behind the table. */
-  matrix(cam: Mat): Mat {
-    const { bx, by, bs, br, hop, aside, squash } = this;
-    const x = MID.x + bx.x + aside.x + this.followsNow;
-    const y = FEET + by.x + hop.x * 0.1;
-    const wider = squash.x * 0.02;
-    return mul(cam, place(x, y, br.x, bs.x * (1 + wider), bs.x * (1 - wider), MID.x, FEET));
+  matrix(cam: Mat, seat = this.sits): Mat {
+    const x = MID.x + seat.x + this.aside.x + this.followsNow;
+    const y = FEET + seat.y + this.hop.x * 0.1;
+    const wider = this.squash.x * 0.02;
+    return mul(cam, place(x, y, seat.r, seat.s * (1 + wider), seat.s * (1 - wider), MID.x, FEET));
+  }
+
+  /** The same for her arms on the table: they do not move when her head falls onto them. */
+  private armsLieAt(cam: Mat): Mat {
+    return this.matrix(cam, this.body === 'flop' ? this.seat : undefined);
+  }
+
+  /** She ducks behind the table: her arms are gone from it in one cut. Nothing of her ever fades. */
+  private get hasDucked(): boolean {
+    return this.body !== 'flop' && Math.abs(this.by.x) > DUCKED;
   }
 
   /** Where a point of the drawing is on the stage right now. */
@@ -773,37 +801,33 @@ export class Lumi {
 
   /** Lays a cut-out over the body, bent as the body is bent. */
   private piece(tex: Tex, piece: Piece, m: Mat, how: PieceLook = {}): void {
-    const { alpha = 1, rim = 1, rows = Infinity, gesture, isRaised, isAboveTheTable } = how;
+    const { rim = 1, rows = Infinity, gesture, isRaised, isAboveTheTable, sunk = 0 } = how;
     const mesh = this.bodyMesh;
     const lowest = Math.min(1, rows / mesh.rows) * mesh.h;
     mesh.deform((x, y, to) => {
       const X = piece.x + x * (piece.w / mesh.w);
       const Y = piece.y + Math.min(y, lowest) * (piece.h / mesh.h);
       this.warp(X, Y, to);
-      if (!gesture) return;
-      if (isRaised) live(gesture, this.since, this.talkNow, X, Y, to);
-      to.y += this.rise.x * (isAboveTheTable ? 1 : smooth(575, 690, Y));
+      if (gesture) {
+        if (isRaised) live(gesture, this.since, this.talkNow, X, Y, to);
+        to.y += this.rise.x * (isAboveTheTable ? 1 : smooth(575, 690, Y));
+      }
+      if (sunk && to.y < TABLE_EDGE) to.y = Math.min(to.y + sunk, TABLE_EDGE);
     });
     const look = this.look(0, rim);
-    look.alpha *= alpha;
     if (rim !== 1 && !gesture) look.vivid = 0;
     if (isAboveTheTable) for (const light of look.rims) light.hard = true;
     this.g.mesh(tex, mesh, m, look);
   }
 
   // ---------------------------------------------------------------- her arms on the table, drawn after the table
-  /** She has ducked: 0 her arms lie on the table, 1 they have slipped off. */
-  private get ducked(): number {
-    return smooth(50, 110, Math.abs(this.by.x));
-  }
-
   /** Her folded arms, or the lower part of a raised one. */
   onTable(cam: Mat): void {
-    if (this.showNow < 0.01 || this.hang) return;
-    const { act, ducked, tex, rig, handsNow } = this;
-    const how = { alpha: 1 - ducked, rim: 0, gesture: act?.gesture, isRaised: true };
-    if (how.alpha <= 0.01) return;
-    const m = this.matrix(cam);
+    if (this.showNow < 0.01 || this.hang || this.hasDucked) return;
+    const { act, tex, rig, handsNow } = this;
+    const sunk = this.body === 'flop' ? Math.max(0, this.by.x - this.seat.y) : 0;
+    const how = { rim: 0, gesture: act?.gesture, isRaised: true, sunk };
+    const m = this.armsLieAt(cam);
     if (act) {
       if (act.tex.front && act.pieces.front) this.piece(act.tex.front, act.pieces.front, m, how);
     } else if (handsNow === 'arms' || isGesture(handsNow)) this.piece(tex.front, rig.front, m, how);
@@ -820,15 +844,14 @@ export class Lumi {
    * If one hand has something else to do, the other one moves to the middle of the fan. One big card is held at its corners.
    */
   armsAtCards(cam: Mat, behind: boolean): void {
-    if (this.handsNow !== 'cards' || this.showNow < 0.01 || this.hang) return;
-    const { ducked, away, apartNow } = this;
-    if (ducked > 0.99) return;
+    if (this.handsNow !== 'cards' || this.showNow < 0.01 || this.hang || this.hasDucked) return;
+    const { away, apartNow } = this;
     (behind ? (['cardsL', 'cardsR'] as const) : (['nearL', 'nearR'] as const)).forEach((name, side) => {
       if (away[side] > AWAY) return;
       const outwards = side ? 1 : -1;
       const aside = outwards * (FROM_THE_CORNERS * apartNow - TO_THE_MIDDLE * away[1 - side]);
-      const m = mul(this.matrix(cam), place(aside, 0));
-      this.piece(this.tex[name], this.rig[name], m, { alpha: 1 - ducked, rim: 0 });
+      const m = mul(this.armsLieAt(cam), place(aside, 0));
+      this.piece(this.tex[name], this.rig[name], m, { rim: 0 });
     });
   }
 

@@ -13,7 +13,7 @@ import { Strand } from '../strand.ts';
 /** From left to right. The title only shows the ones in the middle. */
 const FOR_NEWCOMERS: readonly LampId[] = ['disco', 'rose', 'gold', 'heart', 'lava', 'ghost', 'toast', 'moon'];
 
-export const houseLamps = ({ lamps, runs }: Pick<Profile, 'lamps' | 'runs'>): readonly LampId[] =>
+const houseLamps = ({ lamps, runs }: Pick<Profile, 'lamps' | 'runs'>): readonly LampId[] =>
   lamps.seen.length < SOCKETS ? FOR_NEWCOMERS : pickSome(randomFrom(runs), lamps.seen, SOCKETS);
 
 let house: Strand | null = null;

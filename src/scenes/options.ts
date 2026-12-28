@@ -9,7 +9,7 @@ import type { Game } from '../game.ts';
 import type { Settings } from '../savefile.ts';
 import { pace } from '../ui/line.ts';
 import { ask, btn, cap, cutout, flip, lettering, picker, slider, win } from '../ui/parts.ts';
-import { INK, PINK, kissed, line, svg } from '../ui/scrawl.ts';
+import { PINK, kissed, line, svg } from '../ui/scrawl.ts';
 import { photo } from './photo.ts';
 
 /** Every switch works at once and is remembered at once. Opens over the title or over the pause sheet and resolves when it is closed. */
@@ -34,6 +34,6 @@ function page(g: Game, at: string): Promise<string | null> {
     right.firstElementChild!.classList.add('tongue', ...(spoken.length > 3 ? ['rows'] : []));
     // Two questions, and tools/monkey.mjs keeps away from `data-danger`.
     const wipe = async (): Promise<void> => { if (!(await ask(g, g.tr(OPTIONS.eraseAll), g.tr(OPTIONS.eraseYes), g.tr(OPTIONS.keep), { danger: true }))) return; if (!(await ask(g, g.tr(OPTIONS.eraseReally), g.tr(OPTIONS.eraseReallyYes), g.tr(OPTIONS.keep), { danger: true }))) return; erase('save'); g.snd.sfx('power_down'); w.nav.end(); await new Promise((r) => setTimeout(r, 500)); g.pause(false); location.reload(); };
-    w.page.append(h('h1', null, lettering(g.tr(BUTTONS.options), 3)), h('span.under', { html: svg(420, 40, line([[4, 22, 4], [120, 14, 13], [300, 20, 10], [412, 12, 1]], PINK, 4)) }), left, right, plea, btn(g.tr(OPTIONS.erase), () => void wipe(), { seed: 12, paper: true, danger: true, cls: 'wipe', fill: '#e6dcec' }), btn(g.tr(BUTTONS.back), () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 9, fill: PINK, edge: INK, go: 'back', cls: 'big.end', key: 'back' })); g.snd.sfx('page'); type(); mood(); if (at) w.nav.focus(w.page.querySelector<HTMLElement>(at), true);
+    w.page.append(h('h1', null, lettering(g.tr(BUTTONS.options), 3)), h('span.under', { html: svg(420, 40, line([[4, 22, 4], [120, 14, 13], [300, 20, 10], [412, 12, 1]], PINK, 4)) }), left, right, plea, btn(g.tr(OPTIONS.erase), () => void wipe(), { seed: 12, paper: true, danger: true, cls: 'wipe', fill: '#e6dcec' }), btn(g.tr(BUTTONS.back), () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 9, fill: PINK, go: 'back', cls: 'big.end', key: 'back' })); g.snd.sfx('page'); type(); mood(); if (at) w.nav.focus(w.page.querySelector<HTMLElement>(at), true);
   });
 }

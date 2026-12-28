@@ -9,30 +9,27 @@ import type { T } from '../engine/i18n.ts';
 export interface Terms {
   /** She can take so many times the light of the normal week. */
   limit: number;
-  /** The first night with a house rule. */
-  houseRulesFrom: number;
-  /** The first night with two of them. */
-  twoHouseRulesFrom: number;
+  /** The first night with a house rule, and the first one with two of them. */
+  houseRulesFrom: { one: number; two: number };
   firstCardIsFree: boolean;
   /** Parts of her that point at a word when she asks for the first time in a round. */
   firstHints: number;
   /** Rounds that every night has less. */
   roundsLess: number;
+  /** Dust that every won night pays less. */
+  dustLess: number;
   /** Lamps she takes home when she stays awake. */
-  lampsSheTakes: number;
-  /** Spare fuses in your pocket on the first evening. */
-  fuses: number;
+  lampsSheTakes: 1 | 2;
 }
 
 const NORMAL_WEEK: Terms = {
   limit: 1,
-  houseRulesFrom: 2,
-  twoHouseRulesFrom: 7, // The week is over by then: the endless nights always have two.
+  houseRulesFrom: { one: 2, two: 7 }, // The week is over by then: the endless nights always have two.
   firstCardIsFree: true,
   firstHints: 2,
   roundsLess: 0,
+  dustLess: 0,
   lampsSheTakes: 1,
-  fuses: 1,
 };
 
 /** One short true sentence, and what it changes. */
@@ -44,8 +41,23 @@ interface Step {
 const STEPS: readonly Step[] = [
   { text: t('The normal week.', 'La semana normal.'), changes: {} },
   {
-    text: t('House rules from the very first night on.', 'Reglas de la casa desde la primera noche.'),
-    changes: { houseRulesFrom: 0 },
+    text: t(
+      'House rules from the very first night on, and two of them from the fourth.',
+      'Reglas de la casa desde la primera noche, y dos desde la cuarta.',
+    ),
+    changes: { houseRulesFrom: { one: 0, two: 3 } },
+  },
+  {
+    text: t('Every night has one round less.', 'Cada noche tiene una ronda menos.'),
+    changes: { roundsLess: 1 },
+  },
+  {
+    text: t('Every night that you win pays 1 dust less.', 'Cada noche que ganas paga 1 de polvo menos.'),
+    changes: { dustLess: 1 },
+  },
+  {
+    text: t('If she stays awake, she takes two lamps home.', 'Si sigue despierta, se lleva dos lámparas.'),
+    changes: { lampsSheTakes: 2 },
   },
   {
     text: t(
@@ -64,24 +76,6 @@ const STEPS: readonly Step[] = [
       'Cuando ella pregunta, solo una parte de ella señala una palabra.',
     ),
     changes: { firstHints: 1 },
-  },
-  {
-    text: t(
-      'Two house rules a night from the fourth night on.',
-      'Dos reglas de la casa por noche desde la cuarta noche.',
-    ),
-    changes: { twoHouseRulesFrom: 3 },
-  },
-  {
-    text: t('Every night has one round less.', 'Cada noche tiene una ronda menos.'),
-    changes: { roundsLess: 1 },
-  },
-  {
-    text: t(
-      'She can take 1.5 times as much light as in the normal week.',
-      'Ella aguanta 1.5 veces la luz de la semana normal.',
-    ),
-    changes: { limit: 1.5 },
   },
 ];
 

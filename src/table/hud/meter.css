@@ -71,17 +71,30 @@
 .tb-meter.enough .tb-watts {
   color: #ffd23d;
 }
-/* "x9" and the lamps that do it, when the switch goes down. */
+/* "x9" or "+4 A", and the lamps that do it when the switch goes down. */
 .tb-bylamps {
   display: inline-flex;
   color: #ff9cc4;
 }
+/* A little air, or the first lamp leans against the last letter. */
+.tb-bylamps b {
+  margin-right: 12px;
+}
+.tb-bylamps .volts {
+  color: var(--volts);
+}
+.tb-bylamps .amps {
+  color: var(--amps);
+}
 .tb-bylamps i {
   align-self: center;
-  width: 30px;
-  height: 60px;
-  margin: -8px -4px -4px 0;
+  width: 40px;
+  height: 64px;
+  margin: -8px -4px -2px 0;
   background: center bottom / contain no-repeat;
+  /* A line of light round them, or they would drown in the dark room. */
+  filter: brightness(1.15) drop-shadow(1.5px 0 0 #ffe9b8) drop-shadow(-1.5px 0 0 #ffe9b8)
+    drop-shadow(0 -1.5px 0 #ffe9b8);
 }
 .tb-bylamps i:nth-of-type(odd) {
   rotate: 6deg;

@@ -35,7 +35,7 @@ export function pokeHer(table: CardTable, p: Pt): void {
   if (!part) return;
   mood.watch([p.x, p.y]);
   if (part !== 'eyes') giveAStart(table, part);
-  voice.notices('poked');
+  voice.idling.notices('poked');
 }
 
 /** Which part of her is under the pointer? */

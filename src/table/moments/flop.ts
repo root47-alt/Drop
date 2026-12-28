@@ -19,6 +19,12 @@ const MOST_FLAKES = 12;
 const NEXT_FLAKE_MS = 60;
 /** The wing that is nearer to your jar. From there nothing has to pass her face. */
 const HER_WING = { x: 1230, y: 330, w: 220, h: 190 };
+/** The fall shakes dust off the tips of both wings: far away from her face, and none of it settles on her arms. */
+const WING_TIPS: readonly Place[] = [
+  [420, 330],
+  [1500, 330],
+];
+const CLOUD = { grains: 26, colour: [0.86, 1, 0.72], pace: { v: 150, g: 150, s: 0.16, life: 1.1 } } as const;
 
 export async function flopDown(table: CardTable, { overload, dust }: Flops): Promise<void> {
   const { g, fan, partners, hud, mood, sounds, sleeper } = table;
@@ -37,7 +43,7 @@ export async function flopDown(table: CardTable, { overload, dust }: Flops): Pro
   sleeper.fallAsleep();
   hud.sweepAway();
   g.world.shake(1.2);
-  g.world.dust(70);
+  for (const tip of WING_TIPS) g.world.burst('dot', ...tip, CLOUD.grains, [...CLOUD.colour], CLOUD.pace);
   hud.floats.banner(g.tr(TABLE.asleep), ASLEEP_AT, 'gold', 1900);
   if (overload >= 2) {
     const text = g.tr(TABLE.overload, { n: stepReached(overload) });

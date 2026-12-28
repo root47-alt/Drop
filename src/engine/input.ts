@@ -1,12 +1,12 @@
 import { LAYOUT } from './shell.ts';
 import type { Pt, Stage } from './stage.ts';
 
-/** `n1` to `n7` are the number keys: the cards in her fan. */
-export type Key = 'left' | 'right' | 'up' | 'down' | 'ok' | 'back' | 'light' | 'trick' | 'note' | 'help' | 'menu' | 'skip' | `n${1 | 2 | 3 | 4 | 5 | 6 | 7}`;
+/** `n1` to `n9` are the number keys: the cards in her fan. */
+export type Key = 'left' | 'right' | 'up' | 'down' | 'ok' | 'back' | 'light' | 'trick' | 'note' | 'help' | 'menu' | 'skip' | `n${1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9}`;
 const KEYS: Record<string, Key> = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down',
   Enter: 'ok', NumpadEnter: 'ok', Space: 'ok', Escape: 'menu', Backspace: 'back', KeyF: 'light', KeyQ: 'light', KeyE: 'trick', KeyT: 'trick', Tab: 'note', KeyN: 'note', KeyH: 'help', ShiftLeft: 'skip', ShiftRight: 'skip', ControlLeft: 'skip',
-  ...Object.fromEntries(([1, 2, 3, 4, 5, 6, 7] as const).flatMap((n) => [[`Digit${n}`, `n${n}`], [`Numpad${n}`, `n${n}`]] as [string, Key][])),
+  ...Object.fromEntries(([1, 2, 3, 4, 5, 6, 7, 8, 9] as const).flatMap((n) => [[`Digit${n}`, `n${n}`], [`Numpad${n}`, `n${n}`]] as [string, Key][])),
 };
 /** Standard gamepad mapping (also Steam Deck). */
 const PAD: [number, Key][] = [[0, 'ok'], [1, 'back'], [2, 'light'], [3, 'trick'], [4, 'note'], [5, 'skip'], [7, 'skip'], [9, 'menu'], [8, 'note'], [12, 'up'], [13, 'down'], [14, 'left'], [15, 'right']];

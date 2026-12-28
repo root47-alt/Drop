@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { possibleRules } from '../../src/rules/houserules.ts';
 import type { Run } from '../../src/rules/model.ts';
-import { LIMITS, NIGHTS, ROUNDS } from '../../src/rules/night.ts';
+import { limitWith, NIGHTS, ROUNDS } from '../../src/rules/night.ts';
 import { newRun } from '../../src/rules/run.ts';
 import { HARDEST_TARIFF, TARIFFS, termsOf, type Terms } from '../../src/rules/tariffs.ts';
 import { layCards, shine, tableWith, take } from './table.ts';
@@ -46,20 +46,32 @@ describe('every tariff', () => {
 });
 
 describe('what a tariff says', () => {
-  it('house rules from the very first night on', () => {
-    const { before, from } = around('House rules from the very first night');
-    expect(newRun(1, { tariff: before }).tonight).toHaveLength(0);
-    expect(newRun(1, { tariff: from }).tonight).toHaveLength(1);
-    expect(inTheShopAfter(0, before).shop!.notes).toEqual([[]]);
-    expect(inTheShopAfter(0, from).shop!.notes.map((rules) => rules.length)).toEqual([1, 1]);
+  it('every night that you win pays 1 dust less', () => {
+    const { before, from } = around('Every night that you win pays 1 dust less');
+    for (const night of [0, 4])
+      expect(inTheShopAfter(night, from).dust).toBe(inTheShopAfter(night, before).dust - 1);
   });
 
-  it('two house rules a night from the fourth night on', () => {
-    const { before, from } = around('Two house rules a night from the fourth night on');
-    const rulesInTheNights = (tariff: number): number[] =>
-      [1, 2, 3, 6].map((night) => inTheShopAfter(night - 1, tariff).shop!.notes[0].length);
-    expect(rulesInTheNights(before)).toEqual([1, 1, 1, 1]);
-    expect(rulesInTheNights(from)).toEqual([1, 1, 2, 2]);
+  it('house rules from the very first night on, and two of them from the fourth', () => {
+    const { before, from } = around(
+      'House rules from the very first night on, and two of them from the fourth',
+    );
+    const rulesInTheNights = (tariff: number): number[] => [
+      newRun(1, { tariff }).tonight.length,
+      ...[1, 2, 3, 6].map((night) => inTheShopAfter(night - 1, tariff).shop!.notes[0].length),
+    ];
+    expect(rulesInTheNights(before)).toEqual([0, 0, 1, 1, 1]);
+    expect(rulesInTheNights(from)).toEqual([1, 1, 1, 2, 2]);
+  });
+
+  it('if she stays awake, she takes two lamps home', () => {
+    const { before, from } = around('she takes two lamps home');
+    const lampsLeft = (tariff: number): number => {
+      const run = Object.assign(tableWith(['moon', 'cat', 'ghost']), { tariff, round: ROUNDS - 1 });
+      shine(run, 1);
+      return run.sockets.filter(Boolean).length;
+    };
+    expect([lampsLeft(before), lampsLeft(from)]).toEqual([2, 1]);
   });
 
   it('the first card of a round is not free any more', () => {
@@ -68,14 +80,12 @@ describe('what a tariff says', () => {
     expect([isFree(before), isFree(from)]).toEqual([true, false]);
   });
 
-  it('she can take more light: exactly so much more', () => {
-    const limit = (tariff: number): number => newRun(1, { tariff }).limit;
-    const openBook = (tariff: number): number =>
-      newRun(1, { tariff }).tonight.includes('openBook') ? 1.25 : 1;
-    const quarter = around('a quarter more light').from;
-    expect(limit(quarter)).toBe(Math.round(LIMITS[0] * 1.25 * openBook(quarter)));
-    const half = around('1.5 times as much light as in the normal week').from;
-    expect(limit(half)).toBe(Math.round(LIMITS[0] * 1.5 * openBook(half)));
+  it('she can take a quarter more light, every night', () => {
+    const { before, from } = around('She can take a quarter more light');
+    const limitAfter = (night: number, tariff: number): number =>
+      limitWith(Object.assign(tableWith([]), { tariff, night }), []);
+    for (let night = 0; night < NIGHTS; night++)
+      expect(limitAfter(night, from)).toBe(limitAfter(night, before) * 1.25);
   });
 
   it('when she asks, only one part of her points at a word', () => {
