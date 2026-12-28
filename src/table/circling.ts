@@ -1,36 +1,46 @@
-/** She is so dizzy that small lamps circle over her head. Half of the way they are behind her. */
+/** She is so dizzy that small lamps circle over her head, also after she has fallen asleep. Half of the way they are behind her. */
 import { clamp, damp } from '../engine/ease.ts';
 import { place, type Gfx, type RGB } from '../engine/gfx.ts';
 import type { CardArt } from '../art/cards.ts';
 import type { LampPicture } from './lampart.ts';
+import type { Place } from './ways.ts';
 
 const COUNT = 5;
 /** One round takes this many seconds. */
 const SECONDS_PER_ROUND = 2.6;
 const PATH = { width: 262, height: 40, tilt: -0.05 } as const;
 const SIZE = 0.3;
+/** When her head goes down, they come after it: half of the way in so many seconds. */
+const LATE = 0.12;
 
 export class CirclingLights {
   /** 0 none, 1 all of them. */
   amount = 0;
   private amountNow = 0;
   private time = 0;
+  /** The middle of their circle. */
+  private x = 0;
+  private y = 0;
 
   constructor(
     private readonly gfx: Gfx,
     private readonly art: CardArt,
     private readonly lamps: readonly LampPicture[],
     /** The top of her head on the stage. */
-    private readonly middle: () => [x: number, y: number],
+    private readonly crown: () => Place,
   ) {}
 
   update(dt: number): void {
     this.time += dt;
+    const [x, y] = this.crown();
+    const late = this.amountNow < 0.02 ? 0 : LATE; // Before the first one appears nobody sees them jump.
+    this.x = damp(this.x, x, late, dt);
+    this.y = damp(this.y, y, late, dt);
     this.amountNow = damp(this.amountNow, this.amount, 0.25, dt);
   }
 
   draw(side: 'behind' | 'in front'): void {
-    const [x, y] = this.middle();
+    const { x, y } = this;
     for (let i = 0; i < COUNT; i++) {
       const shown = clamp(this.amountNow * COUNT - i);
       if (shown < 0.02) continue;

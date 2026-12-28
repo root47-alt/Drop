@@ -1,10 +1,10 @@
 /**
  * She has fallen asleep on the table and talks in her sleep: in small letters, always true. The more light she has had,
  * the more she says. Each sentence appears in front of her, in the dust from her wings, and stays until you have read it.
- * The notebook keeps all of them, and the tag of that page hangs below the sentence and counts them.
+ * The notebook keeps all of them, and a tag below the sentence counts them.
  */
-import { COLLECTION } from '../../content/frame.ts';
 import { DEEP_FROM, MUMBLES } from '../../content/mumbles.ts';
+import { TABLE } from '../../content/table.ts';
 import { h } from '../../engine/dom.ts';
 import type { RGB } from '../../engine/gfx.ts';
 import type { T } from '../../engine/i18n.ts';
@@ -32,6 +32,7 @@ export async function talkInHerSleep(
   table: CardTable,
   { overload, sentences }: Extract<Event, { type: 'she flops' }>,
 ): Promise<void> {
+  table.goFaster.putAway(); // From here on nothing runs any more that could go faster. The arrow says when she waits.
   for (let left = sentences; left > 0; left--) await saySentence(table, left === 1 && overload >= DEEP_FROM);
 }
 
@@ -49,9 +50,9 @@ const heard = (g: Game): number => g.data.profile.mumbles.length;
 /** A click writes the rest of it at once, and after the next one she goes on. */
 async function saySentence({ g, hud, sleeper, sounds }: CardTable, isDeep: boolean): Promise<void> {
   const before = heard(g);
-  const text = h('p', null, lettered(g.tr(nextMumble(g, isDeep))));
-  const count = h('small', null, outOfAll(before));
-  const el = h('div.tb-asleep', null, text, h('div.page', null, g.tr(COLLECTION.her), count));
+  const text = h('p', null, lettered(g.tr(nextMumble(g, isDeep))), h('i.mark'));
+  const count = h('b', null, `${before}`);
+  const el = h('div.tb-asleep', null, text, tagAround(g, count));
   hud.el.append(el);
   el.classList.toggle('long', rowsOf(text).length > MOST_ROWS);
   note(el.querySelector('.page')!, { seed: 24, fill: '#fff3dc', drop: 5, line: 4 });
@@ -66,6 +67,7 @@ async function saySentence({ g, hud, sleeper, sounds }: CardTable, isDeep: boole
   }
   if (heard(g) > before) countOneMore(g, count);
 
+  el.classList.add('ready');
   g.dir.hold();
   await g.wait(PATIENCE_MS);
   g.dir.hold();
@@ -75,11 +77,15 @@ async function saySentence({ g, hud, sleeper, sounds }: CardTable, isDeep: boole
   el.remove();
 }
 
-const outOfAll = (n: number): string => ` ${n}/${MUMBLES.length}`;
+/** "3 of 109 things she says in her sleep", with the first number apart, because it is going to jump. */
+function tagAround(g: Game, count: HTMLElement): HTMLElement {
+  const [before, after] = g.tr(TABLE.thingsHeard, { all: MUMBLES.length }).split('{n}');
+  return h('div.page', null, before, count, after);
+}
 
 /** You have never heard this one before. */
 function countOneMore(g: Game, count: HTMLElement): void {
-  count.textContent = outOfAll(heard(g));
+  count.textContent = `${heard(g)}`;
   count.classList.add('new');
   g.snd.sfx('pencil', { vol: 0.5 });
 }

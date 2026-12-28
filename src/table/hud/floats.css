@@ -74,6 +74,11 @@
   color: #ffd23d;
   filter: drop-shadow(7px 9px 0 #a3104f);
 }
+/* The largest word of a round. Lamps hang on both sides of it, and in Spanish it is twice as long: the program makes it fit. */
+.tb-banner.jackpot {
+  font-size: 230px;
+  -webkit-text-stroke-width: 26px;
+}
 /* Between her sleeves and the edge of the screen there is less room than over her head. */
 .tb-banner.low {
   rotate: -1.5deg;
@@ -108,12 +113,12 @@
   -webkit-text-stroke: 11px var(--ink);
   paint-order: stroke fill;
 }
-/* What is at stake with the two words, and below it what else you can do. The notebook ends on the left of it, and the won pairs begin on the right. */
+/* What is at stake with the two words, and below it what else you can do. The prices at the notebook end on the left of it, and the won pairs begin on the right. */
 .tb-sign.low {
-  left: 430px;
-  width: 1010px;
-  top: 968px;
-  font-size: 44px;
+  left: 464px;
+  width: 966px;
+  top: 970px;
+  font-size: 42px;
 }
 .tb-sign small {
   display: block;
@@ -121,4 +126,7 @@
   font-size: 30px;
   color: var(--cream);
   -webkit-text-stroke-width: 9px;
+}
+.tb-sign.low small {
+  font-size: 28px;
 }

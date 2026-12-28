@@ -22,10 +22,13 @@ import { Strand } from './strand.ts';
 import { TagPictures } from './tags.ts';
 import { HeadTube } from './tube.ts';
 import { Voice } from './voice.ts';
+import type { Place } from './ways.ts';
 import { WordBubbles } from './wordbubbles.ts';
 
 /** She sits a little further away than in the old game, so that the string and the tube have room. */
 const CAMERA = { x: 0, y: -18, zoom: 0.95 } as const;
+/** Above her hair in the picture of her sleep (sleeper.ts). */
+const OVER_HER_SLEEPING_HEAD: Place = [868, 232];
 
 export class CardTable {
   readonly fan: Fan;
@@ -41,7 +44,7 @@ export class CardTable {
   /** Your trick has just been used on this card. Keys and pads go on from there. */
   trickOn: number | null = null;
   readonly release = new Release(this);
-  private readonly goFaster: GoFaster;
+  readonly goFaster: GoFaster;
   /** Who decides: you, or a robot that tests the table. */
   choose: (table: CardTable) => Promise<Choice> = askForChoice;
   /** Whoever keeps the books of the player hears of every choice, once it has been shown. */
@@ -221,5 +224,6 @@ function hangUp(g: Game, strand: Strand, tube: HeadTube, circling: CirclingLight
 function lightsOverHerHead(g: Game, strand: Strand): CirclingLights {
   const lamps = (['gold', 'rose', 'mint'] as const).flatMap((id) => strand.pictureFor(id) ?? []);
   const { world } = g;
-  return new CirclingLights(g.gfx, world.art, lamps, () => world.lumi.at(world.lumiCam, 572, 112));
+  const crown = (): Place => (world.asleep ? OVER_HER_SLEEPING_HEAD : world.lumi.at(world.lumiCam, 572, 112));
+  return new CirclingLights(g.gfx, world.art, lamps, crown);
 }

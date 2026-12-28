@@ -34,8 +34,8 @@ export const HOW_IT_WORKS = {
           'Una de sus cartas es el Apagón. Se lleva toda tu luz.',
         ),
         small: t(
-          'The first card of a round is free: there it costs nothing. Not on a COLD START night, and not from tariff {tariff} on.',
-          'La primera carta de cada ronda es gratis: ahí no cuesta nada. No vale con ARRANQUE EN FRÍO ni desde la tarifa {tariff}.',
+          'The first card of a round is free: there it costs nothing. Not on a COLD START night, and not on the hardest tariff.',
+          'La primera carta de cada ronda es gratis: ahí no cuesta nada. No vale con ARRANQUE EN FRÍO ni con la tarifa más difícil.',
         ),
       },
       claims: {

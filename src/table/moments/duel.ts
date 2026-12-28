@@ -1,12 +1,12 @@
 /** She asks about the Blackout in your hand, a part of her takes your dust, and your word works or it does not. */
 import { TABLE } from '../../content/table.ts';
 import { canTalk } from '../../rules/claims.ts';
-import type { Event, Run } from '../../rules/model.ts';
+import type { Event, Run, Word } from '../../rules/model.ts';
 import { wattsOf } from '../../rules/round.ts';
 import type { CardTable } from '../cardtable.ts';
 import { watts } from '../numbers.ts';
 import { pointAtWords } from '../pointing.ts';
-import { HER_HAND } from '../ways.ts';
+import { HER_HAND, ON_THE_TABLE } from '../ways.ts';
 import { tellHowItEnded } from './verdict.ts';
 
 type EventOf<Type extends Event['type']> = Extract<Event, { type: Type }>;
@@ -14,6 +14,10 @@ type EventOf<Type extends Event['type']> = Extract<Event, { type: Type }>;
 const BUBBLES_MS = 260;
 const NEXT_FLAKE_MS = 110;
 const SAID_MS = 420;
+/** "She takes it back!" stands on the table for so long, and she begins to shuffle a little before it is gone. */
+const SOLVED_MS = 1000;
+const SHUFFLES_AFTER_MS = 700;
+const STARS = { count: 26, colour: [1, 0.84, 0.45], pace: { v: 520, g: 900, life: 0.75 } } as const;
 
 /** She asks: mine or yours? If you have just given her a lamp, she thinks again, and only the tags change. */
 export async function askForAWord(
@@ -76,11 +80,31 @@ export async function hearYourWord(
   hud.slips.spend(claims, run.table.magic);
   await g.wait(SAID_MS);
   sounds.word(works);
-  if (works) mood.sulk();
-  else mood.triumph();
-  if (works) bringTheLightBack(table);
-  await tellHowItEnded(table, works ? TABLE.itWorked : TABLE.itDidNot);
+  if (word) words.reveal(word, works);
+  if (works) await sheHasToTakeIt(table, word);
+  else {
+    mood.triumph();
+    await tellHowItEnded(table, TABLE.itDidNot);
+  }
   words.close();
+}
+
+/** You have solved it! Everything you have collected in this round is still yours, and it hops for joy. */
+async function sheHasToTakeIt(table: CardTable, word: Word | null): Promise<void> {
+  const { g, hud, mood, words } = table;
+  bringTheLightBack(table);
+  mood.sulk();
+  g.world.shake(0.5);
+  hud.meter.cheer();
+  if (word) g.world.burst('star', ...words.outerEnd(word), STARS.count, [...STARS.colour], STARS.pace);
+  hud.floats.banner(g.tr(TABLE.itWorked), ON_THE_TABLE, 'gold.low', SOLVED_MS);
+  await g.wait(SHUFFLES_AFTER_MS);
+}
+
+/** Every lamp jumps on at once. That is what you have played for. */
+function bringTheLightBack(table: CardTable): void {
+  table.power(1);
+  table.strand.flareAll();
 }
 
 /** The round is over, and all your light is gone, or half of it. Only then do the lamps come on again. */
@@ -93,14 +117,8 @@ export async function loseTheCharge(
   const hadSomethingToLose = wattsOf(run.table.meter) > 0;
   if (hadSomethingToLose) {
     sounds.chargeLost(saved > 0);
-    if (!saved) hud.meter.count({ volts: 0, amps: 1 });
+    hud.meter.drain();
     await tellHowItEnded(table, saved ? TABLE.saved : TABLE.chargeLost, { watts: watts(saved) });
   }
   table.power(1);
-}
-
-/** Every lamp jumps on at once. That is what you have played for. */
-function bringTheLightBack(table: CardTable): void {
-  table.power(1);
-  table.strand.flareAll();
 }

@@ -87,7 +87,7 @@ export class Looking {
     strand.point([socket]);
     mood.watch(strand.at(socket));
     sounds.lookAtLamp(socket);
-    this.tips.lamp(lamp, kissOn(run, socket), strand.at(socket));
+    this.tips.lamp(lamp, kissOn(run, socket), strand.at(socket), run.phase === 'word');
   }
 
   atTrick(trick: TrickId, pocket: HTMLElement): void {

@@ -62,7 +62,7 @@ Leído el 26 de diciembre de 2026 en la carpeta `src/content`. Para encontrar un
 
 **Inquietantes**
 - night0.ts · "Dos ojos. No te miran a ti. Miran tu lámpara."
-- night0.ts · "¿HOLA? Te estoy viendo respirar."
+- night0.ts · "¿HOLA?~ Mami te está viendo RESPIRAR."
 - night3.ts · Le pones el seguro a la ventana. Tres golpes muy educados salen de tu ropero.
 - night4.ts · Título de la noche 4: "Te he estado observando"
 - night4.ts · Baja del techo, despacio y de cabeza.
@@ -88,10 +88,9 @@ Leído el 26 de diciembre de 2026 en la carpeta `src/content`. Para encontrar un
 - night2.ts · Sobre la luna: "Mírale la PIEL. No. NO la mires."
 - night2.ts · "Ya tocaste esa carta tres veces. Invítala a CENAR."
 - night3.ts · Le dibujas una sonrisa en la cara con su labial.
-- night3.ts · "¿Bueno como un abrazo o bueno como un DESCUENTO?"
 - night3.ts · "Ven acá, PRECIOSA. Tú no, lamparita." (al foco)
 - night4.ts · Sus apuntes: "Respira raro cuando me acerco."
-- night6.ts · "¿Para cuándo la BODA? ¡Les regalo una TOSTADORA!"
+- night6.ts · "¿Para cuándo la BODA? ¡Mami ya está llorando! ¡Les compró un TOSTADOR!"
 
 **Cosas que se lleva**
 - night1.ts · Las lucecitas del balcón de tu vecino. "Robar es cuando NO dejas una hoja de árbol."
@@ -100,7 +99,7 @@ Leído el 26 de diciembre de 2026 en la carpeta `src/content`. Para encontrar un
 
 **Lo que está en juego**
 - strings.ts (carpeta `src/ui`) · "¿DOS LUCES?" Un foco más en juego, dos premios.
-- night1.ts · "Esta es mi cara de póker. Necesita DOS cartas."
+- night1.ts · "Esta es la cara de póker de Mami. Necesita DOS cartas."
 - night6.ts · "cartas. sin apuestas."
 - strings_menu.ts (carpeta `src/ui`), un saludo en la pantalla del título · "VOLVISTE. Hice una apuesta con el reloj."
 - insomnia.ts · "Lanza una moneda."

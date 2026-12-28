@@ -31,7 +31,6 @@ const TURN_MS = 190;
 /** What stands between braces in the words. */
 const NUMBERS = {
   bribe: BRIBE,
-  tariff: firstTariffWhere(({ firstCardIsFree }) => !firstCardIsFree),
   twoLamps: firstTariffWhere(({ lampsSheTakes }) => lampsSheTakes === 2),
 };
 

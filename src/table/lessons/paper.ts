@@ -49,9 +49,9 @@ export class LessonPaper {
     values: Record<string, string | number>,
     place: Place,
   ) {
-    const { side, top } = place;
+    const { side, top, wide } = place;
     const text = h('p', null, ...withMarks(keepUnits(g.tr(LESSONS[id], values))));
-    const paper = h(`div.paper.${side}`, null, text, PICTURES[id]?.(g));
+    const paper = h(`div.paper.${side}${wide ? '.wide' : ''}`, null, text, PICTURES[id]?.(g));
     this.paper = paper;
     this.readAt = g.dir.now + TO_FIND_IT + PER_LETTER * paper.textContent!.length;
     this.el.append(paper);
