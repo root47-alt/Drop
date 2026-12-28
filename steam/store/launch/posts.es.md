@@ -1,15 +1,15 @@
 # Doce publicaciones
 
-Listas para pegar, para X, Bluesky, Reddit y TikTok. La 1, la 7, la 8, la 9 y la 10 tienen su día, escrito en cada una. De la 2 a la 6 son para las semanas entre la página y la demo. La 11 es para cualquier noche y la 12, para cualquier día después del lanzamiento.
+Listas para pegar, para X, Bluesky, Reddit y TikTok. La 1 y de la 7 a la 10 tienen cada una su día, escrito arriba del texto. De la 2 a la 6 son para las semanas entre la página y la demo. La 11 es para cualquier noche y la 12, para cualquier día después del lanzamiento.
 
 Casi toda la gente pasa de largo. Por eso cada una dice primero qué se hace en este juego, y el chiste sale de ahí.
 
 - **X y Bluesky** llevan el mismo texto. Todos caben, con todo y enlace. Si publicas en los dos idiomas, haz dos publicaciones, no una larga.
-- **Reddit** lleva título y texto. Lugares para empezar, en inglés: r/IndieGaming, r/indiegames, y r/playmygame para la demo. Lee sus reglas el mismo día; nadie lo ha hecho por ti todavía. Hay comunidades que no quieren juegos hechos con herramientas de IA. Ahí no publiques, y no discutas. Los mismos textos sirven en foros y en Discord.
+- **Reddit** lleva título y texto. Lugares para empezar, en inglés: r/IndieGaming, r/indiegames, y r/playmygame para la demo. Lee sus reglas el día que publiques. Nadie lo ha hecho por ti todavía. Hay comunidades que no quieren juegos hechos con herramientas de IA. Ahí no publiques, y no discutas. Los mismos textos sirven en foros y en Discord.
 - **TikTok** lleva un video, las palabras que van encima y una línea abajo. Al subirlo, activa "Contenido generado por IA".
 - **Las capturas** llevan los números de [`../art/screenshots.es.md`](../art/screenshots.es.md). **Los videos** A a D están al final.
 
-Con una por semana basta. En una semana sin publicación, usa la 11.
+Con una por semana basta. En una semana sin publicación, usa la 11. Lo que ella dice en estos textos también lo dice en el juego, así que no le cambies ni una palabra.
 
 ---
 
@@ -28,7 +28,7 @@ Una mujer polilla señala una carta y jura que es la mala. Si es mentira, esa ca
 
 **Reddit, título**
 ```
-Un juego de cartas en el que sigues a la mentirosa: ella jura cuál carta es la mala y, cuando miente, esa carta es segura
+Un juego de cartas en el que sigues a la mentirosa: ella jura que una carta es la mala y, si está mintiendo, esa carta es segura
 ```
 
 **Reddit, texto**
@@ -107,8 +107,6 @@ Atrapa unas cuantas mentiras, cuelga un espejo, un gato y un pan tostado, y baja
 Con sonido. Cada lámpara toca la nota que sigue.
 ```
 
-<!-- Para ti: la frase es de src/content/barks/record.ts. La dice cuando nunca le habías mandado tanta luz de una vez. Las lámparas son las de la captura 3. -->
-
 ## 5 · Lo que dice cuando la atrapas
 
 Captura 4.
@@ -126,8 +124,6 @@ Atrapa a una mujer polilla en una mentira y tu luz se hace más fuerte. Sus excu
 "Solo tengo cuatro mentirosas. ¿Querías una QUINTA?"
 ```
 
-<!-- Para ti: src/content/barks/caught.ts y many.ts -->
-
 ## 6 · El señor de las lámparas
 
 Captura 6.
@@ -143,8 +139,6 @@ Luna: "No es la de verdad. Esa solo la rento."
 Gato: "Se sienta donde quiere. También en el recibo."
 ```
 
-<!-- Para ti: src/content/watt.ts -->
-
 ## 7 · El día que sale la demo
 
 Martes 4 de mayo. Captura 7 o el video D.
@@ -155,7 +149,7 @@ Ya salió la demo, y es gratis.
 
 Cuatro noches de cartas contra una polilla que te miente con todo el cuerpo. En la cuarta, la lluvia le corrió la sonrisa y ella te da el labial.
 
-Le dibujas una boca nueva. Se queda con ella.
+Le dibujas una boca nueva. Y se la queda.
 
 [ENLACE A LA DEMO]
 ```
@@ -185,7 +179,7 @@ La demo es gratis. Dibújale una mejor.
 
 ## 8 · Unos días después: la boca que dibujaste
 
-Captura 7, o una boca chueca tuya. En la colección, en la página "Ella", se va probando las bocas que le dibujaste. En Steam, F12 toma una captura. Si no, usa la tecla Windows, Mayús y S.
+Captura 7, o una boca chueca tuya. En la colección, en la página "Ella", se va probando las bocas que le dibujaste. En Steam, F12 toma una captura. Si no funciona, aprieta la tecla Windows, Shift y S.
 
 **En todos lados**
 ```
@@ -194,15 +188,15 @@ Le dibujas una boca y con esa juega el resto de la semana. También habla con el
 Enséñame la tuya. La mía ya la vio un autobús entero.
 ```
 
-Esta es la que pide respuesta, así que quédate por ahí cuando lleguen. Sirve otra vez en la semana del lanzamiento.
+Esta es la que le pide algo a la gente, así que quédate pendiente de las respuestas. Puedes usarla otra vez en la semana del lanzamiento.
 
 ## 9 · El primer día de Next Fest
 
-Lunes 14 de junio. Captura 4. Con el plan A no hay Next Fest y esta no va.
+Lunes 14 de junio. Captura 4. Con el plan A no hay Next Fest, así que esta no se publica.
 
 **X, Bluesky**
 ```
-Empezó Steam Next Fest: más demos de las que alguien puede jugar en una semana.
+Empezó Steam Next Fest: más demos de las que alguien alcanza a jugar en una semana.
 
 Esta trae una polilla. Ella reparte, ella miente y tú sigues a la mentirosa. Cuatro noches, gratis.
 
@@ -210,8 +204,6 @@ Esta trae una polilla. Ella reparte, ella miente y tú sigues a la mentirosa. Cu
 
 [ENLACE A LA DEMO]
 ```
-
-<!-- Para ti: src/content/barks/dealing.ts -->
 
 ## 10 · El día del lanzamiento
 
@@ -221,9 +213,9 @@ Martes 13 de julio. El tráiler o la captura 5. Con el plan A es el martes 20 de
 ```
 La ventana está abierta. MOTH GIRL BLACKOUT ya salió en Steam.
 
-Sigue a la mentirosa, cuelga lámparas y hazla dormir. Una partida dura de 20 a 30 minutos. Luego dices "una más", y esa dura de 20 a 30 minutos.
+Sigue a la mentirosa, cuelga lámparas y hazla dormir. Una partida dura de 20 a 30 minutos. Luego dices "una más", y son otros 20 o 30.
 
-10% menos por dos semanas.
+10% de descuento por dos semanas.
 
 [ENLACE]
 ```
@@ -235,7 +227,7 @@ Ya salió MOTH GIRL BLACKOUT: un juego de cartas donde una mentira es la mejor p
 
 **Reddit, texto:** el del número 1. Antes pon esto:
 ```
-Salió hoy en Steam. Cuesta 4.99 dólares, 10% menos hasta el 27 de julio. Si jugaste la demo, lo que desbloqueaste te espera en el juego completo, en la misma computadora.
+Salió hoy en Steam. Cuesta 4.99 dólares, con 10% de descuento hasta el 27 de julio. Si jugaste la demo, lo que desbloqueaste te espera en el juego completo, en la misma computadora.
 ```
 
 **TikTok:** el final del tráiler. Encima: `Buenas noches.`
@@ -247,7 +239,7 @@ Se queda dormida a media pala
 
 ## 11 · Cualquier noche, de preferencia a las 3:04
 
-La primera vez con la captura 5, después sin nada. Una frase cada vez, y vas llevando la cuenta.
+La primera vez con la captura 5, después sin imagen. Una frase cada vez, y el número entre paréntesis sube de uno en uno.
 
 ```
 mi mejor amiga es un murciélago. me quiere comer. nunca cancela.
@@ -255,7 +247,7 @@ mi mejor amiga es un murciélago. me quiere comer. nunca cancela.
 (Cosas que dice dormida, 1 de 109. Las oyes cuando ganas.)
 ```
 
-Más, para la primera línea:
+Otras seis para la primera línea:
 ```
 siempre digo que pasaba por aquí. vives en un sexto piso.
 ```
@@ -275,9 +267,7 @@ tu refrigerador es calientito por atrás. él y yo tenemos un acuerdo.
 le puse nombre a una de tus lámparas. ella sabe cuál es.
 ```
 
-Después de estas siete, para. Las demás son de quien juega.
-
-<!-- Para ti: src/content/mumbles.ts -->
+Después de estas siete, no publiques más. Las demás son para quien juega.
 
 ## 12 · Cualquier día después del lanzamiento
 
@@ -318,9 +308,21 @@ Un juego de cartas donde una mentira es buena noticia. Hecho con IA. En Steam.
 
 ## Los videos
 
-**BUILD** Hay que cortarlos de las tomas del tráiler: verticales, 1080 x 1920, cada uno en español y en inglés, sin palabras, porque cada sitio pone las suyas encima.
+**JUEGO** Se cortan de las tomas del tráiler: verticales, 1080 x 1920, cada uno del juego en español y del juego en inglés. No llevan palabras encima. Esas las escribes tú en TikTok.
 
-- **A, sigue a la mentirosa, unos 8 segundos.** La boca le pone su papelito a una carta, el puntero toma justo esa, y es una imagen que no hace nada. "¡Te atrapé!"
+- **A, sigue a la mentirosa, unos 8 segundos.** La boca le pone su papelito a una carta, el puntero toma justo esa, y es una imagen inofensiva. "¡Te atrapé!"
 - **B, una palabra, unos 8 segundos.** La carta se voltea, se apagan las luces, dos globos. Se corta antes de la respuesta.
 - **C, el interruptor, unos 5 segundos, con sonido.** Baja el interruptor, las lámparas destellan una tras otra, de izquierda a derecha, y el número crece.
 - **D, su boca, unos 8 segundos.** El labial dibuja una línea chueca. Ella se mira en una cuchara.
+
+## De dónde salen sus frases
+
+Para quien cambie el juego. Si cambia uno de estos archivos, compara la publicación con él. Todos están en `src/content/`.
+
+| Publicación | Archivo |
+|---|---|
+| 4 | `barks/record.ts`. La dice cuando nunca le habías mandado tanta luz de una vez |
+| 5 | `barks/caught.ts` y `barks/many.ts` |
+| 6 | `watt.ts` |
+| 9 | `barks/dealing.ts` |
+| 11 | `mumbles.ts` |

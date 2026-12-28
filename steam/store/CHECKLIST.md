@@ -480,7 +480,7 @@ If one of them turns out wrong, change the texts too. Which ones: [`README.md`](
 - [ ] **Keys.** F11, Alt+F4, Esc, H and `--safe-graphics` do what the notes for the reviewer say. In Steam, F12 takes a picture.
 - [ ] **Offline.** Ten minutes with the Wi-Fi off.
 - [ ] **Privacy.** The folders and `game.log` hold what [`forms/privacy.en.txt`](forms/privacy.en.txt) says.
-- [ ] **Devlogs.** If the rules changed, try their numbers again: [`launch/devlogs.en.md`](launch/devlogs.en.md#if-the-rules-change), last section.
+- [ ] **Devlogs.** If the rules changed, try their numbers again: [`launch/devlogs.en.md`](launch/devlogs.en.md#if-the-game-changes), last section.
 
 ### What nobody can look up from outside
 

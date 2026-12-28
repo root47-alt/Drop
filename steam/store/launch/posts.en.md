@@ -1,15 +1,15 @@
 # Twelve posts
 
-Ready to paste, for X, Bluesky, Reddit and TikTok. Numbers 1 and 7 to 10 have their day, it stands above each of them. Numbers 2 to 6 are for the weeks between the page and the demo. Number 11 is for any night, number 12 for any day after the release.
+Ready to paste, for X, Bluesky, Reddit and TikTok. Numbers 1 and 7 to 10 each belong to one day, written above the text. Numbers 2 to 6 are for the weeks between the page and the demo. Number 11 is for any night, number 12 for any day after the release.
 
 Most people scroll past. So every post says first what you do in this game, and the joke comes out of that.
 
 - **X and Bluesky** get the same text. All of them fit, link included. If you post in both languages, make two posts, not one long one.
-- **Reddit** gets a title and a text. Places to look at: r/IndieGaming, r/indiegames, and r/playmygame for the demo. Read their rules on the day you post, nobody has done that for you yet. Some communities do not want games made with AI tools. Do not post there, and do not argue. The same texts work in forums and on Discord.
+- **Reddit** gets a title and a text. Places to look at: r/IndieGaming, r/indiegames, and r/playmygame for the demo. Read their rules on the day you post. Nobody has done that for you yet. Some communities do not want games made with AI tools. Do not post there, and do not argue. The same texts work in forums and on Discord.
 - **TikTok** gets a film, the words on it, and a line below it. Switch on "AI-generated content" when you upload.
 - **Pictures** have the numbers of [`../art/screenshots.en.md`](../art/screenshots.en.md). **Films** A to D are listed at the end.
 
-One post a week is plenty. In a week without one, take number 11.
+One post a week is plenty. In a week without one, take number 11. What she says in these posts, she also says in the game, so leave her words as they are.
 
 ---
 
@@ -28,7 +28,7 @@ A moth lady points at a card and swears it is the bad one. If that is a lie, the
 
 **Reddit, title**
 ```
-A card game where you follow the liar: she swears which card is bad, and when she lies, that card is safe
+A card game where you follow the liar: she swears that one card is bad, and when she is lying, that card is safe
 ```
 
 **Reddit, text**
@@ -107,8 +107,6 @@ Catch a few lies, hang up a mirror, a cat and a slice of toast, and flip the swi
 Sound on. Every lamp plays the next note.
 ```
 
-<!-- For you: the line is from src/content/barks/record.ts. She says it when you have never sent her so much light at once. The lamps are those of picture 3. -->
-
 ## 5 · What she says when you catch her
 
 Picture 4.
@@ -126,8 +124,6 @@ Catch a moth lady lying, and your light gets stronger. Her excuses:
 "I only have four liars. Did you want a FIFTH?"
 ```
 
-<!-- For you: src/content/barks/caught.ts and many.ts -->
-
 ## 6 · The man with the lamps
 
 Picture 6.
@@ -142,8 +138,6 @@ Moon: "Not the real one. That one I only rent."
 
 Cat: "It sits where it wants. Also on the receipt."
 ```
-
-<!-- For you: src/content/watt.ts -->
 
 ## 7 · The day the demo comes out
 
@@ -194,11 +188,11 @@ You draw her a mouth, and she plays the rest of the week with it. She also talks
 Show me yours. Mine has already been seen by a whole bus.
 ```
 
-This is the one that asks for an answer, so be there when they come. Good again in the week of the release.
+This is the one that asks people for an answer, so be there when they come. You can use it again in the week of the release.
 
 ## 9 · The first day of Next Fest
 
-Mon 14 June. Picture 4. With plan A there is no Next Fest, and this one falls away.
+Mon 14 June. Picture 4. With plan A there is no Next Fest, so leave this one out.
 
 **X, Bluesky**
 ```
@@ -210,8 +204,6 @@ This one has a moth in it. She deals, she lies, you follow the liar. Four nights
 
 [LINK TO THE DEMO]
 ```
-
-<!-- For you: src/content/barks/dealing.ts -->
 
 ## 10 · Release day
 
@@ -247,7 +239,7 @@ She falls asleep in the middle of a wo
 
 ## 11 · Any night, best at 3:04
 
-Picture 5 the first time, then no picture at all. One sentence each time, and count along.
+Picture 5 the first time, then no picture at all. One sentence each time, and the number in brackets goes up by one.
 
 ```
 my best friend is a bat. she wants to eat me. she never cancels.
@@ -255,7 +247,7 @@ my best friend is a bat. she wants to eat me. she never cancels.
 (Things she says in her sleep, 1 of 109. You hear them by winning.)
 ```
 
-More of them, for the first line:
+Six more for the first line:
 ```
 i always say i was just passing by. you live on the sixth floor.
 ```
@@ -276,8 +268,6 @@ i gave one of your lamps a name. she knows which one.
 ```
 
 Stop after these seven. The others belong to the players.
-
-<!-- For you: src/content/mumbles.ts -->
 
 ## 12 · Any day after the release
 
@@ -318,9 +308,21 @@ A card game where a lie is good news. Made with AI tools. On Steam.
 
 ## The films
 
-**BUILD** They have to be cut from the films of the trailer: upright, 1080 x 1920, each one in English and in Spanish, without words, because every site puts its own on top.
+**BUILD** They are cut from the films of the trailer: upright, 1080 x 1920, each one from the English game and from the Spanish one. No words are added to them. You type those in on TikTok.
 
 - **A, follow the liar, about 8 seconds.** Her mouth puts its tag on a card, the pointer takes exactly that card, it is a harmless picture. "Caught!"
 - **B, one word, about 8 seconds.** The card turns over, the lights go out, two bubbles. The end comes before the answer.
 - **C, the switch, about 5 seconds, with sound.** The switch goes down, the lamps flare one after the other, from left to right, and the number grows.
 - **D, her mouth, about 8 seconds.** The lipstick draws a crooked line. She looks at it in a spoon.
+
+## Where her lines come from
+
+For whoever changes the game. If one of these files changes, compare the post with it. All of them are in `src/content/`.
+
+| Post | File |
+|---|---|
+| 4 | `barks/record.ts`. She says it when you have never sent her so much light at once |
+| 5 | `barks/caught.ts` and `barks/many.ts` |
+| 6 | `watt.ts` |
+| 9 | `barks/dealing.ts` |
+| 11 | `mumbles.ts` |

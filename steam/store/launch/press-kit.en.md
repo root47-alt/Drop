@@ -1,10 +1,12 @@
 # Press kit
 
-For people who want to write about the game or make videos of it. Before the first mail goes out, put everything below the line online: as a page of its own, or as a shared folder together with the pictures. It is meant to be public.
+For people who want to write about the game or make videos of it. Before the first mail goes out, put everything below the long line online, together with the pictures: as a page of its own or as a shared folder.
 
 - Fill in the [SQUARE BRACKETS] first.
 - The dates are those of plan B. With plan A the rows "Release" and "Demo" change.
-- The last section is empty on purpose. Delete it until there is something to put in.
+- The last section is empty on purpose. Leave it out until there is something to put in.
+- The pictures are in `../art/pictures`, the logos in `../art/logo`.
+- Her lines come from `src/content/`: `visits.ts`, `mumbles.ts` and, in the folder `barks`, `dealing.ts`, `many.ts`, `nerve.ts` and `lastwords.ts`. If they change there, change them here.
 
 ---
 
@@ -38,11 +40,11 @@ A card game in which you follow the liar.
 | Engine | Its own: TypeScript and WebGL2, packed with Electron |
 | Contact | [SUPPORT EMAIL] |
 
-## Short
+## In short
 
 A moth lady climbs in through your window at 3 AM and deals the cards. Parts of her point at one and swear that it is the Blackout. When they lie, that card is safe.
 
-## Long
+## In full
 
 It is 3:04 in the morning, and a moth lady called Lumi climbs in through a window on the sixth floor. She says hello to the lamps, then to you, and deals the cards. She holds six pictures and one Blackout.
 
@@ -77,8 +79,6 @@ And in her sleep:
 
 > i always say i was just passing by. you live on the sixth floor.
 
-<!-- For you, not for the page. Where the lines stand in src/content: visits.ts, barks/dealing.ts, barks/many.ts, barks/nerve.ts, barks/lastwords.ts, mumbles.ts -->
-
 ## How it was made
 
 The pictures, music, sounds, texts, translation and program were made with the help of generative AI tools, under the direction of one person. The same goes for this press kit. Nothing is generated while you play: everything is in the files you download. The store page says the same.
@@ -109,8 +109,6 @@ There are no licensed songs in the game. If you ever get a claim because of the 
 | [AS SOON AS IT EXISTS] | The trailer, about 80 seconds, all of it the real game, in English and in Spanish |
 
 You may use all of them in articles, videos and posts about the game. If you wonder about the cover: the grin is painted on the backs of her cards, and she is looking at the lamp in the name.
-
-<!-- For you: the pictures are in steam/store/art/pictures, the logos in steam/store/art/logo -->
 
 ## Credits
 

@@ -1,10 +1,12 @@
 # Paquete de prensa
 
-Para quien quiera escribir sobre el juego o hacer videos. Antes de mandar el primer correo, sube a internet todo lo que está debajo de la línea: como una página propia o como una carpeta compartida junto con las imágenes. Está hecho para ser público.
+Para quien quiera escribir sobre el juego o hacer videos. Antes de mandar el primer correo, sube a internet todo lo que está debajo de la línea larga, junto con las imágenes: en una página propia o en una carpeta compartida.
 
 - Primero llena los [CORCHETES].
 - Las fechas son las del plan B. Con el plan A cambian los renglones "Lanzamiento" y "Demo".
-- La última sección está vacía a propósito. Bórrala mientras no haya nada que poner.
+- La última sección está vacía a propósito. No la subas mientras no haya nada que poner.
+- Las imágenes están en `../art/pictures` y los logos en `../art/logo`.
+- Las frases de Lumi salen de `src/content/`: `visits.ts`, `mumbles.ts` y, en la carpeta `barks`, `dealing.ts`, `many.ts`, `nerve.ts` y `lastwords.ts`. Si cambian ahí, cámbialas aquí.
 
 ---
 
@@ -18,11 +20,11 @@ Un juego de cartas en el que sigues a la mentirosa.
 
 | | |
 |---|---|
-| Qué es | Un juego de cartas para una persona, y una comedia |
-| Desarrollo y publicación | [NOMBRE DEL ESTUDIO] |
+| Qué es | Un juego de cartas para una sola persona, y una comedia |
+| Desarrollador y editor | [NOMBRE DEL ESTUDIO] |
 | Lanzamiento | Julio de 2027 [DESDE EL 14 DE MAYO: 13 de julio de 2027] |
 | Demo | Gratis, desde el 4 de mayo de 2027 |
-| Precio | 4.99 dólares, 10% menos durante los primeros 14 días |
+| Precio | 4.99 dólares, con 10% de descuento los primeros 14 días |
 | Dónde | Steam: [ENLACE] |
 | Sistema | Windows 10 y 11, 64 bits |
 | Se juega con | Mouse o teclado, con uno solo basta. [EN CUANTO HAYAN FUNCIONADO EN STEAM: control, pantalla táctil] |
@@ -38,11 +40,11 @@ Un juego de cartas en el que sigues a la mentirosa.
 | Motor | Propio: TypeScript y WebGL2, empaquetado con Electron |
 | Contacto | [CORREO DE SOPORTE] |
 
-## Corto
+## Versión corta
 
 Una mujer polilla se te mete por la ventana a las 3 de la mañana y reparte las cartas. Partes de ella señalan una y juran que es el Apagón. Cuando mienten, esa carta es segura.
 
-## Largo
+## Versión larga
 
 Son las 3:04 de la mañana y una mujer polilla que se llama Lumi se mete por la ventana de un sexto piso. Saluda a las lámparas, luego a ti, y reparte las cartas. Tiene seis imágenes y un Apagón.
 
@@ -53,7 +55,7 @@ Entre noche y noche compras lámparas que se ayudan entre sí. La primera noche 
 ## Qué tiene de raro
 
 - **Una mentira es buena noticia.** La parte de ella que dice la verdad señala el Apagón. La que miente señala una carta que no te puede hacer nada.
-- **Se vale contar.** Cada parte de ella tiene cierto número de mentiras y de verdades. Una libreta te enseña lo que le queda. Cuando a una parte solo le quedan mentiras, ya lo sabes.
+- **Se vale contar.** Cada parte de ella tiene cierto número de mentiras y de verdades. Una libreta te enseña lo que le queda. Cuando a una parte solo le quedan mentiras, ya no tienes que adivinar.
 - **Tus lámparas la hacen mentir más.** La mayoría tiene color, y cada una de esas le da una mentira más a una parte de ella. Te conviene: cada mentira es una pista, y cada mentira que atrapas le da más fuerza a tu luz.
 - **El Apagón no es el final.** Puedes decir una palabra, "¡Mía!" o "¡Tuya!". Con una de las dos, ella se lo queda. Sobre eso, partes de ella también opinan.
 - **Tú le dibujas la boca.** La primera vez que llegas a la cuarta noche, la lluvia le corrió la sonrisa y ella te da el labial. Usa tu dibujo hasta que termina la semana, haya quedado como haya quedado. Sin mouse eliges una de seis.
@@ -77,8 +79,6 @@ Y ya dormida:
 
 > siempre digo que pasaba por aquí. vives en un sexto piso.
 
-<!-- Para ti, no para la página. Dónde están las frases en src/content: visits.ts, barks/dealing.ts, barks/many.ts, barks/nerve.ts, barks/lastwords.ts, mumbles.ts -->
-
 ## Cómo se hizo
 
 Las imágenes, la música, los sonidos, los textos, la traducción y el programa se hicieron con ayuda de herramientas de IA generativa, bajo la dirección de una sola persona. Este paquete de prensa también. Mientras juegas no se genera nada: todo viene en los archivos que descargas. La página de la tienda dice lo mismo.
@@ -91,7 +91,7 @@ No incluye vender por separado las imágenes, los textos o la música.
 
 Un favor, no una condición: pon un aviso antes de los finales.
 
-En el juego no hay canciones de nadie más. Si alguna vez te llega un reclamo por la música, escribe a [CORREO DE SOPORTE]. Sería un error, y lo arreglamos.
+En el juego no hay canciones con derechos de otra gente. Si alguna vez te llega un reclamo por la música, escribe a [CORREO DE SOPORTE]. Sería un error, y lo arreglamos.
 
 ## Imágenes
 
@@ -106,11 +106,9 @@ En el juego no hay canciones de nadie más. Si alguna vez te llega un reclamo po
 | `logo_dark.svg`, `logo_dark.png` | El nombre con la luz apagada, fondo transparente |
 | `logo_on_its_wire.svg`, `logo_on_its_wire.png` | El nombre con su cable, para colgarlo de algún lado, fondo transparente |
 | [EN CUANTO EXISTAN] | Ocho capturas, 1920 x 1080, en español y en inglés |
-| [EN CUANTO EXISTA] | El tráiler, unos 80 segundos, todo del juego real, en español y en inglés |
+| [EN CUANTO EXISTA] | El tráiler, unos 80 segundos, hecho solo con imágenes del juego, en español y en inglés |
 
 Puedes usar todas en artículos, videos y publicaciones sobre el juego. Por si te preguntas por la portada: la sonrisa está pintada en el reverso de sus cartas, y ella está mirando la lámpara del nombre.
-
-<!-- Para ti: las imágenes están en steam/store/art/pictures y los logos en steam/store/art/logo -->
 
 ## Créditos
 

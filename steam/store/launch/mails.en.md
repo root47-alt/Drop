@@ -7,7 +7,7 @@ Four texts for people who can show the game to others. Ready to paste as soon as
 3. To the press (mid June).
 4. Four lines for Steam curators (mid June). No mail, Steam delivers them.
 
-The days are those of plan B. With plan A, numbers 2, 3 and 4 go out about four weeks before the release, and the months named in numbers 1 and 3 change.
+The days are those of plan B. With plan A, numbers 2, 3 and 4 go out about four weeks before the release. Then change the months in numbers 1 and 3.
 
 **How to send them**
 
@@ -16,8 +16,8 @@ The days are those of plan B. With plan A, numbers 2, 3 and 4 go out about four 
 - Spanish-speaking channel, Spanish mail: `mails.es.md`.
 - No attachments. Links only.
 - One reminder after ten days, two lines long. Then never again.
-- Keys only to an address that stands on the channel itself. Many "streamers" who ask by mail resell keys. When in doubt, send the demo.
-- A list with name, address, date, answer. Whoever does not want mail comes off it the same day.
+- Keys only to an address that is written on the channel itself. Many "streamers" who ask by mail resell keys. When in doubt, send the demo.
+- Keep a list: name, address, date, answer. Whoever does not want mail comes off it the same day.
 
 **Before the first one:** put the press kit online (`press-kit.en.md`), as a page or as a shared folder. All mails link to it.
 
@@ -33,9 +33,9 @@ Hi [NAME],
 
 I am releasing a card game on Steam. A moth lady points at one of her cards and swears it is the bad one. If she is lying, that card is safe. So you spend the night hoping to be lied to, and chat can shout which part of her it is.
 
-One thing first, so that nobody finds out in the middle of a stream: the pictures, the music, the words and the program were made with AI tools. The store page says so too. If that is a no for you or your chat, I understand. Then thank you for reading this far.
+One thing first, so that nobody finds out in the middle of a stream: the pictures, the music, the words and the program were made with AI tools. The store page says so too. If that rules it out for you or your chat, I understand, and thank you for reading this far.
 
-If not:
+Still here? Good.
 
 - The demo is free and needs no key: [LINK TO THE DEMO]. It is the first four nights. [HOW LONG IT TAKES, AS SOON AS SOMEBODY HAS MEASURED IT.]
 - The first time you get to the fourth night, you draw her a new mouth, and she keeps it. That happens only once, so do not go there alone before the stream. I would let chat decide, but I have not met your chat.
@@ -94,7 +94,7 @@ Thank you for your time,
 
 ## 4. For Steam curators
 
-Steamworks, page of the game > Marketing > **Curator Connect**. You pick up to 100 curators, and Steam puts the game into their library, without keys. Look for our tags, and for people who write whole sentences. This goes into the message box:
+Steamworks, page of the game > Marketing > **Curator Connect**. You pick up to 100 curators, and Steam puts the game into their library, without keys. Search by our tags, and pick people who write whole sentences. This goes into the message box:
 
 A card game for one player, and a comedy. A moth lady points at a card and swears it is the bad one. When she lies, that card is safe. Runs of seven nights, 20 to 30 minutes each, 71 lamps that set each other off, 14 endings. In English and Latin American Spanish.
 

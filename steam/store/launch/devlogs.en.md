@@ -1,8 +1,8 @@
 # Three devlogs
 
-Short posts for the news on your Steam page. Each one explains one thing, shows one picture and ends with a question. Paste what stands between two lines.
+Short posts for the news on your Steam page. Each one explains one thing, shows one picture and ends with a question. Paste everything between two long lines.
 
-**Where.** Steamworks, page of the game > Hub Admin > new event or announcement, a category for news. The bold line is the title. Where it says [PICTURE], press the picture button instead. The cover is ready: `../art/pictures/event_800x450.png`. The name and the picture of your own Steam account stand under every post, so look at your profile before the first one.
+**Where.** Steamworks, page of the game > Hub Admin > new event or announcement, a category for news. The bold line is the title. Where it says [PICTURE], press the picture button instead. The cover is ready: `../art/pictures/event_800x450.png`. The name and the picture of your own Steam account appear under every post, so look at your profile before the first one.
 
 **Languages.** One post, both languages. The window has a language switch. Paste the texts from `devlogs.es.md` there, once under Spanish - Latin America and once under Spanish - Spain.
 
@@ -32,7 +32,7 @@ A liar is harder to build than it sounds. If she always lies, you do the opposit
 
 So her lies have one rule. A part of her that tells the truth points at the Blackout. A part that lies points at a card that cannot hurt you.
 
-That turns the whole evening around. The lie is not the dangerous thing any more. The card she lies about is the one card you know is safe. You stop being afraid of the liar, and you start to follow her.
+That turns the whole evening around. The lie is not the dangerous thing anymore. The card she lies about is the one card you know is safe. You stop being afraid of the liar, and you start to follow her.
 
 Now look at the notebook, lower left. A pink wave is a lie, a black card is a truth. Her mouth has two waves left and nothing else. It could not say anything true if it wanted to.
 
@@ -40,7 +40,7 @@ So the first card is safe. You have it from the liar herself.
 
 She has seen the notebook, by the way. "Who gave you that notebook? I want a WORD with it."
 
-A question for you: when somebody you know is bluffing, what gives them away? The hands? The eyebrows? I will read it all to Lumi.
+A question for you: when somebody you know is bluffing, what gives them away? The hands? The eyebrows? I will read all the answers to Lumi.
 
 ---
 
@@ -70,7 +70,7 @@ There is a thread in the forum for the mouths. So here is the question: what did
 
 **Please lie to me more**
 
-Most of the lamps above the table have a color, and you can tell by her. A red one gives her mouth one more lie. Rose is for her eyes, mint for her antennae, violet for her wings.
+Most of the lamps above the table have a color, and it shows on her. A red one gives her mouth one more lie. Rose is for her eyes, mint for her antennae, violet for her wings.
 
 So the more color you hang up, the more she lies. That sounds like a punishment. It is what you pay for.
 
@@ -102,13 +102,13 @@ One question until then: which lamp is on in your room while you read this? Lumi
 
 ---
 
-## If the rules change
+## If the game changes
 
 Two things here were tried out on 28 December 2026. Try them again if the rules change:
 
 - The program in devlog 2: `node tools/run/measure.ts 200 blind`
 - The evening in devlog 3: address 4 at the end of [`../art/screenshots.en.md`](../art/screenshots.en.md)
 
-With plan A, devlog 3 says "20 April" instead of "13 July".
+Her three sentences come from `src/content/barks/nerve.ts` (the notebook, the truth) and `many.ts` (the four liars). If they change there, change them here.
 
-<!-- For you: her three sentences are in src/content/barks/nerve.ts (the notebook, the truth) and many.ts (the four liars). -->
+With plan A, devlog 3 says "20 April" instead of "13 July".
