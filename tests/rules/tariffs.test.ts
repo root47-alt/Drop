@@ -80,12 +80,12 @@ describe('what a tariff says', () => {
     expect([isFree(before), isFree(from)]).toEqual([true, false]);
   });
 
-  it('on the last night she can take a quarter more light, and on no other night', () => {
-    const { before, from } = around('On the last night she can take a quarter more light');
+  it('on the last night she can take half as much light again, and on no other night', () => {
+    const { before, from } = around('On the last night she can take half as much light again');
     const limitAfter = (night: number, tariff: number): number =>
       limitWith(Object.assign(tableWith([]), { tariff, night }), []);
     for (let night = 0; night < NIGHTS; night++) {
-      const more = night === NIGHTS - 2 ? 1.25 : 1;
+      const more = night === NIGHTS - 2 ? 1.5 : 1;
       expect(limitAfter(night, from)).toBe(limitAfter(night, before) * more);
     }
   });
