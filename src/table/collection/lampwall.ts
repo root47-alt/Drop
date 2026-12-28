@@ -9,6 +9,7 @@ import { hangingLamp, setLook, swing } from '../frame/hanglamp.ts';
 import { moonFor } from '../frame/moon.ts';
 import { FrameSounds } from '../frame/sounds.ts';
 import type { Board, Exhibit, State } from './exhibit.ts';
+import { colourOf } from './lampcolour.ts';
 import { LOOKS, lampOnCord } from './oncord.ts';
 import type { Showcase } from './showcase.ts';
 import { linesAbout, stateOf } from './wares.ts';
@@ -93,7 +94,8 @@ export class LampWall implements Board {
 
   private exhibit(id: LampId): Exhibit {
     const state = this.stateOf(id);
-    const lines = linesAbout(this.g, lampKind(id), state, this.herSleep(id));
+    const lamp = { ...lampKind(id), sign: colourOf(this.g, id) };
+    const lines = linesAbout(this.g, lamp, state, this.herSleep(id));
     return { state, things: [lampOnCord(id, state)], lines };
   }
 

@@ -1,4 +1,4 @@
-import { STEAM } from './shell.ts';
+import { STEAM } from './steam.ts';
 
 export type Lang = 'en' | 'es' | 'pt' | 'zh' | 'ja';
 export const LANGS: readonly { id: Lang; name: string }[] = [{ id: 'en', name: 'English' }, { id: 'es', name: 'Español' }, { id: 'pt', name: 'Português' }, { id: 'zh', name: '简体中文' }, { id: 'ja', name: '日本語' }];

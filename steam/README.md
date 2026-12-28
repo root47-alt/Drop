@@ -357,5 +357,5 @@ Valve's own help: `partner.steamgames.com/doc/sdk/uploading`. Its video "Buildin
 | `app_build*.vdf`, `depot_build_*.vdf` | what is sent where |
 | `achievements/` | two tables for step 11, one to read, and the pictures |
 | `controller_config/` | the controllers. The package has a copy of it |
-| `files.mjs` | writes all of these from `electron/config.cjs`, the achievements, the keys and the languages of the game: `npm run steam:files`. Do not change them by hand |
+| `files.mjs`, `files/` | writes all of these from `electron/config.cjs`, the achievements, the keys and the languages of the game: `npm run steam:files`. Do not change them by hand |
 | `store/` | texts, pictures and forms for the store page |

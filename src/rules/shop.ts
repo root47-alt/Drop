@@ -1,19 +1,21 @@
 /** Watt's lamp shop, between the nights. He sells light, and he buys dust. */
 import { payFor, possibleRules, type HouseRuleId } from './houserules.ts';
+import { PICTURES_IN_HER_FAN } from './dealing.ts';
 import { kissPrice, putUnderGlass } from './kisses.ts';
 import { lampKind, type LampId } from './lamps.ts';
 import type { Run, Session, Shop, Wares } from './model.ts';
 import { startNight } from './night.ts';
 import { pickSome, shuffle } from './random.ts';
-import { isLit } from './sockets.ts';
-import { STICKER_IDS, stickerKind } from './stickers.ts';
+import { STICKER_IDS, stickerKind, type StickerId } from './stickers.ts';
 import { rulesPerNight } from './tariffs.ts';
 import { trickKind } from './tricks.ts';
 
 export const LAMPS_ON_THE_COUNTER = 4;
 export const POCKETS = 3;
 export const MOST_FUSES = 1;
-export const FUSE_PRICE = 6;
+const FIRST_FUSE = 6;
+/** Somebody who loses nights on purpose, so that a few lamps can grow, soon has to pay a lot for it. */
+const NEXT_FUSE = 4;
 /** Watt shows stickers from the second evening on: one new thing at a time. */
 const FIRST_STICKER_NIGHT = 1;
 
@@ -48,9 +50,15 @@ function layOutGoods(run: Run): void {
     LAMPS_ON_THE_COUNTER,
   );
   shop.trick = pickSome(run.random, run.range.tricks, 1)[0] ?? null;
-  shop.sticker = run.night >= FIRST_STICKER_NIGHT ? pickSome(run.random, STICKER_IDS, 1)[0] : null;
+  shop.sticker = run.night >= FIRST_STICKER_NIGHT ? pickSome(run.random, usefulStickers(run), 1)[0] : null;
   shop.fresh = { lamps: [], tricks: [] };
   putOutFreshGoods(run, true);
+}
+
+/** Every picture with a magnet has a place in her fan. He sells no magnet for which there would be none. */
+function usefulStickers({ pictures }: Run): readonly StickerId[] {
+  const magnets = pictures.filter(({ sticker }) => sticker === 'magnet').length;
+  return magnets < PICTURES_IN_HER_FAN ? STICKER_IDS : STICKER_IDS.filter((id) => id !== 'magnet');
 }
 
 // ------------------------------------------------------------------ what a deed has brought
@@ -102,8 +110,14 @@ export function chooseNote({ run }: Pick<Session, 'run'>, note: number): void {
   run.tomorrow = [...run.shop!.notes[note]];
 }
 
-/** Every new look costs one more than the last. A shop sign on your string makes them all one cheaper. */
-export const rerollPrice = (run: Run): number => 1 + run.shop!.rerolls - (isLit(run, 'bag') ? 1 : 0);
+/**
+ * Every new look costs one more than the last. A shop sign on your string makes them all one cheaper,
+ * also after a night with her finger on it.
+ */
+export function rerollPrice({ shop, sockets }: Run): number {
+  const hasSign = sockets.some((lamp) => lamp?.id === 'bag');
+  return 1 + shop!.rerolls - (hasSign ? 1 : 0);
+}
 /** Watt gives half of what he took, but never nothing. */
 export const sellingPrice = (id: LampId): number => Math.max(1, Math.floor(lampKind(id).price / 2));
 
@@ -140,9 +154,13 @@ export function buySticker({ run }: Session, nth: number): void {
   run.shop!.sticker = null;
 }
 
+/** Every spare fuse is dearer than the last. */
+export const fusePrice = ({ stats }: Run): number => FIRST_FUSE + NEXT_FUSE * stats.fusesBought;
+
 export function buyFuse({ run }: Session): void {
-  pay(run, FUSE_PRICE);
+  pay(run, fusePrice(run));
   run.fuses++;
+  run.stats.fusesBought++;
 }
 
 /** After the week he has one of her kisses under glass every evening. */

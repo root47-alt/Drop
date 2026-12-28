@@ -1,7 +1,7 @@
 /** After a lost night your fuse has burned out. If you can pay for a new one, chalk leads from its empty place to the one on the counter. */
 import { h } from '../../engine/dom.ts';
 import type { Run } from '../../rules/model.ts';
-import { FUSE_PRICE } from '../../rules/shop.ts';
+import { fusePrice } from '../../rules/shop.ts';
 import './fusearrow.css';
 
 /** From the empty place beside your dust, down between the last lamp and the till, to the counter. */
@@ -13,8 +13,8 @@ export class FuseArrow {
     html: `<svg width="1920" height="1080"><path d="${WAY}"/><path class="point" d="${POINT}"/></svg>`,
   });
 
-  show({ again, fuses, dust }: Run): void {
-    const isUseful = again && !fuses && dust >= FUSE_PRICE;
+  show(run: Run): void {
+    const isUseful = run.again && !run.fuses && run.dust >= fusePrice(run);
     this.el.classList.toggle('there', isUseful);
   }
 }

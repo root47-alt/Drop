@@ -2,30 +2,28 @@
  * Her own lipstick, and the mouths that you have drawn for her. She tries on whatever you look at. The one that you
  * choose she wears in every run from then on.
  */
-import { reach, type Drawn } from '../../art/drawnmouth.ts';
-import { drawMouth } from '../../art/face.ts';
+import type { Drawn } from '../../art/drawnmouth.ts';
 import { COLLECTION } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { cap, doodlePic } from '../../ui/parts.ts';
 import { PINK } from '../../ui/scrawl.ts';
+import { mouthPicture, type MouthFrame } from '../frame/mouthpicture.ts';
 import { onPaper } from '../frame/onpaper.ts';
 import { isWornForGood, wearForGood } from '../hermouth.ts';
 import { drawAnotherMouth } from './anothermouth.ts';
 import type { Showcase } from './showcase.ts';
 
-const PAPER = { width: 118, height: 98 };
+/** Below the paper lies its shadow, so the middle is a little higher than half. */
+const PAPER: MouthFrame = {
+  width: 118,
+  height: 98,
+  middle: { x: 59, y: 46 },
+  room: { width: 60, height: 36 },
+};
 /** From one paper to the next, in pixels, as long as all of them fit into the row. */
 const APART = 110;
 const ROW = 790;
-/** Below the paper lies its shadow, so the middle is a little higher than half. */
-const MIDDLE = { x: 59, y: 46 };
-/** So large a mouth is drawn at most. */
-const ROOM = { width: 60, height: 36 };
-/** Her painted smile, in units of her drawing. */
-const LIPS = { across: { size: 78, middle: 563 }, down: { size: 31, middle: 453 } };
-/** Pixels of the picture for one of the paper. */
-const SHARP = 2;
 
 /** Null: her own lipstick. */
 type Mouth = Drawn | null;
@@ -83,7 +81,7 @@ class MouthPaper {
     nth: number,
   ) {
     const heart = doodlePic('heart', 36, PINK, 30, nth, 'co-kept');
-    this.el = onPaper(h('button.co-mouth', null, picture(mouth), heart), {
+    this.el = onPaper(h('button.co-mouth', null, mouthPicture(mouth, PAPER), heart), {
       seed: nth + 40,
       drop: 5,
       line: 4,
@@ -113,21 +111,4 @@ class MouthPaper {
     const choice = isKept ? h('p', null, g.tr(keepsIt)) : h('p.co-keep', null, g.tr(keepIt), cap('ok'));
     return [...what, h('hr'), choice];
   }
-}
-
-/** It fills the paper, however small it was drawn, and lies in the middle of it. */
-function picture(mouth: Mouth): HTMLElement {
-  const [across, down] = mouth ? [reach(mouth, 0), reach(mouth, 1)] : [LIPS.across, LIPS.down];
-  const scale = Math.min(ROOM.width / Math.max(20, across.size), ROOM.height / Math.max(10, down.size));
-  const canvas = h('canvas', {
-    width: PAPER.width * SHARP,
-    height: PAPER.height * SHARP,
-  }) as HTMLCanvasElement;
-  const ctx = canvas.getContext('2d')!;
-  ctx.scale(SHARP, SHARP);
-  ctx.translate(MIDDLE.x, MIDDLE.y);
-  ctx.scale(scale, scale);
-  ctx.translate(-across.middle, -down.middle);
-  drawMouth(ctx, { shape: 'smile', talk: 0, drawn: mouth, seed: 1 });
-  return canvas;
 }

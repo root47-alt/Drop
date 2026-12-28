@@ -117,7 +117,9 @@
 .tb-sign.low {
   left: 464px;
   width: 966px;
-  top: 970px;
+  top: auto;
+  bottom: 30px;
+  min-height: 80px; /* a sentence that needs two lines pushes it up, not off the screen */
   font-size: 42px;
 }
 .tb-sign small {

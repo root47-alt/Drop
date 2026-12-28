@@ -346,7 +346,8 @@ export const LAMPS = {
     label: 'pairs',
     on: {
       deal: (flare) => flare.shows(flare.round.timer),
-      switch: (flare) => flare.pairs === flare.round.timer && flare.times(4),
+      // What it shows, and not what the others show: a box of bulbs may light it again in the middle of a round.
+      switch: (flare) => flare.pairs === flare.lamp.grown && flare.times(4),
     },
   }),
   doorbell: lamp({
@@ -492,12 +493,13 @@ export const LAMPS = {
       deal: (flare) => flare.volts(flare.lamp.grown),
       switch: (flare) => flare.grow(-flare.lamp.grown),
     },
+    canWork: (_, { grown }) => grown > 0,
   }),
   phone: lamp({
     name: t('Telephone lamp', 'Lámpara teléfono'),
     text: t(
-      'At the switch: amps x3 if a Blackout went back to her this round.',
-      'Al bajar el interruptor: amperes x3 si un Apagón regresó a ella en esta ronda.',
+      'At the switch: amps x3 if she took back a Blackout this round, not the free one.',
+      'Al bajar el interruptor: amperes x3 si en la ronda se quedó con un Apagón, no el gratis.',
     ),
     colour: 'red',
     price: 7,
@@ -603,6 +605,7 @@ export const LAMPS = {
       switch: (flare) => flare.grow(Math.floor(flare.round.meter.volts / 3)),
       deal: (flare) => flare.volts(flare.lamp.grown),
       pair: (flare) => flare.pairs === 1 && flare.grow(-flare.lamp.grown),
+      lost: (flare) => flare.grow(-flare.lamp.grown),
     },
   }),
   lantern: lamp({

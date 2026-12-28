@@ -25,19 +25,25 @@ export function headOf(g: Game, { start, tariff }: Run): HTMLElement {
   );
 }
 
-/** Seven moons: full for a night that was won, crossed out for the one that was not, and what was missing in it. */
+/** Seven moons, and below them how far you came and what was missing. */
 export function nightsOf(g: Game, run: Run): HTMLElement {
+  const night = g.tr(RESULT.night, { n: lastNightOf(run) });
+  return h(
+    'section.fr-nights',
+    null,
+    moonsOf(run),
+    h('div.fr-howfar', null, h('strong', null, night), missing(g, run)),
+  );
+}
+
+/** One for every night of the week: full if it was won, crossed out if not, and pale if it is still ahead. */
+export function moonsOf(run: Run): HTMLElement {
   const last = lastNightOf(run);
   const won = nightsWonIn(run);
   const moons = Array.from({ length: NIGHTS }, (_, night) =>
     moon(night < won ? 'won' : night < last ? 'lost' : 'ahead', night),
   );
-  return h(
-    'section.fr-nights',
-    null,
-    h('span.fr-moons', { html: moons.join('') }),
-    h('div.fr-howfar', null, h('strong', null, g.tr(RESULT.night, { n: last })), missing(g, run)),
-  );
+  return h('span.fr-moons', { html: moons.join('') });
 }
 
 /** Whoever gave up does not want to know. */

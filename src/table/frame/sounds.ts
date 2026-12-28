@@ -20,7 +20,7 @@ const AFTER_THE_FLICK = 90;
 export class FrameSounds {
   private readonly words = new LampWords();
 
-  constructor(private readonly snd: Sound) {}
+  constructor(protected readonly snd: Sound) {}
 
   // ------------------------------------------------------------------ the end of a run
   /** Darkness sits down, and only her eyes are left. */

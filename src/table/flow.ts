@@ -3,6 +3,7 @@ import type { Game } from '../game.ts';
 import { DAILY } from '../content/daily.ts';
 import { RESULT } from '../content/frame.ts';
 import { FIRST_RUN_SEED } from '../content/lessons.ts';
+import { endOfTheDemo, isTheEndOfTheDemo } from '../demo.ts';
 import { afterRun, beginRun, closeBooks, counts, doneSince, keepBooks } from '../rules/books.ts';
 import { dailyOf, daysInARow } from '../rules/daily.ts';
 import type { DeedId } from '../rules/deeds.ts';
@@ -164,8 +165,9 @@ async function playUntilTheEnd(table: CardTable): Promise<void> {
   const { g } = table;
   for (;;) {
     await playNights(table);
-    takeDeedNotesAway(g);
     const plan = g.data.profile.running?.plan ?? planOf(table.run);
+    if (isTheEndOfTheDemo(table.run)) return leave(g, await endOfTheDemo(table), plan);
+    takeDeedNotesAway(g);
     const facts = settleUp(table);
     if (facts.news.ending.isNew && isPlayed(table)) await showEnding(g, facts.news.ending.id);
     if (g.world.black) void lightUp(table); // somebody gave up, or came back to the bill
@@ -186,9 +188,9 @@ const hasJustBegun = ({ phase, round, table }: Run): boolean =>
 
 export const isOver = ({ phase }: Run): boolean => phase === 'won' || phase === 'lost';
 
-/** Night after night, until one of them is lost for good or she has slept seven times. */
+/** Night after night, until one of them is lost for good or she has slept seven times. The demo has four of them. */
 async function playNights(table: CardTable): Promise<void> {
-  while (!isOver(table.run)) {
+  while (!isOver(table.run) && !isTheEndOfTheDemo(table.run)) {
     if (table.run.phase === 'shop') await visitShop(table);
     else await table.playNight();
   }

@@ -5,7 +5,7 @@ import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { kissPrice, socketsForGlass } from '../../rules/kisses.ts';
 import type { Run } from '../../rules/model.ts';
-import { canCarryMore, FUSE_PRICE, MOST_FUSES, rerollPrice } from '../../rules/shop.ts';
+import { canCarryMore, fusePrice, MOST_FUSES, rerollPrice } from '../../rules/shop.ts';
 import { stickerKind } from '../../rules/stickers.ts';
 import { termsOf } from '../../rules/tariffs.ts';
 import { trickKind } from '../../rules/tricks.ts';
@@ -96,7 +96,7 @@ export class Goods {
     return {
       name: this.g.tr(SHOP.fuse),
       text: this.g.tr(run.again ? COUNTER.burnedOut : COUNTER.fuse[termsOf(run.tariff).lampsSheTakes]),
-      price: FUSE_PRICE,
+      price: fusePrice(run),
       picture: spareFuse(),
     };
   }

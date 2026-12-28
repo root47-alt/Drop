@@ -1,5 +1,7 @@
 /** Start of the program: a light grows while everything is loaded, and then the title opens. With ?table=7 a run begins at once. */
+import { DEEDS_HERE } from './edition.ts';
 import { Game, type Scene } from './game.ts';
+import { offerOnly } from './rules/goals.ts';
 import { credits } from './scenes/credits.ts';
 import type { CreditsKind } from './scenes/credits/scenery.ts';
 import { installMenu } from './scenes/menu.ts';
@@ -26,6 +28,7 @@ function firstScene(q: URLSearchParams): Scene {
   return title;
 }
 
+offerOnly(DEEDS_HERE);
 const g = new Game();
 Object.assign(window, { game: g });
 await g.boot(document.getElementById('app')!, showProgress);

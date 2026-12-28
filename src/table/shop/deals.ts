@@ -2,6 +2,7 @@
 import type { LampForSale } from '../../content/watt.ts';
 import { kissPrice } from '../../rules/kisses.ts';
 import type { Choice, Run } from '../../rules/model.ts';
+import { fusePrice } from '../../rules/shop.ts';
 import type { Counter } from './counter.ts';
 import type { Flying } from './flights.ts';
 import { LampView } from './lampview.ts';
@@ -104,7 +105,7 @@ function showFuse(counter: Counter, before: Run): void {
   const { watt, goods, flights, pockets, table } = counter;
   const { fuse } = goods.all;
   pay(counter, before);
-  watt.sellsFuse();
+  watt.sellsFuse(fusePrice(before));
   void flights.carry(fuse.copy(), fuse.place, pockets.placeOfFuse, 0.5).then(() => {
     table.sounds.intoPocket();
     pockets.fill();

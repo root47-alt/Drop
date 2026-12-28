@@ -197,7 +197,8 @@ export interface Stats {
   tricks: number;
   /** Pictures that you have put a sticker on yourself. */
   stuckOn: PictureId[];
-  /** Kisses under glass that you have bought. Every one is dearer than the last. */
+  /** Spare fuses that you have bought, and kisses under glass. Every one is dearer than the last. */
+  fusesBought: number;
   kissesBought: number;
   fullString: boolean;
   /** She stayed sober, but less than a tenth was missing. */

@@ -66,7 +66,7 @@ The long version is `privacy.en.txt`. We found no field on Steam that asks for i
 This is only true as long as nobody adds statistics, crash reports or online scores. Ask before you say yes to a tool that "just counts players". Steam already gives you numbers without names.
 
 - [ ] Play for ten minutes without internet. Everything has to work.
-- [ ] Whoever builds the final version confirms that it blocks connections to the outside. The program of 28 December does: only its own files may be loaded (`electron/main.cjs`). The demo has one button that opens the store page, in Steam or in the browser.
+- [ ] Whoever builds the final version confirms that it blocks connections to the outside. The program of 28 December does: only its own files may be loaded (`electron/main/page.cjs`). The demo has one button that opens the store page, in Steam or in the browser.
 
 ---
 
