@@ -258,8 +258,9 @@
 /* A plate with a slice of toast, on the morning after KNOCK KNOCK. */
 .cr-breakfast {
   position: absolute;
-  left: 1445px;
-  top: 685px;
-  width: 524px;
-  rotate: 3deg;
+  left: 1296px;
+  top: 872px;
+  width: 350px;
+  rotate: 2deg;
+  opacity: 0; /* like the room (credits/scenery.ts) */
 }
