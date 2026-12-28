@@ -79,5 +79,5 @@ function tailOf({ rows, side, mouth: [x, y] }: Speech, colour: string): string {
 const HAND = 48;
 
 /** A corner torn out of her own notebook. It is pink, because white paper belongs to the game. */
-export const torn = (w: number, h: number, seed: number): string =>
-  uri(w, h, paper(w, h, { seed, fill: '#ffd3e2', torn: 'rbl', line: 4, drop: 8, bow: 1.6, ruled: HAND }));
+export const torn = (w: number, h: number, seed: number, ruled = HAND): string =>
+  uri(w, h, paper(w, h, { seed, fill: '#ffd3e2', torn: 'rbl', line: 4, drop: 8, bow: 1.6, ruled }));

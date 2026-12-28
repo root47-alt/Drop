@@ -1,0 +1,105 @@
+/* The end of the demo. She and your lamps stay in the picture, as on the page after a run (result.css). */
+.de-facts {
+  width: 540px;
+  padding: 32px 40px 54px 44px;
+}
+.de-facts .fr-moons {
+  margin-top: 10px;
+}
+.de-facts h3 {
+  color: #4b2a86;
+  font: 400 40px/1 var(--num);
+}
+/* A large number, and what there is so many of. */
+.de-more {
+  display: grid;
+  grid-template-columns: 74px 1fr;
+  align-items: center;
+  gap: 16px;
+  margin-top: 9px;
+}
+.de-more b {
+  color: #d9155a;
+  font: 400 60px/0.8 var(--num);
+  text-align: right;
+}
+.de-more .lying {
+  justify-self: end;
+  width: 1em;
+  text-align: center;
+  rotate: 90deg;
+}
+/* Below her last word, and beside her arm. */
+.de-note {
+  position: absolute;
+  left: 1392px;
+  top: 566px;
+  width: 470px;
+  padding: 58px 46px 20px;
+  color: #4b2a86;
+  background: 0 0 / 100% 100% no-repeat;
+  rotate: 3deg;
+  opacity: 0;
+}
+.de-note.there {
+  opacity: 1;
+  animation: de-note 0.28s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+@keyframes de-note {
+  from {
+    opacity: 0;
+    transform: translateY(46px) rotate(9deg) scale(0.7);
+  }
+}
+.de-note p {
+  font: 400 56px/1 var(--hand);
+  text-wrap: balance;
+}
+.de-note .w,
+.de-note canvas {
+  opacity: 0;
+}
+.de-note .w.in,
+.de-note canvas.in {
+  opacity: 1;
+  transition: opacity 0.16s;
+}
+.de-note canvas {
+  display: block;
+  width: 260px;
+  height: 130px;
+  margin: 4px 0 0 auto;
+}
+/* The buttons. The first one is as wide as the other two together. */
+.de .rs-buttons {
+  left: 580px;
+  right: 16px;
+  gap: 14px;
+}
+.de .store {
+  padding: 18px 76px 24px 40px;
+  font-size: 60px;
+}
+.de .store .kc {
+  position: absolute;
+  right: 26px;
+  top: -14px;
+  background: var(--ink);
+}
+.de .store:not(.sel) .kc {
+  visibility: hidden;
+}
+.de .once-more {
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px 64px 18px 34px;
+  font-size: 58px;
+}
+.de .once-more small {
+  margin: 0 0 0 4px;
+  font-size: 28px;
+}
+.de .title {
+  padding: 14px 60px 18px 32px;
+  font-size: 46px;
+}

@@ -3,6 +3,7 @@
  *
  *   node tools/run/deeds.ts 40               forty runs for each robot
  *   node tools/run/deeds.ts 40 reader blind
+ *   node tools/run/deeds.ts 40 demo          the four nights of the free demo
  *
  * One line for every number a run keeps: what a poor, an ordinary, a good and the best run reached,
  * and then how often each deed was done.
@@ -11,7 +12,7 @@ import { DEED_IDS, isDone, type DeedId } from '../../src/rules/deeds.ts';
 import type { Run } from '../../src/rules/model.ts';
 import { newProfile } from '../../src/rules/profile.ts';
 import { newRun } from '../../src/rules/run.ts';
-import { kindsIn, KINDS, playToTheEnd, useLimitsIn, type Kind } from './kinds.ts';
+import { kindsIn, KINDS, playToTheEnd, useDemoIn, useLimitsIn, type Kind } from './kinds.ts';
 import { newRobot } from './robots.ts';
 
 /** Everything that can be counted when a run is over. */
@@ -45,6 +46,7 @@ const NUMBERS: Record<string, (run: Run) => number> = {
 
 const [count = '40', ...args] = process.argv.slice(2);
 useLimitsIn(args);
+useDemoIn(args);
 for (const kind of kindsIn(args)) report(kind, playRuns(kind, Number(count)));
 
 function playRuns(kind: Kind, runs: number): Run[] {

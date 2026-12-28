@@ -1,12 +1,12 @@
 /** The page after a run: how far you came, what the run has brought, and the button that everybody presses. */
 import { h } from '../engine/dom.ts';
 import type { Key } from '../engine/input.ts';
-import type { Game } from '../game.ts';
 import { Nav } from '../ui/nav.ts';
 import type { CardTable } from './cardtable.ts';
 import { lookBack } from './ending.ts';
 import { aboutAnotherString, aboutEnding, aboutStayingUp } from './frame/about.ts';
 import { Bill, type BillFacts } from './frame/bill.ts';
+import { clearTheTable } from './frame/cleartable.ts';
 import { Dimmer } from './frame/dimmer.ts';
 import { Harvest } from './frame/harvest.ts';
 import { excuseFor, lightsOut, sheSitsUp, sheSleeps, sheStirs } from './frame/herpart.ts';
@@ -45,7 +45,7 @@ class ResultPage {
   private readonly lamps: OwnString;
   private readonly buttons: NextButtons;
   private readonly nav: Nav;
-  private readonly before: Pick<Game['world'], 'strand' | 'backdrop'>;
+  private readonly putTheTableBack: () => void;
   private readonly stopListening: () => void;
   /** Is there when everything has been shown. */
   private shown = Promise.resolve();
@@ -68,7 +68,6 @@ class ResultPage {
       };
     });
     this.root = h(`div.rs.${facts.run.phase}`);
-    this.before = { strand: g.world.strand, backdrop: g.world.backdrop };
     this.room = new Dimmer(table.strand);
     this.sounds = new FrameSounds(g.snd);
     this.bill = new Bill(g, this.sounds, facts);
@@ -78,7 +77,7 @@ class ResultPage {
     this.lamps = new OwnString(table, this.sounds);
     const ways = { mayStayUp: this.isWon, isSameDeal: isOfTheDay };
     this.buttons = new NextButtons(g, this.sounds, ways, (next) => this.choose(next));
-    this.clearTheTable();
+    this.putTheTableBack = clearTheTable(table, this.room);
     this.root.append(this.lamps.el, this.bill.el, this.buttons.el, this.papers);
     this.layBelowThePhoto();
     this.harvest?.fitInto(this.papers.offsetHeight - ROOM_FOR_GOALS);
@@ -189,30 +188,14 @@ class ResultPage {
   }
 
   close(): void {
-    const { g, sleeper } = this.table;
-    sleeper.wakeUp();
     this.stopListening();
     this.nav.end();
     this.lamps.close();
     this.root.remove();
-    this.table.hud.el.classList.remove('rs-away');
-    Object.assign(g.world, this.before, { rim: 0 });
-    g.ui.hush();
+    this.putTheTableBack();
   }
 
   // ------------------------------------------------------------------ the picture
-
-  /** Cards, numbers and papers of the table leave. She stays. */
-  private clearTheTable(): void {
-    const { g, fan, partners, hud } = this.table;
-    fan.clear();
-    partners.clear();
-    g.world.clearCards();
-    hud.say(null);
-    hud.el.classList.add('rs-away');
-    g.world.strand = this.room;
-    g.world.backdrop = null;
-  }
 
   /** What this run has brought. Until then her words hang where that paper goes. */
   private async layOutTheHarvest(): Promise<void> {

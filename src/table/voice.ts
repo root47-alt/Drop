@@ -179,13 +179,19 @@ export class Voice {
   }
 
   /** She has won the whole run, and talks on in the dark. Her face stays as it is: her eyes are the only light there. */
-  gloats(page: HTMLElement, { say, write }: Bark): void {
+  gloats(page: HTMLElement, bark: Bark): void {
+    this.onThePage(page, bark, false);
+  }
+
+  /** Her last word. It belongs to the page, and leaves with it. */
+  hasTheLastWord(page: HTMLElement, bark: Bark): void {
+    this.onThePage(page, bark, true);
+  }
+
+  private onThePage(page: HTMLElement, { say, write }: Bark, stays: boolean): void {
     const text = this.table.g.tr((say ?? write)!);
-    this.bubble.show(
-      { text, tongue: say ? 'say' : 'write', room: BESIDE_THE_BILL, dizzy: 0 },
-      () => {},
-      page,
-    );
+    const tongue = say ? 'say' : 'write';
+    this.bubble.show({ text, tongue, room: BESIDE_THE_BILL, dizzy: 0, stays }, () => {}, page);
   }
 
   /** The side of the table where a paper lies just now: about the rule of the first night (moments/nightcard.ts), about a lamp or a trick (tips.ts), or a lesson that you may still be reading. */
