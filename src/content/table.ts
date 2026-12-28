@@ -110,6 +110,8 @@ export const TABLE = {
   },
   outTonight: t('It is out for tonight.', 'Por esta noche se apagó.'),
   grown: t('So far: +{n}', 'Hasta ahora: +{n}'),
+  /** The number that an egg timer shows in this round. */
+  stopAfter: t('This round: {n} pairs', 'Esta ronda: {n} pares'),
   /** A candle burns down. */
   roundsLeft: t('Rounds left: {n}', 'Rondas que le quedan: {n}'),
   /** She has fallen asleep on the table: the night is won. */

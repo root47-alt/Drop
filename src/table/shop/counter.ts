@@ -5,6 +5,7 @@ import type { Key } from '../../engine/input.ts';
 import type { Game } from '../../game.ts';
 import type { Choice, Run } from '../../rules/model.ts';
 import { lift } from '../../scenes/play.ts';
+import type { Grace } from '../../ui/grace.ts';
 import { Nav } from '../../ui/nav.ts';
 import type { CardTable } from '../cardtable.ts';
 import { loadLamps, type LampPictures } from '../lampart.ts';
@@ -20,7 +21,6 @@ import { MyPockets } from './mypockets.ts';
 import { MyString } from './mystring.ts';
 import { Newspaper } from './newspaper.ts';
 import { Offers } from './offers.ts';
-import { Patience } from './patience.ts';
 import { ShopRoom, walkOver } from './room.ts';
 import { Till } from './till.ts';
 import { Tomorrow } from './tomorrow.ts';
@@ -28,7 +28,12 @@ import { Watt } from './watt.ts';
 import { wayOut } from './wayout.ts';
 import { Wishes } from './wishes.ts';
 
-const WALK_MS = 300;
+/** You come out of the dark, and Watt turns on his light. */
+const LIGHT_ON_MS = 300;
+/** On the way back it goes out first. So nothing that lies here can ever be seen in front of her. */
+const LIGHT_OUT_MS = 170;
+/** Nobody can see something new and want it in less time, also with a mouse. */
+const A_LOOK_MS = 450;
 /** After these something else lies where your hand is: the next thing for sale. */
 const BUYING: readonly Choice['do'][] = ['buy lamp', 'buy trick', 'buy sticker', 'buy fuse', 'reroll'];
 
@@ -46,7 +51,6 @@ export class Counter {
   /** Your pictures, while you choose one for a sticker. */
   album: Album | null = null;
   readonly tomorrow: Tomorrow;
-  readonly patience: Patience;
   private readonly newspaper: Newspaper;
   private readonly fuseArrow = new FuseArrow();
   private readonly wayOut: HTMLElement;
@@ -74,7 +78,6 @@ export class Counter {
     const { g, run, sounds, hud } = table;
     this.g = g;
     this.run = run;
-    this.patience = new Patience(g);
     const wishes = new Wishes(this);
     this.flights = new Flights(g);
     this.offers = new Offers(g, pictures, (offer) => wishes.lamp(offer));
@@ -87,7 +90,7 @@ export class Counter {
     this.pockets = new MyPockets(table, this.flights, (thing) => this.focus(thing));
     this.tomorrow = new Tomorrow(g, run, (note) => wishes.note(note));
     this.newspaper = new Newspaper(g);
-    this.wayOut = wayOut(g, run, () => this.patience.isTooSoon() || this.leave({ do: 'next night' }));
+    this.wayOut = wayOut(g, run, () => this.grace.counts() && this.leave({ do: 'next night' }));
     this.hand = new Hand(this);
     this.hints = new Hints(this);
     this.el.append(
@@ -139,6 +142,11 @@ export class Counter {
     return true;
   }
 
+  /** Something new has just come up: a press may still be meant for what was there before. */
+  get grace(): Grace {
+    return this.nav.grace;
+  }
+
   private goOn(to: HTMLElement | undefined): boolean {
     if (to) this.nav.focus(to);
     return !!to;
@@ -152,15 +160,16 @@ export class Counter {
     g.spot = 'shop';
     table.fan.clear();
     table.partners.clear();
+    table.signs.rest(); // nothing of last night sticks to your lamps any more
     table.sounds.enterShop();
     this.pockets.fill();
     this.pockets.purse.show(run.dust);
     this.refresh();
     this.watt.welcomes();
-    this.patience.begin();
+    this.grace.begin(A_LOOK_MS);
     // Whoever goes on with a saved run here comes out of the dark, not from the table.
-    void lift(g, WALK_MS);
-    await g.dir.tween(WALK_MS, (k) => (this.room.there = k), outQuad);
+    void lift(g, LIGHT_ON_MS);
+    await g.dir.tween(LIGHT_ON_MS, (k) => (this.room.power = k), outQuad);
   }
 
   /** Waits until you go. Everything else that you choose happens at once, while you stay. */
@@ -171,7 +180,7 @@ export class Counter {
   /** Back to the table. Its papers are still about the last night, so they stay away until the new one comes. */
   async close(): Promise<void> {
     const { g, el, room, table } = this;
-    const { strand, hud, sounds } = table;
+    const { hud, sounds } = table;
     this.nav.end();
     this.hand.stopListening();
     this.pockets.close();
@@ -180,10 +189,8 @@ export class Counter {
     g.spot = '';
     sounds.leaveShop();
     table.showOnlyHer();
+    await g.dir.tween(LIGHT_OUT_MS, (k) => (room.power = 1 - k), outQuad);
     this.walkBack();
-    g.world.strand = room;
-    await g.dir.tween(WALK_MS, (k) => (room.there = 1 - k), outQuad);
-    g.world.strand = strand;
     g.ticks.delete(this.tick);
     el.remove();
     hud.el.classList.remove('shop');
@@ -198,7 +205,7 @@ export class Counter {
     void this.table.perform(choice);
     showDeal(this, choice, before, from);
     this.refresh();
-    if (BUYING.includes(choice.do)) this.patience.begin();
+    if (BUYING.includes(choice.do)) this.grace.begin(A_LOOK_MS);
   }
 
   /** Brings prices, papers and lamps up to date. */

@@ -4,6 +4,7 @@ import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { bestWith, type Profile } from '../../rules/profile.ts';
 import { stringKind, type StringId } from '../../rules/strings.ts';
+import { snug } from '../../ui/loud.ts';
 import {
   INK,
   PINK,
@@ -17,18 +18,21 @@ import {
   swash,
   type Doodle,
 } from '../../ui/scrawl.ts';
-import { Garland } from '../frame/garland.ts';
+import { cable, Garland } from '../frame/garland.ts';
 import { onPaper } from '../frame/onpaper.ts';
 import { stampMark } from '../frame/stamp.ts';
 import './stringrow.css';
 
 /** From one line to the next. */
 export const ROW_HEIGHT = 122;
-const CABLE = { width: 806, sag: 20 };
-const LAMP_SIZE = 0.5;
+const CABLE = { width: 588, sag: 18 };
+const LAMP_SIZE = 0.46;
 /** Where the lamps hang on the cable. The short cord keeps them close together. */
-const LAMPS = { from: 0.02, to: 0.5 };
-const SHORT_CORD = { from: 0.06, to: 0.32 };
+const LAMPS = { from: 0, to: 0.42 };
+const SHORT_CORD = { from: 0.07, to: 0.33 };
+
+/** Two lines of a name fit on its tag. A longer one is written smaller. */
+const NAME_HEIGHT = 74;
 
 const VIOLET = '#5b3fae';
 const RED = '#d9155a';
@@ -52,10 +56,12 @@ export class StringRow {
     });
     const extra = extraOf(id);
     if (extra) this.lamps.el.append(extra);
-    const tag = h('div.sr-tag', null, h('b', null, g.tr(stringKind(id).name)));
+    const name = h('b', null, g.tr(stringKind(id).name));
+    const tag = h('div.sr-tag', null, name);
     tag.append(isOpen ? bestStamp(g, g.data.profile, id, nth) : padlock());
     this.el = h(`div.sr${isOpen ? '' : '.locked'}`, { style: `--nth:${nth}`, onclick: onPick });
     this.el.append(brushStroke(nth), this.lamps.el, tag, ...pegs());
+    requestAnimationFrame(() => snug(name, NAME_HEIGHT, name.clientWidth));
     onPaper(tag, { seed: nth * 7 + 3, fill: isOpen ? '#fff3dc' : '#b7a9cc', drop: 6, line: 4.5 });
   }
 
@@ -74,6 +80,10 @@ export class StringRow {
     );
   }
 }
+
+/** A line for a string that nobody has heard of yet. There is room for it. */
+export const emptyLine = (nth: number): HTMLElement =>
+  h('div.sr.empty', { style: `--nth:${nth}` }, h('span', { html: cable(CABLE.width, CABLE.sag) }));
 
 /** Won on which tariff, how far without winning, or nothing at all yet. */
 function bestStamp(g: Game, profile: Profile, id: StringId, seed: number): HTMLElement {
@@ -112,12 +122,12 @@ function stickers(): string {
 /** A brush stroke behind the tag, as behind the chosen word of the title. The lamps keep the dark to shine in. */
 const brushStroke = (seed: number): HTMLElement =>
   h('span.sr-stroke', {
-    html: svg(436, 134, swash(436, 134, { seed: seed + 4, fill: PINK, edge: INK, dry: 9 })),
+    html: svg(398, 134, swash(398, 134, { seed: seed + 4, fill: PINK, edge: INK, dry: 9 })),
   });
 
 /** At the edges of the tag: the name begins right beside the first one. */
 const pegs = (): HTMLElement[] =>
-  [444, 762].map((x, nth) => h('i.sr-peg', { style: `left:${x}px`, html: svg(60, 110, peg(nth + 2)) }));
+  [262, 548].map((x, nth) => h('i.sr-peg', { style: `left:${x}px`, html: svg(60, 110, peg(nth + 2)) }));
 
 function padlock(): HTMLElement {
   const bow = line(

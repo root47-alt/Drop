@@ -10,7 +10,8 @@ import { lampKind, type LampId } from '../../src/rules/lamps.ts';
 import type { Run } from '../../src/rules/model.ts';
 import { LIMITS, startNight } from '../../src/rules/night.ts';
 import { newRun } from '../../src/rules/run.ts';
-import { ALL_SPECIAL_LAMPS, newRobot, SOON, tryString, type Trial } from './robots.ts';
+import { SOON, tryString, type Trial } from './outlook.ts';
+import { ALL_SPECIAL_LAMPS, newRobot } from './robots.ts';
 
 interface Found {
   lamps: LampId[];

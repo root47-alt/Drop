@@ -153,6 +153,7 @@ export class WordBubbles {
   }
 }
 
-function bubbleShape(fill: string): string {
+/** Also for the pictures of the comic (pause/props.ts). */
+export function bubbleShape(fill: string): string {
   return svg(WIDTH, HEIGHT, area(OUTLINE, fill, false) + edges(OUTLINE, 9, 4, 5));
 }

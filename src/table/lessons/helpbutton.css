@@ -1,0 +1,30 @@
+/* The question mark below the menu button (helpbutton.ts). */
+.corner.help {
+  left: 32px;
+  top: 138px;
+  width: 84px;
+  height: 84px;
+  padding: 0;
+  font: 400 62px/84px var(--num);
+  text-align: center;
+  color: var(--cream);
+}
+.corner.help:hover,
+.corner.help.sel {
+  opacity: 1;
+}
+.tb.gone .corner.help {
+  pointer-events: none;
+}
+.nook.help {
+  left: 128px;
+  top: 146px;
+}
+.corner.help:is(:hover, .sel) + .nook {
+  opacity: 1;
+  transform: rotate(-1.4deg);
+}
+/* Whoever plays with the mouse has the keys right beside it. */
+html:not([data-input='touch']) .nook.help .kc {
+  display: inline-block;
+}

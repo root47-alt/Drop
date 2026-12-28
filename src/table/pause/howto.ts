@@ -1,35 +1,53 @@
-/** How it works, as a comic. One page is a round, the other one a night. */
-import { HOW_IT_WORKS } from '../../content/frame.ts';
+/** How it works, as a comic of a few pages with four panels each. The words: src/content/howto.ts, the pictures: panels.ts. */
+import { HOW_IT_WORKS, type PanelWords } from '../../content/howto.ts';
 import { h } from '../../engine/dom.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
+import { BRIBE } from '../../rules/round.ts';
+import { firstCardIsFree, HARDEST_TARIFF } from '../../rules/tariffs.ts';
 import { snug } from '../../ui/loud.ts';
+import type { Dir } from '../../ui/nav.ts';
 import { btn, lettering, win, type Pane } from '../../ui/parts.ts';
 import { edges, svg } from '../../ui/scrawl.ts';
 import { M } from '../../ui/strings_menu.ts';
 import { loadLampMeasures } from '../frame/hanglamp.ts';
 import { loadLamps, type LampPictures } from '../lampart.ts';
-import { FRAME, PICTURES, type PanelId } from './panels.ts';
+import { withMarks } from '../lessons/marks.ts';
+import { PICTURES, type PanelId } from './panels.ts';
+import { FRAME } from './props.ts';
+import { standStill } from './still.ts';
 import './howto.css';
 
 interface Page {
   title: T;
-  panels: Partial<Record<PanelId, T>>;
+  panels: Partial<Record<PanelId, PanelWords>>;
 }
 
-const { round, roundSteps, night, nightSteps } = HOW_IT_WORKS;
-const PAGES: readonly [Page, Page] = [
-  { title: round, panels: roundSteps },
-  { title: night, panels: nightSteps },
-];
+const PAGES: readonly Page[] = Object.values(HOW_IT_WORKS);
 /** The words of a panel are never higher than this. */
 const WORDS_HIGH = 262;
 const TURN_MS = 190;
+
+/** What stands between braces in the words. */
+const NUMBERS = { bribe: BRIBE, tariff: tariffWithoutFreeCard() };
+
+/** The first tariff with which even the first card of a round costs something. */
+function tariffWithoutFreeCard(): number {
+  const tariffs = Array.from({ length: HARDEST_TARIFF }, (_, i) => i + 1);
+  return tariffs.find((tariff) => !firstCardIsFree(tariff)) ?? HARDEST_TARIFF;
+}
 
 /** Resolves when the reader has had enough. */
 export async function openHowItWorks(g: Game): Promise<void> {
   const [lamps] = await Promise.all([loadLamps(g.gfx), loadLampMeasures()]);
   await new Comic(g, lamps).closed;
+}
+
+/** The same from the table or out of a scene, which stands still meanwhile. */
+export async function lookItUp(g: Game): Promise<void> {
+  standStill(g, true);
+  await openHowItWorks(g);
+  standStill(g, false);
 }
 
 class Comic {
@@ -45,30 +63,40 @@ class Comic {
       ...{ w: 1820, h: 1000, y: 40, rot: -0.5, tape: false, cls: 'hw' },
       sheet: { seed: 15, torn: 'b', drop: 16 },
       first: (page) => page.querySelector<HTMLElement>('.hot'),
-      turn: () => this.turn(),
+      turn: (by) => this.turn(by),
+      edge: (towards) => this.leafOver(towards),
     });
     this.closed = this.sheet.done;
     this.write();
   }
 
-  /** There are only two pages, so both directions lead to the other one. */
-  private turn(): void {
-    this.at = 1 - this.at;
+  /** `by`: 1 leads to the next page, -1 to the one before. Before the first and after the last one there is nothing. */
+  private turn(by: number): void {
+    const next = this.at + by;
+    if (!PAGES[next]) return this.refuse(by);
+    this.at = next;
     this.g.snd.sfx('page');
     this.write();
     const { nav, page } = this.sheet;
     if (this.g.input.mode === 'keys') nav.focus(page.querySelector<HTMLElement>('.hot'), true);
-    const from = this.at ? 'translateX(120px) rotate(1.5deg)' : 'translateX(-120px) rotate(-1.5deg)';
-    this.page.animate(
-      [
-        { transform: from, opacity: 0.2 },
-        { transform: 'none', opacity: 1 },
-      ],
-      {
-        duration: TURN_MS,
-        easing: 'cubic-bezier(.2,1.2,.4,1)',
-      },
-    );
+    nav.grace.begin();
+    this.page.animate([{ transform: `translateX(${by * 120}px) rotate(${by * 1.5}deg)`, opacity: 0.2 }, {}], {
+      duration: TURN_MS,
+      easing: 'cubic-bezier(.2,1.2,.4,1)',
+    });
+  }
+
+  /** Where the buttons end, the arrow keys go on with the next page. */
+  private leafOver(towards: Dir): boolean {
+    if (towards === 'up' || towards === 'down') return false;
+    this.turn(towards === 'right' ? 1 : -1);
+    return true;
+  }
+
+  /** There is no page on this side. */
+  private refuse(by: number): void {
+    this.g.snd.sfx('ui_deny');
+    this.page.animate([{}, { transform: `translateX(${by * -18}px)` }, {}], 160);
   }
 
   private get page(): HTMLElement {
@@ -79,20 +107,20 @@ class Comic {
     const { g, at, sheet } = this;
     const { title, panels } = PAGES[at];
     sheet.page.querySelector('.hw-page')?.remove();
-    const strip = (Object.entries(panels) as [PanelId, T][]).map(([id, words]) => this.panel(id, words));
+    const entries = Object.entries(panels) as [PanelId, PanelWords][];
     sheet.page.append(
       h(
         'div.hw-page',
         null,
-        h('h1', null, lettering(g.tr(title), 3)),
-        h('div.hw-strip', null, ...strip),
+        h('h1', null, lettering(g.tr(title), 3), h('small', null, `${at + 1} / ${PAGES.length}`)),
+        h('div.hw-strip', null, ...entries.map(([id, words]) => this.panel(id, words))),
         this.buttons(),
       ),
     );
-    for (const words of this.page.querySelectorAll<HTMLElement>('.hw-panel p')) snug(words, WORDS_HIGH);
+    for (const words of this.page.querySelectorAll<HTMLElement>('.hw-words')) snug(words, WORDS_HIGH);
   }
 
-  private panel(id: PanelId, words: T): HTMLElement {
+  private panel(id: PanelId, { words, small }: PanelWords): HTMLElement {
     const { g, lamps } = this;
     const { width, height } = FRAME;
     const corners = [
@@ -106,18 +134,23 @@ class Comic {
       'div.hw-panel',
       null,
       h('div.hw-picture', null, ...PICTURES[id](g, lamps), frame),
-      h('p', null, g.tr(words)),
+      h('div.hw-words', null, this.sentence('p', words), small && this.sentence('p.small', small)),
     );
   }
 
-  /** The pink one leads to the other page, and from the last page back to the game. */
+  private sentence(tag: string, text: T): HTMLElement {
+    return h(tag, null, ...withMarks(this.g.tr(text, NUMBERS)));
+  }
+
+  /** The pink one leads to the next page, and from the last page back to the game. */
   private buttons(): HTMLElement {
     const { g, at, sheet } = this;
-    const other = btn(g.tr(PAGES[1 - at].title), () => this.turn(), {
-      ...{ seed: 5, icon: 'arrow', key: at ? 'prev' : 'next' },
-      cls: at ? 'hw-back' : 'hot',
-    });
-    const close = btn(g.tr(M.back), sheet.close, { seed: 8, key: 'back', cls: at ? 'hot' : 'hw-close' });
-    return h('div.hw-buttons', null, ...(at ? [other, close] : [close, other]));
+    const [before, next] = [PAGES[at - 1], PAGES[at + 1]];
+    const back =
+      before && btn('', () => this.turn(-1), { seed: 5, icon: 'arrow', key: 'prev', cls: 'hw-back' });
+    const close = btn(g.tr(M.back), sheet.close, { seed: 8, key: 'back', cls: next ? 'hw-close' : 'hot' });
+    const on =
+      next && btn(g.tr(next.title), () => this.turn(1), { seed: 5, icon: 'arrow', key: 'next', cls: 'hot' });
+    return h('div.hw-buttons', null, back, close, on);
   }
 }

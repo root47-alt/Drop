@@ -97,6 +97,8 @@ export interface Round {
   /** The parts that pointed last. The same ones never point twice in a row. */
   pointedLast: string;
   meter: Meter;
+  /** Pictures you can see in her fan all round long. */
+  openPictures: PictureId[];
   /** Pairs you have made in this round, and the pictures that lie on the table. */
   pairs: number;
   onTable: Picture[];
@@ -113,6 +115,8 @@ export interface Round {
   talks: number;
   wordClaims: WordClaim[];
   rightWord: Word;
+  /** The number on the egg timer: it rings after so many pairs. 0: there is none on your string. */
+  timer: number;
   /** What tricks and gifts have changed in this round. */
   magic: Magic;
 }
@@ -122,7 +126,7 @@ export interface Magic {
   honest: boolean;
   /** You see who is lying about this card. */
   seesLies: boolean;
-  /** This part tells only the truth, for so many more cards. */
+  /** This part tells only the truth, so many more times. */
   sweet: Part | null;
   sweetCards: number;
   /** If you lose this round, half the charge still reaches her. */
@@ -258,7 +262,8 @@ export type Choice =
   | { do: 'bribe'; part: Part }
   | { do: 'give up' }
   | { do: 'give'; socket: number }
-  | { do: 'trick'; trick: TrickId; card?: number; socket?: number; part?: Part }
+  /** `from`: the lipstick moves the kiss on this socket, if she has kissed more than one lamp. */
+  | { do: 'trick'; trick: TrickId; card?: number; socket?: number; part?: Part; from?: number }
   /** Nothing can save this night any more: she stays awake, and the morning comes at once. */
   | { do: 'call it a night' }
   | { do: 'buy lamp'; offer: number; socket: number }
@@ -314,7 +319,7 @@ export type Event =
   | { type: 'burned down'; socket: number; lamp: LampId }
   | { type: 'gift'; socket: number; lamp: LampId }
   | { type: 'trick'; trick: TrickId; card?: number; socket?: number; part?: Part }
-  | { type: 'kiss moves'; kissed: number[] }
+  | { type: 'kiss moves'; kissed: number[]; to: number }
   /** Watt has put a kiss under glass on this lamp. */
   | { type: 'kiss under glass'; socket: number; lamp: LampId }
   /** `sentences`: so many things she says in her sleep. */
@@ -331,4 +336,6 @@ export interface LampChange {
   dust: number;
   grown: number;
   broke: boolean;
+  /** An egg timer shows a new number. */
+  shows?: number;
 }

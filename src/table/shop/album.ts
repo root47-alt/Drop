@@ -11,10 +11,11 @@ import { btn } from '../../ui/parts.ts';
 import { stickerUrl } from '../stickerart.ts';
 import type { Place } from './flights.ts';
 import { inColours } from './paper.ts';
-import { A_LOOK_MS } from './patience.ts';
 import './album.css';
 
 const IN_A_ROW = 6;
+/** Until then a press means nothing: it is the second half of a double click on the sticker. */
+const DOUBLE_CLICK_MS = 450;
 /** The sticker is shown on its picture for a moment before the pictures go away. */
 const ADMIRE_MS = 620;
 
@@ -68,20 +69,20 @@ export class Album {
   }
 
   /** Lets you choose. Resolves with null if you have changed your mind. */
-  async ask(): Promise<number | null> {
-    const back = (): void => this.answer(null);
-    this.nav = new Nav(this.g, this.el, {
+  ask(): Promise<number | null> {
+    const nav = new Nav(this.g, this.el, {
       modal: true,
-      back,
+      back: () => this.answer(null),
       first: () => this.cards[0],
       rows: () => [this.cards.slice(0, IN_A_ROW), this.cards.slice(IN_A_ROW), [this.notNow]],
     });
-    // Until then a press means nothing: it is the second half of a double click on the sticker.
-    await this.g.dir.wait(A_LOOK_MS);
+    this.nav = nav;
+    nav.grace.begin(DOUBLE_CLICK_MS);
     return new Promise((resolve) => {
       this.answer = (picture) => {
+        if (!nav.grace.counts()) return;
         this.answer = () => {};
-        this.nav!.end();
+        nav.end();
         resolve(picture);
       };
     });

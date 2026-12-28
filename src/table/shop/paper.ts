@@ -50,6 +50,12 @@ export function inColours(text: string): (Node | string)[] {
   return pieces.map((piece, i) => (i % 2 ? h(`b.${unitOf(piece)}`, null, piece) : piece));
 }
 
+/** The first number of a sentence, in its colour: what a lamp does, in one word. */
+export function firstNumber(text: string): HTMLElement | null {
+  const number = NUMBERS.exec(text)?.[0];
+  return number ? h(`b.${unitOf(number)}`, null, number) : null;
+}
+
 function unitOf(number: string): 'times' | 'volts' | 'amps' {
   if (number.startsWith('x')) return 'times';
   return number.endsWith('V') ? 'volts' : 'amps';

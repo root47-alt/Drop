@@ -6,11 +6,11 @@ import { COUNTER } from '../../content/counter.ts';
 import { SHOP } from '../../content/shop.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
-import { houseRule, payFor, type HouseRuleId } from '../../rules/houserules.ts';
+import { houseRule, type HouseRuleId } from '../../rules/houserules.ts';
 import type { Run } from '../../rules/model.ts';
+import { dustWith, limitWith } from '../../rules/night.ts';
 import { at, edges, line, PAPER, PINK, poly, svg } from '../../ui/scrawl.ts';
 import { amount } from '../numbers.ts';
-import { tomorrowWith } from './ahead.ts';
 import { inColours, keepOnPaper } from './paper.ts';
 import { onScrap } from './scrap.ts';
 import './notes.css';
@@ -47,15 +47,15 @@ export class Notes {
 function oneNote(g: Game, run: Run, note: number, take: () => void): HTMLButtonElement {
   const rules = run.shop!.notes[note];
   const isTheOnlyOne = run.shop!.notes.length === 1;
-  const dust = run.again ? 0 : payFor(rules);
+  const dust = dustWith(run, rules);
   const el = h(
-    'button.sp-note',
+    `button.sp-note${rules.length > 1 ? '.two-rules' : ''}`,
     { onclick: take, disabled: isTheOnlyOne },
     h('i.sp-tick', { html: tickBox(note) }),
     dust > 0 && reward(dust, note),
     ...rules.map((id) => ruleText(g, id)),
     rules.length === 1 && h('p.advice', null, g.tr(houseRule(rules[0]).advice)),
-    limitLine(g, tomorrowWith(run, note).limit),
+    limitLine(g, limitWith(run, rules)),
   ) as HTMLButtonElement;
   keepOnPaper(el, 33 + note);
   return el;
@@ -64,7 +64,7 @@ function oneNote(g: Game, run: Run, note: number, take: () => void): HTMLButtonE
 function ruleText(g: Game, id: HouseRuleId): HTMLElement {
   const { name, text, limit } = houseRule(id);
   const words = limit ? withoutLastSentence(g.tr(text)) : g.tr(text);
-  return h('div.sp-rule', null, h('b', null, g.tr(name)), h('p', null, ...inColours(words)));
+  return h('div.sp-rule', null, h('b', null, g.tr(name)), ' ', h('p', null, ...inColours(words)));
 }
 
 /** The last sentence of these house rules says how much she can take. Here stands the number itself. */

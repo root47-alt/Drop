@@ -39,8 +39,8 @@ export const TRICKS = {
   sugar: {
     name: t('Sugar water', 'Agua con azúcar'),
     text: t(
-      'One part of her tells only the truth for three cards.',
-      'Una parte de ella dice solo la verdad durante tres cartas.',
+      'One part of her tells the truth the next three times it points.',
+      'Una parte de ella dice la verdad las próximas tres veces que señale.',
     ),
     price: 2,
     target: 'part',

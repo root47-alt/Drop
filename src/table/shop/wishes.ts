@@ -12,7 +12,7 @@ export class Wishes {
 
   /** A press that was meant for something else, or a finger that only wants to look. */
   private isNoWish(thing: HTMLElement): boolean {
-    return this.counter.patience.isTooSoon() || this.counter.onlyLooks(thing);
+    return !this.counter.grace.counts() || this.counter.onlyLooks(thing);
   }
 
   /** A lamp from Watt's cable, for the first free socket. */

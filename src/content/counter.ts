@@ -6,8 +6,8 @@ export const COUNTER = {
   or: t('or', 'o'),
   /** Below the name of a lamp: its color, and what the color does with her. */
   oneMoreLie: t('{colour}: +1 lie', '{colour}: +1 mentira'),
-  /** The same for a lamp that has all four. */
-  oneMoreLieEach: t('{colour}: +1 lie each', '{colour}: +1 mentira cada uno'),
+  /** The same below all four signs, for a lamp that has every color. */
+  oneMoreLieEach: t('each: +1 lie', 'cada una: +1 mentira'),
   /** What a lamp does as your string hangs now, if its own sentence does not say the number. */
   now: t('Now: {what}', 'Ahora: {what}'),
   /** The same for a lamp that you have not bought yet. */

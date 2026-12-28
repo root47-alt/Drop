@@ -13,6 +13,7 @@ import { isLastNight } from './night.ts';
 import { PICTURES, type PictureId } from './pictures.ts';
 import { darkSockets } from './sockets.ts';
 import type { StickerId } from './stickers.ts';
+import { firstCardIsFree } from './tariffs.ts';
 
 /** The moments at which lamps answer, always from left to right. */
 export type Moment =
@@ -64,6 +65,8 @@ export interface Flare {
   times(factor: number): void;
   dust(more: number): void;
   grow(by: number): void;
+  /** The lamp wears this number until the next round. */
+  shows(number: number): void;
   /** The lamp is gone for good. */
   breaks(): void;
 }
@@ -76,9 +79,11 @@ export interface LampKind {
   price: number;
   /** Watt has it only after this deed. Without one it is there from the first run on. */
   deed?: DeedId;
-  /** Growing lamps carry a label with what they have collected. */
-  label?: 'V' | 'A';
-  /** It burns down after so many rounds. */
+  /** It lives on the free first card. Watt does not sell it on a tariff that has none. */
+  needsFreeCard?: boolean;
+  /** Growing lamps carry a label with what they have collected, an egg timer one with the number it shows. */
+  label?: 'V' | 'A' | 'pairs';
+  /** It burns down after so many rounds. `grown` says how many are left. */
   burnsFor?: number;
   on: Partial<Record<Moment, (flare: Flare) => void>>;
   /** Can it do anything at all in the round that has just been dealt? Most lamps always can. */
@@ -311,10 +316,17 @@ export const LAMPS = {
   // Stopping early.
   timer: lamp({
     name: t('Egg timer', 'Reloj de cocina'),
-    text: t('Switch after exactly three pairs: x4.', 'Interruptor justo después de tres pares: x4.'),
+    text: t(
+      'Shows a new number every round. Switch after exactly so many pairs: x4.',
+      'Cada ronda muestra otro número. Interruptor justo después de esos pares: x4.',
+    ),
     colour: 'rose',
-    price: 7,
-    on: { switch: (flare) => flare.pairs === 3 && flare.times(4) },
+    price: 6,
+    label: 'pairs',
+    on: {
+      deal: (flare) => flare.shows(flare.round.timer),
+      switch: (flare) => flare.pairs === flare.round.timer && flare.times(4),
+    },
   }),
   doorbell: lamp({
     name: t('Doorbell', 'Timbre'),
@@ -431,6 +443,7 @@ export const LAMPS = {
     text: t('Take the Blackout as your free card: +8 A.', 'Saca el Apagón como carta gratis: +8 A.'),
     colour: 'violet',
     price: 5,
+    needsFreeCard: true,
     on: { blackout: (flare) => flare.free && flare.amps(8) },
     canWork: ({ table }) => table.free,
   }),
@@ -544,8 +557,8 @@ export const LAMPS = {
   globe: lamp({
     name: t('Snow globe', 'Bola de nieve'),
     text: t(
-      'A third of your volts stays for the next round.',
-      'Un tercio de tus voltios se queda para la siguiente ronda.',
+      'Switch: a third of your volts stays for the next round.',
+      'Interruptor: un tercio de tus voltios se queda para la siguiente ronda.',
     ),
     colour: 'clear',
     price: 5,
@@ -816,6 +829,10 @@ export const LAMP_IDS = Object.keys(LAMPS) as LampId[];
 export const PLAIN_LAMPS: readonly LampId[] = ['warm', 'red', 'rose', 'mint', 'violet'];
 
 export const lampKind = (id: LampId): LampKind => LAMPS[id];
+
+/** Can Watt sell this lamp on this tariff? A plain bulb hangs on every string already. */
+export const isForSale = (id: LampId, tariff: number): boolean =>
+  !PLAIN_LAMPS.includes(id) && (!lampKind(id).needsFreeCard || firstCardIsFree(tariff));
 
 const litLamps = (run: Run): Lamp[] => run.sockets.filter((lamp): lamp is Lamp => !!lamp && !lamp.dark);
 

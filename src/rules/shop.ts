@@ -1,5 +1,5 @@
 /** Watt's lamp shop, between the nights. He sells light, and he buys dust. */
-import { HOUSE_RULE_IDS, houseRule, payFor, type HouseRuleId } from './houserules.ts';
+import { payFor, possibleRules, type HouseRuleId } from './houserules.ts';
 import { kissPrice, putUnderGlass } from './kisses.ts';
 import { lampKind, type LampId } from './lamps.ts';
 import type { Run, Session, Shop, Wares } from './model.ts';
@@ -86,12 +86,12 @@ function putOutFreshGoods({ random, shop, fresh }: Run, canMakeRoom: boolean): v
   shop.fresh.tricks.push(shop.trick);
 }
 
-/** From the third night on she writes two notes and you choose one, the kinder note first. On the hardest nights there are two rules on each. */
+/** She writes two notes and you choose one, the kinder note first. On the hardest nights there are two rules on each. */
 function writeNotes(run: Run): HouseRuleId[][] {
   const night = run.night + 1;
   if (night < houseRulesFrom(run.tariff)) return [[]];
   const count = night >= NIGHTS ? 2 : night === NIGHTS - 1 ? houseRulesOnLastNight(run.tariff) : 1;
-  const possible = HOUSE_RULE_IDS.filter((id) => houseRule(id).from <= Math.max(2, night));
+  const possible = possibleRules(run, night);
   const fresh = possible.filter((id) => !run.pastRules.includes(id));
   const rules = pickSome(run.random, fresh.length >= count * 2 ? fresh : possible, count * 2);
   return [rules.slice(0, count), rules.slice(count)].sort((a, b) => payFor(a) - payFor(b));

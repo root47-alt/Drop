@@ -1,6 +1,6 @@
 /** One night: she can take a certain amount of light, and you have a few rounds to make her dizzy. */
 import { fire, strengthOf } from './flares.ts';
-import { houseRule, isTonight, payFor } from './houserules.ts';
+import { houseRule, isTonight, payFor, type HouseRuleId } from './houserules.ts';
 import { lampKind } from './lamps.ts';
 import type { Run, Session } from './model.ts';
 import { dealRound } from './round.ts';
@@ -13,10 +13,16 @@ export const NIGHTS = 7;
 export const ROUNDS = 4;
 export const SOCKETS = 8;
 
-/** She trains every day: watts she can take, night by night. */
-export const LIMITS = [60, 150, 420, 1200, 3500, 10000, 26000];
+/**
+ * She trains every day: watts she can take, night by night.
+ * A quarter or half of them, more or less, is a round number again: then what stands on her notes is true to the watt.
+ */
+export const LIMITS = [60, 160, 560, 2000, 6000, 20000, 60000];
 /** After the week she can take twice as much every night. */
 const ENDLESS_GROWTH = 2;
+
+/** On the last night every dust that a note would have paid makes her so much weaker instead. */
+const WEAKER_FOR_EVERY_DUST = 0.05;
 
 const DUST_FOR_A_NIGHT = 4;
 const DUST_FOR_AN_UNUSED_ROUND = 1;
@@ -44,21 +50,41 @@ const TALKATIVE: readonly number[] = [3, 8, 20];
 /** From this night on (counted from 0) it takes some skill to win with only a few lamps. */
 const HARD_WITHOUT_LIGHT = 3;
 
-export const isLastNight = (run: Run): boolean => run.night === NIGHTS - 1;
+const LAST_NIGHT = NIGHTS - 1;
+export const isLastNight = (run: Run): boolean => run.night === LAST_NIGHT;
 
-function limitOf(run: Run): number {
-  const inTheWeek = LIMITS[Math.min(run.night, NIGHTS - 1)];
-  const beyond = ENDLESS_GROWTH ** Math.max(0, run.night - NIGHTS + 1);
-  const rules = run.tonight.reduce((factor, id) => factor * (houseRule(id).limit ?? 1), 1);
+/** The night that comes after this shop. */
+export const nightAfterTheShop = (run: Run): number => (run.again ? run.night : run.night + 1);
+
+/** Watts she can take in the night after this shop, if she holds these house rules. */
+export const limitWith = (run: Run, rules: readonly HouseRuleId[]): number =>
+  limitOf(run, nightAfterTheShop(run), rules);
+
+/** Dust for daring to choose these house rules in this shop. On the last night dust is worth nothing: there daring makes her weaker. */
+export const dustWith = (run: Run, rules: readonly HouseRuleId[]): number =>
+  run.again || nightAfterTheShop(run) === LAST_NIGHT ? 0 : payFor(rules);
+
+function limitOf(run: Run, night: number, rules: readonly HouseRuleId[]): number {
+  const inTheWeek = LIMITS[Math.min(night, LAST_NIGHT)];
+  const beyond = ENDLESS_GROWTH ** Math.max(0, night - LAST_NIGHT);
+  const nastiness = rules.reduce((factor, id) => factor * (houseRule(id).limit ?? 1), 1);
+  const daring = night === LAST_NIGHT ? 1 - WEAKER_FOR_EVERY_DUST * payFor(rules) : 1;
   const start = stringKind(run.start).limit ?? 1;
-  return Math.round(inTheWeek * beyond * rules * start * limitFactor(run.tariff));
+  return roundly(inTheWeek * beyond * nastiness * daring * start * limitFactor(run.tariff));
+}
+
+/** Two figures are enough: 14,062 W would be hard to compare with anything. */
+function roundly(watts: number): number {
+  const step = 10 ** Math.max(0, Math.floor(Math.log10(watts)) - 1);
+  return Math.round(watts / step) * step;
 }
 
 export function startNight(session: Session): void {
   const { run, tell } = session;
-  const paid = run.again ? 0 : payFor(run.tomorrow);
+  const daring = run.again ? 0 : payFor(run.tomorrow);
+  const paid = isLastNight(run) ? 0 : daring;
   run.dust += paid;
-  if (paid) run.stats.paidNotes++;
+  if (daring) run.stats.paidNotes++;
   run.shop = null;
   run.tonight = run.tomorrow;
   run.tomorrow = [];
@@ -71,7 +97,7 @@ export function startNight(session: Session): void {
   run.inARow = 0;
   run.rounds = isTonight(run, 'hurry') ? 3 : (stringKind(run.start).rounds ?? ROUNDS);
   run.head = 0;
-  run.limit = limitOf(run);
+  run.limit = limitOf(run, run.night, run.tonight);
   for (const lamp of run.sockets) if (lamp) lamp.dark = false;
   run.table.kissed = [];
   tell({ type: 'night', night: run.night, limit: run.limit, rules: run.tonight, paid });
@@ -87,10 +113,22 @@ export function finishRound(session: Session, watts: number): void {
   run.round++;
   run.stats.bestWatts = Math.max(run.stats.bestWatts, watts);
   if (watts > 0) tell({ type: 'to her head', watts, before, after: run.head, limit: run.limit });
+  burnDown(session);
 
   if (run.head >= run.limit) sheFlops(session);
   else if (run.round < run.rounds) dealRound(session);
   else sheStaysSober(session);
+}
+
+/** Candles live for a few rounds only, except under glass. While they are out they do not burn down. */
+function burnDown({ run, tell }: Session): void {
+  run.sockets.forEach((lamp, socket) => {
+    if (!lamp || lamp.dark || lamp.underGlass || !lampKind(lamp.id).burnsFor) return;
+    lamp.grown--;
+    if (lamp.grown > 0) return;
+    run.sockets[socket] = null;
+    tell({ type: 'burned down', socket, lamp: lamp.id });
+  });
 }
 
 export const overloadDust = (overload: number): number =>

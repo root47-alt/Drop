@@ -1,6 +1,7 @@
 /** Watt's shop behind the counter: the painted room, his neon sign, and the light of everything that hangs there. Your string hangs in front of it. */
 import { texture } from '../../art/load.ts';
 import { SHOP } from '../../content/shop.ts';
+import { lerp } from '../../engine/ease.ts';
 import { place, type Gfx, type Mat, type RGB, type Tex } from '../../engine/gfx.ts';
 import type { Game } from '../../game.ts';
 import type { Lights, World } from '../../scenes/world.ts';
@@ -16,6 +17,8 @@ export interface Shining {
   level: number;
 }
 
+/** What can be seen of the shop while only your own lamps are lit. */
+const NIGHT = 0.05;
 /** Where the light of the lamps meets the counter. */
 const COUNTER_TOP = 876;
 
@@ -32,8 +35,8 @@ async function signFor(gfx: Gfx, name: string): Promise<NeonSign> {
 }
 
 export class ShopRoom implements Lights {
-  /** 0 you are at your table, 1 you are in the shop. */
-  there = 0;
+  /** How much light Watt has turned on: 0 none, 1 all of it. */
+  power = 0;
   /** The lamps on Watt's cable. */
   lamps: readonly Shining[] = [];
 
@@ -59,16 +62,17 @@ export class ShopRoom implements Lights {
   }
 
   draw(view: Mat): void {
-    const { g, there } = this;
-    g.gfx.sprite(this.painting, place(0, 0), { alpha: there });
+    const { g, power } = this;
+    const light = lerp(NIGHT, 1, power);
+    g.gfx.sprite(this.painting, place(0, 0), { tint: [light, light, light] });
     for (const lamp of this.lamps) this.shine(lamp);
-    this.sign.draw(there);
+    this.sign.draw(power);
     this.strand.draw(view);
   }
 
   /** On the wall behind the lamp, and as a pool on the counter below it. */
   private shine({ x, y, colour, level }: Shining): void {
-    const alpha = level * this.there;
+    const alpha = level * this.power;
     if (alpha < 0.02) return;
     this.spot(x, y, 760, 620, colour, 0.34 * alpha);
     this.spot(x, COUNTER_TOP, 520, 90, colour, 0.3 * alpha);
@@ -82,9 +86,9 @@ export class ShopRoom implements Lights {
   }
 }
 
-/** The room takes the place of the bedroom, and she goes on sleeping there, not on Watt's counter. Returns the way back. */
+/** The room takes the place of the bedroom, and she goes on sleeping there, not on Watt's counter. Returns the way back: then she is awake again. */
 export function walkOver(world: World, room: ShopRoom): () => void {
-  const { strand, backdrop, asleep } = world;
+  const { strand, backdrop } = world;
   Object.assign(world, { strand: room, backdrop: null, asleep: null, outside: true, showTable: 0 });
-  return () => Object.assign(world, { strand, backdrop, asleep, outside: false, showTable: 1 });
+  return () => Object.assign(world, { strand, backdrop, outside: false, showTable: 1 });
 }

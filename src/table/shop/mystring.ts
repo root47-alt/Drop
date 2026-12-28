@@ -15,6 +15,7 @@ import { SOCKET_PLACES } from '../strand.ts';
 import type { Flying, Place } from './flights.ts';
 import { friendsOf, lampsOf } from './matches.ts';
 import { HAS_MOVED, paperAbout } from './mylamp.ts';
+import { firstNumber } from './paper.ts';
 import { tagPaper } from './pricetag.ts';
 import { onScrap } from './scrap.ts';
 import './mystring.css';
@@ -118,7 +119,20 @@ export class MyString {
     strand.hangings[socket + 1]?.swing.kick(0.8);
     if (!colourOfSparks) return;
     g.world.burst('dot', ...strand.at(socket), SPARKS, colourOfSparks, LIKE_A_WELDER);
-    void this.greet(lamp.id, socket);
+    void this.greet(lamp.id, socket).then(() => this.answer(lamp));
+  }
+
+  /** It says once what it does: its number rises from the glass. */
+  private answer(lamp: Lamp): void {
+    const { g, run, strand } = this.table;
+    const socket = run.sockets.indexOf(lamp);
+    const number = firstNumber(g.tr(lampKind(lamp.id).text));
+    if (socket < 0 || !number) return;
+    const [x, y] = strand.at(socket);
+    const answer = h('span.sp-answer', { style: { left: `${x}px`, top: `${y}px` } }, number);
+    this.el.append(answer);
+    strand.flare(socket);
+    answer.addEventListener('animationend', () => answer.remove());
   }
 
   /** The lamps that like the new one greet it, from left to right, as they will work at the table. The better it fits, the longer the melody. */
