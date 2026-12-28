@@ -6,6 +6,7 @@ import type { DeedId } from '../../rules/deeds.ts';
 import { rewardOf, type Goal, type Reward } from '../../rules/goals.ts';
 import { broughtBy } from '../frame/brought.ts';
 import type { Exhibit, State } from './exhibit.ts';
+import { colourOf } from './lampcolour.ts';
 import { lampOnCord, stringOnCord, trickOnCord } from './oncord.ts';
 import { howFar, whatItTook } from './ways.ts';
 
@@ -35,5 +36,8 @@ const hungUp = ({ brings: { lamps, tricks, strings } }: Reward, state: State): H
   ...strings.map((id) => stringOnCord(id, state)),
 ];
 
-const linesAbout = (g: Game, reward: Reward): HTMLElement[] =>
-  broughtBy(g, reward).flatMap(({ name, text }) => [h('h2', null, name), h('p', null, text)]);
+function linesAbout(g: Game, reward: Reward): HTMLElement[] {
+  const [lamp] = reward.brings.lamps;
+  const colour = lamp ? colourOf(g, lamp) : null;
+  return broughtBy(g, reward).flatMap(({ name, text }) => [h('h2', null, name, colour), h('p', null, text)]);
+}

@@ -13,6 +13,8 @@ export interface Ware {
   name: T;
   text: T;
   deed?: DeedId;
+  /** What stands beside its name: the colour of a lamp. */
+  sign?: HTMLElement | null;
 }
 
 export function stateOf<Id>(g: Game, { owned, seen }: Met<Id>, id: Id, ware: Ware): State {
@@ -27,7 +29,7 @@ const openGoal = (g: Game, { deed }: Ware): Goal | undefined =>
 /** `memories`: what you have been through with it, if it is yours. */
 export function linesAbout(g: Game, ware: Ware, state: State, ...memories: HTMLElement[]): HTMLElement[] {
   if (state === 'unknown') return [h('h2', null, g.tr(ON_ITS_WAY.notSeen)), h('hr'), whereItIs(g, ware)];
-  const lines = [h('h2', null, g.tr(ware.name)), h('p', null, g.tr(ware.text))];
+  const lines = [h('h2', null, g.tr(ware.name), ware.sign ?? null), h('p', null, g.tr(ware.text))];
   const goal = openGoal(g, ware);
   if (goal) return [...lines, h('hr'), howFar(g, goal)];
   if (state === 'seen') return [...lines, h('hr'), h('p.fr-red', null, g.tr(ON_ITS_WAY.neverYours))];
