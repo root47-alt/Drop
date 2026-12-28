@@ -1,6 +1,6 @@
 /** The way of the arrow keys over the table: nobody should have to search for the switch. */
 import { describe, expect, it } from 'vitest';
-import { beside, middleOf, rowsFrom, type OnTheTable } from '../../src/table/walking.ts';
+import { beside, middleOf, onlyChoices, rowsFrom, type OnTheTable } from '../../src/table/walking.ts';
 
 const cards = ['card 1', 'card 2', 'card 3'];
 const around = { up: ['tube'], left: ['night', 'notebook'], right: ['dust', 'charge'] };
@@ -66,6 +66,13 @@ describe('walking over the table', () => {
     expect(beside('photo', 'right', withTricks)).toEqual(['charge']);
     expect(beside('card 3', 'right', empty)).toEqual(['charge']); // the switch cannot be used yet
     expect(beside('mine', 'left', { ...duel, parts: [] })).toEqual(['notebook']);
+  });
+
+  it('stops at the switch, at the first card and at the lamps while an arrow is held down', () => {
+    const table = onlyChoices(empty);
+    expect(beside('switch', 'right', table)).toEqual([]);
+    expect(beside('card 1', 'left', table)).toEqual([]);
+    expect(rowsOf('card 1', table).map(([first]) => first)).toEqual(['lamp', 'card 1']);
   });
 
   it('goes up and down there, and back to the cards or to the switch', () => {

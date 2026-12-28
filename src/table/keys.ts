@@ -6,7 +6,7 @@ import type { Doubt } from './doubt.ts';
 import type { Duel } from './duel.ts';
 import { tooEarly } from './notnow.ts';
 import type { Spots } from './spots.ts';
-import { beside, middleOf, rowsFrom, type OnTheTable } from './walking.ts';
+import { beside, middleOf, onlyChoices, rowsFrom, type OnTheTable } from './walking.ts';
 
 /** What the table waits for just now (asking.ts). */
 export interface Waiting {
@@ -15,8 +15,6 @@ export interface Waiting {
   readonly duel: Duel | null;
   stepBack: () => void;
 }
-
-const NOTHING_TO_EXPLAIN = { around: { up: [], left: [], right: [] }, pictures: [] } as const;
 
 /** Number keys lift a card, or one of the two words. The same number again takes it. */
 const NUMBERS: readonly Key[] = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9'];
@@ -51,15 +49,17 @@ export class Keys {
     const { pockets, meter } = this.table.hud;
     const { cards, lamps, pictures, around } = this.waiting.spots;
     const { words, parts, gifts } = this.waiting.duel ?? { words: cards, parts: [], gifts: [] };
-    return {
-      ...(this.stopsAtTheEnd ? NOTHING_TO_EXPLAIN : { around, pictures }),
+    const all = {
+      around,
       lamps,
       gifts: gifts.map((socket) => lamps[socket]),
       tricks: pockets.buttons,
       middle: words,
       lever: meter.lever,
       parts,
+      pictures,
     };
+    return this.stopsAtTheEnd ? onlyChoices(all) : all;
   }
 
   /** Whoever holds an arrow down wants to get to the switch or to the last card, and not past them. */

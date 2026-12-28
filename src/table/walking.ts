@@ -25,6 +25,13 @@ export interface OnTheTable<Thing> {
   pictures: readonly Thing[];
 }
 
+/** The same table without the things that only say what they are. */
+export const onlyChoices = <Thing>(table: OnTheTable<Thing>): OnTheTable<Thing> => ({
+  ...table,
+  around: { up: [], left: [], right: [] },
+  pictures: [],
+});
+
 /** Everything in a column has a row of its own. */
 const column = <Thing>(things: readonly Thing[]): Thing[][] => things.map((thing) => [thing]);
 
