@@ -1,7 +1,6 @@
 import { ALL_NIGHTS } from '../allnights.ts';
 import { achievementsOf } from '../content/achievements.ts';
 import { t } from '../content/t.ts';
-import type { Lang } from './i18n.ts';
 import type { Key, PadKind } from './input.ts';
 import type { Game } from '../game.ts';
 
@@ -61,37 +60,6 @@ export function fillScreen(on: boolean): void {
     /* the same */
   }
 }
-
-/** What the game speaks for a player of Steam in this language, as soon as there is a book for it (langs.ts). Everybody else gets English. A new language of the game needs a word here. */
-export const STEAM: Record<string, Lang> = {
-  english: 'en',
-  latam: 'es',
-  spanish: 'es',
-  brazilian: 'pt',
-  portuguese: 'pt',
-  schinese: 'zh',
-  tchinese: 'zh',
-  japanese: 'ja',
-};
-
-/**
- * The keys that our Steam Input layout sends for the buttons of a pad (steam/controller_config, made from this table by `npm run steam:files`).
- * Keys, because they always arrive, whatever Chromium thinks of the pad. These, because nobody plays with them: so the game knows that it was a pad.
- * No F4 (Alt+F4), F5, F10 (opens menus on Windows), F11 (full screen), F12 (Steam's photo).
- */
-export const LAYOUT: Record<string, Key> = {
-  F1: 'ok',
-  F2: 'back',
-  F3: 'light',
-  F6: 'trick',
-  F7: 'note',
-  F8: 'skip',
-  F9: 'menu',
-  PageUp: 'up',
-  PageDown: 'down',
-  Home: 'left',
-  End: 'right',
-};
 
 const TROUBLE = t(
   'Your progress cannot be saved. Is the disk full?',

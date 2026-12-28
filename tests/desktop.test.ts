@@ -3,11 +3,12 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { achievements } from '../src/content/achievements.ts';
 import { LANGS } from '../src/engine/i18n.ts';
 import { spoken } from '../src/engine/langs.ts';
-import { LAYOUT, STEAM } from '../src/engine/shell.ts';
+import { LAYOUT, STEAM } from '../src/engine/steam.ts';
 
 /** What the desktop program does without a window: the save files, and everything in steam/. The window itself is tried by electron/check.mjs. */
 interface Saves {
@@ -458,6 +459,14 @@ describe('files for Steam', () => {
   it('are up to date (if not: npm run steam:files)', () => {
     for (const [f, text] of Object.entries(steam))
       expect(read(path.join(top, 'steam', f)).replaceAll('\r', ''), f).toBe(text);
+  });
+  it('are written by Node alone: nothing in there may need a browser or Vite', () => {
+    const load = `await import(${JSON.stringify(pathToFileURL(path.join(top, 'steam/files.mjs')).href)})`;
+    const { status, stderr } = spawnSync(process.execPath, ['--input-type=module', '-e', load], {
+      encoding: 'utf8',
+      env: { ...process.env, NODE_OPTIONS: '' },
+    });
+    expect(status, stderr).toBe(0);
   });
   it('the upload knows every depot and finds its folder', () => {
     const [app] = all(vdf(steam['app_build.vdf']!), 'AppBuild') as Node[][];

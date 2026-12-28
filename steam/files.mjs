@@ -5,7 +5,7 @@
  *
  *   app_build.vdf, depot_build_*.vdf   what is uploaded (upload.bat, upload.sh)     from electron/config.cjs. With _demo: the same for the free demo
  *   achievements/                      two tables for the import, one to read       from src/content/achievements.ts
- *   controller_config/                 what the buttons of a pad do, Steam Input    from LAYOUT in src/engine/shell.ts and src/content/pad.ts
+ *   controller_config/                 what the buttons of a pad do, Steam Input    from LAYOUT in src/engine/steam.ts and src/content/pad.ts
  *
  * Run it when one of these has changed or when the game has learned a language, and commit the result. tests/desktop.test.ts notices when somebody forgot.
  */
@@ -17,7 +17,7 @@ import { config as names } from '../electron/names.mjs';
 import { achievements } from '../src/content/achievements.ts';
 import { PAD } from '../src/content/pad.ts';
 import { LANGS } from '../src/engine/i18n.ts';
-import { LAYOUT, STEAM } from '../src/engine/shell.ts';
+import { LAYOUT, STEAM } from '../src/engine/steam.ts';
 
 const require = createRequire(import.meta.url),
   config = names(),

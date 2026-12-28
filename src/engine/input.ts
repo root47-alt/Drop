@@ -1,4 +1,4 @@
-import { LAYOUT } from './shell.ts';
+import { LAYOUT } from './steam.ts';
 import type { Pt, Stage } from './stage.ts';
 
 /** `n1` to `n9` are the number keys: the cards in her fan. */
