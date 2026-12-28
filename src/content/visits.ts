@@ -225,8 +225,8 @@ const THE_WARDROBE: readonly Beat[] = [
   { fx: 'thunder' },
   {
     tell: t(
-      '3:04. It has just stopped raining. You have locked the window. It is an experiment.',
-      'Las 3:04. Acaba de dejar de llover. Le pusiste el seguro a la ventana. Es un experimento.',
+      '3:04. It is raining. You have locked the window. It is an experiment.',
+      'Las 3:04. Está lloviendo. Le pusiste el seguro a la ventana. Es un experimento.',
     ),
   },
   { fx: 'knock' },

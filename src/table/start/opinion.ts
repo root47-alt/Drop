@@ -4,6 +4,7 @@ import type { Pose } from '../../content/types.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import type { StringId } from '../../rules/strings.ts';
+import { mouthBetweenRuns, paintHerMouth } from '../hermouth.ts';
 
 /** The table is full of your things, so both her hands are under her chin, where you can see them. */
 const REST: Pose = { eyes: 'calm', mouth: 'smile', ant: 'up', wings: 'open', body: 'sit', hands: 'chin' };
@@ -35,6 +36,7 @@ export class HerOpinion {
 
   constructor(private readonly g: Game) {
     g.world.lumi.pose(REST);
+    paintHerMouth(g, mouthBetweenRuns(g));
   }
 
   /** She looks at what you have picked. */
