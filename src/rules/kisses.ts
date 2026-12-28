@@ -7,19 +7,22 @@ import { isTonight } from './houserules.ts';
 import { lampKind, type LampId } from './lamps.ts';
 import type { Run, Session } from './model.ts';
 import { pickSome } from './random.ts';
-import { actingLamp, copiesItsNeighbour, isLit } from './sockets.ts';
+import { actingLamp, copiesItsNeighbour, timesLit } from './sockets.ts';
 
 /**
- * She kisses lamps that have something to do in this round, and never the same one twice in a row.
+ * She kisses lamps that have something to do in this round, and never the same one twice in a row: a kiss moves on.
+ * Only if she has promised more kisses than there are other lamps, some of them stay where they are.
  * On the very first round she has not thought of it yet.
  */
 export function chooseKisses(run: Run, kissedLast: readonly number[]): number[] {
   if (run.stats.rounds === 0) return [];
-  const count = 1 + (isTonight(run, 'kissyNight') ? 1 : 0) + (isLit(run, 'kisses') ? 1 : 0);
-  const inviting = run.sockets.flatMap((_, socket) =>
-    !kissedLast.includes(socket) && isWorthAKiss(run, socket) ? [socket] : [],
-  );
-  return pickSome(run.random, inviting, count);
+  const count = 1 + (isTonight(run, 'kissyNight') ? 1 : 0) + timesLit(run, 'kisses');
+  const inviting = run.sockets.flatMap((_, socket) => (isWorthAKiss(run, socket) ? [socket] : []));
+  const others = inviting.filter((socket) => !kissedLast.includes(socket));
+  const kisses = pickSome(run.random, others, count);
+  if (count === 1 || kisses.length === count) return kisses;
+  const sameAgain = inviting.filter((socket) => kissedLast.includes(socket));
+  return [...kisses, ...pickSome(run.random, sameAgain, count - kisses.length)];
 }
 
 /** Would it change anything in this round if the lamp in this socket worked twice? */

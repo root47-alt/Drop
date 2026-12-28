@@ -6,7 +6,7 @@ import { chooseKisses } from './kisses.ts';
 import type { Card, Claim, Magic, Picture, Round, Run, Session } from './model.ts';
 import { pickSome, rollBelow, shuffle } from './random.ts';
 import { allFreshSlips } from './slips.ts';
-import { isLit } from './sockets.ts';
+import { timesLit } from './sockets.ts';
 import type { StickerId } from './stickers.ts';
 import { termsOf } from './tariffs.ts';
 
@@ -81,8 +81,9 @@ function dealFan(run: Run): Card[] {
     PICTURES_IN_HER_FAN,
   );
   const fan: Card[] = inFan.map((picture) => ({ picture, open: stickerOf(run, picture) === 'corner' }));
-  const moreOpenCards = (isTonight(run, 'fullMoon') ? 1 : 0) + (isLit(run, 'keyhole') ? 2 : 0);
-  for (const card of pickSome(run.random, fan, moreOpenCards)) card.open = true;
+  const closed = fan.filter((card) => !card.open);
+  const moreOpenCards = (isTonight(run, 'fullMoon') ? 1 : 0) + 2 * timesLit(run, 'keyhole');
+  for (const card of pickSome(run.random, closed, moreOpenCards)) card.open = true;
   const blackouts = isTonight(run, 'twoBlackouts') ? 2 : 1;
   for (let n = 0; n < blackouts; n++) fan.push({ picture: null, open: false });
   return fan;

@@ -49,13 +49,13 @@ describe('house rules', () => {
     }
   });
 
-  it('open book: one more part points before every card, and at every word', () => {
+  it('open book: one more part points before every card, but not at the words: a tariff counts on that', () => {
     const run = nightWith('openBook');
     expect(run.table.claims).toHaveLength(3);
     layCards(run, 'spool', 'cat', 'blackout');
     run.table.free = false;
     take(run, 'blackout');
-    expect(run.table.wordClaims).toHaveLength(3);
+    expect(run.table.wordClaims).toHaveLength(2);
   });
 
   it('loose contact: nobody points at the card for every third pair, and that pair brings 4 amps', () => {
@@ -168,10 +168,12 @@ describe('house rules', () => {
 
 describe('what she writes on her notes', () => {
   it('nothing that would change nothing', () => {
-    const run = tableWith(['moon']);
+    const run = tableWith(['moon', 'ghost']);
     expect(possibleRules(run, 6)).not.toContain('cleanBacks');
     run.pictures[0].sticker = 'bolt';
     expect(possibleRules(run, 6)).toEqual(HOUSE_RULE_IDS);
+    run.sockets[1] = null; // nothing to kiss besides the first one
+    expect(possibleRules(run, 6)).not.toContain('kissyNight');
     run.tariff = HARDEST_TARIFF; // no first card is free there
     expect(possibleRules(run, 6)).not.toContain('coldStart');
     run.sockets = [null, null];
