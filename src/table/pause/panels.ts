@@ -28,10 +28,8 @@ const SMUG: Pose = { eyes: 'sly', mouth: 'grin', ant: 'up', wings: 'open' };
 const BEAMING: Pose = { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' };
 const EMPTY_HANDED: Pose = { eyes: 'wide', mouth: 'open', ant: 'up', wings: 'open' };
 const DIZZY: Pose = { eyes: 'half', mouth: 'dizzy', ant: 'droop', wings: 'droop', blush: 1 };
-/** Only her face. */
-const HER_FACE = { zoom: 1.95, y: 175 };
-/** Smaller and higher, because something lies in front of her. Nothing may ever cover her eyes or her mouth. */
-const HER_FACE_ABOVE = { zoom: 1.6, y: 40 };
+/** In the upper half, because something lies in front of her. Nothing may ever cover her eyes or her mouth. */
+const HER_FACE = { zoom: 1.6, y: 40 };
 /** Further away, at the table, so that the lamp that dangles from her fingers is in the picture as well. */
 const WITH_A_LAMP = { zoom: 1, x: 160, y: 84, table: true };
 
@@ -65,7 +63,7 @@ const A_ROUND: Record<keyof Pages['round']['panels'], Picture> = {
   ],
 
   claims: (g) => [
-    prop.her(g, { pose: SMUG, ...HER_FACE_ABOVE }),
+    prop.her(g, { pose: SMUG, ...HER_FACE }),
     put(prop.card(g, 'blackout', 'small'), 116, 372, -4),
     put(prop.card(g, 'cat', 'small'), 292, 372, 4),
     put(prop.tag(g, 'eyes', 'truth'), 62, 310, -8),
@@ -107,7 +105,7 @@ const HER_LIES: Record<keyof Pages['lies']['panels'], Picture> = {
   ],
 
   jackpot: (g) => [
-    prop.her(g, { pose: EMPTY_HANDED, ...HER_FACE_ABOVE }),
+    prop.her(g, { pose: EMPTY_HANDED, ...HER_FACE }),
     ...prop.fan(g, ALL_HER_PICTURES, MIDDLE, 374),
     put(number('x2 A', 'amps'), MIDDLE, 436, -4),
   ],
@@ -115,7 +113,7 @@ const HER_LIES: Record<keyof Pages['lies']['panels'], Picture> = {
 
 const THE_BLACKOUT: Record<keyof Pages['blackout']['panels'], Picture> = {
   words: (g) => [
-    prop.her(g, { pose: SMUG, ...HER_FACE_ABOVE }),
+    prop.her(g, { pose: SMUG, ...HER_FACE }),
     put(prop.card(g, 'blackout', 'small'), MIDDLE, 436, -3),
     put(prop.bubble(g, 'mine'), 100, 328, -4),
     put(prop.bubble(g, 'yours'), 308, 328, 4),
@@ -134,7 +132,7 @@ const THE_BLACKOUT: Record<keyof Pages['blackout']['panels'], Picture> = {
   },
 
   bribe: (g) => [
-    prop.her(g, { pose: BEAMING, ...HER_FACE_ABOVE }),
+    prop.her(g, { pose: BEAMING, ...HER_FACE }),
     put(prop.image('table/jar.webp', 'hw-jar'), 74, 384, -5),
     put(number(`-${BRIBE}`, 'dust'), 146, 334, -5),
     put(prop.arrow(92), 176, 420, -4),
