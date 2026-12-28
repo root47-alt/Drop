@@ -62,12 +62,17 @@ describe('the string a run begins with', () => {
     newRun(1, { start }).sockets.flatMap((lamp) => (lamp ? [lamp.id] : []));
 
   it('brings what its text says', () => {
-    expect(lampsOf('leftovers')).toEqual(['rose', 'mint', 'violet']);
+    expect([lampsOf('leftovers'), newRun(1).dust]).toEqual([['rose', 'mint', 'violet'], 4]);
     expect(lampsOf('birthday')).toEqual(['candle', 'candle']);
     expect(newRun(1, { start: 'birthday' }).sockets[0]!.grown).toBe(4);
-    expect([lampsOf('savings'), newRun(1, { start: 'savings' }).dust]).toEqual([['warm'], 12]);
+    expect(newRun(1, { start: 'birthday' }).limit).toBe(1.5 * LIMITS[0]);
+    expect([lampsOf('savings'), newRun(1, { start: 'savings' }).dust]).toEqual([['warm'], 10]);
     expect(lampsOf('gossip')).toEqual(['red', 'rose', 'mint', 'violet']);
     expect(lampsOf('jumpStart')).toEqual(['battery', 'spark', 'fuse']);
+  });
+
+  it('leaves the jar empty in the very first run of a player: one new thing after the other', () => {
+    expect(newRun(1, { gentle: true }).dust).toBe(0);
   });
 
   it('album: six of twelve pictures have a sticker', () => {

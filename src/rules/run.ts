@@ -103,7 +103,7 @@ export function newRun(seed: number, options: RunOptions = {}, tell: Session['te
     inARow: 0,
     limit: 0,
     head: 0,
-    dust,
+    dust: gentle ? 0 : dust, // Your very first night begins with nothing but cards. Dust is explained when she drops it.
     fuses: termsOf(tariff).fuses,
     sockets: Array.from({ length: sockets }, (_, socket) =>
       firstLamps[socket] ? newLamp(firstLamps[socket]) : null,
