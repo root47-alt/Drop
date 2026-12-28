@@ -21,7 +21,7 @@ import {
   buyTrick,
   canCarryMore,
   chooseNote,
-  FUSE_PRICE,
+  fusePrice,
   leaveShop,
   MOST_FUSES,
   newLamp,
@@ -73,6 +73,7 @@ export const noStats = (): Stats => ({
   fullConfessions: 0,
   tricks: 0,
   stuckOn: [],
+  fusesBought: 0,
   kissesBought: 0,
   fullString: false,
   lostByLittle: false,
@@ -204,7 +205,7 @@ function choicesInTheShop(run: Run): Choice[] {
   if (sticker && run.dust >= stickerKind(sticker).price) {
     list.push(...run.pictures.map((_, picture): Choice => ({ do: 'buy sticker', picture })));
   }
-  if (run.fuses < MOST_FUSES && run.dust >= FUSE_PRICE) list.push({ do: 'buy fuse' });
+  if (run.fuses < MOST_FUSES && run.dust >= fusePrice(run)) list.push({ do: 'buy fuse' });
   if (hasKiss && run.dust >= kissPrice(run))
     list.push(...socketsForGlass(run).map((socket): Choice => ({ do: 'buy kiss', socket })));
   if (run.dust >= rerollPrice(run)) list.push({ do: 'reroll' });
