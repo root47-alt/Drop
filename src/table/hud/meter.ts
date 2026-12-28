@@ -94,6 +94,7 @@ export class ChargeMeter {
     this.watts.show(sum);
     this.shown = { ...meter };
     this.showLamps(1, []);
+    if (!meter.volts) this.forget();
   }
 
   /** "x9" and the lamps that do it stand in front of the sum, so that 4 V x 2 A = 72 W is no riddle. */
@@ -137,6 +138,11 @@ export class ChargeMeter {
       this.amps.show(Math.round(lerp(amps, 1, k)));
     });
     this.shown = { volts: 0, amps: 1 };
+    this.forget();
+  }
+
+  /** Without any light, the words below the sum and beside the switch would still speak of the light before. */
+  private forget(): void {
     this.el.classList.remove('enough');
     this.missing.textContent = '';
     this.prize.clear();
