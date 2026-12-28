@@ -1,0 +1,124 @@
+/* Words that jump up, large and small. */
+.tb-float {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  font: 400 64px/1 var(--num);
+  color: var(--cream);
+  -webkit-text-stroke: 10px var(--ink);
+  paint-order: stroke fill;
+}
+.tb-float.volts {
+  color: var(--volts);
+}
+.tb-float.amps {
+  color: var(--amps);
+}
+.tb-float.times {
+  color: #fff;
+  -webkit-text-stroke-color: #b3124f;
+  font-size: 92px;
+}
+.tb-float.dust {
+  color: var(--dust);
+}
+.tb-float.caught {
+  font-size: 84px;
+  color: #ff3d8b;
+}
+.tb-float.big {
+  font-size: 120px;
+  color: #ffc861;
+}
+.tb-float.verdict {
+  font-size: 88px;
+  color: #ffc861;
+}
+.tb-float.small {
+  font-size: 56px;
+}
+.tb-float.sum {
+  font-size: 110px;
+}
+.tb-float.sum.enough {
+  color: #ffd23d;
+}
+/* What a lamp throws into the sum when the switch is down. */
+.tb-float.loud {
+  font-size: 100px;
+  -webkit-text-stroke-width: 15px;
+}
+.tb-float.times.loud {
+  font-size: 128px;
+}
+.tb-float.song {
+  color: #ffb3cf;
+  font-size: 88px;
+}
+
+.tb-banner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  rotate: -3deg;
+  padding: 0 40px;
+  white-space: nowrap;
+  font: 400 200px/1 var(--title);
+  color: var(--cream);
+  -webkit-text-stroke: 22px var(--ink);
+  paint-order: stroke fill;
+  filter: drop-shadow(7px 9px 0 #ff3d8b);
+}
+.tb-banner.gold {
+  color: #ffd23d;
+  filter: drop-shadow(7px 9px 0 #a3104f);
+}
+/* Between her sleeves and the edge of the screen there is less room than over her head. */
+.tb-banner.low {
+  rotate: -1.5deg;
+  font-size: 112px;
+}
+.tb-banner.record {
+  font-size: 96px;
+  -webkit-text-stroke-width: 18px;
+}
+.tb-banner.pink {
+  color: #ff8fbe;
+  filter: drop-shadow(7px 9px 0 #4b2a86);
+}
+.tb-carried {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 170px;
+  height: 220px;
+  background: center / contain no-repeat;
+  filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.5));
+}
+/* Below her fingers and above your own cards. */
+.tb-sign {
+  position: absolute;
+  left: 500px;
+  width: 920px;
+  top: 893px;
+  text-align: center;
+  font: 400 32px/1 var(--num);
+  color: var(--warm);
+  -webkit-text-stroke: 11px var(--ink);
+  paint-order: stroke fill;
+}
+/* What is at stake with the two words, and below it what else you can do. The notebook ends on the left of it, and the won pairs begin on the right. */
+.tb-sign.low {
+  left: 430px;
+  width: 1010px;
+  top: 968px;
+  font-size: 44px;
+}
+.tb-sign small {
+  display: block;
+  margin-top: 10px;
+  font-size: 30px;
+  color: var(--cream);
+  -webkit-text-stroke-width: 9px;
+}

@@ -18,7 +18,7 @@
   gap: 16px;
   min-height: calc(var(--big) + 8px);
   padding: 4px 0;
-  font-size: calc(34px * var(--text, 1));
+  font-size: max(28px, 34px * var(--text, 1));
   line-height: 1.02;
 }
 .gl-goal > span {

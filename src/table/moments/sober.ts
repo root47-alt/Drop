@@ -12,7 +12,7 @@ import { payDust } from './flop.ts';
 type StillSober = Extract<Event, { type: 'still sober' }>;
 type TakenLamp = StillSober['takes'][number];
 
-/** A lamp that flies over the page fills this box. (`.tb-carried` in table.css) */
+/** A lamp that flies over the page fills this box. (`.tb-carried` in hud/floats.css) */
 const FLYING = { w: 170, h: 220 };
 
 export async function stillSober(table: CardTable, { takes, dust }: StillSober, run: Run): Promise<void> {

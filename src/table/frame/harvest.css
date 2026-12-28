@@ -49,6 +49,13 @@
 .hv.crowd .hv-thing {
   justify-content: center;
 }
+/* More than two rows of five. */
+.hv.crowd:has(.hv-thing:nth-child(11)) {
+  --big: 62px;
+}
+.hv.crowd:has(.hv-thing:nth-child(11)) .hv-things {
+  grid-template-columns: repeat(7, 1fr);
+}
 .hv-thing {
   display: flex;
   align-items: center;
@@ -93,14 +100,21 @@
 .hv-thing.sel b {
   color: #d9155a;
 }
+.hv.few .hv-thing small {
+  display: block;
+}
 .hv.some .hv-thing b {
   font-size: 30px;
+}
+.hv:is(.some, .crowd:has(.hv-thing:nth-child(11))) .fr-stamp {
+  scale: 0.82;
 }
 .hv.crowd .hv-thing > span {
   display: none;
 }
+/* Only a few things have room for their story. */
 .hv-thing small {
-  display: block;
+  display: none;
   margin-top: 4px;
   font-size: 28px;
   line-height: 1.04;

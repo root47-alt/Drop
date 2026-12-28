@@ -288,8 +288,8 @@ export const LAMPS = {
   cellar: lamp({
     name: t('Cellar lamp', 'Lámpara de sótano'),
     text: t(
-      'Each pair from the fourth one of a round on: +5 A.',
-      'Cada par desde el cuarto de la ronda: +5 A.',
+      'From the fourth pair of a round on: +5 A each.',
+      'Desde el cuarto par de la ronda: +5 A cada uno.',
     ),
     colour: 'violet',
     price: 4,
@@ -558,8 +558,8 @@ export const LAMPS = {
   twin: lamp({
     name: t('Twin bulb', 'Foco gemelo'),
     text: t(
-      'At the switch: +6 A for each light of your most common color.',
-      'Al bajar el interruptor: +6 A por cada luz de tu color más común.',
+      'At the switch: +6 A for each lit lamp of your most common color.',
+      'Al bajar el interruptor: +6 A por cada lámpara prendida de tu color más común.',
     ),
     colour: 'violet',
     price: 4,

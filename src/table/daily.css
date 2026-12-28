@@ -34,7 +34,7 @@
   height: 462px;
 }
 .da .fr-slip p {
-  font-size: calc(35px * var(--text, 1));
+  font-size: max(28px, 35px * var(--text, 1));
 }
 .da .fr-slip hr {
   margin: 10px 0 8px;
@@ -47,7 +47,7 @@
 .da .fr-slip li {
   position: relative;
   padding-left: 30px;
-  font-size: calc(35px * var(--text, 1));
+  font-size: max(28px, 35px * var(--text, 1));
   line-height: 1.06;
   text-wrap: pretty;
 }

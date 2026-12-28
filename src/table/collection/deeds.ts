@@ -22,8 +22,16 @@ import './deeds.css';
 const LIST: Sheet = { seed: 12, torn: 'b', drop: 12, line: 5 };
 /** The list ends above the button that leads back. */
 const HIGHEST = 846;
-/** The shelf beside it. The fewer things stand there, the larger they are. */
-const SHELF = { width: 392, height: 790, largest: 130 };
+/** The fewer things stand on a shelf, the larger they are. */
+interface Shelf {
+  width: number;
+  height: number;
+  largest: number;
+}
+/** The one beside the list. */
+const BESIDE: Shelf = { width: 392, height: 790, largest: 130 };
+/** Whoever has done everything needs no list any more. */
+const WHOLE_WALL: Shelf = { width: 1010, height: 640, largest: 150 };
 
 export class Deeds implements Board {
   readonly el = h('div.co-deeds');
@@ -38,7 +46,8 @@ export class Deeds implements Board {
     const latestFirst = [...profile.deeds].reverse().map((deed) => this.done(deed));
     const list = this.list(goals);
     this.el.append(list);
-    if (latestFirst.length) this.el.append(this.shelf(latestFirst));
+    this.el.classList.toggle('all-done', !goals.length);
+    if (latestFirst.length) this.el.append(this.shelf(latestFirst, goals.length ? BESIDE : WHOLE_WALL));
     this.el.append(records(g));
     this.first = goals[0] ?? latestFirst[0];
     requestAnimationFrame(() => fitGoals(list, HIGHEST));
@@ -50,10 +59,10 @@ export class Deeds implements Board {
     return onPaper(h('div.gl', null, h('h2', null, g.tr(GOALS.toDo)), ...lines), LIST);
   }
 
-  private shelf(things: HTMLElement[]): HTMLElement {
+  private shelf(things: HTMLElement[], shelf: Shelf): HTMLElement {
     const name = lettering(this.g.tr(ON_ITS_WAY.done), 3);
-    const columns = columnsFor(things.length);
-    const place = `--columns:${columns};--cell:${Math.min(SHELF.largest, SHELF.width / columns)}px`;
+    const columns = columnsFor(things.length, shelf);
+    const place = `--columns:${columns};--cell:${Math.min(shelf.largest, shelf.width / columns)}px`;
     return h('section.co-done', null, h('h2', null, name), h('div', { style: place }, ...things));
   }
 
@@ -74,8 +83,8 @@ export class Deeds implements Board {
 }
 
 /** As few as there is room for. */
-function columnsFor(count: number): number {
+function columnsFor(count: number, { width, height }: Shelf): number {
   let columns = 3;
-  while ((Math.ceil(count / columns) * SHELF.width) / columns > SHELF.height) columns++;
+  while ((Math.ceil(count / columns) * width) / columns > height) columns++;
   return columns;
 }

@@ -23,7 +23,7 @@ export async function flipTheSwitch(table: CardTable, { claims }: EventOf<'switc
   const { fan, hud, pace, release, signs, sounds } = table;
   pace.start();
   hud.say(null);
-  fan.judge(claims);
+  fan.tags.judge(claims);
   sounds.switchDown();
   signs.contact(true);
   signs.nerves(false);

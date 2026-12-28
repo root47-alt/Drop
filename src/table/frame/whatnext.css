@@ -80,11 +80,6 @@
   opacity: 0;
   transition: none;
 }
-/* Many new things lie above it, and the buttons below. */
-.wn-about.tight {
-  padding-top: 16px;
-  padding-bottom: 22px;
-}
 .wn-about span {
   font: 400 32px/1 var(--num);
   color: #d9155a;
@@ -96,7 +91,7 @@
 }
 .wn-about p {
   margin-top: 6px;
-  font-size: calc(36px * var(--text, 1));
+  font-size: max(28px, 36px * var(--text, 1));
   line-height: 1.1;
   text-wrap: pretty;
 }
@@ -122,4 +117,20 @@
   border-top: 3px dashed #b9add6;
   font-size: max(28px, 30px * var(--text, 1));
   line-height: 1.06;
+}
+/* Many new things lie above it, and the buttons below. */
+.wn-about.tight {
+  padding-top: 16px;
+  padding-bottom: 29px;
+}
+.tight.wn-about span {
+  font-size: 28px;
+}
+.tight.wn-about h3 {
+  margin-top: 0;
+  font-size: 44px;
+}
+.tight.wn-about .earned {
+  margin-top: 6px;
+  padding-top: 5px;
 }

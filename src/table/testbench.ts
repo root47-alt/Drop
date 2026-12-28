@@ -18,7 +18,7 @@ import type { EndingId } from '../rules/endings.ts';
 import type { HouseRuleId } from '../rules/houserules.ts';
 import type { LampId } from '../rules/lamps.ts';
 import type { Run } from '../rules/model.ts';
-import { LIMITS } from '../rules/night.ts';
+import { limitWith } from '../rules/night.ts';
 import { newLamp } from '../rules/shop.ts';
 import type { TrickId } from '../rules/tricks.ts';
 import { askForChoice } from './asking.ts';
@@ -63,6 +63,9 @@ async function seeEnding(g: Game, id: EndingId): Promise<void> {
   await showEnding(g, id);
 }
 
+/** What she can take, as if this night were played once more. Nights after the week work as well. */
+const limitOfThisNight = (run: Run): number => limitWith({ ...run, again: true }, run.tonight);
+
 /** Changes a fresh run as the address bar says. Returns false if it says nothing. */
 export function prepare(run: Run, q: URLSearchParams): boolean {
   const list = (name: string): string[] => q.get(name)?.split(',') ?? [];
@@ -74,12 +77,10 @@ export function prepare(run: Run, q: URLSearchParams): boolean {
     run.sockets = run.sockets.map((_, socket) => (lamps[socket] ? newLamp(lamps[socket]) : null));
   }
   if (q.has('dust')) run.dust = Number(q.get('dust'));
-  if (q.has('night')) {
-    run.night = Number(q.get('night')) - 1;
-    run.limit = LIMITS[run.night];
-  }
-  if (q.has('head')) run.head = Math.floor(run.limit * Number(q.get('head')));
   if (q.has('rules')) run.tonight = list('rules') as HouseRuleId[];
+  if (q.has('night')) run.night = Number(q.get('night')) - 1;
+  if (q.has('night') || q.has('rules')) run.limit = limitOfThisNight(run);
+  if (q.has('head')) run.head = Math.floor(run.limit * Number(q.get('head')));
   if (q.has('kissed')) run.table.kissed = list('kissed').map(Number);
   for (const card of list('open')) run.table.fan[Number(card)].open = true;
   return true;

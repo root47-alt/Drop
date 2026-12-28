@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { HER_FAN, HER_HAND, ON_THE_TABLE, wayAround, type Place } from '../../src/table/ways.ts';
+import {
+  BESIDE,
+  HER_FAN,
+  HER_HAND,
+  ON_THE_TABLE,
+  THE_PAIR,
+  wayAround,
+  type Place,
+} from '../../src/table/ways.ts';
 
 const LAMP_ON_THE_LEFT: Place = [240, 190];
 const LAMP_BESIDE_HER: Place = [612, 226];
@@ -7,6 +15,7 @@ const LAMP_ON_THE_RIGHT: Place = [1308, 226];
 const HER_GAUGE: Place = [960, 84];
 const POCKET: Place = [1616, 482];
 const VOLTS: Place = [1640, 660];
+const AMPS: Place = [1760, 660];
 const MOONS: Place = [140, 410];
 
 /** Her eyes and her mouth, as she sits at the table. */
@@ -49,7 +58,12 @@ describe('the ways over the table', () => {
     ['a lamp on the right makes the sum on the table bigger', LAMP_ON_THE_RIGHT, ON_THE_TABLE],
     ['the sum goes to her head', ON_THE_TABLE, HER_GAUGE],
     ['the meter lays its watts on the table', VOLTS, ON_THE_TABLE],
+    ['a caught lie gives amps', THE_PAIR, AMPS],
   ] as const)('leaves her eyes and her mouth free when %s', (_, from, to) => {
     for (const place of EYES_AND_MOUTH) expect(nearest(from, to, place)).toBeGreaterThan(100);
+  });
+
+  it('carries the amps of a caught lie past the word that says so', () => {
+    for (const word of Object.values(BESIDE)) expect(nearest(THE_PAIR, AMPS, word)).toBeGreaterThan(90);
   });
 });

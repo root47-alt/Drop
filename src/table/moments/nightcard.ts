@@ -1,6 +1,7 @@
 /**
- * A new night: one wide pull of the brush over the empty table, so that her face stays free. It says which night it is,
- * how much light she can take, and in one dry line how her day was (src/content/nights.ts).
+ * A new night: one wide pull of the brush over the empty table, below her elbows, so that one sees all of her while she
+ * waves. It says which night it is, how much light she can take, and in one dry line how her day was
+ * (src/content/nights.ts).
  * What is different tonight stands on white paper, and that flies to its place on the wall.
  */
 import type { NightText } from '../../content/nights.ts';
@@ -19,7 +20,7 @@ import { payDust } from './flop.ts';
 import './nightcard.css';
 
 /** The stroke is longer than the stage is wide: it comes from outside, and only its dry end can be seen. */
-const STROKE = { w: 2080, h: 350 };
+const STROKE = { w: 2080, h: 250 };
 /** Milliseconds for the brush, for the number that counts up, and for getting out of the way. */
 const PULL = 260;
 const COUNT = 520;
