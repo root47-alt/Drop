@@ -77,10 +77,18 @@ export class WhatNext {
     about.append(h('span', null, kind), heading, h('p', null, ...inColours(text)));
     if (earned) about.append(h('p.earned', null, doodlePic('tick', 34, '#1d7a4a', 12), earned));
     el.classList.add('tells');
-    snug(heading, NAME.high, NAME.wide);
-    about.classList.remove('tight');
-    const fits = writeSmaller(about, () => about.offsetHeight <= this.room);
-    about.classList.toggle('tight', !fits);
+    this.keepOffTheButtons(heading);
+  }
+
+  /** A long one is written smaller. If that is not enough, everything on it moves closer together. */
+  private keepOffTheButtons(heading: HTMLElement): void {
+    const { about } = this;
+    for (const isTight of [false, true]) {
+      about.classList.toggle('tight', isTight);
+      heading.style.fontSize = '';
+      snug(heading, NAME.high, NAME.wide);
+      if (writeSmaller(about, () => about.offsetHeight <= this.room)) return;
+    }
   }
 
   rest(): void {
