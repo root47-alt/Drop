@@ -30,12 +30,12 @@ const AT_ONCE: readonly Lesson[] = [
   { id: 'kiss', isDue: ({ run }) => run.table.kissed.length > 0 },
 ];
 
-/** These can wait until you have had a turn without a paper. */
+/** These can wait until you have had a turn without a paper. What the light is made of comes first: the others build on it. */
 const WITH_TIME: readonly Lesson[] = [
+  { id: 'light', isDue: ({ run }) => run.table.pairs > 0 },
   { id: 'jackpot', isDue: ({ run }) => picturesIn(run.table) <= 2 },
   { id: 'fresh', isDue: (moment) => refilled(moment) !== null },
   { id: 'notebook', isDue: ({ run }) => Object.values(run.table.slips).some(mustLie) },
-  { id: 'light', isDue: ({ run }) => run.table.pairs > 0 },
   { id: 'row', isDue: ({ run }) => run.inARow > 1 },
   { id: 'trick', isDue: ({ run }) => run.tricks.length > 0 },
   { id: 'rule', isDue: ({ run }) => run.tonight.length > 0 },
@@ -45,11 +45,13 @@ const WITH_TIME: readonly Lesson[] = [
   { id: 'help', isDue: ({ run }) => run.night > 0 },
 ];
 
-/** You hold the Blackout, and there is one word that you can say. The first time you only choose it. */
+/**
+ * You hold the Blackout, and there is one word that you can say. The first time you only choose it.
+ * That her kissed lamp helps here as well is said by the sign on the table.
+ */
 const WORDS: readonly Lesson[] = [
   { id: 'word', isDue: ({ run }) => canTalk(run) },
   { id: 'bribe', isDue: ({ run }) => choices(run).some((choice) => choice.do === 'bribe') },
-  { id: 'give', isDue: ({ run }) => helpsToGive(run) },
 ];
 
 /**
@@ -98,9 +100,7 @@ export function temptation({ sockets }: Run): { socket: number; part: Part } | n
 
 /** She may lie or not, wherever she points. A present ends that. */
 function helpsToGive(run: Run): boolean {
-  const { phase, table } = run;
-  const claims = phase === 'word' ? table.wordClaims : table.claims;
-  const isUnclear = ({ part }: { part: Part }): boolean =>
-    !mustLie(table.slips[part]) && !mustBeTrue(table.slips[part]);
+  const { claims, slips } = run.table;
+  const isUnclear = ({ part }: { part: Part }): boolean => !mustLie(slips[part]) && !mustBeTrue(slips[part]);
   return claims.length > 0 && claims.every(isUnclear) && choices(run).some((choice) => choice.do === 'give');
 }

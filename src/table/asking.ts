@@ -62,7 +62,9 @@ class Asking implements Waiting {
       down: (p) => this.press(p),
     });
     g.spot = 'table';
-    if (g.input.mode === 'mouse') this.look(g.input.p); // It may lie on her new cards already.
+    // The mouse may lie on one of her new cards already. Everything else waits until it moves: often it still rests on
+    // the switch, and a note about that would hide the paper that has something to teach.
+    if (g.input.mode === 'mouse' && this.isOnCard(g.input.p)) this.look(g.input.p);
   }
 
   // ------------------------------------------------------------------ what can be chosen
@@ -113,6 +115,11 @@ class Asking implements Waiting {
     if (thing) return;
     if (this.doubt.aiming) this.doubt.aiming.lookAtHer(p);
     else if (!this.nav.el) this.eyes.wander(p);
+  }
+
+  private isOnCard(p: Pt): boolean {
+    const thing = this.spots.at(p);
+    return !!thing && this.spots.cards.includes(thing);
   }
 
   private press(p: Pt): boolean {

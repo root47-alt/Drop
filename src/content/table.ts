@@ -75,6 +75,8 @@ export const TABLE = {
   inARow: t('{n} in a row!', '¡{n} seguidas!'),
   /** Every picture is out of her hand. Lamps and house rules call it by the same name. */
   jackpot: t('Jackpot!', '¡Premio mayor!'),
+  /** Enough, and more light than you have ever sent at once. */
+  record: t('New record!', '¡Nuevo récord!'),
   blackout: t('Blackout!', '¡Apagón!'),
   chargeLost: t('All your light is gone', 'Se fue toda tu luz'),
   /** Rubber gloves and the glass fuse save half of it. */

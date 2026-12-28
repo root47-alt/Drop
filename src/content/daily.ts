@@ -35,18 +35,19 @@ export const DAILY = {
   ),
 };
 
-/** What two tariffs bring together. Every other line about them comes from TARIFFS. */
+/** What several tariffs bring together. Every other line about them comes from TARIFFS. */
 export const TARIFFS_TOGETHER = {
-  twoRulesOnTheLast: t(
-    'House rules from the second night on, two on the last.',
-    'Reglas de la casa desde la segunda noche, dos en la última.',
+  twoHouseRules: t(
+    'House rules from the very first night on, two at once from the fourth.',
+    'Reglas de la casa desde la primera noche, y dos a la vez desde la cuarta.',
   ),
-  noFreeCard: t(
-    'No card is free, and if she stays awake, she takes two lamps.',
-    'Ninguna carta es gratis, y si sigue despierta, se lleva dos lámparas.',
+  noFreeCard: t('The first card of a round is not free.', 'La primera carta de cada ronda no es gratis.'),
+  onePart: t(
+    'No card is free. When she asks, only one part of her points at a word.',
+    'Ninguna carta es gratis. Cuando ella pregunta, solo una parte de ella señala una palabra.',
   ),
-  noFuse: t(
-    'No card is free, and you have no spare fuse.',
-    'Ninguna carta es gratis y no tienes fusible de repuesto.',
+  oneRoundLess: t(
+    'Every night has one round less, no card is free, and only one part of her points at a word.',
+    'Cada noche tiene una ronda menos, ninguna carta es gratis y solo una parte de ella señala una palabra.',
   ),
 };

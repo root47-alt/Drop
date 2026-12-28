@@ -58,7 +58,7 @@ const atTheCorner = (i: number): Mat => place((i % 2 ? 1 : -1) * (CW / 2 + 6), -
 /** Something in the room that draws itself. */
 export interface Scenery { update(dt: number): void; draw(view: Mat): void }
 /** She, while she sleeps on the table: her wings hang behind it, the rest of her lies on it. */
-export interface Sleeping extends Scenery { drawBehind(view: Mat): void }
+export interface Sleeping extends Scenery { drawBehind(view: Mat): void; /** The middle of her face on the stage, and how large it is. */ readonly face: readonly [x: number, y: number, radius: number] }
 /** Another string of lamps over the table: it says how bright the room is. */
 export interface Lights extends Scenery { readonly light: number }
 /** How she holds her fan: the radius around which five cards turn, the widest step from card to card and the widest fan (radians). */
@@ -318,9 +318,8 @@ export class World {
   }
   /** No dust floats in front of her eyes or her mouth: 0 before her face, 1 beside it. */
   private besideHerFace(): (x: number, y: number) => number {
-    if (this.outside || this.asleep) return () => 1;
-    const [faceX, faceY] = this.lumi.at(this.lumiCam, 566, 418);
-    const radius = 128 * this.lumiCam[0];
+    if (this.outside) return () => 1;
+    const [faceX, faceY, radius] = this.asleep?.face ?? [...this.lumi.at(this.lumiCam, 566, 418), 128 * this.lumiCam[0]];
     return (x, y) => smooth(0.9, 1.25, Math.hypot(x - faceX, y - faceY) / radius);
   }
   /** The light on whatever lies on the table. */
