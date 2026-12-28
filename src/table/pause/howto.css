@@ -10,6 +10,11 @@
   font-size: 92px;
   transform: rotate(-1.5deg);
 }
+.hw h1 small {
+  margin-left: 34px;
+  font: 400 44px/1 var(--num);
+  opacity: 0.55;
+}
 .hw-strip {
   position: absolute;
   left: 58px;
@@ -23,11 +28,26 @@
 .hw-panel:nth-child(even) {
   translate: 0 12px;
 }
-.hw-panel p {
+.hw-words {
   margin: 14px 6px 0;
   font-size: 40px;
   line-height: 1.06;
   text-wrap: pretty;
+}
+.hw-words .small {
+  margin-top: 7px;
+  font-size: max(28px, 0.74em);
+  line-height: 1.04;
+  opacity: 0.82;
+}
+.hw-words .mark {
+  white-space: nowrap;
+}
+.hw-words .mark canvas {
+  margin: 0 0.06em -0.16em 0;
+}
+.hw-words .mark.tight canvas {
+  margin-right: -0.06em;
 }
 .hw-picture {
   position: relative;
@@ -58,12 +78,89 @@
 .hw-card {
   width: 166px;
   height: 240px;
-  background: center / 100% 100% no-repeat;
+  background: url('/art/cards/back.webp') center / 100% 100% no-repeat;
   filter: drop-shadow(4px 8px 0 rgb(7 5 11 / 70%));
 }
 .hw-card.small {
   width: 128px;
   height: 185px;
+}
+.hw-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  height: 88px;
+  padding: 0 40px 6px 34px;
+  background: 0 0 / 100% 100% no-repeat;
+}
+.hw-line i {
+  width: 62px;
+  height: 62px;
+  margin-right: 12px;
+  background: center / contain no-repeat;
+}
+/* It falls off the page. */
+.hw-line .gone {
+  opacity: 0.8;
+  transform: translate(6px, 46px) rotate(38deg);
+}
+.hw-bubble {
+  width: 212px;
+  height: 140px;
+}
+.hw-bubble svg {
+  width: 100%;
+  height: 100%;
+}
+.hw-bubble.yours svg {
+  transform: scaleX(-1);
+}
+.hw-picture .hw-bubble b {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 36px;
+  font-size: 60px;
+  text-align: center;
+  color: var(--ink);
+  -webkit-text-stroke: 0;
+}
+.hw-note {
+  width: 296px;
+  padding: 38px 28px 34px;
+  text-align: center;
+  background: 0 0 / 100% 100% no-repeat;
+}
+.hw-picture .hw-note b {
+  display: block;
+  font-size: 50px;
+  line-height: 1;
+  white-space: normal;
+  color: var(--lip);
+  -webkit-text-stroke: 0;
+}
+.hw-note .tape {
+  position: absolute;
+  left: 100px;
+  top: -10px;
+}
+.hw-note .pay {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font: 400 56px/1 var(--num);
+  color: #a8620a;
+}
+.hw-note .hw-jar {
+  width: 34px;
+}
+.hw-more {
+  display: flex;
+  align-items: center;
+  font: 400 62px/1 var(--num);
+  color: var(--cream);
 }
 .hw-tag {
   width: 94px;
@@ -92,8 +189,8 @@
   background: center / contain no-repeat;
 }
 .hw-kiss svg {
-  width: 106px;
-  height: 69px;
+  width: 98px;
+  height: 64px;
 }
 /* The same switch as beside the table. */
 .hw-switch {
@@ -109,6 +206,11 @@
   height: 171px;
   background: url('/art/table/lever.webp') center / contain no-repeat;
 }
+/* The dial of the start page. */
+.hw-picture .sd {
+  width: 300px;
+  height: 377px;
+}
 /* Volts, amps and watts have their colours from the table. */
 .hw-picture b {
   z-index: 2;
@@ -123,6 +225,9 @@
 }
 .hw-picture b.amps {
   color: #ff5c9f;
+}
+.hw-picture b.dust {
+  color: var(--dust);
 }
 .hw-picture b.small {
   font-size: 60px;

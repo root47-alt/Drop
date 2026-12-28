@@ -29,7 +29,10 @@ export const STRINGS = {
   },
   birthday: {
     name: t('BIRTHDAY', 'CUMPLEAÑOS'),
-    text: t('Two candle bulbs. They burn down.', 'Dos focos vela. Se consumen.'),
+    text: t(
+      'Two candle bulbs. Each one burns for four rounds.',
+      'Dos focos vela. Cada uno arde cuatro rondas.',
+    ),
     lamps: ['candle', 'candle'],
     deed: 'win',
   },
@@ -43,8 +46,8 @@ export const STRINGS = {
   gossip: {
     name: t('GOSSIP', 'CHISME'),
     text: t(
-      'A red, a rose, a mint and a violet bulb. Every part of her lies once more.',
-      'Un foco rojo, uno rosa, uno menta y uno violeta. Cada parte de ella miente una vez más.',
+      'A red, a rose, a mint and a violet bulb: one more lie for every part of her.',
+      'Un foco rojo, uno rosa, uno menta y uno violeta: una mentira más para cada parte de ella.',
     ),
     lamps: ['red', 'rose', 'mint', 'violet'],
     deed: 'row',
@@ -52,8 +55,8 @@ export const STRINGS = {
   album: {
     name: t('STICKER ALBUM', 'ÁLBUM DE CALCOMANÍAS'),
     text: t(
-      'One warm bulb. Six of your pictures have a sticker.',
-      'Un foco cálido. Seis de tus imágenes tienen calcomanía.',
+      'One warm bulb. Six of your twelve pictures already have a sticker.',
+      'Un foco cálido. Seis de tus doce imágenes ya tienen calcomanía.',
     ),
     lamps: ['warm'],
     stickers: 6,
@@ -63,7 +66,7 @@ export const STRINGS = {
     name: t('SHORT CORD', 'CABLE CORTO'),
     text: t(
       'Only four sockets, but five rounds a night.',
-      'Solo cuatro enchufes, pero cinco rondas por noche.',
+      'Solo cuatro sóquets, pero cinco rondas por noche.',
     ),
     lamps: ['warm', 'warm'],
     sockets: 4,
@@ -71,7 +74,7 @@ export const STRINGS = {
     deed: 'hardTariff',
   },
   jumpStart: {
-    name: t('JUMP START', 'ARRANQUE CON CABLES'),
+    name: t('JUMP START', 'PASAR CORRIENTE'),
     text: t(
       'A battery lamp, a spark bulb and a glass fuse.',
       'Una lámpara de pilas, un foco chispa y un fusible de vidrio.',

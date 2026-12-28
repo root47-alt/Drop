@@ -1,0 +1,32 @@
+/* The sheet of today: a red head with the name of the day, and a large number. */
+.da-calendar {
+  position: absolute;
+  width: 176px;
+  height: 196px;
+  color: #17101f;
+  text-align: center;
+  rotate: -3deg;
+}
+.da-calendar svg,
+.da-calendar b,
+.da-calendar strong {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+.da-calendar svg {
+  top: 0;
+}
+.da-calendar b {
+  top: 19px;
+  display: block;
+  font: 400 30px/1 var(--num);
+  color: var(--cream);
+}
+.da-calendar b::first-letter {
+  text-transform: uppercase;
+}
+.da-calendar strong {
+  top: 70px;
+  font: 400 104px/1 var(--num);
+}

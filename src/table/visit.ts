@@ -1,11 +1,13 @@
 /** How she comes in: a short scene, once for every night that a player reaches. (The scenes: src/content/visits.ts) */
-import { VISITS } from '../content/visits.ts';
+import { BEFORE_THE_FIRST_CARD, VISITS } from '../content/visits.ts';
+import type { Game } from '../game.ts';
 import { drawMouth } from '../scenes/draw.ts';
 import { lift, play, toBlack } from '../scenes/play.ts';
 import { hurry } from '../ui/corners.ts';
 import { cutin } from '../ui/cutin.ts';
 import { askForChoice } from './asking.ts';
 import type { CardTable } from './cardtable.ts';
+import { lookItUp } from './pause/howto.ts';
 
 /** Between the cold green of moonlight (1) and the warm one of lamps (0). */
 const USUAL_COLOUR = 0.5;
@@ -30,12 +32,24 @@ export async function playVisit(table: CardTable, night: number): Promise<void> 
     music: () => sounds.play(0),
     camera: () => skip.hideWhile(() => drawMouth(g)),
   });
+  if (night === 0 && !skip.isPressed) await offerTheRules(g);
   skip.remove();
   await toBlack(g, 260);
   setTheStage(table);
   g.first(seen(night));
   g.store();
   await lift(g, 320);
+}
+
+/** She has asked: "Cards?" Whoever wants to see first how it works gets the whole comic. */
+async function offerTheRules(g: Game): Promise<void> {
+  const { justDeal, showMe, theRules, andNow } = BEFORE_THE_FIRST_CARD;
+  const answer = await g.ui.choose([{ t: justDeal }, { t: showMe }]);
+  g.ui.hush();
+  if (answer === 0) return;
+  await play(g, theRules);
+  await lookItUp(g);
+  await play(g, andNow);
 }
 
 /** She sits at the empty table, the lamps burn, and nothing is left of what the scene has put there. */

@@ -16,6 +16,8 @@ const TOP = -11;
 const BOW = 12;
 const THICKNESS = 30;
 const SHINE = 170;
+/** So far up nobody sees it. */
+const ABOVE_THE_STAGE = 90;
 
 /** One colour for every time the tube is filled. After the last one it begins again with the first. */
 const COLOURS: readonly RGB[] = [
@@ -40,6 +42,8 @@ export class HeadTube implements Scenery {
   promise = 0;
   /** 1 as long as there is power. */
   power = 1;
+  /** 1 = in its place, 0 = not there yet: in the first night of all it comes down later (lessons/arrivals.ts). */
+  hung = 1;
   private powerNow = 1;
   private lit = 0;
   private promised = 0;
@@ -74,6 +78,7 @@ export class HeadTube implements Scenery {
   }
 
   draw(view: Mat): void {
+    if (!this.hung) return;
     const { gfx, mesh } = this;
     this.bend(1, THICKNESS);
     gfx.mesh(this.back, mesh, view);
@@ -115,11 +120,12 @@ export class HeadTube implements Scenery {
 
   /** Bends the strip into the first `part` of the tube. */
   private bend(part: number, thickness: number): void {
+    const top = TOP - (1 - this.hung) * ABOVE_THE_STAGE;
     this.mesh.deform((u, v, out) => {
       const along = u * part;
       const fromMiddle = along * 2 - 1;
       out.x = lerp(LEFT, RIGHT, along);
-      out.y = TOP + BOW * fromMiddle * fromMiddle + (v - 0.5) * thickness;
+      out.y = top + BOW * fromMiddle * fromMiddle + (v - 0.5) * thickness;
     });
   }
 }

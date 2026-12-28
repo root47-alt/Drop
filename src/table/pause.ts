@@ -1,5 +1,7 @@
 /** The game stands still, and she holds her breath. A sheet with everything you can do meanwhile. */
+import { DAILY } from '../content/daily.ts';
 import { PAUSE } from '../content/frame.ts';
+import { PAUSE_MENU } from '../content/pausemenu.ts';
 import { h } from '../engine/dom.ts';
 import { tr, type T } from '../engine/i18n.ts';
 import type { Game } from '../game.ts';
@@ -9,13 +11,16 @@ import { title } from '../scenes/title.ts';
 import { ask, btn, lettering, win, type BtnOpt, type Pane } from '../ui/parts.ts';
 import { INK, PINK } from '../ui/scrawl.ts';
 import { M } from '../ui/strings_menu.ts';
+import { isTheTryThatCounts } from './daily/today.ts';
 import { giveUpRun, isOver, resumeRun } from './flow.ts';
 import { HeldBreath } from './pause/breath.ts';
+import { askToCallItANight, callItANight, canCallItANight } from './pause/callitanight.ts';
 import { openHowItWorks } from './pause/howto.ts';
+import { standStill } from './pause/still.ts';
 import { toDoList } from './pause/todo.ts';
 import './pause.css';
 
-type Next = 'play on' | 'give up' | 'title';
+type Next = 'play on' | 'call it a night' | 'give up' | 'title';
 
 /** Cards are on the table or Watt is at his counter, and no page lies over it. What comes after the last card needs no pause. */
 export const isPlayingARun = ({ data, ui }: Game): boolean =>
@@ -28,14 +33,10 @@ export async function pauseTheTable(g: Game): Promise<void> {
   standStill(g, true);
   const next = await new PauseSheet(g, run).answer;
   standStill(g, false);
-  if (next === 'give up') g.flow(giveUpRun(run));
+  if (next === 'call it a night') callItANight();
+  else if (next === 'give up') g.flow(giveUpRun(run));
   else if (next === 'title') g.flow(title);
   else if (g.data.settings.lang !== lang) g.flow(resumeRun(run)); // every paper on the table is written again
-}
-
-function standStill(g: Game, still: boolean): void {
-  g.pause(still);
-  g.ui.root.classList.toggle('hushed', still);
 }
 
 class PauseSheet {
@@ -68,7 +69,7 @@ class PauseSheet {
   private write(): void {
     const { g, sheet, breath, run } = this;
     sheet.page.querySelector('.pa-sheet')?.remove();
-    sheet.el.querySelector('.pa-todo')?.remove();
+    sheet.el.querySelector('.gl')?.remove();
     const text = h(
       'div.pa-sheet',
       null,
@@ -83,15 +84,22 @@ class PauseSheet {
   }
 
   private list(): HTMLElement {
-    const { g } = this;
+    const { g, run } = this;
+    const canEndTheNight = canCallItANight(run);
     return h(
-      'div.pa-list',
+      `div.pa-list${canEndTheNight ? '.six' : ''}`,
       null,
       this.button(PAUSE.goOn, () => this.leave('play on'), { icon: 'cards', fill: PINK, edge: INK }),
       this.button(PAUSE.howItWorks, () => this.lookInto(openHowItWorks), { icon: 'eye' }),
       this.button(M.options, () => this.lookInto(openOptions), { icon: 'spiral' }),
+      canEndTheNight &&
+        this.button(PAUSE_MENU.callItANight, () => this.endTheNight(), { icon: 'moon', danger: true }),
       this.button(PAUSE.giveUp, () => this.giveUp(), { icon: 'cross', danger: true }),
-      this.button(M.toTitle, () => this.leave('title'), { icon: 'moon', sub: g.tr(PAUSE.isSaved) }),
+      this.button(M.toTitle, () => this.leave('title'), {
+        icon: 'moth',
+        sub: g.tr(PAUSE.isSaved),
+        cls: 'big.home',
+      }),
     );
   }
 
@@ -108,11 +116,14 @@ class PauseSheet {
     this.sheet.close();
   }
 
+  private async endTheNight(): Promise<void> {
+    if (await askToCallItANight(this.g, this.run)) this.leave('call it a night');
+  }
+
   private async giveUp(): Promise<void> {
     const { g } = this;
-    const [question, yes, no, sub] = [PAUSE.reallyGiveUp, PAUSE.endIt, PAUSE.goOn, PAUSE.whatStays].map(
-      (text) => g.tr(text),
-    );
+    const sub = g.tr(isTheTryThatCounts(g.data) ? DAILY.thisOneCounts : PAUSE.whatStays);
+    const [question, yes, no] = [PAUSE.reallyGiveUp, PAUSE.endIt, PAUSE.goOn].map((text) => g.tr(text));
     const isSure = await ask(g, question, yes, no, { danger: true, sub });
     if (isSure) this.leave('give up');
   }

@@ -5,6 +5,7 @@ import { Spring } from '../engine/ease.ts';
 import type { Pt } from '../engine/stage.ts';
 import type { Card, Claim, Part, Round, Slips } from '../rules/model.ts';
 import type { CardView, Grasp } from '../scenes/world.ts';
+import { CornerPictures } from './corners.ts';
 import type { TableSounds } from './sounds.ts';
 import type { TagPictures, Verdict } from './tags.ts';
 
@@ -29,6 +30,7 @@ interface PartTag {
 
 export class Fan {
   private pointing: PartTag[] = [];
+  private readonly corners: CornerPictures;
   /** The card you have just taken, as long as it lies in the middle. */
   taken: CardView | null = null;
 
@@ -38,6 +40,7 @@ export class Fan {
     private readonly sounds: TableSounds,
   ) {
     g.world.grasp = GRASP;
+    this.corners = new CornerPictures(g.gfx, g.world.art.face);
   }
 
   private get world() {
@@ -61,8 +64,8 @@ export class Fan {
       const before = places[place] ?? places.at(-1);
       if (before) view.jump(before.x.x, before.y.x, before.r.x, before.s.x);
       else view.jump(960, 700, 0, 0.6);
-      view.open = card.open;
-      view.flip.snap(card.open ? 1 : 0);
+      if (card.open) this.show(view);
+      view.flip.snap(view.flip.to);
       this.world.hers.push(view.id);
     });
     this.world.layout();
@@ -126,6 +129,11 @@ export class Fan {
     return id - FIRST_ID;
   }
 
+  /** The mouse lies on her cards: they do not move away from under it, however much the rest of her sways. */
+  keepStill(on: boolean): void {
+    this.world.isFanStill = on;
+  }
+
   /** The middle of the strip of a card that shows. */
   spot(card: number): [number, number] {
     return this.world.cardSpot(FIRST_ID + card);
@@ -186,9 +194,26 @@ export class Fan {
 
   /** You may look at this card: it stays open until she shuffles. */
   open(card: number): void {
-    const view = this.view(card);
+    this.show(this.view(card));
+  }
+
+  private show(view: CardView): void {
     view.open = true;
     view.flip.to = 1;
+    view.corner = this.corners.of(view.sym);
+  }
+
+  /** She has to hold this card up, big and open, so that you can have a good look. Then it goes back to its place. */
+  async holdUp(card: number, ms: number): Promise<void> {
+    const view = this.view(card);
+    this.select(null);
+    view.jump(...this.world.cardPos(view.id), view.r.x, view.s.x);
+    view.zone = 'held';
+    view.z = 200;
+    view.to(HELD.x, HELD.y, 0, HELD.size);
+    this.open(card);
+    await this.g.wait(ms);
+    this.world.layout();
   }
 
   /** She turns all of them round, one after another: this is what you did not dare to take. */
@@ -235,6 +260,11 @@ export class Fan {
     this.sounds.turnCard();
     world.layout();
     await g.wait(230);
+  }
+
+  /** She asks about the card you have taken. Old tags on it would look like an answer. */
+  cleanTaken(): void {
+    if (this.taken) this.taken.tags = [];
   }
 
   /** She holds the open Blackout, without any show before. */

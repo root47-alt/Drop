@@ -37,8 +37,8 @@ export const WEEK: readonly (readonly NightText[])[] = [
       ),
       arrival: t('She got off eleven stops too late.', 'Se bajó once paradas después.'),
       hello: t(
-        "He's still TYPING. Mommy couldn't get off.~",
-        'Él sigue ESCRIBIENDO. Mami no se pudo bajar.~',
+        "Eleven stops, and he didn't press SEND.~ So Mommy DID.",
+        'Once paradas, y él no le daba ENVIAR.~ Le dio MAMI.',
       ),
     },
     {
@@ -233,7 +233,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
     {
       training: t(
         'The sign of the all-night pharmacy. All three colors.',
-        'El letrero de la farmacia de turno. Los tres colores.',
+        'El letrero de la farmacia de 24 horas. Los tres colores.',
       ),
       arrival: t(
         'They gave her a prescription. It says: less light.',
@@ -310,7 +310,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
       arrival: t('Every ten seconds she looks at the wall.', 'Cada diez segundos mira la pared.'),
       hello: t(
         'It looks away every ten seconds. Mommy WON.~',
-        'Cada diez segundos mira para otro lado. GANÓ Mami.~',
+        'Cada diez segundos voltea para otro lado. GANÓ Mami.~',
       ),
     },
     {

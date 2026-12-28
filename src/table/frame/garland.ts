@@ -39,6 +39,16 @@ export class Garland {
     for (const lamp of this.lamps) setLook(lamp, look);
   }
 
+  /** Only this one. */
+  lightUp(nth: number): void {
+    setLook(this.lamps[nth], 'lit');
+    swing(this.lamps[nth], nth % 2 ? -7 : 7);
+  }
+
+  get size(): number {
+    return this.lamps.length;
+  }
+
   swing(): void {
     this.lamps.forEach((lamp, nth) => swing(lamp, nth % 2 ? -7 : 7));
   }

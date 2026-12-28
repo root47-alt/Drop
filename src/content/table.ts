@@ -3,20 +3,20 @@ import { t } from './t.ts';
 
 export const TABLE = {
   inHerHead: t('In her head', 'En su cabeza'),
-  watts: t('{n} W', '{n} W'),
-  ofLimit: t('{n} / {limit} W', '{n} / {limit} W'),
-  volts: t('V', 'V'),
-  amps: t('A', 'A'),
-  switch: t('To her head!', '¡A su cabeza!'),
+  switch: t('Light to her head!', '¡Luz a su cabeza!'),
   /** Below the switch, as long as it cannot be used. */
   missingPairs: {
     one: t('1 more pair first', 'Falta 1 par'),
     many: t('{n} more pairs first', 'Faltan {n} pares'),
   },
+  /** Below the sum, as long as she would stay awake. */
+  wattsMissing: t('{watts} to go', 'Faltan {watts}'),
+  /** The same in the last round of the night. */
+  notEnough: t('Not enough: {watts} are missing', 'No alcanza: faltan {watts}'),
+  /** The next goal: "x3 +9 dust", and below it so many watts as the switch would have to send. */
+  atWatts: t('at {watts}', 'con {watts}'),
   liesLeft: t('What she still has', 'Lo que le queda'),
-  lies: t('lies', 'mentiras'),
-  truths: t('truths', 'verdades'),
-  freeCard: t('The first card is free', 'La primera carta es gratis'),
+  freeCard: t('The first card is free', 'La primera es gratis'),
   pickCard: t('Pick a card', 'Elige una carta'),
   /** A trick wants to be pointed at something. */
   which: {
@@ -24,43 +24,79 @@ export const TABLE = {
     socket: t('Which lamp?', '¿Qué lámpara?'),
     part: t('Which part of her?', '¿Qué parte de ella?'),
   },
-  round: t('Round {n} of {all}', 'Ronda {n} de {all}'),
   night: t('Night {n}', 'Noche {n}'),
   sheCanTake: t('She can take', 'Aguanta'),
   mine: t('Mine!', '¡Mía!'),
   yours: t('Yours!', '¡Tuya!'),
+  /** You hold the Blackout: what the two words are about. */
   sayIt: t(
-    'One word makes her take it back. The other one costs you this round.',
-    'Una palabra hace que lo reciba de vuelta. La otra te cuesta la ronda.',
+    'One word saves this round. The other one costs it.',
+    'Una palabra salva esta ronda. La otra te la cuesta.',
   ),
-  /** The word of this round is used up, or tonight she does not listen. But there is a letter in your pocket. */
+  /** She asks again in the same round, and fewer parts of her point at a word than before. */
+  sheHasLearned: {
+    one: t(
+      'She has learned: only one part gives itself away now.',
+      'Ya aprendió: ahora solo se delata una parte de ella.',
+    ),
+    many: t(
+      'She has learned: only {n} parts give themselves away now.',
+      'Ya aprendió: ahora solo se delatan {n} partes de ella.',
+    ),
+  },
+  /** She has got a lamp from you. */
+  cannotLieNow: t('She cannot lie until your next card.', 'No puede mentir hasta tu próxima carta.'),
+  /** Below it, for whoever does not know the answer: "Not sure? Pay a part 2 dust or use your love letter." */
+  notSure: t('Not sure? {ways}.', '¿Dudas? {ways}.'),
+  waysOut: {
+    pay: t('Pay a part {n} dust', 'Paga {n} de polvo a una parte'),
+    lamp: t('Give her the kissed lamp', 'Dale la lámpara que besó'),
+    letter: t('Use your love letter', 'Usa tu carta de amor'),
+  },
+  /** While you look at a part in the notebook that has said nothing about the two words. */
+  payPart: {
+    mouth: t('For {n} dust her mouth points at a word.', 'Por {n} de polvo, su boca señala una palabra.'),
+    eyes: t('For {n} dust her eyes point at a word.', 'Por {n} de polvo, sus ojos señalan una palabra.'),
+    antennae: t(
+      'For {n} dust her antennae point at a word.',
+      'Por {n} de polvo, sus antenas señalan una palabra.',
+    ),
+    wings: t('For {n} dust her wings point at a word.', 'Por {n} de polvo, sus alas señalan una palabra.'),
+  },
+  tooDear: t('That costs {price} dust. You have {n}.', 'Cuesta {price} de polvo. Tienes {n}.'),
+  /** Tonight she does not listen, but there is a letter in your pocket. */
   onlyTheLetter: t(
     'No word helps now. Only your love letter does.',
     'Ahora no sirve ninguna palabra. Solo tu carta de amor.',
   ),
   giveUp: t('Give up', 'Me rindo'),
-  caught: t('Caught!', '¡Te pesqué!'),
+  caught: t('Caught!', '¡Te atrapé!'),
   inARow: t('{n} in a row!', '¡{n} seguidas!'),
   /** Every picture is out of her hand. Lamps and house rules call it by the same name. */
   jackpot: t('Jackpot!', '¡Premio mayor!'),
   blackout: t('Blackout!', '¡Apagón!'),
-  chargeLost: t('The charge is gone', 'Se fue la carga'),
+  chargeLost: t('All your light is gone', 'Se fue toda tu luz'),
   /** Rubber gloves and the glass fuse save half of it. */
-  saved: t('{n} W are saved', 'Se salvaron {n} W'),
-  itWorked: t('She takes it back!', '¡La acepta de vuelta!'),
+  saved: t('{watts} are saved', 'Se salvaron {watts}'),
+  itWorked: t('She takes it back!', '¡Se lo queda ella!'),
   itDidNot: t('Wrong word.', 'Palabra equivocada.'),
   dripsOff: t('It drips off your umbrella', 'Te resbala por el paraguas'),
   fliesBack: t('The UFO flies it back to her', 'El ovni se lo lleva de regreso'),
   freeOne: t('That one was free', 'Esa fue gratis'),
+  /** On the paper of a trick, before it is used up. */
+  useTrick: t('Use it now', 'Usarlo ya'),
   giveLamp: t('Give her this light', 'Darle esta luz'),
   giveLampWhy: t(
-    'Until your next card, she cannot lie. The lamp is hers for good.',
-    'Hasta tu próxima carta, no puede mentir. Y se queda con la lámpara.',
+    'The lamp is hers for good. But until your next card, every tag is true.',
+    'Se queda con la lámpara. Pero hasta tu próxima carta, todos los papelitos dicen la verdad.',
   ),
   /** The paper of a lamp that she has kissed (src/table/kisses.ts). */
   kissedTwice: t('With her kiss it works twice.', 'Con su beso funciona dos veces.'),
   kissedThrice: t('With her kiss it works three times.', 'Con su beso funciona tres veces.'),
-  kissCosts: t('If you lose the round, it goes out.', 'Si pierdes la ronda, se apaga.'),
+  kissCosts: t(
+    'If you lose the round, it goes out for tonight.',
+    'Si pierdes la ronda, se apaga por esta noche.',
+  ),
   everyPartLies: t('Every part of her lies once more.', 'Cada parte de ella miente una vez más.'),
   oneMoreLie: {
     mouth: t('Her mouth has one more lie.', 'Su boca tiene una mentira más.'),
@@ -73,22 +109,26 @@ export const TABLE = {
   /** The number that an egg timer shows in this round. */
   stopAfter: t('This round: {n} pairs', 'Esta ronda: {n} pares'),
   /** A candle burns down. */
-  roundsLeft: t('Rounds left: {n}', 'Rondas que le quedan: {n}'),
+  roundsLeft: {
+    one: t('It burns for 1 more round', 'Le queda 1 ronda'),
+    many: t('It burns for {n} more rounds', 'Le quedan {n} rondas'),
+  },
   /** She has fallen asleep on the table: the night is won. */
   asleep: t('Out like a light!', '¡Se le fue la luz!'),
   overload: t('Overload x{n}', 'Sobrecarga x{n}'),
   /** Only the best round of the night counts, and this one was weaker. */
   notBetter: t('Your best round is still better', 'Tu mejor ronda sigue siendo mejor'),
-  dust: t('Dust', 'Polvo'),
   nextNight: t('Next night', 'Siguiente noche'),
   /** Her head was not full after the last round. She may well be dizzy, but she has not fallen asleep. */
   stillSober: t('Still awake!', '¡Sigue despierta!'),
   /** By the number of lights she finds. From the fourth tariff on she looks for two. */
   sheTakes: [
-    t('She is still awake. There is no light left to take.', 'Sigue despierta. Ya no hay luz que llevarse.'),
-    t('She is still awake, and she takes a light home.', 'Sigue despierta, y se lleva una luz.'),
-    t('She is still awake, and she takes two lights home.', 'Sigue despierta, y se lleva dos luces.'),
+    t(
+      'She is still awake. There is no lamp left to take.',
+      'Sigue despierta. Ya no hay lámpara que llevarse.',
+    ),
+    t('She is still awake, and she takes a lamp home.', 'Sigue despierta, y se lleva una lámpara.'),
+    t('She is still awake, and she takes two lamps home.', 'Sigue despierta, y se lleva dos lámparas.'),
   ],
-  lightsOut: t('Lights out', 'Se apagó todo'),
   won: t('You made it through the week', 'Sobreviviste la semana'),
 };

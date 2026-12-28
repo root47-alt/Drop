@@ -46,20 +46,31 @@
 .pa-list .tm-btn:nth-child(4) {
   margin-left: 30px;
 }
-.pa-list .tm-btn:nth-child(5) {
+.pa-list .tm-btn.home {
   display: grid;
   grid-template-columns: auto auto;
   align-content: center;
   height: 132px;
   margin-left: 14px;
 }
-.pa-list .tm-btn:nth-child(5) .ic {
+.pa-list .tm-btn.home .ic {
   grid-row: span 2;
 }
 .pa-list small {
   grid-column: 2;
   margin: 0;
   font-size: 32px;
+}
+/* While a night runs there is one line more. */
+.pa-list.six {
+  top: 232px;
+}
+.pa-list.six .tm-btn {
+  height: 96px;
+  font-size: 52px;
+}
+.pa-list.six .tm-btn.home {
+  height: 122px;
 }
 
 /* ---- she holds her breath ---- */
@@ -76,23 +87,6 @@
 .pa-face canvas {
   width: 100%;
   height: 100%;
-}
-/* The longer it takes, the redder she gets. */
-.pa-red {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(46% 42% at 50% 46%, #ff2f6e, transparent);
-  mix-blend-mode: multiply;
-  opacity: 0;
-  animation: pa-redder var(--seconds) ease-in forwards;
-}
-@keyframes pa-redder {
-  30% {
-    opacity: 0;
-  }
-  to {
-    opacity: 0.62;
-  }
 }
 /* In the last seconds the whole photo trembles. */
 .pa-photo {
@@ -114,40 +108,22 @@
     transform: scale(1.1) rotate(-5deg);
   }
 }
-.gasping .pa-red {
-  display: none;
-}
-.gasping .pegged {
-  animation: pa-peg 0.75s cubic-bezier(0.3, 0, 0.8, 0.6) forwards;
-}
-@keyframes pa-peg {
-  25% {
-    transform: translate(90px, -120px) rotate(200deg);
-  }
-  to {
-    transform: translate(260px, 760px) rotate(760deg);
-  }
-}
 .pa .pa-excuse {
   left: 1240px;
-  top: 262px;
+  top: 28px;
 }
 .pa .pa-excuse p {
   max-width: 420px;
 }
-.pa.under :is(.pa-excuse, .pa-todo) {
+.pa.under :is(.pa-excuse, .gl) {
   visibility: hidden;
 }
 
 /* ---- what this run could still bring ---- */
-.pa-todo {
-  position: absolute;
-  left: 1190px;
-  bottom: 24px;
-  width: 690px;
-  padding: 30px 44px 42px 46px;
-  background: 0 0 / 100% 100% no-repeat;
-  color: #17101f;
+.pa .gl {
+  left: 1174px;
+  bottom: 14px;
+  width: 712px;
   rotate: 1.4deg;
   animation: pa-todo 0.3s 0.08s backwards cubic-bezier(0.2, 1.3, 0.4, 1);
 }
@@ -156,43 +132,11 @@
     transform: translate(760px, 60px) rotate(9deg);
   }
 }
-.pa.out .pa-todo,
+.pa.out .gl,
 .pa.out .pa-excuse {
   opacity: 0;
   translate: 0 60px;
   transition:
     opacity 0.16s,
     translate 0.2s ease-in;
-}
-.pa-todo h2 {
-  color: #4b2a86;
-  font: 400 52px/1 var(--num);
-}
-.pa-deed {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-top: 12px;
-  font-size: 36px;
-  line-height: 1.02;
-  text-wrap: balance;
-}
-.pa-deed i {
-  flex: none;
-  width: 44px;
-  height: 44px;
-}
-.pa-deed i svg {
-  width: 100%;
-  height: 100%;
-}
-.pa-deed b {
-  margin-left: auto;
-  color: #d9155a;
-  font: 400 40px/1 var(--num);
-}
-.pa-why {
-  margin-top: 16px;
-  color: #6a5a86;
-  font-size: 32px;
 }

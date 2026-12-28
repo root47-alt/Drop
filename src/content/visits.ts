@@ -5,6 +5,7 @@
  * The voices are the ones of docs/WRITING.md: `say` is her painted mouth, `write` is true, `tell` is the narrator.
  * Who plays them: src/table/visit.ts.
  */
+import type { T } from '../engine/i18n.ts';
 import { t } from './t.ts';
 import type { Beat } from './types.ts';
 
@@ -33,13 +34,13 @@ const THE_WINDOW: readonly Beat[] = [
   },
   { tell: t('She is talking to the lamps.', 'Les está hablando a las lámparas.') },
   { say: t('Oh.', 'Ah.'), pose: { eyes: 'calm', mouth: 'flat', ant: 'calm' } },
-  { say: t('You come with them.', 'Tú vienes con ellas.'), pose: { eyes: 'sly', mouth: 'smirk' } },
+  { say: t('You come with them.', 'Tú vienes en el paquete.'), pose: { eyes: 'sly', mouth: 'smirk' } },
   { fx: 'window-shut' },
   { show: 'id' },
   {
     tell: t(
       'She leaves her ID as a deposit. In the photo she is holding toast in front of her mouth.',
-      'Te deja su credencial como depósito. En la foto sale con un pan tostado tapándole la boca.',
+      'Te deja su credencial en garantía. En la foto sale con un pan tostado tapándole la boca.',
     ),
   },
   { show: null },
@@ -53,6 +54,29 @@ const THE_WINDOW: readonly Beat[] = [
   },
 ];
 
+/** Your answers to "Cards?", before the very first one. Between her two lines one sees the comic "How it works". */
+export const BEFORE_THE_FIRST_CARD: {
+  readonly justDeal: T;
+  readonly showMe: T;
+  readonly theRules: readonly Beat[];
+  readonly andNow: readonly Beat[];
+} = {
+  justDeal: t('Just deal.', 'Tú reparte.'),
+  showMe: t('Show me how.', 'Enséñame cómo.'),
+  theRules: [
+    {
+      say: t('The RULES? Mommy wrote NONE of them.~', '¿Las REGLAS? Mami no escribió NINGUNA.~'),
+      pose: { eyes: 'away', mouth: 'smirk', ant: 'calm' },
+    },
+  ],
+  andNow: [
+    {
+      say: t('All clear? GOOD. Now FORGET it.~', '¿Todo claro? QUÉ BIEN. Ahora OLVÍDALO.~'),
+      pose: { eyes: 'sly', mouth: 'grin', ant: 'up' },
+    },
+  ],
+};
+
 /** She has never eaten anything. She has questions. */
 const THE_TOAST: readonly Beat[] = [
   { fx: 'toast' },
@@ -60,7 +84,7 @@ const THE_TOAST: readonly Beat[] = [
   {
     tell: t(
       "In the kitchen the toast pops up. You had forgotten about it. She hadn't.",
-      'En la cocina salta el pan. A ti ya se te había olvidado. A ella no.',
+      'En la cocina salta el tostador. A ti ya se te había olvidado. A ella no.',
     ),
   },
   { fx: 'plate' },
@@ -122,8 +146,8 @@ const THE_SOCKET: readonly Beat[] = [
   { fx: 'flicker' },
   {
     tell: t(
-      'All your lamps share one old socket. It quits.',
-      'Todas tus lámparas comparten un enchufe viejo. El enchufe renuncia.',
+      'All your lamps share one old outlet. It quits.',
+      'Todas tus lámparas comparten un contacto viejo. El contacto renuncia.',
     ),
   },
   { fx: 'power-off' },
@@ -181,7 +205,7 @@ const THE_SOCKET: readonly Beat[] = [
         ],
       },
       {
-        t: t('Unplug it again?', '¿La desconecto otra vez?'),
+        t: t('Unplug the lamps again?', '¿Desconecto las luces otra vez?'),
         then: [
           {
             say: t("Don't you DARE.", 'Ni se te OCURRA.'),
@@ -200,8 +224,8 @@ const THE_WARDROBE: readonly Beat[] = [
   { fx: 'thunder' },
   {
     tell: t(
-      '3:04. Rain. You have locked the window. It is an experiment.',
-      'Las 3:04. Llueve. Le pusiste el seguro a la ventana. Es un experimento.',
+      '3:04. It has just stopped raining. You have locked the window. It is an experiment.',
+      'Las 3:04. Acaba de dejar de llover. Le pusiste el seguro a la ventana. Es un experimento.',
     ),
   },
   { fx: 'knock' },
@@ -210,7 +234,7 @@ const THE_WARDROBE: readonly Beat[] = [
   {
     tell: t(
       'Three polite knocks, from inside your wardrobe. "Come in," you say, out of habit.',
-      'Tres golpes muy educados, desde adentro de tu ropero. "Adelante", dices, por costumbre.',
+      'Tres golpes muy educados, desde adentro de tu clóset. "Adelante", dices, por costumbre.',
     ),
   },
   {
@@ -304,14 +328,14 @@ const THE_CEILING: readonly Beat[] = [
           {
             say: t(
               "There's a crack that looks like a DUCK. We got to talking.",
-              'Hay una grieta que parece un PATO. Nos pusimos a conversar.',
+              'Hay una grieta que parece un PATO. Nos pusimos a platicar.',
             ),
             pose: { eyes: 'away', mouth: 'smile', ant: 'droop' },
           },
         ],
       },
       {
-        t: t('You could have said hello.', 'Podías haber saludado.'),
+        t: t('You could have said hello.', 'Hubieras saludado.'),
         then: [
           {
             say: t(
@@ -356,7 +380,7 @@ const THE_CANDLE: readonly Beat[] = [
   { fx: 'shed' },
   { write: t('i saw a 9. i thought you were the bus.', 'vi un 9. pensé que eras el autobús.'), on: 'table' },
   {
-    write: t("acting is a lot of work. i'm on my break.", 'actuar da mucho trabajo. estoy en mi descanso.'),
+    write: t("acting is a lot of work. i'm on my break.", 'actuar cansa mucho. estoy en mi descanso.'),
     pose: { eyes: 'closed' },
     on: 'table',
   },

@@ -48,7 +48,10 @@ export const tricks: Record<TrickId, Barks> = {
         say: t("Mommy can't be bribed. ...Is there MORE?", 'A Mami no la soborna nadie. ...¿Hay MÁS?'),
         pose: BLANK,
       },
-      { say: t('Mmm. One of me is on YOUR side now.', 'Mmm. Una de mí ya está de TU lado.'), pose: CONTENT },
+      {
+        say: t('Mmm. Part of me is on YOUR side now.', 'Mmm. Una parte de mí ya está de TU lado.'),
+        pose: CONTENT,
+      },
     ],
   },
   plugs: {
@@ -115,7 +118,7 @@ export const tricks: Record<TrickId, Barks> = {
       {
         say: t(
           "How many plugs is that? Don't tell the NEIGHBOR.",
-          '¿Cuántos enchufes van? No le digas al VECINO.',
+          '¿Cuántas cosas conectaste ahí? No le digas al VECINO.',
         ),
         pose: SHY,
       },

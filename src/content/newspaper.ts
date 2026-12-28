@@ -48,22 +48,22 @@ export const POSTS: readonly Post[] = [
   {
     photo: 'd3a',
     glows: t(
-      'The rain told Mommy a joke. You had to get WET for it.',
-      'La lluvia le contó un chiste a Mami. Había que MOJARSE.',
+      'It rained on EVERYBODY today. It only suited MOMMY.~',
+      'Hoy le llovió a TODO el mundo. Solo a MAMI le quedó bien.~',
     ),
   },
   {
     photo: 'd4a',
     glows: t(
       'Mommy is resting her mouth. It does ALL the work around here.',
-      'Mami descansa la boca. Aquí la que trabaja es ELLA.',
+      'Mami descansa la boca. Es la única que TRABAJA aquí.',
     ),
   },
   {
     photo: 'd4b',
     glows: t(
       'Some ME time on the ceiling. Great view. Nobody ever looks UP.',
-      'Un tiempito para MÍ en el techo. Gran vista. Nadie mira para ARRIBA.',
+      'Un tiempito para MÍ en el techo. Gran vista. Nadie voltea para ARRIBA.',
     ),
   },
   {

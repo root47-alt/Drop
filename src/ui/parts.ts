@@ -21,7 +21,7 @@ export function paint(e: HTMLElement, f: (w: number, h: number) => string, w0 = 
 export const stripe = (e: HTMLElement, seed: number, fill = INK, edge: string | undefined = PINK, dry?: number, run = 0.3): void => paint(e, (w, hh) => swash(w, hh, { seed, fill, edge, dry, run }));
 export const note = (e: HTMLElement, o: Sheet): void => paint(e, (w, hh) => paper(w, hh, o));
 /** The cap of a key. With a pad in the hands it shows that button instead (menu.css). */
-const CAPS = { ok: ['A', M.keyOk], /** Out of a window. */ back: ['B', 'Esc'], /** Out of a scene, where Esc is the menu. */ del: ['B', M.keyBack], prev: ['LB', 'Q'], next: ['RB', 'E'], skip: ['RB', 'Shift'], menu: ['MENU', 'Esc'], arrows: ['PAD', '\u25C0 \u25B6'], updown: ['PAD', '\u25B2 \u25BC'] } as const;
+const CAPS = { ok: ['A', M.keyOk], /** Out of a window. */ back: ['B', 'Esc'], /** Out of a scene, where Esc is the menu. */ del: ['B', M.keyBack], prev: ['LB', 'Q'], next: ['RB', 'E'], help: ['LB', 'H'], skip: ['RB', 'Shift'], menu: ['MENU', 'Esc'], arrows: ['PAD', '\u25C0 \u25B6'], updown: ['PAD', '\u25B2 \u25BC'] } as const;
 export const cap = (k: keyof typeof CAPS): HTMLElement => { const [b, t] = CAPS[k]; return h(`kbd.kc${k === 'updown' ? '.up' : ''}`, { 'data-b': b }, typeof t === 'string' ? t : tr(t)); };
 export const pic = (inner: string, w: number, hh: number, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: svg(w, hh, inner), 'aria-hidden': 'true' });
 export const doodlePic = (k: Doodle, size: number, c = INK, w = 5, seed = 1, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: `<svg viewBox="-6 -6 112 112" width="${size}" height="${size}">${doodle(k, c, w, seed)}</svg>`, 'aria-hidden': 'true' });

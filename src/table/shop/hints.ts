@@ -43,15 +43,15 @@ export class Hints {
     const friends = friendsOf(id, lampsOf(run), socket);
     mine.highlight(friends);
     for (const friend of friends) table.hud.chalk.draw([x, y + 40], table.strand.at(friend));
-    const canHang = socket !== null && run.dust >= lampKind(id).price;
-    if (canHang) this.showItsPlace(id, socket, friends.length);
+    if (socket !== null) this.showItsPlace(id, socket, friends.length);
   }
 
   /** Its ghost hangs in the first free socket, and says in words what the chalk means: chalk fades. */
   private showItsPlace(id: LampId, socket: number, friends: number): void {
-    const { g, mine, pictures } = this.counter;
+    const { g, run, mine, pictures } = this.counter;
     const [x, y] = mine.hookOf(socket);
     const ghost = new LampView(pictures, id);
+    ghost.el.classList.toggle('too-dear', run.dust < lampKind(id).price);
     ghost.hang(x, y, mine.size);
     this.el.append(ghost.el);
     if (!friends) return;

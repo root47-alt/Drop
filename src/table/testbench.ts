@@ -5,7 +5,7 @@
  *   ?table=7&auto=reader               the whole run (reader, glance or blind)
  *   ?table=7&auto=reader&until=word    until this moment, then it is your turn (see MOMENTS)
  * The run starts with other things on the table:
- *   ?table=7&tricks=sugar,flashlight&lamps=disco,siren,rose&dust=9&night=3&head=0.5&rules=bow&kissed=0,1
+ *   ?table=7&tricks=sugar,flashlight&lamps=disco,siren,rose&dust=9&night=3&head=0.5&rules=bow&kissed=0,1&open=2
  * How she comes in on the third night, also if this player knows it already:
  *   ?table=7&visit=3
  * Some of the fourteen endings, one after the other:
@@ -31,6 +31,8 @@ const READS: Record<string, Robot['reads']> = { reader: 'well', glance: 'glance'
 /** Moments that are worth looking at. */
 const MOMENTS: Record<string, (run: Run) => boolean> = {
   word: (run) => run.phase === 'word' && canTalk(run),
+  again: (run) => run.phase === 'word' && canTalk(run) && run.table.talks > 0,
+  letter: (run) => run.phase === 'word' && !canTalk(run),
   shop: (run) => run.phase === 'shop',
   sticker: (run) => run.phase === 'shop' && !!run.shop?.sticker,
   rule: (run) => run.phase === 'card' && run.tonight.length > 0,
@@ -63,7 +65,7 @@ async function seeEnding(g: Game, id: EndingId): Promise<void> {
 /** Changes a fresh run as the address bar says. Returns false if it says nothing. */
 export function prepare(run: Run, q: URLSearchParams): boolean {
   const list = (name: string): string[] => q.get(name)?.split(',') ?? [];
-  const names = ['tricks', 'lamps', 'dust', 'night', 'head', 'rules', 'kissed'];
+  const names = ['tricks', 'lamps', 'dust', 'night', 'head', 'rules', 'kissed', 'open'];
   if (!names.some((name) => q.has(name))) return false;
   if (q.has('tricks')) run.tricks = list('tricks') as TrickId[];
   if (q.has('lamps')) {
@@ -78,5 +80,6 @@ export function prepare(run: Run, q: URLSearchParams): boolean {
   if (q.has('head')) run.head = Math.floor(run.limit * Number(q.get('head')));
   if (q.has('rules')) run.tonight = list('rules') as HouseRuleId[];
   if (q.has('kissed')) run.table.kissed = list('kissed').map(Number);
+  for (const card of list('open')) run.table.fan[Number(card)].open = true;
   return true;
 }

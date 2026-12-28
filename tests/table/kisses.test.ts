@@ -17,7 +17,7 @@ function stringOf(...lamps: LampId[]): Run {
 describe('the paper of a lamp that she has kissed', () => {
   test('it says what the kiss brings, and what it can cost', () => {
     expect(kissOn(stringOf('rose'), 0)).toBe(
-      'With her kiss it works twice. If you lose the round, it goes out.',
+      'With her kiss it works twice. If you lose the round, it goes out for tonight.',
     );
   });
 

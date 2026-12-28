@@ -8,13 +8,6 @@
   rotate: -1deg;
   white-space: nowrap;
 }
-.st-back {
-  position: absolute;
-  left: 34px;
-  bottom: 14px;
-  min-height: 74px;
-  font-size: 44px;
-}
 .st .fr-slip {
   left: 872px;
   top: 694px;
@@ -25,40 +18,28 @@
   left: 1392px;
   top: 704px;
 }
-.st .sl {
-  left: 1626px;
-  top: 748px;
+.st .gl {
+  --big: 76px;
+  left: 628px;
+  top: 34px;
+  width: 486px;
+  padding: 28px 30px 38px 32px;
+  rotate: 0.8deg;
 }
-.st-keys {
-  position: absolute;
-  z-index: 3;
+.st .gl-goal {
+  font-size: calc(32px * var(--text, 1));
+}
+.st .gl-why {
+  font-size: 30px;
 }
 .st-keys.strings {
-  left: 610px;
-  top: 36px;
+  left: 552px;
+  top: 30px;
 }
 .st-keys.tariffs {
   left: 1490px;
   top: 1014px;
 }
-.st-keys.go {
-  left: 1730px;
-  top: 1016px;
-}
 .st .tm-moth {
   z-index: 4;
-}
-/* Her bubble hangs next to her head: the papers below have to stay readable. */
-.stage-ui:has(.st) .speech {
-  left: 1532px;
-  top: 22px;
-  width: 376px;
-  min-height: 0;
-}
-.stage-ui:has(.st) .speech::before {
-  left: 18px;
-  top: calc(100% - 34px);
-  width: 66px;
-  height: 74px;
-  clip-path: polygon(30% 0, 100% 24%, 0 100%);
 }

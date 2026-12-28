@@ -1,4 +1,5 @@
 /** What cannot be done right now still answers, with a knock and a shake: nothing on the table is ever dead. */
+import type { Part } from '../rules/model.ts';
 import type { TrickId } from '../rules/tricks.ts';
 import type { CardTable } from './cardtable.ts';
 
@@ -13,6 +14,13 @@ export function tooEarly({ sounds, hud, voice }: CardTable): void {
 export function noUse({ sounds, hud }: CardTable, trick: TrickId): void {
   sounds.notPossible();
   hud.pockets.shake(trick);
+}
+
+/** This part of her wants more dust than you have. The sign says how much. */
+export function tooDear({ sounds, hud }: CardTable, part: Part): void {
+  sounds.notPossible();
+  hud.slips.shake(part);
+  hud.sayAgain();
 }
 
 /** The trick in your hand does not work there. */

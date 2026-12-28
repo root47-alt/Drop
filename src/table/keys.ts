@@ -1,0 +1,102 @@
+/** Keys and pads at the table. The arrows walk over it (walking.ts), and what one needs most has a key of its own. */
+import type { Key } from '../engine/input.ts';
+import { Nav, type Dir } from '../ui/nav.ts';
+import type { CardTable } from './cardtable.ts';
+import type { Doubt } from './doubt.ts';
+import type { Duel } from './duel.ts';
+import { tooEarly } from './notnow.ts';
+import type { Spots } from './spots.ts';
+import { beside, rowsFrom, type OnTheTable } from './walking.ts';
+
+/** What the table waits for just now (asking.ts). */
+export interface Waiting {
+  readonly spots: Spots;
+  readonly doubt: Doubt;
+  readonly duel: Duel | null;
+  stepBack: () => void;
+}
+
+/** Number keys lift a card, or one of the two words. The same number again takes it. */
+const NUMBERS: readonly Key[] = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7'];
+
+export class Keys {
+  readonly nav: Nav;
+
+  constructor(
+    private readonly table: CardTable,
+    private readonly waiting: Waiting,
+  ) {
+    const { doubt, spots } = waiting;
+    this.nav = new Nav(table.g, table.hud.el, {
+      calm: true,
+      first: (towards) => this.start(towards),
+      rows: () => (doubt.isOpen ? doubt.rows(spots) : rowsFrom(this.nav.el, this.onTheTable)),
+      edge: (towards) => this.stepAside(towards),
+      back: () => waiting.stepBack(),
+      key: (key) => this.shortCut(key),
+    });
+    table.g.input.isSpaceTheSwitch = () => this.isSpaceTheSwitch;
+  }
+
+  end(): void {
+    this.table.g.input.isSpaceTheSwitch = null;
+    this.nav.end();
+  }
+
+  private get onTheTable(): OnTheTable<HTMLElement> {
+    const { pockets, meter } = this.table.hud;
+    const { cards, lamps } = this.waiting.spots;
+    const { words, parts } = this.waiting.duel ?? { words: cards, parts: [] };
+    return { lamps, tricks: pockets.buttons, middle: words, lever: meter.lever, parts };
+  }
+
+  private stepAside(towards: Dir): boolean {
+    const next = this.waiting.doubt.isOpen ? undefined : beside(this.nav.el, towards, this.onTheTable);
+    if (next && this.nav.open(next)) this.nav.focus(next);
+    return this.nav.el === next;
+  }
+
+  /** The keys begin in the middle of her fan, or of whatever a trick can be pointed at: from there nothing is far away. */
+  private start(towards?: Dir): HTMLElement | undefined {
+    const { doubt, duel, spots } = this.waiting;
+    if (duel && !doubt.isOpen) return duel.start(towards);
+    const row = doubt.isOpen ? doubt.rows(spots)[0] : spots.cards;
+    return row[Math.floor(row.length / 2)];
+  }
+
+  /** 1 to 7 for the cards, Space or F for the switch, E for the tricks. */
+  private shortCut(key: Key): boolean {
+    const { doubt, duel, stepBack } = this.waiting;
+    const numbered = this.onTheTable.middle[NUMBERS.indexOf(key)];
+    if (numbered) this.liftOrPress(numbered);
+    else if (key === 'light') this.pullSwitch();
+    else if (key === 'trick') this.nextTrick();
+    else if (key === 'menu' && doubt.isOpen) stepBack();
+    else if (key === 'ok' && !this.nav.el && duel) duel.nod();
+    else return false;
+    return true;
+  }
+
+  liftOrPress(thing: HTMLElement): void {
+    if (this.nav.el === thing) thing.click();
+    else this.nav.focus(thing);
+  }
+
+  /** Not while something else asks for a yes, and not behind a menu. */
+  private get isSpaceTheSwitch(): boolean {
+    const isInFront = this.table.g.navs.at(-1) === this.nav;
+    return isInFront && !this.waiting.doubt.isOpen && !this.waiting.duel;
+  }
+
+  private pullSwitch(): void {
+    const { lever } = this.table.hud.meter;
+    if (lever.disabled) tooEarly(this.table);
+    else lever.click();
+  }
+
+  private nextTrick(): void {
+    const { buttons } = this.table.hud.pockets;
+    const now = buttons.findIndex((button) => button === this.nav.el);
+    this.nav.focus(buttons[(now + 1) % buttons.length]);
+  }
+}

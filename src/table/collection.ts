@@ -11,10 +11,8 @@ import type { Profile } from '../rules/profile.ts';
 import { STICKER_IDS } from '../rules/stickers.ts';
 import { TRICK_IDS } from '../rules/tricks.ts';
 import { title } from '../scenes/title.ts';
-import { curtain } from '../ui/curtain.ts';
 import { Nav } from '../ui/nav.ts';
 import { btn } from '../ui/parts.ts';
-import { svg } from '../ui/scrawl.ts';
 import { DeedList } from './collection/deedlist.ts';
 import { EndingWall } from './collection/endingwall.ts';
 import type { Board } from './collection/exhibit.ts';
@@ -23,6 +21,7 @@ import { Showcase } from './collection/showcase.ts';
 import { SleepTalk } from './collection/sleeptalk.ts';
 import { ThingsBoard } from './collection/things.ts';
 import { PAGES, Tabs, type Count, type PageId } from './collection/tabs.ts';
+import { drawnCurtain } from './frame/drawncurtain.ts';
 import { loadLampMeasures } from './frame/hanglamp.ts';
 import { hangHouseLamps } from './frame/houselamps.ts';
 import { Sleeper } from './sleeper.ts';
@@ -69,7 +68,7 @@ class CollectionPage {
     this.showcase = new Showcase(g, sleeper, hangHouseLamps(g));
     this.tabs = new Tabs(g, countOf(g.data.profile), (page) => this.turnTo(page));
     this.root.append(
-      h('div.tm-mass', { html: svg(1000, 1080, curtain()) }),
+      drawnCurtain(),
       this.wall,
       this.tabs.el,
       btn(g.tr(START.back), close, { seed: 8, cls: 'co-back', go: 'title', key: 'back' }),

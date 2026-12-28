@@ -1,110 +1,30 @@
-/* Tomorrow, and her notes about it. The note that holds is taped to the plan, the other one lies below. */
-.sp-news-of-the-day {
-  left: 20px;
-  top: 276px;
-  width: 350px;
-  min-height: 830px;
-  display: flex;
-  flex-direction: column;
-}
-.sp-tomorrow,
-.sp-note {
-  position: relative;
-  padding: 26px 28px 28px 32px;
+/* The paper about tomorrow, between the newspaper and her notes. */
+.sp-tomorrow {
+  left: 4px;
+  top: 466px;
+  width: 356px;
+  padding: 30px 34px 34px 36px;
   color: var(--ink);
   background: var(--rest) 0 0 / 100% 100% no-repeat;
   font-size: 28px;
   line-height: 1.07;
-  text-align: left;
 }
 .sp-tomorrow h3 {
-  font: 400 40px/1 var(--num);
+  font: 400 36px/1 var(--num);
   color: #4b2a86;
+  white-space: nowrap;
 }
 .sp-tomorrow .training {
-  margin-top: 8px;
+  margin-top: 6px;
   color: #5d4d78;
+}
+.sp-tomorrow.short .training {
+  display: none;
 }
 .sp-tomorrow .training b {
   font-weight: 400;
   color: #7a5aa8;
 }
-/* After the week the numbers get so long that they need a line of their own. */
-.sp-tomorrow .limit {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 12px;
+.sp-tomorrow .sp-limit {
   margin-top: 10px;
-  font: 400 29px/1 var(--num);
-}
-.sp-tomorrow .limit b {
-  margin-left: auto;
-  font-weight: 400;
-  font-size: 41px;
-  color: #d9155a;
-}
-.sp-note.chosen {
-  order: 1;
-  margin-top: -24px;
-  z-index: 1;
-}
-.sp-note {
-  order: 2;
-  margin-top: -4px;
-}
-.sp-note.sel {
-  background-image: var(--on);
-  translate: 0 var(--lift);
-  z-index: 2;
-}
-.sp-news {
-  order: 3;
-  margin-top: auto !important;
-}
-.sp-rule + .sp-rule {
-  margin-top: 10px;
-}
-.sp-rule > b {
-  display: flex;
-  justify-content: space-between;
-  gap: 8px;
-  font: 400 34px/1.02 var(--num);
-  color: var(--lip);
-}
-.sp-pay {
-  display: inline-flex;
-  align-items: center;
-  align-self: start;
-  height: 34px;
-  color: #a8620a;
-}
-.sp-note p {
-  margin-top: 4px;
-  text-wrap: pretty;
-}
-.sp-note .advice {
-  color: #1d7a4a;
-}
-.sp-note:not(.chosen, .sel) .advice,
-.sp-note.two:not(.chosen, .sel) p {
-  display: none;
-}
-.sp-note .sp-flag {
-  left: 76px;
-  top: -10px;
-}
-.sp-note.chosen .sp-flag,
-.sp-note:not(.chosen) .sp-tape {
-  display: none;
-}
-.sp-tape {
-  position: absolute;
-  left: 128px;
-  top: -2px;
-  rotate: -2deg;
-}
-.sp-note:not(.chosen) {
-  padding-top: 38px;
-  rotate: -0.8deg;
 }

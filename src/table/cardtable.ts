@@ -36,6 +36,8 @@ export class CardTable {
   readonly words: WordBubbles;
   readonly signs: Signs;
   readonly pace = new Pace();
+  /** The switch is down, and the lamps have their last word. */
+  isReleased = false;
   /** Who decides: you, or a robot that tests the table. */
   choose: (table: CardTable) => Promise<Choice> = askForChoice;
   /** Whoever keeps the books of the player hears of every choice, once it has been shown. */
@@ -156,6 +158,7 @@ export class CardTable {
     lessons.prepare(steps);
     voice.prepare(steps);
     for (const [index, step] of steps.entries()) {
+      lessons.before(step);
       await voice.before(index);
       await showStep(this, step);
     }

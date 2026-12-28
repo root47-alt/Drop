@@ -2,10 +2,10 @@ import { LAYOUT } from './shell.ts';
 import type { Pt, Stage } from './stage.ts';
 
 /** `n1` to `n7` are the number keys: the cards in her fan. */
-export type Key = 'left' | 'right' | 'up' | 'down' | 'ok' | 'back' | 'light' | 'trick' | 'note' | 'menu' | 'skip' | `n${1 | 2 | 3 | 4 | 5 | 6 | 7}`;
+export type Key = 'left' | 'right' | 'up' | 'down' | 'ok' | 'back' | 'light' | 'trick' | 'note' | 'help' | 'menu' | 'skip' | `n${1 | 2 | 3 | 4 | 5 | 6 | 7}`;
 const KEYS: Record<string, Key> = {
   ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down',
-  Enter: 'ok', NumpadEnter: 'ok', Space: 'ok', Escape: 'menu', Backspace: 'back', KeyF: 'light', KeyQ: 'light', KeyE: 'trick', KeyT: 'trick', Tab: 'note', KeyN: 'note', ShiftLeft: 'skip', ShiftRight: 'skip', ControlLeft: 'skip',
+  Enter: 'ok', NumpadEnter: 'ok', Space: 'ok', Escape: 'menu', Backspace: 'back', KeyF: 'light', KeyQ: 'light', KeyE: 'trick', KeyT: 'trick', Tab: 'note', KeyN: 'note', KeyH: 'help', ShiftLeft: 'skip', ShiftRight: 'skip', ControlLeft: 'skip',
   ...Object.fromEntries(([1, 2, 3, 4, 5, 6, 7] as const).flatMap((n) => [[`Digit${n}`, `n${n}`], [`Numpad${n}`, `n${n}`]] as [string, Key][])),
 };
 /** Standard gamepad mapping (also Steam Deck). */
@@ -40,6 +40,8 @@ export class Input {
   /** Keys held right now, keyboard and pad together. */
   readonly held = new Set<Key>();
   onMode: (m: Mode) => void = () => {};
+  /** At the table Space flips the switch, unless something there asks for a yes. Everywhere else it is a plain 'ok'. */
+  isSpaceTheSwitch: (() => boolean) | null = null;
   /** Any first contact: used to unlock the sound. */
   onAny: () => void = () => {};
 
@@ -55,10 +57,10 @@ export class Input {
     const lay = new Set<Key>(), pads = (e: KeyboardEvent, on: boolean) => { const k = LAYOUT[e.code]; if (!k || e.altKey || e.ctrlKey || e.metaKey) return false; e.preventDefault(); if (on) lay.add(k); else lay.delete(k); if (!e.repeat) this.feed('layout', [...lay]); return true; };
     addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('keydown', (e) => {
-      if (pads(e, true)) return; const k = KEYS[e.code]; if (!k || e.metaKey || e.altKey || (e.ctrlKey && k !== 'skip')) return; e.preventDefault(); if (e.repeat && !ARROWS.includes(k)) return;
+      if (pads(e, true)) return; const k = e.code === 'Space' && this.isSpaceTheSwitch?.() ? 'light' : KEYS[e.code]; if (!k || e.metaKey || e.altKey || (e.ctrlKey && k !== 'skip')) return; e.preventDefault(); if (e.repeat && !ARROWS.includes(k)) return;
       this.setMode('keys'); this.onAny(); this.held.add(k); this.press(k);
     });
-    addEventListener('keyup', (e) => { pads(e, false); const k = KEYS[e.code]; if (k) this.release(k); });
+    addEventListener('keyup', (e) => { pads(e, false); const k = KEYS[e.code]; if (k) this.release(k); if (e.code === 'Space') this.release('light'); });
   }
   /** `pad` picks the button pictures (style.css, `kbd[data-b]`); a pad is mode 'keys' like the keyboard. */
   private setMode(m: Mode, pad = ''): void { const d = document.documentElement.dataset; if ((d.pad ?? '') !== pad) d.pad = pad; if (m === this.mode) return; this.mode = m; document.documentElement.dataset.input = m; this.onMode(m); }

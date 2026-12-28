@@ -1,0 +1,25 @@
+/* The curtain of the title, drawn further across the room for the pages that hang on it, and later back again. */
+.st,
+.da {
+  --wide: 1.3;
+}
+.co {
+  --wide: 1.4;
+}
+.tm-title:is(.from-play, .from-daily) {
+  --before: 1.3;
+}
+.tm-title.from-collection {
+  --before: 1.4;
+}
+.tm-mass.drawn svg,
+.tm-title:is(.from-play, .from-daily, .from-collection) .tm-mass svg {
+  transform: scaleX(var(--wide, 1));
+  transform-origin: 0 0;
+  animation: curtain-moves 0.36s cubic-bezier(0.3, 1.1, 0.5, 1);
+}
+@keyframes curtain-moves {
+  from {
+    transform: scaleX(var(--before, 1));
+  }
+}

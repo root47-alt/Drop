@@ -19,7 +19,7 @@ export const littleLight: Barks = {
       pose: HURT,
     },
     {
-      say: t('A whole WATT? All for MOMMY?', '¿Un VATIO entero? ¿Todo para MAMI?'),
+      say: t('A whole WATT? All for MOMMY?', '¿Un WATT entero? ¿Todo para MAMI?'),
       pose: SMUG,
     },
     {
@@ -89,7 +89,7 @@ export const goodLight: Barks = {
     {
       say: t(
         "Hehe. 'Watt.' ...Say it. It's a funny WORD.",
-        'Jiji. "Vatio." ...Dilo. Es una palabra CHISTOSA.',
+        'Jiji. "Watt." ...Dilo. Es una palabra CHISTOSA.',
       ),
       pose: LAUGHING,
     },

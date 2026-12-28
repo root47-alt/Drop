@@ -19,47 +19,56 @@ export interface StickerKind {
 export const STICKERS = {
   bolt: {
     name: t('Lightning sticker', 'Calcomanía de rayo'),
-    text: t('This pair: +8 V.', 'Este par: +8 V.'),
+    text: t('The pair you stick it on: +8 V.', 'El par donde la pegas: +8 V.'),
     price: 2,
     volts: 8,
   },
   star: {
     name: t('Star sticker', 'Calcomanía de estrella'),
-    text: t('This pair: +3 A.', 'Este par: +3 A.'),
+    text: t('The pair you stick it on: +3 A.', 'El par donde la pegas: +3 A.'),
     price: 3,
     amps: 3,
   },
   glitter: {
     name: t('Glitter sticker', 'Calcomanía con brillo'),
-    text: t('This pair: 1 dust.', 'Este par: 1 de polvo.'),
+    text: t('The pair you stick it on: 1 dust.', 'El par donde la pegas da 1 de polvo.'),
     price: 2,
     dust: 1,
   },
   corner: {
     name: t('Bent corner', 'Esquina doblada'),
-    text: t('You recognize this card in her fan.', 'Reconoces esta carta en su abanico.'),
+    text: t('You bend a card. In her fan it lies open.', 'Doblas una carta y queda abierta en su abanico.'),
     price: 3,
   },
   magnet: {
     name: t('Magnet', 'Imán'),
-    text: t('This picture is always in her fan.', 'Esta imagen siempre está en su abanico.'),
+    text: t(
+      'The picture you stick it on is in her fan every round.',
+      'La imagen donde lo pegas está siempre en su abanico.',
+    ),
     price: 2,
   },
   bell: {
     name: t('Bell sticker', 'Calcomanía de campana'),
-    text: t('This pair counts twice.', 'Este par cuenta doble.'),
+    text: t(
+      'The pair you stick it on counts twice, its lies do not.',
+      'El par donde la pegas cuenta doble, sus mentiras no.',
+    ),
     price: 4,
   },
   lips: {
     name: t('Lips sticker', 'Calcomanía de labios'),
-    text: t('A lie about this card counts twice.', 'Una mentira sobre esta carta cuenta doble.'),
+    text: t(
+      'A lie about the card you stick it on counts twice.',
+      'Una mentira sobre la carta donde la pegas cuenta doble.',
+    ),
     price: 3,
   },
   umbrella: {
     name: t('Umbrella sticker', 'Calcomanía de paraguas'),
     text: t(
-      'After this pair the next Blackout of the round drips off.',
-      'Después de este par, el próximo Apagón de la ronda te resbala.',
+      "After that pair, the round's next Blackout drips off you.",
+      'Después de ese par, el próximo Apagón de la ronda te resbala.',
     ),
     price: 4,
   },

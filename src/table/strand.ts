@@ -77,8 +77,12 @@ export class Strand implements Lights {
   private readonly current = new Current(cableHeight);
   /** Without the signs that are only needed for playing. */
   private isDecoration = false;
+  /** How much one sees of those signs, 0..1. The first night of all does without them (lessons/arrivals.ts). */
+  signs = 1;
   /** She keeps a finger on this lamp tonight. */
   touched: number | null = null;
+  /** You could give her a lamp that she has kissed, and it would help: the kiss beats like a heart. */
+  isKissBeating = false;
   private readonly cable: Tex;
   private readonly emptySocket: Tex;
   private readonly fingerprint: Tex;
@@ -174,10 +178,10 @@ export class Strand implements Lights {
     return Math.max(0.12, ...arrivals) * 1000;
   }
 
-  /** This lamp is being looked at, or none. */
-  point(socket: number | null): void {
-    this.hangings.forEach((hanging, i) => {
-      hanging.hot = i === socket ? 1 : 0;
+  /** These lamps are being looked at. */
+  point(sockets: readonly number[]): void {
+    this.hangings.forEach((hanging, socket) => {
+      hanging.hot = sockets.includes(socket) ? 1 : 0;
     });
   }
 
@@ -262,7 +266,8 @@ export class Strand implements Lights {
   /** Her kiss on the glass: this lamp works twice. */
   private drawKiss(hung: Mat, { gx, gy, ax, ay }: LampPicture): void {
     const { kiss } = this.art;
-    const beat = 0.62 * (1 + 0.05 * Math.sin(this.time * 6));
+    const strength = this.isKissBeating ? 0.24 : 0.05;
+    const beat = 0.62 * (1 + strength * Math.sin(this.time * 6));
     this.gfx.sprite(kiss, mul(hung, place(gx - ax + 8, gy - ay + 6, 0.12, beat, beat, 64, 64)), {
       alpha: 0.95,
     });
@@ -276,7 +281,7 @@ export class Strand implements Lights {
 
   /** A coloured lamp gives one of her parts one more lie. Its sign hangs at the socket. */
   private drawParts(hung: Mat, { lamp }: Hanging): void {
-    if (!lamp || this.isDecoration) return;
+    if (!lamp || this.isDecoration || !this.signs) return;
     PARTS_OF_COLOUR[lampKind(lamp).colour].forEach((part, nth) => {
       const sign = this.art.stamp[part];
       const at = place(-40, 16 + nth * 38, -0.12, 0.27, 0.27, sign.w / 2, sign.h / 2);

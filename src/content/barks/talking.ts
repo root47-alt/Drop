@@ -42,7 +42,10 @@ export const rightWord: Barks = {
       ),
       pose: STRICT,
     },
-    { say: t("Fine! But I'm not CARRYING it home.", '¡Bueno! Pero a la casa yo no la CARGO.'), pose: HURT },
+    {
+      say: t("Fine! But I'm not CARRYING it home.", '¡Bueno! Pero yo no la CARGO hasta la casa.'),
+      pose: HURT,
+    },
   ],
   giggly: [
     {
@@ -90,7 +93,7 @@ export const wrongWord: Barks = {
     {
       say: t(
         "Mommy's hands are FULL, sweetie. You keep it.",
-        'Mami tiene las manos LLENAS, mi cielo. Quédatela.',
+        'Mami tiene las manos OCUPADAS, mi cielo. Quédatela.',
       ),
       pose: SMUG,
     },

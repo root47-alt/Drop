@@ -19,16 +19,7 @@ const WAITS_FOR: Partial<Record<LampId, Part>> = {
 };
 
 /** These lamps like a coloured lamp, whatever its colour is: most of them live on lies, whoever tells them. */
-const LIKES_COLOURS: readonly LampId[] = [
-  'neon',
-  'spot',
-  'strobe',
-  'siren',
-  'disco',
-  'grow',
-  'gold',
-  'prism',
-];
+const LIKES_COLOURS: readonly LampId[] = ['neon', 'spot', 'strobe', 'siren', 'disco', 'grow', 'gold'];
 
 /** Some lamps make what others live on. */
 interface Supply {
@@ -79,9 +70,17 @@ function livesOn(lamps: LampNames, me: number, other: number): boolean {
       return partsOf(its).includes(mostTempted(lamps)!);
     case 'chandelier':
       return true;
+    case 'prism':
+      return isTheOnlyOne(lamps, other);
     default:
       return feeds(its, mine);
   }
+}
+
+/** The prism needs all four colours. Its paper shows them as dots. What it lives on are lamps with a colour that no other one has. */
+function isTheOnlyOne(lamps: LampNames, socket: number): boolean {
+  const others = lamps.flatMap((id, i) => (id && i !== socket ? partsOf(id) : []));
+  return partsOf(lamps[socket]!).some((part) => !others.includes(part));
 }
 
 /** The sockets whose lamps work together with this one, if it hangs in the socket `place`. Without a place it has no neighbours yet. */
