@@ -1,4 +1,5 @@
 /** What you can do after a run. The next run is the biggest button, and it is the one that everybody presses. */
+import { BILL } from '../../content/bill.ts';
 import { RESULT } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
@@ -15,28 +16,37 @@ const WORDS = {
   title: RESULT.toTitle,
 };
 
+export interface Ways {
+  /** After a won run the night may go on. */
+  mayStayUp: boolean;
+  /** The run of the day is the same for everybody, however often you play it. */
+  isSameDeal: boolean;
+}
+
 export class NextButtons {
   readonly el = h('div.rs-buttons');
   readonly again: HTMLElement;
-  /** After a won run the night may go on. */
   readonly stayUp: HTMLElement | null;
-  private readonly others: HTMLElement[];
+  readonly another: HTMLElement;
+  private readonly title: HTMLElement;
 
   constructor(
     private readonly g: Game,
     private readonly sounds: FrameSounds,
-    isWon: boolean,
+    { mayStayUp, isSameDeal }: Ways,
     private readonly choose: (next: AfterRun) => void,
   ) {
-    this.again = this.button('again', { seed: 4, fill: PINK, edge: INK, key: 'ok' });
-    this.stayUp = isWon ? this.button('stay up', { seed: 9, icon: 'moon' }) : null;
-    this.others = [this.button('another string', { seed: 6 }), this.button('title', { seed: 8 })];
-    this.el.append(...this.big, h('div.rs-others', null, ...this.others));
+    const deal = g.tr(isSameDeal ? BILL.sameCards : BILL.newCards);
+    this.again = this.button('again', { seed: 4, fill: PINK, edge: INK, key: 'ok', sub: deal });
+    this.stayUp = mayStayUp ? this.button('stay up', { seed: 9, icon: 'moon' }) : null;
+    this.another = this.button('another string', { seed: 6 });
+    this.title = this.button('title', { seed: 8 });
+    this.el.append(...this.big, h('div.rs-others', null, this.another, this.title));
   }
 
   /** The way of the arrows. A big button is as high as the two small ones together, so it stands in both rows. */
   get rows(): HTMLElement[][] {
-    return this.others.map((button) => [...this.big, button]);
+    return [this.another, this.title].map((button) => [...this.big, button]);
   }
 
   private get big(): HTMLElement[] {
