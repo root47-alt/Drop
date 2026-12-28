@@ -100,9 +100,11 @@ export function photo(post: Post, wide: number, high = wide): HTMLElement {
     [wide - 2, high - 2],
     [2, high - 2],
   ];
+  const size = { width: `${wide}px`, height: `${high}px` };
+  const picture = { backgroundImage: photoUrl(post), backgroundPosition: `50% ${post.fold ?? 50}%` };
   return h(
     'i.sp-photo',
-    { style: { width: `${wide}px`, height: `${high}px`, backgroundImage: photoUrl(post) } },
+    { style: { ...size, ...picture } },
     h('i', { html: svg(wide, high, edges(corners, 5, 4, 3)) }),
   );
 }
