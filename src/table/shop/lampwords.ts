@@ -13,30 +13,28 @@ import { inColours } from './paper.ts';
 import './lampwords.css';
 
 /** Everything that has to be read before you buy it. `string` is where it hangs, or would hang. */
-export function lampWords(g: Game, id: LampId, string: Run): HTMLElement[] {
+export function lampWords(g: Game, id: LampId, string: Run, isLarge = false): HTMLElement[] {
   const { name, text } = lampKind(id);
   const parts = partsOf(id);
   return [
     h('b.sp-name', null, g.tr(name)),
     h('p', null, ...inColours(g.tr(text))),
     ...(id === 'prism' ? [fourDots(string)] : []),
-    ...(parts.length ? [itsColour(g, parts)] : []),
+    ...(parts.length ? [itsColour(g, parts, isLarge)] : []),
   ];
 }
 
-/** Her sign on its colour, the name of the colour, and what it does: this part of her tells one more lie. */
-function itsColour(g: Game, parts: readonly Part[]): HTMLElement {
-  const isEvery = parts.length === PARTS.length;
-  const words = isEvery
-    ? g.tr(COUNTER.oneMoreLieEach)
-    : g.tr(COUNTER.oneMoreLie, { colour: g.tr(COLOUR_NAMES[parts[0]]) });
+/** The name of its colour, her sign on it, and what it does: this part of her has one more lie. */
+function itsColour(g: Game, parts: readonly Part[], isLarge: boolean): HTMLElement {
   const signs = parts.map((part) => h('i', { style: { backgroundImage: signUrl(part) } }));
-  return h(
-    `span.sp-colour${isEvery ? '.every' : ''}`,
-    { style: { color: isEvery ? '' : ON_PAPER[parts[0]] } },
-    ...signs,
-    h('b', null, words),
-  );
+  if (parts.length === PARTS.length)
+    return h('span.sp-colour.every', null, ...signs, h('b', null, g.tr(COUNTER.oneMoreLieEach)));
+  const [part] = parts;
+  const words = isLarge ? COUNTER.oneMoreLieFor[part] : COUNTER.oneMoreLie;
+  // The sign is a word of the sentence. In front of it, it was taken for a dot, and nobody knew whose lie it is.
+  const [colour, more] = g.tr(words, { colour: g.tr(COLOUR_NAMES[part]) }).split('{sign}');
+  const style = { color: ON_PAPER[part] };
+  return h('span.sp-colour', { style }, h('b', null, colour.trim()), ...signs, h('b', null, more.trim()));
 }
 
 /** Which of the four colours burn on your string, and which ones are missing. */
