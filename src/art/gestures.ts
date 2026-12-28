@@ -8,7 +8,7 @@ import type { Piece } from './lumi.ts';
  * so nobody has to clear it away.
  *
  * hush = a hand over her mouth, her eyes look over it. hide = both hands on her eyes.
- * hold = a thing between thumb and finger. dangle = the same with a lamp, which hangs down by its cord.
+ * hold = thumb and finger close together, so little it was. dangle = a lamp hangs from her fingers by its cord.
  * point = a raised finger. pinky = a promise.
  */
 export const GESTURES = [
@@ -39,10 +39,10 @@ export interface GesturePieces {
   front?: Piece;
   /** The raised arm, in front of her face and her hair. */
   over?: Piece;
-  /** Her thumb once more: it lies on the thing between her fingers. */
+  /** Her thumb once more: it lies on the cord between her fingers. */
   grip?: Piece;
-  /** Where such a thing is held, in units of the drawing, and how it is turned. */
-  item?: [x: number, y: number, turn: number];
+  /** Where she holds that cord, in units of the drawing. */
+  item?: [x: number, y: number];
 }
 
 export interface GestureTex {
@@ -92,7 +92,7 @@ export const LIFE: Partial<Record<Gesture, Life>> = {
     elbow: RIGHT,
     move: (s) => [0, 0, Math.sin(s * 8.6) * 0.1 * calmingDown(s, 1.5, 2.6) + Math.sin(s * 1.5) * 0.012],
   },
-  // Something small and thin between thumb and finger. Without one she shows how little it was.
+  // Between thumb and finger she shows how little it was.
   hold: {
     elbow: LEFT,
     move: (s, talk) => [

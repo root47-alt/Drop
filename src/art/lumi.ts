@@ -125,15 +125,14 @@ const AWAY = 0.05;
 const SINKING = 0.07;
 const LOWERED = 40;
 
-/** A thing between her fingers (gesture `hold`): size in units of the drawing, and the point of it that she holds, 0 to 1. With a `cord` it dangles from there (gesture `dangle`). */
+/** A lamp that dangles from her hand (gesture `dangle`): its size in units of the drawing, and the point of it, 0 to 1, where the cord begins. */
 export interface Held {
   tex: Tex;
   w: number;
   h: number;
   ax: number;
   ay: number;
-  r?: number;
-  cord?: Tex;
+  cord: Tex;
 }
 
 /** How a cut-out is drawn. */
@@ -736,15 +735,14 @@ export class Lumi {
       const rim = OVER_HERSELF.has(gesture) ? 0.25 : 0.8;
       this.piece(tex.over, pieces.over, m, { rim, gesture, isRaised: true, isAboveTheTable: true });
     }
-    if (!this.held?.cord) this.drawHeld(m);
   }
 
-  /** What she holds between her fingers, and her thumb on top of it. */
-  private drawHeld(m: Mat): void {
-    const { act, held } = this;
-    if (!act?.pieces.item || !held) return;
+  /** The cord between her fingers, the lamp below it, and her thumb on top. */
+  private drawHeld(held: Held, m: Mat): void {
+    const { act } = this;
+    if (!act?.pieces.item) return;
     const { gesture, pieces, tex } = act;
-    const [itemX, itemY, turn] = act.pieces.item;
+    const [itemX, itemY] = act.pieces.item;
     const moved = { x: itemX, y: itemY };
     live(gesture, this.since, this.talkNow, itemX, itemY, moved);
     const bent = this.bent(itemX, itemY);
@@ -753,23 +751,17 @@ export class Lumi {
     const look = this.look(0, 0.6);
     look.vivid = 0;
     for (const rim of look.rims) rim.hard = true;
-    if (held.cord) this.drawDangling(held, held.cord, m, x, y, look);
-    else {
-      const { tex: thing, w, h, ax, ay, r = 0 } = held;
-      const spot = place(x, y, turn + r, w / thing.w, h / thing.h, ax * thing.w, ay * thing.h);
-      this.g.sprite(thing, mul(m, spot), look);
-    }
+    this.drawDangling(held, m, x, y, look);
     // Her thumb lies on it, without a second light on its edge.
     const thumb = { rim: 0, gesture, isRaised: true, isAboveTheTable: true };
     if (tex.grip && pieces.grip) this.piece(tex.grip, pieces.grip, m, thumb);
   }
 
   /** It has just been taken, so it still swings, and never quite stops. */
-  private drawDangling(thing: Held, cord: Tex, m: Mat, x: number, y: number, look: Draw): void {
+  private drawDangling({ tex, w, h, ax, ay, cord }: Held, m: Mat, x: number, y: number, look: Draw): void {
     const s = this.heldFor;
     const turn = Math.exp(-s * 1.1) * 0.34 * Math.sin(s * 6) + 0.045 * Math.sin(s * 2.3);
-    const { tex, w, h, ax } = thing;
-    const top = CORD - thing.ay * h;
+    const top = CORD - ay * h;
     const c = CORD_PICTURE;
     const rope = place(x, y, turn, c.w / cord.w, c.h / cord.h, (c.x * cord.w) / c.w, (c.y * cord.h) / c.h);
     this.g.sprite(cord, mul(m, rope), { ...look, rims: [] });
@@ -819,7 +811,7 @@ export class Lumi {
 
   /** A lamp that dangles from her hand hangs in front of the table. */
   dangling(cam: Mat): void {
-    if (this.held?.cord && this.showNow > 0.01) this.drawHeld(this.matrix(cam));
+    if (this.held && this.showNow > 0.01) this.drawHeld(this.held, this.matrix(cam));
   }
 
   /**
