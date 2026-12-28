@@ -1,0 +1,101 @@
+/* The two words, "Mine!" and "Yours!", with the tags that hang on them. */
+.tb-bubble {
+  position: absolute;
+  width: 380px;
+  height: 250px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  animation: tb-pop 0.3s cubic-bezier(0.2, 1.7, 0.4, 1) backwards;
+  transition: transform 0.14s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+.tb-bubble.yours {
+  animation-delay: 0.08s;
+}
+.tb-bubble .skin {
+  position: absolute;
+  inset: 0;
+}
+.tb-bubble .skin.hot {
+  opacity: 0;
+}
+.tb-bubble.yours .skin {
+  transform: scaleX(-1);
+}
+.tb-bubble .word {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 70px;
+  font: 400 104px/1 var(--num);
+}
+.tb-bubble .tags {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -92px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 6px;
+}
+.tb-bubble canvas {
+  width: 104px;
+  height: 148px;
+  animation: tb-pop 0.22s cubic-bezier(0.2, 1.9, 0.4, 1) backwards;
+}
+/* All four parts of her can point at the same word. */
+.tb-bubble canvas:first-child:nth-last-child(4),
+.tb-bubble canvas:first-child:nth-last-child(4) ~ canvas {
+  width: 88px;
+  height: 126px;
+}
+.tb-bubble canvas:nth-child(odd) {
+  rotate: -4deg;
+}
+.tb-bubble canvas:nth-child(even) {
+  rotate: 5deg;
+}
+.tb-bubble.sel,
+.tb-bubble.said {
+  transform: scale(1.09) rotate(-1.5deg);
+  color: var(--cream);
+}
+.tb-bubble.sel .skin.hot,
+.tb-bubble.said .skin.hot {
+  opacity: 1;
+}
+.tb-bubble.unsaid {
+  opacity: 0.35;
+  transform: scale(0.9);
+}
+/* Where the second bubble would be. */
+.tb-giveup {
+  position: absolute;
+  left: 1130px;
+  top: 612px;
+  width: 372px;
+  text-align: center;
+}
+.tb-giveup[inert] {
+  opacity: 0;
+}
+.tb-giveup:not([inert]) {
+  animation: tb-pop 0.3s cubic-bezier(0.2, 1.7, 0.4, 1) backwards;
+}
+/* While you hold the Blackout, a letter in your pocket is worth more than any word. */
+.tb.duel button.tb-trick:not(.idle, .sel) {
+  animation: tb-beckon 0.7s infinite alternate ease-in-out;
+}
+@keyframes tb-beckon {
+  to {
+    border-color: #ff8fbe;
+    transform: scale(1.09) rotate(3deg);
+  }
+}
+@keyframes tb-pop {
+  from {
+    transform: scale(0) rotate(12deg);
+  }
+}

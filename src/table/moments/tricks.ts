@@ -56,7 +56,7 @@ const EFFECTS: Partial<Record<TrickId, Effect>> = {
   },
 
   async magnifier({ g, fan, sounds }, _event, run) {
-    fan.judge(run.table.claims);
+    fan.tags.judge(run.table.claims);
     sounds.tag();
     await g.wait(300);
   },

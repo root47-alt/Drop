@@ -1,8 +1,8 @@
 /** Her cards and the lamps are painted on the stage. Invisible buttons lie over them, so that keys and pads can walk there too. */
 import { h } from '../engine/dom.ts';
 import type { Pt } from '../engine/stage.ts';
+import { SOCKET_PLACES } from './cable.ts';
 import type { CardTable } from './cardtable.ts';
-import { SOCKET_PLACES } from './strand.ts';
 
 /** What happens when one of them is chosen, left, or pressed. */
 export interface Handlers {

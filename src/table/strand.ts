@@ -1,37 +1,17 @@
 /** The string of lamps over the table: eight sockets on one cable, four on each side of her. */
-import type { P3 } from '../art/brush.ts';
 import type { CardArt } from '../art/cards.ts';
-import { Spring, clamp, damp, lerp } from '../engine/ease.ts';
+import { clamp, damp, lerp } from '../engine/ease.ts';
 import { apply, mul, place, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
 import type { Pt } from '../engine/stage.ts';
 import { lampKind, type LampId } from '../rules/lamps.ts';
 import { PARTS_OF_COLOUR, type Run } from '../rules/model.ts';
 import { isKissed } from '../rules/sockets.ts';
 import type { Lights } from '../scenes/world.ts';
+import { CABLE_POINTS, SOCKET_PLACES, cableHeight } from './cable.ts';
 import { Current } from './current.ts';
+import { Hanging } from './hanging.ts';
 import type { LampPicture, LampPictures } from './lampart.ts';
 import { EMPTY_SOCKET, paintCable, paintEmptySocket, paintFingerprint, paintGlass } from './strandart.ts';
-
-/** Where the lamps hang, in stage pixels. They work from left to right. */
-export const SOCKET_PLACES: readonly [x: number, y: number][] = [
-  [196, 44],
-  [336, 66],
-  [476, 74],
-  [612, 64],
-  [1308, 64],
-  [1444, 74],
-  [1584, 66],
-  [1724, 44],
-];
-/** Both ends of the cable leave the picture. */
-const CABLE: readonly (readonly [x: number, y: number])[] = [
-  [-20, -8],
-  ...SOCKET_PLACES.slice(0, 4),
-  [960, 10],
-  ...SOCKET_PLACES.slice(4),
-  [1940, -8],
-];
-const CABLE_POINTS = inSoftBows(CABLE);
 
 /** Both ends of the tube over her head: there the light leaves the cable. */
 const TUBE_ENDS = { left: 632, right: 1288 } as const;
@@ -43,33 +23,6 @@ const LIGHT_WITH_ALL = 1;
 const DARK: RGB = [0.34, 0.29, 0.48];
 /** How far from its middle a lamp can be clicked. */
 const REACH = 84;
-
-/** One place on the string, and what hangs there. */
-class Hanging {
-  lamp: LampId | null = null;
-  lit = false;
-  kissed = false;
-  /** The kiss is under glass and stays for good. */
-  underGlass = false;
-  /** 0 dark, 1 lit, more for a moment when it flares. */
-  readonly glow = new Spring(0, 0, 150, 0.5);
-  readonly swing = new Spring(0, 0, 38, 0.15);
-  /** How far it still is from its socket, while lamps change places on Watt's counter. */
-  readonly aside = new Spring(0, 0, 190, 0.7);
-  /** Hovered or chosen, 0..1. */
-  hot = 0;
-  hotNow = 0;
-
-  step(dt: number): void {
-    this.glow.to = this.lamp && this.lit ? 1 : 0;
-    this.glow.step(dt);
-    this.swing.step(dt);
-    this.aside.step(dt);
-    this.hotNow = damp(this.hotNow, this.hot, 0.06, dt);
-    const draught = Math.random() < dt * 0.06;
-    if (draught) this.swing.kick((Math.random() - 0.5) * 0.14);
-  }
-}
 
 export class Strand implements Lights {
   readonly hangings = SOCKET_PLACES.map(() => new Hanging());
@@ -304,29 +257,4 @@ export class Strand implements Lights {
       this.gfx.sprite(sign, mul(hung, at));
     });
   }
-}
-
-/** How high the cable hangs at this place. */
-function cableHeight(x: number): number {
-  const next = Math.max(
-    1,
-    CABLE_POINTS.findIndex(([px]) => px >= x),
-  );
-  const [x0, y0] = CABLE_POINTS[next - 1];
-  const [x1, y1] = CABLE_POINTS[next];
-  return lerp(y0, y1, clamp((x - x0) / Math.max(1, x1 - x0)));
-}
-
-/** Points between the sockets, so that the cable hangs in soft bows. */
-function inSoftBows(points: typeof CABLE): P3[] {
-  const STEPS = 8;
-  const THICKNESS = 7;
-  return points.slice(1).flatMap((to, i) => {
-    const from = points[i];
-    const slack = Math.abs(to[0] - from[0]) * 0.05;
-    return Array.from({ length: STEPS + 1 }, (_, k): P3 => {
-      const t = k / STEPS;
-      return [lerp(from[0], to[0], t), lerp(from[1], to[1], t) + slack * 4 * t * (1 - t), THICKNESS];
-    });
-  });
 }

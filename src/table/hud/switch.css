@@ -1,0 +1,148 @@
+/* The switch, what it would bring now, and what has been used and waits for its moment. */
+.tb-switch {
+  position: relative;
+  width: 384px;
+  height: 236px;
+  margin-top: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  text-align: left;
+}
+.tb-switch::before {
+  content: '';
+  position: absolute;
+  left: 8px;
+  top: 0;
+  width: 191px;
+  height: 235px;
+  background: url('/art/table/plate.webp') center / contain no-repeat;
+}
+.tb-switch i {
+  position: absolute;
+  left: 63px;
+  top: 9px;
+  width: 81px;
+  height: 217px;
+  background: url('/art/table/lever.webp') center / contain no-repeat;
+  transition: transform 0.09s ease-in;
+}
+.tb-switch.down i {
+  transform: scaleY(-1);
+}
+.tb-switch span {
+  position: absolute;
+  left: 212px;
+  top: 28%;
+  width: 196px;
+  transform: translateY(-50%);
+  font: 400 46px/1 var(--num);
+  text-shadow:
+    0 4px 0 var(--ink),
+    0 0 14px #000;
+}
+/* With keys or a pad in your hands it says which one flips it. */
+.tb-switch .kc {
+  position: absolute;
+  left: 104px;
+  bottom: -30px;
+  color: var(--ink);
+  background: var(--cream);
+  translate: -50% 0;
+  rotate: -2deg;
+}
+.tb-switch:disabled .kc {
+  visibility: hidden;
+}
+.tb-switch:enabled {
+  filter: drop-shadow(0 0 16px rgba(255, 200, 97, 0.55));
+}
+/* It would put her to sleep. */
+.tb-meter.enough .tb-switch:enabled {
+  animation: tb-enough 0.9s ease-in-out infinite alternate;
+}
+@keyframes tb-enough {
+  from {
+    filter: drop-shadow(0 0 10px rgba(255, 210, 61, 0.55));
+  }
+  to {
+    filter: drop-shadow(0 0 6px #ffd23d) drop-shadow(0 0 26px #ffd23d);
+  }
+}
+.tb-switch:disabled {
+  filter: grayscale(0.5) brightness(0.5);
+}
+.tb-switch.sel span {
+  color: #ff8fbe;
+}
+.tb-switch.sel {
+  filter: drop-shadow(0 0 3px #ff3d8b) drop-shadow(0 0 3px #ff3d8b) drop-shadow(0 0 12px #ff3d8b);
+}
+.tb-herhand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  filter: brightness(var(--light, 1)) drop-shadow(0 10px 7px rgba(0, 0, 0, 0.45));
+}
+.tb-herhand img {
+  display: block;
+  max-width: none;
+  transform-origin: 0 0;
+}
+/* What stopping brings now, and the next goal. Or: how many pairs are missing. */
+.tb-prize {
+  position: absolute;
+  left: 218px;
+  top: 340px;
+  width: 190px;
+  text-align: left;
+  font: 400 38px/1.02 var(--num);
+}
+.tb-prize .needs {
+  font-size: 30px;
+}
+.tb-prize p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.tb-prize b {
+  font-weight: 400;
+  color: #fff;
+}
+.tb-prize span {
+  color: var(--dust);
+}
+.tb-prize .next {
+  opacity: 0.7;
+}
+.tb .jar {
+  display: inline-block;
+  width: 28px;
+  height: 40px;
+  background: url('/art/table/jar.webp') center / contain no-repeat;
+}
+.tb-waiting {
+  position: absolute;
+  left: -92px;
+  top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+/* No boxes: the thing itself, with a line of light around it. */
+.tb-waiting i {
+  width: 84px;
+  height: 84px;
+  background: center / 92% no-repeat;
+  font: 400 40px/1.1 var(--num);
+  font-style: normal;
+  color: #9dffb8;
+  text-align: right;
+  -webkit-text-stroke: 9px var(--ink);
+  paint-order: stroke fill;
+  filter: drop-shadow(2.5px 0 0 #ffc861) drop-shadow(-2.5px 0 0 #ffc861) drop-shadow(0 2.5px 0 #ffc861)
+    drop-shadow(0 -2.5px 0 #ffc861) drop-shadow(0 5px 0 #17101f);
+}
