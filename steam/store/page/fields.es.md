@@ -1,6 +1,6 @@
 # Página de la tienda: todos los demás campos
 
-Para llenar la página del juego en Steam. Ve de arriba abajo, el orden es el de las pestañas de Steamworks. Los dos textos grandes están en `short.es.txt` y `about.es.txt`; aquí está todo lo demás.
+Para llenar la página del juego en Steam. Ve de arriba abajo. Los dos textos grandes están en `short.es.txt` y `about.es.txt`; aquí está todo lo demás.
 
 Todos los números se contaron en los archivos del juego el 28 de diciembre de 2026. Lo que nadie ha visto todavía en una PC de verdad o dentro de Steam está en un solo lugar: **VERIFY BEFORE RELEASE**, al principio de `../CHECKLIST.md`.
 
@@ -20,7 +20,7 @@ La sección 5 nombra otros juegos. Es para ti. No la copies nunca a la página: 
 
 > Sigue a la mentirosa.
 
-Ninguno va en las imágenes de portada. Valve solo permite el dibujo y el nombre.
+Ninguno va en las imágenes de portada. Valve solo permite ahí el dibujo, el nombre y un subtítulo oficial.
 
 ---
 
@@ -166,7 +166,7 @@ Marca solo lo que funciona en la versión que subes. Quien revisa prueba cada ca
 
 - Nadie habla, así que no hay nada que subtitular. Muchos juegos de puro texto marcan también "Subtítulos". Si quien revisa lo pide, márcalo.
 - En esta tabla **no** marques "Español - España". Es una entrada aparte, y el texto dice *tú, cobija, clóset* y *foco*.
-- Los **textos de la página** son otra cosa: pega los de español en "Spanish - Latin America" y otra vez en "Spanish - Spain". En noviembre de 2026 cerca del 4.7% de la gente en Steam tenía el español de España y el 0.9% el de Latinoamérica, y muchos de los primeros viven en Latinoamérica.
+- Los **textos de la página** son otra cosa: pega los de español en "Spanish - Latin America" y otra vez en "Spanish - Spain". En noviembre de 2026 cerca del 4.7% de la gente en Steam tenía el español de España y el 0.9% el de Latinoamérica. Suponemos que muchos de los primeros viven en Latinoamérica. Valve no lo dice.
 - Por lo mismo, el juego arranca en español con los dos ajustes (Steam los llama `latam` y `spanish`).
 - Cada idioma nuevo pide: una fila aquí, los dos textos grandes, las imágenes que tienen palabras y los 54 logros. Un idioma a medias se queda fuera de la lista, y también fuera del menú del juego.
 
@@ -176,7 +176,7 @@ Marca solo lo que funciona en la versión que subes. Quien revisa prueba cada ca
 
 Sí, después de mirar la versión final:
 - Custom Volume Controls (volumen por separado para música, sonidos, la voz de ella y el cuarto)
-- Camera Comfort (las sacudidas se pueden apagar, y los destellos también)
+- Camera Comfort (las sacudidas se pueden apagar; otro interruptor suaviza los destellos)
 - Playable without Quick Time Events (sin botones contra reloj)
 - Playable at Your Own Pace (a tu ritmo)
 - Mouse Only Option (solo con mouse)

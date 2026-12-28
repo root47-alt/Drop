@@ -1,6 +1,6 @@
 # Store page: every other field
 
-For filling in the page of the game on Steam. Go from top to bottom, the order is the one of the Steamworks tabs. The two big texts are in `short.en.txt` and `about.en.txt`; everything else is here.
+For filling in the page of the game on Steam. Go from top to bottom. The two big texts are in `short.en.txt` and `about.en.txt`; everything else is here.
 
 Every number was counted in the game's files on 28 December 2026. What nobody has seen on a real PC or inside Steam yet stands in one place only: **VERIFY BEFORE RELEASE**, at the top of `../CHECKLIST.md`.
 
@@ -20,7 +20,7 @@ Section 5 names other games. It is for you. Never copy it to the page: Valve for
 
 > Follow the liar.
 
-Neither may go on a capsule picture. Valve allows only the art and the name there.
+Neither may go on a capsule picture. Valve allows only the art, the name and an official subtitle there.
 
 ---
 
@@ -166,7 +166,7 @@ Tick only what works in the build you upload. Reviewers test every tick.
 
 - Nobody speaks, so there is nothing to subtitle. Many text games tick "Subtitles" as well. If a reviewer asks for it, tick it.
 - Do **not** tick "Spanish - Spain" in this table. It is a separate entry, and the text says *tú, cobija, clóset* and *foco*.
-- The **texts of the page** are another matter: paste the Spanish ones under "Spanish - Latin America" and again under "Spanish - Spain". In November 2026 about 4.7% of Steam users had the Spanish of Spain, 0.9% the Latin American one, and many of the first group live in Latin America.
+- The **texts of the page** are another matter: paste the Spanish ones under "Spanish - Latin America" and again under "Spanish - Spain". In November 2026 about 4.7% of Steam users had the Spanish of Spain and 0.9% the Latin American one. We assume that many of the first group live in Latin America. Valve does not say.
 - For the same reason the game itself starts in Spanish for both settings (Steam calls them `latam` and `spanish`).
 - For each new language: a row here, both big texts, the pictures with words, and all 54 achievements. An unfinished language stays off the list, and out of the game's own menu.
 
@@ -176,7 +176,7 @@ Tick only what works in the build you upload. Reviewers test every tick.
 
 Yes, after a look at the final build:
 - Custom Volume Controls (music, sounds, her voice and the room have a slider each)
-- Camera Comfort (the shaking can be switched off, the flashes too)
+- Camera Comfort (the shaking can be switched off; another switch turns the flashes down)
 - Playable without Quick Time Events
 - Playable at Your Own Pace
 - Mouse Only Option
