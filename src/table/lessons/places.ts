@@ -29,6 +29,8 @@ const FREE = 288;
 const HIGHER = 190;
 /** With three cards below its text the paper is tall, and the meter begins at 600. */
 const TALL = 96;
+/** Between the tube and the tags that hang on "Yours!". */
+const ABOVE_THE_TAGS = 76;
 /** Things that never move (table.css). */
 const SWITCH: Spot = [1534, 890];
 const POCKET: Spot = [1616, 548];
@@ -128,7 +130,7 @@ function besideWord({ run, words }: CardTable): Place {
   const onRight = wordClaims.some(({ word }) => word === 'yours');
   const [x, y] = words.tagPlace(onRight ? 'yours' : 'mine');
   if (onRight && kissed.some((socket) => socket >= 4)) return { side: 'left', ...OVER_THE_NOTE };
-  if (onRight) return { side: 'right', top: TALL, arrow: { to: [x + 4, y - 74], bend: 0.1 } };
+  if (onRight) return { side: 'right', top: ABOVE_THE_TAGS, arrow: { to: [x + 4, y - 108], bend: 0.1 } };
   const reach = 62 * wordClaims.length;
   return { side: 'left', ...OVER_THE_NOTE, arrow: { to: [x - reach, y], bend: -0.12 } };
 }
