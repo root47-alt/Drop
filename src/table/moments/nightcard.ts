@@ -58,7 +58,9 @@ export async function showNightCard(table: CardTable, run: Run, paid: number): P
   await pullTheBrush(g, stroke);
   void countUp(g, limit, run.limit);
   letHear(table, sound);
-  const rules = run.tonight.length ? await pinTheRules(table, run) : null;
+  const rules = run.tonight.length ? rulesOfTonight(table, run) : null;
+  const isPinned = rules && pin(g, rules);
+  if (!isAtOnce) await isPinned;
   const letters = (stroke.textContent + (rules?.textContent ?? '')).length;
   const toRead = g.wait(STAND + PER_LETTER * letters);
   const makeRoom = () => Promise.all([wipeAway(g, stroke), rules && flyToTheWall(g, rules)]);
@@ -117,20 +119,23 @@ function letHear({ g, sounds }: CardTable, sound: NightText['sound']): void {
 
 // ------------------------------------------------------------------ the rules of the house
 
-async function pinTheRules({ g, hud }: CardTable, run: Run): Promise<HTMLElement> {
+function rulesOfTonight({ g, hud }: CardTable, run: Run): HTMLElement {
   const lines = run.tonight.map(houseRule).map(({ name, text }) => {
     return h('div', null, h('b', null, g.tr(name)), h('p', null, g.tr(text)));
   });
   const paper = h('div.tb-tonight', null, ...lines);
   hud.el.append(paper);
   note(paper, { seed: run.night + 3, drop: 14 });
+  return paper;
+}
+
+function pin(g: Game, paper: HTMLElement): Promise<void> {
   g.snd.sfx('page', { vol: 0.8 });
-  await g.dir.tween(
+  return g.dir.tween(
     PULL,
     (k) => moveTo(paper, { x: 0, y: lerp(-700, 0, k), scale: 1, turn: lerp(7, -2, k) }),
     outBack,
   );
-  return paper;
 }
 
 async function flyToTheWall(g: Game, paper: HTMLElement): Promise<void> {

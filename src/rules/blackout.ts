@@ -3,7 +3,7 @@ import { canTalk, pointAtWord, pointAtWords } from './claims.ts';
 import { shuffleAndPoint } from './dealing.ts';
 import { fire, strengthOf } from './flares.ts';
 import { wattsOf } from './meter.ts';
-import type { Part, Round, Session, Word, WordClaim } from './model.ts';
+import type { Part, Round, Run, Session, Word, WordClaim } from './model.ts';
 import { finishRound } from './night.ts';
 import { layOpen } from './slips.ts';
 import { isLit } from './sockets.ts';
@@ -105,10 +105,9 @@ export const giveUp = (session: Session): void => loseRound(session);
 
 function loseRound(session: Session): void {
   const { run, tell } = session;
-  const round = run.table;
-  const watts = wattsOf(round.meter);
+  const watts = whatTheSwitchWouldSend(run);
   const hasFuse = isLit(run, 'fuse');
-  const saved = round.magic.safe || hasFuse ? Math.ceil(watts / 2) : 0;
+  const saved = run.table.magic.safe || hasFuse ? Math.ceil(watts / 2) : 0;
   run.lostTonight++;
   run.stats.lostRounds++;
   run.stats.biggestLoss = Math.max(run.stats.biggestLoss, watts);
@@ -116,6 +115,13 @@ function loseRound(session: Session): void {
   fire(session, 'lost');
   if (!hasFuse) putOutKissedLamps(session);
   finishRound(session, saved);
+}
+
+/** The large number beside the switch, with the last word of every lamp. They say it on a sheet of paper: nothing happens. */
+function whatTheSwitchWouldSend(run: Run): number {
+  const onPaper = structuredClone(run);
+  fire({ run: onPaper, tell: () => {} }, 'switch');
+  return wattsOf(onPaper.table.meter);
 }
 
 function putOutKissedLamps({ run, tell }: Session): void {

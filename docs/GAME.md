@@ -41,7 +41,7 @@ Every run ends in one of fourteen painted pictures, and which one depends on how
 
 **Goals:** six deeds are open at a time, the first six of the list that are not done yet. They are fixed when a run begins; when it is over, the next ones move up. The reward comes at once: a new lamp or trick lies on Watt's counter the same evening, with a ribbon. Every deed brings exactly one thing, for good. Four of them only bad luck can bring (`SURPRISES`): they always count, and no page names them before they are done. The list goes from easy to hard, in six groups. Two of the six add up over all runs (`addsUp`), so something comes with time alone, and the other four can be done in one run. A goal that has been reached long before it moves up counts at once.
 
-**Strings of lights:** what hangs there when a run begins, and each of them asks for another way to play (`strings.ts`). WATT'S LEFTOVERS are there from the start: a rose, a mint and a violet bulb, and 4 dust. Deeds bring the others: BIRTHDAY (two candle bulbs, and she can take 1.5 times as much light), SAVINGS (one warm bulb and 10 dust), GOSSIP (a bulb of every color that tempts her to lie, and 4 dust), STICKER ALBUM (one warm bulb, and six pictures that already have a sticker), SHORT CORD (four sockets, but five rounds a night) and JUMP START (a battery lamp, a spark bulb and a glass fuse). They are about equally hard. In a player's very first run the jar is empty.
+**Strings of lights:** what hangs there when a run begins, and each of them asks for another way to play (`strings.ts`). WATT'S LEFTOVERS are there from the start: a rose, a mint and a violet bulb, and 4 dust. Deeds bring the others: BIRTHDAY (two candle bulbs, and she can take 1.5 times as much light), SAVINGS (one warm bulb and 8 dust), GOSSIP (a bulb of every color that tempts her to lie, and 4 dust), STICKER ALBUM (one warm bulb, and six pictures that already have a sticker), SHORT CORD (four sockets, but five rounds a night, and she can take only half as much light) and JUMP START (a battery lamp, a glass fuse and a red bulb: lose a round, and it was not for nothing). They are about equally hard. In a player's very first run the jar is empty.
 
 **Tariffs:** a won run opens the next one. Each of them changes one thing and keeps what the ones before it brought (`tariffs.ts`):
 1. The normal week.
@@ -128,7 +128,9 @@ Pure functions and plain data: no graphics, no clock, and all luck comes from `r
 | `flow.ts` | Leads through a run: start, nights, shop, result. |
 | `cardtable.ts` | The table with everything on it. |
 | `steps.ts`, `show.ts`, `moments/` | One choice becomes steps (an event and a picture of the run at that moment). `show.ts` has one line for every event, the big moments have their own files: the power cut, the charge, the fall, the lights going out. |
-| `asking.ts`, `duel.ts`, `looking.ts`, `aiming.ts`, `walking.ts` | Waiting for your choice: cards, lamps, words, tricks that need a target, and how keys walk over the table. |
+| `truesum.ts`, `release.ts`, `landings.ts`, `pace.ts` | The numbers: what the switch will really send, how it goes off lamp by lamp, that every number lands in its turn, and how fast one follows the other. |
+| `asking.ts`, `duel.ts`, `looking.ts`, `explaining.ts`, `aiming.ts` | Waiting for your choice: cards, lamps, words, tricks that need a target, and what everything on the table says about itself. |
+| `mouse.ts`, `keys.ts`, `walking.ts`, `spots.ts` | What lies under the mouse, and how the arrow keys walk over the table. |
 | `notnow.ts`, `poking.ts` | What is not a choice answers as well: a lamp rings, the locked switch rattles, she gives a start. |
 | `fan.ts`, `partners.ts`, `tags.ts`, `strand.ts`, `tube.ts`, `mood.ts`, `sleeper.ts` | Her cards, your pictures, the paper tags, lamps, the tube over her head, her face, and her asleep on the table. |
 | `visit.ts` | Plays how she arrives. The scenes are in `src/content/visits.ts`. |

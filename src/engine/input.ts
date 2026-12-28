@@ -39,6 +39,8 @@ export class Input {
   private far = new Map<string, readonly Key[]>(); private fresh = new Set<Key>(); private gone = new Map<Key, number>(); /** Steam knows better than the browser. */ kind: PadKind | null = null;
   /** Keys held right now, keyboard and pad together. */
   readonly held = new Set<Key>();
+  /** The arrow that is pressed just now has been held down for a while, and only repeats itself. */
+  repeats = false;
   onMode: (m: Mode) => void = () => {};
   /** At the table Space flips the switch, unless something there asks for a yes. Everywhere else it is a plain 'ok'. */
   isSpaceTheSwitch: (() => boolean) | null = null;
@@ -58,7 +60,7 @@ export class Input {
     addEventListener('contextmenu', (e) => e.preventDefault());
     addEventListener('keydown', (e) => {
       if (pads(e, true)) return; const k = e.code === 'Space' && this.isSpaceTheSwitch?.() ? 'light' : KEYS[e.code]; if (!k || e.metaKey || e.altKey || (e.ctrlKey && k !== 'skip')) return; e.preventDefault(); if (e.repeat && !ARROWS.includes(k)) return;
-      this.setMode('keys'); this.onAny(); this.held.add(k); this.press(k);
+      this.setMode('keys'); this.onAny(); this.repeats = this.held.has(k); this.held.add(k); this.press(k);
     });
     addEventListener('keyup', (e) => { pads(e, false); const k = KEYS[e.code]; if (k) this.release(k); if (e.code === 'Space') this.release('light'); });
   }
@@ -79,7 +81,7 @@ export class Input {
     const pads = window.shell && !document.hasFocus() ? [] : navigator.getGamepads?.() ?? []; const held = new Set<Key>(this.fresh); this.fresh.clear(); for (const l of this.far.values()) for (const k of l) held.add(k); const seen: PadKind = pads.some((g) => g && PS.test(g.id)) ? 'ps' : pads.some((g) => g && NIN.test(g.id)) ? 'nin' : 'xbox';
     for (const g of pads) { if (!g) continue; const swap = NIN.test(g.id); for (const [i, k] of PAD) if (g.buttons[swap && i < 4 ? i ^ 1 : i]?.pressed) held.add(k); const x = g.axes[0] ?? 0, y = g.axes[1] ?? 0; if (x < -0.55) held.add('left'); if (x > 0.55) held.add('right'); if (y < -0.55) held.add('up'); if (y > 0.55) held.add('down'); }
     for (const k of held) { const t = this.pad.get(k); if (t === undefined && now - (this.gone.get(k) ?? -9) < 0.05) { this.pad.set(k, Infinity); continue; } // the same press again, from a slower source
-      if (t === undefined || (now > t && ARROWS.includes(k))) { this.pad.set(k, now + (t === undefined ? 0.38 : 0.13)); this.setMode('keys', this.kind ?? seen); this.onAny(); this.held.add(k); this.press(k); } }
+      if (t === undefined || (now > t && ARROWS.includes(k))) { this.pad.set(k, now + (t === undefined ? 0.38 : 0.13)); this.setMode('keys', this.kind ?? seen); this.onAny(); this.repeats = this.held.has(k); this.held.add(k); this.press(k); } }
     for (const k of [...this.pad.keys()]) if (!held.has(k)) { this.pad.delete(k); this.gone.set(k, now); this.release(k); }
   }
 }

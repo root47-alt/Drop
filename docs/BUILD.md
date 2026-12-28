@@ -144,6 +144,7 @@ Tools that look at the game need a running one (`npm run dev`, or another addres
 | `node tools/shot.mjs <picture.png> "?table=7"` | one picture |
 | `node tools/monkey.mjs "?table=7" 300 12` | 300 seconds of somebody who presses everything. Reports errors, and when nothing moves any more |
 | `node tools/film.mjs <shots.mjs> <folder>`, `python tools/mix.py` | a film, frame by frame, and its sound: for the trailer |
+| `node tools/logo.mjs` | the name of the game as files for the press, in `steam/store/art/logo/`. It needs Playwright, but no running game |
 | `node tools/run/measure.ts` and its neighbors | robots play whole runs without a picture: is the game any good? See `GAME.md`, "How to measure" |
 | `node tools/lint_text.ts` | the rules of `WRITING.md`; what they are stands in `tools/textrules.ts` |
 | `node tools/review/make.ts <folder>` | one page with every line of the game, to read, search and mark |

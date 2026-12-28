@@ -53,6 +53,8 @@ const LIGHT_ASLEEP = 0.6;
 const AT_THE_HOOK = { x: -0.95, y: -0.2 };
 /** Between two things that hang next to each other. */
 const APART = 176;
+/** Closer than this to her place she no longer passes under anything. In pixels of the stage. */
+const ALMOST_THERE = 24;
 
 export class Showcase {
   readonly el = h('div.co-show');
@@ -72,6 +74,15 @@ export class Showcase {
     this.sounds = new FrameSounds(g.snd);
     this.el.append(this.slip.el, this.hook);
     paintHerMouth(g, mouthBetweenRuns(g));
+  }
+
+  /** On the way from the title she moves aside for the wall. Whatever hangs already would pass over her eyes, so it waits above. */
+  async waitForHer(): Promise<void> {
+    const { dir, world } = this.g;
+    const { x } = world.cam;
+    this.hook.classList.add('above');
+    await dir.until(() => Math.abs(x.to - x.x) < ALMOST_THERE);
+    this.hook.classList.remove('above');
   }
 
   show({ state, things, lines, look, open }: Exhibit): void {

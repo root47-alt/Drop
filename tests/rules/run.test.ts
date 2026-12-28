@@ -66,12 +66,12 @@ describe('the string a run begins with', () => {
     expect(lampsOf('birthday')).toEqual(['candle', 'candle']);
     expect(newRun(1, { start: 'birthday' }).sockets[0]!.grown).toBe(4);
     expect(newRun(1, { start: 'birthday' }).limit).toBe(1.5 * LIMITS[0]);
-    expect([lampsOf('savings'), newRun(1, { start: 'savings' }).dust]).toEqual([['warm'], 10]);
+    expect([lampsOf('savings'), newRun(1, { start: 'savings' }).dust]).toEqual([['warm'], 8]);
     expect([lampsOf('gossip'), newRun(1, { start: 'gossip' }).dust]).toEqual([
       ['red', 'rose', 'mint', 'violet'],
       4,
     ]);
-    expect(lampsOf('jumpStart')).toEqual(['battery', 'spark', 'fuse']);
+    expect(lampsOf('jumpStart')).toEqual(['battery', 'fuse', 'red']);
   });
 
   it('leaves the jar empty in the very first run of a player: one new thing after the other', () => {
@@ -83,9 +83,9 @@ describe('the string a run begins with', () => {
     expect([pictures.length, pictures.filter(({ sticker }) => sticker).length]).toEqual([12, 6]);
   });
 
-  it('short cord: four sockets and five rounds a night', () => {
-    const { sockets, rounds } = newRun(1, { start: 'shortCord' });
-    expect([sockets.length, rounds]).toEqual([4, 5]);
+  it('short cord: four sockets, five rounds a night, and half as much light', () => {
+    const { sockets, rounds, limit } = newRun(1, { start: 'shortCord' });
+    expect([sockets.length, rounds, limit]).toEqual([4, 5, LIMITS[0] / 2]);
   });
 });
 
