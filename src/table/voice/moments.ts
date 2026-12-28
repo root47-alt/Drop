@@ -11,7 +11,7 @@ import type { Part, Run } from '../../rules/model.ts';
 import { wattsOf } from '../../rules/round.ts';
 import type { Step } from '../steps.ts';
 import { moment, type ListName, type Moment, type Weight } from './moment.ts';
-import { countedOut, tooBold, tooSafe } from './nerve.ts';
+import { countedOut, justCornered, tooBold, tooSafe } from './nerve.ts';
 import { Story } from './story.ts';
 
 /** The more light she gets at once, the more there is to say. As parts of what she can take. */
@@ -56,6 +56,7 @@ export function momentsIn(
     word(story),
     lostCharge(story),
     freeBlackout(story),
+    justCornered(story),
     liesCaught(story),
     tooBold(story, whenAllIsCounted(story)),
     lampsThatWorked(story),

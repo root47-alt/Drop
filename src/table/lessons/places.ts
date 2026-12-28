@@ -35,9 +35,9 @@ const ABOVE_THE_TAGS = 76;
 const SWITCH: Spot = [1534, 890];
 const POCKET: Spot = [1616, 548];
 const FUSE: Spot = [1876, 322];
-/** The slip over the amps, and just above the first word that she says in her sleep. */
+/** The slip over the amps, and the edge of the table in front of her: her sentences come up below it, however long they are. */
 const NEXT_LIE: Spot = [1770, 588];
-const SLEEP_TALK: Spot = [560, 908];
+const SLEEP_TALK: Spot = [528, 866];
 /** The question mark below the button for the menu. */
 const HELP: Spot = [116, 214];
 /** The room between the night note and the notebook. */

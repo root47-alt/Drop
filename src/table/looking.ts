@@ -8,7 +8,7 @@ import type { TrickId } from '../rules/tricks.ts';
 import type { Pt } from '../engine/stage.ts';
 import type { CardTable } from './cardtable.ts';
 import { thingUnder } from './explaining.ts';
-import { boxOf } from './hud/middleof.ts';
+import { boxOf, middleOf } from './hud/middleof.ts';
 import { kissOn } from './kisses.ts';
 import { watts } from './numbers.ts';
 import { Tips } from './tips.ts';
@@ -26,11 +26,12 @@ export class Looking {
     this.tips = new Tips(table.g, layer);
   }
 
-  /** Nothing is lifted, nothing glows, no paper is open. */
+  /** Nothing is lifted, nothing glows, no paper is open, and she looks at you again. */
   away(): void {
     this.table.fan.select(null);
     this.table.partners.look(null);
     this.table.strand.point([]);
+    this.table.mood.watch(null);
     this.showSpeakers([]);
     this.tips.hide();
     this.readOnly = '';
@@ -59,10 +60,11 @@ export class Looking {
 
   /** The switch says what it does, and the lamps that wait for it light up. */
   atSwitch(): void {
-    const { hud, strand, run, g } = this.table;
+    const { hud, strand, mood, run, g } = this.table;
     const sum = trueSum(run);
     this.away();
     strand.point(sum.sockets);
+    mood.watch(middleOf(g, hud.meter.lever));
     const text = g.tr(EXPLAIN.switch, { watts: watts(sum.watts) });
     this.tips.thing({ text, box: boxOf(g, hud.meter.lever), side: 'left' });
   }
@@ -77,17 +79,19 @@ export class Looking {
   }
 
   atLamp(socket: number): void {
-    const { strand, run, sounds } = this.table;
+    const { strand, mood, run, sounds } = this.table;
     const lamp = run.sockets[socket];
     this.away();
     if (!lamp) return;
     strand.point([socket]);
+    mood.watch(strand.at(socket));
     sounds.lookAtLamp(socket);
     this.tips.lamp(lamp, kissOn(run, socket), strand.at(socket));
   }
 
   atTrick(trick: TrickId, pocket: HTMLElement): void {
     this.away();
+    this.table.mood.watch(middleOf(this.table.g, pocket));
     this.tips.trick(trick, pocket);
   }
 

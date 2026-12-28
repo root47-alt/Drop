@@ -63,10 +63,11 @@ export interface TagPlace {
   readonly size: number;
 }
 
-/** One tag alone is large. Several are smaller and hang side by side, a third one below them. */
+/** One tag alone is large. Two are smaller and hang side by side. With a second row all of them have to stay above her fingers. */
 export function tagPlace(nth: number, all: number): TagPlace {
   if (all < 2) return { x: 48, y: 71, size: 0.6 };
   const isRight = nth % 2;
   const row = Math.floor(nth / 2);
-  return { x: 43 + 73 * isRight, y: 60 + 4 * isRight + 92 * row, size: 0.5 };
+  if (all === 2) return { x: 43 + 73 * isRight, y: 60 + 4 * isRight, size: 0.5 };
+  return { x: 39 + 65 * isRight, y: 52 + 4 * isRight + 83 * row, size: 0.45 };
 }

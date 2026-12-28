@@ -37,6 +37,8 @@ export class CardTable {
   readonly words: WordBubbles;
   readonly signs: Signs;
   readonly pace = new Pace();
+  /** Your trick has just been used on this card. Keys and pads go on from there. */
+  trickOn: number | null = null;
   readonly release = new Release(this);
   /** Who decides: you, or a robot that tests the table. */
   choose: (table: CardTable) => Promise<Choice> = askForChoice;

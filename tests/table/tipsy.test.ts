@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { swingFor } from '../../src/engine/loose.ts';
 import { pieceFor } from '../../src/table/pieces.ts';
-import { LAYERS, levelsOf, MIXES, mixFor, type Layer } from '../../src/table/tipsy.ts';
+import { heldBreath, LAYERS, levelsOf, MIXES, mixFor, type Layer, type Mix } from '../../src/table/tipsy.ts';
 
 const [COOL, PINK, GIGGLING, SEEING_DOUBLE, NEARLY_OUT] = [0, 1, 2, 3, 4];
 const heard = (dizzy: number): Layer[] => LAYERS.filter((layer) => mixFor(dizzy)[layer].level > 0);
@@ -34,6 +34,17 @@ describe('the music while she gets dizzier', () => {
 
   it('tells the mixer about every layer, also about the silent ones', () => {
     for (const mix of MIXES) expect(Object.keys(levelsOf(mix)).sort()).toEqual([...LAYERS].sort());
+  });
+
+  it('is thinner in every state when she has nothing but lies left, but never silent', () => {
+    for (const mix of MIXES) {
+      const playing = (one: Mix): Layer[] => LAYERS.filter((layer) => one[layer].level > 0);
+      const nervous = heldBreath(mix);
+      expect(playing(nervous).length).toBeLessThanOrEqual(2);
+      expect(nervous.hum.level).toBeGreaterThan(0);
+      for (const layer of LAYERS)
+        if (layer !== 'hum') expect(nervous[layer].level).toBeLessThanOrEqual(mix[layer].level);
+    }
   });
 
   it('stays at the ends when somebody asks for more', () => {

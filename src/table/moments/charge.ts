@@ -26,6 +26,7 @@ export async function flipTheSwitch(table: CardTable, { claims }: EventOf<'switc
   fan.judge(claims);
   sounds.switchDown();
   signs.contact(true);
+  signs.nerves(false);
   void fan.turnOver();
   void hud.meter.clack();
   await release.begin();
@@ -36,6 +37,7 @@ export async function celebrateJackpot(table: CardTable, { meter }: EventOf<'jac
   const { g, hud, mood, partners, release, signs, sounds, strand } = table;
   const wasDark = strand.power < 1;
   signs.contact(true);
+  signs.nerves(false);
   if (wasDark) floodOfLight(table);
   sounds.jackpot();
   mood.brace();
