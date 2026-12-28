@@ -2,17 +2,12 @@
 import type { T } from '../engine/i18n.ts';
 import { t } from './t.ts';
 
-/**
- * She has two accounts: @lumi.glows is written by her painted mouth, @nolights by her own hand.
- * `fold`: while the paper is folded, one sees only a strip of the photo, and her whole face should be in it. 0 is the
- * strip at the very top, 100 the one at the very bottom. Without it, that is the middle.
- */
-export type Post = { photo: string; fold?: number } & ({ glows: T } | { nolights: T });
+/** She has two accounts: @lumi.glows is written by her painted mouth, @nolights by her own hand. */
+export type Post = { photo: string } & ({ glows: T } | { nolights: T });
 
 export const POSTS: readonly Post[] = [
   {
     photo: 'd1a',
-    fold: 64,
     glows: t(
       'Mommy made a FRIEND!~ Sixty watts. Comes with a PERSON.',
       '¡Mami hizo una AMIGA!~ Sesenta watts. Viene con una PERSONA.',
@@ -45,7 +40,6 @@ export const POSTS: readonly Post[] = [
   },
   {
     photo: 'd3b',
-    fold: 25,
     glows: t(
       "The roof has a ROPE now. It's for the FANS.~ The pigeons respect it.",
       'La azotea ya tiene CORDÓN. Es por los FANS.~ Las palomas lo respetan.',
@@ -60,7 +54,6 @@ export const POSTS: readonly Post[] = [
   },
   {
     photo: 'd4a',
-    fold: 58,
     glows: t(
       'Mommy is resting her mouth. It does ALL the work around here.',
       'Mami descansa la boca. Es la única que TRABAJA aquí.',
@@ -82,7 +75,6 @@ export const POSTS: readonly Post[] = [
   },
   {
     photo: 'd5a',
-    fold: 62,
     glows: t(
       "They ALL came out for Mommy.~ It's the bus station.",
       'TODOS salieron a ver a Mami.~ Es la central de autobuses.',
@@ -101,7 +93,6 @@ export const POSTS: readonly Post[] = [
   },
   {
     photo: 'shop',
-    fold: 38,
     glows: t(
       'He sells the sun in PIECES. He did not want a photo.',
       'Vende el sol en PEDACITOS. No quería que le tomara foto.',
