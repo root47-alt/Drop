@@ -5,10 +5,11 @@
 import type { Drawn } from '../art/drawnmouth.ts';
 import { ENDING_WORDS, type Line } from '../content/endinglines.ts';
 import { ENDING } from '../content/frame.ts';
+import { ENDINGS_HERE } from '../edition.ts';
 import { h } from '../engine/dom.ts';
 import type { T } from '../engine/i18n.ts';
 import type { Game } from '../game.ts';
-import { ENDING_IDS, type EndingId } from '../rules/endings.ts';
+import type { EndingId } from '../rules/endings.ts';
 import { hurry } from '../ui/corners.ts';
 import { snug } from '../ui/loud.ts';
 import { print } from '../ui/parts.ts';
@@ -187,7 +188,7 @@ class EndingPage {
     const seen = g.data.profile.endings.length;
     name.textContent = g.tr(words.name);
     closer.textContent = g.tr(words.closer);
-    this.photo.append(h('div.ed-count', null, g.tr(ENDING.count, { n: seen, m: ENDING_IDS.length })));
+    this.photo.append(h('div.ed-count', null, g.tr(ENDING.count, { n: seen, m: ENDINGS_HERE.length })));
     snug(name, NAME_HIGH, NAME_WIDE);
     snug(closer, CLOSER_HIGH);
   }
