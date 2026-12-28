@@ -60,7 +60,7 @@
 }
 .tb-tonight {
   position: absolute;
-  z-index: 5;
+  z-index: 2; /* On the first night you can choose already, and the paper of a lamp that you point at lies on top. */
   left: 62px;
   bottom: 452px;
   width: 680px;
