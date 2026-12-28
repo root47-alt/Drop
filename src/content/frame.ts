@@ -25,7 +25,7 @@ export const TITLE = {
 };
 
 export const START = {
-  heading: t('Which string of lights tonight?', '¿Qué luces ponemos hoy?'),
+  heading: t('Which lights tonight?', '¿Qué luces ponemos hoy?'),
   tariff: t('Tariff {n}', 'Tarifa {n}'),
   andBefore: t('and all the ones before', 'y todas las anteriores'),
   tariffLocked: t(
