@@ -98,7 +98,7 @@ function bestStamp(g: Game, profile: Profile, id: StringId, seed: number): HTMLE
 }
 
 /** What a string brings besides its lamps hangs next to them. */
-function extraOf(id: StringId): HTMLElement | null {
+export function extraOf(id: StringId): HTMLElement | null {
   if (id === 'savings') return h('img.sr-extra', { src: 'art/frame/jar.webp', alt: '', draggable: false });
   if (id === 'album') return h('i.sr-extra', { html: stickers() });
   return null;

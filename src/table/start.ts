@@ -8,16 +8,15 @@ import { hardestOpenTariff, rangeOf, type Plan } from '../rules/profile.ts';
 import { STRING_IDS, type StringId } from '../rules/strings.ts';
 import { HARDEST_TARIFF } from '../rules/tariffs.ts';
 import { title } from '../scenes/title.ts';
-import { curtain } from '../ui/curtain.ts';
 import { Nav } from '../ui/nav.ts';
 import { btn, cap, lettering, mothArt } from '../ui/parts.ts';
 import { svg } from '../ui/scrawl.ts';
 import { mayStartAnew, startPlan } from './flow.ts';
+import { drawnCurtain } from './frame/drawncurtain.ts';
 import { fitGoals, goalList } from './frame/goallist.ts';
 import { loadLampMeasures } from './frame/hanglamp.ts';
-import { hangHouseLamps } from './frame/houselamps.ts';
 import { FrameSounds } from './frame/sounds.ts';
-import { goToTheTable } from './frame/tothetable.ts';
+import { flipTheSwitch, setTheScene } from './start/beforearun.ts';
 import { TariffDial } from './start/dial.ts';
 import { LightSwitch } from './start/lightswitch.ts';
 import { HerOpinion } from './start/opinion.ts';
@@ -32,10 +31,6 @@ export async function startPage(g: Game): Promise<void> {
   await page.leave(plan !== null);
   g.flow(plan ? startPlan(plan) : (game) => title(game, undefined, 'play'));
 }
-
-/** On the title she sits closer. Here the camera draws back, so that there is room on the table. */
-const TITLE_SEAT = [-372, -22, 1.06] as const;
-const SEAT = [-575, 52, 0.9] as const;
 
 /** The list of goals ends above the slip. */
 const GOALS_HIGH = 690;
@@ -76,9 +71,9 @@ class StartPage {
     this.lights = new LightSwitch(g.tr(START.lightsOn), () => void this.begin());
     this.rows = this.hangUpTheStrings();
     this.toDo = goalList(g, this.goals, { seed: 9, torn: 'b', drop: 12, line: 5 });
-    this.setTheScene();
+    setTheScene(g, this.sounds);
     this.root.append(
-      h('div.tm-mass', { html: svg(1000, 1080, curtain()) }),
+      drawnCurtain(),
       h('h1', null, lettering(g.tr(START.heading), 4)),
       ...this.linesOnTheCurtain(),
       this.moth,
@@ -119,16 +114,6 @@ class StartPage {
     return [...empty, ...this.rows.map(({ el }) => el)];
   }
 
-  private setTheScene(): void {
-    const { world, gfx } = this.g;
-    hangHouseLamps(this.g);
-    world.look(...TITLE_SEAT, true);
-    world.look(...SEAT);
-    gfx.post.fade = 0;
-    this.g.playMusic('title', 0.8);
-    this.sounds.prepareFirstNight();
-  }
-
   private get chosenRow(): StringRow {
     return this.rows.find(({ id }) => id === this.start)!;
   }
@@ -158,9 +143,14 @@ class StartPage {
     else if (key === 'down') this.step(1);
     else if (key === 'left') this.turnTo(this.tariff - 1);
     else if (key === 'right') this.turnTo(this.tariff + 1);
-    else if (key === 'ok') void this.begin();
+    else if (key === 'ok') this.pressEnter();
     else return false;
     return true;
+  }
+
+  /** Enter flips the switch, but not while somebody still hammers on it from the page before. */
+  private pressEnter(): void {
+    if (this.nav.grace.counts()) void this.begin();
   }
 
   private step(by: 1 | -1): void {
@@ -210,18 +200,12 @@ class StartPage {
     this.answerWith(null);
   }
 
-  /** The switch goes up, the lamps flare, and the curtain flies away. Or you just go back. */
+  /** To the table, or just back to the title. */
   async leave(toTheTable: boolean): Promise<void> {
-    const { g } = this;
+    const { g, root, lights, sounds, herOpinion } = this;
     this.nav.end();
     g.ui.hush();
-    if (!toTheTable) return;
-    this.lights.flip();
-    this.sounds.lightsOn();
-    this.herOpinion.seesTheLight();
-    await g.wait(170);
-    this.root.classList.add('gone');
-    await goToTheTable(g);
+    if (toTheTable) await flipTheSwitch(g, { root, lights, sounds, herOpinion });
   }
 }
 

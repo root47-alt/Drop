@@ -1,6 +1,7 @@
 /** Her part on the start page: she leans on her elbows, and she has an opinion about every string. */
 import { START } from '../../content/frame.ts';
 import type { Pose } from '../../content/types.ts';
+import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import type { StringId } from '../../rules/strings.ts';
 
@@ -25,8 +26,8 @@ const REACTIONS: Record<StringId, Pose> = {
   jumpStart: { eyes: 'wide', mouth: 'grin', ant: 'twitch', hands: 'heart' },
 };
 
-/** What she has said about a string, she does not say again until the game is closed. */
-const said = new Set<StringId>();
+/** What she has said once, she does not say again until the game is closed. */
+const said = new Set<T>();
 
 export class HerOpinion {
   /** Counts her reactions: only the last one ends in peace. */
@@ -36,15 +37,20 @@ export class HerOpinion {
     g.world.lumi.pose(REST);
   }
 
-  /** She looks at what you have picked. What she said about the last one is over. After a while she leans on her hands again. */
-  async about(start: StringId, isOpen: boolean): Promise<void> {
+  /** She looks at what you have picked. */
+  about(start: StringId, isOpen: boolean): Promise<void> {
+    return this.react(REACTIONS[start], isOpen ? START.sheSays[start] : null);
+  }
+
+  /** What she said about the last thing is over. After a while she leans on her hands again. */
+  async react(pose: Pose, line: T | null): Promise<void> {
     const { ui, world } = this.g;
     const nth = ++this.reactions;
     const isStillThis = (): boolean => nth === this.reactions;
-    world.lumi.pose({ ...REST, ...REACTIONS[start] });
+    world.lumi.pose({ ...REST, ...pose });
     ui.hush('speech');
     await this.g.wait(THINKS);
-    if (isStillThis() && isOpen && !said.has(start)) this.say(start);
+    if (isStillThis() && line && !said.has(line)) this.say(line);
     await this.g.wait(HOLDS);
     if (isStillThis()) world.lumi.pose(REST);
   }
@@ -55,10 +61,10 @@ export class HerOpinion {
     this.g.world.lumi.pose({ ...REST, eyes: 'wide' });
   }
 
-  private say(start: StringId): void {
+  private say(line: T): void {
     const { ui } = this.g;
-    said.add(start);
-    ui.put('speech', START.sheSays[start]);
+    said.add(line);
+    ui.put('speech', line);
     ui.fadeAfter('speech', 3);
   }
 }
