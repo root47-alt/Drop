@@ -10,10 +10,11 @@ import type { StickerId } from '../../src/rules/stickers.ts';
 /** Any picture, or the odd card. */
 export type CardName = PictureId | 'blackout';
 
-/** A run on its third night, without house rules, kisses and free cards, so that only the thing under test happens. */
+/** A run on its third night, without house rules, kisses, free cards and dust, so that only the thing under test happens. */
 export function tableWith(lamps: readonly (LampId | null)[], seed = 1): Run {
   const run = newRun(seed);
   run.night = 2;
+  run.dust = 0;
   run.limit = 1_000_000;
   run.sockets = Array.from({ length: 8 }, (_, socket) => (lamps[socket] ? newLamp(lamps[socket]) : null));
   run.stats.cards = 1;

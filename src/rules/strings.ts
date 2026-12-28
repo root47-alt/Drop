@@ -24,23 +24,28 @@ export interface StringKind {
 export const STRINGS = {
   leftovers: {
     name: t("WATT'S LEFTOVERS", 'LAS SOBRAS DE WATT'),
-    text: t('A rose, a mint and a violet bulb.', 'Un foco rosa, uno menta y uno violeta.'),
+    text: t(
+      'A rose, a mint and a violet bulb, and 4 dust in a jar.',
+      'Un foco rosa, uno menta y uno violeta, y 4 de polvo en un frasco.',
+    ),
     lamps: ['rose', 'mint', 'violet'],
+    dust: 4,
   },
   birthday: {
     name: t('BIRTHDAY', 'CUMPLEAÑOS'),
     text: t(
-      'Two candle bulbs. Each one burns for four rounds.',
-      'Dos focos vela. Cada uno arde cuatro rondas.',
+      'Two candle bulbs. It is her birthday: she can take 1.5 times as much light.',
+      'Dos focos vela. Es su cumpleaños: ella aguanta 1.5 veces la luz de siempre.',
     ),
     lamps: ['candle', 'candle'],
+    limit: 1.5,
     deed: 'win',
   },
   savings: {
     name: t('SAVINGS', 'AHORROS'),
-    text: t('One warm bulb, and 12 dust in a jar.', 'Un foco cálido y 12 de polvo en un frasco.'),
+    text: t('One warm bulb, and 10 dust in a jar.', 'Un foco cálido y 10 de polvo en un frasco.'),
     lamps: ['warm'],
-    dust: 12,
+    dust: 10,
     deed: 'collector',
   },
   gossip: {

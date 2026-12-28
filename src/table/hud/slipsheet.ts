@@ -25,6 +25,19 @@ export interface RowOffer {
   price?: { dust: number; isTooDear: boolean };
 }
 
+/** Nothing has fallen off this row, and it has as many lies and truths as she has left. */
+function saysStill(marks: HTMLElement, { lies, truths }: Slips): boolean {
+  const count = (mark: string): number => marks.querySelectorAll(mark).length;
+  return !count('.spent') && count('.lie') === lies && count('.truth') === truths;
+}
+
+function draw(marks: HTMLElement, { lies, truths }: Slips): void {
+  clear(marks);
+  const size = Math.min(LARGEST_MARK, ROOM_FOR_MARKS / (lies + truths));
+  for (let i = 0; i < lies; i++) marks.append(markPicture('lie', size));
+  for (let i = 0; i < truths; i++) marks.append(markPicture('truth', size * 0.88));
+}
+
 export class SlipSheet {
   readonly el: HTMLElement;
   private readonly rows: Record<Part, HTMLElement>;
@@ -50,16 +63,14 @@ export class SlipSheet {
     for (const part of PARTS) this.write(part, slips[part]);
   }
 
-  private write(part: Part, { lies, truths }: Slips): void {
+  private write(part: Part, slips: Slips): void {
     const row = this.rows[part];
     const marks = row.querySelector('.marks') as HTMLElement;
-    clear(marks);
-    const size = Math.min(LARGEST_MARK, ROOM_FOR_MARKS / (lies + truths));
-    for (let i = 0; i < lies; i++) marks.append(markPicture('lie', size));
-    for (let i = 0; i < truths; i++) marks.append(markPicture('truth', size * 0.88));
-    row.classList.toggle('silent', lies + truths === 0);
-    row.classList.toggle('must-lie', mustLie({ lies, truths }));
-    row.classList.toggle('must-be-true', mustBeTrue({ lies, truths }));
+    // New pictures need a moment until one sees them. A row that is still right stays as it is.
+    if (!saysStill(marks, slips)) draw(marks, slips);
+    row.classList.toggle('silent', slips.lies + slips.truths === 0);
+    row.classList.toggle('must-lie', mustLie(slips));
+    row.classList.toggle('must-be-true', mustBeTrue(slips));
   }
 
   /** Where the notebook lies, on the stage. */
