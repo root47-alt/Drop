@@ -17,7 +17,7 @@ The first version of the game, a story week, was taken out after commit `1835e23
 | `npm run desktop` | the finished game in its Windows, Linux or Mac program (Electron) |
 | `npm run pack:win`, `pack:linux`, `pack:mac`, `pack:demo` | the program that goes to Steam, in `release/`. What to do with it: `steam/README.md` |
 | `npm run check:desktop` | plays with a packed game: saves, crashes, Steam, the way out |
-| `npm run steam:files` | writes the lists for Steam (achievements, pad layout) after a change of `src/content/achievements.ts` or `buttons.ts` |
+| `npm run steam:files` | writes the lists for Steam: achievements (`src/content/achievements.ts`, deeds in `src/rules/deeds.ts`) and what the buttons of a pad do (`src/content/pad.ts`). Run it after a change of one of them, or when a language is complete |
 | `node tools/phone.mjs` | a light version for the browser of a phone, in `dist-phone/` |
 
 Node 22.18 or newer runs the tools and the tests without a build. That is why `src/rules`, `src/content`, `tools` and `tests` use no enums and no constructor parameter properties.
