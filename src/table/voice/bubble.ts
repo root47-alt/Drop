@@ -14,6 +14,8 @@ export interface Line {
   room: Room;
   /** 0 to 4, like Mood.level: her letters sway, and from 3 on you see them twice. */
   dizzy: number;
+  /** It belongs to the picture: it does not leave when it has been read. */
+  stays?: boolean;
 }
 
 /** The middle of the table. The two places beside her head mirror each other. */
@@ -105,7 +107,7 @@ export class Bubble {
     return [x + beside - left, y - LIPS.above - top];
   }
 
-  private setTheClock(text: HTMLElement, { tongue, dizzy }: Line): void {
+  private setTheClock(text: HTMLElement, { tongue, dizzy, stays }: Line): void {
     let at = 0.06;
     const pace = PACE[tongue] * (dizzy > 2 ? 1.5 : 1);
     this.words = [...text.querySelectorAll<HTMLElement>('.w')].map((el) => {
@@ -116,7 +118,8 @@ export class Bubble {
     this.age = 0;
     this.complete = this.words.at(-1)!.at + 0.1;
     const { atLeast, perLetter } = TO_READ;
-    this.read = this.complete + Math.max(atLeast, 0.7 + perLetter * text.textContent!.length);
+    const toRead = Math.max(atLeast, 0.7 + perLetter * text.textContent!.length);
+    this.read = stays ? Infinity : this.complete + toRead;
   }
 
   private tick(dt: number): void {

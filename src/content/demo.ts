@@ -44,5 +44,43 @@ export const LEFT_OUT: readonly RegExp[] = [];
 
 // ------------------------------------------------------------------ what it says
 
-/** On its title: the way to the page of the full game. */
+/** On its title and at its end: the way to the page of the full game. */
 export const FULL_GAME = t('The full game on Steam', 'El juego completo en Steam');
+
+/** She has slept for the fourth time. The light goes out, one lamp goes on, and there she sits and looks at you. */
+export const THE_END = {
+  say: t('Mommy was only resting her eyes.~ FOUR times.', 'Mami solo descansaba los ojos.~ CUATRO veces.'),
+  /** You have drawn her a mouth in the last night. It goes with her into the full game, so this is true. */
+  write: t(
+    "three more nights. i'm keeping the mouth on.",
+    'faltan tres noches. me quedo con la boca puesta.',
+  ),
+  /** She wears her own. */
+  writeWithLipstick: t(
+    "three more nights. i'm not taking the lipstick off.",
+    'faltan tres noches. no me voy a quitar el labial.',
+  ),
+
+  heading: t('End of the demo', 'Fin de la demo'),
+  itGoesOn: t(
+    'Your lamps stay on the string. In the full game you go on right here, with night five.',
+    'Tus lámparas se quedan colgadas. En el juego completo sigues aquí mismo, en la noche cinco.',
+  ),
+  inTheFullGame: t('In the full game', 'En el juego completo'),
+  /** Below "Again!": the string with your lamps waits, and you begin with an empty one. */
+  fromNightOne: t('from night one', 'desde la noche uno'),
+};
+
+/** What the full game has. In front of every line stands a large number, and the game counts it itself. */
+export const MORE = {
+  nights: t('more nights. The last one takes {watts}.', 'noches más. En la última aguanta {watts}.'),
+  /** In front of it stands an endless number. */
+  endless: t('nights, if you stay up.', 'noches, si te desvelas.'),
+  lamps: t('lamps. You have met {n}.', 'lámparas. Ya conoces {n}.'),
+  endings: t('endings. You have seen {n}.', 'finales. Ya viste {n}.'),
+  /** Whoever has never lost comes to the end of the demo without one. */
+  noEndingYet: t('endings. None seen yet.', 'finales. Todavía ninguno.'),
+  strings: t('strings to begin with.', 'series de luces.'),
+  tariffs: t('tariffs, each one harder.', 'tarifas, cada una más difícil.'),
+  daily: t('string a day, the same for everybody.', 'serie al día, la misma para todo el mundo.'),
+};
