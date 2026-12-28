@@ -10,7 +10,7 @@ import type { CardTable } from '../cardtable.ts';
 import { growthOf } from '../growth.ts';
 import { tomorrowWith } from './ahead.ts';
 import { lampWords, nowLine } from './lampwords.ts';
-import { closeUp } from './paper.ts';
+import { closeUp, inColours } from './paper.ts';
 import './mylamp.css';
 
 /** You have moved a lamp once, so you know that it can be done. */
@@ -29,7 +29,7 @@ export function paperAbout({ g, run }: CardTable, socket: number): HTMLElement {
     !!growth && h('p.sp-now', null, growth),
     !!lamp.underGlass && h('p.sp-now', null, g.tr(COUNTER.underGlass)),
     isUnderHerFinger(run, socket) && h('p.sp-finger', null, g.tr(COUNTER.underHerFinger)),
-    !knowsTheOrder && h('p.sp-order', null, g.tr(SHOP.order)),
+    !knowsTheOrder && h('p.sp-order', null, ...inColours(g.tr(SHOP.order))),
   ]);
   paper.setAttribute('aria-label', g.tr(lampKind(lamp.id).name));
   return paper;
