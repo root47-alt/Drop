@@ -18,7 +18,7 @@ If one of them turns out wrong, change the texts too. Which ones: [`README.md`](
 
 ### Before the page goes public (step 6)
 
-- [ ] **One version.** The game without the old story week is still on a branch of its own, `build/clean`. Everything that goes to Steam comes from there. Then count again what the page says: [`page/fields.en.md`](page/fields.en.md#2-the-facts-on-the-page-and-where-they-come-from), section 2.
+- [ ] **One version.** The newest game, without the old story week, is on a branch of its own: `build/next`. It becomes the main branch before anything goes to Steam. Then count again what the page says: [`page/fields.en.md`](page/fields.en.md#2-the-facts-on-the-page-and-where-they-come-from), section 2.
 - [ ] **"One run takes 20 to 30 minutes."** An estimate. Step 3 measures it.
 - [ ] **Pictures.** Eight screenshots, the trailer and the three pictures in the page text. They show the version that will be uploaded.
 - [ ] **Preview.** The three pictures appear in it. The code `{STEAM_APP_IMAGE}` in the text is not in Valve's documents.
@@ -26,9 +26,8 @@ If one of them turns out wrong, change the texts too. Which ones: [`README.md`](
 
 ### Before the first upload (step 7, Tue 9 March)
 
-- [ ] **Names.** Studio, folder of the saves and AppID are placeholders in `electron/config.cjs`, and its copyright still says 2026, our papers say 2027. The studio name has a second place in `src/content/credits.ts`.
-- [ ] **Two languages.** The menu still offers Portuguese, Chinese and Japanese, and only about 280 of 2,160 texts are translated. A player whose Steam speaks one of these gets it without asking. They have to go.
-- [ ] **54 achievements.** The program knows 14 so far, the endings. The 40 deeds are missing.
+- [ ] **Names.** Studio, folder of the saves and AppID are placeholders in `electron/config.cjs`. The studio name has a second place in `src/content/credits.ts`.
+- [ ] **Two languages.** The menu still offers Portuguese, Chinese and Japanese, and only about 280 of 2,200 texts are translated. A player whose Steam speaks one of these gets it without asking. They have to go.
 
 ### Before the demo is handed in (step 8, Tue 13 April)
 
@@ -42,7 +41,7 @@ If one of them turns out wrong, change the texts too. Which ones: [`README.md`](
 - [ ] **It starts from Steam** on a real Windows 10 and a real Windows 11 that never had it, also with Smart App Control switched on. If Steam is in Spanish, the game is too.
 - [ ] **Achievements** pop up in Steam, each with its own picture.
 - [ ] **Cloud:** a run moves from one computer to another. **Controller:** a whole night without a mouse, quitting included. What does not work gets no tick on the page.
-- [ ] **Flashes and shaking,** both switched off: seven scenes, the power cut, eight lamps at once. Two things do not obey the switch yet: one flicker in the scene of the third night (`flicker` in `src/scenes/stagehand.ts`), and the flash of the camera after her mouth has been drawn (`src/scenes/souvenir.ts`).
+- [ ] **Flashes and shaking,** both switched off: seven scenes, the power cut, eight lamps at once. One thing does not obey the switch yet: the flash of the camera after her mouth has been drawn (`src/scenes/souvenir.ts`).
 - [ ] **At most three flashes in a second** for the whole picture. The content survey promises it, and so far only the code was read. Film a jackpot and a power cut, then count.
 - [ ] **Accessibility.** Every tick from [`page/fields.en.md`](page/fields.en.md#9-accessibility-wizard-optional-two-minutes-searchable), section 9, tried by hand.
 - [ ] **Notes for the reviewer.** Do once what they say: start, quit, first achievement, first ending. The way into the late nights, `--all-nights`, is not built yet.
@@ -270,7 +269,7 @@ The technical guide, [`steam/README.md`](../README.md), has every box and every 
 
 ### 7c. What the page may promise
 
-- [ ] **BUILD** All 54 achievements are in the program, and the tables for Steam are written (28 December: 14).
+- [x] **BUILD** All 54 achievements are in the program, and the tables for Steam are written. Finished on 28 December.
 - [ ] **YOU** Put them into Steam: names in both languages, two finished pictures for each, reached and not reached (11). One has popped up for real.
 - [ ] Cloud: play on one computer, go on playing on another (12).
 - [ ] Controller: a whole night without touching the mouse, quitting included (13).

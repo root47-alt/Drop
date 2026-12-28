@@ -220,7 +220,7 @@ La guía técnica, [`steam/README.md`](../README.md), está en inglés y trae ca
 
 ### 7c. Lo que la página puede prometer
 
-- [ ] **JUEGO** Los 54 logros están en el programa, y las tablas para Steam están escritas (28 de diciembre: 14).
+- [x] **JUEGO** Los 54 logros están en el programa, y las tablas para Steam están escritas. Listo desde el 28 de diciembre.
 - [ ] **TÚ** Ponlos en Steam: nombres en los dos idiomas y dos imágenes ya listas para cada uno, conseguido y sin conseguir (11). Uno ya saltó de verdad.
 - [ ] Nube: juega en una computadora y sigue en otra (12).
 - [ ] Control: una noche entera sin tocar el mouse, ni siquiera para salir (13).
