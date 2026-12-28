@@ -1,7 +1,7 @@
 /** A torn sheet from a note pad, in front of her on the table. It tells about whatever you have chosen. */
 import { h } from '../../engine/dom.ts';
 import { onPaper } from './onpaper.ts';
-import { writeSmaller } from './writesmaller.ts';
+import { DOWN_TO_SMALL, writeSmaller } from './writesmaller.ts';
 import './paperslip.css';
 
 const SHEET = { seed: 23, torn: 'b', holes: 'l', drop: 10, line: 5 } as const;
@@ -18,7 +18,7 @@ export class PaperSlip {
   write(...lines: HTMLElement[]): void {
     const { page } = this;
     page.replaceChildren(...lines);
-    writeSmaller(page, () => page.scrollHeight <= page.clientHeight);
+    writeSmaller(page, () => page.scrollHeight <= page.clientHeight, DOWN_TO_SMALL);
     this.nod();
   }
 

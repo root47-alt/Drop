@@ -8,11 +8,11 @@ import { countOf } from '../frame/goallist.ts';
 
 export const whatItTook = (g: Game, deed: DeedId): HTMLElement => line(g, deed, true);
 
-/** The empty box, and below it how far you are. */
-export function howFar(g: Game, { deed, have, need }: Goal): HTMLElement[] {
-  const box = line(g, deed, false);
-  return need > 1 ? [box, h('h3.co-count', null, countOf(g, have, need))] : [box];
+/** The empty box, what has to be done, and how far you are. */
+export function howFar(g: Game, { deed, have, need }: Goal): HTMLElement {
+  return line(g, deed, false, need > 1 && h('b.co-count', null, countOf(g, have, need)));
 }
 
-const line = (g: Game, deed: DeedId, isDone: boolean): HTMLElement =>
-  h('p.co-earned', null, checkbox(isDone), h('span', null, g.tr(DEEDS[deed].text)));
+function line(g: Game, deed: DeedId, isDone: boolean, count: HTMLElement | false = false): HTMLElement {
+  return h('p.co-earned', null, checkbox(isDone), h('span', null, `${g.tr(DEEDS[deed].text)} `, count));
+}
