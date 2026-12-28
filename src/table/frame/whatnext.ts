@@ -54,7 +54,8 @@ export class WhatNext {
     private readonly g: Game,
     news: News,
   ) {
-    const lines = [...aimsOf(news).map((aim) => this.aimLine(aim)), ...this.lastLines(news)];
+    const aims = aimsOf(news);
+    const lines = [...aims.map((aim) => this.aimLine(aim)), ...this.lastLines(news, aims)];
     this.toDo = onPaper(h('div.gl.wn-todo', null, h('h2', null, g.tr(GOALS.toDo)), ...lines), {
       seed: 12,
       torn: 'b',
@@ -106,13 +107,19 @@ export class WhatNext {
     return goalLine(g, goal, remark ? g.tr(REMARKS[remark]) : '');
   }
 
-  /** After she has taken your lamps: what a brighter ending takes. And whoever has done everything plays for the last pictures and for the moons. */
-  private lastLines({ ending, goals }: News): HTMLElement[] {
+  /**
+   * After she has taken your lamps: what a brighter ending takes. And whoever has done everything plays for the last
+   * pictures and for the moons.
+   */
+  private lastLines({ ending, goals }: News, aims: readonly Aim[]): HTMLElement[] {
     const { profile } = this.g.data;
     const isDark = endingKind(ending.id).after === 'lost';
     const picture = profile.endings.includes('winner') ? nextPicture(profile) : 'winner';
+    // "Win a run." may be a goal as well, and nobody needs to read it twice.
+    const isSaid = picture === 'winner' && aims.some(({ deed }) => deed === 'win');
     const lines = [
       picture &&
+        !isSaid &&
         (isDark || !goals.length) &&
         this.pictureLine(picture, isDark ? BILL.brighter : BILL.another),
       !goals.length && this.moonLine(),
