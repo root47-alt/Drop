@@ -115,7 +115,7 @@ Picture 4.
 
 **X, Bluesky**
 ```
-Catch a moth lady lying, and your lamps get brighter. Her excuses:
+Catch a moth lady lying, and your light gets stronger. Her excuses:
 
 "That wasn't me. That was the LIPSTICK."
 
@@ -185,7 +185,7 @@ The demo is free. Draw her a better one.
 
 ## 8 · A few days later: the mouth you drew
 
-Picture 7, or a crooked mouth of your own. In Steam, F12 takes a picture.
+Picture 7, or a crooked mouth of your own. In the collection, on the page "Her", she tries on the mouths you have drawn. In Steam, F12 takes a picture. If it does not, press the Windows key, Shift and S.
 
 **All of them**
 ```

@@ -1,6 +1,6 @@
 # Doce publicaciones
 
-Listas para pegar, para X, Bluesky, Reddit y TikTok. La 1 y de la 7 a la 10 tienen su día, que está escrito en cada una. De la 2 a la 6 son para las semanas entre la página y la demo. La 11 es para cualquier noche y la 12, para cualquier día después del lanzamiento.
+Listas para pegar, para X, Bluesky, Reddit y TikTok. La 1, la 7, la 8, la 9 y la 10 tienen su día, escrito en cada una. De la 2 a la 6 son para las semanas entre la página y la demo. La 11 es para cualquier noche y la 12, para cualquier día después del lanzamiento.
 
 Nadie mira una publicación más de dos segundos. Por eso cada una dice primero qué se hace en este juego, y el chiste sale de ahí.
 
@@ -115,7 +115,7 @@ Captura 4.
 
 **X, Bluesky**
 ```
-Atrapa a una mujer polilla en una mentira y tus lámparas brillan más. Sus excusas:
+Atrapa a una mujer polilla en una mentira y tu luz se hace más fuerte. Sus excusas:
 
 "No fui yo. Fue el LABIAL."
 
@@ -185,7 +185,7 @@ La demo es gratis. Dibújale una mejor.
 
 ## 8 · Unos días después: la boca que dibujaste
 
-Captura 7, o una boca chueca tuya. En Steam, F12 toma una captura.
+Captura 7, o una boca chueca tuya. En la colección, en la página "Ella", se va probando las bocas que le dibujaste. En Steam, F12 toma una captura. Si no, usa la tecla Windows, Mayús y S.
 
 **En todos lados**
 ```
