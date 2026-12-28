@@ -117,32 +117,48 @@ function tellClaims({ run, tell }: Session): void {
 }
 
 /** Which tricks make sense right now. */
-export function canUse(run: Run, trick: TrickId): boolean {
-  const { magic, claims, pairs, onTable, kissed } = run.table;
-  if (!run.tricks.includes(trick)) return false;
-  if (trick === 'letter') return run.phase === 'word';
-  if (run.phase !== 'card') return false;
-  switch (trick) {
-    case 'photo':
-      return !magic.honest && claims.length < speakingParts(run).length;
-    case 'magnifier':
-      return !magic.honest && !magic.seesLies && claims.length > 0;
-    case 'sugar':
-      return !magic.sweet;
-    case 'gloves':
-      return !magic.safe && !isLit(run, 'fuse');
-    case 'cord':
-      return magic.nextPairCounts === 1;
-    case 'box':
-      return run.sockets.some((lamp) => lamp?.dark);
-    case 'alarm':
-      return onTable.length > 0;
-    case 'lipstick':
-      return kissed.length > 0 && lampsToKiss(run).length > 0;
-    default:
-      return pairs >= 0;
-  }
+export const canUse = (run: Run, trick: TrickId): boolean =>
+  run.tricks.includes(trick) && !reasonAgainst(run, trick);
+
+/** Why a trick would not change anything right now. */
+export type Reason =
+  | 'no Blackout yet'
+  | 'you hold the Blackout'
+  | 'every tag is true'
+  | 'every part points'
+  | 'nobody points'
+  | 'you see the lies'
+  | 'sugar is in'
+  | 'gloves are on'
+  | 'glass fuse'
+  | 'cord is in'
+  | 'all lamps are lit'
+  | 'no pair yet'
+  | 'no other lamp to kiss';
+
+export function reasonAgainst(run: Run, trick: TrickId): Reason | null {
+  if (trick === 'letter') return run.phase === 'word' ? null : 'no Blackout yet';
+  if (run.phase !== 'card') return 'you hold the Blackout';
+  return REASONS[trick]?.(run) || null;
 }
+
+type Reasons = Partial<Record<TrickId, (run: Run) => Reason | null | false>>;
+
+const REASONS: Reasons = {
+  photo: (run) =>
+    (run.table.magic.honest && 'every tag is true') ||
+    (run.table.claims.length >= speakingParts(run).length && 'every part points'),
+  magnifier: ({ table: { magic, claims } }) =>
+    (magic.honest && 'every tag is true') ||
+    (magic.seesLies && 'you see the lies') ||
+    (!claims.length && 'nobody points'),
+  sugar: ({ table }) => !!table.magic.sweet && 'sugar is in',
+  gloves: (run) => (run.table.magic.safe && 'gloves are on') || (isLit(run, 'fuse') && 'glass fuse'),
+  cord: ({ table }) => table.magic.nextPairCounts > 1 && 'cord is in',
+  box: ({ sockets }) => !sockets.some((lamp) => lamp?.dark) && 'all lamps are lit',
+  alarm: ({ table }) => !table.onTable.length && 'no pair yet',
+  lipstick: (run) => !(run.table.kissed.length && lampsToKiss(run).length) && 'no other lamp to kiss',
+};
 
 /** Lamps to which her kiss can move. */
 export const lampsToKiss = (run: Run): number[] => litSockets(run).filter((socket) => !isKissed(run, socket));

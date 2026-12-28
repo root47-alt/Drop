@@ -2,6 +2,7 @@
 import { EXPLAIN } from '../content/explain.ts';
 import { TABLE } from '../content/table.ts';
 import { isTonight } from '../rules/houserules.ts';
+import { reasonAgainst } from '../rules/magic.ts';
 import type { Part } from '../rules/model.ts';
 import type { PictureId } from '../rules/pictures.ts';
 import type { TrickId } from '../rules/tricks.ts';
@@ -109,9 +110,10 @@ export class Looking {
   }
 
   atTrick(trick: TrickId, pocket: HTMLElement): void {
+    const { g, mood, run } = this.table;
     this.away();
-    this.table.mood.watch(middleOf(this.table.g, pocket));
-    this.tips.trick(trick, pocket, this.table.run.phase === 'word');
+    mood.watch(middleOf(g, pocket));
+    this.tips.trick(trick, pocket, reasonAgainst(run, trick), run.phase === 'word');
   }
 
   /** A lamp is given away for good, so the paper below it asks first. Answers with the button that says yes. */
