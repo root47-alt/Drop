@@ -147,7 +147,7 @@ const THE_SOCKET: readonly Beat[] = [
   {
     tell: t(
       'All your lamps share one old outlet. It quits.',
-      'Todas tus lámparas comparten un contacto viejo. El contacto renuncia.',
+      'Todas tus lámparas comparten un enchufe viejo. El enchufe renuncia.',
     ),
   },
   { fx: 'power-off' },
