@@ -57,8 +57,8 @@ const STEPS: readonly Step[] = [
   },
   {
     text: t(
-      'On the last night she can take half as much light again.',
-      'La última noche ella aguanta la mitad más de luz.',
+      'On the last night she can take 1.5 times as much light.',
+      'La última noche ella aguanta 1.5 veces la luz de siempre.',
     ),
     changes: { lastLimit: 1.5 },
   },
