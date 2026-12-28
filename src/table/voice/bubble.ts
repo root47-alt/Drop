@@ -4,7 +4,7 @@
  */
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
-import { MARGIN, brushed, torn, type Row, type Side } from './bubbleart.ts';
+import { MARGIN, RUN_OUT, brushed, torn, type Row, type Side } from './bubbleart.ts';
 import { lettered, pauseAfter } from './letters.ts';
 import type { Room, Tongue } from './room.ts';
 
@@ -80,8 +80,9 @@ export class Bubble {
 
   /** Puts the text beside her head and paints what is behind it. All sizes are known only now. */
   private place(el: HTMLElement, text: HTMLElement, { tongue, room: { side, isTight } }: Line): void {
-    // Where there is no room for it, her letters are smaller.
+    // Where there is no room for it, her letters are smaller. A REFRIGERADOR needs even smaller ones.
     el.classList.toggle('long', isTight || !hasRoom(rowsOf(text), side));
+    el.classList.toggle('longest', !hasRoom(rowsOf(text), side));
     // As wide as its longest row, or a very long word would run over her face. The sizes are rounded, so a little more.
     const width = `${widest(rowsOf(text)) + 3}px`;
     Object.assign(text.style, { width, maxWidth: width });
@@ -184,7 +185,7 @@ const widest = (rows: readonly Row[]): number => Math.max(...rows.map((row) => r
 
 /** It stays below the lamps, and no word is so long that it reaches the papers at the edge. */
 function hasRoom(rows: readonly Row[], side: Side): boolean {
-  const room = Math.abs(EDGES[side] - MIDDLE) - PLACE.say.out;
+  const room = Math.abs(EDGES[side] - MIDDLE) - PLACE.say.out - RUN_OUT.atLeast;
   return rows.length <= MOST_ROWS && widest(rows) <= room;
 }
 
