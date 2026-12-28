@@ -188,9 +188,10 @@ export class Voice {
     );
   }
 
-  /** The side of the table where a paper lies just now: about a lamp or a trick (tips.ts), or a lesson that you may still be reading. */
+  /** The side of the table where a paper lies just now: about the rule of the first night (moments/nightcard.ts), about a lamp or a trick (tips.ts), or a lesson that you may still be reading. */
   private get paper(): Pointing['paper'] {
     const { hud, lessons } = this.table;
+    if (hud.el.querySelector('.tb-tonight')) return 'left';
     const paper = hud.el.querySelector('.tb-tip');
     return paper ? (paper.matches('.left') ? 'left' : 'right') : lessons.side;
   }

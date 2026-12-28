@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { afterRun, beginRun, closeBooks, counts, keepBooks } from '../../src/rules/books.ts';
-import { DEED_IDS } from '../../src/rules/deeds.ts';
+import { DEED_IDS, type DeedId } from '../../src/rules/deeds.ts';
+import type { LampId } from '../../src/rules/lamps.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
 import { NIGHTS } from '../../src/rules/night.ts';
 import {
@@ -49,6 +50,15 @@ describe('a profile', () => {
     expect(profile.lamps).toEqual({ seen: ['gold'], owned: [] });
     expect(profile.moons).toEqual({ gold: 2 });
     expect(profile.plan).toEqual(FIRST_PLAN);
+  });
+
+  it('goes on with the run on the table when one of its goals has left the game', () => {
+    const { running, ...rest } = beginRun(newProfile(), FIRST_PLAN);
+    const goals = ['flying', ...running!.goals] as DeedId[];
+    const old = { ...running!, goals, done: ['flying' as DeedId], firsts: ['torch' as LampId] };
+    const profile = completeProfile({ ...rest, running: old });
+    expect(profile.running).toEqual(running);
+    expect(() => afterRun(profile, finished(FIRST_PLAN, 4, 100))).not.toThrow();
   });
 
   it('opens nothing that needs a deed before the deed is done', () => {
