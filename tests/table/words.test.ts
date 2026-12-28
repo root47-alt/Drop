@@ -99,4 +99,10 @@ describe('her nights and her sleep', () => {
   it('talks about every subject', () => {
     expect(new Set(MUMBLES.map(({ subject }) => subject)).size).toBe(Object.keys(SUBJECTS).length);
   });
+
+  it('keeps a few sentences for the nights with very much light', () => {
+    const deep = MUMBLES.filter((mumble) => mumble.deep);
+    expect(deep.length).toBeGreaterThanOrEqual(5);
+    expect(deep.length).toBeLessThan(MUMBLES.length / 8);
+  });
 });

@@ -136,11 +136,12 @@ export class Voice {
   private async saysGoodNight(): Promise<void> {
     await this.bubble.untilRead();
     if (this.isAbout('still sober')) await this.table.lessons.tell('fuse');
-    if (!this.isAbout('she flops') || this.isAbout('won')) return;
+    const flop = this.steps.map(({ event }) => event).find((event) => event.type === 'she flops');
+    if (!flop || this.isAbout('won')) return;
     this.table.g.dir.hold();
     const { lessons } = this.table;
     const isNew = lessons.explain('sleep');
-    await talkInHerSleep(this.table, isNew ? TO_READ_THE_LESSON : 0);
+    await talkInHerSleep(this.table, flop.overload, isNew ? TO_READ_THE_LESSON : 0);
     lessons.finish();
   }
 
