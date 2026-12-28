@@ -246,7 +246,7 @@ describe('notes with house rules', () => {
   });
 
   it('nobody has chosen what holds in the very first night, so it pays nothing either', () => {
-    for (let seed = 1; seed < 30; seed++) expect(newRun(seed, { tariff: 2, start: 'gossip' }).dust).toBe(0);
+    for (let seed = 1; seed < 30; seed++) expect(newRun(seed, { tariff: 2, start: 'album' }).dust).toBe(0);
   });
 
   it('when the same night comes again, there is nothing to choose and nothing to earn', () => {
