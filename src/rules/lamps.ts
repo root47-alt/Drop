@@ -482,7 +482,7 @@ export const LAMPS = {
     ),
     colour: 'mint',
     price: 4,
-    deed: 'eightRules',
+    deed: 'ruleKinds',
     label: 'V',
     on: {
       lost: (flare) => flare.grow(2 * flare.round.meter.volts - flare.lamp.grown),
@@ -620,7 +620,7 @@ export const LAMPS = {
     ),
     colour: 'clear',
     price: 7,
-    deed: 'fifteenLamps',
+    deed: 'lampKinds',
     on: { pair: (flare) => flare.chance(4) && flare.times(2) },
   }),
   arrow: lamp({
@@ -646,7 +646,7 @@ export const LAMPS = {
     text: t('The pair of cats: amps x3.', 'El par de gatos: amperes x3.'),
     colour: 'violet',
     price: 5,
-    deed: 'fourStickers',
+    deed: 'stickerKinds',
     on: { pair: (flare) => flare.picture === 'cat' && flare.times(3) },
     canWork: inHerFan(({ id }) => id === 'cat'),
   }),
@@ -658,7 +658,7 @@ export const LAMPS = {
     ),
     colour: 'mint',
     price: 4,
-    deed: 'eightNights',
+    deed: 'nights',
     on: {},
   }),
 
@@ -742,7 +742,7 @@ export const LAMPS = {
     ),
     colour: 'red',
     price: 4,
-    deed: 'twentyNights',
+    deed: 'manyNights',
     label: 'A',
     on: {
       deal: (flare) => flare.amps(flare.lamp.grown),
@@ -794,7 +794,7 @@ export const LAMPS = {
     text: t('Every night starts with 3 dust for you.', 'Cada noche empieza con 3 de polvo para ti.'),
     colour: 'violet',
     price: 4,
-    deed: 'fiveTricks',
+    deed: 'trickKinds',
     on: { night: (flare) => flare.dust(3) },
   }),
   plasma: lamp({
