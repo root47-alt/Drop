@@ -118,7 +118,8 @@ export const TABLE = {
     'The lamp is hers for good. But until your next card, every tag is true.',
     'Se queda con la lámpara. Pero hasta tu próxima carta, todos los papelitos dicen la verdad.',
   ),
-  /** The paper of a lamp that she has kissed (src/table/kisses.ts). */
+  /** The paper of a lamp that she has kissed (src/table/kisses.ts). The first one: while you look for the right word. */
+  canBeGiven: t('You can give it to her now.', 'Ahora puedes regalársela.'),
   kissedTwice: t('With her kiss it works twice.', 'Con su beso funciona dos veces.'),
   kissedThrice: t('With her kiss it works three times.', 'Con su beso funciona tres veces.'),
   kissCosts: t(
