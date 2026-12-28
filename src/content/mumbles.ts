@@ -150,7 +150,7 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
     ),
     lampTree: t(
       "the lamps i take home don't light up. a tree has no outlets. i hang them up anyway.",
-      'las lámparas que me llevo no prenden. un árbol no tiene contactos. de todos modos las cuelgo.',
+      'las lámparas que me llevo no prenden. un árbol no tiene enchufes. de todos modos las cuelgo.',
     ),
     lampReturn: t(
       'i always mean to bring them back. then it gets light.',
