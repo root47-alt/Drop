@@ -14,13 +14,13 @@
   text-wrap: balance;
 }
 .fr-slip p {
-  margin-top: 8px;
+  margin-top: calc(8px * var(--text, 1));
   font-size: calc(38px * var(--text, 1));
   line-height: 1.06;
   text-wrap: pretty;
 }
 .fr-slip hr {
-  margin: 14px 0 12px;
+  margin: calc(14px * var(--text, 1)) 0 calc(12px * var(--text, 1));
   border: 0;
   border-top: 5px dotted #b9a6d6;
 }

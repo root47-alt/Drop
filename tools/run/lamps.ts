@@ -2,7 +2,8 @@
  * What is every single lamp worth? Robots play until the shop. There every lamp hangs for a moment where a plain bulb would,
  * and the coming night is imagined with both. The same cards for all of them: only the lamp makes the difference.
  *
- *   node tools/run/lamps.ts 40          the shops of forty runs
+ *   node tools/run/lamps.ts 40              the shops of forty runs
+ *   node tools/run/lamps.ts 40 tariff=4     on another tariff: some lamps like two house rules every night
  *
  * "x1.50" means: a typical round sends half as much light again as with a plain bulb. "At its best" is one string in ten.
  */
@@ -10,7 +11,7 @@ import { LAMP_IDS, lampKind, type LampId } from '../../src/rules/lamps.ts';
 import type { Run } from '../../src/rules/model.ts';
 import { randomFrom } from '../../src/rules/random.ts';
 import { newRun, play } from '../../src/rules/run.ts';
-import { isOver, KINDS, useLimitsIn } from './kinds.ts';
+import { isOver, KINDS, optionIn, useLimitsIn } from './kinds.ts';
 import { copyForOneRound, copyLamp, forecast } from './imagine.ts';
 import { SOON } from './outlook.ts';
 import { ALL_SPECIAL_LAMPS, newRobot, think } from './robots.ts';
@@ -21,8 +22,8 @@ const ROUNDS = 12;
 const NIGHTS_TO_LOOK_AT = [2, 3, 4, 5];
 
 /** The strings of people who buy anything and of people who know what they want, half and half. */
-function shopsOf(seed: number): Run[] {
-  const run = newRun(seed);
+function shopsOf(seed: number, tariff: number): Run[] {
+  const run = newRun(seed, { tariff });
   const robot = newRobot(...KINDS[seed % 2 ? 'builder' : 'newcomer'], seed + 17);
   const shops: Run[] = [];
   while (!isOver(run)) {
@@ -48,8 +49,9 @@ function wattsWith(shop: Run, id: LampId, socket: number): number {
 const factors = new Map<LampId, number[]>();
 const [count = '40', ...args] = process.argv.slice(2);
 useLimitsIn(args);
+const tariff = Number(optionIn(args, 'tariff') ?? 1);
 for (let seed = 1; seed <= Number(count); seed++) {
-  for (const shop of shopsOf(seed)) {
+  for (const shop of shopsOf(seed, tariff)) {
     const [socket] = placesFor(shop);
     const owned = shop.sockets.map((lamp) => lamp?.id);
     const plain = wattsWith(shop, LAMP_IDS[0], socket);
