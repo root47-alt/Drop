@@ -14,10 +14,10 @@ import { snug, whole } from './loud.ts';
 export function lettering(text: string, seed = 1, k = 1): HTMLElement {
   const e = h('span.tm-let', { 'aria-label': text }); let n = 0; for (const { s: w, space } of words(text, getLang())) { if (space) { e.append(' '); continue; } const b = h('span.tm-w', { 'aria-hidden': 'true' }); for (const ch of w) { const s = n++ + seed * 17; b.append(h('i', { style: `transform:translateY(${(wob(s, 3) * 0.035 * k).toFixed(3)}em) rotate(${(wob(s, 5) * 3.4 * k).toFixed(1)}deg)` }, ch)); } e.append(b); } return e;
 }
-/** Paints the background of an element once it has a size. Elements that are not on screen yet are painted with the given size. */
-export function paint(e: HTMLElement, f: (w: number, h: number) => string, w0 = 0, h0 = 0): void { const w = e.offsetWidth || w0, hh = e.offsetHeight || h0; if (w && hh) e.style.backgroundImage = uri(w, hh, f(w, hh)); }
+/** Paints the background of an element that is on the screen: before that it has no size. */
+export function paint(e: HTMLElement, f: (w: number, h: number) => string): void { const w = e.offsetWidth, hh = e.offsetHeight; if (w && hh) e.style.backgroundImage = uri(w, hh, f(w, hh)); }
 /** The black or pink brush stroke behind a word. */
-export const stripe = (e: HTMLElement, seed: number, fill = INK, edge: string | undefined = PINK, dry?: number, run = 0.3): void => paint(e, (w, hh) => swash(w, hh, { seed, fill, edge, dry, run }));
+export const stripe = (e: HTMLElement, seed: number, fill: string, edge: string, dry: number): void => paint(e, (w, hh) => swash(w, hh, { seed, fill, edge, dry, run: 0.3 }));
 export const note = (e: HTMLElement, o: Sheet): void => paint(e, (w, hh) => paper(w, hh, o));
 /** The cap of a key. With a pad in the hands it shows that button instead (menu.css). */
 const CAPS = { ok: ['A', KEYS.enter], light: ['X', KEYS.space], /** Out of a window. */ back: ['B', 'Esc'], /** Out of a scene, where Esc is the menu. */ del: ['B', KEYS.backspace], prev: ['LB', 'Q'], next: ['RB', 'E'], help: ['LB', 'H'], skip: ['RB', 'Shift'], menu: ['MENU', 'Esc'], arrows: ['PAD', '\u25C0 \u25B6'], updown: ['PAD', '\u25B2 \u25BC'] } as const;
@@ -33,10 +33,10 @@ export function print(body: HTMLElement, w: number, hh: number, o: { seed?: numb
   return h(`div.tm-print${o.cls ? '.' + o.cls : ''}`, { style: `width:${W}px;height:${H}px` }, h('span.sheet1', { html: svg(W, H, paper(W, H, { seed: s, fill: o.fill ?? '#fffaf0', drop: 9, line: 4.5, bow: 0.5 })) }), h('span.shot', { style: `left:${p + 16}px;top:${p + 16}px` }, body, h('span.rim', { html: svg(w, hh, edges([[3, 3], [w - 3, 2], [w - 2, hh - 3], [2, hh - 2]], Math.max(4.5, Math.min(8, w / 90)), s, 4)) })), cap);
 }
 /** Cut out of a magazine with bad scissors: a pale edge, an ink line, a shadow. */
-export function cutout(body: HTMLElement, w: number, hh: number, seed = 1, fill = '#fffaf0'): HTMLElement {
+export function cutout(body: HTMLElement, w: number, hh: number, seed = 1): HTMLElement {
   const n = 15, ring = (k: number): P2[] => Array.from({ length: n }, (_, i) => { const a = (i / n) * 6.283 + 0.2, c = Math.cos(a), z = Math.sin(a), q = 1 / Math.max(Math.abs(c), Math.abs(z)) ** 0.62; return [w / 2 + c * q * (w / 2) * (0.82 + 0.1 * dice(i, seed)) * k, hh / 2 + z * q * (hh / 2) * (0.82 + 0.1 * dice(i, seed + 7)) * k] as P2; });
   const inner = ring(0.94), outer = ring(1.06), o3 = [...outer, outer[0]].map((q, i) => [q[0], q[1], 5 + 3 * dice(i, seed + 3)] as P3); body.style.cssText += `;position:absolute;left:0;top:0;width:${w}px;height:${hh}px;clip-path:polygon(${inner.map((q) => `${q[0].toFixed(1)}px ${q[1].toFixed(1)}px`).join(',')})`;
-  return h('span.tm-cut', { style: `width:${w}px;height:${hh}px` }, h('span', { html: svg(w, hh, at(poly(outer), INK, 'transform="translate(9 12)"') + at(poly(outer), fill) + line(o3, INK, seed, 0.6)) }), body);
+  return h('span.tm-cut', { style: `width:${w}px;height:${hh}px` }, h('span', { html: svg(w, hh, at(poly(outer), INK, 'transform="translate(9 12)"') + at(poly(outer), '#fffaf0') + line(o3, INK, seed, 0.6)) }), body);
 }
 
 export interface BtnOpt { seed?: number; /** Colour of the brush stroke. */ fill?: string; edge?: string; color?: string; icon?: Doodle; go?: string; danger?: boolean; cls?: string; sub?: string; /** Paper instead of a brush stroke. */ paper?: boolean; /** The key that does the same. */ key?: keyof typeof CAPS; /** How far back the brush runs dry, for narrow buttons. */ run?: number; off?: boolean }
@@ -92,7 +92,7 @@ export function slider(get: () => number, set: (v: number) => void, label: strin
   const rail = h('span.rail', { html: svg(W, 92, line([[14, 50, 3], [120, 47, 8], [260, 51, 8], [390, 48, 4]], INK, seed) + [0, 1, 2, 3, 4].map((i) => line([[X0 + i * 90, 60, 2], [X0 + i * 90 + wob(i, seed) * 2, 72, 5]], INK, i)).join('')) }, fill, lamp, knob);
   const e = h('button.tm-slide', { 'data-lr': '' }, h('span.lb', null, label), rail, num) as HTMLElement;
   const draw = (): void => { const v = get(), x = X0 + v * (X1 - X0); knob.style.transform = `translate(${x - 46}px, ${-8 - Math.sin(v * 3.14) * 5}px) rotate(${8 + v * 14}deg)`; fill.style.width = `${x - 12}px`; lit.style.opacity = v > 0.02 ? String(0.25 + v * 0.75) : '0'; num.textContent = String(Math.round(v * 10)); };
-  const put = (v: number, quiet = false): void => { const q = Math.round(Math.max(0, Math.min(1, v)) * 20) / 20; if (q === get()) return; set(q); draw(); if (!quiet) { g.snd.sfx('ui_move', { vol: 0.5, rate: 0.8 + q * 0.6 }); done(); } };
+  const put = (v: number): void => { const q = Math.round(Math.max(0, Math.min(1, v)) * 20) / 20; if (q === get()) return; set(q); draw(); g.snd.sfx('ui_move', { vol: 0.5, rate: 0.8 + q * 0.6 }); done(); };
   e.addEventListener('lr', (ev) => put(get() + (ev as CustomEvent<number>).detail * 0.1)); let id = -1; const at = (ev: PointerEvent): number => { const b = rail.getBoundingClientRect(), s = g.stage, a = s.map(b.left, b.top), c = s.map(b.right, b.bottom), p = s.map(ev.clientX, ev.clientY); return (p.x - Math.min(a.x, c.x) - X0) / (X1 - X0); };
   rail.addEventListener('pointerdown', (ev) => { id = ev.pointerId; try { rail.setPointerCapture(id); } catch { /* fine without */ } knob.classList.add('hold'); put(at(ev)); ev.preventDefault(); }); rail.addEventListener('pointermove', (ev) => { if (ev.pointerId === id) put(at(ev)); }); const end = (ev: PointerEvent): void => { if (ev.pointerId !== id) return; id = -1; knob.classList.remove('hold'); done(); }; rail.addEventListener('pointerup', end); rail.addEventListener('pointercancel', end); draw(); return e;
 }
@@ -106,7 +106,7 @@ export function picker<A>(items: readonly { v: A; t: string; cls?: string }[], g
 }
 /** A word circled in one go with a red pen. Fuller than an ellipse, so that it keeps off the first and the last letter. */
 export const loop = (w: number, hh: number, seed = 1, c = '#d9155a'): string => line(Array.from({ length: 17 }, (_, i) => { const t = i / 16, a = -2.5 + t * 6.9, kx = w / 2 - 9 - 5 * dice(i, seed), ky = hh / 2 - 9 - 5 * dice(i, seed + 3), q = (v: number): number => Math.sign(v) * Math.abs(v) ** 0.72; return [w / 2 + q(Math.cos(a)) * (kx + 3 - t * 3), hh / 2 + q(Math.sin(a)) * (ky - t * 4), 3 + 3.4 * Math.sin(t * 3.1)] as [number, number, number]; }), c, seed);
-export function mothArt(s = 1, wing = '#dfe5c8'): string {
-  const P = (p: number[][]): string => p.map((q, i) => `${i ? 'L' : 'M'}${q[0]} ${q[1]}`).join('') + 'Z'; const l = P([[45, 48], [30, 24], [10, 14], [5, 32], [16, 48], [32, 54], [20, 64], [24, 80], [36, 74], [45, 58]]), r = P([[48, 48], [62, 24], [82, 13], [88, 31], [77, 48], [61, 54], [73, 64], [70, 80], [57, 74], [48, 58]]);
+export function mothArt(s = 1): string {
+  const wing = '#dfe5c8', P = (p: number[][]): string => p.map((q, i) => `${i ? 'L' : 'M'}${q[0]} ${q[1]}`).join('') + 'Z'; const l = P([[45, 48], [30, 24], [10, 14], [5, 32], [16, 48], [32, 54], [20, 64], [24, 80], [36, 74], [45, 58]]), r = P([[48, 48], [62, 24], [82, 13], [88, 31], [77, 48], [61, 54], [73, 64], [70, 80], [57, 74], [48, 58]]);
   return `<g class="wl"><path d="${l}" fill="${INK}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/><path d="${l}" fill="${wing}"/>${spot(20, 32, 6, PINK, s)}</g><g class="wr"><path d="${r}" fill="${INK}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/><path d="${r}" fill="${wing}"/>${spot(73, 32, 6, PINK, s + 1)}</g>` + line([[46, 34, 8], [46.5, 50, 12], [47, 72, 4]], INK, s) + line([[45, 33, 2.6], [40, 20, 2.6], [30, 10, 1.6]], INK, s) + line([[48, 33, 2.6], [54, 20, 2.6], [63, 9, 1.6]], INK, s + 1);
 }

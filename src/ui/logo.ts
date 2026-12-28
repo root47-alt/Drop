@@ -18,10 +18,10 @@ const DARK: Pal = { paper: '#5b4b92', shade: '#382968', wing: '#2b1c54', deep: '
 
 // ---------------------------------------------------------------- strokes
 /** Outline of one brush stroke. `cut` takes that much away from the side that looks to (x, y): what is left over is the shade. */
-function lock(p: Lock, seed: number, n = 5, cut: P2 = [0, 0], rough = 0.2): string {
+function lock(p: Lock, seed: number, n = 5, cut: P2 = [0, 0]): string {
   const s = curve(p, n), m = s.length, L: number[][] = [], R: number[][] = [];
   for (let i = 0; i < m; i++) {
-    const a = s[Math.max(0, i - 1)], b = s[Math.min(m - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / l, dy = (b[1] - a[1]) / l, w = Math.max(0.2, s[i][2]) / 2, j = rough * Math.min(1.6, 0.35 + w * 0.16), q = -dy * cut[0] + dx * cut[1];
+    const a = s[Math.max(0, i - 1)], b = s[Math.min(m - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, dx = (b[0] - a[0]) / l, dy = (b[1] - a[1]) / l, w = Math.max(0.2, s[i][2]) / 2, j = 0.2 * Math.min(1.6, 0.35 + w * 0.16), q = -dy * cut[0] + dx * cut[1];
     let u = w + drift((i * 3.8) / n, seed) * j - Math.max(0, q), v = w + drift((i * 3.8) / n, seed + 31) * j - Math.max(0, -q); if (u + v < 0) { if (q > 0) u = -v; else v = -u; } L.push([s[i][0] - dy * u, s[i][1] + dx * u]); R.push([s[i][0] + dy * v, s[i][1] - dx * v]);
   } return poly([...L, ...R.reverse()]);
 }

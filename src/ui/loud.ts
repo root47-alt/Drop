@@ -24,19 +24,19 @@ function piece(s: string): Node | string {
 /** One sentence or a label in pieces like that. Where the text begins a new line, it does so in every language. */
 export const whole = (s: string): (Node | string)[] => (spaceless(getLang()) ? s.split('\n').flatMap((line, i) => [...(i ? ['\n'] : []), ...words(line, getLang()).map((w) => piece(w.s))]) : [s]);
 /** A text for everything that is not typed sign by sign: answers, headlines. Loud words stand in <b>. Where a line may end is up to the browser, but it may not tear a word: in Chinese it would cut anywhere, 真|人, and in Japanese it looks for the end of a phrase (word-break: auto-phrase) and guesses wrong in one text out of seven, も|うじき. */
-export function loud(text: T | string, v?: Record<string, string | number>): (Node | string)[] {
+export function loud(text: T | string): (Node | string)[] {
   const out: (Node | string)[] = [], one = spaceless(getLang()); let b: Node | null = null; // *two words* are one loud piece there
-  for (const w of words(marked(text, v), getLang())) {
+  for (const w of words(marked(text), getLang())) {
     const n = one ? piece(w.s) : w.s, p = out.at(-1); let i = out.length - 1; if (w.hangs && p instanceof Node) { const q = p === b && b.childNodes.length > 1 ? (i++, h('b', null, b.lastChild)) : p; /* of a loud piece only the last word */ out[i] = h('word.whole', null, q, w.loud ? h('b', null, n) : w.s); b = null; continue; } if (w.loud) { if (one && b) b.appendChild(typeof n === 'string' ? document.createTextNode(n) : n); else out.push((b = h('b', null, n))); continue; }
     b = null; if (typeof p === 'string' && typeof n === 'string') out[i] = p + n; else out.push(n);
   }
   return out;
 }
 /** The same where a capital is just a capital (your answers): there only languages without them need the colour. */
-export const caps = (text: T | string, v?: Record<string, string | number>): (Node | string)[] => (spaceless(getLang()) ? loud(text, v) : [tr(text, v)]);
-/** A translation may be longer than its paper. Makes the letters smaller until they (or all of `box`, when they share it) are no higher than `high` and no wider than `wide`, but never too small to read. The element has to be on the page already. */
-export function snug(e: HTMLElement, high: number, wide = Infinity, least = getLang() === 'ja' ? 30 : 28, box = e): void {
-  for (const x of e.querySelectorAll('br')) x.remove(); const keep = e.style.height; e.style.height = 'auto'; let s = parseFloat(getComputedStyle(e).fontSize); while (s > least && (box.offsetHeight > high || e.scrollWidth > wide)) e.style.fontSize = `${--s}px`; e.style.height = keep; settle(e);
+export const caps = (text: T | string): (Node | string)[] => (spaceless(getLang()) ? loud(text) : [tr(text)]);
+/** A translation may be longer than its paper. Makes the letters smaller until they are no higher than `high` and no wider than `wide`, but never too small to read. The element has to be on the page already. */
+export function snug(e: HTMLElement, high: number, wide = Infinity, least = getLang() === 'ja' ? 30 : 28): void {
+  for (const x of e.querySelectorAll('br')) x.remove(); const keep = e.style.height; e.style.height = 'auto'; let s = parseFloat(getComputedStyle(e).fontSize); while (s > least && (e.offsetHeight > high || e.scrollWidth > wide)) e.style.fontSize = `${--s}px`; e.style.height = keep; settle(e);
 }
 const css = (v: string): string => getComputedStyle(document.documentElement).getPropertyValue(`--${v}`).trim();
 /** The letters of the chosen language by their role: a canvas does not know CSS variables. */

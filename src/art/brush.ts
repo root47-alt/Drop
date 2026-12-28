@@ -32,14 +32,16 @@ export function stroke(c: CanvasRenderingContext2D, pts: readonly P3[], color = 
   for (const e of [s[0], s[n - 1]]) if (e[2] > 1) { c.beginPath(); c.arc(e[0], e[1], e[2] / 2, 0, 7); c.fill(); }
 }
 
+/** What shows through where the lipstick runs dry. */
+const SKIN = '#fdf9fb';
 /** One pull of the lipstick: solid where it is pressed on, frayed at both ends, with fine gaps where it runs dry. */
-export function smudge(c: CanvasRenderingContext2D, p: readonly P3[], color: string, seed = 1, skin = '#fdf9fb'): void {
+export function smudge(c: CanvasRenderingContext2D, p: readonly P3[], color: string, seed = 1): void {
   const s = curve(p, 8), n = s.length; if (n < 2) return; const nx: number[] = [], ny: number[] = []; let len = 0; const at: number[] = [0];
   for (let i = 0; i < n; i++) { const a = s[Math.max(0, i - 1)], b = s[Math.min(n - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; nx.push(-(b[1] - a[1]) / l); ny.push((b[0] - a[0]) / l); if (i) at.push((len += Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]))); }
   const hair = (off: number, from: number, to: number, w: number, col: string): void => { c.beginPath(); let on = false; for (let i = 0; i < n; i++) { if (at[i] < from || at[i] > to) continue; const r = (s[i][2] / 2) * off, x = s[i][0] + nx[i] * r, y = s[i][1] + ny[i] * r; if (on) c.lineTo(x, y); else c.moveTo(x, y); on = true; } if (!on) return; c.strokeStyle = col; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(); };
   const wild = (i: number): number => { const q = Math.sin(i * 12.9898 + (seed % 3) * 4.1 + p.length) * 43758.5453; return q - Math.floor(q); }; const big = Math.max(...p.map((q) => q[2]));
   stroke(c, p, color, 0.55, seed); for (let i = 0; i < 9; i++) { const o = (i / 8) * 2 - 1; hair(o * 1.12, wild(i) * 3 - 1.5, len + wild(i + 9) * 3 - 2.4 * Math.abs(o), Math.max(0.5, big * 0.2), color); }
-  if (big > 2.6) for (let i = 0; i < 4; i++) { const a = len * (0.42 + 0.3 * wild(i + 21)); hair(0.86 - i * 0.42 + 0.2 * wild(i + 33), a, a + len * (0.12 + 0.2 * wild(i + 40)), 0.32 + 0.3 * wild(i + 50), skin); }
+  if (big > 2.6) for (let i = 0; i < 4; i++) { const a = len * (0.42 + 0.3 * wild(i + 21)); hair(0.86 - i * 0.42 + 0.2 * wild(i + 33), a, a + len * (0.12 + 0.2 * wild(i + 40)), 0.32 + 0.3 * wild(i + 50), SKIN); }
 }
 
 /** Filled closed shape through points. */

@@ -21,7 +21,7 @@ export const INK = '#07050b', CREAM = '#fff6e4', PAPER = '#fff3dc', PINK = '#ff3
 
 // ---------------------------------------------------------------- lines and areas
 /** Written as steps from point to point: half as long as places. The steps are taken between rounded places, so that nothing drifts. */
-export const poly = (p: readonly (readonly number[])[], shut = true): string => { let x = 0, y = 0, s = ''; p.forEach((q, i) => { const a = Math.round(q[0] * 10), b = Math.round(q[1] * 10); s += (i ? (i > 1 ? ' ' : 'l') : 'M') + (a - x) / 10 + ' ' + (b - y) / 10; x = a; y = b; }); return s + (shut ? 'Z' : ''); };
+export const poly = (p: readonly (readonly number[])[]): string => { let x = 0, y = 0, s = ''; p.forEach((q, i) => { const a = Math.round(q[0] * 10), b = Math.round(q[1] * 10); s += (i ? (i > 1 ? ' ' : 'l') : 'M') + (a - x) / 10 + ' ' + (b - y) / 10; x = a; y = b; }); return s + 'Z'; };
 /** The same as one soft curve. Every place pulls the line towards itself, so that no edge is left at any size. As short as straight lines: `t` guesses the pull from the step before. It is told again now and then, so that rounding does not add up. */
 export function flow(p: readonly (readonly number[])[]): string {
   const m = p.length, at = (i: number): readonly number[] => p[i % m]; let x = Math.round(5 * (at(0)[0] + at(1)[0])), y = Math.round(5 * (at(0)[1] + at(1)[1])), s = `M${x / 10} ${y / 10}`;
@@ -43,11 +43,11 @@ export function ink(p: readonly P3[], seed = 1, rough = 0.45, n = 0, bends = 0):
 }
 export const at = (d: string, fill: string, more = ''): string => `<path d="${d}" fill="${fill}"${more ? ' ' + more : ''}/>`;
 export const line = (p: readonly P3[], c = INK, seed = 1, rough = 0.45): string => at(ink(p, seed, rough), c);
-export const area = (p: readonly P2[], c: string, soft = true, more = ''): string => at(soft ? blob(p) : poly(p), c, more);
+export const area = (p: readonly P2[], c: string, soft = true): string => at(soft ? blob(p) : poly(p), c);
 export const spot = (x: number, y: number, r: number, c: string, seed = 1, q = 1): string => at(blob(Array.from({ length: 9 }, (_, i) => { const a = (i / 9) * 6.283, k = r * (1 + 0.09 * wob(i, seed)); return [x + Math.cos(a) * k, y + Math.sin(a) * k * q] as P2; }), 5), c);
 /** A circle drawn in one go, whose ends miss each other. */
-export const ring = (x: number, y: number, r: number, w: number, c = INK, seed = 1, turn = 6.7, a0 = -0.9, q = 1): string => line(Array.from({ length: 15 }, (_, i) => { const t = i / 14, a = a0 + t * turn, k = r * (1 + 0.035 * wob(i, seed) + 0.05 * (t - 0.5)); return [x + Math.cos(a) * k, y + Math.sin(a) * k * q, w * (0.45 + 0.75 * Math.sin(Math.PI * Math.min(1, t * 1.15 + 0.08)))] as P3; }), c, seed);
-export const group = (inner: string, x = 0, y = 0, k = 1, r = 0, more = ''): string => `<g transform="translate(${n1(x)} ${n1(y)})${r ? ` rotate(${n1(r)})` : ''}${k !== 1 ? ` scale(${Math.round(k * 1000) / 1000})` : ''}"${more ? ' ' + more : ''}>${inner}</g>`;
+export const ring = (x: number, y: number, r: number, w: number, c = INK, seed = 1, turn = 6.7, a0 = -0.9): string => line(Array.from({ length: 15 }, (_, i) => { const t = i / 14, a = a0 + t * turn, k = r * (1 + 0.035 * wob(i, seed) + 0.05 * (t - 0.5)); return [x + Math.cos(a) * k, y + Math.sin(a) * k, w * (0.45 + 0.75 * Math.sin(Math.PI * Math.min(1, t * 1.15 + 0.08)))] as P3; }), c, seed);
+export const group = (inner: string, x: number, y: number): string => `<g transform="translate(${n1(x)} ${n1(y)})">${inner}</g>`;
 /** Parallel strokes, a little drunk. Used for shade. */
 export function hatch(x: number, y: number, w: number, h: number, c = INK, o: { gap?: number; lean?: number; width?: number; seed?: number } = {}): string {
   const g = o.gap ?? 13, s = o.seed ?? 1, l = o.lean ?? 0.5; let r = ''; for (let i = 0, q = 0; q < w; i++, q += g * (0.8 + 0.4 * dice(i, s))) { const a = y + dice(i, s + 2) * h * 0.18, b = y + h * (0.72 + 0.28 * dice(i, s + 4)); r += line([[x + q + l * (y + h - a), a, 0.6], [x + q + l * (y + h - (a + b) / 2) + wob(i, s) * 2, (a + b) / 2, o.width ?? 3], [x + q + l * (y + h - b), b, 0.5]], c, s + i); } return r;
@@ -58,10 +58,6 @@ export function kissed(c = '#e8276a', seed = 3): string {
   const crease = (y0: number, y1: number, s: number): string => Array.from({ length: 17 }, (_, i) => { const x = 22 + i * 9.8 + wob(i, s) * 3, k = 1 - Math.abs(x - 100) / 105, m = y0 + (y1 - y0) * dice(i, s + 2) * 0.4; return line([[x, m, 0.5], [x + (x - 100) * 0.05, (y0 + y1) / 2, 3.2 * k + 0.6], [x + (x - 100) * 0.08 + wob(i, s + 4) * 2, y1 - (y1 - y0) * dice(i, s + 5) * 0.4, 0.5]], '#fff6e4', i + s); }).join('');
   return at(blob(up), c) + at(blob(lo), c) + crease(14, 60, seed) + crease(72, 120, seed + 9) + line([[60, 96, 0], [98, 103, 5], [140, 94, 0]], '#ff8fb8', 4);
 }
-/** Back and forth without lifting the pen. */
-export function scribble(w: number, h: number, c = PINK, o: { turns?: number; width?: number; seed?: number } = {}): string {
-  const n = o.turns ?? Math.max(3, Math.round(w / 60)), s = o.seed ?? 1, p: P3[] = []; for (let i = 0; i <= n * 2; i++) { const t = i / (n * 2); p.push([w * (0.03 + 0.94 * t) + wob(i, s) * w * 0.014, h * (i % 2 ? 0.24 + 0.14 * dice(i, s) : 0.7 + 0.18 * dice(i, s + 3)), (o.width ?? 6) * (0.65 + 0.5 * dice(i, s + 5))]); } return line(p, c, s, 0.7);
-}
 
 /** The outline of a soft closed shape in one go, heavier on the side that looks to (dx, dy): that is what makes it ink and not a border. */
 export function rim(p: readonly P2[], w: number, dx = 0.4, dy = 0.8, seed = 1, c = INK): string {
@@ -69,7 +65,7 @@ export function rim(p: readonly P2[], w: number, dx = 0.4, dy = 0.8, seed = 1, c
 }
 
 /** A solid thing the way she is drawn: one flat colour, light and shade as hard steps inside it, and an outline that swells on the side away from the lamp. */
-export const solid = (p: P2[], fill: string, inner = '', w = 11, seed = 1, dx = 0.5, dy = 0.8): string => { const d = blob(p); return at(d, fill) + (inner ? clip(d, inner) : '') + rim(p, w, dx, dy, seed); };
+export const solid = (p: P2[], fill: string, inner = '', w = 11, seed = 1): string => { const d = blob(p); return at(d, fill) + (inner ? clip(d, inner) : '') + rim(p, w, 0.5, 0.8, seed); };
 
 // ---------------------------------------------------------------- wrapping
 export const svg = (w: number, h: number, inner: string, more = ''): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n1(w)} ${n1(h)}" width="${n1(w)}" height="${n1(h)}" ${more}>${inner}</svg>`;
@@ -148,20 +144,19 @@ export function swash(w: number, h: number, o: Swash = {}): string {
 
 // ---------------------------------------------------------------- things that hold paper
 /** A strip of sticky tape with teeth on both ends. */
-export function tape(w: number, h: number, seed = 1, c = 'rgba(255,208,118,.9)'): string {
+export function tape(w: number, h: number, seed = 1): string {
   const n = 5, L: P2[] = [], R: P2[] = []; for (let i = 0; i <= n; i++) { const y = 4 + ((h - 8) * i) / n; L.push([4 + (i % 2 ? 0 : 7) + wob(i, seed), y]); R.push([w - 4 - (i % 2 ? 7 : 0) + wob(i, seed + 2), y]); }
-  return at(poly([[6, 3 + wob(1, seed) * 2], ...R, ...L.reverse()]), c) + line([[w * 0.1, h * 0.3, 1], [w * 0.4, h * 0.26, 3], [w * 0.7, h * 0.34, 1]], 'rgba(255,255,255,.55)', seed) + line([[8, 4, 1.4], [w / 2, 3 + wob(3, seed) * 2, 2.6], [w - 8, 4, 1.4]], INK, seed) + line([[8, h - 4, 1.8], [w / 2, h - 3 + wob(4, seed) * 2, 3.4], [w - 8, h - 4, 1.6]], INK, seed + 3);
+  return at(poly([[6, 3 + wob(1, seed) * 2], ...R, ...L.reverse()]), 'rgba(255,208,118,.9)') + line([[w * 0.1, h * 0.3, 1], [w * 0.4, h * 0.26, 3], [w * 0.7, h * 0.34, 1]], 'rgba(255,255,255,.55)', seed) + line([[8, 4, 1.4], [w / 2, 3 + wob(3, seed) * 2, 2.6], [w - 8, 4, 1.4]], INK, seed) + line([[8, h - 4, 1.8], [w / 2, h - 3 + wob(4, seed) * 2, 3.4], [w - 8, h - 4, 1.6]], INK, seed + 3);
 }
 /** A wooden clothes peg, 60 x 110. */
-export function peg(seed = 1, c = '#e8b878'): string {
-  const k = wob(1, seed) * 2; return at(poly([[17, 6], [29, 5], [30, 104], [21 + k, 106], [15, 62]]), c) + at(poly([[32, 5], [45, 7], [46, 60], [40 + k, 105], [31, 104]]), '#c98f52') + line([[17, 5, 3], [14, 60, 4], [21, 107, 3]], INK, seed) + line([[46, 6, 4], [47, 60, 5], [40, 107, 3]], INK, seed + 1) + line([[17, 5, 3], [30, 3, 3], [46, 6, 3]], INK, seed + 2) + line([[30.5, 6, 2.4], [30, 60, 3.4], [30, 106, 2.4]], INK, seed + 3) + line([[8, 47, 2], [30, 42, 7], [54, 48, 2]], '#8d84ab', seed + 4) + line([[8, 52, 2], [30, 49, 4], [54, 53, 2]], INK, seed + 5) + line([[8, 43, 2], [30, 37, 4], [54, 43, 2]], INK, seed + 6);
+export function peg(seed = 1): string {
+  const k = wob(1, seed) * 2; return at(poly([[17, 6], [29, 5], [30, 104], [21 + k, 106], [15, 62]]), '#e8b878') + at(poly([[32, 5], [45, 7], [46, 60], [40 + k, 105], [31, 104]]), '#c98f52') + line([[17, 5, 3], [14, 60, 4], [21, 107, 3]], INK, seed) + line([[46, 6, 4], [47, 60, 5], [40, 107, 3]], INK, seed + 1) + line([[17, 5, 3], [30, 3, 3], [46, 6, 3]], INK, seed + 2) + line([[30.5, 6, 2.4], [30, 60, 3.4], [30, 106, 2.4]], INK, seed + 3) + line([[8, 47, 2], [30, 42, 7], [54, 48, 2]], '#8d84ab', seed + 4) + line([[8, 52, 2], [30, 49, 4], [54, 53, 2]], INK, seed + 5) + line([[8, 43, 2], [30, 37, 4], [54, 43, 2]], INK, seed + 6);
 }
-export function pin(c = PINK): string { return spot(23, 26, 16, INK, 3) + spot(20, 22, 16, c, 2) + spot(15, 16, 4.6, '#fff', 4) + line([[8, 30, 2], [22, 37, 5], [35, 28, 2]], INK, 2); }
 
 // ---------------------------------------------------------------- doodles, each in a box of 100 x 100
-export type Doodle = 'moth' | 'bulb' | 'star' | 'moon' | 'heart' | 'spiral' | 'arrow' | 'toast' | 'lips' | 'eye' | 'cup' | 'zzz' | 'cat' | 'bus' | 'cards' | 'cross' | 'tick' | 'note' | 'crown' | 'letter';
+export type Doodle = 'moth' | 'bulb' | 'star' | 'moon' | 'heart' | 'spiral' | 'arrow' | 'toast' | 'lips' | 'eye' | 'bus' | 'cards' | 'cross' | 'tick';
 export function doodle(k: Doodle, c = INK, w = 4, seed = 1): string {
-  const l = (p: P3[], s = 0, q = c): string => line(p.map(([x, y, z]) => [x, y, z * w] as P3), q, seed + s, 0.5);
+  const l = (p: P3[], s = 0): string => line(p.map(([x, y, z]) => [x, y, z * w] as P3), c, seed + s, 0.5);
   switch (k) {
     case 'moth': return l([[50, 40, 0.9], [36, 22, 1], [12, 14, 1.1], [8, 34, 1.2], [22, 52, 1.1], [47, 54, 0.8]]) + l([[52, 40, 0.9], [66, 22, 1], [90, 16, 1.1], [92, 36, 1.2], [78, 53, 1.1], [54, 54, 0.8]], 1) + l([[46, 56, 0.8], [30, 58, 1], [22, 74, 1.1], [32, 92, 0.6]], 2) + l([[54, 56, 0.8], [70, 58, 1], [80, 74, 1.1], [70, 92, 0.6]], 3) + l([[50, 34, 1.4], [50, 52, 2.4], [51, 76, 0.8]], 4) + l([[48, 34, 0.7], [42, 18, 0.7], [32, 6, 0.4]], 5) + l([[52, 34, 0.7], [60, 18, 0.7], [70, 7, 0.4]], 6) + spot(26, 32, 5, c, seed) + spot(76, 33, 5, c, seed + 1);
     case 'bulb': return l([[38, 72, 1], [36, 60, 1], [22, 44, 1.1], [24, 22, 1.2], [44, 9, 1.2], [68, 14, 1.2], [78, 34, 1.2], [68, 56, 1.1], [62, 70, 1]]) + l([[36, 74, 1], [62, 72, 1.2]], 1) + l([[38, 82, 1], [62, 80, 1.2]], 2) + l([[42, 90, 0.9], [58, 89, 1.1]], 3) + l([[42, 60, 0.6], [38, 42, 0.7], [48, 50, 0.6], [56, 40, 0.7], [56, 60, 0.6]], 4);
@@ -173,15 +168,9 @@ export function doodle(k: Doodle, c = INK, w = 4, seed = 1): string {
     case 'toast': return l([[24, 88, 1], [20, 48, 1.2], [10, 32, 1.1], [24, 14, 1.2], [50, 12, 1.1], [76, 14, 1.2], [90, 32, 1.1], [80, 48, 1.2], [78, 88, 1.1], [50, 90, 1], [22, 88, 0.8]]) + spot(40, 44, 4, c, seed) + spot(60, 44, 4, c, seed + 1) + l([[40, 60, 0.6], [50, 65, 0.9], [61, 59, 0.6]], 2);
     case 'lips': return l([[6, 48, 0.6], [30, 30, 1.2], [50, 40, 0.9], [70, 30, 1.2], [94, 46, 0.6]]) + l([[6, 49, 0.6], [30, 68, 1.3], [54, 74, 1.4], [76, 64, 1.2], [94, 46, 0.6]], 1) + l([[12, 49, 0.6], [50, 53, 1.1], [88, 47, 0.6]], 2);
     case 'eye': return l([[6, 54, 0.6], [28, 30, 1.6], [54, 24, 1.9], [80, 34, 1.5], [96, 54, 0.6]]) + l([[14, 58, 0.5], [36, 76, 0.8], [66, 76, 0.8], [88, 58, 0.5]], 1) + ring(52, 51, 18, w * 1.2, c, seed) + spot(52, 51, 6, c, seed);
-    case 'cup': return l([[16, 34, 1], [20, 76, 1.2], [36, 90, 1.2], [58, 88, 1.2], [70, 74, 1.1], [74, 34, 1]]) + l([[14, 34, 0.8], [44, 28, 1], [76, 33, 0.8], [46, 41, 1], [14, 35, 0.7]], 1) + l([[74, 44, 1], [92, 42, 1.1], [90, 64, 1.1], [71, 68, 0.9]], 2) + l([[36, 20, 0.6], [42, 10, 0.8], [36, 1, 0.4]], 3) + l([[54, 20, 0.6], [60, 11, 0.8], [54, 3, 0.4]], 4);
-    case 'zzz': return l([[8, 60, 0.9], [36, 58, 1.1], [8, 92, 1], [40, 91, 1.2]]) + l([[42, 32, 0.8], [66, 30, 0.9], [44, 58, 0.8], [70, 57, 1]], 1) + l([[72, 8, 0.6], [90, 7, 0.7], [74, 26, 0.6], [94, 26, 0.8]], 2);
-    case 'cat': return l([[22, 50, 1], [18, 14, 1.1], [38, 28, 1], [62, 27, 1], [82, 12, 1.1], [80, 50, 1.1], [72, 78, 1.2], [50, 88, 1.2], [28, 78, 1.1], [21, 48, 0.9]]) + spot(38, 52, 4, c, seed) + spot(63, 52, 4, c, seed) + l([[42, 66, 0.6], [50, 71, 0.8], [58, 65, 0.6]], 1) + l([[4, 56, 0.4], [24, 60, 0.7]], 2) + l([[96, 55, 0.4], [76, 60, 0.7]], 3);
     case 'bus': return l([[8, 72, 1], [8, 26, 1.2], [20, 18, 1.1], [84, 18, 1.2], [92, 30, 1.1], [92, 72, 1.2], [8, 73, 1.1]]) + l([[10, 48, 0.8], [91, 47, 0.9]], 1) + l([[36, 20, 0.7], [36, 47, 0.7]], 2) + l([[62, 19, 0.7], [63, 47, 0.7]], 3) + ring(28, 76, 10, w, c, seed) + ring(72, 76, 10, w, c, seed + 1);
     case 'cards': return l([[18, 26, 1], [46, 14, 1.1], [64, 70, 1.2], [36, 82, 1.1], [17, 26, 0.9]]) + l([[52, 22, 0.9], [82, 28, 1.1], [74, 86, 1.2], [58, 83, 0.9]], 1) + spot(41, 48, 7, c, seed);
     case 'cross': return l([[14, 14, 0.8], [48, 52, 1.8], [88, 86, 0.9]]) + l([[86, 12, 0.8], [50, 50, 1.9], [12, 88, 0.8]], 1);
     case 'tick': return l([[10, 54, 0.9], [36, 84, 2], [58, 44, 1.6], [92, 10, 0.7]]);
-    case 'note': return l([[34, 78, 1], [34, 18, 1.1], [78, 10, 1.6], [78, 68, 1]]) + spot(24, 80, 11, c, seed, 0.8) + spot(68, 70, 11, c, seed + 1, 0.8);
-    case 'letter': return l([[20, 12, 0.9], [22, 50, 1.1], [18, 92, 0.9]]) + l([[20, 13, 0.8], [48, 11, 1.1], [80, 14, 0.8]], 1) + l([[79, 13, 1], [81, 50, 1.3], [78, 92, 1]], 2) + l([[18, 91, 0.9], [48, 93, 1.3], [79, 90, 0.9]], 3) + l([[32, 32, 0.6], [50, 30, 1], [66, 32, 0.5]], 4) + l([[32, 49, 0.6], [46, 47, 1], [68, 50, 0.5]], 5) + l([[32, 67, 0.6], [44, 65, 1], [56, 67, 0.5]], 6);
-    case 'crown': return l([[10, 78, 1], [6, 28, 1.1], [30, 52, 1], [50, 14, 1.2], [70, 52, 1], [94, 28, 1.1], [90, 78, 1.1], [10, 79, 1.2]]) + spot(50, 10, 5, c, seed) + spot(5, 23, 4, c, seed) + spot(95, 23, 4, c, seed);
   }
 }

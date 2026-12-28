@@ -6,6 +6,8 @@ export interface Track { len: number; pre: number; /** Seconds into the track: a
 export interface Manifest { sfx: Record<string, string[]>; music: Record<string, Track>; amb: Record<string, Track>; hum: Record<string, string[]>; /** Small files glued together: name → [file, start, bytes]. */ pack?: Record<string, [string, number, number]> }
 export interface SfxOpt { /** Which of the variations, from 0 on. Left out: another one every time. */ take?: number; vol?: number; rate?: number; vary?: number; pan?: number; delay?: number; bus?: Bus }
 
+/** So many seconds pass until a layer is as loose as it shall be. */
+const LOOSENING = 1.5;
 /** A track that comes in through a door is there after so many seconds, just before its first beat. */
 const UPBEAT = 0.1;
 /** So thick is the menu that lies over the music (see `muffle`). */
@@ -118,11 +120,11 @@ export class Sound {
     return node.connect(asBefore).connect(place);
   }
   /** Lets one layer of the running music fall behind the others, or sway in pitch. */
-  loosen(name: string, looseness: Looseness, secs = 1.5): void {
+  loosen(name: string, looseness: Looseness): void {
     const p = this.cur.music;
     if (!p) return;
     p.loose[name] = looseness;
-    p.layers.get(name)?.end.set(looseness, secs);
+    p.layers.get(name)?.end.set(looseness, LOOSENING);
   }
   /** Slows the whole music down like a record on a turntable without power (0 stands still), or brings it up to speed again (1). All layers stay together. It begins after `wait` seconds. */
   spin(speed: number, secs: number, wait = 0): void {
