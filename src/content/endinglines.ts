@@ -247,6 +247,12 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
       },
       {
         tell: t(
+          'Sixteen lamps are on. She has not looked at one of them.',
+          'Hay dieciséis lámparas prendidas. Ella no ha mirado ni una.',
+        ),
+      },
+      {
+        tell: t(
           '"Fourteen years," he says. It is nearly a wing.',
           '"Catorce años", dice. Ya casi es un ala.',
         ),
