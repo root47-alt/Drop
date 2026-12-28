@@ -7,7 +7,7 @@ import { dealRound } from './round.ts';
 import { openShop } from './shop.ts';
 import { darkSockets } from './sockets.ts';
 import { stringKind } from './strings.ts';
-import { lampsSheTakes, limitFactor } from './tariffs.ts';
+import { termsOf } from './tariffs.ts';
 
 export const NIGHTS = 7;
 export const ROUNDS = 4;
@@ -17,7 +17,7 @@ export const SOCKETS = 8;
  * She trains every day: watts she can take, night by night.
  * A quarter or half of them, more or less, is a round number again: then what stands on her notes is true to the watt.
  */
-export const LIMITS = [60, 160, 560, 2000, 6000, 20000, 60000];
+export const LIMITS = [60, 240, 1200, 4000, 12_000, 32_000, 80_000];
 /** After the week she can take twice as much every night. */
 const ENDLESS_GROWTH = 2;
 
@@ -50,6 +50,12 @@ const TALKATIVE: readonly number[] = [3, 8, 20];
 /** From this night on (counted from 0) it takes some skill to win with only a few lamps. */
 const HARD_WITHOUT_LIGHT = 3;
 
+/** Rounds of a night when the sun is coming. */
+export const ROUNDS_IN_A_HURRY = 3;
+/** Rounds of every other night of this run. */
+export const usualRounds = ({ start, tariff }: Run): number =>
+  (stringKind(start).rounds ?? ROUNDS) - termsOf(tariff).roundsLess;
+
 const LAST_NIGHT = NIGHTS - 1;
 export const isLastNight = (run: Run): boolean => run.night === LAST_NIGHT;
 
@@ -70,7 +76,7 @@ function limitOf(run: Run, night: number, rules: readonly HouseRuleId[]): number
   const nastiness = rules.reduce((factor, id) => factor * (houseRule(id).limit ?? 1), 1);
   const daring = night === LAST_NIGHT ? 1 - WEAKER_FOR_EVERY_DUST * payFor(rules) : 1;
   const start = stringKind(run.start).limit ?? 1;
-  return roundly(inTheWeek * beyond * nastiness * daring * start * limitFactor(run.tariff));
+  return roundly(inTheWeek * beyond * nastiness * daring * start * termsOf(run.tariff).limit);
 }
 
 /** Two figures are enough: 14,062 W would be hard to compare with anything. */
@@ -94,7 +100,7 @@ export function startNight(session: Session): void {
   run.caughtTonight = 0;
   run.lostTonight = 0;
   run.inARow = 0;
-  run.rounds = isTonight(run, 'hurry') ? 3 : (stringKind(run.start).rounds ?? ROUNDS);
+  run.rounds = isTonight(run, 'hurry') ? ROUNDS_IN_A_HURRY : usualRounds(run);
   run.head = 0;
   run.limit = limitOf(run, run.night, run.tonight);
   for (const lamp of run.sockets) if (lamp) lamp.dark = false;
@@ -204,7 +210,7 @@ function takeLampsHome(run: Run): { socket: number; lamp: ReturnType<typeof lamp
   );
   const kissed = run.table.kissed.filter((socket) => run.sockets[socket]);
   const favourites = [...new Set([...kissed.slice(0, 1), ...dearestFirst])];
-  return favourites.slice(0, lampsSheTakes(run.tariff)).map((socket) => {
+  return favourites.slice(0, termsOf(run.tariff).lampsSheTakes).map((socket) => {
     const lamp = lampIn(run, socket);
     run.sockets[socket] = null;
     return { socket, lamp };

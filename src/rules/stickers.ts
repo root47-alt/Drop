@@ -19,15 +19,15 @@ export interface StickerKind {
 export const STICKERS = {
   bolt: {
     name: t('Lightning sticker', 'Calcomanía de rayo'),
-    text: t('The pair you stick it on: +8 V.', 'El par donde la pegas: +8 V.'),
+    text: t('The pair you stick it on: +16 V.', 'El par donde la pegas: +16 V.'),
     price: 2,
-    volts: 8,
+    volts: 16,
   },
   star: {
     name: t('Star sticker', 'Calcomanía de estrella'),
-    text: t('The pair you stick it on: +3 A.', 'El par donde la pegas: +3 A.'),
+    text: t('The pair you stick it on: +6 A.', 'El par donde la pegas: +6 A.'),
     price: 3,
-    amps: 3,
+    amps: 6,
   },
   glitter: {
     name: t('Glitter sticker', 'Calcomanía con brillo'),
@@ -38,7 +38,7 @@ export const STICKERS = {
   corner: {
     name: t('Bent corner', 'Esquina doblada'),
     text: t('You bend a card. In her fan it lies open.', 'Doblas una carta y queda abierta en su abanico.'),
-    price: 3,
+    price: 2,
   },
   magnet: {
     name: t('Magnet', 'Imán'),
@@ -54,7 +54,7 @@ export const STICKERS = {
       'The pair you stick it on counts twice, its lies do not.',
       'El par donde la pegas cuenta doble, sus mentiras no.',
     ),
-    price: 4,
+    price: 3,
   },
   lips: {
     name: t('Lips sticker', 'Calcomanía de labios'),
@@ -70,7 +70,7 @@ export const STICKERS = {
       "After that pair, the round's next Blackout drips off you.",
       'Después de ese par, el próximo Apagón de la ronda te resbala.',
     ),
-    price: 4,
+    price: 3,
   },
 } satisfies Record<string, StickerKind>;
 

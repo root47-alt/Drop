@@ -1,6 +1,7 @@
 /** Sets up a table for a test: exactly these lamps, exactly these cards, exactly these lies. */
 import type { LampId } from '../../src/rules/lamps.ts';
 import type { Card, Claim, Event, Part, Run, Slips } from '../../src/rules/model.ts';
+import { finishRound } from '../../src/rules/night.ts';
 import type { PictureId } from '../../src/rules/pictures.ts';
 import { newRun, play } from '../../src/rules/run.ts';
 import { newLamp } from '../../src/rules/shop.ts';
@@ -78,6 +79,10 @@ export function flip(run: Run): Event[] {
   withoutKisses(run);
   return listen((tell) => play(run, { do: 'switch' }, tell));
 }
+
+/** Sends exactly this much light to her head, whatever lies on the table. */
+export const shine = (run: Run, watts: number): Event[] =>
+  listen((tell) => finishRound({ run, tell }, watts));
 
 export function listen(action: (tell: (event: Event) => void) => void): Event[] {
   const heard: Event[] = [];

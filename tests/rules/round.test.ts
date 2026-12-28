@@ -12,8 +12,6 @@ import {
   layCards,
   letPoint,
   listen,
-  loseRound,
-  putSticker,
   say,
   setSlips,
   tableWith,

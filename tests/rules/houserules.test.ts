@@ -8,19 +8,16 @@ import {
   possibleRules,
   type HouseRuleId,
 } from '../../src/rules/houserules.ts';
-import type { Choice, Event, Run } from '../../src/rules/model.ts';
-import { dustWith, finishRound, LIMITS, limitWith, NIGHTS, startNight } from '../../src/rules/night.ts';
+import type { Choice, Run } from '../../src/rules/model.ts';
+import { dustWith, LIMITS, limitWith, NIGHTS, startNight } from '../../src/rules/night.ts';
 import { pairsBeforeTheSwitch } from '../../src/rules/round.ts';
 import { choices, play } from '../../src/rules/run.ts';
 import { touchedSocket, workingLamp } from '../../src/rules/sockets.ts';
-import { flip, layCards, listen, putSticker, tableWith, take, wattsIn } from './table.ts';
+import { flip, layCards, putSticker, shine, tableWith, take, wattsIn } from './table.ts';
 
 const tell = () => {};
 const only = (run: Run, action: Choice['do']): Choice[] =>
   choices(run).filter((choice) => choice.do === action);
-
-/** Sends exactly this much light to her head, whatever lies on the table. */
-const shine = (run: Run, watts: number): Event[] => listen((note) => finishRound({ run, tell: note }, watts));
 
 describe('house rules', () => {
   const nightWith = (id: HouseRuleId, seed = 1): Run => {
