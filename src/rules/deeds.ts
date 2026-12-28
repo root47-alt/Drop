@@ -190,11 +190,11 @@ export const DEEDS = {
   },
   trickKinds: {
     text: t(
-      'Own nine different tricks, over all your runs.',
-      'Consigue nueve trucos distintos, entre todas tus partidas.',
+      'Own eight different tricks, over all your runs.',
+      'Consigue ocho trucos distintos, entre todas tus partidas.',
     ),
     inAllRuns: differentTricks,
-    goal: 9,
+    goal: 8,
   },
   tricks: {
     text: t('Use four tricks in one run.', 'Usa cuatro trucos en una partida.'),
@@ -214,9 +214,9 @@ export const DEEDS = {
 
   // ---- they take some skill, or many runs
   manyJackpots: {
-    text: t('Win twelve jackpots in one run.', 'Gana doce premios mayores en una partida.'),
+    text: t('Win ten jackpots in one run.', 'Gana diez premios mayores en una partida.'),
     inOneRun: ({ stats }) => stats.jackpots,
-    goal: 12,
+    goal: 10,
   },
   collector: {
     text: t(

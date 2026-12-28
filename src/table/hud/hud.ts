@@ -1,5 +1,6 @@
 /** Everything on the table that is made of paper, neon and numbers. */
 import { h } from '../../engine/dom.ts';
+import { TABLE } from '../../content/table.ts';
 import type { Game } from '../../game.ts';
 import type { Run } from '../../rules/model.ts';
 import type { HeadTube } from '../tube.ts';
@@ -74,6 +75,11 @@ export class Hud {
     this.sign.classList.toggle('low', place === 'low');
     this.sign.replaceChildren(text ?? '');
     if (more) this.sign.append(h('small', null, more));
+  }
+
+  /** It is your turn. */
+  askForACard(run: Run): void {
+    this.say(this.g.tr(run.table.free ? TABLE.freeCard : TABLE.pickCard));
   }
 
   /** The night is over: the papers of the round and the switch slip off the table. Only the jar stays, for her dust. */
