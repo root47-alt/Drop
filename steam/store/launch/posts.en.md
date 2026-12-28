@@ -1,104 +1,326 @@
 # Twelve posts
 
-Ten in Lumi's loud voice, two in the voice of her other account. Every loud one is under 140 characters, so there is room for a link and a picture. Copy the grey box.
+Ready to paste, for X, Bluesky, Reddit and TikTok. Numbers 1 to 10 have their day in the calendar of `../CHECKLIST.md`. Number 11 is for any night, number 12 for any day after the release.
 
-**How she writes.** Loud account: capitals, a sparkle, one or two words shouted. Everything she claims is contradicted by the picture next to it. Quiet account: small letters, hardly any punctuation, and it is always true. Never mix the two in one post.
+Nobody looks at a post for longer than two seconds. So every post says first what you do in this game, and the joke comes out of that.
 
-**When.** One post a week is plenty. Late evening works, and 3:04 at night is the best joke of all: every site can schedule posts.
+- **X and Bluesky** get the same text. All of them fit, link included. If you post in both languages, make two posts, not one long one.
+- **Reddit** gets a title and a text. Places to look at: r/IndieGaming, r/indiegames, and r/playmygame for the demo. Read their rules on the day you post, nobody has done that for you yet. Some communities do not want games made with AI tools. Do not post there, and do not argue. The same texts work in forums and on Discord.
+- **TikTok** gets a film, the words on it, and a line below it. Switch on "AI-generated content" when you upload.
+- **Pictures** have the numbers of [`../art/screenshots.en.md`](../art/screenshots.en.md). **Films** A to D are listed at the end.
 
-**In between.** Twelve posts do not fill half a year. For the other weeks take one screenshot and one line from the game, nothing else. The lines in `../art/screenshots.en.md` and in the press kit are free to use.
-
----
-
-## The loud account
-
-**1 · The day the page goes up.** Picture: the title. Link to the page.
-
-```
-I have a PAGE now. With a button. Every time you press it a window opens SOMEWHERE.
-```
-
-**2 · Any week.** Picture: her sly smile, antennae straight up.
-
-```
-Practised my poker face in a shop window for an hour. The MANNEQUIN folded.
-```
-
-**3 · A hot day.** Picture: she squints at a lamp.
-
-```
-Called the city about the sun. They say it isn't THEIRS. Then who LEFT it on?
-```
-
-**4 · Any week.** Picture: bulbs, close up.
-
-```
-Rating street lamps. Corner of Fifth: lovely height, warm light, a TERRIBLE listener. Seven out of ten.
-```
-
-**5 · Late in the evening.** Picture: two eyes in the dark window.
-
-```
-Your LAMP says you're reading this in bed. We TALK.
-```
-
-**6 · Full moon.** Picture: her back turned to the moon.
-
-```
-The moon. One star out of five. There is no SWITCH. It isn't even a STAR.
-```
-
-**7 · Any week.** Picture: blushing, eyes to the side.
-
-```
-A lighthouse winked at me last night. Then it winked at a BOAT. Blocked.
-```
-
-**8 · When the demo has been out for a few days.** Picture: a mouth somebody drew. Best post of the twelve for getting answers.
-
-```
-Show me the mouth you drew. I wore mine ALL night. The bus driver said good evening to it.
-```
-
-The demo ends with a picture of exactly that mouth and a button to save it. Good again in release week.
-
-**9 · First day of Next Fest, 14 June.** Picture: she fans out her cards. Link to the demo.
-
-```
-There's a festival with THOUSANDS of games. I'm bringing cards and a SPOON.
-```
-
-**10 · Release day.** Picture or trailer. Link to the page.
-
-```
-It's out. I mean I'M out. I mean IN. Open the window.
-```
+One post a week is plenty. In a week without one, take number 11.
 
 ---
 
-## The other account
+## 1 · The day the page goes up
 
-**11 · A day after number 1.** No picture, no link.
+The trailer. If there is none yet, picture 4.
 
+**X, Bluesky**
 ```
-muted the other account again. it found out what a wishlist is
+A card game where you hope she is lying.
+
+A moth lady points at a card and swears it is the bad one. If that is a lie, the card is safe. Catch enough lies, and she falls asleep on your table in the middle of a wo
+
+[LINK]
 ```
 
-**12 · Some night, 3:04.** Picture: one lit window in a dark house front, or none at all.
-
+**Reddit, title**
 ```
-somebody's window was on at 3:04. didn't knock. just nice to know
+A card game where you follow the liar: she swears which card is bad, and when she lies, that card is safe
+```
+
+**Reddit, text**
+```
+She holds six pictures and one Blackout. Before every card, parts of her point at one and say "that one is the Blackout": her mouth, her eyes, her antennae, her wings.
+
+The honest ones point at the Blackout. The liars point at a card that cannot hurt you. So a lie is the best thing that can happen to you.
+
+Every lie you catch makes your light stronger. Hang up lamps that set each other off, flip the switch, and all of it goes to her head. When she has had enough light, she falls asleep on your table. One run is seven nights, 20 to 30 minutes.
+
+Pictures, music, words and code were made with AI tools, directed by one person. That is me. The page says so too.
+
+[LINK]
+```
+
+**TikTok:** film A. On it, one after the other: `She says THIS card is bad.` / `She is lying.` / `So it is safe.`
+```
+A card game where a lie is good news. MOTH GIRL BLACKOUT, on Steam.
+```
+
+## 2 · A week later: a riddle
+
+Picture 1.
+
+**X, Bluesky, Reddit**
+```
+Which card is safe?
+
+Her mouth says the first one is the bad one. Her antennae say it is the last one.
+
+Before you answer, look at the notebook. Her mouth has nothing left but lies.
+```
+
+The answer, a few hours later, as a reply:
+```
+The first one. When her mouth lies, it points at a card that cannot hurt you. I trust her most when she is lying.
+```
+
+## 3 · One word
+
+Picture 2, or film B.
+
+**X, Bluesky**
+```
+You took the bad card. The lights are out. You may say one word.
+
+"Mine!" or "Yours!"
+
+One of the two makes her take it back. Her eyes have a suggestion. Her mouth has a different one.
+```
+
+**TikTok:** film B. It stops before the answer. On it: `You took the bad card.` / `One word saves you.` / `Mine? Or yours?`
+```
+Say it before the film ends.
+```
+
+The answer for the comments: "Yours!" Her mouth has only lies left, and it says "not this one!" about that word.
+
+## 4 · The switch
+
+Film C with sound, or picture 3.
+
+**X, Bluesky**
+```
+She can take 120,000 watts tonight.
+
+I caught a few lies, hung up a mirror, a cat and a slice of toast, and flipped the switch.
+
+163,380.
+
+"The power station wants to speak to YOU."
+```
+
+**TikTok:** film C. On it: `She can take 120,000 watts.` / `This is what I have.`
+```
+Sound on. Every lamp plays the next note.
+```
+
+<!-- For you: the line is from src/content/barks/lastwords.ts. The lamps are those of picture 3. -->
+
+## 5 · What she says when you catch her
+
+Picture 4.
+
+**X, Bluesky**
+```
+Catch a moth lady lying, and your lamps get brighter. Her excuses:
+
+"That wasn't me. That was the LIPSTICK."
+
+"My mouth is sorry. The rest of me is FURIOUS."
+
+"My antennae pick up radio. That was the WEATHER."
+
+"I only have four liars. Did you want a FIFTH?"
+```
+
+<!-- For you: src/content/barks/caught.ts and many.ts -->
+
+## 6 · The man with the lamps
+
+Picture 6.
+
+**X, Bluesky**
+```
+When she falls asleep, dust falls off her wings. A man called Watt takes it as money and sells you lamps. With a receipt:
+
+Dice: "I rolled it for the price. You lost."
+
+Moon: "Not the real one. That one I only rent."
+
+Cat: "It sits where it wants. Also on the receipt."
+```
+
+<!-- For you: src/content/watt.ts -->
+
+## 7 · The day the demo comes out
+
+Tue 4 May. Picture 7 or film D.
+
+**X, Bluesky**
+```
+The demo is out, and it is free.
+
+Four nights of cards against a moth who lies with her whole body. On the fourth night the rain has moved her smile, and she gives you the lipstick.
+
+You draw her a new mouth. She keeps it.
+
+[LINK TO THE DEMO]
+```
+
+**Reddit, title**
+```
+Free demo: a card game against a moth who lies with her whole body. On the fourth night you draw her a new mouth
+```
+
+**Reddit, text**
+```
+Parts of her point at a card and swear it is the bad one. If they lie, the card is safe. Follow the liar, hang up lamps, and send so much light to her head that she falls asleep.
+
+The demo is the first four nights, as often as you like. What you unlock moves into the full game.
+
+One thing I would like to know: when did you understand that a lie is good news?
+
+Pictures, music, words and code were made with AI tools, directed by one person. That is me. The page says so too.
+
+[LINK TO THE DEMO]
+```
+
+**TikTok:** film D. On it: `She gave me her lipstick.` / `She holds still.` / `She has to wear this all week.`
+```
+The demo is free. Draw her a better one.
+```
+
+## 8 · A few days later: the mouth you drew
+
+Picture 7, or a crooked mouth of your own. In Steam, F12 takes a picture.
+
+**All of them**
+```
+You draw her a mouth, and she plays the rest of the week with it. She also talks with it.
+
+Show me yours. Mine has already been seen by a whole bus.
+```
+
+This is the one that asks for an answer, so be there when they come. Good again in the week of the release.
+
+## 9 · The first day of Next Fest
+
+Mon 14 June. Picture 4. With plan A there is no Next Fest, and this one falls away.
+
+**X, Bluesky**
+```
+Steam Next Fest is on: more demos than anybody can play in a week.
+
+This one has a moth in it. She deals, she lies, you follow the liar. Four nights, free.
+
+"Mommy would never lie to you. ...AGAIN."
+
+[LINK TO THE DEMO]
+```
+
+<!-- For you: src/content/barks/dealing.ts -->
+
+## 10 · Release day
+
+Tue 13 July. The trailer, or picture 5.
+
+**X, Bluesky**
+```
+The window is open. MOTH GIRL BLACKOUT is out on Steam.
+
+Follow the liar, hang up lamps, put her to sleep. One run takes 20 to 30 minutes. Then you say "one more", and that takes 20 to 30 minutes.
+
+10% off for two weeks.
+
+[LINK]
+```
+
+**Reddit, title**
+```
+MOTH GIRL BLACKOUT is out: a card game where a lie is the best tip you can get
+```
+
+**Reddit, text:** the one from number 1. Put this first:
+```
+It is out today on Steam, 4.99 dollars, 10% off until 27 July. If you played the demo, what you unlocked is waiting in the full game.
+```
+
+**TikTok:** the end of the trailer. On it: `Good night.`
+```
+She falls asleep in the middle of a wo
 ```
 
 ---
+
+## 11 · Any night, best at 3:04
+
+Picture 5 the first time, then no picture at all. Every site can post at a time you set. One sentence each time, and count along.
+
+```
+my best friend is a bat. she wants to eat me. she never cancels.
+
+(Things she says in her sleep, 1 of 109. You hear them by winning.)
+```
+
+More of them, for the first line:
+```
+i always say i was just passing by. you live on the sixth floor.
+```
+```
+my mouth gets up before i do.
+```
+```
+i'm afraid of the vacuum cleaner. we've never been introduced.
+```
+```
+i don't trust flypaper. it's yellow and it looks so friendly.
+```
+```
+the back of your fridge is warm. we have an agreement.
+```
+```
+i always say hello to your lamp first. so it doesn't look like anything.
+```
+
+Stop after these seven. The others belong to the players.
+
+<!-- For you: src/content/mumbles.ts -->
+
+## 12 · Any day after the release
+
+A picture of your own electricity bill at the end of the run.
+
+```
+Tonight's string is the same for everybody. Same cards, same lies, same moth.
+
+I got to night [NUMBER]. You?
+```
+
+---
+
+## The profile
+
+**Name:** MOTH GIRL BLACKOUT
+
+**Text**
+```
+A card game where a lie is good news. One person, AI tools, 71 lamps. On Steam for Windows.
+```
+
+**Text for TikTok,** which allows 80 characters
+```
+A card game where a lie is good news. Made with AI tools. On Steam.
+```
+
+**Picture:** `../art/pictures/app_icon_184x184.jpg`. **Banner:** `../art/pictures/library_hero_3840x1240.png`
 
 ## Rules for the account
 
-- **The names.** In the game the accounts are called lumi.glows and nolights. On real sites these names may belong to real people. Look before you register, and never write them with an @ in a post. A safe name for you is the title of the game in one word.
-- **Two accounts are not needed.** One is enough. The quiet voice can post there too: whoever knows the game gets it, everybody else is curious.
-- **Questions about bugs, money or refunds** get an answer from you, in your own words, never from Lumi.
-- **Questions about AI:** `../forms/ai-notes.en.md`, "Answers for comments". Also in your own words.
-- She does not flirt with strangers in the comments. She asks about their lamps.
-- She does not sell. No "please wishlist", no countdowns. One link below is enough.
-- Describe every picture in the alt text field, in plain words.
-- Nothing about the fifth night or later, no endings. If somebody asks: "ask the lamp".
+- In the game her two accounts are called lumi.glows and nolights. On real sites these names may belong to real people. Never write them with an @. A safe name for you is the title in one word.
+- Questions about bugs, money or refunds get an answer from you, in your own words. Lumi does not answer mail.
+- Questions about AI: [`../forms/ai-notes.en.md`](../forms/ai-notes.en.md), "Answers for comments". Also in your own words.
+- No "please wishlist", no countdowns, no names of other games, nothing about what may come later.
+- No endings and no last night. If somebody asks: "ask the lamp".
+- Describe every picture in the field for alt text, in plain words.
+
+## The films
+
+**BUILD** They have to be cut from the films of the trailer: upright, 1080 x 1920, each one in English and in Spanish, without words, because every site puts its own on top.
+
+- **A, follow the liar, about 8 seconds.** Her mouth puts its tag on a card, the pointer takes exactly that card, it is a harmless picture. "Caught!"
+- **B, one word, about 8 seconds.** The card turns over, the lights go out, two bubbles. The end comes before the answer.
+- **C, the switch, about 5 seconds, with sound.** The switch goes down, the lamps go off from left to right, the number grows.
+- **D, her mouth, about 8 seconds.** The lipstick draws a crooked line. She looks at it in a spoon.
