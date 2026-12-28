@@ -14,13 +14,13 @@ const saysInBoth = ({ en, es }: T, english: string, spanish: string): void => {
 };
 
 describe('what "How it works" promises', () => {
-  it('the first card is free, but not on a cold night and not on the hardest tariff', () => {
+  it('the first card is free, but not on a cold night and not from a certain tariff on', () => {
     const { small } = round.panels.blackout;
     const { name } = HOUSE_RULES.coldStart;
     saysInBoth(small, name.en, name.es);
-    saysInBoth(small, 'hardest tariff', 'tarifa más difícil');
-    for (let tariff = 1; tariff <= HARDEST_TARIFF; tariff++)
-      expect(termsOf(tariff).firstCardIsFree, `tariff ${tariff}`).toBe(tariff < HARDEST_TARIFF);
+    saysInBoth(small, 'not from tariff {noFreeCard} on', 'ni desde la tarifa {noFreeCard}');
+    expect(termsOf(1).firstCardIsFree).toBe(true);
+    expect(termsOf(HARDEST_TARIFF).firstCardIsFree).toBe(false);
   });
 
   it('a round that you do not need pays 1 dust, and twice her limit pays better', () => {

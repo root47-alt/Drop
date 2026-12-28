@@ -32,6 +32,7 @@ const TURN_MS = 190;
 const NUMBERS = {
   bribe: BRIBE,
   twoLamps: firstTariffWhere(({ lampsSheTakes }) => lampsSheTakes === 2),
+  noFreeCard: firstTariffWhere(({ firstCardIsFree }) => !firstCardIsFree),
 };
 
 function firstTariffWhere(isSo: (terms: Terms) => boolean): number {
