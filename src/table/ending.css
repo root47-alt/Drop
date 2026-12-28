@@ -40,7 +40,7 @@
 .ed:not(.is-photo) .ed-photo .rim {
   visibility: hidden;
 }
-.ed.is-photo .ed-photo {
+.ed.on.is-photo .ed-photo {
   translate: none;
   scale: 1;
   rotate: -1.6deg;
