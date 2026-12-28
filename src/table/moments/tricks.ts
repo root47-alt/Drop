@@ -9,6 +9,8 @@ import { HER_FAN, HER_HAND, type Place } from '../ways.ts';
 type TrickEvent = Extract<Event, { type: 'trick' }>;
 type Effect = (table: CardTable, event: TrickEvent, run: Run) => Promise<void> | void;
 
+/** So long she holds up the card that you shine at. A click is enough to go on. */
+const A_GOOD_LOOK_MS = 1100;
 const MIDDLE_OF_THE_STRAND = 3;
 const YOUR_CARDS: Place = [960, 960];
 /** Where a trick goes that has not been pointed at anything. Without a place here it goes to her cards. */
@@ -42,9 +44,9 @@ function targetOf(table: CardTable, { trick, card, socket }: TrickEvent): Place 
 const EFFECTS: Partial<Record<TrickId, Effect>> = {
   async flashlight({ g, fan, sounds }, { card }) {
     flash(g, [1, 0.95, 0.75], 0.25, 240);
-    fan.open(card!);
     sounds.turnCard();
-    await g.wait(420);
+    await fan.holdUp(card!, A_GOOD_LOOK_MS);
+    await g.wait(200);
   },
 
   async photo({ g, mood }) {
