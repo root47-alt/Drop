@@ -1,96 +1,128 @@
 # Paquete de prensa
 
-Todo lo que está debajo de la línea se puede copiar a una página propia o a una carpeta compartida, junto con las imágenes. Es para que lo vea cualquiera. Antes hay que llenar los [CORCHETES].
+Para quien quiera escribir sobre el juego o hacer videos. Antes de mandar el primer correo, sube a internet todo lo que está debajo de la línea: como una página propia o como una carpeta compartida junto con las imágenes. Está hecho para ser público.
+
+- Primero llena los [CORCHETES].
+- Las fechas son las del plan B. Con el plan A cambian los renglones "Lanzamiento" y "Demo".
+- La última sección está vacía a propósito. Bórrala mientras no haya nada que poner.
 
 ---
 
 # MOTH GIRL BLACKOUT
 
-**Con la luz encendida, un encanto. A oscuras, la verdad.**
+**Con la luz prendida, un encanto. A oscuras, la verdad.**
+
+Un juego de cartas en el que sigues a la mentirosa.
 
 ## Datos
 
 | | |
 |---|---|
-| Qué es | Comedia de cartas para una sola persona |
-| Desarrollo y edición | [NOMBRE DEL ESTUDIO] |
-| Estreno | Julio de 2027 [DESDE EL 14 DE MAYO: 13 de julio de 2027] |
+| Qué es | Un juego de cartas para una persona, y una comedia |
+| Desarrollo y publicación | [NOMBRE DEL ESTUDIO] |
+| Lanzamiento | Julio de 2027 [DESDE EL 14 DE MAYO: 13 de julio de 2027] |
 | Demo | Gratis, desde el 4 de mayo de 2027 |
-| Precio | 4.99 dólares, 10% menos las dos primeras semanas. En varios países la tienda muestra un precio local |
+| Precio | 4.99 dólares, 10% menos durante los primeros 14 días |
 | Dónde | Steam: [ENLACE] |
 | Sistema | Windows 10 y 11, 64 bits |
-| Idiomas | Español de Latinoamérica e inglés. Nadie habla en voz alta, ella tararea |
-| Duración | 7 noches. La primera semana cabe en una sola noche tuya, unos [MINUTOS] minutos |
-| Finales | 14 |
-| Además | Una segunda semana en la que ella se acuerda de la primera, y un modo sin fin que se llama Insomnio |
-| Logros | 26 |
-| Contenido | Momentos un poco inquietantes. Sin sangre, sin desnudos, sin alcohol. Todos los personajes son adultos |
+| Se juega con | Mouse, teclado o control. Con uno solo basta |
+| Idiomas | Español de Latinoamérica e inglés. Nadie habla en voz alta. Ella tararea |
+| Una partida | Siete noches, de 20 a 30 minutos |
+| Qué trae | 71 lámparas, 12 trucos, 8 calcomanías, 16 reglas de la casa, 14 finales |
+| Para volver a jugar | 7 series de luces para empezar, 8 tarifas (los niveles de dificultad), noches sin fin después de la séptima |
+| Por desbloquear | 40 hazañas. Cada una abre una lámpara, un truco o una serie de luces |
+| Una vez al día | Las luces de hoy: las mismas cartas para todo el mundo |
+| Logros | 54 |
+| Contenido | Sin sangre, sin desnudos, sin alcohol. Ella se marea de luz |
+| Quién es ella | Lumi, 26 años, polilla |
 | Motor | Propio: TypeScript y WebGL2, empaquetado con Electron |
 | Contacto | [CORREO DE SOPORTE] |
 
-## En 30 palabras
+## Corto
 
-A las 3 de la mañana una mujer polilla se te mete por la ventana a jugarse tus focos. Una carta es mala. Sus antenas saben cuál. A veces actúan.
+Una mujer polilla se te mete por la ventana a las 3 de la mañana y reparte las cartas. Partes de ella señalan una y juran que es el Apagón. Cuando mienten, esa carta es segura.
 
-## En 100 palabras
+## Largo
 
-MOTH GIRL BLACKOUT es una comedia de cartas para una sola persona. A las 3 de la mañana, una mujer polilla llamada Lumi se te mete por la ventana. Saluda a la lámpara, después a ti, y reparte. Señala una carta y algo en ella se mueve: boca, ojos, antenas, alas. Una parte es teatro. Si pierdes la mano, te apaga los focos a besos. Con mucha luz aguantas más. Con poca, ella es más sincera. Su cara de póker es malísima, así que ensaya. Siete noches, catorce finales, un labial y una lámpara que se lleva todos los piropos.
+Son las 3:04 de la mañana y una mujer polilla que se llama Lumi se mete por la ventana de un sexto piso. Saluda a las lámparas, luego a ti, y reparte las cartas. Tiene seis imágenes y un Apagón.
 
-## Lo raro del juego
+Antes de cada carta, partes de ella señalan una y juran que esa es el Apagón: la boca, los ojos, las antenas, las alas. Algunas mienten, y una mentira es la mejor pista que hay, porque esa carta es segura. Cada mentira que atrapas le da más fuerza a tu luz. Detente a tiempo, baja el interruptor y toda esa luz se le va a la cabeza. Cuando se le llena la cabeza, se queda dormida en tu mesa a media palabra.
 
-- El tablero es una cara. Ahí está todo lo que necesitas saber, y una parte no es cierta.
-- La luz es tu salud y también lo que ella necesita para actuar. Quieres más y no quieres más.
-- Puedes apagar un foco tuyo. Ese ya no vuelve, y en esa carta todo lo que ella muestra es verdad.
-- En la tercera noche le dibujas la boca. La usa hasta que amanece, y cada foco que besa esa noche se queda con tu dibujo.
-- Tiene dos cuentas. Una brilla.
+Entre noche y noche compras lámparas que se ayudan entre sí. La primera noche se duerme con 60 watts. En la séptima hacen falta 120,000.
+
+## Qué tiene de raro
+
+- **Una mentira es buena noticia.** La parte de ella que dice la verdad señala el Apagón. La que miente señala una carta que no te puede hacer nada.
+- **Se vale contar.** Cada parte de ella tiene cierto número de mentiras y de verdades. Una libreta te enseña lo que le queda. Cuando a una parte solo le quedan mentiras, ya lo sabes.
+- **Con más luz miente más.** También eso te conviene: cada mentira que atrapas es una pista y le da más fuerza a tu luz.
+- **El Apagón no es el final.** Puedes decir una palabra, "¡Mía!" o "¡Tuya!". Con una de las dos, ella se lo queda. Sobre eso, partes de ella también opinan.
+- **Tú le dibujas la boca.** La primera vez que llegas a la cuarta noche, la lluvia le corrió la sonrisa y ella te da el labial. Usa tu dibujo hasta que termina la semana, haya quedado como haya quedado. Sin mouse eliges una de seis.
+- **Habla dormida.** Son 109 frases. Su boca pintada puede mentir. Lo que dice dormida siempre es verdad.
 
 ## Frases del juego que puedes citar
 
-> No soy LADRONA, ¿eh? Las ladronas no se registran.
+> ¿Las REGLAS? Mami no escribió NINGUNA.~
 
-> Esta boca nunca ha dicho una mentira. Tiene cuatro MINUTOS.
+> Soy un libro abierto, mi cielo.~ De FICCIÓN.
 
-> De este lado no hay manija. Estuve muy PRODUCTIVA.
+> Solo tengo cuatro mentirosas. ¿Querías una QUINTA?
 
-> me sigue una persona. que nadie se mueva
+> ¿CONTASTE? Así no se vale. Aquí la que miente soy yo.
+
+Una de sus últimas frases antes de quedarse dormida:
+
+> No guardes las cartas. Voy GANAN...
+
+Y ya dormida:
+
+> siempre digo que pasaba por aquí. vives en un sexto piso.
+
+<!-- Para ti, no para la página. Dónde están las frases en src/content: visits.ts, barks/dealing.ts, barks/many.ts, barks/nerve.ts, barks/lastwords.ts, mumbles.ts -->
 
 ## Cómo se hizo
 
-Las imágenes, la música, los sonidos, los textos de la historia, la traducción y el programa se hicieron con ayuda de herramientas de IA generativa, bajo la dirección de una sola persona. Mientras juegas no se genera nada. La página de la tienda dice lo mismo.
+Las imágenes, la música, los sonidos, los textos, la traducción y el programa se hicieron con ayuda de herramientas de IA generativa, bajo la dirección de una sola persona. Este paquete de prensa también. Mientras juegas no se genera nada: todo viene en los archivos que descargas. La página de la tienda dice lo mismo.
 
 ## Videos y transmisiones
 
-[NOMBRE DEL ESTUDIO] permite a cualquier persona mostrar MOTH GIRL BLACKOUT en videos y transmisiones, con o sin comentarios, en cualquier plataforma, y ganar dinero con eso. El permiso incluye las imágenes, los textos, los sonidos y toda la música del juego. No hace falta pedirlo.
+[NOMBRE DEL ESTUDIO] permite a cualquier persona mostrar MOTH GIRL BLACKOUT y su demo en videos y transmisiones, con o sin comentarios, en cualquier plataforma, y ganar dinero con eso. El permiso incluye las imágenes, los textos, los sonidos y toda la música del juego. No hace falta pedirlo.
 
 No incluye vender por separado las imágenes, los textos o la música.
 
-Un favor, no una condición: a partir de la quinta noche, pon antes un aviso de spoilers.
+Un favor, no una condición: pon un aviso antes de los finales.
 
-Si alguna vez te llega un reclamo por la música, escribe a [CORREO DE SOPORTE]. Sería un error, y lo arreglamos.
+En el juego no hay canciones de nadie más. Si alguna vez te llega un reclamo por la música, escribe a [CORREO DE SOPORTE]. Sería un error, y lo arreglamos.
 
-## Imágenes y video
+## Imágenes
 
 | Archivo | Qué es |
 |---|---|
-| `title.svg`, `title.png` | El título, encendido y apagado, con fondo transparente |
-| `cover_wide.png` | Portada, 3840 x 1240, sin título |
-| `cover_title.png` | Portada, 1920 x 1080, con título |
-| `screens_en`, `screens_latam` | Ocho capturas en inglés y ocho en español, 1920 x 1080 |
-| `trailer_en.mp4`, `trailer_latam.mp4` | 58 segundos, en inglés y en español, 1920 x 1080 |
-| `mouth.mp4` | 6 segundos: alguien le dibuja la boca. Sin palabras, para publicaciones |
-| `lumi.png` | Lumi sola, con fondo transparente |
+| `main_1232x706.png` | La portada con el nombre |
+| `library_600x900.png` | La portada con el nombre, vertical |
+| `library_hero_3840x1240.png` | La portada sin el nombre, muy ancha |
+| `event_800x450.png` | La portada con el nombre, 16:9 |
+| `app_icon_184x184.jpg` | El ícono |
+| `logo_lit.svg`, `logo_lit.png` | El nombre con la luz prendida, fondo transparente |
+| `logo_dark.svg`, `logo_dark.png` | El nombre con la luz apagada, fondo transparente |
+| `logo_on_its_wire.svg`, `logo_on_its_wire.png` | El nombre con su cable, para colgarlo de algún lado, fondo transparente |
+| [EN CUANTO EXISTAN] | Ocho capturas, 1920 x 1080, en español y en inglés |
+| [EN CUANTO EXISTA] | El tráiler, unos 80 segundos, todo del juego real, en español y en inglés |
 
-Se pueden usar en artículos, videos y publicaciones sobre el juego.
+Puedes usar todas en artículos, videos y publicaciones sobre el juego. Por si te preguntas por la portada: la sonrisa está pintada en el reverso de sus cartas, y ella está mirando la lámpara del nombre.
+
+<!-- Para ti: las imágenes están en steam/store/art/pictures y los logos en steam/store/art/logo -->
 
 ## Créditos
 
 | | |
 |---|---|
 | Idea y dirección | [NOMBRE O ESTUDIO] |
-| Portada | [ILUSTRADORA O ILUSTRADOR, CON SU PERMISO. O BORRA ESTA LÍNEA] |
-| Quienes lo probaron | [NOMBRES, CON SU PERMISO] |
 | Herramientas | IA generativa para imágenes, música, sonidos, textos, traducción y programa |
 | Instrumentos | VCSL y VSCO 2 Community Edition (CC0), MuseScore_General y FluidR3 (licencia MIT) |
-| Letras | Caveat Brush, Grenze Gotisch, Itim, Londrina Solid. Chino: Long Cang, ZCOOL KuaiLe, ZCOOL QingKe HuangYou. Japonés: Reggae One, RocknRoll One, Yomogi, Yusei Magic. El título está recortado de New Rocker. Todas con licencia SIL Open Font License 1.1 |
+| Tipografías | Caveat Brush, Grenze Gotisch, Itim, Londrina Solid, New Rocker (SIL Open Font License 1.1) |
 
 © 2027 [NOMBRE DEL ESTUDIO]
+
+## Qué dicen los demás
+
+[VACÍO. Nadie fuera de este proyecto ha jugado todavía. Cuando alguien haya escrito algo: sus palabras tal como las escribió, su nombre, un enlace, y solo si dijo que sí.]
