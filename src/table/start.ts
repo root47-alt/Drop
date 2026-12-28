@@ -9,9 +9,10 @@ import { STRING_IDS, type StringId } from '../rules/strings.ts';
 import { HARDEST_TARIFF } from '../rules/tariffs.ts';
 import { title } from '../scenes/title.ts';
 import { Nav } from '../ui/nav.ts';
+import { snug } from '../ui/loud.ts';
 import { btn, cap, lettering, mothArt } from '../ui/parts.ts';
 import { svg } from '../ui/scrawl.ts';
-import { mayStartAnew, startPlan } from './flow.ts';
+import { startPlan } from './flow.ts';
 import { drawnCurtain } from './frame/drawncurtain.ts';
 import { fitGoals, goalList } from './frame/goallist.ts';
 import { loadLampMeasures } from './frame/hanglamp.ts';
@@ -19,6 +20,7 @@ import { FrameSounds } from './frame/sounds.ts';
 import { flipTheSwitch, setTheScene } from './start/beforearun.ts';
 import { TariffDial } from './start/dial.ts';
 import { LightSwitch } from './start/lightswitch.ts';
+import { mayStartAnew, noteAboutOldRun } from './start/oldrun.ts';
 import { HerOpinion } from './start/opinion.ts';
 import { Slip } from './start/slip.ts';
 import { emptyLine, ROW_HEIGHT, StringRow } from './start/stringrow.ts';
@@ -32,6 +34,8 @@ export async function startPage(g: Game): Promise<void> {
   g.flow(plan ? startPlan(plan) : (game) => title(game, undefined, 'play'));
 }
 
+/** The question stands beside the list of goals, not below it. */
+const HEADING = { wide: 566, high: 66 };
 /** The list of goals ends above the slip. */
 const GOALS_HIGH = 690;
 /** The moth sits on the right end of the chosen tag, where it covers no lamp and no word. */
@@ -78,6 +82,7 @@ class StartPage {
       ...this.linesOnTheCurtain(),
       this.moth,
       btn(g.tr(START.back), () => this.goBack(), { seed: 8, cls: 'st-back', go: 'title', key: 'back' }),
+      noteAboutOldRun(g),
       this.toDo ?? '',
       this.slip.el,
       this.dial.el,
@@ -85,6 +90,7 @@ class StartPage {
       ...keysToPress(),
     );
     g.ui.hud.append(this.root);
+    snug(this.root.querySelector('h1')!, HEADING.high, HEADING.wide);
     if (this.toDo) fitGoals(this.toDo, GOALS_HIGH);
     this.nav = new Nav(g, this.root, {
       bare: true,

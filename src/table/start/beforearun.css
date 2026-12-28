@@ -10,6 +10,22 @@
   left: 1626px;
   top: 748px;
 }
+/* A run that is still on. The button has a key beside it while keys are used. */
+.st-oldrun {
+  position: absolute;
+  left: 346px;
+  top: 990px;
+  width: 540px;
+  color: #b7a9cc;
+  font-size: 32px;
+  line-height: 38px;
+}
+.st-oldrun b {
+  display: block;
+  color: var(--cream);
+  font-weight: 400;
+  white-space: nowrap;
+}
 .st-keys {
   position: absolute;
   z-index: 3;
