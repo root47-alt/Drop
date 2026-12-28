@@ -1,8 +1,8 @@
-import { stroke, type P2, type P3 } from '../art/brush.ts';
-import { LIP, smudge } from '../art/face.ts';
+import { stroke, type P2 } from '../art/brush.ts';
+import { LIP } from '../art/face.ts';
 import { BIG_LIP_PX, BIG_LIP_SHEET } from '../art/lipsheet.ts';
 import { h } from '../engine/dom.ts';
-import { withHerMood } from '../art/drawnmouth.ts';
+import { OPEN, paintDrawnMouth } from '../art/drawnmouth.ts';
 import type { MouthShape, Near } from '../content/types.ts';
 import type { Game } from '../game.ts';
 
@@ -32,7 +32,7 @@ export function closeUp(g: Game, near: Near | null): void {
     const z = 1 + Math.min(1, age / 2.6) * 0.05; c.translate(MX, MY); c.scale(z, z); if (chin) c.drawImage(chin, -264 * K, (92 - 215) * K, 512 * K, 240 * K);
     for (const [x, y] of [[-396, -146], [322, -168]] as const) for (let i = 0; i < 6; i++) stroke(c, [[x + i * 20, y + 36 + ((i * 7 + s * 2) % 5), 2], [x + 8 + i * 20, y + 13, 5.5], [x + 20 + i * 20, y - 10 - ((i * 5) % 7), 1.5]], '#ff86b4', 0.5, i + s);
     const kiss = near === 'kiss', land = kiss ? Math.min(1, age / 0.34) : 1, puff = kiss ? (land < 1 ? 0.8 + 0.34 * land * land : 1.14 - 0.14 * Math.min(1, (age - 0.34) / 0.16)) : 1, t = L.talkLevel, pose = kiss ? 0 : t < 0.2 ? 0 : t < 0.56 ? 1 : 2; c.rotate(0.006 * (s - 1)); c.scale(puff * (1 + 0.004 * (s - 1)), puff * (kiss ? 1.04 : 1));
-    if (L.drawn?.length) { c.scale(U, U); for (const [i, k] of withHerMood(L.drawn, MOOD_OF[near], s).entries()) smudge(c, k.map(([x, y, w]) => [(x - 566) * (kiss ? 0.8 : 1), y - 456 + (y > 456 ? pose * 2.6 : -pose), w * 1.3] as P3), LIP, s + i); }
+    if (L.drawn?.length) { c.scale(U * (kiss ? 0.8 : 1), U); c.translate(-566, -456); paintDrawnMouth(c, L.drawn, { shape: MOOD_OF[near], open: OPEN[pose], color: LIP, seed: s }); }
     else if (lips) { const [sx, sy, sw, sh, ox, oy] = BIG_LIP_SHEET[POSES[near][pose]], u = U / BIG_LIP_PX; c.imageSmoothingQuality = 'high'; c.drawImage(lips, sx, sy, sw, sh, ox * U, oy * U, sw * u, sh * u); }
     c.restore(); QUAD.forEach(([x, y], i) => { const [X, Y] = QUAD[(i + 1) % 4], dx = X - x, dy = Y - y, l = Math.hypot(dx, dy); stroke(c, [[x - (dx / l) * 12, y - (dy / l) * 12, 3], [x + dx * 0.3, y + dy * 0.3 + (i % 2 ? 1.5 : -1.5), 12], [x + dx * 0.7, y + dy * 0.7, 9], [X + (dx / l) * 14, Y + (dy / l) * 14, 2]], '#07050b', 0.5, i + 2); });
   };

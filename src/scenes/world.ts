@@ -1,6 +1,6 @@
 import { CH, CW, type CardArt } from '../art/cards.ts';
-import { stroke, shape, type P3 } from '../art/brush.ts';
-import { LIP, smudge } from '../art/face.ts';
+import { shape, smudge, stroke, type P3 } from '../art/brush.ts';
+import { LIP } from '../art/face.ts';
 import { Lumi, MID, type LumiLight } from '../art/lumi.ts';
 import { streetArt } from '../art/street.ts';
 import { Spring, clamp, damp, lerp, smooth } from '../engine/ease.ts';
