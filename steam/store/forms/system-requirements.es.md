@@ -1,8 +1,8 @@
 # Requisitos del sistema
 
-Edit Store Page > System Requirements. Un valor por campo. Primero llena los campos en inglés con `system-requirements.en.md` y luego los de español con este archivo.
+Lo que necesita una computadora para correr el juego, listo para pegar en Edit Store Page > System Requirements. Un valor por campo. Primero llena los campos en inglés con `system-requirements.en.md` y luego los de español con este archivo.
 
-Lo que está entre [CORCHETES] es una suposición hasta que alguien lo mida (última sección). Entonces pon el valor real y quita los corchetes.
+Lo que está entre [CORCHETES] es todavía una suposición. La última sección explica cómo medirlo. Después pon el valor real y quita los corchetes.
 
 ## Windows, mínimo
 
@@ -15,9 +15,9 @@ Lo que está entre [CORCHETES] es una suposición hasta que alguien lo mida (úl
 | Memoria | [4 GB de RAM] |
 | Gráficos | [Intel HD Graphics 520 o algo más nuevo, con DirectX 11] |
 | DirectX | Versión 11 |
-| Red | vacío |
+| Red | déjalo vacío |
 | Almacenamiento | 1 GB de espacio disponible |
-| Tarjeta de sonido | vacío |
+| Tarjeta de sonido | déjalo vacío |
 | Notas adicionales | Mouse, pantalla táctil o teclado. No hace falta internet para jugar. Una lámpara. |
 
 ## Windows, recomendado
@@ -31,18 +31,18 @@ Lo que está entre [CORCHETES] es una suposición hasta que alguien lo mida (úl
 | DirectX | Versión 11 |
 | Almacenamiento | 1 GB de espacio disponible |
 
-Si el control funciona sin mouse (mira `../page/fields.es.md`, sección 7), agrega "o control" en las notas.
+Si el juego se puede jugar solo con control (mira `../page/fields.es.md`, sección 7), agrega "o control" en las notas.
 
 ## macOS y Linux
 
-Se dejan vacíos y sin marcar. Entregamos una versión para Windows. En Steam Deck y en Linux el juego se abre con Proton, el traductor de Steam. Valve prueba los juegos en el Deck a su propio ritmo, muchas veces bastante después del estreno, y pone el resultado en la página. No tienes que pedirlo.
+Déjalos vacíos y sin marcar. Solo tenemos una versión para Windows. En Steam Deck y en Linux el juego se abre con Proton, el traductor de Steam. Valve prueba por su cuenta los juegos que ya salieron, primero los que más se juegan, y muestra el resultado en la página. No tienes que pedirlo.
 
 ## Lo que hay que medir antes de publicar los números
 
-- [ ] **Espacio.** Instala desde Steam, clic derecho en el juego > Propiedades > Archivos instalados. La versión para Windows del 26 de diciembre ocupa unos 350 MB. Con 1 GB queda lugar para actualizaciones.
-- [ ] **Memoria.** Juega 30 minutos, abre el Administrador de tareas y suma todas las entradas del juego. Hoy solo se midió el programa vacío: unos 360 MB, y en Linux.
-- [ ] **Gráficos.** Juega la noche 4 con ocho luces en la laptop más débil que consigas. En pantalla completa se tiene que sentir fluido. Esa laptop es el mínimo: copia a la tabla su procesador y su chip gráfico reales.
+- [ ] **Espacio.** Instala desde Steam, clic derecho en el juego > Propiedades > Archivos instalados. La versión para Windows del 26 de diciembre ocupaba unos 350 MB, y desde entonces sus imágenes y sonidos crecieron unos 16 MB. Con 1 GB queda lugar para actualizaciones.
+- [ ] **Memoria.** Juega una partida completa, abre el Administrador de tareas y suma todas las entradas del juego. Hasta ahora solo se midió en Linux y sin tarjeta gráfica: unos 360 MB el programa vacío y unos 870 MB la versión anterior del juego a mitad de una noche.
+- [ ] **Gráficos.** Consigue la laptop más débil que puedas y juega hasta tener los ocho sóquets con lámpara. Entonces baja el interruptor. Es el momento más pesado para la computadora. En pantalla completa se tiene que sentir fluido. Esa laptop es el mínimo: copia a la tabla su procesador y su chip gráfico reales.
 - [ ] **Un Windows 10 limpio.** Ábrelo en una computadora que nunca haya tenido el juego ni herramientas de programación.
-- [ ] **Windows 11 con Smart App Control encendido.** Windows puede rechazar programas sin firma digital, aunque vengan de Steam. Si pasa, no hiciste nada mal: toca decidir si se compra una firma.
+- [ ] **Windows 11 con Smart App Control activado.** Windows puede rechazar programas sin firma digital, aunque vengan de Steam. Si pasa, no hiciste nada mal. Entonces tú decides si compras una firma.
 
-Un mínimo demasiado alto pierde a unos cuantos compradores. Uno demasiado bajo trae reembolsos y reseñas enojadas. Si dudas, escribe la computadora en la que de verdad lo probaste.
+Con un mínimo demasiado alto pierdes a unos cuantos compradores. Con uno demasiado bajo te llegan reembolsos y reseñas enojadas. Si dudas, escribe la computadora en la que de verdad lo probaste.

@@ -1,101 +1,114 @@
 # Tres diarios de desarrollo
 
-Son notas cortas para las noticias de tu página en Steam. Cada una explica una cosa, enseña una imagen y termina con una pregunta. Las respuestas valen más que los clics.
+Textos cortos para las noticias de tu página de Steam. Cada uno explica una cosa, enseña una imagen y termina con una pregunta. Pega todo lo que está entre dos líneas largas.
 
-**Dónde.** Steamworks, página del juego > Hub Admin > evento o anuncio nuevo, en una categoría de noticias. La línea en negritas es el título. Debajo de cada nota salen el nombre y la foto de tu propia cuenta de Steam, así que revisa tu perfil antes de la primera. Donde dice [IMAGEN], usa el botón de imagen. Cada nota necesita además una portada de 800 x 450 píxeles: una captura de `../art/screenshots.es.md`, más chica.
+**Dónde.** Steamworks, página del juego > Hub Admin > nuevo evento o anuncio, una categoría de noticias. La línea en negritas es el título. Donde dice [IMAGEN], usa el botón de imagen. La portada ya está lista: `../art/pictures/event_800x450.png`. Debajo de cada texto salen el nombre y la foto de tu propia cuenta de Steam, así que revisa tu perfil antes del primero.
 
-**Idiomas.** Una sola nota con varios idiomas. La ventana tiene un selector. Pega estos textos en Spanish - Latin America y otra vez en Spanish - Spain. Los de inglés están en `devlogs.en.md`.
+**Idiomas.** Una sola publicación con los dos idiomas. La ventana tiene un selector de idioma. En inglés van los textos de `devlogs.en.md`. Pega estos una vez en Spanish - Latin America y otra vez en Spanish - Spain.
 
-**La verdad.** En ninguna parte dice que tú dibujaste, compusiste o escribiste algo a mano. Si cambias un texto, que siga así. Si alguien pregunta cómo se hizo el juego: `../forms/ai-notes.es.md`.
+**Verdad.** En ningún lado dice que tú hayas dibujado, compuesto o escrito algo. Si cambias un texto, que siga así. Si alguien pregunta cómo se hizo el juego: `../forms/ai-notes.es.md`.
 
 | | De qué trata | Cuándo |
 |---|---|---|
-| 1 | Una mano de cartas que se resuelve leyendo | el día que sale la página |
-| 2 | Por qué tener muchas luces ayuda y estorba | el día que sale la demo, martes 4 de mayo |
-| 3 | Un chiste en dos idiomas | martes 29 de junio, dos semanas antes del estreno |
+| 1 | Cómo se hace una mentirosa que se deje leer | el día que sale la página |
+| 2 | La libreta, y qué trae la demo | el día que sale la demo: plan B, martes 4 de mayo |
+| 3 | Por qué quieres que mienta más | dos semanas antes del lanzamiento: plan B, martes 29 de junio; plan A, martes 6 de abril |
 
 ---
 
 ## Diario 1
 
-**¿Qué parte de ella está actuando?**
+**¿Cómo se hace una mentirosa que se deje leer?**
 
-Ella es Lumi. Trae cuatro cartas y una es la mala. Quien se queda con esa pierde un foco.
+Esta es Lumi. Tiene cinco cartas en la mano y una es el Apagón. Si tomas esa, se va la luz.
 
-[IMAGEN: 01_point]
+[IMAGEN: 01_safe_card]
 
-Acabas de pasar el dedo por las cuatro. En la segunda se le iluminó la boca. En la cuarta se le levantaron las antenas. Con las otras dos, nada.
+Dos partes de ella colgaron su papelito en una carta, y los dos dicen lo mismo: "¡Esta carta es el Apagón!" La boca lo dice de la primera. Las antenas lo dicen de la última.
 
-Esta noche se saben dos cosas. Su boca actúa. Sus antenas son sinceras.
+¿Cuál carta es segura?
 
-¿Cuál carta no tocas?
+Hacer una mentirosa es más difícil de lo que parece. Si siempre miente, haces lo contrario y es como si fuera honesta. Si miente cuando se le antoja, da lo mismo tirar una moneda.
 
-La cuarta. Cuando una parte de ella es sincera, se emociona con la carta mala, porque le encantaría que te la llevaras tú. Cuando una parte actúa, escoge cualquier carta inofensiva y hace su numerito con esa. O sea que la segunda es segura. Tómala y vas a ver que ella necesita un minuto.
+Por eso sus mentiras tienen una regla. La parte de ella que dice la verdad señala el Apagón. La que miente señala una carta que no te puede hacer nada.
 
-En el primer borrador de las reglas su boca MENTÍA. Esa palabra enredaba todo. Cuando alguien te miente, piensas que la verdad es lo contrario, y entre cuatro cartas no hay ningún contrario. Ahora el papel de la mesa dice ACTÚA. Quiere decir: a esta parte no le hagas caso, mira las demás.
+Eso pone toda la noche de cabeza. La mentira deja de ser lo peligroso. La única carta segura que conoces es la que señaló para mentirte. Le pierdes el miedo a la mentirosa y empiezas a seguirla.
 
-Mañana se pone a ensayar, y entonces ya no es nada más la boca. O sea que lo fácil dura exactamente una noche.
+Ahora mira la libreta, abajo a la izquierda. Una onda rosa es una mentira, una carta negra es una verdad. A la boca le quedan dos ondas y nada más. Aunque quisiera, no podría decir nada cierto.
 
-Te pregunto algo: cuando alguien que conoces está fingiendo, ¿en qué se le nota? ¿En las manos? ¿En las cejas? Le voy a leer todo a Lumi. No va a hacer caso.
+Así que la primera carta es segura. Te lo dijo la mentirosa en persona.
+
+Ella ya vio la libreta, por cierto. "¿Quién te dio esa libreta? Tengo que HABLAR con ella."
+
+Una pregunta para ti: cuando alguien que conoces está blofeando, ¿qué lo delata? ¿Las manos? ¿Las cejas? Le voy a leer todas las respuestas a Lumi.
 
 ---
 
 ## Diario 2
 
-**La luz te salva y te complica**
+**Las mentiras nunca se le acaban. La verdad, sí.**
 
-Tu salud cuelga de un cable arriba de la mesa y está hecha de focos. Cuando pierdes una mano, Lumi los va apagando a besos. Si ya no queda ninguno, la noche vuelve a empezar.
+Cada parte de Lumi empieza la ronda con unas cuantas mentiras y unas cuantas verdades. La boca trae dos mentiras y una verdad. Los ojos traen una mentira y dos verdades. Las antenas y las alas, lo mismo. Cada vez que una parte dice algo, gasta una. La libreta te enseña lo que queda.
 
-Entonces conviene tener muchos. El detalle es que Lumi necesita luz para actuar.
+[IMAGEN: la libreta, recortada de 01_safe_card]
 
-[IMAGEN: el mismo momento con siete, cuatro y dos focos]
+Cuando una parte gasta su última mentira, recupera todas sus mentiras y verdades. O sea que las mentiras nunca se le acaban. La verdad sí, y entonces ya sabes: lo siguiente que diga esa parte es mentira, y la carta que señale es segura.
 
-Con tres focos o menos, solo actúa la boca. A lo demás le puedes creer.
+Ella lo dice así: "Se me acabó la VERDAD. A cualquiera le pasa."
 
-Con cuatro o cinco, la boca y otra parte.
+¿Vale la pena contar? Hay un programita que juega solo, para revisar las reglas. Una de sus versiones toma cualquier carta, compra cualquier lámpara y nunca la mira a ella. Jugó la semana 200 veces. No ganó ninguna, y nunca vio la séptima noche.
 
-Con seis, siete u ocho, la boca y dos más. Ya es casi toda ella.
+No tienes que contar desde el primer minuto. En tu primera noche de todas, su boca no hace más que mentir. Puedes empezar por ahí.
 
-Hay un programita que juega solo, miles de manos seguidas, para ver si las reglas aguantan. Una versión toma cartas sin mirar y gana 56 de cada 100. Otra tiene un plan: nunca tomar la carta que a ella la emociona. Con cuatro o cinco focos gana unas 80. Le enciendes los demás, no le cambias nada más, y gana 43. Le iría mejor con los ojos cerrados.
+Hoy sale la demo. Es gratis: las primeras cuatro noches, las veces que quieras, y lo que desbloqueas pasa al juego completo, en la misma computadora. La primera vez que llegas a la cuarta noche, la lluvia le corrió la sonrisa y ella te da el labial.
 
-O sea que el plan que sirve a media luz falla con todo encendido. Casi todo el juego es darte cuenta de cuándo hay que cambiarlo.
-
-Y si se pone difícil, pon el dedo en uno de tus propios focos y no lo sueltes hasta que se apague. Ese foco ya no vuelve. A cambio, en esa carta todo lo que ella te muestra es cierto.
-
-La demo sale hoy. Es gratis y dura más o menos media hora. Cuéntame con cuántos focos terminaste, y si alguno lo apagaste tú.
+En el foro hay un hilo para las bocas. Así que esta es la pregunta: ¿qué le dibujaste?
 
 ---
 
 ## Diario 3
 
-**El chiste del recibo de la luz**
+**Miénteme más, por favor**
 
-La primera noche Lumi se va con una de tus cucharas y con tu recibo de la luz. Si le explicas qué es, te corrige:
+La mayoría de las lámparas que cuelgan sobre la mesa tiene color, y a ella se le nota. Una roja le da a su boca una mentira más. Las rosas son para los ojos, las de color menta para las antenas, las violetas para las alas.
 
-"Es una carta de la LUZ. Y tú nunca le contestaste."
+O sea que entre más color cuelgas, más miente. Suena a castigo. Es justo por lo que pagas.
 
-En inglés dice "It's a letter from the LIGHT" y da risa porque es una polilla. En español da más risa porque tiene razón. Aquí nadie paga la electricidad. Pagamos la luz. Se fue la luz, ya volvió la luz, la luz vino carísima.
+[IMAGEN: 04_caught]
 
-[IMAGEN: Lumi con el recibo]
+Imagina una noche como esta. Noche 4, ocho lámparas. La boca miente y tomas su carta: un ampere más. Luego los ojos: dos más. Las antenas: tres más. Las alas: cuatro más. Cada mentira seguida da un ampere más que la anterior, y los amperes lo multiplican todo.
 
-El juego está en los dos idiomas desde el principio, y la regla fue traducir el chiste, no las palabras. A veces cada idioma se fue por su lado.
+"Solo tengo cuatro mentirosas. ¿Querías una QUINTA?"
 
-En inglés te dice "lampy". En español, "lamparita". En Buenos Aires una lamparita es además un foco, así que allá el apodo salió más sincero de lo que ella quería.
+Bajas el interruptor, las lámparas hacen lo suyo y se le suben 4,752 watts a la cabeza. Hoy aguanta 4,800.
 
-Hay un logro por ganar una mano con una sola luz encendida. En inglés se llama "Mood Lighting", luz de ambiente. En español se llama "A media luz", como el tango.
+Faltan 48.
 
-Y luego está la cosa que Lumi besa. Foco, bombillo, bombilla, ampolleta, lamparita. El juego dice foco porque había que escoger. Si en tu casa se dice de otra manera, ella lo besa igual.
+Hay maneras más fáciles de dormir a alguien.
 
-Cuéntame cómo le dicen donde vives. A ver cuántas palabras juntamos antes del 13 de julio, que es cuando sale el juego.
+La cuenta empieza de cero cuando se te escapan todas sus mentiras o cuando te quedas con el Apagón. Entonces se va la luz y puedes decir una palabra: "¡Mía!" o "¡Tuya!". Con una de las dos, ella se lo queda. Sobre eso, partes de ella también opinan, y para entonces ya sabes qué hacer con sus opiniones.
+
+MOTH GIRL BLACKOUT sale el 13 de julio. Cuesta 4.99 dólares, o el precio que veas en la tienda de tu país, con 10% de descuento las primeras dos semanas. Si jugaste la demo, lo que desbloqueaste pasa al juego completo, en la misma computadora.
+
+Mientras tanto, una pregunta: ¿qué lámpara está prendida en tu cuarto ahora que lees esto? Lumi dice que es para una amiga.
 
 ---
 
 ## Dos de reserva
 
-**Las bocas que dibujaron.** Después del estreno. Pide imágenes de la boca de la tercera noche y enseña diez, con permiso y con el nombre de cada quien si lo quieren. No hace falta más, las imágenes trabajan solas.
+**Las bocas que dibujaron.** Después del lanzamiento. Pide capturas de las bocas y enseña diez, con permiso, y con nombre si quieren. Con las imágenes basta.
 
-**Qué hicieron las herramientas y qué hizo una persona.** Solo si mucha gente pregunta, y con calma: qué salió de las herramientas, qué se tiró, qué se cambió a mano, una imagen de antes y después. Sin defenderse y sin dar clase.
+**Qué hicieron las herramientas y qué hizo una persona.** Solo si mucha gente pregunta, y entonces con calma: qué salió de las herramientas, qué se tiró, una imagen de antes y una de después. Sin defenderte y sin sermones.
 
 ---
 
-**Los números del diario 2** se midieron el 26 de diciembre de 2026 con `node tools/ladder.ts 400`. Si cambian las reglas, hay que medirlos otra vez.
+## Si cambia el juego
+
+Dos cosas de aquí se probaron el 28 de diciembre de 2026. Si cambian las reglas, pruébalas otra vez:
+
+- El programa del diario 2: `node tools/run/measure.ts 200 blind`
+- La noche del diario 3: la dirección 4 al final de [`../art/screenshots.es.md`](../art/screenshots.es.md)
+
+Sus tres frases salen de `src/content/barks/nerve.ts` (la libreta, la verdad) y `many.ts` (las cuatro mentirosas). Si cambian ahí, cámbialas aquí.
+
+Con el plan A, el diario 3 dice "20 de abril" en lugar de "13 de julio".

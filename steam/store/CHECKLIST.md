@@ -1,59 +1,18 @@
 # From here to release day
 
+The whole way from today until the game is out, step by step. Start at step 1 and go down.
+
 You have never done this. That is fine. It is mostly forms, waiting, and pressing green buttons in the right order.
 
-**Right now:** step 1, half an hour on the phone. **On Monday 4 January:** step 2. The rest can wait.
+**Right now:** step 1, half an hour on your phone. **On Monday 4 January:** step 2. The rest can wait.
 
-[Go straight to the steps](#the-way-in-fifteen-steps). Spanish version: [`CHECKLIST.es.md`](CHECKLIST.es.md). Rules checked on Valve's pages on 26 December 2026.
+Two names come up all the time. **Valve** is the company behind Steam. **Steamworks** is its website for people who sell games there.
 
----
-
-## VERIFY BEFORE RELEASE
-
-This list is for whoever builds the game. Our texts promise these things, and nobody has seen them in a finished build yet. State: 26 December 2026. They are marked here and nowhere else. If one turns out wrong, change the texts. Which ones: [`README.md`](README.md#if-something-changes-in-the-game), "If something changes in the game".
-
-**Before the page goes public (step 6)**
-
-- [ ] **"The first week fits into one evening."** Our estimate is 55 to 80 minutes. Time at least two people who have never played.
-- [ ] **Everything in one build:** album with a hint for every missing ending, a second week in which she remembers the first, Insomnia, the evening phone with both accounts, the lamp shop, the lipstick scene on night 3. On 26 December they still lived in separate copies of the project.
-- [ ] **The numbers:** 7 nights, 14 endings, 26 achievements, 7 kinds of bulb, 6 tricks, 16 Truths, 10 Dares, 10 house rules.
-- [ ] **No time limit** anywhere.
-- [ ] **Both languages complete,** down to options, album, endings and credits. The game starts in Spanish when Steam is set to Spanish, no matter which of the two.
-- [ ] **The title is free** (step 1).
-- [ ] **Screenshots 6, 7 and 8** show finished pictures. No empty picture frame on the phone.
-- [ ] **The three pictures in the page text** appear in the preview. The code `{STEAM_APP_IMAGE}` is not in Valve's documents.
-- [ ] **AI.** The credits inside the game say "directed and edited by hand". That is true once the four boxes in [`forms/ai-notes.en.md`](forms/ai-notes.en.md#one-more-sentence-as-soon-as-it-is-true) are ticked. Until then the page says only "under the direction of one person". The credits also leave out that AI helped with the program.
-- [ ] **System requirements** are measured. The numbers in brackets in [`forms/system-requirements.en.md`](forms/system-requirements.en.md) are guesses.
-
-**Before the demo is handed in (step 8, Tue 13 April)**
-
-- [ ] **How long the demo takes.** A robot that reads at a person's pace needs 25 minutes (27 December). People look at her longer, so the mails and devlog 2 say "about half an hour". Time three people who have never seen it, then correct the number there.
-- [ ] **The week goes on in the full game.** On the same computer the full game finds the week from the demo and goes on with the evening after night 3. That works here with both packages (27 December). Try it once more with the two installed from Steam.
-
-**Before the game is handed in (step 11, Tue 8 June)**
-
-- [ ] **It starts from Steam on a real Windows 10 and a real Windows 11** that never had it, also with Smart App Control switched on. Nobody has tried that yet.
-- [ ] **Achievement texts:** the tables for Steam are written again with `npm run steam:files` after the last change of the script. On 26 December they still had three older Spanish lines.
-- [ ] **Achievements** pop up in Steam, each with its own picture. **Cloud:** a week moves from one computer to another. **Controller:** a whole night without a mouse, quitting included. What does not work gets no tick on the page.
-- [ ] **Accessibility:** every tick from [`page/fields.en.md`](page/fields.en.md#9-accessibility-wizard-optional-two-minutes-searchable), section 9, tried by hand. The switches for flashes and shaking work in every scene.
-- [ ] **Streamers:** the top right corner stays free for a camera, except in the evening.
-- [ ] **Notes for the reviewer:** the way out ("Quit", then "Quit anyway"), the first achievement after about five minutes, and a way into the late nights. Today `?jump=` works in the browser version only, so [HOW TO JUMP] is still open.
-- [ ] **Content survey:** the files and lines quoted in [`forms/content-survey.en.md`](forms/content-survey.en.md) still exist.
-- [ ] **Nothing goes online:** ten minutes with the Wi-Fi off, and the final version blocks connections to the outside.
-- [ ] **Licences:** `LICENSES.txt` in the game folder and the credits name every font and instrument from the legal line. The credits name all twelve fonts since 27 December, but no instruments yet.
-- [ ] **Devlog 2:** if the rules changed, measure its numbers again with `node tools/ladder.ts 400`.
-
-**What nobody can look up from outside**
-
-- The exact wording of the survey, the controller questions and the tax form. You see them after the login.
-- A minimum age for partners, and a second fee for the demo. Valve's pages name neither.
-- How long sign-ups take in January. The rule is 15 to 30 days. In November it was more.
-- The final age ratings. The survey works them out.
-- How far pictures and music from AI tools are protected by copyright. It differs by country.
+Spanish version: [`CHECKLIST.es.md`](CHECKLIST.es.md). Rules checked on Valve's pages on 26 December 2026. For whoever builds the game: what has to be tried before the release is [at the end](#verify-before-release).
 
 ---
 
-## The way in fifteen steps
+## The fifteen steps
 
 | Step | What | When, plan B |
 |---|---|---|
@@ -73,9 +32,9 @@ This list is for whoever builds the game. Our texts promise these things, and no
 | 14 | The first week | 13 to 20 July |
 | 15 | Later | from Tue 27 July |
 
-Steps 8 to 12 overlap. The calendar further down puts every day in order.
+Steps 8 to 12 overlap. The [calendar](#calendar-plan-b) further down puts every day in order.
 
-**The marks**
+### The marks
 
 - **YOU** · Only you can do it: your name, your signature, your face, your money, your login.
 - **COPY** · The text is ready in this folder. Copy, paste, done.
@@ -84,7 +43,7 @@ Steps 8 to 12 overlap. The calendar further down puts every day in order.
 - No mark: a small thing, also for you.
 - (PC) · Needs a computer. Everything else works on a phone.
 
-**The boxes.** GitHub shows them here, but you cannot tap them. If you want to tick, open a new issue in the project and paste this whole text into it. There the boxes work. The links to the files work only here.
+**The boxes.** GitHub shows them here, but you cannot tap them. If you want to tick them, open a new issue (a kind of note) in the project and paste this whole text into it. The boxes work there, the links to the files only here.
 
 ---
 
@@ -97,24 +56,29 @@ Steps 8 to 12 overlap. The calendar further down puts every day in order.
 | Time to collect wishlists | about 8 to 12 weeks | about 5 months |
 | Summer Sale | yes | no |
 
-**Take plan B.** Next Fest is a free stage in front of everybody who likes demos. A game may stand on it once in its life, and only before its release. A game that nobody knows yet needs exactly that.
+**Take plan B.** Next Fest is Steam's big week of demos. A game can take part once, and only before its release. A game that nobody knows yet needs exactly that.
 
-You can change your mind until **Friday 19 February**. On that day plan A would have to show its date on the page.
+You can change your mind until **Friday 19 February**. For plan A the exact date has to be on the page that day.
 
-A release in late February or March would be allowed. It would be a release in an empty room.
+A release in late February or March would be allowed too, but hardly anybody would know the game by then.
 
 ---
 
 ## Step 1. Before you pay
 
-*30 minutes, on the phone, this week*
+*30 minutes, on your phone, this week*
 
-- [ ] **YOU** Pick the Steam account that will own the game. The one that pays the fee is the owner. Your normal account is fine. Look at its profile first: its name and picture will stand under every news post about the game.
-- [ ] **YOU** Install the Steam app on your phone and switch on Steam Guard, the login with a code from the phone. Once the game is out, Steam asks there before a new version goes live. After a new mail address or phone number that is blocked for three days, so do it now.
+### 1a. Your account and your names
+
+- [ ] **YOU** Pick the Steam account that will own the game. The one that pays the fee is the owner. Your normal account is fine. Look at its profile first: its name and picture will be on every news post about the game.
+- [ ] **YOU** Install the Steam app on your phone and switch on Steam Guard, the login with a code from the phone. Once the game is out, Steam asks you there before a new version goes live. If you change the email address or the phone number of the account, no new version can go live for three days. So settle both now.
 - [ ] **YOU** Decide on a studio name. Players will see it. Search for it on Steam first. It does not have to be your own name, and you do not need a company.
-- [ ] **YOU** Open a new mailbox for players. The address becomes public. **COPY** The automatic answer is in [`forms/legal.en.md`](forms/legal.en.md#1-support-contact), section 1.
+- [ ] **YOU** Set up a new email address for players. Everybody will be able to see it. **COPY** The automatic answer: [`forms/legal.en.md`](forms/legal.en.md#1-support-contact), section 1.
 - [ ] **YOU** Check that the title is free: [`forms/legal.en.md`](forms/legal.en.md#6-the-name), section 6. After the first review the name is fixed.
-- [ ] **YOU** Put these on the table: ID card or passport, your tax number, and from the bank the account number, the SWIFT code and the address. The account must be in your own legal name.
+
+### 1b. Your papers
+
+- [ ] **YOU** Have these ready: ID card or passport, your tax number, and from the bank the account number, the SWIFT code and the bank's address. The account must be in your own legal name.
 - [ ] **YOU** Ask your bank whether this account can receive US dollars from abroad, and what that costs. Outside the USA Valve pays no other way.
 - [ ] Under 18? Valve's pages name no minimum age. Ask Steam Support first, or let a parent own the account and sign.
 
@@ -128,13 +92,19 @@ Valve does no business with people in Cuba, Iran, North Korea and Crimea.
 
 *One to two hours in one go (PC). Plan: Mon 4 January 2027*
 
+### 2a. Name, contracts, fee
+
 - [ ] **YOU** Open [partner.steamgames.com/steamdirect](https://partner.steamgames.com/steamdirect) and log in with the account from step 1.
-- [ ] **YOU** Company name: your legal first and last name, the same as at the bank. Company form: `Sole Proprietorship`. No studio name here, no nickname, no accents: á becomes a, ñ becomes n.
+- [ ] **YOU** Company name: your legal first and last name, the same as at the bank. No studio name, no nickname, no accents: á becomes a, ñ becomes n. Company form: `Sole Proprietorship`.
 - [ ] **YOU** Read and sign the two agreements: one about keeping secrets (Non Disclosure Agreement), one about selling on Steam (Steam Distribution Agreement).
-- [ ] **YOU** Pay the fee of 100 dollars. Money in your Steam Wallet does not work here. In some countries tax is added. There is no refund, but the fee comes back with a payment once the game has taken in 1,000 dollars.
+- [ ] **YOU** Pay the fee of 100 dollars. Money in your Steam Wallet does not work here. In some countries tax is added. There is no refund, but Valve pays the fee back once the game has taken in 1,000 dollars.
 - [ ] Write down the day you paid: `__________`. The game can come out 21 days later at the earliest. Old guides say 30.
+
+### 2b. Bank, tax, photo
+
 - [ ] **YOU** Bank details, in the same name.
-- [ ] **YOU** Tax questions, 5 to 10 minutes. You cannot stop halfway and go on later. The page belongs to another company, it is called TaxIdentity. That is correct as long as you came there through the link in Steamworks. Outside the USA it leads to the form W-8BEN. Type in the tax number of your own country straight away. If it comes later, Valve does not give back what was held back until then. What to expect: [`forms/prices.en.md`](forms/prices.en.md#tax-in-the-usa), "Tax in the USA".
+- [ ] **YOU** Tax questions, 5 to 10 minutes. You cannot stop halfway. Another company runs this page for Valve, and it is called TaxIdentity. That is fine, as long as you got there through the link in Steamworks. Outside the USA you end up with the form W-8BEN.
+- [ ] **YOU** On that page, type in the tax number of your own country right away. If you add it later, you do not get back the tax that was taken until then. What to expect: [`forms/prices.en.md`](forms/prices.en.md#tax-in-the-usa), "Tax in the USA".
 - [ ] **YOU** Show who you are. If they want a photo of you holding your ID: whole face, no hat, no glasses unless they are in the ID picture, all four corners of the card visible, letters readable, JPEG.
 
 ---
@@ -144,20 +114,25 @@ Valve does no business with people in Cuba, Iran, North Korea and Crimea.
 *15 to 30 days*
 
 - [ ] **WAIT**
-- [ ] **YOU** Look into your mailbox every day, spam too. If they ask for a document, answer the same day. The clock stands still until you do.
+- [ ] **YOU** Check your email every day, spam too. If they ask for a document, answer the same day. Until you do, nothing moves.
 
-In November 2026 Valve wrote that sign-ups take longer than usual, in December that it is getting better. Plan with 30 days. As long as bank and tax data are not accepted, no game can come out.
+In November 2026 Valve wrote that sign-ups were taking longer than usual, and in December that it was getting better. Plan on 30 days. No game can come out before your bank and tax data are accepted.
 
-**What happens at the same time**
+### 3a. What you do meanwhile
 
-- [ ] **YOU** Play one whole week in English and one in Spanish. Write down everything that bothers you. Then tick the four boxes in [`forms/ai-notes.en.md`](forms/ai-notes.en.md#one-more-sentence-as-soon-as-it-is-true).
-- [ ] **YOU** Let two people play who have never seen it. Say nothing, only watch. Write down how long the first week took. The store page needs that number.
-- [ ] **YOU** Start the game on a real Windows computer. Nobody has done that yet (26 December), and it works today, without Steam and without an AppID. The technical guide says how: [`steam/README.md`](../README.md#the-first-hour-on-a-real-windows-computer), step 7 and the list "The first hour on a real Windows computer". No other hour of this whole way is worth as much.
-- [ ] **YOU** Look for an illustrator. Brief and first message: [`art/capsule-brief.en.md`](art/capsule-brief.en.md). Takes two to four weeks.
-- [ ] **BUILD** Screenshots and trailer. Shot lists: [`art/screenshots.en.md`](art/screenshots.en.md) and [`art/trailer.en.md`](art/trailer.en.md).
-- [x] **BUILD** The demo. Finished since 27 December.
-- [ ] **YOU** Choose one of the three short descriptions: [`page/short-variants.md`](page/short-variants.md).
-- [ ] **YOU** Make a list of 50 small streamers who play odd card and story games. Name, language, address. The mail comes later.
+- [ ] **YOU** (PC) Start the game on a real Windows computer. Nobody has done that yet (28 December). You do not need Steam for it: [`steam/README.md`](../README.md#the-first-hour-on-a-real-windows-computer), "The first hour on a real Windows computer". It is the most useful hour on this list.
+- [ ] **YOU** Play three runs in English and three in Spanish. Write down everything that bothers you. Then tick the four boxes in [`forms/ai-notes.en.md`](forms/ai-notes.en.md#one-more-sentence-as-soon-as-it-is-true).
+- [ ] **YOU** Let two people play who have never seen it. Say nothing, only watch. Write down how long one run takes and after how many they stop. The page says 20 to 30 minutes, and the price assumes that people play again.
+- [ ] **YOU** Choose one of the three short descriptions: [`page/short-variants.md`](page/short-variants.md). The first one is already in the files.
+- [ ] **YOU** Make a list of 50 small streamers who play odd card games. Name, language, email address. You write to them in May.
+
+### 3b. What is being built meanwhile
+
+- [x] **BUILD** Cover, library pictures, icons, the name as a picture. Finished.
+- [x] **BUILD** Pictures for the 54 achievements. Finished.
+- [ ] **BUILD** Eight screenshots, the trailer, the three pictures for the page text.
+- [ ] **BUILD** The demo.
+- [ ] **BUILD** The rest of the list ["VERIFY BEFORE RELEASE"](#verify-before-release).
 
 ---
 
@@ -165,33 +140,44 @@ In November 2026 Valve wrote that sign-ups take longer than usual, in December t
 
 *15 minutes, as soon as Valve lets you in*
 
-- [ ] **YOU** On the Steamworks dashboard: "Create new app". The game gets a number, the AppID. Write it down: `__________`. It is not secret. Pass it on to whoever builds the game.
-- [ ] **YOU** Under Users & Permissions, for your own account: switch on "Receive Steamworks Communication" and confirm the mail. The invitation to Next Fest comes that way.
-- [ ] **YOU** Make a second Steam account just for uploads ([`steam/README.md`](../README.md#step-6-an-account-only-for-uploading), step 6). Under Users & Permissions invite its mail address, accept over there, and approve it here within 7 days. It gets two rights: "Edit App Metadata" and "Publish App Changes To Steam". So the upload never touches your bank details.
+- [ ] **YOU** On the start page of Steamworks: "Create new app". The game gets a number, the AppID. Write it down: `__________`. It is not secret. Pass it on to whoever builds the game.
+- [ ] **YOU** Under Users & Permissions, for your own account: switch on "Receive Steamworks Communication" and confirm the email. The invitation to Next Fest comes that way.
+- [ ] **YOU** Make a second Steam account just for uploads ([`steam/README.md`](../README.md#step-6-an-account-only-for-uploading), step 6). Under Users & Permissions invite its email address, accept with the new account, then approve it with your own within 7 days. Give it two rights: "Edit App Metadata" and "Publish App Changes To Steam". That way the upload never gets near your bank details.
 
-From this day on, count three weeks. Then you can ask for keys for streamers.
+Three weeks after this day you can ask for keys. A key is a code that somebody can turn into the game.
 
 ---
 
 ## Step 5. Fill in the store page
 
-*One evening (PC). On the page of the game in Steamworks: "Edit Store Page". English first, Steam wants it in every field*
+*One evening (PC). On the page of the game in Steamworks: "Edit Store Page"*
+
+### 5a. The words
+
+English first: Steam needs it in every field.
 
 - [ ] **COPY** Name, developer, publisher, support contact, legal lines: [`forms/legal.en.md`](forms/legal.en.md)
-- [ ] **COPY** Genre, features, languages, tags: [`page/fields.en.md`](page/fields.en.md). Achievements, cloud and controller stay empty until step 7 has proved them.
+- [ ] **COPY** Genre, features, languages, tags, accessibility: [`page/fields.en.md`](page/fields.en.md). Achievements, cloud and controller get no tick until step 7 has proved them.
 - [ ] **COPY** Short description: [`page/short.en.txt`](page/short.en.txt)
-- [ ] **COPY** About this game: [`page/about.en.txt`](page/about.en.txt). Steam opens a new visual editor here. Switch it to the old BBCode editor **before** you paste. Otherwise everybody can read brackets like `[h2]` on your page.
-- [ ] **COPY** Now switch the language of the text boxes to **Spanish - Latin America** and paste the two `.es.txt` files.
-- [ ] **COPY** Do the same once more for **Spanish - Spain**, with the same texts. Many Latin American players still have that setting. This is only the page; in the language table you tick Latin America.
-- [ ] Capsule pictures, library pictures, icons. Sizes: [`art/capsule-brief.en.md`](art/capsule-brief.en.md)
-- [ ] At least five screenshots, English and Spanish: [`art/screenshots.en.md`](art/screenshots.en.md)
+- [ ] **COPY** About this game: [`page/about.en.txt`](page/about.en.txt). Steam opens a visual editor here. Switch to the old one, the BBCode editor, **before** you paste. Otherwise your page shows brackets like `[h2]`.
+- [ ] **COPY** Switch the language of the text boxes to **Spanish - Latin America** and paste [`page/short.es.txt`](page/short.es.txt) and [`page/about.es.txt`](page/about.es.txt).
+- [ ] **COPY** Do the same once more for **Spanish - Spain**, with the same texts. We assume that many players in Latin America have that setting. This is only for the page: in the language table you tick Latin America.
+
+### 5b. Pictures and questions
+
+- [ ] Cover, library pictures, icons. Which file goes into which box: [`art/pictures/README.md`](art/pictures/README.md)
+- [ ] Eight screenshots, in English and Spanish: [`art/screenshots.en.md`](art/screenshots.en.md)
+- [ ] The three pictures inside the page text: [`page/fields.en.md`](page/fields.en.md#10-the-three-pictures-inside-about-this-game), section 10
 - [ ] Trailer, if it is ready. The page may go up without one. The second review and Next Fest need it.
 - [ ] **COPY** System requirements: [`forms/system-requirements.en.md`](forms/system-requirements.en.md)
 - [ ] **COPY** Content survey: [`forms/content-survey.en.md`](forms/content-survey.en.md)
 - [ ] **COPY** AI text: [`forms/ai.en.txt`](forms/ai.en.txt) and [`forms/ai.es.txt`](forms/ai.es.txt)
-- [ ] Release date. Back on the page of the game, right side, "Specified release date". Inside Steamworks: 13 July 2027. What players see: "Q3 2027".
-- [ ] No text in [SQUARE BRACKETS] left anywhere.
-- [ ] Press **Save** on every tab. Then open the tab **Publish**, press **Prepare for Publishing** and follow the buttons to the end. What is only saved never reaches the store.
+
+### 5c. The date, then publish
+
+- [ ] Back on the page of the game, on the right: "Specified release date". For Steamworks enter 13 July 2027. For players choose "Q3 2027".
+- [ ] No text in [SQUARE BRACKETS] is left anywhere. The only ones that stay are the formatting in "About this game".
+- [ ] Press **Save** on every tab. Then open the tab **Publish**, press **Prepare for Publishing** and follow the buttons to the end. Saving alone changes nothing in the store.
 
 ---
 
@@ -199,16 +185,21 @@ From this day on, count three weeks. Then you can ask for keys for streamers.
 
 *3 to 5 working days*
 
+### 6a. Hand it in
+
 - [ ] Open the preview ("Preview changes in store", top right) and read the whole page aloud, once per language.
 - [ ] On the page of the game press **Mark as ready for review**, at least 7 working days before you want the page up.
 - [ ] **WAIT**
-- [ ] Something is missing? They write what. Fix it, press again. This happens to many people and is no drama.
+- [ ] Something is missing? They tell you what. Fix it and press again.
+
+### 6b. Put it online
+
 - [ ] **YOU** Approved: press the green button **Post as Coming Soon**. The page does not go up by itself.
 - [ ] Look at it in a private browser window. Ask a friend to put it on the wishlist.
 - [ ] **COPY** Post the first devlog, [`launch/devlogs.en.md`](launch/devlogs.en.md#devlog-1), and number 1 from [`launch/posts.en.md`](launch/posts.en.md).
-- [ ] With the page a forum opens. Look in once a week.
+- [ ] The page comes with a forum. Look in once a week.
 
-The page has to be public for two weeks at the very least. In plan B it will be five months, and every week counts. Later changes to the page need no new review: Save, Publish, done.
+The page has to be public for two weeks at the very least. In plan B it will be about five months. Later changes need no new review: Save, Publish, done.
 
 ---
 
@@ -218,20 +209,28 @@ The page has to be public for two weeks at the very least. In plan B it will be 
 
 The technical guide, [`steam/README.md`](../README.md), has every box and every value for this step. The numbers in brackets are its steps.
 
-- [ ] **YOU** Studio name and AppID go into one file (1). That file also names the folder with the saves. After the release this folder name must never change again.
+### 7a. Once
+
+- [ ] **YOU** Studio name and AppID go into one file, `electron/config.cjs` (1). It also names the folder with the saves. After the release that folder name must never change again. The studio name also goes into the credits of the game, `src/content/credits.ts`.
 - [ ] The launch option is `MothGirlBlackout.exe`, and **Visual C++** gets a tick (2). Without the tick there are no achievements on a fresh Windows.
-- [ ] One depot, that is the box with the game's files, for all languages (3). It has to be in the store package **and** in "Developer Comp" (4). Forgetting one is the classic reason why Steam installs nothing.
+- [ ] One depot, the box with the game's files, for both languages (3). It has to be in the store package **and** in "Developer Comp" (4). If it is missing in one of them, Steam installs nothing.
 - [ ] Press **Publish** in Steamworks (5). Without that, Steam says "invalid app config".
-- [ ] **BUILD** GitHub makes the package to upload (7). You can start that on the phone.
+
+### 7b. Send it and play it
+
+- [ ] **BUILD** GitHub makes the package for the upload (7). You can start that from your phone.
 - [ ] **YOU** Log in with the upload account and start the upload with `upload.bat` (8).
-- [ ] **YOU** SteamPipe > Builds: put the new build on the branch `default`, the one every player gets (9).
+- [ ] **YOU** SteamPipe > Builds: put the new build, your new version, on the branch `default`. That is the one every player gets (9).
 - [ ] **YOU** On a computer that never had the game: install from Steam, press the green Play button, play for five minutes (10). Steam checks that somebody did this during the last 7 days or since the last upload.
-- [ ] **BUILD** A picture for each of the 26 achievements, 256 x 256. Valve refuses placeholders.
-- [ ] All 26 are in Steam, in both languages, and one has popped up for real (11).
+
+### 7c. What the page may promise
+
+- [x] **BUILD** All 54 achievements are in the program, and the tables for Steam are written. Finished on 28 December.
+- [ ] **YOU** Put them into Steam: names in both languages, two finished pictures for each, reached and not reached (11). Then play until one pops up.
 - [ ] Cloud: play on one computer, go on playing on another (12).
 - [ ] Controller: a whole night without touching the mouse, quitting included (13).
 - [ ] What worked gets its tick on the store page now. Save, Publish. What nobody tried gets none.
-- [ ] **YOU** Everything in the guide's list "The first hour on a real Windows computer", now with Steam.
+- [ ] **YOU** Go through the guide's list "The first hour on a real Windows computer" again, now with Steam.
 
 ---
 
@@ -239,19 +238,29 @@ The technical guide, [`steam/README.md`](../README.md), has every box and every 
 
 *Hand in Tue 13 April, public Tue 4 May*
 
-- [x] **BUILD** The demo. It is finished since 27 December 2026: a program of its own that ends early. No line and no picture of the later nights is inside, so nobody can find the endings in its files.
-- [x] **BUILD** What is in it: nights 0 to 3, each from the first tap to her goodbye, and the evenings in between. On night 3 something knocks from inside your wardrobe, she comes out, you draw her mouth, she looks at it in a spoon. After her last goodbye it rains, and the mouth you drew is on the window pane. About half an hour.
-- [x] **BUILD** Why stop there: people will show each other the mouth they drew. So the last picture shows it, with a button to save it.
-- [x] **BUILD** Next to it a button to the store page of the full game, and the same one in the menu. No achievements.
-- [ ] **YOU** Page of the game in Steamworks > "All associated packages, DLC, demos and tools" > **Add Demo**. It is a small app of its own: own number, own upload, own review.
+### 8a. What it is
+
+- [ ] **BUILD** The demo is finished. On 28 December it was not. What it has to be:
+
+The first four nights of a run, as often as you like, with the lamps that are there from the start. The fourth night begins with the scene in which you draw her a new mouth. When that night is over, the demo ends, and she keeps the mouth.
+
+The mouth and everything you unlocked move into the full game, on the same computer. Not in the demo: achievements, Tonight's string, endless nights. Nobody has measured yet how long the demo takes.
+
+### 8b. Hand it in
+
+- [ ] **YOU** Page of the game in Steamworks > "All associated packages, DLC, demos and tools" > **Add Demo**. It is a small app of its own, with its own number, upload and review.
 - [ ] **YOU** (PC) Give the demo its number and send it: [`steam/README.md`](../README.md#the-free-demo), "The free demo".
 - [ ] **COPY** Content survey and AI text again. Same answers.
-- [ ] **YOU** Hand it in on Tue 13 April. The demo has two lists, one for its pictures and texts, one for the build. Both go to review, even though a store page of its own is not needed.
-- [ ] **YOU** Put the press kit online, [`launch/press-kit.en.md`](launch/press-kit.en.md) with the pictures, as a page or as a shared folder. The mails link to it.
-- [ ] **YOU** Tue 4 May: press **Release Demo**. Then go to the main game: Edit Store Page > Special Settings > Associated Demos. The demo has to stand there. If it does not, type in its number. Choose the big green box. Save and **Publish** the page of the main game once more. Without that, nobody sees a download button.
-- [ ] **YOU** On the same day: open a thread in the forum of the demo ("Which mouth did you draw?") and pin it. The demo has no feedback button, this is the place for it.
-- [ ] **COPY** On the same day: the mail to streamers, [`launch/mails.en.md`](launch/mails.en.md#1-to-a-small-streamer), and the second devlog, [`launch/devlogs.en.md`](launch/devlogs.en.md#devlog-2). The demo needs no key.
-- [ ] **YOU** Within 14 days after that you can send **one** message to everybody with the game on the wishlist. The button is on the demo's page in Steamworks. Press it when the demo has run for a few days without crashing.
+- [ ] **YOU** Tue 13 April: hand it in. In Steamworks the demo has two lists, one for its pictures and texts, one for the build. Both go to review, even if the demo gets no store page of its own.
+- [ ] **YOU** Put the press kit online, [`launch/press-kit.en.md`](launch/press-kit.en.md) with the pictures, as a page or as a shared folder. The emails link to it.
+
+### 8c. The day it comes out, Tue 4 May
+
+- [ ] **YOU** Press **Release Demo**. Then go to the main game: Edit Store Page > Special Settings > Associated Demos. The demo has to be in that list. If it is not, type in its number. For the download button choose the big green box in the middle of the page.
+- [ ] **YOU** Save and **Publish** the page of the main game once more. Without that, nobody sees a download button.
+- [ ] **YOU** Open a thread in the forum of the main game ("Which mouth did you draw?") and pin it.
+- [ ] **COPY** The email to streamers, [`launch/mails.en.md`](launch/mails.en.md#1-to-a-small-streamer), the second devlog, [`launch/devlogs.en.md`](launch/devlogs.en.md#devlog-2), and number 7 from [`launch/posts.en.md`](launch/posts.en.md). The demo needs no key.
+- [ ] **YOU** Until Tue 18 May you can send **one** message to everybody with the game on the wishlist. The button is on the demo's page in Steamworks. Press it when the demo has run for a few days without crashing.
 
 ---
 
@@ -259,13 +268,17 @@ The technical guide, [`steam/README.md`](../README.md), has every box and every 
 
 *14 to 21 June 2027*
 
-- [ ] **YOU** Register on the page of the main game in Steamworks, as soon as the link is there. The last moment is **Sun 25 April 2027, 23:59 Pacific**, already Monday in most of Latin America. Do it by Friday 23 April. Choose one or two categories.
-- [ ] By then the store page needs a public trailer. Valve picks games for its own video from those. If they write to you, answer within two weeks.
+### 9a. Until the end of April
+
+- [ ] **YOU** Register on the page of the game in Steamworks, by Fri 23 April. It closes on **Sun 25 April 2027, 23:59 Pacific**. Choose one or two categories.
+- [ ] By then the page needs a public trailer. Valve picks games for its own video from those. If they write to you, answer within two weeks.
+
+### 9b. May and June
+
 - [ ] About Mon 10 May Valve shows how the fest will be sorted ("Developer Preview"). Is the game in the wrong corner? Correct its tags.
-- [ ] Demo handed in by Mon 10 May if the press should see it early, by Mon 24 May at the very latest. In our plan that is long done.
-- [ ] Demo public at least 30 minutes before the start: Mon 14 June, 10:00 Pacific.
-- [ ] During the week: read comments every day, repair crashes first, answer kindly.
-- [ ] Demo not good? Until Wed 2 June you can take the tick away on the registration page and go in October. A bad demo uses up the only ticket.
+- [ ] Only if our demo is late: hand it in by Mon 10 May if the press should see it, and by Mon 24 May at the very latest. The fest starts on Mon 14 June at 10:00 Pacific. Make the demo public at least 30 minutes before that.
+- [ ] Demo not good? Until Wed 2 June you can take the tick away on the registration page and go in October. A game gets one Next Fest only.
+- [ ] The week of the fest: read the comments every day and fix crashes first. **COPY** Number 9 from [`launch/posts.en.md`](launch/posts.en.md).
 
 ---
 
@@ -273,7 +286,7 @@ The technical guide, [`steam/README.md`](../README.md), has every box and every 
 
 *20 minutes, then 1 to 2 working days*
 
-- [ ] **COPY** Numbers and reasons: [`forms/prices.en.md`](forms/prices.en.md). Short: 4.99 dollars, seven currencies lowered by hand.
+- [ ] **COPY** Numbers and reasons: [`forms/prices.en.md`](forms/prices.en.md). In short: 4.99 dollars, and a lower price in seven currencies, typed in by hand.
 - [ ] **YOU** Submit the price, by Tue 1 June. Without an approved and published price the list for the second review does not turn green.
 - [ ] **WAIT**
 - [ ] Press **Publish** for the price too.
@@ -285,24 +298,30 @@ The technical guide, [`steam/README.md`](../README.md), has every box and every 
 
 *3 to 5 working days, up to 12 in November 2026*
 
+- [ ] **BUILD** The list ["VERIFY BEFORE RELEASE"](#verify-before-release) is done.
 - [ ] The list on the right side of the Steamworks page is completely green: build, price, trailer, achievements, five minutes played.
 - [ ] **COPY** Notes for the reviewer: [`forms/reviewer-notes.en.txt`](forms/reviewer-notes.en.txt)
 - [ ] **YOU** Press **Mark as ready for review** on Tue 8 June. The latest day is Wed 16 June. Fri 18 June and Mon 5 July are holidays in the USA.
 - [ ] **WAIT**
-- [ ] Refused? Read, repair, hand in again. You stand in the queue again. That is why it is five weeks.
-- [ ] You may keep updating the game after the approval. Small repairs only: nobody checks them for you.
+- [ ] Refused? Read why, fix it, hand it in again. Then you wait in line again. That is why the plan has five weeks here.
+- [ ] You may keep updating the game after the approval. Small fixes only: nobody checks them for you.
 
 ---
 
 ## Step 12. The last 60 days
 
-- [ ] Fri 14 May: under "Specified release date" switch from "Q3 2027" to the exact date, 13 July 2027. With 60 days or more the game can appear in Steam's personal calendar. Until this day no text of ours names the day, only "July". Now write it into the press kit too.
-- [ ] **YOU** Mid June: press "Request Steam Product Keys" and ask for about 50 of the kind "Release State Override", for people who may play before the release. Only the account that asked can download them. Send them to those who liked the demo, and to press. **COPY** [`launch/mails.en.md`](launch/mails.en.md)
-- [ ] **COPY** Mid June as well: Curator Connect on the Steamworks page of the game. Up to 100 Steam curators get the game, without keys. Text: [`launch/mails.en.md`](launch/mails.en.md#4-for-steam-curators), number 4.
-- [ ] Tue 29 June: from now on the date stands. A delay of more than 24 hours throws the game out of the calendar. **COPY** Third devlog: [`launch/devlogs.en.md`](launch/devlogs.en.md#devlog-3)
+### 12a. May and June
+
+- [ ] Fri 14 May: under "Specified release date" switch from "Q3 2027" to the exact date, 13 July 2027. With 60 days or more to go, the game can appear in the calendar that Steam shows each player. Write the date into the press kit too: until this day our texts only say "July".
+- [ ] **YOU** Mid June: "Request Steam Product Keys", about 50 of the kind "Release State Override", for people who may play before the release. Only the account that asked can download them. **COPY** [`launch/mails.en.md`](launch/mails.en.md), numbers 2 and 3.
+- [ ] **COPY** Mid June: Curator Connect. Up to 100 curators, people who recommend games on Steam, get the game without keys. [`launch/mails.en.md`](launch/mails.en.md#4-for-steam-curators), number 4.
+
+### 12b. The last two weeks
+
+- [ ] Tue 29 June: from now on the date is fixed. A delay of more than 24 hours throws the game out of the calendar. **COPY** Third devlog: [`launch/devlogs.en.md`](launch/devlogs.en.md#devlog-3)
 - [ ] Is the launch discount set?
+- [ ] **COPY** Save the announcement as a draft, in the same place as the devlogs: [`launch/announcement.en.txt`](launch/announcement.en.txt) and [`launch/announcement.es.txt`](launch/announcement.es.txt). The first line is the title.
 - [ ] In the last three days do not touch the trailers. While one is being converted, the game cannot come out.
-- [ ] **COPY** Prepare the announcement as a draft: [`launch/announcement.en.txt`](launch/announcement.en.txt)
 
 ---
 
@@ -310,34 +329,27 @@ The technical guide, [`steam/README.md`](../README.md), has every box and every 
 
 *Tuesday 13 July 2027, 10:00 Pacific*
 
-| Where | Time |
-|---|---|
-| Los Angeles, Tijuana | 10:00 |
-| Mexico City, Guatemala, San José | 11:00 |
-| Bogotá, Lima, Quito, Panama | 12:00 |
-| Santiago, Caracas, La Paz, New York | 13:00 |
-| Buenos Aires, Montevideo, São Paulo | 14:00 |
-| Madrid | 19:00 |
+That is 11:00 in Mexico City, Guatemala and San José (Costa Rica), 12:00 in Bogotá, Lima, Quito and Panama, 13:00 in Santiago, Caracas, La Paz and New York, 14:00 in Buenos Aires, Montevideo and São Paulo, 19:00 in Madrid.
 
-A Tuesday during the office hours of Steam, so that somebody is there if a button does not work.
+It is a Tuesday during Steam's office hours, so that somebody is there if a button does not work.
 
 - [ ] One hour before: price, discount, final build on `default`, phone charged.
-- [ ] **YOU** Press **Release App**, then **Publish Now**, then **Release Now**. Nobody does it for you, also not at midnight.
+- [ ] **YOU** Press **Release App**, then **Publish Now**, then **Release Now**. The game does not come out by itself.
 - [ ] Ten minutes later: look at the page in a private window. Ask a friend to buy it and to tell you if it starts.
-- [ ] Steam mails everybody who has the game on the wishlist. You do nothing for that.
+- [ ] Steam emails everybody who has the game on the wishlist. You do nothing for that.
 - [ ] **COPY** Publish the announcement, and number 10 from [`launch/posts.en.md`](launch/posts.en.md).
-- [ ] Stay two hours for questions. Then eat something.
+- [ ] Stay two hours for questions.
 
 ---
 
 ## Step 14. The first week
 
-- [ ] Every morning: forum, mailbox, reviews. In this order: does not start, loses progress, everything else.
-- [ ] Put the repairs into one or two updates, not into ten. After each one write two lines about it.
-- [ ] Never argue with a review. If somebody reports a bug in one, you may answer once: "Repaired today, thank you."
-- [ ] Some refunds are normal, also from people who liked it.
+- [ ] Every morning: forum, email, reviews. Fix things in this order: the game does not start, it loses progress, everything else.
+- [ ] Put the fixes into one or two updates, not into ten. After each one write two lines about it.
+- [ ] Never argue with a review. If somebody reports a bug in one, you may answer once: "Fixed today, thank you."
+- [ ] Some refunds are normal, even from people who liked it.
 - [ ] Do not ask for reviews inside the game and do not trade anything for them. Valve forbids both.
-- [ ] Mails that ask for free keys "for my 2 million followers": most are resellers. Offer the demo.
+- [ ] Emails that ask for free keys "for my 2 million followers": most are resellers. Offer the demo.
 - [ ] Take one day off.
 
 ---
@@ -346,16 +358,14 @@ A Tuesday during the office hours of Steam, so that somebody is there if a butto
 
 - [ ] Tue 27 July: the launch discount ends by itself.
 - [ ] End of August: the first money, if at least 100 dollars are waiting. It counts as income where you live. Spend twenty minutes with an accountant before that.
-- [ ] From Thu 26 August: the next discount of your own is possible. 20% or more sends a mail to the wishlists.
+- [ ] From Thu 26 August: the next discount of your own is possible. With 20% or more, Steam emails everybody who has the game on the wishlist.
 - [ ] First big sale: autumn 2027, not dated yet.
-- [ ] A real update (a language, more nights in Insomnia) can use one of five "Update Visibility Rounds". Do not waste them on repairs.
-- [ ] Middle of March 2028: if you live outside the USA, Valve sends you the form 1042-S. It says what was earned and held back in the USA. The accountant wants it.
+- [ ] If you ever make a real update (new lamps, another language), it can use one of five "Update Visibility Rounds". Then Steam shows it on its front page for a while. Do not waste them on small fixes.
+- [ ] Middle of March 2028: if you live outside the USA, Valve sends you the form 1042-S. It says what was earned in the USA and how much was withheld. The accountant wants it.
 
 ---
 
 ## Calendar, plan B
-
-Counted backwards from the release, written forwards.
 
 | Day | What |
 |---|---|
@@ -369,17 +379,17 @@ Counted backwards from the release, written forwards.
 | Tue 13 April | Hand in the demo |
 | Fri 23 April | Registered for Next Fest. It closes on Sun 25 April |
 | Mon 3 May | Valve collects trailers |
-| **Tue 4 May** | **Our demo goes public.** Mails, second devlog |
+| **Tue 4 May** | **Our demo goes public.** Emails, second devlog |
 | Mon 10 May | Last day for a demo that the press should see |
 | Fri 14 May | Exact date public, 60 days before the release |
 | Mon 24 May | Last day to hand in any demo |
 | Tue 1 June | Submit the price |
 | Thu 3 June | Press can look at the demos |
 | **Tue 8 June** | **Hand in the final game,** five weeks before the release |
-| Mon 14 to Mon 21 June | Next Fest. Mail to press, keys, curators |
+| Mon 14 to Mon 21 June | Next Fest. Email to press, keys, curators |
 | Wed 16 June | Last sensible day to hand in the game |
 | Thu 24 June to Thu 8 July | Summer Sale, without us. It ends five days before our release |
-| Tue 29 June | The date cannot move any more. Third devlog |
+| Tue 29 June | The date cannot move anymore. Third devlog |
 | **Tue 13 July 2027** | **Release, 10:00 Pacific** |
 | Tue 27 July | The launch discount ends |
 
@@ -396,12 +406,12 @@ If you start a week later, only the lines up to the first upload move. Everythin
 | Tue 9 March | Submit the price |
 | **Tue 16 March** | **Hand in the final game** |
 | Fri 26 March | Last sensible day to hand in the game |
-| Tue 6 April | The date cannot move any more |
+| Tue 6 April | The date cannot move anymore |
 | **Tue 20 April 2027** | **Release, 10:00 Pacific** |
 | Tue 4 May | The launch discount ends |
 | from Thu 24 June | Summer Sale, with a discount if you like |
 
-The weak point: if the page is not public on 19 February, the date has to move. Rule: day of the page plus 60 days, then the next Tuesday. And the demo comes out with nobody watching.
+The weak point: if the page is not public on 19 February, the date has to move. The rule: 60 days after the page went up, then the next Tuesday. And without Next Fest, hardly anybody will find the demo.
 
 ---
 
@@ -409,31 +419,33 @@ The weak point: if the page is not public on 19 February, the date has to move. 
 
 | What | Dollars |
 |---|---|
-| Fee for the game | 100, comes back after 1,000 taken in |
-| Cover picture by a person | 0 or about 400 to 1,000 |
-| Trailer | 0 if we cut it ourselves |
+| Fee for the game | 100, you get it back after the first 1,000 |
+| Cover picture | 0, it is finished |
+| Trailer | 0, it is made from the game |
 | Signature for Windows | open, see below |
 | Music, fonts, tools | 0 |
 
-**Signature for Windows.** Windows 11 can stop programs that have none, even when they come from Steam. Steam does not ask for a signature. The cheap offer from Microsoft (from 10 dollars a month) takes private persons only in the USA and Canada; other providers have to be compared. **BUILD** This has to be tried on a real Windows 11 before anybody pays.
+Only if you want a person to paint the cover again: that costs money and some weeks. We have asked nobody yet, so get two or three quotes. What to send them: [`art/capsule-brief.en.md`](art/capsule-brief.en.md).
+
+**Signature for Windows.** It is a digital stamp that says who made a program. Windows 11 can stop programs without one, even when they come from Steam. Steam does not ask for it. Microsoft's cheap offer (from 10 dollars a month) takes private persons only in the USA and Canada; the others still have to be compared. **BUILD** Try it on a real Windows 11 before anybody pays.
 
 ## What can go wrong
 
 | What | Then |
 |---|---|
 | Valve needs more than 30 days | Plan B has weeks of room. Keep working on the demo |
-| The page is refused | Repair, hand in again. Costs a week |
+| The page is refused | Fix it, hand it in again. Costs a week |
 | The game review takes 12 working days | That is what the five weeks are for |
-| The demo is not ready | October instead of June. The release moves behind it |
-| Few wishlists | Normal for a first game. A few hundred in the first weeks is good. Games that earned 10,000 dollars and more typically had about 8,000 on release day. Release anyway |
-| You lose the fun | Leave the page up, take a month. A date that is not public yet can move as often as you like |
+| The demo is not ready | Next Fest in October instead of June, and the release after that |
+| Few wishlists | Normal for a first game. Games that earned between 10,000 and 249,000 dollars got about 80 to 440 when their page went up and had about 8,000 on release day. Release anyway |
+| It stops being fun | Leave the page up, take a month off. A date that is not public yet can move as often as you like |
 
 ## If a button is called something else by now
 
 Valve's own pages, in English. They open without a login.
 
 - Signing up: [partner.steamgames.com/doc/gettingstarted/onboarding](https://partner.steamgames.com/doc/gettingstarted/onboarding)
-- Editing the page: [partner.steamgames.com/doc/store/editing](https://partner.steamgames.com/doc/store/editing)
+- Editing the page: [partner.steamgames.com/doc/store/page](https://partner.steamgames.com/doc/store/page)
 - Both reviews: [partner.steamgames.com/doc/store/review_process](https://partner.steamgames.com/doc/store/review_process)
 - Coming Soon: [partner.steamgames.com/doc/store/coming_soon](https://partner.steamgames.com/doc/store/coming_soon)
 - Demo: [partner.steamgames.com/doc/store/application/demos](https://partner.steamgames.com/doc/store/application/demos)
@@ -441,3 +453,54 @@ Valve's own pages, in English. They open without a login.
 - Price: [partner.steamgames.com/doc/store/pricing](https://partner.steamgames.com/doc/store/pricing)
 - Keys: [partner.steamgames.com/doc/features/keys](https://partner.steamgames.com/doc/features/keys)
 - Release: [partner.steamgames.com/doc/store/releasing](https://partner.steamgames.com/doc/store/releasing)
+
+---
+
+## VERIFY BEFORE RELEASE
+
+For whoever builds the game. Our texts promise these things, and nobody has seen them yet where it counts: in the finished program, on a real Windows computer, inside Steam. As of 28 December 2026.
+
+If one of them turns out wrong, change the texts too. Which ones: [`README.md`](README.md#if-something-changes-in-the-game), "If something changes in the game".
+
+### Before the page goes public (step 6)
+
+- [ ] **One version.** The newest game, without the old story week, is on a branch of its own: `build/next`. It has to become the main branch before anything goes to Steam. Then count again what the page says: [`page/fields.en.md`](page/fields.en.md#2-the-facts-on-the-page-and-where-they-come-from), section 2.
+- [ ] **"One run takes 20 to 30 minutes."** An estimate. Step 3 measures it.
+- [ ] **Pictures.** Eight screenshots, the trailer and the three pictures in the page text. They show the version that will be uploaded.
+- [ ] **Preview.** The three pictures show up in it. The code `{STEAM_APP_IMAGE}`, which puts them into the text, is not in Valve's documents.
+- [ ] **System requirements.** The numbers in brackets are guesses. How to measure them: [`forms/system-requirements.en.md`](forms/system-requirements.en.md#measure-this-before-the-numbers-go-public), last section.
+
+### Before the first upload (step 7, Tue 9 March)
+
+- [ ] **Names.** Studio, folder of the saves and AppID are placeholders in `electron/config.cjs`. The studio name has a second place in `src/content/credits.ts`.
+- [ ] **Two languages.** The menu still offers Portuguese, Chinese and Japanese, and only about 280 of 2,200 texts are translated. A player whose Steam speaks one of these gets it without asking. They have to go.
+
+### Before the demo is handed in (step 8, Tue 13 April)
+
+- [ ] **The demo itself.** Today `npm run build:demo` still makes the whole game. What it has to be: step 8a.
+- [ ] **Its files** hold no scene, no line, no picture and no ending from after the fourth night.
+- [ ] **What moves along.** Play the demo to the end, then start the full game on the same computer, both installed from Steam. The mouth is there, and everything that was unlocked. On another computer nothing moves, and our texts say so.
+- [ ] **How long it takes.** Time three people who have never seen it. The number is still missing in [`launch/mails.en.md`](launch/mails.en.md#1-to-a-small-streamer), number 1.
+
+### Before the game is handed in (step 11, Tue 8 June)
+
+- [ ] **It starts from Steam** on a real Windows 10 and a real Windows 11 that never had it, also with Smart App Control switched on. If Steam is in Spanish, the game is too.
+- [ ] **Achievements** pop up in Steam, each with its own picture.
+- [ ] **Cloud:** a run moves from one computer to another. **Controller:** a whole night without a mouse, quitting included. What does not work gets no tick on the page.
+- [ ] **Flashes and shaking,** both switched off: seven scenes, the power outage, eight lamps at once, the photo after her mouth has been drawn.
+- [ ] **At most three flashes in a second** for the whole picture. The content survey promises it, and so far only the code was read. Film a jackpot and a power outage, then count.
+- [ ] **Accessibility.** Every tick from [`page/fields.en.md`](page/fields.en.md#9-accessibility-optional-two-minutes), section 9, tried by hand.
+- [ ] **Notes for the reviewer.** Do what they say: start, quit, first achievement, first ending, and the late nights with `--all-nights`. That start option was added on 28 December, and nobody has tried it in Steam yet.
+- [ ] **Content survey.** The lines it quotes are still in the game.
+- [ ] **Keys.** F11, Alt+F4, Esc, H and `--safe-graphics` do what the notes for the reviewer say. In Steam, F12 takes a picture.
+- [ ] **Offline.** Ten minutes with the Wi-Fi off.
+- [ ] **Privacy.** The folders and `game.log` hold what [`forms/privacy.en.txt`](forms/privacy.en.txt) says.
+- [ ] **Devlogs.** If the rules changed, try their numbers again: [`launch/devlogs.en.md`](launch/devlogs.en.md#if-the-game-changes), last section.
+
+### What nobody can look up from outside
+
+- The exact wording of the survey, the controller questions and the tax form. You see them after the login.
+- A minimum age for partners, and a second fee for the demo. Valve's pages name neither.
+- How long sign-ups take in January. The rule is 15 to 30 days. In November it was more.
+- The final age ratings. The survey works them out.
+- How far pictures and music from AI tools are protected by copyright. It differs by country.

@@ -9,10 +9,10 @@ Se llama Lumi. Tiene 26 años, tiene alas y vino por las lámparas. Tú vienes e
 
 [h2]Cómo se juega una ronda[/h2]
 [olist]
-[*]Ella tiene seis imágenes y un Apagón. Toma una carta. Una imagen encuentra su pareja y carga tus lámparas. El Apagón lo apaga todo.
-[*]Antes de cada carta, partes de ella señalan una y juran que ESA es el Apagón: la boca, los ojos, las antenas, las alas. Algunas mienten. Una mentira es buena noticia: esa carta es segura.
+[*]Ella tiene seis imágenes y un Apagón. Toma una carta. Una imagen encuentra su pareja y hace luz con tus lámparas. El Apagón lo apaga todo.
+[*]Antes de cada carta, partes de ella señalan una y juran que ESA es el Apagón: la boca, los ojos, las antenas, las alas. Algunas mienten. Una mentira es buena noticia: esa carta es segura. Sigue a la mentirosa.
 [*]Cada mentira que atrapas le da más fuerza a tu luz, y la siguiente vale más.
-[*]¿Una carta más, o ya alcanza? Baja el interruptor y toda esa luz se le sube a la cabeza.
+[*]¿Una carta más, o con eso basta? Baja el interruptor y toda esa luz se le sube a la cabeza.
 [*]Cuando se le llena la cabeza, se queda dormida en tu mesa a media pala
 [/olist]
 
@@ -21,18 +21,19 @@ Se vale contar. Una libretita te dice qué le queda a cada parte bajo la manga, 
 [img]{STEAM_APP_IMAGE}/extras/02_lights.png[/img]
 
 [h2]Luego te vas de compras[/h2]
-Entre noche y noche, un señor llamado Watt vende luz y la cobra en polvo de las alas de ella. Tienes ocho lugares y demasiadas ideas. El fantasma paga por las cartas de las que nadie ha dicho nada. A la calabaza le cae bien la gente que no le hace caso a Lumi. El foco con cinta duplica todo, hasta que pierdes una vez. El orden importa. El labial también: una lámpara con beso trabaja doble, hasta que se apaga.
+Entre noche y noche, un señor llamado Watt vende lámparas y las cobra en polvo de las alas de ella. Tienes ocho sóquets y demasiadas ideas. La luz de noche paga por las cartas de las que nadie ha dicho nada. A la calabaza le cae bien la gente que no le hace caso a Lumi. El foco con cinta duplica todo, hasta que pierdes una vez. El orden importa. El labial también: una lámpara con beso trabaja doble, hasta que se apaga.
 
-Empiezas con veinte watts. Si tu serie de luces es buena, terminas con un número que no cabe en el recibo de la luz.
+La primera noche se duerme con 60 watts. En la séptima hacen falta 120,000. Si tu serie de luces es buena, terminas con un número que no cabe en el recibo de luz.
 
 [h2]Qué trae[/h2]
 [list]
-[*][b]Una partida, de 20 a 30 minutos.[/b] Siete noches, y ella entrena todos los días. No hay dos partidas iguales, y la siguiente está a un clic.
-[*][b]71 lámparas, 12 trucos y 8 calcomanías[/b] que se encienden entre sí.
-[*][b]16 reglas de la casa.[/b] Cada noche eliges una de dos. La más pesada paga.
+[*][b]Una partida, de 20 a 30 minutos.[/b] Siete noches, y ella entrena todos los días. La siguiente partida trae cartas nuevas y otras lámparas, y está a un clic.
+[*][b]71 lámparas, 12 trucos y 8 calcomanías[/b] que se prenden entre sí.
+[*][b]40 hazañas.[/b] Cada una trae algo nuevo a la tienda o al principio de una partida: una lámpara, un truco, una serie de luces. Y ahí se queda.
+[*][b]16 reglas de la casa.[/b] Desde la tercera noche, cada noche tiene una. Tú eliges entre dos, y la más mala paga.
 [*][b]7 series de luces para empezar y 8 tarifas[/b], cada una más difícil que la anterior. Después de la séptima noche puedes seguir con las noches sin fin.
 [*][b]Las luces de hoy:[/b] las mismas cartas para todo el mundo, una vez al día.
-[*][b]14 finales.[/b] Cada partida termina en un cuadro pintado, y cuál te toca depende de cómo jugaste.
+[*][b]14 finales.[/b] Cada partida termina en una imagen, y cuál te toca depende de cómo jugaste.
 [*][b]Un labial.[/b] Una noche le dibujas una boca nueva. La usa hasta que termina la semana, haya quedado como haya quedado. También habla con ella.
 [*][b]Habla dormida.[/b] Entre más luz, más dice. Todo lo que dice dormida es verdad.
 [/list]
