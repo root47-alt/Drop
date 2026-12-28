@@ -23,7 +23,7 @@ export const TABLE = {
   atWatts: t('at {watts}', 'con {watts}'),
   liesLeft: t('What she still has', 'Lo que le queda'),
   /** The first card of a round is free. Players asked: free of what? */
-  freeCard: t('The Blackout costs nothing yet', 'El Apagón todavía no cuesta nada'),
+  freeCard: t('The Blackout costs nothing yet', 'El Apagón aún no cuesta nada'),
   pickCard: t('Pick a card', 'Elige una carta'),
   /** Before she points: so nobody believes that a card stays in its place. */
   shuffles: t('She shuffles the cards', 'Ella baraja las cartas'),
