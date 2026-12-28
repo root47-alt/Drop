@@ -16,8 +16,8 @@ export const ON_THE_TABLE: Place = [960, 1004];
 /** The two pictures of a pair, side by side in front of her. */
 export const THE_PAIR: Place = [960, 740];
 
-/** So high stands a word that belongs to a part of her: two of them never cover each other. */
-const AS_HIGH_AS: Record<Part, number> = { antennae: 300, wings: 405, eyes: 510, mouth: 615 };
+/** So high stands a word that belongs to a part of her: two of them never cover each other, and none covers what jumps out of a lamp. */
+const AS_HIGH_AS: Record<Part, number> = { antennae: 392, wings: 476, eyes: 560, mouth: 644 };
 /** And so far from the middle of her face, to either side. */
 const BESIDE = 370;
 /** Where a word stands that belongs to a part of her: beside her face, as high as that part. */

@@ -25,6 +25,7 @@ import { isCornered } from './nerves.ts';
 import { pointAtCards } from './pointing.ts';
 import type { Step } from './steps.ts';
 import { isVisitDue, playVisit } from './visit.ts';
+import { OTHER } from './voice/room.ts';
 import { besideHer, ROOM_BESIDE_HER, THE_PAIR } from './ways.ts';
 
 /** So long "Caught!" stands beside her. */
@@ -133,13 +134,13 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   },
 
   async caught(table, { part, amps }, run) {
-    const { g, hud, lessons, mood, sounds } = table;
+    const { g, hud, lessons, mood, sounds, voice } = table;
     mood.caught();
     sounds.caught(amps);
     const word = g.tr(amps > 1 ? TABLE.inARow : TABLE.caught, { n: amps });
-    // You may still be reading the paper of a lesson on one side of her.
-    const place = besideHer(part, lessons.side === 'right' ? 'left' : 'right');
-    hud.floats.pop(word, place, 'caught', CAUGHT_MS, ROOM_BESIDE_HER);
+    // On one side of her you may still be reading the paper of a lesson, or she is going to say something there.
+    const side = OTHER[lessons.side ?? voice.nextSide ?? 'left'];
+    hud.floats.pop(word, besideHer(part, side), 'caught', CAUGHT_MS, ROOM_BESIDE_HER);
     await flyToTheMeter(table, `+${amps} A`, 'amps', run);
     hud.meter.showRow(amps);
   },

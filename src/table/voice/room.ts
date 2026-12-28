@@ -26,7 +26,7 @@ export interface Room {
 }
 
 const USUAL: Record<Tongue, Side> = { say: 'right', write: 'left' };
-const OTHER: Record<Side, Side> = { left: 'right', right: 'left' };
+export const OTHER: Record<Side, Side> = { left: 'right', right: 'left' };
 const SIDE_OF_WORD: Record<Word, Side> = { mine: 'left', yours: 'right' };
 /** These gestures are made beside her head. With all others her hands stay in front of her. */
 const SIDE_OF_HAND: { [Hands in NonNullable<Pose['hands']>]?: Side } = {
