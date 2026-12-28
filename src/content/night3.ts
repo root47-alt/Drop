@@ -185,7 +185,7 @@ export const night3: NightScript = {
       ] },
       { fx: 'fridge-shut' }, { fx: 'no-crumbs' },
     ], else: [
-      { tell: t('The toaster goes off. You did not put anything in it.', 'Salta la tostadora. Tú no le pusiste nada.') },
+      { tell: t('The toaster goes off. You did not put anything in it.', 'Salta el tostador. Tú no le pusiste nada.') },
       { say: t('Mommy made you TOAST!~ Rule three! SLOWLY!', '¡Mami te hizo pan TOSTADO!~ ¡Regla tres! ¡DESPACIO!'), pose: { eyes: 'wide', ant: 'up', body: 'lean' } },
       { ask: [
         { t: t("It's burnt. It's really good.", 'Está quemado. Está buenísimo.'), do: { trust: 1 }, then: [

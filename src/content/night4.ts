@@ -41,11 +41,11 @@ export const night4: NightScript = {
       { t: t('You were texting me from there?', '¿Me escribías desde ahí?'), then: [
         { say: t("Mommy saw your FACE when it buzzed.~ It's in the report.", 'Mami te vio la CARA cuando sonó.~ Está en el informe.'), pose: { eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'flap' } },
       ] },
-      { t: t('You could have said hello.', 'Podías haber saludado.'), do: { trust: 1 }, then: [
+      { t: t('You could have said hello.', 'Hubieras saludado.'), do: { trust: 1 }, then: [
         { say: t("I told the LAMP. I thought she'd pass it on.", 'Le avisé a la LÁMPARA. Pensé que te iba a decir.'), pose: { eyes: 'calm', mouth: 'pout', ant: 'twitch' } },
       ] },
       { t: t('What did you do up there?', '¿Qué hiciste ahí arriba?'), do: { att: 1 }, then: [
-        { say: t("There's a crack that looks like a DUCK. We got to talking.", 'Hay una grieta que parece un PATO. Nos pusimos a conversar.'), pose: { eyes: 'away', mouth: 'smile', ant: 'droop' } },
+        { say: t("There's a crack that looks like a DUCK. We got to talking.", 'Hay una grieta que parece un PATO. Nos pusimos a platicar.'), pose: { eyes: 'away', mouth: 'smile', ant: 'droop' } },
       ] },
     ] },
     { fx: 'page' }, { show: 'report' },
