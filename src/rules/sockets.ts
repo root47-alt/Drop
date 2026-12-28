@@ -35,8 +35,11 @@ export function actingLamp(run: Run, socket: number): Lamp | null {
 export const isKissed = (run: Run, socket: number): boolean =>
   run.table.kissed.includes(socket) || !!run.sockets[socket]?.underGlass;
 
-export const isLit = (run: Run, id: LampId): boolean =>
-  run.sockets.some((_, socket) => workingLamp(run, socket)?.id === id);
+/** So many sockets do the work of this lamp: its own one, and a mirror or fairy lights beside it. */
+export const timesLit = (run: Run, id: LampId): number =>
+  run.sockets.filter((_, socket) => actingLamp(run, socket)?.id === id).length;
+
+export const isLit = (run: Run, id: LampId): boolean => timesLit(run, id) > 0;
 
 export const darkSockets = (run: Run): number => run.sockets.filter((lamp) => !lamp || lamp.dark).length;
 

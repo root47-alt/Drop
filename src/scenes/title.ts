@@ -34,6 +34,7 @@ import { hangHouseLamps } from '../table/frame/houselamps.ts';
 import { goToTheTable } from '../table/frame/tothetable.ts';
 import { Sleeper } from '../table/sleeper.ts';
 import type { Strand } from '../table/strand.ts';
+import { layOutTheWaitingRun } from '../table/waiting.ts';
 import { CREAM, INK, PINK, area, ink, line, paper, ring, solid, spot, svg, swash, tape } from '../ui/scrawl.ts';
 import { credits } from './credits.ts';
 import { openOptions } from './options.ts';
@@ -81,7 +82,8 @@ let seen3 = false;
 
 /** The title: she is already at the table. The lamp cord works. `from`: the entry you come back from. */
 export async function title(g: Game, from?: string): Promise<void> {
-  if (isTimeToKnock(g.data.profile.endings)) return void g.flow(knockKnock);
+  if (!DEMO && isTimeToKnock(g.data.profile.endings)) return void g.flow(knockKnock);
+  layOutTheWaitingRun(g);
   const isFirstStart = !load('save');
   if (isFirstStart) await welcome(g);
   void getPagesReady(g);

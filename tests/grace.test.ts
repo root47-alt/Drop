@@ -27,9 +27,21 @@ describe('the grace after something new', () => {
     expect(begun('keys').pressAt(500)).toBe(true);
   });
 
-  it('never ends while somebody hammers', () => {
+  it('lasts longer while somebody hammers', () => {
     const { pressAt } = begun('keys');
-    for (let ms = 50; ms < 5000; ms += 200) expect(pressAt(ms)).toBe(false);
+    for (let ms = 50; ms < 2000; ms += 200) expect(pressAt(ms)).toBe(false);
+  });
+
+  it('locks nobody out who presses the whole time', () => {
+    const { pressAt } = begun('keys');
+    const firstThatCounts = Array.from({ length: 100 }, (_, nth) => nth * 320).find(pressAt);
+    expect(firstThatCounts).toBe(2240);
+  });
+
+  it('has no end before the page is ready, however long that takes', () => {
+    const { grace, pressAt } = begun('keys');
+    grace.begin(Infinity);
+    for (let ms = 0; ms < 60_000; ms += 320) expect(pressAt(ms)).toBe(false);
   });
 
   it('ends for whoever pressed once too early and then looks up', () => {

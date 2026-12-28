@@ -1,5 +1,7 @@
 /** The paper of the start page: what hangs on the chosen string, and what the chosen tariff adds. */
+import { FOUR_NIGHTS } from '../../content/demo.ts';
 import { START } from '../../content/frame.ts';
+import { CAN_BE_WON } from '../../edition.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { DEEDS } from '../../rules/deeds.ts';
@@ -13,9 +15,16 @@ export class Slip extends PaperSlip {
   }
 
   show(start: StringId, tariff: number): void {
+    if (!CAN_BE_WON) return this.showHowLong(start);
     const heading = this.nameOf(tariff);
     if (tariff > 1) heading.append(h('small', null, this.g.tr(START.andBefore)));
     this.write(...this.about(start), heading, h('p', null, this.g.tr(TARIFFS[tariff - 1])));
+  }
+
+  /** Instead of the only tariff: how long a run is. */
+  private showHowLong(start: StringId): void {
+    const { heading, again } = FOUR_NIGHTS;
+    this.write(...this.about(start), h('h3', null, this.g.tr(heading)), h('p', null, this.g.tr(again)));
   }
 
   /** It is not here yet. Instead of the tariff stands the deed that opens it. */

@@ -45,6 +45,7 @@ describe('her kiss', () => {
       ['gold', (run) => (run.night = 6)],
       ['cone', (run) => (run.pastRules = [])],
       ['tophat', (run) => (run.tricks = [])],
+      ['ship', () => {}],
       ['fairy', () => {}],
     ];
     for (const [lamp, change] of silent) expect(wouldKiss(lamp, change), lamp).toBe(false);
@@ -60,6 +61,7 @@ describe('her kiss', () => {
       ['cat', () => {}],
       ['lantern', (run) => putSticker(run, 'cat', 'star')],
       ['piggy', (run) => (run.dust = 3)],
+      ['ship', (run) => (run.sockets[0]!.grown = 10)],
       ['fireflies', () => {}],
       ['saver', () => {}],
     ];
@@ -70,6 +72,29 @@ describe('her kiss', () => {
     const run = tableWith(['warm', 'fairy', 'fuse', 'fairy', null, 'mirror', 'warm']);
     const inviting = run.sockets.flatMap((_, socket) => (isWorthAKiss(run, socket) ? [socket] : []));
     expect(inviting).toEqual([0, 1, 5, 6]);
+  });
+
+  /** How many lamps she kisses in the first rounds of a night with these ones. */
+  function kissesIn(lamps: LampId[], change: (run: Run) => void = () => {}): number[] {
+    const run = tableWith(lamps);
+    change(run);
+    return Array.from({ length: 4 }, () => {
+      dealRound({ run, ...SILENT });
+      return run.table.kissed.length;
+    });
+  }
+
+  it('is there once in every round, and one more time for a kissed bulb, for a mirror beside it and in a kissy night', () => {
+    const others: LampId[] = ['warm', 'red', 'rose', 'mint', 'violet'];
+    expect(kissesIn(others)).toEqual([1, 1, 1, 1]);
+    expect(kissesIn(['kisses', ...others])).toEqual([2, 2, 2, 2]);
+    expect(kissesIn(['mirror', 'kisses', ...others])).toEqual([3, 3, 3, 3]);
+    expect(kissesIn(['kisses', ...others], (run) => (run.tonight = ['kissyNight']))).toEqual([3, 3, 3, 3]);
+  });
+
+  it('stays on a lamp if she has promised more kisses than there are other lamps', () => {
+    expect(kissesIn(['warm', 'red'], (run) => (run.tonight = ['kissyNight']))).toEqual([2, 2, 2, 2]);
+    expect(kissesIn(['kisses', 'warm', 'red', 'rose'])).toEqual([2, 2, 2, 2]);
   });
 });
 
@@ -150,6 +175,7 @@ describe('a kiss under glass', () => {
     const run = shopAfterTheWeek(['genie']);
     buy(run);
     const { dust } = run;
+    run.tomorrow = [];
     startNight({ run, ...SILENT });
     expect(run.dust).toBe(dust + 6);
   });

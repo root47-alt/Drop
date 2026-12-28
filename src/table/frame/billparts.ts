@@ -1,11 +1,11 @@
-/** The parts of the electricity bill that only stand there: its head, the seven nights, and the table of her lies. */
+/** The parts of the electricity bill that only stand there: its head, the nights of the run, and the table of her lies. */
 import { BILL } from '../../content/bill.ts';
 import { RESULT, START } from '../../content/frame.ts';
+import { CAN_BE_WON, NIGHTS_HERE } from '../../edition.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { lastNightOf } from '../../rules/books.ts';
 import { PARTS, type Part, type Run } from '../../rules/model.ts';
-import { NIGHTS } from '../../rules/night.ts';
 import { stringKind } from '../../rules/strings.ts';
 import { lettering } from '../../ui/parts.ts';
 import { INK, line, ring, spot, svg } from '../../ui/scrawl.ts';
@@ -17,27 +17,34 @@ export const LOST_RED = '#d9155a';
 
 export function headOf(g: Game, { start, tariff }: Run): HTMLElement {
   const string = g.tr(stringKind(start).name);
+  const withWhat = CAN_BE_WON ? `${string}, ${g.tr(START.tariff, { n: tariff })}` : string;
   return h(
     'header',
     null,
     h('h2', null, lettering(g.tr(RESULT.bill), 4, 0.6)),
-    h('p.one-line', null, `${string}, ${g.tr(START.tariff, { n: tariff })}`),
+    h('p.one-line', null, withWhat),
   );
 }
 
-/** Seven moons: full for a night that was won, crossed out for the one that was not, and what was missing in it. */
+/** The moons of all nights, and below them how far you came and what was missing. */
 export function nightsOf(g: Game, run: Run): HTMLElement {
-  const last = lastNightOf(run);
-  const won = nightsWonIn(run);
-  const moons = Array.from({ length: NIGHTS }, (_, night) =>
-    moon(night < won ? 'won' : night < last ? 'lost' : 'ahead', night),
-  );
+  const night = g.tr(RESULT.night, { n: lastNightOf(run) });
   return h(
     'section.fr-nights',
     null,
-    h('span.fr-moons', { html: moons.join('') }),
-    h('div.fr-howfar', null, h('strong', null, g.tr(RESULT.night, { n: last })), missing(g, run)),
+    moonsOf(run, NIGHTS_HERE),
+    h('div.fr-howfar', null, h('strong', null, night), missing(g, run)),
   );
+}
+
+/** One for each of so many nights: full if it was won, crossed out if not, and pale if it is still ahead. */
+export function moonsOf(run: Run, nights: number): HTMLElement {
+  const last = lastNightOf(run);
+  const won = nightsWonIn(run);
+  const moons = Array.from({ length: nights }, (_, night) =>
+    moon(night < won ? 'won' : night < last ? 'lost' : 'ahead', night),
+  );
+  return h('span.fr-moons', { html: moons.join('') });
 }
 
 /** Whoever gave up does not want to know. */

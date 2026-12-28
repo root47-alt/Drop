@@ -32,6 +32,12 @@ export type Way = 'up' | 'left' | 'right';
 /** The tube is painted on the stage. The numbers below it are as wide as this. */
 const TUBE: Box = { left: 640, top: 0, right: 1280, bottom: 112 };
 
+/**
+ * The left edge of the paper about a badge. It hangs above the badges, because to the left of them is her eye. While you
+ * look for the right word, it leaves room for the tags on "Yours!".
+ */
+const BADGE_PAPER = { card: 1180, word: 1440 };
+
 export interface Thing {
   /** On the very first night it may still be missing (lessons/opening.ts). */
   place: Place;
@@ -63,9 +69,10 @@ export function paperAbout({ at, side, partOf, text }: Thing, { g, run }: CardTa
 
 export const areaOf = (g: Game, at: Thing['at']): Box => (at instanceof HTMLElement ? boxOf(g, at) : at);
 
-function things({ pockets, meter, slips, night }: Hud, { phase }: Run): Thing[] {
+function things({ pockets, meter, slips, night }: Hud, run: Run): Thing[] {
   // While the two words stand beside her, a paper to the left of the meter would lie on "Yours!".
-  const besideTheMeter = { side: phase === 'word' ? 'above' : 'left', partOf: meter.room } as const;
+  const isWord = run.phase === 'word';
+  const besideTheMeter = { side: isWord ? 'above' : 'left', partOf: meter.room } as const;
   return [
     { place: 'head', at: TUBE, side: 'below', way: 'up', text: aboutHerHead },
     { place: 'night', at: night.moons, side: 'below', way: 'left', text: aboutTheRounds },
@@ -73,7 +80,9 @@ function things({ pockets, meter, slips, night }: Hud, { phase }: Run): Thing[] 
     { place: 'dust', at: pockets.purse, side: 'left', way: 'right', text: () => tr(EXPLAIN.dust) },
     { place: 'fuse', at: pockets.fuse, side: 'left', way: 'right', text: aboutTheFuse },
     { place: 'row', at: meter.row, ...besideTheMeter, way: 'right', text: aboutTheNextLie },
-    ...meter.badges.map(aboutTheBadge),
+    ...meter.badges.map((badge) =>
+      aboutTheBadge(badge, run, { ...meter.room, left: BADGE_PAPER[isWord ? 'word' : 'card'] }),
+    ),
     { place: 'charge', at: meter.charge, ...besideTheMeter, way: 'right', text: () => tr(LESSONS.light) },
     { place: 'switch', at: meter.lever, ...besideTheMeter, way: null, text: aboutTheSwitch },
   ];
@@ -92,10 +101,15 @@ const aboutTheSwitch = (run: Run): string =>
   run.phase === 'word' ? tr(EXPLAIN.wordFirst) : tr(EXPLAIN.locked, { n: pairsBeforeTheSwitch(run) });
 
 /** A trick that has been used and waits for its moment, or the umbrella that hangs over the next Blackout. */
-function aboutTheBadge(badge: HTMLElement): Thing {
+function aboutTheBadge(badge: HTMLElement, run: Run, partOf: Box): Thing {
   const what = badge.dataset.what as Waiting;
-  const { name, text } =
-    what === 'umbrella' ? { ...stickerKind(what), text: EXPLAIN.umbrellaIsUp } : trickKind(what);
-  const says = `${tr(name)}: ${tr(text)}`;
-  return { place: 'charge', at: badge, side: 'left', way: 'right', text: () => says };
+  const { name } = what === 'umbrella' ? stickerKind(what) : trickKind(what);
+  const text = (): string => `${tr(name)}: ${whileItWaits(what, run)}`;
+  return { place: 'charge', at: badge, side: 'above', partOf, way: 'right', text };
+}
+
+function whileItWaits(what: Waiting, { table }: Run): string {
+  if (what === 'umbrella') return tr(EXPLAIN.umbrellaIsUp);
+  const { one, many } = EXPLAIN.sugarLeft;
+  return what === 'sugar' ? plural(table.magic.sweetCards, tr(one), tr(many)) : tr(trickKind(what).text);
 }

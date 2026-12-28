@@ -1,6 +1,8 @@
 /** What somebody has earned and drawn must survive every update, also what the testers of the first version have. */
 import { describe, expect, it, vi } from 'vitest';
+import { newProfile } from '../src/rules/profile.ts';
 import { newRun } from '../src/rules/run.ts';
+import { layAside } from '../src/rules/waiting.ts';
 import { readSave, writeSave } from '../src/savefile.ts';
 
 /** The disk of the desktop program. */
@@ -41,13 +43,23 @@ describe('the save file', () => {
   it('begins empty, and a file of another kind counts as none', () => {
     onTheDisk({ v: 2, mouths: [SMILE] });
     const data = readSave();
-    expect(data).toMatchObject({ v: 1, table: null, mouths: [], worn: null, photos: {}, taught: [] });
+    expect(data).toMatchObject({
+      v: 1,
+      table: null,
+      waiting: null,
+      mouths: [],
+      worn: null,
+      photos: {},
+      taught: [],
+    });
     expect(data.profile.runs).toBe(0);
   });
 
   it('comes back as it was written', () => {
     const data = readSave();
     data.table = newRun(8);
+    const { waiting } = layAside(newProfile(), newRun(9));
+    data.waiting = { ...waiting, worn: { mouth: SMILE as never, forGood: false } };
     data.mouths.push(SMILE as never);
     data.settings.lang = 'es';
     writeSave(data);
@@ -71,6 +83,11 @@ describe('the save file', () => {
       ...kept,
       settings: { ...data.settings, hold: 0.6, music: 0.2 },
     });
-    expect(readSave()).toEqual({ v: 1, ...kept, settings: { ...data.settings, music: 0.2 } });
+    expect(readSave()).toEqual({
+      v: 1,
+      ...kept,
+      waiting: null,
+      settings: { ...data.settings, music: 0.2 },
+    });
   });
 });

@@ -75,8 +75,8 @@ export const HOW_IT_WORKS = {
           'Cada mentira seguida da un ampere más. La cuenta sigue en la próxima ronda.',
         ),
         small: t(
-          'You start over if she lies and you catch nothing, or with a Blackout that is not free.',
-          'Empiezas de cero si miente y no atrapas nada, o con un Apagón que no sea gratis.',
+          'You start over if she lies and you catch nothing, or when you hold the Blackout.',
+          'Empiezas de cero si miente y no atrapas nada, o cuando tienes el Apagón.',
         ),
       },
       jackpot: {

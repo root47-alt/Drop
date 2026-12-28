@@ -3,6 +3,7 @@
  * What you have is remembered with the things that you have been told already (`taught`).
  */
 import { POSTS, type Post } from '../content/newspaper.ts';
+import { isPrintedHere } from '../edition.ts';
 import type { Game } from '../game.ts';
 
 /** Three that everybody should see in the first week: her new friend, her other account, and Watt. */
@@ -11,7 +12,7 @@ const FIRST: readonly string[] = ['d1a', 'd2a', 'd3c', 'shop'];
 /** In the order in which they are printed. */
 export const ISSUES: readonly Post[] = [
   ...FIRST.flatMap((name) => POSTS.find(({ photo }) => photo === name) ?? []),
-  ...POSTS.filter(({ photo }) => !FIRST.includes(photo)),
+  ...POSTS.filter(({ photo }) => !FIRST.includes(photo) && isPrintedHere(photo)),
 ];
 
 /** This is what stands in the save as soon as somebody has this issue. */

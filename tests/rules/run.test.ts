@@ -5,7 +5,7 @@ import type { Choice, Event, Run } from '../../src/rules/model.ts';
 import { LIMITS, limitWith, NIGHTS, startNight } from '../../src/rules/night.ts';
 import { randomFrom, rollBelow } from '../../src/rules/random.ts';
 import { choices, newRun, play } from '../../src/rules/run.ts';
-import { sellingPrice } from '../../src/rules/shop.ts';
+import { fusePrice, openShop, sellingPrice } from '../../src/rules/shop.ts';
 import { HARDEST_TARIFF, termsOf } from '../../src/rules/tariffs.ts';
 import { STRING_IDS, type StringId } from '../../src/rules/strings.ts';
 import { listen, shine, tableWith } from './table.ts';
@@ -224,6 +224,30 @@ describe("Watt's lamp shop", () => {
       expect(run.dust).toBe(left);
     }
     expect(only(run, 'reroll')).toEqual([]);
+  });
+
+  it('every spare fuse is dearer than the last, or one could lose nights on purpose for ever', () => {
+    const run = inTheShop(6 + 10 + 13);
+    for (const left of [10 + 13, 13]) {
+      run.fuses = 0;
+      play(run, { do: 'buy fuse' });
+      expect([run.fuses, run.dust]).toEqual([1, left]);
+      expect(only(run, 'buy fuse'), 'nobody carries two').toEqual([]);
+    }
+    run.fuses = 0;
+    expect(fusePrice(run)).toBe(14);
+    expect(only(run, 'buy fuse')).toEqual([]);
+  });
+
+  it('sells no magnet for which her fan has no place left', () => {
+    const isSoldWith = (magnets: number): boolean =>
+      Array.from({ length: 80 }, (_, seed) => seed).some((seed) => {
+        const run = tableWith(['moon'], seed);
+        for (const picture of run.pictures.slice(0, magnets)) picture.sticker = 'magnet';
+        openShop({ run, tell });
+        return run.shop!.sticker === 'magnet';
+      });
+    expect([isSoldWith(5), isSoldWith(6)]).toEqual([true, false]);
   });
 
   it('three pockets for tricks', () => {

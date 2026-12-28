@@ -62,13 +62,18 @@ const SCENERIES: Record<CreditsKind, (g: Game, page: HTMLElement) => Scenery> = 
 
   door(g, page) {
     const atRest: Pose = { eyes: 'calm', mouth: 'smile', ant: 'up', wings: 'open' };
+    const breakfast = h('img.cr-breakfast', { src: 'art/credits/breakfast.webp', alt: '' });
     g.world.noon = 1;
     g.world.lumi.drawn = g.data.mouths.at(-1) ?? READY_MADE[4];
-    sitDown(g, { ...atRest, eyes: 'happy' });
-    page.append(h('img.cr-breakfast', { src: 'art/credits/breakfast.webp', alt: '' }));
+    sitDown(g, { ...atRest, eyes: 'happy', hands: 'chin' }); // her breakfast stands between her elbows
+    page.append(breakfast);
     g.snd.ambience('day');
     g.playMusic('knock', 1.5);
-    return { atRest, lamps: null };
+    // The plate lies on top of the picture of the room, so it has to come out of the dark by itself.
+    const comeOutOfTheDark = (): void => {
+      breakfast.style.opacity = `${1 - g.gfx.post.fade}`;
+    };
+    return { atRest, lamps: null, move: comeOutOfTheDark };
   },
 };
 

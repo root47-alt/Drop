@@ -136,6 +136,15 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  transition: translate 0.2s;
+}
+/*
+ * "Yours!" would hide them, just when it matters whether you wear the gloves. They wait below it, where nobody says the
+ * word by accident who only wants to read what they do.
+ */
+.tb.duel .tb-waiting {
+  gap: 4px;
+  translate: 14px 198px;
 }
 /* No boxes: the thing itself, with a line of light around it. */
 .tb-waiting i {

@@ -1,0 +1,58 @@
+{
+  "how": "| begins a new line, _word_ is yellow, *word* is pink, + keeps two words together. Two texts stand left and right of her face. size: how high the letters are, on a picture that is 1080 high.",
+
+  "she plays cards": {
+    "en": "SHE PLAYS CARDS|FOR YOUR _LAMPS._",
+    "es": "JUEGA CARTAS|POR TUS _LÁMPARAS._",
+    "size": 235
+  },
+  "one card": {
+    "en": "ONE CARD|TURNS THEM|_ALL+OFF._",
+    "es": "UNA CARTA|LO APAGA|_TODO._",
+    "size": { "en": 225, "es": 235 }
+  },
+  "which one": { "en": ["SHE|TELLS YOU", "_WHICH+ONE._"], "es": ["TE DICE", "_CUÁL+ES._"] },
+
+  "mouth": { "en": ["HER MOUTH", "*LIES.*"], "es": ["SU BOCA", "*MIENTE.*"] },
+  "eyes": { "en": ["HER EYES", "*LIE+TOO.*"], "es": ["SUS OJOS", "*TAMBIÉN.*"] },
+  "antennae": { "en": ["HER|ANTENNAE", "*LIE.*"], "es": ["SUS|ANTENAS", "*MIENTEN.*"] },
+  "wings": { "en": ["HER WINGS", "*LIE.*"], "es": ["SUS ALAS", "*MIENTEN.*"] },
+
+  "the switch": {
+    "en": "THEN FLIP|THE _SWITCH._",
+    "es": "Y BAJA EL|_INTERRUPTOR._",
+    "size": { "en": 270, "es": 240 }
+  },
+  "the truth": {
+    "en": "SOMETIMES|SHE TELLS|THE _TRUTH._",
+    "es": "A VECES|DICE LA|_VERDAD._",
+    "size": 230
+  },
+
+  "buy more lamps": {
+    "en": "BUY MORE|_LAMPS._",
+    "es": "COMPRA MÁS|_LÁMPARAS._",
+    "size": { "en": 300, "es": 270 }
+  },
+  "how many lamps": { "en": "71 LAMPS.", "es": "71 LÁMPARAS.", "size": 180 },
+  "how many rules": {
+    "en": "16 HOUSE RULES.",
+    "es": "16 REGLAS DE LA CASA.",
+    "size": { "en": 180, "es": 150 }
+  },
+  "one moth": { "en": ["ONE", "_MOTH._"], "es": ["UNA", "_POLILLA._"] },
+  "her mouth": { "en": "DRAW|HER _MOUTH._", "es": "DIBÚJALE|LA _BOCA._", "size": 300 },
+  "how many endings": { "en": "14 ENDINGS.", "es": "14 FINALES.", "size": 190 },
+
+  "she falls asleep": {
+    "en": "SHE FALLS ASLEEP|IN THE MIDDLE|OF A _WO_",
+    "es": "SE QUEDA DORMIDA|A MEDIA|_PALA_",
+    "size": 200
+  },
+  "wishlist": {
+    "en": "WISHLIST|IT NOW.",
+    "es": "AGRÉGALO|A TU LISTA.",
+    "size": { "en": 190, "es": 165 }
+  },
+  "out now": { "en": "OUT|NOW.", "es": "¡YA|SALIÓ!", "size": { "en": 230, "es": 230 } }
+}

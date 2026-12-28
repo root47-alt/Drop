@@ -2,13 +2,15 @@
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { COLLECTION } from '../../content/frame.ts';
-import { LAMP_IDS, lampKind, type LampId } from '../../rules/lamps.ts';
+import { CAN_BE_WON, LAMPS_HERE } from '../../edition.ts';
+import { lampKind, type LampId } from '../../rules/lamps.ts';
 import { newOnTheWall } from '../../rules/profile.ts';
 import { cable, hangsAt } from '../frame/garland.ts';
 import { hangingLamp, setLook, swing } from '../frame/hanglamp.ts';
 import { moonFor } from '../frame/moon.ts';
 import { FrameSounds } from '../frame/sounds.ts';
 import type { Board, Exhibit, State } from './exhibit.ts';
+import { colourOf } from './lampcolour.ts';
 import { LOOKS, lampOnCord } from './oncord.ts';
 import type { Showcase } from './showcase.ts';
 import { linesAbout, stateOf } from './wares.ts';
@@ -38,8 +40,8 @@ export class LampWall implements Board {
   ) {
     this.sounds = new FrameSounds(g.snd);
     this.fresh = newOnTheWall(g.data.profile);
-    const { cables, size } = bestFor(LAMP_IDS.length);
-    const buttons = shareOut(LAMP_IDS, cables).flatMap((lamps, nth) => {
+    const { cables, size } = bestFor(LAMPS_HERE.length);
+    const buttons = shareOut(LAMPS_HERE, cables).flatMap((lamps, nth) => {
       const top = WALL.top + (nth * WALL.height) / cables;
       const row = h('div.co-cable', { style: `left:${WALL.left}px;top:${top}px` });
       const hung = lamps.map((id, place) => this.hang(id, (place + 0.5) / lamps.length, size));
@@ -47,7 +49,7 @@ export class LampWall implements Board {
       this.el.append(row);
       return hung;
     });
-    const yours = LAMP_IDS.findIndex((id) => this.stateOf(id) === 'yours');
+    const yours = LAMPS_HERE.findIndex((id) => this.stateOf(id) === 'yours');
     this.first = buttons[Math.max(0, yours)];
     if (this.fresh.length) void this.lightUp();
   }
@@ -93,7 +95,9 @@ export class LampWall implements Board {
 
   private exhibit(id: LampId): Exhibit {
     const state = this.stateOf(id);
-    const lines = linesAbout(this.g, lampKind(id), state, this.herSleep(id));
+    const lamp = { ...lampKind(id), sign: colourOf(this.g, id) };
+    const herSleep = CAN_BE_WON ? [this.herSleep(id)] : [];
+    const lines = linesAbout(this.g, lamp, state, ...herSleep);
     return { state, things: [lampOnCord(id, state)], lines };
   }
 

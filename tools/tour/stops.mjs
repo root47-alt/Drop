@@ -125,7 +125,8 @@ export const STOPS = {
     Array.from({ length: NIGHTS }, (_, night) => [
       `visit${night + 1}`,
       async (visitor) => {
-        await visitor.open(`table=7&visit=${night + 1}`);
+        // Whoever has seen all scenes gets only this one, and not the one of the first night after it.
+        await visitor.open(`table=7&visit=${night + 1}`, PLAYED_A_LOT);
         await visitor.read();
       },
     ]),

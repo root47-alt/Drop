@@ -3,8 +3,8 @@
  * from one to the other, so everything they show is fetched while the player still looks at the title.
  */
 import { loadGestures } from '../../art/load.ts';
+import { LAMPS_HERE } from '../../edition.ts';
 import type { Game } from '../../game.ts';
-import { LAMP_IDS } from '../../rules/lamps.ts';
 import { lampUrl } from '../lampart.ts';
 import { Sleeper } from '../sleeper.ts';
 import { loadLampMeasures } from './hanglamp.ts';
@@ -16,7 +16,7 @@ let ready: Promise<unknown> | null = null;
 const pictures: HTMLImageElement[] = [];
 
 export function getPagesReady(g: Game): Promise<unknown> {
-  const urls = [...PAINTINGS, ...LAMP_IDS.map(lampUrl)];
+  const urls = [...PAINTINGS, ...LAMPS_HERE.map(lampUrl)];
   return (ready ??= Promise.all([loadLampMeasures(), Sleeper.load(g), herHands(g), ...urls.map(load)]));
 }
 

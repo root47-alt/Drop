@@ -3,9 +3,11 @@
  * While you touch something that needs a word (a new lamp, the photo, the endless nights), that word lies in its place.
  */
 import { BILL } from '../../content/bill.ts';
+import { ON_ITS_WAY } from '../../content/collection.ts';
 import { COUNTER } from '../../content/counter.ts';
 import { RESULT } from '../../content/frame.ts';
 import { GOALS } from '../../content/goals.ts';
+import { CAN_BE_WON } from '../../edition.ts';
 import { clear, h } from '../../engine/dom.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
@@ -55,7 +57,8 @@ export class WhatNext {
     news: News,
   ) {
     const aims = aimsOf(news);
-    const lines = [...aims.map((aim) => this.aimLine(aim)), ...this.lastLines(news, aims)];
+    const lastLines = CAN_BE_WON ? this.lastLines(news, aims) : this.orNothing(aims);
+    const lines = [...aims.map((aim) => this.aimLine(aim)), ...lastLines];
     this.toDo = onPaper(h('div.gl.wn-todo', null, h('h2', null, g.tr(GOALS.toDo)), ...lines), {
       seed: 12,
       torn: 'b',
@@ -126,6 +129,11 @@ export class WhatNext {
     ].filter((line) => !!line);
     for (const line of lines) line.classList.add('wn-last');
     return lines;
+  }
+
+  /** Where nobody can win, there are no brighter endings and no moons either. */
+  private orNothing(aims: readonly Aim[]): HTMLElement[] {
+    return aims.length ? [] : [h('p.gl-goal', null, h('span', null, this.g.tr(ON_ITS_WAY.nothingToDo)))];
   }
 
   private pictureLine(id: EndingId, heading: T): HTMLElement {
