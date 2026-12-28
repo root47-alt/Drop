@@ -29,6 +29,8 @@ const REACH = 84;
 
 export class Strand implements Lights {
   readonly hangings = SOCKET_PLACES.map(() => new Hanging());
+  /** A short cord has fewer sockets than there is room for. */
+  private sockets = SOCKET_PLACES.length;
   /** 1 as long as there is power, 0 when it fails. */
   power = 1;
   private powerNow = 1;
@@ -65,6 +67,7 @@ export class Strand implements Lights {
 
   /** Hangs up what the run has. */
   show(run: Run): void {
+    this.sockets = run.sockets.length;
     this.hangings.forEach((hanging, socket) => {
       const lamp = run.sockets[socket] ?? null;
       hanging.lamp = lamp?.id ?? null;
@@ -77,6 +80,7 @@ export class Strand implements Lights {
   /** Hangs up these lamps, all of them lit, with nothing that belongs to a game. */
   hang(lamps: readonly LampId[]): void {
     this.isDecoration = true;
+    this.sockets = SOCKET_PLACES.length;
     this.power = this.powerNow = 1;
     this.hangings.forEach((hanging, socket) => {
       hanging.lamp = lamps[socket] ?? null;
@@ -158,7 +162,7 @@ export class Strand implements Lights {
 
   /** The socket under the pointer, or -1. */
   hit(p: Pt): number {
-    const distances = this.hangings.map((_, socket) => {
+    const distances = this.hangings.slice(0, this.sockets).map((_, socket) => {
       const [x, y] = this.at(socket);
       return Math.hypot(p.x - x, (p.y - y) * 0.8);
     });
@@ -179,7 +183,7 @@ export class Strand implements Lights {
     this.hangings.forEach((hanging, socket) => {
       const picture = this.pictureOf(hanging);
       if (picture) this.drawLamp(hanging, picture, SOCKET_PLACES[socket]);
-      else this.drawEmptySocket(SOCKET_PLACES[socket]);
+      else if (socket < this.sockets) this.drawEmptySocket(SOCKET_PLACES[socket]);
     });
     this.current.draw((x, y, size, colour, alpha) => {
       const [at, height] = apply(view, x, y);
