@@ -77,9 +77,9 @@ export const edges = (p: readonly P2[], w: number, seed: number, over = 6, c = I
 
 // ---------------------------------------------------------------- paper
 export interface Sheet {
-  seed?: number; fill?: string; ink?: string; /** Sides that were torn instead of cut: any of t r b l. */ torn?: string; /** Distance of the ruled lines. */ ruled?: number; /** Squared paper. */ grid?: number;
-  /** Holes of a ring binder on this side. */ holes?: 'l' | 't'; /** A corner that is folded over. */ ear?: 'tl' | 'tr' | 'bl' | 'br'; /** Thickness of the outline. */ line?: number; /** How far the solid shadow falls. */ drop?: number; /** Coffee, once. */ cup?: [number, number, number]; /** How crooked the sides are. */ bow?: number; /** Leaves the shadow out. */ flat?: boolean;
-  /** A corner that somebody has eaten, and holes [x, y, size] in the middle of the page. She denies it. */ eaten?: 'tl' | 'tr' | 'bl' | 'br'; bites?: readonly [number, number, number][]; /** What is seen through the holes. */ behind?: string;
+  seed?: number; fill?: string; ink?: string; /** Sides that were torn instead of cut: any of t r b l. */ torn?: string; /** Distance of the ruled lines. */ ruled?: number;
+  /** Holes of a ring binder on this side. */ holes?: 'l' | 't'; /** Thickness of the outline. */ line?: number; /** How far the solid shadow falls. */ drop?: number; /** How crooked the sides are. */ bow?: number;
+  /** A corner that somebody has eaten, and holes [x, y, size] in the middle of the page. She denies it. */ eaten?: 'tl' | 'tr' | 'bl' | 'br'; bites?: readonly [number, number, number][];
 }
 /** The four sides as points, clockwise from the top left corner. */
 function sides(w: number, h: number, o: Sheet, m: number): P2[][] {
@@ -92,13 +92,7 @@ function sides(w: number, h: number, o: Sheet, m: number): P2[][] {
 }
 /** A piece of paper that somebody has cut, torn and used before. The drawing fills a box of w x h. */
 export function paper(w: number, h: number, o: Sheet = {}): string {
-  const s = o.seed ?? 1, m = 16, fill = o.fill ?? CREAM, c = o.ink ?? INK, lw = o.line ?? 5, drop = o.drop ?? 9, torn = o.torn ?? ''; const S = sides(w, h, o, m), fold = o.ear ? { tl: 0, tr: 1, br: 2, bl: 3 }[o.ear] : -1; let ear = '';
-  if (fold >= 0) {
-    // The corner is cut off along the fold and laid back over the page as its own mirror image.
-    const k = Math.min(78, h * 0.26), C = S[fold][0], q = (fold + 3) % 4, off = (z: P2): boolean => Math.hypot(z[0] - C[0], z[1] - C[1]) > k; S[q] = S[q].filter(off); S[fold] = S[fold].filter(off); const A = S[q][S[q].length - 1], B = S[fold][0];
-    const l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, nx = (B[1] - A[1]) / l, ny = -(B[0] - A[0]) / l, d = (C[0] - A[0]) * nx + (C[1] - A[1]) * ny, T: P2 = [C[0] - 1.86 * d * nx, C[1] - 1.86 * d * ny];
-    ear = at(poly([A, T, B]), '#d9cfe6') + line([[...A, 2], [(A[0] + T[0]) / 2 + 2, (A[1] + T[1]) / 2, lw * 0.8], [...T, lw], [(B[0] + T[0]) / 2, (B[1] + T[1]) / 2 + 2, lw * 0.8], [...B, 2]], c, s) + line([[...A, 2], [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, lw * 1.1], [...B, 2]], c, s + 1);
-  }
+  const s = o.seed ?? 1, m = 16, fill = o.fill ?? CREAM, c = o.ink ?? INK, lw = o.line ?? 5, drop = o.drop ?? 9, torn = o.torn ?? ''; const S = sides(w, h, o, m);
   const gone = o.eaten ? { tl: 0, tr: 1, br: 2, bl: 3 }[o.eaten] : -1; let crumb: P3[] = [];
   if (gone >= 0) {
     // Three or four bites, each one a hollow with a sharp point left between it and the next.
@@ -106,27 +100,26 @@ export function paper(w: number, h: number, o: Sheet = {}): string {
     for (let j = 0; j < n; j++) { const [a, b] = [P[j], P[j + 1]], l = Math.hypot(b[0] - a[0], b[1] - a[1]), mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, vx = mx - C[0], vy = my - C[1], v = Math.hypot(vx, vy) || 1; for (let i = j ? 1 : 0; i <= 7; i++) { const t = i / 7, dip = Math.sin(Math.PI * t) ** 0.7 * l * (0.36 + 0.1 * dice(j, s)); crumb.push([a[0] + (b[0] - a[0]) * t + (vx / v) * dip, a[1] + (b[1] - a[1]) * t + (vy / v) * dip, lw * (0.35 + 0.75 * Math.sin(Math.PI * t))]); } }
     S[q] = [...S[q], ...crumb.map(([x, y]) => [x, y] as P2)];
   }
-  const d = poly(S.flatMap((p, i) => (fold === (i + 1) % 4 ? p : p.slice(0, -1)))); let r = '';
-  if (!o.flat) r += `<path d="${d}" fill="${c}" transform="translate(${n1(drop * 0.72)} ${n1(drop)})"/>` + hatch(w * 0.32, h - m - 3, w * 0.5, drop + 9, c, { gap: 17, width: 3.4, seed: s, lean: 0.9 });
-  if (torn && !o.flat) r += `<path d="${d}" fill="#d8ccd9" transform="translate(2.5 3.5)"/>`; r += at(d, fill);
+  const d = poly(S.flatMap((p) => p.slice(0, -1))); let r = '';
+  r += `<path d="${d}" fill="${c}" transform="translate(${n1(drop * 0.72)} ${n1(drop)})"/>` + hatch(w * 0.32, h - m - 3, w * 0.5, drop + 9, c, { gap: 17, width: 3.4, seed: s, lean: 0.9 });
+  if (torn) r += `<path d="${d}" fill="#d8ccd9" transform="translate(2.5 3.5)"/>`; r += at(d, fill);
   const marks: string[] = []; if (o.ruled) for (let y = m + o.ruled * 1.5, i = 0; y < h - m - 14; y += o.ruled, i++) marks.push(line([[m + 12, y + wob(i, s) * 2, 1.6], [w * 0.5, y + wob(i, s + 1) * 3, 2.4], [w - m - 12, y + wob(i, s + 2) * 2, 1.4]], '#b9add6', s + i, 0.3));
-  if (o.grid) { for (let y = m + o.grid, i = 0; y < h - m - 6; y += o.grid, i++) marks.push(line([[m + 5, y + wob(i, s), 1.2], [w - m - 5, y + wob(i, s + 2), 1.2]], '#d5cde8', s + i, 0.3)); for (let x = m + o.grid, i = 0; x < w - m - 6; x += o.grid, i++) marks.push(line([[x + wob(i, s + 4), m + 5, 1.2], [x + wob(i, s + 6), h - m - 5, 1.2]], '#d5cde8', s + i, 0.3)); }
-  if (o.cup) { const [x, y, k] = o.cup; marks.push(`<g opacity=".3">${ring(x, y, k, k * 0.1, '#b0703c', s + 2, 5.6, 0.4)}${ring(x + 3, y + 1, k * 0.9, k * 0.035, '#b0703c', s + 3, 4.2, 2.2)}</g>`); } if (marks.length) r += clip(d, marks.join(''));
-  if (o.holes) { const L = o.holes === 'l' ? h : w, n = Math.max(2, Math.round(L / 150)); for (let i = 0; i < n; i++) { const p = L * ((i + 0.5) / n) + wob(i, s) * 4, x = o.holes === 'l' ? m + 27 : p, y = o.holes === 'l' ? p : m + 27; if ([o.ear, o.eaten].some((e) => e && Math.hypot(x - (e.includes('r') ? w : 0), y - (e.includes('b') ? h : 0)) < (e === o.ear ? 130 : 190))) continue; r += spot(x, y, 11, c, s + i) + ring(x + 1, y + 1, 12.5, 2.4, '#b9add6', s + i); } }
+  if (marks.length) r += clip(d, marks.join(''));
+  if (o.holes) { const L = o.holes === 'l' ? h : w, n = Math.max(2, Math.round(L / 150)); for (let i = 0; i < n; i++) { const p = L * ((i + 0.5) / n) + wob(i, s) * 4, x = o.holes === 'l' ? m + 27 : p, y = o.holes === 'l' ? p : m + 27; if (o.eaten && Math.hypot(x - (o.eaten.includes('r') ? w : 0), y - (o.eaten.includes('b') ? h : 0)) < 190) continue; r += spot(x, y, 11, c, s + i) + ring(x + 1, y + 1, 12.5, 2.4, '#b9add6', s + i); } }
   // Every side is its own stroke and shoots a little past the corner, the way a hand draws a box.
   S.forEach((p, i) => {
     if (gone >= 0 && i === (gone + 3) % 4) p = p.slice(0, p.length - crumb.length + 1); const rip = torn.includes('trbl'[i]), a = p[0], b = p[p.length - 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l, uy = (b[1] - a[1]) / l, ws = lw * (i === 1 || i === 2 ? 1.3 : 0.85); const pts = rip ? p.filter((_, j) => j % 2 === 0 || j === p.length - 1) : p;
     const q: P3[] = pts.map((z, j) => { const t = j / (pts.length - 1); return [z[0], z[1], ws * (rip ? 0.45 + 0.35 * dice(j, s + i) : 0.62 + 0.42 * Math.sin(Math.PI * t) + 0.22 * wob(j, s + i + 20))]; });
-    if (!rip && fold !== i && gone !== i) q.unshift([a[0] - ux * (3 + 7 * dice(i, s + 9)), a[1] - uy * (3 + 7 * dice(i, s + 9)), 1.2]); if (!rip && fold !== (i + 1) % 4 && gone !== (i + 1) % 4) q.push([b[0] + ux * (3 + 7 * dice(i, s + 8)), b[1] + uy * (3 + 7 * dice(i, s + 8)), 1]); r += line(q, c, s + i, 0.5);
+    if (!rip && gone !== i) q.unshift([a[0] - ux * (3 + 7 * dice(i, s + 9)), a[1] - uy * (3 + 7 * dice(i, s + 9)), 1.2]); if (!rip && gone !== (i + 1) % 4) q.push([b[0] + ux * (3 + 7 * dice(i, s + 8)), b[1] + uy * (3 + 7 * dice(i, s + 8)), 1]); r += line(q, c, s + i, 0.5);
   });
-  if (crumb.length) r += line(crumb, c, s + 5, 0.5); for (const [i, [x, y, k]] of (o.bites ?? []).entries()) r += bite(x, y, k, s + i * 7, o.behind);
-  return r + ear;
+  if (crumb.length) r += line(crumb, c, s + 5, 0.5); for (const [i, [x, y, k]] of (o.bites ?? []).entries()) r += bite(x, y, k, s + i * 7);
+  return r;
 }
 /** A hole that a moth has eaten: hollow after hollow, all the way round. */
-export function bite(x: number, y: number, r: number, seed = 1, behind = '#150b26'): string {
+function bite(x: number, y: number, r: number, seed: number): string {
   const n = 3 + Math.round(dice(1, seed) * 2), P: P3[] = [], at0 = (j: number): number => ((j + 0.34 * wob(j % n, seed + 4)) / n) * 6.283 + seed, far = (j: number): number => r * (0.5 + 0.62 * dice(j % n, seed)), tilt = wob(3, seed), long = 1 + 0.35 * dice(4, seed);
   for (let j = 0; j < n; j++) { const a0 = at0(j), a1 = j === n - 1 ? at0(0) + 6.283 : at0(j + 1), k0 = far(j), k1 = far(j + 1); for (let i = 0; i < 7; i++) { const t = i / 7, a = a0 + (a1 - a0) * t, q = (k0 + (k1 - k0) * t) * (1 + (0.3 + 0.18 * (a1 - a0) / 1.6) * Math.sin(Math.PI * t) ** 0.8), u = Math.cos(a) * q * long, v = Math.sin(a) * q * 0.86; P.push([x + u * Math.cos(tilt) - v * Math.sin(tilt), y + u * Math.sin(tilt) + v * Math.cos(tilt), 1.6 + 0.1 * r * Math.max(0, -Math.sin(a + 0.5)) + 1.6 * Math.sin(Math.PI * t)]); } }
-  return at(poly(P), behind) + line([...P, P[0]], INK, seed, 0.3);
+  return at(poly(P), '#150b26') + line([...P, P[0]], INK, seed, 0.3);
 }
 
 // ---------------------------------------------------------------- brush

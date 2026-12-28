@@ -33,14 +33,10 @@ export interface Draw {
   blend?: Blend;
   /** Light from behind: brightens edges that face (x, y), in pixels of the texture. */
   rims?: Rim[];
-  /** Darken downward: from stage y0 to y1, reaching factor k. */
-  fall?: { y0: number; y1: number; k: number };
   /** Flat silhouette of this colour instead of the picture (0..1 mix). */
   flat?: { color: RGB; k: number };
   /** Part of the texture, in 0..1. */
   uv?: [number, number, number, number];
-  /** Reveal wipe from the top (0 nothing, 1 everything), soft edge. */
-  wipe?: number;
 }
 
 export interface Post {
@@ -68,24 +64,23 @@ export class Mesh {
 }
 
 const VS = `#version 300 es
-in vec2 aPos; in vec2 aUv; uniform vec3 uA, uB; uniform vec2 uRes; uniform vec4 uUv; uniform float uFlip; out vec2 vUv; out vec2 vSt; out vec2 vQ;
-void main(){ vec2 p = vec2(dot(uA, vec3(aPos, 1.)), dot(uB, vec3(aPos, 1.))); vSt = p; vQ = aUv; vUv = mix(uUv.xy, uUv.zw, aUv); vec2 c = p / uRes * 2. - 1.; gl_Position = vec4(c.x, c.y * uFlip, 0., 1.); }`;
+in vec2 aPos; in vec2 aUv; uniform vec3 uA, uB; uniform vec2 uRes; uniform vec4 uUv; uniform float uFlip; out vec2 vUv;
+void main(){ vec2 p = vec2(dot(uA, vec3(aPos, 1.)), dot(uB, vec3(aPos, 1.))); vUv = mix(uUv.xy, uUv.zw, aUv); vec2 c = p / uRes * 2. - 1.; gl_Position = vec4(c.x, c.y * uFlip, 0., 1.); }`;
 const FS = `#version 300 es
-precision highp float; in vec2 vUv; in vec2 vSt; in vec2 vQ; out vec4 o;
-uniform sampler2D uTex; uniform vec4 uTint; uniform vec3 uGlow; uniform vec2 uTexel; uniform vec4 uRimD[3]; uniform vec3 uRimC[3]; uniform vec3 uFall; uniform vec4 uFlat; uniform float uWipe, uVivid;
+precision highp float; in vec2 vUv; out vec4 o;
+uniform sampler2D uTex; uniform vec4 uTint; uniform vec3 uGlow; uniform vec2 uTexel; uniform vec4 uRimD[3]; uniform vec3 uRimC[3]; uniform vec4 uFlat; uniform float uVivid;
 void main(){
   vec4 t = texture(uTex, vUv); if (t.a < .003) discard;
   // The pale green of hair and wings has a little less blue than the rest, and gold a lot less: gold is left alone.
   if (uVivid != 0.) { float y = max(0., min(t.r, t.g) - t.b), k = max(0., t.r - t.g), v = abs(uVivid); y = min(y, .16) * (1. - smoothstep(.18, .3, y)); t.rgb = clamp(t.rgb + v * (uVivid > 0. ? y * vec3(-1.3, .04, -.26) + k * vec3(.04, -.16, -.03) : y * vec3(-.1, -.28, .78) + k * vec3(-.08, .42, .32)), vec3(0.), vec3(t.a)); }
   vec3 c = t.rgb * uTint.rgb;
-  float f = smoothstep(uFall.x, uFall.y, vSt.y); c *= mix(1., uFall.z, f); c += uGlow * t.a; c = mix(c, uFlat.rgb * t.a, uFlat.a);
+  c += uGlow * t.a; c = mix(c, uFlat.rgb * t.a, uFlat.a);
   // Light from behind comes last, so the edge of a shape can still be seen in the dark.
   for (int i = 0; i < 3; i++) if (uRimD[i].z > 0.) {
     vec2 d = uRimD[i].xy * uTexel; float a = 0.; a += texture(uTex, vUv + d).a; a += texture(uTex, vUv + d * .66).a; a += texture(uTex, vUv + d * .33).a;
-    c += uRimC[i] * uRimD[i].z * t.a * (uRimD[i].w > 0. ? smoothstep(.24, .6, t.a - a / 3.) : 1. - a / 3.) * mix(1., uFall.z, f);
+    c += uRimC[i] * uRimD[i].z * t.a * (uRimD[i].w > 0. ? smoothstep(.24, .6, t.a - a / 3.) : 1. - a / 3.);
   }
-  float w = uWipe >= 1. ? 1. : smoothstep(uWipe * 1.12, uWipe * 1.12 - .12, vQ.y);
-  o = vec4(c, t.a) * uTint.a * w;
+  o = vec4(c, t.a) * uTint.a;
 }`;
 const PVS = `#version 300 es
 in vec2 aPos; out vec2 vUv; void main(){ vUv = aPos * .5 + .5; gl_Position = vec4(aPos, 0., 1.); }`;
@@ -199,7 +194,7 @@ export class Gfx {
     gl.uniform3f(u.uA, m[0], m[2], m[4]); gl.uniform3f(u.uB, m[1], m[3], m[5]); const v = o.uv ?? [0, 0, 1, 1]; gl.uniform4f(u.uUv, v[0], v[1], v[2], v[3]);
     const c = o.tint ?? [1, 1, 1]; gl.uniform4f(u.uTint, c[0], c[1], c[2], alpha); const l = o.glow ?? [0, 0, 0]; gl.uniform3f(u.uGlow, l[0], l[1], l[2]); gl.uniform2f(u.uTexel, 1 / t.w, 1 / t.h);
     const rd = new Float32Array(12), rc = new Float32Array(9); (o.rims ?? []).slice(0, 3).forEach((r, i) => { rd.set([r.x, r.y, r.k, r.hard ? 1 : 0], i * 4); rc.set(r.color, i * 3); }); gl.uniform4fv(u.uRimD, rd); gl.uniform3fv(u.uRimC, rc);
-    const f = o.fall; gl.uniform3f(u.uFall, f ? f.y0 : 1e6, f ? f.y1 : 2e6, f ? f.k : 1); const s = o.flat; gl.uniform4f(u.uFlat, s?.color[0] ?? 0, s?.color[1] ?? 0, s?.color[2] ?? 0, s?.k ?? 0); gl.uniform1f(u.uWipe, o.wipe ?? 1); gl.uniform1f(u.uVivid, o.vivid ?? 0);
+    const s = o.flat; gl.uniform4f(u.uFlat, s?.color[0] ?? 0, s?.color[1] ?? 0, s?.color[2] ?? 0, s?.k ?? 0); gl.uniform1f(u.uVivid, o.vivid ?? 0);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferData(gl.ARRAY_BUFFER, g.pos, gl.STREAM_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, this.ub); gl.bufferData(gl.ARRAY_BUFFER, g.uv, gl.STREAM_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.index, gl.STREAM_DRAW); gl.drawElements(gl.TRIANGLES, g.index.length, gl.UNSIGNED_SHORT, 0);
   }
