@@ -79,13 +79,11 @@ export class BigSum {
     fading.onfinish = () => this.rays.classList.add('off');
   }
 
-  /** It leaves the table. Answers what it was. */
-  clear(): string {
+  /** It leaves the table. */
+  clear(): void {
     this.hits++;
     this.el.className = 'tb-sum off';
-    const text = inEveryWatt(this.watts).join(' ');
     this.watts = 0;
-    return text;
   }
 
   /** Not before somebody needs it. */

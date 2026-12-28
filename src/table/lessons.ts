@@ -26,7 +26,8 @@ import './lessons.css';
 const ABOUT_THIS_CHOICE: ReadonlySet<LessonId> = new Set<LessonId>(['take', 'word', 'bribe', 'give']);
 /** When one of these begins, nobody reads any more. */
 const BIG_MOMENTS: ReadonlySet<Event['type']> = new Set<Event['type']>([
-  ...(['blackout', 'words', 'jackpot', 'to her head', 'she flops', 'still sober', 'lights out'] as const),
+  ...(['blackout', 'words', 'switch', 'jackpot', 'to her head'] as const),
+  ...(['she flops', 'still sober', 'lights out'] as const),
 ]);
 /** Outside of your turn the game goes on by itself, so many seconds after everybody has read the paper. */
 const A_LITTLE_LONGER = 1.5;

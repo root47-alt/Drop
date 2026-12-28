@@ -25,13 +25,13 @@
 .tb-sum.enough p {
   filter: drop-shadow(0 7px 0 #a3104f);
 }
-/* Always wider than the number, and a little lower, because her hands are right above it. */
+/* Always wider than the number. Her hands are right above it and the end of the picture is right below: there is no more room. */
 .tb-sum .star {
   position: absolute;
   left: 50%;
-  top: 60%;
-  width: calc(100% + 300px);
-  height: 210px;
+  top: 50%;
+  width: calc(100% + 320px);
+  height: 176px;
   translate: -50% -50%;
   opacity: 0;
 }

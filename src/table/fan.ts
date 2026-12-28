@@ -16,6 +16,8 @@ const GRASP: Grasp = { radius: 250, growth: 0, step: 0.205, angle: 1.34, onTable
 const MIDDLE = { x: 960, y: 744, size: 1.2 } as const;
 /** The Blackout stays between her fingers until the word is said, low enough to leave her face free. */
 const HELD = { x: 960, y: 756, size: 1.14 } as const;
+/** Out of the picture, also the ones that stood highest. */
+const BELOW_THE_PICTURE = 700;
 /** So far above the fan you still hit a card (World.cardAt), because a lifted one reaches up there. */
 const ABOVE = 56;
 /** She shuffles before almost every card, so it has to be quick: from here to there and back, and the fan opens. */
@@ -89,6 +91,20 @@ export class Fan {
     }
     hers.length = 0;
     this.tags.forget();
+  }
+
+  /**
+   * She wants her hands for something else: all cards slide off the table on your side, also a Blackout that she still
+   * holds. The next deal takes them away.
+   */
+  putAway(): void {
+    const { hers, cards, lumi } = this.world;
+    for (const id of hers) cards.get(id)!.y.to += BELOW_THE_PICTURE;
+    if (this.taken) {
+      this.taken.zone = 'fly';
+      this.taken.y.to += BELOW_THE_PICTURE;
+    }
+    lumi.hands = 'arms';
   }
 
   /** New cards flutter into her hands. */

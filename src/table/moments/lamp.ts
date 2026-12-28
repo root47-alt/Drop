@@ -19,7 +19,7 @@ export async function answerOfALamp(table: CardTable, event: LampAnswer, run: Ru
   const ms = pace.next();
   const label = flareUp(table, event, run);
   if (label) hud.floats.pop(label.text, below(table, event.socket), label.look);
-  hud.meter.show(run);
+  if (!hud.meter.isEmpty) hud.meter.show(run); // Some of them still have something to say about a lost round.
   await g.wait(ms);
 }
 
