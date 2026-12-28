@@ -192,6 +192,8 @@ export class Voice {
       if (event.type === 'points') return { ...pointing, cards: event.claims };
       if (event.type === 'words') return { ...pointing, words: event.claims.map(({ word }) => word) };
     }
+    // You have paid a part of her: the two words still stand there, with one tag more.
+    if (run.phase === 'word') return { ...pointing, words: run.table.wordClaims.map(({ word }) => word) };
     return pointing;
   }
 
