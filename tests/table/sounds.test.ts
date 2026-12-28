@@ -251,6 +251,23 @@ describe('the Blackout', () => {
     expect(big.hums).toEqual(['laugh']);
   });
 
+  it('is the only moment in which the band falls silent altogether', () => {
+    const { sounds, ducked } = listen();
+    sounds.switchDown();
+    sounds.intoHerHead(0.2, 0.9, 800);
+    sounds.chargeLost(true);
+    expect(Math.min(...ducked)).toBeGreaterThan(0);
+    sounds.blackout(true);
+    expect(ducked.at(-1)).toBe(0);
+  });
+
+  it('is as far away as before for whoever comes back to the question', () => {
+    const { sounds, muffled } = listen();
+    sounds.stillInTheDark();
+    sounds.play(0);
+    expect(muffled.at(-1)![0]).toBeGreaterThan(0.5);
+  });
+
   it('holds the breath of the band until it is decided', () => {
     for (const decide of [
       (table: TableSounds) => table.word(true),
