@@ -1,4 +1,7 @@
-/** The seven nights of the week, and how much light she can take in each of them. Five versions for every night. */
+/**
+ * The seven nights of the week. Five versions for every night, and ten for the first one: everybody hears it most.
+ * There she is not all Mommy yet, one has only just met her.
+ */
 import { t } from '../t.ts';
 import type { NightText } from '../nights.ts';
 
@@ -65,6 +68,56 @@ export const WEEK: readonly (readonly NightText[])[] = [
         'It was the butler! ...Were you still READING that?',
         '¡Fue el mayordomo! ...¿Todavía lo estabas LEYENDO?',
       ),
+    },
+    {
+      training: t(
+        'Thirty-four birthday candles. On one cake.',
+        'Treinta y cuatro velas de cumpleaños. En un solo pastel.',
+      ),
+      arrival: t(
+        "She is humming a song with somebody else's name in it.",
+        'Viene tarareando una canción con el nombre de otra persona.',
+      ),
+      sound: 'humming',
+      hello: t(
+        'Somebody blew them all OUT. And everybody CLAPPED.',
+        'Alguien las apagó TODAS. Y los demás APLAUDIERON.',
+      ),
+    },
+    {
+      training: t('The buttons of an elevator. All of them.', 'Los botones de un elevador. Todos.'),
+      arrival: t(
+        'Somewhere a man is still on his way to the fourth floor.',
+        'En algún lado un señor sigue subiendo al cuarto piso.',
+      ),
+      hello: t('Every floor, sweetie.~ Nobody got OUT.', 'Todos los pisos, mi cielo.~ No se bajó NADIE.'),
+    },
+    {
+      training: t('The little green light on a router.', 'La lucecita verde de un módem.'),
+      arrival: t(
+        'The internet in this building has been slow since noon.',
+        'En este edificio el internet anda lento desde el mediodía.',
+      ),
+      hello: t('It blinked at me all day. What does it WANT?', 'Me parpadeó todo el día. ¿Qué QUIERE?'),
+    },
+    {
+      training: t(
+        'The light in a microwave, around and around.',
+        'La luz de un microondas, vuelta tras vuelta.',
+      ),
+      arrival: t('Every three minutes she says ding.', 'Cada tres minutos dice ding.'),
+      hello: t(
+        'Three hundred times around.~ And then it was SOUP.',
+        'Trescientas vueltas.~ Y al final era SOPA.',
+      ),
+    },
+    {
+      training: t(
+        'The screen of a cash machine. It said welcome.',
+        'La pantalla de un cajero. Le dio la bienvenida.',
+      ),
+      arrival: t('She keeps saying a number. It is not hers.', 'Repite un número todo el rato. No es suyo.'),
+      hello: t('It asked for FOUR numbers. I gave it NINE.', 'Me pidió CUATRO números. Le di NUEVE.'),
     },
   ],
   // 150 W

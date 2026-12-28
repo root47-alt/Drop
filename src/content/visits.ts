@@ -221,6 +221,7 @@ const THE_SOCKET: readonly Beat[] = [
 /** The rain has moved her smile, and you paint the new one. */
 const THE_WARDROBE: readonly Beat[] = [
   { pose: { body: 'gone' } },
+  { fx: 'rain' },
   { fx: 'thunder' },
   {
     tell: t(
@@ -239,6 +240,7 @@ const THE_WARDROBE: readonly Beat[] = [
   },
   {
     say: t('Mommy IS in. Mommy would like to come OUT.', 'Mami ya está ADENTRO. Ahora quisiera SALIR.'),
+    from: 'wardrobe',
   },
   { fx: 'door' },
   { fx: 'smear' },
@@ -254,12 +256,25 @@ const THE_WARDROBE: readonly Beat[] = [
     pose: { eyes: 'wide', ant: 'flat', wings: 'fold' },
   },
   { fx: 'click' },
+  {
+    tell: t(
+      'She gives you the lipstick. The color is called MOMMY.',
+      'Te da el labial. El color se llama MAMI.',
+    ),
+    pose: { eyes: 'away' },
+  },
+  {
+    write: t(
+      'they had two left. the other one was called accountant.',
+      'solo quedaban dos. el otro se llamaba contadora.',
+    ),
+  },
   { fx: 'near' },
   { pose: { eyes: 'closed', ant: 'calm', wings: 'calm' }, ms: 500 },
   {
     tell: t(
-      'She gives you the lipstick and shuts her eyes. One line. She holds still. You did not know she could.',
-      'Te da el labial y cierra los ojos. Un solo trazo. Se queda quieta. No sabías que podía.',
+      'She shuts her eyes. One line. She holds still. You did not know she could.',
+      'Ella cierra los ojos. Un solo trazo. Se queda quieta. No sabías que podía.',
     ),
   },
   { fx: 'camera' },
@@ -306,6 +321,7 @@ const THE_CEILING: readonly Beat[] = [
       "LAMPY!~ ...Don't turn around. Mommy's making an ENTRANCE.",
       '¡LAMPARITA!~ ...No voltees. Mami está haciendo su ENTRADA.',
     ),
+    from: 'ceiling',
   },
   { fx: 'hang' },
   { pose: { body: 'sit', eyes: 'sly', mouth: 'smile', ant: 'droop', wings: 'droop' }, ms: 900 },

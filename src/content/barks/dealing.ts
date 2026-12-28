@@ -73,6 +73,22 @@ export const deal: Barks = {
       ),
       pose: STRICT,
     },
+    {
+      say: t('So many cards. Every one of them INNOCENT.', 'Cuántas cartas. Y todas INOCENTES.'),
+      pose: BLANK,
+    },
+    {
+      say: t("Go on, sweetie. Nobody's WATCHING. ...I am.", 'Anda, mi cielo. Nadie está VIENDO. ...Yo sí.'),
+      pose: SMUG,
+    },
+    {
+      say: t('Pick one. The lamp and I have a BET.', 'Escoge una. La lámpara y yo hicimos una APUESTA.'),
+      pose: SMUG,
+    },
+    {
+      say: t("I'm an open book, sweetie.~ It's FICTION.", 'Soy un libro abierto, mi cielo.~ De FICCIÓN.'),
+      pose: BEAMING,
+    },
   ],
   giggly: [
     {

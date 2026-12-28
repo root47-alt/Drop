@@ -8,7 +8,8 @@ import type { Piece } from './lumi.ts';
  * so nobody has to clear it away.
  *
  * hush = a hand over her mouth, her eyes look over it. hide = both hands on her eyes.
- * hold = a thing between thumb and finger. point = a raised finger. pinky = a promise.
+ * hold = a thing between thumb and finger. dangle = the same with a lamp, which hangs down by its cord.
+ * point = a raised finger. pinky = a promise.
  */
 export const GESTURES = [
   'chin',
@@ -16,6 +17,7 @@ export const GESTURES = [
   'hush',
   'hide',
   'hold',
+  'dangle',
   'wave',
   'heart',
   'kiss',
@@ -97,6 +99,14 @@ export const LIFE: Partial<Record<Gesture, Life>> = {
       0,
       Math.sin(s * 2.1) * 2,
       Math.sin(s * 1.7) * 0.007 + Math.sin(s * 7.4) * 0.02 * talk,
+    ],
+  },
+  dangle: {
+    elbow: [336, 772],
+    move: (s, talk) => [
+      0,
+      Math.sin(s * 2.1) * 2,
+      Math.sin(s * 1.7) * 0.008 + Math.sin(s * 7.4) * 0.016 * talk,
     ],
   },
   heart: { elbow: [262, 838], move: (s, talk) => [0, Math.sin(s * 8.5) * 1.6 * talk, 0] },

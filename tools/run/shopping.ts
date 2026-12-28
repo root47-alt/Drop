@@ -1,7 +1,7 @@
 /** What robots do at Watt's counter: some buy whatever they can pay, some try out every lamp in their head. */
-import { houseRule, payFor, type HouseRuleId } from '../../src/rules/houserules.ts';
 import { PLAIN_LAMPS, lampKind } from '../../src/rules/lamps.ts';
 import type { Choice, Lamp, Run } from '../../src/rules/model.ts';
+import { dustWith, limitWith } from '../../src/rules/night.ts';
 import { pickOne, roll, rollBelow, type RandomState } from '../../src/rules/random.ts';
 import { choices } from '../../src/rules/run.ts';
 import { rerollPrice } from '../../src/rules/shop.ts';
@@ -55,7 +55,7 @@ function buyWithAPlan(run: Run, robot: Robot): Choice {
 }
 
 /** The first free socket, else the first plain bulb, else any lamp may go. */
-function placesFor(run: Run): number[] {
+export function placesFor(run: Run): number[] {
   const free = run.sockets.indexOf(null);
   if (free >= 0) return [free];
   const plain = run.sockets.findIndex((lamp) => lamp && PLAIN_LAMPS.includes(lamp.id));
@@ -65,9 +65,8 @@ function placesFor(run: Run): number[] {
 /** The note that leaves more of her head to spare. Dust for the nasty one counts a little. */
 function betterNote(run: Run, robot: Robot): number {
   const values = run.shop!.notes.map((rules) => {
-    const limit = rules.reduce((factor, id: HouseRuleId) => factor * (houseRule(id).limit ?? 1), 1);
     const watts = valueOfString({ ...run, tomorrow: rules }, run.sockets, robot);
-    return (watts / limit) * (1 + 0.12 * payFor(rules));
+    return (watts / limitWith(run, rules)) * (1 + 0.12 * dustWith(run, rules));
   });
   return values.indexOf(Math.max(...values));
 }

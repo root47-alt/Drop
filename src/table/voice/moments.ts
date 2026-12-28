@@ -10,21 +10,9 @@ import type { LampId } from '../../rules/lamps.ts';
 import type { Part, Run } from '../../rules/model.ts';
 import { wattsOf } from '../../rules/round.ts';
 import type { Step } from '../steps.ts';
+import { moment, type ListName, type Moment, type Weight } from './moment.ts';
+import { countedOut, tooBold, tooSafe } from './nerve.ts';
 import { Story } from './story.ts';
-
-/** Big moments always get a line, others often, and the small ones now and then. */
-export type Weight = 'always' | 'often' | 'sometimes';
-
-export interface Moment {
-  /** By this name she remembers what she has said. Without a name there is only one line, for this one occasion. */
-  topic: string | null;
-  lines: Barks;
-  weight: Weight;
-  /** She speaks right before the step with this number. After the last step: how many steps there are. */
-  at: number;
-}
-
-export type ListName = Exclude<keyof typeof BARKS, 'tricks' | 'firstFlare'>;
 
 /** The more light she gets at once, the more there is to say. As parts of what she can take. */
 const MUCH_LIGHT = 0.5;
@@ -33,11 +21,14 @@ const GOOD_LIGHT = 0.12;
 const A_ROW = 3;
 const A_LONG_ROW = 5;
 
-const LAST_WORDS: readonly { overload: number; list: ListName }[] = [
-  { overload: 10, list: 'lastWordsOfTheSun' },
-  { overload: 5, list: 'lastWordsBlinding' },
-  { overload: 2, list: 'lastWordsBright' },
-  { overload: 0, list: 'lastWords' },
+/** `overload`: times what she can take. `watts`: at once, for the numbers that fill the whole paper. */
+const LAST_WORDS: readonly { overload: number; watts: number; list: ListName }[] = [
+  { overload: 5, watts: 1e9, list: 'lastWordsOfEverything' },
+  { overload: 5, watts: 1e6, list: 'lastWordsOfACity' },
+  { overload: 10, watts: 0, list: 'lastWordsOfTheSun' },
+  { overload: 5, watts: 0, list: 'lastWordsBlinding' },
+  { overload: 2, watts: 0, list: 'lastWordsBright' },
+  { overload: 0, watts: 0, list: 'lastWords' },
 ];
 const LOST_WATTS: readonly { watts: number; list: ListName }[] = [
   { watts: 100_000, list: 'lostEverything' },
@@ -61,6 +52,7 @@ export function momentsIn(steps: readonly Step[], hello: T | null = null): Momen
     lostCharge(story),
     freeBlackout(story),
     liesCaught(story),
+    tooBold(story, whenAllIsCounted(story)),
     lampsThatWorked(story),
     brokenRow(story),
     takenCard(story),
@@ -68,29 +60,25 @@ export function momentsIn(steps: readonly Step[], hello: T | null = null): Momen
   ].filter((group) => group.length > 0);
 }
 
-/** A moment that has a list of its own. */
-const moment = (list: ListName, weight: Weight, at: number): Moment => ({
-  topic: list,
-  lines: BARKS[list],
-  weight,
-  at,
-});
-
 // ------------------------------------------------------------------ a night
 
 function endOfTheNight(story: Story): Moment[] {
   const flop = story.event('she flops');
   if (flop) {
-    const { list } = LAST_WORDS.find(({ overload }) => flop.overload >= overload)!;
-    return [moment(list, 'always', story.before('she flops'))];
+    const light = story.event('to her head')?.watts ?? 0;
+    const fits = ({ overload, watts }: (typeof LAST_WORDS)[number]) =>
+      flop.overload >= overload && light >= watts;
+    return [moment(LAST_WORDS.find(fits)!.list, 'always', story.before('she flops'))];
   }
+  // You have called it a night, without playing it to the end.
+  const isEarly = !story.has('to her head') && !story.has('charge lost');
   const stays = story.event('still sober');
   if (stays) {
-    const list = stays.takes.length ? 'stillSober' : 'nothingToTake';
-    return [moment(list, 'always', story.before('still sober'))];
+    const stillHere = isEarly ? 'earlyNight' : 'stillSober';
+    return [moment(stays.takes.length ? stillHere : 'nothingToTake', 'always', story.before('still sober'))];
   }
-  if (story.has('lights out')) return [moment('lightsOut', 'always', story.before('lights out'))];
-  return [];
+  if (!story.has('lights out')) return [];
+  return [moment(isEarly ? 'earlyLightsOut' : 'lightsOut', 'always', story.before('lights out'))];
 }
 
 function beginningOfTheNight(story: Story, hello: T): Moment[] {
@@ -98,7 +86,7 @@ function beginningOfTheNight(story: Story, hello: T): Moment[] {
   return [{ topic: null, lines, weight: 'always', at: story.quietFrom(story.before('deal')) }];
 }
 
-/** Her new cards, the lamp she has kissed, or the light that is still in her ears. */
+/** Her new cards, the lamp she has kissed, or the light that is still in her ears, and what she thinks of so little of it. */
 function newRound(story: Story): Moment[] {
   if (!story.has('deal')) return [];
   const { run } = story.steps[story.before('deal')];
@@ -107,9 +95,14 @@ function newRound(story: Story): Moment[] {
   return [
     moment(isLast ? 'lastRound' : 'deal', 'often', at),
     ...(run.table.kissed.length > 0 ? [moment('kiss', 'often', at)] : []),
+    ...(story.has('night') && hasGlass(run) ? [moment('underGlass', 'often', at)] : []),
     ...ordinaryLight(story),
+    ...tooSafe(story, at),
   ];
 }
+
+/** Watt has put one of her kisses under glass, on one of your lamps. */
+const hasGlass = ({ sockets }: Run): boolean => sockets.some((lamp) => lamp?.underGlass);
 
 // ------------------------------------------------------------------ light
 
@@ -168,8 +161,11 @@ function silentHelpers(story: Story): LampId[] {
 
 const burns = (run: Run, id: LampId): boolean => run.sockets.some((lamp) => lamp?.id === id && !lamp.dark);
 
+/** What you give her: the kissed lamp, some dust, or something out of your pocket. */
 function gifts(story: Story): Moment[] {
-  if (story.has('gift')) return [moment('gift', 'always', story.after('gift'))];
+  if (story.has('gift'))
+    return [moment(story.has('words') ? 'giftForAWord' : 'gift', 'always', story.after('gift'))];
+  if (story.has('bribe')) return [moment('bribe', 'always', story.after('bribe'))];
   const used = story.event('trick');
   if (!used) return [];
   const { trick } = used;
@@ -195,8 +191,14 @@ function word(story: Story): Moment[] {
     const at = story.after('word');
     return [said.works ? moment('rightWord', 'often', at) : moment('wrongWord', 'always', at)];
   }
-  // You hold the Blackout. One of her had told you.
-  return story.has('words') && wasTold(story) ? [moment('toldYou', 'often', story.before('words'))] : [];
+  const asked = story.event('words');
+  if (!asked || !story.has('blackout')) return [];
+  // You hold the Blackout. One of her had told you, or it is not the first time.
+  const at = story.before('words');
+  return [
+    ...(wasTold(story) ? [moment('toldYou', 'often', at)] : []),
+    ...(asked.nth > 1 ? [moment('askedAgain', 'often', at)] : []),
+  ];
 }
 
 function lostCharge(story: Story): Moment[] {
@@ -207,11 +209,11 @@ function lostCharge(story: Story): Moment[] {
   const watts = wattsOf(run.table.meter);
   const { list } = LOST_WATTS.find((loss) => watts >= loss.watts)!;
   const at = story.before('charge lost');
-  const youHadAWord = run.table.returned > 0 && !isTonight(run, 'earsShut');
+  const itHasWorked = run.table.returned > 0 && !isTonight(run, 'earsShut');
   return [
     moment(list, 'always', at),
     ...(story.has('lamp out') ? [moment('kissedOut', 'always', at)] : []),
-    ...(youHadAWord ? [moment('noWord', 'always', at)] : []),
+    ...(itHasWorked ? [moment('itWorkedOnce', 'always', at)] : []),
     ...(wasTold(story) ? [moment('toldYou', 'always', at)] : []),
   ];
 }
@@ -237,6 +239,7 @@ function liesCaught(story: Story): Moment[] {
   return [
     ...(countParts(caught) > 1 ? [moment('twoAtOnce', 'often', at)] : []),
     ...(amps >= A_ROW ? [moment('inARow', amps % A_LONG_ROW === 0 ? 'always' : 'often', at)] : []),
+    ...countedOut(story, at),
   ];
 }
 

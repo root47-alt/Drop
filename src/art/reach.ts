@@ -15,6 +15,9 @@ export type Side = 1 | -1;
 /** `write` points with one finger, `flat` is the back of an open hand, `open` its palm. */
 export type HandShape = 'write' | 'flat' | 'open';
 
+/** What an arm is put together from. */
+export type ArmPart = 'upper' | 'fore' | 'hand';
+
 /** Sizes and places are in units of the master drawing, counted from the upper left corner of the picture. */
 interface Picture {
   file: string;
@@ -37,6 +40,12 @@ interface SleevePicture extends Picture {
 export type ReachFile = Record<HandShape, HandPicture> & Record<'fore' | 'upper', SleevePicture>;
 export type ReachTex = Record<keyof ReachFile, Tex>;
 
+/** How the light falls on an arm: its colour, and how deep it sinks into the dark. */
+export interface ArmLight {
+  tint: RGB;
+  flat?: { color: RGB; k: number };
+}
+
 export interface Reach {
   hand: HandShape;
   side: Side;
@@ -46,16 +55,16 @@ export interface Reach {
   shoulder: P2;
   /** Pixels for one unit of the drawing: at the hand, at the elbow and at the shoulder. What comes closer is larger. */
   size: { hand: number; elbow: number; shoulder: number };
-  tint: RGB;
-  alpha?: number;
+  light: ArmLight;
   /** How far the shadow of the hand lies below it, in pixels. None if it touches nothing. */
   shadow?: P2;
-  /** The page shows the hand itself, because it lies on something that belongs to the page. */
-  onlySleeve?: boolean;
+  /** Only these parts, if something lies between them, or if the page shows the hand itself. */
+  parts?: readonly ArmPart[];
 }
 
 /** The forearm never gets shorter than this, or the elbow would sit in the cuff. */
 const SHORTEST_FOREARM = 72;
+const WHOLE_ARM: readonly ArmPart[] = ['upper', 'fore', 'hand'];
 const COLUMNS = 2;
 const ROWS = 24;
 
@@ -73,11 +82,11 @@ export class ReachingArm {
 
   /** Returns the matrix of the picture of the hand. */
   draw(reach: Reach): Mat {
-    const { hand, side, shoulder, size, tint, alpha = 1, shadow } = reach;
+    const { hand, side, shoulder, size, light, shadow, parts = WHOLE_ARM } = reach;
     const { wrist, elbow, turn } = this.bend(reach);
-    const look = { tint, alpha };
-    this.sleeve('upper', elbow, shoulder, size.elbow, size.shoulder, side, look);
-    this.sleeve('fore', wrist, elbow, size.hand, size.elbow, side, look);
+    if (parts.includes('upper'))
+      this.sleeve('upper', elbow, shoulder, size.elbow, size.shoulder, side, light);
+    if (parts.includes('fore')) this.sleeve('fore', wrist, elbow, size.hand, size.elbow, side, light);
 
     const tex = this.tex[hand];
     const { w, touch } = this.file[hand];
@@ -93,9 +102,9 @@ export class ReachingArm {
         touch[0] * inFile,
         touch[1] * inFile,
       );
-    if (!reach.onlySleeve) {
-      if (shadow) this.gfx.sprite(tex, at(...shadow), { alpha: alpha * 0.32, tint: [0, 0, 0] });
-      this.gfx.sprite(tex, at(0, 0), look);
+    if (parts.includes('hand')) {
+      if (shadow) this.gfx.sprite(tex, at(...shadow), { alpha: 0.32, tint: [0, 0, 0] });
+      this.gfx.sprite(tex, at(0, 0), light);
     }
     return at(0, 0);
   }
@@ -126,7 +135,7 @@ export class ReachingArm {
     startSize: number,
     endSize: number,
     side: Side,
-    look: { tint: RGB; alpha: number },
+    light: ArmLight,
   ): void {
     const { from, to } = this.file[half];
     const long = Math.hypot(end[0] - start[0], end[1] - start[1]) || 1;
@@ -140,6 +149,6 @@ export class ReachingArm {
       out.x = start[0] + wayX * along - wayY * across;
       out.y = start[1] + wayY * along + wayX * across;
     });
-    this.gfx.mesh(this.tex[half], this.meshes[half], [1, 0, 0, 1, 0, 0], look);
+    this.gfx.mesh(this.tex[half], this.meshes[half], [1, 0, 0, 1, 0, 0], light);
   }
 }

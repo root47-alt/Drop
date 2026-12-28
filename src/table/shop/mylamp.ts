@@ -32,5 +32,4 @@ export function paperAbout({ g, run }: CardTable, socket: number): HTMLElement {
   return paper;
 }
 
-const isUnderHerFinger = (run: Run, socket: number): boolean =>
-  touchedSocket(tomorrowWith(run)) === socket;
+const isUnderHerFinger = (run: Run, socket: number): boolean => touchedSocket(tomorrowWith(run)) === socket;

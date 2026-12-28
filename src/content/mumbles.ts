@@ -27,7 +27,11 @@ export interface Mumble {
   id: string;
   subject: Subject;
   write: T;
+  deep: boolean;
 }
+
+/** From so many times over what she can take, the last thing she says in a night is a deep one. */
+export const DEEP_FROM = 20;
 
 const SENTENCES: Record<Subject, Record<string, T>> = {
   moon: {
@@ -50,6 +54,26 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
     moonChair: t(
       'from far away your lamp and the moon are the same size. only one of them has a chair.',
       'desde lejos tu lámpara y la luna son del mismo tamaño. solo una tiene silla.',
+    ),
+    moonSea: t(
+      'the moon moves the whole sea twice a day. and they complain about me and one curtain.',
+      'la luna mueve todo el mar dos veces al día. y a mí me reclaman por una cortina.',
+    ),
+    moonHalf: t(
+      "when there's half a moon i look for the other half. mostly under things.",
+      'cuando hay media luna busco la otra mitad. casi siempre debajo de las cosas.',
+    ),
+    moonOff: t(
+      "some nights there's no moon at all. i don't ask. everybody needs a day off.",
+      'hay noches sin luna. no pregunto. a cualquiera le hace falta un día libre.',
+    ),
+    moonSoup: t(
+      "i saw the moon in somebody's soup once. i didn't say anything.",
+      'una vez vi la luna en la sopa de alguien. no dije nada.',
+    ),
+    moonGuest: t(
+      'the moon comes in without knocking. i learned from the best.',
+      'la luna entra sin tocar. aprendí de la mejor.',
     ),
   },
   street: {
@@ -81,6 +105,26 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
     windows: t(
       'there are ninety-one windows on this street. yours is the yellow one.',
       'hay noventa y una ventanas en esta calle. la tuya es la amarilla.',
+    ),
+    baker: t(
+      'the baker gives me the end of the bread at four. i give it to a pigeon. he thinks i like bread.',
+      'a las cuatro el panadero me da la punta del pan. yo se la doy a una paloma. él cree que me gusta el pan.',
+    ),
+    dog: t(
+      "the dog on the second floor knows what i am. he hasn't told anybody.",
+      'el perro del segundo piso sabe lo que soy. no le ha dicho a nadie.',
+    ),
+    sweeper: t(
+      'the man who sweeps the street says good morning to me. i say good night. we are both right.',
+      'el señor que barre la calle me dice buenos días. yo le digo buenas noches. los dos tenemos razón.',
+    ),
+    lostCat: t(
+      "somebody lost a cat. i read the poster every night. he looks like he's doing fine.",
+      'alguien perdió un gato. leo el cartel todas las noches. se ve que le va bien.',
+    ),
+    lastBus: t(
+      'the last bus is empty, except for the light. that one never gets off.',
+      'el último autobús va vacío, menos la luz. esa nunca se baja.',
     ),
   },
   lamps: {
@@ -116,6 +160,22 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
       'i count your lamps when i come in, and when i go. then once more from the tree.',
       'cuento tus lámparas cuando llego y cuando me voy. y otra vez desde el árbol.',
     ),
+    lampCord: t(
+      'your lamps all hold on to the same cord. like people crossing a street.',
+      'tus lámparas van todas agarradas del mismo cable. como cuando se cruza una calle.',
+    ),
+    lampBox: t(
+      "new bulbs tremble a little in the box. i tell them it isn't far.",
+      'los focos nuevos tiemblan un poco en la caja. les digo que ya casi llegan.',
+    ),
+    lampFlicker: t(
+      'when a bulb flickers i look the other way. i would want that, too.',
+      'cuando un foco parpadea miro para otro lado. a mí también me gustaría que lo hicieran.',
+    ),
+    lampTalk: t(
+      'your lamps talk about you when you go to the kitchen. only good things.',
+      'tus lámparas hablan de ti cuando vas a la cocina. puras cosas buenas.',
+    ),
   },
   neighbor: {
     broom: t(
@@ -137,6 +197,30 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
     curtain: t(
       "i flew into the neighbor's curtain once. he still says good evening to it.",
       'una vez me estrellé en la cortina del vecino. él todavía le da las buenas noches.',
+    ),
+    plant: t(
+      'the neighbor talks to his plant. the plant has heard about me.',
+      'el vecino le habla a su planta. la planta ya sabe de mí.',
+    ),
+    elevator: t(
+      "the neighbor holds the elevator for people who aren't there yet. once it was me.",
+      'el vecino detiene el elevador para gente que todavía no llega. una vez fui yo.',
+    ),
+    soupForTwo: t(
+      'the neighbor made soup for two again. he eats it out of two bowls.',
+      'el vecino volvió a hacer sopa para dos. se la come en dos platos.',
+    ),
+    heights: t(
+      "the neighbor is afraid of heights. he lives on the fifth floor. he's the bravest man i know.",
+      'el vecino le tiene miedo a la altura. vive en el quinto piso. es el hombre más valiente que conozco.',
+    ),
+    noiseNote: t(
+      'the neighbor wrote you a note about the noise. i fixed the spelling. then i kept it.',
+      'el vecino te escribió una nota por el ruido. le corregí las faltas. luego me la quedé.',
+    ),
+    whoSings: t(
+      'the neighbor asked the whole building who sings at night. nobody said it was me. good building.',
+      'el vecino preguntó en todo el edificio quién canta de noche. nadie dijo que era yo. qué buen edificio.',
     ),
   },
   you: {
@@ -181,6 +265,14 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
       'tú también deberías dormir. eso solo lo puedo decir con los ojos cerrados.',
     ),
     breathe: t("you can breathe. i'm a heavy sleeper.", 'puedes respirar. tengo el sueño pesado.'),
+    laugh: t(
+      "when you laugh, your nose starts. i've practiced it. i can't do it.",
+      'cuando te ríes, empieza tu nariz. lo he ensayado. no me sale.',
+    ),
+    passingBy: t(
+      'i always say i was just passing by. you live on the sixth floor.',
+      'siempre digo que pasaba por aquí. vives en un sexto piso.',
+    ),
   },
   herself: {
     coat: t(
@@ -256,6 +348,22 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
       "please don't get one of those lamps you clap at. i clap a lot.",
       'por favor no compres una lámpara de las que se prenden con aplausos. yo aplaudo mucho.',
     ),
+    doors: t(
+      'automatic doors scare me. they open, and then you have to go in.',
+      'me dan miedo las puertas automáticas. se abren, y entonces hay que entrar.',
+    ),
+    politeLamp: t(
+      'sometimes i think the lamp is only being polite.',
+      'a veces pienso que la lámpara solo lo hace por educación.',
+    ),
+    snore: t(
+      'if i snore, please tell me. nobody has ever stayed long enough to say.',
+      'si ronco, dímelo. nunca nadie se ha quedado lo suficiente para decirme.',
+    ),
+    flypaper: t(
+      "i don't trust flypaper. it's yellow and it looks so friendly.",
+      'no confío en el papel para moscas. es amarillo y se ve tan amable.',
+    ),
   },
   cards: {
     blackoutCard: t(
@@ -277,6 +385,26 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
     heard: t(
       "i heard everything i said tonight. i'd say it again.",
       'oí todo lo que dije hoy. lo volvería a decir.',
+    ),
+    fox: t(
+      'there used to be a fox in this deck. he found something better.',
+      'antes había un zorro en esta baraja. encontró algo mejor.',
+    ),
+    leaves: t(
+      'i learned to shuffle with leaves. it takes a whole autumn.',
+      'aprendí a barajar con hojas. se tarda todo un otoño.',
+    ),
+    closer: t(
+      "when you take a card, the others move closer together. i don't tell them to.",
+      'cuando tomas una carta, las demás se juntan más. yo no se lo pido.',
+    ),
+    twoRules: t(
+      'i made up two of the rules. you never asked which ones.',
+      'dos de las reglas las inventé yo. nunca preguntaste cuáles.',
+    ),
+    playWell: t(
+      'i let you think you play well. you do play well.',
+      'te dejo creer que juegas bien. sí juegas bien.',
     ),
   },
   dreams: {
@@ -300,9 +428,73 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
       "in my dream you won. i was very proud. don't tell me.",
       'en mi sueño ganabas tú. yo estaba muy orgullosa. no me digas.',
     ),
+    dreamLine: t(
+      'in my dream people stand in line for the moon. somebody brought chairs.',
+      'en mi sueño hay fila para ver la luna. alguien llevó sillas.',
+    ),
+    dreamStairs: t(
+      'in my dream i take the stairs. every step says good evening.',
+      'en mi sueño subo por la escalera. cada escalón me da las buenas noches.',
+    ),
+    dreamMouth: t(
+      'in my dream my mouth said something true by accident. it had to lie down.',
+      'en mi sueño mi boca dijo una verdad sin querer. se tuvo que acostar.',
+    ),
+    dreamBat: t(
+      'in my dream the bat works in a library. she says shh to everybody but me.',
+      'en mi sueño el murciélago trabaja en una biblioteca. calla a todos menos a mí.',
+    ),
   },
 };
 
-export const MUMBLES: readonly Mumble[] = (Object.keys(SENTENCES) as Subject[]).flatMap((subject) =>
-  Object.entries(SENTENCES[subject]).map(([id, write]) => ({ id, subject, write })),
-);
+/** She has to be very far gone for these. They come only with many times the light that she can take. */
+const FROM_FAR_DOWN: Partial<Record<Subject, Record<string, T>>> = {
+  moon: {
+    moonStays: t(
+      'i never got to the moon. it never left, though.',
+      'nunca llegué a la luna. pero ella nunca se fue.',
+    ),
+  },
+  lamps: {
+    lampOn: t(
+      'it never had to be this bright. it only had to be on.',
+      'nunca tuvo que ser tan fuerte. solo tenía que estar prendida.',
+    ),
+  },
+  you: {
+    warmChair: t(
+      "when i go in the morning, the chair stays warm for a while. that's me, too.",
+      'cuando me voy en la mañana, la silla sigue tibia un rato. esa también soy yo.',
+    ),
+  },
+  fears: {
+    shutWindow: t(
+      "one night the window will be shut. i've practiced for it. i'm not good at it.",
+      'una noche la ventana va a estar cerrada. ya lo ensayé. no me sale bien.',
+    ),
+  },
+  cards: {
+    dealForTwo: t(
+      'if you ever lose everything, sit down anyway. i still deal for two.',
+      'si un día lo pierdes todo, siéntate igual. yo sigo repartiendo para dos.',
+    ),
+  },
+  dreams: {
+    dreamNoon: t(
+      "in my dream it's noon, and nobody minds me.",
+      'en mi sueño es mediodía y a nadie le molesto.',
+    ),
+    dreamEverybody: t(
+      "it's so bright in here. i can see everybody i ever sat next to.",
+      'hay tanta luz aquí adentro. veo a todos los que alguna vez tuve al lado.',
+    ),
+  },
+};
+
+const mumblesOf = (subject: Subject, sentences: Record<string, T> = {}, deep = false): Mumble[] =>
+  Object.entries(sentences).map(([id, write]) => ({ id, subject, write, deep }));
+
+export const MUMBLES: readonly Mumble[] = (Object.keys(SENTENCES) as Subject[]).flatMap((subject) => [
+  ...mumblesOf(subject, SENTENCES[subject]),
+  ...mumblesOf(subject, FROM_FAR_DOWN[subject], true),
+]);

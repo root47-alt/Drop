@@ -1,7 +1,19 @@
 /** Her and your lamps: she kisses them, she puts them out, and sometimes she is given one. */
 import { t } from '../t.ts';
 import type { Barks } from '../barks.ts';
-import { SMUG, BEAMING, LAUGHING, STRICT, SHY, BLANK, SOFT, FAR_AWAY, CONTENT } from './faces.ts';
+import {
+  SMUG,
+  BEAMING,
+  LAUGHING,
+  STRICT,
+  SHY,
+  STARTLED,
+  BLANK,
+  SOFT,
+  FAR_AWAY,
+  AMAZED,
+  CONTENT,
+} from './faces.ts';
 
 /** She has kissed a lamp: it works twice, and goes out if you lose the round. */
 export const kiss: Barks = {
@@ -145,5 +157,34 @@ export const gift: Barks = {
       say: t('Mommy kissed it first. It was hers ANYWAY.~', 'Mami la besó primero. Ya era SUYA.~'),
       pose: SMUG,
     },
+  ],
+};
+
+/** One of your lamps has her kiss under glass. She sees it when she sits down. */
+export const underGlass: Barks = {
+  cool: [
+    {
+      say: t(
+        'You FRAMED it? ...Mommy has dust in her eye.',
+        '¿Lo ENMARCASTE? ...A Mami se le metió polvo en el ojo.',
+      ),
+      pose: AMAZED,
+    },
+    {
+      say: t('A kiss under glass. Mommy is a MUSEUM.~', 'Un beso bajo vidrio. Mami es un MUSEO.~'),
+      pose: BEAMING,
+    },
+  ],
+  giggly: [
+    {
+      say: t(
+        "That's my mouth! In THERE!~ How did it get IN?",
+        '¡Esa es mi boca! ¡Ahí ADENTRO!~ ¿Cómo ENTRÓ?',
+      ),
+      pose: STARTLED,
+    },
+  ],
+  dizzy: [
+    { write: t('nobody ever kept one of those before.', 'nadie había guardado uno de esos.'), pose: SOFT },
   ],
 };

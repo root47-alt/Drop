@@ -18,6 +18,7 @@ import {
   PLANS_TO_COMPARE,
   safestCards,
   takeAndFollow,
+  type Plan,
 } from './imagine.ts';
 import { lookAhead, stillNeeded, together, type Outlook } from './outlook.ts';
 import { shop } from './shopping.ts';
@@ -123,11 +124,23 @@ function glance(run: Run, robot: Robot): Choice {
     return { do: 'switch' };
   if (roll(random) < 0.16) return { do: 'take', card: rollBelow(random, table.fan.length) };
   const risk = risks(run).map((value) => value * (0.6 + 0.8 * roll(random)));
+  const card = cardAtAGlance(run, risk, plan);
+  const remembersTheTricks = roll(random) < 0.5;
+  const helper = remembersTheTricks
+    ? helpFor(run, card ?? 0, card === null ? 1 : risk[card], stillNeeded(run), 0)
+    : null;
+  if (helper) return helper;
+  return card === null ? { do: 'switch' } : { do: 'take', card };
+}
+
+/** The card somebody would take who has only a feeling for the risk. Null: time to stop. */
+function cardAtAGlance(run: Run, risk: readonly number[], plan: Plan): number | null {
   const { bestPointed, bestQuiet } = safestCards(run, risk);
-  if (bestPointed >= 0 && (table.free || risk[bestPointed] <= plan.pointed))
-    return { do: 'take', card: bestPointed };
-  if (bestQuiet >= 0 && (risk[bestQuiet] <= plan.quiet || !canStop)) return { do: 'take', card: bestQuiet };
-  return canStop ? { do: 'switch' } : { do: 'take', card: bestPointed >= 0 ? bestPointed : bestQuiet };
+  const canStop = canFlipSwitch(run);
+  if (bestPointed >= 0 && (run.table.free || risk[bestPointed] <= plan.pointed)) return bestPointed;
+  if (bestQuiet >= 0 && (risk[bestQuiet] <= plan.quiet || !canStop)) return bestQuiet;
+  if (canStop) return null;
+  return bestPointed >= 0 ? bestPointed : bestQuiet;
 }
 
 /** A card that a thinking robot tries out in its head: what it is worth with every plan for the rest of the round. */
@@ -237,13 +250,14 @@ function helpFor(run: Run, card: number, risk: number, needed: number, stop: num
   return isLastChance(run) && risk > 0.25 && watts * 2 > needed && stop < 1 && gift ? gift : null;
 }
 
-/** Her kiss moves to the dearest lamp, if that is worth a trick. */
+/** Her kiss moves from a cheap lamp to the dearest one, if that is worth a trick. */
 function kissTheBest(run: Run, possible: readonly Choice[]): Choice | null {
-  if (!run.tricks.includes('lipstick') || !run.table.kissed.length) return null;
   const price = (socket: number): number => lampKind(run.sockets[socket]!.id).price;
   const options = possible.flatMap((choice) =>
-    choice.do === 'trick' && choice.trick === 'lipstick' ? [{ choice, price: price(choice.socket!) }] : [],
+    choice.do === 'trick' && choice.trick === 'lipstick'
+      ? [{ choice, gain: price(choice.socket!) - price(choice.from!) }]
+      : [],
   );
-  const [best] = options.sort((a, b) => b.price - a.price);
-  return best && best.price > price(run.table.kissed[0]) + 1 ? best.choice : null;
+  const [best] = options.sort((a, b) => b.gain - a.gain);
+  return best && best.gain > 1 ? best.choice : null;
 }

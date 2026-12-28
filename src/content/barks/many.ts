@@ -81,6 +81,13 @@ export const inARow: Barks = {
       ),
       pose: HURT,
     },
+    {
+      say: t(
+        'Is there a PRIZE for this? There had better not be.',
+        '¿Dan un PREMIO por esto? Más les vale que no.',
+      ),
+      pose: HURT,
+    },
   ],
   giggly: [
     {
@@ -113,6 +120,7 @@ export const gotAway: Barks = {
       say: t('And there goes the streak, sweetie. WAVE.', 'Y ahí va la racha, mi cielo. DESPÍDETE.'),
       pose: BEAMING,
     },
+    { say: t('And the row is gone. Mommy SWEPT.', 'Y adiós racha. Mami ya BARRIÓ.'), pose: SMUG },
   ],
   giggly: [
     {

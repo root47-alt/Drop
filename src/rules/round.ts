@@ -193,7 +193,7 @@ function countPair(session: Session, picture: Picture, how: Occasion): void {
   const times =
     round.magic.nextPairCounts +
     (sticker === 'bell' ? 1 : 0) +
-    (round.pairs === 4 ? strengthOf(run, 'toast') : 0) +
+    (round.pairs === 4 ? 2 * strengthOf(run, 'toast') : 0) +
     (run.pairsTonight % 3 === 0 ? strengthOf(run, 'cuckoo') : 0);
   round.magic.nextPairCounts = 1;
   for (let nth = 1; nth <= times; nth++) {
@@ -380,7 +380,7 @@ function loseRound(session: Session): void {
   const saved = round.magic.safe || hasFuse ? Math.ceil(watts / 2) : 0;
   run.lostTonight++;
   run.stats.lostRounds++;
-  run.stats.biggestLoss = Math.max(run.stats.biggestLoss, watts - saved);
+  run.stats.biggestLoss = Math.max(run.stats.biggestLoss, watts);
   tell({ type: 'charge lost', saved });
   fire(session, 'lost');
   if (!hasFuse) putOutKissedLamps(session);

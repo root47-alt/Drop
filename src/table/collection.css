@@ -1,20 +1,4 @@
-/* The collection. The curtain is the one of the title, drawn further across the room, and later back again. */
-.co .tm-mass svg,
-.tm-title.from-collection .tm-mass svg {
-  transform-origin: 0 0;
-  animation: co-draws 0.36s cubic-bezier(0.3, 1.1, 0.5, 1);
-}
-.co .tm-mass svg {
-  transform: scaleX(1.4);
-}
-@keyframes co-draws {
-  from {
-    transform: scaleX(var(--before, 1));
-  }
-}
-.tm-title.from-collection {
-  --before: 1.4;
-}
+/* The collection. It hangs on the curtain of the title. */
 .co-wall {
   position: absolute;
   inset: 0;

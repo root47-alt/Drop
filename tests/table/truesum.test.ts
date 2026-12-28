@@ -26,7 +26,7 @@ describe('the sum at the switch', () => {
   });
 
   it('says no factor if it is not a whole number', () => {
-    const run = charged(['piggy'], 4, 3);
+    const run = charged(['piggy'], 4, 2);
     run.dust = 1;
     expect(trueSum(run)).toMatchObject({ watts: 4 * 5, times: null, sockets: [0] });
   });

@@ -64,7 +64,7 @@ export async function fx(g: Game, f: Fx, o: PlayOpt = {}): Promise<void> {
     case 'window': s.sfx(w.windowOpen ? 'window_close' : 'window_open'); w.windowOpen = !w.windowOpen; w.shake(0.12); await g.wait(420); return;
     case 'wind': s.sfx('wind', { vol: 0.8 }); w.lumi.sway(3); w.blow(); await g.wait(420); return;
     case 'click': s.sfx('lipstick'); if (g.run?.night === 4) w.lumi.drawn = null; await g.wait(320); return;
-    case 'near': w.look(0, -72, 1.2); await g.wait(260); return;
+    case 'near': w.look(0, -137, 1.2); await g.wait(260); return; // Her face and her bow. Her hands lie below the picture, or the narrator's words would lie on them.
     case 'far': w.sitBack(); await g.wait(260); return;
     case 'hang': w.lumi.hang = 1; return;
     case 'smear': w.lumi.smear = 0.85; return;
@@ -119,7 +119,7 @@ export async function play(g: Game, beats: readonly Beat[] | null | undefined, o
     if (o.isOver?.()) return null;
     const b = beats[i]; if ('write' in b && (b.on === 'glass' || b.on === 'fog')) await fx(g, 'window-shut'); const done = beside(g, 'meanwhile' in b ? b.meanwhile : undefined, o, ui.lines['say' in b ? 'speech' : 'write' in b ? 'writing' : 'paper' in b ? 'paper' : 'tell']);
     if ('write' in b || 'paper' in b) clearLeft(g);
-    if ('say' in b) { if (b.pose) void pose(g, b.pose); if (b.near) { clearLeft(g); closeUp(g, b.near); } humFor(g, b.pose, 1, b.say); await ui.line('speech', b.say, you); if (b.near) closeUp(g, null); }
+    if ('say' in b) { if (b.pose) void pose(g, b.pose); if (b.near) { clearLeft(g); closeUp(g, b.near); } humFor(g, b.pose, 1, b.say); ui.lines.speech.from = b.from ?? null; await ui.line('speech', b.say, you); if (b.near) closeUp(g, null); }
     else if ('write' in b) { const own = b.write.en === '{habit}' && g.run ? habit(g.run) : null, text = own?.text ?? b.write, v = own ? { ...soft, ...own.v } : soft; if (b.pose) void pose(g, b.pose); scribble(g, b.on); ui.put('writing', text, v); if (b.on) w.slates.write(b.on, ui.lines.writing, () => marked(text, v), { ...b, write: text, v }); else { w.slates.free(); besides(g); } const nx = beats[i + 1]; if (nx && 'fx' in nx && nx.fx === 'power-on') { await g.dir.until(() => !ui.lines.writing.typing); await g.wait(400); } else await ui.next(); }
     else if ('paper' in b) { if (b.pose) void pose(g, b.pose); besides(g); g.snd.sfx('page', { vol: 0.6 }); await ui.line('paper', b.paper); }
     else if ('tell' in b) { if (b.pose) void pose(g, b.pose); if (b.on) w.slates.leave(b.tell, w.arms.busy); await ui.line('tell', b.tell); }
