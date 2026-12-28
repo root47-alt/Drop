@@ -6,35 +6,36 @@ The files `short.en.txt` and `short.es.txt` hold version 1, ready to paste.
 
 ---
 
-## 1. The light bulbs first (use this one)
+## 1. The unfinished sentence (use this one)
 
-**English, 270 characters**
+**English, 277 characters**
 
-> Play cards for your light bulbs against a moth lady who climbed in through your window at 3 AM. Take a card from her hand. One is bad, and her antennae give it away. Unless they're acting. Lose, and she kisses your lights out. The darker it gets, the more honest she is.
+> Play cards for light bulbs against a moth lady who climbed in through your window at 3 AM. She calls herself Mommy, and her whole body lies to you. Catch the lies, hang up better and better lamps, and send so many watts into her head that she falls asleep in the middle of a wo
 
-**Español, 264 caracteres**
+**Español, 273 caracteres**
 
-> Juégate los focos a las cartas contra una mujer polilla que se te metió por la ventana a las 3 de la mañana. Quítale una carta. Una es mala y la delatan las antenas. A menos que estén actuando. Si pierdes, te apaga la luz a besos. Mientras más oscuro, más sincera.
+> Juégate los focos a las cartas contra una mujer polilla que se te metió por la ventana a las 3 de la mañana. Dice que es Mami y te miente con todo el cuerpo. Descubre sus mentiras, cuelga mejores lámparas y mándale tantos watts a la cabeza que se quede dormida a media pala
 
 Why first:
-- The first six words are the whole joke: *Play cards for your light bulbs* / *Juégate los focos a las cartas*. Somebody who stops there knows what you do and what you can lose.
-- Then who, from where, when. Then the game in three short sentences: one card is bad, the antennae tell you which, unless they are acting. Read once, and you have played a turn in your head.
-- It ends on the catch. You want the light, and you want the truth.
-- The numbers are gone on purpose. Valve asks to keep lists of features out of this box. 7 nights and 14 endings stand in the long text, and the tag "Multiple Endings" says it once more.
+- The first six words are the whole game: *Play cards for light bulbs* / *Juégate los focos a las cartas*. Somebody who stops there knows what you do and what it is about.
+- Then who, from where, when. Then what is special about her: she calls herself Mommy, and her whole body lies.
+- Then what a player does all evening: catch lies, hang up better lamps, make the number bigger.
+- It stops in the middle of the last word, exactly as she does. That is the joke, and it is on purpose: **paste it without a full stop and without "..."**. If Valve's reviewer asks whether something is missing, answer: "It is a joke. In the game she falls asleep in the middle of a word."
+- There are no numbers in it. Valve asks to keep lists of features out of this box. They stand in the long text.
 
 ---
 
 ## 2. The calm one
 
-**English, 282 characters**
+**English, 280 characters**
 
-> Play cards at 3 AM against a moth lady who came for your lamp. Point at a card and her eyes, antennae and wings react. Some of that is acting. If the bad card stays with you, she puts out a light bulb with a kiss. The darker the room, the more honest she gets. 7 nights, 14 endings.
+> Play cards at 3 AM against a moth lady who came for your lamps. Her mouth, eyes, antennae and wings tell you which card is bad, and some of them lie. Follow the liars, charge your lamps, and flip the switch before the lights go out. Fill her head with light, and she falls asleep.
 
-**Español, 287 caracteres**
+**Español, 281 caracteres**
 
-> Juega a las cartas a las 3 de la mañana con una mujer polilla que vino por tu lámpara. Señala una carta y mírale los ojos, las antenas y las alas. Algo de eso es actuado. Si te quedas con la carta mala, te apaga un foco de un beso. Mientras más oscuro, más sincera. 7 noches, 14 finales.
+> Juega a las cartas a las 3 de la mañana con una mujer polilla que vino por tus lámparas. La boca, los ojos, las antenas y las alas te dicen cuál carta es la mala, y algunas mienten. Síguelas, carga tus lámparas y baja el interruptor a tiempo. Con la cabeza llena de luz, se duerme.
 
-Why second: it explains more and surprises less. What you can lose comes in the fourth sentence.
+Why second: it explains more and surprises less.
 Good for: the Next Fest form, the text under the trailer on other sites, anywhere that nobody scrolls past.
 
 ---
@@ -43,11 +44,11 @@ Good for: the Next Fest form, the text under the trailer on other sites, anywher
 
 **English, 286 characters**
 
-> Open your window to Lumi: 26, moth, here for the lamp. She says hello to it first. Then she deals the cards. Her poker face is terrible, so every night she teaches another part of herself to act. Catch her at it while there is still a light on. A card game about tells, with 14 endings.
+> Open your window to Lumi: 26, moth, here for the lamps. You come with them. She calls herself Mommy, deals the cards and lies with four parts of her body. Catch her at it, and your lamps get stronger. Nobody has EVER made her dizzy, she says. A card game about lies, watts and lipstick.
 
-**Español, 278 caracteres**
+**Español, 275 caracteres**
 
-> Ábrele la ventana a Lumi: 26 años, polilla, viene por la lámpara. A ella la saluda primero. Después reparte. No sabe disimular, así que cada noche le enseña a actuar a otra parte de su cuerpo. Descúbrela antes de quedarte sin luz. Un juego de cartas y de gestos, con 14 finales.
+> Ábrele la ventana a Lumi: 26 años, polilla, viene por las lámparas. Tú vienes incluido. Dice que es Mami, reparte las cartas y miente con cuatro partes del cuerpo. Descúbrela, y tus lámparas brillan más. Dice que nadie la ha mareado NUNCA. Un juego de cartas, watts y labial.
 
 Why third: it has the best voice, but the cards arrive in the third sentence. In a search result many people will not get there.
 Good for: profile texts on social networks, the back of a flyer.
@@ -65,12 +66,12 @@ Their short descriptions, read on 26 December 2026. What does a stranger know af
 | Demon Bluff | 219 | That cards lie. The rule comes in the third sentence |
 | Inscryption | 225 | The mood and three kinds of game |
 | Drunken Goddess Reflux | 255 | Who sits opposite, what you do, how it smells |
-| **Ours, version 1** | 270 | What you do, what you lose, who sits opposite, how she got in |
+| **Ours, version 1** | 277 | What you do and what for, who sits opposite, how she got in and when |
 
-What we took from the first one: begin with an order and a thing you can hold, end short. What nobody in this row has: the lie sits on a face, and you can see it.
+What we took from the first one: begin with an order and a thing you can hold. What nobody in this row has: the lie sits on a face, and you can see it.
 
 ---
 
 ## If a number changes
 
-7 nights and 14 endings were counted in the game's texts. If the final build has other numbers, change them here, in `about.*.txt`, in `../launch/press-kit.*.md` and on the last picture of the trailer.
+The short versions have no numbers, on purpose. The long text (`about.*.txt`) has some: 7 nights, 20 to 30 minutes, 71 lamps, 12 tricks, 8 stickers, 16 house rules, 7 strings, 8 tariffs, 14 endings, eight sockets, twenty watts at the start. If the final build has other numbers, change them there, in `../launch/press-kit.*.md` and on the last picture of the trailer.
