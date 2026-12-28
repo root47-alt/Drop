@@ -16,7 +16,7 @@ const A_DARE: Pose = { eyes: 'sly', mouth: 'smirk', ant: 'up' };
 export const rewardAhead = (g: Game, goal: Goal): Exhibit => ({
   state: 'seen',
   things: hungUp(goal, 'seen'),
-  lines: [...linesAbout(g, goal), h('hr'), ...howFar(g, goal)],
+  lines: [...linesAbout(g, goal), h('hr'), howFar(g, goal)],
   look: A_DARE,
 });
 

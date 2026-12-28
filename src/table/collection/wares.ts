@@ -29,7 +29,7 @@ export function linesAbout(g: Game, ware: Ware, state: State, ...memories: HTMLE
   if (state === 'unknown') return [h('h2', null, g.tr(ON_ITS_WAY.notSeen)), h('hr'), whereItIs(g, ware)];
   const lines = [h('h2', null, g.tr(ware.name)), h('p', null, g.tr(ware.text))];
   const goal = openGoal(g, ware);
-  if (goal) return [...lines, h('hr'), ...howFar(g, goal)];
+  if (goal) return [...lines, h('hr'), howFar(g, goal)];
   if (state === 'seen') return [...lines, h('hr'), h('p.fr-red', null, g.tr(ON_ITS_WAY.neverYours))];
   if (ware.deed) memories.unshift(whatItTook(g, ware.deed));
   return memories.length ? [...lines, h('hr'), ...memories] : lines;
