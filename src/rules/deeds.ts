@@ -157,7 +157,7 @@ export const DEEDS = {
   },
   rich: {
     text: t('Have twenty dust in your jar.', 'Junta veinte de polvo en tu frasco.'),
-    inOneRun: ({ stats }) => stats.mostDust,
+    inOneRun: ({ stats, dust }) => Math.max(stats.mostDust, dust),
     goal: 20,
   },
   fourColours: {
@@ -218,7 +218,10 @@ export const DEEDS = {
     goal: 10,
   },
   hardTariff: {
-    text: t('Win a run on tariff three.', 'Gana una partida con la tarifa tres.'),
+    text: t(
+      'Win a run on tariff three or a harder one.',
+      'Gana una partida con la tarifa tres o una más difícil.',
+    ),
     inOneRun: ({ stats, tariff }) => (stats.won ? tariff : 0),
     goal: 3,
   },

@@ -95,6 +95,13 @@ describe('what stands on the box of a lamp is true', () => {
     expect(wattsIn(flip(run))).toBe(5 * (1 + 1));
   });
 
+  it('neon bolt: 3 amps for each lie', () => {
+    const run = tableWith(['neon']);
+    layCards(run, 'spool', 'cat', 'blackout');
+    take(run, 'spool', 'mouth', 'wings');
+    expect(meterOf(run)).toEqual([1, 1 + 1 + 2 + 3 + 3]);
+  });
+
   it('strobe: 30 amps when two parts lie about the same card', () => {
     const run = tableWith(['strobe']);
     layCards(run, 'spool', 'cat', 'blackout');

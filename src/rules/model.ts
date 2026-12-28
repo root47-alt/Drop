@@ -174,7 +174,7 @@ export interface Stats {
   givenLamps: number;
   lampsOut: number;
   lostRounds: number;
-  /** The most watts that a Blackout has swallowed at once. */
+  /** The most watts that lay on the table in a round that was lost. */
   biggestLoss: number;
   mostDust: number;
   /** Dust that Watt got for lamps, tricks, stickers and fuses. */
