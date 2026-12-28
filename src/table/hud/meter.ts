@@ -42,6 +42,8 @@ export class ChargeMeter {
   private readonly nextLie = h('b');
   private readonly waiting = h('div.tb-waiting');
   private shown: Meter = { volts: 0, amps: 1 };
+  /** The last number that was sent here has been counted. */
+  arrival: Promise<void> = Promise.resolve();
   private readonly picture = h('img', { src: 'art/lumi/reach_flat.webp', alt: '' });
   /** Lies over everything here, in places of the whole stage. */
   readonly herHand = h('div.tb-herhand.off', null, this.picture);
@@ -80,6 +82,11 @@ export class ChargeMeter {
     this.byLamps.show(lamps, sum.gain);
     this.fit();
     this.showMissing(run.limit - sum.head, run.round === run.rounds - 1);
+  }
+
+  /** A number is on its way here, and the charge will be as large as in this run. */
+  expect(flight: Promise<void>, run: Run): void {
+    this.arrival = flight.then(() => this.show(run));
   }
 
   /** Nothing in here counts for this round any more. */
