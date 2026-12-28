@@ -36,6 +36,11 @@ export const EXPLAIN = {
     'This sends your light to her head. You need {n} pairs for it.',
     'Esto manda tu luz a su cabeza. Necesitas {n} pares.',
   ),
+  /** You hold the Blackout. */
+  wordFirst: t(
+    'First say one of the two words. The switch has to wait.',
+    'Primero di una de las dos palabras. El interruptor tiene que esperar.',
+  ),
   switch: t(
     'This sends {watts} to her head, and the round is over.',
     'Esto manda {watts} a su cabeza, y se acaba la ronda.',
