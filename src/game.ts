@@ -62,9 +62,9 @@ export class Game {
   navs: Nav[] = [];
   /** The menu key was pressed, on the keyboard or on a pad (scenes/menu.ts). */
   onMenu: () => void = () => {};
-  /** When the last picture was drawn, and how many of them were late. */
+  /** When the last picture was drawn, and how many of them were late. tools/film.mjs holds `slow` at 0. */
   private last = 0;
-  private late = 0;
+  private slow = 0;
   /** Takes the input layers of the running scene away. */
   private layers: (() => void)[] = [];
 
@@ -181,11 +181,11 @@ export class Game {
   /** On a slow machine the game draws fewer pixels instead of leaving pictures out. */
   private watchTheSpeed(seconds: number): void {
     const isLate = seconds > LATE.after && !document.hidden;
-    this.late = isLate ? this.late + 1 : Math.max(0, this.late - 1);
-    if (this.late <= LATE.often || this.stage.quality <= LATE.smallest) return;
+    this.slow = isLate ? this.slow + 1 : Math.max(0, this.slow - 1);
+    if (this.slow <= LATE.often || this.stage.quality <= LATE.smallest) return;
     this.stage.quality *= LATE.smaller;
     this.stage.fit();
-    this.late = 0;
+    this.slow = 0;
   }
 
   /** Everything moves on by so many seconds. */
