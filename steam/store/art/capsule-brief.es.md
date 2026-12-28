@@ -19,7 +19,7 @@ En ese caso, manda lo que está entre las dos líneas junto con `pictures/main_1
 - Su vestido negro largo con puños de encaje blanco, cerrado.
 - Líneas de tinta sueltas, negros sólidos, color plano.
 
-**Colores:** rosa `#ff3d8b`, tinta `#0b0712`, noche `#1a1033`, violeta `#4b2a86`, menta `#dfe5c8`, crema `#fff3dc`. El amarillo `#ffc861` es solo del foco.
+**Colores:** rosa `#ff3d8b`, tinta `#07050b`, noche `#1a1033`, violeta `#4b2a86`, menta `#dfe5c8`, crema `#fff3dc`. El amarillo `#ffc861` es solo del foco.
 
 **Qué necesitamos**
 
@@ -41,10 +41,10 @@ Con capas (PSD o KRA): fondo, Lumi, cartas y manos, sonrisa, luz. Los demás tam
 
 ## Para ti
 
-- **Precio:** entre 400 y 1,000 dólares por las tres, de 2 a 4 semanas. Es un cálculo aproximado. Por menos de 150, pide ver antes un boceto y las capas.
+- **Precio:** todavía no le hemos preguntado a nadie. Pide dos o tres presupuestos por las tres imágenes, cada uno con el dinero y las semanas. Si uno es mucho más barato que los otros, pide ver antes un boceto y las capas.
 - **Paga en tres partes:** al empezar, después del boceto a color y al final. Tres rondas: tres bocetos chicos, un boceto a color, la versión final.
 - **Por escrito,** basta un correo: la puedes usar para el juego, las tiendas y la publicidad, en todo el mundo y para siempre. Quien la pinte la puede enseñar en cuanto la página sea pública, y su nombre va en los créditos. No se usó IA generativa.
-- **Después cambia** los créditos en `../launch/press-kit.es.md`, y mira `../forms/ai-notes.es.md`, "Solo si una persona vuelve a pintar la portada".
+- **Después cambia** los créditos en `../launch/press-kit.es.md`, pide que el nombre entre también en los créditos del juego, y mira `../forms/ai-notes.es.md`, "Solo si una persona vuelve a pintar la portada".
 
 **Primer mensaje**
 

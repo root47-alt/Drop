@@ -107,7 +107,7 @@ Every picture exists twice, in English and in Spanish: same cards, same moment.
 ## Uploading
 
 - Valve wants at least five, 1920 x 1080 or larger, 16:9, straight from the game, with nothing written on top.
-- Numbers 1 to 7 get the mark "gameplay". Number 8 is a page of the menu, and Valve wants its own label for those. All eight are "suitable for all ages".
+- Numbers 1 to 7 get the mark "gameplay". Number 8 is a page of the menu. Valve wants its own label for those and takes them only if they are something special about the game. If a reviewer objects, take one from "In reserve". All eight are "suitable for all ages".
 - Upload the English picture first, then drop the Spanish one onto the same small picture. The end of the file name tells Steam the language: `01_safe_card_latam.png`, and the same file once more as `01_safe_card_spanish.png`.
 - Wherever else the game shows up in the store, Steam takes the first five with the mark "gameplay". One more reason to keep the order.
 
@@ -124,6 +124,8 @@ Every picture exists twice, in English and in Spanish: same cards, same moment.
 ## For whoever takes them
 
 Development version, at the end of the address. `&lang=es` for Spanish. Cards are counted from the left. Tried with the rules of 28 December 2026: numbers 2 to 8 have been seen on a screen, number 1 was only worked out from the rules. If the rules change, the cards change too.
+
+**First, a save that is not new.** In the very first run of a save she lies differently, and nothing below fits. Open address 2, take one card and load the page again. From then on it fits.
 
 `L4` stands for `lamps=toast,rose,mirror,disco,lava,moon,siren,chandelier`.
 

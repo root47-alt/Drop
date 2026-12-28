@@ -19,7 +19,7 @@ Then send what stands between the two lines, together with `pictures/main_1232x7
 - Her long black dress with white lace cuffs, closed.
 - Loose ink lines, solid blacks, flat color.
 
-**Colors:** pink `#ff3d8b`, ink `#0b0712`, night `#1a1033`, violet `#4b2a86`, mint `#dfe5c8`, cream `#fff3dc`. Yellow `#ffc861` belongs to the bulb alone.
+**Colors:** pink `#ff3d8b`, ink `#07050b`, night `#1a1033`, violet `#4b2a86`, mint `#dfe5c8`, cream `#fff3dc`. Yellow `#ffc861` belongs to the bulb alone.
 
 **What we need**
 
@@ -41,10 +41,10 @@ With layers (PSD or KRA): background, Lumi, cards and hands, grin, light. We cut
 
 ## For you
 
-- **Price:** about 400 to 1,000 dollars for all three, 2 to 4 weeks. That is an estimate. For less than 150, ask to see a sketch and the layers first.
+- **Price:** we have asked nobody yet. Get two or three offers for all three pictures, each with the money and the weeks. If one is much cheaper than the others, ask to see a sketch and the layers first.
 - **Pay in three parts:** at the start, after the color sketch, at the end. Three rounds: three small sketches, one color sketch, final.
 - **In writing,** a mail is enough: you may use it for the game, the shops and advertising, worldwide and for good. The artist may show it as soon as the page is public, and is named in the credits. No generative AI was used.
-- **Then change** the credits in `../launch/press-kit.en.md`, and see `../forms/ai-notes.en.md`, "Only if you have the cover painted again by a person".
+- **Then change** the credits in `../launch/press-kit.en.md`, have the name put into the credits of the game, and see `../forms/ai-notes.en.md`, "Only if you have the cover painted again by a person".
 
 **First message**
 

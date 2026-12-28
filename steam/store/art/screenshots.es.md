@@ -107,7 +107,7 @@ Cada captura existe dos veces, en español y en inglés: las mismas cartas, el m
 ## Al subirlas
 
 - Valve pide mínimo cinco, de 1920 x 1080 o más, 16:9, tal como salen del juego y sin nada escrito encima.
-- De la 1 a la 7 llevan la marca "gameplay". La 8 es una página del menú, y para esas Valve pide su propia etiqueta. Las ocho son "suitable for all ages" (aptas para todas las edades).
+- De la 1 a la 7 llevan la marca "gameplay". La 8 es una página del menú. Para esas Valve pide su propia etiqueta y solo las acepta si son algo propio del juego. Si quien revisa no la quiere, usa una de las de reserva. Las ocho son "suitable for all ages" (aptas para todas las edades).
 - Primero sube la de inglés y luego suelta la de español encima de esa misma miniatura. El final del nombre le dice a Steam el idioma: `01_safe_card_latam.png`, y el mismo archivo otra vez como `01_safe_card_spanish.png`.
 - Cuando el juego aparece en otras partes de la tienda, Steam usa las primeras cinco que tengan la marca "gameplay". Otra razón para no cambiar el orden.
 
@@ -124,6 +124,8 @@ Cada captura existe dos veces, en español y en inglés: las mismas cartas, el m
 ## Para quien las toma
 
 Versión de desarrollo, al final de la dirección. `&lang=es` para español. Las cartas se cuentan desde la izquierda. Probado con las reglas del 28 de diciembre de 2026: de la 2 a la 8 ya se vieron en pantalla, la 1 solo se calculó con las reglas. Si cambian las reglas, cambian las cartas.
+
+**Primero, una partida guardada que no sea nueva.** En la primera partida de todas ella miente distinto, y nada de lo que sigue coincide. Abre la dirección 2, toma una carta y vuelve a cargar la página. Desde ahí ya coincide.
 
 `L4` quiere decir `lamps=toast,rose,mirror,disco,lava,moon,siren,chandelier`.
 
