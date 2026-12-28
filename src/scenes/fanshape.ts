@@ -8,22 +8,24 @@ import { clamp } from '../engine/ease.ts';
 export interface FanCard {
   /** So many tags hang on it. */
   readonly tags: number;
-  /** It lies open: one wants to see what it is. */
+  /** It lies open, so its picture stands on the strip once more, as if it were one more tag. */
   readonly open: boolean;
   /** You look at it. */
   readonly chosen: boolean;
 }
 
 /** So wide is a strip on which everything can be read. */
-const STRIP = { oneTag: 0.29, moreTags: 0.49, open: 0.24, chosen: 0.07 } as const;
+const STRIP = { one: 0.29, more: 0.49, chosen: 0.24 } as const;
+/** The card you look at has a little more of it. */
+const EXTRA = 0.07;
 /** Cards on which nothing hangs can lie closer together, but never closer than this. */
 const NARROWEST = 0.1;
 
 /** The strip that a card needs, or 0 if it takes what is left. */
 export function stripFor({ tags, open, chosen }: FanCard): number {
-  const forTags = tags > 1 ? STRIP.moreTags : tags === 1 ? STRIP.oneTag : 0;
-  const needed = Math.max(forTags, open ? STRIP.open : 0);
-  return chosen ? Math.max(needed, STRIP.open) + STRIP.chosen : needed;
+  const things = tags + (open ? 1 : 0);
+  const needed = things > 1 ? STRIP.more : things === 1 ? STRIP.one : 0;
+  return chosen ? Math.max(needed, STRIP.chosen) + EXTRA : needed;
 }
 
 /**
@@ -44,6 +46,13 @@ export function turnsOf(needs: readonly number[], step: number, widest: number):
     return here;
   });
 }
+
+/** How far a card comes out of the fan when you look at it. In the middle it is less, because her mouth is right above it. */
+export function liftOf(turn: number): number {
+  const outwards = Math.min(1, Math.abs(turn) / LIFT.outside);
+  return LIFT.middle + (LIFT.side - LIFT.middle) * outwards;
+}
+const LIFT = { middle: 8, side: 26, outside: 0.45 } as const;
 
 const sum = (numbers: readonly number[]): number => numbers.reduce((all, one) => all + one, 0);
 

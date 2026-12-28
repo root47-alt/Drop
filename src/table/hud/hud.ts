@@ -49,7 +49,7 @@ export class Hud {
   /** Brings every number up to date. */
   show(run: Run): void {
     this.head.show(run.head, run.limit);
-    this.meter.show(run.table.meter);
+    this.meter.show(run);
     this.meter.showRow(run.inARow);
     this.slips.show(run.table.slips);
     this.night.show(run);

@@ -21,24 +21,20 @@ import {
 } from '../../src/rules/profile.ts';
 import { newRun, play } from '../../src/rules/run.ts';
 import { bringToTheCounter } from '../../src/rules/shop.ts';
-import { newRobot, think, type Robot } from './robots.ts';
+import { isKind, isOver, KINDS, optionIn, useLimitsIn, type Kind, type Skill } from './kinds.ts';
+import { newRobot, think } from './robots.ts';
 
-type Skill = [Robot['reads'], Robot['buys']];
-type Kind = 'learner' | 'blind' | 'newcomer' | 'reader' | 'builder' | 'expert';
+/** A learner begins without a clue and gets better. */
+type Who = 'learner' | Kind;
+const EVERYBODY: readonly Who[] = ['learner', 'newcomer', 'reader', 'builder', 'expert'];
 
 /** How well somebody plays the nth run. */
-const KINDS: Record<Kind, (nth: number) => Skill> = {
-  learner: (nth) => {
-    if (nth < 2) return ['blind', 'random'];
-    if (nth < 6) return ['glance', 'random'];
-    return ['glance', nth % 2 ? 'well' : 'random'];
-  },
-  blind: () => ['blind', 'random'],
-  newcomer: () => ['glance', 'random'],
-  reader: () => ['well', 'random'],
-  builder: () => ['glance', 'well'],
-  expert: () => ['well', 'well'],
-};
+function skillIn(who: Who, nth: number): Skill {
+  if (who !== 'learner') return KINDS[who];
+  if (nth < 2) return KINDS.blind;
+  if (nth < 6) return KINDS.newcomer;
+  return nth % 2 ? KINDS.builder : KINDS.newcomer;
+}
 
 interface Career {
   /** What every run left. */
@@ -46,10 +42,10 @@ interface Career {
   profile: Profile;
 }
 
-function playCareer(kind: Kind, seed: number, runs: number): Career {
+function playCareer(who: Who, seed: number, runs: number): Career {
   const career: Career = { news: [], profile: newProfile() };
   for (let nth = 0; nth < runs; nth++) {
-    const { profile, news } = playOnce(career.profile, kind, seed * 100 + nth, nth);
+    const { profile, news } = playOnce(career.profile, skillIn(who, nth), seed * 100 + nth, nth);
     career.profile = profile;
     career.news.push(news);
   }
@@ -57,7 +53,12 @@ function playCareer(kind: Kind, seed: number, runs: number): Career {
 }
 
 /** Plays like a curious person: another string whenever there is one, and the hardest tariff that is open. */
-function playOnce(before: Profile, kind: Kind, seed: number, nth: number): { profile: Profile; news: News } {
+function playOnce(
+  before: Profile,
+  skill: Skill,
+  seed: number,
+  nth: number,
+): { profile: Profile; news: News } {
   const range = rangeOf(before);
   const plan: Plan = {
     start: range.strings[nth % range.strings.length],
@@ -65,8 +66,8 @@ function playOnce(before: Profile, kind: Kind, seed: number, nth: number): { pro
   };
   let profile = beginRun(before, plan);
   const run: Run = newRun(seed, { ...plan, lamps: range.lamps, tricks: range.tricks });
-  const robot = newRobot(...KINDS[kind](nth), seed + 17);
-  while (run.phase !== 'won' && run.phase !== 'lost') {
+  const robot = newRobot(...skill, seed + 17);
+  while (!isOver(run)) {
     const events: Event[] = [];
     play(run, think(run, robot), (event) => events.push(event));
     const books = keepBooks(sheMumbles(profile, events), run, events);
@@ -91,11 +92,11 @@ const isNew = ({ arrived, tariff, ending }: News): boolean =>
   arrived.length > 0 || tariff !== null || ending.isNew;
 const percent = (part: number, whole: number): string => `${Math.round((100 * part) / whole)}%`.padStart(4);
 
-function report(kind: Kind, careers: readonly Career[]): void {
+function report(who: Who, careers: readonly Career[]): void {
   const count = careers.length;
   const runs = careers[0].news.length;
   const won = careers.reduce((sum, { profile }) => sum + profile.wins, 0);
-  console.log(`\n${kind}: ${count} careers of ${runs} runs, wins ${percent(won, count * runs)}`);
+  console.log(`\n${who}: ${count} careers of ${runs} runs, wins ${percent(won, count * runs)}`);
   const share = (test: (career: Career, nth: number) => boolean): string =>
     Array.from({ length: runs }, (_, nth) =>
       percent(careers.filter((career) => test(career, nth)).length, count),
@@ -159,15 +160,15 @@ function longestGap(news: readonly News[]): number {
 
 function main(): void {
   const args = process.argv.slice(2);
-  const careers = Number(args[0] ?? 40);
-  const runs = Number(args.find((arg) => arg.startsWith('runs='))?.slice(5) ?? 15);
-  const kinds = args.filter((arg): arg is Kind => arg in KINDS);
-  for (const kind of kinds.length ? kinds : (Object.keys(KINDS) as Kind[])) {
+  useLimitsIn(args);
+  const count = Number(args[0] ?? 40);
+  const runs = Number(optionIn(args, 'runs') ?? 15);
+  const named = args.filter((arg): arg is Who => arg === 'learner' || isKind(arg));
+  for (const who of named.length ? named : EVERYBODY)
     report(
-      kind,
-      Array.from({ length: careers }, (_, index) => playCareer(kind, index + 1, runs)),
+      who,
+      Array.from({ length: count }, (_, index) => playCareer(who, index + 1, runs)),
     );
-  }
 }
 
 main();

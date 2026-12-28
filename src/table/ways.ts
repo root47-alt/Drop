@@ -30,5 +30,5 @@ function crossesHerFace([fromX, fromY]: Place, [toX, toY]: Place): boolean {
   );
 }
 
-const isOnHerFace = (x: number, y: number): boolean =>
+export const isOnHerFace = (x: number, y: number): boolean =>
   x > FACE.left && x < FACE.right && y > FACE.top && y < FACE.bottom;

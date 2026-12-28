@@ -1,13 +1,23 @@
 /** What you look at before you choose something: a card is lifted, a lamp glows, and a paper says what the thing does. */
+import { EXPLAIN } from '../content/explain.ts';
 import { TABLE } from '../content/table.ts';
+import { isTonight } from '../rules/houserules.ts';
 import type { Part } from '../rules/model.ts';
+import type { PictureId } from '../rules/pictures.ts';
 import type { TrickId } from '../rules/tricks.ts';
+import type { Pt } from '../engine/stage.ts';
 import type { CardTable } from './cardtable.ts';
+import { thingUnder } from './explaining.ts';
+import { boxOf } from './hud/middleof.ts';
 import { kissOn } from './kisses.ts';
+import { watts } from './numbers.ts';
 import { Tips } from './tips.ts';
+import { trueSum } from './truesum.ts';
 
 export class Looking {
   private readonly tips: Tips;
+  /** Something that cannot be chosen, but says what it is: one of your pictures, or the text about anything else. */
+  private readOnly = '';
 
   constructor(
     private readonly table: CardTable,
@@ -19,9 +29,42 @@ export class Looking {
   /** Nothing is lifted, nothing glows, no paper is open. */
   away(): void {
     this.table.fan.select(null);
-    this.table.strand.point(null);
+    this.table.partners.look(null);
+    this.table.strand.point([]);
     this.showSpeakers([]);
     this.tips.hide();
+    this.readOnly = '';
+  }
+
+  /** There is nothing to choose here. But your pictures and everything on the table can say what they are. */
+  wander(p: Pt): void {
+    const { partners, lessons } = this.table;
+    if (lessons.isOpen) return; // It is explaining something already.
+    const picture = partners.at(p);
+    const thing = picture ? null : thingUnder(this.table, p);
+    const text = picture ?? thing?.text ?? '';
+    if (text === this.readOnly) return;
+    this.away();
+    this.readOnly = text;
+    if (picture) this.atPicture(picture);
+    else if (thing) this.tips.thing(thing);
+  }
+
+  private atPicture(id: PictureId): void {
+    const { partners, run, sounds } = this.table;
+    const picture = run.pictures.find((one) => one.id === id)!;
+    this.tips.picture(picture, partners.look(id), !isTonight(run, 'cleanBacks'));
+    sounds.lookAtCard();
+  }
+
+  /** The switch says what it does, and the lamps that wait for it light up. */
+  atSwitch(): void {
+    const { hud, strand, run, g } = this.table;
+    const sum = trueSum(run);
+    this.away();
+    strand.point(sum.sockets);
+    const text = g.tr(EXPLAIN.switch, { watts: watts(sum.watts) });
+    this.tips.thing({ text, box: boxOf(g, hud.meter.lever), side: 'left' });
   }
 
   atCard(card: number): void {
@@ -38,7 +81,7 @@ export class Looking {
     const lamp = run.sockets[socket];
     this.away();
     if (!lamp) return;
-    strand.point(socket);
+    strand.point([socket]);
     sounds.lookAtLamp(socket);
     this.tips.lamp(lamp, kissOn(run, socket), strand.at(socket));
   }

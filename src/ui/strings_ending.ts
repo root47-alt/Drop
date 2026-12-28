@@ -15,7 +15,7 @@ export const E = {
   label: t('CLOTHES MOTH', 'POLILLA DE LA ROPA'), trainee: t('TRAINEE', 'APRENDIZ'), thursday: t('THU', 'JUE'), shopName: t("WATT'S", 'WATT'), opposite: t('across the street', 'enfrente'),
   now: t('now', 'ahora'), nolights: t('@nolights', '@nolights'), noa: t('Noa', 'Noa'), you: t('you', 'tú'), guestOfHonor: t('You', 'Tú'), guest: t('guest book', 'libro de visitas'),
   // ---- after WINNER: her credits break off
-  after: t('The credits are over. The lights are still on.', 'Se acabaron los créditos. Las luces siguen encendidas.'), replay: t('Play the last night again', 'Jugar otra vez la última noche'), replaySub: t('She has not noticed yet.', 'Ella todavía no se da cuenta.'),
+  after: t('The credits are over. The lights are still on.', 'Se acabaron los créditos. Las luces siguen prendidas.'), replay: t('Play the last night again', 'Jugar otra vez la última noche'), replaySub: t('She has not noticed yet.', 'Ella todavía no se da cuenta.'),
   // ---- the sheet with the news
   news: t('There is more of this', 'Hay más de esto'), newsSub: t('From now on, on the title screen:', 'Desde ahora, en la pantalla de inicio:'), ok: t('All right', 'Está bien'),
 } as const;
@@ -81,7 +81,7 @@ export const FAKE = {
   title: t('THE END', 'FIN'),
   lines: [
     t('A game by LUMI', 'Un juego de LUMI'), t('Starring LUMI as MOMMY', 'Con LUMI en el papel de MAMI'), t('and, as the lamp, the LAMP', 'y, como la lámpara, la LÁMPARA'), t('Directed by MOMMY, from the table', 'Dirigido por MAMI, desde la mesa'), t('Wings: LUMI. All FOUR', 'Alas: LUMI. Las CUATRO'),
-    t('Stunts: LUMI. It was ONE stunt', 'Acrobacias: LUMI. Fue UNA sola'), t('Singing: LUMI and a FRIDGE', 'Voces: LUMI y un REFRIGERADOR'), t('Lights: ON', 'Luces: ENCENDIDAS'), t('You were played by YOU. Mommy CRIED', 'En tu papel: TÚ. Mami LLORÓ'),
+    t('Stunts: LUMI. It was ONE stunt', 'Acrobacias: LUMI. Fue UNA sola'), t('Singing: LUMI and a FRIDGE', 'Voces: LUMI y un REFRIGERADOR'), t('Lights: ON', 'Luces: PRENDIDAS'), t('You were played by YOU. Mommy CRIED', 'En tu papel: TÚ. Mami LLORÓ'),
   ],
   last: t('No moths were SAD during the making of thi', 'Ninguna polilla estuvo TRISTE durante la realización de es'),
 } as const;

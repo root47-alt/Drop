@@ -6,6 +6,7 @@ import { ENDING_WORDS, type Line } from '../content/endinglines.ts';
 import { ENDING } from '../content/frame.ts';
 import { h } from '../engine/dom.ts';
 import type { T } from '../engine/i18n.ts';
+import type { Drawn } from '../game/run.ts';
 import type { Game } from '../game.ts';
 import { ENDING_IDS, type EndingId } from '../rules/endings.ts';
 import { hurry } from '../ui/corners.ts';
@@ -13,9 +14,10 @@ import { snug } from '../ui/loud.ts';
 import { print } from '../ui/parts.ts';
 import { PINK, svg, swash } from '../ui/scrawl.ts';
 import type { Voice } from '../ui/ui.ts';
-import { pictureOf } from './frame/endingphoto.ts';
+import { endingPicture, type Picture } from './frame/endingpicture.ts';
 import { inkBand } from './frame/inkband.ts';
 import { press, stampMark } from './frame/stamp.ts';
+import { mouthOf } from './hermouth.ts';
 import './ending.css';
 
 /** The photo, without its paper. */
@@ -50,8 +52,8 @@ const PLACE: Partial<Record<EndingId, { higher: number; isFlat?: true }>> = {
  * Resolves when you have seen it. The next page may be built below it already while it fades.
  * The first time the photo gets a stamp.
  */
-export async function showEnding(g: Game, id: EndingId, isNew = true): Promise<void> {
-  const page = new EndingPage(g, id);
+export async function showEnding(g: Game, id: EndingId, isNew = true, mouth = mouthOf(g)): Promise<void> {
+  const page = new EndingPage(g, id, mouth);
   const stopListening = everyKeyLeadsOn(g);
   const stopHurrying = hurry(g); // ">>" in the corner leads to the photo at once
   await page.open();
@@ -82,18 +84,18 @@ function everyKeyLeadsOn(g: Game): () => void {
 }
 
 /** You are back in that night, until you have seen the photo. Meanwhile nothing on the page below it can be chosen. */
-export async function lookBack(g: Game, id: EndingId): Promise<void> {
+export async function lookBack(g: Game, id: EndingId, mouth = mouthOf(g)): Promise<void> {
   const nav = g.navs.at(-1)!;
   g.snd.sfx('page');
   nav.on = false;
   nav.root.classList.add('ed-below');
-  await showEnding(g, id, false);
+  await showEnding(g, id, false, mouth);
   nav.root.classList.remove('ed-below');
   nav.on = true;
 }
 
 class EndingPage {
-  private readonly picture: HTMLImageElement;
+  private readonly picture: Picture;
   private readonly name = h('h1');
   private readonly closer = h('p');
   private readonly photo: HTMLElement;
@@ -102,9 +104,10 @@ class EndingPage {
   constructor(
     private readonly g: Game,
     private readonly id: EndingId,
+    mouth: Drawn | null,
   ) {
-    this.picture = h('img', { src: pictureOf(id), alt: '', draggable: false }) as HTMLImageElement;
-    this.photo = print(this.picture, WIDTH, HEIGHT, { seed: 5, pad: 26, foot: FOOT, cls: 'ed-photo' });
+    this.picture = endingPicture(id, mouth);
+    this.photo = print(this.picture.el, WIDTH, HEIGHT, { seed: 5, pad: 26, foot: FOOT, cls: 'ed-photo' });
     this.photo.append(h('div.ed-foot', { style: `height:${FOOT}px` }, this.name, this.closer));
     const { higher = 0, isFlat = false } = PLACE[id] ?? {};
     this.root = h(
@@ -120,7 +123,7 @@ class EndingPage {
   /** The painting comes out of the dark, a little too close, and slowly moves away for as long as somebody talks. */
   async open(): Promise<void> {
     const { g, root, picture } = this;
-    await picture.decode().catch(() => {});
+    await picture.ready;
     g.ui.hush();
     g.ui.hud.append(root);
     g.playMusic(ENDING_WORDS[this.id].music, 1.2);

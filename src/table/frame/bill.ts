@@ -14,6 +14,7 @@ import { lettering } from '../../ui/parts.ts';
 import { INK, line, ring, spot, svg } from '../../ui/scrawl.ts';
 import { inWatts } from '../numbers.ts';
 import { clippedPhoto } from './endingphoto.ts';
+import { mouthOf } from '../hermouth.ts';
 import { onPaper } from './onpaper.ts';
 import type { FrameSounds } from './sounds.ts';
 import { press, stampMark, tighten } from './stamp.ts';
@@ -52,7 +53,7 @@ export class Bill {
   ) {
     this.lines = [this.head(), this.nights(), this.brightest(), this.lies(), this.liar()];
     if (facts.foot) this.lines.push(h('p.fr-foot.one-line', null, facts.foot));
-    this.photo = clippedPhoto(facts.news.ending.id);
+    this.photo = clippedPhoto(facts.news.ending.id, mouthOf(g));
     this.el.append(...this.lines, this.photo);
     onPaper(this.el, { seed: 14, torn: 'b', drop: 12, line: 5 });
   }

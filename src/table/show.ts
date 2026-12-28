@@ -19,7 +19,7 @@ import { powerCut } from './moments/powercut.ts';
 import { stillSober } from './moments/sober.ts';
 import { showTrick } from './moments/tricks.ts';
 import { weekIsWon } from './moments/won.ts';
-import { amount } from './numbers.ts';
+import { watts } from './numbers.ts';
 import { pointAtCards } from './pointing.ts';
 import type { Step } from './steps.ts';
 import { isVisitDue, playVisit } from './visit.ts';
@@ -47,7 +47,6 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   async night(table, { limit, paid }, run) {
     const { hud, strand, mood, sounds, signs, sleeper } = table;
     sleeper.wakeUp();
-    table.g.world.lumi.drawn = null; // a mouth that you have drawn lasts for one night
     if (isVisitDue(table, run.night)) await playVisit(table, run.night);
     hud.el.classList.remove('gone');
     strand.show(run);
@@ -99,25 +98,25 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     await g.wait(120);
   },
 
-  async pair(table, { picture, volts, nth, meter }, run) {
+  async pair(table, { picture, volts, nth }, run) {
     const { g, fan, partners, hud } = table;
     const { taken } = fan;
     if (taken) await partners.pair(taken, picture.id);
     else countAgain(table, nth, run);
     await hud.floats.fly(`+${volts} V`, [960, 620], hud.meter.voltsAt, 'volts');
-    hud.meter.show(meter);
+    hud.meter.show(run);
     if (taken) partners.toThePile(taken, picture.id);
     fan.taken = null;
     if (nth > 1) await g.wait(60);
   },
 
-  async caught({ g, hud, mood, sounds }, { part, amps, meter }) {
+  async caught({ g, hud, mood, sounds }, { part, amps }, run) {
     const at = mood.mouthOf(part, 0);
     mood.caught();
     sounds.caught(amps);
     hud.floats.pop(g.tr(amps > 1 ? TABLE.inARow : TABLE.caught, { n: amps }), at, 'caught');
     await hud.floats.fly(`+${amps} A`, at, hud.meter.ampsAt, 'amps');
-    hud.meter.show(meter);
+    hud.meter.show(run);
     hud.meter.showRow(amps);
   },
 
@@ -126,19 +125,20 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     sounds.gotAway();
   },
 
-  async bow({ hud, sounds }, { meter }) {
+  async bow({ hud, sounds }, _event, run) {
     sounds.bow();
     await hud.floats.fly('x1.5', [960, 600], hud.meter.ampsAt, 'times');
-    hud.meter.show(meter);
+    hud.meter.show(run);
   },
 
-  async 'in the dark'({ hud, sounds }, { meter }) {
+  async 'in the dark'({ hud, sounds }, _event, run) {
     sounds.inTheDark();
     await hud.floats.fly('+4 A', [960, 600], hud.meter.ampsAt, 'amps');
-    hud.meter.show(meter);
+    hud.meter.show(run);
   },
 
-  async lamp({ g, strand, hud, sounds, pace }, { socket, change, meter }, run) {
+  async lamp(table, { socket, change, meter }, run) {
+    const { g, strand, hud, sounds, pace } = table;
     const ms = pace.next();
     strand.flare(socket);
     const id = actingLamp(run, socket)?.id ?? 'warm';
@@ -147,11 +147,12 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     const [x, y] = strand.at(socket);
     if (label) hud.floats.pop(label.text, [x, y + 96], label.look);
     if (change.dust) hud.pockets.addDust(change.dust);
-    hud.meter.show(meter);
+    if (table.isReleased) hud.meter.count(meter);
+    else hud.meter.show(run);
     await g.wait(ms);
   },
 
-  async sticker({ g, hud, sounds, pace }, { sticker, meter }, run) {
+  async sticker({ g, hud, sounds, pace }, { sticker }, run) {
     const ms = pace.next();
     const { volts, amps, dust } = stickerKind(sticker);
     const text = volts ? `+${volts} V` : amps ? `+${amps} A` : dust ? `+${dust}` : '★';
@@ -159,7 +160,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     hud.floats.pop(text, [1050, 560], look);
     if (dust) hud.pockets.addDust(dust);
     sounds.stickerWorks();
-    hud.meter.show(meter);
+    hud.meter.show(run);
     hud.meter.showTricks(run.table.magic);
     await g.wait(ms);
   },
@@ -196,9 +197,9 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   async 'charge lost'({ g, hud, sounds }, { saved }, run) {
     if (!wattsOf(run.table.meter)) return; // There was nothing to lose.
     sounds.chargeLost(saved > 0);
-    const text = saved ? g.tr(TABLE.saved, { n: amount(saved) }) : g.tr(TABLE.chargeLost);
+    const text = saved ? g.tr(TABLE.saved, { watts: watts(saved) }) : g.tr(TABLE.chargeLost);
     hud.floats.pop(text, hud.meter.middle, 'small', 1300);
-    if (!saved) hud.meter.show({ volts: 0, amps: 1 });
+    if (!saved) hud.meter.count({ volts: 0, amps: 1 });
     await g.wait(600);
   },
 
@@ -211,7 +212,9 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   // ---------------------------------------------------------------- to her head
   jackpot: celebrateJackpot,
 
-  async switch({ fan, hud, signs, sounds, pace }, { claims }, run) {
+  async switch(table, { claims }) {
+    const { fan, hud, signs, sounds, pace } = table;
+    table.isReleased = true;
     pace.start();
     hud.say(null);
     fan.judge(claims);

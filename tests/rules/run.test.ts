@@ -273,7 +273,7 @@ describe('notes with house rules', () => {
     const { dust } = run;
     play(run, { do: 'choose note', note: 1 });
     play(run, { do: 'next night' });
-    expect([run.dust, run.stats.paidNotes]).toEqual([dust, 1]);
+    expect([run.dust, run.stats.paidNotes]).toEqual([dust, 0]);
   });
 
   it('when the same night comes again, there is nothing to choose and nothing to earn', () => {

@@ -20,6 +20,9 @@ export function fillingTime(before: number, after: number): number {
 const marksBetween = (before: number, after: number): number[] =>
   MARKS.filter((mark) => before < mark && after >= mark);
 
+/** Tube, switch and banner count in the same steps: 7.4 times what she can take is "x5". 0: it is not enough. */
+export const stepReached = (times: number): number => MARKS.findLast((mark) => times >= mark) ?? 0;
+
 export class HeadGauge {
   readonly el: HTMLElement;
   private readonly number = h('b');
@@ -41,8 +44,8 @@ export class HeadGauge {
     this.limit.textContent = ` / ${amount(limit)} W`;
     this.tube.fill = times;
     this.el.classList.toggle('full', times >= 1);
-    const overload = MARKS.filter((mark) => mark > 1 && times >= mark).at(-1);
-    this.over.textContent = overload ? `x${overload}` : '';
+    const step = stepReached(times);
+    this.over.textContent = step > 1 ? `x${step}` : '';
   }
 
   /** The first night of all hangs up the tube when it is needed: 0 = not there yet, 1 = in its place. */

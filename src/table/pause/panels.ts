@@ -143,7 +143,7 @@ const THE_BLACKOUT: Record<keyof Pages['blackout']['panels'], Picture> = {
   ],
 
   gift: (g, lamps) => [
-    prop.her(g, { pose: { ...BEAMING, hands: 'hold' }, held: inHerHand(g, lamps, 'rose'), ...WITH_A_LAMP }),
+    prop.her(g, { pose: { ...BEAMING, hands: 'dangle' }, held: inHerHand(g, lamps, 'rose'), ...WITH_A_LAMP }),
     put(prop.tag(g, 'mouth', 'truth'), 254, 400, -6),
     put(prop.tag(g, 'eyes', 'truth'), 344, 384, 7),
   ],
@@ -157,7 +157,7 @@ const A_NIGHT: Record<keyof Pages['night']['panels'], Picture> = {
   ],
 
   awake: (g, lamps) => [
-    prop.her(g, { pose: { ...SMUG, hands: 'hold' }, held: inHerHand(g, lamps, 'gold'), ...WITH_A_LAMP }),
+    prop.her(g, { pose: { ...SMUG, hands: 'dangle' }, held: inHerHand(g, lamps, 'gold'), ...WITH_A_LAMP }),
     put(h('span.hw-fuse', { html: spareFuse() }), 332, 392, 12),
     put(prop.cross(120), 332, 392),
   ],

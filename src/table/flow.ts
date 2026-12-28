@@ -21,6 +21,7 @@ import { showEnding } from './ending.ts';
 import type { BillFacts } from './frame/bill.ts';
 import { showDeedNote } from './frame/deednote.ts';
 import type { AfterRun } from './frame/nextbuttons.ts';
+import { keepOnThePhoto, paintHerMouth, putOnFreshLipstick } from './hermouth.ts';
 import { showResult } from './result.ts';
 import { showNewGoods, visitShop } from './shop.ts';
 import { startPage } from './start.ts';
@@ -38,6 +39,7 @@ export function startPlan(plan: Plan, seed?: number): Scene {
   return async (g) => {
     goDark(g);
     throwAwayRun(g);
+    putOnFreshLipstick(g);
     g.data.profile = beginRun(g.data.profile, plan);
     const gentle = isTeachingRun(g, plan);
     const { run, steps } = startInSteps(seed ?? seedFor(g, plan), { ...plan, ...rangeFor(g, plan), gentle });
@@ -136,6 +138,7 @@ async function lightUp({ g, hud }: CardTable): Promise<void> {
 async function openTable(g: Game, run: Run): Promise<CardTable> {
   goDark(g);
   const table = await CardTable.open(g, run);
+  paintHerMouth(g);
   g.data.table = structuredClone(run);
   g.store();
   keepBooksOf(table);
@@ -205,6 +208,7 @@ function settleUp({ g, run }: CardTable): BillFacts {
   const { profile, news } = afterRun(before, run);
   g.data.profile = profile;
   if (run.phase === 'lost') g.data.table = null;
+  if (news.ending.isNew) keepOnThePhoto(g, news.ending.id);
   g.store();
   return { run, news, foot: footOfTheBill(g, before) };
 }

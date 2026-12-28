@@ -1,6 +1,7 @@
 /** A price on a thread. It also says how much dust is missing. */
 import { SHOP } from '../../content/shop.ts';
 import { h } from '../../engine/dom.ts';
+import { plural } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import { skins } from '../../ui/parts.ts';
 import { at, edges, INK, line, PAPER, poly, ring } from '../../ui/scrawl.ts';
@@ -23,7 +24,7 @@ export class PriceTag {
     el.classList.toggle('short', missing > 0);
     if (price) el.replaceChildren(h('b', null, String(price)), h('i.sp-jar'));
     else el.replaceChildren(h('b.free', null, g.tr(SHOP.free)));
-    if (missing) el.append(h('small', null, g.tr(SHOP.short, { n: missing })));
+    if (missing) el.append(h('small', null, plural(missing, g.tr(SHOP.short.one), g.tr(SHOP.short.many))));
     requestAnimationFrame(() => this.cut());
   }
 

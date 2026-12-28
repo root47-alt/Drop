@@ -101,6 +101,12 @@ export class FrameSounds {
     else this.snd.sfx('page', { vol: 0.4, rate: 1.25 });
   }
 
+  /** She puts on the mouth that you have chosen for her, and likes it. */
+  lipstick(): void {
+    this.snd.sfx('lipstick');
+    this.snd.hum('happy', { vol: 0.6, delay: 0.35 });
+  }
+
   /** You flick against a lamp on your own string. */
   flicksOwn(lamp: LampId): void {
     this.flicks(true);

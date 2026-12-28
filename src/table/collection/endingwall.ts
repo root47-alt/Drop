@@ -9,14 +9,14 @@ import { cap, lettering } from '../../ui/parts.ts';
 import { peg, svg } from '../../ui/scrawl.ts';
 import { lookBack } from '../ending.ts';
 import { emptyPhoto, endingPhoto } from '../frame/endingphoto.ts';
+import { mouthOnThePhoto } from '../hermouth.ts';
 import type { Board, Exhibit } from './exhibit.ts';
 import type { Showcase } from './showcase.ts';
 import './endingwall.css';
 
 const SMALL = 214;
-const LARGE = 540;
-/** The white below the large one, where it says what a click does. */
-const FOOT = 58;
+/** In the white below it stands what a click does. */
+const LARGE = { width: 540, seed: 3, foot: 58 };
 
 /** She has been there, and she remembers. */
 const MEMORIES: Partial<Record<EndingId, Pose>> = {
@@ -44,7 +44,9 @@ export class EndingWall implements Board {
 
   private photo(id: EndingId, nth: number): HTMLElement {
     const isSeen = this.g.data.profile.endings.includes(id);
-    const picture = isSeen ? endingPhoto(id, SMALL, nth) : emptyPhoto(SMALL, nth);
+    const picture = isSeen
+      ? endingPhoto(id, mouthOnThePhoto(this.g, id), { width: SMALL, seed: nth })
+      : emptyPhoto({ width: SMALL, seed: nth });
     const button = h(`button.co-ending.is-${isSeen ? 'yours' : 'unknown'}`, null, picture);
     button.addEventListener('pick', () => this.showcase.show(this.exhibit(id, isSeen)));
     button.addEventListener('click', () => (isSeen ? void this.lookBack(id) : this.showcase.touch()));
@@ -53,7 +55,7 @@ export class EndingWall implements Board {
 
   private async lookBack(id: EndingId): Promise<void> {
     const { g } = this;
-    await lookBack(g, id);
+    await lookBack(g, id, mouthOnThePhoto(g, id));
     g.playMusic('title', 0.8);
     g.snd.ambience('room', undefined, 0.8);
   }
@@ -64,10 +66,10 @@ export class EndingWall implements Board {
     const way = h('p.co-advice', null, g.tr(endingKind(id).hint));
     if (!isSeen) {
       const lines = [h('h2', null, g.tr(ENDING.missing)), h('hr'), way];
-      return { state: 'unknown', things: [onCord(emptyPhoto(LARGE, 3, FOOT))], lines };
+      return { state: 'unknown', things: [onCord(emptyPhoto(LARGE))], lines };
     }
     const lines = [h('h2', null, lettering(g.tr(name), 2)), h('p', null, g.tr(closer)), h('hr'), way];
-    const photo = endingPhoto(id, LARGE, 3, FOOT);
+    const photo = endingPhoto(id, mouthOnThePhoto(g, id), LARGE);
     photo.append(h('b.co-again', null, g.tr(ENDING.again), cap('ok')));
     return { state: 'yours', things: [onCord(photo)], lines, look: MEMORIES[id] };
   }

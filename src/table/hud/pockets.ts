@@ -11,7 +11,7 @@ import { middleOf } from './middleof.ts';
 export class Pockets {
   readonly el = h('div.tb-pockets');
   private readonly dust = h('b');
-  private readonly purse: HTMLElement;
+  readonly purse: HTMLElement;
   private readonly slots = h('div.tb-tricks');
   /** With keys the moth sits on its right shoulder, or she would hide the number of your dust. */
   readonly fuse = h('i.tb-fuse', { html: spareFuse(), 'data-perch': 'right' });

@@ -30,6 +30,7 @@ import '../engine/shell.ts';
 import type { World } from './world.ts';
 import { curtain } from '../ui/curtain.ts';
 import { entryButton, titleEntries, type TitleActions } from './title_entries.ts';
+import { mouthBetweenRuns } from '../table/hermouth.ts';
 
 /** Where she sits on the title: to the right, just far enough away that feathers and wings are in the picture. */
 const SEAT = { x: -402, y: 4, z: 0.98 };
@@ -80,7 +81,7 @@ class Title {
   }
   /** `back`: the page on this curtain that you come from. Then nothing goes dark, and she does not say hello again. */
   async run(open?: Tab, back?: string): Promise<void> {
-    const g = this.g, w = g.world, L = w.lumi; L.drawn = g.data.mouths.at(-1) ?? null; L.pose(REST); w.showTable = 1; if (back) this.root.classList.add(`from-${back}`); else this.comeOutOfTheDark(); w.look(SEAT.x, SEAT.y, SEAT.z); w.dust(16);
+    const g = this.g, w = g.world, L = w.lumi; L.drawn = mouthBetweenRuns(g); L.pose(REST); w.showTable = 1; if (back) this.root.classList.add(`from-${back}`); else this.comeOutOfTheDark(); w.look(SEAT.x, SEAT.y, SEAT.z); w.dust(16);
     g.playMusic('title', 0.8); g.snd.ambience('room'); this.fill(); g.ticks.add((dt) => this.tick(dt));
     this.plate.animate([{ transform: 'translateY(-520px) rotate(5deg)' }, { transform: `rotate(${SIGN.turn - 2.4}deg)`, offset: 0.55 }, { transform: `rotate(${SIGN.turn + 1}deg)`, offset: 0.8 }, { transform: `rotate(${SIGN.turn}deg)` }], { duration: 760, easing: 'ease-out' });
     // The entries stand below each other, the small ones side by side. The cord hangs to the right of all of them, and from there it goes back to where you came from.

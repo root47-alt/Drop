@@ -1,4 +1,4 @@
-/** How a lamp dangles from her hand: she holds it by its cord, between thumb and index finger. (Gesture `hold` in gestures.ts.) */
+/** How a lamp dangles from her hand: she holds it by its cord, between thumb and index finger. (Gesture `dangle` in gestures.ts.) */
 import type { Gfx, Tex } from '../engine/gfx.ts';
 import { INK, stroke } from './brush.ts';
 

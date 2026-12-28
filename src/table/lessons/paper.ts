@@ -4,6 +4,7 @@ import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { note, pic } from '../../ui/parts.ts';
 import { svg, tape } from '../../ui/scrawl.ts';
+import { keepUnits } from '../numbers.ts';
 import { arrow, type Spot } from './arrow.ts';
 import { tagLegend, withMarks } from './marks.ts';
 import type { Place, Pointer } from './places.ts';
@@ -49,7 +50,7 @@ export class LessonPaper {
     place: Place,
   ) {
     const { side, top } = place;
-    const text = h('p', null, ...withMarks(keepTogether(g.tr(LESSONS[id], values))));
+    const text = h('p', null, ...withMarks(keepUnits(g.tr(LESSONS[id], values))));
     const paper = h(`div.paper.${side}`, null, text, PICTURES[id]?.(g));
     this.paper = paper;
     this.readAt = g.dir.now + TO_FIND_IT + PER_LETTER * paper.textContent!.length;
@@ -107,9 +108,6 @@ export class LessonPaper {
       .then(() => el.remove());
   }
 }
-
-/** A number and its unit stay in one line. */
-const keepTogether = (text: string): string => text.replace(/(\d) W/g, '$1\u00a0W');
 
 /** The point inside the paper that is closest to what it talks about. */
 function pointNearest({ left, top, right, bottom }: Box, [x, y]: Spot): Spot {
