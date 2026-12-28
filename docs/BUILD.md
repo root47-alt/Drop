@@ -187,5 +187,5 @@ At the moment nothing is taken out: the demo is the whole game with another plat
 - `world.lumi.pose({ eyes })` lets her look at you again. Set `gaze` afterwards.
 - `hands` lasts until her next pose with a face or a body. Repeat it in every pose that should keep it.
 - A class field must not use `this.g` in its initialiser: with the class fields of modern JavaScript it runs before the constructor has set it.
-- Class names of the interface are global. `.toast`, `.line`, `.card` and `.choice` are taken (`src/ui/style.css`).
+- Class names of the interface are global. `.toast`, `.line`, `.paper` and `.choice` are taken (`src/ui/style.css`).
 - With `NOHMR=1` a running server can still deliver old files after a merge: start it again.

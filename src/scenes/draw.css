@@ -1,0 +1,95 @@
+/* Drawing her mouth (draw.ts): the buttons below, the lipstick that is left, and the one in your hand. */
+.lipbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 30px;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  /* The marked button stays behind the menu. */
+  isolation: isolate;
+}
+.lipbar .row {
+  display: flex;
+  gap: 20px;
+  align-items: stretch;
+}
+.lipbar .choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-width: 250px;
+  min-height: 120px;
+  animation: none;
+  text-align: center;
+}
+.lipbar .choice.arrow {
+  min-width: 120px;
+  padding: 20px;
+  font-size: 48px;
+}
+.lipbar .choice .kc {
+  font-size: 30px;
+}
+/* Enter presses what is marked, and that is not this one. */
+.lipbar:has(.choice.sel) .choice:not(.sel) .kc[data-b='A'] {
+  opacity: 0.22;
+}
+/* What you have to do, below the menu button. */
+.stage-ui:has(.lipbar) .paper {
+  top: 156px;
+  left: 44px;
+  width: auto;
+  max-width: 520px;
+  text-wrap: balance;
+}
+
+/* What is left of the lipstick: a stub that gets shorter. */
+.lips {
+  position: relative;
+  width: 560px;
+  height: 46px;
+  background-size: 100% 100%;
+}
+.lips i {
+  display: block;
+  height: 100%;
+  background-size: 420px 100%;
+  background-repeat: no-repeat;
+  background-position: 100% 0;
+  margin-left: 118px;
+}
+
+/* The lipstick is the pointer. Its tip is where the mouse is, and below it lies a dab as thick as the line will be. */
+.tm-lipstick {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+}
+.tm-lipstick.on {
+  opacity: 1;
+}
+.tm-lipstick > i {
+  position: absolute;
+  background: #0d0a14;
+  border-radius: 50% 46% 52% 48%;
+  box-shadow: 0 0 0 2px rgba(255, 93, 151, 0.9);
+}
+.tm-lipstick > img {
+  position: absolute;
+  left: -14px;
+  top: -11.5px;
+  width: 130.5px;
+}
+html.painting:not(:has(.hushed)),
+html.painting:not(:has(.hushed)) * {
+  cursor: none !important;
+}
+html.painting button {
+  cursor: pointer !important;
+}

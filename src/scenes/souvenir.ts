@@ -11,6 +11,7 @@ import { face, thick } from '../ui/loud.ts';
 import { note } from '../ui/parts.ts';
 import { INK, doodle, edges, paper, svg, tape, wob } from '../ui/scrawl.ts';
 import { photo } from './photo.ts';
+import './souvenir.css';
 
 /** So long you may look at it. A click or OK is enough. */
 const LOOK_MS = 2600;

@@ -25,11 +25,11 @@
 }
 .tb-lesson .strip {
   position: absolute;
-  left: 138px;
-  top: -30px;
+  left: 140px;
+  top: 10px;
   height: 44px;
   line-height: 0;
-  rotate: -4deg;
+  rotate: -4.6deg;
 }
 .tb-lesson .mark {
   white-space: nowrap;
@@ -72,7 +72,7 @@
 .tb-lesson .legend {
   display: flex;
   justify-content: space-between;
-  margin: 28px 6px -12px 14px;
+  margin: 28px 6px 17px 14px;
 }
 .tb-lesson figure {
   width: 92px;

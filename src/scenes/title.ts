@@ -143,7 +143,6 @@ class Title {
     this.calm();
     menu.replaceChildren();
     menu.classList.toggle('first', big === 1);
-    menu.classList.toggle('few', big < 3);
     menu.classList.toggle('many', big >= 4);
     for (const [nth, entry] of entries.entries()) {
       const button = entryButton(g, entry, nth + 1);
@@ -196,8 +195,8 @@ class Title {
     const s = e.querySelector('small'); if (!s) return; const right = (): number => s.offsetLeft + s.offsetWidth, fits = (): boolean => { s.style.fontSize = ''; let f = parseInt(getComputedStyle(s).fontSize); while (right() > 650 && f > 32) s.style.fontSize = `${--f}px`; return right() <= 650; };
     if (!fits()) { s.querySelector('.count')?.remove(); fits(); } e.style.minWidth = `${Math.max(520, right() + 14)}px`;
   }
-  /** The small ones share one line of the curtain, however many there are and however long the words. */
-  private fit(low: HTMLElement): void { low.classList.toggle('tight', low.childElementCount > 3); low.style.removeProperty('--fs'); for (let f = 58; f > 38 && low.scrollWidth > 760; ) low.style.setProperty('--fs', `${(f -= 2)}px`); }
+  /** The small ones share one line of the curtain, however long the words are. */
+  private fit(low: HTMLElement): void { low.style.removeProperty('--fs'); for (let f = 58; f > 38 && low.scrollWidth > 760; ) low.style.setProperty('--fs', `${(f -= 2)}px`); }
   /** Who made this. */
   private roll(): void { if (this.leaving) return; this.leaving = true; const g = this.g; this.nav!.end(); g.ui.hush(); g.flow(async (x) => { await credits(x); x.flow((y) => title(y, 'credits')); }); }
   /** The dark logo costs as much to draw as the bright one, so it is made while nobody waits. */
@@ -206,7 +205,7 @@ class Title {
   private calm(): void { this.root.classList.toggle('calm', !this.g.data.settings.flash); }
   /** The moth sits down next to the chosen entry. With a keyboard the first one is chosen while `Nav` is still being made, and while the entries still fly in: it waits until its entry has landed. */
   private perch(e: HTMLElement): void { if (!this.nav) { queueMicrotask(() => this.perch(e)); return; } const inn = e.getAnimations().find((a) => (a as CSSAnimation).animationName === 'tmin' && a.playState === 'running'); if (inn) { inn.finished.then(() => { if (this.nav?.el === e) this.perch(e); }, () => {}); return; }
-    const b = this.nav.box(e), low = e.classList.contains('small'), [x, y, k] = low ? e.closest('.tight') ? [-36, -46, 0.74] /* not on the word before it */ : [-54, -16, 0.74] : e === this.cord.knob ? [-34, -44, 0.9] : [-66, -38, 1]; this.moth.style.transform = `translate(${Math.max(16, b.x0 + x)}px, ${b.y0 + y}px) rotate(-16deg) scale(${k})`; this.moth.classList.add('on'); this.moth.classList.remove('fly'); void this.moth.offsetWidth; this.moth.classList.add('fly'); }
+    const b = this.nav.box(e), low = e.classList.contains('small'), [x, y, k] = low ? [-54, -16, 0.74] : e === this.cord.knob ? [-34, -44, 0.9] : [-66, -38, 1]; this.moth.style.transform = `translate(${Math.max(16, b.x0 + x)}px, ${b.y0 + y}px) rotate(-16deg) scale(${k})`; this.moth.classList.add('on'); this.moth.classList.remove('fly'); void this.moth.offsetWidth; this.moth.classList.add('fly'); }
   /** The lamp goes out, the curtain opens, and something else begins. */
   private leaveFor(scene: Scene): void {
     if (this.leaving) return; this.leaving = true; const g = this.g; this.nav!.end(); g.ui.hush(); g.snd.sfx('bulb_off'); this.sign(false); this.root.classList.add('gone'); g.snd.muffle(0, 0.3); g.world.lumi.pose({ eyes: 'wide', ant: 'up' });

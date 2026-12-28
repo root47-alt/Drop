@@ -1,0 +1,35 @@
+/* The souvenir photo (souvenir.ts): it lies there for a moment, then it flies into your collection. */
+.tm-souvenir {
+  position: absolute;
+  left: 1212px;
+  top: 150px;
+  width: 640px;
+  height: 640px;
+  transform: rotate(4deg);
+  transform-origin: 50% 50%;
+  filter: drop-shadow(12px 14px 0 rgba(7, 5, 11, 0.85));
+}
+.tm-souvenir canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* The flash of the camera. */
+.tm-snap {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  opacity: 0;
+  animation: tm-snap 0.5s;
+}
+@keyframes tm-snap {
+  from {
+    opacity: 0.85;
+  }
+}
+/* The scrap of paper that says where it has gone. */
+.nook.now {
+  padding: 20px 32px 24px;
+  opacity: 1;
+  transform: rotate(-1.4deg);
+}

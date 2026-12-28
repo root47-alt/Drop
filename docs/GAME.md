@@ -91,7 +91,7 @@ A speech bubble is her painted mouth: capitals, a brush, sometimes a lie. A smal
 ## How it looks
 - Nearly flat colors, loose and uneven brush lines, solid blacks, ringed eyes, hot pink light from behind, paper grain. Every picture of her follows one drawing: `art-src/lumi_master.png`.
 - A small messy bedroom at three in the morning, a low table, and a tall window with the full moon behind her. The window really opens. Your lamps hang on a string over the table.
-- Ink `#07050b`, night `#1a1033`, violet `#4b2a86`, hot pink `#ff3d8b`, mint `#dfe5c8`, cream `#fff3dc`, warm light `#ffc861`, lipstick `#ff2f6e` (the first line of `src/ui/style.css`).
+- Ink `#07050b`, night `#1a1033`, violet `#4b2a86`, hot pink `#ff3d8b`, mint `#dfe5c8`, cream `#fff3dc`, warm light `#ffc861`, lipstick `#ff2f6e`. The five that every page uses stand at the top of `src/ui/style.css`.
 - Nothing from other games: no picture of them as a model, no names of artists. Also no shelves of bottles, felt tables, cathedral windows, crosses or stitches.
 - The stage is always 1920 x 1080 and is made to fit the screen. Whatever matters is written with 40 pixels or more, nothing with less than 28.
 
