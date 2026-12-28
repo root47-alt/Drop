@@ -300,7 +300,7 @@ A card game where a lie is good news. Made with AI tools. On Steam.
 ## Rules for the account
 
 - In the game her two accounts are called lumi.glows and nolights. On real sites these names may belong to real people. Never write them with an @. A safe name for you is the title in one word.
-- Questions about bugs, money or refunds get an answer from you, in your own words. Lumi does not answer mail.
+- Questions about bugs, money or refunds get an answer from you, in your own words. Lumi does not answer email.
 - Questions about AI: [`../forms/ai-notes.en.md`](../forms/ai-notes.en.md), "Answers for comments". Also in your own words.
 - No "please wishlist", no countdowns, no names of other games, nothing about what may come later.
 - No endings and no last night. If somebody asks: "ask the lamp".

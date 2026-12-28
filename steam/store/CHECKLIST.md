@@ -71,9 +71,9 @@ A release in late February or March would be allowed too, but hardly anybody wou
 ### 1a. Your account and your names
 
 - [ ] **YOU** Pick the Steam account that will own the game. The one that pays the fee is the owner. Your normal account is fine. Look at its profile first: its name and picture will be on every news post about the game.
-- [ ] **YOU** Install the Steam app on your phone and switch on Steam Guard, the login with a code from the phone. Once the game is out, Steam asks you there before a new version goes live. If you change the mail address or the phone number of the account, no new version can go live for three days. So settle both now.
+- [ ] **YOU** Install the Steam app on your phone and switch on Steam Guard, the login with a code from the phone. Once the game is out, Steam asks you there before a new version goes live. If you change the email address or the phone number of the account, no new version can go live for three days. So settle both now.
 - [ ] **YOU** Decide on a studio name. Players will see it. Search for it on Steam first. It does not have to be your own name, and you do not need a company.
-- [ ] **YOU** Set up a new mail address for players. Everybody will be able to see it. **COPY** The automatic answer: [`forms/legal.en.md`](forms/legal.en.md#1-support-contact), section 1.
+- [ ] **YOU** Set up a new email address for players. Everybody will be able to see it. **COPY** The automatic answer: [`forms/legal.en.md`](forms/legal.en.md#1-support-contact), section 1.
 - [ ] **YOU** Check that the title is free: [`forms/legal.en.md`](forms/legal.en.md#6-the-name), section 6. After the first review the name is fixed.
 
 ### 1b. Your papers
@@ -103,8 +103,8 @@ Valve does no business with people in Cuba, Iran, North Korea and Crimea.
 ### 2b. Bank, tax, photo
 
 - [ ] **YOU** Bank details, in the same name.
-- [ ] **YOU** Tax questions, 5 to 10 minutes. You cannot stop halfway. Another company runs this page for Valve, and it is called TaxIdentity. That is right, as long as you got there through the link in Steamworks. Outside the USA you end up with the form W-8BEN.
-- [ ] **YOU** On that page, type in the tax number of your own country straight away. If you add it later, you do not get back the tax that was taken until then. What to expect: [`forms/prices.en.md`](forms/prices.en.md#tax-in-the-usa), "Tax in the USA".
+- [ ] **YOU** Tax questions, 5 to 10 minutes. You cannot stop halfway. Another company runs this page for Valve, and it is called TaxIdentity. That is fine, as long as you got there through the link in Steamworks. Outside the USA you end up with the form W-8BEN.
+- [ ] **YOU** On that page, type in the tax number of your own country right away. If you add it later, you do not get back the tax that was taken until then. What to expect: [`forms/prices.en.md`](forms/prices.en.md#tax-in-the-usa), "Tax in the USA".
 - [ ] **YOU** Show who you are. If they want a photo of you holding your ID: whole face, no hat, no glasses unless they are in the ID picture, all four corners of the card visible, letters readable, JPEG.
 
 ---
@@ -114,7 +114,7 @@ Valve does no business with people in Cuba, Iran, North Korea and Crimea.
 *15 to 30 days*
 
 - [ ] **WAIT**
-- [ ] **YOU** Check your mail every day, spam too. If they ask for a document, answer the same day. Until you do, nothing moves.
+- [ ] **YOU** Check your email every day, spam too. If they ask for a document, answer the same day. Until you do, nothing moves.
 
 In November 2026 Valve wrote that sign-ups were taking longer than usual, and in December that it was getting better. Plan on 30 days. No game can come out before your bank and tax data are accepted.
 
@@ -124,7 +124,7 @@ In November 2026 Valve wrote that sign-ups were taking longer than usual, and in
 - [ ] **YOU** Play three runs in English and three in Spanish. Write down everything that bothers you. Then tick the four boxes in [`forms/ai-notes.en.md`](forms/ai-notes.en.md#one-more-sentence-as-soon-as-it-is-true).
 - [ ] **YOU** Let two people play who have never seen it. Say nothing, only watch. Write down how long one run takes and after how many they stop. The page says 20 to 30 minutes, and the price assumes that people play again.
 - [ ] **YOU** Choose one of the three short descriptions: [`page/short-variants.md`](page/short-variants.md). The first one is already in the files.
-- [ ] **YOU** Make a list of 50 small streamers who play odd card games. Name, language, mail address. You write to them in May.
+- [ ] **YOU** Make a list of 50 small streamers who play odd card games. Name, language, email address. You write to them in May.
 
 ### 3b. What is being built meanwhile
 
@@ -141,8 +141,8 @@ In November 2026 Valve wrote that sign-ups were taking longer than usual, and in
 *15 minutes, as soon as Valve lets you in*
 
 - [ ] **YOU** On the start page of Steamworks: "Create new app". The game gets a number, the AppID. Write it down: `__________`. It is not secret. Pass it on to whoever builds the game.
-- [ ] **YOU** Under Users & Permissions, for your own account: switch on "Receive Steamworks Communication" and confirm the mail. The invitation to Next Fest comes that way.
-- [ ] **YOU** Make a second Steam account just for uploads ([`steam/README.md`](../README.md#step-6-an-account-only-for-uploading), step 6). Under Users & Permissions invite its mail address, accept with the new account, then approve it with your own within 7 days. Give it two rights: "Edit App Metadata" and "Publish App Changes To Steam". That way the upload never gets near your bank details.
+- [ ] **YOU** Under Users & Permissions, for your own account: switch on "Receive Steamworks Communication" and confirm the email. The invitation to Next Fest comes that way.
+- [ ] **YOU** Make a second Steam account just for uploads ([`steam/README.md`](../README.md#step-6-an-account-only-for-uploading), step 6). Under Users & Permissions invite its email address, accept with the new account, then approve it with your own within 7 days. Give it two rights: "Edit App Metadata" and "Publish App Changes To Steam". That way the upload never gets near your bank details.
 
 Three weeks after this day you can ask for keys. A key is a code that somebody can turn into the game.
 
@@ -252,14 +252,14 @@ The mouth and everything you unlocked move into the full game, on the same compu
 - [ ] **YOU** (PC) Give the demo its number and send it: [`steam/README.md`](../README.md#the-free-demo), "The free demo".
 - [ ] **COPY** Content survey and AI text again. Same answers.
 - [ ] **YOU** Tue 13 April: hand it in. In Steamworks the demo has two lists, one for its pictures and texts, one for the build. Both go to review, even if the demo gets no store page of its own.
-- [ ] **YOU** Put the press kit online, [`launch/press-kit.en.md`](launch/press-kit.en.md) with the pictures, as a page or as a shared folder. The mails link to it.
+- [ ] **YOU** Put the press kit online, [`launch/press-kit.en.md`](launch/press-kit.en.md) with the pictures, as a page or as a shared folder. The emails link to it.
 
 ### 8c. The day it comes out, Tue 4 May
 
 - [ ] **YOU** Press **Release Demo**. Then go to the main game: Edit Store Page > Special Settings > Associated Demos. The demo has to be in that list. If it is not, type in its number. For the download button choose the big green box in the middle of the page.
 - [ ] **YOU** Save and **Publish** the page of the main game once more. Without that, nobody sees a download button.
 - [ ] **YOU** Open a thread in the forum of the main game ("Which mouth did you draw?") and pin it.
-- [ ] **COPY** The mail to streamers, [`launch/mails.en.md`](launch/mails.en.md#1-to-a-small-streamer), the second devlog, [`launch/devlogs.en.md`](launch/devlogs.en.md#devlog-2), and number 7 from [`launch/posts.en.md`](launch/posts.en.md). The demo needs no key.
+- [ ] **COPY** The email to streamers, [`launch/mails.en.md`](launch/mails.en.md#1-to-a-small-streamer), the second devlog, [`launch/devlogs.en.md`](launch/devlogs.en.md#devlog-2), and number 7 from [`launch/posts.en.md`](launch/posts.en.md). The demo needs no key.
 - [ ] **YOU** Until Tue 18 May you can send **one** message to everybody with the game on the wishlist. The button is on the demo's page in Steamworks. Press it when the demo has run for a few days without crashing.
 
 ---
@@ -336,7 +336,7 @@ It is a Tuesday during Steam's office hours, so that somebody is there if a butt
 - [ ] One hour before: price, discount, final build on `default`, phone charged.
 - [ ] **YOU** Press **Release App**, then **Publish Now**, then **Release Now**. The game does not come out by itself.
 - [ ] Ten minutes later: look at the page in a private window. Ask a friend to buy it and to tell you if it starts.
-- [ ] Steam mails everybody who has the game on the wishlist. You do nothing for that.
+- [ ] Steam emails everybody who has the game on the wishlist. You do nothing for that.
 - [ ] **COPY** Publish the announcement, and number 10 from [`launch/posts.en.md`](launch/posts.en.md).
 - [ ] Stay two hours for questions.
 
@@ -344,12 +344,12 @@ It is a Tuesday during Steam's office hours, so that somebody is there if a butt
 
 ## Step 14. The first week
 
-- [ ] Every morning: forum, mail, reviews. Fix things in this order: the game does not start, it loses progress, everything else.
+- [ ] Every morning: forum, email, reviews. Fix things in this order: the game does not start, it loses progress, everything else.
 - [ ] Put the fixes into one or two updates, not into ten. After each one write two lines about it.
 - [ ] Never argue with a review. If somebody reports a bug in one, you may answer once: "Fixed today, thank you."
 - [ ] Some refunds are normal, even from people who liked it.
 - [ ] Do not ask for reviews inside the game and do not trade anything for them. Valve forbids both.
-- [ ] Mails that ask for free keys "for my 2 million followers": most are resellers. Offer the demo.
+- [ ] Emails that ask for free keys "for my 2 million followers": most are resellers. Offer the demo.
 - [ ] Take one day off.
 
 ---
@@ -358,10 +358,10 @@ It is a Tuesday during Steam's office hours, so that somebody is there if a butt
 
 - [ ] Tue 27 July: the launch discount ends by itself.
 - [ ] End of August: the first money, if at least 100 dollars are waiting. It counts as income where you live. Spend twenty minutes with an accountant before that.
-- [ ] From Thu 26 August: the next discount of your own is possible. With 20% or more, Steam mails everybody who has the game on the wishlist.
+- [ ] From Thu 26 August: the next discount of your own is possible. With 20% or more, Steam emails everybody who has the game on the wishlist.
 - [ ] First big sale: autumn 2027, not dated yet.
 - [ ] If you ever make a real update (new lamps, another language), it can use one of five "Update Visibility Rounds". Then Steam shows it on its front page for a while. Do not waste them on small fixes.
-- [ ] Middle of March 2028: if you live outside the USA, Valve sends you the form 1042-S. It says what was earned and held back in the USA. The accountant wants it.
+- [ ] Middle of March 2028: if you live outside the USA, Valve sends you the form 1042-S. It says what was earned in the USA and how much was withheld. The accountant wants it.
 
 ---
 
@@ -379,14 +379,14 @@ It is a Tuesday during Steam's office hours, so that somebody is there if a butt
 | Tue 13 April | Hand in the demo |
 | Fri 23 April | Registered for Next Fest. It closes on Sun 25 April |
 | Mon 3 May | Valve collects trailers |
-| **Tue 4 May** | **Our demo goes public.** Mails, second devlog |
+| **Tue 4 May** | **Our demo goes public.** Emails, second devlog |
 | Mon 10 May | Last day for a demo that the press should see |
 | Fri 14 May | Exact date public, 60 days before the release |
 | Mon 24 May | Last day to hand in any demo |
 | Tue 1 June | Submit the price |
 | Thu 3 June | Press can look at the demos |
 | **Tue 8 June** | **Hand in the final game,** five weeks before the release |
-| Mon 14 to Mon 21 June | Next Fest. Mail to press, keys, curators |
+| Mon 14 to Mon 21 June | Next Fest. Email to press, keys, curators |
 | Wed 16 June | Last sensible day to hand in the game |
 | Thu 24 June to Thu 8 July | Summer Sale, without us. It ends five days before our release |
 | Tue 29 June | The date cannot move anymore. Third devlog |

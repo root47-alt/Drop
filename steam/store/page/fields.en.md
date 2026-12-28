@@ -48,7 +48,7 @@ Counted in the game's files on 28 December 2026.
 
 ## 3. A line for streamers
 
-For mails, posts and profiles:
+For emails, posts and profiles:
 
 > Safe to stream: no nudity, no licensed songs, no timer while you read chat. Chat can draw her mouth. Chat should think first.
 

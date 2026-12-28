@@ -43,7 +43,7 @@ With layers (PSD or KRA): background, Lumi, cards and hands, grin, light. We cut
 
 - **Price:** we have asked nobody yet. Ask two or three people what all three pictures cost and how many weeks they take. If one is much cheaper than the others, ask to see a sketch and the layers first.
 - **Pay in three parts:** at the start, after the color sketch, at the end. Three rounds: three small sketches, one color sketch, final.
-- **Agree on this in writing,** a mail is enough: you may use it for the game, the stores and advertising, worldwide and for good. The artist may show it as soon as the page is public, and is named in the credits. No generative AI was used.
+- **Agree on this in writing,** an email is enough: you may use it for the game, the stores and advertising, worldwide and for good. The artist may show it as soon as the page is public, and is named in the credits. No generative AI was used.
 - **Then change** the credits in `../launch/press-kit.en.md`, have the name put into the credits of the game, and see `../forms/ai-notes.en.md`, "Only if you have the cover painted again by a person".
 
 **First message**

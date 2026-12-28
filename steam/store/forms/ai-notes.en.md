@@ -19,7 +19,7 @@ The demo is a separate app. It gets the same answers and the same text.
 |---|---|---|
 | Pictures | Lumi, the room, the lamps, the cards, the ending pictures, the icons, the pictures for Steam | Eleven open-source fonts: four for English and Spanish, seven only for Chinese and Japanese |
 | Music and sounds | The melodies, the scripts that play them, the effects, her humming | The instruments come from free sample libraries. The humming is calculated by a script: no person was recorded, no voice model was used |
-| Texts | Everything you read in the game, the store page, posts, mails | |
+| Texts | Everything you read in the game, the store page, posts, emails | |
 | Translation | Both languages | |
 | Program | Yes. Valve does not ask about code. We say it anyway, because somebody will ask | |
 
@@ -63,7 +63,7 @@ Somebody will ask. Answer once, kindly, then let it be. Long threads help nobody
 > Fair, a lot of them are bad. This one has a free demo. If you don't laugh once in the first ten minutes, I'll believe you.
 
 **A streamer asks: "Will my chat be angry?"**
-> Maybe a few people. It is written on the page and in the first lines of my mail, so nobody finds out in the middle of a stream.
+> Maybe a few people. It is written on the page and in the first lines of my email, so nobody finds out in the middle of a stream.
 
 ## Please don't
 

@@ -45,4 +45,4 @@ Leave them empty and do not tick them. We have only a Windows version. Steam Dec
 - [ ] **Clean Windows 10.** Start it on a computer that never had the game or developer tools.
 - [ ] **Windows 11 with Smart App Control switched on.** Windows can refuse programs without a signature, even from Steam. If it does, that is not your mistake. Then you decide whether to buy a signature.
 
-A minimum that is too high costs a few buyers. One that is too low costs refunds and angry reviews. When in doubt, write the computer you really tried.
+A minimum that is too high costs a few buyers. One that is too low costs refunds and angry reviews. When in doubt, write down the computer you really tried it on.

@@ -57,7 +57,7 @@ One thing Steam's agreement does not cover: videos and streams that earn money. 
 
 ## 5. Privacy
 
-**Short version**, for a website, a pinned post or an answer to a mail:
+**Short version**, for a website, a pinned post or an answer to an email:
 
 > The game collects nothing and does not go online. The mouth you draw and everything else you do in it is saved on your computer and, if you use it, in the Steam Cloud of your own account.
 

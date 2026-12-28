@@ -1,25 +1,25 @@
-# Mails
+# Emails
 
 Four texts for people who can show the game to others. Ready to paste as soon as the [SQUARE BRACKETS] are filled in.
 
 1. To a small streamer, on the day the demo comes out (Tue 4 May). No key needed.
 2. The answer to those who say yes, with a key (mid June).
 3. To the press (mid June).
-4. Four lines for Steam curators (mid June). This one is not a mail, Steam delivers it.
+4. Four lines for Steam curators (mid June). This one is not an email, Steam delivers it.
 
 The days are those of plan B. With plan A, numbers 2, 3 and 4 go out about four weeks before the release. Then change the months in numbers 1 and 3.
 
 **How to send them**
 
-- One at a time, by hand. Ten a day is plenty. Never everybody in one mail.
+- One at a time, by hand. Ten a day is plenty. Never everybody in one email.
 - Only to people who like card games or small odd ones, and only to the address they give for work. Watch one stream first. The sentence in the first brackets has to be true.
-- Spanish-speaking channel, Spanish mail: `mails.es.md`.
+- Spanish-speaking channel, Spanish email: `mails.es.md`.
 - No attachments. Links only.
 - One reminder after ten days, two lines long. Then never again.
-- Keys only to an address that is written on the channel itself. Many "streamers" who ask by mail resell keys. When in doubt, send the demo.
-- Keep a list: name, address, date, answer. If somebody does not want mail, take them off it the same day.
+- Keys only to an address that is written on the channel itself. Many "streamers" who ask by email resell keys. When in doubt, send the demo.
+- Keep a list: name, address, date, answer. If somebody does not want emails, take them off it the same day.
 
-**Before the first one:** put the press kit online (`press-kit.en.md`), as a page or as a shared folder. All mails link to it.
+**Before the first one:** put the press kit online (`press-kit.en.md`), as a page or as a shared folder. All emails link to it.
 
 ---
 
@@ -43,7 +43,7 @@ Still here? Good.
 - It is in English and in Latin American Spanish.
 - You may show all of it and earn money with it. That is in writing here: [LINK TO THE PRESS KIT]
 
-The full game comes out in July. If you want a key in June, one word is enough. I expect nothing for it.
+The full game comes out in July. If you want a key in June, one word is enough. I expect nothing in return.
 
 Have a good stream,
 [YOUR NAME OR STUDIO]
@@ -84,7 +84,7 @@ Two facts before you open a link. The pictures, music, sounds, texts and program
 
 - Demo, the first four nights, no key: [LINK TO THE DEMO]
 - Pictures, trailer, facts: [LINK TO THE PRESS KIT]
-- Key for the full game: just answer this mail. You can publish whenever you like.
+- Key for the full game: just answer this email. You can publish whenever you like.
 
 Thank you for your time,
 [YOUR NAME OR STUDIO]

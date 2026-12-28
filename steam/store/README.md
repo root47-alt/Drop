@@ -1,6 +1,6 @@
-# Everything on paper that Steam needs
+# All the paperwork that Steam asks for
 
-Texts, answers, pictures and lists for the way to the release. Start with **[`CHECKLIST.md`](CHECKLIST.md)**. It says what to do on which day, and which file you need for it.
+Texts, answers, pictures and lists, from today to the release. Start with **[`CHECKLIST.md`](CHECKLIST.md)**. It says what to do on which day, and which file you need for it.
 
 En español: [`README.es.md`](README.es.md). How the program gets into Steam: [`../README.md`](../README.md).
 
@@ -54,7 +54,7 @@ En español: [`README.es.md`](README.es.md). How the program gets into Steam: [`
 | `posts.*.md` | from the day the page goes up |
 | `devlogs.*.md` | page, demo, two weeks before the release |
 | `mails.*.md` | 4 May and mid June |
-| `press-kit.*.md` | before the first mail |
+| `press-kit.*.md` | before the first email |
 | `announcement.*.txt` | release day. The first line is the title |
 
 ## If something changes in the game

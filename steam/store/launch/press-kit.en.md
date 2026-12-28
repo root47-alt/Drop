@@ -1,6 +1,6 @@
 # Press kit
 
-For people who want to write about the game or make videos of it. Before the first mail goes out, put everything below the long line online, together with the pictures: as a page of its own or as a shared folder.
+For people who want to write about the game or make videos of it. Before the first email goes out, put everything below the long line online, together with the pictures: as a page of its own or as a shared folder.
 
 - Fill in the [SQUARE BRACKETS] first.
 - The dates are those of plan B. With plan A the rows "Release" and "Demo" change.
