@@ -27,12 +27,15 @@ interface Config {
   demo: { appId: number; depots: Record<string, number> };
   isDemo?: boolean;
   store?: number;
-  achievement(id: string): string;
 }
 type Node = [string, string | Node[]];
 const require = createRequire(import.meta.url),
   top = path.join(import.meta.dirname, '..'),
   config = require('../electron/config.cjs') as Config;
+const edition = require('../electron/edition.cjs') as {
+  of(names: Config, demo: boolean): Config;
+  achievement(id: string): string;
+};
 const saves = require('../electron/saves.cjs') as {
   folder(root: string, account: string | null, last?: string | null, demo?: string | null): string;
   open(dir: string, log?: (...a: unknown[]) => void, trouble?: () => void): Saves;
@@ -306,9 +309,11 @@ const made = (await import(/* @vite-ignore */ new URL('../steam/files.mjs', impo
   steam = made.files();
 
 describe('the free demo', () => {
-  const { of } = require('../electron/edition.cjs') as { of(c: Config, demo: boolean): Config },
-    game = of(config, false),
-    demo = of({ ...config, appId: 3123450, demo: { appId: 3123460, depots: { win32: 3123461 } } }, true);
+  const game = edition.of(config, false),
+    demo = edition.of(
+      { ...config, appId: 3123450, demo: { appId: 3123460, depots: { win32: 3123461 } } },
+      true,
+    );
   it('is a program of its own: own number, own folder, own name, and its button leads to the game', () => {
     expect([demo.appId, demo.store, demo.depots.win32]).toEqual([3123460, 3123450, 3123461]);
     for (const k of ['game', 'gameFolder', 'exe'] as const) expect(demo[k]).not.toBe(game[k]);
@@ -496,7 +501,7 @@ describe('files for Steam', () => {
     for (const s of [config.studioFolder, config.gameFolder, config.exe]) expect(s).toMatch(/^[A-Za-z0-9]+$/);
   });
   it('achievements: names that Steam takes, each one once, texts in every language', () => {
-    const names = achievements.map((a) => config.achievement(a.id));
+    const names = achievements.map((a) => edition.achievement(a.id));
     expect(new Set(names).size).toBe(names.length);
     for (const x of names) expect(x).toMatch(/^[A-Z0-9_]{1,60}$/);
     expect(names.length).toBeLessThanOrEqual(100);
@@ -525,7 +530,7 @@ describe('files for Steam', () => {
   it('achievements: every one has its two pictures, and no picture is left over', () => {
     const folder = new URL('../steam/achievements/pictures/', import.meta.url),
       wanted = achievements.flatMap(({ id }) =>
-        ['ACHIEVED', 'UNACHIEVED'].map((kind) => `${config.achievement(id)}_${kind}.png`),
+        ['ACHIEVED', 'UNACHIEVED'].map((kind) => `${edition.achievement(id)}_${kind}.png`),
       );
     expect(fs.readdirSync(folder).sort()).toEqual(wanted.sort());
     for (const file of wanted) {
