@@ -405,21 +405,6 @@ b,
 }
 
 /* ---- keys, and the buttons of a gamepad ---- */
-/* A key in the middle of a text. */
-.paper kbd {
-  display: inline-block;
-  padding: 1px 14px 0;
-  border: 3px solid currentColor;
-  border-radius: 10px;
-  font: 38px/1.1 var(--num);
-  text-align: center;
-}
-[data-pad='xbox'] .paper kbd,
-[data-pad='ps'] .paper kbd {
-  margin: -8px 0;
-  color: var(--cream);
-  vertical-align: -11px;
-}
 /* The shoulder button has no sign of its own: it keeps its corners and says its name. */
 [data-pad='xbox'] kbd[data-b='LB'],
 [data-pad='ps'] kbd[data-b='LB'] {

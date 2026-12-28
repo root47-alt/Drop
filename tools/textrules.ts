@@ -39,7 +39,7 @@ const FORBIDDEN_ES =
   /(?<!\p{L})(vosotros|vuestr[oa]s?|os vais|muert[oa]s?|morir|matar|borrach[oa]s?|sobri[oa]s?|sexy|te amo|bebé|travies[oa]|traviesit[oa]|coger|cach(a|as|an|o|ó|é|ar|amos|aste|aron|ad[oa]s?|ando))(?!\p{L})/iu;
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 /** Short words that are written with capitals anyway. */
-const NOT_LOUD = ['OK', 'ID', 'LED', 'AM', 'TV', 'LEDS', 'W', 'V', 'A'];
+const NOT_LOUD = ['OK', 'ID', 'TV', 'AM', 'LED', 'LEDS'];
 
 const inBoth = ({ en, es }: Text, english: RegExp, spanish: RegExp): boolean =>
   english.test(en) === spanish.test(es);
@@ -69,10 +69,7 @@ const RULES: readonly Rule[] = [
     'the game never uses her words',
   (text) => GAME.includes(text.kind) && inEither(text, /~/) && 'tilde outside her mouth',
   ({ kind, en }) =>
-    [...OWN_HAND, 'tell'].includes(kind) &&
-    /\blove you\b/i.test(en) &&
-    !/thirty-one/.test(en) &&
-    '"love you" belongs to the mouth',
+    [...OWN_HAND, 'tell'].includes(kind) && /\blove you\b/i.test(en) && '"love you" belongs to the mouth',
 
   // The same person in both languages.
   (text) =>

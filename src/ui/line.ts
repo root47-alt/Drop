@@ -13,8 +13,6 @@ const LETTERS_PER_SECOND: Record<Voice, number> = { speech: 44, writing: 30, pap
 /** At normal speed. A Chinese or Japanese sign takes as long as two letters. */
 export const pace = (voice: Voice): number => LETTERS_PER_SECOND[voice] * (spaceless(getLang()) ? 0.5 : 1);
 
-/** Stands for OK in a text about keys. It is drawn as the key itself: Enter, or the button of the pad that is in your hands (style.css). */
-const OK_KEY = '\uE002';
 /** While a line is written it rests at these signs for a moment, in seconds. The first ones are the short rests. */
 const SHORT_REST = /[,:，、：；]/;
 const REST = /[.!?…,:。！？，、：；~～]/;
@@ -142,10 +140,9 @@ export class Line {
     const lang = getLang();
     const isLoud =
       this.voice === 'speech' || this.voice === 'paper' || (this.voice === 'tell' && spaceless(lang));
-    const text = this.voice === 'paper' ? this.text.replace(/\bOK\b/g, OK_KEY) : this.text;
     clear(this.body);
     this.letters = [];
-    for (const word of words(text, lang)) {
+    for (const word of words(this.text, lang)) {
       if (word.space) this.body.append(' ');
       else this.append(word, this.spell(word, isLoud));
     }
@@ -157,10 +154,7 @@ export class Line {
     const word = h(`span.w${loud && isLoud ? '.loud' : ''}${isSung ? '.sung' : ''}`);
     for (const sign of text) {
       const isWave = isSung && TILDE.test(sign);
-      const letter =
-        sign === OK_KEY
-          ? h('kbd.c', { 'data-b': 'A' }, 'Enter')
-          : h(`span.c${isWave ? '.til' : ''}`, null, sign);
+      const letter = h(`span.c${isWave ? '.til' : ''}`, null, sign);
       if (isSung) letter.style.setProperty('--i', String(this.letters.length));
       this.letters.push(letter);
       word.append(letter);
