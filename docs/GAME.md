@@ -1,6 +1,6 @@
 # The game: she gets dizzy on light
 
-This is the main game: one run takes 20 to 30 minutes, every run is different, and the next one starts with one click.
+This is the main game: one run takes about half an hour, every run is different, and the next one starts with one click.
 (`DESIGN.md` describes the older story week, which is still in the code but no longer on the title.)
 
 ## In three sentences
@@ -158,3 +158,18 @@ Good human players are about as strong as `builder` and `expert`.
 Change one number at a time, measure at least 200 runs (then a result is right within 3 or 4 points), and look at every night, not only at the end.
 
 **What we aim at.** Tariff 1: `newcomer` wins 8 to 15 of 100 runs, `reader` 25 to 35, `builder` 50 to 60, `expert` 65 to 75. Every tariff costs the expert 7 to 9 more, the hardest one leaves him 12 to 18. Nearly everybody survives the first two nights, and every later one stops some.
+
+**What we have.** Measured on 28 December 2026 with WATT'S LEFTOVERS, 200 whole runs for every number:
+
+| Tariff 1 | wins | nights 1 to 7: so many of 100 are won | rounds of a night in the middle | a run |
+|---|---|---|---|---|
+| `newcomer` | 10 | 100, 98, 94, 72, 40, 28, 22 | 1, 1, 1, 2, 3, 3, 3 | 31 minutes |
+| `reader` | 24 | 100, 100, 94, 88, 62, 42, 30 | 1, 1, 1, 2, 3, 3, 3 | 33 minutes |
+| `builder` | 55 | 100, 100, 98, 91, 74, 63, 58 | 1, 1, 1, 2, 2, 2, 2 | 28 minutes |
+| `expert` | 72 | 100, 100, 98, 94, 86, 77, 69 | 1, 1, 1, 2, 2, 2, 2 | 29 minutes |
+
+| Tariff | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| the `expert` wins | 72 | 64 | 56 | 46 | 37 | 28 | 23 | 17 |
+
+The other strings on tariff 1, wins of `newcomer` and `builder` (80 runs each): BIRTHDAY 15 and 63, SAVINGS 19 and 64, GOSSIP 8 and 53, STICKER ALBUM 13 and 53, SHORT CORD 9 and 51, JUMP START 8 and 46. With only the lamps and tricks that a brand-new player finds (`new`) it is 7 and 49 on the leftovers.
