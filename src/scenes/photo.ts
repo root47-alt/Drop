@@ -1,5 +1,5 @@
 import { Lumi, MID } from '../art/lumi.ts';
-import type { Strokes } from '../art/face.ts';
+import type { Strokes } from '../art/drawnmouth.ts';
 import type { Pose } from '../content/types.ts';
 import { defaultPost, place, type RGB, type Tex } from '../engine/gfx.ts';
 import { H, W } from '../engine/stage.ts';

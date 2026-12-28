@@ -8,6 +8,8 @@ import { clamp, inOutQuad, type Ease } from './ease.ts';
 export class Director {
   now = 0;
   speed = 1;
+  /** So many times faster until the next hold(): the player has asked to hurry, but not to skip it. */
+  haste = 1;
   private jobs = new Set<{ step: (dt: number) => boolean; done: () => void }>();
   private rushing = false;
   private dead = false;
@@ -15,7 +17,7 @@ export class Director {
   update(dt: number): void {
     if (this.dead) return;
     this.now += dt;
-    for (const j of [...this.jobs]) if (j.step(this.rushing ? Infinity : dt * this.speed)) { this.jobs.delete(j); j.done(); }
+    for (const j of [...this.jobs]) if (j.step(this.rushing ? Infinity : dt * this.pace)) { this.jobs.delete(j); j.done(); }
   }
   private job(step: (dt: number) => boolean): Promise<void> {
     if (this.dead) return new Promise(() => {});
@@ -37,7 +39,8 @@ export class Director {
   /** Player asked to hurry. */
   rush(): void { this.rushing = true; }
   /** A point where the player should get time again. */
-  hold(): void { this.rushing = false; }
+  hold(): void { this.rushing = false; this.haste = 1; }
+  get pace(): number { return this.speed * this.haste; }
   get hurried(): boolean { return this.rushing; }
   /** Cancel everything. Pending promises never resolve, so scripts waiting on them end silently. */
   kill(): void { this.dead = true; this.jobs.clear(); }

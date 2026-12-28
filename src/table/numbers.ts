@@ -22,6 +22,13 @@ export function split(n: number, sign: 'V' | 'A' | 'W'): [number: string, unit: 
   return [number, prefix + sign];
 }
 
+/** Below this a sum on the table is written with all its digits: 2,799,360 W looks like more than 2.8 MW. */
+const MOST_WITH_EVERY_DIGIT = 1e8;
+
+/** The sum in large letters: every digit counts, as long as they fit on the table. */
+export const inEveryWatt = (n: number): [number: string, unit: string] =>
+  n < MOST_WITH_EVERY_DIGIT ? [whole(n), 'W'] : inWatts(n);
+
 /** The same in the middle of a sentence. */
 export const watts = (n: number): string => inWatts(n).join(' ');
 
