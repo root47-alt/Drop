@@ -6,6 +6,7 @@ import { load, save } from './engine/store.ts';
 import type { Run } from './rules/model.ts';
 import { completeProfile, newProfile, type Profile } from './rules/profile.ts';
 import { playable } from './rules/saved.ts';
+import { stillWaiting, type Waiting } from './rules/waiting.ts';
 
 export interface Settings {
   lang: Lang;
@@ -28,6 +29,8 @@ export interface SaveData {
   settings: Settings;
   /** The run at the card table, as it was after the last choice. */
   table: Run | null;
+  /** The last run that came to the end of the demo. It goes on in the full game: see table/waiting.ts. */
+  waiting: Waiting | null;
   /** What the player has earned at the card table. */
   profile: Profile;
   /** The mouths that the player has drawn for her, the newest last. */
@@ -58,6 +61,7 @@ const newSave = (): SaveData => ({
     auto: false,
   },
   table: null,
+  waiting: null,
   profile: newProfile(),
   mouths: [],
   worn: null,
@@ -76,6 +80,7 @@ export function readSave(): SaveData {
     settings: known(empty.settings, saved.settings ?? {}),
     profile: completeProfile(saved.profile),
     table: playable(saved.table),
+    waiting: stillWaiting(saved.waiting),
   };
 }
 

@@ -148,8 +148,8 @@ export function completeProfile(saved: Partial<Profile> = {}): Profile {
   };
 }
 
-/** The notes about the run on the table, in their old order. What older ones lack begins with the next card, see books.ts. */
-function completeRunning(saved: Running): Running {
+/** The notes about a run, in their old order. What older ones lack begins with the next card, see books.ts. */
+export function completeRunning(saved: Running): Running {
   const running = { ...saved };
   const isDeed = (id: DeedId): boolean => DEED_IDS.includes(id);
   if (running.goals) running.goals = running.goals.filter(isDeed);
@@ -212,7 +212,7 @@ export function bestWith(profile: Profile, start: StringId): (Best & { tariff: n
 export const newOnTheWall = ({ lamps, admired }: Profile): LampId[] =>
   lamps.owned.filter((id) => !admired.includes(id));
 
-/** Who has never finished a run gets no questions before the first one. */
-export const isNewcomer = ({ runs }: Profile): boolean => runs === 0;
+/** Who has never finished a run gets no questions before the first one. A run that waits for its next night has shown them everything already. */
+export const isNewcomer = ({ runs, bestNight }: Profile): boolean => runs === 0 && bestNight === 0;
 
 export const noOneFooled = (): Record<Part, number> => ({ mouth: 0, eyes: 0, antennae: 0, wings: 0 });
