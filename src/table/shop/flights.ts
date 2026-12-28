@@ -54,9 +54,9 @@ export class Flights {
   }
 
   /** Any other thing, for example a trick on its way to your pocket. */
-  async carry(thing: HTMLElement, from: Place, to: Place, size: number): Promise<void> {
+  async carry(thing: HTMLElement, from: Place, to: Place, size: number, sizeNow = 1): Promise<void> {
     this.el.append(thing);
-    await this.fly({ place: from, size: 1 }, { place: to, size }, ([x, y], now, k) => {
+    await this.fly({ place: from, size: sizeNow }, { place: to, size }, ([x, y], now, k) => {
       thing.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%) rotate(${k * 360}deg) scale(${now})`;
     });
     thing.remove();

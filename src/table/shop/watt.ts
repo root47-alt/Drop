@@ -1,6 +1,14 @@
 /** What Watt says, and when. You never see him: his till prints it. He remembers what you have done this evening. */
+import { COUNTER } from '../../content/counter.ts';
 import { SHOP } from '../../content/shop.ts';
-import { FUSE_LINES, LAMP_LINES, type LampForSale, STICKER_LINES, TRICK_LINES } from '../../content/watt.ts';
+import {
+  FUSE_LINES,
+  KISS_LINES,
+  LAMP_LINES,
+  type LampForSale,
+  STICKER_LINES,
+  TRICK_LINES,
+} from '../../content/watt.ts';
 import {
   AFTER_THE_WEEK_LINES,
   BELL_LINE,
@@ -36,11 +44,12 @@ const BRIGHT = 20;
 const AFTER_THE_WEEK = 0.5;
 
 /** Why you cannot have something. */
-export type Refusal = 'no dust' | 'no socket' | 'no pocket';
+export type Refusal = 'no dust' | 'no socket' | 'no pocket' | 'no lamp';
 const REFUSALS: Record<Refusal, readonly T[]> = {
   'no dust': NO_CREDIT_LINES,
   'no socket': STRING_FULL_LINES,
   'no pocket': POCKETS_FULL_LINES,
+  'no lamp': [COUNTER.noLampNeedsIt],
 };
 
 export class Watt {
@@ -82,6 +91,10 @@ export class Watt {
 
   sellsFuse(): void {
     this.say(this.oneOf('fuse', FUSE_LINES), SHOP.fuse, `${FUSE_PRICE}`);
+  }
+
+  sellsKiss(price: number): void {
+    this.say(this.oneOf('kiss', KISS_LINES), COUNTER.kiss, `${price}`);
   }
 
   /** One of yours. */

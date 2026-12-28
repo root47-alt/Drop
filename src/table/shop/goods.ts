@@ -1,8 +1,9 @@
-/** What stands on Watt's counter: a trick, a sticker, a spare fuse, and the bell that calls for other lamps. */
+/** What stands on Watt's counter: a trick, a sticker, a spare fuse, the bell that calls for other lamps, and after the week a kiss of hers. */
 import { COUNTER } from '../../content/counter.ts';
 import { SHOP } from '../../content/shop.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
+import { kissPrice, socketsForGlass } from '../../rules/kisses.ts';
 import type { Run } from '../../rules/model.ts';
 import { canCarryMore, FUSE_PRICE, MOST_FUSES, rerollPrice } from '../../rules/shop.ts';
 import { stickerKind } from '../../rules/stickers.ts';
@@ -10,14 +11,14 @@ import { trickKind } from '../../rules/tricks.ts';
 import { ding } from '../../scenes/ending/watts.ts';
 import { stickerUrl } from '../stickerart.ts';
 import { trickUrl } from '../trickart.ts';
-import { spareFuse } from './drawings.ts';
+import { glassBell, spareFuse } from './drawings.ts';
 import type { Place } from './flights.ts';
 import { inColours, onPaper } from './paper.ts';
 import { PriceTag } from './pricetag.ts';
 import { ribbon } from './ribbon.ts';
 import './goods.css';
 
-export type GoodName = 'trick' | 'sticker' | 'fuse' | 'others';
+export type GoodName = 'trick' | 'sticker' | 'fuse' | 'others' | 'kiss';
 
 /** One thing on the counter, as you read it. */
 interface Ware {
@@ -45,16 +46,18 @@ export class Goods {
       sticker: good('sticker', 22),
       fuse: good('fuse', 23),
       others: good('others', 24),
+      kiss: good('kiss', 25),
     };
     this.el.append(...Object.values(this.all).map(({ el }) => el));
   }
 
   show(run: Run): void {
-    const { trick, sticker, fuse, others } = this.all;
+    const { trick, sticker, fuse, others, kiss } = this.all;
     trick.show(this.trick(run), run.dust);
     sticker.show(this.sticker(run), run.dust);
     fuse.show(this.fuse(run), run.dust);
     others.show(this.others(run), run.dust);
+    kiss.show(this.kiss(run), run.dust);
   }
 
   /** Somebody hits the bell. */
@@ -95,6 +98,18 @@ export class Goods {
       text: this.g.tr(run.again ? COUNTER.burnedOut : COUNTER.fuse),
       price: FUSE_PRICE,
       picture: spareFuse(),
+    };
+  }
+
+  /** Only after the week. It has a place of its own, in front of his sign. */
+  private kiss(run: Run): Ware | null {
+    if (!run.shop!.hasKiss) return null;
+    return {
+      name: this.g.tr(COUNTER.kiss),
+      text: this.g.tr(COUNTER.kissText),
+      problem: socketsForGlass(run).length ? undefined : this.g.tr(COUNTER.noLampNeedsIt),
+      price: kissPrice(run),
+      picture: glassBell(),
     };
   }
 

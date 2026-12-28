@@ -57,13 +57,18 @@
   background: center / contain no-repeat;
   rotate: 8deg;
 }
+/* It has its own place and its own turn, and nothing comes from the pictures. */
 .sp-sticker.held {
-  left: -52px;
-  top: -52px;
-  right: auto;
-  bottom: auto;
   width: 130px;
   height: 130px;
+  rotate: none;
+}
+.sp-in-hand {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: auto;
+  bottom: auto;
   pointer-events: none;
   z-index: 3;
 }

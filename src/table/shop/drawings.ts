@@ -1,7 +1,7 @@
 /** Things on the counter that are drawn in ink instead of painted: the spare fuse, a grain of dust, and the drawer of the till. */
 import type { P2 } from '../../art/brush.ts';
 import { lerp } from '../../engine/ease.ts';
-import { at, blob, edges, INK, poly, rim, spot, svg, uri } from '../../ui/scrawl.ts';
+import { at, blob, edges, INK, kissed, poly, rim, spot, svg, uri } from '../../ui/scrawl.ts';
 import { filled, points, stroke } from '../ink.ts';
 
 const BRASS = '#c79a4e';
@@ -23,6 +23,17 @@ export function spareFuse(): string {
   const light = stroke(points('33,46 32,76 34,104'), 6, '#ffffff', 2);
   const body = at(poly(glass), '#ffe9b0', 'opacity=".6"') + wire + light + edges(glass, 4, 3, 2);
   return svg(100, 150, body + cap(8, 40) + cap(112, 144));
+}
+
+/** A glass bell on a wooden foot. Under it hangs a kiss of hers. */
+export function glassBell(): string {
+  const dome = points('20,150 22,96 34,50 54,24 76,16 98,24 118,50 130,96 132,150');
+  const foot = points('8,146 76,140 144,146 140,166 76,172 12,166');
+  const kiss = `<g transform="translate(37 62) rotate(-7) scale(.39)">${kissed('#17101f', 5)}</g>`;
+  const shine =
+    stroke(points('40,58 32,90 31,124'), 7, '#ffffff', 2) + stroke(points('110,44 119,66'), 5, '#ffffff', 4);
+  const glass = at(blob(dome), '#f3d9ff', 'opacity=".5"') + kiss + shine + rim(dome, 4.5);
+  return svg(152, 176, spot(76, 11, 9, WOOD) + glass + at(blob(foot), WOOD) + rim(foot, 4.5));
 }
 
 /** A brass cap of the fuse, between two heights. */
