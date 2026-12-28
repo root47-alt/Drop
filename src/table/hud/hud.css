@@ -1,0 +1,38 @@
+/* The page over the painted stage, its colours, and the chalk lines from her to the cards that she points at. */
+:root {
+  --volts: #ffd23d;
+  --amps: #ff5c9f;
+  --dust: #d3edb4;
+}
+/* Isolated: whatever lies on top here still lies below the pages that open, like the pause. */
+.tb {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  font-family: var(--body);
+  color: var(--cream);
+}
+.tb h3 {
+  font: 400 40px/1 var(--num);
+  letter-spacing: 0.02em;
+}
+.tb-labels,
+.tb-asking {
+  position: absolute;
+  inset: 0;
+}
+.tb-chalk {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: visible;
+}
+.tb-chalk path {
+  fill: none;
+  stroke: #fff3dc;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-dasharray: 2 15;
+  filter: drop-shadow(0 0 5px #ff3d8b);
+}
