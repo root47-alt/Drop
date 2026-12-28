@@ -55,13 +55,25 @@ async function refuses(who, word, extra = []) {
   const mark = who.log().length, child = spawn(exe, [...first, ...extra], { env: { ...process.env, ...who.env }, stdio: 'ignore' }), over = new Promise((r) => child.once('exit', r)); let ok = true;
   try { await until(word, () => who.log().slice(mark).includes(word), 30000); } catch { ok = false; } await sleep(400); ok &&= child.exitCode === null; child.kill('SIGKILL'); await over; await sleep(300); return ok;
 }
-/** Plays with the buttons of a pad (the keys of our Steam Input layout) until `done` says so. */
+/** Plays at the card table with the buttons of a pad (the keys of our Steam Input layout) until `done` says so. */
 async function play(p, done, ms = 150000) {
-  await until('the next hand', async () => {
-    const s = await p.run(`(${done}) ? { done: 1 } : { spot: game.spot, wait: !!game.ui.waiting, pick: !!game.ui.choosing, error: window.__error }`); if (s.error) throw new Error(s.error); if (s.done) return true;
-    if (s.spot === 'draw' || s.spot === 'lights') { await p.press(Math.random() < 0.5 ? 'Home' : 'End'); await p.press('F1'); } else if (s.spot === 'offer') { await p.press('PageUp'); await p.press('F1'); } else await p.press('F1'); return false;
+  await until(done, async () => {
+    const state = await p.run(`(${done}) ? 'done' : window.__error`);
+    if (state === 'done') return true;
+    if (state) throw new Error(state);
+    await p.press(Math.random() < 0.5 ? 'Home' : 'End');
+    await p.press('F1');
+    return false;
   }, ms);
 }
+
+/** A number in the save that can be told apart from the one before: how many runs this player has begun. */
+const save = (p, runs) => p.run(`(() => { game.data.profile.runs = ${runs}; game.store(); })()`);
+const savedIn = (p) => p.run('game.data.profile.runs');
+/** The run on the table, as it stands in the save. */
+const runOf = (p) => p.run('JSON.stringify(game.data.table)');
+/** A picture that a run has ended in brings an achievement (src/content/achievements.ts). */
+const reach = (p, ending) => p.run(`(() => { game.data.profile.endings.push('${ending}'); game.store(); })()`);
 
 const checks = {
   async start(me) {
@@ -77,70 +89,133 @@ const checks = {
     const t = Date.now(); say((await p.quit()) === 0, 'closes by itself', `${Date.now() - t} ms`);
   },
   async saves(me) {
-    // The first hand of a night, played with the buttons of a pad only. The week has to be saved after it: in the middle of the night, not only at its end.
-    let p = await launch(me, steam({ language: 'latam' })); await p.run(`location.href = 'game://app/index.html?jump=2&hand=0&seed=5&fast=1'`).catch(() => {}); await sleep(300); await p.ready();
-    await play(p, 'game.spot === "draw"'); await p.press('End'); await sleep(500); const hint = await p.run('({ pad: document.documentElement.dataset.pad, keys: [...document.querySelectorAll(".keys kbd[data-b]")].map((k) => getComputedStyle(k, "::before").content).join() })'); say(hint.pad === 'xbox' && hint.keys.includes('A'), 'the hints show the buttons of a pad', JSON.stringify(hint)); await p.shot('pad-hints');
-    const hand = await p.run('game.run.hand'); await play(p, `!!game.data.run && (game.data.run.hand > ${hand} || game.data.run.night !== 2)`); const run = await p.run('JSON.stringify(game.data.run)'), at = JSON.parse(run); say(at.night === 2 && at.hand === hand + 1, 'a hand can be played with the pad alone, and the night is saved after it', `night ${at.night}, hand ${at.hand}`);
-    // Saved and closed in the same moment, like Alt+F4 right after a hand.
-    await sleep(200); void p.run('(() => { for (let i = 0; i < 20; i++) { game.data.name = "mark" + i; game.store(); } shell.quit(); })()').catch(() => {}); const code = await Promise.race([p.over, sleep(6000).then(() => 'still running')]), file = me.at('saves/76561190000000001/save.json'), kept = JSON.parse(read(file) || '{}');
-    say(code === 0 && kept.name === 'mark19' && JSON.stringify(kept.run) === run && fs.existsSync(`${file}.bak`), 'closed in the same moment: the last of twenty saves is on the disk, the one before it as .bak');
+    const file = me.at('saves/76561190000000001/save.json'), onDisk = () => JSON.parse(read(file) || '{}');
+    // One round at the card table, played with the buttons of a pad only. The run has to be saved after it: in the middle of the night, not only at its end.
+    let p = await launch(me, steam({ language: 'latam' }));
+    await p.run(`location.href = 'game://app/index.html?table=7&fast=1'`).catch(() => {});
+    await sleep(300);
+    await p.ready();
+    await play(p, 'game.spot === "table"');
+    await p.press('End');
+    await sleep(500);
+    const hint = await p.run('({ pad: document.documentElement.dataset.pad, keys: [...document.querySelectorAll("kbd[data-b]")].map((k) => getComputedStyle(k, "::before").content).join() })');
+    say(hint.pad === 'xbox' && hint.keys.includes('X'), 'the hints show the buttons of a pad', JSON.stringify(hint));
+    await p.shot('pad-hints');
+    await play(p, 'game.data.table.round > 0 && game.spot === "table"');
+    const run = await runOf(p), { night, round } = JSON.parse(run);
+    say(night === 0 && round === 1, 'a round can be played with the pad alone, and the run is saved after it', `night ${night + 1}, round ${round + 1}`);
+    // Saved and closed in the same moment, like Alt+F4 right after a round.
+    await sleep(200);
+    void p.run('(() => { for (let i = 0; i < 20; i++) { game.data.profile.runs = i; game.store(); } shell.quit(); })()').catch(() => {});
+    const code = await Promise.race([p.over, sleep(6000).then(() => 'still running')]);
+    say(code === 0 && onDisk().profile.runs === 19 && JSON.stringify(onDisk().table) === run && fs.existsSync(`${file}.bak`), 'closed in the same moment: the last of twenty saves is on the disk, the one before it as .bak');
     // The next day.
-    p = await launch(me, steam({ language: 'english' })); const day = await p.run('({ lang: document.documentElement.lang, run: JSON.stringify(game.data.run), go: !!document.querySelector("[data-go=continue]") })');
-    say(day.run === run, 'started again: the week is where it was'); say(day.lang === 'es', 'and the language is the one from the save, not the one of Steam');
-    if (day.go) { await sleep(1500); await p.press('PageUp'); await p.run('document.querySelector("[data-go=continue]").click()'); const r = JSON.parse(run); await until('the night to go on', () => p.run(`!!game.run && game.run.night === ${r.night} && game.run.hand === ${r.hand} && !document.querySelector("[data-go=continue]")`), 20000); say(true, '"Continue" goes on in the middle of the night'); } else console.log('--    the title of this build has no "Continue" yet');
+    p = await launch(me, steam({ language: 'english' }));
+    say((await runOf(p)) === run, 'started again: the run is where it was');
+    say((await p.run('document.documentElement.lang')) === 'es', 'and the language is the one from the save, not the one of Steam');
+    await until('the title', () => p.run('!!document.querySelector("[data-go=continue]")'), 20000);
+    await sleep(1500);
+    await p.press('PageUp');
+    await p.run('document.querySelector("[data-go=continue]").click()');
+    await until('the night to go on', () => p.run('game.spot === "table"'), 20000);
+    say((await runOf(p)) === run, '"Continue" goes on in the middle of the night');
     // The power goes out a moment after a save.
-    await p.run('(() => { game.data.name = "dark"; game.store(); })()'); await sleep(150); p.child.kill('SIGKILL'); await p.over; await sleep(300); say(JSON.parse(read(file)).name === 'dark', 'killed 150 ms after a save: the save is there');
+    await save(p, 40);
+    await sleep(150);
+    p.child.kill('SIGKILL');
+    await p.over;
+    await sleep(300);
+    say(onDisk().profile.runs === 40, 'killed 150 ms after a save: the save is there');
     // A broken file.
-    const whole = read(file), last = JSON.stringify(JSON.parse(whole).run); fs.copyFileSync(file, `${file}.bak`); fs.writeFileSync(file, whole.slice(0, whole.length >> 1)); p = await launch(me, steam({ language: 'english' }));
-    say((await p.run('JSON.stringify(game.data.run)')) === last && fs.existsSync(`${file}.broken`), 'broken save file: the copy before it is used, and the broken one is kept'); say(!pageErrors(me).length, 'no errors in the log');
-    await p.quit(); fs.writeFileSync(file, 'x'); fs.writeFileSync(`${file}.bak`, ''); p = await launch(me, steam({ language: 'english' })); say((await p.run('game.data.run')) === null && !(await p.run('window.__error ?? ""')), 'both files broken: a fresh start, not a black window'); await p.quit();
+    const whole = read(file);
+    fs.copyFileSync(file, `${file}.bak`);
+    fs.writeFileSync(file, whole.slice(0, whole.length >> 1));
+    p = await launch(me, steam({ language: 'english' }));
+    say((await runOf(p)) === run && fs.existsSync(`${file}.broken`), 'broken save file: the copy before it is used, and the broken one is kept');
+    say(!pageErrors(me).length, 'no errors in the log');
+    await p.quit();
+    fs.writeFileSync(file, 'x');
+    fs.writeFileSync(`${file}.bak`, '');
+    p = await launch(me, steam({ language: 'english' }));
+    say((await p.run('game.data.table')) === null && !(await p.run('window.__error ?? ""')), 'both files broken: a fresh start, not a black window');
+    await p.quit();
   },
   async accidents(me) {
-    const p = await launch(me); await p.run('(() => { game.data.name = "before"; game.store(); })()');
+    const p = await launch(me); await save(p, 5);
     const t = Date.now(), two = spawn(exe, first, { env: { ...process.env, ...me.env }, stdio: 'ignore' }), end = await Promise.race([new Promise((r) => two.once('exit', r)), sleep(15000).then(() => 'still running')]);
     await sleep(200); say(end === 0 && /second start: showing the window/.test(me.log()) && p.code === null, 'a second start shows the window of the first and goes', `${Date.now() - t} ms`); if (two.exitCode === null) two.kill('SIGKILL');
-    p.ask('Page.crash').catch(() => {}); await until('the crash', () => / page gone /.test(me.log()), 10000); await sleep(400); await p.ready(); say((await p.run('game.data.name')) === 'before' && p.code === null, 'the page crashes: it starts again by itself, with the save'); await p.shot('after-crash'); await p.quit();
+    p.ask('Page.crash').catch(() => {}); await until('the crash', () => / page gone /.test(me.log()), 10000); await sleep(400); await p.ready(); say((await savedIn(p)) === 5 && p.code === null, 'the page crashes: it starts again by itself, with the save'); await p.shot('after-crash'); await p.quit();
   },
   async trouble(me) {
     // The disk refuses: a folder stands where the new file wants to go. The player has to hear of it while playing, not only when closing.
-    const file = me.at('saves/local/save.json'), name = () => JSON.parse(read(file) || '{}').name; let p = await launch(me); await p.run('(() => { game.data.name = "one"; game.store(); })()'); await sleep(300); fs.mkdirSync(`${file}.tmp`);
-    await p.run('(() => { game.data.name = "two"; game.store(); })()'); await until('the notice', () => p.run('!!document.querySelector(".toast")'), 20000); await sleep(200); await p.shot('trouble'); say(name() === 'one', 'the disk refuses the save: a notice in the game, and the save before it is whole');
-    fs.rmdirSync(`${file}.tmp`); await until('the save', () => name() === 'two', 9000); say(true, 'and when the disk gives in, the save arrives by itself'); await p.quit();
-    // The save is there, but nobody can open it (a virus scanner holds it). A folder in its place does the same. An empty week would be written over the real one.
-    fs.rmSync(`${file}.bak`, { force: true }); fs.renameSync(file, `${file}.real`); fs.mkdirSync(file); say((await refuses(me, 'fatal the save cannot be opened')) && fs.statSync(file).isDirectory(), 'a save that cannot be opened: a message, not an empty week'); fs.rmdirSync(file); fs.renameSync(`${file}.real`, file);
+    const file = me.at('saves/local/save.json'), onDisk = () => JSON.parse(read(file) || '{}').profile?.runs; let p = await launch(me); await save(p, 1); await sleep(300); fs.mkdirSync(`${file}.tmp`);
+    await save(p, 2); await until('the notice', () => p.run('!!document.querySelector(".toast")'), 20000); await sleep(200); await p.shot('trouble'); say(onDisk() === 1, 'the disk refuses the save: a notice in the game, and the save before it is whole');
+    fs.rmdirSync(`${file}.tmp`); await until('the save', () => onDisk() === 2, 9000); say(true, 'and when the disk gives in, the save arrives by itself'); await p.quit();
+    // The save is there, but nobody can open it (a virus scanner holds it). A folder in its place does the same. An empty save would be written over the real one.
+    fs.rmSync(`${file}.bak`, { force: true }); fs.renameSync(file, `${file}.real`); fs.mkdirSync(file); say((await refuses(me, 'fatal the save cannot be opened')) && fs.statSync(file).isDirectory(), 'a save that cannot be opened: a message, not a new game'); fs.rmdirSync(file); fs.renameSync(`${file}.real`, file);
     // No 3D at all: a message instead of a black window, and the next start is a careful one.
     say(await refuses(me, 'fatal no picture', ['--disable-gpu', '--disable-software-rasterizer']), 'a computer without 3D: a message, not a black window'); const mark = me.log().length; p = await launch(me);
-    say(/"careful":true/.test(me.log().slice(mark)) && (await p.run('game.data.name')) === 'two', 'the start after that is a careful one, with the save'); await p.quit();
+    say(/"careful":true/.test(me.log().slice(mark)) && (await savedIn(p)) === 2, 'the start after that is a careful one, with the save'); await p.quit();
     // The graphics took the program down before the first picture, without a word: one careful start, then the usual one again.
     fs.writeFileSync(me.at('settings.json'), JSON.stringify({ full: false, account: null, starts: 1, careful: '' })); const care = []; for (let i = 0; i < 2; i++) { const from = me.log().length; p = await launch(me); care.push(/"careful":(true|false)/.exec(me.log().slice(from))?.[1]); await p.quit(); }
     say(care.join() === 'true,false', 'after a start that went down: a careful one, and then the usual way again', care.join());
   },
   async other(me) {
-    // Two programs and one week: what was played in the demo is there in the full game. And the demo tells Steam nothing of achievements, because it has none there.
-    const p = await launch(me, steam({ language: 'english' })); if (demo) {
-      await p.run('(() => { game.unlock("first-win"); game.store(); })()'); await sleep(1500); say(!/steam: achievement/.test(me.log()) && (await p.run('shell.steam')) === false, 'the demo keeps its achievements to itself, and the game shows them'); say(/MothGirlBlackoutDemo|Demo/.test(me.root), 'and its saves lie in a folder of their own', path.basename(me.root)); await p.quit(); return;
+    const p = await launch(me, steam({ language: 'english' }));
+    if (demo) {
+      // The demo has no achievements in Steam, so it says nothing of them there.
+      await reach(p, 'goodnight');
+      await sleep(1500);
+      say(!/steam: achievement/.test(me.log()) && (await p.run('shell.steam')) === false, 'the demo keeps what was reached to itself');
+      say(/Demo/.test(me.root), 'and its saves lie in a folder of their own', path.basename(me.root));
+      await p.quit();
+      return;
     }
-    say((await p.run('game.data.name')) === '', 'without a demo: a new week'); await p.quit(); const you = player('after-demo'), there = path.join(you.root, '..', config.demoFolder, 'saves/76561190000000001'); fs.mkdirSync(there, { recursive: true }); fs.writeFileSync(path.join(there, 'save.json'), JSON.stringify({ v: 1, name: 'Robin', done: ['first-win'] }));
-    const q = await launch(you, steam({ language: 'english' })); say((await q.run('game.data.name')) === 'Robin', 'the first start after the demo: the week from there is here'); await until('the achievement', () => /steam: achievement/.test(you.log()), 20000); say(true, 'and Steam hears what was reached in it'); await q.quit();
+    // Two programs and one player: what was played in the demo is there in the full game.
+    say((await savedIn(p)) === 0, 'without a demo: a new game');
+    await p.quit();
+    const you = player('after-demo'), there = path.join(you.root, '..', config.demoFolder, 'saves/76561190000000001');
+    fs.mkdirSync(there, { recursive: true });
+    fs.writeFileSync(path.join(there, 'save.json'), JSON.stringify({ v: 1, profile: { version: 1, runs: 3, endings: ['goodnight'] } }));
+    const q = await launch(you, steam({ language: 'english' }));
+    say((await savedIn(q)) === 3, 'the first start after the demo: what was played there is here');
+    await until('the achievement', () => /steam: achievement/.test(you.log()), 20000);
+    say(true, 'and Steam hears what was reached in it');
+    await q.quit();
   },
   async steam(me) {
     if (demo) { console.log('--    left out: the demo has no achievements in Steam'); return; }
     const p = await launch(me, steam({ language: 'german', done: ['FIRST_LIGHT'], busy: 3 })); say((await p.run('document.documentElement.lang')) === 'en', 'a language the game does not speak: English');
-    const { achievements } = await import('../src/content/achievements.ts'), [a, b] = achievements; await p.run(`(() => { game.unlock(${JSON.stringify(a.id)}); game.store(); })()`); await until('the achievement', () => me.log().includes(`steam: achievement ${config.achievement(a.id)}`), 20000); say(true, 'an achievement reaches Steam, also when Steam is slow', config.achievement(a.id)); await p.quit();
-    const file = me.at('saves/76561190000000001/save.json'), d = JSON.parse(read(file)); d.done = [a.id, b.id]; fs.writeFileSync(file, JSON.stringify(d)); const mark = me.log().length; const q = await launch(me, steam({ language: 'english', done: [config.achievement(a.id)] })); await until('the missing one', () => me.log().slice(mark).includes(`steam: achievement ${config.achievement(b.id)}`), 20000); await sleep(300);
-    say(!me.log().slice(mark).includes(`steam: achievement ${config.achievement(a.id)}`), 'after the start only what Steam does not have is sent again', config.achievement(b.id)); await q.quit();
-    const r = await launch(me, {}, ['--no-steam']); say((await r.run('shell.steam')) === false && (await r.run('game.data.done.length')) === 2, 'a day without Steam: same saves, no achievements, no error'); await r.quit();
+    const { achievements } = await import('../src/content/achievements.ts'), [one, other] = achievements.map(({ id }) => config.achievement(id)), sent = (id, since = 0) => me.log().slice(since).includes(`steam: achievement ${id}`);
+    const [first, second] = achievements.map(({ id }) => id.replace(/^end\./, ''));
+    await reach(p, first);
+    await until('the achievement', () => sent(one), 20000);
+    say(true, 'an achievement reaches Steam, also when Steam is slow', one);
+    await reach(p, second);
+    await p.quit();
+    const mark = me.log().length, q = await launch(me, steam({ language: 'english', done: [one] }));
+    await until('the missing one', () => sent(other, mark), 20000);
+    await sleep(300);
+    say(!sent(one, mark), 'after the start only what Steam does not have is sent again', other);
+    await q.quit();
+    const r = await launch(me, {}, ['--no-steam']);
+    say((await r.run('shell.steam')) === false && (await r.run('game.data.profile.endings.length')) === 2, 'a day without Steam: same saves, no achievements, no error');
+    await r.quit();
     if (fs.existsSync(path.join(import.meta.dirname, '../src/content/lang/zh.ts'))) { const z = await launch(player('letters'), steam({ language: 'schinese' })), got = await z.run('({ lang: document.documentElement.lang, fonts: [...document.fonts].filter((f) => / ZH\\W*$/.test(f.family)).map((f) => f.status) })'); say(got.lang === 'zh-Hans' && got.fonts.length > 3 && got.fonts.every((x) => x === 'loaded'), 'Steam speaks Chinese: the game too, and its letters are in the package', JSON.stringify(got)); await z.shot('chinese'); await z.quit(); }
   },
-  async pictures(me) {
-    // A picture that the player keeps, and the way out through the title. On Linux another home and a pretend xdg-open say where it went. Elsewhere it would land among somebody's own pictures.
-    if (demo) { console.log('--    left out: the album of the demo is empty'); return; } if (!linux) { console.log('--    left out: it would put a picture among your own'); return; }
-    const home = path.join(work, 'home'), bin = path.join(work, 'bin'), opened = path.join(work, 'opened.txt'), kept = () => fs.readdirSync(home, { recursive: true }).filter((f) => f.endsWith('.png')), one = '.tm-bigend [data-go=save]'; fs.mkdirSync(home); fs.mkdirSync(bin); fs.writeFileSync(path.join(bin, 'xdg-open'), `#!/bin/sh\necho "$@" >> '${opened}'\n`, { mode: 0o755 });
-    fs.mkdirSync(me.at('saves/local'), { recursive: true }); fs.writeFileSync(me.at('saves/local/save.json'), JSON.stringify({ v: 1, endings: ['goodnight', 'lightsout'] })); const p = await launch(me, { HOME: home, XDG_CONFIG_HOME: path.join(home, '.config'), PATH: `${bin}:${process.env.PATH}` }), push = (s) => p.run(`document.querySelector(${JSON.stringify(s)}).click()`), word = (s) => p.run(`document.querySelector(${JSON.stringify(s)})?.textContent ?? ''`);
-    await sleep(2500); await push('[data-go=album]'); await sleep(1500); await push('[data-go="ending.lightsout"]'); await sleep(900); const was = await word(one); await push(one); await until('the picture', async () => kept().length > 0 && !(await word(one)).startsWith(was), 30000); say(kept().length === 1 && kept()[0].includes(config.game), 'a kept picture lies in a folder of the game among the pictures', kept()[0]); await p.shot('kept');
-    await push(one); await until('the folder', () => read(opened).includes(config.game), 9000); await sleep(300); say(kept().length === 1, 'the next press opens that folder and keeps nothing twice', await word(one));
-    for (let i = 0; i < 2; i++) { await p.press('Escape'); await sleep(1200); } for (const k of ['ArrowDown', 'ArrowRight', 'ArrowRight']) { await p.press(k); await sleep(250); } const last = await word('.tm-entry.sel'); await p.press('Enter'); await sleep(1300); const plea = await word('.speech'); await p.press('Enter').catch(() => {});
-    say((await Promise.race([p.over, sleep(9000).then(() => 'still running')])) === 0, 'the last entry of the title closes the program, after one word from her', `${last}: ${plea}`);
+  async leaving(me) {
+    // Somebody who has been here before: on the very first start the title waits behind a sheet with two questions.
+    fs.mkdirSync(me.at('saves/local'), { recursive: true });
+    fs.writeFileSync(me.at('saves/local/save.json'), JSON.stringify({ v: 1 }));
+    const p = await launch(me), quit = 'document.querySelector("[data-danger]")';
+    await until('the title', () => p.run(`!!${quit}`), 20000);
+    await sleep(2500);
+    await p.run(`${quit}.click()`);
+    await sleep(1300);
+    const plea = await p.run('document.querySelector(".speech")?.textContent ?? ""');
+    await p.run(`${quit}.click()`).catch(() => {});
+    const code = await Promise.race([p.over, sleep(9000).then(() => 'still running')]);
+    say(code === 0 && plea !== '', '"Quit" at the title closes the program, after one word from her', plea);
   },
   async window(me) {
     let p = await launch(me); const full = () => p.run('({ full: shell.isFullscreen(), fills: innerWidth >= screen.width && innerHeight >= screen.height, w: innerWidth, h: innerHeight })'), kept = () => JSON.parse(read(me.at('settings.json'))).full; let s = await full();

@@ -177,14 +177,14 @@ If you would rather look before everybody else does: make a branch `test` on the
 
 ### Step 11. Achievements
 
-There are 26. The list to read is `achievements/achievements.md`.
+There are 14, one for every ending. The list to read is `achievements/achievements.md`.
 
-You need: the two `.csv` files in `steam/achievements/`, and 26 pictures, 256 x 256 pixels, PNG. A picture is called like the achievement with `_ACHIEVED` behind it, for example `END_GOODNIGHT_ACHIEVED.png`. Valve accepts no placeholders.
+You need: the two `.csv` files in `steam/achievements/`, and 14 pictures, 256 x 256 pixels, PNG. A picture is called like the achievement with `_ACHIEVED` behind it, for example `END_GOODNIGHT_ACHIEVED.png`. Valve accepts no placeholders.
 
 1. **Stats & Achievements > Achievements**. Click the banner at the top: it opens the new editor.
 2. Tab **Bulk Import/Export** > **Configure Languages**: tick English, Spanish - Spain, Spanish - Latin America, Simplified Chinese, Japanese and Portuguese - Brazil. If in doubt, the first line of `achievements-localization.csv` names all languages that are in the file. This comes first, or the texts have nowhere to go.
 3. Drag both `.csv` files and all pictures onto the upload box. Tick **Automatically generate unachieved icons**: that makes the grey ones.
-4. Under **Pending Changes** it has to say 26 new ones. Press **Save imported data**. Before that nothing is saved.
+4. Under **Pending Changes** it has to say 14 new ones. Press **Save imported data**. Before that nothing is saved.
 5. Publish (step 5).
 6. On the store page, under the supported features, tick **Steam Achievements**.
 
@@ -194,7 +194,7 @@ If a text in the game changes or a language is added: `npm run steam:files`, the
 
 ### Step 12. Steam Cloud
 
-So that a week that was begun on the computer goes on on the Steam Deck. The page is called **Steam Cloud Settings**.
+So that a run that was begun on the computer goes on on the Steam Deck. The page is called **Steam Cloud Settings**.
 
 | Box | Value |
 |---|---|
@@ -222,7 +222,7 @@ Press **Save**. Now there is a section Auto-Cloud. Add a **Root Path**:
 | `WinAppDataRoaming` | Linux | `LinuxXdgDataHome` | empty | no tick |
 | `WinAppDataRoaming` | macOS | `MacAppSupport` | empty | no tick |
 
-**Save**, publish, restart Steam. Then try it: play on one computer until the first hand is over, quit, and wait until the page of the game in Steam says that the cloud is up to date. Then start it on another computer. The week has to be there. Valve wants to see that you did this once.
+**Save**, publish, restart Steam. Then try it: play on one computer until the first round is over, quit, and wait until the page of the game in Steam says that the cloud is up to date. Then start it on another computer. The run has to be there. Valve wants to see that you did this once.
 
 ### Step 13. Controllers
 
@@ -264,7 +264,7 @@ Right-click the ZIP > **Extract All**, then double-click `MothGirlBlackout.exe`.
 - [ ] It starts. There is no white flash, no black window, no error message.
 - [ ] It fills the screen. F11 makes a window out of it, F11 again fills the screen.
 - [ ] There is sound.
-- [ ] Play a hand, press Alt+F4 right after it, start again: the week is still there.
+- [ ] Play a round, press Alt+F4 right after it, start again: the run is still there.
 - [ ] Plug in a controller while the game is running. It works, and the hints show A and X instead of keys.
 - [ ] Unplug it. Nothing goes on by itself.
 - [ ] Do the same on a computer with two graphics cards or on an old laptop, if you know one.
@@ -273,11 +273,11 @@ Right-click the ZIP > **Extract All**, then double-click `MothGirlBlackout.exe`.
 
 - [ ] It starts with the green Play button, and Steam says that you are playing.
 - [ ] Shift+Tab opens Steam's window over the game, and it does not freeze.
-- [ ] Win your first hand: in the corner Steam says "That One Didn't Count".
+- [ ] Play a run until it ends in a picture: in the corner Steam names an achievement.
 - [ ] F12 takes a picture, and it is not black.
 - [ ] A whole night with an Xbox controller, a whole night with a PlayStation controller. With the second one the hints show the signs of PlayStation.
 - [ ] Somebody whose Steam is in Spanish starts it for the very first time: the game speaks Spanish.
-- [ ] Switch off the internet: the game still starts and has your week.
+- [ ] Switch off the internet: the game still starts and has your run.
 - [ ] Quit. The green Play button is back within a second or two, five times in a row.
 - [ ] The Cloud, with two computers (step 12).
 
@@ -298,7 +298,7 @@ Right-click the ZIP > **Extract All**, then double-click `MothGirlBlackout.exe`.
 
 ## The free demo
 
-Nights 0 to 3, right up to the smile that the player paints. For Steam it is an app of its own: own AppID, own depot, own review. The program for it is ready. It has only what these nights need: no later text and no later picture is inside, so nobody can find the endings in its files.
+The first nights of a run, to try the game out. For Steam it is an app of its own: own AppID, own depot, own review. The program for it is ready. It has only what these nights need: no later text and no later picture is inside, so nobody can find the endings in its files.
 
 **Once**
 
@@ -319,9 +319,9 @@ Nights 0 to 3, right up to the smile that the player paints. For Steam it is an 
 
 Steps 7 to 10, with two changes: in step 7 choose `the free demo, for Steam`, in step 8 double-click `upload-demo.bat` instead of `upload.bat`. With your own computer: `npm run pack:demo -- --steam`.
 
-**From the demo into the game.** Who buys the game goes on with the week from the demo, on the same computer, without doing anything: at its first start the game looks into the folder of the demo. Across two computers it does not work, except if you type the AppID of the game into the box **Shared cloud APP ID** of the demo. Leave that empty: it is not worth the trouble.
+**From the demo into the game.** Who buys the game goes on with what was played in the demo, on the same computer, without doing anything: at its first start the game looks into the folder of the demo. Across two computers it does not work, except if you type the AppID of the game into the box **Shared cloud APP ID** of the demo. Leave that empty: it is not worth the trouble.
 
-- [ ] Try it once: play the demo until the end, close it, start the full game. "Continue" has to be there, and night 4 comes next.
+- [ ] Try it once: play the demo until the end, close it, start the full game. Everything that was opened in the demo has to be there.
 
 ---
 

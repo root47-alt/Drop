@@ -6,5 +6,5 @@
 const config = require('./config.cjs');
 exports.of = (c, demo) => demo
   ? { ...c, isDemo: true, store: c.appId, game: `${c.game} Demo`, gameFolder: `${c.gameFolder}Demo`, exe: `${c.exe}Demo`, bundleId: `${c.bundleId}.demo`, ...c.demo }
-  : { ...c, isDemo: false, store: c.appId, /** Where the demo keeps its saves: the full game goes on with the week that was begun there. */ demoFolder: `${c.gameFolder}Demo` };
+  : { ...c, isDemo: false, store: c.appId, /** Where the demo keeps its saves: the full game goes on with what was played there. */ demoFolder: `${c.gameFolder}Demo` };
 Object.assign(exports, exports.of(config, require('../package.json').demo === true));

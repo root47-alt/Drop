@@ -2,9 +2,9 @@
  * The save files of one player: saves/<player>/<name>.json, with the version before it next to it as <name>.json.bak.
  * The game hands over a finished text and never waits. A newer text replaces one that is still waiting: the last one wins.
  * A file is never overwritten in place: the text goes into a new file, down to the disk, the old file is kept as .bak, then the new one
- * takes its name. So a power cut or a full disk can cost the newest version, but never the week.
+ * takes its name. So a power cut or a full disk can cost the newest version, but never everything.
  * "There is no save" and "the save cannot be opened" are two answers. The second one is an error, always: a game that took it for the first
- * would start an empty week and write it over the real one.
+ * would start with an empty save and write it over the real one.
  * If a later version of the game keeps its saves in another form: give them another name ("save2") and read "save" only when there is no "save2" yet.
  * Then an older version, on a computer without updates, cannot write over the new ones.
  * No Electron in here, so that tests/desktop.test.ts can run it.
@@ -31,14 +31,14 @@ exports.put = (f, raw) => { fill(`${f}.tmp`, raw); fs.renameSync(`${f}.tmp`, f);
  * Whose folder? The one of the Steam account; without Steam the one of the last account that played here, so that a day without Steam
  * does not look like lost progress. If nobody remembers who that was (settings.json is gone), the folder that was played in last.
  * Who has never had Steam running plays in "local", and takes those saves along when Steam appears.
- * `demo`: where the free demo keeps its saves. Who starts the full game for the first time goes on with the week from there. It is a copy, the demo keeps its own.
+ * `demo`: where the free demo keeps its saves. Who starts the full game for the first time goes on with what was played there. It is a copy, the demo keeps its own.
  */
 exports.folder = (root, account, last, demo = null) => {
   const of = (who) => path.join(root, who); let who = account || last;
   if (!who) { const [best] = (fs.existsSync(root) ? fs.readdirSync(root) : []).filter((d) => /^(\d+|local)$/.test(d) && age(of(d))).sort((a, b) => age(of(b)) - age(of(a))); who = best ?? 'local'; }
   const dir = of(who); fs.mkdirSync(dir, { recursive: true });
   if (account && !saved(dir).length) for (const f of saved(of('local'))) try { patient(() => fs.renameSync(path.join(of('local'), f), path.join(dir, f))); } catch (e) { if (f.endsWith('.json')) throw e; /* a copy may stay behind, a save may not */ }
-  if (demo && !saved(dir).length) for (const from of new Set([who, 'local'])) try { const raw = text(path.join(demo, from, 'save.json')); if (raw && raw !== GONE && whole(raw)) { exports.put(path.join(dir, 'save.json'), raw); break; } } catch { /* then it is a new week. The demo still has the old one */ }
+  if (demo && !saved(dir).length) for (const from of new Set([who, 'local'])) try { const raw = text(path.join(demo, from, 'save.json')); if (raw && raw !== GONE && whole(raw)) { exports.put(path.join(dir, 'save.json'), raw); break; } } catch { /* then it is a new game. The demo still has the old one */ }
   return dir;
 };
 
@@ -67,7 +67,7 @@ exports.open = (dir, log = () => {}, trouble = () => {}) => {
     flush,
     /**
      * null: there is no save. Throws if there is one that cannot be opened. The copy does not stand in for it then: Steam only carries the save from
-     * computer to computer, so the copy here can be weeks older, and the next save would put those old weeks over the new ones.
+     * computer to computer, so the copy here can be weeks older, and the next save would put what is old over what is new.
      */
     load(n) {
       const f = file(n); if (waiting.has(n)) return waiting.get(n) || null;
