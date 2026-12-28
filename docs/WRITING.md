@@ -128,6 +128,7 @@ Players took *charge* and *light* for two different things. So a thing has one n
 | What is different in one night | house rule | regla de la casa | note |
 | What Watt takes | dust | polvo | coins |
 | A run, a night, a round | run, night, round | partida, noche, ronda | game, hand; *mano* |
+| What makes her toast | toaster | tostador | *tostadora* |
 
 A Spanish word that is harmless in one country and rude in another is not used: that is why there is no *cachar* and no *coger*. And no word that means something else next door: the bus is an **autobús**, because a *camión* is a truck everywhere but in Mexico.
 

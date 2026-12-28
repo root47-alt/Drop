@@ -31,7 +31,7 @@ const HIGHER = 190;
 const TALL = 96;
 /** Between the tube and the tags that hang on "Yours!". */
 const ABOVE_THE_TAGS = 76;
-/** Things that never move (table.css). */
+/** Things that never move (hud/switch.css, hud/pockets.css). */
 const SWITCH: Spot = [1534, 890];
 const POCKET: Spot = [1616, 548];
 const FUSE: Spot = [1876, 322];

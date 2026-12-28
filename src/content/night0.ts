@@ -25,7 +25,7 @@ const inside: Beat[] = [
   { tell: t('She takes the notebook from your table and finds a clean page.', 'Ella agarra la libreta de tu mesa y busca una hoja en blanco.'), meanwhile: [{ at: 0.7 }, { fx: 'book' }] },
   { write: SIGNED.lamp, on: 'book' },
   { fx: 'no-book' }, { show: 'id' },
-  { tell: t('She leaves her ID as a deposit. In the photo she is holding toast in front of her mouth.', 'Te deja su credencial como depósito. En la foto sale con un pan tostado tapándole la boca.') },
+  { tell: t('She leaves her ID as a deposit. In the photo she is holding toast in front of her mouth.', 'Te deja su credencial en garantía. En la foto sale con un pan tostado tapándole la boca.') },
   { show: null },
   { say: t('Why is your light still ON? Everyone else is asleep. Tell MOMMY.~', '¿Por qué tienes la luz PRENDIDA? Todo el mundo está dormido. Cuéntale a MAMI.~'), pose: { eyes: 'calm', mouth: 'smile', body: 'lean' } },
   { id: 'why', ask: [

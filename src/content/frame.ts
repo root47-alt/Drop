@@ -71,14 +71,8 @@ export const RESULT = {
   /** So little was missing in the last night. */
   short: t('{watts} short', 'faltaron {watts}'),
   mostWatts: t('the most you gave her at once', 'lo más que le diste de una vez'),
-  liesCaught: t('Lies you caught', 'Mentiras que atrapaste'),
   record: t('Record!', '¡Récord!'),
   inARow: t('{n} runs won in a row', '{n} partidas ganadas seguidas'),
-  /** Of the run of the day only the first try counts. One line each. */
-  firstTry: t(
-    "Tonight's string: only your first try counts. This one!",
-    'Las luces de hoy: solo cuenta tu primer intento. ¡Este!',
-  ),
   practice: t("Tonight's string, just for fun.", 'Las luces de hoy, por diversión.'),
 
   /** Watt sells them from the next run on. */
@@ -89,7 +83,6 @@ export const RESULT = {
   /** Lamps that were yours for the first time. */
   newOnYourWall: t('New on your wall', 'Nuevas en tu pared'),
   nearly: t('So close', 'Por poquito'),
-  count: t('{have} of {need}', '{have} de {need}'),
   /** For somebody who has done all deeds. Every lamp gets a moon when a run is won with it. */
   moons: t('Moons', 'Lunas'),
   aMoonForEach: t('Win a run with every lamp.', 'Gana una partida con cada lámpara.'),
@@ -118,7 +111,6 @@ export const COLLECTION = {
   endings: t('Endings', 'Finales'),
   her: t('Her', 'Ella'),
   isNew: t('new', 'nueva'),
-  unknown: t('Nobody has seen it yet', 'Nadie la ha visto aún'),
   /** A run was won while this lamp hung on the string. The moon in front of the words grows with the tariff. */
   sleptUnder: t('Tariff {n}: you have won a run with it.', 'Tarifa {n}: ganaste una partida con ella.'),
   notYetUnder: t('You have not won a run with this one yet.', 'Con esta todavía no has ganado una partida.'),
@@ -126,10 +118,7 @@ export const COLLECTION = {
   stickers: t('Stickers', 'Calcomanías'),
   houseRules: t('House rules', 'Reglas de la casa'),
   notMet: t('You have not met this one yet.', 'Con esta todavía no te encuentras.'),
-  /** The list of deeds is written on both sides of a sheet. */
-  turnOver: t('Turn the sheet over', 'Voltear la hoja'),
 
-  records: t('Records', 'Récords'),
   runs: t('Runs', 'Partidas'),
   wins: t('Won', 'Ganadas'),
   bestNight: t('Farthest night', 'Noche más lejana'),
@@ -182,7 +171,5 @@ export const ENDING = {
   fresh: t('New!', '¡Nuevo!'),
   count: t('{n} of {m} endings', '{n} de {m} finales'),
   missing: t('Still dark', 'Todavía a oscuras'),
-  /** After a run, as something to aim at. */
-  unseen: t('An unseen ending', 'Un final que te falta'),
   again: t('See it again', 'Verlo otra vez'),
 };

@@ -8,6 +8,7 @@ import type { Game } from '../game.ts';
 import type { Run } from '../rules/model.ts';
 import { openOptions } from '../scenes/options.ts';
 import { title } from '../scenes/title.ts';
+import { snug } from '../ui/loud.ts';
 import { ask, btn, lettering, win, type BtnOpt, type Pane } from '../ui/parts.ts';
 import { INK, PINK } from '../ui/scrawl.ts';
 import { M } from '../ui/strings_menu.ts';
@@ -19,6 +20,9 @@ import { openHowItWorks } from './pause/howto.ts';
 import { standStill } from './pause/still.ts';
 import { toDoList } from './pause/todo.ts';
 import './pause.css';
+
+/** One line that ends in front of her photo. */
+const WHERE = { high: 60, wide: 528 };
 
 type Next = 'play on' | 'call it a night' | 'give up' | 'title';
 
@@ -70,14 +74,10 @@ class PauseSheet {
     const { g, sheet, breath, run } = this;
     sheet.page.querySelector('.pa-sheet')?.remove();
     sheet.el.querySelector('.gl')?.remove();
-    const text = h(
-      'div.pa-sheet',
-      null,
-      h('h1', null, lettering(g.tr(M.pause), 3)),
-      h('p.pa-where', null, whereabouts(run)),
-      this.list(),
-    );
+    const where = h('p.pa-where', null, whereabouts(run));
+    const text = h('div.pa-sheet', null, h('h1', null, lettering(g.tr(M.pause), 3)), where, this.list());
     sheet.page.append(text, breath.photo);
+    snug(where, WHERE.high, WHERE.wide);
     breath.write();
     const toDo = toDoList(g, run);
     if (toDo) sheet.el.append(toDo);
