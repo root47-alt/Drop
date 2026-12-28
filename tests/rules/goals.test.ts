@@ -116,9 +116,10 @@ describe('goals', () => {
   });
 
   it('are done at the first card if they were reached before they moved up', () => {
-    const profile = { ...profileWithOnly('nights'), nightsWon: 30 };
+    const need = deedKind('nights').goal;
+    const profile = { ...profileWithOnly('nights'), nightsWon: need + 20 };
     const [goal] = goalsOf(profile, null);
-    expect(goal).toMatchObject({ have: 8, need: 8 });
+    expect(goal).toMatchObject({ have: need, need });
     expect(keepBooks(beginRun(profile, FIRST_PLAN), quietRun()).deeds).toContain('nights');
   });
 
@@ -127,7 +128,7 @@ describe('goals', () => {
       ...newProfile(),
       deeds: DEED_IDS.filter((id) => !['nights', 'manyNights'].includes(id)),
     };
-    const books = beginRun({ ...profile, nightsWon: 60 }, FIRST_PLAN);
+    const books = beginRun({ ...profile, nightsWon: deedKind('manyNights').goal }, FIRST_PLAN);
     const { news } = afterRun(
       { ...books, running: { ...books.running!, goals: ['nights'] } },
       over(quietRun()),
