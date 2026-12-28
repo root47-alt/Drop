@@ -27,6 +27,10 @@ const LIGHT = { lost: 0.4, won: 0.75 };
 const CLOSE_CALL = 0.75;
 /** Her excuse waits until the numbers of the bill have been looked at. */
 const BEFORE_SHE_STIRS = 900;
+/** She sits up with a jolt. As long as her head is on its way, the tail of her bubble would end in her eye. */
+const UNTIL_SHE_SITS = 350;
+/** Her words dry up before she drops off again, or she would fall right through them. */
+const UNTIL_HER_WORDS_ARE_GONE = 160;
 
 /** Your lamps are out. In a little moonlight she sits there and grins. */
 export async function lightsOut(stage: HerStage): Promise<void> {
@@ -97,8 +101,11 @@ export async function sheStirs(stage: HerStage, excuse: Bark): Promise<void> {
   await g.wait(BEFORE_SHE_STIRS);
   if (stage.hasChosen) return;
   sheSits(stage, { ...excuse.pose, hands: 'chin' });
+  await g.wait(UNTIL_SHE_SITS);
+  if (stage.hasChosen) return;
   voice.gloats(stage.root, excuse);
   await voice.makesRoom();
+  await g.wait(UNTIL_HER_WORDS_ARE_GONE);
   if (stage.hasChosen) return;
   mood.flop();
   await g.wait(FALL_MS);
