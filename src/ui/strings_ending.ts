@@ -13,7 +13,7 @@ export const E = {
   // ---- in the scenes
   cut: t('And ANOTHER thing, lampy, Mommy is not ma', 'Y OTRA cosa, lamparita, a Mami el dinero no le sa'), nine: t('Nine days later', 'Nueve días después'), haha: t('ha', 'ja'),
   label: t('CLOTHES MOTH', 'POLILLA DE LA ROPA'), trainee: t('TRAINEE', 'APRENDIZ'), thursday: t('THU', 'JUE'), shopName: t("WATT'S", 'WATT'), opposite: t('across the street', 'enfrente'),
-  now: t('now', 'ahora'), nolights: t('@nolights', '@nolights'), noa: t('Noa', 'Noa'), you: t('you', 'tú'), guest: t('guest book', 'libro de visitas'),
+  now: t('now', 'ahora'), nolights: t('@nolights', '@nolights'), noa: t('Noa', 'Noa'), you: t('you', 'tú'), guestOfHonor: t('You', 'Tú'), guest: t('guest book', 'libro de visitas'),
   // ---- after WINNER: her credits break off
   after: t('The credits are over. The lights are still on.', 'Se acabaron los créditos. Las luces siguen encendidas.'), replay: t('Play the last night again', 'Jugar otra vez la última noche'), replaySub: t('She has not noticed yet.', 'Ella todavía no se da cuenta.'),
   // ---- the sheet with the news
@@ -30,24 +30,23 @@ export const NEWS = [
 
 /**
  * The real credits, set like an electricity bill: who used the power, for what, and how much. `id` picks the drawing beside it and what she does when it comes by.
- * `moon` shows only after somebody has put the last light out. The watts add up: whoever changes one has to change the total.
+ * `moon` shows only after somebody has put the last light out, `studio` only when the studio has a name. The watts add up: whoever changes one has to change the total.
  */
-export interface Line { id?: string; head?: ReturnType<typeof t>; who?: ReturnType<typeof t>; what?: ReturnType<typeof t>; text?: ReturnType<typeof t> | string; w?: string; moon?: boolean }
+export interface Line { id?: string; head?: ReturnType<typeof t>; who?: ReturnType<typeof t>; what?: ReturnType<typeof t>; text?: ReturnType<typeof t> | string; w?: string; moon?: boolean; studio?: boolean }
 export const CREDITS: readonly Line[] = [
   { id: 'top', head: t('ELECTRICITY BILL', 'RECIBO DE LUZ') },
   { id: 'sub', text: t('for one week, always at 3:04', 'por una semana, siempre a las 3:04') },
   { id: 'lumi', who: t('Lumi', 'Lumi'), what: t('as herself, mostly', 'como ella misma, casi siempre'), w: '-6 W' },
   { id: 'mouth', who: t('Her mouth', 'Su boca'), what: t('as Mommy, holds 24 hours', 'en el papel de Mami, dura 24 horas'), w: '100 W' },
   { id: 'lamp', who: t('The lamp', 'La lámpara'), what: t('no comment', 'sin comentarios'), w: '60 W' },
-  { id: 'noa', who: t('Noa', 'Noa'), what: t('still typing', 'sigue escribiendo'), w: '5 W' },
   { id: 'watt', who: t('Watt', 'Watt'), what: t('nearly has a wing', 'ya casi tiene un ala'), w: '1 W' },
   { id: 'broom', who: t('The neighbor', 'El vecino'), what: t('broom, second verse', 'escoba, segunda estrofa'), w: '40 W' },
   { id: 'fridge', who: t('The fridge', 'El refrigerador'), what: t('lead vocals', 'voz principal'), w: '150 W' },
   { id: 'bus', who: t('The 9', 'El 9'), what: t('arriving', 'está llegando'), w: '9 W' },
   { id: 'moon', who: t('The moon', 'La luna'), what: t('waited', 'esperó'), w: '0 W', moon: true },
   { id: 'also', head: t('ALSO ON THIS BILL', 'TAMBIÉN EN ESTE RECIBO') },
-  { id: 'pen', who: t('Game, rules, story', 'Juego, reglas, historia'), what: t('{studio}', '{studio}') },
-  { id: 'brush', who: t('Drawings and light', 'Dibujos y luz'), what: t('{studio}', '{studio}') },
+  { id: 'pen', who: t('Game, rules, story', 'Juego, reglas, historia'), what: t('{studio}', '{studio}'), studio: true },
+  { id: 'brush', who: t('Drawings and light', 'Dibujos y luz'), what: t('{studio}', '{studio}'), studio: true },
   { id: 'hum', who: t('Humming', 'Tarareos'), what: t('one tune, eight notes', 'una melodía, ocho notas') },
   { id: 'toast', who: t('Food', 'Comida'), what: t('toast. Described, not served', 'pan tostado. Contado, no servido') },
   { id: 'hole', who: t('Wardrobe', 'Vestuario'), what: t('has a hole in it. Not her', 'tiene un agujero. No fue ella') },
@@ -58,7 +57,7 @@ export const CREDITS: readonly Line[] = [
   { id: 'fonts', text: 'ZCOOL KuaiLe, ZCOOL QingKe HuangYou, Long Cang, Yusei Magic, Yomogi, RocknRoll One, Reggae One, New Rocker,' }, // Chinese and Japanese (tools/fonts.mjs), the last one is in the title. One sentence with the next line
   { id: 'fonts', text: t('Itim, Caveat Brush, Londrina Solid and Grenze Gotisch, used under the SIL Open Font License 1.1', 'Itim, Caveat Brush, Londrina Solid y Grenze Gotisch, usadas bajo la licencia SIL Open Font License 1.1') },
   { id: 'fonts', text: t('Played on VCSL and VSCO 2 CE by Versilian Studios, MuseScore General and FluidR3', 'Tocado con VCSL y VSCO 2 CE de Versilian Studios, MuseScore General y FluidR3') },
-  { id: 'total', head: t('TOTAL', 'TOTAL'), w: '359 W' },
+  { id: 'total', head: t('TOTAL', 'TOTAL'), w: '354 W' },
   { id: 'harm', text: t('No lamps were harmed. Several were kissed.', 'Ninguna lámpara salió lastimada. A varias las besaron.') },
   { id: 'thanks', text: t('Thank you for leaving a light on.', 'Gracias por dejar una luz encendida.') },
   { id: 'off', text: t('And for turning it off.', 'Y por apagarla.'), moon: true },

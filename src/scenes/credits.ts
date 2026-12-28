@@ -19,8 +19,8 @@ import { stick } from './ending/lipstick.ts';
 import { Stage } from './ending/stage.ts';
 import { toBlack } from './play.ts';
 
-/** Who made this. The only place where the name of the studio stands. */
-export const STUDIO = 'Studio Name';
+/** Who made this. The only place where the name of the studio stands. As long as it has none, the bill does not mention it. */
+export const STUDIO: string = '';
 
 /** What lies behind the bill: her by lamplight, the moon she has flown to, or the morning after KNOCK KNOCK. */
 export type Roll = 'room' | 'moon' | 'door';
@@ -34,14 +34,14 @@ export async function credits(g: Game, kind: Roll = 'room'): Promise<void> {
   if (kind === 'moon') { s.room({ moon: 1, open: true, bulbs: 0 }); w.look(-492, -282, 1.9, true); snd.ambience('dark'); g.playMusic('moonrise', 1.5); }
   else if (kind === 'door') { s.room({ noon: 1, bulbs: 0, her: { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' }, wear: 0 }); w.showBulbs = 0; L.drawn = g.data.mouths[g.data.mouths.length - 1] ?? PRESETS[4]; seat(); snd.ambience('day'); g.playMusic('knock', 1.5); s.put(h('div.en-plate', null, h('i', { html: plate() }), h('i.en-toast', { html: toast(1, 280, true, 4) })), { x: 1690, y: 880, k: 0.92, r: 3 }); }
   else { s.room({ bulbs: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ kind: i === 3 ? 'rose' : 'warm', on: i === 1 || i === 3 || i === 5 })), her: { eyes: 'closed', mouth: 'smile', ant: 'calm', wings: 'calm' }, wear: 0 }); seat(); snd.ambience('room'); g.playMusic('title', 1.5); snd.layer('keys', 1); /* without a run the piano is off */ }
-  s.dark(); const tilt = h('div.en-tilt'), at = h('div.en-credits', null, tilt); s.box.append(at); const lines = (kind === 'door' ? CORRECTION : CREDITS).filter((x) => !x.moon || seen), print = (): ReturnType<typeof bill> => bill(g, tilt, lines, { studio: STUDIO, name: g.data.name || 'Robin' }); let b = print();
+  s.dark(); const tilt = h('div.en-tilt'), at = h('div.en-credits', null, tilt); s.box.append(at); const lines = (kind === 'door' ? CORRECTION : CREDITS).filter((x) => (!x.moon || seen) && (!x.studio || STUDIO)), print = (): ReturnType<typeof bill> => bill(g, tilt, lines, { studio: STUDIO, name: g.data.name || g.tr(E.guestOfHonor) }); let b = print();
   let stop!: () => void; const over = new Promise<void>((r) => { stop = r; }); const leave = (): void => { snd.sfx('page'); stop(); }, skip = g.ui.corner('skip', leave); skip.dataset.go = 'credits'; const gone = corner(g, skip, { word: M.skip, go: leave, esc: true }); s.undo(gone);
 
   // ---- what she thinks of it
   let back = 0; const act = (f: () => void, secs = 2.6): (() => void) => () => { if (kind !== 'moon') { L.gaze = null; f(); back = secs; } };
   const cues: Record<string, () => void> = {
     lumi: act(() => { L.pose({ eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'open' }); L.pop(); snd.hum('proud', { vol: 0.5 }); }), mouth: act(() => { L.pose({ eyes: 'sly', mouth: 'laugh', ant: 'calm' }); snd.hum('giggle', { vol: 0.5 }); }), lamp: act(() => { if (kind === 'door') { L.pose({ eyes: 'happy' }); return; } L.pose({ eyes: 'happy', mouth: 'smile', ant: 'up' }); L.gaze = { x: 1, y: -1 }; L.blush = 0.7; w.flicker(0.35); snd.sfx('bulb_flicker', { vol: 0.35 }); }),
-    noa: act(() => { L.pose({ eyes: 'cross', mouth: 'pout', ant: 'flat' }); }), watt: act(() => { L.pose({ eyes: 'away', mouth: 'smile', wings: 'fold' }); }), fridge: () => { snd.sfx('fridge', { vol: 0.4 }); act(() => { L.pose({ eyes: 'closed', mouth: 'open', ant: 'up' }); snd.hum('sing', { vol: 0.5 }); }, 3.4)(); },
+    watt: act(() => { L.pose({ eyes: 'away', mouth: 'smile', wings: 'fold' }); }), fridge: () => { snd.sfx('fridge', { vol: 0.4 }); act(() => { L.pose({ eyes: 'closed', mouth: 'open', ant: 'up' }); snd.hum('sing', { vol: 0.5 }); }, 3.4)(); },
     // He has heard his name.
     broom: () => { for (const ms of [0, 260, 620]) void g.wait(ms).then(() => { if (!s.over) { snd.sfx('thud', { vol: 0.3, rate: 1.5 }); w.shake(0.08); } }); act(() => { L.pose({ eyes: 'wide', mouth: 'open', ant: 'twitch' }); L.jump(0.5); })(); },
     hole: act(() => { L.pose({ eyes: 'away', mouth: 'smile', ant: 'flat', wings: 'fold' }); snd.hum('hmm', { vol: 0.5 }); }, 3.2), toast: act(() => { L.pose({ eyes: 'closed', mouth: 'smile', ant: 'up' }); L.blush = 0.4; }), wall: act(() => { L.pose({ eyes: 'sly', mouth: 'grin', ant: 'right' }); }), harm: act(() => { L.pose({ eyes: 'happy', mouth: 'grin' }); L.blush = 0.5; snd.sfx('bulb_kiss', { vol: 0.5 }); }, 2),
