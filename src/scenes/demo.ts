@@ -1,5 +1,6 @@
 import '../ui/menu.css';
 import './demo.css';
+import type { Drawn } from '../art/drawnmouth.ts';
 import { demo } from '../content/demo.ts';
 import { openStore } from '../demo.ts';
 import type { Pose } from '../content/types.ts';
@@ -9,7 +10,7 @@ import { clear, h } from '../engine/dom.ts';
 import { damp, inOutQuad, lerp } from '../engine/ease.ts';
 import { mul, place, type Gfx, type Mat, type Tex } from '../engine/gfx.ts';
 import type { Game } from '../game.ts';
-import { newRun, type Drawn } from '../game/run.ts';
+import { newRun } from '../game/run.ts';
 import { hurry } from '../ui/corners.ts';
 import { saver } from '../ui/keep.ts';
 import { logo } from '../ui/logo.ts';

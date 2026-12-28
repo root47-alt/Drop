@@ -1,4 +1,5 @@
 import { loadCards } from './art/cards.ts';
+import type { Drawn } from './art/drawnmouth.ts';
 import { loadGestures, loadRig, texture } from './art/load.ts';
 import { Lumi } from './art/lumi.ts';
 import type { EndingId } from './content/types.ts';
@@ -11,7 +12,7 @@ import { Input } from './engine/input.ts';
 import { connect } from './engine/shell.ts';
 import { Stage } from './engine/stage.ts';
 import { load, save } from './engine/store.ts';
-import { lights, type Drawn, type Run } from './game/run.ts';
+import { lights, type Run } from './game/run.ts';
 import type { Run as TableRun } from './rules/model.ts';
 import { completeProfile, newProfile, type Profile } from './rules/profile.ts';
 import { playable } from './rules/saved.ts';

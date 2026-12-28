@@ -1,3 +1,4 @@
+import type { Drawn } from '../art/drawnmouth.ts';
 import { h } from '../engine/dom.ts';
 import { clamp } from '../engine/ease.ts';
 import { apply, invert } from '../engine/gfx.ts';
@@ -5,7 +6,6 @@ import { onLang, type Lang } from '../engine/i18n.ts';
 import type { Key } from '../engine/input.ts';
 import type { Pt } from '../engine/stage.ts';
 import type { Game } from '../game.ts';
-import type { Drawn } from '../game/run.ts';
 import { paperShape } from '../ui/ink.ts';
 import { Nav } from '../ui/nav.ts';
 import { cap, note } from '../ui/parts.ts';

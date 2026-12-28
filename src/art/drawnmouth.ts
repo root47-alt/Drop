@@ -5,6 +5,9 @@
 import type { MouthShape } from '../content/types.ts';
 import { curve, smudge, type P2, type P3 } from './brush.ts';
 
+/** A mouth as the player has drawn it and as it stands in the save file: strokes made of points, each with the width of the pen. */
+export type Drawn = [x: number, y: number, width: number][][];
+/** The same for everybody who only looks at it. */
 export type Strokes = readonly (readonly P3[])[];
 
 /** What a mood does to the drawing. Whatever is not named stays as it was drawn. */

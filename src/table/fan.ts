@@ -1,5 +1,5 @@
 /** The cards in her hands. The card with number i lies at place i, counted from the left. */
-import type { Sym } from '../game/duel.ts';
+import type { CardFace } from '../art/cards.ts';
 import type { Game } from '../game.ts';
 import type { Pt } from '../engine/stage.ts';
 import type { Card } from '../rules/model.ts';
@@ -20,7 +20,7 @@ const HELD = { x: 960, y: 756, size: 1.14 } as const;
 const ABOVE = 56;
 
 const isHers = (id: number): boolean => id >= FIRST_ID && id < FIRST_ID + 100;
-const symbolOf = (card: Card): Sym => card.picture?.id ?? 'blackout';
+const symbolOf = (card: Card): CardFace => card.picture?.id ?? 'blackout';
 
 export class Fan {
   /** What hangs on the cards. */

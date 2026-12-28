@@ -1,4 +1,4 @@
-import { CH, CW, type CardArt } from '../art/cards.ts';
+import { CH, CW, type CardArt, type CardFace } from '../art/cards.ts';
 import { shape, smudge, stroke, type P3 } from '../art/brush.ts';
 import { LIP } from '../art/face.ts';
 import { Lumi, MID, type LumiLight } from '../art/lumi.ts';
@@ -7,7 +7,7 @@ import { Spring, clamp, damp, lerp, smooth } from '../engine/ease.ts';
 import { Mesh, apply, invert, mul, place, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
 import { H, W, type Pt } from '../engine/stage.ts';
 import type { BulbId, Place, Sight, Wings } from '../content/types.ts';
-import type { Card, Sym } from '../game/duel.ts';
+import type { Card } from '../game/duel.ts';
 import type { Bulb, Kept } from '../game/run.ts';
 import type { Part } from '../game/talk.ts';
 import { Flyer } from './ending/flyer.ts';
@@ -79,7 +79,7 @@ export class CardView {
   x = new Spring(W / 2, W / 2, 190, 0.78); y = new Spring(-200, -200, 190, 0.78); r = new Spring(0, 0, 170, 0.7); s = new Spring(1, 1, 230, 0.62);
   /** 0 back, 1 face. */ flip = new Spring(0, 0, 150, 0.85);
   zone: Zone = 'fly'; alpha = 1; hot = 0; hotNow = 0; marks: Mark[] = []; tags: Tag[] = []; /** So many tags hang on it or are about to: the fan makes room for them. */ tagged = 0; /** Holds several tags together. */ clip: Tex | null = null; /** It lies open in her hand. */ open = false; /** Its painting once more, for the strip that the next card leaves free. */ corner: Tex | null = null; bow = false; z = 0; shake = 0; dim = 0; /** You have looked at it: its face stays pinned to the back. */ seen = false; /** 0 new, 1 played four thousand times: the other side shines through. */ worn = 0;
-  constructor(public id: number, readonly sym: Sym) {}
+  constructor(public id: number, readonly sym: CardFace) {}
   to(x: number, y: number, r = 0, s = 1): this { this.x.to = x; this.y.to = y; this.r.to = r; this.s.to = s; return this; }
   jump(x: number, y: number, r = 0, s = 1): this { this.x.snap(x); this.y.snap(y); this.r.snap(r); this.s.snap(s); return this; }
   step(dt: number): void { this.x.step(dt); this.y.step(dt); this.r.step(dt); this.s.step(dt); this.flip.step(dt); this.hotNow = damp(this.hotNow, this.hot, 0.05, dt); for (const m of this.marks) m.k.step(dt); for (const tag of this.tags) tag.k.step(dt); this.shake = Math.max(0, this.shake - dt); }

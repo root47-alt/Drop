@@ -1,5 +1,5 @@
 /** The mouth that you have drawn for her. She wears it until the week is over, or for good if you choose it in the collection. */
-import type { Drawn } from '../game/run.ts';
+import type { Drawn } from '../art/drawnmouth.ts';
 import type { Game } from '../game.ts';
 import type { EndingId } from '../rules/endings.ts';
 

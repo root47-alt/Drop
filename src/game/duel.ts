@@ -1,3 +1,4 @@
+import type { CardFace } from '../art/cards.ts';
 import { Rng, type RngState } from './rng.ts';
 import { LIVE, honestVoices, rollVoices, speakers, type Part, type TalkCfg, type Voice } from './talk.ts';
 import { decide, learn, pool, type Cue, type ReaderState } from './reader.ts';
@@ -5,8 +6,7 @@ import { decide, learn, pool, type Cue, type ReaderState } from './reader.ts';
 export type Side = 'you' | 'lumi';
 export const other = (s: Side): Side => (s === 'you' ? 'lumi' : 'you');
 export const SYMBOLS = ['lamp', 'key', 'teacup', 'spool', 'bell', 'snail', 'umbrella', 'perfume', 'scissors', 'sweater', 'cake', 'cat'] as const;
-export type Sym = (typeof SYMBOLS)[number] | 'blackout';
-export interface Card { id: number; sym: Sym; bow: boolean }
+export interface Card { id: number; sym: CardFace; bow: boolean }
 
 export interface HandCfg extends TalkCfg {
   pairs: number;
@@ -64,7 +64,7 @@ export const stake = (s: HandState): number => s.cfg.baseStake + (s.cfg.double ?
 
 export function deal(cfg: HandCfg, seed: number | RngState): HandState {
   const rng = new Rng(seed); const syms = rng.sample(SYMBOLS, cfg.pairs); let id = 0;
-  const mk = (sym: Sym): Card => ({ id: id++, sym, bow: false }); const you: Card[] = [], lumi: Card[] = [];
+  const mk = (sym: CardFace): Card => ({ id: id++, sym, bow: false }); const you: Card[] = [], lumi: Card[] = [];
   for (const s of syms) { you.push(mk(s)); lumi.push(mk(s)); }
   if (cfg.odd.you) you.push(mk('blackout')); if (cfg.odd.lumi) lumi.push(mk('blackout'));
   rng.shuffle(you); rng.shuffle(lumi);

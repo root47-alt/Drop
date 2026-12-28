@@ -1,9 +1,9 @@
 /** The pictures of the comic "How it works", one for every panel. What they are made of: props.ts. */
+import type { CardFace } from '../../art/cards.ts';
 import { HOW_IT_WORKS } from '../../content/howto.ts';
 import type { Pose } from '../../content/types.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
-import type { Sym } from '../../game/duel.ts';
 import { houseRule } from '../../rules/houserules.ts';
 import type { LampId } from '../../rules/lamps.ts';
 import type { Part, Word } from '../../rules/model.ts';
@@ -39,7 +39,7 @@ const COLOURED: readonly [LampId, Part][] = [
   ['mint', 'antennae'],
   ['violet', 'wings'],
 ];
-const ALL_HER_PICTURES: readonly Sym[] = ['cat', 'umbrella', 'cake', 'key', 'teacup', 'bell'];
+const ALL_HER_PICTURES: readonly CardFace[] = ['cat', 'umbrella', 'cake', 'key', 'teacup', 'bell'];
 /** So many times what she can take, in the panel about dust. */
 const TWICE = 2;
 const FIVE_TIMES = 5;

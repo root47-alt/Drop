@@ -1,7 +1,6 @@
 /** The painting of a card once more, for the strip that one sees of it when it lies open in her fan. */
-import type { CardArt } from '../art/cards.ts';
+import type { CardArt, CardFace } from '../art/cards.ts';
 import type { Gfx, Tex } from '../engine/gfx.ts';
-import type { Sym } from '../game/duel.ts';
 
 /** Where the painting lies on a card, in pixels of its texture (src/art/cards.ts). */
 const PAINTING = { x: 42, y: 76, w: 284, h: 372 } as const;
@@ -9,7 +8,7 @@ const PAINTING = { x: 42, y: 76, w: 284, h: 372 } as const;
 const FADE = 0.09;
 
 export class CornerPictures {
-  private readonly made = new Map<Sym, Tex>();
+  private readonly made = new Map<CardFace, Tex>();
 
   constructor(
     private readonly gfx: Gfx,
@@ -17,7 +16,7 @@ export class CornerPictures {
   ) {}
 
   /** The Blackout is the only black card, so its strip says enough. */
-  of(symbol: Sym): Tex | null {
+  of(symbol: CardFace): Tex | null {
     if (symbol === 'blackout') return null;
     const known = this.made.get(symbol);
     if (known) return known;

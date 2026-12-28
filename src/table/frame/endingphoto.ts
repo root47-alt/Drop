@@ -1,6 +1,6 @@
 /** The last picture of a run as a photo on white paper. */
+import type { Drawn } from '../../art/drawnmouth.ts';
 import { h } from '../../engine/dom.ts';
-import type { Drawn } from '../../game/run.ts';
 import type { EndingId } from '../../rules/endings.ts';
 import { print } from '../../ui/parts.ts';
 import { paintClip } from '../tags.ts';

@@ -1,5 +1,6 @@
 import '../ui/menu.css';
 import type { P2, P3 } from '../art/brush.ts';
+import type { CardFace } from '../art/cards.ts';
 import type { Pose } from '../content/types.ts';
 import { DEMO } from '../demo.ts';
 import { h } from '../engine/dom.ts';
@@ -7,7 +8,6 @@ import { getLang } from '../engine/i18n.ts';
 import { speak, spoken } from '../engine/langs.ts';
 import { load } from '../engine/store.ts';
 import { spaceless } from '../engine/words.ts';
-import type { Sym } from '../game/duel.ts';
 import type { Game } from '../game.ts';
 import { isTimeToKnock } from '../rules/endings.ts';
 import { isNewcomer } from '../rules/profile.ts';
@@ -289,7 +289,7 @@ const flashOf = (): HTMLElement => { const e = h('div.tm-flash'); setTimeout(() 
 // ---------------------------------------------------------------- drawings
 /** What is left on the table from last time, half under her elbow: a pair and the odd one. */
 function litter(w: World): void {
-  const lie = (sym: Sym, x: number, y: number, turn: number): void => { const card = w.add({ id: 900 + w.cards.size, sym, bow: false }, 'under'); card.x.snap(x); card.y.snap(y); card.r.snap(turn); card.flip.snap(1); card.z = w.cards.size; };
+  const lie = (sym: CardFace, x: number, y: number, turn: number): void => { const card = w.add({ id: 900 + w.cards.size, sym, bow: false }, 'under'); card.x.snap(x); card.y.snap(y); card.r.snap(turn); card.flip.snap(1); card.z = w.cards.size; };
   lie('spool', 1262, 906, -0.34); lie('spool', 1300, 899, -0.06); lie('blackout', 1352, 908, 0.24);
 }
 const ripples = (s: number): string => ring(180, 180, 60, 9, CREAM, s + 1, 4.8, 0.4) + ring(180, 180, 104, 6, CREAM, s + 3, 4.2, 1.7) + ring(180, 180, 148, 3.6, CREAM, s + 5, 3.6, 3.1);

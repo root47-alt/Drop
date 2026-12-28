@@ -2,12 +2,12 @@
 import { BARKS, type Barks, type Dizziness } from '../../content/barks.ts';
 import type { Bark } from '../../content/types.ts';
 import type { T } from '../../engine/i18n.ts';
-import { nextLine } from '../../game/lines.ts';
 import type { Run } from '../../rules/model.ts';
 import { levelOf } from '../faces.ts';
 import type { Step } from '../steps.ts';
 import type { ListName, Moment, Weight } from './moment.ts';
 import { momentsIn } from './moments.ts';
+import { nextLine } from './nextline.ts';
 
 /** The longer she has been quiet, the more she wants to talk. `silence` counts choices without a line. */
 const CHANCE: Record<Weight, (silence: number) => number> = {

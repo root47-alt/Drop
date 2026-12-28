@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { reach, withHerMood } from '../../src/art/drawnmouth.ts';
+import { reach, withHerMood, type Drawn } from '../../src/art/drawnmouth.ts';
 import type { Game } from '../../src/game.ts';
-import type { Drawn } from '../../src/game/run.ts';
 import {
   isWornForGood,
   keepOnThePhoto,

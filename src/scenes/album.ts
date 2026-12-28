@@ -1,4 +1,5 @@
 import '../ui/menu.css';
+import type { Drawn } from '../art/drawnmouth.ts';
 import type { Pose } from '../content/types.ts';
 import { achievements, endings, nights, truths } from '../content/index.ts';
 import type { Achievement, EndingId, Ending } from '../content/types.ts';
@@ -8,7 +9,7 @@ import type { P3 } from '../art/brush.ts';
 import { save } from '../engine/store.ts';
 import { glue, weigh } from '../engine/words.ts';
 import type { Game } from '../game.ts';
-import { newRun, type Drawn, type Run } from '../game/run.ts';
+import { newRun, type Run } from '../game/run.ts';
 import { cornerArt, house, lampArt, receipt, sagging, tabArt, windowArt } from '../ui/album_art.ts';
 import { logo } from '../ui/logo.ts';
 import { face, snug, thick, whole } from '../ui/loud.ts';

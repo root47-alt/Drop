@@ -1,4 +1,4 @@
-import { SYMBOLS, type Sym } from '../game/duel.ts';
+import { PICTURE_IDS, type PictureId } from '../rules/pictures.ts';
 import type { Gfx, Tex } from '../engine/gfx.ts';
 import type { Part } from '../game/talk.ts';
 import { INK, shape, stroke, type P2, type P3 } from './brush.ts';
@@ -7,11 +7,14 @@ import { lips } from './face.ts';
 import { bitmap, loadLips } from './load.ts';
 import type { BulbId } from '../content/types.ts';
 
+/** What can be on the front of a card. */
+export type CardFace = PictureId | 'blackout';
+
 /** Card pictures: the paper is drawn here, the little paintings on it come from public/art/cards. */
 export const CW = 176, CH = 254; const K = 2;
 /** Empty dots around a card. Without them the edge of a turned card would show steps. */
 const AROUND = 8;
-export interface CardArt { back: Tex; face: Record<Sym, Tex>; /** A white card, a little larger than the others: the edge around the one you look at. */ edge: Tex; stamp: Record<Part, Tex>; bulbOn: Record<BulbId, Tex>; bulbOff: Tex; glow: Tex; dot: Tex; star: Tex; kiss: Tex; kissOff: Tex; bow: Tex; mask: Tex; finger: Tex | null; /** Her open hand from above, for pats on the head. */ palm: Tex | null; urls: Record<Sym, string> }
+export interface CardArt { back: Tex; face: Record<CardFace, Tex>; /** A white card, a little larger than the others: the edge around the one you look at. */ edge: Tex; stamp: Record<Part, Tex>; bulbOn: Record<BulbId, Tex>; bulbOff: Tex; glow: Tex; dot: Tex; star: Tex; kiss: Tex; kissOff: Tex; bow: Tex; mask: Tex; finger: Tex | null; /** Her open hand from above, for pats on the head. */ palm: Tex | null; urls: Record<CardFace, string> }
 
 const cv = (w: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] => { const e = document.createElement('canvas'); e.width = w; e.height = h; return [e, e.getContext('2d')!]; };
 /** Slightly crooked card outline with round corners. */
@@ -66,12 +69,12 @@ function radial(size: number, stops: [number, string][]): HTMLCanvasElement { co
 export function kiss(col = ''): HTMLCanvasElement { const [e, c] = cv(128, 128); c.translate(64, 60); c.rotate(-0.16); lips(c, 'half', 0, -6, 1.9, 2); c.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 9; i++) { const x = -44 + i * 11 + 3 * Math.sin(i * 5.3); stroke(c, [[x, -22, 0.3], [x + Math.sin(i * 2.1) * 3, -2, 0.9], [x + Math.sin(i * 1.3) * 4, 26, 0.3]], '#000', 0.6, i); } if (col) { c.globalCompositeOperation = 'source-in'; c.fillStyle = col; c.fillRect(-90, -90, 180, 180); } return e; }
 
 export async function loadCards(g: Gfx): Promise<CardArt> {
-  const get = (n: string) => bitmap(`cards/${n}.webp`).catch(() => null); await loadLips(); const [bk, bl, fg, pm, ...pics] = await Promise.all([get('back'), get('blackout'), get('finger'), get('palm'), ...SYMBOLS.map(get)]);
-  const faces = { blackout: blackout(bl) } as Record<Sym, HTMLCanvasElement>; SYMBOLS.forEach((s, i) => { faces[s] = face(pics[i], s); }); const tex = (c: HTMLCanvasElement) => g.tex(c, true);
+  const get = (n: string) => bitmap(`cards/${n}.webp`).catch(() => null); await loadLips(); const [bk, bl, fg, pm, ...pics] = await Promise.all([get('back'), get('blackout'), get('finger'), get('palm'), ...PICTURE_IDS.map(get)]);
+  const faces = { blackout: blackout(bl) } as Record<CardFace, HTMLCanvasElement>; PICTURE_IDS.forEach((s, i) => { faces[s] = face(pics[i], s); }); const tex = (c: HTMLCanvasElement) => g.tex(c, true);
   const map = <A extends string>(k: readonly A[], f: (a: A) => HTMLCanvasElement) => Object.fromEntries(k.map((a) => [a, tex(f(a))])) as Record<A, Tex>; const kinds: BulbId[] = ['warm', 'rose', 'mint', 'violet', 'night', 'gold', 'moon'];
   return {
-    back: tex(framed(back(bk))), edge: tex(framed(edge())), face: Object.fromEntries(Object.entries(faces).map(([k, c]) => [k, tex(framed(c))])) as Record<Sym, Tex>, stamp: map(['mouth', 'eyes', 'antennae', 'wings'] as const, (p) => iconCanvas(p, 132, STAMP[p])), bulbOn: map(kinds, (b) => bulbCanvas(b, true, 220)), bulbOff: tex(bulbCanvas('warm', false, 220)),
+    back: tex(framed(back(bk))), edge: tex(framed(edge())), face: Object.fromEntries(Object.entries(faces).map(([k, c]) => [k, tex(framed(c))])) as Record<CardFace, Tex>, stamp: map(['mouth', 'eyes', 'antennae', 'wings'] as const, (p) => iconCanvas(p, 132, STAMP[p])), bulbOn: map(kinds, (b) => bulbCanvas(b, true, 220)), bulbOff: tex(bulbCanvas('warm', false, 220)),
     glow: tex(radial(256, [[0, 'rgba(255,255,255,1)'], [0.18, 'rgba(255,255,255,.55)'], [0.45, 'rgba(255,255,255,.16)'], [1, 'rgba(255,255,255,0)']])), dot: tex(radial(64, [[0, 'rgba(255,255,255,1)'], [0.35, 'rgba(255,255,255,.8)'], [1, 'rgba(255,255,255,0)']])), star: tex(iconCanvas('dust', 96)), kiss: tex(kiss()), kissOff: tex(kiss('#c65a92')), bow: tex(iconCanvas('bow', 128)), mask: tex(iconCanvas('mask', 128)), finger: fg ? g.tex(fg, true) : null, palm: pm ? g.tex(pm, true) : null,
-    urls: Object.fromEntries(Object.entries(faces).map(([k, c]) => [k, `url(${c.toDataURL()})`])) as Record<Sym, string>,
+    urls: Object.fromEntries(Object.entries(faces).map(([k, c]) => [k, `url(${c.toDataURL()})`])) as Record<CardFace, string>,
   };
 }

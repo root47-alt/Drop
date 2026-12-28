@@ -1,9 +1,9 @@
 /** What the pictures of the comic are put together from: the same cards, tags, lamps and papers that lie on the table. */
+import type { CardFace } from '../../art/cards.ts';
 import { iconUrl, STAMP } from '../../art/icons.ts';
 import { TABLE } from '../../content/table.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
-import type { Sym } from '../../game/duel.ts';
 import type { LampId } from '../../rules/lamps.ts';
 import type { Part, Slips, Word } from '../../rules/model.ts';
 import { NIGHTS, ROUNDS } from '../../rules/night.ts';
@@ -41,11 +41,11 @@ export function lamp(id: LampId, x: number, y: number, look: LampLook, size = 0.
 }
 
 /** Without a picture one sees its back. */
-export const card = (g: Game, picture: Sym | null, size = 'large'): HTMLElement =>
+export const card = (g: Game, picture: CardFace | null, size = 'large'): HTMLElement =>
   h(`span.hw-card.${size}`, picture ? { style: { backgroundImage: g.world.art.urls[picture] } } : null);
 
 /** So many cards in a hand, from left to right. The middle of the hand is a point far below them. */
-export function fan(g: Game, pictures: readonly Sym[], x: number, y: number): HTMLElement[] {
+export function fan(g: Game, pictures: readonly CardFace[], x: number, y: number): HTMLElement[] {
   const middle = (pictures.length - 1) / 2;
   return pictures.map((picture, nth) => {
     const turned = (nth - middle) * FAN.degrees;

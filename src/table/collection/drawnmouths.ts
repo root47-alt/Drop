@@ -2,12 +2,11 @@
  * Her own lipstick, and the mouths that you have drawn for her. She tries on whatever you look at. The one that you
  * choose she wears in every run from then on.
  */
-import { reach } from '../../art/drawnmouth.ts';
+import { reach, type Drawn } from '../../art/drawnmouth.ts';
 import { drawMouth } from '../../art/face.ts';
 import { COLLECTION } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
-import type { Drawn } from '../../game/run.ts';
 import { cap, doodlePic } from '../../ui/parts.ts';
 import { PINK } from '../../ui/scrawl.ts';
 import { onPaper } from '../frame/onpaper.ts';

@@ -2,13 +2,13 @@
  * The right side of the collection. Whatever you choose hangs in front of her, and she looks at it.
  * What is yours lights her up. With a thing that nobody knows it gets dark, and only her eyes are left.
  */
+import type { Drawn } from '../../art/drawnmouth.ts';
 import type { Pose } from '../../content/types.ts';
 import { h } from '../../engine/dom.ts';
 import { damp } from '../../engine/ease.ts';
 import type { Mat } from '../../engine/gfx.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
-import type { Drawn } from '../../game/run.ts';
 import type { Lights } from '../../scenes/world.ts';
 import { swing } from '../frame/hanglamp.ts';
 import { PaperSlip } from '../frame/paperslip.ts';

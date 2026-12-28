@@ -2,11 +2,11 @@
  * How a run ends: a painting fills the screen, a few lines are said, and then somebody takes a photo of it.
  * The words: src/content/endinglines.ts. Which run ends in which picture: src/rules/endings.ts.
  */
+import type { Drawn } from '../art/drawnmouth.ts';
 import { ENDING_WORDS, type Line } from '../content/endinglines.ts';
 import { ENDING } from '../content/frame.ts';
 import { h } from '../engine/dom.ts';
 import type { T } from '../engine/i18n.ts';
-import type { Drawn } from '../game/run.ts';
 import type { Game } from '../game.ts';
 import { ENDING_IDS, type EndingId } from '../rules/endings.ts';
 import { hurry } from '../ui/corners.ts';

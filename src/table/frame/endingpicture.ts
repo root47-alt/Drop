@@ -2,11 +2,11 @@
  * The fourteen paintings that a run can end in. If she wears a mouth that you have drawn for her, she wears it there as
  * well: a small patch takes the painted mouth away (art/end/bare), and your drawing goes into its place.
  */
+import type { Drawn } from '../../art/drawnmouth.ts';
 import { drawMouth } from '../../art/face.ts';
 import { bitmap } from '../../art/load.ts';
 import type { MouthShape } from '../../content/types.ts';
 import { h } from '../../engine/dom.ts';
-import type { Drawn } from '../../game/run.ts';
 import type { EndingId } from '../../rules/endings.ts';
 
 const PAINTING = { width: 2016, height: 1152 };
