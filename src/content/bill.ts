@@ -1,0 +1,64 @@
+/** The page after a run: the bill, what the run has brought, and what there is to do next. */
+import { BEAMING, SMUG, SOFT } from './barks/faces.ts';
+import type { Bark } from './types.ts';
+import { t } from './t.ts';
+
+export const BILL = {
+  /** A little table. Her four signs stand above it, and below them how often. */
+  herLies: t('Her lies', 'Sus mentiras'),
+  caught: t('you caught', 'atrapaste'),
+  fooled: t('fooled you', 'te engañaron'),
+  /** The number stands in front of it. */
+  longestRow: t('caught in a row', 'atrapadas seguidas'),
+
+  /** Above the lamps, tricks and strings that its deeds have brought. */
+  brought: t('This run brought', 'Esta partida trajo'),
+  /** The first time that lamps have won a run. */
+  moonForEach: t('A moon for every lamp', 'Una luna para cada lámpara'),
+  /** After she has taken your lamps. Then follows what it takes. */
+  brighter: t('A brighter ending', 'Un final más alegre'),
+  /** And after a run that was won. */
+  another: t('Another ending', 'Otro final'),
+
+  /** On the button "Again!", below the word. */
+  newCards: t('same lights, new cards', 'mismas luces, cartas nuevas'),
+  sameCards: t('same cards, just for fun', 'mismas cartas, por diversión'),
+  /** As soon as you touch the other buttons. */
+  chooseAnew: t('Choose your lights and your tariff.', 'Elige tus luces y tu tarifa.'),
+  endless: t(
+    'The week is won. She comes back every night, and every night she can take twice as much. How far do you get?',
+    'Ganaste la semana. Ella vuelve cada noche, y cada noche aguanta el doble. ¿Hasta dónde llegas?',
+  ),
+};
+
+/** You had won the week, you stayed up, and now she has your lamps after all. */
+export const SHE_WON_LATE: readonly Bark[] = [
+  {
+    say: t(
+      'You won the week, sweetie. Mommy won the OVERTIME.',
+      'Ganaste la semana, mi cielo. Mami ganó las horas EXTRA.',
+    ),
+    pose: SMUG,
+  },
+  {
+    say: t(
+      'Seven nights asleep! Mommy has never been so AWAKE.',
+      '¡Siete noches dormida! Mami nunca estuvo tan DESPIERTA.',
+    ),
+    pose: BEAMING,
+  },
+  {
+    say: t(
+      'Off to bed, sweetie. Mommy gets the lights... oh. All OFF.~',
+      'A dormir, mi cielo. Mami apaga las luces... ah. Ya están APAGADAS.~',
+    ),
+    pose: BEAMING,
+  },
+  {
+    write: t(
+      'the week is still yours. i only took the lamps.',
+      'la semana sigue siendo tuya. yo solo me llevé las lámparas.',
+    ),
+    pose: SOFT,
+  },
+];

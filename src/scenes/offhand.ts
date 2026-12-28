@@ -1,5 +1,6 @@
 import { OPEN_HAND } from '../art/bighands.ts';
-import { LIP, lips, smudge } from '../art/face.ts';
+import { smudge } from '../art/brush.ts';
+import { LIP, lips } from '../art/face.ts';
 import { bitmap, loadLips } from '../art/load.ts';
 import type { Lumi } from '../art/lumi.ts';
 import { clamp, lerp, smooth } from '../engine/ease.ts';

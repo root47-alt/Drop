@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { HOUSE_RULE_IDS, houseRule } from '../../src/rules/houserules.ts';
 import { lampKind } from '../../src/rules/lamps.ts';
 import type { Choice, Event, Run } from '../../src/rules/model.ts';
-import { finishRound, LIMITS, limitWith, NIGHTS, startNight } from '../../src/rules/night.ts';
+import { LIMITS, limitWith, NIGHTS, startNight } from '../../src/rules/night.ts';
 import { randomFrom, rollBelow } from '../../src/rules/random.ts';
 import { choices, newRun, play } from '../../src/rules/run.ts';
 import { sellingPrice } from '../../src/rules/shop.ts';
-import { limitFactor } from '../../src/rules/tariffs.ts';
+import { HARDEST_TARIFF, termsOf } from '../../src/rules/tariffs.ts';
 import { STRING_IDS, type StringId } from '../../src/rules/strings.ts';
-import { listen, tableWith } from './table.ts';
+import { listen, shine, tableWith } from './table.ts';
 
 const tell = () => {};
 const only = (run: Run, action: Choice['do']): Choice[] =>
@@ -25,9 +25,6 @@ function playWildly(run: Run, seed: number, moves: number): Event[] {
     }
   });
 }
-
-/** Sends exactly this much light to her head, whatever lies on the table. */
-const shine = (run: Run, watts: number): Event[] => listen((note) => finishRound({ run, tell: note }, watts));
 
 describe('a run', () => {
   it('has a whole number, whatever clock it was drawn from: the newspaper looks up its photo with it', () => {
@@ -166,13 +163,15 @@ describe('a night', () => {
   });
 
   it('"a quarter more" is a quarter more, and every other house rule and tariff keeps its word as well', () => {
-    const factors = [...HOUSE_RULE_IDS.map((id) => houseRule(id).limit ?? 1), limitFactor(3), limitFactor(8)];
     const run = tableWith(['moon']);
-    for (const factor of factors) {
+    const ofTariffs = Array.from({ length: HARDEST_TARIFF }, (_, nth) => termsOf(nth + 1).limit);
+    for (const factor of [...HOUSE_RULE_IDS.map((id) => houseRule(id).limit ?? 1), ...ofTariffs]) {
       for (const limit of LIMITS) expect(String(limit * factor)).toMatch(/^\d\d?0*$/);
     }
-    run.tariff = 3;
-    expect(limitWith(run, [])).toBe(LIMITS[3] * limitFactor(3));
+    for (const [nth, factor] of ofTariffs.entries()) {
+      run.tariff = nth + 1;
+      expect(limitWith(run, [])).toBe(LIMITS[3] * factor);
+    }
   });
 });
 

@@ -1,37 +1,19 @@
 /** What a tariff means together with everything that came before it. Whoever plays the run of the day may never have seen it. */
 import { TARIFFS_TOGETHER } from '../../content/daily.ts';
 import type { T } from '../../engine/i18n.ts';
-import {
-  firstCardIsFree,
-  fusesAtStart,
-  houseRulesFrom,
-  houseRulesOnLastNight,
-  lampsSheTakes,
-  limitFactor,
-  TARIFFS,
-} from '../../rules/tariffs.ts';
+import { TARIFFS } from '../../rules/tariffs.ts';
 
-const [NORMAL, EARLY_RULES, QUARTER_MORE, TWO_LAMPS, , , HALF_MORE] = TARIFFS;
+const [NORMAL_WEEK, HOUSE_RULES, , QUARTER_MORE, , , , HALF_MORE] = TARIFFS;
+const { twoHouseRules, noFreeCard, onePart, oneRoundLess } = TARIFFS_TOGETHER;
 
-/** At most three lines: about her, about the house, and about you. */
-export function plainTariff(tariff: number): T[] {
-  const lines = [aboutHer(tariff), aboutTheHouse(tariff), aboutYou(tariff)].filter((line) => line !== null);
-  return lines.length ? lines : [NORMAL];
-}
-
-function aboutHer(tariff: number): T | null {
-  const factor = limitFactor(tariff);
-  if (factor === 1) return null;
-  return factor > 1.25 ? HALF_MORE : QUARTER_MORE;
-}
-
-function aboutTheHouse(tariff: number): T | null {
-  if (houseRulesFrom(tariff) > 1) return null;
-  return houseRulesOnLastNight(tariff) > 1 ? TARIFFS_TOGETHER.twoRulesOnTheLast : EARLY_RULES;
-}
-
-function aboutYou(tariff: number): T | null {
-  if (!fusesAtStart(tariff)) return TARIFFS_TOGETHER.noFuse;
-  if (!firstCardIsFree(tariff)) return TARIFFS_TOGETHER.noFreeCard;
-  return lampsSheTakes(tariff) > 1 ? TWO_LAMPS : null;
-}
+/** At most three lines for every tariff: about her, about the house, and about you. The normal week stands first. */
+export const IN_PLAIN_WORDS: readonly (readonly T[])[] = [
+  [NORMAL_WEEK],
+  [HOUSE_RULES],
+  [HOUSE_RULES, noFreeCard],
+  [QUARTER_MORE, HOUSE_RULES, noFreeCard],
+  [QUARTER_MORE, HOUSE_RULES, onePart],
+  [QUARTER_MORE, twoHouseRules, onePart],
+  [QUARTER_MORE, twoHouseRules, oneRoundLess],
+  [HALF_MORE, twoHouseRules, oneRoundLess],
+];

@@ -160,19 +160,22 @@ export const WON_WITH_TARIFF: readonly Bark[] = [
     pose: STARTLED,
   },
   {
-    say: t('I made more room in my head. You FURNISHED it.', 'Hice más espacio en mi cabeza. Lo AMUEBLASTE.'),
-    pose: BLANK,
-  },
-  {
-    say: t('I brought two bags for your lamps. TWO.', 'Traje dos bolsas para tus lámparas. DOS.'),
-    pose: HURT,
-  },
-  {
     say: t(
       "Not even the first card was free. And who's on the TABLE? Me.",
       'Ni la primera carta era gratis. ¿Y quién acabó en la MESA? Yo.',
     ),
     pose: SHY,
+  },
+  {
+    say: t('I made more room in my head. You FURNISHED it.', 'Hice más espacio en mi cabeza. Lo AMUEBLASTE.'),
+    pose: BLANK,
+  },
+  {
+    say: t(
+      'I told all four of me to keep QUIET. One of us is a SNITCH.',
+      'Les dije a las cuatro: SILENCIO. Una me salió CHISMOSA.',
+    ),
+    pose: STARTLED,
   },
   {
     say: t(
@@ -183,13 +186,16 @@ export const WON_WITH_TARIFF: readonly Bark[] = [
   },
   {
     say: t(
+      'One round less! I had PLANS for that round.',
+      '¡Una ronda menos! Yo tenía PLANES para esa ronda.',
+    ),
+    pose: HURT,
+  },
+  {
+    say: t(
       'I can take half as much again. You brought THREE halves.',
       'Aguanto la mitad más. Trajiste TRES mitades.',
     ),
     pose: BLANK,
-  },
-  {
-    say: t('You had no fuse. I had no IDEA.', 'Tú sin fusible. Yo sin IDEA.'),
-    pose: SHY,
   },
 ];

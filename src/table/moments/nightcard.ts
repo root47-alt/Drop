@@ -37,9 +37,10 @@ export async function showNightCard(table: CardTable, run: Run, paid: number): P
   const { again, story, sound } = table.voice.startNight(run);
   if (g.ui.fast) return;
   g.dir.hold();
+  const isAtOnce = mayDealAtOnce(table, run, again);
   const watts = h('b', null, '0 W');
   const stroke = h(
-    'div.tb-card',
+    `div.tb-card${isAtOnce ? '.above' : ''}`,
     { style: { backgroundImage: strokeAcross(run.night + 3) } },
     h(
       'div.first',
@@ -56,10 +57,24 @@ export async function showNightCard(table: CardTable, run: Run, paid: number): P
   letHear(table, sound);
   const rules = run.tonight.length ? await pinTheRules(table, run) : null;
   const letters = (stroke.textContent + (rules?.textContent ?? '')).length;
-  await g.wait(STAND + PER_LETTER * letters);
+  const toRead = g.wait(STAND + PER_LETTER * letters);
+  if (isAtOnce) {
+    void Promise.race([toRead, aCardIsTaken(table)]).then(() => wipeAway(g, stroke));
+    return;
+  }
+  await toRead;
   if (paid) await payDust(table, paid);
   await Promise.all([wipeAway(g, stroke), rules && flyToTheWall(g, rules)]);
 }
+
+/**
+ * Whoever plays again wants cards, and quickly. The first night has no rules and pays no dust, so its stroke hangs
+ * above her head, and she deals below it while you read.
+ */
+const mayDealAtOnce = ({ lessons }: CardTable, run: Run, again: boolean): boolean =>
+  run.night === 0 && !again && !run.tonight.length && !lessons.next;
+
+const aCardIsTaken = ({ g, fan }: CardTable): Promise<void> => g.dir.until(() => !!fan.taken);
 
 // ------------------------------------------------------------------ the brush
 

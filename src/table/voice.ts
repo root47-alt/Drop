@@ -81,7 +81,8 @@ export class Voice {
     const isOutOfBreath = g.dir.now - this.lastSpoke < BREATH;
     // Whoever is about to learn something does not need small talk.
     const isQuiet = isOutOfBreath || !!lessons.next;
-    const record = recordBefore(g.data.profile, steps[0].run);
+    // What you buy has no steps: nothing of it is shown on the table.
+    const record = steps.length ? recordBefore(g.data.profile, steps[0].run) : Infinity;
     this.planned = this.choosing.next(steps, this.greeting(), isQuiet, record);
     if (this.isAbout('still sober')) this.again = true;
   }
@@ -193,6 +194,8 @@ export class Voice {
       if (event.type === 'points') return { ...pointing, cards: event.claims };
       if (event.type === 'words') return { ...pointing, words: event.claims.map(({ word }) => word) };
     }
+    // You have paid a part of her: the two words still stand there, with one tag more.
+    if (run.phase === 'word') return { ...pointing, words: run.table.wordClaims.map(({ word }) => word) };
     return pointing;
   }
 

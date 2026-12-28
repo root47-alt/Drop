@@ -1,0 +1,125 @@
+/* The lower paper on the right side of the page after a run. Both of its sheets lie in the same place. */
+.wn {
+  display: grid;
+  align-items: start;
+  opacity: 0;
+  translate: 0 60px;
+  transition: 0.3s cubic-bezier(0.3, 1.3, 0.5, 1);
+  transition-property: translate, opacity;
+}
+.wn.there {
+  opacity: 1;
+  translate: 0 0;
+}
+.wn > * {
+  grid-area: 1 / 1;
+}
+/* Without a paper above it, it lies at the bottom, and what she says stays readable. */
+.wn:only-child {
+  align-items: end;
+  margin-top: auto;
+}
+.wn-todo.gl {
+  --big: 68px;
+  position: relative;
+  padding: 28px 36px 34px 38px;
+  rotate: -0.6deg;
+}
+.wn-todo h2 {
+  margin-bottom: 4px;
+  font-size: 48px;
+}
+.wn-todo .gl-goal {
+  gap: 14px;
+  font-size: max(28px, 32px * var(--text, 1));
+}
+.wn-todo .gl-goal > b {
+  font-size: 34px;
+}
+.wn-todo em {
+  display: block;
+  font-style: normal;
+  font-size: 28px;
+  color: #4b2a86;
+}
+.wn-todo strong {
+  display: block;
+  font: 400 32px/1 var(--num);
+  color: #4b2a86;
+}
+.wn-todo .tm-print {
+  position: relative;
+}
+/* What is not a goal stands a little apart. */
+.wn-last {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 3px dashed #b9add6;
+}
+.wn-todo h2 + .wn-last {
+  border-top: none;
+}
+/* Only for as long as you touch something. On the way from one thing to the next nothing flickers. */
+.wn-about {
+  z-index: 1;
+  padding: 26px 38px 32px;
+  color: #17101f;
+  background: 0 0 / 100% 100% no-repeat;
+  rotate: 0.8deg;
+  opacity: 0;
+  transition: opacity 0.1s 0.12s;
+}
+.wn-todo {
+  transition: opacity 0.1s 0.12s;
+}
+.tells .wn-about {
+  opacity: 1;
+  transition: none;
+}
+.tells .wn-todo {
+  opacity: 0;
+  transition: none;
+}
+/* Many new things lie above it, and the buttons below. */
+.wn-about.tight {
+  padding-top: 16px;
+  padding-bottom: 22px;
+}
+.wn-about span {
+  font: 400 32px/1 var(--num);
+  color: #d9155a;
+}
+.wn-about h3 {
+  margin-top: 4px;
+  font: 400 56px/1.04 var(--num);
+  color: #4b2a86;
+}
+.wn-about p {
+  margin-top: 6px;
+  font-size: calc(36px * var(--text, 1));
+  line-height: 1.1;
+  text-wrap: pretty;
+}
+.wn-about :is(b.volts, b.amps, b.times) {
+  font-weight: 400;
+  white-space: nowrap;
+}
+.wn-about b.volts {
+  color: #a86f00;
+}
+.wn-about b.amps {
+  color: #d9155a;
+}
+.wn-about b.times {
+  color: #1d7a4a;
+}
+.wn-about .earned {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 3px dashed #b9add6;
+  font-size: max(28px, 30px * var(--text, 1));
+  line-height: 1.06;
+}

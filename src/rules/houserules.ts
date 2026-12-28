@@ -5,7 +5,8 @@
 import { t } from '../content/t.ts';
 import type { T } from '../engine/i18n.ts';
 import type { Part, Run } from './model.ts';
-import { firstCardIsFree } from './tariffs.ts';
+import { ROUNDS_IN_A_HURRY, usualRounds } from './night.ts';
+import { termsOf } from './tariffs.ts';
 
 export interface HouseRuleKind {
   name: T;
@@ -150,7 +151,7 @@ export const HOUSE_RULES = {
     text: t('The first card is not free tonight.', 'Esta noche la primera carta no es gratis.'),
     advice: t('Start with a card without a tag.', 'Empieza con una carta sin papelito.'),
     from: 0,
-    onlyIf: (run) => firstCardIsFree(run.tariff),
+    onlyIf: (run) => termsOf(run.tariff).firstCardIsFree,
     dust: 1,
   },
   cleanBacks: {
@@ -163,7 +164,7 @@ export const HOUSE_RULES = {
     dust: 2,
   },
   handOnSwitch: {
-    name: t('HAND ON THE SWITCH', 'MANO EN EL INTERRUPTOR'),
+    name: t('HAND ON THE SWITCH', 'NO TAN RÁPIDO'),
     sign: t('Her hand lies on the light switch.', 'Su mano está sobre el interruptor.'),
     text: t(
       'You may flip the switch only from the fourth pair on.',
@@ -227,6 +228,7 @@ export const HOUSE_RULES = {
       'Tres rondas tienen que bastar. ¡Usa tus trucos!',
     ),
     from: 2,
+    onlyIf: (run): boolean => usualRounds(run) > ROUNDS_IN_A_HURRY,
     dust: 3,
   },
 } satisfies Record<string, HouseRuleKind>;

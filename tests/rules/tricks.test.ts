@@ -31,13 +31,13 @@ describe('stickers', () => {
     putSticker(run, 'snail', 'glitter');
     layCards(run, 'cat', 'cake', 'lamp', 'key', 'snail', 'spool', 'blackout');
     take(run, 'cat');
-    expect(run.table.meter).toEqual({ volts: 5 + 8, amps: 1 });
+    expect(run.table.meter).toEqual({ volts: 5 + 16, amps: 1 });
     take(run, 'cake');
-    expect(run.table.meter).toEqual({ volts: 17, amps: 4 });
+    expect(run.table.meter).toEqual({ volts: 21 + 4, amps: 1 + 6 });
     take(run, 'lamp');
-    expect(run.table.meter.volts).toBe(17 + 2 + 2);
+    expect(run.table.meter.volts).toBe(25 + 2 + 2);
     take(run, 'key', 'mouth');
-    expect(run.table.meter.amps).toBe(4 + 1 + 2);
+    expect(run.table.meter.amps).toBe(7 + 1 + 2);
     take(run, 'snail');
     expect(run.dust).toBe(1);
   });

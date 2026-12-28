@@ -1,0 +1,124 @@
+/**
+ * The lower paper of the page after a run: what there is to do next. It comes last, and it stays.
+ * While you touch something that needs a word (a new lamp, the photo, the endless nights), that word lies in its place.
+ */
+import { BILL } from '../../content/bill.ts';
+import { COUNTER } from '../../content/counter.ts';
+import { RESULT } from '../../content/frame.ts';
+import { GOALS } from '../../content/goals.ts';
+import { clear, h } from '../../engine/dom.ts';
+import type { T } from '../../engine/i18n.ts';
+import type { Game } from '../../game.ts';
+import type { News } from '../../rules/books.ts';
+import { endingKind, nextPicture, type EndingId } from '../../rules/endings.ts';
+import { LAMP_IDS } from '../../rules/lamps.ts';
+import { HARDEST_TARIFF } from '../../rules/tariffs.ts';
+import { snug } from '../../ui/loud.ts';
+import { doodlePic } from '../../ui/parts.ts';
+import { inColours } from '../shop/paper.ts';
+import { aimsOf, type Aim } from './aims.ts';
+import { emptyPhoto } from './endingphoto.ts';
+import { countOf, goalLine, listLine } from './goallist.ts';
+import { moonFor } from './moon.ts';
+import { onPaper } from './onpaper.ts';
+import { writeSmaller } from './writesmaller.ts';
+import './whatnext.css';
+
+/** What stands on the paper about a thing. */
+export interface Label {
+  /** "New lamp" */
+  kind: string;
+  name: string;
+  text: string;
+  /** What it was earned with. It gets a green tick. */
+  earned?: string;
+}
+
+/** A name stands on one line. */
+const NAME = { high: 64, wide: 484 };
+const PHOTO_WIDE = 78;
+
+export class WhatNext {
+  readonly el = h('div.wn');
+  private readonly toDo: HTMLElement;
+  private readonly about = onPaper(h('div.wn-about'), { seed: 21, drop: 12, line: 5 });
+  private room = Infinity;
+
+  constructor(
+    private readonly g: Game,
+    news: News,
+  ) {
+    const lines = [...aimsOf(news).map((aim) => this.aimLine(aim)), ...this.lastLines(news)];
+    this.toDo = onPaper(h('div.gl.wn-todo', null, h('h2', null, g.tr(GOALS.toDo)), ...lines), {
+      seed: 12,
+      torn: 'b',
+      drop: 12,
+      line: 5,
+    });
+    this.el.append(this.toDo, this.about);
+  }
+
+  /** So high it may become, or it would lie on the buttons. What does not fit is written smaller, and then the last goals go. */
+  fitInto(room: number): void {
+    this.room = room;
+    const { toDo } = this;
+    const goals = [...toDo.querySelectorAll('.gl-goal:not(.wn-last)')];
+    while (!writeSmaller(toDo, () => toDo.offsetHeight <= room) && goals.length > 1) goals.pop()!.remove();
+  }
+
+  appear(): void {
+    this.el.classList.add('there');
+  }
+
+  tell({ kind, name, text, earned }: Label): void {
+    const { g, el, about } = this;
+    const heading = h('h3', null, name);
+    clear(about);
+    about.append(h('span', null, kind), heading, h('p', null, ...inColours(text)));
+    if (earned) about.append(h('p.earned', null, doodlePic('tick', 34, '#1d7a4a', 12), earned));
+    el.classList.add('tells');
+    snug(heading, NAME.high, NAME.wide);
+    about.classList.remove('tight');
+    const fits = writeSmaller(about, () => about.offsetHeight <= this.room);
+    about.classList.toggle('tight', !fits);
+  }
+
+  rest(): void {
+    this.el.classList.remove('tells');
+  }
+
+  private aimLine({ wasClose, isNew, ...goal }: Aim): HTMLElement {
+    const { g } = this;
+    const remark = wasClose ? g.tr(RESULT.nearly) : isNew ? g.tr(COUNTER.newTrick) : '';
+    return goalLine(g, goal, remark);
+  }
+
+  /** After she has taken your lamps: what a brighter ending takes. And whoever has done everything plays for the last pictures and for the moons. */
+  private lastLines({ ending, goals }: News): HTMLElement[] {
+    const { profile } = this.g.data;
+    const isDark = endingKind(ending.id).after === 'lost';
+    const picture = profile.endings.includes('winner') ? nextPicture(profile) : 'winner';
+    const lines = [
+      picture &&
+        (isDark || !goals.length) &&
+        this.pictureLine(picture, isDark ? BILL.brighter : BILL.another),
+      !goals.length && this.moonLine(),
+    ].filter((line) => !!line);
+    for (const line of lines) line.classList.add('wn-last');
+    return lines;
+  }
+
+  private pictureLine(id: EndingId, heading: T): HTMLElement {
+    const { g } = this;
+    const line = listLine([emptyPhoto({ width: PHOTO_WIDE, foot: 10 })], g.tr(endingKind(id).hint), '', '');
+    line.querySelector(':scope > span')!.prepend(h('strong', null, g.tr(heading)));
+    return line;
+  }
+
+  private moonLine(): HTMLElement {
+    const { g } = this;
+    const have = Object.keys(g.data.profile.moons).length;
+    const count = countOf(g, have, LAMP_IDS.length);
+    return listLine([moonFor(HARDEST_TARIFF)], g.tr(RESULT.aMoonForEach), g.tr(RESULT.moons), count);
+  }
+}

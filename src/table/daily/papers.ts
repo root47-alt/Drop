@@ -10,7 +10,7 @@ import { onPaper } from '../frame/onpaper.ts';
 import { PaperSlip } from '../frame/paperslip.ts';
 import { stampMark } from '../frame/stamp.ts';
 import { inWatts } from '../numbers.ts';
-import { plainTariff } from './plaintariff.ts';
+import { IN_PLAIN_WORDS } from './plaintariff.ts';
 import type { Today } from './today.ts';
 
 /** The string, and the tariff in plain words. */
@@ -18,7 +18,7 @@ export class SlipOfTheDay extends PaperSlip {
   constructor(g: Game, { start, tariff, fullMoon }: Today) {
     super();
     const { name, text } = stringKind(start);
-    const lines = plainTariff(tariff).map((line) => h('li', null, g.tr(line)));
+    const lines = IN_PLAIN_WORDS[tariff - 1].map((line) => h('li', null, g.tr(line)));
     const why = fullMoon ? [h('p.fr-red', null, g.tr(DAILY.fullMoon))] : [];
     requestAnimationFrame(() =>
       this.write(

@@ -1,26 +1,23 @@
-/** The page after a run: how far you came, what you have found, and the button that everybody presses. */
+/** The page after a run: how far you came, what the run has brought, and the button that everybody presses. */
 import { h } from '../engine/dom.ts';
 import type { Key } from '../engine/input.ts';
 import type { Game } from '../game.ts';
 import { Nav } from '../ui/nav.ts';
 import type { CardTable } from './cardtable.ts';
 import { lookBack } from './ending.ts';
-import { aboutEnding, aboutStayingUp } from './frame/about.ts';
+import { aboutAnotherString, aboutEnding, aboutStayingUp } from './frame/about.ts';
 import { Bill, type BillFacts } from './frame/bill.ts';
 import { Dimmer } from './frame/dimmer.ts';
-import { loadLampMeasures } from './frame/hanglamp.ts';
-import { lightsOut, sheSitsUp, sheSleeps, sheStirs } from './frame/herpart.ts';
-import { NewsWall } from './frame/news.ts';
+import { Harvest } from './frame/harvest.ts';
+import { excuseFor, lightsOut, sheSitsUp, sheSleeps, sheStirs } from './frame/herpart.ts';
 import { NextButtons, type AfterRun } from './frame/nextbuttons.ts';
-import type { Label } from './frame/novelties.ts';
 import { OwnString } from './frame/ownstring.ts';
-import { firstMoonsNote, firstsNote, reasonToPlayOn } from './frame/smallnotes.ts';
 import { FrameSounds } from './frame/sounds.ts';
+import { WhatNext, type Label } from './frame/whatnext.ts';
 import './result.css';
 
 /** Shows the result over the living picture and waits for what you want next. The buttons work from the first moment on. */
 export async function showResult(table: CardTable, facts: BillFacts): Promise<AfterRun> {
-  await loadLampMeasures();
   const page = new ResultPage(table, facts);
   page.open();
   const next = await page.answer;
@@ -31,9 +28,8 @@ export async function showResult(table: CardTable, facts: BillFacts): Promise<Af
 
 /** The keys that lead away from here. */
 const ANSWERS: readonly Key[] = ['ok', 'back', 'menu'];
-const LIGHT_OF_A_NEW_LAMP = 0.035;
-/** Down to here may the papers on the right side reach. After a won run there is one button more, and it stands below them. */
-const LOWEST_PAPER = { won: 934, lost: 1062 };
+/** Every new thing shines, and the room gets a little brighter. */
+const LIGHT_OF_A_NEW_THING = 0.035;
 
 class ResultPage {
   readonly answer: Promise<AfterRun>;
@@ -41,7 +37,9 @@ class ResultPage {
   readonly sounds: FrameSounds;
   readonly root: HTMLElement;
   private readonly bill: Bill;
-  private readonly news: NewsWall;
+  private readonly harvest: Harvest | null;
+  private readonly whatNext: WhatNext;
+  private readonly papers: HTMLElement;
   private readonly lamps: OwnString;
   private readonly buttons: NextButtons;
   private readonly nav: Nav;
@@ -49,7 +47,7 @@ class ResultPage {
   private readonly stopListening: () => void;
   /** Is there when everything has been shown. */
   private shown = Promise.resolve();
-  /** The bill is printed and everything new hangs on the wall. */
+  /** The bill is printed, and both papers lie on the right side. */
   private isComplete = false;
   /** A button has been pressed, and the page is about to leave. */
   hasChosen = false;
@@ -60,6 +58,7 @@ class ResultPage {
     private readonly facts: BillFacts,
   ) {
     const { g } = table;
+    const { news, isOfTheDay } = facts;
     this.answer = new Promise((resolve) => {
       this.choose = (next) => {
         this.hasChosen = true;
@@ -71,27 +70,31 @@ class ResultPage {
     this.room = new Dimmer(table.strand);
     this.sounds = new FrameSounds(g.snd);
     this.bill = new Bill(g, this.sounds, facts);
-    this.news = new NewsWall(g, this.sounds, facts.news, LOWEST_PAPER[this.isWon ? 'won' : 'lost'], () => {
-      this.room.level += LIGHT_OF_A_NEW_LAMP;
-    });
+    this.harvest = Harvest.from(g, this.sounds, news);
+    this.whatNext = new WhatNext(g, news);
+    this.papers = h('div.rs-papers', null, this.harvest?.el, this.whatNext.el);
     this.lamps = new OwnString(table, this.sounds);
-    this.buttons = new NextButtons(g, this.sounds, this.isWon, (next) => this.choose(next));
-    this.bill.photo.addEventListener('click', () => void this.lookBack());
-    this.explain(this.bill.photo, aboutEnding(g, facts.news.ending.id));
-    this.explain(this.buttons.stayUp, aboutStayingUp(g));
+    const ways = { mayStayUp: this.isWon, isSameDeal: isOfTheDay };
+    this.buttons = new NextButtons(g, this.sounds, ways, (next) => this.choose(next));
     this.clearTheTable();
-    this.root.append(this.lamps.el, this.bill.el, this.buttons.el, this.news.el);
+    this.root.append(this.lamps.el, this.bill.el, this.buttons.el, this.papers);
     this.layBelowThePhoto();
-    this.nav = new Nav(g, this.root, {
-      first: () => this.buttons.again,
-      rows: () => [this.lamps.buttons, [this.bill.photo, ...this.news.buttons], ...this.buttons.rows],
-      back: () => this.choose('title'),
-      escape: true,
-      key: (key) => ANSWERS.includes(key) && this.hurry(),
-      stay: true,
-    });
+    this.explainEverything();
+    this.nav = this.openTheWays();
     this.stopListening = g.listen({ down: () => void (this.nav.on && g.dir.rush()) });
     this.root.addEventListener('pick', () => this.lamps.forget(), { capture: true });
+  }
+
+  private openTheWays(): Nav {
+    const { bill, harvest, lamps, buttons } = this;
+    return new Nav(this.table.g, this.root, {
+      first: () => buttons.again,
+      rows: () => [lamps.buttons, [bill.photo, ...(harvest?.buttons ?? [])], ...buttons.rows],
+      back: () => this.choose('title'),
+      escape: true,
+      key: (key) => ANSWERS.includes(key) && (this.hurry() || !this.nav.grace.counts()),
+      stay: true,
+    });
   }
 
   /** The photo of a new ending is still fading, and the buttons must not shine through it. */
@@ -100,23 +103,33 @@ class ResultPage {
     hud.insertBefore(this.root, hud.querySelector('.ed'));
   }
 
-  /** As soon as you touch it, a paper says what it is. */
-  private explain(button: HTMLElement | null, about: Label): void {
-    button?.addEventListener('pick', () => {
-      this.makeRoomForPapers();
-      this.news.write(about);
-    });
+  /** Whatever is not clear by itself gets a paper, for as long as you touch it. */
+  private explainEverything(): void {
+    const { g } = this.table;
+    const { bill, buttons, harvest, facts } = this;
+    bill.photo.addEventListener('click', () => void this.lookBack());
+    this.explain(bill.photo, aboutEnding(g, facts.news.ending.id));
+    harvest?.buttons.forEach((button, nth) => this.explain(button, harvest.stories[nth]));
+    if (buttons.stayUp) this.explain(buttons.stayUp, aboutStayingUp(g));
+    this.explain(buttons.another, aboutAnotherString(g));
   }
 
-  /** After a lost run her bubble hangs where the papers do. */
-  private makeRoomForPapers(): void {
-    if (!this.isWon) this.table.voice.hush();
+  private explain(button: HTMLElement, about: Label): void {
+    const tell = (): void => {
+      if (!this.isWon) this.table.voice.hush(); // after a lost run her bubble hangs where the papers do
+      this.whatNext.tell(about);
+    };
+    const rest = (): void => this.whatNext.rest();
+    button.addEventListener('pick', tell);
+    button.addEventListener('pointerenter', tell);
+    button.addEventListener('leave', rest);
+    button.addEventListener('pointerleave', rest);
   }
 
   /** As long as something is still coming, a key only hurries it: nobody misses what is new. */
   private hurry(): boolean {
     if (this.isComplete) return false;
-    void this.table.g.dir.rush();
+    this.table.g.dir.rush();
     return true;
   }
 
@@ -128,21 +141,18 @@ class ResultPage {
     this.shown = this.show();
   }
 
-  /** Two chapters, and a last word from her. A click or a key hurries only the one that is running. Whoever has chosen sees no more of them. */
+  /** One thing after the other. A click or a key hurries only what is just happening. Whoever has chosen sees no more of it. */
   private async show(): Promise<void> {
-    const { isFirstWin } = this.facts.news;
+    const { isFirstWin, moons } = this.facts.news;
+    const excuse = this.isWon ? excuseFor(this, isFirstWin) : null;
     const howItWas = [
-      () => (this.isWon ? sheSleeps(this) : lightsOut(this)),
+      () => (this.isWon ? sheSleeps(this, !excuse) : lightsOut(this)),
       () => this.bill.print(),
-      () => this.giveMoons(),
+      () => this.lamps.giveMoons(moons),
     ];
-    const whatYouGot = [
-      () => this.table.voice.makesRoom(),
-      () => this.hangUpTheNews(),
-      () => this.showWhatElse(),
-    ];
-    const herLastWord = this.isWon ? [() => sheStirs(this, isFirstWin)] : [];
-    for (const chapter of [howItWas, whatYouGot, herLastWord]) {
+    const herExcuse = excuse ? [() => sheStirs(this, excuse)] : [];
+    const whatComesOfIt = [() => this.layOutTheHarvest(), () => this.tellWhatIsNext()];
+    for (const chapter of [howItWas, herExcuse, whatComesOfIt]) {
       this.table.g.dir.hold();
       for (const part of chapter) {
         await part();
@@ -201,31 +211,24 @@ class ResultPage {
     g.world.backdrop = null;
   }
 
-  /** Every lamp that has won gets a moon. The first time a paper says why. */
-  private async giveMoons(): Promise<void> {
-    const { moons, isFirstMoon } = this.facts.news;
-    await this.lamps.giveMoons(moons);
-    if (!isFirstMoon) return;
-    this.root.append(firstMoonsNote(this.table.g));
-    this.sounds.paper();
+  /** What this run has brought. Until then her words hang where that paper goes. */
+  private async layOutTheHarvest(): Promise<void> {
+    const { harvest, table, room } = this;
+    if (!harvest) return;
+    await table.voice.makesRoom();
+    await harvest.reveal(() => {
+      room.level += LIGHT_OF_A_NEW_THING;
+    });
   }
 
-  /** What you have found comes down from the ceiling, one thing after the other. */
-  private async hangUpTheNews(): Promise<void> {
-    await this.table.g.wait(500);
-    if (this.news.isEmpty) return;
-    await this.news.reveal();
-  }
-
-  /** The lamps that were yours for the first time, if nothing else is new. And always a reason for the next run. */
-  private showWhatElse(): void {
-    this.isComplete = true;
-    const { news, sounds, isWon, facts } = this;
-    const { g } = this.table;
-    const { firsts } = facts.news;
-    const scraps = [reasonToPlayOn(g, facts.news, isWon)];
-    if (news.isEmpty && firsts.length) scraps.unshift(firstsNote(g, firsts));
-    news.addBelow(...scraps);
+  /** Always a reason for the next run. From now on a key is an answer, but not one that was meant to hurry the papers. */
+  private async tellWhatIsNext(): Promise<void> {
+    const { whatNext, harvest, papers, sounds, table } = this;
+    whatNext.fitInto(papers.offsetHeight - (harvest ? whatNext.el.offsetTop : 0));
+    whatNext.appear();
     sounds.paper();
+    this.isComplete = true;
+    this.nav.grace.begin();
+    await table.g.wait(300);
   }
 }

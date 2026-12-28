@@ -71,7 +71,8 @@ const aboutTheNextLie = ({ inARow }: Run): string => tr(EXPLAIN.nextLie, { n: in
 const aboutTheRounds = ({ round, rounds }: Run): string =>
   plural(rounds - round, tr(EXPLAIN.rounds.one), tr(EXPLAIN.rounds.many));
 
-const aboutTheSwitch = (run: Run): string => tr(EXPLAIN.locked, { n: pairsBeforeTheSwitch(run) });
+const aboutTheSwitch = (run: Run): string =>
+  run.phase === 'word' ? tr(EXPLAIN.wordFirst) : tr(EXPLAIN.locked, { n: pairsBeforeTheSwitch(run) });
 
 /** A trick that has been used and waits for its moment, or the umbrella that hangs over the next Blackout. */
 function aboutTheBadge(badge: HTMLElement): Entry {

@@ -1,0 +1,117 @@
+/**
+ * The upper paper of the page after a run: everything that this run has brought into the game, each thing with a tick
+ * for its deed. Nobody has to touch anything to see it. Whoever does gets the whole story on the paper below.
+ */
+import { BILL } from '../../content/bill.ts';
+import { RESULT, START } from '../../content/frame.ts';
+import { h } from '../../engine/dom.ts';
+import type { T } from '../../engine/i18n.ts';
+import type { Game } from '../../game.ts';
+import type { News } from '../../rules/books.ts';
+import { DEEDS, type DeedId } from '../../rules/deeds.ts';
+import { HARDEST_TARIFF, TARIFFS } from '../../rules/tariffs.ts';
+import { aboutLamp, broughtBy, type Brought } from './brought.ts';
+import { tickMark } from './checkbox.ts';
+import { moonFor } from './moon.ts';
+import { onPaper } from './onpaper.ts';
+import { stampMark } from './stamp.ts';
+import type { FrameSounds } from './sounds.ts';
+import type { Label } from './whatnext.ts';
+import './harvest.css';
+
+/** So many things have a line of their own, with the deed below the name. */
+const FEW = 3;
+/** So many stand side by side with their names. If there are more, only the pictures are left. */
+const SOME = 6;
+/** From one thing to the next. */
+const NEXT_THING_MS = 260;
+
+export interface Thing extends Brought {
+  /** What it was earned with. A tariff opens by itself. */
+  deed?: DeedId;
+}
+
+export class Harvest {
+  readonly el: HTMLElement;
+  readonly buttons: HTMLElement[];
+  /** What the paper below tells about each of them: whatever does not stand here already. */
+  readonly stories: Label[];
+
+  /** Null: this run has brought nothing. */
+  static from(g: Game, sounds: FrameSounds, news: News): Harvest | null {
+    const things = thingsOf(g, news);
+    if (things.length) return new Harvest(g, sounds, BILL.brought, things);
+    const firsts = news.firsts.map((id) => aboutLamp(g, id, RESULT.newOnYourWall));
+    return firsts.length ? new Harvest(g, sounds, RESULT.newOnYourWall, firsts) : null;
+  }
+
+  private constructor(
+    private readonly g: Game,
+    private readonly sounds: FrameSounds,
+    heading: T,
+    things: readonly Thing[],
+  ) {
+    const isWithoutNames = things.length > SOME || heading === RESULT.newOnYourWall;
+    const room = isWithoutNames ? 'crowd' : things.length > FEW ? 'some' : 'few';
+    this.buttons = things.map((thing) => this.button(thing, room === 'few'));
+    this.stories = things.map(({ deed, ...thing }) => ({
+      ...thing,
+      earned: deed && room !== 'few' ? g.tr(DEEDS[deed].text) : undefined,
+    }));
+    this.el = onPaper(
+      h(`div.hv.${room}`, null, h('h2', null, g.tr(heading)), h('div.hv-things', null, ...this.buttons)),
+      { seed: 26, drop: 12, line: 5 },
+    );
+  }
+
+  /** The paper slides in, and then one thing after the other pops up on it. */
+  async reveal(onLight: () => void): Promise<void> {
+    const { g, sounds, buttons } = this;
+    this.el.classList.add('there');
+    sounds.paper();
+    await g.wait(320);
+    for (const [nth, button] of buttons.entries()) {
+      button.classList.add('there');
+      sounds.lightsUp(nth);
+      onLight();
+      await g.wait(NEXT_THING_MS);
+    }
+  }
+
+  private button({ picture, name, text, deed }: Thing, hasRoom: boolean): HTMLElement {
+    const story = deed ? this.g.tr(DEEDS[deed].text) : text;
+    const words = h('span', null, h('b', null, name), hasRoom && h('small', null, story));
+    // Its edge shows that it is chosen. The moth of the keys would sit on the words above it.
+    return h(
+      'button.hv-thing',
+      { 'data-perch': 'none' },
+      h('i.hv-picture', null, picture, deed && tickMark()),
+      words,
+    );
+  }
+}
+
+const thingsOf = (g: Game, { arrived, tariff, isFirstMoon }: News): Thing[] => [
+  ...(tariff ? [aboutTariff(g, tariff)] : []),
+  ...(isFirstMoon ? [aboutMoons(g)] : []),
+  ...arrived.flatMap((reward) => broughtBy(g, reward).map((thing) => ({ ...thing, deed: reward.deed }))),
+];
+
+/** They have just appeared above the lamps for the first time. */
+const aboutMoons = (g: Game): Thing => ({
+  kind: g.tr(RESULT.moons),
+  name: g.tr(BILL.moonForEach),
+  text: g.tr(RESULT.whatMoonsAre),
+  picture: h('i.fr-brought', null, moonFor(HARDEST_TARIFF / 2)),
+});
+
+const aboutTariff = (g: Game, tariff: number): Thing => ({
+  kind: g.tr(RESULT.newTariff),
+  name: g.tr(START.tariff, { n: tariff }),
+  text: g.tr(TARIFFS[tariff - 1]),
+  picture: h(
+    'i.fr-brought',
+    null,
+    stampMark(String(tariff), { size: 48, colour: '#d9155a', turn: -6, seed: 8 }),
+  ),
+});

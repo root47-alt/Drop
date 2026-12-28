@@ -29,17 +29,21 @@ const FREE = 288;
 const HIGHER = 190;
 /** With three cards below its text the paper is tall, and the meter begins at 600. */
 const TALL = 96;
+/** Between the tube and the tags that hang on "Yours!". */
+const ABOVE_THE_TAGS = 76;
 /** Things that never move (table.css). */
 const SWITCH: Spot = [1534, 890];
 const POCKET: Spot = [1616, 548];
 const FUSE: Spot = [1876, 322];
-/** The slip over the amps, and just above the first word that she says in her sleep. */
-const NEXT_LIE: Spot = [1786, 586];
-const SLEEP_TALK: Spot = [560, 908];
+/** The slip over the amps, and the edge of the table in front of her: her sentences come up below it, however long they are. */
+const NEXT_LIE: Spot = [1770, 588];
+const SLEEP_TALK: Spot = [528, 866];
 /** The question mark below the button for the menu. */
 const HELP: Spot = [116, 214];
 /** The room between the night note and the notebook. */
 const BELOW_THE_NOTE = { left: 20, top: 458 };
+/** While you look for the right word, nobody needs the night note. Here a paper hides neither the words nor her tags. */
+const OVER_THE_NOTE = { left: 20, top: 296 };
 /** Her head is in the middle, and so are the cards that it hides from neither side. */
 const MIDDLE = 960;
 
@@ -63,8 +67,9 @@ export function placeOf(id: LessonId, table: CardTable, moment: Moment): Place {
     case 'fresh':
       return { side: 'left', top: FREE, arrow: { to: rowOf(hud.slips.el, refilled(moment)), bend: 0.2 } };
     case 'learned':
-    case 'bribe':
       return { side: 'left', top: FREE, arrow: { to: endOf(hud.slips.el, 'h3'), bend: 0.2 } };
+    case 'bribe':
+      return { side: 'left', ...OVER_THE_NOTE, arrow: { to: endOf(hud.slips.el, 'h3'), bend: 0.2 } };
     case 'word':
       return besideWord(table);
     case 'tempt':
@@ -116,14 +121,18 @@ function endOf(notebook: HTMLElement, line: string): Spot {
 const rowOf = (notebook: HTMLElement, part: Part | null): Spot =>
   endOf(notebook, `[data-part='${part ?? 'mouth'}']`);
 
-/** The tags hang on top of the two words. A lamp hangs over the left one, so the paper lies beside it. */
+/**
+ * The tags hang on top of the two words. Above the right one there is room for a paper, but not for a lamp as well that
+ * you could give her now. Above the left one there are always lamps.
+ */
 function besideWord({ run, words }: CardTable): Place {
-  const { wordClaims } = run.table;
+  const { wordClaims, kissed } = run.table;
   const onRight = wordClaims.some(({ word }) => word === 'yours');
   const [x, y] = words.tagPlace(onRight ? 'yours' : 'mine');
-  if (onRight) return { side: 'right', top: 150, arrow: { to: [x + 4, y - 74], bend: 0.1 } };
+  if (onRight && kissed.some((socket) => socket >= 4)) return { side: 'left', ...OVER_THE_NOTE };
+  if (onRight) return { side: 'right', top: ABOVE_THE_TAGS, arrow: { to: [x + 4, y - 108], bend: 0.1 } };
   const reach = 62 * wordClaims.length;
-  return { side: 'left', ...BELOW_THE_NOTE, arrow: { to: [x - reach, y], bend: -0.12 } };
+  return { side: 'left', ...OVER_THE_NOTE, arrow: { to: [x - reach, y], bend: -0.12 } };
 }
 
 /** Lamps hang right above the papers, so the arrow climbs up beside its lamp, on the side that is nearer to her. */
