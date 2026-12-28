@@ -1,4 +1,4 @@
-/** The paper about a lamp of yours. It always hangs at the same place, in front of Watt's sign: there it covers no lamp and no other paper. */
+/** The paper about a lamp of yours. It always hangs at the same place, in front of Watt's sign: there it covers none of your lamps, and no other paper. */
 import { COUNTER } from '../../content/counter.ts';
 import { SHOP } from '../../content/shop.ts';
 import { h } from '../../engine/dom.ts';
