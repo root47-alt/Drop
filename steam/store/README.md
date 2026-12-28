@@ -1,15 +1,16 @@
 # Everything on paper that Steam needs
 
-Texts, answers and lists for the way to the release. Start with **[`CHECKLIST.md`](CHECKLIST.md)**. It says which file you need on which day.
+Texts, answers, pictures and lists for the way to the release. Start with **[`CHECKLIST.md`](CHECKLIST.md)**. It says which file you need on which day.
 
 En español: [`README.es.md`](README.es.md). How the program gets into Steam: [`../README.md`](../README.md).
 
 ## How to use this on a phone
 
 - **`.txt`** is for pasting: the whole file, nothing else. Open it on GitHub and tap the two overlapping squares. If you don't see them: **Raw**, hold your finger on the text, select all, copy.
-- **`.md`** is for reading. What you paste from there stands behind a `>`, in a grey box or between two lines.
+- **`.md`** is for reading. What you paste from there stands behind a `>`, in a gray box or between two lines.
 - **[SQUARE BRACKETS]** mean: something is missing here, fill it in. Nothing in brackets goes online. The one exception: the two `about` files. There the brackets are Steam's formatting and stay as they are.
 - **`en`** is English, **`es`** is Latin American Spanish.
+- **`zh`, `ja` and `pt`** (Chinese, Japanese, Portuguese) are left over from an older version of the game. Paste nothing from them. Other languages come later, maybe.
 
 ## What is where
 
@@ -19,8 +20,8 @@ En español: [`README.es.md`](README.es.md). How the program gets into Steam: [`
 |---|---|
 | `short.*.txt` | Description > Short Description |
 | `about.*.txt` | Description > About This Game |
-| `short-variants.md` | three versions of the short description, ranked |
-| `fields.*.md` | tagline, facts, streamer line, tags, genre, features, languages, accessibility, the three pictures in the text |
+| `short-variants.md` | three versions of the short description, ranked, with their length |
+| `fields.*.md` | taglines, where every number comes from, a line for streamers, tags, neighbors, genre, features, languages, accessibility, the three pictures in the text |
 
 **`forms/`** · questions with boxes
 
@@ -30,7 +31,7 @@ En español: [`README.es.md`](README.es.md). How the program gets into Steam: [`
 | `mature.*.txt` | only if a reviewer asks for a description |
 | `ai.*.txt` | Content Survey > generative AI. Steam shows it on the page |
 | `ai-notes.*.md` | what the AI text covers, one more sentence for later, answers for comments |
-| `system-requirements.*.md` | System Requirements |
+| `system-requirements.*.md` | System Requirements. Still guesses |
 | `legal.*.md` | support contact, names, legal lines, why no EULA, the name check |
 | `privacy.*.txt` | your website, or a shop that asks for it |
 | `prices.*.md` | price, regional prices, discount, tax, how much is left |
@@ -40,9 +41,11 @@ En español: [`README.es.md`](README.es.md). How the program gets into Steam: [`
 
 | File | For |
 |---|---|
-| `capsule-brief.*.md` | the person who paints the cover |
-| `trailer.*.md` | whoever cuts the trailer: 14 shots, words in both languages |
-| `screenshots.*.md` | whoever takes the eight screenshots |
+| `pictures/` | all pictures for the page and the library, finished. Its `README.md` says which one goes into which box |
+| `logo/` | the name of the game as a picture, for press and posts |
+| `screenshots.*.md` | the eight screenshots: what is on them, their order, their file names |
+| `trailer.*.md` | the trailer: about 80 seconds of the real game, words in both languages |
+| `capsule-brief.*.md` | nobody needs it, unless you want a person to paint the cover once more |
 
 **`launch/`** · telling people
 
@@ -56,18 +59,25 @@ En español: [`README.es.md`](README.es.md). How the program gets into Steam: [`
 
 ## If something changes in the game
 
+The game is still being worked on. Left: what changes. Right: which files say something about it, in both languages.
+
 | What changes | Look here |
 |---|---|
-| Number of nights, endings, achievements, bulbs, tricks | `page/about`, `page/short-variants`, `page/fields`, `launch/press-kit`, `launch/announcement`, `launch/mails`, `art/trailer` shot 14 |
-| Length of the first week | `page/about`, `page/fields`, `forms/prices`, `launch/press-kit`, `launch/announcement`, `launch/mails` |
-| Something is not in the game after all (album hints, second week, Insomnia, lamp shop, evening phone) | `page/about`, `page/fields`, `launch/press-kit`, `launch/announcement` |
-| Options, controls, saving, going online | `page/fields` sections 7 and 9, `forms/reviewer-notes`, `forms/privacy`, `forms/legal` |
-| Texts of the game | `forms/content-survey`, lines quoted in `art/` and `launch/press-kit` |
-| Rules or balance | `page/about`, `launch/devlogs` number 2 |
-| A new language | `page/fields` section 8, both page texts, 26 achievements, screenshots, trailer |
-| Release date, demo date, price | both checklists, `forms/prices`, everything in `launch/` |
-| Where the demo ends | both checklists step 8, `launch/mails` number 1, `launch/devlogs` number 2, `launch/posts` number 8 |
-| Anything about AI | `forms/ai`, `forms/ai-notes`, `launch/mails`, `launch/press-kit` |
+| How many lamps, tricks, stickers, house rules, strings, tariffs, deeds or endings there are | `page/about`, `page/short-variants`, `page/fields` section 2, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts` |
+| The watts, or the number of nights and rounds | the same files, `forms/reviewer-notes`, `art/screenshots` |
+| How long a run takes | `page/about`, `page/short-variants`, `page/fields`, `forms/prices`, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts` |
+| A rule: what a lie means, the switch, the Blackout | `page/short`, `page/about`, `page/fields`, `forms/reviewer-notes`, everything in `launch/`, `art/screenshots` |
+| Something is gone: Tonight's string, the endless nights, the mouth you draw, the seven scenes | `page/about`, `page/fields`, `forms/content-survey`, `forms/reviewer-notes`, `launch/press-kit`, `launch/posts` |
+| Achievements | `page/fields` section 7, `forms/reviewer-notes`, `launch/press-kit`, both checklists step 7 |
+| Options, keys, saving, going online | `page/fields` sections 7 and 9, `forms/reviewer-notes`, `forms/privacy`, `forms/legal` |
+| Something new flashes, frightens or sounds like a casino | `forms/content-survey`, `forms/mature`, `forms/reviewer-notes` |
+| A line she says | `forms/content-survey`, `launch/press-kit`, `launch/posts`, `art/screenshots` |
+| Where the demo ends | both checklists step 8, `launch/mails` number 1, `launch/devlogs` number 2, `launch/posts` numbers 7 and 8, `launch/press-kit` |
+| Release date, demo date | both checklists, everything in `launch/` |
+| Price, discount | both checklists, `forms/prices`, everything in `launch/` |
+| A new language | `page/fields` section 8, new `about` and `short`, the texts of 54 achievements, screenshots, trailer |
+| Fonts or instruments | `forms/legal` section 3, `forms/ai-notes` |
+| Anything about AI | `forms/ai`, `forms/ai-notes`, `launch/mails`, `launch/press-kit`, `launch/posts` |
 
 ## What nobody has seen in a finished build yet
 
