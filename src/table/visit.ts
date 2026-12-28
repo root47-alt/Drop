@@ -8,6 +8,7 @@ import { hurry } from '../ui/corners.ts';
 import { cutin } from '../ui/cutin.ts';
 import { askForChoice } from './asking.ts';
 import type { CardTable } from './cardtable.ts';
+import { wearThisWeek } from './hermouth.ts';
 
 /** Between the cold green of moonlight (1) and the warm one of lamps (0). */
 const USUAL_COLOUR = 0.5;
@@ -36,7 +37,7 @@ export async function playVisit(table: CardTable, night: number): Promise<void> 
     isOver: () => skip.isPressed,
     power: (isOn) => table.power(isOn ? 1 : 0),
     music: () => sounds.play(0),
-    camera: () => skip.hideWhile(() => drawMouth(g)),
+    camera: () => skip.hideWhile(() => drawHerMouth(g)),
   });
   skip.remove();
   await toBlack(g, 260);
@@ -45,6 +46,12 @@ export async function playVisit(table: CardTable, night: number): Promise<void> 
   g.first(seen(night));
   g.store();
   await lift(g, 320);
+}
+
+/** You draw her mouth, and she keeps it on. */
+async function drawHerMouth(g: Game): Promise<void> {
+  await drawMouth(g);
+  wearThisWeek(g, g.data.mouths.at(-1)!);
 }
 
 /** From a little further away. What comes back moves your chair to where it was. */

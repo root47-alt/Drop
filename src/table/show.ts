@@ -45,7 +45,6 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   async night(table, { limit, paid }, run) {
     const { hud, strand, mood, sounds, signs, sleeper } = table;
     sleeper.wakeUp();
-    table.g.world.lumi.drawn = null; // a mouth that you have drawn lasts for one night
     if (isVisitDue(table, run.night)) await playVisit(table, run.night);
     hud.el.classList.remove('gone');
     strand.show(run);
