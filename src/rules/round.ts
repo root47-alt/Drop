@@ -37,7 +37,7 @@ export const PICTURES_IN_HER_FAN = 6;
 const AMPS_IN_THE_DARK = 4;
 const BOW_FACTOR = 1.5;
 
-const NO_MAGIC: Magic = {
+export const NO_MAGIC: Magic = {
   honest: false,
   seesLies: false,
   sweet: null,
