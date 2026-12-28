@@ -35,12 +35,12 @@ If a controller works without a mouse (see `../page/fields.en.md`, section 7), a
 
 ## macOS and Linux
 
-Leave them empty and do not tick them. We ship a Windows version. Steam Deck and Linux players start it through Proton, Steam's own translator. Valve tests games for the Deck in its own order, often long after the release, and writes the result on the page. You do not have to ask for it.
+Leave them empty and do not tick them. We ship a Windows version. Steam Deck and Linux players start it through Proton, Steam's own translator. Valve tests released games for the Deck by itself, those that are played most first, and writes the result on the page. You do not have to ask for it.
 
 ## Measure this before the numbers go public
 
-- [ ] **Space.** Install through Steam, right-click the game > Properties > Installed Files. The Windows version packed on 26 December took about 350 MB, and its pictures and sounds have become a little smaller since. 1 GB leaves room for updates.
-- [ ] **Memory.** Play a whole run, open the Task Manager and add up all entries of the game. So far only the empty program was measured: about 360 MB, and that was on Linux.
+- [ ] **Space.** Install through Steam, right-click the game > Properties > Installed Files. The Windows version packed on 26 December took about 350 MB, and its pictures and sounds have grown by about 16 MB since. 1 GB leaves room for updates.
+- [ ] **Memory.** Play a whole run, open the Task Manager and add up all entries of the game. Measured so far, on Linux and without a graphics card: about 360 MB for the empty program, and about 870 MB for the older version of the game in the middle of a night.
 - [ ] **Graphics.** Take the weakest laptop you can find and play until all eight sockets have a lamp. Then flip the switch: that is the hardest moment for the computer. It should feel smooth in full screen. That laptop then becomes the minimum: write its real processor and graphics chip into the table.
 - [ ] **Clean Windows 10.** Start it on a computer that never had the game or developer tools.
 - [ ] **Windows 11 with Smart App Control switched on.** Windows can refuse programs without a signature, even from Steam. If it does, you made no mistake: somebody has to decide whether to buy a signature.

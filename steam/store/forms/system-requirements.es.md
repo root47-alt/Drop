@@ -35,12 +35,12 @@ Si el control funciona sin mouse (mira `../page/fields.es.md`, sección 7), agre
 
 ## macOS y Linux
 
-Se dejan vacíos y sin marcar. Entregamos una versión para Windows. En Steam Deck y en Linux el juego se abre con Proton, el traductor de Steam. Valve prueba los juegos en el Deck a su propio ritmo, muchas veces bastante después del lanzamiento, y pone el resultado en la página. No tienes que pedirlo.
+Se dejan vacíos y sin marcar. Entregamos una versión para Windows. En Steam Deck y en Linux el juego se abre con Proton, el traductor de Steam. Valve prueba por su cuenta los juegos que ya salieron, primero los que más se juegan, y pone el resultado en la página. No tienes que pedirlo.
 
 ## Lo que hay que medir antes de publicar los números
 
-- [ ] **Espacio.** Instala desde Steam, clic derecho en el juego > Propiedades > Archivos instalados. La versión para Windows del 26 de diciembre ocupaba unos 350 MB, y desde entonces sus imágenes y sonidos pesan un poco menos. Con 1 GB queda lugar para actualizaciones.
-- [ ] **Memoria.** Juega una partida completa, abre el Administrador de tareas y suma todas las entradas del juego. Hasta ahora solo se midió el programa vacío: unos 360 MB, y eso fue en Linux.
+- [ ] **Espacio.** Instala desde Steam, clic derecho en el juego > Propiedades > Archivos instalados. La versión para Windows del 26 de diciembre ocupaba unos 350 MB, y desde entonces sus imágenes y sonidos crecieron unos 16 MB. Con 1 GB queda lugar para actualizaciones.
+- [ ] **Memoria.** Juega una partida completa, abre el Administrador de tareas y suma todas las entradas del juego. Hasta ahora solo se midió en Linux y sin tarjeta gráfica: unos 360 MB el programa vacío y unos 870 MB la versión anterior del juego a mitad de una noche.
 - [ ] **Gráficos.** Consigue la laptop más débil que puedas y juega hasta tener los ocho sóquets con lámpara. Entonces baja el interruptor: es el momento más pesado para la computadora. En pantalla completa se tiene que sentir fluido. Esa laptop es el mínimo: copia a la tabla su procesador y su chip gráfico reales.
 - [ ] **Un Windows 10 limpio.** Ábrelo en una computadora que nunca haya tenido el juego ni herramientas de programación.
 - [ ] **Windows 11 con Smart App Control activado.** Windows puede rechazar programas sin firma digital, aunque vengan de Steam. Si pasa, no hiciste nada mal: toca decidir si se compra una firma.
