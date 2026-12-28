@@ -16,13 +16,15 @@ export const ON_THE_TABLE: Place = [960, 1004];
 /** The two pictures of a pair, side by side in front of her. */
 export const THE_PAIR: Place = [960, 740];
 
-/** Where a word stands that belongs to a part of her: beside her face, as high as that part. Two of them never cover each other. */
-export const BESIDE: Record<Part, Place> = {
-  antennae: [1330, 300],
-  wings: [1330, 405],
-  eyes: [1330, 510],
-  mouth: [1330, 615],
-};
+/** So high stands a word that belongs to a part of her: two of them never cover each other. */
+const AS_HIGH_AS: Record<Part, number> = { antennae: 300, wings: 405, eyes: 510, mouth: 615 };
+/** And so far from the middle of her face, to either side. */
+const BESIDE = 370;
+/** Where a word stands that belongs to a part of her: beside her face, as high as that part. */
+export const besideHer = (part: Part, side: 'left' | 'right'): Place => [
+  960 + (side === 'left' ? -BESIDE : BESIDE),
+  AS_HIGH_AS[part],
+];
 /** So wide it can be there, between her face and the volts. */
 export const ROOM_BESIDE_HER = 330;
 

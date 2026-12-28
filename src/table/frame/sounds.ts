@@ -80,10 +80,6 @@ export class FrameSounds {
   }
 
   // ------------------------------------------------------------------ something new
-  comesDown(): void {
-    this.snd.sfx('comes_down', { vol: 0.8 });
-  }
-
   /** Every further new lamp is a step higher. */
   lightsUp(nth: number): void {
     const take = nth < NEW_LAMPS ? nth : NEW_LAMPS - GO_ROUND + (nth % GO_ROUND);
@@ -125,10 +121,6 @@ export class FrameSounds {
   tries(trick: TrickId): void {
     this.snd.hush('page', 0.1, AFTER_THE_FLICK / 1000);
     this.snd.sfx(TRICKS[trick], { vol: 0.7, delay: AFTER_THE_FLICK });
-  }
-
-  opens(): void {
-    this.snd.sfx('award', { vol: 0.7 });
   }
 
   deedDone(): void {

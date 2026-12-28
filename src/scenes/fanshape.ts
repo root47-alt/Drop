@@ -20,6 +20,8 @@ const STRIP = { one: 0.29, more: 0.49, chosen: 0.24 } as const;
 const EXTRA = 0.07;
 /** Cards on which nothing hangs can lie closer together, but never closer than this. */
 const NARROWEST = 0.1;
+/** With only a few cards left the hand opens so wide that two of them lie clearly side by side, and three nearly so. */
+const LAST_FEW = 0.84;
 
 /** The strip that a card needs, or 0 if it takes what is left. */
 export function stripFor({ tags, open, chosen }: FanCard): number {
@@ -30,13 +32,14 @@ export function stripFor({ tags, open, chosen }: FanCard): number {
 
 /**
  * How far every card is turned, from left to right and the same to both sides.
- * `needs` are the strips from `stripFor`; the other cards share the rest, and get `step` at most.
+ * `needs` are the strips from `stripFor`; the other cards share the rest, and get `step` at most, or more if they are few.
  * From the first to the last card the hand opens as far as `widest`. Nothing covers the last card, so it needs no strip.
  */
 export function turnsOf(needs: readonly number[], step: number, widest: number): number[] {
   const covered = needs.slice(0, -1);
   const plain = covered.filter((need) => need === 0).length;
-  const share = clamp((widest - sum(covered)) / Math.max(1, plain), NARROWEST, step);
+  const most = Math.max(step, LAST_FEW / needs.length);
+  const share = clamp((widest - sum(covered)) / Math.max(1, plain), NARROWEST, most);
   const strips = covered.map((need) => need || share);
   const squeeze = Math.min(1, widest / Math.max(widest, sum(strips)));
   let turn = (-sum(strips) * squeeze) / 2;

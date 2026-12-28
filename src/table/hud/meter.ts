@@ -19,8 +19,6 @@ import { Figure } from './figure.ts';
 import { boxOf, middleOf, type Box } from './middleof.ts';
 import { Prize } from './prize.ts';
 
-/** The scene lies under a film of grain and shadow, the page does not: things that belong to both need to be this much darker here. */
-const BESIDE_THE_SCENE = 0.88;
 /** So wide are the numbers at most. Millions become smaller. */
 const ROOM = 412;
 
@@ -41,6 +39,7 @@ export class ChargeMeter {
   private readonly watts = new Figure('watts', 'W');
   private readonly byLamps = h('span.tb-bylamps');
   private readonly missing = h('div.tb-missing');
+  private readonly numbers: HTMLElement;
   private readonly nextLie = h('b');
   private readonly waiting = h('div.tb-waiting');
   private shown: Meter = { volts: 0, amps: 1 };
@@ -58,8 +57,8 @@ export class ChargeMeter {
     this.charge = h('div.tb-charge', null, ...this.volts.els, h('s', null, 'x'), ...this.amps.els);
     this.sum = h('div.tb-watts', null, this.byLamps, h('span', null, '= ', ...this.watts.els));
     this.row = h('div.tb-row', null, markPicture('lie', 34), this.nextLie, 'A');
-    const numbers = h('div.tb-numbers', null, this.charge, this.sum, this.missing);
-    this.el = h('div.tb-meter', null, numbers, this.row, this.waiting, this.lever, this.prize.el);
+    this.numbers = h('div.tb-numbers', null, this.charge, this.sum, this.missing);
+    this.el = h('div.tb-meter', null, this.numbers, this.row, this.waiting, this.lever, this.prize.el);
     // Until it is your turn for the first time.
     this.allow(false);
   }
@@ -85,6 +84,11 @@ export class ChargeMeter {
     this.showMissing(run.limit - sum.head, run.round === run.rounds - 1);
   }
 
+  /** Nothing in here counts for this round any more. */
+  get isEmpty(): boolean {
+    return this.el.classList.contains('laid');
+  }
+
   /** Volts times amps and nothing else: the round has just begun, or the lamps are having their last word. */
   count(meter: Meter, sum = wattsOf(meter)): void {
     this.volts.show(meter.volts);
@@ -94,6 +98,7 @@ export class ChargeMeter {
     this.watts.show(sum);
     this.shown = { ...meter };
     this.showLamps(1, []);
+    if (!meter.volts) this.forget();
   }
 
   /** "x9" and the lamps that do it stand in front of the sum, so that 4 V x 2 A = 72 W is no riddle. */
@@ -124,12 +129,25 @@ export class ChargeMeter {
     this.missing.textContent = missing > 0 ? this.g.tr(text, { watts: watts(missing) }) : '';
   }
 
-  /** The switch is down, and its watts lie on the table in large letters. */
+  /** The sum in here counts no longer: its watts lie on the table in large letters, or they are gone. */
   layDown(on: boolean): void {
     this.el.classList.toggle('laid', on);
   }
 
-  /** Everything runs out of it, into her head. The next round begins with nothing. */
+  /** You have saved it: the numbers hop for joy. */
+  cheer(): void {
+    this.numbers.animate(
+      [
+        { scale: 1, filter: 'brightness(1)' },
+        { scale: 1.3, filter: 'brightness(1.5)', rotate: '-3deg', offset: 0.25 },
+        { scale: 0.96, offset: 0.6 },
+        { scale: 1, filter: 'brightness(1)' },
+      ],
+      { duration: 480 / this.g.dir.pace, easing: 'ease-out' },
+    );
+  }
+
+  /** Everything runs out of it: into her head, or into the dark. The next round begins with nothing. */
   drain(): void {
     const { volts, amps } = this.shown;
     void this.g.dir.tween(420, (k) => {
@@ -137,6 +155,13 @@ export class ChargeMeter {
       this.amps.show(Math.round(lerp(amps, 1, k)));
     });
     this.shown = { volts: 0, amps: 1 };
+    this.layDown(true);
+    this.lever.classList.remove('down');
+    this.forget();
+  }
+
+  /** Without any light, the words below the sum and beside the switch would still speak of the light before. */
+  private forget(): void {
     this.el.classList.remove('enough');
     this.missing.textContent = '';
     this.prize.clear();
@@ -155,7 +180,7 @@ export class ChargeMeter {
     show: (matrix, light) => {
       show(this.herHand, !!matrix);
       if (!matrix) return;
-      this.herHand.style.setProperty('--light', (light * BESIDE_THE_SCENE).toFixed(2));
+      this.herHand.style.setProperty('--light', light.toFixed(2));
       this.picture.style.transform = `matrix(${matrix.map((v) => v.toFixed(4)).join()})`;
     },
   };
@@ -190,12 +215,10 @@ export class ChargeMeter {
     this.prize.jump();
   }
 
-  /** The knife switch goes down with a clack, and up again. */
-  async clack(): Promise<void> {
+  /** The knife switch goes down with a clack. It stays there, and as warm as the light that runs through it. */
+  clack(): void {
     this.lever.classList.add('down');
     this.g.world.shake(0.7);
-    await this.g.wait(260);
-    this.lever.classList.remove('down');
   }
 
   /** The room that the numbers take just now. A paper hangs beside it: it covers no number, and as little of her as possible. */

@@ -80,7 +80,7 @@ export class Showcase {
     this.hook.onclick = open ?? null;
     things.forEach((thing, nth) => {
       thing.style.left = `${(nth - (things.length - 1) / 2) * APART}px`;
-      comeDown(thing, nth);
+      comeDown(thing);
     });
     if (lines) this.slip.write(...lines);
     this.sheReacts(state, look);
@@ -90,7 +90,7 @@ export class Showcase {
   touch(isLamp = false): void {
     this.sounds.flicks(isLamp);
     this.g.world.lumi.jump(0.25);
-    for (const thing of this.hook.children) swing(thing as HTMLElement, 7);
+    for (const thing of this.hook.children) swing(thing as HTMLElement, 4);
   }
 
   private sheReacts(state: State, look?: Pose): void {
@@ -162,11 +162,10 @@ export class Showcase {
   }
 }
 
-/** It is let down on its cord and swings for a moment. */
-function comeDown(thing: HTMLElement, nth: number): void {
+/** It is let down on its cord and swings for a moment: away from her first, and never as far as her eyes. */
+function comeDown(thing: HTMLElement): void {
   const at = (turn: number, y = 0): Keyframe => ({ transform: `translateY(${y}px) rotate(${turn}deg)` });
-  const side = nth % 2 ? -1 : 1;
-  thing.animate([at(0, -70), at(3 * side), at(-2 * side), at(side), at(0)], {
+  thing.animate([at(0, -70), at(3), at(-1.5), at(0.7), at(0)], {
     duration: 900,
     easing: 'cubic-bezier(.3,.9,.5,1)',
   });

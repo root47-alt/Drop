@@ -12,6 +12,8 @@ export interface Place {
   left?: number;
   /** The upper edge of the paper. */
   top: number;
+  /** Where there is much room to the side and little below. */
+  wide?: boolean;
   arrow?: Pointer;
 }
 
@@ -27,7 +29,7 @@ export interface Pointer {
 /** Below the lamps, and where the string is still empty with only a few of them, as in the first nights. */
 const FREE = 288;
 const HIGHER = 190;
-/** With three cards below its text the paper is tall, and the meter begins at 600. */
+/** For a tall paper: with three cards below its text, or with many words. The meter begins at 610, and its numbers can reach below the paper. */
 const TALL = 96;
 /** Between the tube and the tags that hang on "Yours!". */
 const ABOVE_THE_TAGS = 76;
@@ -43,7 +45,7 @@ const HELP: Spot = [116, 214];
 /** The room between the night note and the notebook. */
 const BELOW_THE_NOTE = { left: 20, top: 458 };
 /** While you look for the right word, nobody needs the night note. Here a paper hides neither the words nor her tags. */
-const OVER_THE_NOTE = { left: 20, top: 296 };
+const OVER_THE_NOTE = { left: 6, top: 296 };
 /** Her head is in the middle, and so are the cards that it hides from neither side. */
 const MIDDLE = 960;
 
@@ -61,7 +63,7 @@ export function placeOf(id: LessonId, table: CardTable, moment: Moment): Place {
     case 'more':
       return { side: 'right', top: HIGHER, arrow: { to: SWITCH, bend: -0.2 } };
     case 'row':
-      return { side: 'right', top: HIGHER, arrow: { to: NEXT_LIE, bend: -0.2 } };
+      return { side: 'right', top: TALL, arrow: { to: NEXT_LIE, bend: -0.2 } };
     case 'notebook':
       return { side: 'left', top: FREE, arrow: { to: endOf(hud.slips.el, '.must-lie'), bend: 0.2 } };
     case 'fresh':
@@ -122,17 +124,16 @@ const rowOf = (notebook: HTMLElement, part: Part | null): Spot =>
   endOf(notebook, `[data-part='${part ?? 'mouth'}']`);
 
 /**
- * The tags hang on top of the two words. Above the right one there is room for a paper, but not for a lamp as well that
- * you could give her now. Above the left one there are always lamps.
+ * Above the right word there is room for a paper, but not for a lamp as well that you could give her now. Above the left
+ * one there are always lamps. The tags hang on top of the words, so the arrow needs one of them on the right.
  */
 function besideWord({ run, words }: CardTable): Place {
   const { wordClaims, kissed } = run.table;
-  const onRight = wordClaims.some(({ word }) => word === 'yours');
-  const [x, y] = words.tagPlace(onRight ? 'yours' : 'mine');
-  if (onRight && kissed.some((socket) => socket >= 4)) return { side: 'left', ...OVER_THE_NOTE };
-  if (onRight) return { side: 'right', top: ABOVE_THE_TAGS, arrow: { to: [x + 4, y - 108], bend: 0.1 } };
-  const reach = 62 * wordClaims.length;
-  return { side: 'left', ...OVER_THE_NOTE, arrow: { to: [x - reach, y], bend: -0.12 } };
+  if (kissed.some((socket) => socket >= 4)) return { side: 'left', ...OVER_THE_NOTE };
+  const place: Place = { side: 'right', top: ABOVE_THE_TAGS, wide: true };
+  if (!wordClaims.some(({ word }) => word === 'yours')) return place;
+  const [x, y] = words.tagPlace('yours');
+  return { ...place, arrow: { to: [x + 4, y - 108], bend: 0.1 } };
 }
 
 /** Lamps hang right above the papers, so the arrow climbs up beside its lamp, on the side that is nearer to her. */

@@ -21,6 +21,7 @@ export async function stillSober(table: CardTable, { takes, dust }: StillSober, 
   partners.clear();
   hud.say(null);
   hud.sweepAway();
+  voice.hush(); // What she said about the last round would lie below the large letters.
   mood.sober();
   sounds.stillSober();
   hud.floats.banner(g.tr(TABLE.stillSober), [960, 264], 'pink', 1500);

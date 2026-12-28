@@ -60,7 +60,7 @@ Read on 26 December 2026 in the folder `src/content`. To find a line, search the
 
 **Uneasy**
 - night0.ts · "Two eyes. They are not looking at you. They are looking at your lamp."
-- night0.ts · "HELLO? I can see you breathing."
+- night0.ts · "HELLO?~ Mommy can see you BREATHING."
 - night3.ts · You lock the window. Three polite knocks come from inside your wardrobe.
 - night4.ts · Title of night 4: "I've been watching you"
 - night4.ts · She comes down from the ceiling, slowly and head first.
@@ -86,10 +86,9 @@ Read on 26 December 2026 in the folder `src/content`. To find a line, search the
 - night2.ts · About the moon: "Look at its SKIN. No. DON'T look."
 - night2.ts · "You've touched that card three times. Buy it DINNER."
 - night3.ts · You draw a smile on her face with her lipstick.
-- night3.ts · "Good like a hug, or good like a DISCOUNT?"
 - night3.ts · "Come here, GORGEOUS. Not you, lampy." (to the bulb)
 - night4.ts · Her notes: "Breathes funny when I'm close."
-- night6.ts · "When's the WEDDING? I'm giving you a TOASTER!"
+- night6.ts · "When's the WEDDING? Mommy's crying! She bought you a TOASTER!"
 
 **Taking things**
 - night1.ts · String lights from the neighbour's balcony. "Stealing is when you DON'T leave a leaf."
@@ -98,7 +97,7 @@ Read on 26 December 2026 in the folder `src/content`. To find a line, search the
 
 **Stakes**
 - strings.ts (folder `src/ui`) · "TWO LIGHTS?" One more bulb at stake, two rewards.
-- night1.ts · "This is my poker face. It takes TWO cards."
+- night1.ts · "This is Mommy's poker face. It takes TWO cards."
 - night6.ts · "cards. no bets."
 - strings_menu.ts (folder `src/ui`), a greeting on the title screen · "You came BACK. I had a bet with the clock."
 - insomnia.ts · "Flip a coin."

@@ -70,6 +70,16 @@ describe('one paper after the other', () => {
     expect(lesson(run, allBut('notebook'))).toBeNull();
   });
 
+  it('waits for the light with everything that is not urgent: in the dark no row is pink', () => {
+    const run = tableWith(['rose'], 5);
+    setSlips(run, { mouth: { lies: 2, truths: 0 } });
+    run.tonight = ['looseContact'];
+    run.table.pairs = 2;
+    expect(lesson(run, allBut('notebook'))).toBeNull();
+    run.table.pairs = 3;
+    expect(lesson(run, allBut('notebook'))).toBe('notebook');
+  });
+
   it('says that she has learned to lie at the first card after the first night', () => {
     const gentle = firstRun(FIRST_RUN_SEED);
     expect(lesson(gentle, allBut('learned'))).toBeNull();

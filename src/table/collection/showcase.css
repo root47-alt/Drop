@@ -14,9 +14,10 @@
   gap: 14px;
   font-size: max(28px, 34px * var(--text, 1));
 }
+/* So far to the left that nothing ever comes over her eyes, not even while it swings. */
 .co-hook {
   position: absolute;
-  left: 1306px;
+  left: 1250px;
   top: 0;
   width: 0;
   height: 0;

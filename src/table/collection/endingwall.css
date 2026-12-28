@@ -24,7 +24,7 @@
 }
 /* The one you look at hangs between the wall and her, and does not hide her face. */
 .co-hook:has(.co-photo) {
-  left: 1146px;
+  left: 1104px;
 }
 .co-photo .tm-print {
   left: -300px;
