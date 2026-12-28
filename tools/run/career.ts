@@ -3,11 +3,12 @@
  *
  *   node tools/run/career.ts 40               forty careers of fifteen runs for each robot
  *   node tools/run/career.ts 40 reader runs=25
+ *   node tools/run/career.ts 40 aims          they read the list of goals as well, and do on purpose what can be done so
  *
  * "Something new" is what stays: a lamp, a trick or a string that a deed has brought, a tariff, or the picture of an ending.
  */
 import { afterRun, beginRun, doneSince, hearMumble, keepBooks, type News } from '../../src/rules/books.ts';
-import { DEED_IDS } from '../../src/rules/deeds.ts';
+import { DEED_IDS, type DeedId } from '../../src/rules/deeds.ts';
 import { ENDING_IDS } from '../../src/rules/endings.ts';
 import { nextGoals } from '../../src/rules/goals.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
@@ -36,17 +37,43 @@ function skillIn(who: Who, nth: number): Skill {
   return nth % 2 ? KINDS.builder : KINDS.newcomer;
 }
 
+/** Nobody needs luck or skill for these, only the wish to do them. Robots know nothing of the list, people do. */
+const ON_PURPOSE: readonly DeedId[] = [
+  'present',
+  'lastRound',
+  'dared',
+  'fourColours',
+  'stickers',
+  'tricks',
+  'rich',
+  'blind',
+  'comeback',
+];
+/** Somebody who wants it has done it in the third run at the latest. */
+const RUNS_WITHOUT_IT = 2;
+
 interface Career {
   /** What every run left, and whether it was won. */
   news: News[];
   won: boolean[];
   profile: Profile;
+  /** For so many runs a goal has been on the list. */
+  waiting: Map<DeedId, number>;
 }
 
-function playCareer(who: Who, seed: number, runs: number): Career {
-  const career: Career = { news: [], won: [], profile: newProfile() };
+/** What this player will do on purpose in the next run. */
+function resolve({ profile, waiting }: Career): DeedId[] {
+  const goals = nextGoals(profile);
+  for (const id of goals) waiting.set(id, (waiting.get(id) ?? 0) + 1);
+  return goals.filter((id) => ON_PURPOSE.includes(id) && waiting.get(id)! > RUNS_WITHOUT_IT);
+}
+
+function playCareer(who: Who, seed: number, runs: number, aims: boolean): Career {
+  const career: Career = { news: [], won: [], profile: newProfile(), waiting: new Map() };
   for (let nth = 0; nth < runs; nth++) {
-    const { profile, news } = playOnce(career.profile, skillIn(who, nth), seed * 100 + nth, nth);
+    const plans = resolve(career);
+    const skill = skillIn(who, nth);
+    const { profile, news } = playOnce(career.profile, skill, seed * 100 + nth, nth, aims ? plans : []);
     career.won.push(profile.wins > career.profile.wins);
     career.profile = profile;
     career.news.push(news);
@@ -60,6 +87,7 @@ function playOnce(
   skill: Skill,
   seed: number,
   nth: number,
+  onPurpose: readonly DeedId[],
 ): { profile: Profile; news: News } {
   const range = rangeOf(before);
   const plan: Plan = {
@@ -69,6 +97,9 @@ function playOnce(
   let profile = beginRun(before, plan);
   const run: Run = newRun(seed, { ...plan, lamps: range.lamps, tricks: range.tricks });
   const robot = newRobot(...skill, seed + 17);
+  profile.deeds.push(...onPurpose);
+  profile.running!.done.push(...onPurpose);
+  for (const deed of onPurpose) bringToTheCounter(run, openedBy(deed));
   while (!isOver(run)) {
     const events: Event[] = [];
     play(run, think(run, robot), (event) => events.push(event));
@@ -166,11 +197,12 @@ function main(): void {
   useLimitsIn(args);
   const count = Number(args[0] ?? 40);
   const runs = Number(optionIn(args, 'runs') ?? 15);
+  const aims = args.includes('aims');
   const named = args.filter((arg): arg is Who => arg === 'learner' || isKind(arg));
   for (const who of named.length ? named : EVERYBODY)
     report(
       who,
-      Array.from({ length: count }, (_, index) => playCareer(who, index + 1, runs)),
+      Array.from({ length: count }, (_, index) => playCareer(who, index + 1, runs, aims)),
     );
 }
 

@@ -86,11 +86,11 @@ export const DEEDS = {
   },
   lampKinds: {
     text: t(
-      'Hang up fifteen different lamps, over all your runs.',
-      'Cuelga quince lámparas distintas, entre todas tus partidas.',
+      'Hang up twenty different lamps, over all your runs.',
+      'Cuelga veinte lámparas distintas, entre todas tus partidas.',
     ),
     inAllRuns: differentLamps,
-    goal: 15,
+    goal: 20,
   },
   blackouts: {
     text: t('Take twenty Blackouts in one run.', 'Toma veinte Apagones en una partida.'),
@@ -125,11 +125,11 @@ export const DEEDS = {
   },
   ruleKinds: {
     text: t(
-      'Play with eight different house rules, over all your runs.',
-      'Juega con ocho reglas de la casa distintas, entre todas tus partidas.',
+      'Play with ten different house rules, over all your runs.',
+      'Juega con diez reglas de la casa distintas, entre todas tus partidas.',
     ),
     inAllRuns: differentRules,
-    goal: 8,
+    goal: 10,
   },
   bigCharge: {
     text: t('Send 15,000 W to her head in one round.', 'Mándale 15,000 W a la cabeza en una ronda.'),
@@ -161,11 +161,11 @@ export const DEEDS = {
   },
   sleepTalk: {
     text: t(
-      'Hear thirty different things that she says in her sleep.',
-      'Escucha treinta cosas distintas que ella dice dormida.',
+      'Hear forty different things that she says in her sleep.',
+      'Escucha cuarenta cosas distintas que ella dice dormida.',
     ),
     inAllRuns: thingsHeard,
-    goal: 30,
+    goal: 40,
   },
   fourColours: {
     text: t(
@@ -190,11 +190,11 @@ export const DEEDS = {
   },
   trickKinds: {
     text: t(
-      'Own five different tricks, over all your runs.',
-      'Consigue cinco trucos distintos, entre todas tus partidas.',
+      'Own seven different tricks, over all your runs.',
+      'Consigue siete trucos distintos, entre todas tus partidas.',
     ),
     inAllRuns: differentTricks,
-    goal: 5,
+    goal: 7,
   },
   tricks: {
     text: t('Use four tricks in one run.', 'Usa cuatro trucos en una partida.'),
@@ -220,11 +220,11 @@ export const DEEDS = {
   },
   collector: {
     text: t(
-      'Hang up forty different lamps, over all your runs.',
-      'Cuelga cuarenta lámparas distintas, entre todas tus partidas.',
+      'Hang up fifty different lamps, over all your runs.',
+      'Cuelga cincuenta lámparas distintas, entre todas tus partidas.',
     ),
     inAllRuns: differentLamps,
-    goal: 40,
+    goal: 50,
   },
   row: {
     text: t('Catch ten lies in a row.', 'Atrapa diez mentiras seguidas.'),
@@ -243,11 +243,11 @@ export const DEEDS = {
   },
   manyNights: {
     text: t(
-      'Put her to sleep fifty times, over all your runs.',
-      'Duérmela cincuenta veces, entre todas tus partidas.',
+      'Put her to sleep sixty times, over all your runs.',
+      'Duérmela sesenta veces, entre todas tus partidas.',
     ),
     inAllRuns: nightsWon,
-    goal: 50,
+    goal: 60,
   },
   comeback: {
     text: t(
@@ -281,9 +281,9 @@ export const DEEDS = {
     goal: 3,
   },
   hugeOverload: {
-    text: t('Give her thirty times what she can take.', 'Dale treinta veces lo que aguanta.'),
+    text: t('Give her twenty times what she can take.', 'Dale veinte veces lo que aguanta.'),
     inOneRun: ({ stats }) => Math.floor(stats.mostOverload),
-    goal: 30,
+    goal: 20,
   },
 } satisfies Record<string, DeedKind>;
 
