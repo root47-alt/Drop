@@ -65,6 +65,7 @@ describe('walking over the table', () => {
     expect(beside('switch', 'right', empty)).toEqual(['charge']);
     expect(beside('photo', 'right', withTricks)).toEqual(['charge']);
     expect(beside('card 3', 'right', empty)).toEqual(['charge']); // the switch cannot be used yet
+    expect(beside('wings', 'left', duel)).toEqual(['notebook']);
     expect(beside('mine', 'left', { ...duel, parts: [] })).toEqual(['notebook']);
   });
 
