@@ -112,9 +112,9 @@ export const SOON: Partial<Record<LampId, number>> = {
   snail: 10,
   candle: 4,
   globe: 15,
-  microphone: 20,
+  microphone: 15,
   bicycle: 8,
   bus: 9,
   stars: 6,
-  tophat: 6,
+  tophat: 12,
 };
