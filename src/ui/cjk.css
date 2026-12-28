@@ -1,14 +1,36 @@
 /* What Chinese and Japanese have in common. Comes with fonts/zh.css and fonts/ja.css, so nobody else loads it. */
-html:is(:lang(zh-Hans), :lang(ja)) { font-synthesis: none; line-break: strict; text-wrap: pretty; } /* no faked bold or slanted signs, no 。 at the start of a line, no single sign left over in the last one */
-html:is(:lang(zh-Hans), :lang(ja)) * { letter-spacing: 0 !important; } /* these gaps were made for Latin capitals */
+html:is(:lang(zh-Hans), :lang(ja)) {
+  font-synthesis: none;
+  line-break: strict;
+  text-wrap: pretty;
+} /* no faked bold or slanted signs, no 。 at the start of a line, no single sign left over in the last one */
+html:is(:lang(zh-Hans), :lang(ja)) * {
+  letter-spacing: 0 !important;
+} /* these gaps were made for Latin capitals */
 /* Her pen. Both fonts are thinner than Caveat Brush, a stroke of their own colour makes up for it. */
-html:is(:lang(zh-Hans), :lang(ja)) :is(.writing, .tm-knob .tag i, .tm-hello .phones, .tm-print .cap, .tm-options .plea) { -webkit-text-stroke-width: var(--thick); }
+html:is(:lang(zh-Hans), :lang(ja))
+  :is(.writing, .tm-knob .tag i, .tm-hello .phones, .tm-print .cap, .tm-options .plea) {
+  -webkit-text-stroke-width: var(--thick);
+}
 /* Loud words. These signs have three times as many strokes as a letter: a thick outline would fill them up. */
-html:is(:lang(zh-Hans), :lang(ja)) .speech .loud { -webkit-text-stroke-width: .012em; }
+html:is(:lang(zh-Hans), :lang(ja)) .speech .loud {
+  -webkit-text-stroke-width: 0.012em;
+}
 /* Where English simply writes a capital, there is only the colour left to show it: the narrator, an answer. */
-html:is(:lang(zh-Hans), :lang(ja)) .tell .loud { color: var(--pink); }
-html:is(:lang(zh-Hans), :lang(ja)) .choice b { color: #d9155a; }
-html:is(:lang(zh-Hans), :lang(ja)) .whole { white-space: nowrap; }
+html:is(:lang(zh-Hans), :lang(ja)) .tell .loud {
+  color: var(--pink);
+}
+html:is(:lang(zh-Hans), :lang(ja)) .choice b {
+  color: #d9155a;
+}
+html:is(:lang(zh-Hans), :lang(ja)) .whole {
+  white-space: nowrap;
+}
 /* Places that were drawn around the small letters of one English word. */
-html:lang(zh-Hans) .tm-knob .tag i { top: 45px; font-size: 47px; } /* two signs on the paper of three words */
-html:lang(ja) .tm-options .plea.hurt { font-size: 64px; } /* the last sign was under the button */
+html:lang(zh-Hans) .tm-knob .tag i {
+  top: 45px;
+  font-size: 47px;
+} /* two signs on the paper of three words */
+html:lang(ja) .tm-options .plea.hurt {
+  font-size: 64px;
+} /* the last sign was under the button */
