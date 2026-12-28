@@ -3,15 +3,16 @@ import type { CardArt } from '../art/cards.ts';
 import { clamp, damp, lerp } from '../engine/ease.ts';
 import { apply, mul, place, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
 import type { Pt } from '../engine/stage.ts';
-import { lampKind, type LampId } from '../rules/lamps.ts';
-import { PARTS_OF_COLOUR, type Run } from '../rules/model.ts';
+import type { LampId } from '../rules/lamps.ts';
+import type { Run } from '../rules/model.ts';
 import { isKissed } from '../rules/sockets.ts';
 import type { Lights } from '../scenes/world.ts';
 import { CABLE_POINTS, SOCKET_PLACES, cableHeight } from './cable.ts';
 import { Current } from './current.ts';
 import { Hanging } from './hanging.ts';
 import type { LampPicture, LampPictures } from './lampart.ts';
-import { EMPTY_SOCKET, paintCable, paintEmptySocket, paintFingerprint, paintGlass } from './strandart.ts';
+import { LampSigns } from './lampsigns.ts';
+import { EMPTY_SOCKET, paintCable, paintEmptySocket } from './strandart.ts';
 
 /** Both ends of the tube over her head: there the light leaves the cable. */
 const TUBE_ENDS = { left: 632, right: 1288 } as const;
@@ -34,16 +35,15 @@ export class Strand implements Lights {
   private readonly current = new Current(cableHeight);
   /** Without the signs that are only needed for playing. */
   private isDecoration = false;
-  /** How much one sees of those signs, 0..1. The first night of all does without them (lessons/arrivals.ts). */
-  signs = 1;
+  /** The first night of all does without these signs (lessons/arrivals.ts). */
+  hasSigns = true;
   /** She keeps a finger on this lamp tonight. */
   touched: number | null = null;
   /** You could give her a lamp that she has kissed, and it would help: the kiss beats like a heart. */
   isKissBeating = false;
   private readonly cable: Tex;
   private readonly emptySocket: Tex;
-  private readonly fingerprint: Tex;
-  private readonly glass: Tex;
+  private readonly lampSigns: LampSigns;
   private view: Mat = [1, 0, 0, 1, 0, 0];
   private time = 0;
 
@@ -54,8 +54,7 @@ export class Strand implements Lights {
   ) {
     this.cable = gfx.tex(paintCable(CABLE_POINTS), true);
     this.emptySocket = gfx.tex(paintEmptySocket(), true);
-    this.fingerprint = gfx.tex(paintFingerprint(), true);
-    this.glass = gfx.tex(paintGlass(), true);
+    this.lampSigns = new LampSigns(gfx, art);
   }
 
   /** Brightness of the room, 0..1. */
@@ -216,9 +215,15 @@ export class Strand implements Lights {
     const inner = picture.light.map((c) => c * (0.05 * clamp(level) + 0.3 * flare)) as RGB;
     gfx.sprite(picture.tex, at, { tint, glow: inner });
     if (isLit) this.shine(gx, gy, picture.gr * 4, picture.light, 0.14 * level + 0.4 * flare);
-    if (hanging.kissed) this.drawKiss(hung, picture, hanging.underGlass);
-    if (isTouched) this.drawFingerprint(hung, picture);
-    this.drawParts(hung, hanging);
+    this.drawSigns(hung, hanging, picture, isTouched);
+  }
+
+  private drawSigns(hung: Mat, hanging: Hanging, picture: LampPicture, isTouched: boolean): void {
+    const { lampSigns, isKissBeating, time } = this;
+    if (hanging.kissed) lampSigns.kiss(hung, picture, isKissBeating, time);
+    if (hanging.kissed && hanging.underGlass) lampSigns.glass(hung, picture);
+    if (isTouched) lampSigns.fingerprint(hung, picture);
+    if (!this.isDecoration && this.hasSigns) lampSigns.parts(hung, hanging.lamp!);
   }
 
   /** From 0 to 2. A lamp that does something needs no power for it: it flares up in the dark as well. */
@@ -235,37 +240,5 @@ export class Strand implements Lights {
     const { glow } = this.art;
     const k = (size * flicker) / glow.w;
     this.gfx.sprite(glow, place(x, y, 0, k, k, glow.w / 2, glow.h / 2), { tint, alpha, blend: 'add' });
-  }
-
-  /** Her kiss on the glass: this lamp works twice. */
-  private drawKiss(hung: Mat, { gx, gy, ax, ay }: LampPicture, isUnderGlass: boolean): void {
-    const { kiss } = this.art;
-    const { glass } = this;
-    const strength = this.isKissBeating ? 0.24 : 0.05;
-    const beat = 0.62 * (1 + strength * Math.sin(this.time * 6));
-    this.gfx.sprite(kiss, mul(hung, place(gx - ax + 8, gy - ay + 6, 0.12, beat, beat, 64, 64)), {
-      alpha: 0.95,
-    });
-    if (!isUnderGlass) return;
-    this.gfx.sprite(
-      glass,
-      mul(hung, place(gx - ax + 6, gy - ay + 4, 0.06, 0.6, 0.6, glass.w / 2, glass.h / 2)),
-    );
-  }
-
-  /** Something sticky and pink. She has had cake. */
-  private drawFingerprint(hung: Mat, { gx, gy, ax, ay }: LampPicture): void {
-    const print = this.fingerprint;
-    this.gfx.sprite(print, mul(hung, place(gx - ax, gy - ay, 0.25, 0.62, 0.62, print.w / 2, print.h / 2)));
-  }
-
-  /** A coloured lamp gives one of her parts one more lie. Its sign hangs at the socket. */
-  private drawParts(hung: Mat, { lamp }: Hanging): void {
-    if (!lamp || this.isDecoration || !this.signs) return;
-    PARTS_OF_COLOUR[lampKind(lamp).colour].forEach((part, nth) => {
-      const sign = this.art.stamp[part];
-      const at = place(-40, 16 + nth * 38, -0.12, 0.27, 0.27, sign.w / 2, sign.h / 2);
-      this.gfx.sprite(sign, mul(hung, at));
-    });
   }
 }
