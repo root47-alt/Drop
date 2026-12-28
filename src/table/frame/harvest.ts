@@ -23,6 +23,7 @@ import './harvest.css';
 const FEW = 3;
 /** So many stand side by side with their names. If there are more, only the pictures are left. */
 const SOME = 6;
+type HowMany = 'few' | 'some' | 'crowd';
 /** From one thing to the next. */
 const NEXT_THING_MS = 260;
 
@@ -34,8 +35,7 @@ export interface Thing extends Brought {
 export class Harvest {
   readonly el: HTMLElement;
   readonly buttons: HTMLElement[];
-  /** What the paper below tells about each of them: whatever does not stand here already. */
-  readonly stories: Label[];
+  private howMany: HowMany;
 
   /** Null: this run has brought nothing. */
   static from(g: Game, sounds: FrameSounds, news: News): Harvest | null {
@@ -49,19 +49,37 @@ export class Harvest {
     private readonly g: Game,
     private readonly sounds: FrameSounds,
     heading: T,
-    things: readonly Thing[],
+    private readonly things: readonly Thing[],
   ) {
     const isWithoutNames = things.length > SOME || heading === RESULT.newOnYourWall;
-    const room = isWithoutNames ? 'crowd' : things.length > FEW ? 'some' : 'few';
-    this.buttons = things.map((thing) => this.button(thing, room === 'few'));
-    this.stories = things.map(({ deed, ...thing }) => ({
-      ...thing,
-      earned: deed && room !== 'few' ? g.tr(DEEDS[deed].text) : undefined,
-    }));
+    this.howMany = isWithoutNames ? 'crowd' : things.length > FEW ? 'some' : 'few';
+    this.buttons = things.map((thing) => this.button(thing));
     this.el = onPaper(
-      h(`div.hv.${room}`, null, h('h2', null, g.tr(heading)), h('div.hv-things', null, ...this.buttons)),
+      h(
+        `div.hv.${this.howMany}`,
+        null,
+        h('h2', null, g.tr(heading)),
+        h('div.hv-things', null, ...this.buttons),
+      ),
       { seed: 26, drop: 12, line: 5 },
     );
+  }
+
+  /** So high it may become, or nothing is left for what there is to do. A few with long stories stand side by side as well. */
+  fitInto(height: number): void {
+    const { el, howMany } = this;
+    if (howMany !== 'few' || el.offsetHeight <= height) return;
+    this.howMany = 'some';
+    el.classList.replace('few', 'some');
+  }
+
+  /** What the paper below tells about each of them: whatever does not stand here already. */
+  get stories(): Label[] {
+    const { g, howMany } = this;
+    return this.things.map(({ deed, ...thing }) => ({
+      ...thing,
+      earned: deed && howMany !== 'few' ? g.tr(DEEDS[deed].text) : undefined,
+    }));
   }
 
   /** The paper slides in, and then one thing after the other pops up on it. */
@@ -78,9 +96,9 @@ export class Harvest {
     }
   }
 
-  private button({ picture, name, text, deed }: Thing, hasRoom: boolean): HTMLElement {
+  private button({ picture, name, text, deed }: Thing): HTMLElement {
     const story = deed ? this.g.tr(DEEDS[deed].text) : text;
-    const words = h('span', null, h('b', null, name), hasRoom && h('small', null, story));
+    const words = h('span', null, h('b', null, name), h('small', null, story));
     // Its edge shows that it is chosen. The moth of the keys would sit on the words above it.
     return h(
       'button.hv-thing',

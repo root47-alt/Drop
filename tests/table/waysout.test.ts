@@ -26,6 +26,13 @@ describe('the ways out of a Blackout', () => {
     expect(waysOut([LETTER, LAMP, ...SAY, PAY])).toEqual(['pay', 'lamp', 'letter']);
   });
 
+  it('knows whether she has kissed one lamp or several', () => {
+    const second: Choice = { do: 'give', socket: 4 };
+    expect(advice(waysOut([...SAY, LAMP]), english, 'en')).toBe('Not sure? Give her the kissed lamp.');
+    expect(advice(waysOut([...SAY, LAMP, second]), english, 'en')).toBe('Not sure? Give her a kissed lamp.');
+    expect(advice(waysOut([...SAY, LAMP, second]), spanish, 'es')).toBe('¿Dudas? Dale una lámpara que besó.');
+  });
+
   it('puts them into one sentence in both languages', () => {
     expect(advice(['pay', 'lamp', 'letter'], english, 'en')).toBe(
       'Not sure? Pay a part 2 dust, give her the kissed lamp, or use your love letter.',

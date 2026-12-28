@@ -31,7 +31,7 @@ export class Duel {
   ) {
     const { run, hud, strand } = table;
     hud.el.classList.add('duel');
-    strand.isKissBeating = waysOut(possible).includes('lamp');
+    strand.isKissBeating = possible.some((choice) => choice.do === 'give');
     this.words = canTalk(run) ? this.offerWords() : this.offerToGiveUp();
     this.parts = canTalk(run) && !run.table.magic.honest ? this.offerParts() : [];
     this.explain();

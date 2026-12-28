@@ -12,9 +12,12 @@ type Translate = (text: T, values?: Record<string, string | number>) => string;
 
 /** The cheapest one first. */
 export function waysOut(possible: readonly Choice[]): WayOut[] {
-  const can = (what: Choice['do']): boolean => possible.some((choice) => choice.do === what);
-  const ways: (WayOut | false)[] = [can('bribe') && 'pay', can('give') && 'lamp', can('trick') && 'letter'];
-  return ways.filter((way) => way !== false);
+  const count = (what: Choice['do']): number => possible.filter((choice) => choice.do === what).length;
+  const ways: WayOut[] = [];
+  if (count('bribe')) ways.push('pay');
+  if (count('give')) ways.push(count('give') > 1 ? 'oneOfTheLamps' : 'lamp');
+  if (count('trick')) ways.push('letter');
+  return ways;
 }
 
 /** "Not sure? Pay a part 2 dust or use your love letter." Nothing at all if you can only guess. */
