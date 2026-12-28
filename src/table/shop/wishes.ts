@@ -1,4 +1,5 @@
 /** You press something on the counter. If you can have it, you get it. If not, Watt says why. */
+import { kissPrice, socketsForGlass } from '../../rules/kisses.ts';
 import { lampKind } from '../../rules/lamps.ts';
 import { canCarryMore, FUSE_PRICE, rerollPrice } from '../../rules/shop.ts';
 import { stickerKind } from '../../rules/stickers.ts';
@@ -6,6 +7,7 @@ import { trickKind } from '../../rules/tricks.ts';
 import type { Counter } from './counter.ts';
 import type { GoodName } from './goods.ts';
 import type { Refusal } from './watt.ts';
+import { WhichLamp } from './whichlamp.ts';
 
 export class Wishes {
   constructor(private readonly counter: Counter) {}
@@ -56,6 +58,11 @@ export class Wishes {
     if (this.canHave(FUSE_PRICE)) this.counter.perform({ do: 'buy fuse' });
   }
 
+  private kiss(): void {
+    const { run } = this.counter;
+    if (this.canHave(kissPrice(run), !socketsForGlass(run).length && 'no lamp')) void this.chooseLamp();
+  }
+
   private others(): void {
     if (this.canHave(rerollPrice(this.counter.run))) this.counter.perform({ do: 'reroll' });
   }
@@ -65,6 +72,14 @@ export class Wishes {
     const picture = await counter.openAlbum().ask();
     if (picture === null) counter.closeAlbum();
     else counter.perform({ do: 'buy sticker', picture });
+  }
+
+  private async chooseLamp(): Promise<void> {
+    const { counter } = this;
+    const which = new WhichLamp(counter);
+    const socket = await which.ask();
+    if (socket !== null) counter.perform({ do: 'buy kiss', socket }, which.kiss.flying);
+    counter.focus(socket === null ? counter.goods.all.kiss.el : counter.mine.sockets[socket]);
   }
 
   /** Watt complains about the same thing as the price tag: first about the dust, then about the place for it. */

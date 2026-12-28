@@ -24,6 +24,10 @@
 .co-hook > * {
   transform-origin: 0 -300px;
 }
+.co-hook.opens {
+  pointer-events: auto;
+  cursor: pointer;
+}
 .co-show .fr-slip,
 .co-show .co-hook {
   transition:

@@ -5,6 +5,7 @@ import type { Choice, Run } from '../rules/model.ts';
 import { askForChoice } from './asking.ts';
 import { CirclingLights } from './circling.ts';
 import { Fan } from './fan.ts';
+import { GoFaster } from './hud/faster.ts';
 import { Hud } from './hud/hud.ts';
 import { loadLamps } from './lampart.ts';
 import { Lessons } from './lessons.ts';
@@ -40,6 +41,7 @@ export class CardTable {
   /** Your trick has just been used on this card. Keys and pads go on from there. */
   trickOn: number | null = null;
   readonly release = new Release(this);
+  private readonly goFaster: GoFaster;
   /** Who decides: you, or a robot that tests the table. */
   choose: (table: CardTable) => Promise<Choice> = askForChoice;
   /** Whoever keeps the books of the player hears of every choice, once it has been shown. */
@@ -64,6 +66,7 @@ export class CardTable {
     this.signs = new Signs(this);
     this.voice = new Voice(this);
     this.lessons = new Lessons(this);
+    this.goFaster = new GoFaster(g, this.hud.el);
   }
 
   static async open(g: Game, run: Run): Promise<CardTable> {
@@ -153,11 +156,12 @@ export class CardTable {
   }
 
   async showSteps(steps: readonly Step[]): Promise<void> {
-    const { g, voice, lessons, release } = this;
+    const { g, voice, lessons, release, goFaster } = this;
     const stopListening = g.listen({
       down: () => this.hurry(),
       key: (key) => key === 'ok' && this.hurry(),
     });
+    if (this.isPlayed && isLong(steps)) void goFaster.offer();
     lessons.prepare(steps);
     voice.prepare(steps);
     release.prepare(steps);
@@ -167,14 +171,24 @@ export class CardTable {
       await showStep(this, step);
     }
     await voice.before(steps.length);
+    goFaster.putAway();
     stopListening();
+  }
+
+  /** By a person, not by a robot. */
+  private get isPlayed(): boolean {
+    return this.choose === askForChoice;
   }
 
   /** A click during a show ends it. Only when the light of a whole round comes down, the first click just makes it faster. */
   private hurry(): void {
+    this.goFaster.understood();
     if (!this.release.hasten()) this.g.dir.rush();
   }
 }
+
+/** The light of a round goes to her head, and the night may end with it. */
+const isLong = (steps: readonly Step[]): boolean => steps.some(({ event }) => event.type === 'to her head');
 
 /** What hangs behind her and in front of her. */
 function hangUp(g: Game, strand: Strand, tube: HeadTube, circling: CirclingLights): void {

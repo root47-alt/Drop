@@ -30,4 +30,21 @@ export const COUNTER = {
   burnedOut: t('Yours has burned out. A new one?', 'El tuyo se quemó. ¿Uno nuevo?'),
   /** You cannot carry more than three tricks. */
   pocketsFull: t('Your pockets are full.', 'Tus bolsillos están llenos.'),
+
+  /** Once the week is won Watt sells one every evening. */
+  kiss: t('Kiss under glass', 'Beso bajo vidrio'),
+  kissText: t(
+    'Put it on a lamp: that lamp works twice, and she can never take it.',
+    'Ponlo en una lámpara: funciona dos veces y ella nunca se la lleva.',
+  ),
+  noLampNeedsIt: t('No lamp of yours needs it.', 'Ninguna de tus lámparas lo necesita.'),
+  whichLamp: t('Which lamp gets it?', '¿A qué lámpara se lo pones?'),
+  /** Why a lamp is dark while you choose. */
+  hasOne: t('This one has one already.', 'Esta ya tiene uno.'),
+  noUse: t('A kiss changes nothing here.', 'Aquí un beso no cambia nada.'),
+  /** On the paper of a lamp that has one. */
+  underGlass: t(
+    'Under glass: works twice, and she can never take it.',
+    'Bajo vidrio: funciona dos veces y ella nunca se la lleva.',
+  ),
 };

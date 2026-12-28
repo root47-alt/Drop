@@ -51,6 +51,7 @@ export class Hand {
     });
     mine.sockets.forEach((button, socket) => {
       button.addEventListener('pointerdown', (e) => {
+        if (counter.whichLamp) return; // you only point at it
         this.pressed = { socket, at: g.stage.map(e.clientX, e.clientY) };
         this.hasDragged = false;
         // It does not see what is pressed on a button, and would not tell us about the end of the drag.

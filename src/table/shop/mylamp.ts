@@ -20,13 +20,16 @@ export function paperAbout({ g, run }: CardTable, socket: number): HTMLElement {
   const lamp = run.sockets[socket]!;
   const growth = growthOf(lamp);
   const knowsTheOrder = g.data.taught.includes(HAS_MOVED);
+  const [name, ...words] = lampWords(g, lamp.id, run);
+  const price = h('b.sp-sell', null, `${g.tr(SHOP.wattPays)} ${sellingPrice(lamp.id)}`, h('i.sp-jar'));
   const paper = closeUp('of-my-string', [
-    ...lampWords(g, lamp.id, run),
+    h('div.sp-head', null, name, price),
+    ...words,
     nowLine(g, run, socket, COUNTER.now) ?? false,
     !!growth && h('p.sp-now', null, growth),
+    !!lamp.underGlass && h('p.sp-now', null, g.tr(COUNTER.underGlass)),
     isUnderHerFinger(run, socket) && h('p.sp-finger', null, g.tr(COUNTER.underHerFinger)),
     !knowsTheOrder && h('p.sp-order', null, g.tr(SHOP.order)),
-    h('b.sp-sell', null, `${g.tr(SHOP.wattPays)} ${sellingPrice(lamp.id)}`, h('i.sp-jar')),
   ]);
   paper.setAttribute('aria-label', g.tr(lampKind(lamp.id).name));
   return paper;

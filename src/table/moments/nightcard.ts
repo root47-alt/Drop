@@ -14,7 +14,7 @@ import type { Run } from '../../rules/model.ts';
 import { note } from '../../ui/parts.ts';
 import { INK, PINK, group, swash, uri } from '../../ui/scrawl.ts';
 import type { CardTable } from '../cardtable.ts';
-import { amount } from '../numbers.ts';
+import { watts } from '../numbers.ts';
 import { payDust } from './flop.ts';
 import './nightcard.css';
 
@@ -38,7 +38,7 @@ export async function showNightCard(table: CardTable, run: Run, paid: number): P
   if (g.ui.fast) return;
   g.dir.hold();
   const isAtOnce = mayDealAtOnce(table, run, again);
-  const watts = h('b', null, '0 W');
+  const limit = h('b', null, watts(0));
   const stroke = h(
     `div.tb-card${isAtOnce ? '.above' : ''}`,
     { style: { backgroundImage: strokeAcross(run.night + 3) } },
@@ -46,14 +46,14 @@ export async function showNightCard(table: CardTable, run: Run, paid: number): P
       'div.first',
       null,
       h('h2', null, g.tr(again ? SHOP.onceMore : TABLE.night, { n: run.night + 1 })),
-      h('div.limit', null, g.tr(TABLE.sheCanTake), watts),
+      h('div.limit', null, g.tr(TABLE.sheCanTake), limit),
       paid > 0 && h('div.paid', null, `+${paid}`, h('i.jar')),
     ),
     h('p', null, story.map((text) => g.tr(text)).join(' ')),
   );
   hud.el.append(stroke);
   await pullTheBrush(g, stroke);
-  void countUp(g, watts, run.limit);
+  void countUp(g, limit, run.limit);
   letHear(table, sound);
   const rules = run.tonight.length ? await pinTheRules(table, run) : null;
   const letters = (stroke.textContent + (rules?.textContent ?? '')).length;
@@ -101,9 +101,9 @@ function strokeAcross(seed: number): string {
   return uri(w, height, group(pull(PINK), 0, 14) + pull(INK));
 }
 
-const countUp = (g: Game, place: HTMLElement, watts: number): Promise<void> =>
+const countUp = (g: Game, place: HTMLElement, limit: number): Promise<void> =>
   g.dir.tween(COUNT, (k) => {
-    place.textContent = `${amount(watts * k)} W`;
+    place.textContent = watts(limit * k);
   });
 
 function letHear({ g, sounds }: CardTable, sound: NightText['sound']): void {

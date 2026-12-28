@@ -1,4 +1,4 @@
-/** What is drawn with the brush for the string of lamps: the cable, an empty socket and a sticky fingerprint. */
+/** What is drawn with the brush for the string of lamps: the cable, an empty socket, a sticky fingerprint, and the glass over a kiss. */
 import { INK, shape, stroke, type P2, type P3 } from '../art/brush.ts';
 
 /** The cable through these points, in stage pixels. */
@@ -124,4 +124,27 @@ export function paintFingerprint(): HTMLCanvasElement {
     stroke(ctx, arch, '#a3104f', 0.35, i + 1);
   }
   return canvas;
+}
+
+/** A round glass in a brass rim, for the kisses that stay for good. As large as it has to be around the picture of a kiss. */
+export function paintGlass(): HTMLCanvasElement {
+  const [canvas, ctx] = blank(160, 136);
+  const [x, y] = [80, 68];
+  ellipse(ctx, x, y, 66, 54, 'rgba(255, 246, 228, 0.3)');
+  ring(ctx, [x, y], [67, 55], 15, INK);
+  ring(ctx, [x, y], [67, 55], 7, '#d2a24e');
+  const shine = Array.from({ length: 7 }, (_, i): P3 => {
+    const angle = Math.PI * (1.08 + (i / 6) * 0.34);
+    return [x + Math.cos(angle) * 53, y + Math.sin(angle) * 41, 6 * Math.sin(((i + 0.5) / 7) * Math.PI)];
+  });
+  stroke(ctx, shine, '#ffffff', 0.2, 4);
+  return canvas;
+}
+
+function ring(ctx: CanvasRenderingContext2D, [x, y]: P2, [rx, ry]: P2, width: number, colour: string): void {
+  ctx.strokeStyle = colour;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
+  ctx.stroke();
 }
