@@ -1,14 +1,15 @@
 /**
- * The fourteen last pictures, pinned to the wall as photos. What is missing is black, and its paper says how to get there.
+ * The last pictures of all runs, pinned to the wall as photos. What is missing is black, and its paper says how to get there.
  * One that is earned already, while another picture went first, is still developing.
  */
 import { DEVELOPING } from '../../content/collection.ts';
 import { ENDING_WORDS } from '../../content/endinglines.ts';
 import { ENDING } from '../../content/frame.ts';
 import type { Pose } from '../../content/types.ts';
+import { ENDINGS_HERE } from '../../edition.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
-import { ENDING_IDS, endingKind, type EndingId } from '../../rules/endings.ts';
+import { endingKind, type EndingId } from '../../rules/endings.ts';
 import { cap, lettering } from '../../ui/parts.ts';
 import { lookBack } from '../ending.ts';
 import { developingPhoto, emptyPhoto, endingPhoto, type Paper } from '../frame/endingphoto.ts';
@@ -22,7 +23,11 @@ import './endingwall.css';
 /** You have seen it. You have earned it. Or it is still to be earned. */
 type Stage = 'yours' | 'developing' | 'missing';
 
-const SMALL = 214;
+/** Three photos in a row, or two large ones if there are only a few. */
+const WALL =
+  ENDINGS_HERE.length > 6
+    ? { columns: 3, column: 258, row: 172, photo: 214 }
+    : { columns: 2, column: 387, row: 252, photo: 330 };
 /** In the white below it stands what a click does. */
 const LARGE = { width: 540, seed: 3, foot: 58 };
 
@@ -38,21 +43,23 @@ const MEMORIES: Partial<Record<EndingId, Pose>> = {
 };
 
 export class EndingWall implements Board {
-  readonly el = h('div.co-endings');
+  readonly el = h('div.co-endings', {
+    style: `--columns:${WALL.columns};--column:${WALL.column}px;--row:${WALL.row}px`,
+  });
   readonly first: HTMLElement;
 
   constructor(
     private readonly g: Game,
     private readonly showcase: Showcase,
   ) {
-    const photos = ENDING_IDS.map((id, nth) => this.photo(id, nth));
+    const photos = ENDINGS_HERE.map((id, nth) => this.photo(id, nth));
     this.el.append(...photos);
-    this.first = photos[ENDING_IDS.findIndex((id) => this.stageOf(id) !== 'missing')] ?? photos[0];
+    this.first = photos[ENDINGS_HERE.findIndex((id) => this.stageOf(id) !== 'missing')] ?? photos[0];
   }
 
   private photo(id: EndingId, nth: number): HTMLElement {
     const stage = this.stageOf(id);
-    const button = h(`button.co-ending.is-${stage}`, null, this.print(id, { width: SMALL, seed: nth }));
+    const button = h(`button.co-ending.is-${stage}`, null, this.print(id, { width: WALL.photo, seed: nth }));
     button.addEventListener('pick', () => this.showcase.show(this.exhibit(id)));
     button.addEventListener('click', () =>
       stage === 'yours' ? void this.lookBack(id) : this.showcase.touch(),

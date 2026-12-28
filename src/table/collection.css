@@ -3,6 +3,20 @@
   position: absolute;
   inset: 0;
 }
+/* The quiet line of the demo, beside the button that leads back. */
+.co-more {
+  position: absolute;
+  left: 346px;
+  top: 1006px;
+  color: #b7a9cc;
+  font-size: 32px;
+  line-height: 38px;
+}
+/* The records stand above it. */
+.co-more.deeds {
+  top: 1030px;
+  font-size: 28px;
+}
 .co-back {
   position: absolute;
   z-index: 3;
