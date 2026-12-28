@@ -1,0 +1,103 @@
+/* What can be chosen, and the papers that say what it is. */
+.tb-spot {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  margin: -30px 0 0 -30px;
+  pointer-events: none !important;
+}
+.tb-tip {
+  position: absolute;
+  z-index: 3;
+  width: 380px;
+  padding: 28px 34px 32px;
+  color: var(--ink);
+  background: 0 0 / 100% 100% no-repeat;
+  font-size: 32px;
+  line-height: 1.12;
+  animation: tb-drop 0.16s ease-out;
+}
+.tb-tip > b {
+  display: block;
+  font: 400 42px/1 var(--num);
+  color: #4b2a86;
+}
+.tb-tip p {
+  margin-top: 10px;
+}
+/* Volts and amps look as they do on the meter. */
+.tb-tip p b {
+  margin-right: 4px;
+  font: 400 38px/0.9 var(--num);
+  -webkit-text-stroke: 8px var(--ink);
+  paint-order: stroke fill;
+}
+.tb-tip .volts {
+  color: var(--volts);
+}
+.tb-tip .amps {
+  color: var(--amps);
+}
+.tb-tip .lie {
+  color: #d9155a;
+}
+.tb-tip .grown {
+  color: #1d7a4a;
+}
+.tb-tip .why {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 3px dotted rgba(75, 42, 134, 0.35);
+}
+/* One line about something on the table. It waits a moment, so that nothing flickers under a mouse that only passes by. */
+.tb-tip.short {
+  width: 310px;
+  padding: 24px 32px 28px;
+  font-size: 30px;
+  animation-delay: 0.2s;
+  animation-fill-mode: backwards;
+  pointer-events: none;
+}
+.tb-tip.short p {
+  margin: 0;
+}
+/* About one of your pictures. */
+.tb-tip.low {
+  width: max-content;
+  padding-block: 20px 24px;
+  text-align: center;
+  white-space: nowrap;
+}
+.tb-yes {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 14px 10px 16px;
+  font: 400 40px/1 var(--num);
+  color: var(--cream);
+  background: #07050b;
+  border: 0;
+  border-radius: 16px 10px 18px 9px;
+}
+.tb-yes.sel {
+  background: #ff3d8b;
+  transform: scale(1.04) rotate(-1deg);
+}
+@keyframes tb-drop {
+  from {
+    transform: translateY(-14px);
+    opacity: 0;
+  }
+}
+
+/* ---- a trick looks for something to point at ---- */
+.tb.aiming .tb-meter,
+.tb.aiming .tb-night,
+.tb.aiming .tb-labels {
+  opacity: 0.35;
+}
+.tb.aiming .tb-sign {
+  color: #ff8fbe;
+  font-size: 64px;
+  top: 966px;
+}

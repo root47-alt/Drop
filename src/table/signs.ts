@@ -138,7 +138,7 @@ export class Signs {
     const isCertain = ({ part }: { part: Part }): boolean =>
       (magic.seesLies || magic.honest || magic.sweet === part) && (!only || part === only);
     if (phase === 'word') words.judge(wordClaims.filter(isCertain));
-    else fan.judge(claims.filter(isCertain));
+    else fan.tags.judge(claims.filter(isCertain));
   }
 
   /** The charge at the switch, in the tube over her head and beside the switch. The decision to stop should not need a calculator. */

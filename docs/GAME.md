@@ -27,7 +27,7 @@ The glass of your lamps **tempts her to lie**: every lit red lamp gives her mout
 In the first night of a player's very first run (`run.gentle`) her mouth only lies, and the rest of her knows no lies but those of the lamps.
 
 ## A night
-Four rounds (the moons on the paper). "She can take 60 watts tonight." Seven nights: 60, 240, 1,200, 4,000, 12,000, 32,000 and 80,000 watts (`LIMITS` in `night.ts`). She trains during the day, that is why it is always more. The first two nights are won in one round, from the fourth night on the middle night takes two or more.
+Four rounds (the moons on the paper). "She can take 60 watts tonight." Seven nights: 60, 240, 1,200, 4,800, 16,000, 40,000 and 120,000 watts (`LIMITS` in `night.ts`). She trains during the day, that is why it is always more. The first two nights are won in one round, from the fourth night on the middle night takes two or more.
 - Full before the rounds are over: she flops, falls asleep and mumbles something true. **Dust:** 4 for the night, 1 for every round that was not needed, and more for far too much light: 1 at x2 of what she can take, 2 at x3, 4 at x5, 6 at x8, 8 at x12, and so on in steps of two up to x1,000 (`OVERLOAD`). So there is always a next goal, also when the night is already won. The more light, the more she says in her sleep: one sentence more each at x3, x8 and x20.
 - Not dizzy at the end: she takes a lamp home (a kissed one first) and the same night comes again. That costs the spare fuse, and 4 dust fall off her wings. Without a fuse: **lights out**, the run is over. "Call it a night" in the pause ends a night that cannot be won any more.
 - She **kisses** one lamp in every round, never the same one twice in a row, and never one that would do nothing. A kissed lamp works twice, but it goes out for tonight if you lose the round. Only the very first round of a run has no kiss.
@@ -35,12 +35,12 @@ Four rounds (the moons on the paper). "She can take 60 watts tonight." Seven nig
 - **House rules** from the third night on, always announced the evening before. There are two notes to choose from. The nastier one pays dust, and in the last night of the week, when dust is worth nothing any more, it makes her 5 percent weaker for every dust instead. A rule that would change nothing for this run is never offered. Hard ones come from the second and third night on.
 
 ## Between the nights
-Watt's counter. He buys dust and sells: four lamps, one trick (three pockets), one sticker for one of your twelve pictures (from the second evening on), a spare fuse. The order of the lamps matters, because they work from left to right. Her two notes for tomorrow lie there as well, each with its own watts and dust (`limitWith`, `dustWith`).
+Watt's counter. He buys dust and sells: four lamps, one trick (three pockets), one sticker for one of your twelve pictures (from the second evening on), a spare fuse. A lamp costs 2 to 8 dust, and what it costs follows what it is worth on a string that people really hang up. The order of the lamps matters, because they work from left to right. Her two notes for tomorrow lie there as well, each with its own watts and dust (`limitWith`, `dustWith`).
 
 ## After the run
 Every run ends in one of fourteen painted pictures, and which one depends on how it was played. If a run has earned several, the others wait: they come at the end of the next runs that end the same way. Its photo is clipped to the electricity bill that is printed at the end, and it hangs in the collection: a click plays it once more. No run leads to the fourteenth. Whoever has all the others finds the title dark, and somebody knocks. A run that is given up in the first night does not count.
 
-**Goals:** six deeds are open at a time, the first six of the list that are not done yet. They are fixed when a run begins; when it is over, the next ones move up. The reward comes at once: a new lamp or trick lies on Watt's counter the same evening, with a ribbon. Every deed brings exactly one thing, for good. Four of them only bad luck can bring (`SURPRISES`): they always count, and no page names them before they are done. The list is in the order in which most people will do them, and at least two of the six are always done with time alone.
+**Goals:** six deeds are open at a time, the first six of the list that are not done yet. They are fixed when a run begins; when it is over, the next ones move up. The reward comes at once: a new lamp or trick lies on Watt's counter the same evening, with a ribbon. Every deed brings exactly one thing, for good. Four of them only bad luck can bring (`SURPRISES`): they always count, and no page names them before they are done. The list goes from easy to hard, in six groups. Two of the six add up over all runs (`addsUp`), so something comes with time alone, and the other four can be done in one run. A goal that has been reached long before it moves up counts at once.
 
 **Tariffs:** a won run opens the next one. Each of them changes one thing and keeps what the ones before it brought (`tariffs.ts`):
 1. The normal week.
@@ -98,7 +98,8 @@ Pure functions and plain data: no graphics, no clock, and all luck comes from `r
 
 | | |
 |---|---|
-| `round.ts`, `night.ts`, `shop.ts` | A round, a night with its limit and its dust, Watt's counter. |
+| `round.ts` with `dealing.ts`, `blackout.ts`, `meter.ts` | A round: how it begins, the Blackout and its two words, volts and amperes and what the lamps make of them. |
+| `night.ts`, `shop.ts` | A night with its limit and its dust, Watt's counter. |
 | `claims.ts`, `slips.ts`, `odds.ts` | Who points where, what is left in every pile, and what a careful player can know: the risk of every card, the chance of every word, and what the switch would bring (`afterSwitch`). |
 | `sockets.ts`, `flares.ts`, `kisses.ts`, `magic.ts` | Lamps that work, what they answer, her kisses, tricks. |
 | `lamps.ts`, `tricks.ts`, `stickers.ts`, `houserules.ts`, `strings.ts`, `tariffs.ts`, `deeds.ts` | What there is: names, texts, numbers. New things are added here. |

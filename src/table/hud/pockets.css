@@ -1,0 +1,80 @@
+/* What you carry: dust, the spare fuse and your tricks. */
+.tb-pockets {
+  position: absolute;
+  left: 1540px;
+  top: 330px;
+  width: 350px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  justify-content: flex-end;
+}
+.tb-dust {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 400 66px/1 var(--num);
+  color: var(--dust);
+  text-shadow: 0 4px 0 var(--ink);
+}
+.tb-dust i {
+  width: 62px;
+  height: 88px;
+  background: url('/art/table/jar.webp') center / contain no-repeat;
+}
+/* In the middle above the last pocket. */
+.tb-fuse {
+  width: 50px;
+  height: 76px;
+  margin-right: 20px;
+}
+.tb-fuse.sel {
+  filter: drop-shadow(0 0 5px #ff3d8b) drop-shadow(0 0 5px #ff3d8b);
+}
+.tb-fuse svg {
+  width: 100%;
+  height: 100%;
+}
+/* Its empty place, like that of a trick. */
+.tb-fuse.gone {
+  border: 4px dashed rgba(183, 169, 214, 0.4);
+  border-radius: 16px;
+}
+.tb-fuse.gone svg {
+  visibility: hidden;
+}
+.tb-tricks {
+  display: flex;
+  gap: 12px;
+}
+.tb-trick {
+  width: 100px;
+  height: 100px;
+  border-radius: 16px;
+  padding: 9px;
+  background: rgba(20, 10, 36, 0.6) center / contain no-repeat content-box;
+  background-clip: border-box;
+  border: 4px solid var(--ink);
+}
+.tb-trick.empty {
+  border-style: dashed;
+  border-color: rgba(183, 169, 214, 0.4);
+  background: none;
+}
+.tb-trick.idle {
+  filter: grayscale(0.7) brightness(0.6);
+}
+.tb-trick.aimed {
+  border-color: #ffc861;
+  animation: tb-ready 0.5s infinite alternate ease-in-out;
+}
+@keyframes tb-ready {
+  to {
+    transform: scale(1.12) rotate(-4deg);
+  }
+}
+.tb-trick.sel {
+  border-color: #ff3d8b;
+  transform: scale(1.08);
+}

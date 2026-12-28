@@ -118,7 +118,7 @@ export class CardTable {
   private restoreTags(): void {
     const { claims, slips } = this.run.table;
     this.fan.makeRoom(claims);
-    for (const claim of claims) this.fan.tag(claim, slips[claim.part]);
+    for (const claim of claims) this.fan.tags.hang(claim, slips[claim.part]);
   }
 
   /** The Blackout lies in the middle and you have not said anything yet. */

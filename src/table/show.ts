@@ -96,7 +96,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
       await fan.shuffle(run.table.fan);
     }
     hud.slips.show(run.table.slips);
-    const fresh = shuffled ? claims : fan.keepTags(claims);
+    const fresh = shuffled ? claims : fan.tags.keep(claims);
     fan.makeRoom(claims);
     await pointAtCards(table, fresh, run);
     if (isCornered(run) && !mood.isNervous) await getNervous(table);
@@ -110,7 +110,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     pace.start();
     hud.say(null);
     hud.chalk.clear();
-    fan.judge(claims);
+    fan.tags.judge(claims);
     hud.slips.spend(claims, run.table.magic);
     await fan.takeOut(card, blackouts.includes(card));
     await g.wait(120);

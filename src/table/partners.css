@@ -1,0 +1,33 @@
+/* Your pictures: their volts, and beside them the sticker that you have put on. */
+.tb-mine {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.18s;
+}
+.tb-mine .volts {
+  padding: 2px 12px 4px;
+  font: 400 32px/1 var(--num);
+  color: var(--ink);
+  background: #ffd23d;
+  border: 4px solid var(--ink);
+  border-radius: 14px;
+}
+.tb-mine b {
+  font-size: 38px;
+}
+.tb-mine .sticker {
+  width: 62px;
+  height: 62px;
+  margin: -14px 0;
+  background: center / contain no-repeat;
+  rotate: 7deg;
+}
+/* She has wiped the cards: tonight no sticker works. */
+.no-stickers .sticker {
+  filter: grayscale(1);
+  opacity: 0.45;
+}

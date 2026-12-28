@@ -1,13 +1,13 @@
 /** The cards in her hands. The card with number i lies at place i, counted from the left. */
 import type { Sym } from '../game/duel.ts';
 import type { Game } from '../game.ts';
-import { Spring } from '../engine/ease.ts';
 import type { Pt } from '../engine/stage.ts';
-import type { Card, Claim, Part, Round, Slips } from '../rules/model.ts';
+import type { Card } from '../rules/model.ts';
 import type { CardView, Grasp } from '../scenes/world.ts';
 import { CornerPictures } from './corners.ts';
+import { FanTags } from './fantags.ts';
 import type { TableSounds } from './sounds.ts';
-import type { TagPictures, Verdict } from './tags.ts';
+import type { TagPictures } from './tags.ts';
 
 const FIRST_ID = 100;
 /** A real fan: the cards lie on each other and turn round one point just below them, where her hands are. */
@@ -22,24 +22,20 @@ const ABOVE = 56;
 const isHers = (id: number): boolean => id >= FIRST_ID && id < FIRST_ID + 100;
 const symbolOf = (card: Card): Sym => card.picture?.id ?? 'blackout';
 
-/** Which part a tag belongs to, so that it can be found again. */
-interface PartTag {
-  part: Part;
-  card: number;
-}
-
 export class Fan {
-  private pointing: PartTag[] = [];
+  /** What hangs on the cards. */
+  readonly tags: FanTags;
   private readonly corners: CornerPictures;
   /** The card you have just taken, as long as it lies in the middle. */
   taken: CardView | null = null;
 
   constructor(
     private readonly g: Game,
-    private readonly tags: TagPictures,
+    tags: TagPictures,
     private readonly sounds: TableSounds,
   ) {
     g.world.grasp = GRASP;
+    this.tags = new FanTags(tags, (card) => g.world.cards.get(FIRST_ID + card));
     this.corners = new CornerPictures(g.gfx, g.world.art.face);
   }
 
@@ -75,7 +71,7 @@ export class Fan {
     for (const id of this.world.cards.keys()) if (isHers(id)) this.world.cards.delete(id);
     this.world.hers.length = 0;
     this.world.selected = -1;
-    this.pointing = [];
+    this.tags.forget();
   }
 
   /** She lets go of all of them, and they flutter off the table. */
@@ -89,7 +85,7 @@ export class Fan {
       view.y.kick(-900 - Math.random() * 700);
     }
     hers.length = 0;
-    this.pointing = [];
+    this.tags.forget();
   }
 
   /** New cards flutter into her hands. */
@@ -144,52 +140,14 @@ export class Fan {
     if (this.world.selected === id) return;
     this.world.selected = id;
     this.world.layout();
-    this.eachTag((tag, k) => {
-      k.to = tag.card === card ? 1.22 : 1;
-    });
+    this.tags.lift(card);
   }
-
-  // ------------------------------------------------------------------ tags
 
   /** These parts are about to point. A card that gets a tag shows more of itself, so that the tag will lie on it alone. */
   makeRoom(claims: readonly { card: number }[]): void {
     for (let card = 0; card < this.size; card++)
       this.view(card).tagged = claims.filter((claim) => claim.card === card).length;
     this.world.layout();
-  }
-
-  /** This part of her points at the card. Several parts on one card are clipped together: all of them lie, or none. */
-  tag({ part, card }: Omit<Claim, 'lie'>, slips: Slips): void {
-    const view = this.view(card);
-    this.pointing.push({ part, card });
-    view.tags.push({ tex: this.tags.open(part, slips), k: new Spring(2.2, 1, 300, 0.55) });
-    view.clip = this.tags.clip;
-  }
-
-  /** The tags show what they were: a lie or the truth. */
-  judge(claims: readonly Claim[]): void {
-    this.eachTag((tag, k, view, index) => {
-      const claim = claims.find(({ part, card }) => part === tag.part && card === tag.card);
-      if (!claim) return;
-      const verdict: Verdict = claim.lie ? 'lie' : 'truth';
-      view.tags[index].tex = this.tags.judged(tag.part, verdict);
-      k.kick(5);
-    });
-  }
-
-  /** Takes away the tags of parts that do not point there any more. Returns the claims that need a new tag. */
-  keepTags(claims: readonly Omit<Claim, 'lie'>[]): Omit<Claim, 'lie'>[] {
-    const isStill = (tag: PartTag): boolean =>
-      claims.some(({ part, card }) => part === tag.part && card === tag.card);
-    const gone = this.pointing.filter((tag) => !isStill(tag));
-    for (const tag of gone.reverse()) this.untag(tag);
-    return claims.filter(({ part }) => !this.pointing.some((tag) => tag.part === part));
-  }
-
-  private untag(tag: PartTag): void {
-    const onTheCard = this.pointing.filter(({ card }) => card === tag.card);
-    this.view(tag.card).tags.splice(onTheCard.indexOf(tag), 1);
-    this.pointing.splice(this.pointing.indexOf(tag), 1);
   }
 
   /** You may look at this card: it stays open until she shuffles. */
@@ -230,21 +188,6 @@ export class Fan {
   /** Her bow jumps to this card, or to none. */
   tieBow(card: number | null): void {
     for (let i = 0; i < this.size; i++) this.view(i).bow = i === card;
-  }
-
-  /** Which parts point at this card. */
-  accusers(card: number): Part[] {
-    return this.pointing.filter((tag) => tag.card === card).map(({ part }) => part);
-  }
-
-  private eachTag(visit: (tag: PartTag, k: Spring, view: CardView, index: number) => void): void {
-    const seen = new Map<number, number>();
-    for (const tag of this.pointing) {
-      const index = seen.get(tag.card) ?? 0;
-      seen.set(tag.card, index + 1);
-      const view = this.world.cards.get(FIRST_ID + tag.card);
-      if (view?.tags[index]) visit(tag, view.tags[index].k, view, index);
-    }
   }
 
   // ------------------------------------------------------------------ taking a card
