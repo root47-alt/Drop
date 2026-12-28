@@ -129,7 +129,7 @@ export class Gfx {
   private quadMesh = new Mesh(1, 1, 1, 1);
   private vb!: WebGLBuffer; private ub!: WebGLBuffer; private ib!: WebGLBuffer; private vao!: WebGLVertexArrayObject; private tri!: WebGLVertexArrayObject;
   private scene!: Target; private mips: [Target, Target][] = [];
-  private white!: Tex;
+  /** Two by two white pixels, for flat colours. */ white!: Tex;
   private blend: Blend | '' = '';
   private rw = 0; private rh = 0;
   /** Set when the browser drops the context; the owner reloads textures. */
