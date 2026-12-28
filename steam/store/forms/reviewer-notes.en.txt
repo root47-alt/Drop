@@ -8,7 +8,7 @@ Quit: Esc (or the button at the top left) > "Back to title" > "Quit". Lumi asks 
 Language: Options > Language, on the title screen and in the pause menu. English and Spanish - Latin America. Both are complete.
 Input: mouse, touch screen or keyboard. [CONTROLLER: WRITE WHAT YOU DECLARED ON THE PAGE]
 
-First achievement ("Read Her Lips"): catch her mouth lying five times in one run. On the first night of a new save her mouth does nothing but lie, so a card that carries a paper tag with lips is safe. Take it. Go on like that in the second night, that is where most people get it.
+First achievement ("Read Her Lips"): catch her mouth lying five times in one run. On the first night of a new save her mouth does nothing but lie, so a card that carries a paper tag with lips is safe. Take it. Go on like that in the second night, that is where it usually comes.
 First ending ("Best Performance in a Blanket"): win the first night, start the second one, then Esc > "Give up" > "End it". Every run ends in one of 14 endings, each with its own picture.
 Late nights: [OPEN: CHECK THAT IT WORKS] start the game with --all-nights (right-click the game > Properties > General > Launch Options).
 
