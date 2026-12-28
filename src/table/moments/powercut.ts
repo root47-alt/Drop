@@ -32,6 +32,7 @@ export async function powerCut(table: CardTable, run: Run): Promise<void> {
 }
 
 async function stutter(table: CardTable): Promise<void> {
+  table.sounds.lightStutters(STUTTER.reduce((all, { ms }) => all + ms, 0));
   for (const { power, ms } of STUTTER) {
     table.power(power);
     await table.g.wait(ms);

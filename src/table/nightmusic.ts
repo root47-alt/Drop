@@ -10,6 +10,9 @@ const LEAN = 0.09;
 /** Once her head has arrived there is one breath of silence. The night comes in through the window in so many seconds. */
 const NIGHT_COMES_IN = 0.9;
 
+/** When you draw the Blackout, the band falls silent for so many seconds. Nothing else in the game is as quiet as this. */
+const SILENCE = 1.2;
+
 /** So loud is the rain at the window, under the music. */
 const RAIN = 0.45;
 
@@ -85,6 +88,12 @@ export class NightMusic {
 
   backToSpeed(): void {
     this.snd.spin(1, 0.5);
+  }
+
+  /** The light fails, and the band with it. When it is heard again, it plays far away. */
+  lightFails(): void {
+    this.snd.duck(0, SILENCE);
+    this.holdBreath(true);
   }
 
   /** She holds the Blackout out to you, and you hold your breath: the band plays far away, until it is decided. */
