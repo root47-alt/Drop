@@ -35,6 +35,8 @@ import { entryButton, titleEntries, type TitleActions } from './title_entries.ts
 const SEAT = { x: -402, y: 4, z: 0.98 };
 /** How she sits there. */
 const REST: Pose = { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open', body: 'lean', hands: 'arms' };
+/** Her face while she says something nice. */
+const CHEERFUL: Pose = { eyes: 'happy', mouth: 'laugh' };
 /** The logo on the stage, and where a point of the drawing ends up there. */
 const SIGN = { x: 14, y: 20, w: 1000, turn: -1.6 };
 const onLogo = (x: number, y: number): [number, number] => { const k = SIGN.w / LOGO.w, a = SIGN.turn * 0.01745, X = (x - LOGO.bulb[0]) * k, Y = y * k; return [SIGN.x + LOGO.bulb[0] * k + X * Math.cos(a) - Y * Math.sin(a), SIGN.y + X * Math.sin(a) + Y * Math.cos(a)]; };
@@ -82,7 +84,7 @@ class Title {
     g.playMusic('title', 0.8); g.snd.ambience('room'); this.fill(); g.ticks.add((dt) => this.tick(dt));
     this.plate.animate([{ transform: 'translateY(-520px) rotate(5deg)' }, { transform: `rotate(${SIGN.turn - 2.4}deg)`, offset: 0.55 }, { transform: `rotate(${SIGN.turn + 1}deg)`, offset: 0.8 }, { transform: `rotate(${SIGN.turn}deg)` }], { duration: 760, easing: 'ease-out' });
     // The entries stand below each other, the small ones side by side. The cord hangs to the right of all of them, and from there it goes back to where you came from.
-    let from: HTMLElement | null = null; const knob = this.cord.knob, of = (q: string): HTMLElement[] => [...this.menu.querySelectorAll<HTMLElement>(q)]; this.nav = new Nav(g, this.root, { bare: true, round: true, stay: true, first: () => this.menu.querySelector<HTMLElement>(`[data-go="${back ?? ''}"]`) ?? this.menu.querySelector<HTMLElement>('button'), rows: () => [...of(':scope > .tm-entry').map((e) => [e]), of('.low > .tm-entry')],
+    let from: HTMLElement | null = null; const knob = this.cord.knob, of = (q: string): HTMLElement[] => [...this.menu.querySelectorAll<HTMLElement>(q)]; this.nav = new Nav(g, this.root, { bare: true, round: true, stay: true, back: () => this.wayOut(), escape: true, first: () => this.menu.querySelector<HTMLElement>(`[data-go="${back ?? ''}"]`) ?? this.menu.querySelector<HTMLElement>('button'), rows: () => [...of(':scope > .tm-entry').map((e) => [e]), of('.low > .tm-entry')],
       key: (k) => { this.idle = 0; if (k === 'light') { this.cord.tug(); return true; } if (this.nav?.el !== knob || (k !== 'left' && k !== 'up' && k !== 'down')) return false; this.nav.focus(from?.isConnected ? from : this.menu.querySelector<HTMLElement>('button')); return true; }, edge: (k) => { if (k !== 'right' || this.nav!.el === knob) return false; from = this.nav!.el; this.nav!.focus(knob); return true; } });
     const poke = (): void => this.poked(), off0 = (): void => removeEventListener('poke', poke); addEventListener('poke', poke); const off = g.listen({ move: () => { this.idle = 0; }, down: (p) => { this.idle = 0; const [bx, by] = onLogo(LOGO.bulb[0], LOGO.bulb[1]); if (Math.hypot(p.x - bx, p.y - by) < (LOGO.bulb[2] * SIGN.w) / LOGO.w) this.loose(); if (g.input.mode === 'touch') { L.gaze = { x: (p.x - 1350) / 900, y: (p.y - 440) / 600 }; this.left = Math.max(this.left, 0.01); } } });
     if (open) void this.over(() => album(g, open)); else if (!back) void this.greet(); await new Promise<void>((r) => { this.leave = r; }); off(); off0();
@@ -103,14 +105,26 @@ class Title {
   }
   /** Once is an accident. The third time she says something about it. */
   private pokes = 0;
-  private poked(): void { const g = this.g, L = g.world.lumi; if (this.leaving || this.busy || this.dark || !this.nav?.on) return; this.idle = 0; if (++this.pokes % 3) { if (this.pokes % 3 === 2) L.pose({ eyes: 'wide', ant: 'twitch' }); return; } const l = g.bag('title.poke', POKE); L.pose({ eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' }); g.snd.hum('hmm'); if (l) this.say(l, 3); this.left = 4; }
+  private poked(): void { const g = this.g, L = g.world.lumi; if (this.leaving || this.busy || this.dark || !this.nav?.on) return; this.idle = 0; if (++this.pokes % 3) { if (this.pokes % 3 === 2) L.pose({ eyes: 'wide', ant: 'twitch' }); return; } const l = g.bag('title.poke', POKE); const cross: Pose = { eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' }; L.pose(cross); g.snd.hum('hmm'); if (l) this.say(l, 3, cross); this.left = 4; }
   /** A finger on the bulb in the logo: it sits a little loose in its socket, and she looks up to see who that was. */
   private loose(): void {
     const g = this.g, L = g.world.lumi, T = SIGN.turn; if (this.dark || this.busy || this.leaving || !this.nav?.on) return; g.snd.sfx('bulb_squeak', { vol: 0.5 }); this.plate.animate([{ transform: `rotate(${T}deg)` }, { transform: `rotate(${T + 1.7}deg)`, offset: 0.22 }, { transform: `rotate(${T - 0.9}deg)`, offset: 0.55 }, { transform: `rotate(${T}deg)` }], { duration: 460, easing: 'ease-out' });
     if (!this.takeOff) { L.pose({ eyes: 'wide', ant: 'up' }); L.gaze = { x: -0.7, y: -0.5 }; this.left = 1.5; } if (!g.data.settings.flash) return; this.burnt(); g.snd.sfx('bulb_flicker', { vol: 0.4 });
     const out = [0, 1, 1, 0, 0, 1, 0], at = [0, 0.12, 0.3, 0.34, 0.6, 0.68, 0.8]; for (const [e, on] of [[this.onSign, true], [this.offSign, false]] as const) e.animate(out.map((x, i) => ({ opacity: on ? 1 - x : x, offset: at[i], easing: 'step-end' })), 420);
   }
-  private say(x: { en: string; es: string }, secs = 3): void { if (!this.nav?.on || this.leaving) return; this.said++; this.g.ui.put('speech', x); this.g.ui.fadeAfter('speech', secs); }
+  private say(x: { en: string; es: string }, secs = 3, face: Pose = CHEERFUL): void {
+    if (!this.nav?.on || this.leaving) return;
+    this.said++;
+    this.handsUp(face);
+    this.g.ui.put('speech', x);
+    this.g.ui.fadeAfter('speech', secs);
+  }
+  /** Her bubble hangs where her hands lie. So she rests her chin on them until it is gone, unless they have something else to do. */
+  private handsUp(face: Pose): void {
+    if (this.busy || this.takeOff || this.dark) return;
+    this.g.world.lumi.pose({ ...face, hands: 'chin' });
+    this.left = Math.max(this.left, 1);
+  }
 
   // ---------------------------------------------------------------- the menu
   private fill(): void {
@@ -149,15 +163,23 @@ class Title {
     await getPagesReady(this.g);
     this.g.flow(scene);
   }
+  /** Backspace and Escape: out of the dark, to "Quit" where there is one, and from there back to where the menu begins. */
+  private wayOut(): void {
+    const { cord, dark, menu, nav } = this;
+    if (dark) return cord.tug();
+    const quit = menu.querySelector<HTMLElement>('[data-danger]');
+    nav!.focus(nav!.el === quit ? menu.querySelector<HTMLElement>('button') : quit ?? menu.querySelector<HTMLElement>('button'));
+  }
   /** She has something to say about it. Whoever asks twice may go. */
   private quit(button: HTMLElement): void {
     const { g } = this;
     if (g.robot || g.q.has('monkey')) return;
     if (this.pleas++ > 0) return window.shell!.quit();
-    g.world.lumi.pose({ eyes: 'sad', ant: 'droop', wings: 'droop' });
+    const sad: Pose = { eyes: 'sad', ant: 'droop', wings: 'droop' };
+    g.world.lumi.pose(sad);
     g.snd.hum('sad');
     const plea = g.bag('title.plea', PLEA);
-    if (plea) this.say(plea, 4);
+    if (plea) this.say(plea, 4, sad);
     button.querySelector('.tx')!.replaceChildren(lettering(g.tr(M.quitNow), 3));
     this.fit(button.parentElement!);
     if (this.nav?.el === button) this.perch(button);
@@ -210,7 +232,7 @@ class Title {
   // ---------------------------------------------------------------- every frame
   private tick(dt: number): void {
     const g = this.g, w = g.world; this.cord.step(dt); if (this.leaving) return; const p = g.input.p; this.watch(p.x > -999 ? p : null); if (g.input.mode === 'mouse' && p.x > -999 && !this.takeOff && !this.dark) { w.cam.x.to = (SEAT.x + ((p.x - 960) / 960) * 9) * SEAT.z; w.cam.y.to = (SEAT.y + ((p.y - 540) / 540) * 6) * SEAT.z; }
-    if (this.left > 0 && (this.left -= dt) <= 0) { if (this.dark) { const l = Math.random() < 0.8 ? g.bag('title.dark', DARK) : null; if (l) { g.ui.put('writing', l); g.ui.fadeAfter('writing', 3.4); g.snd.sfx('scratch', { vol: 0.3 }); } w.look(-352, -34, 1.12); } else this.settle(); }
+    if (this.left > 0 && (this.left -= dt) <= 0) { if (!this.dark && g.ui.lines.speech.on) this.left = 0.2; else if (this.dark) { const l = Math.random() < 0.8 ? g.bag('title.dark', DARK) : null; if (l) { g.ui.put('writing', l); g.ui.fadeAfter('writing', 3.4); g.snd.sfx('scratch', { vol: 0.3 }); } w.look(-352, -34, 1.12); } else this.settle(); }
     if (this.busy || g.robot) return; this.idle += dt; if (this.idle > 25 && !this.tapped && !this.dark && !this.takeOff && this.nav!.on) { this.tapped = true; void this.knock(); }
   }
   /** The eyes on the wings look at the pointer, or at her when there is none. */
@@ -283,10 +305,10 @@ class Cord {
     k.addEventListener('pointerdown', (e) => { id = e.pointerId; try { k.setPointerCapture(id); } catch { /* works without */ } const q = at(e); x0 = q.x; y0 = q.y; this.moved = 0; this.hold = q; g.snd.sfx('ui_move', { vol: 0.4, rate: 0.7 }); }); k.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const q = at(e); this.moved = Math.max(this.moved, Math.hypot(q.x - x0, q.y - y0)); this.hold = q; });
     const up = (e: PointerEvent): void => { if (e.pointerId !== id) return; id = -1; this.hold = null; if (this.moved < 16) this.tug(); }; k.addEventListener('pointerup', up); k.addEventListener('pointercancel', up); k.addEventListener('click', (e) => { if (e.detail === 0) this.tug(); });
   }
-  /** What she wrote on the tag. It is as wide as her words, up to a point. */
+  /** What she wrote on the tag, on two lines: a longer tag would lie over her wrist while she rests her chin on her hands. */
   label(): void {
-    const tag = this.knob.querySelector('.tag')!, i = h('i', null, this.g.tr(M.tag)); tag.replaceChildren(i); snug(i, 99, 232); const w = Math.max(190, i.offsetWidth + 8); i.style.width = `${w}px`;
-    tag.innerHTML = svg(w + 60, 96, `<path d="${ink([[8, 50, 3], [30, 40, 5], [52, 46, 4]], 2)}" fill="${INK}"/><g transform="translate(34 4)">${paper(w + 22, 84, { seed: 6, fill: '#fff3dc', drop: 6, line: 4.5, bow: 0.6 })}</g>`); tag.append(i);
+    const tag = this.knob.querySelector('.tag')!, i = h('i', null, this.g.tr(M.tag)); tag.replaceChildren(i); snug(i, 84, 104); const w = 118;
+    tag.innerHTML = svg(w + 60, 112, `<path d="${ink([[8, 50, 3], [30, 40, 5], [52, 46, 4]], 2)}" fill="${INK}"/><g transform="translate(34 4)">${paper(w + 22, 104, { seed: 6, fill: '#fff3dc', drop: 6, line: 4.5, bow: 0.6 })}</g>`); tag.append(i);
   }
   /** One short pull without a hand. */
   tug(): void { if (this.tugAt <= 0 && !this.hold) this.tugAt = 0.2; }
