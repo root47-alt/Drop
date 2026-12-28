@@ -4,8 +4,35 @@
   width: 662px;
   height: 328px;
 }
+/* Some of these papers are full to the last line, so it begins higher and ends lower than on the others. */
+.co-show .fr-slippage {
+  inset-block: 23px 26px;
+}
 .co-show .fr-slip p {
   font-size: calc(42px * var(--text, 1));
+}
+/* The colour of a lamp ends the line with its name. The sign is a little higher than the letters, but the line is not. */
+.co-show .fr-slip h2:has(.co-colour) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.co-colour {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  font-size: 34px;
+}
+.co-colour i {
+  width: 50px;
+  height: 50px;
+  margin-block: -8px;
+  background: center / contain no-repeat;
+}
+.co-colour.every {
+  gap: 4px;
 }
 /* What you have been through with it: the deed that has brought it, and whether she has slept under it. */
 .co-show .fr-slip :is(.co-earned, .co-asleep) {
@@ -13,6 +40,10 @@
   align-items: center;
   gap: 14px;
   font-size: max(28px, 34px * var(--text, 1));
+}
+/* The moon is higher than the words behind it, but its line is not. */
+.co-show .fr-slip .co-asleep .fr-moon {
+  margin-block: -12px;
 }
 /* So far to the left that nothing ever comes over her eyes, not even while it swings. */
 .co-hook {

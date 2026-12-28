@@ -58,22 +58,18 @@ export class ShopRoom implements Lights {
   }
 
   /**
-   * `things` is everything that lies and hangs here. It comes in the same picture as the room: if the page faded it in
+   * `things` is everything that can be seen only now. It comes in the same picture as the room: if the page faded it in
    * by itself, it would run ahead of the room on a slow machine, and lie on her sleeping face for a moment.
    */
-  async turnOn(things: HTMLElement): Promise<void> {
+  async turnOn(...things: HTMLElement[]): Promise<void> {
     const { g } = this;
-    const { style } = things;
-    style.opacity = '0';
+    const shine = (light: number): void => {
+      this.power = light;
+      for (const { style } of things) style.opacity = light < 1 ? String(light) : '';
+    };
+    shine(0);
     void lift(g, LIGHT_ON_MS); // Whoever goes on with a saved run here comes out of the dark, not from the table.
-    await g.dir.tween(
-      LIGHT_ON_MS,
-      (light) => {
-        this.power = light;
-        style.opacity = light < 1 ? String(light) : '';
-      },
-      outQuad,
-    );
+    await g.dir.tween(LIGHT_ON_MS, shine, outQuad);
   }
 
   async turnOff(): Promise<void> {

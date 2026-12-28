@@ -49,12 +49,16 @@ const WITH_TIME: readonly Lesson[] = [
 ];
 
 /**
- * You hold the Blackout, and there is one word that you can say. The first time you only choose it.
+ * You hold the Blackout, and there is one word that you can say. The first time you only choose it. Paying comes when it
+ * helps: whoever knows the word already would throw the dust away.
  * That her kissed lamp helps here as well is said by the sign on the table.
  */
 const WORDS: readonly Lesson[] = [
   { id: 'word', isDue: ({ run }) => canTalk(run) },
-  { id: 'bribe', isDue: ({ run }) => choices(run).some((choice) => choice.do === 'bribe') },
+  {
+    id: 'bribe',
+    isDue: ({ run }) => !knowsTheWord(run) && choices(run).some((choice) => choice.do === 'bribe'),
+  },
 ];
 
 /**
@@ -84,6 +88,10 @@ export function certainLie({ table }: Run): Claim | null {
   return table.claims.find(({ part }) => mustLie(table.slips[part])) ?? null;
 }
 
+/** At one of the words points a part of her that can only lie now, or only tell the truth. */
+const knowsTheWord = ({ table }: Run): boolean =>
+  table.wordClaims.some(({ part }) => mustLie(table.slips[part]) || mustBeTrue(table.slips[part]));
+
 /** On the first night of the first run most of her has no lies of its own (slips.ts). After that all of her has. */
 const hasLearnedToLie = ({ gentle, night }: Run): boolean => !(gentle && night === 0);
 
@@ -99,15 +107,18 @@ export function refilled({ events }: Moment): Part | null {
 /** The sockets on the left side of her head, the nearest one first, and then those on the right side. */
 const FROM_HER_HEAD = [3, 2, 1, 0, 4, 5, 6, 7];
 
-/** A lamp that gives one part of her one more lie. The nearest one to the left of her head is the best one to show. */
-export function temptation({ sockets }: Run): { socket: number; part: Part } | null {
-  for (const socket of FROM_HER_HEAD) {
+/**
+ * A lamp that gives one part of her one more lie. The nearest one to the left of her head is the best one to show, but
+ * rather one without her kiss: whoever reads about a little sign on a lamp would look at the kiss.
+ */
+export function temptation({ sockets, table }: Run): { socket: number; part: Part } | null {
+  const tempting = FROM_HER_HEAD.flatMap((socket) => {
     const lamp = sockets[socket];
-    if (!lamp || lamp.dark) continue;
+    if (!lamp || lamp.dark) return [];
     const [part, ...others] = PARTS_OF_COLOUR[lampKind(lamp.id).colour];
-    if (part && !others.length) return { socket, part };
-  }
-  return null;
+    return part && !others.length ? [{ socket, part }] : [];
+  });
+  return tempting.find(({ socket }) => !table.kissed.includes(socket)) ?? tempting[0] ?? null;
 }
 
 /** She may lie or not, wherever she points. A present ends that. */
