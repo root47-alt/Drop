@@ -36,6 +36,8 @@ export class Mood {
   isNervous = false;
   /** The power is gone. */
   isInTheDark = false;
+  /** The lamp that she has just taken dangles from her fingers. */
+  private isShowingOff = false;
 
   constructor(private readonly g: Game) {}
 
@@ -86,11 +88,10 @@ export class Mood {
     return open ? { ...pose, eyes: open } : pose;
   }
 
-  /** While she holds something, her hands go on holding it, whatever they would like to do. */
+  /** While she shows off a lamp, her hands go on holding it, whatever they would like to do. */
   private handsFor(wish: Pose['hands']): Pose['hands'] {
-    const { hands, held } = this.lumi;
-    if (hands === 'cards') return undefined;
-    if (held) return 'dangle';
+    if (this.lumi.hands === 'cards') return undefined;
+    if (this.isShowingOff) return 'dangle';
     // Without a lamp there is nothing that could dangle from them.
     return wish === 'dangle' ? undefined : wish;
   }
@@ -223,12 +224,14 @@ export class Mood {
   /** She has got a lamp for herself and lets it dangle from her fingers. */
   showOff(lamp: LampPicture): void {
     const { lumi } = this;
+    this.isShowingOff = true;
     lumi.held = inHerFingers(this.g.gfx, lamp);
     lumi.pose({ eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'flap', hands: 'dangle' });
   }
 
   /** Both hands go back to the cards. The lamp leaves the picture together with the hand that holds it. */
   letGo(): void {
+    this.isShowingOff = false;
     this.lumi.hands = 'cards';
     this.rest();
   }

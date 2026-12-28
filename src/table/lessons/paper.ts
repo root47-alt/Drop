@@ -7,7 +7,7 @@ import { svg, tape } from '../../ui/scrawl.ts';
 import { keepUnits } from '../numbers.ts';
 import { arrow, type Spot } from './arrow.ts';
 import { tagLegend, withMarks } from './marks.ts';
-import type { Place, Pointer } from './places.ts';
+import { stepAside, type Box, type Place, type Pointer } from './places.ts';
 
 const STAGE = { w: 1920, h: 1080 };
 /** The paper stays clear of her face: so far from the middle of the stage is the edge that is nearer to her. */
@@ -28,13 +28,6 @@ const PICTURES: { [Id in LessonId]?: (g: Game) => HTMLElement } = {
   truth: tagLegend,
 };
 
-interface Box {
-  left: number;
-  top: number;
-  right: number;
-  bottom: number;
-}
-
 export class LessonPaper {
   private readonly el = h('div.tb-lesson');
   private readonly paper: HTMLElement;
@@ -49,7 +42,7 @@ export class LessonPaper {
     values: Record<string, string | number>,
     place: Place,
   ) {
-    const { side, top, wide } = place;
+    const { side, top, wide, tags } = place;
     const text = h('p', null, ...withMarks(keepUnits(g.tr(LESSONS[id], values))));
     const paper = h(`div.paper.${side}${wide ? '.wide' : ''}`, null, text, PICTURES[id]?.(g));
     this.paper = paper;
@@ -57,11 +50,13 @@ export class LessonPaper {
     this.el.append(paper);
     host.append(this.el);
     const beside = side === 'left' ? STAGE.w / 2 - FROM_HER - paper.offsetWidth : STAGE.w / 2 + FROM_HER;
-    const left = place.left ?? beside;
-    Object.assign(paper.style, { left: `${left}px`, top: `${top}px` });
+    const box = boxAt(place.left ?? beside, top, paper);
+    const aside = place.left === undefined ? stepAside(box, side, tags) : 0;
+    box.left += aside;
+    box.right += aside;
+    Object.assign(paper.style, { left: `${box.left}px`, top: `${top}px` });
     note(paper, { seed: id.length + 5, drop: 10, line: 5.5 });
     paper.append(pic(tape(120, 44, id.length), 120, 44, 'strip'));
-    const box = { left, top, right: left + paper.offsetWidth, bottom: top + paper.offsetHeight };
     if (place.arrow) this.el.prepend((this.arrow = pointer(box, place.arrow)));
     void this.land();
   }
@@ -108,6 +103,13 @@ export class LessonPaper {
       .then(() => el.remove());
   }
 }
+
+const boxAt = (left: number, top: number, { offsetWidth, offsetHeight }: HTMLElement): Box => ({
+  left,
+  top,
+  right: left + offsetWidth,
+  bottom: top + offsetHeight,
+});
 
 /** The point inside the paper that is closest to what it talks about. */
 function pointNearest({ left, top, right, bottom }: Box, [x, y]: Spot): Spot {
