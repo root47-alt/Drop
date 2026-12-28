@@ -1,4 +1,4 @@
-/** What she thinks of the way you play: with too little courage, with too much of it, or with a list of all her lies. */
+/** What she thinks of the way you play: with too little courage, with too much of it, or with a list of all her lies. And what she says when she has run out of truths. */
 import { t } from '../t.ts';
 import type { Barks } from '../barks.ts';
 import { SMUG, LAUGHING, STRICT, HURT, SHY, STARTLED, BLANK, SOFT, CONTENT } from './faces.ts';
@@ -121,6 +121,47 @@ export const countedOut: Barks = {
       write: t(
         'you knew that one. you sat up a little first.',
         'esa la sabías. antes te enderezaste un poquito.',
+      ),
+      pose: SOFT,
+    },
+  ],
+};
+
+/** She has nothing but lies left, and the notebook has told you. She would rather talk about something else. */
+export const cornered: Barks = {
+  cool: [
+    {
+      say: t("Let's not look at the NOTEBOOK now.", 'Mejor no miremos la LIBRETA.'),
+      pose: SHY,
+    },
+    {
+      say: t("Mommy isn't sweating. That's DEW.", 'Mami no está sudando. Es ROCÍO.'),
+      pose: BLANK,
+    },
+    {
+      say: t('Look! Behind you! A... a LAMP!', '¡Mira! ¡Atrás de ti! ¡Una... una LÁMPARA!'),
+      pose: STARTLED,
+    },
+    {
+      say: t('Would this face LIE to you?', '¿Esta cara te MENTIRÍA?'),
+      pose: SHY,
+    },
+    {
+      say: t('So. Is that a new FRIDGE?', 'Oye. ¿Ese REFRIGERADOR es nuevo?'),
+      pose: SHY,
+    },
+  ],
+  giggly: [
+    {
+      say: t('How does the TRUTH go again? Hum it for me.~', '¿Cómo iba la VERDAD? Tararéamela.~'),
+      pose: LAUGHING,
+    },
+  ],
+  dizzy: [
+    {
+      write: t(
+        "please don't count. you're so good at counting.",
+        'no cuentes, por favor. se te da muy bien contar.',
       ),
       pose: SOFT,
     },

@@ -57,6 +57,18 @@ describe('she notices how you play', () => {
     expect(topicsOf(caughtWith(1))).not.toContain('countedOut');
   });
 
+  it('when she runs out of truths she would rather talk about something else, but only once', () => {
+    const pointing = (truths: number): Step => {
+      const run = table([], ['eyes', 0], ['wings', 0]);
+      setSlips(run, { eyes: { lies: 1, truths }, wings: { lies: 1, truths } });
+      return { event: { type: 'points', claims: run.table.claims, shuffled: false }, run };
+    };
+    const [several, none] = [pointing(1), pointing(0)];
+    expect(topicsOf([several, none])).toContain('cornered');
+    expect(topicsOf([none, none])).not.toContain('cornered');
+    expect(topicsOf([none, several])).not.toContain('cornered');
+  });
+
   it('but on the first night of all nobody has to count, because her mouth only lies', () => {
     const run = table([], ['mouth', 0]);
     Object.assign(run, { gentle: true, night: 0 });
