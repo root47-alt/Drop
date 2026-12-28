@@ -3,7 +3,7 @@
 import { execFileSync as run } from 'node:child_process'; import fs from 'node:fs'; import path from 'node:path';
 const out = path.resolve(process.argv[2] ?? 'dist-phone'), src = path.resolve(process.env.AUDIO ?? 'public/audio'), tmp = path.join(out, 'audio'); const ff = (...a) => run('ffmpeg', ['-v', 'error', '-y', ...a]);
 run('npx', ['vite', 'build', '--outDir', out, '--emptyOutDir'], { stdio: 'inherit', env: { ...process.env, VITE_PHONE: '1' } }); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
-const m = JSON.parse(fs.readFileSync(path.join(src, 'manifest.json'), 'utf8')); const GROUPS = { low: ['bass', 'drums'], mid: ['keys', 'pluck', 'bells'], high: ['pad', 'hum'], tense: ['tension'], box: ['box'] };
+const m = JSON.parse(fs.readFileSync(path.join(src, 'manifest.json'), 'utf8')); const GROUPS = { low: ['bass', 'drums'], mid: ['keys', 'pluck', 'bells'], high: ['pad', 'hum'], box: ['box'] };
 for (const slot of ['music', 'amb']) for (const [name, t] of Object.entries(m[slot])) {
   const keys = Object.keys(t.stems), file = (k) => `${slot}_${name}_${k}.mp3`;
   if (keys.length > 4) { const groups = {}, stems = {}; for (const [g, all] of Object.entries(GROUPS)) { const l = all.filter((k) => keys.includes(k)); if (!l.length) continue; groups[g] = l; stems[g] = file(g); ff(...l.flatMap((k) => ['-i', path.join(src, t.stems[k])]), '-filter_complex', `amix=inputs=${l.length}:normalize=0:duration=longest`, '-ac', '1', '-ar', '44100', '-q:a', '5', path.join(tmp, file(g))); } const lost = keys.filter((k) => !Object.values(groups).flat().includes(k)); if (lost.length) throw new Error(`layers without a group: ${lost}`); t.stems = stems; t.groups = groups; }
