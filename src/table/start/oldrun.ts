@@ -14,19 +14,22 @@ function oldRun({ data: { table } }: Game): Run | null {
 }
 
 const whereItIs = (g: Game, { night }: Run): string => g.tr(TITLE.stillRunning, { n: night + 1 });
-const whatEndsIt = (g: Game): string =>
-  g.tr(isTheTryThatCounts(g.data) ? DAILY.newRunEndsIt : TITLE.newEndsOld);
 
 /** Beside the button that leads back. */
 export function noteAboutOldRun(g: Game): HTMLElement | string {
   const run = oldRun(g);
-  return run ? h('p.st-oldrun', null, h('b', null, whereItIs(g, run)), ' ', whatEndsIt(g)) : '';
+  if (!run) return '';
+  const whatItIs = isTheTryThatCounts(g.data) ? DAILY.thisOneCounts : TITLE.newEndsOld;
+  return h('p.st-oldrun', null, h('b', null, whereItIs(g, run)), g.tr(whatItIs));
 }
 
 /** Nobody throws a running run away by accident. */
 export async function mayStartAnew(g: Game): Promise<boolean> {
   const run = oldRun(g);
   if (!run) return true;
-  const sub = whatEndsIt(g);
-  return ask(g, whereItIs(g, run), g.tr(TITLE.newRun), g.tr(TITLE.keepOld), { sub, loss: true });
+  const whatEndsIt = isTheTryThatCounts(g.data) ? DAILY.newRunEndsIt : TITLE.newEndsOld;
+  return ask(g, whereItIs(g, run), g.tr(TITLE.newRun), g.tr(TITLE.keepOld), {
+    sub: g.tr(whatEndsIt),
+    loss: true,
+  });
 }
