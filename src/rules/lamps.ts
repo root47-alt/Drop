@@ -191,7 +191,7 @@ export const LAMPS = {
   lipstick: lamp({
     name: t('Lipstick lamp', 'Lámpara labial'),
     text: t(
-      'At the switch: amps x2 if you caught her mouth twice this round. Three times: x3...',
+      'Catch her mouth twice in a round: amps x2 at the switch. Three times: x3...',
       'Atrapa a su boca dos veces en una ronda: amperes x2 al bajar el interruptor. Tres: x3...',
     ),
     colour: 'red',
@@ -436,7 +436,7 @@ export const LAMPS = {
     name: t('Glass fuse', 'Fusible de vidrio'),
     text: t(
       'Lose a round: half of your light still reaches her, and no lamp goes out.',
-      'Si pierdes la ronda, aun así le llega la mitad de tu luz y ninguna lámpara se apaga.',
+      'Si pierdes la ronda, le llega la mitad de tu luz y no se apaga ninguna lámpara.',
     ),
     colour: 'mint',
     price: 3,
@@ -562,7 +562,7 @@ export const LAMPS = {
     name: t('Twin bulb', 'Foco gemelo'),
     text: t(
       'At the switch: +6 A for each lit lamp of your most common color.',
-      'Al bajar el interruptor: +6 A por cada lámpara prendida de tu color más común.',
+      'Al bajar el interruptor: +6 A por cada luz de tu color más común.',
     ),
     colour: 'violet',
     price: 4,
@@ -657,7 +657,7 @@ export const LAMPS = {
     name: t('Cuckoo clock', 'Reloj cucú'),
     text: t(
       'Every third pair of the night counts twice. Its lies count only once.',
-      'De cada tres pares de la noche, el tercero cuenta doble. Sus mentiras, solo una vez.',
+      'Los pares 3, 6, 9... de la noche cuentan doble. Sus mentiras, solo una vez.',
     ),
     colour: 'mint',
     price: 4,
@@ -730,7 +730,7 @@ export const LAMPS = {
     name: t('Bicycle lamp', 'Luz de bicicleta'),
     text: t(
       'Each round left over when she falls asleep: +2 A in every round from then on.',
-      'Cada ronda que sobra cuando se duerme: +2 A en cada ronda de ahí en adelante.',
+      'Cada ronda que te sobra en una noche: +2 A en cada ronda de ahí en adelante.',
     ),
     colour: 'mint',
     price: 3,
