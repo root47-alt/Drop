@@ -54,6 +54,12 @@ describe('what a tariff says', () => {
     expect(inTheShopAfter(0, from).shop!.notes.map((rules) => rules.length)).toEqual([1, 1]);
   });
 
+  it('every night that you win pays 1 dust less', () => {
+    const { before, from } = around('Every night that you win pays 1 dust less');
+    for (const night of [0, 4])
+      expect(inTheShopAfter(night, from).dust).toBe(inTheShopAfter(night, before).dust - 1);
+  });
+
   it('two house rules a night from the fourth night on', () => {
     const { before, from } = around('Two house rules a night from the fourth night on');
     const rulesInTheNights = (tariff: number): number[] =>
@@ -72,10 +78,8 @@ describe('what a tariff says', () => {
     const limit = (tariff: number): number => newRun(1, { tariff }).limit;
     const openBook = (tariff: number): number =>
       newRun(1, { tariff }).tonight.includes('openBook') ? 1.25 : 1;
-    const quarter = around('a quarter more light').from;
-    expect(limit(quarter)).toBe(Math.round(LIMITS[0] * 1.25 * openBook(quarter)));
-    const half = around('1.5 times as much light as in the normal week').from;
-    expect(limit(half)).toBe(Math.round(LIMITS[0] * 1.5 * openBook(half)));
+    const { from } = around('a quarter more light');
+    expect(limit(from)).toBe(Math.round(LIMITS[0] * 1.25 * openBook(from)));
   });
 
   it('when she asks, only one part of her points at a word', () => {

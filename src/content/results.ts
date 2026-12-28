@@ -161,21 +161,14 @@ export const WON_WITH_TARIFF: readonly Bark[] = [
   },
   {
     say: t(
-      "Not even the first card was free. And who's on the TABLE? Me.",
-      'Ni la primera carta era gratis. ¿Y quién acabó en la MESA? Yo.',
+      'I gave you LESS dust. And you made all THAT out of it?',
+      'Te di MENOS polvo. ¿Y de ahí sacaste todo ESO?',
     ),
-    pose: SHY,
+    pose: STARTLED,
   },
   {
     say: t('I made more room in my head. You FURNISHED it.', 'Hice más espacio en mi cabeza. Lo AMUEBLASTE.'),
     pose: BLANK,
-  },
-  {
-    say: t(
-      'I told all four of me to keep QUIET. One of us is a SNITCH.',
-      'Les dije a las cuatro: SILENCIO. Una me salió CHISMOSA.',
-    ),
-    pose: STARTLED,
   },
   {
     say: t(
@@ -193,9 +186,16 @@ export const WON_WITH_TARIFF: readonly Bark[] = [
   },
   {
     say: t(
-      'I can take half as much again. You brought THREE halves.',
-      'Aguanto la mitad más. Trajiste TRES mitades.',
+      'I told all four of me to keep QUIET. One of us is a SNITCH.',
+      'Les dije a las cuatro: SILENCIO. Una me salió CHISMOSA.',
     ),
-    pose: BLANK,
+    pose: STARTLED,
+  },
+  {
+    say: t(
+      "Not even the first card was free. And who's on the TABLE? Me.",
+      'Ni la primera carta era gratis. ¿Y quién acabó en la MESA? Yo.',
+    ),
+    pose: SHY,
   },
 ];
