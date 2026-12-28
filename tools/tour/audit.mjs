@@ -58,6 +58,9 @@ export function audit() {
     return false;
   }
 
+  /** The bill of the credits runs through the picture from below. */
+  const runsPast = (element) => !!element.closest('.cr-bill');
+
   /** So many pixels of it are cut off by what it lies in. Infinity: it is scrolled away and not on the screen at all. */
   function cutOff(element, box) {
     let most = 0;
@@ -73,7 +76,7 @@ export function audit() {
       if (isAway) return Infinity;
       most = Math.max(most, (edge.left - box.left) / scale, (box.right - edge.right) / scale);
       // A list that scrolls may cut a line in two.
-      if (holder.closest('[data-scroll]')) continue;
+      if (holder.closest('[data-scroll]') || runsPast(element)) continue;
       const above = (edge.top - box.top) / scale;
       const below = (box.bottom - edge.bottom) / scale;
       most = Math.max(most, above - SLACK.line, below - SLACK.line);
@@ -121,9 +124,16 @@ export function audit() {
     return matrix ? (size * Math.hypot(matrix.a, matrix.b)) / scale : size;
   }
 
+  /** Whatever has a place of its own (a price tag, a paper on a thread) hangs on its button on purpose. */
+  function hangsOnPurpose(element, button) {
+    for (let one = element; one !== button; one = one.parentElement)
+      if (styleOf(one).position === 'absolute') return true;
+    return false;
+  }
+
   function overItsButton(element, box) {
     const button = element.closest('button, .choice');
-    if (!button || element.matches('[class*=badge]')) return 0;
+    if (!button || hangsOnPurpose(element, button)) return 0;
     const edge = button.getBoundingClientRect();
     const slack = 4 * scale;
     const sideways = Math.max(edge.left - box.left, box.right - edge.right);
@@ -137,12 +147,9 @@ export function audit() {
     const size = sizeOf(element);
     if (size < SMALLEST) say(`small ${size.toFixed(0)}`);
     if (cut > SLACK.edge) say(`cut ${cut.toFixed(0)}`);
-    const isOutside =
-      left < -SLACK.edge ||
-      top < -SLACK.edge ||
-      right > STAGE.width + SLACK.edge ||
-      bottom > STAGE.height + SLACK.edge;
-    if (isOutside) say('off screen');
+    const isBeside = left < -SLACK.edge || right > STAGE.width + SLACK.edge;
+    const isAboveOrBelow = top < -SLACK.edge || bottom > STAGE.height + SLACK.edge;
+    if (isBeside || (isAboveOrBelow && !runsPast(element))) say('off screen');
     const over = overItsButton(element, box);
     if (over > SLACK.button) say(`over its button ${over.toFixed(0)}`);
   }
@@ -158,6 +165,17 @@ export function audit() {
   const airOf = ({ top, bottom }) => Math.min(AIR * (bottom - top), LARGEST_AIR);
   const areaOf = ({ left, right, top, bottom }) => (right - left) * (bottom - top);
 
+  /** One of them may end under the paper that carries the other one. */
+  function isOneUnderThePaper(a, b) {
+    const shared = {
+      left: Math.max(a.box.left, b.box.left),
+      right: Math.min(a.box.right, b.box.right),
+      top: Math.max(a.box.top, b.box.top),
+      bottom: Math.min(a.box.bottom, b.box.bottom),
+    };
+    return isCovered(a.element, shared) || isCovered(b.element, shared);
+  }
+
   function checkTwo(a, b) {
     if (belongTogether(a, b)) return;
     const width = Math.min(a.right, b.right) - Math.max(a.left, b.left);
@@ -165,7 +183,7 @@ export function audit() {
       Math.min(a.bottom - airOf(a), b.bottom - airOf(b)) - Math.max(a.top + airOf(a), b.top + airOf(b));
     if (width <= 3 || height <= 3) return;
     const share = (width * height) / Math.min(areaOf(a), areaOf(b));
-    if (share <= MAY_OVERLAP) return;
+    if (share <= MAY_OVERLAP || isOneUnderThePaper(a, b)) return;
     const [one, other] = [a, b].map(({ words }) => `"${words.slice(0, 34)}"`);
     found.add(`on top of each other ${(share * 100).toFixed(0)}%: ${one} and ${other}`);
   }
@@ -176,9 +194,8 @@ export function audit() {
   touchable.textContent = '* { pointer-events: auto !important }';
   document.head.append(touchable);
   const texts = [...textsOnScreen()];
-  touchable.remove();
-
   texts.forEach(checkOne);
   texts.forEach((a, nth) => texts.slice(nth + 1).forEach((b) => checkTwo(a, b)));
+  touchable.remove();
   return [...found];
 }

@@ -8,10 +8,12 @@ import { ENDING_IDS } from '../../src/rules/endings.ts';
 import { HOUSE_RULE_IDS } from '../../src/rules/houserules.ts';
 import { LAMP_IDS } from '../../src/rules/lamps.ts';
 import { FIRST_PLAN, newProfile, type Met, type Profile } from '../../src/rules/profile.ts';
-import { newRun } from '../../src/rules/run.ts';
+import type { Run } from '../../src/rules/model.ts';
+import { newRun, play } from '../../src/rules/run.ts';
 import { STICKER_IDS } from '../../src/rules/stickers.ts';
 import { TRICK_IDS } from '../../src/rules/tricks.ts';
 import type { SaveData } from '../../src/savefile.ts';
+import { newRobot, think } from '../run/robots.ts';
 
 /** Not everything: what is still missing looks different, and that has to be seen as well. */
 const most = <Thing>(list: readonly Thing[]): Thing[] => list.filter((_, nth) => nth % 4 !== 3);
@@ -46,8 +48,21 @@ const taught = [
 
 export const PLAYED_A_LOT: Partial<SaveData> = { v: 1, profile: PROFILE, taught };
 
-export const WITH_A_RUN: Partial<SaveData> = {
+/** A robot plays without a picture, so nobody has to wait for it in the browser. */
+function playedUntil(phase: Run['phase']): Run {
+  const run = newRun(8);
+  const robot = newRobot('glance', 'random', 8);
+  while (run.phase !== phase) play(run, think(run, robot));
+  return run;
+}
+
+const inTheMiddleOf = (table: Run): Partial<SaveData> => ({
   ...PLAYED_A_LOT,
-  table: newRun(8),
+  table,
   profile: beginRun(PROFILE, FIRST_PLAN),
-};
+});
+
+export const AT_THE_TABLE = inTheMiddleOf(newRun(8));
+export const AT_THE_COUNTER = inTheMiddleOf(playedUntil('shop'));
+/** The run is over, but its last picture has not been seen yet. */
+export const AT_THE_END = inTheMiddleOf(playedUntil('lost'));

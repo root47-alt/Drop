@@ -1,6 +1,7 @@
 /**
  * All lines of the game as a page to read and mark: node tools/review/make.ts <folder>
  * Writes index.html (page.html from this folder) and lines.json into it, chapter by chapter, one line of the game per row.
+ * The picture at the top is not made here: put a lumi.webp beside them.
  * A line has the same id as in tools/strings.ts. It is made of its words, so a mark stays with it for as long as nobody changes them.
  */
 import { createHash } from 'node:crypto';

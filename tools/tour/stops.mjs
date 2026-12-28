@@ -1,6 +1,6 @@
 /** Where the tour goes (tour.mjs): one stop for every page of the game. */
 import { ENDING_IDS } from '../../src/rules/endings.ts';
-import { PLAYED_A_LOT, WITH_A_RUN } from './saves.ts';
+import { AT_THE_COUNTER, AT_THE_END, AT_THE_TABLE, PLAYED_A_LOT } from './saves.ts';
 
 const NIGHTS = 7;
 const PAGES_OF_HOW_IT_WORKS = 5;
@@ -71,7 +71,7 @@ export const STOPS = {
   },
 
   async table(visitor) {
-    await visitor.open('', WITH_A_RUN);
+    await visitor.open('', AT_THE_TABLE);
     await visitor.go('continue');
     await visitor.until('window.game.spot === "table"');
     await visitor.wait(1);
@@ -79,7 +79,7 @@ export const STOPS = {
   },
 
   async pause(visitor) {
-    await visitor.open('', WITH_A_RUN);
+    await visitor.open('', AT_THE_TABLE);
     await visitor.go('continue');
     await visitor.until('window.game.spot === "table"');
     await visitor.key('Escape');
@@ -93,13 +93,18 @@ export const STOPS = {
     }
     await visitor.key('Escape');
     await visitor.wait(1);
-    await visitor.click('.pa-list button', 3);
-    await visitor.wait(1);
-    await visitor.see('giveup');
+    for (const [nth, question] of ['callitanight', 'giveup'].entries()) {
+      await visitor.click('.pa-list [data-danger]', nth);
+      await visitor.wait(1);
+      await visitor.see(question);
+      await visitor.key('Escape');
+      await visitor.wait(1);
+    }
   },
 
   async shop(visitor) {
-    await visitor.open('table=7&auto=reader&until=shop&fast');
+    await visitor.open('', AT_THE_COUNTER);
+    await visitor.go('continue');
     await visitor.until('window.game.spot === "shop"');
     await visitor.wait(2);
     await visitor.see('counter');
@@ -109,9 +114,10 @@ export const STOPS = {
   },
 
   async result(visitor) {
-    await visitor.open('table=3&auto=blind&fast');
-    await visitor.until('!!document.querySelector("[data-go=title]")');
-    await visitor.wait(5);
+    await visitor.open('', AT_THE_END);
+    await visitor.go('continue');
+    await visitor.read();
+    await visitor.wait(7);
     await visitor.see('bill');
   },
 
@@ -129,9 +135,8 @@ export const STOPS = {
     ENDING_IDS.map((id) => [
       `ending_${id}`,
       async (visitor) => {
-        await visitor.open(`table=7&end=${id}`);
+        await visitor.open(`table=7&end=${id}`, PLAYED_A_LOT);
         await visitor.read();
-        await visitor.see('picture');
       },
     ]),
   ),

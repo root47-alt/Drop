@@ -20,6 +20,8 @@ if (!folder) {
 const { lang = 'en,es', only, size = '1280x720' } = Object.fromEntries(rest.map((word) => word.split('=')));
 const [width, height] = size.split('x').map(Number);
 const PATIENCE_MS = 60_000;
+/** The game never moves on by more than a twentieth of a second from one frame to the next. */
+const SLOWEST = 20;
 
 let pictures = 0;
 let remarks = 0;
@@ -53,7 +55,12 @@ class Visitor {
     for (const fault of await this.page.evaluate(audit)) remark(name, fault);
   }
 
-  wait = (seconds) => this.page.waitForTimeout(seconds * 1000);
+  /** On a slow computer it takes longer, so that nothing is photographed half done. */
+  async wait(seconds) {
+    const frames = seconds * SLOWEST;
+    await Promise.all([this.page.waitForTimeout(seconds * 1000), this.page.evaluate(framesGoBy, frames)]);
+  }
+
   key = (name) => this.page.keyboard.press(name);
   /** The title, the pages and the menus: every button that leads on has a data-go. */
   go = (id) => this.click(`[data-go="${id}"]`);
@@ -83,6 +90,9 @@ class Visitor {
 // ---------------------------------------------------------------- what follows runs inside the page
 const isThere = ([css, nth]) =>
   [...document.querySelectorAll(css)].filter((button) => button.checkVisibility()).length > nth;
+async function framesGoBy(many) {
+  for (let nth = 0; nth < many; nth++) await new Promise(requestAnimationFrame);
+}
 const pressIt = ([css, nth]) =>
   [...document.querySelectorAll(css)].filter((button) => button.checkVisibility())[nth].click();
 

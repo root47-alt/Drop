@@ -151,7 +151,7 @@ Tools that look at the game need a running one (`npm run dev`, or another addres
 | `node tools/strings.ts`, `node tools/fonts.mjs` | translations, and the letters they need. See `TRANSLATING.md` |
 | `tools/audio/` | the programs that make every sound (Python). They read their samples from the folder in `MGB_SAMPLES` and keep what is half done in `MGB_TMP`. See `AUDIO.md` |
 
-Three pages show single things while `npm run dev` is running: `lab.html` (Lumi in any pose and light), `lab-face.html` (her face from near, `?mouth=grin,open&eyes=sly`), `lab-logo.html` (what is drawn as SVG).
+Three pages show single things while `npm run dev` is running: `lab.html` (Lumi in any pose and light, `?hands=chin&eyes=sly`), `lab-face.html` (her face from near, `?only=sly,wide&mouths=grin,pout`), `lab-logo.html` (what is drawn as SVG).
 
 ## 8. Rules
 

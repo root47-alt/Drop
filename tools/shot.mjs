@@ -2,7 +2,7 @@
  * One picture of any page. It needs the development server (npm run dev):
  *
  *   node tools/shot.mjs <picture.png> "?table=7&visit=1" [width height] [milliseconds to wait]
- *   node tools/shot.mjs <picture.png> "lab.html?pose=chin"
+ *   node tools/shot.mjs <picture.png> "lab.html?hands=chin"
  */
 import { BASE, listen, openBrowser, ready } from './browser.mjs';
 
