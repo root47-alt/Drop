@@ -35,6 +35,7 @@ export async function flopDown(table: CardTable, { overload, dust }: Flops): Pro
   sounds.flop(FALL_MS);
   await g.wait(FALL_MS);
   sleeper.fallAsleep();
+  hud.sweepAway();
   g.world.shake(1.2);
   g.world.dust(70);
   hud.floats.banner(g.tr(TABLE.asleep), ASLEEP_AT, 'gold', 1900);

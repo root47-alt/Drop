@@ -1,5 +1,6 @@
 /** Lets the lamps answer: every lamp that has something to say at a moment does so, from left to right. */
 import { lampKind, type Flare, type LampId, type Moment } from './lamps.ts';
+import { multiplyAmps } from './meter.ts';
 import type { Lamp, LampChange, Round, Run, Session } from './model.ts';
 import { rollBelow } from './random.ts';
 import { actingLamp, darkSockets, isKissed, isLit } from './sockets.ts';
@@ -111,9 +112,8 @@ class Answer implements Flare {
     this.change.amps += more;
   }
 
-  /** Amps stay whole numbers. What does not fit is rounded up, in your favour. */
   times(factor: number): void {
-    this.round.meter.amps = Math.ceil(this.round.meter.amps * factor);
+    multiplyAmps(this.round.meter, factor);
     this.change.times *= factor;
   }
 

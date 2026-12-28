@@ -1,18 +1,35 @@
-"""Makes the icon files of the desktop program from build-res/icon.png (square, 1024 x 1024, with transparency).
+"""Makes the icon files of the desktop program from two square pictures of 1024 x 1024 pixels.
 
     python3 build-res/icons.py      needs Pillow: pip install pillow
 
-icon.ico is for Windows, icon.icns for macOS, icon.png itself for Linux. The picture is still a placeholder, the moth
-from the back of the cards: put the final one in its place under the same name, run this, commit the three files.
+icon.png       Lumi behind her cards. For every size from 48 pixels up; Linux takes this file itself.
+icon-small.png the same, closer: only her eyes and the grin. For 16 to 40 pixels, where more would be mush.
+
+icon.ico is for Windows, icon.icns for macOS. After a change of a picture: run this, commit all the files.
 """
 from pathlib import Path
 
 from PIL import Image
 
+BIG = (256, 128, 96, 64, 48)
+SMALL = (40, 32, 24, 20, 16)
+
 here = Path(__file__).parent
-icon = Image.open(here / 'icon.png').convert('RGBA')
-assert icon.width == icon.height >= 512, 'icon.png has to be square, better 1024 x 1024'
-# Every size on its own, from big to small: Windows shows 16 to 48 in lists and in the taskbar, 256 on the desktop.
-icon.save(here / 'icon.ico', sizes=[(s, s) for s in (256, 128, 64, 48, 40, 32, 24, 20, 16)], bitmap_format='bmp')
-icon.resize((1024, 1024), Image.LANCZOS).save(here / 'icon.icns')
+
+
+def picture(name):
+    image = Image.open(here / name).convert('RGBA')
+    assert image.width == image.height >= 512, f'{name} has to be square, better 1024 x 1024'
+    return image
+
+
+def in_size(image, size):
+    return image.resize((size, size), Image.LANCZOS)
+
+
+icon, icon_small = picture('icon.png'), picture('icon-small.png')
+first, *others = [in_size(icon, size) for size in BIG] + [in_size(icon_small, size) for size in SMALL]
+sizes = [(size, size) for size in BIG + SMALL]
+first.save(here / 'icon.ico', sizes=sizes, append_images=others, bitmap_format='bmp')
+in_size(icon, 1024).save(here / 'icon.icns')
 print('icon.ico and icon.icns are new')

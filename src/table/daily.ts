@@ -9,13 +9,14 @@ import { btn, cap, lettering } from '../ui/parts.ts';
 import { calendarSheet } from './daily/calendar.ts';
 import { RulesOfTheDay, SlipOfTheDay } from './daily/papers.ts';
 import { todayOf, type Today } from './daily/today.ts';
-import { mayStartAnew, resumeRun, startPlan } from './flow.ts';
+import { resumeRun, startPlan } from './flow.ts';
 import { drawnCurtain } from './frame/drawncurtain.ts';
 import { Garland } from './frame/garland.ts';
 import { loadLampMeasures } from './frame/hanglamp.ts';
 import { FrameSounds } from './frame/sounds.ts';
 import { flipTheSwitch, setTheScene } from './start/beforearun.ts';
 import { LightSwitch } from './start/lightswitch.ts';
+import { mayStartAnew, noteAboutOldRun } from './start/oldrun.ts';
 import { HerOpinion } from './start/opinion.ts';
 import { extraOf } from './start/stringrow.ts';
 import './daily.css';
@@ -66,6 +67,7 @@ class DailyPage {
       new SlipOfTheDay(g, today).el,
       new RulesOfTheDay(g, today).el,
       btn(g.tr(START.back), () => this.goBack(), { seed: 8, cls: 'st-back', go: 'title', key: 'back' }),
+      today.running ? '' : noteAboutOldRun(g),
       this.lights.el,
       h('span.st-keys.go', null, cap('ok')),
     );

@@ -3,7 +3,7 @@ import { t } from '../content/t.ts';
 /** Every word of the title, the pause sheet, the options and the album. Paper is always true. Her mouth may show off, her handwriting may not. */
 export const M = {
   // ---- the keys, where they have a name
-  keyOk: t('Enter', 'Enter'), keyBack: t('Backspace', 'Retroceso'), skip: t('Skip', 'Saltar'), really: t('Really? Once more', '¿De verdad? Otra vez'), toAlbum: t('Back to the album', 'Volver al álbum'),
+  keyOk: t('Enter', 'Enter'), keyLight: t('Space', 'Espacio'), keyBack: t('Backspace', 'Retroceso'), skip: t('Skip', 'Saltar'), really: t('Really? Once more', '¿De verdad? Otra vez'), toAlbum: t('Back to the album', 'Volver al álbum'),
   // ---- what was said tonight, on a roll of paper. The three headings are in her hand, so they are true
   said: t('What did she say?', '¿Qué dijo?'), rollHead: t('everything we said tonight. word for word.', 'todo lo que nos dijimos esta noche. palabra por palabra.'), rollMore: t('the rest is in the bathroom.', 'lo demás está en el baño.'), rollNone: t('nothing yet. give me a minute.', 'todavía nada. dame un minuto.'),
   // ---- the lipstick in your hand
