@@ -2,11 +2,35 @@
  * What lies on the card table says in one line what it is, as soon as the mouse rests on it.
  * Always true, and in the same words as the lessons (lessons.ts). Which paper hangs where: src/table/explaining.ts.
  */
+import type { T } from '../engine/i18n.ts';
+import type { StickerId } from '../rules/stickers.ts';
 import { t } from './t.ts';
 
 export const EXPLAIN = {
   /** One of your own pictures. */
   picture: t('This pair gives {n} V.', 'Este par da {n} V.'),
+  /** One that wears a sticker. In the shop it says where to stick it (src/rules/stickers.ts), here it is on the picture already. */
+  stuckOn: {
+    bolt: t('This pair: +{volts} V.', 'Este par: +{volts} V.'),
+    star: t('This pair: +{amps} A.', 'Este par: +{amps} A.'),
+    glitter: t('This pair pays {dust} dust.', 'Este par da {dust} de polvo.'),
+    corner: t('You always see this picture in her fan.', 'En su abanico siempre ves esta imagen.'),
+    magnet: t('This picture is in her fan every round.', 'Esta imagen está siempre en su abanico.'),
+    bell: t(
+      'This pair counts twice. Its lies count only once.',
+      'Este par cuenta doble. Sus mentiras, solo una vez.',
+    ),
+    lips: t('A lie about this card counts twice.', 'Una mentira sobre esta carta cuenta doble.'),
+    umbrella: t(
+      'Make this pair, and the next Blackout of the round drips off you.',
+      'Haz este par, y el próximo Apagón de la ronda te resbala.',
+    ),
+  } satisfies Record<StickerId, T>,
+  /** You have made the pair with the umbrella. */
+  umbrellaIsUp: t(
+    'The next Blackout of this round drips off you.',
+    'El próximo Apagón de esta ronda te resbala.',
+  ),
   /** House rule `cleanBacks`. */
   noStickers: t('Tonight it does nothing.', 'Esta noche no hace nada.'),
 
