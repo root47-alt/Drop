@@ -3,6 +3,7 @@
  *
  *   node tools/run/measure.ts 200 newcomer reader builder expert   whole runs of each robot
  *   node tools/run/measure.ts 200 expert tariff=3 from=5000     another tariff, other seeds
+ *   node tools/run/measure.ts 200 builder start=birthday        another string of lights
  *   node tools/run/measure.ts 200 expert new                    only what a new player can find
  *   node tools/run/measure.ts 200 reader limits=60,150,400,1000,2300,5500,13000   other nights
  *   node tools/run/measure.ts 400 lamps                         what every single lamp is worth

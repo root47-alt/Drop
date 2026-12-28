@@ -46,7 +46,7 @@ Every run ends in one of fourteen painted pictures, and which one depends on how
 
 **Tariffs:** a won run opens the next one. Each of them changes one thing and keeps what the ones before it brought (`tariffs.ts`):
 1. The normal week.
-2. House rules from the very first night on, and two of them from the fourth.
+2. Every night has two house rules, even the very first one.
 3. Every night has one round less.
 4. Every night that you win pays 1 dust less.
 5. If she stays awake, she takes two lamps home.

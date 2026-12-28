@@ -7,7 +7,7 @@ import { startNight } from './night.ts';
 import { pickSome, shuffle } from './random.ts';
 import { isLit } from './sockets.ts';
 import { STICKER_IDS, stickerKind } from './stickers.ts';
-import { termsOf } from './tariffs.ts';
+import { rulesPerNight } from './tariffs.ts';
 import { trickKind } from './tricks.ts';
 
 export const LAMPS_ON_THE_COUNTER = 4;
@@ -86,12 +86,11 @@ function putOutFreshGoods({ random, shop, fresh }: Run, canMakeRoom: boolean): v
   shop.fresh.tricks.push(shop.trick);
 }
 
-/** She writes two notes and you choose one, the kinder note first. On the hardest nights there are two rules on each. */
+/** She writes two notes and you choose one, the kinder note first. On the harder tariffs there are two rules on each. */
 function writeNotes(run: Run): HouseRuleId[][] {
   const night = run.night + 1;
-  const { one, two } = termsOf(run.tariff).houseRulesFrom;
-  if (night < one) return [[]];
-  const count = night < two ? 1 : 2;
+  const count = rulesPerNight(run.tariff, night);
+  if (count === 0) return [[]];
   const possible = possibleRules(run, night);
   const fresh = possible.filter((id) => !run.pastRules.includes(id));
   const rules = pickSome(run.random, fresh.length >= count * 2 ? fresh : possible, count * 2);
