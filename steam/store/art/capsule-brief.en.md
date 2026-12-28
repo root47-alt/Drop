@@ -12,7 +12,7 @@ Then send what stands between the two lines, together with `pictures/main_1232x7
 
 **What has to stay**
 
-- The grin is on the cards, and her real mouth is hidden behind them. Her mouth is the part of her that lies.
+- The grin is on the cards, and her real mouth is hidden behind them. Her mouth is the part of her that lies most.
 - Her eyes go to the bulb.
 - An adult woman, tall, with adult hands: two arms, two hands, five fingers each, black nails.
 - Long pale mint hair with ink-black shadows, pink eyes with a spiral, a black clip shaped like a crescent moon, big pink feather antennae, cream and pale green wings with a black dot and a pink ring.

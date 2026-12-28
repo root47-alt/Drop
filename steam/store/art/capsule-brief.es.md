@@ -12,7 +12,7 @@ En ese caso, manda lo que está entre las dos líneas junto con `pictures/main_1
 
 **Lo que se tiene que quedar**
 
-- La sonrisa está en las cartas, y su boca de verdad queda escondida detrás. La boca es la parte de ella que miente.
+- La sonrisa está en las cartas, y su boca de verdad queda escondida detrás. La boca es la parte de ella que más miente.
 - Los ojos van al foco.
 - Una mujer adulta, alta, con manos de adulta: dos brazos, dos manos, cinco dedos en cada una, uñas negras.
 - Pelo largo, menta pálido, con sombras negras de tinta; ojos rosas con espiral; un broche negro en forma de luna creciente; antenas grandes y rosas, como plumas; alas crema y verde pálido con un punto negro y un anillo rosa.
