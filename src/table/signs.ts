@@ -15,7 +15,6 @@ import type { CardTable } from './cardtable.ts';
 import { stepReached } from './hud/headgauge.ts';
 import type { Step } from './hud/prize.ts';
 import { isCornered } from './nerves.ts';
-import { trueSum } from './truesum.ts';
 import { weatherOf } from './weather.ts';
 
 /** The power that is left while the contact is loose. */
@@ -108,6 +107,7 @@ export class Signs {
     this.nerves(false);
     this.letItSnow(false);
     hud.head.putOut();
+    hud.layOut();
     g.world.full = g.world.dawn = g.world.rain = 0;
     g.world.holdsOnTo = null;
     strand.touched = null;
@@ -147,7 +147,6 @@ export class Signs {
     const missingPairs = pairsBeforeTheSwitch(run) - run.table.pairs;
     head.promise(afterSwitch(run).head);
     meter.show(run);
-    meter.showMissing(run.limit - trueSum(run).head, run.round === run.rounds - 1);
     if (missingPairs > 0) meter.prize.missingPairs(missingPairs);
     else this.showPrize(run);
   }

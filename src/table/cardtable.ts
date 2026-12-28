@@ -86,6 +86,7 @@ export class CardTable {
     strand.show(run);
     hud.show(run);
     hud.el.classList.remove('gone');
+    hud.layOut();
     mood.show(run.head, run.limit);
     this.g.world.lumi.hands = 'cards';
     fan.lay(run.table.fan);

@@ -473,6 +473,19 @@
     0 4px 0 var(--ink),
     0 0 14px #000;
 }
+/* With keys or a pad in your hands it says which one flips it. */
+.tb-switch .kc {
+  position: absolute;
+  left: 104px;
+  bottom: -30px;
+  color: var(--ink);
+  background: var(--cream);
+  translate: -50% 0;
+  rotate: -2deg;
+}
+.tb-switch:disabled .kc {
+  visibility: hidden;
+}
 .tb-switch:enabled {
   filter: drop-shadow(0 0 16px rgba(255, 200, 97, 0.55));
 }
@@ -583,6 +596,23 @@
 .tb.dark .tb-switch.sel:enabled,
 .tb.dark button.tb-trick.sel:not(.idle) {
   filter: brightness(0.9) drop-shadow(0 0 3px #ff3d8b) drop-shadow(0 0 12px #ff3d8b);
+}
+/* A paper about a deed that comes up now lies in the same dark, but it can still be read. */
+:root:has(.tb.dark) .fr-deeds {
+  filter: brightness(0.6);
+}
+/* She has fallen asleep on the table, so hard that the papers of the round slip off it. The switch has done its work. */
+.tb.swept > :is(.tb-night, .tb-slips, .tb-meter) {
+  opacity: 0;
+  transition:
+    opacity 0.3s ease-in,
+    translate 0.3s ease-in;
+}
+.tb.swept > :is(.tb-night, .tb-slips) {
+  translate: -70% 24px;
+}
+.tb.swept > .tb-meter {
+  translate: 60% 24px;
 }
 /* The run is over: only she is left, and what she has to say about it. */
 .tb.gone > :not(.tb-say, .tb-write, .tb-asleep) {
