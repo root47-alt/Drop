@@ -218,9 +218,9 @@ export class Mood {
     this.look({ eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' });
   }
 
-  /** So excited that nothing on her keeps still. */
+  /** So excited that nothing on her keeps still. Only the hands below your mouse do, or the card would slip away from it. */
   fidget(): void {
-    this.lumi.rock();
+    if (!this.g.world.isFanStill) this.lumi.rock();
     this.lumi.shiver(0.8);
     this.lumi.flutter(0.4);
   }
