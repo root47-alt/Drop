@@ -98,6 +98,11 @@ export class HerSounds extends CounterSounds {
     if (!isBig) this.hum('proud', 0.6, 300);
   }
 
+  /** You come back to a question that has waited for you in the dark: the band is as far away as when you left. */
+  stillInTheDark(): void {
+    this.music.holdBreath(true);
+  }
+
   /** Her lips get a picture of their own. */
   laugh(): void {
     this.hum('laugh', 0.7);
