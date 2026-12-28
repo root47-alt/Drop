@@ -31,7 +31,6 @@ import type { Game } from '../../game.ts';
 import { lampKind, type LampId } from '../../rules/lamps.ts';
 import type { Run } from '../../rules/model.ts';
 import { NIGHTS } from '../../rules/night.ts';
-import { FUSE_PRICE } from '../../rules/shop.ts';
 import { stickerKind, type StickerId } from '../../rules/stickers.ts';
 import { trickKind, type TrickId } from '../../rules/tricks.ts';
 import type { Till } from './till.ts';
@@ -89,8 +88,8 @@ export class Watt {
     this.say(this.oneOf(`sticker.${id}`, STICKER_LINES[id]), name, `${price}`);
   }
 
-  sellsFuse(): void {
-    this.say(this.oneOf('fuse', FUSE_LINES), SHOP.fuse, `${FUSE_PRICE}`);
+  sellsFuse(price: number): void {
+    this.say(this.oneOf('fuse', FUSE_LINES), SHOP.fuse, `${price}`);
   }
 
   sellsKiss(price: number): void {
