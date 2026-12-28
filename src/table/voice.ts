@@ -129,12 +129,12 @@ export class Voice {
     await this.bubble.untilRead();
   }
 
-  /** Nobody is playing any more, so for once there is time. After the last night the result page lets her talk. */
+  /** Nobody is playing any more, so for once there is time. */
   private async saysGoodNight(): Promise<void> {
     await this.bubble.untilRead();
     if (this.isAbout('still sober')) await this.table.lessons.tell('fuse');
     const flop = this.steps.map(({ event }) => event).find((event) => event.type === 'she flops');
-    if (!flop || this.isAbout('won')) return;
+    if (!flop) return;
     this.table.g.dir.hold();
     const { lessons } = this.table;
     lessons.explain('sleep');
