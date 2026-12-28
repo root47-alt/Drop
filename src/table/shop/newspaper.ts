@@ -22,7 +22,7 @@ const FACE_AT: Readonly<Record<string, number>> = {
   d1b: 56,
   d2a: 54,
   d3a: 66,
-  d3b: 24,
+  d3b: 57,
   d4a: 58,
   d5a: 64,
   shop: 38,
