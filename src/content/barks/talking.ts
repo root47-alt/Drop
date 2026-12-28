@@ -51,6 +51,21 @@ export const rightWord: Barks = {
       say: t("How did you know THAT one? It's my favorite.", '¿Cómo supiste ESA? Es mi favorita.'),
       pose: STARTLED,
     },
+    { say: t('Returns? Without a RECEIPT?', '¿Devoluciones? ¿Sin TICKET?'), pose: STARTLED },
+    {
+      say: t(
+        "I was sure you'd say the other one. So was the CARD.",
+        'Yo juraba que dirías la otra. La CARTA también.',
+      ),
+      pose: SHY,
+    },
+    {
+      say: t(
+        "Fine, I'll take it. But it sleeps on the COUCH.",
+        'Bueno, me la llevo. Pero duerme en el SILLÓN.',
+      ),
+      pose: HURT,
+    },
   ],
   giggly: [
     {
@@ -61,6 +76,14 @@ export const rightWord: Barks = {
       say: t('You win. I get the CARD. ...Wait.', 'Ganas tú. Yo me quedo la CARTA. ...Espera.'),
       pose: LAUGHING,
     },
+    {
+      say: t(
+        'That word tickles! Say it to the LAMP, too.',
+        '¡Esa palabra hace cosquillas! Dísela a la LÁMPARA.',
+      ),
+      pose: LAUGHING,
+    },
+    { say: t("You're right! Did you read my LIPS?", '¡Le atinaste! ¿Me leíste los LABIOS?'), pose: STARTLED },
   ],
   dizzy: [
     {
@@ -71,6 +94,11 @@ export const rightWord: Barks = {
       write: t('i like it when you say that.', 'me gusta cuando dices eso.'),
       pose: SOFT,
     },
+    {
+      say: t('Come home, little card.~ All is FORGIVEN.', 'Ven a casa, cartita.~ Ya te PERDONÉ.'),
+      pose: CONTENT,
+    },
+    { write: t("i'd have said the same one.", 'yo habría dicho la misma.'), pose: SOFT },
   ],
 };
 

@@ -12,6 +12,15 @@ export const bribe: Barks = {
       pose: STRICT,
     },
     { say: t("We don't take dust from STRANGERS!", '¡No se acepta polvo de EXTRAÑOS!'), pose: STARTLED },
+    { say: t("And I've been paying them in BUTTONS!", '¡Y yo que les pagaba con BOTONES!'), pose: STARTLED },
+    { say: t('That is NOT how I raised them.', 'Yo no las eduqué ASÍ.'), pose: HURT },
+    {
+      say: t(
+        'Who else in here takes dust? Show of HANDS.',
+        '¿Quién más acepta polvo aquí? Levanten la MANO.',
+      ),
+      pose: STRICT,
+    },
   ],
   giggly: [
     {
@@ -55,6 +64,15 @@ export const askedAgain: Barks = {
     { say: t("That's what you get for FEEDING it.", 'Eso pasa por darle de COMER.'), pose: SMUG },
     { say: t('This card LIKES you, sweetie.', 'Esta carta te tiene CARIÑO, mi cielo.'), pose: BEAMING },
     { say: t('How many of these do you WANT?', '¿Cuántas de estas QUIERES?'), pose: STRICT },
+    { say: t('That card knows the way by NOW.', 'Esa carta ya se sabe el CAMINO.'), pose: SMUG },
+    { say: t("Didn't we just put this one AWAY?", '¿No acabamos de GUARDAR esta?'), pose: STRICT },
+    {
+      say: t(
+        'Mommy would like you to meet some OTHER cards.',
+        'A Mami le gustaría presentarte a OTRAS cartas.',
+      ),
+      pose: BEAMING,
+    },
   ],
   giggly: [
     { say: t('We did this one already!~ I LIKED it.', '¡Esta ya la hicimos!~ Me GUSTÓ.'), pose: LAUGHING },

@@ -61,12 +61,13 @@ export class Looking {
   /** The switch says what it does, and the lamps that wait for it light up. */
   atSwitch(): void {
     const { hud, strand, mood, run, g } = this.table;
+    const { lever, room } = hud.meter;
     const sum = trueSum(run);
     this.away();
     strand.point(sum.sockets);
-    mood.watch(middleOf(g, hud.meter.lever));
+    mood.watch(middleOf(g, lever));
     const text = g.tr(EXPLAIN.switch, { watts: watts(sum.watts) });
-    this.tips.thing({ text, box: boxOf(g, hud.meter.lever), side: 'left' });
+    this.tips.thing({ text, box: { ...boxOf(g, lever), left: room.left }, side: 'left' });
   }
 
   atCard(card: number): void {

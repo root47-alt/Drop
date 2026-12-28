@@ -82,6 +82,15 @@ describe('what is worth talking about', () => {
     expect(weightOf('lostEverything', losing(20_000))).toBe('always');
   });
 
+  it('a wrong word, or the light that it costs you: she takes any of the two', () => {
+    const run = table(['eyes', 3]);
+    run.table.meter = { volts: 5, amps: 10 };
+    takeCard(run, 'blackout');
+    const wrong = run.table.rightWord === 'mine' ? 'yours' : 'mine';
+    const [group] = momentsIn(playInSteps(run, { do: 'say', word: wrong }));
+    expect(group.map(({ topic }) => topic)).toEqual(expect.arrayContaining(['wrongWord', 'lostSmall']));
+  });
+
   it('a night that she survives, with a lamp for her or without one', () => {
     const lastRound = (lamps: LampId[]): Step[] => {
       const run = tableWith(lamps);

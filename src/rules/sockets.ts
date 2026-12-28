@@ -21,12 +21,11 @@ export const copiesItsNeighbour = (id: LampId): boolean => id in NEIGHBOUR;
 
 /** The lamp whose work is done in this socket. Two that copy each other do nothing. */
 export function actingLamp(run: Run, socket: number): Lamp | null {
-  const asked = new Set<number>();
-  for (let at = socket; !asked.has(at);) {
+  let at = socket;
+  for (let steps = 0; steps < run.sockets.length; steps++) {
     const lamp = workingLamp(run, at);
     const step = lamp && NEIGHBOUR[lamp.id];
     if (!step) return lamp;
-    asked.add(at);
     at += step;
   }
   return null;
