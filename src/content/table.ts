@@ -75,6 +75,8 @@ export const TABLE = {
   inARow: t('{n} in a row!', '¡{n} seguidas!'),
   /** Every picture is out of her hand. Lamps and house rules call it by the same name. */
   jackpot: t('Jackpot!', '¡Premio mayor!'),
+  /** Enough, and more light than you have ever sent at once. */
+  record: t('New record!', '¡Nuevo récord!'),
   blackout: t('Blackout!', '¡Apagón!'),
   chargeLost: t('All your light is gone', 'Se fue toda tu luz'),
   /** Rubber gloves and the glass fuse save half of it. */
@@ -86,7 +88,7 @@ export const TABLE = {
   freeOne: t('That one was free', 'Esa fue gratis'),
   /** On the paper of a trick, before it is used up. */
   useTrick: t('Use it now', 'Usarlo ya'),
-  giveLamp: t('Give her this light', 'Darle esta luz'),
+  giveLamp: t('Give her this lamp', 'Darle esta lámpara'),
   giveLampWhy: t(
     'The lamp is hers for good. But until your next card, every tag is true.',
     'Se queda con la lámpara. Pero hasta tu próxima carta, todos los papelitos dicen la verdad.',

@@ -9,10 +9,13 @@ import { PINK } from '../../ui/scrawl.ts';
 import { PriceTag } from '../shop/pricetag.ts';
 import { markPicture } from '../slipmarks.ts';
 import { mustBeTrue, mustLie } from '../tags.ts';
+import { middleOf } from './middleof.ts';
 
 /** With many lamps of one colour a part gets many marks. They become smaller, so that all of them stay on the paper. */
 const LARGEST_MARK = 46;
 const ROOM_FOR_MARKS = 238;
+
+const TREMBLE: Keyframe[] = [0, -5, 5, -4, 3, 0].map((x) => ({ translate: `${x}px 0` }));
 
 /** Rows that can be pressed. With a price, a tag hangs on their edge. */
 export interface RowOffer {
@@ -57,6 +60,17 @@ export class SlipSheet {
     row.classList.toggle('silent', lies + truths === 0);
     row.classList.toggle('must-lie', mustLie({ lies, truths }));
     row.classList.toggle('must-be-true', mustBeTrue({ lies, truths }));
+  }
+
+  /** Where the notebook lies, on the stage. */
+  get middle(): [x: number, y: number] {
+    return middleOf(this.g, this.el);
+  }
+
+  /** The pink rows tremble one after the other: nothing else is left in them. */
+  shiver(): void {
+    const pink = PARTS.map((part) => this.rows[part]).filter((row) => row.matches('.must-lie'));
+    pink.forEach((row, nth) => row.animate(TREMBLE, { duration: 420, delay: nth * 60 }));
   }
 
   /** House rules: these parts say nothing all night, so nobody has to count what they have left. */

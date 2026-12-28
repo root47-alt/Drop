@@ -9,7 +9,7 @@ import { playInSteps, startInSteps, type Step } from '../../src/table/steps.ts';
 import { Choosing, type Planned } from '../../src/table/voice/choosing.ts';
 import type { Moment } from '../../src/table/voice/moment.ts';
 import { momentsIn } from '../../src/table/voice/moments.ts';
-import { roomFor } from '../../src/table/voice/room.ts';
+import { roomFor, withRoomForWords } from '../../src/table/voice/room.ts';
 import { layCards, letPoint, tableWith, type CardName } from '../rules/table.ts';
 
 const FAN: readonly CardName[] = ['key', 'cat', 'bell', 'blackout'];
@@ -192,6 +192,9 @@ describe('where her words stand', () => {
     expect(roomFor('say', { ...nothing, hands: 'wave' }).side).toBe('left');
     expect(roomFor('say', { ...nothing, hands: 'hold' }).side).toBe('right');
     expect(roomFor('write', { ...nothing, hands: 'hold' }).side).toBe('right');
+    // With both hands up there would be no side left.
+    const { hands } = withRoomForWords({ eyes: 'happy', hands: 'cheer' });
+    expect(roomFor('say', { ...nothing, hands }).side).toBe('left');
   });
 
   it('and not behind the paper of a lamp, whatever else is in the way', () => {

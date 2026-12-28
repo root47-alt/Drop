@@ -55,6 +55,16 @@ export const inHerFingers = (gfx: Gfx, { tex, w, h }: LampPicture): Held => ({
   cord: pieceOfCord(gfx),
 });
 
+/** She is cornered (nerves.ts) and does not know what to do with her mouth. */
+const NERVOUS: Pose = { mouth: 'wobble' };
+/** Where she looks instead of at you: at her lamps, at the wall over there. Never at a card. */
+const ASIDE = [
+  { x: -1.1, y: -1.2 },
+  { x: 1.2, y: -0.9 },
+  { x: 1.4, y: 0.1 },
+] as const;
+const GLANCE_MS = 420;
+
 const ASLEEP: Pose = { eyes: 'closed', mouth: 'smile', ant: 'droop', wings: 'droop', body: 'flop' };
 
 /** How a part of her looks while a house rule keeps it silent. */
@@ -75,6 +85,8 @@ export class Mood {
   private face: Pose = {};
   /** Tonight this part of her does not move, whatever she says or feels. */
   private frozen: Pose = {};
+  /** She has nothing but lies left, and it shows. */
+  isNervous = false;
 
   constructor(private readonly g: Game) {}
 
@@ -105,8 +117,13 @@ export class Mood {
     lumi.dizzy = this.stage.dizzy;
     lumi.blush = this.stage.blush;
     lumi.tilt(0);
-    this.look(this.stage.pose);
+    this.look(this.ordinary);
     this.light([]);
+  }
+
+  /** Her face while nothing happens. */
+  private get ordinary(): Pose {
+    return this.isNervous ? { ...this.stage.pose, ...NERVOUS } : this.stage.pose;
   }
 
   /** While she holds her cards, her hands have nothing else to do. */
@@ -125,7 +142,7 @@ export class Mood {
   /** She has finished. The parts that point at a card go on pointing, the rest looks the way she feels. */
   relax(pointing: readonly Part[]): void {
     this.face = {};
-    const { eyes, mouth, ant, wings } = this.stage.pose;
+    const { eyes, mouth, ant, wings } = this.ordinary;
     this.look({
       ...(!pointing.includes('eyes') && { eyes }),
       ...(!pointing.includes('mouth') && { mouth }),
@@ -139,9 +156,19 @@ export class Mood {
     for (const part of PARTS) this.lumi.hot[part] = parts.includes(part) ? 1 : 0;
   }
 
-  /** Her eyes follow a place on the stage, or nothing in particular. */
+  /** Her eyes follow a place on the stage. Without one they follow your mouse. */
   watch(place: readonly [x: number, y: number] | null): void {
     this.lumi.gaze = place && { x: (place[0] - 960) / 330, y: Math.min(1, (place[1] - 430) / 260) };
+  }
+
+  /** For a moment she looks somewhere else. Never while you look at something: that would only seem to mean something. */
+  async glanceAside(): Promise<void> {
+    const { lumi } = this;
+    if (lumi.gaze) return;
+    const aside = ASIDE[Math.floor(Math.random() * ASIDE.length)];
+    lumi.gaze = aside;
+    await this.g.wait(GLANCE_MS);
+    if (lumi.gaze === aside) lumi.gaze = null;
   }
 
   /** One part of her speaks: it moves and lights up for a moment. */
@@ -169,6 +196,12 @@ export class Mood {
   caught(): void {
     this.look({ eyes: 'fluster', mouth: 'wobble', ant: 'twitch' });
     this.lumi.jump(0.5);
+  }
+
+  /** She has just seen what the notebook says about her. */
+  gulp(): void {
+    this.look({ eyes: 'wide', mouth: 'wobble' });
+    this.lumi.pop();
   }
 
   /** You drew the Blackout. */

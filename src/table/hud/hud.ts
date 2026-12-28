@@ -76,6 +76,16 @@ export class Hud {
     if (more) this.sign.append(h('small', null, more));
   }
 
+  /** The night is over: the papers of the round and the switch slip off the table. Only the jar stays, for her dust. */
+  sweepAway(): void {
+    this.el.classList.add('swept');
+  }
+
+  /** They lie in their places again. */
+  layOut(): void {
+    this.el.classList.remove('swept');
+  }
+
   /** For whoever has not read the line. */
   sayAgain(): void {
     this.sign.animate([{ scale: 1.12 }, { scale: 1 }], { duration: 240, easing: 'ease-out' });

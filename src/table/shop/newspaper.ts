@@ -72,12 +72,16 @@ export function readIssue(g: Game, post: Post): Pane {
       h('span', null, g.tr(SHOP.weather)),
     ),
     photo(post, 600),
-    ...('glows' in post ? headline(post.glows) : whisper(g.tr(post.nolights))),
+    ...herPost(g, post),
   );
   pane.page.parentElement!.addEventListener('click', putAway);
   pane.nav.grace.begin(DOUBLE_CLICK_MS);
   return pane;
 }
+
+/** What she has written below the photo, and the name of the account. */
+export const herPost = (g: Game, post: Post): HTMLElement[] =>
+  'glows' in post ? headline(post.glows) : whisper(g.tr(post.nolights));
 
 /** Her painted mouth, loud as always. */
 const headline = (text: T): HTMLElement[] => [

@@ -1,6 +1,7 @@
 /** What every event of the rules looks like. One small function for each of them. */
 import { TABLE } from '../content/table.ts';
 import { isDarkCard } from '../rules/claims.ts';
+import { NO_MAGIC } from '../rules/dealing.ts';
 import type { Event, Run } from '../rules/model.ts';
 import { wattsOf } from '../rules/round.ts';
 import { allFreshSlips } from '../rules/slips.ts';
@@ -8,6 +9,7 @@ import { stickerKind } from '../rules/stickers.ts';
 import type { CardTable } from './cardtable.ts';
 import { countAgain } from './moments/again.ts';
 import { celebrateJackpot, flipTheSwitch, sendToHerHead } from './moments/charge.ts';
+import { getNervous } from './moments/cornered.ts';
 import { askForAWord, hearYourWord, payAPart } from './moments/duel.ts';
 import { flopDown } from './moments/flop.ts';
 import { giveLight } from './moments/gift.ts';
@@ -19,6 +21,7 @@ import { stillSober } from './moments/sober.ts';
 import { showTrick } from './moments/tricks.ts';
 import { tellHowItEnded } from './moments/verdict.ts';
 import { weekIsWon } from './moments/won.ts';
+import { isCornered } from './nerves.ts';
 import { watts } from './numbers.ts';
 import { pointAtCards } from './pointing.ts';
 import type { Step } from './steps.ts';
@@ -37,23 +40,32 @@ export async function showStep(table: CardTable, { event, run }: Step): Promise<
   await show(table, event, run);
 }
 
-/** What the papers say before a round begins: nothing is on the meter yet, and nobody has lied. */
+/** What the papers say before a round begins: nothing is on the meter yet, nobody has lied, and no trick works. */
 const beforeTheRound = (run: Run): Run => ({
   ...run,
-  table: { ...run.table, meter: { volts: 0, amps: 1 }, slips: allFreshSlips(run) },
+  table: {
+    ...run.table,
+    meter: { volts: 0, amps: 1 },
+    pairs: 0,
+    slips: allFreshSlips(run),
+    magic: NO_MAGIC,
+  },
 });
 
 const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   // ---------------------------------------------------------------- a night and its rounds
   async night(table, { limit, paid }, run) {
-    const { hud, strand, mood, sounds, signs, sleeper } = table;
+    const { g, hud, strand, mood, sounds, signs, sleeper } = table;
     sleeper.wakeUp();
     if (isVisitDue(table, run.night)) await playVisit(table, run.night);
+    g.world.cut(); // You come from Watt's: the table is there at once, and does not slide in below her.
     hud.el.classList.remove('gone');
     strand.show(run);
-    hud.show(beforeTheRound({ ...run, dust: run.dust - paid }));
+    // What still lies on the table of the rules is the last round of the night before.
+    const fresh = beforeTheRound({ ...run, dust: run.dust - paid });
+    hud.show(fresh);
     mood.show(0, limit);
-    signs.show(run);
+    signs.show(fresh);
     sounds.play(0);
     await showNightCard(table, run, paid);
   },
@@ -84,6 +96,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     const fresh = shuffled ? claims : fan.keepTags(claims);
     fan.makeRoom(claims);
     await pointAtCards(table, fresh, run);
+    if (isCornered(run) && !mood.isNervous) await getNervous(table);
     signs.show(run);
     hud.say(g.tr(run.table.free ? TABLE.freeCard : TABLE.pickCard));
     mood.light([]);

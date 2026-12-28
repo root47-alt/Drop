@@ -62,7 +62,10 @@ class Asking implements Waiting {
       down: (p) => this.press(p),
     });
     g.spot = 'table';
-    if (g.input.mode === 'mouse') this.look(g.input.p); // It may lie on her new cards already.
+    // The mouse may lie on one of her new cards already. Everything else waits until it moves: often it still rests on
+    // the switch, and a note about that would hide the paper that has something to teach.
+    if (g.input.mode === 'mouse' && this.isOnCard(g.input.p)) this.look(g.input.p);
+    if (g.input.mode === 'keys') this.goBackToTheCard();
   }
 
   // ------------------------------------------------------------------ what can be chosen
@@ -115,6 +118,11 @@ class Asking implements Waiting {
     else if (!this.nav.el) this.eyes.wander(p);
   }
 
+  private isOnCard(p: Pt): boolean {
+    const thing = this.spots.at(p);
+    return !!thing && this.spots.cards.includes(thing);
+  }
+
   private press(p: Pt): boolean {
     const thing = this.mouse.thingAt(p);
     const { aiming, isQuestion } = this.doubt;
@@ -134,6 +142,12 @@ class Asking implements Waiting {
   /** Nothing can hover with a finger: the first tap only looks at a card or a trick. */
   private get isFinger(): boolean {
     return this.table.g.input.mode === 'touch';
+  }
+
+  /** With keys you still stand on the card that your trick has just told you about. */
+  private goBackToTheCard(): void {
+    const { trickOn } = this.table;
+    if (trickOn !== null) this.nav.focus(this.spots.cards[trickOn], true);
   }
 
   /** One of the painted things. A finger lifts a card before it takes it. */
@@ -217,6 +231,7 @@ class Asking implements Waiting {
     this.duel?.end();
     this.eyes.away();
     this.root.remove();
+    this.table.trickOn = choice.do === 'trick' ? (choice.card ?? null) : null;
     hud.meter.allow(false);
     hud.pockets.allow(new Set());
     mood.watch(null);

@@ -4,7 +4,7 @@
  * up to twice as much as she can take, three times, five times and so on.
  */
 import { INK } from '../art/brush.ts';
-import { clamp, damp, lerp } from '../engine/ease.ts';
+import { clamp, damp, lerp, smooth } from '../engine/ease.ts';
 import { Mesh, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
 import { OVERLOAD_STEPS } from '../rules/night.ts';
 import type { Scenery } from '../scenes/world.ts';
@@ -16,6 +16,8 @@ const TOP = -11;
 const BOW = 12;
 const THICKNESS = 30;
 const SHINE = 170;
+/** The glow on the wall reaches a little further than the light, as a part of the tube. */
+const BEYOND = 0.05;
 /** So far up nobody sees it. */
 const ABOVE_THE_STAGE = 90;
 
@@ -29,9 +31,14 @@ const COLOURS: readonly RGB[] = [
 ];
 /** Where the tube is full, in times of what she can take. */
 const FULL_AT: readonly number[] = [0, 1, ...OVERLOAD_STEPS];
+/** So close to its goal the light counts as arrived. */
+const ARRIVED = 0.01;
 
 /** Everything is painted as a straight strip and bent afterwards. */
 const STRIP = { length: 1296, thickness: 96, columns: 32 } as const;
+/** The black ends, as parts of its length. The light burns between them. */
+const END = 30 / STRIP.length;
+const alongTheLight = (part: number): number => lerp(END, 1 - END, part);
 /** Clips that hold the tube. From each of them on she looks a little dizzier. */
 const CLIPS = [0.3, 0.6, 0.85];
 
@@ -47,6 +54,8 @@ export class HeadTube implements Scenery {
   private powerNow = 1;
   private lit = 0;
   private promised = 0;
+  /** 1 while light runs in, and 0 a moment after it has arrived. */
+  private running = 0;
   /** A push of light, for a moment. */
   private surge = 0;
   private time = 0;
@@ -69,9 +78,16 @@ export class HeadTube implements Scenery {
     this.surge = 1;
   }
 
+  /** The night is over, and its light is gone at once. */
+  empty(): void {
+    this.fill = this.lit = this.promise = this.promised = 0;
+  }
+
   update(dt: number): void {
     this.time += dt;
-    this.lit = damp(this.lit, this.fill, 0.05, dt);
+    const hasArrived = Math.abs(this.fill - this.lit) < ARRIVED;
+    this.running = clamp(this.running + (hasArrived ? -2 : 10) * dt);
+    this.lit = hasArrived ? this.fill : damp(this.lit, this.fill, 0.05, dt);
     this.promised = damp(this.promised, this.promise, 0.08, dt);
     this.surge = Math.max(0, this.surge - dt * 1.6);
     this.powerNow = damp(this.powerNow, this.power, 0.02, dt);
@@ -80,49 +96,57 @@ export class HeadTube implements Scenery {
   draw(view: Mat): void {
     if (!this.hung) return;
     const { gfx, mesh } = this;
-    this.bend(1, THICKNESS);
+    this.bend(0, 1, THICKNESS);
     gfx.mesh(this.back, mesh, view);
     this.drawPromise(view);
-    for (const { part, colour } of layersOf(this.lit)) this.drawLight(view, part, colour);
-    this.bend(1, THICKNESS);
+    this.drawHead(view);
+    this.bend(0, 1, THICKNESS);
     gfx.mesh(this.glass, mesh, view);
   }
 
-  /** The charge that waits at the switch: a faint light that breathes, and faster as soon as it is enough. */
+  /** The charge that waits at the switch: a faint light that breathes, and faster as soon as it is enough. Then the tube is full. */
   private drawPromise(view: Mat): void {
     if (this.promised <= this.lit + 0.004) return;
     const { gfx, mesh } = this;
     const isEnough = this.promise >= 1;
     const breath = 0.5 + 0.5 * Math.sin(this.time * (isEnough ? 7 : 3.4));
-    for (const { part, colour } of layersOf(this.promised)) {
-      this.bend(part, THICKNESS);
-      gfx.mesh(this.light, mesh, view, {
-        tint: scaled(colour, (0.42 + 0.3 * breath) * this.powerNow),
-        uv: [0, 0, part, 1],
-      });
-    }
-  }
-
-  private drawLight(view: Mat, full: number, color: RGB): void {
-    if (full < 0.004) return;
-    const { gfx, mesh } = this;
-    const flicker = 0.94 + 0.04 * Math.sin(this.time * 7.3) + 0.02 * Math.sin(this.time * 31);
-    const strength = (flicker + this.surge * 0.8) * this.powerNow;
-    this.bend(full, SHINE);
-    gfx.mesh(this.shine, mesh, view, { tint: color, alpha: 0.55 * strength, blend: 'add' });
-    this.bend(full, THICKNESS);
+    const { full, above } = layersOf(this.promised);
+    const { part, colour } = full ?? above;
+    this.bend(END, alongTheLight(part), THICKNESS);
     gfx.mesh(this.light, mesh, view, {
-      tint: scaled(lighter(color, 0.25 + this.surge * 0.5), lerp(0.25, 1, this.powerNow)),
-      glow: scaled(color, 0.45 * strength),
-      uv: [0, 0, full, 1],
+      tint: scaled(colour, (0.42 + 0.3 * breath) * this.powerNow),
+      uv: [0, 0, part, 1],
     });
   }
 
-  /** Bends the strip into the first `part` of the tube. */
-  private bend(part: number, thickness: number): void {
+  /** The light in her head. What runs through a tube that is full already is seen only until it has arrived. */
+  private drawHead(view: Mat): void {
+    const { full, above } = layersOf(this.lit);
+    if (full) this.drawLight(view, full);
+    this.drawLight(view, above, full ? this.running : 1);
+  }
+
+  private drawLight(view: Mat, { part, colour }: Layer, alpha = 1): void {
+    if (part < 0.004 || !alpha) return;
+    const { gfx, mesh } = this;
+    const flicker = 0.94 + 0.04 * Math.sin(this.time * 7.3) + 0.02 * Math.sin(this.time * 31);
+    const strength = (flicker + this.surge * 0.8) * this.powerNow;
+    this.bend(END - BEYOND, alongTheLight(part) + BEYOND, SHINE);
+    gfx.mesh(this.shine, mesh, view, { tint: colour, alpha: 0.55 * strength * alpha, blend: 'add' });
+    this.bend(END, alongTheLight(part), THICKNESS);
+    gfx.mesh(this.light, mesh, view, {
+      tint: scaled(lighter(colour, 0.25 + this.surge * 0.5), lerp(0.25, 1, this.powerNow)),
+      glow: scaled(colour, 0.45 * strength),
+      uv: [0, 0, part, 1],
+      alpha,
+    });
+  }
+
+  /** Bends the strip into this part of the tube: 0 is its left end, 1 the right one. */
+  private bend(from: number, to: number, thickness: number): void {
     const top = TOP - (1 - this.hung) * ABOVE_THE_STAGE;
     this.mesh.deform((u, v, out) => {
-      const along = u * part;
+      const along = lerp(from, to, u);
       const fromMiddle = along * 2 - 1;
       out.x = lerp(LEFT, RIGHT, along);
       out.y = top + BOW * fromMiddle * fromMiddle + (v - 0.5) * thickness;
@@ -136,14 +160,15 @@ interface Layer {
   colour: RGB;
 }
 
-/** The light that runs through the tube now, and below it the one that has filled it before. */
-function layersOf(times: number): Layer[] {
+/** `full`: the light that has filled the whole tube, if it has been full. `above`: what runs through it on the way to the next step. */
+function layersOf(times: number): { full: Layer | null; above: Layer } {
   const layer = FULL_AT.findLastIndex((full) => times >= full);
   const next = FULL_AT[layer + 1] ?? Infinity;
   const part = clamp((times - FULL_AT[layer]) / (next - FULL_AT[layer]));
-  const running: Layer = { part, colour: COLOURS[layer % COLOURS.length] };
-  if (layer === 0) return [running];
-  return [{ part: 1, colour: COLOURS[(layer - 1) % COLOURS.length] }, running];
+  return {
+    full: layer === 0 ? null : { part: 1, colour: COLOURS[(layer - 1) % COLOURS.length] },
+    above: { part, colour: COLOURS[layer % COLOURS.length] },
+  };
 }
 
 const lighter = (color: RGB, k: number): RGB => color.map((v) => lerp(v, 1, clamp(k))) as RGB;
@@ -181,9 +206,9 @@ function paintGlass(): HTMLCanvasElement {
   ctx.fillStyle = 'rgba(226, 208, 255, 0.4)';
   ctx.fillRect(30, 24, length - 60, 8);
   ctx.fillStyle = INK;
-  ctx.fillRect(0, 0, 30, thickness);
-  ctx.fillRect(length - 30, 0, 30, thickness);
-  for (const at of CLIPS) ctx.fillRect(length * at - 5, 0, 10, thickness);
+  ctx.fillRect(0, 0, length * END, thickness);
+  ctx.fillRect(length * (1 - END), 0, length * END, thickness);
+  for (const at of CLIPS) ctx.fillRect(length * alongTheLight(at) - 5, 0, 10, thickness);
   ctx.restore();
   pill(ctx, 8);
   ctx.lineWidth = 15;
@@ -207,6 +232,9 @@ function paintLight(): HTMLCanvasElement {
   return canvas;
 }
 
+/** So many pixels before its ends the glow begins to fade. */
+const SOFT_ENDS = 190;
+
 /** The glow around it, on the wall. It is soft on all four sides. */
 function paintShine(): HTMLCanvasElement {
   const [canvas, ctx] = strip();
@@ -215,8 +243,7 @@ function paintShine(): HTMLCanvasElement {
   for (let y = 0; y < thickness; y++) {
     const across = 1 - Math.abs((y / (thickness - 1)) * 2 - 1);
     for (let x = 0; x < length; x++) {
-      const toTheEnd = Math.min(1, Math.min(x, length - 1 - x) / 90);
-      const k = across * across * Math.sqrt(toTheEnd);
+      const k = across * across * smooth(0, SOFT_ENDS, Math.min(x, length - 1 - x));
       pixels.data.set([255, 255, 255, Math.round(200 * k)], (y * length + x) * 4);
     }
   }

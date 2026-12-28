@@ -18,7 +18,7 @@ const PAIRS_UNDER_HER_HAND = 4;
 export const pairsBeforeTheSwitch = (run: Run): number =>
   isTonight(run, 'handOnSwitch') ? PAIRS_UNDER_HER_HAND : PAIRS_BEFORE_THE_SWITCH;
 
-const NO_MAGIC: Magic = {
+export const NO_MAGIC: Magic = {
   honest: false,
   seesLies: false,
   sweet: null,

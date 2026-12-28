@@ -63,6 +63,8 @@ function playEverything(sounds: TableSounds): void {
   sounds.freshSlips();
   sounds.bow();
   sounds.stickerWorks();
+  sounds.nerves(true);
+  sounds.nerves(false);
   sounds.contact(false);
   sounds.inTheDark();
   sounds.contact(true);

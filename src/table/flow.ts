@@ -1,7 +1,7 @@
 /** A run from the first night to the last: the table, Watt's counter, the next night, the result, and the next run. */
 import type { Game } from '../game.ts';
 import { DAILY } from '../content/daily.ts';
-import { RESULT, TITLE } from '../content/frame.ts';
+import { RESULT } from '../content/frame.ts';
 import { FIRST_RUN_SEED } from '../content/lessons.ts';
 import { afterRun, beginRun, closeBooks, counts, doneSince, keepBooks } from '../rules/books.ts';
 import { dailyOf, daysInARow } from '../rules/daily.ts';
@@ -13,10 +13,8 @@ import { bringToTheCounter } from '../rules/shop.ts';
 import type { StringId } from '../rules/strings.ts';
 import { lift } from '../scenes/play.ts';
 import { title } from '../scenes/title.ts';
-import { ask } from '../ui/parts.ts';
 import { askForChoice } from './asking.ts';
 import { CardTable } from './cardtable.ts';
-import { isTheTryThatCounts } from './daily/today.ts';
 import { showEnding } from './ending.ts';
 import type { BillFacts } from './frame/bill.ts';
 import { showDeedNote } from './frame/deednote.ts';
@@ -95,16 +93,6 @@ export function startRun(seed: number): Scene {
     const tariff = Number(g.q.get('tariff') ?? FIRST_PLAN.tariff);
     return startPlan({ start, tariff }, seed)(g);
   };
-}
-
-/** Nobody throws a running run away by accident. */
-export async function mayStartAnew(g: Game): Promise<boolean> {
-  const run = g.data.table;
-  if (!run?.stats.cards || isOver(run)) return true;
-  return ask(g, g.tr(TITLE.stillRunning, { n: run.night + 1 }), g.tr(TITLE.newRun), g.tr(TITLE.keepOld), {
-    sub: g.tr(isTheTryThatCounts(g.data) ? DAILY.newRunEndsIt : TITLE.newEndsOld),
-    loss: true,
-  });
 }
 
 /** A run that makes room for something else has been given up, unless nothing had happened in it yet. */

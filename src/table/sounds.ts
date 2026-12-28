@@ -116,6 +116,11 @@ export class TableSounds extends HerSounds {
     this.music.light(holds);
   }
 
+  /** She has nothing but lies left, and the band holds its breath. */
+  nerves(isNervous: boolean): void {
+    this.music.nerves(isNervous);
+  }
+
   inTheDark(): void {
     this.next('in_dark', 120, { vol: 0.8 });
   }
@@ -161,6 +166,11 @@ export class TableSounds extends HerSounds {
   /** The last lamp has answered, and the whole charge lies on the table. `strength`: 0 to 1. */
   explosion(strength: number): void {
     this.light.explosion(strength);
+  }
+
+  /** More light than ever before. The same stamp comes down on the bill in the end. */
+  record(): void {
+    this.next('stamp', 240, { vol: 0.8 });
   }
 
   /** The light runs into her head for `ms` milliseconds, 0 if somebody hurries. `before` and `after` are parts of what she can take: 1 is enough, and she does not giggle about it. */

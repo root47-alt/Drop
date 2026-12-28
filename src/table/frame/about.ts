@@ -3,7 +3,7 @@ import { BILL } from '../../content/bill.ts';
 import { ENDING_WORDS } from '../../content/endinglines.ts';
 import { ENDING, RESULT, START } from '../../content/frame.ts';
 import type { Game } from '../../game.ts';
-import { ENDING_IDS, type EndingId } from '../../rules/endings.ts';
+import { ENDING_IDS, endingKind, type EndingId } from '../../rules/endings.ts';
 import type { Label } from './whatnext.ts';
 
 export function aboutEnding(g: Game, id: EndingId): Label {
@@ -13,6 +13,7 @@ export function aboutEnding(g: Game, id: EndingId): Label {
     kind: g.tr(ENDING.count, { n: seen, m: ENDING_IDS.length }),
     name: g.tr(name),
     text: g.tr(closer),
+    earned: g.tr(endingKind(id).hint),
   };
 }
 

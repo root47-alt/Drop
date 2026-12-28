@@ -57,6 +57,18 @@ describe('she notices how you play', () => {
     expect(topicsOf(caughtWith(1))).not.toContain('countedOut');
   });
 
+  it('when she runs out of truths she would rather talk about something else, but only once', () => {
+    const pointing = (truths: number): Step => {
+      const run = table([], ['eyes', 0], ['wings', 0]);
+      setSlips(run, { eyes: { lies: 1, truths }, wings: { lies: 1, truths } });
+      return { event: { type: 'points', claims: run.table.claims, shuffled: false }, run };
+    };
+    const [several, none] = [pointing(1), pointing(0)];
+    expect(topicsOf([several, none])).toContain('cornered');
+    expect(topicsOf([none, none])).not.toContain('cornered');
+    expect(topicsOf([none, several])).not.toContain('cornered');
+  });
+
   it('but on the first night of all nobody has to count, because her mouth only lies', () => {
     const run = table([], ['mouth', 0]);
     Object.assign(run, { gentle: true, night: 0 });
@@ -101,11 +113,12 @@ describe('she notices when you call it a night', () => {
 });
 
 describe('her last words', () => {
-  const after = (watts: number, limit: number): string | null => {
+  const flipped = (watts: number, limit: number): Step[] => {
     const run = Object.assign(table([]), { limit });
     Object.assign(run.table, { pairs: 4, meter: { volts: watts, amps: 1 } });
-    return topicsOf(playInSteps(run, { do: 'switch' }))[0];
+    return playInSteps(run, { do: 'switch' });
   };
+  const after = (watts: number, limit: number): string | null => topicsOf(flipped(watts, limit))[0];
 
   it('are as big as the light was', () => {
     expect(after(100, 100)).toBe('lastWords');
@@ -118,6 +131,13 @@ describe('her last words', () => {
 
   it('but a million watts are nothing special if she can take them', () => {
     expect(after(1_500_000, 1_000_000)).toBe('lastWords');
+  });
+
+  it('may be about a record, if it is one', () => {
+    const topics = (record: number) =>
+      momentsIn(flipped(300, 100), null, record)[0].map(({ topic }) => topic);
+    expect(topics(299)).toEqual(['lastWordsBright', 'lastWordsOfARecord']);
+    expect(topics(300)).toEqual(['lastWordsBright']);
   });
 });
 

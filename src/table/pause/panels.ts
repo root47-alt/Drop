@@ -32,8 +32,8 @@ const DIZZY: Pose = { eyes: 'half', mouth: 'dizzy', ant: 'droop', wings: 'droop'
 const HER_FACE = { zoom: 1.95, y: 175 };
 /** Smaller and higher, because something lies in front of her. Nothing may ever cover her eyes or her mouth. */
 const HER_FACE_ABOVE = { zoom: 1.6, y: 40 };
-/** With a lamp that dangles from her fingers. */
-const WITH_A_LAMP = { zoom: 1.2, x: 110, y: 160 };
+/** Further away, at the table, so that the lamp that dangles from her fingers is in the picture as well. */
+const WITH_A_LAMP = { zoom: 1, x: 160, y: 84, table: true };
 
 const COLOURED: readonly [LampId, Part][] = [
   ['red', 'mouth'],

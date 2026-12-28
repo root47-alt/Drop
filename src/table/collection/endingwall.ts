@@ -1,4 +1,8 @@
-/** The fourteen last pictures, pinned to the wall as photos. What is missing is black, and its paper says how to get there. */
+/**
+ * The fourteen last pictures, pinned to the wall as photos. What is missing is black, and its paper says how to get there.
+ * One that is earned already, while another picture went first, is still developing.
+ */
+import { DEVELOPING } from '../../content/collection.ts';
 import { ENDING_WORDS } from '../../content/endinglines.ts';
 import { ENDING } from '../../content/frame.ts';
 import type { Pose } from '../../content/types.ts';
@@ -6,13 +10,17 @@ import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { ENDING_IDS, endingKind, type EndingId } from '../../rules/endings.ts';
 import { cap, lettering } from '../../ui/parts.ts';
-import { peg, svg } from '../../ui/scrawl.ts';
 import { lookBack } from '../ending.ts';
-import { emptyPhoto, endingPhoto } from '../frame/endingphoto.ts';
+import { developingPhoto, emptyPhoto, endingPhoto, type Paper } from '../frame/endingphoto.ts';
+import { checkbox } from '../frame/checkbox.ts';
 import { mouthOnThePhoto } from '../hermouth.ts';
 import type { Board, Exhibit } from './exhibit.ts';
+import { photoOnCord } from './oncord.ts';
 import type { Showcase } from './showcase.ts';
 import './endingwall.css';
+
+/** You have seen it. You have earned it. Or it is still to be earned. */
+type Stage = 'yours' | 'developing' | 'missing';
 
 const SMALL = 214;
 /** In the white below it stands what a click does. */
@@ -39,18 +47,30 @@ export class EndingWall implements Board {
   ) {
     const photos = ENDING_IDS.map((id, nth) => this.photo(id, nth));
     this.el.append(...photos);
-    this.first = photos[0];
+    this.first = photos[ENDING_IDS.findIndex((id) => this.stageOf(id) !== 'missing')] ?? photos[0];
   }
 
   private photo(id: EndingId, nth: number): HTMLElement {
-    const isSeen = this.g.data.profile.endings.includes(id);
-    const picture = isSeen
-      ? endingPhoto(id, mouthOnThePhoto(this.g, id), { width: SMALL, seed: nth })
-      : emptyPhoto({ width: SMALL, seed: nth });
-    const button = h(`button.co-ending.is-${isSeen ? 'yours' : 'unknown'}`, null, picture);
-    button.addEventListener('pick', () => this.showcase.show(this.exhibit(id, isSeen)));
-    button.addEventListener('click', () => (isSeen ? void this.lookBack(id) : this.showcase.touch()));
+    const stage = this.stageOf(id);
+    const button = h(`button.co-ending.is-${stage}`, null, this.print(id, { width: SMALL, seed: nth }));
+    button.addEventListener('pick', () => this.showcase.show(this.exhibit(id)));
+    button.addEventListener('click', () =>
+      stage === 'yours' ? void this.lookBack(id) : this.showcase.touch(),
+    );
     return button;
+  }
+
+  private stageOf(id: EndingId): Stage {
+    const { endings, earned } = this.g.data.profile;
+    if (endings.includes(id)) return 'yours';
+    return earned.includes(id) ? 'developing' : 'missing';
+  }
+
+  private print(id: EndingId, paper: Paper): HTMLElement {
+    const stage = this.stageOf(id);
+    if (stage === 'missing') return emptyPhoto(paper);
+    if (stage === 'developing') return developingPhoto(id, paper);
+    return endingPhoto(id, mouthOnThePhoto(this.g, id), paper);
   }
 
   private async lookBack(id: EndingId): Promise<void> {
@@ -60,20 +80,39 @@ export class EndingWall implements Board {
     g.snd.ambience('room', undefined, 0.8);
   }
 
-  private exhibit(id: EndingId, isSeen: boolean): Exhibit {
+  // ------------------------------------------------------------------ in front of her
+
+  private exhibit(id: EndingId): Exhibit {
+    const { g } = this;
+    const stage = this.stageOf(id);
+    const photo = this.print(id, LARGE);
+    if (stage === 'yours') photo.append(h('b.co-again', null, g.tr(ENDING.again), cap('ok')));
+    return { things: [photoOnCord(photo)], ...this.about(id)[stage]() };
+  }
+
+  /** What stands on her paper, and what she thinks of it. */
+  private about(id: EndingId): Record<Stage, () => Omit<Exhibit, 'things'>> {
     const { g } = this;
     const { name, closer } = ENDING_WORDS[id];
-    const way = h('p.co-advice', null, g.tr(endingKind(id).hint));
-    if (!isSeen) {
-      const lines = [h('h2', null, g.tr(ENDING.missing)), h('hr'), way];
-      return { state: 'unknown', things: [onCord(emptyPhoto(LARGE))], lines };
-    }
-    const lines = [h('h2', null, lettering(g.tr(name), 2)), h('p', null, g.tr(closer)), h('hr'), way];
-    const photo = endingPhoto(id, mouthOnThePhoto(g, id), LARGE);
-    photo.append(h('b.co-again', null, g.tr(ENDING.again), cap('ok')));
-    return { state: 'yours', things: [onCord(photo)], lines, look: MEMORIES[id] };
+    const { hint, after } = endingKind(id);
+    const way = h('p.co-advice', null, g.tr(hint));
+    return {
+      yours: () => ({
+        state: 'yours',
+        lines: [h('h2', null, lettering(g.tr(name), 2)), h('p', null, g.tr(closer)), h('hr'), way],
+        look: MEMORIES[id],
+      }),
+      developing: () => ({
+        state: 'seen',
+        lines: [
+          h('h2', null, g.tr(DEVELOPING.name)),
+          h('p.co-earned', null, checkbox(true), h('span', null, g.tr(hint))),
+          h('hr'),
+          h('p', null, after !== 'everything else' && g.tr(DEVELOPING.waitsFor[after])),
+        ],
+        look: { eyes: 'sly', mouth: 'smirk' },
+      }),
+      missing: () => ({ state: 'unknown', lines: [h('h2', null, g.tr(ENDING.missing)), h('hr'), way] }),
+    };
   }
 }
-
-const onCord = (photo: HTMLElement): HTMLElement =>
-  h('span.co-large.co-photo', null, h('i.fr-cord'), photo, h('i.co-pin', { html: svg(60, 110, peg(5)) }));

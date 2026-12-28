@@ -11,7 +11,7 @@ import type { Part, Run } from '../../rules/model.ts';
 import { wattsOf } from '../../rules/round.ts';
 import type { Step } from '../steps.ts';
 import { moment, type ListName, type Moment, type Weight } from './moment.ts';
-import { countedOut, tooBold, tooSafe } from './nerve.ts';
+import { countedOut, justCornered, tooBold, tooSafe } from './nerve.ts';
 import { Story } from './story.ts';
 
 /** The more light she gets at once, the more there is to say. As parts of what she can take. */
@@ -40,17 +40,23 @@ const LOST_WATTS: readonly { watts: number; list: ListName }[] = [
 /**
  * Everything she could talk about now, in groups. The most important group comes first. The moments of one group are
  * worth the same, she takes any of them. `hello` is what she says when a night begins with these steps, if anything.
+ * `record`: the most watts that you have ever sent at once.
  */
-export function momentsIn(steps: readonly Step[], hello: T | null = null): Moment[][] {
+export function momentsIn(
+  steps: readonly Step[],
+  hello: T | null = null,
+  record: number = Infinity,
+): Moment[][] {
   const story = new Story(steps);
   return [
-    endOfTheNight(story),
+    endOfTheNight(story, record),
     hello ? beginningOfTheNight(story, hello) : [],
     gifts(story),
     blindingLight(story),
     word(story),
     lostCharge(story),
     freeBlackout(story),
+    justCornered(story),
     liesCaught(story),
     tooBold(story, whenAllIsCounted(story)),
     lampsThatWorked(story),
@@ -62,14 +68,9 @@ export function momentsIn(steps: readonly Step[], hello: T | null = null): Momen
 
 // ------------------------------------------------------------------ a night
 
-function endOfTheNight(story: Story): Moment[] {
+function endOfTheNight(story: Story, record: number): Moment[] {
   const flop = story.event('she flops');
-  if (flop) {
-    const light = story.event('to her head')?.watts ?? 0;
-    const fits = ({ overload, watts }: (typeof LAST_WORDS)[number]) =>
-      flop.overload >= overload && light >= watts;
-    return [moment(LAST_WORDS.find(fits)!.list, 'always', story.before('she flops'))];
-  }
+  if (flop) return lastWords(story, flop.overload, record);
   // You have called it a night, without playing it to the end.
   const isEarly = !story.has('to her head') && !story.has('charge lost');
   const stays = story.event('still sober');
@@ -79,6 +80,17 @@ function endOfTheNight(story: Story): Moment[] {
   }
   if (!story.has('lights out')) return [];
   return [moment(isEarly ? 'earlyLightsOut' : 'lightsOut', 'always', story.before('lights out'))];
+}
+
+/** They depend on how much light it was, and a record has some of its own. */
+function lastWords(story: Story, howOften: number, record: number): Moment[] {
+  const light = story.event('to her head')?.watts ?? 0;
+  const { list } = LAST_WORDS.find(({ overload, watts }) => howOften >= overload && light >= watts)!;
+  const at = story.before('she flops');
+  return [
+    moment(list, 'always', at),
+    ...(light > record ? [moment('lastWordsOfARecord', 'always', at)] : []),
+  ];
 }
 
 function beginningOfTheNight(story: Story, hello: T): Moment[] {

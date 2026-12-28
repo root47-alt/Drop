@@ -2,7 +2,7 @@
 import type { Sound } from '../engine/audio.ts';
 import type { Run } from '../rules/model.ts';
 import { doorFor, pieceFor, type Piece } from './pieces.ts';
-import { LAYERS, LEAVING, levelsOf, mixFor, onTiptoe, withHerHum, type Mix } from './tipsy.ts';
+import { heldBreath, LAYERS, LEAVING, levelsOf, mixFor, onTiptoe, withHerHum, type Mix } from './tipsy.ts';
 import { weatherOf } from './weather.ts';
 
 /** So much faster or slower the turntable runs when she leans to one side. */
@@ -21,6 +21,7 @@ export class NightMusic {
   private nightOver: number | null = null;
   private dizzy = 0;
   private isDark = false;
+  private isNervous = false;
 
   constructor(
     private readonly snd: Sound,
@@ -55,6 +56,13 @@ export class NightMusic {
     this.follow(0.3);
   }
 
+  /** She has nothing but lies left, and nearly everybody stops playing. */
+  nerves(isNervous: boolean): void {
+    if (isNervous === this.isNervous) return;
+    this.isNervous = isNervous;
+    this.follow(isNervous ? 0.4 : 1.2);
+  }
+
   /** The band plays what fits her head and the light, in so many seconds. */
   private follow(seconds: number): void {
     const { mix } = this;
@@ -65,6 +73,7 @@ export class NightMusic {
   private get mix(): Mix {
     const mix = mixFor(this.dizzy);
     if (this.isDark) return onTiptoe(mix);
+    if (this.isNervous) return heldBreath(mix);
     // On the night on which she cannot hear you, one hears why.
     return this.run.tonight.includes('earsShut') ? withHerHum(mix) : mix;
   }

@@ -5,12 +5,13 @@ import { COLLECTION } from '../../content/frame.ts';
 import { LAMP_IDS, lampKind, type LampId } from '../../rules/lamps.ts';
 import { newOnTheWall } from '../../rules/profile.ts';
 import { cable, hangsAt } from '../frame/garland.ts';
-import { hangingLamp, setLook, swing, type LampLook } from '../frame/hanglamp.ts';
+import { hangingLamp, setLook, swing } from '../frame/hanglamp.ts';
 import { moonFor } from '../frame/moon.ts';
 import { FrameSounds } from '../frame/sounds.ts';
-import { stateOf, type Board, type Exhibit, type State } from './exhibit.ts';
+import type { Board, Exhibit, State } from './exhibit.ts';
+import { LOOKS, lampOnCord } from './oncord.ts';
 import type { Showcase } from './showcase.ts';
-import { linesAbout } from './wares.ts';
+import { linesAbout, stateOf } from './wares.ts';
 import './lampwall.css';
 
 const WALL = { left: 26, top: 136, width: 1080, height: 852, sag: 20 };
@@ -18,15 +19,11 @@ const WALL = { left: 26, top: 136, width: 1080, height: 852, sag: 20 };
 const LARGEST = { width: 128, height: 176 };
 /** Between a cable and its lamps. */
 const CORD = 14;
-/** In front of her they are larger than over the table. */
-const LARGE = { size: 1.62, cable: 420 };
 
 /** New lamps light up one after the other. However many there are, it does not take longer than this. */
 const LIGHTING_UP = { longest: 2400, perLamp: 170 };
 /** If nearly everything is new, nobody needs to be told. */
 const MOST_TAGS = 12;
-
-const LOOKS: Record<State, LampLook> = { yours: 'lit', seen: 'off', unknown: 'shape' };
 
 export class LampWall implements Board {
   readonly el = h('div.co-lamps');
@@ -73,7 +70,7 @@ export class LampWall implements Board {
     }
   }
 
-  private stateOf = (id: LampId): State => stateOf(this.g.data.profile.lamps, id);
+  private stateOf = (id: LampId): State => stateOf(this.g, this.g.data.profile.lamps, id, lampKind(id));
 
   /** `part`: how far along its cable it hangs, from 0 to 1. */
   private hang(id: LampId, part: number, size: number): HTMLElement {
@@ -96,9 +93,8 @@ export class LampWall implements Board {
 
   private exhibit(id: LampId): Exhibit {
     const state = this.stateOf(id);
-    const lamp = hangingLamp(id, { look: LOOKS[state], ...LARGE });
-    lamp.classList.add('co-large');
-    return { state, things: [lamp], lines: linesAbout(this.g, lampKind(id), state, this.herSleep(id)) };
+    const lines = linesAbout(this.g, lampKind(id), state, this.herSleep(id));
+    return { state, things: [lampOnCord(id, state)], lines };
   }
 
   /** Has a run been won with it? */

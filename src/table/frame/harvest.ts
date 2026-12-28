@@ -54,7 +54,10 @@ export class Harvest {
     const isWithoutNames = things.length > SOME || heading === RESULT.newOnYourWall;
     const room = isWithoutNames ? 'crowd' : things.length > FEW ? 'some' : 'few';
     this.buttons = things.map((thing) => this.button(thing, room === 'few'));
-    this.stories = things.map(({ deed, ...thing }) => (room === 'few' ? thing : { ...thing, deed }));
+    this.stories = things.map(({ deed, ...thing }) => ({
+      ...thing,
+      earned: deed && room !== 'few' ? g.tr(DEEDS[deed].text) : undefined,
+    }));
     this.el = onPaper(
       h(`div.hv.${room}`, null, h('h2', null, g.tr(heading)), h('div.hv-things', null, ...this.buttons)),
       { seed: 26, drop: 12, line: 5 },
@@ -78,7 +81,13 @@ export class Harvest {
   private button({ picture, name, text, deed }: Thing, hasRoom: boolean): HTMLElement {
     const story = deed ? this.g.tr(DEEDS[deed].text) : text;
     const words = h('span', null, h('b', null, name), hasRoom && h('small', null, story));
-    return h('button.hv-thing', null, h('i.hv-picture', null, picture, deed && tickMark()), words);
+    // Its edge shows that it is chosen. The moth of the keys would sit on the words above it.
+    return h(
+      'button.hv-thing',
+      { 'data-perch': 'none' },
+      h('i.hv-picture', null, picture, deed && tickMark()),
+      words,
+    );
   }
 }
 
