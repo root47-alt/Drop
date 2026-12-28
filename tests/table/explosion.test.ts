@@ -1,7 +1,7 @@
 /** One beat for every lamp that makes the sum bigger, and the whole thing is never longer than one likes to watch. */
 import { describe, expect, it } from 'vitest';
 import type { LampId } from '../../src/rules/lamps.ts';
-import type { Run } from '../../src/rules/model.ts';
+import { PARTS, type Run } from '../../src/rules/model.ts';
 import { beatMs, explosionIn, strengthOf } from '../../src/table/explosion.ts';
 import { playInSteps, type Step } from '../../src/table/steps.ts';
 import { layCards, tableWith } from '../rules/table.ts';
@@ -24,7 +24,7 @@ const allBeats = (beats: number): number =>
 describe('the explosion at the switch', () => {
   it('begins with the charge on the meter, and has a beat for every lamp that makes it more', () => {
     const run = charged(['gold', 'siren', 'disco'], 4, 2, 1000);
-    run.table.caught = ['mouth', 'mouth', 'eyes', 'eyes'];
+    run.table.caught = [...PARTS, ...PARTS, ...PARTS]; // more than enough for the siren and the disco ball
     expect(explosionIn(flipped(run), NO_RECORD)).toMatchObject({ from: { volts: 4, amps: 2 }, beats: 2 });
   });
 
