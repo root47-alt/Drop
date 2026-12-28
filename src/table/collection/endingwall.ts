@@ -86,8 +86,10 @@ export class EndingWall implements Board {
     const { g } = this;
     const stage = this.stageOf(id);
     const photo = this.print(id, LARGE);
-    if (stage === 'yours') photo.append(h('b.co-again', null, g.tr(ENDING.again), cap('ok')));
-    return { things: [photoOnCord(photo)], ...this.about(id)[stage]() };
+    const exhibit = { things: [photoOnCord(photo)], ...this.about(id)[stage]() };
+    if (stage !== 'yours') return exhibit;
+    photo.append(h('b.co-again', null, g.tr(ENDING.again), cap('ok')));
+    return { ...exhibit, open: () => void this.lookBack(id) };
   }
 
   /** What stands on her paper, and what she thinks of it. */

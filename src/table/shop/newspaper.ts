@@ -18,7 +18,7 @@ const DOUBLE_CLICK_MS = 450;
 const STRIP = { wide: 296, high: 122 };
 
 const photoUrl = ({ photo }: Post): string =>
-  `url(${new URL(`art/post/${photo}.webp`, document.baseURI).href})`;
+  `url(${new URL(`art/news/${photo}.webp`, document.baseURI).href})`;
 
 export class Newspaper {
   readonly el: HTMLElement;

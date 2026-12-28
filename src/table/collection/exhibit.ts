@@ -12,6 +12,8 @@ export interface Exhibit {
   lines?: HTMLElement[];
   /** She has something to say about it, with her face or her hands. */
   look?: Pose;
+  /** What a click on the large one does: the same as a click on the small one on the wall. */
+  open?: () => void;
 }
 
 /** One page of the collection. */

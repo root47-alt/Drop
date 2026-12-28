@@ -71,7 +71,8 @@ export class NewsStand implements Board {
     const page = this.frontPage(post, LARGE);
     page.lastChild!.replaceWith(h('b.co-read', null, g.tr(NEWS.read), cap('ok')));
     const look = 'glows' in post ? PROUD : SHY;
-    return { state: 'yours', things: [onCord(page, 'yours')], lines: herPost(g, post), look };
+    const open = (): void => void readIssue(g, post);
+    return { state: 'yours', things: [onCord(page, 'yours')], lines: herPost(g, post), look, open };
   }
 
   private notYet(post: Post): Exhibit {
