@@ -4,9 +4,11 @@
   --amps: #ff5c9f;
   --dust: #d3edb4;
 }
+/* Isolated: whatever lies on top here still lies below the pages that open, like the pause. */
 .tb {
   position: absolute;
   inset: 0;
+  isolation: isolate;
   font-family: var(--body);
   color: var(--cream);
 }
