@@ -7,6 +7,7 @@ import { wattsOf } from '../rules/round.ts';
 import { allFreshSlips } from '../rules/slips.ts';
 import { stickerKind } from '../rules/stickers.ts';
 import type { CardTable } from './cardtable.ts';
+import { FLIGHT_MS } from './hud/floats.ts';
 import { countAgain } from './moments/again.ts';
 import { celebrateJackpot, flipTheSwitch, sendToHerHead } from './moments/charge.ts';
 import { getNervous } from './moments/cornered.ts';
@@ -28,6 +29,8 @@ import type { Step } from './steps.ts';
 import { isVisitDue, playVisit } from './visit.ts';
 import { besideHer, ROOM_BESIDE_HER, THE_PAIR } from './ways.ts';
 
+/** What a pair gives flies faster every time that the same pair counts again. */
+const AGAIN_FASTER = 0.72;
 /** So long "Caught!" stands beside her. */
 const CAUGHT_MS = 900;
 
@@ -124,7 +127,8 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     const { taken } = fan;
     if (taken) await partners.pair(taken, picture.id);
     else countAgain(table, nth, run);
-    await hud.floats.fly(`+${volts} V`, THE_PAIR, hud.meter.voltsAt, 'volts');
+    const ms = FLIGHT_MS * AGAIN_FASTER ** (nth - 1);
+    await hud.floats.fly(`+${volts} V`, THE_PAIR, hud.meter.voltsAt, 'volts', ms);
     hud.meter.show(run);
     if (taken) partners.toThePile(taken, picture.id);
     fan.taken = null;
