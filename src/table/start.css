@@ -14,6 +14,11 @@
   width: 650px;
   height: 372px;
 }
+/* The line about a run that is still on needs that corner of the curtain for itself. */
+.st:has(.st-oldrun) .fr-slip {
+  left: 872px;
+  width: 540px;
+}
 .st .sd {
   left: 1392px;
   top: 704px;

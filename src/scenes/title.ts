@@ -315,8 +315,8 @@ class Title {
     hand.remove();
     g.world.look(SEAT.x, SEAT.y, SEAT.z);
     L.pose(REST);
-    L.hands = 'arms';
     this.busy = false;
+    if (g.ui.lines.speech.on) this.handsUp(REST);
   }
   /** Her fingertips touch the glass, and rings run over it. */
   private async tap(hand: HTMLElement, knock: number): Promise<void> {
