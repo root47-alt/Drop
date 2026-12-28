@@ -95,7 +95,7 @@ export class CardTable {
     fan.lay(run.table.fan);
     partners.lay(run);
     if (run.phase === 'word') this.restoreWords();
-    else if (this.isPlaying) this.restoreTags();
+    else if (run.phase === 'card') this.restoreTags();
     this.signs.show(run);
     if (this.isPlaying) this.sounds.play(mood.level); // in Watt's back room there is a radio
   }
@@ -117,9 +117,11 @@ export class CardTable {
 
   /** The parts of her that point have done so already. */
   private restoreTags(): void {
-    const { claims, slips } = this.run.table;
-    this.fan.makeRoom(claims);
-    for (const claim of claims) this.fan.tags.hang(claim, slips[claim.part]);
+    const { run, fan, hud } = this;
+    const { claims, slips } = run.table;
+    fan.makeRoom(claims);
+    for (const claim of claims) fan.tags.hang(claim, slips[claim.part]);
+    hud.askForACard(run);
   }
 
   /** The Blackout lies in the middle and you have not said anything yet. */

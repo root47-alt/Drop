@@ -27,7 +27,7 @@ export interface Pointer {
 /** Below the lamps, and where the string is still empty with only a few of them, as in the first nights. */
 const FREE = 288;
 const HIGHER = 190;
-/** With three cards below its text the paper is tall, and the meter begins at 600. */
+/** For a tall paper: with three cards below its text, or with many words. The meter begins at 610, and its numbers can reach below the paper. */
 const TALL = 96;
 /** Between the tube and the tags that hang on "Yours!". */
 const ABOVE_THE_TAGS = 76;
@@ -61,7 +61,7 @@ export function placeOf(id: LessonId, table: CardTable, moment: Moment): Place {
     case 'more':
       return { side: 'right', top: HIGHER, arrow: { to: SWITCH, bend: -0.2 } };
     case 'row':
-      return { side: 'right', top: HIGHER, arrow: { to: NEXT_LIE, bend: -0.2 } };
+      return { side: 'right', top: TALL, arrow: { to: NEXT_LIE, bend: -0.2 } };
     case 'notebook':
       return { side: 'left', top: FREE, arrow: { to: endOf(hud.slips.el, '.must-lie'), bend: 0.2 } };
     case 'fresh':

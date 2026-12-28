@@ -38,12 +38,13 @@
   left: 1730px;
   top: 1016px;
 }
-/* Her bubble hangs next to her head: the papers below have to stay readable. */
+/* Her bubble hangs next to her head: the papers below have to stay readable, and a long one must not touch her eye. */
 .stage-ui:has(:is(.st, .da)) .speech {
-  left: 1512px;
+  left: 1522px;
   top: 22px;
-  width: 400px;
+  width: 412px;
   min-height: 0;
+  padding: 38px 62px 38px 50px;
 }
 .stage-ui:has(:is(.st, .da)) .speech::before {
   left: 18px;

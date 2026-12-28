@@ -173,8 +173,8 @@ export const HOW_IT_WORKS = {
       },
       house: {
         words: t(
-          'Later in the week, every night has a house rule. You choose one of two, and the nasty ones pay dust.',
-          'Más adelante, cada noche tiene una regla de la casa. Tú eliges una de dos, y las más malas pagan polvo.',
+          'Later in the week, every night has a house rule. You choose one of two: the nasty ones pay dust, or she can take less.',
+          'Más adelante, cada noche tiene una regla de la casa. Tú eliges una de dos: las más malas pagan polvo, o ella aguanta menos.',
         ),
       },
       tariffs: {

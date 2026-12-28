@@ -6,6 +6,8 @@ import { ON_THE_TABLE, wayAround, type Place } from '../ways.ts';
 /** Between the notebook and the finished pairs a verdict has so much room, in stage pixels. */
 const ROOM_FOR_A_VERDICT = 920;
 const ROOM_FOR_A_BANNER = 1500;
+/** Long enough to read "+3 V" on the way. Every card has such a flight, and most have two. */
+const FLIGHT_MS = 370;
 
 export class Floats {
   constructor(
@@ -35,7 +37,7 @@ export class Floats {
   }
 
   /** Flies from one place to another, and never over her face. Resolves when it lands. `size`: how large it is then. */
-  async fly(text: string, from: Place, to: Place, look = '', ms = 420, size = 0.7): Promise<void> {
+  async fly(text: string, from: Place, to: Place, look = '', ms = FLIGHT_MS, size = 0.7): Promise<void> {
     const el = this.make(text, look);
     const middle = wayAround(from, to);
     const at = ([x, y]: Place): string => `translate(${x}px, ${y}px) translate(-50%, -50%)`;
