@@ -48,8 +48,8 @@ const copy = (what, to = what, ok = () => true) =>
     filter: (f) => ok(f.replaceAll('\\', '/')),
   });
 copy(game, 'dist', (f) => !f.endsWith('.map'));
-for (const f of ['main', 'preload', 'config', 'edition', 'steam', 'saves', 'starts', 'pads'])
-  copy(`electron/${f}.cjs`);
+// The program is every .cjs in electron/. The .mjs files there are tools for us.
+copy('electron', 'electron', (f) => f.endsWith('.cjs') || fs.statSync(f).isDirectory());
 fs.writeFileSync(
   path.join(stage, 'package.json'),
   JSON.stringify(
