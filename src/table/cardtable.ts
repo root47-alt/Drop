@@ -133,6 +133,7 @@ export class CardTable {
     const { fan: cards, wordClaims, slips } = run.table;
     fan.holdBlackout(cards.findIndex((card) => !card.picture));
     partners.duck(true);
+    this.sounds.stillInTheDark();
     if (!canTalk(run)) return; // Only a letter can speak for you.
     words.open();
     for (const claim of wordClaims) words.tag(claim, slips[claim.part]);

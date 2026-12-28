@@ -1,9 +1,8 @@
 # The pictures for the Steam page
 
 All of them are finished and have exactly the size that Steam asks for (Steamworks, "Graphical assets").
-They are built from the game's own drawings of Lumi: the drawings were made with an AI painter and then
-redrawn and put together by hand and by script. That belongs in the AI answer of the content survey
-(`../../forms/`).
+They are built from the game's own drawings of Lumi: an AI painter made the drawings, and Claude redrew them
+and put them together with scripts. That belongs in the AI answer of the content survey (`../../forms/`).
 
 | File | Where it goes |
 |---|---|
