@@ -1,36 +1,70 @@
 /**
- * The names of the desktop program, all in one place. The program, `npm run pack:*` and `npm run steam:files` read them from here.
+ * THE NAMES AND NUMBERS OF THE GAME
  *
- * WHAT TO CHANGE BEFORE THE FIRST UPLOAD
- *   studio, studioFolder, bundleId, copyright   your name or the name of your studio
- *   appId, depots                               the numbers that Steamworks gives you
- * The quotes have to be straight ones, and an apostrophe in a name needs a \ before it: 'Moth\'s Den'. `node electron/names.mjs` says what is wrong.
- * The files in steam/ take their numbers from here: `npm run steam:files` writes them. (On GitHub, "Desktop packages" does both by itself.)
+ * This file is meant to be changed by hand. Nobody has to know programming for it.
+ * What goes where, and when: steam/README.md, step 1.
  *
- * NEVER CHANGE `studioFolder` OR `gameFolder` AFTER THE GAME IS OUT. They are the folder of the saves:
- *   Windows  %APPDATA%\StudioName\MothGirlBlackout\saves
- * With another name the game looks in a new, empty folder, and every player starts from zero. The Steam Cloud entry in
- * Steamworks holds the same path and would have to change too. `studio` and `game`, the names people read, may change at any time.
+ * You change   the words between the quotes, and the numbers.
+ * You leave    the quotes, the word before a colon, and the comma at the end of a line.
+ *
+ * Three slips that happen easily:
+ *   Curly quotes. Phones like to make them, and they do not work here. The right quote is straight: '
+ *   An apostrophe in a name. It needs a \ in front of it: 'Moth\'s Den'
+ *   Quotes around a number. A number has none: 480
+ *
+ * Whatever stands behind // is a note for you. The program does not read it.
+ *
+ * Afterwards:
+ *   node electron/names.mjs    says whether everything is right, and if not, what is wrong and in which line
+ *   npm run steam:files        puts the numbers into the files for Steam
+ * On GitHub "Desktop packages" does both by itself.
  */
 module.exports = {
+  // ---------------------------------------------------------------- your name: change it before the first upload
+
+  // The name of your studio, as people read it. It may change at any time.
   studio: 'Studio Name',
-  studioFolder: 'StudioName',        // letters and digits only: no spaces, no accents
-  game: 'Moth Girl Blackout',
-  gameFolder: 'MothGirlBlackout',    // letters and digits only
-  exe: 'MothGirlBlackout',           // MothGirlBlackout.exe on Windows. The launch option in Steamworks needs exactly this name
 
-  /** 480 is Valve's public test game "Spacewar". It works for everybody who has Steam running, until you have your own number. */
-  appId: 480,
-  /** Steamworks shows them under SteamPipe > Depots. Usually they are the AppID + 1, + 2 and + 3. */
-  depots: { win32: 481, linux: 482, darwin: 483 },
-  /** What upload.bat sends. Windows alone is enough: Linux and the Steam Deck play that one too. Others: 'linux', 'darwin'. */
-  upload: ['win32'],
-  /** The free demo is an app of its own on Steam, with numbers of its own: steam/README.md, "The free demo". Until you make one, leave them as they are. */
-  demo: { appId: 480, depots: { win32: 484, linux: 485, darwin: 486 } },
+  // The same name as a folder: only letters and digits, no spaces, no accents.
+  // NEVER change it after the game is out. The saves of every player lie in this folder. With another name
+  // the game would look into a new, empty one, and everybody would start from zero.
+  studioFolder: 'StudioName',
 
-  bundleId: 'com.studioname.mothgirlblackout',   // macOS only
+  // For the details of the program file.
   copyright: 'Copyright 2027 Studio Name',
 
-  /** The name of an achievement in Steamworks, made from its id in src/content/achievements.ts: "end.goodnight" is END_GOODNIGHT. */
-  achievement: (id) => String(id).toUpperCase().replace(/[^A-Z0-9]+/g, '_').slice(0, 60),
+  // Only a Mac asks for it. Small letters, no spaces: com.yourstudio.mothgirlblackout
+  bundleId: 'com.studioname.mothgirlblackout',
+
+  // ---------------------------------------------------------------- your numbers: Steam gives them to you
+
+  // The number of your game, the AppID. 480 is "Spacewar", a test game that Valve lets everybody use:
+  // with it the game can be tried out, but not uploaded.
+  appId: 480,
+
+  // The numbers of its depots. A depot holds the files for one system: win32 is Windows, darwin is the Mac.
+  // Steamworks shows them under SteamPipe > Depots, usually they are the AppID + 1, + 2 and + 3.
+  // You only need the one for Windows.
+  depots: { win32: 481, linux: 482, darwin: 483 },
+
+  // The free demo is an app of its own on Steam, with its own AppID and its own depots.
+  // Until you make one, leave this as it is. How to make one: steam/README.md, "The free demo".
+  demo: { appId: 480, depots: { win32: 484, linux: 485, darwin: 486 } },
+
+  // ---------------------------------------------------------------- the game: nothing to do here
+
+  // The name of the game, as people read it.
+  game: 'Moth Girl Blackout',
+
+  // The name of its folder. NEVER change it after the game is out, for the same reason as studioFolder.
+  // On Windows the saves are in %APPDATA%\StudioName\MothGirlBlackout\saves, and the Steam Cloud entry
+  // in Steamworks holds the same path.
+  gameFolder: 'MothGirlBlackout',
+
+  // The name of the program, on Windows MothGirlBlackout.exe. The launch option in Steamworks needs exactly this name.
+  exe: 'MothGirlBlackout',
+
+  // What upload.bat sends. Windows is enough: Linux and the Steam Deck play that one, too.
+  // All three would be ['win32', 'linux', 'darwin'].
+  upload: ['win32'],
 };
