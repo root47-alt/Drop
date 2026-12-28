@@ -70,9 +70,6 @@
   text-align: center;
   pointer-events: none;
 }
-.tb-tonight div + div {
-  margin-top: 26px;
-}
 .tb-tonight b {
   display: block;
   color: #d9155a;
@@ -82,4 +79,20 @@
   margin-top: 10px;
   font: 400 44px/1.1 var(--body);
   text-wrap: balance;
+}
+/* Two rules share the place of one: above them the stroke of the first night ends, and there hang your lamps. */
+.tb-tonight:has(div + div) {
+  left: 38px;
+  width: 704px;
+  padding: 34px 30px 42px;
+}
+.tb-tonight div + div {
+  margin-top: 16px;
+}
+.tb-tonight:has(div + div) b {
+  font-size: 52px;
+}
+.tb-tonight:has(div + div) p {
+  margin-top: 4px;
+  font-size: 39px;
 }

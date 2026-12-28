@@ -1,12 +1,9 @@
 /** Watt's counter between two nights, and everything that lies on it. The rules decide, the counter shows what happened. */
 import { h } from '../../engine/dom.ts';
-import { outQuad } from '../../engine/ease.ts';
-import type { Key } from '../../engine/input.ts';
 import type { Game } from '../../game.ts';
 import type { Choice, Run } from '../../rules/model.ts';
-import { lift } from '../../scenes/fade.ts';
 import type { Grace } from '../../ui/grace.ts';
-import { Nav } from '../../ui/nav.ts';
+import type { Nav } from '../../ui/nav.ts';
 import type { CardTable } from '../cardtable.ts';
 import { loadLamps, type LampPictures } from '../lampart.ts';
 import { Album } from './album.ts';
@@ -16,9 +13,9 @@ import { FuseArrow } from './fusearrow.ts';
 import { Goods } from './goods.ts';
 import { Hand } from './hand.ts';
 import { Hints } from './hints.ts';
-import { ways, type Places } from './keys.ts';
 import { MyPockets } from './mypockets.ts';
 import { MyString } from './mystring.ts';
+import { FIRST_LOOK_MS, navigate } from './navigate.ts';
 import { Newspaper } from './newspaper.ts';
 import { Offers } from './offers.ts';
 import { ShopRoom, walkOver } from './room.ts';
@@ -29,10 +26,6 @@ import { wayOut } from './wayout.ts';
 import type { WhichLamp } from './whichlamp.ts';
 import { Wishes } from './wishes.ts';
 
-/** You come out of the dark, and Watt turns on his light. */
-const LIGHT_ON_MS = 300;
-/** On the way back it goes out first. So nothing that lies here can ever be seen in front of her. */
-const LIGHT_OUT_MS = 170;
 /** Nobody can see something new and want it in less time, also with a mouse. */
 const A_LOOK_MS = 450;
 /** After everything else that you can do here, something new lies where your hand is. */
@@ -54,10 +47,10 @@ export class Counter {
   /** While you choose a lamp for a kiss under glass. */
   whichLamp: WhichLamp | null = null;
   readonly tomorrow: Tomorrow;
-  private readonly newspaper: Newspaper;
+  readonly newspaper: Newspaper;
   private readonly fuseArrow = new FuseArrow();
-  private readonly wayOut: HTMLElement;
-  private readonly hand: Hand;
+  readonly wayOut: HTMLElement;
+  readonly hand: Hand;
   private readonly hints: Hints;
   readonly nav: Nav;
   private readonly walkBack: () => void;
@@ -113,48 +106,14 @@ export class Counter {
     hud.el.append(this.el);
     hud.el.classList.add('shop');
     hud.el.classList.remove('gone'); // whoever stays up, or goes on with a saved run, comes from an empty table
-    this.nav = this.navigate();
+    this.nav = navigate(this);
     this.walkBack = walkOver(g.world, room);
     g.ticks.add(this.tick);
-  }
-
-  private navigate(): Nav {
-    const { trick, sticker, fuse, others, kiss } = this.goods.all;
-    const places: Places = {
-      onYourString: this.mine.sockets,
-      kiss: kiss.el,
-      newspaper: this.newspaper.el,
-      onTheCable: this.offers.all.map(({ el }) => el),
-      inYourPockets: () => this.pockets.things,
-      notes: this.tomorrow.notes.all,
-      goods: [trick.el, sticker.el, fuse.el, others.el],
-      wayOut: this.wayOut,
-    };
-    // It asks for the first time while it is being made: then nothing is chosen yet.
-    const { rows, first, beyond } = ways(places, () => this.nav?.el ?? null);
-    return new Nav(this.g, this.table.hud.el, {
-      rows,
-      first,
-      key: (key) => this.hand.key(key) || this.shortCut(key),
-      edge: (dir) => this.goOn(beyond(dir)),
-    });
-  }
-
-  /** The key of the notebook at the table. Here lies something else to read. */
-  private shortCut(key: Key): boolean {
-    if (key !== 'note' || this.album) return false;
-    this.newspaper.read();
-    return true;
   }
 
   /** Something new has just come up: a press may still be meant for what was there before. */
   get grace(): Grace {
     return this.nav.grace;
-  }
-
-  private goOn(to: HTMLElement | undefined): boolean {
-    if (to) this.nav.focus(to);
-    return !!to;
   }
 
   // ------------------------------------------------------------------ coming and going
@@ -171,10 +130,9 @@ export class Counter {
     this.pockets.purse.show(run.dust);
     this.refresh();
     this.watt.welcomes();
-    this.grace.begin(A_LOOK_MS);
-    // Whoever goes on with a saved run here comes out of the dark, not from the table.
-    void lift(g, LIGHT_ON_MS);
-    await g.dir.tween(LIGHT_ON_MS, (k) => (this.room.power = k), outQuad);
+    this.grace.begin(Infinity); // no press counts before the counter stands
+    await this.room.turnOn(this.el);
+    this.grace.begin(FIRST_LOOK_MS);
   }
 
   /** Waits until you go. Everything else that you choose happens at once, while you stay. */
@@ -194,7 +152,7 @@ export class Counter {
     g.spot = '';
     sounds.leaveShop();
     table.showOnlyHer();
-    await g.dir.tween(LIGHT_OUT_MS, (k) => (room.power = 1 - k), outQuad);
+    await room.turnOff();
     this.walkBack();
     g.ticks.delete(this.tick);
     el.remove();

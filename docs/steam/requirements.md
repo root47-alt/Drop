@@ -26,7 +26,7 @@ Contents: 1 What decides the plan. 2 Timeline. 3 Master checklist. 4 Account, fe
 7. **All capsule art must be PG-13**, whatever the game itself shows. At least five screenshots should be clean enough to mark as suitable for all ages. [Valve] (section 5)
 8. **Day-one build list** that reviewers actually test: quit button in the menu, every listed language selectable, controller support as declared, cloud saves that sync between two computers, achievements complete, at most 100 achievements, five minutes played through Steam. [Valve] (section 9)
 9. **$4.99 with a 10 to 15% launch discount**, configured before release. (section 11)
-10. **The page has to say what is special in the first two lines**: a moth girl who plays Old Maid for your light bulbs, whose mouth lies while the rest of her cannot. The two games it will be compared with are named in section 13; both sell for about the same price.
+10. **The page has to say what is special in the first two lines**: a moth lady plays cards for your light bulbs, her whole body lies about which card is the bad one, and every lie you catch makes your light stronger. The two games it will be compared with are named in section 13; both sell for about the same price.
 
 ---
 
@@ -99,7 +99,7 @@ Two launch paths:
 - [ ] Achievements, Steam Cloud, controller, languages tested in that build.
 - [ ] Played at least 5 minutes through the green Play button.
 - [ ] Price proposal approved (1 to 2 business days) and published.
-- [ ] Reviewer notes: how to reach the bite scene, a save file or debug build, what is AI-made, no external accounts.
+- [ ] Reviewer notes: how to see the later nights and the endings at once, what is AI-made, no external accounts (`steam/store/forms`).
 - [ ] Publish all pending Steamworks changes, then **Mark as ready for review**.
 
 ### Phase D: demo
@@ -254,7 +254,7 @@ The survey has three parts, all required before review ([documentation](https://
 - Players filter on five descriptors: General Mature Content; Frequent Violence or Gore; Some Nudity or Sexual Content; Frequent Nudity or Sexual Content; Adult Only Sexual Content ([Gamepressure](https://www.gamepressure.com/newsroom/how-to-remove-hentai-and-mature-content-games-from-your-steam-fee/z477b4)). [Reported]
 - The text you write about mature content is shown on the store page and on the warning screen ([age gate](https://partner.steamgames.com/doc/store/age_gate)). [Valve]
 - Precedent: *Drunken Goddess Reflux* carries only General Mature Content, with the public note "This game depicts characters drinking large amounts of alcohol from Hell, becoming heavily intoxicated, and vomiting." *Buckshot Roulette* and *Needy Streamer Overload* show no descriptor at all.
-- **For us [Inference]:** declare the biting honestly. Draft note: "The player's fingers can be bitten off. This is shown in a stylised cartoon way, with optional blood. Themes include obsession and emotional manipulation. There is no nudity or sexual content." Ship a blood toggle, and do not leave harsher unused art in the build.
+- **For us [Inference]:** there is nothing in the game that needs a descriptor: no blood, no nudity, no alcohol. She gets dizzy on light, and she flirts, mostly with the lamp. The answers for the survey stand in `steam/store/forms`. Do not leave harsher unused art in the build.
 
 ### 6.3 Characters who look young
 
@@ -266,7 +266,7 @@ Other cases, causes not confirmed by Valve:
 - *BrownDust 2* cancelled its Steam release after more than 200,000 wishlists; young-looking characters are the public guess ([PC Gamer](https://www.pcgamer.com/games/after-accumulating-more-than-200-000-wishlists-a-nsfw-gacha-game-cancels-its-planned-steam-release-over-a-policy-requirements-problem-that-cannot-be-reasonably-resolved/)).
 - *Future? No Thanks!* waited more than three weeks and was marked adult-only over crude low-polygon nudity ([PC Gamer](https://www.pcgamer.com/gaming-industry/indie-game-gets-last-minute-steam-delay-while-valve-reviews-its-dozens-of-untextured-polygons-depicting-ass-and-boobs/)).
 
-**For us [Inference]:** the rule is about sexual content, so the safe position has two halves. First, no nudity, no sexual acts, no fetish framing of the open-mouth view. Second, an unmistakably adult design: adult height and proportions, adult face and voice, age stated in the text, no school clothing, no child characters anywhere, including in "lost baby tooth" jokes and flashbacks. The character name Tooth Fairy points at children, so the first screenshot has to settle the question.
+**For us [Inference]:** the rule is about sexual content, so the safe position has two halves. First, no nudity, no sexual acts, no revealing clothes: Lumi flirts by fussing over you, and she keeps her one long-sleeved dress on in every picture. Second, an unmistakably adult design: adult proportions and face, her age (26) stated in the game and on the store page, no school clothing or school rooms, no child characters anywhere, also not in jokes and memories. She calls herself Mommy, so nothing may make the player a child either.
 
 ### 6.4 AI disclosure
 
@@ -467,7 +467,7 @@ Source: [achievement guide](https://partner.steamgames.com/doc/features/achievem
 
 - Icons 256 x 256 PNG recommended, 64 x 64 minimum, square. The locked icon can be generated in greyscale.
 - **100 achievements at most until Valve has vetted the game**, 5,000 afterwards. New games also cannot count towards profile showcases or have trading cards until they reach sales and engagement levels ([profile features](https://partner.steamgames.com/doc/marketing/profile)).
-- Every achievement needs a unique name, description and icon. No placeholders. Names and icons must be suitable for all audiences, so no severed fingers in icons.
+- Every achievement needs a unique name, description and icon. No placeholders. Names and icons must be suitable for all audiences.
 - Bulk import by CSV, icons named `API_NAME_ACHIEVED.png` and `API_NAME_UNACHIEVED.png`.
 - In code: `SetAchievement`, then `StoreStats`. Reset for tests with `reset_all_stats <appid>` in the Steam console.
 - Comparable games have 16 to 35. Plan 20 to 30. [Inference]
@@ -537,7 +537,7 @@ New since autumn 2026: five minutes played through Steam in the last 7 days or s
 - [ ] Screenshots and trailer show things that are in the build.
 - [ ] No request for reviews inside the game, no advertising.
 - [ ] No game content downloaded from outside Steam.
-- [ ] Notes for the reviewer: where the bite happens, a late-game save, password of the debug branch, statement on AI use.
+- [ ] Notes for the reviewer: how to see the later nights at once, password of the debug branch, statement on AI use.
 
 ### 9.3 What went wrong for others [Reported]
 
@@ -665,8 +665,8 @@ Typical values of games by what they ended up earning in total, gross ([How To M
 
 1. Page live as soon as three things exist: a strong capsule, five real screenshots and a short gameplay trailer. A weak page launched early wastes the first impression.
 2. Demo one to two months before Next Fest, not on its first day. Use the notification.
-3. Demo length 20 to 40 minutes, ending at the first night where she lies to the player.
-4. Send keys or the demo to 50 to 100 small streamers who played *Drunken Goddess Reflux*, *Buckshot Roulette* or *Needy Streamer Overload*. A bite is a clip, so make the moment readable in five seconds without sound.
+3. Demo: the first four nights, as often as you like, ending with the mouth the player has drawn.
+4. Send keys or the demo to 50 to 100 small streamers who played *Drunken Goddess Reflux*, *Buckshot Roulette* or *Needy Streamer Overload*. The moment when she falls asleep in the middle of a word is a clip, and so is the mouth the player draws: both can be understood in five seconds without sound.
 5. Goal 7,000 to 8,000 wishlists. If the number stalls far below that after several months, release anyway.
 6. Avoid December and the first days of a seasonal sale.
 
@@ -684,9 +684,7 @@ Links: [Drunken Goddess Reflux](https://store.steampowered.com/app/4150720/), [N
 
 *Drunken Goddess Reflux* had 96% positive of 16,299 reviews in the page's language view and about 58,000 in total, 18 days after release. Top tags: Gambling, Anime, Demons, Multiple Endings, Indie, Roguelite, Psychological Horror, Cute.
 
-**Overlap to watch:** [Shark Dentist](https://store.steampowered.com/app/3423280/) (Alice Games, Windows, coming soon) describes itself as a "horror roguelike where you play as a shark dentist": keep the shark asleep, manage its stress, anaesthetic and tools, with random dental problems. A separate demo page exists, also marked coming soon. Also [Newbie Dentist Simulator](https://store.steampowered.com/app/5611850/) ($2.99, December 2026) and [You Are ¿Not? A Dentist](https://store.steampowered.com/app/4491650/) (announced).
-
-**Name:** "Crocodile Dentist" is a registered US word mark listed under Hasbro ([record](https://trademark.justia.com/741/30/crocodile-74130441.html), seen only as a search summary, not opened). Do not use it in the title, tags, store text or trailer.
+**Overlap to watch:** [OldMaidGirl](https://store.steampowered.com/app/672160/) is a card game against anime girls that uses the same old card game (Old Maid) as its base. Our store page therefore never leads with "Old Maid": it leads with the lies, the lamps and the numbers.
 
 ---
 
@@ -694,15 +692,15 @@ Links: [Drunken Goddess Reflux](https://store.steampowered.com/app/4150720/), [N
 
 **Character and tone**
 1. She reads as an adult in the first screenshot, capsule and demo minute. No nudity, no sexual content, no children in the game.
-2. The bite is stylised, with a blood toggle. Keep the severed finger out of capsules, icons, achievements and at least five screenshots.
+2. No blood, no alcohol: she gets dizzy on light, and she never comes to harm. The Blackout is dark, not cruel.
 3. No betting of money or casino framing. It avoids the gambling questions and a crowded comparison with *Drunken Goddess Reflux*.
 
 **Positioning**
-4. Lead with "she lies about where it hurts": relationship, bluffing, ten fingers as health. That is what *Shark Dentist* does not have, as far as its page shows.
+4. Lead with "her whole body lies, and you can read it": bluffing with readable tells, lamps that multiply each other, and a person across the table. That is what *Drunken Goddess Reflux* does not show: nothing there tells you whether she bluffs.
 5. Style may be similar to the reference games; characters, logo shapes, screens and texts must not be copied.
 
 **Build requirements from day one**
-6. Everything playable with a controller: select a tooth with the stick or D-pad, no hidden hover information, button symbols that switch with the device.
+6. Everything playable with a controller: cards, lamps and the switch are chosen with the stick or D-pad, no hidden hover information, button symbols that switch with the device.
 7. Layout tested at 1280 x 800 with letters of 12 px or more, and at 1920 x 1080 and 2560 x 1440, together about 72% of players.
 8. Quit button, language switch in the menu, separate volume sliders, pause when the overlay opens.
 9. No forced quick reactions, or a switch to turn the timer off.

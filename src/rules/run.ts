@@ -34,7 +34,7 @@ import {
 import { litSockets } from './sockets.ts';
 import { STICKER_IDS, stickerKind } from './stickers.ts';
 import { stringKind, type StringId } from './strings.ts';
-import { termsOf } from './tariffs.ts';
+import { rulesPerNight } from './tariffs.ts';
 import { TRICK_IDS, trickKind, type TrickId } from './tricks.ts';
 
 export interface RunOptions {
@@ -120,7 +120,8 @@ export function newRun(seed: number, options: RunOptions = {}, tell: Session['te
   for (const picture of pickSome(random, run.pictures, stickers)) {
     [picture.sticker] = pickSome(random, STICKER_IDS, 1);
   }
-  if (termsOf(tariff).houseRulesFrom.one === 0) run.tomorrow = pickSome(random, possibleRules(run, 0), 1);
+  const firstRules = rulesPerNight(tariff, 0);
+  if (firstRules) run.tomorrow = pickSome(random, possibleRules(run, 0), firstRules);
   startNight({ run, tell });
   return run;
 }
