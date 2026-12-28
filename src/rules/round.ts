@@ -380,7 +380,7 @@ function loseRound(session: Session): void {
   const saved = round.magic.safe || hasFuse ? Math.ceil(watts / 2) : 0;
   run.lostTonight++;
   run.stats.lostRounds++;
-  run.stats.biggestLoss = Math.max(run.stats.biggestLoss, watts - saved);
+  run.stats.biggestLoss = Math.max(run.stats.biggestLoss, watts);
   tell({ type: 'charge lost', saved });
   fire(session, 'lost');
   if (!hasFuse) putOutKissedLamps(session);
