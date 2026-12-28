@@ -4,7 +4,6 @@ import { h } from '../../engine/dom.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import { BRIBE } from '../../rules/round.ts';
-import { HARDEST_TARIFF, termsOf } from '../../rules/tariffs.ts';
 import { snug } from '../../ui/loud.ts';
 import type { Dir } from '../../ui/nav.ts';
 import { btn, lettering, win, type Pane } from '../../ui/parts.ts';
@@ -29,13 +28,7 @@ const WORDS_HIGH = 262;
 const TURN_MS = 190;
 
 /** What stands between braces in the words. */
-const NUMBERS = { bribe: BRIBE, tariff: tariffWithoutFreeCard() };
-
-/** The first tariff with which even the first card of a round costs something. */
-function tariffWithoutFreeCard(): number {
-  const tariffs = Array.from({ length: HARDEST_TARIFF }, (_, i) => i + 1);
-  return tariffs.find((tariff) => !termsOf(tariff).firstCardIsFree) ?? HARDEST_TARIFF;
-}
+const NUMBERS = { bribe: BRIBE };
 
 /** Resolves when the reader has had enough. */
 export async function openHowItWorks(g: Game): Promise<void> {
