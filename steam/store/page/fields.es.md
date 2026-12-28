@@ -34,6 +34,7 @@ Ninguno va en las imágenes de portada. Valve solo permite el dibujo y el nombre
 | Cada hazaña trae una cosa, y ahí se queda | 30 lámparas, 4 trucos y 6 series de luces. Las otras 41 lámparas, 8 trucos y una serie están desde la primera partida |
 | Una regla de la casa cada noche desde la tercera, y eliges entre dos | con la primera tarifa. Desde la segunda, empieza con la primera noche |
 | Una partida, de 20 a 30 minutos | el plan en `docs/GAME.md`. Nadie ha jugado con reloj todavía, por eso está en la lista VERIFY |
+| La siguiente partida trae cartas nuevas y otras lámparas | `src/table/flow.ts`. Solo tu primera partida de todas y Las luces de hoy tienen cartas fijas |
 | Le dibujas una boca nueva y la usa hasta que termina la semana | `src/content/visits.ts`, cuarta noche. Pasa una sola vez, la primera vez que llegas ahí. En la colección puedes dejársela puesta para siempre |
 | Todo lo que dice dormida es verdad | 109 frases en `src/content/mumbles.ts`, escritas con esa regla |
 | Las luces de hoy: las mismas cartas para todo el mundo, una vez al día | `src/rules/daily.ts`. Las cartas salen de la fecha, y solo cuenta el primer intento |
@@ -139,7 +140,7 @@ Los jugadores pueden agregar etiquetas después del lanzamiento. Si una está ma
 
 ## 6. Género
 
-Principal: **Estrategia**. Además: **Casual**, **Indie**. Balatro y Demon Bluff usan los mismos tres. "Aventura" no: la historia es la parte más chica.
+Principal: **Estrategia**. Además: **Casual**, **Indie**. Dos de los vecinos usan los mismos tres. "Aventura" no: la historia es la parte más chica.
 
 ---
 

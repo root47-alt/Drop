@@ -1,6 +1,6 @@
 Notes for the reviewer
 
-MOTH GIRL BLACKOUT is a single-player comedy card game. A woman with moth wings comes in through your window at night, and you play cards with her for your lamps. One run has seven nights with up to four rounds each. She holds six pictures and one bad card, the Blackout. Parts of her body point at a card and say "this is the Blackout". Some of them lie, and then that card is safe.
+MOTH GIRL BLACKOUT is a single-player comedy card game. A woman with moth wings comes in through your window at night, and you play cards with her for your lamps. One run has seven nights with up to four rounds each. She holds six pictures and one bad card, the Blackout. Parts of her body point at a card and say "this card is the Blackout". Some of them lie, and then that card is safe.
 
 Start: press Play in Steam. No account, no launcher, no internet connection. It opens in full screen, F11 makes it a window. If the picture stays black, start it with --safe-graphics.
 First steps: the first page asks for the language, for flashes and for screen shake. Press "Open the window", then "Play" and "Lights on!". The rules are a short comic: press H, or the "?" at the top left.

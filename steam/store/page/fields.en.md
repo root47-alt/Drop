@@ -34,6 +34,7 @@ Neither may go on a capsule picture. Valve allows only the art and the name ther
 | Every deed brings one thing, and it stays | 30 lamps, 4 tricks and 6 strings. The other 41 lamps, 8 tricks and one string are there from the first run |
 | A house rule every night from the third on, you choose between two | on the first tariff. From the second tariff on it begins with the first night |
 | One run, 20 to 30 minutes | the plan in `docs/GAME.md`. No person has been timed yet, so it stands in the list VERIFY |
+| The next run has new cards and other lamps | `src/table/flow.ts`. Only your very first run and Tonight's string have fixed cards |
 | You draw her a new mouth, and she wears it until the week is over | `src/content/visits.ts`, fourth night. It happens once, the first time you get that far. In the collection you can let her keep it on for good |
 | Everything she says in her sleep is true | 109 sentences in `src/content/mumbles.ts`, written by that rule |
 | Tonight's string: the same cards for everybody, once a day | `src/rules/daily.ts`. The date makes the cards, and only the first try counts |
@@ -139,7 +140,7 @@ Players can add tags after the release. A wrong one can be removed on the page: 
 
 ## 6. Genre
 
-Primary: **Strategy**. Also: **Casual**, **Indie**. Balatro and Demon Bluff use the same three. Not "Adventure": the story is the smallest part here.
+Primary: **Strategy**. Also: **Casual**, **Indie**. Two of the neighbors use the same three. Not "Adventure": the story is the smallest part here.
 
 ---
 

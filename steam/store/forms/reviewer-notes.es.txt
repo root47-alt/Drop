@@ -1,6 +1,6 @@
 Notas para quien revisa (solo para que sepas qué dice; en Steamworks se pega la versión en inglés)
 
-MOTH GIRL BLACKOUT es una comedia de cartas para una sola persona. Una mujer con alas de polilla entra de noche por tu ventana y te juegas con ella tus lámparas. Una partida tiene siete noches, con hasta cuatro rondas cada una. Ella tiene seis imágenes y una carta mala, el Apagón. Partes de su cuerpo señalan una carta y dicen "esta es el Apagón". Algunas mienten, y entonces esa carta es segura.
+MOTH GIRL BLACKOUT es una comedia de cartas para una sola persona. Una mujer con alas de polilla entra de noche por tu ventana y te juegas con ella tus lámparas. Una partida tiene siete noches, con hasta cuatro rondas cada una. Ella tiene seis imágenes y una carta mala, el Apagón. Partes de su cuerpo señalan una carta y dicen "esta carta es el Apagón". Algunas mienten, y entonces esa carta es segura.
 
 Abrir: botón Jugar de Steam. Sin cuentas, sin programa aparte, sin internet. Abre en pantalla completa, con F11 pasa a ventana. Si la imagen se queda negra, hay que abrirlo con --safe-graphics.
 Primeros pasos: la primera página pregunta por el idioma, los destellos y las sacudidas de pantalla. Se aprieta "Abrir la ventana", luego "Jugar" y "¡A prender!". Las reglas son una historieta corta: tecla H, o el "?" de arriba a la izquierda.
