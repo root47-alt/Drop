@@ -19,6 +19,8 @@ import { weatherOf } from './weather.ts';
 
 /** The power that is left while the contact is loose. */
 const LOOSE_CONTACT = 0.12;
+/** The power that is left while you hold the Blackout and look for a word: enough for her eyes and her teeth. */
+const BLACKOUT = 0.15;
 const DAWN = 0.35;
 /** The cold light goes out by itself so many seconds after nobody keeps it on any more. */
 const COLD_FOR = 0.5;
@@ -83,7 +85,8 @@ export class Signs {
     g.world.dawn = isTonight('hurry') ? DAWN : 0;
     strand.touched = touchedSocket(run);
     this.showTheWeather(run);
-    this.contact(!isDarkCard(run) || run.phase === 'word'); // Only the card is taken in the dark.
+    if (run.phase === 'word') this.blackout();
+    else this.contact(!isDarkCard(run));
   }
 
   private showTheWeather(run: Run): void {
@@ -111,6 +114,12 @@ export class Signs {
     g.world.full = g.world.dawn = g.world.rain = 0;
     g.world.holdsOnTo = null;
     strand.touched = null;
+  }
+
+  /** You hold the Blackout: the light stays away until it is decided. Whatever a loose contact does, now nobody hears it. */
+  blackout(): void {
+    this.table.power(BLACKOUT);
+    this.table.sounds.contact(true);
   }
 
   /** The light goes out before every third pair. The switch gives the loose contact a good shake, and it is back. */

@@ -21,6 +21,8 @@ const LIGHT_WITHOUT_LAMPS = 0.5;
 const LIGHT_WITH_ALL = 1;
 /** An unlit lamp. */
 const DARK: RGB = [0.34, 0.29, 0.48];
+/** Without power a lamp that you could give her still glows, because her kiss is on it. */
+const EMBER = 0.42;
 /** How far from its middle a lamp can be clicked. */
 const REACH = 84;
 
@@ -198,7 +200,7 @@ export class Strand implements Lights {
   private drawLamp(hanging: Hanging, picture: LampPicture, [x, y]: readonly [number, number]): void {
     const { gfx } = this;
     const isTouched = this.touched !== null && hanging === this.hangings[this.touched];
-    const level = clamp(hanging.glow.x, 0, 2) * this.powerNow * (isTouched ? 0.25 : 1);
+    const level = Math.max(this.brightnessOf(hanging) * (isTouched ? 0.25 : 1), this.emberOf(hanging));
     const size = 1 + 0.07 * hanging.hotNow + 0.1 * clamp(level - 1);
     const hung = mul(this.view, place(x + hanging.aside.x, y, hanging.swing.x * 0.24, size));
     const inFile = picture.tex.w / picture.w;
@@ -217,6 +219,15 @@ export class Strand implements Lights {
     if (hanging.kissed) this.drawKiss(hung, picture, hanging.underGlass);
     if (isTouched) this.drawFingerprint(hung, picture);
     this.drawParts(hung, hanging);
+  }
+
+  /** From 0 to 2. A lamp that does something needs no power for it: it flares up in the dark as well. */
+  private brightnessOf({ glow }: Hanging): number {
+    return clamp(glow.x) * this.powerNow + clamp(glow.x - 1);
+  }
+
+  private emberOf({ kissed }: Hanging): number {
+    return kissed && this.isKissBeating ? EMBER * (1 + 0.2 * Math.sin(this.time * 6)) : 0;
   }
 
   private shine(x: number, y: number, size: number, tint: RGB, alpha: number): void {
