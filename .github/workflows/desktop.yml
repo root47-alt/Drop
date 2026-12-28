@@ -6,6 +6,7 @@ name: Desktop packages
 #
 # It can only read this repository and knows no passwords. The upload to Steam happens on your own computer (steam/README.md).
 # A download has about 170 MB and stays for a week. A private repository without a paid plan has room for 500 MB: delete old runs when it is full.
+# If the repository is public, everybody who has an account at GitHub can load the download as well. "Only a test" leaves just a report and pictures.
 
 on:
   workflow_dispatch:
@@ -19,6 +20,7 @@ on:
           - the game to try out, only for Windows
           - the package to send to Steam
           - the free demo, for Steam
+          - only a test on Windows, nothing to download
 
 permissions:
   contents: read
@@ -57,6 +59,7 @@ jobs:
       - name: Make the package
         run: npm run $MAKE
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !contains(inputs.what, 'only a test') }}
         with:
           name: MothGirlBlackout${{ env.DEMO }}-Windows
           path: release/MothGirlBlackout${{ env.DEMO }}-win32-x64
@@ -91,12 +94,15 @@ jobs:
         if: always()
         env:
           STEAM: ${{ contains(inputs.what, 'Steam') }}
+          TEST: ${{ contains(inputs.what, 'only a test') }}
         run: |
           {
             echo '### Windows'
             [ -d release/MothGirlBlackout$DEMO-win32-x64 ] || { echo 'Nothing was made this time. The reason stands under "Annotations", on this page.'; exit 0; }
-            echo "**MothGirlBlackout$DEMO-Windows**, further down: download it on a Windows computer, right click, \"Extract All\", then start \`MothGirlBlackout$DEMO.exe\`."
-            echo 'Windows does not know the program and may say "Windows protected your PC": More info, Run anyway.'
+            if [ "$TEST" != true ]; then
+              echo "**MothGirlBlackout$DEMO-Windows**, further down: download it on a Windows computer, right click, \"Extract All\", then start \`MothGirlBlackout$DEMO.exe\`."
+              echo 'Windows does not know the program and may say "Windows protected your PC": More info, Run anyway.'
+            fi
             [ "$STEAM" = true ] && printf '\n%s\n' '**Upload-to-Steam**: the same way, then start `steam\upload.bat`, or `steam\upload-demo.bat` for the free demo. More in steam/README.md, step 8.'
             printf '\nWhat a computer at GitHub saw when it played (pictures in **check-Windows**):\n```\n'; cat check/check.txt 2>/dev/null || echo 'It did not get that far.'; printf '```\n'
           } >> "$GITHUB_STEP_SUMMARY"
