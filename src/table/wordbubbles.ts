@@ -39,8 +39,8 @@ export class WordBubbles {
   readonly el = h('div.tb-words.off');
   /** Since when you see them, on the clock of `performance.now()`. */
   private openedAt = 0;
-  /** She asks again in this round, and fewer parts of her give themselves away than before. */
-  hasLearned = false;
+  /** She asks again in this round, and only so many parts of her give themselves away now. Null if they are not fewer than before. */
+  learnedTo: number | null = null;
   /** So many of them pointed when she asked for the last time. */
   private pointing = 0;
   private readonly bubbles: Record<Word, HTMLButtonElement>;
@@ -59,7 +59,8 @@ export class WordBubbles {
     const place = { left: `${x - WIDTH / 2}px`, top: `${y - HEIGHT / 2}px` };
     const bubble = h(
       `button.tb-bubble.${word}`,
-      { style: place, onclick: () => this.onWord(word) },
+      // It turns pink when it is chosen. The moth of the keys would only sit beside her mouth.
+      { style: place, onclick: () => this.onWord(word), 'data-perch': 'none' },
       h('span.skin', { html: bubbleShape(CREAM) }),
       h('span.skin.hot', { html: bubbleShape(PINK) }),
       h('span.skin.gold', { html: bubbleShape(GOLD) }),
@@ -98,7 +99,7 @@ export class WordBubbles {
 
   /** She asks for the `nth` time in this round, and so many parts of her point at a word. */
   count(pointing: number, nth: number): void {
-    this.hasLearned = nth > 1 && pointing < this.pointing;
+    this.learnedTo = nth > 1 && pointing < this.pointing ? pointing : null;
     this.pointing = pointing;
   }
 

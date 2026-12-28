@@ -93,7 +93,7 @@ export class Looking {
   atTrick(trick: TrickId, pocket: HTMLElement): void {
     this.away();
     this.table.mood.watch(middleOf(this.table.g, pocket));
-    this.tips.trick(trick, pocket);
+    this.tips.trick(trick, pocket, this.table.run.phase === 'word');
   }
 
   /** A lamp is given away for good, so the paper below it asks first. Answers with the button that says yes. */
