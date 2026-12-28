@@ -21,7 +21,8 @@ export function reflection(g: Game): HTMLElement {
       drawn: lumi.drawn,
       smear: lumi.smear,
       colour: lumi.colour,
-      hands: 'none',
+      // Her only drawing that does not end at the edge of a table. The cards themselves are not in it.
+      hands: 'cards',
       zoom: 0.98,
       y: 82,
     },
