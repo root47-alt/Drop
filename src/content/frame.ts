@@ -170,8 +170,6 @@ export const PAUSE = {
 
   /** Below the photo of her, once she could not hold her breath any longer. */
   sheMadeIt: t('She made it {n} seconds.', 'Aguantó {n} segundos.'),
-  toDo: t('To do', 'Pendientes'),
-  toDoWhy: t('Each one brings something new.', 'Cada uno trae algo nuevo.'),
 };
 
 /** What her painted mouth says about it. The paper has counted the seconds. */

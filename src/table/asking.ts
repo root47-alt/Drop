@@ -17,6 +17,7 @@ import { Keys, type Waiting } from './keys.ts';
 import { Looking } from './looking.ts';
 import { Mouse } from './mouse.ts';
 import { flickLamp, noUse, tooEarly } from './notnow.ts';
+import { leaveOpen } from './pause/callitanight.ts';
 import { pokeHer } from './poking.ts';
 import { askAtTheCounter } from './shop.ts';
 import { Spots } from './spots.ts';
@@ -55,6 +56,7 @@ class Asking implements Waiting {
     this.nav = this.keys.nav;
     this.mouse = new Mouse(table, this.spots, this.nav);
     if (run.phase === 'word') this.duel = this.offerWords();
+    leaveOpen((choice) => this.done(choice));
     this.stopListening = g.listen({
       move: (p, touch) => void (!touch && this.look(p)),
       down: (p) => this.press(p),
@@ -85,7 +87,9 @@ class Asking implements Waiting {
     const { meter } = this.table.hud;
     const flip = this.find((choice) => choice.do === 'switch');
     meter.allow(!!flip, flip ? null : () => tooEarly(this.table));
-    meter.lever.onclick = () => flip && this.done(flip);
+    meter.onFlip = () => flip && this.done(flip);
+    meter.onLook = () => this.eyes.atSwitch();
+    meter.onLeave = () => this.lookAway();
   }
 
   private offerTricks(): void {
@@ -106,7 +110,9 @@ class Asking implements Waiting {
   private look(p: Pt): void {
     if (this.doubt.isQuestion) return;
     const thing = this.mouse.look(p);
-    if (!thing) this.doubt.aiming?.lookAtHer(p);
+    if (thing) return;
+    if (this.doubt.aiming) this.doubt.aiming.lookAtHer(p);
+    else if (!this.nav.el) this.eyes.wander(p);
   }
 
   private press(p: Pt): boolean {
@@ -119,6 +125,7 @@ class Asking implements Waiting {
     else if (this.duel) return false;
     else {
       this.nav.focus(null);
+      if (this.isFinger) this.eyes.wander(p);
       pokeHer(this.table, p);
     }
     return true;
@@ -202,6 +209,7 @@ class Asking implements Waiting {
     const { g, hud, mood } = this.table;
     if (!this.nav.grace.counts()) return;
     g.spot = '';
+    leaveOpen(null);
     this.stopListening();
     this.doubt.end();
     this.keys.end();

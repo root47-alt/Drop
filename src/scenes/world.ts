@@ -11,7 +11,7 @@ import type { Card, Sym } from '../game/duel.ts';
 import type { Bulb, Kept } from '../game/run.ts';
 import type { Part } from '../game/talk.ts';
 import { Flyer } from './ending/flyer.ts';
-import { stripFor, tagPlace, turnsOf } from './fanshape.ts';
+import { liftOf, stripFor, tagPlace, turnsOf } from './fanshape.ts';
 import { POINTING_HAND } from '../art/bighands.ts';
 import { Arms, type Goal } from './arms.ts';
 import { Offhand } from './offhand.ts';
@@ -44,8 +44,10 @@ export interface Mark { part: Part; k: Spring; wrong: boolean }
 export interface Tag { tex: Tex; k: Spring }
 /** The edge around the card that you look at. */
 const EDGE_COLOUR: RGB = [1, 0.85, 0.93];
-/** How far a card comes out of her fan when you look at it. */
-const LIFT = 26;
+/** The painting on a card that lies open, and the colour of the paper around it (art/cards.ts). */
+const PAINTING = { w: 142, h: 186 }, PAPER: RGB = [1, 0.957, 0.878];
+/** The same painting on its strip, beside a tag of the size 1: so many pixels wide. */
+const CORNER = 140;
 /** A little beside the fan still counts (radians). */
 const BESIDE_THE_FAN = 0.04;
 /** On a card that lies open they hang at the corners, so that nothing covers its picture: left, right, left again. */
@@ -73,7 +75,7 @@ export const OLD_GRASP: Grasp = { radius: 360, growth: 30, step: 0.205, angle: 1
 export class CardView {
   x = new Spring(W / 2, W / 2, 190, 0.78); y = new Spring(-200, -200, 190, 0.78); r = new Spring(0, 0, 170, 0.7); s = new Spring(1, 1, 230, 0.62);
   /** 0 back, 1 face. */ flip = new Spring(0, 0, 150, 0.85);
-  zone: Zone = 'fly'; alpha = 1; hot = 0; hotNow = 0; marks: Mark[] = []; tags: Tag[] = []; /** So many tags hang on it or are about to: the fan makes room for them. */ tagged = 0; /** Holds several tags together. */ clip: Tex | null = null; /** It lies open in her hand. */ open = false; bow = false; z = 0; shake = 0; dim = 0; /** You have looked at it: its face stays pinned to the back. */ seen = false; /** 0 new, 1 played four thousand times: the other side shines through. */ worn = 0;
+  zone: Zone = 'fly'; alpha = 1; hot = 0; hotNow = 0; marks: Mark[] = []; tags: Tag[] = []; /** So many tags hang on it or are about to: the fan makes room for them. */ tagged = 0; /** Holds several tags together. */ clip: Tex | null = null; /** It lies open in her hand. */ open = false; /** Its painting once more, for the strip that the next card leaves free. */ corner: Tex | null = null; bow = false; z = 0; shake = 0; dim = 0; /** You have looked at it: its face stays pinned to the back. */ seen = false; /** 0 new, 1 played four thousand times: the other side shines through. */ worn = 0;
   constructor(public id: number, readonly sym: Sym) {}
   to(x: number, y: number, r = 0, s = 1): this { this.x.to = x; this.y.to = y; this.r.to = r; this.s.to = s; return this; }
   jump(x: number, y: number, r = 0, s = 1): this { this.x.snap(x); this.y.snap(y); this.r.snap(r); this.s.snap(s); return this; }
@@ -169,9 +171,9 @@ export class World {
   layout(): void {
     const n = this.hers.length, F = this.fan(n), sel = this.hers.indexOf(this.selected); if (n && (this.slates.open || this.slates.beside)) this.slates.aside();
     const turns = this.grasp.onTable ? this.turns(true) : null;
-    this.hers.forEach((id, i) => { const v = this.cards.get(id)!; v.zone = 'lumi'; v.z = i; const on = i === sel, [lift, aside] = this.ritual ? [16, 0.012] : this.grasp.onTable ? [LIFT, 0] : [30, 0.036], a = turns ? turns[i] : (i - (n - 1) / 2) * F.step + (sel >= 0 && !on ? Math.sign(i - sel) * aside : 0), q = F.R + (on ? lift : 0); v.to(W / 2 + Math.sin(a) * q, F.y - Math.cos(a) * q, a, on ? F.s * 1.04 : F.s); v.hot = on ? 1 : 0; v.flip.to = v.open ? 1 : 0; });
+    this.hers.forEach((id, i) => { const v = this.cards.get(id)!; v.zone = 'lumi'; v.z = i; const on = i === sel, [lift, aside] = this.ritual ? [16, 0.012] : this.grasp.onTable ? [liftOf(turns![i]), 0] : [30, 0.036], a = turns ? turns[i] : (i - (n - 1) / 2) * F.step + (sel >= 0 && !on ? Math.sign(i - sel) * aside : 0), q = F.R + (on ? lift : 0); v.to(W / 2 + Math.sin(a) * q, F.y - Math.cos(a) * q, a, on ? F.s * 1.04 : F.s); v.hot = on ? 1 : 0; v.flip.to = v.open ? 1 : 0; });
     this.grip(n, F);
-    const m = this.you.length, st = Math.min(0.094, 0.56 / Math.max(1, m - 1)); this.you.forEach((id, i) => { const v = this.cards.get(id)!; v.zone = 'you'; v.z = i; const up = id === this.liftedYou, on = id === this.hoverYou, a2 = (i - (m - 1) / 2) * st, q = 1400 + (up ? 74 : on ? 16 : 0); v.to(W / 2 + Math.sin(a2) * q, (this.grasp.onTable ? 2442 : 2398) - Math.cos(a2) * q, a2, on || up ? 1.05 : 1); v.flip.to = 1; v.hot = up ? 0.7 : on ? 0.35 : 0; });
+    const m = this.you.length, st = Math.min(0.094, 0.56 / Math.max(1, m - 1)); this.you.forEach((id, i) => { const v = this.cards.get(id)!; v.zone = 'you'; v.z = i; const up = id === this.liftedYou, on = id === this.hoverYou, a2 = (i - (m - 1) / 2) * st, q = 1400 + (up ? 74 : on ? 16 : 0); v.to(W / 2 + Math.sin(a2) * q, (this.grasp.onTable ? 2458 : 2398) - Math.cos(a2) * q, a2, on || up ? 1.05 : 1); v.flip.to = 1; v.hot = up ? 0.7 : on ? 0.35 : 0; });
   }
   cardAt(p: Pt, whose: 'hers' | 'you'): number {
     if (whose === 'you') { if (p.y < 830) return -1; let best = -1, d = 96; for (const id of this.you) { const k = Math.abs(p.x - this.cards.get(id)!.x.to); if (k < d) { d = k; best = id; } } return best; }
@@ -360,17 +362,27 @@ export class World {
     const F = hers ? this.fan() : null, col = F && !this.ritual ? this.stripMiddle(F) : 0, side = F && this.ritual && c.id === this.hers[0] ? -16 : 0;
     if (c.bow && !front) g.sprite(this.art.bow, mul(at, place(col, -CH / 2 + 4, -0.08, 0.58, 0.58, 64, 64)), { alpha: c.alpha, tint: [L, L, L] });
     if (c.seen && !front) { const f2 = this.art.face[c.sym]; g.sprite(f2, mul(at, place(col, CH / 2 - 66, 0.05, 0.18, 0.18, f2.w / 2, f2.h / 2)), { alpha: c.alpha, tint: [L, L, L] }); }
+    if (hers && front && this.hasCorner(c)) this.cornerOf(c, at, [L, L * 0.985, L * 1.03]);
     this.tagsOf(c, at);
     const n = c.marks.length; c.marks.forEach((k, i) => { const t2 = this.art.stamp[k.part], s = (n > 2 ? 0.46 : 0.52) * k.k.x, row = col ? i : n > 2 ? Math.floor(i / 2) : 0, x = col || (n > 2 ? (i % 2) - 0.5 : i - (n - 1) / 2) * 66 + side; g.sprite(t2, mul(at, place(x, -CH / 2 + 46 + row * (n > 2 ? 54 : 62) + (c.bow ? 40 : 0), (i % 2 ? 0.12 : -0.1), s, s, 66, 66)), { alpha: c.alpha * clamp(2.6 - k.k.x), tint: [0.7 + 0.3 * L, 0.7 + 0.3 * L, 0.7 + 0.3 * L] }); });
   }
+  /** Nothing lies on the last card of her fan, so one sees its painting anyway. */
+  private hasCorner({ corner, id }: CardView): boolean { return !!corner && id !== this.hers.at(-1); }
+  /** An open card behind another one: its painting stands on the strip that shows, like the sign in the corner of a playing card. When you look at the card, you see the large one again. */
+  private cornerOf({ corner, tagged, alpha, hotNow }: CardView, at: Mat, light: RGB): void {
+    const { edge } = this.art, { x, y, size } = tagPlace(tagged, tagged + 1), k = (size * CORNER) / corner!.w, rest = alpha * (1 - hotNow);
+    this.g.sprite(edge, mul(at, place(0, 0, 0, PAINTING.w / edge.w, PAINTING.h / edge.h, edge.w / 2, edge.h / 2)), { tint: light.map((v, i) => v * PAPER[i]) as RGB, alpha: rest });
+    this.g.sprite(corner!, mul(at, place(x - CW / 2, y - CH / 2, 0, k, k, corner!.w / 2, corner!.h / 2)), { tint: light, alpha: rest });
+  }
   /** The paper tags of a card. A clip holds two of them together. */
-  private tagsOf({ tags, tagged, clip, zone, alpha }: CardView, at: Mat): void {
+  private tagsOf(card: CardView, at: Mat): void {
+    const { tags, clip, zone, alpha } = card, things = card.tagged + (this.hasCorner(card) ? 1 : 0);
     if (zone === 'held') return tags.forEach((tag, i) => this.tag(tag, mul(at, atTheCorner(i)), tagPlace(0, 1).size, alpha));
     const onCard = (nth: number, right = 0): Mat => {
-      const { x, y } = tagPlace(nth, tagged);
+      const { x, y } = tagPlace(nth, things);
       return mul(at, place(x + right - CW / 2, y - CH / 2));
     };
-    tags.forEach((tag, nth) => this.tag(tag, onCard(nth), tagPlace(nth, tagged).size, alpha));
+    tags.forEach((tag, nth) => this.tag(tag, onCard(nth), tagPlace(nth, things).size, alpha));
     if (clip && tags.length > 1) this.g.sprite(clip, mul(onCard(0, 37), place(0, -31, 0.06, 0.42, 0.42, clip.w / 2, clip.h / 2)), { alpha });
   }
   private tag({ tex, k }: Tag, at: Mat, full: number, alpha: number): void {

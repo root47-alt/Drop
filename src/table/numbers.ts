@@ -14,10 +14,19 @@ export function amount(n: number): string {
 }
 
 /** 1,234 W or 5.67 MW: the number and its unit. */
-export function inWatts(n: number): [number: string, unit: string] {
+export const inWatts = (n: number): [number: string, unit: string] => split(n, 'W');
+
+/** 22 V or 1.07 MA: the number, and the sign that belongs to it. */
+export function split(n: number, sign: 'V' | 'A' | 'W'): [number: string, unit: string] {
   const [number, prefix] = shorten(n);
-  return [number, `${prefix}W`];
+  return [number, prefix + sign];
 }
+
+/** The same in the middle of a sentence. */
+export const watts = (n: number): string => inWatts(n).join(' ');
+
+/** No line may end between a number and its unit. */
+export const keepUnits = (text: string): string => text.replace(/(\d) (?=[TGM]?[VAW]\b)/g, '$1\u00a0');
 
 function shorten(n: number): [number: string, prefix: string] {
   const unit = UNITS.find(({ from }) => n >= from);

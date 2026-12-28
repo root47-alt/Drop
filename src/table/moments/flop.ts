@@ -2,6 +2,7 @@
 import { TABLE } from '../../content/table.ts';
 import type { Event } from '../../rules/model.ts';
 import type { CardTable } from '../cardtable.ts';
+import { stepReached } from '../hud/headgauge.ts';
 
 type Flops = Extract<Event, { type: 'she flops' }>;
 
@@ -18,7 +19,7 @@ const NEXT_FLAKE_MS = 60;
 
 export async function flopDown(table: CardTable, { overload, dust }: Flops): Promise<void> {
   const { g, fan, partners, hud, mood, sounds, sleeper } = table;
-  hud.meter.show({ volts: 0, amps: 1 });
+  hud.meter.count({ volts: 0, amps: 1 });
   table.circling.amount = 1;
   for (const side of [1, -1, 0.6]) {
     mood.sway(side);
@@ -35,7 +36,7 @@ export async function flopDown(table: CardTable, { overload, dust }: Flops): Pro
   g.world.dust(70);
   hud.floats.banner(g.tr(TABLE.asleep), ASLEEP_AT, 'gold', 1900);
   if (overload >= 2) {
-    const text = g.tr(TABLE.overload, { n: Math.floor(overload) });
+    const text = g.tr(TABLE.overload, { n: stepReached(overload) });
     hud.floats.banner(text, OVERLOAD_AT, 'pink', 1700);
   }
   await g.wait(CRICKETS_MS);

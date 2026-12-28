@@ -11,9 +11,6 @@ export const SHOP = {
   },
   /** A price of nothing. */
   free: t('free', 'gratis'),
-  isNew: t('new', 'nueva'),
-  /** Behind the sign of one of her parts, while you look at a lamp in its color. */
-  oneMoreLie: t('one more lie', 'una mentira más'),
   /** Where a lamp would hang: so many of yours do more with it, or it does more with them. */
   worksWith: t('works with {n} of your lamps', 'combina con {n} de tus lámparas'),
   fuse: t('Spare fuse', 'Fusible de repuesto'),
@@ -30,8 +27,6 @@ export const SHOP = {
   /** In front of what she has done all day, see `training` in nights.ts. */
   trainedWith: t('She trained with:', 'Entrenó con:'),
   sheCanTake: t('She can take', 'Aguanta'),
-  /** On her second note with house rules: you may take that one. */
-  instead: t('or this one', 'o esta'),
   /** On the paper about one of your own lamps, until you have moved one. */
   order: t(
     'Your lamps work from left to right. Only here you can move them, and it is free.',

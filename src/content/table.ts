@@ -3,20 +3,20 @@ import { t } from './t.ts';
 
 export const TABLE = {
   inHerHead: t('In her head', 'En su cabeza'),
-  watts: t('{n} W', '{n} W'),
-  ofLimit: t('{n} / {limit} W', '{n} / {limit} W'),
-  volts: t('V', 'V'),
-  amps: t('A', 'A'),
   switch: t('Light to her head!', '¡Luz a su cabeza!'),
   /** Below the switch, as long as it cannot be used. */
   missingPairs: {
     one: t('1 more pair first', 'Falta 1 par'),
     many: t('{n} more pairs first', 'Faltan {n} pares'),
   },
+  /** Below the sum, as long as she would stay awake. */
+  wattsMissing: t('{watts} to go', 'Faltan {watts}'),
+  /** The same in the last round of the night. */
+  notEnough: t('Not enough: {watts} are missing', 'No alcanza: faltan {watts}'),
+  /** The next goal: "x3 +9 dust", and below it so many watts as the switch would have to send. */
+  atWatts: t('at {watts}', 'con {watts}'),
   liesLeft: t('What she still has', 'Lo que le queda'),
-  lies: t('lies', 'mentiras'),
-  truths: t('truths', 'verdades'),
-  freeCard: t('The first card is free', 'La primera carta es gratis'),
+  freeCard: t('The first card is free', 'La primera es gratis'),
   pickCard: t('Pick a card', 'Elige una carta'),
   /** A trick wants to be pointed at something. */
   which: {
@@ -24,7 +24,6 @@ export const TABLE = {
     socket: t('Which lamp?', '¿Qué lámpara?'),
     part: t('Which part of her?', '¿Qué parte de ella?'),
   },
-  round: t('Round {n} of {all}', 'Ronda {n} de {all}'),
   night: t('Night {n}', 'Noche {n}'),
   sheCanTake: t('She can take', 'Aguanta'),
   mine: t('Mine!', '¡Mía!'),
@@ -78,7 +77,7 @@ export const TABLE = {
   blackout: t('Blackout!', '¡Apagón!'),
   chargeLost: t('All your light is gone', 'Se fue toda tu luz'),
   /** Rubber gloves and the glass fuse save half of it. */
-  saved: t('{n} W are saved', 'Se salvaron {n} W'),
+  saved: t('{watts} are saved', 'Se salvaron {watts}'),
   itWorked: t('She takes it back!', '¡Se lo queda ella!'),
   itDidNot: t('Wrong word.', 'Palabra equivocada.'),
   dripsOff: t('It drips off your umbrella', 'Te resbala por el paraguas'),
@@ -116,7 +115,6 @@ export const TABLE = {
   overload: t('Overload x{n}', 'Sobrecarga x{n}'),
   /** Only the best round of the night counts, and this one was weaker. */
   notBetter: t('Your best round is still better', 'Tu mejor ronda sigue siendo mejor'),
-  dust: t('Dust', 'Polvo'),
   nextNight: t('Next night', 'Siguiente noche'),
   /** Her head was not full after the last round. She may well be dizzy, but she has not fallen asleep. */
   stillSober: t('Still awake!', '¡Sigue despierta!'),
@@ -129,6 +127,5 @@ export const TABLE = {
     t('She is still awake, and she takes a lamp home.', 'Sigue despierta, y se lleva una lámpara.'),
     t('She is still awake, and she takes two lamps home.', 'Sigue despierta, y se lleva dos lámparas.'),
   ],
-  lightsOut: t('Lights out', 'Se apagó todo'),
   won: t('You made it through the week', 'Sobreviviste la semana'),
 };

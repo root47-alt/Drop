@@ -178,10 +178,10 @@ export class Strand implements Lights {
     return Math.max(0.12, ...arrivals) * 1000;
   }
 
-  /** This lamp is being looked at, or none. */
-  point(socket: number | null): void {
-    this.hangings.forEach((hanging, i) => {
-      hanging.hot = i === socket ? 1 : 0;
+  /** These lamps are being looked at. */
+  point(sockets: readonly number[]): void {
+    this.hangings.forEach((hanging, socket) => {
+      hanging.hot = sockets.includes(socket) ? 1 : 0;
     });
   }
 
