@@ -41,6 +41,8 @@ export const COUNTER = {
   },
   /** The same, after a night that you lost. */
   burnedOut: t('Yours has burned out. A new one?', 'El tuyo se quemó. ¿Uno nuevo?'),
+  /** You have bought one before, and now it costs more. */
+  dearerFuse: t('Each one costs more than the last.', 'Cada uno sale más caro que el anterior.'),
   /** You cannot carry more than three tricks. */
   pocketsFull: t('Your pockets are full.', 'Tus bolsillos están llenos.'),
 
