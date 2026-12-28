@@ -63,7 +63,9 @@ async function lampsDie({ table: { g, strand, sounds } }: HerStage): Promise<voi
 }
 
 function lineOfTheWinner(g: Game, run: Run): Bark | null {
-  const wasClose = run.head / run.limit > CLOSE_CALL;
+  // Whoever gives up after a night that was won still has all of its light in her head.
+  const share = run.head / run.limit;
+  const wasClose = share > CLOSE_CALL && share < 1;
   return wasClose ? g.bag('result.close', SHE_JUST_WON) : g.bag('result.lost', SHE_WON);
 }
 

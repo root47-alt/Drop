@@ -16,13 +16,13 @@ export const EXPLAIN = {
   ),
   fuse: t(
     'Spare fuse. If she stays awake, you get this night once more.',
-    'Fusible de repuesto. Si sigue despierta, repites esta noche.',
+    'Fusible de repuesto. Si sigue despierta, vuelves a jugar esta noche.',
   ),
   noFuse: t(
     'No spare fuse. If she stays awake, the run is over.',
     'Sin fusible de repuesto. Si sigue despierta, se acaba la partida.',
   ),
-  nextLie: t('The next lie that you catch brings {n} A.', 'La próxima mentira que caches trae {n} A.'),
+  nextLie: t('The next lie that you catch brings {n} A.', 'La próxima mentira que atrapes trae {n} A.'),
   head: t(
     'The light in her head. With {watts}, she falls asleep.',
     'La luz en su cabeza. Con {watts} se queda dormida.',

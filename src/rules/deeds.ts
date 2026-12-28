@@ -20,18 +20,21 @@ export const DEEDS = {
   returned: {
     text: t(
       'Make her take the Blackout back twice in one run.',
-      'Haz que reciba de vuelta el Apagón dos veces en una partida.',
+      'Regrésale el Apagón dos veces en una partida.',
     ),
     inOneRun: ({ stats }) => stats.returned,
     goal: 2,
   },
   mouth: {
-    text: t('Catch her mouth five times in one run.', 'Pesca a su boca cinco veces en una partida.'),
+    text: t(
+      'Catch her mouth lying five times in one run.',
+      'Atrapa a su boca mintiendo cinco veces en una partida.',
+    ),
     inOneRun: ({ stats }) => stats.caught.mouth,
     goal: 5,
   },
   unlucky: {
-    text: t('Lose five charges in one run.', 'Pierde cinco cargas en una partida.'),
+    text: t('Lose five rounds in one run.', 'Pierde cinco rondas en una partida.'),
     inOneRun: ({ stats }) => stats.lostRounds,
     goal: 5,
   },
@@ -51,7 +54,10 @@ export const DEEDS = {
     goal: 1,
   },
   confession: {
-    text: t('Catch all four parts of her in one round.', 'Pesca a las cuatro partes de ella en una ronda.'),
+    text: t(
+      'Catch all four parts of her lying in one round.',
+      'Atrapa a sus cuatro partes mintiendo en una sola ronda.',
+    ),
     inOneRun: ({ stats }) => stats.fullConfessions,
     goal: 1,
   },
@@ -66,22 +72,25 @@ export const DEEDS = {
 
   // ---- they come with a longer run
   blackouts: {
-    text: t('Take twenty Blackouts in one run.', 'Saca veinte Apagones en una partida.'),
+    text: t('Take twenty Blackouts in one run.', 'Toma veinte Apagones en una partida.'),
     inOneRun: ({ stats }) => stats.blackouts,
     goal: 20,
   },
   kissedOut: {
-    text: t('Lose eight kissed lamps in one run.', 'Pierde ocho lámparas besadas en una partida.'),
+    text: t(
+      'Have eight kissed lamps go out in one run.',
+      'Que se te apaguen ocho lámparas besadas en una partida.',
+    ),
     inOneRun: ({ stats }) => stats.lampsOut,
     goal: 8,
   },
   bigLoss: {
-    text: t('Lose a charge of 3,000 W or more.', 'Pierde una carga de 3,000 W o más.'),
+    text: t('Lose a round with 3,000 W or more.', 'Pierde una ronda con 3,000 W o más.'),
     inOneRun: ({ stats }) => stats.biggestLoss,
     goal: 3000,
   },
   fullString: {
-    text: t('Fill every socket.', 'Llena todos los enchufes.'),
+    text: t('Have a lamp in every socket.', 'Ten una lámpara en cada sóquet.'),
     inOneRun: ({ stats }) => Number(stats.fullString),
     goal: 1,
   },
@@ -140,52 +149,58 @@ export const DEEDS = {
   },
   dared: {
     text: t(
-      'Choose the note that pays dust three times in one run.',
-      'Elige la nota que paga polvo tres veces en una partida.',
+      'Choose three house rules that pay dust, all in one run.',
+      'Elige tres reglas de la casa que pagan polvo, todas en una partida.',
     ),
     inOneRun: ({ stats }) => stats.paidNotes,
     goal: 3,
   },
   rich: {
-    text: t('Own twenty dust.', 'Junta veinte de polvo.'),
+    text: t('Have twenty dust in your jar.', 'Junta veinte de polvo en tu frasco.'),
     inOneRun: ({ stats }) => stats.mostDust,
     goal: 20,
   },
   fourColours: {
     text: t(
-      'Have a red, a rose, a mint and a violet light on one string.',
-      'Ten una luz roja, una rosa, una menta y una violeta en una guirnalda.',
+      'Have a red, a rose, a mint and a violet lamp lit at the same time.',
+      'Ten prendidas a la vez una lámpara roja, una rosa, una menta y una violeta.',
     ),
     inOneRun: coloursOnString,
     goal: 4,
   },
   blind: {
-    text: t('Win a night without catching a lie.', 'Gana una noche sin pescar ninguna mentira.'),
+    text: t('Win a night without catching a lie.', 'Gana una noche sin atrapar ninguna mentira.'),
     inOneRun: ({ stats }) => stats.blindNights,
     goal: 1,
   },
   comeback: {
-    text: t('Win a night after losing three charges.', 'Gana una noche después de perder tres cargas.'),
+    text: t(
+      'Win a night after losing three of its rounds.',
+      'Gana una noche después de perder tres de sus rondas.',
+    ),
     inOneRun: ({ stats }) => stats.comebackNights,
     goal: 1,
   },
   dark: {
     text: t(
-      'Win night four or a later one with three lights or fewer.',
-      'Gana la noche cuatro o una posterior con tres luces o menos.',
+      'Win night four or a later one with three lit lamps or fewer.',
+      'Gana la noche cuatro o una posterior con tres lámparas prendidas o menos.',
     ),
     inOneRun: ({ stats }) => stats.darkNights,
     goal: 1,
   },
   closeCall: {
-    text: t('Lose a night by less than a tenth.', 'Pierde una noche por menos de una décima parte.'),
+    text: t(
+      'Lose a night with less than a tenth of her watts missing.',
+      'Pierde una noche cuando falte menos de la décima parte de los watts.',
+    ),
     inOneRun: ({ stats }) => Number(stats.lostByLittle),
     goal: 1,
   },
 
   // ---- they are for the best
   row: {
-    text: t('Catch ten lies in a row.', 'Pesca diez mentiras seguidas.'),
+    text: t('Catch ten lies in a row.', 'Atrapa diez mentiras seguidas.'),
     inOneRun: ({ stats }) => stats.longestRow,
     goal: 10,
   },
@@ -197,7 +212,7 @@ export const DEEDS = {
   manyReturned: {
     text: t(
       'Make her take the Blackout back ten times in one run.',
-      'Haz que reciba de vuelta el Apagón diez veces en una partida.',
+      'Regrésale el Apagón diez veces en una partida.',
     ),
     inOneRun: ({ stats }) => stats.returned,
     goal: 10,

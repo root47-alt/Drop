@@ -178,7 +178,7 @@ Texto alternativo: *Lumi, una mujer con alas de polilla y antenas rosadas de plu
 
 **02_lights** (imagen fija o animación de 6 segundos)
 Besa un foco. El foco se apaga, la marca de los labios queda en el vidrio y el cuarto se oscurece.
-Texto alternativo: *Lumi se inclina hacia una guirnalda de focos. Uno está apagado y tiene un beso de labial.*
+Texto alternativo: *Lumi se inclina hacia una serie de luces. Un foco está apagado y tiene un beso de labial.*
 
 **03_mouth** (animación de 6 segundos, la mejor de las tres)
 Su cara, muy cerca. Se va dibujando una línea roja: un zigzag chueco. Se le ponen rojas las mejillas y baja los ojos para verlo.
