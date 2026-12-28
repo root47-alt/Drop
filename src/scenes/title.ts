@@ -22,7 +22,7 @@ import { getLang } from '../engine/i18n.ts';
 import { speak, spoken } from '../engine/langs.ts';
 import { load } from '../engine/store.ts';
 import { spaceless } from '../engine/words.ts';
-import type { Game } from '../game.ts';
+import type { Game, Scene } from '../game.ts';
 import { isTimeToKnock } from '../rules/endings.ts';
 import { isNewcomer } from '../rules/profile.ts';
 import { LOGO, sign } from '../ui/logo.ts';
@@ -166,7 +166,7 @@ class Title {
     quit: (button) => this.quit(button),
   };
   /** The curtain stays: the other page opens as soon as nothing is missing in it. */
-  private async turnTo(scene: (g: Game) => Promise<void>): Promise<void> {
+  private async turnTo(scene: Scene): Promise<void> {
     if (this.leaving) return;
     this.leaving = true;
     this.nav!.end();
@@ -210,7 +210,7 @@ class Title {
   private perch(e: HTMLElement): void { if (!this.nav) { queueMicrotask(() => this.perch(e)); return; } const inn = e.getAnimations().find((a) => (a as CSSAnimation).animationName === 'tmin' && a.playState === 'running'); if (inn) { inn.finished.then(() => { if (this.nav?.el === e) this.perch(e); }, () => {}); return; }
     const b = this.nav.box(e), low = e.classList.contains('small'), [x, y, k] = low ? e.closest('.tight') ? [-36, -46, 0.74] /* not on the word before it */ : [-54, -16, 0.74] : e === this.cord.knob ? [-34, -44, 0.9] : [-66, -38, 1]; this.moth.style.transform = `translate(${Math.max(16, b.x0 + x)}px, ${b.y0 + y}px) rotate(-16deg) scale(${k})`; this.moth.classList.add('on'); this.moth.classList.remove('fly'); void this.moth.offsetWidth; this.moth.classList.add('fly'); }
   /** The lamp goes out, the curtain opens, and something else begins. */
-  private leaveFor(scene: (g: Game) => Promise<void>): void {
+  private leaveFor(scene: Scene): void {
     if (this.leaving) return; this.leaving = true; const g = this.g; this.nav!.end(); g.ui.hush(); g.snd.sfx('bulb_off'); this.sign(false); this.root.classList.add('gone'); g.snd.muffle(0, 0.3); g.world.lumi.pose({ eyes: 'wide', ant: 'up' });
     void goToTheTable(g).then(() => { this.leave(); g.flow(scene); });
   }

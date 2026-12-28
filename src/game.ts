@@ -39,6 +39,9 @@ const FAST = { text: 9, speed: 4 };
 /** A picture that takes longer than this (seconds) is late, and after so many late ones the game draws fewer pixels. */
 const LATE = { after: 0.026, often: 90, smaller: 0.82, smallest: 0.5 };
 
+/** A part of the game that takes over the whole screen, from its first picture to its last. */
+export type Scene = (g: Game) => Promise<void>;
+
 export class Game {
   stage!: Stage;
   gfx!: Gfx;
@@ -217,7 +220,7 @@ export class Game {
 
   // ---------------------------------------------------------------- scenes
   /** Starts a scene and silently ends the one before. */
-  flow(scene: (g: Game) => Promise<void>): void {
+  flow(scene: Scene): void {
     for (const nav of [...this.navs]) nav.end();
     for (const takeAway of this.layers) takeAway();
     this.layers = [];

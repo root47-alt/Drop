@@ -92,7 +92,7 @@ export const LIFE: Partial<Record<Gesture, Life>> = {
     elbow: RIGHT,
     move: (s) => [0, 0, Math.sin(s * 8.6) * 0.1 * calmingDown(s, 1.5, 2.6) + Math.sin(s * 1.5) * 0.012],
   },
-  // Something small and thin between thumb and finger (items.ts). Without one she shows how little it was.
+  // Something small and thin between thumb and finger. Without one she shows how little it was.
   hold: {
     elbow: LEFT,
     move: (s, talk) => [

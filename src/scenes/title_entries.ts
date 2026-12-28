@@ -8,7 +8,7 @@ import { DEMO, openStore } from '../demo.ts';
 import { h } from '../engine/dom.ts';
 import type { T } from '../engine/i18n.ts';
 import { weigh } from '../engine/words.ts';
-import type { Game } from '../game.ts';
+import type { Game, Scene } from '../game.ts';
 import type { Run } from '../rules/model.ts';
 import { FIRST_PLAN, isNewcomer, newOnTheWall, type DayResult } from '../rules/profile.ts';
 import { stringKind } from '../rules/strings.ts';
@@ -20,8 +20,6 @@ import { inWatts } from '../table/numbers.ts';
 import { startPage } from '../table/start.ts';
 import { doodlePic, lettering } from '../ui/parts.ts';
 import { INK, PINK, spot, svg, swash, type Doodle } from '../ui/scrawl.ts';
-
-type Scene = (g: Game) => Promise<void>;
 
 /** What the title does for its entries. */
 export interface TitleActions {
