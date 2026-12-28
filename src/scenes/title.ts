@@ -1,4 +1,5 @@
 import '../ui/menu.css';
+import { ALL_NIGHTS, NOTHING_IS_SAVED } from '../allnights.ts';
 import type { P2, P3 } from '../art/brush.ts';
 import type { CardFace } from '../art/cards.ts';
 import {
@@ -87,6 +88,23 @@ export async function title(g: Game, from?: string): Promise<void> {
   await new Title(g).run(from);
 }
 
+/** A small paper that sticks to the sign with the name of the game. */
+const taped = (cls: string, wide: number, text: HTMLElement): HTMLElement =>
+  h(
+    `div.tm-taped.${cls}`,
+    {
+      style: { width: `${wide}px` },
+      html: svg(
+        wide,
+        118,
+        paper(wide, 118, { seed: 12, fill: '#fff3dc', drop: 7, line: 5 }) +
+          `<g transform="translate(${wide / 2 - 43} -16) rotate(-5)">${tape(88, 34, 5)}</g>`,
+        'style="overflow:visible"',
+      ),
+    },
+    text,
+  );
+
 class Title {
   private root = h('div.tm.tm-title'); private menu = h('div.tm-menu'); private moth = h('div.tm-moth', { html: svg(92, 92, mothArt(3)) }); private cord: Cord; private nav: Nav | null = null;
   private dark = false; private busy = false; private idle = 0; private tapped = false; private takeOff: (() => void) | null = null; private left = 0; private pleas = 0; private leaving = false; private leave: () => void = () => {}; private said = 0;
@@ -94,7 +112,7 @@ class Title {
   constructor(private g: Game) {
     this.lamps = hangHouseLamps(g);
     this.onSign = h('div.on', { html: sign(SIGN.w, true) }); this.offSign = h('div.dead');
-    this.plate.append(this.offSign, this.onSign); if (DEMO) this.plate.append(h('div.tm-demo', { html: svg(270, 118, paper(270, 118, { seed: 12, fill: '#fff3dc', drop: 7, line: 5 }) + `<g transform="translate(92 -16) rotate(-5)">${tape(88, 34, 5)}</g>`, 'style="overflow:visible"') }, h('b', null, lettering('DEMO', 9)))); this.cord = new Cord(g, () => void this.pull()); this.cord.knob.addEventListener('pick', () => this.perch(this.cord.knob));
+    this.plate.append(this.offSign, this.onSign); if (DEMO) this.plate.append(taped('demo', 270, h('b', null, lettering('DEMO', 9)))); if (ALL_NIGHTS) this.plate.append(taped('open', 420, h('p', null, g.tr(NOTHING_IS_SAVED)))); this.cord = new Cord(g, () => void this.pull()); this.cord.knob.addEventListener('pick', () => this.perch(this.cord.knob));
     litter(g.world); this.root.append(h('div.tm-mass', { html: svg(1000, 1080, curtain()) }), this.menu, this.cord.el, this.plate, this.moth); g.ui.hud.append(this.root); this.cord.label(); g.ui.top.append(this.night);
   }
   /** `back`: the page on this curtain that you come from. Then nothing goes dark, and she does not say hello again. */

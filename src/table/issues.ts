@@ -14,7 +14,8 @@ export const ISSUES: readonly Post[] = [
   ...POSTS.filter(({ photo }) => !FIRST.includes(photo)),
 ];
 
-const markOf = ({ photo }: Post): string => `news.${photo}`;
+/** This is what stands in the save as soon as somebody has this issue. */
+export const markOf = ({ photo }: Post): string => `news.${photo}`;
 
 /** The number on its front page. */
 export const issueOf = (post: Post): number => ISSUES.indexOf(post) + 1;
