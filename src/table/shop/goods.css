@@ -46,22 +46,20 @@
 }
 .sp-thing {
   position: absolute;
-  left: 14px;
+  left: 2px;
   top: 18px;
   width: 130px;
   height: 124px;
   background: center bottom / contain no-repeat;
 }
+/* The price ends where the paper of the next thing begins: that one may be tall. */
 .sp-good .sp-tag {
-  left: 119px;
+  left: 107px;
   bottom: 13px;
 }
-/* The price ends where the paper of the sticker begins: that one may be tall. */
-.sp-good.the-trick .sp-thing {
-  left: 2px;
-}
-.sp-good.the-trick .sp-tag {
-  left: 107px;
+/* "2 short" is a second line. It hangs lower for that, or its price would be behind the papers of the lamps. */
+.sp-good .sp-tag.short {
+  bottom: -13px;
 }
 .sp-good.the-fuse .sp-thing {
   left: 0;
