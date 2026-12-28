@@ -31,9 +31,9 @@ Why first:
 
 > Play cards at 3 AM against a moth lady who came for your lamps. Her mouth, eyes, antennae and wings tell you which card is bad, and some of them lie. Follow the liars, hang up better lamps, and flip the switch before the lights go out. Fill her head with watts, and she falls asleep.
 
-**Español, 300 caracteres**
+**Español, 294 caracteres**
 
-> Juega a las cartas a las 3 de la mañana con una mujer polilla que vino por tus lámparas. Con la boca, los ojos, las antenas y las alas te dice cuál carta es la mala, y a veces miente. Sigue sus mentiras, cuelga mejores lámparas y baja el interruptor a tiempo. Llénale la cabeza de watts, y se duerme.
+> Juega a las cartas a las 3 de la mañana con una mujer polilla que vino por tus lámparas. Con la boca, los ojos, las antenas y las alas te dice cuál es la mala, y a veces miente. Sigue sus mentiras, cuelga mejores lámparas y baja el interruptor a tiempo. Llénale la cabeza de watts, y se duerme.
 
 Why second: it explains more and surprises less.
 Good for: the Next Fest form, the text under the trailer on other sites, anywhere that nobody scrolls past.
