@@ -52,16 +52,14 @@ describe('what a tariff says', () => {
       expect(inTheShopAfter(night, from).dust).toBe(inTheShopAfter(night, before).dust - 1);
   });
 
-  it('house rules from the very first night on, and two of them from the fourth', () => {
-    const { before, from } = around(
-      'House rules from the very first night on, and two of them from the fourth',
-    );
+  it('every night has two house rules, even the very first one', () => {
+    const { before, from } = around('Every night has two house rules, even the very first one');
     const rulesInTheNights = (tariff: number): number[] => [
       newRun(1, { tariff }).tonight.length,
       ...[1, 2, 3, 6].map((night) => inTheShopAfter(night - 1, tariff).shop!.notes[0].length),
     ];
     expect(rulesInTheNights(before)).toEqual([0, 0, 1, 1, 1]);
-    expect(rulesInTheNights(from)).toEqual([1, 1, 1, 2, 2]);
+    expect(rulesInTheNights(from)).toEqual([2, 2, 2, 2, 2]);
   });
 
   it('if she stays awake, she takes two lamps home', () => {

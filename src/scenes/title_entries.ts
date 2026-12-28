@@ -15,6 +15,7 @@ import { dailyPage } from '../table/daily.ts';
 import { todayOf } from '../table/daily/today.ts';
 import { resumeRun, startPlan } from '../table/flow.ts';
 import { inWatts } from '../table/numbers.ts';
+import { nightOf } from '../table/shop/ahead.ts';
 import { startPage } from '../table/start.ts';
 import { doodlePic, lettering } from '../ui/parts.ts';
 import { INK, PINK, spot, svg, swash, type Doodle } from '../ui/scrawl.ts';
@@ -79,7 +80,7 @@ const firstRun = (title: TitleActions): Entry => ({
 const WHAT_WAITS: Partial<Record<Run['phase'], T>> = { won: TITLE.sheSleeps, lost: TITLE.billWaits };
 
 function goOn(g: Game, run: Run, title: TitleActions): Entry {
-  const where = { n: run.night + 1, string: g.tr(stringKind(run.start).name) };
+  const where = { n: nightOf(run), string: g.tr(stringKind(run.start).name) };
   return {
     text: M.cont,
     sub: g.tr(WHAT_WAITS[run.phase] ?? TITLE.running, where),

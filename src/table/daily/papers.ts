@@ -10,6 +10,7 @@ import { onPaper } from '../frame/onpaper.ts';
 import { PaperSlip } from '../frame/paperslip.ts';
 import { stampMark } from '../frame/stamp.ts';
 import { inWatts } from '../numbers.ts';
+import { nightOf } from '../shop/ahead.ts';
 import { IN_PLAIN_WORDS } from './plaintariff.ts';
 import type { Today } from './today.ts';
 
@@ -49,7 +50,7 @@ export class RulesOfTheDay {
       null,
       h('p', null, g.tr(DAILY.forEverybody)),
       h('p.once', null, g.tr(DAILY.firstTry)),
-      running && !result && h('p.still-on', null, g.tr(DAILY.stillRunning, { n: running.night + 1 })),
+      running && !result && h('p.still-on', null, g.tr(DAILY.stillRunning, { n: nightOf(running) })),
       result && this.yourTry(result),
       rows > 1 && h('p.small', null, g.tr(DAILY.inARow, { n: rows })),
     );
