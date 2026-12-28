@@ -46,6 +46,27 @@ export const LEFT_OUT: readonly RegExp[] = [];
 
 /** On its title and at its end: the way to the page of the full game. */
 export const FULL_GAME = t('The full game on Steam', 'El juego completo en Steam');
+/** Below it on the title, as soon as a run waits there. Beside these words shine its lamps. */
+export const NIGHT_FIVE_WAITS = t('Night five waits there', 'Ahí te espera la noche cinco');
+
+/** On the paper before a run, where the full game has its tariffs. */
+export const FOUR_NIGHTS = {
+  heading: t('Four nights', 'Cuatro noches'),
+  again: t('As often as you like.', 'Las veces que quieras.'),
+};
+/** What "Other lights" leads to, after a run. */
+export const ANOTHER_STRING = t(
+  'Every string begins with lamps of its own.',
+  'Cada serie de luces empieza con sus propias lámparas.',
+);
+
+/** One quiet line at the foot of a page of the collection. What is all there has none. */
+export const MORE_OF_IT = {
+  lamps: t('{n} more lamps in the full game', '{n} lámparas más en el juego completo'),
+  deeds: t('{n} more deeds in the full game', '{n} hazañas más en el juego completo'),
+  endings: t('{n} more endings in the full game', '{n} finales más en el juego completo'),
+  news: t('{n} more issues in the full game', '{n} ediciones más en el juego completo'),
+};
 
 /** She has slept for the fourth time. The light goes out, one lamp goes on, and there she sits and looks at you. */
 export const THE_END = {
