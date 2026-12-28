@@ -144,7 +144,19 @@ export function completeProfile(saved: Partial<Profile> = {}): Profile {
     endings: known(ENDING_IDS, all.endings),
     earned: known(ENDING_IDS, all.earned),
     plan: STRING_IDS.includes(all.plan.start) ? all.plan : FIRST_PLAN,
+    running: all.running && completeRunning(all.running),
   };
+}
+
+/** The notes about the run on the table, in their old order. What older ones lack begins with the next card, see books.ts. */
+function completeRunning(saved: Running): Running {
+  const running = { ...saved };
+  const isDeed = (id: DeedId): boolean => DEED_IDS.includes(id);
+  if (running.goals) running.goals = running.goals.filter(isDeed);
+  if (running.done) running.done = running.done.filter(isDeed);
+  if (running.firsts) running.firsts = running.firsts.filter((id) => LAMP_IDS.includes(id));
+  if (running.wonIn && !ENDING_IDS.includes(running.wonIn)) delete running.wonIn;
+  return running;
 }
 
 // ------------------------------------------------------------------ what is there for this player
