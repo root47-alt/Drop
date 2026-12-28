@@ -1,5 +1,36 @@
 /** Everything the card table says as a game: labels, papers, tickets. Always true. */
+import type { T } from '../engine/i18n.ts';
+import type { Reason } from '../rules/magic.ts';
 import { t } from './t.ts';
+
+/** On the paper of a trick that would not change anything right now: why not (src/rules/magic.ts). */
+export const NOT_NOW: Record<Reason, T> = {
+  'no Blackout yet': t('It only helps after the Blackout.', 'Solo sirve después del Apagón.'),
+  'you hold the Blackout': t(
+    'It does not help while you hold the Blackout.',
+    'No sirve mientras tengas el Apagón.',
+  ),
+  'every tag is true': t(
+    'Not now: every tag is true until your next card.',
+    'Ahora no: hasta tu próxima carta, todos los papelitos dicen la verdad.',
+  ),
+  'every part points': t('Not now: every part is pointing already.', 'Ahora no: ya están señalando todas.'),
+  'nobody points': t('Not now: nobody is pointing.', 'Ahora no: nadie está señalando.'),
+  'you see the lies': t(
+    'Not now: you can already see which tags lie.',
+    'Ahora no: ya se ve cuáles papelitos mienten.',
+  ),
+  'sugar is in': t('Not now: one part has sugar already.', 'Ahora no: una parte ya tiene azúcar.'),
+  'gloves are on': t('You are wearing a pair already.', 'Ya traes unos puestos.'),
+  'glass fuse': t('Your glass fuse does the same.', 'Tu fusible de vidrio hace lo mismo.'),
+  'cord is in': t('One is waiting for your next pair already.', 'Ya hay una esperando tu próximo par.'),
+  'all lamps are lit': t('Not now: none of your lamps is out.', 'Ahora no: ninguna está apagada.'),
+  'no pair yet': t('Not now: you have no pair yet.', 'Ahora no: todavía no tienes ningún par.'),
+  'no other lamp to kiss': t(
+    'Not now: there is no other lamp for her kiss.',
+    'Ahora no: no hay otra lámpara para su beso.',
+  ),
+};
 
 export const TABLE = {
   inHerHead: t('In her head', 'En su cabeza'),
@@ -95,7 +126,8 @@ export const TABLE = {
     'No word helps now. Only your love letter does.',
     'Ahora no sirve ninguna palabra. Solo tu carta de amor.',
   ),
-  giveUp: t('Give up', 'Me rindo'),
+  /** You lose this round. (The button that ends the whole run stands in PAUSE.) */
+  giveUp: t('I give up', 'Me rindo'),
   caught: t('Caught!', '¡Te atrapé!'),
   inARow: t('{n} in a row!', '¡{n} seguidas!'),
   /** Every picture is out of her hand. Lamps and house rules call it by the same name. */

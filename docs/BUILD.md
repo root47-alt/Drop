@@ -115,6 +115,7 @@ They are for trying things out. `?table=7` starts a run with seed 7 at once; eve
 
 | | |
 |---|---|
+| `all` | everything is open, a run waits on its fifth night, and nothing is saved (`src/allnights.ts`). The desktop program does the same with `--all-nights`: this is how the people who check the game at Steam see the late nights |
 | `lang=es` | this language, without changing the options |
 | `fast` | lines are there at once, everything else four times as fast |
 | `clock=3` | the title at three o'clock |

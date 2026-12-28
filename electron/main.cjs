@@ -3,6 +3,7 @@
  * The game itself is the same as on the web (dist/, made by `npm run build`). Why every switch is here: docs/steam/desktop-shell.md.
  *
  * For players and testers:  --safe-graphics  careful graphics, without the switches that the Steam overlay needs
+ *                           --all-nights     everything is open, and nothing is saved (src/allnights.ts)
  *                           --keep-dcomp     only the second of these switches off, --no-steam  play without Steam
  */
 const { app, BrowserWindow, Menu, crashReporter, dialog, ipcMain, net, powerSaveBlocker, protocol, screen, session, shell } = require('electron');
@@ -147,7 +148,7 @@ app.whenReady().then(() => {
   });
 
   greet = pads.start({ awake: () => !win.isDestroyed() && win.isFocused(), send: (m) => send('pad', m), kind: steam.pad, log, test: tests ? process.env.MGB_XINPUT : null, careful: careful && !has('--safe-graphics') });
-  void win.loadURL(HOME).catch(() => {}); // 'did-fail-load' has heard it
+  void win.loadURL(has('--all-nights') ? `${HOME}?all` : HOME).catch(() => {}); // 'did-fail-load' has heard it
 }).catch(oops);
 app.on('child-process-gone', (_e, d) => log('helper gone', d));
 app.on('second-instance', () => { if (!win || win.isDestroyed()) return; log('second start: showing the window'); if (win.isMinimized()) win.restore(); win.show(); win.focus(); });
