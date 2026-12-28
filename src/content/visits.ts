@@ -5,6 +5,7 @@
  * The voices are the ones of docs/WRITING.md: `say` is her painted mouth, `write` is true, `tell` is the narrator.
  * Who plays them: src/table/visit.ts.
  */
+import type { T } from '../engine/i18n.ts';
 import { t } from './t.ts';
 import type { Beat } from './types.ts';
 
@@ -52,6 +53,29 @@ const THE_WINDOW: readonly Beat[] = [
     near: 'grin',
   },
 ];
+
+/** Your answers to "Cards?", before the very first one. Between her two lines one sees the comic "How it works". */
+export const BEFORE_THE_FIRST_CARD: {
+  readonly justDeal: T;
+  readonly showMe: T;
+  readonly theRules: readonly Beat[];
+  readonly andNow: readonly Beat[];
+} = {
+  justDeal: t('Just deal.', 'Tú reparte.'),
+  showMe: t('Show me how.', 'Enséñame cómo.'),
+  theRules: [
+    {
+      say: t('The RULES? Mommy wrote NONE of them.~', '¿Las REGLAS? Mami no escribió NINGUNA.~'),
+      pose: { eyes: 'away', mouth: 'smirk', ant: 'calm' },
+    },
+  ],
+  andNow: [
+    {
+      say: t('All clear? GOOD. Now FORGET it.~', '¿Todo claro? QUÉ BIEN. Ahora OLVÍDALO.~'),
+      pose: { eyes: 'sly', mouth: 'grin', ant: 'up' },
+    },
+  ],
+};
 
 /** She has never eaten anything. She has questions. */
 const THE_TOAST: readonly Beat[] = [

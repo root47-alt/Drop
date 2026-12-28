@@ -37,6 +37,10 @@
 .tb-lesson .mark canvas {
   margin: 0 0.1em -0.16em 0;
 }
+/* A full stop comes right after the sign. */
+.tb-lesson .mark.tight canvas {
+  margin-right: -0.06em;
+}
 
 /* ---- as on the meter ---- */
 .tb-lesson p b {

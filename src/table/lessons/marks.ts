@@ -17,7 +17,8 @@ const sign = (letter: string): HTMLElement => markPicture(letter === LIE ? 'lie'
 
 function painted(piece: string): string | HTMLElement {
   if (!SPECIAL.test(piece)) return piece;
-  if (/[∿▮]/.test(piece)) return h('span.mark', null, sign(piece[0]), piece.slice(1));
+  if (/[∿▮]/.test(piece))
+    return h(`span.mark${piece[1] ? '.tight' : ''}`, null, sign(piece[0]), piece.slice(1));
   return h(piece.startsWith('v') ? 'b.volts' : 'b.amps', null, piece);
 }
 

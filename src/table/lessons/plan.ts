@@ -22,7 +22,7 @@ interface Lesson {
 
 /** They are about this very moment. If two of them are due, the first one in this list comes, and the other one with your next card. */
 const AT_ONCE: readonly Lesson[] = [
-  { id: 'take', isDue: ({ run }) => run.stats.cards === 0 && certainLie(run) !== null },
+  { id: 'take', isDue: ({ run }) => run.stats.cards === 0 && certainLie(run)?.part === 'mouth' },
   { id: 'truth', isDue: ({ run }) => run.table.claims.length > 0 },
   { id: 'enough', isDue: ({ run }) => afterSwitch(run).dust > 0 },
   { id: 'switch', isDue: ({ run }) => canFlipSwitch(run) },

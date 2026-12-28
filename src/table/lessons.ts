@@ -13,6 +13,7 @@ import { askForChoice } from './asking.ts';
 import type { CardTable } from './cardtable.ts';
 import { isDeedNoteUp } from './frame/deednote.ts';
 import { Arrivals } from './lessons/arrivals.ts';
+import { HelpButton } from './lessons/helpbutton.ts';
 import { LessonPaper } from './lessons/paper.ts';
 import { placeOf } from './lessons/places.ts';
 import { nextLesson, temptation } from './lessons/plan.ts';
@@ -48,6 +49,7 @@ export class Lessons {
 
   constructor(private readonly table: CardTable) {
     this.arrivals = new Arrivals(table);
+    new HelpButton(table);
   }
 
   /** All steps of a choice are known before the first one is shown. */
