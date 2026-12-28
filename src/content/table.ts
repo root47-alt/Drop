@@ -10,14 +10,20 @@ export const TABLE = {
     many: t('{n} more pairs first', 'Faltan {n} pares'),
   },
   /** Below the sum, as long as she would stay awake. */
-  wattsMissing: t('{watts} to go', 'Faltan {watts}'),
+  wattsMissing: {
+    one: t('1 W to go', 'Falta 1 W'),
+    many: t('{watts} to go', 'Faltan {watts}'),
+  },
   /** The same in the last round of the night. */
-  notEnough: t('Not enough: {watts} are missing', 'No alcanza: faltan {watts}'),
+  notEnough: {
+    one: t('Not enough: 1 W is missing', 'No alcanza: falta 1 W'),
+    many: t('Not enough: {watts} are missing', 'No alcanza: faltan {watts}'),
+  },
   /** The next goal: "x3 +9 dust", and below it so many watts as the switch would have to send. */
   atWatts: t('at {watts}', 'con {watts}'),
   liesLeft: t('What she still has', 'Lo que le queda'),
   /** The first card of a round is free. Players asked: free of what? */
-  freeCard: t('The Blackout costs nothing yet', 'El Apagón todavía no cuesta nada'),
+  freeCard: t('The Blackout costs nothing yet', 'El Apagón aún no cuesta nada'),
   pickCard: t('Pick a card', 'Elige una carta'),
   /** Before she points: so nobody believes that a card stays in its place. */
   shuffles: t('She shuffles the cards', 'Ella baraja las cartas'),

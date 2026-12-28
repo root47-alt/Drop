@@ -107,9 +107,11 @@ function throwAwayRun(g: Game): void {
 const rangeFor = (g: Game, plan: Plan): RunOptions =>
   plan.day || g.q.has('table') ? {} : rangeOf(g.data.profile);
 
-function goDark({ gfx, world }: Game): void {
+/** Whoever leaves the question about the Blackout for something else leaves its held breath behind as well. */
+function goDark({ gfx, world, snd }: Game): void {
   gfx.post.fade = 1;
   world.black = true;
+  snd.muffle(0);
 }
 
 /** The light comes on over the table, and the papers on it come with the light: none of them hangs in front of a black picture. */

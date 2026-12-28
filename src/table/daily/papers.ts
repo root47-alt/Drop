@@ -19,14 +19,13 @@ export class SlipOfTheDay extends PaperSlip {
     super();
     const { name, text } = stringKind(start);
     const lines = IN_PLAIN_WORDS[tariff - 1].map((line) => h('li', null, g.tr(line)));
-    const why = fullMoon ? [h('p.fr-red', null, g.tr(DAILY.fullMoon))] : [];
+    const why = fullMoon && h('small.fr-red', null, g.tr(DAILY.fullMoon));
     requestAnimationFrame(() =>
       this.write(
         h('h2', null, g.tr(name)),
         h('p', null, g.tr(text)),
         h('hr'),
-        h('h3', null, g.tr(START.tariff, { n: tariff })),
-        ...why,
+        h('h3', null, g.tr(START.tariff, { n: tariff }), why),
         h('ul', null, ...lines),
       ),
     );

@@ -6,7 +6,7 @@ import type { Doubt } from './doubt.ts';
 import type { Duel } from './duel.ts';
 import { tooEarly } from './notnow.ts';
 import type { Spots } from './spots.ts';
-import { beside, rowsFrom, type OnTheTable } from './walking.ts';
+import { beside, middleOf, rowsFrom, type OnTheTable } from './walking.ts';
 
 /** What the table waits for just now (asking.ts). */
 export interface Waiting {
@@ -17,7 +17,7 @@ export interface Waiting {
 }
 
 /** Number keys lift a card, or one of the two words. The same number again takes it. */
-const NUMBERS: readonly Key[] = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7'];
+const NUMBERS: readonly Key[] = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9'];
 
 export class Keys {
   readonly nav: Nav;
@@ -48,8 +48,15 @@ export class Keys {
   private get onTheTable(): OnTheTable<HTMLElement> {
     const { pockets, meter } = this.table.hud;
     const { cards, lamps } = this.waiting.spots;
-    const { words, parts } = this.waiting.duel ?? { words: cards, parts: [] };
-    return { lamps, tricks: pockets.buttons, middle: words, lever: meter.lever, parts };
+    const { words, parts, gifts } = this.waiting.duel ?? { words: cards, parts: [], gifts: [] };
+    return {
+      lamps,
+      gifts: gifts.map((socket) => lamps[socket]),
+      tricks: pockets.buttons,
+      middle: words,
+      lever: meter.lever,
+      parts,
+    };
   }
 
   private stepBack(): void {
@@ -74,10 +81,10 @@ export class Keys {
     if (towards && left && this.nav.open(left)) return left;
     if (duel && !doubt.isOpen) return duel.start(towards);
     const row = doubt.isOpen ? doubt.rows(spots)[0] : spots.cards;
-    return row[Math.floor(row.length / 2)];
+    return row[middleOf(row.length, towards)];
   }
 
-  /** 1 to 7 for the cards, Space or F for the switch, E for the tricks. */
+  /** 1 to 9 for the cards, Space or F for the switch, E for the tricks. */
   private shortCut(key: Key): boolean {
     const { doubt, duel, stepBack } = this.waiting;
     const numbered = this.onTheTable.middle[NUMBERS.indexOf(key)];

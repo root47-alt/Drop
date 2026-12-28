@@ -20,8 +20,6 @@ export interface Terms {
   dustLess: number;
   /** Lamps she takes home when she stays awake. */
   lampsSheTakes: 1 | 2;
-  /** Spare fuses in your pocket on the first evening. */
-  fuses: number;
 }
 
 const NORMAL_WEEK: Terms = {
@@ -32,7 +30,6 @@ const NORMAL_WEEK: Terms = {
   roundsLess: 0,
   dustLess: 0,
   lampsSheTakes: 1,
-  fuses: 1,
 };
 
 /** One short true sentence, and what it changes. */
@@ -59,19 +56,8 @@ const STEPS: readonly Step[] = [
     changes: { dustLess: 1 },
   },
   {
-    text: t('She can take a quarter more light.', 'Ella aguanta un cuarto más de luz.'),
-    changes: { limit: 1.25 },
-  },
-  {
     text: t('If she stays awake, she takes two lamps home.', 'Si sigue despierta, se lleva dos lámparas.'),
     changes: { lampsSheTakes: 2 },
-  },
-  {
-    text: t(
-      'When she asks, only one part of her points at a word.',
-      'Cuando ella pregunta, solo una parte de ella señala una palabra.',
-    ),
-    changes: { firstHints: 1 },
   },
   {
     text: t(
@@ -79,6 +65,17 @@ const STEPS: readonly Step[] = [
       'La primera carta de cada ronda ya no es gratis.',
     ),
     changes: { firstCardIsFree: false },
+  },
+  {
+    text: t('She can take a quarter more light.', 'Ella aguanta un cuarto más de luz.'),
+    changes: { limit: 1.25 },
+  },
+  {
+    text: t(
+      'When she asks, only one part of her points at a word.',
+      'Cuando ella pregunta, solo una parte de ella señala una palabra.',
+    ),
+    changes: { firstHints: 1 },
   },
 ];
 

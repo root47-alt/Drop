@@ -8,7 +8,8 @@ export const DAILY = {
     'Hoy todos empiezan con las mismas luces y las mismas cartas.',
   ),
   firstTry: t('Only your first try counts.', 'Solo cuenta tu primer intento.'),
-  fullMoon: t('Full moon! The hardest tariff there is.', '¡Luna llena! La tarifa más difícil que hay.'),
+  /** Beside the number of the tariff, in the same row: on such a day the paper is full. */
+  fullMoon: t('Full moon! The hardest one.', '¡Luna llena! La más difícil.'),
 
   /** On the switch, once the first try is over. */
   forFun: t('Just for fun', 'Por diversión'),
@@ -42,12 +43,12 @@ export const TARIFFS_TOGETHER = {
     'Una ronda menos cada noche, y 1 de polvo menos si la ganas.',
   ),
   lessWonOrLost: t(
-    'One round less every night. If you win it, 1 dust less. If not, two lamps less.',
-    'Una ronda menos cada noche. Si la ganas, 1 de polvo menos. Si no, dos lámparas menos.',
+    'One round less every night. If you win it, 1 dust less. If not, she takes two lamps.',
+    'Una ronda menos cada noche. Si la ganas, 1 de polvo menos. Si no, se lleva dos lámparas.',
   ),
   noFreeCard: t(
-    'No free card, and one round less every night. If you win it, 1 dust less. If not, two lamps less.',
-    'Sin carta gratis, y una ronda menos cada noche. Si la ganas, 1 de polvo menos. Si no, dos lámparas menos.',
+    'No free card, and one round less every night. If you win it, 1 dust less. If not, she takes two lamps.',
+    'Sin carta gratis, y una ronda menos cada noche. Si la ganas, 1 de polvo menos. Si no, se lleva dos lámparas.',
   ),
   onePart: t(
     'She can take a quarter more light, and only one part of her points at a word.',

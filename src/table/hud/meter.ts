@@ -3,18 +3,17 @@ import { TABLE } from '../../content/table.ts';
 import { clear, h, show } from '../../engine/dom.ts';
 import { lerp } from '../../engine/ease.ts';
 import type { Game } from '../../game.ts';
-import type { LampId } from '../../rules/lamps.ts';
 import type { Magic, Meter, Run } from '../../rules/model.ts';
 import { wattsOf } from '../../rules/round.ts';
 import type { TrickId } from '../../rules/tricks.ts';
 import type { Grip } from '../../scenes/world.ts';
 import { cap } from '../../ui/parts.ts';
-import { lampUrl } from '../lampart.ts';
 import { watts } from '../numbers.ts';
 import { markPicture } from '../slipmarks.ts';
 import { stickerUrl } from '../stickerart.ts';
 import { trickUrl } from '../trickart.ts';
 import { trueSum } from '../truesum.ts';
+import { ByLamps } from './bylamps.ts';
 import { Figure } from './figure.ts';
 import { boxOf, middleOf, type Box } from './middleof.ts';
 import { Prize } from './prize.ts';
@@ -37,12 +36,14 @@ export class ChargeMeter {
   /** What the switch sends, together with what the lamps make of it in the last moment. */
   private readonly sum: HTMLElement;
   private readonly watts = new Figure('watts', 'W');
-  private readonly byLamps = h('span.tb-bylamps');
+  private readonly byLamps = new ByLamps();
   private readonly missing = h('div.tb-missing');
   private readonly numbers: HTMLElement;
   private readonly nextLie = h('b');
   private readonly waiting = h('div.tb-waiting');
   private shown: Meter = { volts: 0, amps: 1 };
+  /** The last number that was sent here has been counted. */
+  arrival: Promise<void> = Promise.resolve();
   private readonly picture = h('img', { src: 'art/lumi/reach_flat.webp', alt: '' });
   /** Lies over everything here, in places of the whole stage. */
   readonly herHand = h('div.tb-herhand.off', null, this.picture);
@@ -55,7 +56,7 @@ export class ChargeMeter {
     this.prize = new Prize(g);
     this.lever = this.switch();
     this.charge = h('div.tb-charge', null, ...this.volts.els, h('s', null, 'x'), ...this.amps.els);
-    this.sum = h('div.tb-watts', null, this.byLamps, h('span', null, '= ', ...this.watts.els));
+    this.sum = h('div.tb-watts', null, this.byLamps.el, h('span', null, '= ', ...this.watts.els));
     this.row = h('div.tb-row', null, markPicture('lie', 34), this.nextLie, 'A');
     this.numbers = h('div.tb-numbers', null, this.charge, this.sum, this.missing);
     this.el = h('div.tb-meter', null, this.numbers, this.row, this.waiting, this.lever, this.prize.el);
@@ -77,11 +78,15 @@ export class ChargeMeter {
     this.layDown(false);
     const sum = trueSum(run);
     this.count(run.table.meter, sum.watts);
-    this.showLamps(
-      sum.times,
-      sum.sockets.flatMap((socket) => run.sockets[socket]?.id ?? []),
-    );
+    const lamps = sum.sockets.flatMap((socket) => run.sockets[socket]?.id ?? []);
+    this.byLamps.show(lamps, sum.gain);
+    this.fit();
     this.showMissing(run.limit - sum.head, run.round === run.rounds - 1);
+  }
+
+  /** A number is on its way here, and the charge will be as large as in this run. */
+  expect(flight: Promise<void>, run: Run): void {
+    this.arrival = flight.then(() => this.show(run));
   }
 
   /** Nothing in here counts for this round any more. */
@@ -97,15 +102,8 @@ export class ChargeMeter {
     if (meter.amps > this.shown.amps) this.amps.jump(meter.amps - this.shown.amps);
     this.watts.show(sum);
     this.shown = { ...meter };
-    this.showLamps(1, []);
+    this.byLamps.clear();
     if (!meter.volts) this.forget();
-  }
-
-  /** "x9" and the lamps that do it stand in front of the sum, so that 4 V x 2 A = 72 W is no riddle. */
-  private showLamps(times: number | null, lamps: readonly LampId[]): void {
-    const pictures = lamps.map((id) => h('i', { style: { backgroundImage: `url(${lampUrl(id)})` } }));
-    show(this.byLamps, lamps.length > 0);
-    this.byLamps.replaceChildren(times ? `x${times}` : '', ...pictures);
     this.fit();
   }
 
@@ -125,8 +123,9 @@ export class ChargeMeter {
   private showMissing(missing: number, isLastRound: boolean): void {
     this.el.classList.toggle('enough', missing <= 0);
     this.missing.classList.toggle('last', isLastRound);
-    const text = isLastRound ? TABLE.notEnough : TABLE.wattsMissing;
-    this.missing.textContent = missing > 0 ? this.g.tr(text, { watts: watts(missing) }) : '';
+    const { one, many } = isLastRound ? TABLE.notEnough : TABLE.wattsMissing;
+    const text = this.g.tr(missing === 1 ? one : many, { watts: watts(missing) });
+    this.missing.textContent = missing > 0 ? text : '';
   }
 
   /** The sum in here counts no longer: its watts lie on the table in large letters, or they are gone. */

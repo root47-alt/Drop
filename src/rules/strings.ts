@@ -52,7 +52,7 @@ export const STRINGS = {
     name: t('GOSSIP', 'CHISME'),
     text: t(
       'A red, a rose, a mint and a violet bulb: one more lie for every part of her.',
-      'Un foco rojo, uno rosa, uno menta y uno violeta: una mentira más para cada parte de ella.',
+      'Un foco de cada color: una mentira más para cada parte de ella.',
     ),
     lamps: ['red', 'rose', 'mint', 'violet'],
     deed: 'row',
