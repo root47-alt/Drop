@@ -95,7 +95,8 @@ export const TABLE = {
     'No word helps now. Only your love letter does.',
     'Ahora no sirve ninguna palabra. Solo tu carta de amor.',
   ),
-  giveUp: t('Give up', 'Me rindo'),
+  /** You lose this round. (The button that ends the whole run stands in PAUSE.) */
+  giveUp: t('I give up', 'Me rindo'),
   caught: t('Caught!', '¡Te atrapé!'),
   inARow: t('{n} in a row!', '¡{n} seguidas!'),
   /** Every picture is out of her hand. Lamps and house rules call it by the same name. */

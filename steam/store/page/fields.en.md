@@ -37,7 +37,7 @@ Counted in the game's files on 28 December 2026.
 | A house rule every night from the third on, and you choose between two | on the first tariff. From the second tariff on every night has two, even the very first one |
 | One run, 20 to 30 minutes | the plan in `docs/GAME.md`. No person has been timed yet, so it is on the list VERIFY BEFORE RELEASE in `../CHECKLIST.md` |
 | The next run has new cards and other lamps | `src/table/flow.ts`. Only your very first run and Tonight's string have fixed cards |
-| You draw her a new mouth, and she wears it until the week is over | `src/content/visits.ts`, fourth night. It happens once, the first time you get that far. In the collection you can let her keep it on for good |
+| You draw her a new mouth, and she wears it until the week is over | `src/content/visits.ts`, fourth night. The scene plays once, the first time you get that far. After that you can draw her another one whenever you like, in the collection, and let her keep one on for good |
 | Everything she says in her sleep is true | 109 sentences in `src/content/mumbles.ts`, written by that rule |
 | Tonight's string: the same cards for everybody, once a day | `src/rules/daily.ts`. The date makes the cards, and only the first try counts |
 | Nobody times you | no clock in the rules, every choice waits |
@@ -55,7 +55,7 @@ For emails, posts and profiles:
 Answers if somebody asks:
 
 - **Where do I put my camera?** Next to the game: make its picture a little smaller in your streaming program. That always works. Inside the picture all four corners are in use. There is a gap at the left edge, halfway up, a fifth of the picture wide, but a house rule makes it smaller, and two rules close it.
-- **What will my chat want to do?** Draw her mouth. That comes only once, the first time you reach the fourth night, so do not get there alone before the stream. She wears it until the week is over, also in the last picture. Decide beforehand how you deal with chat's ideas. And when the Blackout comes, let chat vote: "Mine!" or "Yours!" The game itself has no connection to chat.
+- **What will my chat want to do?** Draw her mouth. The scene for it plays only once, the first time you reach the fourth night, so do not get there alone before the stream. She wears that mouth until the week is over, also in the last picture. After that you can draw her another one whenever you like, in the collection. Decide beforehand how you deal with chat's ideas. And when the Blackout comes, let chat vote: "Mine!" or "Yours!" The game itself has no connection to chat.
 - **What if I have to stop?** The game saves after every choice. The run waits for you under "Continue".
 - **Can I earn money with my videos?** Yes. The permission is written down in `../launch/press-kit.en.md`.
 

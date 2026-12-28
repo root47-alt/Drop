@@ -37,7 +37,7 @@ Se contaron en los archivos del juego el 28 de diciembre de 2026.
 | Una regla de la casa cada noche desde la tercera, y eliges entre dos | con la primera tarifa. Desde la segunda, cada noche tiene dos, incluso la primera |
 | Una partida, de 20 a 30 minutos | el plan en `docs/GAME.md`. Nadie lo ha medido con reloj todavía, por eso está en la lista VERIFY BEFORE RELEASE de `../CHECKLIST.md` |
 | La siguiente partida trae cartas nuevas y otras lámparas | `src/table/flow.ts`. Solo tu primera partida de todas y Las luces de hoy tienen cartas fijas |
-| Le dibujas una boca nueva y la usa hasta que termina la semana | `src/content/visits.ts`, cuarta noche. Pasa una sola vez, la primera vez que llegas ahí. En la colección puedes dejársela puesta para siempre |
+| Le dibujas una boca nueva y la usa hasta que termina la semana | `src/content/visits.ts`, cuarta noche. La escena sale una sola vez, la primera vez que llegas ahí. Después le puedes dibujar otra cuando quieras, en la colección, y dejarle una puesta para siempre |
 | Todo lo que dice dormida es verdad | 109 frases en `src/content/mumbles.ts`, escritas con esa regla |
 | Las luces de hoy: las mismas cartas para todo el mundo, una vez al día | `src/rules/daily.ts`. Las cartas salen de la fecha, y solo cuenta el primer intento |
 | Nadie te apura | en las reglas no hay ningún reloj, cada decisión espera |
@@ -55,7 +55,7 @@ Para correos, publicaciones y perfiles:
 Respuestas por si preguntan:
 
 - **¿Dónde pongo la cámara?** Al lado del juego: haz un poco más chica su imagen en tu programa para transmitir. Eso siempre funciona. Adentro de la imagen, las cuatro esquinas están ocupadas. En el borde izquierdo, a media altura, hay un hueco de una quinta parte del ancho, pero con una regla de la casa se hace más chico, y con dos desaparece.
-- **¿Qué va a querer hacer mi chat?** Dibujarle la boca. Eso pasa una sola vez, la primera vez que llegas a la cuarta noche, así que no llegues sin tu chat. La usa hasta que termina la semana, también en la última imagen. Decide antes qué haces con las ideas del chat. Y cuando salga el Apagón, que vote: "¡Mía!" o "¡Tuya!". El juego no se conecta con el chat.
+- **¿Qué va a querer hacer mi chat?** Dibujarle la boca. Esa escena sale una sola vez, la primera vez que llegas a la cuarta noche, así que no llegues sin tu chat. Usa esa boca hasta que termina la semana, también en la última imagen. Después le puedes dibujar otra cuando quieras, en la colección. Decide antes qué haces con las ideas del chat. Y cuando salga el Apagón, que vote: "¡Mía!" o "¡Tuya!". El juego no se conecta con el chat.
 - **¿Y si tengo que parar?** El juego guarda después de cada decisión. La partida te espera en "Continuar".
 - **¿Puedo ganar dinero con mis videos?** Sí. El permiso está escrito en `../launch/press-kit.es.md`.
 
