@@ -5,8 +5,8 @@ import { mustLie } from './tags.ts';
 
 const TO_THE_TAG_MS = 130;
 /** From a tag to the next part of her. If there are many of them, they follow each other faster. */
-const NEXT_PART_MS = 170;
-const NEXT_OF_MANY_MS = 110;
+const NEXT_PART_MS = 130;
+const NEXT_OF_MANY_MS = 90;
 const MANY = 3;
 /** The last tag hangs, and you can choose at once. */
 const LAST_PART_MS = 50;
