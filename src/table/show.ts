@@ -1,8 +1,9 @@
 /** What every event of the rules looks like. One small function for each of them. */
 import { TABLE } from '../content/table.ts';
 import { isDarkCard } from '../rules/claims.ts';
+import { NO_MAGIC } from '../rules/dealing.ts';
 import type { Event, Run } from '../rules/model.ts';
-import { NO_MAGIC, wattsOf } from '../rules/round.ts';
+import { wattsOf } from '../rules/round.ts';
 import { allFreshSlips } from '../rules/slips.ts';
 import { stickerKind } from '../rules/stickers.ts';
 import type { CardTable } from './cardtable.ts';

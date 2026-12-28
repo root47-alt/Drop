@@ -3,7 +3,7 @@
  * They lie open on the table, so whoever counts them knows more and more.
  */
 import { LAMPS } from './lamps.ts';
-import { PARTS_OF_COLOUR, PARTS, type Part, type Run, type Slips } from './model.ts';
+import { PARTS_OF_COLOUR, type Magic, type Part, type Run, type Session, type Slips } from './model.ts';
 import { rollBelow } from './random.ts';
 
 /** Her painted mouth is the worst liar. The rest of her mostly tells the truth. */
@@ -43,11 +43,23 @@ export function drawsALie(run: Run, part: Part): boolean {
   return rollBelow(run.random, lies + truths) < lies;
 }
 
+interface Claimed {
+  part: Part;
+  lie: boolean;
+}
+
+/** What her parts have just claimed lies open now. That costs a slip each, and sugar water has worked once more. */
+export function layOpen({ run, tell }: Session, claims: readonly Claimed[]): void {
+  const { magic } = run.table;
+  if (!magic.honest) for (const part of useSlips(run, claims)) tell({ type: 'fresh slips', part });
+  sugarMelts(magic, claims);
+}
+
 /**
  * Puts the used slips on the table. A part whose last lie is gone picks all of its slips up again.
  * Returns the parts that did.
  */
-export function useSlips(run: Run, used: readonly { part: Part; lie: boolean }[]): Part[] {
+function useSlips(run: Run, used: readonly Claimed[]): Part[] {
   const refilled: Part[] = [];
   for (const { part, lie } of used) {
     if (run.table.magic.sweet === part) continue;
@@ -61,4 +73,9 @@ export function useSlips(run: Run, used: readonly { part: Part; lie: boolean }[]
   return refilled;
 }
 
-export { PARTS };
+/** It works a few times, and only a time at which the sweet part points is one. */
+function sugarMelts(magic: Magic, claims: readonly Claimed[]): void {
+  if (!claims.some(({ part }) => part === magic.sweet)) return;
+  magic.sweetCards--;
+  if (magic.sweetCards === 0) magic.sweet = null;
+}
