@@ -30,6 +30,8 @@
 .sp-note.sel {
   background-image: var(--on);
   filter: none;
+  /* In front of the paper of a lamp that hangs down to it. */
+  z-index: 2;
 }
 .sp-rule + .sp-rule {
   margin-top: 8px;
@@ -41,11 +43,24 @@
 }
 /* Two of them need the room: the sentence begins right behind its name. */
 .sp-note.two-rules {
-  padding-top: 32px;
-  line-height: 1.02;
+  padding-top: 31px;
+  padding-bottom: 25px;
+  line-height: 1;
+}
+/* The higher the sheet, the smaller are the box and the scrap that stand over its edge: above it hangs the paper of a lamp. */
+.two-rules .sp-tick {
+  top: -23px;
+  scale: 0.86;
+}
+.two-rules .sp-reward {
+  transform-origin: 100% 0;
+  scale: 0.87;
 }
 .two-rules .sp-rule + .sp-rule {
-  margin-top: 5px;
+  margin-top: 4px;
+}
+.two-rules .sp-limit {
+  padding-top: 6px;
 }
 .two-rules .sp-rule > :is(b, p) {
   display: inline;
