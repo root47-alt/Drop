@@ -201,6 +201,7 @@ export const HOUSE_RULES = {
     ),
     advice: t('Be brave, but be careful.', 'Atrévete, pero con cuidado.'),
     from: 1,
+    onlyIf: (run) => run.sockets.filter((lamp) => lamp).length >= 2,
   },
   twoBlackouts: {
     name: t('TWO BLACKOUTS', 'DOS APAGONES'),
