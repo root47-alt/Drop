@@ -1,0 +1,150 @@
+/** What Watt says when he sells nothing: at the door, about the bell, about your dust. His till prints it. */
+import { t } from './t.ts';
+
+// ------------------------------------------------------------------ at the door
+
+/** The very first evening. */
+export const FIRST_LINE = t(
+  'Evening. I sell light. I take wing dust.',
+  'Buenas. Vendo luz. Acepto polvo de ala.',
+);
+export const WELCOME_LINES = [
+  t('You again. Good. For me.', 'Otra vez tú. Qué bien. Para mí.'),
+  t('She sleeps? Then we whisper. Whispering is free.', '¿Ya se durmió? Hablemos bajito. Eso es gratis.'),
+  t('Still open. Barely.', 'Sigue abierto. Apenas.'),
+  t('Long week. Good thing I charge by the lamp.', 'Semana larga. Menos mal que cobro por lámpara.'),
+  t('I heard your jar on the stairs.', 'Oí tu frasco desde la escalera.'),
+  t('Touch what you like. Then pay for it.', 'Toca lo que quieras. Luego págalo.'),
+  t(
+    'The stairs are free. Everything after that costs.',
+    'La escalera es gratis. De ahí en adelante, todo cuesta.',
+  ),
+  t('I moved two lamps. Now it is a new collection.', 'Moví dos lámparas. Ya es colección nueva.'),
+  t('Eyes wide open. Good for business.', 'Ojos bien abiertos. Bueno para el negocio.'),
+  t('Wipe your feet. In this light I see everything.', 'Límpiate los pies. Con esta luz lo veo todo.'),
+  t(
+    'One other customer tonight. He flew into the window.',
+    'Hoy vino otro cliente. Se estrelló en la ventana.',
+  ),
+  t('I do not gossip. That is extra.', 'No ando con chismes. Eso va aparte.'),
+  t('I counted the lamps. They counted me.', 'Conté las lámparas. Ellas me contaron a mí.'),
+  t('Quiet night. You can hear the meter.', 'Noche tranquila. Se oye el medidor.'),
+  t('Take your time. I charge for lamps, not for standing.', 'Sin prisa. Cobro las lámparas, no el rato.'),
+  t('I heard her hit the table. From here.', 'Oí cuando cayó en la mesa. Desde aquí.'),
+  t('Dust, yes. Stories, no.', 'Polvo, sí. Cuentos, no.'),
+  t('If it glows, I sell it. If it burns out, it is yours.', 'Si brilla, lo vendo. Si se quema, ya es tuyo.'),
+  t('Same dust, same counter. Other lamps.', 'El mismo polvo, el mismo mostrador. Otras lámparas.'),
+];
+
+/** Last night had many times the light that she can take. The whole street has seen it. */
+export const BRIGHT_LINES = [
+  t(
+    'The street went dark for a second. I sold eleven candles.',
+    'La calle se apagó un segundo. Vendí once velas.',
+  ),
+  t('The power company was here. I was not.', 'Vino la compañía de luz. Yo no estaba.'),
+  t('My scale goes up to ten. I wrote ten.', 'Mi báscula llega hasta diez. Le puse diez.'),
+  t('Midnight, and I read my paper without a lamp.', 'Medianoche, y leí el periódico sin lámpara.'),
+];
+
+/** She was not dizzy enough, and one of your lamps went home with her. */
+export const SOBER_LINES = [
+  t(
+    'Still awake? The lamps are fine. It must be her.',
+    '¿Sigue despierta? Las lámparas están bien. Es ella.',
+  ),
+  t('She comes again tomorrow. So will you. I stay open.', 'Ella vuelve mañana. Tú también. Yo no cierro.'),
+  t('A fuse burned out. I smelled it. I also sell those.', 'Se quemó un fusible. Lo olí. También los vendo.'),
+  t('She won tonight. I always win.', 'Hoy ganó ella. Yo gano siempre.'),
+];
+
+export const LAST_EVENING_LINES = [
+  t('Tomorrow is the last one. Same prices.', 'Mañana es la última. Mismos precios.'),
+  t(
+    'I would buy now. I always say that. Tonight I mean it.',
+    'Yo compraría hoy. Siempre lo digo. Hoy es en serio.',
+  ),
+  t('Tomorrow she comes with everything. Bring everything.', 'Mañana viene con todo. Llévate todo.'),
+];
+
+/** She keeps coming after the week, and so do you. */
+export const AFTER_THE_WEEK_LINES = [
+  t('The week is over. Nobody told her.', 'La semana ya se acabó. Nadie le avisó.'),
+  t('I wanted to close for a week. Then I heard wings.', 'Iba a cerrar una semana. Luego oí alas.'),
+  t('Another night. I stopped counting. Not the dust.', 'Otra noche. Ya no las cuento. El polvo sí.'),
+];
+
+// ------------------------------------------------------------------ you sell him a lamp
+
+export const SELLING_LINES = [
+  t('About half. It has a past now.', 'Más o menos la mitad. Ahora tiene un pasado.'),
+  t("I'll find it a quiet shelf.", 'Le voy a buscar una repisa tranquila.'),
+  t('It was a good lamp. Now it is a cheap one.', 'Era una buena lámpara. Ahora es barata.'),
+  t('No tears on the counter. The wood swells.', 'Sin llorar en el mostrador. La madera se hincha.'),
+  t('I have paid more for worse.', 'He pagado más por peores.'),
+  t('Still warm. That is not worth more.', 'Todavía está caliente. No por eso vale más.'),
+  t('I knew you would. I kept the hook.', 'Sabía que ibas a venderla. Guardé el gancho.'),
+  t('Somebody will love it. At my price.', 'Alguien la va a querer. A mi precio.'),
+  t('I do not ask why. It does not either.', 'No pregunto por qué. Ella tampoco.'),
+];
+/** You bought it this evening. */
+export const QUICK_RETURN_LINE = t(
+  'That was quick. Now it counts as used.',
+  'Qué rápido. Ahora ya cuenta como usada.',
+);
+/** Nothing hangs on your string any more. */
+export const LAST_LAMP_LINE = t(
+  'That was your last one. By the way, I sell lamps.',
+  'Era la última que tenías. Por cierto, vendo lámparas.',
+);
+
+// ------------------------------------------------------------------ the bell, and her two notes
+
+/** You want to see others. */
+export const OTHERS_LINES = [
+  t('You looked. That costs.', 'Miraste. Eso cuesta.'),
+  t('These are the good ones. So were the others.', 'Estas son las buenas. Las otras también.'),
+  t('Careful. They just woke up.', 'Con cuidado. Se acaban de despertar.'),
+  t('I carry them. You carry the price.', 'Yo cargo las lámparas. Tú cargas el precio.'),
+  t('Same shelf. Other side.', 'La misma repisa. Del otro lado.'),
+  t('The bell is not for sale. People ask.', 'La campana no se vende. La gente pregunta.'),
+  t('These were in the back. The back is this room.', 'Estas estaban atrás. Atrás es este mismo cuarto.'),
+  t('The old ones are not offended. Much.', 'Las otras no se ofendieron. Casi.'),
+  t('Fresh from the same box.', 'Recién salidas de la misma caja.'),
+];
+/** The fourth time in one evening. Every time costs one more. */
+export const BELL_LINE = t(
+  'Four times tonight. The bell wants a raise.',
+  'Cuatro veces hoy. La campana pide un aumento.',
+);
+
+/** You take the other one of her two notes for tomorrow. */
+export const NOTE_LINES = [
+  t('The other one. There goes my bet.', 'La otra. Ahí va mi apuesta.'),
+  t('Her idea. My counter. Your problem.', 'Su idea. Mi mostrador. Tu problema.'),
+  t('You may still change your mind. She does.', 'Todavía puedes cambiar de idea. Ella cambia mucho.'),
+  t('I read both. I would stay in bed.', 'Leí las dos. Yo me quedaría en la cama.'),
+  t('Good choice. I say that about both.', 'Buena elección. Lo digo de las dos.'),
+  t('She wrote them. I only sharpened the pencil.', 'Las escribió ella. Yo solo le saqué punta al lápiz.'),
+  t('I would frame one and burn the other.', 'Yo enmarcaría una y quemaría la otra.'),
+  t('Paper is cheap. Tomorrow is not.', 'El papel es barato. Mañana no.'),
+];
+
+// ------------------------------------------------------------------ you cannot have it
+
+/** You point at something you cannot pay. */
+export const NO_CREDIT_LINES = [
+  t('Dust first. Then light.', 'Primero el polvo. Luego la luz.'),
+  t('It waits. I do not lend.', 'Ella espera. Yo no fío.'),
+  t('I can count. So can you.', 'Yo sé contar. Tú también.'),
+  t('The jar does not lie. It is too empty.', 'El frasco no miente. Está muy vacío.'),
+  t('Looking is free. You just did.', 'Mirar es gratis. Ya miraste.'),
+];
+export const STRING_FULL_LINES = [
+  t('No free socket. I counted twice.', 'No hay sóquet libre. Los conté dos veces.'),
+  t('Full is full. Sell me one first.', 'Lleno es lleno. Véndeme una primero.'),
+];
+export const POCKETS_FULL_LINES = [
+  t('Three pockets. All of them full.', 'Tres bolsillos. Todos llenos.'),
+  t('Use one first. Or sew a fourth pocket.', 'Usa uno primero. O cósete otro bolsillo.'),
+];
