@@ -34,8 +34,8 @@ export const HOW_IT_WORKS = {
           'Una de sus cartas es el Apagón. Se lleva toda tu luz.',
         ),
         small: t(
-          'The first card of a round is free: there it costs nothing. Not on a COLD START night, and not from tariff {tariff} on.',
-          'La primera carta de cada ronda es gratis: ahí no cuesta nada. No vale con ARRANQUE EN FRÍO ni desde la tarifa {tariff}.',
+          'The first card of a round is free: there it costs nothing. Not on a COLD START night, and not on the hardest tariff.',
+          'La primera carta de cada ronda es gratis: ahí no cuesta nada. No vale con ARRANQUE EN FRÍO ni con la tarifa más difícil.',
         ),
       },
       claims: {
@@ -136,8 +136,8 @@ export const HOW_IT_WORKS = {
       },
       awake: {
         words: t(
-          'Still awake? She takes a lamp home, your spare fuse burns out, and you play this night again. Without a fuse the run is over.',
-          '¿Sigue despierta? Se lleva una lámpara, se quema tu fusible de repuesto y juegas esta noche otra vez. Sin fusible se acaba la partida.',
+          'Still awake? She takes a lamp home (two from tariff {twoLamps} on), your spare fuse burns out, and you play the night again. No fuse? The run is over.',
+          '¿Sigue despierta? Se lleva una lámpara (dos desde la tarifa {twoLamps}), se quema tu fusible de repuesto y juegas esta noche otra vez. Sin fusible se acaba la partida.',
         ),
       },
       kiss: {

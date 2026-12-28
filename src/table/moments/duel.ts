@@ -2,7 +2,9 @@
 import { TABLE } from '../../content/table.ts';
 import { canTalk } from '../../rules/claims.ts';
 import type { Event, Run, Word } from '../../rules/model.ts';
+import { wattsOf } from '../../rules/round.ts';
 import type { CardTable } from '../cardtable.ts';
+import { watts } from '../numbers.ts';
 import { pointAtWords } from '../pointing.ts';
 import { HER_HAND, ON_THE_TABLE } from '../ways.ts';
 import { tellHowItEnded } from './verdict.ts';
@@ -90,10 +92,33 @@ export async function hearYourWord(
 /** You have solved it! Everything you have collected in this round is still yours, and it hops for joy. */
 async function sheHasToTakeIt(table: CardTable, word: Word | null): Promise<void> {
   const { g, hud, mood, words } = table;
+  bringTheLightBack(table);
   mood.sulk();
   g.world.shake(0.5);
   hud.meter.cheer();
   if (word) g.world.burst('star', ...words.outerEnd(word), STARS.count, [...STARS.colour], STARS.pace);
   hud.floats.banner(g.tr(TABLE.itWorked), ON_THE_TABLE, 'gold.low', SOLVED_MS);
   await g.wait(SHUFFLES_AFTER_MS);
+}
+
+/** Every lamp jumps on at once. That is what you have played for. */
+function bringTheLightBack(table: CardTable): void {
+  table.power(1);
+  table.strand.flareAll();
+}
+
+/** The round is over, and all your light is gone, or half of it. Only then do the lamps come on again. */
+export async function loseTheCharge(
+  table: CardTable,
+  { saved }: EventOf<'charge lost'>,
+  run: Run,
+): Promise<void> {
+  const { hud, sounds } = table;
+  const hadSomethingToLose = wattsOf(run.table.meter) > 0;
+  if (hadSomethingToLose) {
+    sounds.chargeLost(saved > 0);
+    hud.meter.drain();
+    await tellHowItEnded(table, saved ? TABLE.saved : TABLE.chargeLost, { watts: watts(saved) });
+  }
+  table.power(1);
 }

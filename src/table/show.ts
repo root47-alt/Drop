@@ -3,7 +3,6 @@ import { TABLE } from '../content/table.ts';
 import { isDarkCard } from '../rules/claims.ts';
 import { NO_MAGIC } from '../rules/dealing.ts';
 import type { Event, Run } from '../rules/model.ts';
-import { wattsOf } from '../rules/round.ts';
 import { allFreshSlips } from '../rules/slips.ts';
 import { stickerKind } from '../rules/stickers.ts';
 import type { CardTable } from './cardtable.ts';
@@ -11,7 +10,7 @@ import { FLIGHT_MS } from './hud/floats.ts';
 import { countAgain } from './moments/again.ts';
 import { celebrateJackpot, flipTheSwitch, sendToHerHead } from './moments/charge.ts';
 import { getNervous } from './moments/cornered.ts';
-import { askForAWord, hearYourWord, payAPart } from './moments/duel.ts';
+import { askForAWord, hearYourWord, loseTheCharge, payAPart } from './moments/duel.ts';
 import { flopDown } from './moments/flop.ts';
 import { giveLight } from './moments/gift.ts';
 import { answerOfALamp } from './moments/lamp.ts';
@@ -23,7 +22,6 @@ import { showTrick } from './moments/tricks.ts';
 import { tellHowItEnded } from './moments/verdict.ts';
 import { weekIsWon } from './moments/won.ts';
 import { isCornered } from './nerves.ts';
-import { watts } from './numbers.ts';
 import { pointAtCards } from './pointing.ts';
 import type { Step } from './steps.ts';
 import { isVisitDue, playVisit } from './visit.ts';
@@ -209,12 +207,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   bribe: payAPart,
   word: hearYourWord,
 
-  'charge lost'(table, { saved }, run) {
-    if (!wattsOf(run.table.meter)) return; // There was nothing to lose.
-    table.sounds.chargeLost(saved > 0);
-    table.hud.meter.drain();
-    return tellHowItEnded(table, saved ? TABLE.saved : TABLE.chargeLost, { watts: watts(saved) });
-  },
+  'charge lost': loseTheCharge,
 
   async 'lamp out'({ g, strand, sounds }, _event, run) {
     strand.show(run);

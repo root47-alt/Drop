@@ -241,9 +241,9 @@ export const houseRule = (id: HouseRuleId): HouseRuleKind => HOUSE_RULES[id];
 export const possibleRules = (run: Run, night: number): HouseRuleId[] =>
   HOUSE_RULE_IDS.filter((id) => houseRule(id).from <= night && (houseRule(id).onlyIf?.(run) ?? true));
 
-/** Dust for a note with these house rules. */
+/** Dust for a note with these house rules: what the nastiest of them is worth. Two at once pay no better than one. */
 export const payFor = (rules: readonly HouseRuleId[]): number =>
-  rules.reduce((dust, id) => dust + (houseRule(id).dust ?? 0), 0);
+  Math.max(0, ...rules.map((id) => houseRule(id).dust ?? 0));
 
 /** Does this house rule hold tonight? */
 export const isTonight = (run: Run, id: HouseRuleId): boolean => run.tonight.includes(id);

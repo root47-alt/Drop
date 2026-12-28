@@ -114,7 +114,8 @@ export class CardTable {
   power(power: number): void {
     this.strand.power = power;
     this.tube.power = power;
-    this.hud.el.classList.toggle('dark', power < 0.5);
+    this.mood.isInTheDark = power < 0.5;
+    this.hud.el.classList.toggle('dark', this.mood.isInTheDark);
   }
 
   /** The parts of her that point have done so already. */

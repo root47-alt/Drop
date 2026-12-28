@@ -13,10 +13,11 @@
   filter: drop-shadow(3px 0 0 var(--pink)) drop-shadow(-3px 0 0 var(--pink)) drop-shadow(0 3px 0 var(--pink))
     drop-shadow(0 -3px 0 var(--pink));
 }
+/* On the upper edge like a clip: down on the photo it would hide one of her hands. */
 .sp-news .kc {
   position: absolute;
-  right: 12px;
-  bottom: 12px;
+  left: -8px;
+  top: -30px;
   color: var(--ink);
   background: #fff5e2;
 }

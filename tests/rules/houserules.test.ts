@@ -13,6 +13,7 @@ import { dustWith, LIMITS, limitWith, NIGHTS, startNight } from '../../src/rules
 import { pairsBeforeTheSwitch } from '../../src/rules/round.ts';
 import { choices, newRun, play } from '../../src/rules/run.ts';
 import { touchedSocket, workingLamp } from '../../src/rules/sockets.ts';
+import { HARDEST_TARIFF } from '../../src/rules/tariffs.ts';
 import { flip, layCards, putSticker, shine, tableWith, take, wattsIn } from './table.ts';
 
 const tell = () => {};
@@ -171,7 +172,7 @@ describe('what she writes on her notes', () => {
     expect(possibleRules(run, 6)).not.toContain('cleanBacks');
     run.pictures[0].sticker = 'bolt';
     expect(possibleRules(run, 6)).toEqual(HOUSE_RULE_IDS);
-    run.tariff = 5;
+    run.tariff = HARDEST_TARIFF; // no first card is free there
     expect(possibleRules(run, 6)).not.toContain('coldStart');
     run.sockets = [null, null];
     expect(possibleRules(run, 6)).not.toContain('stickyFinger');

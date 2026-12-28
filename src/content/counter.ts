@@ -21,11 +21,17 @@ export const COUNTER = {
   newTrick: t('New!', '¡Nuevo!'),
   /** Every socket has its lamp. */
   makeRoom: t('Sell one to make room', 'Vende una para hacer lugar'),
-  /** At the fuse. In your pocket it says more. */
-  fuse: t(
-    'Play one lost night again. She takes a lamp home.',
-    'Repite una noche perdida. Ella se lleva una lámpara.',
-  ),
+  /** At the fuse, by the number of lamps that she takes home. In your pocket it says more. */
+  fuse: {
+    1: t(
+      'Play one lost night again. She takes a lamp home.',
+      'Repite una noche perdida. Ella se lleva una lámpara.',
+    ),
+    2: t(
+      'Play one lost night again. She takes two lamps home.',
+      'Repite una noche perdida. Ella se lleva dos lámparas.',
+    ),
+  },
   /** The same, after a night that you lost. */
   burnedOut: t('Yours has burned out. A new one?', 'El tuyo se quemó. ¿Uno nuevo?'),
   /** You cannot carry more than three tricks. */
