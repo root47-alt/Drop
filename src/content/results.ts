@@ -161,6 +161,13 @@ export const WON_WITH_TARIFF: readonly Bark[] = [
   },
   {
     say: t(
+      'One round less! I had PLANS for that round.',
+      '¡Una ronda menos! Yo tenía PLANES para esa ronda.',
+    ),
+    pose: HURT,
+  },
+  {
+    say: t(
       'I gave you LESS dust. And you made all THAT out of it?',
       'Te di MENOS polvo. ¿Y de ahí sacaste todo ESO?',
     ),
@@ -172,17 +179,10 @@ export const WON_WITH_TARIFF: readonly Bark[] = [
   },
   {
     say: t(
-      'Two house rules at once! And neither one said I could SLEEP.',
-      '¡Dos reglas a la vez! Y ninguna decía que me podía DORMIR.',
+      'Two lamps if I stay awake. That was the DEAL. And I SLEPT?',
+      'Dos lámparas si no me dormía. Ese era el TRATO. ¿Y me DORMÍ?',
     ),
     pose: STARTLED,
-  },
-  {
-    say: t(
-      'One round less! I had PLANS for that round.',
-      '¡Una ronda menos! Yo tenía PLANES para esa ronda.',
-    ),
-    pose: HURT,
   },
   {
     say: t(

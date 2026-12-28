@@ -19,8 +19,6 @@ import { Figure } from './figure.ts';
 import { boxOf, middleOf, type Box } from './middleof.ts';
 import { Prize } from './prize.ts';
 
-/** The scene lies under a film of grain and shadow, the page does not: things that belong to both need to be this much darker here. */
-const BESIDE_THE_SCENE = 0.88;
 /** So wide are the numbers at most. Millions become smaller. */
 const ROOM = 412;
 
@@ -182,7 +180,7 @@ export class ChargeMeter {
     show: (matrix, light) => {
       show(this.herHand, !!matrix);
       if (!matrix) return;
-      this.herHand.style.setProperty('--light', (light * BESIDE_THE_SCENE).toFixed(2));
+      this.herHand.style.setProperty('--light', light.toFixed(2));
       this.picture.style.transform = `matrix(${matrix.map((v) => v.toFixed(4)).join()})`;
     },
   };

@@ -14,10 +14,17 @@ export const SHOP = {
   /** Where a lamp would hang: so many of yours do more with it, or it does more with them. */
   worksWith: t('works with {n} of your lamps', 'combina con {n} de tus lámparas'),
   fuse: t('Spare fuse', 'Fusible de repuesto'),
-  fuseText: t(
-    'If she stays awake, this fuse burns out and you play that night again. She takes a lamp home.',
-    'Si sigue despierta, este fusible se quema y juegas esa noche otra vez. Ella se lleva una lámpara.',
-  ),
+  /** By the number of lamps that she takes home. */
+  fuseText: {
+    1: t(
+      'If she stays awake, this fuse burns out and you play that night again. She takes a lamp home.',
+      'Si sigue despierta, este fusible se quema y juegas esa noche otra vez. Ella se lleva una lámpara.',
+    ),
+    2: t(
+      'If she stays awake, this fuse burns out and you play that night again. She takes two lamps home.',
+      'Si sigue despierta, este fusible se quema y juegas esa noche otra vez. Ella se lleva dos lámparas.',
+    ),
+  },
   others: t('Show me others', 'Enséñame otras'),
   leave: t('Good night, Watt', 'Buenas noches, Watt'),
   /** She stayed awake: the same night begins again. On the plan for tomorrow, and on the way out. */

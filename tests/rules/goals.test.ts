@@ -3,7 +3,7 @@ import { afterRun, beginRun, closeBooks, doneSince, keepBooks } from '../../src/
 import { addsUp, DEED_IDS, deedKind, type DeedId } from '../../src/rules/deeds.ts';
 import {
   GOALS,
-  goalsAhead,
+  goalsFor,
   goalsOf,
   nearestGoal,
   nextGoals,
@@ -148,7 +148,7 @@ describe('goals', () => {
   it('of the run of the day bring no string', () => {
     const daily = { ...FIRST_PLAN, day: '2026-12-27' };
     const profile = profileWithOnly('win', 'rich');
-    expect(idsOf(goalsAhead(profile, daily))).toEqual(['rich']);
+    expect(goalsFor(profile, daily)).toEqual(['rich']);
     expect(beginRun(profile, daily).running!.goals).toEqual(['rich']);
   });
 

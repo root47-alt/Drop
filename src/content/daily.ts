@@ -37,17 +37,17 @@ export const DAILY = {
 
 /** What several tariffs bring together, as short as it can be said. Every other line about them comes from TARIFFS. */
 export const TARIFFS_TOGETHER = {
-  twoHouseRules: t(
-    'House rules every night, two of them from the fourth on.',
-    'Reglas de la casa cada noche, y dos desde la cuarta.',
-  ),
   lessEveryNight: t(
     'One round less every night, and 1 dust less when you win it.',
     'Una ronda menos cada noche, y 1 de polvo menos si la ganas.',
   ),
+  lessWonOrLost: t(
+    'One round less every night. If you win it, 1 dust less. If not, two lamps less.',
+    'Una ronda menos cada noche. Si la ganas, 1 de polvo menos. Si no, dos lámparas menos.',
+  ),
   noFreeCard: t(
-    'No free card, one round less every night, and 1 dust less when you win it.',
-    'Sin carta gratis, una ronda menos cada noche, y 1 de polvo menos si la ganas.',
+    'No free card, and one round less every night. If you win it, 1 dust less. If not, two lamps less.',
+    'Sin carta gratis, y una ronda menos cada noche. Si la ganas, 1 de polvo menos. Si no, dos lámparas menos.',
   ),
   onePart: t(
     'She can take a quarter more light, and only one part of her points at a word.',
