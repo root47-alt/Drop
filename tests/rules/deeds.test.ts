@@ -92,7 +92,7 @@ describe('deeds', () => {
     let profile = { ...newProfile(), nightsWon: 3 };
     for (let nth = 0; nth < 15; nth++) profile = hearMumble(profile, `sentence ${nth}`) as typeof profile;
     expect(progressOf('sleepTalk', null, profile)).toBe(15);
-    expect(progressOf('eightNights', null, profile)).toBe(3);
+    expect(progressOf('nights', null, profile)).toBe(3);
   });
 
   it('that belong to one run stand at nothing between two runs', () => {
@@ -233,14 +233,7 @@ describe('every deed counts what it says', () => {
     profile.tricks.owned = ['photo', 'sugar', 'cord'];
     profile.houseRules = ['bow'];
     profile.nightsWon = 12;
-    const all: DeedId[] = [
-      'fifteenLamps',
-      'collector',
-      'fourStickers',
-      'fiveTricks',
-      'eightRules',
-      'twentyNights',
-    ];
+    const all: DeedId[] = ['lampKinds', 'collector', 'stickerKinds', 'trickKinds', 'ruleKinds', 'manyNights'];
     expect(all.map((id) => progressOf(id, null, profile))).toEqual([2, 2, 1, 3, 1, 12]);
   });
 });

@@ -1,6 +1,7 @@
 /** What she has said in her sleep, sorted by what it was about. Choose a sentence, and she says it again. */
+import { ON_ITS_WAY } from '../../content/collection.ts';
 import { COLLECTION } from '../../content/frame.ts';
-import { MUMBLES, SUBJECTS, type Mumble, type Subject } from '../../content/mumbles.ts';
+import { DEEP_FROM, MUMBLES, SUBJECTS, type Mumble, type Subject } from '../../content/mumbles.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { doodlePic } from '../../ui/parts.ts';
@@ -27,6 +28,8 @@ const DARK = '#493a78';
 export class SleepTalk implements Board {
   readonly el = h('div.co-sleep');
   readonly first: HTMLElement;
+  /** How to hear the ones that are missing. */
+  private readonly hint = h('p');
 
   constructor(
     private readonly g: Game,
@@ -34,7 +37,8 @@ export class SleepTalk implements Board {
   ) {
     const subjects = Object.keys(SUBJECTS) as Subject[];
     this.el.append(...subjects.map((subject) => this.row(subject)), ...mouthsToChoose(g, showcase));
-    if (this.heard.length < MUMBLES.length) this.el.append(h('p', null, g.tr(COLLECTION.howToHear)));
+    if (this.heard.length < MUMBLES.length) this.el.append(this.hint);
+    this.sayHow(false);
     this.first = this.el.querySelector('.heard') ?? this.el.querySelector('button')!;
   }
 
@@ -52,11 +56,21 @@ export class SleepTalk implements Board {
     );
   }
 
-  private sign({ id, subject, write }: Mumble, nth: number): HTMLElement {
+  private sign({ id, subject, write, deep }: Mumble, nth: number): HTMLElement {
     const isHeard = this.heard.includes(id);
     const picture = doodlePic(SIGNS[subject], 60, isHeard ? LIGHT : DARK, isHeard ? 12 : 8, nth);
     const sign = h(`button.co-sign${isHeard ? '.heard' : ''}`, null, picture);
-    sign.addEventListener('pick', () => this.showcase.talkInHerSleep(isHeard ? write : null));
+    sign.addEventListener('pick', () => {
+      this.showcase.talkInHerSleep(isHeard ? write : null);
+      this.sayHow(deep && !isHeard);
+    });
     return sign;
+  }
+
+  /** A few of them come from far down. */
+  private sayHow(isDeep: boolean): void {
+    this.hint.textContent = isDeep
+      ? this.g.tr(ON_ITS_WAY.fromFarDown, { n: DEEP_FROM })
+      : this.g.tr(COLLECTION.howToHear);
   }
 }

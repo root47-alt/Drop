@@ -1,0 +1,91 @@
+/* The evening papers: five in a row, none of them quite straight. */
+.co-news {
+  position: absolute;
+  left: 20px;
+  top: 128px;
+  width: 1050px;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px 0;
+}
+.co-issue {
+  display: grid;
+  place-content: center;
+  transition: scale 0.14s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.co-issue:nth-child(odd) {
+  rotate: -1.6deg;
+}
+.co-issue:nth-child(3n) {
+  rotate: 2deg;
+}
+.co-issue.sel {
+  z-index: 1;
+  scale: 1.1;
+  filter: var(--edge);
+}
+.co-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 214px;
+  height: 270px;
+  padding: 28px 0 0;
+  background: 0 0 / 100% 100% no-repeat;
+  color: #17101f;
+}
+/* On a small page the name of the paper is only a picture of itself: whoever wants to read it takes it down. */
+.co-page .sp-masthead {
+  font-size: 22px;
+}
+.co-page small {
+  margin-top: 12px;
+  color: #4b2a86;
+  font: 400 32px/1 var(--num);
+}
+.co-page.dark small {
+  color: #6f5ca6;
+}
+.co-nopost {
+  display: grid;
+  place-content: center;
+  width: 152px;
+  height: 152px;
+  color: #4b3a78;
+  font: 400 90px/1 var(--num);
+}
+
+/* In front of her, with what a click does instead of its number: far enough to the left that it hides nothing of her face. */
+.co-hook:has(.co-page) {
+  left: 1230px;
+}
+.co-large > .co-page {
+  position: absolute;
+  left: -168px;
+  width: 336px;
+  height: 440px;
+  padding-top: 62px;
+}
+.co-large > .co-page .sp-masthead {
+  font-size: 36px;
+}
+.co-large .co-nopost {
+  height: 250px;
+  font-size: 150px;
+}
+.co-read {
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #d9155a;
+  font: 400 36px/1 var(--num);
+}
+/* What she has written: her painted mouth, and her own hand. */
+.co-show .fr-slip .headline {
+  font: 400 calc(46px * var(--text, 1)) / 1.05 var(--num);
+}
+.co-show .fr-slip .whisper {
+  color: #7a2fa8;
+  font: 400 calc(50px * var(--text, 1)) / 1.05 var(--hand);
+}

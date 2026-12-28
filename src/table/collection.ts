@@ -3,8 +3,9 @@ import { START } from '../content/frame.ts';
 import { MUMBLES } from '../content/mumbles.ts';
 import { h } from '../engine/dom.ts';
 import type { Game } from '../game.ts';
-import { DEED_IDS } from '../rules/deeds.ts';
+import { DEED_IDS, type DeedId } from '../rules/deeds.ts';
 import { ENDING_IDS } from '../rules/endings.ts';
+import { SURPRISES } from '../rules/goals.ts';
 import { HOUSE_RULE_IDS } from '../rules/houserules.ts';
 import { LAMP_IDS } from '../rules/lamps.ts';
 import type { Profile } from '../rules/profile.ts';
@@ -13,10 +14,11 @@ import { TRICK_IDS } from '../rules/tricks.ts';
 import { title } from '../scenes/title.ts';
 import { Nav } from '../ui/nav.ts';
 import { btn } from '../ui/parts.ts';
-import { DeedList } from './collection/deedlist.ts';
+import { Deeds } from './collection/deeds.ts';
 import { EndingWall } from './collection/endingwall.ts';
 import type { Board } from './collection/exhibit.ts';
 import { LampWall } from './collection/lampwall.ts';
+import { NewsStand } from './collection/newsstand.ts';
 import { Showcase } from './collection/showcase.ts';
 import { SleepTalk } from './collection/sleeptalk.ts';
 import { ThingsBoard } from './collection/things.ts';
@@ -24,6 +26,7 @@ import { PAGES, Tabs, type Count, type PageId } from './collection/tabs.ts';
 import { drawnCurtain } from './frame/drawncurtain.ts';
 import { loadLampMeasures } from './frame/hanglamp.ts';
 import { hangHouseLamps } from './frame/houselamps.ts';
+import { hasIssue, ISSUES } from './issues.ts';
 import { Sleeper } from './sleeper.ts';
 import './collection.css';
 
@@ -40,8 +43,9 @@ type BoardMaker = new (g: Game, showcase: Showcase) => Board;
 const BOARDS: Record<PageId, BoardMaker> = {
   lamps: LampWall,
   things: ThingsBoard,
-  deeds: DeedList,
+  deeds: Deeds,
   endings: EndingWall,
+  news: NewsStand,
   her: SleepTalk,
 };
 
@@ -66,7 +70,7 @@ class CollectionPage {
       };
     });
     this.showcase = new Showcase(g, sleeper, hangHouseLamps(g));
-    this.tabs = new Tabs(g, countOf(g.data.profile), (page) => this.turnTo(page));
+    this.tabs = new Tabs(g, countOf(g.data), (page) => this.turnTo(page));
     this.root.append(
       drawnCurtain(),
       this.wall,
@@ -108,7 +112,7 @@ class CollectionPage {
   }
 }
 
-function countOf(profile: Profile): Record<PageId, Count> {
+function countOf({ profile, taught }: Game['data']): Record<PageId, Count> {
   const { lamps, tricks, stickers, houseRules, deeds, endings, mumbles } = profile;
   return {
     lamps: [lamps.owned.length, LAMP_IDS.length],
@@ -116,8 +120,13 @@ function countOf(profile: Profile): Record<PageId, Count> {
       tricks.owned.length + stickers.owned.length + houseRules.length,
       TRICK_IDS.length + STICKER_IDS.length + HOUSE_RULE_IDS.length,
     ],
-    deeds: [deeds.length, DEED_IDS.length],
+    deeds: [deeds.length, deedsToTellOf(profile).length],
     endings: [endings.length, ENDING_IDS.length],
+    news: [ISSUES.filter((post) => hasIssue(taught, post)).length, ISSUES.length],
     her: [mumbles.length, MUMBLES.length],
   };
 }
+
+/** What only bad luck brings is counted once it has happened. Nobody should go looking for it. */
+const deedsToTellOf = ({ deeds }: Profile): DeedId[] =>
+  DEED_IDS.filter((id) => deeds.includes(id) || !SURPRISES.includes(id));
