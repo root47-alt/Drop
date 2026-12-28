@@ -481,6 +481,14 @@ export class World {
     const t = this.board ?? this.table, k = this.lit, y = (1 - this.tableNow) * 420; const v = this.view(1.12), wide = 1 + (this.over.x * 1.12) / 1030; /* when the picture moves over, no edge of the table may come into it, and none when you sit further back */ const across = 2060 * Math.max(1, 1.02 / v[0]), s = across / t.w; let c = mixc([0.2, 0.17, 0.4], [0.98, 0.94, 0.98], smooth(0, 1, k)); if (this.candleNow > 0.01) c = mixc(c, [1, 0.72, 0.5], this.candleNow * 0.5); if (this.moonNow > 0.01) c = mixc(c, [0.42, 0.5, 1], this.moonNow); this.g.sprite(t, mul(v, place(W / 2, 800 + y, 0, s * wide, s, t.w / 2, 0)), { tint: c }); const gr = this.tex.grain; if (gr) { const q = across / gr.w; this.g.sprite(gr, mul(v, place(W / 2, 800 + y, 0, q * wide, q, gr.w / 2, 0)), { tint: c }); /* the part under your nose, for when you look down: the same boards turned round, and nearer */ if (!this.board) this.g.sprite(gr, mul(v, place(W / 2 + 90, 800 + y + gr.h * q, 0, -q * 1.2, q * 1.1, gr.w / 2, 0)), { tint: c }); } if (this.moonNow > 0.01) this.g.sprite(this.art.glow, mul(v, place(W / 2, 960, 0, 1500 / 256, 300 / 256, 128, 128)), { tint: [0.3, 0.42, 1], alpha: 0.42 * this.moonNow, blend: 'add' });
     this.slates.table(mul(v, place(0, y)), c, this.tableNow, k);
   }
+  /** The table in a photo: `cam` looks at the drawing of her, and in its units the table is 1776 wide and begins at 700. */
+  tableInPhoto(cam: Mat, tint: RGB): void {
+    for (const top of [this.table, this.tex.grain]) {
+      if (!top) continue;
+      const size = 1776 / top.w;
+      this.g.sprite(top, mul(cam, place(576, 700, 0, size, size, top.w / 2, 0)), { tint });
+    }
+  }
   /** The light of the window lies on the table, with the shadow of its bars in it. */
   private moonStripe(): void {
     const g = this.g, T = (this.stripeTex ??= g.tex(moonlight(), true)), v = mul(this.view(1.12), place(0, (1 - this.tableNow) * 420)), a = this.stripeNow * (0.93 + 0.07 * Math.sin(this.t * 0.6)); g.sprite(T, mul(v, place(STRIPE.x, 806)), { tint: [0.6, 0.74, 1], alpha: a * lerp(0.95, 0.72, this.lit), blend: 'add' });
