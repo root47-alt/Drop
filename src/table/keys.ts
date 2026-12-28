@@ -21,6 +21,8 @@ const NUMBERS: readonly Key[] = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7'];
 
 export class Keys {
   readonly nav: Nav;
+  /** What you were looking at when Backspace closed its paper. */
+  private left: HTMLElement | null = null;
 
   constructor(
     private readonly table: CardTable,
@@ -32,7 +34,7 @@ export class Keys {
       first: (towards) => this.start(towards),
       rows: () => (doubt.isOpen ? doubt.rows(spots) : rowsFrom(this.nav.el, this.onTheTable)),
       edge: (towards) => this.stepAside(towards),
-      back: () => waiting.stepBack(),
+      back: () => this.stepBack(),
       key: (key) => this.shortCut(key),
     });
     table.g.input.isSpaceTheSwitch = () => this.isSpaceTheSwitch;
@@ -50,15 +52,26 @@ export class Keys {
     return { lamps, tricks: pockets.buttons, middle: words, lever: meter.lever, parts };
   }
 
+  private stepBack(): void {
+    this.left = this.nav.el;
+    this.waiting.stepBack();
+  }
+
   private stepAside(towards: Dir): boolean {
     const next = this.waiting.doubt.isOpen ? undefined : beside(this.nav.el, towards, this.onTheTable);
     if (next && this.nav.open(next)) this.nav.focus(next);
     return this.nav.el === next;
   }
 
-  /** The keys begin in the middle of her fan, or of whatever a trick can be pointed at: from there nothing is far away. */
+  /**
+   * The arrows go on from where they were. Otherwise the keys begin in the middle of her fan, or of whatever a trick can
+   * be pointed at: from there nothing is far away.
+   */
   private start(towards?: Dir): HTMLElement | undefined {
     const { doubt, duel, spots } = this.waiting;
+    const { left } = this;
+    this.left = null;
+    if (towards && left && this.nav.open(left)) return left;
     if (duel && !doubt.isOpen) return duel.start(towards);
     const row = doubt.isOpen ? doubt.rows(spots)[0] : spots.cards;
     return row[Math.floor(row.length / 2)];

@@ -39,9 +39,9 @@ export class Doubt {
 
   /** Answers with what you were looking at before. */
   end(): HTMLElement | null {
+    const { about } = this;
     this.aiming?.end();
-    this.aiming = null;
-    this.yes = null;
-    return this.about;
+    this.aiming = this.yes = this.about = null;
+    return about;
   }
 }

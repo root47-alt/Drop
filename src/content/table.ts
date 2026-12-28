@@ -19,6 +19,14 @@ export const TABLE = {
   /** The first card of a round is free. Players asked: free of what? */
   freeCard: t('The Blackout costs nothing yet', 'El Apagón todavía no cuesta nada'),
   pickCard: t('Pick a card', 'Elige una carta'),
+  /** Before she points: so nobody believes that a card stays in its place. */
+  shuffles: t('She shuffles the cards', 'Ella baraja las cartas'),
+  /** In the corner of the first long shows, for the mouse, for a finger, and behind the cap of a key. */
+  goFaster: {
+    mouse: t('Click to go faster', 'Clic para ir más rápido'),
+    touch: t('Tap to go faster', 'Toca para ir más rápido'),
+    keys: t('Go faster', 'Más rápido'),
+  },
   /** A trick wants to be pointed at something. */
   which: {
     card: t('Which card?', '¿Qué carta?'),

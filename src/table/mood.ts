@@ -126,11 +126,19 @@ export class Mood {
     return this.isNervous ? { ...this.stage.pose, ...NERVOUS } : this.stage.pose;
   }
 
-  /** While she holds her cards, her hands have nothing else to do. */
   private look(pose: Pose): void {
-    const { hands, ...face } = { ...pose, ...this.face, ...this.frozen };
-    const hasCards = this.lumi.hands === 'cards';
-    this.lumi.pose(hands && !hasCards ? { ...face, hands } : face);
+    const { hands: wish, ...face } = { ...pose, ...this.face, ...this.frozen };
+    const hands = this.handsFor(wish);
+    this.lumi.pose(hands ? { ...face, hands } : face);
+  }
+
+  /** While she holds something, her hands go on holding it, whatever they would like to do. */
+  private handsFor(wish: Pose['hands']): Pose['hands'] {
+    const { hands, held } = this.lumi;
+    if (hands === 'cards') return undefined;
+    if (held) return 'dangle';
+    // Without a lamp there is nothing that could dangle from them.
+    return wish === 'dangle' ? undefined : wish;
   }
 
   /** She says something and makes a face. It stays until she has finished, whatever happens meanwhile. */
@@ -218,9 +226,9 @@ export class Mood {
     this.look({ eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'open' });
   }
 
-  /** So excited that nothing on her keeps still. */
+  /** So excited that nothing on her keeps still. Only the hands below your mouse do, or the card would slip away from it. */
   fidget(): void {
-    this.lumi.rock();
+    if (!this.g.world.isFanStill) this.lumi.rock();
     this.lumi.shiver(0.8);
     this.lumi.flutter(0.4);
   }
