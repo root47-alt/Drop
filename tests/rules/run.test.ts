@@ -169,13 +169,14 @@ describe('a night', () => {
 
   it('"a quarter more" is a quarter more, and every other house rule and tariff keeps its word as well', () => {
     const run = tableWith(['moon']);
-    const ofTariffs = Array.from({ length: HARDEST_TARIFF }, (_, nth) => termsOf(nth + 1).limit);
+    const ofTariffs = Array.from({ length: HARDEST_TARIFF }, (_, nth) => termsOf(nth + 1).lastLimit);
     for (const factor of [...HOUSE_RULE_IDS.map((id) => houseRule(id).limit ?? 1), ...ofTariffs]) {
       for (const limit of LIMITS) expect(String(limit * factor)).toMatch(/^\d\d?0*$/);
     }
+    run.night = NIGHTS - 2;
     for (const [nth, factor] of ofTariffs.entries()) {
       run.tariff = nth + 1;
-      expect(limitWith(run, [])).toBe(LIMITS[3] * factor);
+      expect(limitWith(run, [])).toBe(LIMITS[NIGHTS - 1] * factor);
     }
   });
 });

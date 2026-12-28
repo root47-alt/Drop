@@ -27,6 +27,8 @@ export class Partners {
   private readonly labels = new Map<PictureId, HTMLElement>();
   private pile: CardView[] = [];
   private ducked = false;
+  /** Your pictures while they are out of the way. */
+  private below: number[] = [];
 
   constructor(
     private readonly g: Game,
@@ -84,10 +86,18 @@ export class Partners {
     return this.world.cards.get(id)?.x.to ?? 0;
   }
 
-  /** Your pictures make room for something more important, or come back. */
+  /**
+   * Your pictures make room for something more important, or come back. Meanwhile the world does not know them: it would
+   * lay them out again with every card of hers that you lift.
+   */
   duck(on: boolean): void {
     if (on === this.ducked) return; // her own cards would jump back to their places, too
     this.ducked = on;
+    const { you, cards } = this.world;
+    if (on) {
+      this.below = you.splice(0);
+      for (const id of this.below) cards.get(id)!.y.to += DUCK;
+    } else you.push(...this.below.splice(0));
     this.arrange();
   }
 
@@ -96,7 +106,6 @@ export class Partners {
     this.world.layout();
     for (const [picture, label] of this.labels) {
       const view = this.world.cards.get(idOf(picture))!;
-      if (this.ducked) view.y.to += DUCK;
       const x = view.x.to - 58 + Math.sin(view.r.to) * 100;
       const y = view.y.to - 112;
       label.style.transform = `translate(${x}px, ${y}px) rotate(${view.r.to}rad)`;
@@ -106,6 +115,7 @@ export class Partners {
   clear(): void {
     const { world } = this;
     this.ducked = false;
+    this.below = [];
     for (const id of world.cards.keys()) if (id >= FIRST_ID) world.cards.delete(id);
     world.you.length = 0;
     this.pile = [];

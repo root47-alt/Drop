@@ -50,7 +50,7 @@ export const TARIFFS_TOGETHER = {
     'Sin carta gratis, y una ronda menos cada noche. Si la ganas, 1 de polvo menos. Si no, se lleva dos lámparas.',
   ),
   onePart: t(
-    'She can take a quarter more light, and only one part of her points at a word.',
-    'Ella aguanta un cuarto más de luz, y solo una parte de ella señala una palabra.',
+    'Only one part points at a word. On the last night she can take a quarter more.',
+    'Solo una parte señala una palabra. La última noche ella aguanta un cuarto más.',
   ),
 };
