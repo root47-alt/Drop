@@ -26,47 +26,44 @@ export interface PhotoOpt {
   x?: number;
   y?: number;
   tilt?: number;
-  /** 0 dark with shining eyes, 1 lit. */
+  /** How much light falls on her, 0 to 1. */
   lit?: number;
-  /** The colour behind her, or the window at night. */
+  /** What is behind her: a colour, or the window at night. Without it she is cut out. */
   back?: RGB | 'night';
-  /** Only her, cut out, with nothing behind her. */
-  bare?: boolean;
 }
 
 const BLACK: RGB = [0, 0, 0];
 const WHITE: RGB = [1, 1, 1];
-const EVENING: RGB = [0.13, 0.07, 0.24];
 /** What the camera does to the picture: a little, or nothing at all when she is cut out. */
 const SOFT = { vignette: 0.28, grain: 0.03, bloom: 0.35 };
 const PLAIN = { vignette: 0, grain: 0, bloom: 0, paper: 0 };
 
-export function photo(g: Game, look: PhotoOpt = {}, width = 480, height = 480): HTMLCanvasElement {
+export function photo(g: Game, look: PhotoOpt, width: number, height: number): HTMLCanvasElement {
   const { gfx } = g;
   const onTheStage = gfx.post;
-  gfx.post = { ...defaultPost(), ...(look.bare ? PLAIN : SOFT) };
+  gfx.post = { ...defaultPost(), ...(look.back ? SOFT : PLAIN) };
   const her = sitForIt(g, look);
   const camera = cameraFor(look);
   const shoot = (): HTMLCanvasElement => {
     her.draw(camera);
     if (look.table) {
-      g.world.tableInPhoto(camera, (look.lit ?? 1) > 0.5 ? [0.94, 0.9, 0.95] : [0.4, 0.36, 0.6]);
+      g.world.tableInPhoto(camera);
       her.onTable(camera);
     }
     her.dangling(camera);
     gfx.end();
-    return developed(gfx.canvas, width, height, !!look.bare);
+    return developed(gfx.canvas, width, height, !look.back);
   };
 
   let picture: HTMLCanvasElement;
-  if (look.bare) {
+  if (look.back) {
+    drawBehindHer(g, look.back, look.lit);
+    picture = shoot();
+  } else {
     gfx.begin(BLACK);
     const onBlack = shoot();
     gfx.begin(WHITE);
     picture = cutOut(onBlack, shoot());
-  } else {
-    drawBehindHer(g, look);
-    picture = shoot();
   }
   gfx.post = onTheStage;
   g.world.draw();
@@ -84,7 +81,7 @@ function sitForIt(g: Game, look: PhotoOpt): Lumi {
   const fromBehind = { color: [1, 0.3, 0.62] as RGB, k: 0.3 + 0.6 * lit };
   her.light = {
     lit,
-    tint: lit > 0.5 ? [1, 0.98, 0.98] : [0.5, 0.5, 0.8],
+    tint: [1, 0.98, 0.98],
     shade: [0.045, 0.02, 0.1],
     rims: [
       { x: -7, y: -6, ...fromBehind },
@@ -112,7 +109,7 @@ function cameraFor({ zoom = 1, x = 0, y = 0, tilt = 0 }: PhotoOpt): Mat {
   return place(W / 2 + x, H / 2 + y, tilt, size, size, MID.x, MID.y + 90 / zoom);
 }
 
-function drawBehindHer(g: Game, { back = EVENING, lit = 1 }: PhotoOpt): void {
+function drawBehindHer(g: Game, back: RGB | 'night', lit = 1): void {
   const { gfx, world } = g;
   if (back === 'night') {
     const { night } = world.tex;
