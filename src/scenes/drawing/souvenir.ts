@@ -1,16 +1,16 @@
 /** You have drawn her mouth. Somebody takes a photo of it: you see it for a moment, then it goes into your collection. */
-import type { Drawn } from '../art/drawnmouth.ts';
-import { isReadyMade } from '../art/readymouths.ts';
-import { DRAWING } from '../content/drawing.ts';
-import type { Pose } from '../content/types.ts';
-import { h } from '../engine/dom.ts';
-import { smooth } from '../engine/ease.ts';
-import type { Game } from '../game.ts';
-import { logo } from '../ui/logo.ts';
-import { face, thick } from '../ui/loud.ts';
-import { note } from '../ui/parts.ts';
-import { INK, doodle, edges, paper, svg, tape, wob } from '../ui/scrawl.ts';
-import { photo } from './photo.ts';
+import type { Drawn } from '../../art/drawnmouth.ts';
+import { isReadyMade } from '../../art/readymouths.ts';
+import { DRAWING } from '../../content/drawing.ts';
+import type { Pose } from '../../content/types.ts';
+import { h } from '../../engine/dom.ts';
+import { smooth } from '../../engine/ease.ts';
+import type { Game } from '../../game.ts';
+import { logo } from '../../ui/logo.ts';
+import { face, thick } from '../../ui/loud.ts';
+import { note } from '../../ui/parts.ts';
+import { INK, doodle, edges, paper, svg, tape, wob } from '../../ui/scrawl.ts';
+import { photo } from '../photo.ts';
 import './souvenir.css';
 
 /** So long you may look at it. A click or OK is enough. */
@@ -42,7 +42,6 @@ export async function showSouvenir(g: Game, mouth: Drawn): Promise<void> {
     (part) => smooth(0, 1, part),
   );
   photoOfHer.remove();
-  sayWhereItIs(g);
 }
 
 async function lookAtIt(g: Game): Promise<void> {
@@ -55,7 +54,8 @@ async function lookAtIt(g: Game): Promise<void> {
   stopListening();
 }
 
-function sayWhereItIs(g: Game): void {
+/** The first time nobody knows what that button is good for. */
+export function sayWhereItIs(g: Game): void {
   const tag = h('div.nook.l', null, h('span', null, g.tr(DRAWING.inYourCollection)));
   g.ui.layer.append(tag);
   note(tag, { seed: 6, drop: 5, line: 4, bow: 0.6 });

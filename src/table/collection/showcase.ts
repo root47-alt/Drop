@@ -158,6 +158,12 @@ export class Showcase {
     paintHerMouth(g, mouth);
   }
 
+  /** She shuts her eyes and waits for the lipstick. */
+  waitForAnotherMouth(lines: HTMLElement[]): void {
+    this.tryOn(null, lines);
+    this.g.world.lumi.pose({ ...AWAKE, eyes: 'closed', mouth: 'none', ant: 'up' });
+  }
+
   /** From now on it is hers. */
   keepOn(mouth: Drawn | null, lines: HTMLElement[]): void {
     this.tryOn(mouth, lines);

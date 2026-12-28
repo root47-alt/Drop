@@ -21,6 +21,7 @@ import { LampWall } from './collection/lampwall.ts';
 import { NewsStand } from './collection/newsstand.ts';
 import { Showcase } from './collection/showcase.ts';
 import { SleepTalk } from './collection/sleeptalk.ts';
+import { THE_MOUTH_SHE_WEARS } from './collection/drawnmouths.ts';
 import { ThingsBoard } from './collection/things.ts';
 import { PAGES, Tabs, type Count, type PageId } from './collection/tabs.ts';
 import { drawnCurtain } from './frame/drawncurtain.ts';
@@ -30,9 +31,12 @@ import { hasIssue, ISSUES } from './issues.ts';
 import { Sleeper } from './sleeper.ts';
 import './collection.css';
 
-export async function collectionPage(g: Game): Promise<void> {
+/** `start`: whoever has just drawn her a mouth comes back to the page about her, and to the mouth that she wears now. */
+export async function collectionPage(g: Game, start: 'lamps' | 'her mouth' = 'lamps'): Promise<void> {
   const [sleeper] = await Promise.all([Sleeper.load(g), loadLampMeasures()]);
-  await new CollectionPage(g, sleeper).closed;
+  const page = new CollectionPage(g, sleeper);
+  page.begin(start === 'lamps' ? { page: 'lamps' } : { page: 'her', chosen: THE_MOUTH_SHE_WEARS });
+  await page.closed;
   g.flow((game) => title(game, 'collection'));
 }
 
@@ -89,27 +93,37 @@ class CollectionPage {
       escape: true,
       turn: (by) => this.turn(by),
     });
-    this.turnTo('lamps', true);
+  }
+
+  /** The first page comes when the curtain is closed. `chosen` is what one looks at first there. */
+  begin({ page, chosen }: { page: PageId; chosen?: string }): void {
+    this.open = page;
+    this.lay(page, { delay: 130, chosen });
   }
 
   private turn(by: 1 | -1): void {
     this.turnTo(PAGES[(PAGES.indexOf(this.open) + by + PAGES.length) % PAGES.length]);
   }
 
-  private turnTo(page: PageId, isFirst = false): void {
-    if (page === this.open && !isFirst) return;
-    if (!isFirst) this.g.snd.sfx('page');
-    const board = new BOARDS[page](this.g, this.showcase);
+  private turnTo(page: PageId): void {
+    if (page === this.open) return;
     this.open = page;
+    this.g.snd.sfx('page');
+    this.lay(page);
+  }
+
+  private lay(page: PageId, { delay = 0, chosen = '' } = {}): void {
+    const board = new BOARDS[page](this.g, this.showcase);
     this.tabs.mark(page);
     this.wall.replaceChildren(board.el);
     this.wall.animate([{ opacity: 0, transform: 'translateX(-40px)' }, {}], {
       duration: 170,
-      delay: isFirst ? 130 : 0, // the curtain comes first
+      delay,
       fill: 'backwards',
       easing: 'ease-out',
     });
-    this.nav.focus(board.first, true);
+    const first = chosen ? board.el.querySelector<HTMLElement>(chosen) : null;
+    this.nav.focus(first ?? board.first, true);
   }
 }
 

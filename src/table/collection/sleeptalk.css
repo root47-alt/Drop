@@ -41,11 +41,13 @@
   font-size: 36px;
   line-height: 1.05;
 }
+/* The more papers there are, the more they lie on top of each other (drawnmouths.ts). */
 .co-mouth {
   position: relative;
+  flex: none;
   width: 118px;
   height: 98px;
-  margin: -6px -4px;
+  margin: -6px calc(var(--apart) - 118px) -6px 0;
   background: 0 0 / 100% 100% no-repeat;
 }
 .co-mouth canvas {
@@ -64,9 +66,6 @@
     opacity 0.12s,
     scale 0.24s cubic-bezier(0.3, 1.9, 0.5, 1);
 }
-.co-mouth.is-kept {
-  z-index: 1;
-}
 .co-mouth.is-kept .co-kept {
   opacity: 1;
   scale: 1;
@@ -79,8 +78,17 @@
   color: #4b2a86;
 }
 .co-mouth.sel {
+  z-index: 1;
   scale: 1.14;
   filter: var(--edge);
+}
+/* The last one: a lipstick instead of a mouth. */
+.co-mouth > img {
+  position: absolute;
+  left: 35px;
+  top: 14px;
+  width: 50px;
+  rotate: 8deg;
 }
 .co-sleep:has(.co-mouths) .co-subject {
   height: 81px;

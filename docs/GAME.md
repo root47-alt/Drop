@@ -72,6 +72,8 @@ The first time a player reaches a night, a short scene shows how she comes in: h
 | 6 | No power. A birthday candle, and a Lumi without a mouth. |
 | 7 | The lamps are off. She comes anyway, with the whole moon behind her, and asks first. |
 
+The mouth of the fourth night is not the last one: on her page of the collection you draw her another one whenever you like, or give her own lipstick back to her. What she wears there she wears in every run.
+
 ## How a newcomer learns it
 Nobody has to read a page. In the first runs one short white paper at a time says what matters right now, with an arrow to the thing it talks about, and it leaves as soon as you have chosen. Every paper comes once in a lifetime. Those about this very moment (take a card, what a tag says, the switch, enough light, she has learned to lie, the kiss, the two words) come when they are needed; all the others wait until you have had a turn without a paper. When each one is due: `src/table/lessons/plan.ts`.
 Whoever wants to know everything at once gets it in pictures: "How it works" is a comic of five pages. She offers it before the first card ("Just deal." or "Show me how."), and the question mark in the corner opens it at any time, with the key H as well.
