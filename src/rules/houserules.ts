@@ -241,9 +241,12 @@ export const houseRule = (id: HouseRuleId): HouseRuleKind => HOUSE_RULES[id];
 export const possibleRules = (run: Run, night: number): HouseRuleId[] =>
   HOUSE_RULE_IDS.filter((id) => houseRule(id).from <= night && (houseRule(id).onlyIf?.(run) ?? true));
 
-/** Dust for a note with these house rules: what the nastiest of them is worth. Two at once pay no better than one. */
+/**
+ * Dust for a note with these house rules. Of two at once only the milder one pays: they are there to make the week harder,
+ * and if the nastier one paid as well, good players would rather have two.
+ */
 export const payFor = (rules: readonly HouseRuleId[]): number =>
-  Math.max(0, ...rules.map((id) => houseRule(id).dust ?? 0));
+  rules.length ? Math.min(...rules.map((id) => houseRule(id).dust ?? 0)) : 0;
 
 /** Does this house rule hold tonight? */
 export const isTonight = (run: Run, id: HouseRuleId): boolean => run.tonight.includes(id);
