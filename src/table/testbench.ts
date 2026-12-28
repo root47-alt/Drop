@@ -78,6 +78,8 @@ export function prepare(run: Run, q: URLSearchParams): boolean {
   }
   if (q.has('dust')) run.dust = Number(q.get('dust'));
   if (q.has('rules')) run.tonight = list('rules') as HouseRuleId[];
+  // The round was dealt before tonight's rule came.
+  if (run.tonight.includes('coldStart')) run.table.free = false;
   if (q.has('night')) run.night = Number(q.get('night')) - 1;
   if (q.has('night') || q.has('rules')) run.limit = limitOfThisNight(run);
   if (q.has('head')) run.head = Math.floor(run.limit * Number(q.get('head')));
