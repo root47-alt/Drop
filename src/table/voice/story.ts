@@ -4,6 +4,9 @@ import type { Step } from '../steps.ts';
 
 export type EventOf<Type extends Event['type']> = Extract<Event, { type: Type }>;
 
+/** All lamps have answered when one of these begins. */
+const AFTER_THE_LAMPS = ['points', 'words', 'deal', 'she flops', 'still sober', 'lights out'] as const;
+
 /** The steps of one choice, and short questions about them. */
 export class Story {
   constructor(readonly steps: readonly Step[]) {}
@@ -36,5 +39,10 @@ export class Story {
   /** From this step on, but not before the last lamp has answered. */
   quietFrom(index: number): number {
     return Math.max(index, this.after('lamp'));
+  }
+
+  /** She does not talk while numbers are counting up. */
+  get whenAllIsCounted(): number {
+    return Math.max(...AFTER_THE_LAMPS.map((type) => this.before(type)));
   }
 }

@@ -50,7 +50,7 @@ export class Arrivals {
     this.missing = missing;
     hud.el.dataset.missing = missing.join(' ');
     hud.head.hang(missing.includes('head') ? 0 : 1);
-    strand.signs = missing.includes('signs') ? 0 : 1;
+    strand.hasSigns = !missing.includes('signs');
   }
 
   private show(coming: readonly Thing[], wasHung: boolean): void {
