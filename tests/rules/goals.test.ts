@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { afterRun, beginRun, closeBooks, doneSince, keepBooks } from '../../src/rules/books.ts';
 import { DEED_IDS, deedKind, type DeedId } from '../../src/rules/deeds.ts';
-import { GOALS, goalsOf, nearestGoal, nextGoals, SURPRISES, type Goal } from '../../src/rules/goals.ts';
+import {
+  GOALS,
+  goalsAhead,
+  goalsOf,
+  nearestGoal,
+  nextGoals,
+  SURPRISES,
+  type Goal,
+} from '../../src/rules/goals.ts';
 import type { Run } from '../../src/rules/model.ts';
 import { FIRST_PLAN, newProfile, openedBy, rangeOf, type Profile } from '../../src/rules/profile.ts';
 import { newRun, play } from '../../src/rules/run.ts';
@@ -96,8 +104,9 @@ describe('goals', () => {
 
   it('of the run of the day bring no string', () => {
     const daily = { ...FIRST_PLAN, day: '2026-12-27' };
-    const goals = beginRun(profileWithOnly('win', 'rich'), daily).running!.goals;
-    expect(goals).toEqual(['rich']);
+    const profile = profileWithOnly('win', 'rich');
+    expect(idsOf(goalsAhead(profile, daily))).toEqual(['rich']);
+    expect(beginRun(profile, daily).running!.goals).toEqual(['rich']);
   });
 
   it('know which one was nearly done', () => {

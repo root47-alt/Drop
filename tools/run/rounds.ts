@@ -1,6 +1,7 @@
 /**
  * What are the rounds made of? The risk that somebody takes card by card, how often they find the right word,
- * how fast the light grows, where rounds end, and how much dust falls for too much light.
+ * how fast the light grows, where rounds end, how much dust falls for too much light, and how often somebody
+ * could stop because the night is won, but may try one more card for more dust.
  *
  *   node tools/run/rounds.ts 40 builder expert
  *   node tools/run/rounds.ts 40 expert tariff=5 limits=60,160,560,2000,6000,20000,60000
@@ -8,8 +9,8 @@
 import { picturesIn } from '../../src/rules/claims.ts';
 import type { Choice, Event, Run } from '../../src/rules/model.ts';
 import { overloadDust } from '../../src/rules/night.ts';
-import { chanceOfMine, risks } from '../../src/rules/odds.ts';
-import { wattsOf } from '../../src/rules/round.ts';
+import { afterSwitch, chanceOfMine, risks } from '../../src/rules/odds.ts';
+import { canFlipSwitch, wattsOf } from '../../src/rules/round.ts';
 import { newRun, play } from '../../src/rules/run.ts';
 import { isOver, kindsIn, KINDS, optionIn, useLimitsIn, type Kind } from './kinds.ts';
 import { newRobot, think } from './robots.ts';
@@ -60,6 +61,9 @@ function noteChoice(heap: Heap, run: Run, choice: Choice): void {
   }
 }
 
+/** The switch would win the night. Does somebody stop here, or go for one more card? */
+const isWonAtTheSwitch = (run: Run): boolean => canFlipSwitch(run) && afterSwitch(run).head >= run.limit;
+
 function noteEvent(heap: Heap, run: Run, pairs: number, event: Event): void {
   switch (event.type) {
     case 'switch':
@@ -79,9 +83,14 @@ function noteEvent(heap: Heap, run: Run, pairs: number, event: Event): void {
 function playRun(heap: Heap, kind: Kind, seed: number, tariff: number): void {
   const run = newRun(seed, { tariff });
   const robot = newRobot(...KINDS[kind], seed + 17);
+  let askedIn = -1;
   while (!isOver(run)) {
     const choice = think(run, robot);
     noteChoice(heap, run, choice);
+    if (askedIn !== run.night && isWonAtTheSwitch(run) && ['take', 'switch'].includes(choice.do)) {
+      askedIn = run.night;
+      heap.add(`night ${run.night + 1}, one more card?`, yes(choice.do === 'take'));
+    }
     const { pairs } = run.table;
     const { rounds } = run.stats;
     const before = wattsOf(run.table.meter);
@@ -115,8 +124,10 @@ function report(kind: Kind, heap: Heap): void {
     const steps = [2, 3, 5, 8, 12, 20, 30].map(
       (times) => `x${times} ${heap.share(`night ${night}, x${times}`)}`,
     );
+    const asked = heap.count(`night ${night}, one more card?`) / heap.count(`night ${night}, overload`);
     console.log(
-      `  night ${night}: ${steps.join(', ')}, dust for it ${heap.mean(`night ${night}, dust for it`).toFixed(1)}`,
+      `  night ${night}: ${steps.join(', ')}, dust for it ${heap.mean(`night ${night}, dust for it`).toFixed(1)}, ` +
+        `won before the last card ${Math.round(100 * asked)}%, then one more ${heap.share(`night ${night}, one more card?`)}`,
     );
   }
 }
