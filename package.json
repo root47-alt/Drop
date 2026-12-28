@@ -28,7 +28,6 @@
     "@fontsource/grenze-gotisch": "6.0.0",
     "@fontsource/itim": "6.0.0",
     "@fontsource/londrina-solid": "6.0.0",
-    "@fontsource/new-rocker": "6.0.0",
     "@types/node": "26.6.12",
     "electron": "45.8.2",
     "subset-font": "2.10.0",

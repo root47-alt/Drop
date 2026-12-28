@@ -1,17 +1,15 @@
 node_modules/
 dist/
-dist-electron/
 dist-demo/
+dist-phone/
 release/
 out/
 *.log
 .DS_Store
 .vite/
 coverage/
-# local-only art sources and model caches
-art-src/tmp/
+# what Python leaves behind
 __pycache__/
 *.pyc
 *.nbi
 *.nbc
-dist-phone/
