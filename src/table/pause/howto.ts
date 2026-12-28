@@ -1,11 +1,9 @@
 /** How it works, as a comic of a few pages with four panels each. The words: src/content/howto.ts, the pictures: panels.ts. */
 import { loadGestures } from '../../art/load.ts';
-import { HOW_IT_WORKS, LAMPS_SHE_TAKES, type PanelWords } from '../../content/howto.ts';
+import { HOW_IT_WORKS, type PanelWords } from '../../content/howto.ts';
 import { h } from '../../engine/dom.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
-import { BRIBE } from '../../rules/round.ts';
-import { TARIFFS, termsOf } from '../../rules/tariffs.ts';
 import { snug } from '../../ui/loud.ts';
 import type { Dir } from '../../ui/nav.ts';
 import { btn, lettering, win, type Pane } from '../../ui/parts.ts';
@@ -14,6 +12,7 @@ import { M } from '../../ui/strings_menu.ts';
 import { loadLampMeasures } from '../frame/hanglamp.ts';
 import { loadLamps, type LampPictures } from '../lampart.ts';
 import { withMarks } from '../lessons/marks.ts';
+import { gapsFor } from './gaps.ts';
 import { PICTURES, type PanelId } from './panels.ts';
 import { FRAME } from './props.ts';
 import { standStill } from './still.ts';
@@ -28,15 +27,6 @@ const PAGES: readonly Page[] = Object.values(HOW_IT_WORKS);
 /** The words of a panel are never higher than this. */
 const WORDS_HIGH = 262;
 const TURN_MS = 190;
-
-/** From this tariff on the first card of a round is not free. The number follows the rules by itself. */
-const NO_FREE_CARD = TARIFFS.findIndex((_, nth) => !termsOf(nth + 1).firstCardIsFree) + 1;
-
-/** What stands between braces in the words. Some of it is different on the harder tariffs: it is about your own run. */
-function gapsFor(g: Game): Record<string, string | number> {
-  const { lampsSheTakes } = termsOf(g.data.table?.tariff ?? 1);
-  return { bribe: BRIBE, lamps: g.tr(LAMPS_SHE_TAKES[lampsSheTakes]), noFreeCard: NO_FREE_CARD };
-}
 
 /** Everything in the pictures that has to be fetched. Whoever may open the comic soon asks for it early: then it opens at once. */
 export async function getComicReady(g: Game): Promise<LampPictures> {
@@ -149,7 +139,10 @@ class Comic {
   }
 
   private sentence(tag: string, text: T): HTMLElement {
-    return h(tag, null, ...withMarks(this.g.tr(text, gapsFor(this.g))));
+    const { g } = this;
+    const { bribe, lamps, firstCard } = gapsFor(g.data.table);
+    const gaps = { bribe, lamps: g.tr(lamps), firstCard: g.tr(firstCard) };
+    return h(tag, null, ...withMarks(g.tr(text, gaps)));
   }
 
   /** The pink one leads to the next page, and from the last page back to the game. */
