@@ -5,7 +5,7 @@ import { h } from '../../engine/dom.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import { BRIBE } from '../../rules/round.ts';
-import { termsOf } from '../../rules/tariffs.ts';
+import { TARIFFS, termsOf } from '../../rules/tariffs.ts';
 import { snug } from '../../ui/loud.ts';
 import type { Dir } from '../../ui/nav.ts';
 import { btn, lettering, win, type Pane } from '../../ui/parts.ts';
@@ -29,10 +29,13 @@ const PAGES: readonly Page[] = Object.values(HOW_IT_WORKS);
 const WORDS_HIGH = 262;
 const TURN_MS = 190;
 
+/** From this tariff on the first card of a round is not free. The number follows the rules by itself. */
+const NO_FREE_CARD = TARIFFS.findIndex((_, nth) => !termsOf(nth + 1).firstCardIsFree) + 1;
+
 /** What stands between braces in the words. Some of it is different on the harder tariffs: it is about your own run. */
 function gapsFor(g: Game): Record<string, string | number> {
   const { lampsSheTakes } = termsOf(g.data.table?.tariff ?? 1);
-  return { bribe: BRIBE, lamps: g.tr(LAMPS_SHE_TAKES[lampsSheTakes]) };
+  return { bribe: BRIBE, lamps: g.tr(LAMPS_SHE_TAKES[lampsSheTakes]), noFreeCard: NO_FREE_CARD };
 }
 
 /** Resolves when the reader has had enough. */

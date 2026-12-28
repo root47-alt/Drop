@@ -81,8 +81,7 @@ function limitOf(run: Run, night: number, rules: readonly HouseRuleId[]): number
   const nastiness = rules.reduce((factor, id) => factor * (houseRule(id).limit ?? 1), 1);
   const daring = daringPays(night) ? 1 : 1 - WEAKER_FOR_EVERY_DUST * payFor(rules);
   const start = stringKind(run.start).limit ?? 1;
-  const tariff = night === LAST_NIGHT ? termsOf(run.tariff).lastLimit : 1;
-  return roundly(inTheWeek * beyond * nastiness * daring * start * tariff);
+  return roundly(inTheWeek * beyond * nastiness * daring * start * termsOf(run.tariff).limit);
 }
 
 /**

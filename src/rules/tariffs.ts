@@ -7,8 +7,8 @@ import type { T } from '../engine/i18n.ts';
 
 /** Everything about a week that a tariff can change. Nights are counted from 0. */
 export interface Terms {
-  /** On the last night she can take so many times the light of the normal week. */
-  lastLimit: number;
+  /** She can take so many times the light of the normal week. */
+  limit: number;
   /** The first night with a house rule, and the first one with two of them. */
   houseRulesFrom: { one: number; two: number };
   firstCardIsFree: boolean;
@@ -23,7 +23,7 @@ export interface Terms {
 }
 
 const NORMAL_WEEK: Terms = {
-  lastLimit: 1,
+  limit: 1,
   houseRulesFrom: { one: 2, two: 7 }, // The week is over by then: the endless nights always have two.
   firstCardIsFree: true,
   firstHints: 2,
@@ -56,22 +56,8 @@ const STEPS: readonly Step[] = [
     changes: { dustLess: 1 },
   },
   {
-    text: t(
-      'On the last night she can take 1.5 times as much light.',
-      'La última noche ella aguanta 1.5 veces la luz de siempre.',
-    ),
-    changes: { lastLimit: 1.5 },
-  },
-  {
     text: t('If she stays awake, she takes two lamps home.', 'Si sigue despierta, se lleva dos lámparas.'),
     changes: { lampsSheTakes: 2 },
-  },
-  {
-    text: t(
-      'When she asks, only one part of her points at a word.',
-      'Cuando ella pregunta, solo una parte de ella señala una palabra.',
-    ),
-    changes: { firstHints: 1 },
   },
   {
     text: t(
@@ -79,6 +65,17 @@ const STEPS: readonly Step[] = [
       'La primera carta de cada ronda ya no es gratis.',
     ),
     changes: { firstCardIsFree: false },
+  },
+  {
+    text: t('She can take a quarter more light.', 'Ella aguanta un cuarto más de luz.'),
+    changes: { limit: 1.25 },
+  },
+  {
+    text: t(
+      'When she asks, only one part of her points at a word.',
+      'Cuando ella pregunta, solo una parte de ella señala una palabra.',
+    ),
+    changes: { firstHints: 1 },
   },
 ];
 
