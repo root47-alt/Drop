@@ -48,7 +48,7 @@ export const toldYou: Barks = {
     {
       say: t(
         'In one ear, out the other. That must be DRAFTY.',
-        'Por un oído te entra y por el otro te sale. Qué CHIFLÓN.',
+        'Por un oído te entra y por el otro te sale. Qué VENTARRÓN.',
       ),
       pose: BLANK,
     },

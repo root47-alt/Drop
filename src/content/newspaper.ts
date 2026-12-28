@@ -88,7 +88,7 @@ export const POSTS: readonly Post[] = [
     photo: 'moon',
     glows: t(
       "Met the moon in person. SMALLER than you'd think.",
-      'Conocí a la luna en persona. Es más CHAPARRA.',
+      'Conocí a la luna en persona. En las fotos se ve más ALTA.',
     ),
   },
   {

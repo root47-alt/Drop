@@ -108,7 +108,7 @@ export const TRICK_LINES: Record<TrickId, readonly T[]> = {
   ],
   gloves: [
     t('They fit nobody. They work for everybody.', 'No le quedan a nadie. Le sirven a todos.'),
-    t('Somebody washed dishes in them. Once.', 'Alguien lavó los trastes con ellos. Una vez.'),
+    t('Somebody washed dishes in them. Once.', 'Alguien lavó platos con ellos. Una vez.'),
   ],
   letter: [
     t("I didn't read it. Twice.", 'No la leí. Dos veces.'),

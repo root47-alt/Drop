@@ -72,7 +72,7 @@ export const tricks: Record<TrickId, Barks> = {
       {
         say: t(
           'Are we doing the dishes? Good. Mommy will WATCH.',
-          '¿Vamos a lavar los trastes? Qué bien. Mami MIRA.',
+          '¿Vamos a lavar los platos? Qué bien. Mami MIRA.',
         ),
         pose: SMUG,
       },
