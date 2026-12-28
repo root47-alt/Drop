@@ -48,9 +48,10 @@ async function openBubbles({ g, fan, sounds, words }: CardTable): Promise<void> 
 
 /** Dust loosens every tongue: one more part of her points at a word. */
 export async function payAPart(table: CardTable, { claim, dust }: EventOf<'bribe'>, run: Run): Promise<void> {
-  const { mood, voice } = table;
+  const { hud, mood, voice } = table;
   voice.hush(); // the new tag may hang where her words stand
   await giveDust(table, dust);
+  hud.meter.show(run); // some lamps turn dust into light
   await pointAtWords(table, [claim], run);
   mood.light([]);
   mood.triumph();
