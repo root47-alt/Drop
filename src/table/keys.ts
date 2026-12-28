@@ -47,15 +47,17 @@ export class Keys {
 
   private get onTheTable(): OnTheTable<HTMLElement> {
     const { pockets, meter } = this.table.hud;
-    const { cards, lamps } = this.waiting.spots;
+    const { cards, lamps, pictures, around } = this.waiting.spots;
     const { words, parts, gifts } = this.waiting.duel ?? { words: cards, parts: [], gifts: [] };
     return {
+      around,
       lamps,
       gifts: gifts.map((socket) => lamps[socket]),
       tricks: pockets.buttons,
       middle: words,
       lever: meter.lever,
       parts,
+      pictures,
     };
   }
 
@@ -79,9 +81,15 @@ export class Keys {
     const { left } = this;
     this.left = null;
     if (towards && left && this.nav.open(left)) return left;
-    if (duel && !doubt.isOpen) return duel.start(towards);
+    if (duel && !doubt.isOpen) return duel.start(towards) ?? this.lampAbove;
     const row = doubt.isOpen ? doubt.rows(spots)[0] : spots.cards;
     return row[middleOf(row.length, towards)];
+  }
+
+  /** In a duel the way up leads to a lamp that helps, if there is one. */
+  private get lampAbove(): HTMLElement | undefined {
+    const { gifts, lamps } = this.onTheTable;
+    return [...gifts, ...lamps].find((lamp) => this.nav.open(lamp));
   }
 
   /** 1 to 9 for the cards, Space or F for the switch, E for the tricks. */

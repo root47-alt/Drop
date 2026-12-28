@@ -1,11 +1,21 @@
 /** The way of the arrow keys over the table: nobody should have to search for the switch. */
 import { describe, expect, it } from 'vitest';
-import { beside, middleOf, rowsFrom } from '../../src/table/walking.ts';
+import { beside, middleOf, rowsFrom, type OnTheTable } from '../../src/table/walking.ts';
 
 const cards = ['card 1', 'card 2', 'card 3'];
-const empty = { lamps: ['lamp', 'kissed'], gifts: [], tricks: [], middle: cards, lever: 'switch', parts: [] };
+const around = { up: ['tube'], left: ['night', 'notebook'], right: ['dust', 'charge'] };
+const empty = {
+  ...{ around, lamps: ['lamp', 'kissed'], gifts: [], tricks: [] },
+  ...{ middle: cards, lever: 'switch', parts: [], pictures: ['cat', 'key'] },
+};
 const withTricks = { ...empty, tricks: ['letter', 'photo'] };
-const duel = { ...withTricks, gifts: ['kissed'], middle: ['mine', 'yours'], parts: ['eyes', 'wings'] };
+const duel = {
+  ...{ ...withTricks, gifts: ['kissed'], pictures: [] },
+  ...{ middle: ['mine', 'yours'], parts: ['eyes', 'wings'] },
+};
+/** The rows one can really go to. */
+const rowsOf = (at: string | null, table: OnTheTable<string>): string[][] =>
+  rowsFrom(at, table).filter((row) => row.length);
 
 describe('walking over the table', () => {
   it('goes from the last card to the switch, with and without a trick', () => {
@@ -24,13 +34,13 @@ describe('walking over the table', () => {
   });
 
   it('goes from a card straight up to the lamps', () => {
-    const rows = rowsFrom('card 1', withTricks).filter((row) => row.length);
-    expect(rows.map(([first]) => first)).toEqual(['lamp', 'card 1']);
+    const firsts = rowsOf('card 1', withTricks).map(([first]) => first);
+    expect(firsts).toEqual(['tube', 'lamp', 'card 1', 'cat']);
   });
 
   it('goes up to the lamp that helps in a duel, and from there to all the others', () => {
-    for (const at of [null, 'mine', 'yours']) expect(rowsFrom(at, duel)[0]).toEqual(['kissed']);
-    expect(rowsFrom('kissed', duel)[0]).toEqual(['lamp', 'kissed']);
+    for (const at of [null, 'mine', 'yours']) expect(rowsFrom(at, duel)[1]).toEqual(['kissed']);
+    for (const at of ['kissed', 'tube']) expect(rowsFrom(at, duel)[1]).toEqual(['lamp', 'kissed']);
   });
 
   it('begins in the middle, and on the side of the arrow if there is no middle', () => {
@@ -47,7 +57,21 @@ describe('walking over the table', () => {
   });
 
   it('walks through the notebook from top to bottom', () => {
-    const rows = rowsFrom('mine', duel);
-    expect(rows.slice(-2)).toEqual([['eyes'], ['wings']]);
+    expect(rowsOf('mine', duel).slice(-2)).toEqual([['eyes'], ['wings']]);
+  });
+
+  it('comes to what only says what it is where nothing more can be chosen', () => {
+    expect(beside('card 1', 'left', empty)).toBe('notebook');
+    expect(beside('switch', 'right', empty)).toBe('charge');
+    expect(beside('photo', 'right', withTricks)).toBe('charge');
+    expect(beside('card 3', 'right', empty)).toBe('charge'); // the switch cannot be used yet
+    expect(beside('mine', 'left', { ...duel, parts: [] })).toBe('notebook');
+  });
+
+  it('goes up and down there, and back to the cards', () => {
+    expect(rowsFrom('notebook', empty)).toEqual([['night'], ['notebook']]);
+    expect(rowsFrom('charge', withTricks)).toEqual([['dust'], ['charge']]);
+    expect(beside('night', 'right', empty)).toBe('card 1');
+    expect(beside('dust', 'left', empty)).toBe('card 3');
   });
 });

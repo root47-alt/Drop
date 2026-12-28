@@ -76,6 +76,15 @@ export class Partners {
     return id === NOBODY ? null : PICTURE_IDS[id - FIRST_ID];
   }
 
+  /** All of them from left to right, and where they lie. */
+  get places(): { picture: PictureId; at: readonly [x: number, y: number] }[] {
+    if (this.ducked) return [];
+    return [...this.labels.keys()].map((picture) => {
+      const { x, y } = this.world.cards.get(idOf(picture))!;
+      return { picture, at: [x.to, y.to] as const };
+    });
+  }
+
   /** You look at this picture, and it comes a little nearer. Answers how far from the left it lies. */
   look(picture: PictureId | null): number {
     const id = picture ? idOf(picture) : NOBODY;
