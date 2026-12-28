@@ -14,8 +14,8 @@ const THINKS = 350;
 const HOLDS = 4500;
 
 /**
- * What her hands do goes with what she says (START.sheSays): she blows out candles, wipes away a tear, shows how short
- * the cord is. The bubble hangs on the right, so no hand goes up there.
+ * What she does goes with what she says (START.sheSays): she blows out candles, wipes away a tear, feels her heart.
+ * Your deeds hang on her left and her bubble on her right, so no hand goes up beside her head.
  */
 const REACTIONS: Record<StringId, Pose> = {
   leftovers: { eyes: 'happy' },
@@ -23,7 +23,7 @@ const REACTIONS: Record<StringId, Pose> = {
   savings: { eyes: 'wide', mouth: 'pout', hands: 'cheek' },
   gossip: { eyes: 'sly', mouth: 'smirk', hands: 'hush' },
   album: { eyes: 'half', mouth: 'pout', ant: 'left' },
-  shortCord: { eyes: 'sly', mouth: 'grin', hands: 'hold' },
+  shortCord: { eyes: 'sly', mouth: 'grin' },
   jumpStart: { eyes: 'wide', mouth: 'grin', ant: 'twitch', hands: 'heart' },
 };
 
