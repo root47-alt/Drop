@@ -26,7 +26,7 @@ If one of them turns out wrong, change the texts too. Which ones: [`README.md`](
 
 ### Before the first upload (step 7, Tue 9 March)
 
-- [ ] **Names.** Studio, folder of the saves and AppID are placeholders in `electron/config.cjs`. The studio name has a second place in `src/content/credits.ts`.
+- [ ] **Names.** Studio, folder of the saves and AppID are placeholders in `electron/config.cjs`, and its copyright still says 2026, our papers say 2027. The studio name has a second place in `src/content/credits.ts`.
 - [ ] **Two languages.** The menu still offers Portuguese, Chinese and Japanese, and only about 280 of 2,160 texts are translated. A player whose Steam speaks one of these gets it without asking. They have to go.
 - [ ] **54 achievements.** The program knows 14 so far, the endings. The 40 deeds are missing.
 
@@ -34,7 +34,7 @@ If one of them turns out wrong, change the texts too. Which ones: [`README.md`](
 
 - [ ] **The demo itself.** Today `npm run build:demo` still makes the whole game. What it has to be: step 8a.
 - [ ] **Its files** hold no scene, no line, no picture and no ending from after the fourth night.
-- [ ] **What moves along.** Play the demo to the end, then start the full game, both installed from Steam. The mouth is there, and everything that was unlocked.
+- [ ] **What moves along.** Play the demo to the end, then start the full game on the same computer, both installed from Steam. The mouth is there, and everything that was unlocked. On another computer nothing moves, and our texts say so.
 - [ ] **How long it takes.** Time three people who have never seen it. The number is still missing in [`launch/mails.en.md`](launch/mails.en.md#1-to-a-small-streamer), number 1.
 
 ### Before the game is handed in (step 11, Tue 8 June)
@@ -42,11 +42,14 @@ If one of them turns out wrong, change the texts too. Which ones: [`README.md`](
 - [ ] **It starts from Steam** on a real Windows 10 and a real Windows 11 that never had it, also with Smart App Control switched on. If Steam is in Spanish, the game is too.
 - [ ] **Achievements** pop up in Steam, each with its own picture.
 - [ ] **Cloud:** a run moves from one computer to another. **Controller:** a whole night without a mouse, quitting included. What does not work gets no tick on the page.
-- [ ] **Flashes and shaking,** both switched off: seven scenes, the power cut, eight lamps at once. In the scene of the third night one flicker does not obey yet (`flicker` in `src/scenes/stagehand.ts`).
+- [ ] **Flashes and shaking,** both switched off: seven scenes, the power cut, eight lamps at once. Two things do not obey the switch yet: one flicker in the scene of the third night (`flicker` in `src/scenes/stagehand.ts`), and the flash of the camera after her mouth has been drawn (`src/scenes/souvenir.ts`).
+- [ ] **At most three flashes in a second** for the whole picture. The content survey promises it, and so far only the code was read. Film a jackpot and a power cut, then count.
 - [ ] **Accessibility.** Every tick from [`page/fields.en.md`](page/fields.en.md#9-accessibility-wizard-optional-two-minutes-searchable), section 9, tried by hand.
 - [ ] **Notes for the reviewer.** Do once what they say: start, quit, first achievement, first ending. The way into the late nights, `--all-nights`, is not built yet.
 - [ ] **Content survey.** The lines it quotes are still in the game.
+- [ ] **Keys.** F11, Alt+F4, Esc, H and `--safe-graphics` do what the notes for the reviewer say. In Steam, F12 takes a picture.
 - [ ] **Offline.** Ten minutes with the Wi-Fi off.
+- [ ] **Privacy.** The folders and `game.log` hold what [`forms/privacy.en.txt`](forms/privacy.en.txt) says.
 - [ ] **Devlogs.** If the rules changed, try their numbers again: [`launch/devlogs.en.md`](launch/devlogs.en.md#if-the-rules-change), last section.
 
 ### What nobody can look up from outside
@@ -150,7 +153,7 @@ Valve does no business with people in Cuba, Iran, North Korea and Crimea.
 ### 2b. Bank, tax, face
 
 - [ ] **YOU** Bank details, in the same name.
-- [ ] **YOU** Tax questions, 5 to 10 minutes. You cannot stop halfway. The page belongs to another company, TaxIdentity. That is correct as long as you came there through the link in Steamworks. Outside the USA it leads to the form W-8BEN.
+- [ ] **YOU** Tax questions, 5 to 10 minutes. You cannot stop halfway. The page is run by another company for Valve and calls itself TaxIdentity. That is correct as long as you came there through the link in Steamworks. Outside the USA it leads to the form W-8BEN.
 - [ ] **YOU** There, type in the tax number of your own country straight away. If it comes later, Valve does not give back what was held back until then. What to expect: [`forms/prices.en.md`](forms/prices.en.md#tax-in-the-usa), "Tax in the USA".
 - [ ] **YOU** Show who you are. If they want a photo of you holding your ID: whole face, no hat, no glasses unless they are in the ID picture, all four corners of the card visible, letters readable, JPEG.
 
@@ -208,7 +211,7 @@ English first, Steam wants it in every field.
 - [ ] **COPY** Short description: [`page/short.en.txt`](page/short.en.txt)
 - [ ] **COPY** About this game: [`page/about.en.txt`](page/about.en.txt). Steam opens a visual editor here. Switch to the old BBCode editor **before** you paste. Otherwise everybody can read brackets like `[h2]` on your page.
 - [ ] **COPY** Switch the language of the text boxes to **Spanish - Latin America** and paste [`page/short.es.txt`](page/short.es.txt) and [`page/about.es.txt`](page/about.es.txt).
-- [ ] **COPY** Do the same once more for **Spanish - Spain**, with the same texts. Many Latin American players still have that setting. This is only the page: in the language table you tick Latin America.
+- [ ] **COPY** Do the same once more for **Spanish - Spain**, with the same texts. We assume that many players in Latin America have that setting. This is only the page: in the language table you tick Latin America.
 
 ### 5b. Pictures and questions
 
@@ -253,7 +256,7 @@ The technical guide, [`steam/README.md`](../README.md), has every box and every 
 
 ### 7a. Once
 
-- [ ] **YOU** Studio name and AppID go into one file (1). It also names the folder with the saves. After the release that folder name must never change again.
+- [ ] **YOU** Studio name and AppID go into one file, `electron/config.cjs` (1). It also names the folder with the saves. After the release that folder name must never change again. The studio name goes into the credits of the game as well, `src/content/credits.ts`.
 - [ ] The launch option is `MothGirlBlackout.exe`, and **Visual C++** gets a tick (2). Without the tick there are no achievements on a fresh Windows.
 - [ ] One depot, that is the box with the game's files, for both languages (3). It has to be in the store package **and** in "Developer Comp" (4). Forgetting one is the classic reason why Steam installs nothing.
 - [ ] Press **Publish** in Steamworks (5). Without that, Steam says "invalid app config".
@@ -286,7 +289,7 @@ The technical guide, [`steam/README.md`](../README.md), has every box and every 
 
 The first four nights of a run, as often as you like, with the lamps that are there from the start. The fourth night begins with the scene in which you draw her a new mouth. When that night is over, the demo ends, and she keeps the mouth.
 
-The mouth and everything you unlocked move into the full game. Not in the demo: achievements, Tonight's string, endless nights. Nobody has measured yet how long it takes.
+The mouth and everything you unlocked move into the full game, on the same computer. Not in the demo: achievements, Tonight's string, endless nights. Nobody has measured yet how long it takes.
 
 ### 8b. Hand it in
 
@@ -459,7 +462,7 @@ The weak point: if the page is not public on 19 February, the date has to move. 
 | Signature for Windows | open, see below |
 | Music, fonts, tools | 0 |
 
-Only if you want a person to paint the cover once more: about 400 to 1,000 dollars, two to four weeks. What to send them: [`art/capsule-brief.en.md`](art/capsule-brief.en.md).
+Only if you want a person to paint the cover once more: that costs money and some weeks. We have asked nobody yet, so get two or three offers. What to send them: [`art/capsule-brief.en.md`](art/capsule-brief.en.md).
 
 **Signature for Windows.** Windows 11 can stop programs that have none, even when they come from Steam. Steam does not ask for a signature. The cheap offer from Microsoft (from 10 dollars a month) takes private persons only in the USA and Canada; other providers have to be compared. **BUILD** This has to be tried on a real Windows 11 before anybody pays.
 
@@ -471,7 +474,7 @@ Only if you want a person to paint the cover once more: about 400 to 1,000 dolla
 | The page is refused | Repair, hand in again. Costs a week |
 | The game review takes 12 working days | That is what the five weeks are for |
 | The demo is not ready | October instead of June. The release moves behind it |
-| Few wishlists | Normal for a first game. A few hundred in the first weeks is good. Games that earned between 10,000 and 249,000 dollars had about 8,000 on release day. Release anyway |
+| Few wishlists | Normal for a first game. Games that earned between 10,000 and 249,000 dollars got about 80 to 440 when their page went up and had about 8,000 on release day. Release anyway |
 | You lose the fun | Leave the page up, take a month. A date that is not public yet can move as often as you like |
 
 ## If a button is called something else by now
@@ -479,7 +482,7 @@ Only if you want a person to paint the cover once more: about 400 to 1,000 dolla
 Valve's own pages, in English. They open without a login.
 
 - Signing up: [partner.steamgames.com/doc/gettingstarted/onboarding](https://partner.steamgames.com/doc/gettingstarted/onboarding)
-- Editing the page: [partner.steamgames.com/doc/store/editing](https://partner.steamgames.com/doc/store/editing)
+- Editing the page: [partner.steamgames.com/doc/store/page](https://partner.steamgames.com/doc/store/page)
 - Both reviews: [partner.steamgames.com/doc/store/review_process](https://partner.steamgames.com/doc/store/review_process)
 - Coming Soon: [partner.steamgames.com/doc/store/coming_soon](https://partner.steamgames.com/doc/store/coming_soon)
 - Demo: [partner.steamgames.com/doc/store/application/demos](https://partner.steamgames.com/doc/store/application/demos)

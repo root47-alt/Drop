@@ -103,7 +103,7 @@ Valve no hace negocios con personas en Cuba, Irán, Corea del Norte y Crimea.
 ### 2b. Banco, impuestos, foto
 
 - [ ] **TÚ** Datos del banco, con el mismo nombre.
-- [ ] **TÚ** Preguntas de impuestos, de 5 a 10 minutos. No se puede parar a la mitad. La página es de otra empresa, TaxIdentity. Así debe ser, siempre que hayas llegado por el enlace de Steamworks. Fuera de Estados Unidos termina en el formulario W-8BEN.
+- [ ] **TÚ** Preguntas de impuestos, de 5 a 10 minutos. No se puede parar a la mitad. La página la lleva otra empresa por encargo de Valve y se llama TaxIdentity. Así debe ser, siempre que hayas llegado por el enlace de Steamworks. Fuera de Estados Unidos termina en el formulario W-8BEN.
 - [ ] **TÚ** Ahí mismo pon de una vez el número de contribuyente de tu país. Si lo pones después, Valve no te devuelve lo que ya se retuvo. Cuánto te van a retener: [`forms/prices.es.md`](forms/prices.es.md#impuestos-en-estados-unidos), "Impuestos en Estados Unidos".
 - [ ] **TÚ** Demuestra quién eres. Si te piden una foto en la que sostienes tu identificación: cara completa, sin gorra, sin lentes a menos que salgan en la foto de la identificación, las cuatro esquinas visibles, letras legibles, en JPEG.
 
@@ -161,7 +161,7 @@ Primero el inglés, Steam lo pide en todos los campos.
 - [ ] **COPIAR** Descripción corta en inglés: [`page/short.en.txt`](page/short.en.txt)
 - [ ] **COPIAR** Acerca de este juego en inglés: [`page/about.en.txt`](page/about.en.txt). Steam abre aquí un editor visual. **Antes** de pegar, cámbialo al editor viejo, el de BBCode. Si no, en tu página se van a leer corchetes como `[h2]`.
 - [ ] **COPIAR** Cambia el idioma de los cuadros de texto a **Spanish - Latin America** y pega [`page/short.es.txt`](page/short.es.txt) y [`page/about.es.txt`](page/about.es.txt).
-- [ ] **COPIAR** Haz lo mismo una vez más en **Spanish - Spain**, con los mismos textos. Mucha gente en Latinoamérica todavía tiene Steam así. Eso vale solo para la página: en la tabla de idiomas se marca Latinoamérica.
+- [ ] **COPIAR** Haz lo mismo una vez más en **Spanish - Spain**, con los mismos textos. Suponemos que mucha gente en Latinoamérica tiene Steam así. Eso vale solo para la página: en la tabla de idiomas se marca Latinoamérica.
 
 ### 5b. Imágenes y preguntas
 
@@ -206,7 +206,7 @@ La guía técnica, [`steam/README.md`](../README.md), está en inglés y trae ca
 
 ### 7a. Una sola vez
 
-- [ ] **TÚ** El nombre del estudio y el AppID van en un solo archivo (1). Ese archivo también le da nombre a la carpeta de las partidas guardadas. Después del lanzamiento, ese nombre ya no se cambia nunca.
+- [ ] **TÚ** El nombre del estudio y el AppID van en un solo archivo, `electron/config.cjs` (1). Ese archivo también le da nombre a la carpeta de las partidas guardadas. Después del lanzamiento, el nombre de esa carpeta ya no se cambia nunca. El nombre del estudio va además en los créditos del juego, `src/content/credits.ts`.
 - [ ] La opción de inicio (*launch option*) es `MothGirlBlackout.exe`, y hay que marcar **Visual C++** (2). Sin esa marca no hay logros en un Windows recién instalado.
 - [ ] Un *depot*, o sea la caja con los archivos del juego, para los dos idiomas (3). Tiene que estar en el paquete de la tienda **y** en "Developer Comp" (4). Olvidar uno es la razón clásica por la que Steam no instala nada.
 - [ ] Aprieta **Publish** en Steamworks (5). Sin eso, Steam dice "invalid app config".
@@ -239,7 +239,7 @@ La guía técnica, [`steam/README.md`](../README.md), está en inglés y trae ca
 
 Las primeras cuatro noches de una partida, las veces que quieras, con las lámparas que están desde el principio. La cuarta noche empieza con la escena en la que le dibujas una boca nueva. Cuando esa noche termina, se acaba la demo, y ella se queda con la boca.
 
-La boca y todo lo que desbloqueaste pasan al juego completo. No van en la demo: logros, Las luces de hoy, noches sin fin. Nadie ha medido todavía cuánto dura.
+La boca y todo lo que desbloqueaste pasan al juego completo, en la misma computadora. No van en la demo: logros, Las luces de hoy, noches sin fin. Nadie ha medido todavía cuánto dura.
 
 ### 8b. Entregarla
 
@@ -412,7 +412,7 @@ El punto débil: si la página no está pública el 19 de febrero, la fecha se t
 | Firma digital para Windows | por ver, lee abajo |
 | Música, tipografías, herramientas | 0 |
 
-Solo si quieres que una persona vuelva a pintar la portada: más o menos de 400 a 1,000 dólares, y de dos a cuatro semanas. Qué mandarle: [`art/capsule-brief.es.md`](art/capsule-brief.es.md).
+Solo si quieres que una persona vuelva a pintar la portada: eso cuesta dinero y unas semanas. Todavía no le hemos preguntado a nadie, así que pide dos o tres presupuestos. Qué mandarle: [`art/capsule-brief.es.md`](art/capsule-brief.es.md).
 
 **Firma digital para Windows.** Windows 11 puede frenar programas que no la tienen, aunque vengan de Steam. Steam no la pide. La oferta barata de Microsoft (desde 10 dólares al mes) solo acepta a particulares de Estados Unidos y Canadá; las demás hay que compararlas. **JUEGO** Antes de pagar nada hay que probarlo en un Windows 11 de verdad.
 
@@ -424,7 +424,7 @@ Solo si quieres que una persona vuelva a pintar la portada: más o menos de 400 
 | Rechazan la página | Se arregla y se entrega otra vez. Cuesta una semana |
 | La revisión del juego tarda 12 días hábiles | Para eso son las cinco semanas |
 | La demo no está lista | Octubre en lugar de junio, y el lanzamiento después |
-| Pocas listas de deseados | Es normal en un primer juego. Unos cientos en las primeras semanas está bien. Los juegos que ganaron entre 10,000 y 249,000 dólares tenían unas 8,000 el día del lanzamiento. Sal de todos modos |
+| Pocas listas de deseados | Es normal en un primer juego. Los juegos que ganaron entre 10,000 y 249,000 dólares juntaron de 80 a 440 cuando salió su página y tenían unas 8,000 el día del lanzamiento. Sal de todos modos |
 | Se te quitan las ganas | Deja la página arriba y descansa un mes. Mientras la fecha no sea pública, se puede mover las veces que quieras |
 
 ## Si un botón ya se llama de otra manera
@@ -432,7 +432,7 @@ Solo si quieres que una persona vuelva a pintar la portada: más o menos de 400 
 Estas son las páginas de Valve, en inglés. Se abren sin iniciar sesión.
 
 - Inscribirse: [partner.steamgames.com/doc/gettingstarted/onboarding](https://partner.steamgames.com/doc/gettingstarted/onboarding)
-- Editar la página: [partner.steamgames.com/doc/store/editing](https://partner.steamgames.com/doc/store/editing)
+- Editar la página: [partner.steamgames.com/doc/store/page](https://partner.steamgames.com/doc/store/page)
 - Las dos revisiones: [partner.steamgames.com/doc/store/review_process](https://partner.steamgames.com/doc/store/review_process)
 - Coming Soon: [partner.steamgames.com/doc/store/coming_soon](https://partner.steamgames.com/doc/store/coming_soon)
 - Demo: [partner.steamgames.com/doc/store/application/demos](https://partner.steamgames.com/doc/store/application/demos)
