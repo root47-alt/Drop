@@ -1,7 +1,6 @@
 # The game: she gets dizzy on light
 
-This is the main game: one run takes 20 to 30 minutes, every run is different, and the next one starts with one click.
-(`DESIGN.md` describes the older story week, which is still in the code but no longer on the title.)
+A card game for one player. One run takes 20 to 30 minutes, every run is different, and the next one starts with one click.
 
 ## In three sentences
 A moth lady sits at your table and holds seven cards: six pictures and the **Blackout**. You draw the pictures, every pair makes light with your lamps, and when you flip the switch all of it goes to **her head**. Fill her head before the rounds are over and she flops onto the table, asleep: the night is won.
@@ -80,6 +79,21 @@ The cards of the very first run are always the same (`FIRST_RUN_SEED` in `src/co
 
 ## What she says
 A speech bubble is her painted mouth: capitals, a brush, sometimes a lie. A small pink paper is her own hand: lowercase, always true. In her sleep she talks in the dust on the table, and that is always true as well. White paper is the game. She has a line for about every third choice, nothing waits for it, and nothing comes twice in a run. She also notices when you play with something instead of choosing a card: poke her, flick a lamp or pull at the locked switch, and the third time she says what she thinks of it. How to write one: `WRITING.md`, "The card table".
+
+## Who she is
+- **Lumi**, 26, a moth lady and an adult. She has come for your lamps. Vain, warm, bossy, funny, bad at secrets. Jealous only of things that glow, never of people. She cannot eat and never says so: she asks you to describe your toast.
+- **Her mouth is painted on**, with a black lipstick whose color is called MOMMY. She took that for instructions, so the mouth calls itself Mommy, dotes, scolds and sings. It is an act, it may lie, and it is never sexual. Her own hand is lowercase and true. How both of them talk: `WRITING.md`.
+- She cannot speak without the mouth, so she **hums**. One little melody is the theme of all the music: `AUDIO.md`.
+- **You** have no name and no gender, and nobody remarks on it.
+- **Watt** has the lamp shop at the corner. He buys dust and asks nothing. He is gluing a wing.
+- Everybody stays dressed. No blood, no alcohol, no death, and no ending shames the player.
+
+## How it looks
+- Nearly flat colors, loose and uneven brush lines, solid blacks, ringed eyes, hot pink light from behind, paper grain. Every picture of her follows one drawing: `art-src/lumi_master.png`.
+- A small messy bedroom at three in the morning, a low table, and a tall window with the full moon behind her. The window really opens. Your lamps hang on a string over the table.
+- Ink `#07050b`, night `#1a1033`, violet `#4b2a86`, hot pink `#ff3d8b`, mint `#dfe5c8`, cream `#fff3dc`, warm light `#ffc861`, lipstick `#ff2f6e` (the first line of `src/ui/style.css`).
+- Nothing from other games: no picture of them as a model, no names of artists. Also no shelves of bottles, felt tables, cathedral windows, crosses or stitches.
+- The stage is always 1920 x 1080 and is made to fit the screen. Whatever matters is written with 40 pixels or more, nothing with less than 28.
 
 ## Principles
 - **The gameplay is the main thing.** A story moment is short, is seen once and can be skipped with one key.

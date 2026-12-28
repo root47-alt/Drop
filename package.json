@@ -6,7 +6,7 @@
   "main": "electron/main.cjs",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host 127.0.0.1",
     "build": "vite build",
     "build:demo": "vite build --mode demo",
     "preview": "vite preview",

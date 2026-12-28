@@ -376,9 +376,9 @@ Requirements are from Valve's [compatibility page](https://partner.steamgames.co
 
 | Requirement | Design decision |
 |---|---|
-| Default controller setup reaches all content, with no settings to change | Cursor snaps from tooth to tooth; every phone, shop and menu screen works with stick and buttons |
+| Default controller setup reaches all content, with no settings to change | Cursor snaps from tooth to tooth; every shop and menu screen works with stick and buttons |
 | Button pictures match the device; no keyboard or mouse pictures while a pad is active | Take pictures from Steam Input; switch on the last device used |
-| Text entry must open the on-screen keyboard | **No typing anywhere.** Offer reply choices in the phone, and a fixed list for names |
+| Text entry must open the on-screen keyboard | **No typing anywhere.** |
 | 30 fps at 1280x800 on Deck, 1080p on Steam Machine | Easy for 2D; test the heaviest effects |
 | Smallest character at least 9 px high at 1280x800; Valve suggests 12 | **Font size 28 px or more on a 1920x1080 layout**, about 19 px on the Deck, so even small letters are about 9 px high |
 | Supports 1280x800 | Layout works at 16:10 and 16:9 without cutting anything |
@@ -732,12 +732,10 @@ GitHub issue pages could not be opened from this machine, so every [W] entry des
 
 Everything here was seen on the packages in `release/`, on Linux and with the Windows package under Wine 9. A real Windows computer is still missing.
 
-1. **"No save" and "a save that cannot be opened" are two things.** A virus scanner, a backup or OneDrive can hold a file on Windows (`EBUSY`, `EPERM`). The first version took that for "no save", started an empty week and wrote it over the real one. Now the program waits for a second and a half, and then says so and ends (`electron/saves.cjs`, `load`). The `.bak` only stands in for a file that is broken or gone, not for one that is held: the cloud carries only `*.json`, so the `.bak` of a second computer can be weeks old.
+1. **"No save" and "a save that cannot be opened" are two things.** A virus scanner, a backup or OneDrive can hold a file on Windows (`EBUSY`, `EPERM`). The first version took that for "no save", began with an empty save and wrote it over the real one. Now the program waits for a second and a half, and then says so and ends (`electron/saves.cjs`, `load`). The `.bak` only stands in for a file that is broken or gone, not for one that is held: the cloud carries only `*.json`, so the `.bak` of a second computer can be weeks old.
 2. **A deleted save stays a file.** It says `null`. A file that is newer wins on all computers; a file that is missing may be brought back by the cloud (Valve's page does not say what happens to it).
 3. **On Windows a fall of the graphics driver takes the whole program down, without a word and with exit code 0.** That is the price of `in-process-gpu`, which the overlay needs: there is no `child-process-gone` any more. So the program counts its starts in `settings.json` and only takes one back when the first picture is there: after one start that went down the next one is careful (`electron/starts.cjs`).
 4. **`app.getPath('appData')` can throw,** before `ready`, and then a program without a window stays in the task list. It needs a second way (`%APPDATA%`) and a message.
 5. **The way out must not wait for the driver.** With the graphics inside the main process, `win.destroy()` and `app.quit()` wait until its queue is empty: 9 seconds with software 3D under Wine, and with a shader that never ends the process was still there after 50 seconds, without a window. Steam would call that "running", and nobody could start the game again. A timer cannot catch it, because the main thread itself is waiting. So on Windows the program hides the window, writes everything down and then ends itself with `TerminateProcess` (`end` in `electron/main.cjs`). The same two tests: 0.14 and 0.24 seconds.
 6. **`restartAppIfNecessary` also says yes without Steam's files on Linux.** Only packages for Steam ask it (`npm run pack:win -- --steam`); under Wine with Steam in the registry it handed over and ended within 2 seconds.
 7. **The Windows package under Wine 9,** good for everything but the picture: the saves, the log, steamworks.js, koffi and XInput work. Windows of Electron 45 crash it in `show()`, and its Direct3D is not enough. It takes a small wrapper around `main.cjs` that never shows the window, plus `--use-angle=swiftshader --enable-unsafe-swiftshader --no-sandbox`, a UTF-8 locale, an empty `TMPDIR` and some fonts under the names Tahoma, Segoe UI and Arial.
-
-**Working files** (temporary folder, may be cleaned up): tested shell in `/tmp/claude-0/s/526822425406/scratchpad/research/electron_test/skeleton/`, XInput reader in `/tmp/claude-0/s/526822425406/scratchpad/research/electron_test/xinput/xinput.cjs`. Running test apps also created `/root/.config/Steam Test` and possibly `/root/.config/Bind Test`; they are harmless.

@@ -295,7 +295,7 @@ If yes, you write a message that Steam shows under "About This Game". It can be 
 | Character art, backgrounds, interface art, endings | yes | "artwork" |
 | Art drawn by code that an AI wrote | yes | "created with the help of AI tools" [Inference] |
 | Music, sound effects, voice | yes | "sound" |
-| Story, phone messages, endings text | yes | "narrative" |
+| Story, her lines, endings text | yes | "narrative" |
 | Spanish and other translations | yes | "localization" |
 | Capsules, trailer, screenshots with AI art, icons, store text, marketing posts | yes | form wording |
 | AI help with programming, testing, planning | not required by the current text | "not the focus of this section" |
@@ -487,7 +487,7 @@ Source: [cloud](https://partner.steamgames.com/doc/features/cloud).
 ### 8.3 Controller [Valve]
 
 - Declared in the store page's Controller Support Wizard: full or partial support, separately for Xbox, DualShock and DualSense controllers ([post](https://store.steampowered.com/news/group/4145017/view/3684558162504860650)).
-- Claim "full" only if every screen works without a mouse, including settings, the phone and quitting.
+- Claim "full" only if every screen works without a mouse, including settings, the shop and quitting.
 
 ### 8.4 Steam Deck and Steam Machine Verified [Valve]
 
