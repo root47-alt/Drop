@@ -134,6 +134,7 @@ export type Reason =
   | 'cord is in'
   | 'all lamps are lit'
   | 'no pair yet'
+  | 'no kiss yet'
   | 'no other lamp to kiss';
 
 export function reasonAgainst(run: Run, trick: TrickId): Reason | null {
@@ -157,7 +158,8 @@ const REASONS: Reasons = {
   cord: ({ table }) => table.magic.nextPairCounts > 1 && 'cord is in',
   box: ({ sockets }) => !sockets.some((lamp) => lamp?.dark) && 'all lamps are lit',
   alarm: ({ table }) => !table.onTable.length && 'no pair yet',
-  lipstick: (run) => !(run.table.kissed.length && lampsToKiss(run).length) && 'no other lamp to kiss',
+  lipstick: (run) =>
+    (!run.table.kissed.length && 'no kiss yet') || (!lampsToKiss(run).length && 'no other lamp to kiss'),
 };
 
 /** Lamps to which her kiss can move. */
