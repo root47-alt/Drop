@@ -1,66 +1,89 @@
 /** Which lesson comes when. Only the rules are asked here, so that it can be tested without a table. */
 import type { LessonId } from '../../content/lessons.ts';
-import { canTalk } from '../../rules/claims.ts';
+import { canTalk, picturesIn } from '../../rules/claims.ts';
 import { lampKind } from '../../rules/lamps.ts';
-import { PARTS_OF_COLOUR, type Part, type Run } from '../../rules/model.ts';
+import { PARTS_OF_COLOUR, type Claim, type Event, type Part, type Run } from '../../rules/model.ts';
 import { afterSwitch } from '../../rules/odds.ts';
 import { canFlipSwitch } from '../../rules/round.ts';
 import { choices } from '../../rules/run.ts';
-import { mustLie } from '../tags.ts';
+import { mustBeTrue, mustLie } from '../tags.ts';
 
+/** It is your turn. */
 export interface Moment {
   run: Run;
-  /** She has stayed awake, and your spare fuse has paid for it. */
-  fuseIsGone: boolean;
+  /** What your last choice has set off. */
+  events: readonly Event[];
 }
-
-/** The sockets on the left side of her head, the nearest one first, and then those on the right side. */
-const FROM_HER_HEAD = [3, 2, 1, 0, 4, 5, 6, 7];
 
 interface Lesson {
   id: LessonId;
   isDue: (moment: Moment) => boolean;
 }
 
-/** Nobody can play without these. They come as soon as they are needed. */
-const BASICS: readonly Lesson[] = [
-  { id: 'take', isDue: ({ run }) => run.table.free },
+/** They are about this very moment. If two of them are due, the first one in this list comes, and the other one with your next card. */
+const AT_ONCE: readonly Lesson[] = [
+  { id: 'take', isDue: ({ run }) => run.stats.cards === 0 && certainLie(run)?.part === 'mouth' },
   { id: 'truth', isDue: ({ run }) => run.table.claims.length > 0 },
+  { id: 'enough', isDue: ({ run }) => afterSwitch(run).dust > 0 },
   { id: 'switch', isDue: ({ run }) => canFlipSwitch(run) },
-  { id: 'enough', isDue: ({ run }) => afterSwitch(run).next !== null },
-  { id: 'light', isDue: ({ run }) => run.table.pairs > 0 },
+  { id: 'learned', isDue: ({ run }) => hasLearnedToLie(run) },
+  { id: 'kiss', isDue: ({ run }) => run.table.kissed.length > 0 },
 ];
 
-/** The rest can wait for its turn: one in every round, and none in the very first one. */
-const LATER: readonly Lesson[] = [
-  { id: 'fuse', isDue: ({ fuseIsGone }) => fuseIsGone },
-  { id: 'row', isDue: ({ run }) => run.inARow > 0 },
+/** These can wait until you have had a turn without a paper. */
+const WITH_TIME: readonly Lesson[] = [
+  { id: 'jackpot', isDue: ({ run }) => picturesIn(run.table) <= 2 },
+  { id: 'fresh', isDue: (moment) => refilled(moment) !== null },
   { id: 'notebook', isDue: ({ run }) => Object.values(run.table.slips).some(mustLie) },
-  { id: 'rule', isDue: ({ run }) => run.tonight.length > 0 },
+  { id: 'light', isDue: ({ run }) => run.table.pairs > 0 },
+  { id: 'row', isDue: ({ run }) => run.inARow > 1 },
   { id: 'trick', isDue: ({ run }) => run.tricks.length > 0 },
-  { id: 'kiss', isDue: ({ run }) => run.table.kissed.length > 0 },
+  { id: 'rule', isDue: ({ run }) => run.tonight.length > 0 },
   { id: 'tempt', isDue: ({ run }) => run.night > 0 && temptation(run) !== null },
+  { id: 'more', isDue: ({ run }) => run.night > 0 && afterSwitch(run).next !== null },
+  { id: 'give', isDue: ({ run }) => run.night > 0 && run.table.pairs > 1 && helpsToGive(run) },
+  { id: 'help', isDue: ({ run }) => run.night > 0 },
+];
+
+/** You hold the Blackout, and there is one word that you can say. The first time you only choose it. */
+const WORDS: readonly Lesson[] = [
+  { id: 'word', isDue: ({ run }) => canTalk(run) },
+  { id: 'bribe', isDue: ({ run }) => choices(run).some((choice) => choice.do === 'bribe') },
   { id: 'give', isDue: ({ run }) => helpsToGive(run) },
 ];
 
-/** You hold the Blackout, and there is one word that you can say. */
-const WORDS: readonly Lesson[] = [{ id: 'word', isDue: ({ run }) => canTalk(run) }];
-
 /**
  * The lesson for this moment, if there is one.
- * `isEnough`: something that can wait has been taught in this round already, or it is the first round of all.
+ * `isRested`: you have just had a turn without a paper, so there is time for something that is not urgent.
  */
 export function nextLesson(
   moment: Moment,
   isKnown: (id: LessonId) => boolean,
-  isEnough: boolean,
+  isRested: boolean,
 ): LessonId | null {
-  const lessons = moment.run.phase === 'word' ? WORDS : isEnough ? BASICS : [...BASICS, ...LATER];
+  const lessons = moment.run.phase === 'word' ? WORDS : isRested ? [...AT_ONCE, ...WITH_TIME] : AT_ONCE;
   return lessons.find(({ id, isDue }) => !isKnown(id) && isDue(moment))?.id ?? null;
 }
 
-/** Can this lesson wait, so that one of them in a round is enough? */
-export const canWait = (id: LessonId): boolean => LATER.some((lesson) => lesson.id === id);
+/** A part of her that has nothing but lies left points at this card. */
+export function certainLie({ table }: Run): Claim | null {
+  return table.claims.find(({ part }) => mustLie(table.slips[part])) ?? null;
+}
+
+/** On the first night of the first run most of her has no lies of its own (slips.ts). After that all of her has. */
+const hasLearnedToLie = ({ gentle, night }: Run): boolean => !(gentle && night === 0);
+
+/** This part of her had no lie left, so it has all of its lies and truths again. One with nothing but truths starts again all the time. */
+export function refilled({ events }: Moment): Part | null {
+  const used = events.flatMap((event): { part: Part; lie: boolean }[] =>
+    event.type === 'reveal' || event.type === 'word' ? event.claims : [],
+  );
+  const fresh = events.flatMap((event) => (event.type === 'fresh slips' ? [event.part] : []));
+  return fresh.find((part) => used.some((claim) => claim.part === part && claim.lie)) ?? null;
+}
+
+/** The sockets on the left side of her head, the nearest one first, and then those on the right side. */
+const FROM_HER_HEAD = [3, 2, 1, 0, 4, 5, 6, 7];
 
 /** A lamp that gives one part of her one more lie. The nearest one to the left of her head is the best one to show. */
 export function temptation({ sockets }: Run): { socket: number; part: Part } | null {
@@ -73,6 +96,11 @@ export function temptation({ sockets }: Run): { socket: number; part: Part } | n
   return null;
 }
 
-/** A gift helps as soon as she is pointing at something. */
-const helpsToGive = (run: Run): boolean =>
-  run.table.claims.length > 0 && choices(run).some((choice) => choice.do === 'give');
+/** She may lie or not, wherever she points. A present ends that. */
+function helpsToGive(run: Run): boolean {
+  const { phase, table } = run;
+  const claims = phase === 'word' ? table.wordClaims : table.claims;
+  const isUnclear = ({ part }: { part: Part }): boolean =>
+    !mustLie(table.slips[part]) && !mustBeTrue(table.slips[part]);
+  return claims.length > 0 && claims.every(isUnclear) && choices(run).some((choice) => choice.do === 'give');
+}

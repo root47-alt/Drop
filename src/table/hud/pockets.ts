@@ -6,17 +6,19 @@ import { POCKETS } from '../../rules/shop.ts';
 import { trickKind, type TrickId } from '../../rules/tricks.ts';
 import { spareFuse } from '../shop/drawings.ts';
 import { trickUrl } from '../trickart.ts';
+import { middleOf } from './middleof.ts';
 
 export class Pockets {
   readonly el = h('div.tb-pockets');
   private readonly dust = h('b');
-  private readonly purse: HTMLElement;
+  readonly purse: HTMLElement;
   private readonly slots = h('div.tb-tricks');
   /** With keys the moth sits on its right shoulder, or she would hide the number of your dust. */
   readonly fuse = h('i.tb-fuse', { html: spareFuse(), 'data-perch': 'right' });
-  /** You press a trick, or only look at it. */
+  /** You press a trick, look at it, or look away again. */
   onUse: (trick: TrickId) => void = () => {};
   onLook: (trick: TrickId, pocket: HTMLElement) => void = () => {};
+  onLeave: () => void = () => {};
 
   constructor(private readonly g: Game) {
     this.purse = h('div.tb-dust', null, h('i'), this.dust);
@@ -41,18 +43,12 @@ export class Pockets {
 
   /** Where dust lands, on the stage. */
   get dustAt(): [number, number] {
-    return this.middleOf(this.purse);
+    return middleOf(this.g, this.purse);
   }
 
   /** Where this trick waits, on the stage. */
   placeOf(trick: TrickId): [number, number] {
-    return this.middleOf(this.pocketOf(trick) ?? this.slots);
-  }
-
-  private middleOf(el: HTMLElement): [number, number] {
-    const box = el.getBoundingClientRect();
-    const { x, y } = this.g.stage.map(box.left + box.width / 2, box.top + box.height / 2);
-    return [x, y];
+    return middleOf(this.g, this.buttonOf(trick) ?? this.slots);
   }
 
   private trick(id: TrickId): HTMLElement {
@@ -63,6 +59,7 @@ export class Pockets {
       onclick: () => this.onUse(id),
     });
     pocket.addEventListener('pick', () => this.onLook(id, pocket));
+    pocket.addEventListener('leave', () => this.onLeave());
     return pocket;
   }
 
@@ -79,10 +76,10 @@ export class Pockets {
 
   /** This trick does not help now. */
   shake(trick: TrickId): void {
-    this.pocketOf(trick)?.animate([{ rotate: '-7deg' }, { rotate: '7deg' }, { rotate: '0deg' }], 200);
+    this.buttonOf(trick)?.animate([{ rotate: '-7deg' }, { rotate: '7deg' }, { rotate: '0deg' }], 200);
   }
 
-  private pocketOf(trick: TrickId): HTMLButtonElement | undefined {
+  buttonOf(trick: TrickId): HTMLButtonElement | undefined {
     return this.buttons.find((button) => button.dataset.trick === trick);
   }
 

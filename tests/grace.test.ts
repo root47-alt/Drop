@@ -1,0 +1,56 @@
+/** Whoever hammers on a key to hurry a show must not answer what comes after it. */
+import { describe, expect, it } from 'vitest';
+import type { Mode } from '../src/engine/input.ts';
+import { Grace } from '../src/ui/grace.ts';
+
+/** A grace that has just begun, on a clock that only moves when it is told to. */
+function begun(mode: Mode) {
+  const time = { now: 0 };
+  const grace = new Grace({ mode }, () => time.now);
+  const pressAt = (ms: number): boolean => {
+    time.now = ms;
+    return grace.counts();
+  };
+  return { grace, pressAt };
+}
+
+describe('the grace after something new', () => {
+  it('lets a click through after a moment', () => {
+    const { pressAt } = begun('mouse');
+    expect(pressAt(100)).toBe(false);
+    expect(pressAt(150)).toBe(true);
+  });
+
+  it('makes a key wait for half a second', () => {
+    const { pressAt } = begun('keys');
+    expect(pressAt(400)).toBe(false);
+    expect(begun('keys').pressAt(500)).toBe(true);
+  });
+
+  it('never ends while somebody hammers', () => {
+    const { pressAt } = begun('keys');
+    for (let ms = 50; ms < 5000; ms += 200) expect(pressAt(ms)).toBe(false);
+  });
+
+  it('ends for whoever pressed once too early and then looks up', () => {
+    const { pressAt } = begun('keys');
+    expect(pressAt(300)).toBe(false);
+    expect(pressAt(700)).toBe(true);
+  });
+
+  it('begins again with every new thing', () => {
+    const { grace, pressAt } = begun('keys');
+    expect(pressAt(600)).toBe(true);
+    grace.begin();
+    expect(pressAt(700)).toBe(false);
+  });
+
+  it('lasts longer for something that takes a while to be seen', () => {
+    for (const mode of ['keys', 'mouse'] as const) {
+      const { grace, pressAt } = begun(mode);
+      grace.begin(700);
+      expect(pressAt(600)).toBe(false);
+      expect(pressAt(1000)).toBe(true);
+    }
+  });
+});

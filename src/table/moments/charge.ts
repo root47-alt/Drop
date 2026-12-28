@@ -14,6 +14,7 @@ const LAMPS_IN_A_CHASE = 8;
 /** All six pairs. The lamps chase each other, and the amps double. */
 export async function celebrateJackpot(table: CardTable, { meter }: Jackpot): Promise<void> {
   const { g, hud, mood, partners, sounds } = table;
+  table.isReleased = true;
   sounds.jackpot();
   mood.brace();
   partners.jump();
@@ -23,13 +24,14 @@ export async function celebrateJackpot(table: CardTable, { meter }: Jackpot): Pr
     await g.wait(45);
   }
   await hud.floats.fly('x2', [960, 700], hud.meter.ampsAt, 'times');
-  hud.meter.show(meter);
+  hud.meter.count(meter);
   await g.wait(260);
 }
 
 export async function sendToHerHead(table: CardTable, event: ToHerHead): Promise<void> {
   const { g, strand, hud, mood, sounds } = table;
   const { before, after, limit } = event;
+  table.isReleased = false;
   const onTheCable = strand.send() * 0.6;
   const inTheTube = fillingTime(before / limit, after / limit);
   mood.brace();

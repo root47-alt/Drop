@@ -36,6 +36,14 @@ export interface Lamp {
   dark: boolean;
   /** What a growing lamp has collected so far. */
   grown: number;
+  /** Her kiss under glass: it works twice for good, and nothing can happen to it any more. */
+  underGlass?: boolean;
+}
+
+/** Things for Watt's counter. */
+export interface Wares {
+  lamps: LampId[];
+  tricks: TrickId[];
 }
 
 /** One of your twelve pictures. */
@@ -89,6 +97,8 @@ export interface Round {
   /** The parts that pointed last. The same ones never point twice in a row. */
   pointedLast: string;
   meter: Meter;
+  /** Pictures you can see in her fan all round long. */
+  openPictures: PictureId[];
   /** Pairs you have made in this round, and the pictures that lie on the table. */
   pairs: number;
   onTable: Picture[];
@@ -105,6 +115,8 @@ export interface Round {
   talks: number;
   wordClaims: WordClaim[];
   rightWord: Word;
+  /** The number on the egg timer: it rings after so many pairs. 0: there is none on your string. */
+  timer: number;
   /** What tricks and gifts have changed in this round. */
   magic: Magic;
 }
@@ -114,7 +126,7 @@ export interface Magic {
   honest: boolean;
   /** You see who is lying about this card. */
   seesLies: boolean;
-  /** This part tells only the truth, for so many more cards. */
+  /** This part tells only the truth, so many more times. */
   sweet: Part | null;
   sweetCards: number;
   /** If you lose this round, half the charge still reaches her. */
@@ -135,6 +147,12 @@ export interface Shop {
   lamps: (LampId | null)[];
   trick: TrickId | null;
   sticker: StickerId | null;
+  /** What a deed has just brought: these goods wear a ribbon. */
+  fresh: Wares;
+  /** You have done something here. From now on Watt takes nothing away from under your nose. */
+  isTouched: boolean;
+  /** Watt has one of her kisses under glass. He sells them only after the week, one every evening. */
+  hasKiss: boolean;
   /** How often Watt has shown other goods. */
   rerolls: number;
   /** House rules for tomorrow: you choose one of these notes. */
@@ -177,6 +195,10 @@ export interface Stats {
   /** Rounds in which all four parts were caught. */
   fullConfessions: number;
   tricks: number;
+  /** Pictures that you have put a sticker on yourself. */
+  stuckOn: PictureId[];
+  /** Kisses under glass that you have bought. Every one is dearer than the last. */
+  kissesBought: number;
   fullString: boolean;
   /** She stayed sober, but less than a tenth was missing. */
   lostByLittle: boolean;
@@ -192,7 +214,9 @@ export interface Run {
   /** How hard it is, from 1 on. */
   tariff: number;
   /** What Watt can sell in this run. */
-  range: { lamps: LampId[]; tricks: TrickId[] };
+  range: Wares;
+  /** What a deed has just brought, until he puts it on his counter. */
+  fresh: Wares;
   phase: Phase;
   /** Somebody went to bed in the middle of it. */
   gaveUp?: boolean;
@@ -238,13 +262,16 @@ export type Choice =
   | { do: 'bribe'; part: Part }
   | { do: 'give up' }
   | { do: 'give'; socket: number }
-  | { do: 'trick'; trick: TrickId; card?: number; socket?: number; part?: Part }
+  /** `from`: the lipstick moves the kiss on this socket, if she has kissed more than one lamp. */
+  | { do: 'trick'; trick: TrickId; card?: number; socket?: number; part?: Part; from?: number }
   /** Nothing can save this night any more: she stays awake, and the morning comes at once. */
   | { do: 'call it a night' }
   | { do: 'buy lamp'; offer: number; socket: number }
   | { do: 'buy trick' }
   | { do: 'buy sticker'; picture: number }
   | { do: 'buy fuse' }
+  /** One of her kisses under glass, for the lamp in this socket. */
+  | { do: 'buy kiss'; socket: number }
   | { do: 'sell'; socket: number }
   | { do: 'swap'; from: number; to: number }
   | { do: 'reroll' }
@@ -276,7 +303,7 @@ export type Event =
   | { type: 'sticker'; sticker: StickerId; meter: Meter }
   | { type: 'fresh slips'; part: Part }
   | { type: 'free blackout' }
-  /** Something has saved you: the umbrella, or the lamp in this socket. */
+  /** Something has saved you: the umbrella on a picture (null), or the UFO in this socket. */
   | { type: 'umbrella'; socket: number | null }
   | { type: 'blackout'; canTalk: boolean }
   /** You hold it and may talk, for the `nth` time in this round. */
@@ -292,7 +319,9 @@ export type Event =
   | { type: 'burned down'; socket: number; lamp: LampId }
   | { type: 'gift'; socket: number; lamp: LampId }
   | { type: 'trick'; trick: TrickId; card?: number; socket?: number; part?: Part }
-  | { type: 'kiss moves'; kissed: number[] }
+  | { type: 'kiss moves'; kissed: number[]; to: number }
+  /** Watt has put a kiss under glass on this lamp. */
+  | { type: 'kiss under glass'; socket: number; lamp: LampId }
   /** `sentences`: so many things she says in her sleep. */
   | { type: 'she flops'; overload: number; dust: number; sentences: number }
   | { type: 'still sober'; takes: { socket: number; lamp: LampId }[]; dust: number }
@@ -307,4 +336,6 @@ export interface LampChange {
   dust: number;
   grown: number;
   broke: boolean;
+  /** An egg timer shows a new number. */
+  shows?: number;
 }

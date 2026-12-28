@@ -26,21 +26,24 @@ export const TRICKS = {
   photo: {
     name: t('Photo', 'Foto'),
     text: t(
-      'Say cheese! The silent parts point too, for this card.',
-      '¡Sonríe! Las partes calladas también señalan, en esta carta.',
+      'Say cheese! Now the rest of her points, too.',
+      '¡Sonríe! Ahora señalan también las partes que faltaban.',
     ),
     price: 2,
   },
   magnifier: {
     name: t('Magnifying glass', 'Lupa'),
-    text: t('You see who is lying about this card.', 'Ves quién miente en esta carta.'),
+    text: t(
+      'You see which tags in her fan are lies right now.',
+      'Ves qué papelitos de su abanico son mentira ahora.',
+    ),
     price: 3,
   },
   sugar: {
     name: t('Sugar water', 'Agua con azúcar'),
     text: t(
-      'One part of her tells only the truth for three cards.',
-      'Una parte de ella dice solo la verdad durante tres cartas.',
+      'One part of her tells the truth the next three times it points.',
+      'Una parte de ella dice la verdad las próximas tres veces que señale.',
     ),
     price: 2,
     target: 'part',
@@ -53,32 +56,38 @@ export const TRICKS = {
   gloves: {
     name: t('Rubber gloves', 'Guantes de goma'),
     text: t(
-      'If you lose this round, half the charge still reaches her.',
-      'Si pierdes esta ronda, la mitad de la carga igual le llega.',
+      'If you lose this round, half of your light still reaches her.',
+      'Si pierdes esta ronda, la mitad de tu luz igual le llega.',
     ),
     price: 3,
   },
   letter: {
     name: t('Love letter', 'Carta de amor'),
-    text: t('She takes the Blackout back, for certain.', 'Ella recibe de vuelta el Apagón, seguro.'),
+    text: t(
+      'She always takes the Blackout back, even with her fingers in her ears.',
+      'Ella siempre se queda con el Apagón, aunque se tape los oídos.',
+    ),
     price: 3,
     afterBlackout: true,
   },
   lipstick: {
     name: t('Lipstick', 'Labial'),
-    text: t('Her kiss moves to the lamp you choose.', 'Su beso se muda a la lámpara que elijas.'),
+    text: t('You move her kiss to another lamp.', 'Tú mueves su beso a otra lámpara.'),
     price: 3,
     target: 'socket',
   },
   cord: {
     name: t('Extension cord', 'Extensión'),
-    text: t('The next pair counts three times.', 'El próximo par cuenta triple.'),
+    text: t(
+      'The next pair counts three times. Its lies count only once.',
+      'El próximo par cuenta triple. Sus mentiras, solo una vez.',
+    ),
     price: 3,
     deed: 'overload',
   },
   box: {
     name: t('Box of bulbs', 'Caja de focos'),
-    text: t('Every lamp that is out lights up again.', 'Todas las lámparas apagadas se prenden otra vez.'),
+    text: t('Every lamp that is out lights up again.', 'Todas las lámparas apagadas se vuelven a prender.'),
     price: 2,
     deed: 'present',
   },
@@ -91,8 +100,8 @@ export const TRICKS = {
   alarm: {
     name: t('Alarm clock', 'Despertador'),
     text: t(
-      'All pairs go back into her fan. The charge stays.',
-      'Todos los pares vuelven a su abanico. La carga se queda.',
+      'All your pairs go back into her fan. Your light stays.',
+      'Todos tus pares regresan a su abanico. Tu luz se queda.',
     ),
     price: 4,
     deed: 'sleepTalk',

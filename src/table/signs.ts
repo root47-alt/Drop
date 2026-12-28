@@ -8,9 +8,13 @@ import { afterSwitch } from '../rules/odds.ts';
 import { houseRule, type HouseRuleId } from '../rules/houserules.ts';
 import type { Part, Run } from '../rules/model.ts';
 import { pairsBeforeTheSwitch } from '../rules/round.ts';
+import { touchedSocket } from '../rules/sockets.ts';
 import { Snow } from '../scenes/snow.ts';
 import { GLASS } from '../scenes/world.ts';
 import type { CardTable } from './cardtable.ts';
+import { stepReached } from './hud/headgauge.ts';
+import type { Step } from './hud/prize.ts';
+import { trueSum } from './truesum.ts';
 import { weatherOf } from './weather.ts';
 
 /** The power that is left while the contact is loose. */
@@ -63,9 +67,9 @@ export class Signs {
     const { g, strand } = this.table;
     g.world.full = isTonight('fullMoon') ? 1 : 0;
     g.world.dawn = isTonight('hurry') ? DAWN : 0;
-    strand.touched = isTonight('stickyFinger') ? 0 : null;
+    strand.touched = touchedSocket(run);
     this.showTheWeather(run);
-    this.contact(!isDarkCard(run));
+    this.contact(!isDarkCard(run) || run.phase === 'word'); // Only the card is taken in the dark.
   }
 
   private showTheWeather(run: Run): void {
@@ -101,23 +105,44 @@ export class Signs {
   /** Tricks you have used, for as long as they work. */
   private showTricks(run: Run): void {
     const { fan, hud } = this.table;
-    const { magic, claims } = run.table;
+    const { magic } = run.table;
     for (const card of magic.seen) fan.open(card);
     fan.tieBow(magic.bow);
-    const isCertain = ({ part }: { part: Part }): boolean =>
-      magic.seesLies || magic.honest || magic.sweet === part;
-    fan.judge(claims.filter(isCertain));
+    this.judgeTags(run);
     hud.meter.showTricks(magic);
   }
 
-  /** The charge at the switch, in the tube over her head. The decision to stop should not need a calculator. */
+  /**
+   * Nobody has to guess about these tags: she has had her present or her drink, or you look through the glass.
+   * `only`: this part has just pinned a tag, and all others stay as they are.
+   */
+  judgeTags({ phase, table: { magic, claims, wordClaims } }: Run, only?: Part): void {
+    const { fan, words } = this.table;
+    const isCertain = ({ part }: { part: Part }): boolean =>
+      (magic.seesLies || magic.honest || magic.sweet === part) && (!only || part === only);
+    if (phase === 'word') words.judge(wordClaims.filter(isCertain));
+    else fan.judge(claims.filter(isCertain));
+  }
+
+  /** The charge at the switch, in the tube over her head and beside the switch. The decision to stop should not need a calculator. */
   private showWhatWaits(run: Run): void {
     const { head, meter } = this.table.hud;
-    const prospect = afterSwitch(run);
-    head.promise(prospect.head);
     const missingPairs = pairsBeforeTheSwitch(run) - run.table.pairs;
-    if (missingPairs > 0) meter.showMissingPairs(missingPairs);
-    else meter.showProspect(prospect, run.limit, !isLastNight(run));
+    head.promise(afterSwitch(run).head);
+    meter.show(run);
+    meter.showMissing(run.limit - trueSum(run).head, run.round === run.rounds - 1);
+    if (missingPairs > 0) meter.prize.missingPairs(missingPairs);
+    else this.showPrize(run);
+  }
+
+  /** What stopping brings, and what the next goal needs. After the last night of the week nobody sells anything any more. */
+  private showPrize(run: Run): void {
+    const { prize } = this.table.hud.meter;
+    const { dust, next, head, watts } = afterSwitch(run);
+    if (!dust) return prize.clear();
+    const step = (times: number, brings: number): Step => ({ times, dust: isLastNight(run) ? null : brings });
+    const needs = next ? next.times * run.limit - (head - watts) : 0;
+    prize.steps(step(stepReached(head / run.limit), dust), next && step(next.times, next.dust), needs);
   }
 
   private update(dt: number): void {

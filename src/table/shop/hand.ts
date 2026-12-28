@@ -1,5 +1,6 @@
 /**
- * Your hand. It takes a lamp off the string, carries it past the others, and lets go: over a socket, or over Watt's drawer.
+ * Your hand. It takes a lamp off the string, carries it to another one, and lets go: over a socket, or over Watt's drawer.
+ * Two lamps change places, and all the others stay where they are. You see it before you let go.
  * Mouse and finger can drag, or press once to take and once to let go. Keys and pads take with OK, move, and let go with OK.
  */
 import { clamp, Spring } from '../../engine/ease.ts';
@@ -172,15 +173,15 @@ export class Hand {
 
   // ------------------------------------------------------------------ both
 
-  /** The gap in the string moves along, one neighbour after the other. */
+  /** The lamp that hangs there goes to where yours came from. The one before it goes back home first. */
   private moveTo(target: number): void {
-    const { run, mine } = this.counter;
-    const start = run.sockets.indexOf(this.held!.lamp);
-    const step = Math.sign(target - start);
-    for (let socket = start; socket !== target; socket += step) {
-      this.counter.perform({ do: 'swap', from: socket, to: socket + step });
-    }
-    if (step) this.counter.focus(mine.sockets[target]);
+    const { counter } = this;
+    const { lamp, home } = this.held!;
+    const socket = counter.run.sockets.indexOf(lamp);
+    if (socket === target) return;
+    if (socket !== home) counter.perform({ do: 'swap', from: socket, to: home });
+    if (target !== home) counter.perform({ do: 'swap', from: home, to: target });
+    counter.focus(counter.mine.sockets[target]);
   }
 
   private letGo(): void {

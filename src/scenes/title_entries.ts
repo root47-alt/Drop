@@ -7,12 +7,13 @@ import { h } from '../engine/dom.ts';
 import type { T } from '../engine/i18n.ts';
 import { weigh } from '../engine/words.ts';
 import type { Game } from '../game.ts';
-import { dailyOf, dayOf } from '../rules/daily.ts';
 import type { Run } from '../rules/model.ts';
 import { FIRST_PLAN, isNewcomer, newOnTheWall, type DayResult } from '../rules/profile.ts';
 import { stringKind } from '../rules/strings.ts';
 import { collectionPage } from '../table/collection.ts';
-import { mayStartAnew, resumeRun, startPlan } from '../table/flow.ts';
+import { dailyPage } from '../table/daily.ts';
+import { todayOf } from '../table/daily/today.ts';
+import { resumeRun, startPlan } from '../table/flow.ts';
 import { inWatts } from '../table/numbers.ts';
 import { startPage } from '../table/start.ts';
 import { doodlePic, lettering } from '../ui/parts.ts';
@@ -27,8 +28,6 @@ export interface TitleActions {
   leaveFor: (scene: Scene) => void;
   /** Another page on the same curtain. Nothing goes dark. */
   turnTo: (scene: Scene) => void;
-  /** Something lies over the title for a while. */
-  open: (page: () => Promise<void>) => void;
   options: () => void;
   credits: () => void;
   quit: (button: HTMLElement) => void;
@@ -100,10 +99,9 @@ const play = (title: TitleActions): Entry => ({
   pick: () => title.turnTo(startPage),
 });
 
-/** The run of the day. The first try counts, and every further one is for fun. */
+/** The run of the day has a page of its own. */
 function tonight(g: Game, title: TitleActions): Entry {
-  const { day, start, tariff, fullMoon } = dailyOf(dayOf(new Date()));
-  const result = g.data.profile.days[day];
+  const { start, tariff, fullMoon, result } = todayOf(g);
   const kind = { string: g.tr(stringKind(start).name), n: tariff };
   return {
     text: TITLE.daily,
@@ -111,10 +109,7 @@ function tonight(g: Game, title: TitleActions): Entry {
     icon: 'moon',
     go: 'daily',
     look: { eyes: 'wide', ant: 'twitch', wings: 'calm' },
-    pick: () =>
-      title.open(async () => {
-        if (await mayStartAnew(g)) title.leaveFor(startPlan({ start, tariff, day }));
-      }),
+    pick: () => title.turnTo(dailyPage),
   };
 }
 

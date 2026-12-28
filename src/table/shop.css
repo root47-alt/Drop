@@ -27,8 +27,13 @@
   left: 745px;
   top: 12px;
   transition:
-    left 0.3s,
-    top 0.3s;
+    left 0.2s,
+    top 0.2s;
+}
+/* You want to read something about a lamp of yours there: it moves over to the newspaper. */
+:root:has(.sp-closeup.of-my-string) .fr-deeds {
+  left: 2px;
+  top: 270px;
 }
 .sp {
   position: absolute;
@@ -100,6 +105,9 @@
 }
 .sp-hints .sp-lamp {
   opacity: 0.5;
+}
+.sp-hints .sp-lamp.too-dear {
+  opacity: 0.26;
 }
 .sp-works-with {
   position: absolute;

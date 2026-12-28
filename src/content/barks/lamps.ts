@@ -19,7 +19,7 @@ import {
 /** The first time in a run that a lamp does something. Plain bulbs do not get a line, and some lamps never do a thing. */
 export const firstFlare: Partial<Record<LampId, Bark>> = {
   eye: {
-    say: t("That one's LOOKING at me. Make it stop.", 'Esa me está MIRANDO. Dile que pare.'),
+    say: t("That one's LOOKING at me. Make it stop.", 'Esa se me queda VIENDO. Dile que ya le pare.'),
     pose: SHY,
   },
   radio: {

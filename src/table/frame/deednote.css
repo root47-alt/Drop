@@ -29,13 +29,28 @@
   font: 400 44px/1 var(--num);
   color: #1d7a4a;
 }
-.fr-deed p {
+.fr-deed .what {
   margin-top: 6px;
-  font-size: 34px;
+  font-size: 32px;
   line-height: 1.08;
+  text-wrap: pretty;
 }
-.fr-deed .later {
-  font-size: 30px;
-  text-wrap: balance;
+/* The thing itself, with its name. */
+.fr-deed-brings {
+  --big: 104px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+.fr-deed-brings p {
+  display: grid;
+}
+.fr-deed-brings small {
+  font: 400 28px/1 var(--num);
+  color: #d9155a;
+}
+.fr-deed-brings b {
+  font: 400 36px/1 var(--num);
   color: #4b2a86;
 }

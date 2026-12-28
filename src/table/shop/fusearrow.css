@@ -1,0 +1,31 @@
+/* Chalk, like the lines from a lamp to the ones that it works with. */
+.sp-fuse-arrow {
+  inset: 0;
+  pointer-events: none;
+  display: none;
+}
+.sp-fuse-arrow.there {
+  display: block;
+  animation: sp-draw-arrow 0.7s 0.5s ease-in-out backwards;
+}
+@keyframes sp-draw-arrow {
+  from {
+    clip-path: polygon(100% 34%, 100% 34%, 100% 100%, 100% 100%);
+  }
+  to {
+    clip-path: polygon(0 34%, 100% 34%, 100% 100%, 0 100%);
+  }
+}
+.sp-fuse-arrow path {
+  fill: none;
+  stroke: #fff3dc;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 2 15;
+  filter: drop-shadow(0 0 5px #ff3d8b);
+}
+.sp-fuse-arrow .point {
+  stroke-width: 7;
+  stroke-dasharray: none;
+}

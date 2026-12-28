@@ -1,12 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { canTalk } from '../../src/rules/claims.ts';
-import { HOUSE_RULE_IDS, houseRule, payFor } from '../../src/rules/houserules.ts';
+import { HOUSE_RULE_IDS, houseRule, payFor, possibleRules } from '../../src/rules/houserules.ts';
 import { lampKind } from '../../src/rules/lamps.ts';
 import type { Choice, Event, Run } from '../../src/rules/model.ts';
-import { finishRound, LIMITS, NIGHTS, startNight } from '../../src/rules/night.ts';
+import { dustWith, finishRound, LIMITS, limitWith, NIGHTS, startNight } from '../../src/rules/night.ts';
 import { randomFrom, rollBelow } from '../../src/rules/random.ts';
 import { choices, newRun, play } from '../../src/rules/run.ts';
 import { sellingPrice } from '../../src/rules/shop.ts';
+import { touchedSocket, workingLamp } from '../../src/rules/sockets.ts';
+import { limitFactor } from '../../src/rules/tariffs.ts';
 import { STRING_IDS } from '../../src/rules/strings.ts';
 import { listen, tableWith } from './table.ts';
 
@@ -140,6 +142,16 @@ describe('a night', () => {
   it('every night asks for more than the one before', () => {
     for (let night = 1; night < NIGHTS; night++) expect(LIMITS[night]).toBeGreaterThan(LIMITS[night - 1]);
   });
+
+  it('"a quarter more" is a quarter more, and every other house rule and tariff keeps its word as well', () => {
+    const factors = [...HOUSE_RULE_IDS.map((id) => houseRule(id).limit ?? 1), limitFactor(3), limitFactor(8)];
+    const run = tableWith(['moon']);
+    for (const factor of factors) {
+      for (const limit of LIMITS) expect(String(limit * factor)).toMatch(/^\d\d?0*$/);
+    }
+    run.tariff = 3;
+    expect(limitWith(run, [])).toBe(LIMITS[3] * limitFactor(3));
+  });
 });
 
 describe('house rules', () => {
@@ -181,6 +193,32 @@ describe('house rules', () => {
   });
 });
 
+describe('what she writes on her notes', () => {
+  it('nothing that would change nothing', () => {
+    const run = tableWith(['moon']);
+    expect(possibleRules(run, 6)).not.toContain('cleanBacks');
+    run.pictures[0].sticker = 'bolt';
+    expect(possibleRules(run, 6)).toEqual(HOUSE_RULE_IDS);
+    run.tariff = 5;
+    expect(possibleRules(run, 6)).not.toContain('coldStart');
+    run.sockets = [null, null];
+    expect(possibleRules(run, 6)).not.toContain('stickyFinger');
+  });
+
+  it('the hardest rules only later in the week, and always enough for two notes with two rules', () => {
+    const run = tableWith(['moon']);
+    expect(possibleRules(run, 1)).not.toContain('twoBlackouts');
+    for (let night = 0; night < NIGHTS; night++)
+      expect(possibleRules(run, night).length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('her finger lies on the first lamp, wherever it hangs', () => {
+    const run = tableWith([null, 'red', 'rose']);
+    run.tonight = ['stickyFinger'];
+    expect([touchedSocket(run), workingLamp(run, 1), workingLamp(run, 2)?.id]).toEqual([1, null, 'rose']);
+  });
+});
+
 describe('notes with house rules', () => {
   const inTheShopAfterNight = (night: number, tariff = 1): Run => {
     const run = tableWith(['moon', 'ghost']);
@@ -209,6 +247,33 @@ describe('notes with house rules', () => {
     expect(run.tonight).toEqual(['cleanBacks']);
     expect(run.dust).toBe(payFor(['cleanBacks']));
     expect(run.dust).toBeGreaterThan(0);
+  });
+
+  it('each of them knows its own watts and its own dust', () => {
+    const run = inTheShopAfterNight(3);
+    run.shop!.notes = [['openBook'], ['fullMoon', 'hurry']];
+    const [kind, nasty] = run.shop!.notes;
+    expect([limitWith(run, []), limitWith(run, kind)]).toEqual([LIMITS[4], LIMITS[4] * 1.25]);
+    expect([dustWith(run, kind), dustWith(run, nasty)]).toEqual([0, payFor(nasty)]);
+    for (const note of [0, 1]) {
+      const promised = limitWith(run, run.shop!.notes[note]);
+      const later = structuredClone(run);
+      play(later, { do: 'choose note', note });
+      play(later, { do: 'next night' });
+      expect(later.limit).toBe(promised);
+    }
+  });
+
+  it('for the last night dust is worth nothing: there every dust makes her a twentieth weaker', () => {
+    const run = inTheShopAfterNight(NIGHTS - 2);
+    run.shop!.notes = [['kissyNight'], ['hurry']];
+    const [kind, nasty] = run.shop!.notes;
+    expect([dustWith(run, nasty), limitWith(run, kind)]).toEqual([0, LIMITS[NIGHTS - 1]]);
+    expect(limitWith(run, nasty)).toBeCloseTo(LIMITS[NIGHTS - 1] * 0.85, -3);
+    const { dust } = run;
+    play(run, { do: 'choose note', note: 1 });
+    play(run, { do: 'next night' });
+    expect([run.dust, run.stats.paidNotes]).toEqual([dust, 0]);
   });
 
   it('when the same night comes again, there is nothing to choose and nothing to earn', () => {

@@ -1,44 +1,66 @@
 /**
- * The first runs teach the game while they are played: a white paper says what matters right now, and stays until you
- * have chosen. Every lesson comes once in a lifetime, and there are never two at the same time.
+ * The first runs teach the game while they are played: a white paper says what matters right now. Every lesson comes
+ * once in a lifetime, at its moment, and there are never two at the same time. In the very first night the table itself
+ * fills up bit by bit as well (lessons/arrivals.ts).
  * The sentences: src/content/lessons.ts. Which one comes when: src/table/lessons/plan.ts.
  */
 import type { LessonId } from '../content/lessons.ts';
 import { TABLE } from '../content/table.ts';
+import type { Event } from '../rules/model.ts';
 import { afterSwitch } from '../rules/odds.ts';
+import { BRIBE } from '../rules/round.ts';
 import { askForChoice } from './asking.ts';
 import type { CardTable } from './cardtable.ts';
 import { isDeedNoteUp } from './frame/deednote.ts';
+import { Arrivals } from './lessons/arrivals.ts';
+import { HelpButton } from './lessons/helpbutton.ts';
 import { LessonPaper } from './lessons/paper.ts';
 import { placeOf } from './lessons/places.ts';
-import { canWait, nextLesson, temptation } from './lessons/plan.ts';
+import { nextLesson, temptation } from './lessons/plan.ts';
 import { amount } from './numbers.ts';
 import type { Step } from './steps.ts';
+import type { Side } from './voice/bubbleart.ts';
 import './lessons.css';
 
-/** Whoever chooses faster than this (in seconds) has not read the paper. It comes back once. */
-const TIME_TO_READ = 1.5;
-const CHANCES = 2;
+/** These talk about something that is gone as soon as you have chosen. */
+const ABOUT_THIS_CHOICE: ReadonlySet<LessonId> = new Set<LessonId>(['take', 'word', 'bribe', 'give']);
+/** When one of these begins, nobody reads any more. */
+const BIG_MOMENTS: ReadonlySet<Event['type']> = new Set<Event['type']>([
+  ...(['blackout', 'words', 'jackpot', 'to her head', 'she flops', 'still sober', 'lights out'] as const),
+]);
+/** Outside of your turn the game goes on by itself, so many seconds after everybody has read the paper. */
+const A_LITTLE_LONGER = 1.5;
 
 interface OnTheTable {
   id: LessonId;
   paper: LessonPaper;
-  since: number;
+  side: Side;
 }
 
 export class Lessons {
+  private readonly arrivals: Arrivals;
   private now: OnTheTable | null = null;
-  /** Counts the choices, because a paper may still be waiting for its turn when you have already chosen. */
+  /** Counts your turns, because a paper may still be waiting for hers when you have already chosen. */
   private turn = 0;
-  /** The last round in which something was taught that could have waited. */
-  private taughtInRound = 0;
-  private fuseIsGone = false;
+  private isYourTurn = false;
+  private lastTurnWithPaper = -1;
+  /** What your last choice has set off. */
+  private events: readonly Event[] = [];
 
-  constructor(private readonly table: CardTable) {}
+  constructor(private readonly table: CardTable) {
+    this.arrivals = new Arrivals(table);
+    new HelpButton(table);
+  }
 
   /** All steps of a choice are known before the first one is shown. */
   prepare(steps: readonly Step[]): void {
-    if (steps.some(({ event }) => event.type === 'still sober')) this.fuseIsGone = true;
+    this.events = steps.map(({ event }) => event);
+  }
+
+  /** Right before a step is shown. */
+  before(step: Step): void {
+    this.arrivals.before(step);
+    if (BIG_MOMENTS.has(step.event.type)) this.putAway();
   }
 
   /** Robots do not read. */
@@ -49,10 +71,8 @@ export class Lessons {
   /** What there is to learn before the next choice. */
   get next(): LessonId | null {
     if (this.isRobot) return null;
-    const { run } = this.table;
-    const { rounds } = run.stats;
-    const isEnough = rounds === 1 || rounds === this.taughtInRound;
-    return nextLesson({ run, fuseIsGone: this.fuseIsGone }, (id) => this.isKnown(id), isEnough);
+    const isRested = this.lastTurnWithPaper < this.turn;
+    return nextLesson({ run: this.table.run, events: this.events }, (id) => this.isKnown(id), isRested);
   }
 
   /** Is there a paper to read right now? */
@@ -60,15 +80,37 @@ export class Lessons {
     return !!this.now;
   }
 
+  /** The side of her head where a paper lies. */
+  get side(): Side | undefined {
+    return this.now?.side;
+  }
+
   /** It is your turn. If something is new, a paper explains it, as soon as there is nothing else to read. */
   async open(): Promise<void> {
+    const { g, voice, run } = this.table;
+    this.arrivals.settle(run);
     const id = this.next;
     const turn = ++this.turn;
+    this.isYourTurn = true;
     if (!id) return;
-    const { g, voice } = this.table;
     await voice.untilQuiet();
     await g.dir.until(() => !isDeedNoteUp(g));
-    if (turn === this.turn) this.lay(id);
+    if (!this.isYourTurn || turn !== this.turn) return;
+    this.lastTurnWithPaper = turn;
+    this.lay(id);
+  }
+
+  /** You have chosen. Whoever is still reading may finish that, while the game goes on. */
+  close(): void {
+    this.isYourTurn = false;
+    const { now } = this;
+    if (!now) return;
+    const { g } = this.table;
+    g.first(keyOf(now.id));
+    g.store();
+    if (ABOUT_THIS_CHOICE.has(now.id)) return this.putAway();
+    now.paper.letGo();
+    void g.dir.until(() => g.dir.now > now.paper.readAt).then(() => this.now === now && this.putAway());
   }
 
   /** A lesson outside of your turn. Tells whether there is something new to read. */
@@ -78,40 +120,58 @@ export class Lessons {
     return true;
   }
 
+  /** The same, and the game waits until it has been read. A click goes on. */
+  async tell(id: LessonId): Promise<void> {
+    if (!this.explain(id)) return;
+    const { dir } = this.table.g;
+    const { readAt } = this.now!.paper;
+    dir.hold();
+    await dir.until(() => dir.hurried || dir.now > readAt + A_LITTLE_LONGER);
+    this.finish();
+  }
+
+  /** What the paper was about is over. */
+  finish(): void {
+    this.close();
+    this.putAway();
+  }
+
+  /** You have clicked beside everything, and a paper is still open. */
+  nudge(): void {
+    this.now?.paper.nudge();
+  }
+
   private lay(id: LessonId): void {
     const { table } = this;
-    const { g, hud, run } = table;
+    const moment = { run: table.run, events: this.events };
+    const place = placeOf(id, table, moment);
+    this.putAway();
     this.now = {
       id,
-      paper: new LessonPaper(g, hud.el, id, this.values(), placeOf(id, table)),
-      since: g.dir.now,
+      paper: new LessonPaper(table.g, table.hud.el, id, this.values(), place),
+      side: place.side,
     };
-    if (canWait(id)) this.taughtInRound = run.stats.rounds;
+  }
+
+  private putAway(): void {
+    this.now?.paper.leave();
+    this.now = null;
   }
 
   /** What stands in the gaps of the sentences (src/content/lessons.ts). */
   private values(): Record<string, string | number> {
     const { g, run } = this.table;
     const tempted = temptation(run)?.part;
+    const { dust, next } = afterSwitch(run);
     return {
       n: amount(run.limit),
+      night: run.night + 1,
       rounds: run.rounds,
-      times: afterSwitch(run).next?.times ?? 2,
+      times: next?.times ?? 2,
+      dust: (next?.dust ?? dust) - dust,
+      bribe: BRIBE,
       more: tempted ? g.tr(TABLE.oneMoreLie[tempted]) : '',
     };
-  }
-
-  /** You have chosen, so the paper has done its work. */
-  close(): void {
-    this.turn++;
-    const { now } = this;
-    if (!now) return;
-    const { g } = this.table;
-    now.paper.leave();
-    this.now = null;
-    const wasRead = g.dir.now - now.since > TIME_TO_READ;
-    if (wasRead || g.tally(keyOf(now.id)) >= CHANCES) g.first(keyOf(now.id));
-    g.store();
   }
 
   private isKnown(id: LessonId): boolean {

@@ -6,11 +6,18 @@ import { t } from '../content/t.ts';
 import type { T } from '../engine/i18n.ts';
 import type { LampId } from './lamps.ts';
 import type { Run } from './model.ts';
+import { NIGHTS } from './night.ts';
+import type { Profile } from './profile.ts';
+
+/** How a run can be over. Whoever wins may stay up, and then it is over a second time. */
+export type Finish = 'lost' | 'won' | 'stayed up';
 
 export interface EndingKind {
   /** What the collection says about a picture that is still missing. */
   hint: T;
-  /** Can a run that was played like this end in this picture? */
+  /** It belongs to runs that are over in this way. */
+  after: Finish | 'everything else';
+  /** What else must be true of such a run. */
   fits: (run: Run) => boolean;
 }
 
@@ -22,37 +29,41 @@ const VERY_LATE = 10;
 
 const nightOf = ({ night }: Run): number => night + 1;
 const lampsOf = ({ sockets }: Run): LampId[] => sockets.flatMap((lamp) => (lamp ? [lamp.id] : []));
+const always = (): boolean => true;
 
-const isLost = ({ phase, stats }: Run): boolean => phase === 'lost' && !stats.won;
-const isWon = ({ phase }: Run): boolean => phase === 'won';
-/** Won, and then lost some night after the seventh. */
-const wentOn = ({ phase, stats }: Run): boolean => phase === 'lost' && stats.won;
+const finishOf = ({ phase, stats }: Run): Finish =>
+  phase === 'won' ? 'won' : stats.won ? 'stayed up' : 'lost';
 
-/** In every group the last one fits every run of that group. */
+/** After every finish the last one is the plain one: it fits every such run. */
 export const ENDINGS = {
   // ---- she takes your lamps
   goodnight: {
-    hint: t('Give up and go to bed.', 'Ríndete y vete a dormir.'),
-    fits: (run) => isLost(run) && !!run.gaveUp,
+    hint: t('Win a night, then give up and go to bed.', 'Gana una noche, luego ríndete y vete a dormir.'),
+    after: 'lost',
+    fits: (run) => !!run.gaveUp && nightOf(run) > 1,
   },
   window: {
     hint: t('Lose on the very first night.', 'Pierde en la primerísima noche.'),
-    fits: (run) => isLost(run) && nightOf(run) === 1,
+    after: 'lost',
+    fits: (run) => !run.gaveUp && nightOf(run) === 1,
   },
   sleep: {
     hint: t('Lose on the last night. So close.', 'Pierde en la última noche. Por tan poquito.'),
-    fits: (run) => isLost(run) && nightOf(run) === 7,
+    after: 'lost',
+    fits: (run) => !run.gaveUp && nightOf(run) === NIGHTS,
   },
   stairs: {
     hint: t(
       `Lose with ${LOTS_OF_DUST} dust or more in your jar.`,
       `Pierde con ${LOTS_OF_DUST} de polvo o más en tu frasco.`,
     ),
-    fits: (run) => isLost(run) && run.dust >= LOTS_OF_DUST,
+    after: 'lost',
+    fits: (run) => run.dust >= LOTS_OF_DUST,
   },
   lightsout: {
     hint: t('Lose a run.', 'Pierde una partida.'),
-    fits: isLost,
+    after: 'lost',
+    fits: always,
   },
   // ---- she sleeps, seven nights in a row
   bzzt: {
@@ -60,47 +71,56 @@ export const ENDINGS = {
       `Win the last night with ${FAR_TOO_MUCH_LIGHT} times what she can take.`,
       `Gana la última noche con ${FAR_TOO_MUCH_LIGHT} veces lo que ella aguanta.`,
     ),
-    fits: (run) => isWon(run) && run.head >= FAR_TOO_MUCH_LIGHT * run.limit,
+    after: 'won',
+    fits: (run) => run.head >= FAR_TOO_MUCH_LIGHT * run.limit,
   },
   moonrise: {
-    hint: t('Win with the Moon on your string.', 'Gana con la Luna en tu guirnalda.'),
-    fits: (run) => isWon(run) && lampsOf(run).includes('moon'),
+    hint: t('Win with the Moon on your string.', 'Gana con la Luna en tu serie de luces.'),
+    after: 'won',
+    fits: (run) => lampsOf(run).includes('moon'),
   },
   specimen: {
     hint: t(
       `Win with ${FEW_LAMPS} lamps or fewer on your string.`,
-      `Gana con ${FEW_LAMPS} lámparas o menos en tu guirnalda.`,
+      `Gana con ${FEW_LAMPS} lámparas o menos en tu serie de luces.`,
     ),
-    fits: (run) => isWon(run) && lampsOf(run).length <= FEW_LAMPS,
+    after: 'won',
+    fits: (run) => lampsOf(run).length <= FEW_LAMPS,
   },
   threadbare: {
     hint: t(
       `Win a run in which Watt got ${NEARLY_A_WING} dust from you.`,
       `Gana una partida en la que Watt recibió ${NEARLY_A_WING} de polvo de ti.`,
     ),
-    fits: (run) => isWon(run) && run.stats.paid >= NEARLY_A_WING,
+    after: 'won',
+    fits: (run) => run.stats.paid >= NEARLY_A_WING,
   },
   wrapped: {
-    hint: t('Win with eight lamps on your string.', 'Gana con ocho lámparas en tu guirnalda.'),
-    fits: (run) => isWon(run) && lampsOf(run).length === 8,
+    hint: t('Win with eight lamps on your string.', 'Gana con ocho lámparas en tu serie de luces.'),
+    after: 'won',
+    fits: (run) => lampsOf(run).length === 8,
   },
   winner: {
     hint: t('Win a run.', 'Gana una partida.'),
-    fits: isWon,
+    after: 'won',
+    fits: always,
   },
   // ---- one more
   oldmaids: {
     hint: t(`Stay up until night ${VERY_LATE}.`, `Quédate hasta la noche ${VERY_LATE}.`),
-    fits: (run) => wentOn(run) && nightOf(run) >= VERY_LATE,
+    after: 'stayed up',
+    fits: (run) => nightOf(run) >= VERY_LATE,
   },
   onemore: {
     hint: t('Win, and stay up for one more.', 'Gana, y quédate para una más.'),
-    fits: wentOn,
+    after: 'stayed up',
+    fits: always,
   },
   // ---- the door, not the window
   knock: {
     hint: t('It comes when you have seen all the others.', 'Llega cuando ya viste todos los demás.'),
-    fits: () => false,
+    after: 'everything else',
+    fits: always,
   },
 } satisfies Record<string, EndingKind>;
 
@@ -108,10 +128,39 @@ export type EndingId = keyof typeof ENDINGS;
 export const ENDING_IDS = Object.keys(ENDINGS) as EndingId[];
 export const endingKind = (id: EndingId): EndingKind => ENDINGS[id];
 
-/** A picture that this player has not seen yet comes first, so there is a new one as often as possible. */
-export function endingOf(run: Run, seen: readonly EndingId[]): EndingId {
-  const fitting = ENDING_IDS.filter((id) => endingKind(id).fits(run));
-  return fitting.find((id) => !seen.includes(id)) ?? fitting[0];
+/** All pictures that a run could end in. */
+const picturesFor = (run: Run): EndingId[] =>
+  ENDING_IDS.filter((id) => endingKind(id).after === finishOf(run) && endingKind(id).fits(run));
+
+/** Everything but the plain one. */
+const specialPicturesFor = (run: Run): EndingId[] => picturesFor(run).slice(0, -1);
+
+/** What this player knows about the pictures: those already seen, and those that an earlier run has earned. */
+type Wall = Pick<Profile, 'endings' | 'earned'>;
+
+/**
+ * The very first win is always the plain one: a winner. After that something new goes first, if there is anything:
+ * what is special about this run, then what an earlier run has earned, then the plain picture.
+ */
+export function endingOf(run: Run, { endings: seen, earned }: Wall): EndingId {
+  const pictures = picturesFor(run);
+  const plain = pictures.at(-1)!;
+  if (plain === 'winner' && !seen.includes('winner')) return 'winner';
+  const special = specialPicturesFor(run).find((id) => !seen.includes(id));
+  const waiting = earned.find((id) => endingKind(id).after === finishOf(run));
+  return special ?? waiting ?? (seen.includes(plain) ? pictures[0] : plain);
+}
+
+/** One picture for every run: whatever else was special about this one comes after another run that is over in the same way. */
+export const alsoEarnedBy = (run: Run, seen: readonly EndingId[]): EndingId[] =>
+  specialPicturesFor(run).filter((id) => !seen.includes(id));
+
+/** A picture that nobody has to lose for, and that is still to be earned. */
+export function nextPicture({ endings, earned }: Wall): EndingId | null {
+  const comesByItself = [...endings, ...earned, 'knock'];
+  const isWorthPlayingFor = (id: EndingId): boolean =>
+    endingKind(id).after !== 'lost' && !comesByItself.includes(id);
+  return ENDING_IDS.find(isWorthPlayingFor) ?? null;
 }
 
 /** She comes once more when everything else has happened. */

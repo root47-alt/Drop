@@ -10,7 +10,7 @@ import {
 } from './claims.ts';
 import { answersOf, fire, strengthOf, type Occasion } from './flares.ts';
 import { isTonight } from './houserules.ts';
-import { lampKind, type LampId } from './lamps.ts';
+import { chooseKisses } from './kisses.ts';
 import type {
   Card,
   Claim,
@@ -28,7 +28,7 @@ import { finishRound } from './night.ts';
 import { PICTURES } from './pictures.ts';
 import { pickSome, rollBelow, shuffle } from './random.ts';
 import { allFreshSlips, useSlips } from './slips.ts';
-import { isLit, litSockets, workingLamp } from './sockets.ts';
+import { isLit } from './sockets.ts';
 import { stickerKind, type StickerId } from './stickers.ts';
 import { firstCardIsFree } from './tariffs.ts';
 
@@ -53,8 +53,9 @@ const NO_MAGIC: Magic = {
 
 export function dealRound(session: Session): void {
   const { run, tell } = session;
-  burnDown(session);
+  const kissedLast = run.table.kissed;
   run.table = newRound(run);
+  run.table.kissed = chooseKisses(run, kissedLast);
   run.phase = 'card';
   run.stats.rounds++;
   tell({ type: 'deal', round: run.round, kissed: run.table.kissed });
@@ -63,8 +64,10 @@ export function dealRound(session: Session): void {
 }
 
 function newRound(run: Run): Round {
+  const fan = dealFan(run);
   return {
-    fan: dealFan(run),
+    fan,
+    openPictures: fan.flatMap(({ picture, open }) => (picture && open ? [picture.id] : [])),
     claims: [],
     slips: allFreshSlips(run),
     pointedLast: '',
@@ -73,14 +76,22 @@ function newRound(run: Run): Round {
     onTable: [],
     quiet: 0,
     caught: [],
-    kissed: chooseKisses(run),
+    kissed: [],
     free: firstCardIsFree(run.tariff) && !isTonight(run, 'coldStart'),
     returned: 0,
     talks: 0,
     wordClaims: [],
     rightWord: 'mine',
+    timer: windUpTheTimer(run),
     magic: { ...NO_MAGIC, seen: [] },
   };
+}
+
+/** An egg timer rings after so many pairs: when you may flip the switch, and before you have them all. */
+function windUpTheTimer(run: Run): number {
+  if (!run.sockets.some((lamp) => lamp?.id === 'timer')) return 0;
+  const soonest = pairsBeforeTheSwitch(run);
+  return soonest + rollBelow(run.random, PICTURES_IN_HER_FAN - soonest);
 }
 
 function dealFan(run: Run): Card[] {
@@ -96,39 +107,6 @@ function dealFan(run: Run): Card[] {
   const blackouts = isTonight(run, 'twoBlackouts') ? 2 : 1;
   for (let n = 0; n < blackouts; n++) fan.push({ picture: null, open: false });
   return fan;
-}
-
-/** Lamps that work without a moment of their own, and work twice when kissed. */
-const WORTH_A_KISS: readonly LampId[] = ['fairy', 'mirror', 'toast', 'cuckoo', 'plasma'];
-
-/**
- * She kisses lamps that have something to do, and never the same one twice in a row.
- * On the very first round she has not thought of it yet.
- */
-function chooseKisses(run: Run): number[] {
-  if (run.stats.rounds === 0) return [];
-  const kissedLast = run.table.kissed;
-  const count = 1 + (isTonight(run, 'kissyNight') ? 1 : 0) + (isLit(run, 'kisses') ? 1 : 0);
-  const useful = run.sockets.flatMap((_, socket) => {
-    if (kissedLast.includes(socket)) return [];
-    const lamp = workingLamp(run, socket);
-    const isUseful = lamp && (WORTH_A_KISS.includes(lamp.id) || Object.keys(lampKind(lamp.id).on).length > 0);
-    return isUseful ? [socket] : [];
-  });
-  return pickSome(run.random, useful, count);
-}
-
-/** Candles live for a few rounds only. */
-function burnDown({ run, tell }: Session): void {
-  run.sockets.forEach((lamp, socket) => {
-    if (!lamp || !lampKind(lamp.id).burnsFor) return;
-    if (lamp.grown > 0) {
-      lamp.grown--;
-      return;
-    }
-    run.sockets[socket] = null;
-    tell({ type: 'burned down', socket, lamp: lamp.id });
-  });
 }
 
 export function shuffleAndPoint({ run, tell }: Session): void {
@@ -155,15 +133,17 @@ export function takeCard(session: Session, card: number): void {
   run.stats.cards++;
   tell({ type: 'reveal', card, blackouts: blackoutsIn(round), claims: round.claims });
   if (!round.magic.honest) spendSlips(session, round.claims);
+  sugarMelts(round.magic, round.claims);
   round.magic.honest = false;
-  sugarMelts(round.magic);
   if (picture) takePicture(session, card, picture);
   else takeBlackout(session, wasFree);
 }
 
-function sugarMelts(magic: Magic): void {
-  if (!magic.sweet || --magic.sweetCards > 0) return;
-  magic.sweet = null;
+/** Sugar water works a few times, and only a time at which the sweet part points is one. */
+function sugarMelts(magic: Magic, claims: readonly { part: Part }[]): void {
+  if (!claims.some(({ part }) => part === magic.sweet)) return;
+  magic.sweetCards--;
+  if (magic.sweetCards === 0) magic.sweet = null;
 }
 
 function spendSlips({ run, tell }: Session, used: readonly { part: Part; lie: boolean }[]): void {
@@ -213,7 +193,7 @@ function countPair(session: Session, picture: Picture, how: Occasion): void {
   const times =
     round.magic.nextPairCounts +
     (sticker === 'bell' ? 1 : 0) +
-    (round.pairs === 4 ? strengthOf(run, 'toast') : 0) +
+    (round.pairs === 4 ? 2 * strengthOf(run, 'toast') : 0) +
     (run.pairsTonight % 3 === 0 ? strengthOf(run, 'cuckoo') : 0);
   round.magic.nextPairCounts = 1;
   for (let nth = 1; nth <= times; nth++) {
@@ -335,17 +315,20 @@ function takeBlackout(session: Session, free: boolean): void {
 const shownWordClaims = ({ wordClaims }: Round): Omit<WordClaim, 'lie'>[] =>
   wordClaims.map(({ part, word }) => ({ part, word }));
 
-/** An umbrella on a picture saves you once, and so does a UFO that has not flown tonight. */
+/** The umbrella on a picture saves you from one Blackout. Without it a UFO does, once a night, and twice if it is kissed. */
 function isSaved({ run, tell }: Session): boolean {
-  const { magic } = run.table;
-  const ufo = litSockets(run).find((at) => {
-    const lamp = workingLamp(run, at);
-    return lamp?.id === 'ufo' && lamp.grown > 0;
-  });
-  if (magic.umbrella) magic.umbrella = false;
-  else if (ufo !== undefined) run.sockets[ufo]!.grown = 0;
-  else return false;
-  tell({ type: 'umbrella', socket: ufo ?? null });
+  const round = run.table;
+  if (round.magic.umbrella) {
+    round.magic.umbrella = false;
+    tell({ type: 'umbrella', socket: null });
+    return true;
+  }
+  const socket = run.sockets.findIndex((lamp) => lamp?.id === 'ufo');
+  const ufo = run.sockets[socket];
+  if (!ufo || ufo.grown >= strengthOf(run, 'ufo')) return false;
+  ufo.grown++;
+  round.returned++;
+  tell({ type: 'umbrella', socket });
   return true;
 }
 
@@ -357,6 +340,7 @@ export function sayWord(session: Session, word: Word | null): void {
   if (word) round.talks++;
   tell({ type: 'word', word, works, claims: round.wordClaims });
   if (!round.magic.honest) spendSlips(session, round.wordClaims);
+  sugarMelts(round.magic, round.wordClaims);
   if (!works) {
     loseRound(session);
     return;

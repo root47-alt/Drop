@@ -96,7 +96,6 @@ describe('what is worth talking about', () => {
 
   it('the UFO that takes the Blackout away', () => {
     const run = tableWith(['ufo']);
-    run.sockets[0]!.grown = 1;
     layCards(run, ...FAN);
     letPoint(run, ['eyes', 3]);
     expect(weightOf('flare.ufo', takeCard(run, 'blackout'))).toBe('always');

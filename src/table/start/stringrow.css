@@ -3,7 +3,7 @@
   position: absolute;
   left: 0;
   top: calc(118px + var(--nth) * 122px);
-  width: 850px;
+  width: 640px;
   height: 118px;
   pointer-events: auto;
   cursor: pointer;
@@ -17,7 +17,7 @@
 }
 .sr-stroke {
   position: absolute;
-  left: 424px;
+  left: 240px;
   top: -4px;
   opacity: 0;
   transform: scaleX(0.4);
@@ -33,21 +33,22 @@
 }
 .sr-tag {
   position: absolute;
-  left: 436px;
+  left: 252px;
   top: 10px;
-  width: 396px;
+  width: 366px;
   height: 114px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 12px 30px 16px 34px;
+  gap: 6px;
+  padding: 12px 20px 16px 30px;
   background: 0 0 / 100% 100% no-repeat;
   rotate: calc((var(--nth) - 3) * 0.4deg);
   transition: transform 0.14s cubic-bezier(0.2, 1.6, 0.4, 1);
 }
 .sr-tag b {
   flex: 1;
+  min-width: 0;
   font: 400 36px/0.94 var(--num);
   color: #17101f;
   text-wrap: balance;
@@ -72,9 +73,9 @@
 /* Next to the lamps, on the same cable. */
 .sr-extra {
   position: absolute;
-  left: 288px;
-  top: 14px;
-  height: 92px;
+  left: 156px;
+  top: 16px;
+  height: 84px;
   rotate: 4deg;
 }
 .sr.locked .sr-extra {
@@ -102,4 +103,14 @@
 }
 .sr.chosen .sr-tag {
   transform: translateX(8px) scale(1.04);
+}
+/* Only the cable, for a string that is still to come. */
+.sr.empty {
+  opacity: 0.55;
+  pointer-events: none;
+}
+.sr.empty > span {
+  position: absolute;
+  left: 24px;
+  top: 6px;
 }

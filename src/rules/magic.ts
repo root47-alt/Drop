@@ -4,10 +4,10 @@ import { fire } from './flares.ts';
 import type { Choice, Part, Run, Session } from './model.ts';
 import { pointAtWordsAgain, sayWord, shownClaims, shuffleAndPoint } from './round.ts';
 import { drawsALie } from './slips.ts';
-import { isLit } from './sockets.ts';
+import { isKissed, isLit, litSockets } from './sockets.ts';
 import type { TrickId } from './tricks.ts';
 
-const CARDS_WITH_SUGAR = 3;
+const TIMES_WITH_SUGAR = 3;
 
 type TrickChoice = Extract<Choice, { do: 'trick' }>;
 
@@ -38,13 +38,13 @@ export function useTrick(session: Session, choice: TrickChoice): void {
   run.stats.tricks++;
   tell({ ...choice, type: 'trick' });
   fire(session, 'trick');
-  then?.(session);
+  then?.(session, choice);
 }
 
 /** What a trick changes at once, and what happens because of it. */
 interface TrickEffect {
   change?: (run: Run, choice: TrickChoice) => void;
-  then?: (session: Session) => void;
+  then?: (session: Session, choice: TrickChoice) => void;
 }
 
 const TRICK_EFFECTS: Record<TrickId, TrickEffect> = {
@@ -66,7 +66,7 @@ const TRICK_EFFECTS: Record<TrickId, TrickEffect> = {
   sugar: {
     change: (run, { part }) => {
       const { table } = run;
-      Object.assign(table.magic, { sweet: part, sweetCards: CARDS_WITH_SUGAR });
+      Object.assign(table.magic, { sweet: part, sweetCards: TIMES_WITH_SUGAR });
       table.claims = table.claims.map((claim) =>
         claim.part === part ? pointAtCard(run, part, false) : claim,
       );
@@ -81,10 +81,10 @@ const TRICK_EFFECTS: Record<TrickId, TrickEffect> = {
   },
   letter: { then: (session) => sayWord(session, null) },
   lipstick: {
-    change: ({ table }, { socket }) => {
-      table.kissed = [socket!, ...table.kissed.slice(1)];
+    change: ({ table }, { socket, from = table.kissed[0] }) => {
+      table.kissed = table.kissed.map((kissed) => (kissed === from ? socket! : kissed));
     },
-    then: ({ run, tell }) => tell({ type: 'kiss moves', kissed: run.table.kissed }),
+    then: ({ run, tell }, { socket }) => tell({ type: 'kiss moves', kissed: run.table.kissed, to: socket! }),
   },
   cord: {
     change: ({ table }) => {
@@ -103,8 +103,8 @@ const TRICK_EFFECTS: Record<TrickId, TrickEffect> = {
   },
   alarm: {
     change: ({ table }) => {
-      const pairs = table.onTable.map((picture) => ({ picture, open: picture.sticker === 'corner' }));
-      table.fan.push(...pairs);
+      const { onTable, openPictures } = table;
+      table.fan.push(...onTable.map((picture) => ({ picture, open: openPictures.includes(picture.id) })));
       table.onTable = [];
     },
     then: shuffleAndPoint,
@@ -137,10 +137,13 @@ export function canUse(run: Run, trick: TrickId): boolean {
     case 'alarm':
       return onTable.length > 0;
     case 'lipstick':
-      return run.sockets.some((lamp, socket) => lamp && !lamp.dark && !kissed.includes(socket));
+      return kissed.length > 0 && lampsToKiss(run).length > 0;
     default:
       return pairs >= 0;
   }
 }
+
+/** Lamps to which her kiss can move. */
+export const lampsToKiss = (run: Run): number[] => litSockets(run).filter((socket) => !isKissed(run, socket));
 
 export const PARTS_TO_SWEETEN = (run: Run): Part[] => speakingParts(run);

@@ -1,19 +1,24 @@
-/* The evening paper, small on the counter and large before your eyes. */
+/* The evening paper: folded on the counter, and whole before your eyes. */
 .sp-news {
-  position: relative;
-  flex: none;
-  align-self: center;
-  width: 340px;
-  height: 396px;
-  padding: 20px 20px;
+  left: 18px;
+  top: 282px;
+  width: 336px;
+  height: 200px;
+  padding: 14px 20px;
   color: var(--ink);
-  background-size: 100% 100%;
-  rotate: -2deg;
+  background: 0 0 / 100% 100% no-repeat;
+  rotate: -1.2deg;
 }
-/* With two notes above it only the masthead can be seen. While you look at it, it comes up. */
 .sp-news.sel {
-  translate: 0 min(-26px, var(--lift));
-  z-index: 2;
+  filter: drop-shadow(3px 0 0 var(--pink)) drop-shadow(-3px 0 0 var(--pink)) drop-shadow(0 3px 0 var(--pink))
+    drop-shadow(0 -3px 0 var(--pink));
+}
+.sp-news .kc {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  color: var(--ink);
+  background: #fff5e2;
 }
 .sp-masthead {
   display: block;
@@ -25,8 +30,8 @@
 .sp-photo {
   position: relative;
   display: block;
-  margin: 8px auto 0;
-  background: center / cover no-repeat;
+  margin: 6px auto 0;
+  background: 50% 34% / cover no-repeat;
   filter: saturate(0.75);
 }
 .sp-front .tm-page {

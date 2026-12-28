@@ -106,7 +106,7 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
     ),
     lampTree: t(
       "the lamps i take home don't light up. a tree has no outlets. i hang them up anyway.",
-      'las lámparas que me llevo no prenden. un árbol no tiene enchufes. igual las cuelgo.',
+      'las lámparas que me llevo no prenden. un árbol no tiene contactos. igual las cuelgo.',
     ),
     lampReturn: t(
       'i always mean to bring them back. then it gets light.',
@@ -124,7 +124,7 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
     ),
     ending: t(
       'the neighbor falls asleep before every ending. i tell the floor who did it.',
-      'el vecino se duerme antes de todos los finales. yo le cuento al piso quién fue.',
+      'el vecino siempre se queda dormido antes del final. yo le cuento al piso quién fue.',
     ),
     shoes: t(
       'the neighbor carries his shoes up the stairs, so nobody wakes up. i clap very quietly.',

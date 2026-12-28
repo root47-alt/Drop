@@ -11,7 +11,7 @@ export const twoAtOnce: Barks = {
       pose: STARTLED,
     },
     {
-      say: t('One lie is an accident. Two are a CHOIR.', 'Una mentira es un accidente. Dos son un CORO.'),
+      say: t('One lie is an accident. This is a CHOIR.', 'Una mentira es un accidente. Esto ya es un CORO.'),
       pose: HURT,
     },
     {
@@ -27,7 +27,10 @@ export const twoAtOnce: Barks = {
   ],
   dizzy: [
     {
-      write: t("that was half of me. you're getting good.", 'esa era la mitad de mí. vas aprendiendo.'),
+      write: t(
+        "that was a good part of me. you're getting better.",
+        'esa era buena parte de mí. vas aprendiendo.',
+      ),
       pose: SOFT,
     },
   ],
@@ -65,12 +68,12 @@ export const allFour: Barks = {
 export const inARow: Barks = {
   cool: [
     { say: t('My lies have a LEAK.', 'Mis mentiras tienen una FUGA.'), pose: SHY },
-    { say: t("You're on a roll. Get OFF it.", 'Andas en racha. BÁJATE.'), pose: STRICT },
+    { say: t("You're on a roll. Get OFF it.", 'Andas en racha. Ya BÁJALE.'), pose: STRICT },
     {
       say: t("Somebody's helping you. Is it the TOASTER?", 'Alguien te está ayudando. ¿Es el TOSTADOR?'),
       pose: SHY,
     },
-    { say: t("Stop catching those. I'm running LOW.", 'Ya no las pesques. Me quedan POCAS.'), pose: HURT },
+    { say: t("Stop catching those. I'm running LOW.", 'Ya no las atrapes. Me quedan POCAS.'), pose: HURT },
     {
       say: t(
         'I had one good lie left. I was SAVING it.',
@@ -81,7 +84,7 @@ export const inARow: Barks = {
   ],
   giggly: [
     {
-      say: t("You're good at this. That part's TRUE.", 'Esto se te da bien. Eso sí es VERDAD.'),
+      say: t("You're good at this. That part's TRUE.", 'Qué bien te sale esto. Eso sí es VERDAD.'),
       pose: STARTLED,
     },
     {
@@ -93,7 +96,7 @@ export const inARow: Barks = {
     {
       write: t(
         "you catch them all. it's nice, when somebody listens.",
-        'las pescas todas. qué bonito es que alguien escuche.',
+        'las atrapas todas. qué bonito es que alguien escuche.',
       ),
       pose: SOFT,
     },

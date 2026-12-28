@@ -4,9 +4,11 @@
   --amps: #ff5c9f;
   --dust: #d3edb4;
 }
+/* Isolated: whatever lies on top here still lies below the pages that open, like the pause. */
 .tb {
   position: absolute;
   inset: 0;
+  isolation: isolate;
   font-family: var(--body);
   color: var(--cream);
 }
@@ -69,9 +71,9 @@
 .tb-night,
 .tb-slips {
   position: absolute;
-  left: 26px;
-  width: 372px;
-  padding: 26px 32px 28px;
+  left: 14px;
+  width: 384px;
+  padding: 26px 32px 28px 46px;
   color: var(--ink);
   background-size: 100% 100%;
   background-repeat: no-repeat;
@@ -86,10 +88,17 @@
 .tb-slips h3 {
   color: #4b2a86;
 }
+/* The number of the night and its moons. Two house rules below them just fit above the notebook. */
+.tb-night header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+}
 .tb-moons {
   display: flex;
-  gap: 10px;
-  margin: 12px 0 4px;
+  gap: 9px;
 }
 .tb-moons i {
   width: 34px;
@@ -106,9 +115,9 @@
   box-shadow: 0 0 0 4px #ff3d8b;
 }
 .tb-rule {
-  margin-top: 12px;
+  margin-top: 10px;
   font-size: 28px;
-  line-height: 1.08;
+  line-height: 1.05;
 }
 .tb-rule b {
   display: block;
@@ -116,6 +125,7 @@
   color: var(--lip);
 }
 .tb-slip {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -154,6 +164,50 @@
 }
 .tb-slip:is(.must-lie, .must-be-true).hot {
   background: #ffe08a;
+}
+
+/* A row that can be pressed: this part of her takes dust, or gets the sugar. */
+.tb-ask {
+  position: absolute;
+  inset: 0 -12px 0 -10px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+/* Somebody has drawn a ring round it with a pink pen. */
+.tb-ask .ring {
+  position: absolute;
+  inset: -11px -10px -11px -20px;
+  width: auto;
+  height: auto;
+  opacity: 0;
+}
+.tb-ask.sel .ring {
+  opacity: 1;
+}
+/* The price hangs on the edge of the page. */
+.tb-ask .sp-tag {
+  right: -58px;
+  top: 4px;
+  padding: 5px 10px 9px 32px;
+  font-size: 42px;
+  transform: rotate(-3deg);
+  transform-origin: 20px 50%;
+  transition: transform 0.12s;
+}
+.tb-ask:nth-child(odd) .sp-tag {
+  transform: rotate(2deg);
+}
+.tb-ask .sp-jar {
+  width: 30px;
+  height: 40px;
+}
+.tb-ask.sel .sp-tag {
+  background-image: var(--on);
+  transform: rotate(-8deg) scale(1.12);
+}
+.tb-ask.too-dear .sp-tag {
+  filter: brightness(0.62) saturate(0.5);
 }
 
 /* ---- pockets, dust, fuse ---- */
@@ -241,9 +295,9 @@
 .tb-meter {
   position: absolute;
   isolation: isolate;
-  left: 1500px;
-  top: 606px;
-  width: 396px;
+  left: 1490px;
+  top: 598px;
+  width: 416px;
   text-align: center;
   font-family: var(--num);
   text-shadow: 0 4px 0 var(--ink);
@@ -259,41 +313,85 @@
   height: 236px;
   background: radial-gradient(closest-side, rgba(7, 5, 11, 0.72) 45%, transparent);
 }
-.tb-charge {
+/* Whatever does not fit is made smaller in hud/meter.ts, around its middle. */
+.tb-numbers {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.tb-charge,
+.tb-watts {
+  display: flex;
+  flex: none;
   align-items: baseline;
-  justify-content: center;
-  gap: 6px;
   line-height: 1;
+  white-space: nowrap;
+}
+.tb-charge {
+  gap: 6px;
 }
 .tb-charge b {
   display: inline-block;
-  font-size: 112px;
+  font-size: 100px;
 }
 .tb-charge u {
   text-decoration: none;
-  font-size: 52px;
+  font-size: 48px;
 }
 .tb-charge s {
   text-decoration: none;
-  font-size: 44px;
+  font-size: 42px;
   margin: 0 6px;
   opacity: 0.8;
 }
-.tb-charge .volts,
-.tb-charge .volts + u {
+.tb-charge .volts {
   color: var(--volts);
 }
-.tb-charge .amps,
-.tb-charge .amps + u {
+.tb-charge .amps {
   color: var(--amps);
 }
 .tb-watts {
-  font-size: 54px;
-  line-height: 1;
+  gap: 14px;
+  font-size: 56px;
+}
+.tb-watts b {
+  font-weight: 400;
+}
+.tb-watts u {
+  margin-left: 10px;
+  text-decoration: none;
 }
 .tb-meter.enough .tb-watts {
   color: #ffd23d;
+}
+/* "x9" and the lamps that do it, when the switch goes down. */
+.tb-bylamps {
+  display: inline-flex;
+  color: #ff9cc4;
+}
+.tb-bylamps i {
+  align-self: center;
+  width: 30px;
+  height: 60px;
+  margin: -8px -4px -4px 0;
+  background: center bottom / contain no-repeat;
+}
+.tb-bylamps i:nth-of-type(odd) {
+  rotate: 6deg;
+}
+/* What she still needs to fall asleep. On the very first night it waits for the gauge over her head. */
+.tb-missing {
+  height: 34px;
+  font-size: 32px;
+  line-height: 34px;
+  opacity: 0.8;
+}
+.tb[data-missing~='head'] .tb-missing {
+  visibility: hidden;
+}
+.tb-missing.last {
+  color: #ff8fbe;
+  opacity: 1;
 }
 .tb-meter.enough .tb-switch:enabled {
   animation: tb-enough 0.9s ease-in-out infinite alternate;
@@ -309,7 +407,7 @@
 /* What the next lie brings that you catch: a paper tag like the ones on her cards. */
 .tb-row {
   position: absolute;
-  right: -8px;
+  right: 4px;
   top: -40px;
   display: flex;
   align-items: baseline;
@@ -366,11 +464,11 @@
 }
 .tb-switch span {
   position: absolute;
-  left: 214px;
-  top: 33%;
-  width: 176px;
+  left: 212px;
+  top: 28%;
+  width: 196px;
   transform: translateY(-50%);
-  font: 400 60px/0.94 var(--num);
+  font: 400 46px/1 var(--num);
   text-shadow:
     0 4px 0 var(--ink),
     0 0 14px #000;
@@ -402,11 +500,14 @@
 /* What stopping brings now, and the next goal. Or: how many pairs are missing. */
 .tb-prize {
   position: absolute;
-  left: 214px;
-  top: 334px;
-  width: 200px;
+  left: 218px;
+  top: 340px;
+  width: 190px;
   text-align: left;
-  font: 400 40px/1.05 var(--num);
+  font: 400 38px/1.02 var(--num);
+}
+.tb-prize .needs {
+  font-size: 30px;
 }
 .tb-prize p {
   display: flex;
@@ -421,7 +522,7 @@
   color: var(--dust);
 }
 .tb-prize .next {
-  opacity: 0.55;
+  opacity: 0.7;
 }
 .tb .jar {
   display: inline-block;
@@ -455,8 +556,8 @@
 .tb-switch,
 .tb-pockets,
 .tb-labels,
-.tb-charge,
-.tb-watts {
+.tb-numbers,
+.tb-prize {
   transition: filter 0.05s;
 }
 .tb.dark .tb-night,
@@ -472,36 +573,44 @@
   opacity: 0;
   transition: opacity 0.5s;
 }
-.tb.dark .tb-charge,
-.tb.dark .tb-watts {
+.tb.dark .tb-numbers,
+.tb.dark .tb-prize {
   filter: brightness(0.6);
 }
 
 /* ---- your pictures ---- */
-.tb-volts {
+/* Their volts, and beside them the sticker that you have put on. */
+.tb-mine {
   position: absolute;
   left: 0;
   top: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  transition: transform 0.18s;
+}
+.tb-mine .volts {
   padding: 2px 12px 4px;
   font: 400 32px/1 var(--num);
   color: var(--ink);
   background: #ffd23d;
   border: 4px solid var(--ink);
   border-radius: 14px;
-  transition: transform 0.18s;
 }
-.tb-volts b {
+.tb-mine b {
   font-size: 38px;
 }
-.tb-volts i {
-  font-style: normal;
-  color: #d9155a;
-  margin-left: 6px;
+.tb-mine .sticker {
+  width: 62px;
+  height: 62px;
+  margin: -14px 0;
+  background: center / contain no-repeat;
+  rotate: 7deg;
 }
 /* She has wiped the cards: tonight no sticker works. */
-.no-stickers .tb-volts i {
-  color: #8d7a4a;
-  text-decoration: line-through;
+.no-stickers .sticker {
+  filter: grayscale(1);
+  opacity: 0.45;
 }
 
 /* ---- words that jump up ---- */
@@ -535,6 +644,10 @@
 }
 .tb-float.big {
   font-size: 120px;
+  color: #ffc861;
+}
+.tb-float.verdict {
+  font-size: 88px;
   color: #ffc861;
 }
 .tb-float.small {
@@ -573,22 +686,31 @@
   background: center / contain no-repeat;
   filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.5));
 }
+/* Below her fingers and above your own cards. */
 .tb-sign {
   position: absolute;
   left: 500px;
   width: 920px;
-  top: 874px;
+  top: 893px;
   text-align: center;
-  font: 400 36px/1 var(--num);
+  font: 400 32px/1 var(--num);
   color: var(--warm);
   -webkit-text-stroke: 11px var(--ink);
   paint-order: stroke fill;
 }
-/* What is at stake with the two words takes two lines. The won pairs lie to the right of them. */
+/* What is at stake with the two words, and below it what else you can do. The notebook ends on the left of it, and the won pairs begin on the right. */
 .tb-sign.low {
-  text-wrap: balance;
-  top: 958px;
+  left: 430px;
+  width: 1010px;
+  top: 968px;
   font-size: 44px;
+}
+.tb-sign small {
+  display: block;
+  margin-top: 10px;
+  font-size: 30px;
+  color: var(--cream);
+  -webkit-text-stroke-width: 9px;
 }
 
 /* ---- what can be chosen ---- */
@@ -602,6 +724,7 @@
 .tb-tip {
   position: absolute;
   z-index: 3;
+  width: 380px;
   padding: 28px 34px 32px;
   color: var(--ink);
   background: 0 0 / 100% 100% no-repeat;
@@ -609,13 +732,26 @@
   line-height: 1.12;
   animation: tb-drop 0.16s ease-out;
 }
-.tb-tip b {
+.tb-tip > b {
   display: block;
   font: 400 42px/1 var(--num);
   color: #4b2a86;
 }
 .tb-tip p {
   margin-top: 10px;
+}
+/* Volts and amps look as they do on the meter. */
+.tb-tip p b {
+  margin-right: 4px;
+  font: 400 38px/0.9 var(--num);
+  -webkit-text-stroke: 8px var(--ink);
+  paint-order: stroke fill;
+}
+.tb-tip .volts {
+  color: var(--volts);
+}
+.tb-tip .amps {
+  color: var(--amps);
 }
 .tb-tip .lie {
   color: #d9155a;
@@ -627,6 +763,25 @@
   margin-top: 18px;
   padding-top: 14px;
   border-top: 3px dotted rgba(75, 42, 134, 0.35);
+}
+/* One line about something on the table. It waits a moment, so that nothing flickers under a mouse that only passes by. */
+.tb-tip.short {
+  width: 310px;
+  padding: 24px 32px 28px;
+  font-size: 30px;
+  animation-delay: 0.2s;
+  animation-fill-mode: backwards;
+  pointer-events: none;
+}
+.tb-tip.short p {
+  margin: 0;
+}
+/* About one of your pictures. */
+.tb-tip.low {
+  width: max-content;
+  padding-block: 20px 24px;
+  text-align: center;
+  white-space: nowrap;
 }
 .tb-yes {
   display: block;
@@ -658,53 +813,9 @@
 }
 .tb.aiming .tb-sign {
   color: #ff8fbe;
-  font-size: 60px;
-  top: 852px;
+  font-size: 64px;
+  top: 966px;
 }
-.tb-ring {
-  position: absolute;
-  width: 170px;
-  height: 170px;
-  margin: -85px 0 0 -85px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-}
-.tb-ring::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border: 8px dashed #fff3dc;
-  border-radius: 50%;
-  animation: tb-turn 9s linear infinite;
-  filter: drop-shadow(0 0 4px #000);
-}
-.tb-ring i {
-  position: absolute;
-  left: 50%;
-  top: -34px;
-  width: 74px;
-  height: 74px;
-  margin-left: -37px;
-  border-radius: 50%;
-  border: 5px solid var(--ink);
-  background: #1a1033 center / 78% no-repeat;
-}
-.tb-ring.sel::before {
-  border-color: #ff3d8b;
-  inset: -10px;
-}
-.tb-ring.sel i {
-  background-color: #ff3d8b;
-  scale: 1.15;
-}
-@keyframes tb-turn {
-  to {
-    transform: rotate(1turn);
-  }
-}
-
 /* ---- the two words ---- */
 .tb-bubble {
   position: absolute;
@@ -741,15 +852,22 @@
   position: absolute;
   left: 0;
   right: 0;
-  top: -62px;
+  top: -92px;
   display: flex;
   justify-content: center;
+  align-items: flex-end;
   gap: 6px;
 }
 .tb-bubble canvas {
   width: 104px;
-  height: 125px;
+  height: 148px;
   animation: tb-pop 0.22s cubic-bezier(0.2, 1.9, 0.4, 1) backwards;
+}
+/* All four parts of her can point at the same word. */
+.tb-bubble canvas:first-child:nth-last-child(4),
+.tb-bubble canvas:first-child:nth-last-child(4) ~ canvas {
+  width: 88px;
+  height: 126px;
 }
 .tb-bubble canvas:nth-child(odd) {
   rotate: -4deg;
@@ -770,12 +888,29 @@
   opacity: 0.35;
   transform: scale(0.9);
 }
+/* Where the second bubble would be. */
 .tb-giveup {
   position: absolute;
-  left: 760px;
-  top: 930px;
-  width: 400px;
+  left: 1130px;
+  top: 612px;
+  width: 372px;
   text-align: center;
+}
+.tb-giveup[inert] {
+  opacity: 0;
+}
+.tb-giveup:not([inert]) {
+  animation: tb-pop 0.3s cubic-bezier(0.2, 1.7, 0.4, 1) backwards;
+}
+/* While you hold the Blackout, a letter in your pocket is worth more than any word. */
+.tb.duel button.tb-trick:not(.idle, .sel) {
+  animation: tb-beckon 0.7s infinite alternate ease-in-out;
+}
+@keyframes tb-beckon {
+  to {
+    border-color: #ff8fbe;
+    transform: scale(1.09) rotate(3deg);
+  }
 }
 @keyframes tb-pop {
   from {

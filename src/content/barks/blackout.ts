@@ -92,7 +92,7 @@ export const lostSome: Barks = {
       pose: { ...BLANK, hands: 'chin' },
     },
     {
-      say: t('Wave, lampy.~ Those were YOUR volts.', 'Despídete, lamparita.~ Eran TUS voltios.'),
+      say: t('Wave, lampy.~ Those were YOUR volts.', 'Despídete, lamparita.~ Eran TUS volts.'),
       pose: { ...LAUGHING, hands: 'wave' },
     },
     { say: t("And who's going to tell the LAMPS?", '¿Y quién les va a decir a las LÁMPARAS?'), pose: SMUG },
@@ -110,7 +110,7 @@ export const lostMuch: Barks = {
       pose: { ...SMUG, hands: 'point' },
     },
     {
-      say: t('The neighbor just looked UP.', 'El vecino acaba de mirar para ARRIBA.'),
+      say: t('The neighbor just looked UP.', 'El vecino acaba de voltear para ARRIBA.'),
       pose: { ...STARTLED, hands: 'hush' },
     },
     {

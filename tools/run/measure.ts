@@ -1,7 +1,7 @@
 /**
  * Robots play the main game, and this counts what happens.
  *
- *   node tools/run/measure.ts 200 blind reader builder expert   whole runs of each robot
+ *   node tools/run/measure.ts 200 newcomer reader builder expert   whole runs of each robot
  *   node tools/run/measure.ts 200 expert tariff=3 from=5000     another tariff, other seeds
  *   node tools/run/measure.ts 200 expert new                    only what a new player can find
  *   node tools/run/measure.ts 200 reader limits=60,150,400,1000,2300,5500,13000   other nights
@@ -10,19 +10,12 @@
  */
 import { LAMP_IDS, LAMPS, PLAIN_LAMPS, type LampId } from '../../src/rules/lamps.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
-import { LIMITS, NIGHTS } from '../../src/rules/night.ts';
+import { NIGHTS } from '../../src/rules/night.ts';
 import { newRun, play } from '../../src/rules/run.ts';
 import type { StringId } from '../../src/rules/strings.ts';
 import { TRICK_IDS, TRICKS, type TrickId } from '../../src/rules/tricks.ts';
+import { isKind, isOver, kindsIn, KINDS, optionIn, useLimitsIn, type Kind } from './kinds.ts';
 import { newRobot, think, type Robot } from './robots.ts';
-
-type Kind = 'blind' | 'reader' | 'builder' | 'expert';
-const KINDS: Record<Kind, [Robot['reads'], Robot['buys']]> = {
-  blind: ['blind', 'random'],
-  reader: ['well', 'random'],
-  builder: ['glance', 'well'],
-  expert: ['well', 'well'],
-};
 
 /** The lamps somebody looks for who wants to win in a certain way. */
 const WAYS: Record<string, LampId[]> = {
@@ -122,7 +115,7 @@ function playRun(seed: number, kind: Kind, tally: Tally, { tariff, start, onlyNe
   const tricks = onlyNew ? TRICK_IDS.filter((id) => !(TRICKS[id] as { deed?: string }).deed) : TRICK_IDS;
   const run: Run = newRun(seed, { tariff, start, lamps, tricks: tricks as TrickId[] });
   const robot = newRobot(...KINDS[kind], seed + 17, wants);
-  for (let moves = 0; run.phase !== 'won' && run.phase !== 'lost' && moves < 5000; moves++) {
+  while (!isOver(run)) {
     if (run.phase === 'shop') tally.shopMoves++;
     if (run.phase === 'word') tally.words++;
     play(run, think(run, robot), note);
@@ -215,21 +208,17 @@ function reportLamps(runs: number, kind: Kind, settings: Settings): void {
 
 function main(): void {
   const args = process.argv.slice(2);
-  const option = (key: string): string | undefined =>
-    args.find((arg) => arg.startsWith(`${key}=`))?.slice(key.length + 1);
   const runs = Number(args[0] ?? 100);
   const settings: Settings = {
-    tariff: Number(option('tariff') ?? 1),
-    from: Number(option('from') ?? 1000),
-    start: (option('start') ?? 'leftovers') as StringId,
+    tariff: Number(optionIn(args, 'tariff') ?? 1),
+    from: Number(optionIn(args, 'from') ?? 1000),
+    start: (optionIn(args, 'start') ?? 'leftovers') as StringId,
     onlyNew: args.includes('new'),
     wants: [],
   };
-  const limits = option('limits');
-  if (limits) LIMITS.splice(0, LIMITS.length, ...limits.split(',').map(Number));
-  const kinds = args.filter((arg): arg is Kind => arg in KINDS);
+  useLimitsIn(args);
   if (args.includes('lamps')) {
-    reportLamps(runs, kinds[0] ?? 'reader', settings);
+    reportLamps(runs, args.find(isKind) ?? 'reader', settings);
     return;
   }
   if (args.includes('ways')) {
@@ -243,7 +232,7 @@ function main(): void {
     }
     return;
   }
-  for (const kind of kinds.length ? kinds : (Object.keys(KINDS) as Kind[])) {
+  for (const kind of kindsIn(args)) {
     const tally = new Tally();
     for (let index = 0; index < runs; index++) playRun(settings.from + index, kind, tally, settings);
     report(kind, tally);

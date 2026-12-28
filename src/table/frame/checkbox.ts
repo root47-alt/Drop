@@ -17,5 +17,11 @@ export function checkbox(isDone: boolean): HTMLElement {
     2,
     INK,
   );
-  return h('i', { html: svg(100, 100, box + (isDone ? doodle('tick', GREEN, 13, 2) : '')) });
+  return h('i', { html: svg(100, 100, box + (isDone ? tick(GREEN) : '')) });
 }
+
+/** Only the tick. It has a white edge, so that it can lie across a picture. */
+export const tickMark = (): HTMLElement =>
+  h('i.fr-tick', { html: svg(100, 100, tick('#fff6e6', 24) + tick(GREEN)) });
+
+const tick = (colour: string, thick = 13): string => doodle('tick', colour, thick, 2);
