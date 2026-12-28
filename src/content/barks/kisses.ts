@@ -6,6 +6,7 @@ import {
   BEAMING,
   LAUGHING,
   STRICT,
+  HURT,
   SHY,
   STARTLED,
   BLANK,
@@ -110,6 +111,27 @@ export const kissedOut: Barks = {
     {
       write: t('sorry. it comes back tomorrow.', 'perdón. mañana vuelve.'),
       pose: SOFT,
+    },
+    {
+      say: t(
+        'Mommy kissed it goodnight. It took her SERIOUSLY.',
+        'Mami le dio el beso de buenas noches. Se lo tomó en SERIO.',
+      ),
+      pose: SMUG,
+    },
+    {
+      say: t(
+        'It FAINTED. Mommy has that effect on lamps.',
+        'Se DESMAYÓ. Mami les provoca eso a las lámparas.',
+      ),
+      pose: BEAMING,
+    },
+    {
+      say: t(
+        "That was Mommy's favorite. For a whole ten MINUTES.",
+        'Era la favorita de Mami. Desde hace diez MINUTOS.',
+      ),
+      pose: HURT,
     },
   ],
 };

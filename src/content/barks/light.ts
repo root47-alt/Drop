@@ -1,19 +1,7 @@
 /** What she says when light goes to her head. */
 import { t } from '../t.ts';
 import type { Barks } from '../barks.ts';
-import {
-  SMUG,
-  BEAMING,
-  LAUGHING,
-  STRICT,
-  HURT,
-  SHY,
-  STARTLED,
-  BLANK,
-  SOFT,
-  AMAZED,
-  CONTENT,
-} from './faces.ts';
+import { SMUG, BEAMING, LAUGHING, STRICT, HURT, STARTLED, BLANK, SOFT, AMAZED, CONTENT } from './faces.ts';
 
 /** Hardly any light. She has had more of it from a soup. */
 export const littleLight: Barks = {
@@ -118,42 +106,29 @@ export const goodLight: Barks = {
   ],
 };
 
-/** More than half of what she can take, in one go. */
+/** More than half of what she can take, in one go. After that she is dizzy, however clear she was before. */
 export const muchLight: Barks = {
-  cool: [
-    {
-      say: t('Never talk with your HEAD full.', 'Con la CABEZA llena no se habla.'),
-      pose: STARTLED,
-    },
-    {
-      say: t("Mommy didn't even CHEW that.", 'Mami ni siquiera lo MASTICÓ.'),
-      pose: STARTLED,
-    },
+  always: [
+    { say: t('Never talk with your HEAD full.', 'Con la CABEZA llena no se habla.'), pose: AMAZED },
+    { say: t("Mommy didn't even CHEW that.", 'Mami ni siquiera lo MASTICÓ.'), pose: AMAZED },
     {
       say: t('Did anybody get the number of that LIGHT?', '¿Alguien le vio las PLACAS a esa luz?'),
       pose: AMAZED,
     },
     {
       say: t("Hello, CEILING.~ I've heard so much about you.", 'Hola, TECHO.~ Me han hablado mucho de ti.'),
-      pose: AMAZED,
+      pose: CONTENT,
     },
     {
       say: t("I'm fine! I'm fine! Where are my FEET?", '¡Estoy bien! ¡Estoy bien! ¿Y mis PIES?'),
-      pose: STARTLED,
-    },
-    { say: t('Who wound me UP?', '¿Quién me dio CUERDA?'), pose: STARTLED },
-  ],
-  giggly: [
-    {
-      say: t("I know everything now. ...It's GONE.", 'Ahora lo sé todo. ...Ya se me FUE.'),
       pose: AMAZED,
     },
+    { say: t('Who wound me UP?', '¿Quién me dio CUERDA?'), pose: AMAZED },
+    { say: t("I know everything now. ...It's GONE.", 'Ahora lo sé todo. ...Ya se me FUE.'), pose: AMAZED },
     {
       say: t('Count my fingers for me. I got NINETEEN.', 'Cuéntame los dedos. A mí me salen DIECINUEVE.'),
       pose: AMAZED,
     },
-  ],
-  dizzy: [
     {
       say: t('I can see my thoughts. One of them is TOAST.', 'Veo mis pensamientos. Uno es pan TOSTADO.'),
       pose: AMAZED,
@@ -162,55 +137,7 @@ export const muchLight: Barks = {
       say: t('This is my stop. ...No. This is my CHAIR.', 'Aquí me bajo. ...No. Esta es mi SILLA.'),
       pose: CONTENT,
     },
-    {
-      write: t('still here. hold the table for me.', 'aquí sigo. sujétame la mesa.'),
-      pose: SOFT,
-    },
+    { write: t('still here. hold the table for me.', 'aquí sigo. sujétame la mesa.'), pose: SOFT },
     { say: t("Don't move the room. I'm USING it.", 'No muevan el cuarto. Lo estoy USANDO.'), pose: AMAZED },
-  ],
-};
-
-/** You have taken every picture out of her hands. */
-export const jackpot: Barks = {
-  cool: [
-    {
-      say: t('All of them? Leave me a SOUVENIR.', '¿Todas? Déjame un RECUERDO.'),
-      pose: STARTLED,
-    },
-    {
-      say: t('My hands are empty. I look like a VISITOR.', 'Tengo las manos vacías. Parezco VISITA.'),
-      pose: HURT,
-    },
-    {
-      say: t(
-        'Those were all my cards. What do I hold now, your HAND?',
-        'Eran todas mis cartas. ¿Y ahora qué agarro? ¿Tu MANO?',
-      ),
-      pose: STARTLED,
-    },
-    { say: t("There's one card left. Nobody WANTS it.", 'Queda una carta. Nadie la QUIERE.'), pose: HURT },
-    {
-      say: t('You cleaned me out. Do the WINDOWS next.', 'Me dejaste limpia. Ahora siguen los VIDRIOS.'),
-      pose: STRICT,
-    },
-    { say: t('Every single one? I had PLANS for those.', '¿Todas? Yo tenía PLANES para esas.'), pose: SHY },
-    { say: t('Somebody finished the whole CAKE.', 'Alguien se acabó todo el PASTEL.'), pose: BLANK },
-  ],
-  giggly: [
-    {
-      say: t('You emptied me like a FRIDGE.', 'Me vaciaste como REFRIGERADOR.'),
-      pose: LAUGHING,
-    },
-    { say: t('Where did everybody GO?', '¿A dónde se fueron TODAS?'), pose: AMAZED },
-  ],
-  dizzy: [
-    {
-      say: t('All gone!~ Do it AGAIN!', '¡Ya no hay!~ ¡OTRA vez!'),
-      pose: CONTENT,
-    },
-    {
-      write: t("you took them all. it's lighter now.", 'te las llevaste todas. ahora pesa menos.'),
-      pose: SOFT,
-    },
   ],
 };

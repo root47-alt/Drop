@@ -1,7 +1,19 @@
 /** What she thinks of the way you play: with too little courage, with too much of it, or with a list of all her lies. And what she says when she has run out of truths. */
 import { t } from '../t.ts';
 import type { Barks } from '../barks.ts';
-import { SMUG, LAUGHING, STRICT, HURT, SHY, STARTLED, BLANK, SOFT, CONTENT } from './faces.ts';
+import {
+  SMUG,
+  BEAMING,
+  LAUGHING,
+  STRICT,
+  HURT,
+  SHY,
+  STARTLED,
+  BLANK,
+  SOFT,
+  AMAZED,
+  CONTENT,
+} from './faces.ts';
 
 /** You sent the light up as soon as the switch could move, and you had not caught her once. */
 export const tooSafe: Barks = {
@@ -114,13 +126,58 @@ export const countedOut: Barks = {
       say: t("You weren't even GUESSING. How rude.", 'Ni siquiera ADIVINASTE. Qué falta de educación.'),
       pose: STRICT,
     },
+    { say: t('Math? At THIS hour?', '¿Matemáticas? ¿A ESTAS horas?'), pose: STARTLED },
+    {
+      say: t(
+        'Who gave you that notebook? I want a WORD with it.',
+        '¿Quién te dio esa libreta? Tengo que HABLAR con ella.',
+      ),
+      pose: STRICT,
+    },
+    {
+      say: t("That isn't intuition. That's BOOKKEEPING.", 'Eso no es intuición. Es CONTABILIDAD.'),
+      pose: HURT,
+    },
+    {
+      say: t('You and that notebook. Do you want me to LEAVE?', 'Tú y esa libreta. ¿Quieren que me VAYA?'),
+      pose: SHY,
+    },
+    {
+      say: t("I'm out of truth, and you're out of MERCY.", 'A mí se me acabó la verdad, y a ti la PIEDAD.'),
+      pose: HURT,
+    },
+    {
+      say: t(
+        "Next time I'll lie about how many LIES I have.",
+        'A la próxima miento sobre cuántas MENTIRAS tengo.',
+      ),
+      pose: SMUG,
+    },
   ],
-  giggly: [{ say: t('You read me like a MENU.', 'Me lees como si fuera un MENÚ.'), pose: LAUGHING }],
+  giggly: [
+    { say: t('You read me like a MENU.', 'Me lees como si fuera un MENÚ.'), pose: LAUGHING },
+    {
+      say: t("How many do I have left? No, don't TELL me.", '¿Cuántas me quedan? No, no me DIGAS.'),
+      pose: LAUGHING,
+    },
+    { say: t('Numbers! I know one, too. SEVEN.', '¡Números! Yo también me sé uno. SIETE.'), pose: BEAMING },
+  ],
   dizzy: [
     {
       write: t(
         'you knew that one. you sat up a little first.',
         'esa la sabías. antes te enderezaste un poquito.',
+      ),
+      pose: SOFT,
+    },
+    {
+      say: t('Count me, too. How many am I NOW?', 'Cuéntame a mí también. ¿Ahora cuántas SOY?'),
+      pose: AMAZED,
+    },
+    {
+      write: t(
+        "the list is right. i checked. i was hoping it wasn't.",
+        'la lista está bien. la revisé. yo esperaba que no.',
       ),
       pose: SOFT,
     },
@@ -150,10 +207,32 @@ export const cornered: Barks = {
       say: t('So. Is that a new FRIDGE?', 'Oye. ¿Ese REFRIGERADOR es nuevo?'),
       pose: SHY,
     },
+    {
+      say: t(
+        "Warm in here, isn't it? It must be the LAMPS.",
+        'Qué calor hace, ¿no? Han de ser las LÁMPARAS.',
+      ),
+      pose: SHY,
+    },
+    {
+      say: t(
+        "Let's play something ELSE. Do you have dominoes?",
+        'Mejor juguemos a OTRA cosa. ¿Tienes dominó?',
+      ),
+      pose: STARTLED,
+    },
+    {
+      say: t('Lovely weather! On... on the MOON, I mean.', '¡Qué buen clima! En... en la LUNA, digo.'),
+      pose: BLANK,
+    },
   ],
   giggly: [
     {
       say: t('How does the TRUTH go again? Hum it for me.~', '¿Cómo iba la VERDAD? Tararéamela.~'),
+      pose: LAUGHING,
+    },
+    {
+      say: t("Don't look at me like that. Look at the BULB.", 'No me veas así. Mejor ve el FOCO.'),
       pose: LAUGHING,
     },
   ],
@@ -163,6 +242,10 @@ export const cornered: Barks = {
         "please don't count. you're so good at counting.",
         'no cuentes, por favor. se te da muy bien contar.',
       ),
+      pose: SOFT,
+    },
+    {
+      write: t('you already know. it shows on your face, too.', 'ya lo sabes. a ti también se te nota.'),
       pose: SOFT,
     },
   ],
