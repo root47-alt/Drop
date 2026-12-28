@@ -32,5 +32,5 @@ export async function flyToTheMeter(
 
 /** A lamp, for example, answers only when everything has been counted that it answers to. */
 export async function untilNumbersLand({ hud }: CardTable, coming: Event): Promise<void> {
-  if (!DO_NOT_WAIT.includes(coming.type)) await hud.meter.arrival;
+  if (!DO_NOT_WAIT.includes(coming.type)) await hud.meter.untilCounted();
 }

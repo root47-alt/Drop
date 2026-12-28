@@ -8,6 +8,7 @@ import { wattsOf } from '../rules/round.ts';
 import type { CardTable } from './cardtable.ts';
 import { beatMs, explosionIn, recordBefore, strengthOf, type Explosion } from './explosion.ts';
 import { flash } from './flash.ts';
+import { Landings } from './landings.ts';
 import { below, flareUp, type Label, type LampAnswer } from './moments/lamp.ts';
 import { inEveryWatt } from './numbers.ts';
 import type { Step } from './steps.ts';
@@ -38,7 +39,7 @@ export class Release {
   private thrown = 0;
   private landed = 0;
   /** What still flies. */
-  private flights: Promise<void> = Promise.resolve();
+  private readonly landings = new Landings();
 
   constructor(private readonly table: CardTable) {}
 
@@ -95,14 +96,14 @@ export class Release {
     const ms = beatMs(this.thrown++);
     const untilItLands = ms + beatMs(this.thrown);
     const flight = hud.floats.fly(text, from, ON_THE_TABLE, `${look}.loud`, untilItLands, SWALLOWED);
-    this.flights = flight.then(() => this.hit(meter));
+    this.landings.expect(flight, () => this.hit(meter));
     await g.wait(ms);
   }
 
   /** Everything has arrived, and everybody looks at it for a moment. */
   async end(): Promise<void> {
     if (!this.explosion) return;
-    await this.flights;
+    await this.landings.all;
     await this.table.g.wait(LOOK_MS[sizeOf(this.explosion)]);
   }
 
