@@ -1,5 +1,6 @@
 /**
  * Some tricks have to be pointed at something: which card, which lamp, which part of her?
+ * The lipstick asks twice if she has kissed more than one lamp: which kiss, and then which lamp.
  * Her parts are chosen in the notebook or on herself, and nothing lies over her face.
  * While you aim, everything else steps back. A right click or the back key puts the trick into the pocket again.
  */
@@ -13,6 +14,15 @@ import { partUnder } from './poking.ts';
 import type { Spots } from './spots.ts';
 
 type Way = Extract<Choice, { do: 'trick' }>;
+type Target = Pick<Way, 'card' | 'socket' | 'part'>;
+
+/** The lamps with a kiss that these ways can move, from left to right. */
+export const kissesIn = (ways: readonly Way[]): number[] =>
+  [...new Set(ways.flatMap(({ from }) => from ?? []))].sort((a, b) => a - b);
+
+/** What is still possible once you have chosen this kiss. */
+export const withKiss = (ways: readonly Way[], kiss: number): Way[] =>
+  ways.filter(({ from }) => from === kiss);
 
 export class Aiming {
   /** The rows of the notebook, if the trick is for a part of her. */
@@ -21,13 +31,23 @@ export class Aiming {
   constructor(
     private readonly table: CardTable,
     readonly trick: TrickId,
-    private readonly ways: readonly Way[],
+    /** Everything the trick can still be used on. */
+    private ways: readonly Way[],
     private readonly done: (choice: Choice) => void,
   ) {
-    const { target } = trickKind(trick);
-    this.parts = target === 'part' ? this.offerParts() : [];
+    this.parts = trickKind(trick).target === 'part' ? this.offerParts() : [];
     this.dim(true);
-    if (target) table.hud.say(table.g.tr(TABLE.which[target]));
+    this.askWhich();
+  }
+
+  private askWhich(): void {
+    const { hud, g } = this.table;
+    const which = this.kisses.length > 1 ? 'kiss' : trickKind(this.trick).target;
+    if (which) hud.say(g.tr(TABLE.which[which]));
+  }
+
+  private get kisses(): number[] {
+    return kissesIn(this.ways);
   }
 
   private offerParts(): HTMLElement[] {
@@ -63,7 +83,8 @@ export class Aiming {
   }
 
   /** You have pointed at something. If the trick does not work there, you are asked once more. */
-  at(target: Pick<Way, 'card' | 'socket' | 'part'>): void {
+  at(target: Target): void {
+    if (this.kisses.length > 1) return this.takeKiss(target);
     const way = this.ways.find(
       ({ card, socket, part }) => card === target.card && socket === target.socket && part === target.part,
     );
@@ -71,9 +92,22 @@ export class Aiming {
     wrongTarget(this.table);
   }
 
+  /** One of her kisses. It stays where it is until you have chosen its new lamp, unless there is only one. */
+  private takeKiss({ socket }: Target): void {
+    const { table, kisses } = this;
+    if (socket === undefined || !kisses.includes(socket)) return wrongTarget(table);
+    this.ways = withKiss(this.ways, socket);
+    if (this.ways.length === 1) return this.done(this.ways[0]);
+    table.sounds.trickInHand(true);
+    table.strand.flick(socket);
+    this.askWhich();
+  }
+
   /** Keys and pads walk only over what the trick can be used on. */
   rows({ cards, lamps }: Spots): HTMLElement[][] {
     if (this.parts.length) return this.parts.map((part) => [part]);
+    const { kisses } = this;
+    if (kisses.length > 1) return [kisses.map((socket) => lamps[socket])];
     return [
       [
         ...cards.filter((_, nth) => this.ways.some(({ card }) => card === nth)),

@@ -13,7 +13,9 @@ import { trickKind } from './tricks.ts';
 export const LAMPS_ON_THE_COUNTER = 4;
 export const POCKETS = 3;
 export const MOST_FUSES = 1;
-export const FUSE_PRICE = 6;
+const FIRST_FUSE = 6;
+/** Somebody who loses nights on purpose, so that a few lamps can grow, soon has to pay a lot for it. */
+const NEXT_FUSE = 4;
 /** Watt shows stickers from the second evening on: one new thing at a time. */
 const FIRST_STICKER_NIGHT = 1;
 
@@ -152,9 +154,13 @@ export function buySticker({ run }: Session, nth: number): void {
   run.shop!.sticker = null;
 }
 
+/** Every spare fuse is dearer than the last. */
+export const fusePrice = ({ stats }: Run): number => FIRST_FUSE + NEXT_FUSE * stats.fusesBought;
+
 export function buyFuse({ run }: Session): void {
-  pay(run, FUSE_PRICE);
+  pay(run, fusePrice(run));
   run.fuses++;
+  run.stats.fusesBought++;
 }
 
 /** After the week he has one of her kisses under glass every evening. */

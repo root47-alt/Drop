@@ -1,7 +1,7 @@
 /** You press something on the counter. If you can have it, you get it. If not, Watt says why. */
 import { kissPrice, socketsForGlass } from '../../rules/kisses.ts';
 import { lampKind } from '../../rules/lamps.ts';
-import { canCarryMore, FUSE_PRICE, rerollPrice } from '../../rules/shop.ts';
+import { canCarryMore, fusePrice, rerollPrice } from '../../rules/shop.ts';
 import { stickerKind } from '../../rules/stickers.ts';
 import { trickKind } from '../../rules/tricks.ts';
 import type { Counter } from './counter.ts';
@@ -56,7 +56,7 @@ export class Wishes {
   }
 
   private fuse(): void {
-    if (this.canHave(FUSE_PRICE)) this.counter.perform({ do: 'buy fuse' });
+    if (this.canHave(fusePrice(this.counter.run))) this.counter.perform({ do: 'buy fuse' });
   }
 
   private kiss(): void {

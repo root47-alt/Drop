@@ -72,6 +72,8 @@ export const TABLE = {
   which: {
     card: t('Which card?', '¿Qué carta?'),
     socket: t('Which lamp?', '¿Qué lámpara?'),
+    /** She has kissed more than one lamp, and the lipstick moves one kiss. */
+    kiss: t('Which kiss?', '¿Qué beso?'),
     part: t('Which part of her?', '¿Qué parte de ella?'),
   },
   night: t('Night {n}', 'Noche {n}'),
