@@ -8,7 +8,8 @@ export const DAILY = {
     'Hoy todos empiezan con las mismas luces y las mismas cartas.',
   ),
   firstTry: t('Only your first try counts.', 'Solo cuenta tu primer intento.'),
-  fullMoon: t('Full moon! The hardest tariff there is.', '¡Luna llena! La tarifa más difícil que hay.'),
+  /** Beside the number of the tariff, in the same row: on such a day the paper is full. */
+  fullMoon: t('Full moon! The hardest one.', '¡Luna llena! La más difícil.'),
 
   /** On the switch, once the first try is over. */
   forFun: t('Just for fun', 'Por diversión'),
