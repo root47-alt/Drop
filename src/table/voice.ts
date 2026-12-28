@@ -31,9 +31,6 @@ const TEMPER = 3;
 /** After a lost run the bill lies on the left side of the page. */
 const BESIDE_THE_BILL: Room = { side: 'right', isTight: false };
 
-/** The first time she talks in her sleep, a paper explains it. That takes so many seconds more. */
-const TO_READ_THE_LESSON = 2.5;
-
 /** When these begin she falls silent: numbers are going to count up, or the lights go out. */
 const SILENT: ReadonlySet<Event['type']> = new Set(['pair', 'blackout', 'switch', 'jackpot', 'to her head']);
 
@@ -132,16 +129,16 @@ export class Voice {
     await this.bubble.untilRead();
   }
 
-  /** Nobody is playing any more, so for once there is time. After the last night the result page lets her talk. */
+  /** Nobody is playing any more, so for once there is time. */
   private async saysGoodNight(): Promise<void> {
     await this.bubble.untilRead();
     if (this.isAbout('still sober')) await this.table.lessons.tell('fuse');
     const flop = this.steps.map(({ event }) => event).find((event) => event.type === 'she flops');
-    if (!flop || this.isAbout('won')) return;
+    if (!flop) return;
     this.table.g.dir.hold();
     const { lessons } = this.table;
-    const isNew = lessons.explain('sleep');
-    await talkInHerSleep(this.table, flop.overload, isNew ? TO_READ_THE_LESSON : 0);
+    lessons.explain('sleep');
+    await talkInHerSleep(this.table, flop);
     lessons.finish();
   }
 
@@ -236,6 +233,11 @@ export class Voice {
 
   hush(): void {
     this.bubble.fold();
+  }
+
+  /** Her last word is there, and one can get the joke. */
+  untilSaid(): Promise<void> {
+    return this.bubble.untilSaid();
   }
 
   /** She has finished, and her words are gone. */

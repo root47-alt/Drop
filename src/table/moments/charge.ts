@@ -74,6 +74,8 @@ export async function sendToHerHead(table: CardTable, event: EventOf<'to her hea
   release.over();
   mood.show(after, limit);
   sounds.play(mood.level);
+  // Whoever has clicked the numbers away still wants to see her fall asleep.
+  if (after >= limit) g.dir.hold();
   await g.wait(after >= limit ? 200 : 420);
 }
 
