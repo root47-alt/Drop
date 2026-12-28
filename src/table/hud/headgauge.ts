@@ -59,6 +59,11 @@ export class HeadGauge {
     this.tube.hung = part;
   }
 
+  /** The night is over, and nobody needs its light any more. */
+  putOut(): void {
+    this.tube.empty();
+  }
+
   /** What would be in her head if the switch went down now: a faint light in the tube. */
   promise(head: number): void {
     this.tube.promise = head / this.shown.max;
