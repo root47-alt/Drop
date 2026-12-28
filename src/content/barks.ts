@@ -14,6 +14,7 @@ import * as blackout from './barks/blackout.ts';
 import * as caught from './barks/caught.ts';
 import * as dealing from './barks/dealing.ts';
 import * as goodnight from './barks/goodnight.ts';
+import * as jackpot from './barks/jackpot.ts';
 import * as kisses from './barks/kisses.ts';
 import { firstFlare } from './barks/lamps.ts';
 import * as lastwords from './barks/lastwords.ts';
@@ -21,8 +22,10 @@ import * as light from './barks/light.ts';
 import * as many from './barks/many.ts';
 import * as nerve from './barks/nerve.ts';
 import * as playing from './barks/playing.ts';
+import * as record from './barks/record.ts';
 import * as taking from './barks/taking.ts';
 import * as talking from './barks/talking.ts';
+import * as told from './barks/told.ts';
 import { tricks } from './barks/tricks.ts';
 
 /** How dizzy she is, as far as her sentences are concerned. */
@@ -34,14 +37,17 @@ export type Barks = Partial<Record<Dizziness | 'always', readonly Bark[]>>;
 export const BARKS = {
   ...dealing,
   ...taking,
+  ...told,
   ...caught,
   ...many,
   ...blackout,
   ...talking,
   ...bargains,
   ...light,
+  ...jackpot,
   ...nerve,
   ...lastwords,
+  ...record,
   ...goodnight,
   ...kisses,
   ...playing,

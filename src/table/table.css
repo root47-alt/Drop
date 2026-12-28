@@ -788,6 +788,7 @@
   position: absolute;
   left: 0;
   top: 0;
+  rotate: -3deg;
   padding: 0 40px;
   white-space: nowrap;
   font: 400 200px/1 var(--title);
@@ -800,9 +801,10 @@
   color: #ffd23d;
   filter: drop-shadow(7px 9px 0 #a3104f);
 }
-/* On the table below her hands there is less room than over her head. */
+/* Between her sleeves and the edge of the screen there is less room than over her head. */
 .tb-banner.low {
-  font-size: 134px;
+  rotate: -1.5deg;
+  font-size: 112px;
 }
 .tb-banner.record {
   font-size: 96px;
@@ -846,6 +848,35 @@
   font-size: 30px;
   color: var(--cream);
   -webkit-text-stroke-width: 9px;
+}
+
+/* In the corner below the switch. It speaks to the mouse, to a finger, or to keys and pads. */
+.tb-faster {
+  position: absolute;
+  right: 28px;
+  bottom: 12px;
+  font: 400 30px/1 var(--num);
+  color: var(--cream);
+  -webkit-text-stroke: 9px var(--ink);
+  paint-order: stroke fill;
+  animation: tb-comes-up 0.3s ease-out;
+}
+@keyframes tb-comes-up {
+  from {
+    opacity: 0;
+  }
+}
+.tb-faster span {
+  display: none;
+}
+html:not([data-input='touch'], [data-input='keys']) .tb-faster .mouse,
+html[data-input='touch'] .tb-faster .touch,
+html[data-input='keys'] .tb-faster .keys {
+  display: inline;
+}
+.tb-faster .kc {
+  margin-right: 14px;
+  -webkit-text-stroke-width: 0;
 }
 
 /* ---- what can be chosen ---- */

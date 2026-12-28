@@ -22,6 +22,8 @@ const MARGIN = 24;
 const GAP = 14;
 /** A paper that hangs on the string of lamps, or beside her, ends above this line. */
 const ABOVE_HER_SLEEVES = 780;
+/** And one that reaches as far as the arm next to the switch ends above her shoulder. */
+const HER_ARM = { right: 1262, shoulder: 640 };
 const BESIDE_HER_HEAD = 640;
 
 /** Where a paper hangs, once one knows how large it is. */
@@ -84,10 +86,11 @@ export class Tips {
     const middle = (from: number, to: number, size: number): number => (from + to - size) / 2;
     const { left, top, right, bottom } = box;
     const beside: Record<Thing['side'], Hang> = {
-      left: (width, height) => [
-        left - GAP - width,
-        Math.min(middle(top, bottom, height), ABOVE_HER_SLEEVES - height),
-      ],
+      left: (width, height) => {
+        const from = left - GAP - width;
+        const lowest = from < HER_ARM.right ? HER_ARM.shoulder : ABOVE_HER_SLEEVES;
+        return [from, Math.min(middle(top, bottom, height), lowest - height)];
+      },
       above: (_, height) => [left, top - GAP - height],
       below: (width) => [middle(left, right, width), bottom + GAP],
     };

@@ -174,6 +174,13 @@ export const STICKER_LINES: Record<StickerId, readonly T[]> = {
   ],
 };
 
+/** A kiss under glass. */
+export const KISS_LINES = [
+  t('One kiss, under glass. I do not ask whose.', 'Un beso bajo vidrio. No pregunto de quién.'),
+  t('Do not breathe on it. I just wiped it.', 'No le eches aliento. La acabo de limpiar.'),
+  t('She walks past it every night. Slowly.', 'Ella pasa enfrente todas las noches. Despacio.'),
+];
+
 export const FUSE_LINES = [
   t('Everybody forgets one. Once.', 'Todos se olvidan de uno. Una vez.'),
   t('It does nothing for weeks. Then it does everything.', 'Semanas sin hacer nada. Luego lo hace todo.'),

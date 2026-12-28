@@ -71,10 +71,13 @@ export class Showcase {
     g.world.strand = this.room;
     this.sounds = new FrameSounds(g.snd);
     this.el.append(this.slip.el, this.hook);
+    paintHerMouth(g, mouthBetweenRuns(g));
   }
 
-  show({ state, things, lines, look }: Exhibit): void {
+  show({ state, things, lines, look, open }: Exhibit): void {
     this.hook.replaceChildren(...things);
+    this.hook.classList.toggle('opens', !!open);
+    this.hook.onclick = open ?? null;
     things.forEach((thing, nth) => {
       thing.style.left = `${(nth - (things.length - 1) / 2) * APART}px`;
       comeDown(thing, nth);

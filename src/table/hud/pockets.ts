@@ -8,6 +8,19 @@ import { spareFuse } from '../shop/drawings.ts';
 import { trickUrl } from '../trickart.ts';
 import { middleOf } from './middleof.ts';
 
+/** The spare fuse comes nearer, takes all the light at once, and is black. */
+const BURNING_OUT: Keyframe[] = [
+  { scale: 1, filter: 'none', easing: 'ease-out' },
+  { scale: 1.9, filter: 'brightness(1.1) drop-shadow(0 0 14px #ff8a2b)', offset: 0.3 },
+  { scale: 1.9, filter: 'brightness(1.8) drop-shadow(0 0 28px #ffd23d)', offset: 0.42 },
+  { scale: 1.9, filter: 'brightness(0.2)', offset: 0.5 },
+  { scale: 1.9, filter: 'brightness(0.2)', offset: 0.8, easing: 'ease-in' },
+  { scale: 1.6, translate: '0 60px', opacity: 0, filter: 'brightness(0.2)' },
+];
+const BURNING_OUT_MS = 1100;
+/** So long after it began, the fuse is black. */
+export const FUSE_IS_BLACK_MS = 0.46 * BURNING_OUT_MS;
+
 export class Pockets {
   readonly el = h('div.tb-pockets');
   private readonly dust = h('b');
@@ -39,6 +52,13 @@ export class Pockets {
   addDust(n: number): void {
     this.dust.textContent = String(Number(this.dust.textContent) + n);
     this.purse.animate([{ transform: 'scale(1.18)' }, { transform: 'none' }], { duration: 200 });
+  }
+
+  /** Your spare fuse has saved the run. What is left is its empty place. */
+  async burnFuse(): Promise<void> {
+    this.fuse.animate(BURNING_OUT, { duration: BURNING_OUT_MS / this.g.dir.pace });
+    await this.g.wait(BURNING_OUT_MS);
+    this.fuse.classList.add('gone');
   }
 
   /** Where dust lands, on the stage. */

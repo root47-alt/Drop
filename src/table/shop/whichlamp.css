@@ -1,0 +1,36 @@
+/* A lamp for a kiss under glass. Your string stays in the light, everything below it does not. */
+.sp-which {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 392px;
+  background: linear-gradient(transparent 270px, rgba(18, 8, 32, 0.88) 350px);
+  animation: sp-which 0.16s;
+}
+@keyframes sp-which {
+  from {
+    opacity: 0;
+  }
+}
+.sp-which h2 {
+  font: 400 72px/1 var(--num);
+  color: var(--cream);
+}
+.sp-which .why {
+  min-height: 48px;
+  margin: 14px 0 20px;
+  font-size: 38px;
+  color: #ff9cc4;
+}
+.sp-which + .sp-mine {
+  z-index: 5;
+}
+/* It is on your finger. What it does can still be read, until a paper about one of your lamps hangs there. */
+.sp:has(.sp-which) .the-kiss .sp-top,
+.sp:has(.sp-which):has(.sp-closeup) .the-kiss {
+  visibility: hidden;
+}

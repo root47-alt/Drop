@@ -56,6 +56,34 @@ export const lastWords: Barks = {
       say: t('One more round! One MORE! One m...', '¡Otra ronda! ¡OTRA! Ot...'),
       pose: { ...BEAMING, hands: 'cheer' },
     },
+    {
+      say: t("I'm only resting my ANTEN...", 'Solo estoy descansando las ANTEN...'),
+      pose: { ...CONTENT, hands: 'cheek' },
+    },
+    {
+      say: t('Mommy hears you even with her eyes CLOS...', 'Mami te oye hasta con los ojos CERR...'),
+      pose: { ...FAR_AWAY, hands: 'cheek' },
+    },
+    {
+      say: t("Don't put the cards away. I'm WINN...", 'No guardes las cartas. Voy GANAN...'),
+      pose: { ...BEAMING, hands: 'cheer' },
+    },
+    { say: t('Is this table getting SOFTER?', '¿Esta mesa se está poniendo más BLANDA?'), pose: AMAZED },
+    {
+      say: t('Mommy is counting to THREE. One. Two. Tw...', 'Mami cuenta hasta TRES. Uno. Dos. Do...'),
+      pose: { ...AMAZED, hands: 'chin' },
+    },
+    {
+      say: t("If Mommy falls asleep now, it's a TRI...", 'Si Mami se duerme ahorita, es un TRU...'),
+      pose: { ...SMUG, hands: 'cheek' },
+    },
+    {
+      say: t(
+        "Hold my cards for a second. And don't CHEA...",
+        'Sostenme las cartas un segundo. Y sin hacer TRAM...',
+      ),
+      pose: { ...STRICT, hands: 'point' },
+    },
   ],
 };
 
@@ -180,31 +208,6 @@ export const lastWordsOfEverything: Barks = {
         'desde aquí se ve todo. tú estás en medio.',
       ),
       pose: SOFT,
-    },
-  ],
-};
-
-/** Enough, and more light at once than you have ever given her. */
-export const lastWordsOfARecord: Barks = {
-  always: [
-    {
-      say: t("That's the BRIGHTEST you've ever been, lam...", 'Nunca habías brillado TANTO, lampar...'),
-      pose: { ...CONTENT, hands: 'heart' },
-    },
-    {
-      say: t('A new RECORD! Somebody tell the MOO...', '¡Nuevo RÉCORD! Que alguien le avise a la LU...'),
-      pose: { ...BEAMING, hands: 'cheer' },
-    },
-    {
-      say: t(
-        'Frame that NUMBER. Hang it right over the...',
-        'Enmarca ese NÚMERO. Cuélgalo justo arriba de la...',
-      ),
-      pose: { ...AMAZED, hands: 'point' },
-    },
-    {
-      say: t('Nobody ever brought Mommy so much LI...', 'Nadie le había traído a Mami tanta LU...'),
-      pose: { ...CONTENT, hands: 'cheek' },
     },
   ],
 };

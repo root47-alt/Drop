@@ -160,6 +160,12 @@ export class HerSounds extends CounterSounds {
     this.music.play(0);
   }
 
+  /** Your spare fuse takes it for you: it flickers, and `ms` milliseconds later it is gone. */
+  fuseBurnsOut(ms: number): void {
+    this.snd.sfx('bulb_flicker', { vol: 0.7 });
+    this.snd.sfx('bulb_off', { vol: 0.8, delay: ms });
+  }
+
   /** She unscrews one of your lamps, and is pleased with herself. */
   sheTakesLamps(): void {
     this.next('bulb_squeak', 120, { vol: 0.7 });

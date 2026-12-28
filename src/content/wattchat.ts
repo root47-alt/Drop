@@ -56,6 +56,13 @@ export const SOBER_LINES = [
   t('She comes again tomorrow. So will you. I stay open.', 'Ella vuelve mañana. Tú también. Yo no cierro.'),
   t('A fuse burned out. I smelled it. I also sell those.', 'Se quemó un fusible. Lo olí. También los vendo.'),
   t('She won tonight. I always win.', 'Hoy ganó ella. Yo gano siempre.'),
+  t('She left with one of yours. No receipt.', 'Se fue con una de las tuyas. Sin recibo.'),
+  t('I saw her go by. With a lamp. Smiling.', 'La vi pasar. Con una lámpara. Sonriendo.'),
+  t('You have a free socket now. I have lamps.', 'Te quedó un sóquet libre. Yo tengo lámparas.'),
+  t(
+    'Same night, once more. Nobody charges for that. Pity.',
+    'La misma noche, otra vez. Eso no lo cobra nadie. Lástima.',
+  ),
 ];
 
 export const LAST_EVENING_LINES = [
@@ -86,6 +93,11 @@ export const SELLING_LINES = [
   t('I knew you would. I kept the hook.', 'Sabía que ibas a venderla. Guardé el gancho.'),
   t('Somebody will love it. At my price.', 'Alguien la va a querer. A mi precio.'),
   t('I do not ask why. It does not either.', 'No pregunto por qué. Ella tampoco.'),
+  t('Hardly used. Only at night.', 'Poco uso. Solo de noche.'),
+  t('Does it bite? No? Pity. That sells.', '¿Muerde? ¿No? Lástima. Eso se vende.'),
+  t('It is looking at you. Do not look back.', 'Te está viendo. No voltees.'),
+  t('Into the window with it. People like the sad ones.', 'A la vitrina. La gente quiere a las tristes.'),
+  t('I will say it was always mine.', 'Voy a decir que siempre fue mía.'),
 ];
 /** You bought it this evening. */
 export const QUICK_RETURN_LINE = t(
@@ -111,6 +123,9 @@ export const OTHERS_LINES = [
   t('These were in the back. The back is this room.', 'Estas estaban atrás. Atrás es este mismo cuarto.'),
   t('The old ones are not offended. Much.', 'Las otras no se ofendieron. Casi.'),
   t('Fresh from the same box.', 'Recién salidas de la misma caja.'),
+  t('I can do this all night. So can the price.', 'Puedo seguir toda la noche. El precio también.'),
+  t('Do not tell these about the others.', 'A estas no les cuentes de las otras.'),
+  t('That was the whole shelf. I have two shelves.', 'Esa era toda la repisa. Tengo dos repisas.'),
 ];
 /** The fourth time in one evening. Every time costs one more. */
 export const BELL_LINE = t(
@@ -139,12 +154,16 @@ export const NO_CREDIT_LINES = [
   t('I can count. So can you.', 'Yo sé contar. Tú también.'),
   t('The jar does not lie. It is too empty.', 'El frasco no miente. Está muy vacío.'),
   t('Looking is free. You just did.', 'Mirar es gratis. Ya miraste.'),
+  t('It is not you. It is your jar.', 'No eres tú. Es tu frasco.'),
+  t('Good taste. Come back with dust.', 'Buen gusto. Vuelve con polvo.'),
 ];
 export const STRING_FULL_LINES = [
   t('No free socket. I counted twice.', 'No hay sóquet libre. Los conté dos veces.'),
   t('Full is full. Sell me one first.', 'Lleno es lleno. Véndeme una primero.'),
+  t('You would have to hold it yourself. All night.', 'Tendrías que sostenerla tú. Toda la noche.'),
 ];
 export const POCKETS_FULL_LINES = [
   t('Three pockets. All of them full.', 'Tres bolsillos. Todos llenos.'),
   t('Use one first. Or sew a fourth pocket.', 'Usa uno primero. O cósete otro bolsillo.'),
+  t('And put it where? In your ear?', '¿Y dónde lo pones? ¿En la oreja?'),
 ];

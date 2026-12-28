@@ -1,7 +1,20 @@
 /** Lies in numbers: two on one card, one after the other all night long, or all of her in one round. */
 import { t } from '../t.ts';
 import type { Barks } from '../barks.ts';
-import { SMUG, BEAMING, LAUGHING, STRICT, HURT, SHY, STARTLED, BLANK, SOFT, FAR_AWAY } from './faces.ts';
+import {
+  SMUG,
+  BEAMING,
+  LAUGHING,
+  STRICT,
+  HURT,
+  SHY,
+  STARTLED,
+  BLANK,
+  SOFT,
+  FAR_AWAY,
+  AMAZED,
+  CONTENT,
+} from './faces.ts';
 
 /** Two lies about one card. */
 export const twoAtOnce: Barks = {
@@ -17,6 +30,11 @@ export const twoAtOnce: Barks = {
     {
       say: t('I told them. One at a TIME.', 'Se los dije. De una en UNA.'),
       pose: STRICT,
+    },
+    { say: t('And they had rehearsed it TOGETHER.', 'Y eso que la ensayaron JUNTAS.'), pose: HURT },
+    {
+      say: t('Two lies on one card. Is this a SALE?', 'Dos mentiras en una carta. ¿Es OFERTA?'),
+      pose: STARTLED,
     },
   ],
   giggly: [
@@ -61,6 +79,28 @@ export const allFour: Barks = {
       ),
       pose: FAR_AWAY,
     },
+    {
+      say: t(
+        'From mouth to wings! What is this, an INVENTORY?',
+        '¡De la boca a las alas! ¿Qué es esto, un INVENTARIO?',
+      ),
+      pose: STRICT,
+    },
+    {
+      say: t(
+        'I only have four liars. Did you want a FIFTH?',
+        'Solo tengo cuatro mentirosas. ¿Querías una QUINTA?',
+      ),
+      pose: BLANK,
+    },
+    {
+      say: t("That's the whole FAMILY. Are you happy now?", 'Ya cayó la FAMILIA entera. ¿Te gustó?'),
+      pose: HURT,
+    },
+    {
+      say: t('Full house! And the whole house LIES.', '¡Casa llena! Y toda la casa MIENTE.'),
+      pose: STARTLED,
+    },
   ],
 };
 
@@ -88,6 +128,24 @@ export const inARow: Barks = {
       ),
       pose: HURT,
     },
+    {
+      say: t("At this rate I'll have to tell the TRUTH.", 'A este paso voy a tener que decir la VERDAD.'),
+      pose: SHY,
+    },
+    {
+      say: t("Let one go! They're ENDANGERED.", '¡Suelta una! Están en peligro de EXTINCIÓN.'),
+      pose: STARTLED,
+    },
+    { say: t('That lie still had the PRICE on it.', 'Esa mentira todavía traía el PRECIO.'), pose: HURT },
+    {
+      say: t("You catch like a BAT. That's not a compliment.", 'Atrapas como MURCIÉLAGO. Y no es cumplido.'),
+      pose: STRICT,
+    },
+    { say: t('My lies used to last for YEARS.', 'Antes mis mentiras duraban AÑOS.'), pose: HURT },
+    {
+      say: t('Excuse me. I was still USING that lie.', 'Oye. Esa mentira todavía la estaba USANDO.'),
+      pose: STRICT,
+    },
   ],
   giggly: [
     {
@@ -98,6 +156,18 @@ export const inARow: Barks = {
       say: t('Wait, wait. I lost COUNT. Did I lose, too?', 'Espera. Ya perdí la CUENTA. ¿También perdí yo?'),
       pose: BLANK,
     },
+    {
+      say: t('You got it! I mean... how DARE you.', '¡Le atinaste! Digo... ¡cómo te ATREVES!'),
+      pose: LAUGHING,
+    },
+    {
+      say: t("I'll lie SLOWER. Tell me when you're ready.", 'Voy a mentir más DESPACIO. Tú me dices cuándo.'),
+      pose: LAUGHING,
+    },
+    {
+      say: t("Ask me something. I'll lie. You'll LOVE it.", 'Pregúntame algo. Te miento. Te va a ENCANTAR.'),
+      pose: BEAMING,
+    },
   ],
   dizzy: [
     {
@@ -105,6 +175,22 @@ export const inARow: Barks = {
         "you catch them all. it's nice, when somebody listens.",
         'las atrapas todas. qué bonito es que alguien escuche.',
       ),
+      pose: SOFT,
+    },
+    {
+      say: t('They look so small once you CATCH them.', 'Se ven tan chiquitas cuando las ATRAPAS.'),
+      pose: CONTENT,
+    },
+    {
+      say: t('Do my lies GLOW? How do you FIND them?', '¿Mis mentiras BRILLAN? ¿Cómo las ENCUENTRAS?'),
+      pose: AMAZED,
+    },
+    {
+      write: t("you're faster than my mouth. nobody ever was.", 'le ganas a mi boca. nadie le había ganado.'),
+      pose: SOFT,
+    },
+    {
+      write: t('that one was a good lie. you were better.', 'esa era una buena mentira. tú fuiste mejor.'),
       pose: SOFT,
     },
   ],

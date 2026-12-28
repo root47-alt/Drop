@@ -1,9 +1,10 @@
-/** After her last round she is still awake. The spare fuse holds, but she takes a light home. */
+/** After her last round she is still awake. Your spare fuse burns out instead of all your lamps, but she takes one of them home. */
 import { CORD } from '../../art/dangling.ts';
 import { TABLE } from '../../content/table.ts';
 import type { Game } from '../../game.ts';
 import type { Event, Run } from '../../rules/model.ts';
 import type { CardTable } from '../cardtable.ts';
+import { FUSE_IS_BLACK_MS } from '../hud/pockets.ts';
 import { lampUrl, type LampPicture } from '../lampart.ts';
 import { inHerFingers } from '../mood.ts';
 import { payDust } from './flop.ts';
@@ -19,10 +20,13 @@ export async function stillSober(table: CardTable, { takes, dust }: StillSober, 
   fan.clear();
   partners.clear();
   hud.say(null);
+  hud.sweepAway();
   mood.sober();
   sounds.stillSober();
   hud.floats.banner(g.tr(TABLE.stillSober), [960, 264], 'pink', 1500);
   await hud.head.empty();
+  sounds.fuseBurnsOut(FUSE_IS_BLACK_MS);
+  await hud.pockets.burnFuse();
   if (takes.length) mood.reach();
   await g.wait(500);
   for (const taken of takes) await takeHome(table, taken);
