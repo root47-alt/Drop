@@ -108,7 +108,7 @@ export const TRICK_LINES: Record<TrickId, readonly T[]> = {
   ],
   gloves: [
     t('They fit nobody. They work for everybody.', 'No le quedan a nadie. Le sirven a todos.'),
-    t('Somebody washed dishes in them. Once.', 'Alguien lavó platos con ellos. Una vez.'),
+    t('Somebody washed dishes in them. Once.', 'Alguien lavó los trastes con ellos. Una vez.'),
   ],
   letter: [
     t("I didn't read it. Twice.", 'No la leí. Dos veces.'),
@@ -142,7 +142,7 @@ export const TRICK_LINES: Record<TrickId, readonly T[]> = {
 export const STICKER_LINES: Record<StickerId, readonly T[]> = {
   bolt: [
     t("It sticks. That's the whole idea.", 'Se pega. Esa es toda la idea.'),
-    t('My nephew drew it. I kept the money.', 'Lo dibujó mi sobrino. Yo me quedé el dinero.'),
+    t('My nephew drew it. I kept the money.', 'Lo dibujó mi sobrino. Yo me quedé con el dinero.'),
   ],
   star: [
     t("Gold star. I didn't ask what for.", 'Estrella dorada. No pregunté por qué.'),
@@ -169,7 +169,7 @@ export const STICKER_LINES: Record<StickerId, readonly T[]> = {
     t('Hers? I do not say. That costs extra.', '¿Que si son de ella? No digo. Eso va aparte.'),
   ],
   umbrella: [
-    t("For indoors. I don't believe in bad luck.", 'Para adentro. No creo en la mala suerte.'),
+    t("For indoors. I don't believe in bad luck.", 'Para abrirlo adentro. No creo en la mala suerte.'),
     t('I sold ninety of these. It has not rained.', 'Vendí noventa de estos. No ha llovido.'),
   ],
 };

@@ -36,7 +36,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
     {
       training: t(
         "Somebody's phone on the night bus. She read along.",
-        'El teléfono de alguien en el autobús nocturno. Fue leyendo.',
+        'El teléfono de alguien en el autobús nocturno. Ella también leyó.',
       ),
       arrival: t('She got off eleven stops too late.', 'Se bajó once paradas después.'),
       hello: t(
@@ -62,7 +62,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
       ),
       arrival: t(
         'She read to the end. She can hardly keep it to herself.',
-        'Lo leyó hasta el final. Casi no se aguanta.',
+        'Lo leyó hasta el final. Se le nota que quiere contarlo.',
       ),
       hello: t(
         'It was the butler! ...Were you still READING that?',
@@ -113,10 +113,13 @@ export const WEEK: readonly (readonly NightText[])[] = [
     },
     {
       training: t(
-        'The screen of a cash machine. It said welcome.',
+        'The screen of an ATM. It said welcome.',
         'La pantalla de un cajero. Le dio la bienvenida.',
       ),
-      arrival: t('She keeps saying a number. It is not hers.', 'Repite un número todo el rato. No es suyo.'),
+      arrival: t(
+        'She keeps saying a number. It is not hers.',
+        'Repite un número todo el tiempo. No es suyo.',
+      ),
       hello: t('It asked for FOUR numbers. I gave it NINE.', 'Me pidió CUATRO números. Le di NUEVE.'),
     },
   ],
@@ -211,7 +214,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
       arrival: t('Downstairs a man is calling a tow truck.', 'Allá abajo un señor está llamando a la grúa.'),
       hello: t(
         "His lights were on. Mommy stayed until they WEREN'T.",
-        'Dejó las luces prendidas. Mami se quedó hasta que NO.',
+        'Dejó las luces prendidas. Mami se quedó hasta que se APAGARON.',
       ),
     },
     {
@@ -314,7 +317,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
     {
       training: t(
         'A film crew that was making daylight at midnight.',
-        'Un rodaje donde hacían de día a medianoche.',
+        'Una filmación que hacía luz de día a medianoche.',
       ),
       arrival: t('Somebody has powdered her nose.', 'Alguien le empolvó la nariz.'),
       hello: t(
@@ -344,7 +347,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
       ),
       hello: t(
         "From up there Mommy can see everybody's KITCHEN.~",
-        'Desde allá arriba Mami le ve a todos la COCINA.~',
+        'Desde allá arriba Mami les ve la COCINA a todos.~',
       ),
     },
     {
@@ -413,10 +416,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
       ),
     },
     {
-      training: t(
-        'A power plant. They asked her to leave.',
-        'Una central eléctrica. Le pidieron que se fuera.',
-      ),
+      training: t('A power plant. They asked her to leave.', 'Una planta de luz. Le pidieron que se fuera.'),
       arrival: t('Your electricity meter is running backwards.', 'Tu medidor de luz está girando al revés.'),
       hello: t(
         'Mommy pressed one little button.~ It was the TOWN.',

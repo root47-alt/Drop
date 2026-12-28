@@ -13,7 +13,7 @@ export const M = {
   // ---- title
   cont: t('Continue', 'Continuar'), contSub: t('Night {n}, {k} lights', 'Noche {n}, {k} luces'), contSub1: t('Night {n}, 1 light', 'Noche {n}, 1 luz'), contFirst: t('The first visit', 'La primera visita'), contEndless: t('Insomnia, night {n}, {k} lights', 'Insomnio, noche {n}, {k} luces'), contEndless1: t('Insomnia, night {n}, 1 light', 'Insomnio, noche {n}, 1 luz'),
   first: t('Play', 'Jugar'), newWeek: t('New week', 'Semana nueva'), again: t('Again, but she remembers', 'Otra vez, pero se acuerda'), insomnia: t('Insomnia', 'Insomnio'), insomniaBest: t('Best: night {n}', 'Récord: noche {n}'), insomniaNew: t('Nights without an end', 'Noches sin final'), /** On its last card. */ sleepless: t('Again', 'Otra vez'), sleeplessSub: t('From night 1', 'Desde la noche 1'),
-  album: t('Album', 'Álbum'), options: t('Options', 'Opciones'), credits: t('Credits', 'Créditos'), quit: t('Quit', 'Salir'), quitNow: t('Quit anyway', 'Salir igual'),
+  album: t('Album', 'Álbum'), options: t('Options', 'Opciones'), credits: t('Credits', 'Créditos'), quit: t('Quit', 'Salir'), quitNow: t('Quit anyway', 'Salir de todos modos'),
   tag: t('do not pull', 'no jalar'), me: t('me', 'yo'),
   over: t('Night {n} is still on the table.', 'La noche {n} sigue sobre la mesa.'), overSub: t('If you start now, it is gone.', 'Si empiezas ahora, se pierde.'), overYes: t('Start over', 'Empezar'), overNo: t('Keep it', 'Dejarla'),
   // ---- before the very first evening

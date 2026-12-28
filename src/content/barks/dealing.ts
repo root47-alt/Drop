@@ -100,7 +100,7 @@ export const deal: Barks = {
       pose: BLANK,
     },
     {
-      say: t("This chair goes fast.~ Where's the BELT?", 'Esta silla va rápido.~ ¿Y el CINTURÓN?'),
+      say: t("This chair goes fast.~ Where's the seat BELT?", 'Esta silla va rápido.~ ¿Y el CINTURÓN?'),
       pose: LAUGHING,
     },
     {
@@ -259,6 +259,6 @@ export const lastRound: Barks = {
       write: t("it's the last round. i wouldn't mind another.", 'es la última ronda. no me molestaría otra.'),
       pose: SOFT,
     },
-    { say: t('Last round! Nobody PICNIC!', '¡Última ronda! ¡Que no panda el CÚNICO!'), pose: AMAZED },
+    { say: t('Last round! Nobody PICNIC!', '¡Última ronda! ¡Que no cunda el PICNIC!'), pose: AMAZED },
   ],
 };

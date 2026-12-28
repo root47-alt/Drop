@@ -35,10 +35,7 @@ export const stillSober: Barks = {
       pose: { ...BEAMING, hands: 'dangle' },
     },
     {
-      say: t(
-        "Mommy LOVES you!~ She's still taking the LAMP.",
-        '¡Mami te QUIERE!~ Igual se lleva la LÁMPARA.',
-      ),
+      say: t("Mommy LOVES you!~ She's still taking the LAMP.", '¡Mami te QUIERE!~ Pero se lleva la LÁMPARA.'),
       pose: { ...LAUGHING, hands: 'dangle' },
     },
     {

@@ -100,7 +100,7 @@ export const goodLight: Barks = {
       pose: AMAZED,
     },
     {
-      say: t("You're so nice. Both of you. And the TABLE.", 'Qué gente tan linda. Los dos. Y la MESA.'),
+      say: t("You're so nice. Both of you. And the TABLE.", 'Qué gente tan linda. Tú. Y tú. Y la MESA.'),
       pose: CONTENT,
     },
   ],

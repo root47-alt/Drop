@@ -48,7 +48,7 @@ export const toldYou: Barks = {
     {
       say: t(
         'In one ear, out the other. That must be DRAFTY.',
-        'Por un oído te entra, por el otro te sale. Qué CORRIENTE.',
+        'Por un oído te entra y por el otro te sale. Qué CHIFLÓN.',
       ),
       pose: BLANK,
     },
@@ -68,7 +68,7 @@ export const toldYou: Barks = {
       pose: HURT,
     },
     {
-      say: t('Put it on the FRIDGE. Mommy was RIGHT.', 'Ponlo en el REFRIGERADOR. Mami tenía RAZÓN.'),
+      say: t('Put it on the FRIDGE. Mommy was RIGHT.', 'Pégalo en el REFRIGERADOR. Mami tenía RAZÓN.'),
       pose: BEAMING,
     },
     {

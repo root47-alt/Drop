@@ -68,11 +68,11 @@ export const tricks: Record<TrickId, Barks> = {
   },
   gloves: {
     always: [
-      { say: t('Rubber gloves. How... PRACTICAL.', 'Guantes de goma. Qué... PRÁCTICO.'), pose: HURT },
+      { say: t('Rubber gloves. How... PRACTICAL.', 'Guantes de hule. Qué... PRÁCTICO.'), pose: HURT },
       {
         say: t(
           'Are we doing the dishes? Good. Mommy will WATCH.',
-          '¿Vamos a lavar los platos? Qué bien. Mami MIRA.',
+          '¿Vamos a lavar los trastes? Qué bien. Mami MIRA.',
         ),
         pose: SMUG,
       },

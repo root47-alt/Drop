@@ -170,7 +170,7 @@ export const locked: Barks = {
       pose: AMAZED,
     },
     {
-      write: t("it isn't broken. it's just early.", 'no está roto. es que es temprano.'),
+      write: t("it isn't broken. it's just early.", 'no está roto. todavía es temprano.'),
       pose: CONTENT,
     },
   ],
