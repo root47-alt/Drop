@@ -24,6 +24,8 @@ const HER_CHAIR_ASIDE = 225;
 const AT_THE_WINDOW = { x: -492, y: -282, zoom: 1.9 };
 /** It is late, and only these lamps are still on. */
 const STILL_LIT = [1, 3, 5];
+/** Beside the bill she sits below this socket. Whatever hung there would look like a hat. */
+const OVER_HER_HEAD = 4;
 
 /** Everything stands in its place at once, and in the dark. Whatever comes after the credits puts the room back in order (World.reset). */
 export function setTheScenery(g: Game, kind: CreditsKind, page: HTMLElement): Scenery {
@@ -37,6 +39,7 @@ const SCENERIES: Record<CreditsKind, (g: Game, page: HTMLElement) => Scenery> = 
   room(g) {
     const atRest: Pose = { eyes: 'closed', mouth: 'smile', ant: 'calm', wings: 'calm' };
     const lamps = hangHouseLamps(g);
+    lamps.take(OVER_HER_HEAD);
     lamps.hangings.forEach((_, socket) => STILL_LIT.includes(socket) || lamps.putOut(socket));
     sitDown(g, atRest);
     g.snd.ambience('room');

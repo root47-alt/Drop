@@ -48,7 +48,7 @@ const POCKET: Spot = [1616, 548];
 /** Right above the fuse, or above its empty place. */
 const FUSE: Spot = [1846, 324];
 /** The slip over the amps, and the edge of the table in front of her: her sentences come up below it, however long they are. */
-const NEXT_LIE: Spot = [1770, 588];
+const NEXT_LIE: Spot = [1752, 572];
 const SLEEP_TALK: Spot = [528, 866];
 /** The question mark below the button for the menu. */
 const HELP: Spot = [116, 214];
@@ -98,7 +98,8 @@ function usualPlace(id: LessonId, table: CardTable, moment: Moment): Place {
     case 'more':
       return { side: 'right', top: HIGHER, arrow: { to: SWITCH, bend: -0.2 } };
     case 'row':
-      return { side: 'right', top: TALL, arrow: { to: NEXT_LIE, bend: -0.2 } };
+      // Between your pockets and the numbers there is just room for an arrow that runs almost straight.
+      return { side: 'right', top: TALL, arrow: { to: NEXT_LIE, bend: -0.08 } };
     case 'notebook':
       return { side: 'left', top: FREE, arrow: { to: endOf(hud.slips.el, '.must-lie'), bend: 0.2 } };
     case 'fresh':

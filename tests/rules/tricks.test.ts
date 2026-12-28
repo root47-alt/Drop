@@ -137,8 +137,10 @@ describe('tricks', () => {
     letPoint(run, ['eyes', 0], ['wings', 3]);
     expect(reasonAgainst(run, 'letter')).toBe('no Blackout yet');
     expect(reasonAgainst(run, 'box')).toBe('all lamps are lit');
-    expect(reasonAgainst(run, 'alarm')).toBe('no pair yet');
+    expect(reasonAgainst(run, 'alarm')).toBe('no pair');
     expect(reasonAgainst(run, 'magnifier')).toBe(null);
+    run.table.kissed = [];
+    expect(reasonAgainst(run, 'lipstick')).toBe('no kiss');
     run.table.magic.seesLies = true;
     expect(reasonAgainst(run, 'magnifier')).toBe('you see the lies');
     run.table.magic.honest = true;

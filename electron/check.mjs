@@ -231,8 +231,11 @@ async function refuses(who, word, extra = []) {
   await sleep(300);
   return ok;
 }
-/** Plays at the card table with the buttons of a pad (the keys of our Steam Input layout) until `done` says so. */
-async function play(p, done, ms = 150000) {
+/**
+ * Plays at the card table with the buttons of a pad (the keys of our Steam Input layout) until `done` says so.
+ * A computer without a graphics card draws only a few pictures a second, and then the clock of the game is slow too: give it time.
+ */
+async function play(p, done, ms = 600000) {
   await until(
     done,
     async () => {
@@ -246,6 +249,22 @@ async function play(p, done, ms = 150000) {
     ms,
   );
 }
+
+/** How many pictures a second this computer draws. Below 20 the clock of the game goes slower than the one on the wall. */
+const speed = (p) =>
+  p.run(`new Promise((done) => {
+    const start = performance.now();
+    let pictures = 0;
+    const next = () => (performance.now() - start < 3000 ? (pictures++, requestAnimationFrame(next)) : done(Math.round(pictures / 3)));
+    requestAnimationFrame(next);
+  })`);
+/** Where a game stands that a check has waited for in vain. */
+const whereItStands = (p) =>
+  p.run(`JSON.stringify({
+    spot: game.spot, night: game.data.table?.night, round: game.data.table?.round, phase: game.data.table?.phase,
+    waiting: !!game.ui.waiting, choosing: !!game.ui.choosing, quality: game.stage.quality,
+    buttons: [...document.querySelectorAll('button, .hit')].filter((b) => b.offsetParent).map((b) => b.textContent.trim().slice(0, 24)).slice(0, 12),
+  })`);
 
 /** A number in the save that can be told apart from the one before: how many runs this player has begun. */
 const save = (p, runs) => p.run(`(() => { game.data.profile.runs = ${runs}; game.store(); })()`);
@@ -335,6 +354,7 @@ const checks = {
       JSON.stringify(hint),
     );
     await p.shot('pad-hints');
+    console.log(`      (${await speed(p)} pictures a second at the card table)`);
     await play(p, 'game.data.table.round > 0 && game.spot === "table"');
     const run = await runOf(p),
       { night, round } = JSON.parse(run);
@@ -742,6 +762,14 @@ for (const [name, f] of Object.entries(checks)) {
   } catch (e) {
     say(false, `${name} stopped`, String(e?.message ?? e));
     console.log(me.log().split('\n').slice(-12).join('\n'));
+    for (const p of running) {
+      try {
+        console.log(`   it stands here: ${await whereItStands(p)}, ${await speed(p)} pictures a second`);
+        await p.shot(`${name}-stopped`);
+      } catch {
+        /* the program is gone: the lines above say why */
+      }
+    }
   }
   for (const p of running) {
     p.child.kill('SIGKILL');
