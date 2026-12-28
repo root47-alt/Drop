@@ -96,7 +96,7 @@ export const PICTURES: Record<PanelId, (g: Game, lamps: LampPictures) => HTMLEle
 };
 
 const DIZZY: Pose = { eyes: 'half', mouth: 'dizzy', ant: 'droop', wings: 'droop', blush: 1 };
-const TAKES_IT: Pose = { eyes: 'sly', mouth: 'grin', ant: 'up', wings: 'open', hands: 'hold' };
+const TAKES_IT: Pose = { eyes: 'sly', mouth: 'grin', ant: 'up', wings: 'open', hands: 'dangle' };
 
 const COLOURED: readonly [LampId, Part][] = [
   ['red', 'mouth'],

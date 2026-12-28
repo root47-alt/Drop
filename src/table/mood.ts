@@ -48,7 +48,7 @@ const STAGES: readonly Stage[] = [
   },
 ];
 /** Lamps are painted for the stage; in her hand they are measured in units of her drawing. */
-const HELD_SIZE = 0.9;
+const HELD_SIZE = 1;
 /** A lamp that dangles by its cord from her hand. */
 export const inHerFingers = (gfx: Gfx, { tex, w, h }: LampPicture): Held => ({
   ...{ tex, w: w * HELD_SIZE, h: h * HELD_SIZE, ax: 0.5, ay: 0.04 },
@@ -216,14 +216,14 @@ export class Mood {
 
   /** Her hand is already up when the lamp comes flying. */
   reach(): void {
-    this.lumi.pose({ eyes: 'sly', mouth: 'smirk', ant: 'up', wings: 'open', hands: 'hold' });
+    this.lumi.pose({ eyes: 'sly', mouth: 'smirk', ant: 'up', wings: 'open', hands: 'dangle' });
   }
 
   /** She has got a lamp for herself and lets it dangle from her fingers. */
   showOff(lamp: LampPicture): void {
     const { lumi } = this;
     lumi.held = inHerFingers(this.g.gfx, lamp);
-    lumi.pose({ eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'flap', hands: 'hold' });
+    lumi.pose({ eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'flap', hands: 'dangle' });
   }
 
   /** Both hands go back to the cards. */
