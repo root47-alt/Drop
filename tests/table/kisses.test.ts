@@ -29,6 +29,16 @@ describe('the paper of a lamp that she has kissed', () => {
     expect(kissOn(stringOf('rose', 'fuse'), 0)).toBe('With her kiss it works twice.');
   });
 
+  test('under glass the kiss stays, and nothing about it can cost anything', () => {
+    const run = stringOf('rose', 'mint');
+    run.sockets[1]!.underGlass = true;
+    expect(kissOn(run, 1)).toBe('Under glass: works twice, and she can never take it.');
+    const withHeart = stringOf('rose', 'mint', 'heart');
+    withHeart.sockets[1]!.underGlass = true;
+    expect(kissOn(withHeart, 1)).toContain('three times');
+    expect(kissOn(withHeart, 1)).not.toContain('goes out');
+  });
+
   test('other lamps, and one that is out, have nothing to say about it', () => {
     const run = stringOf('rose', 'mint');
     expect(kissOn(run, 1)).toBe('');
