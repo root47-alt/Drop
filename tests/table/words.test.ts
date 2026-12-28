@@ -90,6 +90,16 @@ describe('her nights and her sleep', () => {
       }
   });
 
+  it('tells something else each time she comes for the same night', () => {
+    for (const night of [0, 2, 6])
+      for (const lost of [3, 4]) {
+        const attempts = [0, lost, 2 * lost].map((rounds) =>
+          nightText({ seed: 12_345, night, again: rounds > 0, stats: { rounds } }),
+        );
+        expect(new Set(attempts).size).toBe(3);
+      }
+  });
+
   it('never uses the name of a mumble twice, because the notebook collects them', () => {
     const ids = MUMBLES.map(({ id }) => id);
     expect(new Set(ids).size).toBe(ids.length);

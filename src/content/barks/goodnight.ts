@@ -48,10 +48,25 @@ export const stillSober: Barks = {
       ),
       pose: { ...SMUG, hands: 'dangle' },
     },
+    {
+      say: t(
+        'Not even a YAWN, sweetie. Look. ...Stop looking.',
+        'Ni un BOSTEZO, mi cielo. Mira. ...Ya no mires.',
+      ),
+      pose: { ...SMUG, hands: 'dangle' },
+    },
+    {
+      say: t("Say goodbye to it, sweetie. It's moving OUT.", 'Despídete de ella, mi cielo. Se MUDA.'),
+      pose: { ...BEAMING, hands: 'dangle' },
+    },
   ],
   giggly: [
     {
       say: t('HA! Still up! ...Which way is UP?', '¡JA! ¡Sigo arriba! ...¿Dónde es ARRIBA?'),
+      pose: { ...AMAZED, hands: 'dangle' },
+    },
+    {
+      say: t('I won! What did I win? A LAMP! For ME!', '¡Gané! ¿Qué gané? ¡Una LÁMPARA! ¡Para MÍ!'),
       pose: { ...AMAZED, hands: 'dangle' },
     },
   ],
@@ -62,6 +77,20 @@ export const stillSober: Barks = {
     },
     {
       write: t('you almost had me. the rest was stubbornness.', 'casi me duermes. lo demás fue terquedad.'),
+      pose: { ...SOFT, hands: 'dangle' },
+    },
+    {
+      say: t(
+        'Which one is mine? The left one or the OTHER left?',
+        '¿Cuál es la mía? ¿La izquierda o la OTRA izquierda?',
+      ),
+      pose: { ...AMAZED, hands: 'dangle' },
+    },
+    {
+      write: t(
+        "i'll look after it. i'm better with lamps than with cards.",
+        'yo la cuido. se me dan mejor las lámparas que las cartas.',
+      ),
       pose: { ...SOFT, hands: 'dangle' },
     },
   ],

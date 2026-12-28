@@ -223,5 +223,11 @@ export const umbrella: Barks = {
       say: t('An umbrella against MOMMY? How rude.', '¿Un paraguas contra MAMI? Qué grosería.'),
       pose: STRICT,
     },
+    {
+      say: t("That's somebody's umbrella. From the BUS.", 'Ese paraguas es de alguien. Del AUTOBÚS.'),
+      pose: SMUG,
+    },
+    { say: t('All that dark, and not a DROP on you.', 'Tanta oscuridad, y a ti ni una GOTA.'), pose: HURT },
+    { say: t('Fine. But you shake it out OUTSIDE.', 'Bueno. Pero lo sacudes AFUERA.'), pose: STRICT },
   ],
 };

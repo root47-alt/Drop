@@ -54,6 +54,18 @@ export const quiet: Barks = {
       pose: SMUG,
     },
     { say: t('Now the other cards are JEALOUS.', 'Ahora las otras cartas están CELOSAS.'), pose: HURT },
+    {
+      say: t(
+        "Not that one! Mommy hadn't finished PAINTING it.",
+        '¡Esa no! Mami todavía no la acababa de PINTAR.',
+      ),
+      pose: STRICT,
+    },
+    {
+      say: t('That one was only there to hold up the OTHERS.', 'Esa solo estaba para sostener a las OTRAS.'),
+      pose: BLANK,
+    },
+    { say: t('Did that one even have a NAME?', '¿Esa siquiera tenía NOMBRE?'), pose: SMUG },
   ],
   giggly: [
     {
@@ -134,58 +146,6 @@ export const dodged: Barks = {
         'no quería que te tocara esa. no le digas a mi boca.',
       ),
       pose: SOFT,
-    },
-  ],
-};
-
-/** You took the Blackout although a part of her had told you the truth about it. */
-export const toldYou: Barks = {
-  always: [
-    {
-      say: t(
-        'Mommy pointed right at it. Did you want a DRAWING?',
-        'Mami te la señaló. ¿Querías un DIBUJITO?',
-      ),
-      pose: STRICT,
-    },
-    {
-      say: t('Are those ears, sweetie, or DECORATION?', '¿Y esas orejas, mi cielo? ¿Son de ADORNO?'),
-      pose: SMUG,
-    },
-    {
-      say: t("What part of 'THAT one' was unclear?", '¿Qué parte de "ESA" no se entendió?'),
-      pose: STRICT,
-    },
-    {
-      say: t('Nobody listens to MOMMY.~ Thank you.', 'Nadie le hace caso a MAMI.~ Gracias.'),
-      pose: BEAMING,
-    },
-    {
-      say: t('Mommy said HOT. And what did you do?', 'Mami dijo CALIENTE. ¿Y tú qué hiciste?'),
-      pose: STRICT,
-    },
-    {
-      say: t('Mommy only points because she LOVES you.~', 'Mami señala porque te QUIERE.~'),
-      pose: BEAMING,
-    },
-    { say: t('And Mommy pointed SLOWLY.', 'Y eso que Mami señaló DESPACIO.'), pose: SMUG },
-    {
-      say: t(
-        'Next time Mommy brings a SIGN. With an ARROW.',
-        'A la próxima Mami trae un LETRERO. Con FLECHA.',
-      ),
-      pose: STRICT,
-    },
-    {
-      say: t('Mommy tells the truth ONCE, and look at you.', 'Mami dice la verdad UNA vez, y mira.'),
-      pose: SMUG,
-    },
-    {
-      say: t(
-        'In one ear, out the other. That must be DRAFTY.',
-        'Por un oído te entra, por el otro te sale. Qué CORRIENTE.',
-      ),
-      pose: BLANK,
     },
   ],
 };

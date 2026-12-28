@@ -199,10 +199,8 @@ function freeBlackout(story: Story): Moment[] {
 
 function word(story: Story): Moment[] {
   const said = story.event('word');
-  if (said) {
-    const at = story.after('word');
-    return [said.works ? moment('rightWord', 'often', at) : moment('wrongWord', 'always', at)];
-  }
+  // The wrong one costs you the light, and there is more to say about that (lostCharge).
+  if (said) return said.works ? [moment('rightWord', 'often', story.after('word'))] : [];
   const asked = story.event('words');
   if (!asked || !story.has('blackout')) return [];
   // You hold the Blackout. One of her had told you, or it is not the first time.
@@ -213,16 +211,22 @@ function word(story: Story): Moment[] {
   ];
 }
 
+/** Your word was wrong, or there was nobody to say it to. She can talk about the word, about the light, or about the lamps. */
 function lostCharge(story: Story): Moment[] {
   const lost = story.event('charge lost');
   if (!lost) return [];
-  if (lost.saved) return [moment('lostButSaved', 'always', story.quietFrom(story.after('to her head')))];
+  const wrongWord = story.has('word') ? [moment('wrongWord', 'always', story.after('word'))] : [];
+  if (lost.saved) {
+    const at = story.quietFrom(story.after('to her head'));
+    return [...wrongWord, moment('lostButSaved', 'always', at)];
+  }
   const { run } = story.steps[0];
   const watts = wattsOf(run.table.meter);
   const { list } = LOST_WATTS.find((loss) => watts >= loss.watts)!;
   const at = story.before('charge lost');
   const itHasWorked = run.table.returned > 0 && !isTonight(run, 'earsShut');
   return [
+    ...wrongWord,
     moment(list, 'always', at),
     ...(story.has('lamp out') ? [moment('kissedOut', 'always', at)] : []),
     ...(itHasWorked ? [moment('itWorkedOnce', 'always', at)] : []),
