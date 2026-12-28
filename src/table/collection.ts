@@ -80,6 +80,7 @@ class CollectionPage {
     );
     g.ui.hud.append(this.root);
     g.world.look(...SEAT);
+    void this.showcase.waitForHer();
     g.playMusic('title', 0.8);
     this.nav = new Nav(g, this.root, {
       bare: true,
