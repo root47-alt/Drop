@@ -38,7 +38,7 @@ MOOD_SPREAD = 3.0                   # dB between the moods of her voice
 TWIN = .90                          # two variations of an effect are the same sound above this correlation
 SECONDS = {'win': (.8, 2.5), 'draw': (.6, 1.1), 'sing': (3.2, 5.2), 'note': (.15, .8)}
 INTERFACE = ('ui_move', 'ui_ok', 'ui_back', 'ui_deny', 'ui_open', 'ui_type', 'card_hover', 'note', 'ant_twitch', 'tap', 'page', 'dust', 'bell',
-             'tag', 'eyes', 'ants', 'wings', 'shuffle', 'lamp_spark', 'shop_swap', 'shop_receipt', 'shop_pocket', 'print_line', 'comes_down', 'tag_lie')
+             'tag', 'eyes', 'ants', 'wings', 'shuffle', 'lamp_spark', 'shop_swap', 'shop_receipt', 'shop_pocket', 'print_line', 'tag_lie')
 BIG = ('thunder', 'win', 'stamp', 'blackout_take', 'power_down', 'power_up', 'thud', 'knock', 'toast', 'plug', 'bulb_kiss', 't_photo', 'window_close', 'door',
        'clack', 'jackpot', 'face_down', 'run_lost', 'again', 'word_works')  # these may hit
 SWELL = ('wind', 'fridge', 'dust', 'blow', 'thunder', 'power_up', 'wing_open', 'lipstick', 'draw', 'bulb_squeak',

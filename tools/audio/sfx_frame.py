@@ -87,20 +87,6 @@ def print_line(v, r):
 
 
 # ---------------------------------------------------------------- something new
-@fx('comes_down', 4, peak=-13, loud=-26, floor=-50, firm=0)
-def comes_down(v, r):
-    """ffrrrt-tk. A lamp comes down on its cord, still dark, and stops with a little jerk."""
-    m = Mix(.5, 2)
-    long = around(.23, .10, v, 4)
-    n = N(long)
-    runs = pulse(n, long * .3, long * .3, long * .5)
-    m.add(norm(svf(friction(n, r, runs, .55, .8, .7), curve([(0, 2300), (long, 1250)], n) * around(1, .07, v, 4), 1.1, 'band')), 0, -8, r.uniform(-.25, .25))
-    m.add(switch(r, around(.92, .05, v, 4), .05, .008), long, -7)                                                # the end of the cord
-    m.add(glass(r, around(1950, .10, v, 4), .16, .3, .8, .5), long + .012, -15, .1)
-    m.add(norm(peak(spring(r, 180, 7, .14, .5, .5, -.1), 500, 5, 1)), long + .03, -24)                           # and it sways
-    return room(m.out, -19, 'bedroom', trim=-50)
-
-
 @fx('new_lamp', 10, peak=-6, loud=-19, fout=.15, firm=0)
 def new_lamp(v, r):
     """tk-aaah! A lamp you have never seen lights up: a click, a chord out of glass that opens from below, glitter. The next new one is a step higher.

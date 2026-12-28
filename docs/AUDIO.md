@@ -87,7 +87,7 @@ Interface: `ui_move` 3, `ui_ok` 2, `ui_back`, `ui_deny`, `ui_open`, `ui_type` 4 
 Cards: `card_deal` 4, `card_hover` 4, `card_take` 3, `card_place` 3, `card_shuffle` 2
 Bulbs: `bulb_on` 3, `bulb_off` 3, `bulb_squeak` 2 (unscrewing), `bulb_kiss` 2 (a kiss, a fizz, the filament dies), `bulb_flicker` 2, `plug`, `power_down`, `power_up`, `cord` 2 (the pull cord of a lamp: a bead chain, a click)
 Lumi: `wing_flap` 3, `wing_open`, `wing_fold`, `ant_twitch` 3 (tiny spring), `bell` 3 (the bell on her bow), `dust` 3 (shimmer), `pat` 3 (her hand on your head, heard from the inside)
-Paper and prizes: `page` 3, `pencil` 3, `stamp` 2 (rubber stamp on paper), `award` (something opens: the tiny bell and a breath of dust), `win` (under 2.5 s, made from the hook)
+Paper and prizes: `page` 3, `pencil` 3, `stamp` 2 (rubber stamp on paper), `win` (under 2.5 s, made from the hook)
 World: `tap` 3 (fingernail on glass), `knock` 2, `door`, `window_open`, `window_close`, `thud`, `fridge`, `thunder` 3, `lipstick`, `draw` (0.8 s of lipstick on skin or paper), `match`, `blow`, `toast`, `wind`, `scratch` 3 (her finger in the dust)
 
 ### The card table
@@ -99,7 +99,7 @@ You hold the Blackout: `blackout_take` (a small cold blackout: buzz, drop, silen
 The charge is lost: `run_down` 2 (a turntable without power), `saved` (a fuse catches it), `puff` 3 (a free Blackout), `drip` 3 (an umbrella), `word_works`, `word_fails`
 Watt's counter: `shop` (the bell over his door), `shop_buy` 3 (the till), `shop_sell` 2 (the till, lower), `shop_drawer` 2 (in order: opens, shuts), `shop_receipt` 3 (his little printer, seven lines), `shop_swap` 4 (a bulb is turned into its socket), `shop_others` 3 (the bell on the counter, four other lamps swing in), `shop_sticker` 2, `shop_pocket` 3 (a small thing falls into a pocket), `shop_leave` 2 (the door and its bell)
 Tricks: `t_flashlight`, `t_photo`, `t_sugar`, `t_letter`, `t_magnifier` (a lens catches the light), `t_plugs` (pardon?), `t_gloves` (rubber, up to the elbow), `t_box` (a carton of bulbs), `t_coffee`, `t_alarm` (a small clock, and the hand that stops it)
-Before and after a run: `lamp_dies` 8 (in order, every one a step lower), `run_lost`, `run_won`, `print_line` 4 (one line of the electricity bill), `comes_down` 4 (a lamp on its cord), `new_lamp` 10 (in order, every one a step higher; if there are more, the upper five go round), `deed` (a tick on a list), `again` (the button that everybody presses)
+Before and after a run: `lamp_dies` 8 (in order, every one a step lower), `run_lost`, `run_won`, `print_line` 4 (one line of the electricity bill), `new_lamp` 10 (in order, every one a step higher; if there are more, the upper five go round), `deed` (a tick on a list), `again` (the button that everybody presses)
 
 ## Her voice (`hum`)
 Closed-mouth female hum, adult, low and warm (speaking pitch about 220 to 330 Hz), a little nasal, cute through timing and pitch, not through being high. 0.25 to 1.1 s each.
