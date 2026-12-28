@@ -464,11 +464,11 @@
 }
 .tb-switch span {
   position: absolute;
-  left: 214px;
-  top: 33%;
-  width: 176px;
+  left: 212px;
+  top: 28%;
+  width: 196px;
   transform: translateY(-50%);
-  font: 400 60px/0.94 var(--num);
+  font: 400 46px/1 var(--num);
   text-shadow:
     0 4px 0 var(--ink),
     0 0 14px #000;
