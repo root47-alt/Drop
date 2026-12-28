@@ -8,7 +8,7 @@ import type { Key } from '../../engine/input.ts';
 import { blotShape } from '../../ui/ink.ts';
 import { cap, note } from '../../ui/parts.ts';
 import type { CardTable } from '../cardtable.ts';
-import { lookItUp } from '../pause/howto.ts';
+import { getComicReady, lookItUp } from '../pause/howto.ts';
 import './helpbutton.css';
 
 const SIZE = 84;
@@ -24,6 +24,7 @@ export class HelpButton {
     hud.el.append(button, words);
     requestAnimationFrame(() => note(words, { seed: 6, drop: 5, line: 4, bow: 0.6 }));
     g.listen({ key: (key) => this.press(key) });
+    void getComicReady(g);
   }
 
   private press(key: Key): boolean {
