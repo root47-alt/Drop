@@ -1,13 +1,13 @@
 /** Everything a player has found. It hangs on her curtain, and she looks at whatever you choose. */
 import { START } from '../content/frame.ts';
+import { MORE_OF_IT } from '../content/demo.ts';
 import { MUMBLES } from '../content/mumbles.ts';
+import { DEEDS_HERE, ENDINGS_HERE, LAMPS_HERE, MISSING_HERE } from '../edition.ts';
 import { h } from '../engine/dom.ts';
 import type { Game } from '../game.ts';
-import { DEED_IDS, type DeedId } from '../rules/deeds.ts';
-import { ENDING_IDS } from '../rules/endings.ts';
+import type { DeedId } from '../rules/deeds.ts';
 import { SURPRISES } from '../rules/goals.ts';
 import { HOUSE_RULE_IDS } from '../rules/houserules.ts';
-import { LAMP_IDS } from '../rules/lamps.ts';
 import type { Profile } from '../rules/profile.ts';
 import { STICKER_IDS } from '../rules/stickers.ts';
 import { TRICK_IDS } from '../rules/tricks.ts';
@@ -115,7 +115,7 @@ class CollectionPage {
   private lay(page: PageId, { delay = 0, chosen = '' } = {}): void {
     const board = new BOARDS[page](this.g, this.showcase);
     this.tabs.mark(page);
-    this.wall.replaceChildren(board.el);
+    this.wall.replaceChildren(board.el, moreElsewhere(this.g, page));
     this.wall.animate([{ opacity: 0, transform: 'translateX(-40px)' }, {}], {
       duration: 170,
       delay,
@@ -127,16 +127,24 @@ class CollectionPage {
   }
 }
 
+/** At the foot of the wall: so much more of it there is in the full game. */
+function moreElsewhere(g: Game, page: PageId): HTMLElement | string {
+  if (!(page in MISSING_HERE)) return '';
+  const what = page as keyof typeof MISSING_HERE;
+  const n = MISSING_HERE[what];
+  return n ? h(`p.co-more.${what}`, null, g.tr(MORE_OF_IT[what], { n })) : '';
+}
+
 function countOf({ profile, taught }: Game['data']): Record<PageId, Count> {
   const { lamps, tricks, stickers, houseRules, deeds, endings, mumbles } = profile;
   return {
-    lamps: [lamps.owned.length, LAMP_IDS.length],
+    lamps: [lamps.owned.length, LAMPS_HERE.length],
     things: [
       tricks.owned.length + stickers.owned.length + houseRules.length,
       TRICK_IDS.length + STICKER_IDS.length + HOUSE_RULE_IDS.length,
     ],
     deeds: [deeds.length, deedsToTellOf(profile).length],
-    endings: [endings.length, ENDING_IDS.length],
+    endings: [endings.length, ENDINGS_HERE.length],
     news: [ISSUES.filter((post) => hasIssue(taught, post)).length, ISSUES.length],
     her: [mumbles.length, MUMBLES.length],
   };
@@ -144,4 +152,4 @@ function countOf({ profile, taught }: Game['data']): Record<PageId, Count> {
 
 /** What only bad luck brings is counted once it has happened. Nobody should go looking for it. */
 const deedsToTellOf = ({ deeds }: Profile): DeedId[] =>
-  DEED_IDS.filter((id) => deeds.includes(id) || !SURPRISES.includes(id));
+  DEEDS_HERE.filter((id) => deeds.includes(id) || !SURPRISES.includes(id));

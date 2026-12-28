@@ -19,6 +19,11 @@
   left: 872px;
   width: 540px;
 }
+/* Without a dial it lies in its place, and nothing of the list is hidden. */
+.st:not(:has(.sd)) .fr-slip {
+  left: 1112px;
+  width: 500px;
+}
 .st .sd {
   left: 1392px;
   top: 704px;

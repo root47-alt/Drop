@@ -421,6 +421,9 @@ html:not([data-input='keys']) kbd.kc {
   height: 148px;
   padding-bottom: 42px;
 }
+.tm-entry.long {
+  font-size: 62px;
+}
 @keyframes tmin {
   from {
     transform: translateX(-760px) rotate(-6deg);

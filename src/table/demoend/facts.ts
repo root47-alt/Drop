@@ -30,7 +30,7 @@ export class Facts {
   ) {
     const { heading, itGoesOn, inTheFullGame } = THE_END;
     this.lines = [
-      h('header', null, h('h2', null, lettering(g.tr(heading), 4, 0.6)), moonsOf(run)),
+      h('header', null, h('h2', null, lettering(g.tr(heading), 4, 0.6)), moonsOf(run, NIGHTS)),
       h('p', null, g.tr(itGoesOn)),
       h('section', null, h('h3', null, g.tr(inTheFullGame))),
       ...this.more(),

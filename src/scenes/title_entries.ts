@@ -1,10 +1,11 @@
 /** What stands on the curtain of the title: only what makes sense for this player right now. */
 import { BUTTONS } from '../content/buttons.ts';
-import { FULL_GAME } from '../content/demo.ts';
+import { FULL_GAME, NIGHT_FIVE_WAITS } from '../content/demo.ts';
 import { TITLE } from '../content/frame.ts';
 import { MENU } from '../content/title.ts';
 import type { Pose } from '../content/types.ts';
-import { DEMO, openStore } from '../demo.ts';
+import { DEMO, isTheEndOfTheDemo, openStore } from '../demo.ts';
+import { HAS_STRING_OF_THE_DAY } from '../edition.ts';
 import { h } from '../engine/dom.ts';
 import type { T } from '../engine/i18n.ts';
 import { weigh } from '../engine/words.ts';
@@ -60,9 +61,9 @@ export function titleEntries(g: Game, title: TitleActions): Entry[] {
   return [
     ...(table ? [goOn(g, table, title)] : []),
     play(title),
-    ...(isNew ? [] : [tonight(g, title)]), // it may be the hardest tariff
+    ...(isNew || !HAS_STRING_OF_THE_DAY ? [] : [tonight(g, title)]), // it may be the hardest tariff
     collection(g, title),
-    ...(DEMO ? [store()] : []),
+    ...(DEMO ? [store(g)] : []),
     ...forever,
   ];
 }
@@ -75,14 +76,17 @@ const firstRun = (title: TitleActions): Entry => ({
   pick: () => title.leaveFor(startPlan(FIRST_PLAN)),
 });
 
-/** Under "Continue", if the run is over already. */
-const WHAT_WAITS: Partial<Record<Run['phase'], T>> = { won: TITLE.sheSleeps, lost: TITLE.billWaits };
+/** Under "Continue": the night that comes next, or what waits if the run is over already. */
+function whatWaits(run: Run): T {
+  if (run.phase === 'won' || isTheEndOfTheDemo(run)) return TITLE.sheSleeps;
+  return run.phase === 'lost' ? TITLE.billWaits : TITLE.running;
+}
 
 function goOn(g: Game, run: Run, title: TitleActions): Entry {
   const where = { n: nightOf(run), string: g.tr(stringKind(run.start).name) };
   return {
     text: MENU.goOn,
-    sub: g.tr(WHAT_WAITS[run.phase] ?? TITLE.running, where),
+    sub: g.tr(whatWaits(run), where),
     lampsOf: run,
     icon: 'cards',
     go: 'continue',
@@ -128,13 +132,18 @@ function collection(g: Game, title: TitleActions): Entry {
   };
 }
 
-const store = (): Entry => ({
-  text: FULL_GAME,
-  icon: 'moth',
-  go: 'store',
-  look: { eyes: 'wide', ant: 'up', wings: 'open' },
-  pick: () => openStore(),
-});
+/** Whoever has come to the end of the demo sees the string there that waits in the full game. */
+function store(g: Game): Entry {
+  const { waiting } = g.data;
+  return {
+    text: FULL_GAME,
+    ...(waiting && { sub: g.tr(NIGHT_FIVE_WAITS), lampsOf: waiting.run }),
+    icon: 'moth',
+    go: 'store',
+    look: { eyes: 'wide', ant: 'up', wings: 'open' },
+    pick: () => openStore(),
+  };
+}
 
 const options = (title: TitleActions): Entry => ({
   text: BUTTONS.options,
