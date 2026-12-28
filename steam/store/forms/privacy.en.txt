@@ -5,11 +5,12 @@ Last changed: [DATE]
 In one sentence: the game collects nothing and sends us nothing.
 
 What the game does not do
-The game has no account, no advertising, no statistics and no online features. It does not connect to the internet.
+The game has no account, no advertising, no statistics and no online features. It does not connect to the internet. The demo has one button that opens our store page, in Steam or in your browser.
 
 What stays on your computer
-Your progress, your settings and everything you draw or type in the game are saved in a folder on your own computer:
+Your progress, your settings and the mouth you draw are saved in a folder on your own computer:
 %APPDATA%\[STUDIO FOLDER]\MothGirlBlackout
+The free demo uses the folder "MothGirlBlackoutDemo" next to it. The full game reads that one once, at its first start, so that you go on where the demo ended.
 The folder "saves" in there has one folder for each Steam account, named after its Steam number. The file "game.log" notes when the game was started, your version of Windows, your graphics card and error messages, so that you can send it to us if something is broken. Such a message can contain the path of a folder and with it the name of your Windows user. If the game crashes, a crash file is written. None of this is sent anywhere by itself.
 
 What Steam does
@@ -19,7 +20,7 @@ If you write to us
 We read your message and your address, and we use them only to answer you. We do not pass them on. We delete old messages after [12 MONTHS]. If you want yours deleted earlier, tell us.
 
 How to delete everything
-Switch off Steam Cloud for the game (right-click the game, Properties). Uninstall it. Delete the folder named above.
+Switch off Steam Cloud for the game (right-click the game, Properties). Uninstall it. Delete the folders named above.
 
 Children
 The game collects nothing from anybody, so it collects nothing from children.

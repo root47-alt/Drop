@@ -1,6 +1,6 @@
 # System requirements
 
-Edit Store Page > System Requirements. One value per field. Fill in the English fields first, then the Spanish ones from `system-requirements.es.md`.
+What a buyer needs, ready to paste. All numbers except the storage are still guesses. Edit Store Page > System Requirements. One value per field. Fill in the English fields first, then the Spanish ones from `system-requirements.es.md`.
 
 Text in [SQUARE BRACKETS] is a guess until somebody has measured it (last section). Then put in the real value and remove the brackets.
 
@@ -39,9 +39,9 @@ Leave them empty and do not tick them. We ship a Windows version. Steam Deck and
 
 ## Measure this before the numbers go public
 
-- [ ] **Space.** Install through Steam, right-click the game > Properties > Installed Files. The Windows version packed on 26 December takes about 350 MB. 1 GB leaves room for updates.
-- [ ] **Memory.** Play for 30 minutes, open the Task Manager and add up all entries of the game. Today only the empty shell was measured: about 360 MB, and on Linux.
-- [ ] **Graphics.** Play night 4 with eight lights on the weakest laptop you can find. It should feel smooth in full screen. That laptop then becomes the minimum: write its real processor and graphics chip into the table.
+- [ ] **Space.** Install through Steam, right-click the game > Properties > Installed Files. The Windows version packed on 26 December took about 350 MB, and its pictures and sounds have become a little smaller since. 1 GB leaves room for updates.
+- [ ] **Memory.** Play a whole run, open the Task Manager and add up all entries of the game. So far only the empty program was measured: about 360 MB, and that was on Linux.
+- [ ] **Graphics.** Take the weakest laptop you can find and play until all eight sockets have a lamp. Then flip the switch: that is the hardest moment for the computer. It should feel smooth in full screen. That laptop then becomes the minimum: write its real processor and graphics chip into the table.
 - [ ] **Clean Windows 10.** Start it on a computer that never had the game or developer tools.
 - [ ] **Windows 11 with Smart App Control switched on.** Windows can refuse programs without a signature, even from Steam. If it does, you made no mistake: somebody has to decide whether to buy a signature.
 

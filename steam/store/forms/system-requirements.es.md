@@ -1,6 +1,6 @@
 # Requisitos del sistema
 
-Edit Store Page > System Requirements. Un valor por campo. Primero llena los campos en inglés con `system-requirements.en.md` y luego los de español con este archivo.
+Lo que necesita quien compra el juego, listo para pegar. Menos el almacenamiento, todos los números son todavía una suposición. Edit Store Page > System Requirements. Un valor por campo. Primero llena los campos en inglés con `system-requirements.en.md` y luego los de español con este archivo.
 
 Lo que está entre [CORCHETES] es una suposición hasta que alguien lo mida (última sección). Entonces pon el valor real y quita los corchetes.
 
@@ -39,10 +39,10 @@ Se dejan vacíos y sin marcar. Entregamos una versión para Windows. En Steam De
 
 ## Lo que hay que medir antes de publicar los números
 
-- [ ] **Espacio.** Instala desde Steam, clic derecho en el juego > Propiedades > Archivos instalados. La versión para Windows del 26 de diciembre ocupa unos 350 MB. Con 1 GB queda lugar para actualizaciones.
-- [ ] **Memoria.** Juega 30 minutos, abre el Administrador de tareas y suma todas las entradas del juego. Hoy solo se midió el programa vacío: unos 360 MB, y en Linux.
-- [ ] **Gráficos.** Juega la noche 4 con ocho luces en la laptop más débil que consigas. En pantalla completa se tiene que sentir fluido. Esa laptop es el mínimo: copia a la tabla su procesador y su chip gráfico reales.
+- [ ] **Espacio.** Instala desde Steam, clic derecho en el juego > Propiedades > Archivos instalados. La versión para Windows del 26 de diciembre ocupaba unos 350 MB, y desde entonces sus imágenes y sonidos pesan un poco menos. Con 1 GB queda lugar para actualizaciones.
+- [ ] **Memoria.** Juega una partida completa, abre el Administrador de tareas y suma todas las entradas del juego. Hasta ahora solo se midió el programa vacío: unos 360 MB, y eso fue en Linux.
+- [ ] **Gráficos.** Consigue la laptop más débil que puedas y juega hasta tener los ocho sóquets con lámpara. Entonces baja el interruptor: es el momento más pesado para la computadora. En pantalla completa se tiene que sentir fluido. Esa laptop es el mínimo: copia a la tabla su procesador y su chip gráfico reales.
 - [ ] **Un Windows 10 limpio.** Ábrelo en una computadora que nunca haya tenido el juego ni herramientas de programación.
-- [ ] **Windows 11 con Smart App Control encendido.** Windows puede rechazar programas sin firma digital, aunque vengan de Steam. Si pasa, no hiciste nada mal: toca decidir si se compra una firma.
+- [ ] **Windows 11 con Smart App Control activado.** Windows puede rechazar programas sin firma digital, aunque vengan de Steam. Si pasa, no hiciste nada mal: toca decidir si se compra una firma.
 
 Un mínimo demasiado alto pierde a unos cuantos compradores. Uno demasiado bajo trae reembolsos y reseñas enojadas. Si dudas, escribe la computadora en la que de verdad lo probaste.

@@ -1,6 +1,6 @@
 # Encuesta de contenido: respuestas
 
-Steamworks > tu app > Edit Store Page > Content Survey. Tiene tres partes: contenido general, contenido para adultos, IA generativa. Las preguntas solo se ven después de entrar con tu cuenta, así que aquí las respuestas van por tema. En el formulario pueden estar dichas de otra manera.
+Para el formulario Steamworks > tu app > Edit Store Page > Content Survey. Ten este archivo abierto al lado. El formulario tiene tres partes: contenido general, contenido para adultos, IA generativa. Las preguntas solo se ven después de entrar con tu cuenta, así que aquí las respuestas van por tema. En el formulario pueden estar dichas de otra manera.
 
 Tres reglas:
 1. Contesta por todo lo que hay en los archivos que subes, también por las escenas que casi nadie va a ver.
@@ -15,24 +15,24 @@ Los campos se llenan en inglés. Los textos para pegar están en `content-survey
 
 | Tema | Respuesta | Si hay un cuadro de texto |
 |---|---|---|
-| Violencia | No hay | Nadie pega, dispara ni sale herido. Las amenazas son chistes (un casero con naftalina, una lámpara antiinsectos que no atrapa nada). |
+| Violencia | No hay | Nadie pega, dispara ni sale herido. El peligro es un chiste: ella se para en una azotea a esperar un rayo. |
 | Sangre, heridas | No hay | |
-| Miedo | Leve | Unos ojos en una ventana a oscuras, golpes desde adentro de un ropero, una visita en el techo, un apagón. Sin monstruos y sin persecuciones. |
-| Desnudos | No hay | Lumi usa un vestido negro largo con cuello de encaje en todas las escenas. |
+| Miedo | Leve | Un golpecito en una ventana del sexto piso, tres golpes desde adentro de un clóset, una visita en el techo, un corte de luz. Cuando una ronda sale mal se va la luz y solo le brillan los ojos y los dientes. Sin monstruos y sin persecuciones. |
+| Desnudos | No hay | Lumi usa el mismo vestido negro en todas las imágenes: cuello cerrado, manga larga, puños de encaje. |
 | Contenido sexual | No hay | |
-| Coqueteo, romance | Leve | Tiene 26 años, lo dice en la primera página y coquetea sobre todo con una lámpara. Besa focos. |
+| Coqueteo, romance | Leve | Tiene 26 años, lo dice la credencial que enseña en la primera escena. Dice que es Mami, consiente, regaña y coquetea, casi siempre con las lámparas. Besa lámparas. |
 | Groserías | No hay | |
-| Alcohol, tabaco, drogas | No hay | Se buscó en los dos idiomas. Lo más fuerte que se toma es café. |
-| Apuestas | No hay | Es un juego de juntar parejas de cartas. Se juegan focos. Sin dinero, sin fichas, sin juegos de casino y sin nada que comprar. Se puede poner un foco más en juego a cambio de un segundo premio. |
+| Alcohol, tabaco, drogas | No hay | Se buscó en los dos idiomas. Ella se marea de luz. Lo más fuerte que se toma es café. |
+| Apuestas | No hay | Es un juego de juntar parejas de cartas para una persona. Se juegan lámparas y luz. Sin dinero, sin fichas, sin juegos de casino y sin nada que comprar. |
 | Compras, cajas sorpresa, anuncios | No hay | |
 | Juego en línea, chat, compartir | No hay | El juego nunca se conecta a internet. |
-| Contenido creado por quien juega | Nadie más lo ve | Se puede dibujar una boca y escribir hasta 12 letras. Se guardan con la partida. |
+| Contenido creado por quien juega | Nadie más lo ve | Se puede dibujar una boca. Se guarda con la partida. No se puede escribir nada. |
 | Datos personales | No se recopilan | |
 | Discriminación, política, religión | No hay | |
-| Delitos | Robos pequeños, en broma | Se lleva prestadas unas lucecitas, una cuchara, media cortina. Deja una hoja de árbol. |
-| Luces que destellan | Sí, breves | Flash de cámara, relámpagos, lámparas. En las opciones se pueden suavizar, y el juego pregunta antes de la primera noche. |
+| Delitos | Robos pequeños, en broma | Cuando pierdes una noche, se lleva una de tus lámparas. De día se le pegan unas monedas, una maleta y un reno de plástico que no son suyos. |
+| Luces que destellan | Sí, breves | Lámparas que destellan una tras otra, relámpagos, un corte de luz, el flash de una cámara. La imagen completa nunca destella más de tres veces por segundo; una lámpara sola puede ir más rápido. Un interruptor suaviza los destellos, y el juego pregunta por él antes de la primera escena. |
 
-"No hay" en apuestas es mi lectura, y en algunos países el tema se mira con lupa. Si preguntan "¿hay un juego de casino simulado?", la respuesta es no. Si preguntan "¿se puede apostar algo?", di: focos, nunca dinero.
+"No hay" en apuestas es nuestra lectura, y en algunos países el tema se mira con lupa. Si preguntan "¿hay un juego de casino simulado?", la respuesta es no. Si preguntan "¿se puede apostar algo?", di: lámparas y luz adentro del juego, nunca dinero. En inglés el juego dice "jackpot" ("premio mayor") cuando le quitas las seis imágenes. Menciónalo: aquí es solo una palabra, no hay máquina ni pago.
 
 ---
 
@@ -56,56 +56,58 @@ Si de todos modos te piden una descripción, pega `mature.en.txt`. La versión e
 
 ## Todas las líneas por las que podrían preguntar
 
-**Esta lista cuenta escenas y partes de algunos finales.** Para llenar el formulario no hace falta. Si quieres jugar primero la semana, salta a "Clasificación que puedes esperar".
+**Esta lista cuenta escenas y algunos finales.** Para llenar el formulario no hace falta. Si quieres jugar primero, salta a "Clasificación que puedes esperar".
 
-Leído el 26 de diciembre de 2026 en la carpeta `src/content`. Para encontrar una línea, busca sus palabras dentro del archivo.
+Leído el 28 de diciembre de 2026 en la carpeta `src/content`, todos los textos del juego. Para encontrar una línea, busca sus palabras dentro del archivo.
 
 **Inquietantes**
-- night0.ts · "Dos ojos. No te miran a ti. Miran tu lámpara."
-- night0.ts · "¿HOLA?~ Mami te está viendo RESPIRAR."
-- night3.ts · Le pones el seguro a la ventana. Tres golpes muy educados salen de tu ropero.
-- night4.ts · Título de la noche 4: "Te he estado observando"
-- night4.ts · Baja del techo, despacio y de cabeza.
-- night4.ts · Su informe sobre ti: "1:55. se duerme seis minutos. dice 'hm'. casi le contesto."
-- night4.ts · "RESPIRA. Alguien tiene que hacerlo."
-- night5.ts · Se va la luz. "Afuera, a oscuras, algo cambia de rumbo."
-- endings.ts · En un final despiertas con una boca pintada con labial en la mano.
+- visits.ts · Noche 1: "Algo toca el vidrio. Vives en un sexto piso."
+- visits.ts · Noche 4: le pusiste el seguro a la ventana. "Tres golpes muy educados, desde adentro de tu clóset."
+- visits.ts · Noche 5: te cae polvo en el hombro, algo te da palmaditas en la cabeza desde arriba. "...No voltees. Mami está haciendo su ENTRADA." Cuelga del techo, de cabeza, y se cae.
+- visits.ts · Noche 6: se va la luz, una vela de cumpleaños, y una Lumi sin boca que escribe en el polvo.
+- endinglines.ts · Final SIN LUZ: "La frase no vuelve. Dos ojos, sí."
+- endinglines.ts · Final MODO SUEÑO: "Y en el dorso de tu mano, con labial, hay una boca."
+- barks/goodnight.ts · "No le tengas miedo a la OSCURID..."
 
 **Peligro, en broma**
-- evenings.ts · Un número desconocido ofrece "Una vitrina. De vidrio. Tamaño dama. Incluye etiqueta." Si la compras, ella se mete solita, lee la etiqueta, se ofende y se va.
-- evenings.ts · El mismo número ofrece "Una lámpara antiinsectos. Silenciosa." Si la compras, ella finge que le da la corriente, entiende para quién era y se va. No le pasa nada.
-- endings.ts · Te envuelve en seda como si fuera una cobija. "Si aprieta, mueve la cabeza. ¿No puedes? PERFECTO."
-- endings.ts · Vendiste todo el polvo de sus alas. Ahora trabaja en una tienda.
-- night3.ts · "Mi último casero ponía naftalina. ¡Y yo le PAGABA!"
-- truths.ts · Si tiene amigos: "un murciélago. me quiere comer. nunca cancela."
-- truths.ts · A qué le tiene miedo: "a un vaso boca abajo con una postal debajo."
-- items.ts · "Es un regalo o una trampa."
-- insomnia.ts · "Baja las tijeras." Las tijeras también son uno de los dibujos de las cartas.
+- nights/week.ts · "Un rayo. Lo esperó en la azotea con los brazos arriba."
+- nights/week.ts · "Una central eléctrica. Le pidieron que se fuera."
+- nights/week.ts · Un cohete: "Trae las cejas un poco más cortas que ayer."
+- nights/week.ts · En la farmacia: "Le dieron una receta. Dice: menos luz."
+- barks/told.ts · "Ándale, mi cielo. Ahora toca la ESTUFA." (cuando ya tomaste la carta mala)
+- endinglines.ts · Final BZZT, después de muchísima luz: "¡BZZT! ¡Mami quedó TOSTADA!" Brilla y está bien.
+- endinglines.ts · Final EJEMPLAR: un museo le manda una polilla chiquita detrás de un vidrio. La ofende la etiqueta, POLILLA DE LA ROPA.
+- endinglines.ts · Final LAS ESCALERAS: tienes tanto polvo de sus alas que ya no puede volar. Sube a la azotea por las escaleras y te escribe a la mitad.
+- mumbles.ts · "mi mejor amiga es un murciélago. me quiere comer. nunca cancela."
+- mumbles.ts · "te ponen un vaso encima y te piden perdón hasta la ventana."
+- Una de las imágenes de las cartas son unas tijeras.
 
 **Coqueteo**
-- night1.ts · "Bueno, quédate con tus luces. Ya LAMÍ dos."
-- night1.ts · "El beso se queda en el vidrio." (de un foco)
-- night2.ts · Sobre la luna: "Mírale la PIEL. No. NO la mires."
-- night2.ts · "Ya tocaste esa carta tres veces. Invítala a CENAR."
-- night3.ts · Le dibujas una sonrisa en la cara con su labial.
-- night3.ts · "Ven acá, PRECIOSA. Tú no, lamparita." (al foco)
-- night4.ts · Sus apuntes: "Respira raro cuando me acerco."
-- night6.ts · "¿Para cuándo la BODA? ¡Mami ya está llorando! ¡Les compró un TOSTADOR!"
+- visits.ts · "¡Hola, PRECIOSAS!~ Ya llegó MAMI." (a las lámparas)
+- visits.ts · "ah. sí tienes cara. y es de las bonitas."
+- visits.ts · Noche 4: le dibujas una boca en la cara con su labial. El color se llama MAMI.
+- barks/kisses.ts · "Esa tenía frío. Ahora es de MAMI.~" (una lámpara)
+- barks/kisses.ts · "Se DESMAYÓ. Mami les provoca eso a las lámparas."
+- barks/goodnight.ts · "¡Mami te QUIERE!~ Igual se lleva la LÁMPARA."
+- barks/playing.ts · Si la picas con el dedo: "Mami no es un TIMBRE."
+- endinglines.ts · Final BUENAS NOCHES: "¡Buenas noches, PRECIOSA!~ ¡Te QUIERO!" (a la lámpara)
 
 **Cosas que se lleva**
-- night1.ts · Las lucecitas del balcón de tu vecino. "Robar es cuando NO dejas una hoja de árbol."
-- night1.ts · Se lleva una cuchara y tu recibo de la luz.
-- night2.ts · Media cortina, también del vecino.
+- table.ts · Cuando pierdes una noche: "Sigue despierta, y se lleva una lámpara."
+- nights/week.ts · "Le suenan monedas en los bolsillos. No son suyas."
+- nights/week.ts · "En el pasillo hay una maleta. Iba para Lima."
+- nights/week.ts · "Lo compró todo. Pagó con hojas."
+- barks/bargains.ts · Puedes pagarle polvo a una parte de ella para que diga más: "¿Polvo por debajo de la MESA? Mami lo vio."
 
-**Lo que está en juego**
-- strings.ts (carpeta `src/ui`) · "¿DOS LUCES?" Un foco más en juego, dos premios.
-- night1.ts · "Esta es la cara de póker de Mami. Necesita DOS cartas."
-- night6.ts · "cartas. sin apuestas."
-- strings_menu.ts (carpeta `src/ui`), un saludo en la pantalla del título · "VOLVISTE. Hice una apuesta con el reloj."
-- insomnia.ts · "Lanza una moneda."
+**Lo que está en juego y el azar**
+- table.ts · "¡Premio mayor!" Te quedaste con las seis imágenes, los amperes se duplican.
+- barks/dealing.ts · "Escoge una. La lámpara y yo hicimos una APUESTA."
+- title.ts · "VOLVISTE. Hice una apuesta con el reloj."
+- watt.ts · Sobre una lámpara con forma de dado: "Tiré el dado por el precio. Perdiste." Esa lámpara duplica los amperes una de cada cuatro veces.
+- endinglines.ts · Final GANASTE: "Ella levanta el Apagón como si fuera el boleto ganador. Nadie le dice nada."
 
-**Solo para quien revisa, porque cuenta parte de la historia**
-- night6.ts · Una página de una guía de polillas dice cuánto viven algunas polillas. En el juego nadie se muere, y ningún final está escrito como una muerte.
+**Solo para quien revisa, porque toca el final de la historia**
+- mumbles.ts · "una noche la ventana va a estar cerrada. ya lo ensayé. no me sale bien." En el juego nadie se muere, y ningún final está escrito como una muerte.
 
 ---
 
@@ -113,13 +115,13 @@ Leído el 26 de diciembre de 2026 en la carpeta `src/content`. Para encontrar un
 
 Con la encuesta, Steam calcula tres clasificaciones: Brasil, Alemania, Indonesia. Esto es una **estimación**, sacada de lo que recibieron juegos parecidos.
 
-| País | Mi estimación | Vecinos para comparar |
+| País | Nuestra estimación | Lo que sacaron ocho juegos del mismo estante |
 |---|---|---|
-| Brasil | L a 10, como mucho 12 | Balatro L, Burn With Me 10, Coffee Talk 12, Drunken Goddess Reflux 12 |
-| Alemania | 6 a 12 | Balatro 0, Burn With Me 12, Coffee Talk 12, Drunken Goddess Reflux 16 |
-| Indonesia | difícil de decir, de 3+ a 18 | Demon Bluff, un juego de cartas con demonios, sacó 18 aquí, pero 10 en Brasil y 6 en Alemania |
+| Brasil | L a 10, como mucho 12 | L, L, 10, 10, 12, 14, 14, 14 |
+| Alemania | 6 a 12 | 0, 6, 6, 12, 16, 16, 16, 16 |
+| Indonesia | difícil de decir, de 3+ a 18 | solo uno tiene clasificación ahí: 18 |
 
-Casi todos los vecinos salen más altos por el alcohol, las groserías y la sangre. Aquí no hay nada de eso. Si Brasil o Alemania salen mucho más altos que esta tabla, lo más probable es que una respuesta se haya entendido mal: repasa el formulario y después escríbele al soporte de Steam con este archivo. Un número alto solo en Indonesia no es para alarmarse.
+Leído el 28 de diciembre de 2026. Qué juego sacó qué número: `../page/fields.es.md`, sección 5. Los números altos vienen de violencia, alcohol, drogas, groserías y suicidio. Aquí no hay nada de eso. Si Brasil o Alemania salen mucho más altos que esta tabla, lo más probable es que una respuesta se haya entendido mal: repasa el formulario y después escríbele al soporte de Steam con este archivo. Un número alto solo en Indonesia no es para alarmarse.
 
 Nunca escribas a mano una clasificación alemana USK. Valve solo acepta la que viene de un examen directo de la USK; las de otras tiendas no cuentan.
 
@@ -133,11 +135,11 @@ Steam no usa IARC. Te hará falta para Google Play y para las tiendas de Epic, M
 |---|---|
 | Violencia de cualquier tipo | No |
 | Elementos que asustan | Sí, leves: cuarto a oscuras, golpes, visita sorpresa |
-| Temas sexuales, desnudos | Sin desnudos, sin actos sexuales. Si existe la opción "insinuaciones leves", márcala: ya LAMÍ dos, invítala a CENAR |
+| Temas sexuales, desnudos | Sin desnudos, sin actos sexuales. Si existe la opción "insinuaciones leves", márcala: besa lámparas, dice "Mami" y "preciosa" |
 | Lenguaje | No |
 | Drogas, alcohol, tabaco: se ven, se nombran o se usan | No |
 | Apuestas: de verdad | No |
-| Apuestas: simuladas o que enseñen a apostar | No. No es un juego de casino |
+| Apuestas: simuladas o que enseñen a apostar | No. No es un juego de casino, solo aparece la palabra "premio mayor" |
 | Humor grosero | No |
 | Los jugadores hablan o comparten contenido | No |
 | Comparte ubicación o datos personales | No |

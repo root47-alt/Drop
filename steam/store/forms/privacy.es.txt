@@ -5,11 +5,12 @@ MOTH GIRL BLACKOUT: PRIVACIDAD
 En una frase: el juego no recopila nada y no nos manda nada.
 
 Lo que el juego no hace
-El juego no tiene cuentas, ni anuncios, ni estadísticas, ni funciones en línea. No se conecta a internet.
+El juego no tiene cuentas, ni anuncios, ni estadísticas, ni funciones en línea. No se conecta a internet. La demo tiene un botón que abre nuestra página de la tienda, en Steam o en tu navegador.
 
 Lo que se queda en tu computadora
-Tu avance, tus ajustes y todo lo que dibujas o escribes en el juego se guardan en una carpeta de tu propia computadora:
+Tu avance, tus ajustes y la boca que dibujas se guardan en una carpeta de tu propia computadora:
 %APPDATA%\[CARPETA DEL ESTUDIO]\MothGirlBlackout
+La demo gratis usa la carpeta "MothGirlBlackoutDemo", que está al lado. El juego completo la lee una sola vez, al abrirse por primera vez, para que sigas donde terminó la demo.
 Ahí, la carpeta "saves" tiene una carpeta por cada cuenta de Steam, con su número de Steam como nombre. El archivo "game.log" anota cuándo se abrió el juego, tu versión de Windows, tu tarjeta gráfica y los errores que hubo, para que nos lo puedas mandar si algo no funciona. En un error puede aparecer la ruta de una carpeta, y en ella tu nombre de usuario de Windows. Si el juego falla y se cierra, también queda un archivo sobre la falla. Nada de esto se manda solo.
 
 Lo que hace Steam
@@ -19,7 +20,7 @@ Si nos escribes
 Leemos tu mensaje y tu dirección, y solo los usamos para contestarte. No se los damos a nadie. Borramos los mensajes viejos después de [12 MESES]. Si quieres que borremos el tuyo antes, dinos.
 
 Cómo borrar todo
-Apaga Steam Cloud para este juego (clic derecho en el juego, Propiedades). Desinstálalo. Borra la carpeta de arriba.
+Apaga Steam Cloud para este juego (clic derecho en el juego, Propiedades). Desinstálalo. Borra las dos carpetas de arriba.
 
 Menores de edad
 El juego no recopila nada de nadie, así que tampoco de menores.

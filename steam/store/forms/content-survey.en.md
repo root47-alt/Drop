@@ -1,6 +1,6 @@
 # Content survey: answers
 
-Steamworks > your app > Edit Store Page > Content Survey. It has three parts: general content, mature content, generative AI. The questions are visible only after login, so the answers here are sorted by topic. The wording in the form can differ.
+For the form Steamworks > your app > Edit Store Page > Content Survey. Have this file open next to it. The form has three parts: general content, mature content, generative AI. The questions are visible only after login, so the answers here are sorted by topic. The wording in the form can differ.
 
 Three rules:
 1. Answer for everything inside the files you upload, also for scenes most players never reach.
@@ -13,24 +13,24 @@ Three rules:
 
 | Topic | Answer | If there is a text box |
 |---|---|---|
-| Violence | None | Nobody is hit, shot or hurt. Threats are jokes (a mothball landlord, a bug zapper that catches nothing). |
+| Violence | None | Nobody is hit, shot or hurt. Danger is a joke: she stands on a roof and waits for lightning. |
 | Blood, injury | None | |
-| Fear | Mild | Eyes at a dark window, knocks from inside a wardrobe, a guest on the ceiling, a power cut. No monsters and no chase. |
-| Nudity | None | Lumi wears a long black dress with a lace collar in every scene. |
+| Fear | Mild | A tap on a window on the sixth floor, three knocks from inside a wardrobe, a guest on the ceiling, a power cut. When a round goes wrong the lights go out and only her eyes and teeth glow. No monsters and no chase. |
+| Nudity | None | Lumi wears the same black dress in every picture: closed collar, long sleeves, lace cuffs. |
 | Sexual content | None | |
-| Flirting, romance | Mild | She is 26, says so on the first page, and flirts mostly with a lamp. She kisses light bulbs. |
+| Flirting, romance | Mild | She is 26, it is on the ID card she shows in the first scene. She calls herself Mommy, fusses and flirts, mostly with the lamps. She kisses lamps. |
 | Bad language | None | |
-| Alcohol, tobacco, drugs | None | Searched in both languages. The strongest drink is coffee. |
-| Gambling | None | A pair-matching card game. The stake is light bulbs. No money, no chips, no casino game, nothing to buy. The player may raise the stake by one bulb for a second reward. |
+| Alcohol, tobacco, drugs | None | Searched in both languages. She gets dizzy on light. The strongest thing in a cup is coffee. |
+| Gambling | None | A pair-matching card game for one player. At stake are lamps and light. No money, no chips, no casino game, nothing to buy. |
 | Purchases, loot boxes, ads | None | |
 | Online play, chat, sharing | None | The game never goes online. |
-| Content made by players | Nobody else sees it | The player can draw a mouth and type up to 12 letters. Both are saved with the game. |
+| Content made by players | Nobody else sees it | The player can draw a mouth. It is saved with the game. Nothing can be typed. |
 | Personal data | None collected | |
 | Discrimination, politics, religion | None | |
-| Crime | Petty theft as a joke | She borrows string lights, a spoon, half a curtain. She leaves a leaf. |
-| Flashing light | Yes, short | Camera flash, lightning, lamps. A switch in the options turns it down, and the game asks about it before the first evening. |
+| Crime | Petty theft as a joke | When you lose a night, she takes one of your lamps home. By day she comes across coins, a suitcase and a plastic reindeer that are not hers. |
+| Flashing light | Yes, short | Lamps that flare one after the other, lightning, a power cut, the flash of a camera. The whole picture never flashes more than three times in a second, single lamps can be faster. A switch turns the flashes down, and the game asks about it before the first scene. |
 
-"None" for gambling is my reading, and the topic is strict in some countries. If the form asks "Is there a simulated casino game?", the answer is no. If it asks "Can the player wager anything?", say: light bulbs, never money.
+"None" for gambling is our reading, and the topic is strict in some countries. If the form asks "Is there a simulated casino game?", the answer is no. If it asks "Can the player wager anything?", say: lamps and light inside the game, never money. The game calls it a "jackpot" when you take all six pictures from her. Mention that, it is only a word here: no machine, no payout.
 
 ---
 
@@ -54,56 +54,58 @@ If a reviewer still wants a description, paste `mature.en.txt`.
 
 ## Every line a careful reader might ask about
 
-**This list gives away scenes and parts of some endings.** You do not need it for the form. If you want to play the week first, jump to "Ratings to expect".
+**This list gives away scenes and some endings.** You do not need it for the form. If you want to play first, jump to "Ratings to expect".
 
-Read on 26 December 2026 in the folder `src/content`. To find a line, search the file for its words.
+Read on 28 December 2026 in the folder `src/content`, all texts of the game. To find a line, search the file for its words.
 
 **Uneasy**
-- night0.ts · "Two eyes. They are not looking at you. They are looking at your lamp."
-- night0.ts · "HELLO?~ Mommy can see you BREATHING."
-- night3.ts · You lock the window. Three polite knocks come from inside your wardrobe.
-- night4.ts · Title of night 4: "I've been watching you"
-- night4.ts · She comes down from the ceiling, slowly and head first.
-- night4.ts · Her report on you: "1:55. falls asleep for six minutes. says 'hm'. i nearly answered."
-- night4.ts · "BREATHE. One of us should."
-- night5.ts · Power cut. "Out in the dark, something changes direction."
-- endings.ts · In one ending you wake up with a lipstick mouth drawn on your hand.
+- visits.ts · Night 1: "Something taps on the glass. You live on the sixth floor."
+- visits.ts · Night 4: you have locked the window. "Three polite knocks, from inside your wardrobe."
+- visits.ts · Night 5: dust falls on your shoulder, something pats your head from above. "...Don't turn around. Mommy's making an ENTRANCE." She hangs from the ceiling, head first, and falls down.
+- visits.ts · Night 6: power cut, one birthday candle, and a Lumi without a mouth who writes in the dust.
+- endinglines.ts · Ending LIGHTS OUT: "The sentence does not come back. Two eyes do."
+- endinglines.ts · Ending SLEEP MODE: "And on the back of your hand, in lipstick, there is a mouth."
+- barks/goodnight.ts · "Don't be scared of the DAR..."
 
 **Danger, played as a joke**
-- evenings.ts · An unknown number offers "One display case. Glass. Lady-sized. Label included." If you buy it, she climbs in by herself, reads the label, is offended and leaves.
-- evenings.ts · The same number offers "One bug zapper. Silent." If you buy it, she acts being zapped, sees through it and leaves. She is not hurt.
-- endings.ts · She wraps you in silk like a blanket. "Nod if it's too tight. You can't nod? PERFECT."
-- endings.ts · You sold all the dust from her wings. She works in a shop now.
-- night3.ts · "My last landlord put out mothballs. I was PAYING him."
-- truths.ts · Her friend: "a bat. she wants to eat me. she never cancels."
-- truths.ts · What she fears: "a glass, upside down, with a postcard under it."
-- items.ts · "It's a present or a trap."
-- insomnia.ts · "Put the scissors down." Scissors are also one of the card pictures.
+- nights/week.ts · "Lightning. She waited on the roof with her arms up."
+- nights/week.ts · "A power plant. They asked her to leave."
+- nights/week.ts · A rocket: "Her eyebrows are a little shorter than yesterday."
+- nights/week.ts · At the pharmacy: "They gave her a prescription. It says: less light."
+- barks/told.ts · "Go on, sweetie. Touch the STOVE next." (after you took the bad card)
+- endinglines.ts · Ending BZZT, after far too much light: "BZZT! Mommy's TOAST!" She glows and is fine.
+- endinglines.ts · Ending SPECIMEN: a museum sends her a small moth behind glass. She is offended by the label, CLOTHES MOTH.
+- endinglines.ts · Ending THE STAIRS: you have so much dust from her wings that she cannot fly. She takes the stairs to the roof and writes to you from halfway up.
+- mumbles.ts · "my best friend is a bat. she wants to eat me. she never cancels."
+- mumbles.ts · "people put a glass over you and say sorry all the way to the window."
+- One of the pictures on the cards is a pair of scissors.
 
 **Flirting**
-- night1.ts · "Keep your lights. I already LICKED two."
-- night1.ts · "The kiss stays on the glass." (a light bulb)
-- night2.ts · About the moon: "Look at its SKIN. No. DON'T look."
-- night2.ts · "You've touched that card three times. Buy it DINNER."
-- night3.ts · You draw a smile on her face with her lipstick.
-- night3.ts · "Come here, GORGEOUS. Not you, lampy." (to the bulb)
-- night4.ts · Her notes: "Breathes funny when I'm close."
-- night6.ts · "When's the WEDDING? Mommy's crying! She bought you a TOASTER!"
+- visits.ts · "Hi, GORGEOUS!~ Mommy's HERE." (to the lamps)
+- visits.ts · "oh. you have a face. it's a good one."
+- visits.ts · Night 4: you draw a mouth on her face with her lipstick. The color is called MOMMY.
+- barks/kisses.ts · "That one looked cold. Now it's MOMMY'S.~" (a lamp)
+- barks/kisses.ts · "It FAINTED. Mommy has that effect on lamps."
+- barks/goodnight.ts · "Mommy LOVES you!~ She's still taking the LAMP."
+- barks/playing.ts · If you poke her: "Mommy is not a DOORBELL."
+- endinglines.ts · Ending GOOD NIGHT: "Good night, GORGEOUS!~ LOVE you!" (to the lamp)
 
 **Taking things**
-- night1.ts · String lights from the neighbour's balcony. "Stealing is when you DON'T leave a leaf."
-- night1.ts · She takes a spoon and your electricity bill.
-- night2.ts · Half a curtain, also the neighbour's.
+- table.ts · When you lose a night: "She is still awake, and she takes a lamp home."
+- nights/week.ts · "Her pockets rattle with coins. They are not hers."
+- nights/week.ts · "There is a suitcase in the hall. It was going to Lima."
+- nights/week.ts · "She has bought everything. She paid with leaves."
+- barks/bargains.ts · You can pay a part of her with dust, so that it says more: "Dust, under the TABLE? Mommy saw that."
 
-**Stakes**
-- strings.ts (folder `src/ui`) · "TWO LIGHTS?" One more bulb at stake, two rewards.
-- night1.ts · "This is Mommy's poker face. It takes TWO cards."
-- night6.ts · "cards. no bets."
-- strings_menu.ts (folder `src/ui`), a greeting on the title screen · "You came BACK. I had a bet with the clock."
-- insomnia.ts · "Flip a coin."
+**Stakes and chance**
+- table.ts · "Jackpot!" All six pictures are yours, the amps double.
+- barks/dealing.ts · "Pick one. The lamp and I have a BET."
+- title.ts · "You came BACK. I had a bet with the clock."
+- watt.ts · About a lamp in the shape of a die: "I rolled it for the price. You lost." That lamp doubles the amps one time in four.
+- endinglines.ts · Ending WINNER: "She holds up the Blackout like a winning ticket. Nobody tells her."
 
-**For the reviewer only, it spoils the story**
-- night6.ts · A page from a moth guide says how long some moths live. Nobody dies in the game, and no ending is written as a death.
+**For the reviewer only, it touches the end of the story**
+- mumbles.ts · "one night the window will be shut. i've practiced for it. i'm not good at it." Nobody dies in the game, and no ending is written as a death.
 
 ---
 
@@ -111,13 +113,13 @@ Read on 26 December 2026 in the folder `src/content`. To find a line, search the
 
 Steam makes three ratings from the survey: Brazil, Germany, Indonesia. These are **estimates**, read from what similar games got.
 
-| Country | My estimate | Neighbours for comparison |
+| Country | Our estimate | What eight games from the same shelf got |
 |---|---|---|
-| Brazil | L to 10, at most 12 | Balatro L, Burn With Me 10, Coffee Talk 12, Drunken Goddess Reflux 12 |
-| Germany | 6 to 12 | Balatro 0, Burn With Me 12, Coffee Talk 12, Drunken Goddess Reflux 16 |
-| Indonesia | hard to say, 3+ to 18 | Demon Bluff, a card game with demons, got 18 here, but 10 in Brazil and 6 in Germany |
+| Brazil | L to 10, at most 12 | L, L, 10, 10, 12, 14, 14, 14 |
+| Germany | 6 to 12 | 0, 6, 6, 12, 16, 16, 16, 16 |
+| Indonesia | hard to say, 3+ to 18 | only one has a rating there: 18 |
 
-Most neighbours are higher because of alcohol, bad language and blood. We have none of those. If Brazil or Germany comes out much higher than this table, one answer was probably misread: go through the form once more, then write to Steam Support with this file. A high number in Indonesia alone is no alarm.
+Read on 28 December 2026. Which game got which number: `../page/fields.en.md`, section 5. The high ones got theirs for violence, alcohol, drugs, bad language and suicide. We have none of those. If Brazil or Germany comes out much higher than this table, one answer was probably misread: go through the form once more, then write to Steam Support with this file. A high number in Indonesia alone is no alarm.
 
 Never type a German USK rating by hand. Valve accepts it only from a direct USK test, and ratings from other shops do not count.
 
@@ -131,12 +133,12 @@ Steam does not use IARC. You need it for Google Play, the Epic, Microsoft or Nin
 |---|---|
 | Violence of any kind | No |
 | Scary elements | Yes, mild: dark room, knocks, surprise visit |
-| Sexual themes, nudity | No nudity, no sexual acts. If "mild innuendo" is a choice, tick it: LICKED two, buy it DINNER |
+| Sexual themes, nudity | No nudity, no sexual acts. If "mild innuendo" is a choice, tick it: she kisses lamps, says "Mommy" and "gorgeous" |
 | Language | No |
 | Drugs, alcohol, tobacco: seen, named or used | No |
 | Gambling: real | No |
-| Gambling: simulated or taught | No. Not a casino game |
-| Crude humour | No |
+| Gambling: simulated or taught | No. Not a casino game, only the word "jackpot" |
+| Crude humor | No |
 | Players can talk or share content | No |
 | Shares location or personal data | No |
 | Digital purchases, random items for money | No |

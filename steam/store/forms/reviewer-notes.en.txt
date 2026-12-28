@@ -1,23 +1,24 @@
 Notes for the reviewer
 
-MOTH GIRL BLACKOUT is a single-player comedy card game. A woman with moth wings visits you at night and you play a pair-matching game with her. The stake is light bulbs.
+MOTH GIRL BLACKOUT is a single-player comedy card game. A woman with moth wings comes in through your window at night, and you play cards with her for your lamps. One run has seven nights with up to four rounds each. She holds six pictures and one bad card, the Blackout. Parts of her body point at a card and say "this is the Blackout". Some of them lie, and then that card is safe.
 
 Start: press Play in Steam. No account, no launcher, no internet connection. It opens in full screen, F11 makes it a window. If the picture stays black, start it with --safe-graphics.
-Quit: Esc (or the button top left) > Back to title > Quit. Lumi asks you once to stay, and the button changes to "Quit anyway". Press it. Alt+F4 works at any time.
+First steps: the first page asks for the language, for flashes and for screen shake. Press "Open the window", then "Play" and "Lights on!". The rules are a short comic: press H, or the "?" at the top left.
+Quit: Esc (or the button at the top left) > "Back to title" > "Quit". Lumi asks you once to stay, and the button changes to "Quit anyway". Press it. Alt+F4 works at any time.
 Language: Options > Language, on the title screen and in the pause menu. English and Spanish - Latin America. Both are complete.
 Input: mouse, touch screen or keyboard. [CONTROLLER: WRITE WHAT YOU DECLARED ON THE PAGE]
 
-First achievement: win any hand on the first night, about five minutes after the start ("That One Didn't Count").
-First ending: at the start choose "Pretend to sleep", "Snore a little", "Pull the blanket over your head". It takes about two minutes and unlocks "Best Performance in a Blanket".
-Late content: [HOW TO JUMP: SAVE FILE, BETA BRANCH WITH PASSWORD, OR LAUNCH OPTION]
+First achievement ("Read Her Lips"): catch her mouth lying five times in one run. On the first night of a new save her mouth does nothing but lie, so a card that carries a paper tag with lips is safe. Take it. Go on like that in the second night, that is where most people get it.
+First ending ("Best Performance in a Blanket"): win the first night, start the second one, then Esc > "Give up" > "End it". Every run ends in one of 14 painted endings.
+Late nights: [OPEN: CHECK THAT IT WORKS] start the game with --all-nights (right-click the game > Properties > General > Launch Options).
 
-Mildly eerie moments: eyes at the window (start), knocks from inside a wardrobe (night 3), she climbs down from the ceiling (night 4), a power cut (night 5). In two optional scenes an unknown number offers the player a display case and a bug zapper. If the player buys them, she notices, is offended and leaves. She is not hurt.
-There is no violence, blood, nudity, sexual content, strong language, alcohol, tobacco, drugs or gambling for money.
-Flashing light: a camera flash, lightning and lamps switching on. A switch in the options turns it down, and the game asks about it before the first evening.
+Mildly eerie moments, in short scenes that play once per save: something taps on a window on the sixth floor (night 1), three knocks from inside a wardrobe (night 4), she hangs from the ceiling (night 5), a power cut with one candle (night 6). When you take the Blackout, the lights go out and only her eyes and teeth glow.
+There is no violence, blood, nudity, sexual content, strong language, alcohol, tobacco, drugs or gambling for money. The word "jackpot" means that you took all six pictures of a round.
+Flashing light: lamps that flare, lightning, a power cut and the flash of a camera. A switch in the options turns the flashes down, and the game asks about it on its first page.
 
 AI: pictures, music, sounds, texts, translation and program were made with the help of generative AI tools during development and are disclosed in the survey. The game generates nothing while it runs.
 
-Saving: the game saves by itself. Files are in %APPDATA%\[STUDIO FOLDER]\MothGirlBlackout\saves. [STEAM CLOUD: YES OR NO]
-The player can draw a mouth and type up to 12 letters. Both are saved with the game. Nobody else can see them.
+Saving: the game saves by itself after every choice. Files are in %APPDATA%\[STUDIO FOLDER]\MothGirlBlackout\saves. [STEAM CLOUD: YES OR NO]
+The player can draw a mouth. The drawing is saved with the game, nobody else can see it. Nothing can be typed.
 
 Contact during review: [SUPPORT EMAIL]

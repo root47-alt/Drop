@@ -103,6 +103,19 @@ Read from their public store pages on 28 December 2026. "Shared" = how many of t
 | Drunken Goddess Reflux | Gambling, Anime, Demons, Multiple Endings, Indie | 7 | 255 |
 | Buckshot Roulette | Multiplayer, Gambling, Dark, Horror, First-Person | 5 | 111 |
 
+What they cost and from which age they are, for the price (`../forms/prices.en.md`) and the ratings (`../forms/content-survey.en.md`):
+
+| Game | Full price | Brazil | Germany |
+|---|---|---|---|
+| Demon Bluff | not out yet | 10 | 6 |
+| Balatro | $14.99 | L | 0 |
+| CloverPit | $9.99 | 14 | 16 |
+| Luck be a Landlord | $9.99 | L | 6 |
+| Nubby's Number Factory | $4.99 | 10 | 12 |
+| Needy Streamer Overload | $15.99 | 14 | 16 |
+| Drunken Goddess Reflux | $4.99 | 12 | 16 |
+| Buckshot Roulette | $2.99 | 14 | 16 |
+
 What that says: the shelf is the card roguelites, and most of our list is theirs. The other half, Anime, Cute and Comedy, is what makes somebody stop there. Nobody else in this row has a liar with a face.
 
 **Left out on purpose**

@@ -7,10 +7,23 @@ Respuesta corta: **4.99 dólares, con 10% de descuento los primeros 14 días.** 
 ## Por qué 4.99
 
 - El juego más parecido en tamaño y en humor cuesta 4.99 y tiene más de 16,000 reseñas, 96% buenas.
-- La primera semana cabe en una noche. A 7.99 la gente se pondría a contar los minutos.
+- Siete juegos del mismo estante cuestan entre 2.99 y 15.99 a precio completo (`../page/fields.es.md`, sección 5). A nosotros todavía no nos conoce nadie, así que vamos en la parte de abajo.
 - Con 4.99 puedes dar de 20 a 40% en las ofertas grandes sin bajar de 2.99.
 
-Si una prueba de verdad muestra que la primera semana dura menos de 50 minutos, piensa en 3.99.
+## Lo que recibe quien lo compra
+
+Una partida dura de 20 a 30 minutos. Es nuestra estimación: nadie la ha medido todavía con gente de verdad.
+
+| Partidas | Tiempo de juego | Lo que cuesta una hora |
+|---|---|---|
+| 1 | unos 25 minutos | los 4.99 completos |
+| 5 | unas 2 horas | 2.40 |
+| 10 | unas 4 horas | 1.20 |
+| 15 | unas 6 horas | 0.80 |
+
+¿Alcanza para 15 partidas? El 28 de diciembre, seis robots que empiezan sin saber nada y van mejorando jugaron 15 partidas cada uno. En casi 9 de cada 10 partidas les tocó algo nuevo: una lámpara, un truco, unas luces, una tarifa o un final. Al terminar habían hecho unas 30 de las 40 hazañas y visto 5 de los 14 finales. Eran robots, no personas.
+
+Steam devuelve el dinero cuando alguien jugó menos de dos horas y lo pide en los primeros 14 días. Dos horas son de cuatro a seis partidas. Así que las primeras cinco tienen que traer algo nuevo cada vez. Pregúntales eso mismo a quienes prueben el juego. Si dejan de jugar después de dos o tres partidas y dicen que ya lo vieron todo, piensa en 3.99.
 
 ## Dónde se escribe
 
@@ -37,7 +50,7 @@ Una moneda sin precio significa que ahí nadie puede comprar el juego. No dejes 
 | Costa Rica, CRC | 2,450 | 1,600 | **1,600** |
 | Polonia, PLN | 20.49 | 10.99 | **14.99** |
 | Argentina, Bolivia, Ecuador, Paraguay, Venezuela y Centroamérica sin Costa Rica (dólares, con su propio grupo de precio) | 2.99 | 2.99 | 2.99 |
-| Brasil, BRL | 17.99 | 12.49 | 17.99; bájalo cuando el juego hable portugués |
+| Brasil, BRL | 17.99 | 12.49 | 17.99; bájalo si algún día el juego habla portugués |
 | Euro, EUR | 4.89 | 3.59 | 4.89 |
 | Reino Unido, GBP | 4.19 | 3.39 | 4.19 |
 | Japón, JPY | 705 | 666 | la sugerencia de Valve |

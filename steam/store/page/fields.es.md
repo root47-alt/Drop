@@ -103,6 +103,19 @@ Leído en sus páginas públicas el 28 de diciembre de 2026. "En común" = cuán
 | Drunken Goddess Reflux | Gambling, Anime, Demons, Multiple Endings, Indie | 7 | 255 |
 | Buckshot Roulette | Multiplayer, Gambling, Dark, Horror, First-Person | 5 | 111 |
 
+Cuánto cuestan y desde qué edad son, para el precio (`../forms/prices.es.md`) y las clasificaciones (`../forms/content-survey.es.md`):
+
+| Juego | Precio completo, en dólares | Brasil | Alemania |
+|---|---|---|---|
+| Demon Bluff | todavía no sale | 10 | 6 |
+| Balatro | 14.99 | L | 0 |
+| CloverPit | 9.99 | 14 | 16 |
+| Luck be a Landlord | 9.99 | L | 6 |
+| Nubby's Number Factory | 4.99 | 10 | 12 |
+| Needy Streamer Overload | 15.99 | 14 | 16 |
+| Drunken Goddess Reflux | 4.99 | 12 | 16 |
+| Buckshot Roulette | 2.99 | 14 | 16 |
+
 Lo que se aprende: el estante es el de los roguelites de cartas, y casi toda nuestra lista es la suya. Lo otro, Anime, Adorables y Comedia, es lo que hace que alguien se detenga ahí. En esta fila nadie más tiene una mentirosa con cara.
 
 **Las que dejamos afuera a propósito**

@@ -17,9 +17,9 @@ The demo is a separate app. It gets the same answers and the same text.
 
 | Part | Made with AI tools | Not from AI tools |
 |---|---|---|
-| Pictures | Lumi, the room, the cards, the ending pictures, the icons | Five open-source fonts |
-| Music and sounds | The melodies and the scripts that play them, the effects, the humming | The instruments come from free sample libraries. No person and no voice model was recorded |
-| Texts | Story, messages, buttons, store page, posts | |
+| Pictures | Lumi, the room, the lamps, the cards, the ending pictures, the icons, the pictures for Steam | Twelve open-source fonts |
+| Music and sounds | The melodies, the scripts that play them, the effects, her humming | The instruments come from free sample libraries. The humming is calculated by a script: no person was recorded, no voice model was used |
+| Texts | Everything one reads in the game, the store page, posts, mails | |
 | Translation | Both languages | |
 | Program | Yes. Valve does not ask about code. We say it anyway, because somebody will ask | |
 
@@ -29,20 +29,20 @@ If something in this table changes, change the text as well.
 
 The text says only what is certain today. Do these four things, then add the sentence below in front of "Nothing is generated":
 
-- [ ] Play the whole first week once in English and once in Spanish.
+- [ ] Play at least three runs in English and three in Spanish, and see the seven scenes in both. A scene plays once. Options > "Erase everything" brings them back, and takes everything else away.
 - [ ] Note every line, picture and sound that is not good enough, and have it changed or take it out.
 - [ ] Look at every picture at full size once: hands, eyes, wings, letters.
 - [ ] Look for pictures that remind you of a known character. If you find one, it goes out.
 
-> That person has played all of it and decided what stays.
+> That person has played it in both languages and decided what stays.
 
-> Esa persona lo jugó todo y decidió qué se queda.
+> Esa persona lo jugó en los dos idiomas y decidió qué se queda.
 
 Then it is true, and nobody can take it from you.
 
-## If a person paints the capsule
+## Only if you have the cover painted again by a person
 
-Add one line at the end:
+The pictures for Steam are made with AI tools as well. If a person paints a new cover, add one line at the end:
 
 > The cover picture was painted by a person: [HANDLE, WITH THEIR PERMISSION].
 
@@ -53,7 +53,10 @@ Add one line at the end:
 Somebody will ask. Answer once, kindly, then let it be. Long threads help nobody.
 
 **"Is this AI?"**
-> Yes, and the page says so: pictures, music, texts and program were made with AI tools. I said what it should be, played all of it and decided what stays. If that is a no for you, I understand, and thanks for looking.
+> Yes, and the page says so: pictures, music, texts and program were made with AI tools. I said what it should be and decided what stays. If that is a no for you, I understand, and thanks for looking.
+
+**"Is that an AI voice?"**
+> No. Nobody speaks in the game. Her humming is calculated by a small program, without a recording and without a voice model.
 
 **"Why didn't you pay an artist?"**
 > This is a hobby project with a hobby budget. [ONLY IF TRUE: The cover was painted by a person, and they were paid.] The page says how the game was made, so you can decide.

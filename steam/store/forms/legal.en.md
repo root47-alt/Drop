@@ -16,7 +16,7 @@ Make a **new** mailbox for this, for example with the name of the game in it. Th
 
 Automatic answer for that mailbox:
 
-> Hi, and thanks for writing. One person reads this mailbox, usually within three days. If the game does not start, please tell me your Windows version and what you see on the screen. If you want your money back, Steam does that itself: help.steampowered.com. If Lumi took a spoon, that is not a bug.
+> Hi, and thanks for writing. One person reads this mailbox, usually within three days. If the game does not start, please tell me your Windows version and what you see on the screen. If you want your money back, Steam does that itself: help.steampowered.com. If Lumi took one of your lamps, that is not a bug.
 
 ---
 
@@ -37,7 +37,7 @@ Edit Store Page > Basic Info > Legal Lines. Plain text, no links, no EULA in her
 
 > © 2027 [STUDIO NAME]. All music was made for this game. Instruments: VCSL and VSCO 2 Community Edition by Versilian Studios (CC0), MuseScore_General and FluidR3 (MIT License). Fonts: Caveat Brush, Grenze Gotisch, Itim, Londrina Solid, Long Cang, New Rocker, Reggae One, RocknRoll One, Yomogi, Yusei Magic, ZCOOL KuaiLe and ZCOOL QingKe HuangYou (SIL Open Font License 1.1).
 
-The full licence texts have to be inside the game folder as well. The package for Steam puts them there by itself. Open the folder once and look:
+The full license texts have to be inside the game folder as well. The package for Steam puts them there by itself. Open the folder once and look:
 - [ ] `LICENSES.txt`: Electron, the part that talks to Steam, the fonts, the instruments
 - [ ] `LICENSES.chromium.html`: the browser inside the program
 
@@ -48,9 +48,9 @@ The full licence texts have to be inside the game folder as well. The package fo
 Leave App Admin > Installation > EULA empty.
 
 Why:
-1. Every buyer has already accepted the Steam Subscriber Agreement. It allows them to use the game for personal, non-commercial purposes. That is the licence.
+1. Every buyer has already accepted the Steam Subscriber Agreement. It allows them to use the game for personal, non-commercial purposes. That is the license.
 2. Valve asks for one only "if your game has a EULA". Nobody has to have one.
-3. An own EULA pays off when a game has accounts, online play, purchases inside the game or content that players share. We have none of these.
+3. A EULA of your own pays off when a game has accounts, online play, purchases inside the game or content that players share. We have none of these.
 4. It would put a wall of legal text in front of a game that starts with a tap on a window.
 
 One thing the Steam agreement does not cover: videos and streams that earn money. That permission is written in `../launch/press-kit.en.md`.
@@ -63,14 +63,14 @@ You would need one if you add mods, online scores or an editor later. Then ask a
 
 **Short version**, for a website, a pinned post or an answer to a mail:
 
-> The game collects nothing and does not go online. What you draw and type is saved on your computer and, if you use it, in the Steam Cloud of your own account.
+> The game collects nothing and does not go online. The mouth you draw and everything else you do in it is saved on your computer and, if you use it, in the Steam Cloud of your own account.
 
-The long version is `privacy.en.txt`. I found no field on Steam that asks for it. Keep it for your website and for other shops. Some of them insist on a link.
+The long version is `privacy.en.txt`. We found no field on Steam that asks for it. Keep it for your website and for other shops. Some of them insist on a link.
 
 This is only true as long as nobody adds statistics, crash reports or online scores. Ask before you say yes to a tool that "just counts players". Steam already gives you numbers without names.
 
 - [ ] Play for ten minutes with the network cable out or the Wi-Fi off. Everything has to work.
-- [ ] Whoever builds the final version confirms that it blocks connections to the outside. The desktop version of 26 December does.
+- [ ] Whoever builds the final version confirms that it blocks connections to the outside. The program of 28 December does: only its own files may be loaded (`electron/main.cjs`). The demo has one button that opens the store page, in Steam or in the browser.
 
 ---
 

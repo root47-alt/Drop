@@ -17,9 +17,9 @@ La demo es una app aparte. Lleva las mismas respuestas y el mismo texto.
 
 | Parte | Hecho con herramientas de IA | Lo que no viene de ellas |
 |---|---|---|
-| Imágenes | Lumi, el cuarto, las cartas, las imágenes de los finales, los iconos | Cinco tipografías de código abierto |
-| Música y sonidos | Las melodías y los programas que las tocan, los efectos, el tarareo | Los instrumentos vienen de bibliotecas de sonidos libres. No se grabó a nadie ni se usó una voz de IA |
-| Textos | Historia, mensajes, botones, página de la tienda, publicaciones | |
+| Imágenes | Lumi, el cuarto, las lámparas, las cartas, las imágenes de los finales, los iconos, las imágenes para Steam | Doce tipografías de código abierto |
+| Música y sonidos | Las melodías, los programas que las tocan, los efectos, su tarareo | Los instrumentos vienen de bibliotecas de sonidos libres. El tarareo lo calcula un programa: no se grabó a nadie ni se usó una voz de IA |
+| Textos | Todo lo que se lee en el juego, la página de la tienda, publicaciones, correos | |
 | Traducción | Los dos idiomas | |
 | Programa | Sí. Valve no pregunta por el código. Lo decimos de todos modos, porque alguien va a preguntar | |
 
@@ -29,20 +29,20 @@ Si algo de esta tabla cambia, cambia también el texto.
 
 El texto dice solo lo que hoy es seguro. Haz estas cuatro cosas y después agrega la frase de abajo, antes de "Mientras juegas no se genera nada":
 
-- [ ] Juega la primera semana completa una vez en inglés y una vez en español.
+- [ ] Juega por lo menos tres partidas en inglés y tres en español, y mira las siete escenas en los dos idiomas. Cada escena sale una sola vez. Con Opciones > "Borrar todo" vuelven a salir, pero se borra también todo lo demás.
 - [ ] Anota cada línea, imagen y sonido que no esté a la altura, y pide que se cambie o que se quite.
 - [ ] Mira cada imagen una vez en grande: manos, ojos, alas, letras.
 - [ ] Busca imágenes que te recuerden a un personaje conocido. Si aparece una, se va.
 
-> That person has played all of it and decided what stays.
+> That person has played it in both languages and decided what stays.
 
-> Esa persona lo jugó todo y decidió qué se queda.
+> Esa persona lo jugó en los dos idiomas y decidió qué se queda.
 
 Entonces es cierta y nadie te la puede quitar.
 
-## Si una persona pinta la portada
+## Solo si una persona vuelve a pintar la portada
 
-Agrega una línea al final:
+Las imágenes para Steam también se hicieron con herramientas de IA. Si una persona pinta una portada nueva, agrega una línea al final:
 
 > The cover picture was painted by a person: [HANDLE, WITH THEIR PERMISSION].
 
@@ -53,7 +53,10 @@ Agrega una línea al final:
 Alguien va a preguntar. Contesta una vez, con amabilidad, y ya. Las discusiones largas no le sirven a nadie.
 
 **"¿Esto es IA?"**
-> Sí, y lo dice la página: imágenes, música, textos y programa se hicieron con herramientas de IA. Yo dije qué quería, lo jugué todo y decidí qué se quedaba. Si por eso no te interesa, lo entiendo. Gracias por pasar a ver.
+> Sí, y lo dice la página: imágenes, música, textos y programa se hicieron con herramientas de IA. Yo dije qué quería y decidí qué se quedaba. Si por eso no te interesa, lo entiendo. Gracias por pasar a ver.
+
+**"¿Esa voz es de una IA?"**
+> No. En el juego nadie habla. Su tarareo lo calcula un programa chiquito, sin grabaciones y sin una voz de IA.
 
 **"¿Por qué no le pagaste a un artista?"**
 > Es un proyecto de pasatiempo, con presupuesto de pasatiempo. [SOLO SI ES CIERTO: La portada la pintó una persona, y cobró por ella.] La página cuenta cómo se hizo el juego para que cada quien decida.

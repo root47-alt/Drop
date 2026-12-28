@@ -16,7 +16,7 @@ Crea un correo **nuevo** para esto, por ejemplo con el nombre del juego. La dire
 
 Respuesta automática para ese correo:
 
-> Hola, gracias por escribir. Este buzón lo lee una sola persona, casi siempre en menos de tres días. Si el juego no abre, cuéntame qué versión de Windows tienes y qué ves en la pantalla. Si quieres tu dinero de vuelta, eso lo hace Steam: help.steampowered.com. Si Lumi se llevó una cuchara, no es un error del juego.
+> Hola, gracias por escribir. Este buzón lo lee una sola persona, casi siempre en menos de tres días. Si el juego no abre, cuéntame qué versión de Windows tienes y qué ves en la pantalla. Si quieres tu dinero de vuelta, eso lo hace Steam: help.steampowered.com. Si Lumi se llevó una de tus lámparas, no es un error del juego.
 
 ---
 
@@ -69,14 +69,14 @@ Te haría falta una si algún día agregas mods, marcadores en línea o un edito
 
 **Versión corta**, para un sitio web, un mensaje fijado o la respuesta a un correo:
 
-> El juego no recopila nada y no se conecta a internet. Lo que dibujas y escribes se guarda en tu computadora y, si la usas, en la nube de tu cuenta de Steam.
+> El juego no recopila nada y no se conecta a internet. La boca que dibujas y todo lo demás que haces en él se guarda en tu computadora y, si la usas, en la nube de tu cuenta de Steam.
 
-La versión larga es `privacy.es.txt`. No encontré ningún campo de Steam que la pida. Guárdala para tu sitio web y para otras tiendas; algunas exigen un enlace.
+La versión larga es `privacy.es.txt`. No encontramos ningún campo de Steam que la pida. Guárdala para tu sitio web y para otras tiendas; algunas exigen un enlace.
 
 Esto solo es cierto mientras nadie agregue estadísticas, reportes de fallas o marcadores en línea. Pregunta antes de aceptar una herramienta que "nada más cuenta jugadores". Steam ya te da números sin nombres.
 
 - [ ] Juega diez minutos con el Wi-Fi apagado. Todo tiene que funcionar.
-- [ ] Quien arma la versión final confirma que bloquea las conexiones hacia afuera. La versión de escritorio del 26 de diciembre lo hace.
+- [ ] Quien arma la versión final confirma que bloquea las conexiones hacia afuera. El programa del 28 de diciembre lo hace: solo se pueden cargar sus propios archivos (`electron/main.cjs`). La demo tiene un botón que abre la página de la tienda, en Steam o en el navegador.
 
 ---
 
