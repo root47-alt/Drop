@@ -7,7 +7,7 @@ export const TABLE = {
   ofLimit: t('{n} / {limit} W', '{n} / {limit} W'),
   volts: t('V', 'V'),
   amps: t('A', 'A'),
-  switch: t('To her head!', '¡A su cabeza!'),
+  switch: t('Light to her head!', '¡Luz a su cabeza!'),
   /** Below the switch, as long as it cannot be used. */
   missingPairs: {
     one: t('1 more pair first', 'Falta 1 par'),
@@ -71,15 +71,15 @@ export const TABLE = {
     'Ahora no sirve ninguna palabra. Solo tu carta de amor.',
   ),
   giveUp: t('Give up', 'Me rindo'),
-  caught: t('Caught!', '¡Te pesqué!'),
+  caught: t('Caught!', '¡Te atrapé!'),
   inARow: t('{n} in a row!', '¡{n} seguidas!'),
   /** Every picture is out of her hand. Lamps and house rules call it by the same name. */
   jackpot: t('Jackpot!', '¡Premio mayor!'),
   blackout: t('Blackout!', '¡Apagón!'),
-  chargeLost: t('The charge is gone', 'Se fue la carga'),
+  chargeLost: t('All your light is gone', 'Se fue toda tu luz'),
   /** Rubber gloves and the glass fuse save half of it. */
   saved: t('{n} W are saved', 'Se salvaron {n} W'),
-  itWorked: t('She takes it back!', '¡La acepta de vuelta!'),
+  itWorked: t('She takes it back!', '¡Se lo queda ella!'),
   itDidNot: t('Wrong word.', 'Palabra equivocada.'),
   dripsOff: t('It drips off your umbrella', 'Te resbala por el paraguas'),
   fliesBack: t('The UFO flies it back to her', 'El ovni se lo lleva de regreso'),
@@ -88,13 +88,16 @@ export const TABLE = {
   useTrick: t('Use it now', 'Usarlo ya'),
   giveLamp: t('Give her this light', 'Darle esta luz'),
   giveLampWhy: t(
-    'Until your next card, she cannot lie. The lamp is hers for good.',
-    'Hasta tu próxima carta, no puede mentir. Y se queda con la lámpara.',
+    'The lamp is hers for good. But until your next card, every tag is true.',
+    'Se queda con la lámpara. Pero hasta tu próxima carta, todos los papelitos dicen la verdad.',
   ),
   /** The paper of a lamp that she has kissed (src/table/kisses.ts). */
   kissedTwice: t('With her kiss it works twice.', 'Con su beso funciona dos veces.'),
   kissedThrice: t('With her kiss it works three times.', 'Con su beso funciona tres veces.'),
-  kissCosts: t('If you lose the round, it goes out.', 'Si pierdes la ronda, se apaga.'),
+  kissCosts: t(
+    'If you lose the round, it goes out for tonight.',
+    'Si pierdes la ronda, se apaga por esta noche.',
+  ),
   everyPartLies: t('Every part of her lies once more.', 'Cada parte de ella miente una vez más.'),
   oneMoreLie: {
     mouth: t('Her mouth has one more lie.', 'Su boca tiene una mentira más.'),
@@ -119,9 +122,12 @@ export const TABLE = {
   stillSober: t('Still awake!', '¡Sigue despierta!'),
   /** By the number of lights she finds. From the fourth tariff on she looks for two. */
   sheTakes: [
-    t('She is still awake. There is no light left to take.', 'Sigue despierta. Ya no hay luz que llevarse.'),
-    t('She is still awake, and she takes a light home.', 'Sigue despierta, y se lleva una luz.'),
-    t('She is still awake, and she takes two lights home.', 'Sigue despierta, y se lleva dos luces.'),
+    t(
+      'She is still awake. There is no lamp left to take.',
+      'Sigue despierta. Ya no hay lámpara que llevarse.',
+    ),
+    t('She is still awake, and she takes a lamp home.', 'Sigue despierta, y se lleva una lámpara.'),
+    t('She is still awake, and she takes two lamps home.', 'Sigue despierta, y se lleva dos lámparas.'),
   ],
   lightsOut: t('Lights out', 'Se apagó todo'),
   won: t('You made it through the week', 'Sobreviviste la semana'),

@@ -32,7 +32,7 @@ export const LESSONS = {
   // ---------------------------------------------------------------- as soon as there is time for it
   light: t(
     'Your light is volts times amps. Pairs bring volts. Lies that you catch bring amps.',
-    'Tu luz son volts por amperes. Los pares traen volts. Las mentiras que cachas traen amperes.',
+    'Tu luz son volts por amperes. Los pares traen volts. Las mentiras que atrapas traen amperes.',
   ),
   /** It waits for the first pink row, and points at it. */
   notebook: t(
@@ -79,7 +79,7 @@ export const LESSONS = {
   /** `more` is the same sentence as on the lamp: her antennae have one more lie. */
   tempt: t(
     'See the little sign on this lamp? {more} The more she lies, the more you can catch.',
-    '¿Ves el signo de esta lámpara? {more} Mientras más mienta, más puedes cachar.',
+    '¿Ves el signo de esta lámpara? {more} Mientras más mienta, más puedes atrapar.',
   ),
 
   // ---------------------------------------------------------------- when you hold the Blackout

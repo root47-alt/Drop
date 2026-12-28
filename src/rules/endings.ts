@@ -75,14 +75,14 @@ export const ENDINGS = {
     fits: (run) => run.head >= FAR_TOO_MUCH_LIGHT * run.limit,
   },
   moonrise: {
-    hint: t('Win with the Moon on your string.', 'Gana con la Luna en tu guirnalda.'),
+    hint: t('Win with the Moon on your string.', 'Gana con la Luna en tu serie de luces.'),
     after: 'won',
     fits: (run) => lampsOf(run).includes('moon'),
   },
   specimen: {
     hint: t(
       `Win with ${FEW_LAMPS} lamps or fewer on your string.`,
-      `Gana con ${FEW_LAMPS} lámparas o menos en tu guirnalda.`,
+      `Gana con ${FEW_LAMPS} lámparas o menos en tu serie de luces.`,
     ),
     after: 'won',
     fits: (run) => lampsOf(run).length <= FEW_LAMPS,
@@ -96,7 +96,7 @@ export const ENDINGS = {
     fits: (run) => run.stats.paid >= NEARLY_A_WING,
   },
   wrapped: {
-    hint: t('Win with eight lamps on your string.', 'Gana con ocho lámparas en tu guirnalda.'),
+    hint: t('Win with eight lamps on your string.', 'Gana con ocho lámparas en tu serie de luces.'),
     after: 'won',
     fits: (run) => lampsOf(run).length === 8,
   },

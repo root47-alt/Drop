@@ -47,7 +47,7 @@ export const HOW_IT_WORKS = {
       switch: {
         words: t(
           'Flip the switch in time: volts x amps go to her head. Every lie you catch brings amps.',
-          'Baja el interruptor a tiempo: volts x amperes van a su cabeza. Cada mentira que cachas trae amperes.',
+          'Baja el interruptor a tiempo: volts x amperes van a su cabeza. Cada mentira que atrapas trae amperes.',
         ),
       },
     },
@@ -146,7 +146,7 @@ export const HOW_IT_WORKS = {
       colours: {
         words: t(
           'A lit lamp in the color of a part gives this part one lie ∿ more. Good for you: more to catch!',
-          'Una lámpara encendida del color de una parte le da a esa parte una mentira ∿ más. ¡Mejor para ti: hay más que cachar!',
+          'Una lámpara encendida del color de una parte le da a esa parte una mentira ∿ más. ¡Mejor para ti: hay más que atrapar!',
         ),
       },
     },
@@ -175,8 +175,8 @@ export const HOW_IT_WORKS = {
       },
       tariffs: {
         words: t(
-          'Seven nights, and you have won the week. That opens the next tariff: a harder week.',
-          'Con siete noches ganas la semana. Eso abre la siguiente tarifa: una semana más difícil.',
+          'Seven nights are one run. Win it, and you may try the next tariff: a harder week.',
+          'Siete noches son una partida. Si la ganas, se abre la siguiente tarifa: una semana más difícil.',
         ),
       },
     },
