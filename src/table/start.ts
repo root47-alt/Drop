@@ -1,11 +1,12 @@
 /** The page before a run: which string hangs over the table, and how much she can take. Everything was chosen last time already. */
 import { START } from '../content/frame.ts';
 import { h } from '../engine/dom.ts';
+import { CAN_BE_WON, STRINGS_HERE } from '../edition.ts';
 import type { Key } from '../engine/input.ts';
 import type { Game } from '../game.ts';
 import { goalsOf, type Goal } from '../rules/goals.ts';
 import { hardestOpenTariff, rangeOf, type Plan } from '../rules/profile.ts';
-import { STRING_IDS, type StringId } from '../rules/strings.ts';
+import type { StringId } from '../rules/strings.ts';
 import { HARDEST_TARIFF } from '../rules/tariffs.ts';
 import { title } from '../scenes/title.ts';
 import { Nav } from '../ui/nav.ts';
@@ -47,7 +48,8 @@ class StartPage {
   private answerWith!: (plan: Plan | null) => void;
   private readonly root = h('div.tm.st');
   private readonly rows: StringRow[];
-  private readonly dial = new TariffDial((tariff) => this.turnTo(tariff));
+  /** Nobody needs one where there is only one tariff. */
+  private readonly dial = CAN_BE_WON ? new TariffDial((tariff) => this.turnTo(tariff)) : null;
   private readonly slip: Slip;
   private readonly lights: LightSwitch;
   private readonly moth = h('div.tm-moth.on', { html: svg(92, 92, mothArt(3)) });
@@ -85,9 +87,9 @@ class StartPage {
       noteAboutOldRun(g),
       this.toDo ?? '',
       this.slip.el,
-      this.dial.el,
+      this.dial?.el ?? '',
       this.lights.el,
-      ...keysToPress(),
+      ...keysToPress(!!this.dial),
     );
     g.ui.hud.append(this.root);
     snug(this.root.querySelector('h1')!, HEADING.high, HEADING.wide);
@@ -109,14 +111,14 @@ class StartPage {
     const { strings: open } = rangeOf(this.g.data.profile);
     const isKnown = (id: StringId): boolean =>
       open.includes(id) || this.goals.some(({ brings }) => brings.strings.includes(id));
-    return STRING_IDS.filter(isKnown).map((id) => {
-      return new StringRow(this.g, id, STRING_IDS.indexOf(id), open.includes(id), () => this.choose(id));
+    return STRINGS_HERE.filter(isKnown).map((id) => {
+      return new StringRow(this.g, id, STRINGS_HERE.indexOf(id), open.includes(id), () => this.choose(id));
     });
   }
 
   private linesOnTheCurtain(): HTMLElement[] {
     const known = this.rows.map(({ id }) => id);
-    const empty = STRING_IDS.flatMap((id, nth) => (known.includes(id) ? [] : [emptyLine(nth)]));
+    const empty = STRINGS_HERE.flatMap((id, nth) => (known.includes(id) ? [] : [emptyLine(nth)]));
     return [...empty, ...this.rows.map(({ el }) => el)];
   }
 
@@ -126,7 +128,7 @@ class StartPage {
 
   private show(): void {
     const { start, tariff, chosenRow } = this;
-    const nth = STRING_IDS.indexOf(start);
+    const nth = STRINGS_HERE.indexOf(start);
     for (const row of this.rows) row.setChosen(row === chosenRow);
     this.moth.style.transform = `translate(${MOTH.x}px, ${MOTH.y + nth * ROW_HEIGHT}px) rotate(14deg)`;
     this.lights.setLocked(!chosenRow.isOpen);
@@ -138,7 +140,7 @@ class StartPage {
   private showDial(): void {
     const results = Object.entries(this.g.data.profile.best[this.start] ?? {});
     const won = results.flatMap(([tariff, { wins }]) => (wins ? [Number(tariff)] : []));
-    this.dial.show({ tariff: this.tariff, open: this.hardest, won });
+    this.dial?.show({ tariff: this.tariff, open: this.hardest, won });
   }
 
   // ------------------------------------------------------------------ choosing
@@ -167,13 +169,14 @@ class StartPage {
   private choose(start: StringId): void {
     const isNew = start !== this.start;
     this.start = start;
-    this.sounds.choosesString(STRING_IDS.indexOf(start));
+    this.sounds.choosesString(STRINGS_HERE.indexOf(start));
     if (!isNew) return this.chosenRow.rattle();
     this.show();
     void this.herOpinion.about(start, this.chosenRow.isOpen);
   }
 
   private turnTo(tariff: number): void {
+    if (!this.dial) return;
     if (tariff < 1 || tariff > HARDEST_TARIFF || !this.chosenRow.isOpen) return this.sounds.isLocked();
     if (tariff > this.hardest) {
       this.dial.refuse(this.tariff, tariff);
@@ -216,8 +219,8 @@ class StartPage {
 }
 
 /** Small caps that only show while keys or a pad are used. */
-const keysToPress = (): HTMLElement[] => [
+const keysToPress = (hasDial: boolean): (HTMLElement | string)[] => [
   h('span.st-keys.strings', null, cap('updown')),
-  h('span.st-keys.tariffs', null, cap('arrows')),
+  hasDial ? h('span.st-keys.tariffs', null, cap('arrows')) : '',
   h('span.st-keys.go', null, cap('ok')),
 ];
