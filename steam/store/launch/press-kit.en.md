@@ -29,7 +29,7 @@ A card game in which you follow the liar.
 | System | Windows 10 and 11, 64 bit |
 | Played with | Mouse or keyboard, either one is enough. [AS SOON AS THEY HAVE WORKED IN STEAM: gamepad, touch screen] |
 | Languages | English and Latin American Spanish. Nobody speaks out loud. She hums |
-| One run | Seven nights, 20 to 30 minutes |
+| One run | Seven nights, about half an hour |
 | What is in it | 71 lamps, 12 tricks, 8 stickers, 16 house rules, 14 endings |
 | For another run | 7 strings of lights to start with, 8 tariffs (the levels of difficulty), endless nights after the seventh |
 | To unlock | 40 deeds. Each one opens a lamp, a trick or a string |

@@ -35,7 +35,7 @@ Counted in the game's files on 28 December 2026.
 | Six pictures and one Blackout. Four parts of her body, and some of them lie | `src/rules/dealing.ts` and `slips.ts` |
 | Every deed brings one thing, and it stays | 30 lamps, 4 tricks and 6 strings. The other 41 lamps, 8 tricks and one string are there from the first run |
 | A house rule every night from the third on, and you choose between two | on the first tariff. From the second tariff on every night has two, even the very first one |
-| One run, 20 to 30 minutes | the plan in `docs/GAME.md`. No person has been timed yet, so it is on the list VERIFY BEFORE RELEASE in `../CHECKLIST.md` |
+| One run, about half an hour | robots needed 28 to 33 minutes at the speed of a person (`docs/GAME.md`). No person has been timed yet, so it is on the list VERIFY BEFORE RELEASE in `../CHECKLIST.md` |
 | The next run has new cards and other lamps | `src/table/flow.ts`. Only your very first run and Tonight's string have fixed cards |
 | You draw her a new mouth, and she wears it until the week is over | `src/content/visits.ts`, fourth night. The scene plays once, the first time you get that far. After that you can draw her another one whenever you like, in the collection, and let her keep one on for good |
 | Everything she says in her sleep is true | 109 sentences in `src/content/mumbles.ts`, written by that rule |

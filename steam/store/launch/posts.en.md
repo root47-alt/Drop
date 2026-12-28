@@ -37,7 +37,7 @@ She holds six pictures and one Blackout. Before every card, parts of her point a
 
 The honest ones point at the Blackout. The liars point at a card that cannot hurt you. So a lie is the best thing that can happen to you.
 
-Every lie you catch makes your light stronger. Hang up lamps that set each other off, flip the switch, and all of it goes to her head. When she has had enough light, she falls asleep on your table. One run is seven nights, 20 to 30 minutes.
+Every lie you catch makes your light stronger. Hang up lamps that set each other off, flip the switch, and all of it goes to her head. When she has had enough light, she falls asleep on your table. One run is seven nights, about half an hour.
 
 Pictures, music, words and code were made with AI tools, directed by one person. That is me. The page says so too.
 
@@ -213,7 +213,7 @@ Tue 13 July. The trailer, or picture 5. With plan A it is Tue 20 April, and the 
 ```
 The window is open. MOTH GIRL BLACKOUT is out on Steam.
 
-Follow the liar, hang up lamps, put her to sleep. One run takes 20 to 30 minutes. Then you say "one more", and that takes 20 to 30 minutes.
+Follow the liar, hang up lamps, put her to sleep. One run takes about half an hour. Then you say "one more", and that takes about half an hour.
 
 10% off for two weeks.
 

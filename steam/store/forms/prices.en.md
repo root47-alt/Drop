@@ -12,18 +12,18 @@
 
 ## What a player gets for it
 
-One run takes 20 to 30 minutes. That is our estimate. Nobody has timed it with real players yet.
+One run takes about half an hour. That is our estimate, from robots that take as long for every card as a person does. Nobody has timed it with real players yet.
 
 | Runs | Play time | Price of one hour |
 |---|---|---|
-| 1 | about 25 minutes | the whole $4.99 |
-| 5 | about 2 hours | $2.40 |
-| 10 | about 4 hours | $1.20 |
-| 15 | about 6 hours | $0.80 |
+| 1 | about 30 minutes | the whole $4.99 |
+| 5 | about 2 and a half hours | $2.00 |
+| 10 | about 5 hours | $1.00 |
+| 15 | about 7 and a half hours | $0.67 |
 
 Is there enough in it for 15 runs? On 28 December six robots, programs that play the game by themselves, played 15 runs each. They start without a clue, get better, and go for the deeds that are still open. In more than 8 of 10 runs they got something new: a lamp, a trick, a string, a tariff or an ending. At the end they had done a little more than 30 of the 40 deeds and seen 5 of the 14 endings. They were robots, not people. Whoever builds the game can repeat it: `node tools/run/career.ts 6 learner aims runs=15`.
 
-Steam gives the money back when somebody has played less than two hours and asks within 14 days. Two hours are four to six runs. So the first five runs have to bring something new every time. Ask your testers exactly that. If they stop after two or three runs and say they have seen it all, think about $3.99.
+Steam gives the money back when somebody has played less than two hours and asks within 14 days. Two hours are about four runs. So the first four runs have to bring something new every time. Ask your testers exactly that. If they stop after two or three runs and say they have seen it all, think about $3.99.
 
 ## Where to type it
 

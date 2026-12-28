@@ -12,18 +12,18 @@
 
 ## Lo que recibe quien lo compra
 
-Una partida dura de 20 a 30 minutos. Es nuestra estimación: nadie la ha medido todavía con gente de verdad.
+Una partida dura como media hora. Es nuestra estimación, hecha con robots que tardan en cada carta lo mismo que una persona. Nadie la ha medido todavía con gente de verdad.
 
 | Partidas | Tiempo de juego | Lo que cuesta una hora |
 |---|---|---|
-| 1 | unos 25 minutos | los 4.99 completos |
-| 5 | unas 2 horas | 2.40 |
-| 10 | unas 4 horas | 1.20 |
-| 15 | unas 6 horas | 0.80 |
+| 1 | unos 30 minutos | los 4.99 completos |
+| 5 | unas 2 horas y media | 2.00 |
+| 10 | unas 5 horas | 1.00 |
+| 15 | unas 7 horas y media | 0.67 |
 
 ¿Alcanza para 15 partidas? El 28 de diciembre, seis robots, programas que juegan solos, jugaron 15 partidas cada uno. Empiezan sin saber nada, van mejorando y buscan las hazañas que les faltan. En más de 8 de cada 10 partidas les tocó algo nuevo: una lámpara, un truco, una serie de luces, una tarifa o un final. Al terminar habían hecho poco más de 30 de las 40 hazañas y visto 5 de los 14 finales. Eran robots, no personas. Quien arma el juego puede repetirlo: `node tools/run/career.ts 6 learner aims runs=15`.
 
-Steam devuelve el dinero cuando alguien jugó menos de dos horas y lo pide en los primeros 14 días. Dos horas son de cuatro a seis partidas. Así que las primeras cinco tienen que traer algo nuevo cada vez. Pregúntales eso mismo a quienes prueben el juego. Si dejan de jugar después de dos o tres partidas y dicen que ya lo vieron todo, piensa en 3.99.
+Steam devuelve el dinero cuando alguien jugó menos de dos horas y lo pide en los primeros 14 días. Dos horas son unas cuatro partidas. Así que las primeras cuatro tienen que traer algo nuevo cada vez. Pregúntales eso mismo a quienes prueben el juego. Si dejan de jugar después de dos o tres partidas y dicen que ya lo vieron todo, piensa en 3.99.
 
 ## Dónde se pone
 

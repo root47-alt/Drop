@@ -59,7 +59,7 @@ Hola, [NOMBRE]:
 
 Aquí está: [CLAVE]
 
-Funciona desde ya. Puedes transmitir el juego cuando quieras: no hay que esperar ninguna fecha. Una partida dura de 20 a 30 minutos. Lo que desbloqueaste en la demo pasa al juego completo, en la misma computadora.
+Funciona desde ya. Puedes transmitir el juego cuando quieras: no hay que esperar ninguna fecha. Una partida dura como media hora. Lo que desbloqueaste en la demo pasa al juego completo, en la misma computadora.
 
 Te pido dos favores, sin compromiso. Di que la clave fue un regalo; en muchos países es obligatorio de todos modos. Y un aviso corto antes de los finales sería un detalle con quienes los quieren descubrir por su cuenta.
 
@@ -78,7 +78,7 @@ Hola, [NOMBRE]:
 
 El 13 de julio sale en Steam un juego de cartas en el que quieres que te mientan.
 
-MOTH GIRL BLACKOUT es una comedia para una sola persona. Una mujer polilla que se llama Lumi tiene seis imágenes y un Apagón. Antes de cada carta, partes de ella señalan una y juran que es el Apagón. Cuando mienten, esa carta es segura. Atrapas mentiras, cuelgas lámparas y le mandas toda la luz a la cabeza, hasta que se queda dormida a media palabra. Una partida son siete noches, de 20 a 30 minutos. 71 lámparas, 14 finales, 4.99 dólares, Windows.
+MOTH GIRL BLACKOUT es una comedia para una sola persona. Una mujer polilla que se llama Lumi tiene seis imágenes y un Apagón. Antes de cada carta, partes de ella señalan una y juran que es el Apagón. Cuando mienten, esa carta es segura. Atrapas mentiras, cuelgas lámparas y le mandas toda la luz a la cabeza, hasta que se queda dormida a media palabra. Una partida son siete noches, como media hora. 71 lámparas, 14 finales, 4.99 dólares, Windows.
 
 Dos datos antes de que abras un enlace. Las imágenes, la música, los sonidos, los textos y el programa se hicieron con herramientas de IA generativa, bajo la dirección de una sola persona. Y es el primer juego que publico.
 
@@ -96,6 +96,6 @@ Gracias por tu tiempo,
 
 Steamworks, página del juego > Marketing > **Curator Connect**. Eliges hasta 100 curadores y Steam les pone el juego en la biblioteca, sin claves. Busca por nuestras etiquetas y elige gente que escriba frases completas. Esto va en el cuadro del mensaje:
 
-Un juego de cartas para una sola persona, y una comedia. Una mujer polilla señala una carta y jura que es la mala. Cuando miente, esa carta es segura. Partidas de siete noches, de 20 a 30 minutos cada una, 71 lámparas que se ayudan entre sí, 14 finales. En español de Latinoamérica y en inglés.
+Un juego de cartas para una sola persona, y una comedia. Una mujer polilla señala una carta y jura que es la mala. Cuando miente, esa carta es segura. Partidas de siete noches, como media hora cada una, 71 lámparas que se ayudan entre sí, 14 finales. En español de Latinoamérica y en inglés.
 
 Hecho con herramientas de IA generativa, bajo la dirección de una sola persona. La página de la tienda lo dice. Preguntas: [CORREO DE SOPORTE]

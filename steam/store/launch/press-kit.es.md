@@ -29,7 +29,7 @@ Un juego de cartas en el que sigues a la mentirosa.
 | Sistema | Windows 10 y 11, 64 bits |
 | Se juega con | Mouse o teclado, con uno solo basta. [EN CUANTO HAYAN FUNCIONADO EN STEAM: control, pantalla táctil] |
 | Idiomas | Español de Latinoamérica e inglés. Nadie habla en voz alta. Ella tararea |
-| Una partida | Siete noches, de 20 a 30 minutos |
+| Una partida | Siete noches, como media hora |
 | Qué trae | 71 lámparas, 12 trucos, 8 calcomanías, 16 reglas de la casa, 14 finales |
 | Para volver a jugar | 7 series de luces para empezar, 8 tarifas (los niveles de dificultad), noches sin fin después de la séptima |
 | Por desbloquear | 40 hazañas. Cada una abre una lámpara, un truco o una serie de luces |

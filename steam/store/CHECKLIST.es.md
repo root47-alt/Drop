@@ -122,7 +122,7 @@ En noviembre de 2026 Valve escribió que las inscripciones estaban tardando más
 
 - [ ] **TÚ** (PC) Abre el juego en una computadora real con Windows. Nadie lo ha hecho todavía (28 de diciembre). Para eso no hace falta Steam: [`steam/README.md`](../README.md#the-first-hour-on-a-real-windows-computer), en inglés, "The first hour on a real Windows computer". Es la hora más útil de toda esta lista.
 - [ ] **TÚ** Juega tres partidas en español y tres en inglés. Anota todo lo que te moleste. Después marca las cuatro casillas de [`forms/ai-notes.es.md`](forms/ai-notes.es.md#una-frase-más-en-cuanto-sea-cierta).
-- [ ] **TÚ** Pídeles a dos personas que no conozcan el juego que lo prueben. No digas nada, solo mira. Anota cuánto dura una partida y después de cuántas lo dejan. La página dice "de 20 a 30 minutos", y el precio supone que la gente vuelve a jugar.
+- [ ] **TÚ** Pídeles a dos personas que no conozcan el juego que lo prueben. No digas nada, solo mira. Anota cuánto dura una partida y después de cuántas lo dejan. La página dice "como media hora", y el precio supone que la gente vuelve a jugar.
 - [ ] **TÚ** Elige una de las tres descripciones cortas: [`page/short-variants.md`](page/short-variants.md). La primera ya está puesta en los archivos.
 - [ ] **TÚ** Haz una lista de 50 canales chicos de juegos de cartas raros. Nombre, idioma, correo. Les vas a escribir en mayo.
 

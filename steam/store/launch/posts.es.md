@@ -37,7 +37,7 @@ Ella tiene seis imágenes y un Apagón. Antes de cada carta, partes de ella señ
 
 Las honestas señalan el Apagón. Las mentirosas señalan una carta que no te puede hacer nada. O sea que una mentira es lo mejor que te puede pasar.
 
-Cada mentira que atrapas le da más fuerza a tu luz. Cuelga lámparas que se ayudan entre sí, baja el interruptor y toda esa luz se le sube a la cabeza. Cuando ya tuvo suficiente, se queda dormida en tu mesa. Una partida son siete noches, de 20 a 30 minutos.
+Cada mentira que atrapas le da más fuerza a tu luz. Cuelga lámparas que se ayudan entre sí, baja el interruptor y toda esa luz se le sube a la cabeza. Cuando ya tuvo suficiente, se queda dormida en tu mesa. Una partida son siete noches, como media hora.
 
 Las imágenes, la música, los textos y el programa se hicieron con herramientas de IA, bajo la dirección de una sola persona. Esa persona soy yo. La página también lo dice.
 
@@ -213,7 +213,7 @@ Martes 13 de julio. El tráiler o la captura 5. Con el plan A es el martes 20 de
 ```
 La ventana está abierta. MOTH GIRL BLACKOUT ya salió en Steam.
 
-Sigue a la mentirosa, cuelga lámparas y hazla dormir. Una partida dura de 20 a 30 minutos. Luego dices "una más", y son otros 20 o 30.
+Sigue a la mentirosa, cuelga lámparas y hazla dormir. Una partida dura como media hora. Luego dices "una más", y es otra media hora.
 
 10% de descuento por dos semanas.
 

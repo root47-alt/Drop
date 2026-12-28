@@ -35,7 +35,7 @@ Se contaron en los archivos del juego el 28 de diciembre de 2026.
 | Seis imágenes y un Apagón. Cuatro partes de ella, y algunas mienten | `src/rules/dealing.ts` y `slips.ts` |
 | Cada hazaña trae una cosa, y ahí se queda | 30 lámparas, 4 trucos y 6 series de luces. Las otras 41 lámparas, 8 trucos y una serie están desde la primera partida |
 | Una regla de la casa cada noche desde la tercera, y eliges entre dos | con la primera tarifa. Desde la segunda, cada noche tiene dos, incluso la primera |
-| Una partida, de 20 a 30 minutos | el plan en `docs/GAME.md`. Nadie lo ha medido con reloj todavía, por eso está en la lista VERIFY BEFORE RELEASE de `../CHECKLIST.md` |
+| Una partida, como media hora | los robots tardaron de 28 a 33 minutos, a la velocidad de una persona (`docs/GAME.md`). Con gente nadie lo ha medido todavía, por eso está en la lista VERIFY BEFORE RELEASE de `../CHECKLIST.md` |
 | La siguiente partida trae cartas nuevas y otras lámparas | `src/table/flow.ts`. Solo tu primera partida de todas y Las luces de hoy tienen cartas fijas |
 | Le dibujas una boca nueva y la usa hasta que termina la semana | `src/content/visits.ts`, cuarta noche. La escena sale una sola vez, la primera vez que llegas ahí. Después le puedes dibujar otra cuando quieras, en la colección, y dejarle una puesta para siempre |
 | Todo lo que dice dormida es verdad | 109 frases en `src/content/mumbles.ts`, escritas con esa regla |

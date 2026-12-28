@@ -59,7 +59,7 @@ Hi [NAME],
 
 Here it is: [KEY]
 
-It works right away. You can stream the game whenever you like. There is no date to wait for. One run takes 20 to 30 minutes. What you unlocked in the demo comes along, on the same computer.
+It works right away. You can stream the game whenever you like. There is no date to wait for. One run takes about half an hour. What you unlocked in the demo comes along, on the same computer.
 
 Two requests, no conditions. Please say that the key was a gift; in many countries you have to anyway. And a short warning in front of the endings would be kind to the people who want to find them.
 
@@ -78,7 +78,7 @@ Hello [NAME],
 
 On 13 July, Steam gets a card game in which you hope to be lied to.
 
-MOTH GIRL BLACKOUT is a comedy for one player. A moth lady called Lumi holds six pictures and one Blackout. Before every card, parts of her point at one and swear that it is the Blackout. When they lie, that card is safe. You catch lies, hang up lamps and send all the light to her head, until she falls asleep in the middle of a word. One run is seven nights, 20 to 30 minutes. 71 lamps, 14 endings, 4.99 dollars, Windows.
+MOTH GIRL BLACKOUT is a comedy for one player. A moth lady called Lumi holds six pictures and one Blackout. Before every card, parts of her point at one and swear that it is the Blackout. When they lie, that card is safe. You catch lies, hang up lamps and send all the light to her head, until she falls asleep in the middle of a word. One run is seven nights, about half an hour. 71 lamps, 14 endings, 4.99 dollars, Windows.
 
 Two facts before you open a link. The pictures, music, sounds, texts and program were made with generative AI tools, under the direction of one person. And it is the first game I am releasing.
 
@@ -96,6 +96,6 @@ Thank you for your time,
 
 Steamworks, page of the game > Marketing > **Curator Connect**. You pick up to 100 curators, and Steam puts the game into their library, without keys. Search by our tags, and pick people who write whole sentences. This goes into the message box:
 
-A card game for one player, and a comedy. A moth lady points at a card and swears it is the bad one. When she lies, that card is safe. Runs of seven nights, 20 to 30 minutes each, 71 lamps that set each other off, 14 endings. In English and Latin American Spanish.
+A card game for one player, and a comedy. A moth lady points at a card and swears it is the bad one. When she lies, that card is safe. Runs of seven nights, about half an hour each, 71 lamps that set each other off, 14 endings. In English and Latin American Spanish.
 
 Made with generative AI tools under the direction of one person. The store page says so. Questions: [SUPPORT EMAIL]

@@ -122,7 +122,7 @@ In November 2026 Valve wrote that sign-ups were taking longer than usual, and in
 
 - [ ] **YOU** (PC) Start the game on a real Windows computer. Nobody has done that yet (28 December). You do not need Steam for it: [`steam/README.md`](../README.md#the-first-hour-on-a-real-windows-computer), "The first hour on a real Windows computer". It is the most useful hour on this list.
 - [ ] **YOU** Play three runs in English and three in Spanish. Write down everything that bothers you. Then tick the four boxes in [`forms/ai-notes.en.md`](forms/ai-notes.en.md#one-more-sentence-as-soon-as-it-is-true).
-- [ ] **YOU** Let two people play who have never seen it. Say nothing, only watch. Write down how long one run takes and after how many they stop. The page says 20 to 30 minutes, and the price assumes that people play again.
+- [ ] **YOU** Let two people play who have never seen it. Say nothing, only watch. Write down how long one run takes and after how many they stop. The page says "about half an hour", and the price assumes that people play again.
 - [ ] **YOU** Choose one of the three short descriptions: [`page/short-variants.md`](page/short-variants.md). The first one is already in the files.
 - [ ] **YOU** Make a list of 50 small streamers who play odd card games. Name, language, email address. You write to them in May.
 
@@ -465,7 +465,7 @@ If one of them turns out wrong, change the texts too. Which ones: [`README.md`](
 ### Before the page goes public (step 6)
 
 - [ ] **One version.** The newest game, without the old story week, is on a branch of its own: `build/next`. It has to become the main branch before anything goes to Steam. Then count again what the page says: [`page/fields.en.md`](page/fields.en.md#2-the-facts-on-the-page-and-where-they-come-from), section 2.
-- [ ] **"One run takes 20 to 30 minutes."** An estimate. Step 3 measures it.
+- [ ] **"One run, about half an hour."** An estimate. Step 3 measures it.
 - [ ] **Pictures.** Eight screenshots, the trailer and the three pictures in the page text. They show the version that will be uploaded.
 - [ ] **Preview.** The three pictures show up in it. The code `{STEAM_APP_IMAGE}`, which puts them into the text, is not in Valve's documents.
 - [ ] **System requirements.** The numbers in brackets are guesses. How to measure them: [`forms/system-requirements.en.md`](forms/system-requirements.en.md#measure-this-before-the-numbers-go-public), last section.
