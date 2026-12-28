@@ -82,10 +82,10 @@ export const STRINGS = {
   jumpStart: {
     name: t('JUMP START', 'PASAR CORRIENTE'),
     text: t(
-      'A battery lamp, a spark bulb and a glass fuse.',
-      'Una lámpara de pilas, un foco chispa y un fusible de vidrio.',
+      'A battery lamp, a glass fuse and a red bulb.',
+      'Una lámpara de pilas, un fusible de vidrio y un foco rojo.',
     ),
-    lamps: ['battery', 'spark', 'fuse'],
+    lamps: ['battery', 'fuse', 'red'],
     deed: 'blackouts',
   },
 } satisfies Record<string, StringKind>;

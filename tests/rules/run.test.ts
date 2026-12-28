@@ -71,7 +71,7 @@ describe('the string a run begins with', () => {
       ['red', 'rose', 'mint', 'violet'],
       4,
     ]);
-    expect(lampsOf('jumpStart')).toEqual(['battery', 'spark', 'fuse']);
+    expect(lampsOf('jumpStart')).toEqual(['battery', 'fuse', 'red']);
   });
 
   it('leaves the jar empty in the very first run of a player: one new thing after the other', () => {
