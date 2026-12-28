@@ -185,10 +185,15 @@ English first: Steam needs it in every field.
 
 *3 to 5 working days*
 
+### 6a. Hand it in
+
 - [ ] Open the preview ("Preview changes in store", top right) and read the whole page aloud, once per language.
 - [ ] On the page of the game press **Mark as ready for review**, at least 7 working days before you want the page up.
 - [ ] **WAIT**
 - [ ] Something is missing? They tell you what. Fix it and press again.
+
+### 6b. Put it online
+
 - [ ] **YOU** Approved: press the green button **Post as Coming Soon**. The page does not go up by itself.
 - [ ] Look at it in a private browser window. Ask a friend to put it on the wishlist.
 - [ ] **COPY** Post the first devlog, [`launch/devlogs.en.md`](launch/devlogs.en.md#devlog-1), and number 1 from [`launch/posts.en.md`](launch/posts.en.md).
@@ -263,12 +268,17 @@ The mouth and everything you unlocked move into the full game, on the same compu
 
 *14 to 21 June 2027*
 
+### 9a. Until the end of April
+
 - [ ] **YOU** Register on the page of the game in Steamworks, by Fri 23 April. It closes on **Sun 25 April 2027, 23:59 Pacific**. Choose one or two categories.
 - [ ] By then the page needs a public trailer. Valve picks games for its own video from those. If they write to you, answer within two weeks.
+
+### 9b. May and June
+
 - [ ] About Mon 10 May Valve shows how the fest will be sorted ("Developer Preview"). Is the game in the wrong corner? Correct its tags.
 - [ ] Only if our demo is late: hand it in by Mon 10 May if the press should see it, and by Mon 24 May at the very latest. The fest starts on Mon 14 June at 10:00 Pacific. Make the demo public at least 30 minutes before that.
-- [ ] That week: read the comments every day and fix crashes first. **COPY** Number 9 from [`launch/posts.en.md`](launch/posts.en.md).
 - [ ] Demo not good? Until Wed 2 June you can take the tick away on the registration page and go in October. A game gets one Next Fest only.
+- [ ] The week of the fest: read the comments every day and fix crashes first. **COPY** Number 9 from [`launch/posts.en.md`](launch/posts.en.md).
 
 ---
 
@@ -300,13 +310,18 @@ The mouth and everything you unlocked move into the full game, on the same compu
 
 ## Step 12. The last 60 days
 
+### 12a. May and June
+
 - [ ] Fri 14 May: under "Specified release date" switch from "Q3 2027" to the exact date, 13 July 2027. With 60 days or more to go, the game can appear in the calendar that Steam shows each player. Write the date into the press kit too: until this day our texts only say "July".
 - [ ] **YOU** Mid June: "Request Steam Product Keys", about 50 of the kind "Release State Override", for people who may play before the release. Only the account that asked can download them. **COPY** [`launch/mails.en.md`](launch/mails.en.md), numbers 2 and 3.
 - [ ] **COPY** Mid June: Curator Connect. Up to 100 curators, people who recommend games on Steam, get the game without keys. [`launch/mails.en.md`](launch/mails.en.md#4-for-steam-curators), number 4.
+
+### 12b. The last two weeks
+
 - [ ] Tue 29 June: from now on the date is fixed. A delay of more than 24 hours throws the game out of the calendar. **COPY** Third devlog: [`launch/devlogs.en.md`](launch/devlogs.en.md#devlog-3)
 - [ ] Is the launch discount set?
-- [ ] In the last three days do not touch the trailers. While one is being converted, the game cannot come out.
 - [ ] **COPY** Save the announcement as a draft, in the same place as the devlogs: [`launch/announcement.en.txt`](launch/announcement.en.txt) and [`launch/announcement.es.txt`](launch/announcement.es.txt). The first line is the title.
+- [ ] In the last three days do not touch the trailers. While one is being converted, the game cannot come out.
 
 ---
 

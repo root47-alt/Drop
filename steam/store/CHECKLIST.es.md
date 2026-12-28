@@ -185,10 +185,15 @@ Primero el inglés: Steam lo pide en todos los campos.
 
 *De 3 a 5 días hábiles*
 
+### 6a. Entregarla
+
 - [ ] Abre la vista previa ("Preview changes in store", arriba a la derecha) y lee toda la página en voz alta, una vez por idioma.
 - [ ] En la página del juego aprieta **Mark as ready for review**, por lo menos 7 días hábiles antes de que la quieras publicada.
 - [ ] **ESPERAR**
 - [ ] ¿Falta algo? Te dicen qué. Arréglalo y aprieta otra vez.
+
+### 6b. Publicarla
+
 - [ ] **TÚ** Cuando la aprueben, aprieta el botón verde **Post as Coming Soon**. La página no se publica sola.
 - [ ] Mírala en una ventana privada del navegador. Pídele a alguien que agregue el juego a su lista de deseados.
 - [ ] **COPIAR** Publica el primer diario, [`launch/devlogs.es.md`](launch/devlogs.es.md#diario-1), y la publicación número 1 de [`launch/posts.es.md`](launch/posts.es.md).
@@ -263,12 +268,17 @@ La boca y todo lo que desbloqueaste pasan al juego completo, en la misma computa
 
 *Del 14 al 21 de junio de 2027*
 
+### 9a. Hasta fines de abril
+
 - [ ] **TÚ** Inscríbete en la página del juego en Steamworks, a más tardar el viernes 23 de abril. Cierra el **domingo 25 de abril de 2027 a las 23:59, hora del Pacífico**. Elige una o dos categorías.
 - [ ] Para entonces la página necesita un tráiler público. De ahí escoge Valve los juegos para su propio video. Si te escriben, contesta antes de dos semanas.
+
+### 9b. Mayo y junio
+
 - [ ] Más o menos el lunes 10 de mayo, Valve enseña cómo queda acomodado el festival ("Developer Preview"). ¿El juego quedó en el rincón equivocado? Corrige sus etiquetas.
 - [ ] Solo si la demo se atrasa: entrégala a más tardar el lunes 10 de mayo si quieres que la prensa la vea; el lunes 24 de mayo es el último día de todos. El festival empieza el lunes 14 de junio a las 10:00 del Pacífico. Publica la demo por lo menos 30 minutos antes.
-- [ ] Esa semana: lee los comentarios todos los días y arregla primero lo que cierre el juego de golpe. **COPIAR** La publicación número 9 de [`launch/posts.es.md`](launch/posts.es.md).
 - [ ] ¿La demo no quedó bien? Hasta el miércoles 2 de junio puedes quitar la marca en la página de inscripción e ir en octubre. Cada juego va una sola vez.
+- [ ] La semana del festival: lee los comentarios todos los días y arregla primero lo que cierre el juego de golpe. **COPIAR** La publicación número 9 de [`launch/posts.es.md`](launch/posts.es.md).
 
 ---
 
@@ -300,13 +310,18 @@ La boca y todo lo que desbloqueaste pasan al juego completo, en la misma computa
 
 ## Paso 12. Los últimos 60 días
 
+### 12a. Mayo y junio
+
 - [ ] Viernes 14 de mayo: en "Specified release date" cambia "Q3 2027" por la fecha exacta, 13 de julio de 2027. Si faltan 60 días o más, el juego puede salir en el calendario que Steam le arma a cada jugador. Pon la fecha también en el paquete de prensa: hasta ese día nuestros textos solo dicen "julio".
 - [ ] **TÚ** Mediados de junio: "Request Steam Product Keys", unas 50 del tipo "Release State Override", para gente que puede jugar antes. Solo las puede descargar la cuenta que las pidió. **COPIAR** [`launch/mails.es.md`](launch/mails.es.md), números 2 y 3.
 - [ ] **COPIAR** Mediados de junio: Curator Connect. Hasta 100 curadores, gente que recomienda juegos en Steam, reciben el juego sin claves. [`launch/mails.es.md`](launch/mails.es.md#4-para-curadores-de-steam), número 4.
+
+### 12b. Las últimas dos semanas
+
 - [ ] Martes 29 de junio: desde aquí la fecha ya no se toca. Un retraso de más de 24 horas saca al juego del calendario. **COPIAR** Tercer diario: [`launch/devlogs.es.md`](launch/devlogs.es.md#diario-3)
 - [ ] ¿Está puesto el descuento de lanzamiento?
-- [ ] Los últimos tres días no toques los tráilers: mientras uno se convierte, el juego no puede salir.
 - [ ] **COPIAR** Deja el anuncio listo como borrador, en el mismo lugar que los diarios: [`launch/announcement.en.txt`](launch/announcement.en.txt) y [`launch/announcement.es.txt`](launch/announcement.es.txt). La primera línea es el título.
+- [ ] Los últimos tres días no toques los tráilers: mientras uno se convierte, el juego no puede salir.
 
 ---
 
