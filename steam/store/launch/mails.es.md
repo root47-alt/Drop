@@ -1,5 +1,7 @@
 # Correos
 
+Cuatro textos para gente que puede enseñarles el juego a otros. Listos para pegar en cuanto llenes los [CORCHETES].
+
 1. Para un canal chico, el día que sale la demo (martes 4 de mayo). No hace falta clave.
 2. La respuesta para quien dijo que sí, con clave (mediados de junio).
 3. Para la prensa (mediados de junio).

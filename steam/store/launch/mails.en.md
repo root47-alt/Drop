@@ -1,5 +1,7 @@
 # Mails
 
+Four texts for people who can show the game to others. Ready to paste as soon as the [SQUARE BRACKETS] are filled in.
+
 1. To a small streamer, on the day the demo comes out (Tue 4 May). No key needed.
 2. The answer to those who say yes, with a key (mid June).
 3. To the press (mid June).
