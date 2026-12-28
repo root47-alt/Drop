@@ -71,10 +71,16 @@
 .tb-meter.enough .tb-watts {
   color: #ffd23d;
 }
-/* "x9" and the lamps that do it, when the switch goes down. */
+/* "x9" or "+4 A", and the lamps that do it when the switch goes down. */
 .tb-bylamps {
   display: inline-flex;
   color: #ff9cc4;
+}
+.tb-bylamps .volts {
+  color: var(--volts);
+}
+.tb-bylamps .amps {
+  color: var(--amps);
 }
 .tb-bylamps i {
   align-self: center;

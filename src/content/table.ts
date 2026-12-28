@@ -10,9 +10,15 @@ export const TABLE = {
     many: t('{n} more pairs first', 'Faltan {n} pares'),
   },
   /** Below the sum, as long as she would stay awake. */
-  wattsMissing: t('{watts} to go', 'Faltan {watts}'),
+  wattsMissing: {
+    one: t('1 W to go', 'Falta 1 W'),
+    many: t('{watts} to go', 'Faltan {watts}'),
+  },
   /** The same in the last round of the night. */
-  notEnough: t('Not enough: {watts} are missing', 'No alcanza: faltan {watts}'),
+  notEnough: {
+    one: t('Not enough: 1 W is missing', 'No alcanza: falta 1 W'),
+    many: t('Not enough: {watts} are missing', 'No alcanza: faltan {watts}'),
+  },
   /** The next goal: "x3 +9 dust", and below it so many watts as the switch would have to send. */
   atWatts: t('at {watts}', 'con {watts}'),
   liesLeft: t('What she still has', 'Lo que le queda'),
