@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { possibleRules } from '../../src/rules/houserules.ts';
 import type { Run } from '../../src/rules/model.ts';
-import { limitWith, NIGHTS, ROUNDS } from '../../src/rules/night.ts';
+import { dustWith, limitWith, NIGHTS, ROUNDS } from '../../src/rules/night.ts';
 import { newRun } from '../../src/rules/run.ts';
 import { HARDEST_TARIFF, TARIFFS, termsOf, type Terms } from '../../src/rules/tariffs.ts';
 import { layCards, shine, tableWith, take } from './table.ts';
@@ -52,14 +52,18 @@ describe('what a tariff says', () => {
       expect(inTheShopAfter(night, from).dust).toBe(inTheShopAfter(night, before).dust - 1);
   });
 
-  it('every night has two house rules, even the very first one', () => {
-    const { before, from } = around('Every night has two house rules, even the very first one');
+  it('every night has two house rules, and only the milder one pays', () => {
+    const { before, from } = around('Every night has two house rules, and only the milder one pays');
     const rulesInTheNights = (tariff: number): number[] => [
       newRun(1, { tariff }).tonight.length,
       ...[1, 2, 3, 6].map((night) => inTheShopAfter(night - 1, tariff).shop!.notes[0].length),
     ];
     expect(rulesInTheNights(before)).toEqual([0, 0, 1, 1, 1]);
     expect(rulesInTheNights(from)).toEqual([2, 2, 2, 2, 2]);
+    const shop = inTheShopAfter(3, from);
+    expect(dustWith(shop, ['fullMoon', 'hurry'])).toBe(dustWith(shop, ['fullMoon']));
+    expect(dustWith(shop, ['fullMoon'])).toBeGreaterThan(0);
+    expect(dustWith(shop, ['openBook', 'hurry'])).toBe(0);
   });
 
   it('if she stays awake, she takes two lamps home', () => {

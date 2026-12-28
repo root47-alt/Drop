@@ -4,8 +4,15 @@ import { t } from './t.ts';
 export const COUNTER = {
   /** Between her two notes for tomorrow: this one or that one. */
   or: t('or', 'o'),
-  /** Below the name of a lamp: its color, and what the color does with her. */
-  oneMoreLie: t('{colour}: +1 lie', '{colour}: +1 mentira'),
+  /** Below the name of a lamp: its color, her sign for the part of her that it tempts, and what that part gets. */
+  oneMoreLie: t('{colour}: {sign} +1 lie', '{colour}: {sign} +1 mentira'),
+  /** The same on the large paper about a lamp of yours. There is room to name the part. */
+  oneMoreLieFor: {
+    mouth: t('{colour}: {sign} +1 lie for her mouth', '{colour}: {sign} +1 mentira de su boca'),
+    eyes: t('{colour}: {sign} +1 lie for her eyes', '{colour}: {sign} +1 mentira de sus ojos'),
+    antennae: t('{colour}: {sign} +1 lie for her antennae', '{colour}: {sign} +1 mentira de sus antenas'),
+    wings: t('{colour}: {sign} +1 lie for her wings', '{colour}: {sign} +1 mentira de sus alas'),
+  },
   /** The same below all four signs, for a lamp that has every color. */
   oneMoreLieEach: t('each: +1 lie', 'cada una: +1 mentira'),
   /** What a lamp does as your string hangs now, if its own sentence does not say the number. */
