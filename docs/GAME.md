@@ -49,7 +49,7 @@ Every run ends in one of fourteen painted pictures, and which one depends on how
 2. House rules from the very first night on, and two of them from the fourth.
 3. Every night has one round less.
 4. Every night that you win pays 1 dust less.
-5. On the last night she can take half as much light again.
+5. On the last night she can take 1.5 times as much light.
 6. If she stays awake, she takes two lamps home.
 7. When she asks, only one part of her points at a word.
 8. The first card of a round is not free any more.

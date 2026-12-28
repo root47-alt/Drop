@@ -109,7 +109,7 @@ export const HOUSE_RULES = {
       'Una carta lleva un moño rosa. Cada vez salta a otra.',
     ),
     text: t(
-      'The pair with the bow: amps x1.5. She can take half as much again.',
+      'The pair with the bow: amps x1.5. She can take 1.5 times as much.',
       'El par con el moño: amperes x1.5. Ella aguanta la mitad más.',
     ),
     advice: t(
