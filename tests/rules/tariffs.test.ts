@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { possibleRules } from '../../src/rules/houserules.ts';
 import type { Run } from '../../src/rules/model.ts';
-import { LIMITS, NIGHTS, ROUNDS } from '../../src/rules/night.ts';
+import { limitWith, NIGHTS, ROUNDS } from '../../src/rules/night.ts';
 import { newRun } from '../../src/rules/run.ts';
 import { HARDEST_TARIFF, TARIFFS, termsOf, type Terms } from '../../src/rules/tariffs.ts';
 import { layCards, shine, tableWith, take } from './table.ts';
@@ -80,12 +80,12 @@ describe('what a tariff says', () => {
     expect([isFree(before), isFree(from)]).toEqual([true, false]);
   });
 
-  it('she can take more light: exactly so much more', () => {
-    const limit = (tariff: number): number => newRun(1, { tariff }).limit;
-    const openBook = (tariff: number): number =>
-      newRun(1, { tariff }).tonight.includes('openBook') ? 1.25 : 1;
-    const { from } = around('a quarter more light');
-    expect(limit(from)).toBe(Math.round(LIMITS[0] * 1.25 * openBook(from)));
+  it('she can take a quarter more light, every night', () => {
+    const { before, from } = around('She can take a quarter more light');
+    const limitAfter = (night: number, tariff: number): number =>
+      limitWith(Object.assign(tableWith([]), { tariff, night }), []);
+    for (let night = 0; night < NIGHTS; night++)
+      expect(limitAfter(night, from)).toBe(limitAfter(night, before) * 1.25);
   });
 
   it('when she asks, only one part of her points at a word', () => {

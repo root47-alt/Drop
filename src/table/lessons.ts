@@ -4,11 +4,12 @@
  * fills up bit by bit as well (lessons/arrivals.ts).
  * The sentences: src/content/lessons.ts. Which one comes when: src/table/lessons/plan.ts.
  */
-import type { LessonId } from '../content/lessons.ts';
+import { KISSED, type LessonId } from '../content/lessons.ts';
 import { TABLE } from '../content/table.ts';
 import type { Event } from '../rules/model.ts';
 import { afterSwitch } from '../rules/odds.ts';
 import { BRIBE } from '../rules/round.ts';
+import { isLit } from '../rules/sockets.ts';
 import { askForChoice } from './asking.ts';
 import type { CardTable } from './cardtable.ts';
 import { isDeedNoteUp } from './frame/deednote.ts';
@@ -171,6 +172,8 @@ export class Lessons {
       times: next?.times ?? 2,
       dust: (next?.dust ?? dust) - dust,
       bribe: BRIBE,
+      often: g.tr(isLit(run, 'heart') ? KISSED.withHeartBulb : KISSED.twice),
+      loss: g.tr(isLit(run, 'fuse') ? KISSED.withGlassFuse : KISSED.goesOut),
       more: tempted ? g.tr(TABLE.oneMoreLie[tempted]) : '',
     };
   }

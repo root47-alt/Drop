@@ -7,6 +7,7 @@ import { afterSwitch } from '../../rules/odds.ts';
 import { canFlipSwitch } from '../../rules/round.ts';
 import { choices } from '../../rules/run.ts';
 import { mustBeTrue, mustLie } from '../tags.ts';
+import { missingAt } from './opening.ts';
 
 /** It is your turn. */
 export interface Moment {
@@ -35,7 +36,7 @@ const WITH_TIME: readonly Lesson[] = [
   { id: 'light', isDue: ({ run }) => run.table.pairs > 0 },
   { id: 'jackpot', isDue: ({ run }) => picturesIn(run.table) <= 2 },
   { id: 'fresh', isDue: (moment) => refilled(moment) !== null },
-  { id: 'notebook', isDue: ({ run }) => Object.values(run.table.slips).some(mustLie) },
+  { id: 'notebook', isDue: ({ run }) => !missingAt(run).includes('notebook') && hasPinkRow(run) },
   { id: 'row', isDue: ({ run }) => run.inARow > 1 },
   { id: 'trick', isDue: ({ run }) => run.tricks.length > 0 },
   { id: 'rule', isDue: ({ run }) => run.tonight.length > 0 },
@@ -69,6 +70,8 @@ export function nextLesson(
   const lessons = run.phase === 'word' ? WORDS : hasTime ? [...AT_ONCE, ...WITH_TIME] : AT_ONCE;
   return lessons.find(({ id, isDue }) => !isKnown(id) && isDue(moment))?.id ?? null;
 }
+
+const hasPinkRow = ({ table }: Run): boolean => Object.values(table.slips).some(mustLie);
 
 /** A part of her that has nothing but lies left points at this card. */
 export function certainLie({ table }: Run): Claim | null {
