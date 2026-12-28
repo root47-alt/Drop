@@ -83,38 +83,6 @@
   filter: brightness(0) var(--edge);
 }
 
-/* In front of her. */
-.co-large {
-  position: absolute;
-  top: 190px;
-}
-.co-pin {
-  position: absolute;
-  left: -30px;
-  top: -34px;
-}
-.co-large > .co-card,
-.co-large > .co-sheet {
-  position: absolute;
-  left: -138px;
-  width: 276px;
-  height: 276px;
-}
-.co-large > .co-sheet {
-  height: 210px;
-  padding: 34px 26px 14px;
-  font-size: 46px;
-}
-.co-card {
-  padding: 40px 34px 30px;
-  background: 0 0 / 100% 100% no-repeat;
-}
-.co-large.is-unknown :is(.co-picture, .co-sheet) {
-  filter: brightness(0);
-}
-.co-large.is-seen .co-picture {
-  filter: brightness(0.45) saturate(0.6);
-}
 .co-show .co-advice {
   color: #1d7a4a;
   font-size: 38px;

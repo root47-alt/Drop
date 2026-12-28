@@ -8,6 +8,7 @@ import type { Magic, Meter, Run } from '../../rules/model.ts';
 import { wattsOf } from '../../rules/round.ts';
 import type { TrickId } from '../../rules/tricks.ts';
 import type { Grip } from '../../scenes/world.ts';
+import { cap } from '../../ui/parts.ts';
 import { lampUrl } from '../lampart.ts';
 import { watts } from '../numbers.ts';
 import { markPicture } from '../slipmarks.ts';
@@ -65,7 +66,8 @@ export class ChargeMeter {
 
   private switch(): HTMLButtonElement {
     const label = h('span', null, this.g.tr(TABLE.switch));
-    const lever = h('button.tb-switch', { onclick: () => this.onFlip() }, h('i'), label) as HTMLButtonElement;
+    const flip = { onclick: () => this.onFlip() };
+    const lever = h('button.tb-switch', flip, h('i'), label, cap('light')) as HTMLButtonElement;
     lever.addEventListener('pick', () => this.onLook());
     lever.addEventListener('leave', () => this.onLeave());
     return lever;
@@ -80,6 +82,7 @@ export class ChargeMeter {
       sum.times,
       sum.sockets.flatMap((socket) => run.sockets[socket]?.id ?? []),
     );
+    this.showMissing(run.limit - sum.head, run.round === run.rounds - 1);
   }
 
   /** Volts times amps and nothing else: the round has just begun, or the lamps are having their last word. */
@@ -114,7 +117,7 @@ export class ChargeMeter {
   }
 
   /** So many watts are missing until she falls asleep. 0: it is enough. */
-  showMissing(missing: number, isLastRound: boolean): void {
+  private showMissing(missing: number, isLastRound: boolean): void {
     this.el.classList.toggle('enough', missing <= 0);
     this.missing.classList.toggle('last', isLastRound);
     const text = isLastRound ? TABLE.notEnough : TABLE.wattsMissing;

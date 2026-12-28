@@ -35,19 +35,20 @@ export const DAILY = {
   ),
 };
 
-/** What several tariffs bring together. Every other line about them comes from TARIFFS. */
+/** What several tariffs bring together, as short as it can be said. Every other line about them comes from TARIFFS. */
 export const TARIFFS_TOGETHER = {
+  halfMore: t('She can take 1.5 times the usual light.', 'Ella aguanta 1.5 veces la luz de siempre.'),
   twoHouseRules: t(
-    'House rules from the very first night on, two at once from the fourth.',
-    'Reglas de la casa desde la primera noche, y dos a la vez desde la cuarta.',
+    'House rules every night, two of them from the fourth on.',
+    'Reglas de la casa cada noche, y dos desde la cuarta.',
   ),
   noFreeCard: t('The first card of a round is not free.', 'La primera carta de cada ronda no es gratis.'),
   onePart: t(
-    'No card is free. When she asks, only one part of her points at a word.',
-    'Ninguna carta es gratis. Cuando ella pregunta, solo una parte de ella señala una palabra.',
+    'No free card, and only one part of her points at a word.',
+    'Sin carta gratis, y solo una parte señala una palabra.',
   ),
   oneRoundLess: t(
-    'Every night has one round less, no card is free, and only one part of her points at a word.',
-    'Cada noche tiene una ronda menos, ninguna carta es gratis y solo una parte de ella señala una palabra.',
+    'One round less a night, no free card, and only one part of her points at a word.',
+    'Una ronda menos, sin carta gratis, y solo una parte señala una palabra.',
   ),
 };

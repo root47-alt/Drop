@@ -1,14 +1,18 @@
 /** Paper tags on a cable: the pages of the collection, and how much of each you have found. */
+import { NEWS } from '../../content/collection.ts';
 import { COLLECTION } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
+import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import { cap, note } from '../../ui/parts.ts';
 import { peg, svg } from '../../ui/scrawl.ts';
 import { cable } from '../frame/garland.ts';
 import './tabs.css';
 
-export const PAGES = ['lamps', 'things', 'deeds', 'endings', 'her'] as const;
+export const PAGES = ['lamps', 'things', 'deeds', 'endings', 'news', 'her'] as const;
 export type PageId = (typeof PAGES)[number];
+
+const NAMES: Record<PageId, T> = { ...COLLECTION, news: NEWS.tab };
 
 /** So many are found, of so many that there are. */
 export type Count = readonly [found: number, all: number];
@@ -19,7 +23,7 @@ export class Tabs {
 
   constructor(g: Game, counts: Record<PageId, Count>, onTurn: (page: PageId) => void) {
     this.tags = Object.fromEntries(
-      PAGES.map((page, nth) => [page, tag(g.tr(COLLECTION[page]), counts[page], nth, () => onTurn(page))]),
+      PAGES.map((page, nth) => [page, tag(g.tr(NAMES[page]), counts[page], nth, () => onTurn(page))]),
     ) as Record<PageId, HTMLElement>;
     this.el.append(cap('prev'), ...Object.values(this.tags), cap('next'));
   }

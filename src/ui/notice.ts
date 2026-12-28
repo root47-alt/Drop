@@ -14,9 +14,10 @@ import './notice.css';
  * Steam draws its own notice, so it hears of an achievement at the same moment and not earlier. A game that is closed before that tells Steam at the next start (`connect` in shell.ts).
  */
 const LOW = 148, HOLD = 4.2, LEFT = 172, RIGHT = 78;
+/** Milliseconds. At the card table there is no quiet moment, and a prize for something that you did ten minutes ago only lies in the way. */ const TOO_LATE = 20000;
 const rays = (): string => svg(150, 150, `<g>${[...Array(9).keys()].map((i) => { const a = (i / 9) * Math.PI * 2 + 0.3, r = i % 2 ? 72 : 64; return line([[75 + Math.cos(a) * 50, 75 + Math.sin(a) * 50, 2], [75 + Math.cos(a) * r, 75 + Math.sin(a) * r, 8]] as P3[], i % 3 ? WARM : PINK, i + 1); }).join('')}</g>`);
 export function notice(g: Game): (id: string) => void {
-  const queue: string[] = []; let now: { el: HTMLElement; bell: HTMLElement; star: HTMLElement; W: number; t: number; x: number; to: number; look: number } | null = null, calm = 0, last = 0, on = false, H = LOW;
+  const queue: string[] = [], since = new Map<string, number>(); let now: { el: HTMLElement; bell: HTMLElement; star: HTMLElement; W: number; t: number; x: number; to: number; look: number } | null = null, calm = 0, last = 0, on = false, H = LOW;
   /** Would it lie on something that can be pressed, or on something that wants to be seen just now (data-clear: "1" is a must, "2" only if there is room elsewhere)? Measured with a real box, so that it also holds when the picture is turned on a phone. */
   const free = (x: number, W: number, what: string): boolean => {
     const probe = h('div', { style: { position: 'absolute', left: `${x - W / 2}px`, top: '0', width: `${W}px`, height: `${H + 26}px`, visibility: 'hidden' } }); g.ui.root.append(probe); const p = probe.getBoundingClientRect(); probe.remove();
@@ -35,6 +36,7 @@ export function notice(g: Game): (id: string) => void {
   };
   /** Returns false when there is no room for it at the moment. */
   const make = (id: string): boolean => {
+    if (!g.run /* a night of the old week shows its prizes at its end, however long it was */ && performance.now() - since.get(id)! > TOO_LATE) { told(id); return true; }
     const b = build(id, g.ui.root); if (!b) { told(id); return true; } const x = place(b.W); if (x === undefined) { b.el.remove(); return false; } if (told(id)) { b.el.remove(); return true; }
     b.el.style.left = `${x - b.W / 2}px`; now = { ...b, t: 0, x, to: x, look: 0.5 }; g.snd.sfx('award'); return true;
   };
@@ -55,5 +57,5 @@ export function notice(g: Game): (id: string) => void {
     else if (queue.length) { calm = quiet() ? calm + dt : 0; if (calm > 0.5) { if (make(queue[0])) queue.shift(); else calm = 0.2; } }
     if (now || queue.length) requestAnimationFrame(frame); else on = false;
   };
-  return (id) => { queue.push(id); if (!on) { on = true; calm = 0; last = performance.now(); requestAnimationFrame(frame); } };
+  return (id) => { queue.push(id); since.set(id, performance.now()); if (!on) { on = true; calm = 0; last = performance.now(); requestAnimationFrame(frame); } };
 }

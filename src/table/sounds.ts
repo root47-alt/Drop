@@ -116,6 +116,11 @@ export class TableSounds extends HerSounds {
     this.music.light(holds);
   }
 
+  /** She has nothing but lies left, and the band holds its breath. */
+  nerves(isNervous: boolean): void {
+    this.music.nerves(isNervous);
+  }
+
   inTheDark(): void {
     this.next('in_dark', 120, { vol: 0.8 });
   }

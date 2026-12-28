@@ -2,6 +2,7 @@
  * A run from the first night to the last one.
  * `newRun` starts it, `choices` lists what the player can do, `play` does it and tells what happened.
  */
+import { BRIBE, bribe, giveUp, sayWord } from './blackout.ts';
 import { possibleRules } from './houserules.ts';
 import { kissPrice, socketsForGlass } from './kisses.ts';
 import { isForSale, LAMP_IDS, lampKind, type LampId } from './lamps.ts';
@@ -10,7 +11,7 @@ import type { Choice, Event, Picture, Run, Session, Stats } from './model.ts';
 import { callItANight, SOCKETS, startNight } from './night.ts';
 import { PICTURE_IDS } from './pictures.ts';
 import { pickSome, randomFrom } from './random.ts';
-import { BRIBE, bribe, canFlipSwitch, flipSwitch, giveUp, sayWord, takeCard } from './round.ts';
+import { canFlipSwitch, flipSwitch, takeCard } from './round.ts';
 import { canTalk, silentAtTheWords } from './claims.ts';
 import {
   buyFuse,

@@ -42,27 +42,40 @@ interface Entry {
 export function thingUnder(table: CardTable, p: Pt): Thing | null {
   const { g, hud, run } = table;
   const missing = hud.el.dataset.missing?.split(' ') ?? [];
-  for (const { place, at, side, partOf, text } of entries(hud)) {
+  for (const { place, at, side, partOf, text } of entries(hud, run)) {
     if (missing.includes(place)) continue;
     const box = at instanceof HTMLElement ? boxOf(g, at) : at;
     if (!isInside(p, box)) continue;
-    const left = partOf ? boxOf(g, partOf).left : box.left;
-    return { text: text(run), box: { ...box, left }, side };
+    const around = partOf ? boxOf(g, partOf) : box;
+    return {
+      text: text(run),
+      box: { ...box, left: around.left, top: side === 'above' ? around.top : box.top },
+      side,
+    };
   }
   return null;
 }
 
-const entries = ({ pockets, meter, slips, night }: Hud): Entry[] => [
-  { place: 'dust', at: pockets.purse, side: 'left', text: () => tr(EXPLAIN.dust) },
-  { place: 'fuse', at: pockets.fuse, side: 'left', text: aboutTheFuse },
-  { place: 'row', at: meter.row, side: 'left', partOf: meter.el, text: aboutTheNextLie },
-  ...meter.badges.map(aboutTheBadge),
-  { place: 'charge', at: meter.charge, side: 'left', partOf: meter.el, text: () => tr(LESSONS.light) },
-  { place: 'switch', at: meter.lever, side: 'left', text: aboutTheSwitch },
-  { place: 'head', at: TUBE, side: 'below', text: ({ limit }) => tr(EXPLAIN.head, { watts: watts(limit) }) },
-  { place: 'night', at: night.moons, side: 'below', text: aboutTheRounds },
-  { place: 'notebook', at: slips.el, side: 'above', text: () => tr(LESSONS.notebook) },
-];
+function entries({ pockets, meter, slips, night }: Hud, { phase }: Run): Entry[] {
+  // While the two words stand beside her, a paper to the left of the meter would lie on "Yours!".
+  const besideTheMeter = { side: phase === 'word' ? 'above' : 'left', partOf: meter.el } as const;
+  return [
+    { place: 'dust', at: pockets.purse, side: 'left', text: () => tr(EXPLAIN.dust) },
+    { place: 'fuse', at: pockets.fuse, side: 'left', text: aboutTheFuse },
+    { place: 'row', at: meter.row, ...besideTheMeter, text: aboutTheNextLie },
+    ...meter.badges.map(aboutTheBadge),
+    { place: 'charge', at: meter.charge, ...besideTheMeter, text: () => tr(LESSONS.light) },
+    { place: 'switch', at: meter.lever, ...besideTheMeter, text: aboutTheSwitch },
+    {
+      place: 'head',
+      at: TUBE,
+      side: 'below',
+      text: ({ limit }) => tr(EXPLAIN.head, { watts: watts(limit) }),
+    },
+    { place: 'night', at: night.moons, side: 'below', text: aboutTheRounds },
+    { place: 'notebook', at: slips.el, side: 'above', text: () => tr(LESSONS.notebook) },
+  ];
+}
 
 const aboutTheFuse = ({ fuses }: Run): string => tr(fuses ? EXPLAIN.fuse : EXPLAIN.noFuse);
 
@@ -71,7 +84,8 @@ const aboutTheNextLie = ({ inARow }: Run): string => tr(EXPLAIN.nextLie, { n: in
 const aboutTheRounds = ({ round, rounds }: Run): string =>
   plural(rounds - round, tr(EXPLAIN.rounds.one), tr(EXPLAIN.rounds.many));
 
-const aboutTheSwitch = (run: Run): string => tr(EXPLAIN.locked, { n: pairsBeforeTheSwitch(run) });
+const aboutTheSwitch = (run: Run): string =>
+  run.phase === 'word' ? tr(EXPLAIN.wordFirst) : tr(EXPLAIN.locked, { n: pairsBeforeTheSwitch(run) });
 
 /** A trick that has been used and waits for its moment, or the umbrella that hangs over the next Blackout. */
 function aboutTheBadge(badge: HTMLElement): Entry {

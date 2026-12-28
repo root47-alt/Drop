@@ -4,7 +4,7 @@ import type { Game } from '../../game.ts';
 import { ON_THE_TABLE, wayAround, type Place } from '../ways.ts';
 
 /** Between the notebook and the finished pairs a verdict has so much room, in stage pixels. */
-const ROOM_FOR_A_VERDICT = 1000;
+const ROOM_FOR_A_VERDICT = 920;
 const ROOM_FOR_A_BANNER = 1500;
 
 export class Floats {

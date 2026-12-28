@@ -39,6 +39,7 @@ async function speak(
 ): Promise<void> {
   const { slips, magic } = run.table;
   mood.speak(part);
+  if (part === 'eyes') mood.watch(to);
   sounds.speak(part);
   hud.chalk.draw(mood.mouthOf(part, to[0]), to);
   await g.wait(TO_THE_TAG_MS);
@@ -48,4 +49,5 @@ async function speak(
   if (mustLie(slips[part]) && !cannotLie) sounds.sureLie();
   else sounds.tag();
   await g.wait(NEXT_PART_MS);
+  mood.watch(null);
 }

@@ -3,7 +3,7 @@ import { fire, strengthOf } from './flares.ts';
 import { houseRule, isTonight, payFor, type HouseRuleId } from './houserules.ts';
 import { lampKind } from './lamps.ts';
 import type { Run, Session } from './model.ts';
-import { dealRound } from './round.ts';
+import { dealRound } from './dealing.ts';
 import { openShop } from './shop.ts';
 import { darkSockets } from './sockets.ts';
 import { stringKind } from './strings.ts';
