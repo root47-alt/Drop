@@ -1,14 +1,14 @@
 # La portada, pintada otra vez por una persona
 
-**Este archivo no te hace falta.** La portada está terminada, en todos los tamaños que pide Steam: [`pictures/README.md`](pictures/README.md). Esto es solo por si quieres que alguien que ilustra la pinte de nuevo.
+**Este archivo no te hace falta.** La portada está terminada, en todos los tamaños que pide Steam: [`pictures/README.md`](pictures/README.md). Úsalo solo si quieres que un ilustrador o una ilustradora la pinte de nuevo.
 
-En ese caso, manda lo que está entre las dos líneas junto con `pictures/main_1232x706.png`, `pictures/library_hero_3840x1240.png` y el título de la carpeta `logo/`.
+En ese caso, manda todo lo que está entre las dos líneas largas, junto con `pictures/main_1232x706.png`, `pictures/library_hero_3840x1240.png` y el título de la carpeta `logo/`.
 
 ---
 
-**El juego.** MOTH GIRL BLACKOUT es una comedia de cartas para Steam. Lumi, una mujer polilla de 26 años, se mete por tu ventana a las 3 de la mañana y reparte las cartas. Partes de ella juran que una carta es la mala, y algunas mienten. Ánimo: con la luz prendida, un encanto; a oscuras, la verdad. Da risa, inquieta un poco, nunca es terror.
+**El juego.** MOTH GIRL BLACKOUT es una comedia de cartas para Steam. Lumi, una mujer polilla de 26 años, se mete por tu ventana a las 3 de la mañana y reparte las cartas. Partes de ella juran que una carta es la mala, y algunas mienten. Tono: con la luz prendida, un encanto; a oscuras, la verdad. Da risa, inquieta un poco, nunca es terror.
 
-**La imagen.** Ya hay una portada terminada, va adjunta. Queremos que la pinte una persona, con su propia mano y con la misma idea: Lumi está sentada a una mesa oscura y tiene un abanico de cartas violeta oscuro delante de la boca. Por el reverso de las cartas cruza una sonrisa pintada enorme. Ella no nos mira a nosotros. Mira el foco prendido del título.
+**La imagen.** Ya hay una portada terminada, va adjunta. Queremos que la pinte una persona, con su propio trazo y con la misma idea: Lumi está sentada a una mesa oscura y tiene un abanico de cartas violeta oscuro delante de la boca. Una sonrisa enorme, pintada, cruza el reverso de las cartas. Ella no nos mira a nosotros. Mira el foco prendido del título.
 
 **Lo que se tiene que quedar**
 
@@ -41,15 +41,15 @@ Con capas (PSD o KRA): fondo, Lumi, cartas y manos, sonrisa, luz. Los demás tam
 
 ## Para ti
 
-- **Precio:** todavía no le hemos preguntado a nadie. Pide dos o tres presupuestos por las tres imágenes, cada uno con el dinero y las semanas. Si uno es mucho más barato que los otros, pide ver antes un boceto y las capas.
+- **Precio:** todavía no le hemos preguntado a nadie. Pide dos o tres presupuestos por las tres imágenes, cada uno con el precio y las semanas. Si uno es mucho más barato que los otros, pide ver antes un boceto y las capas.
 - **Paga en tres partes:** al empezar, después del boceto a color y al final. Tres rondas: tres bocetos chicos, un boceto a color, la versión final.
-- **Por escrito,** basta un correo: la puedes usar para el juego, las tiendas y la publicidad, en todo el mundo y para siempre. Quien la pinte la puede enseñar en cuanto la página sea pública, y su nombre va en los créditos. No se usó IA generativa.
+- **Pónganse de acuerdo por escrito,** con un correo basta: la puedes usar para el juego, las tiendas y la publicidad, en todo el mundo y para siempre. Quien la pinte la puede enseñar en cuanto la página sea pública, y su nombre va en los créditos. No se usó IA generativa.
 - **Después cambia** los créditos en `../launch/press-kit.es.md`, pide que el nombre entre también en los créditos del juego, y mira `../forms/ai-notes.es.md`, "Solo si una persona vuelve a pintar la portada".
 
 **Primer mensaje**
 
 > ¡Hola! Busco a alguien que pinte la portada de Steam de una comedia de cartas sobre una mujer polilla que viene por las lámparas. Es una sola escena, horizontal y vertical. Ya existen una versión terminada y el título, y las indicaciones caben en una página. Presupuesto: [CANTIDAD] dólares, tiempo: [SEMANAS] semanas.
 >
-> Algo antes de que sigas leyendo: las imágenes de adentro del juego se hicieron con herramientas de IA, y la página de la tienda lo dice. La portada la tiene que pintar una persona: tú. Si no trabajas en proyectos así, lo entiendo perfectamente, y con un no corto basta.
+> Algo antes de que sigas leyendo: las imágenes del juego se hicieron con herramientas de IA, y la página de la tienda lo dice. La portada la tiene que pintar una persona: tú. Si no trabajas en proyectos así, lo entiendo perfectamente, y con un no corto basta.
 >
 > Si te interesa: ¿tienes tiempo en [MES], y cuál de tus portadas se parece más a esto?

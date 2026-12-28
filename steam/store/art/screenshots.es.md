@@ -42,7 +42,7 @@ Cada captura existe dos veces, en español y en inglés: las mismas cartas, el m
 
 `04_caught`
 
-**Qué se ve:** Noche 4. Acabas de atrapar su cuarta mentira seguida. A la derecha dice 22 V x 11 A, las lámparas lo convierten en 4,752 W, y solo faltan 48. Ojos muy abiertos.
+**Qué se ve:** Noche 4. Acabas de atrapar su cuarta mentira seguida. A la derecha dice 22 V x 11 A, las lámparas lo convierten en 4,752 W, y solo faltan 48. Ella tiene los ojos muy abiertos. Puede decir cualquiera de sus frases sobre muchas mentiras, pero la misma en los dos idiomas, por ejemplo:
 - ES: Solo tengo cuatro mentirosas. ¿Querías una QUINTA?
 - EN: I only have four liars. Did you want a FIFTH?
 
@@ -54,7 +54,7 @@ Cada captura existe dos veces, en español y en inglés: las mismas cartas, el m
 
 `05_asleep`
 
-**Qué se ve:** La noche 4 está ganada: 7,326 de 4,800 watts. Tiene la frente en la mesa, y junto a ella está escrito lo que dice dormida.
+**Qué se ve:** La noche 4 está ganada: 7,326 de 4,800 watts. Tiene la frente en la mesa, y junto a ella está escrito lo que dice dormida. Sirve cualquier frase, pero la misma en los dos idiomas, por ejemplo:
 - ES: la oscuridad está bien. lo malo es el clic de antes.
 - EN: the dark is fine. it's the click before it.
 
@@ -107,9 +107,9 @@ Cada captura existe dos veces, en español y en inglés: las mismas cartas, el m
 ## Al subirlas
 
 - Valve pide mínimo cinco, de 1920 x 1080 o más, 16:9, tal como salen del juego y sin nada escrito encima.
-- De la 1 a la 7 llevan la marca "gameplay". La 8 es una página del menú. Para esas Valve pide su propia etiqueta y solo las acepta si son algo propio del juego. Si quien revisa no la quiere, usa una de las de reserva. Las ocho son "suitable for all ages" (aptas para todas las edades).
+- De la 1 a la 7 llevan la marca "gameplay". La 8 es una página del menú. Para esas, Valve tiene otra etiqueta y solo las acepta si enseñan algo especial del juego. Si quien revisa no la quiere, usa una de las de reserva. Las ocho son "suitable for all ages" (aptas para todas las edades).
 - Primero sube la de inglés y luego suelta la de español encima de esa misma miniatura. El final del nombre le dice a Steam el idioma: `01_safe_card_latam.png`, y el mismo archivo otra vez como `01_safe_card_spanish.png`.
-- Cuando el juego aparece en otras partes de la tienda, Steam usa las primeras cinco que tengan la marca "gameplay". Otra razón para no cambiar el orden.
+- Cuando el juego aparece en otras partes de la tienda, Steam usa las primeras cinco que tengan la marca "gameplay". Por eso, no cambies el orden.
 
 **Mira cada una otra vez, en un teléfono y a la mitad del tamaño:**
 
@@ -117,13 +117,13 @@ Cada captura existe dos veces, en español y en inglés: las mismas cartas, el m
 - [ ] No sale el puntero, salvo el que está sobre el interruptor en la 3 y el labial en la 7.
 - [ ] En las capturas en español no hay nada en inglés.
 - [ ] Dos brazos, dos manos, cinco dedos en cada una. Es una mujer adulta con su vestido negro largo.
-- [ ] Es la versión más nueva del juego.
+- [ ] Es la versión más nueva del juego. En la 8, la colección cuenta 40 hazañas.
 
 ---
 
 ## Para quien las toma
 
-Versión de desarrollo, al final de la dirección. `&lang=es` para español. Las cartas se cuentan desde la izquierda. Probado con las reglas del 28 de diciembre de 2026: de la 2 a la 8 ya se vieron en pantalla, la 1 solo se calculó con las reglas. Si cambian las reglas, cambian las cartas.
+Esto va al final de la dirección de la versión de desarrollo. `&lang=es` para español. Las cartas se cuentan desde la izquierda. Probado con las reglas del 28 de diciembre de 2026: de la 2 a la 8 ya se vieron en pantalla, la 1 solo se calculó con las reglas. Si cambian las reglas, cambian las cartas.
 
 **Primero, una partida guardada que no sea nueva.** En la primera partida de todas ella miente distinto, y nada de lo que sigue coincide. Abre la dirección 2, toma una carta y vuelve a cargar la página. Desde ahí ya coincide.
 

@@ -1,14 +1,14 @@
 # The cover, painted again by a person
 
-**You do not need this file.** The cover is finished, in every size that Steam asks for: [`pictures/README.md`](pictures/README.md). This brief is only for the case that you want an illustrator to paint it once more.
+**You do not need this file.** The cover is finished, in every size that Steam asks for: [`pictures/README.md`](pictures/README.md). Use this one only if you want an illustrator to paint it again.
 
-Then send what stands between the two lines, together with `pictures/main_1232x706.png`, `pictures/library_hero_3840x1240.png` and the title from the folder `logo/`.
+Then send everything between the two long lines, together with `pictures/main_1232x706.png`, `pictures/library_hero_3840x1240.png` and the title from the folder `logo/`.
 
 ---
 
 **The game.** MOTH GIRL BLACKOUT is a comedy card game for Steam. Lumi, a moth lady of 26, climbs in through your window at 3 AM and deals the cards. Parts of her swear that one card is the bad one, and some of them lie. Mood: cute with the lights on, honest in the dark. Funny, a little eerie, never horror.
 
-**The picture.** There is a finished cover, attached. We would like to have it painted by a person, in your own hand, with the same idea: Lumi sits at a dark table and holds a fan of dark violet cards in front of her mouth. Across the backs of the cards goes a huge painted grin. She does not look at us. She looks at the glowing bulb in the title.
+**The picture.** There is a finished cover, attached. We would like to have it painted by a person, in your own hand, with the same idea: Lumi sits at a dark table and holds a fan of dark violet cards in front of her mouth. A huge painted grin runs across the backs of the cards. She does not look at us. She looks at the glowing bulb in the title.
 
 **What has to stay**
 
@@ -41,9 +41,9 @@ With layers (PSD or KRA): background, Lumi, cards and hands, grin, light. We cut
 
 ## For you
 
-- **Price:** we have asked nobody yet. Get two or three offers for all three pictures, each with the money and the weeks. If one is much cheaper than the others, ask to see a sketch and the layers first.
+- **Price:** we have asked nobody yet. Ask two or three people what all three pictures cost and how many weeks they take. If one is much cheaper than the others, ask to see a sketch and the layers first.
 - **Pay in three parts:** at the start, after the color sketch, at the end. Three rounds: three small sketches, one color sketch, final.
-- **In writing,** a mail is enough: you may use it for the game, the shops and advertising, worldwide and for good. The artist may show it as soon as the page is public, and is named in the credits. No generative AI was used.
+- **Agree on this in writing,** a mail is enough: you may use it for the game, the shops and advertising, worldwide and for good. The artist may show it as soon as the page is public, and is named in the credits. No generative AI was used.
 - **Then change** the credits in `../launch/press-kit.en.md`, have the name put into the credits of the game, and see `../forms/ai-notes.en.md`, "Only if you have the cover painted again by a person".
 
 **First message**

@@ -1,6 +1,6 @@
 # Eight screenshots, in this order
 
-For whoever takes the pictures and whoever uploads them. For each one: what has to be seen, why it is on the page, and what must not be in it.
+For whoever takes the pictures and whoever uploads them. For each one: what has to be in it, why it is on the page, and what must not be in it.
 
 Most people see only the first four, small and on a phone. So each of those four shows a hand of cards being played, and each says something new: she can be read, it can go wrong, the light gets enormous, and she does not take it well.
 
@@ -12,7 +12,7 @@ Every picture exists twice, in English and in Spanish: same cards, same moment.
 
 `01_safe_card`
 
-**To be seen:** Night 4, eight lamps, 2,880 of 4,800 watts, a fan of five cards. The tag of her mouth hangs on the first card, the tag of her antennae on the last. On the tag of her mouth there are only pink waves, and in the notebook its row is pink: she has nothing left but lies. So the first card is safe.
+**In it:** Night 4, eight lamps, 2,880 of 4,800 watts, a fan of five cards. The tag of her mouth hangs on the first card, the tag of her antennae on the last. On the tag of her mouth there are only pink waves, and in the notebook its row is pink: she has nothing left but lies. So the first card is safe.
 
 **Why:** Whoever looks for three seconds can solve it, and has already played.
 
@@ -22,7 +22,7 @@ Every picture exists twice, in English and in Spanish: same cards, same moment.
 
 `02_mine_yours`
 
-**To be seen:** All the lamps are out. Only her eyes and her teeth glow. You are holding the Blackout, 48 watts are missing, and there are two bubbles: **Mine!** and **Yours!** Her eyes have put a tag on the first, her mouth on the second. The row of her mouth is pink again, so this one can be solved too: "Yours!" is right.
+**In it:** All the lamps are out. Only her eyes and her teeth glow. You are holding the Blackout, 48 watts are missing, and there are two bubbles: **Mine!** and **Yours!** Her eyes have put a tag on the first, her mouth on the second. The row of her mouth is pink again, so this one can be solved too: "Yours!" is right.
 
 **Why:** It shows what can go wrong. And a nearly black picture stands out in a row of loud ones.
 
@@ -32,17 +32,17 @@ Every picture exists twice, in English and in Spanish: same cards, same moment.
 
 `03_watts`
 
-**To be seen:** Night 7, eight lamps, the switch has just gone down. 28 V x 5,835 A, and below it in big yellow digits **163,380 W**. She can take 120,000.
+**In it:** Night 7, eight lamps, the switch has just gone down. 28 V x 5,835 A, and below it in big yellow digits **163,380 W**. She can take 120,000.
 
 **Why:** Lamps that set each other off, one big switch, a number with six digits. Whoever likes this kind of game needs no more words.
 
-**Not in it:** a speech bubble. The number is what one should look at.
+**Not in it:** a speech bubble. People should look at the number.
 
 ## 4 · Four in a row
 
 `04_caught`
 
-**To be seen:** Night 4. You have just caught her fourth lie in a row. At the right stands 22 V x 11 A, the lamps turn that into 4,752 W, and only 48 are missing. Wide eyes.
+**In it:** Night 4. You have just caught her fourth lie in a row. On the right it says 22 V x 11 A, the lamps turn that into 4,752 W, and only 48 are missing. Her eyes are wide. She may say any of her lines about many lies, but the same one in both languages, for example:
 - EN: I only have four liars. Did you want a FIFTH?
 - ES: Solo tengo cuatro mentirosas. ¿Querías una QUINTA?
 
@@ -54,7 +54,7 @@ Every picture exists twice, in English and in Spanish: same cards, same moment.
 
 `05_asleep`
 
-**To be seen:** Night 4 is won: 7,326 of 4,800 watts. Her forehead is on the table, and next to her stands what she says in her sleep.
+**In it:** Night 4 is won: 7,326 of 4,800 watts. Her forehead is on the table, and next to her is what she says in her sleep. Any sentence will do, but the same one in both languages, for example:
 - EN: the dark is fine. it's the click before it.
 - ES: la oscuridad está bien. lo malo es el clic de antes.
 
@@ -66,7 +66,7 @@ Every picture exists twice, in English and in Spanish: same cards, same moment.
 
 `06_shop`
 
-**To be seen:** The evening before night 4. The sign, four lamps with prices, the jar of dust, the newspaper, and at the lower left her two notes for tomorrow: FLAT ANTENNAE or OPEN BOOK, each with its own number of watts.
+**In it:** The evening before night 4. The sign, four lamps with prices, the jar of dust, the newspaper, and on the lower left her two notes for tomorrow: FLAT ANTENNAE or OPEN BOOK, each with its own number of watts.
 
 **Why:** It shows the other half of the game: you build something, and you choose your own trouble.
 
@@ -76,7 +76,7 @@ Every picture exists twice, in English and in Spanish: same cards, same moment.
 
 `07_mouth`
 
-**To be seen:** Her face fills the screen, her eyes are shut, and a black line is half drawn. The lipstick is the pointer.
+**In it:** Her face fills the screen, her eyes are shut, and a black line is half drawn. The lipstick is the pointer.
 
 **Why:** No other picture on the page looks like this. With the line half finished you can see that somebody is drawing it.
 
@@ -86,7 +86,7 @@ Every picture exists twice, in English and in Spanish: same cards, same moment.
 
 `08_lamps`
 
-**To be seen:** The collection with all 71 lamps lit, and her next to it.
+**In it:** The collection with all 71 lamps lit, and her next to it.
 
 **Why:** It says how much there is, without a list.
 
@@ -107,9 +107,9 @@ Every picture exists twice, in English and in Spanish: same cards, same moment.
 ## Uploading
 
 - Valve wants at least five, 1920 x 1080 or larger, 16:9, straight from the game, with nothing written on top.
-- Numbers 1 to 7 get the mark "gameplay". Number 8 is a page of the menu. Valve wants its own label for those and takes them only if they are something special about the game. If a reviewer objects, take one from "In reserve". All eight are "suitable for all ages".
+- Numbers 1 to 7 get the mark "gameplay". Number 8 is a page of the menu. Valve has its own label for those and takes them only if they show something special about the game. If a reviewer objects, take one from "In reserve". All eight are "suitable for all ages".
 - Upload the English picture first, then drop the Spanish one onto the same small picture. The end of the file name tells Steam the language: `01_safe_card_latam.png`, and the same file once more as `01_safe_card_spanish.png`.
-- Wherever else the game shows up in the store, Steam takes the first five with the mark "gameplay". One more reason to keep the order.
+- Wherever else the game shows up in the store, Steam takes the first five with the mark "gameplay". So keep the order.
 
 **Look at every picture once more, on a phone, at half size:**
 
@@ -117,13 +117,13 @@ Every picture exists twice, in English and in Spanish: same cards, same moment.
 - [ ] No pointer, except the one on the switch in number 3 and the lipstick in number 7.
 - [ ] Nothing in English on the Spanish pictures.
 - [ ] Two arms, two hands, five fingers each. She is a grown woman in her long black dress.
-- [ ] It is the newest version of the game.
+- [ ] It is the newest version of the game. In number 8 the collection counts 40 deeds.
 
 ---
 
 ## For whoever takes them
 
-Development version, at the end of the address. `&lang=es` for Spanish. Cards are counted from the left. Tried with the rules of 28 December 2026: numbers 2 to 8 have been seen on a screen, number 1 was only worked out from the rules. If the rules change, the cards change too.
+These go to the end of the address of the development version. `&lang=es` for Spanish. Cards are counted from the left. Tried with the rules of 28 December 2026: numbers 2 to 8 have been seen on a screen, number 1 was only worked out from the rules. If the rules change, the cards change too.
 
 **First, a save that is not new.** In the very first run of a save she lies differently, and nothing below fits. Open address 2, take one card and load the page again. From then on it fits.
 
