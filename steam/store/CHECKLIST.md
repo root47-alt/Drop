@@ -490,7 +490,7 @@ If one of them turns out wrong, change the texts too. Which ones: [`README.md`](
 - [ ] **Flashes and shaking,** both switched off: seven scenes, the power outage, eight lamps at once, the photo after her mouth has been drawn.
 - [ ] **At most three flashes in a second** for the whole picture. The content survey promises it, and so far only the code was read. Film a jackpot and a power outage, then count.
 - [ ] **Accessibility.** Every tick from [`page/fields.en.md`](page/fields.en.md#9-accessibility-optional-two-minutes), section 9, tried by hand.
-- [ ] **Notes for the reviewer.** Do what they say: start, quit, first achievement, first ending. The way into the late nights, `--all-nights`, is not built yet.
+- [ ] **Notes for the reviewer.** Do what they say: start, quit, first achievement, first ending, and the late nights with `--all-nights`. That start option was added on 28 December, and nobody has tried it in Steam yet.
 - [ ] **Content survey.** The lines it quotes are still in the game.
 - [ ] **Keys.** F11, Alt+F4, Esc, H and `--safe-graphics` do what the notes for the reviewer say. In Steam, F12 takes a picture.
 - [ ] **Offline.** Ten minutes with the Wi-Fi off.

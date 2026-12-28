@@ -72,7 +72,7 @@ El juego todavía se está armando. A la izquierda, lo que cambia. A la derecha,
 | Una regla: qué quiere decir una mentira, el interruptor, el Apagón | `page/short`, `page/short-variants`, `page/about`, `page/fields`, `forms/reviewer-notes`, todo lo de `launch/`, `art/screenshots` |
 | Algo ya no está: Las luces de hoy, las noches sin fin, la boca que se dibuja, las siete escenas | `page/about`, `page/fields`, todo `forms/` menos los precios, `art/screenshots`, todo lo de `launch/`, las dos listas, paso 8 |
 | Logros | `page/fields` sección 7, `forms/reviewer-notes`, `launch/press-kit`, las dos listas, paso 7 |
-| Opciones, teclas, guardado, conectarse a internet | `page/fields` secciones 7 y 9, `forms/reviewer-notes`, `forms/privacy`, `forms/legal`, `forms/system-requirements`, `forms/ai-notes`, `launch/press-kit`, `launch/posts` número 8 |
+| Opciones, teclas, opciones de inicio, guardado, conectarse a internet | `page/fields` secciones 7 y 9, `forms/reviewer-notes`, `forms/privacy`, `forms/legal`, `forms/system-requirements`, `forms/ai-notes`, `launch/press-kit`, `launch/posts` número 8 |
 | Algo nuevo que destella, que da miedo o que suena a casino | `forms/content-survey`, `forms/mature`, `forms/reviewer-notes` |
 | Una frase de ella | `page/about`, `forms/content-survey`, `launch/press-kit`, `launch/posts`, `launch/devlogs`, `art/screenshots` |
 | Dónde termina la demo, o qué pasa al juego completo | las dos listas, paso 8, `forms/privacy`, `launch/mails` números del 1 al 3, `launch/devlogs` números 2 y 3, `launch/posts` números del 7 al 10, `launch/announcement` |

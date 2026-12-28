@@ -71,7 +71,7 @@ The game is still being worked on. Left: what changes. Right: which files say so
 | A rule: what a lie means, the switch, the Blackout | `page/short`, `page/short-variants`, `page/about`, `page/fields`, `forms/reviewer-notes`, everything in `launch/`, `art/screenshots` |
 | Something is gone: Tonight's string, the endless nights, the mouth you draw, the seven scenes | `page/about`, `page/fields`, all `forms/` except the prices, `art/screenshots`, everything in `launch/`, both checklists step 8 |
 | Achievements | `page/fields` section 7, `forms/reviewer-notes`, `launch/press-kit`, both checklists step 7 |
-| Options, keys, saving, going online | `page/fields` sections 7 and 9, `forms/reviewer-notes`, `forms/privacy`, `forms/legal`, `forms/system-requirements`, `forms/ai-notes`, `launch/press-kit`, `launch/posts` number 8 |
+| Options, keys, start options, saving, going online | `page/fields` sections 7 and 9, `forms/reviewer-notes`, `forms/privacy`, `forms/legal`, `forms/system-requirements`, `forms/ai-notes`, `launch/press-kit`, `launch/posts` number 8 |
 | Something new flashes, frightens or sounds like a casino | `forms/content-survey`, `forms/mature`, `forms/reviewer-notes` |
 | A line she says | `page/about`, `forms/content-survey`, `launch/press-kit`, `launch/posts`, `launch/devlogs`, `art/screenshots` |
 | Where the demo ends, or what moves into the full game | both checklists step 8, `forms/privacy`, `launch/mails` numbers 1 to 3, `launch/devlogs` numbers 2 and 3, `launch/posts` numbers 7 to 10, `launch/announcement` |
