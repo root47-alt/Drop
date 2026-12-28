@@ -16,7 +16,8 @@ export const TABLE = {
   /** The next goal: "x3 +9 dust", and below it so many watts as the switch would have to send. */
   atWatts: t('at {watts}', 'con {watts}'),
   liesLeft: t('What she still has', 'Lo que le queda'),
-  freeCard: t('The first card is free', 'La primera es gratis'),
+  /** The first card of a round is free. Players asked: free of what? */
+  freeCard: t('The Blackout costs nothing yet', 'El Apagón todavía no cuesta nada'),
   pickCard: t('Pick a card', 'Elige una carta'),
   /** A trick wants to be pointed at something. */
   which: {

@@ -133,6 +133,11 @@ export class Strand implements Lights {
     swing.kick(socket < 4 ? -0.5 : 0.5);
   }
 
+  /** The colour of its light. */
+  colourOf(socket: number): RGB {
+    return this.pictureOf(this.hangings[socket])?.light ?? [1, 1, 1];
+  }
+
   /** Somebody has flicked it with a finger. */
   flick(socket: number): void {
     this.hangings[socket].swing.kick(socket < 4 ? -0.9 : 0.9);

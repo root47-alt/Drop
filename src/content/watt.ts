@@ -1,4 +1,7 @@
-/** Watt says very little, and every line sounds like a price. He never speaks: his till prints it. */
+/**
+ * What Watt says about the things he sells. Very little, and every line sounds like a price.
+ * He never speaks: his till prints it. Whatever else he says is in wattchat.ts.
+ */
 import type { T } from '../engine/i18n.ts';
 import type { LampId } from '../rules/lamps.ts';
 import type { StickerId } from '../rules/stickers.ts';
@@ -78,109 +81,101 @@ export const LAMP_LINES: Record<LampForSale, T> = {
   rainbow: t('All the colors, one price. I must be tired.', 'Todos los colores, un precio. Ando cansado.'),
 };
 
-export const TRICK_LINES: Record<TrickId, T> = {
-  flashlight: t("It shows what's there. I promise nothing else.", 'Muestra lo que hay. Más no prometo.'),
-  photo: t('Smiling costs extra.', 'La sonrisa va aparte.'),
-  magnifier: t('The small print gets bigger. So does the price.', 'La letra chica crece. El precio también.'),
-  sugar: t("It's mostly sugar. The rest is sugar.", 'Casi todo es azúcar. Lo demás también.'),
-  plugs: t('Two for one. One for each ear.', 'Dos por uno. Uno para cada oreja.'),
-  gloves: t('They fit nobody. They work for everybody.', 'No le quedan a nadie. Le sirven a todos.'),
-  letter: t("I didn't read it. Twice.", 'No la leí. Dos veces.'),
-  lipstick: t('Black. I only sell the one.', 'Negro. No vendo otro.'),
-  cord: t('It is long. So was the day.', 'Es larga. El día también.'),
-  box: t("Assorted. That means I didn't look.", 'Surtidos. O sea que no miré.'),
-  coffee: t("From my own pot. Don't ask how old.", 'De mi cafetera. No preguntes de cuándo.'),
-  alarm: t('It works. Everybody hates it.', 'Funciona. Todos lo odian.'),
+/** For tricks and stickers two lines each, because one buys them again and again. */
+export const TRICK_LINES: Record<TrickId, readonly T[]> = {
+  flashlight: [
+    t("It shows what's there. I promise nothing else.", 'Muestra lo que hay. Más no prometo.'),
+    t('Point it away from her. She follows.', 'No le apuntes a ella. Se va tras la luz.'),
+  ],
+  photo: [
+    t('Smiling costs extra.', 'La sonrisa va aparte.'),
+    t('One picture. She will want to see it first.', 'Una sola foto. Ella la va a querer ver antes.'),
+  ],
+  magnifier: [
+    t('The small print gets bigger. So does the price.', 'La letra chica crece. El precio también.'),
+    t('It is not broken. That is your thumb.', 'No está rota. Es tu pulgar.'),
+  ],
+  sugar: [
+    t("It's mostly sugar. The rest is sugar.", 'Casi todo es azúcar. Lo demás también.'),
+    t(
+      'She says she never touches it. The jar says otherwise.',
+      'Ella dice que no lo prueba. El frasco dice otra cosa.',
+    ),
+  ],
+  plugs: [
+    t('Two for one. One for each ear.', 'Dos por uno. Uno para cada oreja.'),
+    t('Say something. ...See? They work.', 'Di algo. ...¿Ves? Funcionan.'),
+  ],
+  gloves: [
+    t('They fit nobody. They work for everybody.', 'No le quedan a nadie. Le sirven a todos.'),
+    t('Somebody washed dishes in them. Once.', 'Alguien lavó platos con ellos. Una vez.'),
+  ],
+  letter: [
+    t("I didn't read it. Twice.", 'No la leí. Dos veces.'),
+    t('No stamp. It only has to cross a table.', 'Sin estampilla. Solo tiene que cruzar una mesa.'),
+  ],
+  lipstick: [
+    t('Black. I only sell the one.', 'Negro. No vendo otro.'),
+    t('She buys the same one. She gets a discount.', 'Ella compra el mismo. A ella le hago precio.'),
+  ],
+  cord: [
+    t('It is long. So was the day.', 'Es larga. El día también.'),
+    t(
+      'Do not step on it. That was in the manual. I sold the manual.',
+      'No la pises. Lo decía el manual. Vendí el manual.',
+    ),
+  ],
+  box: [
+    t("Assorted. That means I didn't look.", 'Surtidos. O sea que no miré.'),
+    t('I shook it. Most of them are fine.', 'La agité. Casi todos están bien.'),
+  ],
+  coffee: [
+    t("From my own pot. Don't ask how old.", 'De mi cafetera. No preguntes de cuándo.'),
+    t('It is not hot. It is strong.', 'Caliente no está. Fuerte sí.'),
+  ],
+  alarm: [
+    t('It works. Everybody hates it.', 'Funciona. Todos lo odian.'),
+    t('It has been ringing since Tuesday. Take it.', 'Suena desde el martes. Llévatelo.'),
+  ],
 };
 
-export const STICKER_LINES: Record<StickerId, T> = {
-  bolt: t("It sticks. That's the whole idea.", 'Se pega. Esa es toda la idea.'),
-  star: t("Gold star. I didn't ask what for.", 'Estrella dorada. No pregunté por qué.'),
-  glitter: t('You will find it everywhere. For years.', 'La vas a encontrar en todos lados. Por años.'),
-  corner: t("That's a fold. I charge for the thumb.", 'Es un doblez. Lo que cobro es el pulgar.'),
-  magnet: t('It likes the till. I had to pull.', 'Le gusta la caja. Tuve que jalar.'),
-  bell: t('Small bell. Big opinion.', 'Campana chica. Opinión grande.'),
-  lips: t("They don't talk. That's why I like them.", 'No hablan. Por eso me caen bien.'),
-  umbrella: t("For indoors. I don't believe in bad luck.", 'Para adentro. No creo en la mala suerte.'),
+export const STICKER_LINES: Record<StickerId, readonly T[]> = {
+  bolt: [
+    t("It sticks. That's the whole idea.", 'Se pega. Esa es toda la idea.'),
+    t('My nephew drew it. I kept the money.', 'Lo dibujó mi sobrino. Yo me quedé el dinero.'),
+  ],
+  star: [
+    t("Gold star. I didn't ask what for.", 'Estrella dorada. No pregunté por qué.'),
+    t('It fell off something better.', 'Se cayó de algo mejor.'),
+  ],
+  glitter: [
+    t('You will find it everywhere. For years.', 'La vas a encontrar en todos lados. Por años.'),
+    t('It is in the till now. Also in my soup.', 'Ya llegó a la caja. Y a mi sopa.'),
+  ],
+  corner: [
+    t("That's a fold. I charge for the thumb.", 'Es un doblez. Lo que cobro es el pulgar.'),
+    t('In a library they do it for free.', 'En la biblioteca lo hacen gratis.'),
+  ],
+  magnet: [
+    t('It likes the till. I had to pull.', 'Le gusta la caja. Tuve que jalar.'),
+    t('Keep it away from my scale. Too late.', 'Lejos de mi báscula. Demasiado tarde.'),
+  ],
+  bell: [
+    t('Small bell. Big opinion.', 'Campana chica. Opinión grande.'),
+    t('If you drop it, the whole house knows.', 'Si se te cae, se entera todo el edificio.'),
+  ],
+  lips: [
+    t("They don't talk. That's why I like them.", 'No hablan. Por eso me caen bien.'),
+    t('Hers? I do not say. That costs extra.', '¿Que si son de ella? No digo. Eso va aparte.'),
+  ],
+  umbrella: [
+    t("For indoors. I don't believe in bad luck.", 'Para adentro. No creo en la mala suerte.'),
+    t('I sold ninety of these. It has not rained.', 'Vendí noventa de estos. No ha llovido.'),
+  ],
 };
 
-export const FUSE_LINE = t('Everybody forgets one. Once.', 'Todos se olvidan de uno. Una vez.');
-
-/** You sell him a lamp. */
-export const SELLING_LINES = [
-  t('About half. It has a past now.', 'Más o menos la mitad. Ahora tiene un pasado.'),
-  t("I'll find it a quiet shelf.", 'Le voy a buscar una repisa tranquila.'),
-  t('It was a good lamp. Now it is a cheap one.', 'Era una buena lámpara. Ahora es barata.'),
-  t('No tears on the counter. The wood swells.', 'Sin llorar en el mostrador. La madera se hincha.'),
-  t('I have paid more for worse.', 'He pagado más por peores.'),
-  t('Still warm. That is not worth more.', 'Todavía está caliente. No por eso vale más.'),
+export const FUSE_LINES = [
+  t('Everybody forgets one. Once.', 'Todos se olvidan de uno. Una vez.'),
+  t('It does nothing for weeks. Then it does everything.', 'Semanas sin hacer nada. Luego lo hace todo.'),
+  t('Small thing. Big night.', 'Cosa chica. Noche grande.'),
 ];
-/** You bought it this evening. */
-export const QUICK_RETURN_LINE = t(
-  'That was quick. Now it counts as used.',
-  'Qué rápido. Ahora ya cuenta como usada.',
-);
-/** Nothing hangs on your string any more. */
-export const LAST_LAMP_LINE = t(
-  'That was your last one. By the way, I sell lamps.',
-  'Era la última que tenías. Por cierto, vendo lámparas.',
-);
-
-/** You want to see others. */
-export const OTHERS_LINES = [
-  t('You looked. That costs.', 'Miraste. Eso cuesta.'),
-  t('These are the good ones. So were the others.', 'Estas son las buenas. Las otras también.'),
-  t('Careful. They just woke up.', 'Con cuidado. Se acaban de despertar.'),
-  t('I carry them. You carry the price.', 'Yo cargo las lámparas. Tú cargas el precio.'),
-  t('Same shelf. Other side.', 'La misma repisa. Del otro lado.'),
-  t('The bell is not for sale. People ask.', 'La campana no se vende. La gente pregunta.'),
-];
-/** The fourth time in one evening. Every time costs one more. */
-export const BELL_LINE = t(
-  'Four times tonight. The bell wants a raise.',
-  'Cuatro veces hoy. La campana pide un aumento.',
-);
-
-/** You take the other one of her two notes for tomorrow. */
-export const NOTE_LINES = [
-  t('The other one. There goes my bet.', 'La otra. Ahí va mi apuesta.'),
-  t('Her idea. My counter. Your problem.', 'Su idea. Mi mostrador. Tu problema.'),
-  t('You may still change your mind. She does.', 'Todavía puedes cambiar de idea. Ella cambia mucho.'),
-  t('I read both. I would stay in bed.', 'Leí las dos. Yo me quedaría en la cama.'),
-  t('Good choice. I say that about both.', 'Buena elección. Lo digo de las dos.'),
-];
-
-/** The very first evening. */
-export const FIRST_LINE = t(
-  'Evening. I sell light. I take wing dust.',
-  'Buenas. Vendo luz. Acepto polvo de ala.',
-);
-/** She was not dizzy enough, and one of your lamps went home with her. */
-export const SOBER_LINE = t(
-  'Still awake? The lamps are fine. It must be her.',
-  '¿Sigue despierta? Las lámparas están bien. Es ella.',
-);
-export const LAST_EVENING_LINE = t(
-  'Tomorrow is the last one. Same prices.',
-  'Mañana es la última. Mismos precios.',
-);
-export const WELCOME_LINES = [
-  t('You again. Good. For me.', 'Otra vez tú. Qué bien. Para mí.'),
-  t('She sleeps? Then we whisper. Whispering is free.', '¿Ya se durmió? Hablemos bajito. Eso es gratis.'),
-  t('Still open. Barely.', 'Sigue abierto. Apenas.'),
-  t('Long week. Good thing I charge by the lamp.', 'Semana larga. Menos mal que cobro por lámpara.'),
-  t('I heard your jar on the stairs.', 'Oí tu frasco desde la escalera.'),
-  t('Touch what you like. Then pay for it.', 'Toca lo que quieras. Luego págalo.'),
-];
-
-/** You point at something you cannot pay. */
-export const NO_CREDIT_LINES = [
-  t('Dust first. Then light.', 'Primero el polvo. Luego la luz.'),
-  t('It waits. I do not lend.', 'Ella espera. Yo no fío.'),
-  t('I can count. So can you.', 'Yo sé contar. Tú también.'),
-];
-export const STRING_FULL_LINE = t(
-  'No free socket. I counted twice.',
-  'No hay sóquet libre. Los conté dos veces.',
-);
-export const POCKETS_FULL_LINE = t('Three pockets. All of them full.', 'Tres bolsillos. Todos llenos.');

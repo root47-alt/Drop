@@ -39,6 +39,7 @@ const MOMENTS: Record<string, (run: Run) => boolean> = {
   dizzy: (run) => run.phase === 'card' && run.head > run.limit * 0.6,
   full: (run) => run.phase === 'card' && run.sockets.filter(Boolean).length >= 7,
   charged: (run) => run.phase === 'card' && run.table.pairs >= 3,
+  last: (run) => run.phase === 'card' && run.table.fan.length === 2,
 };
 
 /** A robot takes your chair, until the moment that `until` names. Or you see one of the scenes. */

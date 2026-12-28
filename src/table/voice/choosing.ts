@@ -6,7 +6,8 @@ import { nextLine } from '../../game/lines.ts';
 import type { Run } from '../../rules/model.ts';
 import { levelOf } from '../mood.ts';
 import type { Step } from '../steps.ts';
-import { momentsIn, type ListName, type Moment, type Weight } from './moments.ts';
+import type { ListName, Moment, Weight } from './moment.ts';
+import { momentsIn } from './moments.ts';
 
 /** The longer she has been quiet, the more she wants to talk. `silence` counts choices without a line. */
 const CHANCE: Record<Weight, (silence: number) => number> = {
@@ -17,6 +18,8 @@ const CHANCE: Record<Weight, (silence: number) => number> = {
 /** From clear to hardly holding the cards: Mood.level in three steps. */
 const DIZZINESS: readonly Dizziness[] = ['cool', 'cool', 'giggly', 'dizzy', 'dizzy'];
 const STATES: readonly Dizziness[] = ['cool', 'giggly', 'dizzy'];
+/** What she calls herself. All day long, but not in every sentence of her first night: you have only just met. */
+const MOMMY = /\bmommy/i;
 
 export interface Planned {
   bark: Bark;
@@ -28,6 +31,8 @@ export class Choosing {
   /** What she has said in this run. Nothing comes twice. */
   private readonly told: string[] = [];
   private silence = 0;
+  /** Her last line was about Mommy. */
+  private hasSaidMommy = false;
 
   constructor(
     /** What is still unsaid from run to run (SaveData.bags). */
@@ -49,14 +54,20 @@ export class Choosing {
       const bark = this.lineFor(moment, steps[Math.max(0, at - 1)].run);
       if (!bark) continue;
       this.silence = 0;
-      return { bark, at };
+      return { bark: this.remembered(bark), at };
     }
     return null;
   }
 
   /** Nothing has been chosen: you are taking your time, or you play with your lamps. */
   meanwhile(topic: ListName, run: Run): Bark | null {
-    return this.lineFor({ topic, lines: BARKS[topic], weight: 'sometimes' }, run);
+    const bark = this.lineFor({ topic, lines: BARKS[topic], weight: 'sometimes' }, run);
+    return bark && this.remembered(bark);
+  }
+
+  private remembered(bark: Bark): Bark {
+    this.hasSaidMommy = isAboutMommy(bark);
+    return bark;
   }
 
   /** A line that she has not said yet and that is as dizzy as she is. For a big moment a clearer one will do, too. */
@@ -65,12 +76,17 @@ export class Choosing {
     if (!topic) return all[0].bark;
     const now = STATES.indexOf(DIZZINESS[levelOf(run.head, run.limit)]);
     const states = STATES.slice(weight === 'always' ? 0 : now, now + 1).reverse();
-    for (const state of states) {
-      const suits = (i: number): boolean => all[i].state === 'always' || all[i].state === state;
-      const i = nextLine(this.bags, this.told, `table.${topic}`, all.length, this.random, suits);
-      if (i >= 0) return all[i].bark;
-    }
-    return null;
+    const pick = (isWelcome: (bark: Bark) => boolean): Bark | null => {
+      for (const state of states) {
+        const suits = (i: number): boolean =>
+          (all[i].state === 'always' || all[i].state === state) && isWelcome(all[i].bark);
+        const i = nextLine(this.bags, this.told, `table.${topic}`, all.length, this.random, suits);
+        if (i >= 0) return all[i].bark;
+      }
+      return null;
+    };
+    if (run.night > 0 || !this.hasSaidMommy) return pick(() => true);
+    return pick((bark) => !isAboutMommy(bark)) ?? (weight === 'always' ? pick(() => true) : null);
   }
 
   private shuffled(group: readonly Moment[]): Moment[] {
@@ -80,6 +96,8 @@ export class Choosing {
       .map(({ moment }) => moment);
   }
 }
+
+const isAboutMommy = ({ say }: Bark): boolean => !!say && MOMMY.test(say.en);
 
 /** The lines of all states in one row, because the memory counts them through. */
 function allOf(lines: Barks): { bark: Bark; state: Dizziness | 'always' }[] {

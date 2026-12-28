@@ -95,6 +95,13 @@ describe('what stands on the box of a lamp is true', () => {
     expect(wattsIn(flip(run))).toBe(5 * (1 + 1));
   });
 
+  it('neon bolt: 3 amps for each lie', () => {
+    const run = tableWith(['neon']);
+    layCards(run, 'spool', 'cat', 'blackout');
+    take(run, 'spool', 'mouth', 'wings');
+    expect(meterOf(run)).toEqual([1, 1 + 1 + 2 + 3 + 3]);
+  });
+
   it('strobe: 30 amps when two parts lie about the same card', () => {
     const run = tableWith(['strobe']);
     layCards(run, 'spool', 'cat', 'blackout');
@@ -102,18 +109,17 @@ describe('what stands on the box of a lamp is true', () => {
     expect(meterOf(run)).toEqual([1, 1 + 1 + 2 + 30]);
   });
 
-  it('siren: x3 from the fourth lie on', () => {
-    for (const [lies, amps, factor] of [
-      [3, 1 + 1 + 2 + 3, 1],
-      [4, 1 + 1 + 2 + 3 + 4, 3],
-    ] as const) {
+  it('siren: x3 from the fifth lie on', () => {
+    const wattsWith = (...last: Part[]): number => {
       const run = tableWith(['siren']);
-      layCards(run, 'spool', 'cat', 'key', 'blackout');
+      layCards(run, 'spool', 'cat', 'key', 'cake', 'blackout');
       take(run, 'spool', 'mouth', 'wings');
-      if (lies === 4) take(run, 'key', 'mouth', 'eyes');
-      else take(run, 'key', 'mouth');
-      expect(wattsIn(flip(run))).toBe(2 * amps * factor);
-    }
+      take(run, 'key', 'mouth', 'eyes');
+      take(run, 'cat', ...last);
+      return wattsIn(flip(run));
+    };
+    expect(wattsWith()).toBe(7 * (1 + 1 + 2 + 3 + 4));
+    expect(wattsWith('wings')).toBe(7 * (1 + 1 + 2 + 3 + 4 + 5) * 3);
   });
 
   it('disco ball: x2 for three different parts, x4 for all four', () => {
@@ -154,13 +160,13 @@ describe('what stands on the box of a lamp is true', () => {
     const run = tableWith(['ghost', 'banker']);
     layCards(run, 'spool', 'snail', 'key', 'cat', 'cake', 'blackout');
     take(run, 'spool');
-    expect(meterOf(run)).toEqual([1 + 16, 1 + 2]);
+    expect(meterOf(run)).toEqual([1 + 16, 1 + 3]);
     take(run, 'snail');
-    expect(meterOf(run)).toEqual([2 + 32, 1 + 2 + 4]);
+    expect(meterOf(run)).toEqual([2 + 32, 1 + 3 + 6]);
     take(run, 'key', 'mouth'); // the row is over, but a lie is an amp
-    expect(meterOf(run)).toEqual([3 + 32, 1 + 2 + 4 + 1]);
+    expect(meterOf(run)).toEqual([3 + 32, 1 + 3 + 6 + 1]);
     take(run, 'cat');
-    expect(meterOf(run)).toEqual([8 + 48, 1 + 2 + 4 + 1 + 2]);
+    expect(meterOf(run)).toEqual([8 + 48, 1 + 3 + 6 + 1 + 3]);
   });
 
   it('traffic light: 8 amps when quiet and pointed cards take turns', () => {
@@ -192,10 +198,10 @@ describe('what stands on the box of a lamp is true', () => {
     expect(run.table.meter.volts).toBe(3 + 5 + 5 + 5);
   });
 
-  it('moon lamp: x3 on top of a jackpot, and nothing without one', () => {
+  it('moon lamp: x2 on top of a jackpot, and nothing without one', () => {
     const jackpot = tableWith(['moon']);
     layCards(jackpot, 'cat', 'blackout');
-    expect(wattsIn(take(jackpot, 'cat'))).toBe(5 * 2 * 3);
+    expect(wattsIn(take(jackpot, 'cat'))).toBe(5 * 2 * 2);
     expect(wattsAfter(tableWith(['moon']), 'cat')).toBe(5);
   });
 
@@ -245,9 +251,9 @@ describe('what stands on the box of a lamp is true', () => {
   });
 
   it('energy saver and firefly jar love dark sockets', () => {
-    expect(meterAfterDealing(['saver'])).toEqual([0, 1 + 3 * 7]);
-    expect(wattsAfter(tableWith(['fireflies', 'moon', 'moon']), 'cat')).toBe(5 * 5);
-    expect(wattsAfter(tableWith(['fireflies', 'moon', 'moon', 'moon']), 'cat')).toBe(5);
+    expect(meterAfterDealing(['saver'])).toEqual([0, 1 + 4 * 7]);
+    expect(wattsAfter(tableWith(['fireflies', 'moon', 'moon', 'moon']), 'cat')).toBe(5 * 3);
+    expect(wattsAfter(tableWith(['fireflies', 'moon', 'moon', 'moon', 'moon']), 'cat')).toBe(5);
   });
 
   it('candle bulb: x3 for four rounds, then it is gone', () => {
@@ -294,12 +300,12 @@ describe('what stands on the box of a lamp is true', () => {
     expect(run.sockets[1]!.dark).toBe(false);
   });
 
-  it('ship lantern: a lost round leaves its volts to the next one', () => {
+  it('ship lantern: the round after a lost one starts with twice its volts', () => {
     const run = tableWith(['ship']);
     layCards(run, 'cat', 'spool', 'blackout');
     take(run, 'cat');
     loseRound(run);
-    expect(run.table.meter.volts).toBe(5);
+    expect(run.table.meter.volts).toBe(2 * 5);
   });
 
   it('telephone lamp: x3 after she took a Blackout back', () => {
@@ -315,7 +321,7 @@ describe('what stands on the box of a lamp is true', () => {
     run.dust = 3;
     layCards(run, 'cat', 'spool', 'blackout');
     take(run, 'cat', 'mouth');
-    expect(wattsIn(flip(run))).toBe(5 * (2 + 3 * 5));
+    expect(wattsIn(flip(run))).toBe(5 * (2 + 4 * 5));
     expect(run.dust).toBe(5);
   });
 
@@ -410,12 +416,16 @@ describe('what she says', () => {
     expect(meterOf(run)).toEqual([5, 1 + 4]);
   });
 
-  it('pumpkin lantern: x5 as long as nobody is caught', () => {
-    expect(wattsAfter(tableWith(['pumpkin']), 'cat')).toBe(25);
-    const run = tableWith(['pumpkin']);
-    layCards(run, 'spool', 'cat', 'blackout');
-    take(run, 'cat', 'wings');
-    expect(wattsIn(flip(run))).toBe(10);
+  it('pumpkin lantern: x4 with one lie at most', () => {
+    const wattsWith = (...lies: Part[]): number => {
+      const run = tableWith(['pumpkin']);
+      layCards(run, 'spool', 'cat', 'blackout');
+      take(run, 'cat', ...lies);
+      return wattsIn(flip(run));
+    };
+    expect(wattsWith()).toBe(5 * 1 * 4);
+    expect(wattsWith('wings')).toBe(5 * 2 * 4);
+    expect(wattsWith('wings', 'mouth')).toBe(5 * (1 + 1 + 2));
   });
 
   it('microphone: 10 volts more for every word that works', () => {
@@ -478,16 +488,16 @@ describe('collecting', () => {
     expect(run.sockets[0]!.grown).toBe(12);
   });
 
-  it('road works lamp: 6 amps for every house rule', () => {
+  it('road works lamp: 8 amps for every house rule', () => {
     const run = tableWith(['cone']);
     run.pastRules = ['fullMoon', 'bow'];
-    expect(wattsAfter(run, 'cat')).toBe(5 * 13);
+    expect(wattsAfter(run, 'cat')).toBe(5 * (1 + 2 * 8));
   });
 
-  it('magic oil lamp: 2 dust every night', () => {
+  it('magic oil lamp: 3 dust every night', () => {
     const run = tableWith(['genie']);
     startNight({ run, tell: SILENT });
-    expect(run.dust).toBe(2);
+    expect(run.dust).toBe(3);
   });
 
   it('plasma ball: dust for too much light counts twice', () => {
@@ -498,8 +508,8 @@ describe('collecting', () => {
       wattsAfter(run, 'cat');
       return run.dust;
     };
-    expect(dustAfterTwiceTheLimit('warm')).toBe(4 + 2);
-    expect(dustAfterTwiceTheLimit('plasma')).toBe(4 + 4);
+    expect(dustAfterTwiceTheLimit('warm')).toBe(4 + 1);
+    expect(dustAfterTwiceTheLimit('plasma')).toBe(4 + 2);
   });
 
   it('shop sign: the first look at other goods is free', () => {
@@ -587,12 +597,12 @@ describe('lamps that bend the rules', () => {
     expect(meterAfterDealing(['warm', 'fairy', 'mirror', 'warm'])).toEqual([16, 1]);
   });
 
-  it('keyhole: one picture lies open in every round', () => {
+  it('keyhole: two pictures lie open in every round', () => {
     const run = tableWith(['keyhole']);
     dealRound({ run, tell: SILENT });
     const open = run.table.fan.filter((card) => card.open);
-    expect(open.length).toBe(1);
-    expect(open[0].picture).not.toBeNull();
+    expect(open.length).toBe(2);
+    expect(open.every(({ picture }) => picture)).toBe(true);
   });
 
   it('rainbow bulb: a light in every colour, and one more lie for every part', () => {

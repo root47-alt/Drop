@@ -3,6 +3,7 @@ import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import type { Run } from '../../rules/model.ts';
 import type { HeadTube } from '../tube.ts';
+import { BigSum } from './bigsum.ts';
 import { ChalkLines } from './chalk.ts';
 import { Floats } from './floats.ts';
 import { HeadGauge } from './headgauge.ts';
@@ -22,9 +23,13 @@ export class Hud {
   readonly pockets: Pockets;
   readonly chalk: ChalkLines;
   readonly floats: Floats;
+  readonly sum: BigSum;
   private readonly sign = h('div.tb-sign.off');
 
-  constructor(g: Game, tube: HeadTube) {
+  constructor(
+    private readonly g: Game,
+    tube: HeadTube,
+  ) {
     this.head = new HeadGauge(g, tube);
     this.meter = new ChargeMeter(g);
     this.slips = new SlipSheet(g);
@@ -32,7 +37,9 @@ export class Hud {
     this.pockets = new Pockets(g);
     this.chalk = new ChalkLines(g);
     this.floats = new Floats(g, this.el);
+    this.sum = new BigSum(g);
     this.el.append(
+      this.sum.rays,
       this.labels,
       this.chalk.el,
       this.night.el,
@@ -42,6 +49,7 @@ export class Hud {
       this.meter.herHand,
       this.head.el,
       this.sign,
+      this.sum.el,
     );
     g.ui.hud.append(this.el);
   }
@@ -71,5 +79,23 @@ export class Hud {
   /** For whoever has not read the line. */
   sayAgain(): void {
     this.sign.animate([{ scale: 1.12 }, { scale: 1 }], { duration: 240, easing: 'ease-out' });
+  }
+
+  /** The table shakes, and every paper on it. `strength`: 0 to 1. */
+  quake(strength: number): void {
+    if (!this.g.data.settings.shake) return;
+    const far = 16 * strength;
+    const places = [
+      [0, 0],
+      [1, -1],
+      [-1, 0.6],
+      [0.6, 0.4],
+      [-0.4, -0.3],
+      [0, 0],
+    ];
+    this.el.animate(
+      places.map(([x, y]) => ({ translate: `${x * far}px ${y * far}px` })),
+      { duration: 360 / this.g.dir.pace },
+    );
   }
 }

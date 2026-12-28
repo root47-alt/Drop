@@ -151,6 +151,6 @@ describe('a kiss under glass', () => {
     buy(run);
     const { dust } = run;
     startNight({ run, ...SILENT });
-    expect(run.dust).toBe(dust + 4);
+    expect(run.dust).toBe(dust + 6);
   });
 });

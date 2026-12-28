@@ -15,6 +15,7 @@ import { print } from '../ui/parts.ts';
 import { PINK, svg, swash } from '../ui/scrawl.ts';
 import type { Voice } from '../ui/ui.ts';
 import { endingPicture, type Picture } from './frame/endingpicture.ts';
+import { inkBand } from './frame/inkband.ts';
 import { press, stampMark } from './frame/stamp.ts';
 import { mouthOf } from './hermouth.ts';
 import './ending.css';
@@ -31,6 +32,21 @@ const CLOSER_HIGH = 88;
 
 const FADE_MS = 700;
 const PHOTO_MS = 640;
+/** Between the last word and the photo there is nothing but the painting. */
+const LAST_LOOK_S = 1.5;
+
+/** How much of the lower edge the words need: two rows, or one. */
+const TWO_ROWS = 120;
+const ONE_ROW = 80;
+/**
+ * In these paintings her arms reach down to the words. While somebody talks they stand `higher` (px on the screen).
+ * `isFlat`: each of its lines fits in one row, in every language.
+ */
+const PLACE: Partial<Record<EndingId, { higher: number; isFlat?: true }>> = {
+  specimen: { higher: 108 },
+  oldmaids: { higher: 28, isFlat: true },
+  onemore: { higher: 48, isFlat: true },
+};
 
 /**
  * Resolves when you have seen it. The next page may be built below it already while it fades.
@@ -42,6 +58,7 @@ export async function showEnding(g: Game, id: EndingId, isNew = true, mouth = mo
   const stopHurrying = hurry(g); // ">>" in the corner leads to the photo at once
   await page.open();
   await page.tell();
+  await page.lookOnceMore();
   stopHurrying();
   await page.takePhoto();
   if (isNew) await page.stampIt();
@@ -92,12 +109,15 @@ class EndingPage {
     this.picture = endingPicture(id, mouth);
     this.photo = print(this.picture.el, WIDTH, HEIGHT, { seed: 5, pad: 26, foot: FOOT, cls: 'ed-photo' });
     this.photo.append(h('div.ed-foot', { style: `height:${FOOT}px` }, this.name, this.closer));
+    const { higher = 0, isFlat = false } = PLACE[id] ?? {};
     this.root = h(
-      'div.ed',
+      `div.ed${higher ? '.high' : ''}${isFlat ? '.flat' : ''}`,
       null,
       h('div.ed-stroke', { html: svg(2100, 520, swash(2100, 520, { seed: 4, fill: PINK })) }),
       this.photo,
+      inkBand(isFlat ? ONE_ROW : TWO_ROWS),
     );
+    this.root.style.setProperty('--higher', `${higher}px`);
   }
 
   /** The painting comes out of the dark, a little too close, and slowly moves away for as long as somebody talks. */
@@ -117,12 +137,23 @@ class EndingPage {
 
   async tell(): Promise<void> {
     const { g } = this;
+    this.root.classList.add('talks');
     for (const line of ENDING_WORDS[this.id].lines) {
       g.ui.hush();
       if (line.sound) g.snd.sfx(line.sound);
       await g.ui.line(...voiceOf(line));
     }
     g.ui.hush();
+  }
+
+  /** The words are gone, and nothing lies over her any more. A click leads on at once. */
+  async lookOnceMore(): Promise<void> {
+    const { g } = this;
+    this.root.classList.remove('talks');
+    const isOver = g.dir.now + LAST_LOOK_S;
+    let hasClicked = false;
+    void g.ui.next().then(() => (hasClicked = true));
+    await g.dir.until(() => hasClicked || g.ui.fast || g.dir.now > isOver);
   }
 
   /** Click! Now it is a photo on white paper, with a name. */

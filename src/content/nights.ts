@@ -9,7 +9,8 @@
  * (visits.ts), and it is always 3:04.
  * `hello` is her first line of the night, unless there was a scene. She beams, whatever has happened.
  *
- * Every night has several versions. The very first run of a player gets the first one of each.
+ * Every night has several versions. The very first run of a player gets the first one of each, and after that nothing
+ * comes back before the others have been told (src/table/freshnights.ts).
  */
 import { t } from './t.ts';
 import type { T } from '../engine/i18n.ts';
@@ -71,6 +72,9 @@ export const ENDLESS: readonly NightText[] = [
   },
 ];
 
+/** Seeds are whole numbers below this one. */
+const SEEDS = 2 ** 31;
+
 /** Which night: the `night` of a run from 0 on, and whether she comes for it `again` because she stayed awake. */
 type WhichNight = Pick<Run, 'seed' | 'night' | 'again'>;
 
@@ -81,8 +85,19 @@ type WhichNight = Pick<Run, 'seed' | 'night' | 'again'>;
 export function nightText({ seed, night, again }: WhichNight): NightText {
   const isInTheWeek = night < WEEK.length;
   const versions = isInTheWeek ? WEEK[night] : ENDLESS;
-  const first = isInTheWeek ? Math.floor(seed / versions.length ** night) : seed + night;
+  const first = isInTheWeek ? Math.floor(seed / wheel(night)) : seed + night;
   return versions[(first + Number(again)) % versions.length];
+}
+
+/** The seed turns the versions like the wheels of a counter: the first night moves with every step, the last one hardly ever. */
+const wheel = (night: number): number =>
+  WEEK.slice(0, night).reduce((steps, versions) => steps * versions.length, 1);
+
+/** The other way round: a seed whose week tells these versions. There are thousands, and `chance` (from 0 to 1) picks one. */
+export function seedThatTells(versions: readonly number[], chance: number): number {
+  const week = versions.reduce((seed, version, night) => seed + version * wheel(night), 0);
+  const all = wheel(WEEK.length);
+  return week + all * Math.floor(chance * Math.floor(SEEDS / all));
 }
 
 /** The same for the paper on Watt's counter, while the run stands between two nights. */

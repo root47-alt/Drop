@@ -76,6 +76,12 @@ export class LightSounds {
     return { ...flare, delay };
   }
 
+  /** All of it has come together: the blow that gas makes when it catches, the heavier the more light it is. */
+  explosion(strength: number): void {
+    const take = Math.round(strength * (TIMES.most - TIMES.least));
+    this.snd.sfx('lamp_times', { take, vary: 0, delay: this.chain.backlog, vol: 0.5 + 0.5 * strength });
+  }
+
   /**
    * The light runs into her head for `ms` milliseconds: the more it is, the longer and the higher it hums.
    * If somebody hurries (0), it is one quick gulp. Answers when it has arrived, in milliseconds from now.

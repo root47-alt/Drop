@@ -4,8 +4,9 @@ import { DEED_IDS, deedKind, isDone, progressOf, type DeedId } from '../../src/r
 import type { Run } from '../../src/rules/model.ts';
 import { newProfile } from '../../src/rules/profile.ts';
 import { newRun, play } from '../../src/rules/run.ts';
+import { callItANight, finishRound, LIMITS } from '../../src/rules/night.ts';
 import { emptyShop } from '../../src/rules/shop.ts';
-import { flip, layCards, loseRound, tableWith } from './table.ts';
+import { flip, layCards, loseRound, tableWith, take } from './table.ts';
 
 /** How the goals are written in the texts. */
 const IN_WORDS: Record<number, RegExp> = {
@@ -99,5 +100,147 @@ describe('deeds', () => {
     run.stats.mostDust = 12;
     expect(progressOf('rich', run, newProfile())).toBe(12);
     expect(progressOf('rich', null, newProfile())).toBe(0);
+  });
+});
+
+describe('every deed counts what it says', () => {
+  const tell = () => {};
+  const progress = (id: DeedId, run: Run): number => progressOf(id, run, newProfile());
+  /** Wins this night with so many times over what she can take. */
+  const winNight = (run: Run, overload = 1): void => finishRound({ run, tell }, run.limit * overload);
+
+  it('nights: the one you have reached, won in the first round or in the last one', () => {
+    const run = tableWith([]);
+    expect([progress('halfway', run), progress('lastNight', run)]).toEqual([3, 3]);
+    winNight(run);
+    play(run, { do: 'next night' });
+    expect([progress('halfway', run), progress('lastNight', run)]).toEqual([4, 4]);
+    expect([progress('firstRound', run), progress('lastRound', run)]).toEqual([1, 0]);
+    run.round = run.rounds - 1;
+    winNight(run);
+    expect([progress('firstRound', run), progress('lastRound', run)]).toEqual([1, 1]);
+  });
+
+  it('light: for one round, and against what she can take', () => {
+    const run = tableWith([]);
+    run.limit = 1000;
+    finishRound({ run, tell }, 400);
+    winNight(run, 8);
+    expect([progress('bigCharge', run), progress('hugeCharge', run)]).toEqual([8000, 8000]);
+    expect([progress('overload', run), progress('hugeOverload', run)]).toEqual([8, 8]);
+  });
+
+  it('a lost round: its watts count, also if gloves save half of them', () => {
+    const run = tableWith(['ghost', 'warm']);
+    run.table.meter = { volts: 300, amps: 10 };
+    run.table.magic.safe = true;
+    run.table.kissed = [0, 1];
+    loseRound(run);
+    expect([progress('bigLoss', run), progress('unlucky', run), progress('kissedOut', run)]).toEqual([
+      3000, 1, 2,
+    ]);
+  });
+
+  it('jackpots, and a night without a caught lie', () => {
+    const run = tableWith([]);
+    layCards(run, 'cat', 'blackout');
+    take(run, 'cat');
+    expect([progress('jackpots', run), progress('manyJackpots', run)]).toEqual([1, 1]);
+    winNight(run);
+    expect(progress('blind', run)).toBe(1);
+  });
+
+  it('lies: of her mouth, in a row, and of all four parts in one round', () => {
+    const run = tableWith([]);
+    layCards(run, 'cat', 'cake', 'spool', 'blackout');
+    take(run, 'cat', 'mouth', 'eyes');
+    expect([progress('mouth', run), progress('row', run), progress('confession', run)]).toEqual([1, 2, 0]);
+    take(run, 'cake', 'wings', 'antennae');
+    expect([progress('mouth', run), progress('row', run), progress('confession', run)]).toEqual([1, 4, 1]);
+    winNight(run);
+    expect(progress('blind', run)).toBe(0);
+  });
+
+  it('Blackouts, also free ones, and those that she takes back', () => {
+    const run = tableWith([]);
+    layCards(run, 'cat', 'cake', 'spool', 'blackout');
+    run.table.free = true;
+    take(run, 'blackout');
+    take(run, 'blackout');
+    play(run, { do: 'say', word: run.table.rightWord });
+    expect([progress('blackouts', run), progress('returned', run), progress('manyReturned', run)]).toEqual([
+      2, 1, 1,
+    ]);
+  });
+
+  it('presents and tricks', () => {
+    const run = tableWith(['moon']);
+    run.table.kissed = [0];
+    run.tricks = ['plugs'];
+    play(run, { do: 'trick', trick: 'plugs' });
+    play(run, { do: 'give', socket: 0 });
+    expect([progress('tricks', run), progress('present', run)]).toEqual([1, 1]);
+  });
+
+  it('dust as soon as it is in the jar, and dust that a note has paid', () => {
+    const run = tableWith([]);
+    winNight(run);
+    run.shop!.notes = [[], ['earsShut']];
+    run.dust = 20;
+    expect(progress('rich', run)).toBe(20);
+    play(run, { do: 'choose note', note: 1 });
+    play(run, { do: 'next night' });
+    expect(progress('dared', run)).toBe(1);
+  });
+
+  it('a lamp in every socket, and one lit in every color', () => {
+    const run = tableWith(['red', 'rose', 'mint', null]);
+    run.sockets.length = 4;
+    winNight(run);
+    run.shop!.lamps = ['disco'];
+    run.dust = 20;
+    expect([progress('fullString', run), progress('fourColours', run)]).toEqual([0, 3]);
+    play(run, { do: 'buy lamp', offer: 0, socket: 3 });
+    expect([progress('fullString', run), progress('fourColours', run)]).toEqual([1, 4]);
+    run.sockets[0]!.dark = true;
+    expect(progress('fourColours', run)).toBe(3);
+  });
+
+  it('a night that was lost by less than a tenth', () => {
+    for (const [share, isClose] of [
+      [0.85, 0],
+      [0.95, 1],
+    ]) {
+      const run = tableWith([]);
+      run.head = share * run.limit;
+      callItANight({ run, tell });
+      expect(progress('closeCall', run), `${share}`).toBe(isClose);
+    }
+  });
+
+  it('a won run, and how hard it was', () => {
+    const run = tableWith([]);
+    Object.assign(run, { night: LIMITS.length - 1, tariff: 4 });
+    expect([progress('win', run), progress('hardTariff', run)]).toEqual([0, 0]);
+    winNight(run);
+    expect([progress('win', run), progress('hardTariff', run)]).toEqual([1, 4]);
+  });
+
+  it('things that somebody has met, over all runs', () => {
+    const profile = newProfile();
+    profile.lamps.owned = ['moon', 'disco'];
+    profile.stickers.owned = ['star'];
+    profile.tricks.owned = ['photo', 'sugar', 'cord'];
+    profile.houseRules = ['bow'];
+    profile.nightsWon = 12;
+    const all: DeedId[] = [
+      'fifteenLamps',
+      'collector',
+      'fourStickers',
+      'fiveTricks',
+      'eightRules',
+      'twentyNights',
+    ];
+    expect(all.map((id) => progressOf(id, null, profile))).toEqual([2, 2, 1, 3, 1, 12]);
   });
 });
