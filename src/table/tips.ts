@@ -76,8 +76,9 @@ export class Tips {
 
   /** What one of your pictures brings, or its sticker. The paper lies across the lower half of your cards, so all volts stay in sight. */
   picture({ id, sticker }: Picture, x: number, stickersWork: boolean): void {
-    const aboutIt = stickersWork ? sticker && stickerKind(sticker).text : EXPLAIN.noStickers;
-    const text = tr(sticker && aboutIt ? aboutIt : EXPLAIN.picture, { n: PICTURES[id].volts });
+    const aboutTheSticker = sticker && (stickersWork ? EXPLAIN.stuckOn[sticker] : EXPLAIN.noStickers);
+    const { volts = 0, amps = 0, dust = 0 } = sticker ? stickerKind(sticker) : {};
+    const text = tr(aboutTheSticker ?? EXPLAIN.picture, { n: PICTURES[id].volts, volts, amps, dust });
     this.show(
       (width, height) => [x - width / 2, STAGE.height - height - 4],
       [h('p', null, text)],

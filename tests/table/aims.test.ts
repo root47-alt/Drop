@@ -16,8 +16,15 @@ describe('what the page after a run tells you to try next', () => {
   it('begins with the goal that this run came closest to, and says how close', () => {
     const nearly = goal('jackpots', 2, 3);
     const aims = aimsOf({ nearly, goals: [goal('mouth', 1, 5), goal('jackpots', 0, 3)] });
-    expect(aims[0]).toMatchObject({ deed: 'jackpots', have: 2, wasClose: true });
+    expect(aims[0]).toMatchObject({ deed: 'jackpots', have: 2, remark: 'close' });
     expect(aims.map(({ deed }) => deed)).toEqual(['jackpots', 'mouth']);
+  });
+
+  it('does not call half of the way close, and says when the next run begins at the start again', () => {
+    const remarkOf = (nearly: NextGoal) => aimsOf({ nearly, goals: [] })[0].remark;
+    expect(remarkOf(goal('row', 6, 10))).toBe('thisRun');
+    expect(remarkOf(goal('row', 7, 10))).toBe('close');
+    expect(remarkOf(goal('collector', 30, 55))).toBeNull();
   });
 
   it('goes on with the new ones, then with those that are the furthest on', () => {
