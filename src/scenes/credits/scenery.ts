@@ -86,5 +86,5 @@ function flyOverTheMoon({ world }: Game, seconds: number): void {
 export function goodNight(g: Game, { lamps }: Scenery): void {
   if (!lamps || g.ui.fast) return;
   g.world.lumi.pose({ eyes: 'closed', mouth: 'smile', ant: 'droop', wings: 'fold' });
-  for (const socket of lamps.litSockets) lamps.putOut(socket);
+  lamps.power = 0;
 }

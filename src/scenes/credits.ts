@@ -139,7 +139,8 @@ class CreditsPage {
   }
 
   private pay(): void {
-    this.g.snd.sfx('bulb_kiss', { vol: 0.5 });
+    const isSheThere = this.comments !== null;
+    if (isSheThere) this.g.snd.sfx('bulb_kiss', { vol: 0.5 });
     const from = { transform: 'rotate(-30deg) scale(2.2)', opacity: 0 };
     this.paper.pay().animate([from, {}], { duration: 200, easing: 'cubic-bezier(.2,1.5,.4,1)' });
   }

@@ -139,21 +139,21 @@
   top: -30px;
   width: 190px;
 }
-.cr-drawing .mouth {
+.cr-drawing .the-mouth {
   left: -4px;
   top: 4px;
   width: 138px;
   rotate: -14deg;
 }
 /* Two notes rise from the fridge. */
-.cr-drawing .note {
+.cr-drawing .the-note {
   left: 100px;
   top: 4px;
   width: 30px;
   rotate: 8deg;
   animation: cr-hum 2.4s infinite linear;
 }
-.cr-drawing .note + .note {
+.cr-drawing .the-note + .the-note {
   left: 90px;
   top: -12px;
   width: 22px;
@@ -175,13 +175,13 @@
   }
 }
 /* Two drops fall from the umbrella. */
-.cr-drawing .drop {
+.cr-drawing .the-drop {
   left: 26px;
   top: 62px;
   width: 11px;
   animation: cr-drip 1.5s infinite ease-in;
 }
-.cr-drawing .drop + .drop {
+.cr-drawing .the-drop + .the-drop {
   left: 92px;
   top: 74px;
   animation-delay: -0.7s;
@@ -200,7 +200,7 @@
   }
 }
 /* Your hand says hello. */
-.cr-drawing .you {
+.cr-drawing .the-you {
   transform-origin: 50% 81.5%;
   animation: cr-wave 0.9s infinite alternate ease-in-out;
 }

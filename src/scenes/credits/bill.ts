@@ -66,9 +66,9 @@ const MOVING: Record<string, string> = { fridge: 'note', umbrella: 'drop' };
 /** Every drawing is a picture, only her mouth is the one that she leaves on other things as well. */
 function drawingOf(id: string): HTMLElement {
   const picture = (name: string): HTMLElement =>
-    h(`img.${name}`, { src: `art/credits/${name}.webp`, alt: '' });
+    h(`img.the-${name}`, { src: `art/credits/${name}.webp`, alt: '' });
   const box = h('i.cr-drawing');
-  if (id === 'mouth') box.append(h('img.mouth', { src: kiss().toDataURL(), alt: '' }));
+  if (id === 'mouth') box.append(h('img.the-mouth', { src: kiss().toDataURL(), alt: '' }));
   else box.append(picture(id));
   const moving = MOVING[id];
   if (moving) box.append(picture(moving), picture(moving));
