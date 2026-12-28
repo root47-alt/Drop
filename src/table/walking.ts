@@ -64,6 +64,7 @@ export function beside<Thing>(at: Thing | null, towards: Dir, table: OnTheTable<
   const lowest = (way: Way): readonly Thing[] => around[way].slice(-1);
   if (towards === 'left') {
     if (at === middle[0]) return [...parts, ...lowest('left')];
+    if (isAt(parts)) return lowest('left');
     if (at === tricks[0]) return middle.slice(-1);
     if (isAt(around.right)) return [lever, ...middle.slice(-1)];
   }
