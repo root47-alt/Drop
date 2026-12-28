@@ -121,14 +121,14 @@ export class Partners {
     });
   }
 
-  /** The table shakes, and your cards slide off it. */
+  /** The table shakes, and your cards slide off it, the finished pairs as well. */
   scatter(): void {
-    for (const id of this.world.you) {
-      const view = this.world.cards.get(id)!;
+    const { you, cards } = this.world;
+    for (const view of [...you.map((id) => cards.get(id)!), ...this.pile]) {
       view.zone = 'fly';
       view.to(view.x.x + (Math.random() - 0.5) * 300, 1400, (Math.random() - 0.5) * 3, view.s.x);
     }
-    this.world.you.length = 0;
+    you.length = 0;
     for (const label of this.labels.values()) label.remove();
     this.labels.clear();
   }

@@ -25,6 +25,8 @@ const ABOVE_HER_SLEEVES = 780;
 /** And one that reaches as far as the arm next to the switch ends above her shoulder. */
 const HER_ARM = { right: 1262, shoulder: 640 };
 const BESIDE_HER_HEAD = 640;
+/** Below the string of lamps, at the edge of the table. While you look for the right word, nothing may hide it or her tags. */
+const AT_THE_EDGE = 296;
 
 /** Where a paper hangs, once one knows how large it is. */
 type Hang = (width: number, height: number) => readonly [left: number, top: number];
@@ -39,16 +41,18 @@ export class Tips {
     private readonly layer: HTMLElement,
   ) {}
 
-  /** What a lamp does, and what her kiss adds. The paper hangs below it. */
-  lamp(lamp: Lamp, kiss: string, [x, y]: readonly [number, number]): void {
+  /** What a lamp does, and what her kiss adds. The paper hangs below it, or at the edge of the table on the same side. */
+  lamp(lamp: Lamp, kiss: string, [x, y]: readonly [number, number], isAtTheEdge = false): void {
     const { g } = this;
     const { name, text, colour } = lampKind(lamp.id);
     const [part, ...others] = PARTS_OF_COLOUR[colour];
     const growth = growthOf(lamp);
     const moreLies = others.length ? TABLE.everyPartLies : part && TABLE.oneMoreLie[part];
     const state = lamp.dark ? TABLE.outTonight : moreLies;
+    const edge = x < STAGE.width / 2 ? 0 : STAGE.width;
     this.show(
-      (width, height) => [x - width / 2, Math.min(y + 96, ABOVE_HER_SLEEVES - height)],
+      (width, height) =>
+        isAtTheEdge ? [edge, AT_THE_EDGE] : [x - width / 2, Math.min(y + 96, ABOVE_HER_SLEEVES - height)],
       [
         h('b', null, g.tr(name)),
         h('p', null, keepUnits(g.tr(text))),

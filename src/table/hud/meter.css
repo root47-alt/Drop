@@ -78,10 +78,13 @@
 }
 .tb-bylamps i {
   align-self: center;
-  width: 30px;
-  height: 60px;
-  margin: -8px -4px -4px 0;
+  width: 40px;
+  height: 64px;
+  margin: -8px -4px -2px 0;
   background: center bottom / contain no-repeat;
+  /* A line of light round them, or they would drown in the dark room. */
+  filter: brightness(1.15) drop-shadow(1.5px 0 0 #ffe9b8) drop-shadow(-1.5px 0 0 #ffe9b8)
+    drop-shadow(0 -1.5px 0 #ffe9b8);
 }
 .tb-bylamps i:nth-of-type(odd) {
   rotate: 6deg;

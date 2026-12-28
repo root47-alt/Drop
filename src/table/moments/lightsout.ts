@@ -12,6 +12,7 @@ export async function lightsOut(table: CardTable): Promise<void> {
   partners.clear();
   mood.sober();
   hud.say(null);
+  hud.sweepAway(); // White paper would shine on while the lamps go out.
   await g.wait(HER_FIRST_WORDS_MS);
   const lamps = strand.litSockets;
   for (const [nth, socket] of lamps.entries()) {

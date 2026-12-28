@@ -37,24 +37,32 @@ export const TABLE = {
   sheCanTake: t('She can take', 'Aguanta'),
   mine: t('Mine!', '¡Mía!'),
   yours: t('Yours!', '¡Tuya!'),
-  /** You hold the Blackout: what the two words are about. */
+  /**
+   * You hold the Blackout: what the two words are about, and what her tags on them mean. On a card the same tag says:
+   * here is the Blackout. In a hurry one takes a tag on a word for a good sign, so this line says it every time.
+   */
   sayIt: t(
-    'One word saves this round. The other one costs it.',
-    'Una palabra salva esta ronda. La otra te la cuesta.',
+    'One word saves this round. Every tag says: not this one!',
+    'Una palabra salva esta ronda. Cada papelito dice: ¡esta no!',
   ),
   /** She asks again in the same round, and fewer parts of her point at a word than before. */
   sheHasLearned: {
     one: t(
-      'She has learned: only one part gives itself away now.',
-      'Ya aprendió: ahora solo se delata una parte de ella.',
+      'She has learned: only one part says "not this one!" now.',
+      'Ya aprendió: ahora solo una parte dice "¡esta no!".',
     ),
     many: t(
-      'She has learned: only {n} parts give themselves away now.',
-      'Ya aprendió: ahora solo se delatan {n} partes de ella.',
+      'She has learned: only {n} parts say "not this one!" now.',
+      'Ya aprendió: ahora solo {n} partes dicen "¡esta no!".',
     ),
   },
   /** She has got a lamp from you. */
-  cannotLieNow: t('She cannot lie until your next card.', 'No puede mentir hasta tu próxima carta.'),
+  cannotLieNow: t(
+    'She cannot lie now. A word with a tag is the wrong word.',
+    'Ahora no miente: la palabra con papelito es la equivocada.',
+  ),
+  /** Below it. */
+  untilYourNextCard: t('It stays like that until your next card.', 'Así se queda hasta tu próxima carta.'),
   /** Below it, for whoever does not know the answer: "Not sure? Pay a part 2 dust or use your love letter." */
   notSure: t('Not sure? {ways}.', '¿Dudas? {ways}.'),
   waysOut: {
@@ -128,6 +136,8 @@ export const TABLE = {
   },
   /** She has fallen asleep on the table: the night is won. */
   asleep: t('Out like a light!', '¡Se le fue la luz!'),
+  /** On a small tag below each sentence: so many of them you have heard by now. */
+  thingsHeard: t('{n} of {all} things she says in her sleep', '{n} de {all} cosas que dice dormida'),
   overload: t('Overload x{n}', 'Sobrecarga x{n}'),
   /** Only the best round of the night counts, and this one was weaker. */
   notBetter: t('Your best round is still better', 'Tu mejor ronda sigue siendo mejor'),
