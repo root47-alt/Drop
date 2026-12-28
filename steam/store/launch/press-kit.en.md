@@ -54,7 +54,7 @@ Between the nights you buy lamps that set each other off. On the first night she
 
 - **A lie is good news.** A part of her that tells the truth points at the Blackout. A part that lies points at a card that cannot hurt you.
 - **You can count.** Every part of her has only so many lies and so many truths. A notebook shows what is left. When a part has nothing left but lies, you know.
-- **More light makes her lie more.** That is good for you too: every lie that you catch is a tip, and it makes your light stronger.
+- **Your lamps make her lie more.** Most of them have a color, and each of those gives one part of her one more lie. That is good for you: every lie is a tip, and every lie you catch makes your light stronger.
 - **The Blackout is not the end.** You may say one word, "Mine!" or "Yours!" One of the two makes her take it back. Parts of her have an opinion about that as well.
 - **You draw her mouth.** The first time you get to the fourth night, the rain has moved her smile, and she gives you the lipstick. She wears your drawing until the week is over, whatever it looks like. Without a mouse you choose one of six.
 - **She talks in her sleep.** There are 109 sentences. Her painted mouth may lie. What she says in her sleep is always true.
@@ -118,7 +118,7 @@ You may use all of them in articles, videos and posts about the game. If you won
 |---|---|
 | Idea and direction | [NAME OR STUDIO] |
 | Tools | Generative AI for pictures, music, sounds, texts, translation and program |
-| Instruments | VCSL and VSCO 2 Community Edition (CC0), MuseScore_General and FluidR3 (MIT License) |
+| Instruments | VCSL and VSCO 2 Community Edition by Versilian Studios (CC0), MuseScore General and FluidR3 (MIT License) |
 | Lettering | Caveat Brush, Grenze Gotisch, Itim, Londrina Solid, New Rocker (SIL Open Font License 1.1) |
 
 © 2027 [STUDIO NAME]

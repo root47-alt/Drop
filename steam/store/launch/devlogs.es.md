@@ -24,7 +24,7 @@ Esta es Lumi. Tiene cinco cartas en la mano y una es el Apagón. Si tomas esa, s
 
 [IMAGEN: 01_safe_card]
 
-Dos partes de ella le colgaron un papelito a una carta, y las dos dicen la misma frase: "Esa es el Apagón". La boca lo dice de la primera. Las antenas lo dicen de la última.
+Dos partes de ella colgaron cada una su papelito, y los dos dicen lo mismo: "¡Esta carta es el Apagón!" La boca lo dice de la primera. Las antenas lo dicen de la última.
 
 ¿Cuál carta es segura?
 
@@ -32,7 +32,7 @@ Hacer una mentirosa es más difícil de lo que parece. Si siempre miente, haces 
 
 Por eso sus mentiras tienen una regla. La parte de ella que dice la verdad señala el Apagón. La que miente señala una carta que no te puede hacer nada.
 
-Eso pone toda la noche de cabeza. La mentira deja de ser lo peligroso. De todas las cartas, la única que es segura sin duda es esa sobre la que te mintió. Le pierdes el miedo a la mentirosa y empiezas a seguirla.
+Eso pone toda la noche de cabeza. La mentira deja de ser lo peligroso. La única carta segura sin duda es esa sobre la que te mintió. Le pierdes el miedo a la mentirosa y empiezas a seguirla.
 
 Ahora mira la libreta, abajo a la izquierda. Una onda rosa es una mentira, una carta negra es una verdad. A la boca le quedan dos ondas y nada más. Aunque quisiera, no podría decir nada cierto.
 
@@ -70,9 +70,9 @@ En el foro hay un hilo para las bocas. Así que esta es la pregunta: ¿qué le d
 
 **Miénteme más, por favor**
 
-Las lámparas que cuelgan sobre la mesa tienen color, y a ella se le nota. Una roja le da a su boca una mentira más. Las rosas son para los ojos, las menta para las antenas, las violetas para las alas.
+La mayoría de las lámparas que cuelgan sobre la mesa tiene color, y a ella se le nota. Una roja le da a su boca una mentira más. Las rosas son para los ojos, las menta para las antenas, las violetas para las alas.
 
-O sea que mientras más luz cuelgas, más miente. Suena a castigo. Es justo lo que compras.
+O sea que mientras más color cuelgas, más miente. Suena a castigo. Es justo lo que compras.
 
 [IMAGEN: 04_caught]
 
@@ -80,7 +80,7 @@ Imagina una noche como esta. Noche 4, ocho lámparas. La boca miente y tomas su 
 
 "Solo tengo cuatro mentirosas. ¿Querías una QUINTA?"
 
-Bajas el interruptor y se le van 4,752 watts a la cabeza. Hoy aguanta 4,800.
+Bajas el interruptor, las lámparas hacen lo suyo y se le suben 4,752 watts a la cabeza. Hoy aguanta 4,800.
 
 Faltan 48.
 

@@ -42,7 +42,7 @@ Cada captura existe dos veces, en español y en inglés: las mismas cartas, el m
 
 `04_caught`
 
-**Qué se ve:** Noche 4. Acabas de atrapar su cuarta mentira seguida: 22 V x 11 A = 4,752 W, y solo faltan 48. Ojos muy abiertos.
+**Qué se ve:** Noche 4. Acabas de atrapar su cuarta mentira seguida. A la derecha dice 22 V x 11 A, las lámparas lo convierten en 4,752 W, y solo faltan 48. Ojos muy abiertos.
 - ES: Solo tengo cuatro mentirosas. ¿Querías una QUINTA?
 - EN: I only have four liars. Did you want a FIFTH?
 
@@ -123,7 +123,7 @@ Cada captura existe dos veces, en español y en inglés: las mismas cartas, el m
 
 ## Para quien las toma
 
-Versión de desarrollo, al final de la dirección. `&lang=es` para español. Las cartas se cuentan desde la izquierda. Jugado con las reglas del 28 de diciembre de 2026: si cambian las reglas, cambian las cartas.
+Versión de desarrollo, al final de la dirección. `&lang=es` para español. Las cartas se cuentan desde la izquierda. Probado con las reglas del 28 de diciembre de 2026: de la 2 a la 8 ya se vieron en pantalla, la 1 solo se calculó con las reglas. Si cambian las reglas, cambian las cartas.
 
 `L4` quiere decir `lamps=toast,rose,mirror,disco,lava,moon,siren,chandelier`.
 

@@ -24,7 +24,7 @@ This is Lumi. She is holding five cards, and one of them is the Blackout. Take t
 
 [PICTURE: 01_safe_card]
 
-Two parts of her have hung a paper tag on a card, and both say the same sentence: "That one is the Blackout." Her mouth says it about the first card. Her antennae say it about the last one.
+Two parts of her have hung a paper tag on a card, and both tags say the same thing: "This card is the Blackout!" Her mouth says it about the first card. Her antennae say it about the last one.
 
 Which card is safe?
 
@@ -70,9 +70,9 @@ There is a thread in the forum for the mouths. So here is the question: what did
 
 **Please lie to me more**
 
-The lamps above the table have colors, and you can tell by her. A red one gives her mouth one more lie. Rose is for her eyes, mint for her antennae, violet for her wings.
+Most of the lamps above the table have a color, and you can tell by her. A red one gives her mouth one more lie. Rose is for her eyes, mint for her antennae, violet for her wings.
 
-So the more light you hang up, the more she lies. That sounds like a punishment. It is what you pay for.
+So the more color you hang up, the more she lies. That sounds like a punishment. It is what you pay for.
 
 [PICTURE: 04_caught]
 
@@ -80,7 +80,7 @@ Take an evening like this one. Night 4, eight lamps. Her mouth lies, and you tak
 
 "I only have four liars. Did you want a FIFTH?"
 
-You flip the switch, and 4,752 watts go to her head. Tonight she can take 4,800.
+You flip the switch, the lamps do the rest, and 4,752 watts go to her head. Tonight she can take 4,800.
 
 48 are missing.
 

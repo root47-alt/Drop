@@ -1,6 +1,6 @@
 # Twelve posts
 
-Ready to paste, for X, Bluesky, Reddit and TikTok. Numbers 1 to 10 have their day in the calendar of `../CHECKLIST.md`. Number 11 is for any night, number 12 for any day after the release.
+Ready to paste, for X, Bluesky, Reddit and TikTok. Numbers 1 and 7 to 10 have their day, it stands above each of them. Numbers 2 to 6 are for the weeks between the page and the demo. Number 11 is for any night, number 12 for any day after the release.
 
 Nobody looks at a post for longer than two seconds. So every post says first what you do in this game, and the joke comes out of that.
 
@@ -33,7 +33,7 @@ A card game where you follow the liar: she swears which card is bad, and when sh
 
 **Reddit, text**
 ```
-She holds six pictures and one Blackout. Before every card, parts of her point at one and say "that one is the Blackout": her mouth, her eyes, her antennae, her wings.
+She holds six pictures and one Blackout. Before every card, parts of her point at one and say "this card is the Blackout": her mouth, her eyes, her antennae, her wings.
 
 The honest ones point at the Blackout. The liars point at a card that cannot hurt you. So a lie is the best thing that can happen to you.
 

@@ -42,7 +42,7 @@ Every picture exists twice, in English and in Spanish: same cards, same moment.
 
 `04_caught`
 
-**To be seen:** Night 4. You have just caught her fourth lie in a row: 22 V x 11 A = 4,752 W, and only 48 are missing. Wide eyes.
+**To be seen:** Night 4. You have just caught her fourth lie in a row. At the right stands 22 V x 11 A, the lamps turn that into 4,752 W, and only 48 are missing. Wide eyes.
 - EN: I only have four liars. Did you want a FIFTH?
 - ES: Solo tengo cuatro mentirosas. ¿Querías una QUINTA?
 
@@ -123,7 +123,7 @@ Every picture exists twice, in English and in Spanish: same cards, same moment.
 
 ## For whoever takes them
 
-Development version, at the end of the address. `&lang=es` for Spanish. Cards are counted from the left. Played through with the rules of 28 December 2026: if the rules change, the cards change too.
+Development version, at the end of the address. `&lang=es` for Spanish. Cards are counted from the left. Tried with the rules of 28 December 2026: numbers 2 to 8 have been seen on a screen, number 1 was only worked out from the rules. If the rules change, the cards change too.
 
 `L4` stands for `lamps=toast,rose,mirror,disco,lava,moon,siren,chandelier`.
 

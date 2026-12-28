@@ -1,6 +1,6 @@
 # Doce publicaciones
 
-Listas para pegar, para X, Bluesky, Reddit y TikTok. Los números 1 a 10 tienen su día en el calendario de `../CHECKLIST.es.md`. El 11 es para cualquier noche y el 12, para cualquier día después del lanzamiento.
+Listas para pegar, para X, Bluesky, Reddit y TikTok. La 1 y de la 7 a la 10 tienen su día, que está escrito en cada una. De la 2 a la 6 son para las semanas entre la página y la demo. La 11 es para cualquier noche y la 12, para cualquier día después del lanzamiento.
 
 Nadie mira una publicación más de dos segundos. Por eso cada una dice primero qué se hace en este juego, y el chiste sale de ahí.
 
@@ -33,11 +33,11 @@ Un juego de cartas en el que sigues a la mentirosa: ella jura cuál carta es la 
 
 **Reddit, texto**
 ```
-Ella tiene seis imágenes y un Apagón. Antes de cada carta, partes de ella señalan una y dicen "esa es el Apagón": la boca, los ojos, las antenas, las alas.
+Ella tiene seis imágenes y un Apagón. Antes de cada carta, partes de ella señalan una y dicen "esta carta es el Apagón": la boca, los ojos, las antenas, las alas.
 
 Las honestas señalan el Apagón. Las mentirosas señalan una carta que no te puede hacer nada. O sea que una mentira es lo mejor que te puede pasar.
 
-Cada mentira que atrapas le da más fuerza a tu luz. Cuelga lámparas que se ayudan entre sí, baja el interruptor y toda esa luz se le va a la cabeza. Cuando ya tuvo suficiente, se queda dormida en tu mesa. Una partida son siete noches, de 20 a 30 minutos.
+Cada mentira que atrapas le da más fuerza a tu luz. Cuelga lámparas que se ayudan entre sí, baja el interruptor y toda esa luz se le sube a la cabeza. Cuando ya tuvo suficiente, se queda dormida en tu mesa. Una partida son siete noches, de 20 a 30 minutos.
 
 Las imágenes, la música, los textos y el programa se hicieron con herramientas de IA, bajo la dirección de una sola persona. Esa persona soy yo. La página también lo dice.
 

@@ -46,7 +46,7 @@ Una mujer polilla se te mete por la ventana a las 3 de la mañana y reparte las 
 
 Son las 3:04 de la mañana y una mujer polilla que se llama Lumi se mete por la ventana de un sexto piso. Saluda a las lámparas, luego a ti, y reparte las cartas. Tiene seis imágenes y un Apagón.
 
-Antes de cada carta, partes de ella señalan una y juran que esa es el Apagón: la boca, los ojos, las antenas, las alas. Algunas mienten, y una mentira es la mejor pista que hay, porque esa carta es segura. Cada mentira que atrapas le da más fuerza a tu luz. Detente a tiempo, baja el interruptor y toda esa luz se le va a la cabeza. Cuando se le llena la cabeza, se queda dormida en tu mesa a media palabra.
+Antes de cada carta, partes de ella señalan una y juran que esa es el Apagón: la boca, los ojos, las antenas, las alas. Algunas mienten, y una mentira es la mejor pista que hay, porque esa carta es segura. Cada mentira que atrapas le da más fuerza a tu luz. Detente a tiempo, baja el interruptor y toda esa luz se le sube a la cabeza. Cuando se le llena la cabeza, se queda dormida en tu mesa a media palabra.
 
 Entre noche y noche compras lámparas que se ayudan entre sí. La primera noche se duerme con 60 watts. En la séptima hacen falta 120,000.
 
@@ -54,7 +54,7 @@ Entre noche y noche compras lámparas que se ayudan entre sí. La primera noche 
 
 - **Una mentira es buena noticia.** La parte de ella que dice la verdad señala el Apagón. La que miente señala una carta que no te puede hacer nada.
 - **Se vale contar.** Cada parte de ella tiene cierto número de mentiras y de verdades. Una libreta te enseña lo que le queda. Cuando a una parte solo le quedan mentiras, ya lo sabes.
-- **Con más luz miente más.** También eso te conviene: cada mentira que atrapas es una pista y le da más fuerza a tu luz.
+- **Tus lámparas la hacen mentir más.** La mayoría tiene color, y cada una de esas le da una mentira más a una parte de ella. Te conviene: cada mentira es una pista, y cada mentira que atrapas le da más fuerza a tu luz.
 - **El Apagón no es el final.** Puedes decir una palabra, "¡Mía!" o "¡Tuya!". Con una de las dos, ella se lo queda. Sobre eso, partes de ella también opinan.
 - **Tú le dibujas la boca.** La primera vez que llegas a la cuarta noche, la lluvia le corrió la sonrisa y ella te da el labial. Usa tu dibujo hasta que termina la semana, haya quedado como haya quedado. Sin mouse eliges una de seis.
 - **Habla dormida.** Son 109 frases. Su boca pintada puede mentir. Lo que dice dormida siempre es verdad.
@@ -118,7 +118,7 @@ Puedes usar todas en artículos, videos y publicaciones sobre el juego. Por si t
 |---|---|
 | Idea y dirección | [NOMBRE O ESTUDIO] |
 | Herramientas | IA generativa para imágenes, música, sonidos, textos, traducción y programa |
-| Instrumentos | VCSL y VSCO 2 Community Edition (CC0), MuseScore_General y FluidR3 (licencia MIT) |
+| Instrumentos | VCSL y VSCO 2 Community Edition, de Versilian Studios (CC0), MuseScore General y FluidR3 (licencia MIT) |
 | Tipografías | Caveat Brush, Grenze Gotisch, Itim, Londrina Solid, New Rocker (SIL Open Font License 1.1) |
 
 © 2027 [NOMBRE DEL ESTUDIO]
