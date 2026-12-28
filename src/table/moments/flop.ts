@@ -3,6 +3,7 @@ import { TABLE } from '../../content/table.ts';
 import type { Event } from '../../rules/model.ts';
 import type { CardTable } from '../cardtable.ts';
 import { stepReached } from '../hud/headgauge.ts';
+import type { Place } from '../ways.ts';
 
 type Flops = Extract<Event, { type: 'she flops' }>;
 
@@ -16,6 +17,8 @@ export const FALL_MS = 170;
 const CRICKETS_MS = 1400;
 const MOST_FLAKES = 12;
 const NEXT_FLAKE_MS = 60;
+/** The wing that is nearer to your jar. From there nothing has to pass her face. */
+const HER_WING = { x: 1230, y: 330, w: 220, h: 190 };
 
 export async function flopDown(table: CardTable, { overload, dust }: Flops): Promise<void> {
   const { g, fan, partners, hud, mood, sounds, sleeper } = table;
@@ -54,9 +57,15 @@ export async function payDust({ g, hud, sounds }: CardTable, dust: number): Prom
   if (count) sounds.dustFalls();
   const flights = Array.from({ length: count }, async (_, nth) => {
     await g.wait(nth * NEXT_FLAKE_MS);
-    await hud.floats.fly('✦', [760 + ((nth * 137) % 400), 700], purse, 'dust', 460);
+    await hud.floats.fly('✦', flakeOnHerWing(nth), purse, 'dust', 460);
     hud.pockets.addDust(Math.floor(((nth + 1) * dust) / count) - Math.floor((nth * dust) / count));
     sounds.flakeLands(nth);
   });
   await Promise.all(flights);
 }
+
+/** They lie all over the wing, and no two of them on the same spot. */
+const flakeOnHerWing = (nth: number): Place => {
+  const { x, y, w, h } = HER_WING;
+  return [x + ((nth * 137) % w), y + ((nth * 83) % h)];
+};
