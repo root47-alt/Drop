@@ -49,11 +49,11 @@ describe('walking over the table', () => {
   });
 
   it('finds the notebook to the left of the words, and the tricks to the right', () => {
-    expect(beside('mine', 'left', duel)).toBe('eyes');
-    expect(beside('wings', 'right', duel)).toBe('mine');
-    expect(beside('yours', 'right', duel)).toBe('letter');
-    expect(beside('letter', 'left', duel)).toBe('yours');
-    expect(beside('mine', 'right', duel)).toBeUndefined();
+    expect(beside('mine', 'left', duel)[0]).toBe('eyes');
+    expect(beside('wings', 'right', duel)[0]).toBe('mine');
+    expect(beside('yours', 'right', duel)[0]).toBe('letter');
+    expect(beside('letter', 'left', duel)).toEqual(['yours']);
+    expect(beside('mine', 'right', duel)).toEqual([]);
   });
 
   it('walks through the notebook from top to bottom', () => {
@@ -61,17 +61,17 @@ describe('walking over the table', () => {
   });
 
   it('comes to what only says what it is where nothing more can be chosen', () => {
-    expect(beside('card 1', 'left', empty)).toBe('notebook');
-    expect(beside('switch', 'right', empty)).toBe('charge');
-    expect(beside('photo', 'right', withTricks)).toBe('charge');
-    expect(beside('card 3', 'right', empty)).toBe('charge'); // the switch cannot be used yet
-    expect(beside('mine', 'left', { ...duel, parts: [] })).toBe('notebook');
+    expect(beside('card 1', 'left', empty)).toEqual(['notebook']);
+    expect(beside('switch', 'right', empty)).toEqual(['charge']);
+    expect(beside('photo', 'right', withTricks)).toEqual(['charge']);
+    expect(beside('card 3', 'right', empty)).toEqual(['charge']); // the switch cannot be used yet
+    expect(beside('mine', 'left', { ...duel, parts: [] })).toEqual(['notebook']);
   });
 
-  it('goes up and down there, and back to the cards', () => {
+  it('goes up and down there, and back to the cards or to the switch', () => {
     expect(rowsFrom('notebook', empty)).toEqual([['night'], ['notebook']]);
     expect(rowsFrom('charge', withTricks)).toEqual([['dust'], ['charge']]);
-    expect(beside('night', 'right', empty)).toBe('card 1');
-    expect(beside('dust', 'left', empty)).toBe('card 3');
+    expect(beside('night', 'right', empty)[0]).toBe('card 1');
+    expect(beside('dust', 'left', empty)).toEqual(['switch', 'card 3']);
   });
 });

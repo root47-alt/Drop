@@ -83,7 +83,7 @@ class Asking implements Waiting {
       onLeave: () => this.lookAway(),
       onPressCard: (card) => this.takeOrAim(card),
       onPressLamp: (socket) => this.pressLamp(socket),
-      onPressInVain: () => this.nav.nod(0, 5),
+      onPressInVain: () => this.eyes.nod(),
     });
     this.root.append(...spots.all);
     return spots;
@@ -137,6 +137,7 @@ class Asking implements Waiting {
     else {
       this.nav.focus(null);
       if (this.isFinger) this.eyes.wander(p);
+      this.eyes.nod();
       pokeHer(this.table, p);
     }
     return true;

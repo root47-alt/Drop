@@ -16,6 +16,8 @@ export interface Waiting {
   stepBack: () => void;
 }
 
+const NOTHING_TO_EXPLAIN = { around: { up: [], left: [], right: [] }, pictures: [] } as const;
+
 /** Number keys lift a card, or one of the two words. The same number again takes it. */
 const NUMBERS: readonly Key[] = ['n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'n7', 'n8', 'n9'];
 
@@ -50,15 +52,20 @@ export class Keys {
     const { cards, lamps, pictures, around } = this.waiting.spots;
     const { words, parts, gifts } = this.waiting.duel ?? { words: cards, parts: [], gifts: [] };
     return {
-      around,
+      ...(this.stopsAtTheEnd ? NOTHING_TO_EXPLAIN : { around, pictures }),
       lamps,
       gifts: gifts.map((socket) => lamps[socket]),
       tricks: pockets.buttons,
       middle: words,
       lever: meter.lever,
       parts,
-      pictures,
     };
+  }
+
+  /** Whoever holds an arrow down wants to get to the switch or to the last card, and not past them. */
+  private get stopsAtTheEnd(): boolean {
+    const { table, waiting, nav } = this;
+    return table.g.input.repeats && !waiting.spots.explaining.some((thing) => thing === nav.el);
   }
 
   private stepBack(): void {
@@ -67,9 +74,10 @@ export class Keys {
   }
 
   private stepAside(towards: Dir): boolean {
-    const next = this.waiting.doubt.isOpen ? undefined : beside(this.nav.el, towards, this.onTheTable);
-    if (next && this.nav.open(next)) this.nav.focus(next);
-    return this.nav.el === next;
+    const others = this.waiting.doubt.isOpen ? [] : beside(this.nav.el, towards, this.onTheTable);
+    const next = others.find((thing) => this.nav.open(thing));
+    if (next) this.nav.focus(next);
+    return !!next;
   }
 
   /**
