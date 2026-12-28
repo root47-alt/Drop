@@ -91,7 +91,10 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     partners.catchUp(run);
     mood.rest();
     if (!isDarkCard(run)) signs.contact(true); // nobody points in the dark
-    if (shuffled) await fan.shuffle(run.table.fan);
+    if (shuffled) {
+      hud.say(g.tr(TABLE.shuffles));
+      await fan.shuffle(run.table.fan);
+    }
     hud.slips.show(run.table.slips);
     const fresh = shuffled ? claims : fan.keepTags(claims);
     fan.makeRoom(claims);

@@ -75,18 +75,28 @@ export const ENDLESS: readonly NightText[] = [
 /** Seeds are whole numbers below this one. */
 const SEEDS = 2 ** 31;
 
-/** Which night: the `night` of a run from 0 on, and whether she comes for it `again` because she stayed awake. */
-type WhichNight = Pick<Run, 'seed' | 'night' | 'again'>;
+/**
+ * Which night: the `night` of a run from 0 on, and whether she comes for it `again` because she stayed awake.
+ * With enough spare fuses she does so more than once, and only the number of `rounds` so far tells it.
+ */
+interface WhichNight extends Pick<Run, 'seed' | 'night' | 'again'> {
+  stats?: Pick<Run['stats'], 'rounds'>;
+}
+
+/** Each time she comes for the same night she has trained with something else. Two rounds or more lie between any two times. */
+const timesBefore = ({ again, stats }: WhichNight, versions: number): number =>
+  again ? 1 + (Math.floor((stats?.rounds ?? 0) / 2) % (versions - 1)) : 0;
 
 /**
  * The texts of a night. They hang on the cards of the run and not on chance, because Watt's paper, the card at the
  * table and her first line are three parts of one story.
  */
-export function nightText({ seed, night, again }: WhichNight): NightText {
+export function nightText(which: WhichNight): NightText {
+  const { seed, night } = which;
   const isInTheWeek = night < WEEK.length;
   const versions = isInTheWeek ? WEEK[night] : ENDLESS;
   const first = isInTheWeek ? Math.floor(seed / wheel(night)) : seed + night;
-  return versions[(first + Number(again)) % versions.length];
+  return versions[(first + timesBefore(which, versions.length)) % versions.length];
 }
 
 /** The seed turns the versions like the wheels of a counter: the first night moves with every step, the last one hardly ever. */
@@ -101,5 +111,5 @@ export function seedThatTells(versions: readonly number[], chance: number): numb
 }
 
 /** The same for the paper on Watt's counter, while the run stands between two nights. */
-export const tomorrowsText = ({ seed, night, again }: WhichNight): NightText =>
-  nightText({ seed, night: again ? night : night + 1, again });
+export const tomorrowsText = (which: WhichNight): NightText =>
+  nightText({ ...which, night: which.again ? which.night : which.night + 1 });

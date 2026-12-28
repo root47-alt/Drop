@@ -1,7 +1,16 @@
 /** Keeps the books of a player: what happens in a run, and what is left of it when it is over. */
 import type { DeedId } from './deeds.ts';
 import { alsoEarnedBy, endingOf, type EndingId } from './endings.ts';
-import { deedsOf, goalsFor, goalsOf, nearestGoal, rewardOf, type Goal, type Reward } from './goals.ts';
+import {
+  deedsOf,
+  fullGoals,
+  goalsFor,
+  goalsOf,
+  nearestGoal,
+  rewardOf,
+  type Goal,
+  type Reward,
+} from './goals.ts';
 import { LAMP_IDS, type LampId } from './lamps.ts';
 import type { Event, Part, Run } from './model.ts';
 import {
@@ -92,13 +101,13 @@ export function keepBooks(before: Profile, run: Run, events: readonly Event[] = 
   noteLiars(running, events);
   profile.nightsWon += events.filter(({ type }) => type === 'she flops').length;
   // Some deeds count over all runs, so they come last.
-  noteDeeds(profile, running, run);
+  noteDeeds(profile, running, deedsOf(run, profile, running.goals));
   return profile;
 }
 
 /** What a deed has brought is shown at once, so from now on this player knows it. */
-function noteDeeds(profile: Profile, running: Running, run: Run): void {
-  const done = addNew(profile.deeds, deedsOf(run, profile, running.goals));
+function noteDeeds(profile: Profile, running: Running, deeds: readonly DeedId[]): void {
+  const done = addNew(profile.deeds, deeds);
   running.done.push(...done);
   for (const { lamps, tricks } of done.map(openedBy)) {
     see(profile.lamps, lamps);
@@ -201,6 +210,7 @@ function noteEnding(profile: Profile, running: Running, run: Run): Ended {
 export function closeBooks(before: Profile, run: Run): Profile {
   const profile = keepBooks(before, run);
   const running = profile.running!;
+  noteFullGoals(profile, running);
   const { plan, isPractice } = running;
   if (isPractice) return profile;
   if (plan.day) noteDay(profile, plan.day, run);
@@ -211,6 +221,12 @@ export function closeBooks(before: Profile, run: Run): Profile {
   if (!running.counted) countRun(profile, run);
   running.counted = true;
   return profile;
+}
+
+/** Other goals move up now. Whatever this player has reached long ago comes with the run that has made room for it. */
+function noteFullGoals(profile: Profile, running: Running): void {
+  for (let full = fullGoals(profile); full.length; full = fullGoals(profile))
+    noteDeeds(profile, running, full);
 }
 
 function countRun(profile: Profile, run: Run): void {

@@ -142,6 +142,7 @@ Good human players are about as strong as `builder` and `expert`.
 
 - `node tools/run/measure.ts 200 builder expert tariff=3` who wins how often, night by night. `limits=60,240,...` tries other limits, `start=birthday` another string, `measure.ts 400 lamps` compares runs with and without every lamp
 - `node tools/run/lamps.ts` what every lamp is worth in strings that people really hang up, against a plain bulb
+- `node tools/run/picks.ts 100 builder` which lamps good buyers take when they can pay them, and how often they win with them: is a price right?
 - `node tools/run/strings.ts` searches for strings of lamps that are far too strong
 - `node tools/run/rounds.ts 40 builder` risks, words, how fast the light grows, and how often a night is won before the last card
 - `node tools/run/deeds.ts 40` how far a run gets in everything a deed asks for

@@ -35,7 +35,7 @@ export async function startPage(g: Game): Promise<void> {
 }
 
 /** The question stands beside the list of goals, not below it. */
-const HEADING = { wide: 566, high: 66 };
+const HEADING = { wide: 470, high: 66 };
 /** The list of goals ends above the slip. */
 const GOALS_HIGH = 690;
 /** The moth sits on the right end of the chosen tag, where it covers no lamp and no word. */

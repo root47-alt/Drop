@@ -44,7 +44,7 @@ export class ShopRoom implements Lights {
     private readonly g: Game,
     private readonly strand: Strand,
     private readonly painting: Tex,
-    private readonly sign: NeonSign,
+    readonly sign: NeonSign,
   ) {}
 
   static async open(g: Game, strand: Strand): Promise<ShopRoom> {

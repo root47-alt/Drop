@@ -2,7 +2,21 @@
 .sp-good {
   position: absolute;
   top: 724px;
-  height: 348px;
+  height: 352px;
+  /* A long paper grows upwards, or its end would be out of the picture. It pushes the thing and its price up. */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+}
+.sp-top {
+  position: relative;
+  flex: none;
+  height: 138px;
+}
+.sp-below {
+  flex: none;
+  min-height: 214px;
 }
 .sp-good.the-trick {
   left: 702px;
@@ -31,19 +45,47 @@
   height: 124px;
   background: center bottom / contain no-repeat;
 }
+/* It ends where the paper of the next thing begins: that one may be tall. */
 .sp-good .sp-tag {
-  left: 142px;
+  left: 119px;
   top: 58px;
 }
 .sp-good.the-fuse .sp-thing {
   left: 0;
 }
 .sp-good.the-fuse .sp-tag {
-  left: 108px;
+  left: 92px;
 }
 .sp-good.the-others .sp-thing {
   left: 20px;
   width: 116px;
+}
+/* A kiss of hers under a glass bell, in front of his sign, between the two halves of your string. Its paper stands beside it. */
+.sp-good.the-kiss {
+  left: 706px;
+  top: 0;
+  width: 508px;
+  height: 236px;
+  flex-direction: row;
+  align-items: flex-end;
+}
+.the-kiss .sp-top {
+  width: 146px;
+  height: 236px;
+}
+.the-kiss .sp-below {
+  flex: 1;
+  min-height: 0;
+}
+.the-kiss .sp-thing {
+  left: 4px;
+  top: 2px;
+  width: 136px;
+  height: 158px;
+}
+.sp-good.the-kiss .sp-tag {
+  left: 4px;
+  top: 148px;
 }
 /* It grows to the left: on the right hangs what Watt has to say. */
 .sp-good.the-others .sp-tag {
@@ -54,15 +96,9 @@
   padding-inline: 24px;
 }
 .sp-good .sp-paper {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 138px;
   padding: 28px 26px 32px;
   min-height: 100px;
   text-align: center;
-  /* A long one grows upwards, or its end would be out of the picture. */
-  translate: 0 min(0px, 214px - 100%);
 }
 .sp-good .sp-name {
   font-size: 34px;

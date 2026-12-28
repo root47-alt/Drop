@@ -1,5 +1,6 @@
 /** What you see and hear for everything that can be done at the counter. The rules are through with it by then: nobody decides anything here. */
 import type { LampForSale } from '../../content/watt.ts';
+import { kissPrice } from '../../rules/kisses.ts';
 import type { Choice, Run } from '../../rules/model.ts';
 import type { Counter } from './counter.ts';
 import type { Flying } from './flights.ts';
@@ -7,7 +8,7 @@ import { LampView } from './lampview.ts';
 import { OFFER_SIZE } from './offers.ts';
 import { DRAWER, SLOT } from './till.ts';
 
-/** `before` is the run as it was, `from` the place of a lamp that you hold in your hand. */
+/** `before` is the run as it was, `from` the place of what you hold in your hand: a lamp of yours, or a kiss under glass. */
 export function showDeal(counter: Counter, choice: Choice, before: Run, from?: Flying): void {
   switch (choice.do) {
     case 'buy lamp':
@@ -25,7 +26,7 @@ export function showDeal(counter: Counter, choice: Choice, before: Run, from?: F
     case 'buy fuse':
       return showFuse(counter, before);
     case 'buy kiss':
-      return pay(counter, before);
+      return showKiss(counter, before, choice.socket, from);
     case 'choose note':
       return showNote(counter);
   }
@@ -108,6 +109,16 @@ function showFuse(counter: Counter, before: Run): void {
     table.sounds.intoPocket();
     pockets.fill();
   });
+}
+
+/** The glass bell flies to the lamp that you have chosen, and its kiss stays there. */
+function showKiss(counter: Counter, before: Run, socket: number, from?: Flying): void {
+  const { watt, goods, flights, mine, table } = counter;
+  const { place, size } = from ?? { place: goods.all.kiss.place, size: 1 };
+  const [bell, lamp] = [goods.all.kiss.copy(), table.strand.at(socket)];
+  pay(counter, before);
+  watt.sellsKiss(kissPrice(before));
+  void mine.getKiss(socket, () => flights.carry(bell, place, lamp, 0.35, size));
 }
 
 /** You have thought again about tomorrow. */

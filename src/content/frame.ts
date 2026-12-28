@@ -25,7 +25,7 @@ export const TITLE = {
 };
 
 export const START = {
-  heading: t('Which string of lights tonight?', '¿Qué luces ponemos hoy?'),
+  heading: t('Which lights tonight?', '¿Qué luces ponemos hoy?'),
   tariff: t('Tariff {n}', 'Tarifa {n}'),
   andBefore: t('and all the ones before', 'y todas las anteriores'),
   tariffLocked: t(
@@ -72,8 +72,6 @@ export const RESULT = {
   short: t('{watts} short', 'faltaron {watts}'),
   mostWatts: t('the most you gave her at once', 'lo más que le diste de una vez'),
   liesCaught: t('Lies you caught', 'Mentiras que atrapaste'),
-  fooledYou: t('Fooled you most', 'Lo que más te engañó'),
-  nobodyFooled: t('Nothing about her fooled you.', 'Nada de ella te engañó.'),
   record: t('Record!', '¡Récord!'),
   inARow: t('{n} runs won in a row', '{n} partidas ganadas seguidas'),
   /** Of the run of the day only the first try counts. One line each. */
@@ -91,7 +89,6 @@ export const RESULT = {
   /** Lamps that were yours for the first time. */
   newOnYourWall: t('New on your wall', 'Nuevas en tu pared'),
   nearly: t('So close', 'Por poquito'),
-  forNextTime: t('For next time', 'Para la próxima'),
   count: t('{have} of {need}', '{have} de {need}'),
   /** For somebody who has done all deeds. Every lamp gets a moon when a run is won with it. */
   moons: t('Moons', 'Lunas'),
@@ -108,10 +105,6 @@ export const RESULT = {
   stayUp: t('Endless nights', 'Noches sin fin'),
   /** The paper about it, as soon as you touch the button. */
   notTired: t('Not tired yet?', '¿Aún sin sueño?'),
-  stayUpWhy: t(
-    'Night 8, 9, 10 ... Keep your lamps and see how far you get.',
-    'Noche 8, 9, 10... Conserva tus lámparas y ve hasta dónde llegas.',
-  ),
 };
 
 export const NOTE = {
@@ -126,9 +119,6 @@ export const COLLECTION = {
   her: t('Her', 'Ella'),
   isNew: t('new', 'nueva'),
   unknown: t('Nobody has seen it yet', 'Nadie la ha visto aún'),
-  needsDeed: t('What brings it here:', 'Lo que la trae aquí:'),
-  askWatt: t('Watt has it now and then.', 'Watt la tiene de vez en cuando.'),
-  neverOwned: t('You have seen it, but it was never yours.', 'La has visto, pero nunca fue tuya.'),
   /** A run was won while this lamp hung on the string. The moon in front of the words grows with the tariff. */
   sleptUnder: t('Tariff {n}: you have won a run with it.', 'Tarifa {n}: ganaste una partida con ella.'),
   notYetUnder: t('You have not won a run with this one yet.', 'Con esta todavía no has ganado una partida.'),

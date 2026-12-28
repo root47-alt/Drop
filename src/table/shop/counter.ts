@@ -26,6 +26,7 @@ import { Till } from './till.ts';
 import { Tomorrow } from './tomorrow.ts';
 import { Watt } from './watt.ts';
 import { wayOut } from './wayout.ts';
+import type { WhichLamp } from './whichlamp.ts';
 import { Wishes } from './wishes.ts';
 
 /** You come out of the dark, and Watt turns on his light. */
@@ -34,8 +35,8 @@ const LIGHT_ON_MS = 300;
 const LIGHT_OUT_MS = 170;
 /** Nobody can see something new and want it in less time, also with a mouse. */
 const A_LOOK_MS = 450;
-/** After these something else lies where your hand is: the next thing for sale. */
-const BUYING: readonly Choice['do'][] = ['buy lamp', 'buy trick', 'buy sticker', 'buy fuse', 'reroll'];
+/** After everything else that you can do here, something new lies where your hand is. */
+const NOTHING_NEW: readonly Choice['do'][] = ['sell', 'swap', 'choose note'];
 
 export class Counter {
   readonly el = h('div.sp');
@@ -50,13 +51,15 @@ export class Counter {
   readonly flights: Flights;
   /** Your pictures, while you choose one for a sticker. */
   album: Album | null = null;
+  /** While you choose a lamp for a kiss under glass. */
+  whichLamp: WhichLamp | null = null;
   readonly tomorrow: Tomorrow;
   private readonly newspaper: Newspaper;
   private readonly fuseArrow = new FuseArrow();
   private readonly wayOut: HTMLElement;
   private readonly hand: Hand;
   private readonly hints: Hints;
-  private readonly nav: Nav;
+  readonly nav: Nav;
   private readonly walkBack: () => void;
   private leave: (choice: Choice) => void = () => {};
   private readonly tick = (dt: number): void => this.update(dt);
@@ -83,7 +86,8 @@ export class Counter {
     this.offers = new Offers(g, pictures, (offer) => wishes.lamp(offer));
     this.goods = new Goods(g, (name) => wishes.good(name));
     this.mine = new MyString(table, (socket) => {
-      if (!this.onlyLooks(this.mine.sockets[socket])) this.hand.press(socket);
+      if (!this.grace.counts() || this.onlyLooks(this.mine.sockets[socket])) return;
+      (this.whichLamp ?? this.hand).press(socket);
     });
     this.till = new Till(g, sounds);
     this.watt = new Watt(g, run, this.till);
@@ -115,9 +119,10 @@ export class Counter {
   }
 
   private navigate(): Nav {
-    const { trick, sticker, fuse, others } = this.goods.all;
+    const { trick, sticker, fuse, others, kiss } = this.goods.all;
     const places: Places = {
       onYourString: this.mine.sockets,
+      kiss: kiss.el,
       newspaper: this.newspaper.el,
       onTheCable: this.offers.all.map(({ el }) => el),
       inYourPockets: () => this.pockets.things,
@@ -199,13 +204,13 @@ export class Counter {
 
   // ------------------------------------------------------------------ what happens
 
-  /** The rules do it at once. Things fly afterwards, and nobody waits for them. `from` is where a lamp in your hand is now. */
+  /** The rules do it at once. Things fly afterwards, and nobody waits for them. `from` is where the thing in your hand is now. */
   perform(choice: Choice, from?: Flying): void {
     const before = structuredClone(this.run);
     void this.table.perform(choice);
     showDeal(this, choice, before, from);
     this.refresh();
-    if (BUYING.includes(choice.do)) this.grace.begin(A_LOOK_MS);
+    if (!NOTHING_NEW.includes(choice.do)) this.grace.begin(A_LOOK_MS);
   }
 
   /** Brings prices, papers and lamps up to date. */
@@ -214,6 +219,7 @@ export class Counter {
     this.goods.show(this.run);
     this.mine.show();
     this.fuseArrow.show(this.run);
+    this.room.sign.isOff = this.run.shop!.hasKiss;
     this.hints.refresh();
   }
 
@@ -236,7 +242,8 @@ export class Counter {
     this.till.update(dt);
     this.hand.update(dt);
     this.album?.update(dt);
-    this.hints.look(this.hand.isFull ? null : this.nav.el);
+    this.whichLamp?.update(dt);
+    this.hints.look(this.hand.isFull ? null : (this.whichLamp ?? this).nav.el);
     this.room.lamps = this.offers.lights;
   }
 
