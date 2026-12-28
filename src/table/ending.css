@@ -18,23 +18,23 @@
   /* The middle of the painting. It stands in the middle of the screen as long as it fills it. */
   transform-origin: 690px 412px;
   translate: 0 85px;
-  transform: scale(1.62);
+  scale: 1.62;
   transition:
-    transform 22s linear,
+    scale 22s linear,
     translate 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .ed.on .ed-photo {
-  transform: scale(1.51);
+  scale: 1.51;
 }
 .ed.talks .ed-photo {
   translate: 0 calc(85px - var(--higher));
 }
 /* Here her arms reach down to the words: it does not come so close. */
 .ed.high .ed-photo {
-  transform: scale(1.515);
+  scale: 1.515;
 }
 .ed.on.high .ed-photo {
-  transform: scale(1.5);
+  scale: 1.5;
 }
 /* As long as it fills the screen, it has no edge. */
 .ed:not(.is-photo) .ed-photo .rim {
@@ -42,10 +42,10 @@
 }
 .ed.is-photo .ed-photo {
   translate: none;
-  transform: rotate(-1.6deg);
-  transition:
-    transform 0.62s cubic-bezier(0.25, 1.35, 0.45, 1),
-    translate 0.62s cubic-bezier(0.25, 1.35, 0.45, 1);
+  scale: 1;
+  rotate: -1.6deg;
+  transition: 0.62s cubic-bezier(0.25, 1.35, 0.45, 1);
+  transition-property: translate, scale, rotate;
 }
 
 .ed-stroke {

@@ -2,7 +2,7 @@
  * She has fallen asleep on the table and talks in her sleep: one sentence, in small letters, always true.
  * It appears on the table in front of her, in the dust from her wings. Every sentence is kept in the notebook.
  */
-import { MUMBLES } from '../../content/mumbles.ts';
+import { DEEP_FROM, MUMBLES } from '../../content/mumbles.ts';
 import { h } from '../../engine/dom.ts';
 import type { RGB } from '../../engine/gfx.ts';
 import type { T } from '../../engine/i18n.ts';
@@ -23,17 +23,22 @@ const TO_READ = { atLeast: 1.3, perLetter: 0.035 };
 const FADE = 0.7;
 const DUST: RGB = [0.86, 1, 0.72];
 
-/** The sentence that she has not said for the longest time. The notebook remembers it. */
-export function nextMumble(g: Game): T {
-  const { id, write } = g.bag('mumble', MUMBLES)!;
+/** The sentence that she has not said for the longest time, or the deep one. The notebook remembers it. */
+export function nextMumble(g: Game, isDeep = false): T {
+  const sentences = MUMBLES.filter(({ deep }) => deep === isDeep);
+  const { id, write } = g.bag(isDeep ? 'mumble.deep' : 'mumble', sentences)!;
   g.data.profile = hearMumble(g.data.profile, id);
   g.store();
   return write;
 }
 
-/** `more` are seconds on top, if there is something else to read at the same time. */
-export async function talkInHerSleep({ g, hud, sleeper, sounds }: CardTable, more = 0): Promise<void> {
-  const text = h('p', null, lettered(g.tr(nextMumble(g))));
+/** `overload`: how much light she has had. `more` are seconds on top, if there is something else to read at the same time. */
+export async function talkInHerSleep(
+  { g, hud, sleeper, sounds }: CardTable,
+  overload: number,
+  more = 0,
+): Promise<void> {
+  const text = h('p', null, lettered(g.tr(nextMumble(g, overload >= DEEP_FROM))));
   const el = h('div.tb-asleep', null, text);
   hud.el.append(el);
   el.classList.toggle('long', rowsOf(text).length > MOST_ROWS);

@@ -1,25 +1,23 @@
 /** What Watt says, and when. You never see him: his till prints it. He remembers what you have done this evening. */
 import { SHOP } from '../../content/shop.ts';
+import { FUSE_LINES, LAMP_LINES, type LampForSale, STICKER_LINES, TRICK_LINES } from '../../content/watt.ts';
 import {
+  AFTER_THE_WEEK_LINES,
   BELL_LINE,
+  BRIGHT_LINES,
   FIRST_LINE,
-  FUSE_LINE,
-  LAMP_LINES,
-  LAST_EVENING_LINE,
+  LAST_EVENING_LINES,
   LAST_LAMP_LINE,
-  type LampForSale,
   NO_CREDIT_LINES,
   NOTE_LINES,
   OTHERS_LINES,
-  POCKETS_FULL_LINE,
+  POCKETS_FULL_LINES,
   QUICK_RETURN_LINE,
   SELLING_LINES,
-  SOBER_LINE,
-  STICKER_LINES,
-  STRING_FULL_LINE,
-  TRICK_LINES,
+  SOBER_LINES,
+  STRING_FULL_LINES,
   WELCOME_LINES,
-} from '../../content/watt.ts';
+} from '../../content/wattchat.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import { lampKind, type LampId } from '../../rules/lamps.ts';
@@ -32,13 +30,17 @@ import type { Till } from './till.ts';
 
 /** That often you can ring the bell in one evening before he says something about it. */
 const MANY_RINGS = 4;
+/** So many times over what she can take, and the light was seen in the whole street. */
+const BRIGHT = 20;
+/** After the week that often he says something about it. */
+const AFTER_THE_WEEK = 0.5;
 
 /** Why you cannot have something. */
 export type Refusal = 'no dust' | 'no socket' | 'no pocket';
 const REFUSALS: Record<Refusal, readonly T[]> = {
   'no dust': NO_CREDIT_LINES,
-  'no socket': [STRING_FULL_LINE],
-  'no pocket': [POCKETS_FULL_LINE],
+  'no socket': STRING_FULL_LINES,
+  'no pocket': POCKETS_FULL_LINES,
 };
 
 export class Watt {
@@ -52,9 +54,13 @@ export class Watt {
 
   welcomes(): void {
     const { g, run } = this;
-    if (run.again) this.say(SOBER_LINE);
-    else if (run.night === NIGHTS - 2) this.say(LAST_EVENING_LINE);
+    if (run.again) this.say(this.oneOf('sober', SOBER_LINES));
+    else if (run.night === NIGHTS - 2) this.say(this.oneOf('last evening', LAST_EVENING_LINES));
     else if (g.first('shop.welcome')) this.say(FIRST_LINE);
+    // The light of last night is still in her head.
+    else if (run.head >= BRIGHT * run.limit) this.say(this.oneOf('bright', BRIGHT_LINES));
+    else if (run.stats.won && Math.random() < AFTER_THE_WEEK)
+      this.say(this.oneOf('after', AFTER_THE_WEEK_LINES));
     else this.say(this.oneOf('welcome', WELCOME_LINES));
   }
 
@@ -66,16 +72,16 @@ export class Watt {
 
   sellsTrick(id: TrickId): void {
     const { name, price } = trickKind(id);
-    this.say(TRICK_LINES[id], name, `${price}`);
+    this.say(this.oneOf(`trick.${id}`, TRICK_LINES[id]), name, `${price}`);
   }
 
   sellsSticker(id: StickerId): void {
     const { name, price } = stickerKind(id);
-    this.say(STICKER_LINES[id], name, `${price}`);
+    this.say(this.oneOf(`sticker.${id}`, STICKER_LINES[id]), name, `${price}`);
   }
 
   sellsFuse(): void {
-    this.say(FUSE_LINE, SHOP.fuse, `${FUSE_PRICE}`);
+    this.say(this.oneOf('fuse', FUSE_LINES), SHOP.fuse, `${FUSE_PRICE}`);
   }
 
   /** One of yours. */

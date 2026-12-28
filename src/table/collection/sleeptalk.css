@@ -18,7 +18,8 @@
   font: 400 42px/0.94 var(--hand);
 }
 .co-sign {
-  width: 60px;
+  flex: 0 1 60px; /* fourteen in one row still fit */
+  min-width: 0;
   height: 72px;
   display: grid;
   place-content: center;

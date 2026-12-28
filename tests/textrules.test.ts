@@ -36,4 +36,10 @@ describe('the checker of the texts', () => {
     expect(problems('label', 'She is drunk.', 'Está mareada.')).toContain('forbidden word: drunk');
     expect(problems('label', 'Nice \u{1F600}', 'Bien')).toContain('emoji');
   });
+
+  it('knows Spanish words that end in an accent, and whole words only', () => {
+    expect(problems('label', 'Hello, you.', 'Hola, bebé.')).toContain('forbidden word: bebé');
+    expect(problems('label', 'She caught one.', 'Cachó una.')).toContain('forbidden word: Cachó');
+    expect(problems('label', 'My cheeks!', '¡Mis cachetes!')).toBe('');
+  });
 });

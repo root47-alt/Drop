@@ -81,7 +81,7 @@ In the second week the same places, one step further each time (she does it on p
 - **Dares and house rules:** no SWITCH under the table, didn't RAISE you like this, put on a SWEATER (is that WOOL), looked COLD (so Mommy took the BLANKET), careful, it's HOT (a BULB under it), two of them should MEET (and what does Mommy wear).
 - **Phone:** you never CALL, no, YOU hang up (to the lamp), you shouldn't have (your last ONE percent), Mommy worries, has it EATEN (send a PICTURE), be HONEST with Mommy, text when you get HOME (you are home), never talk to STRANGERS (that's how Mommy got IN), you'd lose your BULBS if they weren't screwed IN, some ME time (on your ceiling), you'll ruin your EYES (put a LIGHT on), it FOLLOWED me home (a candle), did it ask for MOMMY (the umbrella).
 - **Presents:** you are NOT going out like THAT (to the lamp, in its scarf).
-- **The card table** (`src/content/barks/`): saying this ONCE, look both WAYS, wash your hands (touching the TRUTH), fresh out of the SLEEVE, wake UP (three in the MORNING), do you want a DRAWING, are those ears or DECORATION, what part of 'THAT one', said HOT (and what did you do), nobody listens to MOMMY, only points because she LOVES you, loves you whatever you pick (she'll LAUGH), ask your LAMP, new BATTERIES ("ponte las PILAS"), don't cry (a POCKET light), my hand is not a HOTEL, nothing to say (MANNERS), room for DESSERT, talk with your HEAD full, didn't even CHEW, it's still RAW, and ANOTHER thing, putting it on the FRIDGE, is the dark FREE, hold the door for a fridge (not one THANK you), an umbrella in the HOUSE, don't play with your light (HUNGRY), nobody leaves the table until Mommy says SO, sit up straight (LAMP), stay inside the LINES, use your words, light bulbs grow on TREES, wings GROUNDED, blow on it, there there, you'll poke a LAMP, when nobody LISTENS, not CARRYING it home, who tells the LAMPS, we need to TALK, you live like this, is that Mommy's LIPSTICK, can't be bribed (is there MORE), loves you ANYWAY (wrong word), telling MOMMY (...Oh), go dust something (not MOMMY), wipe your hand on MOMMY, how you pick a melon (a LAMP), you'll wake the FILAMENT, did you try saying PLEASE (to a switch), don't be scared of the DAR (and there the light goes out).
+- **The card table** (`src/content/barks/`): saying this ONCE, look both WAYS, wash your hands (touching the TRUTH), fresh out of the SLEEVE, wake UP (three in the MORNING), do you want a DRAWING, are those ears or DECORATION, what part of 'THAT one', said HOT (and what did you do), nobody listens to MOMMY, only points because she LOVES you, loves you whatever you pick (she'll LAUGH), ask your LAMP, new BATTERIES ("ponte las PILAS"), don't cry (a POCKET light), my hand is not a HOTEL, nothing to say (MANNERS), room for DESSERT, talk with your HEAD full, didn't even CHEW, it's still RAW, and ANOTHER thing, putting it on the FRIDGE, is the dark FREE, hold the door for a fridge (not one THANK you), an umbrella in the HOUSE, don't play with your light (HUNGRY), nobody leaves the table until Mommy says SO, sit up straight (LAMP), stay inside the LINES, use your words, light bulbs grow on TREES, wings GROUNDED, blow on it, there there, you'll poke a LAMP, when nobody LISTENS, not CARRYING it home, who tells the LAMPS, we need to TALK, you live like this, is that Mommy's LIPSTICK, can't be bribed (is there MORE), loves you ANYWAY (wrong word), telling MOMMY (...Oh), go dust something (not MOMMY), wipe your hand on MOMMY, how you pick a melon (a LAMP), you'll wake the FILAMENT, did you try saying PLEASE (to a switch), don't be scared of the DAR (and there the light goes out), in one ear and out the other (DRAFTY), next time she brings a SIGN (with an ARROW), lost bigger ones behind the SOFA, her SUPPER (your light), made a mistake ONCE, what you get for FEEDING it (a card), no dust from STRANGERS (to her own parts), READ before we shout, back in the FRIDGE (the Blackout), eyes bigger than her HEAD, take the cards AWAY from this one, didn't even TASTE it, out of the oven too EARLY, do you iron your SOCKS, finished the whole CAKE, do the WINDOWS next, telling MOMMY that it's late, had SNACKS planned, dust in her eye (a framed kiss). Watt: wipe your FEET.
 - **Title and pause:** your cards under a PLATE, kept your chair warm (with her FEET), do as Mommy SAYS, sees herself in you, take a JACKET.
 **In Spanish** do not translate the sentence, take the one a Latin American mother says: "sana, sana, colita de RANA" when she kisses a bulb better (night 4), "mientras vivas bajo mis LUCES" (night 3), "mujer PREVENIDA vale por DOS" (night 5), "¡hay cartas en la CASA!" and "¿estas son HORAS de llegar?" (night 6), "la CHANCLA" (Insomnia). *Mi cielo* is also a sky: night 6 uses it. Everywhere else too: every language has its own mother.
 
@@ -92,10 +92,12 @@ People hear these lines on fifty evenings. So a line is **short, surprising, nev
 |---|---|---|
 | Short lines ("barks") | `barks.ts`, `barks/` | Sorted by moment and by how dizzy she is: `cool`, `giggly`, `dizzy`, or `always`. |
 | A lamp does something for the first time | `barks/lamps.ts` | One line for each lamp. The few without one are quiet on purpose. |
-| Nights | `nights.ts`, `nights/week.ts` | Five versions of every night. One small story in three places: `training` on Watt's paper the evening before, `arrival` on the card at the table, `hello` from her mouth. |
-| In her sleep | `mumbles.ts` | One sentence in lowercase, always true. The notebook collects them, so an `id` never changes. |
+| Nights | `nights.ts`, `nights/week.ts` | Ten versions of the first night, five of every other one, and none comes back before the others were told (`src/table/freshnights.ts`). One small story in three places: `training` on Watt's paper the evening before, `arrival` on the card at the table, `hello` from her mouth. On the first night fewer than half of the greetings say Mommy: one has only just met her. |
+| In her sleep | `mumbles.ts` | One sentence in lowercase, always true. The notebook collects them, so an `id` never changes. The few in `FROM_FAR_DOWN` come only after twenty times the light that she can take: no joke in them, or one that hurts a little. |
 | After a run | `results.ts` | She has won, or she wakes up after you have. |
-| Lessons | `lessons.ts` | White paper, once in a lifetime. At most two sentences that somebody who has never played cards understands at once. Exactly true: read the rule in `src/rules/` beside it. |
+| Watt | `watt.ts`, `wattchat.ts` | What he says about his goods, and everything else. At most two short sentences, dry as a receipt. The second one takes back the first. |
+| Lessons | `lessons.ts` | White paper, once in a lifetime. One thing on every paper, at most three short sentences that somebody who has never played cards understands at once. Exactly true: read the rule in `src/rules/` beside it. |
+| "How it works" | `howto.ts` | Five pages of a comic. One picture and one or two sentences in every panel, `small` for whoever wants to know it exactly. |
 
 - **The dizzier she gets, the more her sentences come apart, and the friendlier and the more honest she becomes.** That is the joke of the whole game. Cool, she brags: "Mommy GREW this hair while you were thinking." Dizzy, she likes you: "Who wants a card? You? YOU? ...Oh. It's only you."
 - **No line tells whether a claim is true**, or anything else about a card that you have not taken yet. Only afterwards the act may slip, and caught she says "I".
@@ -104,8 +106,30 @@ People hear these lines on fifty evenings. So a line is **short, surprising, nev
 - **When the run is over, the last lamp dies in the middle of her sentence**, and the last word breaks off: "Good game, lampy. Mommy's taking the CHAI...". The ending LIGHTS OUT tells about that, so no goodbye may be complete.
 - A pose with `hands` is only for moments without cards: between two rounds, and when a night begins or ends.
 - **The card of a night** stands right in front of her, and she looks the same every night. So it never claims something new on her (no frost, no glitter, no price tag). It tells what one hears, smells or finds in the kitchen. In the week it says nothing about how she comes in either, because a scene has just shown that (`visits.ts`).
-- In Spanish a lie is caught with **pescar**, everywhere. If the light was not enough, she **sigue despierta** (English: still awake), and never anything with *sober* or *sobria*. A bulb is a *foco*, dizzy is *mareada*.
-- Nothing ever waits for a line, and about every third choice gets one: `src/table/voice/choosing.ts`. Big moments always do: `src/table/voice/moments.ts`.
+- Nothing ever waits for a line, and about every third choice gets one: `src/table/voice/choosing.ts`. Big moments always do: `src/table/voice/moments.ts`. What she says about the way you play (too careful, too bold, a list of her lies) is in `nerve.ts` beside it.
+
+### One thing, one word
+Players took *charge* and *light* for two different things. So a thing has one name, in every rule, label, paper and lamp. Her mouth may call it whatever she likes.
+
+| What | English | Spanish | Never |
+|---|---|---|---|
+| The paper that a part of her holds to a card | tag | papelito | claim, clue, slip |
+| What a tag is | a lie, the truth | mentira, verdad | bluff, hint |
+| You see through a lie | catch | **atrapar** | *pescar* (nobody in Mexico says it), *cachar* (a rude word in Peru) |
+| What a round collects | light, in watts = volts x amps | luz, watts = volts x amperes | charge, energy; *vatios, voltios, amperios* |
+| The thing on your string | lamp | lámpara (a bulb: foco) | light |
+| The string, and the place on it | string, socket | serie de luces, sóquet | *guirnalda*; *contacto* is the outlet in the wall |
+| It works, it does not | lit, out | prendida, apagada | *encendida* |
+| You send the light to her | flip the switch, "At the switch" | bajar el interruptor, "Al bajar el interruptor" | cash in |
+| The odd card | the Blackout | el Apagón | black card |
+| She gets it back | she takes it back | ella se lo queda, regresar | *devolver* |
+| Too little light, enough light | still awake, falls asleep | sigue despierta, se duerme | *sober*, *sobria*, flops |
+| In between | dizzy | mareada | drunk |
+| What is different in one night | house rule | regla de la casa | note |
+| What Watt takes | dust | polvo | coins |
+| A run, a night, a round | run, night, round | partida, noche, ronda | game, hand; *mano* |
+
+A Spanish word that is harmless in one country and rude in another is not used: that is why there is no *cachar* and no *coger*. And no word that means something else next door: the bus is an **autobús**, because a *camión* is a truck everywhere but in Mexico.
 
 ## Hard rules (a script checks most of them: `node tools/lint_text.ts`)
 1. `say` and barks: at most 90 characters in English, 105 in Spanish. `write`: at most 110. `tell` and `paper`: at most 150. Shorter is better. One idea, one joke, the funny word last.
