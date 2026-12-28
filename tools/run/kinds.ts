@@ -1,7 +1,10 @@
 /** Who plays: every kind of player that the tools know, and what one can write behind their names. */
+import { DEEDS_OF_THE_DEMO, NIGHTS_OF_THE_DEMO } from '../../src/content/demo.ts';
+import { offerOnly } from '../../src/rules/goals.ts';
 import { LIMITS } from '../../src/rules/night.ts';
 import type { Run } from '../../src/rules/model.ts';
 import { play } from '../../src/rules/run.ts';
+import { nightsWonIn } from '../../src/table/frame/nightswon.ts';
 import { think, type Robot } from './robots.ts';
 
 export type Skill = [reads: Robot['reads'], buys: Robot['buys']];
@@ -34,7 +37,22 @@ export function useLimitsIn(args: readonly string[]): void {
   if (limits) LIMITS.splice(0, LIMITS.length, ...limits.split(',').map(Number));
 }
 
-export const isOver = ({ phase }: Run): boolean => phase === 'won' || phase === 'lost';
+/** After so many won nights nobody plays on. */
+let lastNight = Infinity;
+
+/** "demo" plays the free demo: every run ends after its last night at the latest, and only what can be done there is on offer. */
+export function useDemoIn(args: readonly string[]): void {
+  if (!args.includes('demo')) return;
+  lastNight = NIGHTS_OF_THE_DEMO;
+  offerOnly(DEEDS_OF_THE_DEMO);
+}
+
+/** She sleeps, and the demo is over. */
+export const isAtTheEndOfTheDemo = (run: Run): boolean =>
+  run.phase === 'shop' && nightsWonIn(run) >= lastNight;
+
+export const isOver = (run: Run): boolean =>
+  run.phase === 'won' || run.phase === 'lost' || isAtTheEndOfTheDemo(run);
 
 /** Plays until the week is won or lost. */
 export function playToTheEnd(run: Run, robot: Robot): Run {

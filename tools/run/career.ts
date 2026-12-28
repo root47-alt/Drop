@@ -4,6 +4,7 @@
  *   node tools/run/career.ts 40               forty careers of fifteen runs for each robot
  *   node tools/run/career.ts 40 reader runs=25
  *   node tools/run/career.ts 40 aims          they read the list of goals as well, and do on purpose what can be done so
+ *   node tools/run/career.ts 40 demo runs=10  evenings with the free demo
  *
  * "Something new" is what stays: a lamp, a trick or a string that a deed has brought, a tariff, or the picture of an ending.
  */
@@ -22,7 +23,18 @@ import {
 } from '../../src/rules/profile.ts';
 import { newRun, play } from '../../src/rules/run.ts';
 import { bringToTheCounter } from '../../src/rules/shop.ts';
-import { isKind, isOver, KINDS, optionIn, useLimitsIn, type Kind, type Skill } from './kinds.ts';
+import { layAside } from '../../src/rules/waiting.ts';
+import {
+  isAtTheEndOfTheDemo,
+  isKind,
+  isOver,
+  KINDS,
+  optionIn,
+  useDemoIn,
+  useLimitsIn,
+  type Kind,
+  type Skill,
+} from './kinds.ts';
 import { newRobot, think } from './robots.ts';
 
 /** A learner begins without a clue and gets better. */
@@ -52,6 +64,8 @@ const ON_PURPOSE: readonly DeedId[] = [
 ];
 /** Somebody who wants it has done it in the third run at the latest. */
 const RUNS_WITHOUT_IT = 2;
+
+type AfterRun = { profile: Profile; news: News };
 
 interface Career {
   /** What every run left, and whether it was won. */
@@ -89,7 +103,7 @@ function playOnce(
   seed: number,
   nth: number,
   onPurpose: readonly DeedId[],
-): { profile: Profile; news: News } {
+): AfterRun {
   const range = rangeOf(before);
   const plan: Plan = {
     start: range.strings[nth % range.strings.length],
@@ -108,7 +122,14 @@ function playOnce(
     for (const deed of doneSince(profile, books)) bringToTheCounter(run, openedBy(deed));
     profile = books;
   }
-  return afterRun(profile, run);
+  const after = afterRun(profile, run);
+  return isAtTheEndOfTheDemo(run) ? withoutAnEnding(after, profile, run) : after;
+}
+
+/** Whoever comes to the end of the demo sees none of the painted pictures. */
+function withoutAnEnding({ news }: AfterRun, before: Profile, run: Run): AfterRun {
+  const ending = { ...news.ending, isNew: false };
+  return { profile: layAside(before, run).profile, news: { ...news, ending } };
 }
 
 /** After a won night she says something in her sleep, and never the same twice until all has been said. */
@@ -196,6 +217,7 @@ function longestGap(news: readonly News[]): number {
 function main(): void {
   const args = process.argv.slice(2);
   useLimitsIn(args);
+  useDemoIn(args);
   const count = Number(args[0] ?? 40);
   const runs = Number(optionIn(args, 'runs') ?? 15);
   const aims = args.includes('aims');

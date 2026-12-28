@@ -29,9 +29,17 @@ export interface Goal extends Reward {
 
 export const rewardOf = (deed: DeedId): Reward => ({ deed, brings: openedBy(deed) });
 
+/** The deeds that can be aimed at. */
+let onOffer: readonly DeedId[] = DEED_IDS;
+
+/** An edition of the game with fewer nights leaves out what nobody can do in it. */
+export function offerOnly(deeds: readonly DeedId[]): void {
+  onOffer = deeds;
+}
+
 /** What to aim at in the next run, in the order of the list. */
 export function nextGoals({ deeds }: Profile): DeedId[] {
-  const open = DEED_IDS.filter((id) => !deeds.includes(id) && !SURPRISES.includes(id));
+  const open = onOffer.filter((id) => !deeds.includes(id) && !SURPRISES.includes(id));
   const withTime = open.filter(addsUp);
   const inOneRun = open.filter((id) => !addsUp(id)).slice(0, GOALS - Math.min(withTime.length, WITH_TIME));
   const goals = [...inOneRun, ...withTime.slice(0, GOALS - inOneRun.length)];
