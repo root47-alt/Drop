@@ -48,6 +48,7 @@ const ON_PURPOSE: readonly DeedId[] = [
   'rich',
   'blind',
   'comeback',
+  'dark',
 ];
 /** Somebody who wants it has done it in the third run at the latest. */
 const RUNS_WITHOUT_IT = 2;
