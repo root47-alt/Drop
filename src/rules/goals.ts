@@ -48,10 +48,6 @@ export function goalsOf(profile: Profile, run: Run | null): Goal[] {
   return (ofThisRun ?? nextGoals(profile)).map((deed) => goalOf(deed, profile, run));
 }
 
-/** The goals of a run with this plan, before it begins. */
-export const goalsAhead = (profile: Profile, plan: Plan): Goal[] =>
-  goalsFor(profile, plan).map((deed) => goalOf(deed, profile, null));
-
 /** Goals for the next run that are reached already: what adds up over all runs goes on growing while it waits for its turn. */
 export const fullGoals = (profile: Profile): DeedId[] =>
   goalsOf(profile, null).flatMap(({ deed, have, need }) => (have >= need ? [deed] : []));

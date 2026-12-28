@@ -157,7 +157,9 @@ export const sentencesFor = (overload: number): number =>
 export function dustOfAFlop(run: Run, overload: number): number {
   const unusedRounds = run.rounds - run.round;
   const forTooMuch = overloadDust(overload) * (1 + strengthOf(run, 'plasma'));
-  return DUST_FOR_A_NIGHT + unusedRounds * DUST_FOR_AN_UNUSED_ROUND + forTooMuch;
+  return (
+    DUST_FOR_A_NIGHT - termsOf(run.tariff).dustLess + unusedRounds * DUST_FOR_AN_UNUSED_ROUND + forTooMuch
+  );
 }
 
 function sheFlops(session: Session): void {
