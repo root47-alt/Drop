@@ -44,7 +44,11 @@
   top: 22px;
   width: 412px;
   min-height: 0;
-  padding: 38px 62px 38px 50px;
+  padding: 38px 46px 38px 50px;
+}
+/* Even her longest word in capitals has to end inside. */
+.stage-ui:has(:is(.st, .da)) .speech .loud {
+  font-size: 1.05em;
 }
 .stage-ui:has(:is(.st, .da)) .speech::before {
   left: 18px;

@@ -22,9 +22,9 @@ export class GoFaster {
     this.el = h(
       'p.tb-faster.off',
       null,
-      h('span.mouse', null, g.tr(mouse)),
-      h('span.touch', null, g.tr(touch)),
-      h('span.keys', null, cap('ok'), g.tr(keys)),
+      h('span.by-mouse', null, g.tr(mouse)),
+      h('span.by-touch', null, g.tr(touch)),
+      h('span.by-keys', null, cap('ok'), g.tr(keys)),
     );
     layer.append(this.el);
   }

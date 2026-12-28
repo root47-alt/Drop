@@ -16,7 +16,7 @@ export interface Label {
 /** A lamp answers in the middle of a round. The next one waits for a moment, shorter every time. */
 export async function answerOfALamp(table: CardTable, event: LampAnswer, run: Run): Promise<void> {
   const { g, hud, pace } = table;
-  const ms = pace.next();
+  const ms = pace.nextAnswer();
   const label = flareUp(table, event, run);
   if (label) hud.floats.pop(label.text, below(table, event.socket), label.look);
   if (!hud.meter.isEmpty) hud.meter.show(run); // Some of them still have something to say about a lost round.

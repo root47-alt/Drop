@@ -63,13 +63,13 @@ export class Tips {
     );
   }
 
-  /** What a trick does. The paper lies to the left of the pocket. */
-  trick(id: TrickId, pocket: HTMLElement): void {
+  /** What a trick does. The paper hangs below the pocket, or at the edge of the table. */
+  trick(id: TrickId, pocket: HTMLElement, isAtTheEdge = false): void {
     const { g } = this;
     const { name, text } = trickKind(id);
     const { left, bottom } = boxOf(g, pocket);
     this.show(
-      (width) => [left - width / 2, bottom + 18],
+      (width) => [isAtTheEdge ? STAGE.width : left - width / 2, bottom + 18],
       [h('b', null, g.tr(name)), h('p', null, g.tr(text))],
     );
   }
@@ -103,7 +103,8 @@ export class Tips {
 
   /** Adds a question to the paper that is open, and returns the button. Her kiss no longer matters, and makes room for it. */
   ask(question: string, why: string, yes: () => void): HTMLElement {
-    const button = h('button.tb-yes', { onclick: yes, 'data-perch': 'side' }, question);
+    // Nothing else can be pressed now, and it turns pink. The moth of the keys would only hide its first letter.
+    const button = h('button.tb-yes', { onclick: yes, 'data-perch': 'none' }, question);
     this.paper!.querySelector('.kiss')?.remove();
     if (why) this.paper!.append(h('p.why', null, why));
     this.paper!.append(button);

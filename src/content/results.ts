@@ -168,15 +168,15 @@ export const WON_WITH_TARIFF: readonly Bark[] = [
   },
   {
     say: t(
-      'I gave you LESS dust. And you made all THAT out of it?',
-      'Te di MENOS polvo. ¿Y de ahí sacaste todo ESO?',
+      'Look how much dust I SAVED this week! ...Wait. I LOST?',
+      '¡Mira cuánto polvo me AHORRÉ esta semana! ...Espera. ¿PERDÍ?',
     ),
     pose: STARTLED,
   },
   {
     say: t(
-      'Two lamps if I stay awake. That was the DEAL. And I SLEPT?',
-      'Dos lámparas si no me dormía. Ese era el TRATO. ¿Y me DORMÍ?',
+      'I brought a BAG for your lamps. I needed a PILLOW.',
+      'Traje una BOLSA para tus lámparas. Me hacía falta una ALMOHADA.',
     ),
     pose: STARTLED,
   },

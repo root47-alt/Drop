@@ -12,27 +12,49 @@ function charged(...[lamps, volts, amps]: [Parameters<typeof tableWith>[0], numb
 
 describe('the sum at the switch', () => {
   it('is volts times amps as long as no lamp waits for the switch', () => {
-    expect(trueSum(charged(['gold'], 4, 2))).toMatchObject({ watts: 8, times: 1, sockets: [] });
+    expect(trueSum(charged(['gold'], 4, 2))).toMatchObject({ watts: 8, gain: null, sockets: [] });
   });
 
   it('counts the lamps that multiply only then, and says which ones', () => {
     const run = charged(['gold', 'siren', null, 'disco'], 4, 2);
     run.table.caught = ['mouth', 'mouth', 'eyes', 'eyes', 'wings'];
-    const { watts, times, sockets } = trueSum(run);
-    expect(watts).toBe(4 * 2 * times!);
-    expect(times).toBeGreaterThan(1);
+    const { watts, gain, sockets } = trueSum(run);
+    expect(gain).toMatchObject({ more: 'times' });
+    expect(gain!.by).toBeGreaterThan(1);
+    expect(watts).toBe(4 * 2 * gain!.by);
     expect(sockets).not.toContain(0);
     expect(wattsIn(flip(run))).toBe(watts);
   });
 
-  it('says no factor if it is not a whole number', () => {
+  it('says what a lamp adds in the words of the lamp: +4 A, not some factor', () => {
     const run = charged(['piggy'], 4, 3);
     run.dust = 1;
-    expect(trueSum(run)).toMatchObject({ watts: 4 * 7, times: null, sockets: [0] });
+    expect(trueSum(run)).toMatchObject({ watts: 4 * 7, gain: { more: 'amps', by: 4 }, sockets: [0] });
+  });
+
+  it('counts a lamp with a kiss on it twice', () => {
+    const run = charged(['lava'], 17, 1);
+    run.pairsTonight = 1;
+    run.table.kissed = [0];
+    expect(trueSum(run)).toMatchObject({ watts: 17 * 5, gain: { more: 'amps', by: 4 }, sockets: [0] });
+  });
+
+  it('says how many times more it is as soon as one of the lamps multiplies', () => {
+    const run = charged(['lava', 'lipstick'], 5, 2);
+    run.pairsTonight = 1;
+    run.table.caught = ['mouth', 'mouth'];
+    expect(trueSum(run)).toMatchObject({ watts: 5 * 8, gain: { more: 'times', by: 4 }, sockets: [0, 1] });
+  });
+
+  it('says nothing if that is no whole number', () => {
+    const run = charged(['piggy', 'lipstick'], 4, 3);
+    run.dust = 1;
+    run.table.caught = ['mouth', 'mouth'];
+    expect(trueSum(run)).toMatchObject({ watts: 4 * 14, gain: null, sockets: [0, 1] });
   });
 
   it('is nothing as long as there is nothing on the meter', () => {
-    expect(trueSum(charged(['disco'], 0, 1))).toEqual({ watts: 0, head: 0, times: 1, sockets: [] });
+    expect(trueSum(charged(['disco'], 0, 1))).toEqual({ watts: 0, head: 0, gain: null, sockets: [] });
   });
 
   it('leaves the run as it is', () => {
