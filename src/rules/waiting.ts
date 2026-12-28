@@ -35,8 +35,8 @@ export function takeUp(profile: Profile, { running }: Waiting): Profile {
   };
 }
 
-/** A waiting run out of a save file, if it can still be played. */
-export function stillWaiting(saved: Waiting | null | undefined): Waiting | null {
+/** A waiting run out of a save file, with whatever else was saved with it. Null if it can no longer be played. */
+export function stillWaiting<Saved extends Waiting>(saved: Saved | null | undefined): Saved | null {
   const run = playable(saved?.run);
-  return run && { run, running: completeRunning(saved!.running) };
+  return run && { ...saved!, run, running: completeRunning(saved!.running) };
 }

@@ -58,7 +58,8 @@ describe('the save file', () => {
   it('comes back as it was written', () => {
     const data = readSave();
     data.table = newRun(8);
-    data.waiting = layAside(newProfile(), newRun(9)).waiting;
+    const { waiting } = layAside(newProfile(), newRun(9));
+    data.waiting = { ...waiting, worn: { mouth: SMILE as never, forGood: false } };
     data.mouths.push(SMILE as never);
     data.settings.lang = 'es';
     writeSave(data);

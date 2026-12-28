@@ -25,19 +25,25 @@ export interface Settings {
   auto: boolean;
 }
 
+/** A mouth that she wears at the card table, for one run or for good. `mouth: null` is her own lipstick, chosen for good. */
+export interface Worn {
+  mouth: Drawn | null;
+  forGood: boolean;
+}
+
 export interface SaveData {
   v: 1;
   settings: Settings;
   /** The run at the card table, as it was after the last choice. */
   table: Run | null;
-  /** The last run that came to the end of the demo. It goes on in the full game: see table/waiting.ts. */
-  waiting: Waiting | null;
+  /** The last run that came to the end of the demo, and the mouth that she wears in it. See table/waiting.ts. */
+  waiting: (Waiting & { worn: Worn | null }) | null;
   /** What the player has earned at the card table. */
   profile: Profile;
   /** The mouths that the player has drawn for her, the newest last. */
   mouths: Drawn[];
-  /** The one of them that she wears at the card table, for one run or for good. (`mouth: null` is her own lipstick, chosen for good.) */
-  worn: { mouth: Drawn | null; forGood: boolean } | null;
+  /** The one of them that she wears now. */
+  worn: Worn | null;
   /** The mouths on the pictures of the endings, if you had drawn one: see table/hermouth.ts. */
   photos: Partial<Record<string, Drawn>>;
   /** What was explained already, or shown for the first time (Game.first). */
