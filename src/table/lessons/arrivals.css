@@ -5,7 +5,7 @@
 .tb[data-missing~='switch']:not(.shop) :is(.tb-switch, .tb-prize),
 .tb[data-missing~='notebook']:not(.shop) .tb-slips,
 .tb[data-missing~='night']:not(.shop) .tb-night,
-.tb[data-missing~='dust']:not(.shop) .tb-dust,
+.tb[data-missing~='dust']:not(.shop) :is(.tb-dust, .tb-prize .now, .tb-prize .next),
 .tb[data-missing~='fuse']:not(.shop) .tb-fuse,
 .tb[data-missing~='tricks']:not(.shop) .tb-tricks,
 .tb[data-missing~='sign']:not(.shop) .tb-sign {
