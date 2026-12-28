@@ -13,12 +13,13 @@ import { isLit } from '../rules/sockets.ts';
 import { askForChoice } from './asking.ts';
 import type { CardTable } from './cardtable.ts';
 import { isDeedNoteUp } from './frame/deednote.ts';
+import { wattsForNext } from './hud/prize.ts';
 import { Arrivals } from './lessons/arrivals.ts';
 import { HelpButton } from './lessons/helpbutton.ts';
 import { LessonPaper } from './lessons/paper.ts';
 import { placeOf } from './lessons/places.ts';
 import { nextLesson, temptation } from './lessons/plan.ts';
-import { amount } from './numbers.ts';
+import { amount, watts } from './numbers.ts';
 import type { Step } from './steps.ts';
 import type { Side } from './voice/bubbleart.ts';
 import './lessons.css';
@@ -164,12 +165,13 @@ export class Lessons {
   private values(): Record<string, string | number> {
     const { g, run } = this.table;
     const tempted = temptation(run)?.part;
-    const { dust, next } = afterSwitch(run);
+    const prospect = afterSwitch(run);
+    const { dust, next } = prospect;
     return {
       n: amount(run.limit),
       night: run.night + 1,
       rounds: run.rounds,
-      times: next?.times ?? 2,
+      watts: watts(wattsForNext(run, prospect)),
       dust: (next?.dust ?? dust) - dust,
       bribe: BRIBE,
       often: g.tr(isLit(run, 'heart') ? KISSED.withHeartBulb : KISSED.twice),

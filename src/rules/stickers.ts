@@ -37,7 +37,10 @@ export const STICKERS = {
   },
   corner: {
     name: t('Bent corner', 'Esquina doblada'),
-    text: t('You bend a card. In her fan it lies open.', 'Doblas una carta y queda abierta en su abanico.'),
+    text: t(
+      'You bend a corner: in her fan you always see that card.',
+      'Doblas una esquina: en su abanico siempre ves esa carta.',
+    ),
     price: 2,
   },
   magnet: {
@@ -51,8 +54,8 @@ export const STICKERS = {
   bell: {
     name: t('Bell sticker', 'Calcomanía de campana'),
     text: t(
-      'The pair you stick it on counts twice, its lies do not.',
-      'El par donde la pegas cuenta doble, sus mentiras no.',
+      'The pair you stick it on counts twice. Its lies count only once.',
+      'El par donde la pegas cuenta doble. Sus mentiras, solo una vez.',
     ),
     price: 3,
   },
@@ -67,8 +70,8 @@ export const STICKERS = {
   umbrella: {
     name: t('Umbrella sticker', 'Calcomanía de paraguas'),
     text: t(
-      "After that pair, the round's next Blackout drips off you.",
-      'Después de ese par, el próximo Apagón de la ronda te resbala.',
+      'Make the pair you stick it on, and the next Blackout of the round drips off you.',
+      'Haz el par donde la pegas, y el próximo Apagón de la ronda te resbala.',
     ),
     price: 3,
   },

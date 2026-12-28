@@ -20,7 +20,7 @@ export function paperAbout({ g, run }: CardTable, socket: number): HTMLElement {
   const lamp = run.sockets[socket]!;
   const growth = growthOf(lamp);
   const knowsTheOrder = g.data.taught.includes(HAS_MOVED);
-  const [name, ...words] = lampWords(g, lamp.id, run);
+  const [name, ...words] = lampWords(g, lamp.id, run, true);
   const price = h('b.sp-sell', null, `${g.tr(SHOP.wattPays)} ${sellingPrice(lamp.id)}`, h('i.sp-jar'));
   const paper = closeUp('of-my-string', [
     h('div.sp-head', null, name, price),

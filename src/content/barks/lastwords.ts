@@ -173,7 +173,7 @@ export const lastWordsOfACity: Barks = {
       pose: { ...AMAZED, hands: 'wave' },
     },
     {
-      say: t('The power station wants to speak to YOU.', 'La planta de luz quiere hablar CONTIGO.'),
+      say: t('The power plant wants to speak to YOU.', 'La planta de luz quiere hablar CONTIGO.'),
       pose: { ...AMAZED, hands: 'point' },
     },
     {

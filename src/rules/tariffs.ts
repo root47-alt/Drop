@@ -42,13 +42,13 @@ const STEPS: readonly Step[] = [
   { text: t('The normal week.', 'La semana normal.'), changes: {} },
   {
     text: t(
-      'Every night has two house rules, even the very first one.',
-      'Cada noche tiene dos reglas de la casa, incluso la primera.',
+      'Every night has two house rules, and only the milder one pays.',
+      'Cada noche tiene dos reglas de la casa, y solo paga la más suave.',
     ),
     changes: { houseRulesFrom: { one: 0, two: 0 } },
   },
   {
-    text: t('Every night has one round less.', 'Cada noche tiene una ronda menos.'),
+    text: t('Every night is one round shorter.', 'Cada noche tiene una ronda menos.'),
     changes: { roundsLess: 1 },
   },
   {
@@ -61,7 +61,7 @@ const STEPS: readonly Step[] = [
   },
   {
     text: t(
-      'The first card of a round is not free any more.',
+      'The first card of a round is no longer free.',
       'La primera carta de cada ronda ya no es gratis.',
     ),
     changes: { firstCardIsFree: false },

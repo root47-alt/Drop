@@ -139,7 +139,7 @@ export const antennae: Barks = {
       pose: { eyes: 'cross', mouth: 'open', ant: 'twitch' },
     },
     {
-      say: t("They swing that way when there's SOUP.", 'Se van para ese lado cuando hay SOPA.'),
+      say: t("They lean that way when there's SOUP.", 'Se van para ese lado cuando hay SOPA.'),
       pose: SHY,
     },
     {

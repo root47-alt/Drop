@@ -1,8 +1,8 @@
 /**
  * "How it works" as a comic: five pages, and every panel has one picture and one or two short sentences.
  * It is the game that speaks here, not she, so every word is true. ∿ (a lie) and ▮ (the truth) are painted like on her
- * tags. `small`: what one only has to read who wants to know it exactly. The numbers in braces come from the rules
- * (src/table/pause/howto.ts), the pictures from src/table/pause/panels.ts.
+ * tags. `small`: what one only has to read who wants to know it exactly. What stands in braces comes from the rules and
+ * from your own run (src/table/pause/gaps.ts), the pictures from src/table/pause/panels.ts.
  */
 import type { T } from '../engine/i18n.ts';
 import { t } from './t.ts';
@@ -25,7 +25,7 @@ export const HOW_IT_WORKS = {
       pair: {
         words: t(
           'Take a card from her. Every pair gives your light more volts.',
-          'Toma una carta de ella. Cada par le da más volts a tu luz.',
+          'Toma una de sus cartas. Cada par le da más volts a tu luz.',
         ),
       },
       blackout: {
@@ -33,10 +33,7 @@ export const HOW_IT_WORKS = {
           'One of her cards is the Blackout. It takes all your light.',
           'Una de sus cartas es el Apagón. Se lleva toda tu luz.',
         ),
-        small: t(
-          'The first card of a round is free: there it costs nothing. Not on a COLD START night, and not from tariff {noFreeCard} on.',
-          'La primera carta de cada ronda es gratis: ahí no cuesta nada. No vale con ARRANQUE EN FRÍO ni desde la tarifa {noFreeCard}.',
-        ),
+        small: t('The first card of a round is {firstCard}.', 'La primera carta de cada ronda {firstCard}.'),
       },
       claims: {
         words: t(
@@ -50,8 +47,8 @@ export const HOW_IT_WORKS = {
       },
       switch: {
         words: t(
-          'Flip the switch in time: volts x amps go to her head. Every lie you catch brings amps.',
-          'Baja el interruptor a tiempo: volts x amperes van a su cabeza. Cada mentira que atrapas trae amperes.',
+          'Flip the switch in time: volts x amps go to her head. Every lie you catch gives amps.',
+          'Baja el interruptor a tiempo: volts x amperes van a su cabeza. Cada mentira que atrapas da amperes.',
         ),
       },
     },
@@ -62,24 +59,24 @@ export const HOW_IT_WORKS = {
     panels: {
       notebook: {
         words: t(
-          'Her list shows what every part has left. Only ∿ left? Then its next one is a lie.',
-          'Su lista muestra lo que le queda a cada parte. ¿Solo le queda ∿? Entonces la próxima es mentira.',
+          'Her list shows what every part has left. Only ∿ left? Then its next tag is a lie.',
+          'Su lista muestra lo que le queda a cada parte. ¿Solo le queda ∿? Entonces su próximo papelito es mentira.',
         ),
       },
       fresh: {
         words: t(
-          'As soon as a part has no lie ∿ left, it takes all its lies and truths back.',
-          'En cuanto a una parte no le queda ninguna mentira ∿, recupera todas sus mentiras y verdades.',
+          'When a part has used its last lie ∿, it gets all its lies and truths back.',
+          'Cuando una parte usa su última mentira ∿, recupera todas sus mentiras y verdades.',
         ),
       },
       row: {
         words: t(
-          'Every lie in a row brings one amp more. The row goes on in the next round.',
-          'Cada mentira seguida trae un ampere más. La racha sigue en la próxima ronda.',
+          'Every lie in a row gives one more amp. The count goes on in the next round.',
+          'Cada mentira seguida da un ampere más. La cuenta sigue en la próxima ronda.',
         ),
         small: t(
-          'It ends when all her lies get away, or with a Blackout that is not free.',
-          'Se corta si se te escapan todas sus mentiras, o con un Apagón que no es gratis.',
+          'You start over if she lies and you catch nothing, or with a Blackout that is not free.',
+          'Empiezas de cero si miente y no atrapas nada, o con un Apagón que no sea gratis.',
         ),
       },
       jackpot: {
@@ -96,14 +93,14 @@ export const HOW_IT_WORKS = {
     panels: {
       words: {
         words: t(
-          'You have the Blackout? Say a word! One of them makes her take it back. The other one costs you the round.',
-          '¿Te tocó el Apagón? ¡Di una palabra! Con una, ella se lo queda. Con la otra, pierdes la ronda.',
+          'You have the Blackout? Say one of two words! The right one makes her take it back. The wrong one costs you the round.',
+          '¿Te tocó el Apagón? ¡Di una de dos palabras! Con la correcta, ella se lo queda. Con la otra, pierdes la ronda.',
         ),
       },
       wordTags: {
         words: t(
           'Here a lie ∿ points at the right word, the truth ▮ at the wrong one. So follow her lies again!',
-          'Aquí la mentira ∿ señala la palabra correcta; la verdad ▮, la equivocada. ¡Otra vez sigue sus mentiras!',
+          'Aquí la mentira ∿ señala la palabra correcta; la verdad ▮, la equivocada. ¡Sigue otra vez sus mentiras!',
         ),
       },
       bribe: {
@@ -161,8 +158,8 @@ export const HOW_IT_WORKS = {
     panels: {
       watt: {
         words: t(
-          'After every night, Watt sells lamps for dust. They work from left to right, and only here you can move them.',
-          'Después de cada noche, Watt vende lámparas por polvo. Funcionan de izquierda a derecha, y solo aquí puedes moverlas.',
+          'After every night, Watt sells lamps for dust. They work from left to right, and you can only move them here.',
+          'Después de cada noche, Watt vende lámparas a cambio de polvo. Funcionan de izquierda a derecha, y solo aquí puedes moverlas.',
         ),
       },
       dust: {
@@ -186,6 +183,12 @@ export const HOW_IT_WORKS = {
     },
   },
 } satisfies Record<string, ComicPage>;
+
+/** What the first card of a round is: a tariff or a house rule can take that away. */
+export const FIRST_CARD = {
+  free: t('free: there it costs nothing', 'es gratis: ahí no cuesta nada'),
+  notFree: t('not free tonight', 'no es gratis esta noche'),
+};
 
 /** What she takes home when she stays awake. The tariff says how many (`lampsSheTakes`). */
 export const LAMPS_SHE_TAKES = {

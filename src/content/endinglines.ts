@@ -219,7 +219,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
       {
         tell: t(
           'It is small and brown. The label says CLOTHES MOTH.',
-          'Es chiquito y marrón. La etiqueta dice POLILLA DE LA ROPA.',
+          'Es chiquito y de color café. La etiqueta dice POLILLA DE LA ROPA.',
         ),
       },
       {

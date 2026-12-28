@@ -35,7 +35,7 @@ export const SHE_WON: readonly Bark[] = [
     pose: STARTLED,
   },
   {
-    say: t("Mommy isn't gloating. This is her WALKING face.", 'Mami no presume. Es su cara de CAMINAR.'),
+    say: t("Mommy isn't gloating. That's just her FACE.", 'Mami no presume. Así es su CARA.'),
     pose: SMUG,
   },
   {
@@ -46,10 +46,7 @@ export const SHE_WON: readonly Bark[] = [
     pose: BEAMING,
   },
   {
-    say: t(
-      'Practice, sweetie. Mommy practices on FRIDGES.',
-      'Practica, mi cielo. Mami practica con REFRIGERADORES.',
-    ),
+    say: t('Practice, sweetie. Mommy practices on FRIDGES.', 'Practica, mi cielo. Mami practica con REFRIS.'),
     pose: LAUGHING,
   },
   {
@@ -62,7 +59,7 @@ export const SHE_WON: readonly Bark[] = [
   {
     say: t(
       'You can keep the DARK, sweetie.~ Mommy has plenty.',
-      'Quédate con lo OSCURO, mi cielo.~ A Mami le sobra.',
+      'Quédate la OSCURIDAD, mi cielo.~ A Mami le sobra.',
     ),
     pose: SMUG,
   },

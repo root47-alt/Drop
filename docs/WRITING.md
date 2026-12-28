@@ -129,8 +129,12 @@ Players took *charge* and *light* for two different things. So a thing has one n
 | What Watt takes | dust | polvo | coins |
 | A run, a night, a round | run, night, round | partida, noche, ronda | game, hand; *mano* |
 | What makes her toast | toaster | tostador | *tostadora* |
+| What a pair or a lie does | gives volts, gives amps | da volts, da amperes | bring; *traer* |
+| Lies one after the other | in a row; you start over | seguidas; empiezas de cero | only her mouth says streak; *racha* |
+| Rubber | rubber | hule | *goma* |
+| Every third one | every third pair | de cada tres pares, el tercero | *cada tercer par* (in Mexico that is every other one) |
 
-A Spanish word that is harmless in one country and rude in another is not used: that is why there is no *cachar* and no *coger*. And no word that means something else next door: the bus is an **autobús**, because a *camión* is a truck everywhere but in Mexico.
+A Spanish word that is harmless in one country and rude in another is not used: that is why there is no *cachar* and no *coger*. And no word that means something else next door: the bus is an **autobús**, because a *camión* is a truck everywhere but in Mexico, and the dishes are **platos**, because *trastes* are something to sit on further south.
 
 ## Hard rules (a script checks most of them: `node tools/lint_text.ts`)
 1. `say` and barks: at most 90 characters in English, 105 in Spanish. `write`: at most 110. `tell` and `paper`: at most 150. Shorter is better. One idea, one joke, the funny word last.

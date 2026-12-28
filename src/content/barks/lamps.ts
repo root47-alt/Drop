@@ -71,7 +71,10 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     pose: BLANK,
   },
   lighthouse: {
-    say: t('It looked at me. ...It looked at me AGAIN.', 'Me miró. ...Me miró OTRA vez.'),
+    say: t(
+      'That lighthouse looked at me. And AGAIN. And AGAIN.',
+      'Ese faro me miró. Y OTRA vez. Y OTRA vez.',
+    ),
     pose: STARTLED,
   },
   toast: {

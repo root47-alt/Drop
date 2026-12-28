@@ -31,8 +31,8 @@ export const LESSONS = {
 
   // ---------------------------------------------------------------- as soon as there is time for it
   light: t(
-    'Your light is volts times amps. Pairs bring volts. Lies that you catch bring amps.',
-    'Tu luz son volts por amperes. Los pares traen volts. Las mentiras que atrapas traen amperes.',
+    'Your light is volts times amps. Every pair gives volts. Every lie you catch gives amps.',
+    'Tu luz son volts por amperes. Cada par da volts. Cada mentira que atrapas da amperes.',
   ),
   /** It waits for the first pink row, and points at it. */
   notebook: t(
@@ -41,12 +41,12 @@ export const LESSONS = {
   ),
   /** A part of her has just used up its last lie. The arrow points at its row. */
   fresh: t(
-    'No lie ∿ was left here. So this part of her took all its lies and truths back.',
-    'Aquí ya no quedaba ninguna mentira ∿. Por eso esta parte recuperó todas sus mentiras y verdades.',
+    'This part used its last lie ∿. So now it has all its lies and truths again.',
+    'Esta parte usó su última mentira ∿. Por eso recuperó todas sus mentiras y verdades.',
   ),
   row: t(
-    'Each lie in a row brings one amp more, also in the next rounds. The row ends when all her lies get away, or when you hold the Blackout.',
-    'Cada mentira seguida trae un ampere más, también en las próximas rondas. La racha se corta si se te escapan todas, o si te quedas con el Apagón.',
+    'Each lie in a row gives one more amp, even in the next round. If she lies and you catch nothing, or you get the Blackout, you start over.',
+    'Cada mentira seguida da un ampere más, también en la próxima ronda. Si miente y no atrapas nada, o te toca el Apagón, empiezas de cero.',
   ),
   jackpot: t(
     'Take every picture from her, and it is a jackpot: the amps double, and the switch flips by itself.',
@@ -55,7 +55,7 @@ export const LESSONS = {
   /** `often` and `loss`: KISSED. */
   kiss: t(
     'She kissed this lamp: it works {often}. {loss} The kiss moves every round.',
-    'Besó esta lámpara: funciona {often}. {loss} Cada ronda besa otra.',
+    'Besó esta lámpara: funciona {often}. {loss} En cada ronda besa otra.',
   ),
   trick: t(
     'A trick works only once. You choose the moment.',
@@ -65,17 +65,17 @@ export const LESSONS = {
     "A house rule counts all night. At Watt's, you choose the next one.",
     'Una regla de la casa vale toda la noche. Con Watt eliges la próxima.',
   ),
-  /** `dust` is what the next goal brings on top. */
+  /** It waits for a night with a round left over. `watts` and `dust`: the next goal, as on the sign beside the switch. */
   more: t(
-    'Stop now? Every round you do not need pays 1 dust. Or go on? {times} times her limit pays {dust} dust more.',
-    '¿Parar ya? Cada ronda que te sobra paga 1 de polvo. ¿O seguir? {times} veces su límite paga {dust} de polvo más.',
+    'Stop now, and every round left over pays 1 dust. Or go on: with {watts} you get {dust} dust more.',
+    'Si paras ya, cada ronda que te sobra paga 1 de polvo. O sigue: con {watts} te llevas {dust} de polvo más.',
   ),
 
   // ---------------------------------------------------------------- her lies grow
   /** On the first night only her mouth has lies of its own (src/rules/slips.ts). */
   learned: t(
-    'She has learned to lie! Now every part of her has a lie ∿ of its own. And her mouth knows one truth ▮.',
-    '¡Ya aprendió a mentir! Ahora cada parte de ella tiene una mentira ∿ propia. Y su boca sabe una verdad ▮.',
+    'She has learned to lie! Look how many lies ∿ she has now. And careful: her mouth knows a truth ▮, too.',
+    '¡Ya aprendió a mentir! Mira cuántas mentiras ∿ tiene ahora. Y cuidado: su boca ya sabe una verdad ▮.',
   ),
   /** `more` is the same sentence as on the lamp: her antennae have one more lie. */
   tempt: t(
@@ -95,7 +95,7 @@ export const LESSONS = {
   ),
   give: t(
     'You can give her this lamp. It is hers for good, but every tag is true until your next card.',
-    'Si le regalas esta lámpara, todos sus papelitos son verdad hasta tu próxima carta.',
+    'Puedes regalarle esta lámpara. Será suya para siempre, pero todos sus papelitos son verdad hasta tu próxima carta.',
   ),
 
   // ---------------------------------------------------------------- at the end of a night, and later
@@ -119,7 +119,7 @@ export type LessonId = keyof typeof LESSONS;
 export const KISSED = {
   twice: t('twice', 'dos veces'),
   withHeartBulb: t('three times', 'tres veces'),
-  goesOut: t('Lose the round, and it is out all night.', 'Si pierdes la ronda, se apaga toda la noche.'),
+  goesOut: t('Lose the round, and it is out all night.', 'Si pierdes la ronda, se apaga por esta noche.'),
   withGlassFuse: t('If you lose, your glass fuse saves it.', 'Si pierdes, tu fusible de vidrio la salva.'),
 };
 
