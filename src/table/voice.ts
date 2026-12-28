@@ -34,8 +34,8 @@ const BESIDE_THE_BILL: Room = { side: 'right', isTight: false };
 /** The first time she talks in her sleep, a paper explains it. That takes so many seconds more. */
 const TO_READ_THE_LESSON = 2.5;
 
-/** When these begin, numbers are going to count up, and she falls silent. */
-const COUNTING: ReadonlySet<Event['type']> = new Set(['pair', 'switch', 'jackpot', 'to her head']);
+/** When these begin she falls silent: numbers are going to count up, or the lights go out. */
+const SILENT: ReadonlySet<Event['type']> = new Set(['pair', 'blackout', 'switch', 'jackpot', 'to her head']);
 
 /** The sound of her voice goes with her eyes (public/audio/manifest.json, hum). */
 const HUM: Partial<Record<NonNullable<Pose['eyes']>, string>> = {
@@ -113,7 +113,7 @@ export class Voice {
   async before(index: number): Promise<void> {
     this.index = index;
     const event = this.steps[index]?.event;
-    if (event && COUNTING.has(event.type)) this.hush();
+    if (event && SILENT.has(event.type)) this.hush();
     if (event) this.hands.before(event);
     const isHerTurn = this.planned?.at === index;
     // First she takes her lamp. Then she is asked to speak (moments/sober.ts).
@@ -205,6 +205,11 @@ export class Voice {
     this.thinking = 0;
     this.nudges--;
     this.speaksMeanwhile('thinking');
+  }
+
+  /** The light of a whole round leaves the table, and she sees it coming. `gain`: in parts of what she can take. */
+  feels(gain: number): void {
+    this.hands.feel(gain);
   }
 
   /** You are playing with something. */

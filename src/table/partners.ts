@@ -15,6 +15,9 @@ const DUCK = 190;
 /** Where finished pairs lie, between your pictures and the switch. */
 const PILE = { x: 1466, y: 966 } as const;
 
+/** The volts come up together with their cards. */
+const RISING = { duration: 320, easing: 'cubic-bezier(.2, .9, .3, 1)', fill: 'backwards' } as const;
+
 /** On no card. */
 const NOBODY = -1;
 
@@ -62,6 +65,7 @@ export class Partners {
     if (sticker) label.append(h('i.sticker', { style: { backgroundImage: stickerUrl(sticker) } }));
     this.labels.set(id, label);
     this.layer.append(label);
+    label.animate([{ opacity: 0, translate: '0 130px' }, {}], RISING);
   }
 
   /** Which of your pictures lies here? */
@@ -82,6 +86,7 @@ export class Partners {
 
   /** Your pictures make room for something more important, or come back. */
   duck(on: boolean): void {
+    if (on === this.ducked) return; // her own cards would jump back to their places, too
     this.ducked = on;
     this.arrange();
   }

@@ -38,4 +38,5 @@ function lampsAtWork(events: readonly Event[]): number[] {
   return [...new Set(sockets)];
 }
 
-const makesMore = ({ volts, amps, times }: LampChange): boolean => volts > 0 || amps > 0 || times > 1;
+/** Some lamps only bring dust, or collect something for later. */
+export const makesMore = ({ volts, amps, times }: LampChange): boolean => volts > 0 || amps > 0 || times > 1;

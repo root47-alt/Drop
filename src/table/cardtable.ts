@@ -11,6 +11,7 @@ import { Lessons } from './lessons.ts';
 import { Mood } from './mood.ts';
 import { Pace } from './pace.ts';
 import { Partners } from './partners.ts';
+import { Release } from './release.ts';
 import { showStep } from './show.ts';
 import { Signs } from './signs.ts';
 import { Sleeper } from './sleeper.ts';
@@ -36,8 +37,7 @@ export class CardTable {
   readonly words: WordBubbles;
   readonly signs: Signs;
   readonly pace = new Pace();
-  /** The switch is down, and the lamps have their last word. */
-  isReleased = false;
+  readonly release = new Release(this);
   /** Who decides: you, or a robot that tests the table. */
   choose: (table: CardTable) => Promise<Choice> = askForChoice;
   /** Whoever keeps the books of the player hears of every choice, once it has been shown. */
@@ -150,20 +150,26 @@ export class CardTable {
   }
 
   async showSteps(steps: readonly Step[]): Promise<void> {
-    const { g, voice, lessons } = this;
-    const hurry = g.listen({
-      down: () => void g.dir.rush(),
-      key: (key) => key === 'ok' && void g.dir.rush(),
+    const { g, voice, lessons, release } = this;
+    const stopListening = g.listen({
+      down: () => this.hurry(),
+      key: (key) => key === 'ok' && this.hurry(),
     });
     lessons.prepare(steps);
     voice.prepare(steps);
+    release.prepare(steps);
     for (const [index, step] of steps.entries()) {
       lessons.before(step);
       await voice.before(index);
       await showStep(this, step);
     }
     await voice.before(steps.length);
-    hurry();
+    stopListening();
+  }
+
+  /** A click during a show ends it. Only when the light of a whole round comes down, the first click just makes it faster. */
+  private hurry(): void {
+    if (!this.release.hasten()) this.g.dir.rush();
   }
 }
 

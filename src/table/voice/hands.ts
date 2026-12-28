@@ -15,25 +15,16 @@ const REACTIONS: readonly { gain: number; pose: Pose }[] = [
 const HELLO: Pose = { eyes: 'happy', mouth: 'grin', ant: 'up', hands: 'wave' };
 /** She has been talking for half a minute, and now she wants to play. */
 const YOUR_MOVE: Pose = { eyes: 'sly', mouth: 'grin', ant: 'up', hands: 'chin' };
-/** So long her cards still show which of the tags were lies. */
-const LAST_LOOK_MS = 450;
-/** Far enough down that the edge of the table hides the whole fan. */
-const BELOW_THE_TABLE = 460;
+/** Out of the picture, also the ones that stood highest. */
+const BELOW_THE_PICTURE = 700;
 
 export class Hands {
-  /** Counts the steps, because she puts her cards away a moment after a step has begun. */
-  private step = 0;
   private isReacting = false;
 
   constructor(private readonly table: CardTable) {}
 
   before(event: Event): void {
-    this.step++;
     switch (event.type) {
-      case 'to her head':
-        void this.feel((event.after - event.before) / event.limit);
-        return;
-      case 'charge lost':
       case 'still sober':
       case 'lights out':
         this.putCardsAway();
@@ -50,10 +41,8 @@ export class Hands {
     this.makeAFace(isHereAlready ? YOUR_MOVE : HELLO);
   }
 
-  private async feel(gain: number): Promise<void> {
-    const { step } = this;
-    await this.table.g.wait(LAST_LOOK_MS);
-    if (step !== this.step) return;
+  /** The light of a whole round is on its way to her: `gain` in parts of what she can take. */
+  feel(gain: number): void {
     this.putCardsAway();
     this.makeAFace(REACTIONS.find((reaction) => gain >= reaction.gain)!.pose);
   }
@@ -63,10 +52,10 @@ export class Hands {
     this.table.mood.wear(pose);
   }
 
-  /** The fan goes down behind the edge of the table. The next deal takes these cards away. */
+  /** The fan slides off the table on your side. The next deal takes these cards away. */
   private putCardsAway(): void {
     const { world } = this.table.g;
-    for (const id of world.hers) world.cards.get(id)!.y.to += BELOW_THE_TABLE;
+    for (const id of world.hers) world.cards.get(id)!.y.to += BELOW_THE_PICTURE;
     world.lumi.hands = 'arms';
   }
 }

@@ -653,10 +653,91 @@
 .tb-float.small {
   font-size: 56px;
 }
+.tb-float.sum {
+  font-size: 110px;
+}
+.tb-float.sum.enough {
+  color: #ffd23d;
+}
+/* What a lamp throws into the sum when the switch is down. */
+.tb-float.loud {
+  font-size: 100px;
+  -webkit-text-stroke-width: 15px;
+}
+.tb-float.times.loud {
+  font-size: 128px;
+}
 .tb-float.song {
   color: #ffb3cf;
   font-size: 88px;
 }
+/* ---- the switch is down ---- */
+/* The whole charge on the table. Every lamp that makes it more lets it jump and grow (hud/bigsum.ts). */
+.tb-sum {
+  position: absolute;
+  left: 960px;
+  top: 1004px;
+  translate: -50% -50%;
+  font: 400 172px/1 var(--num);
+  color: var(--cream);
+  white-space: nowrap;
+}
+.tb-sum p {
+  position: relative;
+  -webkit-text-stroke: 24px var(--ink);
+  paint-order: stroke fill;
+  filter: drop-shadow(0 7px 0 #4b2a86);
+}
+.tb-sum u {
+  margin-left: 0.12em;
+  font-size: 0.55em;
+  text-decoration: none;
+}
+.tb-sum.enough {
+  color: #ffd23d;
+}
+.tb-sum.enough p {
+  filter: drop-shadow(0 7px 0 #a3104f);
+}
+/* Always wider than the number, and a little lower, because her hands are right above it. */
+.tb-sum .star {
+  position: absolute;
+  left: 50%;
+  top: 60%;
+  width: calc(100% + 300px);
+  height: 210px;
+  translate: -50% -50%;
+  opacity: 0;
+}
+.tb-sum.burst .star {
+  opacity: 1;
+}
+.tb-rays {
+  position: absolute;
+  inset: 0;
+}
+.tb-rays canvas,
+.tb-sum .star canvas {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+}
+/* Two paintings in turn: the ink is alive. */
+.tb-rays canvas + canvas,
+.tb-sum .star canvas + canvas {
+  animation: tb-boil 0.22s steps(1) infinite;
+}
+@keyframes tb-boil {
+  50% {
+    opacity: 0;
+  }
+}
+/* Its watts lie on the table. */
+.tb-meter.laid .tb-watts,
+.tb-meter.laid .tb-missing {
+  opacity: 0;
+}
+
 .tb-banner {
   position: absolute;
   left: 0;
@@ -672,6 +753,10 @@
 .tb-banner.gold {
   color: #ffd23d;
   filter: drop-shadow(7px 9px 0 #a3104f);
+}
+/* On the table below her hands there is less room than over her head. */
+.tb-banner.low {
+  font-size: 134px;
 }
 .tb-banner.pink {
   color: #ff8fbe;

@@ -18,10 +18,10 @@ export interface Line {
 
 /** The middle of the table. The two places beside her head mirror each other. */
 const MIDDLE = 960;
-/** From the middle to the first letter, and from the top of the stage to the lower end of the text. */
+/** From the middle to the first letter, and from the top of the stage to the lower end of the text. `tight`: above the tags of the two words. */
 const PLACE: Record<Tongue, { out: number; bottom: number; tight: number }> = {
-  say: { out: 200, bottom: 520, tight: 452 },
-  write: { out: 176, bottom: 560, tight: 492 },
+  say: { out: 200, bottom: 520, tight: 418 },
+  write: { out: 176, bottom: 560, tight: 450 },
 };
 /** The night note on the left and the pockets on the right: her brush runs dry before them. */
 const EDGES = { left: 404, right: 1560 };
