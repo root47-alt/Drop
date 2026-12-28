@@ -78,11 +78,14 @@ class Asking implements Waiting {
     const spots = new Spots(this.table, {
       onCard: (card) => this.eyes.atCard(card),
       onLamp: (socket) => this.eyes.atLamp(socket),
+      onPicture: (picture) => this.eyes.atPicture(picture),
+      onThing: (thing) => this.eyes.atThing(thing),
       onLeave: () => this.lookAway(),
       onPressCard: (card) => this.takeOrAim(card),
       onPressLamp: (socket) => this.pressLamp(socket),
+      onPressInVain: () => this.nav.nod(0, 5),
     });
-    this.root.append(...spots.cards, ...spots.lamps);
+    this.root.append(...spots.all);
     return spots;
   }
 

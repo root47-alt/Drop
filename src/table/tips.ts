@@ -10,7 +10,7 @@ import { PICTURES } from '../rules/pictures.ts';
 import { stickerKind } from '../rules/stickers.ts';
 import { trickKind, type TrickId } from '../rules/tricks.ts';
 import { note } from '../ui/parts.ts';
-import type { Thing } from './explaining.ts';
+import type { Paper } from './explaining.ts';
 import { growthOf } from './growth.ts';
 import { boxOf } from './hud/middleof.ts';
 import { withMarks } from './lessons/marks.ts';
@@ -86,10 +86,10 @@ export class Tips {
   }
 
   /** One line about something that lies on the table. */
-  thing({ text, box, side }: Thing): void {
+  thing({ text, box, side }: Paper): void {
     const middle = (from: number, to: number, size: number): number => (from + to - size) / 2;
     const { left, top, right, bottom } = box;
-    const beside: Record<Thing['side'], Hang> = {
+    const beside: Record<Paper['side'], Hang> = {
       left: (width, height) => {
         const from = left - GAP - width;
         const lowest = from < HER_ARM.right ? HER_ARM.shoulder : ABOVE_HER_SLEEVES;

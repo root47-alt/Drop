@@ -26,6 +26,7 @@ export function listen(run = plainNight()) {
   const prepared: string[] = [];
   const hushed: string[] = [];
   const muffled: [how: number, afterSeconds: number][] = [];
+  const ducked: number[] = [];
   const changed: [layer: string, level: number][] = [];
   const ignored = () => {};
   const mixer = {
@@ -42,12 +43,15 @@ export function listen(run = plainNight()) {
     loosen: ignored,
     prepare: (name: string) => void prepared.push(name),
     preload: async () => {},
-    duck: ignored,
+    duck: (level: number) => void ducked.push(level),
     muffle: (how: number, _seconds?: number, wait = 0) => void muffled.push([how, wait]),
     hush: (name: string) => void hushed.push(name),
   };
   const sounds = new TableSounds(mixer as unknown as Sound, run);
-  return { sounds, effects, hums, places, music, mixes, doors, spins, prepared, hushed, muffled, changed };
+  return {
+    ...{ sounds, effects, hums, places, music, mixes, doors, spins },
+    ...{ prepared, hushed, muffled, ducked, changed },
+  };
 }
 
 /** The same table for somebody who takes his time: half a second passes after everything that happens. Needs `vi.useFakeTimers()`. */

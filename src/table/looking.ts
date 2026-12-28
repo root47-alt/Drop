@@ -7,7 +7,7 @@ import type { PictureId } from '../rules/pictures.ts';
 import type { TrickId } from '../rules/tricks.ts';
 import type { Pt } from '../engine/stage.ts';
 import type { CardTable } from './cardtable.ts';
-import { thingUnder } from './explaining.ts';
+import { paperAbout, thingUnder, type Thing } from './explaining.ts';
 import { boxOf, middleOf } from './hud/middleof.ts';
 import { kissOn } from './kisses.ts';
 import { watts } from './numbers.ts';
@@ -18,6 +18,8 @@ export class Looking {
   private readonly tips: Tips;
   /** Something that cannot be chosen, but says what it is: one of your pictures, or the text about anything else. */
   private readOnly = '';
+  /** What the paper is about, if it is something on the page. */
+  private glowing: HTMLElement | null = null;
 
   constructor(
     private readonly table: CardTable,
@@ -35,25 +37,36 @@ export class Looking {
     this.showSpeakers([]);
     this.tips.hide();
     this.readOnly = '';
+    this.glowing?.classList.remove('looked');
+    this.glowing = null;
   }
 
   /** There is nothing to choose here. But your pictures and everything on the table can say what they are. */
   wander(p: Pt): void {
-    const { partners, lessons } = this.table;
+    const { partners, lessons, run } = this.table;
     if (lessons.isOpen) return; // It is explaining something already.
     const picture = partners.at(p);
-    const thing = picture ? null : thingUnder(this.table, p);
-    const text = picture ?? thing?.text ?? '';
+    const thing = picture ? undefined : thingUnder(this.table, p);
+    const text = picture ?? thing?.text(run) ?? '';
     if (text === this.readOnly) return;
-    this.away();
-    this.readOnly = text;
     if (picture) this.atPicture(picture);
-    else if (thing) this.tips.thing(thing);
+    else if (thing) this.atThing(thing);
+    else this.away();
+    this.readOnly = text;
   }
 
-  private atPicture(id: PictureId): void {
+  /** A paper says what it is. */
+  atThing(thing: Thing): void {
+    this.away();
+    if (thing.at instanceof HTMLElement) this.glowing = thing.at;
+    this.glowing?.classList.add('looked');
+    if (!this.table.lessons.isOpen) this.tips.thing(paperAbout(thing, this.table));
+  }
+
+  atPicture(id: PictureId): void {
     const { partners, run, sounds } = this.table;
     const picture = run.pictures.find((one) => one.id === id)!;
+    this.away();
     this.tips.picture(picture, partners.look(id), !isTonight(run, 'cleanBacks'));
     sounds.lookAtCard();
   }
