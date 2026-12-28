@@ -9,9 +9,9 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
-import edition from './edition.cjs';
 
-const file = new URL('./config.cjs', import.meta.url),
+const require = createRequire(import.meta.url),
+  file = new URL('./config.cjs', import.meta.url),
   CURLY = /[\u2018\u2019\u201c\u201d]/;
 /** Where the words [what] stand in the text, for people: line numbers from 1. 0: nowhere. */
 const line = (text, what) => text.split('\n').findIndex((l) => what.test(l)) + 1;
@@ -124,7 +124,7 @@ export const config = (steam = false, demo = false) => {
   let c = null,
     list;
   try {
-    c = createRequire(import.meta.url)('./config.cjs');
+    c = require('./config.cjs');
     list = wrong(c, steam, text, demo);
   } catch (e) {
     list = [slip(text, String(e.stack))];
@@ -136,7 +136,8 @@ export const config = (steam = false, demo = false) => {
         : `electron/config.cjs${n ? `, line ${n}` : ''}: ${words}`,
     );
   if (list.length) process.exit(1);
-  return edition.of(c, demo);
+  // Only now: edition.cjs opens the file as well, and as an import it would do so before anybody has looked at it.
+  return require('./edition.cjs').of(c, demo);
 };
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -13,7 +13,6 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import edition from '../electron/edition.cjs';
 import { config as names } from '../electron/names.mjs';
 import { achievements } from '../src/content/achievements.ts';
 import { PAD } from '../src/content/pad.ts';
@@ -22,7 +21,7 @@ import { LAYOUT, STEAM } from '../src/engine/shell.ts';
 
 const require = createRequire(import.meta.url),
   config = names(),
-  demo = edition.of(config, true),
+  demo = require('../electron/edition.cjs').of(config, true), // after names() has looked at the file
   { version } = require('../package.json'),
   here = path.dirname(fileURLToPath(import.meta.url));
 /** English and Spanish stand in the scripts, every other language has a book in src/content/lang. Without one the game does not speak it, and then Steam hears nothing of it either. */

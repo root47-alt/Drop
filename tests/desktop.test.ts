@@ -437,6 +437,21 @@ describe('the file with the names and numbers', () => {
     expect(b).toBe(2);
     expect(words).toContain('apostrophe');
   });
+  it('and the program itself says so, also when the file does not even open', () => {
+    const copy = dir(),
+      into = (f: string, text: string): void => fs.writeFileSync(path.join(copy, f), text);
+    fs.mkdirSync(path.join(copy, 'electron'));
+    into('package.json', '{}');
+    for (const f of ['electron/names.mjs', 'electron/edition.cjs']) into(f, read(path.join(top, f)));
+    const run = (studio: string): string => {
+      into('electron/config.cjs', `module.exports = {\n  studio: ${studio},\n};`);
+      return spawnSync(process.execPath, [path.join(copy, 'electron/names.mjs')], { encoding: 'utf8' })
+        .stderr;
+    };
+    expect(run('\u2018Moth\u2019')).toMatch(/^electron\/config\.cjs, line 2: .*curly/);
+    expect(run("'Moth's Den'")).toMatch(/^electron\/config\.cjs, line 2: .*apostrophe/);
+    expect(run("''")).toMatch(/^electron\/config\.cjs, line 2: studio is empty\./);
+  });
 });
 
 describe('files for Steam', () => {
