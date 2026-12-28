@@ -1,26 +1,97 @@
-/** Tariffs: a won run opens the next one. Each of them keeps what the ones before it brought. */
+/**
+ * Tariffs: a won run opens the next one. Each of them changes one thing and keeps what the ones before it brought,
+ * so the hardest one is all of them together.
+ */
 import { t } from '../content/t.ts';
 import type { T } from '../engine/i18n.ts';
 
-export const TARIFFS: readonly T[] = [
-  t('The normal week.', 'La semana normal.'),
-  t('House rules from the second night on.', 'Reglas de la casa desde la segunda noche.'),
-  t('She can take a quarter more light.', 'Ella aguanta un cuarto más de luz.'),
-  t('If she stays awake, she takes two lamps home.', 'Si sigue despierta, se lleva dos lámparas.'),
-  t('The first card of a round is not free any more.', 'La primera carta de cada ronda ya no es gratis.'),
-  t('Two house rules on the last night.', 'Dos reglas de la casa en la última noche.'),
-  t(
-    'She can take 1.5 times as much light as in the normal week.',
-    'Ella aguanta 1.5 veces la luz de la semana normal.',
-  ),
-  t('You start without a spare fuse.', 'Empiezas sin fusible de repuesto.'),
+/** Everything about a week that a tariff can change. Nights are counted from 0. */
+export interface Terms {
+  /** She can take so many times the light of the normal week. */
+  limit: number;
+  /** The first night with a house rule. */
+  houseRulesFrom: number;
+  /** The first night with two of them. */
+  twoHouseRulesFrom: number;
+  firstCardIsFree: boolean;
+  /** Parts of her that point at a word when she asks for the first time in a round. */
+  firstHints: number;
+  /** Rounds that every night has less. */
+  roundsLess: number;
+  /** Lamps she takes home when she stays awake. */
+  lampsSheTakes: number;
+  /** Spare fuses in your pocket on the first evening. */
+  fuses: number;
+}
+
+const NORMAL_WEEK: Terms = {
+  limit: 1,
+  houseRulesFrom: 2,
+  twoHouseRulesFrom: 7, // The week is over by then: the endless nights always have two.
+  firstCardIsFree: true,
+  firstHints: 2,
+  roundsLess: 0,
+  lampsSheTakes: 1,
+  fuses: 1,
+};
+
+/** One short true sentence, and what it changes. */
+interface Step {
+  text: T;
+  changes: Partial<Terms>;
+}
+
+const STEPS: readonly Step[] = [
+  { text: t('The normal week.', 'La semana normal.'), changes: {} },
+  {
+    text: t('House rules from the very first night on.', 'Reglas de la casa desde la primera noche.'),
+    changes: { houseRulesFrom: 0 },
+  },
+  {
+    text: t(
+      'The first card of a round is not free any more.',
+      'La primera carta de cada ronda ya no es gratis.',
+    ),
+    changes: { firstCardIsFree: false },
+  },
+  {
+    text: t('She can take a quarter more light.', 'Ella aguanta un cuarto más de luz.'),
+    changes: { limit: 1.25 },
+  },
+  {
+    text: t(
+      'When she asks, only one part of her points at a word.',
+      'Cuando ella pregunta, solo una parte de ella señala una palabra.',
+    ),
+    changes: { firstHints: 1 },
+  },
+  {
+    text: t(
+      'Two house rules a night from the fourth night on.',
+      'Dos reglas de la casa por noche desde la cuarta noche.',
+    ),
+    changes: { twoHouseRulesFrom: 3 },
+  },
+  {
+    text: t('Every night has one round less.', 'Cada noche tiene una ronda menos.'),
+    changes: { roundsLess: 1 },
+  },
+  {
+    text: t(
+      'She can take 1.5 times as much light as in the normal week.',
+      'Ella aguanta 1.5 veces la luz de la semana normal.',
+    ),
+    changes: { limit: 1.5 },
+  },
 ];
 
+/** What every tariff adds, the normal week first. */
+export const TARIFFS: readonly T[] = STEPS.map(({ text }) => text);
 export const HARDEST_TARIFF = TARIFFS.length;
 
-export const houseRulesFrom = (tariff: number): number => (tariff >= 2 ? 1 : 2);
-export const limitFactor = (tariff: number): number => (tariff >= 7 ? 1.5 : tariff >= 3 ? 1.25 : 1);
-export const lampsSheTakes = (tariff: number): number => (tariff >= 4 ? 2 : 1);
-export const firstCardIsFree = (tariff: number): boolean => tariff < 5;
-export const houseRulesOnLastNight = (tariff: number): number => (tariff >= 6 ? 2 : 1);
-export const fusesAtStart = (tariff: number): number => (tariff >= 8 ? 0 : 1);
+const TERMS: readonly Terms[] = STEPS.map((_, nth) =>
+  Object.assign({}, NORMAL_WEEK, ...STEPS.slice(0, nth + 1).map(({ changes }) => changes)),
+);
+
+/** Everything that holds with this tariff, together with what the ones before it have brought. */
+export const termsOf = (tariff: number): Terms => TERMS[tariff - 1];

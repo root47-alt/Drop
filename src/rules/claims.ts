@@ -3,6 +3,7 @@ import { isTonight, speaksTonight } from './houserules.ts';
 import { PARTS, type Claim, type Part, type Round, type Run, type Word, type WordClaim } from './model.ts';
 import { pickOne, pickSome, rollBelow } from './random.ts';
 import { drawsALie } from './slips.ts';
+import { termsOf } from './tariffs.ts';
 
 export const isBlackout = (round: Round, card: number): boolean => round.fan[card].picture === null;
 export const blackoutsIn = (round: Round): number[] =>
@@ -48,7 +49,7 @@ export const canTalk = (run: Run): boolean => !isTonight(run, 'earsShut');
 
 /** She learns from the first talk: after it only one part gives itself away. An open book has one more to tell. */
 const claimsPerTalk = (run: Run): number =>
-  (run.table.talks === 0 ? 2 : 1) + (isTonight(run, 'openBook') ? 1 : 0);
+  (run.table.talks === 0 ? termsOf(run.tariff).firstHints : 1) + (isTonight(run, 'openBook') ? 1 : 0);
 
 /** Lets her point at the two words. */
 export function pointAtWords(run: Run): void {

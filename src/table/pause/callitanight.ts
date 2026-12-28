@@ -5,7 +5,7 @@
 import { PAUSE_MENU } from '../../content/pausemenu.ts';
 import type { Game } from '../../game.ts';
 import type { Choice, Run } from '../../rules/model.ts';
-import { lampsSheTakes } from '../../rules/tariffs.ts';
+import { termsOf } from '../../rules/tariffs.ts';
 import { ask } from '../../ui/parts.ts';
 
 type Answer = (choice: Choice) => void;
@@ -31,4 +31,4 @@ export function askToCallItANight(g: Game, run: Run): Promise<boolean> {
 }
 
 const lampsSheCanTake = ({ sockets, tariff }: Run): number =>
-  Math.min(lampsSheTakes(tariff), sockets.filter((lamp) => lamp && !lamp.underGlass).length);
+  Math.min(termsOf(tariff).lampsSheTakes, sockets.filter((lamp) => lamp && !lamp.underGlass).length);

@@ -1,55 +1,39 @@
 import { describe, expect, it } from 'vitest';
-import { TARIFFS_TOGETHER } from '../../src/content/daily.ts';
-import type { T } from '../../src/engine/i18n.ts';
 import type { Run } from '../../src/rules/model.ts';
 import type { Plan, Running } from '../../src/rules/profile.ts';
 import { newRun } from '../../src/rules/run.ts';
-import {
-  firstCardIsFree,
-  fusesAtStart,
-  HARDEST_TARIFF,
-  houseRulesFrom,
-  houseRulesOnLastNight,
-  lampsSheTakes,
-  limitFactor,
-  TARIFFS,
-} from '../../src/rules/tariffs.ts';
-import { plainTariff } from '../../src/table/daily/plaintariff.ts';
+import { HARDEST_TARIFF, termsOf } from '../../src/rules/tariffs.ts';
+import { IN_PLAIN_WORDS } from '../../src/table/daily/plaintariff.ts';
 import { isTheTryThatCounts, standingOf } from '../../src/table/daily/today.ts';
 
 const TODAY = '2027-01-08';
 const tariffs = Array.from({ length: HARDEST_TARIFF }, (_, nth) => nth + 1);
 
 describe('a tariff in plain words', () => {
-  const [normal, earlyRules, quarterMore, twoLamps, , , halfMore] = TARIFFS;
-  const { twoRulesOnTheLast, noFreeCard, noFuse } = TARIFFS_TOGETHER;
+  const inPlainWords = (tariff: number): string => IN_PLAIN_WORDS[tariff - 1].map(({ en }) => en).join(' ');
 
   it('needs three lines at most, and always at least one', () => {
-    for (const tariff of tariffs) {
-      const { length } = plainTariff(tariff);
-      expect(length, `tariff ${tariff}`).toBeGreaterThan(0);
-      expect(length, `tariff ${tariff}`).toBeLessThanOrEqual(3);
-    }
-    expect(plainTariff(1)).toEqual([normal]);
-  });
-
-  it('tells what the rules do', () => {
-    for (const tariff of tariffs) {
-      const lines = plainTariff(tariff);
-      const says = (...any: T[]): boolean => any.some((line) => lines.includes(line));
-      const isTrue = (saying: boolean, rule: boolean): void => expect(saying, `tariff ${tariff}`).toBe(rule);
-      isTrue(says(quarterMore), limitFactor(tariff) === 1.25);
-      isTrue(says(halfMore), limitFactor(tariff) === 1.5);
-      isTrue(says(earlyRules, twoRulesOnTheLast), houseRulesFrom(tariff) === 1);
-      isTrue(says(twoRulesOnTheLast), houseRulesOnLastNight(tariff) === 2);
-      isTrue(says(noFreeCard, noFuse), !firstCardIsFree(tariff));
-      isTrue(says(noFuse), !fusesAtStart(tariff));
-      if (fusesAtStart(tariff)) isTrue(says(twoLamps, noFreeCard), lampsSheTakes(tariff) === 2);
+    expect(IN_PLAIN_WORDS).toHaveLength(HARDEST_TARIFF);
+    for (const { length } of IN_PLAIN_WORDS) {
+      expect(length).toBeGreaterThan(0);
+      expect(length).toBeLessThanOrEqual(3);
     }
   });
 
-  it('has words for every limit that there is', () => {
-    expect(new Set(tariffs.map(limitFactor))).toEqual(new Set([1, 1.25, 1.5]));
+  it('tells everything that the rules do', () => {
+    for (const tariff of tariffs) {
+      const words = inPlainWords(tariff);
+      const terms = termsOf(tariff);
+      const says = (what: RegExp, isTrue: boolean): void =>
+        expect(what.test(words), `tariff ${tariff}: ${what}`).toBe(isTrue);
+      says(/a quarter more light/, terms.limit === 1.25);
+      says(/1\.5 times as much light/, terms.limit === 1.5);
+      says(/House rules from the very first night/, terms.houseRulesFrom === 0);
+      says(/two at once from the fourth/, terms.twoHouseRulesFrom === 3);
+      says(/not free|no card is free/i, !terms.firstCardIsFree);
+      says(/only one part of her points at a word/, terms.firstHints === 1);
+      says(/one round less/, terms.roundsLess === 1);
+    }
   });
 });
 

@@ -30,7 +30,7 @@ import { pickSome, rollBelow, shuffle } from './random.ts';
 import { allFreshSlips, useSlips } from './slips.ts';
 import { isLit } from './sockets.ts';
 import { stickerKind, type StickerId } from './stickers.ts';
-import { firstCardIsFree } from './tariffs.ts';
+import { termsOf } from './tariffs.ts';
 
 export const PICTURES_IN_HER_FAN = 6;
 /** What a pair brings that you take while the light is off. */
@@ -77,7 +77,7 @@ function newRound(run: Run): Round {
     quiet: 0,
     caught: [],
     kissed: [],
-    free: firstCardIsFree(run.tariff) && !isTonight(run, 'coldStart'),
+    free: termsOf(run.tariff).firstCardIsFree && !isTonight(run, 'coldStart'),
     returned: 0,
     talks: 0,
     wordClaims: [],

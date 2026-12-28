@@ -8,7 +8,6 @@ import { openShop, rerollPrice } from '../../src/rules/shop.ts';
 import { allFreshSlips } from '../../src/rules/slips.ts';
 import {
   flip,
-  has,
   layCards,
   letPoint,
   listen,
