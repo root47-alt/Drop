@@ -42,10 +42,10 @@ const STEPS: readonly Step[] = [
   { text: t('The normal week.', 'La semana normal.'), changes: {} },
   {
     text: t(
-      'House rules from the very first night on, and two of them from the fourth.',
-      'Reglas de la casa desde la primera noche, y dos desde la cuarta.',
+      'Every night has two house rules, even the very first one.',
+      'Cada noche tiene dos reglas de la casa, incluso la primera.',
     ),
-    changes: { houseRulesFrom: { one: 0, two: 3 } },
+    changes: { houseRulesFrom: { one: 0, two: 0 } },
   },
   {
     text: t('Every night has one round less.', 'Cada noche tiene una ronda menos.'),
@@ -89,3 +89,10 @@ const TERMS: readonly Terms[] = STEPS.map((_, nth) =>
 
 /** Everything that holds with this tariff, together with what the ones before it have brought. */
 export const termsOf = (tariff: number): Terms => TERMS[tariff - 1];
+
+/** So many house rules every night brings that has the number `night`, counted from 0. */
+export function rulesPerNight(tariff: number, night: number): 0 | 1 | 2 {
+  const { one, two } = termsOf(tariff).houseRulesFrom;
+  if (night < one) return 0;
+  return night < two ? 1 : 2;
+}
