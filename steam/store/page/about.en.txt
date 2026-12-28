@@ -9,8 +9,8 @@ Her name is Lumi. She is 26, she has wings, and she has come for the lamps. You 
 
 [h2]How a round works[/h2]
 [olist]
-[*]She holds six pictures and one Blackout. Take a card. A picture finds its partner and charges your lamps. The Blackout puts everything out.
-[*]Before every card, parts of her point at one and swear that THIS is the Blackout: her mouth, her eyes, her antennae, her wings. Some of them lie. A lie is good news. That card is safe.
+[*]She holds six pictures and one Blackout. Take a card. A picture finds its partner and makes light with your lamps. The Blackout puts everything out.
+[*]Before every card, parts of her point at one and swear that THIS is the Blackout: her mouth, her eyes, her antennae, her wings. Some of them lie. A lie is good news: that card is safe. Follow the liar.
 [*]Every lie you catch makes your light stronger, and the next one counts more.
 [*]One more card, or is that enough? Flip the switch, and all of that light goes to her head.
 [*]When her head is full, she falls asleep on your table in the middle of a wo
@@ -21,18 +21,19 @@ You can count. A little notebook shows what every part of her still has up its s
 [img]{STEAM_APP_IMAGE}/extras/02_lights.png[/img]
 
 [h2]Then you go shopping[/h2]
-Between the nights, a man named Watt sells light and takes the dust of her wings for it. You have eight sockets and too many ideas. The ghost pays for cards that nobody has said a word about. The pumpkin likes people who don't listen to her at all. The bulb with the tape on it doubles everything, until you lose once. The order matters. So does her lipstick: a lamp that she has kissed works twice, until it goes out.
+Between the nights, a man named Watt sells lamps and takes the dust of her wings for them. You have eight sockets and too many ideas. The night light pays for cards that nobody has said a word about. The pumpkin likes people who don't listen to her at all. The bulb with the tape on it doubles everything, until you lose once. The order matters. So does her lipstick: a lamp that she has kissed works twice, until it goes out.
 
-It starts with twenty watts. If your string is any good, it ends with a number that does not fit on the electricity bill.
+On the first night she falls asleep at 60 watts. On the seventh it takes 120,000. If your string is any good, you end up with a number that does not fit on the electricity bill.
 
 [h2]What is in it[/h2]
 [list]
 [*][b]One run, 20 to 30 minutes.[/b] Seven nights, and every day she trains. No two runs are the same, and the next one is one click away.
 [*][b]71 lamps, 12 tricks and 8 stickers[/b] that set each other off.
-[*][b]16 house rules.[/b] Every evening you choose one of two. The nasty one pays.
+[*][b]40 deeds.[/b] Each one brings something new to the shop or to the start of a run: a lamp, a trick, a string. It stays there for good.
+[*][b]16 house rules.[/b] From the third night on, every night has one. You choose between two, and the nasty one pays.
 [*][b]7 strings to start with and 8 tariffs[/b], each one harder than the last. After the seventh night you can go on with endless nights.
 [*][b]Tonight's string:[/b] the same cards for everybody, once a day.
-[*][b]14 endings.[/b] Every run ends in a painted picture, and which one it is depends on how you played.
+[*][b]14 endings.[/b] Every run ends in a picture, and which one it is depends on how you played.
 [*][b]One lipstick.[/b] One night you draw her a new mouth. She wears it until the week is over, whatever it looks like. She also talks with it.
 [*][b]She talks in her sleep.[/b] The more light, the more she says. Everything she says in her sleep is true.
 [/list]
