@@ -43,9 +43,9 @@ export const STRINGS = {
   },
   savings: {
     name: t('SAVINGS', 'AHORROS'),
-    text: t('One warm bulb, and 10 dust in a jar.', 'Un foco cálido y 10 de polvo en un frasco.'),
+    text: t('One warm bulb, and 8 dust in a jar.', 'Un foco cálido y 8 de polvo en un frasco.'),
     lamps: ['warm'],
-    dust: 10,
+    dust: 8,
     deed: 'collector',
   },
   gossip: {
