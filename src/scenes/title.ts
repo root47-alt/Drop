@@ -106,11 +106,11 @@ class Title {
   }
   /** Once is an accident. The third time she says something about it. */
   private pokes = 0;
-  private poked(): void { const g = this.g, L = g.world.lumi; if (this.leaving || this.busy || this.dark || !this.nav?.on) return; this.idle = 0; if (++this.pokes % 3) { if (this.pokes % 3 === 2) L.pose({ eyes: 'wide', ant: 'twitch' }); return; } const l = g.bag('title.poke', POKE); const cross: Pose = { eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' }; L.pose(cross); g.snd.hum('hmm'); if (l) this.say(l, 3, cross); this.left = 4; }
+  private poked(): void { const g = this.g, L = g.world.lumi; if (this.leaving || this.busy || this.dark || !this.nav?.on) return; this.idle = 0; if (++this.pokes % 3) { if (this.pokes % 3 === 2) this.change({ eyes: 'wide', ant: 'twitch' }); return; } const l = g.bag('title.poke', POKE); const cross: Pose = { eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' }; L.pose(cross); g.snd.hum('hmm'); if (l) this.say(l, 3, cross); this.left = 4; }
   /** A finger on the bulb in the logo: it sits a little loose in its socket, and she looks up to see who that was. */
   private loose(): void {
     const g = this.g, L = g.world.lumi, T = SIGN.turn; if (this.dark || this.busy || this.leaving || !this.nav?.on) return; g.snd.sfx('bulb_squeak', { vol: 0.5 }); this.plate.animate([{ transform: `rotate(${T}deg)` }, { transform: `rotate(${T + 1.7}deg)`, offset: 0.22 }, { transform: `rotate(${T - 0.9}deg)`, offset: 0.55 }, { transform: `rotate(${T}deg)` }], { duration: 460, easing: 'ease-out' });
-    if (!this.takeOff) { L.pose({ eyes: 'wide', ant: 'up' }); L.gaze = { x: -0.7, y: -0.5 }; this.left = 1.5; } if (!g.data.settings.flash) return; this.burnt(); g.snd.sfx('bulb_flicker', { vol: 0.4 });
+    if (!this.takeOff) { this.change({ eyes: 'wide', ant: 'up' }); L.gaze = { x: -0.7, y: -0.5 }; this.left = 1.5; } if (!g.data.settings.flash) return; this.burnt(); g.snd.sfx('bulb_flicker', { vol: 0.4 });
     const out = [0, 1, 1, 0, 0, 1, 0], at = [0, 0.12, 0.3, 0.34, 0.6, 0.68, 0.8]; for (const [e, on] of [[this.onSign, true], [this.offSign, false]] as const) e.animate(out.map((x, i) => ({ opacity: on ? 1 - x : x, offset: at[i], easing: 'step-end' })), 420);
   }
   private say(x: { en: string; es: string }, secs = 3, face: Pose = CHEERFUL): void {
@@ -125,6 +125,11 @@ class Title {
     if (this.busy || this.takeOff || this.dark) return;
     this.g.world.lumi.pose({ ...face, hands: 'chin' });
     this.left = Math.max(this.left, 1);
+  }
+  /** Another face. While her bubble still hangs there, her hands stay up. */
+  private change(face: Pose): void {
+    const { ui, world } = this.g;
+    world.lumi.pose(ui.lines.speech.on ? { ...face, hands: 'chin' } : face);
   }
 
   // ---------------------------------------------------------------- the menu
@@ -141,7 +146,7 @@ class Title {
     for (const [nth, entry] of entries.entries()) {
       const button = entryButton(g, entry, nth + 1);
       button.addEventListener('click', () => { if (this.leaving) return; this.idle = 0; g.snd.sfx('ui_ok'); entry.pick(button); });
-      button.addEventListener('pick', () => { this.idle = 0; this.perch(button); if (!this.dark && !this.busy && !this.takeOff) g.world.lumi.pose(entry.look); });
+      button.addEventListener('pick', () => { this.idle = 0; this.perch(button); if (!this.dark && !this.busy && !this.takeOff) this.change(entry.look); });
       (entry.small ? low : menu).append(button);
       this.under(button);
     }

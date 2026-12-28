@@ -14,8 +14,19 @@ import './newspaper.css';
 const GREY_PAPER = '#efe6d2';
 /** The second click of a double click must not put it away again. */
 const DOUBLE_CLICK_MS = 450;
-/** The photo on the folded page: a wide strip, with her eyes in it. */
+/** The photo on the folded page: a wide strip, with her whole face in it. */
 const STRIP = { wide: 296, high: 122 };
+/** How far down that strip lies on the photo (in percent). In all the others her face is in the middle. */
+const FACE_AT: Readonly<Record<string, number>> = {
+  d1a: 76,
+  d1b: 56,
+  d2a: 54,
+  d3a: 62,
+  d3b: 24,
+  d4a: 58,
+  d5a: 64,
+  shop: 38,
+};
 
 const photoUrl = ({ photo }: Post): string =>
   `url(${new URL(`art/news/${photo}.webp`, document.baseURI).href})`;
@@ -28,7 +39,7 @@ export class Newspaper {
     this.post = todaysPost(g.data.taught);
     this.el = h(
       'button.sp-news',
-      { onclick: () => this.read(), 'aria-label': g.tr(SHOP.newspaper) },
+      { onclick: () => this.read(), 'aria-label': g.tr(SHOP.newspaper), 'data-perch': 'right' },
       h('b.sp-masthead', null, g.tr(SHOP.newspaper)),
       photo(this.post, STRIP.wide, STRIP.high),
       // The same button of a pad opens the notebook at the table.
@@ -100,9 +111,11 @@ export function photo(post: Post, wide: number, high = wide): HTMLElement {
     [wide - 2, high - 2],
     [2, high - 2],
   ];
-  return h(
-    'i.sp-photo',
-    { style: { width: `${wide}px`, height: `${high}px`, backgroundImage: photoUrl(post) } },
-    h('i', { html: svg(wide, high, edges(corners, 5, 4, 3)) }),
-  );
+  const style = {
+    width: `${wide}px`,
+    height: `${high}px`,
+    backgroundImage: photoUrl(post),
+    backgroundPositionY: `${FACE_AT[post.photo] ?? 50}%`,
+  };
+  return h('i.sp-photo', { style }, h('i', { html: svg(wide, high, edges(corners, 5, 4, 3)) }));
 }

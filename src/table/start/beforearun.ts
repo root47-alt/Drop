@@ -9,7 +9,7 @@ import './beforearun.css';
 
 /** On the title she sits closer. Here the camera draws back, so that there is room on the table. */
 const TITLE_SEAT = [-372, -22, 1.06] as const;
-const SEAT = [-490, 52, 0.9] as const;
+const SEAT = [-450, 52, 0.9] as const;
 
 export function setTheScene(g: Game, sounds: FrameSounds): void {
   const { world, gfx } = g;
