@@ -114,7 +114,9 @@ Pure functions and plain data: no graphics, no clock, and all luck comes from `r
 | `flow.ts` | Leads through a run: start, nights, shop, result. |
 | `cardtable.ts` | The table with everything on it. |
 | `steps.ts`, `show.ts`, `moments/` | One choice becomes steps (an event and a picture of the run at that moment). `show.ts` has one line for every event, the big moments have their own files: the power cut, the charge, the fall, the lights going out. |
-| `asking.ts`, `duel.ts`, `looking.ts`, `aiming.ts`, `walking.ts` | Waiting for your choice: cards, lamps, words, tricks that need a target, and how keys walk over the table. |
+| `truesum.ts`, `release.ts`, `landings.ts`, `pace.ts` | The numbers: what the switch will really send, how it goes off lamp by lamp, that every number lands in its turn, and how fast one follows the other. |
+| `asking.ts`, `duel.ts`, `looking.ts`, `explaining.ts`, `aiming.ts` | Waiting for your choice: cards, lamps, words, tricks that need a target, and what everything on the table says about itself. |
+| `mouse.ts`, `keys.ts`, `walking.ts`, `spots.ts` | What lies under the mouse, and how the arrow keys walk over the table. |
 | `notnow.ts`, `poking.ts` | What is not a choice answers as well: a lamp rings, the locked switch rattles, she gives a start. |
 | `fan.ts`, `partners.ts`, `tags.ts`, `strand.ts`, `tube.ts`, `mood.ts`, `sleeper.ts` | Her cards, your pictures, the paper tags, lamps, the tube over her head, her face, and her asleep on the table. |
 | `visit.ts` | Plays how she arrives. The scenes are in `src/content/visits.ts`. |
