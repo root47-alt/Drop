@@ -7,13 +7,13 @@ import { kissPrice, socketsForGlass } from '../../rules/kisses.ts';
 import type { Run } from '../../rules/model.ts';
 import { canCarryMore, fusePrice, MOST_FUSES, rerollPrice } from '../../rules/shop.ts';
 import { stickerKind } from '../../rules/stickers.ts';
-import { termsOf } from '../../rules/tariffs.ts';
 import { trickKind } from '../../rules/tricks.ts';
 import { ding } from '../../scenes/ending/watts.ts';
 import { stickerUrl } from '../stickerart.ts';
 import { trickUrl } from '../trickart.ts';
 import { glassBell, spareFuse } from './drawings.ts';
 import type { Place } from './flights.ts';
+import { aboutTheFuse } from './fusepaper.ts';
 import { inColours, onPaper } from './paper.ts';
 import { PriceTag } from './pricetag.ts';
 import { ribbon } from './ribbon.ts';
@@ -96,7 +96,7 @@ export class Goods {
     if (run.fuses >= MOST_FUSES) return null;
     return {
       name: this.g.tr(SHOP.fuse),
-      text: this.g.tr(run.again ? COUNTER.burnedOut : COUNTER.fuse[termsOf(run.tariff).lampsSheTakes]),
+      text: this.g.tr(aboutTheFuse(run)),
       price: fusePrice(run),
       picture: spareFuse(),
     };
