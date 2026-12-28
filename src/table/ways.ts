@@ -14,7 +14,7 @@ export const HER_FAN: Place = [960, 706];
 export const ON_THE_TABLE: Place = [960, 1004];
 
 /** The two pictures of a pair, side by side in front of her. */
-export const THE_PAIR: Place = [960, 720];
+export const THE_PAIR: Place = [960, 740];
 
 /** Where a word stands that belongs to a part of her: beside her face, as high as that part. Two of them never cover each other. */
 export const BESIDE: Record<Part, Place> = {

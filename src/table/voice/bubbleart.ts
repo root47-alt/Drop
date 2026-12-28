@@ -45,8 +45,10 @@ export function brushed(speech: Speech): string {
 function strokeBehind({ x, y, w, h }: Row, { side, end, seed }: Speech, i: number, colour: string): string {
   const room = side === 'right' ? end - x - w : x - end;
   const runOut = Math.max(RUN_OUT.atLeast, Math.min(RUN_OUT.atMost, room));
-  const look = { seed: seed + i, fill: colour, dry: 9, run: 0.2 };
-  const stroke = swash(w + LEAD_IN + runOut, h + 2 * OVERLAP, look);
+  const length = w + LEAD_IN + runOut;
+  // The brush runs dry only behind the last letter, or a full stop would stand in the dark.
+  const look = { seed: seed + i, fill: colour, dry: 9, run: (0.85 * runOut) / length };
+  const stroke = swash(length, h + 2 * OVERLAP, look);
   if (side === 'right') return group(stroke, x - LEAD_IN, y - OVERLAP);
   return `<g transform="translate(${x + w + LEAD_IN} ${y - OVERLAP}) scale(-1 1)">${stroke}</g>`;
 }

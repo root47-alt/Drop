@@ -142,8 +142,8 @@ export class Partners {
     world.you.splice(world.you.indexOf(mine.id), 1);
     mine.zone = 'fly';
     mine.z = 199;
-    mine.to(872, 716, -0.1, 1.2);
-    hers.to(1050, 716, 0.08, 1.2);
+    mine.to(872, 740, -0.1, 1.2);
+    hers.to(1050, 740, 0.08, 1.2);
     this.arrange();
     await g.wait(170);
     this.sounds.pair();
