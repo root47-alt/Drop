@@ -21,7 +21,7 @@ import { emptyPhoto } from './endingphoto.ts';
 import { countOf, goalLine, listLine } from './goallist.ts';
 import { moonFor } from './moon.ts';
 import { onPaper } from './onpaper.ts';
-import { writeSmaller } from './writesmaller.ts';
+import { DOWN_TO_SMALL, writeSmaller } from './writesmaller.ts';
 import './whatnext.css';
 
 /** What stands on the paper about a thing. */
@@ -87,7 +87,7 @@ export class WhatNext {
       about.classList.toggle('tight', isTight);
       heading.style.fontSize = '';
       snug(heading, NAME.high, NAME.wide);
-      if (writeSmaller(about, () => about.offsetHeight <= this.room)) return;
+      if (writeSmaller(about, () => about.offsetHeight <= this.room, DOWN_TO_SMALL)) return;
     }
   }
 
