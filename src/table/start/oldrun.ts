@@ -1,0 +1,32 @@
+/** The run that is still on when somebody wants to start another one. A line says so all the time, and before it ends there is a question. */
+import { DAILY } from '../../content/daily.ts';
+import { TITLE } from '../../content/frame.ts';
+import { h } from '../../engine/dom.ts';
+import type { Game } from '../../game.ts';
+import type { Run } from '../../rules/model.ts';
+import { ask } from '../../ui/parts.ts';
+import { isTheTryThatCounts } from '../daily/today.ts';
+
+/** Nothing has happened in a run without a card, so nobody has to be asked about it. */
+function oldRun({ data: { table } }: Game): Run | null {
+  const isOver = table?.phase === 'won' || table?.phase === 'lost';
+  return table?.stats.cards && !isOver ? table : null;
+}
+
+const whereItIs = (g: Game, { night }: Run): string => g.tr(TITLE.stillRunning, { n: night + 1 });
+const whatEndsIt = (g: Game): string =>
+  g.tr(isTheTryThatCounts(g.data) ? DAILY.newRunEndsIt : TITLE.newEndsOld);
+
+/** Beside the button that leads back. */
+export function noteAboutOldRun(g: Game): HTMLElement | string {
+  const run = oldRun(g);
+  return run ? h('p.st-oldrun', null, h('b', null, whereItIs(g, run)), ' ', whatEndsIt(g)) : '';
+}
+
+/** Nobody throws a running run away by accident. */
+export async function mayStartAnew(g: Game): Promise<boolean> {
+  const run = oldRun(g);
+  if (!run) return true;
+  const sub = whatEndsIt(g);
+  return ask(g, whereItIs(g, run), g.tr(TITLE.newRun), g.tr(TITLE.keepOld), { sub, loss: true });
+}
