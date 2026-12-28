@@ -5,11 +5,10 @@ import { DEMO } from '../demo.ts';
 import { h } from '../engine/dom.ts';
 import { getLang } from '../engine/i18n.ts';
 import { speak, spoken } from '../engine/langs.ts';
-import { erase, load } from '../engine/store.ts';
+import { load } from '../engine/store.ts';
 import { spaceless } from '../engine/words.ts';
 import type { Sym } from '../game/duel.ts';
-import type { Game, SaveData } from '../game.ts';
-import type { Run } from '../game/run.ts';
+import type { Game } from '../game.ts';
 import { isTimeToKnock } from '../rules/endings.ts';
 import { isNewcomer } from '../rules/profile.ts';
 import { LOGO, sign } from '../ui/logo.ts';
@@ -23,7 +22,6 @@ import { goToTheTable } from '../table/frame/tothetable.ts';
 import type { Strand } from '../table/strand.ts';
 import { CREAM, INK, PINK, area, ink, line, paper, ring, solid, spot, svg, swash, tape } from '../ui/scrawl.ts';
 import { BACK, DARK, HELLO, IDLE, M, NEW, PLEA, POKE, THREE, WAITING } from '../ui/strings_menu.ts';
-import { album, type Tab } from './album.ts';
 import { credits } from './credits.ts';
 import { openOptions } from './options.ts';
 import '../engine/shell.ts';
@@ -57,16 +55,17 @@ const SILLY: readonly Silly[] = [
 ];
 /** The line for three in the morning is said once. */
 let seen3 = false;
-const copy = <A>(x: A): A => JSON.parse(JSON.stringify(x)) as A;
-export const seed = (): number => Date.now() % 2 ** 31;
 
-/** The title: she is already at the table. The lamp cord works. `open` shows the album at once: after an ending that was watched again. */
-export async function title(g: Game, open?: Tab, /** The entry you come back from. */ from?: string): Promise<void> {
-  if (isTimeToKnock(g.data.profile.endings) && !g.robot) return void g.flow(knockKnock);
-  const old = load<SaveData>('save'); if (import.meta.env.DEV && g.q.has('state')) (await import('../lab/states.ts')).prepare(g, g.q.get('state')!);
-  const aside = load<{ run: Run | null }>('aside'); if (aside) { g.data.run = aside.run; g.store(); erase('aside'); /* in this order: whoever pulls the plug in between has it twice, not never */ } g.run = null; /* an old week stays in the save file, but nobody goes on with it from here */ const L = g.world.lumi; L.costume = null; L.hang = 0; L.handSmile = 0; L.wear = 0; if (!old && !g.q.has('state')) await welcome(g);
+/** The title: she is already at the table. The lamp cord works. `from`: the entry you come back from. */
+export async function title(g: Game, from?: string): Promise<void> {
+  if (isTimeToKnock(g.data.profile.endings)) return void g.flow(knockKnock);
+  const { lumi } = g.world;
+  lumi.hang = 0;
+  lumi.wear = 0;
+  const isFirstStart = !load('save');
+  if (isFirstStart) await welcome(g);
   void getPagesReady(g);
-  await new Title(g).run(open, from);
+  await new Title(g).run(from);
 }
 
 class Title {
@@ -76,11 +75,11 @@ class Title {
   constructor(private g: Game) {
     this.lamps = hangHouseLamps(g);
     this.onSign = h('div.on', { html: sign(SIGN.w, true) }); this.offSign = h('div.dead');
-    if (import.meta.env.DEV) Object.assign(window, { __title: this, __silly: SILLY }); this.plate.append(this.offSign, this.onSign); if (DEMO) this.plate.append(h('div.tm-demo', { html: svg(270, 118, paper(270, 118, { seed: 12, fill: '#fff3dc', drop: 7, line: 5 }) + `<g transform="translate(92 -16) rotate(-5)">${tape(88, 34, 5)}</g>`, 'style="overflow:visible"') }, h('b', null, lettering('DEMO', 9)))); this.cord = new Cord(g, () => void this.pull()); this.cord.knob.addEventListener('pick', () => this.perch(this.cord.knob));
+    this.plate.append(this.offSign, this.onSign); if (DEMO) this.plate.append(h('div.tm-demo', { html: svg(270, 118, paper(270, 118, { seed: 12, fill: '#fff3dc', drop: 7, line: 5 }) + `<g transform="translate(92 -16) rotate(-5)">${tape(88, 34, 5)}</g>`, 'style="overflow:visible"') }, h('b', null, lettering('DEMO', 9)))); this.cord = new Cord(g, () => void this.pull()); this.cord.knob.addEventListener('pick', () => this.perch(this.cord.knob));
     litter(g.world); this.root.append(h('div.tm-mass', { html: svg(1000, 1080, curtain()) }), this.menu, this.cord.el, this.plate, this.moth); g.ui.hud.append(this.root); this.cord.label(); g.ui.top.append(this.night);
   }
   /** `back`: the page on this curtain that you come from. Then nothing goes dark, and she does not say hello again. */
-  async run(open?: Tab, back?: string): Promise<void> {
+  async run(back?: string): Promise<void> {
     const g = this.g, w = g.world, L = w.lumi; L.drawn = mouthBetweenRuns(g); L.pose(REST); w.showTable = 1; if (back) this.root.classList.add(`from-${back}`); else this.comeOutOfTheDark(); w.look(SEAT.x, SEAT.y, SEAT.z); w.dust(16);
     g.playMusic('title', 0.8); g.snd.ambience('room'); this.fill(); g.ticks.add((dt) => this.tick(dt));
     this.plate.animate([{ transform: 'translateY(-520px) rotate(5deg)' }, { transform: `rotate(${SIGN.turn - 2.4}deg)`, offset: 0.55 }, { transform: `rotate(${SIGN.turn + 1}deg)`, offset: 0.8 }, { transform: `rotate(${SIGN.turn}deg)` }], { duration: 760, easing: 'ease-out' });
@@ -88,7 +87,7 @@ class Title {
     let from: HTMLElement | null = null; const knob = this.cord.knob, of = (q: string): HTMLElement[] => [...this.menu.querySelectorAll<HTMLElement>(q)]; this.nav = new Nav(g, this.root, { bare: true, round: true, stay: true, back: () => this.wayOut(), escape: true, first: () => this.menu.querySelector<HTMLElement>(`[data-go="${back ?? ''}"]`) ?? this.menu.querySelector<HTMLElement>('button'), rows: () => [...of(':scope > .tm-entry').map((e) => [e]), of('.low > .tm-entry')],
       key: (k) => { this.idle = 0; if (k === 'light') { this.cord.tug(); return true; } if (this.nav?.el !== knob || (k !== 'left' && k !== 'up' && k !== 'down')) return false; this.nav.focus(from?.isConnected ? from : this.menu.querySelector<HTMLElement>('button')); return true; }, edge: (k) => { if (k !== 'right' || this.nav!.el === knob) return false; from = this.nav!.el; this.nav!.focus(knob); return true; } });
     const poke = (): void => this.poked(), off0 = (): void => removeEventListener('poke', poke); addEventListener('poke', poke); const off = g.listen({ move: () => { this.idle = 0; }, down: (p) => { this.idle = 0; const [bx, by] = onLogo(LOGO.bulb[0], LOGO.bulb[1]); if (Math.hypot(p.x - bx, p.y - by) < (LOGO.bulb[2] * SIGN.w) / LOGO.w) this.loose(); if (g.input.mode === 'touch') { L.gaze = { x: (p.x - 1350) / 900, y: (p.y - 440) / 600 }; this.left = Math.max(this.left, 0.01); } } });
-    if (open) void this.over(() => album(g, open)); else if (!back) void this.greet(); await new Promise<void>((r) => { this.leave = r; }); off(); off0();
+    if (!back) void this.greet(); await new Promise<void>((r) => { this.leave = r; }); off(); off0();
   }
   private comeOutOfTheDark(): void {
     const { dir, gfx, world } = this.g;
@@ -174,7 +173,7 @@ class Title {
   /** She has something to say about it. Whoever asks twice may go. */
   private quit(button: HTMLElement): void {
     const { g } = this;
-    if (g.robot || g.q.has('monkey')) return;
+    if (g.q.has('monkey')) return;
     if (this.pleas++ > 0) return window.shell!.quit();
     const sad: Pose = { eyes: 'sad', ant: 'droop', wings: 'droop' };
     g.world.lumi.pose(sad);
@@ -192,8 +191,8 @@ class Title {
   }
   /** The small ones share one line of the curtain, however many there are and however long the words. */
   private fit(low: HTMLElement): void { low.classList.toggle('tight', low.childElementCount > 3); low.style.removeProperty('--fs'); for (let f = 58; f > 38 && low.scrollWidth > 760; ) low.style.setProperty('--fs', `${(f -= 2)}px`); }
-  /** The bill of the week, to look at again. */
-  private roll(): void { if (this.leaving) return; this.leaving = true; const g = this.g; this.nav!.end(); g.ui.hush(); g.flow(async (x) => { await credits(x); x.flow((y) => title(y, undefined, 'credits')); }); }
+  /** Who made this. */
+  private roll(): void { if (this.leaving) return; this.leaving = true; const g = this.g; this.nav!.end(); g.ui.hush(); g.flow(async (x) => { await credits(x); x.flow((y) => title(y, 'credits')); }); }
   /** The dark logo costs as much to draw as the bright one, so it is made while nobody waits. */
   private burnt(): void { if (!this.offSign.firstChild) this.offSign.innerHTML = sign(SIGN.w, false); }
   /** Without flashes the lamp in the logo burns steadily. */
@@ -234,7 +233,7 @@ class Title {
   private tick(dt: number): void {
     const g = this.g, w = g.world; this.cord.step(dt); if (this.leaving) return; const p = g.input.p; this.watch(p.x > -999 ? p : null); if (g.input.mode === 'mouse' && p.x > -999 && !this.takeOff && !this.dark) { w.cam.x.to = (SEAT.x + ((p.x - 960) / 960) * 9) * SEAT.z; w.cam.y.to = (SEAT.y + ((p.y - 540) / 540) * 6) * SEAT.z; }
     if (this.left > 0 && (this.left -= dt) <= 0) { if (!this.dark && g.ui.lines.speech.on) this.left = 0.2; else if (this.dark) { const l = Math.random() < 0.8 ? g.bag('title.dark', DARK) : null; if (l) { g.ui.put('writing', l); g.ui.fadeAfter('writing', 3.4); g.snd.sfx('scratch', { vol: 0.3 }); } w.look(-352, -34, 1.12); } else this.settle(); }
-    if (this.busy || g.robot) return; this.idle += dt; if (this.idle > 25 && !this.tapped && !this.dark && !this.takeOff && this.nav!.on) { this.tapped = true; void this.knock(); }
+    if (this.busy) return; this.idle += dt; if (this.idle > 25 && !this.tapped && !this.dark && !this.takeOff && this.nav!.on) { this.tapped = true; void this.knock(); }
   }
   /** The eyes on the wings look at the pointer, or at her when there is none. */
   private watch(p: { x: number; y: number } | null): void {

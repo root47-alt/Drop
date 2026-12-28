@@ -28,7 +28,7 @@ export async function dailyPage(g: Game): Promise<void> {
   const page = new DailyPage(g);
   const run = await page.answer;
   await page.leave(run !== null);
-  g.flow(run ?? ((game) => title(game, undefined, 'daily')));
+  g.flow(run ?? ((game) => title(game, 'daily')));
 }
 
 /** The lamps hang here almost as large as over the table. */

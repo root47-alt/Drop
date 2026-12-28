@@ -33,7 +33,7 @@ import './collection.css';
 export async function collectionPage(g: Game): Promise<void> {
   const [sleeper] = await Promise.all([Sleeper.load(g), loadLampMeasures()]);
   await new CollectionPage(g, sleeper).closed;
-  g.flow((game) => title(game, undefined, 'collection'));
+  g.flow((game) => title(game, 'collection'));
 }
 
 /** She sits far to the right, so that the wall gets most of the picture. */

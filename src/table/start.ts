@@ -31,7 +31,7 @@ export async function startPage(g: Game): Promise<void> {
   const page = new StartPage(g);
   const plan = await page.answer;
   await page.leave(plan !== null);
-  g.flow(plan ? startPlan(plan) : (game) => title(game, undefined, 'play'));
+  g.flow(plan ? startPlan(plan) : (game) => title(game, 'play'));
 }
 
 /** The question stands beside the list of goals, not below it. */
