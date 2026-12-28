@@ -134,7 +134,7 @@ export const TABLE = {
   nextNight: t('Next night', 'Siguiente noche'),
   /** Her head was not full after the last round. She may well be dizzy, but she has not fallen asleep. */
   stillSober: t('Still awake!', '¡Sigue despierta!'),
-  /** By the number of lights she finds. From the fourth tariff on she looks for two. */
+  /** By the number of lamps she finds. On the higher tariffs she looks for two. */
   sheTakes: [
     t(
       'She is still awake. There is no lamp left to take.',

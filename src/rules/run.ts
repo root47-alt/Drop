@@ -120,7 +120,7 @@ export function newRun(seed: number, options: RunOptions = {}, tell: Session['te
   for (const picture of pickSome(random, run.pictures, stickers)) {
     [picture.sticker] = pickSome(random, STICKER_IDS, 1);
   }
-  if (termsOf(tariff).houseRulesFrom === 0) run.tomorrow = pickSome(random, possibleRules(run, 0), 1);
+  if (termsOf(tariff).houseRulesFrom.one === 0) run.tomorrow = pickSome(random, possibleRules(run, 0), 1);
   startNight({ run, tell });
   return run;
 }

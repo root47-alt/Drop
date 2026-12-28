@@ -1,13 +1,12 @@
 /** Your pockets at Watt's counter. They are the ones of the table: here you fill them, and look at what is in them. */
 import { SHOP } from '../../content/shop.ts';
 import { h } from '../../engine/dom.ts';
+import { termsOf } from '../../rules/tariffs.ts';
 import { trickKind, type TrickId } from '../../rules/tricks.ts';
 import type { CardTable } from '../cardtable.ts';
 import type { Flights, Place } from './flights.ts';
 import { closeUp, inColours } from './paper.ts';
 import { Purse } from './purse.ts';
-
-const FUSE = { name: SHOP.fuse, text: SHOP.fuseText };
 
 export class MyPockets {
   readonly purse: Purse;
@@ -50,8 +49,9 @@ export class MyPockets {
 
   /** What this trick does, or what the fuse is good for. */
   read(thing: HTMLElement): HTMLElement {
-    const { g } = this.table;
-    const { name, text } = thing === this.fuse ? FUSE : trickKind(thing.dataset.trick as TrickId);
+    const { g, run } = this.table;
+    const fuse = { name: SHOP.fuse, text: SHOP.fuseText[termsOf(run.tariff).lampsSheTakes] };
+    const { name, text } = thing === this.fuse ? fuse : trickKind(thing.dataset.trick as TrickId);
     const words = [h('b.sp-name', null, g.tr(name)), h('p', null, ...inColours(g.tr(text)))];
     return closeUp('of-my-pockets', words);
   }
