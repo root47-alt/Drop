@@ -288,8 +288,8 @@ export const LAMPS = {
   cellar: lamp({
     name: t('Cellar lamp', 'Lámpara de sótano'),
     text: t(
-      'Each pair from the fourth one of a round on: +5 A.',
-      'Cada par desde el cuarto de la ronda: +5 A.',
+      'From the fourth pair of a round on: +5 A each.',
+      'Desde el cuarto par de la ronda: +5 A cada uno.',
     ),
     colour: 'violet',
     price: 4,

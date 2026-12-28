@@ -18,6 +18,7 @@ export const THINGS = [
   'notebook',
   /** Which night it is, and a moon for every round. */
   'night',
+  /** Your purse, and what the switch would bring. Until she has dropped the first dust, nobody knows what it is. */
   'dust',
   'fuse',
   'tricks',
