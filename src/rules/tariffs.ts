@@ -18,6 +18,8 @@ export interface Terms {
   firstHints: number;
   /** Rounds that every night has less. */
   roundsLess: number;
+  /** Dust that every won night pays less. */
+  dustLess: number;
   /** Lamps she takes home when she stays awake. */
   lampsSheTakes: number;
   /** Spare fuses in your pocket on the first evening. */
@@ -31,6 +33,7 @@ const NORMAL_WEEK: Terms = {
   firstCardIsFree: true,
   firstHints: 2,
   roundsLess: 0,
+  dustLess: 0,
   lampsSheTakes: 1,
   fuses: 1,
 };
@@ -48,22 +51,12 @@ const STEPS: readonly Step[] = [
     changes: { houseRulesFrom: 0 },
   },
   {
-    text: t(
-      'The first card of a round is not free any more.',
-      'La primera carta de cada ronda ya no es gratis.',
-    ),
-    changes: { firstCardIsFree: false },
+    text: t('Every night that you win pays 1 dust less.', 'Cada noche que ganas paga 1 de polvo menos.'),
+    changes: { dustLess: 1 },
   },
   {
     text: t('She can take a quarter more light.', 'Ella aguanta un cuarto más de luz.'),
     changes: { limit: 1.25 },
-  },
-  {
-    text: t(
-      'When she asks, only one part of her points at a word.',
-      'Cuando ella pregunta, solo una parte de ella señala una palabra.',
-    ),
-    changes: { firstHints: 1 },
   },
   {
     text: t(
@@ -78,10 +71,17 @@ const STEPS: readonly Step[] = [
   },
   {
     text: t(
-      'She can take 1.5 times as much light as in the normal week.',
-      'Ella aguanta 1.5 veces la luz de la semana normal.',
+      'When she asks, only one part of her points at a word.',
+      'Cuando ella pregunta, solo una parte de ella señala una palabra.',
     ),
-    changes: { limit: 1.5 },
+    changes: { firstHints: 1 },
+  },
+  {
+    text: t(
+      'The first card of a round is not free any more.',
+      'La primera carta de cada ronda ya no es gratis.',
+    ),
+    changes: { firstCardIsFree: false },
   },
 ];
 

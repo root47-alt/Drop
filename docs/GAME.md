@@ -47,12 +47,12 @@ Every run ends in one of fourteen painted pictures, and which one depends on how
 **Tariffs:** a won run opens the next one. Each of them changes one thing and keeps what the ones before it brought (`tariffs.ts`):
 1. The normal week.
 2. House rules from the very first night on.
-3. The first card of a round is not free any more.
+3. Every night that you win pays 1 dust less.
 4. She can take a quarter more light.
-5. When she asks, only one part of her points at a word.
-6. Two house rules a night from the fourth night on.
-7. Every night has one round less.
-8. She can take 1.5 times as much light as in the normal week.
+5. Two house rules a night from the fourth night on.
+6. Every night has one round less.
+7. When she asks, only one part of her points at a word.
+8. The first card of a round is not free any more.
 
 Every lamp on the string that won gets a moon, which grows with the tariff.
 
@@ -149,7 +149,7 @@ Good human players are about as strong as `builder` and `expert`.
 - `node tools/run/strings.ts` searches for strings of lamps that are far too strong
 - `node tools/run/rounds.ts 40 builder` risks, words, how fast the light grows, and how often a night is won before the last card
 - `node tools/run/deeds.ts 40` how far a run gets in everything a deed asks for
-- `node tools/run/career.ts 40 newcomer runs=25` what a new player finds, run after run
+- `node tools/run/career.ts 40 newcomer runs=25` what a new player finds, run after run. With `aims` they read the list of goals as well, and do on purpose what can be done so
 - `node tools/run/firstrun.ts` finds cards for the very first run, after a change of the rules
 - `node tools/run/play.ts` the game as text, to be played by hand
 
