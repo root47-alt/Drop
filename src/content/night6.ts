@@ -188,7 +188,7 @@ export const night6: NightScript = {
   before: [null, [
     { say: t('TOAST!~ Who wants SECONDS? Mommy already had the firsts! All SEVEN!', '¡PAN TOSTADO!~ ¿Quién quiere REPETIR? ¡Mami ya se comió los primeros! ¡Los SIETE!'), pose: { body: 'lean', eyes: 'happy', mouth: 'grin', ant: 'droop', wings: 'flap' }, meanwhile: [{ at: 0.4 }, { fx: 'toaster' }] },
     { fx: 'click' },
-    { tell: t('She leans over the toaster to see if it is done. Her whole face turns orange.', 'Se asoma a la tostadora para ver si ya está. Se le pone toda la cara anaranjada.'), pose: { body: 'lean', eyes: 'wide', look: 'table', mouth: 'smile' } },
+    { tell: t('She leans over the toaster to see if it is done. Her whole face turns orange.', 'Se asoma al tostador para ver si ya está. Se le pone toda la cara anaranjada.'), pose: { body: 'lean', eyes: 'wide', look: 'table', mouth: 'smile' } },
     { say: t('Heating. Two beds. Is this a HOTEL?', 'Calefacción. Dos camas. ¿Esto es un HOTEL?'), pose: { eyes: 'wide', look: 'table', mouth: 'open', ant: 'up', wings: 'calm' } },
     { tell: t('You have to say her name twice before she looks up.', 'Tienes que decir su nombre dos veces para que levante la vista.'), meanwhile: [{ at: 0.9 }, { pose: { eyes: 'wide', ant: 'twitch' } }] },
     { say: t('Cards! Yes! Where were we? WHO were we?', '¡Cartas! ¡Sí! ¿En qué íbamos? ¿QUIÉNES éramos?'), pose: { body: 'sit', eyes: 'happy', mouth: 'laugh', ant: 'twitch', wings: 'flap' } },
@@ -346,7 +346,7 @@ export const night6: NightScript = {
       { write: t('thank you. i was stuck on high.', 'gracias. me había trabado en el máximo.'), pose: { eyes: 'closed', mouth: 'flat', ant: 'droop', wings: 'calm' } },
     ],
     thrice: [
-      { say: t("When's the WEDDING? Mommy's crying! She bought you a TOASTER!", '¿Para cuándo la BODA? ¡Mami ya está llorando! ¡Les compró una TOSTADORA!'), pose: { eyes: 'cross', mouth: 'grin', ant: 'flat', wings: 'flap' } },
+      { say: t("When's the WEDDING? Mommy's crying! She bought you a TOASTER!", '¿Para cuándo la BODA? ¡Mami ya está llorando! ¡Les compró un TOSTADOR!'), pose: { eyes: 'cross', mouth: 'grin', ant: 'flat', wings: 'flap' } },
       { say: t('The OTHER cards can see you, you know!', '¡Oye! ¡Las OTRAS cartas te están viendo!'), pose: { eyes: 'wide', mouth: 'laugh', ant: 'twitch', wings: 'open' } },
     ],
     asks: [
