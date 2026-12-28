@@ -78,6 +78,7 @@
 .tb-slip .lie + .truth {
   margin-left: 5px;
 }
+/* This part points at the card that you look at. */
 .tb-slip.hot {
   background: #ffe08a;
 }
@@ -93,8 +94,11 @@
 .tb-slip.must-be-true {
   background: #d3cae6;
 }
+/* These two colours say what you want to know about the card, so they stay when you look at it, in a yellow frame. */
 .tb-slip:is(.must-lie, .must-be-true).hot {
-  background: #ffe08a;
+  z-index: 1;
+  outline: 6px solid #ffc93d;
+  outline-offset: -3px;
 }
 
 /* A row that can be pressed: this part of her takes dust, or gets the sugar. */
