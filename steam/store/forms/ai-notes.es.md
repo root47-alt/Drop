@@ -17,7 +17,7 @@ La demo es una app aparte. Lleva las mismas respuestas y el mismo texto.
 
 | Parte | Hecho con herramientas de IA | Lo que no viene de ellas |
 |---|---|---|
-| Imágenes | Lumi, el cuarto, las lámparas, las cartas, las imágenes de los finales, los iconos, las imágenes para Steam | Doce tipografías de código abierto |
+| Imágenes | Lumi, el cuarto, las lámparas, las cartas, las imágenes de los finales, los iconos, las imágenes para Steam | Doce tipografías de código abierto: cinco para inglés y español, siete solo para chino y japonés |
 | Música y sonidos | Las melodías, los programas que las tocan, los efectos, su tarareo | Los instrumentos vienen de bibliotecas de sonidos libres. El tarareo lo calcula un programa: no se grabó a nadie ni se usó una voz de IA |
 | Textos | Todo lo que se lee en el juego, la página de la tienda, publicaciones, correos | |
 | Traducción | Los dos idiomas | |
@@ -53,13 +53,13 @@ Las imágenes para Steam también se hicieron con herramientas de IA. Si una per
 Alguien va a preguntar. Contesta una vez, con amabilidad, y ya. Las discusiones largas no le sirven a nadie.
 
 **"¿Esto es IA?"**
-> Sí, y lo dice la página: imágenes, música, textos y programa se hicieron con herramientas de IA. Yo dije qué quería y decidí qué se quedaba. Si por eso no te interesa, lo entiendo. Gracias por pasar a ver.
+> Sí, y lo dice la página: imágenes, música, textos y programa se hicieron con herramientas de IA, bajo la dirección de una sola persona. Esa persona soy yo. Si por eso no te interesa, lo entiendo. Gracias por pasar a ver.
 
 **"¿Esa voz es de una IA?"**
 > No. En el juego nadie habla. Su tarareo lo calcula un programa chiquito, sin grabaciones y sin una voz de IA.
 
 **"¿Por qué no le pagaste a un artista?"**
-> Es un proyecto de pasatiempo, con presupuesto de pasatiempo. [SOLO SI ES CIERTO: La portada la pintó una persona, y cobró por ella.] La página cuenta cómo se hizo el juego para que cada quien decida.
+> [SOLO SI ES CIERTO: Es un proyecto de pasatiempo, con presupuesto de pasatiempo.] [SOLO SI ES CIERTO: La portada la pintó una persona, y cobró por ella.] La página cuenta cómo se hizo el juego para que cada quien decida.
 
 **"Los juegos con IA son basura."**
 > Hay muchos malos, sí. Este tiene una demo gratis. Si en diez minutos no te ríes ni una vez, te doy la razón.

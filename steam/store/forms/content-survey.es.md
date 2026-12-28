@@ -23,14 +23,14 @@ Los campos se llenan en inglés. Los textos para pegar están en `content-survey
 | Coqueteo, romance | Leve | Tiene 26 años, lo dice la credencial que enseña en la primera escena. Dice que es Mami, consiente, regaña y coquetea, casi siempre con las lámparas. Besa lámparas. |
 | Groserías | No hay | |
 | Alcohol, tabaco, drogas | No hay | Se buscó en los dos idiomas. Ella se marea de luz. Lo más fuerte que se toma es café. |
-| Apuestas | No hay | Es un juego de juntar parejas de cartas para una persona. Se juegan lámparas y luz. Sin dinero, sin fichas, sin juegos de casino y sin nada que comprar. |
+| Apuestas | No hay | Es un juego de juntar parejas de cartas para una persona. Se juegan lámparas y luz. Sin dinero, sin fichas, sin juegos de casino y sin nada que cueste dinero de verdad. |
 | Compras, cajas sorpresa, anuncios | No hay | |
 | Juego en línea, chat, compartir | No hay | El juego nunca se conecta a internet. |
 | Contenido creado por quien juega | Nadie más lo ve | Se puede dibujar una boca. Se guarda con la partida. No se puede escribir nada. |
 | Datos personales | No se recopilan | |
 | Discriminación, política, religión | No hay | |
 | Delitos | Robos pequeños, en broma | Cuando pierdes una noche, se lleva una de tus lámparas. De día se le pegan unas monedas, una maleta y un reno de plástico que no son suyos. |
-| Luces que destellan | Sí, breves | Lámparas que destellan una tras otra, relámpagos, un corte de luz, el flash de una cámara. La imagen completa nunca destella más de tres veces por segundo; una lámpara sola puede ir más rápido. Un interruptor suaviza los destellos, y el juego pregunta por él antes de la primera escena. |
+| Luces que destellan | Sí, breves | Lámparas que destellan una tras otra, relámpagos, un corte de luz, el flash de una cámara. El programa deja que la imagen completa destelle como máximo tres veces por segundo; una lámpara sola puede ir más rápido. Un interruptor suaviza los destellos, y el juego pregunta por él antes de la primera escena. |
 
 "No hay" en apuestas es nuestra lectura, y en algunos países el tema se mira con lupa. Si preguntan "¿hay un juego de casino simulado?", la respuesta es no. Si preguntan "¿se puede apostar algo?", di: lámparas y luz adentro del juego, nunca dinero. En inglés el juego dice "jackpot" ("premio mayor") cuando le quitas las seis imágenes. Menciónalo: aquí es solo una palabra, no hay máquina ni pago.
 
@@ -121,7 +121,7 @@ Con la encuesta, Steam calcula tres clasificaciones: Brasil, Alemania, Indonesia
 | Alemania | 6 a 12 | 0, 6, 6, 12, 16, 16, 16, 16 |
 | Indonesia | difícil de decir, de 3+ a 18 | solo uno tiene clasificación ahí: 18 |
 
-Leído el 28 de diciembre de 2026. Qué juego sacó qué número: `../page/fields.es.md`, sección 5. Los números altos vienen de violencia, alcohol, drogas, groserías y suicidio. Aquí no hay nada de eso. Si Brasil o Alemania salen mucho más altos que esta tabla, lo más probable es que una respuesta se haya entendido mal: repasa el formulario y después escríbele al soporte de Steam con este archivo. Un número alto solo en Indonesia no es para alarmarse.
+Leído el 28 de diciembre de 2026. Qué juego sacó qué número: `../page/fields.es.md`, sección 5. Los números altos vienen de violencia, alcohol, drogas, groserías y suicidio, y en un caso también de contenido sexual. Aquí no hay nada de eso. Si Brasil o Alemania salen mucho más altos que esta tabla, lo más probable es que una respuesta se haya entendido mal: repasa el formulario y después escríbele al soporte de Steam con este archivo. Un número alto solo en Indonesia no es para alarmarse.
 
 Nunca escribas a mano una clasificación alemana USK. Valve solo acepta la que viene de un examen directo de la USK; las de otras tiendas no cuentan.
 
@@ -129,7 +129,7 @@ Nunca escribas a mano una clasificación alemana USK. Valve solo acepta la que v
 
 ## IARC, para otras tiendas
 
-Steam no usa IARC. Te hará falta para Google Play y para las tiendas de Epic, Microsoft o Nintendo: un solo formulario para todos los países, gratis dentro de esas tiendas.
+Steam no usa IARC. Google Play y las tiendas de Microsoft y Nintendo sí: un solo formulario para todos los países, gratis, y solo se llega a él desde adentro de una de esas tiendas.
 
 | Pregunta de IARC | Respuesta |
 |---|---|

@@ -8,8 +8,8 @@ Salir: Esc (o el botón de arriba a la izquierda) > "Volver al inicio" > "Salir"
 Idioma: Opciones > Idioma, en la pantalla de inicio y en la pausa. Inglés y español de Latinoamérica. Los dos están completos.
 Se juega con: mouse, pantalla táctil o teclado. [CONTROL: ESCRIBE LO QUE DECLARASTE EN LA PÁGINA]
 
-Primer logro ("De dientes para afuera"): atrapa a su boca mintiendo cinco veces en una partida. En la primera noche de una partida guardada nueva, su boca no hace más que mentir, así que una carta con un papelito de labios es segura. Se toma. En la segunda noche se sigue igual; ahí es donde casi siempre se consigue.
-Primer final ("Mejor actuación bajo una cobija"): gana la primera noche, empieza la segunda y luego Esc > "Rendirse" > "Terminarla". Cada partida termina en uno de 14 finales, cada uno con su imagen.
+Primer logro ("De dientes para afuera"): atrapa a su boca mintiendo cinco veces en una partida. En la primera noche de una partida guardada nueva, su boca no hace más que mentir, así que una carta con un papelito de labios es segura. Se toma. Desde la segunda noche su boca también sabe una verdad. Entonces esa carta solo es segura si en el papelito hay puras ondas rosas y ninguna carta negra.
+Primer final ("Mejor actuación bajo una cobija"): gana la primera noche, empieza la segunda y luego Esc > "Rendirse" > "Terminarla". Hay 14 finales, cada uno con su imagen. 13 llegan al terminar una partida; el último, cuando ya se vieron todos los demás.
 Noches avanzadas: [PENDIENTE: COMPROBAR QUE FUNCIONA] abrir el juego con --all-nights (clic derecho en el juego > Propiedades > General > Parámetros de lanzamiento).
 
 Momentos un poco inquietantes, en escenas cortas que salen una sola vez por partida guardada: algo toca una ventana en un sexto piso (noche 1), tres golpes desde adentro de un clóset (noche 4), ella cuelga del techo (noche 5), un corte de luz con una sola vela (noche 6). Cuando tomas el Apagón se va la luz y solo le brillan los ojos y los dientes.

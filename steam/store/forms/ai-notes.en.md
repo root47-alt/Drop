@@ -17,7 +17,7 @@ The demo is a separate app. It gets the same answers and the same text.
 
 | Part | Made with AI tools | Not from AI tools |
 |---|---|---|
-| Pictures | Lumi, the room, the lamps, the cards, the ending pictures, the icons, the pictures for Steam | Twelve open-source fonts |
+| Pictures | Lumi, the room, the lamps, the cards, the ending pictures, the icons, the pictures for Steam | Twelve open-source fonts: five for English and Spanish, seven only for Chinese and Japanese |
 | Music and sounds | The melodies, the scripts that play them, the effects, her humming | The instruments come from free sample libraries. The humming is calculated by a script: no person was recorded, no voice model was used |
 | Texts | Everything one reads in the game, the store page, posts, mails | |
 | Translation | Both languages | |
@@ -53,13 +53,13 @@ The pictures for Steam are made with AI tools as well. If a person paints a new 
 Somebody will ask. Answer once, kindly, then let it be. Long threads help nobody.
 
 **"Is this AI?"**
-> Yes, and the page says so: pictures, music, texts and program were made with AI tools. I said what it should be and decided what stays. If that is a no for you, I understand, and thanks for looking.
+> Yes, and the page says so: pictures, music, texts and program were made with AI tools, directed by one person. That is me. If that is a no for you, I understand, and thanks for looking.
 
 **"Is that an AI voice?"**
 > No. Nobody speaks in the game. Her humming is calculated by a small program, without a recording and without a voice model.
 
 **"Why didn't you pay an artist?"**
-> This is a hobby project with a hobby budget. [ONLY IF TRUE: The cover was painted by a person, and they were paid.] The page says how the game was made, so you can decide.
+> [ONLY IF TRUE: This is a hobby project with a hobby budget.] [ONLY IF TRUE: The cover was painted by a person, and they were paid.] The page says how the game was made, so you can decide.
 
 **"AI games are garbage."**
 > Fair, there is a lot of it. There is a free demo. If you don't laugh once in the first ten minutes, I'll believe you.

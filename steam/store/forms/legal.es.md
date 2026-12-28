@@ -16,7 +16,7 @@ Crea un correo **nuevo** para esto, por ejemplo con el nombre del juego. La dire
 
 Respuesta automática para ese correo:
 
-> Hola, gracias por escribir. Este buzón lo lee una sola persona, casi siempre en menos de tres días. Si el juego no abre, cuéntame qué versión de Windows tienes y qué ves en la pantalla. Si quieres tu dinero de vuelta, eso lo hace Steam: help.steampowered.com. Si Lumi se llevó una de tus lámparas, no es un error del juego.
+> Hola, gracias por escribir. Este buzón lo lee una sola persona, así que la respuesta puede tardar unos días. Si el juego no abre, cuéntame qué versión de Windows tienes y qué ves en la pantalla. Si quieres tu dinero de vuelta, eso lo hace Steam: help.steampowered.com. Si Lumi se llevó una de tus lámparas, no es un error del juego.
 
 ---
 
@@ -42,6 +42,8 @@ En inglés:
 En español:
 
 > © 2027 [NOMBRE DEL ESTUDIO]. Toda la música se hizo para este juego. Instrumentos: VCSL y VSCO 2 Community Edition de Versilian Studios (CC0), MuseScore_General y FluidR3 (licencia MIT). Tipografías: Caveat Brush, Grenze Gotisch, Itim, Londrina Solid, Long Cang, New Rocker, Reggae One, RocknRoll One, Yomogi, Yusei Magic, ZCOOL KuaiLe y ZCOOL QingKe HuangYou (SIL Open Font License 1.1).
+
+Siete de estas tipografías son solo para chino y japonés: Long Cang, Reggae One, RocknRoll One, Yomogi, Yusei Magic y las dos ZCOOL. Si esos idiomas salen del programa, y sus tipografías también, quita los siete nombres de las dos líneas.
 
 Los textos completos de las licencias también tienen que ir en la carpeta del juego. El paquete para Steam ya los trae. Abre la carpeta una vez y mira:
 - [ ] `LICENSES.txt`: Electron, la parte que habla con Steam, las tipografías, los instrumentos

@@ -21,14 +21,14 @@ Three rules:
 | Flirting, romance | Mild | She is 26, it is on the ID card she shows in the first scene. She calls herself Mommy, fusses and flirts, mostly with the lamps. She kisses lamps. |
 | Bad language | None | |
 | Alcohol, tobacco, drugs | None | Searched in both languages. She gets dizzy on light. The strongest thing in a cup is coffee. |
-| Gambling | None | A pair-matching card game for one player. At stake are lamps and light. No money, no chips, no casino game, nothing to buy. |
+| Gambling | None | A pair-matching card game for one player. At stake are lamps and light. No money, no chips, no casino game, nothing that costs real money. |
 | Purchases, loot boxes, ads | None | |
 | Online play, chat, sharing | None | The game never goes online. |
 | Content made by players | Nobody else sees it | The player can draw a mouth. It is saved with the game. Nothing can be typed. |
 | Personal data | None collected | |
 | Discrimination, politics, religion | None | |
 | Crime | Petty theft as a joke | When you lose a night, she takes one of your lamps home. By day she comes across coins, a suitcase and a plastic reindeer that are not hers. |
-| Flashing light | Yes, short | Lamps that flare one after the other, lightning, a power cut, the flash of a camera. The whole picture never flashes more than three times in a second, single lamps can be faster. A switch turns the flashes down, and the game asks about it before the first scene. |
+| Flashing light | Yes, short | Lamps that flare one after the other, lightning, a power cut, the flash of a camera. The program lets the whole picture flash at most three times in a second, single lamps can be faster. A switch turns the flashes down, and the game asks about it before the first scene. |
 
 "None" for gambling is our reading, and the topic is strict in some countries. If the form asks "Is there a simulated casino game?", the answer is no. If it asks "Can the player wager anything?", say: lamps and light inside the game, never money. The game calls it a "jackpot" when you take all six pictures from her. Mention that, it is only a word here: no machine, no payout.
 
@@ -119,7 +119,7 @@ Steam makes three ratings from the survey: Brazil, Germany, Indonesia. These are
 | Germany | 6 to 12 | 0, 6, 6, 12, 16, 16, 16, 16 |
 | Indonesia | hard to say, 3+ to 18 | only one has a rating there: 18 |
 
-Read on 28 December 2026. Which game got which number: `../page/fields.en.md`, section 5. The high ones got theirs for violence, alcohol, drugs, bad language and suicide. We have none of those. If Brazil or Germany comes out much higher than this table, one answer was probably misread: go through the form once more, then write to Steam Support with this file. A high number in Indonesia alone is no alarm.
+Read on 28 December 2026. Which game got which number: `../page/fields.en.md`, section 5. The high ones got theirs for violence, alcohol, drugs, bad language and suicide, one also for sexual content. We have none of those. If Brazil or Germany comes out much higher than this table, one answer was probably misread: go through the form once more, then write to Steam Support with this file. A high number in Indonesia alone is no alarm.
 
 Never type a German USK rating by hand. Valve accepts it only from a direct USK test, and ratings from other shops do not count.
 
@@ -127,7 +127,7 @@ Never type a German USK rating by hand. Valve accepts it only from a direct USK 
 
 ## IARC, for other shops
 
-Steam does not use IARC. You need it for Google Play, the Epic, Microsoft or Nintendo stores: one form, all countries, free of charge inside those stores.
+Steam does not use IARC. Google Play and the shops of Microsoft and Nintendo do: one form for all countries, free of charge, and you reach it only from inside such a shop.
 
 | IARC question | Answer |
 |---|---|

@@ -16,7 +16,7 @@ Make a **new** mailbox for this, for example with the name of the game in it. Th
 
 Automatic answer for that mailbox:
 
-> Hi, and thanks for writing. One person reads this mailbox, usually within three days. If the game does not start, please tell me your Windows version and what you see on the screen. If you want your money back, Steam does that itself: help.steampowered.com. If Lumi took one of your lamps, that is not a bug.
+> Hi, and thanks for writing. One person reads this mailbox, so an answer can take a few days. If the game does not start, please tell me your Windows version and what you see on the screen. If you want your money back, Steam does that itself: help.steampowered.com. If Lumi took one of your lamps, that is not a bug.
 
 ---
 
@@ -36,6 +36,8 @@ In two texts you will find [STUDIO FOLDER]. That is the studio name without spac
 Edit Store Page > Basic Info > Legal Lines. Plain text, no links, no EULA in here.
 
 > © 2027 [STUDIO NAME]. All music was made for this game. Instruments: VCSL and VSCO 2 Community Edition by Versilian Studios (CC0), MuseScore_General and FluidR3 (MIT License). Fonts: Caveat Brush, Grenze Gotisch, Itim, Londrina Solid, Long Cang, New Rocker, Reggae One, RocknRoll One, Yomogi, Yusei Magic, ZCOOL KuaiLe and ZCOOL QingKe HuangYou (SIL Open Font License 1.1).
+
+Seven of these fonts are only for Chinese and Japanese: Long Cang, Reggae One, RocknRoll One, Yomogi, Yusei Magic and the two ZCOOL. If those languages leave the program and their fonts with them, take the seven names out of this line.
 
 The full license texts have to be inside the game folder as well. The package for Steam puts them there by itself. Open the folder once and look:
 - [ ] `LICENSES.txt`: Electron, the part that talks to Steam, the fonts, the instruments
