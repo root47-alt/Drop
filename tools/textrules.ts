@@ -36,8 +36,9 @@ const GAME: readonly Kind[] = ['paper', 'tell', 'name', 'rule'];
 
 const FORBIDDEN_EN =
   /\b(lonely|loneliness|dying|dies|die|dead|killed?|kills|sexy|drunk|sober|drinks?|drank|uwu|senpai|baby|darling|naughty|somehow|testament)\b/i;
+/** `cachar` is harmless in Mexico and rude in Peru: whoever sees through a lie does `atrapar`. (`\b` does not know é and ó.) */
 const FORBIDDEN_ES =
-  /\b(vosotros|vuestr[oa]s?|os vais|muert[oa]s?|morir|matar|borrach[oa]s?|sobri[oa]s?|sexy|te amo|bebé|traviesa|traviesita|coger)\b/i;
+  /(?<!\p{L})(vosotros|vuestr[oa]s?|os vais|muert[oa]s?|morir|matar|borrach[oa]s?|sobri[oa]s?|sexy|te amo|bebé|travies[oa]|traviesit[oa]|coger|cach(a|as|an|o|ó|é|ar|amos|aste|aron|ad[oa]s?|ando))(?!\p{L})/iu;
 const EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u;
 /** Short words that are written with capitals anyway. */
 const NOT_LOUD = ['OK', 'ID', 'LED', 'AM', 'TV', 'LEDS', 'W', 'V', 'A'];

@@ -43,6 +43,10 @@ export const HOW_IT_WORKS = {
           'Parts of her point at a card. A lie ∿ points at a good card, the truth ▮ at the Blackout. Follow her lies!',
           'Partes de ella señalan una carta. La mentira ∿ señala una carta buena; la verdad ▮, el Apagón. ¡Sigue sus mentiras!',
         ),
+        small: t(
+          'After every card she shuffles and points again.',
+          'Después de cada carta, ella baraja y vuelve a señalar.',
+        ),
       },
       switch: {
         words: t(
@@ -145,8 +149,8 @@ export const HOW_IT_WORKS = {
       },
       colours: {
         words: t(
-          'A lit lamp in the color of a part gives this part one lie ∿ more. Good for you: more to catch!',
-          'Una lámpara encendida del color de una parte le da a esa parte una mentira ∿ más. ¡Mejor para ti: hay más que atrapar!',
+          'A lit lamp in the color of a part gives that part one more lie ∿. Good for you: more to catch!',
+          'Una lámpara prendida, del color de una parte, le da a esa parte una mentira ∿ más. ¡Mejor para ti: hay más que atrapar!',
         ),
       },
     },

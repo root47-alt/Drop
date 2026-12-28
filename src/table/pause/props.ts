@@ -129,9 +129,6 @@ export function wonNights(): HTMLElement {
   return h('span', { html: svg(60 + (NIGHTS - 1) * 54, 60, nights.map(one).join('')) });
 }
 
-/** What a lamp in the color of a part gives to that part. */
-export const oneLieMore = (): HTMLElement => h('span.hw-more', null, '+', markPicture('lie', 54, true));
-
 /** A note of hers with a house rule: its name, and what Watt adds to it. */
 export function ruleNote(name: string, dust: number, seed: number): HTMLElement {
   const pay = dust > 0 && h('span.pay', null, `+${dust}`, image('table/jar.webp', 'hw-jar'));

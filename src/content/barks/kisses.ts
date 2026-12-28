@@ -166,7 +166,7 @@ export const underGlass: Barks = {
     {
       say: t(
         'You FRAMED it? ...Mommy has dust in her eye.',
-        '¿La ENMARCASTE? ...A Mami se le metió polvo en el ojo.',
+        '¿Lo ENMARCASTE? ...A Mami se le metió polvo en el ojo.',
       ),
       pose: AMAZED,
     },

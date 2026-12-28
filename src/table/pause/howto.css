@@ -156,12 +156,6 @@
 .hw-note .hw-jar {
   width: 34px;
 }
-.hw-more {
-  display: flex;
-  align-items: center;
-  font: 400 62px/1 var(--num);
-  color: var(--cream);
-}
 .hw-tag {
   width: 94px;
   filter: drop-shadow(3px 5px 0 rgb(7 5 11 / 60%));
