@@ -32,7 +32,7 @@ Steam devuelve el dinero cuando alguien jugó menos de dos horas y lo pide en lo
 3. Cambia los siete números de abajo.
 4. Envía. Valve lo revisa, casi siempre en uno o dos días hábiles.
 5. Te llega un correo cuando está aprobado. Si la página te pide **publicar** el precio (Publish), publícalo. Si no, ese punto se queda abierto en la lista.
-6. Descuento de estreno: justo debajo de la fecha de lanzamiento, **antes** del estreno. 10%, 14 días. Después ya no se puede.
+6. Descuento de lanzamiento: justo debajo de la fecha, **antes** de que salga el juego. 10%, 14 días. Después ya no se puede.
 
 Una moneda sin precio significa que ahí nadie puede comprar el juego. No dejes ninguna vacía.
 
@@ -77,10 +77,10 @@ Valve tiene que retener una parte de lo que se vende **a clientes en Estados Uni
 
 Fuente: IRS Tax Treaty Table 1, columna de derechos de autor y software. La tabla que se ofrece hoy es de mayo de 2023. Los tratados cambian. Al final, el formulario de Steam te muestra tu tasa real. Esto no es asesoría fiscal. Veinte minutos con un contador valen la pena, también por los impuestos de tu propio país.
 
-## Descuentos después del estreno
+## Descuentos después del lanzamiento
 
 - Los primeros 30 días, no toques el precio. Después de subirlo, pasan 30 días sin poder hacer ningún descuento.
-- Tu siguiente descuento propio: por lo menos 30 días después de que termine el de estreno.
-- En las ofertas grandes de temporada esa espera no cuenta. Pero en los primeros 30 días después del estreno nadie entra en una oferta.
+- Tu siguiente descuento propio: por lo menos 30 días después de que termine el de lanzamiento.
+- En las ofertas grandes de temporada esa espera no cuenta. Pero en los primeros 30 días después del lanzamiento nadie entra en una oferta.
 - Con 20% o más, Steam les manda un correo a quienes tienen el juego en su lista de deseados. Con menos de 20% no manda nada.
 - Primera oferta grande: 20%. Guarda el 50% para el segundo año.

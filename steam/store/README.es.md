@@ -1,6 +1,6 @@
 # Todo el papeleo que pide Steam
 
-Textos, respuestas, imágenes y listas para el camino al estreno. Empieza por **[`CHECKLIST.es.md`](CHECKLIST.es.md)**. Ahí dice qué archivo necesitas cada día.
+Textos, respuestas, imágenes y listas para el camino al lanzamiento. Empieza por **[`CHECKLIST.es.md`](CHECKLIST.es.md)**. Ahí dice qué archivo necesitas cada día.
 
 In English: [`README.md`](README.md). Cómo entra el programa en Steam: [`../README.md`](../README.md), en inglés.
 
@@ -53,10 +53,10 @@ In English: [`README.md`](README.md). Cómo entra el programa en Steam: [`../REA
 | Archivo | Cuándo |
 |---|---|
 | `posts.*.md` | desde el día que sale la página |
-| `devlogs.*.md` | la página, la demo, dos semanas antes del estreno |
+| `devlogs.*.md` | la página, la demo, dos semanas antes del lanzamiento |
 | `mails.*.md` | 4 de mayo y mediados de junio |
 | `press-kit.*.md` | antes del primer correo |
-| `announcement.*.txt` | el día del estreno. La primera línea es el título |
+| `announcement.*.txt` | el día del lanzamiento. La primera línea es el título |
 
 ## Si algo cambia en el juego
 
@@ -74,7 +74,7 @@ El juego todavía se está armando. A la izquierda, lo que cambia. A la derecha,
 | Algo nuevo que destella, que da miedo o que suena a casino | `forms/content-survey`, `forms/mature`, `forms/reviewer-notes` |
 | Una frase de ella | `forms/content-survey`, `launch/press-kit`, `launch/posts`, `art/screenshots` |
 | Dónde termina la demo | las dos listas, paso 8, `launch/mails` número 1, `launch/devlogs` número 2, `launch/posts` números 7 y 8, `launch/press-kit` |
-| Fecha de estreno, fecha de la demo | las dos listas, todo lo de `launch/` |
+| Fecha de lanzamiento, fecha de la demo | las dos listas, todo lo de `launch/` |
 | Precio, descuento | las dos listas, `forms/prices`, todo lo de `launch/` |
 | Un idioma nuevo | `page/fields` sección 8, `about` y `short` nuevos, los textos de 54 logros, capturas, tráiler |
 | Tipografías o instrumentos | `forms/legal` sección 3, `forms/ai-notes` |

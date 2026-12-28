@@ -35,7 +35,7 @@ Si el control funciona sin mouse (mira `../page/fields.es.md`, sección 7), agre
 
 ## macOS y Linux
 
-Se dejan vacíos y sin marcar. Entregamos una versión para Windows. En Steam Deck y en Linux el juego se abre con Proton, el traductor de Steam. Valve prueba los juegos en el Deck a su propio ritmo, muchas veces bastante después del estreno, y pone el resultado en la página. No tienes que pedirlo.
+Se dejan vacíos y sin marcar. Entregamos una versión para Windows. En Steam Deck y en Linux el juego se abre con Proton, el traductor de Steam. Valve prueba los juegos en el Deck a su propio ritmo, muchas veces bastante después del lanzamiento, y pone el resultado en la página. No tienes que pedirlo.
 
 ## Lo que hay que medir antes de publicar los números
 

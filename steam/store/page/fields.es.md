@@ -120,7 +120,7 @@ Lo que se aprende: el estante es el de los roguelites de cartas, y casi toda nue
 
 **Las que dejamos afuera a propósito**
 
-- **Construcción de barajas, Constructor de barajas roguelike (Deckbuilding, Roguelike Deckbuilder).** Cuatro de estos ocho llevan una o las dos, y la gente las va a esperar. Pero aquí no hay baraja que armar: las doce imágenes son siempre las mismas, y lo que crece es la serie de ocho lámparas. Si alguien pregunta: "Armas una serie de luces, no una baraja." Los jugadores pueden agregarla después del estreno. Entonces déjala: también la llevan juegos sin una sola carta.
+- **Construcción de barajas, Constructor de barajas roguelike (Deckbuilding, Roguelike Deckbuilder).** Cuatro de estos ocho llevan una o las dos, y la gente las va a esperar. Pero aquí no hay baraja que armar: las doce imágenes son siempre las mismas, y lo que crece es la serie de ocho lámparas. Si alguien pregunta: "Armas una serie de luces, no una baraja." Los jugadores pueden agregarla después del lanzamiento. Entonces déjala: también la llevan juegos sin una sola carta.
 - **Apuestas (Gambling).** Da tentación, la llevan cinco de estos ocho. Pero aquí nadie apuesta dinero y la encuesta de contenido dice eso. Página y encuesta tienen que coincidir.
 - **Terror psicológico, Terror.** Aquí hay minutos raros y nada de terror. Quien venga buscando miedo va a dejar una mala reseña, y va a tener razón.
 - **Dibujados a mano (Hand-drawn).** Las imágenes se hicieron con herramientas de IA y la página lo dice unas líneas más abajo. Esa etiqueta sería mentira. Tampoco uses la frase en ningún texto.
@@ -131,7 +131,7 @@ Lo que se aprende: el estante es el de los roguelites de cartas, y casi toda nue
 - **Simulador de citas, Romance.** Coquetea, casi siempre con las lámparas. No hay citas ni rutas.
 - **Protagonista femenina.** Juegas como tú. A Lumi le encantaría ser la protagonista.
 
-Los jugadores pueden agregar etiquetas después del estreno. Si una está mal, se quita en la página: el "+" junto a las etiquetas y luego la banderita.
+Los jugadores pueden agregar etiquetas después del lanzamiento. Si una está mal, se quita en la página: el "+" junto a las etiquetas y luego la banderita.
 
 **Palabras que no van en la página, ni en los posts, ni en el texto de prensa:** nombres de otros juegos (tampoco "Old Maid", el viejo juego de cartas del que sale este), nada de beber (ella se marea de luz), "dibujado a mano" ni "artesanal", promesas (actualizaciones, idiomas, consolas) ni elogios que nadie ha dicho.
 
