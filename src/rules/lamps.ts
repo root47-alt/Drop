@@ -558,8 +558,8 @@ export const LAMPS = {
   twin: lamp({
     name: t('Twin bulb', 'Foco gemelo'),
     text: t(
-      'At the switch: +6 A for each light of your most common color.',
-      'Al bajar el interruptor: +6 A por cada luz de tu color más común.',
+      'At the switch: +6 A for each lit lamp of your most common color.',
+      'Al bajar el interruptor: +6 A por cada lámpara prendida de tu color más común.',
     ),
     colour: 'violet',
     price: 4,
