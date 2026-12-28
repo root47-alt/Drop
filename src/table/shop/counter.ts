@@ -4,7 +4,7 @@ import { outQuad } from '../../engine/ease.ts';
 import type { Key } from '../../engine/input.ts';
 import type { Game } from '../../game.ts';
 import type { Choice, Run } from '../../rules/model.ts';
-import { lift } from '../../scenes/play.ts';
+import { lift } from '../../scenes/fade.ts';
 import type { Grace } from '../../ui/grace.ts';
 import { Nav } from '../../ui/nav.ts';
 import type { CardTable } from '../cardtable.ts';

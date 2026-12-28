@@ -40,8 +40,6 @@ export interface FaceLook {
   pupil: number;
   /** 0..1, ink hatching on the cheeks. */
   blush: number;
-  /** 0..1, tears along the lower lid. */
-  wet: number;
   /** Only the eyes shine, for the dark. 0..1 */
   glow: number;
   /** Changes a few times a second so that the lines breathe. */
@@ -184,7 +182,6 @@ function eye(c: CanvasRenderingContext2D, k: 0 | 1, f: FaceLook): void {
       // the flat shadow the lid throws on the eye
       c.beginPath(); for (let x = L.x0; x <= L.x1; x += 3) { const u = edge(L, L.up, x), l = edge(L, L.lo, x), y = u + (l - u) * b; if (x === L.x0) c.moveTo(x, y - 3); else c.lineTo(x, y - 3); } for (let x = L.x1; x >= L.x0; x -= 3) { const u = edge(L, L.up, x), l = edge(L, L.lo, x), t = (x - L.x0) / (L.x1 - L.x0); c.lineTo(x, u + (l - u) * b + 8.5 * Math.sin(Math.PI * (k ? 0.96 - 0.9 * t : 0.06 + 0.9 * t) ** 0.8 * 1) + Math.sin(x * 0.4) * 0.6); } c.closePath(); c.globalCompositeOperation = 'multiply'; c.fillStyle = COOL; c.fill(); c.globalCompositeOperation = 'source-over';
       const hi = mood.hi ?? 0; if (hi) { c.fillStyle = '#fff'; shape(c, [[ix + gx - 13, iy + gy - 9], [ix + gx - 8, iy + gy - 15], [ix + gx - 2, iy + gy - 12], [ix + gx - 5, iy + gy - 4], [ix + gx - 11, iy + gy - 3]], '#fff'); shape(c, [[ix + gx + 8, iy + gy + 9], [ix + gx + 12, iy + gy + 6], [ix + gx + 13, iy + gy + 10], [ix + gx + 9.5, iy + gy + 13]], '#fff'); }
-      if (f.wet > 0.02) { c.globalAlpha = f.wet * (1 - 0.65 * f.glow); c.beginPath(); for (let x = L.x0; x <= L.x1; x += 2) { const y = edge(L, L.lo, x); if (x === L.x0) c.moveTo(x, y + 2); else c.lineTo(x, y + 2); } for (let x = L.x1; x >= L.x0; x -= 2) c.lineTo(x, edge(L, L.lo, x) - 5.5 - 1.8 * Math.sin(x * 0.34 + seed)); c.closePath(); c.fillStyle = '#d3efff'; c.fill(); c.globalAlpha = 1; }
       c.restore();
     }
   }
@@ -229,7 +226,7 @@ export function lips(c: CanvasRenderingContext2D, name: Lip, x: number, y: numbe
   c.restore();
 }
 
-export interface MouthLook { shape: MouthShape; /** 0..1: opens and closes while she talks. */ talk: number; /** Drawn by the player: replaces every closed shape. */ drawn?: Strokes | null; /** 0..1: the drawn one stands open, even while she says nothing. */ gape?: number; /** 0..1, wiped off to the side. */ smear?: number; alpha?: number; seed: number; color?: string }
+export interface MouthLook { shape: MouthShape; /** 0..1: opens and closes while she talks. */ talk: number; /** Drawn by the player: replaces every closed shape. */ drawn?: Strokes | null; /** 0..1, wiped off to the side. */ smear?: number; alpha?: number; seed: number; color?: string }
 /** The study pictures are painted from very near. This size reads from the other side of the table. */
 const SIZE = 1.1;
 /** What she shows with her mouth shut, half open and open: which painting, how wide, how high, where, how tipped, how it trembles. */
@@ -262,7 +259,7 @@ export function drawMouth(c: CanvasRenderingContext2D, m: MouthLook, sx = 1, sy 
   if (m.smear) { const a = c.globalAlpha; for (let i = 0; i < 8; i++) { c.globalAlpha = a * (0.16 + 0.09 * (i % 3)) * Math.min(1, m.smear * 1.6); smudge(c, [[548 + i * 4, 452 + i * 1.8, 3 + (i % 3)], [584 + i * 8, 451 - i * 2, 5 + (i % 2) * 2], [604 + 34 * m.smear + i * 5, 441 - i * 3.3, 1]], col, s + i); } c.globalAlpha = a * (1 - 0.35 * m.smear); }
   // Talking is drawn in poses, not in between them: shut, half open, open.
   const t = m.talk, pose = t < 0.22 ? 0 : t < 0.58 ? 1 : 2;
-  if (m.drawn?.length) { paintDrawnMouth(c, m.drawn, { shape: m.shape, open: Math.max(m.gape ?? 0, OPEN[pose]), color: col, seed: s }); c.restore(); return; }
+  if (m.drawn?.length) { paintDrawnMouth(c, m.drawn, { shape: m.shape, open: OPEN[pose], color: col, seed: s }); c.restore(); return; }
   if (m.shape === 'dizzy') { dizzyMouth(c, pose, s); c.restore(); return; }
   const [n, w, h, dx, dy, turn, wave] = CELS[m.shape][pose]; lips(c, n, 566 + dx, 456 + dy, w * SIZE, h * SIZE, turn, s, wave); c.restore();
 }

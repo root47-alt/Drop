@@ -31,7 +31,8 @@ b, .loud { font-weight: 400; }
 .speech .sung .c.in { animation: sung .62s calc(var(--i) * -.09s) infinite alternate ease-in-out; }
 @keyframes sung { from { translate: 0 .055em; rotate: -3.5deg } to { translate: 0 -.075em; rotate: 3.5deg } }
 .speech .til { color: var(--pink); font-size: 1.5em; line-height: .5; margin: 0 .04em 0 .08em; -webkit-text-stroke: 3px var(--pink); }
-.writing { left: 58px; top: 452px; width: 560px; min-height: 120px; padding: 18px 24px; font-family: var(--hand); font-size: 54px; line-height: 1.02; color: #f3f8dc; text-shadow: 0 0 4px #07050b, 0 0 10px #07050b, 0 3px 0 #07050b, 0 0 26px rgba(223,229,200,.55); background: var(--wash) 0 0 / 100% 100% no-repeat; transform: rotate(-2deg); }
+/* Her inner voice stands left of her, and never on her wings: the line is narrow, and the picture moves over for the rest (world.ts). */
+.writing { left: 58px; top: 452px; width: 460px; min-height: 120px; padding: 18px 24px; font-family: var(--hand); font-size: 54px; line-height: 1.02; color: #f3f8dc; text-shadow: 0 0 4px #07050b, 0 0 10px #07050b, 0 3px 0 #07050b, 0 0 26px rgba(223,229,200,.55); background: var(--wash) 0 0 / 100% 100% no-repeat; transform: rotate(-2deg); }
 /* The stroke behind her letters grows with them (ui.ts), except where she writes on a page or a photo. */ .writing:not([class*='en-']) { clip-path: var(--wet, none); }
 .writing .c { filter: blur(3px); transform: none; } .writing .c.in { filter: none; transition: opacity .22s, filter .22s; }
 .writing.center { left: 480px; top: 850px; width: 960px; text-align: center; transform: rotate(-1deg); }

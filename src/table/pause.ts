@@ -1,4 +1,5 @@
 /** The game stands still, and she holds her breath. A sheet with everything you can do meanwhile. */
+import { BUTTONS } from '../content/buttons.ts';
 import { DAILY } from '../content/daily.ts';
 import { PAUSE } from '../content/frame.ts';
 import { PAUSE_MENU } from '../content/pausemenu.ts';
@@ -11,7 +12,6 @@ import { title } from '../scenes/title.ts';
 import { snug } from '../ui/loud.ts';
 import { ask, btn, lettering, win, type BtnOpt, type Pane } from '../ui/parts.ts';
 import { INK, PINK } from '../ui/scrawl.ts';
-import { M } from '../ui/strings_menu.ts';
 import { isTheTryThatCounts } from './daily/today.ts';
 import { giveUpRun, isOver, resumeRun } from './flow.ts';
 import { HeldBreath } from './pause/breath.ts';
@@ -75,7 +75,7 @@ class PauseSheet {
     sheet.page.querySelector('.pa-sheet')?.remove();
     sheet.el.querySelector('.gl')?.remove();
     const where = h('p.pa-where', null, whereabouts(run));
-    const text = h('div.pa-sheet', null, h('h1', null, lettering(g.tr(M.pause), 3)), where, this.list());
+    const text = h('div.pa-sheet', null, h('h1', null, lettering(g.tr(PAUSE_MENU.title), 3)), where, this.list());
     sheet.page.append(text, breath.photo);
     snug(where, WHERE.high, WHERE.wide);
     breath.write();
@@ -91,11 +91,11 @@ class PauseSheet {
       null,
       this.button(PAUSE.goOn, () => this.leave('play on'), { icon: 'cards', fill: PINK, edge: INK }),
       this.button(PAUSE.howItWorks, () => this.lookInto(openHowItWorks), { icon: 'eye' }),
-      this.button(M.options, () => this.lookInto(openOptions), { icon: 'spiral' }),
+      this.button(BUTTONS.options, () => this.lookInto(openOptions), { icon: 'spiral' }),
       canEndTheNight &&
         this.button(PAUSE_MENU.callItANight, () => this.endTheNight(), { icon: 'moon', danger: true }),
       this.button(PAUSE.giveUp, () => this.giveUp(), { icon: 'cross', danger: true }),
-      this.button(M.toTitle, () => this.leave('title'), {
+      this.button(PAUSE_MENU.backToTitle, () => this.leave('title'), {
         icon: 'moth',
         sub: g.tr(PAUSE.isSaved),
         cls: 'big.home',

@@ -1,6 +1,20 @@
 import '../ui/menu.css';
 import type { P2, P3 } from '../art/brush.ts';
 import type { CardFace } from '../art/cards.ts';
+import {
+  AT_THREE,
+  BEFORE_SHE_COMES,
+  CAUGHT_BY_THE_LIGHT,
+  DO_NOT_GO,
+  DO_NOT_PULL,
+  IN_THE_DARK,
+  MENU,
+  NOBODY_MOVES,
+  POKED,
+  TO_A_STRANGER,
+  WELCOME_BACK,
+  YOUR_CARDS_WAITED,
+} from '../content/title.ts';
 import type { Pose } from '../content/types.ts';
 import { DEMO } from '../demo.ts';
 import { h } from '../engine/dom.ts';
@@ -21,7 +35,6 @@ import { hangHouseLamps } from '../table/frame/houselamps.ts';
 import { goToTheTable } from '../table/frame/tothetable.ts';
 import type { Strand } from '../table/strand.ts';
 import { CREAM, INK, PINK, area, ink, line, paper, ring, solid, spot, svg, swash, tape } from '../ui/scrawl.ts';
-import { BACK, DARK, HELLO, IDLE, M, NEW, PLEA, POKE, THREE, WAITING } from '../ui/strings_menu.ts';
 import { credits } from './credits.ts';
 import { openOptions } from './options.ts';
 import '../engine/shell.ts';
@@ -59,9 +72,6 @@ let seen3 = false;
 /** The title: she is already at the table. The lamp cord works. `from`: the entry you come back from. */
 export async function title(g: Game, from?: string): Promise<void> {
   if (isTimeToKnock(g.data.profile.endings)) return void g.flow(knockKnock);
-  const { lumi } = g.world;
-  lumi.hang = 0;
-  lumi.wear = 0;
   const isFirstStart = !load('save');
   if (isFirstStart) await welcome(g);
   void getPagesReady(g);
@@ -100,12 +110,12 @@ class Title {
     this.root.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'backwards' });
   }
   private async greet(): Promise<void> {
-    const g = this.g, hour = new Date().getHours(), at3 = (hour === 3 || g.q.get('clock') === '3') && !seen3; await g.wait(900); this.burnt(); await g.wait(600); if (this.dark || this.leaving || this.said || !this.nav?.on) return; if (at3) { seen3 = true; g.world.lumi.jump(0.7); g.snd.hum('gasp'); return this.say(THREE, 4.5); }
-    const on = !!g.data.table, l = on ? WAITING : isNewcomer(g.data.profile) ? NEW : HELLO; { const x = g.bag(on ? 'title.waiting' : 'title.hello', l); if (x) { g.snd.hum(on ? 'sly' : 'happy'); this.say(x, 3.4); } }
+    const g = this.g, hour = new Date().getHours(), at3 = (hour === 3 || g.q.get('clock') === '3') && !seen3; await g.wait(900); this.burnt(); await g.wait(600); if (this.dark || this.leaving || this.said || !this.nav?.on) return; if (at3) { seen3 = true; g.world.lumi.jump(0.7); g.snd.hum('gasp'); return this.say(AT_THREE, 4.5); }
+    const on = !!g.data.table, l = on ? YOUR_CARDS_WAITED : isNewcomer(g.data.profile) ? TO_A_STRANGER : WELCOME_BACK; { const x = g.bag(on ? 'title.waiting' : 'title.hello', l); if (x) { g.snd.hum(on ? 'sly' : 'happy'); this.say(x, 3.4); } }
   }
   /** Once is an accident. The third time she says something about it. */
   private pokes = 0;
-  private poked(): void { const g = this.g, L = g.world.lumi; if (this.leaving || this.busy || this.dark || !this.nav?.on) return; this.idle = 0; if (++this.pokes % 3) { if (this.pokes % 3 === 2) L.pose({ eyes: 'wide', ant: 'twitch' }); return; } const l = g.bag('title.poke', POKE); const cross: Pose = { eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' }; L.pose(cross); g.snd.hum('hmm'); if (l) this.say(l, 3, cross); this.left = 4; }
+  private poked(): void { const g = this.g, L = g.world.lumi; if (this.leaving || this.busy || this.dark || !this.nav?.on) return; this.idle = 0; if (++this.pokes % 3) { if (this.pokes % 3 === 2) L.pose({ eyes: 'wide', ant: 'twitch' }); return; } const l = g.bag('title.poke', POKED); const cross: Pose = { eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' }; L.pose(cross); g.snd.hum('hmm'); if (l) this.say(l, 3, cross); this.left = 4; }
   /** A finger on the bulb in the logo: it sits a little loose in its socket, and she looks up to see who that was. */
   private loose(): void {
     const g = this.g, L = g.world.lumi, T = SIGN.turn; if (this.dark || this.busy || this.leaving || !this.nav?.on) return; g.snd.sfx('bulb_squeak', { vol: 0.5 }); this.plate.animate([{ transform: `rotate(${T}deg)` }, { transform: `rotate(${T + 1.7}deg)`, offset: 0.22 }, { transform: `rotate(${T - 0.9}deg)`, offset: 0.55 }, { transform: `rotate(${T}deg)` }], { duration: 460, easing: 'ease-out' });
@@ -173,14 +183,13 @@ class Title {
   /** She has something to say about it. Whoever asks twice may go. */
   private quit(button: HTMLElement): void {
     const { g } = this;
-    if (g.q.has('monkey')) return;
     if (this.pleas++ > 0) return window.shell!.quit();
     const sad: Pose = { eyes: 'sad', ant: 'droop', wings: 'droop' };
     g.world.lumi.pose(sad);
     g.snd.hum('sad');
-    const plea = g.bag('title.plea', PLEA);
+    const plea = g.bag('title.plea', DO_NOT_GO);
     if (plea) this.say(plea, 4, sad);
-    button.querySelector('.tx')!.replaceChildren(lettering(g.tr(M.quitNow), 3));
+    button.querySelector('.tx')!.replaceChildren(lettering(g.tr(MENU.quitAnyway), 3));
     this.fit(button.parentElement!);
     if (this.nav?.el === button) this.perch(button);
   }
@@ -211,12 +220,12 @@ class Title {
   // ---------------------------------------------------------------- the lamp cord
   private sign(on: boolean): void { this.onSign.classList.toggle('off2', !on); this.root.classList.toggle('dark', !on); }
   private async pull(): Promise<void> {
-    if (this.busy || this.leaving) return; this.busy = true; const g = this.g, w = g.world, L = w.lumi, s = g.snd, set = g.data.settings; this.idle = 0; g.tally('cord'); for (const k of ['speech', 'writing'] as const) if (this.unread(k)) g.ui.lines[k].finish(); else g.ui.hush(k); /* a sentence is not cut off by the light */ this.dark = !this.dark;
+    if (this.busy || this.leaving) return; this.busy = true; const g = this.g, w = g.world, L = w.lumi, s = g.snd, set = g.data.settings; this.idle = 0; for (const k of ['speech', 'writing'] as const) if (this.unread(k)) g.ui.lines[k].finish(); else g.ui.hush(k); /* a sentence is not cut off by the light */ this.dark = !this.dark;
     if (this.dark) {
       s.sfx('cord'); s.sfx('bulb_off'); s.setVol('music', 0); s.setVol('amb', 0); this.night.classList.add('on'); this.lamps.power = 0; w.shake(0.25); this.sign(false); this.takeOff?.(); await g.wait(60); this.burnt(); await g.wait(640);
       L.pose({ eyes: 'calm', ant: 'calm', wings: 'open', body: 'sit', mouth: 'smile' }); L.snap(); w.rim = 11; w.look(-372, -24, 1, true); this.night.classList.remove('on'); s.muffle(0.5, 0.1); s.setVol('music', set.music * 0.7); s.setVol('amb', set.amb); this.left = 2.6;
     } else {
-      s.sfx('cord'); s.sfx('bulb_on'); s.muffle(0, 0.1); w.rim = 0; g.apply(); const x = SILLY.find((q) => q.id === g.q.get('silly')) ?? g.bag('title.silly', SILLY)!; this.surprise(x); this.lamps.power = 1; this.lamps.flareAll(); this.sign(true); if (set.flash) this.root.append(flashOf()); w.shake(0.2); this.left = 9; if (this.backs++ < 2 || Math.random() < 0.7) { const l = g.bag('title.back', BACK); if (l && x.id !== 'sleep') void g.wait(650).then(() => g.dir.until(() => !this.unread('writing'))).then(() => { if (this.dark || this.leaving || this.unread('speech')) return; g.ui.hush('writing'); /* it hangs where she is going to speak */ this.say(l, 3); }); }
+      s.sfx('cord'); s.sfx('bulb_on'); s.muffle(0, 0.1); w.rim = 0; g.apply(); const x = SILLY.find((q) => q.id === g.q.get('silly')) ?? g.bag('title.silly', SILLY)!; this.surprise(x); this.lamps.power = 1; this.lamps.flareAll(); this.sign(true); if (set.flash) this.root.append(flashOf()); w.shake(0.2); this.left = 9; if (this.backs++ < 2 || Math.random() < 0.7) { const l = g.bag('title.back', CAUGHT_BY_THE_LIGHT); if (l && x.id !== 'sleep') void g.wait(650).then(() => g.dir.until(() => !this.unread('writing'))).then(() => { if (this.dark || this.leaving || this.unread('speech')) return; g.ui.hush('writing'); /* it hangs where she is going to speak */ this.say(l, 3); }); }
     }
     this.busy = false;
   }
@@ -232,7 +241,7 @@ class Title {
   // ---------------------------------------------------------------- every frame
   private tick(dt: number): void {
     const g = this.g, w = g.world; this.cord.step(dt); if (this.leaving) return; const p = g.input.p; this.watch(p.x > -999 ? p : null); if (g.input.mode === 'mouse' && p.x > -999 && !this.takeOff && !this.dark) { w.cam.x.to = (SEAT.x + ((p.x - 960) / 960) * 9) * SEAT.z; w.cam.y.to = (SEAT.y + ((p.y - 540) / 540) * 6) * SEAT.z; }
-    if (this.left > 0 && (this.left -= dt) <= 0) { if (!this.dark && g.ui.lines.speech.on) this.left = 0.2; else if (this.dark) { const l = Math.random() < 0.8 ? g.bag('title.dark', DARK) : null; if (l) { g.ui.put('writing', l); g.ui.fadeAfter('writing', 3.4); g.snd.sfx('scratch', { vol: 0.3 }); } w.look(-352, -34, 1.12); } else this.settle(); }
+    if (this.left > 0 && (this.left -= dt) <= 0) { if (!this.dark && g.ui.lines.speech.on) this.left = 0.2; else if (this.dark) { const l = Math.random() < 0.8 ? g.bag('title.dark', IN_THE_DARK) : null; if (l) { g.ui.put('writing', l); g.ui.fadeAfter('writing', 3.4); g.snd.sfx('scratch', { vol: 0.3 }); } w.look(-352, -34, 1.12); } else this.settle(); }
     if (this.busy) return; this.idle += dt; if (this.idle > 25 && !this.tapped && !this.dark && !this.takeOff && this.nav!.on) { this.tapped = true; void this.knock(); }
   }
   /** The eyes on the wings look at the pointer, or at her when there is none. */
@@ -256,7 +265,7 @@ class Title {
       await this.tap(hand, knock);
       await g.wait(240);
     }
-    const line = g.bag('title.idle', IDLE);
+    const line = g.bag('title.idle', NOBODY_MOVES);
     if (line) this.say(line, 4);
     await g.wait(1500);
     hand.classList.add('away');
@@ -289,7 +298,7 @@ const flashOf = (): HTMLElement => { const e = h('div.tm-flash'); setTimeout(() 
 // ---------------------------------------------------------------- drawings
 /** What is left on the table from last time, half under her elbow: a pair and the odd one. */
 function litter(w: World): void {
-  const lie = (sym: CardFace, x: number, y: number, turn: number): void => { const card = w.add({ id: 900 + w.cards.size, sym, bow: false }, 'under'); card.x.snap(x); card.y.snap(y); card.r.snap(turn); card.flip.snap(1); card.z = w.cards.size; };
+  const lie = (sym: CardFace, x: number, y: number, turn: number): void => { const card = w.add({ id: 900 + w.cards.size, sym, bow: false }, 'table'); card.x.snap(x); card.y.snap(y); card.r.snap(turn); card.flip.snap(1); card.z = w.cards.size; };
   lie('spool', 1262, 906, -0.34); lie('spool', 1300, 899, -0.06); lie('blackout', 1352, 908, 0.24);
 }
 const ripples = (s: number): string => ring(180, 180, 60, 9, CREAM, s + 1, 4.8, 0.4) + ring(180, 180, 104, 6, CREAM, s + 3, 4.2, 1.7) + ring(180, 180, 148, 3.6, CREAM, s + 5, 3.6, 3.1);
@@ -307,7 +316,7 @@ class Cord {
   }
   /** What she wrote on the tag, on two lines: a longer tag would lie over her wrist while she rests her chin on her hands. */
   label(): void {
-    const tag = this.knob.querySelector('.tag')!, i = h('i', null, this.g.tr(M.tag)); tag.replaceChildren(i); snug(i, 84, 104); const w = 118;
+    const tag = this.knob.querySelector('.tag')!, i = h('i', null, this.g.tr(DO_NOT_PULL)); tag.replaceChildren(i); snug(i, 84, 104); const w = 118;
     tag.innerHTML = svg(w + 60, 112, `<path d="${ink([[8, 50, 3], [30, 40, 5], [52, 46, 4]], 2)}" fill="${INK}"/><g transform="translate(34 4)">${paper(w + 22, 104, { seed: 6, fill: '#fff3dc', drop: 6, line: 4.5, bow: 0.6 })}</g>`); tag.append(i);
   }
   /** One short pull without a hand. */
@@ -342,17 +351,17 @@ function tassel(): string {
 // ================================================================ the very first start
 /** One page before anything else: the language and the two switches that matter. */
 async function welcome(g: Game): Promise<void> {
-  const w = g.world, s = g.data.settings; w.outside = true; w.peek = true; w.setBulbs([{ kind: 'warm', on: true }], true); w.showTable = 0; w.showBulbs = 0; w.dusk = 0.5; w.look(-470, -96, 1.7, true); w.lumi.pose({ eyes: 'wide', ant: 'up', wings: 'open', body: 'sit' }); w.lumi.snap(); g.gfx.post.fade = 0; g.snd.ambience('night');
+  const w = g.world, s = g.data.settings; w.outside = true; w.peek = true; w.showTable = 0; w.dusk = 0.5; w.look(-470, -96, 1.7, true); w.lumi.pose({ eyes: 'wide', ant: 'up', wings: 'open', body: 'sit' }); w.lumi.snap(); g.gfx.post.fade = 0; g.snd.ambience('night');
   const root = h('div.tm.tm-hello'), W = 1010, H = 850; g.ui.hud.append(root); let done: () => void = () => {}; const over = new Promise<void>((r) => { done = r; }); let nav: Nav | null = null;
   const draw = (): void => {
-    root.replaceChildren(h('div.sheet0', { html: svg(W, H, paper(W, H, { seed: 21, torn: 'b', drop: 16, line: 6.5, eaten: 'br', bites: [[846, 664, 17], [742, 772, 11]] })) }, h('div.tp', { html: svg(230, 64, tape(230, 64, 7)) }), h('h1', null, lettering(g.tr(M.before), 5)),
+    root.replaceChildren(h('div.sheet0', { html: svg(W, H, paper(W, H, { seed: 21, torn: 'b', drop: 16, line: 6.5, eaten: 'br', bites: [[846, 664, 17], [742, 772, 11]] })) }, h('div.tp', { html: svg(230, 64, tape(230, 64, 7)) }), h('h1', null, lettering(g.tr(BEFORE_SHE_COMES.title), 5)),
       h(`div.langs${spoken.length > 2 ? '.many' : ''}`, null, ...spoken.map(({ id: l, name }, i) => h(`button.lang.lang-${l}${s.lang === l ? '.yes' : ''}`, { 'data-lang': l, onclick: () => { g.snd.sfx('stamp'); g.snd.sfx('pencil'); /* yes, this one: with keys that is an answer too, and it leads on */ if (s.lang === l && g.input.mode === 'keys') nav?.focus(root.querySelector<HTMLElement>('.start')); if (s.lang !== l) void speak(l).then((ok) => { if (!ok) return; s.lang = l; g.apply(); g.store(); if (!root.isConnected || g.data.taught.includes('start')) return; draw(); nav?.focus(root.querySelector<HTMLElement>(`[data-lang="${l}"]`), true); }); } }, h('span'), lettering(name, i * 2 + 2)))),
-      row(flip(() => s.flash, (v) => { s.flash = v; g.apply(); if (v) { w.flicker(0.5); } }, g.tr(M.flash), g, 2), g.tr(M.flashSub)), row(flip(() => s.shake, (v) => { s.shake = v; g.apply(); if (v) { w.shake(0.7); root.firstElementChild?.animate([{ transform: 'translate(-9px,4px) rotate(-2deg)' }, { transform: 'translate(8px,-5px) rotate(-.6deg)' }, { transform: 'rotate(-1.4deg)' }], { duration: 260 }); } }, g.tr(M.shake), g, 3), g.tr(M.shakeSub)),
-      h('p.phones', null, pic(phones(), 128, 122), h('span', null, ...whole(g.tr(M.phones)))), h('p.later', null, ...whole(g.tr(M.later)))), btn(g.tr(M.go), () => { g.first('start'); g.store(); g.snd.sfx('ui_ok'); done(); }, { seed: 7, fill: INK, edge: PINK, go: 'start', cls: 'start' }));
+      row(flip(() => s.flash, (v) => { s.flash = v; g.apply(); }, g.tr(BEFORE_SHE_COMES.flashes), g, 2), g.tr(BEFORE_SHE_COMES.flashesMean)), row(flip(() => s.shake, (v) => { s.shake = v; g.apply(); if (v) { w.shake(0.7); root.firstElementChild?.animate([{ transform: 'translate(-9px,4px) rotate(-2deg)' }, { transform: 'translate(8px,-5px) rotate(-.6deg)' }, { transform: 'rotate(-1.4deg)' }], { duration: 260 }); } }, g.tr(BEFORE_SHE_COMES.shake), g, 3), g.tr(BEFORE_SHE_COMES.shakeMeans)),
+      h('p.phones', null, pic(phones(), 128, 122), h('span', null, ...whole(g.tr(BEFORE_SHE_COMES.headphones)))), h('p.later', null, ...whole(g.tr(BEFORE_SHE_COMES.later)))), btn(g.tr(BEFORE_SHE_COMES.openTheWindow), () => { g.first('start'); g.store(); g.snd.sfx('ui_ok'); done(); }, { seed: 7, fill: INK, edge: PINK, go: 'start', cls: 'start' }));
     snug(root.querySelector<HTMLElement>('.phones span:last-child')!, 92); const mine = root.querySelector<HTMLElement>('.lang.yes'); if (mine) { const many = spoken.length > 2, tall = many ? 104 : 120, wide = mine.offsetWidth + (many ? 62 : 0); /* a little longer than the word, or its last letter would lie where the brush runs dry */ mine.firstElementChild!.innerHTML = svg(wide, tall, swash(wide, tall, { seed: s.lang === 'es' ? 8 : 3, fill: PINK, edge: INK, run: many ? 0.06 : 0.25 })); }
   };
   const row = (x: HTMLElement, sub: string): HTMLElement => { x.querySelector('.lb')!.append(h('small', null, sub)); return x; };
   const eyes = (): void => { const p = g.input.p; w.lumi.gaze = p.x > -999 ? { x: (p.x - 1360) / 900, y: (p.y - 330) / 600 } : { x: -0.5, y: 0.3 }; }; g.ticks.add(eyes);
-  draw(); nav = new Nav(g, root, { first: () => root.querySelector<HTMLElement>(`[data-lang="${s.lang}"]`) }); root.animate([{ transform: 'translateY(900px) rotate(6deg)' }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,1.2,.4,1)' }); await over; nav.end(); g.snd.sfx('window_open'); root.animate([{ transform: 'none' }, { transform: 'translateY(1100px) rotate(-7deg)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' }); await g.dir.tween(420, (k) => { g.gfx.post.fade = k; }); root.remove(); g.ticks.delete(eyes); w.outside = w.peek = false; w.showTable = w.showBulbs = 1; w.dusk = 0;
+  draw(); nav = new Nav(g, root, { first: () => root.querySelector<HTMLElement>(`[data-lang="${s.lang}"]`) }); root.animate([{ transform: 'translateY(900px) rotate(6deg)' }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,1.2,.4,1)' }); await over; nav.end(); g.snd.sfx('window_open'); root.animate([{ transform: 'none' }, { transform: 'translateY(1100px) rotate(-7deg)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' }); await g.dir.tween(420, (k) => { g.gfx.post.fade = k; }); root.remove(); g.ticks.delete(eyes); w.outside = w.peek = false; w.showTable = 1; w.dusk = 0;
 }
 const phones = (): string => { const cup = (f: number): string => solid(([[2, 60], [18, 54], [27, 62], [28, 92], [20, 104], [4, 100], [-4, 80]] as P2[]).map(([x, y]) => [64 + f * (30 + x), y] as P2), PINK, area([[f > 0 ? 112 : 34, 50], [f > 0 ? 130 : 52, 60], [f > 0 ? 124 : 46, 110], [f > 0 ? 100 : 24, 110]], '#a3215f') + line([[64 + f * 38, 66, 0], [64 + f * 34, 78, 6], [64 + f * 38, 92, 0]], '#ffb3cf', 3), 8, f > 0 ? 3 : 6); return line([[26, 66, 9], [25, 36, 13], [62, 13, 15], [103, 34, 14], [103, 66, 10]], INK, 2) + line([[28, 44, 0], [46, 24, 4], [70, 17, 0]], '#b7a9d6', 3) + cup(-1) + cup(1) + line([[20, 106, 4], [18, 116, 5], [34, 118, 5], [44, 112, 1]], INK, 5); };

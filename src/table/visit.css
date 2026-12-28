@@ -1,5 +1,10 @@
 /* The short scenes at the start of a night. The rest of their looks: src/ui/style.css */
 
+/* From this seat her mouth is a little higher, and her bubble hangs beside it. */
+.visit .speech {
+  top: 380px;
+}
+
 /* What she writes into the air stands beside her and not at the edge of the room. */
 .visit .writing {
   left: 70px;

@@ -8,7 +8,6 @@ import type { Run } from '../../rules/model.ts';
 import { canCarryMore, FUSE_PRICE, MOST_FUSES, rerollPrice } from '../../rules/shop.ts';
 import { stickerKind } from '../../rules/stickers.ts';
 import { trickKind } from '../../rules/tricks.ts';
-import { ding } from '../../scenes/ending/watts.ts';
 import { stickerUrl } from '../stickerart.ts';
 import { trickUrl } from '../trickart.ts';
 import { glassBell, spareFuse } from './drawings.ts';
@@ -114,7 +113,8 @@ export class Goods {
   }
 
   private others(run: Run): Ware {
-    return { name: this.g.tr(SHOP.others), price: rerollPrice(run), picture: ding() };
+    const picture = { backgroundImage: 'url(art/table/bell.webp)' };
+    return { name: this.g.tr(SHOP.others), price: rerollPrice(run), picture };
   }
 }
 

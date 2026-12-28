@@ -8,22 +8,20 @@ const SOURCE = resolve(import.meta.dirname, '../src');
 /** At the card table her lines have less room than in the scenes. */
 const AT_THE_TABLE = /^content\/(barks|nights|results)\b/;
 const SHORTER: Partial<Record<Kind, Kind>> = { say: 'bark', write: 'note' };
-const NO_TEXTS = ['types.ts', 't.ts', 'index.ts'];
+const NO_TEXTS = ['types.ts', 't.ts'];
 
 /** Below one of these names the texts are of this kind, whatever they are called themselves. */
 const KIND_OF_NAME: Record<string, Kind> = {
   ask: 'ask',
   nolights: 'write',
-  secret: 'write',
-  practised: 'write',
   glows: 'post',
   hello: 'say',
   name: 'name',
   text: 'rule',
   advice: 'rule',
 };
-/** Here a new part of a script begins. */
-const BEGINS_ANEW = ['then', 'else', 'back', 'enter', 'leave', 'before', 'won', 'lost', 'beats'];
+/** What follows your answer is no answer any more. */
+const AFTER_AN_ANSWER = 'then';
 
 type Pair = { en: string; es: string };
 const isPair = (value: unknown): value is Pair =>
@@ -52,8 +50,8 @@ class Collector {
 }
 
 function kindOf(name: string, value: unknown, around: Kind): Kind {
-  if (isPair(value) && ['say', 'write', 'paper', 'tell'].includes(name)) return name as Kind;
-  if (BEGINS_ANEW.includes(name)) return 'label';
+  if (isPair(value) && ['say', 'write', 'tell'].includes(name)) return name as Kind;
+  if (name === AFTER_AN_ANSWER) return 'label';
   return KIND_OF_NAME[name] ?? around;
 }
 
@@ -92,11 +90,6 @@ function textsInSource(folder: string): Text[] {
   );
 }
 
-/** The card table tells the best parts of the old nights and endings once more. */
-const isRetold = (a: Text, b: Text): boolean =>
-  [a, b].some(({ where }) => /^content\/(visits|endinglines)\.ts/.test(where)) &&
-  [a, b].some(({ where }) => /^content\/(night\d|endings\.ts)/.test(where));
-
 /** Long lines that stand in two places. */
 function repeats(texts: readonly Text[]): Map<Text, string> {
   const first = new Map<string, Text>();
@@ -105,7 +98,7 @@ function repeats(texts: readonly Text[]): Map<Text, string> {
     if (text.en.length <= 24 || text.kind === 'rule') continue;
     const line = text.en.toLowerCase();
     const before = first.get(line);
-    if (before && !isRetold(before, text)) found.set(text, `same line as ${before.where}`);
+    if (before) found.set(text, `same line as ${before.where}`);
     else first.set(line, text);
   }
   return found;

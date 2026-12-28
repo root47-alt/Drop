@@ -21,3 +21,11 @@ export function h(sel: string, props?: Props | null, ...kids: Child[]): HTMLElem
 function put(el: HTMLElement, kids: Child[]): void { for (const c of kids) { if (Array.isArray(c)) put(el, c); else if (c != null && c !== false) el.append(typeof c === 'number' ? String(c) : c); } }
 export const clear = (el: HTMLElement): void => { while (el.firstChild) el.firstChild.remove(); };
 export const show = (el: HTMLElement, on: boolean): void => { el.classList.toggle('off', !on); };
+
+/** An empty picture and the pen for it. */
+export function newCanvas(width: number, height: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.ceil(width);
+  canvas.height = Math.ceil(height);
+  return [canvas, canvas.getContext('2d')!];
+}

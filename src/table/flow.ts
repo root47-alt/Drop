@@ -11,7 +11,7 @@ import { FIRST_PLAN, isNewcomer, openedBy, rangeOf, type Plan, type Profile } fr
 import type { RunOptions } from '../rules/run.ts';
 import { bringToTheCounter } from '../rules/shop.ts';
 import type { StringId } from '../rules/strings.ts';
-import { lift } from '../scenes/play.ts';
+import { lift } from '../scenes/fade.ts';
 import { title } from '../scenes/title.ts';
 import { askForChoice } from './asking.ts';
 import { CardTable } from './cardtable.ts';

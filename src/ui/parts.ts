@@ -1,3 +1,4 @@
+import { KEYS, SWITCH } from '../content/buttons.ts';
 import { h } from '../engine/dom.ts';
 import { getLang, marked, tr, type Lang, type T } from '../engine/i18n.ts';
 import { spaceless, weigh, words } from '../engine/words.ts';
@@ -6,8 +7,6 @@ import { Nav, type NavOpt } from './nav.ts';
 import { CREAM, INK, PINK, area, at, dice, doodle, drift, line, paper, peg, poly, scribble, edges, solid, spot, svg, swash, tape, uri, wob, type Doodle, type Sheet } from './scrawl.ts';
 import type { P2, P3 } from '../art/brush.ts';
 import { snug, whole } from './loud.ts';
-import { S } from './strings.ts';
-import { M } from './strings_menu.ts';
 
 /** Pieces that the title, the pause sheet, the options and the album are built from. All of them are ink, none of them is a box. */
 
@@ -21,18 +20,11 @@ export function paint(e: HTMLElement, f: (w: number, h: number) => string, w0 = 
 export const stripe = (e: HTMLElement, seed: number, fill = INK, edge: string | undefined = PINK, dry?: number, run = 0.3): void => paint(e, (w, hh) => swash(w, hh, { seed, fill, edge, dry, run }));
 export const note = (e: HTMLElement, o: Sheet): void => paint(e, (w, hh) => paper(w, hh, o));
 /** The cap of a key. With a pad in the hands it shows that button instead (menu.css). */
-const CAPS = { ok: ['A', M.keyOk], light: ['X', M.keyLight], /** Out of a window. */ back: ['B', 'Esc'], /** Out of a scene, where Esc is the menu. */ del: ['B', M.keyBack], prev: ['LB', 'Q'], next: ['RB', 'E'], help: ['LB', 'H'], skip: ['RB', 'Shift'], menu: ['MENU', 'Esc'], arrows: ['PAD', '\u25C0 \u25B6'], updown: ['PAD', '\u25B2 \u25BC'] } as const;
+const CAPS = { ok: ['A', KEYS.enter], light: ['X', KEYS.space], /** Out of a window. */ back: ['B', 'Esc'], /** Out of a scene, where Esc is the menu. */ del: ['B', KEYS.backspace], prev: ['LB', 'Q'], next: ['RB', 'E'], help: ['LB', 'H'], skip: ['RB', 'Shift'], menu: ['MENU', 'Esc'], arrows: ['PAD', '\u25C0 \u25B6'], updown: ['PAD', '\u25B2 \u25BC'] } as const;
 export const cap = (k: keyof typeof CAPS): HTMLElement => { const [b, t] = CAPS[k]; return h(`kbd.kc${k === 'updown' ? '.up' : ''}`, { 'data-b': b }, typeof t === 'string' ? t : tr(t)); };
 export const pic = (inner: string, w: number, hh: number, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: svg(w, hh, inner), 'aria-hidden': 'true' });
 export const doodlePic = (k: Doodle, size: number, c = INK, w = 5, seed = 1, cls = ''): HTMLElement => h(`span.tm-pic${cls ? '.' + cls : ''}`, { html: `<svg viewBox="-6 -6 112 112" width="${size}" height="${size}">${doodle(k, c, w, seed)}</svg>`, 'aria-hidden': 'true' });
 
-/** The first letters of the longest word, without accents: ACTÚA, ACTÚAN and ACTUABA are the same word. */
-const stem = (s: string): string => s.normalize('NFD').replace(/\p{M}/gu, '').split(' ').sort((a, b) => b.length - a.length)[0].slice(0, 4);
-/** The words that carry the rules stand out: REAL is green, ACTING is red, the Blackout is black. They stand in capitals; Chinese and Japanese have them between stars or simply in the text. */
-export function keyed(text: T): HTMLElement {
-  const e = h('span'), real = tr(S.real), act = tr(S.acting), cjk = spaceless(getLang()), at = cjk ? new RegExp(`(\\*[^*]+\\*|${[real, act, tr(S.blackout)].join('|')})`) : /((?:\p{Lu}{2,} )*\p{Lu}{3,}(?: \p{Lu}{2,})*)/u;
-  marked(text).split(at).forEach((x, i) => { const w = x.replaceAll('*', ''), is = (s: string): boolean => (cjk ? w.includes(s) : stem(w) === stem(s)); if (w) e.append(...(i % 2 ? [h(`b.key.${is(real) ? 'real' : is(act) ? 'acting' : 'odd'}`, null, w)] : whole(w))); }); return e;
-}
 /** A photo on its own sheet of paper, with a line of handwriting below. `body` is a canvas or a picture. */
 export function print(body: HTMLElement, w: number, hh: number, o: { seed?: number; cap?: string; pad?: number; foot?: number; cls?: string; fill?: string } = {}): HTMLElement {
   const s = o.seed ?? 1, p = o.pad ?? 20, f = o.foot ?? 78, W = w + p * 2 + 32, H = hh + p + f + 32; const edge: P2[] = []; const run = (a: P2, b: P2, q: number): void => { for (let i = 0; i < 6; i++) { const t = i / 6; edge.push([a[0] + (b[0] - a[0]) * t + drift(t * 3 + q, s) * 2.6, a[1] + (b[1] - a[1]) * t + drift(t * 3 + q, s + 4) * 2.6]); } }; run([3, 3], [w - 3, 2], 1); run([w - 3, 2], [w - 2, hh - 3], 5); run([w - 2, hh - 3], [2, hh - 2], 9); run([2, hh - 2], [3, 3], 13);
@@ -82,7 +74,7 @@ export function ask(g: Game, text: string, yes: string, no: string, o: { danger?
 // ---------------------------------------------------------------- the controls of the options page
 /** A lamp switch. In a `panel` several of them stand side by side with the word below. */
 export function flip(on: () => boolean, set: (v: boolean) => void, label: string, g: Game, seed = 1, panel = false): HTMLElement {
-  const face = h('span.sw'), lb = h('span.lb', null, ...(panel ? whole(label) : [label])) as HTMLElement; /* フルスクリーン stays in one piece */ const draw = (): void => { const v = on(); face.innerHTML = svg(154, 104, switchArt(v, seed)); e.classList.toggle('yes', v); e.setAttribute('aria-pressed', String(v)); state.textContent = g.tr(v ? M.on : M.off); }; const state = h('em');
+  const face = h('span.sw'), lb = h('span.lb', null, ...(panel ? whole(label) : [label])) as HTMLElement; /* フルスクリーン stays in one piece */ const draw = (): void => { const v = on(); face.innerHTML = svg(154, 104, switchArt(v, seed)); e.classList.toggle('yes', v); e.setAttribute('aria-pressed', String(v)); state.textContent = g.tr(v ? SWITCH.on : SWITCH.off); }; const state = h('em');
   const e = h(`button.tm-flip${panel ? '.panel' : ''}`, { onclick: () => { set(!on()); g.snd.sfx(on() ? 'bulb_on' : 'bulb_off', { vol: 0.5 }); draw(); face.animate([{ transform: 'scale(1.18) rotate(-4deg)' }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.2,1.7,.4,1)' }); }, ...(panel ? {} : { 'data-lr': '' }) }, lb, face, state) as HTMLElement; if (panel) requestAnimationFrame(() => { if (lb.isConnected) snug(lb, 120, 214); }); e.addEventListener('lr', (ev) => { if (((ev as CustomEvent<number>).detail > 0) !== on()) e.click(); }); draw(); return e;
 }
 /** A small lamp whose cap is at (x, 0). */

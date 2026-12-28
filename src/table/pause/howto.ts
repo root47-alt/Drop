@@ -1,4 +1,5 @@
 /** How it works, as a comic of a few pages with four panels each. The words: src/content/howto.ts, the pictures: panels.ts. */
+import { BUTTONS } from '../../content/buttons.ts';
 import { HOW_IT_WORKS, type PanelWords } from '../../content/howto.ts';
 import { h } from '../../engine/dom.ts';
 import type { T } from '../../engine/i18n.ts';
@@ -9,7 +10,6 @@ import { snug } from '../../ui/loud.ts';
 import type { Dir } from '../../ui/nav.ts';
 import { btn, lettering, win, type Pane } from '../../ui/parts.ts';
 import { edges, svg } from '../../ui/scrawl.ts';
-import { M } from '../../ui/strings_menu.ts';
 import { loadLampMeasures } from '../frame/hanglamp.ts';
 import { loadLamps, type LampPictures } from '../lampart.ts';
 import { withMarks } from '../lessons/marks.ts';
@@ -148,7 +148,7 @@ class Comic {
     const [before, next] = [PAGES[at - 1], PAGES[at + 1]];
     const back =
       before && btn('', () => this.turn(-1), { seed: 5, icon: 'arrow', key: 'prev', cls: 'hw-back' });
-    const close = btn(g.tr(M.back), sheet.close, { seed: 8, key: 'back', cls: next ? 'hw-close' : 'hot' });
+    const close = btn(g.tr(BUTTONS.back), sheet.close, { seed: 8, key: 'back', cls: next ? 'hw-close' : 'hot' });
     const on =
       next && btn(g.tr(next.title), () => this.turn(1), { seed: 5, icon: 'arrow', key: 'next', cls: 'hot' });
     return h('div.hw-buttons', null, back, close, on);

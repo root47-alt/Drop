@@ -1,7 +1,7 @@
 /** The last of the fourteen endings. No run leads there: whoever has seen all the others finds the title dark, and somebody knocks. */
 import type { Game } from '../game.ts';
 import { credits } from '../scenes/credits.ts';
-import { toBlack } from '../scenes/play.ts';
+import { toBlack } from '../scenes/fade.ts';
 import { title } from '../scenes/title.ts';
 import { showEnding } from './ending.ts';
 import { keepOnThePhoto } from './hermouth.ts';

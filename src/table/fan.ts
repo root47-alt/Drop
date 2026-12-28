@@ -3,15 +3,13 @@ import type { CardFace } from '../art/cards.ts';
 import type { Game } from '../game.ts';
 import type { Pt } from '../engine/stage.ts';
 import type { Card } from '../rules/model.ts';
-import type { CardView, Grasp } from '../scenes/world.ts';
+import type { CardView } from '../scenes/world.ts';
 import { CornerPictures } from './corners.ts';
 import { FanTags } from './fantags.ts';
 import type { TableSounds } from './sounds.ts';
 import type { TagPictures } from './tags.ts';
 
 const FIRST_ID = 100;
-/** A real fan: the cards lie on each other and turn round one point just below them, where her hands are. */
-const GRASP: Grasp = { radius: 250, growth: 0, step: 0.205, angle: 1.34, onTable: true };
 /** Where a card lies after you have taken it. */
 const MIDDLE = { x: 960, y: 722, size: 1.24 } as const;
 /** The Blackout stays between her fingers until the word is said, low enough to leave her face free. */
@@ -34,7 +32,6 @@ export class Fan {
     tags: TagPictures,
     private readonly sounds: TableSounds,
   ) {
-    g.world.grasp = GRASP;
     this.tags = new FanTags(tags, (card) => g.world.cards.get(FIRST_ID + card));
     this.corners = new CornerPictures(g.gfx, g.world.art.face);
   }

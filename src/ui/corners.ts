@@ -1,26 +1,81 @@
+/** The way out of a scene: ">>" in the upper right corner, and below it a scrap of paper that names the key which does the same. */
+import { BUTTONS } from '../content/buttons.ts';
 import { h } from '../engine/dom.ts';
-import { onLang, tr, type T } from '../engine/i18n.ts';
+import { onLang, tr } from '../engine/i18n.ts';
 import type { Game } from '../game.ts';
 import { cap, note } from './parts.ts';
-import { M } from './strings_menu.ts';
 import './menu.css';
 
-export interface CornerOpt { word: T; go: () => void; /** A press by accident would cost something: Backspace asks for a second one. Whoever takes the mouse to a corner means it. */ sure?: boolean; /** Also Esc, where there is no menu that it could open. 'only': nothing but Esc (on a pad the menu button), where Backspace and B already belong to the other corner. */ esc?: boolean | 'only' }
-/**
- * The round buttons in the upper corners lead out of a scene: ">>" on the right, the cross on the left. Backspace (or B on a pad) does the same, everywhere.
- * The scrap of paper below says so: for a while when it begins, when the mouse is on the button, and when it wants to be asked twice.
- * They leave with the scene, also when the whole flow is replaced.
- */
-export function corner(g: Game, b: HTMLElement, o: CornerOpt): () => void {
-  const tx = h('span'), tag = h(`div.nook${b.matches('.skip') ? '.r' : '.l'}`, null, cap(o.esc === 'only' ? 'menu' : o.esc ? 'back' : 'del'), tx), dir = g.dir; let sure = false, t = 6, done = false; b.after(tag); b.removeAttribute('title');
-  const say = (): void => { b.setAttribute('aria-label', tr(o.word)); tx.textContent = tr(sure ? M.really : o.word); }; say(); const lang = onLang(say); tag.classList.add('on');
-  // The name of the key only shows while somebody plays with keys: the scrap of paper is cut again whenever its words need more room.
-  const paper = new ResizeObserver(() => note(tag, { seed: 6, drop: 5, line: 4, bow: 0.6 })); paper.observe(tag);
-  const off = g.listen({ key: (k) => { if (!(k === 'back' && o.esc !== 'only') && !(o.esc && k === 'menu')) return false; if (o.sure && !sure) { sure = true; t = 3.2; say(); tag.classList.add('on'); g.snd.sfx('ui_move'); tag.animate([{ transform: 'rotate(5deg) scale(1.16)' }, {}], { duration: 200, easing: 'cubic-bezier(.2,1.7,.4,1)' }); } else o.go(); return true; } });
-  const end = (): void => { if (done) return; done = true; off(); lang(); paper.disconnect(); tag.remove(); b.remove(); }; let was = performance.now();
-  const step = (now: number): void => { if (done) return; if (g.dir !== dir || !b.isConnected) { end(); return; } if (!g.paused && t > 0 && (t -= (now - was) / 1000) <= 0) { tag.classList.remove('on'); if (sure) { sure = false; say(); } } was = now; requestAnimationFrame(step); }; requestAnimationFrame(step); return end;
+/** The scrap of paper leaves again after so many seconds. While the mouse is on the button it is there, too (menu.css). */
+const TAG_STAYS_S = 6;
+
+export interface WayOut {
+  leave: () => void;
+  /** Also with Esc, where there is no pause that it could open. */
+  esc?: boolean;
+  /** The name of the button for tools that press it. */
+  go?: string;
 }
+
+/** Backspace, or B on a pad, does the same as the button. Both leave with the scene, also when another one begins. The answer takes them away earlier. */
+export function wayOut(g: Game, { leave, esc = false, go }: WayOut): () => void {
+  const button = g.ui.corner('skip', leave);
+  if (go) button.dataset.go = go;
+  const word = h('span');
+  const tag = h('div.nook.r.on', null, cap(esc ? 'back' : 'del'), word);
+  button.after(tag);
+  button.removeAttribute('title');
+  const say = (): void => {
+    button.setAttribute('aria-label', tr(BUTTONS.skip));
+    word.textContent = tr(BUTTONS.skip);
+  };
+  say();
+  // The name of the key only shows while somebody plays with keys, so the paper is cut again whenever its words need more room.
+  const paper = new ResizeObserver(() => note(tag, { seed: 6, drop: 5, line: 4, bow: 0.6 }));
+  paper.observe(tag);
+  const endings = [
+    onLang(say),
+    g.listen({
+      key: (key) => {
+        const isOut = key === 'back' || (esc && key === 'menu');
+        if (isOut) leave();
+        return isOut;
+      },
+    }),
+    () => paper.disconnect(),
+    () => tag.remove(),
+    () => button.remove(),
+  ];
+  const end = (): void => endings.splice(0).forEach((stop) => stop());
+  watch(g, button, tag, end);
+  return end;
+}
+
+/** Takes the tag away after a while, and everything when the scene is over. */
+function watch(g: Game, button: HTMLElement, tag: HTMLElement, end: () => void): void {
+  const { dir } = g;
+  let left = TAG_STAYS_S;
+  let before = performance.now();
+  const look = (now: number): void => {
+    if (!button.isConnected || g.dir !== dir) return end();
+    if (!g.paused) left -= (now - before) / 1000;
+    if (left <= 0) tag.classList.remove('on');
+    before = now;
+    requestAnimationFrame(look);
+  };
+  requestAnimationFrame(look);
+}
+
 /** For a scene that this player has seen before. Without `jump` it runs on to the next question, with it the scene is over. */
 export function hurry(g: Game, jump?: () => void): () => void {
-  const go = (): void => { g.snd.sfx('page'); if (jump) jump(); else g.ui.fast = true; }, end = corner(g, g.ui.corner('skip', go), { word: M.skip, go }); return () => { end(); g.ui.fast = g.input.held.has('skip'); };
+  const leave = (): void => {
+    g.snd.sfx('page');
+    if (jump) jump();
+    else g.ui.fast = true;
+  };
+  const end = wayOut(g, { leave });
+  return () => {
+    end();
+    g.ui.fast = g.input.held.has('skip');
+  };
 }

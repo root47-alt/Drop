@@ -1,0 +1,88 @@
+/** What the game still knows after it was closed: the settings, what the player has earned and drawn, and the run on the table. */
+import type { Drawn } from './art/drawnmouth.ts';
+import { guessLang, type Lang } from './engine/i18n.ts';
+import { spoken } from './engine/langs.ts';
+import { load, save } from './engine/store.ts';
+import type { Run } from './rules/model.ts';
+import { completeProfile, newProfile, type Profile } from './rules/profile.ts';
+import { playable } from './rules/saved.ts';
+
+export interface Settings {
+  lang: Lang;
+  /** Volumes, from 0 to 1. */
+  master: number;
+  music: number;
+  sfx: number;
+  voice: number;
+  amb: number;
+  /** How fast lines are written: 0.7 slow, 1 normal, 1.6 fast, 9 at once. */
+  text: number;
+  shake: boolean;
+  flash: boolean;
+  full: boolean;
+  auto: boolean;
+}
+
+export interface SaveData {
+  v: 1;
+  settings: Settings;
+  /** The run at the card table, as it was after the last choice. */
+  table: Run | null;
+  /** What the player has earned at the card table. */
+  profile: Profile;
+  /** The mouths that the player has drawn for her, the newest last. */
+  mouths: Drawn[];
+  /** The one of them that she wears at the card table, for one run or for good. (`mouth: null` is her own lipstick, chosen for good.) */
+  worn: { mouth: Drawn | null; forGood: boolean } | null;
+  /** The mouths on the pictures of the endings, if you had drawn one: see table/hermouth.ts. */
+  photos: Partial<Record<string, Drawn>>;
+  /** What was explained already, or shown for the first time (Game.first). */
+  taught: string[];
+  /** Lines that have not been said yet, as places in their lists (Game.bag). */
+  bags: Record<string, number[]>;
+}
+
+const newSave = (): SaveData => ({
+  v: 1,
+  settings: {
+    lang: guessLang(spoken.map(({ id }) => id)),
+    master: 0.9,
+    music: 0.7,
+    sfx: 0.85,
+    voice: 0.9,
+    amb: 0.7,
+    text: 1,
+    shake: true,
+    flash: true,
+    full: false,
+    auto: false,
+  },
+  table: null,
+  profile: newProfile(),
+  mouths: [],
+  worn: null,
+  photos: {},
+  taught: [],
+  bags: {},
+});
+
+/** The save file, or a new one. Whatever the game has learned since then begins as in a new one, and what it no longer knows is left out. */
+export function readSave(): SaveData {
+  const saved = load<Partial<SaveData>>('save');
+  const empty = newSave();
+  if (saved?.v !== 1) return empty;
+  return {
+    ...known(empty, saved),
+    settings: known(empty.settings, saved.settings ?? {}),
+    profile: completeProfile(saved.profile),
+    table: playable(saved.table),
+  };
+}
+
+export const writeSave = (data: SaveData): void => save('save', data);
+
+/** The fields of `empty`, with what stands in the save file wherever it has them. */
+function known<Fields extends object>(empty: Fields, saved: Partial<Fields>): Fields {
+  const fields = Object.entries(saved).filter(([name]) => name in empty);
+  return { ...empty, ...Object.fromEntries(fields) };
+}

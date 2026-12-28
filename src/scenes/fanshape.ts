@@ -4,6 +4,9 @@
  */
 import { clamp } from '../engine/ease.ts';
 
+/** The point round which her cards turn: just below them, where her hands are. From there it is `radius` to the middle of a card. */
+export const FAN = { y: 950, radius: 250, size: 0.85, step: 0.205, angle: 1.34 } as const;
+
 /** What the hand has to know about a card to give it enough room. */
 export interface FanCard {
   /** So many tags hang on it. */

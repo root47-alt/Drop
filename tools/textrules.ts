@@ -1,11 +1,10 @@
 /** The rules of docs/WRITING.md that a script can check. Every rule looks at one text and says what is wrong, or nothing. */
 
 /**
- * What a text is. Her painted mouth: `say` in the scenes, `bark` at the card table, `post` on the phone.
- * Her own hand: `write` in the scenes, `note` at the card table. White paper: everything else.
+ * What a text is. Her painted mouth: `say` in the scenes, `bark` at the card table, `post` in the newspaper.
+ * Her own hand: `write` in the scenes, `note` at the card table. `tell` is the narrator, `ask` your answer, the rest is print.
  */
-export type Kind =
-  'say' | 'bark' | 'post' | 'write' | 'note' | 'paper' | 'tell' | 'ask' | 'name' | 'rule' | 'label';
+export type Kind = 'say' | 'bark' | 'post' | 'write' | 'note' | 'tell' | 'ask' | 'name' | 'rule' | 'label';
 
 export interface Text {
   where: string;
@@ -21,7 +20,6 @@ const LIMITS: Record<Kind, [number, number]> = {
   post: [140, 160],
   write: [110, 125],
   note: [70, 80],
-  paper: [150, 170],
   tell: [150, 170],
   ask: [32, 38],
   name: [30, 32],
@@ -32,7 +30,7 @@ const LIMITS: Record<Kind, [number, number]> = {
 const MOUTH: readonly Kind[] = ['say', 'bark'];
 const OWN_HAND: readonly Kind[] = ['write', 'note'];
 /** The game itself speaks. It never uses her words. */
-const GAME: readonly Kind[] = ['paper', 'tell', 'name', 'rule'];
+const GAME: readonly Kind[] = ['tell', 'name', 'rule'];
 
 const FORBIDDEN_EN =
   /\b(lonely|loneliness|dying|dies|die|dead|killed?|kills|sexy|drunk|sober|drinks?|drank|uwu|senpai|baby|darling|naughty|somehow|testament)\b/i;
@@ -71,7 +69,7 @@ const RULES: readonly Rule[] = [
     'the game never uses her words',
   (text) => GAME.includes(text.kind) && inEither(text, /~/) && 'tilde outside her mouth',
   ({ kind, en }) =>
-    [...OWN_HAND, 'tell', 'paper'].includes(kind) &&
+    [...OWN_HAND, 'tell'].includes(kind) &&
     /\blove you\b/i.test(en) &&
     !/thirty-one/.test(en) &&
     '"love you" belongs to the mouth',

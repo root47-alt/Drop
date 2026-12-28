@@ -1,30 +1,20 @@
 import type { P2 } from '../art/brush.ts';
 import type { Lumi } from '../art/lumi.ts';
-import { ReachingArm, type ArmLight, type HandShape, type Side } from '../art/reach.ts';
+import { ReachingArm, type ArmLight, type Side } from '../art/reach.ts';
 import { clamp, lerp, smooth } from '../engine/ease.ts';
 import { apply, type Gfx, type Mat } from '../engine/gfx.ts';
-import { lie } from './slate.ts';
+import { tableToStage } from './tabletop.ts';
 
-/** One hand that sweeps over the table. All places are on the table as it is seen from above. */
-interface Sweep {
-  side: Side;
-  from: number;
-  to: number;
-  now: number;
-}
-
-/** When the sweep begins, ends and is forgotten, in seconds. */
+/** When she begins to wipe, when she is done and when it is forgotten, in seconds. */
 const START = 0.16;
 const END = 1.25;
 const OVER = 1.5;
 
-const ONE_ARM: readonly Sweep[] = [{ side: 1, from: 640, to: 1340, now: 640 }];
-const BOTH_ARMS: readonly Sweep[] = [
-  { side: 1, from: 1000, to: 1300, now: 1000 },
-  { side: -1, from: 920, to: 620, now: 920 },
-];
-/** How far away from her the hand is at both ends of the sweep, and how much farther in between. */
-const SWEEP = { near: 206, farther: 34 };
+/**
+ * Her right hand sweeps over the table from left to right, seen from above. `near` is how far away from her it is at both
+ * ends of the way, and in between it is `farther`.
+ */
+const SWEEP = { from: 640, to: 1340, near: 206, farther: 34 } as const;
 
 /** Places of her body, in units of her drawing: x from the middle outwards. */
 const MIDDLE = 566;
@@ -45,26 +35,23 @@ const HOLDING_ELBOW = { x: 262, y: TABLE };
 const NEARER = 1.06;
 const SHADOW: P2 = [10, 14];
 
-/** What her open hand reaches for. */
-export type Goal = 'your head' | 'the lamp';
-/** You sit below it: the hand gets larger and leaves the picture at the top. */
+/** You sit below it when she reaches for your head: her open hand gets larger and leaves the picture at the top. */
 const OVER_YOUR_HEAD = { x: 706, y: -400, elbow: [612, 430], size: 2.6 } as const;
 
-type Rub = (from: number, to: number, side: number) => void;
+type Rub = (from: number, to: number) => void;
 
 /** Everything her arms do over the table: she wipes it, writes on it, holds something there, or reaches out to you. */
 export class Arms {
   private time = -1;
-  private sweeps: Sweep[] = [];
-  private readonly arm: ReachingArm | null;
+  /** Where the hand that wipes is on its way. */
+  private hand: number = SWEEP.from;
+  private readonly arm: ReachingArm;
 
   constructor(
     gfx: Gfx,
     private readonly lumi: Lumi,
   ) {
-    const { reach: file } = lumi.rig;
-    const { reach: tex } = lumi.tex;
-    this.arm = file && tex ? new ReachingArm(gfx, file, tex) : null;
+    this.arm = new ReachingArm(gfx, lumi.rig.reach, lumi.tex.reach);
   }
 
   // ------------------------------------------------------------------ wiping
@@ -73,31 +60,28 @@ export class Arms {
     return this.time >= 0;
   }
 
-  /** With one arm from left to right, or with both from the middle to the sides. */
-  wipe(both: boolean): void {
+  wipe(): void {
     this.time = 0;
-    this.sweeps = (both ? BOTH_ARMS : ONE_ARM).map((sweep) => ({ ...sweep }));
+    this.hand = SWEEP.from;
   }
 
   stop(): void {
     this.time = -1;
   }
 
-  /** Where she looks while she wipes: -1 left to 1 right. With two hands she follows the right one. */
+  /** Where she looks while she wipes: -1 left to 1 right. */
   get eye(): number | null {
     const isSweeping = this.busy && this.time < 1.3;
-    return isSweeping ? clamp((this.sweeps[0].now - 960) / 620, -1, 1) : null;
+    return isSweeping ? clamp((this.hand - 960) / 620, -1, 1) : null;
   }
 
-  /** `rub` hears where a hand has been since the last picture, `done` when it is over. */
+  /** `rub` hears where her hand has been since the last picture, `done` when it is over. */
   update(dt: number, rub: Rub, done: () => void): void {
     if (!this.busy) return;
     this.time += dt;
-    for (const sweep of this.sweeps) {
-      const x = lerp(sweep.from, sweep.to, this.progress);
-      if (x !== sweep.now) rub(sweep.now, x, sweep.side);
-      sweep.now = x;
-    }
+    const x = lerp(SWEEP.from, SWEEP.to, this.progress);
+    if (x !== this.hand) rub(this.hand, x);
+    this.hand = x;
     if (this.time > OVER) {
       this.time = -1;
       done();
@@ -116,19 +100,14 @@ export class Arms {
   drawWiping(cam: Mat, table: Mat, light: ArmLight): void {
     if (!this.isThere) return;
     const depth = SWEEP.near + SWEEP.farther * Math.sin(Math.PI * this.progress ** 1.5);
-    for (const { now, side } of this.sweeps) {
-      const { unit } = this.body(cam, side);
-      const hand = apply(table, ...lie(now, depth));
-      this.reach(cam, side, 'flat', hand, this.elbow(cam, side, 'flat', hand), unit * NEARER, light);
-    }
+    this.lay(cam, 'flat', apply(table, ...tableToStage(this.hand, depth)), NEARER, light);
   }
 
   // ------------------------------------------------------------------ writing
 
   /** The tip of her finger is at `tip`. */
   drawWriting(cam: Mat, tip: P2, light: ArmLight): void {
-    const { unit } = this.body(cam, 1);
-    this.reach(cam, 1, 'write', tip, this.elbow(cam, 1, 'write', tip), unit, light);
+    this.lay(cam, 'write', tip, 1, light);
   }
 
   // ------------------------------------------------------------------ holding on to something
@@ -145,20 +124,19 @@ export class Arms {
     const elbow = spot(lerp(300, HOLDING_ELBOW.x, on), HOLDING_ELBOW.y);
     const size = { hand: unit * NEARER, elbow: unit * NEARER, shoulder: unit };
     const look = { light, parts: [part] };
-    return this.arm?.draw({ hand: 'flat', side: 1, at, elbow, shoulder, size, ...look }) ?? null;
+    return this.arm.draw({ hand: 'flat', side: 1, at, elbow, shoulder, size, ...look });
   }
 
   // ------------------------------------------------------------------ reaching out
 
-  /** `up` from 0 to 1: from her side to the goal. `lamp` is where the lamp hangs. */
-  drawReaching(cam: Mat, up: number, goal: Goal, lamp: readonly [number, number], light: ArmLight): void {
+  /** `up` from 0 to 1: from her side to your head. */
+  drawReaching(cam: Mat, up: number, light: ArmLight): void {
     const { unit, spot, shoulder } = this.body(cam, -1);
-    const toTheLamp = { x: lamp[0] + 10, y: lamp[1] - 40, elbow: spot(300, 560), size: 1 };
-    const { x, y, elbow, size } = goal === 'the lamp' ? toTheLamp : OVER_YOUR_HEAD;
+    const { x, y, elbow, size } = OVER_YOUR_HEAD;
     const [startX, startY] = spot(120, 700);
     const [elbowX, elbowY] = spot(160, TABLE);
     const lifted = smooth(0, 0.8, up);
-    this.arm?.draw({
+    this.arm.draw({
       hand: 'open',
       side: -1,
       at: [lerp(startX, x, up), lerp(startY, y, up)],
@@ -176,32 +154,19 @@ export class Arms {
    * Both of them are places on the stage.
    */
   lean(pen: number | null): number {
-    const [sweep] = this.sweeps;
-    const hand = this.isThere && this.sweeps.length === 1 ? sweep.now : pen;
+    const hand = this.isThere ? this.hand : pen;
     return hand === null ? 0 : LEAN.far * smooth(960 + LEAN.from, 960 + LEAN.to, hand);
   }
 
-  /** The forearm lies on the table, beside the hand. If her upper arm does not reach that far, the elbow comes closer. */
-  private elbow(cam: Mat, side: Side, hand: 'write' | 'flat', at: P2): P2 {
-    const { unit, spot, shoulder } = this.body(cam, side);
+  /** Her right forearm lies on the table, beside the hand. If her upper arm does not reach that far, the elbow comes closer. */
+  private lay(cam: Mat, hand: 'write' | 'flat', at: P2, nearness: number, light: ArmLight): void {
+    const { unit, spot, shoulder } = this.body(cam, 1);
     const [, y] = spot(0, TABLE);
-    const beside = side * (at[0] - shoulder[0]) + TO_THE_ELBOW[hand] * unit;
+    const beside = at[0] - shoulder[0] + TO_THE_ELBOW[hand] * unit;
     const farthest = Math.sqrt((UPPER_ARM * unit) ** 2 - (y - shoulder[1]) ** 2);
-    return [shoulder[0] + side * Math.min(beside, farthest), y];
-  }
-
-  private reach(
-    cam: Mat,
-    side: Side,
-    hand: HandShape,
-    at: P2,
-    elbow: P2,
-    size: number,
-    light: ArmLight,
-  ): void {
-    const { unit, shoulder } = this.body(cam, side);
-    const sizes = { hand: size, elbow: size, shoulder: unit };
-    this.arm?.draw({ hand, side, at, elbow, shoulder, size: sizes, light, shadow: SHADOW });
+    const elbow: P2 = [shoulder[0] + Math.min(beside, farthest), y];
+    const size = { hand: unit * nearness, elbow: unit * nearness, shoulder: unit };
+    this.arm.draw({ hand, side: 1, at, elbow, shoulder, size, light, shadow: SHADOW });
   }
 
   /** How large she is on the stage, and where something of her is. `x` counts from her middle to that side. */

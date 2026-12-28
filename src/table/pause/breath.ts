@@ -1,12 +1,12 @@
 /** As long as the game stands still, she holds her breath. Sooner or later she cannot any longer, and says something about it. */
 import { OUT_OF_BREATH, PAUSE } from '../../content/frame.ts';
+import { PAUSE_MENU } from '../../content/pausemenu.ts';
 import type { Pose } from '../../content/types.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { photo } from '../../scenes/photo.ts';
 import { print } from '../../ui/parts.ts';
 import { snug } from '../../ui/loud.ts';
-import { M } from '../../ui/strings_menu.ts';
 import { rowsOf } from '../voice/bubble.ts';
 import { brushed, MARGIN } from '../voice/bubbleart.ts';
 import { lettered } from '../voice/letters.ts';
@@ -57,7 +57,7 @@ export class HeldBreath {
   write(): void {
     const { g, isOver, seconds } = this;
     const caption = this.photo.querySelector<HTMLElement>('.cap')!;
-    caption.textContent = g.tr(isOver ? PAUSE.sheMadeIt : M.pauseSub, { n: seconds });
+    caption.textContent = g.tr(isOver ? PAUSE.sheMadeIt : PAUSE_MENU.holdingHerBreath, { n: seconds });
   }
 
   end(): void {
@@ -65,7 +65,7 @@ export class HeldBreath {
   }
 
   private printed(): HTMLElement {
-    return print(this.face, PHOTO.width, PHOTO.height, { seed: 5, cap: this.g.tr(M.pauseSub) });
+    return print(this.face, PHOTO.width, PHOTO.height, { seed: 5, cap: this.g.tr(PAUSE_MENU.holdingHerBreath) });
   }
 
   private portrait(pose: Pose): HTMLCanvasElement {

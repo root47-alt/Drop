@@ -3,7 +3,8 @@ import './visit.css';
 import { BEFORE_THE_FIRST_CARD, VISITS } from '../content/visits.ts';
 import type { Game } from '../game.ts';
 import { drawMouth } from '../scenes/draw.ts';
-import { lift, play, toBlack } from '../scenes/play.ts';
+import { lift, toBlack } from '../scenes/fade.ts';
+import { play } from '../scenes/play.ts';
 import { hurry } from '../ui/corners.ts';
 import { cutin } from '../ui/cutin.ts';
 import { askForChoice } from './asking.ts';
@@ -16,8 +17,6 @@ const USUAL_COLOUR = 0.5;
 
 /** From here one sees all of her, from the antennae to her arms on the table, above the narrator's words. */
 const SEAT = { x: 0, y: 80, zoom: 0.87 } as const;
-/** Her bubble hangs beside her mouth, which is a little higher from this seat. */
-const BUBBLE_TOP = 380;
 
 /** This is what stands in the save as soon as a scene has been seen, or skipped. */
 const seen = (night: number): string => `visit.${night}`;
@@ -70,14 +69,10 @@ async function drawHerMouth(g: Game): Promise<void> {
 /** From a little further away. What comes back moves your chair to where it was. */
 function leanBack({ world, ui }: Game): () => void {
   const usualChair = world.chair;
-  const { speech } = ui.lines;
-  const usualTop = speech.top;
   world.chair = SEAT;
-  speech.top = BUBBLE_TOP;
   ui.root.classList.add('visit');
   return () => {
     world.chair = usualChair;
-    speech.top = usualTop;
     ui.root.classList.remove('visit');
   };
 }
@@ -89,7 +84,7 @@ function setTheStage(table: CardTable): void {
   const { lumi } = world;
   ui.hush();
   cutin(g, null);
-  world.slates.clear();
+  world.dustWriting.clear();
   world.things.clear();
   world.candle = world.full = world.moon = 0;
   world.outside = world.peek = world.windowOpen = false;

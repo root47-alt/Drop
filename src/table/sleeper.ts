@@ -180,8 +180,8 @@ export class Sleeper implements Sleeping {
 
   drawBehind(view: Mat): void {
     const at = this.paintingAt(view);
-    const tex = this.lumi.tex.wing[0];
-    const { w, px = 0, py = 0 } = this.lumi.rig.wing[0];
+    const tex = this.lumi.tex.wing;
+    const { w, px = 0, py = 0 } = this.lumi.rig.wing;
     const inFile = tex.w / w;
     const size = UNIT / inFile;
     const open = OPEN + 0.025 * this.breath + 0.12 * this.flutter.x;

@@ -1,12 +1,66 @@
-import { FACE_BOX, MOODS, drawEyes, drawMouth, lipstick, scribble, type EyeName } from '../art/face.ts';
+/**
+ * Every pair of eyes and every mouth on her real head: lab-face.html?talk=0.5&blink=0.5&gx=1&only=sly,wide&mouths=grin,pout
+ * More switches: gy, pupil, blush, seed, dark (only her eyes shine), k (size), cols (so many in a row).
+ */
+import { FACE_BOX, MOODS, drawEyes, drawMouth, type EyeName } from '../art/face.ts';
+import { bitmap, loadLips } from '../art/load.ts';
 import type { MouthShape } from '../content/types.ts';
-/** Every pair of eyes and every mouth on her real head. ?talk=0..1 &blink=0..1 &gx= &gy= &dark=1 &only=name &k=scale */
-const q = new URLSearchParams(location.search), num = (k: string, d: number) => Number(q.get(k) ?? d); const el = document.getElementById('c') as HTMLCanvasElement; const c = el.getContext('2d')!;
-const eyes = (q.get('only')?.split(',') ?? Object.keys(MOODS)) as EyeName[], mouths: MouthShape[] = (q.get('mouths')?.split(',') as MouthShape[] | undefined) ?? ['smile', 'grin', 'open', 'smirk', 'smirk', 'wobble', 'smile', 'laugh', 'pout', 'wobble', 'flat', 'smile'];
-const img = new Image(); img.src = 'art/lumi/body.webp'; await img.decode(); const sheet = new Image(); sheet.src = 'art/lumi/lips.webp'; await sheet.decode(); lipstick.sheet = sheet; const red = new Image(); red.src = 'art/lumi/blush.webp'; await red.decode(); scribble.sheet = red; const cols = num('cols', 4), k = num('k', 1.5), W = FACE_BOX.w * k, H = FACE_BOX.h * k; el.width = cols * W; el.height = Math.ceil(eyes.length / cols) * H; el.style.width = `${el.width}px`; el.style.height = `${el.height}px`; c.fillStyle = '#2a1644'; c.fillRect(0, 0, el.width, el.height);
-eyes.forEach((n, i) => {
-  c.save(); c.translate((i % cols) * W, Math.floor(i / cols) * H); c.beginPath(); c.rect(0, 0, W - 4, H - 4); c.clip(); c.scale(k, k); c.translate(-FACE_BOX.x, -FACE_BOX.y); if (!q.has('dark')) c.drawImage(img, 15.25, 40, 1100, 856);
-  drawEyes(c, { eyes: n, blink: num('blink', 0), gx: num('gx', 0), gy: num('gy', 0), pupil: num('pupil', 1), blush: num('blush', n === 'fluster' || n === 'laugh' ? 1 : 0), wet: num('wet', n === 'sad' ? 1 : 0), glow: q.has('dark') ? 1 : 0, seed: num('seed', 1) });
-  if (!q.has('dark')) drawMouth(c, { shape: mouths[i % mouths.length], talk: num('talk', 0), seed: num('seed', 1), color: q.get('lip') ? `#${q.get('lip')}` : undefined }); c.restore(); c.fillStyle = '#a00'; c.font = '20px sans-serif'; c.fillText(`${n} / ${mouths[i % mouths.length]}`, (i % cols) * W + 10, Math.floor(i / cols) * H + 22);
+
+const MOUTHS = 'smile,grin,open,smirk,smirk,wobble,smile,laugh,pout,wobble,flat,smile,dizzy,kiss';
+
+const query = new URLSearchParams(location.search);
+const number = (name: string, usual: number): number => Number(query.get(name) ?? usual);
+const list = (name: string, usual: string): string[] => (query.get(name) ?? usual).split(',');
+
+const eyes = list('only', Object.keys(MOODS).join()) as EyeName[];
+const mouths = list('mouths', MOUTHS) as MouthShape[];
+const isDark = query.has('dark');
+const columns = number('cols', 4);
+const size = number('k', 1.5);
+const width = FACE_BOX.w * size;
+const height = FACE_BOX.h * size;
+
+const canvas = document.getElementById('c') as HTMLCanvasElement;
+canvas.width = columns * width;
+canvas.height = Math.ceil(eyes.length / columns) * height;
+canvas.style.width = `${canvas.width}px`;
+canvas.style.height = `${canvas.height}px`;
+const pen = canvas.getContext('2d')!;
+pen.fillStyle = '#2a1644';
+pen.fillRect(0, 0, canvas.width, canvas.height);
+
+const [head] = await Promise.all([bitmap('lumi/body.webp'), loadLips()]);
+eyes.forEach((name, i) => {
+  const mouth = mouths[i % mouths.length];
+  const x = (i % columns) * width;
+  const y = Math.floor(i / columns) * height;
+  pen.save();
+  pen.translate(x, y);
+  pen.beginPath();
+  pen.rect(0, 0, width - 4, height - 4);
+  pen.clip();
+  pen.scale(size, size);
+  pen.translate(-FACE_BOX.x, -FACE_BOX.y);
+  drawHer(name, mouth);
+  pen.restore();
+  pen.fillStyle = '#a00';
+  pen.font = '20px sans-serif';
+  pen.fillText(`${name} / ${mouth}`, x + 10, y + 22);
 });
-(window as unknown as { __ready: boolean }).__ready = true;
+Object.assign(window, { __ready: true });
+
+function drawHer(name: EyeName, mouth: MouthShape): void {
+  if (!isDark) pen.drawImage(head, 15.25, 40, 1100, 856);
+  const isBlushing = name === 'fluster' || name === 'laugh';
+  drawEyes(pen, {
+    eyes: name,
+    blink: number('blink', 0),
+    gx: number('gx', 0),
+    gy: number('gy', 0),
+    pupil: number('pupil', 1),
+    blush: number('blush', isBlushing ? 1 : 0),
+    glow: isDark ? 1 : 0,
+    seed: number('seed', 1),
+  });
+  if (!isDark) drawMouth(pen, { shape: mouth, talk: number('talk', 0), seed: number('seed', 1) });
+}

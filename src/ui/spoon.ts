@@ -1,27 +1,91 @@
-import { h } from '../engine/dom.ts';
+/** What a spoon shows: her, the way she looks just now, upside down. */
 import { clamp, lerp, smooth } from '../engine/ease.ts';
+import { h } from '../engine/dom.ts';
 import type { Game } from '../game.ts';
 import { photo } from '../scenes/photo.ts';
 
-/** The painting is a square of S pixels. Where the bowl of the spoon is in it, and how big the picture of her is that it bends. */
-const S = 810, BOWL = { x: 419, y: 438, rx: 272, ry: 332 }, N = 640;
-/**
- * What a spoon shows: her, the way she looks just now, with the mouth that she wears, smeared or drawn by you.
- * It is hollow, so she hangs in it upside down. On its back she is the right way up. When the moon fills the window, it fills the spoon as well.
- */
-export function reflection(g: Game, back = false): HTMLCanvasElement {
-  const L = g.world.lumi, p = L.lastPose, eyes = p.eyes && !['closed', 'away'].includes(p.eyes) ? p.eyes : 'calm', moon = g.world.bigMoon, { x, y, rx, ry } = BOWL;
-  const her = photo(g, { pose: { eyes, mouth: p.mouth ?? 'smile', ant: p.ant ?? 'calm', wings: moon ? 'fold' : 'open' }, drawn: L.drawn, smear: L.smear, wear: L.wear, curtain: L.curtain, colour: L.colour, hands: 'none', bare: true, zoom: moon ? 0.66 : 0.98, y: moon ? 228 : 82 }, N, N), c = her.getContext('2d')!;
-  if (moon) { const R = N * 0.43; c.globalCompositeOperation = 'destination-over'; c.drawImage(moon, N * 0.5 - R, N * 0.42 - R, R * 2, R * 2); c.fillStyle = '#2c2452'; c.fillRect(0, 0, N, N); }
-  const el = h('canvas.ci-lips') as HTMLCanvasElement, to = el.getContext('2d')!; el.width = el.height = S;
-  const s = c.getImageData(0, 0, N, N).data, out = to.createImageData(rx * 2, ry * 2), d = out.data, k = (N / 2 / ry) * (back ? 1 : -1);
-  for (let j = 0; j < ry * 2; j++) for (let i = 0; i < rx * 2; i++) {
-    const r = ((i - rx) / rx) ** 2 + ((j - ry) / ry) ** 2; if (r >= 1) continue;
-    // Big in the middle, small toward the rim: that is what makes it a spoon.
-    const q = k * (0.6 + 0.46 * r), u = clamp(N / 2 + (i - rx) * q, 0, N - 1.01), v = clamp(N / 2 + (j - ry) * q, 0, N - 1.01), a = u | 0, b = v | 0, fu = u - a, fv = v - b, o = (b * N + a) * 4, z = (j * rx * 2 + i) * 4;
-    for (let n = 0; n < 4; n++) { const e = o + n; d[z + n] = (s[e] * (1 - fu) + s[e + 4] * fu) * (1 - fv) + (s[e + N * 4] * (1 - fu) + s[e + N * 4 + 4] * fu) * fv; }
-    // Metal takes a little of every color.
-    const gray = d[z] * 0.3 + d[z + 1] * 0.59 + d[z + 2] * 0.11; for (let n = 0; n < 3; n++) d[z + n] = lerp(d[z + n], gray, 0.22) * 0.95; d[z + 3] *= 1 - smooth(0.7, 0.99, r);
+/** The painting is a square of so many pixels, and there its bowl is. */
+const PAINTING = 810;
+const BOWL = { x: 419, y: 438, rx: 272, ry: 332 };
+/** The photo of her that the spoon bends. */
+const PHOTO = 640;
+
+/** With the mouth that she wears, smeared or drawn by you. When the moon fills the window, it fills the spoon as well. */
+export function reflection(g: Game): HTMLElement {
+  const { lumi, bigMoon } = g.world;
+  const { eyes, mouth = 'smile', ant = 'calm' } = lumi.lastPose;
+  const herself = photo(
+    g,
+    {
+      pose: {
+        eyes: eyes && eyes !== 'closed' && eyes !== 'away' ? eyes : 'calm',
+        mouth,
+        ant,
+        wings: bigMoon ? 'fold' : 'open',
+      },
+      drawn: lumi.drawn,
+      smear: lumi.smear,
+      colour: lumi.colour,
+      hands: 'none',
+      bare: true,
+      zoom: bigMoon ? 0.66 : 0.98,
+      y: bigMoon ? 228 : 82,
+    },
+    PHOTO,
+    PHOTO,
+  );
+  const pen = herself.getContext('2d')!;
+  if (bigMoon) drawMoonBehind(pen, bigMoon);
+
+  const canvas = h('canvas.ci-lips') as HTMLCanvasElement;
+  canvas.width = canvas.height = PAINTING;
+  const inTheBowl = bent(pen.getImageData(0, 0, PHOTO, PHOTO));
+  canvas.getContext('2d')!.putImageData(inTheBowl, BOWL.x - BOWL.rx, BOWL.y - BOWL.ry);
+  return canvas;
+}
+
+function drawMoonBehind(pen: CanvasRenderingContext2D, moon: CanvasImageSource): void {
+  const radius = PHOTO * 0.43;
+  pen.globalCompositeOperation = 'destination-over';
+  pen.drawImage(moon, PHOTO * 0.5 - radius, PHOTO * 0.42 - radius, radius * 2, radius * 2);
+  pen.fillStyle = '#2c2452';
+  pen.fillRect(0, 0, PHOTO, PHOTO);
+}
+
+/** The photo the way the hollow side of a spoon shows it: upside down, big in the middle and small toward the rim. */
+function bent({ data: photo }: ImageData): ImageData {
+  const { rx, ry } = BOWL;
+  const picture = new ImageData(rx * 2, ry * 2);
+  const { data } = picture;
+  const middle = PHOTO / 2;
+  for (let y = 0; y < ry * 2; y++) {
+    for (let x = 0; x < rx * 2; x++) {
+      const toTheRim = ((x - rx) / rx) ** 2 + ((y - ry) / ry) ** 2;
+      if (toTheRim >= 1) continue;
+      const shrink = (-middle / ry) * (0.6 + 0.46 * toTheRim);
+      const fromX = clamp(middle + (x - rx) * shrink, 0, PHOTO - 1.01);
+      const fromY = clamp(middle + (y - ry) * shrink, 0, PHOTO - 1.01);
+      const to = (y * rx * 2 + x) * 4;
+      for (let part = 0; part < 4; part++) data[to + part] = between(photo, fromX, fromY, part);
+      dullLikeMetal(data, to, toTheRim);
+    }
   }
-  to.putImageData(out, x - rx, y - ry); return el;
+  return picture;
+}
+
+/** One part of the colour (red, green, blue, cover) between four pixels of the photo. */
+function between(photo: Uint8ClampedArray, x: number, y: number, part: number): number {
+  const [left, top] = [Math.floor(x), Math.floor(y)];
+  const at = (top * PHOTO + left) * 4 + part;
+  const below = at + PHOTO * 4;
+  const upper = lerp(photo[at], photo[at + 4], x - left);
+  const lower = lerp(photo[below], photo[below + 4], x - left);
+  return lerp(upper, lower, y - top);
+}
+
+/** Metal takes a little of every colour, and at the rim it shows nothing any more. */
+function dullLikeMetal(data: Uint8ClampedArray, at: number, toTheRim: number): void {
+  const gray = data[at] * 0.3 + data[at + 1] * 0.59 + data[at + 2] * 0.11;
+  for (let part = at; part < at + 3; part++) data[part] = lerp(data[part], gray, 0.22) * 0.95;
+  data[at + 3] *= 1 - smooth(0.7, 0.99, toTheRim);
 }

@@ -1,7 +1,11 @@
-/** Words of the pause that are new: ending a night that cannot be won any more. */
+/** The pause at the card table, and the way to end a night that cannot be won any more. */
 import { t } from './t.ts';
 
 export const PAUSE_MENU = {
+  title: t('Pause', 'Pausa'),
+  /** Under it, and one can hear that it is true. */
+  holdingHerBreath: t('She is holding her breath.', 'Ella aguanta la respiración.'),
+  backToTitle: t('Back to title', 'Volver al inicio'),
   callItANight: t('Call it a night', 'Hasta aquí por hoy'),
   endThisNight: t('End this night? She wins it.', '¿Terminar esta noche? La gana ella.'),
   endIt: t('End the night', 'Terminarla'),

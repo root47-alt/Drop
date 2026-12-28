@@ -1,0 +1,15 @@
+/* Her handwriting in the dust (dustwriting.ts): the line keeps its place and its size on the page, only its letters are drawn on the table. */
+.line.writing.in-the-dust {
+  background: none;
+  transform: none;
+}
+.line.writing.in-the-dust .c {
+  visibility: hidden;
+}
+/* The arrow stands at the end of the real writing. */
+.line.writing.in-the-dust .mark {
+  position: absolute;
+  left: var(--arrow-x, 0);
+  top: var(--arrow-y, 0);
+  margin: 0;
+}

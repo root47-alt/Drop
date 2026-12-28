@@ -1,83 +1,196 @@
-import { curve, shape, stroke, type P2, type P3 } from './brush.ts';
+/** Small brush drawings in a box of 100 x 100: the signs of her four parts, a pinch of wing dust and a bow. */
+import { newCanvas } from '../engine/dom.ts';
+import type { Part } from '../rules/model.ts';
+import { INK, curve, shape, stroke, type P2, type P3 } from './brush.ts';
 import { lips } from './face.ts';
-import type { Part } from '../game/talk.ts';
-import type { BulbId, RuleId, TrickId } from '../content/types.ts';
 
-/** Small brush drawings in a box of 100 x 100. Everything that needs an icon uses these. */
-type C = CanvasRenderingContext2D;
-export type Icon = Part | TrickId | RuleId | 'bulb' | 'dead' | 'dust' | 'lips' | 'mask' | 'lock' | 'open-lock' | 'heart' | 'moon' | 'question' | 'camera' | 'wing-worn' | 'plug' | 'shop' | 'bow-tie' | 'lifted';
-const INK = '#07050b', PINK = '#ff3d8b', LIP = '#e01e63', MINT = '#d9e2b8', CREAM = '#fff6e4', WARM = '#ffc861', VIOLET = '#7a55c7';
-const S = (c: C, p: P3[], col = INK, r = 0.5): void => stroke(c, p, col, r, 3);
-const ring = (x: number, y: number, r: number, w: number, a0 = 0.3, n = 14, turn = 6.283): P3[] => Array.from({ length: n + 1 }, (_, i) => { const a = a0 + (i / n) * turn; return [x + Math.cos(a) * r, y + Math.sin(a) * r, w * (0.75 + 0.35 * Math.sin(i * 0.9))] as P3; });
+export type Icon = Part | 'dust' | 'bow';
+type Pen = CanvasRenderingContext2D;
 
-function eye(c: C): void {
-  shape(c, [[8, 52], [24, 32], [48, 24], [74, 32], [92, 50], [74, 68], [48, 74], [24, 68]], CREAM); c.save(); c.beginPath(); c.arc(50, 49, 21, 0, 7); c.fillStyle = '#ff5cad'; c.fill(); c.restore(); S(c, ring(50, 49, 21, 4)); const sp: P3[] = []; for (let i = 0; i <= 20; i++) { const t = i / 20, a = 0.6 + t * 8; sp.push([50 + Math.cos(a) * 15 * t, 49 + Math.sin(a) * 15 * t, 2 + 1.6 * t]); } S(c, sp); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(41, 40, 6, 8, 0.4, 0, 7); c.fill();
-  S(c, [[4, 56, 3], [22, 33, 9], [48, 23, 11], [76, 31, 9], [96, 50, 3]]); S(c, [[24, 69, 1], [48, 76, 4], [76, 68, 1]]); S(c, [[18, 34, 5], [8, 22, 1]]); S(c, [[32, 26, 5], [25, 12, 1]]);
-}
-function feather(c: C, x: number, y: number, r: number, k = 1, flip = 1): void {
-  c.save(); c.translate(x, y); c.rotate(r); c.scale(flip * k, k); shape(c, [[0, 0], [-15, -18], [-17, -42], [-7, -66], [4, -72], [12, -52], [15, -28], [10, -8]], PINK);
-  for (let i = 0; i < 6; i++) { const yy = -10 - i * 10, l = 15 - Math.abs(i - 2) * 2; S(c, [[0, yy, 3], [-l, yy - 9, 1]]); S(c, [[1, yy, 3], [l - 1, yy - 10, 1]]); } S(c, [[0, 14, 5], [0, -20, 5], [3, -72, 2]]); c.restore();
-}
-function wing(c: C, holes = false): void {
-  shape(c, [[14, 58], [26, 34], [52, 14], [84, 8], [94, 18], [88, 40], [70, 56], [40, 62]], MINT); shape(c, [[16, 60], [44, 62], [66, 60], [72, 72], [62, 88], [44, 90], [26, 78]], MINT);
-  shape(c, [[78, 9], [94, 14], [90, 34], [82, 26]], PINK); shape(c, [[60, 74], [70, 72], [62, 87], [50, 89]], PINK); c.beginPath(); c.arc(63, 32, 10, 0, 7); c.fillStyle = INK; c.fill(); c.beginPath(); c.arc(63, 32, 5, 0, 7); c.fillStyle = PINK; c.fill();
-  S(c, [[12, 60, 6], [26, 35, 6], [52, 14, 7], [84, 7, 5], [95, 17, 4], [89, 40, 5], [70, 57, 5], [42, 62, 3], [14, 59, 3]]); S(c, [[14, 60, 3], [44, 62, 2], [66, 60, 4], [73, 72, 5], [62, 89, 5], [44, 91, 6], [26, 79, 6], [12, 60, 5]]); S(c, [[20, 56, 2], [46, 42, 1]]);
-  if (holes) for (const p of [[[84, 7], [76, 24], [92, 30]], [[70, 57], [62, 46], [78, 50]], [[44, 91], [46, 76], [56, 90]]] as P2[][]) { c.save(); c.globalCompositeOperation = 'destination-out'; shape(c, p, '#000', false); c.restore(); S(c, [[...p[0], 3], [...p[1], 3], [...p[2], 3]] as P3[]); }
-}
-function bulb(c: C, fill: string, core: string, dead = false): void {
-  shape(c, [[36, 26], [64, 26], [66, 40], [80, 56], [78, 78], [62, 92], [38, 92], [22, 78], [20, 56], [34, 40]], fill); if (!dead) shape(c, [[40, 46], [60, 46], [70, 62], [64, 80], [50, 85], [36, 80], [30, 62]], core);
-  shape(c, [[34, 6], [66, 6], [68, 27], [32, 27]], '#2b2440', false); for (const y of [11, 18, 25]) S(c, [[33, y, 3], [50, y + 1.5, 3], [67, y, 3]], '#8d84ab'); S(c, [[35, 28, 5], [34, 40, 5], [20, 57, 5], [22, 79, 6], [38, 93, 6], [62, 93, 6], [79, 79, 6], [80, 57, 5], [66, 40, 5], [65, 28, 5]]);
-  S(c, dead ? [[44, 40, 2], [42, 58, 2], [47, 62, 2]] : [[44, 38, 3], [42, 58, 3], [47, 66, 3], [50, 58, 3], [54, 66, 3], [58, 58, 3], [56, 38, 3]], dead ? '#5f5480' : '#d8701e'); S(c, [[29, 60, 3], [31, 74, 4], [37, 82, 1]], dead ? '#6d6192' : '#fff');
-}
-const BULB: Record<BulbId, [string, string]> = { warm: [WARM, '#fff3c4'], rose: ['#ff7fb0', '#ffdcea'], mint: ['#9fe3bd', '#e6fff0'], violet: ['#a98bf5', '#e9e0ff'], night: ['#6fa3e8', '#dcebff'], gold: ['#ffb300', '#fff0a8'], moon: ['#e8ecff', '#ffffff'] };
-export function drawBulb(c: C, k: BulbId, on: boolean): void { if (!on) return bulb(c, '#2a2142', '', true); bulb(c, ...BULB[k]); if (k === 'moon') { c.beginPath(); c.arc(52, 66, 15, 0, 7); c.fillStyle = '#c9d2f2'; c.fill(); c.beginPath(); c.arc(58, 61, 13, 0, 7); c.fillStyle = '#fff'; c.fill(); } }
+const PINK = '#ff3d8b';
+const MINT = '#d9e2b8';
+const CREAM = '#fff6e4';
 
-export function drawIcon(c: C, k: Icon): void {
-  switch (k) {
-    case 'mouth': case 'lips': return lips(c, 'half', 50, 45.5, 1.5, 1.62); case 'eyes': return eye(c); case 'antennae': feather(c, 38, 84, -0.42, 0.95); feather(c, 62, 84, 0.42, 0.95, -1); return; case 'wings': return wing(c); case 'wing-worn': return wing(c, true);
-    case 'lifted': for (const [x, y, r] of [[26, 66, -0.22], [74, 66, 0.22], [50, 44, 0]]) { c.save(); c.translate(x, y); c.rotate(r); const up = r === 0; shape(c, [[-17, -25], [17, -25], [17, 25], [-17, 25]], up ? '#fff6e4' : '#cfc3e6', false); S(c, [[-17, -25, up ? 6 : 4], [17, -25, 5], [17, 25, up ? 6 : 4], [-17, 25, 5], [-17, -25, 5]]); c.restore(); } S(c, [[50, 58, 3], [50, 34, 7]], PINK); S(c, [[40, 44, 3], [50, 31, 7], [60, 44, 3]], PINK); return;
-    case 'bulb': return bulb(c, WARM, '#fff3c4'); case 'dead': return bulb(c, '#2a2142', '', true);
-    case 'dust': for (const [x, y, r] of [[30, 38, 11], [62, 28, 8], [54, 62, 14], [26, 70, 7], [78, 58, 7], [44, 20, 5]]) { shape(c, [[x, y - r * 1.5], [x + r * 0.35, y - r * 0.35], [x + r * 1.5, y], [x + r * 0.35, y + r * 0.35], [x, y + r * 1.5], [x - r * 0.35, y + r * 0.35], [x - r * 1.5, y], [x - r * 0.35, y - r * 0.35]], MINT, false); S(c, [[x, y - r * 1.5, 1], [x + r * 0.35, y - r * 0.35, 3], [x + r * 1.5, y, 1], [x + r * 0.35, y + r * 0.35, 3], [x, y + r * 1.5, 1], [x - r * 0.35, y + r * 0.35, 3], [x - r * 1.5, y, 1], [x - r * 0.35, y - r * 0.35, 3], [x, y - r * 1.5, 1]], INK, 0.3); } return;
-    case 'mask': shape(c, [[10, 30], [32, 24], [50, 30], [68, 24], [90, 30], [86, 54], [66, 66], [50, 54], [34, 66], [14, 54]], CREAM); S(c, [[10, 30, 5], [32, 24, 5], [50, 30, 4], [68, 24, 5], [90, 30, 5], [86, 54, 5], [66, 66, 5], [50, 54, 4], [34, 66, 5], [14, 54, 5], [10, 30, 4]]); for (const x of [31, 69]) { shape(c, [[x - 12, 44], [x, 37], [x + 12, 44], [x, 50]], INK); } S(c, [[10, 34, 3], [2, 62, 1]], PINK); S(c, [[90, 34, 3], [98, 62, 1]], PINK); return;
-    case 'heart': shape(c, [[50, 86], [16, 54], [14, 30], [32, 18], [50, 32], [68, 18], [87, 30], [84, 54]], PINK); S(c, [[50, 87, 5], [16, 55, 6], [13, 30, 5], [32, 17, 5], [50, 33, 3], [68, 17, 5], [88, 30, 5], [84, 55, 6], [50, 87, 4]]); return;
-    case 'lock': case 'open-lock': { const o = k === 'open-lock'; S(c, o ? [[34, 46, 7], [34, 26, 7], [50, 12, 7], [68, 22, 6], [70, 30, 3]] : [[32, 46, 7], [33, 26, 7], [50, 14, 7], [67, 26, 7], [68, 46, 7]]); shape(c, [[20, 44], [80, 44], [82, 86], [18, 86]], o ? MINT : '#a99cc9', false); S(c, [[20, 44, 5], [80, 44, 5], [82, 87, 5], [18, 87, 5], [20, 44, 5]]); c.beginPath(); c.arc(50, 62, 7, 0, 7); c.fillStyle = INK; c.fill(); S(c, [[50, 64, 6], [50, 77, 4]]); return; }
-    case 'moon': shape(c, [[62, 10], [40, 22], [32, 48], [42, 74], [68, 88], [40, 90], [16, 68], [14, 38], [34, 14]], '#fff6cf'); S(c, [[63, 10, 2], [40, 22, 5], [32, 48, 5], [42, 74, 5], [69, 88, 2], [40, 91, 6], [15, 68, 6], [13, 38, 6], [34, 13, 5], [63, 10, 2]]); return;
-    case 'question': S(c, [[30, 34, 8], [36, 16, 9], [58, 14, 10], [70, 30, 10], [58, 48, 9], [50, 60, 8]]); c.beginPath(); c.arc(50, 80, 7, 0, 7); c.fillStyle = INK; c.fill(); return;
-    case 'flashlight': shape(c, [[20, 60], [44, 36], [56, 48], [32, 74]], VIOLET, false); shape(c, [[42, 34], [56, 18], [76, 38], [58, 50]], '#b9aee0', false); shape(c, [[58, 18], [92, 2], [98, 30], [76, 38]], WARM, false); S(c, [[19, 61, 6], [44, 36, 5], [57, 17, 5], [77, 38, 5], [57, 49, 5], [32, 75, 6], [19, 61, 5]]); S(c, [[44, 36, 4], [57, 49, 4]]); S(c, [[34, 54, 5], [40, 60, 5]], PINK); return;
-    case 'photo': case 'camera': shape(c, [[10, 32], [90, 30], [92, 80], [9, 82]], '#e9dcff', false); shape(c, [[34, 32], [40, 18], [62, 17], [67, 31]], VIOLET, false); S(c, [[10, 32, 5], [34, 32, 4], [40, 18, 5], [62, 17, 5], [67, 31, 4], [90, 30, 5], [92, 80, 6], [9, 82, 6], [10, 32, 5]]); c.beginPath(); c.arc(50, 56, 17, 0, 7); c.fillStyle = INK; c.fill(); c.beginPath(); c.arc(50, 56, 9, 0, 7); c.fillStyle = PINK; c.fill(); S(c, ring(50, 56, 19, 4)); shape(c, [[74, 38], [84, 38], [84, 45], [74, 45]], WARM, false); return;
-    case 'sugar': shape(c, [[24, 34], [76, 34], [70, 88], [30, 88]], '#d8f0ff', false); shape(c, [[27, 54], [73, 54], [69, 86], [31, 86]], '#ffb3cf', false); S(c, [[23, 33, 5], [30, 89, 6], [70, 89, 6], [77, 33, 5]]); S(c, [[22, 33, 3], [50, 36, 4], [78, 33, 3]]); S(c, [[60, 60, 5], [80, 8, 4]], '#fff'); S(c, [[62, 58, 2], [82, 8, 2]]); shape(c, [[38, 62], [52, 58], [58, 70], [44, 75]], '#fff', false); S(c, [[38, 62, 3], [52, 58, 3], [58, 70, 3], [44, 75, 3], [38, 62, 3]]); return;
-    case 'takeback': S(c, [[78, 66, 9], [84, 44, 10], [68, 26, 10], [44, 26, 9], [26, 36, 8]], PINK, 0.7); shape(c, [[8, 42], [36, 18], [38, 56]], PINK, false); S(c, [[8, 42, 4], [36, 18, 5], [38, 56, 5], [8, 42, 4]]); shape(c, [[40, 56], [68, 52], [74, 90], [46, 94]], CREAM, false); S(c, [[40, 56, 5], [68, 52, 5], [74, 90, 5], [46, 94, 5], [40, 56, 5]]); c.beginPath(); c.arc(57, 73, 7, 0, 7); c.fillStyle = INK; c.fill(); return;
-    case 'sweater': shape(c, [[34, 18], [66, 18], [94, 44], [80, 62], [72, 54], [74, 90], [26, 90], [28, 54], [20, 62], [6, 44]], '#e85d8a', false); S(c, [[34, 18, 5], [6, 44, 6], [20, 63, 5], [28, 54, 4], [26, 91, 6], [74, 91, 6], [72, 54, 4], [80, 63, 5], [94, 44, 6], [66, 18, 5]]); S(c, [[34, 18, 5], [50, 30, 6], [66, 18, 5]]); for (const y of [50, 64, 78]) S(c, [[32, y, 3], [41, y + 7, 3], [50, y, 3], [59, y + 7, 3], [68, y, 3]], CREAM); return;
-    case 'letter': shape(c, [[10, 28], [90, 26], [92, 78], [9, 80]], CREAM, false); S(c, [[10, 28, 5], [90, 26, 5], [92, 78, 5], [9, 80, 5], [10, 28, 5]]); S(c, [[11, 29, 4], [50, 58, 5], [89, 27, 4]]); c.save(); c.translate(33, 38); c.scale(0.36, 0.36); drawIcon(c, 'heart'); c.restore(); return;
-    case 'open': shape(c, [[50, 24], [28, 16], [6, 22], [6, 80], [28, 74], [50, 84]], CREAM, false); shape(c, [[50, 24], [72, 16], [94, 22], [94, 80], [72, 74], [50, 84]], CREAM, false); S(c, [[50, 24, 5], [28, 16, 5], [6, 22, 5], [6, 80, 6], [28, 74, 5], [50, 84, 5], [72, 74, 5], [94, 80, 6], [94, 22, 5], [72, 16, 5], [50, 24, 5], [50, 84, 4]]); for (const y of [36, 48, 60]) { S(c, [[16, y - 2, 2], [40, y + 4, 2]], VIOLET); S(c, [[60, y + 4, 2], [84, y - 2, 2]], PINK); } return;
-    case 'bow': case 'bow-tie': shape(c, [[50, 46], [18, 20], [8, 44], [16, 72]], PINK); shape(c, [[50, 46], [82, 20], [92, 44], [84, 72]], PINK); shape(c, [[46, 54], [28, 92], [44, 84], [50, 60], [58, 84], [74, 90], [56, 54]], PINK, false); S(c, [[50, 46, 4], [18, 19, 6], [7, 44, 6], [16, 73, 6], [50, 48, 4], [84, 73, 6], [93, 44, 6], [82, 19, 6], [50, 46, 4]]); S(c, [[46, 56, 4], [28, 92, 4], [44, 84, 3], [50, 62, 3], [58, 84, 3], [74, 90, 4], [56, 56, 4]]); shape(c, [[41, 38], [59, 38], [60, 56], [40, 56]], '#c22463'); S(c, ring(50, 47, 10, 4)); return;
-    case 'hat': shape(c, [[4, 70], [30, 60], [30, 22], [50, 14], [70, 22], [70, 60], [96, 70], [74, 82], [26, 82]], '#33274f'); shape(c, [[30, 48], [70, 48], [70, 61], [30, 61]], PINK, false); S(c, [[4, 70, 5], [30, 61, 5], [30, 22, 6], [50, 13, 6], [70, 22, 6], [70, 61, 5], [96, 70, 5], [74, 83, 6], [26, 83, 6], [4, 70, 5]]); return;
-    case 'blanket': { // The patchwork that she wears then (public/art/lumi/blanket.webp): mustard, dusty blue, cream, black thread.
-      const M = '#b28d3c', B = '#5b6f8a', K = '#e4d8c0', T = ([[7, 24], [36, 17], [66, 19], [94, 14]] as P2[]), C1 = ([[6, 55], [35, 51], [67, 53], [95, 47]] as P2[]), D = ([[9, 87], [38, 91], [65, 86], [92, 81]] as P2[]), hue = [[B, K, M], [M, B, K]];
-      for (let i = 0; i < 3; i++) { shape(c, [T[i], T[i + 1], C1[i + 1], C1[i]], hue[0][i], false); shape(c, [C1[i], C1[i + 1], D[i + 1], D[i]], hue[1][i], false); }
-      const sew = (a: P2, b: P2): void => { S(c, [[...a, 3], [...b, 3]]); const l = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; for (let q = 0; q < 4; q++) { const k = (q + 0.6) / 4.2, x = a[0] + (b[0] - a[0]) * k, y = a[1] + (b[1] - a[1]) * k; S(c, [[x - nx * 5, y - ny * 5, 2], [x, y, 3.4], [x + nx * 5, y + ny * 5, 1.6]]); } };
-      for (const i of [0, 1, 2]) sew(C1[i], C1[i + 1]); for (const i of [1, 2]) { sew(T[i], C1[i]); sew(C1[i], D[i]); } for (const [x, y] of [[46, 32], [18, 68], [76, 66]]) for (let q = 0; q < 3; q++) S(c, [[x + q * 5, y + 5 - q, 1], [x + 4 + q * 5, y - 4 - q, 2.6]]);
-      S(c, [[7, 23, 5], [36, 16, 6], [66, 18, 5], [95, 13, 6], [96, 47, 5], [93, 82, 6], [65, 87, 7], [38, 92, 6], [8, 88, 7], [5, 55, 5], [7, 23, 5]]); return;
-    }
-    case 'hot': shape(c, [[50, 6], [60, 30], [80, 44], [80, 72], [62, 92], [38, 92], [20, 72], [24, 46], [40, 34]], '#ff7a3d'); shape(c, [[50, 46], [64, 66], [58, 86], [42, 86], [36, 66]], '#ffe08a'); S(c, [[50, 5, 3], [61, 30, 5], [81, 44, 5], [81, 72, 6], [62, 93, 6], [38, 93, 6], [19, 72, 6], [23, 46, 5], [40, 33, 4], [50, 5, 2]]); return;
-    case 'lucky': c.save(); c.translate(50, 50); for (let i = 0; i < 4; i++) { c.rotate(Math.PI / 2); shape(c, [[0, -4], [-20, -14], [-18, -36], [0, -30], [18, -36], [20, -14]], '#9fd58c'); S(c, [[0, -4, 3], [-20, -14, 4], [-18, -37, 4], [0, -30, 3], [18, -37, 4], [20, -14, 4], [0, -4, 3]]); } c.restore(); S(c, [[52, 56, 5], [60, 78, 5], [54, 94, 3]], '#3f7a3a'); return;
-    case 'two': for (const [x, r] of [[18, -0.16], [50, 0.14]] as const) { c.save(); c.translate(x + 16, 50); c.rotate(r); shape(c, [[-20, -34], [20, -34], [20, 34], [-20, 34]], '#1a1033', false); S(c, [[-20, -34, 5], [20, -34, 5], [20, 34, 5], [-20, 34, 5], [-20, -34, 5]]); c.beginPath(); c.arc(0, -10, 10, 0, 7); c.fillStyle = '#fff6cf'; c.fill(); c.fillStyle = PINK; c.beginPath(); c.arc(-6, 14, 3.5, 0, 7); c.arc(6, 14, 3.5, 0, 7); c.fill(); c.restore(); } return;
-    case 'long': for (let i = 0; i < 5; i++) { c.save(); c.translate(50, 104); c.rotate(-0.62 + i * 0.31); shape(c, [[-15, -92], [15, -92], [15, -44], [-15, -44]], i % 2 ? '#ffb3cf' : CREAM, false); S(c, [[-15, -92, 4], [15, -92, 4], [15, -44, 4], [-15, -44, 4], [-15, -92, 4]]); c.restore(); } return;
-    case 'shy': shape(c, [[50, 10], [82, 24], [90, 56], [72, 86], [28, 86], [10, 56], [18, 24]], CREAM); S(c, [[50, 9, 5], [83, 24, 5], [91, 56, 6], [72, 87, 6], [28, 87, 6], [9, 56, 6], [17, 24, 5], [50, 9, 4]]); for (const x of [32, 68]) { S(c, [[x - 11, 46, 3], [x, 52, 6], [x + 11, 46, 3]]); for (const d of [-7, 1, 9]) S(c, [[x + d, 60, 3], [x + d - 5, 70, 1]], PINK); } S(c, [[46, 72, 2], [50, 74, 3], [54, 72, 2]], LIP); return;
-    case 'plug': shape(c, [[30, 40], [70, 40], [66, 70], [34, 70]], VIOLET, false); S(c, [[40, 40, 7], [40, 16, 6]]); S(c, [[60, 40, 7], [60, 16, 6]]); S(c, [[30, 40, 5], [70, 40, 5], [66, 70, 5], [34, 70, 5], [30, 40, 5]]); S(c, [[50, 70, 6], [52, 84, 6], [40, 96, 5]]); return;
-    case 'shop': return bulb(c, WARM, '#fff3c4');
+/** The colours of her four parts: those of the lamps that tempt them. The same everywhere: on lamps, in the notebook, on tags and papers. */
+export const STAMP: Record<Part, string> = {
+  mouth: '#ff5247',
+  eyes: '#ff9cc6',
+  antennae: '#86e8b0',
+  wings: '#b195fb',
+};
+
+export function drawIcon(pen: Pen, icon: Icon): void {
+  if (icon === 'mouth') lips(pen, 'half', 50, 45.5, 1.5, 1.62);
+  else if (icon === 'eyes') drawEye(pen);
+  else if (icon === 'antennae') drawAntennae(pen);
+  else if (icon === 'wings') drawWing(pen);
+  else if (icon === 'dust') drawDust(pen);
+  else drawBow(pen);
+}
+
+/** An icon on its own canvas. `ground`: the colour of the round spot behind it. */
+export function iconCanvas(icon: Icon, size = 128, ground?: string): HTMLCanvasElement {
+  const [canvas, pen] = newCanvas(size, size);
+  pen.scale(size / 100, size / 100);
+  if (ground) {
+    drawGround(pen, ground);
+    pen.translate(14, 14);
+    pen.scale(0.72, 0.72);
   }
+  drawIcon(pen, icon);
+  return canvas;
 }
-/** Renders an icon to its own canvas. */
-export function iconCanvas(k: Icon, size = 128, back?: string): HTMLCanvasElement {
-  const e = document.createElement('canvas'); e.width = e.height = size; const c = e.getContext('2d')!; c.scale(size / 100, size / 100);
-  if (back) { c.beginPath(); const p = curve(Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * 6.283, r = 47 + (i % 3) - 1; return [50 + Math.cos(a) * r, 50 + Math.sin(a) * r] as P2; }), 5, true); p.forEach((q, i) => (i ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1]))); c.closePath(); c.fillStyle = back; c.fill(); S(c, ring(50, 50, 46, 5)); c.translate(14, 14); c.scale(0.72, 0.72); }
-  drawIcon(c, k); return e;
-}
+
 const urls = new Map<string, string>();
 /** The same icon for the interface, as a CSS background. */
-export function iconUrl(k: Icon, size = 160, back?: string): string { const key = `${k}${size}${back ?? ''}`; let u = urls.get(key); if (!u) { u = `url(${iconCanvas(k, size, back).toDataURL()})`; urls.set(key, u); } return u; }
-export function bulbCanvas(k: BulbId, on: boolean, size = 200): HTMLCanvasElement { const e = document.createElement('canvas'); e.width = e.height = size; const c = e.getContext('2d')!; c.scale(size / 100, size / 100); drawBulb(c, k, on); return e; }
-export function bulbUrl(k: BulbId, on = true, size = 200): string { const key = `bulb-${k}-${on}-${size}`; let u = urls.get(key); if (!u) { u = `url(${bulbCanvas(k, on, size).toDataURL()})`; urls.set(key, u); } return u; }
-/** The four colours of the game, as the ground behind her signs. They are those of the lamps that tempt these parts: red, rose, mint, violet. The same everywhere: on lamps, in the notebook, on tags and papers. */
-export const STAMP: Record<Part, string> = { mouth: '#ff5247', eyes: '#ff9cc6', antennae: '#86e8b0', wings: '#b195fb' };
+export function iconUrl(icon: Icon, size = 160, ground = ''): string {
+  const key = `${icon} ${size} ${ground}`;
+  const known = urls.get(key);
+  if (known) return known;
+  const url = `url(${iconCanvas(icon, size, ground).toDataURL()})`;
+  urls.set(key, url);
+  return url;
+}
+
+// ---------------------------------------------------------------- the drawings
+
+function inkLine(pen: Pen, points: P3[], colour = INK, roughness = 0.5): void {
+  stroke(pen, points, colour, roughness, 3);
+}
+
+/** A circle by hand: its line swells and thins. */
+function ring(x: number, y: number, radius: number, width: number): P3[] {
+  const corners = 14;
+  return Array.from({ length: corners + 1 }, (_, i): P3 => {
+    const angle = 0.3 + (i / corners) * 6.283;
+    const swell = 0.75 + 0.35 * Math.sin(i * 0.9);
+    return [x + Math.cos(angle) * radius, y + Math.sin(angle) * radius, width * swell];
+  });
+}
+
+function dot(pen: Pen, x: number, y: number, radius: number, colour: string): void {
+  pen.beginPath();
+  pen.arc(x, y, radius, 0, 7);
+  pen.fillStyle = colour;
+  pen.fill();
+}
+
+function drawGround(pen: Pen, colour: string): void {
+  const corners = Array.from({ length: 14 }, (_, i): P2 => {
+    const angle = (i / 14) * 6.283;
+    const radius = 46 + (i % 3);
+    return [50 + Math.cos(angle) * radius, 50 + Math.sin(angle) * radius];
+  });
+  pen.beginPath();
+  curve(corners, 5, true).forEach(([x, y], i) => (i ? pen.lineTo(x, y) : pen.moveTo(x, y)));
+  pen.closePath();
+  pen.fillStyle = colour;
+  pen.fill();
+  inkLine(pen, ring(50, 50, 46, 5));
+}
+
+/** One of her eyes, with the spiral in it. */
+// prettier-ignore
+function drawEye(pen: Pen): void {
+  shape(pen, [[8, 52], [24, 32], [48, 24], [74, 32], [92, 50], [74, 68], [48, 74], [24, 68]], CREAM);
+  dot(pen, 50, 49, 21, '#ff5cad');
+  inkLine(pen, ring(50, 49, 21, 4));
+  inkLine(pen, spiral());
+  pen.fillStyle = '#fff';
+  pen.beginPath();
+  pen.ellipse(41, 40, 6, 8, 0.4, 0, 7);
+  pen.fill();
+  // The thick upper lid, the thin lower one and two lashes.
+  inkLine(pen, [[4, 56, 3], [22, 33, 9], [48, 23, 11], [76, 31, 9], [96, 50, 3]]);
+  inkLine(pen, [[24, 69, 1], [48, 76, 4], [76, 68, 1]]);
+  inkLine(pen, [[18, 34, 5], [8, 22, 1]]);
+  inkLine(pen, [[32, 26, 5], [25, 12, 1]]);
+}
+
+function spiral(): P3[] {
+  return Array.from({ length: 21 }, (_, i): P3 => {
+    const part = i / 20;
+    const angle = 0.6 + part * 8;
+    return [50 + Math.cos(angle) * 15 * part, 49 + Math.sin(angle) * 15 * part, 2 + 1.6 * part];
+  });
+}
+
+function drawAntennae(pen: Pen): void {
+  drawFeather(pen, 38, -0.42, 1);
+  drawFeather(pen, 62, 0.42, -1);
+}
+
+// prettier-ignore
+function drawFeather(pen: Pen, x: number, lean: number, side: 1 | -1): void {
+  pen.save();
+  pen.translate(x, 84);
+  pen.rotate(lean);
+  pen.scale(side * 0.95, 0.95);
+  shape(pen, [[0, 0], [-15, -18], [-17, -42], [-7, -66], [4, -72], [12, -52], [15, -28], [10, -8]], PINK);
+  for (let i = 0; i < 6; i++) {
+    const y = -10 - i * 10;
+    const length = 15 - Math.abs(i - 2) * 2;
+    inkLine(pen, [[0, y, 3], [-length, y - 9, 1]]);
+    inkLine(pen, [[1, y, 3], [length - 1, y - 10, 1]]);
+  }
+  inkLine(pen, [[0, 14, 5], [0, -20, 5], [3, -72, 2]]);
+  pen.restore();
+}
+
+// prettier-ignore
+function drawWing(pen: Pen): void {
+  shape(pen, [[14, 58], [26, 34], [52, 14], [84, 8], [94, 18], [88, 40], [70, 56], [40, 62]], MINT);
+  shape(pen, [[16, 60], [44, 62], [66, 60], [72, 72], [62, 88], [44, 90], [26, 78]], MINT);
+  shape(pen, [[78, 9], [94, 14], [90, 34], [82, 26]], PINK);
+  shape(pen, [[60, 74], [70, 72], [62, 87], [50, 89]], PINK);
+  dot(pen, 63, 32, 10, INK);
+  dot(pen, 63, 32, 5, PINK);
+  // The edge of the upper wing, that of the lower one, and a vein.
+  inkLine(pen, [
+    [12, 60, 6], [26, 35, 6], [52, 14, 7], [84, 7, 5], [95, 17, 4], [89, 40, 5], [70, 57, 5], [42, 62, 3], [14, 59, 3],
+  ]);
+  inkLine(pen, [
+    [14, 60, 3], [44, 62, 2], [66, 60, 4], [73, 72, 5], [62, 89, 5], [44, 91, 6], [26, 79, 6], [12, 60, 5],
+  ]);
+  inkLine(pen, [[20, 56, 2], [46, 42, 1]]);
+}
+
+/** Six sparks: where each one is, and how big. */
+const SPARKS: readonly P3[] = [[30, 38, 11], [62, 28, 8], [54, 62, 14], [26, 70, 7], [78, 58, 7], [44, 20, 5]]; // prettier-ignore
+
+function drawDust(pen: Pen): void {
+  for (const [x, y, size] of SPARKS) {
+    const star = spark(x, y, size * 1.5, size * 0.35);
+    shape(pen, star, MINT, false);
+    const outline = [...star, star[0]].map(([a, b], i): P3 => [a, b, i % 2 ? 3 : 1]);
+    inkLine(pen, outline, INK, 0.3);
+  }
+}
+
+/** A star with four points: `far` out are its points, `near` its hollows. */
+function spark(x: number, y: number, far: number, near: number): P2[] {
+  const point = (dx: number, dy: number): P2 => [x + dx, y + dy];
+  return [
+    point(0, -far),
+    point(near, -near),
+    point(far, 0),
+    point(near, near),
+    point(0, far),
+    point(-near, near),
+    point(-far, 0),
+    point(-near, -near),
+  ];
+}
+
+// prettier-ignore
+function drawBow(pen: Pen): void {
+  shape(pen, [[50, 46], [18, 20], [8, 44], [16, 72]], PINK);
+  shape(pen, [[50, 46], [82, 20], [92, 44], [84, 72]], PINK);
+  shape(pen, [[46, 54], [28, 92], [44, 84], [50, 60], [58, 84], [74, 90], [56, 54]], PINK, false);
+  inkLine(pen, [
+    [50, 46, 4], [18, 19, 6], [7, 44, 6], [16, 73, 6], [50, 48, 4], [84, 73, 6], [93, 44, 6], [82, 19, 6], [50, 46, 4],
+  ]);
+  inkLine(pen, [[46, 56, 4], [28, 92, 4], [44, 84, 3], [50, 62, 3], [58, 84, 3], [74, 90, 4], [56, 56, 4]]);
+  shape(pen, [[41, 38], [59, 38], [60, 56], [40, 56]], '#c22463');
+  inkLine(pen, ring(50, 47, 10, 4));
+}

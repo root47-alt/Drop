@@ -1,6 +1,8 @@
 /** What stands on the curtain of the title: only what makes sense for this player right now. */
-import { START, TITLE } from '../content/frame.ts';
-import { demo } from '../content/demo.ts';
+import { BUTTONS } from '../content/buttons.ts';
+import { FULL_GAME } from '../content/demo.ts';
+import { TITLE } from '../content/frame.ts';
+import { MENU } from '../content/title.ts';
 import type { Pose } from '../content/types.ts';
 import { DEMO, openStore } from '../demo.ts';
 import { h } from '../engine/dom.ts';
@@ -18,7 +20,6 @@ import { inWatts } from '../table/numbers.ts';
 import { startPage } from '../table/start.ts';
 import { doodlePic, lettering } from '../ui/parts.ts';
 import { INK, PINK, spot, svg, swash, type Doodle } from '../ui/scrawl.ts';
-import { M } from '../ui/strings_menu.ts';
 
 type Scene = (g: Game) => Promise<void>;
 
@@ -68,7 +69,7 @@ export function titleEntries(g: Game, title: TitleActions): Entry[] {
 }
 
 const firstRun = (title: TitleActions): Entry => ({
-  text: M.first,
+  text: MENU.play,
   icon: 'moon',
   go: 'new',
   look: { eyes: 'happy', ant: 'up', wings: 'open' },
@@ -81,7 +82,7 @@ const WHAT_WAITS: Partial<Record<Run['phase'], T>> = { won: TITLE.sheSleeps, los
 function goOn(g: Game, run: Run, title: TitleActions): Entry {
   const where = { n: run.night + 1, string: g.tr(stringKind(run.start).name) };
   return {
-    text: M.cont,
+    text: MENU.goOn,
     sub: g.tr(WHAT_WAITS[run.phase] ?? TITLE.running, where),
     lampsOf: run,
     icon: 'cards',
@@ -92,7 +93,7 @@ function goOn(g: Game, run: Run, title: TitleActions): Entry {
 }
 
 const play = (title: TitleActions): Entry => ({
-  text: M.first,
+  text: MENU.play,
   icon: 'bulb',
   go: 'play',
   look: { eyes: 'sly', ant: 'up', wings: 'calm' },
@@ -129,7 +130,7 @@ function collection(g: Game, title: TitleActions): Entry {
 }
 
 const store = (): Entry => ({
-  text: demo.store,
+  text: FULL_GAME,
   icon: 'moth',
   go: 'store',
   look: { eyes: 'wide', ant: 'up', wings: 'open' },
@@ -137,7 +138,7 @@ const store = (): Entry => ({
 });
 
 const options = (title: TitleActions): Entry => ({
-  text: M.options,
+  text: BUTTONS.options,
   icon: 'spiral',
   go: 'options',
   small: true,
@@ -146,7 +147,7 @@ const options = (title: TitleActions): Entry => ({
 });
 
 const credits = (title: TitleActions): Entry => ({
-  text: M.credits,
+  text: MENU.credits,
   icon: 'moth',
   go: 'credits',
   small: true,
@@ -155,7 +156,7 @@ const credits = (title: TitleActions): Entry => ({
 });
 
 const quit = (title: TitleActions): Entry => ({
-  text: M.quit,
+  text: MENU.quit,
   icon: 'arrow',
   small: true,
   danger: true,

@@ -1,3 +1,4 @@
+import { achievementsOf } from '../content/achievements.ts';
 import { t } from '../content/t.ts';
 import type { Lang } from './i18n.ts';
 import type { Key, PadKind } from './input.ts';
@@ -48,11 +49,22 @@ export const LAYOUT: Record<string, Key> = { F1: 'ok', F2: 'back', F3: 'light', 
 
 const TROUBLE = t('Your progress cannot be saved. Is the disk full?', 'No se puede guardar tu progreso. ¿Estará lleno el disco?');
 
+/** What Steam has heard since the start of the program. */
+const told = new Set<string>();
+/** Tells Steam about achievements, each one once. */
+export function award(ids: readonly string[]): void {
+  for (const id of ids) {
+    if (told.has(id)) continue;
+    told.add(id);
+    window.shell?.unlock(id);
+  }
+}
+
 /** Ties the two together, once, when the game is ready. */
 export function connect(g: Game): void {
   const s = window.shell; if (!s) return;
   g.snd.unlock(); // a browser wants a key or a click first, this program does not: the music is there together with the title
-  for (const id of g.data.done) s.unlock(id);              // earned while Steam was not there
+  award(achievementsOf(g.data.profile)); // earned while Steam was not there
   s.onFullscreen((on) => { g.data.settings.full = on; });
   s.onPad((m) => { if (m.held) g.input.feed(m.from ?? 'pad', m.held); if (m.kind !== undefined) g.input.kind = m.kind; });
   s.onTrouble(() => { for (const i of [0, 1, 2]) setTimeout(() => g.ui.toast(TROUBLE), i * 2300); }); // three times: a notice is gone after two seconds, and this one has to be read
