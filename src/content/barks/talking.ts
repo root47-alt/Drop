@@ -150,7 +150,7 @@ export const wrongWord: Barks = {
   ],
   giggly: [
     {
-      say: t("Say it in my other ear. This one's ASLEEP.", 'Dímelo en la otra oreja. Esta ya se DURMIÓ.'),
+      say: t("Say it in my other ear. This one's ASLEEP.", 'Dímelo al otro oído. Este ya se DURMIÓ.'),
       pose: LAUGHING,
     },
   ],

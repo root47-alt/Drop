@@ -84,7 +84,7 @@ const THE_TOAST: readonly Beat[] = [
   {
     tell: t(
       "In the kitchen the toast pops up. You had forgotten about it. She hadn't.",
-      'En la cocina salta el tostador. A ti ya se te había olvidado. A ella no.',
+      'En la cocina salta el pan del tostador. A ti ya se te había olvidado. A ella no.',
     ),
   },
   { fx: 'plate' },
@@ -205,7 +205,7 @@ const THE_SOCKET: readonly Beat[] = [
         ],
       },
       {
-        t: t('Unplug the lamps again?', '¿Desconecto las luces otra vez?'),
+        t: t('Unplug the lamps again?', '¿Desconecto las lámparas otra vez?'),
         then: [
           {
             say: t("Don't you DARE.", 'Ni se te OCURRA.'),
@@ -461,14 +461,14 @@ const THE_LAST_NIGHT: readonly Beat[] = [
   {
     tell: t(
       '3:04. The lamps are off tonight. She came anyway.',
-      'Las 3:04. Hoy las lámparas están apagadas. Ella vino igual.',
+      'Las 3:04. Hoy las lámparas están apagadas. Aun así vino.',
     ),
     meanwhile: [{ fx: 'near' }],
   },
   {
     tell: t(
       'The moon fills the whole window behind her. She does not turn around.',
-      'La luna ocupa toda la ventana detrás de Lumi. Ella no se voltea.',
+      'La luna ocupa toda la ventana detrás de ella. Ella no voltea.',
     ),
   },
   { write: t('can i?', '¿puedo?') },

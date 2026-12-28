@@ -26,7 +26,7 @@ export const TRICKS = {
   photo: {
     name: t('Photo', 'Foto'),
     text: t(
-      'Say cheese! Now the rest of her points, too.',
+      'Say cheese! The parts of her that stayed quiet point now, too.',
       '¡Sonríe! Ahora señalan también las partes que faltaban.',
     ),
     price: 2,
@@ -49,15 +49,15 @@ export const TRICKS = {
     target: 'part',
   },
   plugs: {
-    name: t('Ear plugs', 'Tapones de oídos'),
+    name: t('Earplugs', 'Tapones para oídos'),
     text: t('Pardon? She shuffles and points again.', '¿Perdón? Ella baraja y vuelve a señalar.'),
     price: 1,
   },
   gloves: {
-    name: t('Rubber gloves', 'Guantes de goma'),
+    name: t('Rubber gloves', 'Guantes de hule'),
     text: t(
       'If you lose this round, half of your light still reaches her.',
-      'Si pierdes esta ronda, la mitad de tu luz igual le llega.',
+      'Si pierdes esta ronda, aun así le llega la mitad de tu luz.',
     ),
     price: 3,
   },

@@ -92,7 +92,7 @@ const HER_LIES: Record<keyof Pages['lies']['panels'], Picture> = {
   fresh: () => [
     put(prop.lineOfHerList('wings', { lies: 0, truths: 1 }, undefined, 1), 190, 100, -3),
     put(prop.arrow(150), 204, 246, 88),
-    put(prop.lineOfHerList('wings', { lies: 1, truths: 2 }, PINK_ROW), 204, 380, 2),
+    put(prop.lineOfHerList('wings', { lies: 1, truths: 2 }), 204, 380, 2),
   ],
 
   row: (g) => [
@@ -177,7 +177,7 @@ const A_NIGHT: Record<keyof Pages['night']['panels'], Picture> = {
     ]),
     put(prop.lineOfHerList('eyes', { lies: 1, truths: 2 }), 196, 282, -2),
     put(prop.arrow(74), 76, 340, 80),
-    put(prop.lineOfHerList('eyes', { lies: 2, truths: 2 }, PINK_ROW), 212, 410, 2),
+    put(prop.lineOfHerList('eyes', { lies: 2, truths: 2 }), 212, 410, 2),
   ],
 };
 

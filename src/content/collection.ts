@@ -13,7 +13,7 @@ export const ON_ITS_WAY = {
   neverYours: t('You know it, but it was never yours.', 'Esto ya lo conoces, pero nunca fue tuyo.'),
   /** About something that she says only in her deepest sleep. */
   fromFarDown: t(
-    'For this one she needs {n} times her limit.',
+    'She says this one only with {n} times the light she can take.',
     'Esto solo lo dice con {n} veces la luz que aguanta.',
   ),
 };

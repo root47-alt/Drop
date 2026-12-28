@@ -18,6 +18,8 @@ export interface Moment {
 
 interface Lesson {
   id: LessonId;
+  /** It builds on this one, so it waits for it. */
+  after?: LessonId;
   isDue: (moment: Moment) => boolean;
 }
 
@@ -35,13 +37,13 @@ const AT_ONCE: readonly Lesson[] = [
 const WITH_TIME: readonly Lesson[] = [
   { id: 'light', isDue: ({ run }) => run.table.pairs > 0 },
   { id: 'jackpot', isDue: ({ run }) => picturesIn(run.table) <= 2 },
-  { id: 'fresh', isDue: (moment) => refilled(moment) !== null },
   { id: 'notebook', isDue: ({ run }) => !missingAt(run).includes('notebook') && hasPinkRow(run) },
+  { id: 'fresh', after: 'notebook', isDue: (moment) => refilled(moment) !== null },
   { id: 'row', isDue: ({ run }) => run.inARow > 1 },
   { id: 'trick', isDue: ({ run }) => run.tricks.length > 0 },
   { id: 'rule', isDue: ({ run }) => run.tonight.length > 0 },
   { id: 'tempt', isDue: ({ run }) => run.night > 0 && temptation(run) !== null },
-  { id: 'more', isDue: ({ run }) => run.night > 0 && afterSwitch(run).next !== null },
+  { id: 'more', isDue: ({ run }) => run.night > 0 && hasRoundToSpare(run) && afterSwitch(run).next !== null },
   { id: 'give', isDue: ({ run }) => run.night > 0 && run.table.pairs > 1 && helpsToGive(run) },
   { id: 'help', isDue: ({ run }) => run.night > 0 },
 ];
@@ -68,10 +70,14 @@ export function nextLesson(
   const { run } = moment;
   const hasTime = isRested && !isDarkCard(run);
   const lessons = run.phase === 'word' ? WORDS : hasTime ? [...AT_ONCE, ...WITH_TIME] : AT_ONCE;
-  return lessons.find(({ id, isDue }) => !isKnown(id) && isDue(moment))?.id ?? null;
+  const isReady = ({ id, after }: Lesson): boolean => !isKnown(id) && (!after || isKnown(after));
+  return lessons.find((lesson) => isReady(lesson) && lesson.isDue(moment))?.id ?? null;
 }
 
 const hasPinkRow = ({ table }: Run): boolean => Object.values(table.slips).some(mustLie);
+
+/** Even without this round there is one left tonight. */
+const hasRoundToSpare = ({ round, rounds }: Run): boolean => round < rounds - 1;
 
 /** A part of her that has nothing but lies left points at this card. */
 export function certainLie({ table }: Run): Claim | null {

@@ -7,7 +7,7 @@ export const MENU = {
   credits: t('Credits', 'Créditos'),
   quit: t('Quit', 'Salir'),
   /** After the first click on it, while she asks you to stay. */
-  quitAnyway: t('Quit anyway', 'Salir igual'),
+  quitAnyway: t('Quit anyway', 'Salir de todos modos'),
 };
 
 /** On the tag of the cord that hangs from the lamp. */

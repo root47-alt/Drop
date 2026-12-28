@@ -3,36 +3,43 @@
   position: absolute;
   top: 724px;
   height: 352px;
+  isolation: isolate;
   /* A long paper grows upwards, or its end would be out of the picture. It pushes the thing and its price up. */
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
   align-items: stretch;
 }
+/* It can go up a little. After that it stands behind its paper, because further up hang the papers of the lamps. */
 .sp-top {
   position: relative;
-  flex: none;
-  height: 138px;
+  flex: 0 1 138px;
+  min-height: 100px;
+  margin-top: -20px;
 }
+/* The drawing leaves 16 px free around the sheet. The thing is as wide as the sheet, so that no paper takes the clicks of its neighbor. */
 .sp-below {
+  position: relative;
   flex: none;
   min-height: 214px;
+  margin-inline: -16px;
+  pointer-events: none;
 }
 .sp-good.the-trick {
-  left: 702px;
-  width: 262px;
+  left: 700px;
+  width: 238px;
 }
 .sp-good.the-sticker {
-  left: 940px;
-  width: 262px;
+  left: 944px;
+  width: 240px;
 }
 .sp-good.the-fuse {
-  left: 1174px;
-  width: 214px;
+  left: 1190px;
+  width: 198px;
 }
 .sp-good.the-others {
-  left: 1364px;
-  width: 196px;
+  left: 1394px;
+  width: 152px;
 }
 .sp-good.gone {
   visibility: hidden;
@@ -45,10 +52,16 @@
   height: 124px;
   background: center bottom / contain no-repeat;
 }
-/* It ends where the paper of the next thing begins: that one may be tall. */
 .sp-good .sp-tag {
   left: 119px;
-  top: 58px;
+  bottom: 13px;
+}
+/* The price ends where the paper of the sticker begins: that one may be tall. */
+.sp-good.the-trick .sp-thing {
+  left: 2px;
+}
+.sp-good.the-trick .sp-tag {
+  left: 107px;
 }
 .sp-good.the-fuse .sp-thing {
   left: 0;
@@ -57,7 +70,7 @@
   left: 92px;
 }
 .sp-good.the-others .sp-thing {
-  left: 20px;
+  left: -20px;
   width: 170px;
   height: 130px;
 }
@@ -71,12 +84,15 @@
   align-items: flex-end;
 }
 .the-kiss .sp-top {
+  flex: none;
   width: 146px;
   height: 236px;
+  margin-top: 0;
 }
 .the-kiss .sp-below {
   flex: 1;
   min-height: 0;
+  margin-inline: 0;
 }
 .the-kiss .sp-thing {
   left: 4px;
@@ -87,19 +103,23 @@
 .sp-good.the-kiss .sp-tag {
   left: 4px;
   top: 148px;
+  bottom: auto;
 }
 /* It grows to the left: on the right hangs what Watt has to say. */
 .sp-good.the-others .sp-tag {
   left: auto;
-  right: -16px;
+  right: -30px;
 }
 .sp-good.the-others .sp-paper {
-  padding-inline: 24px;
+  padding-inline: 22px;
 }
 .sp-good .sp-paper {
-  padding: 28px 26px 32px;
+  padding: 26px 28px 30px;
   min-height: 100px;
   text-align: center;
+}
+.sp-good.the-fuse .sp-paper {
+  padding-inline: 25px;
 }
 .sp-good .sp-name {
   font-size: 34px;

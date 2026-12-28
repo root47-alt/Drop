@@ -6,7 +6,7 @@ import { t } from './t.ts';
 /** The very first evening. */
 export const FIRST_LINE = t(
   'Evening. I sell light. I take wing dust.',
-  'Buenas. Vendo luz. Acepto polvo de ala.',
+  'Buenas. Vendo luz. Acepto polvo de alas.',
 );
 export const WELCOME_LINES = [
   t('You again. Good. For me.', 'Otra vez tú. Qué bien. Para mí.'),
@@ -29,7 +29,10 @@ export const WELCOME_LINES = [
   t('I do not gossip. That is extra.', 'No ando con chismes. Eso va aparte.'),
   t('I counted the lamps. They counted me.', 'Conté las lámparas. Ellas me contaron a mí.'),
   t('Quiet night. You can hear the meter.', 'Noche tranquila. Se oye el medidor.'),
-  t('Take your time. I charge for lamps, not for standing.', 'Sin prisa. Cobro las lámparas, no el rato.'),
+  t(
+    'Take your time. I charge for lamps, not for standing.',
+    'Sin prisa. Cobro las lámparas, no las visitas.',
+  ),
   t('I heard her hit the table. From here.', 'Oí cuando cayó en la mesa. Desde aquí.'),
   t('Dust, yes. Stories, no.', 'Polvo, sí. Cuentos, no.'),
   t('If it glows, I sell it. If it burns out, it is yours.', 'Si brilla, lo vendo. Si se quema, ya es tuyo.'),
@@ -43,8 +46,11 @@ export const BRIGHT_LINES = [
     'La calle se apagó un segundo. Vendí once velas.',
   ),
   t('The power company was here. I was not.', 'Vino la compañía de luz. Yo no estaba.'),
-  t('My scale goes up to ten. I wrote ten.', 'Mi báscula llega hasta diez. Le puse diez.'),
-  t('Midnight, and I read my paper without a lamp.', 'Medianoche, y leí el periódico sin lámpara.'),
+  t('My scale goes up to ten. I wrote ten.', 'Mi báscula llega hasta diez. Anoté diez.'),
+  t(
+    'Three in the morning, and I read my paper without a lamp.',
+    'Las tres de la mañana, y leí el periódico sin lámpara.',
+  ),
 ];
 
 /** She was not dizzy enough, and one of your lamps went home with her. */

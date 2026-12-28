@@ -3,6 +3,8 @@ import { TABLE } from '../../content/table.ts';
 import { clear, h } from '../../engine/dom.ts';
 import { plural } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
+import type { Run } from '../../rules/model.ts';
+import type { Prospect } from '../../rules/odds.ts';
 import { watts } from '../numbers.ts';
 
 /** A step of the ladder that has no end: so many times what she can take, for so much dust. */
@@ -11,6 +13,10 @@ export interface Step {
   /** After the last night nobody sells anything any more, so there it is null. */
   dust: number | null;
 }
+
+/** The next goal needs so many watts from this round, together with the light that is already in her head. */
+export const wattsForNext = ({ limit }: Run, { next, head, watts: now }: Prospect): number =>
+  next ? next.times * limit - (head - now) : 0;
 
 export class Prize {
   readonly el = h('div.tb-prize');
@@ -31,19 +37,16 @@ export class Prize {
   steps(now: Step, next: Step | null, needs: number): void {
     this.write(
       this.step(now, 'now'),
-      next && this.step(next, 'next'),
       next && h('p.next.needs', null, this.g.tr(TABLE.atWatts, { watts: watts(needs) })),
+      next && this.step(next, 'next'),
     );
   }
 
+  /** Dust, or so many times what she can take where dust is worth nothing any more. */
   private step({ times, dust }: Step, look: 'now' | 'next'): HTMLElement {
-    return h(
-      `p.${look}`,
-      null,
-      times > 1 && h('b', null, `x${times}`),
-      dust !== null && h('span', null, `+${dust}`),
-      dust !== null && h('i.jar'),
-    );
+    const pays =
+      dust === null ? [times > 1 && h('b', null, `x${times}`)] : [h('span', null, `+${dust}`), h('i.jar')];
+    return h(`p.${look}`, null, ...pays);
   }
 
   private write(...lines: (HTMLElement | null)[]): void {

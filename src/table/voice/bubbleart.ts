@@ -31,7 +31,11 @@ export const MARGIN = 120;
 const OVERLAP = 17;
 /** How far a stroke begins before the first letter, and where it runs dry behind the last one. */
 const LEAD_IN = 30;
-const RUN_OUT = { atMost: 74, atLeast: 24 };
+export const RUN_OUT = { atMost: 74, atLeast: 24 };
+/** So much of that is solid black, or the full stop would stand between the hairs of the brush. */
+const SOLID = 10;
+/** The hairs of a whole stroke, in parts of its height (scrawl.ts). */
+const HAIRS = 0.42;
 
 /** One fat pull of a dry brush for every row, away from her, and the way to her mouth. Pink light falls on the lower edge. */
 export function brushed(speech: Speech): string {
@@ -46,9 +50,11 @@ function strokeBehind({ x, y, w, h }: Row, { side, end, seed }: Speech, i: numbe
   const room = side === 'right' ? end - x - w : x - end;
   const runOut = Math.max(RUN_OUT.atLeast, Math.min(RUN_OUT.atMost, room));
   const length = w + LEAD_IN + runOut;
+  const height = h + 2 * OVERLAP;
   // The brush runs dry only behind the last letter, or a full stop would stand in the dark.
-  const look = { seed: seed + i, fill: colour, dry: 9, run: (0.85 * runOut) / length };
-  const stroke = swash(length, h + 2 * OVERLAP, look);
+  const run = (0.85 * runOut) / length;
+  const hair = Math.min(1, (runOut - SOLID) / (HAIRS * height));
+  const stroke = swash(length, height, { seed: seed + i, fill: colour, dry: 9, run, hair });
   if (side === 'right') return group(stroke, x - LEAD_IN, y - OVERLAP);
   return `<g transform="translate(${x + w + LEAD_IN} ${y - OVERLAP}) scale(-1 1)">${stroke}</g>`;
 }

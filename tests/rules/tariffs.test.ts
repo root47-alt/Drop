@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { possibleRules } from '../../src/rules/houserules.ts';
 import type { Run } from '../../src/rules/model.ts';
-import { limitWith, NIGHTS, ROUNDS } from '../../src/rules/night.ts';
+import { dustWith, limitWith, NIGHTS, ROUNDS } from '../../src/rules/night.ts';
 import { newRun } from '../../src/rules/run.ts';
 import { HARDEST_TARIFF, TARIFFS, termsOf, type Terms } from '../../src/rules/tariffs.ts';
 import { layCards, shine, tableWith, take } from './table.ts';
@@ -52,14 +52,18 @@ describe('what a tariff says', () => {
       expect(inTheShopAfter(night, from).dust).toBe(inTheShopAfter(night, before).dust - 1);
   });
 
-  it('every night has two house rules, even the very first one', () => {
-    const { before, from } = around('Every night has two house rules, even the very first one');
+  it('every night has two house rules, and only the milder one pays', () => {
+    const { before, from } = around('Every night has two house rules, and only the milder one pays');
     const rulesInTheNights = (tariff: number): number[] => [
       newRun(1, { tariff }).tonight.length,
       ...[1, 2, 3, 6].map((night) => inTheShopAfter(night - 1, tariff).shop!.notes[0].length),
     ];
     expect(rulesInTheNights(before)).toEqual([0, 0, 1, 1, 1]);
     expect(rulesInTheNights(from)).toEqual([2, 2, 2, 2, 2]);
+    const shop = inTheShopAfter(3, from);
+    expect(dustWith(shop, ['fullMoon', 'hurry'])).toBe(dustWith(shop, ['fullMoon']));
+    expect(dustWith(shop, ['fullMoon'])).toBeGreaterThan(0);
+    expect(dustWith(shop, ['openBook', 'hurry'])).toBe(0);
   });
 
   it('if she stays awake, she takes two lamps home', () => {
@@ -72,8 +76,8 @@ describe('what a tariff says', () => {
     expect([lampsLeft(before), lampsLeft(from)]).toEqual([2, 1]);
   });
 
-  it('the first card of a round is not free any more', () => {
-    const { before, from } = around('is not free any more');
+  it('the first card of a round is no longer free', () => {
+    const { before, from } = around('is no longer free');
     const isFree = (tariff: number): boolean => newRun(1, { tariff }).table.free;
     expect([isFree(before), isFree(from)]).toEqual([true, false]);
   });
@@ -98,8 +102,8 @@ describe('what a tariff says', () => {
     expect([pointing(before), pointing(from)]).toEqual([2, 1]);
   });
 
-  it('every night has one round less, also with a string that has more', () => {
-    const { before, from } = around('one round less');
+  it('every night is one round shorter, also with a string that has more', () => {
+    const { before, from } = around('one round shorter');
     const rounds = (tariff: number, start?: 'shortCord'): number => newRun(1, { tariff, start }).rounds;
     expect([rounds(before), rounds(from)]).toEqual([ROUNDS, ROUNDS - 1]);
     expect([rounds(before, 'shortCord'), rounds(from, 'shortCord')]).toEqual([5, 4]);
