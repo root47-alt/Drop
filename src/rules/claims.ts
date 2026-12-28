@@ -47,9 +47,8 @@ export function pointAtCard(run: Run, part: Part, lie: boolean): Claim {
 /** With her fingers in her ears she does not hear you: then only a letter can help. */
 export const canTalk = (run: Run): boolean => !isTonight(run, 'earsShut');
 
-/** She learns from the first talk: after it only one part gives itself away. An open book has one more to tell. */
-const claimsPerTalk = (run: Run): number =>
-  (run.table.talks === 0 ? termsOf(run.tariff).firstHints : 1) + (isTonight(run, 'openBook') ? 1 : 0);
+/** She learns from the first talk: after it only one part gives itself away. */
+const claimsPerTalk = (run: Run): number => (run.table.talks === 0 ? termsOf(run.tariff).firstHints : 1);
 
 /** Lets her point at the two words. */
 export function pointAtWords(run: Run): void {
