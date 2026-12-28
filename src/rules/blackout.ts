@@ -14,13 +14,9 @@ export const BRIBE = 2;
 export function takeBlackout(session: Session, free: boolean): void {
   const { run, tell } = session;
   const round = run.table;
-  if (!free && isSaved(session)) {
-    shuffleAndPoint(session);
-    return;
-  }
   run.stats.blackouts++;
-  if (free) {
-    tell({ type: 'free blackout' });
+  if (free) tell({ type: 'free blackout' });
+  if (free || isSaved(session)) {
     fire(session, 'blackout', { free });
     shuffleAndPoint(session);
     return;
