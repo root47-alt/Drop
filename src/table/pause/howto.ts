@@ -35,14 +35,20 @@ function gapsFor(g: Game): Record<string, string | number> {
   return { bribe: BRIBE, lamps: g.tr(LAMPS_SHE_TAKES[lampsSheTakes]) };
 }
 
-/** Resolves when the reader has had enough. */
-export async function openHowItWorks(g: Game): Promise<void> {
+/** Everything in the pictures that has to be fetched. Whoever may open the comic soon asks for it early: then it opens at once. */
+export async function getComicReady(g: Game): Promise<LampPictures> {
   const [lamps] = await Promise.all([loadLamps(g.gfx), loadLampMeasures(), herHands(g)]);
-  await new Comic(g, lamps).closed;
+  return lamps;
 }
 
-/** In two of the pictures a lamp dangles from her fingers. In the first seconds of the game that gesture may still be on its way. */
-const herHands = (g: Game): Promise<void> => loadGestures(g.gfx, g.world.lumi, ['dangle']);
+/** In two of the pictures a lamp dangles from her fingers. The game itself fetches that gesture later than others. */
+let hands: Promise<void> | null = null;
+const herHands = (g: Game): Promise<void> => (hands ??= loadGestures(g.gfx, g.world.lumi, ['dangle']));
+
+/** Resolves when the reader has had enough. */
+export async function openHowItWorks(g: Game): Promise<void> {
+  await new Comic(g, await getComicReady(g)).closed;
+}
 
 /** The same from the table or out of a scene, which stands still meanwhile. */
 export async function lookItUp(g: Game): Promise<void> {
