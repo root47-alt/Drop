@@ -116,9 +116,9 @@
 .tb-ask.sel .ring {
   opacity: 1;
 }
-/* The price hangs on the edge of the page. */
+/* The price hangs on the edge of the page and hides none of the marks: whoever pays wants to count them. */
 .tb-ask .sp-tag {
-  right: -58px;
+  right: -90px;
   top: 4px;
   padding: 5px 10px 9px 32px;
   font-size: 42px;
