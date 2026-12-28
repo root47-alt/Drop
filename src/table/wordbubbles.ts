@@ -11,12 +11,16 @@ import type { P2 } from '../art/brush.ts';
 import type { TagPictures, Verdict } from './tags.ts';
 
 const WORDS: readonly Word[] = ['mine', 'yours'];
+const OTHER: Record<Word, Word> = { mine: 'yours', yours: 'mine' };
+const GOLD = '#ffd23d';
 const WIDTH = 380;
 const HEIGHT = 250;
 /** Before you answer her, you have to have seen that she asks. */
 const TIME_TO_SEE_MS = 700;
 /** The middle of each bubble on the stage. */
 const PLACES: Record<Word, readonly [number, number]> = { mine: [604, 662], yours: [1316, 662] };
+/** From the middle of a bubble to its end that is further away from her. */
+const OUTWARDS = 200;
 /** Corners of the bubble. Its tail points down at you, because it is you who speaks. */
 const OUTLINE: P2[] = [
   [26, 58],
@@ -58,6 +62,7 @@ export class WordBubbles {
       { style: place, onclick: () => this.onWord(word) },
       h('span.skin', { html: bubbleShape(CREAM) }),
       h('span.skin.hot', { html: bubbleShape(PINK) }),
+      h('span.skin.gold', { html: bubbleShape(GOLD) }),
       h('span.word', null, this.g.tr(TABLE[word])),
       h('span.tags'),
     );
@@ -82,7 +87,7 @@ export class WordBubbles {
   open(): void {
     this.openedAt = performance.now();
     this.el.classList.remove('off');
-    for (const word of WORDS) this.bubbles[word].classList.remove('said', 'unsaid');
+    for (const word of WORDS) this.bubbles[word].classList.remove('said', 'unsaid', 'right', 'wrong');
     this.clearTags();
     this.allow(null);
   }
@@ -132,6 +137,19 @@ export class WordBubbles {
     this.allow(null);
     for (const word of WORDS) this.bubbles[word].classList.add(word === said ? 'said' : 'unsaid');
     this.judge(claims);
+  }
+
+  /** Now one sees which word saves the round, also if you have said the other one. */
+  reveal(said: Word, works: boolean): void {
+    const right = works ? said : OTHER[said];
+    this.bubbles[right].classList.add('right');
+    this.bubbles[OTHER[right]].classList.add('wrong');
+  }
+
+  /** From here stars can fly without coming near her face. */
+  outerEnd(word: Word): [x: number, y: number] {
+    const [x, y] = PLACES[word];
+    return [x + (word === 'mine' ? -1 : 1) * OUTWARDS, y];
   }
 
   /** These tags show whether they lie. */

@@ -66,13 +66,13 @@ export class Duel {
 
   // ------------------------------------------------------------------ what the sign says
 
-  /** What is at stake, and what else you could do. */
+  /** What is at stake, what her tags mean, and what else you could do. */
   private explain(): void {
     const { g, hud, run, words } = this.table;
     const tr = g.tr.bind(g);
     if (!canTalk(run)) return hud.say(tr(TABLE.onlyTheLetter), 'low');
     const isCertain = run.table.magic.honest;
-    const more = isCertain ? '' : advice(waysOut(this.possible), tr, getLang());
+    const more = isCertain ? tr(TABLE.untilYourNextCard) : advice(waysOut(this.possible), tr, getLang());
     hud.say(stakes(run.table, words.hasLearned, tr), 'low', more);
   }
 
