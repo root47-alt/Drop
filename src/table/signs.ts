@@ -103,10 +103,11 @@ export class Signs {
 
   /** The night is over: nothing of it follows her into the next scene, or you into the shop. */
   rest(): void {
-    const { g, strand } = this.table;
+    const { g, strand, hud } = this.table;
     this.habits = [];
     this.nerves(false);
     this.letItSnow(false);
+    hud.head.putOut();
     g.world.full = g.world.dawn = g.world.rain = 0;
     g.world.holdsOnTo = null;
     strand.touched = null;
