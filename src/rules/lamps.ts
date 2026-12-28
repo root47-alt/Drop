@@ -202,8 +202,8 @@ export const LAMPS = {
   spot: lamp({
     name: t('Spotlight', 'Reflector'),
     text: t(
-      'Catch the same part twice in a row: +12 A.',
-      'Atrapa a la misma parte dos veces seguidas: +12 A.',
+      'In one round, catch the same part twice in a row: +12 A.',
+      'En una ronda, atrapa a la misma parte dos veces seguidas: +12 A.',
     ),
     colour: 'clear',
     price: 3,

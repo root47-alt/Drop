@@ -136,7 +136,7 @@ describe('what stands on the box of a lamp is true', () => {
     expect(wattsWith('eyes', 'wings', 'antennae')).toBe(5 * (1 + 1 + 2 + 3) * 4);
   });
 
-  it('spotlight: 12 amps for the same part twice in a row', () => {
+  it('spotlight: 12 amps for the same part twice in a row, both in one round', () => {
     const run = tableWith(['spot']);
     layCards(run, 'spool', 'cat', 'key', 'cake', 'blackout');
     take(run, 'spool', 'eyes');
@@ -144,6 +144,10 @@ describe('what stands on the box of a lamp is true', () => {
     expect(run.table.meter.amps).toBe(1 + 1 + 2 + 12);
     take(run, 'key', 'wings');
     expect(run.table.meter.amps).toBe(1 + 1 + 2 + 12 + 3);
+    flip(run);
+    layCards(run, 'spool', 'cat', 'blackout');
+    take(run, 'spool', 'wings'); // the fourth lie in a row, but the first one of this round
+    expect(run.table.meter.amps).toBe(1 + 4);
   });
 
   it('grow light: 1 more volt for ever after each lie', () => {
