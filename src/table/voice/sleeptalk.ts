@@ -1,75 +1,93 @@
 /**
- * She has fallen asleep on the table and talks in her sleep: one sentence, in small letters, always true.
- * It appears on the table in front of her, in the dust from her wings. Every sentence is kept in the notebook.
+ * She has fallen asleep on the table and talks in her sleep: in small letters, always true. The more light she has had,
+ * the more she says. Each sentence appears in front of her, in the dust from her wings, and stays until you have read it.
+ * The notebook keeps all of them, and the tag of that page hangs below the sentence and counts them.
  */
-import { MUMBLES } from '../../content/mumbles.ts';
+import { COLLECTION } from '../../content/frame.ts';
+import { DEEP_FROM, MUMBLES } from '../../content/mumbles.ts';
 import { h } from '../../engine/dom.ts';
 import type { RGB } from '../../engine/gfx.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import { hearMumble } from '../../rules/books.ts';
+import type { Event } from '../../rules/model.ts';
+import { note } from '../../ui/parts.ts';
 import type { CardTable } from '../cardtable.ts';
 import { rowsOf } from './bubble.ts';
 import { lettered } from './letters.ts';
 import './sleeptalk.css';
 
-/** So many rows fit between her sleeves and the edge of the table. Longer sentences get smaller letters. */
+/** So many rows fit between her sleeves and the tag. Longer sentences get smaller letters. */
 const MOST_ROWS = 2;
-/** Seconds from word to word: she is in no hurry. */
-const PACE = 0.2;
-/** So long the whole sentence stands there: at least, and for every letter. */
-const TO_READ = { atLeast: 1.3, perLetter: 0.035 };
-/** How long it takes until the dust is blown away, in seconds. */
-const FADE = 0.7;
+/** Milliseconds from word to word: she is in no hurry. */
+const PACE_MS = 200;
+/** So long a whole sentence waits for your click. Then she goes on by herself. */
+const PATIENCE_MS = 8000;
+/** How long it takes until the dust is blown away. */
+const FADE_MS = 400;
 const DUST: RGB = [0.86, 1, 0.72];
 
-/** The sentence that she has not said for the longest time. The notebook remembers it. */
-export function nextMumble(g: Game): T {
-  const { id, write } = g.bag('mumble', MUMBLES)!;
+/** Everything that she says in this night. The deepest sentence comes last. */
+export async function talkInHerSleep(
+  table: CardTable,
+  { overload, sentences }: Extract<Event, { type: 'she flops' }>,
+): Promise<void> {
+  for (let left = sentences; left > 0; left--) await saySentence(table, left === 1 && overload >= DEEP_FROM);
+}
+
+/** The sentence that she has not said for the longest time, or a deep one. The notebook remembers it. */
+export function nextMumble(g: Game, isDeep = false): T {
+  const sentences = MUMBLES.filter(({ deep }) => deep === isDeep);
+  const { id, write } = g.bag(isDeep ? 'mumble.deep' : 'mumble', sentences)!;
   g.data.profile = hearMumble(g.data.profile, id);
   g.store();
   return write;
 }
 
-/** `more` are seconds on top, if there is something else to read at the same time. */
-export async function talkInHerSleep({ g, hud, sleeper, sounds }: CardTable, more = 0): Promise<void> {
-  const text = h('p', null, lettered(g.tr(nextMumble(g))));
-  const el = h('div.tb-asleep', null, text);
+const heard = (g: Game): number => g.data.profile.mumbles.length;
+
+/** A click writes the rest of it at once, and after the next one she goes on. */
+async function saySentence({ g, hud, sleeper, sounds }: CardTable, isDeep: boolean): Promise<void> {
+  const before = heard(g);
+  const text = h('p', null, lettered(g.tr(nextMumble(g, isDeep))));
+  const count = h('small', null, outOfAll(before));
+  const el = h('div.tb-asleep', null, text, h('div.page', null, g.tr(COLLECTION.her), count));
   hud.el.append(el);
   el.classList.toggle('long', rowsOf(text).length > MOST_ROWS);
+  note(el.querySelector('.page')!, { seed: 24, fill: '#fff3dc', drop: 5, line: 4 });
   sleeper.stir();
   sounds.hum('sleepy', 0.55);
-  const words = [...text.querySelectorAll<HTMLElement>('.w')];
-  await writeInTheDust(g, el, words, () => sleeper.mumble(), more);
+
+  g.dir.hold();
+  for (const word of text.querySelectorAll<HTMLElement>('.w')) {
+    puff(g, word);
+    sleeper.mumble();
+    await g.wait(PACE_MS / g.ui.speed);
+  }
+  if (heard(g) > before) countOneMore(g, count);
+
+  g.dir.hold();
+  await g.wait(PATIENCE_MS);
+  g.dir.hold();
+  await g.dir.tween(FADE_MS, (part) => {
+    el.style.opacity = `${1 - part}`;
+  });
   el.remove();
 }
 
-/** Word after word, and then it is gone. A click and she turns over. */
-async function writeInTheDust(
-  g: Game,
-  el: HTMLElement,
-  words: readonly HTMLElement[],
-  onWord: () => void,
-  more: number,
-): Promise<void> {
-  const letters = el.textContent!.length;
-  const read = PACE * words.length + Math.max(TO_READ.atLeast, TO_READ.perLetter * letters) + more;
-  const start = g.dir.now;
-  let written = 0;
-  await g.dir.until(() => {
-    const age = (g.dir.now - start) * g.ui.speed;
-    while (written < words.length && age >= PACE * written) {
-      puff(g, words[written++]);
-      onWord();
-    }
-    el.style.opacity = `${Math.min(1, (read + FADE - age) / FADE)}`;
-    return age > read + FADE || g.dir.hurried;
-  });
+const outOfAll = (n: number): string => ` ${n}/${MUMBLES.length}`;
+
+/** You have never heard this one before. */
+function countOneMore(g: Game, count: HTMLElement): void {
+  count.textContent = outOfAll(heard(g));
+  count.classList.add('new');
+  g.snd.sfx('pencil', { vol: 0.5 });
 }
 
+/** One word appears, and a little dust falls off its lower edge: away from her hands. */
 function puff(g: Game, word: HTMLElement): void {
   word.classList.add('in');
   const box = word.getBoundingClientRect();
   const { x, y } = g.stage.map(box.left + box.width / 2, box.bottom);
-  g.world.burst('dot', x, y, 5, DUST, { v: 60, g: -30, s: 0.35, life: 1.1 });
+  g.world.burst('star', x, y, 4, DUST, { v: 50, g: 160, s: 0.12, life: 0.8 });
 }

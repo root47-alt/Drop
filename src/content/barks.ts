@@ -9,14 +9,17 @@
  * To add a line, add an entry in one of the files below. At most 60 characters (Spanish 70), better 35.
  */
 import type { Bark } from './types.ts';
+import * as bargains from './barks/bargains.ts';
 import * as blackout from './barks/blackout.ts';
 import * as caught from './barks/caught.ts';
 import * as dealing from './barks/dealing.ts';
 import * as goodnight from './barks/goodnight.ts';
 import * as kisses from './barks/kisses.ts';
 import { firstFlare } from './barks/lamps.ts';
+import * as lastwords from './barks/lastwords.ts';
 import * as light from './barks/light.ts';
 import * as many from './barks/many.ts';
+import * as nerve from './barks/nerve.ts';
 import * as playing from './barks/playing.ts';
 import * as taking from './barks/taking.ts';
 import * as talking from './barks/talking.ts';
@@ -35,7 +38,10 @@ export const BARKS = {
   ...many,
   ...blackout,
   ...talking,
+  ...bargains,
   ...light,
+  ...nerve,
+  ...lastwords,
   ...goodnight,
   ...kisses,
   ...playing,

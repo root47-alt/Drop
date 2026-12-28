@@ -2,24 +2,25 @@
 .tb-asleep {
   position: absolute;
   left: 400px;
-  top: 918px;
+  top: 884px;
   width: 1120px;
-  height: 150px;
+  height: 194px;
   display: grid;
   place-content: center;
+  justify-items: center;
   color: #f0f8cf;
-  font: 400 64px/1.02 var(--hand);
+  font: 400 62px/1.02 var(--hand);
   text-align: center;
-  text-shadow:
-    0 0 4px var(--ink),
-    0 3px 0 var(--ink),
-    0 0 22px rgba(214, 240, 160, 0.5);
   pointer-events: none;
 }
 .tb-asleep p {
   position: relative;
   max-width: 1040px;
   text-wrap: balance;
+  text-shadow:
+    0 0 4px var(--ink),
+    0 3px 0 var(--ink),
+    0 0 22px rgba(214, 240, 160, 0.5);
 }
 .tb-asleep.long {
   font-size: 50px;
@@ -42,4 +43,27 @@
   opacity: 1;
   filter: none;
   transform: none;
+}
+
+/* The same tag hangs at the page of the notebook where she stands (collection/tabs.css). */
+.tb-asleep .page {
+  padding: 16px 34px 16px 30px;
+  background: 0 0 / 100% 100% no-repeat;
+  color: #17101f;
+  font: 400 34px/1 var(--num);
+  rotate: -1deg;
+}
+.tb-asleep small {
+  display: inline-block;
+  color: #d9155a;
+  font-size: 34px;
+  white-space: pre;
+}
+.tb-asleep small.new {
+  animation: tb-one-more 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes tb-one-more {
+  from {
+    scale: 1.7;
+  }
 }

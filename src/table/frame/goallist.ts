@@ -34,20 +34,35 @@ export function goalList(g: Game, goals: readonly Goal[], sheet: Sheet = SHEET):
 export const fitGoals = (list: HTMLElement, high: number): boolean =>
   writeSmaller(list, () => list.offsetHeight <= high);
 
-/** One line of it. What is done keeps its place, with a tick across its picture. */
-export function goalLine(g: Game, goal: Goal): HTMLElement {
+/** One line of it. What is done keeps its place, with a tick across its picture. `remark`: a word above the number. */
+export function goalLine(g: Game, goal: Goal, remark = ''): HTMLElement {
   const isDone = goal.have >= goal.need;
-  return h(
-    `p.gl-goal${isDone ? '.done' : ''}`,
-    null,
-    h('i.gl-brings', null, ...broughtBy(g, goal).map(({ picture }) => picture), isDone && tickMark()),
-    h('span', null, g.tr(DEEDS[goal.deed].text)),
+  const line = listLine(
+    [...broughtBy(g, goal).map(({ picture }) => picture), isDone && tickMark()],
+    g.tr(DEEDS[goal.deed].text),
+    remark,
     progressOf(g, goal),
   );
+  line.classList.toggle('done', isDone);
+  return line;
+}
+
+/** A picture, some words, and at the end of the line how far you are. */
+export function listLine(
+  picture: (HTMLElement | false)[],
+  text: string,
+  remark: string,
+  progress: string,
+): HTMLElement {
+  const mark = (remark || progress) && h('b', null, remark && h('em', null, remark), progress);
+  return h('p.gl-goal', null, h('i.gl-brings', null, ...picture), h('span', null, text), mark || null);
 }
 
 /** "4 of 8". A deed that is done or not done at all needs no number, and neither does one that has not begun. */
-export function progressOf(g: Game, { have, need }: Goal): HTMLElement | false {
+export function progressOf(g: Game, { have, need }: Goal): string {
   const isOnTheWay = need > 1 && have > 0 && have < need;
-  return isOnTheWay && h('b', null, g.tr(GOALS.count, { have: amount(have), need: amount(need) }));
+  return isOnTheWay ? countOf(g, have, need) : '';
 }
+
+export const countOf = (g: Game, have: number, need: number): string =>
+  g.tr(GOALS.count, { have: amount(have), need: amount(need) });

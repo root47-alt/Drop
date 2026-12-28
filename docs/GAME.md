@@ -66,13 +66,14 @@ The first time a player reaches a night, a short scene shows how she comes in: h
 | 1 | Something taps on the glass. She has come for the lamps; you come with them. |
 | 2 | Toast. "And the butter? What is the BUTTER doing?" |
 | 3 | Her foot finds the plug. In the dark she writes instead of talking, and she writes the truth. |
-| 4 | Rain. She knocks from inside your wardrobe with a smile that has run, and you paint her a new one. She wears it for that night. |
+| 4 | Rain. She knocks from inside your wardrobe with a smile that has run, and you paint her a new one. She wears it until the week is over, also in the last picture. |
 | 5 | She has been on the ceiling for a while. |
 | 6 | No power. A birthday candle, and a Lumi without a mouth. |
 | 7 | The lamps are off. She comes anyway, with the whole moon behind her, and asks first. |
 
 ## How a newcomer learns it
-There is no page to read. In the first runs one short white paper at a time says what matters right now, with an arrow to the thing it talks about, and it leaves as soon as you have chosen. Every paper comes once in a lifetime. The first six (take a card, what a tag says, volts and amps, the switch, enough light, the two words) come when they are needed, all the others wait for their turn: one in a round.
+Nobody has to read a page. In the first runs one short white paper at a time says what matters right now, with an arrow to the thing it talks about, and it leaves as soon as you have chosen. Every paper comes once in a lifetime. Those about this very moment (take a card, what a tag says, the switch, enough light, she has learned to lie, the kiss, the two words) come when they are needed; all the others wait until you have had a turn without a paper. When each one is due: `src/table/lessons/plan.ts`.
+Whoever wants to know everything at once gets it in pictures: "How it works" is a comic of five pages. She offers it before the first card ("Just deal." or "Show me how."), and the question mark in the corner opens it at any time, with the key H as well.
 The cards of the very first run are always the same (`FIRST_RUN_SEED` in `src/content/lessons.ts`). Whatever a newcomer takes first, her mouth then lies about one card, and another part of her tells the truth about the Blackout.
 
 ## What she says

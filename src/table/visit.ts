@@ -1,4 +1,5 @@
 /** How she comes in: a short scene, once for every night that a player reaches. (The scenes: src/content/visits.ts) */
+import './visit.css';
 import { BEFORE_THE_FIRST_CARD, VISITS } from '../content/visits.ts';
 import type { Game } from '../game.ts';
 import { drawMouth } from '../scenes/draw.ts';
@@ -7,10 +8,16 @@ import { hurry } from '../ui/corners.ts';
 import { cutin } from '../ui/cutin.ts';
 import { askForChoice } from './asking.ts';
 import type { CardTable } from './cardtable.ts';
+import { wearThisWeek } from './hermouth.ts';
 import { lookItUp } from './pause/howto.ts';
 
 /** Between the cold green of moonlight (1) and the warm one of lamps (0). */
 const USUAL_COLOUR = 0.5;
+
+/** From here one sees all of her, from the antennae to her arms on the table, above the narrator's words. */
+const SEAT = { x: 0, y: 80, zoom: 0.87 } as const;
+/** Her bubble hangs beside her mouth, which is a little higher from this seat. */
+const BUBBLE_TOP = 380;
 
 /** This is what stands in the save as soon as a scene has been seen, or skipped. */
 const seen = (night: number): string => `visit.${night}`;
@@ -24,17 +31,19 @@ export async function playVisit(table: CardTable, night: number): Promise<void> 
   const { g, sounds } = table;
   await toBlack(g, g.world.black ? 0 : 300);
   table.showOnlyHer();
+  const backToTheCards = leanBack(g);
   setTheStage(table);
   const skip = new SkipButton(table);
   await play(g, VISITS[night], {
     isOver: () => skip.isPressed,
     power: (isOn) => table.power(isOn ? 1 : 0),
     music: () => sounds.play(0),
-    camera: () => skip.hideWhile(() => drawMouth(g)),
+    camera: () => skip.hideWhile(() => drawHerMouth(g)),
   });
   if (night === 0 && !skip.isPressed) await offerTheRules(g);
   skip.remove();
   await toBlack(g, 260);
+  backToTheCards();
   setTheStage(table);
   g.first(seen(night));
   g.store();
@@ -50,6 +59,27 @@ async function offerTheRules(g: Game): Promise<void> {
   await play(g, theRules);
   await lookItUp(g);
   await play(g, andNow);
+}
+
+/** You draw her mouth, and she keeps it on. */
+async function drawHerMouth(g: Game): Promise<void> {
+  await drawMouth(g);
+  wearThisWeek(g, g.data.mouths.at(-1)!);
+}
+
+/** From a little further away. What comes back moves your chair to where it was. */
+function leanBack({ world, ui }: Game): () => void {
+  const usualChair = world.chair;
+  const { speech } = ui.lines;
+  const usualTop = speech.top;
+  world.chair = SEAT;
+  speech.top = BUBBLE_TOP;
+  ui.root.classList.add('visit');
+  return () => {
+    world.chair = usualChair;
+    speech.top = usualTop;
+    ui.root.classList.remove('visit');
+  };
 }
 
 /** She sits at the empty table, the lamps burn, and nothing is left of what the scene has put there. */

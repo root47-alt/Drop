@@ -1,7 +1,7 @@
 /**
  * How a newcomer learns the game: no page to read, but one short white paper at a time, at the moment when it matters.
  * It is the game that speaks here, not she, so every word is true. When each paper comes: src/table/lessons/plan.ts.
- * Everything at once, in pictures: "How it works" (frame.ts).
+ * Everything at once, in pictures: "How it works" (howto.ts).
  *
  * The test for every sentence: would somebody who has never played cards understand it at once?
  * ∿ (a lie) and ▮ (the truth) are painted like on her tags. One thing on every paper, in three short sentences at most.

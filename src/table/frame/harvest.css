@@ -1,0 +1,107 @@
+/* What a run has brought: the upper paper on the right side of the page. */
+.hv {
+  padding: 30px 36px 32px 38px;
+  color: #17101f;
+  background: 0 0 / 100% 100% no-repeat;
+  opacity: 0;
+  translate: 0 -40px;
+  rotate: -2.5deg;
+  transition: 0.3s cubic-bezier(0.3, 1.4, 0.5, 1);
+  transition-property: translate, rotate, opacity;
+}
+.hv.there {
+  opacity: 1;
+  translate: 0 0;
+  rotate: 0.6deg;
+}
+.hv h2 {
+  margin-left: 4px;
+  font: 400 48px/1 var(--num);
+  color: #4b2a86;
+}
+.hv-things {
+  display: grid;
+  gap: 6px 18px;
+  margin-top: 14px;
+}
+.hv.few {
+  --big: 84px;
+}
+.hv.some {
+  --big: 72px;
+}
+.hv.crowd {
+  --big: 84px;
+}
+.hv.some .hv-things {
+  grid-template-columns: 1fr 1fr;
+  column-gap: 10px;
+}
+.hv.some .hv-thing {
+  gap: 11px;
+}
+.hv.crowd .hv-things {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 12px 10px;
+}
+.hv.crowd .hv-thing {
+  justify-content: center;
+}
+.hv-thing {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  text-align: left;
+  opacity: 0;
+}
+.hv-thing.there {
+  opacity: 1;
+  animation: hv-pops 0.24s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+@keyframes hv-pops {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+.hv-picture {
+  position: relative;
+  flex: none;
+}
+/* The thing itself matters more than the tick, so it sits on the corner. */
+.hv-picture .fr-tick {
+  inset: 52% -10% -8% 58%;
+}
+.hv-picture :is(.fr-stamp, .fr-moon) {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+.hv-picture .fr-stamp {
+  width: max-content;
+  height: max-content;
+}
+.hv-thing.sel .hv-picture {
+  filter: var(--edge);
+}
+.hv-thing b {
+  display: block;
+  font: 400 40px/0.98 var(--num);
+}
+.hv-thing.sel b {
+  color: #d9155a;
+}
+.hv.some .hv-thing b {
+  font-size: 30px;
+}
+.hv.crowd .hv-thing > span {
+  display: none;
+}
+.hv-thing small {
+  display: block;
+  margin-top: 4px;
+  font-size: 28px;
+  line-height: 1.04;
+  color: #5d4d78;
+  text-wrap: pretty;
+}

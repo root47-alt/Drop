@@ -158,6 +158,11 @@ export class TableSounds extends HerSounds {
     this.next('jackpot', 250, { vol: 0.9 });
   }
 
+  /** The last lamp has answered, and the whole charge lies on the table. `strength`: 0 to 1. */
+  explosion(strength: number): void {
+    this.light.explosion(strength);
+  }
+
   /** The light runs into her head for `ms` milliseconds, 0 if somebody hurries. `before` and `after` are parts of what she can take: 1 is enough, and she does not giggle about it. */
   intoHerHead(before: number, after: number, ms: number): void {
     if (after === before) return this.next('no_better', 300, { vol: 0.8 });

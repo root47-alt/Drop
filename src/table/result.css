@@ -15,6 +15,20 @@
   opacity: 0;
   pointer-events: none;
 }
+/* The right side: what the run has brought, and below it what there is to do. Nothing on it ever reaches the buttons. */
+.rs-papers {
+  position: absolute;
+  left: 1340px;
+  top: 284px;
+  width: 560px;
+  height: 780px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+}
+.rs.won .rs-papers {
+  height: 650px;
+}
 .rs-buttons {
   position: absolute;
   left: 566px;
@@ -26,8 +40,15 @@
   gap: 18px;
 }
 .rs-buttons .again {
-  padding: 14px 84px 18px 40px;
-  font-size: 104px;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px 84px 22px 40px;
+  font-size: 100px;
+}
+.rs-buttons .again small {
+  margin: 0 0 0 6px;
+  font-size: 29px;
+  opacity: 1;
 }
 /* Without "Stay up" they all find room between the bill and the papers. */
 .rs.lost .rs-buttons {
@@ -66,28 +87,17 @@
   padding: 6px 76px 10px 34px;
   font-size: 42px;
 }
-/* She lies on the table: whatever she says or mumbles stands right in front of her, and the moth on "Again!" has room below. */
-.stage-ui:has(.rs.won) :is(.speech, .writing) {
-  left: 566px;
-  top: auto;
-  bottom: 190px;
-  width: 760px;
+/* She lies on the table and dreams: her words hang above her, between the lamps, and neither her hands nor a paper is below them. */
+.stage-ui:has(.rs.won) .writing {
+  left: 690px;
+  top: 56px;
+  width: 540px;
   min-height: 0;
-  padding: 12px 50px 14px;
+  padding: 12px 24px 14px;
   font-size: 40px;
   line-height: 1.06;
   text-align: center;
   text-wrap: balance;
-}
-.stage-ui:has(.rs.won) .speech {
-  transform-origin: 50% 0;
-}
-.stage-ui:has(.rs.won) .speech::before {
-  left: 350px;
-  top: -30px;
-  width: 44px;
-  height: 52px;
-  clip-path: polygon(20% 100%, 100% 100%, 70% 0);
 }
 .rs-leaves > * {
   opacity: 0;

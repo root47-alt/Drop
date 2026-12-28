@@ -4,7 +4,8 @@ import type { Ant, Body, Eyes, MouthShape, Pose, Wings } from '../content/types.
 import { shape } from './brush.ts';
 import { CORD, CORD_PICTURE } from './dangling.ts';
 import type { ReachFile, ReachTex } from './reach.ts';
-import { FACE_BOX, drawEyes, drawMouth, drawNose, lips, type EyeName, type FaceLook, type Strokes } from './face.ts';
+import { FACE_BOX, drawEyes, drawMouth, drawNose, lips, type EyeName, type FaceLook } from './face.ts';
+import type { Strokes } from './drawnmouth.ts';
 import { WingEyes } from './wingeyes.ts';
 import { CUT_ROW, isGesture, live, type Gesture, type GesturePieces, type GestureTex } from './gestures.ts';
 
@@ -46,7 +47,7 @@ const TO_THE_MIDDLE = 30, FROM_THE_CORNERS = 40;
 const AWAY = 0.05;
 /** How long a raised arm sinks before the next pose is there (seconds), and how far (units). */
 const SINKING = 0.07, LOWERED = 40;
-/** A thing between her fingers (gesture `hold`): size in units of the drawing, and the point of it that she holds, 0..1. With a `cord` it dangles from there. */
+/** A thing between her fingers (gesture `hold`): size in units of the drawing, and the point of it that she holds, 0..1. With a `cord` it dangles from there (gesture `dangle`). */
 export interface Held { tex: Tex; w: number; h: number; ax: number; ay: number; r?: number; cord?: Tex }
 
 export class Lumi {
@@ -81,7 +82,7 @@ export class Lumi {
   /** Where her eyes rest when no scene directs them, -1..1. The game lets them follow the pointer. */ follow: { x: number; y: number } | null = null;
   body: Body = 'sit';
   /** What her arms do on the picture just now, and in how many seconds they do what `hands` says. */ private handsNow: Hands = 'arms'; private changesIn = 0;
-  /** Pictures of the gestures. They arrive after the start; until then her arms stay folded. */ readonly gestures: Partial<Record<Gesture, GestureTex>> = {}; private rise = new Spring(0, 0, 300, 0.46); private since = 0; held: Held | null = null;
+  /** Pictures of the gestures. They arrive after the start; until then her arms stay folded. */ readonly gestures: Partial<Record<Gesture, GestureTex>> = {}; private rise = new Spring(0, 0, 300, 0.46); private since = 0; held: Held | null = null; /** How long she has been holding it, in seconds. */ private heldFor = 0; private heldBefore: Held | null = null;
   /** How far each hand has let go of the cards to point at one of yours, 0..1. */
   readonly away: [number, number] = [0, 0];
   /** Whoever writes a long line moves along with it: so many units to the side. */ follows = 0; private followsNow = 0;
@@ -139,6 +140,8 @@ export class Lumi {
     if (hands === this.handsNow) this.rise.to = 0;
     this.since += dt;
     this.rise.step(dt);
+    this.heldFor = this.held === this.heldBefore ? this.heldFor + dt : 0;
+    this.heldBefore = this.held;
   }
   /** Something has caught her eye: the pupils tighten. */
   focus(): void { this.pupil.kick(-3.4); }
@@ -248,15 +251,24 @@ export class Lumi {
   }
   private over(h: Hands, m: Mat): void {
     const G = this.act(h); if (!G) return; const part = (t?: Tex, p?: Piece): void => { if (t && p) this.piece(t, p, m, 1, OVER_HERSELF.has(G.h) ? 0.25 : 0.8, 0, 99, G.h, true, true); }; part(G.t.over, G.p.over);
-    const q = this.held, i = G.p.item; if (!i || !q) return; const o = { x: i[0], y: i[1] }; live(G.h, this.since, this.talkNow, i[0], i[1], o); const ex = o.x - i[0], ey = o.y - i[1]; this.warp(i[0], i[1], o); const l = this.look(0, 0.6); l.vivid = 0; for (const r of l.rims) r.hard = true;
+    if (!this.held?.cord) this.thing(G.h, G.p, G.t, m);
+  }
+  /** What she holds between her fingers, and her thumb on top of it. */
+  private thing(h: Gesture, p: GesturePieces, t: GestureTex, m: Mat): void {
+    const q = this.held, i = p.item; if (!i || !q) return; const o = { x: i[0], y: i[1] }; live(h, this.since, this.talkNow, i[0], i[1], o); const ex = o.x - i[0], ey = o.y - i[1]; this.warp(i[0], i[1], o); const l = this.look(0, 0.6); l.vivid = 0; for (const r of l.rims) r.hard = true;
     if (q.cord) this.dangle(q, q.cord, m, o.x + ex, o.y + ey + this.rise.x, l);
     else this.g.sprite(q.tex, mul(m, place(o.x + ex, o.y + ey + this.rise.x, i[2] + (q.r ?? 0), q.w / q.tex.w, q.h / q.tex.h, q.ax * q.tex.w, q.ay * q.tex.h)), l);
-    if (G.t.grip && G.p.grip) this.piece(G.t.grip, G.p.grip, m, 1, 0, 0, 99, G.h, true, true); // her thumb lies on it, without a second light on its edge
+    if (t.grip && p.grip) this.piece(t.grip, p.grip, m, 1, 0, 0, 99, h, true, true); // her thumb lies on it, without a second light on its edge
   }
-  /** It leans against the back of her wrist. It has just been taken, so it still swings, and never quite stops. */
+  /** A lamp that dangles from her hand hangs in front of the table, so it is drawn after the table. */
+  dangling(cam: Mat): void {
+    const G = this.held?.cord && this.showNow > 0.01 && this.body !== 'turn' ? this.act(this.handsNow) : null;
+    if (G) this.thing(G.h, G.p, G.t, this.matrix(cam));
+  }
+  /** It has just been taken, so it still swings, and never quite stops. */
   private dangle(thing: Held, cord: Tex, m: Mat, x: number, y: number, look: Draw): void {
-    const swing = Math.exp(-this.since * 1.1) * 0.4 * Math.sin(this.since * 6) + 0.05 * Math.sin(this.since * 2.3);
-    const turn = 0.17 + swing;
+    const s = this.heldFor;
+    const turn = Math.exp(-s * 1.1) * 0.34 * Math.sin(s * 6) + 0.045 * Math.sin(s * 2.3);
     const { tex, w, h, ax } = thing;
     const top = CORD - thing.ay * h;
     const c = CORD_PICTURE;

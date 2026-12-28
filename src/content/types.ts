@@ -38,6 +38,9 @@ export type Sight = 'table' | 'window' | 'bulbs' | 'lamp' | 'candle' | 'leaf' | 
 /** Where she is in your room. `table` = her chair, and wherever cards are dealt or she leaves she is back there by herself. `lamp` = the chair pulled up to your lamp. `window` = she stands at the window, small, and with { body: 'turn' } she looks out of it. `mirror` = there too, with { body: 'turn' } and a shut window: the dark glass shows her face, with the eyes, the mouth and the hands of her pose, and she watches you in it. `drapes` = behind your curtain, badly (first { body: 'gone' }; any other body brings her back). */
 export type Place = 'table' | 'lamp' | 'window' | 'mirror' | 'drapes';
 
+/** Where her voice comes from while nobody sees her. */
+export type Whence = 'wardrobe' | 'ceiling';
+
 export type Fx =
   /** { fx: 'leaf' } puts it there, { fx: 'no-leaf' } takes it away. Doing it twice changes nothing. It stays until then, also when the game is closed in between. */
   | Prop | `no-${Prop}`
@@ -49,6 +52,8 @@ export type Fx =
   | 'match'
   /** The rain has moved her mouth, until somebody paints a new one. */
   | 'smear'
+  /** It rains outside, until the end of the scene. */
+  | 'rain'
   /** She goes there. */
   | `to-${Place}`
   /** She shakes dust from a wing onto the table, to write in ({ write: …, on: 'table' }). She wipes it away with one arm, or with both. */
@@ -121,7 +126,7 @@ export type Sketch = 'you' | 'lamp';
 /** What goes on while a line is being typed and read: { tell: …, meanwhile: [{ at: 0.6 }, { fx: 'window-open' }] }. Nobody waits for it. Whoever reads faster gets the rest at once, so the next line always finds the room as it has to be. */
 export interface Meanwhile { meanwhile?: Stage[] }
 export type Beat =
-  | { say: T; pose?: Pose; near?: Near } & Meanwhile
+  | { say: T; pose?: Pose; near?: Near; from?: Whence } & Meanwhile
   /** `mirrored`: back to front, written from the other side. `above`: older lines on the same page. */
   | { write: T; pose?: Pose; on?: Spot; mirrored?: true; above?: T[] } & Meanwhile
   | { paper: T; pose?: Pose } & Meanwhile

@@ -4,7 +4,7 @@ import { DAILY } from '../content/daily.ts';
 import { RESULT, TITLE } from '../content/frame.ts';
 import { FIRST_RUN_SEED } from '../content/lessons.ts';
 import { afterRun, beginRun, closeBooks, counts, doneSince, keepBooks } from '../rules/books.ts';
-import { dailyOf } from '../rules/daily.ts';
+import { dailyOf, daysInARow } from '../rules/daily.ts';
 import type { DeedId } from '../rules/deeds.ts';
 import type { Run } from '../rules/model.ts';
 import { FIRST_PLAN, isNewcomer, openedBy, rangeOf, type Plan, type Profile } from '../rules/profile.ts';
@@ -21,6 +21,8 @@ import { showEnding } from './ending.ts';
 import type { BillFacts } from './frame/bill.ts';
 import { showDeedNote } from './frame/deednote.ts';
 import type { AfterRun } from './frame/nextbuttons.ts';
+import { freshSeed } from './freshnights.ts';
+import { keepOnThePhoto, paintHerMouth, putOnFreshLipstick } from './hermouth.ts';
 import { showResult } from './result.ts';
 import { showNewGoods, visitShop } from './shop.ts';
 import { startPage } from './start.ts';
@@ -38,6 +40,7 @@ export function startPlan(plan: Plan, seed?: number): Scene {
   return async (g) => {
     goDark(g);
     throwAwayRun(g);
+    putOnFreshLipstick(g);
     g.data.profile = beginRun(g.data.profile, plan);
     const gentle = isTeachingRun(g, plan);
     const { run, steps } = startInSteps(seed ?? seedFor(g, plan), { ...plan, ...rangeFor(g, plan), gentle });
@@ -53,10 +56,10 @@ export function startPlan(plan: Plan, seed?: number): Scene {
 /** Your very first run teaches the game. */
 const isTeachingRun = ({ data }: Game, plan: Plan): boolean => !plan.day && isNewcomer(data.profile);
 
-/** The cards of a day are the same for everybody, and those of a first run were chosen to teach. */
+/** The cards of a day are the same for everybody, and those of a first run were chosen to teach. All others are new. */
 function seedFor(g: Game, plan: Plan): number {
   if (plan.day) return dailyOf(plan.day).seed;
-  return isTeachingRun(g, plan) ? FIRST_RUN_SEED : Date.now() % 2 ** 31;
+  return isTeachingRun(g, plan) ? FIRST_RUN_SEED : freshSeed(g);
 }
 
 /** Goes on with the run that was saved. */
@@ -136,6 +139,7 @@ async function lightUp({ g, hud }: CardTable): Promise<void> {
 async function openTable(g: Game, run: Run): Promise<CardTable> {
   goDark(g);
   const table = await CardTable.open(g, run);
+  paintHerMouth(g);
   g.data.table = structuredClone(run);
   g.store();
   keepBooksOf(table);
@@ -205,16 +209,18 @@ function settleUp({ g, run }: CardTable): BillFacts {
   const { profile, news } = afterRun(before, run);
   g.data.profile = profile;
   if (run.phase === 'lost') g.data.table = null;
+  if (news.ending.isNew) keepOnThePhoto(g, news.ending.id);
   g.store();
-  return { run, news, foot: footOfTheBill(g, before) };
+  return { run, news, foot: footOfTheBill(g, before), isOfTheDay: !!before.running?.plan.day };
 }
 
-/** One more sentence for the bill: what this try at the run of the day was worth, or how many runs were won in a row. */
-function footOfTheBill(g: Game, before: Profile): string | null {
-  const { running } = before;
-  const { streak } = g.data.profile;
-  if (running?.plan.day) return g.tr(running.isPractice ? RESULT.practice : RESULT.firstTry);
-  return streak > 1 ? g.tr(RESULT.inARow, { n: streak }) : null;
+/** The last lines of the bill: what this try at the run of the day was worth, or how many runs were won in a row. */
+function footOfTheBill(g: Game, { running }: Profile): string[] {
+  const { streak, days } = g.data.profile;
+  if (running?.isPractice) return [g.tr(RESULT.practice)];
+  if (!running?.plan.day) return streak > 1 ? [g.tr(RESULT.inARow, { n: streak })] : [];
+  const inARow = daysInARow(days, running.plan.day);
+  return [g.tr(DAILY.thisOneCounts), ...(inARow > 1 ? [g.tr(DAILY.inARow, { n: inARow })] : [])];
 }
 
 /** Whoever leaves the result page has decided: a won run does not wait for staying up any longer. */

@@ -46,11 +46,20 @@ export const rightWord: Barks = {
       say: t("Fine! But I'm not CARRYING it home.", '¡Bueno! Pero yo no la CARGO hasta la casa.'),
       pose: HURT,
     },
+    { say: t('Fine. It goes back in the FRIDGE.', 'Bueno. De vuelta al REFRIGERADOR.'), pose: HURT },
+    {
+      say: t("How did you know THAT one? It's my favorite.", '¿Cómo supiste ESA? Es mi favorita.'),
+      pose: STARTLED,
+    },
   ],
   giggly: [
     {
       say: t("You said it so nicely. I'd have taken TWO.", 'Lo dijiste tan bonito. Me llevaba DOS.'),
       pose: SHY,
+    },
+    {
+      say: t('You win. I get the CARD. ...Wait.', 'Ganas tú. Yo me quedo la CARTA. ...Espera.'),
+      pose: LAUGHING,
     },
   ],
   dizzy: [
@@ -101,6 +110,15 @@ export const wrongWord: Barks = {
       say: t('Wrong word, sweetie. Mommy loves you ANYWAY.~', 'Esa no era, mi cielo. Mami te quiere IGUAL.~'),
       pose: BEAMING,
     },
+    { say: t('So close, sweetie. It was one of TWO.', 'Casi, mi cielo. Era una de DOS.'), pose: SMUG },
+    {
+      say: t("Mommy didn't hear that. Mommy heard GOODBYE.~", 'Mami no oyó eso. Mami oyó ADIÓS.~'),
+      pose: BEAMING,
+    },
+    {
+      say: t("And that's why we READ before we shout.", 'Por eso primero se LEE y luego se grita.'),
+      pose: STRICT,
+    },
   ],
   giggly: [
     {
@@ -119,19 +137,16 @@ export const wrongWord: Barks = {
   ],
 };
 
-/** You have no word left. */
-export const noWord: Barks = {
+/** She has taken it back once in this round. The second time she knew better. */
+export const itWorkedOnce: Barks = {
   cool: [
     {
-      say: t("Nothing to say? That's MANNERS, sweetie.~", '¿Nada que decir? Eso es EDUCACIÓN, mi cielo.~'),
+      say: t('It worked ONCE, sweetie. Mommy took notes.', 'Funcionó UNA vez, mi cielo. Mami tomó nota.'),
       pose: SMUG,
     },
     {
-      say: t(
-        "You've used up your word, lampy. They don't grow BACK.",
-        'Ya gastaste tu palabra, lamparita. No RETOÑAN.',
-      ),
-      pose: STRICT,
+      say: t('Mommy made a mistake once. That was IT.', 'Mami se equivocó una vez. Fue ESA.'),
+      pose: SMUG,
     },
     {
       say: t('Use your words, sweetie. ...Oh. You DID.', 'Usa tus palabras, mi cielo. ...Ah. Ya las USASTE.'),

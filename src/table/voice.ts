@@ -31,11 +31,8 @@ const TEMPER = 3;
 /** After a lost run the bill lies on the left side of the page. */
 const BESIDE_THE_BILL: Room = { side: 'right', isTight: false };
 
-/** The first time she talks in her sleep, a paper explains it. That takes so many seconds more. */
-const TO_READ_THE_LESSON = 2.5;
-
-/** When these begin, numbers are going to count up, and she falls silent. */
-const COUNTING: ReadonlySet<Event['type']> = new Set(['pair', 'switch', 'jackpot', 'to her head']);
+/** When these begin she falls silent: numbers are going to count up, or the lights go out. */
+const SILENT: ReadonlySet<Event['type']> = new Set(['pair', 'blackout', 'switch', 'jackpot', 'to her head']);
 
 /** The sound of her voice goes with her eyes (public/audio/manifest.json, hum). */
 const HUM: Partial<Record<NonNullable<Pose['eyes']>, string>> = {
@@ -113,7 +110,7 @@ export class Voice {
   async before(index: number): Promise<void> {
     this.index = index;
     const event = this.steps[index]?.event;
-    if (event && COUNTING.has(event.type)) this.hush();
+    if (event && SILENT.has(event.type)) this.hush();
     if (event) this.hands.before(event);
     const isHerTurn = this.planned?.at === index;
     // First she takes her lamp. Then she is asked to speak (moments/sober.ts).
@@ -132,15 +129,16 @@ export class Voice {
     await this.bubble.untilRead();
   }
 
-  /** Nobody is playing any more, so for once there is time. After the last night the result page lets her talk. */
+  /** Nobody is playing any more, so for once there is time. */
   private async saysGoodNight(): Promise<void> {
     await this.bubble.untilRead();
     if (this.isAbout('still sober')) await this.table.lessons.tell('fuse');
-    if (!this.isAbout('she flops') || this.isAbout('won')) return;
+    const flop = this.steps.map(({ event }) => event).find((event) => event.type === 'she flops');
+    if (!flop) return;
     this.table.g.dir.hold();
     const { lessons } = this.table;
-    const isNew = lessons.explain('sleep');
-    await talkInHerSleep(this.table, isNew ? TO_READ_THE_LESSON : 0);
+    lessons.explain('sleep');
+    await talkInHerSleep(this.table, flop);
     lessons.finish();
   }
 
@@ -207,6 +205,11 @@ export class Voice {
     this.speaksMeanwhile('thinking');
   }
 
+  /** The light of a whole round leaves the table, and she sees it coming. `gain`: in parts of what she can take. */
+  feels(gain: number): void {
+    this.hands.feel(gain);
+  }
+
   /** You are playing with something. */
   notices(toy: Toy): void {
     const { lessons, run } = this.table;
@@ -230,6 +233,11 @@ export class Voice {
 
   hush(): void {
     this.bubble.fold();
+  }
+
+  /** Her last word is there, and one can get the joke. */
+  untilSaid(): Promise<void> {
+    return this.bubble.untilSaid();
   }
 
   /** She has finished, and her words are gone. */

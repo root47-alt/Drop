@@ -1,0 +1,38 @@
+/* The short scenes at the start of a night. The rest of their looks: src/ui/style.css */
+
+/* What she writes into the air stands beside her and not at the edge of the room. */
+.visit .writing {
+  left: 70px;
+  top: 392px;
+  width: 520px;
+  font-size: 62px;
+  text-align: right;
+}
+
+/* Her lips from very near hang beside her face, so that her arms on the table stay whole. */
+.visit .close-up {
+  left: -40px;
+  top: 318px;
+  scale: 0.76;
+  transform-origin: 0 0;
+}
+
+/* Nobody sees her yet, so the tail of her bubble points at the place where her voice comes from. */
+.speech[data-from='wardrobe'] {
+  left: 962px;
+  top: 492px;
+}
+.speech[data-from='wardrobe']::before {
+  left: auto;
+  right: -74px;
+  transform: scaleX(-1.5) scaleY(1.2);
+}
+.speech[data-from='ceiling'] {
+  left: 650px;
+  top: 268px;
+}
+.speech[data-from='ceiling']::before {
+  left: 270px;
+  top: -50px;
+  transform: rotate(90deg);
+}

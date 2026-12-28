@@ -5,7 +5,7 @@ import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { doodlePic } from '../../ui/parts.ts';
 import type { Doodle } from '../../ui/scrawl.ts';
-import { lipstickMarks } from './drawnmouths.ts';
+import { mouthsToChoose } from './drawnmouths.ts';
 import type { Board } from './exhibit.ts';
 import type { Showcase } from './showcase.ts';
 import './sleeptalk.css';
@@ -33,7 +33,7 @@ export class SleepTalk implements Board {
     private readonly showcase: Showcase,
   ) {
     const subjects = Object.keys(SUBJECTS) as Subject[];
-    this.el.append(...subjects.map((subject) => this.row(subject)), ...lipstickMarks(g, showcase));
+    this.el.append(...subjects.map((subject) => this.row(subject)), ...mouthsToChoose(g, showcase));
     if (this.heard.length < MUMBLES.length) this.el.append(h('p', null, g.tr(COLLECTION.howToHear)));
     this.first = this.el.querySelector('.heard') ?? this.el.querySelector('button')!;
   }

@@ -1,15 +1,18 @@
 /** After her last round she is still awake. The spare fuse holds, but she takes a light home. */
+import { CORD } from '../../art/dangling.ts';
 import { TABLE } from '../../content/table.ts';
+import type { Game } from '../../game.ts';
 import type { Event, Run } from '../../rules/model.ts';
 import type { CardTable } from '../cardtable.ts';
-import { lampUrl } from '../lampart.ts';
+import { lampUrl, type LampPicture } from '../lampart.ts';
+import { inHerFingers } from '../mood.ts';
 import { payDust } from './flop.ts';
 
 type StillSober = Extract<Event, { type: 'still sober' }>;
 type TakenLamp = StillSober['takes'][number];
 
-/** Below her raised hand: there the lamp dangles by its cord. */
-const HER_HAND = [562, 610] as const;
+/** A lamp that flies over the page fills this box. (`.tb-carried` in table.css) */
+const FLYING = { w: 170, h: 220 };
 
 export async function stillSober(table: CardTable, { takes, dust }: StillSober, run: Run): Promise<void> {
   const { g, fan, partners, hud, mood, sounds, voice } = table;
@@ -36,8 +39,27 @@ async function takeHome({ g, hud, mood, sounds, strand }: CardTable, { socket, l
   const picture = strand.pictureFor(lamp);
   const from = strand.at(socket);
   strand.take(socket);
-  await hud.floats.carry(lampUrl(lamp), from, HER_HAND, 0.8);
-  if (picture) mood.showOff(picture);
+  if (picture) {
+    const { place, size } = whereItDangles(g, picture);
+    await hud.floats.carry(lampUrl(lamp), from, place, size);
+    mood.showOff(picture);
+  }
   sounds.sheTakesLamps();
   await g.wait(400);
+}
+
+/** The middle of the lamp once it hangs from her fingers, and how much smaller than a flying one it is there. */
+function whereItDangles(
+  { gfx, world }: Game,
+  picture: LampPicture,
+): { place: [number, number]; size: number } {
+  const { lumi, lumiCam } = world;
+  const { w, h, ay } = inHerFingers(gfx, picture);
+  const [x, y] = lumi.rig.gestures!.dangle!.item!;
+  const [a, b] = lumi.matrix(lumiCam);
+  const flying = picture.w * Math.min(FLYING.w / picture.w, FLYING.h / picture.h);
+  return {
+    place: lumi.at(lumiCam, x, y + CORD + (0.5 - ay) * h),
+    size: (w * Math.hypot(a, b)) / flying,
+  };
 }
