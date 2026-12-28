@@ -21,6 +21,7 @@ import { showEnding } from './ending.ts';
 import type { BillFacts } from './frame/bill.ts';
 import { showDeedNote } from './frame/deednote.ts';
 import type { AfterRun } from './frame/nextbuttons.ts';
+import { freshSeed } from './freshnights.ts';
 import { showResult } from './result.ts';
 import { showNewGoods, visitShop } from './shop.ts';
 import { startPage } from './start.ts';
@@ -53,10 +54,10 @@ export function startPlan(plan: Plan, seed?: number): Scene {
 /** Your very first run teaches the game. */
 const isTeachingRun = ({ data }: Game, plan: Plan): boolean => !plan.day && isNewcomer(data.profile);
 
-/** The cards of a day are the same for everybody, and those of a first run were chosen to teach. */
+/** The cards of a day are the same for everybody, and those of a first run were chosen to teach. All others are new. */
 function seedFor(g: Game, plan: Plan): number {
   if (plan.day) return dailyOf(plan.day).seed;
-  return isTeachingRun(g, plan) ? FIRST_RUN_SEED : Date.now() % 2 ** 31;
+  return isTeachingRun(g, plan) ? FIRST_RUN_SEED : freshSeed(g);
 }
 
 /** Goes on with the run that was saved. */

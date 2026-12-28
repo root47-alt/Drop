@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { BARKS, type Barks } from '../../src/content/barks.ts';
 import { MUMBLES, SUBJECTS } from '../../src/content/mumbles.ts';
-import { ENDLESS } from '../../src/content/nights.ts';
+import { ENDLESS, nightText, seedThatTells } from '../../src/content/nights.ts';
 import { WEEK } from '../../src/content/nights/week.ts';
 import { SHE_JUST_WON, SHE_WAKES_UP, SHE_WON, WON_WITH_TARIFF } from '../../src/content/results.ts';
 import { LAMP_IDS, PLAIN_LAMPS, type LampId } from '../../src/rules/lamps.ts';
@@ -66,9 +66,28 @@ describe('her words', () => {
 });
 
 describe('her nights and her sleep', () => {
-  it('has five versions of every night', () => {
+  it('has five versions of every night, and ten of the first, because everybody hears it most', () => {
     expect(WEEK).toHaveLength(NIGHTS);
-    for (const versions of [...WEEK, ENDLESS]) expect(versions).toHaveLength(5);
+    for (const versions of [...WEEK.slice(1), ENDLESS]) expect(versions).toHaveLength(5);
+    expect(WEEK[0]).toHaveLength(10);
+    const aboutMommy = WEEK[0].filter(({ hello }) => hello.en.includes('Mommy'));
+    expect(aboutMommy.length).toBeLessThan(WEEK[0].length / 2);
+  });
+
+  it('finds a seed for every wish, so that no greeting comes back too soon', () => {
+    const wishes = [
+      [0, 0, 0, 0, 0, 0, 0],
+      [9, 4, 4, 4, 4, 4, 4],
+      [7, 1, 0, 3, 2, 4, 1],
+    ];
+    for (const versions of wishes)
+      for (const chance of [0, 0.37, 0.999999]) {
+        const seed = seedThatTells(versions, chance);
+        expect(seed).toBeLessThan(2 ** 31);
+        versions.forEach((version, night) => {
+          expect(nightText({ seed, night, again: false })).toBe(WEEK[night][version]);
+        });
+      }
   });
 
   it('never uses the name of a mumble twice, because the notebook collects them', () => {
