@@ -2,7 +2,8 @@
 import './visit.css';
 import { BEFORE_THE_FIRST_CARD, VISITS } from '../content/visits.ts';
 import type { Game } from '../game.ts';
-import { drawMouth } from '../scenes/draw.ts';
+import { drawMouth } from '../scenes/drawing/drawmouth.ts';
+import { sayWhereItIs, showSouvenir } from '../scenes/drawing/souvenir.ts';
 import { lift, toBlack } from '../scenes/fade.ts';
 import { play } from '../scenes/play.ts';
 import { hurry } from '../ui/corners.ts';
@@ -62,8 +63,13 @@ async function offerTheRules(g: Game): Promise<void> {
 
 /** You draw her mouth, and she keeps it on. */
 async function drawHerMouth(g: Game): Promise<void> {
-  await drawMouth(g);
-  wearThisWeek(g, g.data.mouths.at(-1)!);
+  const mouth = await drawMouth(g);
+  wearThisWeek(g, mouth);
+  g.store();
+  await g.wait(400);
+  await showSouvenir(g, mouth);
+  sayWhereItIs(g);
+  await g.wait(300);
 }
 
 /** From a little further away. What comes back moves your chair to where it was. */

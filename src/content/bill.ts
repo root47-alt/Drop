@@ -15,6 +15,8 @@ export const BILL = {
   brought: t('This run brought', 'Esta partida trajo'),
   /** The first time that lamps have won a run. */
   moonForEach: t('A moon for every lamp', 'Una luna para cada lámpara'),
+  /** Above the count of a goal that begins at the start again with every run. */
+  thisRun: t('This run', 'Esta partida'),
   /** After she has taken your lamps. Then follows what it takes. */
   brighter: t('A brighter ending', 'Un final más alegre'),
   /** And after a run that was won. */

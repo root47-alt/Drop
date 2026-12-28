@@ -15,6 +15,15 @@ export interface Place {
   /** Where there is much room to the side and little below. */
   wide?: boolean;
   arrow?: Pointer;
+  /** The middles of the tags on her cards. You need them for your choice, so the paper moves aside for them. */
+  tags?: readonly Spot[];
+}
+
+export interface Box {
+  left: number;
+  top: number;
+  right: number;
+  bottom: number;
 }
 
 export interface Pointer {
@@ -49,8 +58,33 @@ const BELOW_THE_NOTE = { left: 20, top: 458 };
 const OVER_THE_NOTE = { left: 6, top: 296 };
 /** Her head is in the middle, and so are the cards that it hides from neither side. */
 const MIDDLE = 960;
+/** A tag hangs further out and higher than the middle of the strip of its card that shows. */
+const TAG = { out: 24, up: 16, half: 58 };
+/** Further out the paper would hide more than it shows: the number of the night, or the light. */
+const ASIDE_AT_MOST = 96;
 
-export function placeOf(id: LessonId, table: CardTable, moment: Moment): Place {
+export const placeOf = (id: LessonId, table: CardTable, moment: Moment): Place => ({
+  ...usualPlace(id, table, moment),
+  tags: tagsOnHerCards(table),
+});
+
+/** How far a paper beside her head has to move, so that it lies on none of the tags. */
+export function stepAside({ left, right, bottom }: Box, side: Side, tags: readonly Spot[] = []): number {
+  const under = tags.filter(([, y]) => y - TAG.half < bottom);
+  const covered = under.map(([x]) => (side === 'left' ? right - (x - TAG.half) : x + TAG.half - left));
+  const far = Math.min(ASIDE_AT_MOST, Math.max(0, ...covered));
+  return side === 'left' ? -far : far;
+}
+
+function tagsOnHerCards({ run, fan }: CardTable): Spot[] {
+  if (run.phase !== 'card') return [];
+  return run.table.claims.map(({ card }) => {
+    const [x, y] = fan.spot(card);
+    return [x + (x < MIDDLE ? -TAG.out : TAG.out), y - TAG.up];
+  });
+}
+
+function usualPlace(id: LessonId, table: CardTable, moment: Moment): Place {
   const { run, hud } = table;
   switch (id) {
     case 'take':

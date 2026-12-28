@@ -11,11 +11,13 @@ import { cap, doodlePic } from '../../ui/parts.ts';
 import { PINK } from '../../ui/scrawl.ts';
 import { onPaper } from '../frame/onpaper.ts';
 import { isWornForGood, wearForGood } from '../hermouth.ts';
+import { drawAnotherMouth } from './anothermouth.ts';
 import type { Showcase } from './showcase.ts';
 
-/** So many of them find room next to her lipstick, the newest first. */
-const MOST = 6;
 const PAPER = { width: 118, height: 98 };
+/** From one paper to the next, in pixels, as long as all of them fit into the row. */
+const APART = 110;
+const ROW = 790;
 /** Below the paper lies its shadow, so the middle is a little higher than half. */
 const MIDDLE = { x: 59, y: 46 };
 /** So large a mouth is drawn at most. */
@@ -28,16 +30,47 @@ const SHARP = 2;
 /** Null: her own lipstick. */
 type Mouth = Drawn | null;
 
-/** A row of little papers, or nothing: there is no choice before you have drawn one. */
+/** Where one looks first after drawing (../collection.ts). */
+export const THE_MOUTH_SHE_WEARS = '.co-mouth.is-kept';
+
+/** A row of little papers, or nothing: it begins with the first mouth that you have drawn, in the fourth night. */
 export function mouthsToChoose(g: Game, showcase: Showcase): HTMLElement[] {
-  const drawn = [...g.data.mouths].reverse().slice(0, MOST);
-  if (!drawn.length) return [];
-  const papers = [null, ...drawn].map((mouth, nth) => new MouthPaper(g, showcase, mouth, nth));
+  if (!g.data.mouths.length) return [];
+  const newestFirst = [...g.data.mouths].reverse();
+  const papers = [null, ...newestFirst].map((mouth, nth) => new MouthPaper(g, showcase, mouth, nth));
   const markTheChosenOne = (): void => papers.forEach((paper) => paper.mark());
   for (const paper of papers) paper.el.addEventListener('click', markTheChosenOne);
   markTheChosenOne();
-  const name = h('span', null, g.tr(COLLECTION.yourMouths));
-  return [h('div.co-subject.co-mouths', null, name, ...papers.map(({ el }) => el))];
+  const row = h(
+    'div.co-subject.co-mouths',
+    { style: `--apart: ${distance(papers.length + 1)}px` },
+    h('span', null, g.tr(COLLECTION.yourMouths)),
+    ...papers.map(({ el }) => el),
+    lipstickPaper(g, showcase),
+  );
+  return [row];
+}
+
+/** So far apart lie the papers if there are so many of them. */
+export const distance = (papers: number): number =>
+  Math.min(APART, Math.floor((ROW - PAPER.width) / (papers - 1)));
+
+/** The last paper: a click on it, and you draw her another one. */
+function lipstickPaper(g: Game, showcase: Showcase): HTMLElement {
+  const { anotherMouth, drawIt } = COLLECTION;
+  const lipstick = h('img', { src: 'art/props/lipstick_pointer.webp', alt: '' });
+  const paper = onPaper(h('button.co-mouth', { 'aria-label': g.tr(anotherMouth) }, lipstick), {
+    seed: 61,
+    drop: 5,
+    line: 4,
+    fill: PINK,
+  });
+  paper.addEventListener('pick', () => {
+    const whatToDo = h('p.co-keep', null, g.tr(drawIt), cap('ok'));
+    showcase.waitForAnotherMouth([h('h2', null, g.tr(anotherMouth)), h('hr'), whatToDo]);
+  });
+  paper.addEventListener('click', () => g.flow(drawAnotherMouth));
+  return paper;
 }
 
 class MouthPaper {

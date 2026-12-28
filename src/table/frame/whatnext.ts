@@ -16,7 +16,7 @@ import { HARDEST_TARIFF } from '../../rules/tariffs.ts';
 import { snug } from '../../ui/loud.ts';
 import { doodlePic } from '../../ui/parts.ts';
 import { inColours } from '../shop/paper.ts';
-import { aimsOf, type Aim } from './aims.ts';
+import { aimsOf, type Aim, type Remark } from './aims.ts';
 import { emptyPhoto } from './endingphoto.ts';
 import { countOf, goalLine, listLine } from './goallist.ts';
 import { moonFor } from './moon.ts';
@@ -33,6 +33,12 @@ export interface Label {
   /** What it was earned with. It gets a green tick. */
   earned?: string;
 }
+
+const REMARKS: Record<Remark, T> = {
+  close: RESULT.nearly,
+  thisRun: BILL.thisRun,
+  isNew: COUNTER.newTrick,
+};
 
 /** A name stands on one line. */
 const NAME = { high: 64, wide: 484 };
@@ -95,10 +101,9 @@ export class WhatNext {
     this.el.classList.remove('tells');
   }
 
-  private aimLine({ wasClose, isNew, ...goal }: Aim): HTMLElement {
+  private aimLine({ remark, ...goal }: Aim): HTMLElement {
     const { g } = this;
-    const remark = wasClose ? g.tr(RESULT.nearly) : isNew ? g.tr(COUNTER.newTrick) : '';
-    return goalLine(g, goal, remark);
+    return goalLine(g, goal, remark ? g.tr(REMARKS[remark]) : '');
   }
 
   /** After she has taken your lamps: what a brighter ending takes. And whoever has done everything plays for the last pictures and for the moons. */

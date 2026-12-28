@@ -191,7 +191,7 @@ export const LAMPS = {
   lipstick: lamp({
     name: t('Lipstick lamp', 'Lámpara labial'),
     text: t(
-      'At the switch: amps x2 if you caught her mouth twice this round. Three times: x3 ...',
+      'At the switch: amps x2 if you caught her mouth twice this round. Three times: x3...',
       'Atrapa a su boca dos veces en una ronda: amperes x2 al bajar el interruptor. Tres: x3...',
     ),
     colour: 'red',
@@ -269,7 +269,7 @@ export const LAMPS = {
   banker: lamp({
     name: t('Reading lamp', 'Lámpara de lectura'),
     text: t(
-      'Cards without a tag, one after the other: +3 A, then +6 A, +9 A ...',
+      'Cards without a tag, one after the other: +3 A, then +6 A, +9 A...',
       'Cartas sin papelito, una tras otra: +3 A, luego +6 A, +9 A...',
     ),
     colour: 'mint',

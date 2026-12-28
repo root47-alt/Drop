@@ -34,10 +34,10 @@ export const SHOP = {
   /** In front of what she has done all day, see `training` in nights.ts. */
   trainedWith: t('She trained with:', 'Entrenó con:'),
   sheCanTake: t('She can take', 'Aguanta'),
-  /** On the paper about one of your own lamps, until you have moved one. */
+  /** On the paper about one of your own lamps, until you have moved one: why anybody would want another order. */
   order: t(
-    'Your lamps work from left to right. You can only move them here, and it is free.',
-    'Tus lámparas funcionan de izquierda a derecha. Solo puedes moverlas aquí, y es gratis.',
+    'Your lamps work from left to right: first +4 A, then x2 gives more than the other way around. You can only move them here, and it is free.',
+    'Tus lámparas funcionan de izquierda a derecha: primero +4 A y luego x2 da más que al revés. Solo puedes moverlas aquí, y es gratis.',
   ),
   /** The price stands behind it. */
   wattPays: t('Watt pays', 'Watt te paga'),

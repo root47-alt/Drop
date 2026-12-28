@@ -72,6 +72,8 @@ The first time a player reaches a night, a short scene shows how she comes in: h
 | 6 | No power. A birthday candle, and a Lumi without a mouth. |
 | 7 | The lamps are off. She comes anyway, with the whole moon behind her, and asks first. |
 
+The mouth of the fourth night is not the last one: on her page of the collection you draw her another one whenever you like, or give her own lipstick back to her. What she wears there she wears in every run.
+
 ## How a newcomer learns it
 Nobody has to read a page. In the first runs one short white paper at a time says what matters right now, with an arrow to the thing it talks about, and it leaves as soon as you have chosen. Every paper comes once in a lifetime. Those about this very moment (take a card, what a tag says, the switch, enough light, she has learned to lie, the kiss, the two words) come when they are needed; all the others wait until you have had a turn without a paper. When each one is due: `src/table/lessons/plan.ts`.
 Whoever wants to know everything at once gets it in pictures: "How it works" is a comic of five pages. She offers it before the first card ("Just deal." or "Show me how."), and the question mark in the corner opens it at any time, with the key H as well.
@@ -160,7 +162,7 @@ Look at it: `?table=7` starts a run with seed 7. `&auto=reader` lets a robot pla
 Good human players are about as strong as `builder` and `expert`.
 
 - `node tools/run/measure.ts 200 builder expert tariff=3` who wins how often, night by night. `limits=60,240,...` tries other limits, `start=birthday` another string, `measure.ts 400 lamps` compares runs with and without every lamp
-- `node tools/run/lamps.ts` what every lamp is worth in strings that people really hang up, against a plain bulb
+- `node tools/run/lamps.ts 40` what every lamp is worth in strings that people really hang up, against a plain bulb (`tariff=4`: some lamps like two house rules every night)
 - `node tools/run/picks.ts 100 builder` which lamps good buyers take when they can pay them, and how often they win with them: is a price right?
 - `node tools/run/strings.ts` searches for strings of lamps that are far too strong
 - `node tools/run/rounds.ts 40 builder` risks, words, how fast the light grows, and how often a night is won before the last card

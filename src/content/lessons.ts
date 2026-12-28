@@ -74,13 +74,13 @@ export const LESSONS = {
   // ---------------------------------------------------------------- her lies grow
   /** On the first night only her mouth has lies of its own (src/rules/slips.ts). */
   learned: t(
-    'She has learned to lie! Look how many lies ∿ she has now. And careful: her mouth knows a truth ▮, too.',
-    '¡Ya aprendió a mentir! Mira cuántas mentiras ∿ tiene ahora. Y cuidado: su boca ya sabe una verdad ▮.',
+    'She lies more now: look at all these ∿! And careful: her mouth knows a truth ▮, too.',
+    'Ahora miente más: ¡mira cuántas ∿! Y cuidado: su boca ya sabe una verdad ▮.',
   ),
   /** `more` is the same sentence as on the lamp: her antennae have one more lie. */
   tempt: t(
-    'See the little sign on this lamp? {more} The more she lies, the more you can catch.',
-    '¿Ves el signo de esta lámpara? {more} Mientras más mienta, más puedes atrapar.',
+    'See the little sign on this lamp? {more} More for you to catch!',
+    '¿Ves el signo de esta lámpara? {more} ¡Más para atrapar!',
   ),
 
   // ---------------------------------------------------------------- when you hold the Blackout

@@ -94,7 +94,8 @@ const aboutTheSwitch = (run: Run): string =>
 /** A trick that has been used and waits for its moment, or the umbrella that hangs over the next Blackout. */
 function aboutTheBadge(badge: HTMLElement): Thing {
   const what = badge.dataset.what as Waiting;
-  const { name, text } = what === 'umbrella' ? stickerKind(what) : trickKind(what);
+  const { name, text } =
+    what === 'umbrella' ? { ...stickerKind(what), text: EXPLAIN.umbrellaIsUp } : trickKind(what);
   const says = `${tr(name)}: ${tr(text)}`;
   return { place: 'charge', at: badge, side: 'left', way: 'right', text: () => says };
 }

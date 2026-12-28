@@ -1,4 +1,4 @@
-/* Drawing her mouth (draw.ts): the buttons below, the lipstick that is left, and the one in your hand. */
+/* Drawing her mouth (drawmouth.ts): the buttons below, the lipstick that is left, and the one in your hand. */
 .lipbar {
   position: absolute;
   left: 0;
@@ -86,10 +86,19 @@
   top: -11.5px;
   width: 130.5px;
 }
-html.painting:not(:has(.hushed)),
-html.painting:not(:has(.hushed)) * {
+html:has(.tm-lipstick.on):not(:has(.hushed)),
+html:has(.tm-lipstick.on):not(:has(.hushed)) * {
   cursor: none !important;
 }
-html.painting button {
+html:has(.tm-lipstick.on) button {
   cursor: pointer !important;
+}
+
+/* Where nobody has to draw her a mouth: the way back, in the same place as on the other pages. */
+.dm-back {
+  position: absolute;
+  left: 34px;
+  bottom: 14px;
+  min-height: 74px;
+  font-size: 44px;
 }
