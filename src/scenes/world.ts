@@ -823,6 +823,7 @@ export class World {
     lumi.armsUp = this.desk.to > 0 || this.things.has('plate');
     lumi.apart = [...this.cards.values()].some(({ zone }) => zone === 'held') ? 1 : 0;
     const writesAt = dustWriting.fingertip?.[0] ?? null;
+    lumi.rightArmWorks = writesAt !== null || arms.busy;
     lumi.follows = arms.lean(this.desk.to > 0 ? writesAt : null);
     const looksAt = arms.eye ?? (writesAt === null ? null : clamp((writesAt - W / 2) / 560, -1, 1));
     lumi.glance = this.outside || looksAt === null ? null : { x: looksAt, y: 1.3 };

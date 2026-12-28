@@ -47,6 +47,9 @@ interface Parts<Picture> {
   cardsR: Picture;
   nearL: Picture;
   nearR: Picture;
+  /** Her sleeves hang down and her hands are in her lap, below the edge of the table: both, or only the left one while the right arm works. */
+  lap: Picture;
+  lapLeft: Picture;
   wing: Picture;
   ant: Picture;
 }
@@ -174,6 +177,8 @@ export class Lumi {
   held: Held | null = null;
   /** Her folded arms leave the table, because she needs the place. */
   armsUp = false;
+  /** Her right arm writes or wipes, so it does not hang at her side. */
+  rightArmWorks = false;
   /** How far each hand has let go of the cards, 0 to 1. */
   readonly away: [number, number] = [0, 0];
   /** 1: her hands do not close around a fan, but hold one big card at its lower corners. */
@@ -736,12 +741,13 @@ export class Lumi {
 
   private drawTrunk(m: Mat): void {
     const { act, tex, rig, handsNow } = this;
-    if (act) {
-      this.piece(act.tex.low, act.pieces.low, m, { gesture: act.gesture });
-      this.piece(tex.arms, rig.arms, m, { rows: CUT_ROW }); // the upper picture hides the seam and the light on it
-    } else if (this.hang) this.piece(tex.fan, rig.fan, m);
-    else if (handsNow === 'arms' || isGesture(handsNow)) this.piece(tex.arms, rig.arms, m);
-    else this.piece(tex.body, rig.body, m);
+    const lap = this.rightArmWorks ? 'lapLeft' : 'lap';
+    if (this.hang) return this.piece(tex.fan, rig.fan, m);
+    if (handsNow === 'cards') return this.piece(tex.body, rig.body, m);
+    if (act) this.piece(act.tex.low, act.pieces.low, m, { gesture: act.gesture });
+    else if (handsNow === 'none') this.piece(tex[lap], rig[lap], m);
+    else return this.piece(tex.arms, rig.arms, m);
+    this.piece(tex.arms, rig.arms, m, { rows: CUT_ROW }); // the upper picture hides the seam and the light on it
   }
 
   private drawFace(m: Mat): void {

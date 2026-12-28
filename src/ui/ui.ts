@@ -89,6 +89,8 @@ export class Ui {
   reset(): void {
     this.root.classList.remove('visit');
     this.hush();
+    // At once: fading out they would jump to where the next page has its bubble, across her face.
+    for (const { el } of this.voices) for (const fade of el.getAnimations()) fade.finish();
     this.waiter = null;
     this.pick = null;
     for (const layer of [this.layer, this.hud, this.top]) clear(layer);

@@ -3,7 +3,7 @@
  * It never says anything about the cards, and in the dark it stays away: nobody can see her mouth there.
  */
 import { stroke, type P2 } from '../art/brush.ts';
-import { OPEN, paintDrawnMouth } from '../art/drawnmouth.ts';
+import { paintDrawnMouth } from '../art/drawnmouth.ts';
 import { LIP } from '../art/face.ts';
 import { BIG_LIP_PX, BIG_LIP_SHEET } from '../art/lipsheet.ts';
 import { bitmap } from '../art/load.ts';
@@ -22,7 +22,14 @@ const POSES: Record<Near, readonly [Lips, Lips, Lips]> = {
 const WIDTH = 960;
 const HEIGHT = 452;
 /** Where the middle of her mouth is on it. */
-const MOUTH = { x: 480, y: 214 };
+const MOUTH = { x: 480, y: 214, zoom: 1 };
+/**
+ * A mouth that you drew stays a line here and never opens: without her face around it nobody knows what a dark hole in any shape is meant to be.
+ * It is shown from a step further back, so that her nose is in the picture.
+ */
+const DRAWN = { x: 505, y: 236, zoom: 0.89 };
+/** It is a little smaller than on her face, so that a deep one fits, and gets so much taller while she speaks. */
+const DRAWN_SIZE = { still: 0.86, speaking: 0.16 };
 /** So many pixels of the panel for one pixel of the painted chin, and for one unit of her drawing. */
 const CHIN_SIZE = 1.98;
 const UNIT = 5.5;
@@ -111,8 +118,9 @@ class LipPanel {
     pen.save();
     this.fillPanel('#fffffe', 0);
     pen.clip();
-    const nearer = 1 + Math.min(1, this.age / 2.6) * 0.05;
-    pen.translate(MOUTH.x, MOUTH.y);
+    const { x, y, zoom } = this.g.world.lumi.drawn?.length ? DRAWN : MOUTH;
+    const nearer = zoom * (1 + Math.min(1, this.age / 2.6) * 0.05);
+    pen.translate(x, y);
     pen.scale(nearer, nearer);
     pen.drawImage(this.chin, -264 * CHIN_SIZE, -123 * CHIN_SIZE, 512 * CHIN_SIZE, 240 * CHIN_SIZE);
     this.drawBlush(-396, -146, nth);
@@ -151,14 +159,15 @@ class LipPanel {
   private drawMouth(nth: number): void {
     const { near, pen } = this;
     const { drawn, talkLevel } = this.g.world.lumi;
-    const pose = talkLevel < 0.2 ? 0 : talkLevel < 0.56 ? 1 : 2;
     if (drawn?.length) {
-      // A mouth that you drew, in units of her drawing: there its middle is at 566, 456.
-      pen.scale(UNIT, UNIT);
-      pen.translate(-566, -456);
-      paintDrawnMouth(pen, drawn, { shape: near, open: OPEN[pose], color: LIP, seed: nth });
+      // In units of her drawing: there its middle is at 566, 454.
+      const size = UNIT * DRAWN_SIZE.still;
+      pen.scale(size, size * (1 + DRAWN_SIZE.speaking * talkLevel));
+      pen.translate(-566, -454);
+      paintDrawnMouth(pen, drawn, { shape: near, open: 0, color: LIP, seed: nth });
       return;
     }
+    const pose = talkLevel < 0.2 ? 0 : talkLevel < 0.56 ? 1 : 2;
     const [x, y, width, height, left, top] = BIG_LIP_SHEET[POSES[near][pose]];
     const size = UNIT / BIG_LIP_PX;
     pen.imageSmoothingQuality = 'high';

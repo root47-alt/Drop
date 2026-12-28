@@ -36,8 +36,8 @@ export async function collectionPage(g: Game): Promise<void> {
   g.flow((game) => title(game, 'collection'));
 }
 
-/** She sits far to the right, so that the wall gets most of the picture. */
-const SEAT = [-701, 20, 0.9] as const;
+/** She sits far to the right, so that the wall gets most of the picture, and far enough back that her elbows rest above the paper. */
+const SEAT = [-803, 134, 0.8] as const;
 
 type BoardMaker = new (g: Game, showcase: Showcase) => Board;
 const BOARDS: Record<PageId, BoardMaker> = {
