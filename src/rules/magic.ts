@@ -125,7 +125,7 @@ export type Reason =
   | 'no Blackout yet'
   | 'you hold the Blackout'
   | 'every tag is true'
-  | 'every part points'
+  | 'nobody else can point'
   | 'nobody points'
   | 'you see the lies'
   | 'sugar is in'
@@ -133,8 +133,8 @@ export type Reason =
   | 'glass fuse'
   | 'cord is in'
   | 'all lamps are lit'
-  | 'no pair yet'
-  | 'no kiss yet'
+  | 'no pair'
+  | 'no kiss'
   | 'no other lamp to kiss';
 
 export function reasonAgainst(run: Run, trick: TrickId): Reason | null {
@@ -148,7 +148,7 @@ type Reasons = Partial<Record<TrickId, (run: Run) => Reason | null | false>>;
 const REASONS: Reasons = {
   photo: (run) =>
     (run.table.magic.honest && 'every tag is true') ||
-    (run.table.claims.length >= speakingParts(run).length && 'every part points'),
+    (run.table.claims.length >= speakingParts(run).length && 'nobody else can point'),
   magnifier: ({ table: { magic, claims } }) =>
     (magic.honest && 'every tag is true') ||
     (magic.seesLies && 'you see the lies') ||
@@ -157,9 +157,9 @@ const REASONS: Reasons = {
   gloves: (run) => (run.table.magic.safe && 'gloves are on') || (isLit(run, 'fuse') && 'glass fuse'),
   cord: ({ table }) => table.magic.nextPairCounts > 1 && 'cord is in',
   box: ({ sockets }) => !sockets.some((lamp) => lamp?.dark) && 'all lamps are lit',
-  alarm: ({ table }) => !table.onTable.length && 'no pair yet',
+  alarm: ({ table }) => !table.onTable.length && 'no pair',
   lipstick: (run) =>
-    (!run.table.kissed.length && 'no kiss yet') || (!lampsToKiss(run).length && 'no other lamp to kiss'),
+    (!run.table.kissed.length && 'no kiss') || (!lampsToKiss(run).length && 'no other lamp to kiss'),
 };
 
 /** Lamps to which her kiss can move. */

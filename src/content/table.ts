@@ -14,7 +14,7 @@ export const NOT_NOW: Record<Reason, T> = {
     'Not now: every tag is true until your next card.',
     'Ahora no: hasta tu próxima carta, todos los papelitos dicen la verdad.',
   ),
-  'every part points': t('Not now: every part is pointing already.', 'Ahora no: ya están señalando todas.'),
+  'nobody else can point': t('Not now: nobody else can point.', 'Ahora no: nadie más puede señalar.'),
   'nobody points': t('Not now: nobody is pointing.', 'Ahora no: nadie está señalando.'),
   'you see the lies': t(
     'Not now: you can already see which tags lie.',
@@ -25,8 +25,11 @@ export const NOT_NOW: Record<Reason, T> = {
   'glass fuse': t('Your glass fuse does the same.', 'Tu fusible de vidrio hace lo mismo.'),
   'cord is in': t('One is waiting for your next pair already.', 'Ya hay una esperando tu próximo par.'),
   'all lamps are lit': t('Not now: none of your lamps is out.', 'Ahora no: ninguna está apagada.'),
-  'no pair yet': t('Not now: you have no pair yet.', 'Ahora no: todavía no tienes ningún par.'),
-  'no kiss yet': t('Not now: she has not kissed any lamp.', 'Ahora no: no ha besado ninguna lámpara.'),
+  'no pair': t('Not now: you have no pair.', 'Ahora no: no tienes ningún par.'),
+  'no kiss': t(
+    'Not now: none of your lamps has her kiss.',
+    'Ahora no: ninguna de tus lámparas tiene su beso.',
+  ),
   'no other lamp to kiss': t(
     'Not now: there is no other lamp for her kiss.',
     'Ahora no: no hay otra lámpara para su beso.',
