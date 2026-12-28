@@ -197,6 +197,7 @@ const THE_SOCKET: readonly Beat[] = [
 /** The rain has moved her smile, and you paint the new one. */
 const THE_WARDROBE: readonly Beat[] = [
   { pose: { body: 'gone' } },
+  { fx: 'rain' },
   { fx: 'thunder' },
   {
     tell: t(
@@ -215,6 +216,7 @@ const THE_WARDROBE: readonly Beat[] = [
   },
   {
     say: t('Mommy IS in. Mommy would like to come OUT.', 'Mami ya está ADENTRO. Ahora quisiera SALIR.'),
+    from: 'wardrobe',
   },
   { fx: 'door' },
   { fx: 'smear' },
@@ -282,6 +284,7 @@ const THE_CEILING: readonly Beat[] = [
       "LAMPY!~ ...Don't turn around. Mommy's making an ENTRANCE.",
       '¡LAMPARITA!~ ...No voltees. Mami está haciendo su ENTRADA.',
     ),
+    from: 'ceiling',
   },
   { fx: 'hang' },
   { pose: { body: 'sit', eyes: 'sly', mouth: 'smile', ant: 'droop', wings: 'droop' }, ms: 900 },

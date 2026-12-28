@@ -1,5 +1,7 @@
 /** How she comes in: a short scene, once for every night that a player reaches. (The scenes: src/content/visits.ts) */
+import './visit.css';
 import { VISITS } from '../content/visits.ts';
+import type { Game } from '../game.ts';
 import { drawMouth } from '../scenes/draw.ts';
 import { lift, play, toBlack } from '../scenes/play.ts';
 import { hurry } from '../ui/corners.ts';
@@ -9,6 +11,11 @@ import type { CardTable } from './cardtable.ts';
 
 /** Between the cold green of moonlight (1) and the warm one of lamps (0). */
 const USUAL_COLOUR = 0.5;
+
+/** From here one sees all of her, from the antennae to her arms on the table, above the narrator's words. */
+const SEAT = { x: 0, y: 80, zoom: 0.87 } as const;
+/** Her bubble hangs beside her mouth, which is a little higher from this seat. */
+const BUBBLE_TOP = 380;
 
 /** This is what stands in the save as soon as a scene has been seen, or skipped. */
 const seen = (night: number): string => `visit.${night}`;
@@ -22,6 +29,7 @@ export async function playVisit(table: CardTable, night: number): Promise<void> 
   const { g, sounds } = table;
   await toBlack(g, g.world.black ? 0 : 300);
   table.showOnlyHer();
+  const backToTheCards = leanBack(g);
   setTheStage(table);
   const skip = new SkipButton(table);
   await play(g, VISITS[night], {
@@ -32,10 +40,26 @@ export async function playVisit(table: CardTable, night: number): Promise<void> 
   });
   skip.remove();
   await toBlack(g, 260);
+  backToTheCards();
   setTheStage(table);
   g.first(seen(night));
   g.store();
   await lift(g, 320);
+}
+
+/** From a little further away. What comes back moves your chair to where it was. */
+function leanBack({ world, ui }: Game): () => void {
+  const usualChair = world.chair;
+  const { speech } = ui.lines;
+  const usualTop = speech.top;
+  world.chair = SEAT;
+  speech.top = BUBBLE_TOP;
+  ui.root.classList.add('visit');
+  return () => {
+    world.chair = usualChair;
+    speech.top = usualTop;
+    ui.root.classList.remove('visit');
+  };
 }
 
 /** She sits at the empty table, the lamps burn, and nothing is left of what the scene has put there. */

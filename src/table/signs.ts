@@ -11,6 +11,7 @@ import { pairsBeforeTheSwitch } from '../rules/round.ts';
 import { Snow } from '../scenes/snow.ts';
 import { GLASS } from '../scenes/world.ts';
 import type { CardTable } from './cardtable.ts';
+import { weatherOf } from './weather.ts';
 
 /** The power that is left while the contact is loose. */
 const LOOSE_CONTACT = 0.12;
@@ -63,8 +64,14 @@ export class Signs {
     g.world.full = isTonight('fullMoon') ? 1 : 0;
     g.world.dawn = isTonight('hurry') ? DAWN : 0;
     strand.touched = isTonight('stickyFinger') ? 0 : null;
-    this.letItSnow(isTonight('coldStart'));
+    this.showTheWeather(run);
     this.contact(!isDarkCard(run));
+  }
+
+  private showTheWeather(run: Run): void {
+    const weather = weatherOf(run);
+    this.table.g.world.rain = weather === 'rain' ? 1 : 0;
+    this.letItSnow(weather === 'snow');
   }
 
   /** The night in which nothing starts for free is a cold one. */
@@ -80,7 +87,7 @@ export class Signs {
     const { g, strand } = this.table;
     this.habits = [];
     this.letItSnow(false);
-    g.world.full = g.world.dawn = 0;
+    g.world.full = g.world.dawn = g.world.rain = 0;
     g.world.holdsOnTo = null;
     strand.touched = null;
   }

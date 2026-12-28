@@ -3,11 +3,15 @@ import type { Sound } from '../engine/audio.ts';
 import type { Run } from '../rules/model.ts';
 import { doorFor, pieceFor, type Piece } from './pieces.ts';
 import { LAYERS, LEAVING, levelsOf, mixFor, onTiptoe, withHerHum, type Mix } from './tipsy.ts';
+import { weatherOf } from './weather.ts';
 
 /** So much faster or slower the turntable runs when she leans to one side. */
 const LEAN = 0.09;
 /** Once her head has arrived there is one breath of silence. The night comes in through the window in so many seconds. */
 const NIGHT_COMES_IN = 0.9;
+
+/** So loud is the rain at the window, under the music. */
+const RAIN = 0.45;
 
 /** What the music has to know about a run. */
 export type RunInMusic = Pick<Run, 'night' | 'again' | 'tonight'>;
@@ -24,7 +28,11 @@ export class NightMusic {
   ) {}
 
   private get night(): number {
-    return this.run.night === this.nightOver ? this.run.night + 1 : this.run.night;
+    return this.isNightOver ? this.run.night + 1 : this.run.night;
+  }
+
+  private get isNightOver(): boolean {
+    return this.run.night === this.nightOver;
   }
 
   /** The lamps play in the key of this piece. */
@@ -35,7 +43,8 @@ export class NightMusic {
   /** `dizzy` is 0 as long as she is cool, and 4 when she can hardly hold her cards. */
   play(dizzy: number): void {
     this.dizzy = dizzy;
-    this.snd.ambience(null, undefined, 0.8);
+    const isRaining = weatherOf(this.run) === 'rain' && !this.isNightOver;
+    this.snd.ambience(isRaining ? 'rain' : null, { all: RAIN }, 0.8);
     this.follow(1.2);
     this.backToSpeed();
   }
