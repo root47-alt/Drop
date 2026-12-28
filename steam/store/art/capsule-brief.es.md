@@ -1,87 +1,55 @@
-# Portada: instrucciones para quien la ilustre
+# La portada, pintada otra vez por una persona
 
-*Manda todo lo que está arriba de la línea "Para ti". Lo de abajo es solo tuyo.*
+**Este archivo no te hace falta.** La portada está terminada, en todos los tamaños que pide Steam: [`pictures/README.md`](pictures/README.md). Úsalo solo si quieres que un ilustrador o una ilustradora la pinte de nuevo.
 
-**El juego.** MOTH GIRL BLACKOUT es una comedia de cartas, chiquita, para Steam. Lumi, una mujer polilla de 26 años, entra por tu ventana a las 3 de la mañana, saluda a tu lámpara y reparte. No sabe disimular. Cuando pierdes, te apaga los focos a besos. El tono: con la luz encendida, un encanto; a oscuras, la verdad. Primero da risa, después inquieta un poquito. Terror, nunca.
-
-## La imagen
-
-Lumi se asoma por una ventana oscura. A la izquierda, a la altura de sus ojos, cuelga un foco sin pantalla que le ilumina la cara desde ahí. Sostiene un abanico de cartas violeta oscuro delante de la boca. **Mira el foco, no a nosotros**, y las antenas también apuntan hacia él. Atrás está la luna, grande y fría, y ella le da la espalda. Ese es el chiste de todo el juego: el foco, los ojos, la luna ignorada.
-
-- La parte de abajo de la cara va detrás de las cartas en todas las versiones. Es importante para la historia.
-- Los ojos y las antenas son las formas más fuertes. Las alas la enmarcan y se pueden salir del cuadro.
-- Una sola fuente de luz. Lo que el foco no toca se hunde en violeta oscuro.
-- El foco va en su propia capa. En las versiones con título, la O encendida ocupa su lugar: ella mira el título como si fuera la lámpara.
-
-**Lumi:** cara de adulta, manos de adulta, alta. Pelo largo color menta pálida con sombras en negro de tinta. Ojos rosa fuerte con una espiral, un lunar, un broche negro en forma de media luna. Antenas grandes de plumas, rosa fuerte. Alas entre crema y verde pálido, un punto negro dentro de un anillo rosa, colas largas que se enroscan. Vestido negro largo, forro rosa, cintura con cordones, cuello y puños de encaje blanco grisáceo, un listón rosa con un cascabel dorado. Todo cerrado.
-
-**Estilo:** línea de tinta suelta y dispareja, negros llenos, color plano, casi nada difuminado.
-
-## Colores
-
-| Cuánto | Colores |
-|---|---|
-| 60% oscuro | `#0b0712` tinta, `#1a1033` noche, `#4b2a86` violeta |
-| 25% pálido | `#dfe5c8` menta, `#fff3dc` crema |
-| 10% ruidoso | `#ff3d8b` ojos y antenas, `#ff2f6e` labial |
-| 5% cálido | `#ffc861`, solo el foco y lo que toca |
-
-## Lo que se tiene que entender en chiquito
-
-| Ancho | Se tiene que reconocer |
-|---|---|
-| 120 píxeles, la portada chica | el título en dos líneas, nada más |
-| 230 a 300 píxeles, tu imagen en una lista | título, dos ojos rosas, un foco amarillo |
-| 460 píxeles | las cartas, las antenas, la mirada hacia el foco |
-
-**El título ya está listo.** Es el del juego: `MOTH GIRL` en rosa arriba de `BLACKOUT` en crema, letras góticas, y la O es un foco encendido con alas de polilla atrás. Lo probamos a 120 píxeles y se lee. Te lo damos en SVG y en PNG transparente, encendido y apagado. Déjale un lugar tranquilo y oscuro: la mitad izquierda de la imagen horizontal, el tercio de abajo de la vertical.
-
-## Lo que necesitamos de vuelta
-
-| Pieza | Tamaño para pintar | Para qué |
-|---|---|---|
-| 1. Horizontal, **sin título adentro** | 3840 x 1240, todo lo importante dentro del centro, 860 x 380 | *library hero*, encabezado de eventos |
-| 2. La misma imagen, más cerrada | 2464 x 1412, Lumi a la derecha, lugar para el título a la izquierda | *main* 1232 x 706, *header* y *library header* 920 x 430, portada de eventos 800 x 450 |
-| 3. Vertical | 1800 x 2700, cara en la mitad de arriba, lugar para el título abajo | *library* 600 x 900, *vertical* 748 x 896 |
-
-Capas (PSD o KRA): fondo, luna, Lumi, cartas y manos, foco, resplandor del foco. Los tamaños los recortamos nosotros.
-
-**Esto lo hacemos nosotros con el título:** la portada chica (462 x 174; Steam la reduce a 184 x 69 y 120 x 45), el *library logo* (PNG transparente, 1280 de ancho) y el icono (icono de la app 184 x 184 JPG, acceso directo 256 x 256).
-
-## Por favor, esto no
-
-- Ningún otro texto: ni frases de prensa, ni premios, ni fechas, ni flechas. Steam lo rechaza.
-- Sin sangre, sin dientes amenazantes, sin más piel que cara, cuello y manos.
-- Que nadie la confunda con una niña, ni en el tamaño más chico.
-- Sin botellas, copas, cigarros, fichas de póker, vitrales, cruces ni costuras en el vestido.
-- Nada sacado de un personaje o un juego que ya exista.
-- Sin IA generativa, tampoco para un boceto.
-
-**Lo que te damos:** el título, imágenes grandes de Lumi tomadas del juego, el cuarto, la ventana, dos cartas, cinco capturas y respuesta en menos de un día.
+En ese caso, manda todo lo que está entre las dos líneas largas, junto con `pictures/main_1232x706.png`, `pictures/library_hero_3840x1240.png` y el título de la carpeta `logo/`.
 
 ---
 
-# Para ti
+**El juego.** MOTH GIRL BLACKOUT es una comedia de cartas para Steam. Lumi, una mujer polilla de 26 años, se mete por tu ventana a las 3 de la mañana y reparte las cartas. Partes de ella juran que una carta es la mala, y algunas mienten. Tono: con la luz prendida, un encanto; a oscuras, la verdad. Da risa, inquieta un poco, nunca es terror.
 
-**El título en archivos** está en `logo/`: SVG y PNG transparente (4440 px de ancho), prendido, apagado, y prendido colgando de su cable. `node tools/logo.mjs` los vuelve a hacer a partir del dibujo del propio juego.
+**La imagen.** Ya hay una portada terminada, va adjunta. Queremos que la pinte una persona, con su propio trazo y con la misma idea: Lumi está sentada a una mesa oscura y tiene un abanico de cartas violeta oscuro delante de la boca. Una sonrisa enorme, pintada, cruza el reverso de las cartas. Ella no nos mira a nosotros. Mira el foco prendido del título.
 
-## Precio y tiempo
+**Lo que se tiene que quedar**
 
-- **Entre 400 y 1,000 dólares** por el paquete completo es justo para alguien con experiencia en portadas de juegos. Nuestro título ya está listo, así que la mitad baja de ese rango es un buen punto de partida. Los especialistas conocidos cobran hasta 5,000.
-- Por menos de 150, cuidado. Pide ver el boceto y las capas.
-- De dos a cuatro semanas.
-- Paga en tres partes: al empezar, después del boceto a color y al final.
-- Tres vueltas: tres bocetos chicos; un boceto a color, visto a 230 y a 460 píxeles; la versión final.
-- Por escrito, basta un correo: todos los derechos para usarla en el juego, las tiendas y la publicidad, en todo el mundo y para siempre; quien la pintó puede mostrarla cuando nuestra página sea pública; su nombre en los créditos como lo pida; sin IA generativa.
+- La sonrisa está en las cartas, y su boca de verdad queda escondida detrás. La boca es la parte de ella que más miente.
+- Los ojos van al foco.
+- Una mujer adulta, alta, con manos de adulta: dos brazos, dos manos, cinco dedos en cada una, uñas negras.
+- Pelo largo, menta pálido, con sombras negras de tinta; ojos rosas con espiral; un broche negro en forma de luna creciente; antenas grandes y rosas, como plumas; alas crema y verde pálido con un punto negro y un anillo rosa.
+- Su vestido negro largo con puños de encaje blanco, cerrado.
+- Líneas de tinta sueltas, negros sólidos, color plano.
 
-Dónde buscar: portafolios con las palabras "game cover", "key art" o "capsule art". O escribe a gente que hace juegos chicos con portadas que te gusten y pregunta quién las pintó.
+**Colores:** rosa `#ff3d8b`, tinta `#07050b`, noche `#1a1033`, violeta `#4b2a86`, menta `#dfe5c8`, crema `#fff3dc`. El amarillo `#ffc861` es solo del foco.
 
-¿No hay presupuesto? Entonces la portada se arma con las imágenes del juego. Funciona, y el aviso de IA ya lo cubre.
+**Qué necesitamos**
 
-## Primer mensaje
+1. Horizontal, sin el título: 3840 x 1240, todo lo importante dentro de los 860 x 380 del centro.
+2. La misma imagen, más de cerca: 2464 x 1412, Lumi a la derecha y lugar para el título a la izquierda.
+3. Vertical: 1800 x 2700, su cara en la mitad de arriba y lugar para el título abajo.
 
-> ¡Hola! Busco a alguien que pinte la portada de Steam para una comedia de cartas chiquita, sobre una mujer polilla que se mete a tu casa por la lámpara. Son dos pinturas, una horizontal y una vertical. El título ya existe. Las instrucciones van adjuntas, es una página. Presupuesto: [CANTIDAD] dólares. Tiempo: [SEMANAS] semanas.
+Con capas (PSD o KRA): fondo, Lumi, cartas y manos, sonrisa, luz. Los demás tamaños los recortamos nosotros. El título está terminado y va en SVG y PNG.
+
+**Por favor, no**
+
+- Ningún otro texto. Steam lo rechaza.
+- Que nadie la pueda confundir con una niña, ni en el tamaño más chico.
+- Nada de sangre, botellas, vasos ni fichas de póker.
+- Nada tomado de un personaje o un juego que ya existe.
+- Nada de IA generativa, tampoco para un boceto.
+
+---
+
+## Para ti
+
+- **Precio:** todavía no le hemos preguntado a nadie. Pide dos o tres presupuestos por las tres imágenes, cada uno con el precio y las semanas. Si uno es mucho más barato que los otros, pide ver antes un boceto y las capas.
+- **Paga en tres partes:** al empezar, después del boceto a color y al final. Tres rondas: tres bocetos chicos, un boceto a color, la versión final.
+- **Pónganse de acuerdo por escrito,** con un correo basta: la puedes usar para el juego, las tiendas y la publicidad, en todo el mundo y para siempre. Quien la pinte la puede enseñar en cuanto la página sea pública, y su nombre va en los créditos. No se usó IA generativa.
+- **Después cambia** los créditos en `../launch/press-kit.es.md`, pide que el nombre entre también en los créditos del juego, y mira `../forms/ai-notes.es.md`, "Solo si una persona vuelve a pintar la portada".
+
+**Primer mensaje**
+
+> ¡Hola! Busco a alguien que pinte la portada de Steam de una comedia de cartas sobre una mujer polilla que viene por las lámparas. Es una sola escena, horizontal y vertical. Ya existen una versión terminada y el título, y las indicaciones caben en una página. Presupuesto: [CANTIDAD] dólares, tiempo: [SEMANAS] semanas.
 >
-> Antes de que sigas leyendo: las imágenes de adentro del juego se hicieron con herramientas de IA, y la página de la tienda lo dice. La portada quiero que la pinte una persona, o sea tú. Si no trabajas en proyectos así, lo entiendo perfecto y con un "no" basta.
+> Algo antes de que sigas leyendo: las imágenes del juego se hicieron con herramientas de IA, y la página de la tienda lo dice. La portada la tiene que pintar una persona: tú. Si no trabajas en proyectos así, lo entiendo perfectamente, y con un no corto basta.
 >
 > Si te interesa: ¿tienes tiempo en [MES], y cuál de tus portadas se parece más a esto?

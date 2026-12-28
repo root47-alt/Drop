@@ -1,3 +1,4 @@
+import { ALL_NIGHTS } from '../allnights.ts';
 import { achievementsOf } from '../content/achievements.ts';
 import { t } from '../content/t.ts';
 import type { Lang } from './i18n.ts';
@@ -52,6 +53,7 @@ const TROUBLE = t('Your progress cannot be saved. Is the disk full?', 'No se pue
 const told = new Set<string>();
 /** Tells Steam about achievements, each one once. */
 export function award(ids: readonly string[]): void {
+  if (ALL_NIGHTS) return; // nobody has earned what is open there
   for (const id of ids) {
     if (told.has(id)) continue;
     told.add(id);

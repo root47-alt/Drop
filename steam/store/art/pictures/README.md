@@ -1,8 +1,8 @@
 # The pictures for the Steam page
 
 All of them are finished and have exactly the size that Steam asks for (Steamworks, "Graphical assets").
-They are built from the game's own drawings of Lumi: an AI painter made the drawings, and Claude redrew them
-and put them together with scripts. That belongs in the AI answer of the content survey (`../../forms/`).
+They are built from the game's own drawings of Lumi: the drawings were made with an AI painting model, then redrawn
+and put together with scripts. That belongs in the AI answer of the content survey (`../../forms/`).
 
 | File | Where it goes |
 |---|---|
@@ -19,5 +19,5 @@ and put them together with scripts. That belongs in the AI answer of the content
 | `app_icon_184x184.jpg` | Community: app icon |
 | `shortcut_icon_256x256.png` | Client: shortcut icon |
 
-The joke: her mouth is the one part of her that lies, so the grin is painted on the backs of her cards.
+The joke: her mouth is painted on, so the grin is painted on the backs of her cards.
 And she does not look at us. She looks at the lamp in the name.

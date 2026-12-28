@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import { pointAtWord } from '../../src/rules/claims.ts';
 import type { LampId } from '../../src/rules/lamps.ts';
-import { canUse } from '../../src/rules/magic.ts';
+import { canUse, reasonAgainst } from '../../src/rules/magic.ts';
 import type { Part, Run } from '../../src/rules/model.ts';
 import { risks } from '../../src/rules/odds.ts';
 import { dealRound } from '../../src/rules/round.ts';
@@ -130,6 +130,23 @@ describe('tricks', () => {
     run.sockets[0]!.dark = true;
     play(run, { do: 'trick', trick: 'box' });
     expect(run.sockets[0]!.dark).toBe(false);
+  });
+
+  it('a trick that would not change anything says why', () => {
+    const run = withTrick('letter');
+    letPoint(run, ['eyes', 0], ['wings', 3]);
+    expect(reasonAgainst(run, 'letter')).toBe('no Blackout yet');
+    expect(reasonAgainst(run, 'box')).toBe('all lamps are lit');
+    expect(reasonAgainst(run, 'alarm')).toBe('no pair yet');
+    expect(reasonAgainst(run, 'magnifier')).toBe(null);
+    run.table.magic.seesLies = true;
+    expect(reasonAgainst(run, 'magnifier')).toBe('you see the lies');
+    run.table.magic.honest = true;
+    expect(reasonAgainst(run, 'photo')).toBe('every tag is true');
+    take(run, 'cat');
+    take(run, 'blackout');
+    expect(reasonAgainst(run, 'letter')).toBe(null);
+    expect(reasonAgainst(run, 'coffee')).toBe('you hold the Blackout');
   });
 
   it('gloves: half the charge still reaches her', () => {

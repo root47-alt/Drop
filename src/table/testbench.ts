@@ -6,6 +6,7 @@
  *   ?table=7&auto=reader&until=word    until this moment, then it is your turn (see MOMENTS)
  * The run starts with other things on the table:
  *   ?table=7&tricks=sugar,flashlight&lamps=disco,siren,rose&dust=9&night=3&head=0.5&rules=bow&kissed=0,1&open=2
+ *   (The lamps are hung up after the first cards were dealt. So a red, rose, mint or violet one brings its lie from the second round on.)
  * How she comes in on the third night, also if this player knows it already:
  *   ?table=7&visit=3
  * Some of the fourteen endings, one after the other:

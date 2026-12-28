@@ -121,7 +121,7 @@ export const TRICK_LINES: Record<TrickId, readonly T[]> = {
   cord: [
     t('It is long. So was the day.', 'Es larga. El día también.'),
     t(
-      'Do not step on it. That was in the manual. I sold the manual.',
+      "Don't step on it. The manual says why. I sold the manual.",
       'No la pises. Lo decía el manual. Vendí el manual.',
     ),
   ],
@@ -142,7 +142,7 @@ export const TRICK_LINES: Record<TrickId, readonly T[]> = {
 export const STICKER_LINES: Record<StickerId, readonly T[]> = {
   bolt: [
     t("It sticks. That's the whole idea.", 'Se pega. Esa es toda la idea.'),
-    t('My nephew drew it. I kept the money.', 'Lo dibujó mi sobrino. Yo me quedé con el dinero.'),
+    t('My nephew drew it. I kept the money.', 'Lo dibujó mi sobrino. Cobro yo.'),
   ],
   star: [
     t("Gold star. I didn't ask what for.", 'Estrella dorada. No pregunté por qué.'),

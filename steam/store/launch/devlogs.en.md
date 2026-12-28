@@ -1,105 +1,114 @@
 # Three devlogs
 
-Short posts for the news on your Steam page. Each one explains one thing, shows one picture and ends with a question. The answers are worth more than the clicks.
+Short posts for the news on your Steam page. Each one explains one thing, shows one picture and ends with a question. Paste everything between two long lines.
 
-**Where.** Steamworks, page of the game > Hub Admin > new event or announcement, a category for news. The bold line is the title. The name and picture of your own Steam account stand under every post, so look at your profile before the first one. Where it says [PICTURE], press the picture button instead. Every post also needs a cover of 800 x 450 pixels: a screenshot from `../art/screenshots.en.md`, made smaller.
+**Where.** Steamworks, page of the game > Hub Admin > new event or announcement, a category for news. The bold line is the title. Where it says [PICTURE], press the picture button instead. The cover is ready: `../art/pictures/event_800x450.png`. The name and the picture of your own Steam account appear under every post, so look at your profile before the first one.
 
-**Languages.** One post, several languages. The window has a language switch. Paste the texts from `devlogs.es.md` there, once under Spanish - Latin America and once under Spanish - Spain.
+**Languages.** One post, both languages. The window has a language switch. Paste the texts from `devlogs.es.md` there, once under Spanish - Latin America and once under Spanish - Spain.
 
 **Truth.** Nowhere does it say that you drew, composed or wrote something yourself. Keep it that way if you change a text. If somebody asks how the game was made: `../forms/ai-notes.en.md`.
 
 | | What it is about | When |
 |---|---|---|
-| 1 | A hand of cards that the reader can solve | the day the page goes up |
-| 2 | Why many lights are good and bad | the day the demo comes out, Tue 4 May |
-| 3 | One joke, two languages | Tue 29 June, two weeks before release |
+| 1 | How to build a liar that people can read | the day the page goes up |
+| 2 | The notebook, and what is in the demo | the day the demo comes out: plan B, Tue 4 May |
+| 3 | Why you want her to lie more | two weeks before the release: plan B, Tue 29 June, plan A, Tue 6 April |
 
 ---
 
 ## Devlog 1
 
-**Which part of her is acting?**
+**How do you build a liar that people can read?**
 
-This is Lumi. She is holding four cards, and one of them is bad. Whoever is left with it loses a light bulb.
+This is Lumi. She is holding five cards, and one of them is the Blackout. Take that one, and the lights go out.
 
-[PICTURE: 01_point]
+[PICTURE: 01_safe_card]
 
-You have just moved your finger along all four. At the second card her mouth lit up. At the fourth her antennae shot into the air. The other two left her cold.
+Two parts of her have hung a paper tag on a card, and both tags say the same thing: "This card is the Blackout!" Her mouth says it about the first card. Her antennae say it about the last one.
 
-Two things are known tonight. Her mouth is acting. Her antennae are real.
+Which card is safe?
 
-Which card do you not touch?
+A liar is harder to build than it sounds. If she always lies, you do the opposite, and she might as well be honest. If she lies whenever she feels like it, you might as well flip a coin.
 
-The fourth. A real part gets excited about the bad card, because she would love you to take it. An acting part picks some harmless card and gets excited about that one instead. So the second card is safe, by the way. Take it, and she needs a moment.
+So her lies have one rule. A part of her that tells the truth points at the Blackout. A part that lies points at a card that cannot hurt you.
 
-In the first draft of the rules her mouth was LYING. That word made trouble. When somebody lies to you, you believe the opposite, and with four cards there is no opposite. Now the paper on the table says ACTING. It means: ignore this, look at the rest of her.
+That turns the whole evening around. The lie is not the dangerous thing anymore. The card she lies about is the one card you know is safe. You stop being afraid of the liar, and you start to follow her.
 
-Tomorrow she starts to rehearse, and then it is not only the mouth any more. So it stays this easy for exactly one evening.
+Now look at the notebook, lower left. A pink wave is a lie, a black card is a truth. Her mouth has two waves left and nothing else. It could not say anything true if it wanted to.
 
-A question for you: when somebody you know is bluffing, what gives them away? The hands? The eyebrows? I will read it all to Lumi. She will not listen.
+So the first card is safe. You have it from the liar herself.
+
+She has seen the notebook, by the way. "Who gave you that notebook? I want a WORD with it."
+
+A question for you: when somebody you know is bluffing, what gives them away? The hands? The eyebrows? I will read all the answers to Lumi.
 
 ---
 
 ## Devlog 2
 
-**The light is good for you and bad for you**
+**She never runs out of lies. She does run out of truth.**
 
-Your health hangs on a string above the table. It is made of light bulbs. Lose a hand, and Lumi starts kissing them out. With none left you play the night again.
+Every part of Lumi starts a round with a few lies and a few truths. Her mouth has two lies and one truth. Her eyes, her antennae and her wings have one lie and two truths each. Whenever a part of her says something, one of them is used up. The notebook shows what is left.
 
-So you want many. The trouble is that Lumi needs light to act.
+[PICTURE: the notebook, cut out of 01_safe_card]
 
-[PICTURE: the same moment with seven, four and two bulbs]
+When a part has used its last lie, it takes all of its lies and truths back. So she never runs out of lies. But she does run out of truth, and then you know: the next thing this part says is a lie, and the card it points at is safe.
 
-Three bulbs or fewer: only her mouth is acting. You can believe the rest of her.
+She puts it like this: "I ran out of TRUTH. It happens to everybody."
 
-Four or five: the mouth and one more part.
+Is it worth counting? There is a small program that plays the game by itself, to check the rules. One version of it takes any card, buys any lamp and never looks at her. It has played the week 200 times. It has won none of them, and it has never seen the seventh night.
 
-Six to eight: the mouth and two more. That is most of her.
+You do not have to count from the first minute. On your very first night her mouth does nothing but lie. You can begin with that.
 
-There is a small program that plays the cards by itself, thousands of hands in a row, to see if the rules hold. One version takes cards without looking. It wins 56 hands out of 100. Another one has a plan: never take what she gets excited about. With four or five bulbs it wins about 80. Switch on the rest of the lights, change nothing else, and it wins 43. It would do better with its eyes shut.
+The demo is out today. It is free: the first four nights, as often as you like, and what you unlock moves into the full game, on the same computer. The first time you get to the fourth night, the rain has moved her smile, and she gives you the lipstick.
 
-So the plan that works in half light is wrong in a bright room. Most of the game is noticing when to change it.
-
-And if it gets too much: put your finger on one of your own bulbs and hold it there until it goes out. That bulb is gone. For this one card, everything she shows you is true.
-
-The demo is out today. It is free and takes about half an hour. Tell me how many bulbs you had left, and if you put one of them out yourself.
+There is a thread in the forum for the mouths. So here is the question: what did you draw her?
 
 ---
 
 ## Devlog 3
 
-**The bill joke is better in Spanish**
+**Please lie to me more**
 
-On the first night Lumi leaves with one of your spoons and your electricity bill. If you tell her what it is, she says:
+Most of the lamps above the table have a color, and it shows on her. A red one gives her mouth one more lie. Rose is for her eyes, mint for her antennae, violet for her wings.
 
-"It's a letter from the LIGHT. You never wrote back."
+So the more color you hang up, the more she lies. That sounds like a punishment. It is what you pay for.
 
-In most of Latin America nobody pays for electricity. People pay for the light. In a power cut they say "se fue la luz", the light has left, and the paper that comes every month is "el recibo de la luz". So in Spanish she says:
+[PICTURE: 04_caught]
 
-"Es una carta de la LUZ. Y tú nunca le contestaste."
+Take an evening like this one. Night 4, eight lamps. Her mouth lies, and you take its card: one more amp. Then her eyes: two more. Her antennae: three more. Her wings: four more. Every lie in a row gives one amp more than the one before, and the amps multiply everything.
 
-And there she is right. It says so on the envelope.
+"I only have four liars. Did you want a FIFTH?"
 
-[PICTURE: Lumi with the bill]
+You flip the switch, the lamps do the rest, and 4,752 watts go to her head. Tonight she can take 4,800.
 
-The game has been in both languages from the start, and the rule was to translate the joke, not the words. Sometimes that went in two directions.
+48 short.
 
-She calls you "lampy". In Spanish it became "lamparita", little lamp. In Buenos Aires the same word means light bulb, so there the nickname is more honest than she planned.
+There are easier ways to put somebody to sleep.
 
-One achievement is for winning a hand with a single light left. In English it is called "Mood Lighting". In Spanish it is "A media luz", in half light, which is also a very old tango.
+The count starts over when all of her lies get past you, or when you are left holding the Blackout. Then the lights go out, and you may say one word: "Mine!" or "Yours!" One of the two makes her take it back. Parts of her have an opinion about that, too, and by now you know what to do with her opinions.
 
-And Spanish has at least five words for the thing she kisses: foco, bombillo, bombilla, ampolleta, lamparita. The game says foco. My apologies to everybody who says one of the other four.
+MOTH GIRL BLACKOUT comes out on 13 July. It costs 4.99 dollars, or the price you see in the store of your country, with 10% off for the first two weeks. If you played the demo, what you unlocked comes with you, on the same computer.
 
-The game comes out on 13 July. Until then: which joke in your language falls apart when you translate it?
+One question until then: which lamp is on in your room while you read this? Lumi is asking for a friend.
 
 ---
 
 ## Two in reserve
 
-**The mouths you drew.** After the release. Ask people for pictures of the mouth from the third night, show ten of them, with permission and with their names if they like. Nothing else is needed, the pictures do the work.
+**The mouths you drew.** After the release. Ask for pictures of the mouths, show ten of them, with permission, and with names if people like. The pictures do the work.
 
-**What the tools made and what a person did.** Only if many people ask, and then calmly: what came out of the tools, what was thrown away, what was changed by hand, one picture before and after. No defence, no lecture.
+**What the tools made and what a person did.** Only if many people ask, and then calmly: what came out of the tools, what was thrown away, one picture before and after. No defense, no lecture.
 
 ---
 
-**Numbers in devlog 2:** measured on 26 December 2026 with `node tools/ladder.ts 400`. If the rules change, measure again.
+## If the game changes
+
+Two things here were tried out on 28 December 2026. Try them again if the rules change:
+
+- The program in devlog 2: `node tools/run/measure.ts 200 blind`
+- The evening in devlog 3: address 4 at the end of [`../art/screenshots.en.md`](../art/screenshots.en.md)
+
+Her three sentences come from `src/content/barks/nerve.ts` (the notebook, the truth) and `many.ts` (the four liars). If they change there, change them here.
+
+With plan A, devlog 3 says "20 April" instead of "13 July".

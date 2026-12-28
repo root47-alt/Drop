@@ -1,4 +1,5 @@
 /** What the game still knows after it was closed: the settings, what the player has earned and drawn, and the run on the table. */
+import { ALL_NIGHTS, everythingOpen } from './allnights.ts';
 import type { Drawn } from './art/drawnmouth.ts';
 import { guessLang, type Lang } from './engine/i18n.ts';
 import { spoken } from './engine/langs.ts';
@@ -70,8 +71,11 @@ const newSave = (): SaveData => ({
   bags: {},
 });
 
+export const readSave = (): SaveData =>
+  ALL_NIGHTS ? { ...readOwnSave(), ...everythingOpen() } : readOwnSave();
+
 /** The save file, or a new one. Whatever the game has learned since then begins as in a new one, and what it no longer knows is left out. */
-export function readSave(): SaveData {
+function readOwnSave(): SaveData {
   const saved = load<Partial<SaveData>>('save');
   const empty = newSave();
   if (saved?.v !== 1) return empty;
@@ -84,7 +88,9 @@ export function readSave(): SaveData {
   };
 }
 
-export const writeSave = (data: SaveData): void => save('save', data);
+export function writeSave(data: SaveData): void {
+  if (!ALL_NIGHTS) save('save', data);
+}
 
 /** The fields of `empty`, with what stands in the save file wherever it has them. */
 function known<Fields extends object>(empty: Fields, saved: Partial<Fields>): Fields {

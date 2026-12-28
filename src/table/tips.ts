@@ -1,10 +1,11 @@
 /** Small papers that say what you are looking at. None of them lies over her face or her arms. */
 import { EXPLAIN } from '../content/explain.ts';
-import { TABLE } from '../content/table.ts';
+import { NOT_NOW, TABLE } from '../content/table.ts';
 import { h } from '../engine/dom.ts';
 import { tr } from '../engine/i18n.ts';
 import type { Game } from '../game.ts';
 import { lampKind } from '../rules/lamps.ts';
+import type { Reason } from '../rules/magic.ts';
 import { PARTS_OF_COLOUR, type Lamp, type Picture } from '../rules/model.ts';
 import { PICTURES } from '../rules/pictures.ts';
 import { stickerKind } from '../rules/stickers.ts';
@@ -30,7 +31,7 @@ const AT_THE_EDGE = 296;
 
 /** Where a paper hangs, once one knows how large it is. */
 type Hang = (width: number, height: number) => readonly [left: number, top: number];
-type Line = HTMLElement | undefined | false;
+type Line = HTMLElement | undefined | null | false;
 
 export class Tips {
   private paper: HTMLElement | null = null;
@@ -63,14 +64,14 @@ export class Tips {
     );
   }
 
-  /** What a trick does. The paper hangs below the pocket, or at the edge of the table. */
-  trick(id: TrickId, pocket: HTMLElement, isAtTheEdge = false): void {
+  /** What a trick does, and why it does not help now. The paper hangs below the pocket, or at the edge of the table. */
+  trick(id: TrickId, pocket: HTMLElement, reason: Reason | null, isAtTheEdge = false): void {
     const { g } = this;
     const { name, text } = trickKind(id);
     const { left, bottom } = boxOf(g, pocket);
     this.show(
       (width) => [isAtTheEdge ? STAGE.width : left - width / 2, bottom + 18],
-      [h('b', null, g.tr(name)), h('p', null, g.tr(text))],
+      [h('b', null, g.tr(name)), h('p', null, g.tr(text)), reason && h('p.why', null, g.tr(NOT_NOW[reason]))],
     );
   }
 
