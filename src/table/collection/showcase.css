@@ -43,3 +43,18 @@
   text-align: center;
   text-wrap: balance;
 }
+.co-show .fr-slip .co-earned > i {
+  flex: none;
+  width: 1.15em;
+  height: 1.15em;
+}
+.co-show .fr-slip .co-earned svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+/* How far you are stands below the deed, where its words begin. */
+.co-show .fr-slip .co-count {
+  margin-left: 58px;
+  font-size: max(30px, 40px * var(--text, 1));
+}

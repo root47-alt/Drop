@@ -11,7 +11,7 @@ const CLIPPED = { width: 196, foot: 20, seed: 8 };
 /** A drawn mouth stays sharp on a large screen. */
 const SHARP = 2;
 
-interface Paper {
+export interface Paper {
   width: number;
   seed?: number;
   /** How much white there is below the picture. */
@@ -24,6 +24,13 @@ export const endingPhoto = (id: EndingId, mouth: Drawn | null, paper: Paper): HT
 
 /** For an ending that this player has not seen yet. */
 export const emptyPhoto = (paper: Paper): HTMLElement => asPhoto(h('div.fr-nophoto', null, '?'), paper);
+
+/** Earned, but not seen yet: it hangs in the red light of a darkroom, and nobody can quite make it out. */
+export function developingPhoto(id: EndingId, paper: Paper): HTMLElement {
+  const photo = endingPhoto(id, null, paper);
+  photo.classList.add('fr-developing');
+  return photo;
+}
 
 /** A small one that is clipped to another paper. It has to be put `on` before anybody can look at it. */
 export const clippedPhoto = (id: EndingId, mouth: Drawn | null): HTMLElement =>

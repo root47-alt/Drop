@@ -27,7 +27,7 @@
   flex: none;
   height: 114px;
   margin-top: 12px;
-  padding: 2px 24px 0 53px;
+  padding: 2px 21px 0 50px;
   background: 0 0 / 100% 100% no-repeat;
   color: #3c2a63;
   font: 400 36px/1 var(--num);
@@ -37,7 +37,7 @@
 }
 /* The drawing of a paper is a little smaller than its box, so the boxes may overlap. */
 .co-tab + .co-tab {
-  margin-left: -13px;
+  margin-left: -15px;
 }
 .co-tab :is(b, small) {
   display: block;
