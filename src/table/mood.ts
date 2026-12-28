@@ -1,52 +1,13 @@
-/** Her face at the table: the more light in her head, the dizzier she gets. And what each part does while it speaks. */
+/** Her face and her hands at the table: the more light in her head, the dizzier she gets. And what each part does while it speaks. */
 import { pieceOfCord } from '../art/dangling.ts';
 import type { Held } from '../art/lumi.ts';
 import type { Pose } from '../content/types.ts';
 import type { Gfx } from '../engine/gfx.ts';
 import type { Game } from '../game.ts';
 import { PARTS, type Part } from '../rules/model.ts';
+import { ASLEEP, NERVOUS, SILENT, STAGES, levelOf, type Stage } from './faces.ts';
 import type { LampPicture } from './lampart.ts';
 
-/** From cool to asleep on the table. `from` is the part of what she can take. */
-interface Stage {
-  from: number;
-  dizzy: number;
-  blush: number;
-  pose: Pose;
-}
-
-const STAGES: readonly Stage[] = [
-  {
-    from: 0,
-    dizzy: 0,
-    blush: 0,
-    pose: { eyes: 'calm', mouth: 'smile', ant: 'calm', wings: 'calm', body: 'sit' },
-  },
-  {
-    from: 0.1,
-    dizzy: 0.1,
-    blush: 0.5,
-    pose: { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'calm', body: 'sit' },
-  },
-  {
-    from: 0.3,
-    dizzy: 0.4,
-    blush: 0.8,
-    pose: { eyes: 'half', mouth: 'grin', ant: 'calm', wings: 'open', body: 'sit' },
-  },
-  {
-    from: 0.6,
-    dizzy: 0.8,
-    blush: 1,
-    pose: { eyes: 'half', mouth: 'dizzy', ant: 'droop', wings: 'droop', body: 'sit' },
-  },
-  {
-    from: 0.85,
-    dizzy: 1,
-    blush: 1,
-    pose: { eyes: 'half', mouth: 'dizzy', ant: 'droop', wings: 'droop', body: 'lean' },
-  },
-];
 /** Lamps are painted for the stage; in her hand they are measured in units of her drawing. */
 const HELD_SIZE = 1;
 /** A lamp that dangles by its cord from her hand. */
@@ -55,8 +16,6 @@ export const inHerFingers = (gfx: Gfx, { tex, w, h }: LampPicture): Held => ({
   cord: pieceOfCord(gfx),
 });
 
-/** She is cornered (nerves.ts) and does not know what to do with her mouth. */
-const NERVOUS: Pose = { mouth: 'wobble' };
 /** Where she looks instead of at you: at her lamps, at the wall over there. Never at a card. */
 const ASIDE = [
   { x: -1.1, y: -1.2 },
@@ -64,20 +23,6 @@ const ASIDE = [
   { x: 1.4, y: 0.1 },
 ] as const;
 const GLANCE_MS = 420;
-
-const ASLEEP: Pose = { eyes: 'closed', mouth: 'smile', ant: 'droop', wings: 'droop', body: 'flop' };
-
-/** How a part of her looks while a house rule keeps it silent. */
-const SILENT: Record<Part, Pose> = {
-  eyes: { eyes: 'closed' },
-  antennae: { ant: 'flat' },
-  wings: { wings: 'fold' },
-  mouth: {},
-};
-
-/** How dizzy so much light makes her, from 0 (cool) to 4 (hardly holding the cards). */
-export const levelOf = (head: number, limit: number): number =>
-  STAGES.findLastIndex(({ from }) => head / limit >= from);
 
 export class Mood {
   private stage: Stage = STAGES[0];
