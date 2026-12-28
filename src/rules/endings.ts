@@ -107,12 +107,15 @@ export const ENDINGS = {
   },
   // ---- one more
   oldmaids: {
-    hint: t(`Stay up until night ${VERY_LATE}.`, `Quédate hasta la noche ${VERY_LATE}.`),
+    hint: t(
+      `Win, then play the endless nights until night ${VERY_LATE}.`,
+      `Gana y juega las noches sin fin hasta la noche ${VERY_LATE}.`,
+    ),
     after: 'stayed up',
     fits: (run) => nightOf(run) >= VERY_LATE,
   },
   onemore: {
-    hint: t('Win, and stay up for one more.', 'Gana, y quédate para una más.'),
+    hint: t('Win, then go on with the endless nights.', 'Gana y sigue con las noches sin fin.'),
     after: 'stayed up',
     fits: always,
   },
