@@ -31,6 +31,17 @@ export const EXPLAIN = {
     'The next Blackout of this round drips off you.',
     'El próximo Apagón de esta ronda te resbala.',
   ),
+  /** One part of her has had the sugar water. The number stands on its badge as well. */
+  sugarLeft: {
+    one: t(
+      'The part that got it tells the truth once more.',
+      'La parte que la tomó dice la verdad una vez más.',
+    ),
+    many: t(
+      'The part that got it tells the truth {n} more times.',
+      'La parte que la tomó dice la verdad otras {n} veces.',
+    ),
+  },
   /** House rule `cleanBacks`. */
   noStickers: t('Tonight it does nothing.', 'Esta noche no hace nada.'),
 
