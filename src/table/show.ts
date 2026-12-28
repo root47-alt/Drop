@@ -26,7 +26,10 @@ import { watts } from './numbers.ts';
 import { pointAtCards } from './pointing.ts';
 import type { Step } from './steps.ts';
 import { isVisitDue, playVisit } from './visit.ts';
-import { BESIDE, THE_PAIR } from './ways.ts';
+import { BESIDE, ROOM_BESIDE_HER, THE_PAIR } from './ways.ts';
+
+/** So long "Caught!" stands beside her. */
+const CAUGHT_MS = 900;
 
 type EventOf<Type extends Event['type']> = Extract<Event, { type: Type }>;
 type Show<Type extends Event['type']> = (
@@ -131,7 +134,8 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   async caught({ g, hud, mood, sounds }, { part, amps }, run) {
     mood.caught();
     sounds.caught(amps);
-    hud.floats.pop(g.tr(amps > 1 ? TABLE.inARow : TABLE.caught, { n: amps }), BESIDE[part], 'caught');
+    const word = g.tr(amps > 1 ? TABLE.inARow : TABLE.caught, { n: amps });
+    hud.floats.pop(word, BESIDE[part], 'caught', CAUGHT_MS, ROOM_BESIDE_HER);
     await hud.floats.fly(`+${amps} A`, THE_PAIR, hud.meter.ampsAt, 'amps');
     hud.meter.show(run);
     hud.meter.showRow(amps);

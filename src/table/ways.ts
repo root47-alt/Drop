@@ -18,11 +18,13 @@ export const THE_PAIR: Place = [960, 740];
 
 /** Where a word stands that belongs to a part of her: beside her face, as high as that part. Two of them never cover each other. */
 export const BESIDE: Record<Part, Place> = {
-  antennae: [1380, 300],
-  wings: [1380, 405],
-  eyes: [1380, 510],
-  mouth: [1380, 615],
+  antennae: [1330, 300],
+  wings: [1330, 405],
+  eyes: [1330, 510],
+  mouth: [1330, 615],
 };
+/** So wide it can be there, between her face and the volts. */
+export const ROOM_BESIDE_HER = 330;
 
 /** Her face, and so much around it that a lamp can fly past. */
 const FACE = { left: 780, right: 1140, top: 360, bottom: 640 };
@@ -40,6 +42,7 @@ const STEPS = 24;
 /** The place that something passes in the middle of its flight. It rises a little, if her face is not in the way. */
 export function wayAround(from: Place, to: Place): Place {
   if (to === ON_THE_TABLE) return from[0] < ON_THE_TABLE[0] ? LEFT_OF_HER_ARMS : RIGHT_OF_HER_ARMS;
+  if (from === THE_PAIR) return OVER_THE_TABLE; // Below the word that stands beside her face just then.
   const bow: Place = [(from[0] + to[0]) / 2, Math.min(from[1], to[1]) - 70];
   const isFree = (middle: Place): boolean => !crossesHerFace(from, middle) && !crossesHerFace(middle, to);
   if (isFree(bow)) return bow;
