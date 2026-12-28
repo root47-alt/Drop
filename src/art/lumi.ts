@@ -12,8 +12,8 @@ import { CUT_ROW, isGesture, live, type Gesture, type GesturePieces, type Gestur
 /** Where every cut-out sits in the master drawing (1152 x 896). Written by art-src/cut.py. */
 export interface Piece { file: string; x: number; y: number; w: number; h: number; /** pivot, in master units */ px?: number; py?: number }
 /** `body` has empty hands for the real cards, `arms` lie folded on the table and `front` is the part of them in front of its edge, `fan` holds a few cards of her own. */
-export interface RigFile { body: Piece; arms: Piece; front?: Piece; fan?: Piece; back: Piece; handL: Piece; handR: Piece; /** Her arms on the table around a fan of cards: all of them behind it, forearms and hands once more before it. */ cardsL?: Piece; cardsR?: Piece; /** The parts of the arm that writes, wipes, pats and reaches out. */ reach?: ReachFile; nearL?: Piece; nearR?: Piece; wing: Piece[]; ant: Piece; /** House rules that she wears. */ mask?: Piece; hat?: Piece; /** What the brim keeps dark. */ shade?: Piece; blanket?: Piece; /** Half a curtain, worn like a cape (night 2). */ curtain?: Piece; /** Where a cape falls over her folded arms. */ blanket2?: Piece; curtain2?: Piece; /** What her hands can do without cards. */ gestures?: Partial<Record<Gesture, GesturePieces>> }
-export interface RigTex { body: Tex; arms: Tex; front?: Tex; fan?: Tex; back: Tex; handL: Tex; handR: Tex; cardsL?: Tex; cardsR?: Tex; nearL?: Tex; nearR?: Tex; reach?: ReachTex; wing: Tex[]; ant: Tex; mask?: Tex; hat?: Tex; shade?: Tex; blanket?: Tex; curtain?: Tex; blanket2?: Tex; curtain2?: Tex }
+export interface RigFile { body: Piece; arms: Piece; front?: Piece; fan?: Piece; back: Piece; handL: Piece; handR: Piece; /** Her arms on the table around a fan of cards: all of them behind it, forearms and hands once more before it. */ cardsL?: Piece; cardsR?: Piece; /** Her hands in her lap, below the edge of the table: both, or only the left one while the right arm works on the table. */ lap?: Piece; lapLeft?: Piece; /** The parts of the arm that writes, wipes, pats and reaches out. */ reach?: ReachFile; nearL?: Piece; nearR?: Piece; wing: Piece[]; ant: Piece; /** House rules that she wears. */ mask?: Piece; hat?: Piece; /** What the brim keeps dark. */ shade?: Piece; blanket?: Piece; /** Half a curtain, worn like a cape (night 2). */ curtain?: Piece; /** Where a cape falls over her folded arms. */ blanket2?: Piece; curtain2?: Piece; /** What her hands can do without cards. */ gestures?: Partial<Record<Gesture, GesturePieces>> }
+export interface RigTex { body: Tex; arms: Tex; front?: Tex; fan?: Tex; back: Tex; handL: Tex; handR: Tex; cardsL?: Tex; cardsR?: Tex; nearL?: Tex; nearR?: Tex; lap?: Tex; lapLeft?: Tex; reach?: ReachTex; wing: Tex[]; ant: Tex; mask?: Tex; hat?: Tex; shade?: Tex; blanket?: Tex; curtain?: Tex; blanket2?: Tex; curtain2?: Tex }
 
 /** Middle of her face in master units: the anchor for scale and camera. */
 export const MID = { x: 566, y: 430 };
@@ -74,7 +74,7 @@ export class Lumi {
   /** What the scene sets directly. */
   show = 1; talk = 0; gaze: { x: number; y: number } | null = null; /** What her own hands do just now: it draws her eyes for as long as it lasts, whatever the scene has told them. */ glance: { x: number; y: number } | null = null; blush = 0; /** A blush that fades by itself: stays while it is over 1. */ flush = 0; wet = 0; drawn: Strokes | null = null; smear = 0; mouthAlpha = 1; wear = 0; /** One closed eye opens a little (0 to 1). */ peek = 0;
   /** 0 sober, 1 so full of light that everything turns: spirals in her eyes, and she cannot sit straight. */ dizzy = 0; private dizzyNow = 0; private spin = 0;
-  hands: Hands = 'arms'; /** Her folded arms leave the table, because she needs the place. */ armsUp = false; still = false; breathe = 1; /** The mouth that somebody drew for her opens, 0..1. */ gape = 0;
+  hands: Hands = 'arms'; /** Her folded arms leave the table, because she needs the place. */ armsUp = false; /** Her right arm writes or wipes, so it does not hang at her side. */ rightArmWorks = false; still = false; breathe = 1; /** The mouth that somebody drew for her opens, 0..1. */ gape = 0;
   /** Extra light on one part while it speaks, 0..1. */
   hot = { eyes: 0, antennae: 0, wings: 0, mouth: 0 };
   /** The green in her hair and wings, the pink in her antennae: 0 pale, 0.5 as she is painted, 1 as fresh as on her first night. Lamplight takes it, the dark gives it back, slowly enough to watch it. */
@@ -258,7 +258,14 @@ export class Lumi {
   /** The gesture as it can be shown now: not upside down, not before its pictures are there, and raised arms do not fit under a cape. */
   private act(h: Hands): { h: Gesture; p: GesturePieces; t: GestureTex } | null { if (!isGesture(h) || this.hang) return null; const p = this.rig.gestures?.[h], t = this.gestures[h]; return p && t && !(p.over && (this.costume === 'blanket' || this.curtain)) ? { h, p, t } : null; }
   private trunk(h: Hands, m: Mat): void {
-    const G = this.act(h); if (!G) { this.piece(...this.torso(h), m); return; } this.piece(G.t.low, G.p.low, m, 1, 1, 0, 99, G.h); this.piece(this.tex.arms, this.rig.arms, m, 1, 1, 0, CUT_ROW); /* the upper picture hides the seam and the light on it */
+    const G = this.act(h), lap = h === 'none' && !this.hang ? this.lap : null; if (!G && !lap) { this.piece(...this.torso(h), m); return; } if (G) this.piece(G.t.low, G.p.low, m, 1, 1, 0, 99, G.h); else this.piece(...lap!, m); this.piece(this.tex.arms, this.rig.arms, m, 1, 1, 0, CUT_ROW); /* the upper picture hides the seam and the light on it */
+  }
+  /** Nothing of her arms lies on the table: her sleeves hang down, and her hands are in her lap. */
+  private get lap(): [Tex, Piece] | null {
+    const name = this.rightArmWorks ? 'lapLeft' : 'lap';
+    const tex = this.tex[name];
+    const piece = this.rig[name];
+    return tex && piece ? [tex, piece] : null;
   }
   private over(h: Hands, m: Mat): void {
     const G = this.act(h); if (!G) return; const part = (t?: Tex, p?: Piece): void => { if (t && p) this.piece(t, p, m, 1, OVER_HERSELF.has(G.h) ? 0.25 : 0.8, 0, 99, G.h, true, true); }; part(G.t.over, G.p.over);
