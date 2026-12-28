@@ -63,7 +63,7 @@ Capas (PSD o KRA): fondo, luna, Lumi, cartas y manos, foco, resplandor del foco.
 
 # Para ti
 
-**Antes de mandarlo:** alguien tiene que guardar el título como archivos, en SVG y en PNG transparente, encendido y apagado. Hoy lo dibuja el propio código del juego (`src/ui/logo.ts`; se ve en la página de prueba `lab-logo.html`).
+**El título en archivos** está en `logo/`: SVG y PNG transparente (4440 px de ancho), prendido, apagado, y prendido colgando de su cable. `node tools/logo.mjs` los vuelve a hacer a partir del dibujo del propio juego.
 
 ## Precio y tiempo
 
