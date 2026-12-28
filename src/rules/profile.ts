@@ -7,7 +7,7 @@ import { DEED_IDS, type DeedId } from './deeds.ts';
 import { ENDING_IDS, type EndingId } from './endings.ts';
 import { HOUSE_RULE_IDS, type HouseRuleId } from './houserules.ts';
 import { LAMP_IDS, lampKind, type LampId } from './lamps.ts';
-import { PARTS, type Part } from './model.ts';
+import type { Part } from './model.ts';
 import { STICKER_IDS, type StickerId } from './stickers.ts';
 import { STRING_IDS, stringKind, type StringId } from './strings.ts';
 import { HARDEST_TARIFF } from './tariffs.ts';
@@ -204,9 +204,3 @@ export const newOnTheWall = ({ lamps, admired }: Profile): LampId[] =>
 export const isNewcomer = ({ runs }: Profile): boolean => runs === 0;
 
 export const noOneFooled = (): Record<Part, number> => ({ mouth: 0, eyes: 0, antennae: 0, wings: 0 });
-
-/** The part of her whose lies have cost the most, or null if none has. */
-export function bestLiar(fooled: Record<Part, number>): Part | null {
-  const most = Math.max(...PARTS.map((part) => fooled[part]));
-  return most ? PARTS.find((part) => fooled[part] === most)! : null;
-}
