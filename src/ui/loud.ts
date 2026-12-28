@@ -1,141 +1,119 @@
-/** Words outside of the typed lines. */
+/** Words outside of the typed lines: which of them are loud, that nothing tears them, and that they fit on their paper. */
 import { h } from '../engine/dom.ts';
 import { getLang, marked, tr, type T } from '../engine/i18n.ts';
-import { fold, spaceless, words } from '../engine/words.ts';
+import { spaceless, words, type Word } from '../engine/words.ts';
+import { settle, settleSoon } from './loud/lineends.ts';
+
+export { settle };
+
+/** Pieces of a text for `h(…)` and `append(…)`. */
+type Piece = Node | string;
+
+// ---------------------------------------------------------------- texts
+/** A text for everything that is not typed sign by sign: answers, headlines. Loud words stand in <b>. */
+export function loud(text: T | string): Piece[] {
+  const lang = getLang();
+  const list = words(marked(text), lang);
+  return spaceless(lang) ? withoutSpaces(list) : withSpaces(list);
+}
+
+/** The same where a capital is just a capital (your answers): there only languages without them need the colour. */
+export const caps = (text: T | string): Piece[] => (spaceless(getLang()) ? loud(text) : [tr(text)]);
+
+/** One sentence or a label. Nothing in it is loud, but Chinese and Japanese words are not torn. Where the text begins a new line, it does so in every language. */
+export function whole(text: string): Piece[] {
+  if (!spaceless(getLang())) return [text];
+  return text.split('\n').flatMap((line, i) => {
+    const pieces = words(line, getLang()).map(uncut);
+    return i ? ['\n', ...pieces] : pieces;
+  });
+}
+
+function withSpaces(list: readonly Word[]): Piece[] {
+  const pieces: Piece[] = [];
+  for (const word of list) {
+    const before = pieces.at(-1);
+    if (word.loud) pieces.push(h('b', null, word.s));
+    else if (typeof before === 'string') pieces[pieces.length - 1] = before + word.s;
+    else pieces.push(word.s);
+  }
+  return pieces;
+}
 
 /**
- * Chinese and Japanese: the lines of a text end where a reader would stop (see fold), not where the paper happens to end. `e` is the block that holds the pieces, on the page already.
- * There are as many lines as before, so everything that was measured before is still right; only a bubble that grows with its text has to be drawn afterwards.
+ * Where a line may end is up to the browser, but it may not tear a word: in Chinese it would cut anywhere, 真|人, and in Japanese it looks for the end of a phrase
+ * (word-break: auto-phrase) and guesses wrong in one text out of seven, も|うじき.
  */
-export function settle(e: HTMLElement): void {
-  if (!spaceless(getLang()) || !e.offsetWidth || e.querySelector('br')) return;
-  const l: HTMLElement[] = [],
-    PIECE = 'word, .w, .whole';
-  let odd = false,
-    end = false; /* a heading may stand above the text, but nothing in the middle of it */
-  const walk = (x: Element): void => {
-    for (const n of x.childNodes) {
-      if (!(n instanceof HTMLElement)) {
-        if (/[^ ]/.test(n.textContent!)) odd = true;
-        continue;
-      }
-      const { display, position } = getComputedStyle(n);
-      if (position === 'absolute' || display === 'none') continue;
-      if (!display.startsWith('inline')) end ||= l.length > 0;
-      else if (n.matches(PIECE) || !n.querySelector(PIECE)) {
-        l.push(n);
-        odd ||= end;
-      } else walk(n);
+function withoutSpaces(list: readonly Word[]): Piece[] {
+  const pieces: Piece[] = [];
+  /** Loud words side by side are one loud piece. This is the one at the end. */
+  let lastLoud: HTMLElement | null = null;
+  for (const word of list) {
+    const before = pieces.at(-1);
+    if (word.hangs && before instanceof Node) {
+      // Of a long loud piece only the last word goes along.
+      const isLong = before === lastLoud && before.childNodes.length > 1;
+      const held = isLong ? h('b', null, before.lastChild) : pieces.pop();
+      pieces.push(h('word.whole', null, held, word.loud ? h('b', null, uncut(word)) : word.s));
+      lastLoud = null;
+    } else if (word.loud && lastLoud) {
+      lastLoud.append(uncut(word));
+    } else if (word.loud) {
+      lastLoud = h('b', null, uncut(word));
+      pieces.push(lastLoud);
+    } else {
+      pieces.push(uncut(word));
+      lastLoud = null;
     }
-  };
-  walk(e);
-  const one = l[0],
-    end1 = l.at(-1);
-  if (
-    !one ||
-    !end1 ||
-    odd ||
-    l.some((x) => x.offsetParent !== one.offsetParent) ||
-    end1.offsetTop - one.offsetTop < one.offsetHeight / 2
-  )
-    return;
-  /* nothing to do when all of it stands on one line */ const c = getComputedStyle(e),
-    wide = e.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight);
-  const was = e.style.whiteSpace;
-  e.style.whiteSpace = 'nowrap';
-  const at = l.map((x) => ({ s: x.textContent!, x: x.offsetLeft, w: x.offsetWidth }));
-  e.style.whiteSpace = was;
-  for (const i of fold(at, wide)) l[i]!.after(h('br'));
-}
-/** The pieces that were made just now. As soon as their text stands on the page, its lines are settled; some papers are written first and put up later. */
-let fresh: HTMLElement[] = [];
-const block = (e: HTMLElement): HTMLElement | null => {
-  let p = e.parentElement;
-  while (p && getComputedStyle(p).display === 'inline') p = p.parentElement;
-  return p;
-};
-const tidy = (l: HTMLElement[], left = 180): void => {
-  const wait: HTMLElement[] = [],
-    on = new Set<HTMLElement>();
-  for (const e of l) {
-    const b = e.isConnected ? block(e) : null;
-    if (b?.offsetWidth) on.add(b);
-    else wait.push(e);
   }
-  for (const b of on) settle(b);
-  if (wait.length && left) requestAnimationFrame(() => tidy(wait, left - 1));
-};
-/** A word that may not be cut. Long ones may, or they would hang out of a narrow note. Its own tag, because many a style sheet has plans for every span. */
-function piece(s: string): Node | string {
-  if (!s.trim()) return s.includes('\n') ? '\n' : ' ';
-  const e = h(s.length > 1 && s.length < 8 ? 'word.whole' : 'word', null, s);
-  if (!fresh.length)
-    queueMicrotask(() => {
-      const l = fresh;
-      fresh = [];
-      tidy(l);
-    });
-  fresh.push(e);
-  return e;
+  return pieces;
 }
-/** One sentence or a label in pieces like that. Where the text begins a new line, it does so in every language. */
-export const whole = (s: string): (Node | string)[] =>
-  spaceless(getLang())
-    ? s
-        .split('\n')
-        .flatMap((line, i) => [...(i ? ['\n'] : []), ...words(line, getLang()).map((w) => piece(w.s))])
-    : [s];
-/** A text for everything that is not typed sign by sign: answers, headlines. Loud words stand in <b>. Where a line may end is up to the browser, but it may not tear a word: in Chinese it would cut anywhere, 真|人, and in Japanese it looks for the end of a phrase (word-break: auto-phrase) and guesses wrong in one text out of seven, も|うじき. */
-export function loud(text: T | string): (Node | string)[] {
-  const out: (Node | string)[] = [],
-    one = spaceless(getLang());
-  let b: Node | null = null; // *two words* are one loud piece there
-  for (const w of words(marked(text), getLang())) {
-    const n = one ? piece(w.s) : w.s,
-      p = out.at(-1);
-    let i = out.length - 1;
-    if (w.hangs && p instanceof Node) {
-      const q = p === b && b.childNodes.length > 1 ? (i++, h('b', null, b.lastChild)) : p;
-      /* of a loud piece only the last word */ out[i] = h(
-        'word.whole',
-        null,
-        q,
-        w.loud ? h('b', null, n) : w.s,
-      );
-      b = null;
-      continue;
-    }
-    if (w.loud) {
-      if (one && b) b.appendChild(typeof n === 'string' ? document.createTextNode(n) : n);
-      else out.push((b = h('b', null, n)));
-      continue;
-    }
-    b = null;
-    if (typeof p === 'string' && typeof n === 'string') out[i] = p + n;
-    else out.push(n);
-  }
-  return out;
+
+/**
+ * A word that may not be cut. Long ones may, or they would hang out of a narrow note.
+ * It is a tag of its own, because many a style sheet has plans for every span.
+ */
+function uncut({ s, space }: Word): Piece {
+  if (space) return s;
+  const isShort = s.length > 1 && s.length < 8;
+  const word = h(isShort ? 'word.whole' : 'word', null, s);
+  settleSoon(word);
+  return word;
 }
-/** The same where a capital is just a capital (your answers): there only languages without them need the colour. */
-export const caps = (text: T | string): (Node | string)[] => (spaceless(getLang()) ? loud(text) : [tr(text)]);
-/** A translation may be longer than its paper. Makes the letters smaller until they are no higher than `high` and no wider than `wide`, but never too small to read. The element has to be on the page already. */
+
+// ---------------------------------------------------------------- its size
+/** No text of the game is smaller than this (docs/BUILD.md). Japanese signs need a little more. */
+const SMALLEST = 28;
+const SMALLEST_IN_JAPANESE = 30;
+
+/**
+ * A translation may be longer than its paper. Makes the letters smaller until they are no higher than `high` and no wider than `wide`, but never too small to read.
+ * The element has to be on the page already.
+ */
 export function snug(
-  e: HTMLElement,
+  text: HTMLElement,
   high: number,
   wide = Infinity,
-  least = getLang() === 'ja' ? 30 : 28,
+  smallest = getLang() === 'ja' ? SMALLEST_IN_JAPANESE : SMALLEST,
 ): void {
-  for (const x of e.querySelectorAll('br')) x.remove();
-  const keep = e.style.height;
-  e.style.height = 'auto';
-  let s = parseFloat(getComputedStyle(e).fontSize);
-  while (s > least && (e.offsetHeight > high || e.scrollWidth > wide)) e.style.fontSize = `${--s}px`;
-  e.style.height = keep;
-  settle(e);
+  for (const end of text.querySelectorAll('br')) end.remove();
+  const usual = text.style.height;
+  text.style.height = 'auto';
+  let size = parseFloat(getComputedStyle(text).fontSize);
+  while (size > smallest && (text.offsetHeight > high || text.scrollWidth > wide)) {
+    size--;
+    text.style.fontSize = `${size}px`;
+  }
+  text.style.height = usual;
+  settle(text);
 }
-const css = (v: string): string =>
-  getComputedStyle(document.documentElement).getPropertyValue(`--${v}`).trim();
-/** The letters of the chosen language by their role: a canvas does not know CSS variables. */
-export const face = (v: 'title' | 'num' | 'body' | 'hand'): string => css(v) || 'serif';
+
+// ---------------------------------------------------------------- letters on a canvas, which does not know CSS variables
+/** The letters of the chosen language by their role. */
+export const face = (role: 'title' | 'num' | 'body' | 'hand'): string => variable(role) || 'serif';
+
 /** How much thicker her pen has to be in this language, as a part of the type size (see cjk.css). */
-export const thick = (): number => parseFloat(css('thick')) || 0;
+export const thick = (): number => parseFloat(variable('thick')) || 0;
+
+const variable = (name: string): string =>
+  getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
