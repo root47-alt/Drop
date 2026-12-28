@@ -52,9 +52,10 @@ export const LESSONS = {
     'Take every picture from her, and it is a jackpot: the amps double, and the switch flips by itself.',
     'Quítale todas las imágenes y es premio mayor: los amperes se duplican y el interruptor baja solo.',
   ),
+  /** `often` and `loss`: KISSED. */
   kiss: t(
-    'She kissed this lamp: it works twice. Lose the round, and it is out all night. The kiss moves every round.',
-    'Besó esta lámpara: funciona dos veces. Si pierdes la ronda, se apaga toda la noche. Cada ronda besa otra.',
+    'She kissed this lamp: it works {often}. {loss} The kiss moves every round.',
+    'Besó esta lámpara: funciona {often}. {loss} Cada ronda besa otra.',
   ),
   trick: t(
     'A trick works only once. You choose the moment.',
@@ -113,6 +114,14 @@ export const LESSONS = {
 } as const;
 
 export type LessonId = keyof typeof LESSONS;
+
+/** How often a lamp works that she has kissed, and what a lost round does to it. Two lamps on your string can change that. */
+export const KISSED = {
+  twice: t('twice', 'dos veces'),
+  withHeartBulb: t('three times', 'tres veces'),
+  goesOut: t('Lose the round, and it is out all night.', 'Si pierdes la ronda, se apaga toda la noche.'),
+  withGlassFuse: t('If you lose, your glass fuse saves it.', 'Si pierdes, tu fusible de vidrio la salva.'),
+};
 
 /** What a card is when its tag shows only lies, only truths, or both. */
 export const TAGS = {
