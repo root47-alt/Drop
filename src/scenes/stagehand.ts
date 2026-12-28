@@ -80,10 +80,10 @@ const DIRECTIONS: Record<Fx, Direction> = {
   'window-shut': (g) => moveTheWindow(g, false),
 
   // ---------------------------------------------------------------- your lamps, your candle and the moon
-  /** A loose contact: two short dips. */
+  /** A loose contact: two short dips, or a single slow one for somebody who has switched off the flashes. */
   async flicker(g, house) {
     g.snd.sfx('bulb_flicker');
-    for (const ms of [70, 110]) {
+    for (const ms of g.data.settings.flash ? [70, 110] : [350]) {
       house.power?.(false);
       await g.wait(ms);
       house.power?.(true);

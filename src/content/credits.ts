@@ -53,7 +53,7 @@ export const CREDITS: readonly BillLine[] = [
 
   { id: 'also', head: t('ALSO ON THIS BILL', 'TAMBIÉN EN ESTE RECIBO') },
   { id: 'pen', who: t('Game, rules, story', 'Juego, reglas, historia'), what: STUDIO, studio: true },
-  { id: 'brush', who: t('Drawings and light', 'Dibujos y luz'), what: STUDIO, studio: true },
+  { id: 'brush', who: t('Pictures and light', 'Imágenes y luz'), what: STUDIO, studio: true },
   { id: 'hum', who: t('Humming', 'Tarareos'), what: t('one tune, eight notes', 'una melodía, ocho notas') },
   {
     id: 'toast',
@@ -108,7 +108,7 @@ export const CREDITS: readonly BillLine[] = [
       'Ninguna lámpara salió lastimada. A varias las besaron.',
     ),
   },
-  { id: 'thanks', line: t('Thank you for leaving a light on.', 'Gracias por dejar una luz encendida.') },
+  { id: 'thanks', line: t('Thank you for leaving a light on.', 'Gracias por dejar una luz prendida.') },
   { id: 'off', line: t('And for turning it off.', 'Y por apagarla.'), moon: true },
 ];
 

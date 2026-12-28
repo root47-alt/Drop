@@ -37,7 +37,7 @@ Four rounds (the moons on the paper). "She can take 60 watts tonight." Seven nig
 Watt's counter. He buys dust and sells: four lamps, one trick (three pockets), one sticker for one of your twelve pictures (from the second evening on), a spare fuse. A lamp costs 2 to 8 dust, and what it costs follows what it is worth on a string that people really hang up. The order of the lamps matters, because they work from left to right. Her two notes for tomorrow lie there as well, each with its own watts and dust (`limitWith`, `dustWith`).
 
 ## After the run
-Every run ends in one of fourteen painted pictures, and which one depends on how it was played. If a run has earned several, the others wait: they come at the end of the next runs that end the same way. Its photo is clipped to the electricity bill that is printed at the end, and it hangs in the collection: a click plays it once more. No run leads to the fourteenth. Whoever has all the others finds the title dark, and somebody knocks. A run that is given up in the first night does not count.
+Every run ends in one of fourteen pictures, and which one depends on how it was played. If a run has earned several, the others wait: they come at the end of the next runs that end the same way. Its photo is clipped to the electricity bill that is printed at the end, and it hangs in the collection: a click plays it once more. No run leads to the fourteenth. Whoever has all the others finds the title dark, and somebody knocks. A run that is given up in the first night does not count.
 
 **Goals:** six deeds are open at a time, the first six of the list that are not done yet. They are fixed when a run begins; when it is over, the next ones move up. The reward comes at once: a new lamp or trick lies on Watt's counter the same evening, with a ribbon. Every deed brings exactly one thing, for good. Four of them only bad luck can bring (`SURPRISES`): they always count, and no page names them before they are done. The list goes from easy to hard, in six groups. Two of the six add up over all runs (`addsUp`), so something comes with time alone, and the other four can be done in one run. A goal that has been reached long before it moves up counts at once.
 
@@ -66,7 +66,7 @@ The first time a player reaches a night, a short scene shows how she comes in: h
 |---|---|
 | 1 | Something taps on the glass. She has come for the lamps; you come with them. |
 | 2 | Toast. "And the butter? What is the BUTTER doing?" |
-| 3 | Her foot finds the plug. In the dark she writes instead of talking, and she writes the truth. |
+| 3 | All your lamps share one old outlet, and it quits. In the dark she writes instead of talking, and she writes the truth. |
 | 4 | Rain. She knocks from inside your wardrobe with a smile that has run, and you paint her a new one. She wears it until the week is over, also in the last picture. |
 | 5 | She has been on the ceiling for a while. |
 | 6 | No power. A birthday candle, and a Lumi without a mouth. |

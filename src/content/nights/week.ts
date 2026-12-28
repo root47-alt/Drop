@@ -6,7 +6,7 @@ import { t } from '../t.ts';
 import type { NightText } from '../nights.ts';
 
 export const WEEK: readonly (readonly NightText[])[] = [
-  // 60 W
+  // ---- night 1
   [
     {
       training: t('A fridge, with the door open.', 'Un refrigerador con la puerta abierta.'),
@@ -123,7 +123,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
       hello: t('It asked for FOUR numbers. I gave it NINE.', 'Me pidió CUATRO números. Le di NUEVE.'),
     },
   ],
-  // 150 W
+  // ---- night 2
   [
     {
       training: t('A street lamp. She stood right under it.', 'Un farol de la calle. Se paró justo debajo.'),
@@ -179,7 +179,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
       ),
     },
   ],
-  // 420 W
+  // ---- night 3
   [
     {
       training: t('A shop window on the corner.', 'Una vitrina en la esquina.'),
@@ -240,7 +240,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
       ),
     },
   ],
-  // 1,200 W
+  // ---- night 4
   [
     {
       training: t('The movies. She sat very close.', 'El cine. Se sentó muy cerca.'),
@@ -301,7 +301,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
       ),
     },
   ],
-  // 3,500 W
+  // ---- night 5
   [
     {
       training: t('The stadium. All four towers of it.', 'El estadio. Las cuatro torres.'),
@@ -359,7 +359,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
       hello: t('Mommy haggled like a tiger.~ She paid DOUBLE.', 'Mami regateó como fiera.~ Pagó el DOBLE.'),
     },
   ],
-  // 10,000 W
+  // ---- night 6
   [
     {
       training: t('The lighthouse.', 'El faro.'),
@@ -402,7 +402,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
       hello: t('Mommy waved at a ship.~ It PARKED.', 'Mami saludó a un barco.~ Se ESTACIONÓ.'),
     },
   ],
-  // 26,000 W
+  // ---- night 7
   [
     {
       training: t('The airport. Both runways.', 'El aeropuerto. Las dos pistas.'),
