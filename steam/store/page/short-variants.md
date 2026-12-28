@@ -1,12 +1,16 @@
-# Short description: three versions, best first
+# Short description: pick one · Descripción corta: escoge una
 
-The text next to the cover, in both languages. For Steam, paste version 1: it is also in `short.en.txt` and `short.es.txt`, ready to paste. The other two are for places where version 1 does not fit.
+This is the text next to the cover. Steam allows 300 characters. Version 1 is already in `short.en.txt` and `short.es.txt`. If you like another one better, put it into both files.
 
-Steam allows 300 characters of plain text; the box in Steamworks counts for you. Nothing that gets old belongs in it, no date and no "out now". It stands at the very top of the page, and Valve says that many people only skim it.
+Es el texto que va junto a la portada. Steam permite 300 caracteres. La versión 1 ya está en `short.en.txt` y `short.es.txt`. Si te gusta más otra, ponla en los dos archivos.
 
 ---
 
-## 1. The unfinished sentence (use this one)
+## 1. The unfinished sentence · La frase sin terminar
+
+Take this one. The first words say what you do, and it stops in the middle of a word, just as she does. So paste it **without a full stop and without "..."**. If Valve's reviewer asks whether something is missing, answer: "It is a joke. In the game she falls asleep in the middle of a word."
+
+Quédate con esta. Las primeras palabras ya dicen de qué se trata, y se corta a media palabra, igual que ella. Por eso se pega **sin punto final y sin "..."**. Si en la revisión de Valve te preguntan si falta algo, contesta en inglés: "It is a joke. In the game she falls asleep in the middle of a word."
 
 **English, 277 characters**
 
@@ -16,16 +20,13 @@ Steam allows 300 characters of plain text; the box in Steamworks counts for you.
 
 > Juégate los focos a las cartas contra una mujer polilla que se te metió por la ventana a las 3 de la mañana. Dice que es Mami y te miente con todo el cuerpo. Atrapa sus mentiras, cuelga mejores lámparas y mándale tantos watts a la cabeza que se quede dormida a media pala
 
-Why first:
-- The first words are the whole game: *Play cards for light bulbs* / *Juégate los focos a las cartas*. Somebody who stops there knows what you do and what it is about.
-- Then who, from where, when. Then what is special about her: she calls herself Mommy, and her whole body lies.
-- Then what you do: catch lies, hang up better lamps, make the number bigger.
-- It stops in the middle of the last word, exactly as she does. That is the joke, and it is on purpose: **paste it without a full stop and without "..."**. If Valve's reviewer asks whether something is missing, answer: "It is a joke. In the game she falls asleep in the middle of a word."
-- It does not count lamps or endings. Valve asks to keep lists of features out of this box. They stand in the long text.
-
 ---
 
-## 2. The calm one
+## 2. The calm one · La tranquila
+
+It explains more and surprises less. Also good for the text under the trailer on other sites.
+
+Explica más y sorprende menos. También sirve para el texto debajo del tráiler en otros sitios.
 
 **English, 283 characters**
 
@@ -35,12 +36,13 @@ Why first:
 
 > Juega a las cartas a las 3 de la mañana con una mujer polilla que vino por tus lámparas. Con la boca, los ojos, las antenas y las alas te dice cuál es la mala, y a veces miente. Sigue sus mentiras, cuelga mejores lámparas y baja el interruptor a tiempo. Llénale la cabeza de watts, y se duerme.
 
-Why second: it explains more and surprises less.
-Good for: the text under the trailer on other sites, anywhere that nobody scrolls past.
-
 ---
 
-## 3. The visit
+## 3. The visit · La visita
+
+It sounds the most like her, but the cards come late, and many people do not read that far. Also good for profiles on social networks.
+
+Es la que más suena a ella, pero las cartas aparecen tarde, y mucha gente no lee hasta ahí. También sirve para perfiles en redes sociales.
 
 **English, 287 characters**
 
@@ -50,13 +52,8 @@ Good for: the text under the trailer on other sites, anywhere that nobody scroll
 
 > Ábrele la ventana a Lumi: 26 años, polilla, viene por las lámparas. Tú vienes en el paquete. Dice que es Mami, reparte las cartas y miente con cuatro partes del cuerpo. Cada mentira que atrapas le da más fuerza a tu luz. Dice que nadie la ha mareado NUNCA. Un juego de cartas, watts y labial.
 
-Why third: it has the best voice, but the cards arrive in the third sentence. Many people will not read that far.
-Good for: profile texts on social networks, the back of a flyer.
-
 ---
 
-## If a number changes
+If you change something: no date, no "out now" and no list of features. Valve does not want lists of features here.
 
-The short versions count nothing, on purpose. The long text (`about.*.txt`) has these: she is 26, sixth floor, six pictures, four parts of her body, seven nights, 20 to 30 minutes, 71 lamps, 12 tricks, 8 stickers, 40 deeds, 16 house rules (from the third night on), 7 strings, 8 tariffs, 14 endings, eight sockets, 60 watts on the first night and 120,000 on the seventh. Change them there first. Which other files follow stands in `../README.md`, table "If something changes in the game".
-
-How long the short texts of the neighbors are stands in `fields.en.md`, section 5.
+Si le cambias algo: sin fechas, sin "ya disponible" y sin lista de funciones. Valve no quiere listas de funciones aquí.

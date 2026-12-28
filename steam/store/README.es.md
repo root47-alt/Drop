@@ -66,9 +66,9 @@ El juego todavía se está armando. A la izquierda, lo que cambia. A la derecha,
 
 | Qué cambia | Mira aquí |
 |---|---|
-| Cuántas lámparas, trucos, calcomanías, reglas de la casa, series de luces, tarifas, hazañas, finales o frases dormida hay | `page/about`, `page/short-variants`, `page/fields` sección 2, `forms/reviewer-notes`, `forms/prices`, `art/screenshots`, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts` |
+| Cuántas lámparas, trucos, calcomanías, reglas de la casa, series de luces, tarifas, hazañas, finales o frases dormida hay | `page/about`, `page/fields` sección 2, `forms/reviewer-notes`, `forms/prices`, `art/screenshots`, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts` |
 | Los watts, o el número de noches y rondas | los mismos archivos y `launch/devlogs` |
-| Cuánto dura una partida | `page/about`, `page/short-variants`, `page/fields`, `forms/prices`, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts`, las dos listas, paso 3 |
+| Cuánto dura una partida | `page/about`, `page/fields`, `forms/prices`, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts`, las dos listas, paso 3 |
 | Una regla: qué quiere decir una mentira, el interruptor, el Apagón | `page/short`, `page/about`, `page/fields`, `forms/reviewer-notes`, todo lo de `launch/`, `art/screenshots` |
 | Algo ya no está: Las luces de hoy, las noches sin fin, la boca que se dibuja, las siete escenas | `page/about`, `page/fields`, todo `forms/` menos los precios, `art/screenshots`, todo lo de `launch/`, las dos listas, paso 8 |
 | Logros | `page/fields` sección 7, `forms/reviewer-notes`, `launch/press-kit`, las dos listas, paso 7 |

@@ -1,10 +1,10 @@
 # Store page: every other field
 
-For filling in the page of the game on Steam. Go from top to bottom. The two big texts are in `short.en.txt` and `about.en.txt`; everything else is here.
+For filling in the page of the game on Steam. The two big texts are in `short.en.txt` and `about.en.txt`; everything else is here.
 
-Every number was counted in the game's files on 28 December 2026. What nobody has seen on a real PC or inside Steam yet stands in one place only: **VERIFY BEFORE RELEASE**, at the top of `../CHECKLIST.md`.
-
-Section 5 names other games. It is for you. Never copy it to the page: Valve forbids it and so does good manners.
+- **To fill in:** sections 4, 6, 7, 8, 9 and 10.
+- **To look something up:** 1 has the taglines, 2 says where the numbers come from, 3 has answers for streamers.
+- **Only for you:** 5 names other games. Never copy it to the page. Valve forbids that.
 
 ---
 
@@ -20,11 +20,13 @@ Section 5 names other games. It is for you. Never copy it to the page: Valve for
 
 > Follow the liar.
 
-Neither may go on a capsule picture. Valve allows only the art, the name and an official subtitle there.
+Do not put either of them on a cover picture. Valve allows only the art, the name and an official subtitle there.
 
 ---
 
 ## 2. The facts on the page and where they come from
+
+Counted in the game's files on 28 December 2026.
 
 | On the page | Where it comes from |
 |---|---|
@@ -33,7 +35,7 @@ Neither may go on a capsule picture. Valve allows only the art, the name and an 
 | Six pictures and one Blackout. Four parts of her body, and some of them lie | `src/rules/dealing.ts` and `slips.ts` |
 | Every deed brings one thing, and it stays | 30 lamps, 4 tricks and 6 strings. The other 41 lamps, 8 tricks and one string are there from the first run |
 | A house rule every night from the third on, you choose between two | on the first tariff. From the second tariff on every night has two, even the very first one |
-| One run, 20 to 30 minutes | the plan in `docs/GAME.md`. No person has been timed yet, so it stands in the list VERIFY |
+| One run, 20 to 30 minutes | the plan in `docs/GAME.md`. No person has been timed yet, so it is on the list VERIFY BEFORE RELEASE in `../CHECKLIST.md` |
 | The next run has new cards and other lamps | `src/table/flow.ts`. Only your very first run and Tonight's string have fixed cards |
 | You draw her a new mouth, and she wears it until the week is over | `src/content/visits.ts`, fourth night. It happens once, the first time you get that far. In the collection you can let her keep it on for good |
 | Everything she says in her sleep is true | 109 sentences in `src/content/mumbles.ts`, written by that rule |
@@ -46,50 +48,53 @@ Neither may go on a capsule picture. Valve allows only the art, the name and an 
 
 ## 3. A line for streamers
 
+For mails, posts and profiles:
+
 > Safe to stream: no nudity, no licensed songs, no timer while you read chat. Chat can draw her mouth. Chat should think first.
 
 Answers if somebody asks:
 
-- **Where do I put my camera?** At the left edge, halfway up, between the paper with the night and the notebook. There is room for a fifth of the width. From the third night on a house rule hangs under that paper and the gap gets smaller, with two rules it is gone. All four corners are in use. What always works: make the picture of the game a little smaller in your streaming program.
+- **Where do I put my camera?** Next to the game: make its picture a little smaller in your streaming program. That always works. Inside the picture all four corners are in use. There is a gap at the left edge, halfway up, a fifth of the picture wide, but a house rule makes it smaller, and two rules close it.
 - **What will my chat want to do?** Draw her mouth. That comes only once, the first time you reach the fourth night, so do not get there alone before the stream. She wears it until the week is over, also in the last picture. Decide beforehand how you deal with chat's ideas. And when the Blackout comes, let chat vote: "Mine!" or "Yours!" The game itself has no connection to chat.
-- **What if I have to stop?** The game saves after every choice. The run waits under "Continue".
+- **What if I have to stop?** The game saves after every choice. The run waits for you under "Continue".
 - **Can I earn money with my videos?** Yes. The permission is written down in `../launch/press-kit.en.md`.
-- **For you:** if you ever publish the soundtrack, tell the distributor to switch Content ID off. Otherwise streamers get claims for music we promised is free.
+
+**For you:** if you ever publish the soundtrack, tell the distributor to switch off Content ID, the robot that finds music in videos. Otherwise streamers get claims for music that we promised is free.
 
 ---
 
 ## 4. Tags, heaviest first
 
-Edit Store Page > Basic Info > Tags > Tag Wizard. The first five describe the game to everybody. Some filters read only the first 15. Rare tags count more than common ones when Steam looks for similar games. The demo takes over the tags of the game.
+Edit Store Page > Basic Info > Tags > Tag Wizard. Enter them in this order. The first five matter most: Steam describes the game with them. Some filters read only the first 15. When Steam looks for similar games, rare tags count more than common ones. The demo gets the same tags by itself.
 
 | # | Tag | Why |
 |---|---|---|
 | 1 | Card Game | What you do. |
 | 2 | Roguelite | Runs of seven nights. You lose, you begin again, and what you have earned stays. |
 | 3 | Strategy | Count, stop in time, hang the lamps in the right order. |
-| 4 | Comedy | The promise. Many of the neighbors are sold as horror, this one is not. |
+| 4 | Comedy | What the page promises. Many similar games are sold as horror, this one is not. |
 | 5 | Anime | What people see in the first picture. |
 | 6 | Replay Value | Runs, 40 deeds, 8 tariffs, endless nights. |
-| 7 | Cute | With the lights on. |
+| 7 | Cute | She is, as long as the lights are on. |
 | 8 | Turn-Based | Nothing moves until you do. |
 | 9 | Multiple Endings | 14, one at the end of every run. |
-| 10 | Roguelike | The same shelf under its older name. Many people search for this word. |
+| 10 | Roguelike | The same kind of game under its older name. Many people search for this word. |
 | 11 | Psychological | She lies to your face. Reaches players of darker games without using the word horror. |
-| 12 | Resource Management | One jar of dust, four lamps you want. |
-| 13 | Supernatural | Moth, 26. Rarer than "Fantasy", so it weighs more. |
-| 14 | Dark Humor | Her best friend is a bat who wants to eat her. She never cancels. |
+| 12 | Resource Management | One jar of dust to pay with, and four lamps for sale. |
+| 13 | Supernatural | She is a moth. Rarer than "Fantasy", so it weighs more. |
+| 14 | Dark Humor | Her best friend is a bat who wants to eat her. |
 | 15 | Casual | The rules fit into a comic of five pages. |
-| 16 | Tabletop | One table, all week. |
+| 16 | Tabletop | Everything happens at one table. |
 | 17 | Stylized | Ink lines, flat color. |
 | 18 | 2D | True, and a useful filter. |
 | 19 | Atmospheric | One room at 3 AM, lit by whatever you hang up. |
-| 20 | Singleplayer | Common, so it stays last. |
+| 20 | Singleplayer | Almost every game has it, so it goes last. |
 
 In reserve, if Valve or you throw one out: **Choices Matter** (how you play decides which picture a run ends in) and **Procedural Generation** (cards, lamps and house rules come in another order every time).
 
 ---
 
-## 5. The neighbors (for you, not for the page)
+## 5. Similar games (for you, not for the page)
 
 Read from their public store pages on 28 December 2026. "Shared" = how many of their 20 tags are on our list. "Letters" = the length of their short description. Ours has 277.
 
@@ -117,20 +122,20 @@ What they cost and from which age they are, for the price (`../forms/prices.en.m
 | Drunken Goddess Reflux | $4.99 | 12 | 16 |
 | Buckshot Roulette | $2.99 | 14 | 16 |
 
-What that says: the shelf is the card roguelites, and most of our list is theirs. The other half, Anime, Cute and Comedy, is what makes somebody stop there. Nobody else in this row has a liar with a face.
+What this says: we belong with the card roguelites, most of our tags are theirs. The rest, Anime, Cute and Comedy, is what makes somebody stop and look. None of these eight has a liar with a face.
 
 **Left out on purpose**
 
-- **Deckbuilding, Roguelike Deckbuilder.** Four of these eight have one or both, and people will expect them. But there is no deck to build: the twelve pictures stay the same twelve, and what grows is the string of eight lamps. If somebody asks: "You build a string of lamps, not a deck." Players may add the tag after the release. Leave it then, games without a single card carry it too.
+- **Deckbuilding, Roguelike Deckbuilder.** Four of these eight have one or both, and people will expect them. But there is no deck to build: the twelve pictures stay the same twelve, and what grows is the string of eight lamps. If somebody asks: "You build a string of lamps, not a deck." If players add the tag after the release, leave it. Games without a single card have it too.
 - **Gambling.** Tempting, five of these eight have it. But nobody bets money here, and the content survey says so. Page and survey have to agree.
-- **Psychological Horror, Horror.** We have uneasy minutes and no horror. People who come for horror would leave bad reviews, and they would be right.
+- **Psychological Horror, Horror.** Some minutes are uneasy, none is horror. People who come for horror would leave bad reviews, and they would be right.
 - **Hand-drawn.** The pictures were made with AI tools and the page says so a few lines further down. This tag would be a lie. The same goes for the word in any text.
 - **Card Battler.** Nobody has hit points. She falls asleep.
 - **Visual Novel, Story Rich.** Seven scenes of half a minute. The cards are the game.
 - **Social Deduction.** People expect other players.
 - **Sexual Content, Nudity.** Untrue.
 - **Dating Sim, Romance.** She flirts, mostly with the lamps. There are no dates and no routes.
-- **Female Protagonist.** You play yourself. Lumi would like to be the protagonist.
+- **Female Protagonist.** You play yourself, not Lumi.
 
 Players can add tags after the release. A wrong one can be removed on the page: "+" next to the tags, then the flag.
 
@@ -140,18 +145,18 @@ Players can add tags after the release. A wrong one can be removed on the page: 
 
 ## 6. Genre
 
-Primary: **Strategy**. Also: **Casual**, **Indie**. Two of the neighbors use the same three. Not "Adventure": the story is the smallest part here.
+Primary: **Strategy**. Also: **Casual**, **Indie**. Two of the games in section 5 use the same three. Not "Adventure": the story is the smallest part here.
 
 ---
 
 ## 7. Supported features
 
-Tick only what works in the build you upload. Reviewers test every tick.
+Tick only what works in the version you upload. Reviewers test every tick.
 
 - [ ] **Single-player:** yes.
-- [ ] **Steam Achievements:** yes, once all 54 exist in Steamworks with name, text and picture in both languages and one has popped up in a real Steam.
+- [ ] **Steam Achievements:** yes, once all 54 are in Steamworks with name, text and picture in both languages, and you have seen one pop up in the real Steam.
 - [ ] **Steam Cloud:** only after a save has moved from one computer to another.
-- [ ] **Controller:** "Full" only if the whole game works through Steam without a mouse: cards, Watt's counter, her mouth, quitting. Works partly: "Partial". Not tested: leave it empty. This is the feature most likely to fail.
+- [ ] **Controller:** "Full" only if the whole game works through Steam without a mouse: cards, Watt's counter, her mouth, quitting. If only a part of it works: "Partial". If nobody has tried it: leave it empty. This one fails most easily.
 - **Family Sharing:** Steam adds it by itself.
 - **Leave empty:** trading cards (new games cannot have them yet), leaderboards (Tonight's string has none), Workshop, Remote Play Together, "captions available" (nobody speaks), HDR, VR.
 
@@ -164,7 +169,7 @@ Tick only what works in the build you upload. Reviewers test every tick.
 | English | yes | no | no |
 | Spanish - Latin America | yes | no | no |
 
-- Nobody speaks, so there is nothing to subtitle. Many text games tick "Subtitles" as well. If a reviewer asks for it, tick it.
+- Nobody speaks, so there is nothing to subtitle. Many games with a lot of text tick "Subtitles" all the same. If a reviewer asks for it, tick it.
 - Do **not** tick "Spanish - Spain" in this table. It is a separate entry, and the text says *tú, cobija, clóset* and *foco*.
 - The **texts of the page** are another matter: paste the Spanish ones under "Spanish - Latin America" and again under "Spanish - Spain". In November 2026 about 4.7% of Steam users had the Spanish of Spain and 0.9% the Latin American one. We assume that many of the first group live in Latin America. Valve does not say.
 - For the same reason the game itself starts in Spanish for both settings (Steam calls them `latam` and `spanish`).
@@ -172,9 +177,11 @@ Tick only what works in the build you upload. Reviewers test every tick.
 
 ---
 
-## 9. Accessibility wizard (optional, two minutes, searchable)
+## 9. Accessibility (optional, two minutes)
 
-Yes, after a look at the final build:
+A wizard asks the questions. Players can search Steam for these features.
+
+Yes, after a look at the finished game:
 - Custom Volume Controls (music, sounds, her voice and the room have a slider each)
 - Camera Comfort (the shaking can be switched off; another switch turns the flashes down)
 - Playable without Quick Time Events
@@ -183,7 +190,7 @@ Yes, after a look at the final build:
 - Keyboard Only Option (where you draw, ready-made mouths can be picked with the arrows)
 
 Maybe:
-- Color Alternatives. No color stands alone: a lie is a wave and a truth a black card, and every lamp that tempts a part of her has a little sign with that part on it. Look at the table through a color-blind filter first.
+- Color Alternatives. Nothing depends on color alone: a lie is a wave, a truth is a black card, and every lamp that tempts a part of her has a little sign with that part on it. Look at the table through a color-blind filter first.
 - Stereo Sound. The lamps ring from left to right. Listen with headphones first.
 - Touch Only Option, after a whole run on a touch screen.
 
@@ -193,9 +200,10 @@ No: Adjustable Difficulty (the tariffs only make it harder, and they have to be 
 
 ## 10. The three pictures inside "About this game"
 
-Description tab > Upload Custom Image. 1170 pixels wide, under 5 MB each and 15 MB together, loops at most 12 seconds. The line `[img]{STEAM_APP_IMAGE}/extras/…[/img]` in the text marks the place. That code is known from other pages and not described in Valve's documents: if the preview shows it as text, delete the line and insert the uploaded picture there with the button. If you upload a loop instead of a still, its name ends differently (`.gif`, `.webm`, `.mp4`): change the ending in both texts too.
-
-**BUILD** They come out of the running game, cut so that no word is in them. Then one file serves both languages.
+- **BUILD** The three files come out of the running game, cut so that no word is in them. So one file is enough for both languages.
+- Upload them under Description > Upload Custom Image. Each is 1170 pixels wide and under 5 MB, all three together under 15 MB. A loop, a short film that repeats, lasts at most 12 seconds.
+- Their places are already marked in the text, with a line like `[img]{STEAM_APP_IMAGE}/extras/…[/img]`. Other pages use that code, but Valve's documents do not describe it. If the preview shows it as text, delete the line and insert the uploaded picture there with the button.
+- If a file is a loop, its name ends in `.gif`, `.webm` or `.mp4`. Then change the ending in both texts too.
 
 **01_point** (a still, or a loop of 6 seconds)
 Her face, her fan of dark cards and her hands. Two paper tags hang on two of the cards, one from her eyes, one from her wings. The pointer goes to the card of the liar.

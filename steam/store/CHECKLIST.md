@@ -474,7 +474,7 @@ If one of them turns out wrong, change the texts too. Which ones: [`README.md`](
 - [ ] **Cloud:** a run moves from one computer to another. **Controller:** a whole night without a mouse, quitting included. What does not work gets no tick on the page.
 - [ ] **Flashes and shaking,** both switched off: seven scenes, the power cut, eight lamps at once, the photo after her mouth has been drawn.
 - [ ] **At most three flashes in a second** for the whole picture. The content survey promises it, and so far only the code was read. Film a jackpot and a power cut, then count.
-- [ ] **Accessibility.** Every tick from [`page/fields.en.md`](page/fields.en.md#9-accessibility-wizard-optional-two-minutes-searchable), section 9, tried by hand.
+- [ ] **Accessibility.** Every tick from [`page/fields.en.md`](page/fields.en.md#9-accessibility-optional-two-minutes), section 9, tried by hand.
 - [ ] **Notes for the reviewer.** Do what they say: start, quit, first achievement, first ending. The way into the late nights, `--all-nights`, is not built yet.
 - [ ] **Content survey.** The lines it quotes are still in the game.
 - [ ] **Keys.** F11, Alt+F4, Esc, H and `--safe-graphics` do what the notes for the reviewer say. In Steam, F12 takes a picture.
