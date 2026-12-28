@@ -314,7 +314,7 @@ export class World {
     for (const z of ['pile', 'you', 'fly'] as const) { for (const c of order) if (c.zone === z) this.card(c, z === 'you' || z === 'fly' ? [1, 0, 0, 1, 0, 0] : this.view(1.15), false); if (z === 'you') this.pointer(); } this.arms.drawWiping(this.lumiCam, this.view(1.12), this.armLight); this.holdOn(); if (!this.outside) this.off.draw(cam, this.view(1.12), this.sleeved, true);
     const wool = this.props.woolly * this.bulbsNow; if (wool > 0.01) { g.rect(0, 0, W, H, [0.3, 1, 0.8], 0.5 * wool, 'multiply'); glow(500, 170, 2100, [0.1, 0.86, 0.66], 0.24 * wool * k); }
     for (const b of this.bits) { const a = clamp(b.life / b.max * 1.8) * (b.sway ? beside(b.x, b.y) : 1); g.sprite(b.t, place(b.x, b.y, b.r, b.s, b.s, b.t.w / 2, b.t.h / 2), { tint: b.c, alpha: a, blend: b.add ? 'add' : 'normal' }); }
-    if (this.palm.x > 0.02) this.reachOut(this.palm.x);
+    if (this.palm.x > 0.02 && !this.lumi.hang) this.reachOut(this.palm.x); // from the ceiling only its two pats can be felt
     g.post.bloom = (0.5 + 0.25 * (1 - k)) * (this.outside ? 1 - this.fullNow : 1); /* before the big moon her face would burn */ g.post.saturation = 0.82 + 0.2 * k; g.end();
   }
   /** No dust floats in front of her eyes or her mouth: 0 before her face, 1 beside it. */
