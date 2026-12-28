@@ -164,7 +164,7 @@ export const HOUSE_RULES = {
     dust: 2,
   },
   handOnSwitch: {
-    name: t('HAND ON THE SWITCH', 'MANO EN EL INTERRUPTOR'),
+    name: t('HAND ON THE SWITCH', 'NO TAN RÁPIDO'),
     sign: t('Her hand lies on the light switch.', 'Su mano está sobre el interruptor.'),
     text: t(
       'You may flip the switch only from the fourth pair on.',

@@ -738,7 +738,7 @@ export const LAMPS = {
     name: t('Bus lamp', 'Lámpara autobús'),
     text: t(
       'Each round you do not lose: +3 A in all the next ones. Lose one: back to zero.',
-      'Cada ronda sin perder: +3 A en las siguientes. Si pierdes una, vuelve a cero.',
+      'Cada ronda que no pierdes: +3 A en las siguientes. Si pierdes, a cero.',
     ),
     colour: 'red',
     price: 4,

@@ -173,7 +173,7 @@ export const WON_WITH_TARIFF: readonly Bark[] = [
   {
     say: t(
       'I told all four of me to keep QUIET. One of us is a SNITCH.',
-      'Les dije a mis cuatro partes: SILENCIO. Una de ellas es CHISMOSA.',
+      'Les dije a las cuatro: SILENCIO. Una me salió CHISMOSA.',
     ),
     pose: STARTLED,
   },

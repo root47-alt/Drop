@@ -203,7 +203,7 @@ export const lastWordsOfARecord: Barks = {
       pose: { ...AMAZED, hands: 'point' },
     },
     {
-      say: t('Nobody ever gave Mommy so MU...', 'A Mami nadie le había dado TANT...'),
+      say: t('Nobody ever brought Mommy so much LI...', 'Nadie le había traído a Mami tanta LU...'),
       pose: { ...CONTENT, hands: 'cheek' },
     },
   ],

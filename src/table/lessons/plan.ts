@@ -30,12 +30,12 @@ const AT_ONCE: readonly Lesson[] = [
   { id: 'kiss', isDue: ({ run }) => run.table.kissed.length > 0 },
 ];
 
-/** These can wait until you have had a turn without a paper. */
+/** These can wait until you have had a turn without a paper. What the light is made of comes first: the others build on it. */
 const WITH_TIME: readonly Lesson[] = [
+  { id: 'light', isDue: ({ run }) => run.table.pairs > 0 },
   { id: 'jackpot', isDue: ({ run }) => picturesIn(run.table) <= 2 },
   { id: 'fresh', isDue: (moment) => refilled(moment) !== null },
   { id: 'notebook', isDue: ({ run }) => Object.values(run.table.slips).some(mustLie) },
-  { id: 'light', isDue: ({ run }) => run.table.pairs > 0 },
   { id: 'row', isDue: ({ run }) => run.inARow > 1 },
   { id: 'trick', isDue: ({ run }) => run.tricks.length > 0 },
   { id: 'rule', isDue: ({ run }) => run.tonight.length > 0 },
