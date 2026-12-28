@@ -17,6 +17,7 @@ import { Keys, type Waiting } from './keys.ts';
 import { Looking } from './looking.ts';
 import { Mouse } from './mouse.ts';
 import { flickLamp, noUse, tooEarly } from './notnow.ts';
+import { leaveOpen } from './pause/callitanight.ts';
 import { pokeHer } from './poking.ts';
 import { askAtTheCounter } from './shop.ts';
 import { Spots } from './spots.ts';
@@ -55,6 +56,7 @@ class Asking implements Waiting {
     this.nav = this.keys.nav;
     this.mouse = new Mouse(table, this.spots, this.nav);
     if (run.phase === 'word') this.duel = this.offerWords();
+    leaveOpen((choice) => this.done(choice));
     this.stopListening = g.listen({
       move: (p, touch) => void (!touch && this.look(p)),
       down: (p) => this.press(p),
@@ -202,6 +204,7 @@ class Asking implements Waiting {
     const { g, hud, mood } = this.table;
     if (!this.nav.grace.counts()) return;
     g.spot = '';
+    leaveOpen(null);
     this.stopListening();
     this.doubt.end();
     this.keys.end();
