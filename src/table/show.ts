@@ -104,7 +104,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     await pointAtCards(table, fresh, run);
     if (isCornered(run) && !mood.isNervous) await getNervous(table);
     signs.show(run);
-    hud.say(g.tr(run.table.free ? TABLE.freeCard : TABLE.pickCard));
+    hud.askForACard(run);
     mood.light([]);
   },
 
