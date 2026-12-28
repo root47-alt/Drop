@@ -1,0 +1,60 @@
+/* A thing in front of her. The element is a point: the end of the cord. */
+.co-large {
+  position: absolute;
+  top: 190px;
+}
+.co-large.hl {
+  top: 236px;
+}
+.co-cord {
+  position: absolute;
+  left: -3px;
+  bottom: 0;
+  width: 6px;
+  height: 700px;
+  background: #17101f;
+  border-right: 2px solid #4a3a72;
+}
+.co-pin {
+  position: absolute;
+  left: -30px;
+  top: -34px;
+}
+
+/* On paper: a trick or a sticker on a card, a house rule on a scrap. */
+.co-large > .co-card,
+.co-large > .co-sheet {
+  position: absolute;
+  left: -138px;
+  width: 276px;
+  height: 276px;
+}
+.co-large > .co-sheet {
+  height: 210px;
+  padding: 34px 26px 14px;
+  font-size: 46px;
+}
+.co-card {
+  padding: 40px 34px 30px;
+  background: 0 0 / 100% 100% no-repeat;
+}
+.co-large.is-unknown :is(.co-picture, .co-sheet) {
+  filter: brightness(0);
+}
+.co-large.is-seen .co-picture {
+  filter: brightness(0.45) saturate(0.6);
+}
+
+/* A little string with its lamps. */
+.co-string {
+  top: 150px;
+}
+.co-string > i:nth-child(2),
+.co-string > .fr-garland {
+  position: absolute;
+  left: calc(var(--wide) / -2);
+  top: 0;
+}
+.co-string > .fr-garland {
+  top: var(--tied);
+}

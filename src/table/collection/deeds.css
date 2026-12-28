@@ -1,0 +1,85 @@
+/* What there is to do. The same paper hangs on the start page. */
+.co-deeds .gl {
+  --big: 100px;
+  left: 22px;
+  top: 132px;
+  width: 664px;
+  padding: 30px 36px 42px 38px;
+  rotate: -0.5deg;
+}
+.co-deeds .gl-goal {
+  font-size: calc(39px * var(--text, 1));
+}
+.co-goal {
+  position: relative;
+  display: block;
+  width: 100%;
+  color: inherit;
+  text-align: left;
+}
+/* A text marker goes over the chosen line. */
+.co-goal::before {
+  content: '';
+  position: absolute;
+  inset: 2px -16px 2px -16px;
+  background: #ffb9d2;
+  clip-path: polygon(0 8%, 99% 0, 100% 90%, 1% 100%);
+  opacity: 0;
+}
+.co-goal.sel::before {
+  opacity: 1;
+}
+.co-goal > .gl-goal {
+  position: relative;
+}
+.co-nothing {
+  padding: 24px 4px 12px;
+  font-size: 40px;
+}
+
+/* Everything that is done, by what it has brought. The latest comes first. */
+.co-done {
+  position: absolute;
+  left: 706px;
+  top: 140px;
+  width: 392px;
+}
+.co-done h2 {
+  margin-bottom: 8px;
+  color: var(--cream);
+  font: 400 44px/1 var(--num);
+}
+.co-done > div {
+  display: grid;
+  grid-template-columns: repeat(var(--columns), var(--cell));
+}
+.co-got {
+  --big: calc(var(--cell) - 8px);
+  display: grid;
+  place-content: center;
+  height: var(--cell);
+  transition: scale 0.14s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.co-got.sel {
+  z-index: 1;
+  scale: 1.2;
+  filter: var(--edge);
+}
+
+/* The records, beside the button that leads back and its key. */
+.co-records {
+  position: absolute;
+  left: 346px;
+  top: 990px;
+  width: 800px;
+  display: grid;
+  grid-template-columns: max-content max-content max-content;
+  gap: 2px 22px;
+  color: #b7a9cc;
+  font-size: 28px;
+  line-height: 38px;
+}
+.co-records b {
+  color: var(--cream);
+  font: 400 32px/38px var(--num);
+}
