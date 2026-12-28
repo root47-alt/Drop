@@ -12,9 +12,10 @@ import { WhichLamp } from './whichlamp.ts';
 export class Wishes {
   constructor(private readonly counter: Counter) {}
 
-  /** A press that was meant for something else, or a finger that only wants to look. */
+  /** A press that was meant for something else, a finger that only wants to look, or your pictures lie over the counter. */
   private isNoWish(thing: HTMLElement): boolean {
-    return !this.counter.grace.counts() || this.counter.onlyLooks(thing);
+    const { album, grace } = this.counter;
+    return !!album || !grace.counts() || this.counter.onlyLooks(thing);
   }
 
   /** A lamp from Watt's cable, for the first free socket. */

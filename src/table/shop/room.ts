@@ -1,9 +1,10 @@
 /** Watt's shop behind the counter: the painted room, his neon sign, and the light of everything that hangs there. Your string hangs in front of it. */
 import { texture } from '../../art/load.ts';
 import { SHOP } from '../../content/shop.ts';
-import { lerp } from '../../engine/ease.ts';
+import { lerp, outQuad } from '../../engine/ease.ts';
 import { place, type Gfx, type Mat, type RGB, type Tex } from '../../engine/gfx.ts';
 import type { Game } from '../../game.ts';
+import { lift } from '../../scenes/play.ts';
 import type { Lights, World } from '../../scenes/world.ts';
 import type { Strand } from '../strand.ts';
 import { NeonSign, SIGN_FONT } from './neonsign.ts';
@@ -17,6 +18,10 @@ export interface Shining {
   level: number;
 }
 
+/** You come out of the dark, and Watt turns on his light. */
+const LIGHT_ON_MS = 300;
+/** On the way back it goes out first. So nothing that lies here can ever be seen in front of her. */
+const LIGHT_OUT_MS = 170;
 /** What can be seen of the shop while only your own lamps are lit. */
 const NIGHT = 0.05;
 /** Where the light of the lamps meets the counter. */
@@ -50,6 +55,29 @@ export class ShopRoom implements Lights {
   static async open(g: Game, strand: Strand): Promise<ShopRoom> {
     painting ??= texture(g.gfx, 'table/shop.webp');
     return new ShopRoom(g, strand, await painting, await signFor(g.gfx, g.tr(SHOP.sign)));
+  }
+
+  /**
+   * `things` is everything that lies and hangs here. It comes in the same picture as the room: if the page faded it in
+   * by itself, it would run ahead of the room on a slow machine, and lie on her sleeping face for a moment.
+   */
+  async turnOn(things: HTMLElement): Promise<void> {
+    const { g } = this;
+    const { style } = things;
+    style.opacity = '0';
+    void lift(g, LIGHT_ON_MS); // Whoever goes on with a saved run here comes out of the dark, not from the table.
+    await g.dir.tween(
+      LIGHT_ON_MS,
+      (light) => {
+        this.power = light;
+        style.opacity = light < 1 ? String(light) : '';
+      },
+      outQuad,
+    );
+  }
+
+  async turnOff(): Promise<void> {
+    await this.g.dir.tween(LIGHT_OUT_MS, (dark) => (this.power = 1 - dark), outQuad);
   }
 
   get light(): number {

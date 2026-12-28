@@ -6,6 +6,7 @@ import type { Game } from '../../game.ts';
 import type { Run } from '../../rules/model.ts';
 import { ask } from '../../ui/parts.ts';
 import { isTheTryThatCounts } from '../daily/today.ts';
+import { nightOf } from '../shop/ahead.ts';
 
 /** Nothing has happened in a run without a card, so nobody has to be asked about it. */
 function oldRun({ data: { table } }: Game): Run | null {
@@ -13,7 +14,7 @@ function oldRun({ data: { table } }: Game): Run | null {
   return table?.stats.cards && !isOver ? table : null;
 }
 
-const whereItIs = (g: Game, { night }: Run): string => g.tr(TITLE.stillRunning, { n: night + 1 });
+const whereItIs = (g: Game, run: Run): string => g.tr(TITLE.stillRunning, { n: nightOf(run) });
 
 /** Beside the button that leads back. */
 export function noteAboutOldRun(g: Game): HTMLElement | string {

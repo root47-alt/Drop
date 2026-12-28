@@ -3,7 +3,7 @@ import { HOUSE_RULE_IDS, houseRule } from '../../src/rules/houserules.ts';
 import type { Run } from '../../src/rules/model.ts';
 import { limitWith } from '../../src/rules/night.ts';
 import { openShop } from '../../src/rules/shop.ts';
-import { tomorrowWith } from '../../src/table/shop/ahead.ts';
+import { nightOf, tomorrowWith } from '../../src/table/shop/ahead.ts';
 import { tableWith } from '../rules/table.ts';
 
 function atTheCounter(): Run {
@@ -11,6 +11,22 @@ function atTheCounter(): Run {
   openShop({ run, tell: () => {} });
   return run;
 }
+
+describe('the night that a saved run waits in', () => {
+  it('is the one that is on, and at the counter the next one', () => {
+    const run = tableWith(['warm', 'red']);
+    const tonight = run.night + 1;
+    expect(nightOf(run)).toBe(tonight);
+    openShop({ run, tell: () => {} });
+    expect(nightOf(run)).toBe(tonight + 1);
+  });
+
+  it('is the same night once more after she has stayed awake', () => {
+    const run = atTheCounter();
+    run.again = true;
+    expect(nightOf(run)).toBe(run.night + 1);
+  });
+});
 
 describe('a look ahead from the counter', () => {
   it('shows the next night as it begins, and leaves tonight alone', () => {
