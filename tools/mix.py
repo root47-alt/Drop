@@ -2,7 +2,7 @@
 
 edit.json: { "secs": 51.4, "film": "folder with the shots of tools/film.mjs",
   "clips": [ { "shot": "window", "in": 0.0, "out": 3.2, "at": 0.0, "gain": 1 } ... ],        sounds of a clip start only between in and out, their tails may ring on
-  "music": [ [0, "music", "duel", {"drums": 0}, 0.01], [8.5, "layer", "drums", 1, 0.1], [30, "music", null, null, 0.3], [30, "sfx", "power_down", {}] ... ] }
+  "music": [ [0, "music", "late", {"drums": 0}, 0.01], [8.5, "layer", "drums", 1, 0.1], [30, "music", null, null, 0.3], [30, "sfx", "power_down", {}] ... ] }
 The events are the ones that film.mjs writes, with the meaning they have in src/engine/audio.ts. Needs numpy, scipy and ffmpeg."""
 import json, math, os, random, subprocess, sys
 import numpy as np
