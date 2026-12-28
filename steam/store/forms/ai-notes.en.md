@@ -19,7 +19,7 @@ The demo is a separate app. It gets the same answers and the same text.
 |---|---|---|
 | Pictures | Lumi, the room, the lamps, the cards, the ending pictures, the icons, the pictures for Steam | Eleven open-source fonts: four for English and Spanish, seven only for Chinese and Japanese |
 | Music and sounds | The melodies, the scripts that play them, the effects, her humming | The instruments come from free sample libraries. The humming is calculated by a script: no person was recorded, no voice model was used |
-| Texts | Everything one reads in the game, the store page, posts, mails | |
+| Texts | Everything you read in the game, the store page, posts, mails | |
 | Translation | Both languages | |
 | Program | Yes. Valve does not ask about code. We say it anyway, because somebody will ask | |
 
@@ -40,7 +40,7 @@ The text says only what is certain today. Do these four things, then add the sen
 
 ## Only if you have the cover painted again by a person
 
-The pictures for Steam are made with AI tools as well. If a person paints a new cover, add one line at the end:
+The pictures for Steam were made with AI tools as well. If a person paints a new cover, add one line at the end:
 
 > The cover picture was painted by a person: [HANDLE, WITH THEIR PERMISSION].
 

@@ -12,9 +12,9 @@ First achievement ("Read Her Lips"): catch her mouth lying five times in one run
 First ending ("Best Performance in a Blanket"): win the first night, start the second one, then Esc > "Give up" > "End it". There are 14 endings, each with its own picture. 13 come at the end of a run, the last one when all the others have been seen.
 Late nights: [OPEN: CHECK THAT IT WORKS] start the game with --all-nights (right-click the game > Properties > General > Launch Options).
 
-Mildly eerie moments, in short scenes that play once per save: something taps on a window on the sixth floor (night 1), three knocks from inside a wardrobe (night 4), she hangs from the ceiling (night 5), a power cut with one candle (night 6). When you take the Blackout, the lights go out and only her eyes and teeth glow.
+Mildly eerie moments, in short scenes that play once per save: something taps on a window on the sixth floor (night 1), three knocks from inside a wardrobe (night 4), she hangs from the ceiling (night 5), a power outage with one candle (night 6). When you take the Blackout, the lights go out and only her eyes and teeth glow.
 There is no violence, blood, nudity, sexual content, strong language, alcohol, tobacco, drugs or gambling for money. The word "jackpot" means that you took all six pictures of a round.
-Flashing light: lamps that flare, lightning, a power cut and the flash of a camera. A switch in the options turns the flashes down, and the game asks about it on its first page.
+Flashing light: lamps that flare, lightning, a power outage and the flash of a camera. A switch in the options turns the flashes down, and the game asks about it on its first page.
 
 AI: pictures, music, sounds, texts, translation and program were made with the help of generative AI tools during development and are disclosed in the survey. The game generates nothing while it runs.
 

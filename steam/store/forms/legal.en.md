@@ -1,6 +1,6 @@
 # Support, names, legal lines, EULA, privacy
 
-What Valve asks for and what a small game needs. Sections 1 to 3 have texts to paste. Section 6 comes first in time: do it before you pay the fee. Nothing in here is legal advice.
+What Valve asks for and what a small game needs. Sections 1 to 3 have texts to paste. Do section 6 first, before you pay the fee. Nothing in here is legal advice.
 
 ---
 
@@ -61,7 +61,7 @@ One thing Steam's agreement does not cover: videos and streams that earn money. 
 
 > The game collects nothing and does not go online. The mouth you draw and everything else you do in it is saved on your computer and, if you use it, in the Steam Cloud of your own account.
 
-The long version is `privacy.en.txt`. We found no field on Steam that asks for it. Keep it for your website and for other shops. Some of them insist on a link.
+The long version is `privacy.en.txt`. We found no field on Steam that asks for it. Keep it for your website and for other stores. Some of them insist on a link.
 
 This is only true as long as nobody adds statistics, crash reports or online scores. Ask before you say yes to a tool that "just counts players". Steam already gives you numbers without names.
 

@@ -12,7 +12,7 @@ Steam quiere una forma pública de encontrarte: un correo, un teléfono o un sit
 - Sitio web: [SITIO WEB, OPCIONAL]
 - Teléfono: déjalo vacío
 
-Crea un correo **nuevo** para esto, por ejemplo con el nombre del juego. Todo el mundo puede ver la dirección. Que no lleve tu nombre y que no sea la misma del banco.
+Crea un correo **nuevo** para esto, por ejemplo con el nombre del juego. Todo el mundo puede ver la dirección. Que no lleve tu nombre y que no sea la misma que tiene tu banco.
 
 Respuesta automática para ese correo:
 

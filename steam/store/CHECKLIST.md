@@ -12,7 +12,7 @@ Spanish version: [`CHECKLIST.es.md`](CHECKLIST.es.md). Rules checked on Valve's 
 
 ---
 
-## The way in fifteen steps
+## The fifteen steps
 
 | Step | What | When, plan B |
 |---|---|---|
@@ -374,7 +374,7 @@ It is a Tuesday during Steam's office hours, so that somebody is there if a butt
 | Mon 14 to Mon 21 June | Next Fest. Mail to press, keys, curators |
 | Wed 16 June | Last sensible day to hand in the game |
 | Thu 24 June to Thu 8 July | Summer Sale, without us. It ends five days before our release |
-| Tue 29 June | The date cannot move any more. Third devlog |
+| Tue 29 June | The date cannot move anymore. Third devlog |
 | **Tue 13 July 2027** | **Release, 10:00 Pacific** |
 | Tue 27 July | The launch discount ends |
 
@@ -391,7 +391,7 @@ If you start a week later, only the lines up to the first upload move. Everythin
 | Tue 9 March | Submit the price |
 | **Tue 16 March** | **Hand in the final game** |
 | Fri 26 March | Last sensible day to hand in the game |
-| Tue 6 April | The date cannot move any more |
+| Tue 6 April | The date cannot move anymore |
 | **Tue 20 April 2027** | **Release, 10:00 Pacific** |
 | Tue 4 May | The launch discount ends |
 | from Thu 24 June | Summer Sale, with a discount if you like |
@@ -472,8 +472,8 @@ If one of them turns out wrong, change the texts too. Which ones: [`README.md`](
 - [ ] **It starts from Steam** on a real Windows 10 and a real Windows 11 that never had it, also with Smart App Control switched on. If Steam is in Spanish, the game is too.
 - [ ] **Achievements** pop up in Steam, each with its own picture.
 - [ ] **Cloud:** a run moves from one computer to another. **Controller:** a whole night without a mouse, quitting included. What does not work gets no tick on the page.
-- [ ] **Flashes and shaking,** both switched off: seven scenes, the power cut, eight lamps at once, the photo after her mouth has been drawn.
-- [ ] **At most three flashes in a second** for the whole picture. The content survey promises it, and so far only the code was read. Film a jackpot and a power cut, then count.
+- [ ] **Flashes and shaking,** both switched off: seven scenes, the power outage, eight lamps at once, the photo after her mouth has been drawn.
+- [ ] **At most three flashes in a second** for the whole picture. The content survey promises it, and so far only the code was read. Film a jackpot and a power outage, then count.
 - [ ] **Accessibility.** Every tick from [`page/fields.en.md`](page/fields.en.md#9-accessibility-optional-two-minutes), section 9, tried by hand.
 - [ ] **Notes for the reviewer.** Do what they say: start, quit, first achievement, first ending. The way into the late nights, `--all-nights`, is not built yet.
 - [ ] **Content survey.** The lines it quotes are still in the game.

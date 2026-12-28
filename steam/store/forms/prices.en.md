@@ -75,7 +75,7 @@ Valve must keep a part of the money from sales **to customers in the USA**. How 
 | Mexico, Chile, Venezuela | 10% |
 | Argentina, Bolivia, Brazil, Colombia, Costa Rica, Dominican Republic, Ecuador, Guatemala, Panama, Paraguay, Peru, Uruguay | 30% (no tax treaty) |
 
-Source: IRS Tax Treaty Table 1, column for copyrights and software. The table offered today is dated May 2023. Treaties change. The Steam form shows your real rate at the end. Not tax advice: twenty minutes with an accountant are worth it, also for the tax in your own country.
+Source: IRS Tax Treaty Table 1, column for copyrights and software. The table offered today is dated May 2023. Treaties change. The Steam form shows your real rate at the end. This is not tax advice. Twenty minutes with an accountant is worth it, also for the tax in your own country.
 
 ## Discounts after the launch
 

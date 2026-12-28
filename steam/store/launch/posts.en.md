@@ -6,8 +6,8 @@ Most people scroll past. So every post says first what you do in this game, and 
 
 - **X and Bluesky** get the same text. All of them fit, link included. If you post in both languages, make two posts, not one long one.
 - **Reddit** gets a title and a text. Places to look at: r/IndieGaming, r/indiegames, and r/playmygame for the demo. Read their rules on the day you post. Nobody has done that for you yet. Some communities do not want games made with AI tools. Do not post there, and do not argue. The same texts work in forums and on Discord.
-- **TikTok** gets a film, the words on it, and a line below it. Switch on "AI-generated content" when you upload.
-- **Pictures** have the numbers of [`../art/screenshots.en.md`](../art/screenshots.en.md). **Films** A to D are listed at the end.
+- **TikTok** gets a video, the words on it, and a line below it. Switch on "AI-generated content" when you upload.
+- **Pictures** have the numbers of [`../art/screenshots.en.md`](../art/screenshots.en.md). **Videos** A to D are listed at the end.
 
 One post a week is plenty. In a week without one, take number 11. What she says in these posts, she also says in the game, so leave her words as they are.
 
@@ -44,7 +44,7 @@ Pictures, music, words and code were made with AI tools, directed by one person.
 [LINK]
 ```
 
-**TikTok:** film A. On it, one after the other: `She says THIS card is bad.` / `She is lying.` / `So it is safe.`
+**TikTok:** video A. On it, one after the other: `She says THIS card is bad.` / `She is lying.` / `So it is safe.`
 ```
 A card game where a lie is good news. MOTH GIRL BLACKOUT, on Steam.
 ```
@@ -69,7 +69,7 @@ The first one. When her mouth lies, it points at a card that cannot hurt you. I 
 
 ## 3 · One word
 
-Picture 2, or film B.
+Picture 2, or video B.
 
 **X, Bluesky**
 ```
@@ -80,16 +80,16 @@ You took the bad card. The lights are out. You may say one word.
 One of the two makes her take it back. Her eyes have a suggestion. Her mouth has a different one.
 ```
 
-**TikTok:** film B. It stops before the answer. On it: `You took the bad card.` / `One word saves you.` / `Mine? Or yours?`
+**TikTok:** video B. It stops before the answer. On it: `You took the bad card.` / `One word saves you.` / `Mine? Or yours?`
 ```
-Say it before the film ends.
+Say it before the video ends.
 ```
 
 The answer for the comments: "Yours!" Her mouth has only lies left, and it says "not this one!" about that word.
 
 ## 4 · The switch
 
-Film C with sound, or picture 3.
+Video C with sound, or picture 3.
 
 **X, Bluesky**
 ```
@@ -102,7 +102,7 @@ Catch a few lies, hang up a mirror, a cat and a slice of toast, and flip the swi
 "Frame that NUMBER. Hang it right over the..."
 ```
 
-**TikTok:** film C. On it: `She can take 120,000 watts.` / `This is what she gets.`
+**TikTok:** video C. On it: `She can take 120,000 watts.` / `This is what she gets.`
 ```
 Sound on. Every lamp plays the next note.
 ```
@@ -141,7 +141,7 @@ Cat: "It sits where it wants. Also on the receipt."
 
 ## 7 · The day the demo comes out
 
-Tue 4 May. Picture 7 or film D.
+Tue 4 May. Picture 7 or video D.
 
 **X, Bluesky**
 ```
@@ -172,14 +172,14 @@ Pictures, music, words and code were made with AI tools, directed by one person.
 [LINK TO THE DEMO]
 ```
 
-**TikTok:** film D. On it: `She gave me her lipstick.` / `She holds still.` / `She has to wear this all week.`
+**TikTok:** video D. On it: `She gave me her lipstick.` / `She holds still.` / `She has to wear this all week.`
 ```
 The demo is free. Draw her a better one.
 ```
 
 ## 8 · A few days later: the mouth you drew
 
-Picture 7, or a crooked mouth of your own. In the collection, on the page "Her", she tries on the mouths you have drawn. In Steam, F12 takes a picture. If it does not, press the Windows key, Shift and S.
+Picture 7, or a crooked mouth of your own. In the collection, on the page "Her", she tries on the mouths you have drawn. In Steam, F12 takes a picture. If it does not, press the Windows key, Shift and S together.
 
 **All of them**
 ```
@@ -306,9 +306,9 @@ A card game where a lie is good news. Made with AI tools. On Steam.
 - No endings and no last night. If somebody asks: "ask the lamp".
 - Describe every picture in the field for alt text, in plain words.
 
-## The films
+## The videos
 
-**BUILD** They are cut from the films of the trailer: upright, 1080 x 1920, each one from the English game and from the Spanish one. No words are added to them. You type those in on TikTok.
+**BUILD** They are cut from the recordings for the trailer: upright, 1080 x 1920, each one from the English game and from the Spanish one. No words are added to them. You type those in on TikTok.
 
 - **A, follow the liar, about 8 seconds.** Her mouth puts its tag on a card, the pointer takes exactly that card, it is a harmless picture. "Caught!"
 - **B, one word, about 8 seconds.** The card turns over, the lights go out, two bubbles. The end comes before the answer.

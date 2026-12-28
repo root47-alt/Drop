@@ -4,7 +4,7 @@ Listas para pegar, para X, Bluesky, Reddit y TikTok. La 1 y de la 7 a la 10 tien
 
 Casi toda la gente pasa de largo. Por eso cada una dice primero qué se hace en este juego, y el chiste sale de ahí.
 
-- **X y Bluesky** llevan el mismo texto. Todos caben, con todo y enlace. Si publicas en los dos idiomas, haz dos publicaciones, no una larga.
+- **X y Bluesky** llevan el mismo texto. Todos caben, enlace incluido. Si publicas en los dos idiomas, haz dos publicaciones, no una larga.
 - **Reddit** lleva título y texto. Lugares para empezar, en inglés: r/IndieGaming, r/indiegames, y r/playmygame para la demo. Lee sus reglas el día que publiques. Nadie lo ha hecho por ti todavía. Hay comunidades que no quieren juegos hechos con herramientas de IA. Ahí no publiques, y no discutas. Los mismos textos sirven en foros y en Discord.
 - **TikTok** lleva un video, las palabras que van encima y una línea abajo. Al subirlo, activa "Contenido generado por IA".
 - **Las capturas** llevan los números de [`../art/screenshots.es.md`](../art/screenshots.es.md). **Los videos** A a D están al final.
@@ -179,7 +179,7 @@ La demo es gratis. Dibújale una mejor.
 
 ## 8 · Unos días después: la boca que dibujaste
 
-Captura 7, o una boca chueca tuya. En la colección, en la página "Ella", se va probando las bocas que le dibujaste. En Steam, F12 toma una captura. Si no funciona, aprieta la tecla Windows, Shift y S.
+Captura 7, o una boca chueca tuya. En la colección, en la página "Ella", se va probando las bocas que le dibujaste. En Steam, F12 toma una captura. Si no funciona, aprieta juntas las teclas Windows, Shift y S.
 
 **En todos lados**
 ```

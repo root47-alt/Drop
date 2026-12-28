@@ -201,7 +201,7 @@ No: Adjustable Difficulty (the tariffs only make it harder, and they have to be 
 ## 10. The three pictures inside "About this game"
 
 - **BUILD** The three files come out of the running game, cut so that no word is in them. So one file is enough for both languages.
-- Upload them under Description > Upload Custom Image. Each is 1170 pixels wide and under 5 MB, all three together under 15 MB. A loop, a short film that repeats, lasts at most 12 seconds.
+- Upload them under Description > Upload Custom Image. Each is 1170 pixels wide and under 5 MB, all three together under 15 MB. A loop, a short video that repeats, lasts at most 12 seconds.
 - Their places are already marked in the text, with a line like `[img]{STEAM_APP_IMAGE}/extras/…[/img]`. Other pages use that code, but Valve's documents do not describe it. If the preview shows it as text, delete the line and insert the uploaded picture there with the button.
 - If a file is a loop, its name ends in `.gif`, `.webm` or `.mp4`. Then change the ending in both texts too.
 

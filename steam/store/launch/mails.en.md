@@ -5,19 +5,19 @@ Four texts for people who can show the game to others. Ready to paste as soon as
 1. To a small streamer, on the day the demo comes out (Tue 4 May). No key needed.
 2. The answer to those who say yes, with a key (mid June).
 3. To the press (mid June).
-4. Four lines for Steam curators (mid June). No mail, Steam delivers them.
+4. Four lines for Steam curators (mid June). This one is not a mail, Steam delivers it.
 
 The days are those of plan B. With plan A, numbers 2, 3 and 4 go out about four weeks before the release. Then change the months in numbers 1 and 3.
 
 **How to send them**
 
-- One at a time, by hand. Ten a day are plenty. Never everybody in one mail.
+- One at a time, by hand. Ten a day is plenty. Never everybody in one mail.
 - Only to people who like card games or small odd ones, and only to the address they give for work. Watch one stream first. The sentence in the first brackets has to be true.
 - Spanish-speaking channel, Spanish mail: `mails.es.md`.
 - No attachments. Links only.
 - One reminder after ten days, two lines long. Then never again.
 - Keys only to an address that is written on the channel itself. Many "streamers" who ask by mail resell keys. When in doubt, send the demo.
-- Keep a list: name, address, date, answer. Whoever does not want mail comes off it the same day.
+- Keep a list: name, address, date, answer. If somebody does not want mail, take them off it the same day.
 
 **Before the first one:** put the press kit online (`press-kit.en.md`), as a page or as a shared folder. All mails link to it.
 
@@ -57,7 +57,7 @@ Have a good stream,
 
 Hi [NAME],
 
-here it is: [KEY]
+Here it is: [KEY]
 
 It works right away. You can stream the game whenever you like, there is no date to wait for. One run takes 20 to 30 minutes. What you unlocked in the demo comes along, on the same computer.
 
@@ -76,7 +76,7 @@ If something breaks on stream, that is funny, but please tell me about it too.
 
 Hello [NAME],
 
-on 13 July a card game comes out on Steam in which you hope to be lied to.
+On 13 July, Steam gets a card game in which you hope to be lied to.
 
 MOTH GIRL BLACKOUT is a comedy for one player. A moth lady called Lumi holds six pictures and one Blackout. Before every card, parts of her point at one and swear that it is the Blackout. When they lie, that card is safe. You catch lies, hang up lamps and send all the light to her head, until she falls asleep in the middle of a word. One run is seven nights, 20 to 30 minutes. 71 lamps, 14 endings, 4.99 dollars, Windows.
 

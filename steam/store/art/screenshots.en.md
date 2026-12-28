@@ -22,7 +22,7 @@ Every picture exists twice, in English and in Spanish: same cards, same moment.
 
 `02_mine_yours`
 
-**In it:** All the lamps are out. Only her eyes and her teeth glow. You are holding the Blackout, 48 watts are missing, and there are two bubbles: **Mine!** and **Yours!** Her eyes have put a tag on the first, her mouth on the second. The row of her mouth is pink again, so this one can be solved too: "Yours!" is right.
+**In it:** All the lamps are out. Only her eyes and her teeth glow. You are holding the Blackout, you are 48 watts short, and there are two bubbles: **Mine!** and **Yours!** Her eyes have put a tag on the first, her mouth on the second. The row of her mouth is pink again, so this one can be solved too: "Yours!" is right.
 
 **Why:** It shows what can go wrong. And a nearly black picture stands out in a row of loud ones.
 
@@ -42,7 +42,7 @@ Every picture exists twice, in English and in Spanish: same cards, same moment.
 
 `04_caught`
 
-**In it:** Night 4. You have just caught her fourth lie in a row. On the right it says 22 V x 11 A, the lamps turn that into 4,752 W, and only 48 are missing. Her eyes are wide. She may say any of her lines about many lies, but the same one in both languages, for example:
+**In it:** Night 4. You have just caught her fourth lie in a row. On the right it says 22 V x 11 A, the lamps turn that into 4,752 W, and that is only 48 short. Her eyes are wide. She may say any of her lines about many lies, but the same one in both languages, for example:
 - EN: I only have four liars. Did you want a FIFTH?
 - ES: Solo tengo cuatro mentirosas. ¿Querías una QUINTA?
 

@@ -122,7 +122,7 @@ En noviembre de 2026 Valve escribió que las inscripciones estaban tardando más
 
 - [ ] **TÚ** (PC) Abre el juego en una computadora real con Windows. Nadie lo ha hecho todavía (28 de diciembre). Para eso no hace falta Steam: [`steam/README.md`](../README.md#the-first-hour-on-a-real-windows-computer), en inglés, "The first hour on a real Windows computer". Es la hora más útil de toda esta lista.
 - [ ] **TÚ** Juega tres partidas en español y tres en inglés. Anota todo lo que te moleste. Después marca las cuatro casillas de [`forms/ai-notes.es.md`](forms/ai-notes.es.md#una-frase-más-en-cuanto-sea-cierta).
-- [ ] **TÚ** Pídeles a dos personas que no conozcan el juego que lo prueben. No digas nada, solo mira. Anota cuánto dura una partida y después de cuántas lo dejan. La página dice que de 20 a 30 minutos, y el precio supone que la gente vuelve a jugar.
+- [ ] **TÚ** Pídeles a dos personas que no conozcan el juego que lo prueben. No digas nada, solo mira. Anota cuánto dura una partida y después de cuántas lo dejan. La página dice "de 20 a 30 minutos", y el precio supone que la gente vuelve a jugar.
 - [ ] **TÚ** Elige una de las tres descripciones cortas: [`page/short-variants.md`](page/short-variants.md). La primera ya está puesta en los archivos.
 - [ ] **TÚ** Haz una lista de 50 canales chicos de juegos de cartas raros. Nombre, idioma, correo. Les vas a escribir en mayo.
 
@@ -237,7 +237,7 @@ La guía técnica, [`steam/README.md`](../README.md), está en inglés y trae ca
 
 - [ ] **JUEGO** La demo está terminada. El 28 de diciembre todavía no lo estaba. Lo que tiene que ser:
 
-Las primeras cuatro noches de una partida, las veces que quieras, con las lámparas que están desde el principio. La cuarta noche empieza con la escena en la que le dibujas una boca nueva. Cuando esa noche termina, se acaba la demo, y ella se queda con la boca.
+Las primeras cuatro noches de una partida, las veces que quieras, con las lámparas que están desde el principio. La cuarta noche empieza con la escena en la que le dibujas una boca nueva. Cuando termina esa noche se acaba la demo, y ella se queda con la boca que le dibujaste.
 
 La boca y todo lo que desbloqueaste pasan al juego completo, en la misma computadora. No van en la demo: logros, Las luces de hoy, noches sin fin. Nadie ha medido todavía cuánto dura la demo.
 
@@ -333,7 +333,7 @@ Es un martes en horario de oficina de Steam, para que haya alguien si un botón 
 - [ ] Junta los arreglos en una o dos actualizaciones, no en diez. Después de cada una escribe dos líneas para contarlo.
 - [ ] Nunca discutas con una reseña. Si en una te avisan de un error, puedes contestar una vez: "Hoy quedó arreglado, gracias."
 - [ ] Algunos reembolsos son normales, también de gente a la que le gustó.
-- [ ] No pidas reseñas adentro del juego y no ofrezcas nada a cambio de ellas. Valve prohíbe las dos cosas.
+- [ ] No pidas reseñas dentro del juego y no ofrezcas nada a cambio de ellas. Valve prohíbe las dos cosas.
 - [ ] Correos que piden claves gratis "para mis 2 millones de seguidores": casi todos son revendedores. Ofréceles la demo.
 - [ ] Tómate un día libre.
 
@@ -410,7 +410,7 @@ El punto débil: si la página no está pública el 19 de febrero, la fecha se t
 | Firma digital para Windows | por ver, lee abajo |
 | Música, tipografías, herramientas | 0 |
 
-Solo si quieres que una persona vuelva a pintar la portada: eso cuesta dinero y unas semanas. Todavía no le hemos preguntado a nadie, así que pide dos o tres presupuestos. Qué mandarle a cada quien: [`art/capsule-brief.es.md`](art/capsule-brief.es.md).
+Solo si quieres que una persona vuelva a pintar la portada: eso cuesta dinero y unas semanas. Todavía no le hemos preguntado a nadie, así que pide dos o tres presupuestos. Qué mandarles: [`art/capsule-brief.es.md`](art/capsule-brief.es.md).
 
 **Firma digital para Windows.** Es un sello que dice quién hizo un programa. Windows 11 puede frenar los programas que no la traen, aunque vengan de Steam. Steam no la pide. La oferta barata de Microsoft (desde 10 dólares al mes) solo acepta a particulares de Estados Unidos y Canadá; las demás todavía hay que compararlas. **JUEGO** Pruébalo en un Windows 11 de verdad antes de que alguien pague algo.
 

@@ -24,7 +24,7 @@ A card game in which you follow the liar.
 | Developer and publisher | [STUDIO NAME] |
 | Release | July 2027 [FROM 14 MAY ON: 13 July 2027] |
 | Demo | Free, from 4 May 2027 |
-| Price | 4.99 US dollars, 10% less for the first 14 days |
+| Price | 4.99 US dollars, 10% off for the first 14 days |
 | Where | Steam: [LINK] |
 | System | Windows 10 and 11, 64 bit |
 | Played with | Mouse or keyboard, either one is enough. [AS SOON AS THEY HAVE WORKED IN STEAM: gamepad, touch screen] |
@@ -37,7 +37,7 @@ A card game in which you follow the liar.
 | Achievements | 54 |
 | Content | No blood, no nudity, no alcohol. She gets dizzy on light |
 | Who she is | Lumi, 26, moth |
-| Engine | Its own: TypeScript and WebGL2, packed with Electron |
+| Engine | Custom, in TypeScript and WebGL2, packaged with Electron |
 | Contact | [SUPPORT EMAIL] |
 
 ## In short
@@ -117,7 +117,7 @@ You may use all of them in articles, videos and posts about the game. If you won
 | Idea and direction | [NAME OR STUDIO] |
 | Tools | Generative AI for pictures, music, sounds, texts, translation and program |
 | Instruments | VCSL and VSCO 2 Community Edition by Versilian Studios (CC0), MuseScore General and FluidR3 (MIT License) |
-| Lettering | Caveat Brush, Grenze Gotisch, Itim, Londrina Solid (SIL Open Font License 1.1) |
+| Fonts | Caveat Brush, Grenze Gotisch, Itim, Londrina Solid (SIL Open Font License 1.1) |
 
 © 2027 [STUDIO NAME]
 

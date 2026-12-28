@@ -57,11 +57,11 @@ Que salga bien la transmisión,
 
 Hola, [NOMBRE]:
 
-aquí está: [CLAVE]
+Aquí está: [CLAVE]
 
 Funciona desde ya. Puedes transmitir el juego cuando quieras, no hay fecha que esperar. Una partida dura de 20 a 30 minutos. Lo que desbloqueaste en la demo pasa al juego completo, en la misma computadora.
 
-Te pido dos favores, no son condiciones. Di que la clave fue un regalo; en muchos países es obligatorio de todos modos. Y un aviso corto antes de los finales sería un detalle con la gente que los quiere encontrar.
+Te pido dos favores, no son condiciones. Di que la clave fue un regalo; en muchos países es obligatorio de todos modos. Y un aviso corto antes de los finales sería un detalle con quienes los quieren descubrir por su cuenta.
 
 Si algo se descompone en plena transmisión, tiene su gracia, pero cuéntamelo también a mí.
 
@@ -76,7 +76,7 @@ Si algo se descompone en plena transmisión, tiene su gracia, pero cuéntamelo t
 
 Hola, [NOMBRE]:
 
-el 13 de julio sale en Steam un juego de cartas en el que quieres que te mientan.
+El 13 de julio sale en Steam un juego de cartas en el que quieres que te mientan.
 
 MOTH GIRL BLACKOUT es una comedia para una sola persona. Una mujer polilla que se llama Lumi tiene seis imágenes y un Apagón. Antes de cada carta, partes de ella señalan una y juran que es el Apagón. Cuando mienten, esa carta es segura. Atrapas mentiras, cuelgas lámparas y le mandas toda la luz a la cabeza, hasta que se queda dormida a media palabra. Una partida son siete noches, de 20 a 30 minutos. 71 lámparas, 14 finales, 4.99 dólares, Windows.
 

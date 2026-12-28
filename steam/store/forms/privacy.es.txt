@@ -14,7 +14,7 @@ La demo gratis usa la carpeta "MothGirlBlackoutDemo", que está al lado. El jueg
 Ahí, la carpeta "saves" tiene una carpeta por cada cuenta de Steam, con su número de Steam como nombre. El archivo "game.log" es un registro técnico: cuándo se abrió y se cerró el juego, su versión, tu versión de Windows, tu tarjeta gráfica, tu control, si es una Steam Deck, el idioma de tu Steam, los logros que le avisó a Steam y los errores que hubo. Nos lo puedes mandar si algo no funciona. En un error puede aparecer la ruta de una carpeta, y en ella tu nombre de usuario de Windows. Si el juego falla y se cierra, también queda un archivo sobre la falla. Nada de esto se manda solo.
 
 Lo que hace Steam
-Compras, descargas y abres el juego con Steam. Steam guarda tu compra, tu tiempo de juego y tus logros. Si usas Steam Cloud, Steam guarda también una copia de tu partida. De eso responde Valve. Su política de privacidad está en store.steampowered.com, en "Política de Privacidad". Nosotros vemos ventas y tiempo de juego en totales, sin nombres.
+Compras, descargas y abres el juego con Steam. Steam guarda tu compra, tu tiempo de juego y tus logros. Si usas Steam Cloud, Steam guarda también una copia de tu partida. El responsable de eso es Valve. Su política de privacidad está en store.steampowered.com, en "Política de Privacidad". Nosotros solo vemos totales de ventas y de tiempo de juego, sin nombres.
 
 Si nos escribes
 Leemos tu mensaje y tu dirección, y solo los usamos para contestarte. No se los damos a nadie. Borramos los mensajes viejos después de [12 MESES]. Si quieres que borremos el tuyo antes, avísanos.
