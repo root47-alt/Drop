@@ -44,7 +44,7 @@ Con capas (PSD o KRA): fondo, Lumi, cartas y manos, sonrisa, luz. Los demás tam
 - **Precio:** entre 400 y 1,000 dólares por las tres, de 2 a 4 semanas. Es un cálculo aproximado. Por menos de 150, pide ver antes un boceto y las capas.
 - **Paga en tres partes:** al empezar, después del boceto a color y al final. Tres rondas: tres bocetos chicos, un boceto a color, la versión final.
 - **Por escrito,** basta un correo: la puedes usar para el juego, las tiendas y la publicidad, en todo el mundo y para siempre. Quien la pinte la puede enseñar en cuanto la página sea pública, y su nombre va en los créditos. No se usó IA generativa.
-- **Después cambia** los créditos en `../launch/press-kit.es.md`, y mira `../forms/ai-notes.es.md`, "Si una persona pinta la portada".
+- **Después cambia** los créditos en `../launch/press-kit.es.md`, y mira `../forms/ai-notes.es.md`, "Solo si una persona vuelve a pintar la portada".
 
 **Primer mensaje**
 

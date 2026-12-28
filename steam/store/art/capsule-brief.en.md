@@ -44,7 +44,7 @@ With layers (PSD or KRA): background, Lumi, cards and hands, grin, light. We cut
 - **Price:** about 400 to 1,000 dollars for all three, 2 to 4 weeks. That is an estimate. For less than 150, ask to see a sketch and the layers first.
 - **Pay in three parts:** at the start, after the color sketch, at the end. Three rounds: three small sketches, one color sketch, final.
 - **In writing,** a mail is enough: you may use it for the game, the shops and advertising, worldwide and for good. The artist may show it as soon as the page is public, and is named in the credits. No generative AI was used.
-- **Then change** the credits in `../launch/press-kit.en.md`, and see `../forms/ai-notes.en.md`, "If a person paints the capsule".
+- **Then change** the credits in `../launch/press-kit.en.md`, and see `../forms/ai-notes.en.md`, "Only if you have the cover painted again by a person".
 
 **First message**
 
