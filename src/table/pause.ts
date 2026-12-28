@@ -1,4 +1,5 @@
 /** The game stands still, and she holds her breath. A sheet with everything you can do meanwhile. */
+import { DAILY } from '../content/daily.ts';
 import { PAUSE } from '../content/frame.ts';
 import { PAUSE_MENU } from '../content/pausemenu.ts';
 import { h } from '../engine/dom.ts';
@@ -10,6 +11,7 @@ import { title } from '../scenes/title.ts';
 import { ask, btn, lettering, win, type BtnOpt, type Pane } from '../ui/parts.ts';
 import { INK, PINK } from '../ui/scrawl.ts';
 import { M } from '../ui/strings_menu.ts';
+import { isTheTryThatCounts } from './daily/today.ts';
 import { giveUpRun, isOver, resumeRun } from './flow.ts';
 import { HeldBreath } from './pause/breath.ts';
 import { askToCallItANight, callItANight, canCallItANight } from './pause/callitanight.ts';
@@ -120,9 +122,8 @@ class PauseSheet {
 
   private async giveUp(): Promise<void> {
     const { g } = this;
-    const [question, yes, no, sub] = [PAUSE.reallyGiveUp, PAUSE.endIt, PAUSE.goOn, PAUSE.whatStays].map(
-      (text) => g.tr(text),
-    );
+    const sub = g.tr(isTheTryThatCounts(g.data) ? DAILY.thisOneCounts : PAUSE.whatStays);
+    const [question, yes, no] = [PAUSE.reallyGiveUp, PAUSE.endIt, PAUSE.goOn].map((text) => g.tr(text));
     const isSure = await ask(g, question, yes, no, { danger: true, sub });
     if (isSure) this.leave('give up');
   }

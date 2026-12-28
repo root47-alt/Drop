@@ -137,7 +137,6 @@ class Title {
   private readonly actions: TitleActions = {
     leaveFor: (scene) => this.leaveFor(scene),
     turnTo: (scene) => void this.turnTo(scene),
-    open: (page) => void this.over(page),
     options: () => void this.over(() => openOptions(this.g)),
     credits: () => this.roll(),
     quit: (button) => this.quit(button),

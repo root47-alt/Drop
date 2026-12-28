@@ -1,0 +1,95 @@
+/* The page of the day. It hangs on the same curtain as the start page. */
+.da h1 {
+  position: absolute;
+  left: 246px;
+  top: 64px;
+  font: 400 92px/1 var(--num);
+  color: var(--cream);
+  rotate: -1deg;
+  white-space: nowrap;
+}
+.da .da-calendar {
+  left: 48px;
+  top: 14px;
+}
+.da-string {
+  position: absolute;
+  left: 60px;
+  top: 262px;
+}
+/* A jar of dust or a sheet of stickers hangs next to the lamps. */
+.da-string .sr-extra {
+  left: 640px;
+  top: 40px;
+  height: 200px;
+}
+.da-string .sr-extra svg {
+  width: 236px;
+  height: 200px;
+}
+.da .fr-slip {
+  left: 50px;
+  top: 520px;
+  width: 630px;
+  height: 462px;
+}
+.da .fr-slip p {
+  font-size: calc(35px * var(--text, 1));
+}
+.da .fr-slip ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.da .fr-slip li {
+  position: relative;
+  padding-left: 30px;
+  font-size: calc(35px * var(--text, 1));
+  line-height: 1.08;
+  text-wrap: pretty;
+}
+.da .fr-slip li + li {
+  margin-top: 8px;
+}
+.da .fr-slip li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 0.34em;
+  width: 14px;
+  height: 14px;
+  background: #d9155a;
+  border-radius: 46% 54% 52% 48%;
+}
+.da-rules {
+  position: absolute;
+  left: 694px;
+  top: 500px;
+  width: 414px;
+  padding: 32px 26px 44px 34px;
+  color: #17101f;
+  font-size: 36px;
+  line-height: 1.08;
+  rotate: 1.4deg;
+}
+.da-rules h3 {
+  margin: 18px 0 8px;
+  font: 400 40px/1 var(--num);
+  color: #4b2a86;
+}
+.da-rules .fr-stamp + p {
+  margin-top: 6px;
+}
+.da-rules .once {
+  margin-top: 14px;
+  color: #d9155a;
+}
+.da-rules .still-on {
+  margin-top: 16px;
+  color: #4b2a86;
+}
+.da-rules .small {
+  margin-top: 8px;
+  font-size: 30px;
+  color: #6a5a86;
+}

@@ -8,13 +8,6 @@
   rotate: -1deg;
   white-space: nowrap;
 }
-.st-back {
-  position: absolute;
-  left: 34px;
-  bottom: 14px;
-  min-height: 74px;
-  font-size: 44px;
-}
 .st .fr-slip {
   left: 872px;
   top: 694px;
@@ -24,15 +17,6 @@
 .st .sd {
   left: 1392px;
   top: 704px;
-}
-.st .sl {
-  left: 1626px;
-  top: 748px;
-}
-/* The curtain is drawn a little further than on the title: the list hangs on it, too. */
-.st .tm-mass svg {
-  transform: scaleX(1.3);
-  transform-origin: 0 0;
 }
 .st .gl {
   --big: 76px;
@@ -48,36 +32,14 @@
 .st .gl-why {
   font-size: 30px;
 }
-.st-keys {
-  position: absolute;
-  z-index: 3;
-}
 .st-keys.strings {
-  left: 610px;
-  top: 36px;
+  left: 552px;
+  top: 30px;
 }
 .st-keys.tariffs {
   left: 1490px;
   top: 1014px;
 }
-.st-keys.go {
-  left: 1730px;
-  top: 1016px;
-}
 .st .tm-moth {
   z-index: 4;
-}
-/* Her bubble hangs next to her head: the papers below have to stay readable. */
-.stage-ui:has(.st) .speech {
-  left: 1532px;
-  top: 22px;
-  width: 376px;
-  min-height: 0;
-}
-.stage-ui:has(.st) .speech::before {
-  left: 18px;
-  top: calc(100% - 34px);
-  width: 66px;
-  height: 74px;
-  clip-path: polygon(30% 0, 100% 24%, 0 100%);
 }

@@ -1,5 +1,6 @@
 /** A run from the first night to the last: the table, Watt's counter, the next night, the result, and the next run. */
 import type { Game } from '../game.ts';
+import { DAILY } from '../content/daily.ts';
 import { RESULT, TITLE } from '../content/frame.ts';
 import { FIRST_RUN_SEED } from '../content/lessons.ts';
 import { afterRun, beginRun, closeBooks, counts, doneSince, keepBooks } from '../rules/books.ts';
@@ -15,6 +16,7 @@ import { title } from '../scenes/title.ts';
 import { ask } from '../ui/parts.ts';
 import { askForChoice } from './asking.ts';
 import { CardTable } from './cardtable.ts';
+import { isTheTryThatCounts } from './daily/today.ts';
 import { showEnding } from './ending.ts';
 import type { BillFacts } from './frame/bill.ts';
 import { showDeedNote } from './frame/deednote.ts';
@@ -97,7 +99,7 @@ export async function mayStartAnew(g: Game): Promise<boolean> {
   const run = g.data.table;
   if (!run?.stats.cards || isOver(run)) return true;
   return ask(g, g.tr(TITLE.stillRunning, { n: run.night + 1 }), g.tr(TITLE.newRun), g.tr(TITLE.keepOld), {
-    sub: g.tr(TITLE.newEndsOld),
+    sub: g.tr(isTheTryThatCounts(g.data) ? DAILY.newRunEndsIt : TITLE.newEndsOld),
     loss: true,
   });
 }

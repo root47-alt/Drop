@@ -1,0 +1,34 @@
+/* The start page and the page of the day: the way back, the switch and her bubble are at the same places. */
+.st-back {
+  position: absolute;
+  left: 34px;
+  bottom: 14px;
+  min-height: 74px;
+  font-size: 44px;
+}
+:is(.st, .da) .sl {
+  left: 1626px;
+  top: 748px;
+}
+.st-keys {
+  position: absolute;
+  z-index: 3;
+}
+.st-keys.go {
+  left: 1730px;
+  top: 1016px;
+}
+/* Her bubble hangs next to her head: the papers below have to stay readable. */
+.stage-ui:has(:is(.st, .da)) .speech {
+  left: 1512px;
+  top: 22px;
+  width: 400px;
+  min-height: 0;
+}
+.stage-ui:has(:is(.st, .da)) .speech::before {
+  left: 18px;
+  top: calc(100% - 34px);
+  width: 66px;
+  height: 74px;
+  clip-path: polygon(30% 0, 100% 24%, 0 100%);
+}
