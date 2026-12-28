@@ -225,12 +225,12 @@ export const LAMPS = {
   siren: lamp({
     name: t('Siren', 'Sirena'),
     text: t(
-      'At the switch: amps x3, if you caught four lies or more this round.',
-      'Atrapa cuatro mentiras en una ronda: amperes x3 al bajar el interruptor.',
+      'At the switch: amps x3, if you caught five lies or more this round.',
+      'Atrapa cinco mentiras en una ronda: amperes x3 al bajar el interruptor.',
     ),
     colour: 'red',
-    price: 9,
-    on: { switch: (flare) => flare.round.caught.length >= 4 && flare.times(3) },
+    price: 7,
+    on: { switch: (flare) => flare.round.caught.length >= 5 && flare.times(3) },
   }),
   disco: lamp({
     name: t('Disco ball', 'Bola disco'),
@@ -266,12 +266,12 @@ export const LAMPS = {
   banker: lamp({
     name: t('Reading lamp', 'Lámpara de lectura'),
     text: t(
-      'Cards without a tag, one after the other: +2 A, then +4 A, +6 A ...',
-      'Cartas sin papelito, una tras otra: +2 A, luego +4 A, +6 A...',
+      'Cards without a tag, one after the other: +3 A, then +6 A, +9 A ...',
+      'Cartas sin papelito, una tras otra: +3 A, luego +6 A, +9 A...',
     ),
     colour: 'mint',
     price: 4,
-    on: { pair: (flare) => flare.quiet && flare.amps(2 * flare.round.quiet) },
+    on: { pair: (flare) => flare.quiet && flare.amps(3 * flare.round.quiet) },
   }),
   traffic: lamp({
     name: t('Traffic light', 'Semáforo'),
@@ -314,11 +314,11 @@ export const LAMPS = {
   }),
   moon: lamp({
     name: t('Moon lamp', 'Lámpara de luna'),
-    text: t('Jackpot: amps x3 on top.', 'Premio mayor: además, amperes x3.'),
+    text: t('Jackpot: amps x2 on top.', 'Premio mayor: además, amperes x2.'),
     colour: 'violet',
-    price: 9,
+    price: 7,
     deed: 'jackpots',
-    on: { jackpot: (flare) => flare.times(3) },
+    on: { jackpot: (flare) => flare.times(2) },
   }),
   lava: lamp({
     name: t('Lava lamp', 'Lámpara de lava'),
@@ -384,25 +384,25 @@ export const LAMPS = {
   saver: lamp({
     name: t('Energy saver', 'Foco ahorrador'),
     text: t(
-      'Every round starts with +3 A for each socket that is empty or has a dark lamp.',
-      'Cada ronda empieza con +3 A por cada sóquet vacío o con la lámpara apagada.',
+      'Every round starts with +4 A for each socket that is empty or has a dark lamp.',
+      'Cada ronda empieza con +4 A por cada sóquet vacío o con la lámpara apagada.',
     ),
     colour: 'clear',
     price: 4,
-    on: { deal: (flare) => flare.amps(3 * flare.darkSockets) },
+    on: { deal: (flare) => flare.amps(4 * flare.darkSockets) },
     canWork: (run) => darkSockets(run) > 0,
   }),
   fireflies: lamp({
     name: t('Firefly jar', 'Frasco de luciérnagas'),
     text: t(
-      'At the switch: amps x5, if three lamps or fewer are lit.',
-      'Al bajar el interruptor: amperes x5 si hay tres lámparas prendidas o menos.',
+      'At the switch: amps x3, if four lamps or fewer are lit.',
+      'Al bajar el interruptor: amperes x3 si hay cuatro lámparas prendidas o menos.',
     ),
     colour: 'clear',
     price: 5,
     deed: 'dark',
-    on: { switch: (flare) => litLamps(flare.run).length <= 3 && flare.times(5) },
-    canWork: (run) => litLamps(run).length <= 3,
+    on: { switch: (flare) => litLamps(flare.run).length <= 4 && flare.times(3) },
+    canWork: (run) => litLamps(run).length <= 4,
   }),
 
   // Short lives.
@@ -413,7 +413,7 @@ export const LAMPS = {
       'Al bajar el interruptor: amperes x3. Arde cuatro rondas y se acaba.',
     ),
     colour: 'clear',
-    price: 5,
+    price: 6,
     burnsFor: 4,
     on: { switch: (flare) => flare.times(3) },
   }),
@@ -465,27 +465,27 @@ export const LAMPS = {
   black: lamp({
     name: t('Black light', 'Luz negra'),
     text: t(
-      'Take the Blackout as the free first card: +12 A.',
-      'Toma el Apagón como primera carta gratis: +12 A.',
+      'Take the Blackout as the free first card: +20 A.',
+      'Toma el Apagón como primera carta gratis: +20 A.',
     ),
     colour: 'violet',
     price: 4,
     needsFreeCard: true,
-    on: { blackout: (flare) => flare.free && flare.amps(12) },
+    on: { blackout: (flare) => flare.free && flare.amps(20) },
     canWork: ({ table }) => table.free,
   }),
   ship: lamp({
     name: t('Ship lantern', 'Farol de barco'),
     text: t(
-      'Lose a round, and the next one starts with all its volts.',
-      'Si pierdes una ronda, la siguiente empieza con todos sus volts.',
+      'Lose a round, and the next one starts with twice its volts.',
+      'Si pierdes una ronda, la siguiente empieza con el doble de sus volts.',
     ),
     colour: 'mint',
     price: 4,
     deed: 'eightRules',
     label: 'V',
     on: {
-      lost: (flare) => flare.grow(flare.round.meter.volts - flare.lamp.grown),
+      lost: (flare) => flare.grow(2 * flare.round.meter.volts - flare.lamp.grown),
       deal: (flare) => flare.volts(flare.lamp.grown),
       switch: (flare) => flare.grow(-flare.lamp.grown),
     },
@@ -518,13 +518,13 @@ export const LAMPS = {
   piggy: lamp({
     name: t('Piggy lamp', 'Lámpara alcancía'),
     text: t(
-      'At the switch: +3 A for each dust in your jar.',
-      'Al bajar el interruptor: +3 A por cada granito de polvo en tu frasco.',
+      'At the switch: +4 A for each dust in your jar.',
+      'Al bajar el interruptor: +4 A por cada granito de polvo en tu frasco.',
     ),
     colour: 'rose',
     price: 4,
     deed: 'rich',
-    on: { switch: (flare) => flare.amps(3 * flare.run.dust) },
+    on: { switch: (flare) => flare.amps(4 * flare.run.dust) },
     canWork: (run) => run.dust > 0,
   }),
 
@@ -676,13 +676,13 @@ export const LAMPS = {
   pumpkin: lamp({
     name: t('Pumpkin lantern', 'Calabaza'),
     text: t(
-      'At the switch: amps x5, if you caught no lie this round.',
-      'Al bajar el interruptor: amperes x5 si no atrapaste ninguna mentira en esta ronda.',
+      'At the switch: amps x4, if you caught one lie at most this round.',
+      'Al bajar el interruptor: amperes x4 si atrapaste una mentira como máximo en esta ronda.',
     ),
     colour: 'clear',
     price: 4,
     deed: 'blind',
-    on: { switch: (flare) => flare.round.caught.length === 0 && flare.times(5) },
+    on: { switch: (flare) => flare.round.caught.length <= 1 && flare.times(4) },
   }),
   microphone: lamp({
     name: t('Microphone', 'Micrófono'),
@@ -780,22 +780,22 @@ export const LAMPS = {
   cone: lamp({
     name: t('Road works lamp', 'Luz de obra'),
     text: t(
-      'At the switch: +6 A for each house rule you have had so far.',
-      'Al bajar el interruptor: +6 A por cada regla de la casa que ya te tocó.',
+      'At the switch: +8 A for each house rule you have had so far.',
+      'Al bajar el interruptor: +8 A por cada regla de la casa que ya te tocó.',
     ),
     colour: 'clear',
     price: 4,
     deed: 'dared',
-    on: { switch: (flare) => flare.amps(6 * flare.run.pastRules.length) },
+    on: { switch: (flare) => flare.amps(8 * flare.run.pastRules.length) },
     canWork: (run) => run.pastRules.length > 0,
   }),
   genie: lamp({
     name: t('Magic oil lamp', 'Lámpara maravillosa'),
-    text: t('Every night starts with 2 dust for you.', 'Cada noche empieza con 2 de polvo para ti.'),
+    text: t('Every night starts with 3 dust for you.', 'Cada noche empieza con 3 de polvo para ti.'),
     colour: 'violet',
     price: 4,
     deed: 'fiveTricks',
-    on: { night: (flare) => flare.dust(2) },
+    on: { night: (flare) => flare.dust(3) },
   }),
   plasma: lamp({
     name: t('Plasma ball', 'Bola de plasma'),
@@ -862,7 +862,7 @@ export const LAMPS = {
   }),
   keyhole: lamp({
     name: t('Keyhole', 'Ojo de la cerradura'),
-    text: t('In every round, one of her cards lies open.', 'En cada ronda, una de sus cartas está abierta.'),
+    text: t('In every round, two of her cards lie open.', 'En cada ronda, dos de sus cartas están abiertas.'),
     colour: 'clear',
     price: 4,
     deed: 'lastNight',

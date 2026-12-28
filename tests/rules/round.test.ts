@@ -164,7 +164,7 @@ describe('a round', () => {
       head: 18,
       dust: 7,
       sentences: 1,
-      next: { times: 2, dust: 9, sentences: 1 },
+      next: { times: 2, dust: 8, sentences: 1 },
     });
     run.limit = 1000;
     expect(afterSwitch(run)).toEqual({ watts: 18, head: 18, dust: 0, sentences: 0, next: null });
