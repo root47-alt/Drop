@@ -348,8 +348,11 @@ export class World {
   }
   /** Both leaves turn away from us, out into the night, in front of a sky without bars. Whoever stands out there stands behind them. */
   private swing(paint: RGB, her: boolean, sky = this.tex.open!, alpha = 1): void {
-    const g = this.g, { leaf, mesh } = this.shutters(), room = this.room, a = 1.12 * this.sash.x, c = Math.cos(a), s = Math.sin(a) / 820, y0 = 380; if (sky !== this.tex.open) g.sprite(sky, mul(room, place(OPEN.x, OPEN.y)), { alpha }); else { this.nightSky(paint); if (this.rainNow > 0.01) this.veil(paint); } if (her) this.outsideHer();
+    const g = this.g, { leaf, mesh } = this.shutters(), room = this.room, a = 1.12 * this.sash.x, c = Math.cos(a), s = Math.sin(a) / 820, y0 = 380; if (sky !== this.tex.open) g.sprite(sky, mul(room, place(OPEN.x, OPEN.y)), { alpha }); else { this.nightSky(paint); if (this.rainNow > 0.01) this.veil(paint); }
+    const leansOnTheSill = this.sash.x > 0.9; // then she is nearer to you than both wings of the window, which open outwards
+    if (her && !leansOnTheSill) this.outsideHer();
     OPEN.hinge.forEach((h, i) => { mesh.deform((x, y, q) => { const p = 1 / (1 + x * s); q.x = h + (i ? -1 : 1) * x * c * p; q.y = OPEN.y + y0 + (y - y0) * p; }); g.mesh(leaf, mesh, room, { tint: paint, alpha }); });
+    if (her && leansOnTheSill) this.outsideHer();
     this.sill ??= g.tex(windowSill(), true);
     g.sprite(this.sill, mul(room, place(SILL.x, SILL.y)), { tint: paint, alpha });
   }
@@ -402,7 +405,7 @@ export class World {
       rims: [{ x: -4 - 2 * open, y: -7, color, k: lerp(0.75, 0.9, open) }],
     };
     const size = lerp(0.72, 0.64, open);
-    const at = place(lerp(1014, 1002, open), lerp(352, ON_THE_SILL, open), 0, size, size, MID.x, MID.y);
+    const at = place(lerp(1014, 978, open), lerp(352, ON_THE_SILL, open), 0, size, size, MID.x, MID.y);
     return { light, at: mul(this.view(0.55), at) };
   }
   /** Her folded arms lie on the sill of the open window, before its painted frame. */

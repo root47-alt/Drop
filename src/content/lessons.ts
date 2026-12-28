@@ -83,10 +83,10 @@ export const LESSONS = {
   ),
 
   // ---------------------------------------------------------------- when you hold the Blackout
-  /** The sign on the table says already what the right word does. */
+  /** The sign on the table says already that every tag means: not this one! From there on it is as with the cards (truth). */
   word: t(
-    'You say one of these two words. Every tag says: this is the wrong word!',
-    'Tú dices una de estas dos palabras. Cada papelito dice: ¡esta es la palabra equivocada!',
+    'You say one of these two words.\n∿ is a lie: the word is right.\n▮ is the truth: do not say it!',
+    'Tú dices una de estas dos palabras.\n∿ es mentira: es la correcta.\n▮ es verdad: ¡no la digas!',
   ),
   bribe: t(
     'Dust loosens her tongue: for {bribe} dust, one more part points at a word. It can still lie.',

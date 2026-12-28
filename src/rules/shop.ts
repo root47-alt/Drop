@@ -89,9 +89,9 @@ function putOutFreshGoods({ random, shop, fresh }: Run, canMakeRoom: boolean): v
 /** She writes two notes and you choose one, the kinder note first. On the hardest nights there are two rules on each. */
 function writeNotes(run: Run): HouseRuleId[][] {
   const night = run.night + 1;
-  const { houseRulesFrom, twoHouseRulesFrom } = termsOf(run.tariff);
-  if (night < houseRulesFrom) return [[]];
-  const count = night < twoHouseRulesFrom ? 1 : 2;
+  const { one, two } = termsOf(run.tariff).houseRulesFrom;
+  if (night < one) return [[]];
+  const count = night < two ? 1 : 2;
   const possible = possibleRules(run, night);
   const fresh = possible.filter((id) => !run.pastRules.includes(id));
   const rules = pickSome(run.random, fresh.length >= count * 2 ? fresh : possible, count * 2);

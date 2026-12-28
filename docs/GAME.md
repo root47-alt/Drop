@@ -32,7 +32,7 @@ Four rounds (the moons on the paper). "She can take 60 watts tonight." Seven nig
 - Not dizzy at the end: she takes a lamp home (a kissed one first) and the same night comes again. That costs the spare fuse, and 4 dust fall off her wings. Without a fuse: **lights out**, the run is over. "Call it a night" in the pause ends a night that cannot be won any more.
 - She **kisses** one lamp in every round, never the same one twice in a row, and never one that would do nothing. A kissed lamp works twice, but it goes out for tonight if you lose the round. Only the very first round of a run has no kiss.
 - **Give her this lamp**: only one that she has kissed. It is hers for good, but everything she says until your next card is true.
-- **House rules** from the third night on, always announced the evening before. There are two notes to choose from. The nastier one pays dust. In the first two nights (with a tariff that has house rules there) so much dust would buy half a week, and on the last one dust is worth nothing: there it makes her 5 percent weaker for every dust instead. A rule that would change nothing for this run is never offered. Hard ones come from the second and third night on.
+- **House rules** from the third night on, always announced the evening before. There are two notes to choose from. The nastier one pays dust. In the first two nights (with a tariff that has house rules there) so much dust would buy half a week, and on the last one dust is worth nothing: there it makes her 5 percent weaker for every dust instead. Two rules on one note pay as much as the nastier of them. A rule that would change nothing for this run is never offered. Hard ones come from the second and third night on.
 
 ## Between the nights
 Watt's counter. He buys dust and sells: four lamps, one trick (three pockets), one sticker for one of your twelve pictures (from the second evening on), a spare fuse. A lamp costs 2 to 8 dust, and what it costs follows what it is worth on a string that people really hang up. The order of the lamps matters, because they work from left to right. Her two notes for tomorrow lie there as well, each with its own watts and dust (`limitWith`, `dustWith`).
@@ -46,13 +46,13 @@ Every run ends in one of fourteen painted pictures, and which one depends on how
 
 **Tariffs:** a won run opens the next one. Each of them changes one thing and keeps what the ones before it brought (`tariffs.ts`):
 1. The normal week.
-2. House rules from the very first night on.
-3. The first card of a round is not free any more.
-4. She can take a quarter more light.
-5. When she asks, only one part of her points at a word.
-6. Two house rules a night from the fourth night on.
-7. Every night has one round less.
-8. She can take 1.5 times as much light as in the normal week.
+2. House rules from the very first night on, and two of them from the fourth.
+3. Every night has one round less.
+4. Every night that you win pays 1 dust less.
+5. She can take a quarter more light.
+6. If she stays awake, she takes two lamps home.
+7. When she asks, only one part of her points at a word.
+8. The first card of a round is not free any more.
 
 Every lamp on the string that won gets a moon, which grows with the tariff.
 
@@ -149,7 +149,7 @@ Good human players are about as strong as `builder` and `expert`.
 - `node tools/run/strings.ts` searches for strings of lamps that are far too strong
 - `node tools/run/rounds.ts 40 builder` risks, words, how fast the light grows, and how often a night is won before the last card
 - `node tools/run/deeds.ts 40` how far a run gets in everything a deed asks for
-- `node tools/run/career.ts 40 newcomer runs=25` what a new player finds, run after run
+- `node tools/run/career.ts 40 newcomer runs=25` what a new player finds, run after run. With `aims` they read the list of goals as well, and do on purpose what can be done so
 - `node tools/run/firstrun.ts` finds cards for the very first run, after a change of the rules
 - `node tools/run/play.ts` the game as text, to be played by hand
 

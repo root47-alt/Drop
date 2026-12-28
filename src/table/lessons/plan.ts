@@ -1,6 +1,6 @@
 /** Which lesson comes when. Only the rules are asked here, so that it can be tested without a table. */
 import type { LessonId } from '../../content/lessons.ts';
-import { canTalk, picturesIn } from '../../rules/claims.ts';
+import { canTalk, isDarkCard, picturesIn } from '../../rules/claims.ts';
 import { lampKind } from '../../rules/lamps.ts';
 import { PARTS_OF_COLOUR, type Claim, type Event, type Part, type Run } from '../../rules/model.ts';
 import { afterSwitch } from '../../rules/odds.ts';
@@ -57,13 +57,16 @@ const WORDS: readonly Lesson[] = [
 /**
  * The lesson for this moment, if there is one.
  * `isRested`: you have just had a turn without a paper, so there is time for something that is not urgent.
+ * It also waits for the light: in the dark, the pink row that a paper talks about is not pink.
  */
 export function nextLesson(
   moment: Moment,
   isKnown: (id: LessonId) => boolean,
   isRested: boolean,
 ): LessonId | null {
-  const lessons = moment.run.phase === 'word' ? WORDS : isRested ? [...AT_ONCE, ...WITH_TIME] : AT_ONCE;
+  const { run } = moment;
+  const hasTime = isRested && !isDarkCard(run);
+  const lessons = run.phase === 'word' ? WORDS : hasTime ? [...AT_ONCE, ...WITH_TIME] : AT_ONCE;
   return lessons.find(({ id, isDue }) => !isKnown(id) && isDue(moment))?.id ?? null;
 }
 

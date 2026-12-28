@@ -45,21 +45,36 @@
   transform: none;
 }
 
-/* The same tag hangs at the page of the notebook where she stands (collection/tabs.css). */
+/* She waits for you: the same arrow as at the end of a line in the story (ui/style.css). */
+.tb-asleep .mark {
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  margin: 0 -40px 0 14px;
+  opacity: 0;
+  background: currentColor;
+  clip-path: polygon(0 0, 100% 50%, 0 100%, 24% 50%);
+}
+.tb-asleep.ready .mark {
+  opacity: 1;
+  animation: nudge 0.7s infinite alternate ease-in-out;
+}
+
+/* So many of her sentences you have heard. */
 .tb-asleep .page {
-  padding: 16px 34px 16px 30px;
+  padding: 14px 34px 15px 30px;
   background: 0 0 / 100% 100% no-repeat;
   color: #17101f;
-  font: 400 34px/1 var(--num);
+  font: 400 32px/1 var(--num);
+  white-space: pre;
   rotate: -1deg;
 }
-.tb-asleep small {
+.tb-asleep .page b {
   display: inline-block;
   color: #d9155a;
-  font-size: 34px;
-  white-space: pre;
+  font-weight: 400;
 }
-.tb-asleep small.new {
+.tb-asleep .page b.new {
   animation: tb-one-more 0.45s cubic-bezier(0.3, 1.8, 0.5, 1);
 }
 @keyframes tb-one-more {

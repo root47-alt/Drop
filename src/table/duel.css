@@ -17,7 +17,8 @@
   position: absolute;
   inset: 0;
 }
-.tb-bubble .skin.hot {
+.tb-bubble .skin.hot,
+.tb-bubble .skin.gold {
   opacity: 0;
 }
 .tb-bubble.yours .skin {
@@ -66,9 +67,36 @@
 .tb-bubble.said .skin.hot {
   opacity: 1;
 }
+/* The other one waits in the shade. Its tags stay bright: now they show who has lied. */
 .tb-bubble.unsaid {
-  opacity: 0.35;
   transform: scale(0.9);
+}
+.tb-bubble.unsaid .skin:not(.hot, .gold),
+.tb-bubble.unsaid .word {
+  opacity: 0.35;
+}
+/* Gold is the word that saves the round, whether you have said it or not. */
+.tb-bubble.right {
+  z-index: 1;
+  color: var(--ink);
+  transform: scale(1.16) rotate(-1.5deg);
+}
+.tb-bubble.right .skin.gold,
+.tb-bubble.right .word {
+  opacity: 1;
+}
+.tb-bubble.right .skin {
+  filter: drop-shadow(0 0 22px rgba(255, 210, 61, 0.75));
+}
+.tb-bubble.wrong {
+  transform: translateY(12px) scale(0.86) rotate(3deg);
+}
+.tb-bubble.wrong .skin:not(.hot, .gold),
+.tb-bubble.wrong .word {
+  opacity: 0.35;
+}
+.tb-bubble.wrong .skin.hot {
+  opacity: 0;
 }
 /* Where the second bubble would be. */
 .tb-giveup {

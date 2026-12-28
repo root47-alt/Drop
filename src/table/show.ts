@@ -3,14 +3,13 @@ import { TABLE } from '../content/table.ts';
 import { isDarkCard } from '../rules/claims.ts';
 import { NO_MAGIC } from '../rules/dealing.ts';
 import type { Event, Run } from '../rules/model.ts';
-import { wattsOf } from '../rules/round.ts';
 import { allFreshSlips } from '../rules/slips.ts';
 import { stickerKind } from '../rules/stickers.ts';
 import type { CardTable } from './cardtable.ts';
 import { countAgain } from './moments/again.ts';
 import { celebrateJackpot, flipTheSwitch, sendToHerHead } from './moments/charge.ts';
 import { getNervous } from './moments/cornered.ts';
-import { askForAWord, hearYourWord, payAPart } from './moments/duel.ts';
+import { askForAWord, hearYourWord, loseTheCharge, payAPart } from './moments/duel.ts';
 import { flopDown } from './moments/flop.ts';
 import { giveLight } from './moments/gift.ts';
 import { answerOfALamp } from './moments/lamp.ts';
@@ -22,11 +21,10 @@ import { showTrick } from './moments/tricks.ts';
 import { tellHowItEnded } from './moments/verdict.ts';
 import { weekIsWon } from './moments/won.ts';
 import { isCornered } from './nerves.ts';
-import { watts } from './numbers.ts';
 import { pointAtCards } from './pointing.ts';
 import type { Step } from './steps.ts';
 import { isVisitDue, playVisit } from './visit.ts';
-import { BESIDE, ROOM_BESIDE_HER, THE_PAIR } from './ways.ts';
+import { besideHer, ROOM_BESIDE_HER, THE_PAIR } from './ways.ts';
 
 /** So long "Caught!" stands beside her. */
 const CAUGHT_MS = 900;
@@ -131,11 +129,13 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
     if (nth > 1) await g.wait(60);
   },
 
-  async caught({ g, hud, mood, sounds }, { part, amps }, run) {
+  async caught({ g, hud, lessons, mood, sounds }, { part, amps }, run) {
     mood.caught();
     sounds.caught(amps);
     const word = g.tr(amps > 1 ? TABLE.inARow : TABLE.caught, { n: amps });
-    hud.floats.pop(word, BESIDE[part], 'caught', CAUGHT_MS, ROOM_BESIDE_HER);
+    // You may still be reading the paper of a lesson on one side of her.
+    const place = besideHer(part, lessons.side === 'right' ? 'left' : 'right');
+    hud.floats.pop(word, place, 'caught', CAUGHT_MS, ROOM_BESIDE_HER);
     await hud.floats.fly(`+${amps} A`, THE_PAIR, hud.meter.ampsAt, 'amps');
     hud.meter.show(run);
     hud.meter.showRow(amps);
@@ -203,12 +203,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   bribe: payAPart,
   word: hearYourWord,
 
-  'charge lost'(table, { saved }, run) {
-    if (!wattsOf(run.table.meter)) return; // There was nothing to lose.
-    table.sounds.chargeLost(saved > 0);
-    if (!saved) table.hud.meter.count({ volts: 0, amps: 1 });
-    return tellHowItEnded(table, saved ? TABLE.saved : TABLE.chargeLost, { watts: watts(saved) });
-  },
+  'charge lost': loseTheCharge,
 
   async 'lamp out'({ g, strand, sounds }, _event, run) {
     strand.show(run);

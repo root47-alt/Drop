@@ -1,20 +1,23 @@
 /** The switch goes down, or all six pairs are there. Then the charge goes to her head: into the tube, and further than she can take. */
 import { TABLE } from '../../content/table.ts';
 import type { Event } from '../../rules/model.ts';
+import { SOCKETS } from '../../rules/night.ts';
 import type { CardTable } from '../cardtable.ts';
 import { UP_MS } from '../explosion.ts';
 import { flash } from '../flash.ts';
 import { fillingTime, MARKS } from '../hud/headgauge.ts';
+import { inEveryWatt } from '../numbers.ts';
 import { ON_THE_TABLE, type Place } from '../ways.ts';
 
 type EventOf<Type extends Event['type']> = Extract<Event, { type: Type }>;
 
 const WARM = [1, 0.86, 0.55] as const;
-const LAMPS_IN_A_CHASE = 8;
-const NEXT_IN_THE_CHASE_MS = 45;
-/** The word leaves the table when the sum comes. */
-const JACKPOT_MS = 900;
-const BEFORE_THE_SUM_MS = 300;
+/** Twice along the whole string, as fast as the lights round the sign of a fair. */
+const LAMPS_IN_A_CHASE = 16;
+const NEXT_IN_THE_CHASE_MS = 38;
+/** The word stands over her hair, where the lamps run round it, and stays there while the sum comes onto the table. */
+const JACKPOT_AT: Place = [960, 262];
+const JACKPOT_MS = 1900;
 /** The finished pairs, between your pictures and the switch. */
 const PAIRS: Place = [1466, 900];
 
@@ -28,11 +31,11 @@ export async function flipTheSwitch(table: CardTable, { claims }: EventOf<'switc
   signs.contact(true);
   signs.nerves(false);
   void fan.turnOver();
-  void hud.meter.clack();
+  hud.meter.clack();
   await release.begin();
 }
 
-/** All six pairs. The lamps chase each other, the pairs hop for joy, and they double the amps. */
+/** All six pairs! The lamps chase each other, the pairs hop for joy, the switch goes down by itself, and the amps double. */
 export async function celebrateJackpot(table: CardTable, { meter }: EventOf<'jackpot'>): Promise<void> {
   const { g, hud, mood, partners, release, signs, sounds, strand } = table;
   const wasDark = strand.power < 1;
@@ -42,12 +45,15 @@ export async function celebrateJackpot(table: CardTable, { meter }: EventOf<'jac
   sounds.jackpot();
   mood.brace();
   partners.jump();
-  hud.floats.banner(g.tr(TABLE.jackpot), ON_THE_TABLE, 'gold.low', JACKPOT_MS);
+  hud.floats.banner(g.tr(TABLE.jackpot), JACKPOT_AT, 'gold.jackpot', JACKPOT_MS);
+  g.world.shake(0.8);
   for (let i = 0; i < LAMPS_IN_A_CHASE; i++) {
-    strand.flare(i);
+    strand.flare(i % SOCKETS);
     await g.wait(NEXT_IN_THE_CHASE_MS);
   }
-  await g.wait(BEFORE_THE_SUM_MS);
+  strand.flareAll();
+  sounds.switchDown();
+  hud.meter.clack();
   await release.begin();
   await release.throw({ text: 'x2', look: 'times' }, PAIRS, meter);
 }
@@ -59,9 +65,10 @@ function floodOfLight({ g, hud, strand }: CardTable): void {
   flash(g, [...WARM], 0.9, 900);
 }
 
+/** All that the switch sends, or what is left of a lost round. */
 export async function sendToHerHead(table: CardTable, event: EventOf<'to her head'>): Promise<void> {
   const { g, strand, hud, mood, release, sounds, voice } = table;
-  const { before, after, limit } = event;
+  const { watts, before, after, limit } = event;
   await release.end();
   const inTheTube = fillingTime(before / limit, after / limit);
   mood.brace();
@@ -69,8 +76,9 @@ export async function sendToHerHead(table: CardTable, event: EventOf<'to her hea
   void strand.send();
   sounds.intoHerHead(before / limit, after / limit, g.dir.hurried ? 0 : UP_MS + inTheTube);
   hud.meter.drain();
+  hud.sum.clear();
   const look = after >= limit ? 'sum.enough' : 'sum';
-  await hud.floats.fly(hud.sum.clear(), ON_THE_TABLE, hud.head.at, look, UP_MS);
+  await hud.floats.fly(inEveryWatt(watts).join(' '), ON_THE_TABLE, hud.head.at, look, UP_MS);
   if (after === before) hud.floats.verdict(g.tr(TABLE.notBetter));
   await hud.head.fill(before, after, limit, (times) => passed(table, times));
   release.over();
