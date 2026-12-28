@@ -76,6 +76,10 @@
   display: inline-flex;
   color: #ff9cc4;
 }
+/* A little air, or the first lamp leans against the last letter. */
+.tb-bylamps b {
+  margin-right: 12px;
+}
 .tb-bylamps .volts {
   color: var(--volts);
 }
