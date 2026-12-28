@@ -4,7 +4,6 @@ import { DEED_IDS } from '../../src/rules/deeds.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
 import { NIGHTS } from '../../src/rules/night.ts';
 import {
-  bestLiar,
   bestWith,
   completeProfile,
   FIRST_PLAN,
@@ -96,8 +95,6 @@ describe('the books of a run', () => {
     ];
     const { fooled } = keepBooks(newProfile(), run, events).running!;
     expect(fooled).toEqual({ mouth: 0, eyes: 1, antennae: 0, wings: 0 });
-    expect(bestLiar(fooled)).toBe('eyes');
-    expect(bestLiar({ mouth: 0, eyes: 0, antennae: 0, wings: 0 })).toBeNull();
   });
 
   it('do not call somebody a liar who has pointed at the Blackout itself', () => {

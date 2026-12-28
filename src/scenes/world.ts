@@ -17,6 +17,7 @@ import type { ArmLight } from '../art/reach.ts';
 import { Arms, type Goal } from './arms.ts';
 import { Offhand } from './offhand.ts';
 import { Plane } from './plane.ts';
+import { Rain } from './rain.ts';
 import { Drapes } from './drapes.ts';
 import { Slates, lie } from './slate.ts';
 import { Things } from './things.ts';
@@ -113,7 +114,7 @@ export class World {
   readonly lumi: Lumi; readonly cards = new Map<number, CardView>(); readonly bulbs = SOCKETS.map(() => new BulbView());
   cam = { x: new Spring(0, 0, 46, 0.95), y: new Spring(0, 0, 46, 0.95), z: new Spring(1, 1, 46, 0.95) }; private quake = 0; shakeOk = true;
   /** 0..1: candle on the table, daylight, held breath, curtain of black in front of the room only. */
-  candle = 0; private candleNow = 0; noon = 0; private noonNow = 0; hush = 0; private hushNow = 0; /** Light from outside, for the hour before dawn. */ dawn = 0; private dawnNow = 0; /** The end of the afternoon, for the phone scene. */ dusk = 0; private duskNow = 0; /** The moon through the window, as a stripe on the table. */ stripe = 0; private stripeNow = 0; private stripeTex: Tex | null = null; /** Pink and gold, for the moment when the string of lights comes on. */ rosy = 0; private rosyNow = 0; private skyTex: Tex | null = null; /** Rain on the window: the moon goes behind clouds. */ rain = 0; private rainNow = 0; private wetTex: { veil: Tex; streaks: Tex } | null = null;
+  candle = 0; private candleNow = 0; noon = 0; private noonNow = 0; hush = 0; private hushNow = 0; /** Light from outside, for the hour before dawn. */ dawn = 0; private dawnNow = 0; /** The end of the afternoon, for the phone scene. */ dusk = 0; private duskNow = 0; /** The moon through the window, as a stripe on the table. */ stripe = 0; private stripeNow = 0; private stripeTex: Tex | null = null; /** Pink and gold, for the moment when the string of lights comes on. */ rosy = 0; private rosyNow = 0; private skyTex: Tex | null = null; /** Rain on the window: the moon goes behind clouds. */ rain = 0; private rainNow = 0; private readonly wet: Rain;
   /** She is not in the room. With `peek` her eyes shine behind the window. */ outside = false; peek = false; windowOpen = false; black = false; /** More light on her outline. In the dark she is almost covered by her own shade, so it takes about 10 to see the edge of her wings. */ rim = 0; /** The lamp has lost its shade. */ bare = false; /** Your fridge is open: this many seconds from now it falls shut by itself. Cold light, from the right. */ fridge = 0; /** Somebody takes a whole second to shut it. */ gently = false; private coldNow = 0; /** Seconds since a small red light went down to the street, -1 when there is none. */ street = -1; /** Something on the inside of the window, behind its bars. The zero is the upper left corner of the panes. */ onGlass: ((room: Mat) => void) | null = null; /** A picture of its own instead of the room. */ shot: (() => void) | null = null;
   /** Moonlight, when every lamp is out and she turns round to it: cold, and from behind. */ moon = 0; private moonNow = 0; /** Seconds since she flew off toward it, -1 when she is not flying. */ fly = -1; /** How long her flight takes, until she is a crumb in front of the moon. */ flight = 8; private flyer: Flyer | null = null; private sash = new Spring(0, 0, 90, 0.62); private casement: { frame: Tex; leaf: Tex; mesh: Mesh } | null = null;
   /** Hangs instead of the old string while it is set. */ strand: Lights | null = null; /** On the wall behind her. */ backdrop: Scenery | null = null; /** On the other side of the glass. */ weather: Scenery | null = null; /** As long as she sleeps on the table her puppet is not drawn. */ asleep: Sleeping | null = null; grasp = OLD_GRASP; /** What her right hand holds on to instead of the cards. */ holdsOnTo: Grip | null = null; private gripped: Grip | null = null; private gripNow = 0;
@@ -128,7 +129,7 @@ export class World {
   /** What lies about: her things in your room (she moves in, one spoon at a time), and what the story puts on the table. */ readonly props: Things; get things(): Things['set'] { return this.props.set; } get beanOn(): number { return this.props.beanOn; } set beanOn(v: number) { this.props.beanOn = v; } set candleNo(n: 8 | 9) { this.props.no = n; }
   /** What she writes on things. */ readonly slates: Slates; /** Her arms, when they lie on the table and do something there. */ readonly arms: Arms; /** The hand that wipes the smile off (night 6). */ readonly off: Offhand; /** Her finger writes on something, it does not point. */ private writes = false;
 
-  constructor(readonly g: Gfx, readonly art: CardArt, readonly tex: WorldTex, lumi: Lumi) { this.slates = new Slates(g); this.props = new Things(g, art); this.arms = new Arms(g, lumi); this.off = new Offhand(g, lumi); this.drapes = new Drapes(g, tex.night); this.lumi = lumi; this.shadeTex = g.tex(lampShade(), true); this.cable = g.tex(cable(), true); this.table = g.tex(tableTop(!tex.grain), true); }
+  constructor(readonly g: Gfx, readonly art: CardArt, readonly tex: WorldTex, lumi: Lumi) { this.slates = new Slates(g); this.props = new Things(g, art); this.arms = new Arms(g, lumi); this.off = new Offhand(g, lumi); this.drapes = new Drapes(g, tex.night); this.wet = new Rain(g, art.dot, GLASS); this.lumi = lumi; this.shadeTex = g.tex(lampShade(), true); this.cable = g.tex(cable(), true); this.table = g.tex(tableTop(!tex.grain), true); }
 
   // ------------------------------------------------------------ camera
   view(par = 1): Mat {
@@ -332,16 +333,13 @@ export class World {
   }
   /** Everything on the other side of the glass: clouds and rain, or two eyes and a shape. The painted window frame goes on top. */
   private behindGlass(paint: RGB, wet: boolean, her: boolean, open: boolean): void {
-    const g = this.g, t = open ? this.shutters().frame : this.tex.window, room = this.room, q = this.rainNow; const T = wet ? (this.wetTex ??= rainArt(g)) : null; const pale = mixc([0.3, 0.32, 0.62], [0.66, 0.64, 0.92], smooth(0, 1, this.lit));
-    if (T && !open) this.veil(paint); if (her) this.outsideHer(); if (this.mirrorNow > 0.01 && !open) this.mirrored(paint);
-    if (T) {
-      for (let i = 0; i < 26; i++) { const near = i % 3 === 0, v = near ? 1900 : 1350, h = GLASS.h - 150, y = (i * 211.7 + this.t * v) % h, x = GLASS.x + ((i * 137.3 + Math.floor((i * 211.7 + this.t * v) / h) * 89.1) % (GLASS.w - 60)) - (y / h) * 40; g.sprite(T.streaks, mul(room, place(x + 30, GLASS.y + 8 + y, 0, near ? 1.15 : 0.8, near ? 1.1 : 0.85)), { tint: pale, alpha: (near ? 0.62 : 0.36) * q, blend: 'add' }); }
-      if (!open) for (let i = 0; i < 16; i++) { const f = this.t * (0.05 + (i % 5) * 0.02) + i * 0.37, u = f % 1, y = u + 0.035 * Math.sin(f * 60) * (i % 2), x = GLASS.x + 24 + ((i * 97.7 + Math.floor(f) * 61) % (GLASS.w - 48)); g.sprite(this.art.dot, mul(room, place(x + Math.sin(y * 22 + i) * 5, GLASS.y + 20 + clamp(y) * (GLASS.h - 60), 0, 0.11, 0.17, 32, 32)), { tint: pale, alpha: 0.85 * q * Math.min(1, u * 8, (1 - u) * 8) }); }
-    }
-    const glass = mul(room, place(GLASS.x, GLASS.y)); this.weather?.draw(glass); this.slates.glass(glass, this.dawnNow); this.onGlass?.(glass); if (t) g.sprite(t, mul(room, place(PANE.x, PANE.y)), { tint: paint });
+    const g = this.g, t = open ? this.shutters().frame : this.tex.window, room = this.room, q = this.rainNow; const glass = mul(room, place(GLASS.x, GLASS.y));
+    if (wet && !open) this.veil(paint); if (her) this.outsideHer(); if (this.mirrorNow > 0.01 && !open) this.mirrored(paint);
+    if (wet) { const rain = { time: this.t, strength: q, colour: mixc([0.3, 0.32, 0.62], [0.66, 0.64, 0.92], smooth(0, 1, this.lit)) }; this.wet.drawStreaks(glass, rain); if (!open) this.wet.drawDrops(glass, rain); }
+    this.weather?.draw(glass); this.slates.glass(glass, this.dawnNow); this.onGlass?.(glass); if (t) g.sprite(t, mul(room, place(PANE.x, PANE.y)), { tint: paint });
   }
   /** Rain clouds, between the sky and whoever stands out there. */
-  private veil(paint: RGB): void { const T = (this.wetTex ??= rainArt(this.g)); this.g.sprite(T.veil, mul(this.room, place(GLASS.x, GLASS.y, 0, GLASS.w / 8, GLASS.h / 8)), { flat: { color: [paint[0] * 0.13, paint[1] * 0.12, paint[2] * 0.27], k: 1 }, alpha: (this.onGlass ? 1 : 0.84) * this.rainNow }); }
+  private veil(paint: RGB): void { this.wet.drawClouds(mul(this.room, place(GLASS.x, GLASS.y)), [paint[0] * 0.13, paint[1] * 0.12, paint[2] * 0.27], (this.onGlass ? 1 : 0.84) * this.rainNow); }
   /** From pixels of the room picture to the stage. */
   private get room(): Mat { const s = Math.max(W / PANE.w, H / PANE.h) * 1.06; return mul(this.view(0.55), place(W / 2, H / 2, 0, s, s, PANE.w / 2, PANE.h / 2)); }
   /** The painted frame without its bars, and one leaf of the window. Made when it is opened for the first time. */
@@ -581,11 +579,6 @@ function windowLeaf(): HTMLCanvasElement {
   for (const [x, y, l, t, a] of [[40, 330, 230, 30, 0.3], [84, 340, 260, 9, 0.34], [170, 560, 220, 22, 0.26], [206, 580, 190, 7, 0.3], [30, 600, 120, 12, 0.2]] as const) stroke(c, [[x, y, t * 0.3], [x + l * 0.28, y - l * 0.5, t], [x + l * 0.52, y - l, t * 0.2]], `rgba(205,222,255,${a})`, 1.4, x); c.restore();
   const bar = (p: P3[], s: number, q = 0.7): void => { stroke(c, p.map(([x, y, t]) => [x, y, t + 17] as P3), N, q, s); stroke(c, p, '#d59aa6', q, s + 1); stroke(c, p.map(([x, y, t]) => [x + 1.6, y + 1.6, t * 0.34] as P3), '#9c5f7c', q, s + 2); };
   bar([[w * 0.47, top(w * 0.47) + 6, 6], [w * 0.47 + 1, h / 2, 7], [w * 0.47, h - 18, 6]], 2); bar([[12, 326, 7], [w / 2, 325, 7.5], [w - 14, 326, 7]], 5, 0); bar([[13, top(10) + 4, 9], [12, h / 2, 10], [13, h - 16, 9]], 8); bar([[w - 14, top(w) + 6, 9], [w - 13, h / 2, 10], [w - 14, h - 18, 9]], 11); bar([[14, h - 17, 9], [w / 2, h - 16, 10], [w - 14, h - 18, 9]], 14, 0); bar([[14, top(14) + 4, 8], [w * 0.4, top(w * 0.4) + 5, 9], [w - 14, top(w) + 5, 8]], 17); stroke(c, [[w - 22, 300, 5], [w - 40, 308, 12], [w - 46, 330, 7]], N, 0.5, 20); stroke(c, [[w - 24, 301, 2], [w - 39, 309, 6], [w - 44, 326, 3]], '#ffc861', 0.5, 21); return e;
-}
-function rainArt(g: Gfx): { veil: Tex; streaks: Tex } {
-  const v = document.createElement('canvas'); v.width = v.height = 8; const a = v.getContext('2d')!; a.fillStyle = '#fff'; a.fillRect(0, 0, 8, 8);
-  const c = document.createElement('canvas'); c.width = 120; c.height = 140; const x = c.getContext('2d')!; x.fillStyle = '#fff'; for (const [px, py, l, w] of [[22, 6, 84, 2.6], [47, 52, 60, 1.8], [70, 20, 104, 3], [92, 0, 46, 1.6], [108, 66, 70, 2.4]] as const) { x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px - l * 0.05 + w, py + l * 0.5, px - l * 0.12, py + l); x.quadraticCurveTo(px - l * 0.05 - w * 0.4, py + l * 0.5, px, py); x.fill(); }
-  return { veil: g.tex(v, true), streaks: g.tex(c, true) };
 }
 function lampShade(): HTMLCanvasElement { const [e, c] = cv(300, 190); shape(c, [[96, 12], [204, 12], [282, 150], [18, 150]], '#f0709f', false); shape(c, [[96, 12], [132, 12], [92, 150], [18, 150]], '#ff9dc0', false); shape(c, [[182, 12], [204, 12], [282, 150], [222, 150]], '#bd4577', false); stroke(c, [[96, 12, 8], [18, 151, 9], [150, 158, 8], [282, 151, 9], [204, 12, 8], [96, 12, 7]], '#07050b', 0.7, 3); stroke(c, [[30, 138, 3], [150, 145, 4], [270, 138, 3]], '#ffe3ee', 0.5, 4); for (let i = 0; i < 9; i++) { const x = 32 + i * 29.5; stroke(c, [[x, 154, 4], [x + Math.sin(i) * 3, 176, 5], [x, 184, 2]], '#ffd0e0', 0.5, i); } return e; }
 function tableTop(grain: boolean): HTMLCanvasElement {
