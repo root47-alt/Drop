@@ -1,8 +1,9 @@
 /** What you can do to a round besides taking cards: tricks out of your pocket, and giving her a lamp. */
+import { pointAtWordsAgain, sayWord } from './blackout.ts';
 import { pointAtCard, speakingParts } from './claims.ts';
+import { shownClaims, shuffleAndPoint } from './dealing.ts';
 import { fire } from './flares.ts';
 import type { Choice, Part, Run, Session } from './model.ts';
-import { pointAtWordsAgain, sayWord, shownClaims, shuffleAndPoint } from './round.ts';
 import { drawsALie } from './slips.ts';
 import { isKissed, isLit, litSockets } from './sockets.ts';
 import type { TrickId } from './tricks.ts';

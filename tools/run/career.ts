@@ -37,15 +37,17 @@ function skillIn(who: Who, nth: number): Skill {
 }
 
 interface Career {
-  /** What every run left. */
+  /** What every run left, and whether it was won. */
   news: News[];
+  won: boolean[];
   profile: Profile;
 }
 
 function playCareer(who: Who, seed: number, runs: number): Career {
-  const career: Career = { news: [], profile: newProfile() };
+  const career: Career = { news: [], won: [], profile: newProfile() };
   for (let nth = 0; nth < runs; nth++) {
     const { profile, news } = playOnce(career.profile, skillIn(who, nth), seed * 100 + nth, nth);
+    career.won.push(profile.wins > career.profile.wins);
     career.profile = profile;
     career.news.push(news);
   }
@@ -104,6 +106,7 @@ function report(who: Who, careers: readonly Career[]): void {
   console.log(
     `  run            ${Array.from({ length: runs }, (_, nth) => String(nth + 1).padStart(4)).join(' ')}`,
   );
+  console.log(`  won            ${share(({ won: wins }, nth) => wins[nth])}`);
   console.log(`  something new  ${share(({ news }, nth) => isNew(news[nth]))}`);
   const average = (number: (news: News) => number): string =>
     Array.from({ length: runs }, (_, nth) =>
