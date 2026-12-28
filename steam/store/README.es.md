@@ -64,16 +64,16 @@ El juego todavía se está armando. A la izquierda, lo que cambia. A la derecha,
 
 | Qué cambia | Mira aquí |
 |---|---|
-| Cuántas lámparas, trucos, calcomanías, reglas de la casa, series de luces, tarifas, hazañas o finales hay | `page/about`, `page/short-variants`, `page/fields` sección 2, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts` |
-| Los watts, o el número de noches y rondas | los mismos archivos, `forms/reviewer-notes`, `art/screenshots` |
-| Cuánto dura una partida | `page/about`, `page/short-variants`, `page/fields`, `forms/prices`, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts` |
+| Cuántas lámparas, trucos, calcomanías, reglas de la casa, series de luces, tarifas, hazañas o finales hay | `page/about`, `page/short-variants`, `page/fields` sección 2, `forms/reviewer-notes`, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts` |
+| Los watts, o el número de noches y rondas | los mismos archivos y `art/screenshots` |
+| Cuánto dura una partida | `page/about`, `page/short-variants`, `page/fields`, `forms/prices`, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts`, las dos listas, paso 3 |
 | Una regla: qué quiere decir una mentira, el interruptor, el Apagón | `page/short`, `page/about`, `page/fields`, `forms/reviewer-notes`, todo lo de `launch/`, `art/screenshots` |
 | Algo ya no está: Las luces de hoy, las noches sin fin, la boca que se dibuja, las siete escenas | `page/about`, `page/fields`, `forms/content-survey`, `forms/reviewer-notes`, `launch/press-kit`, `launch/posts` |
 | Logros | `page/fields` sección 7, `forms/reviewer-notes`, `launch/press-kit`, las dos listas, paso 7 |
 | Opciones, teclas, guardado, conectarse a internet | `page/fields` secciones 7 y 9, `forms/reviewer-notes`, `forms/privacy`, `forms/legal` |
 | Algo nuevo que destella, que da miedo o que suena a casino | `forms/content-survey`, `forms/mature`, `forms/reviewer-notes` |
-| Una frase de ella | `forms/content-survey`, `launch/press-kit`, `launch/posts`, `art/screenshots` |
-| Dónde termina la demo | las dos listas, paso 8, `launch/mails` número 1, `launch/devlogs` número 2, `launch/posts` números 7 y 8, `launch/press-kit` |
+| Una frase de ella | `forms/content-survey`, `launch/press-kit`, `launch/posts`, `launch/devlogs`, `art/screenshots` |
+| Dónde termina la demo | las dos listas, paso 8, `launch/mails` números 1 y 3, `launch/devlogs` número 2, `launch/posts` números del 7 al 9 |
 | Fecha de lanzamiento, fecha de la demo | las dos listas, todo lo de `launch/` |
 | Precio, descuento | las dos listas, `forms/prices`, todo lo de `launch/` |
 | Un idioma nuevo | `page/fields` sección 8, `about` y `short` nuevos, los textos de 54 logros, capturas, tráiler |
