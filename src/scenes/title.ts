@@ -18,10 +18,8 @@ import {
 import type { Pose } from '../content/types.ts';
 import { DEMO } from '../demo.ts';
 import { h } from '../engine/dom.ts';
-import { getLang } from '../engine/i18n.ts';
 import { speak, spoken } from '../engine/langs.ts';
 import { load } from '../engine/store.ts';
-import { spaceless } from '../engine/words.ts';
 import type { Game, Scene } from '../game.ts';
 import { isTimeToKnock } from '../rules/endings.ts';
 import { isNewcomer } from '../rules/profile.ts';

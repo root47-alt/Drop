@@ -1,7 +1,6 @@
 /** A night that she survives. Either she comes again, or the run is over. */
 import { t } from '../t.ts';
 import type { Barks } from '../barks.ts';
-import type { Pose } from '../types.ts';
 import {
   SMUG,
   BEAMING,

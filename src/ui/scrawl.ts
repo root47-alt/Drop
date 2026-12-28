@@ -17,7 +17,7 @@ export const uid = (): string => `s${(++ids).toString(36)}`;
 /** Shows `inner` only inside the shape `d`. */
 export const clip = (d: string, inner: string): string => { const id = uid(); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`; };
 
-export const INK = '#07050b', CREAM = '#fff6e4', PAPER = '#fff3dc', PINK = '#ff3d8b', LIP = '#d9155a', BLUSH = '#ffb3cf', MINT = '#dfe5c8', WARM = '#ffc861', VIOLET = '#4b2a86', NIGHT = '#1a1033', LILAC = '#b7a9d6';
+export const INK = '#07050b', CREAM = '#fff6e4', PAPER = '#fff3dc', PINK = '#ff3d8b', LIP = '#d9155a';
 
 // ---------------------------------------------------------------- lines and areas
 /** Written as steps from point to point: half as long as places. The steps are taken between rounded places, so that nothing drifts. */

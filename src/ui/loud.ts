@@ -23,7 +23,7 @@ function piece(s: string): Node | string {
 }
 /** One sentence or a label in pieces like that. Where the text begins a new line, it does so in every language. */
 export const whole = (s: string): (Node | string)[] => (spaceless(getLang()) ? s.split('\n').flatMap((line, i) => [...(i ? ['\n'] : []), ...words(line, getLang()).map((w) => piece(w.s))]) : [s]);
-/** A text for everything that is not typed sign by sign: posts, messages, notices, buttons. Loud words stand in <b>. Where a line may end is up to the browser, but it may not tear a word: in Chinese it would cut anywhere, 真|人, and in Japanese it looks for the end of a phrase (word-break: auto-phrase) and guesses wrong in one text out of seven, も|うじき. */
+/** A text for everything that is not typed sign by sign: answers, headlines. Loud words stand in <b>. Where a line may end is up to the browser, but it may not tear a word: in Chinese it would cut anywhere, 真|人, and in Japanese it looks for the end of a phrase (word-break: auto-phrase) and guesses wrong in one text out of seven, も|うじき. */
 export function loud(text: T | string, v?: Record<string, string | number>): (Node | string)[] {
   const out: (Node | string)[] = [], one = spaceless(getLang()); let b: Node | null = null; // *two words* are one loud piece there
   for (const w of words(marked(text, v), getLang())) {
@@ -32,7 +32,7 @@ export function loud(text: T | string, v?: Record<string, string | number>): (No
   }
   return out;
 }
-/** The same where a capital is just a capital (answers, a friend's messages): there only languages without them need the colour. */
+/** The same where a capital is just a capital (your answers): there only languages without them need the colour. */
 export const caps = (text: T | string, v?: Record<string, string | number>): (Node | string)[] => (spaceless(getLang()) ? loud(text, v) : [tr(text, v)]);
 /** A translation may be longer than its paper. Makes the letters smaller until they (or all of `box`, when they share it) are no higher than `high` and no wider than `wide`, but never too small to read. The element has to be on the page already. */
 export function snug(e: HTMLElement, high: number, wide = Infinity, least = getLang() === 'ja' ? 30 : 28, box = e): void {

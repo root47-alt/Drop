@@ -45,7 +45,7 @@ export class Input {
   /** Any first contact: used to unlock the sound. */
   onAny: () => void = () => {};
 
-  constructor(private stage: Stage) {
+  constructor(stage: Stage) {
     const at = (e: PointerEvent) => { const q = stage.map(e.clientX, e.clientY); this.p.x = q.x; this.p.y = q.y; this.setMode(e.pointerType === 'touch' ? 'touch' : 'mouse'); return { ...this.p }; };
     const t = (e: PointerEvent) => e.pointerType === 'touch'; const el = stage.canvas;
     let rest = { x: 0, y: 0 }; addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || this.mode !== 'keys') rest = { x: e.clientX, y: e.clientY }; else if (Math.hypot(e.clientX - rest.x, e.clientY - rest.y) < NUDGE) return; const q = at(e); this.send((l) => l.move?.(q, t(e))); });
@@ -71,8 +71,6 @@ export class Input {
   private release(k: Key): void { if (this.held.delete(k)) this.send((l) => l.keyUp?.(k)); }
   /** Returns a function that removes the layer. */
   add(l: Layer): () => void { this.layers.push(l); return () => { const i = this.layers.indexOf(l); if (i >= 0) this.layers.splice(i, 1); }; }
-  /** For the robot: a tap at a point of the stage. */
-  tap(p: Pt): void { this.p.x = p.x; this.p.y = p.y; this.send((l) => l.move?.(p, false)); this.send((l) => l.down?.(p, false)); this.send((l) => l.up?.(p, false)); }
 
   /** From outside the page: everything that one source holds down now. A tap shorter than a frame still counts. */
   feed(from: string, held: readonly Key[]): void { for (const k of held) this.fresh.add(k); this.far.set(from, held); }
@@ -85,5 +83,3 @@ export class Input {
     for (const k of [...this.pad.keys()]) if (!held.has(k)) { this.pad.delete(k); this.gone.set(k, now); this.release(k); }
   }
 }
-
-export const vibrate = (ms: number | number[]): void => { try { navigator.vibrate?.(ms); } catch { /* optional */ } };

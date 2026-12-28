@@ -9,6 +9,8 @@ import { SHOP } from '../../content/shop.ts';
 import { TABLE } from '../../content/table.ts';
 import { h } from '../../engine/dom.ts';
 import { inCubic, lerp, outBack } from '../../engine/ease.ts';
+import { getLang } from '../../engine/i18n.ts';
+import { glue } from '../../engine/words.ts';
 import type { Game } from '../../game.ts';
 import { houseRule } from '../../rules/houserules.ts';
 import type { Run } from '../../rules/model.ts';
@@ -50,7 +52,7 @@ export async function showNightCard(table: CardTable, run: Run, paid: number): P
       h('div.limit', null, g.tr(TABLE.sheCanTake), limit),
       paid > 0 && h('div.paid', null, `+${paid}`, h('i.jar')),
     ),
-    h('p', null, story.map((text) => g.tr(text)).join(' ')),
+    h('p', null, glue(getLang(), ...story.map((text) => g.tr(text)))),
   );
   hud.el.append(stroke);
   await pullTheBrush(g, stroke);

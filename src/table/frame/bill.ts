@@ -67,7 +67,7 @@ export class Bill {
     this.el.classList.add('there');
     sounds.paper();
     await g.wait(260);
-    for (const [nth, each] of this.lines.entries()) {
+    for (const each of this.lines) {
       each.classList.add('printed');
       sounds.printLine();
       if (each.contains(this.watts)) await this.countUp();

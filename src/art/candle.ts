@@ -1,6 +1,6 @@
 /** A birthday candle in the shape of a 9: pink wax with white stripes, on a saucer. She takes it for the 9 bus. */
 import { newCanvas } from '../engine/dom.ts';
-import { clamp, lerp, smooth } from '../engine/ease.ts';
+import { lerp, smooth } from '../engine/ease.ts';
 import { INK, stroke, type P2, type P3 } from './brush.ts';
 
 /** The size of the picture, and the middle of the saucer in it. */

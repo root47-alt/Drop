@@ -1,6 +1,7 @@
 import { h } from '../engine/dom.ts';
 import type { Game } from '../game.ts';
-import { mothArt, svg } from './parts.ts';
+import { mothArt } from './parts.ts';
+import { svg } from './scrawl.ts';
 
 /**
  * Where am I? For keys and pads a moth sits on whatever is chosen, in every screen, and flies over when something else is. There is only one of her.

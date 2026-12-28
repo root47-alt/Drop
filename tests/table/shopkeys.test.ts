@@ -7,7 +7,7 @@ const thing = (isSold = false): HTMLElement => ({ hasAttribute: () => isSold }) 
 
 const [first, second, third] = [thing(), thing(), thing()];
 const [left, right, trickOfMine, newspaper, wayOut] = [thing(), thing(), thing(), thing(), thing()];
-const [kiss, noKiss] = [thing(), thing(true)];
+const noKiss = thing(true);
 const [oneNote, otherNote] = [thing(), thing()];
 const [trick, sticker, bell] = [thing(), thing(), thing()];
 const sold = thing(true);

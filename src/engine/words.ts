@@ -1,4 +1,4 @@
-import { QUIET, STAR, type Lang } from './i18n.ts';
+import { STAR, type Lang } from './i18n.ts';
 /** A piece of a line that is never torn apart. */
 export interface Word { s: string; loud: boolean; space: boolean; /** Stands before a ~: she sings it. */ sung?: boolean; /** Hangs on the word before it, though only one of them is loud: no line ends between them. */ hangs?: boolean }
 /** Chinese and Japanese are written without spaces and say more with every sign, so they are typed more slowly. */
@@ -44,11 +44,11 @@ const cutters: Partial<Record<Lang, Intl.Segmenter>> = {};
 /** Cuts a line into words. Words in CAPITALS are loud. Languages without capitals mark them *like this*. */
 export function words(text: string, lang: Lang): Word[] {
   const out: Word[] = [];
-  if (!spaceless(lang)) { for (const s of text.replaceAll(STAR, '*').split(/(\s+)/)) if (s) out.push(/^\s+$/.test(s) ? { s: ' ', loud: false, space: true } : { s: s.replaceAll(QUIET, ''), loud: loudly(s) && !s.includes(QUIET), space: false }); return sing(out); }
-  const seg = (cutters[lang] ??= new Intl.Segmenter(lang === 'zh' ? 'zh-Hans' : 'ja', { granularity: 'word' })), bits = new Map<Word, string[]>(), cut = (s: string): string[] => s.split(lang === 'ja' ? CUT : KNOWN), plain = text.replaceAll(QUIET, '');
-  const within = new Set<number>(), held = new Set<number>(); let at = 0; cut(plain.replaceAll('*', '')).forEach((part, k) => { for (const { segment: s } of lang === 'zh' && k % 2 ? [{ segment: part }] : seg.segment(part)) { for (let i = 1; i < s.length; i++) within.add(at + i); at += s.length; } }); // an accent on half a word, 真*巧*, does not let a line end there
-  if (lang === 'ja') for (const m of plain.replaceAll('*', '').matchAll(HOLD)) for (let i = 1; i < m[0].length; i++) held.add(m.index + i);
-  at = 0; plain.split('*').forEach((run, i) => {
+  if (!spaceless(lang)) { for (const s of text.replaceAll(STAR, '*').split(/(\s+)/)) if (s) out.push(/^\s+$/.test(s) ? { s: ' ', loud: false, space: true } : { s, loud: loudly(s), space: false }); return sing(out); }
+  const seg = (cutters[lang] ??= new Intl.Segmenter(lang === 'zh' ? 'zh-Hans' : 'ja', { granularity: 'word' })), bits = new Map<Word, string[]>(), cut = (s: string): string[] => s.split(lang === 'ja' ? CUT : KNOWN);
+  const within = new Set<number>(), held = new Set<number>(); let at = 0; cut(text.replaceAll('*', '')).forEach((part, k) => { for (const { segment: s } of lang === 'zh' && k % 2 ? [{ segment: part }] : seg.segment(part)) { for (let i = 1; i < s.length; i++) within.add(at + i); at += s.length; } }); // an accent on half a word, 真*巧*, does not let a line end there
+  if (lang === 'ja') for (const m of text.replaceAll('*', '').matchAll(HOLD)) for (let i = 1; i < m[0].length; i++) held.add(m.index + i);
+  at = 0; text.split('*').forEach((run, i) => {
     const loud = i % 2 === 1; let half = within.has(at) || held.has(at), here = at; at += run.length; cut(run).forEach((part, k) => { let first = lang === 'ja' && k > 0; for (const { segment: s, index } of lang === 'zh' && k % 2 ? [{ segment: part, index: 0 }] : seg.segment(part)) {
       const p = out[out.length - 1], fresh = first, hold = held.has(here); here += s.length; first = false; if (/^\s+$/.test(s)) { if (p && !p.space) out.push({ s: ' ', loud: false, space: true }); continue; }
       const stay = p && !p.space && ((CLOSE.test(s) && !(/^[…‥—–]/.test(s) && /[。！？]$/.test(p.s))) || OPEN.test(p.s) || (/[\d:.〜～]$/.test(p.s) && /^[\d:.]/.test(s)) || (p.loud === loud && (hold || (!fresh && ((/\d$/.test(p.s) && /^\p{L}/u.test(s)) || (/第$|\d[时時点]$|^その$/.test(p.s) && /^\d/.test(s)) /* 第3夜, 1回, 3時4分: a number keeps what it counts */
@@ -74,9 +74,7 @@ export function fold(l: readonly { s: string; x: number; w: number }[], wide: nu
   for (let k = 1; k < count; k++) best = l.map((_, i) => { let top = { cost: Infinity, ends: [] as number[] }; for (let j = i; j > 0 && fits(j, i); j--) { const b = best[j - 1]!, cost = b.cost + stop(j - 1) + gap(j, i); if (cost < top.cost) top = { cost, ends: [...b.ends, j - 1] }; } return top; });
   return best[n - 1]!.ends;
 }
-/** A name in her own handwriting, which knows no capitals. In Japanese the small letters are hiragana: ルミ says it, るみ writes it. */
-export const small = (name: string, lang: Lang): string => { const s = name.toLowerCase(); return lang === 'ja' ? s.replace(/[ァ-ヴ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96)) : s; };
 /** Sentences on one line, one after the other. Only alphabets need a space between them; Japanese takes one after ！ and ？. */
 export const glue = (lang: Lang, ...parts: string[]): string => parts.filter(Boolean).reduce((a, b) => a + (!spaceless(lang) || (lang === 'ja' && /[！？]$/.test(a)) ? ' ' : '') + b, '').trimStart();
 /** How long a text takes to read, counted in Latin letters. A Chinese or Japanese sign says about as much as two of them. Stars say nothing. */
-export const weigh = (text: string): number => { let n = 0; for (const c of text) n += c === '*' || c === QUIET ? 0 : /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}ー]/u.test(c) ? 2.1 : 1; return n; };
+export const weigh = (text: string): number => { let n = 0; for (const c of text) n += c === '*' ? 0 : /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}ー]/u.test(c) ? 2.1 : 1; return n; };

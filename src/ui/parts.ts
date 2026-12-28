@@ -1,14 +1,14 @@
 import { KEYS, SWITCH } from '../content/buttons.ts';
 import { h } from '../engine/dom.ts';
-import { getLang, marked, tr, type Lang, type T } from '../engine/i18n.ts';
-import { spaceless, weigh, words } from '../engine/words.ts';
+import { getLang, tr } from '../engine/i18n.ts';
+import { weigh, words } from '../engine/words.ts';
 import type { Game } from '../game.ts';
 import { Nav, type NavOpt } from './nav.ts';
-import { CREAM, INK, PINK, area, at, dice, doodle, drift, line, paper, peg, poly, scribble, edges, solid, spot, svg, swash, tape, uri, wob, type Doodle, type Sheet } from './scrawl.ts';
+import { CREAM, INK, PINK, area, at, dice, doodle, drift, line, paper, poly, edges, solid, spot, svg, swash, tape, uri, wob, type Doodle, type Sheet } from './scrawl.ts';
 import type { P2, P3 } from '../art/brush.ts';
 import { snug, whole } from './loud.ts';
 
-/** Pieces that the title, the pause sheet, the options and the album are built from. All of them are ink, none of them is a box. */
+/** Pieces that the title, the pause sheet, the options and the collection are built from. All of them are ink, none of them is a box. */
 
 /** Hand lettering: every letter stands a little crooked. A line ends between words, also where words have no spaces. */
 export function lettering(text: string, seed = 1, k = 1): HTMLElement {
@@ -38,8 +38,6 @@ export function cutout(body: HTMLElement, w: number, hh: number, seed = 1, fill 
   const inner = ring(0.94), outer = ring(1.06), o3 = [...outer, outer[0]].map((q, i) => [q[0], q[1], 5 + 3 * dice(i, seed + 3)] as P3); body.style.cssText += `;position:absolute;left:0;top:0;width:${w}px;height:${hh}px;clip-path:polygon(${inner.map((q) => `${q[0].toFixed(1)}px ${q[1].toFixed(1)}px`).join(',')})`;
   return h('span.tm-cut', { style: `width:${w}px;height:${hh}px` }, h('span', { html: svg(w, hh, at(poly(outer), INK, 'transform="translate(9 12)"') + at(poly(outer), fill) + line(o3, INK, seed, 0.6)) }), body);
 }
-/** The back of one of her cards, small. */
-export const backArt = (w: number, hh: number, seed = 1): string => paper(w, hh, { seed, fill: '#2a1c55', drop: 5, line: 5, bow: 0.5 }) + `<g transform="translate(${w * 0.2} ${hh * 0.3}) scale(${(w * 0.6) / 100})">${doodle('moth', '#c9b8f2', 7, seed)}</g>`;
 
 export interface BtnOpt { seed?: number; /** Colour of the brush stroke. */ fill?: string; edge?: string; color?: string; icon?: Doodle; go?: string; danger?: boolean; cls?: string; sub?: string; /** Paper instead of a brush stroke. */ paper?: boolean; /** The key that does the same. */ key?: keyof typeof CAPS; /** How far back the brush runs dry, for narrow buttons. */ run?: number; off?: boolean }
 /** Two skins for one button: how it lies there, and how it looks while it is chosen. In every menu pink means: this one. (menu.css) */
@@ -62,7 +60,7 @@ export function win(g: Game, o: WinOpt): Pane {
   const nav: Nav = new Nav(g, el, { modal: true, back: o.back ?? close, first: () => o.first?.(page) ?? null, key: o.key, ...(o.rows ? { rows: () => o.rows!(page) } : {}), round: o.round, turn: o.turn, edge: o.edge, bare: o.bare }); queueMicrotask(() => { if (open && !nav.el && g.input.mode === 'keys') nav.focus(o.first?.(page) ?? nav.list()[0], true); }); return { el, page, nav, close, done };
 }
 /** One question, two answers. True means yes. The careful answer is chosen first, and where something can be lost for good it is the pink one. */
-export function ask(g: Game, text: string, yes: string, no: string, o: { danger?: boolean; /** A week goes: not everything, but the pink stroke is not on that either. */ loss?: boolean; sub?: string } = {}): Promise<boolean> {
+export function ask(g: Game, text: string, yes: string, no: string, o: { danger?: boolean; /** A run goes: not everything, but the pink stroke is not on that either. */ loss?: boolean; sub?: string } = {}): Promise<boolean> {
   const keep = o.danger || o.loss;
   return new Promise((r) => {
     let v = false; const w = win(g, { w: 980, h: 470, rot: 1.4, cls: 'tm-ask', sheet: { seed: 9, torn: 'b', drop: 16 }, dim: 0.5, first: (p) => p.querySelector<HTMLElement>('.stay'), onClose: () => r(v) }); const stay = btn(no, () => { g.snd.sfx('ui_back'); w.close(); }, { seed: 5, go: 'stay', cls: 'big.stay', ...(keep ? { fill: PINK, edge: INK } : {}) });
@@ -112,5 +110,3 @@ export function mothArt(s = 1, wing = '#dfe5c8'): string {
   const P = (p: number[][]): string => p.map((q, i) => `${i ? 'L' : 'M'}${q[0]} ${q[1]}`).join('') + 'Z'; const l = P([[45, 48], [30, 24], [10, 14], [5, 32], [16, 48], [32, 54], [20, 64], [24, 80], [36, 74], [45, 58]]), r = P([[48, 48], [62, 24], [82, 13], [88, 31], [77, 48], [61, 54], [73, 64], [70, 80], [57, 74], [48, 58]]);
   return `<g class="wl"><path d="${l}" fill="${INK}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/><path d="${l}" fill="${wing}"/>${spot(20, 32, 6, PINK, s)}</g><g class="wr"><path d="${r}" fill="${INK}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/><path d="${r}" fill="${wing}"/>${spot(73, 32, 6, PINK, s + 1)}</g>` + line([[46, 34, 8], [46.5, 50, 12], [47, 72, 4]], INK, s) + line([[45, 33, 2.6], [40, 20, 2.6], [30, 10, 1.6]], INK, s) + line([[48, 33, 2.6], [54, 20, 2.6], [63, 9, 1.6]], INK, s + 1);
 }
-export { doodle, line, paper, peg, scribble, spot, svg, swash, tape };
-export type { Lang, T };

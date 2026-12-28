@@ -31,13 +31,6 @@ export function paperShape(w: number, h: number, seed = 1, fill = '#fff6e4', ink
   const d = pts(p); let r = ''; if (lines) for (let y = 86; y < h - 24; y += 62) r += `<path d="M${e + 14} ${y + wob(y, seed)}L${w - e - 14} ${y + wob(y, seed + 1)}" stroke="#b7a9d6" stroke-width="2" opacity=".55"/>`;
   return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${d}" fill="${ink}" opacity=".55" transform="translate(6 9)"/><path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>${r}</svg>`);
 }
-/** One square of toilet paper: torn along the perforation above and below, with a pattern pressed into it. */
-export function tissueShape(w: number, h: number, seed = 1, fill = '#fffaf4', ink = '#0b0712'): string {
-  const e = 10, n = Math.round(w / 15), p: number[][] = [], tooth = (i: number, s: number) => (i % 2 ? 5 : -2) + wob(i, seed + s) * 2.2; for (let i = 0; i <= n; i++) p.push([e + (i / n) * (w - 2 * e), e + tooth(i, 1)]); for (let i = 1; i < 4; i++) p.push([w - e + wob(i, seed + 3) * 3, e + (i / 4) * (h - 2 * e)]);
-  for (let i = n; i >= 0; i--) p.push([e + (i / n) * (w - 2 * e), h - e - tooth(i, 2)]); for (let i = 3; i > 0; i--) p.push([e + wob(i, seed + 5) * 3, e + (i / 4) * (h - 2 * e)]);
-  const d = pts(p); let r = ''; for (let y = 38; y < h - 20; y += 44) for (let x = 34 + ((y / 44) % 2 > 1 ? 24 : 0); x < w - 20; x += 48) r += `<path d="M${x} ${y - 7}q7 0 7 7q0 7 -7 7q-7 0 -7 -7q0 -7 7 -7" fill="none" stroke="#d9cfe6" stroke-width="2" opacity=".55"/>`;
-  return uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none"><path d="${d}" fill="${ink}" opacity=".5" transform="translate(6 9)"/><path d="${d}" fill="${fill}" stroke="${ink}" stroke-width="4" stroke-linejoin="round"/>${r}</svg>`);
-}
 /** A blot for round buttons and stamps. */
 export function blotShape(s: number, seed = 1, fill = '#07050b', edge = '#ff3d8b'): string {
   const p: number[][] = [], c = s / 2, n = 28; for (let i = 0; i < n; i++) { const a = (i / n) * 6.283, r = c * 0.86 + wob(i, seed) * c * 0.045 + (h1(i * 3 + seed) > 0.86 ? c * 0.07 : 0); p.push([c + Math.cos(a) * r, c + Math.sin(a) * r]); }

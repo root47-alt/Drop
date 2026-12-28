@@ -35,7 +35,6 @@ export class Director {
   }
   /** Resolves when the test passes (checked every frame). Never rushed: use it for player decisions. */
   until(test: () => boolean): Promise<void> { return this.job(() => test()); }
-  frame(): Promise<void> { return this.job(() => true); }
   /** Player asked to hurry. */
   rush(): void { this.rushing = true; }
   /** A point where the player should get time again. */
@@ -44,5 +43,4 @@ export class Director {
   get hurried(): boolean { return this.rushing; }
   /** Cancel everything. Pending promises never resolve, so scripts waiting on them end silently. */
   kill(): void { this.dead = true; this.jobs.clear(); }
-  get alive(): boolean { return !this.dead; }
 }

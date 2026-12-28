@@ -1,5 +1,5 @@
 import type { Eyes, MouthShape } from '../content/types.ts';
-import { INK, curve, shape, smudge, stroke, type P2, type P3 } from './brush.ts';
+import { INK, shape, smudge, stroke, type P2, type P3 } from './brush.ts';
 import { OPEN, paintDrawnMouth, type Strokes } from './drawnmouth.ts';
 import { CORNER_INK, EYE_INK, MOUTH_INK, RING_INK, type InkEye } from './faceink.ts';
 import { LIP_PX, LIP_SHEET } from './lipsheet.ts';
@@ -56,8 +56,6 @@ function ink(c: CanvasRenderingContext2D, list: readonly number[][], color: stri
   c.fill('evenodd');
 }
 
-/** The same with a little more weight, for thin lines that must hold at a distance. */
-function bold(c: CanvasRenderingContext2D, list: readonly number[][], color: string, seed: number, w = 0.7, at?: Fill): void { ink(c, list, color, seed, at); c.strokeStyle = color; c.lineWidth = w; c.lineJoin = 'round'; c.stroke(); }
 
 /** Upper and lower edge of the open eye for every whole x. */
 interface Lids { x0: number; x1: number; up: number[]; lo: number[] }
@@ -226,7 +224,7 @@ export function lips(c: CanvasRenderingContext2D, name: Lip, x: number, y: numbe
   c.restore();
 }
 
-export interface MouthLook { shape: MouthShape; /** 0..1: opens and closes while she talks. */ talk: number; /** Drawn by the player: replaces every closed shape. */ drawn?: Strokes | null; /** 0..1, wiped off to the side. */ smear?: number; alpha?: number; seed: number; color?: string }
+export interface MouthLook { shape: MouthShape; /** 0..1: opens and closes while she talks. */ talk: number; /** Drawn by the player: replaces every closed shape. */ drawn?: Strokes | null; /** 0..1, wiped off to the side. */ smear?: number; alpha?: number; seed: number }
 /** The study pictures are painted from very near. This size reads from the other side of the table. */
 const SIZE = 1.1;
 /** What she shows with her mouth shut, half open and open: which painting, how wide, how high, where, how tipped, how it trembles. */
@@ -238,7 +236,6 @@ const CELS: Record<Exclude<MouthShape, 'none' | 'dizzy'>, readonly [Cel, Cel, Ce
   laugh: [['open', 0.88, 0.86, 0, 0, 0], ['shout', 0.92, 0.82, 0, -2, 0], ['shout', 0.98, 0.98, 0, -2, 0]],
   open: [['oh', 0.78, 1, 0, 2, 0], ['oh', 0.76, 1.2, 0, 3, 0], ['shout', 0.72, 0.84, 0, 0, 0]],
   kiss: [['kiss', 0.72, 0.86, 0, 1, 0], ['kiss', 0.72, 0.86, 0, 1, 0], ['kiss', 0.72, 0.86, 0, 1, 0]],
-  hey: [['hey', 0.62, 0.62, 0, -2, 0], ['hey', 0.66, 0.74, 0, -3, 0], ['hey', 0.72, 0.9, 0, -4, 0]],
   pout: [['sulk', 0.6, 0.78, 0, 3, 0], ['sulk', 0.62, 0.95, 0, 3, 0], ['half', 0.66, 1.15, 0, 3, 0]],
   flat: [['sulk', 0.78, 0.56, 0, 1, 0.05], ['sulk', 0.78, 0.76, 0, 1, 0.05], ['half', 0.8, 0.95, 0, 1, 0.05]],
   wobble: [['sulk', 0.8, 0.64, 0, 1, 0, 1.3], ['sulk', 0.8, 0.84, 0, 1, 0, 1.3], ['half', 0.84, 1, 0, 1, 0, 1.3]],
@@ -255,11 +252,11 @@ const DIZZY_MOUTHS: readonly (readonly [Lip, width: number, height: number, drop
 ];
 /** `sx` and `sy` squash the mouth around its middle while it changes. */
 export function drawMouth(c: CanvasRenderingContext2D, m: MouthLook, sx = 1, sy = 1): void {
-  if (m.shape === 'none' || m.alpha === 0) return; const s = m.seed, col = m.color ?? LIP; c.save(); c.globalAlpha = m.alpha ?? 1; c.translate(566, 456); c.scale(sx, sy); c.translate(-566, -456);
-  if (m.smear) { const a = c.globalAlpha; for (let i = 0; i < 8; i++) { c.globalAlpha = a * (0.16 + 0.09 * (i % 3)) * Math.min(1, m.smear * 1.6); smudge(c, [[548 + i * 4, 452 + i * 1.8, 3 + (i % 3)], [584 + i * 8, 451 - i * 2, 5 + (i % 2) * 2], [604 + 34 * m.smear + i * 5, 441 - i * 3.3, 1]], col, s + i); } c.globalAlpha = a * (1 - 0.35 * m.smear); }
+  if (m.shape === 'none' || m.alpha === 0) return; const s = m.seed; c.save(); c.globalAlpha = m.alpha ?? 1; c.translate(566, 456); c.scale(sx, sy); c.translate(-566, -456);
+  if (m.smear) { const a = c.globalAlpha; for (let i = 0; i < 8; i++) { c.globalAlpha = a * (0.16 + 0.09 * (i % 3)) * Math.min(1, m.smear * 1.6); smudge(c, [[548 + i * 4, 452 + i * 1.8, 3 + (i % 3)], [584 + i * 8, 451 - i * 2, 5 + (i % 2) * 2], [604 + 34 * m.smear + i * 5, 441 - i * 3.3, 1]], LIP, s + i); } c.globalAlpha = a * (1 - 0.35 * m.smear); }
   // Talking is drawn in poses, not in between them: shut, half open, open.
   const t = m.talk, pose = t < 0.22 ? 0 : t < 0.58 ? 1 : 2;
-  if (m.drawn?.length) { paintDrawnMouth(c, m.drawn, { shape: m.shape, open: OPEN[pose], color: col, seed: s }); c.restore(); return; }
+  if (m.drawn?.length) { paintDrawnMouth(c, m.drawn, { shape: m.shape, open: OPEN[pose], color: LIP, seed: s }); c.restore(); return; }
   if (m.shape === 'dizzy') { dizzyMouth(c, pose, s); c.restore(); return; }
   const [n, w, h, dx, dy, turn, wave] = CELS[m.shape][pose]; lips(c, n, 566 + dx, 456 + dy, w * SIZE, h * SIZE, turn, s, wave); c.restore();
 }

@@ -47,4 +47,3 @@ export function shape(c: CanvasRenderingContext2D, pts: readonly P2[], color: st
 export function path(c: CanvasRenderingContext2D, pts: readonly P2[], smooth = true): void {
   const s = smooth ? curve(pts, 8, true) : pts; c.beginPath(); s.forEach((p, i) => (i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1]))); c.closePath();
 }
-export const mixPts = <P extends readonly number[]>(a: readonly P[], b: readonly P[], t: number): P[] => a.map((p, i) => p.map((v, k) => v + (b[i][k] - v) * t) as unknown as P);

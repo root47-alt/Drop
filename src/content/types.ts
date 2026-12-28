@@ -14,18 +14,7 @@ import type { T } from '../engine/i18n.ts';
 export type Eyes =
   'calm' | 'happy' | 'wide' | 'sly' | 'sad' | 'closed' | 'away' | 'cross' | 'fluster' | 'half';
 export type MouthShape =
-  | 'smile'
-  | 'grin'
-  | 'smirk'
-  | 'open'
-  | 'laugh'
-  | 'pout'
-  | 'flat'
-  | 'wobble'
-  | 'dizzy'
-  | 'kiss'
-  | 'hey'
-  | 'none';
+  'smile' | 'grin' | 'smirk' | 'open' | 'laugh' | 'pout' | 'flat' | 'wobble' | 'dizzy' | 'kiss' | 'none';
 export type Ant = 'calm' | 'up' | 'flat' | 'droop' | 'left' | 'right' | 'twitch';
 export type Wings = 'calm' | 'open' | 'fold' | 'flap' | 'droop';
 /** 'gone' = she is not in the room. If her eyes are open, she looks in through the window. */

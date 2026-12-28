@@ -8,9 +8,6 @@ export const mul = (m: Mat, n: Mat): Mat => [
   m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3],
   m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5],
 ];
-export const translate = (x: number, y: number): Mat => [1, 0, 0, 1, x, y];
-export const scale = (x: number, y = x): Mat => [x, 0, 0, y, 0, 0];
-export const rotate = (r: number): Mat => { const c = Math.cos(r), s = Math.sin(r); return [c, s, -s, c, 0, 0]; };
 /** Place something whose own pivot is (px, py): moves the pivot to (x, y), rotated and scaled around it. */
 export const place = (x: number, y: number, r = 0, sx = 1, sy = sx, px = 0, py = 0): Mat => {
   const c = Math.cos(r), s = Math.sin(r), a = c * sx, b = s * sx, d = -s * sy, e = c * sy;
@@ -206,7 +203,6 @@ export class Gfx {
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vb); gl.bufferData(gl.ARRAY_BUFFER, g.pos, gl.STREAM_DRAW); gl.bindBuffer(gl.ARRAY_BUFFER, this.ub); gl.bufferData(gl.ARRAY_BUFFER, g.uv, gl.STREAM_DRAW);
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, g.index, gl.STREAM_DRAW); gl.drawElements(gl.TRIANGLES, g.index.length, gl.UNSIGNED_SHORT, 0);
   }
-  rect(x: number, y: number, w: number, h: number, color: RGB, alpha = 1, blend: Blend = 'normal'): void { this.sprite(this.white, [w / 2, 0, 0, h / 2, x, y], { tint: color, alpha, blend }); }
 
   /** Bloom, paper, vignette, grain and out to the screen. */
   end(): void {

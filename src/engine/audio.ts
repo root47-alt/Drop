@@ -39,7 +39,6 @@ export class Sound {
   /** How far away the game wants the music to be: see `muffle`. */
   private muffled = 0;
   private isCovered = false;
-  muted = false;
   base = 'audio/';
 
   async init(base = 'audio/'): Promise<void> { this.base = base; try { const r = await fetch(base + 'manifest.json'); if (r.ok) this.man = await r.json(); } catch { /* silent game is still a game */ } }
@@ -56,8 +55,7 @@ export class Sound {
     if (this.ctx.state !== 'running') void this.ctx.resume();
   }
   setVol(k: Bus | 'master', v: number): void { this.vols[k] = v; this.applyVols(); }
-  private applyVols(): void { if (!this.ctx) return; const t = this.ctx.currentTime; this.master.gain.setTargetAtTime(this.muted ? 0 : this.vols.master ** 2 * 1.2, t, 0.03); for (const b of Object.keys(this.bus) as Bus[]) this.bus[b].gain.setTargetAtTime(this.vols[b] ** 2 * 1.2, t, 0.03); }
-  setMuted(m: boolean): void { this.muted = m; this.applyVols(); }
+  private applyVols(): void { if (!this.ctx) return; const t = this.ctx.currentTime; this.master.gain.setTargetAtTime(this.vols.master ** 2 * 1.2, t, 0.03); for (const b of Object.keys(this.bus) as Bus[]) this.bus[b].gain.setTargetAtTime(this.vols[b] ** 2 * 1.2, t, 0.03); }
 
   private packs = new Map<string, Promise<ArrayBuffer>>();
   private async bytes(file: string): Promise<ArrayBuffer> { const get = async (f: string) => (await fetch(this.base + f)).arrayBuffer(); const p = this.man.pack?.[file]; if (!p) return get(file); let a = this.packs.get(p[0]); if (!a) this.packs.set(p[0], (a = get(p[0]))); return (await a).slice(p[1], p[1] + p[2]); }

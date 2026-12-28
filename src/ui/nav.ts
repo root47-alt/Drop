@@ -99,16 +99,4 @@ export class Nav {
     if ((k === 'left' || k === 'right') && this.el?.dataset.lr !== undefined && this.open(this.el)) { this.el.dispatchEvent(new CustomEvent('lr', { detail: k === 'left' ? -1 : 1 })); return true; }
     return k === 'left' || k === 'right' || k === 'up' || k === 'down' ? this.move(k) : false;
   }
-  /** For the robot. */
-  auto(rnd: () => number): string | null { const l = this.list().filter((e) => e.dataset.go !== undefined); if (!l.length) return null; const e = l[Math.floor(rnd() * l.length)]; e.click(); return e.dataset.go || e.textContent?.slice(0, 30) || '?'; }
-}
-
-/** Scrolls by wheel and by dragging, on turned phones too. A drag never counts as a tap. As long as there is something below, the element says so (`data-more`), and its style sheet can fade the last line. */
-export function scroller(g: Game, el: HTMLElement): void {
-  let y0 = 0, s0 = 0, id = -1, far = false, v = 0; el.dataset.scroll = ''; el.style.overflow = 'hidden'; el.style.touchAction = 'none'; el.style.pointerEvents = 'auto'; const at = (e: PointerEvent): number => g.stage.map(e.clientX, e.clientY).y;
-  el.addEventListener('wheel', (e) => { el.scrollTop += e.deltaY / g.stage.scale; e.preventDefault(); }, { passive: false }); el.addEventListener('pointerdown', (e) => { id = e.pointerId; y0 = at(e); s0 = el.scrollTop; far = false; v = 0; });
-  el.addEventListener('pointermove', (e) => { if (e.pointerId !== id) return; const d = at(e) - y0; if (!far && Math.abs(d) > 14) { far = true; try { el.setPointerCapture(id); } catch { /* gone already */ } } if (far) { const s = s0 - d; v = s - el.scrollTop; el.scrollTop = s; } });
-  const end = (e: PointerEvent): void => { if (e.pointerId !== id) return; id = -1; if (!far) return; const glide = (): void => { if (id >= 0 || Math.abs(v) < 0.6 || !el.isConnected) return; el.scrollTop += v; v *= 0.93; requestAnimationFrame(glide); }; glide(); setTimeout(() => { far = false; }, 60); };
-  const more = (): void => { el.toggleAttribute('data-more', el.scrollHeight - el.clientHeight - el.scrollTop > 30); }; el.addEventListener('scroll', more); const size = new ResizeObserver(more); size.observe(el); if (el.firstElementChild) size.observe(el.firstElementChild);
-  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end); el.addEventListener('click', (e) => { if (far) { e.stopPropagation(); e.preventDefault(); } }, true);
 }

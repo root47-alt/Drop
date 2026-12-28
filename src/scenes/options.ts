@@ -8,7 +8,6 @@ import { erase } from '../engine/store.ts';
 import type { Game } from '../game.ts';
 import type { Settings } from '../savefile.ts';
 import { pace } from '../ui/line.ts';
-import { whole } from '../ui/loud.ts';
 import { ask, btn, cap, cutout, flip, lettering, picker, slider, win } from '../ui/parts.ts';
 import { INK, PINK, kissed, line, svg } from '../ui/scrawl.ts';
 import { photo } from './photo.ts';

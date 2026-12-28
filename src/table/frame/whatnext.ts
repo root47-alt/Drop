@@ -71,7 +71,7 @@ export class WhatNext {
   }
 
   tell({ kind, name, text, earned }: Label): void {
-    const { g, el, about } = this;
+    const { el, about } = this;
     const heading = h('h3', null, name);
     clear(about);
     about.append(h('span', null, kind), heading, h('p', null, ...inColours(text)));

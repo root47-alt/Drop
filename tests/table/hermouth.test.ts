@@ -80,7 +80,6 @@ describe('the mouth that you have drawn for her', () => {
       'laugh',
       'smirk',
       'open',
-      'hey',
       'pout',
       'flat',
       'wobble',

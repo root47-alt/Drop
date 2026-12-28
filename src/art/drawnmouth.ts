@@ -28,7 +28,6 @@ const BENDS: Partial<Record<MouthShape, Bend>> = {
   laugh: { wide: 1.1, tall: 1.15, up: 7 },
   smirk: { up: 2, turn: -0.12 },
   open: { wide: 0.95, tall: 1.15 },
-  hey: { wide: 0.92, tall: 1.12 },
   pout: { wide: 0.82, up: -11 },
   flat: { tall: 0.8, up: -5 },
   wobble: { up: -6, wave: 1.7 },
