@@ -20,6 +20,6 @@ describe("the things on Watt's counter", () => {
   });
 
   it('has a photo for every front page', () => {
-    for (const { photo } of POSTS) expect(existsSync(join(art, 'post', `${photo}.webp`)), photo).toBe(true);
+    for (const { photo } of POSTS) expect(existsSync(join(art, 'news', `${photo}.webp`)), photo).toBe(true);
   });
 });
