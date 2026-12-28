@@ -17,7 +17,7 @@ const SAID_MS = 420;
 /** "She takes it back!" stands on the table for so long, and she begins to shuffle a little before it is gone. */
 const SOLVED_MS = 1000;
 const SHUFFLES_AFTER_MS = 700;
-const STARS = { count: 26, colour: [1, 0.84, 0.45], pace: { v: 520, g: 900, life: 0.75 } } as const;
+const STARS = { count: 26, colour: [1, 0.84, 0.45], pace: { v: 520, g: 900, s: 0.5, life: 0.75 } } as const;
 
 /** She asks: mine or yours? If you have just given her a lamp, she thinks again, and only the tags change. */
 export async function askForAWord(

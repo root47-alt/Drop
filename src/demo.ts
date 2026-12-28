@@ -1,5 +1,5 @@
-/** This is the free demo (npm run build:demo). Whatever is different there asks here. */
-export const DEMO: boolean = import.meta.env.MODE === 'demo';
+/** This is the free demo (npm run build:demo). Whatever is different there asks here. Tools that run under Node have no `env`. */
+export const DEMO: boolean = import.meta.env?.MODE === 'demo';
 
 /** In a browser nobody knows the number of the game, so Steam looks for its name. */
 const SEARCH = 'https://store.steampowered.com/search/?term=Moth+Girl+Blackout';
