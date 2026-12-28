@@ -81,10 +81,9 @@ function roundly(watts: number): number {
 
 export function startNight(session: Session): void {
   const { run, tell } = session;
-  const daring = run.again ? 0 : payFor(run.tomorrow);
-  const paid = isLastNight(run) ? 0 : daring;
+  const paid = isLastNight(run) || run.again ? 0 : payFor(run.tomorrow);
   run.dust += paid;
-  if (daring) run.stats.paidNotes++;
+  if (paid && run.night > 0) run.stats.paidNotes++; // nobody chooses what stands on the first night
   run.shop = null;
   run.tonight = run.tomorrow;
   run.tomorrow = [];

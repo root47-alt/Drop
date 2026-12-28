@@ -193,7 +193,7 @@ function countPair(session: Session, picture: Picture, how: Occasion): void {
   const times =
     round.magic.nextPairCounts +
     (sticker === 'bell' ? 1 : 0) +
-    (round.pairs === 4 ? strengthOf(run, 'toast') : 0) +
+    (round.pairs === 4 ? 2 * strengthOf(run, 'toast') : 0) +
     (run.pairsTonight % 3 === 0 ? strengthOf(run, 'cuckoo') : 0);
   round.magic.nextPairCounts = 1;
   for (let nth = 1; nth <= times; nth++) {

@@ -10,17 +10,9 @@
 import { DEED_IDS, isDone, type DeedId } from '../../src/rules/deeds.ts';
 import type { Run } from '../../src/rules/model.ts';
 import { newProfile } from '../../src/rules/profile.ts';
-import { newRun, play } from '../../src/rules/run.ts';
-import { newRobot, think, type Robot } from './robots.ts';
-
-type Kind = 'blind' | 'newcomer' | 'reader' | 'builder' | 'expert';
-const KINDS: Record<Kind, [Robot['reads'], Robot['buys']]> = {
-  blind: ['blind', 'random'],
-  newcomer: ['glance', 'random'],
-  reader: ['well', 'random'],
-  builder: ['glance', 'well'],
-  expert: ['well', 'well'],
-};
+import { newRun } from '../../src/rules/run.ts';
+import { kindsIn, KINDS, playToTheEnd, useLimitsIn, type Kind } from './kinds.ts';
+import { newRobot } from './robots.ts';
 
 /** Everything that can be counted when a run is over. */
 const NUMBERS: Record<string, (run: Run) => number> = {
@@ -51,17 +43,14 @@ const NUMBERS: Record<string, (run: Run) => number> = {
   'house rules': ({ pastRules }) => pastRules.length,
 };
 
-const [count = '40', ...wanted] = process.argv.slice(2);
-const kinds = (wanted.length ? wanted : Object.keys(KINDS)) as Kind[];
-for (const kind of kinds) report(kind, playRuns(kind, Number(count)));
+const [count = '40', ...args] = process.argv.slice(2);
+useLimitsIn(args);
+for (const kind of kindsIn(args)) report(kind, playRuns(kind, Number(count)));
 
 function playRuns(kind: Kind, runs: number): Run[] {
-  return Array.from({ length: runs }, (_, seed) => {
-    const run = newRun(seed + 1);
-    const robot = newRobot(...KINDS[kind], seed + 17);
-    while (run.phase !== 'won' && run.phase !== 'lost') play(run, think(run, robot));
-    return run;
-  });
+  return Array.from({ length: runs }, (_, seed) =>
+    playToTheEnd(newRun(seed + 1), newRobot(...KINDS[kind], seed + 17)),
+  );
 }
 
 function report(kind: Kind, runs: readonly Run[]): void {

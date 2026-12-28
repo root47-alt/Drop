@@ -55,7 +55,7 @@ function buyWithAPlan(run: Run, robot: Robot): Choice {
 }
 
 /** The first free socket, else the first plain bulb, else any lamp may go. */
-function placesFor(run: Run): number[] {
+export function placesFor(run: Run): number[] {
   const free = run.sockets.indexOf(null);
   if (free >= 0) return [free];
   const plain = run.sockets.findIndex((lamp) => lamp && PLAIN_LAMPS.includes(lamp.id));
