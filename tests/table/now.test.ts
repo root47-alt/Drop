@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import { lampKind, type LampId } from '../../src/rules/lamps.ts';
+import type { Run } from '../../src/rules/model.ts';
+import { openShop } from '../../src/rules/shop.ts';
+import { tomorrowWith } from '../../src/table/shop/ahead.ts';
+import { nowOf, withLamp } from '../../src/table/shop/now.ts';
+import { tableWith } from '../rules/table.ts';
+
+/** You stand at Watt's counter, with these lamps on your string. */
+function atTheCounter(...lamps: (LampId | null)[]): Run {
+  const run = tableWith(lamps);
+  openShop({ run, tell: () => {} });
+  run.shop!.notes = [[], []];
+  return run;
+}
+
+/** The number in the sentence of a lamp: so many amps for each thing that it counts. */
+const each = (id: LampId): number => Number(/\+(\d+) A/.exec(lampKind(id).text.en)![1]);
+
+describe('what a lamp on your string does right now', () => {
+  it('counts what hangs there', () => {
+    expect(nowOf(atTheCounter('chandelier', 'warm', 'moon'), 0)).toEqual({
+      volts: 0,
+      amps: 3 * each('chandelier'),
+    });
+    expect(nowOf(atTheCounter('twin', 'moth', 'red'), 0)!.amps).toBe(2 * each('twin'));
+    expect(nowOf(atTheCounter('saver', 'warm'), 0)!.amps).toBe(6 * each('saver'));
+  });
+
+  it('counts the dust that you have now, not what tomorrow will bring', () => {
+    const run = atTheCounter('piggy');
+    run.dust = 7;
+    expect(nowOf(run, 0)!.amps).toBe(7 * each('piggy'));
+  });
+
+  it('counts every house rule of this run', () => {
+    const run = atTheCounter('cone');
+    run.pastRules = ['openBook', 'hurry'];
+    expect(nowOf(run, 0)!.amps).toBe(tomorrowWith(run).pastRules.length * each('cone'));
+  });
+
+  it('says nothing about a lamp whose own sentence says it all', () => {
+    for (const id of ['warm', 'eye', 'prism', 'candle'] as const)
+      expect(nowOf(atTheCounter(id, 'red'), 0), id).toBeNull();
+  });
+
+  it('knows whose work a copying lamp does', () => {
+    expect(nowOf(atTheCounter('toast', 'fairy'), 1)).toMatchObject({ copies: 'toast' });
+    expect(nowOf(atTheCounter('mirror', 'toast'), 0)).toMatchObject({ copies: 'toast' });
+    expect(nowOf(atTheCounter('toast', 'fairy', 'fairy'), 2)).toMatchObject({ copies: 'toast' });
+    expect(nowOf(atTheCounter(null, 'fairy'), 1)).toEqual({ copies: null, volts: 0, amps: 0 });
+  });
+
+  it('counts for the lamp that does the counting of another one', () => {
+    const { copies, amps } = nowOf(atTheCounter('chandelier', 'fairy', 'warm'), 1)!;
+    expect([copies, amps]).toEqual(['chandelier', 3 * each('chandelier')]);
+  });
+
+  it('does not count on her kisses or on her house rules', () => {
+    const run = atTheCounter('chandelier', 'warm');
+    const before = nowOf(run, 0);
+    run.table.kissed = [0];
+    run.shop!.notes = [['kissyNight'], ['fullMoon']];
+    expect(nowOf(run, 0)).toEqual(before);
+  });
+
+  it('only looks: neither the run nor the string changes', () => {
+    const run = atTheCounter('chandelier', 'warm', 'fairy');
+    const before = structuredClone(run);
+    nowOf(run, 0);
+    nowOf(run, 2);
+    expect(withLamp(run, 'moon', 5).sockets[5]!.id).toBe('moon');
+    expect(run).toEqual(before);
+  });
+});

@@ -84,6 +84,17 @@ describe('lamps that like each other', () => {
     expect(friends('violet', ['twin', 'red', null])).toEqual(['twin']);
   });
 
+  it('shows a prism the colours that only one lamp has', () => {
+    expect(friends('prism', ['red', 'rose', 'mint', 'violet', null])).toEqual([
+      'red',
+      'rose',
+      'mint',
+      'violet',
+    ]);
+    expect(friends('prism', ['red', 'exit', 'mint', 'warm', null])).toEqual(['red']);
+    expect(friends('prism', ['warm', 'candle', null])).toEqual([]);
+  });
+
   it('lights up everything for a chandelier', () => {
     expect(friends('chandelier', ['warm', null, 'moon', 'ghost'])).toEqual(['warm', 'moon', 'ghost']);
     expect(friends('warm', ['chandelier', null, 'moon'])).toEqual(['chandelier']);
