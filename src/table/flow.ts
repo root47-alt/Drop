@@ -4,7 +4,7 @@ import { DAILY } from '../content/daily.ts';
 import { RESULT, TITLE } from '../content/frame.ts';
 import { FIRST_RUN_SEED } from '../content/lessons.ts';
 import { afterRun, beginRun, closeBooks, counts, doneSince, keepBooks } from '../rules/books.ts';
-import { dailyOf } from '../rules/daily.ts';
+import { dailyOf, daysInARow } from '../rules/daily.ts';
 import type { DeedId } from '../rules/deeds.ts';
 import type { Run } from '../rules/model.ts';
 import { FIRST_PLAN, isNewcomer, openedBy, rangeOf, type Plan, type Profile } from '../rules/profile.ts';
@@ -211,15 +211,16 @@ function settleUp({ g, run }: CardTable): BillFacts {
   if (run.phase === 'lost') g.data.table = null;
   if (news.ending.isNew) keepOnThePhoto(g, news.ending.id);
   g.store();
-  return { run, news, foot: footOfTheBill(g, before) };
+  return { run, news, foot: footOfTheBill(g, before), isOfTheDay: !!before.running?.plan.day };
 }
 
-/** One more sentence for the bill: what this try at the run of the day was worth, or how many runs were won in a row. */
-function footOfTheBill(g: Game, before: Profile): string | null {
-  const { running } = before;
-  const { streak } = g.data.profile;
-  if (running?.plan.day) return g.tr(running.isPractice ? RESULT.practice : RESULT.firstTry);
-  return streak > 1 ? g.tr(RESULT.inARow, { n: streak }) : null;
+/** The last lines of the bill: what this try at the run of the day was worth, or how many runs were won in a row. */
+function footOfTheBill(g: Game, { running }: Profile): string[] {
+  const { streak, days } = g.data.profile;
+  if (running?.isPractice) return [g.tr(RESULT.practice)];
+  if (!running?.plan.day) return streak > 1 ? [g.tr(RESULT.inARow, { n: streak })] : [];
+  const inARow = daysInARow(days, running.plan.day);
+  return [g.tr(DAILY.thisOneCounts), ...(inARow > 1 ? [g.tr(DAILY.inARow, { n: inARow })] : [])];
 }
 
 /** Whoever leaves the result page has decided: a won run does not wait for staying up any longer. */

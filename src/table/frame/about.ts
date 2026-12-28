@@ -1,9 +1,10 @@
-/** What the big paper of the result page says about things that are not new: your ending, and staying up. */
+/** What the lower paper of the result page says about whatever is not new: your ending, and the ways to go on. */
+import { BILL } from '../../content/bill.ts';
 import { ENDING_WORDS } from '../../content/endinglines.ts';
-import { ENDING, RESULT } from '../../content/frame.ts';
+import { ENDING, RESULT, START } from '../../content/frame.ts';
 import type { Game } from '../../game.ts';
 import { ENDING_IDS, type EndingId } from '../../rules/endings.ts';
-import type { Label } from './novelties.ts';
+import type { Label } from './whatnext.ts';
 
 export function aboutEnding(g: Game, id: EndingId): Label {
   const { name, closer } = ENDING_WORDS[id];
@@ -18,5 +19,11 @@ export function aboutEnding(g: Game, id: EndingId): Label {
 export const aboutStayingUp = (g: Game): Label => ({
   kind: g.tr(RESULT.notTired),
   name: g.tr(RESULT.stayUp),
-  text: g.tr(RESULT.stayUpWhy),
+  text: g.tr(BILL.endless),
+});
+
+export const aboutAnotherString = (g: Game): Label => ({
+  kind: g.tr(START.heading),
+  name: g.tr(RESULT.anotherString),
+  text: g.tr(BILL.chooseAnew),
 });

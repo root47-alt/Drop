@@ -1,4 +1,5 @@
 /** Her part of the result page: in the dark with your lamps, or asleep on your table. */
+import { SHE_WON_LATE } from '../../content/bill.ts';
 import type { Bark, Pose } from '../../content/types.ts';
 import { SHE_JUST_WON, SHE_WAKES_UP, SHE_WON, WON_WITH_TARIFF } from '../../content/results.ts';
 import type { Game } from '../../game.ts';
@@ -24,7 +25,8 @@ export interface HerStage {
 const LIGHT = { lost: 0.4, won: 0.75 };
 /** With this much of it in her head, she has won by a hair. */
 const CLOSE_CALL = 0.75;
-const AWAKE_FOR = 5200;
+/** Her excuse waits until the numbers of the bill have been looked at. */
+const BEFORE_SHE_STIRS = 900;
 
 /** Your lamps are out. In a little moonlight she sits there and grins. */
 export async function lightsOut(stage: HerStage): Promise<void> {
@@ -62,40 +64,43 @@ async function lampsDie({ table: { g, strand, sounds } }: HerStage): Promise<voi
   }
 }
 
-function lineOfTheWinner(g: Game, run: Run): Bark | null {
-  // Whoever gives up after a night that was won still has all of its light in her head.
-  const share = run.head / run.limit;
-  const wasClose = share > CLOSE_CALL && share < 1;
+function lineOfTheWinner(g: Game, { head, limit, gaveUp, stats }: Run): Bark | null {
+  if (stats.won) return g.bag('result.late', SHE_WON_LATE);
+  const wasClose = !gaveUp && head / limit > CLOSE_CALL;
   return wasClose ? g.bag('result.close', SHE_JUST_WON) : g.bag('result.lost', SHE_WON);
 }
 
-/** The week is over: she sleeps, talks in her sleep, and the lamps stay on. */
-export async function sheSleeps({ table, room, sounds }: HerStage): Promise<void> {
+/**
+ * What she says about it. The first win with every tariff has a line of its own. After that she sits up only every
+ * other time, and in between she sleeps on and dreams.
+ */
+export function excuseFor({ table: { g, run } }: HerStage, isFirstWin: boolean): Bark | null {
+  if (isFirstWin) return WON_WITH_TARIFF[run.tariff - 1] ?? null;
+  return g.data.profile.wins % 2 ? null : g.bag('result.awake', SHE_WAKES_UP);
+}
+
+/** The week is over: she sleeps, and the lamps stay on. If she is not going to sit up, she talks in her sleep. */
+export async function sheSleeps({ table, room, sounds }: HerStage, dreams: boolean): Promise<void> {
   const { g, sleeper } = table;
   if (!g.world.asleep) sleeper.fallAsleep();
   g.world.lumi.pose({ wings: 'fold' }); // For open wings the room would move aside as soon as she mumbles.
   sounds.sheSleeps();
-  g.world.dust(30);
   await changeLight(g, room, LIGHT.won, 600);
   sleeper.stir();
-  g.ui.put('writing', nextMumble(g));
+  if (dreams) g.ui.put('writing', nextMumble(g));
   await g.wait(700);
 }
 
-/** She sits up, has an excuse for everything, and down she goes again. The first win with every tariff has its own. */
-export async function sheStirs(stage: HerStage, isFirstWin: boolean): Promise<void> {
-  const { g, run, mood, sleeper } = stage.table;
-  const line = isFirstWin ? WON_WITH_TARIFF[run.tariff - 1] : g.bag('result.awake', SHE_WAKES_UP);
-  if (!line) return;
-  await g.wait(1600);
+/** She sits up, has an excuse for everything, and down she goes again. Her words hang where the papers come next. */
+export async function sheStirs(stage: HerStage, excuse: Bark): Promise<void> {
+  const { g, voice, mood, sleeper } = stage.table;
+  await g.wait(BEFORE_SHE_STIRS);
   if (stage.hasChosen) return;
-  sheSits(stage, { ...line.pose, hands: 'chin' }); // Her bubble hangs in front of the table, and her hands stay above it.
-  say(g, line);
-  await g.wait(AWAKE_FOR);
+  sheSits(stage, { ...excuse.pose, hands: 'chin' });
+  voice.gloats(stage.root, excuse);
+  await voice.makesRoom();
   if (stage.hasChosen) return;
-  g.ui.hush();
   mood.flop();
-  stage.root.classList.remove('she-is-up');
   await g.wait(FALL_MS);
   sleeper.fallAsleep();
   stage.sounds.fallsAsleep();
@@ -111,10 +116,9 @@ export async function sheSitsUp(stage: HerStage): Promise<void> {
   });
 }
 
-/** From one moment to the next she is no longer asleep. A paper that hangs in her way is pushed up. */
-function sheSits({ table: { g, sleeper }, root, sounds }: HerStage, pose: Pose): void {
+/** From one moment to the next she is no longer asleep. */
+function sheSits({ table: { g, sleeper }, sounds }: HerStage, pose: Pose): void {
   const { lumi } = g.world;
-  root.classList.add('she-is-up');
   sleeper.wakeUp();
   lumi.pose({ ...pose, body: 'sit' });
   lumi.jump(1);
@@ -126,12 +130,4 @@ function changeLight(g: Game, room: Dimmer, to: number, milliseconds: number): P
   return g.dir.tween(milliseconds, (part) => {
     room.level = from + (to - from) * part;
   });
-}
-
-/** Her painted mouth has a bubble. Her honest notes are written by hand, and then even her wings calm down. */
-function say(g: Game, line: Bark | null): void {
-  if (line?.say) g.ui.put('speech', line.say);
-  if (!line?.write) return;
-  g.world.lumi.pose({ wings: 'calm' }); // For open wings the whole picture would move aside.
-  g.ui.put('writing', line.write);
 }

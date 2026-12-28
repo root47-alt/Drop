@@ -13,6 +13,26 @@
   rotate: -1.6deg;
   pointer-events: none;
 }
+/* On the first night she deals below it at once: flatter, and high enough to leave her eyes free. */
+.tb-card.above {
+  top: -34px;
+  height: 262px;
+  padding-top: 44px;
+  rotate: -0.8deg;
+}
+.tb-card.above h2 {
+  font-size: 108px;
+}
+.tb-card.above .limit {
+  font-size: 34px;
+}
+.tb-card.above .limit b {
+  font-size: 84px;
+}
+.tb-card.above p {
+  margin-top: 4px;
+  font-size: 44px;
+}
 .tb-card .first {
   display: flex;
   align-items: flex-end;

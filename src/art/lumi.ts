@@ -4,7 +4,8 @@ import type { Ant, Body, Eyes, MouthShape, Pose, Wings } from '../content/types.
 import { shape } from './brush.ts';
 import { CORD, CORD_PICTURE } from './dangling.ts';
 import type { ReachFile, ReachTex } from './reach.ts';
-import { FACE_BOX, drawEyes, drawMouth, drawNose, lips, type EyeName, type FaceLook, type Strokes } from './face.ts';
+import { FACE_BOX, drawEyes, drawMouth, drawNose, lips, type EyeName, type FaceLook } from './face.ts';
+import type { Strokes } from './drawnmouth.ts';
 import { WingEyes } from './wingeyes.ts';
 import { CUT_ROW, isGesture, live, type Gesture, type GesturePieces, type GestureTex } from './gestures.ts';
 
