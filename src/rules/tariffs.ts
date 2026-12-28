@@ -7,8 +7,8 @@ import type { T } from '../engine/i18n.ts';
 
 /** Everything about a week that a tariff can change. Nights are counted from 0. */
 export interface Terms {
-  /** She can take so many times the light of the normal week. */
-  limit: number;
+  /** On the last night she can take so many times the light of the normal week. */
+  lastLimit: number;
   /** The first night with a house rule, and the first one with two of them. */
   houseRulesFrom: { one: number; two: number };
   firstCardIsFree: boolean;
@@ -20,19 +20,16 @@ export interface Terms {
   dustLess: number;
   /** Lamps she takes home when she stays awake. */
   lampsSheTakes: 1 | 2;
-  /** Spare fuses in your pocket on the first evening. */
-  fuses: number;
 }
 
 const NORMAL_WEEK: Terms = {
-  limit: 1,
+  lastLimit: 1,
   houseRulesFrom: { one: 2, two: 7 }, // The week is over by then: the endless nights always have two.
   firstCardIsFree: true,
   firstHints: 2,
   roundsLess: 0,
   dustLess: 0,
   lampsSheTakes: 1,
-  fuses: 1,
 };
 
 /** One short true sentence, and what it changes. */
@@ -59,8 +56,11 @@ const STEPS: readonly Step[] = [
     changes: { dustLess: 1 },
   },
   {
-    text: t('She can take a quarter more light.', 'Ella aguanta un cuarto más de luz.'),
-    changes: { limit: 1.25 },
+    text: t(
+      'On the last night she can take a quarter more light.',
+      'La última noche ella aguanta un cuarto más de luz.',
+    ),
+    changes: { lastLimit: 1.25 },
   },
   {
     text: t('If she stays awake, she takes two lamps home.', 'Si sigue despierta, se lleva dos lámparas.'),
