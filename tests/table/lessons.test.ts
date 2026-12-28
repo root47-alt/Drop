@@ -6,6 +6,7 @@ import { WEEK } from '../../src/content/nights/week.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
 import { play } from '../../src/rules/run.ts';
 import { missingAt, type Thing } from '../../src/table/lessons/opening.ts';
+import { stepAside } from '../../src/table/lessons/places.ts';
 import { nextLesson, refilled, temptation } from '../../src/table/lessons/plan.ts';
 import { cardOfMouth, firstRun, fitsAsFirstRun } from '../../tools/run/firstrun.ts';
 import { letPoint, listen, setSlips, tableWith } from '../rules/table.ts';
@@ -158,5 +159,25 @@ describe('a part of her that takes everything back', () => {
     };
     const events: Event[] = [truth, { type: 'fresh slips', part: 'eyes' }];
     expect(refilled({ run, events })).toBeNull();
+  });
+});
+
+describe('a paper beside her head', () => {
+  const onTheLeft = { left: 364, top: 288, right: 792, bottom: 660 };
+  const onTheRight = { left: 1128, top: 190, right: 1584, bottom: 660 };
+
+  it('moves outwards for a tag that it would hide', () => {
+    expect(stepAside(onTheLeft, 'left', [[800, 680]])).toBe(-50);
+    expect(stepAside(onTheRight, 'right', [[1110, 700]])).toBe(40);
+  });
+
+  it('stays where it is if every tag can be seen', () => {
+    expect(stepAside(onTheLeft, 'left', [])).toBeCloseTo(0);
+    expect(stepAside(onTheLeft, 'left', [[790, 760]])).toBeCloseTo(0); // It hangs below the paper.
+    expect(stepAside(onTheLeft, 'left', [[960, 640]])).toBeCloseTo(0); // It hangs beside it.
+  });
+
+  it('never goes so far that it hides the number of the night', () => {
+    expect(stepAside(onTheLeft, 'left', [[700, 660]])).toBe(-96);
   });
 });
