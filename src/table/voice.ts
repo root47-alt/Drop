@@ -26,8 +26,15 @@ const BREATH = 4;
 /** After a lost run the bill lies on the left side of the page. */
 const BESIDE_THE_BILL: Room = { side: 'right', isTight: false };
 
-/** When these begin she falls silent: numbers are going to count up, or the lights go out. */
-const SILENT: ReadonlySet<Event['type']> = new Set(['pair', 'blackout', 'switch', 'jackpot', 'to her head']);
+/** When these begin she falls silent: numbers are going to count up, the lights go out, or you have answered her. */
+const SILENT: ReadonlySet<Event['type']> = new Set([
+  'pair',
+  'blackout',
+  'word',
+  'switch',
+  'jackpot',
+  'to her head',
+]);
 
 /** The sound of her voice goes with her eyes (public/audio/manifest.json, hum). */
 const HUM: Partial<Record<NonNullable<Pose['eyes']>, string>> = {
