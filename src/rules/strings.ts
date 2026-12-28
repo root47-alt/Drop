@@ -71,12 +71,13 @@ export const STRINGS = {
   shortCord: {
     name: t('SHORT CORD', 'CABLE CORTO'),
     text: t(
-      'Only four sockets, but five rounds a night.',
-      'Solo cuatro sóquets, pero cinco rondas por noche.',
+      'Only four sockets, but five rounds a night, and she can take only half as much light.',
+      'Solo cuatro sóquets, pero cinco rondas por noche, y ella aguanta solo la mitad de la luz.',
     ),
     lamps: ['warm', 'warm'],
     sockets: 4,
     rounds: 5,
+    limit: 0.5,
     deed: 'hardTariff',
   },
   jumpStart: {

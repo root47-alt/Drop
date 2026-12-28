@@ -83,9 +83,9 @@ describe('the string a run begins with', () => {
     expect([pictures.length, pictures.filter(({ sticker }) => sticker).length]).toEqual([12, 6]);
   });
 
-  it('short cord: four sockets and five rounds a night', () => {
-    const { sockets, rounds } = newRun(1, { start: 'shortCord' });
-    expect([sockets.length, rounds]).toEqual([4, 5]);
+  it('short cord: four sockets, five rounds a night, and half as much light', () => {
+    const { sockets, rounds, limit } = newRun(1, { start: 'shortCord' });
+    expect([sockets.length, rounds, limit]).toEqual([4, 5, LIMITS[0] / 2]);
   });
 });
 
