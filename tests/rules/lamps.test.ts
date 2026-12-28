@@ -299,6 +299,12 @@ describe('what stands on the box of a lamp is true', () => {
     expect(run.sockets[1]!.dark).toBe(false);
   });
 
+  it('glass fuse: the lamps that wait for the switch count as well', () => {
+    const run = tableWith(['fuse', 'candle']);
+    run.table.meter = { volts: 10, amps: 2 };
+    expect(wattsIn(loseRound(run))).toBe((10 * 2 * 3) / 2);
+  });
+
   it('ship lantern: the round after a lost one starts with twice its volts', () => {
     const run = tableWith(['ship']);
     layCards(run, 'cat', 'spool', 'blackout');
