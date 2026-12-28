@@ -18,7 +18,7 @@ Three rules:
 | Fear | Mild | A tap on a window on the sixth floor, three knocks from inside a wardrobe, a guest on the ceiling, a power outage. When a round goes wrong the lights go out and only her eyes and teeth glow. No monsters and no chase. |
 | Nudity | None | Lumi wears the same black dress in every picture: closed collar, long sleeves, lace cuffs. |
 | Sexual content | None | |
-| Flirting, romance | Mild | She is 26, it is on the ID card she shows in the first scene. She calls herself Mommy, fusses and flirts, mostly with the lamps. She kisses lamps. |
+| Flirting, romance | Mild | She is 26. It is on the ID card she shows in the first scene. She calls herself Mommy, fusses and flirts, mostly with the lamps. She kisses lamps. |
 | Bad language | None | |
 | Alcohol, tobacco, drugs | None | Searched in both languages. She gets dizzy on light. The strongest thing in a cup is coffee. |
 | Gambling | None | A pair-matching card game for one player. At stake are lamps and light. No money, no chips, no casino game, nothing that costs real money. |
@@ -28,7 +28,7 @@ Three rules:
 | Personal data | None collected | |
 | Discrimination, politics, religion | None | |
 | Crime | Petty theft as a joke | When you lose a night, she takes one of your lamps home. By day she comes across coins, a suitcase and a plastic reindeer that are not hers. |
-| Flashing light | Yes, short | Lamps that flare one after the other, lightning, a power outage, the flash of a camera. The program lets the whole picture flash at most three times in a second, single lamps can be faster. A switch turns the flashes down, and the game asks about it before the first scene. |
+| Flashing light | Yes, short | Lamps that flare one after the other, lightning, a power outage, the flash of a camera. The program lets the whole picture flash at most three times in a second. Single lamps can be faster. A switch turns the flashes down, and the game asks about it before the first scene. |
 
 "None" for gambling is our reading, and some countries are strict about it. If the form asks "Is there a simulated casino game?", the answer is no. If it asks "Can the player wager anything?", say: lamps and light inside the game, never money. The game calls it a "jackpot" when you take all six pictures from her. Mention that. Here it is only a word: no machine, no payout.
 
@@ -48,7 +48,7 @@ If a reviewer still wants a description, paste `mature.en.txt`.
 
 - Pre-generated content: **yes**.
 - Live-generated content: **no**.
-- Text: `ai.en.txt`. Notes and answers for comments: `ai-notes.en.md`.
+- Text: `ai.en.txt` and `ai.es.txt`. Notes and answers for comments: `ai-notes.en.md`.
 
 ---
 
@@ -142,5 +142,5 @@ Read on 28 December 2026 in the folder `src/content`, where all texts of the gam
 - watt.ts · About a lamp in the shape of a die: "I rolled it for the price. You lost." That lamp doubles the amps one time in four.
 - endinglines.ts · Ending WINNER: "She holds up the Blackout like a winning ticket. Nobody tells her."
 
-**For the reviewer only, it touches the end of the story**
+**For the reviewer only, because it touches the end of the story**
 - mumbles.ts · "one night the window will be shut. i've practiced for it. i'm not good at it." Nobody dies in the game, and no ending is written as a death.

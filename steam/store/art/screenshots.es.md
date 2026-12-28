@@ -123,7 +123,7 @@ Cada captura existe dos veces, en español y en inglés: las mismas cartas, el m
 
 ## Para quien las toma
 
-Esto va al final de la dirección de la versión de desarrollo. `&lang=es` para español. Las cartas se cuentan desde la izquierda. Probado con las reglas del 28 de diciembre de 2026: de la 2 a la 8 ya se vieron en pantalla, la 1 solo se calculó con las reglas. Si cambian las reglas, cambian las cartas.
+Esto va al final de la dirección de la versión de desarrollo. `&lang=es` para español. Las cartas se cuentan desde la izquierda. Probado con las reglas del 28 de diciembre de 2026: de la 2 a la 8 ya se vieron en pantalla. La 1 solo se calculó con las reglas. Si cambian las reglas, cambian las cartas.
 
 **Primero, una partida guardada que no sea nueva.** En la primera partida de todas ella miente distinto, y nada de lo que sigue coincide. Abre la dirección 2, toma una carta y vuelve a cargar la página. Desde ahí ya coincide.
 

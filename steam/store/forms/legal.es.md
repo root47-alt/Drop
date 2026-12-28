@@ -72,7 +72,7 @@ La versión larga es `privacy.es.txt`. No encontramos ningún campo de Steam que
 Esto solo es cierto mientras nadie agregue estadísticas, reportes de fallas o tablas de posiciones en línea. Pregunta antes de aceptar una herramienta que "nada más cuenta jugadores". Steam ya te da números sin nombres.
 
 - [ ] Juega diez minutos sin internet. Todo tiene que funcionar.
-- [ ] Quien arma la versión final confirma que bloquea las conexiones hacia afuera. El programa del 28 de diciembre lo hace: solo se pueden cargar sus propios archivos (`electron/main.cjs`). La demo tiene un botón que abre la página de la tienda, en Steam o en el navegador.
+- [ ] Quien arma el juego confirma que la versión final bloquea las conexiones hacia afuera. La del 28 de diciembre lo hace: solo se pueden cargar sus propios archivos (`electron/main.cjs`). La demo tiene un botón que abre la página de la tienda, en Steam o en el navegador.
 
 ---
 

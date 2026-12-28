@@ -75,6 +75,6 @@ Alguien va a preguntar. Contesta una vez, con amabilidad, y ya. Las discusiones 
 
 ## Vale la pena saberlo
 
-En octubre de 2026, más o menos la mitad de los juegos nuevos de Steam llevaba este aviso. En promedio reciben un poco menos de reseñas buenas (77 contra 83 por ciento, entre juegos con 50 reseñas o más). Eso no demuestra que el aviso sea la causa, pero cuenta con algunos comentarios que van a hablar de las herramientas y no de Lumi.
+En octubre de 2026, más o menos la mitad de los juegos nuevos de Steam llevaba este aviso. En promedio reciben un poco menos de reseñas buenas (77 contra 83 por ciento, entre juegos con 50 reseñas o más). Eso no demuestra que el aviso sea la causa, pero cuenta con que algunos comentarios van a hablar de las herramientas y no de Lumi.
 
 Todavía no está claro hasta dónde protege el derecho de autor las imágenes y la música hechas con herramientas de IA. Cambia de un país a otro. Valve solo te pide prometer que puedes usar todo y que nada copia el trabajo de otra persona.

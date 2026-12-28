@@ -310,7 +310,7 @@ A card game where a lie is good news. Made with AI tools. On Steam.
 
 **BUILD** They are cut from the recordings for the trailer: upright, 1080 x 1920, each one from the English game and from the Spanish one. No words are added to them. You type those in on TikTok.
 
-- **A, follow the liar, about 8 seconds.** Her mouth puts its tag on a card, the pointer takes exactly that card, it is a harmless picture. "Caught!"
+- **A, follow the liar, about 8 seconds.** Her mouth puts its tag on a card, the pointer takes exactly that card, and it is a harmless picture. "Caught!"
 - **B, one word, about 8 seconds.** The card turns over, the lights go out, two bubbles. The end comes before the answer.
 - **C, the switch, about 5 seconds, with sound.** The switch goes down, the lamps flare one after the other, from left to right, and the number grows.
 - **D, her mouth, about 8 seconds.** The lipstick draws a crooked line. She looks at it in a spoon.

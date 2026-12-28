@@ -57,7 +57,7 @@ Una moneda sin precio significa que ahí nadie puede comprar el juego. No dejes 
 | China, CNY | 19 | 15 | la sugerencia de Valve |
 | Todo lo demás | | | la sugerencia de Valve |
 
-Por qué más barato en Latinoamérica: el juego habla ese español, y un precio que duele no vende nada. Por qué más barato en Polonia: la sugerencia es tan alta como en Alemania, y el juego parecido cobra la mitad. Si un campo no acepta tu número, pon el más cercano que sí acepte.
+Por qué más barato en Latinoamérica: el juego habla como se habla ahí, y un precio que duele no vende nada. Por qué más barato en Polonia: la sugerencia es tan alta como en Alemania, y el juego parecido cobra la mitad. Si un campo no acepta tu número, pon el más cercano que sí acepte.
 
 ## Lo que te queda
 

@@ -32,7 +32,7 @@ Hacer una mentirosa es más difícil de lo que parece. Si siempre miente, haces 
 
 Por eso sus mentiras tienen una regla. La parte de ella que dice la verdad señala el Apagón. La que miente señala una carta que no te puede hacer nada.
 
-Eso pone toda la noche de cabeza. La mentira deja de ser lo peligroso. Solo de una carta sabes que es segura: la que señaló para mentirte. Le pierdes el miedo a la mentirosa y empiezas a seguirla.
+Eso pone toda la noche de cabeza. La mentira deja de ser lo peligroso. La única carta segura que conoces es la que señaló para mentirte. Le pierdes el miedo a la mentirosa y empiezas a seguirla.
 
 Ahora mira la libreta, abajo a la izquierda. Una onda rosa es una mentira, una carta negra es una verdad. A la boca le quedan dos ondas y nada más. Aunque quisiera, no podría decir nada cierto.
 

@@ -4,7 +4,7 @@ Todo el camino desde hoy hasta que el juego esté a la venta, paso por paso. Emp
 
 Nunca has hecho esto. No pasa nada. Casi todo es llenar formularios, esperar y apretar botones verdes en el orden correcto.
 
-**Ahora mismo:** el paso 1, media hora en el teléfono. **El lunes 4 de enero:** el paso 2. Lo demás puede esperar.
+**Ahora mismo:** el paso 1, media hora desde el teléfono. **El lunes 4 de enero:** el paso 2. Lo demás puede esperar.
 
 Hay dos nombres que salen a cada rato. **Valve** es la empresa que está detrás de Steam. **Steamworks** es su sitio para la gente que vende juegos ahí.
 
@@ -66,21 +66,21 @@ También se podría salir a finales de febrero o en marzo, pero para entonces ca
 
 ## Paso 1. Antes de pagar
 
-*30 minutos, en el teléfono, esta semana*
+*30 minutos, desde el teléfono, esta semana*
 
 ### 1a. Tu cuenta y tus nombres
 
 - [ ] **TÚ** Elige la cuenta de Steam que va a ser dueña del juego. La que paga la cuota es la dueña. La tuya de siempre está bien. Antes revisa tu perfil: el nombre y la foto que tengas ahí van a aparecer en cada noticia del juego.
 - [ ] **TÚ** Instala la app de Steam en el teléfono y activa Steam Guard, o sea, entrar con un código del teléfono. Cuando el juego ya esté a la venta, Steam te va a preguntar ahí antes de publicar una versión nueva. Si le cambias el correo o el teléfono a la cuenta, durante tres días no puedes publicar versiones nuevas. Por eso conviene dejar los dos listos desde ahora.
 - [ ] **TÚ** Elige el nombre del estudio. Lo van a ver los jugadores. Primero búscalo en Steam. No tiene que ser tu nombre, y no necesitas una empresa.
-- [ ] **TÚ** Abre un correo nuevo para los jugadores. Todo el mundo va a poder verlo. **COPIAR** La respuesta automática: [`forms/legal.es.md`](forms/legal.es.md#1-contacto-de-soporte), sección 1.
+- [ ] **TÚ** Abre una cuenta de correo nueva para los jugadores. La dirección la va a poder ver todo el mundo. **COPIAR** La respuesta automática: [`forms/legal.es.md`](forms/legal.es.md#1-contacto-de-soporte), sección 1.
 - [ ] **TÚ** Revisa que el título esté libre: [`forms/legal.es.md`](forms/legal.es.md#6-el-nombre), sección 6. Después de la primera revisión, el nombre ya no se puede cambiar.
 
 ### 1b. Tus papeles
 
 - [ ] **TÚ** Ten a la mano: identificación oficial o pasaporte, tu número de contribuyente y, del banco, el número de cuenta, el código SWIFT y su dirección. La cuenta tiene que estar a tu nombre legal.
 - [ ] **TÚ** Pregunta en tu banco si esa cuenta puede recibir dólares del extranjero y cuánto te cobran. Fuera de Estados Unidos, Valve no paga de otra manera.
-- [ ] ¿Menos de 18 años? Las páginas de Valve no dicen una edad mínima. Pregunta antes al soporte de Steam, o que tu mamá o tu papá ponga la cuenta a su nombre y firme.
+- [ ] ¿Tienes menos de 18 años? Las páginas de Valve no mencionan ninguna edad mínima. Pregunta antes al soporte de Steam, o que tu mamá o tu papá ponga la cuenta a su nombre y firme.
 
 Valve no hace negocios con personas en Cuba, Irán, Corea del Norte y Crimea.
 
@@ -142,7 +142,7 @@ En noviembre de 2026 Valve escribió que las inscripciones estaban tardando más
 
 - [ ] **TÚ** En la página de inicio de Steamworks: "Create new app". El juego recibe un número, el AppID. Anótalo: `__________`. No es secreto. Pásaselo a quien arma el juego.
 - [ ] **TÚ** En Users & Permissions, en tu propia cuenta: activa "Receive Steamworks Communication" y confirma el correo que te llega. Por ahí mandan la invitación al Next Fest.
-- [ ] **TÚ** Crea una segunda cuenta de Steam que solo sirva para subir archivos ([`steam/README.md`](../README.md#step-6-an-account-only-for-uploading), paso 6). En Users & Permissions invita a su correo, acepta la invitación con la cuenta nueva y luego apruébala con la tuya antes de 7 días. Dale dos permisos: "Edit App Metadata" y "Publish App Changes To Steam". Así, la subida nunca se acerca a los datos de tu banco.
+- [ ] **TÚ** Crea una segunda cuenta de Steam que solo sirva para subir archivos ([`steam/README.md`](../README.md#step-6-an-account-only-for-uploading), paso 6). En Users & Permissions invita a su correo, acepta la invitación con la cuenta nueva y luego apruébala con la tuya en menos de 7 días. Dale dos permisos: "Edit App Metadata" y "Publish App Changes To Steam". Así, la subida nunca se acerca a los datos de tu banco.
 
 Tres semanas después de ese día ya puedes pedir claves. Una clave es un código que alguien cambia por el juego.
 
@@ -276,7 +276,7 @@ La boca y todo lo que desbloqueaste pasan al juego completo, en la misma computa
 ### 9b. Mayo y junio
 
 - [ ] Más o menos el lunes 10 de mayo, Valve enseña cómo queda acomodado el festival ("Developer Preview"). ¿El juego quedó en el rincón equivocado? Corrige sus etiquetas.
-- [ ] Solo si la demo se atrasa: entrégala a más tardar el lunes 10 de mayo si quieres que la prensa la vea; el lunes 24 de mayo es el último día de todos. El festival empieza el lunes 14 de junio a las 10:00 del Pacífico. Publica la demo por lo menos 30 minutos antes.
+- [ ] Solo si la demo se atrasa: entrégala a más tardar el lunes 10 de mayo si quieres que la prensa la vea; el lunes 24 de mayo ya es el último día posible. El festival empieza el lunes 14 de junio a las 10:00 del Pacífico. Publica la demo por lo menos 30 minutos antes.
 - [ ] ¿La demo no quedó bien? Hasta el miércoles 2 de junio puedes quitar la marca en la página de inscripción e ir en octubre. Cada juego va una sola vez.
 - [ ] La semana del festival: lee los comentarios todos los días y arregla primero lo que cierre el juego de golpe. **COPIAR** La publicación número 9 de [`launch/posts.es.md`](launch/posts.es.md).
 
@@ -382,7 +382,7 @@ Es un martes en horario de oficina de Steam, para que haya alguien si un botón 
 | **martes 4 de mayo** | **Sale nuestra demo.** Correos, segundo diario |
 | lunes 10 de mayo | Último día para una demo que la prensa vea antes |
 | viernes 14 de mayo | Fecha exacta a la vista, 60 días antes del lanzamiento |
-| lunes 24 de mayo | Último día de todos para entregar una demo |
+| lunes 24 de mayo | Último día posible para entregar una demo |
 | martes 1 de junio | Enviar el precio |
 | jueves 3 de junio | La prensa puede ver las demos |
 | **martes 8 de junio** | **Entregar el juego final,** cinco semanas antes del lanzamiento |

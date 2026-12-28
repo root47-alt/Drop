@@ -122,12 +122,12 @@ Cuánto cuestan y desde qué edad son, para el precio (`../forms/prices.es.md`) 
 | Drunken Goddess Reflux | 4.99 | 12 | 16 |
 | Buckshot Roulette | 2.99 | 14 | 16 |
 
-Lo que esto dice: nuestro lugar está entre los roguelites de cartas, la mayoría de nuestras etiquetas son también las suyas. Las demás, Anime, Adorables y Comedia, hacen que alguien se detenga a mirar. Ninguno de estos ocho tiene una mentirosa con cara.
+Lo que esto dice: nuestro lugar está entre los roguelites de cartas, porque la mayoría de nuestras etiquetas también son de ellos. Las demás, Anime, Adorables y Comedia, son las que hacen que alguien se detenga a mirar. Ninguno de estos ocho tiene una mentirosa con cara.
 
 **Las que dejamos afuera a propósito**
 
 - **Construcción de barajas, Constructor de barajas roguelike (Deckbuilding, Roguelike Deckbuilder).** Cuatro de estos ocho llevan una o las dos, y la gente las va a esperar. Pero aquí no hay baraja que armar: las doce imágenes son siempre las mismas, y lo que crece es la serie de ocho lámparas. Si alguien pregunta: "Armas una serie de luces, no una baraja." Si los jugadores la agregan después del lanzamiento, déjala. También la llevan juegos sin una sola carta.
-- **Apuestas (Gambling).** Da tentación, la llevan cinco de estos ocho. Pero aquí nadie apuesta dinero y la encuesta de contenido dice eso. Página y encuesta tienen que coincidir.
+- **Apuestas (Gambling).** Es tentadora: la llevan cinco de estos ocho. Pero aquí nadie apuesta dinero, y la encuesta de contenido lo dice. Página y encuesta tienen que coincidir.
 - **Terror psicológico, Terror.** Hay minutos inquietantes, pero nada de terror. Quien venga buscando miedo va a dejar una mala reseña, y va a tener razón.
 - **Dibujados a mano (Hand-drawn).** Las imágenes se hicieron con herramientas de IA y la página lo dice unas líneas más abajo. Esa etiqueta sería mentira. Tampoco uses la frase en ningún texto.
 - **Combate con cartas.** Nadie tiene puntos de vida. Ella se duerme.
@@ -139,7 +139,7 @@ Lo que esto dice: nuestro lugar está entre los roguelites de cartas, la mayorí
 
 Los jugadores pueden agregar etiquetas después del lanzamiento. Si una está mal, se quita en la página: el "+" junto a las etiquetas y luego la banderita.
 
-**Palabras que no van en la página, ni en las publicaciones, ni en el paquete de prensa:** nombres de otros juegos (tampoco "Old Maid", el viejo juego de cartas del que sale este), nada de beber (ella se marea de luz), "dibujado a mano" ni "artesanal", promesas (actualizaciones, idiomas, consolas) ni elogios que nadie ha dicho.
+**Palabras que no van en la página, ni en las publicaciones, ni en el paquete de prensa:** nombres de otros juegos (tampoco "Old Maid", el viejo juego de cartas del que sale este), nada de beber (ella se marea de luz), "dibujado a mano" ni "artesanal", promesas (actualizaciones, idiomas, consolas) ni elogios que nadie nos ha hecho.
 
 ---
 

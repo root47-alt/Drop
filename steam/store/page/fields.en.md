@@ -34,7 +34,7 @@ Counted in the game's files on 28 December 2026.
 | Seven nights, eight sockets, 60 watts on the first night and 120,000 on the seventh | `src/rules/night.ts`. A night has four rounds |
 | Six pictures and one Blackout. Four parts of her body, and some of them lie | `src/rules/dealing.ts` and `slips.ts` |
 | Every deed brings one thing, and it stays | 30 lamps, 4 tricks and 6 strings. The other 41 lamps, 8 tricks and one string are there from the first run |
-| A house rule every night from the third on, you choose between two | on the first tariff. From the second tariff on every night has two, even the very first one |
+| A house rule every night from the third on, and you choose between two | on the first tariff. From the second tariff on every night has two, even the very first one |
 | One run, 20 to 30 minutes | the plan in `docs/GAME.md`. No person has been timed yet, so it is on the list VERIFY BEFORE RELEASE in `../CHECKLIST.md` |
 | The next run has new cards and other lamps | `src/table/flow.ts`. Only your very first run and Tonight's string have fixed cards |
 | You draw her a new mouth, and she wears it until the week is over | `src/content/visits.ts`, fourth night. It happens once, the first time you get that far. In the collection you can let her keep it on for good |
@@ -72,7 +72,7 @@ Edit Store Page > Basic Info > Tags > Tag Wizard. Enter them in this order. The 
 | 1 | Card Game | What you do. |
 | 2 | Roguelite | Runs of seven nights. You lose, you begin again, and what you have earned stays. |
 | 3 | Strategy | Count, stop in time, hang the lamps in the right order. |
-| 4 | Comedy | What the page promises. Many similar games are sold as horror, this one is not. |
+| 4 | Comedy | What the page promises. Many similar games are sold as horror. This one is not. |
 | 5 | Anime | What people see in the first picture. |
 | 6 | Replay Value | Runs, 40 deeds, 8 tariffs, endless nights. |
 | 7 | Cute | She is, as long as the lights are on. |
@@ -122,12 +122,12 @@ What they cost and from which age they are, for the price (`../forms/prices.en.m
 | Drunken Goddess Reflux | $4.99 | 12 | 16 |
 | Buckshot Roulette | $2.99 | 14 | 16 |
 
-What this says: we belong with the card roguelites, most of our tags are theirs. The rest, Anime, Cute and Comedy, is what makes somebody stop and look. None of these eight has a liar with a face.
+What this says: we belong with the card roguelites, because most of our tags are theirs too. The rest, Anime, Cute and Comedy, make somebody stop and look. None of these eight has a liar with a face.
 
 **Left out on purpose**
 
 - **Deckbuilding, Roguelike Deckbuilder.** Four of these eight have one or both, and people will expect them. But there is no deck to build: the twelve pictures stay the same twelve, and what grows is the string of eight lamps. If somebody asks: "You build a string of lamps, not a deck." If players add the tag after the release, leave it. Games without a single card have it too.
-- **Gambling.** Tempting, five of these eight have it. But nobody bets money here, and the content survey says so. Page and survey have to agree.
+- **Gambling.** It is tempting: five of these eight have it. But nobody bets money here, and the content survey says so. Page and survey have to agree.
 - **Psychological Horror, Horror.** Some minutes are uneasy, none is horror. People who come for horror would leave bad reviews, and they would be right.
 - **Hand-drawn.** The pictures were made with AI tools and the page says so a few lines further down. This tag would be a lie. The same goes for the word in any text.
 - **Card Battler.** Nobody has hit points. She falls asleep.
@@ -139,7 +139,7 @@ What this says: we belong with the card roguelites, most of our tags are theirs.
 
 Players can add tags after the release. A wrong one can be removed on the page: "+" next to the tags, then the flag.
 
-**Words that stay off the page, the posts and the press kit:** the names of other games (also "Old Maid", the old card game that this one comes from), everything about drinking (she gets dizzy on light), "hand-drawn" and "handmade", promises (updates, languages, consoles), and praise that nobody has said.
+**Words that stay off the page, the posts and the press kit:** the names of other games (also "Old Maid", the old card game that this one comes from), everything about drinking (she gets dizzy on light), "hand-drawn" and "handmade", promises (updates, languages, consoles), and praise that nobody has given us.
 
 ---
 

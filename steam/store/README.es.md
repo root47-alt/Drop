@@ -36,7 +36,7 @@ In English: [`README.md`](README.md). Cómo entra el programa en Steam: [`../REA
 | `legal.*.md` | contacto de soporte, nombres, líneas legales. También, cómo revisar que el título esté libre |
 | `privacy.*.txt` | tu página web, o una tienda que lo pida |
 | `prices.*.md` | precio, precios por región, descuento. También los impuestos y cuánto te queda |
-| `reviewer-notes.*.txt` | notas para la segunda revisión. Se pega la de inglés, la de español es para ti |
+| `reviewer-notes.*.txt` | notas para la segunda revisión. Se pega la de inglés. La de español es para ti |
 
 **`art/`** · imágenes y tráiler
 

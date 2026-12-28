@@ -4,7 +4,7 @@ The whole way from today until the game is out, step by step. Start at step 1 an
 
 You have never done this. That is fine. It is mostly forms, waiting, and pressing green buttons in the right order.
 
-**Right now:** step 1, half an hour on the phone. **On Monday 4 January:** step 2. The rest can wait.
+**Right now:** step 1, half an hour on your phone. **On Monday 4 January:** step 2. The rest can wait.
 
 Two names come up all the time. **Valve** is the company behind Steam. **Steamworks** is its website for people who sell games there.
 
@@ -66,7 +66,7 @@ A release in late February or March would be allowed too, but hardly anybody wou
 
 ## Step 1. Before you pay
 
-*30 minutes, on the phone, this week*
+*30 minutes, on your phone, this week*
 
 ### 1a. Your account and your names
 

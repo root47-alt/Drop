@@ -5,7 +5,7 @@ Four texts for people who can show the game to others. Ready to paste as soon as
 1. To a small streamer, on the day the demo comes out (Tue 4 May). No key needed.
 2. The answer to those who say yes, with a key (mid June).
 3. To the press (mid June).
-4. Four lines for Steam curators (mid June). This one is not an email, Steam delivers it.
+4. Four lines for Steam curators (mid June). This one is not an email. Steam delivers it.
 
 The days are those of plan B. With plan A, numbers 2, 3 and 4 go out about four weeks before the release. Then change the months in numbers 1 and 3.
 
@@ -59,7 +59,7 @@ Hi [NAME],
 
 Here it is: [KEY]
 
-It works right away. You can stream the game whenever you like, there is no date to wait for. One run takes 20 to 30 minutes. What you unlocked in the demo comes along, on the same computer.
+It works right away. You can stream the game whenever you like. There is no date to wait for. One run takes 20 to 30 minutes. What you unlocked in the demo comes along, on the same computer.
 
 Two requests, no conditions. Please say that the key was a gift; in many countries you have to anyway. And a short warning in front of the endings would be kind to the people who want to find them.
 

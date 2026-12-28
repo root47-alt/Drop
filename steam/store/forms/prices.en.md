@@ -12,7 +12,7 @@
 
 ## What a player gets for it
 
-One run takes 20 to 30 minutes. That is our estimate, nobody has timed it with real players yet.
+One run takes 20 to 30 minutes. That is our estimate. Nobody has timed it with real players yet.
 
 | Runs | Play time | Price of one hour |
 |---|---|---|
@@ -50,14 +50,14 @@ A currency without a price means that nobody there can buy the game. Never leave
 | Costa Rica, CRC | 2,450 | 1,600 | **1,600** |
 | Poland, PLN | 20.49 | 10.99 | **14.99** |
 | Argentina, Bolivia, Ecuador, Paraguay, Venezuela, Central America without Costa Rica (US dollars, own price group) | 2.99 | 2.99 | 2.99 |
-| Brazil, BRL | 17.99 | 12.49 | 17.99, lower it if the game ever speaks Portuguese |
+| Brazil, BRL | 17.99 | 12.49 | 17.99; lower it if the game ever speaks Portuguese |
 | Euro, EUR | 4.89 | 3.59 | 4.89 |
 | United Kingdom, GBP | 4.19 | 3.39 | 4.19 |
 | Japan, JPY | 705 | 666 | Valve's suggestion |
 | China, CNY | 19 | 15 | Valve's suggestion |
 | Everything else | | | Valve's suggestion |
 
-Why lower in Latin America: the game speaks that Spanish, and a price that hurts sells nothing. Why lower in Poland: the suggestion is as high as in Germany, and the similar game asks for half. If a field refuses a number, take the nearest one it accepts.
+Why lower in Latin America: the game speaks the way people speak there, and a price that hurts sells nothing. Why lower in Poland: the suggestion is as high as in Germany, and the similar game asks for half. If a field refuses a number, take the nearest one it accepts.
 
 ## What you keep
 

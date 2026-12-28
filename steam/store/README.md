@@ -35,7 +35,7 @@ En español: [`README.es.md`](README.es.md). How the program gets into Steam: [`
 | `legal.*.md` | support contact, names, legal lines. Also the check whether the title is free |
 | `privacy.*.txt` | your website, or a store that asks for it |
 | `prices.*.md` | price, regional prices, discount. Also tax, and how much you keep |
-| `reviewer-notes.*.txt` | notes for the second review. Paste the English one, the Spanish one is for you |
+| `reviewer-notes.*.txt` | notes for the second review. Paste the English one. The Spanish one is for you |
 
 **`art/`** · pictures and trailer
 

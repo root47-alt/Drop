@@ -123,7 +123,7 @@ Every picture exists twice, in English and in Spanish: same cards, same moment.
 
 ## For whoever takes them
 
-These go to the end of the address of the development version. `&lang=es` for Spanish. Cards are counted from the left. Tried with the rules of 28 December 2026: numbers 2 to 8 have been seen on a screen, number 1 was only worked out from the rules. If the rules change, the cards change too.
+These go to the end of the address of the development version. `&lang=es` for Spanish. Cards are counted from the left. Tried with the rules of 28 December 2026: numbers 2 to 8 have been seen on a screen. Number 1 was only worked out from the rules. If the rules change, the cards change too.
 
 **First, a save that is not new.** In the very first run of a save she lies differently, and nothing below fits. Open address 2, take one card and load the page again. From then on it fits.
 

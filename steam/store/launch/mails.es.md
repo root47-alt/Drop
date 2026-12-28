@@ -5,7 +5,7 @@ Cuatro textos para gente que puede enseñarles el juego a otros. Listos para peg
 1. Para un canal chico, el día que sale la demo (martes 4 de mayo). No hace falta clave.
 2. La respuesta para quien dijo que sí, con clave (mediados de junio).
 3. Para la prensa (mediados de junio).
-4. Cuatro líneas para curadores de Steam (mediados de junio). No es un correo, lo entrega Steam.
+4. Cuatro líneas para curadores de Steam (mediados de junio). Este no es un correo: lo entrega Steam.
 
 Los días son los del plan B. Con el plan A, los números 2, 3 y 4 salen unas cuatro semanas antes del lanzamiento. Entonces cambia los meses en el 1 y el 3.
 
@@ -59,9 +59,9 @@ Hola, [NOMBRE]:
 
 Aquí está: [CLAVE]
 
-Funciona desde ya. Puedes transmitir el juego cuando quieras, no hay fecha que esperar. Una partida dura de 20 a 30 minutos. Lo que desbloqueaste en la demo pasa al juego completo, en la misma computadora.
+Funciona desde ya. Puedes transmitir el juego cuando quieras: no hay que esperar ninguna fecha. Una partida dura de 20 a 30 minutos. Lo que desbloqueaste en la demo pasa al juego completo, en la misma computadora.
 
-Te pido dos favores, no son condiciones. Di que la clave fue un regalo; en muchos países es obligatorio de todos modos. Y un aviso corto antes de los finales sería un detalle con quienes los quieren descubrir por su cuenta.
+Te pido dos favores, sin compromiso. Di que la clave fue un regalo; en muchos países es obligatorio de todos modos. Y un aviso corto antes de los finales sería un detalle con quienes los quieren descubrir por su cuenta.
 
 Si algo se descompone en plena transmisión, tiene su gracia, pero cuéntamelo también a mí.
 

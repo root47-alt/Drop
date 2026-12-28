@@ -27,7 +27,7 @@ Then send everything between the two long lines, together with `pictures/main_12
 2. The same picture, closer: 2464 x 1412, Lumi on the right, room for the title on the left.
 3. Tall: 1800 x 2700, her face in the upper half, room for the title below.
 
-With layers (PSD or KRA): background, Lumi, cards and hands, grin, light. We cut all the other sizes ourselves. The title is finished, you get it as SVG and PNG.
+With layers (PSD or KRA): background, Lumi, cards and hands, grin, light. We cut all the other sizes ourselves. The title is finished. You get it as SVG and PNG.
 
 **Please don't**
 
@@ -48,7 +48,7 @@ With layers (PSD or KRA): background, Lumi, cards and hands, grin, light. We cut
 
 **First message**
 
-> Hi! I'm looking for somebody to paint the Steam cover of a comedy card game about a moth lady who comes for the lamps. It is one scene, wide and tall. A finished version and the title exist, the brief is one page. Budget: [AMOUNT] dollars, time: [WEEKS] weeks.
+> Hi! I'm looking for somebody to paint the Steam cover of a comedy card game about a moth lady who comes for the lamps. It is one scene, wide and tall. There is already a finished version, and the title is done. The brief is one page. Budget: [AMOUNT] dollars, time: [WEEKS] weeks.
 >
 > One thing before you read on: the pictures inside the game were made with AI tools, and the store page says so. The cover should be painted by a person, by you. If you don't work on projects like that, I understand completely, and a short no is enough.
 >

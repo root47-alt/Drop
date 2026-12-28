@@ -1,6 +1,6 @@
 # Encuesta de contenido: respuestas
 
-Para el formulario Steamworks > tu app > Edit Store Page > Content Survey. Ten este archivo abierto al lado. El formulario tiene tres partes: contenido general, contenido para adultos, IA generativa. Las preguntas solo se ven después de entrar con tu cuenta, así que aquí las respuestas van por tema. Puede que en el formulario estén escritas de otra manera.
+Para el formulario Steamworks > tu app > Edit Store Page > Content Survey. Ten este archivo abierto al lado. El formulario tiene tres partes: contenido general, contenido para adultos, IA generativa. Las preguntas solo se ven después de entrar con tu cuenta, así que aquí las respuestas van por tema. Puede que en el formulario las preguntas digan lo mismo con otras palabras.
 
 Tres reglas:
 1. Toma en cuenta todo lo que hay en los archivos que subes, también las escenas que casi nadie va a ver.
@@ -20,7 +20,7 @@ Los campos se llenan en inglés. Los textos para pegar están en `content-survey
 | Miedo | Leve | Un golpecito en una ventana del sexto piso, tres golpes desde adentro de un clóset, una visita que cuelga del techo, un corte de luz. Cuando una ronda sale mal se va la luz y solo le brillan los ojos y los dientes. Sin monstruos y sin persecuciones. |
 | Desnudos | No hay | Lumi usa el mismo vestido negro en todas las imágenes: cuello cerrado, manga larga, puños de encaje. |
 | Contenido sexual | No hay | |
-| Coqueteo, romance | Leve | Tiene 26 años, lo dice la credencial que enseña en la primera escena. Dice que es Mami, consiente, regaña y coquetea, casi siempre con las lámparas. Besa lámparas. |
+| Coqueteo, romance | Leve | Tiene 26 años: lo dice la credencial que enseña en la primera escena. Dice que es Mami, consiente, regaña y coquetea, casi siempre con las lámparas. Besa lámparas. |
 | Groserías | No hay | |
 | Alcohol, tabaco, drogas | No hay | Se buscó en los dos idiomas. Ella se marea de luz. Lo más fuerte que se toma es café. |
 | Apuestas | No hay | Es un juego de cartas de juntar parejas, para una sola persona. Lo que está en juego son lámparas y luz. Sin dinero, sin fichas, sin juegos de casino y sin nada que cueste dinero de verdad. |
@@ -82,7 +82,7 @@ Steam no usa IARC. Google Play y las tiendas de Microsoft y Nintendo sí: un sol
 | Lenguaje | No |
 | Drogas, alcohol, tabaco: se ven, se nombran o se usan | No |
 | Apuestas: de verdad | No |
-| Apuestas: simuladas o que enseñen a apostar | No. No es un juego de casino, solo aparece la palabra "premio mayor" |
+| Apuestas: simuladas o que enseñen a apostar | No. No es un juego de casino. Solo aparece la palabra "premio mayor" |
 | Humor grosero | No |
 | Los jugadores hablan o comparten contenido | No |
 | Comparte ubicación o datos personales | No |
