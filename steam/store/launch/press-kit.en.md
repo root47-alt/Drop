@@ -119,7 +119,7 @@ You may use all of them in articles, videos and posts about the game. If you won
 | Idea and direction | [NAME OR STUDIO] |
 | Tools | Generative AI for pictures, music, sounds, texts, translation and program |
 | Instruments | VCSL and VSCO 2 Community Edition by Versilian Studios (CC0), MuseScore General and FluidR3 (MIT License) |
-| Lettering | Caveat Brush, Grenze Gotisch, Itim, Londrina Solid, New Rocker (SIL Open Font License 1.1) |
+| Lettering | Caveat Brush, Grenze Gotisch, Itim, Londrina Solid (SIL Open Font License 1.1) |
 
 © 2027 [STUDIO NAME]
 

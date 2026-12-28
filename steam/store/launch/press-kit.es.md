@@ -119,7 +119,7 @@ Puedes usar todas en artículos, videos y publicaciones sobre el juego. Por si t
 | Idea y dirección | [NOMBRE O ESTUDIO] |
 | Herramientas | IA generativa para imágenes, música, sonidos, textos, traducción y programa |
 | Instrumentos | VCSL y VSCO 2 Community Edition, de Versilian Studios (CC0), MuseScore General y FluidR3 (licencia MIT) |
-| Tipografías | Caveat Brush, Grenze Gotisch, Itim, Londrina Solid, New Rocker (SIL Open Font License 1.1) |
+| Tipografías | Caveat Brush, Grenze Gotisch, Itim, Londrina Solid (SIL Open Font License 1.1) |
 
 © 2027 [NOMBRE DEL ESTUDIO]
 

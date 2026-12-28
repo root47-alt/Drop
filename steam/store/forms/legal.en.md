@@ -35,7 +35,7 @@ In two texts you will find [STUDIO FOLDER]. That is the studio name without spac
 
 Edit Store Page > Basic Info > Legal Lines. Plain text, no links, no EULA in here.
 
-> © 2027 [STUDIO NAME]. All music was made for this game. Instruments: VCSL and VSCO 2 Community Edition by Versilian Studios (CC0), MuseScore_General and FluidR3 (MIT License). Fonts: Caveat Brush, Grenze Gotisch, Itim, Londrina Solid, Long Cang, New Rocker, Reggae One, RocknRoll One, Yomogi, Yusei Magic, ZCOOL KuaiLe and ZCOOL QingKe HuangYou (SIL Open Font License 1.1).
+> © 2027 [STUDIO NAME]. All music was made for this game. Instruments: VCSL and VSCO 2 Community Edition by Versilian Studios (CC0), MuseScore_General and FluidR3 (MIT License). Fonts: Caveat Brush, Grenze Gotisch, Itim, Londrina Solid, Long Cang, Reggae One, RocknRoll One, Yomogi, Yusei Magic, ZCOOL KuaiLe and ZCOOL QingKe HuangYou (SIL Open Font License 1.1).
 
 Seven of these fonts are only for Chinese and Japanese: Long Cang, Reggae One, RocknRoll One, Yomogi, Yusei Magic and the two ZCOOL. If those languages leave the program and their fonts with them, take the seven names out of this line.
 

@@ -32,7 +32,7 @@ Ninguno va en las imágenes de portada. Valve solo permite ahí el dibujo, el no
 | Siete noches, ocho sóquets, 60 watts en la primera noche y 120,000 en la séptima | `src/rules/night.ts`. Una noche tiene cuatro rondas |
 | Seis imágenes y un Apagón. Cuatro partes de ella, y algunas mienten | `src/rules/dealing.ts` y `slips.ts` |
 | Cada hazaña trae una cosa, y ahí se queda | 30 lámparas, 4 trucos y 6 series de luces. Las otras 41 lámparas, 8 trucos y una serie están desde la primera partida |
-| Una regla de la casa cada noche desde la tercera, y eliges entre dos | con la primera tarifa. Desde la segunda, empieza con la primera noche |
+| Una regla de la casa cada noche desde la tercera, y eliges entre dos | con la primera tarifa. Desde la segunda, cada noche tiene dos, incluso la primera |
 | Una partida, de 20 a 30 minutos | el plan en `docs/GAME.md`. Nadie ha jugado con reloj todavía, por eso está en la lista VERIFY |
 | La siguiente partida trae cartas nuevas y otras lámparas | `src/table/flow.ts`. Solo tu primera partida de todas y Las luces de hoy tienen cartas fijas |
 | Le dibujas una boca nueva y la usa hasta que termina la semana | `src/content/visits.ts`, cuarta noche. Pasa una sola vez, la primera vez que llegas ahí. En la colección puedes dejársela puesta para siempre |

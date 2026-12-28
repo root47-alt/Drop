@@ -17,7 +17,7 @@ La demo es una app aparte. Lleva las mismas respuestas y el mismo texto.
 
 | Parte | Hecho con herramientas de IA | Lo que no viene de ellas |
 |---|---|---|
-| Imágenes | Lumi, el cuarto, las lámparas, las cartas, las imágenes de los finales, los iconos, las imágenes para Steam | Doce tipografías de código abierto: cinco para inglés y español, siete solo para chino y japonés |
+| Imágenes | Lumi, el cuarto, las lámparas, las cartas, las imágenes de los finales, los iconos, las imágenes para Steam | Once tipografías de código abierto: cuatro para inglés y español, siete solo para chino y japonés |
 | Música y sonidos | Las melodías, los programas que las tocan, los efectos, su tarareo | Los instrumentos vienen de bibliotecas de sonidos libres. El tarareo lo calcula un programa: no se grabó a nadie ni se usó una voz de IA |
 | Textos | Todo lo que se lee en el juego, la página de la tienda, publicaciones, correos | |
 | Traducción | Los dos idiomas | |

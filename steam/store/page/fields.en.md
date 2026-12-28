@@ -32,7 +32,7 @@ Neither may go on a capsule picture. Valve allows only the art, the name and an 
 | Seven nights, eight sockets, 60 watts on the first night and 120,000 on the seventh | `src/rules/night.ts`. A night has four rounds |
 | Six pictures and one Blackout. Four parts of her body, and some of them lie | `src/rules/dealing.ts` and `slips.ts` |
 | Every deed brings one thing, and it stays | 30 lamps, 4 tricks and 6 strings. The other 41 lamps, 8 tricks and one string are there from the first run |
-| A house rule every night from the third on, you choose between two | on the first tariff. From the second tariff on it begins with the first night |
+| A house rule every night from the third on, you choose between two | on the first tariff. From the second tariff on every night has two, even the very first one |
 | One run, 20 to 30 minutes | the plan in `docs/GAME.md`. No person has been timed yet, so it stands in the list VERIFY |
 | The next run has new cards and other lamps | `src/table/flow.ts`. Only your very first run and Tonight's string have fixed cards |
 | You draw her a new mouth, and she wears it until the week is over | `src/content/visits.ts`, fourth night. It happens once, the first time you get that far. In the collection you can let her keep it on for good |

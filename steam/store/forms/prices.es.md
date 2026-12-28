@@ -21,7 +21,7 @@ Una partida dura de 20 a 30 minutos. Es nuestra estimación: nadie la ha medido 
 | 10 | unas 4 horas | 1.20 |
 | 15 | unas 6 horas | 0.80 |
 
-¿Alcanza para 15 partidas? El 28 de diciembre, seis robots jugaron 15 partidas cada uno. Empiezan sin saber nada, van mejorando y buscan las hazañas que les faltan. En casi 9 de cada 10 partidas les tocó algo nuevo: una lámpara, un truco, unas luces, una tarifa o un final. Al terminar habían hecho unas 30 de las 40 hazañas y visto 5 de los 14 finales. Eran robots, no personas. Para repetirlo: `node tools/run/career.ts 6 learner aims runs=15`.
+¿Alcanza para 15 partidas? El 28 de diciembre, seis robots jugaron 15 partidas cada uno. Empiezan sin saber nada, van mejorando y buscan las hazañas que les faltan. En más de 8 de cada 10 partidas les tocó algo nuevo: una lámpara, un truco, unas luces, una tarifa o un final. Al terminar habían hecho poco más de 30 de las 40 hazañas y visto 5 de los 14 finales. Eran robots, no personas. Para repetirlo: `node tools/run/career.ts 6 learner aims runs=15`.
 
 Steam devuelve el dinero cuando alguien jugó menos de dos horas y lo pide en los primeros 14 días. Dos horas son de cuatro a seis partidas. Así que las primeras cinco tienen que traer algo nuevo cada vez. Pregúntales eso mismo a quienes prueben el juego. Si dejan de jugar después de dos o tres partidas y dicen que ya lo vieron todo, piensa en 3.99.
 

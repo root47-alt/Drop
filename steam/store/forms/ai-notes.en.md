@@ -17,7 +17,7 @@ The demo is a separate app. It gets the same answers and the same text.
 
 | Part | Made with AI tools | Not from AI tools |
 |---|---|---|
-| Pictures | Lumi, the room, the lamps, the cards, the ending pictures, the icons, the pictures for Steam | Twelve open-source fonts: five for English and Spanish, seven only for Chinese and Japanese |
+| Pictures | Lumi, the room, the lamps, the cards, the ending pictures, the icons, the pictures for Steam | Eleven open-source fonts: four for English and Spanish, seven only for Chinese and Japanese |
 | Music and sounds | The melodies, the scripts that play them, the effects, her humming | The instruments come from free sample libraries. The humming is calculated by a script: no person was recorded, no voice model was used |
 | Texts | Everything one reads in the game, the store page, posts, mails | |
 | Translation | Both languages | |

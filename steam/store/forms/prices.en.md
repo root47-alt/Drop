@@ -21,7 +21,7 @@ One run takes 20 to 30 minutes. That is our estimate, nobody has timed it with r
 | 10 | about 4 hours | $1.20 |
 | 15 | about 6 hours | $0.80 |
 
-Is there enough for 15 runs? On 28 December six robots played 15 runs each. They start without a clue, get better, and go for the deeds that are still open. In almost 9 of 10 runs they got something new: a lamp, a trick, a string, a tariff or an ending. At the end they had done about 30 of the 40 deeds and seen 5 of the 14 endings. They were robots, not people. To repeat it: `node tools/run/career.ts 6 learner aims runs=15`.
+Is there enough for 15 runs? On 28 December six robots played 15 runs each. They start without a clue, get better, and go for the deeds that are still open. In more than 8 of 10 runs they got something new: a lamp, a trick, a string, a tariff or an ending. At the end they had done a little more than 30 of the 40 deeds and seen 5 of the 14 endings. They were robots, not people. To repeat it: `node tools/run/career.ts 6 learner aims runs=15`.
 
 Steam gives the money back when somebody has played less than two hours and asks within 14 days. Two hours are four to six runs. So the first five runs have to bring something new every time. Ask your testers exactly that. If they stop after two or three runs and say they have seen it all, think about $3.99.
 
