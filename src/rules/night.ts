@@ -21,7 +21,11 @@ export const LIMITS = [60, 240, 1200, 4800, 16_000, 40_000, 120_000];
 /** After the week she can take twice as much every night. */
 const ENDLESS_GROWTH = 2;
 
-/** On the last night every dust that a note would have paid makes her so much weaker instead. */
+/**
+ * Whoever dares to choose a nasty note gets dust. In the first two nights that would buy half a week, and on the last one
+ * dust is worth nothing: there every dust that a note would have paid makes her a little weaker instead.
+ */
+const FIRST_NIGHT_THAT_PAYS = 2;
 const WEAKER_FOR_EVERY_DUST = 0.05;
 
 const DUST_FOR_A_NIGHT = 4;
@@ -58,6 +62,7 @@ export const usualRounds = ({ start, tariff }: Run): number =>
 
 const LAST_NIGHT = NIGHTS - 1;
 export const isLastNight = (run: Run): boolean => run.night === LAST_NIGHT;
+const daringPays = (night: number): boolean => night >= FIRST_NIGHT_THAT_PAYS && night !== LAST_NIGHT;
 
 /** The night that comes after this shop. */
 export const nightAfterTheShop = (run: Run): number => (run.again ? run.night : run.night + 1);
@@ -66,15 +71,15 @@ export const nightAfterTheShop = (run: Run): number => (run.again ? run.night : 
 export const limitWith = (run: Run, rules: readonly HouseRuleId[]): number =>
   limitOf(run, nightAfterTheShop(run), rules);
 
-/** Dust for daring to choose these house rules in this shop. On the last night dust is worth nothing: there daring makes her weaker. */
+/** Dust for daring to choose these house rules in this shop. */
 export const dustWith = (run: Run, rules: readonly HouseRuleId[]): number =>
-  run.again || nightAfterTheShop(run) === LAST_NIGHT ? 0 : payFor(rules);
+  !run.again && daringPays(nightAfterTheShop(run)) ? payFor(rules) : 0;
 
 function limitOf(run: Run, night: number, rules: readonly HouseRuleId[]): number {
   const inTheWeek = LIMITS[Math.min(night, LAST_NIGHT)];
   const beyond = ENDLESS_GROWTH ** Math.max(0, night - LAST_NIGHT);
   const nastiness = rules.reduce((factor, id) => factor * (houseRule(id).limit ?? 1), 1);
-  const daring = night === LAST_NIGHT ? 1 - WEAKER_FOR_EVERY_DUST * payFor(rules) : 1;
+  const daring = daringPays(night) ? 1 : 1 - WEAKER_FOR_EVERY_DUST * payFor(rules);
   const start = stringKind(run.start).limit ?? 1;
   return roundly(inTheWeek * beyond * nastiness * daring * start * termsOf(run.tariff).limit);
 }
@@ -92,9 +97,9 @@ function roundly(watts: number): number {
 
 export function startNight(session: Session): void {
   const { run, tell } = session;
-  const paid = isLastNight(run) || run.again ? 0 : payFor(run.tomorrow);
+  const paid = !run.again && daringPays(run.night) ? payFor(run.tomorrow) : 0;
   run.dust += paid;
-  if (paid && run.night > 0) run.stats.paidNotes++; // nobody chooses what stands on the first night
+  if (paid) run.stats.paidNotes++;
   run.shop = null;
   run.tonight = run.tomorrow;
   run.tomorrow = [];

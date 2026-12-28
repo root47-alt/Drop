@@ -81,7 +81,7 @@ class Title {
   }
   /** `back`: the page on this curtain that you come from. Then nothing goes dark, and she does not say hello again. */
   async run(open?: Tab, back?: string): Promise<void> {
-    const g = this.g, w = g.world, L = w.lumi; L.drawn = mouthBetweenRuns(g); L.pose(REST); w.showTable = 1; if (back) this.root.classList.add(`from-${back}`); else this.comeOutOfTheDark(); w.look(SEAT.x, SEAT.y, SEAT.z); w.dust(16);
+    const g = this.g, w = g.world, L = w.lumi; L.drawn = mouthBetweenRuns(g); L.pose(REST); L.dizzy = 0; L.tilt(0); /* the light in her head stays at the table */ w.showTable = 1; if (back) this.root.classList.add(`from-${back}`); else this.comeOutOfTheDark(); w.look(SEAT.x, SEAT.y, SEAT.z); w.dust(16);
     g.playMusic('title', 0.8); g.snd.ambience('room'); this.fill(); g.ticks.add((dt) => this.tick(dt));
     this.plate.animate([{ transform: 'translateY(-520px) rotate(5deg)' }, { transform: `rotate(${SIGN.turn - 2.4}deg)`, offset: 0.55 }, { transform: `rotate(${SIGN.turn + 1}deg)`, offset: 0.8 }, { transform: `rotate(${SIGN.turn}deg)` }], { duration: 760, easing: 'ease-out' });
     // The entries stand below each other, the small ones side by side. The cord hangs to the right of all of them, and from there it goes back to where you came from.
