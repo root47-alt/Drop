@@ -256,12 +256,25 @@ const THE_WARDROBE: readonly Beat[] = [
     pose: { eyes: 'wide', ant: 'flat', wings: 'fold' },
   },
   { fx: 'click' },
+  {
+    tell: t(
+      'She gives you the lipstick. The color is called MOMMY.',
+      'Te da el labial. El color se llama MAMI.',
+    ),
+    pose: { eyes: 'away' },
+  },
+  {
+    write: t(
+      'they had two left. the other one was called accountant.',
+      'solo quedaban dos. el otro se llamaba contadora.',
+    ),
+  },
   { fx: 'near' },
   { pose: { eyes: 'closed', ant: 'calm', wings: 'calm' }, ms: 500 },
   {
     tell: t(
-      'She gives you the lipstick and shuts her eyes. One line. She holds still. You did not know she could.',
-      'Te da el labial y cierra los ojos. Un solo trazo. Se queda quieta. No sabías que podía.',
+      'She shuts her eyes. One line. She holds still. You did not know she could.',
+      'Ella cierra los ojos. Un solo trazo. Se queda quieta. No sabías que podía.',
     ),
   },
   { fx: 'camera' },

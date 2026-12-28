@@ -2,7 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { reach, withHerMood } from '../../src/art/drawnmouth.ts';
 import type { Game } from '../../src/game.ts';
 import type { Drawn } from '../../src/game/run.ts';
-import { putOnFreshLipstick, wearForGood, wearThisWeek } from '../../src/table/hermouth.ts';
+import {
+  isWornForGood,
+  keepOnThePhoto,
+  mouthBetweenRuns,
+  mouthOf,
+  mouthOnThePhoto,
+  putOnFreshLipstick,
+  wearForGood,
+  wearThisWeek,
+} from '../../src/table/hermouth.ts';
 
 const SMILE: Drawn = [
   [
@@ -11,24 +20,46 @@ const SMILE: Drawn = [
     [602, 443, 3],
   ],
 ];
-const newGame = (): Game => ({ data: { worn: null } }) as unknown as Game;
+const newGame = (): Game => ({ data: { worn: null, mouths: [], photos: {} } }) as unknown as Game;
 
 describe('the mouth that you have drawn for her', () => {
   it('stays on until a new week begins', () => {
     const g = newGame();
     wearThisWeek(g, SMILE);
-    expect(g.data.worn?.mouth).toBe(SMILE);
+    expect(mouthOf(g)).toBe(SMILE);
     putOnFreshLipstick(g);
-    expect(g.data.worn).toBeNull();
+    expect(mouthOf(g)).toBeNull();
   });
 
   it('stays on in every week if you have chosen it for good', () => {
     const g = newGame();
     wearForGood(g, SMILE);
     putOnFreshLipstick(g);
-    expect(g.data.worn?.mouth).toBe(SMILE);
+    expect(mouthOf(g)).toBe(SMILE);
+    expect(isWornForGood(g, structuredClone(SMILE))).toBe(true);
     wearForGood(g, null);
-    expect(g.data.worn).toBeNull();
+    expect(mouthOf(g)).toBeNull();
+    expect(isWornForGood(g, null)).toBe(true);
+  });
+
+  it('is on her face on the title, until you give her back her lipstick', () => {
+    const g = newGame();
+    expect(mouthBetweenRuns(g)).toBeNull();
+    g.data.mouths.push(SMILE);
+    expect(mouthBetweenRuns(g)).toBe(SMILE);
+    wearForGood(g, null);
+    expect(mouthBetweenRuns(g)).toBeNull();
+  });
+
+  it('stays on the photo of an ending, whatever she wears later', () => {
+    const g = newGame();
+    keepOnThePhoto(g, 'winner');
+    expect(mouthOnThePhoto(g, 'winner')).toBeNull();
+    wearThisWeek(g, SMILE);
+    keepOnThePhoto(g, 'bzzt');
+    wearThisWeek(g, [...SMILE, ...SMILE]);
+    keepOnThePhoto(g, 'bzzt');
+    expect(mouthOnThePhoto(g, 'bzzt')).toBe(SMILE);
   });
 
   it('is your drawing, line for line, when she just smiles', () => {

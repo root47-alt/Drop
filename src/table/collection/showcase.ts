@@ -13,6 +13,7 @@ import type { Lights } from '../../scenes/world.ts';
 import { swing } from '../frame/hanglamp.ts';
 import { PaperSlip } from '../frame/paperslip.ts';
 import { FrameSounds } from '../frame/sounds.ts';
+import { mouthBetweenRuns, paintHerMouth } from '../hermouth.ts';
 import type { Sleeper } from '../sleeper.ts';
 import type { Strand } from '../strand.ts';
 import type { Exhibit, State } from './exhibit.ts';
@@ -59,7 +60,7 @@ export class Showcase {
   private readonly slip = new PaperSlip();
   private readonly room: RoomLight;
   private readonly sounds: FrameSounds;
-  private state: State | 'asleep' | null = null;
+  private state: State | 'asleep' | 'trying on' | null = null;
 
   constructor(
     private readonly g: Game,
@@ -92,7 +93,7 @@ export class Showcase {
   private sheReacts(state: State, look?: Pose): void {
     const { lumi } = this.g.world;
     const { light, pose } = MOODS[state];
-    if (this.state === 'asleep' || lumi.drawn) this.wakeHer();
+    if (this.state === 'asleep' || this.state === 'trying on') this.wakeHer();
     this.state = state;
     this.room.to = light;
     lumi.gaze = state === 'unknown' ? null : AT_THE_HOOK;
@@ -124,24 +125,37 @@ export class Showcase {
     const { g, sleeper } = this;
     this.el.classList.remove('without-paper');
     g.ui.hush();
-    g.world.lumi.drawn = null;
+    paintHerMouth(g, mouthBetweenRuns(g));
     if (this.state !== 'asleep') return;
     sleeper.wakeUp();
     g.snd.ambience('room');
   }
 
-  /** A mouth that somebody drew for her. She is proud of every single one. */
-  wearMouth(mouth: Drawn): void {
-    const { lumi } = this.g.world;
+  /** A mouth that you have drawn for her, or her own lipstick (null). She is proud of every single one. */
+  tryOn(mouth: Drawn | null, lines: HTMLElement[]): void {
+    const { g } = this;
     this.wakeHer();
-    this.state = null;
-    this.room.to = 0.9;
+    this.state = 'trying on';
+    this.room.to = MOODS.yours.light;
     this.hook.replaceChildren();
-    this.el.classList.add('without-paper');
-    lumi.gaze = { x: 0, y: 0 };
-    lumi.pose({ ...AWAKE, eyes: 'happy', mouth: 'smile', ant: 'up', hands: 'arms' });
-    lumi.drawn = mouth;
-    lumi.redraw();
+    this.slip.write(...lines);
+    g.world.lumi.gaze = { x: 0, y: 0 };
+    g.world.lumi.pose({ ...AWAKE, eyes: 'happy', mouth: 'smile', ant: 'up' });
+    paintHerMouth(g, mouth);
+  }
+
+  /** From now on it is hers. */
+  keepOn(mouth: Drawn | null, lines: HTMLElement[]): void {
+    this.tryOn(mouth, lines);
+    this.sounds.lipstick();
+    this.g.world.lumi.pose({
+      ...AWAKE,
+      eyes: 'happy',
+      mouth: 'laugh',
+      ant: 'up',
+      wings: 'flap',
+      hands: 'heart',
+    });
   }
 }
 
