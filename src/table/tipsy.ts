@@ -82,6 +82,16 @@ export function onTiptoe({ bass, box, hum, pad }: Mix): Mix {
   };
 }
 
+/** She is cornered and tries to look as if nothing were the matter. The band knows better: only somebody plucks a string, and she hums. */
+export function heldBreath({ box, hum, pluck }: Mix): Mix {
+  return {
+    ...NOBODY,
+    pluck: { ...pluck, level: 0.75 * pluck.level },
+    box: { ...box, level: 0.5 * box.level },
+    hum: { ...hum, level: Math.max(0.6, hum.level) },
+  };
+}
+
 /** When a run is lost, one lamp after the other goes out, and the band leaves in this order. Nobody can switch off her humming. */
 export const LEAVING: readonly Layer[] = ['drums', 'pluck', 'keys', 'bells', 'pad', 'box', 'bass'];
 

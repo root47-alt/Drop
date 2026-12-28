@@ -14,6 +14,7 @@ import { GLASS } from '../scenes/world.ts';
 import type { CardTable } from './cardtable.ts';
 import { stepReached } from './hud/headgauge.ts';
 import type { Step } from './hud/prize.ts';
+import { isCornered } from './nerves.ts';
 import { trueSum } from './truesum.ts';
 import { weatherOf } from './weather.ts';
 
@@ -54,6 +55,7 @@ export class Signs {
     const { tonight, table } = run;
     const { mood, hud, g } = this.table;
     const silent = tonight.flatMap((id) => houseRule(id).silent ?? []);
+    this.nerves(isCornered(run));
     mood.silence(silent);
     hud.slips.silence(silent);
     const holdsTheSwitch = isTonight('handOnSwitch') && table.pairs < pairsBeforeTheSwitch(run);
@@ -61,6 +63,19 @@ export class Signs {
     this.habits = [];
     if (isTonight('openBook')) this.habits.push({ every: 1.1, act: () => mood.fidget() });
     if (isTonight('earsShut')) this.habits.push({ every: 1.5, act: () => this.hum() });
+    if (mood.isNervous) this.habits.push({ every: 1.6, act: () => this.lookAway() });
+  }
+
+  /** She has nothing but lies left, or she has got over it. */
+  nerves(isNervous: boolean): void {
+    this.table.mood.isNervous = isNervous;
+    this.table.sounds.nerves(isNervous);
+  }
+
+  /** While you think, she cannot always look at you. */
+  private lookAway(): void {
+    const { g, mood } = this.table;
+    if (g.spot === 'table' && Math.random() < 0.6) void mood.glanceAside();
   }
 
   private showInTheRoom(run: Run, isTonight: (id: HouseRuleId) => boolean): void {
@@ -90,6 +105,7 @@ export class Signs {
   rest(): void {
     const { g, strand } = this.table;
     this.habits = [];
+    this.nerves(false);
     this.letItSnow(false);
     g.world.full = g.world.dawn = g.world.rain = 0;
     g.world.holdsOnTo = null;
