@@ -2,10 +2,11 @@
  * The switch is down. The charge lies on the table in large letters, the lamps have their last word one after the other,
  * and what each of them brings flies into the sum. The last one shakes the picture. Then all of it goes to her head.
  */
+import { TABLE } from '../content/table.ts';
 import type { Meter, Run } from '../rules/model.ts';
 import { wattsOf } from '../rules/round.ts';
 import type { CardTable } from './cardtable.ts';
-import { beatMs, explosionIn, strengthOf, type Explosion } from './explosion.ts';
+import { beatMs, explosionIn, recordBefore, strengthOf, type Explosion } from './explosion.ts';
 import { flash } from './flash.ts';
 import { below, flareUp, type Label, type LampAnswer } from './moments/lamp.ts';
 import { inEveryWatt } from './numbers.ts';
@@ -16,10 +17,14 @@ import { ON_THE_TABLE, type Place } from './ways.ts';
 /** From the meter to the middle of the table. */
 const LAID_DOWN_MS = 200;
 /** So long one looks at all of it, before it goes to her head. */
-const LOOK_MS = { small: 200, enough: 480, gigantic: 1000 } as const;
+const LOOK_MS = { small: 200, enough: 480, gigantic: 1000, record: 1300 } as const;
+/** So much later comes the word for a record: a second blow, and her hands are up by then. */
+const RECORD_AFTER_MS = 200;
 /** After one click everything goes so many times faster. A second one ends it. */
 const HASTE = 2.6;
 
+/** Between the edge of the table and the sum. Her cards have been blown away then, and her hands are up. */
+const OVER_THE_SUM: Place = [960, 868];
 /** What flies into the sum is so small in the end. */
 const SWALLOWED = 0.25;
 
@@ -39,10 +44,8 @@ export class Release {
 
   /** The steps of a whole choice are known before the first one is shown. So the first beat knows how many will follow. */
   prepare(steps: readonly Step[]): void {
-    const { runs, bestWatts } = this.table.g.data.profile;
-    const bestTonight = steps[0]?.run.stats.bestWatts ?? 0;
-    // In the very first run everything would be a record.
-    this.explosion = explosionIn(steps, runs ? Math.max(bestWatts, bestTonight) : Infinity);
+    const { profile } = this.table.g.data;
+    this.explosion = steps.length ? explosionIn(steps, recordBefore(profile, steps[0].run)) : null;
     this.isOn = false;
   }
 
@@ -99,9 +102,8 @@ export class Release {
   /** Everything has arrived, and everybody looks at it for a moment. */
   async end(): Promise<void> {
     if (!this.explosion) return;
-    const { isEnough, isGigantic } = this.explosion;
     await this.flights;
-    await this.table.g.wait(LOOK_MS[isGigantic ? 'gigantic' : isEnough ? 'enough' : 'small']);
+    await this.table.g.wait(LOOK_MS[sizeOf(this.explosion)]);
   }
 
   /** The light is in her head. */
@@ -143,7 +145,7 @@ export class Release {
   /** That was the last lamp. */
   private explode(strength: number): void {
     const { g, hud, strand, sounds } = this.table;
-    const { isEnough, isGigantic } = this.explosion!;
+    const { isEnough, isRecord, isGigantic } = this.explosion!;
     strand.flareAll();
     g.world.shake(strength);
     hud.quake(strength);
@@ -152,6 +154,15 @@ export class Release {
     hud.sum.burst();
     flash(g, [...GOLD], 0.35 * strength, 320);
     if (isGigantic) this.blowAway();
+    if (isRecord) void this.callItARecord();
+  }
+
+  /** It is gone before she takes her hands down again. */
+  private async callItARecord(): Promise<void> {
+    const { g, hud, sounds } = this.table;
+    await g.wait(RECORD_AFTER_MS);
+    hud.floats.banner(g.tr(TABLE.record), OVER_THE_SUM, 'pink.record', LOOK_MS.record - RECORD_AFTER_MS);
+    sounds.record();
   }
 
   /** So much light that it blows the cards out of her hands. */
@@ -162,4 +173,10 @@ export class Release {
     g.world.lumi.hands = 'arms';
     mood.wear({ eyes: 'wide', mouth: 'open', ant: 'up', wings: 'flap', hands: 'cheer' });
   }
+}
+
+function sizeOf({ isEnough, isGigantic, isRecord }: Explosion): keyof typeof LOOK_MS {
+  if (isRecord) return 'record';
+  if (isGigantic) return 'gigantic';
+  return isEnough ? 'enough' : 'small';
 }

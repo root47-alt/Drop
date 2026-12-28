@@ -183,3 +183,28 @@ export const lastWordsOfEverything: Barks = {
     },
   ],
 };
+
+/** Enough, and more light at once than you have ever given her. */
+export const lastWordsOfARecord: Barks = {
+  always: [
+    {
+      say: t("That's the BRIGHTEST you've ever been, lam...", 'Nunca habías brillado TANTO, lampar...'),
+      pose: { ...CONTENT, hands: 'heart' },
+    },
+    {
+      say: t('A new RECORD! Somebody tell the MOO...', '¡Nuevo RÉCORD! Que alguien le avise a la LU...'),
+      pose: { ...BEAMING, hands: 'cheer' },
+    },
+    {
+      say: t(
+        'Frame that NUMBER. Hang it right over the...',
+        'Enmarca ese NÚMERO. Cuélgalo justo arriba de la...',
+      ),
+      pose: { ...AMAZED, hands: 'point' },
+    },
+    {
+      say: t('Nobody ever gave Mommy so MU...', 'A Mami nadie le había dado TANT...'),
+      pose: { ...CONTENT, hands: 'cheek' },
+    },
+  ],
+};

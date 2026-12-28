@@ -9,12 +9,13 @@ import type { T } from '../engine/i18n.ts';
 import { TILDE } from '../engine/words.ts';
 import type { Event, Run } from '../rules/model.ts';
 import type { CardTable } from './cardtable.ts';
+import { recordBefore } from './explosion.ts';
 import type { Step } from './steps.ts';
 import { isVisitDue } from './visit.ts';
 import { Bubble } from './voice/bubble.ts';
 import { Choosing, type Planned } from './voice/choosing.ts';
 import { Hands } from './voice/hands.ts';
-import { roomFor, type Pointing, type Room } from './voice/room.ts';
+import { roomFor, withRoomForWords, type Pointing, type Room } from './voice/room.ts';
 import { talkInHerSleep } from './voice/sleeptalk.ts';
 import './voice.css';
 
@@ -30,9 +31,6 @@ const TEMPER = 3;
 
 /** After a lost run the bill lies on the left side of the page. */
 const BESIDE_THE_BILL: Room = { side: 'right', isTight: false };
-
-/** The first time she talks in her sleep, a paper explains it. That takes so many seconds more. */
-const TO_READ_THE_LESSON = 2.5;
 
 /** When these begin she falls silent: numbers are going to count up, or the lights go out. */
 const SILENT: ReadonlySet<Event['type']> = new Set(['pair', 'blackout', 'switch', 'jackpot', 'to her head']);
@@ -82,7 +80,9 @@ export class Voice {
     this.played = 0;
     const isOutOfBreath = g.dir.now - this.lastSpoke < BREATH;
     // Whoever is about to learn something does not need small talk.
-    this.planned = this.choosing.next(steps, this.greeting(), isOutOfBreath || !!lessons.next);
+    const isQuiet = isOutOfBreath || !!lessons.next;
+    const record = recordBefore(g.data.profile, steps[0].run);
+    this.planned = this.choosing.next(steps, this.greeting(), isQuiet, record);
     if (this.isAbout('still sober')) this.again = true;
   }
 
@@ -132,33 +132,34 @@ export class Voice {
     await this.bubble.untilRead();
   }
 
-  /** Nobody is playing any more, so for once there is time. After the last night the result page lets her talk. */
+  /** Nobody is playing any more, so for once there is time. */
   private async saysGoodNight(): Promise<void> {
     await this.bubble.untilRead();
     if (this.isAbout('still sober')) await this.table.lessons.tell('fuse');
     const flop = this.steps.map(({ event }) => event).find((event) => event.type === 'she flops');
-    if (!flop || this.isAbout('won')) return;
+    if (!flop) return;
     this.table.g.dir.hold();
     const { lessons } = this.table;
-    const isNew = lessons.explain('sleep');
-    await talkInHerSleep(this.table, flop.overload, isNew ? TO_READ_THE_LESSON : 0);
+    lessons.explain('sleep');
+    await talkInHerSleep(this.table, flop);
     lessons.finish();
   }
 
-  private speak({ say, write, pose }: Bark): void {
+  private speak({ say, write, pose = {} }: Bark): void {
     const { g, mood, sounds } = this.table;
+    const face = withRoomForWords(pose);
     const text = say ?? write;
     if (!text) return;
     const line = g.tr(text);
     const tongue = say ? 'say' : 'write';
-    const hands = g.world.lumi.hands === 'cards' ? undefined : pose?.hands;
+    const hands = g.world.lumi.hands === 'cards' ? undefined : face.hands;
     const room = roomFor(tongue, { ...this.pointing(), hands, paper: this.paper });
     this.bubble.show({ text: line, tongue, room, dizzy: mood.level }, () =>
       mood.relax(g.spot === 'table' ? this.pointing().cards.map(({ part }) => part) : []),
     );
     this.lastSpoke = g.dir.now;
-    mood.wear(pose ?? {});
-    if (say) sounds.hum(TILDE.test(line) ? 'coo' : (HUM[pose?.eyes ?? 'half'] ?? 'talk'), 0.6);
+    mood.wear(face);
+    if (say) sounds.hum(TILDE.test(line) ? 'coo' : (HUM[face.eyes ?? 'half'] ?? 'talk'), 0.6);
     else g.snd.sfx('page', { vol: 0.35, rate: 1.2 });
   }
 
@@ -238,6 +239,11 @@ export class Voice {
 
   hush(): void {
     this.bubble.fold();
+  }
+
+  /** Her last word is there, and one can get the joke. */
+  untilSaid(): Promise<void> {
+    return this.bubble.untilSaid();
   }
 
   /** She has finished, and her words are gone. */

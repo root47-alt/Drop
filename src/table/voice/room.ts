@@ -28,7 +28,7 @@ export interface Room {
 const USUAL: Record<Tongue, Side> = { say: 'right', write: 'left' };
 const OTHER: Record<Side, Side> = { left: 'right', right: 'left' };
 const SIDE_OF_WORD: Record<Word, Side> = { mine: 'left', yours: 'right' };
-/** These gestures are made beside her head. With all others her hands stay in front of her, or both go up. */
+/** These gestures are made beside her head. With all others her hands stay in front of her. */
 const SIDE_OF_HAND: { [Hands in NonNullable<Pose['hands']>]?: Side } = {
   wave: 'right',
   point: 'right',
@@ -36,6 +36,10 @@ const SIDE_OF_HAND: { [Hands in NonNullable<Pose['hands']>]?: Side } = {
   cheek: 'right',
   hold: 'left',
 };
+
+/** With both hands up beside her head there would be no room for her words: then one of them stays down. */
+export const withRoomForWords = (pose: Pose): Pose =>
+  pose.hands === 'cheer' ? { ...pose, hands: 'wave' } : pose;
 
 /** She speaks on the right and writes on the left, unless there is more in the way than on the other side. */
 export function roomFor(tongue: Tongue, pointing: Pointing): Room {

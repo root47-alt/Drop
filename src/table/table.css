@@ -572,7 +572,7 @@
   filter: brightness(0.22) saturate(0.6);
 }
 /* The run is over: only she is left, and what she has to say about it. */
-.tb.gone > :not(.tb-say, .tb-write) {
+.tb.gone > :not(.tb-say, .tb-write, .tb-asleep) {
   opacity: 0;
   transition: opacity 0.5s;
 }
@@ -760,6 +760,10 @@
 /* On the table below her hands there is less room than over her head. */
 .tb-banner.low {
   font-size: 134px;
+}
+.tb-banner.record {
+  font-size: 96px;
+  -webkit-text-stroke-width: 18px;
 }
 .tb-banner.pink {
   color: #ff8fbe;

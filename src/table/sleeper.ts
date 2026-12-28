@@ -28,6 +28,7 @@ const OPEN = 0.92;
 const NOSE = { x: 930, y: 612 } as const;
 const MOUTH = { x: 976, y: 611, turned: -0.68, size: 1.55 } as const;
 const BUBBLE = { smallest: 9, largest: 50, seconds: 2.2 } as const;
+const FACE = { x: 926, y: 592, radius: 180 } as const;
 
 /** The same as in the recording of her snore (public/audio/amb/asleep), so that one sees what one hears. */
 const BREATH_SECONDS = 4.2;
@@ -112,6 +113,12 @@ export class Sleeper implements Sleeping {
   get mouth(): [x: number, y: number] {
     const { x, y, scale, foot } = PLACE;
     return [x + (MOUTH.x - foot[0]) * scale, y + (MOUTH.y - foot[1]) * scale];
+  }
+
+  /** Where no dust may float (world.ts). */
+  get face(): [x: number, y: number, radius: number] {
+    const { x, y, scale, foot } = PLACE;
+    return [x + (FACE.x - foot[0]) * scale, y + (FACE.y - foot[1]) * scale, FACE.radius * scale];
   }
 
   update(dt: number): void {

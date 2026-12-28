@@ -3,7 +3,8 @@
  * and every beat comes sooner and hits harder than the one before. Pure numbers, tested in tests/table/explosion.test.ts.
  */
 import { clamp, lerp } from '../engine/ease.ts';
-import type { Event, Meter } from '../rules/model.ts';
+import type { Event, Meter, Run } from '../rules/model.ts';
+import type { Profile } from '../rules/profile.ts';
 import type { Step } from './steps.ts';
 import { makesMore } from './truesum.ts';
 
@@ -28,13 +29,19 @@ export interface Explosion {
   /** With so many watts she falls asleep. */
   needed: number;
   isEnough: boolean;
-  /** Many times too much, or enough and more than you have ever sent. */
+  /** Enough, and more than you have ever sent. */
+  isRecord: boolean;
+  /** A record, or many times too much. */
   isGigantic: boolean;
 }
 
+/** The most watts that you have ever sent at once. In the very first run everything would be a record, so nothing is. */
+export const recordBefore = ({ runs, bestWatts }: Profile, { stats }: Run): number =>
+  runs ? Math.max(bestWatts, stats.bestWatts) : Infinity;
+
 type EventOf<Type extends Event['type']> = Extract<Event, { type: Type }>;
 
-/** Reads what is going to happen at the switch. `record`: the most watts that you have ever sent at once. */
+/** Reads what is going to happen at the switch. `record`: how much you would have to beat. */
 export function explosionIn(steps: readonly Step[], record: number): Explosion | null {
   const start = steps.findIndex(({ event }) => event.type === 'switch' || event.type === 'jackpot');
   const end = steps.findIndex(({ event }) => event.type === 'to her head');
@@ -47,13 +54,15 @@ export function explosionIn(steps: readonly Step[], record: number): Explosion |
     .slice(start, end)
     .filter(({ event }) => event.type === 'lamp' && makesMore(event.change));
   const isEnough = after >= limit;
+  const isRecord = isEnough && watts > record;
   return {
     from: { ...meter },
     beats: lamps.length + (isJackpot ? 1 : 0),
     size: watts / limit,
     needed: limit - hadAlready,
     isEnough,
-    isGigantic: isEnough && (watts >= limit * GIGANTIC || watts > record),
+    isRecord,
+    isGigantic: isRecord || (isEnough && watts >= limit * GIGANTIC),
   };
 }
 

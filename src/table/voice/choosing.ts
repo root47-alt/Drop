@@ -42,12 +42,12 @@ export class Choosing {
 
   /**
    * The best thing to say about these steps. `hello`: her greeting, if a night begins with them.
-   * `outOfBreath`: she has only just finished a line.
+   * `outOfBreath`: she has only just finished a line. `record`: the most watts that you have ever sent at once.
    */
-  next(steps: readonly Step[], hello: T | null, outOfBreath: boolean): Planned | null {
+  next(steps: readonly Step[], hello: T | null, outOfBreath: boolean, record?: number): Planned | null {
     this.silence++;
     const roll = this.random();
-    for (const moment of momentsIn(steps, hello).flatMap((group) => this.shuffled(group))) {
+    for (const moment of momentsIn(steps, hello, record).flatMap((group) => this.shuffled(group))) {
       const { weight, at } = moment;
       if (outOfBreath && weight !== 'always') continue;
       if (roll >= CHANCE[weight](this.silence)) continue;
