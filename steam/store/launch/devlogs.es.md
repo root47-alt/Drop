@@ -76,7 +76,7 @@ O sea que mientras más color cuelgas, más miente. Suena a castigo. Es justo lo
 
 [IMAGEN: 04_caught]
 
-Imagina una noche como esta. Noche 4, ocho lámparas. La boca miente y tomas su carta: un ampere más. Luego los ojos: dos más. Las antenas: tres más. Las alas: cuatro más. Cada mentira seguida trae un ampere más que la anterior, y los amperes lo multiplican todo.
+Imagina una noche como esta. Noche 4, ocho lámparas. La boca miente y tomas su carta: un ampere más. Luego los ojos: dos más. Las antenas: tres más. Las alas: cuatro más. Cada mentira seguida da un ampere más que la anterior, y los amperes lo multiplican todo.
 
 "Solo tengo cuatro mentirosas. ¿Querías una QUINTA?"
 
@@ -86,7 +86,7 @@ Faltan 48.
 
 Hay maneras más fáciles de dormir a alguien.
 
-La racha se acaba cuando se te escapan todas sus mentiras o cuando te quedas con el Apagón. Entonces se va la luz y puedes decir una palabra: "¡Mía!" o "¡Tuya!". Con una de las dos, ella se lo queda. Sobre eso, partes de ella también opinan, y para entonces ya sabes qué hacer con sus opiniones.
+La cuenta empieza de cero cuando se te escapan todas sus mentiras o cuando te quedas con el Apagón. Entonces se va la luz y puedes decir una palabra: "¡Mía!" o "¡Tuya!". Con una de las dos, ella se lo queda. Sobre eso, partes de ella también opinan, y para entonces ya sabes qué hacer con sus opiniones.
 
 MOTH GIRL BLACKOUT sale el 13 de julio. Cuesta 4.99 dólares, o el precio que veas en la tienda de tu país, 10% menos durante las primeras dos semanas. Si jugaste la demo, lo que desbloqueaste se viene contigo, en la misma computadora.
 

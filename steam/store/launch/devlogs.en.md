@@ -76,7 +76,7 @@ So the more color you hang up, the more she lies. That sounds like a punishment.
 
 [PICTURE: 04_caught]
 
-Take an evening like this one. Night 4, eight lamps. Her mouth lies, and you take its card: one more amp. Then her eyes: two more. Her antennae: three more. Her wings: four more. Every lie in a row brings one amp more than the one before, and the amps multiply everything.
+Take an evening like this one. Night 4, eight lamps. Her mouth lies, and you take its card: one more amp. Then her eyes: two more. Her antennae: three more. Her wings: four more. Every lie in a row gives one amp more than the one before, and the amps multiply everything.
 
 "I only have four liars. Did you want a FIFTH?"
 
@@ -86,7 +86,7 @@ You flip the switch, the lamps do the rest, and 4,752 watts go to her head. Toni
 
 There are easier ways to put somebody to sleep.
 
-The row ends when all of her lies get past you, or when you are left holding the Blackout. Then the lights go out, and you may say one word: "Mine!" or "Yours!" One of the two makes her take it back. Parts of her have an opinion about that, too, and by now you know what to do with her opinions.
+The count starts over when all of her lies get past you, or when you are left holding the Blackout. Then the lights go out, and you may say one word: "Mine!" or "Yours!" One of the two makes her take it back. Parts of her have an opinion about that, too, and by now you know what to do with her opinions.
 
 MOTH GIRL BLACKOUT comes out on 13 July. It costs 4.99 dollars, or the price you see in the store of your country, 10% less for the first two weeks. If you played the demo, what you unlocked comes with you, on the same computer.
 
