@@ -69,7 +69,6 @@ Read on 28 December 2026 in the folder `src/content`, all texts of the game. To 
 
 **Danger, played as a joke**
 - nights/week.ts · "Lightning. She waited on the roof with her arms up."
-- nights/week.ts · "A power plant. They asked her to leave."
 - nights/week.ts · A rocket: "Her eyebrows are a little shorter than yesterday."
 - nights/week.ts · At the pharmacy: "They gave her a prescription. It says: less light."
 - barks/told.ts · "Go on, sweetie. Touch the STOVE next." (after you took the bad card)
@@ -86,7 +85,7 @@ Read on 28 December 2026 in the folder `src/content`, all texts of the game. To 
 - visits.ts · Night 4: you draw a mouth on her face with her lipstick. The color is called MOMMY.
 - barks/kisses.ts · "That one looked cold. Now it's MOMMY'S.~" (a lamp)
 - barks/kisses.ts · "It FAINTED. Mommy has that effect on lamps."
-- barks/goodnight.ts · "Mommy LOVES you!~ She's still taking the LAMP."
+- barks/dealing.ts · "Mommy LOVES you!~ Mommy also loves this CHAIR."
 - barks/playing.ts · If you poke her: "Mommy is not a DOORBELL."
 - endinglines.ts · Ending GOOD NIGHT: "Good night, GORGEOUS!~ LOVE you!" (to the lamp)
 

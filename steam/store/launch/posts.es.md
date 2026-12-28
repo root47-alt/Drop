@@ -99,7 +99,7 @@ Atrapa unas cuantas mentiras, cuelga un espejo, un gato y un pan tostado, y baja
 
 163,380.
 
-"La planta de luz quiere hablar CONTIGO."
+"Enmarca ese NÚMERO. Cuélgalo justo arriba de la..."
 ```
 
 **TikTok:** video C. Encima: `Ella aguanta 120,000 watts.` / `Le llega esto.`
@@ -107,7 +107,7 @@ Atrapa unas cuantas mentiras, cuelga un espejo, un gato y un pan tostado, y baja
 Con sonido. Cada lámpara toca la nota que sigue.
 ```
 
-<!-- Para ti: la frase es de src/content/barks/lastwords.ts. Las lámparas son las de la captura 3. -->
+<!-- Para ti: la frase es de src/content/barks/record.ts. La dice cuando nunca le habías mandado tanta luz de una vez. Las lámparas son las de la captura 3. -->
 
 ## 5 · Lo que dice cuando la atrapas
 
@@ -272,7 +272,7 @@ no confío en el papel para moscas. es amarillo y se ve tan amable.
 tu refrigerador es calientito por atrás. él y yo tenemos un acuerdo.
 ```
 ```
-siempre saludo primero a tu lámpara. para disimular.
+le puse nombre a una de tus lámparas. ella sabe cuál es.
 ```
 
 Después de estas siete, para. Las demás son de quien juega.

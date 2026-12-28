@@ -99,7 +99,7 @@ Catch a few lies, hang up a mirror, a cat and a slice of toast, and flip the swi
 
 163,380.
 
-"The power station wants to speak to YOU."
+"Frame that NUMBER. Hang it right over the..."
 ```
 
 **TikTok:** film C. On it: `She can take 120,000 watts.` / `This is what she gets.`
@@ -107,7 +107,7 @@ Catch a few lies, hang up a mirror, a cat and a slice of toast, and flip the swi
 Sound on. Every lamp plays the next note.
 ```
 
-<!-- For you: the line is from src/content/barks/lastwords.ts. The lamps are those of picture 3. -->
+<!-- For you: the line is from src/content/barks/record.ts. She says it when you have never sent her so much light at once. The lamps are those of picture 3. -->
 
 ## 5 · What she says when you catch her
 
@@ -272,7 +272,7 @@ i don't trust flypaper. it's yellow and it looks so friendly.
 the back of your fridge is warm. we have an agreement.
 ```
 ```
-i always say hello to your lamp first. so it doesn't look like anything.
+i gave one of your lamps a name. she knows which one.
 ```
 
 Stop after these seven. The others belong to the players.

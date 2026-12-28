@@ -71,7 +71,6 @@ Leído el 28 de diciembre de 2026 en la carpeta `src/content`, todos los textos 
 
 **Peligro, en broma**
 - nights/week.ts · "Un rayo. Lo esperó en la azotea con los brazos arriba."
-- nights/week.ts · "Una central eléctrica. Le pidieron que se fuera."
 - nights/week.ts · Un cohete: "Trae las cejas un poco más cortas que ayer."
 - nights/week.ts · En la farmacia: "Le dieron una receta. Dice: menos luz."
 - barks/told.ts · "Ándale, mi cielo. Ahora toca la ESTUFA." (cuando ya tomaste la carta mala)
@@ -88,7 +87,7 @@ Leído el 28 de diciembre de 2026 en la carpeta `src/content`, todos los textos 
 - visits.ts · Noche 4: le dibujas una boca en la cara con su labial. El color se llama MAMI.
 - barks/kisses.ts · "Esa tenía frío. Ahora es de MAMI.~" (una lámpara)
 - barks/kisses.ts · "Se DESMAYÓ. Mami les provoca eso a las lámparas."
-- barks/goodnight.ts · "¡Mami te QUIERE!~ Igual se lleva la LÁMPARA."
+- barks/dealing.ts · "¡Mami te QUIERE!~ Y a esta SILLA también."
 - barks/playing.ts · Si la picas con el dedo: "Mami no es un TIMBRE."
 - endinglines.ts · Final BUENAS NOCHES: "¡Buenas noches, PRECIOSA!~ ¡Te QUIERO!" (a la lámpara)
 
