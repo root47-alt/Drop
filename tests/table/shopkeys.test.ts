@@ -6,14 +6,20 @@ import { ways } from '../../src/table/shop/keys.ts';
 const thing = (isSold = false): HTMLElement => ({ hasAttribute: () => isSold }) as unknown as HTMLElement;
 
 const [first, second, third] = [thing(), thing(), thing()];
-const [socket, trickOfMine, newspaper, wayOut] = [thing(), thing(), thing(), thing()];
+const [left, right, trickOfMine, newspaper, wayOut] = [thing(), thing(), thing(), thing(), thing()];
+const [kiss, noKiss] = [thing(), thing(true)];
 const [oneNote, otherNote] = [thing(), thing()];
 const [trick, sticker, bell] = [thing(), thing(), thing()];
 const sold = thing(true);
 
 /** The counter, with this on it, and with the moth on one of the things. */
-function counter(chosen: HTMLElement | null, onTheCable: HTMLElement[], goods: HTMLElement[]) {
-  const places = { onYourString: [socket], newspaper, onTheCable, goods, wayOut };
+function counter(
+  chosen: HTMLElement | null,
+  onTheCable: HTMLElement[],
+  goods: HTMLElement[],
+  glass = noKiss,
+) {
+  const places = { onYourString: [left, right], kiss: glass, newspaper, onTheCable, goods, wayOut };
   const all = { ...places, inYourPockets: () => [trickOfMine], notes: [oneNote, otherNote] };
   return ways(all, () => chosen);
 }
@@ -46,7 +52,7 @@ describe('the rows of the counter', () => {
 
   it('lead from your lamps over the goods to the way out, and never past it', () => {
     expect(at(first).rows!()).toEqual([
-      [socket],
+      [left, noKiss, right],
       [newspaper, first, trickOfMine],
       [oneNote, otherNote, ...goods],
       [wayOut],

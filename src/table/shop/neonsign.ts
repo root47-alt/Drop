@@ -1,4 +1,5 @@
 /** Watt's name in neon. One letter has a loose contact. */
+import { damp } from '../../engine/ease.ts';
 import { place, type Gfx, type Tex } from '../../engine/gfx.ts';
 
 /** The font of the sign has to be loaded before it is painted. */
@@ -21,6 +22,9 @@ export class NeonSign {
   private readonly steady: Tex;
   private readonly loose: Tex;
   private readonly wires: Tex;
+  /** Something else is for sale where it hangs, so Watt has switched it off. */
+  isOff = false;
+  private power = 1;
   private time = 0;
   /** How bright the loose letter is just now, 0..1. */
   private contact = 1;
@@ -46,6 +50,7 @@ export class NeonSign {
   update(dt: number, mayFlicker: boolean): void {
     this.time += dt;
     this.contact = Math.min(1, this.contact + dt * 5);
+    this.power = damp(this.power, this.isOff ? 0 : 1, 0.06, dt);
     if (!mayFlicker || this.time < this.nextSpark) return;
     this.contact = Math.random() * 0.3;
     const isStuttering = Math.random() < 0.6;
@@ -53,7 +58,7 @@ export class NeonSign {
   }
 
   draw(alpha: number): void {
-    const hum = 0.96 + 0.04 * Math.sin(this.time * 11);
+    const hum = this.power * (0.96 + 0.04 * Math.sin(this.time * 11));
     const at = place(MIDDLE.x, MIDDLE.y, 0, SIZE, SIZE, WIDTH / 2, HEIGHT / 2);
     this.gfx.sprite(this.wires, at, { alpha });
     this.gfx.sprite(this.steady, at, { alpha: alpha * hum, blend: 'screen' });

@@ -12,11 +12,15 @@
 .sp-paper p.sp-finger {
   color: #d9155a;
 }
-/* In the corner, beside the name. */
+/* What Watt pays stands beside the name, or below it if the name is long. */
+.sp-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: 18px;
+}
 .sp-sell {
-  position: absolute;
-  right: 38px;
-  top: 34px;
   display: flex;
   align-items: center;
   gap: 4px;

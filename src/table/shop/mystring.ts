@@ -37,6 +37,10 @@ export class MyString {
   private readonly makeRoom: HTMLElement;
   /** Lamps in somebody's hand, or still flying. Their sockets look empty. */
   private readonly inTheAir = new Set<Lamp>();
+  /** A kiss under glass is still on its way to this lamp. */
+  private waiting: Lamp | null = null;
+  /** The sockets that you can choose from just now. All the other lamps are out until then. */
+  private choice: readonly number[] | null = null;
 
   constructor(
     private readonly table: CardTable,
@@ -78,12 +82,16 @@ export class MyString {
     return distances.indexOf(Math.min(...distances));
   }
 
-  /** Brings the picture up to date with the run. Her kisses of last night are wiped off. On a full string every lamp shows what Watt would give for it. */
+  /** Brings the picture up to date with the run. Her kisses of last night are wiped off, all but those under glass. On a full string every lamp shows what Watt would give for it. */
   show(): void {
     const { run, strand, g } = this.table;
     strand.show(run);
-    for (const hanging of strand.hangings) hanging.kissed = false;
-    const isFull = !run.sockets.includes(null);
+    strand.hangings.forEach((hanging, socket) => {
+      const lamp = run.sockets[socket];
+      hanging.kissed = !!lamp?.underGlass && lamp !== this.waiting;
+      hanging.lit &&= this.choice?.includes(socket) ?? true;
+    });
+    const isFull = !run.sockets.includes(null) && !this.choice; // while you choose, nobody sells anything
     this.el.classList.toggle('full', isFull);
     run.sockets.forEach((lamp, socket) => {
       const button = this.sockets[socket];
@@ -93,6 +101,25 @@ export class MyString {
       button.toggleAttribute('inert', !lamp);
       button.replaceChildren(...(lamp && isFull && !isAway ? [worthTag(sellingPrice(lamp.id))] : []));
     });
+  }
+
+  /** Only the lamps in these sockets shine, until you have chosen one of them. */
+  offer(sockets: readonly number[] | null): void {
+    this.choice = sockets;
+    this.show();
+  }
+
+  /** A kiss under glass flies to this lamp and stays there. */
+  async getKiss(socket: number, flight: () => Promise<void>): Promise<void> {
+    const { run, strand, sounds } = this.table;
+    this.waiting = run.sockets[socket];
+    this.show();
+    await flight();
+    this.waiting = null;
+    this.show();
+    strand.flare(socket);
+    sounds.greet(socket);
+    this.rise(socket, h('b.times', null, 'x2'));
   }
 
   /** This lamp is off its socket until `land` brings it back. */
@@ -128,10 +155,14 @@ export class MyString {
     const socket = run.sockets.indexOf(lamp);
     const number = firstNumber(g.tr(lampKind(lamp.id).text));
     if (socket < 0 || !number) return;
-    const [x, y] = strand.at(socket);
+    strand.flare(socket);
+    this.rise(socket, number);
+  }
+
+  private rise(socket: number, number: HTMLElement): void {
+    const [x, y] = this.table.strand.at(socket);
     const answer = h('span.sp-answer', { style: { left: `${x}px`, top: `${y}px` } }, number);
     this.el.append(answer);
-    strand.flare(socket);
     answer.addEventListener('animationend', () => answer.remove());
   }
 

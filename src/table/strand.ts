@@ -10,7 +10,7 @@ import { isKissed } from '../rules/sockets.ts';
 import type { Lights } from '../scenes/world.ts';
 import { Current } from './current.ts';
 import type { LampPicture, LampPictures } from './lampart.ts';
-import { EMPTY_SOCKET, paintCable, paintEmptySocket, paintFingerprint } from './strandart.ts';
+import { EMPTY_SOCKET, paintCable, paintEmptySocket, paintFingerprint, paintGlass } from './strandart.ts';
 
 /** Where the lamps hang, in stage pixels. They work from left to right. */
 export const SOCKET_PLACES: readonly [x: number, y: number][] = [
@@ -49,6 +49,8 @@ class Hanging {
   lamp: LampId | null = null;
   lit = false;
   kissed = false;
+  /** The kiss is under glass and stays for good. */
+  underGlass = false;
   /** 0 dark, 1 lit, more for a moment when it flares. */
   readonly glow = new Spring(0, 0, 150, 0.5);
   readonly swing = new Spring(0, 0, 38, 0.15);
@@ -86,6 +88,7 @@ export class Strand implements Lights {
   private readonly cable: Tex;
   private readonly emptySocket: Tex;
   private readonly fingerprint: Tex;
+  private readonly glass: Tex;
   private view: Mat = [1, 0, 0, 1, 0, 0];
   private time = 0;
 
@@ -97,6 +100,7 @@ export class Strand implements Lights {
     this.cable = gfx.tex(paintCable(CABLE_POINTS), true);
     this.emptySocket = gfx.tex(paintEmptySocket(), true);
     this.fingerprint = gfx.tex(paintFingerprint(), true);
+    this.glass = gfx.tex(paintGlass(), true);
   }
 
   /** Brightness of the room, 0..1. */
@@ -112,6 +116,7 @@ export class Strand implements Lights {
       hanging.lamp = lamp?.id ?? null;
       hanging.lit = !!lamp && !lamp.dark;
       hanging.kissed = isKissed(run, socket);
+      hanging.underGlass = !!lamp?.underGlass;
     });
   }
 
@@ -256,7 +261,7 @@ export class Strand implements Lights {
     const inner = picture.light.map((c) => c * (0.05 * clamp(level) + 0.3 * flare)) as RGB;
     gfx.sprite(picture.tex, at, { tint, glow: inner });
     if (isLit) this.shine(gx, gy, picture.gr * 4, picture.light, 0.14 * level + 0.4 * flare);
-    if (hanging.kissed) this.drawKiss(hung, picture);
+    if (hanging.kissed) this.drawKiss(hung, picture, hanging.underGlass);
     if (isTouched) this.drawFingerprint(hung, picture);
     this.drawParts(hung, hanging);
   }
@@ -269,13 +274,19 @@ export class Strand implements Lights {
   }
 
   /** Her kiss on the glass: this lamp works twice. */
-  private drawKiss(hung: Mat, { gx, gy, ax, ay }: LampPicture): void {
+  private drawKiss(hung: Mat, { gx, gy, ax, ay }: LampPicture, isUnderGlass: boolean): void {
     const { kiss } = this.art;
+    const { glass } = this;
     const strength = this.isKissBeating ? 0.24 : 0.05;
     const beat = 0.62 * (1 + strength * Math.sin(this.time * 6));
     this.gfx.sprite(kiss, mul(hung, place(gx - ax + 8, gy - ay + 6, 0.12, beat, beat, 64, 64)), {
       alpha: 0.95,
     });
+    if (!isUnderGlass) return;
+    this.gfx.sprite(
+      glass,
+      mul(hung, place(gx - ax + 6, gy - ay + 4, 0.06, 0.6, 0.6, glass.w / 2, glass.h / 2)),
+    );
   }
 
   /** Something sticky and pink. She has had cake. */
