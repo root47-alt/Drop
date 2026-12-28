@@ -64,21 +64,21 @@ El juego todavía se está armando. A la izquierda, lo que cambia. A la derecha,
 
 | Qué cambia | Mira aquí |
 |---|---|
-| Cuántas lámparas, trucos, calcomanías, reglas de la casa, series de luces, tarifas, hazañas o finales hay | `page/about`, `page/short-variants`, `page/fields` sección 2, `forms/reviewer-notes`, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts` |
-| Los watts, o el número de noches y rondas | los mismos archivos y `art/screenshots` |
+| Cuántas lámparas, trucos, calcomanías, reglas de la casa, series de luces, tarifas, hazañas, finales o frases dormida hay | `page/about`, `page/short-variants`, `page/fields` sección 2, `forms/reviewer-notes`, `forms/prices`, `art/screenshots`, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts` |
+| Los watts, o el número de noches y rondas | los mismos archivos y `launch/devlogs` |
 | Cuánto dura una partida | `page/about`, `page/short-variants`, `page/fields`, `forms/prices`, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts`, las dos listas, paso 3 |
 | Una regla: qué quiere decir una mentira, el interruptor, el Apagón | `page/short`, `page/about`, `page/fields`, `forms/reviewer-notes`, todo lo de `launch/`, `art/screenshots` |
-| Algo ya no está: Las luces de hoy, las noches sin fin, la boca que se dibuja, las siete escenas | `page/about`, `page/fields`, `forms/content-survey`, `forms/reviewer-notes`, `launch/press-kit`, `launch/posts` |
+| Algo ya no está: Las luces de hoy, las noches sin fin, la boca que se dibuja, las siete escenas | `page/about`, `page/fields`, todo `forms/` menos los precios, `art/screenshots`, todo lo de `launch/`, las dos listas, paso 8 |
 | Logros | `page/fields` sección 7, `forms/reviewer-notes`, `launch/press-kit`, las dos listas, paso 7 |
-| Opciones, teclas, guardado, conectarse a internet | `page/fields` secciones 7 y 9, `forms/reviewer-notes`, `forms/privacy`, `forms/legal` |
+| Opciones, teclas, guardado, conectarse a internet | `page/fields` secciones 7 y 9, `forms/reviewer-notes`, `forms/privacy`, `forms/legal`, `forms/system-requirements`, `launch/press-kit` |
 | Algo nuevo que destella, que da miedo o que suena a casino | `forms/content-survey`, `forms/mature`, `forms/reviewer-notes` |
 | Una frase de ella | `forms/content-survey`, `launch/press-kit`, `launch/posts`, `launch/devlogs`, `art/screenshots` |
-| Dónde termina la demo | las dos listas, paso 8, `launch/mails` números 1 y 3, `launch/devlogs` número 2, `launch/posts` números del 7 al 9 |
+| Dónde termina la demo, o qué pasa al juego completo | las dos listas, paso 8, `forms/privacy`, `launch/mails` números del 1 al 3, `launch/devlogs` números 2 y 3, `launch/posts` números del 7 al 10, `launch/announcement` |
 | Fecha de lanzamiento, fecha de la demo | las dos listas, todo lo de `launch/` |
 | Precio, descuento | las dos listas, `forms/prices`, todo lo de `launch/` |
-| Un idioma nuevo | `page/fields` sección 8, `about` y `short` nuevos, los textos de 54 logros, capturas, tráiler |
-| Tipografías o instrumentos | `forms/legal` sección 3, `forms/ai-notes` |
-| Cualquier cosa sobre IA | `forms/ai`, `forms/ai-notes`, `launch/mails`, `launch/press-kit`, `launch/posts` |
+| Un idioma nuevo | `page/fields` sección 8, `about` y `short` nuevos, los textos de 54 logros, capturas, tráiler, y donde se nombran los idiomas: `forms/reviewer-notes`, `launch/press-kit`, `launch/mails`, `launch/announcement` |
+| Tipografías o instrumentos | `forms/legal` sección 3, `forms/ai-notes`, `launch/press-kit` |
+| Cualquier cosa sobre IA | `forms/ai`, `forms/ai-notes`, `forms/reviewer-notes`, `launch/mails`, `launch/press-kit`, `launch/posts` |
 
 ## Lo que falta comprobar
 

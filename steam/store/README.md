@@ -63,21 +63,21 @@ The game is still being worked on. Left: what changes. Right: which files say so
 
 | What changes | Look here |
 |---|---|
-| How many lamps, tricks, stickers, house rules, strings, tariffs, deeds or endings there are | `page/about`, `page/short-variants`, `page/fields` section 2, `forms/reviewer-notes`, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts` |
-| The watts, or the number of nights and rounds | the same files and `art/screenshots` |
+| How many lamps, tricks, stickers, house rules, strings, tariffs, deeds, endings or sentences from her sleep there are | `page/about`, `page/short-variants`, `page/fields` section 2, `forms/reviewer-notes`, `forms/prices`, `art/screenshots`, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts` |
+| The watts, or the number of nights and rounds | the same files and `launch/devlogs` |
 | How long a run takes | `page/about`, `page/short-variants`, `page/fields`, `forms/prices`, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts`, both checklists step 3 |
 | A rule: what a lie means, the switch, the Blackout | `page/short`, `page/about`, `page/fields`, `forms/reviewer-notes`, everything in `launch/`, `art/screenshots` |
-| Something is gone: Tonight's string, the endless nights, the mouth you draw, the seven scenes | `page/about`, `page/fields`, `forms/content-survey`, `forms/reviewer-notes`, `launch/press-kit`, `launch/posts` |
+| Something is gone: Tonight's string, the endless nights, the mouth you draw, the seven scenes | `page/about`, `page/fields`, all `forms/` except the prices, `art/screenshots`, everything in `launch/`, both checklists step 8 |
 | Achievements | `page/fields` section 7, `forms/reviewer-notes`, `launch/press-kit`, both checklists step 7 |
-| Options, keys, saving, going online | `page/fields` sections 7 and 9, `forms/reviewer-notes`, `forms/privacy`, `forms/legal` |
+| Options, keys, saving, going online | `page/fields` sections 7 and 9, `forms/reviewer-notes`, `forms/privacy`, `forms/legal`, `forms/system-requirements`, `launch/press-kit` |
 | Something new flashes, frightens or sounds like a casino | `forms/content-survey`, `forms/mature`, `forms/reviewer-notes` |
 | A line she says | `forms/content-survey`, `launch/press-kit`, `launch/posts`, `launch/devlogs`, `art/screenshots` |
-| Where the demo ends | both checklists step 8, `launch/mails` numbers 1 and 3, `launch/devlogs` number 2, `launch/posts` numbers 7 to 9 |
+| Where the demo ends, or what moves into the full game | both checklists step 8, `forms/privacy`, `launch/mails` numbers 1 to 3, `launch/devlogs` numbers 2 and 3, `launch/posts` numbers 7 to 10, `launch/announcement` |
 | Release date, demo date | both checklists, everything in `launch/` |
 | Price, discount | both checklists, `forms/prices`, everything in `launch/` |
-| A new language | `page/fields` section 8, new `about` and `short`, the texts of 54 achievements, screenshots, trailer |
-| Fonts or instruments | `forms/legal` section 3, `forms/ai-notes` |
-| Anything about AI | `forms/ai`, `forms/ai-notes`, `launch/mails`, `launch/press-kit`, `launch/posts` |
+| A new language | `page/fields` section 8, new `about` and `short`, the texts of 54 achievements, screenshots, trailer, and where the languages are named: `forms/reviewer-notes`, `launch/press-kit`, `launch/mails`, `launch/announcement` |
+| Fonts or instruments | `forms/legal` section 3, `forms/ai-notes`, `launch/press-kit` |
+| Anything about AI | `forms/ai`, `forms/ai-notes`, `forms/reviewer-notes`, `launch/mails`, `launch/press-kit`, `launch/posts` |
 
 ## What nobody has seen in a finished build yet
 
