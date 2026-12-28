@@ -42,12 +42,12 @@ export const TARIFFS_TOGETHER = {
     'Una ronda menos cada noche, y 1 de polvo menos si la ganas.',
   ),
   lessWonOrLost: t(
-    'One round less every night. If you win it, 1 dust less. If not, two lamps less.',
-    'Una ronda menos cada noche. Si la ganas, 1 de polvo menos. Si no, dos lámparas menos.',
+    'One round less every night. If you win it, 1 dust less. If not, she takes two lamps.',
+    'Una ronda menos cada noche. Si la ganas, 1 de polvo menos. Si no, se lleva dos lámparas.',
   ),
   noFreeCard: t(
-    'No free card, and one round less every night. If you win it, 1 dust less. If not, two lamps less.',
-    'Sin carta gratis, y una ronda menos cada noche. Si la ganas, 1 de polvo menos. Si no, dos lámparas menos.',
+    'No free card, and one round less every night. If you win it, 1 dust less. If not, she takes two lamps.',
+    'Sin carta gratis, y una ronda menos cada noche. Si la ganas, 1 de polvo menos. Si no, se lleva dos lámparas.',
   ),
   onePart: t(
     'Only one part points at a word. On the last night she can take a quarter more.',
