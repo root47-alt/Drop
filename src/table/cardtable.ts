@@ -25,7 +25,7 @@ import { Voice } from './voice.ts';
 import type { Place } from './ways.ts';
 import { WordBubbles } from './wordbubbles.ts';
 
-/** She sits a little further away than in the old game, so that the string and the tube have room. */
+/** She sits a little further away than in the short scenes, so that the string and the tube have room. */
 const CAMERA = { x: 0, y: -18, zoom: 0.95 } as const;
 /** Above her hair in the picture of her sleep (sleeper.ts). */
 const OVER_HER_SLEEPING_HEAD: Place = [868, 232];

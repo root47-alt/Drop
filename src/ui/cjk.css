@@ -11,3 +11,4 @@ html:is(:lang(zh-Hans), :lang(ja)) .choice b { color: #d9155a; }
 html:is(:lang(zh-Hans), :lang(ja)) .whole { white-space: nowrap; }
 /* Places that were drawn around the small letters of one English word. */
 html:lang(zh-Hans) .tm-knob .tag i { top: 45px; font-size: 47px; } /* two signs on the paper of three words */
+html:lang(ja) .tm-options .plea.hurt { font-size: 64px; } /* the last sign was under the button */

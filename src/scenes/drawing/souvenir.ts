@@ -23,9 +23,9 @@ export async function showSouvenir(g: Game, mouth: Drawn): Promise<void> {
   const picture = await souvenirPicture(g, mouth, g.data.mouths.length);
   if (g.dir !== dir) return; // the player has left while it was being made
   const photoOfHer = h('div.tm-souvenir', null, picture);
-  const flash = h('div.tm-snap', { onanimationend: () => flash.remove() });
   snd.sfx('t_photo');
-  layer.append(flash, photoOfHer);
+  if (g.data.settings.flash) layer.append(flashOfTheCamera());
+  layer.append(photoOfHer);
   photoOfHer.animate([{ transform: 'translate(300px, -820px) rotate(24deg)' }, {}], {
     duration: 420,
     easing: 'cubic-bezier(.2,1.25,.4,1)',
@@ -42,6 +42,11 @@ export async function showSouvenir(g: Game, mouth: Drawn): Promise<void> {
     (part) => smooth(0, 1, part),
   );
   photoOfHer.remove();
+}
+
+function flashOfTheCamera(): HTMLElement {
+  const flash = h('div.tm-snap', { onanimationend: () => flash.remove() });
+  return flash;
 }
 
 async function lookAtIt(g: Game): Promise<void> {

@@ -21,7 +21,7 @@ export const OPTIONS = {
   atOnce: t('at once', 'ya'),
   sample: t('She speaks at this speed.', 'Ella habla a esta velocidad.'),
   /** Beside the key that hurries everything along while it is held. */
-  hurry: t('Hold it down and she hurries.', 'Mantenlo presionado y ella se apura.'),
+  hurry: t('Hold it down and she hurries.', 'Déjalo presionado y se apura.'),
 
   // ---- the four switches
   flashes: t('Flashes', 'Destellos'),
