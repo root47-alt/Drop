@@ -7,7 +7,8 @@ import type { LampId } from '../../src/rules/lamps.ts';
 import type { Part, Run } from '../../src/rules/model.ts';
 import { playInSteps, startInSteps, type Step } from '../../src/table/steps.ts';
 import { Choosing, type Planned } from '../../src/table/voice/choosing.ts';
-import { momentsIn, type Moment } from '../../src/table/voice/moments.ts';
+import type { Moment } from '../../src/table/voice/moment.ts';
+import { momentsIn } from '../../src/table/voice/moments.ts';
 import { roomFor } from '../../src/table/voice/room.ts';
 import { layCards, letPoint, tableWith, type CardName } from '../rules/table.ts';
 

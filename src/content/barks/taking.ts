@@ -168,6 +168,25 @@ export const toldYou: Barks = {
       say: t('Mommy only points because she LOVES you.~', 'Mami señala porque te QUIERE.~'),
       pose: BEAMING,
     },
+    { say: t('And Mommy pointed SLOWLY.', 'Y eso que Mami señaló DESPACIO.'), pose: SMUG },
+    {
+      say: t(
+        'Next time Mommy brings a SIGN. With an ARROW.',
+        'A la próxima Mami trae un LETRERO. Con FLECHA.',
+      ),
+      pose: STRICT,
+    },
+    {
+      say: t('Mommy tells the truth ONCE, and look at you.', 'Mami dice la verdad UNA vez, y mira.'),
+      pose: SMUG,
+    },
+    {
+      say: t(
+        'In one ear, out the other. That must be DRAFTY.',
+        'Por un oído te entra, por el otro te sale. Qué CORRIENTE.',
+      ),
+      pose: BLANK,
+    },
   ],
 };
 

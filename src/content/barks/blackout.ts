@@ -32,6 +32,11 @@ export const freeOne: Barks = {
       say: t('That was a sample.~ They come BIGGER.', 'Esa era una muestra.~ Las hay más GRANDES.'),
       pose: SMUG,
     },
+    {
+      say: t('Straight to it!~ Like a moth to a... ANYWAY.', '¡Directo!~ Como polilla a la... En FIN.'),
+      pose: SMUG,
+    },
+    { say: t('It says hello. Now put it BACK.', 'Te manda saludos. Ahora REGRÉSALA.'), pose: STRICT },
   ],
   giggly: [
     {
@@ -71,6 +76,13 @@ export const lostSmall: Barks = {
       say: t('Blow on it, sweetie. Maybe it comes BACK.', 'Sóplale, mi cielo. A lo mejor VUELVE.'),
       pose: SMUG,
     },
+    {
+      say: t(
+        'Mommy has lost bigger ones behind the SOFA.',
+        'A Mami se le han perdido más grandes detrás del SOFÁ.',
+      ),
+      pose: SMUG,
+    },
   ],
 };
 
@@ -97,6 +109,7 @@ export const lostSome: Barks = {
     },
     { say: t("And who's going to tell the LAMPS?", '¿Y quién les va a decir a las LÁMPARAS?'), pose: SMUG },
     { say: t('This is what happens when nobody LISTENS.~', 'Esto pasa por no hacer CASO.~'), pose: BEAMING },
+    { say: t("That was going to be Mommy's SUPPER.", 'Esa iba a ser la CENA de Mami.'), pose: BLANK },
   ],
 };
 
@@ -128,6 +141,14 @@ export const lostMuch: Barks = {
       say: t('It was so bright, sweetie. And so BRIEF.', 'Era tan brillante, mi cielo. Y tan BREVE.'),
       pose: BEAMING,
     },
+    {
+      say: t(
+        'That was a whole STREET, sweetie. With the shops.',
+        'Era una CALLE entera, mi cielo. Con todo y tiendas.',
+      ),
+      pose: LAUGHING,
+    },
+    { say: t('Your electricity meter just SIGHED.', 'Tu medidor de luz acaba de SUSPIRAR.'), pose: SMUG },
   ],
 };
 
@@ -151,6 +172,10 @@ export const lostEverything: Barks = {
         'eso era muchísimo. siéntate un momento. yo de aquí no me muevo.',
       ),
       pose: { ...SOFT, hands: 'heart' },
+    },
+    {
+      say: t('Mommy has to sit down. Mommy IS sitting.', 'Mami se tiene que sentar. Ya ESTÁ sentada.'),
+      pose: BLANK,
     },
   ],
 };
@@ -192,6 +217,10 @@ export const umbrella: Barks = {
     },
     {
       say: t("Careful with that! You'll poke a LAMP.", '¡Cuidado con eso! Vas a picar una LÁMPARA.'),
+      pose: STRICT,
+    },
+    {
+      say: t('An umbrella against MOMMY? How rude.', '¿Un paraguas contra MAMI? Qué grosería.'),
       pose: STRICT,
     },
   ],
