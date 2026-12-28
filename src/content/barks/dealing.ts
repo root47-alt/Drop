@@ -14,11 +14,11 @@ export const deal: Barks = {
       pose: STRICT,
     },
     {
-      say: t('Look both WAYS before you take one.~', 'Mira a los dos LADOS antes de tomar una.~'),
+      say: t('Look both WAYS before you take one.~', 'Voltea a los dos LADOS antes de agarrar una.~'),
       pose: SMUG,
     },
     {
-      say: t('All nice cards, sweetie. And one AUNT.', 'Puras cartas lindas, mi cielo. Y una TÍA.'),
+      say: t('All nice cards, sweetie. And one IN-LAW.', 'Puras cartas lindas, mi cielo. Y una SUEGRA.'),
       pose: SMUG,
     },
     {

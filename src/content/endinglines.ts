@@ -68,7 +68,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
     ],
     closer: t(
       'Fourth floor, across the street. They have a dimmer.',
-      'Cuarto piso, enfrente. Tienen luz regulable.',
+      'Cuarto piso, enfrente. Tienen dimmer.',
     ),
   },
   sleep: {
@@ -112,7 +112,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
         ),
         sound: 'wing_open',
       },
-      { write: t('is there an elevator?', '¿hay ascensor?') },
+      { write: t('is there an elevator?', '¿hay elevador?') },
       {
         tell: t(
           'There is, but it has a light in it. She takes the stairs, up to the roof.',
@@ -261,7 +261,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
       {
         tell: t(
           'She takes your blanket first. Then the string, once around everything, all eight lamps.',
-          'Primero se lleva tu cobija. Después la guirnalda, una vuelta alrededor de todo, con las ocho lámparas.',
+          'Primero se lleva tu cobija. Después la serie de luces, una vuelta alrededor de todo, con las ocho lámparas.',
         ),
         sound: 'cord',
       },

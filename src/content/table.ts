@@ -109,7 +109,10 @@ export const TABLE = {
   /** The number that an egg timer shows in this round. */
   stopAfter: t('This round: {n} pairs', 'Esta ronda: {n} pares'),
   /** A candle burns down. */
-  roundsLeft: t('Rounds left: {n}', 'Rondas que le quedan: {n}'),
+  roundsLeft: {
+    one: t('It burns for 1 more round', 'Le queda 1 ronda'),
+    many: t('It burns for {n} more rounds', 'Le quedan {n} rondas'),
+  },
   /** She has fallen asleep on the table: the night is won. */
   asleep: t('Out like a light!', '¡Se le fue la luz!'),
   overload: t('Overload x{n}', 'Sobrecarga x{n}'),

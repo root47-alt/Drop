@@ -34,7 +34,7 @@ export const LAMP_LINES: Record<LampForSale, T> = {
   sunrise: t('I never see the real one. I close late.', 'El de verdad nunca lo veo. Cierro tarde.'),
   saver: t("It saves. You pay. That's business.", 'El foco ahorra, tú pagas. Así es esto.'),
   fireflies: t('They have names. I forgot them.', 'Tienen nombre. Se me olvidaron.'),
-  candle: t("It burns down. I can't sell it twice.", 'Se consume. No lo puedo vender dos veces.'),
+  candle: t('It burns down. Then you need another one.', 'Se consume. Luego necesitas otra.'),
   taped: t('The tape was the expensive part.', 'Lo caro fue la cinta.'),
   fuse: t("It breaks so you don't have to.", 'Se rompe para que no te rompas tú.'),
   spark: t("Don't touch it. Eleven people did.", 'No lo toques. Once ya lo tocaron.'),
@@ -51,12 +51,12 @@ export const LAMP_LINES: Record<LampForSale, T> = {
   prism: t('White goes in. The rest costs extra.', 'Entra blanca. Lo demás va aparte.'),
   snail: t('It came by mail. On foot.', 'Llegó por correo. A pie.'),
   globe: t("Shake it. It's the only weather I sell.", 'Agítala. Es el único clima que vendo.'),
-  lantern: t('Paper and fire. What could happen.', 'Papel y fuego. Qué puede pasar.'),
+  lantern: t('Paper and fire. What could go wrong.', 'Papel y fuego. ¿Qué puede salir mal?'),
   dice: t('I rolled it for the price. You lost.', 'Tiré el dado por el precio. Perdiste.'),
   arrow: t('It pointed at my door for years. Nobody came.', 'Señaló mi puerta por años. No vino nadie.'),
   dollhouse: t('Small rooms. Big rent.', 'Cuartos chicos. Renta grande.'),
   cat: t('It sits where it wants. Also on the receipt.', 'Se sienta donde quiere. También en el recibo.'),
-  cuckoo: t('It says four. It has said four since May.', 'Dice que son las cuatro. Desde mayo.'),
+  cuckoo: t('It says ten. It has said ten since May.', 'Dice que son las diez. Desde mayo.'),
   ring: t('Everybody looks good in it. Even my bills.', 'Todos se ven bien con él. Hasta mis cuentas.'),
   pumpkin: t('It has teeth. The price does not bite.', 'Tiene dientes. El precio no muerde.'),
   microphone: t('Say something. No, not here.', 'Di algo. No, aquí no.'),
@@ -108,7 +108,7 @@ export const FUSE_LINE = t('Everybody forgets one. Once.', 'Todos se olvidan de 
 
 /** You sell him a lamp. */
 export const SELLING_LINES = [
-  t('Half. It has a past now.', 'La mitad. Ahora tiene un pasado.'),
+  t('About half. It has a past now.', 'Más o menos la mitad. Ahora tiene un pasado.'),
   t("I'll find it a quiet shelf.", 'Le voy a buscar una repisa tranquila.'),
   t('It was a good lamp. Now it is a cheap one.', 'Era una buena lámpara. Ahora es barata.'),
   t('No tears on the counter. The wood swells.', 'Sin llorar en el mostrador. La madera se hincha.'),
@@ -151,7 +151,10 @@ export const NOTE_LINES = [
 ];
 
 /** The very first evening. */
-export const FIRST_LINE = t('Evening. I sell light. I take dust.', 'Buenas. Vendo luz. Cobro en polvo.');
+export const FIRST_LINE = t(
+  'Evening. I sell light. I take wing dust.',
+  'Buenas. Vendo luz. Acepto polvo de ala.',
+);
 /** She was not dizzy enough, and one of your lamps went home with her. */
 export const SOBER_LINE = t(
   'Still awake? The lamps are fine. It must be her.',
@@ -165,8 +168,8 @@ export const WELCOME_LINES = [
   t('You again. Good. For me.', 'Otra vez tú. Qué bien. Para mí.'),
   t('She sleeps? Then we whisper. Whispering is free.', '¿Ya se durmió? Hablemos bajito. Eso es gratis.'),
   t('Still open. Barely.', 'Sigue abierto. Apenas.'),
-  t('Long week. Short receipts.', 'Semana larga. Recibos cortos.'),
-  t('That is good dust. I can smell it.', 'Ese polvo es del bueno. Se huele.'),
+  t('Long week. Good thing I charge by the lamp.', 'Semana larga. Menos mal que cobro por lámpara.'),
+  t('I heard your jar on the stairs.', 'Oí tu frasco desde la escalera.'),
   t('Touch what you like. Then pay for it.', 'Toca lo que quieras. Luego págalo.'),
 ];
 
@@ -178,6 +181,6 @@ export const NO_CREDIT_LINES = [
 ];
 export const STRING_FULL_LINE = t(
   'No free socket. I counted twice.',
-  'No hay enchufe libre. Los conté dos veces.',
+  'No hay sóquet libre. Los conté dos veces.',
 );
 export const POCKETS_FULL_LINE = t('Three pockets. All of them full.', 'Tres bolsillos. Todos llenos.');

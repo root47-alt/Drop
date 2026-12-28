@@ -69,7 +69,7 @@ export const mouth: Barks = {
 export const eyes: Barks = {
   cool: [
     {
-      say: t('Eyes! We practiced this in the SPOON!', '¡Ojos! ¡Esto lo ensayamos en la CUCHARA!'),
+      say: t('Eyes! We practiced this in the SPOON!', '¡Ojos! ¡Esto lo ensayamos frente a la CUCHARA!'),
       pose: STRICT,
     },
     {
