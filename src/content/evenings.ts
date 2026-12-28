@@ -301,7 +301,7 @@ export const evenings: EveningScript[] = [
       { kind: 'sweet', t: t("Blinding. I'm typing by feel.", 'Cegadora. Escribo a tientas.'), do: { att: 1 }, back: [
         t("That's NINE votes for blinding! Eight are MINE!", '¡Ya van NUEVE votos por cegadora! ¡Ocho son MÍOS!'),
         t('Careful, lampy! Text Mommy when you get HOME.~', '¡Con cuidado, lamparita! Avísale a Mami cuando llegues a CASA.~'),
-        t("@nolights: they're home. i can see the toaster", '@nolights: está en su casa. desde aquí veo la tostadora'),
+        t("@nolights: they're home. i can see the toaster", '@nolights: está en su casa. desde aquí veo el tostador'),
       ] },
       { kind: 'excuse', t: t('It depends on the angle.', 'Depende del ángulo.'), do: {}, back: [
         t("WHICH angle? I'm moving IN.", '¿QUÉ ángulo? Me mudo AHÍ.'),
@@ -450,7 +450,7 @@ export const evenings: EveningScript[] = [
         t("You didn't take the case. We respect that.", 'No quisiste la vitrina. Lo respetamos.'),
         t('One bug zapper. Silent. The neighbors will not hear a thing.', 'Una lámpara antiinsectos. Silenciosa. Los vecinos no van a oír nada.'),
       ],
-      offer: t('Buy the bug zapper', 'Comprar la lámpara antiinsectos'), cost: 3, ending: 'bzzt', no: t('Our apologies. We also sell toasters.', 'Mil disculpas. También vendemos tostadoras.'),
+      offer: t('Buy the bug zapper', 'Comprar la lámpara antiinsectos'), cost: 3, ending: 'bzzt', no: t('Our apologies. We also sell toasters.', 'Mil disculpas. También vendemos tostadores.'),
     },
     write: [
       { if: { again: true },

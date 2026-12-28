@@ -55,7 +55,7 @@ export const night1: NightScript = {
   ],
   before: [null, [
     { fx: 'toast' }, { pose: { body: 'sit', eyes: 'wide', look: 'window', ant: 'up' } },
-    { tell: t("In the kitchen the toast pops up. You had forgotten about it. She hadn't.", 'En la cocina salta el pan. A ti ya se te había olvidado. A ella no.') },
+    { tell: t("In the kitchen the toast pops up. You had forgotten about it. She hadn't.", 'En la cocina salta el tostador. A ti ya se te había olvidado. A ella no.') },
     { fx: 'plate' },
     { if: { again: true },
       then: [{ say: t("Is that TOAST? Last week's was a nine. Start at the edges.", '¿Eso es PAN TOSTADO? El de la semana pasada fue un nueve. Empieza por los bordes.'), pose: { body: 'lean', eyes: 'wide', mouth: 'smile', ant: 'up', wings: 'calm' } }],
@@ -166,7 +166,7 @@ export const night1: NightScript = {
       { say: t("Mommy isn't ANGRY. Mommy's disappointed. The LAMP is angry.", 'Mami no está ENOJADA. Está decepcionada. La enojada es la LÁMPARA.'), pose: { eyes: 'sad', mouth: 'smile', ant: 'droop', wings: 'calm' } },
       { say: t('The LAMP would have taken the other one. The lamp is nice.', 'La LÁMPARA habría elegido la otra. Ella sí es amable.'), pose: { body: 'turn', eyes: 'away', mouth: 'pout', ant: 'droop' } },
       { say: t('Oh, THAT one? It suits you. Very BEIGE.', 'Ah, ¿ESA? Te queda bien. Muy BEIGE.'), pose: { eyes: 'wide', mouth: 'smile', ant: 'flat', wings: 'droop' } },
-      { say: t('The TOASTER never does this to me.~ LOVE you, toaster!', 'La TOSTADORA nunca me hace esto.~ ¡TE QUIERO, tostadora!'), pose: { body: 'back', eyes: 'away', mouth: 'pout', ant: 'droop', wings: 'fold' } },
+      { say: t('The TOASTER never does this to me.~ LOVE you, toaster!', 'El TOSTADOR nunca me hace esto.~ ¡TE QUIERO, tostador!'), pose: { body: 'back', eyes: 'away', mouth: 'pout', ant: 'droop', wings: 'fold' } },
     ],
     called: [
       { of: 'mouth', say: t("That was the lipstick. It's still WET.", 'Fue el labial. Todavía está FRESCO.'), pose: { eyes: 'wide', mouth: 'wobble', ant: 'twitch', wings: 'fold' } },

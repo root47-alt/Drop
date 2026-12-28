@@ -52,7 +52,7 @@ export const night2: NightScript = {
   ],
   before: [null, [
     { fx: 'flicker' },
-    { tell: t('The lamp and the string share one old socket. It quits.', 'La lámpara y las lucecitas comparten un enchufe viejo. El enchufe renuncia.') },
+    { tell: t('The lamp and the string share one old socket. It quits.', 'La lámpara y las lucecitas comparten un contacto viejo. El contacto renuncia.') },
     { fx: 'power-off' }, { fx: 'silence' },
     { pose: { body: 'sit', eyes: 'calm', stare: true, mouth: 'flat', ant: 'calm', wings: 'calm' }, ms: 500 },
     { tell: t('Dark. Her wings stop. One finger moves through the dust on the table.', 'Oscuridad. Sus alas se detienen. Un dedo se mueve por el polvo de la mesa.') },
@@ -67,7 +67,7 @@ export const night2: NightScript = {
     { ask: [
       { t: t('You wrote that I have a face.', 'Escribiste que tengo cara.'), then: [{ say: t("EVERYBODY has a face. Don't let it go to your head.", 'TODO el mundo tiene cara. Que no se te suba a la cabeza.'), pose: { eyes: 'away', mouth: 'pout', ant: 'up', wings: 'fold' } }] },
       { t: t('You looked calm.', 'Te veías tranquila.'), do: { trust: 1 }, then: [{ say: t('Calm? I was FROZEN with terror. Look at me shake.', '¿Tranquila? Estaba PARALIZADA de terror. Mira cómo tiemblo.'), pose: { eyes: 'calm', mouth: 'wobble', ant: 'calm', wings: 'calm' } }] },
-      { t: t('Unplug it again?', '¿La desconecto otra vez?'), then: [
+      { t: t('Unplug it again?', '¿Desconecto la lámpara otra vez?'), then: [
         { say: t("Don't you DARE.", 'Ni se te OCURRA.'), pose: { eyes: 'away', mouth: 'open', ant: 'up', wings: 'open' } },
         { tell: t('Her foot is on the cable.', 'Está pisando el cable.') },
       ] },
@@ -120,7 +120,7 @@ export const night2: NightScript = {
       ] },
     ] },
     { say: t("SIXTH floor.~ The ground one doesn't count. Mommy's LEARNING.", 'SEXTO piso.~ La planta baja no cuenta. Mami está APRENDIENDO.'), pose: { body: 'back', eyes: 'happy', mouth: 'smile', ant: 'right', wings: 'open' } },
-    { say: t('LOVE you, lamp!~ The one with the plug! Not the one with the FACE!', '¡TE QUIERO, lámpara!~ ¡La del enchufe! ¡No la de la CARA!'), pose: { body: 'lean', eyes: 'wide', look: 'lamp', mouth: 'grin', ant: 'twitch', wings: 'flap', blush: 0.7 } },
+    { say: t('LOVE you, lamp!~ The one with the plug! Not the one with the FACE!', '¡TE QUIERO, lámpara!~ ¡La del cable! ¡No la de la CARA!'), pose: { body: 'lean', eyes: 'wide', look: 'lamp', mouth: 'grin', ant: 'twitch', wings: 'flap', blush: 0.7 } },
     { fx: 'pat' },
     { tell: t('She pats the lamp goodbye. The lamp is further left.', 'Se despide de la lámpara con dos palmaditas. La lámpara está más a la izquierda.') },
     { fx: 'window-open' }, { pose: { body: 'gone' }, ms: 700 }, { fx: 'wind' },
