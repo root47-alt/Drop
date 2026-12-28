@@ -103,5 +103,5 @@ export function showDeedNote(g: Game, deed: DeedId): void {
 /** One of these papers hangs there, or waits for its turn. */
 export const isDeedNoteUp = (g: Game): boolean => !!notesOf.get(g.dir)?.isBusy;
 
-/** The page of the result tells everything itself. */
+/** The run is over. Its bill lists everything that it has brought, so no paper has to hang in front of it. */
 export const takeDeedNotesAway = (g: Game): void => notesOf.get(g.dir)?.clear();

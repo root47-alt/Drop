@@ -17,7 +17,7 @@ import { askForChoice } from './asking.ts';
 import { CardTable } from './cardtable.ts';
 import { showEnding } from './ending.ts';
 import type { BillFacts } from './frame/bill.ts';
-import { showDeedNote } from './frame/deednote.ts';
+import { showDeedNote, takeDeedNotesAway } from './frame/deednote.ts';
 import type { AfterRun } from './frame/nextbuttons.ts';
 import { freshSeed } from './freshnights.ts';
 import { keepOnThePhoto, paintHerMouth, putOnFreshLipstick } from './hermouth.ts';
@@ -162,6 +162,7 @@ async function playUntilTheEnd(table: CardTable): Promise<void> {
   const { g } = table;
   for (;;) {
     await playNights(table);
+    takeDeedNotesAway(g);
     const plan = g.data.profile.running?.plan ?? planOf(table.run);
     const facts = settleUp(table);
     if (facts.news.ending.isNew && isPlayed(table)) await showEnding(g, facts.news.ending.id);
