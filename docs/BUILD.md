@@ -176,7 +176,7 @@ Three pages show single things while `npm run dev` is running: `lab.html` (Lumi 
 ## 9. The free demo
 
 `npm run build:demo` builds with `--mode demo`. Everything about it stands in four places:
-- `src/demo.ts`: `DEMO` is true in the demo, `openStore()` opens the page of the full game. Files that Node reads directly (rules, content) must not import it.
+- `src/demo.ts`: `DEMO` is true in the demo, `openStore()` opens the page of the full game. For the tools and the robots, which run under Node, it is never the demo.
 - `src/content/demo.ts`: what the demo says about itself.
 - `tools/demo.ts`: a part of the build that takes texts, pictures and sounds out of the files, so that nobody finds in the demo what is not in it. The build stops if something that has been taken out turns up in the finished files.
 - `steam/README.md`, `electron/edition.cjs`: its own program, its own number on Steam, its own save folder.
