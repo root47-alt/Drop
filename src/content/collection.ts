@@ -34,8 +34,8 @@ export const DEVELOPING = {
       'Un final por partida. Este espera a que ganes otra vez.',
     ),
     'stayed up': t(
-      'One ending per run. This one waits until you win and stay up again.',
-      'Un final por partida. Este espera a que ganes y te quedes otra vez.',
+      'One ending per run. This one waits until you win and play the endless nights again.',
+      'Un final por partida. Este espera a que ganes y juegues otra vez las noches sin fin.',
     ),
   },
 };

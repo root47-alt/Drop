@@ -6,7 +6,7 @@ import type { Doubt } from './doubt.ts';
 import type { Duel } from './duel.ts';
 import { tooEarly } from './notnow.ts';
 import type { Spots } from './spots.ts';
-import { beside, middleOf, rowsFrom, type OnTheTable } from './walking.ts';
+import { beside, middleOf, onlyChoices, rowsFrom, type OnTheTable } from './walking.ts';
 
 /** What the table waits for just now (asking.ts). */
 export interface Waiting {
@@ -49,7 +49,7 @@ export class Keys {
     const { pockets, meter } = this.table.hud;
     const { cards, lamps, pictures, around } = this.waiting.spots;
     const { words, parts, gifts } = this.waiting.duel ?? { words: cards, parts: [], gifts: [] };
-    return {
+    const all = {
       around,
       lamps,
       gifts: gifts.map((socket) => lamps[socket]),
@@ -59,6 +59,13 @@ export class Keys {
       parts,
       pictures,
     };
+    return this.stopsAtTheEnd ? onlyChoices(all) : all;
+  }
+
+  /** Whoever holds an arrow down wants to get to the switch or to the last card, and not past them. */
+  private get stopsAtTheEnd(): boolean {
+    const { table, waiting, nav } = this;
+    return table.g.input.repeats && !waiting.spots.explaining.some((thing) => thing === nav.el);
   }
 
   private stepBack(): void {
@@ -67,9 +74,10 @@ export class Keys {
   }
 
   private stepAside(towards: Dir): boolean {
-    const next = this.waiting.doubt.isOpen ? undefined : beside(this.nav.el, towards, this.onTheTable);
-    if (next && this.nav.open(next)) this.nav.focus(next);
-    return this.nav.el === next;
+    const others = this.waiting.doubt.isOpen ? [] : beside(this.nav.el, towards, this.onTheTable);
+    const next = others.find((thing) => this.nav.open(thing));
+    if (next) this.nav.focus(next);
+    return !!next;
   }
 
   /**

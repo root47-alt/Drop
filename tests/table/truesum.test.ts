@@ -1,7 +1,8 @@
 /** The number at the switch is what the switch sends, however many lamps have their word in the last moment. */
 import { describe, expect, it } from 'vitest';
+import { LAMP_IDS, lampKind } from '../../src/rules/lamps.ts';
 import { trueSum } from '../../src/table/truesum.ts';
-import { flip, tableWith, wattsIn } from '../rules/table.ts';
+import { flip, loseRound, tableWith, wattsIn } from '../rules/table.ts';
 
 function charged(...[lamps, volts, amps]: [Parameters<typeof tableWith>[0], number, number]) {
   const run = tableWith(lamps);
@@ -55,6 +56,14 @@ describe('the sum at the switch', () => {
 
   it('is nothing as long as there is nothing on the meter', () => {
     expect(trueSum(charged(['disco'], 0, 1))).toEqual({ watts: 0, head: 0, gain: null, sockets: [] });
+  });
+
+  it('is what a glass fuse saves half of, whatever hangs beside it', () => {
+    for (const lamp of LAMP_IDS.filter((id) => 'switch' in lampKind(id).on)) {
+      const run = charged(['fuse', lamp], 7, 5);
+      const { watts } = trueSum(run);
+      expect(wattsIn(loseRound(run)), lamp).toBe(Math.ceil(watts / 2));
+    }
   });
 
   it('leaves the run as it is', () => {

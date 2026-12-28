@@ -63,6 +63,11 @@ export class Looking {
     if (!this.table.lessons.isOpen) this.tips.thing(paperAbout(thing, this.table));
   }
 
+  /** You press something that can only say what it is, and its paper nods. */
+  nod(): void {
+    if (this.tips.nod()) this.table.sounds.lookAtCard();
+  }
+
   atPicture(id: PictureId): void {
     const { partners, run, sounds } = this.table;
     const picture = run.pictures.find((one) => one.id === id)!;

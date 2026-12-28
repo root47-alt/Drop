@@ -25,6 +25,13 @@ export interface OnTheTable<Thing> {
   pictures: readonly Thing[];
 }
 
+/** The same table without the things that only say what they are. */
+export const onlyChoices = <Thing>(table: OnTheTable<Thing>): OnTheTable<Thing> => ({
+  ...table,
+  around: { up: [], left: [], right: [] },
+  pictures: [],
+});
+
 /** Everything in a column has a row of its own. */
 const column = <Thing>(things: readonly Thing[]): Thing[][] => things.map((thing) => [thing]);
 
@@ -50,18 +57,21 @@ export function rowsFrom<Thing>(at: Thing | null, table: OnTheTable<Thing>): Thi
 export const middleOf = (length: number, towards?: Dir): number =>
   Math.floor((towards === 'left' ? length - 1 : length) / 2);
 
-/** The row ends here, but something else lies on this side. */
-export function beside<Thing>(at: Thing | null, towards: Dir, table: OnTheTable<Thing>): Thing | undefined {
+/** The row ends here, but something else lies on this side: the first one of these that can be reached. */
+export function beside<Thing>(at: Thing | null, towards: Dir, table: OnTheTable<Thing>): readonly Thing[] {
   const { around, tricks, middle, lever, parts } = table;
   const isAt = (things: readonly Thing[]): boolean => things.some((thing) => thing === at);
+  const lowest = (way: Way): readonly Thing[] => around[way].slice(-1);
   if (towards === 'left') {
-    if (at === middle[0]) return parts[0] ?? around.left.at(-1);
-    if (at === tricks[0] || isAt(around.right)) return middle.at(-1);
+    if (at === middle[0]) return [...parts, ...lowest('left')];
+    if (isAt(parts)) return lowest('left');
+    if (at === tricks[0]) return middle.slice(-1);
+    if (isAt(around.right)) return [lever, ...middle.slice(-1)];
   }
   if (towards === 'right') {
-    if (at === middle.at(-1)) return tricks[0] ?? around.right.at(-1);
-    if (at === lever || at === tricks.at(-1)) return around.right.at(-1);
-    if (isAt(parts) || isAt(around.left)) return middle[0];
+    if (at === middle.at(-1)) return [...tricks, ...lowest('right')];
+    if (at === lever || at === tricks.at(-1)) return lowest('right');
+    if (isAt(parts) || isAt(around.left)) return middle;
   }
-  return undefined;
+  return [];
 }

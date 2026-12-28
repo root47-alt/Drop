@@ -43,9 +43,9 @@ export const STRINGS = {
   },
   savings: {
     name: t('SAVINGS', 'AHORROS'),
-    text: t('One warm bulb, and 10 dust in a jar.', 'Un foco cálido y 10 de polvo en un frasco.'),
+    text: t('One warm bulb, and 8 dust in a jar.', 'Un foco cálido y 8 de polvo en un frasco.'),
     lamps: ['warm'],
-    dust: 10,
+    dust: 8,
     deed: 'collector',
   },
   gossip: {
@@ -71,21 +71,22 @@ export const STRINGS = {
   shortCord: {
     name: t('SHORT CORD', 'CABLE CORTO'),
     text: t(
-      'Only four sockets, but five rounds a night.',
-      'Solo cuatro sóquets, pero cinco rondas por noche.',
+      'Only four sockets, but five rounds a night. She can take half as much light.',
+      'Solo cuatro sóquets, pero cinco rondas por noche. Ella aguanta la mitad de la luz.',
     ),
     lamps: ['warm', 'warm'],
     sockets: 4,
     rounds: 5,
+    limit: 0.5,
     deed: 'hardTariff',
   },
   jumpStart: {
     name: t('JUMP START', 'PASAR CORRIENTE'),
     text: t(
-      'A battery lamp, a spark bulb and a glass fuse.',
-      'Una lámpara de pilas, un foco chispa y un fusible de vidrio.',
+      'A battery lamp, a glass fuse and a red bulb.',
+      'Una lámpara de pilas, un fusible de vidrio y un foco rojo.',
     ),
-    lamps: ['battery', 'spark', 'fuse'],
+    lamps: ['battery', 'fuse', 'red'],
     deed: 'blackouts',
   },
 } satisfies Record<string, StringKind>;

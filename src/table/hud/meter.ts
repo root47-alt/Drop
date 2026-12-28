@@ -226,10 +226,11 @@ export class ChargeMeter {
     this.g.world.shake(0.7);
   }
 
-  /** The room that the numbers take just now. A paper hangs beside it: it covers no number, and as little of her as possible. */
+  /** The room that the numbers take just now. A paper hangs beside or above it: it covers no number, and as little of her as possible. */
   get room(): Box {
-    const lines = [this.charge, this.sum, this.missing].map((line) => boxOf(this.g, line));
-    return { ...boxOf(this.g, this.el), left: Math.min(...lines.map(({ left }) => left)) };
+    const lines = [this.row, this.charge, this.sum, this.missing].map((line) => boxOf(this.g, line));
+    const left = Math.min(...lines.map((line) => line.left));
+    return { ...boxOf(this.g, this.el), left, top: lines[0].top };
   }
 
   /** Where volts and amps land, on the stage. */

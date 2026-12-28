@@ -113,6 +113,12 @@ export class Tips {
     return button;
   }
 
+  /** The paper gives a nod. Answers false if none is open. */
+  nod(): boolean {
+    this.paper?.animate([{ translate: '0 8px' }, {}], { duration: 180, easing: 'ease-out' });
+    return !!this.paper;
+  }
+
   hide(): void {
     this.paper?.remove();
     this.paper = null;

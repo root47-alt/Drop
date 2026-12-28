@@ -141,6 +141,13 @@ describe('every deed counts what it says', () => {
     ]);
   });
 
+  it('a lost round counts with the last word of every lamp, like the number at the switch', () => {
+    const run = tableWith(['candle']);
+    run.table.meter = { volts: 100, amps: 10 };
+    loseRound(run);
+    expect(progress('bigLoss', run)).toBe(3000);
+  });
+
   it('jackpots, and a night without a caught lie', () => {
     const run = tableWith([]);
     layCards(run, 'cat', 'blackout');
