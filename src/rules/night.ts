@@ -29,18 +29,18 @@ const DUST_FOR_AN_UNUSED_ROUND = 1;
 const DUST_FROM_HER_WINGS = 4;
 /** So many times over what she can take, and the dust it shakes out of her wings: there is always a next goal, and it is worth a risk. */
 const OVERLOAD: readonly { times: number; dust: number }[] = [
-  { times: 2, dust: 2 },
-  { times: 3, dust: 4 },
-  { times: 5, dust: 7 },
-  { times: 8, dust: 10 },
-  { times: 12, dust: 14 },
-  { times: 20, dust: 18 },
-  { times: 30, dust: 23 },
-  { times: 50, dust: 28 },
-  { times: 100, dust: 34 },
-  { times: 200, dust: 40 },
-  { times: 500, dust: 50 },
-  { times: 1000, dust: 60 },
+  { times: 2, dust: 1 },
+  { times: 3, dust: 2 },
+  { times: 5, dust: 4 },
+  { times: 8, dust: 6 },
+  { times: 12, dust: 8 },
+  { times: 20, dust: 10 },
+  { times: 30, dust: 12 },
+  { times: 50, dust: 14 },
+  { times: 100, dust: 16 },
+  { times: 200, dust: 18 },
+  { times: 500, dust: 20 },
+  { times: 1000, dust: 22 },
 ];
 export const OVERLOAD_STEPS: readonly number[] = OVERLOAD.map(({ times }) => times);
 
@@ -81,10 +81,9 @@ function roundly(watts: number): number {
 
 export function startNight(session: Session): void {
   const { run, tell } = session;
-  const daring = run.again ? 0 : payFor(run.tomorrow);
-  const paid = isLastNight(run) ? 0 : daring;
+  const paid = isLastNight(run) || run.again ? 0 : payFor(run.tomorrow);
   run.dust += paid;
-  if (daring) run.stats.paidNotes++;
+  if (paid && run.night > 0) run.stats.paidNotes++; // nobody chooses what stands on the first night
   run.shop = null;
   run.tonight = run.tomorrow;
   run.tomorrow = [];

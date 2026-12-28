@@ -48,7 +48,7 @@ The first time a player reaches a night, a short scene shows how she comes in: h
 | 1 | Something taps on the glass. She has come for the lamps; you come with them. |
 | 2 | Toast. "And the butter? What is the BUTTER doing?" |
 | 3 | Her foot finds the plug. In the dark she writes instead of talking, and she writes the truth. |
-| 4 | Rain. She knocks from inside your wardrobe with a smile that has run, and you paint her a new one. She wears it for that night. |
+| 4 | Rain. She knocks from inside your wardrobe with a smile that has run, and you paint her a new one. She wears it until the week is over, also in the last picture. |
 | 5 | She has been on the ceiling for a while. |
 | 6 | No power. A birthday candle, and a Lumi without a mouth. |
 | 7 | The lamps are off. She comes anyway, with the whole moon behind her, and asks first. |

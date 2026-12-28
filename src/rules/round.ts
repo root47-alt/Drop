@@ -102,7 +102,7 @@ function dealFan(run: Run): Card[] {
     PICTURES_IN_HER_FAN,
   );
   const fan: Card[] = inFan.map((picture) => ({ picture, open: stickerOf(run, picture) === 'corner' }));
-  const moreOpenCards = (isTonight(run, 'fullMoon') ? 1 : 0) + (isLit(run, 'keyhole') ? 1 : 0);
+  const moreOpenCards = (isTonight(run, 'fullMoon') ? 1 : 0) + (isLit(run, 'keyhole') ? 2 : 0);
   for (const card of pickSome(run.random, fan, moreOpenCards)) card.open = true;
   const blackouts = isTonight(run, 'twoBlackouts') ? 2 : 1;
   for (let n = 0; n < blackouts; n++) fan.push({ picture: null, open: false });
@@ -193,7 +193,7 @@ function countPair(session: Session, picture: Picture, how: Occasion): void {
   const times =
     round.magic.nextPairCounts +
     (sticker === 'bell' ? 1 : 0) +
-    (round.pairs === 4 ? strengthOf(run, 'toast') : 0) +
+    (round.pairs === 4 ? 2 * strengthOf(run, 'toast') : 0) +
     (run.pairsTonight % 3 === 0 ? strengthOf(run, 'cuckoo') : 0);
   round.magic.nextPairCounts = 1;
   for (let nth = 1; nth <= times; nth++) {
@@ -380,7 +380,7 @@ function loseRound(session: Session): void {
   const saved = round.magic.safe || hasFuse ? Math.ceil(watts / 2) : 0;
   run.lostTonight++;
   run.stats.lostRounds++;
-  run.stats.biggestLoss = Math.max(run.stats.biggestLoss, watts - saved);
+  run.stats.biggestLoss = Math.max(run.stats.biggestLoss, watts);
   tell({ type: 'charge lost', saved });
   fire(session, 'lost');
   if (!hasFuse) putOutKissedLamps(session);

@@ -5,13 +5,13 @@ import type { Event, Run } from '../../rules/model.ts';
 import type { CardTable } from '../cardtable.ts';
 import { pointAtWords } from '../pointing.ts';
 import { HER_HAND } from '../ways.ts';
+import { tellHowItEnded } from './verdict.ts';
 
 type EventOf<Type extends Event['type']> = Extract<Event, { type: Type }>;
 
 const BUBBLES_MS = 260;
 const NEXT_FLAKE_MS = 110;
 const SAID_MS = 420;
-const VERDICT_MS = 700;
 
 /** She asks: mine or yours? If you have just given her a lamp, she thinks again, and only the tags change. */
 export async function askForAWord(
@@ -42,7 +42,8 @@ async function openBubbles({ g, fan, sounds, words }: CardTable): Promise<void> 
 
 /** Dust loosens every tongue: one more part of her points at a word. */
 export async function payAPart(table: CardTable, { claim, dust }: EventOf<'bribe'>, run: Run): Promise<void> {
-  const { mood } = table;
+  const { mood, voice } = table;
+  voice.hush(); // the new tag may hang where her words stand
   await giveDust(table, dust);
   await pointAtWords(table, [claim], run);
   mood.light([]);
@@ -66,17 +67,15 @@ export async function hearYourWord(
   { word, works, claims }: EventOf<'word'>,
   run: Run,
 ): Promise<void> {
-  const { g, hud, mood, partners, sounds, words } = table;
+  const { g, hud, mood, sounds, words } = table;
   hud.say(null);
   words.say(word, claims);
   if (word) sounds.say(word);
   hud.slips.spend(claims, run.table.magic);
   await g.wait(SAID_MS);
   sounds.word(works);
-  hud.floats.verdict(g.tr(works ? TABLE.itWorked : TABLE.itDidNot));
   if (works) mood.sulk();
   else mood.triumph();
-  await g.wait(VERDICT_MS);
+  await tellHowItEnded(table, works ? TABLE.itWorked : TABLE.itDidNot);
   words.close();
-  partners.duck(false);
 }

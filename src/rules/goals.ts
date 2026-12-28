@@ -40,6 +40,10 @@ export function goalsOf(profile: Profile, run: Run | null): Goal[] {
   return (ofThisRun ?? nextGoals(profile)).map((deed) => goalOf(deed, profile, run));
 }
 
+/** The goals of a run with this plan, before it begins. */
+export const goalsAhead = (profile: Profile, plan: Plan): Goal[] =>
+  goalsFor(profile, plan).map((deed) => goalOf(deed, profile, null));
+
 function goalOf(deed: DeedId, profile: Profile, run: Run | null): Goal {
   const need = deedKind(deed).goal;
   const isReached = profile.deeds.includes(deed);

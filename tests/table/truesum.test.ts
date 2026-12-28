@@ -17,7 +17,7 @@ describe('the sum at the switch', () => {
 
   it('counts the lamps that multiply only then, and says which ones', () => {
     const run = charged(['gold', 'siren', null, 'disco'], 4, 2);
-    run.table.caught = ['mouth', 'mouth', 'mouth', 'eyes'];
+    run.table.caught = ['mouth', 'mouth', 'eyes', 'eyes', 'wings'];
     const { watts, times, sockets } = trueSum(run);
     expect(watts).toBe(4 * 2 * times!);
     expect(times).toBeGreaterThan(1);
@@ -28,7 +28,7 @@ describe('the sum at the switch', () => {
   it('says no factor if it is not a whole number', () => {
     const run = charged(['piggy'], 4, 3);
     run.dust = 1;
-    expect(trueSum(run)).toMatchObject({ watts: 4 * 5, times: null, sockets: [0] });
+    expect(trueSum(run)).toMatchObject({ watts: 4 * 7, times: null, sockets: [0] });
   });
 
   it('is nothing as long as there is nothing on the meter', () => {

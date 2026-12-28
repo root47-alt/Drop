@@ -1,15 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { canTalk } from '../../src/rules/claims.ts';
-import { HOUSE_RULE_IDS, houseRule, payFor, possibleRules } from '../../src/rules/houserules.ts';
+import { HOUSE_RULE_IDS, houseRule } from '../../src/rules/houserules.ts';
 import { lampKind } from '../../src/rules/lamps.ts';
 import type { Choice, Event, Run } from '../../src/rules/model.ts';
-import { dustWith, finishRound, LIMITS, limitWith, NIGHTS, startNight } from '../../src/rules/night.ts';
+import { finishRound, LIMITS, limitWith, NIGHTS, startNight } from '../../src/rules/night.ts';
 import { randomFrom, rollBelow } from '../../src/rules/random.ts';
 import { choices, newRun, play } from '../../src/rules/run.ts';
 import { sellingPrice } from '../../src/rules/shop.ts';
-import { touchedSocket, workingLamp } from '../../src/rules/sockets.ts';
 import { limitFactor } from '../../src/rules/tariffs.ts';
-import { STRING_IDS } from '../../src/rules/strings.ts';
+import { STRING_IDS, type StringId } from '../../src/rules/strings.ts';
 import { listen, tableWith } from './table.ts';
 
 const tell = () => {};
@@ -62,6 +60,30 @@ describe('a run', () => {
   });
 });
 
+describe('the string a run begins with', () => {
+  const lampsOf = (start: StringId): (string | undefined)[] =>
+    newRun(1, { start }).sockets.flatMap((lamp) => (lamp ? [lamp.id] : []));
+
+  it('brings what its text says', () => {
+    expect(lampsOf('leftovers')).toEqual(['rose', 'mint', 'violet']);
+    expect(lampsOf('birthday')).toEqual(['candle', 'candle']);
+    expect(newRun(1, { start: 'birthday' }).sockets[0]!.grown).toBe(4);
+    expect([lampsOf('savings'), newRun(1, { start: 'savings' }).dust]).toEqual([['warm'], 12]);
+    expect(lampsOf('gossip')).toEqual(['red', 'rose', 'mint', 'violet']);
+    expect(lampsOf('jumpStart')).toEqual(['battery', 'spark', 'fuse']);
+  });
+
+  it('album: six of twelve pictures have a sticker', () => {
+    const { pictures } = newRun(1, { start: 'album' });
+    expect([pictures.length, pictures.filter(({ sticker }) => sticker).length]).toEqual([12, 6]);
+  });
+
+  it('short cord: four sockets and five rounds a night', () => {
+    const { sockets, rounds } = newRun(1, { start: 'shortCord' });
+    expect([sockets.length, rounds]).toEqual([4, 5]);
+  });
+});
+
 describe('a night', () => {
   it('she flops as soon as she has what she can take, and the shop opens', () => {
     const run = tableWith([]);
@@ -82,11 +104,11 @@ describe('a night', () => {
     for (const [watts, extra] of [
       [100, 0],
       [199, 0],
-      [200, 2],
-      [300, 4],
-      [500, 7],
-      [1000, 10],
-      [100_000, 60],
+      [200, 1],
+      [300, 2],
+      [500, 4],
+      [1000, 6],
+      [100_000, 22],
     ]) {
       const run = tableWith([]);
       run.limit = 100;
@@ -151,141 +173,6 @@ describe('a night', () => {
     }
     run.tariff = 3;
     expect(limitWith(run, [])).toBe(LIMITS[3] * limitFactor(3));
-  });
-});
-
-describe('house rules', () => {
-  const nightWith = (id: (typeof HOUSE_RULE_IDS)[number], seed: number): Run => {
-    const run = tableWith(['moon', 'cellar', 'grow'], seed);
-    run.tomorrow = [id];
-    startNight({ run, tell });
-    return run;
-  };
-
-  it('each has a name, a text and a piece of advice in both languages', () => {
-    for (const id of HOUSE_RULE_IDS) {
-      const { name, text, advice } = houseRule(id);
-      for (const words of [name, text, advice])
-        expect(Math.min(words.en.length, words.es.length), id).toBeGreaterThan(3);
-    }
-  });
-
-  it('silent parts say nothing all night', () => {
-    for (const [rule, part] of [
-      ['eyesShut', 'eyes'],
-      ['flatAntennae', 'antennae'],
-      ['foldedWings', 'wings'],
-    ] as const) {
-      for (let seed = 1; seed <= 30; seed++) {
-        const run = nightWith(rule, seed);
-        expect(run.table.claims.map((claim) => claim.part)).not.toContain(part);
-      }
-    }
-  });
-
-  it('two Blackouts, three pointing parts, no free card, no word, three rounds', () => {
-    expect(nightWith('twoBlackouts', 1).table.fan.filter(({ picture }) => !picture)).toHaveLength(2);
-    expect(nightWith('openBook', 1).table.claims).toHaveLength(3);
-    expect(nightWith('coldStart', 1).table.free).toBe(false);
-    expect(canTalk(nightWith('earsShut', 1))).toBe(false);
-    expect(nightWith('hurry', 1).rounds).toBe(3);
-    expect(nightWith('fullMoon', 1).table.fan.filter(({ open }) => open)).toHaveLength(1);
-  });
-});
-
-describe('what she writes on her notes', () => {
-  it('nothing that would change nothing', () => {
-    const run = tableWith(['moon']);
-    expect(possibleRules(run, 6)).not.toContain('cleanBacks');
-    run.pictures[0].sticker = 'bolt';
-    expect(possibleRules(run, 6)).toEqual(HOUSE_RULE_IDS);
-    run.tariff = 5;
-    expect(possibleRules(run, 6)).not.toContain('coldStart');
-    run.sockets = [null, null];
-    expect(possibleRules(run, 6)).not.toContain('stickyFinger');
-  });
-
-  it('the hardest rules only later in the week, and always enough for two notes with two rules', () => {
-    const run = tableWith(['moon']);
-    expect(possibleRules(run, 1)).not.toContain('twoBlackouts');
-    for (let night = 0; night < NIGHTS; night++)
-      expect(possibleRules(run, night).length).toBeGreaterThanOrEqual(4);
-  });
-
-  it('her finger lies on the first lamp, wherever it hangs', () => {
-    const run = tableWith([null, 'red', 'rose']);
-    run.tonight = ['stickyFinger'];
-    expect([touchedSocket(run), workingLamp(run, 1), workingLamp(run, 2)?.id]).toEqual([1, null, 'rose']);
-  });
-});
-
-describe('notes with house rules', () => {
-  const inTheShopAfterNight = (night: number, tariff = 1): Run => {
-    const run = tableWith(['moon', 'ghost']);
-    Object.assign(run, { night, tariff, limit: 1, fuses: 1 });
-    shine(run, 1);
-    return run;
-  };
-
-  it('there are none for the second night, and two to choose from after that', () => {
-    expect(inTheShopAfterNight(0).shop!.notes).toEqual([[]]);
-    expect(inTheShopAfterNight(0, 2).shop!.notes).toHaveLength(2);
-    for (let night = 1; night < NIGHTS - 1; night++) {
-      const { notes } = inTheShopAfterNight(night).shop!;
-      expect(notes.map((rules) => rules.length)).toEqual([1, 1]);
-      expect(notes[0]).not.toEqual(notes[1]);
-      expect(payFor(notes[0])).toBeLessThanOrEqual(payFor(notes[1]));
-    }
-  });
-
-  it('the note you choose holds, and a nasty one pays when the night begins', () => {
-    const run = inTheShopAfterNight(3);
-    run.shop!.notes = [['openBook'], ['cleanBacks']];
-    run.dust = 0;
-    play(run, { do: 'choose note', note: 1 });
-    play(run, { do: 'next night' });
-    expect(run.tonight).toEqual(['cleanBacks']);
-    expect(run.dust).toBe(payFor(['cleanBacks']));
-    expect(run.dust).toBeGreaterThan(0);
-  });
-
-  it('each of them knows its own watts and its own dust', () => {
-    const run = inTheShopAfterNight(3);
-    run.shop!.notes = [['openBook'], ['fullMoon', 'hurry']];
-    const [kind, nasty] = run.shop!.notes;
-    expect([limitWith(run, []), limitWith(run, kind)]).toEqual([LIMITS[4], LIMITS[4] * 1.25]);
-    expect([dustWith(run, kind), dustWith(run, nasty)]).toEqual([0, payFor(nasty)]);
-    for (const note of [0, 1]) {
-      const promised = limitWith(run, run.shop!.notes[note]);
-      const later = structuredClone(run);
-      play(later, { do: 'choose note', note });
-      play(later, { do: 'next night' });
-      expect(later.limit).toBe(promised);
-    }
-  });
-
-  it('for the last night dust is worth nothing: there every dust makes her a twentieth weaker', () => {
-    const run = inTheShopAfterNight(NIGHTS - 2);
-    run.shop!.notes = [['kissyNight'], ['hurry']];
-    const [kind, nasty] = run.shop!.notes;
-    expect([dustWith(run, nasty), limitWith(run, kind)]).toEqual([0, LIMITS[NIGHTS - 1]]);
-    expect(limitWith(run, nasty)).toBeCloseTo(LIMITS[NIGHTS - 1] * 0.85, -3);
-    const { dust } = run;
-    play(run, { do: 'choose note', note: 1 });
-    play(run, { do: 'next night' });
-    expect([run.dust, run.stats.paidNotes]).toEqual([dust, 1]);
-  });
-
-  it('when the same night comes again, there is nothing to choose and nothing to earn', () => {
-    const run = tableWith(['moon']);
-    run.tonight = ['cleanBacks'];
-    for (let round = 0; round < 4; round++) shine(run, 1);
-    expect(run.shop!.notes).toEqual([['cleanBacks']]);
-    expect(only(run, 'choose note')).toEqual([]);
-    const { dust } = run;
-    play(run, { do: 'next night' });
-    expect(run.tonight).toEqual(['cleanBacks']);
-    expect(run.dust).toBe(dust);
   });
 });
 

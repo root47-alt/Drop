@@ -6,11 +6,12 @@ import { TABLE } from '../../content/table.ts';
 import { OVERLOAD_STEPS } from '../../rules/night.ts';
 import { amount } from '../numbers.ts';
 import type { HeadTube } from '../tube.ts';
+import { middleOf } from './middleof.ts';
 
 /** Enough (1), and then so many times over. */
 export const MARKS: readonly number[] = [1, ...OVERLOAD_STEPS];
 /** However many marks the light passes, it does not take longer than this. */
-const LONGEST_MS = 2600;
+const LONGEST_MS = 2300;
 
 /** So many milliseconds the light needs. Both numbers are parts of what she can take. */
 export function fillingTime(before: number, after: number): number {
@@ -35,6 +36,11 @@ export class HeadGauge {
     private readonly tube: HeadTube,
   ) {
     this.el = h('div.tb-head', { title: g.tr(TABLE.inHerHead) }, this.number, this.limit, this.over);
+  }
+
+  /** Where the light arrives, on the stage. */
+  get at(): [number, number] {
+    return middleOf(this.g, this.el);
   }
 
   show(head: number, limit: number): void {

@@ -1,0 +1,14 @@
+/* The stroke of ink on which the words stand while a painting fills the screen (inkband.ts). */
+.inkband {
+  position: absolute;
+  left: -40px;
+  bottom: 0;
+  transform: translateY(105%);
+  transition: transform 0.42s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.inkband svg {
+  display: block;
+}
+.talks > .inkband {
+  transform: none;
+}

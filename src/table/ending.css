@@ -17,15 +17,35 @@
   top: 43px;
   /* The middle of the painting. It stands in the middle of the screen as long as it fills it. */
   transform-origin: 690px 412px;
-  transform: translateY(85px) scale(1.62);
-  transition: transform 22s linear;
+  translate: 0 85px;
+  scale: 1.62;
+  transition:
+    scale 22s linear,
+    translate 0.8s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .ed.on .ed-photo {
-  transform: translateY(85px) scale(1.51);
+  scale: 1.51;
 }
-.ed.is-photo .ed-photo {
-  transform: rotate(-1.6deg);
-  transition: transform 0.62s cubic-bezier(0.25, 1.35, 0.45, 1);
+.ed.talks .ed-photo {
+  translate: 0 calc(85px - var(--higher));
+}
+/* Here her arms reach down to the words: it does not come so close. */
+.ed.high .ed-photo {
+  scale: 1.515;
+}
+.ed.on.high .ed-photo {
+  scale: 1.5;
+}
+/* As long as it fills the screen, it has no edge. */
+.ed:not(.is-photo) .ed-photo .rim {
+  visibility: hidden;
+}
+.ed.on.is-photo .ed-photo {
+  translate: none;
+  scale: 1;
+  rotate: -1.6deg;
+  transition: 0.62s cubic-bezier(0.25, 1.35, 0.45, 1);
+  transition-property: translate, scale, rotate;
 }
 
 .ed-stroke {
@@ -109,22 +129,34 @@
   pointer-events: auto;
 }
 
-/* Whoever speaks here speaks at the lower edge, and the painting stays free. */
-.stage-ui:has(.ed) :is(.speech, .writing) {
-  left: 420px;
+/* Every voice speaks on the same stroke of ink along the lower edge (frame/inkband.ts), and the painting stays free. */
+.stage-ui:has(.ed) :is(.speech, .writing, .tell) {
+  display: grid;
+  align-content: center;
+  left: 100px;
   top: auto !important;
-  bottom: 44px;
-  width: 1080px;
-  min-height: 128px;
+  bottom: 0;
+  width: 1720px;
+  min-height: 0;
+  height: 120px;
+  padding: 0;
+  background: none !important;
+  font-size: 42px;
+  line-height: 1.12;
   text-align: center;
+  text-wrap: balance;
+  transform: none;
 }
-.stage-ui:has(.ed) .speech {
-  padding: 40px 80px 42px;
-  transform-origin: 50% 100%;
+.stage-ui:has(.ed.flat) :is(.speech, .writing, .tell) {
+  height: 80px;
+}
+.stage-ui:has(.ed) .writing {
+  font-size: 54px;
+  line-height: 1;
 }
 .stage-ui:has(.ed) .speech::before {
   display: none;
 }
-.stage-ui:has(.ed) .writing {
-  transform: rotate(-1deg);
+.stage-ui:has(.ed) .speech.on {
+  animation: none;
 }

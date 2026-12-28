@@ -1,6 +1,7 @@
 /** Volts, amps, and the switch that sends them to her head. */
 import { TABLE } from '../../content/table.ts';
 import { clear, h, show } from '../../engine/dom.ts';
+import { lerp } from '../../engine/ease.ts';
 import type { Game } from '../../game.ts';
 import type { LampId } from '../../rules/lamps.ts';
 import type { Magic, Meter, Run } from '../../rules/model.ts';
@@ -72,6 +73,7 @@ export class ChargeMeter {
 
   /** The charge of a round that goes on. The sum is already what the switch would send. */
   show(run: Run): void {
+    this.layDown(false);
     const sum = trueSum(run);
     this.count(run.table.meter, sum.watts);
     this.showLamps(
@@ -119,14 +121,19 @@ export class ChargeMeter {
     this.missing.textContent = missing > 0 ? this.g.tr(text, { watts: watts(missing) }) : '';
   }
 
-  /** Everything runs out of it, into her head. */
+  /** The switch is down, and its watts lie on the table in large letters. */
+  layDown(on: boolean): void {
+    this.el.classList.toggle('laid', on);
+  }
+
+  /** Everything runs out of it, into her head. The next round begins with nothing. */
   drain(): void {
     const { volts, amps } = this.shown;
     void this.g.dir.tween(420, (k) => {
-      this.volts.show(volts * (1 - k));
-      this.watts.show(volts * amps * (1 - k));
+      this.volts.show(Math.round(lerp(volts, 0, k)));
+      this.amps.show(Math.round(lerp(amps, 1, k)));
     });
-    this.shown = { volts: 0, amps };
+    this.shown = { volts: 0, amps: 1 };
     this.el.classList.remove('enough');
     this.missing.textContent = '';
     this.prize.clear();
@@ -195,6 +202,10 @@ export class ChargeMeter {
 
   get ampsAt(): [number, number] {
     return middleOf(this.g, this.amps.number);
+  }
+
+  get wattsAt(): [number, number] {
+    return middleOf(this.g, this.sum);
   }
 
   /** Between the two numbers. */

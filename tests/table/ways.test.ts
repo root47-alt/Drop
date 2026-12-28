@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { HER_FAN, HER_HAND, wayAround, type Place } from '../../src/table/ways.ts';
+import { HER_FAN, HER_HAND, ON_THE_TABLE, wayAround, type Place } from '../../src/table/ways.ts';
 
 const LAMP_ON_THE_LEFT: Place = [240, 190];
+const LAMP_BESIDE_HER: Place = [612, 226];
+const LAMP_ON_THE_RIGHT: Place = [1308, 226];
+const HER_GAUGE: Place = [960, 84];
 const POCKET: Place = [1616, 482];
 const VOLTS: Place = [1640, 660];
 const MOONS: Place = [140, 410];
@@ -41,6 +44,11 @@ describe('the ways over the table', () => {
     ['a letter goes to her hand', POCKET, HER_HAND],
     ['a flashlight goes to her cards', POCKET, HER_FAN],
     ['a coffee goes to the moons', POCKET, MOONS],
+    ['a lamp on the left makes the sum on the table bigger', LAMP_ON_THE_LEFT, ON_THE_TABLE],
+    ['a lamp beside her makes the sum on the table bigger', LAMP_BESIDE_HER, ON_THE_TABLE],
+    ['a lamp on the right makes the sum on the table bigger', LAMP_ON_THE_RIGHT, ON_THE_TABLE],
+    ['the sum goes to her head', ON_THE_TABLE, HER_GAUGE],
+    ['the meter lays its watts on the table', VOLTS, ON_THE_TABLE],
   ] as const)('leaves her eyes and her mouth free when %s', (_, from, to) => {
     for (const place of EYES_AND_MOUTH) expect(nearest(from, to, place)).toBeGreaterThan(100);
   });

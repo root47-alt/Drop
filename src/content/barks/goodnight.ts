@@ -21,48 +21,48 @@ export const stillSober: Barks = {
   cool: [
     {
       say: t("It's a loan, sweetie. With INTEREST!~", 'Es un préstamo, mi cielo. ¡Con INTERESES!~'),
-      pose: { ...SMUG, hands: 'hold' },
+      pose: { ...SMUG, hands: 'dangle' },
     },
     {
       say: t("Mommy's wide awake.~ What's for BREAKFAST?", 'Mami no tiene sueño.~ ¿Qué hay de DESAYUNAR?'),
-      pose: { ...LAUGHING, hands: 'hold' },
+      pose: { ...LAUGHING, hands: 'dangle' },
     },
     {
       say: t(
         "This one's coming home with Mommy.~ It ASKED.",
         'Esta se viene a casa con Mami.~ Ella lo PIDIÓ.',
       ),
-      pose: { ...BEAMING, hands: 'hold' },
+      pose: { ...BEAMING, hands: 'dangle' },
     },
     {
       say: t(
         "Mommy LOVES you!~ She's still taking the LAMP.",
         '¡Mami te QUIERE!~ Igual se lleva la LÁMPARA.',
       ),
-      pose: { ...LAUGHING, hands: 'hold' },
+      pose: { ...LAUGHING, hands: 'dangle' },
     },
     {
       say: t(
         "You tried, sweetie.~ Mommy's putting it on the FRIDGE.",
         'Lo intentaste, mi cielo.~ Mami lo pega en el REFRIGERADOR.',
       ),
-      pose: { ...SMUG, hands: 'hold' },
+      pose: { ...SMUG, hands: 'dangle' },
     },
   ],
   giggly: [
     {
       say: t('HA! Still up! ...Which way is UP?', '¡JA! ¡Sigo arriba! ...¿Dónde es ARRIBA?'),
-      pose: { ...AMAZED, hands: 'hold' },
+      pose: { ...AMAZED, hands: 'dangle' },
     },
   ],
   dizzy: [
     {
       say: t('Mommy wins. Somebody tell her KNEES.', 'Ganó Mami. Que alguien les avise a sus RODILLAS.'),
-      pose: { ...CONTENT, hands: 'hold' },
+      pose: { ...CONTENT, hands: 'dangle' },
     },
     {
       write: t('you almost had me. the rest was stubbornness.', 'casi me duermes. lo demás fue terquedad.'),
-      pose: { ...SOFT, hands: 'hold' },
+      pose: { ...SOFT, hands: 'dangle' },
     },
   ],
 };

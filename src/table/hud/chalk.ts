@@ -18,7 +18,7 @@ export class ChalkLines {
     const line = document.createElementNS(NS, 'path');
     line.setAttribute('d', besideHerFace(from, bend, to));
     this.el.append(line);
-    const ms = 1500 / this.g.dir.speed;
+    const ms = 1500 / this.g.dir.pace;
     line.animate(
       [
         { strokeDashoffset: 60, opacity: 0 },

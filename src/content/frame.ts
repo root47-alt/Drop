@@ -154,6 +154,12 @@ export const COLLECTION = {
   ),
   /** In her own hand, like the names of the subjects above it. */
   yourMouths: t('mouths from you', 'bocas que dibujaste'),
+  herLipstick: t('Her own lipstick', 'Su propio labial'),
+  itsColor: t('The color is called MOMMY.', 'El color se llama MAMI.'),
+  yourDrawing: t('Drawn by you', 'La dibujaste tú'),
+  /** What a click does: from now on this is her mouth in every run. */
+  keepIt: t('Let her keep it on', 'Que juegue siempre así'),
+  keepsIt: t('She wears it in every run.', 'Así juega en todas las partidas.'),
 };
 
 export const PAUSE = {
