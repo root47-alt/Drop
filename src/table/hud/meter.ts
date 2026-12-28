@@ -8,6 +8,7 @@ import { wattsOf } from '../../rules/round.ts';
 import type { TrickId } from '../../rules/tricks.ts';
 import type { Grip } from '../../scenes/world.ts';
 import { cap } from '../../ui/parts.ts';
+import { Landings } from '../landings.ts';
 import { watts } from '../numbers.ts';
 import { markPicture } from '../slipmarks.ts';
 import { stickerUrl } from '../stickerart.ts';
@@ -42,8 +43,8 @@ export class ChargeMeter {
   private readonly nextLie = h('b');
   private readonly waiting = h('div.tb-waiting');
   private shown: Meter = { volts: 0, amps: 1 };
-  /** The last number that was sent here has been counted. */
-  arrival: Promise<void> = Promise.resolve();
+  /** Numbers on their way here. */
+  private readonly landings = new Landings();
   private readonly picture = h('img', { src: 'art/lumi/reach_flat.webp', alt: '' });
   /** Lies over everything here, in places of the whole stage. */
   readonly herHand = h('div.tb-herhand.off', null, this.picture);
@@ -86,7 +87,12 @@ export class ChargeMeter {
 
   /** A number is on its way here, and the charge will be as large as in this run. */
   expect(flight: Promise<void>, run: Run): void {
-    this.arrival = flight.then(() => this.show(run));
+    this.landings.expect(flight, () => this.show(run));
+  }
+
+  /** Every number that was sent here has been counted. */
+  untilCounted(): Promise<void> {
+    return this.landings.all;
   }
 
   /** Nothing in here counts for this round any more. */
