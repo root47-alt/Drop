@@ -221,9 +221,9 @@ Martes 13 de julio. El tráiler o la captura 5. Con el plan A es el martes 20 de
 ```
 La ventana está abierta. MOTH GIRL BLACKOUT ya salió en Steam.
 
-Sigue a la mentirosa, cuelga lámparas, haz que se duerma. Una partida dura de 20 a 30 minutos. Luego dices "una más", y esa dura de 20 a 30 minutos.
+Sigue a la mentirosa, cuelga lámparas y hazla dormir. Una partida dura de 20 a 30 minutos. Luego dices "una más", y esa dura de 20 a 30 minutos.
 
-10% menos durante dos semanas.
+10% menos por dos semanas.
 
 [ENLACE]
 ```
