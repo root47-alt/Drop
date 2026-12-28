@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { afterRun, beginRun, closeBooks, doneSince, keepBooks } from '../../src/rules/books.ts';
-import { DEED_IDS, deedKind, type DeedId } from '../../src/rules/deeds.ts';
+import { addsUp, DEED_IDS, deedKind, type DeedId } from '../../src/rules/deeds.ts';
 import {
   GOALS,
   goalsAhead,
@@ -44,6 +44,25 @@ describe('goals', () => {
     }
   });
 
+  it('always hold two that come to everybody with time, as long as there are any', () => {
+    const addingUp = DEED_IDS.filter(addsUp);
+    expect(addingUp.length).toBeGreaterThanOrEqual(8);
+    let profile = newProfile();
+    for (const done of addingUp) {
+      const left = addingUp.filter((id) => !profile.deeds.includes(id));
+      const open = nextGoals(profile);
+      expect(open).toHaveLength(GOALS);
+      expect(open.filter(addsUp)).toEqual(left.slice(0, 2));
+      profile = { ...profile, deeds: [...profile.deeds, done] };
+    }
+    expect(nextGoals(profile)).toHaveLength(GOALS);
+  });
+
+  it('stand in the order of the list', () => {
+    const open = nextGoals({ ...newProfile(), deeds: ['mouth', 'halfway'] });
+    expect(open).toEqual(DEED_IDS.filter((id) => open.includes(id)));
+  });
+
   it('never name what only bad luck brings', () => {
     let profile = newProfile();
     while (nextGoals(profile).length) {
@@ -54,13 +73,13 @@ describe('goals', () => {
   });
 
   it('say how far one has come: in this run, or in all of them', () => {
-    const profile = { ...profileWithOnly('rich', 'eightNights'), nightsWon: 5 };
+    const profile = { ...profileWithOnly('rich', 'nights'), nightsWon: 5 };
     const run = quietRun();
     run.stats.mostDust = 17;
     const have = (from: Run | null): Record<string, number> =>
       Object.fromEntries(goalsOf(profile, from).map((goal) => [goal.deed, goal.have]));
-    expect(have(run)).toEqual({ rich: 17, eightNights: 5 });
-    expect(have(null)).toEqual({ rich: 0, eightNights: 5 });
+    expect(have(run)).toEqual({ rich: 17, nights: 5 });
+    expect(have(null)).toEqual({ rich: 0, nights: 5 });
   });
 
   it('stay for the whole run, also when they are done', () => {
@@ -96,10 +115,10 @@ describe('goals', () => {
   });
 
   it('are done at the first card if they were reached before they moved up', () => {
-    const profile = { ...profileWithOnly('eightNights'), nightsWon: 30 };
+    const profile = { ...profileWithOnly('nights'), nightsWon: 30 };
     const [goal] = goalsOf(profile, null);
     expect(goal).toMatchObject({ have: 8, need: 8 });
-    expect(keepBooks(beginRun(profile, FIRST_PLAN), quietRun()).deeds).toContain('eightNights');
+    expect(keepBooks(beginRun(profile, FIRST_PLAN), quietRun()).deeds).toContain('nights');
   });
 
   it('of the run of the day bring no string', () => {
@@ -110,7 +129,7 @@ describe('goals', () => {
   });
 
   it('know which one was nearly done', () => {
-    const profile = beginRun(profileWithOnly('rich', 'eightNights', 'present'), FIRST_PLAN);
+    const profile = beginRun(profileWithOnly('rich', 'nights', 'present'), FIRST_PLAN);
     const run = quietRun();
     expect(nearestGoal(goalsOf(profile, run))).toBeNull();
     run.stats.mostDust = 19;

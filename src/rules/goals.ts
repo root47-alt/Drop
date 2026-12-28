@@ -1,13 +1,16 @@
 /**
- * What there is to do. Six goals are open at a time: the first six deeds of the list that this player has not done yet.
+ * What there is to do. Six goals are open at a time: the first deeds of the list that this player has not done yet,
+ * and two of them always add up over all runs. So something comes with every run, also when the others are too hard.
  * They are fixed when a run begins. When it is over, the next ones move up.
  * The reward comes at once: `rangeOf` in profile.ts, and `bringToTheCounter` in shop.ts for the run on the table.
  */
-import { DEED_IDS, deedKind, isDone, progressOf, type DeedId } from './deeds.ts';
+import { addsUp, DEED_IDS, deedKind, isDone, progressOf, type DeedId } from './deeds.ts';
 import type { Run } from './model.ts';
 import { openedBy, type Plan, type Profile, type Range } from './profile.ts';
 
 export const GOALS = 6;
+/** So many of them add up over all runs, as long as there are any. */
+const WITH_TIME = 2;
 
 /** Only bad luck brings them. Nobody sits down to lose, so no page ever names them before they are done. But they always count. */
 export const SURPRISES: readonly DeedId[] = ['unlucky', 'kissedOut', 'bigLoss', 'closeCall'];
@@ -26,9 +29,14 @@ export interface Goal extends Reward {
 
 export const rewardOf = (deed: DeedId): Reward => ({ deed, brings: openedBy(deed) });
 
-/** What to aim at in the next run. */
-export const nextGoals = ({ deeds }: Profile): DeedId[] =>
-  DEED_IDS.filter((id) => !deeds.includes(id) && !SURPRISES.includes(id)).slice(0, GOALS);
+/** What to aim at in the next run, in the order of the list. */
+export function nextGoals({ deeds }: Profile): DeedId[] {
+  const open = DEED_IDS.filter((id) => !deeds.includes(id) && !SURPRISES.includes(id));
+  const withTime = open.filter(addsUp);
+  const inOneRun = open.filter((id) => !addsUp(id)).slice(0, GOALS - Math.min(withTime.length, WITH_TIME));
+  const goals = [...inOneRun, ...withTime.slice(0, GOALS - inOneRun.length)];
+  return open.filter((id) => goals.includes(id));
+}
 
 /** What can be done in a run with this plan. In the run of the day every string is there for everybody, so it brings none. */
 export const goalsFor = (profile: Profile, { day }: Plan): DeedId[] =>

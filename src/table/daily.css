@@ -36,8 +36,11 @@
 .da .fr-slip p {
   font-size: calc(35px * var(--text, 1));
 }
+.da .fr-slip hr {
+  margin: 10px 0 8px;
+}
 .da .fr-slip ul {
-  margin: 8px 0 0;
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
 }
@@ -45,11 +48,11 @@
   position: relative;
   padding-left: 30px;
   font-size: calc(35px * var(--text, 1));
-  line-height: 1.08;
+  line-height: 1.06;
   text-wrap: pretty;
 }
 .da .fr-slip li + li {
-  margin-top: 8px;
+  margin-top: 6px;
 }
 .da .fr-slip li::before {
   content: '';
