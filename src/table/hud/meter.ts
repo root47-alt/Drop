@@ -16,7 +16,7 @@ import { stickerUrl } from '../stickerart.ts';
 import { trickUrl } from '../trickart.ts';
 import { trueSum } from '../truesum.ts';
 import { Figure } from './figure.ts';
-import { middleOf } from './middleof.ts';
+import { boxOf, middleOf, type Box } from './middleof.ts';
 import { Prize } from './prize.ts';
 
 /** The scene lies under a film of grain and shadow, the page does not: things that belong to both need to be this much darker here. */
@@ -196,6 +196,12 @@ export class ChargeMeter {
     this.g.world.shake(0.7);
     await this.g.wait(260);
     this.lever.classList.remove('down');
+  }
+
+  /** The room that the numbers take just now. A paper hangs beside it: it covers no number, and as little of her as possible. */
+  get room(): Box {
+    const lines = [this.charge, this.sum, this.missing].map((line) => boxOf(this.g, line));
+    return { ...boxOf(this.g, this.el), left: Math.min(...lines.map(({ left }) => left)) };
   }
 
   /** Where volts and amps land, on the stage. */

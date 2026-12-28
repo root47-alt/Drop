@@ -34,7 +34,7 @@ interface Entry {
   at: HTMLElement | Box;
   side: Thing['side'];
   /** The paper hangs beside this, so that it covers none of the numbers around. */
-  partOf?: HTMLElement;
+  partOf?: Box;
   text: (run: Run) => string;
 }
 
@@ -46,19 +46,15 @@ export function thingUnder(table: CardTable, p: Pt): Thing | null {
     if (missing.includes(place)) continue;
     const box = at instanceof HTMLElement ? boxOf(g, at) : at;
     if (!isInside(p, box)) continue;
-    const around = partOf ? boxOf(g, partOf) : box;
-    return {
-      text: text(run),
-      box: { ...box, left: around.left, top: side === 'above' ? around.top : box.top },
-      side,
-    };
+    const { left, top } = partOf ?? box;
+    return { text: text(run), box: { ...box, left, top: side === 'above' ? top : box.top }, side };
   }
   return null;
 }
 
 function entries({ pockets, meter, slips, night }: Hud, { phase }: Run): Entry[] {
   // While the two words stand beside her, a paper to the left of the meter would lie on "Yours!".
-  const besideTheMeter = { side: phase === 'word' ? 'above' : 'left', partOf: meter.el } as const;
+  const besideTheMeter = { side: phase === 'word' ? 'above' : 'left', partOf: meter.room } as const;
   return [
     { place: 'dust', at: pockets.purse, side: 'left', text: () => tr(EXPLAIN.dust) },
     { place: 'fuse', at: pockets.fuse, side: 'left', text: aboutTheFuse },
