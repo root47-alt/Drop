@@ -78,7 +78,7 @@ on 13 July a card game comes out on Steam in which you hope to be lied to.
 
 MOTH GIRL BLACKOUT is a comedy for one player. A moth lady called Lumi holds six pictures and one Blackout. Before every card, parts of her point at one and swear that it is the Blackout. When they lie, that card is safe. You catch lies, hang up lamps and send all the light to her head, until she falls asleep in the middle of a word. One run is seven nights, 20 to 30 minutes. 71 lamps, 14 endings, 4.99 dollars, Windows.
 
-Two facts before you open a link. The pictures, music, sounds, texts and program were made with generative AI tools, under the direction of one person. And it is my first game.
+Two facts before you open a link. The pictures, music, sounds, texts and program were made with generative AI tools, under the direction of one person. And it is the first game I am releasing.
 
 - Demo, the first four nights, no key: [LINK TO THE DEMO]
 - Pictures, trailer, facts: [LINK TO THE PRESS KIT]

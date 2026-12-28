@@ -78,7 +78,7 @@ el 13 de julio sale en Steam un juego de cartas en el que quieres que te mientan
 
 MOTH GIRL BLACKOUT es una comedia para una persona. Una mujer polilla que se llama Lumi tiene seis imágenes y un Apagón. Antes de cada carta, partes de ella señalan una y juran que es el Apagón. Cuando mienten, esa carta es segura. Atrapas mentiras, cuelgas lámparas y le mandas toda la luz a la cabeza, hasta que se queda dormida a media palabra. Una partida son siete noches, de 20 a 30 minutos. 71 lámparas, 14 finales, 4.99 dólares, Windows.
 
-Dos datos antes de que abras un enlace. Las imágenes, la música, los sonidos, los textos y el programa se hicieron con herramientas de IA generativa, bajo la dirección de una sola persona. Y es mi primer juego.
+Dos datos antes de que abras un enlace. Las imágenes, la música, los sonidos, los textos y el programa se hicieron con herramientas de IA generativa, bajo la dirección de una sola persona. Y es el primer juego que publico.
 
 - Demo, las primeras cuatro noches, sin clave: [ENLACE A LA DEMO]
 - Imágenes, tráiler, datos: [ENLACE AL PAQUETE DE PRENSA]
