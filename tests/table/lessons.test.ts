@@ -4,6 +4,7 @@ import { FIRST_RUN_SEED, LESSONS, type LessonId } from '../../src/content/lesson
 import { nightText } from '../../src/content/nights.ts';
 import { WEEK } from '../../src/content/nights/week.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
+import { BRIBE } from '../../src/rules/round.ts';
 import { play } from '../../src/rules/run.ts';
 import { missingAt, type Thing } from '../../src/table/lessons/opening.ts';
 import { stepAside } from '../../src/table/lessons/places.ts';
@@ -122,10 +123,30 @@ describe('one paper after the other', () => {
     expect(lesson(run, allBut('more'))).toBeNull();
   });
 
+  it('says that dust loosens her tongue only while nobody can know the right word', () => {
+    const run = tableWith([], 5);
+    run.dust = BRIBE;
+    run.phase = 'word';
+    run.table.wordClaims = [{ part: 'mouth', word: 'yours', lie: true }];
+    setSlips(run, { mouth: { lies: 2, truths: 0 } });
+    expect(lesson(run, allBut('bribe'))).toBeNull();
+    setSlips(run, { mouth: { lies: 2, truths: 1 } });
+    expect(lesson(run, allBut('bribe'))).toBe('bribe');
+  });
+
   it('shows a lamp that tempts exactly one part of her, close to her head', () => {
     const lamps = tableWith(['rose', 'mint', 'rainbow', 'warm']);
     expect(temptation(lamps)).toEqual({ socket: 1, part: 'antennae' });
     expect(temptation(tableWith(['warm']))).toBeNull();
+  });
+
+  it('rather shows a lamp without her kiss, which could be taken for the little sign', () => {
+    const run = tableWith(['rose', 'mint', 'violet']);
+    run.table.kissed = [2];
+    expect(temptation(run)).toEqual({ socket: 1, part: 'antennae' });
+    const theOnlyOne = tableWith(['rose', 'warm']);
+    theOnlyOne.table.kissed = [0];
+    expect(temptation(theOnlyOne)).toEqual({ socket: 0, part: 'eyes' });
   });
 });
 

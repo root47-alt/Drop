@@ -73,7 +73,7 @@ export const lostSmall: Barks = {
     },
     { say: t('There, there. It was only a LITTLE one.', 'Ya pasó, ya pasó. Era CHIQUITA.'), pose: BEAMING },
     {
-      say: t("Blow on it, sweetie. Maybe it'll come BACK.", 'Sóplale, mi cielo. A lo mejor VUELVE.'),
+      say: t('Did you try turning it OFF and on again?', '¿Ya probaste apagarla y volverla a PRENDER?'),
       pose: SMUG,
     },
     {

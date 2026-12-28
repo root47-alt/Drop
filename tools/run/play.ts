@@ -13,7 +13,7 @@ import { PICTURES } from '../../src/rules/pictures.ts';
 import { wattsOf } from '../../src/rules/round.ts';
 import { choices, newRun, play } from '../../src/rules/run.ts';
 import { kissPrice } from '../../src/rules/kisses.ts';
-import { FUSE_PRICE, rerollPrice, sellingPrice } from '../../src/rules/shop.ts';
+import { fusePrice, rerollPrice, sellingPrice } from '../../src/rules/shop.ts';
 import { stickerKind } from '../../src/rules/stickers.ts';
 import { trickKind } from '../../src/rules/tricks.ts';
 
@@ -207,7 +207,7 @@ function nameOf(run: Run, choice: Choice): string {
     case 'buy sticker':
       return `put the ${stickerKind(run.shop!.sticker!).name.en} on ${PICTURES[run.pictures[choice.picture].id].name.en}`;
     case 'buy fuse':
-      return `buy a spare fuse (${FUSE_PRICE} dust)`;
+      return `buy a spare fuse (${fusePrice(run)} dust)`;
     case 'buy kiss':
       return `buy her kiss under glass for your ${lampName(run, choice.socket)} (${kissPrice(run)} dust)`;
     case 'sell':

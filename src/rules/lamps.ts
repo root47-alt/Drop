@@ -498,8 +498,8 @@ export const LAMPS = {
   phone: lamp({
     name: t('Telephone lamp', 'Lámpara teléfono'),
     text: t(
-      'At the switch: amps x3 if a Blackout that was not free went back to her this round.',
-      'Si en la ronda le regresó un Apagón que no era gratis: amperes x3 al bajar el interruptor.',
+      'At the switch: amps x3 if she took back a Blackout this round, not the free one.',
+      'Al bajar el interruptor: amperes x3 si en la ronda se quedó con un Apagón, no el gratis.',
     ),
     colour: 'red',
     price: 7,

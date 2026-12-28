@@ -72,6 +72,8 @@ export const TABLE = {
   which: {
     card: t('Which card?', '¿Qué carta?'),
     socket: t('Which lamp?', '¿Qué lámpara?'),
+    /** She has kissed more than one lamp, and the lipstick moves one kiss. */
+    kiss: t('Which kiss?', '¿Qué beso?'),
     part: t('Which part of her?', '¿Qué parte de ella?'),
   },
   night: t('Night {n}', 'Noche {n}'),
@@ -100,7 +102,7 @@ export const TABLE = {
   /** She has got a lamp from you. */
   cannotLieNow: t(
     'She cannot lie now. A word with a tag is the wrong word.',
-    'Ahora no puede mentir: la palabra con papelito es la equivocada.',
+    'Ahora no puede mentir: la del papelito es la equivocada.',
   ),
   /** Below it. */
   untilYourNextCard: t('It stays like that until your next card.', 'Así se queda hasta tu próxima carta.'),
