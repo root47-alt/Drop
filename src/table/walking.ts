@@ -25,6 +25,13 @@ export interface OnTheTable<Thing> {
   pictures: readonly Thing[];
 }
 
+/** The same table without the things that only say what they are. */
+export const onlyChoices = <Thing>(table: OnTheTable<Thing>): OnTheTable<Thing> => ({
+  ...table,
+  around: { up: [], left: [], right: [] },
+  pictures: [],
+});
+
 /** Everything in a column has a row of its own. */
 const column = <Thing>(things: readonly Thing[]): Thing[][] => things.map((thing) => [thing]);
 
@@ -57,6 +64,7 @@ export function beside<Thing>(at: Thing | null, towards: Dir, table: OnTheTable<
   const lowest = (way: Way): readonly Thing[] => around[way].slice(-1);
   if (towards === 'left') {
     if (at === middle[0]) return [...parts, ...lowest('left')];
+    if (isAt(parts)) return lowest('left');
     if (at === tricks[0]) return middle.slice(-1);
     if (isAt(around.right)) return [lever, ...middle.slice(-1)];
   }

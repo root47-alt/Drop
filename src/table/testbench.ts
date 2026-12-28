@@ -14,6 +14,7 @@
 import { newRobot, think, type Robot } from '../../tools/run/robots.ts';
 import type { Game } from '../game.ts';
 import { canTalk } from '../rules/claims.ts';
+import { dealRound } from '../rules/dealing.ts';
 import type { EndingId } from '../rules/endings.ts';
 import type { HouseRuleId } from '../rules/houserules.ts';
 import type { LampId } from '../rules/lamps.ts';
@@ -80,6 +81,7 @@ export function prepare(run: Run, q: URLSearchParams): boolean {
   if (q.has('rules')) run.tonight = list('rules') as HouseRuleId[];
   if (q.has('night')) run.night = Number(q.get('night')) - 1;
   if (q.has('night') || q.has('rules')) run.limit = limitOfThisNight(run);
+  if (q.has('rules')) dealRound({ run, tell: () => {} }); // The first cards were dealt before the rules came.
   if (q.has('head')) run.head = Math.floor(run.limit * Number(q.get('head')));
   if (q.has('kissed')) run.table.kissed = list('kissed').map(Number);
   for (const card of list('open')) run.table.fan[Number(card)].open = true;

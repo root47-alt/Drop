@@ -42,7 +42,8 @@ export function closeUp(
   return sheet;
 }
 
-const NUMBERS = /([+]?\d[\d.,]*\s[VA]\b|x\d[\d.]*)/;
+/** `+4 A`, `12 V` or `x3`: the full stop behind it belongs to the sentence. */
+const NUMBERS = /([+]?\d[\d.,]*\s[VA]\b|x\d+(?:[.,]\d+)?)/;
 
 /** Numbers have the colours of the meter, so that they can be found without reading. */
 export function inColours(text: string): (Node | string)[] {

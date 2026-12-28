@@ -61,8 +61,8 @@ html:not([data-input="keys"]) kbd.kc { display: none; }
 @keyframes tmhand { from { transform: translateY(620px) rotate(4deg) scale(.78) } }
 .tm-hand.away { transform: translateY(800px) rotate(6deg) scale(.78); transition: transform .3s ease-in; }
 .tm-glass { position: absolute; z-index: 4; left: 706px; top: 246px; /* its middle is at her fingertips */ } .tm-glass i { position: absolute; left: 0; top: 0; animation: tmring .7s forwards ease-out; } @keyframes tmring { from { transform: scale(.2); opacity: 1 } to { transform: scale(1.35); opacity: 0 } }
-/* On the title she sits on the right: her lines go below her, her handwriting next to her. The violet edge keeps the black paper apart from her black sleeve. */
-.stage-ui:has(.tm-title) .speech { left: 1176px; top: auto; bottom: 2px; /* below her elbow, with two lines too */ width: 722px; min-height: 0; padding: 14px 84px 14px 62px; font-size: 42px; transform-origin: 20% 0; filter: drop-shadow(0 -2.5px 0 #8a5cc0) drop-shadow(2.5px 0 0 #8a5cc0); } .stage-ui:has(.tm-title) .speech .loud { font-size: 1.08em; } .stage-ui:has(.tm-title) .speech::before { left: 144px; top: -34px; width: 46px; height: 62px; clip-path: polygon(20% 100%, 100% 100%, 70% 0); }
+/* On the title she sits on the right: her lines lie on the table between her elbows, so that both arms can be seen down to the end, her handwriting next to her. The violet edge keeps the black paper apart from her black sleeves. */
+.stage-ui:has(.tm-title) .speech { left: 1108px; top: auto; bottom: 20px; /* a third line grows upwards */ width: 484px; min-height: 100px; padding: 22px 36px 24px 34px; font-size: 42px; line-height: 1.1; text-wrap: balance; /* no short word alone in the last line */ transform-origin: 56% 0; filter: drop-shadow(0 -2.5px 0 #8a5cc0) drop-shadow(2.5px 0 0 #8a5cc0); } .stage-ui:has(.tm-title) .speech::before { left: 236px; top: -30px; width: 42px; height: 54px; clip-path: polygon(20% 100%, 100% 100%, 70% 0); }
 .stage-ui:has(.tm-title) .writing { left: 1090px; top: 860px; width: 720px; font-size: 62px; text-align: center; }
 
 /* ---- what did she say: a roll of paper ---- */

@@ -46,9 +46,12 @@
   padding-top: 14px;
   border-top: 3px dotted rgba(75, 42, 134, 0.35);
 }
-/* What the paper beside it is about. A mouse lies on it anyway, but with keys one has to see where one is. */
+/* What the paper beside it is about. A mouse lies on it anyway, but with keys one has to see where one is, also in the dark. */
 [data-input='keys'] .looked {
-  filter: drop-shadow(0 0 5px #ffd23d) drop-shadow(0 0 16px rgba(255, 210, 61, 0.7));
+  filter: drop-shadow(0 0 5px #ffd23d) drop-shadow(0 0 16px rgba(255, 210, 61, 0.7)) !important;
+}
+[data-input='keys'] .tb.dark .tb-night:has(.looked) {
+  filter: none;
 }
 /* One line about something on the table. It waits a moment, so that nothing flickers under a mouse that only passes by. */
 .tb-tip.short {

@@ -63,7 +63,7 @@ Layers (PSD or KRA): background, moon, Lumi, cards and hands, bulb, glow of the 
 
 # For the client
 
-**Before you send it:** somebody has to save the title as files, SVG and transparent PNG, lit and unlit. The game draws it with its own code (`src/ui/logo.ts`, the test page `lab-logo.html` shows it).
+**The title as files** lies in `logo/`: SVG and transparent PNG (4440 px wide), lit, dark, and lit on its wire. `node tools/logo.mjs` makes them again from the game's own drawing.
 
 ## Price and time
 
