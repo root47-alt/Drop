@@ -7,7 +7,7 @@ Four texts for people who can show the game to others. Ready to paste as soon as
 3. To the press (mid June).
 4. Four lines for Steam curators (mid June). No mail, Steam delivers them.
 
-The days are those of plan B. With plan A, numbers 2, 3 and 4 go out about four weeks before the release.
+The days are those of plan B. With plan A, numbers 2, 3 and 4 go out about four weeks before the release, and the months named in numbers 1 and 3 change.
 
 **How to send them**
 
@@ -59,7 +59,7 @@ Hi [NAME],
 
 here it is: [KEY]
 
-It works right away. You can stream the game whenever you like, there is no date to wait for. One run takes 20 to 30 minutes. What you unlocked in the demo comes along.
+It works right away. You can stream the game whenever you like, there is no date to wait for. One run takes 20 to 30 minutes. What you unlocked in the demo comes along, on the same computer.
 
 Two requests, no conditions. Please say that the key was a gift; in many countries you have to anyway. And a short warning in front of the endings would be kind to the people who want to find them.
 

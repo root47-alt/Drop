@@ -25,7 +25,7 @@ Un juego de cartas en el que sigues a la mentirosa.
 | Precio | 4.99 dólares, 10% menos durante los primeros 14 días |
 | Dónde | Steam: [ENLACE] |
 | Sistema | Windows 10 y 11, 64 bits |
-| Se juega con | Mouse, teclado o control. Con uno solo basta |
+| Se juega con | Mouse o teclado, con uno solo basta. [EN CUANTO HAYAN FUNCIONADO EN STEAM: control, pantalla táctil] |
 | Idiomas | Español de Latinoamérica e inglés. Nadie habla en voz alta. Ella tararea |
 | Una partida | Siete noches, de 20 a 30 minutos |
 | Qué trae | 71 lámparas, 12 trucos, 8 calcomanías, 16 reglas de la casa, 14 finales |

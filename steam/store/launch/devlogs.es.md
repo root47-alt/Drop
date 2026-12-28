@@ -60,7 +60,7 @@ Ella lo dice así: "Se me acabó la VERDAD. A cualquiera le pasa."
 
 No tienes que contar desde el primer minuto. En tu primera noche de todas, su boca no hace más que mentir. Puedes empezar por ahí.
 
-La demo sale hoy. Es gratis: las primeras cuatro noches, las veces que quieras, y lo que desbloqueas pasa al juego completo. La primera vez que llegas a la cuarta noche, la lluvia le corrió la sonrisa y ella te da el labial.
+La demo sale hoy. Es gratis: las primeras cuatro noches, las veces que quieras, y lo que desbloqueas pasa al juego completo, en la misma computadora. La primera vez que llegas a la cuarta noche, la lluvia le corrió la sonrisa y ella te da el labial.
 
 En el foro hay un hilo para las bocas. Así que esta es la pregunta: ¿qué le dibujaste?
 
@@ -88,7 +88,7 @@ Hay maneras más fáciles de dormir a alguien.
 
 La racha se acaba cuando se te escapan todas sus mentiras o cuando te quedas con el Apagón. Entonces se va la luz y puedes decir una palabra: "¡Mía!" o "¡Tuya!". Con una de las dos, ella se lo queda. Sobre eso, partes de ella también opinan, y para entonces ya sabes qué hacer con sus opiniones.
 
-MOTH GIRL BLACKOUT sale el 13 de julio. Cuesta 4.99 dólares, o el precio que veas en la tienda de tu país, y 10% menos durante las primeras dos semanas. Si jugaste la demo, lo que desbloqueaste se viene contigo.
+MOTH GIRL BLACKOUT sale el 13 de julio. Cuesta 4.99 dólares, o el precio que veas en la tienda de tu país, 10% menos durante las primeras dos semanas. Si jugaste la demo, lo que desbloqueaste se viene contigo, en la misma computadora.
 
 Mientras tanto, una pregunta: ¿qué lámpara está prendida en tu cuarto ahora que lees esto? Lumi dice que es para una amiga.
 

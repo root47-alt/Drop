@@ -25,7 +25,7 @@ A card game in which you follow the liar.
 | Price | 4.99 US dollars, 10% less for the first 14 days |
 | Where | Steam: [LINK] |
 | System | Windows 10 and 11, 64 bit |
-| Played with | Mouse, keyboard or gamepad. Any one of them is enough |
+| Played with | Mouse or keyboard, either one is enough. [AS SOON AS THEY HAVE WORKED IN STEAM: gamepad, touch screen] |
 | Languages | English and Latin American Spanish. Nobody speaks out loud. She hums |
 | One run | Seven nights, 20 to 30 minutes |
 | What is in it | 71 lamps, 12 tricks, 8 stickers, 16 house rules, 14 endings |

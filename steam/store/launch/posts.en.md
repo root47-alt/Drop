@@ -2,7 +2,7 @@
 
 Ready to paste, for X, Bluesky, Reddit and TikTok. Numbers 1 and 7 to 10 have their day, it stands above each of them. Numbers 2 to 6 are for the weeks between the page and the demo. Number 11 is for any night, number 12 for any day after the release.
 
-Nobody looks at a post for longer than two seconds. So every post says first what you do in this game, and the joke comes out of that.
+Most people scroll past. So every post says first what you do in this game, and the joke comes out of that.
 
 - **X and Bluesky** get the same text. All of them fit, link included. If you post in both languages, make two posts, not one long one.
 - **Reddit** gets a title and a text. Places to look at: r/IndieGaming, r/indiegames, and r/playmygame for the demo. Read their rules on the day you post, nobody has done that for you yet. Some communities do not want games made with AI tools. Do not post there, and do not argue. The same texts work in forums and on Discord.
@@ -95,14 +95,14 @@ Film C with sound, or picture 3.
 ```
 She can take 120,000 watts tonight.
 
-I caught a few lies, hung up a mirror, a cat and a slice of toast, and flipped the switch.
+Catch a few lies, hang up a mirror, a cat and a slice of toast, and flip the switch.
 
 163,380.
 
 "The power station wants to speak to YOU."
 ```
 
-**TikTok:** film C. On it: `She can take 120,000 watts.` / `This is what I have.`
+**TikTok:** film C. On it: `She can take 120,000 watts.` / `This is what she gets.`
 ```
 Sound on. Every lamp plays the next note.
 ```
@@ -169,7 +169,7 @@ Free demo: a card game against a moth who lies with her whole body. On the fourt
 ```
 Parts of her point at a card and swear it is the bad one. If they lie, the card is safe. Follow the liar, hang up lamps, and send so much light to her head that she falls asleep.
 
-The demo is the first four nights, as often as you like. What you unlock moves into the full game.
+The demo is the first four nights, as often as you like. What you unlock moves into the full game, on the same computer.
 
 One thing I would like to know: when did you understand that a lie is good news?
 
@@ -215,7 +215,7 @@ This one has a moth in it. She deals, she lies, you follow the liar. Four nights
 
 ## 10 · Release day
 
-Tue 13 July. The trailer, or picture 5.
+Tue 13 July. The trailer, or picture 5. With plan A it is Tue 20 April, and the discount ends on 4 May.
 
 **X, Bluesky**
 ```
@@ -235,7 +235,7 @@ MOTH GIRL BLACKOUT is out: a card game where a lie is the best tip you can get
 
 **Reddit, text:** the one from number 1. Put this first:
 ```
-It is out today on Steam, 4.99 dollars, 10% off until 27 July. If you played the demo, what you unlocked is waiting in the full game.
+It is out today on Steam, 4.99 dollars, 10% off until 27 July. If you played the demo, what you unlocked is waiting in the full game, on the same computer.
 ```
 
 **TikTok:** the end of the trailer. On it: `Good night.`
@@ -247,7 +247,7 @@ She falls asleep in the middle of a wo
 
 ## 11 · Any night, best at 3:04
 
-Picture 5 the first time, then no picture at all. Every site can post at a time you set. One sentence each time, and count along.
+Picture 5 the first time, then no picture at all. One sentence each time, and count along.
 
 ```
 my best friend is a bat. she wants to eat me. she never cancels.
@@ -322,5 +322,5 @@ A card game where a lie is good news. Made with AI tools. On Steam.
 
 - **A, follow the liar, about 8 seconds.** Her mouth puts its tag on a card, the pointer takes exactly that card, it is a harmless picture. "Caught!"
 - **B, one word, about 8 seconds.** The card turns over, the lights go out, two bubbles. The end comes before the answer.
-- **C, the switch, about 5 seconds, with sound.** The switch goes down, the lamps go off from left to right, the number grows.
+- **C, the switch, about 5 seconds, with sound.** The switch goes down, the lamps flare one after the other, from left to right, and the number grows.
 - **D, her mouth, about 8 seconds.** The lipstick draws a crooked line. She looks at it in a spoon.

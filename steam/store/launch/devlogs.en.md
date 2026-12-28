@@ -60,7 +60,7 @@ Is it worth counting? There is a small program that plays the game by itself, to
 
 You do not have to count from the first minute. On your very first night her mouth does nothing but lie. You can begin with that.
 
-The demo is out today. It is free: the first four nights, as often as you like, and what you unlock moves into the full game. The first time you get to the fourth night, the rain has moved her smile, and she gives you the lipstick.
+The demo is out today. It is free: the first four nights, as often as you like, and what you unlock moves into the full game, on the same computer. The first time you get to the fourth night, the rain has moved her smile, and she gives you the lipstick.
 
 There is a thread in the forum for the mouths. So here is the question: what did you draw her?
 
@@ -88,7 +88,7 @@ There are easier ways to put somebody to sleep.
 
 The row ends when all of her lies get past you, or when you are left holding the Blackout. Then the lights go out, and you may say one word: "Mine!" or "Yours!" One of the two makes her take it back. Parts of her have an opinion about that, too, and by now you know what to do with her opinions.
 
-MOTH GIRL BLACKOUT comes out on 13 July. It costs 4.99 dollars, 10% less for the first two weeks. If you played the demo, what you unlocked comes with you.
+MOTH GIRL BLACKOUT comes out on 13 July. It costs 4.99 dollars, or the price you see in the store of your country, 10% less for the first two weeks. If you played the demo, what you unlocked comes with you, on the same computer.
 
 One question until then: which lamp is on in your room while you read this? Lumi is asking for a friend.
 

@@ -7,7 +7,7 @@ Cuatro textos para gente que puede enseñarles el juego a otros. Listos para peg
 3. Para la prensa (mediados de junio).
 4. Cuatro líneas para curadores de Steam (mediados de junio). No es un correo, lo entrega Steam.
 
-Los días son los del plan B. Con el plan A, los números 2, 3 y 4 salen unas cuatro semanas antes del lanzamiento.
+Los días son los del plan B. Con el plan A, los números 2, 3 y 4 salen unas cuatro semanas antes del lanzamiento, y cambian los meses que nombran el 1 y el 3.
 
 **Cómo mandarlos**
 
@@ -59,7 +59,7 @@ Hola, [NOMBRE]:
 
 aquí está: [CLAVE]
 
-Funciona desde ya. Puedes transmitir el juego cuando quieras, no hay fecha que esperar. Una partida dura de 20 a 30 minutos. Lo que desbloqueaste en la demo se viene contigo.
+Funciona desde ya. Puedes transmitir el juego cuando quieras, no hay fecha que esperar. Una partida dura de 20 a 30 minutos. Lo que desbloqueaste en la demo se viene contigo, en la misma computadora.
 
 Dos favores, ninguna condición. Di que la clave fue un regalo; en muchos países de todos modos es obligatorio. Y un aviso corto antes de los finales sería un detalle con la gente que los quiere encontrar.
 

@@ -2,7 +2,7 @@
 
 Listas para pegar, para X, Bluesky, Reddit y TikTok. La 1, la 7, la 8, la 9 y la 10 tienen su día, escrito en cada una. De la 2 a la 6 son para las semanas entre la página y la demo. La 11 es para cualquier noche y la 12, para cualquier día después del lanzamiento.
 
-Nadie mira una publicación más de dos segundos. Por eso cada una dice primero qué se hace en este juego, y el chiste sale de ahí.
+Casi toda la gente pasa de largo. Por eso cada una dice primero qué se hace en este juego, y el chiste sale de ahí.
 
 - **X y Bluesky** llevan el mismo texto. Todos caben, con todo y enlace. Si publicas en los dos idiomas, haz dos publicaciones, no una larga.
 - **Reddit** lleva título y texto. Lugares para empezar, en inglés: r/IndieGaming, r/indiegames, y r/playmygame para la demo. Lee sus reglas el mismo día; nadie lo ha hecho por ti todavía. Hay comunidades que no quieren juegos hechos con herramientas de IA. Ahí no publiques, y no discutas. Los mismos textos sirven en foros y en Discord.
@@ -95,14 +95,14 @@ Video C con sonido, o la captura 3.
 ```
 Esta noche ella aguanta 120,000 watts.
 
-Atrapé unas cuantas mentiras, colgué un espejo, un gato y un pan tostado, y bajé el interruptor.
+Atrapa unas cuantas mentiras, cuelga un espejo, un gato y un pan tostado, y baja el interruptor.
 
 163,380.
 
 "La planta de luz quiere hablar CONTIGO."
 ```
 
-**TikTok:** video C. Encima: `Ella aguanta 120,000 watts.` / `Yo tengo esto.`
+**TikTok:** video C. Encima: `Ella aguanta 120,000 watts.` / `Le llega esto.`
 ```
 Con sonido. Cada lámpara toca la nota que sigue.
 ```
@@ -169,7 +169,7 @@ Demo gratis: un juego de cartas contra una polilla que te miente con todo el cue
 ```
 Partes de ella señalan una carta y juran que es la mala. Si mienten, esa carta es segura. Sigue a la mentirosa, cuelga lámparas y mándale tanta luz a la cabeza que se quede dormida.
 
-La demo son las primeras cuatro noches, las veces que quieras. Lo que desbloqueas pasa al juego completo.
+La demo son las primeras cuatro noches, las veces que quieras. Lo que desbloqueas pasa al juego completo, en la misma computadora.
 
 Hay algo que me gustaría saber: ¿en qué momento entendiste que una mentira es buena noticia?
 
@@ -215,7 +215,7 @@ Esta trae una polilla. Ella reparte, ella miente y tú sigues a la mentirosa. Cu
 
 ## 10 · El día del lanzamiento
 
-Martes 13 de julio. El tráiler o la captura 5.
+Martes 13 de julio. El tráiler o la captura 5. Con el plan A es el martes 20 de abril, y el descuento termina el 4 de mayo.
 
 **X, Bluesky**
 ```
@@ -235,7 +235,7 @@ Ya salió MOTH GIRL BLACKOUT: un juego de cartas donde una mentira es la mejor p
 
 **Reddit, texto:** el del número 1. Antes pon esto:
 ```
-Salió hoy en Steam. Cuesta 4.99 dólares, 10% menos hasta el 27 de julio. Si jugaste la demo, lo que desbloqueaste te espera en el juego completo.
+Salió hoy en Steam. Cuesta 4.99 dólares, 10% menos hasta el 27 de julio. Si jugaste la demo, lo que desbloqueaste te espera en el juego completo, en la misma computadora.
 ```
 
 **TikTok:** el final del tráiler. Encima: `Buenas noches.`
@@ -247,7 +247,7 @@ Se queda dormida a media pala
 
 ## 11 · Cualquier noche, de preferencia a las 3:04
 
-La primera vez con la captura 5, después sin nada. Todos los sitios te dejan programar la hora. Una frase cada vez, y vas llevando la cuenta.
+La primera vez con la captura 5, después sin nada. Una frase cada vez, y vas llevando la cuenta.
 
 ```
 mi mejor amiga es un murciélago. me quiere comer. nunca cancela.
@@ -322,5 +322,5 @@ Un juego de cartas donde una mentira es buena noticia. Hecho con IA. En Steam.
 
 - **A, sigue a la mentirosa, unos 8 segundos.** La boca le pone su papelito a una carta, el puntero toma justo esa, y es una imagen que no hace nada. "¡Te atrapé!"
 - **B, una palabra, unos 8 segundos.** La carta se voltea, se apagan las luces, dos globos. Se corta antes de la respuesta.
-- **C, el interruptor, unos 5 segundos, con sonido.** Baja el interruptor, las lámparas trabajan de izquierda a derecha y el número crece.
+- **C, el interruptor, unos 5 segundos, con sonido.** Baja el interruptor, las lámparas destellan una tras otra, de izquierda a derecha, y el número crece.
 - **D, su boca, unos 8 segundos.** El labial dibuja una línea chueca. Ella se mira en una cuchara.
