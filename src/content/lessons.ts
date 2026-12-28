@@ -49,8 +49,8 @@ export const LESSONS = {
     'Cada mentira seguida trae un ampere más, también en las próximas rondas. La racha se corta si se te escapan todas, o si te quedas con el Apagón.',
   ),
   jackpot: t(
-    'Take her last pictures, too, and it is a jackpot: the amps double, and the switch flips by itself.',
-    'Si también le quitas las últimas imágenes, es premio mayor: los amperes se duplican y el interruptor baja solo.',
+    'Take every picture from her, and it is a jackpot: the amps double, and the switch flips by itself.',
+    'Quítale todas las imágenes y es premio mayor: los amperes se duplican y el interruptor baja solo.',
   ),
   kiss: t(
     'She has kissed this lamp: it works twice. If you lose the round, it goes out for the night. The kiss moves every round.',
