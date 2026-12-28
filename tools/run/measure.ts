@@ -58,7 +58,7 @@ class Tally {
   played: number[] = Array(NIGHTS).fill(0);
   survived: number[] = Array(NIGHTS).fill(0);
   watts: number[][] = Array.from({ length: NIGHTS }, () => []);
-  roundsUsed: number[] = Array(NIGHTS).fill(0);
+  roundsUsed: number[][] = Array.from({ length: NIGHTS }, () => []);
   rules = new Map<string, [won: number, played: number]>();
 
   note(run: Run, event: Event): void {
@@ -91,7 +91,7 @@ class Tally {
     this.nights++;
     this.played[run.night]++;
     if (won) this.survived[run.night]++;
-    if (won) this.roundsUsed[run.night] += run.round;
+    if (won) this.roundsUsed[run.night].push(run.round);
     for (const rule of run.tonight.length ? run.tonight : ['none']) {
       const entry = this.rules.get(rule) ?? [0, 0];
       this.rules.set(rule, [entry[0] + (won ? 1 : 0), entry[1] + 1]);
@@ -134,6 +134,7 @@ function playRun(seed: number, kind: Kind, tally: Tally, { tariff, start, onlyNe
 const percent = (part: number, whole: number): string =>
   whole ? `${Math.round((100 * part) / whole)}%` : '-';
 const sum = (values: readonly number[]): number => values.reduce((total, value) => total + value, 0);
+const mean = (values: readonly number[]): number => sum(values) / Math.max(1, values.length);
 
 function quantile(values: readonly number[], q: number): number {
   const sorted = [...values].sort((a, b) => a - b);
@@ -166,7 +167,7 @@ function report(name: string, tally: Tally): void {
     const kept = tally.watts[night].filter((watts) => watts > 0);
     console.log(
       `  night ${night + 1}: won ${percent(tally.survived[night], tally.played[night])} of ${tally.played[night]}, ` +
-        `rounds ${(tally.roundsUsed[night] / Math.max(1, tally.survived[night])).toFixed(1)}, ` +
+        `rounds ${mean(tally.roundsUsed[night]).toFixed(1)}, middle ${quantile(tally.roundsUsed[night], 0.5)}, ` +
         `a kept round ${quantile(kept, 0.5)} W, the best tenth ${quantile(tally.watts[night], 0.9)} W`,
     );
   }

@@ -13,7 +13,7 @@ import { isLastNight } from './night.ts';
 import { PICTURES, type PictureId } from './pictures.ts';
 import { darkSockets } from './sockets.ts';
 import type { StickerId } from './stickers.ts';
-import { firstCardIsFree } from './tariffs.ts';
+import { termsOf } from './tariffs.ts';
 
 /** The moments at which lamps answer, always from left to right. */
 export type Moment =
@@ -738,7 +738,7 @@ export const LAMPS = {
     name: t('Bus lamp', 'Lámpara autobús'),
     text: t(
       'Each round you do not lose: +3 A in all the next ones. Lose one: back to zero.',
-      'Cada ronda sin perder: +3 A en las siguientes. Si pierdes una, vuelve a cero.',
+      'Cada ronda que no pierdes: +3 A en las siguientes. Si pierdes, a cero.',
     ),
     colour: 'red',
     price: 4,
@@ -886,7 +886,7 @@ export const lampKind = (id: LampId): LampKind => LAMPS[id];
 
 /** Can Watt sell this lamp on this tariff? A plain bulb hangs on every string already. */
 export const isForSale = (id: LampId, tariff: number): boolean =>
-  !PLAIN_LAMPS.includes(id) && (!lampKind(id).needsFreeCard || firstCardIsFree(tariff));
+  !PLAIN_LAMPS.includes(id) && (!lampKind(id).needsFreeCard || termsOf(tariff).firstCardIsFree);
 
 const litLamps = (run: Run): Lamp[] => run.sockets.filter((lamp): lamp is Lamp => !!lamp && !lamp.dark);
 

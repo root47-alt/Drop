@@ -163,6 +163,11 @@ export class TableSounds extends HerSounds {
     this.light.explosion(strength);
   }
 
+  /** More light than ever before. The same stamp comes down on the bill in the end. */
+  record(): void {
+    this.next('stamp', 240, { vol: 0.8 });
+  }
+
   /** The light runs into her head for `ms` milliseconds, 0 if somebody hurries. `before` and `after` are parts of what she can take: 1 is enough, and she does not giggle about it. */
   intoHerHead(before: number, after: number, ms: number): void {
     if (after === before) return this.next('no_better', 300, { vol: 0.8 });

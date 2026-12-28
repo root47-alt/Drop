@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest';
 import type { LampId } from '../../src/rules/lamps.ts';
 import { PARTS, type Run } from '../../src/rules/model.ts';
-import { beatMs, explosionIn, strengthOf } from '../../src/table/explosion.ts';
+import { newProfile } from '../../src/rules/profile.ts';
+import { beatMs, explosionIn, recordBefore, strengthOf } from '../../src/table/explosion.ts';
 import { playInSteps, type Step } from '../../src/table/steps.ts';
 import { layCards, tableWith } from '../rules/table.ts';
 
@@ -56,8 +57,18 @@ describe('the explosion at the switch', () => {
   });
 
   it('is gigantic if it is a record, but only one that is good for something', () => {
-    expect(explosionIn(flipped(charged([], 20, 10, 100)), 150)!.isGigantic).toBe(true);
-    expect(explosionIn(flipped(charged([], 20, 10, 1000)), 150)!.isGigantic).toBe(false);
+    const enough = { isRecord: true, isGigantic: true };
+    expect(explosionIn(flipped(charged([], 20, 10, 100)), 150)).toMatchObject(enough);
+    const tooLittle = { isRecord: false, isGigantic: false };
+    expect(explosionIn(flipped(charged([], 20, 10, 1000)), 150)).toMatchObject(tooLittle);
+  });
+
+  it('has to beat the best of all runs, also of this one, but nothing is a record in the very first run', () => {
+    const run = charged([], 20, 10, 100);
+    run.stats.bestWatts = 300;
+    expect(recordBefore({ ...newProfile(), runs: 2, bestWatts: 500 }, run)).toBe(500);
+    expect(recordBefore({ ...newProfile(), runs: 2, bestWatts: 100 }, run)).toBe(300);
+    expect(recordBefore({ ...newProfile(), runs: 0, bestWatts: 0 }, run)).toBe(Infinity);
   });
 
   it('is short with one lamp, and with twenty it does not take much more than three seconds', () => {

@@ -54,7 +54,7 @@ export const LESSONS = {
   ),
   kiss: t(
     'She has kissed this lamp: it works twice. If you lose the round, it goes out for the night. The kiss moves every round.',
-    'Besó esta lámpara: funciona dos veces. Si pierdes la ronda, se apaga toda la noche. El beso cambia de lámpara en cada ronda.',
+    'Besó esta lámpara: funciona dos veces. Si pierdes la ronda, se apaga toda la noche. Cada ronda besa otra.',
   ),
   trick: t(
     'A trick works only once. You choose the moment.',
@@ -94,7 +94,7 @@ export const LESSONS = {
   ),
   give: t(
     'You can give her this lamp. It is hers for good, but every tag is true until your next card.',
-    'Puedes regalarle esta lámpara. Se queda con ella, pero todos los papelitos dicen la verdad hasta tu próxima carta.',
+    'Puedes regalarle esta lámpara. Será suya, pero cada papelito dirá la verdad hasta tu próxima carta.',
   ),
 
   // ---------------------------------------------------------------- at the end of a night, and later
