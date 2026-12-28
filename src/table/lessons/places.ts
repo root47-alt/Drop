@@ -36,7 +36,8 @@ const ABOVE_THE_TAGS = 76;
 /** Things that never move (hud/switch.css, hud/pockets.css). */
 const SWITCH: Spot = [1534, 890];
 const POCKET: Spot = [1616, 548];
-const FUSE: Spot = [1876, 322];
+/** Right above the fuse, or above its empty place. */
+const FUSE: Spot = [1846, 324];
 /** The slip over the amps, and the edge of the table in front of her: her sentences come up below it, however long they are. */
 const NEXT_LIE: Spot = [1770, 588];
 const SLEEP_TALK: Spot = [528, 866];
@@ -86,7 +87,7 @@ export function placeOf(id: LessonId, table: CardTable, moment: Moment): Place {
     case 'trick':
       return { side: 'right', top: 330, arrow: { from: 1460, to: POCKET, bend: -0.6 } };
     case 'fuse':
-      return { side: 'right', top: FREE, arrow: { to: FUSE, bend: 0.24 } };
+      return { side: 'right', top: HIGHER, arrow: { to: FUSE, bend: 0.24 } };
     case 'rule': {
       const { offsetTop, offsetHeight } = hud.night.el;
       return {

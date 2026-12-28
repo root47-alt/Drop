@@ -76,8 +76,8 @@ describe('what a tariff says', () => {
     expect([lampsLeft(before), lampsLeft(from)]).toEqual([2, 1]);
   });
 
-  it('the first card of a round is not free any more', () => {
-    const { before, from } = around('is not free any more');
+  it('the first card of a round is no longer free', () => {
+    const { before, from } = around('is no longer free');
     const isFree = (tariff: number): boolean => newRun(1, { tariff }).table.free;
     expect([isFree(before), isFree(from)]).toEqual([true, false]);
   });
@@ -102,8 +102,8 @@ describe('what a tariff says', () => {
     expect([pointing(before), pointing(from)]).toEqual([2, 1]);
   });
 
-  it('every night has one round less, also with a string that has more', () => {
-    const { before, from } = around('one round less');
+  it('every night is one round shorter, also with a string that has more', () => {
+    const { before, from } = around('one round shorter');
     const rounds = (tariff: number, start?: 'shortCord'): number => newRun(1, { tariff, start }).rounds;
     expect([rounds(before), rounds(from)]).toEqual([ROUNDS, ROUNDS - 1]);
     expect([rounds(before, 'shortCord'), rounds(from, 'shortCord')]).toEqual([5, 4]);

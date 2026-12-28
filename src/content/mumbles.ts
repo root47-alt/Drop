@@ -96,7 +96,7 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
     ),
     leaf: t(
       "if you stand still long enough, people call you a leaf. i've been called worse.",
-      'si te quedas muy quieta, la gente te dice hoja. me han dicho cosas peores.',
+      'si pasas mucho rato sin moverte, la gente te dice hoja. me han dicho cosas peores.',
     ),
     onions: t(
       'across the street somebody fries onions at three. for one person. i fly by slowly.',
@@ -137,7 +137,7 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
       'tus lámparas zumban un poco desafinadas. yo les hago segunda voz.',
     ),
     lampHello: t(
-      "i always say hello to your lamp first. so it doesn't look like anything.",
+      'i always say hello to your lamp first. so nobody suspects anything.',
       'siempre saludo primero a tu lámpara. para disimular.',
     ),
     lampWarm: t(
@@ -150,7 +150,7 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
     ),
     lampTree: t(
       "the lamps i take home don't light up. a tree has no outlets. i hang them up anyway.",
-      'las lámparas que me llevo no prenden. un árbol no tiene contactos. igual las cuelgo.',
+      'las lámparas que me llevo no prenden. un árbol no tiene contactos. de todos modos las cuelgo.',
     ),
     lampReturn: t(
       'i always mean to bring them back. then it gets light.',
@@ -234,7 +234,7 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
     ),
     lightOff: t(
       "sometimes your light was off. i came anyway. i didn't touch anything.",
-      'a veces tu luz estaba apagada. vine igual. no toqué nada.',
+      'a veces tu luz estaba apagada. aun así vine. no toqué nada.',
     ),
     window: t(
       "the window isn't hard to open. i just like it when you do it.",
@@ -354,7 +354,7 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
     ),
     politeLamp: t(
       'sometimes i think the lamp is only being polite.',
-      'a veces pienso que la lámpara solo lo hace por educación.',
+      'a veces pienso que la lámpara brilla por pura educación.',
     ),
     snore: t(
       'if i snore, please tell me. nobody has ever stayed long enough to say.',
@@ -458,7 +458,7 @@ const FROM_FAR_DOWN: Partial<Record<Subject, Record<string, T>>> = {
   lamps: {
     lampOn: t(
       'it never had to be this bright. it only had to be on.',
-      'nunca tuvo que ser tan fuerte. solo tenía que estar prendida.',
+      'nunca tuvo que brillar tanto. solo tenía que estar prendida.',
     ),
   },
   you: {
@@ -476,7 +476,7 @@ const FROM_FAR_DOWN: Partial<Record<Subject, Record<string, T>>> = {
   cards: {
     dealForTwo: t(
       'if you ever lose everything, sit down anyway. i still deal for two.',
-      'si un día lo pierdes todo, siéntate igual. yo sigo repartiendo para dos.',
+      'si un día lo pierdes todo, siéntate de todos modos. yo sigo repartiendo para dos.',
     ),
   },
   dreams: {

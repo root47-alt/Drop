@@ -6,7 +6,7 @@ import { t } from './t.ts';
 
 export const EXPLAIN = {
   /** One of your own pictures. */
-  picture: t('This pair brings {n} V.', 'Este par trae {n} V.'),
+  picture: t('This pair gives {n} V.', 'Este par da {n} V.'),
   /** House rule `cleanBacks`. */
   noStickers: t('Tonight it does nothing.', 'Esta noche no hace nada.'),
 
@@ -22,14 +22,14 @@ export const EXPLAIN = {
     'No spare fuse. If she stays awake, the run is over.',
     'Sin fusible de repuesto. Si sigue despierta, se acaba la partida.',
   ),
-  nextLie: t('The next lie that you catch brings {n} A.', 'La próxima mentira que atrapes trae {n} A.'),
+  nextLie: t('The next lie you catch gives {n} A.', 'La próxima mentira que atrapes da {n} A.'),
   head: t(
     'The light in her head. With {watts}, she falls asleep.',
     'La luz en su cabeza. Con {watts} se queda dormida.',
   ),
   rounds: {
     one: t('This is the last round of the night.', 'Esta es la última ronda de la noche.'),
-    many: t('{n} rounds left tonight, with this one.', 'Quedan {n} rondas esta noche, con esta.'),
+    many: t('{n} rounds left tonight, including this one.', 'Quedan {n} rondas esta noche, contando esta.'),
   },
   /** The switch cannot be used before the second pair, or the fourth one while she holds it. */
   locked: t(

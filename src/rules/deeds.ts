@@ -50,7 +50,7 @@ export const DEEDS = {
   },
   nights: {
     text: t(
-      'Put her to sleep ten times, over all your runs.',
+      'Put her to sleep ten times, across all your runs.',
       'Duérmela diez veces, entre todas tus partidas.',
     ),
     inAllRuns: nightsWon,
@@ -58,7 +58,7 @@ export const DEEDS = {
   },
   stickerKinds: {
     text: t(
-      'Own six different stickers, over all your runs.',
+      'Own six different stickers, across all your runs.',
       'Consigue seis calcomanías distintas, entre todas tus partidas.',
     ),
     inAllRuns: differentStickers,
@@ -86,7 +86,7 @@ export const DEEDS = {
   },
   lampKinds: {
     text: t(
-      'Hang up twenty-five different lamps, over all your runs.',
+      'Hang up twenty-five different lamps, across all your runs.',
       'Cuelga veinticinco lámparas distintas, entre todas tus partidas.',
     ),
     inAllRuns: differentLamps,
@@ -125,7 +125,7 @@ export const DEEDS = {
   },
   ruleKinds: {
     text: t(
-      'Play with twelve different house rules, over all your runs.',
+      'Play with twelve different house rules, across all your runs.',
       'Juega con doce reglas de la casa distintas, entre todas tus partidas.',
     ),
     inAllRuns: differentRules,
@@ -154,7 +154,7 @@ export const DEEDS = {
   dared: {
     text: t(
       'Choose three house rules that pay dust, all in one run.',
-      'Elige tres reglas de la casa que pagan polvo, todas en una partida.',
+      'Elige tres reglas de la casa que paguen polvo, todas en una partida.',
     ),
     inOneRun: ({ stats }) => stats.paidNotes,
     goal: 3,
@@ -177,20 +177,20 @@ export const DEEDS = {
   },
   closeCall: {
     text: t(
-      'Lose a night with less than a tenth of her watts missing.',
-      'Pierde una noche cuando falte menos de la décima parte de los watts.',
+      'Lose a night by less than a tenth of the watts she can take.',
+      'Pierde una noche por menos de la décima parte de los watts que ella aguanta.',
     ),
     inOneRun: ({ stats }) => Number(stats.lostByLittle),
     goal: 1,
   },
   stickers: {
-    text: t('Put a sticker on five pictures.', 'Pon calcomanías en cinco imágenes.'),
+    text: t('Put stickers on five pictures.', 'Pon calcomanías en cinco imágenes.'),
     inOneRun: ({ stats }) => stats.stuckOn.length,
     goal: 5,
   },
   trickKinds: {
     text: t(
-      'Own eight different tricks, over all your runs.',
+      'Own eight different tricks, across all your runs.',
       'Consigue ocho trucos distintos, entre todas tus partidas.',
     ),
     inAllRuns: differentTricks,
@@ -220,7 +220,7 @@ export const DEEDS = {
   },
   collector: {
     text: t(
-      'Hang up fifty-five different lamps, over all your runs.',
+      'Hang up fifty-five different lamps, across all your runs.',
       'Cuelga cincuenta y cinco lámparas distintas, entre todas tus partidas.',
     ),
     inAllRuns: differentLamps,
@@ -243,7 +243,7 @@ export const DEEDS = {
   },
   manyNights: {
     text: t(
-      'Put her to sleep ninety times, over all your runs.',
+      'Put her to sleep ninety times, across all your runs.',
       'Duérmela noventa veces, entre todas tus partidas.',
     ),
     inAllRuns: nightsWon,

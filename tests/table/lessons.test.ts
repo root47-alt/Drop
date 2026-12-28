@@ -111,6 +111,16 @@ describe('one paper after the other', () => {
     expect(lesson(gentle, allBut('learned'))).toBe('learned');
   });
 
+  it('says "stop, or go on" only as long as there is a round left over', () => {
+    const run = tableWith([], 5);
+    run.table.pairs = 2;
+    run.table.meter.volts = 10;
+    run.head = run.limit - 1;
+    expect(lesson(run, allBut('more'))).toBe('more');
+    run.round = run.rounds - 1;
+    expect(lesson(run, allBut('more'))).toBeNull();
+  });
+
   it('shows a lamp that tempts exactly one part of her, close to her head', () => {
     const lamps = tableWith(['rose', 'mint', 'rainbow', 'warm']);
     expect(temptation(lamps)).toEqual({ socket: 1, part: 'antennae' });
@@ -127,6 +137,15 @@ describe('a part of her that takes everything back', () => {
     const events = listen((tell) => play(run, { do: 'take', card: harmless }, tell));
     expect(refilled({ run, events })).toBe('eyes');
     expect(lesson(run, allBut('fresh'), events)).toBe('fresh');
+  });
+
+  it('waits until you know what the notebook is for', () => {
+    const run = tableWith([], 5);
+    setSlips(run, { eyes: { lies: 1, truths: 2 } });
+    const harmless = run.table.fan.findIndex(({ picture }) => picture);
+    letPoint(run, ['eyes', harmless]);
+    const events = listen((tell) => play(run, { do: 'take', card: harmless }, tell));
+    expect(lesson(run, allBut('fresh', 'notebook'), events)).not.toBe('fresh');
   });
 
   it('is nothing new if it has had no lie at all', () => {

@@ -68,14 +68,14 @@ export const ENDINGS = {
   // ---- she sleeps, seven nights in a row
   bzzt: {
     hint: t(
-      `Win the last night with ${FAR_TOO_MUCH_LIGHT} times what she can take.`,
-      `Gana la última noche con ${FAR_TOO_MUCH_LIGHT} veces lo que ella aguanta.`,
+      `Win the last night with ${FAR_TOO_MUCH_LIGHT} times the light she can take.`,
+      `Gana la última noche con ${FAR_TOO_MUCH_LIGHT} veces la luz que ella aguanta.`,
     ),
     after: 'won',
     fits: (run) => run.head >= FAR_TOO_MUCH_LIGHT * run.limit,
   },
   moonrise: {
-    hint: t('Win with the Moon on your string.', 'Gana con la Luna en tu serie de luces.'),
+    hint: t('Win with the Moon lamp on your string.', 'Gana con la Lámpara de luna en tu serie de luces.'),
     after: 'won',
     fits: (run) => lampsOf(run).includes('moon'),
   },
@@ -89,8 +89,8 @@ export const ENDINGS = {
   },
   threadbare: {
     hint: t(
-      `Win a run in which Watt got ${NEARLY_A_WING} dust from you.`,
-      `Gana una partida en la que Watt recibió ${NEARLY_A_WING} de polvo de ti.`,
+      `Win a run in which you paid Watt ${NEARLY_A_WING} dust.`,
+      `Gana una partida en la que le hayas pagado ${NEARLY_A_WING} de polvo a Watt.`,
     ),
     after: 'won',
     fits: (run) => run.stats.paid >= NEARLY_A_WING,
@@ -108,8 +108,8 @@ export const ENDINGS = {
   // ---- one more
   oldmaids: {
     hint: t(
-      `Win, then play the endless nights until night ${VERY_LATE}.`,
-      `Gana y juega las noches sin fin hasta la noche ${VERY_LATE}.`,
+      `Win, then reach night ${VERY_LATE} in the endless nights.`,
+      `Gana y llega a la noche ${VERY_LATE} en las noches sin fin.`,
     ),
     after: 'stayed up',
     fits: (run) => nightOf(run) >= VERY_LATE,

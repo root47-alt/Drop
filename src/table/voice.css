@@ -37,8 +37,11 @@
 .tb-say.long {
   font-size: 40px;
 }
+.tb-say.longest {
+  font-size: 36px;
+}
 .tb-say.left p {
-  max-width: 340px;
+  max-width: 332px;
 }
 .tb-say.left {
   text-align: right;
