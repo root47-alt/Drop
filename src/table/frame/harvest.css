@@ -93,14 +93,21 @@
 .hv-thing.sel b {
   color: #d9155a;
 }
+.hv.few .hv-thing small {
+  display: block;
+}
 .hv.some .hv-thing b {
   font-size: 30px;
+}
+.hv.some .fr-stamp {
+  scale: 0.82;
 }
 .hv.crowd .hv-thing > span {
   display: none;
 }
+/* Only a few things have room for their story. */
 .hv-thing small {
-  display: block;
+  display: none;
   margin-top: 4px;
   font-size: 28px;
   line-height: 1.04;

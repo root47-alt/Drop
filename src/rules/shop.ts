@@ -8,7 +8,7 @@ import { pickSome, shuffle } from './random.ts';
 import { isLit } from './sockets.ts';
 import { STICKER_IDS, stickerKind } from './stickers.ts';
 import { termsOf } from './tariffs.ts';
-import { TRICK_IDS, trickKind, type TrickId } from './tricks.ts';
+import { trickKind } from './tricks.ts';
 
 export const LAMPS_ON_THE_COUNTER = 4;
 export const POCKETS = 3;
@@ -176,4 +176,3 @@ export function leaveShop(session: Session): void {
 }
 
 export const canCarryMore = (run: Run): boolean => run.tricks.length < POCKETS;
-export const allTricks: readonly TrickId[] = TRICK_IDS;

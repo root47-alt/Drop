@@ -60,6 +60,8 @@ export const TABLE = {
   waysOut: {
     pay: t('Pay a part {n} dust', 'Paga {n} de polvo a una parte'),
     lamp: t('Give her the kissed lamp', 'Dale la lámpara que besó'),
+    /** On some nights she kisses two or three of them, and one is enough. */
+    oneOfTheLamps: t('Give her a kissed lamp', 'Dale una lámpara que besó'),
     letter: t('Use your love letter', 'Usa tu carta de amor'),
   },
   /** While you look at a part in the notebook that has said nothing about the two words. */

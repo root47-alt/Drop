@@ -30,6 +30,8 @@ export async function showResult(table: CardTable, facts: BillFacts): Promise<Af
 const ANSWERS: readonly Key[] = ['ok', 'back', 'menu'];
 /** Every new thing shines, and the room gets a little brighter. */
 const LIGHT_OF_A_NEW_THING = 0.035;
+/** Whatever a run brings, there is always room for the next things to do. */
+const ROOM_FOR_GOALS = 250;
 
 class ResultPage {
   readonly answer: Promise<AfterRun>;
@@ -79,6 +81,7 @@ class ResultPage {
     this.clearTheTable();
     this.root.append(this.lamps.el, this.bill.el, this.buttons.el, this.papers);
     this.layBelowThePhoto();
+    this.harvest?.fitInto(this.papers.offsetHeight - ROOM_FOR_GOALS);
     this.explainEverything();
     this.nav = this.openTheWays();
     this.stopListening = g.listen({ down: () => void (this.nav.on && g.dir.rush()) });
@@ -109,7 +112,7 @@ class ResultPage {
     const { bill, buttons, harvest, facts } = this;
     bill.photo.addEventListener('click', () => void this.lookBack());
     this.explain(bill.photo, aboutEnding(g, facts.news.ending.id));
-    harvest?.buttons.forEach((button, nth) => this.explain(button, harvest.stories[nth]));
+    harvest?.stories.forEach((story, nth) => this.explain(harvest.buttons[nth], story));
     if (buttons.stayUp) this.explain(buttons.stayUp, aboutStayingUp(g));
     this.explain(buttons.another, aboutAnotherString(g));
   }

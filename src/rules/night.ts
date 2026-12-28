@@ -17,7 +17,7 @@ export const SOCKETS = 8;
  * She trains every day: watts she can take, night by night.
  * A quarter or half of them, more or less, is a round number again: then what stands on her notes is true to the watt.
  */
-export const LIMITS = [60, 240, 1200, 4000, 12_000, 32_000, 80_000];
+export const LIMITS = [60, 240, 1200, 4800, 16_000, 40_000, 120_000];
 /** After the week she can take twice as much every night. */
 const ENDLESS_GROWTH = 2;
 
@@ -79,9 +79,14 @@ function limitOf(run: Run, night: number, rules: readonly HouseRuleId[]): number
   return roundly(inTheWeek * beyond * nastiness * daring * start * termsOf(run.tariff).limit);
 }
 
-/** Two figures are enough: 14,062 W would be hard to compare with anything. */
+/**
+ * Two figures are enough: 14,062 W would be hard to compare with anything.
+ * A big number that begins with a 1 gets a third one, or a twentieth less would not show.
+ */
 function roundly(watts: number): number {
-  const step = 10 ** Math.max(0, Math.floor(Math.log10(watts)) - 1);
+  const power = 10 ** Math.floor(Math.log10(watts));
+  const figures = watts >= 1000 && watts < 2 * power ? 3 : 2;
+  const step = Math.max(1, power / 10 ** (figures - 1));
   return Math.round(watts / step) * step;
 }
 

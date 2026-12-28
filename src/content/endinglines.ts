@@ -35,7 +35,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
         ),
         sound: 'tap',
       },
-      { say: t('Good night, GORGEOUS!~ LOVE you!', '¡Buenas noches, PRECIOSA!~ ¡TE QUIERO!') },
+      { say: t('Good night, GORGEOUS!~ LOVE you!', '¡Buenas noches, PRECIOSA!~ ¡Te QUIERO!') },
       {
         tell: t(
           'You say "you too" before you can stop yourself. She was talking to the lamp.',

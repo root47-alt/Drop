@@ -51,7 +51,7 @@
   text-align: center;
   line-height: 1.05;
   /* A long one grows upwards, or it would cover what stands on the counter. */
-  translate: 0 min(0px, 256px - 100%);
+  translate: 0 min(0px, 232px - 100%);
 }
 .sp-lot .sp-name {
   font-size: 36px;

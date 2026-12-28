@@ -1,0 +1,29 @@
+/* The numbers over her head: how much light is in there, and how much she can take. */
+.tb-head {
+  position: absolute;
+  left: 610px;
+  top: 48px;
+  width: 700px;
+  text-align: center;
+  white-space: nowrap;
+  font: 400 40px/1 var(--num);
+  color: var(--cream);
+  text-shadow:
+    0 0 6px #000,
+    0 0 16px #000,
+    0 3px 0 var(--ink);
+}
+.tb-head b {
+  font-weight: 400;
+  font-size: 60px;
+  color: #ff8fbe;
+}
+.tb-head em {
+  margin-left: 14px;
+  font-style: normal;
+  font-size: 60px;
+  color: var(--warm);
+}
+.tb-head.full b {
+  color: var(--warm);
+}

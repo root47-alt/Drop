@@ -4,7 +4,7 @@ import type { Bark } from '../../content/types.ts';
 import type { T } from '../../engine/i18n.ts';
 import { nextLine } from '../../game/lines.ts';
 import type { Run } from '../../rules/model.ts';
-import { levelOf } from '../mood.ts';
+import { levelOf } from '../faces.ts';
 import type { Step } from '../steps.ts';
 import type { ListName, Moment, Weight } from './moment.ts';
 import { momentsIn } from './moments.ts';

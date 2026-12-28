@@ -27,14 +27,15 @@
   rotate: 0.8deg;
 }
 .st .gl-goal {
-  font-size: calc(32px * var(--text, 1));
+  font-size: max(28px, 32px * var(--text, 1));
 }
 .st .gl-why {
   font-size: 30px;
 }
+/* Below the last string. Up there the heading needs its room. */
 .st-keys.strings {
-  left: 534px;
-  top: 28px;
+  left: 384px;
+  top: 990px;
 }
 .st-keys.tariffs {
   left: 1490px;

@@ -13,7 +13,7 @@ export async function pointAtCards(
 ): Promise<void> {
   for (const claim of claims) {
     const slips = run.table.slips[claim.part];
-    await speak(table, claim.part, run, table.fan.spot(claim.card), () => table.fan.tag(claim, slips));
+    await speak(table, claim.part, run, table.fan.spot(claim.card), () => table.fan.tags.hang(claim, slips));
   }
 }
 

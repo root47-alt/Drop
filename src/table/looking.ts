@@ -74,7 +74,7 @@ export class Looking {
     const { fan, mood, sounds } = this.table;
     this.away();
     fan.select(card);
-    this.showSpeakers(fan.accusers(card));
+    this.showSpeakers(fan.tags.accusers(card));
     mood.watch(fan.spot(card));
     sounds.lookAtCard();
   }
