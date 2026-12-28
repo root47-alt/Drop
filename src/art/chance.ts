@@ -6,8 +6,11 @@ export function scramble(x: number): number {
   return farAway - Math.floor(farAway);
 }
 
-/** A number between 0 and 1 for every place `i` of a drawing. `seed` makes another drawing of it. */
-export const dice = (i: number, seed: number): number => scramble((i * 1.7 + seed * 13.13) * 127.1 + 311.7);
+/** Between 0 and 1, and another one for every n. */
+export const chance = (n: number): number => scramble(n * 127.1 + 311.7);
+
+/** The same for every place `i` of a drawing. `seed` makes another drawing of it. */
+export const dice = (i: number, seed: number): number => chance(i * 1.7 + seed * 13.13);
 
 /** The same between -1 and 1. */
 export const wob = (i: number, seed: number): number => dice(i, seed) * 2 - 1;
