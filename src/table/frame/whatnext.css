@@ -80,6 +80,11 @@
   opacity: 0;
   transition: none;
 }
+/* Many new things lie above it, and the buttons below. */
+.wn-about.tight {
+  padding-top: 16px;
+  padding-bottom: 22px;
+}
 .wn-about span {
   font: 400 32px/1 var(--num);
   color: #d9155a;
@@ -108,12 +113,12 @@
 .wn-about b.times {
   color: #1d7a4a;
 }
-.wn-about .deed {
+.wn-about .earned {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 12px;
-  padding-top: 10px;
+  margin-top: 10px;
+  padding-top: 8px;
   border-top: 3px dashed #b9add6;
   font-size: max(28px, 30px * var(--text, 1));
   line-height: 1.06;
