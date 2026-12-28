@@ -14,10 +14,10 @@
  */
 module.exports = {
   studio: 'Studio Name',
-  studioFolder: 'StudioName',        // letters and digits only: no spaces, no accents
+  studioFolder: 'StudioName', // letters and digits only: no spaces, no accents
   game: 'Moth Girl Blackout',
-  gameFolder: 'MothGirlBlackout',    // letters and digits only
-  exe: 'MothGirlBlackout',           // MothGirlBlackout.exe on Windows. The launch option in Steamworks needs exactly this name
+  gameFolder: 'MothGirlBlackout', // letters and digits only
+  exe: 'MothGirlBlackout', // MothGirlBlackout.exe on Windows. The launch option in Steamworks needs exactly this name
 
   /** 480 is Valve's public test game "Spacewar". It works for everybody who has Steam running, until you have your own number. */
   appId: 480,
@@ -28,9 +28,13 @@ module.exports = {
   /** The free demo is an app of its own on Steam, with numbers of its own: steam/README.md, "The free demo". Until you make one, leave them as they are. */
   demo: { appId: 480, depots: { win32: 484, linux: 485, darwin: 486 } },
 
-  bundleId: 'com.studioname.mothgirlblackout',   // macOS only
+  bundleId: 'com.studioname.mothgirlblackout', // macOS only
   copyright: 'Copyright 2027 Studio Name',
 
   /** The name of an achievement in Steamworks, made from its id in src/content/achievements.ts: "end.goodnight" is END_GOODNIGHT. */
-  achievement: (id) => String(id).toUpperCase().replace(/[^A-Z0-9]+/g, '_').slice(0, 60),
+  achievement: (id) =>
+    String(id)
+      .toUpperCase()
+      .replace(/[^A-Z0-9]+/g, '_')
+      .slice(0, 60),
 };

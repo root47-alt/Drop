@@ -9,9 +9,18 @@
  */
 /** Before everything that has to do with graphics: is this start a careful one? */
 exports.careful = (mine, version) => {
-  if (mine.starts >= 2) { mine.careful = version; mine.starts = 0; }
+  if (mine.starts >= 2) {
+    mine.careful = version;
+    mine.starts = 0;
+  }
   if (mine.careful === version) return true;
-  mine.spared = mine.starts === 1 && !mine.spared; if (!mine.spared) mine.starts++; return mine.spared;
+  mine.spared = mine.starts === 1 && !mine.spared;
+  if (!mine.spared) mine.starts++;
+  return mine.spared;
 };
 /** It got to the title, or the player closed it himself right away. (A careful start proves nothing about the others.) True: there is something new to remember. */
-exports.fine = (mine, careful) => { if (careful || !mine.starts) return false; mine.starts = 0; return true; };
+exports.fine = (mine, careful) => {
+  if (careful || !mine.starts) return false;
+  mine.starts = 0;
+  return true;
+};
