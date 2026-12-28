@@ -21,7 +21,7 @@ Una partida dura de 20 a 30 minutos. Es nuestra estimación: nadie la ha medido 
 | 10 | unas 4 horas | 1.20 |
 | 15 | unas 6 horas | 0.80 |
 
-¿Alcanza para 15 partidas? El 28 de diciembre, seis robots que empiezan sin saber nada y van mejorando jugaron 15 partidas cada uno. En casi 9 de cada 10 partidas les tocó algo nuevo: una lámpara, un truco, unas luces, una tarifa o un final. Al terminar habían hecho unas 30 de las 40 hazañas y visto 5 de los 14 finales. Eran robots, no personas.
+¿Alcanza para 15 partidas? El 28 de diciembre, seis robots jugaron 15 partidas cada uno. Empiezan sin saber nada, van mejorando y buscan las hazañas que les faltan. En casi 9 de cada 10 partidas les tocó algo nuevo: una lámpara, un truco, unas luces, una tarifa o un final. Al terminar habían hecho unas 30 de las 40 hazañas y visto 5 de los 14 finales. Eran robots, no personas. Para repetirlo: `node tools/run/career.ts 6 learner aims runs=15`.
 
 Steam devuelve el dinero cuando alguien jugó menos de dos horas y lo pide en los primeros 14 días. Dos horas son de cuatro a seis partidas. Así que las primeras cinco tienen que traer algo nuevo cada vez. Pregúntales eso mismo a quienes prueben el juego. Si dejan de jugar después de dos o tres partidas y dicen que ya lo vieron todo, piensa en 3.99.
 
@@ -38,7 +38,7 @@ Una moneda sin precio significa que ahí nadie puede comprar el juego. No dejes 
 
 ## Precios por región
 
-"Habitual" es lo que cobran de 22 a 25 de cada 30 juegos nuevos de 4.99, así que es casi seguro la sugerencia de Valve. "Vecino" es el juego más parecido. Los dos datos salen de las páginas públicas, el 26 de diciembre de 2026.
+"Habitual" es lo que cobran 24 o 25 de los 30 juegos más nuevos de 4.99, así que es casi seguro la sugerencia de Valve. "Vecino" es el juego más parecido. Los dos datos salen de las páginas públicas, el 28 de diciembre de 2026.
 
 | Moneda | Habitual | Vecino | Mi propuesta |
 |---|---|---|---|
@@ -57,7 +57,7 @@ Una moneda sin precio significa que ahí nadie puede comprar el juego. No dejes 
 | China, CNY | 19 | 15 | la sugerencia de Valve |
 | Todo lo demás | | | la sugerencia de Valve |
 
-Por qué más barato en Latinoamérica: el juego habla ese español, esa gente es la mitad del plan, y un precio que duele no vende nada. Por qué más barato en Polonia: la sugerencia es tan alta como en Alemania, y el vecino pide la mitad. Si un campo no acepta tu número, pon el más cercano que sí acepte.
+Por qué más barato en Latinoamérica: el juego habla ese español, y un precio que duele no vende nada. Por qué más barato en Polonia: la sugerencia es tan alta como en Alemania, y el vecino pide la mitad. Si un campo no acepta tu número, pon el más cercano que sí acepte.
 
 ## Lo que te queda
 

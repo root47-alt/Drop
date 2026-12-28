@@ -21,7 +21,7 @@ One run takes 20 to 30 minutes. That is our estimate, nobody has timed it with r
 | 10 | about 4 hours | $1.20 |
 | 15 | about 6 hours | $0.80 |
 
-Is there enough for 15 runs? On 28 December six robots that start without a clue and get better played 15 runs each. In almost 9 of 10 runs they got something new: a lamp, a trick, a string, a tariff or an ending. At the end they had done about 30 of the 40 deeds and seen 5 of the 14 endings. They were robots, not people.
+Is there enough for 15 runs? On 28 December six robots played 15 runs each. They start without a clue, get better, and go for the deeds that are still open. In almost 9 of 10 runs they got something new: a lamp, a trick, a string, a tariff or an ending. At the end they had done about 30 of the 40 deeds and seen 5 of the 14 endings. They were robots, not people. To repeat it: `node tools/run/career.ts 6 learner aims runs=15`.
 
 Steam gives the money back when somebody has played less than two hours and asks within 14 days. Two hours are four to six runs. So the first five runs have to bring something new every time. Ask your testers exactly that. If they stop after two or three runs and say they have seen it all, think about $3.99.
 
@@ -38,7 +38,7 @@ A currency without a price means that nobody there can buy the game. Never leave
 
 ## Regional prices
 
-"Usual" is what 22 to 25 out of 30 new $4.99 games charge, so it is almost certainly Valve's suggestion. "Neighbor" is the closest comparable game. Both read on the public pages on 26 December 2026.
+"Usual" is what 24 or 25 of the 30 newest games for $4.99 charge, so it is almost certainly Valve's suggestion. "Neighbor" is the closest comparable game. Both read on the public pages on 28 December 2026.
 
 | Currency | Usual | Neighbor | My proposal |
 |---|---|---|---|
@@ -57,7 +57,7 @@ A currency without a price means that nobody there can buy the game. Never leave
 | China, CNY | 19 | 15 | Valve's suggestion |
 | Everything else | | | Valve's suggestion |
 
-Why lower in Latin America: the game speaks that Spanish, those players are half of the plan, and a price that hurts sells nothing. Why lower in Poland: the suggestion is as high as in Germany, and the neighbor asks for half. If a field refuses a number, take the nearest one it accepts.
+Why lower in Latin America: the game speaks that Spanish, and a price that hurts sells nothing. Why lower in Poland: the suggestion is as high as in Germany, and the neighbor asks for half. If a field refuses a number, take the nearest one it accepts.
 
 ## What stays with you
 
