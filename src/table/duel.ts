@@ -87,10 +87,9 @@ export class Duel {
   /** What this part would do for your dust, or why it will not. */
   private lookAt(part: Part): void {
     const { g, hud, mood, run } = this.table;
-    const isTooDear = run.dust < BRIBE;
-    const text = isTooDear ? TABLE.tooDear : TABLE.payPart[part];
+    const more = run.dust < BRIBE ? g.tr(TABLE.tooDear, { n: run.dust }) : '';
     mood.light([part]);
-    hud.say(g.tr(text, { price: BRIBE, n: isTooDear ? run.dust : BRIBE }), 'low');
+    hud.say(g.tr(TABLE.payPart[part], { n: BRIBE }), 'low', more);
   }
 
   private pay(part: Part): void {

@@ -13,7 +13,7 @@ import { Snow } from '../scenes/snow.ts';
 import { GLASS } from '../scenes/world.ts';
 import type { CardTable } from './cardtable.ts';
 import { stepReached } from './hud/headgauge.ts';
-import type { Step } from './hud/prize.ts';
+import { wattsForNext, type Step } from './hud/prize.ts';
 import { isCornered } from './nerves.ts';
 import { weatherOf } from './weather.ts';
 
@@ -163,11 +163,12 @@ export class Signs {
   /** What stopping brings, and what the next goal needs. After the last night of the week nobody sells anything any more. */
   private showPrize(run: Run): void {
     const { prize } = this.table.hud.meter;
-    const { dust, next, head, watts } = afterSwitch(run);
+    const prospect = afterSwitch(run);
+    const { dust, next, head } = prospect;
     if (!dust) return prize.clear();
     const step = (times: number, brings: number): Step => ({ times, dust: isLastNight(run) ? null : brings });
-    const needs = next ? next.times * run.limit - (head - watts) : 0;
-    prize.steps(step(stepReached(head / run.limit), dust), next && step(next.times, next.dust), needs);
+    const now = step(stepReached(head / run.limit), dust);
+    prize.steps(now, next && step(next.times, next.dust), wattsForNext(run, prospect));
   }
 
   private update(dt: number): void {

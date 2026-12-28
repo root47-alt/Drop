@@ -16,11 +16,11 @@ export const TABLE = {
   },
   /** The same in the last round of the night. */
   notEnough: {
-    one: t('Not enough: 1 W is missing', 'No alcanza: falta 1 W'),
-    many: t('Not enough: {watts} are missing', 'No alcanza: faltan {watts}'),
+    one: t('Not enough: 1 W short', 'No alcanza: falta 1 W'),
+    many: t('Not enough: {watts} short', 'No alcanza: faltan {watts}'),
   },
-  /** The next goal: "x3 +9 dust", and below it so many watts as the switch would have to send. */
-  atWatts: t('at {watts}', 'con {watts}'),
+  /** Above the dust of the next goal: so many watts as the switch would have to send. */
+  atWatts: t('at {watts}:', 'con {watts}:'),
   liesLeft: t('What she still has', 'Lo que le queda'),
   /** The first card of a round is free. Players asked: free of what? */
   freeCard: t('The Blackout costs nothing yet', 'El Apagón aún no cuesta nada'),
@@ -65,7 +65,7 @@ export const TABLE = {
   /** She has got a lamp from you. */
   cannotLieNow: t(
     'She cannot lie now. A word with a tag is the wrong word.',
-    'Ahora no miente: la palabra con papelito es la equivocada.',
+    'Ahora no puede mentir: la palabra con papelito es la equivocada.',
   ),
   /** Below it. */
   untilYourNextCard: t('It stays like that until your next card.', 'Así se queda hasta tu próxima carta.'),
@@ -80,15 +80,16 @@ export const TABLE = {
   },
   /** While you look at a part in the notebook that has said nothing about the two words. */
   payPart: {
-    mouth: t('For {n} dust her mouth points at a word.', 'Por {n} de polvo, su boca señala una palabra.'),
-    eyes: t('For {n} dust her eyes point at a word.', 'Por {n} de polvo, sus ojos señalan una palabra.'),
+    mouth: t('For {n} dust, her mouth points at a word.', 'Por {n} de polvo, su boca señala una palabra.'),
+    eyes: t('For {n} dust, her eyes point at a word.', 'Por {n} de polvo, sus ojos señalan una palabra.'),
     antennae: t(
-      'For {n} dust her antennae point at a word.',
+      'For {n} dust, her antennae point at a word.',
       'Por {n} de polvo, sus antenas señalan una palabra.',
     ),
-    wings: t('For {n} dust her wings point at a word.', 'Por {n} de polvo, sus alas señalan una palabra.'),
+    wings: t('For {n} dust, her wings point at a word.', 'Por {n} de polvo, sus alas señalan una palabra.'),
   },
-  tooDear: t('That costs {price} dust. You have {n}.', 'Cuesta {price} de polvo. Tienes {n}.'),
+  /** Below it, if that is more than you have. */
+  tooDear: t('You have {n}.', 'Tienes {n}.'),
   /** Tonight she does not listen, but there is a letter in your pocket. */
   onlyTheLetter: t(
     'No word helps now. Only your love letter does.',
@@ -104,10 +105,10 @@ export const TABLE = {
   blackout: t('Blackout!', '¡Apagón!'),
   chargeLost: t('All your light is gone', 'Se fue toda tu luz'),
   /** Rubber gloves and the glass fuse save half of it. */
-  saved: t('{watts} are saved', 'Se salvaron {watts}'),
+  saved: t('{watts} saved', 'Se salvaron {watts}'),
   itWorked: t('She takes it back!', '¡Se lo queda ella!'),
   itDidNot: t('Wrong word.', 'Palabra equivocada.'),
-  dripsOff: t('It drips off your umbrella', 'Te resbala por el paraguas'),
+  dripsOff: t('It drips off your umbrella', 'Resbala por tu paraguas'),
   fliesBack: t('The UFO flies it back to her', 'El ovni se lo lleva de regreso'),
   freeOne: t('That one was free', 'Esa fue gratis'),
   /** On the paper of a trick, before it is used up. */
@@ -131,7 +132,7 @@ export const TABLE = {
     antennae: t('Her antennae have one more lie.', 'Sus antenas tienen una mentira más.'),
     wings: t('Her wings have one more lie.', 'Sus alas tienen una mentira más.'),
   },
-  outTonight: t('It is out for tonight.', 'Por esta noche se apagó.'),
+  outTonight: t('It is out for tonight.', 'Se apagó por esta noche.'),
   grown: t('So far: +{n}', 'Hasta ahora: +{n}'),
   /** The number that an egg timer shows in this round. */
   stopAfter: t('This round: {n} pairs', 'Esta ronda: {n} pares'),
@@ -159,5 +160,5 @@ export const TABLE = {
     t('She is still awake, and she takes a lamp home.', 'Sigue despierta, y se lleva una lámpara.'),
     t('She is still awake, and she takes two lamps home.', 'Sigue despierta, y se lleva dos lámparas.'),
   ],
-  won: t('You made it through the week', 'Sobreviviste la semana'),
+  won: t('You made it through the week', 'Sobreviviste a la semana'),
 };
