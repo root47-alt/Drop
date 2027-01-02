@@ -23,14 +23,14 @@ function newMood() {
 describe('a lamp that she takes home', () => {
   it('dangles from her fingers, whatever she says meanwhile', () => {
     const { lumi, mood } = newMood();
-    mood.showOff(LAMP);
+    mood.showOff(LAMP, 'taken');
     mood.wear({ mouth: 'grin', hands: 'chin' });
     expect(lumi.hands).toBe('dangle');
   });
 
   it('is gone once she has picked up her cards again', () => {
     const { lumi, mood } = newMood();
-    mood.showOff(LAMP);
+    mood.showOff(LAMP, 'taken');
     mood.letGo();
     lumi.hands = 'arms'; // Her fan lies open on the table, so her hands are free.
     mood.wear({ mouth: 'grin', hands: 'chin' });

@@ -104,6 +104,24 @@ export class Fan {
     lumi.hands = 'arms';
   }
 
+  /** She needs her hands for a moment. The cards go below the edge of the table and come back with `raise`. */
+  lower(): void {
+    this.sink(BELOW_THE_PICTURE);
+    this.world.lumi.hands = 'arms';
+  }
+
+  raise(): void {
+    this.sink(-BELOW_THE_PICTURE);
+    this.world.lumi.hands = 'cards';
+  }
+
+  /** Also the Blackout, if she still holds it. */
+  private sink(by: number): void {
+    const { hers, cards } = this.world;
+    for (const id of hers) cards.get(id)!.y.to += by;
+    if (this.taken) this.taken.y.to += by;
+  }
+
   /** New cards flutter into her hands. */
   async deal(cards: readonly Card[]): Promise<void> {
     this.clear();

@@ -151,6 +151,8 @@ export interface Held {
   ax: number;
   ay: number;
   cord: Tex;
+  /** It burns in her hand. */
+  light?: { glow: Tex; colour: RGB };
 }
 
 /** How a cut-out is drawn. */
@@ -827,7 +829,8 @@ export class Lumi {
   }
 
   /** It has just been taken, so it still swings, and never quite stops. */
-  private drawDangling({ tex, w, h, ax, ay, cord }: Held, m: Mat, x: number, y: number, look: Draw): void {
+  private drawDangling(held: Held, m: Mat, x: number, y: number, look: Draw): void {
+    const { tex, w, h, ax, ay, cord, light } = held;
     const s = this.heldFor;
     const turn = Math.exp(-s * 1.1) * 0.34 * Math.sin(s * 6) + 0.045 * Math.sin(s * 2.3);
     const top = CORD - ay * h;
@@ -836,8 +839,23 @@ export class Lumi {
     this.g.sprite(cord, mul(m, rope), { ...look, rims: [] });
     const hanging = (dx: number, dy: number): Mat =>
       mul(m, place(x + dx, y + dy, turn, w / tex.w, h / tex.h, ax * tex.w, (-top * tex.h) / h));
-    this.g.sprite(tex, hanging(6, 9), { flat: { color: [0, 0, 0], k: 1 }, alpha: 0.32 * (look.alpha ?? 1) });
-    this.g.sprite(tex, hanging(0, 0), look);
+    if (!light) {
+      this.g.sprite(tex, hanging(6, 9), {
+        flat: { color: [0, 0, 0], k: 1 },
+        alpha: 0.32 * (look.alpha ?? 1),
+      });
+      this.g.sprite(tex, hanging(0, 0), look);
+      return;
+    }
+    const shine = (size: number, alpha: number): void => {
+      const { glow, colour } = light;
+      const around = place(0, h * (0.5 - ay) - top, 0, size / glow.w, size / glow.h, glow.w / 2, glow.h / 2);
+      const where = mul(mul(m, place(x, y, turn)), around);
+      this.g.sprite(glow, where, { tint: colour, alpha: alpha * (look.alpha ?? 1), blend: 'add' });
+    };
+    shine(h * 3.4, 0.5);
+    this.g.sprite(tex, hanging(0, 0), { alpha: look.alpha });
+    shine(h * 1.5, 0.22);
   }
 
   /** Lays a cut-out over the body, bent as the body is bent. */

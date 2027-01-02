@@ -2,7 +2,7 @@
 import { pieceOfCord } from '../art/dangling.ts';
 import type { Held } from '../art/lumi.ts';
 import type { Pose } from '../content/types.ts';
-import type { Gfx } from '../engine/gfx.ts';
+import type { Gfx, Tex } from '../engine/gfx.ts';
 import type { Game } from '../game.ts';
 import { PARTS, type Part } from '../rules/model.ts';
 import { ASLEEP, NERVOUS, SILENT, STAGES, levelOf, type Stage } from './faces.ts';
@@ -10,10 +10,11 @@ import type { LampPicture } from './lampart.ts';
 
 /** Lamps are painted for the stage; in her hand they are measured in units of her drawing. */
 const HELD_SIZE = 1;
-/** A lamp that dangles by its cord from her hand. */
-export const inHerFingers = (gfx: Gfx, { tex, w, h }: LampPicture): Held => ({
+/** A lamp that dangles by its cord from her hand. With a `glow` it burns. */
+export const inHerFingers = (gfx: Gfx, { tex, w, h, light }: LampPicture, glow?: Tex): Held => ({
   ...{ tex, w: w * HELD_SIZE, h: h * HELD_SIZE, ax: 0.5, ay: 0.04 },
   cord: pieceOfCord(gfx),
+  light: glow && { glow, colour: light },
 });
 
 /** Where she looks instead of at you: at her lamps, at the wall over there. Never at a card. */
@@ -23,6 +24,9 @@ const ASIDE = [
   { x: 1.4, y: 0.1 },
 ] as const;
 const GLANCE_MS = 420;
+/** With a lamp in her hand: she has helped herself, or you have given it to her. */
+const PROUD: Pose = { eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'flap', hands: 'dangle' };
+const TOUCHED: Pose = { eyes: 'happy', mouth: 'smile', ant: 'up', wings: 'flap', hands: 'dangle', blush: 1 };
 /** In the dark her eyes are nearly all one sees of her. So she does not shut them, not even for a laugh. */
 const IN_THE_DARK: Partial<Record<NonNullable<Pose['eyes']>, Pose['eyes']>> = { happy: 'sly', closed: 'sly' };
 
@@ -228,12 +232,19 @@ export class Mood {
     this.lumi.pose({ eyes: 'sly', mouth: 'smirk', ant: 'up', wings: 'open', hands: 'dangle' });
   }
 
+  /** You give her something. Nobody ever does that. */
+  isSurprised(): void {
+    this.lumi.held = null;
+    this.lumi.pose({ eyes: 'wide', mouth: 'open', ant: 'up', wings: 'open', hands: 'dangle' });
+  }
+
   /** She has got a lamp for herself and lets it dangle from her fingers. */
-  showOff(lamp: LampPicture): void {
+  showOff(lamp: LampPicture, how: 'a present' | 'taken'): void {
     const { lumi } = this;
     this.isShowingOff = true;
-    lumi.held = inHerFingers(this.g.gfx, lamp);
-    lumi.pose({ eyes: 'happy', mouth: 'grin', ant: 'up', wings: 'flap', hands: 'dangle' });
+    const isBurning = how === 'a present';
+    lumi.held = inHerFingers(this.g.gfx, lamp, isBurning ? this.g.world.art.glow : undefined);
+    lumi.pose(this.withOpenEyes(isBurning ? TOUCHED : PROUD));
   }
 
   /** Both hands go back to the cards. The lamp leaves the picture together with the hand that holds it. */

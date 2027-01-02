@@ -118,6 +118,12 @@ export class CardTable {
     this.hud.el.classList.toggle('dark', this.mood.isInTheDark);
   }
 
+  /** A lamp burns in her hand. That is light enough to see her face, even if the power is out. */
+  lightInHerHand(isBurning: boolean): void {
+    this.strand.inHerHand = isBurning ? 1 : 0;
+    this.mood.isInTheDark = !isBurning && this.strand.power < 0.5;
+  }
+
   /** The parts of her that point have done so already. */
   private restoreTags(): void {
     const { run, fan, hud } = this;

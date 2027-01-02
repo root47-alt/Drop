@@ -1,0 +1,7 @@
+/* You have given her a lamp, and for a moment there is nothing but the two of them: no words to choose, and no tags. */
+.tb-words {
+  transition: opacity 0.18s;
+}
+.tb.is-hers .tb-words {
+  opacity: 0;
+}

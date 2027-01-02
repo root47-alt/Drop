@@ -51,6 +51,10 @@ export class FanTags {
     return claims.filter(({ part }) => !this.hanging.some((tag) => tag.part === part));
   }
 
+  takeAllOff(): void {
+    this.keep([]);
+  }
+
   private takeOff(tag: Pointing): void {
     const onTheCard = this.hanging.filter(({ card }) => card === tag.card);
     this.viewOf(tag.card)?.tags.splice(onTheCard.indexOf(tag), 1);

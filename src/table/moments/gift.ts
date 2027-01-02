@@ -1,27 +1,31 @@
-/** You give her the lamp that she has kissed. It leaves its socket for good. She looks at it, and then she takes it under the table. */
+/** You give her the lamp that she has kissed. She puts her cards down, takes it in her hand, and is happy for a moment. */
 import type { Event } from '../../rules/model.ts';
 import type { CardTable } from '../cardtable.ts';
-import { lampUrl } from '../lampart.ts';
-import type { Place } from '../ways.ts';
+import { flyToHerHand } from './inherhand.ts';
+import './gift.css';
 
 type Gift = Extract<Event, { type: 'gift' }>;
 
-/** Beside her face, on the side from which it comes. */
-const BEFORE_HER: Record<'left' | 'right', Place> = { left: [668, 520], right: [1252, 520] };
-/** She takes it with the hand that is nearer to the lamp, below the table where nobody sees it. */
-const SLEEVES: Record<'left' | 'right', Place> = { left: [640, 856], right: [1280, 856] };
-/** From the socket into her sleeve. A present is not in a hurry. */
-const GIFT_MS = 1250;
+/** So long she looks at it, even if she has nothing to say. */
+const HAPPY_MS = 1150;
+const CARDS_ARE_BACK_MS = 240;
 
 export async function giveLight(table: CardTable, { socket, lamp }: Gift): Promise<void> {
-  const { g, hud, mood, sounds, strand } = table;
-  const from = strand.at(socket);
-  const side = from[0] < 960 ? 'left' : 'right';
-  strand.take(socket);
+  const { g, fan, hud, mood, sounds, voice, words } = table;
   sounds.gift();
-  mood.marvel(BEFORE_HER[side]);
-  await hud.floats.present(lampUrl(lamp), from, BEFORE_HER[side], SLEEVES[side], GIFT_MS);
+  fan.lower();
+  hud.el.classList.add('is-hers');
+  mood.isSurprised();
+  await flyToHerHand(table, socket, lamp, 'a present');
+  // She is going to point anew, and no part of her lies about it.
+  fan.tags.takeAllOff();
+  words.clearTags();
+  table.lightInHerHand(true);
   g.world.lumi.flutter(1);
-  mood.watch(null);
-  mood.rest();
+  await Promise.all([voice.sayIt('said'), g.wait(HAPPY_MS)]);
+  table.lightInHerHand(false);
+  mood.letGo();
+  fan.raise();
+  hud.el.classList.remove('is-hers');
+  await g.wait(CARDS_ARE_BACK_MS);
 }

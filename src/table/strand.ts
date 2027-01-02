@@ -22,6 +22,8 @@ const TUBE_ENDS = { left: 632, right: 1288 } as const;
 /** The room is never quite dark, and every lamp makes it a little brighter. */
 const LIGHT_WITHOUT_LAMPS = 0.5;
 const LIGHT_WITH_ALL = 1;
+/** So bright the room is if nothing burns but the lamp in her hand. */
+const LIGHT_IN_HER_HAND = 0.44;
 /** An unlit lamp. */
 const DARK: RGB = [0.34, 0.29, 0.48];
 /** Without power a lamp that you could give her still glows, because her kiss is on it. */
@@ -36,6 +38,9 @@ export class Strand implements Lights {
   /** 1 as long as there is power, 0 when it fails. */
   power = 1;
   private powerNow = 1;
+  /** You have given her a lamp, and she holds it. It burns without any power: 1 as long as she has it, else 0. */
+  inHerHand = 0;
+  private inHerHandNow = 0;
   private readonly current = new Current(cableHeight);
   /** Without the signs that are only needed for playing. */
   private isDecoration = false;
@@ -64,7 +69,9 @@ export class Strand implements Lights {
   /** Brightness of the room, 0..1. */
   get light(): number {
     const lit = this.hangings.reduce((sum, { glow }) => sum + clamp(glow.x), 0);
-    return lerp(LIGHT_WITHOUT_LAMPS, LIGHT_WITH_ALL, lit / this.hangings.length) * this.powerNow;
+    const fromTheString =
+      lerp(LIGHT_WITHOUT_LAMPS, LIGHT_WITH_ALL, lit / this.hangings.length) * this.powerNow;
+    return Math.max(fromTheString, LIGHT_IN_HER_HAND * this.inHerHandNow);
   }
 
   /** Hangs up what the run has. */
@@ -191,6 +198,7 @@ export class Strand implements Lights {
     for (const hanging of this.hangings) hanging.step(dt);
     this.current.update(dt);
     this.powerNow = damp(this.powerNow, this.power, this.power < this.powerNow ? 0.012 : 0.03, dt);
+    this.inHerHandNow = damp(this.inHerHandNow, this.inHerHand, 0.04, dt);
   }
 
   draw(view: Mat): void {

@@ -39,6 +39,9 @@ const SILENT: ReadonlySet<Event['type']> = new Set([
   'to her head',
 ]);
 
+/** First she takes the lamp. Then whoever shows it asks her to speak (moments/sober.ts, moments/gift.ts). */
+const WAITS_TO_BE_ASKED: ReadonlySet<Event['type']> = new Set(['still sober', 'gift']);
+
 /** The sound of her voice goes with her eyes (public/audio/manifest.json, hum). */
 const HUM: Partial<Record<NonNullable<Pose['eyes']>, string>> = {
   happy: 'happy',
@@ -127,8 +130,7 @@ export class Voice {
     if (event && SILENT.has(event.type)) this.hush();
     if (event) this.hands.before(event);
     const isHerTurn = this.planned?.at === index;
-    // First she takes her lamp. Then she is asked to speak (moments/sober.ts).
-    if (isHerTurn && event?.type !== 'still sober') this.speak(this.planned!.bark);
+    if (isHerTurn && !(event && WAITS_TO_BE_ASKED.has(event.type))) this.speak(this.planned!.bark);
     if (event?.type === 'she flops') {
       // Famous last words. She does not get any further.
       if (isHerTurn) await this.bubble.untilSaid();
@@ -137,10 +139,10 @@ export class Voice {
     if (!event && !this.table.isPlaying) await this.saysGoodNight();
   }
 
-  /** The show of a step has come to the place where she has something to say, and waits for her. */
-  async sayIt(): Promise<void> {
-    if (this.planned) this.speak(this.planned.bark);
-    await this.bubble.untilRead();
+  /** The show of a step has come to the place where she has something to say, and waits until it is said, or even read. */
+  async sayIt(until: 'said' | 'read' = 'read'): Promise<void> {
+    if (this.planned?.at === this.index) this.speak(this.planned.bark);
+    await (until === 'said' ? this.bubble.untilSaid() : this.bubble.untilRead());
   }
 
   /** Nobody is playing any more, so for once there is time. */
