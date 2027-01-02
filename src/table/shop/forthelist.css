@@ -1,0 +1,6 @@
+/* The pink of the numbers on the list itself. */
+.sp-paper p.sp-list {
+  margin-top: 8px;
+  color: #d9155a;
+  font: 400 30px/1 var(--num);
+}

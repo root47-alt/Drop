@@ -37,8 +37,10 @@ export function linesAbout(g: Game, ware: Ware, state: State, ...memories: HTMLE
   return memories.length ? [...lines, h('hr'), ...memories] : lines;
 }
 
-/** Watt can only sell what a deed has brought. Which deed that is, nobody says before its turn has come. */
+/** Watt can only sell what a deed has brought. Which deed that is, nobody says before its turn has come or you have done it. */
 function whereItIs(g: Game, { deed }: Ware): HTMLElement {
-  const isWithWatt = !deed || g.data.profile.deeds.includes(deed);
+  const { deeds, doneEarly } = g.data.profile;
+  if (deed && doneEarly.includes(deed)) return h('p', null, g.tr(ON_ITS_WAY.comesSoon));
+  const isWithWatt = !deed || deeds.includes(deed);
   return h('p', null, g.tr(isWithWatt ? ON_ITS_WAY.nowAndThen : ON_ITS_WAY.stillLooking));
 }

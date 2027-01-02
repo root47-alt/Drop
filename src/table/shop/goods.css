@@ -67,6 +67,10 @@
 .sp-good.the-fuse .sp-tag {
   left: 92px;
 }
+/* "1 short" ends where the bell stands. */
+.sp-good.the-fuse.poor {
+  z-index: 1;
+}
 .sp-good.the-others .sp-thing {
   left: -20px;
   width: 170px;

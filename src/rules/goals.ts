@@ -3,6 +3,9 @@
  * and two of them always add up over all runs. So something comes with every run, also when the others are too hard.
  * They are fixed when a run begins. When it is over, the next ones move up.
  * The reward comes at once: `rangeOf` in profile.ts, and `bringToTheCounter` in shop.ts for the run on the table.
+ *
+ * Whoever does something before it is on the list has done it early. The list never asks for it any more,
+ * and what it brings comes later: one thing after every run, see `bringWhatWaits` in books.ts.
  */
 import { addsUp, DEED_IDS, deedKind, isDone, progressOf, type DeedId } from './deeds.ts';
 import type { Run } from './model.ts';
@@ -21,6 +24,9 @@ export interface Reward {
   brings: Range;
 }
 
+/** So much of what was done early comes after every run. */
+export const EACH_RUN = 1;
+
 export interface Goal extends Reward {
   /** So much of it is done already, and so much it takes. */
   have: number;
@@ -37,9 +43,13 @@ export function offerOnly(deeds: readonly DeedId[]): void {
   onOffer = deeds;
 }
 
+/** Nobody has to do it any more. */
+const isBehind = ({ deeds, doneEarly }: Profile, id: DeedId): boolean =>
+  deeds.includes(id) || doneEarly.includes(id);
+
 /** What to aim at in the next run, in the order of the list. */
-export function nextGoals({ deeds }: Profile): DeedId[] {
-  const open = onOffer.filter((id) => !deeds.includes(id) && !SURPRISES.includes(id));
+export function nextGoals(profile: Profile): DeedId[] {
+  const open = onOffer.filter((id) => !isBehind(profile, id) && !SURPRISES.includes(id));
   const withTime = open.filter(addsUp);
   const inOneRun = open.filter((id) => !addsUp(id)).slice(0, GOALS - Math.min(withTime.length, WITH_TIME));
   const goals = [...inOneRun, ...withTime.slice(0, GOALS - inOneRun.length)];
@@ -50,20 +60,17 @@ export function nextGoals({ deeds }: Profile): DeedId[] {
  * What can be done in a run with this plan. In the run of the day every string is there for everybody, so it brings none.
  * And where nothing counts but the cards, she says nothing in her sleep.
  */
-export const goalsFor = (profile: Profile, { day, justCards }: Plan): DeedId[] =>
-  nextGoals(profile)
-    .filter((id) => !day || openedBy(id).strings.length === 0)
-    .filter((id) => !justCards || id !== 'sleepTalk');
+const canBeDoneIn = ({ day, justCards }: Plan, id: DeedId): boolean =>
+  !(day && openedBy(id).strings.length) && !(justCards && id === 'sleepTalk');
+
+export const goalsFor = (profile: Profile, plan: Plan): DeedId[] =>
+  nextGoals(profile).filter((id) => canBeDoneIn(plan, id));
 
 /** The goals of the run on the table, with those that are done already. Without a run: the goals of the next one. */
 export function goalsOf(profile: Profile, run: Run | null): Goal[] {
   const ofThisRun = run && profile.running?.goals;
   return (ofThisRun ?? nextGoals(profile)).map((deed) => goalOf(deed, profile, run));
 }
-
-/** Goals for the next run that are reached already: what adds up over all runs goes on growing while it waits for its turn. */
-export const fullGoals = (profile: Profile): DeedId[] =>
-  goalsOf(profile, null).flatMap(({ deed, have, need }) => (have >= need ? [deed] : []));
 
 function goalOf(deed: DeedId, profile: Profile, run: Run | null): Goal {
   const need = deedKind(deed).goal;
@@ -76,12 +83,40 @@ function goalOf(deed: DeedId, profile: Profile, run: Run | null): Goal {
 export const deedsOf = (run: Run, profile: Profile, goals: readonly DeedId[]): DeedId[] =>
   [...goals, ...SURPRISES].filter((id) => isDone(id, run, profile));
 
+/** What is done with this run on the table, although it is not on the list yet. */
+export const earlyDeedsOf = (run: Run, profile: Profile, plan: Plan): DeedId[] =>
+  onOffer.filter((id) => canBeDoneIn(plan, id) && !isBehind(profile, id) && isDone(id, run, profile));
+
 /** Less than half of it is not close. */
 const CLOSE = 0.5;
 
+const share = ({ have, need }: Goal): number => have / need;
+const isClose = (goal: Goal): boolean => share(goal) >= CLOSE && share(goal) < 1;
+
 /** The goal that a run came closest to without reaching it, or null if none was close. */
 export function nearestGoal(goals: readonly Goal[]): Goal | null {
-  const share = ({ have, need }: Goal): number => have / need;
-  const missed = goals.filter((goal) => share(goal) < 1 && share(goal) >= CLOSE);
-  return missed.sort((a, b) => share(b) - share(a))[0] ?? null;
+  return goals.filter(isClose).sort((a, b) => share(b) - share(a))[0] ?? null;
+}
+
+/** For these deeds somebody collects different things, across all runs. */
+const COLLECTING = {
+  lamps: ['lampKinds', 'collector'],
+  tricks: ['trickKinds'],
+  stickers: ['stickerKinds'],
+} as const satisfies Record<string, readonly DeedId[]>;
+
+/**
+ * The goal on the list that one more thing like this would bring nearer, because this player has never had one.
+ * Null as long as the goal is not close: in the beginning nearly everything would help.
+ */
+export function goalHelpedBy(
+  profile: Profile,
+  run: Run,
+  shelf: keyof typeof COLLECTING,
+  id: string,
+): Goal | null {
+  const owned: readonly string[] = profile[shelf].owned;
+  if (owned.includes(id)) return null;
+  const deeds: readonly DeedId[] = COLLECTING[shelf];
+  return goalsOf(profile, run).find((goal) => deeds.includes(goal.deed) && isClose(goal)) ?? null;
 }

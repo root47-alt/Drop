@@ -26,6 +26,8 @@ export const COUNTER = {
   /** On a ribbon: a deed has just brought it. */
   newLamp: t('New!', '¡Nueva!'),
   newTrick: t('New!', '¡Nuevo!'),
+  /** You have never had one like it, and a goal on your list asks for different ones. Then follows how many you have had: "4 of 6". */
+  forYourList: t('For your list: {count}', 'Para tu lista: {count}'),
   /** Every socket has its lamp. */
   makeRoom: t('Sell one to make room', 'Vende una para hacer lugar'),
   /** At the fuse, by the number of lamps that she takes home. In your pocket it says more. */
@@ -61,5 +63,9 @@ export const COUNTER = {
   underGlass: t(
     'Under glass: works twice, and she can never take it.',
     'Bajo vidrio: funciona dos veces y ella nunca se la lleva.',
+  ),
+  underGlassThrice: t(
+    'Under glass: works three times, and she can never take it.',
+    'Bajo vidrio: funciona tres veces y ella nunca se la lleva.',
   ),
 };

@@ -4,6 +4,7 @@
  */
 import { BILL } from '../../content/bill.ts';
 import { RESULT, START } from '../../content/frame.ts';
+import { GOALS } from '../../content/goals.ts';
 import { JUST_CARDS } from '../../content/justcards.ts';
 import { h } from '../../engine/dom.ts';
 import type { T } from '../../engine/i18n.ts';
@@ -33,6 +34,8 @@ const NEXT_THING_MS = 260;
 export interface Thing extends Brought {
   /** What it was earned with. A tariff opens by itself. */
   deed?: DeedId;
+  /** Nobody had asked for that deed yet. */
+  isEarly?: boolean;
   /** A click on it leads there. */
   leadsTo?: AfterRun;
 }
@@ -81,10 +84,11 @@ export class Harvest {
   /** What the paper below tells about each of them: whatever does not stand here already. */
   get stories(): Label[] {
     const { g, howMany } = this;
-    return this.things.map(({ deed, ...thing }) => ({
-      ...thing,
-      earned: deed && howMany !== 'few' ? g.tr(DEEDS[deed].text) : undefined,
-    }));
+    return this.things.map(({ deed, isEarly, ...thing }) => {
+      const what = deed && howMany !== 'few' ? [g.tr(DEEDS[deed].text)] : [];
+      const when = isEarly ? [g.tr(GOALS.beforeItsTurn)] : [];
+      return { ...thing, earned: [...what, ...when].join(' ') || undefined };
+    });
   }
 
   /** The new way to play can be tried at once. */
@@ -106,9 +110,11 @@ export class Harvest {
     }
   }
 
-  private button({ picture, name, text, deed }: Thing): HTMLElement {
-    const story = deed ? this.g.tr(DEEDS[deed].text) : text;
-    const words = h('span', null, h('b', null, name), h('small', null, story));
+  private button({ picture, name, text, deed, isEarly }: Thing): HTMLElement {
+    const { g } = this;
+    const story = deed ? g.tr(DEEDS[deed].text) : text;
+    const mark = isEarly && h('em', null, g.tr(GOALS.doneEarly));
+    const words = h('span', null, h('b', null, name), mark, h('small', null, story));
     // Its edge shows that it is chosen. The moth of the keys would sit on the words above it.
     return h(
       'button.hv-thing',
@@ -123,7 +129,9 @@ const thingsOf = (g: Game, { arrived, tariff, isFirstMoon, opensJustCards }: New
   ...(opensJustCards ? [aboutJustCards(g)] : []),
   ...(tariff ? [aboutTariff(g, tariff)] : []),
   ...(isFirstMoon ? [aboutMoons(g)] : []),
-  ...arrived.flatMap((reward) => broughtBy(g, reward).map((thing) => ({ ...thing, deed: reward.deed }))),
+  ...arrived.flatMap(({ deed, isEarly, ...reward }) =>
+    broughtBy(g, { deed, ...reward }).map((thing) => ({ ...thing, deed, isEarly })),
+  ),
 ];
 
 /** With the first week that is won. */

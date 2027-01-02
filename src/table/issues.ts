@@ -1,5 +1,6 @@
 /**
- * The Evening Bulb has fourteen issues. Every evening at Watt's lies the first one that you do not have yet, and you take it along when you leave.
+ * The Evening Bulb has fourteen issues. At Watt's lies the first one that you do not have yet, and you take it along when you leave.
+ * In the first run there is a new one every evening, and after it every second evening: so there is still news in the fourth.
  * What you have is remembered with the things that you have been told already (`taught`).
  */
 import { POSTS, type Post } from '../content/newspaper.ts';
@@ -23,9 +24,18 @@ export const issueOf = (post: Post): number => ISSUES.indexOf(post) + 1;
 
 export const hasIssue = (taught: readonly string[], post: Post): boolean => taught.includes(markOf(post));
 
-/** Whoever has all of them gets the old ones again. Some are worth a second look. */
-export function todaysPost(taught: readonly string[]): Post {
-  return ISSUES.find((post) => !hasIssue(taught, post)) ?? ISSUES[taught.length % ISSUES.length];
+/** The evenings of a run are counted from 0. */
+export interface Evening {
+  night: number;
+  isFirstRun: boolean;
+}
+
+/** Without news the last issue is still lying there. Whoever has all of them gets the old ones again: some are worth a second look. */
+export function todaysPost(taught: readonly string[], { night, isFirstRun }: Evening): Post {
+  const next = ISSUES.find((post) => !hasIssue(taught, post));
+  if (!next) return ISSUES[taught.length % ISSUES.length];
+  const hasNews = isFirstRun || night % 2 === 0;
+  return hasNews ? next : (ISSUES.findLast((post) => hasIssue(taught, post)) ?? next);
 }
 
 export const keepIssue = (g: Game, post: Post): void => void g.first(markOf(post));

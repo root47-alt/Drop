@@ -10,6 +10,11 @@ export const ON_ITS_WAY = {
   notSeen: t('Nobody has seen this one yet.', 'Esto no lo ha visto nadie.'),
   stillLooking: t('Watt is still looking for it.', 'Watt todavía lo anda buscando.'),
   nowAndThen: t('Watt gets one now and then.', 'A Watt le llega de vez en cuando.'),
+  /** You have done what it takes before it was on the list. */
+  comesSoon: t(
+    'Done already. It comes after one of your next runs.',
+    'Ya está hecho. Llega después de una de tus próximas partidas.',
+  ),
   neverYours: t('You know it, but it was never yours.', 'Esto ya lo conoces, pero nunca fue tuyo.'),
   /** About something that she says only in her deepest sleep. */
   fromFarDown: t(

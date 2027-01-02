@@ -4,7 +4,7 @@ import type { CardTable } from '../cardtable.ts';
 
 const SHOWN_MS = 900;
 /** The next thing begins while the letters fade. */
-const FADING_MS = 180;
+export const FADING_MS = 180;
 
 /** Your cards make room for the letters. They come back when she points again, or with the next deal. */
 export async function tellHowItEnded(

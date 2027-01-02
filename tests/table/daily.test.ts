@@ -51,6 +51,7 @@ describe('the run of the day', () => {
     isPractice: false,
     goals: [],
     done: [],
+    early: [],
     firsts: [],
     fooled: { mouth: 0, eyes: 0, antennae: 0, wings: 0 },
     counted: false,

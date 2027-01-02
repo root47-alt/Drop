@@ -29,8 +29,8 @@ export const BILL = {
   /** As soon as you touch the other buttons. */
   chooseAnew: t('Choose your lights and your tariff.', 'Elige tus luces y tu tarifa.'),
   endless: t(
-    'The week is won, but she comes back every night, and every night she can take twice as much light. How many nights can you win?',
-    'Ganaste la semana, pero ella vuelve cada noche, y cada noche aguanta el doble de luz. ¿Cuántas noches más puedes ganar?',
+    'The week is won, but she comes back every night, and every night she can take a lot more light. How many nights can you win?',
+    'Ganaste la semana, pero ella vuelve cada noche, y cada noche aguanta mucha más luz. ¿Cuántas noches más puedes ganar?',
   ),
   /** Below it, as long as you have not seen what comes of it. */
   endlessEnding: t('Another ending waits there.', 'Ahí te espera otro final.'),

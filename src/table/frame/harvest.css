@@ -121,3 +121,13 @@
   color: #5d4d78;
   text-wrap: pretty;
 }
+/* It was done before it was on the list. */
+.hv-thing em {
+  display: block;
+  margin-top: 3px;
+  color: #d9155a;
+  font: 400 28px/1 var(--num);
+}
+.hv.some .hv-thing em {
+  font-size: 26px;
+}

@@ -174,6 +174,11 @@ export const TABLE = {
     wings: t('Her wings have one more lie.', 'Sus alas tienen una mentira más.'),
   },
   outTonight: t('It is out for tonight.', 'Se apagó por esta noche.'),
+  /** At the lamp, in the moment when it happens. */
+  goesOut: {
+    one: t('Out for tonight!', '¡Apagada por hoy!'),
+    many: t('Out for tonight!', '¡Apagadas por hoy!'),
+  },
   grown: t('So far: +{n}', 'Hasta ahora: +{n}'),
   /** The number that an egg timer shows in this round. */
   stopAfter: t('This round: {n} pairs', 'Esta ronda: {n} pares'),

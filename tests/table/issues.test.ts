@@ -1,13 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { POSTS } from '../../src/content/newspaper.ts';
+import { POSTS, type Post } from '../../src/content/newspaper.ts';
 import { NIGHTS } from '../../src/rules/night.ts';
-import { hasIssue, issueOf, ISSUES, todaysPost } from '../../src/table/issues.ts';
+import { hasIssue, issueOf, ISSUES, markOf, todaysPost } from '../../src/table/issues.ts';
 
-/** What a player remembers after so many evenings at Watt's. */
-function taughtAfter(evenings: number): string[] {
+const EVENINGS = NIGHTS - 1;
+
+/** What lies at Watt's in so many runs of a whole week, evening after evening. */
+function read(runs: number): Post[][] {
   const taught: string[] = [];
-  for (let evening = 0; evening < evenings; evening++) taught.push(`news.${todaysPost(taught).photo}`);
-  return taught;
+  return Array.from({ length: runs }, (_, run) =>
+    Array.from({ length: EVENINGS }, (_, night) => {
+      const post = todaysPost(taught, { night, isFirstRun: run === 0 });
+      if (!hasIssue(taught, post)) taught.push(markOf(post));
+      return post;
+    }),
+  );
 }
 
 describe('The Evening Bulb', () => {
@@ -16,17 +23,21 @@ describe('The Evening Bulb', () => {
     expect(ISSUES.map(issueOf)).toEqual(ISSUES.map((_, i) => i + 1));
   });
 
-  it('shows her new friend, her other account and Watt in the first run', () => {
-    const firstRun = Array.from({ length: NIGHTS - 1 }, (_, evening) => todaysPost(taughtAfter(evening)));
-    const photos = firstRun.map(({ photo }) => photo);
+  it('shows her new friend, her other account and Watt in the first run, and something new every evening', () => {
+    const photos = read(1)[0].map(({ photo }) => photo);
     expect(photos.slice(0, 4)).toEqual(['d1a', 'd2a', 'd3c', 'shop']);
-    expect(new Set(photos).size).toBe(photos.length);
+    expect(new Set(photos).size).toBe(EVENINGS);
   });
 
-  it('brings something new every evening, until you have them all', () => {
-    const all = taughtAfter(ISSUES.length);
-    expect(new Set(all).size).toBe(ISSUES.length);
-    expect(ISSUES.every((post) => hasIssue(all, post))).toBe(true);
-    expect(ISSUES).toContain(todaysPost(all));
+  it('has news in the second, third and fourth run as well, on every second evening', () => {
+    const numbers = read(4).map((week) => week.map(issueOf));
+    expect(numbers[1]).toEqual([7, 7, 8, 8, 9, 9]);
+    expect(numbers[2]).toEqual([10, 10, 11, 11, 12, 12]);
+    expect(numbers[3].slice(0, 3)).toEqual([13, 13, 14]);
+  });
+
+  it('shows the old ones again to whoever has them all', () => {
+    const all = ISSUES.map(markOf);
+    expect(ISSUES).toContain(todaysPost(all, { night: 0, isFirstRun: false }));
   });
 });

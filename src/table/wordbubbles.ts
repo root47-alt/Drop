@@ -18,7 +18,7 @@ const HEIGHT = 250;
 /** Before you answer her, you have to have seen that she asks. */
 const TIME_TO_SEE_MS = 700;
 /** The middle of each bubble on the stage. */
-const PLACES: Record<Word, readonly [number, number]> = { mine: [604, 662], yours: [1316, 662] };
+const PLACES: Record<Word, readonly [number, number]> = { mine: [620, 662], yours: [1300, 662] };
 /** From the middle of a bubble to its end that is further away from her. */
 const OUTWARDS = 200;
 /** Corners of the bubble. Its tail points down at you, because it is you who speaks. */

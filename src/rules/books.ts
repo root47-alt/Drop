@@ -1,9 +1,10 @@
 /** Keeps the books of a player: what happens in a run, and what is left of it when it is over. */
-import type { DeedId } from './deeds.ts';
+import { DEED_IDS, type DeedId } from './deeds.ts';
 import { alsoEarnedBy, endingOf, type EndingId } from './endings.ts';
 import {
   deedsOf,
-  fullGoals,
+  EACH_RUN,
+  earlyDeedsOf,
   goalsFor,
   goalsOf,
   nearestGoal,
@@ -41,12 +42,20 @@ export interface NextGoal extends Goal {
   isNew: boolean;
 }
 
+/** Something that has come into the game with a run. */
+export interface Arrived extends Reward {
+  /** It was done before it was on the list, in this run or in an earlier one. */
+  isEarly: boolean;
+}
+
 /** What the page after a run has to tell. */
 export interface News {
   /** Null: where nothing counts but the cards, there are no endings. */
   ending: Ended | null;
   /** What this run has brought: the deeds in the order in which they were done, each with its lamp, trick or string. */
-  arrived: Reward[];
+  arrived: Arrived[];
+  /** So much more was done before it was on the list. It comes with the next runs. */
+  waiting: number;
   /** What there is to do from now on. */
   goals: NextGoal[];
   /** The goal that this run came closest to without reaching it, or null if none was close. */
@@ -74,6 +83,7 @@ const newRunning = (plan: Plan, goals: DeedId[]): Running => ({
   isPractice: false,
   goals,
   done: [],
+  early: [],
   firsts: [],
   fooled: noOneFooled(),
   counted: false,
@@ -107,6 +117,7 @@ export function keepBooks(before: Profile, run: Run, events: readonly Event[] = 
   profile.nightsWon += events.filter(({ type }) => type === 'she flops').length;
   // Some deeds count over all runs, so they come last.
   noteDeeds(profile, running, deedsOf(run, profile, running.goals));
+  addNew(profile.doneEarly, earlyDeedsOf(run, profile, running.plan));
   return profile;
 }
 
@@ -183,7 +194,8 @@ export function afterRun(before: Profile, run: Run): { profile: Profile; news: N
   const [wasOpen, isOpen] = [before, profile].map(hardestOpenTariff);
   const news: News = {
     ending: run.justCards ? null : noteEnding(profile, running, run),
-    arrived: running.done.map(rewardOf),
+    arrived: running.done.map((deed) => ({ ...rewardOf(deed), isEarly: running.early.includes(deed) })),
+    waiting: profile.doneEarly.length,
     goals: goalsOf(profile, null).map((goal) => ({ ...goal, isNew: !running.goals.includes(goal.deed) })),
     nearly: nearestGoal(goalsOf(profile, run)),
     tariff: isOpen > wasOpen ? isOpen : null,
@@ -217,7 +229,6 @@ function noteEnding(profile: Profile, running: Running, run: Run): Ended {
 export function closeBooks(before: Profile, run: Run): Profile {
   const profile = keepBooks(before, run);
   const running = profile.running!;
-  noteFullGoals(profile, running);
   const { plan, isPractice } = running;
   if (isPractice) return profile;
   if (plan.day) noteDay(profile, plan.day, run);
@@ -225,15 +236,19 @@ export function closeBooks(before: Profile, run: Run): Profile {
   noteRecords(profile, run);
   // The run of the day is a world of its own: it opens no tariff, and the start page knows nothing of it.
   if (!plan.day) noteBest(profile, run, !running.counted);
-  if (!running.counted) countRun(profile, run, running.wonWith);
+  if (running.counted) return profile;
+  countRun(profile, run, running.wonWith);
+  bringWhatWaits(profile, running);
   running.counted = true;
   return profile;
 }
 
-/** Other goals move up now. Whatever this player has reached long ago comes with the run that has made room for it. */
-function noteFullGoals(profile: Profile, running: Running): void {
-  for (let full = fullGoals(profile); full.length; full = fullGoals(profile))
-    noteDeeds(profile, running, full);
+/** What was done early comes now, in the order of the list, and never all at once: so the next run leaves something as well. */
+function bringWhatWaits(profile: Profile, running: Running): void {
+  const isNext = new Set(DEED_IDS.filter((id) => profile.doneEarly.includes(id)).slice(0, EACH_RUN));
+  profile.doneEarly = profile.doneEarly.filter((id) => !isNext.has(id));
+  running.early.push(...isNext);
+  noteDeeds(profile, running, [...isNext]);
 }
 
 /** `wonWith`: the lamps that hung there when the week was won. In "Just cards" some of them may be sold since then. */

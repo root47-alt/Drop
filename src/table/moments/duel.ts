@@ -7,7 +7,7 @@ import type { CardTable } from '../cardtable.ts';
 import { watts } from '../numbers.ts';
 import { pointAtWords } from '../pointing.ts';
 import { HER_HAND, ON_THE_TABLE } from '../ways.ts';
-import { tellHowItEnded } from './verdict.ts';
+import { FADING_MS, tellHowItEnded } from './verdict.ts';
 
 type EventOf<Type extends Event['type']> = Extract<Event, { type: Type }>;
 
@@ -114,12 +114,13 @@ export async function loseTheCharge(
   { saved }: EventOf<'charge lost'>,
   run: Run,
 ): Promise<void> {
-  const { hud, sounds } = table;
+  const { g, hud, sounds } = table;
   const hadSomethingToLose = wattsOf(run.table.meter) > 0;
   if (hadSomethingToLose) {
     sounds.chargeLost(saved > 0);
     hud.meter.drain();
     await tellHowItEnded(table, saved ? TABLE.saved : TABLE.chargeLost, { watts: watts(saved) });
+    if (saved) await g.wait(FADING_MS); // What is saved flies to her head from the same place.
   }
   table.power(1);
 }

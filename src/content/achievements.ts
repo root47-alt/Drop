@@ -158,8 +158,12 @@ const FOR_DEEDS: readonly Achievement[] = DEED_IDS.map((id) => ({
 
 export const achievements: readonly Achievement[] = [...FOR_ENDINGS, ...FOR_DEEDS];
 
-/** The ones that this player has earned. */
-export const achievementsOf = ({ endings, deeds }: Pick<Profile, 'endings' | 'deeds'>): string[] => [
+/** The ones that this player has earned. Steam names them all from the first day, so a deed counts before it is on the list. */
+export const achievementsOf = ({
+  endings,
+  deeds,
+  doneEarly,
+}: Pick<Profile, 'endings' | 'deeds' | 'doneEarly'>): string[] => [
   ...endings.map((id) => `end.${id}`),
-  ...deeds.map((id) => `deed.${id}`),
+  ...[...deeds, ...doneEarly].map((id) => `deed.${id}`),
 ];

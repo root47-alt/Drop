@@ -80,7 +80,8 @@ const firstRun = (title: TitleActions): Entry => ({
 function whatWaits(run: Run): T {
   if (run.phase === 'won') return TITLE.mayStayUp;
   if (isTheEndOfTheDemo(run)) return TITLE.sheSleeps;
-  return run.phase === 'lost' ? TITLE.billWaits : TITLE.running;
+  if (run.phase === 'lost') return TITLE.billWaits;
+  return run.justCards ? TITLE.justCards : TITLE.running;
 }
 
 function goOn(g: Game, run: Run, title: TitleActions): Entry {

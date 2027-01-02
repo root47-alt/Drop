@@ -20,7 +20,7 @@ import { doodlePic } from '../../ui/parts.ts';
 import { inColours } from '../shop/paper.ts';
 import { aimsOf, type Aim, type Remark } from './aims.ts';
 import { emptyPhoto } from './endingphoto.ts';
-import { countOf, goalLine, listLine } from './goallist.ts';
+import { countOf, goalLine, listLine, onTheirWay } from './goallist.ts';
 import { moonFor } from './moon.ts';
 import { onPaper } from './onpaper.ts';
 import { DOWN_TO_SMALL, writeSmaller } from './writesmaller.ts';
@@ -59,7 +59,9 @@ export class WhatNext {
     const aims = aimsOf(news);
     const lastLines = CAN_BE_WON ? this.lastLines(news, aims) : this.orNothing(aims);
     const lines = [...aims.map((aim) => this.aimLine(aim)), ...lastLines];
-    this.toDo = onPaper(h('div.gl.wn-todo', null, h('h2', null, g.tr(GOALS.forTheNextRun)), ...lines), {
+    const coming = onTheirWay(g, news.waiting);
+    const heading = h('h2', null, g.tr(GOALS.forTheNextRun));
+    this.toDo = onPaper(h('div.gl.wn-todo', null, heading, ...lines, coming), {
       seed: 12,
       torn: 'b',
       drop: 12,

@@ -501,3 +501,13 @@ export const MUMBLES: readonly Mumble[] = (Object.keys(SENTENCES) as Subject[]).
   ...mumblesOf(subject, SENTENCES[subject]),
   ...mumblesOf(subject, FROM_FAR_DOWN[subject], true),
 ]);
+
+/**
+ * Should the next one be a deep one? Yes if the night was worth it. But nothing comes back as long as there is something
+ * new: whoever has heard all of the one kind gets the other.
+ */
+export function isNextOneDeep(heard: readonly string[], isWorthIt: boolean): boolean {
+  const hasNew = (deep: boolean): boolean =>
+    MUMBLES.some((one) => one.deep === deep && !heard.includes(one.id));
+  return hasNew(isWorthIt) || !hasNew(!isWorthIt) ? isWorthIt : !isWorthIt;
+}

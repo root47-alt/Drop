@@ -4,6 +4,7 @@
  */
 import { GOALS } from '../../content/goals.ts';
 import { h } from '../../engine/dom.ts';
+import { plural } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import { DEEDS } from '../../rules/deeds.ts';
 import type { Goal } from '../../rules/goals.ts';
@@ -20,14 +21,22 @@ const SHEET: Sheet = { seed: 12, torn: 'b', drop: 12, line: 5 };
 /** Whoever has done everything has no list. */
 export function goalList(g: Game, goals: readonly Goal[], sheet: Sheet = SHEET): HTMLElement | null {
   if (!goals.length) return null;
+  const { doneEarly } = g.data.profile;
   const list = h(
     'div.gl',
     null,
     h('h2', null, g.tr(GOALS.toDo)),
     ...goals.map((goal) => goalLine(g, goal)),
-    h('p.gl-why', null, g.tr(GOALS.why)),
+    onTheirWay(g, doneEarly.length) ?? h('p.gl-why', null, g.tr(GOALS.why)),
   );
   return onPaper(list, sheet);
+}
+
+/** Things that were done before they were on the list. Null: none. */
+export function onTheirWay(g: Game, waiting: number): HTMLElement | null {
+  if (!waiting) return null;
+  const { oneOnItsWay, moreOnTheirWay } = GOALS;
+  return h('p.gl-why', null, plural(waiting, g.tr(oneOnItsWay), g.tr(moreOnTheirWay)));
 }
 
 /** A long list is written smaller, until it is no higher than this. It has to hang on the page already. */

@@ -113,6 +113,8 @@ const BODY: Record<Body, Seat & { pitch: number }> = {
 };
 /** So far (units) she sinks before her arms leave the table. */
 const DUCKED = 60;
+/** When she sits up she comes from so far (units) behind the table. */
+const SITS_UP_FROM = 46;
 /** Where the far edge of the table crosses her drawing. */
 const TABLE_EDGE = 688;
 /** How bright the line around her arms is in the dark. 1 is as bright as the one around her hair. */
@@ -453,6 +455,21 @@ export class Lumi {
     this.by.to = BODY[this.body].y;
     this.bs.snap(0.9);
     this.bs.to = BODY[this.body].s;
+    this.flap = 0.8;
+    this.swing.kick(3);
+  }
+
+  /**
+   * Her head lay on the table, and she sits up with a jolt. She comes up from behind the table: if she came from above, or
+   * still as tipped as in her sleep, one could look under her.
+   */
+  sitUp(): void {
+    if (this.body === 'flop') this.sit('sit');
+    const { bx, by, bs, br } = this;
+    for (const spring of [bx, bs, br]) spring.snap(spring.to);
+    const seat = by.to;
+    by.snap(seat + SITS_UP_FROM);
+    by.to = seat;
     this.flap = 0.8;
     this.swing.kick(3);
   }

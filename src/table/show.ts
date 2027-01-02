@@ -14,6 +14,7 @@ import { flopDown } from './moments/flop.ts';
 import { flyToTheMeter, untilNumbersLand } from './moments/gain.ts';
 import { giveLight } from './moments/gift.ts';
 import { answerOfALamp } from './moments/lamp.ts';
+import { putOutALamp } from './moments/lampout.ts';
 import { lightsOut } from './moments/lightsout.ts';
 import { showNightCard } from './moments/nightcard.ts';
 import { powerCut } from './moments/powercut.ts';
@@ -124,8 +125,9 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
   },
 
   async pair(table, { picture, volts, nth }, run) {
-    const { fan, partners } = table;
+    const { fan, partners, strand } = table;
     const { taken } = fan;
+    strand.count(run);
     if (taken) await partners.pair(taken, picture.id);
     else countAgain(table, nth, run);
     await flyToTheMeter(table, `+${volts} V`, 'volts', run);
@@ -208,11 +210,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
 
   'charge lost': loseTheCharge,
 
-  async 'lamp out'({ g, strand, sounds }, _event, run) {
-    strand.show(run);
-    sounds.lampOut();
-    await g.wait(260);
-  },
+  'lamp out': putOutALamp,
 
   // ---------------------------------------------------------------- to her head
   jackpot: celebrateJackpot,

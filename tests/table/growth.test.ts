@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { newLamp } from '../../src/rules/shop.ts';
-import { counterOf, growthOf } from '../../src/table/growth.ts';
+import { counterOf, growthAtWatts, growthOf } from '../../src/table/growth.ts';
 
 describe('what has become of a lamp', () => {
   test('a lamp that collects says how much, and of what', () => {
@@ -21,17 +21,22 @@ describe('what has become of a lamp', () => {
 
 describe('the little paper at a lamp', () => {
   test('shows what the lamp has collected, with its sign', () => {
-    expect(counterOf({ id: 'battery', grown: 16 })).toBe('+16 V');
-    expect(counterOf({ id: 'snail', grown: 1250 })).toBe('+1,250 A');
+    expect(counterOf({ id: 'battery', grown: 16 }, 0)).toBe('+16 V');
+    expect(counterOf({ id: 'snail', grown: 1250 }, 2)).toBe('+1,250 A');
   });
 
-  test('shows how many pairs an egg timer wants: its sentence says "as many pairs as it shows"', () => {
-    expect(counterOf({ id: 'timer', grown: 4 })).toBe('4');
+  test("counts your pairs for an egg timer, but not at Watt's, where nobody plays", () => {
+    const timer = { id: 'timer', grown: 4 } as const;
+    expect([0, 3, 4].map((pairs) => counterOf(timer, pairs))).toEqual(['0/4', '3/4', '4/4']);
+    expect(counterOf(timer, null)).toBe('');
+    expect(growthAtWatts(timer)).toBe('');
+    expect(growthOf(timer)).toBe('This round: 4 pairs');
+    expect(growthAtWatts({ id: 'grow', grown: 7 })).toBe('So far: +7 V');
   });
 
   test('is not there without a number', () => {
-    expect(counterOf(null)).toBe('');
-    expect(counterOf({ id: 'battery', grown: 0 })).toBe('');
-    expect(counterOf({ id: 'rose', grown: 3 })).toBe('');
+    expect(counterOf(null, 0)).toBe('');
+    expect(counterOf({ id: 'battery', grown: 0 }, 0)).toBe('');
+    expect(counterOf({ id: 'rose', grown: 3 }, 0)).toBe('');
   });
 });

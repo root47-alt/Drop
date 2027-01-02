@@ -14,9 +14,17 @@ export function growthOf({ id, grown, underGlass }: Pick<Lamp, 'id' | 'grown' | 
   return label && grown > 0 ? tr(TABLE.grown, { n: `${grown} ${label}` }) : '';
 }
 
-/** The same in one number, for the little paper at the lamp. Nothing stands at one that never changes, or has not collected anything yet. */
-export function counterOf(lamp: Pick<Lamp, 'id' | 'grown'> | null): string {
+/** The same on the paper at Watt's. Nobody plays there, so an egg timer has nothing to show. */
+export const growthAtWatts = (lamp: Parameters<typeof growthOf>[0]): string =>
+  lampKind(lamp.id).label === 'pairs' ? '' : growthOf(lamp);
+
+/**
+ * The same in one number, for the little paper at the lamp. Nothing stands at one that never changes, or has not collected
+ * anything yet. An egg timer counts your `pairs`: "2/3" means one more. Without a round (null) it shows nothing.
+ */
+export function counterOf(lamp: Pick<Lamp, 'id' | 'grown'> | null, pairs: number | null): string {
   const label = lamp && lampKind(lamp.id).label;
   if (!label || !lamp.grown) return '';
-  return label === 'pairs' ? `${lamp.grown}` : `+${split(lamp.grown, label).join(' ')}`;
+  if (label === 'pairs') return pairs === null ? '' : `${pairs}/${lamp.grown}`;
+  return `+${split(lamp.grown, label).join(' ')}`;
 }

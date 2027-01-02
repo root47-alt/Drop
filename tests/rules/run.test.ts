@@ -250,15 +250,17 @@ describe("Watt's lamp shop", () => {
     expect([isSoldWith(5), isSoldWith(6)]).toEqual([true, false]);
   });
 
-  it('sells no shop sign when there is no other visit to him: before the last night of the week', () => {
-    const isSoldAfter = (night: number, justCards: boolean): boolean =>
-      Array.from({ length: 200 }, (_, seed) => seed).some((seed) => {
-        const run = Object.assign(tableWith(['moon'], seed), { night, justCards });
-        openShop({ run, tell });
-        return run.shop!.lamps.includes('bag');
-      });
-    expect([isSoldAfter(NIGHTS - 3, false), isSoldAfter(NIGHTS - 2, false)]).toEqual([true, false]);
-    expect(isSoldAfter(NIGHTS - 2, true), 'where she always comes back').toBe(true);
+  it('sells nothing that only brings dust before the last night of the week: there is no other visit to him', () => {
+    for (const lamp of ['bag', 'gold', 'plasma'] as const) {
+      const isSoldAfter = (night: number, justCards: boolean): boolean =>
+        Array.from({ length: 200 }, (_, seed) => seed).some((seed) => {
+          const run = Object.assign(tableWith(['moon'], seed), { night, justCards });
+          openShop({ run, tell });
+          return run.shop!.lamps.includes(lamp);
+        });
+      expect([isSoldAfter(NIGHTS - 3, false), isSoldAfter(NIGHTS - 2, false)]).toEqual([true, false]);
+      expect(isSoldAfter(NIGHTS - 2, true), 'where she always comes back').toBe(true);
+    }
   });
 
   it('three pockets for tricks', () => {

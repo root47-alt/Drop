@@ -8,6 +8,7 @@ import type { Run } from '../../rules/model.ts';
 import type { LampPictures } from '../lampart.ts';
 import { cable, HOOKS } from './cable.ts';
 import type { Place } from './flights.ts';
+import { forTheList, listLine } from './forthelist.ts';
 import { LampView } from './lampview.ts';
 import { counterLine, lampWords } from './lampwords.ts';
 import { triedOut } from './now.ts';
@@ -94,7 +95,12 @@ export class Offer {
   private write(id: LampId, run: Run): void {
     const { g, paper } = this;
     const now = counterLine(g, run, id);
-    paper.replaceChildren(...lampWords(g, id, triedOut(run, id).string), ...(now ? [now] : []));
+    const helps = forTheList(g, run, 'lamps', id);
+    paper.replaceChildren(
+      ...lampWords(g, id, triedOut(run, id).string),
+      ...(now ? [now] : []),
+      ...(helps ? [listLine(helps)] : []),
+    );
   }
 
   /** It is yours. The lamp flies away by itself, see flights.ts. */

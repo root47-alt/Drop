@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { afterRun, beginRun, closeBooks, doneSince, keepBooks } from '../../src/rules/books.ts';
+import { achievementsOf } from '../../src/content/achievements.ts';
+import { afterRun, beginRun, closeBooks, doneSince, keepBooks, type News } from '../../src/rules/books.ts';
 import { addsUp, DEED_IDS, deedKind, type DeedId } from '../../src/rules/deeds.ts';
 import {
   GOALS,
+  goalHelpedBy,
   goalsFor,
   goalsOf,
   nearestGoal,
@@ -101,16 +103,15 @@ describe('goals', () => {
     const run = quietRun();
     run.stats.caught.mouth = 99;
     const { news, profile } = afterRun(beginRun(newProfile(), FIRST_PLAN), over(run));
-    expect(news.arrived).toEqual([{ deed: 'mouth', brings: openedBy('mouth') }]);
+    expect(news.arrived).toEqual([{ deed: 'mouth', brings: openedBy('mouth'), isEarly: false }]);
     expect(idsOf(news.goals)).toEqual(nextGoals(profile));
     expect(news.goals.filter(({ isNew }) => isNew)).toHaveLength(1);
     expect(news.goals.at(-1)!.isNew).toBe(true);
   });
 
-  it('are all that can be done in a run, except for what bad luck brings', () => {
+  it('are all that a run brings at once, except for what bad luck brings', () => {
     const run = quietRun();
-    const later = DEED_IDS.filter((id) => !nextGoals(newProfile()).includes(id));
-    expect(later).toContain('hugeOverload');
+    expect(nextGoals(newProfile())).not.toContain('hugeOverload');
     Object.assign(run.stats, { mostOverload: 1000, lostRounds: 99 });
     expect(keepBooks(beginRun(newProfile(), FIRST_PLAN), run).deeds).toEqual(['unlucky']);
   });
@@ -121,20 +122,6 @@ describe('goals', () => {
     const [goal] = goalsOf(profile, null);
     expect(goal).toMatchObject({ have: need, need });
     expect(keepBooks(beginRun(profile, FIRST_PLAN), quietRun()).deeds).toContain('nights');
-  });
-
-  it('come with the run that has made room for them, if they were reached long ago', () => {
-    const profile = {
-      ...newProfile(),
-      deeds: DEED_IDS.filter((id) => !['nights', 'manyNights'].includes(id)),
-    };
-    const books = beginRun({ ...profile, nightsWon: deedKind('manyNights').goal }, FIRST_PLAN);
-    const { news } = afterRun(
-      { ...books, running: { ...books.running!, goals: ['nights'] } },
-      over(quietRun()),
-    );
-    expect(news.arrived.map(({ deed }) => deed)).toEqual(['nights', 'manyNights']);
-    expect(news.goals).toEqual([]);
   });
 
   it('that move up when a run is over are never full already', () => {
@@ -152,6 +139,12 @@ describe('goals', () => {
     expect(beginRun(profile, daily).running!.goals).toEqual(['rich']);
   });
 
+  it('of a run where nothing counts but the cards never wait for her sleep', () => {
+    expect(goalsFor(profileWithOnly('sleepTalk', 'rich'), { ...FIRST_PLAN, justCards: true })).toEqual([
+      'rich',
+    ]);
+  });
+
   it('know which one was nearly done', () => {
     const profile = beginRun(profileWithOnly('rich', 'nights', 'present'), FIRST_PLAN);
     const run = quietRun();
@@ -160,6 +153,29 @@ describe('goals', () => {
     expect(nearestGoal(goalsOf(profile, run))).toMatchObject({ deed: 'rich', have: 19, need: 20 });
     run.stats.mostDust = 20;
     expect(nearestGoal(goalsOf(profile, run))).toBeNull();
+  });
+});
+
+describe('something that you have never had', () => {
+  const collector = (...stickers: Profile['stickers']['owned']): Profile => ({
+    ...profileWithOnly('stickerKinds', 'collector'),
+    stickers: { seen: [], owned: stickers },
+  });
+
+  it('helps with a goal that asks for different ones, as soon as half of it is done', () => {
+    const run = quietRun();
+    expect(goalHelpedBy(collector('bell', 'bolt'), run, 'stickers', 'lips')).toBeNull();
+    const goal = goalHelpedBy(collector('bell', 'bolt', 'star'), run, 'stickers', 'lips');
+    expect(goal).toMatchObject({ deed: 'stickerKinds', have: 3, need: 6 });
+  });
+
+  it('only helps if it is another one, and if the goal is on the list', () => {
+    const run = quietRun();
+    const threeOfThem = collector('bell', 'bolt', 'star');
+    expect(goalHelpedBy(threeOfThem, run, 'stickers', 'bell')).toBeNull();
+    expect(goalHelpedBy(threeOfThem, run, 'tricks', 'photo')).toBeNull();
+    const withoutGoals = { ...threeOfThem, deeds: [...DEED_IDS] };
+    expect(goalHelpedBy(withoutGoals, run, 'stickers', 'lips')).toBeNull();
   });
 });
 
@@ -255,5 +271,72 @@ describe('something new on his counter', () => {
     bring(run);
     expect(run.fresh).toEqual({ lamps: [], tricks: [] });
     expect(new Set(run.range.lamps).size).toBe(run.range.lamps.length);
+  });
+});
+
+describe('what is done before it is on the list', () => {
+  /** All three are far down the list. */
+  const feats = (): Run => {
+    const run = quietRun();
+    Object.assign(run.stats, { firstRoundNights: 3, bestWatts: 50_000, longestRow: 12 });
+    return run;
+  };
+  const after = (profile: Profile, run: Run) => afterRun(beginRun(profile, FIRST_PLAN), over(run));
+  const deedsIn = (news: News): DeedId[] => news.arrived.map(({ deed }) => deed);
+
+  it('is never asked for again', () => {
+    const profile = keepBooks(beginRun(newProfile(), FIRST_PLAN), feats());
+    expect(profile.deeds).toEqual([]);
+    expect(profile.doneEarly).toEqual(['firstRound', 'bigCharge', 'row']);
+    let later = profile;
+    while (nextGoals(later).length) {
+      for (const id of profile.doneEarly) expect(nextGoals(later)).not.toContain(id);
+      later = { ...later, deeds: [...later.deeds, ...nextGoals(later)] };
+    }
+  });
+
+  it('comes one by one, so that every run leaves something', () => {
+    const first = after(newProfile(), feats());
+    expect(deedsIn(first.news)).toEqual(['firstRound']);
+    expect(first.news.arrived[0].isEarly).toBe(true);
+    expect(first.news.waiting).toBe(2);
+    expect(rangeOf(first.profile).lamps).toEqual(expect.arrayContaining(openedBy('firstRound').lamps));
+    const second = after(first.profile, quietRun());
+    expect(deedsIn(second.news)).toEqual(['bigCharge']);
+    const third = after(second.profile, quietRun());
+    expect(deedsIn(third.news)).toEqual(['row']);
+    expect(third.news.waiting).toBe(0);
+    expect(deedsIn(after(third.profile, quietRun()).news)).toEqual([]);
+  });
+
+  it('comes once with a run, also when the player stays up after the week', () => {
+    const won: Run = { ...feats(), phase: 'won' };
+    won.stats.won = true;
+    const week = afterRun(beginRun(newProfile(), FIRST_PLAN), won);
+    const endless = afterRun(week.profile, over(won));
+    expect(deedsIn(week.news)).toEqual(['firstRound']);
+    expect(deedsIn(endless.news)).toEqual(['firstRound']);
+    expect(endless.news.waiting).toBe(week.news.waiting);
+  });
+
+  it('does not come with a run that does not count', () => {
+    const waiting: Profile = { ...newProfile(), doneEarly: ['row'] };
+    const givenUp: Run = { ...quietRun(), phase: 'lost', gaveUp: true };
+    expect(afterRun(beginRun(waiting, FIRST_PLAN), givenUp).profile.doneEarly).toEqual(['row']);
+  });
+
+  it('brings no string in the run of the day', () => {
+    const daily = { ...FIRST_PLAN, day: '2026-12-27' };
+    const withString = DEED_IDS.find((id) => openedBy(id).strings.length && !SURPRISES.includes(id))!;
+    expect(withString).toBe('blackouts');
+    const run = quietRun();
+    run.stats.blackouts = 99;
+    expect(keepBooks(beginRun(newProfile(), daily), run).doneEarly).toEqual([]);
+    expect(keepBooks(beginRun(newProfile(), FIRST_PLAN), run).doneEarly).toEqual(['blackouts']);
+  });
+
+  it('is an achievement at once: Steam names them all from the first day', () => {
+    const profile = keepBooks(beginRun(newProfile(), FIRST_PLAN), feats());
+    expect(achievementsOf(profile)).toEqual(['deed.firstRound', 'deed.bigCharge', 'deed.row']);
   });
 });

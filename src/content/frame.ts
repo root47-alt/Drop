@@ -3,6 +3,8 @@ import { t } from './t.ts';
 
 export const TITLE = {
   running: t('Night {n}, {string}', 'Noche {n}, {string}'),
+  /** The same for a run without scenes and endings. */
+  justCards: t('Just cards, night {n}', 'Solo cartas, noche {n}'),
   /** The run was won. As long as no other one begins, it can still go on. */
   mayStayUp: t('You won! Endless nights?', '¡Ganaste! ¿Noches sin fin?'),
   /** The last night of the free demo was won, and the game was closed before the end. */

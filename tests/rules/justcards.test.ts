@@ -50,6 +50,14 @@ describe('just cards', () => {
     expect(again.news.opensJustCards).toBe(false);
   });
 
+  it('is a race that she wins in the end: after the week her limit grows faster and faster', () => {
+    const run = newRun(3, PLAN);
+    const limitOf = (night: number): number => limitWith(Object.assign(run, { night: night - 2 }), []);
+    const growth = [8, 9, 10, 11, 12, 13, 14].map((night) => limitOf(night) / limitOf(night - 1));
+    expect(growth.slice(0, 2)).toEqual([2, 2]);
+    for (const [nth, step] of growth.slice(2).entries()) expect(step).toBeGreaterThan(growth[nth + 1]);
+  });
+
   it('goes straight on after the seventh night', () => {
     const run = almostAsleep(NIGHTS);
     const { told } = winTheNight(run, beginRun(newProfile(), PLAN));

@@ -12,6 +12,7 @@ import type { Choice, Run } from '../../src/rules/model.ts';
 import { dustWith, LIMITS, limitWith, NIGHTS, startNight } from '../../src/rules/night.ts';
 import { pairsBeforeTheSwitch } from '../../src/rules/round.ts';
 import { choices, newRun, play } from '../../src/rules/run.ts';
+import { newLamp } from '../../src/rules/shop.ts';
 import { touchedSocket, workingLamp } from '../../src/rules/sockets.ts';
 import { HARDEST_TARIFF } from '../../src/rules/tariffs.ts';
 import { flip, layCards, putSticker, shine, tableWith, take, wattsIn } from './table.ts';
@@ -174,6 +175,9 @@ describe('what she writes on her notes', () => {
     expect(possibleRules(run, 6)).toEqual(HOUSE_RULE_IDS);
     run.sockets[1] = null; // nothing to kiss besides the first one
     expect(possibleRules(run, 6)).not.toContain('kissyNight');
+    run.sockets = [newLamp('moon'), newLamp('ghost'), newLamp('warm')];
+    for (const lamp of run.sockets.slice(1)) lamp!.underGlass = true;
+    expect(possibleRules(run, 6), 'what lies under glass has its kiss already').not.toContain('kissyNight');
     run.tariff = HARDEST_TARIFF; // no first card is free there
     expect(possibleRules(run, 6)).not.toContain('coldStart');
     run.sockets = [null, null];

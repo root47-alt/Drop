@@ -47,7 +47,10 @@ function layOutGoods(run: Run): void {
   shop.lamps = pickSome(
     run.random,
     run.range.lamps.filter(
-      (id) => !owned.includes(id) && !run.fresh.lamps.includes(id) && !(id === 'bag' && isLastVisit(run)),
+      (id) =>
+        !owned.includes(id) &&
+        !run.fresh.lamps.includes(id) &&
+        !(isLastVisit(run) && ONLY_FOR_DUST.includes(id)),
     ),
     LAMPS_ON_THE_COUNTER,
   );
@@ -57,7 +60,10 @@ function layOutGoods(run: Run): void {
   putOutFreshGoods(run, true);
 }
 
-/** After this one comes the last night of the week, so nobody needs a sign that makes the next visit cheaper. */
+/** These lamps bring dust or save it, and nothing else. */
+const ONLY_FOR_DUST: readonly LampId[] = ['bag', 'gold', 'plasma'];
+
+/** After this one comes the last night of the week, and there is nothing left to buy with dust. */
 const isLastVisit = ({ night, again, justCards }: Run): boolean =>
   !justCards && !again && night === NIGHTS - 2;
 

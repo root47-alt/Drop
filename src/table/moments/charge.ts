@@ -80,13 +80,14 @@ export async function sendToHerHead(table: CardTable, event: EventOf<'to her hea
   await release.end();
   const inTheTube = fillingTime(before / limit, after / limit);
   mood.brace();
-  voice.feels((after - before) / limit);
   void strand.send();
   sounds.intoHerHead(before / limit, after / limit, g.dir.hurried ? 0 : UP_MS + inTheTube);
   hud.meter.drain();
   hud.sum.clear();
   const look = after >= limit ? 'sum.enough' : 'sum';
   await hud.floats.fly(inEveryWatt(watts).join(' '), ON_THE_TABLE, hud.head.at, look, UP_MS);
+  // Only now she puts her cards away: they lie open since the switch, and whoever counts her lies wants to look at them.
+  voice.feels((after - before) / limit);
   if (after === before) hud.floats.verdict(g.tr(TABLE.notBetter));
   await hud.head.fill(before, after, limit, (times) => passed(table, times));
   release.over();

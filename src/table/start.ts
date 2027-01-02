@@ -5,7 +5,7 @@ import { CAN_BE_WON, STRINGS_HERE } from '../edition.ts';
 import type { Key } from '../engine/input.ts';
 import type { Game } from '../game.ts';
 import { goalsOf, type Goal } from '../rules/goals.ts';
-import { hardestOpenTariff, mayPlayJustCards, rangeOf, type Plan } from '../rules/profile.ts';
+import { hardestOpenTariff, mayPlayJustCards, openedBy, rangeOf, type Plan } from '../rules/profile.ts';
 import type { LampId } from '../rules/lamps.ts';
 import type { StringId } from '../rules/strings.ts';
 import { HARDEST_TARIFF } from '../rules/tariffs.ts';
@@ -123,11 +123,13 @@ class StartPage {
     return h('h1', null, lettering(this.g.tr(START.heading), 4));
   }
 
-  /** Those that are yours, and those that something on your list brings. Every string has its own place. */
+  /** Those that are yours, those that something on your list brings, and those that are on their way. Every string has its own place. */
   private hangUpTheStrings(): StringRow[] {
-    const { strings: open } = rangeOf(this.g.data.profile);
+    const { profile } = this.g.data;
+    const { strings: open } = rangeOf(profile);
+    const ahead = [...this.goals.map(({ deed }) => deed), ...profile.doneEarly];
     const isKnown = (id: StringId): boolean =>
-      open.includes(id) || this.goals.some(({ brings }) => brings.strings.includes(id));
+      open.includes(id) || ahead.some((deed) => openedBy(deed).strings.includes(id));
     return STRINGS_HERE.filter(isKnown).map((id) => {
       const actions = {
         pick: () => this.choose(id),
@@ -276,11 +278,13 @@ class StartPage {
     return { start, tariff, ...(mode === 'just cards' && { justCards: true }) };
   }
 
-  /** Whoever comes back finds everything as it was. */
+  /** Whoever comes back finds everything as it was. Only a string that is still locked is not kept. */
   private goBack(): void {
-    const { g } = this;
+    const { g, plan } = this;
+    const { profile } = g.data;
     g.snd.sfx('ui_back');
-    if (this.chosenRow.isOpen) g.data.profile = { ...g.data.profile, plan: this.plan };
+    const start = this.chosenRow.isOpen ? plan.start : profile.plan.start;
+    g.data.profile = { ...profile, plan: { ...plan, start } };
     g.store();
     this.answerWith(null);
   }

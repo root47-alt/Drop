@@ -3,7 +3,7 @@
  * the more she says. Each sentence appears in front of her, in the dust from her wings, and stays until you have read it.
  * The notebook keeps all of them, and a tag below the sentence counts them.
  */
-import { DEEP_FROM, MUMBLES } from '../../content/mumbles.ts';
+import { DEEP_FROM, isNextOneDeep, MUMBLES } from '../../content/mumbles.ts';
 import { TABLE } from '../../content/table.ts';
 import { h } from '../../engine/dom.ts';
 import type { RGB } from '../../engine/gfx.ts';
@@ -38,8 +38,9 @@ export async function talkInHerSleep(
   for (let left = sentences; left > 0; left--) await saySentence(table, left === 1 && overload >= DEEP_FROM);
 }
 
-/** The sentence that she has not said for the longest time, or a deep one. The notebook remembers it. */
-export function nextMumble(g: Game, isDeep = false): T {
+/** A sentence that she has not said yet, if there is one, and a deep one if the night was worth it. The notebook remembers it. */
+export function nextMumble(g: Game, isWorthADeepOne = false): T {
+  const isDeep = isNextOneDeep(g.data.profile.mumbles, isWorthADeepOne);
   const sentences = MUMBLES.filter(({ deep }) => deep === isDeep);
   const { id, write } = g.bag(isDeep ? 'mumble.deep' : 'mumble', sentences)!;
   g.data.profile = hearMumble(g.data.profile, id);

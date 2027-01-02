@@ -49,6 +49,8 @@ export interface Running {
   goals: DeedId[];
   /** What it has brought so far. */
   done: DeedId[];
+  /** What was done early and has come with this run. It stands in `done` as well. */
+  early: DeedId[];
   /** Lamps that hang on this player's string for the first time. */
   firsts: LampId[];
   /** Whose lies ended in a Blackout, and how often. */
@@ -65,6 +67,8 @@ export interface Profile {
   version: 1;
   /** Everything this player has done. Every deed has brought a lamp, a trick or a string. */
   deeds: DeedId[];
+  /** Done before they were on the list, in the order of the list. What they bring still has to come. */
+  doneEarly: DeedId[];
   best: Partial<Record<StringId, Record<number, Best>>>;
   runs: number;
   wins: number;
@@ -103,6 +107,7 @@ const nothingMet = <Id>(): Met<Id> => ({ seen: [], owned: [] });
 export const newProfile = (): Profile => ({
   version: 1,
   deeds: [],
+  doneEarly: [],
   best: {},
   runs: 0,
   wins: 0,
@@ -137,6 +142,7 @@ export function completeProfile(saved: Partial<Profile> = {}): Profile {
   return {
     ...all,
     deeds: known(DEED_IDS, all.deeds),
+    doneEarly: known(DEED_IDS, all.doneEarly).filter((id) => !all.deeds.includes(id)),
     lamps: met(LAMP_IDS, all.lamps),
     admired: known(LAMP_IDS, all.admired),
     moons: Object.fromEntries(
@@ -158,6 +164,7 @@ export function completeRunning(saved: Running): Running {
   const isDeed = (id: DeedId): boolean => DEED_IDS.includes(id);
   if (running.goals) running.goals = running.goals.filter(isDeed);
   if (running.done) running.done = running.done.filter(isDeed);
+  if (running.early) running.early = running.early.filter(isDeed);
   if (running.firsts) running.firsts = running.firsts.filter((id) => LAMP_IDS.includes(id));
   if (running.wonWith) running.wonWith = running.wonWith.filter((id) => LAMP_IDS.includes(id));
   if (running.wonIn && !ENDING_IDS.includes(running.wonIn)) delete running.wonIn;

@@ -12,6 +12,7 @@ import { stickerUrl } from '../stickerart.ts';
 import { trickUrl } from '../trickart.ts';
 import { glassBell, spareFuse } from './drawings.ts';
 import type { Place } from './flights.ts';
+import { forTheList, listLine } from './forthelist.ts';
 import { aboutTheFuse } from './fusepaper.ts';
 import { inColours, onPaper } from './paper.ts';
 import { PriceTag } from './pricetag.ts';
@@ -24,6 +25,8 @@ export type GoodName = 'trick' | 'sticker' | 'fuse' | 'others' | 'kiss';
 interface Ware {
   name: string;
   text?: string;
+  /** Written below: it would help with a goal on your list. */
+  forTheList?: string;
   /** Written on its paper: why you cannot take it, even with all the dust of the world. */
   problem?: string;
   /** A deed has just brought it. */
@@ -72,6 +75,7 @@ export class Goods {
     return {
       name: this.g.tr(name),
       text: this.g.tr(text),
+      forTheList: forTheList(this.g, run, 'tricks', id),
       problem: canCarryMore(run) ? undefined : this.g.tr(COUNTER.pocketsFull),
       isFresh: run.shop!.fresh.tricks.includes(id),
       price,
@@ -79,13 +83,14 @@ export class Goods {
     };
   }
 
-  private sticker({ shop }: Run): Ware | null {
-    const id = shop!.sticker;
+  private sticker(run: Run): Ware | null {
+    const id = run.shop!.sticker;
     if (!id) return null;
     const { name, text, price } = stickerKind(id);
     return {
       name: this.g.tr(name),
       text: this.g.tr(text),
+      forTheList: forTheList(this.g, run, 'stickers', id),
       price,
       picture: { backgroundImage: stickerUrl(id) },
     };
@@ -147,13 +152,14 @@ export class Good {
     this.el.toggleAttribute('inert', !ware);
     if (!ware) return void (this.shown = '');
     const isPossible = dust >= ware.price && !ware.problem;
-    this.tag.show(ware.price, dust);
+    // One reason is enough: whoever cannot use it need not know how much dust is missing.
+    this.tag.show(ware.price, ware.problem ? Infinity : dust);
     this.el.classList.toggle('poor', !isPossible);
     this.write(ware);
   }
 
-  private write({ name, text, problem, isFresh, picture }: Ware): void {
-    const says = `${name} ${problem}`;
+  private write({ name, text, problem, forTheList, isFresh, picture }: Ware): void {
+    const says = `${name} ${problem} ${forTheList}`;
     if (says === this.shown) return;
     const isAnotherThing = !this.shown.startsWith(name);
     this.shown = says;
@@ -163,6 +169,7 @@ export class Good {
     const words = problem ? h('p.sp-problem', null, problem) : h('p', null, ...inColours(text ?? ''));
     this.paper.replaceChildren(
       ...(text ? [h('b.sp-name', null, name), words] : [h('b.sp-only', null, name)]),
+      ...(forTheList && !problem ? [listLine(forTheList)] : []),
     );
     onPaper(this.paper, this.seed);
     if (isAnotherThing) this.wrap(isFresh);

@@ -18,8 +18,16 @@ export const SOCKETS = 8;
  * A quarter or half of them, more or less, is a round number again: then what stands on her notes is true to the watt.
  */
 export const LIMITS = [60, 240, 1200, 4800, 16_000, 40_000, 120_000];
-/** After the week she can take twice as much every night. */
-const ENDLESS_GROWTH = 2;
+/**
+ * After the week she can take twice as much every night, and before long three, four, five times as much.
+ * A good string of lights grows a lot faster than twice a night, and without a wall ahead nobody looks at a tag any more.
+ */
+const stepUp = (nightsBeyond: number): number => 2 + ((nightsBeyond - 1) * (nightsBeyond - 2)) / 8;
+function timesTheLastNight(nightsBeyond: number): number {
+  let times = 1;
+  for (let nth = 1; nth <= nightsBeyond; nth++) times *= stepUp(nth);
+  return times;
+}
 
 /**
  * Whoever dares to choose a nasty note gets dust. In the first two nights that would buy half a week, and on the last one
@@ -81,7 +89,7 @@ export const dustWith = (run: Run, rules: readonly HouseRuleId[]): number =>
 
 function limitOf(run: Run, night: number, rules: readonly HouseRuleId[]): number {
   const inTheWeek = LIMITS[Math.min(night, LAST_OF_THE_WEEK)];
-  const beyond = ENDLESS_GROWTH ** Math.max(0, night - LAST_OF_THE_WEEK);
+  const beyond = timesTheLastNight(night - LAST_OF_THE_WEEK);
   const nastiness = rules.reduce((factor, id) => factor * (houseRule(id).limit ?? 1), 1);
   const daring = daringPays(run, night) ? 1 : 1 - WEAKER_FOR_EVERY_DUST * payFor(rules);
   const start = stringKind(run.start).limit ?? 1;

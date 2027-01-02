@@ -216,6 +216,7 @@ export class Fan {
     this.sounds.takeCard();
     await g.wait(110);
     view.flip.to = 1;
+    view.bow = false;
     this.sounds.turnCard();
     world.layout();
     await g.wait(230);

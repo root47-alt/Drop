@@ -1,7 +1,7 @@
 /** Nothing at the card table may be without words. Whether they are good words is checked by tools/lint_text.ts. */
 import { describe, expect, it } from 'vitest';
 import { BARKS, type Barks } from '../../src/content/barks.ts';
-import { MUMBLES, SUBJECTS } from '../../src/content/mumbles.ts';
+import { isNextOneDeep, MUMBLES, SUBJECTS } from '../../src/content/mumbles.ts';
 import { nightText, seedThatTells } from '../../src/content/nights.ts';
 import { ENDLESS } from '../../src/content/nights/endless.ts';
 import { WEEK } from '../../src/content/nights/week.ts';
@@ -69,10 +69,18 @@ describe('her words', () => {
 describe('her nights and her sleep', () => {
   it('has five versions of every night, and ten of the first, because everybody hears it most', () => {
     expect(WEEK).toHaveLength(NIGHTS);
-    for (const versions of [...WEEK.slice(1), ENDLESS]) expect(versions).toHaveLength(5);
+    for (const versions of WEEK.slice(1)) expect(versions).toHaveLength(5);
     expect(WEEK[0]).toHaveLength(10);
     const aboutMommy = WEEK[0].filter(({ hello }) => hello.en.includes('Mommy'));
     expect(aboutMommy.length).toBeLessThan(WEEK[0].length / 2);
+  });
+
+  it('has something new for a long time after the week', () => {
+    const nights = Array.from({ length: 12 }, (_, nth) =>
+      nightText({ seed: 5, night: NIGHTS + nth, again: false }),
+    );
+    expect(new Set(nights).size).toBe(12);
+    expect(ENDLESS).toContain(nights[0]);
   });
 
   it('finds a seed for every wish, so that no greeting comes back too soon', () => {
@@ -115,5 +123,14 @@ describe('her nights and her sleep', () => {
     const deep = MUMBLES.filter((mumble) => mumble.deep);
     expect(deep.length).toBeGreaterThanOrEqual(5);
     expect(deep.length).toBeLessThan(MUMBLES.length / 8);
+  });
+
+  it('repeats nothing as long as there is something new', () => {
+    const idsOf = (deep: boolean): string[] => MUMBLES.filter((one) => one.deep === deep).map(({ id }) => id);
+    expect([isNextOneDeep([], true), isNextOneDeep([], false)]).toEqual([true, false]);
+    expect(isNextOneDeep(idsOf(true), true), 'all deep ones are told').toBe(false);
+    expect(isNextOneDeep(idsOf(false), false), 'only deep ones are left').toBe(true);
+    const all = MUMBLES.map(({ id }) => id);
+    expect([isNextOneDeep(all, true), isNextOneDeep(all, false)]).toEqual([true, false]);
   });
 });

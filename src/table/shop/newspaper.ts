@@ -41,9 +41,13 @@ export class Newspaper {
   /** Until somebody has opened one. */
   private readonly readMe: HTMLElement | null;
 
-  constructor(private readonly g: Game) {
-    this.post = todaysPost(g.data.taught);
-    this.readMe = g.data.taught.includes(HAS_READ_ONE) ? null : h('span.sp-readme', null, g.tr(NEWS.read));
+  constructor(
+    private readonly g: Game,
+    night: number,
+  ) {
+    const { taught, profile } = g.data;
+    this.post = todaysPost(taught, { night, isFirstRun: profile.runs === 0 });
+    this.readMe = taught.includes(HAS_READ_ONE) ? null : h('span.sp-readme', null, g.tr(NEWS.read));
     this.el = h(
       'button.sp-news',
       { onclick: () => this.read(), 'aria-label': g.tr(SHOP.newspaper), 'data-perch': 'right' },

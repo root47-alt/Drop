@@ -105,7 +105,7 @@ export class Sleeper implements Sleeping {
   wakeUp(): void {
     if (this.g.world.asleep !== this) return;
     this.g.world.asleep = null;
-    this.lumi.snapIn();
+    this.lumi.sitUp();
   }
 
   /** She dreams something: a twitch, and for a moment she does not snore. */

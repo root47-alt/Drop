@@ -1,6 +1,6 @@
 /** What you can do to a round besides taking cards: tricks out of your pocket, and giving her a lamp. */
 import { pointAtWordsAgain, sayWord } from './blackout.ts';
-import { pointAtCard, speakingParts } from './claims.ts';
+import { isDarkCard, pointAtCard, speakingParts } from './claims.ts';
 import { shownClaims, shuffleAndPoint } from './dealing.ts';
 import { fire } from './flares.ts';
 import type { Choice, Part, Run, Session } from './model.ts';
@@ -154,6 +154,7 @@ const REASONS: Reasons = {
     (magic.seesLies && 'you see the lies') ||
     (!claims.length && 'nobody points'),
   sugar: ({ table }) => !!table.magic.sweet && 'sugar is in',
+  plugs: (run) => isDarkCard(run) && 'nobody points',
   gloves: (run) => (run.table.magic.safe && 'gloves are on') || (isLit(run, 'fuse') && 'glass fuse'),
   cord: ({ table }) => table.magic.nextPairCounts > 1 && 'cord is in',
   box: ({ sockets }) => !sockets.some((lamp) => lamp?.dark) && 'all lamps are lit',

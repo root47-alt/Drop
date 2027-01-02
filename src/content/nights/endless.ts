@@ -1,6 +1,6 @@
 /**
- * After the week she comes back every night, for as long as you stay up, and it is always the sun that she has trained
- * with. One version after the other. What the three texts are for: src/content/nights.ts.
+ * After the week she comes back every night, for as long as you stay up, and nearly always it is the sun that she has
+ * trained with. One version after the other. What the three texts are for: src/content/nights.ts.
  */
 import type { NightText } from '../nights.ts';
 import { t } from '../t.ts';
@@ -48,5 +48,84 @@ export const ENDLESS: readonly NightText[] = [
     ),
     arrival: t('She has two shadows. They do not get along.', 'Tiene dos sombras. No se llevan bien.'),
     hello: t("Don't ask Mommy about the second SUN.~", 'A Mami no le preguntes por el segundo SOL.~'),
+  },
+  {
+    training: t('The sun. First one to blink loses.', 'El sol. Pierde el primero que parpadee.'),
+    arrival: t(
+      'It was cloudy all afternoon. Now you know why.',
+      'Estuvo nublado toda la tarde. Ahora ya sabes por qué.',
+    ),
+    hello: t(
+      'Mommy had a staring contest with the sun. It BLINKED.',
+      'Mami jugó con el sol a no parpadear. Parpadeó ÉL.',
+    ),
+  },
+  {
+    training: t('The sun, for breakfast, lunch and dinner.', 'El sol, de desayuno, comida y cena.'),
+    arrival: t('She says she is full. Then she looks up.', 'Dice que está llena. Luego mira hacia arriba.'),
+    hello: t(
+      'Mommy had the sun for lunch.~ What is there for DESSERT?',
+      'Mami almorzó sol.~ ¿Y qué hay de POSTRE?',
+    ),
+  },
+  {
+    training: t(
+      'Every sunset in the world, one after another.',
+      'Todos los atardeceres del mundo, uno tras otro.',
+    ),
+    arrival: t('The room smells of six oceans.', 'El cuarto huele a seis mares.'),
+    hello: t(
+      'Sixty sunsets in one day. Mommy clapped at every ONE.',
+      'Sesenta atardeceres en un día. Mami les aplaudió a TODOS.',
+    ),
+  },
+  {
+    training: t('The sun, at the beach, with a good book.', 'El sol, en la playa, con un buen libro.'),
+    arrival: t('The chair is warm before she sits down.', 'La silla ya está tibia antes de que se siente.'),
+    hello: t(
+      'Mommy read a whole book in the sun. Now it has no LETTERS.',
+      'Mami leyó un libro entero bajo el sol. Ya no tiene LETRAS.',
+    ),
+  },
+  {
+    training: t('A star that has no name yet.', 'Una estrella que todavía no tiene nombre.'),
+    arrival: t(
+      'You count the stars in your window. One is missing.',
+      'Cuentas las estrellas de tu ventana. Falta una.',
+    ),
+    hello: t(
+      'No star is missing, sweetie.~ Mommy COUNTED them.',
+      'No falta ninguna estrella, mi cielo.~ Mami las CONTÓ.',
+    ),
+  },
+  {
+    training: t(
+      'The sun, from very close. She knocked first.',
+      'El sol, desde muy cerca. Primero tocó la puerta.',
+    ),
+    arrival: t('She smells of toast again.', 'Otra vez huele a pan tostado.'),
+    hello: t(
+      'Mommy went to see the sun. It was on its way OUT.',
+      'Mami fue a ver al sol. Él ya iba de SALIDA.',
+    ),
+  },
+  {
+    training: t(
+      'Every lamp that somebody left on at noon.',
+      'Cada lámpara que alguien dejó prendida a mediodía.',
+    ),
+    arrival: t('She has made a list. There are names on it.', 'Hizo una lista. Trae nombres.'),
+    hello: t(
+      'Who leaves a light on at NOON? Mommy wrote down their names.',
+      '¿Quién deja la luz prendida a MEDIODÍA? Mami anotó los nombres.',
+    ),
+  },
+  {
+    training: t("Tomorrow's sun. She could not wait.", 'El sol de mañana. No se aguantó las ganas.'),
+    arrival: t('It may get light a little later tomorrow.', 'Puede que mañana amanezca un poco más tarde.'),
+    hello: t(
+      'Mommy already had the sun from TOMORROW.~ Did you need it?',
+      'Mami ya se adelantó el sol de MAÑANA.~ ¿Lo ibas a usar?',
+    ),
   },
 ];

@@ -204,7 +204,7 @@ export const HOUSE_RULES = {
       'Mejor una ronda chiquita que perderla: si pierdes, se apagan.',
     ),
     from: 1,
-    onlyIf: (run) => run.sockets.filter((lamp) => lamp).length >= 2,
+    onlyIf: (run) => run.sockets.filter((lamp) => lamp && !lamp.underGlass).length >= 2,
   },
   twoBlackouts: {
     name: t('TWO BLACKOUTS', 'DOS APAGONES'),

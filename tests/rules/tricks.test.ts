@@ -145,10 +145,21 @@ describe('tricks', () => {
     expect(reasonAgainst(run, 'magnifier')).toBe('you see the lies');
     run.table.magic.honest = true;
     expect(reasonAgainst(run, 'photo')).toBe('every tag is true');
+    expect(reasonAgainst(run, 'plugs')).toBe(null);
     take(run, 'cat');
     take(run, 'blackout');
     expect(reasonAgainst(run, 'letter')).toBe(null);
     expect(reasonAgainst(run, 'coffee')).toBe('you hold the Blackout');
+  });
+
+  it('earplugs: not in the dark, where she would point at nothing again', () => {
+    const run = withTrick('plugs');
+    run.tonight = ['looseContact'];
+    expect(reasonAgainst(run, 'plugs')).toBe(null);
+    take(run, 'cat');
+    take(run, 'cake');
+    expect(run.table.claims).toEqual([]);
+    expect(reasonAgainst(run, 'plugs')).toBe('nobody points');
   });
 
   it('gloves: half the charge still reaches her', () => {

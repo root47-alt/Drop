@@ -193,6 +193,13 @@ export class Mood {
     this.lumi.pop();
   }
 
+  /** Somebody gives her something! She cannot take her eyes off it, until she rests again. */
+  marvel(at: readonly [x: number, y: number]): void {
+    this.look({ eyes: 'wide', mouth: 'open', ant: 'up', wings: 'flap' });
+    this.lumi.flutter(1);
+    this.watch(at);
+  }
+
   /** All that light is on its way to her. */
   brace(): void {
     this.look({ eyes: 'wide', mouth: 'open', ant: 'up', wings: 'flap' });

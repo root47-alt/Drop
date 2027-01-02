@@ -1294,7 +1294,7 @@ export class World {
     }
     const tint = light.map((v) => Math.min(1.1, v * (1 - card.dim * 0.5) + card.hotNow * 0.06)) as RGB;
     g.sprite(tex, mul(at, onCard(tex)), { tint });
-    if (card.bow && !isOpen) {
+    if (card.bow) {
       const knot = place(isHers ? STRIP_MIDDLE : 0, -CH / 2 + 4, -0.08, 0.58, 0.58, 64, 64);
       g.sprite(art.bow, mul(at, knot), { tint: [brightness, brightness, brightness] });
     }

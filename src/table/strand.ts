@@ -75,13 +75,14 @@ export class Strand implements Lights {
       hanging.lit = !!lamp && !lamp.dark;
       hanging.kissed = isKissed(run, socket);
       hanging.underGlass = !!lamp?.underGlass;
-      hanging.counter = counterOf(lamp);
     });
+    this.count(run);
   }
 
-  /** What the lamps have collected by now. Everything else about them stays as it was. */
-  count(run: Run): void {
-    this.hangings.forEach((hanging, socket) => (hanging.counter = counterOf(run.sockets[socket] ?? null)));
+  /** What the lamps have collected by now, and how many pairs an egg timer has seen. Everything else about them stays as it was. */
+  count({ sockets, phase, table }: Run): void {
+    const pairs = phase === 'shop' ? null : table.pairs;
+    this.hangings.forEach((hanging, socket) => (hanging.counter = counterOf(sockets[socket] ?? null, pairs)));
   }
 
   /** Hangs up these lamps, all of them lit, with nothing that belongs to a game. */

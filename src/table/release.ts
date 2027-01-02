@@ -18,7 +18,7 @@ import { ON_THE_TABLE, type Place } from './ways.ts';
 /** From the meter to the middle of the table. */
 const LAID_DOWN_MS = 200;
 /** So long one looks at all of it, before it goes to her head. */
-const LOOK_MS = { small: 200, enough: 480, gigantic: 1000, record: 1300 } as const;
+const LOOK_MS = { small: 420, enough: 480, gigantic: 1000, record: 1300 } as const;
 /** So much later comes the word for a record: a second blow, and her hands are up by then. */
 const RECORD_AFTER_MS = 200;
 /** After one click everything goes so many times faster. A second one ends it. */

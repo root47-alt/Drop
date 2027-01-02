@@ -11,7 +11,10 @@ export interface Rank {
   name: T;
 }
 
-/** Robots who read her well usually end between night 8 and 13. One in twenty saw night 20. */
+/**
+ * Robots who read her well usually end between night 7 and 11, and one in ten sees night 13. After that she can take so
+ * much more every night (`limitOf` in night.ts) that it takes a string on which everything fits together.
+ */
 export const RANKS: readonly Rank[] = [
   { from: 1, name: t('ONE ROOM', 'UN CUARTO') },
   { from: 3, name: t('THE HALLWAY', 'EL PASILLO') },
@@ -20,8 +23,8 @@ export const RANKS: readonly Rank[] = [
   { from: 9, name: t('THE WHOLE STREET', 'TODA LA CALLE') },
   { from: 11, name: t('THE WHOLE CITY', 'TODA LA CIUDAD') },
   { from: 13, name: t('THE WHOLE COUNTRY', 'TODO EL PAÍS') },
-  { from: 16, name: t('THE DARK SIDE OF THE MOON', 'LA CARA OCULTA DE LA LUNA') },
-  { from: 20, name: t('THE SUN', 'EL SOL') },
+  { from: 15, name: t('THE DARK SIDE OF THE MOON', 'LA CARA OCULTA DE LA LUNA') },
+  { from: 17, name: t('THE SUN', 'EL SOL') },
 ];
 
 /** For a run that ended in this night. */

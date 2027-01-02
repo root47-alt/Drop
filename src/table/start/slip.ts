@@ -1,4 +1,5 @@
 /** The paper of the start page: what hangs on the chosen string, and what the chosen tariff adds. */
+import { ON_ITS_WAY } from '../../content/collection.ts';
 import { FOUR_NIGHTS } from '../../content/demo.ts';
 import { START } from '../../content/frame.ts';
 import { JUST_CARDS } from '../../content/justcards.ts';
@@ -35,15 +36,15 @@ export class Slip extends PaperSlip {
     this.write(...this.about(start), h('h3', null, this.g.tr(heading)), h('p', null, this.g.tr(again)));
   }
 
-  /** It is not here yet. Instead of the tariff stands the deed that opens it. */
+  /** It is not here yet. Instead of the tariff stands the deed that opens it, or when it comes. */
   showLocked(start: StringId): void {
     const { g } = this;
-    const { text } = DEEDS[stringKind(start).deed!];
-    this.write(
-      ...this.about(start),
-      h('h3', null, g.tr(START.stringLocked)),
-      h('p.fr-red', null, g.tr(text)),
-    );
+    const deed = stringKind(start).deed!;
+    const isOnItsWay = g.data.profile.doneEarly.includes(deed);
+    const how = isOnItsWay
+      ? [h('p.fr-red', null, g.tr(ON_ITS_WAY.comesSoon))]
+      : [h('h3', null, g.tr(START.stringLocked)), h('p.fr-red', null, g.tr(DEEDS[deed].text))];
+    this.write(...this.about(start), ...how);
   }
 
   /** What one lamp of a string does. */

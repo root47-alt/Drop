@@ -19,8 +19,8 @@ import { Figure } from './figure.ts';
 import { boxOf, middleOf, type Box } from './middleof.ts';
 import { Prize } from './prize.ts';
 
-/** So wide are the numbers at most. Millions become smaller. */
-const ROOM = 412;
+/** So wide are the numbers at most. Millions become smaller. Left of them may hang one of your two words. */
+const ROOM = 404;
 
 /** Something that has been used and waits for its moment. */
 export type Waiting = TrickId | 'umbrella';

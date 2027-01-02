@@ -89,6 +89,17 @@ export const AFTER_THE_WEEK_LINES = [
   t('The week is over. Nobody told her.', 'La semana ya se acabó. Nadie le avisó.'),
   t('I wanted to close for a week. Then I heard wings.', 'Iba a cerrar una semana. Luego oí alas.'),
   t('Another night. I stopped counting. Not the sales.', 'Otra noche. Ya no las cuento. Las ventas, sí.'),
+  t('You two should get out more. Not tonight.', 'Ustedes dos deberían salir más. Hoy no.'),
+  t('Somebody asked me when you sleep. I said no.', 'Me preguntaron cuándo duermes. Dije que no.'),
+  t('The moon wanted a discount. I said no.', 'La luna quería un descuento. Le dije que no.'),
+  t('My other customer gave up. You are all of them now.', 'Mi otro cliente se rindió. Ahora tú eres todos.'),
+  t('I bought a second chair. It is also mine.', 'Compré otra silla. También es para mí.'),
+  t('I put your name on a hook. It is a good hook.', 'Puse tu nombre en un gancho. Es un buen gancho.'),
+  t('I could retire now. Please buy something.', 'Ya me podría jubilar. Por favor, compra algo.'),
+  t(
+    "Tomorrow's paper is here. It is about your window.",
+    'Llegó el periódico de mañana. Habla de tu ventana.',
+  ),
 ];
 
 // ------------------------------------------------------------------ you sell him a lamp
