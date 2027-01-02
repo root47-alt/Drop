@@ -181,7 +181,13 @@ Three pages show single things while `npm run dev` is running: `lab.html` (Lumi 
 - `tools/demo.ts`: a part of the build that takes texts, pictures and sounds out of the files, so that nobody finds in the demo what is not in it. The build stops if something that has been taken out turns up in the finished files.
 - `steam/README.md`, `electron/edition.cjs`: its own program, its own number on Steam, its own save folder.
 
-At the moment nothing is taken out: the demo is the whole game with another plate on the title and a door to the store.
+What is not in it (12 MB and about 145 texts; `node tools/demo.ts` lists the files):
+- **Texts** (`CUT` in `tools/demo.ts`): the words of the other ten endings, the scenes before nights five to seven, the later nights and the endless ones, four newspapers, the correction on the very last bill. `CUT` names a file of `src/content` and says what stays of it. That works for files which hold nothing but data.
+- **Pictures and music** (`LEFT_OUT` in `src/content/demo.ts`): the same endings and newspapers, and the music that only plays there.
+
+Names stay in: of lamps, tricks, deeds and endings, because the collection counts them, and of the achievements, because both programs share the list.
+
+To look at the demo while working on it: `npx vite --mode demo`. A file that is left out answers 404 there, as it would later. `tests/demo.test.ts` watches over both lists.
 
 ## 10. The desktop program
 

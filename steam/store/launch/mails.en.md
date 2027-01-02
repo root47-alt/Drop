@@ -37,7 +37,7 @@ One thing first, so that nobody finds out in the middle of a stream: the picture
 
 Still here? Good.
 
-- The demo is free and needs no key: [LINK TO THE DEMO]. It is the first four nights. [HOW LONG IT TAKES, AS SOON AS SOMEBODY HAS MEASURED IT.]
+- The demo is free and needs no key: [LINK TO THE DEMO]. It is the first four nights. They take about fifteen minutes, the first time a little longer, and you can play them as often as you like.
 - The first time you get to the fourth night, you draw her a new mouth, and she keeps it. That scene plays only once, so do not go there alone before the stream. I would let chat decide, but I have not met your chat. If the mouth goes wrong, you can draw her another one later, in the collection.
 - No nudity, no alcohol, no licensed songs, no timer while you talk.
 - It is in English and in Latin American Spanish.

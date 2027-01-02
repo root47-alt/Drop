@@ -240,11 +240,11 @@ The technical guide, [`steam/README.md`](../README.md), has every box and every 
 
 ### 8a. What it is
 
-- [ ] **BUILD** The demo is finished. On 28 December it was not. What it has to be:
+- [x] **BUILD** The demo is finished. Ready since 2 January.
 
 The first four nights of a run, as often as you like, with the lamps that are there from the start. The fourth night begins with the scene in which you draw her a new mouth. When that night is over, the demo ends, and she keeps the mouth.
 
-The mouth and everything you unlocked move into the full game, on the same computer. Not in the demo: achievements, Tonight's string, endless nights. Nobody has measured yet how long the demo takes.
+The mouth, everything you unlocked and the run itself move into the full game, on the same computer: it goes on with night five. Not in the demo: achievements, Tonight's string, endless nights. Four nights take about fifteen minutes. Robots have measured that, not people.
 
 ### 8b. Hand it in
 
@@ -464,7 +464,7 @@ If one of them turns out wrong, change the texts too. Which ones: [`README.md`](
 
 ### Before the page goes public (step 6)
 
-- [ ] **One version.** The newest game, without the old story week, is on a branch of its own: `build/next`. It has to become the main branch before anything goes to Steam. Then count again what the page says: [`page/fields.en.md`](page/fields.en.md#2-the-facts-on-the-page-and-where-they-come-from), section 2.
+- [x] **One version.** The newest game is the main branch since 2 January. Before the page goes up, count once more what it says: [`page/fields.en.md`](page/fields.en.md#2-the-facts-on-the-page-and-where-they-come-from), section 2.
 - [ ] **"One run, about half an hour."** An estimate. Step 3 measures it.
 - [ ] **Pictures.** Eight screenshots, the trailer and the three pictures in the page text. They show the version that will be uploaded.
 - [ ] **Preview.** The three pictures show up in it. The code `{STEAM_APP_IMAGE}`, which puts them into the text, is not in Valve's documents.
@@ -473,14 +473,14 @@ If one of them turns out wrong, change the texts too. Which ones: [`README.md`](
 ### Before the first upload (step 7, Tue 9 March)
 
 - [ ] **Names.** Studio, folder of the saves and AppID are placeholders in `electron/config.cjs`. The studio name has a second place in `src/content/credits.ts`.
-- [ ] **Two languages.** The menu still offers Portuguese, Chinese and Japanese, and only about 280 of 2,200 texts are translated. A player whose Steam speaks one of these gets it without asking. They have to go.
+- [x] **Two languages.** The menu offers English and Spanish and nothing else. Done on 2 January. Another language appears there by itself as soon as all its texts are translated.
 
 ### Before the demo is handed in (step 8, Tue 13 April)
 
-- [ ] **The demo itself.** Today `npm run build:demo` still makes the whole game. What it has to be: step 8a.
-- [ ] **Its files** hold no scene, no line, no picture and no ending from after the fourth night.
+- [x] **The demo itself** is the first four nights and nothing else. Done on 2 January.
+- [x] **Its files** hold no scene, no line, no picture and no music from after the fourth night. The names of all lamps and endings are in there, because the collection counts them. Done on 2 January.
 - [ ] **What moves along.** Play the demo to the end, then start the full game on the same computer, both installed from Steam. The mouth is there, and everything that was unlocked. On another computer nothing moves, and our texts say so.
-- [ ] **How long it takes.** Time three people who have never seen it. The number is still missing in [`launch/mails.en.md`](launch/mails.en.md#1-to-a-small-streamer), number 1.
+- [ ] **How long it takes.** Time three people who have never seen it. "About fifteen minutes" in [`launch/mails.en.md`](launch/mails.en.md#1-to-a-small-streamer), number 1, comes from robots that play at the pace of a person.
 
 ### Before the game is handed in (step 11, Tue 8 June)
 

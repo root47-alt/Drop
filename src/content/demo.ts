@@ -36,11 +36,16 @@ export const ENDINGS_OF_THE_DEMO: readonly EndingId[] = ['goodnight', 'window', 
 /** Newspapers with photos from her fifth day on. */
 export const LATER_ISSUES: readonly string[] = ['d5a', 'd5b', 'd6a', 'moon'];
 
-/**
- * Pictures and music that belong to the full game only, by their place in the public folder: /^art\/end\/winner/.
- * So far the demo is the whole game, and nothing is left out. (Texts are taken out by tools/demo.ts.)
- */
-export const LEFT_OUT: readonly RegExp[] = [];
+/** Pictures and music that only the full game can show and play, by their place in the public folder. (Texts: tools/demo.ts.) */
+export const LEFT_OUT: readonly RegExp[] = [
+  // the other endings, and what only plays there or in the bill after the very last one
+  new RegExp(`^art/end/(bare/)?(?!(${ENDINGS_OF_THE_DEMO.join('|')})\\.webp)[^/]+$`),
+  /^audio\/music\/(fake|candle|knock)_/,
+  /^art\/credits\/breakfast\.webp$/,
+  // the piece of her last two nights
+  /^audio\/music\/glare_/,
+  new RegExp(`^art/news/(${LATER_ISSUES.join('|')})\\.webp$`),
+];
 
 // ------------------------------------------------------------------ what it says
 

@@ -240,11 +240,11 @@ La guía técnica, [`steam/README.md`](../README.md), está en inglés y trae ca
 
 ### 8a. Qué es
 
-- [ ] **JUEGO** La demo está terminada. El 28 de diciembre todavía no lo estaba. Lo que tiene que ser:
+- [x] **JUEGO** La demo está terminada. Lista desde el 2 de enero.
 
 Las primeras cuatro noches de una partida, las veces que quieras, con las lámparas que están desde el principio. La cuarta noche empieza con la escena en la que le dibujas una boca nueva. Cuando termina esa noche se acaba la demo, y ella se queda con la boca que le dibujaste.
 
-La boca y todo lo que desbloqueaste pasan al juego completo, en la misma computadora. No van en la demo: logros, Las luces de hoy, noches sin fin. Nadie ha medido todavía cuánto dura la demo.
+La boca, todo lo que desbloqueaste y también la partida pasan al juego completo, en la misma computadora: ahí sigue con la noche cinco. No van en la demo: logros, Las luces de hoy, noches sin fin. Cuatro noches duran unos quince minutos. Eso lo midieron robots, no personas.
 
 ### 8b. Entregarla
 

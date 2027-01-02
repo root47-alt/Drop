@@ -59,6 +59,11 @@ Every lamp on the string that won gets a moon, which grows with the tariff.
 
 **Tonight's string** is the run of the day: the same cards for everybody on that date, a gentle tariff on Monday and a hard one on Sunday, the hardest under a full moon. Only the first try counts. It opens no tariff and no string.
 
+## The free demo
+The first four nights, as often as you like, with the same rules: 41 lamps, eight tricks, the first string of lights, the first tariff. It takes about a quarter of an hour (robots at the pace of a person: a newcomer 12 minutes, without reading and without the scenes). What four nights can do is in it: 33 of the 40 deeds and four of the fourteen endings (`src/content/demo.ts`). No Tonight's string, no endless nights, no achievements on Steam.
+
+The fourth night is the one before which the player draws her a mouth. When she falls asleep in it, the demo is over, and she keeps the mouth. The run is not lost: it waits, and so does everything that was unlocked. The full game looks into the demo's folder at its first start and goes on with night five at Watt's counter, with the same lamps (`src/rules/waiting.ts`).
+
 ## How she arrives
 The first time a player reaches a night, a short scene shows how she comes in: half a minute, once in a lifetime, one key ends it. From then on a night begins with its paper and the cards.
 

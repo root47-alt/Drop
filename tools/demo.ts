@@ -1,6 +1,6 @@
 /**
  * The free demo is a build of its own. This takes out of it what belongs to the full game only, so that nobody finds it in its files:
- * texts (CUT, below), their translations, pictures and music (LEFT_OUT in src/content/demo.ts). So far both lists are empty.
+ * texts (CUT, below), their translations, pictures and music (LEFT_OUT in src/content/demo.ts).
  *   npm run build:demo       vite build --mode demo  ->  dist-demo, then looks whether something of it is still in there
  *   npx vite --mode demo     the demo in the browser while working on it. A file that is left out answers 404, as it would later
  *   node tools/demo.ts       what is taken out, counted
@@ -9,7 +9,11 @@ import { existsSync, readFileSync, readdirSync, rmSync, statSync } from 'node:fs
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { Plugin } from 'vite';
-import { LEFT_OUT } from '../src/content/demo.ts';
+import { ENDINGS_OF_THE_DEMO, LATER_ISSUES, LEFT_OUT, NIGHTS_OF_THE_DEMO } from '../src/content/demo.ts';
+import type * as EndingLines from '../src/content/endinglines.ts';
+import type * as Newspaper from '../src/content/newspaper.ts';
+import type * as Week from '../src/content/nights/week.ts';
+import type * as Visits from '../src/content/visits.ts';
 import type { T } from '../src/engine/i18n.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
@@ -22,10 +26,30 @@ const LONG_ENOUGH = 14;
 type Content = Record<string, unknown>;
 
 /**
- * What stays of a file, by its name in src/content without ".ts": { visits: ({ VISITS }) => ({ VISITS: firstFour(VISITS) }) }.
- * This works for files that hold nothing but data: what stays is written out anew, without functions.
+ * What stays of a file, by its name in src/content without ".ts". This works for files that hold nothing but data:
+ * what stays is written out anew, without functions.
  */
-const CUT: Record<string, (content: Content) => Content> = {};
+const CUT = {
+  endinglines: ({ ENDING_WORDS }: typeof EndingLines) => ({
+    ENDING_WORDS: Object.fromEntries(ENDINGS_OF_THE_DEMO.map((id) => [id, ENDING_WORDS[id]])),
+  }),
+  visits: ({ VISITS, ...others }: typeof Visits) => ({ ...others, VISITS: firstNightsOf(VISITS) }),
+  'nights/week': ({ WEEK }: typeof Week) => ({ WEEK: firstNightsOf(WEEK) }),
+  'nights/endless': () => ({ ENDLESS: [] }),
+  newspaper: ({ POSTS }: typeof Newspaper) => ({
+    POSTS: POSTS.filter(({ photo }) => !LATER_ISSUES.includes(photo)),
+  }),
+  // the bill after the very last ending
+  credits: (content: Content) => ({ ...content, CORRECTION: [] }),
+} satisfies Record<string, (content: never) => Content>;
+
+type CutFile = keyof typeof CUT;
+const CUT_FILES = Object.keys(CUT) as CutFile[];
+const whatStaysOf = (file: CutFile, content: Content): Content => CUT[file](content as never);
+
+function firstNightsOf<Night>(nights: readonly Night[]): readonly Night[] {
+  return nights.slice(0, NIGHTS_OF_THE_DEMO);
+}
 
 // ---------------------------------------------------------------- texts
 /** Every text in a value. */
@@ -55,9 +79,9 @@ async function read(file: string): Promise<Content> {
 }
 
 async function whatIsLost(): Promise<T[]> {
-  const cutFiles = Object.keys(CUT).map(fileOf);
+  const cutFiles = CUT_FILES.map(fileOf);
   const before = await Promise.all(cutFiles.map(read));
-  const after = Object.values(CUT).map((cut, i) => cut(before[i]));
+  const after = CUT_FILES.map((file, i) => whatStaysOf(file, before[i]));
   const elsewhere = filesIn(SOURCES)
     .filter((file) => file.endsWith('.ts') && !isTranslation(file) && !cutFiles.includes(file))
     .map((file) => readFileSync(file, 'utf8'));
@@ -80,8 +104,8 @@ const leftOutFilesIn = (folder: string): string[] =>
 
 /** What Vite gets to see instead of this file, or null if it stays as it is. */
 async function sourceForTheDemo(file: string): Promise<string | null> {
-  const name = Object.keys(CUT).find((cut) => fileOf(cut) === file);
-  if (name) return asModule(CUT[name](await read(file)));
+  const cut = CUT_FILES.find((name) => fileOf(name) === file);
+  if (cut) return asModule(whatStaysOf(cut, await read(file)));
   if (!isTranslation(file)) return null;
   const lost = new Set((await whatIsLost()).flatMap((text) => [text.en, idOf(text)]));
   const { default: book } = (await read(file)) as { default: Record<string, string> };

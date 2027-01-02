@@ -37,7 +37,7 @@ Antes que nada, para que nadie se entere a media transmisión: las imágenes, la
 
 ¿Sigues aquí? Qué bueno.
 
-- La demo es gratis y no necesita clave: [ENLACE A LA DEMO]. Son las primeras cuatro noches. [CUÁNTO DURA, EN CUANTO ALGUIEN LO HAYA MEDIDO.]
+- La demo es gratis y no necesita clave: [ENLACE A LA DEMO]. Son las primeras cuatro noches. Duran unos quince minutos, la primera vez un poco más, y puedes jugarlas las veces que quieras.
 - La primera vez que llegas a la cuarta noche le dibujas una boca nueva, y se la queda. Esa escena sale una sola vez, así que no llegues sin tu chat. Yo lo dejaría decidir, pero no lo conozco. Si la boca queda mal, después le puedes dibujar otra en la colección.
 - Sin desnudos, sin alcohol, sin música con derechos de otra gente, sin reloj mientras hablas.
 - Está en español de Latinoamérica y en inglés.
