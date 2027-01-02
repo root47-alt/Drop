@@ -49,6 +49,8 @@ const PHOTO_WIDE = 78;
 export class WhatNext {
   readonly el = h('div.wn');
   private readonly toDo: HTMLElement;
+  /** What is on its way, if anything is. */
+  private readonly coming: HTMLElement | null;
   private readonly about = onPaper(h('div.wn-about'), { seed: 21, drop: 12, line: 5 });
   private room = Infinity;
 
@@ -59,9 +61,9 @@ export class WhatNext {
     const aims = aimsOf(news);
     const lastLines = CAN_BE_WON ? this.lastLines(news, aims) : this.orNothing(aims);
     const lines = [...aims.map((aim) => this.aimLine(aim)), ...lastLines];
-    const coming = onTheirWay(g, news.waiting);
+    this.coming = onTheirWay(g, news.waiting);
     const heading = h('h2', null, g.tr(GOALS.forTheNextRun));
-    this.toDo = onPaper(h('div.gl.wn-todo', null, heading, ...lines, coming), {
+    this.toDo = onPaper(h('div.gl.wn-todo', null, heading, ...lines, this.coming), {
       seed: 12,
       torn: 'b',
       drop: 12,
@@ -70,12 +72,16 @@ export class WhatNext {
     this.el.append(this.toDo, this.about);
   }
 
-  /** So high it may become, or it would lie on the buttons. What does not fit is written smaller, and then the last goals go. */
+  /**
+   * So high it may become, or it would lie on the buttons or hang over the edge. What does not fit is written smaller.
+   * Then the last goals go, one after the other, and at the very end what is on its way. One goal always stays.
+   */
   fitInto(room: number): void {
     this.room = room;
-    const { toDo } = this;
-    const goals = [...toDo.querySelectorAll('.gl-goal:not(.wn-last)')];
-    while (!writeSmaller(toDo, () => toDo.offsetHeight <= room) && goals.length > 1) goals.pop()!.remove();
+    const { toDo, coming } = this;
+    const otherGoals = [...toDo.querySelectorAll('.gl-goal:not(.wn-last)')].slice(1);
+    const mayGo = coming ? [coming, ...otherGoals] : otherGoals;
+    while (!writeSmaller(toDo, () => toDo.offsetHeight <= room) && mayGo.length) mayGo.pop()!.remove();
   }
 
   appear(): void {

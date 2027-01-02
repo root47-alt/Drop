@@ -201,4 +201,6 @@ export const ENDING = {
   count: t('{n} of {m} endings', '{n} de {m} finales'),
   missing: t('Still dark', 'Todavía a oscuras'),
   again: t('See it again', 'Verlo otra vez'),
+  /** Below the photo, when it is one that you know: so many runs you have won. */
+  winNumber: t('Win number {n}. The confetti is new.', 'Victoria número {n}. El confeti es nuevo.'),
 };

@@ -387,3 +387,50 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
     ),
   },
 };
+
+/**
+ * She loses a whole week once more. The picture is one that you know, and she holds up the Blackout in it. But what she
+ * says about it is new.
+ */
+export const WON_AGAIN: readonly T[] = [
+  t(
+    "Mommy lost AGAIN!~ She's getting really GOOD at it.",
+    '¡Mami perdió OTRA vez!~ Ya le sale de MARAVILLA.',
+  ),
+  t('More confetti! Mommy bought the BIG bag.', '¡Más confeti! Mami compró la bolsa GRANDE.'),
+  t(
+    "I've got the Blackout! ...That's the GOOD one, right?",
+    '¡Me quedé con el Apagón! ...Ese es el BUENO, ¿no?',
+  ),
+  t(
+    'Seven nights! Mommy wants a MEDAL. For the table.',
+    '¡Siete noches! Mami quiere una MEDALLA. Para la mesa.',
+  ),
+  t('Mommy demands a recount. Of the CONFETTI.', 'Mami exige un recuento. Del CONFETI.'),
+  t("We're about even, sweetie.~ Don't COUNT.", 'Vamos casi parejos, mi cielo.~ No CUENTES.'),
+  t(
+    "Mommy wrote a speech for this. It's only about MOMMY.",
+    'Mami escribió un discurso. Habla solo de MAMI.',
+  ),
+  t(
+    "Who taught you to play like that? ...ME, that's who.",
+    '¿Quién te enseñó a jugar así? ...YO, quién más.',
+  ),
+  t("Losing to you is Mommy's favorite SPORT.~", 'Perder contra ti es el DEPORTE favorito de Mami.~'),
+  t('One photo, sweetie! From my WINNING side.', '¡Una foto, mi cielo! De mi lado GANADOR.'),
+  t('I let you win. Ask the LAMPS.', 'Te dejé ganar. Pregúntales a las LÁMPARAS.'),
+  t("Confetti turns up for months. That's what it's FOR.", 'El confeti aparece durante meses. Para eso ES.'),
+  t(
+    'If this is losing, Mommy never wants to WIN again.',
+    'Si esto es perder, Mami no quiere volver a GANAR.',
+  ),
+  t(
+    'You won! Now ask me how I FEEL. ...Sleepy. I feel SLEEPY.',
+    '¡Ganaste! Ahora pregúntame cómo ESTOY. ...Con sueño. Estoy con SUEÑO.',
+  ),
+  t(
+    "That was so close! ...It WASN'T? Mommy had her eyes shut.",
+    '¡Por tan poquito! ...¿NO? Es que Mami tenía los ojos cerrados.',
+  ),
+  t('Mommy is keeping this card.~ She WON it.', 'Mami se queda con esta carta.~ Se la GANÓ.'),
+];

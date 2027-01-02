@@ -72,7 +72,12 @@ describe('the ending of a run', () => {
     const run = ended(7, 'won', ['moon', ...EIGHT.slice(0, 7)]);
     expect(pictureOf(run, ['winner'])).toBe('moonrise');
     expect(pictureOf(run, ['winner', 'moonrise'])).toBe('wrapped');
-    expect(pictureOf(run, ['winner', 'moonrise', 'wrapped'])).toBe('moonrise');
+  });
+
+  it('is the one with the confetti for a won run without anything new, and for a lost one what was special about it', () => {
+    const won = ended(7, 'won', ['moon', ...EIGHT.slice(0, 7)]);
+    expect(pictureOf(won, ['winner', 'moonrise', 'wrapped'])).toBe('winner');
+    expect(pictureOf(ended(7, 'lost'), ['lightsout', 'sleep'])).toBe('sleep');
   });
 
   it('may be one that an earlier run has earned, if both were over in the same way', () => {
@@ -132,7 +137,7 @@ describe('the picture in the books', () => {
     const won = ended(7, 'won', EIGHT);
     const { profile, news } = afterRun(newProfile(), won);
     expect(news.ending?.id).toBe('winner');
-    expect(afterRun(profile, won).news.ending).toEqual({ id: 'winner', isNew: false });
+    expect(afterRun(profile, won).news.ending).toEqual({ id: 'winner', isNew: false, isBack: true });
   });
 
   it('is not lost because another one went first', () => {

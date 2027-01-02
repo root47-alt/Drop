@@ -148,6 +148,7 @@ type Wall = Pick<Profile, 'endings' | 'earned'>;
 /**
  * The very first win is always the plain one: a winner. After that something new goes first, if there is anything:
  * what is special about this run, then what an earlier run has earned, then the plain picture.
+ * Without anything new a lost run ends in what was special about it. A won one ends in the picture with the confetti.
  */
 export function endingOf(run: Run, { endings: seen, earned }: Wall): EndingId {
   const pictures = picturesFor(run);
@@ -155,7 +156,8 @@ export function endingOf(run: Run, { endings: seen, earned }: Wall): EndingId {
   if (plain === 'winner' && !seen.includes('winner')) return 'winner';
   const special = specialPicturesFor(run).find((id) => !seen.includes(id));
   const waiting = earned.find((id) => endingKind(id).after === finishOf(run));
-  return special ?? waiting ?? (seen.includes(plain) ? pictures[0] : plain);
+  const isPlainOneDue = plain === 'winner' || !seen.includes(plain);
+  return special ?? waiting ?? (isPlainOneDue ? plain : pictures[0]);
 }
 
 /** One picture for every run: whatever else was special about this one comes after another run that is over in the same way. */

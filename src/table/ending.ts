@@ -3,8 +3,8 @@
  * The words: src/content/endinglines.ts. Which run ends in which picture: src/rules/endings.ts.
  */
 import type { Drawn } from '../art/drawnmouth.ts';
-import { ENDING_WORDS, type Line } from '../content/endinglines.ts';
-import { ENDING } from '../content/frame.ts';
+import { ENDING_WORDS, WON_AGAIN, type Line } from '../content/endinglines.ts';
+import { ENDING, RESULT, START } from '../content/frame.ts';
 import { ENDINGS_HERE } from '../edition.ts';
 import { h } from '../engine/dom.ts';
 import type { T } from '../engine/i18n.ts';
@@ -50,12 +50,37 @@ const PLACE: Partial<Record<EndingId, { higher: number; isFlat?: true }>> = {
   onemore: { higher: 48, isFlat: true },
 };
 
+/** What may be different about a picture that you know already. */
+interface Retold {
+  /** What is said, if it is not what belongs to the picture. */
+  lines?: readonly Line[];
+  /** The sentence below the photo. */
+  closer?: string;
+  /** What is stamped on it: one word across the corner, or more below the photo, where the paper is white. */
+  stamp?: { words: string; at: 'corner' | 'foot' };
+  /** With the mouth that she wore then. */
+  mouth?: Drawn | null;
+}
+
+/** The first time. Resolves when you have seen it. The next page may be built below it already while it fades. */
+export const showEnding = (g: Game, id: EndingId): Promise<void> =>
+  tellIt(g, id, { stamp: { words: g.tr(ENDING.fresh), at: 'corner' } });
+
 /**
- * Resolves when you have seen it. The next page may be built below it already while it fades.
- * The first time the photo gets a stamp.
+ * A run is won, and it ends in a picture that you know. She has one new thing to say about it, and the stamp says what it
+ * was worth. So every won week has its picture, and nobody hears the same words twice.
  */
-export async function showEnding(g: Game, id: EndingId, isNew = true, mouth = mouthOf(g)): Promise<void> {
-  const page = new EndingPage(g, id, mouth);
+export function celebrateAgain(g: Game, id: EndingId, tariff: number): Promise<void> {
+  const { wins, running } = g.data.profile;
+  return tellIt(g, id, {
+    lines: [{ say: g.bag('ending.again', WON_AGAIN)!, sound: 'win' }],
+    closer: running?.isPractice ? g.tr(RESULT.practice) : g.tr(ENDING.winNumber, { n: wins }),
+    stamp: { words: g.tr(START.won, { n: tariff }), at: 'foot' },
+  });
+}
+
+async function tellIt(g: Game, id: EndingId, how: Retold): Promise<void> {
+  const page = new EndingPage(g, id, how);
   const stopListening = everyKeyLeadsOn(g);
   const stopHurrying = hurry(g); // ">>" in the corner leads to the photo at once
   await page.open();
@@ -63,7 +88,7 @@ export async function showEnding(g: Game, id: EndingId, isNew = true, mouth = mo
   await page.lookOnceMore();
   stopHurrying();
   await page.takePhoto();
-  if (isNew) await page.stampIt();
+  if (how.stamp) await page.stampIt(how.stamp);
   await g.ui.next();
   stopListening();
   page.leave();
@@ -91,7 +116,7 @@ export async function lookBack(g: Game, id: EndingId, mouth = mouthOf(g)): Promi
   g.snd.sfx('page');
   nav.on = false;
   nav.root.classList.add('ed-below');
-  await showEnding(g, id, false, mouth);
+  await tellIt(g, id, { mouth });
   nav.root.classList.remove('ed-below');
   nav.on = true;
 }
@@ -108,8 +133,9 @@ class EndingPage {
   constructor(
     private readonly g: Game,
     private readonly id: EndingId,
-    mouth: Drawn | null,
+    private readonly how: Retold,
   ) {
+    const { mouth = mouthOf(g) } = how;
     const painting = endingPicture(id, mouth);
     this.flight = id === 'moonrise' ? new Flight(painting) : null;
     this.picture = this.flight ?? painting;
@@ -144,7 +170,7 @@ class EndingPage {
   async tell(): Promise<void> {
     const { g } = this;
     this.root.classList.add('talks');
-    for (const line of ENDING_WORDS[this.id].lines) {
+    for (const line of this.how.lines ?? ENDING_WORDS[this.id].lines) {
       g.ui.hush();
       if (line.sound) g.snd.sfx(line.sound);
       if (line.flies) this.flight?.begin();
@@ -174,10 +200,11 @@ class EndingPage {
     await g.wait(PHOTO_MS);
   }
 
-  async stampIt(): Promise<void> {
+  async stampIt({ words, at }: NonNullable<Retold['stamp']>): Promise<void> {
     const { g, photo } = this;
-    const stamp = stampMark(g.tr(ENDING.fresh), { size: 84, colour: PINK, turn: 9, seed: 3 });
-    photo.append(h('div.ed-stamp', null, stamp));
+    const look = at === 'corner' ? { size: 84, turn: 9 } : { size: 68, turn: -4 };
+    const stamp = stampMark(words, { ...look, colour: PINK, seed: 3 });
+    photo.append(h(`div.ed-stamp.${at}`, null, stamp));
     g.snd.sfx('stamp');
     press(stamp, photo);
     await g.wait(260);
@@ -194,7 +221,7 @@ class EndingPage {
     const words = ENDING_WORDS[this.id];
     const seen = g.data.profile.endings.length;
     name.textContent = g.tr(words.name);
-    closer.textContent = g.tr(words.closer);
+    closer.textContent = this.how.closer ?? g.tr(words.closer);
     this.photo.append(h('div.ed-count', null, g.tr(ENDING.count, { n: seen, m: ENDINGS_HERE.length })));
     snug(name, NAME_HIGH, NAME_WIDE);
     snug(closer, CLOSER_HIGH);

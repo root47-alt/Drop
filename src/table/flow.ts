@@ -17,7 +17,7 @@ import type { StringId } from '../rules/strings.ts';
 import { lift } from '../scenes/fade.ts';
 import { title } from '../scenes/title.ts';
 import { CardTable } from './cardtable.ts';
-import { showEnding } from './ending.ts';
+import { celebrateAgain, showEnding } from './ending.ts';
 import type { BillFacts } from './frame/bill.ts';
 import { showDeedNote, takeDeedNotesAway } from './frame/deednote.ts';
 import type { AfterRun } from './frame/nextbuttons.ts';
@@ -174,13 +174,18 @@ async function playUntilTheEnd(table: CardTable): Promise<void> {
     if (isTheEndOfTheDemo(table.run)) return leave(g, await endOfTheDemo(table), plan);
     takeDeedNotesAway(g);
     const facts = settleUp(table);
-    const { ending } = facts.news;
-    if (ending?.isNew && hasScenes(table)) await showEnding(g, ending.id);
+    if (hasScenes(table)) await showItsPicture(g, facts);
     if (g.world.black) void lightUp(table); // somebody gave up, or came back to the bill
     const next = await showResult(table, facts);
     if (next !== 'stay up') return leave(g, next, plan);
     await table.perform({ do: 'stay up' });
   }
+}
+
+/** What nobody has seen yet is always shown. Of the others only a won run has one: whoever has lost wants to play again. */
+async function showItsPicture(g: Game, { run, news: { ending } }: BillFacts): Promise<void> {
+  if (ending?.isNew) await showEnding(g, ending.id);
+  else if (ending && run.phase === 'won' && !ending.isBack) await celebrateAgain(g, ending.id, run.tariff);
 }
 
 const planOf = ({ start, tariff, justCards }: Run): Plan => ({ start, tariff, justCards });

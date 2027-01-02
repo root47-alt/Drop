@@ -32,6 +32,7 @@ type Content = Record<string, unknown>;
 const CUT = {
   endinglines: ({ ENDING_WORDS }: typeof EndingLines) => ({
     ENDING_WORDS: Object.fromEntries(ENDINGS_OF_THE_DEMO.map((id) => [id, ENDING_WORDS[id]])),
+    WON_AGAIN: [], // the demo is over after four nights
   }),
   visits: ({ VISITS, ...others }: typeof Visits) => ({ ...others, VISITS: firstNightsOf(VISITS) }),
   'nights/week': ({ WEEK }: typeof Week) => ({ WEEK: firstNightsOf(WEEK) }),

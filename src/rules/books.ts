@@ -36,6 +36,8 @@ export interface Ended {
   id: EndingId;
   /** This player sees it for the first time. */
   isNew: boolean;
+  /** The run was won before. Somebody only comes back to its bill. */
+  isBack?: true;
 }
 
 /** A goal for the next run. */
@@ -218,7 +220,7 @@ export function afterRun(before: Profile, run: Run): { profile: Profile; news: N
  */
 function noteEnding(profile: Profile, running: Running, run: Run): Ended {
   const isWon = run.phase === 'won';
-  if (isWon && running.wonIn) return { id: running.wonIn, isNew: false };
+  if (isWon && running.wonIn) return { id: running.wonIn, isNew: false, isBack: true };
   const id = endingOf(run, profile);
   const isNew = addNew(profile.endings, [id]).length > 0;
   addNew(profile.earned, alsoEarnedBy(run, profile.endings));

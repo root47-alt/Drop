@@ -13,9 +13,13 @@ export interface StampOptions {
   seed?: number;
 }
 
+/** Letters up to this height have to stay whole. */
+const SMALL = 48;
+
 /** Whoever puts a long text on a page may still make its letters smaller. The frame comes with the next picture. */
 export function stampMark(text: string, { size, colour, turn = -8, seed = 1 }: StampOptions): HTMLElement {
-  const mark = h('span.fr-stamp', { style: `font-size:${size}px;color:${colour};rotate:${turn}deg` }, text);
+  const look = `font-size:${size}px;color:${colour};rotate:${turn}deg`;
+  const mark = h(`span.fr-stamp${size <= SMALL ? '.small' : ''}`, { style: look }, text);
   const letters = (): number => parseFloat(getComputedStyle(mark).fontSize);
   requestAnimationFrame(() => paint(mark, (w, height) => frame(w, height, letters(), colour, seed)));
   return mark;
