@@ -7,8 +7,8 @@
   top: 300px;
   pointer-events: none;
 }
-/* Whoever looks at a lamp wants to read about the lamp. Meanwhile this one waits. */
-:has(.tb-tip) > * > .fr-deeds {
+/* Whoever looks at a lamp wants to read about the lamp, and a new night begins with its rules. Meanwhile this one waits. */
+:has(.tb-tip, .tb-tonight) > * > .fr-deeds {
   visibility: hidden;
 }
 /* The paper about the night makes room for it. */

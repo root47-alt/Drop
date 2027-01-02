@@ -2,6 +2,7 @@
 import { h } from '../../engine/dom.ts';
 import { TABLE } from '../../content/table.ts';
 import type { Game } from '../../game.ts';
+import { picturesIn } from '../../rules/claims.ts';
 import type { Magic, Run } from '../../rules/model.ts';
 import type { HeadTube } from '../tube.ts';
 import { BigSum } from './bigsum.ts';
@@ -84,8 +85,10 @@ export class Hud {
   }
 
   /** It is your turn. */
-  askForACard(run: Run): void {
-    this.say(this.g.tr(run.table.free ? TABLE.freeCard : TABLE.pickCard));
+  askForACard({ table }: Run): void {
+    const pointsLess = picturesIn(table) === 2 && table.claims.length > 0;
+    const usual = pointsLess ? TABLE.fewerParts : TABLE.pickCard;
+    this.say(this.g.tr(table.free ? TABLE.freeCard : usual));
   }
 
   /** The night is over: the papers of the round and the switch slip off the table. Only the jar stays, for her dust. */

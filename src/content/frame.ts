@@ -92,7 +92,7 @@ export const RESULT = {
   newString: t('New string', 'Luces nuevas'),
   newTariff: t('New tariff', 'Tarifa nueva'),
   /** After a week without a lost night two of them open at once. */
-  twoTariffs: t('Tariffs {a} and {b}', 'Tarifas {a} y {b}'),
+  twoTariffs: t('Tariffs {a}\u00a0and\u00a0{b}', 'Tarifas {a}\u00a0y\u00a0{b}'),
   maySkipOne: t(
     'You did not lose a single night. So you may skip tariff {a}!',
     'No perdiste ni una noche. ¡Así que puedes saltarte la tarifa {a}!',

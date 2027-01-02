@@ -29,7 +29,7 @@ export const OPTIONS = {
   goesOnByItself: t('Text goes on by itself', 'El texto avanza solo'),
   fullScreen: t('Full screen', 'Pantalla completa'),
   /** Off: she just comes in and deals, says nothing in her sleep, and after a run one sees the bill at once. */
-  scenes: t('Story', 'Historia'),
+  scenes: t('Story scenes', 'Escenas de historia'),
 
   // ---- the save file goes away, after two questions
   erase: t('Erase everything', 'Borrar todo'),

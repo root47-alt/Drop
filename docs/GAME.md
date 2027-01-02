@@ -9,7 +9,7 @@ The twist: before every card two parts of her body point at a card and say "that
 
 ## A round
 1. She holds six pictures and the Blackout. Your partners of the six pictures lie in front of you, each with its volts.
-2. Two of her four parts (mouth, eyes, antennae, wings) point at cards, one paper tag each. With two pictures left only one part still points. Both can speak about the same card: then a paper clip holds their tags together, and both tell the truth or both lie.
+2. Two of her four parts (mouth, eyes, antennae, wings) point at cards, one paper tag each. With two pictures left only one part still points, and a line under her hands says so. Both can speak about the same card: then a paper clip holds their tags together, and both tell the truth or both lie.
 3. You take a card.
    - A picture: it finds its partner. **Volts** go up by the worth of the picture (key 1 … cat 5). Every part that lied about this card is caught. The first lie you catch brings **1 amp**, the next one in a row 2, then 3 and so on. The row lasts all night. It ends when a liar gets away with it, or when you hold the Blackout.
    - The Blackout: now it comes to words (below). Lose them, and the light of this round is gone. The very first card of a round is free: there she takes the Blackout back.
@@ -18,7 +18,7 @@ The twist: before every card two parts of her body point at a card and say "that
 
 ### "Mine!" or "Yours!"
 You hold the Blackout, and you may say one of two **words**. One of them makes her take it back. Parts of her point at the words by the same rule as at the cards: whoever tells the truth points at the word that does *not* work. The first time in a round two parts point, after that only one: she learns. It never becomes none, so there is always something to read.
-What else helps: for dust one part more points at a word. The first one in a night costs 2 (`BRIBE`), and every further one 1 more (`bribePrice`): whoever pays for every word pays more and more. Give her the lamp she has kissed, and whoever points tells the truth. The love letter always works.
+What else helps: for dust one part more points at a word. It costs as much dust as the night has for a number, and every further one in the same night 1 more (`bribePrice`): whoever pays for every word pays more and more. Give her the lamp she has kissed, and whoever points tells the truth. The love letter always works.
 
 ## How you can know: slips
 Every part draws its next claim from a little pile of paper slips. Her mouth has two lies and one truth, the other parts one lie and two truths each. The notebook always shows what is left in every pile, the lies above the truths. When the last lie of a part is gone, it takes all its slips back. So counting makes some claims certain: a part that has only lies left has a pink wave on its tag, one that can only tell the truth a tiny black card.
@@ -27,10 +27,10 @@ In the first night of a player's very first run (`run.gentle`) her mouth only li
 
 ## A night
 Four rounds (the moons on the paper). "She can take 60 watts tonight." Seven nights: 60, 240, 1,200, 4,800, 16,000, 40,000 and 120,000 watts (`LIMITS` in `night.ts`). She trains during the day, that is why it is always more. The first two nights are won in one round, from the fourth night on the middle night takes two or more.
-- Full before the rounds are over: she flops, falls asleep and mumbles something true. **Dust:** 4 for the night, 1 for every round that was not needed, and more for far too much light: 1 at x2 of what she can take, 2 at x3, 4 at x5, 6 at x8, 8 at x12, and so on in steps of two up to x1,000 (`OVERLOAD`). So there is always a next goal, also when the night is already won. The more light, the more she says in her sleep: one sentence more each at x3, x8 and x20.
+- Full before the rounds are over: she flops, falls asleep and mumbles something true. **Dust:** 4 for the night, 1 for every round that was not needed, and 1 more for every step that she is filled over: twice what she can take is the first one, then x3, x5, x8, x12 and so on up to x1,000 (`OVERLOAD_STEPS`). So there is always a next goal, also when the night is already won. It is not more than that on purpose: with a full jar no lamp and no word is a real choice any more. The more light, the more she says in her sleep: one sentence more each at x3, x8 and x20.
 - Not dizzy at the end: she takes a lamp home (a kissed one first) and the same night comes again. That costs the spare fuse, and 4 dust fall off her wings. Without a fuse: **lights out**, the run is over. "Call it a night" in the pause ends a night that cannot be won any more.
 - She **kisses** one lamp in every round, never the same one twice in a row, and never one that would do nothing. If she has promised more kisses than there are other lamps, one of them stays where it is. A kissed lamp works twice, but it goes out for tonight if you lose the round. Only the very first round of a run has no kiss.
-- **Give her this lamp**: only one that she has kissed. It is hers for good, but everything she says until your next card is true.
+- **Give her this lamp**: only one that she has kissed. She puts her cards down and takes it in her hand. It is hers for good, but everything she says until your next card is true.
 - **House rules** from the third night on, always announced the evening before. There are two notes to choose from. The nastier one pays dust. In the first two nights (with a tariff that has house rules there) so much dust would buy half a week, and on the last one dust is worth nothing: there it makes her 5 percent weaker for every dust instead. Of two rules on one note only the milder one pays. A rule that would change nothing for this run is never offered. Hard ones come from the second and third night on.
 
 ## Between the nights
@@ -43,7 +43,7 @@ Every run ends in one of fourteen pictures, and which one depends on how it was 
 
 **Strings of lights:** what hangs there when a run begins, and each of them asks for another way to play (`strings.ts`). WATT'S LEFTOVERS are there from the start: a rose, a mint and a violet bulb, and 4 dust. Deeds bring the others: BIRTHDAY (two candle bulbs, and she can take 1.5 times as much light), SAVINGS (one warm bulb and 8 dust), GOSSIP (a bulb of every color that tempts her to lie, and 4 dust), STICKER ALBUM (one warm bulb, and six pictures that already have a sticker), SHORT CORD (four sockets, but five rounds a night, and she can take only half as much light) and JUMP START (a battery lamp, a safety bulb and a red bulb: lose a round, and it was not for nothing). They are about equally hard. In a player's very first run the jar is empty.
 
-**Tariffs:** a won run opens the next one. Each of them changes one thing and keeps what the ones before it brought (`tariffs.ts`):
+**Tariffs:** a won run opens the next one, and a week without a single lost night opens the one after it as well (`skippedTo`): nobody has to prove twice that it is too easy. The start page offers the newest by itself. Each of them changes one thing and keeps what the ones before it brought (`tariffs.ts`):
 1. The normal week.
 2. Every night has two house rules. You get dust only for the milder one.
 3. Every night is one round shorter.
@@ -59,7 +59,7 @@ Every lamp on the string that won gets a moon, which grows with the tariff.
 
 **Just cards** is for everybody who only wants to play (`run.justCards`). It is the second paper tag on the page before a run, and the first week that somebody wins opens it. No scenes, no endings, no story on the night card, and no last night: after the seventh she simply comes back, so Watt's counter opens there as well, and daring notes pay on every evening. Everything else is the same game with the same rules. The run ends when she wins. If it went past the seventh night, it counts as a won run, with a tariff, moons and all (`books.ts`). Instead of an ending the bill carries a stamp that says what all that light was enough for, from ONE ROOM to THE SUN (`ranks.ts`), and a card with the farthest night of this player. Half of the robots that read well come as far as night 9, one in ten sees night 13.
 
-Whoever wants none of the story from the very beginning switches off "Story" in the options. Then a normal week has no scenes either, she says nothing in her sleep, and after it the bill comes at once. The ending is still noted, and its photo can be looked at from there.
+Whoever wants none of the story from the very beginning switches off "Story scenes" in the options. Then a normal week has no scenes either, she says nothing in her sleep, and after it the bill comes at once. The ending is still noted, and its photo can be looked at from there.
 
 **Tonight's string** is the run of the day: the same cards for everybody on that date, a gentle tariff on Monday and a hard one on Sunday, the hardest under a full moon. Only the first try counts. It opens no tariff and no string.
 

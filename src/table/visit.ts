@@ -31,7 +31,7 @@ export const isVisitDue = (table: CardTable, night: number): boolean =>
 export const hasScenes = ({ g, run, choose }: CardTable): boolean =>
   choose === askForChoice && wantsScenes(run, g.data.settings);
 
-/** Begins and ends in the dark. A click on the button in the corner breaks it off at once. */
+/** Begins and ends in the dark. A click on the button in the corner breaks it off at once, and so does the switch in the options. */
 export async function playVisit(table: CardTable, night: number): Promise<void> {
   const { g, sounds } = table;
   await toBlack(g, g.world.black ? 0 : 300);
@@ -40,7 +40,7 @@ export async function playVisit(table: CardTable, night: number): Promise<void> 
   setTheStage(table);
   const skip = new SkipButton(table);
   await play(g, VISITS[night], {
-    isOver: () => skip.isPressed,
+    isOver: () => skip.isPressed || !hasScenes(table),
     power: (isOn) => table.power(isOn ? 1 : 0),
     music: () => sounds.play(0),
     camera: () => skip.hideWhile(() => drawHerMouth(g)),
