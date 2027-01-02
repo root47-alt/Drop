@@ -221,6 +221,11 @@ class Title {
   private async turnTo(scene: Scene): Promise<void> {
     if (!this.goes()) return;
     await getPagesReady(this.g);
+    this.handOverTo(scene);
+  }
+  /** The next scene begins. Nothing of the title listens any more, or the whole page would stay in memory. */
+  private handOverTo(scene: Scene): void {
+    this.leave();
     this.g.flow(scene);
   }
   /** Backspace and Escape: out of the dark, to "Quit" where there is one, and from there back to where the menu begins. */
@@ -252,7 +257,7 @@ class Title {
   /** The small ones share one line of the curtain, however long the words are. */
   private fit(low: HTMLElement): void { low.style.removeProperty('--fs'); for (let f = 58; f > 38 && low.scrollWidth > 760; ) low.style.setProperty('--fs', `${(f -= 2)}px`); }
   /** Who made this. */
-  private roll(): void { if (!this.goes()) return; const g = this.g; g.ui.hush(); g.flow(async (x) => { await credits(x); x.flow((y) => title(y, 'credits')); }); }
+  private roll(): void { if (!this.goes()) return; const g = this.g; g.ui.hush(); this.handOverTo(async (x) => { await credits(x); x.flow((y) => title(y, 'credits')); }); }
   /** The dark logo costs as much to draw as the bright one, so it is made while nobody waits. */
   private burnt(): void { if (!this.offSign.firstChild) this.offSign.innerHTML = sign(SIGN.w, false); }
   /** Without flashes the lamp in the logo burns steadily. */
@@ -263,7 +268,7 @@ class Title {
   /** The lamp goes out, the curtain opens, and something else begins. */
   private leaveFor(scene: Scene): void {
     if (!this.goes()) return; const g = this.g; g.ui.hush(); g.snd.sfx('bulb_off'); this.sign(false); this.root.classList.add('gone'); g.world.lumi.pose({ eyes: 'wide', ant: 'up' });
-    void goToTheTable(g).then(() => { this.leave(); g.flow(scene); });
+    void goToTheTable(g).then(() => this.handOverTo(scene));
   }
   /** Something else lies over the title for a while. */
   private async over(f: () => Promise<void>): Promise<void> { const g = this.g; this.takeOff?.(); g.ui.hush(); const lang = g.data.settings.lang; this.nav!.on = false; this.root.classList.add('under'); await f(); this.root.classList.remove('under'); this.nav!.on = true; this.idle = 0; this.calm(); if (lang !== g.data.settings.lang || !this.menu.querySelector('.tm-entry')) { this.cord.label(); this.fill(); } }
