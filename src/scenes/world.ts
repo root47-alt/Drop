@@ -26,6 +26,7 @@ import { Arms } from './arms.ts';
 import { Drapes } from './drapes.ts';
 import { DustWriting } from './dustwriting.ts';
 import {
+  BELOW_THE_PICTURE,
   BOW,
   FAN,
   isOnBow,
@@ -244,6 +245,8 @@ export class World {
   hoverYou = -1;
   /** The mouse lies on her fan: it waits for you, however much the rest of her sways. */
   isFanStill = false;
+  /** She needs her hands for something else, and her fan is out of the picture until she picks it up again. */
+  hersAreAside = false;
   /** Her arms, when they lie on the table and do something there. */
   readonly arms: Arms;
   readonly dustWriting: DustWriting;
@@ -460,6 +463,7 @@ export class World {
   clearCards(): void {
     this.cards.clear();
     this.you.length = this.hers.length = 0;
+    this.hersAreAside = false;
     this.selected = this.hoverYou = -1;
   }
 
@@ -485,6 +489,7 @@ export class World {
   /** Puts every card where its place is: hers in the fan, yours side by side in front of you. */
   layout(): void {
     const turns = this.turns(true);
+    const down = this.hersAreAside ? BELOW_THE_PICTURE : 0;
     this.hers.forEach((id, nth) => {
       const card = this.cards.get(id)!;
       const isChosen = id === this.selected;
@@ -496,7 +501,7 @@ export class World {
       card.flip.to = card.open ? 1 : 0;
       card.to(
         W / 2 + Math.sin(turn) * radius,
-        FAN.y - Math.cos(turn) * radius,
+        FAN.y - Math.cos(turn) * radius + down,
         turn,
         FAN.size * (isChosen ? 1.04 : 1),
       );
@@ -535,7 +540,7 @@ export class World {
 
   /** Her fan is measured as an angle around its point. What counts is the strip of a card that the next one leaves free, and never where a lifted card has moved to. */
   private hersAt(p: Pt): number {
-    if (!this.hers.length) return -1;
+    if (!this.hers.length || this.hersAreAside) return -1;
     const [x, y] = apply(invert(this.view()), p.x, p.y);
     const tagged = this.hers.findLast((id) => this.hasSignAt(this.cards.get(id)!, x, y));
     if (tagged !== undefined) return tagged;

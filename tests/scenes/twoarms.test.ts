@@ -9,7 +9,7 @@ const MIDDLE = 566;
 
 describe('Lumi has two arms', () => {
   it('rests one of them whenever she does not need both', () => {
-    expect(GESTURES.filter((gesture) => !RESTS[gesture])).toEqual(['chin', 'hide', 'cheer']);
+    expect(GESTURES.filter((gesture) => !RESTS[gesture])).toEqual(['chin', 'hide', 'ears', 'cheer']);
   });
 
   it('never rests the one that she raises', () => {

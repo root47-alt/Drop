@@ -7,6 +7,7 @@ import type { CardTable } from '../cardtable.ts';
 import { watts } from '../numbers.ts';
 import { pointAtWords } from '../pointing.ts';
 import { HER_HAND, ON_THE_TABLE } from '../ways.ts';
+import { singsOn } from './ears.ts';
 import { bringTheLightBack } from './letter.ts';
 import { FADING_MS, tellHowItEnded } from './verdict.ts';
 
@@ -30,7 +31,7 @@ export async function askForAWord(
   hud.slips.show(run.table.slips);
   signs.show(run);
   partners.duck(true);
-  if (!canTalk(run)) return mood.triumph();
+  if (!canTalk(run)) return; // She does not ask, she sings.
   if (words.isOpen) words.clearTags();
   else await openBubbles(table);
   words.count(claims.length, nth);
@@ -112,6 +113,7 @@ export async function loseTheCharge(
 ): Promise<void> {
   const { g, hud, sounds } = table;
   const hadSomethingToLose = wattsOf(run.table.meter) > 0;
+  hud.say(null);
   if (hadSomethingToLose) {
     sounds.chargeLost(saved > 0);
     hud.meter.drain();
@@ -119,4 +121,5 @@ export async function loseTheCharge(
     if (saved) await g.wait(FADING_MS); // What is saved flies to her head from the same place.
   }
   table.power(1);
+  if (!canTalk(run)) await singsOn(table);
 }

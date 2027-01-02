@@ -147,7 +147,15 @@ export interface LumiLight {
 
 export type Hands = 'cards' | 'arms' | 'none' | Gesture;
 /** Hands in front of her own face and dress: hardly any light from behind falls on their edge. */
-const OVER_HERSELF: ReadonlySet<Gesture> = new Set(['kiss', 'heart', 'hush', 'cheek', 'chin', 'hide']);
+const OVER_HERSELF: ReadonlySet<Gesture> = new Set([
+  'kiss',
+  'heart',
+  'hush',
+  'cheek',
+  'chin',
+  'hide',
+  'ears',
+]);
 /** Her hands at the cards: how far one moves over when the other lets go, and how far both move apart to hold one big card. */
 const TO_THE_MIDDLE = 30;
 const FROM_THE_CORNERS = 40;

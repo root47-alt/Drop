@@ -4,6 +4,7 @@ import type { Game } from '../game.ts';
 import type { Pt } from '../engine/stage.ts';
 import type { Card } from '../rules/model.ts';
 import type { CardView } from '../scenes/world.ts';
+import { BELOW_THE_PICTURE } from '../scenes/fanshape.ts';
 import { CornerPictures } from './corners.ts';
 import { FanTags } from './fantags.ts';
 import type { TableSounds } from './sounds.ts';
@@ -14,8 +15,6 @@ const FIRST_ID = 100;
 const MIDDLE = { x: 960, y: 744, size: 1.2 } as const;
 /** The Blackout stays between her fingers until the word is said, low enough to leave her face free. */
 const HELD = { x: 960, y: 756, size: 1.14 } as const;
-/** Out of the picture, also the ones that stood highest. */
-const BELOW_THE_PICTURE = 700;
 /** So far above the fan you still hit a card (World.cardAt), because a lifted one reaches up there. */
 const ABOVE = 56;
 /** She shuffles before almost every card, so it has to be quick: from here to there and back, and the fan opens. */
@@ -73,6 +72,7 @@ export class Fan {
     for (const id of this.world.cards.keys()) if (isHers(id)) this.world.cards.delete(id);
     this.world.hers.length = 0;
     this.world.selected = -1;
+    this.world.hersAreAside = false;
     this.tags.forget();
   }
 
@@ -95,31 +95,31 @@ export class Fan {
    * holds. The next deal takes them away.
    */
   putAway(): void {
-    const { hers, cards, lumi } = this.world;
-    for (const id of hers) cards.get(id)!.y.to += BELOW_THE_PICTURE;
-    if (this.taken) {
-      this.taken.zone = 'fly';
-      this.taken.y.to += BELOW_THE_PICTURE;
-    }
-    lumi.hands = 'arms';
+    this.lower();
+    if (this.taken) this.taken.zone = 'fly';
   }
 
-  /** She needs her hands for a moment. The cards go below the edge of the table and come back with `raise`. */
+  /** She needs her hands for a moment, and the table in front of her as well. All cards come back with `raise`. */
   lower(): void {
-    this.sink(BELOW_THE_PICTURE);
-    this.world.lumi.hands = 'arms';
+    this.layAside();
+    if (this.taken) this.taken.y.to += BELOW_THE_PICTURE;
   }
 
   raise(): void {
-    this.sink(-BELOW_THE_PICTURE);
-    this.world.lumi.hands = 'cards';
+    this.keepAside(false);
+    if (this.taken) this.taken.y.to -= BELOW_THE_PICTURE;
   }
 
-  /** Also the Blackout, if she still holds it. */
-  private sink(by: number): void {
-    const { hers, cards } = this.world;
-    for (const id of hers) cards.get(id)!.y.to += by;
-    if (this.taken) this.taken.y.to += by;
+  /** Only her fan goes below the edge of the table. The Blackout that you have drawn stays where it lies. */
+  layAside(): void {
+    this.keepAside(true);
+  }
+
+  private keepAside(on: boolean): void {
+    const { world } = this;
+    world.hersAreAside = on;
+    world.layout();
+    world.lumi.hands = on ? 'arms' : 'cards';
   }
 
   /** New cards flutter into her hands. */

@@ -1,9 +1,11 @@
 /** You have drawn the Blackout: the power fails, and there are only her eyes. The light comes back when it is decided. */
 import { TABLE } from '../../content/table.ts';
+import { canTalk } from '../../rules/claims.ts';
 import type { Run } from '../../rules/model.ts';
 import { wattsOf } from '../../rules/round.ts';
 import { closeUp } from '../../ui/closeup.ts';
 import type { CardTable } from '../cardtable.ts';
+import { stopsHerEars } from './ears.ts';
 
 const DARK_MS = 520;
 /** The light tries to come back, like in every old house, and fails. */
@@ -23,7 +25,8 @@ export async function powerCut(table: CardTable, run: Run): Promise<void> {
   sounds.blackout(isBig);
   table.power(0);
   g.world.shake(0.8);
-  mood.triumph();
+  if (canTalk(run)) mood.triumph();
+  else stopsHerEars(table);
   hud.floats.banner(g.tr(TABLE.blackout), [960, 262], 'dark', DARK_MS + 500);
   await g.wait(DARK_MS);
   if (g.data.settings.flash) await stutter(table);

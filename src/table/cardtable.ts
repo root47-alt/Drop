@@ -9,6 +9,7 @@ import { GoFaster } from './hud/faster.ts';
 import { Hud } from './hud/hud.ts';
 import { loadLamps } from './lampart.ts';
 import { Lessons } from './lessons.ts';
+import { stopsHerEars } from './moments/ears.ts';
 import { Mood } from './mood.ts';
 import { Pace } from './pace.ts';
 import { Partners } from './partners.ts';
@@ -140,7 +141,7 @@ export class CardTable {
     fan.holdBlackout(cards.findIndex((card) => !card.picture));
     partners.duck(true);
     this.sounds.stillInTheDark();
-    if (!canTalk(run)) return; // Only a letter can speak for you.
+    if (!canTalk(run)) return stopsHerEars(this); // Only a letter can speak for you.
     words.open();
     for (const claim of wordClaims) words.tag(claim, slips[claim.part]);
   }

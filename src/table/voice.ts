@@ -120,7 +120,7 @@ export class Voice {
     const { again } = this;
     this.again = false;
     this.idling.startNight();
-    this.hands.welcome(this.hasAnEntrance);
+    this.hands.welcome(run, this.hasAnEntrance);
     if (!this.tellsHerStory) return { again, story: again ? [] : whatYouLightUp(run) };
     const { training, arrival, sound } = nightText({ ...run, again });
     // Before the very first night there was no paper at Watt's that has told about her training.

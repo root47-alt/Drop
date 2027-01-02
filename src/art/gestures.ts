@@ -7,7 +7,7 @@ import type { Piece } from './lumi.ts';
  * A gesture belongs to one moment. It ends with the next `pose` that says nothing about her hands,
  * so nobody has to clear it away.
  *
- * hush = a hand over her mouth, her eyes look over it. hide = both hands on her eyes.
+ * hush = a hand over her mouth, her eyes look over it. hide = both hands on her eyes. ears = a finger in each ear.
  * hold = thumb and finger close together, so little it was. dangle = a lamp hangs from her fingers by its cord.
  * point = a raised finger. pinky = a promise.
  */
@@ -16,6 +16,7 @@ export const GESTURES = [
   'cheek',
   'hush',
   'hide',
+  'ears',
   'hold',
   'dangle',
   'wave',
@@ -105,6 +106,8 @@ export const LIFE: Partial<Record<Gesture, Life>> = {
     elbow: LEFT,
     move: (s) => [Math.sin(s * 31) * 1.6 * calmingDown(s, 0.2, 1.1), Math.sin(s * 1.9) * 2.4, 0],
   },
+  // She sings so that she hears even less, and sways to it.
+  ears: { elbow: LEFT, move: (s) => [Math.sin(s * 4.2) * 2.2, Math.sin(s * 8.4) * 1.4, 0] },
   // "Bye!": three quick waves, then the hand only sways.
   wave: {
     elbow: RIGHT,

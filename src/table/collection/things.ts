@@ -24,7 +24,7 @@ const SIGNS: Partial<Record<HouseRuleId, Pose>> = {
   flatAntennae: { ant: 'flat', eyes: 'sly' },
   foldedWings: { wings: 'fold', eyes: 'sly' },
   openBook: { eyes: 'happy', mouth: 'laugh', ant: 'twitch', wings: 'flap' },
-  earsShut: { eyes: 'closed', mouth: 'smile', ant: 'flat' },
+  earsShut: { eyes: 'closed', mouth: 'smile', ant: 'flat', hands: 'ears' },
   stickyFinger: { eyes: 'sly', mouth: 'smirk', hands: 'cheek' },
   coldStart: { eyes: 'half', mouth: 'wobble', ant: 'droop', wings: 'fold' },
   handOnSwitch: { eyes: 'sly', mouth: 'grin' },

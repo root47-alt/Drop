@@ -36,6 +36,8 @@ const WRITTEN_TO: Pose = {
   hands: 'dangle',
   blush: 1,
 };
+/** A finger in each ear: whatever you would like to say, she does not hear it. */
+const SINGING: Pose = { eyes: 'closed', mouth: 'open', ant: 'flat', wings: 'open', hands: 'ears' };
 /** In the dark her eyes are nearly all one sees of her. So she does not shut them, not even for a laugh. */
 const IN_THE_DARK: Partial<Record<NonNullable<Pose['eyes']>, Pose['eyes']>> = { happy: 'sly', closed: 'sly' };
 
@@ -51,6 +53,8 @@ export class Mood {
   isInTheDark = false;
   /** What she has just got dangles from her fingers. */
   private isShowingOff = false;
+  /** With a finger in each ear. She puts them back as soon as she has finished talking. */
+  private isSinging = false;
 
   constructor(private readonly g: Game) {}
 
@@ -87,6 +91,7 @@ export class Mood {
 
   /** Her face while nothing happens. */
   private get ordinary(): Pose {
+    if (this.isSinging) return SINGING;
     return this.isNervous ? { ...this.stage.pose, ...NERVOUS } : this.stage.pose;
   }
 
@@ -118,12 +123,13 @@ export class Mood {
   /** She has finished. The parts that point at a card go on pointing, the rest looks the way she feels. */
   relax(pointing: readonly Part[]): void {
     this.face = {};
-    const { eyes, mouth, ant, wings } = this.ordinary;
+    const { eyes, mouth, ant, wings, hands } = this.ordinary;
     this.look({
       ...(!pointing.includes('eyes') && { eyes }),
       ...(!pointing.includes('mouth') && { mouth }),
       ...(!pointing.includes('antennae') && { ant }),
       ...(!pointing.includes('wings') && { wings }),
+      ...(hands && { hands }),
     });
   }
 
@@ -185,6 +191,13 @@ export class Mood {
     this.look({ eyes: 'sly', mouth: 'grin', ant: 'up', wings: 'open' });
   }
 
+  /** She sings until she has had enough of it, and only stops for what she has to say herself. */
+  sing(on: boolean): void {
+    this.isSinging = on;
+    this.rest();
+    if (on) this.lumi.rock();
+  }
+
   sulk(): void {
     this.look({ eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'fold' });
   }
@@ -243,6 +256,7 @@ export class Mood {
 
   /** You give her something. Nobody ever does that. */
   isSurprised(): void {
+    this.isSinging = false;
     this.lumi.held = null;
     this.lumi.pose({ eyes: 'wide', mouth: 'open', ant: 'up', wings: 'open', hands: 'dangle' });
   }

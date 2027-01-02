@@ -212,9 +212,10 @@ export class Signs {
     if (g.ui.waiting || document.querySelector('.tb-lesson, .tb-tip, .tb-tonight')) return;
     const [x, y] = mood.mouthOf('mouth', 0);
     const side = Math.random() < 0.5 ? -1 : 1;
+    const aside = g.world.lumi.hands === 'ears' ? 330 : 190; // not over her hands
     hud.floats.pop(
       Math.random() < 0.5 ? '♪' : '♫',
-      [x + side * 190, y - 60 - Math.random() * 90],
+      [x + side * aside, y - 60 - Math.random() * 90],
       'song',
       1500,
     );

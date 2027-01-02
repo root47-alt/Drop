@@ -92,6 +92,17 @@ describe('what is worth talking about', () => {
     expect(group.map(({ topic }) => topic)).toEqual(expect.arrayContaining(['wrongWord', 'lostSmall']));
   });
 
+  it('with a finger in each ear she waits until your light is gone, and only then she says something', () => {
+    const run = table(['eyes', 3]);
+    run.limit = 300; // the night can still be won
+    run.tonight = ['earsShut'];
+    run.table.meter = { volts: 5, amps: 10 };
+    const steps = takeCard(run, 'blackout');
+    const lost = steps.findIndex(({ event }) => event.type === 'charge lost');
+    const { at } = momentsOf(steps).find(({ topic }) => topic === 'lostSmall')!;
+    expect(at).toBeGreaterThan(lost);
+  });
+
   it('a night that she survives, with a lamp for her or without one', () => {
     const lastRound = (lamps: LampId[]): Step[] => {
       const run = tableWith(lamps);

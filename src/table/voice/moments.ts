@@ -5,8 +5,8 @@
 import { BARKS, type Barks } from '../../content/barks.ts';
 import { BEAMING } from '../../content/barks/faces.ts';
 import type { T } from '../../engine/i18n.ts';
+import { canTalk } from '../../rules/claims.ts';
 import { isBeyondHope } from '../../rules/hope.ts';
-import { isTonight } from '../../rules/houserules.ts';
 import type { Part, Run } from '../../rules/model.ts';
 import { wattsOf } from '../../rules/round.ts';
 import type { Step } from '../steps.ts';
@@ -202,8 +202,10 @@ function lostCharge(story: Story): Moment[] {
   const { run } = story.steps[0];
   const watts = wattsOf(run.table.meter);
   const { list } = LOST_WATTS.find((loss) => watts >= loss.watts)!;
-  const at = story.before('charge lost');
-  const itHasWorked = run.table.returned > 0 && !isTonight(run, 'earsShut');
+  const canHearYou = canTalk(run);
+  // With a finger in each ear she sings until the light is back, and only then she has something to say.
+  const at = canHearYou ? story.before('charge lost') : story.after('charge lost');
+  const itHasWorked = run.table.returned > 0 && canHearYou;
   return [
     ...wrongWord,
     moment(list, 'always', at),
