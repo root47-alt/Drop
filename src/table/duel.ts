@@ -12,7 +12,7 @@ import type { Choice, Part } from '../rules/model.ts';
 import { bribePrice } from '../rules/round.ts';
 import type { CardTable } from './cardtable.ts';
 import { tooDear } from './notnow.ts';
-import { advice, stakes, waysOut } from './waysout.ts';
+import { advice, certainty, stakes, waysOut } from './waysout.ts';
 
 /** Nobody gives up by accident: the button comes when you have seen what it is about. */
 const GIVE_UP_AFTER_MS = 700;
@@ -93,9 +93,14 @@ export class Duel {
   /** What this part would do for your dust, or why it will not. */
   private lookAt(part: Part): void {
     const { g, hud, mood, run } = this.table;
-    const more = run.dust < this.price ? g.tr(TABLE.tooDear, { n: run.dust }) : '';
+    const whatYouHave = run.dust < this.price && g.tr(TABLE.tooDear, { n: run.dust });
+    const known = certainty(run.table, part);
     mood.light([part]);
-    hud.say(g.tr(TABLE.payPart[part], { n: this.price }), 'low', more);
+    hud.say(
+      g.tr(TABLE.payPart[part], { n: this.price }),
+      'low',
+      [whatYouHave, known && g.tr(known)].filter(Boolean).join(' '),
+    );
   }
 
   private pay(part: Part): void {

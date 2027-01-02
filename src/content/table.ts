@@ -149,6 +149,15 @@ export const TABLE = {
   },
   /** Below it, if that is more than you have. */
   tooDear: t('You have {n}.', 'Tienes {n}.'),
+  /** Below it, if its row in the notebook says already what you would buy: the answer. */
+  onlyLiesThere: t(
+    'Only lies come from there now, so that word is the right one.',
+    'De ahí ya solo salen mentiras: esa palabra es la correcta.',
+  ),
+  noLiesThere: t(
+    'No lie comes from there now, so that word is the wrong one.',
+    'De ahí ya no sale ninguna mentira: esa palabra es la equivocada.',
+  ),
   /** Tonight she does not listen, but there is a letter in your pocket. */
   onlyTheLetter: t(
     'No word helps now. Only your love letter does.',
