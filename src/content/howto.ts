@@ -150,7 +150,10 @@ export const HOW_IT_WORKS = {
           'A lamp that she has kissed works twice. If you lose the round, it goes out for the night.',
           'Una lámpara que ella besó funciona dos veces. Si pierdes la ronda, se apaga toda la noche.',
         ),
-        small: t('The kiss moves every round.', 'El beso cambia de lámpara en cada ronda.'),
+        small: t(
+          'Every round she kisses another one, whichever she likes.',
+          'En cada ronda besa otra, la que se le antoje.',
+        ),
       },
       colours: {
         words: t(

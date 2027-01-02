@@ -35,7 +35,10 @@ export class Floats {
     this.pop(text, ON_THE_TABLE, 'verdict', ms, ROOM_FOR_A_VERDICT);
   }
 
-  /** Flies from one place to another, and never over her face. Resolves when it lands. `size`: how large it is then. */
+  /**
+   * Flies from one place to another, and never over her face. Resolves when it lands. `size`: how large it is then.
+   * It lands on a number, so it fades on the last stretch: the digits below can be read all the time.
+   */
   async fly(text: string, from: Place, to: Place, look = '', ms = FLIGHT_MS, size = 0.7): Promise<void> {
     const el = this.make(text, look);
     const middle = wayAround(from, to);
@@ -45,7 +48,7 @@ export class Floats {
         { transform: `${at(from)} scale(.5)`, opacity: 0 },
         { transform: `${at(from)} scale(1.3)`, opacity: 1, offset: 0.22 },
         { transform: `${at(middle)} scale(1.1)`, opacity: 1, offset: 0.62 },
-        { transform: `${at(to)} scale(${size})`, opacity: 1 },
+        { transform: `${at(to)} scale(${size})`, opacity: 0.2 },
       ],
       { duration: this.time(ms), fill: 'forwards', easing: 'ease-in-out' },
     );
