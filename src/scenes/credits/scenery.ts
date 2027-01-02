@@ -61,11 +61,12 @@ const SCENERIES: Record<CreditsKind, (g: Game, page: HTMLElement) => Scenery> = 
   },
 
   door(g, page) {
-    const atRest: Pose = { eyes: 'calm', mouth: 'smile', ant: 'up', wings: 'open' };
+    // Her breakfast stands between her elbows, so her hands stay up at her chin.
+    const atRest: Pose = { eyes: 'calm', mouth: 'smile', ant: 'up', wings: 'open', hands: 'chin' };
     const breakfast = h('img.cr-breakfast', { src: 'art/credits/breakfast.webp', alt: '' });
     g.world.noon = 1;
     g.world.lumi.drawn = g.data.mouths.at(-1) ?? READY_MADE[4];
-    sitDown(g, { ...atRest, eyes: 'happy', hands: 'chin' }); // her breakfast stands between her elbows
+    sitDown(g, { ...atRest, eyes: 'happy' });
     page.append(breakfast);
     g.snd.ambience('day');
     g.playMusic('knock', 1.5);

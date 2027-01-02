@@ -81,7 +81,7 @@ export class Comments {
     if (!comment) return;
     const { world, snd } = this.g;
     const { pose, hum, gaze, blush, also, seconds = SECONDS } = comment;
-    world.lumi.pose(pose);
+    world.lumi.pose({ hands: this.atRest.hands, ...pose });
     world.lumi.gaze = gaze ?? null;
     if (blush) world.lumi.blush = blush;
     if (hum) snd.hum(hum[0], { vol: hum[1] });
