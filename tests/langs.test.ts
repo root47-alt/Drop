@@ -4,6 +4,7 @@ import path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { LANGS, marked, setBook, setLang, tr, type Lang, type T } from '../src/engine/i18n.ts';
 import { fold, glue, weigh, words } from '../src/engine/words.ts';
+import { collect } from '../tools/strings/collect.ts';
 
 type Book = Record<string, string>;
 type Signs = Set<number>;
@@ -86,6 +87,14 @@ describe('books', () => {
     return { en, es };
   };
   const slotsIn = (text: string): string => (text.match(/\{\w+\}/g) ?? []).sort().join();
+
+  // The menu offers every language that has a book. Half a book would show half of the game in English.
+  it('a book has every text of the game', () => {
+    for (const [lang, book] of BOOKS) {
+      const missing = collect().filter(({ en, es }) => !(en in book) && !(`${en}|${es}` in book));
+      expect(missing.length, `${lang} is not finished`).toBe(0);
+    }
+  });
 
   for (const [lang, book] of BOOKS)
     it(`${lang}: no star on the screen, no slot lost`, () => {
