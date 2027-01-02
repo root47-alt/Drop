@@ -73,76 +73,112 @@ const CHAPTERS: Record<string, Chapter> = {
 /** No words of the game. */
 const NO_LINES = ['t.ts', 'types.ts', 'barks.ts', 'nights.ts', 'lang'];
 
-type Row = { s: string } & ({ h: string } | { k: Voice; i: string; e: string; x: string; d?: number });
-const rows: Row[] = [];
-
-const isText = (value: object): value is T => 'en' in value && 'es' in value;
-const idOf = ({ en, es }: T): string => createHash('sha1').update(`${en}|${es}`).digest('hex').slice(0, 7);
-/** "sheWakesUp" is "she wakes up", and so is "SHE_WAKES_UP". */
-const inWords = (key: string): string =>
-  key
-    .replace(/([a-z])([A-Z])/g, '$1 $2')
-    .replaceAll('_', ' ')
-    .toLowerCase();
-
-let headline = '';
-/** Puts every text of a value on the page. `where`: the names that lead to it, `depth`: so many of your answers come before it. */
-function add(chapter: string, value: unknown, where: readonly string[], voice: Voice, depth = 0): void {
-  if (Array.isArray(value)) {
-    value.forEach((entry, i) => {
-      const place = Array.isArray(entry) ? [...where, String(i + 1)] : where; // the first night, the second …
-      add(chapter, entry, place, voice, depth);
-    });
-    return;
-  }
-  if (typeof value !== 'object' || value === null) return;
-  if (isText(value)) {
-    const title = [...new Set(where.map(inWords))].join(', ');
-    if (title !== headline) rows.push({ s: chapter, h: title });
-    headline = title;
-    rows.push({ s: chapter, k: voice, i: idOf(value), e: value.en, x: value.es, ...(depth && { d: depth }) });
-    return;
-  }
-  for (const [key, entry] of Object.entries(value)) {
-    if (key in VOICES) add(chapter, entry, where, VOICES[key], depth);
-    else if (key === 'then') add(chapter, entry, where, voice, depth + 1);
-    else if (key === 'ask' || key === 'meanwhile') add(chapter, entry, where, voice, depth);
-    else add(chapter, entry, [...where, key], voice, depth);
-  }
-}
-
-/** The files behind a name: one, a folder, or both. */
-function filesOf(name: string): string[] {
-  const inFolder = readdirSync(CONTENT, { withFileTypes: true }).some(
-    (entry) => entry.isDirectory() && entry.name === name,
-  )
-    ? readdirSync(join(CONTENT, name)).map((file) => `${name}/${file}`)
-    : [];
-  const file = `${name}.ts`;
-  return NO_LINES.includes(file) ? inFolder : [file, ...inFolder];
-}
-
 const folder = process.argv[2];
 if (!folder) {
   console.error('node tools/review/make.ts <folder>');
   process.exit(1);
 }
+
+/** A headline, or a line of the game. The names are short because they stand there two thousand times: page.html gives them longer ones. */
+type Row = { s: string } & ({ h: string } | { k: Voice; i: string; e: string; x: string; d?: number });
+const rows: Row[] = [];
+/** The files and folders in src/content that belong to a chapter, and those without lines. */
 const known = new Set(NO_LINES);
-for (const [id, { files, voice = 'paper' }] of Object.entries(CHAPTERS)) {
+
+for (const [id, chapter] of Object.entries(CHAPTERS)) await readChapter(id, chapter);
+writePage(folder);
+sayWhatWasFound();
+
+async function readChapter(id: string, { files, voice = 'paper' }: Chapter): Promise<void> {
   for (const file of files.flatMap(filesOf)) {
     known.add(file.split('/')[0]);
     const { default: _, ...content } = await import(pathToFileURL(join(CONTENT, file)).href);
     const name = file.split('/').at(-1)!.slice(0, -3);
-    add(id, content, [name], voice);
+    add(content, { chapter: id, names: [name], voice, depth: 0 });
   }
 }
-const chapters = Object.entries(CHAPTERS).map(([sec, { name, about }]) => ({ sec, name, sub: about }));
-mkdirSync(folder, { recursive: true });
-const lines = [...chapters, ...rows].map((row) => JSON.stringify(row));
-writeFileSync(join(folder, 'lines.json'), `[\n${lines.join(',\n')}\n]\n`);
-copyFileSync(resolve(import.meta.dirname, 'page.html'), join(folder, 'index.html'));
 
-const hers = rows.filter((row) => 'k' in row && HERS.includes(row.k));
-console.log(`${chapters.length} chapters, ${rows.length} rows, ${hers.length} lines of hers`);
-const forgotten = readdirSync(CONTENT).filter((file) => !known.has(file) && !known.has(`${file}.ts`));
-if (forgotten.length) console.log(`In no chapter: ${forgotten.join(', ')}`);
+/** The files behind a name: one, a folder, or both. */
+function filesOf(name: string): string[] {
+  const entries = readdirSync(CONTENT, { withFileTypes: true });
+  const hasFolder = entries.some((entry) => entry.isDirectory() && entry.name === name);
+  const inFolder = hasFolder ? readdirSync(join(CONTENT, name)).map((file) => `${name}/${file}`) : [];
+  const file = `${name}.ts`;
+  return NO_LINES.includes(file) ? inFolder : [file, ...inFolder];
+}
+
+function writePage(folder: string): void {
+  const chapters = Object.entries(CHAPTERS).map(([sec, { name, about }]) => ({ sec, name, sub: about }));
+  const lines = [...chapters, ...rows].map((row) => JSON.stringify(row));
+  mkdirSync(folder, { recursive: true });
+  writeFileSync(join(folder, 'lines.json'), `[\n${lines.join(',\n')}\n]\n`);
+  copyFileSync(resolve(import.meta.dirname, 'page.html'), join(folder, 'index.html'));
+}
+
+function sayWhatWasFound(): void {
+  const chapters = Object.keys(CHAPTERS).length;
+  const hers = rows.filter((row) => 'k' in row && HERS.includes(row.k));
+  console.log(`${chapters} chapters, ${rows.length} rows, ${hers.length} lines of hers`);
+  const forgotten = readdirSync(CONTENT).filter((file) => !known.has(file) && !known.has(`${file}.ts`));
+  if (forgotten.length) console.log(`In no chapter: ${forgotten.join(', ')}`);
+}
+
+// ------------------------------------------------------------------ the lines in a file
+
+/** What is known about a text before one looks at it. */
+interface Place {
+  chapter: string;
+  /** The names that lead to it. */
+  names: readonly string[];
+  voice: Voice;
+  /** So many of your answers come before it. */
+  depth: number;
+}
+
+/** Puts every text of a value on the page. */
+function add(value: unknown, place: Place): void {
+  if (typeof value !== 'object' || value === null) return;
+  if (Array.isArray(value)) value.forEach((entry, nth) => add(entry, inList(entry, nth, place)));
+  else if (isText(value)) addText(value, place);
+  else for (const [key, entry] of Object.entries(value)) add(entry, behind(key, place));
+}
+
+/** Lists in a list are counted: the first night, the second … */
+function inList(entry: unknown, nth: number, place: Place): Place {
+  return Array.isArray(entry) ? { ...place, names: [...place.names, String(nth + 1)] } : place;
+}
+
+/** A key says something about the texts behind it, or it is one more name that leads there. */
+function behind(key: string, place: Place): Place {
+  if (key in VOICES) return { ...place, voice: VOICES[key] };
+  if (key === 'then') return { ...place, depth: place.depth + 1 };
+  if (key === 'ask' || key === 'meanwhile') return place;
+  return { ...place, names: [...place.names, key] };
+}
+
+function isText(value: object): value is T {
+  return 'en' in value && 'es' in value;
+}
+
+function addText(text: T, { chapter, names, voice, depth }: Place): void {
+  addHeadline(chapter, [...new Set(names.map(inWords))].join(', '));
+  rows.push({ s: chapter, k: voice, i: idOf(text), e: text.en, x: text.es, ...(depth && { d: depth }) });
+}
+
+/** Only where it changes. */
+function addHeadline(chapter: string, headline: string): void {
+  const last = rows.findLast((row) => 'h' in row);
+  if (last?.h !== headline) rows.push({ s: chapter, h: headline });
+}
+
+function idOf({ en, es }: T): string {
+  return createHash('sha1').update(`${en}|${es}`).digest('hex').slice(0, 7);
+}
+
+/** "sheWakesUp" is "she wakes up", and so is "SHE_WAKES_UP". */
+function inWords(key: string): string {
+  return key
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replaceAll('_', ' ')
+    .toLowerCase();
+}
