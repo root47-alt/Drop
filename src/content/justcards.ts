@@ -25,5 +25,5 @@ export const JUST_CARDS = {
   nothingBigger: t('There is nothing bigger.', 'No hay nada más grande.'),
 
   /** The first time that you choose it. */
-  sheSays: t('No stories? And Mommy had such good GOSSIP.~', '¿Sin historias? Y Mami traía un buen CHISME.~'),
+  say: t('No stories? And Mommy had such good GOSSIP.~', '¿Sin historias? Y Mami traía un buen CHISME.~'),
 };

@@ -47,7 +47,7 @@ export class HerOpinion {
 
   /** No stories? She pouts, and shuffles. */
   aboutJustCards(): Promise<void> {
-    return this.react({ eyes: 'half', mouth: 'pout', ant: 'left' }, JUST_CARDS.sheSays);
+    return this.react({ eyes: 'half', mouth: 'pout', ant: 'left' }, JUST_CARDS.say);
   }
 
   /** What she said about the last thing is over. After a while she leans on her hands again. */

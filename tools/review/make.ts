@@ -66,7 +66,7 @@ const CHAPTERS: Record<string, Chapter> = {
     about: 'Buttons, rules and pages',
     files: [
       'table', 'lessons', 'howto', 'explain', 'frame', 'goals', 'collection', 'colours', 'drawing', 'idcard',
-      'pausemenu', 'buttons', 'pad', 'achievements',
+      'pausemenu', 'buttons', 'pad', 'achievements', 'justcards',
     ],
   },
 };
