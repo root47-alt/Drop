@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { P3 } from '../../src/art/brush.ts';
 import { reach, withHerMood, type Strokes } from '../../src/art/drawnmouth.ts';
+import { isWavy } from '../../src/art/drawnmouth/opening.ts';
+import { READY_MADE } from '../../src/art/readymouths.ts';
 
 /** From corner to corner, sagging by `deep` units in the middle. */
 const line = (deep: number): Strokes => [
@@ -30,5 +32,34 @@ describe('the mouth that you have drawn', () => {
     const wide = (shape: 'grin' | 'kiss'): number => reach(withHerMood(line(8), shape), 0).size;
     expect(wide('grin')).toBeGreaterThan(74);
     expect(wide('kiss')).toBeLessThan(60);
+  });
+});
+
+describe('a jaw hangs below your line', () => {
+  /** From the left to the right corner: how deep the line lies at every step. */
+  const drawn = (...depths: number[]): Strokes => [
+    depths.map((deep, nth): P3 => [530 + (74 * nth) / (depths.length - 1), 450 + deep, 4]),
+  ];
+  const catMouth = drawn(0, 11, 12, 1, 12, 11, 0);
+
+  it('if it goes up and down, like the mouth of a cat', () => {
+    expect(isWavy(catMouth)).toBe(true);
+    expect(isWavy(drawn(0, 10, 0, 10, 0, 10, 0))).toBe(true);
+  });
+
+  it('whatever mood she is in', () => {
+    for (const mood of ['grin', 'laugh', 'pout', 'flat', 'kiss'] as const)
+      expect(isWavy(withHerMood(catMouth, mood))).toBe(true);
+  });
+
+  it('but not if it can simply be pulled apart', () => {
+    expect(isWavy(line(12))).toBe(false);
+    expect(isWavy(line(-12))).toBe(false);
+    expect(isWavy(line(0))).toBe(false);
+    expect(isWavy(drawn(0, 1, 0, 2, 1, 0))).toBe(false);
+  });
+
+  it('so two of the ready-made ones have one', () => {
+    expect(READY_MADE.map(isWavy)).toEqual([false, true, false, true, false, false]);
   });
 });
