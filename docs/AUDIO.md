@@ -58,7 +58,7 @@ In the code every moment has a name in `src/table/sounds.ts` (the table), `src/t
 | the run is lost | Every lamp that goes out takes an instrument with it: drums, pluck, keys, bell, pad, music box, and the bass at last. Her humming is still there when the last light dies. |
 | a run ends in a painting | The picture has its own music, and nobody snores in it. On the bill after a won run she snores again. |
 
-Falling behind and swaying is done while the game runs (`src/engine/loose.ts`: a short delay for every layer), not in the files. For a new piece that means: eight layers of the same length, written with `tools/audio/music_table.py`. The band is mixed to -18 LUFS without `hum` and `box`. `box` never plays together with the band and has to carry the tune alone, with `hum` beside it. `python tools/audio/check.py level` measures all five states.
+Falling behind and swaying is done while the game runs (`src/engine/audio/loose.ts`: a short delay for every layer), not in the files. For a new piece that means: eight layers of the same length, written with `tools/audio/music_table.py`. The band is mixed to -18 LUFS without `hum` and `box`. `box` never plays together with the band and has to carry the tune alone, with `hum` beside it. `python tools/audio/check.py level` measures all five states.
 
 **Every night has its piece, and the piece has doors** (`src/table/pieces.ts`): bars in which it may begin. On the second night of a piece the music comes in through the second door, so nobody always hears the same first minute. While you are in the shop the next piece is loaded, so it starts at once.
 

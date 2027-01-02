@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { swingFor } from '../../src/engine/loose.ts';
+import { swingFor } from '../../src/engine/audio/loose.ts';
 import { pieceFor } from '../../src/table/pieces.ts';
 import { heldBreath, LAYERS, levelsOf, MIXES, mixFor, type Layer, type Mix } from '../../src/table/tipsy.ts';
 

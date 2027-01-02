@@ -1,5 +1,5 @@
-/** How the music of the table comes apart while she gets dizzier. Only numbers: what they do to the sound is in engine/loose.ts. */
-import type { Looseness } from '../engine/loose.ts';
+/** How the music of the table comes apart while she gets dizzier. Only numbers: what they do to the sound is in engine/audio/loose.ts. */
+import type { Looseness } from '../engine/audio/loose.ts';
 
 /** Every piece of the table has these layers. `box` is a music box: it can carry the tune without the band. */
 export const LAYERS = ['bass', 'drums', 'keys', 'pluck', 'bells', 'pad', 'hum', 'box'] as const;

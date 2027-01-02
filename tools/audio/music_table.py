@@ -9,7 +9,7 @@ A piece has eight layers of the same length. While she gets dizzier, the game ta
     nearly out  only the music box and her humming
 
 So `box` never plays together with the band. It has to carry the tune alone, with her `hum` beside it.
-Falling behind and swaying is done by the game (src/engine/loose.ts), not in the files.
+Falling behind and swaying is done by the game (src/engine/audio/loose.ts), not in the files.
 """
 from music_band import *
 from music_check import chord
