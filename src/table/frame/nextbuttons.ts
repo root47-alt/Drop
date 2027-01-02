@@ -2,14 +2,17 @@
 import { BILL } from '../../content/bill.ts';
 import { RESULT } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
+import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import { btn, type BtnOpt } from '../../ui/parts.ts';
 import { PINK } from '../../ui/scrawl.ts';
 import type { FrameSounds } from './sounds.ts';
 
-export type AfterRun = 'again' | 'another string' | 'stay up' | 'title';
+/** `just cards`: to the start page as well, but with the other tag in front. */
+export type AfterRun = 'again' | 'another string' | 'just cards' | 'stay up' | 'title';
+type Button = Exclude<AfterRun, 'just cards'>;
 
-const WORDS = {
+const WORDS: Record<Button, T> = {
   again: RESULT.again,
   'stay up': RESULT.stayUp,
   'another string': RESULT.anotherString,
@@ -53,7 +56,7 @@ export class NextButtons {
     return this.stayUp ? [this.again, this.stayUp] : [this.again];
   }
 
-  private button(next: AfterRun, look: BtnOpt): HTMLElement {
+  private button(next: Button, look: BtnOpt): HTMLElement {
     const { g, sounds } = this;
     const leave = (): void => {
       if (next === 'again') sounds.lightsOn();

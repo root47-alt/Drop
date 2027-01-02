@@ -29,7 +29,7 @@ describe('the explosion at the switch', () => {
     expect(explosionIn(flipped(run), NO_RECORD)).toMatchObject({ from: { volts: 4, amps: 2 }, beats: 2 });
   });
 
-  it('counts the jackpot as a beat, and begins before it has doubled the amperes', () => {
+  it('counts the jackpot as a beat, and begins before it has doubled the light', () => {
     const run = charged([], 10, 3, 1000);
     layCards(run, 'key', 'blackout');
     run.table.claims = [];

@@ -1,12 +1,13 @@
 /** The evening paper on the counter, folded once. Nothing else ever happens in this town, so its front page is always a photo from her account. */
 import type { P2 } from '../../art/brush.ts';
+import { NEWS } from '../../content/collection.ts';
 import { SHOP } from '../../content/shop.ts';
 import type { Post } from '../../content/newspaper.ts';
 import { h } from '../../engine/dom.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import { loud } from '../../ui/loud.ts';
-import { note, win, type Pane } from '../../ui/parts.ts';
+import { cap, note, win, type Pane } from '../../ui/parts.ts';
 import { edges, svg } from '../../ui/scrawl.ts';
 import { issueOf, keepIssue, todaysPost } from '../issues.ts';
 import './newspaper.css';
@@ -28,27 +29,36 @@ const FACE_AT: Readonly<Record<string, number>> = {
   shop: 38,
 };
 
+/** In the save: this player has opened one of them, so nobody has to say any longer that this is possible. */
+const HAS_READ_ONE = 'news.opened';
+
 const photoUrl = ({ photo }: Post): string =>
   `url(${new URL(`art/news/${photo}.webp`, document.baseURI).href})`;
 
 export class Newspaper {
   readonly el: HTMLElement;
   private readonly post: Post;
+  /** Until somebody has opened one. */
+  private readonly readMe: HTMLElement | null;
 
   constructor(private readonly g: Game) {
     this.post = todaysPost(g.data.taught);
+    this.readMe = g.data.taught.includes(HAS_READ_ONE) ? null : h('span.sp-readme', null, g.tr(NEWS.read));
     this.el = h(
       'button.sp-news',
       { onclick: () => this.read(), 'aria-label': g.tr(SHOP.newspaper), 'data-perch': 'right' },
       h('b.sp-masthead', null, g.tr(SHOP.newspaper)),
       photo(this.post, STRIP.wide, STRIP.high),
       // The same button of a pad opens the notebook at the table.
-      h('kbd.kc', { 'data-b': 'LB' }, 'N'),
+      cap('note'),
     );
     requestAnimationFrame(() => note(this.el, { seed: 41, drop: 8, fill: GREY_PAPER, line: 4 }));
+    if (this.readMe) this.el.append(this.readMe);
   }
 
   read(): void {
+    this.g.first(HAS_READ_ONE);
+    this.readMe?.remove();
     readIssue(this.g, this.post);
   }
 

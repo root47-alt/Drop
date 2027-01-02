@@ -3,7 +3,7 @@ import { lampKind, type LampId } from '../../src/rules/lamps.ts';
 import type { Run } from '../../src/rules/model.ts';
 import { openShop } from '../../src/rules/shop.ts';
 import { tomorrowWith } from '../../src/table/shop/ahead.ts';
-import { nowOf, withLamp } from '../../src/table/shop/now.ts';
+import { nowOf, nowOnTheCounter, withLamp } from '../../src/table/shop/now.ts';
 import { tableWith } from '../rules/table.ts';
 
 /** You stand at Watt's counter, with these lamps on your string. */
@@ -62,6 +62,18 @@ describe('what a lamp on your string does right now', () => {
     run.table.kissed = [0];
     run.shop!.notes = [['kissyNight'], ['fullMoon']];
     expect(nowOf(run, 0)).toEqual(before);
+  });
+
+  it('counts for a lamp on the counter as well, even if every socket is taken', () => {
+    expect(nowOnTheCounter(atTheCounter('warm', 'moon'), 'chandelier')!.amps).toBe(3 * each('chandelier'));
+    const full = atTheCounter('warm', 'warm', 'warm', 'warm', 'warm', 'warm', 'warm', 'warm');
+    expect(nowOnTheCounter(full, 'chandelier')!.amps).toBeGreaterThan(0);
+  });
+
+  it('says nothing about a copying lamp before one knows who hangs beside it', () => {
+    expect(nowOnTheCounter(atTheCounter('toast'), 'fairy')).toMatchObject({ copies: 'toast' });
+    const full = atTheCounter('warm', 'warm', 'warm', 'warm', 'warm', 'warm', 'warm', 'toast');
+    expect(nowOnTheCounter(full, 'fairy')).toBeNull();
   });
 
   it('only looks: neither the run nor the string changes', () => {

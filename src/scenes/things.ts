@@ -1,5 +1,5 @@
 /**
- * What a scene puts on the table between you: a plate with toast, crumbs, a candle.
+ * What a scene puts on the table between you: a plate with toast, crumbs, a candle, a lipstick.
  * The scene only says that a thing is there or not. It comes and goes by itself, a little softer than a cut.
  */
 import { INK, stroke } from '../art/brush.ts';
@@ -10,8 +10,8 @@ import { damp, lerp } from '../engine/ease.ts';
 import { mul, place, type Gfx, type Mat, type RGB, type Tex } from '../engine/gfx.ts';
 import { Candle } from './candle.ts';
 
-export type Thing = 'plate' | 'crumbs' | 'candle';
-const THINGS: readonly Thing[] = ['plate', 'crumbs', 'candle'];
+export type Thing = 'plate' | 'lipstick' | 'crumbs' | 'candle';
+const THINGS: readonly Thing[] = ['plate', 'lipstick', 'crumbs', 'candle'];
 
 /** Half of the way takes so many seconds. */
 const COMING = 0.09;
@@ -19,8 +19,14 @@ const GOING = 0.12;
 /** What is being put down is a little nearer to you, and higher. */
 const PUT_DOWN = { larger: 0.12, higher: 26 } as const;
 
-/** Where the foot of the plate stands on the stage, and how wide its picture is there. */
-const PLATE = { x: 960, y: 985, width: 330 } as const;
+/** Painted things: where their foot stands on the stage, and how wide the picture is there. */
+const PAINTED = {
+  plate: { file: 'props/plate.webp', x: 960, y: 985, width: 330 },
+  /** Right in front of you, beside her sleeve. */
+  lipstick: { file: 'props/lipstick_pointer.webp', x: 1462, y: 880, width: 124 },
+} as const;
+type Painted = keyof typeof PAINTED;
+const isPainted = (thing: Thing): thing is Painted => thing in PAINTED;
 /** Its shadow is a soft round spot, flat on the table. The picture of that is 256 pixels wide and high. */
 const SHADOW = { x: 8, y: -5, width: 1.35 / 256, height: 0.34 / 256, alpha: 0.8 } as const;
 const SHADOW_COLOUR: RGB = [0.02, 0.01, 0.05];
@@ -30,11 +36,11 @@ const CRUMBS = { x: 1480, y: 930, width: 190, flat: 0.55 } as const;
 export class Things {
   private readonly there = new Set<Thing>();
   /** How much of each thing can be seen, from 0 to 1. */
-  private readonly presence: Record<Thing, number> = { plate: 0, crumbs: 0, candle: 0 };
+  private readonly presence: Record<Thing, number> = { plate: 0, lipstick: 0, crumbs: 0, candle: 0 };
   private readonly candle: Candle;
   private readonly crumbs: Tex;
-  /** Its picture is only loaded when somebody makes toast. */
-  private plate: Tex | null = null;
+  /** They are only loaded when somebody puts them down. */
+  private readonly pictures: Partial<Record<Painted, Tex>> = {};
 
   constructor(
     private readonly gfx: Gfx,
@@ -50,7 +56,7 @@ export class Things {
 
   add(thing: Thing): void {
     this.there.add(thing);
-    if (thing === 'plate') void this.loadThePlate();
+    if (isPainted(thing)) void this.load(thing);
   }
 
   delete(thing: Thing): void {
@@ -81,28 +87,31 @@ export class Things {
   draw(camera: Mat, light: RGB): void {
     const { presence } = this;
     if (presence.crumbs > 0.01) this.drawCrumbs(camera, light, presence.crumbs);
-    if (presence.plate > 0.01) this.drawPlate(camera, light, presence.plate);
+    for (const thing of ['plate', 'lipstick'] as const) {
+      if (presence[thing] > 0.01) this.drawPainted(thing, camera, light, presence[thing]);
+    }
     this.candle.draw(camera, light, presence.candle);
   }
 
-  private async loadThePlate(): Promise<void> {
-    this.plate ??= await texture(this.gfx, 'props/plate.webp').catch(() => null);
+  private async load(thing: Painted): Promise<void> {
+    this.pictures[thing] ??= (await texture(this.gfx, PAINTED[thing].file).catch(() => null)) ?? undefined;
   }
 
   private isReady(thing: Thing): boolean {
-    return this.has(thing) && (thing !== 'plate' || !!this.plate);
+    return this.has(thing) && (!isPainted(thing) || !!this.pictures[thing]);
   }
 
-  private drawPlate(camera: Mat, light: RGB, presence: number): void {
-    const { gfx, art, plate } = this;
-    if (!plate) return;
-    const { x, y, width } = PLATE;
+  private drawPainted(thing: Painted, camera: Mat, light: RGB, presence: number): void {
+    const { gfx, art } = this;
+    const picture = this.pictures[thing];
+    if (!picture) return;
+    const { x, y, width } = PAINTED[thing];
     const [shadowX, shadowY] = [x + SHADOW.x, y + SHADOW.y];
     const shadow = place(shadowX, shadowY, 0, width * SHADOW.width, width * SHADOW.height, 128, 128);
     gfx.sprite(art.glow, mul(camera, shadow), { tint: SHADOW_COLOUR, alpha: SHADOW.alpha * presence });
-    const size = sizeOf(plate, width, presence);
-    const spot = place(x, y - higher(presence), 0, size, size, plate.w / 2, plate.h);
-    gfx.sprite(plate, mul(camera, spot), { alpha: presence, tint: light });
+    const size = sizeOf(picture, width, presence);
+    const spot = place(x, y - higher(presence), 0, size, size, picture.w / 2, picture.h);
+    gfx.sprite(picture, mul(camera, spot), { alpha: presence, tint: light });
   }
 
   private drawCrumbs(camera: Mat, light: RGB, presence: number): void {

@@ -68,7 +68,9 @@ function describe(run: Run, event: Event): string | null {
     case 'word':
       return `  You say "${event.word ?? '(letter)'}": ${event.works ? 'she takes it back!' : 'she only laughs.'}`;
     case 'jackpot':
-      return '  JACKPOT! All six. x2';
+      return '  JACKPOT! All six.';
+    case 'doubled':
+      return '  All of it doubles.';
     case 'switch':
       return 'CLACK. You flip the switch.';
     case 'to her head':

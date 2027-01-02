@@ -128,6 +128,8 @@ const DIRECTIONS: Record<Fx, Direction> = {
   // ---------------------------------------------------------------- what lies on the table
   plate: (g) => putDown(g, 'plate'),
   'no-plate': (g) => takeAway(g, 'plate'),
+  lipstick: (g) => putDown(g, 'lipstick'),
+  'no-lipstick': (g) => takeAway(g, 'lipstick'),
   crumbs: (g) => putDown(g, 'crumbs'),
   /** The dust of her wings covers the table. */
   shed(g) {
@@ -236,6 +238,7 @@ async function moveTheWindow(g: Game, isOpen: boolean): Promise<void> {
 /** How it sounds when a thing is put down. When it is taken away one hears the same, softer. */
 const DOWN: Record<Thing, { sound: string; vol: number; rate: number }> = {
   plate: { sound: 'tap', vol: 0.8, rate: 1.45 },
+  lipstick: { sound: 'tap', vol: 0.6, rate: 1.8 },
   crumbs: { sound: 'dust', vol: 0.35, rate: 1.4 },
   candle: { sound: 'tap', vol: 0.7, rate: 0.85 },
 };

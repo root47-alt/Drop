@@ -13,49 +13,54 @@ function charged(...[lamps, volts, amps]: [Parameters<typeof tableWith>[0], numb
 
 describe('the sum at the switch', () => {
   it('is volts times amps as long as no lamp waits for the switch', () => {
-    expect(trueSum(charged(['gold'], 4, 2))).toMatchObject({ watts: 8, gain: null, sockets: [] });
+    expect(trueSum(charged(['gold'], 4, 2))).toMatchObject({
+      watts: 8,
+      meter: { volts: 4, amps: 2 },
+      sockets: [],
+    });
   });
 
   it('counts the lamps that multiply only then, and says which ones', () => {
     const run = charged(['gold', 'siren', null, 'disco'], 4, 2);
     run.table.caught = ['mouth', 'mouth', 'eyes', 'eyes', 'wings'];
-    const { watts, gain, sockets } = trueSum(run);
-    expect(gain).toMatchObject({ more: 'times' });
-    expect(gain!.by).toBeGreaterThan(1);
-    expect(watts).toBe(4 * 2 * gain!.by);
+    const { watts, meter, sockets } = trueSum(run);
+    expect(meter.volts).toBe(4);
+    expect(meter.amps).toBeGreaterThan(2);
+    expect(watts).toBe(4 * meter.amps);
     expect(sockets).not.toContain(0);
     expect(wattsIn(flip(run))).toBe(watts);
   });
 
-  it('says what a lamp adds in the words of the lamp: +4 A, not some factor', () => {
+  it('knows the amps after a lamp that adds some', () => {
     const run = charged(['piggy'], 4, 3);
     run.dust = 1;
-    expect(trueSum(run)).toMatchObject({ watts: 4 * 7, gain: { more: 'amps', by: 4 }, sockets: [0] });
+    expect(trueSum(run)).toMatchObject({ watts: 4 * 7, meter: { volts: 4, amps: 7 }, sockets: [0] });
   });
 
   it('counts a lamp with a kiss on it twice', () => {
     const run = charged(['lava'], 17, 1);
     run.pairsTonight = 1;
     run.table.kissed = [0];
-    expect(trueSum(run)).toMatchObject({ watts: 17 * 5, gain: { more: 'amps', by: 4 }, sockets: [0] });
+    expect(trueSum(run)).toMatchObject({ watts: 17 * 5, meter: { volts: 17, amps: 5 }, sockets: [0] });
   });
 
-  it('says how many times more it is as soon as one of the lamps multiplies', () => {
+  it('grows with every lie, also when one lamp adds and another one multiplies', () => {
     const run = charged(['lava', 'lipstick'], 5, 2);
     run.pairsTonight = 1;
     run.table.caught = ['mouth', 'mouth'];
-    expect(trueSum(run)).toMatchObject({ watts: 5 * 8, gain: { more: 'times', by: 4 }, sockets: [0, 1] });
-  });
-
-  it('says nothing if that is no whole number', () => {
-    const run = charged(['piggy', 'lipstick'], 4, 3);
-    run.dust = 1;
-    run.table.caught = ['mouth', 'mouth'];
-    expect(trueSum(run)).toMatchObject({ watts: 4 * 14, gain: null, sockets: [0, 1] });
+    const { meter } = trueSum(run);
+    expect(trueSum(run)).toMatchObject({ watts: 5 * 8, meter: { volts: 5, amps: 8 }, sockets: [0, 1] });
+    run.table.meter.amps++;
+    expect(trueSum(run).meter.amps).toBeGreaterThan(meter.amps);
   });
 
   it('is nothing as long as there is nothing on the meter', () => {
-    expect(trueSum(charged(['disco'], 0, 1))).toEqual({ watts: 0, head: 0, gain: null, sockets: [] });
+    expect(trueSum(charged(['disco'], 0, 1))).toEqual({
+      watts: 0,
+      head: 0,
+      meter: { volts: 0, amps: 1 },
+      sockets: [],
+    });
   });
 
   it('is what a glass fuse saves half of, whatever hangs beside it', () => {

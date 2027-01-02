@@ -28,8 +28,8 @@ export const OPTIONS = {
   shake: t('Screen shake', 'Sacudidas de pantalla'),
   goesOnByItself: t('Text goes on by itself', 'El texto avanza solo'),
   fullScreen: t('Full screen', 'Pantalla completa'),
-  /** Off: she just comes in and deals, and after a run one sees the bill at once. */
-  scenes: t('Scenes and endings', 'Escenas y finales'),
+  /** Off: she just comes in and deals, says nothing in her sleep, and after a run one sees the bill at once. */
+  scenes: t('Story', 'Historia'),
 
   // ---- the save file goes away, after two questions
   erase: t('Erase everything', 'Borrar todo'),

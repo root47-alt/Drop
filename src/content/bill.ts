@@ -31,6 +31,8 @@ export const BILL = {
     'The week is won, but she comes back every night, and every night she can take twice as much light. How many nights can you win?',
     'Ganaste la semana, pero ella vuelve cada noche, y cada noche aguanta el doble de luz. ¿Cuántas noches más puedes ganar?',
   ),
+  /** Below it, as long as you have not seen what comes of it. */
+  endlessEnding: t('Another ending waits there.', 'Ahí te espera otro final.'),
 };
 
 /** You had won the week, you stayed up, and now she has your lamps after all. */

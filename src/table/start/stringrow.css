@@ -104,13 +104,32 @@
 .sr.chosen .sr-tag {
   transform: translateX(8px) scale(1.04);
 }
-/* Only the cable, for a string that is still to come. */
+/* With keys one can go from lamp to lamp: its cap hangs on the chosen cable, where the lamps end. */
+.sr-key {
+  position: absolute;
+  left: 6px;
+  top: 74px;
+  opacity: 0;
+}
+.sr.chosen .sr-key {
+  opacity: 1;
+}
+/* Only the cable and a small tag, for a string that is still to come. */
 .sr.empty {
-  opacity: 0.55;
-  pointer-events: none;
+  cursor: default;
 }
 .sr.empty > span {
   position: absolute;
   left: 24px;
   top: 6px;
+  opacity: 0.55;
+}
+.sr.empty .sr-tag {
+  width: 92px;
+  height: 92px;
+  padding: 8px 0 12px;
+  text-align: center;
+}
+.sr.empty .sr-tag b {
+  color: #4a3d63;
 }

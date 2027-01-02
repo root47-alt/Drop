@@ -114,6 +114,8 @@ class ResultPage {
     if (ending) bill.photo.addEventListener('click', () => void this.lookBack(ending.id));
     this.explain(bill.photo, ending ? aboutEnding(g, ending.id) : aboutTheRecord(g));
     harvest?.stories.forEach((story, nth) => this.explain(harvest.buttons[nth], story));
+    for (const [button, next] of harvest?.ways ?? [])
+      button.addEventListener('click', () => void (this.hurry() || this.choose(next)));
     if (buttons.stayUp) this.explain(buttons.stayUp, aboutStayingUp(g));
     this.explain(buttons.another, aboutAnotherString(g));
   }

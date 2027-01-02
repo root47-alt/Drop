@@ -81,8 +81,8 @@ export const HOW_IT_WORKS = {
       },
       jackpot: {
         words: t(
-          'Take all her pictures: JACKPOT! The amps double, and the switch flips by itself.',
-          'Quítale todas sus imágenes: ¡PREMIO MAYOR! Los amperes se duplican y el interruptor baja solo.',
+          'Take all her pictures: JACKPOT! The switch flips by itself, and all your light doubles.',
+          'Quítale todas sus imágenes: ¡PREMIO MAYOR! El interruptor baja solo y toda tu luz se duplica.',
         ),
       },
     },

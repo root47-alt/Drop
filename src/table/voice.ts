@@ -10,6 +10,7 @@ import { TILDE } from '../engine/words.ts';
 import type { Event, Run } from '../rules/model.ts';
 import type { CardTable } from './cardtable.ts';
 import { recordBefore } from './explosion.ts';
+import { wantsScenes } from './scenes.ts';
 import type { Step } from './steps.ts';
 import { isVisitDue } from './visit.ts';
 import { Bubble } from './voice/bubble.ts';
@@ -94,13 +95,19 @@ export class Voice {
     return night && !this.hasAnEntrance ? nightText({ ...night, again: this.again }).hello : null;
   }
 
-  /** A night begins. How her day was (not where only the cards count), and whether it is the same night once more, because she has stayed awake. */
+  /** Whoever wants nothing but the cards hears nothing about her days, and nothing in her sleep. */
+  private get tellsHerStory(): boolean {
+    const { g, run } = this.table;
+    return wantsScenes(run, g.data.settings);
+  }
+
+  /** A night begins. How her day was, and whether it is the same night once more, because she has stayed awake. */
   startNight(run: Run): { again: boolean; story: T[]; sound?: NightText['sound'] } {
     const { again } = this;
     this.again = false;
     this.idling.startNight();
     this.hands.welcome(this.hasAnEntrance);
-    if (run.justCards) return { again, story: [] };
+    if (!this.tellsHerStory) return { again, story: [] };
     const { training, arrival, sound } = nightText({ ...run, again });
     // Before the very first night there was no paper at Watt's that has told about her training.
     const isBeginning = run.night === 0 && !again;
@@ -139,7 +146,7 @@ export class Voice {
     await this.bubble.untilRead();
     if (this.isAbout('still sober')) await this.table.lessons.tell('fuse');
     const flop = this.steps.map(({ event }) => event).find((event) => event.type === 'she flops');
-    if (!flop || this.table.run.justCards) return;
+    if (!flop || !this.tellsHerStory) return;
     this.table.g.dir.hold();
     const { lessons } = this.table;
     lessons.explain('sleep');

@@ -138,7 +138,7 @@ Leído el 28 de diciembre de 2026 en la carpeta `src/content`, donde están todo
 - barks/bargains.ts · Puedes pagarle polvo a una parte de ella para que diga más: "¿Pagos por debajo de la MESA? Mami lo vio."
 
 **Suerte y apuestas, en broma**
-- table.ts · "¡Premio mayor!" Te quedaste con las seis imágenes, los amperes se duplican.
+- table.ts · "¡Premio mayor!" Te quedaste con las seis imágenes, y tu luz cuenta doble.
 - barks/dealing.ts · "Escoge una. La lámpara y yo hicimos una APUESTA."
 - title.ts · "VOLVISTE. Le gané la apuesta al RELOJ."
 - watt.ts · Sobre una lámpara con forma de dado: "Tiré el dado por el precio. Perdiste." Esa lámpara duplica los amperes una de cada cuatro veces.

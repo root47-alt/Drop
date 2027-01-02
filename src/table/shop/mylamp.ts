@@ -25,7 +25,7 @@ export function paperAbout({ g, run }: CardTable, socket: number): HTMLElement {
   const paper = closeUp('of-my-string', [
     h('div.sp-head', null, name, price),
     ...words,
-    nowLine(g, run, socket, COUNTER.now) ?? false,
+    nowLine(g, run, socket) ?? false,
     !!growth && h('p.sp-now', null, growth),
     !!lamp.underGlass && h('p.sp-now', null, g.tr(COUNTER.underGlass)),
     isUnderHerFinger(run, socket) && h('p.sp-finger', null, g.tr(COUNTER.underHerFinger)),

@@ -54,8 +54,8 @@ export const TABLE = {
     one: t('Not enough: 1 W short', 'No alcanza: falta 1 W'),
     many: t('Not enough: {watts} short', 'No alcanza: faltan {watts}'),
   },
-  /** Above the dust of the next goal: so many watts as the switch would have to send. */
-  atWatts: t('at {watts}:', 'con {watts}:'),
+  /** Above the dust of the next goal: so much light is still missing for it. */
+  moreWatts: t('{watts} more:', '{watts} más:'),
   liesLeft: t('What she still has', 'Lo que le queda'),
   /** The first card of a round is free. Players asked: free of what? */
   freeCard: t('The Blackout costs nothing yet', 'El Apagón aún no cuesta nada'),
@@ -153,9 +153,11 @@ export const TABLE = {
   useTrick: t('Use it now', 'Usarlo ya'),
   giveLamp: t('Give her this lamp', 'Darle esta lámpara'),
   giveLampWhy: t(
-    'The lamp is hers for good. But until your next card, every tag is true.',
-    'Se queda con la lámpara. Pero hasta tu próxima carta, todos los papelitos dicen la verdad.',
+    'Hers for good. But every tag is true until your next card.',
+    'Será suya para siempre. Pero todos los papelitos son verdad hasta tu próxima carta.',
   ),
+  /** The same paper on the right side hides the sum that you could save with it. */
+  atStake: t('On the table: {watts}', 'En la mesa: {watts}'),
   /** The paper of a lamp that she has kissed (src/table/kisses.ts). The first one: while you look for the right word. */
   canBeGiven: t('You can give it to her now.', 'Ahora puedes regalársela.'),
   kissedTwice: t('With her kiss it works twice.', 'Con su beso funciona dos veces.'),

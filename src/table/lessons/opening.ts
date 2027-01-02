@@ -4,6 +4,7 @@
  * What is there follows from the run alone, so a night that goes on after a break looks the same.
  */
 import type { Event, Run } from '../../rules/model.ts';
+import { afterSwitch } from '../../rules/odds.ts';
 
 /** What can still be missing. arrivals.css knows them by the same names. */
 export const THINGS = [
@@ -18,7 +19,7 @@ export const THINGS = [
   'notebook',
   /** Which night it is, and a moon for every round. */
   'night',
-  /** Your purse, and what the switch would bring. Until she has dropped the first dust, nobody knows what it is. */
+  /** Your purse, and what the switch would bring. Both come as soon as there is some dust to get. */
   'dust',
   'fuse',
   'tricks',
@@ -40,7 +41,7 @@ const MATTERS: Record<Thing, (run: Run) => boolean> = {
   switch: hasTwoPairs,
   notebook: hasTakenACard,
   night: wasDealtAgain,
-  dust: ({ dust }) => dust > 0,
+  dust: (run) => run.dust > 0 || afterSwitch(run).dust > 0,
   fuse: ({ again }) => again,
   tricks: ({ tricks }) => tricks.length > 0,
   sign: hasTakenACard,

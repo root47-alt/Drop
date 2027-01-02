@@ -23,6 +23,8 @@ const WINGS = [
 ] as const;
 /** How many of these pixels one unit of her puppet has. */
 const UNIT = 1.55;
+/** Her head comes down from a little higher up: so much is the painting stretched at first. 1 is as flat as at the landing. */
+const STRETCHED = -0.55;
 /** How far her wings are open while she sleeps, 0..1. */
 const OPEN = 0.92;
 const MOUTH = { x: 976, y: 611, turned: -0.68, size: 1.55 } as const;
@@ -50,6 +52,8 @@ export class Sleeper implements Sleeping {
   private readonly flutter = new Spring(0, 0, 190, 0.2);
   private readonly snore: Snore;
   private time = 0;
+  /** Her head is on its way down: how long that takes, and how much of it is left, in seconds. */
+  private readonly way = { seconds: 0, left: 0 };
   private readonly lips = document.createElement('canvas');
   private readonly lipsTex: Tex;
   /** How much longer her lips are parted, in seconds. */
@@ -76,9 +80,19 @@ export class Sleeper implements Sleeping {
     return this.g.world.lumi;
   }
 
+  /** Her head tips forward, over the edge of the table, and lands on her arms after so many seconds. */
+  tipOver(seconds: number): void {
+    this.g.world.asleep = this;
+    Object.assign(this.way, { seconds, left: seconds });
+    this.squash.x = STRETCHED;
+    this.snore.clear();
+    this.paintLips(false);
+  }
+
   /** Down she comes. */
   fallAsleep(): void {
     this.g.world.asleep = this;
+    this.way.left = 0;
     this.squash.x = 1;
     this.time = -FIRST_BREATH;
     this.g.snd.ambience('asleep', undefined, 0.3); // goes on if it can be heard already
@@ -122,13 +136,22 @@ export class Sleeper implements Sleeping {
 
   update(dt: number): void {
     this.time += dt;
-    this.squash.step(dt);
+    this.comeDown(dt);
     this.flutter.step(dt);
     for (const antenna of this.antennae) antenna.step(dt);
     this.snore.update(dt);
     this.word -= dt;
     const isParted = this.word > 0;
     if (isParted !== this.isParted) this.paintLips(isParted);
+  }
+
+  /** Faster and faster until she lands. After that her cheeks spring back. */
+  private comeDown(dt: number): void {
+    const { way, squash } = this;
+    if (way.left <= 0) return void squash.step(dt);
+    way.left = Math.max(0, way.left - dt);
+    const part = 1 - way.left / way.seconds;
+    squash.x = STRETCHED * (1 - part * part);
   }
 
   private paintLips(isParted: boolean): void {

@@ -215,14 +215,20 @@ function footOfTheBill(g: Game, { running }: Profile): string[] {
   return [g.tr(DAILY.thisOneCounts), ...(inARow > 1 ? [g.tr(DAILY.inARow, { n: inARow })] : [])];
 }
 
-/** Whoever leaves the result page has decided: a won run does not wait for staying up any longer. */
+/** A won run stays saved until another one begins (see `throwAwayRun`): she sleeps on your table, and you may still stay up. */
 function leave(g: Game, next: Exclude<AfterRun, 'stay up'>, plan: Plan): void {
-  g.data.table = null;
-  g.data.profile = { ...g.data.profile, running: null };
+  const { data } = g;
+  if (data.table?.phase !== 'won') {
+    data.table = null;
+    data.profile = { ...data.profile, running: null };
+  }
+  if (next === 'just cards')
+    data.profile = { ...data.profile, plan: { ...data.profile.plan, justCards: true } };
   g.store();
   const scenes: Record<typeof next, Scene> = {
     again: startPlan(plan),
     'another string': startPage,
+    'just cards': startPage,
     title: (game) => title(game),
   };
   g.flow(scenes[next]);

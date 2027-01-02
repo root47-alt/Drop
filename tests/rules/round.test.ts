@@ -186,13 +186,22 @@ describe('a round', () => {
     }
   });
 
-  it('all pictures taken is a jackpot: twice the amps', () => {
+  it('all pictures taken is a jackpot: twice the light', () => {
     const run = tableWith([]);
     layCards(run, 'cat', 'spool', 'blackout');
     take(run, 'cat', 'mouth');
     const events = take(run, 'spool');
     expect(has(events, 'jackpot')).toBe(true);
     expect(wattsIn(events)).toBe(6 * 2 * 2);
+  });
+
+  it('a jackpot doubles at the very end: what a lamp brings at the switch counts twice as well', () => {
+    const run = tableWith(['lava']);
+    layCards(run, 'cat', 'blackout');
+    const events = take(run, 'cat');
+    expect(wattsIn(events)).toBe(5 * (1 + 2) * 2);
+    const order = events.map(({ type }) => type).filter((type) => type === 'lamp' || type === 'doubled');
+    expect(order).toEqual(['lamp', 'doubled']);
   });
 
   it('the first card is free: a Blackout goes back into the fan', () => {

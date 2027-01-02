@@ -6,6 +6,7 @@ import type { Key } from '../engine/input.ts';
 import type { Game } from '../game.ts';
 import { goalsOf, type Goal } from '../rules/goals.ts';
 import { hardestOpenTariff, mayPlayJustCards, rangeOf, type Plan } from '../rules/profile.ts';
+import type { LampId } from '../rules/lamps.ts';
 import type { StringId } from '../rules/strings.ts';
 import { HARDEST_TARIFF } from '../rules/tariffs.ts';
 import { title } from '../scenes/title.ts';
@@ -40,6 +41,8 @@ export async function startPage(g: Game): Promise<void> {
 const HEADING = { wide: 470, high: 66 };
 /** The list of goals ends above the slip. */
 const GOALS_HIGH = 690;
+/** So long the slip still tells about something that the mouse has just left: on the way to the next lamp it does not change twice. */
+const LINGERS_MS = 120;
 /** The moth sits on the right end of the chosen tag, where it covers no lamp and no word. */
 const MOTH = { x: 566, y: 76 };
 
@@ -64,6 +67,8 @@ class StartPage {
   private start: StringId;
   private tariff: number;
   private mode: Mode;
+  /** Counts the looks: only the last one decides what stands on the slip. */
+  private looks = 0;
 
   constructor(private readonly g: Game) {
     const { profile } = g.data;
@@ -100,7 +105,7 @@ class StartPage {
     g.ui.hud.append(this.root);
     const question = this.root.querySelector('h1');
     if (question) snug(question, HEADING.high, HEADING.wide);
-    if (this.toDo) fitGoals(this.toDo, GOALS_HIGH);
+    if (this.toDo) this.explainGoals(this.toDo);
     this.nav = new Nav(g, this.root, {
       bare: true,
       first: () => this.lights.el, // Enter flips it, whatever else is chosen
@@ -124,14 +129,37 @@ class StartPage {
     const isKnown = (id: StringId): boolean =>
       open.includes(id) || this.goals.some(({ brings }) => brings.strings.includes(id));
     return STRINGS_HERE.filter(isKnown).map((id) => {
-      return new StringRow(this.g, id, STRINGS_HERE.indexOf(id), open.includes(id), () => this.choose(id));
+      const actions = {
+        pick: () => this.choose(id),
+        look: (lamp: LampId | null) => this.lookAt(lamp && (() => this.slip.showLamp(lamp))),
+      };
+      return new StringRow(this.g, id, STRINGS_HERE.indexOf(id), open.includes(id), actions);
     });
   }
 
   private linesOnTheCurtain(): HTMLElement[] {
     const known = this.rows.map(({ id }) => id);
-    const empty = STRINGS_HERE.flatMap((id, nth) => (known.includes(id) ? [] : [emptyLine(nth)]));
+    const look = (isLooking: boolean): void => this.lookAt(isLooking && (() => this.slip.showRoomForMore()));
+    const empty = STRINGS_HERE.flatMap((id, nth) => (known.includes(id) ? [] : [emptyLine(nth, look)]));
     return [...empty, ...this.rows.map(({ el }) => el)];
+  }
+
+  /** Whoever looks at something on the list sees what it brings. */
+  private explainGoals(list: HTMLElement): void {
+    fitGoals(list, GOALS_HIGH);
+    for (const [nth, line] of list.querySelectorAll<HTMLElement>('.gl-goal').entries()) {
+      line.addEventListener('pointerenter', () =>
+        this.lookAt(() => this.slip.showWhatItBrings(this.goals[nth])),
+      );
+      line.addEventListener('pointerleave', () => this.lookAt(null));
+    }
+  }
+
+  /** The slip tells about whatever the mouse lies on. When it has left, the chosen string stands there again. */
+  private lookAt(write: (() => void) | null | false): void {
+    const nth = ++this.looks;
+    if (write) return write();
+    void this.g.wait(LINGERS_MS).then(() => nth === this.looks && this.writeSlip());
   }
 
   private get chosenRow(): StringRow {
@@ -139,8 +167,8 @@ class StartPage {
   }
 
   private show(): void {
-    const { start, tariff, chosenRow } = this;
-    const nth = STRINGS_HERE.indexOf(start);
+    const { chosenRow } = this;
+    const nth = STRINGS_HERE.indexOf(this.start);
     for (const row of this.rows) {
       row.setChosen(row === chosenRow);
       row.showBest(this.mode);
@@ -148,9 +176,15 @@ class StartPage {
     this.modes?.mark(this.mode);
     this.moth.style.transform = `translate(${MOTH.x}px, ${MOTH.y + nth * ROW_HEIGHT}px) rotate(14deg)`;
     this.lights.setLocked(!chosenRow.isOpen);
-    if (chosenRow.isOpen) this.slip.show(start, tariff);
-    else this.slip.showLocked(start);
+    this.writeSlip();
     this.showDial();
+  }
+
+  /** What is chosen. */
+  private writeSlip(): void {
+    this.looks++;
+    if (this.chosenRow.isOpen) this.slip.show(this.start, this.tariff);
+    else this.slip.showLocked(this.start);
   }
 
   private showDial(): void {
@@ -167,6 +201,7 @@ class StartPage {
     else if (key === 'down') this.step(1);
     else if (key === 'left') this.turnTo(this.tariff - 1);
     else if (key === 'right') this.turnTo(this.tariff + 1);
+    else if (key === 'note') this.chosenRow.lookAtTheNextLamp();
     else if (key === 'ok') this.pressEnter();
     else return false;
     return true;
@@ -217,14 +252,14 @@ class StartPage {
     }
     this.tariff = tariff;
     this.sounds.turnsDial(tariff);
-    this.slip.show(this.start, tariff);
+    this.writeSlip();
     this.showDial();
   }
 
   // ------------------------------------------------------------------ leaving
 
   private async begin(): Promise<void> {
-    const { g, start, tariff, chosenRow } = this;
+    const { g, chosenRow } = this;
     if (!chosenRow.isOpen) {
       this.lights.refuse();
       chosenRow.rattle();
@@ -233,11 +268,20 @@ class StartPage {
     this.nav.on = false;
     const isSure = await mayStartAnew(g);
     this.nav.on = true;
-    if (isSure) this.answerWith({ start, tariff, ...(this.mode === 'just cards' && { justCards: true }) });
+    if (isSure) this.answerWith(this.plan);
   }
 
+  private get plan(): Plan {
+    const { start, tariff, mode } = this;
+    return { start, tariff, ...(mode === 'just cards' && { justCards: true }) };
+  }
+
+  /** Whoever comes back finds everything as it was. */
   private goBack(): void {
-    this.g.snd.sfx('ui_back');
+    const { g } = this;
+    g.snd.sfx('ui_back');
+    if (this.chosenRow.isOpen) g.data.profile = { ...g.data.profile, plan: this.plan };
+    g.store();
     this.answerWith(null);
   }
 

@@ -15,6 +15,7 @@ import { doodlePic } from '../../ui/parts.ts';
 import { aboutLamp, broughtBy, type Brought } from './brought.ts';
 import { tickMark } from './checkbox.ts';
 import { moonFor } from './moon.ts';
+import type { AfterRun } from './nextbuttons.ts';
 import { onPaper } from './onpaper.ts';
 import { stampMark } from './stamp.ts';
 import type { FrameSounds } from './sounds.ts';
@@ -32,6 +33,8 @@ const NEXT_THING_MS = 260;
 export interface Thing extends Brought {
   /** What it was earned with. A tariff opens by itself. */
   deed?: DeedId;
+  /** A click on it leads there. */
+  leadsTo?: AfterRun;
 }
 
 export class Harvest {
@@ -84,6 +87,11 @@ export class Harvest {
     }));
   }
 
+  /** The new way to play can be tried at once. */
+  get ways(): [HTMLElement, AfterRun][] {
+    return this.things.flatMap(({ leadsTo }, nth) => (leadsTo ? [[this.buttons[nth], leadsTo]] : []));
+  }
+
   /** The paper slides in, and then one thing after the other pops up on it. */
   async reveal(onLight: () => void): Promise<void> {
     const { g, sounds, buttons } = this;
@@ -124,6 +132,7 @@ const aboutJustCards = (g: Game): Thing => ({
   name: g.tr(JUST_CARDS.name),
   text: g.tr(JUST_CARDS.what),
   picture: h('i.fr-brought', null, doodlePic('cards', 74, '#4b2a86', 11, 4)),
+  leadsTo: 'just cards',
 });
 
 /** They have just appeared above the lamps for the first time. */

@@ -42,7 +42,12 @@ export const SHOP = {
   /** The price stands behind it. */
   wattPays: t('Watt pays', 'Watt te paga'),
   whichPicture: t('Which picture gets it?', '¿A qué carta se la pones?'),
-  replaces: t('This one comes off: {name}', 'Esta se despega: {name}'),
+  aboutStickers: t(
+    'Every round, six of these twelve are dealt. Each has room for one sticker.',
+    'En cada ronda salen seis de estas doce. En cada una cabe una sola calcomanía.',
+  ),
+  /** On a picture that has one already. */
+  replaces: t('{name} comes off!', 'Se despega: {name}'),
   notNow: t('Not now', 'Ahora no'),
   newspaper: t('The Evening Bulb', 'El Foco de la Tarde'),
   issue: t('Issue {n}', 'Edición {n}'),

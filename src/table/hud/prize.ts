@@ -14,9 +14,9 @@ export interface Step {
   dust: number | null;
 }
 
-/** The next goal needs so many watts from this round, together with the light that is already in her head. */
-export const wattsForNext = ({ limit }: Run, { next, head, watts: now }: Prospect): number =>
-  next ? next.times * limit - (head - now) : 0;
+/** So many watts more than now would reach the next goal. */
+export const wattsForNext = ({ limit }: Run, { next, head }: Prospect): number =>
+  next ? next.times * limit - head : 0;
 
 export class Prize {
   readonly el = h('div.tb-prize');
@@ -33,11 +33,11 @@ export class Prize {
     this.write(h('p', null, plural(count, this.g.tr(one), this.g.tr(many))));
   }
 
-  /** What stopping brings now, and the next goal: so many watts at the switch would reach it. */
+  /** What stopping brings now, and the next goal: so many watts are missing for it. */
   steps(now: Step, next: Step | null, needs: number): void {
     this.write(
       this.step(now, 'now'),
-      next && h('p.next.needs', null, this.g.tr(TABLE.atWatts, { watts: watts(needs) })),
+      next && h('p.next.needs', null, this.g.tr(TABLE.moreWatts, { watts: watts(needs) })),
       next && this.step(next, 'next'),
     );
   }

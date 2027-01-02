@@ -35,6 +35,20 @@ export function withLamp(run: Run, id: LampId, socket: number): Run {
   return richer;
 }
 
+/** The same lamp on your string as it hangs now: in the first free socket, or behind the last one if there is none. */
+export function triedOut(run: Run, id: LampId): { string: Run; socket: number } {
+  const free = run.sockets.indexOf(null);
+  const socket = free < 0 ? run.sockets.length : free;
+  return { string: withLamp(run, id, socket), socket };
+}
+
+/** What does a lamp on the counter do as soon as it is yours? As long as every socket is taken, nobody knows who its neighbour will be. */
+export function nowOnTheCounter(run: Run, id: LampId): Now | null {
+  if (COPYING.includes(id) && !run.sockets.includes(null)) return null;
+  const { string, socket } = triedOut(run, id);
+  return nowOf(string, socket);
+}
+
 /** Nothing for a lamp whose sentence says it all. */
 export function nowOf(run: Run, socket: number): Now | null {
   const { id } = run.sockets[socket]!;

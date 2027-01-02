@@ -45,6 +45,15 @@ describe('the very first night', () => {
     });
   });
 
+  it('brings the jar as soon as the switch would bring some dust', () => {
+    const run = firstRun(FIRST_RUN_SEED);
+    run.limit = 1_000_000;
+    play(run, 2);
+    expect(missingAt(run)).toContain('dust');
+    run.limit = 1;
+    expect(missingAt(run)).not.toContain('dust');
+  });
+
   it('brings the moons only when there is a second round', () => {
     const run = firstRun(FIRST_RUN_SEED);
     run.limit = 1_000_000;

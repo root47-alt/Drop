@@ -78,7 +78,8 @@ const firstRun = (title: TitleActions): Entry => ({
 
 /** Under "Continue": the night that comes next, or what waits if the run is over already. */
 function whatWaits(run: Run): T {
-  if (run.phase === 'won' || isTheEndOfTheDemo(run)) return TITLE.sheSleeps;
+  if (run.phase === 'won') return TITLE.mayStayUp;
+  if (isTheEndOfTheDemo(run)) return TITLE.sheSleeps;
   return run.phase === 'lost' ? TITLE.billWaits : TITLE.running;
 }
 

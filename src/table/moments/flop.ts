@@ -2,7 +2,7 @@
 import { TABLE } from '../../content/table.ts';
 import type { Event } from '../../rules/model.ts';
 import type { CardTable } from '../cardtable.ts';
-import { stepReached } from '../hud/headgauge.ts';
+import { amount } from '../numbers.ts';
 import type { Place } from '../ways.ts';
 
 type Flops = Extract<Event, { type: 'she flops' }>;
@@ -13,6 +13,8 @@ const OVERLOAD_AT: [number, number] = [960, 380];
 const SWAY_MS = 300;
 /** From the first moment of her fall until her forehead meets the table. The recording `face_down` was made for it (tools/audio/sfx_lamps.py). */
 export const FALL_MS = 170;
+/** So long one sees her nod. Then her head tips over the edge of the table. Any later, and it would sink behind it. */
+const NOD_MS = 80;
 /** Nobody says anything. Then the crickets have a moment for themselves, before her dust is counted. */
 const CRICKETS_MS = 1400;
 const MOST_FLAKES = 12;
@@ -27,7 +29,7 @@ const WING_TIPS: readonly Place[] = [
 const CLOUD = { grains: 26, colour: [0.86, 1, 0.72], pace: { v: 150, g: 150, s: 0.16, life: 1.1 } } as const;
 
 export async function flopDown(table: CardTable, { overload, dust }: Flops): Promise<void> {
-  const { g, fan, partners, hud, mood, sounds, sleeper } = table;
+  const { g, fan, partners, hud, mood, sounds } = table;
   hud.meter.count({ volts: 0, amps: 1 });
   table.circling.amount = 1;
   for (const side of [1, -1, 0.6]) {
@@ -37,16 +39,14 @@ export async function flopDown(table: CardTable, { overload, dust }: Flops): Pro
   }
   fan.scatter();
   partners.scatter();
-  mood.flop();
   sounds.flop(FALL_MS);
-  await g.wait(FALL_MS);
-  sleeper.fallAsleep();
+  await sheFalls(table);
   hud.sweepAway();
   g.world.shake(1.2);
   for (const tip of WING_TIPS) g.world.burst('dot', ...tip, CLOUD.grains, [...CLOUD.colour], CLOUD.pace);
   hud.floats.banner(g.tr(TABLE.asleep), ASLEEP_AT, 'gold', 1900);
   if (overload >= 2) {
-    const text = g.tr(TABLE.overload, { n: stepReached(overload) });
+    const text = g.tr(TABLE.overload, { n: amount(Math.floor(overload)) });
     hud.floats.banner(text, OVERLOAD_AT, 'pink', 1700);
   }
   await g.wait(CRICKETS_MS);
@@ -55,6 +55,15 @@ export async function flopDown(table: CardTable, { overload, dust }: Flops): Pro
   partners.clear();
   await g.wait(700);
   table.circling.amount = 0;
+}
+
+/** Her head nods, tips over the edge of the table and lands on her arms. */
+export async function sheFalls({ g, mood, sleeper }: CardTable): Promise<void> {
+  mood.flop();
+  await g.wait(NOD_MS);
+  sleeper.tipOver((FALL_MS - NOD_MS) / 1000);
+  await g.wait(FALL_MS - NOD_MS);
+  sleeper.fallAsleep();
 }
 
 /** Dust falls off her wings, and you sweep it up. */

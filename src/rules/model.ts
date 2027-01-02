@@ -314,7 +314,9 @@ export type Event =
   /** One more part points at a word, for some of your dust. */
   | { type: 'bribe'; claim: Omit<WordClaim, 'lie'>; dust: number }
   | { type: 'word'; word: Word | null; works: boolean; claims: WordClaim[] }
-  | { type: 'jackpot'; meter: Meter }
+  | { type: 'jackpot' }
+  /** The last word of a jackpot, after all lamps. */
+  | { type: 'doubled'; meter: Meter }
   | { type: 'switch'; blackouts: number[]; claims: Claim[] }
   | { type: 'to her head'; watts: number; before: number; after: number; limit: number }
   | { type: 'charge lost'; saved: number }

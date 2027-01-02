@@ -5,7 +5,7 @@ import { SHE_JUST_WON, SHE_WAKES_UP, SHE_WON, WON_WITH_TARIFF } from '../../cont
 import type { Game } from '../../game.ts';
 import type { Run } from '../../rules/model.ts';
 import type { CardTable } from '../cardtable.ts';
-import { FALL_MS } from '../moments/flop.ts';
+import { sheFalls } from '../moments/flop.ts';
 import { nextMumble } from '../voice/sleeptalk.ts';
 import type { Dimmer } from './dimmer.ts';
 import type { FrameSounds } from './sounds.ts';
@@ -97,7 +97,7 @@ export async function sheSleeps({ table, room, sounds }: HerStage, dreams: boole
 
 /** She sits up, has an excuse for everything, and down she goes again. Her words hang where the papers come next. */
 export async function sheStirs(stage: HerStage, excuse: Bark): Promise<void> {
-  const { g, voice, mood, sleeper } = stage.table;
+  const { g, voice } = stage.table;
   await g.wait(BEFORE_SHE_STIRS);
   if (stage.hasChosen) return;
   sheSits(stage, { ...excuse.pose, hands: 'chin' });
@@ -107,9 +107,7 @@ export async function sheStirs(stage: HerStage, excuse: Bark): Promise<void> {
   await voice.makesRoom();
   await g.wait(UNTIL_HER_WORDS_ARE_GONE);
   if (stage.hasChosen) return;
-  mood.flop();
-  await g.wait(FALL_MS);
-  sleeper.fallAsleep();
+  await sheFalls(stage.table);
   stage.sounds.fallsAsleep();
 }
 

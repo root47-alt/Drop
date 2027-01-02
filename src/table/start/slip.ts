@@ -6,10 +6,15 @@ import { CAN_BE_WON } from '../../edition.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { DEEDS } from '../../rules/deeds.ts';
+import type { Goal } from '../../rules/goals.ts';
+import { lampKind, type LampId } from '../../rules/lamps.ts';
 import { nextRank } from '../../rules/ranks.ts';
 import { stringKind, type StringId } from '../../rules/strings.ts';
 import { TARIFFS } from '../../rules/tariffs.ts';
+import { broughtBy } from '../frame/brought.ts';
 import { PaperSlip } from '../frame/paperslip.ts';
+import { colourLine } from '../shop/lampwords.ts';
+import { inColours } from '../shop/paper.ts';
 import type { Mode } from './modes.ts';
 
 export class Slip extends PaperSlip {
@@ -39,6 +44,29 @@ export class Slip extends PaperSlip {
       h('h3', null, g.tr(START.stringLocked)),
       h('p.fr-red', null, g.tr(text)),
     );
+  }
+
+  /** What one lamp of a string does. */
+  showLamp(id: LampId): void {
+    const { g } = this;
+    const { name, text } = lampKind(id);
+    const does = h('p', null, ...inColours(g.tr(text)));
+    this.write(h('h2', null, g.tr(name)), does, ...colourLine(g, id, true));
+  }
+
+  /** There is room for more strings than this player has heard of. */
+  showRoomForMore(): void {
+    this.write(h('h2', null, '?'), h('p', null, this.g.tr(START.roomForMore)));
+  }
+
+  /** What something on the list brings. */
+  showWhatItBrings(goal: Goal): void {
+    const about = broughtBy(this.g, goal).flatMap(({ kind, name, text }) => [
+      h('small.fr-kind', null, kind),
+      h('h2', null, name),
+      h('p', null, ...inColours(text)),
+    ]);
+    this.write(...about);
   }
 
   /** Somebody tried a tariff that is not open yet. */

@@ -21,6 +21,36 @@
   color: var(--ink);
   background: #fff5e2;
 }
+/* A tag at its edge, until somebody has opened one. */
+.sp-readme {
+  position: absolute;
+  right: -26px;
+  bottom: 12px;
+  padding: 5px 20px 8px;
+  color: #fff5e2;
+  background: var(--pink);
+  border: 4px solid var(--ink);
+  border-radius: 14px 9px 16px 8px / 9px 15px 8px 14px;
+  font: 400 34px/1 var(--num);
+  rotate: -4deg;
+  animation: sp-readme 3.4s infinite;
+}
+@keyframes sp-readme {
+  0%,
+  82%,
+  100% {
+    transform: none;
+  }
+  86% {
+    transform: rotate(-5deg) scale(1.1);
+  }
+  90% {
+    transform: rotate(4deg) scale(1.1);
+  }
+  94% {
+    transform: rotate(-2deg) scale(1.04);
+  }
+}
 .sp-masthead {
   display: block;
   text-align: center;

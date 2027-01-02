@@ -71,14 +71,16 @@
 .tb-meter.enough .tb-watts {
   color: #ffd23d;
 }
-/* "x9" or "+4 A", and the lamps that do it when the switch goes down. */
+/* The lamps that wait for the switch, and the volts and amps that they make of the charge: "297 A". */
 .tb-bylamps {
   display: inline-flex;
-  color: #ff9cc4;
 }
-/* A little air, or the first lamp leans against the last letter. */
+/* A little air, or the last lamp leans against the first digit. */
+.tb-bylamps i + b {
+  margin-left: 12px;
+}
 .tb-bylamps b {
-  margin-right: 12px;
+  margin-right: 10px;
 }
 .tb-bylamps .volts {
   color: var(--volts);

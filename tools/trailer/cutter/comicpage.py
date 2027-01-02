@@ -94,6 +94,10 @@ class PageProjector:
                 )
         return np.clip(picture, 0, 255).astype(np.uint8)
 
+    def in_version(self, _version: str, picture: np.ndarray, _t: float) -> np.ndarray:
+        """A page looks the same in all its versions: there are no words on it."""
+        return picture
+
     def _shot(self, panel: Panel, t: float) -> np.ndarray:
         """Most panels of a page look at the same moment of the same shot: it is read only once."""
         key = _reel_of(panel)

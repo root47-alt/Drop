@@ -4,7 +4,7 @@ import type { Part } from '../../rules/model.ts';
 import type { CardTable } from '../cardtable.ts';
 import type { Side } from '../voice/bubbleart.ts';
 import type { Spot } from './arrow.ts';
-import { certainLie, refilled, temptation, type Moment } from './plan.ts';
+import { cardWithTwoTags, certainLie, refilled, temptation, type Moment } from './plan.ts';
 
 export interface Place {
   side: Side;
@@ -89,6 +89,8 @@ function usualPlace(id: LessonId, table: CardTable, moment: Moment): Place {
   switch (id) {
     case 'take':
       return besideCard(table, certainLie(run)?.card ?? 0);
+    case 'both':
+      return besideCard(table, cardWithTwoTags(run) ?? 0);
     case 'truth':
       return { side: 'right', top: TALL };
     case 'jackpot':

@@ -21,7 +21,7 @@ export function fillingTime(before: number, after: number): number {
 const marksBetween = (before: number, after: number): number[] =>
   MARKS.filter((mark) => before < mark && after >= mark);
 
-/** Tube, switch and banner count in the same steps: 7.4 times what she can take is "x5". 0: it is not enough. */
+/** Tube and switch count in the same steps: 7.4 times what she can take is "x5". 0: it is not enough. */
 export const stepReached = (times: number): number => MARKS.findLast((mark) => times >= mark) ?? 0;
 
 export class HeadGauge {

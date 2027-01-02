@@ -136,7 +136,7 @@ Read on 28 December 2026 in the folder `src/content`, where all texts of the gam
 - barks/bargains.ts · You can pay a part of her with dust, so that it says more: "Paying under the TABLE? Mommy saw that."
 
 **Stakes and chance**
-- table.ts · "Jackpot!" All six pictures are yours, the amps double.
+- table.ts · "Jackpot!" All six pictures are yours, and your light counts twice.
 - barks/dealing.ts · "Pick one. The lamp and I have a BET."
 - title.ts · "You came BACK. I had a bet with the clock."
 - watt.ts · About a lamp in the shape of a die: "I rolled it for the price. You lost." That lamp doubles the amps one time in four.

@@ -52,6 +52,15 @@ export class Garland {
   swing(): void {
     this.lamps.forEach((lamp, nth) => swing(lamp, nth % 2 ? -7 : 7));
   }
+
+  /** Tells on which lamp the mouse lies, and -1 when it has left it. */
+  onLook(tell: (nth: number) => void): void {
+    this.el.classList.add('can-look');
+    for (const [nth, lamp] of this.lamps.entries()) {
+      lamp.addEventListener('pointerenter', () => tell(nth));
+      lamp.addEventListener('pointerleave', () => tell(-1));
+    }
+  }
 }
 
 /** How far down a cable hangs at a part of its length, from 0 (left end) to 1. */

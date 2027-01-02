@@ -8,20 +8,25 @@ import { lampKind, type LampId } from '../../rules/lamps.ts';
 import { PARTS, type Part, type Run } from '../../rules/model.ts';
 import { colourDot, ON_PAPER, signUrl } from '../colours.ts';
 import { lampsOf, partsOf } from './matches.ts';
-import { nowOf, type Now } from './now.ts';
+import { nowOf, nowOnTheCounter, type Now } from './now.ts';
 import { inColours } from './paper.ts';
 import './lampwords.css';
 
 /** Everything that has to be read before you buy it. `string` is where it hangs, or would hang. */
 export function lampWords(g: Game, id: LampId, string: Run, isLarge = false): HTMLElement[] {
   const { name, text } = lampKind(id);
-  const parts = partsOf(id);
   return [
     h('b.sp-name', null, g.tr(name)),
     h('p', null, ...inColours(g.tr(text))),
     ...(id === 'prism' ? [fourDots(string)] : []),
-    ...(parts.length ? [itsColour(g, parts, isLarge)] : []),
+    ...colourLine(g, id, isLarge),
   ];
+}
+
+/** One line about its colour. A clear lamp has none. */
+export function colourLine(g: Game, id: LampId, isLarge: boolean): HTMLElement[] {
+  const parts = partsOf(id);
+  return parts.length ? [itsColour(g, parts, isLarge)] : [];
 }
 
 /** The name of its colour, her sign on it, and what it does: this part of her has one more lie. */
@@ -44,10 +49,15 @@ function fourDots(run: Run): HTMLElement {
 }
 
 /** One line about what this lamp does as your string hangs now. Nothing if its sentence says it all. */
-export function nowLine(g: Game, run: Run, socket: number, words: T): HTMLElement | null {
-  const now = nowOf(run, socket);
-  return now && h('p.sp-now', null, ...inColours(g.tr(words, { what: what(g, now) })));
-}
+export const nowLine = (g: Game, run: Run, socket: number): HTMLElement | null =>
+  lineAbout(g, nowOf(run, socket), COUNTER.now);
+
+/** The same for a lamp that Watt still has. */
+export const counterLine = (g: Game, run: Run, id: LampId): HTMLElement | null =>
+  lineAbout(g, nowOnTheCounter(run, id), COUNTER.onYourString);
+
+const lineAbout = (g: Game, now: Now | null, words: T): HTMLElement | null =>
+  now && h('p.sp-now', null, ...inColours(g.tr(words, { what: what(g, now) })));
 
 function what(g: Game, { copies, volts, amps }: Now): string {
   if (copies === null) return g.tr(COUNTER.nothing);

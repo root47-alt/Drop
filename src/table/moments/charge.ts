@@ -35,8 +35,8 @@ export async function flipTheSwitch(table: CardTable, { claims }: EventOf<'switc
   await release.begin();
 }
 
-/** All six pairs! The lamps chase each other, the pairs hop for joy, the switch goes down by itself, and the amps double. */
-export async function celebrateJackpot(table: CardTable, { meter }: EventOf<'jackpot'>): Promise<void> {
+/** All six pairs! The lamps chase each other, the pairs hop for joy, and the switch goes down by itself. */
+export async function celebrateJackpot(table: CardTable): Promise<void> {
   const { g, hud, mood, partners, release, signs, sounds, strand } = table;
   const wasDark = strand.power < 1;
   signs.contact(true);
@@ -55,6 +55,14 @@ export async function celebrateJackpot(table: CardTable, { meter }: EventOf<'jac
   sounds.switchDown();
   hud.meter.clack();
   await release.begin();
+}
+
+/** The last word of a jackpot, after all lamps: everything that lies on the table doubles. */
+export async function doubleTheSum(
+  { partners, release }: CardTable,
+  { meter }: EventOf<'doubled'>,
+): Promise<void> {
+  partners.jump();
   await release.throw({ text: 'x2', look: 'times' }, PAIRS, meter);
 }
 

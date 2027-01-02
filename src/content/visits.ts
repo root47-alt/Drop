@@ -65,7 +65,7 @@ export const BEFORE_THE_FIRST_CARD: {
   showMe: t('Show me how.', 'Enséñame cómo.'),
   theRules: [
     {
-      say: t('The RULES? Mommy wrote NONE of them.~', '¿Las REGLAS? Mami no escribió NINGUNA.~'),
+      say: t('The RULES? Mommy has never NEEDED any.~', '¿Las REGLAS? Mami nunca las ha NECESITADO.~'),
       pose: { eyes: 'away', mouth: 'smirk', ant: 'calm' },
     },
   ],
@@ -259,6 +259,7 @@ const THE_WARDROBE: readonly Beat[] = [
     pose: { eyes: 'wide', ant: 'flat', wings: 'fold' },
   },
   { fx: 'click' },
+  { fx: 'lipstick' },
   {
     tell: t(
       'She gives you the lipstick. The color is called MOMMY.',
@@ -272,6 +273,7 @@ const THE_WARDROBE: readonly Beat[] = [
       'solo quedaban dos. el otro se llamaba contadora.',
     ),
   },
+  { fx: 'no-lipstick' },
   { fx: 'near' },
   { pose: { eyes: 'closed', ant: 'calm', wings: 'calm' }, ms: 500 },
   {

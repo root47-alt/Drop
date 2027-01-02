@@ -41,8 +41,8 @@ export class WordBubbles {
   private openedAt = 0;
   /** She asks again in this round, and only so many parts of her give themselves away now. Null if they are not fewer than before. */
   learnedTo: number | null = null;
-  /** So many of them pointed when she asked for the last time. */
-  private pointing = 0;
+  /** So many of them pointed when she asked for the first time. */
+  private atFirst = 0;
   private readonly bubbles: Record<Word, HTMLButtonElement>;
   private onWord: (word: Word) => void = () => {};
 
@@ -99,8 +99,8 @@ export class WordBubbles {
 
   /** She asks for the `nth` time in this round, and so many parts of her point at a word. */
   count(pointing: number, nth: number): void {
-    this.learnedTo = nth > 1 && pointing < this.pointing ? pointing : null;
-    this.pointing = pointing;
+    if (nth === 1) this.atFirst = pointing;
+    this.learnedTo = nth > 1 && pointing < this.atFirst ? pointing : null;
   }
 
   /** She thinks again: nobody points at a word any more. */

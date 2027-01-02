@@ -22,7 +22,7 @@ const GIGANTIC = 3;
 export interface Explosion {
   /** The charge that you send, before the lamps have their last word. */
   from: Meter;
-  /** So many lamps make it more, one after the other. */
+  /** So many lamps make it more, one after the other. A jackpot is the last one, and doubles it all. */
   beats: number;
   /** All of it, in parts of what she can take. */
   size: number;
@@ -49,7 +49,7 @@ export function explosionIn(steps: readonly Step[], record: number): Explosion |
   const { watts, after, limit } = steps[end].event as EventOf<'to her head'>;
   const hadAlready = after - watts; // nothing on a night when only her best round counts
   const isJackpot = steps[start].event.type === 'jackpot';
-  const { meter } = steps[isJackpot ? start - 1 : start].run.table; // the jackpot has doubled it already
+  const { meter } = steps[start].run.table;
   const lamps = steps
     .slice(start, end)
     .filter(({ event }) => event.type === 'lamp' && makesMore(event.change));

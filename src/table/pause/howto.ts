@@ -2,6 +2,7 @@
 import { loadGestures } from '../../art/load.ts';
 import { BUTTONS } from '../../content/buttons.ts';
 import { HOW_IT_WORKS, type PanelWords } from '../../content/howto.ts';
+import { keyOfLesson } from '../../content/lessons.ts';
 import { h } from '../../engine/dom.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
@@ -43,8 +44,9 @@ export async function openHowItWorks(g: Game): Promise<void> {
   await new Comic(g, await getComicReady(g)).closed;
 }
 
-/** The same from the table or out of a scene, which stands still meanwhile. */
+/** The same from the table or out of a scene, which stands still meanwhile. From now on nobody has to tell you where it is. */
 export async function lookItUp(g: Game): Promise<void> {
+  g.first(keyOfLesson('help'));
   standStill(g, true);
   await openHowItWorks(g);
   standStill(g, false);

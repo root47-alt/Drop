@@ -2,9 +2,11 @@
 import { START } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
+import type { LampId } from '../../rules/lamps.ts';
 import { bestWith, farthestWith, type Profile } from '../../rules/profile.ts';
 import { stringKind, type StringId } from '../../rules/strings.ts';
 import { snug } from '../../ui/loud.ts';
+import { cap } from '../../ui/parts.ts';
 import { INK, PINK, doodle, paper, peg, svg, swash, type Doodle } from '../../ui/scrawl.ts';
 import { cable, Garland } from '../frame/garland.ts';
 import { onPaper } from '../frame/onpaper.ts';
@@ -29,18 +31,26 @@ const RED = '#d9155a';
 /** Nothing was done with it yet. */
 const GREEN = '#2a8a5c';
 
+export interface RowActions {
+  pick: () => void;
+  /** Somebody wants to know what this lamp does. Null: nobody does any longer. */
+  look: (lamp: LampId | null) => void;
+}
+
 export class StringRow {
   readonly el: HTMLElement;
   private readonly lamps: Garland;
   /** The stamp, or a padlock. */
   private mark: HTMLElement;
+  /** With keys one goes from lamp to lamp. -1: the whole string. */
+  private looksAt = -1;
 
   constructor(
     private readonly g: Game,
     readonly id: StringId,
     private readonly nth: number,
     readonly isOpen: boolean,
-    onPick: () => void,
+    private readonly actions: RowActions,
   ) {
     this.lamps = new Garland(id, {
       ...CABLE,
@@ -54,8 +64,9 @@ export class StringRow {
     const tag = h('div.sr-tag', null, name);
     this.mark = isOpen ? bestStamp(g, g.data.profile, id, nth) : padlock();
     tag.append(this.mark);
-    this.el = h(`div.sr${isOpen ? '' : '.locked'}`, { style: `--nth:${nth}`, onclick: onPick });
-    this.el.append(brushStroke(nth), this.lamps.el, tag, ...pegs());
+    this.lamps.onLook((lamp) => actions.look(stringKind(id).lamps[lamp] ?? null));
+    this.el = h(`div.sr${isOpen ? '' : '.locked'}`, { style: `--nth:${nth}`, onclick: actions.pick });
+    this.el.append(brushStroke(nth), this.lamps.el, tag, ...pegs(), h('span.sr-key', null, cap('note')));
     requestAnimationFrame(() => snug(name, NAME_HEIGHT, name.clientWidth));
     onPaper(tag, { seed: nth * 7 + 3, fill: isOpen ? '#fff3dc' : '#b7a9cc', drop: 6, line: 4.5 });
   }
@@ -72,8 +83,19 @@ export class StringRow {
 
   setChosen(on: boolean): void {
     this.el.classList.toggle('chosen', on);
+    this.looksAt = -1;
     if (this.isOpen) this.lamps.setLook(on ? 'lit' : 'off');
     if (on) this.lamps.swing();
+  }
+
+  /** One lamp after the other, and after the last one the whole string again. */
+  lookAtTheNextLamp(): void {
+    const { lamps, isOpen, actions } = this;
+    this.looksAt = this.looksAt + 1 < lamps.size ? this.looksAt + 1 : -1;
+    const isOne = this.looksAt >= 0;
+    if (isOpen) lamps.setLook(isOne ? 'off' : 'lit');
+    if (isOpen && isOne) lamps.lightUp(this.looksAt);
+    actions.look(stringKind(this.id).lamps[this.looksAt] ?? null);
   }
 
   /** It is not yours yet. */
@@ -87,8 +109,17 @@ export class StringRow {
 }
 
 /** A line for a string that nobody has heard of yet. There is room for it. */
-export const emptyLine = (nth: number): HTMLElement =>
-  h('div.sr.empty', { style: `--nth:${nth}` }, h('span', { html: cable(CABLE.width, CABLE.sag) }));
+export function emptyLine(nth: number, look: (isLooking: boolean) => void): HTMLElement {
+  const tag = h('div.sr-tag', null, h('b', null, '?'));
+  onPaper(tag, { seed: nth * 7 + 3, fill: '#b7a9cc', drop: 6, line: 4.5 });
+  return h(
+    'div.sr.empty',
+    { style: `--nth:${nth}`, onpointerenter: () => look(true), onpointerleave: () => look(false) },
+    h('span', { html: cable(CABLE.width, CABLE.sag) }),
+    tag,
+    pegs()[0],
+  );
+}
 
 /** Won on which tariff, how far without winning, or nothing at all yet. */
 function bestStamp(g: Game, profile: Profile, id: StringId, seed: number): HTMLElement {

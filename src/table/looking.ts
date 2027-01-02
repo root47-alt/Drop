@@ -118,17 +118,20 @@ export class Looking {
 
   /** A lamp is given away for good, so the paper below it asks first. Answers with the button that says yes. */
   askForGift(socket: number, yes: () => void): HTMLElement {
-    const { g, sounds } = this.table;
+    const { g, run, sounds } = this.table;
     this.atLamp(socket);
     sounds.question();
-    return this.tips.ask(g.tr(TABLE.giveLamp), g.tr(TABLE.giveLampWhy), yes);
+    // On the right side the paper lies over the numbers. But nobody can decide without them.
+    const isOverTheSum = socket >= run.sockets.length / 2;
+    const atStake = isOverTheSum ? g.tr(TABLE.atStake, { watts: watts(trueSum(run).watts) }) : '';
+    return this.tips.ask(g.tr(TABLE.giveLamp), { why: g.tr(TABLE.giveLampWhy), atStake }, yes);
   }
 
   /** With a mouse one has to aim at a trick. With keys one press too many is quickly done, so the paper beside it asks. */
   askToUse(yes: () => void): HTMLElement {
     const { g, sounds } = this.table;
     sounds.question();
-    return this.tips.ask(g.tr(TABLE.useTrick), '', yes);
+    return this.tips.ask(g.tr(TABLE.useTrick), {}, yes);
   }
 
   /** The parts that point at this card glow, in the notebook and on her. */

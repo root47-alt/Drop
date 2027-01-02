@@ -18,6 +18,7 @@ export { wattsOf } from './meter.ts';
 /** What a pair brings that you take while the light is off. */
 const AMPS_IN_THE_DARK = 4;
 const BOW_FACTOR = 1.5;
+const JACKPOT_FACTOR = 2;
 
 // ------------------------------------------------------------------ taking a card
 
@@ -121,13 +122,17 @@ function catchLiars(session: Session, picture: Picture, claims: readonly Claim[]
   if (liars.length && new Set(round.caught).size === 4) run.stats.fullConfessions++;
 }
 
+/** The switch flips by itself. Whatever the lamps have made of it, in the end all of it doubles. */
 function winJackpot(session: Session): void {
   const { run, tell } = session;
-  multiplyAmps(run.table.meter, 2);
+  const { meter } = run.table;
   run.stats.jackpots++;
-  tell({ type: 'jackpot', meter: { ...run.table.meter } });
+  tell({ type: 'jackpot' });
+  fire(session, 'switch', { jackpot: true });
   fire(session, 'jackpot', { jackpot: true });
-  release(session, true);
+  multiplyAmps(meter, JACKPOT_FACTOR);
+  tell({ type: 'doubled', meter: { ...meter } });
+  finishRound(session, wattsOf(meter));
 }
 
 // ------------------------------------------------------------------ the switch
@@ -138,11 +143,7 @@ export const canFlipSwitch = (run: Run): boolean =>
 export function flipSwitch(session: Session): void {
   const { run, tell } = session;
   tell({ type: 'switch', blackouts: blackoutsIn(run.table), claims: run.table.claims });
-  release(session, false);
-}
-
-/** The lamps have their last word, and everything goes to her head. */
-function release(session: Session, jackpot: boolean): void {
-  fire(session, 'switch', { jackpot });
-  finishRound(session, wattsOf(session.run.table.meter));
+  // The lamps have their last word, and everything goes to her head.
+  fire(session, 'switch');
+  finishRound(session, wattsOf(run.table.meter));
 }

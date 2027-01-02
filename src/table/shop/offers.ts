@@ -9,8 +9,8 @@ import type { LampPictures } from '../lampart.ts';
 import { cable, HOOKS } from './cable.ts';
 import type { Place } from './flights.ts';
 import { LampView } from './lampview.ts';
-import { lampWords, nowLine } from './lampwords.ts';
-import { withLamp } from './now.ts';
+import { counterLine, lampWords } from './lampwords.ts';
+import { triedOut } from './now.ts';
 import { keepOnPaper } from './paper.ts';
 import { ribbon } from './ribbon.ts';
 import type { Shining } from './room.ts';
@@ -93,10 +93,8 @@ export class Offer {
   /** What it says depends on your string, and that changes with everything that you buy and sell. */
   private write(id: LampId, run: Run): void {
     const { g, paper } = this;
-    const place = run.sockets.indexOf(null);
-    const string = place < 0 ? run : withLamp(run, id, place);
-    const now = place < 0 ? null : nowLine(g, string, place, COUNTER.onYourString);
-    paper.replaceChildren(...lampWords(g, id, string), ...(now ? [now] : []));
+    const now = counterLine(g, run, id);
+    paper.replaceChildren(...lampWords(g, id, triedOut(run, id).string), ...(now ? [now] : []));
   }
 
   /** It is yours. The lamp flies away by itself, see flights.ts. */

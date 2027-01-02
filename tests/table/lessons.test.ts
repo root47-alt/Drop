@@ -106,6 +106,37 @@ describe('one paper after the other', () => {
     expect(lesson(run, allBut('notebook'))).toBe('notebook');
   });
 
+  it('tells where to look everything up right after the light, before there is more to look up', () => {
+    const run = tableWith(['rose'], 5);
+    setSlips(run, { mouth: { lies: 2, truths: 0 } });
+    run.table.pairs = 1;
+    expect(lesson(run, allBut('light', 'help', 'notebook'))).toBe('light');
+    expect(lesson(run, allBut('help', 'notebook'))).toBe('help');
+    expect(lesson(run, allBut('notebook'))).toBe('notebook');
+  });
+
+  it('explains two tags at one card only while nobody can know whether they lie', () => {
+    const run = tableWith([], 5);
+    letPoint(run, ['mouth', 1], ['eyes', 1]);
+    setSlips(run, { mouth: { lies: 1, truths: 1 }, eyes: { lies: 1, truths: 1 } });
+    expect(lesson(run, allBut('both'))).toBe('both');
+    setSlips(run, { eyes: { lies: 1, truths: 0 } });
+    expect(lesson(run, allBut('both'))).toBeNull();
+    letPoint(run, ['mouth', 1], ['antennae', 2]);
+    setSlips(run, { antennae: { lies: 1, truths: 1 } });
+    expect(lesson(run, allBut('both'))).toBeNull();
+  });
+
+  it('does not wait with what is about this very moment: the row, and whether to stop or to go on', () => {
+    const run = tableWith([], 5);
+    run.inARow = 2;
+    expect(lessonAtOnce(run, allBut('row'))).toBe('row');
+    run.table.pairs = 2;
+    run.table.meter.volts = 10;
+    run.head = run.limit - 1;
+    expect(lessonAtOnce(run, allBut('more', 'row'))).toBe('more');
+  });
+
   it('says that she has learned to lie at the first card after the first night', () => {
     const gentle = firstRun(FIRST_RUN_SEED);
     expect(lesson(gentle, allBut('learned'))).toBeNull();

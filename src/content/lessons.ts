@@ -49,8 +49,8 @@ export const LESSONS = {
     'Cada mentira seguida da un ampere más, también en la próxima ronda. Si miente y no atrapas nada, o te toca el Apagón, empiezas de cero.',
   ),
   jackpot: t(
-    'Take every picture from her, and it is a jackpot: the amps double, and the switch flips by itself.',
-    'Quítale todas las imágenes y es premio mayor: los amperes se duplican y el interruptor baja solo.',
+    'Take every picture from her, and it is a jackpot: the switch flips by itself, and all your light doubles.',
+    'Quítale todas las imágenes y es premio mayor: el interruptor baja solo y toda tu luz se duplica.',
   ),
   /** `often` and `loss`: KISSED. */
   kiss: t(
@@ -67,8 +67,8 @@ export const LESSONS = {
   ),
   /** It waits for a night with a round left over. `watts` and `dust`: the next goal, as on the sign beside the switch. */
   more: t(
-    'Stop now, and every round left over pays 1 dust. Or go on: with {watts} you get {dust} dust more.',
-    'Si paras ya, cada ronda que te sobra paga 1 de polvo. O sigue: con {watts} te llevas {dust} de polvo más.',
+    'Stop now, and every round left over pays 1 dust. Or go on: {watts} more, and you get {dust} dust more.',
+    'Si te detienes, cada ronda que te sobra paga 1 de polvo. O sigue: con {watts} más te llevas {dust} de polvo extra.',
   ),
 
   // ---------------------------------------------------------------- her lies grow
@@ -76,6 +76,11 @@ export const LESSONS = {
   learned: t(
     'She lies more now: look at all these ∿! And careful: her mouth knows a truth ▮, too.',
     'Ahora miente más: ¡mira cuántas ∿! Y cuidado: su boca ya sabe una verdad ▮.',
+  ),
+  /** Two parts of her point at the same card. What follows from it is yours to find out. */
+  both: t(
+    'Two tags on one card: both are lies, or both are true.',
+    'Dos papelitos en una carta: o los dos mienten, o los dos dicen la verdad.',
   ),
   /** `more` is the same sentence as on the lamp: her antennae have one more lie. */
   tempt: t(
@@ -94,8 +99,8 @@ export const LESSONS = {
     'Por {bribe} de polvo, otra parte señala una palabra. También puede mentir.',
   ),
   give: t(
-    'You can give her this lamp. It is hers for good, but every tag is true until your next card.',
-    'Puedes regalarle esta lámpara. Será suya para siempre, pero todos sus papelitos son verdad hasta tu próxima carta.',
+    'Choose this lamp to give it to her. It is hers for good, but every tag is true until your next card.',
+    'Elige esta lámpara para regalársela. Será suya para siempre, pero todos sus papelitos son verdad hasta tu próxima carta.',
   ),
 
   // ---------------------------------------------------------------- at the end of a night, and later
@@ -114,6 +119,9 @@ export const LESSONS = {
 } as const;
 
 export type LessonId = keyof typeof LESSONS;
+
+/** Under this name the save file notes that somebody has read it. */
+export const keyOfLesson = (id: LessonId): string => `lesson.${id}`;
 
 /** How often a lamp works that she has kissed, and what a lost round does to it. Two lamps on your string can change that. */
 export const KISSED = {

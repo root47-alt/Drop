@@ -6,8 +6,8 @@ export const JUST_CARDS = {
   week: t('Seven nights', 'Siete noches'),
   name: t('Just cards', 'Solo cartas'),
   what: t(
-    'No scenes, no endings and no last night. She comes back until she wins.',
-    'Sin escenas, sin finales y sin última noche. Ella vuelve hasta que gane.',
+    'From night one on, but without scenes, endings and a last night. She comes back until she wins.',
+    'Desde la noche uno, pero sin escenas, sin finales y sin última noche. Ella vuelve hasta que gane.',
   ),
   /** The other tag, when somebody comes back to it. */
   whatTheWeekIs: t(

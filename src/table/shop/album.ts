@@ -24,7 +24,6 @@ export class Album {
   readonly el = h('div.sp-album');
   private readonly cards: HTMLElement[];
   private readonly inHand: OnYourFinger;
-  private readonly warning = h('p.warning');
   private readonly notNow: HTMLElement;
   private nav: Nav | null = null;
   private answer: (picture: number | null) => void = () => {};
@@ -39,34 +38,33 @@ export class Album {
     this.inHand = new OnYourFinger(g, held, FROM_BELOW);
     this.cards = pictures.map((picture, i) => this.card(picture, i));
     this.notNow = btn(g.tr(SHOP.notNow), () => this.answer(null), { seed: 5, key: 'back' });
-    this.notNow.addEventListener('pick', () => this.lookAt(null));
     this.el.append(
       h('h2', null, g.tr(SHOP.whichPicture)),
       h('p.what', null, h('b', null, g.tr(name)), ' ', ...inColours(g.tr(text))),
       h('div.cards', null, ...this.cards),
-      this.warning,
+      h('p.about', null, g.tr(SHOP.aboutStickers)),
       this.notNow,
       held,
     );
   }
 
-  private card(picture: Picture, i: number): HTMLElement {
-    const { id, sticker } = picture;
+  /** A picture has room for one sticker. If there is one already, it begins to come off as soon as somebody looks at it. */
+  private card({ id, sticker }: Picture, i: number): HTMLElement {
+    const { g } = this;
     const { name, volts } = PICTURES[id];
-    const card = h(
+    return h(
       'button.sp-picture',
       {
-        style: { backgroundImage: this.g.world.art.urls[id] },
-        'aria-label': this.g.tr(name),
+        style: { backgroundImage: g.world.art.urls[id] },
+        'aria-label': g.tr(name),
         // On its other corner the moth would sit on the volts.
         'data-perch': 'right',
         onclick: () => this.answer(i),
       },
       h('b', null, `${volts} V`),
       sticker && h('i.sp-sticker', { style: { backgroundImage: stickerUrl(sticker) } }),
+      sticker && h('span.comes-off', null, g.tr(SHOP.replaces, { name: g.tr(stickerKind(sticker).name) })),
     );
-    card.addEventListener('pick', () => this.lookAt(picture));
-    return card;
   }
 
   /** Lets you choose. Resolves with null if you have changed your mind. */
@@ -89,18 +87,11 @@ export class Album {
     });
   }
 
-  /** A picture has room for one sticker, so the old one comes off. */
-  private lookAt(picture: Picture | null): void {
-    const { g } = this;
-    const old = picture?.sticker;
-    this.warning.textContent = old ? g.tr(SHOP.replaces, { name: g.tr(stickerKind(old).name) }) : '';
-  }
-
   /** Sticks it on, lets you admire it, and puts the pictures away. */
   async stick(i: number): Promise<void> {
     const card = this.cards[i];
     this.inHand.el.remove();
-    card.querySelector('.sp-sticker')?.remove();
+    for (const old of card.querySelectorAll('.sp-sticker, .comes-off')) old.remove();
     const stuck = h('i.sp-sticker.fresh', { style: { backgroundImage: stickerUrl(this.sticker) } });
     card.append(stuck);
     card.classList.add('sel');

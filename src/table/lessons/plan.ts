@@ -31,21 +31,25 @@ const AT_ONCE: readonly Lesson[] = [
   { id: 'switch', isDue: ({ run }) => canFlipSwitch(run) },
   { id: 'learned', isDue: ({ run }) => hasLearnedToLie(run) },
   { id: 'kiss', isDue: ({ run }) => run.table.kissed.length > 0 },
+  { id: 'more', isDue: ({ run }) => run.night > 0 && hasRoundToSpare(run) && afterSwitch(run).next !== null },
+  { id: 'row', isDue: ({ run }) => run.inARow > 1 && !run.table.free && hasLearnedToLie(run) },
 ];
 
-/** These can wait until you have had a turn without a paper. What the light is made of comes first: the others build on it. */
+/**
+ * These can wait until you have had a turn without a paper. What the light is made of comes first: the others build on it.
+ * Right after it you learn where to look everything up, before there is more to look up than these papers can say.
+ */
 const WITH_TIME: readonly Lesson[] = [
   { id: 'light', isDue: ({ run }) => run.table.pairs > 0 },
   { id: 'jackpot', isDue: ({ run }) => picturesIn(run.table) <= 2 },
+  { id: 'help', after: 'light', isDue: () => true },
   { id: 'notebook', isDue: ({ run }) => !missingAt(run).includes('notebook') && hasPinkRow(run) },
   { id: 'fresh', after: 'notebook', isDue: (moment) => refilled(moment) !== null },
-  { id: 'row', isDue: ({ run }) => run.inARow > 1 },
+  { id: 'both', after: 'notebook', isDue: ({ run }) => cardWithTwoTags(run) !== null },
   { id: 'trick', isDue: ({ run }) => run.tricks.length > 0 },
   { id: 'rule', isDue: ({ run }) => run.tonight.length > 0 },
   { id: 'tempt', isDue: ({ run }) => run.night > 0 && temptation(run) !== null },
-  { id: 'more', isDue: ({ run }) => run.night > 0 && hasRoundToSpare(run) && afterSwitch(run).next !== null },
   { id: 'give', isDue: ({ run }) => run.night > 0 && run.table.pairs > 1 && helpsToGive(run) },
-  { id: 'help', isDue: ({ run }) => run.night > 0 },
 ];
 
 /**
@@ -86,6 +90,15 @@ const hasRoundToSpare = ({ round, rounds }: Run): boolean => round < rounds - 1;
 /** A part of her that has nothing but lies left points at this card. */
 export function certainLie({ table }: Run): Claim | null {
   return table.claims.find(({ part }) => mustLie(table.slips[part])) ?? null;
+}
+
+/** Two parts of her point at this card, and nobody can know yet whether they lie. */
+export function cardWithTwoTags({ table }: Run): number | null {
+  const unclear = table.claims.filter(
+    ({ part }) => !mustLie(table.slips[part]) && !mustBeTrue(table.slips[part]),
+  );
+  const twice = unclear.find(({ card }, nth) => unclear.findIndex((other) => other.card === card) < nth);
+  return twice?.card ?? null;
 }
 
 /** At one of the words points a part of her that can only lie now, or only tell the truth. */

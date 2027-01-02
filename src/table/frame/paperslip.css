@@ -38,6 +38,29 @@
 .fr-slip h3 + p {
   margin-top: 2px;
 }
+.fr-slip .fr-kind {
+  display: block;
+  margin-bottom: 4px;
+}
+.fr-slip .sp-colour {
+  justify-content: flex-start;
+  margin-top: 16px;
+  font-size: 36px;
+}
+/* Volts and amps in the colours of the meter, dark enough for paper. */
+.fr-slip p b {
+  font-weight: 400;
+  white-space: nowrap;
+}
+.fr-slip b.volts {
+  color: #a86f00;
+}
+.fr-slip b.amps {
+  color: #d9155a;
+}
+.fr-slip b.times {
+  color: #1d7a4a;
+}
 .fr-slip .fr-red {
   color: #d9155a;
 }

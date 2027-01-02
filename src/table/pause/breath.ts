@@ -65,7 +65,10 @@ export class HeldBreath {
   }
 
   private printed(): HTMLElement {
-    return print(this.face, PHOTO.width, PHOTO.height, { seed: 5, cap: this.g.tr(PAUSE_MENU.holdingHerBreath) });
+    return print(this.face, PHOTO.width, PHOTO.height, {
+      seed: 5,
+      cap: this.g.tr(PAUSE_MENU.holdingHerBreath),
+    });
   }
 
   private portrait(pose: Pose): HTMLCanvasElement {

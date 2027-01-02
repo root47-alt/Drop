@@ -31,11 +31,16 @@ export function aboutTheRecord(g: Game): Label {
   };
 }
 
-export const aboutStayingUp = (g: Game): Label => ({
-  kind: g.tr(RESULT.notTired),
-  name: g.tr(RESULT.stayUp),
-  text: g.tr(BILL.endless),
-});
+export function aboutStayingUp(g: Game): Label {
+  const isMissing = (id: EndingId): boolean =>
+    endingKind(id).after === 'stayed up' && !g.data.profile.endings.includes(id);
+  const text = [BILL.endless, ...(ENDINGS_HERE.some(isMissing) ? [BILL.endlessEnding] : [])];
+  return {
+    kind: g.tr(RESULT.notTired),
+    name: g.tr(RESULT.stayUp),
+    text: text.map((line) => g.tr(line)).join(' '),
+  };
+}
 
 export const aboutAnotherString = (g: Game): Label => ({
   kind: g.tr(START.heading),

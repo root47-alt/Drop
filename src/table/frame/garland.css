@@ -9,3 +9,6 @@
   left: 0;
   top: 0;
 }
+.fr-garland.can-look .hl-picture {
+  pointer-events: auto;
+}

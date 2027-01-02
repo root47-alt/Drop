@@ -3,7 +3,9 @@ import { t } from './t.ts';
 
 export const TITLE = {
   running: t('Night {n}, {string}', 'Noche {n}, {string}'),
-  /** The run was won, and she waits for your answer. */
+  /** The run was won. As long as no other one begins, it can still go on. */
+  mayStayUp: t('You won! Endless nights?', '¡Ganaste! ¿Noches sin fin?'),
+  /** The last night of the free demo was won, and the game was closed before the end. */
   sheSleeps: t('She sleeps on your table.', 'Ella duerme en tu mesa.'),
   /** The game was closed while the last light went out. */
   billWaits: t('Your bill is on the table.', 'Tu recibo está en la mesa.'),
@@ -33,6 +35,11 @@ export const START = {
     'Se abre cuando ganes las siete noches con la tarifa {n}.',
   ),
   stringLocked: t('What opens it:', 'Para tenerlas:'),
+  /** About the empty cables. */
+  roomForMore: t(
+    'Room for more lights. Do what is on your list, and sooner or later it tells you how to get them.',
+    'Aquí caben más luces. Cumple lo de tu lista y tarde o temprano te dirá cómo conseguirlas.',
+  ),
   best: t('Night {n}', 'Noche {n}'),
   won: t('Won! Tariff {n}', '¡Ganada! Tarifa {n}'),
   notYet: t('Never lit', 'Sin estrenar'),

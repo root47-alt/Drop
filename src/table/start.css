@@ -38,6 +38,7 @@
 }
 .st .gl-goal {
   font-size: max(28px, 32px * var(--text, 1));
+  pointer-events: auto;
 }
 .st .gl-why {
   font-size: 30px;

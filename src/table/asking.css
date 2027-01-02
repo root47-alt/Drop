@@ -41,6 +41,11 @@
 .tb-tip .grown {
   color: #1d7a4a;
 }
+/* The sum that this paper lies on, so that you still know what there is to lose. */
+.tb-tip .stake {
+  font: 400 34px/1 var(--num);
+  color: #d9155a;
+}
 .tb-tip .why {
   margin-top: 18px;
   padding-top: 14px;

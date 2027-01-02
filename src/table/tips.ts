@@ -33,6 +33,13 @@ const AT_THE_EDGE = 296;
 type Hang = (width: number, height: number) => readonly [left: number, top: number];
 type Line = HTMLElement | undefined | null | false;
 
+/** What one should know before one says yes. */
+interface Reasons {
+  why?: string;
+  /** So much light is on the table, for a paper that hides the number. */
+  atStake?: string;
+}
+
 export class Tips {
   private paper: HTMLElement | null = null;
   private hang: Hang = () => [0, 0];
@@ -103,14 +110,16 @@ export class Tips {
     this.show(beside[side], [h('p', null, ...withMarks(keepUnits(text)))], '.short');
   }
 
-  /** Adds a question to the paper that is open, and returns the button. Her kiss no longer matters, and makes room for it. */
-  ask(question: string, why: string, yes: () => void): HTMLElement {
+  /** Adds a question to the paper that is open, and returns the button. Her kiss and her lies no longer matter, and make room for it. */
+  ask(question: string, { why, atStake }: Reasons, yes: () => void): HTMLElement {
     // Nothing else can be pressed now, and it turns pink. The moth of the keys would only hide its first letter.
     const button = h('button.tb-yes', { onclick: yes, 'data-perch': 'none' }, question);
-    this.paper!.querySelector('.kiss')?.remove();
-    if (why) this.paper!.append(h('p.why', null, why));
-    this.paper!.append(button);
-    this.paper!.classList.add('asking');
+    const paper = this.paper!;
+    for (const line of paper.querySelectorAll('.kiss, .lie')) line.remove();
+    if (atStake) paper.append(h('p.stake', null, atStake));
+    if (why) paper.append(h('p.why', null, why));
+    paper.append(button);
+    paper.classList.add('asking');
     this.pin();
     return button;
   }

@@ -4,7 +4,7 @@
  * fills up bit by bit as well (lessons/arrivals.ts).
  * The sentences: src/content/lessons.ts. Which one comes when: src/table/lessons/plan.ts.
  */
-import { KISSED, type LessonId } from '../content/lessons.ts';
+import { keyOfLesson, KISSED, type LessonId } from '../content/lessons.ts';
 import { TABLE } from '../content/table.ts';
 import type { Event } from '../rules/model.ts';
 import { afterSwitch } from '../rules/odds.ts';
@@ -25,7 +25,7 @@ import type { Side } from './voice/bubbleart.ts';
 import './lessons.css';
 
 /** These talk about something that is gone as soon as you have chosen. */
-const ABOUT_THIS_CHOICE: ReadonlySet<LessonId> = new Set<LessonId>(['take', 'word', 'bribe', 'give']);
+const ABOUT_THIS_CHOICE: ReadonlySet<LessonId> = new Set<LessonId>(['take', 'both', 'word', 'bribe', 'give']);
 /** When one of these begins, nobody reads any more. */
 const BIG_MOMENTS: ReadonlySet<Event['type']> = new Set<Event['type']>([
   ...(['blackout', 'words', 'switch', 'jackpot', 'to her head'] as const),
@@ -109,7 +109,7 @@ export class Lessons {
     const { now } = this;
     if (!now) return;
     const { g } = this.table;
-    g.first(keyOf(now.id));
+    g.first(keyOfLesson(now.id));
     g.store();
     if (ABOUT_THIS_CHOICE.has(now.id)) return this.putAway();
     now.paper.letGo();
@@ -181,8 +181,6 @@ export class Lessons {
   }
 
   private isKnown(id: LessonId): boolean {
-    return this.table.g.data.taught.includes(keyOf(id));
+    return this.table.g.data.taught.includes(keyOfLesson(id));
   }
 }
-
-const keyOf = (id: LessonId): string => `lesson.${id}`;

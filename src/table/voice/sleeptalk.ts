@@ -21,6 +21,8 @@ import './sleeptalk.css';
 const MOST_ROWS = 2;
 /** Milliseconds from word to word: she is in no hurry. */
 const PACE_MS = 200;
+/** A click that comes sooner was still meant to write the sentence. So nobody loses one with a click too many. */
+const AT_LEAST_MS = 450;
 /** So long a whole sentence waits for your click. Then she goes on by herself. */
 const PATIENCE_MS = 8000;
 /** How long it takes until the dust is blown away. */
@@ -68,6 +70,8 @@ async function saySentence({ g, hud, sleeper, sounds }: CardTable, isDeep: boole
   if (heard(g) > before) countOneMore(g, count);
 
   el.classList.add('ready');
+  const written = g.dir.now;
+  await g.dir.until(() => g.ui.fast || g.dir.now - written > AT_LEAST_MS / 1000);
   g.dir.hold();
   await g.wait(PATIENCE_MS);
   g.dir.hold();

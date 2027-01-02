@@ -7,7 +7,7 @@ import { allFreshSlips } from '../rules/slips.ts';
 import { stickerKind } from '../rules/stickers.ts';
 import type { CardTable } from './cardtable.ts';
 import { countAgain } from './moments/again.ts';
-import { celebrateJackpot, flipTheSwitch, sendToHerHead } from './moments/charge.ts';
+import { celebrateJackpot, doubleTheSum, flipTheSwitch, sendToHerHead } from './moments/charge.ts';
 import { getNervous } from './moments/cornered.ts';
 import { askForAWord, hearYourWord, loseTheCharge, payAPart } from './moments/duel.ts';
 import { flopDown } from './moments/flop.ts';
@@ -215,6 +215,7 @@ const SHOWS: { [Type in Event['type']]: Show<Type> } = {
 
   // ---------------------------------------------------------------- to her head
   jackpot: celebrateJackpot,
+  doubled: doubleTheSum,
 
   switch: flipTheSwitch,
 

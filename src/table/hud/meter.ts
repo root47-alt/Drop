@@ -80,7 +80,7 @@ export class ChargeMeter {
     const sum = trueSum(run);
     this.count(run.table.meter, sum.watts);
     const lamps = sum.sockets.flatMap((socket) => run.sockets[socket]?.id ?? []);
-    this.byLamps.show(lamps, sum.gain);
+    this.byLamps.show(lamps, run.table.meter, sum.meter);
     this.fit();
     this.showMissing(run.limit - sum.head, run.round === run.rounds - 1);
   }

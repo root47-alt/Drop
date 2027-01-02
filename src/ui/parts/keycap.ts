@@ -15,6 +15,8 @@ const CAPS = {
   prev: ['LB', 'Q'],
   next: ['RB', 'E'],
   help: ['LB', 'H'],
+  /** To look at something more closely. */
+  note: ['LB', 'N'],
   skip: ['RB', 'Shift'],
   arrows: ['PAD', '◀ ▶'],
   updown: ['PAD', '▲ ▼'],

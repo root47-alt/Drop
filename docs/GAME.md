@@ -14,7 +14,7 @@ The twist: before every card two parts of her body point at a card and say "that
    - A picture: it finds its partner. **Volts** go up by the worth of the picture (key 1 … cat 5). Every part that lied about this card is caught. The first lie you catch brings **1 amp**, the next one in a row 2, then 3 and so on. The row lasts all night. It ends when a liar gets away with it, or when you hold the Blackout.
    - The Blackout: now it comes to words (below). Lose them, and the light of this round is gone. The very first card of a round is free: there she takes the Blackout back.
 4. She shuffles and points again.
-5. From the second pair on you may flip the **switch**. All lamps flare from left to right, then **volts × amps = watts** go to her head. All six pictures without the Blackout: **jackpot**, amps × 2, and the switch flips by itself.
+5. From the second pair on you may flip the **switch**. All lamps flare from left to right, then **volts × amps = watts** go to her head. All six pictures without the Blackout: **jackpot**. The switch flips by itself, all lamps flare, and at the very end the whole light counts twice.
 
 ### "Mine!" or "Yours!"
 You hold the Blackout, and you may say one of two **words**. One of them makes her take it back. Parts of her point at the words by the same rule as at the cards: whoever tells the truth points at the word that does *not* work. The first time in a round two parts point, after that only one: she learns. It never becomes none, so there is always something to read.
@@ -59,7 +59,7 @@ Every lamp on the string that won gets a moon, which grows with the tariff.
 
 **Just cards** is for everybody who only wants to play (`run.justCards`). It is the second paper tag on the page before a run, and the first week that somebody wins opens it. No scenes, no endings, no story on the night card, and no last night: after the seventh she simply comes back, so Watt's counter opens there as well, and daring notes pay on every evening. Everything else is the same game with the same rules. The run ends when she wins. If it went past the seventh night, it counts as a won run, with a tariff, moons and all (`books.ts`). Instead of an ending the bill carries a stamp that says what all that light was enough for, from ONE ROOM to THE SUN (`ranks.ts`), and a card with the farthest night of this player. Half of the robots that read well come as far as night 9, one in twenty sees night 20.
 
-Whoever wants none of the story from the very beginning switches off "Scenes and endings" in the options. Then a normal week has no scenes either, and after it the bill comes at once. The ending is still noted, and its photo can be looked at from there.
+Whoever wants none of the story from the very beginning switches off "Story" in the options. Then a normal week has no scenes either, she says nothing in her sleep, and after it the bill comes at once. The ending is still noted, and its photo can be looked at from there.
 
 **Tonight's string** is the run of the day: the same cards for everybody on that date, a gentle tariff on Monday and a hard one on Sunday, the hardest under a full moon. Only the first try counts. It opens no tariff and no string.
 
