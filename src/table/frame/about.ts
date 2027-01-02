@@ -3,9 +3,11 @@ import { BILL } from '../../content/bill.ts';
 import { ANOTHER_STRING } from '../../content/demo.ts';
 import { ENDING_WORDS } from '../../content/endinglines.ts';
 import { ENDING, RESULT, START } from '../../content/frame.ts';
+import { JUST_CARDS } from '../../content/justcards.ts';
 import { CAN_BE_WON, ENDINGS_HERE } from '../../edition.ts';
 import type { Game } from '../../game.ts';
 import { endingKind, type EndingId } from '../../rules/endings.ts';
+import { whatIsNext } from '../start/slip.ts';
 import type { Label } from './whatnext.ts';
 
 export function aboutEnding(g: Game, id: EndingId): Label {
@@ -16,6 +18,16 @@ export function aboutEnding(g: Game, id: EndingId): Label {
     name: g.tr(name),
     text: g.tr(closer),
     earned: g.tr(endingKind(id).hint),
+  };
+}
+
+/** About the card with your farthest night: what you light up if you come even farther. */
+export function aboutTheRecord(g: Game): Label {
+  const { bestNight } = g.data.profile;
+  return {
+    kind: g.tr(JUST_CARDS.name),
+    name: `${g.tr(JUST_CARDS.farthest)}: ${bestNight}`,
+    text: whatIsNext(g, bestNight),
   };
 }
 

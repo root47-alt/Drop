@@ -40,6 +40,7 @@ Counted in the game's files on 28 December 2026.
 | You draw her a new mouth, and she wears it until the week is over | `src/content/visits.ts`, fourth night. The scene plays once, the first time you get that far. After that you can draw her another one whenever you like, in the collection, and let her keep one on for good |
 | Everything she says in her sleep is true | 109 sentences in `src/content/mumbles.ts`, written by that rule |
 | Tonight's string: the same cards for everybody, once a day | `src/rules/daily.ts`. The date makes the cards, and only the first try counts |
+| Just cards: no scenes, no endings and no last night | opens with the first week that is won. `docs/GAME.md`, and the stamps on the bill are in `src/rules/ranks.ts` |
 | Nobody times you | no clock in the rules, every choice waits |
 | She is 26 | her ID card in the first scene, `src/content/idcard.ts` |
 | All the music was made for this game | `docs/AUDIO.md` |
@@ -74,7 +75,7 @@ Edit Store Page > Basic Info > Tags > Tag Wizard. Enter them in this order. The 
 | 3 | Strategy | Count, stop in time, hang the lamps in the right order. |
 | 4 | Comedy | What the page promises. Many similar games are sold as horror. This one is not. |
 | 5 | Anime | What people see in the first picture. |
-| 6 | Replay Value | Runs, 40 deeds, 8 tariffs, endless nights. |
+| 6 | Replay Value | Runs, 40 deeds, 8 tariffs, endless nights, a mode with just cards. |
 | 7 | Cute | She is, as long as the lights are on. |
 | 8 | Turn-Based | Nothing moves until you do. |
 | 9 | Multiple Endings | 14, one at the end of every run. |

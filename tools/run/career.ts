@@ -128,8 +128,7 @@ function playOnce(
 
 /** Whoever comes to the end of the demo sees none of the painted pictures. */
 function withoutAnEnding({ news }: AfterRun, before: Profile, run: Run): AfterRun {
-  const ending = { ...news.ending, isNew: false };
-  return { profile: layAside(before, run).profile, news: { ...news, ending } };
+  return { profile: layAside(before, run).profile, news: { ...news, ending: null } };
 }
 
 /** After a won night she says something in her sleep, and never the same twice until all has been said. */
@@ -144,7 +143,7 @@ function sheMumbles(profile: Profile, events: readonly Event[]): Profile {
 }
 
 const isNew = ({ arrived, tariff, ending }: News): boolean =>
-  arrived.length > 0 || tariff !== null || ending.isNew;
+  arrived.length > 0 || tariff !== null || !!ending?.isNew;
 const percent = (part: number, whole: number): string => `${Math.round((100 * part) / whole)}%`.padStart(4);
 
 function report(who: Who, careers: readonly Career[]): void {
@@ -170,7 +169,7 @@ function report(who: Who, careers: readonly Career[]): void {
   console.log(`  open goals     ${average(({ goals }) => goals.length)}`);
   console.log(`  a goal nearby  ${share(({ news }, nth) => !!news[nth].nearly)}`);
   console.log(`  a new lamp     ${share(({ news }, nth) => news[nth].firsts.length > 0)}`);
-  console.log(`  a new ending   ${share(({ news }, nth) => news[nth].ending.isNew)}`);
+  console.log(`  a new ending   ${share(({ news }, nth) => !!news[nth].ending?.isNew)}`);
   const longest = careers.map(({ news }) => longestGap(news)).sort((a, b) => a - b);
   console.log(
     `  longest gap: middle ${longest[count >> 1]} runs, worst tenth ${longest[Math.floor(count * 0.9)]}`,

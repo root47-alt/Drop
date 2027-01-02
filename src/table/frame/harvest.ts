@@ -4,12 +4,14 @@
  */
 import { BILL } from '../../content/bill.ts';
 import { RESULT, START } from '../../content/frame.ts';
+import { JUST_CARDS } from '../../content/justcards.ts';
 import { h } from '../../engine/dom.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import type { News } from '../../rules/books.ts';
 import { DEEDS, type DeedId } from '../../rules/deeds.ts';
 import { HARDEST_TARIFF, TARIFFS } from '../../rules/tariffs.ts';
+import { doodlePic } from '../../ui/parts.ts';
 import { aboutLamp, broughtBy, type Brought } from './brought.ts';
 import { tickMark } from './checkbox.ts';
 import { moonFor } from './moon.ts';
@@ -109,11 +111,20 @@ export class Harvest {
   }
 }
 
-const thingsOf = (g: Game, { arrived, tariff, isFirstMoon }: News): Thing[] => [
+const thingsOf = (g: Game, { arrived, tariff, isFirstMoon, opensJustCards }: News): Thing[] => [
+  ...(opensJustCards ? [aboutJustCards(g)] : []),
   ...(tariff ? [aboutTariff(g, tariff)] : []),
   ...(isFirstMoon ? [aboutMoons(g)] : []),
   ...arrived.flatMap((reward) => broughtBy(g, reward).map((thing) => ({ ...thing, deed: reward.deed }))),
 ];
+
+/** With the first week that is won. */
+const aboutJustCards = (g: Game): Thing => ({
+  kind: g.tr(JUST_CARDS.isOpen),
+  name: g.tr(JUST_CARDS.name),
+  text: g.tr(JUST_CARDS.what),
+  picture: h('i.fr-brought', null, doodlePic('cards', 74, '#4b2a86', 11, 4)),
+});
 
 /** They have just appeared above the lamps for the first time. */
 const aboutMoons = (g: Game): Thing => ({

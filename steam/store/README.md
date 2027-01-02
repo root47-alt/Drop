@@ -69,7 +69,7 @@ The game is still being worked on. Left: what changes. Right: which files say so
 | The watts, or the number of nights and rounds | the same files and `launch/devlogs` |
 | How long a run takes | `page/about`, `page/fields`, `forms/prices`, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts`, both checklists step 3 |
 | A rule: what a lie means, the switch, the Blackout | `page/short`, `page/short-variants`, `page/about`, `page/fields`, `forms/reviewer-notes`, everything in `launch/`, `art/screenshots` |
-| Something is gone: Tonight's string, the endless nights, the mouth you draw, the seven scenes | `page/about`, `page/fields`, all `forms/` except the prices, `art/screenshots`, everything in `launch/`, both checklists step 8 |
+| Something is gone: Tonight's string, the endless nights, "Just cards", the mouth you draw, the seven scenes | `page/about`, `page/fields`, all `forms/` except the prices, `art/screenshots`, everything in `launch/`, both checklists step 8 |
 | Achievements | `page/fields` section 7, `forms/reviewer-notes`, `launch/press-kit`, both checklists step 7 |
 | Options, keys, start options, saving, going online | `page/fields` sections 7 and 9, `forms/reviewer-notes`, `forms/privacy`, `forms/legal`, `forms/system-requirements`, `forms/ai-notes`, `launch/press-kit`, `launch/posts` number 8 |
 | Something new flashes, frightens or sounds like a casino | `forms/content-survey`, `forms/mature`, `forms/reviewer-notes` |

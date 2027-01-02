@@ -2,25 +2,15 @@
 import { START } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
-import { bestWith, type Profile } from '../../rules/profile.ts';
+import { bestWith, farthestWith, type Profile } from '../../rules/profile.ts';
 import { stringKind, type StringId } from '../../rules/strings.ts';
 import { snug } from '../../ui/loud.ts';
-import {
-  INK,
-  PINK,
-  doodle,
-  line,
-  paper,
-  peg,
-  solid,
-  spot,
-  svg,
-  swash,
-  type Doodle,
-} from '../../ui/scrawl.ts';
+import { INK, PINK, doodle, paper, peg, svg, swash, type Doodle } from '../../ui/scrawl.ts';
 import { cable, Garland } from '../frame/garland.ts';
 import { onPaper } from '../frame/onpaper.ts';
 import { stampMark } from '../frame/stamp.ts';
+import type { Mode } from './modes.ts';
+import { padlock } from './padlock.ts';
 import './stringrow.css';
 
 /** From one line to the next. */
@@ -36,15 +26,19 @@ const NAME_HEIGHT = 74;
 
 const VIOLET = '#5b3fae';
 const RED = '#d9155a';
+/** Nothing was done with it yet. */
+const GREEN = '#2a8a5c';
 
 export class StringRow {
   readonly el: HTMLElement;
   private readonly lamps: Garland;
+  /** The stamp, or a padlock. */
+  private mark: HTMLElement;
 
   constructor(
-    g: Game,
+    private readonly g: Game,
     readonly id: StringId,
-    nth: number,
+    private readonly nth: number,
     readonly isOpen: boolean,
     onPick: () => void,
   ) {
@@ -58,11 +52,22 @@ export class StringRow {
     if (extra) this.lamps.el.append(extra);
     const name = h('b', null, g.tr(stringKind(id).name));
     const tag = h('div.sr-tag', null, name);
-    tag.append(isOpen ? bestStamp(g, g.data.profile, id, nth) : padlock());
+    this.mark = isOpen ? bestStamp(g, g.data.profile, id, nth) : padlock();
+    tag.append(this.mark);
     this.el = h(`div.sr${isOpen ? '' : '.locked'}`, { style: `--nth:${nth}`, onclick: onPick });
     this.el.append(brushStroke(nth), this.lamps.el, tag, ...pegs());
     requestAnimationFrame(() => snug(name, NAME_HEIGHT, name.clientWidth));
     onPaper(tag, { seed: nth * 7 + 3, fill: isOpen ? '#fff3dc' : '#b7a9cc', drop: 6, line: 4.5 });
+  }
+
+  /** What was done with it before: in the week a win counts, and with just cards how far you came. */
+  showBest(mode: Mode): void {
+    const { g, id, nth, isOpen } = this;
+    if (!isOpen) return;
+    const stampFor = mode === 'week' ? bestStamp : farthestStamp;
+    const stamp = stampFor(g, g.data.profile, id, nth);
+    this.mark.replaceWith(stamp);
+    this.mark = stamp;
   }
 
   setChosen(on: boolean): void {
@@ -93,9 +98,18 @@ function bestStamp(g: Game, profile: Profile, id: StringId, seed: number): HTMLE
     : best.wins
       ? g.tr(START.won, { n: best.tariff })
       : g.tr(START.best, { n: best.night });
-  const colour = best?.wins ? RED : best ? VIOLET : '#2a8a5c';
-  return stampMark(words, { size: 28, colour, turn: -7 + (seed % 3) * 4, seed });
+  const colour = best?.wins ? RED : best ? VIOLET : GREEN;
+  return stampMark(words, { size: 28, colour, turn: turnOf(seed), seed });
 }
+
+/** The last night that somebody has reached with this string, on whatever tariff. */
+function farthestStamp(g: Game, profile: Profile, id: StringId, seed: number): HTMLElement {
+  const night = farthestWith(profile, id);
+  const words = night ? g.tr(START.best, { n: night }) : g.tr(START.notYet);
+  return stampMark(words, { size: 28, colour: night ? VIOLET : GREEN, turn: turnOf(seed), seed });
+}
+
+const turnOf = (seed: number): number => -7 + (seed % 3) * 4;
 
 /** What a string brings besides its lamps hangs next to them. */
 export function extraOf(id: StringId): HTMLElement | null {
@@ -128,42 +142,3 @@ const brushStroke = (seed: number): HTMLElement =>
 /** At the edges of the tag: the name begins right beside the first one. */
 const pegs = (): HTMLElement[] =>
   [262, 548].map((x, nth) => h('i.sr-peg', { style: `left:${x}px`, html: svg(60, 110, peg(nth + 2)) }));
-
-function padlock(): HTMLElement {
-  const bow = line(
-    [
-      [13, 32, 7],
-      [13, 14, 7],
-      [28, 3, 8],
-      [43, 14, 7],
-      [43, 32, 7],
-    ],
-    INK,
-    3,
-    0.4,
-  );
-  const body = solid(
-    [
-      [4, 28],
-      [52, 27],
-      [54, 62],
-      [28, 66],
-      [3, 62],
-    ],
-    '#ffc861',
-    '',
-    5,
-    4,
-  );
-  const hole =
-    spot(28, 43, 5.5, INK, 2) +
-    line(
-      [
-        [28, 44, 5],
-        [28, 54, 3],
-      ],
-      INK,
-      3,
-    );
-  return h('i.sr-lock', { html: svg(58, 70, bow + body + hole) });
-}

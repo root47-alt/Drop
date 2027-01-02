@@ -1,5 +1,6 @@
 /** Her part on the start page: she leans on her elbows, and she has an opinion about every string. */
 import { START } from '../../content/frame.ts';
+import { JUST_CARDS } from '../../content/justcards.ts';
 import type { Pose } from '../../content/types.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
@@ -42,6 +43,11 @@ export class HerOpinion {
   /** She looks at what you have picked. */
   about(start: StringId, isOpen: boolean): Promise<void> {
     return this.react(REACTIONS[start], isOpen ? START.sheSays[start] : null);
+  }
+
+  /** No stories? She pouts, and shuffles. */
+  aboutJustCards(): Promise<void> {
+    return this.react({ eyes: 'half', mouth: 'pout', ant: 'left' }, JUST_CARDS.sheSays);
   }
 
   /** What she said about the last thing is over. After a while she leans on her hands again. */

@@ -70,7 +70,7 @@ El juego todavía se está armando. A la izquierda, lo que cambia. A la derecha,
 | Los watts, o el número de noches y rondas | los mismos archivos y `launch/devlogs` |
 | Cuánto dura una partida | `page/about`, `page/fields`, `forms/prices`, `launch/press-kit`, `launch/announcement`, `launch/mails`, `launch/posts`, las dos listas, paso 3 |
 | Una regla: qué quiere decir una mentira, el interruptor, el Apagón | `page/short`, `page/short-variants`, `page/about`, `page/fields`, `forms/reviewer-notes`, todo lo de `launch/`, `art/screenshots` |
-| Algo ya no está: Las luces de hoy, las noches sin fin, la boca que se dibuja, las siete escenas | `page/about`, `page/fields`, todo `forms/` menos los precios, `art/screenshots`, todo lo de `launch/`, las dos listas, paso 8 |
+| Algo ya no está: Las luces de hoy, las noches sin fin, "Solo cartas", la boca que se dibuja, las siete escenas | `page/about`, `page/fields`, todo `forms/` menos los precios, `art/screenshots`, todo lo de `launch/`, las dos listas, paso 8 |
 | Logros | `page/fields` sección 7, `forms/reviewer-notes`, `launch/press-kit`, las dos listas, paso 7 |
 | Opciones, teclas, opciones de inicio, guardado, conectarse a internet | `page/fields` secciones 7 y 9, `forms/reviewer-notes`, `forms/privacy`, `forms/legal`, `forms/system-requirements`, `forms/ai-notes`, `launch/press-kit`, `launch/posts` número 8 |
 | Algo nuevo que destella, que da miedo o que suena a casino | `forms/content-survey`, `forms/mature`, `forms/reviewer-notes` |

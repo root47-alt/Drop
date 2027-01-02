@@ -2,6 +2,7 @@
 import type { Game } from '../game.ts';
 import { DAILY } from '../content/daily.ts';
 import { RESULT } from '../content/frame.ts';
+import { JUST_CARDS } from '../content/justcards.ts';
 import { FIRST_RUN_SEED } from '../content/lessons.ts';
 import { endOfTheDemo, isTheEndOfTheDemo } from '../demo.ts';
 import { afterRun, beginRun, closeBooks, counts, doneSince, keepBooks } from '../rules/books.ts';
@@ -14,7 +15,6 @@ import { bringToTheCounter } from '../rules/shop.ts';
 import type { StringId } from '../rules/strings.ts';
 import { lift } from '../scenes/fade.ts';
 import { title } from '../scenes/title.ts';
-import { askForChoice } from './asking.ts';
 import { CardTable } from './cardtable.ts';
 import { showEnding } from './ending.ts';
 import type { BillFacts } from './frame/bill.ts';
@@ -26,7 +26,7 @@ import { showResult } from './result.ts';
 import { showNewGoods, visitShop } from './shop.ts';
 import { startPage } from './start.ts';
 import { startInSteps } from './steps.ts';
-import { isVisitDue, playVisit } from './visit.ts';
+import { hasScenes, isVisitDue, playVisit } from './visit.ts';
 import './table.css';
 
 type Scene = (g: Game) => Promise<void>;
@@ -87,12 +87,12 @@ async function forgetTheRun(g: Game): Promise<void> {
   g.flow(title);
 }
 
-/** ?table=7 starts a run with these cards, with everything in it. ?table=7&start=gossip&tariff=3 chooses the rest. */
+/** ?table=7 starts a run with these cards, with everything in it. ?table=7&start=gossip&tariff=3 chooses the rest, and &cards plays just cards. */
 export function startRun(seed: number): Scene {
   return (g) => {
     const start = (g.q.get('start') ?? FIRST_PLAN.start) as StringId;
     const tariff = Number(g.q.get('tariff') ?? FIRST_PLAN.tariff);
-    return startPlan({ start, tariff }, seed)(g);
+    return startPlan({ start, tariff, justCards: g.q.has('cards') }, seed)(g);
   };
 }
 
@@ -169,7 +169,8 @@ async function playUntilTheEnd(table: CardTable): Promise<void> {
     if (isTheEndOfTheDemo(table.run)) return leave(g, await endOfTheDemo(table), plan);
     takeDeedNotesAway(g);
     const facts = settleUp(table);
-    if (facts.news.ending.isNew && isPlayed(table)) await showEnding(g, facts.news.ending.id);
+    const { ending } = facts.news;
+    if (ending?.isNew && hasScenes(table)) await showEnding(g, ending.id);
     if (g.world.black) void lightUp(table); // somebody gave up, or came back to the bill
     const next = await showResult(table, facts);
     if (next !== 'stay up') return leave(g, next, plan);
@@ -177,10 +178,7 @@ async function playUntilTheEnd(table: CardTable): Promise<void> {
   }
 }
 
-const planOf = ({ start, tariff }: Run): Plan => ({ start, tariff });
-
-/** By a person, not by a robot that has no time for pictures. */
-const isPlayed = ({ choose }: CardTable): boolean => choose === askForChoice;
+const planOf = ({ start, tariff, justCards }: Run): Plan => ({ start, tariff, justCards });
 
 /** Nobody has touched a card tonight. */
 const hasJustBegun = ({ phase, round, table }: Run): boolean =>
@@ -188,7 +186,7 @@ const hasJustBegun = ({ phase, round, table }: Run): boolean =>
 
 export const isOver = ({ phase }: Run): boolean => phase === 'won' || phase === 'lost';
 
-/** Night after night, until one of them is lost for good or she has slept seven times. The demo has four of them. */
+/** Night after night, until one of them is lost for good or she has slept seven times. The demo has four of them, and "Just cards" has no last one. */
 async function playNights(table: CardTable): Promise<void> {
   while (!isOver(table.run) && !isTheEndOfTheDemo(table.run)) {
     if (table.run.phase === 'shop') await visitShop(table);
@@ -202,14 +200,15 @@ function settleUp({ g, run }: CardTable): BillFacts {
   const { profile, news } = afterRun(before, run);
   g.data.profile = profile;
   if (run.phase === 'lost') g.data.table = null;
-  if (news.ending.isNew) keepOnThePhoto(g, news.ending.id);
+  if (news.ending?.isNew) keepOnThePhoto(g, news.ending.id);
   g.store();
   return { run, news, foot: footOfTheBill(g, before), isOfTheDay: !!before.running?.plan.day };
 }
 
-/** The last lines of the bill: what this try at the run of the day was worth, or how many runs were won in a row. */
+/** The last lines of the bill: what this try at the run of the day was worth, or how many runs were won in a row. With just cards they lead to the stamp. */
 function footOfTheBill(g: Game, { running }: Profile): string[] {
   const { streak, days } = g.data.profile;
+  if (running?.plan.justCards) return [g.tr(JUST_CARDS.litUp)];
   if (running?.isPractice) return [g.tr(RESULT.practice)];
   if (!running?.plan.day) return streak > 1 ? [g.tr(RESULT.inARow, { n: streak })] : [];
   const inARow = daysInARow(days, running.plan.day);

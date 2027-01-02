@@ -5,7 +5,7 @@ import { CAN_BE_WON, STRINGS_HERE } from '../edition.ts';
 import type { Key } from '../engine/input.ts';
 import type { Game } from '../game.ts';
 import { goalsOf, type Goal } from '../rules/goals.ts';
-import { hardestOpenTariff, rangeOf, type Plan } from '../rules/profile.ts';
+import { hardestOpenTariff, mayPlayJustCards, rangeOf, type Plan } from '../rules/profile.ts';
 import type { StringId } from '../rules/strings.ts';
 import { HARDEST_TARIFF } from '../rules/tariffs.ts';
 import { title } from '../scenes/title.ts';
@@ -21,6 +21,7 @@ import { FrameSounds } from './frame/sounds.ts';
 import { flipTheSwitch, setTheScene } from './start/beforearun.ts';
 import { TariffDial } from './start/dial.ts';
 import { LightSwitch } from './start/lightswitch.ts';
+import { ModeTags, type Mode } from './start/modes.ts';
 import { mayStartAnew, noteAboutOldRun } from './start/oldrun.ts';
 import { HerOpinion } from './start/opinion.ts';
 import { Slip } from './start/slip.ts';
@@ -35,7 +36,7 @@ export async function startPage(g: Game): Promise<void> {
   g.flow(plan ? startPlan(plan) : (game) => title(game, 'play'));
 }
 
-/** The question stands beside the list of goals, not below it. */
+/** Where nobody can win, there is only one way to play. Then a question stands in the corner, beside the list of goals and not below it. */
 const HEADING = { wide: 470, high: 66 };
 /** The list of goals ends above the slip. */
 const GOALS_HIGH = 690;
@@ -59,8 +60,10 @@ class StartPage {
   private readonly hardest: number;
   private readonly goals: readonly Goal[];
   private readonly toDo: HTMLElement | null;
+  private readonly modes: ModeTags | null;
   private start: StringId;
   private tariff: number;
+  private mode: Mode;
 
   constructor(private readonly g: Game) {
     const { profile } = g.data;
@@ -73,6 +76,9 @@ class StartPage {
     this.goals = goalsOf(profile, null);
     this.start = profile.plan.start;
     this.tariff = Math.min(profile.plan.tariff, this.hardest);
+    const mayChoose = mayPlayJustCards(profile);
+    this.mode = mayChoose && profile.plan.justCards ? 'just cards' : 'week';
+    this.modes = CAN_BE_WON ? new ModeTags(g, mayChoose, (mode) => this.turnToMode(mode)) : null;
     this.slip = new Slip(g);
     this.lights = new LightSwitch(g.tr(START.lightsOn), () => void this.begin());
     this.rows = this.hangUpTheStrings();
@@ -80,7 +86,7 @@ class StartPage {
     setTheScene(g, this.sounds);
     this.root.append(
       drawnCurtain(),
-      h('h1', null, lettering(g.tr(START.heading), 4)),
+      this.modes?.el ?? this.question(),
       ...this.linesOnTheCurtain(),
       this.moth,
       btn(g.tr(START.back), () => this.goBack(), { seed: 8, cls: 'st-back', go: 'title', key: 'back' }),
@@ -92,7 +98,8 @@ class StartPage {
       ...keysToPress(!!this.dial),
     );
     g.ui.hud.append(this.root);
-    snug(this.root.querySelector('h1')!, HEADING.high, HEADING.wide);
+    const question = this.root.querySelector('h1');
+    if (question) snug(question, HEADING.high, HEADING.wide);
     if (this.toDo) fitGoals(this.toDo, GOALS_HIGH);
     this.nav = new Nav(g, this.root, {
       bare: true,
@@ -100,11 +107,16 @@ class StartPage {
       back: () => this.goBack(),
       escape: true,
       key: (key) => this.press(key),
+      turn: this.modes ? () => this.turnToMode(this.mode === 'week' ? 'just cards' : 'week') : undefined,
     });
     this.show();
   }
 
   // ------------------------------------------------------------------ the picture
+
+  private question(): HTMLElement {
+    return h('h1', null, lettering(this.g.tr(START.heading), 4));
+  }
 
   /** Those that are yours, and those that something on your list brings. Every string has its own place. */
   private hangUpTheStrings(): StringRow[] {
@@ -129,7 +141,11 @@ class StartPage {
   private show(): void {
     const { start, tariff, chosenRow } = this;
     const nth = STRINGS_HERE.indexOf(start);
-    for (const row of this.rows) row.setChosen(row === chosenRow);
+    for (const row of this.rows) {
+      row.setChosen(row === chosenRow);
+      row.showBest(this.mode);
+    }
+    this.modes?.mark(this.mode);
     this.moth.style.transform = `translate(${MOTH.x}px, ${MOTH.y + nth * ROW_HEIGHT}px) rotate(14deg)`;
     this.lights.setLocked(!chosenRow.isOpen);
     if (chosenRow.isOpen) this.slip.show(start, tariff);
@@ -175,6 +191,22 @@ class StartPage {
     void this.herOpinion.about(start, this.chosenRow.isOpen);
   }
 
+  /** The same strings and tariffs, but the other way to play. The slip says what is different. */
+  private turnToMode(mode: Mode): void {
+    const { profile } = this.g.data;
+    if (mode === 'just cards' && !mayPlayJustCards(profile)) {
+      this.modes!.rattle();
+      this.slip.showLockedMode();
+      return this.sounds.isLocked();
+    }
+    const isNew = mode !== this.mode;
+    this.mode = mode;
+    this.g.snd.sfx('page');
+    this.show();
+    this.slip.showMode(mode);
+    if (isNew && mode === 'just cards') void this.herOpinion.aboutJustCards();
+  }
+
   private turnTo(tariff: number): void {
     if (!this.dial) return;
     if (tariff < 1 || tariff > HARDEST_TARIFF || !this.chosenRow.isOpen) return this.sounds.isLocked();
@@ -201,7 +233,7 @@ class StartPage {
     this.nav.on = false;
     const isSure = await mayStartAnew(g);
     this.nav.on = true;
-    if (isSure) this.answerWith({ start, tariff });
+    if (isSure) this.answerWith({ start, tariff, ...(this.mode === 'just cards' && { justCards: true }) });
   }
 
   private goBack(): void {

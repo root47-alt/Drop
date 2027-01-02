@@ -1,6 +1,7 @@
 /** No fuse left: one lamp after the other goes out while she talks. The last one takes her sentence with it. */
 import { afterRun } from '../../rules/books.ts';
 import type { CardTable } from '../cardtable.ts';
+import { hasScenes } from '../visit.ts';
 
 const HER_FIRST_WORDS_MS = 500;
 const BETWEEN_LAMPS_MS = 190;
@@ -30,9 +31,9 @@ export async function lightsOut(table: CardTable): Promise<void> {
 }
 
 /** The first time, a painting tells the same moment once more (src/table/ending.ts), with her eyes and with the sound. */
-function isPaintedAsWell({ g, run }: CardTable): boolean {
-  const { id, isNew } = afterRun(g.data.profile, run).news.ending;
-  return isNew && id === 'lightsout';
+function isPaintedAsWell(table: CardTable): boolean {
+  const { ending } = afterRun(table.g.data.profile, table.run).news;
+  return hasScenes(table) && !!ending?.isNew && ending.id === 'lightsout';
 }
 
 /** Then it only has to become dark here. After the painting the light comes on again (lightUp in src/table/flow.ts). */

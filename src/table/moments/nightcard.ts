@@ -52,7 +52,7 @@ export async function showNightCard(table: CardTable, run: Run, paid: number): P
       h('div.limit', null, g.tr(TABLE.sheCanTake), limit),
       paid > 0 && h('div.paid', null, `+${paid}`, h('i.jar')),
     ),
-    h('p', null, glue(getLang(), ...story.map((text) => g.tr(text)))),
+    story.length > 0 && h('p', null, glue(getLang(), ...story.map((text) => g.tr(text)))),
   );
   hud.el.append(stroke);
   await pullTheBrush(g, stroke);

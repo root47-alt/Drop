@@ -1,10 +1,11 @@
 /** The page after a run: how far you came, what the run has brought, and the button that everybody presses. */
 import { h } from '../engine/dom.ts';
 import type { Key } from '../engine/input.ts';
+import type { EndingId } from '../rules/endings.ts';
 import { Nav } from '../ui/nav.ts';
 import type { CardTable } from './cardtable.ts';
 import { lookBack } from './ending.ts';
-import { aboutAnotherString, aboutEnding, aboutStayingUp } from './frame/about.ts';
+import { aboutAnotherString, aboutEnding, aboutStayingUp, aboutTheRecord } from './frame/about.ts';
 import { Bill, type BillFacts } from './frame/bill.ts';
 import { clearTheTable } from './frame/cleartable.ts';
 import { Dimmer } from './frame/dimmer.ts';
@@ -109,8 +110,9 @@ class ResultPage {
   private explainEverything(): void {
     const { g } = this.table;
     const { bill, buttons, harvest, facts } = this;
-    bill.photo.addEventListener('click', () => void this.lookBack());
-    this.explain(bill.photo, aboutEnding(g, facts.news.ending.id));
+    const { ending } = facts.news;
+    if (ending) bill.photo.addEventListener('click', () => void this.lookBack(ending.id));
+    this.explain(bill.photo, ending ? aboutEnding(g, ending.id) : aboutTheRecord(g));
     harvest?.stories.forEach((story, nth) => this.explain(harvest.buttons[nth], story));
     if (buttons.stayUp) this.explain(buttons.stayUp, aboutStayingUp(g));
     this.explain(buttons.another, aboutAnotherString(g));
@@ -179,10 +181,10 @@ class ResultPage {
   }
 
   /** A click on the photo leads back into the painting. But nobody misses what is new. */
-  private async lookBack(): Promise<void> {
+  private async lookBack(id: EndingId): Promise<void> {
     if (this.hurry()) return;
     await this.finish();
-    await lookBack(this.table.g, this.facts.news.ending.id);
+    await lookBack(this.table.g, id);
     if (this.isWon) this.sounds.sheSleeps();
     else this.sounds.sheGrins();
   }

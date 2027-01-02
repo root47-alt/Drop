@@ -31,7 +31,7 @@ A card game in which you follow the liar.
 | Languages | English and Latin American Spanish. Nobody speaks out loud. She hums |
 | One run | Seven nights, about half an hour |
 | What is in it | 71 lamps, 12 tricks, 8 stickers, 16 house rules, 14 endings |
-| For another run | 7 strings of lights to start with, 8 tariffs (the levels of difficulty), endless nights after the seventh |
+| For another run | 7 strings of lights to start with, 8 tariffs (the levels of difficulty), endless nights after the seventh, and "Just cards": no scenes, no endings, no last night |
 | To unlock | 40 deeds. Each one opens a lamp, a trick or a string |
 | Once a day | Tonight's string: the same cards for everybody |
 | Achievements | 54 |

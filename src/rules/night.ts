@@ -60,9 +60,13 @@ export const ROUNDS_IN_A_HURRY = 3;
 export const usualRounds = ({ start, tariff }: Run): number =>
   (stringKind(start).rounds ?? ROUNDS) - termsOf(tariff).roundsLess;
 
-const LAST_NIGHT = NIGHTS - 1;
-export const isLastNight = (run: Run): boolean => run.night === LAST_NIGHT;
-const daringPays = (night: number): boolean => night >= FIRST_NIGHT_THAT_PAYS && night !== LAST_NIGHT;
+/** Counted from 0, like all nights. */
+const LAST_OF_THE_WEEK = NIGHTS - 1;
+/** After it the run is won. "Just cards" has none: there she comes back every night. */
+const isLast = ({ justCards }: Run, night: number): boolean => !justCards && night === LAST_OF_THE_WEEK;
+export const isLastNight = (run: Run): boolean => isLast(run, run.night);
+const daringPays = (run: Run, night: number): boolean =>
+  night >= FIRST_NIGHT_THAT_PAYS && !isLast(run, night);
 
 /** The night that comes after this shop. */
 export const nightAfterTheShop = (run: Run): number => (run.again ? run.night : run.night + 1);
@@ -73,13 +77,13 @@ export const limitWith = (run: Run, rules: readonly HouseRuleId[]): number =>
 
 /** Dust for daring to choose these house rules in this shop. */
 export const dustWith = (run: Run, rules: readonly HouseRuleId[]): number =>
-  !run.again && daringPays(nightAfterTheShop(run)) ? payFor(rules) : 0;
+  !run.again && daringPays(run, nightAfterTheShop(run)) ? payFor(rules) : 0;
 
 function limitOf(run: Run, night: number, rules: readonly HouseRuleId[]): number {
-  const inTheWeek = LIMITS[Math.min(night, LAST_NIGHT)];
-  const beyond = ENDLESS_GROWTH ** Math.max(0, night - LAST_NIGHT);
+  const inTheWeek = LIMITS[Math.min(night, LAST_OF_THE_WEEK)];
+  const beyond = ENDLESS_GROWTH ** Math.max(0, night - LAST_OF_THE_WEEK);
   const nastiness = rules.reduce((factor, id) => factor * (houseRule(id).limit ?? 1), 1);
-  const daring = daringPays(night) ? 1 : 1 - WEAKER_FOR_EVERY_DUST * payFor(rules);
+  const daring = daringPays(run, night) ? 1 : 1 - WEAKER_FOR_EVERY_DUST * payFor(rules);
   const start = stringKind(run.start).limit ?? 1;
   return roundly(inTheWeek * beyond * nastiness * daring * start * termsOf(run.tariff).limit);
 }
@@ -97,7 +101,7 @@ function roundly(watts: number): number {
 
 export function startNight(session: Session): void {
   const { run, tell } = session;
-  const paid = !run.again && daringPays(run.night) ? payFor(run.tomorrow) : 0;
+  const paid = !run.again && daringPays(run, run.night) ? payFor(run.tomorrow) : 0;
   run.dust += paid;
   if (paid) run.stats.paidNotes++;
   run.shop = null;
@@ -171,13 +175,15 @@ function sheFlops(session: Session): void {
   countVictory(run, overload, unusedRounds);
   fire(session, 'flop', { roundsLeft: unusedRounds });
   tell({ type: 'she flops', overload, dust, sentences: sentencesFor(overload) });
-  if (isLastNight(run)) {
-    run.phase = 'won';
-    run.stats.won = true;
-    tell({ type: 'won' });
-    return;
-  }
-  openShop(session);
+  if (run.night === LAST_OF_THE_WEEK) winTheWeek(session);
+  if (run.phase !== 'won') openShop(session);
+}
+
+/** She has slept for the seventh time. Usually that is the end of it, and you decide whether you stay up. */
+function winTheWeek({ run, tell }: Session): void {
+  run.stats.won = true;
+  if (!run.justCards) run.phase = 'won';
+  tell({ type: 'won' });
 }
 
 function countVictory(run: Run, overload: number, unusedRounds: number): void {

@@ -223,6 +223,8 @@ export interface Run {
   gaveUp?: boolean;
   /** The very first run of a player. On its first night she has not learned to lie yet, only her mouth can. */
   gentle?: boolean;
+  /** Only the game: no scenes, no ending and no last night. She comes back every night until she wins. */
+  justCards?: boolean;
   /** From 0 on. The week has seven nights, after that it goes on for as long as you can. */
   night: number;
   /** She stayed sober and comes again: the next night is this one once more. */

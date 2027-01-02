@@ -40,6 +40,7 @@ Se contaron en los archivos del juego el 28 de diciembre de 2026.
 | Le dibujas una boca nueva y la usa hasta que termina la semana | `src/content/visits.ts`, cuarta noche. La escena sale una sola vez, la primera vez que llegas ahí. Después le puedes dibujar otra cuando quieras, en la colección, y dejarle una puesta para siempre |
 | Todo lo que dice dormida es verdad | 109 frases en `src/content/mumbles.ts`, escritas con esa regla |
 | Las luces de hoy: las mismas cartas para todo el mundo, una vez al día | `src/rules/daily.ts`. Las cartas salen de la fecha, y solo cuenta el primer intento |
+| Solo cartas: sin escenas, sin finales y sin última noche | se abre con la primera semana ganada. `docs/GAME.md`; los sellos del recibo están en `src/rules/ranks.ts` |
 | Nadie te apura | en las reglas no hay ningún reloj, cada decisión espera |
 | Tiene 26 años | su credencial en la primera escena, `src/content/idcard.ts` |
 | Toda la música se hizo para este juego | `docs/AUDIO.md` |
@@ -74,7 +75,7 @@ Edit Store Page > Basic Info > Tags > Tag Wizard. Ponlas en este orden. Las prim
 | 3 | Estrategia (Strategy) | Contar, parar a tiempo, colgar las lámparas en buen orden. |
 | 4 | Comedia (Comedy) | Lo que promete la página. Muchos juegos parecidos se venden como terror; este no. |
 | 5 | Anime | Es lo que se ve en la primera imagen. |
-| 6 | Rejugabilidad (Replay Value) | Partidas, 40 hazañas, 8 tarifas, noches sin fin. |
+| 6 | Rejugabilidad (Replay Value) | Partidas, 40 hazañas, 8 tarifas, noches sin fin, un modo de solo cartas. |
 | 7 | Adorables (Cute) | Ella lo es, mientras la luz esté prendida. |
 | 8 | Por turnos (Turn-Based) | Nada se mueve hasta que tú decides. |
 | 9 | Finales múltiples (Multiple Endings) | Son 14, uno al final de cada partida. |

@@ -244,7 +244,7 @@ The technical guide, [`steam/README.md`](../README.md), has every box and every 
 
 The first four nights of a run, as often as you like, with the lamps that are there from the start. The fourth night begins with the scene in which you draw her a new mouth. When that night is over, the demo ends, and she keeps the mouth.
 
-The mouth, everything you unlocked and the run itself move into the full game, on the same computer: it goes on with night five. Not in the demo: achievements, Tonight's string, endless nights. Four nights take about fifteen minutes. Robots have measured that, not people.
+The mouth, everything you unlocked and the run itself move into the full game, on the same computer: it goes on with night five. Not in the demo: achievements, Tonight's string, endless nights, "Just cards". Four nights take about fifteen minutes. Robots have measured that, not people.
 
 ### 8b. Hand it in
 

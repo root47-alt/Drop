@@ -2,15 +2,18 @@
 import { ENDING_WORDS } from '../../content/endinglines.ts';
 import { RESULT } from '../../content/frame.ts';
 import { h } from '../../engine/dom.ts';
+import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
-import type { News } from '../../rules/books.ts';
+import { lastNightOf, type News } from '../../rules/books.ts';
 import type { Run } from '../../rules/model.ts';
+import { rankOf } from '../../rules/ranks.ts';
 import { snug } from '../../ui/loud.ts';
 import { mouthOf } from '../hermouth.ts';
 import { inWatts } from '../numbers.ts';
 import { headOf, liesOf, LOST_RED, nightsOf } from './billparts.ts';
 import { clippedPhoto } from './endingphoto.ts';
 import { onPaper } from './onpaper.ts';
+import { recordCard } from './recordcard.ts';
 import type { FrameSounds } from './sounds.ts';
 import { press, stampMark, tighten } from './stamp.ts';
 import './bill.css';
@@ -30,13 +33,13 @@ const COUNTING = 700;
 /** These sentences become smaller rather than longer, or there would be no room for the stamp. */
 const ONE_LINE = 40;
 
-/** The name of the ending. A long one gets smaller letters and two lines. All of it stays on the paper. */
+/** The name of the ending, or what was lit up. A long one gets smaller letters and two lines. All of it stays on the paper. */
 const STAMP = { size: 62, turn: -4, seed: 3 };
 const STAMP_HIGH = 100;
 
 export class Bill {
   readonly el = h('div.fr-bill');
-  /** The picture in which the run has ended. */
+  /** The picture in which the run has ended. With just cards it is a card with this player's record. */
   readonly photo: HTMLElement;
   private readonly watts = h('b');
   private readonly unit = h('u');
@@ -55,9 +58,17 @@ export class Bill {
       liesOf(g, run, news.fooled),
       foot.length ? h('footer', null, ...foot.map((line) => h('p.one-line', null, line))) : null,
     ].filter((line) => line !== null);
-    this.photo = clippedPhoto(news.ending.id, mouthOf(g));
+    this.photo = news.ending
+      ? clippedPhoto(news.ending.id, mouthOf(g))
+      : recordCard(g, g.data.profile.bestNight, news.records.includes('night'));
     this.el.append(...this.lines, this.photo);
     onPaper(this.el, { seed: 14, torn: 'b', drop: 12, line: 5 });
+  }
+
+  /** What the stamp says. */
+  private get verdict(): T {
+    const { run, news } = this.facts;
+    return news.ending ? ENDING_WORDS[news.ending.id].name : rankOf(lastNightOf(run)).name;
   }
 
   /** It is printed line by line, the big number runs up, a photo is clipped to it, and the stamp comes down. */
@@ -118,9 +129,9 @@ export class Bill {
 
   private stamp(): void {
     const { g, sounds, facts } = this;
-    const { name } = ENDING_WORDS[facts.news.ending.id];
-    const colour = facts.run.phase === 'won' ? WON_VIOLET : LOST_RED;
-    const mark = stampMark(g.tr(name), { ...STAMP, colour });
+    // A rank is something to be proud of, also if she has won.
+    const colour = facts.run.phase === 'won' || !facts.news.ending ? WON_VIOLET : LOST_RED;
+    const mark = stampMark(g.tr(this.verdict), { ...STAMP, colour });
     mark.classList.add('fr-verdict');
     this.el.append(mark);
     snug(mark, STAMP_HIGH);

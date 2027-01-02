@@ -12,6 +12,7 @@ import { askForChoice } from './asking.ts';
 import type { CardTable } from './cardtable.ts';
 import { wearThisWeek } from './hermouth.ts';
 import { lookItUp } from './pause/howto.ts';
+import { wantsScenes } from './scenes.ts';
 
 /** Between the cold green of moonlight (1) and the warm one of lamps (0). */
 const USUAL_COLOUR = 0.5;
@@ -22,9 +23,13 @@ const SEAT = { x: 0, y: 85, zoom: 0.87 } as const;
 /** This is what stands in the save as soon as a scene has been seen, or skipped. */
 const seen = (night: number): string => `visit.${night}`;
 
-/** A robot has no time for this. */
-export const isVisitDue = ({ g, choose }: CardTable, night: number): boolean =>
-  night in VISITS && choose === askForChoice && !g.data.taught.includes(seen(night));
+/** Not for robots, and not where only the cards count. */
+export const isVisitDue = (table: CardTable, night: number): boolean =>
+  night in VISITS && hasScenes(table) && !table.g.data.taught.includes(seen(night));
+
+/** A robot has no time for them. */
+export const hasScenes = ({ g, run, choose }: CardTable): boolean =>
+  choose === askForChoice && wantsScenes(run, g.data.settings);
 
 /** Begins and ends in the dark. A click on the button in the corner breaks it off at once. */
 export async function playVisit(table: CardTable, night: number): Promise<void> {

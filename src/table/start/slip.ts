@@ -1,13 +1,16 @@
 /** The paper of the start page: what hangs on the chosen string, and what the chosen tariff adds. */
 import { FOUR_NIGHTS } from '../../content/demo.ts';
 import { START } from '../../content/frame.ts';
+import { JUST_CARDS } from '../../content/justcards.ts';
 import { CAN_BE_WON } from '../../edition.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { DEEDS } from '../../rules/deeds.ts';
+import { nextRank } from '../../rules/ranks.ts';
 import { stringKind, type StringId } from '../../rules/strings.ts';
 import { TARIFFS } from '../../rules/tariffs.ts';
 import { PaperSlip } from '../frame/paperslip.ts';
+import type { Mode } from './modes.ts';
 
 export class Slip extends PaperSlip {
   constructor(private readonly g: Game) {
@@ -44,6 +47,29 @@ export class Slip extends PaperSlip {
     this.write(...this.about(start), this.nameOf(tariff), h('p.fr-red', null, how));
   }
 
+  /** Somebody has turned to the other tag: what is different there. */
+  showMode(mode: Mode): void {
+    const { g } = this;
+    if (mode === 'week')
+      return this.write(h('h2', null, g.tr(JUST_CARDS.week)), h('p', null, g.tr(JUST_CARDS.whatTheWeekIs)));
+    const farthest = g.data.profile.bestNight;
+    this.write(
+      ...this.aboutJustCards(),
+      h('h3', null, `${g.tr(JUST_CARDS.farthest)}: ${farthest}`),
+      h('p', null, whatIsNext(g, farthest)),
+    );
+  }
+
+  /** "Just cards" opens with the first week that is won. */
+  showLockedMode(): void {
+    this.write(...this.aboutJustCards(), h('p.fr-red', null, this.g.tr(JUST_CARDS.opens)));
+  }
+
+  private aboutJustCards(): HTMLElement[] {
+    const { g } = this;
+    return [h('h2', null, g.tr(JUST_CARDS.name)), h('p', null, g.tr(JUST_CARDS.what)), h('hr')];
+  }
+
   private about(start: StringId): HTMLElement[] {
     const { name, text } = stringKind(start);
     return [h('h2', null, this.g.tr(name)), h('p', null, this.g.tr(text)), h('hr')];
@@ -52,4 +78,11 @@ export class Slip extends PaperSlip {
   private nameOf(tariff: number): HTMLElement {
     return h('h3', null, this.g.tr(START.tariff, { n: tariff }));
   }
+}
+
+/** What a run lights up that goes farther than all the others so far. */
+export function whatIsNext(g: Game, farthest: number): string {
+  const next = nextRank(farthest);
+  if (!next) return g.tr(JUST_CARDS.nothingBigger);
+  return `${g.tr(JUST_CARDS.next, { n: next.from })} ${g.tr(next.name)}`;
 }

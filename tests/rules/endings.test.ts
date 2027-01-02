@@ -131,7 +131,7 @@ describe('the picture in the books', () => {
   it('stays the same for whoever leaves a won run and comes back to it', () => {
     const won = ended(7, 'won', EIGHT);
     const { profile, news } = afterRun(newProfile(), won);
-    expect(news.ending.id).toBe('winner');
+    expect(news.ending?.id).toBe('winner');
     expect(afterRun(profile, won).news.ending).toEqual({ id: 'winner', isNew: false });
   });
 
@@ -139,7 +139,7 @@ describe('the picture in the books', () => {
     const once = afterRun(newProfile(), ended(7, 'won', EIGHT)).profile;
     expect(once.earned).toEqual(['wrapped']);
     const lost = afterRun({ ...once, running: null }, ended(4, 'lost'));
-    expect(lost.news.ending.id).toBe('lightsout');
+    expect(lost.news.ending?.id).toBe('lightsout');
     const twice = afterRun(lost.profile, ended(7, 'won'));
     expect(twice.news.ending).toEqual({ id: 'wrapped', isNew: true });
     expect(twice.profile.earned).toEqual([]);

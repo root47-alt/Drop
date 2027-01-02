@@ -1,0 +1,60 @@
+/* The two tags in the upper left corner of the page before a run. */
+.mo {
+  position: absolute;
+  left: 44px;
+  top: 2px;
+  display: flex;
+  align-items: flex-start;
+}
+.mo-tag {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 96px;
+  padding: 14px 26px 10px 46px;
+  background: 0 0 / 100% 100% no-repeat;
+  color: #3c2a63;
+  font: 400 44px/1 var(--num);
+  white-space: nowrap;
+  transition: translate 0.16s cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.mo-tag b {
+  font-weight: 400;
+}
+/* The drawing of a paper is a little smaller than its box, so the boxes may overlap. */
+.mo-tag + .mo-tag {
+  margin-left: -10px;
+}
+.mo-tag:nth-of-type(odd) {
+  rotate: -1.2deg;
+}
+.mo-tag:nth-of-type(even) {
+  rotate: 1deg;
+}
+.mo-tag.open {
+  color: #17101f;
+  translate: 0 8px;
+}
+/* It holds the corner of the paper and leaves the name alone. */
+.mo-peg {
+  position: absolute;
+  left: -2px;
+  top: -40px;
+  width: 60px;
+  scale: 0.66;
+}
+.mo-tag .sr-lock {
+  scale: 0.72;
+  margin: -12px -10px 0 -8px;
+}
+.mo .kc {
+  position: absolute;
+  left: -34px;
+  top: 30px;
+}
+.mo .mo-tag + .kc {
+  position: static;
+  margin: 30px 0 0 8px;
+}

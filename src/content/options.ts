@@ -23,11 +23,13 @@ export const OPTIONS = {
   /** Beside the key that hurries everything along while it is held. */
   hurry: t('Hold it down and she hurries.', 'Déjalo presionado y se apura.'),
 
-  // ---- the four switches
+  // ---- the five switches
   flashes: t('Flashes', 'Destellos'),
   shake: t('Screen shake', 'Sacudidas de pantalla'),
   goesOnByItself: t('Text goes on by itself', 'El texto avanza solo'),
   fullScreen: t('Full screen', 'Pantalla completa'),
+  /** Off: she just comes in and deals, and after a run one sees the bill at once. */
+  scenes: t('Scenes and endings', 'Escenas y finales'),
 
   // ---- the save file goes away, after two questions
   erase: t('Erase everything', 'Borrar todo'),

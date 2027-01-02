@@ -16,6 +16,7 @@ import type { Event, Part, Run } from './model.ts';
 import {
   hardestOpenTariff,
   hasWonWith,
+  mayPlayJustCards,
   noOneFooled,
   openedBy,
   type Best,
@@ -42,7 +43,8 @@ export interface NextGoal extends Goal {
 
 /** What the page after a run has to tell. */
 export interface News {
-  ending: Ended;
+  /** Null: where nothing counts but the cards, there are no endings. */
+  ending: Ended | null;
   /** What this run has brought: the deeds in the order in which they were done, each with its lamp, trick or string. */
   arrived: Reward[];
   /** What there is to do from now on. */
@@ -51,6 +53,8 @@ export interface News {
   nearly: Goal | null;
   /** A tariff that has just opened. */
   tariff: number | null;
+  /** From now on this player may play just cards. */
+  opensJustCards: boolean;
   /** The first run that this player has won with its tariff. */
   isFirstWin: boolean;
   /** Records of this player that fell in this run. */
@@ -86,8 +90,8 @@ export function beginRun(profile: Profile, plan: Plan): Profile {
 }
 
 /** Goes on with the notes about a run. For a run that has none, or older ones, whatever is missing begins here. */
-function runningOf(profile: Profile, { start, tariff }: Run): Running {
-  const plan = profile.running?.plan ?? { start, tariff };
+function runningOf(profile: Profile, { start, tariff, justCards }: Run): Running {
+  const plan = profile.running?.plan ?? { start, tariff, justCards };
   return { ...newRunning(plan, goalsFor(profile, plan)), ...profile.running };
 }
 
@@ -97,6 +101,7 @@ function runningOf(profile: Profile, { start, tariff }: Run): Running {
 export function keepBooks(before: Profile, run: Run, events: readonly Event[] = []): Profile {
   const profile = structuredClone(before);
   const running = (profile.running = runningOf(profile, run));
+  if (events.some(({ type }) => type === 'won')) running.wonWith = lampsOf(run);
   noteThings(profile, running, run);
   noteLiars(running, events);
   profile.nightsWon += events.filter(({ type }) => type === 'she flops').length;
@@ -118,10 +123,11 @@ function noteDeeds(profile: Profile, running: Running, deeds: readonly DeedId[])
 /** What was done between two states of the same books, in the order in which it happened. */
 export const doneSince = (before: Profile, { deeds }: Profile): DeedId[] => deeds.slice(before.deeds.length);
 
+const lampsOf = ({ sockets }: Run): LampId[] => sockets.flatMap((lamp) => (lamp ? [lamp.id] : []));
+
 function noteThings(profile: Profile, running: Running, run: Run): void {
-  const lamps = run.sockets.flatMap((lamp) => (lamp ? [lamp.id] : []));
   const stickers = run.pictures.flatMap(({ sticker }) => (sticker ? [sticker] : []));
-  running.firsts.push(...own(profile.lamps, lamps));
+  running.firsts.push(...own(profile.lamps, lampsOf(run)));
   own(profile.tricks, run.tricks);
   own(profile.stickers, stickers);
   if (run.shop) {
@@ -176,11 +182,12 @@ export function afterRun(before: Profile, run: Run): { profile: Profile; news: N
   const running = profile.running!;
   const [wasOpen, isOpen] = [before, profile].map(hardestOpenTariff);
   const news: News = {
-    ending: noteEnding(profile, running, run),
+    ending: run.justCards ? null : noteEnding(profile, running, run),
     arrived: running.done.map(rewardOf),
     goals: goalsOf(profile, null).map((goal) => ({ ...goal, isNew: !running.goals.includes(goal.deed) })),
     nearly: nearestGoal(goalsOf(profile, run)),
     tariff: isOpen > wasOpen ? isOpen : null,
+    opensJustCards: mayPlayJustCards(profile) && !mayPlayJustCards(before),
     isFirstWin: hasWonWith(profile, run.tariff) && !hasWonWith(before, run.tariff),
     records: recordsOf(before, profile),
     firsts: running.firsts,
@@ -218,7 +225,7 @@ export function closeBooks(before: Profile, run: Run): Profile {
   noteRecords(profile, run);
   // The run of the day is a world of its own: it opens no tariff, and the start page knows nothing of it.
   if (!plan.day) noteBest(profile, run, !running.counted);
-  if (!running.counted) countRun(profile, run);
+  if (!running.counted) countRun(profile, run, running.wonWith);
   running.counted = true;
   return profile;
 }
@@ -229,20 +236,21 @@ function noteFullGoals(profile: Profile, running: Running): void {
     noteDeeds(profile, running, full);
 }
 
-function countRun(profile: Profile, run: Run): void {
+/** `wonWith`: the lamps that hung there when the week was won. In "Just cards" some of them may be sold since then. */
+function countRun(profile: Profile, run: Run, wonWith = lampsOf(run)): void {
   const { won } = run.stats;
   profile.runs++;
   if (won) {
     profile.wins++;
-    growMoons(profile, run);
+    growMoons(profile, wonWith, run.tariff);
   }
   profile.streak = won ? profile.streak + 1 : 0;
   profile.longestStreak = Math.max(profile.longestStreak, profile.streak);
 }
 
 /** Every lamp on the string remembers the hardest tariff it has won with. */
-function growMoons({ moons }: Profile, { sockets, tariff }: Run): void {
-  for (const lamp of sockets) if (lamp) moons[lamp.id] = Math.max(tariff, moons[lamp.id] ?? 0);
+function growMoons({ moons }: Profile, lamps: readonly LampId[], tariff: number): void {
+  for (const id of lamps) moons[id] = Math.max(tariff, moons[id] ?? 0);
 }
 
 const hasMoons = ({ moons }: Profile): boolean => Object.keys(moons).length > 0;

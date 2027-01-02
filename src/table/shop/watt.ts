@@ -63,7 +63,8 @@ export class Watt {
   welcomes(): void {
     const { g, run } = this;
     if (run.again) this.say(this.oneOf('sober', SOBER_LINES));
-    else if (run.night === NIGHTS - 2) this.say(this.oneOf('last evening', LAST_EVENING_LINES));
+    else if (run.night === NIGHTS - 2 && !run.justCards)
+      this.say(this.oneOf('last evening', LAST_EVENING_LINES));
     else if (g.first('shop.welcome')) this.say(FIRST_LINE);
     // The light of last night is still in her head.
     else if (run.head >= BRIGHT * run.limit) this.say(this.oneOf('bright', BRIGHT_LINES));

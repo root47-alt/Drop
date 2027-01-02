@@ -23,6 +23,8 @@ export interface Settings {
   flash: boolean;
   full: boolean;
   auto: boolean;
+  /** How she comes in, and how it ends. Without them one goes straight on to the cards. */
+  scenes: boolean;
 }
 
 /** A mouth that she wears at the card table, for one run or for good. `mouth: null` is her own lipstick, chosen for good. */
@@ -66,6 +68,7 @@ const newSave = (): SaveData => ({
     flash: true,
     full: false,
     auto: false,
+    scenes: true,
   },
   table: null,
   waiting: null,

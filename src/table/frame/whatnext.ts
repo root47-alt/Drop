@@ -110,25 +110,24 @@ export class WhatNext {
     return goalLine(g, goal, remark ? g.tr(REMARKS[remark]) : '');
   }
 
-  /**
-   * After she has taken your lamps: what a brighter ending takes. And whoever has done everything plays for the last
-   * pictures and for the moons.
-   */
-  private lastLines({ ending, goals }: News, aims: readonly Aim[]): HTMLElement[] {
+  /** Whoever has done everything plays for the last pictures and for the moons. */
+  private lastLines(news: News, aims: readonly Aim[]): HTMLElement[] {
+    const isDone = !news.goals.length;
+    const lines = [this.nextPicture(news, aims), isDone && this.moonLine()].filter((line) => !!line);
+    for (const line of lines) line.classList.add('wn-last');
+    return lines;
+  }
+
+  /** After she has taken your lamps: what a brighter ending takes. */
+  private nextPicture({ ending, goals }: News, aims: readonly Aim[]): HTMLElement | null {
+    if (!ending) return null;
     const { profile } = this.g.data;
     const isDark = endingKind(ending.id).after === 'lost';
+    if (!isDark && goals.length) return null;
     const picture = profile.endings.includes('winner') ? nextPicture(profile) : 'winner';
     // "Win a run." may be a goal as well, and nobody needs to read it twice.
     const isSaid = picture === 'winner' && aims.some(({ deed }) => deed === 'win');
-    const lines = [
-      picture &&
-        !isSaid &&
-        (isDark || !goals.length) &&
-        this.pictureLine(picture, isDark ? BILL.brighter : BILL.another),
-      !goals.length && this.moonLine(),
-    ].filter((line) => !!line);
-    for (const line of lines) line.classList.add('wn-last');
-    return lines;
+    return picture && !isSaid ? this.pictureLine(picture, isDark ? BILL.brighter : BILL.another) : null;
   }
 
   /** Where nobody can win, there are no brighter endings and no moons either. */

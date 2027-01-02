@@ -36,6 +36,8 @@ export interface Plan {
   tariff: number;
   /** For the run of the day: which day, as 2026-12-27. */
   day?: string;
+  /** No scenes, no ending and no last night. */
+  justCards?: boolean;
 }
 
 /** The run on the table, as far as the rules do not know about it. */
@@ -53,6 +55,8 @@ export interface Running {
   fooled: Record<Part, number>;
   /** It was won and stands in the books. What comes now is only for the records. */
   counted: boolean;
+  /** The lamps that hung on the string when the week was won. */
+  wonWith?: LampId[];
   /** The picture it was won in. */
   wonIn?: EndingId;
 }
@@ -155,6 +159,7 @@ export function completeRunning(saved: Running): Running {
   if (running.goals) running.goals = running.goals.filter(isDeed);
   if (running.done) running.done = running.done.filter(isDeed);
   if (running.firsts) running.firsts = running.firsts.filter((id) => LAMP_IDS.includes(id));
+  if (running.wonWith) running.wonWith = running.wonWith.filter((id) => LAMP_IDS.includes(id));
   if (running.wonIn && !ENDING_IDS.includes(running.wonIn)) delete running.wonIn;
   return running;
 }
@@ -180,6 +185,9 @@ function rangeWhere(isThere: (kind: { deed?: DeedId }) => boolean): Range {
     strings: STRING_IDS.filter((id) => isThere(stringKind(id))),
   };
 }
+
+/** "Just cards" opens with the first week that is won: whoever wants to see how it ends has seen it then. */
+export const mayPlayJustCards = ({ wins }: Profile): boolean => wins > 0;
 
 /** With whatever string. */
 export const hasWonWith = ({ best }: Profile, tariff: number): boolean =>
@@ -207,6 +215,10 @@ export function bestWith(profile: Profile, start: StringId): (Best & { tariff: n
   );
   return results[0] ?? null;
 }
+
+/** The last night that this player has reached with this string, on whatever tariff. 0: it was never lit. */
+export const farthestWith = ({ best }: Profile, start: StringId): number =>
+  Math.max(0, ...Object.values(best[start] ?? {}).map(({ night }) => night));
 
 /** Lamps that this player has got since the last visit to the collection. */
 export const newOnTheWall = ({ lamps, admired }: Profile): LampId[] =>

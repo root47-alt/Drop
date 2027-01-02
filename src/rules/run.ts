@@ -45,6 +45,8 @@ export interface RunOptions {
   tricks?: readonly TrickId[];
   /** The very first run of a player. */
   gentle?: boolean;
+  /** No last night: it goes on until she wins. */
+  justCards?: boolean;
 }
 
 /** What a run counts, before anything has happened. */
@@ -81,7 +83,8 @@ export const noStats = (): Stats => ({
 });
 
 export function newRun(seed: number, options: RunOptions = {}, tell: Session['tell'] = () => {}): Run {
-  const { start = 'leftovers', tariff = 1, lamps = LAMP_IDS, tricks = TRICK_IDS, gentle = false } = options;
+  const { start = 'leftovers', tariff = 1, lamps = LAMP_IDS, tricks = TRICK_IDS } = options;
+  const { gentle = false, justCards = false } = options;
   const { lamps: firstLamps, dust = 0, sockets = SOCKETS, stickers = 0 } = stringKind(start);
   const random = randomFrom(seed);
   const run: Run = {
@@ -91,6 +94,7 @@ export function newRun(seed: number, options: RunOptions = {}, tell: Session['te
     start,
     tariff,
     gentle,
+    justCards,
     range: { lamps: lamps.filter((id) => isForSale(id, tariff)), tricks: [...tricks] },
     fresh: { lamps: [], tricks: [] },
     phase: 'card',

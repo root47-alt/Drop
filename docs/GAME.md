@@ -57,10 +57,14 @@ Every lamp on the string that won gets a moon, which grows with the tariff.
 
 **Endless:** after the seventh night you may stay up. She can take twice as much every night, and there are always two house rules at once. Watt now sells **a kiss under glass** (10 dust, 4 more each time): that lamp works twice for good, never goes out, and she can never take it.
 
+**Just cards** is for everybody who only wants to play (`run.justCards`). It is the second paper tag on the page before a run, and the first week that somebody wins opens it. No scenes, no endings, no story on the night card, and no last night: after the seventh she simply comes back, so Watt's counter opens there as well, and daring notes pay on every evening. Everything else is the same game with the same rules. The run ends when she wins. If it went past the seventh night, it counts as a won run, with a tariff, moons and all (`books.ts`). Instead of an ending the bill carries a stamp that says what all that light was enough for, from ONE ROOM to THE SUN (`ranks.ts`), and a card with the farthest night of this player. Half of the robots that read well come as far as night 9, one in twenty sees night 20.
+
+Whoever wants none of the story from the very beginning switches off "Scenes and endings" in the options. Then a normal week has no scenes either, and after it the bill comes at once. The ending is still noted, and its photo can be looked at from there.
+
 **Tonight's string** is the run of the day: the same cards for everybody on that date, a gentle tariff on Monday and a hard one on Sunday, the hardest under a full moon. Only the first try counts. It opens no tariff and no string.
 
 ## The free demo
-The first four nights, as often as you like, with the same rules: 41 lamps, eight tricks, the first string of lights, the first tariff. It takes about a quarter of an hour (robots at the pace of a person: a newcomer 12 minutes, without reading and without the scenes). What four nights can do is in it: 33 of the 40 deeds and four of the fourteen endings (`src/content/demo.ts`). No Tonight's string, no endless nights, no achievements on Steam.
+The first four nights, as often as you like, with the same rules: 41 lamps, eight tricks, the first string of lights, the first tariff. It takes about a quarter of an hour (robots at the pace of a person: a newcomer 12 minutes, without reading and without the scenes). What four nights can do is in it: 33 of the 40 deeds and four of the fourteen endings (`src/content/demo.ts`). No Tonight's string, no endless nights, no "Just cards", no achievements on Steam.
 
 The fourth night is the one before which the player draws her a mouth. When she falls asleep in it, the demo is over, and she keeps the mouth. The run is not lost: it waits, and so does everything that was unlocked. The full game looks into the demo's folder at its first start and goes on with night five at Watt's counter, with the same lamps (`src/rules/waiting.ts`).
 
@@ -127,7 +131,7 @@ Pure functions and plain data: no graphics, no clock, and all luck comes from `r
 | `sockets.ts`, `flares.ts`, `kisses.ts`, `magic.ts` | Lamps that work, what they answer, her kisses, tricks. |
 | `lamps.ts`, `tricks.ts`, `stickers.ts`, `houserules.ts`, `strings.ts`, `tariffs.ts`, `deeds.ts` | What there is: names, texts, numbers. New things are added here. |
 | `goals.ts`, `profile.ts`, `books.ts` | The six open goals, what a player has earned, and how a run is entered into it while it is played and when it is over. |
-| `endings.ts`, `daily.ts`, `saved.ts` | How a run can end, the run of the day, and which saved run still fits the game. |
+| `endings.ts`, `ranks.ts`, `daily.ts`, `saved.ts` | How a run can end, what it is called in "Just cards", the run of the day, and which saved run still fits the game. |
 
 ### The picture: `src/table/`
 | | |
@@ -151,7 +155,7 @@ Pure functions and plain data: no graphics, no clock, and all luck comes from `r
 | `sounds.ts`, `countersounds.ts`, `nightmusic.ts` | Every sound, named after what happens: see `docs/AUDIO.md`, "The card table". |
 | `testbench.ts` | Switches in the address bar, only while developing. |
 
-Look at it: `?table=7` starts a run with seed 7. `&auto=reader` lets a robot play (`glance`, `blind`), `&until=word` stops it when there is a word to say. `&lamps=disco,siren&night=3&rules=bow&tricks=sugar` puts things on the table.
+Look at it: `?table=7` starts a run with seed 7. `&auto=reader` lets a robot play (`glance`, `blind`), `&until=word` stops it when there is a word to say, and `&cards` plays "Just cards". `&lamps=disco,siren&night=3&rules=bow&tricks=sugar` puts things on the table.
 
 ## How to measure
 `tests/rules/` holds a test for every sentence, `tests/table/` for the numbers that are shown. Whether the game is any good is told by robots. They play whole runs without a picture (`tools/run/`):
@@ -167,6 +171,7 @@ Look at it: `?table=7` starts a run with seed 7. `&auto=reader` lets a robot pla
 Good human players are about as strong as `builder` and `expert`.
 
 - `node tools/run/measure.ts 200 builder expert tariff=3` who wins how often, night by night. `limits=60,240,...` tries other limits, `start=birthday` another string, `measure.ts 400 lamps` compares runs with and without every lamp
+- `node tools/run/farthest.ts 12 builder expert` how far they come in "Just cards"
 - `node tools/run/lamps.ts 40` what every lamp is worth in strings that people really hang up, against a plain bulb (`tariff=4`: some lamps like two house rules every night)
 - `node tools/run/picks.ts 100 builder` which lamps good buyers take when they can pay them, and how often they win with them: is a price right?
 - `node tools/run/strings.ts` searches for strings of lamps that are far too strong

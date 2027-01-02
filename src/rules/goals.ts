@@ -46,9 +46,14 @@ export function nextGoals({ deeds }: Profile): DeedId[] {
   return open.filter((id) => goals.includes(id));
 }
 
-/** What can be done in a run with this plan. In the run of the day every string is there for everybody, so it brings none. */
-export const goalsFor = (profile: Profile, { day }: Plan): DeedId[] =>
-  nextGoals(profile).filter((id) => !day || openedBy(id).strings.length === 0);
+/**
+ * What can be done in a run with this plan. In the run of the day every string is there for everybody, so it brings none.
+ * And where nothing counts but the cards, she says nothing in her sleep.
+ */
+export const goalsFor = (profile: Profile, { day, justCards }: Plan): DeedId[] =>
+  nextGoals(profile)
+    .filter((id) => !day || openedBy(id).strings.length === 0)
+    .filter((id) => !justCards || id !== 'sleepTalk');
 
 /** The goals of the run on the table, with those that are done already. Without a run: the goals of the next one. */
 export function goalsOf(profile: Profile, run: Run | null): Goal[] {

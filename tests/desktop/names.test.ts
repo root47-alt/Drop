@@ -84,7 +84,9 @@ function programWithItsOwnConfig(): (studio: string) => string {
   return (studio) => {
     write('electron/config.cjs', `module.exports = {\n  studio: ${studio},\n};`);
     const program = path.join(copy, 'electron/names.mjs');
-    return spawnSync(process.execPath, [program], { encoding: 'utf8' }).stderr;
+    // On GitHub it speaks another way: there the words have to end up on the page of the run.
+    const env = { ...process.env, GITHUB_ACTIONS: '' };
+    return spawnSync(process.execPath, [program], { encoding: 'utf8', env }).stderr;
   };
 }
 

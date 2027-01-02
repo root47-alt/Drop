@@ -51,9 +51,19 @@ html .tm-options .rush kbd.kc {
 html[data-input='touch'] .tm-options .rush {
   display: none;
 }
+/* Five of them stand side by side, and their names have two or three lines. */
 .tm-options .flips {
   display: flex;
-  margin: 74px 0 0 -14px;
+  justify-content: space-between;
+  width: 872px;
+  margin: 74px 0 0 -44px;
+}
+.tm-options .flips .tm-flip.panel,
+.tm-options .flips .tm-flip.panel .lb {
+  width: 172px;
+}
+.tm-options .flips .tm-flip.panel .lb {
+  font-size: 34px;
 }
 
 /* ---- below: she asks you to leave her voice on, with a kiss ---- */

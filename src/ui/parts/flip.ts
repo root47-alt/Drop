@@ -40,7 +40,7 @@ export function flip(
   };
   if (panel) {
     requestAnimationFrame(() => {
-      if (words.isConnected) snug(words, 120, 214);
+      if (words.isConnected) snug(words, 120, words.clientWidth);
     });
   } else {
     onLeftRight(button, (step) => {
