@@ -149,7 +149,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
     ],
     closer: t(
       'It is dark for one minute. Then you find the switch. There is nothing left for it to switch on.',
-      'Queda oscuro un minuto. Después encuentras el interruptor. Ya no hay nada que prender.',
+      'Todo queda a oscuras un minuto. Después encuentras el interruptor. Ya no hay nada que prender.',
     ),
   },
   // ------------------------------------------------------------------ she sleeps, seven nights in a row
@@ -252,10 +252,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
         ),
       },
       {
-        tell: t(
-          '"Fourteen years," he says. It is nearly a wing.',
-          '"Catorce años", dice. Ya casi es un ala.',
-        ),
+        tell: t('"Thirty years," he says. It is nearly a wing.', '"Treinta años", dice. Ya casi es un ala.'),
       },
     ],
     closer: t('A moth has four.', 'Una polilla tiene cuatro.'),

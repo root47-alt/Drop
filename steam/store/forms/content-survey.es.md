@@ -101,7 +101,7 @@ Leído el 28 de diciembre de 2026 en la carpeta `src/content`, donde están todo
 
 **Inquietantes**
 - visits.ts · Noche 1: "Algo toca el vidrio. Vives en un sexto piso."
-- visits.ts · Noche 4: le pusiste el seguro a la ventana. "Tres golpes muy educados, desde adentro de tu clóset."
+- visits.ts · Noche 4: le pusiste el seguro a la ventana. "Tres golpes muy educados, desde adentro de tu ropero."
 - visits.ts · Noche 5: te cae polvo en el hombro, algo te da palmaditas en la cabeza desde arriba. "...No voltees. Mami está haciendo su ENTRADA." Cuelga del techo, de cabeza, y se cae.
 - visits.ts · Noche 6: se va la luz, una vela de cumpleaños, y una Lumi sin boca que escribe en el polvo.
 - endinglines.ts · Final SIN LUZ: "La frase no vuelve. Dos ojos, sí."
@@ -116,7 +116,7 @@ Leído el 28 de diciembre de 2026 en la carpeta `src/content`, donde están todo
 - endinglines.ts · Final BZZT, después de muchísima luz: "¡BZZT! ¡Mami quedó TOSTADA!" Brilla y está bien.
 - endinglines.ts · Final EJEMPLAR: un museo le manda una polilla chiquita detrás de un vidrio. La ofende la etiqueta, POLILLA DE LA ROPA.
 - endinglines.ts · Final LAS ESCALERAS: tienes tanto polvo de sus alas que ya no puede volar. Sube a la azotea por las escaleras y te escribe a medio camino.
-- mumbles.ts · "mi mejor amiga es un murciélago. me quiere comer. nunca cancela."
+- mumbles.ts · "mi mejor amiga es un murciélago. estoy en su menú. nunca cancela."
 - mumbles.ts · "te ponen un vaso encima y te piden perdón hasta la ventana."
 - Una de las imágenes de las cartas son unas tijeras.
 
@@ -140,7 +140,7 @@ Leído el 28 de diciembre de 2026 en la carpeta `src/content`, donde están todo
 **Suerte y apuestas, en broma**
 - table.ts · "¡Premio mayor!" Te quedaste con las seis imágenes, los amperes se duplican.
 - barks/dealing.ts · "Escoge una. La lámpara y yo hicimos una APUESTA."
-- title.ts · "VOLVISTE. Hice una apuesta con el reloj."
+- title.ts · "VOLVISTE. Le gané la apuesta al RELOJ."
 - watt.ts · Sobre una lámpara con forma de dado: "Tiré el dado por el precio. Perdiste." Esa lámpara duplica los amperes una de cada cuatro veces.
 - endinglines.ts · Final GANASTE: "Ella levanta el Apagón como si fuera el boleto ganador. Nadie le dice nada."
 

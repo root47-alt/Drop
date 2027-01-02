@@ -109,10 +109,7 @@ export const eyes: Barks = {
   ],
   dizzy: [
     {
-      say: t(
-        'Which eye? The left, the right or the SPARE?',
-        '¿Cuál ojo? ¿El izquierdo, el derecho o el de REPUESTO?',
-      ),
+      say: t('Which eyes? These, or my SUNDAY ones?', '¿Cuáles ojos? ¿Estos o los de los DOMINGOS?'),
       pose: AMAZED,
     },
     {
@@ -174,7 +171,7 @@ export const antennae: Barks = {
   ],
   dizzy: [
     {
-      say: t("Who's STANDING on my head?", '¿Quién se PARÓ en mi cabeza?'),
+      say: t("Who's STANDING on my head?", '¿Quién anda caminando en mi CABEZA?'),
       pose: AMAZED,
     },
     {

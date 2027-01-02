@@ -16,8 +16,8 @@ export const jackpot: Barks = {
     },
     {
       say: t(
-        'Those were all my cards. What do I hold now, your HAND?',
-        'Eran todas mis cartas. ¿Y ahora qué agarro? ¿Tu MANO?',
+        'Those were all my cards. What do I deal now, HUGS?',
+        'Eran todas mis cartas. ¿Y ahora qué reparto? ¿ABRAZOS?',
       ),
       pose: STARTLED,
     },
@@ -27,9 +27,9 @@ export const jackpot: Barks = {
       pose: STRICT,
     },
     { say: t('Every single one? I had PLANS for those.', '¿Todas? Yo tenía PLANES para esas.'), pose: SHY },
-    { say: t('Somebody finished the whole CAKE.', 'Alguien se acabó todo el PASTEL.'), pose: BLANK },
+    { say: t('Somebody finished the whole CAKE.', 'Alguien se comió todo el PASTEL.'), pose: BLANK },
     {
-      say: t('Take the TABLE, too. Why stop now?', 'Llévate también la MESA. ¿Para qué parar?'),
+      say: t('Take the TABLE, too. Why stop now?', 'Ya entrados en gastos, llévate también la MESA.'),
       pose: STRICT,
     },
     { say: t("I've been ROBBED. Very politely.", 'Me ROBARON. Con mucha educación.'), pose: BLANK },

@@ -3,7 +3,7 @@ Notas para quien revisa (solo para que sepas qué dice; en Steamworks se pega la
 MOTH GIRL BLACKOUT es una comedia de cartas para una sola persona. Una mujer con alas de polilla entra de noche por tu ventana y te juegas con ella tus lámparas. Una partida tiene siete noches, con hasta cuatro rondas cada una. Ella tiene seis imágenes y una carta mala, el Apagón. Partes de su cuerpo señalan una carta y dicen "esta carta es el Apagón". Algunas mienten, y entonces esa carta es segura.
 
 Abrir: botón Jugar de Steam. Sin cuentas, sin programa aparte, sin internet. Abre en pantalla completa; con F11 pasa a ventana. Si la imagen se queda negra, ábrelo con --safe-graphics.
-Primeros pasos: la primera página pregunta por el idioma, los destellos y las sacudidas de pantalla. Aprieta "Abrir la ventana", luego "Jugar" y "¡A prender!". Las reglas son un cómic corto: tecla H, o el "?" de arriba a la izquierda.
+Primeros pasos: la primera página pregunta por el idioma, los destellos y las sacudidas de pantalla. Aprieta "Abrir la ventana", luego "Jugar" y "¡Luces!". Las reglas son un cómic corto: tecla H, o el "?" de arriba a la izquierda.
 Salir: Esc (o el botón de arriba a la izquierda) > "Volver al inicio" > "Salir". Lumi te pide una vez que te quedes, y el botón cambia a "Salir de todos modos". Apriétalo. Alt+F4 funciona siempre.
 Idioma: Opciones > Idioma, en la pantalla de inicio y en la pausa. Inglés y español de Latinoamérica. Los dos están completos.
 Se juega con: mouse, pantalla táctil o teclado. [CONTROL: ESCRIBE LO QUE DECLARASTE EN LA PÁGINA]

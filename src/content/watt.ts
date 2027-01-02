@@ -15,13 +15,13 @@ export type LampForSale = Exclude<LampId, 'warm' | 'red' | 'rose' | 'mint' | 'vi
 export const LAMP_LINES: Record<LampForSale, T> = {
   eye: t('It watches the till. Somebody has to.', 'Vigila la caja. Alguien tiene que hacerlo.'),
   radio: t('One station. Rain.', 'Una sola estación. Lluvia.'),
-  moth: t("The moth came with it. I don't ask.", 'La polilla venía adentro. Yo no pregunto.'),
+  moth: t("The moth came with it. I don't ask.", 'Ya venía habitado. Yo no pregunto.'),
   lipstick: t('Not your color. I say that to everybody.', 'No es tu color. Se lo digo a todo el mundo.'),
   spot: t("Cats love it. Thieves don't.", 'A los gatos les encanta. A los ladrones, no.'),
   neon: t('From a dentist. It scared people.', 'Era de un dentista. La gente se asustaba.'),
   strobe: t('On, off, on. One price.', 'Prende, apaga, prende. Un solo precio.'),
   siren: t('The firemen want it back. So hurry.', 'Los bomberos la quieren de vuelta. Apúrate.'),
-  disco: t('It turns. Nobody can stop it.', 'Gira. Nadie la puede parar.'),
+  disco: t('It turns. Nobody can stop it.', 'Gira. No hay quien la detenga.'),
   grow: t('My tomatoes miss it already.', 'Mis tomates ya la extrañan.'),
   ghost: t('For people who are not afraid.', 'Para gente que no tiene miedo.'),
   banker: t('It has read everything. It says nothing.', 'Ya leyó todo. No cuenta nada.'),
@@ -71,9 +71,12 @@ export const LAMP_LINES: Record<LampForSale, T> = {
   bicycle: t('The rest of the bicycle is still riding.', 'El resto de la bicicleta sigue rodando.'),
   bus: t('It is never there when you wait for it.', 'Nunca llega cuando lo esperas.'),
   stars: t('All the stars. Batteries are extra.', 'Todas las estrellas. Las pilas van aparte.'),
-  tophat: t('There was a rabbit in it. He pays rent now.', 'Tenía un conejo. Ahora me paga renta.'),
+  tophat: t(
+    'Somebody with long ears lives in it. He pays rent.',
+    'Adentro vive alguien de orejas largas. Me paga renta.',
+  ),
   cone: t('Somebody is still driving around it.', 'Alguien todavía le está dando la vuelta.'),
-  genie: t('The genie is on vacation. The dust is his.', 'El genio está de vacaciones. El polvo es suyo.'),
+  genie: t('The genie is on vacation. He left a tip.', 'El genio está de vacaciones. Dejó propina.'),
   plasma: t('It follows your finger. Everybody tries it.', 'Te sigue el dedo. Todos lo prueban.'),
   bag: t('That is my own sign. Business is bad.', 'Es mi propio letrero. El negocio va mal.'),
   chandelier: t('You need a higher ceiling. I sell none.', 'Te falta un techo más alto. No vendo techos.'),
@@ -110,7 +113,7 @@ export const TRICK_LINES: Record<TrickId, readonly T[]> = {
     t('Say something. ...See? They work.', 'Di algo. ...¿Ves? Funcionan.'),
   ],
   gloves: [
-    t('They fit nobody. They work for everybody.', 'No le quedan a nadie. Le sirven a todos.'),
+    t('They fit nobody. They work for everybody.', 'No le quedan a nadie. Les sirven a todos.'),
     t('Somebody washed dishes in them. Once.', 'Alguien lavó platos con ellos. Una vez.'),
   ],
   letter: [
@@ -125,7 +128,7 @@ export const TRICK_LINES: Record<TrickId, readonly T[]> = {
     t('It is long. So was the day.', 'Es larga. El día también.'),
     t(
       "Don't step on it. The manual says why. I sold the manual.",
-      'No la pises. Lo decía el manual. Vendí el manual.',
+      'No te tropieces. Lo decía el manual. Vendí el manual.',
     ),
   ],
   box: [
@@ -157,10 +160,10 @@ export const STICKER_LINES: Record<StickerId, readonly T[]> = {
   ],
   corner: [
     t("That's a fold. I charge for the thumb.", 'Es un doblez. Lo que cobro es el pulgar.'),
-    t('In a library they do it for free.', 'En la biblioteca lo hacen gratis.'),
+    t('A library fines you for this. I am cheaper.', 'En la biblioteca te multan por esto. Yo cobro menos.'),
   ],
   magnet: [
-    t('It likes the till. I had to pull.', 'Le gusta la caja. Tuve que jalar.'),
+    t('It likes the till. I had to pull.', 'Le gusta la caja. No la quería soltar.'),
     t('Keep it away from my scale. Too late.', 'Lejos de mi báscula. Demasiado tarde.'),
   ],
   bell: [
@@ -168,11 +171,11 @@ export const STICKER_LINES: Record<StickerId, readonly T[]> = {
     t('If you drop it, the whole house knows.', 'Si se te cae, se entera todo el edificio.'),
   ],
   lips: [
-    t("They don't talk. That's why I like them.", 'No hablan. Por eso me caen bien.'),
+    t("These don't lie. Yet.", 'Estos no mienten. Todavía.'),
     t('Hers? I do not say. That costs extra.', '¿Que si son de ella? No digo. Eso va aparte.'),
   ],
   umbrella: [
-    t("For indoors. I don't believe in bad luck.", 'Para abrirlo adentro. No creo en la mala suerte.'),
+    t("For indoors. I don't believe in bad luck.", 'Para abrirlo en la sala. No creo en la mala suerte.'),
     t('I sold ninety of these. It has not rained.', 'Vendí noventa de estos. No ha llovido.'),
   ],
 };

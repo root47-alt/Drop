@@ -32,7 +32,7 @@ export const lastWords: Barks = {
       pose: { ...STRICT, hands: 'point' },
     },
     {
-      say: t('I could do this all NIGH...', 'Yo podría seguir toda la NOCH...'),
+      say: t("Sleepy? Mommy doesn't even know that WOR...", '¿Sueño? Mami ni conoce esa PALAB...'),
       pose: { ...BEAMING, hands: 'cheer' },
     },
     { say: t('Here comes the TABLE.', 'Ahí viene la MESA.'), pose: AMAZED },
@@ -68,7 +68,7 @@ export const lastWords: Barks = {
       say: t("Don't put the cards away. I'm WINN...", 'No guardes las cartas. Voy GANAN...'),
       pose: { ...BEAMING, hands: 'cheer' },
     },
-    { say: t('Is this table getting SOFTER?', '¿Esta mesa se está poniendo más BLANDA?'), pose: AMAZED },
+    { say: t('Was this table always so COMFY?', '¿Esta mesa siempre fue tan CÓMODA?'), pose: AMAZED },
     {
       say: t('Mommy is counting to THREE. One. Two. Tw...', 'Mami cuenta hasta TRES. Uno. Dos. Do...'),
       pose: { ...AMAZED, hands: 'chin' },
@@ -101,7 +101,7 @@ export const lastWordsBright: Barks = {
     },
     { say: t('Is it TOMORROW already?', '¿Ya es MAÑANA?'), pose: { ...AMAZED, hands: 'cheek' } },
     {
-      say: t('Who put the lamp in my HEAD?', '¿Quién me metió la lámpara en la CABEZA?'),
+      say: t('Who left the light on in my HEAD?', '¿Quién dejó la luz prendida en mi CABEZA?'),
       pose: { ...AMAZED, hands: 'hide' },
     },
     {

@@ -75,8 +75,8 @@ export const quiet: Barks = {
     },
     {
       say: t(
-        "Quick, lampy.~ Another one. Nobody's LOOKING.",
-        'Rápido, lamparita.~ Otra más. Nadie está MIRANDO.',
+        'Quick, lampy.~ Take another before I NOTICE.',
+        'Rápido, lamparita.~ Agarra otra antes de que me FIJE.',
       ),
       pose: SMUG,
     },
@@ -109,7 +109,7 @@ export const dodged: Barks = {
       pose: BLANK,
     },
     {
-      say: t("One true thing, and now I'm all ITCHY.", 'Digo una verdad y ya me PICA todo.'),
+      say: t('One true thing, and now I have HIVES.', 'Digo una verdad y ya me salieron RONCHAS.'),
       pose: SHY,
     },
     {
@@ -160,8 +160,8 @@ export const thinking: Barks = {
     },
     {
       say: t(
-        'Mommy GREW this hair while you were thinking.',
-        'A Mami le CRECIÓ este pelo mientras pensabas.',
+        "See this green hair, sweetie? That's from WAITING.",
+        'Mira, mi cielo: canas VERDES. De tanto ESPERAR.',
       ),
       pose: BLANK,
     },
@@ -188,7 +188,7 @@ export const thinking: Barks = {
     {
       say: t(
         "Mommy loves you whatever you pick. She'll LAUGH, though.",
-        'Mami te quiere escojas lo que escojas. Pero se va a REÍR.',
+        'Mami te quiere elijas lo que elijas. Pero se va a REÍR.',
       ),
       pose: BEAMING,
     },

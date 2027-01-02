@@ -27,7 +27,7 @@ Every achievement has two pictures in `pictures/`, for example `END_GOODNIGHT_AC
 | `DEED_JACKPOTS` |  | **All Six, Five Times**<br>Win five jackpots in one run. | **Las seis, cinco veces**<br>Gana cinco premios mayores en una partida. |
 | `DEED_NIGHTS` |  | **Night Shift**<br>Make her fall asleep ten times, across all your runs. | **Turno de noche**<br>Haz que se duerma diez veces, entre todas tus partidas. |
 | `DEED_STICKERKINDS` |  | **Stuck on You**<br>Own six different stickers, across all your runs. | **Tienes pegue**<br>Consigue seis calcomanías distintas, entre todas tus partidas. |
-| `DEED_CONFESSION` |  | **Four-Part Harmony**<br>Catch all four parts of her lying in one round. | **Coro a cuatro voces**<br>Atrapa a sus cuatro partes mintiendo en una sola ronda. |
+| `DEED_CONFESSION` |  | **Four-Part Harmony**<br>Catch her mouth, eyes, antennae and wings lying in one round. | **Coro a cuatro voces**<br>En una sola ronda, atrapa mintiendo a su boca, ojos, antenas y alas. |
 | `DEED_PRESENT` |  | **Hers Anyway**<br>Give her a lamp that she has kissed. | **Ya era suya**<br>Regálale una lámpara que ella haya besado. |
 | `DEED_FULLSTRING` |  | **The Neighbors Got Curtains**<br>Have a lamp in every socket. | **Los vecinos pusieron cortinas**<br>Ten una lámpara en cada sóquet. |
 | `DEED_LAMPKINDS` |  | **Just Looking, Thanks**<br>Hang up twenty-five different lamps, across all your runs. | **Solo estoy viendo, gracias**<br>Cuelga veinticinco lámparas distintas, entre todas tus partidas. |
@@ -47,7 +47,7 @@ Every achievement has two pictures in `pictures/`, for example `END_GOODNIGHT_AC
 | `DEED_STICKERS` |  | **Do Not Peel**<br>Put stickers on five pictures. | **No despegar**<br>Pon calcomanías en cinco imágenes. |
 | `DEED_TRICKKINDS` |  | **Up Both Sleeves**<br>Own eight different tricks, across all your runs. | **Bajo las dos mangas**<br>Consigue ocho trucos distintos, entre todas tus partidas. |
 | `DEED_TRICKS` |  | **Technically Legal**<br>Use four tricks in one run. | **Técnicamente legal**<br>Usa cuatro trucos en una partida. |
-| `DEED_RICH` |  | **Nobody Vacuums Here**<br>Have twenty dust in your jar. | **Aquí nadie aspira**<br>Junta veinte de polvo en tu frasco. |
+| `DEED_RICH` |  | **Nobody Vacuums Here**<br>Have twenty dust in your jar. | **Aquí nadie barre**<br>Junta veinte de polvo en tu frasco. |
 | `DEED_BLIND` |  | **Benefit of the Doubt**<br>Win a night without catching a lie. | **El beneficio de la duda**<br>Gana una noche sin atrapar ninguna mentira. |
 | `DEED_MANYJACKPOTS` |  | **Empty Hands**<br>Win ten jackpots in one run. | **Con las manos vacías**<br>Gana diez premios mayores en una partida. |
 | `DEED_COLLECTOR` |  | **Nearly the Whole Catalog**<br>Hang up fifty-five different lamps, across all your runs. | **Casi todo el catálogo**<br>Cuelga cincuenta y cinco lámparas distintas, entre todas tus partidas. |
@@ -58,5 +58,5 @@ Every achievement has two pictures in `pictures/`, for example `END_GOODNIGHT_AC
 | `DEED_COMEBACK` |  | **Fourth Time's the Charm**<br>Win a night after losing three of its rounds. | **A la cuarta es la vencida**<br>Gana una noche después de perder tres de sus rondas. |
 | `DEED_DARK` |  | **Saving Electricity**<br>Win night four or a later one with three lit lamps or fewer. | **Ahorro de energía**<br>Gana la noche cuatro o una posterior con tres lámparas prendidas o menos. |
 | `DEED_HUGECHARGE` |  | **The Whole Street Went Out**<br>Send 100,000 W to her head in one round. | **Se fue la luz en toda la calle**<br>Mándale 100,000 W a la cabeza en una ronda. |
-| `DEED_HARDTARIFF` |  | **Peak Hours**<br>Win a run on tariff three or a harder one. | **Hora pico**<br>Gana una partida con la tarifa tres o una más difícil. |
+| `DEED_HARDTARIFF` |  | **Peak Hours**<br>Win a run on tariff three or a harder one. | **Hora punta**<br>Gana una partida con la tarifa tres o una más difícil. |
 | `DEED_HUGEOVERLOAD` |  | **Oh. Hello, Everything.**<br>Send her twenty times the light she can take. | **Ah. Hola, todo.**<br>Mándale veinte veces la luz que aguanta. |

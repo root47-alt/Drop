@@ -805,10 +805,7 @@ export const LAMPS = {
   }),
   plasma: lamp({
     name: t('Plasma ball', 'Bola de plasma'),
-    text: t(
-      'The extra dust for giving her more light than she can take counts double.',
-      'El polvo extra por darle más luz de la que aguanta cuenta doble.',
-    ),
+    text: t('Extra dust for an overload counts double.', 'El polvo extra por una sobrecarga cuenta doble.'),
     colour: 'violet',
     price: 3,
     deed: 'hugeOverload',
@@ -828,7 +825,7 @@ export const LAMPS = {
 
   // The rules themselves.
   chandelier: lamp({
-    name: t('Chandelier', 'Candelabro'),
+    name: t('Chandelier', 'Candil'),
     text: t(
       'At the switch: +4 A for each lamp that is lit.',
       'Al bajar el interruptor: +4 A por cada lámpara prendida.',

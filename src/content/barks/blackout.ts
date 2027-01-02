@@ -25,7 +25,7 @@ export const freeOne: Barks = {
       pose: LAUGHING,
     },
     {
-      say: t("Give it back, sweetie. It's still RAW.", 'Devuélvela, mi cielo. Todavía está CRUDA.'),
+      say: t("Give it back, sweetie. It isn't RIPE yet.", 'Devuélvela, mi cielo. Todavía está VERDE.'),
       pose: STRICT,
     },
     {
@@ -67,7 +67,7 @@ export const lostSmall: Barks = {
       pose: { ...SMUG, hands: 'chin' },
     },
     {
-      say: t('Mommy will keep that one in a JAR.~', 'Esa Mami la guarda en un FRASCO.~'),
+      say: t('Mommy will keep that one in a JAR.~', 'Mami va a guardar esa en un FRASCO.~'),
       pose: { ...BEAMING, hands: 'hold' },
     },
     {
@@ -222,7 +222,10 @@ export const umbrella: Barks = {
       pose: HURT,
     },
     {
-      say: t("Careful with that! You'll poke a LAMP.", '¡Cuidado con eso! Vas a picar una LÁMPARA.'),
+      say: t(
+        "Careful with that! You'll put a lamp's EYE out.",
+        '¡Cuidado con eso! Le vas a sacar un ojo a una LÁMPARA.',
+      ),
       pose: STRICT,
     },
     {
@@ -234,6 +237,9 @@ export const umbrella: Barks = {
       pose: SMUG,
     },
     { say: t('All that dark, and not a DROP on you.', 'Tanta oscuridad, y a ti ni una GOTA.'), pose: HURT },
-    { say: t('Fine. But you shake it out OUTSIDE.', 'Bueno. Pero lo sacudes AFUERA.'), pose: STRICT },
+    {
+      say: t('Fine. But the umbrella sleeps OUTSIDE.', 'Bueno. Pero el paraguas duerme AFUERA.'),
+      pose: STRICT,
+    },
   ],
 };

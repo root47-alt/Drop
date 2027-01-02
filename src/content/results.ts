@@ -88,8 +88,8 @@ export const SHE_JUST_WON: readonly Bark[] = [
   },
   {
     say: t(
-      'Mommy was never in danger. Ask her KNEES.',
-      'Mami nunca estuvo en peligro. Pregúntale a sus RODILLAS.',
+      'Mommy was never in danger. Ask the CHAIR.',
+      'Mami nunca estuvo en peligro. Pregúntale a la SILLA.',
     ),
     pose: SHY,
   },
@@ -109,7 +109,7 @@ export const SHE_WAKES_UP: readonly Bark[] = [
     pose: STARTLED,
   },
   {
-    say: t('Who put a CARD on my cheek?', '¿Quién me puso una CARTA en el cachete?'),
+    say: t('Who put a CARD on my cheek?', '¿Qué hace esta CARTA en mi mejilla?'),
     pose: HURT,
   },
   {
@@ -154,13 +154,13 @@ export const WON_WITH_TARIFF: readonly Bark[] = [
     pose: STARTLED,
   },
   {
-    say: t('One round less! Who ATE it?', '¡Una ronda menos! ¿Quién se la COMIÓ?'),
+    say: t('One round less! Mommy demands a REFUND.', '¡Una ronda menos! Mami exige un REEMBOLSO.'),
     pose: HURT,
   },
   {
     say: t(
       'Look how much dust I SAVED this week! ...Wait. I LOST?',
-      '¡Mira cuánto polvo me AHORRÉ esta semana! ...Espera. ¿PERDÍ?',
+      '¡Mira cuánto AHORRÉ esta semana! ...Espera. ¿PERDÍ?',
     ),
     pose: STARTLED,
   },

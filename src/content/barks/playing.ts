@@ -33,7 +33,7 @@ export const poked: Barks = {
       pose: STRICT,
     },
     {
-      say: t("There's no BUTTON there. Mommy CHECKED.", 'Ahí no hay ningún BOTÓN. Mami ya BUSCÓ.'),
+      say: t('Which FLOOR, sweetie?', '¿A qué PISO vas, mi cielo?'),
       pose: HURT,
     },
     {
@@ -43,12 +43,15 @@ export const poked: Barks = {
     {
       say: t(
         "Poke the cards, sweetie. They aren't TICKLISH.",
-        'Pica las cartas, mi cielo. No tienen COSQUILLAS.',
+        'Mejor molesta a las cartas, mi cielo. No tienen COSQUILLAS.',
       ),
       pose: HURT,
     },
     {
-      say: t("Mommy doesn't poke your LAMPS. She TAKES them.", 'Mami no te pica las LÁMPARAS. Se las LLEVA.'),
+      say: t(
+        'Does Mommy bother your lamps? No. She TAKES them.',
+        '¿Mami molesta a tus lámparas? No. Se las LLEVA.',
+      ),
       pose: SMUG,
     },
   ],
@@ -58,11 +61,14 @@ export const poked: Barks = {
       pose: STARTLED,
     },
     {
-      say: t('Poke again.~ Sometimes a SNACK falls out.', 'Pica otra vez.~ A veces cae un BOCADITO.'),
+      say: t(
+        'Put in another coin.~ Sometimes a COOKIE falls out.',
+        'Echa otra moneda.~ A veces cae una GALLETA.',
+      ),
       pose: LAUGHING,
     },
     {
-      say: t('Hehe. Now you have DUST on your finger.', 'Jiji. Ya te quedó POLVO en el dedo.'),
+      say: t('Hehe. Now you SPARKLE, too.', 'Jiji. Ahora tú también BRILLAS.'),
       pose: BEAMING,
     },
   ],
@@ -75,7 +81,10 @@ export const poked: Barks = {
       pose: CONTENT,
     },
     {
-      write: t('you can poke. then i know where i am.', 'puedes picar. así sé dónde estoy.'),
+      write: t(
+        'you can say hello any time. then i know where i am.',
+        'puedes saludar cuando quieras. así sé dónde estoy.',
+      ),
       pose: FAR_AWAY,
     },
   ],
@@ -92,7 +101,7 @@ export const flicked: Barks = {
       pose: STRICT,
     },
     {
-      say: t("Ding.~ That's Mommy's LUNCH you're ringing.", 'Ding.~ Le estás tocando el ALMUERZO a Mami.'),
+      say: t("Ding.~ We don't play with Mommy's FOOD.", 'Ding.~ Con la comida de Mami no se JUEGA.'),
       pose: SMUG,
     },
     {
@@ -108,7 +117,7 @@ export const flicked: Barks = {
       pose: BLANK,
     },
     {
-      say: t('Flat. Mommy sings that one HIGHER.~', 'Desafinada. Esa Mami la canta más ALTO.~'),
+      say: t('Flat. Mommy sings that one HIGHER.~', 'Desafinada. Mami la canta más ALTO.~'),
       pose: SMUG,
     },
   ],
@@ -128,7 +137,10 @@ export const flicked: Barks = {
       pose: AMAZED,
     },
     {
-      write: t("i do that too, when you're not looking.", 'yo también lo hago, cuando no miras.'),
+      write: t(
+        "i make them ring too, when you're not looking.",
+        'yo también las hago sonar, cuando no miras.',
+      ),
       pose: CONTENT,
     },
   ],
@@ -156,7 +168,7 @@ export const locked: Barks = {
   ],
   giggly: [
     {
-      say: t("Don't break it! I LIKE what it does.~", '¡No lo rompas! Me GUSTA lo que hace.~'),
+      say: t("Don't break it! It makes my favorite NOISE.", '¡No lo rompas! Hace mi ruido FAVORITO.'),
       pose: STARTLED,
     },
     {

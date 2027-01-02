@@ -36,7 +36,7 @@ export const START = {
   best: t('Night {n}', 'Noche {n}'),
   won: t('Won! Tariff {n}', '¡Ganada! Tarifa {n}'),
   notYet: t('Never lit', 'Sin estrenar'),
-  lightsOn: t('Lights on!', '¡A prender!'),
+  lightsOn: t('Lights on!', '¡Luces!'),
   back: t('Title', 'Inicio'),
   /** What she says the first time that you pick a string. */
   sheSays: {
@@ -44,12 +44,9 @@ export const START = {
     birthday: t('Two candles. Mommy stopped COUNTING.', 'Dos velas. Mami dejó de CONTAR.'),
     savings: t(
       "You kept my dust? In a JAR? Mommy's not CRYING.",
-      '¿Guardaste mi polvo? ¿En un FRASCO? Mami no está LLORANDO.',
+      '¿Guardaste el polvo de mis ALAS? Mami no está LLORANDO.',
     ),
-    gossip: t(
-      "All four at once? Mommy can't keep that many STORIES straight!",
-      '¿Las cuatro a la vez? ¡Mami no puede con tantos CUENTOS!',
-    ),
+    gossip: t('Shh. Those four are talking about MOMMY.', 'Shhh. Esas cuatro están hablando de MAMI.'),
     album: t(
       'Who put stickers on EVERYTHING? ...Is there one of ME?',
       '¿Quién le pegó calcomanías a TODO? ...¿Hay una de MÍ?',
@@ -70,7 +67,7 @@ export const RESULT = {
   night: t('Night {n}', 'Noche {n}'),
   /** So little was missing in the last night. */
   short: t('{watts} short', 'faltaron {watts}'),
-  mostWatts: t('the most you gave her at once', 'lo más que le diste de una vez'),
+  mostWatts: t('your brightest round', 'tu ronda más brillante'),
   record: t('Record!', '¡Récord!'),
   inARow: t('{n} runs won in a row', '{n} partidas ganadas seguidas'),
   practice: t("Tonight's string, just for fun.", 'Las luces de hoy, por diversión.'),
@@ -117,7 +114,7 @@ export const COLLECTION = {
   tricks: t('Tricks', 'Trucos'),
   stickers: t('Stickers', 'Calcomanías'),
   houseRules: t('House rules', 'Reglas de la casa'),
-  notMet: t('You have not met this one yet.', 'Con esta todavía no te encuentras.'),
+  notMet: t('You have not met this one yet.', 'A esta todavía no la conoces.'),
 
   runs: t('Runs', 'Partidas'),
   wins: t('Won', 'Ganadas'),
@@ -157,13 +154,13 @@ export const PAUSE = {
   isSaved: t('Your run waits for you.', 'Tu partida te espera.'),
 
   /** Below the photo of her, once she could not hold her breath any longer. */
-  sheMadeIt: t('She made it {n} seconds.', 'Aguantó {n} segundos.'),
+  sheMadeIt: t('She held her breath for {n} seconds.', 'Aguantó {n} segundos sin respirar.'),
 };
 
 /** What her painted mouth says about it. The paper has counted the seconds. */
 export const OUT_OF_BREATH = [
   t('That was an HOUR!~', '¡Eso fue una HORA!~'),
-  t('Mommy only stopped to look at YOU.', 'Mami solo paró para mirarte a TI.'),
+  t('Mommy only breathed because YOU distracted her.', 'Mami respiró porque TÚ la distrajiste.'),
   t('Your clock is BROKEN.', 'Tu reloj está MAL.'),
   t('Who needs AIR? ...Mommy. A little.', '¿Quién necesita AIRE? ...Mami. Un poquito.'),
   t('That one was only PRACTICE.', 'Esa fue de PRÁCTICA.'),

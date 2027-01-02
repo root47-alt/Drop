@@ -114,7 +114,7 @@ Read on 28 December 2026 in the folder `src/content`, where all texts of the gam
 - endinglines.ts · Ending BZZT, after far too much light: "BZZT! Mommy's TOAST!" She glows and is fine.
 - endinglines.ts · Ending SPECIMEN: a museum sends her a small moth behind glass. She is offended by the label, CLOTHES MOTH.
 - endinglines.ts · Ending THE STAIRS: you have so much dust from her wings that she cannot fly. She takes the stairs to the roof and writes to you from halfway up.
-- mumbles.ts · "my best friend is a bat. she wants to eat me. she never cancels."
+- mumbles.ts · "my best friend is a bat. i'm on her menu. she never cancels."
 - mumbles.ts · "people put a glass over you and say sorry all the way to the window."
 - One of the pictures on the cards is a pair of scissors.
 

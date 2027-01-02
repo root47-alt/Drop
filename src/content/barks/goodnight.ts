@@ -135,7 +135,10 @@ export const lightsOut: Barks = {
       pose: { ...BEAMING, eyes: 'wide', hands: 'wave' },
     },
     {
-      say: t("Same time tomorrow.~ Mommy's bringing NOTH...", 'Mañana a la misma hora.~ Mami no trae NAD...'),
+      say: t(
+        'Same time tomorrow.~ You bring the COOKI...',
+        'Mañana a la misma hora.~ Tú pones las GALLET...',
+      ),
       pose: { ...SMUG, hands: 'wave' },
     },
     {
@@ -147,13 +150,16 @@ export const lightsOut: Barks = {
     },
     {
       say: t(
-        'Winning against Mommy is EASY, sweetie. You only need...',
-        'Ganarle a Mami es FÁCIL, mi cielo. Solo necesitas...',
+        'The SECRET to winning against Mommy? Simple. You only need...',
+        '¿El SECRETO para ganarle a Mami? Muy simple. Solo necesitas...',
       ),
       pose: { ...SMUG, hands: 'pinky' },
     },
     {
-      say: t("There's one more fuse. Mommy hid it in the...", 'Queda un fusible. Mami lo escondió en el...'),
+      say: t(
+        "There's one more fuse. Mommy hid it behind the...",
+        'Queda un fusible. Mami lo escondió detrás del...',
+      ),
       pose: { ...SMUG, hands: 'cheek' },
     },
     {
@@ -172,7 +178,7 @@ export const lightsOut: Barks = {
 export const earlyNight: Barks = {
   cool: [
     {
-      say: t('Already? Mommy had SNACKS planned.', '¿Ya? Mami tenía planeados unos BOCADITOS.'),
+      say: t('Already? Mommy just got the DESSERT out.', '¿Ya? Mami apenas iba a servir el POSTRE.'),
       pose: { ...HURT, hands: 'hold' },
     },
     { say: t('Fine. I was leaving ANYWAY.', 'Bueno. Yo ya me IBA.'), pose: { ...HURT, hands: 'hold' } },

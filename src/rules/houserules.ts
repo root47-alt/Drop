@@ -59,8 +59,8 @@ export const HOUSE_RULES = {
   openBook: {
     name: t('OPEN BOOK', 'LIBRO ABIERTO'),
     sign: t(
-      'She is so excited that every part of her fidgets.',
-      'Está tan emocionada que no se le queda quieto nada.',
+      'She is so excited that she cannot sit still.',
+      'Está tan emocionada que no puede quedarse quieta.',
     ),
     text: t(
       'Before every card, one more part points. She can take a quarter more.',
@@ -134,7 +134,7 @@ export const HOUSE_RULES = {
     dust: 3,
   },
   stickyFinger: {
-    name: t('STICKY FINGER', 'DEDO PEGAJOSO'),
+    name: t('DIBS', '¡PIDO ESA!'),
     sign: t('She keeps a finger on your first lamp.', 'Ella deja un dedo sobre tu primera lámpara.'),
     text: t(
       'Your first lamp does nothing tonight, but its color still counts.',
@@ -170,7 +170,7 @@ export const HOUSE_RULES = {
       'The switch works only once you have four pairs.',
       'El interruptor solo sirve cuando ya tienes cuatro pares.',
     ),
-    advice: t('Four pairs is a long way. Take what is safe.', 'Cuatro pares son muchos. Toma lo seguro.'),
+    advice: t('Four pairs is a long way. Take what is safe.', 'Cuatro pares son muchos. Vete a la segura.'),
     from: 2,
     dust: 1,
   },
@@ -199,7 +199,10 @@ export const HOUSE_RULES = {
       'She kisses one more lamp. It works twice. Lose, and it goes out.',
       'Ella besa una lámpara más. Funciona dos veces. Si pierdes, se apaga.',
     ),
-    advice: t('Be brave, but be careful.', 'Atrévete, pero con cuidado.'),
+    advice: t(
+      'Better a small round than a lost one: lose, and they go out.',
+      'Mejor una ronda chiquita que perderla: si pierdes, se apagan.',
+    ),
     from: 1,
     onlyIf: (run) => run.sockets.filter((lamp) => lamp).length >= 2,
   },
@@ -210,12 +213,12 @@ export const HOUSE_RULES = {
       'Su abanico es más grande esta noche, y ella se ríe.',
     ),
     text: t(
-      'Two of her eight cards are Blackouts. She can take only half.',
-      'Dos de sus ocho cartas son Apagones. Ella aguanta solo la mitad.',
+      'Two of her eight cards are Blackouts. She can take only half the light.',
+      'Dos de sus ocho cartas son Apagones. Ella aguanta solo la mitad de la luz.',
     ),
     advice: t(
       'Every card is riskier tonight. Only a lie is safe. Stop earlier.',
-      'Hoy cada carta es más peligrosa. Solo una mentira es segura. Detente antes.',
+      'Hoy cada carta es más peligrosa. Solo es segura la que trae una mentira. Detente antes.',
     ),
     from: 2,
     limit: 0.5,

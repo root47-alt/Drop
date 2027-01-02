@@ -42,7 +42,7 @@ DEED_NIGHTS,description,"Make her fall asleep ten times, across all your runs.",
 DEED_STICKERKINDS,name,Stuck on You,Tienes pegue,Tienes pegue
 DEED_STICKERKINDS,description,"Own six different stickers, across all your runs.","Consigue seis calcomanías distintas, entre todas tus partidas.","Consigue seis calcomanías distintas, entre todas tus partidas."
 DEED_CONFESSION,name,Four-Part Harmony,Coro a cuatro voces,Coro a cuatro voces
-DEED_CONFESSION,description,Catch all four parts of her lying in one round.,Atrapa a sus cuatro partes mintiendo en una sola ronda.,Atrapa a sus cuatro partes mintiendo en una sola ronda.
+DEED_CONFESSION,description,"Catch her mouth, eyes, antennae and wings lying in one round.","En una sola ronda, atrapa mintiendo a su boca, ojos, antenas y alas.","En una sola ronda, atrapa mintiendo a su boca, ojos, antenas y alas."
 DEED_PRESENT,name,Hers Anyway,Ya era suya,Ya era suya
 DEED_PRESENT,description,Give her a lamp that she has kissed.,Regálale una lámpara que ella haya besado.,Regálale una lámpara que ella haya besado.
 DEED_FULLSTRING,name,The Neighbors Got Curtains,Los vecinos pusieron cortinas,Los vecinos pusieron cortinas
@@ -81,7 +81,7 @@ DEED_TRICKKINDS,name,Up Both Sleeves,Bajo las dos mangas,Bajo las dos mangas
 DEED_TRICKKINDS,description,"Own eight different tricks, across all your runs.","Consigue ocho trucos distintos, entre todas tus partidas.","Consigue ocho trucos distintos, entre todas tus partidas."
 DEED_TRICKS,name,Technically Legal,Técnicamente legal,Técnicamente legal
 DEED_TRICKS,description,Use four tricks in one run.,Usa cuatro trucos en una partida.,Usa cuatro trucos en una partida.
-DEED_RICH,name,Nobody Vacuums Here,Aquí nadie aspira,Aquí nadie aspira
+DEED_RICH,name,Nobody Vacuums Here,Aquí nadie barre,Aquí nadie barre
 DEED_RICH,description,Have twenty dust in your jar.,Junta veinte de polvo en tu frasco.,Junta veinte de polvo en tu frasco.
 DEED_BLIND,name,Benefit of the Doubt,El beneficio de la duda,El beneficio de la duda
 DEED_BLIND,description,Win a night without catching a lie.,Gana una noche sin atrapar ninguna mentira.,Gana una noche sin atrapar ninguna mentira.
@@ -103,7 +103,7 @@ DEED_DARK,name,Saving Electricity,Ahorro de energía,Ahorro de energía
 DEED_DARK,description,Win night four or a later one with three lit lamps or fewer.,Gana la noche cuatro o una posterior con tres lámparas prendidas o menos.,Gana la noche cuatro o una posterior con tres lámparas prendidas o menos.
 DEED_HUGECHARGE,name,The Whole Street Went Out,Se fue la luz en toda la calle,Se fue la luz en toda la calle
 DEED_HUGECHARGE,description,"Send 100,000 W to her head in one round.","Mándale 100,000 W a la cabeza en una ronda.","Mándale 100,000 W a la cabeza en una ronda."
-DEED_HARDTARIFF,name,Peak Hours,Hora pico,Hora pico
+DEED_HARDTARIFF,name,Peak Hours,Hora punta,Hora punta
 DEED_HARDTARIFF,description,Win a run on tariff three or a harder one.,Gana una partida con la tarifa tres o una más difícil.,Gana una partida con la tarifa tres o una más difícil.
 DEED_HUGEOVERLOAD,name,"Oh. Hello, Everything.","Ah. Hola, todo.","Ah. Hola, todo."
 DEED_HUGEOVERLOAD,description,Send her twenty times the light she can take.,Mándale veinte veces la luz que aguanta.,Mándale veinte veces la luz que aguanta.

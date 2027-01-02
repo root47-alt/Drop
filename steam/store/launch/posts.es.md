@@ -242,7 +242,7 @@ Se queda dormida a media pala
 La primera vez con la captura 5, después sin imagen. Una frase cada vez, y el número entre paréntesis sube de uno en uno.
 
 ```
-mi mejor amiga es un murciélago. me quiere comer. nunca cancela.
+mi mejor amiga es un murciélago. estoy en su menú. nunca cancela.
 
 (Cosas que dice dormida, 1 de 109. Las oyes cuando ganas.)
 ```
@@ -261,7 +261,7 @@ le tengo miedo a la aspiradora. nunca nos presentaron.
 no confío en el papel para moscas. es amarillo y se ve tan amable.
 ```
 ```
-tu refrigerador es calientito por atrás. él y yo tenemos un acuerdo.
+detrás de tu refrigerador hace calorcito. tenemos un acuerdo.
 ```
 ```
 le puse nombre a una de tus lámparas. ella sabe cuál es.

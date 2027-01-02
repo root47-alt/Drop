@@ -51,7 +51,10 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     pose: SMUG,
   },
   grow: {
-    say: t("It's growing. Stop feeding it my LIES.", 'Está creciendo. Ya no le des mis MENTIRAS.'),
+    say: t(
+      "It lives on my LIES. No wonder it's so TALL.",
+      'Come puras MENTIRAS mías. Con razón está tan ALTA.',
+    ),
     pose: STARTLED,
   },
   ghost: {
@@ -78,7 +81,7 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     pose: STARTLED,
   },
   toast: {
-    say: t('It popped!~ Mommy gets the CORNER.', '¡Ya saltó!~ La ESQUINA es de Mami.'),
+    say: t('It popped!~ Mommy gets the CRUST.', '¡Ya saltó!~ La ORILLITA es de Mami.'),
     pose: LAUGHING,
   },
   moon: {
@@ -98,7 +101,7 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     pose: SMUG,
   },
   exit: {
-    say: t('EXIT? But we just got here.', '¿SALIDA? Si acabamos de llegar.'),
+    say: t('EXIT? But we just got here.', '¿Ya nos vamos? Si acabamos de LLEGAR.'),
     pose: HURT,
   },
   sunrise: {
@@ -142,7 +145,10 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     pose: AMAZED,
   },
   gold: {
-    say: t('Is it real gold? Let Mommy BITE it.', '¿Es oro de verdad? Deja que Mami lo MUERDA.'),
+    say: t(
+      'Is it real gold? Mommy already bit it. It tastes like BULB.',
+      '¿Es oro de verdad? Mami ya lo mordió. Sabe a FOCO.',
+    ),
     pose: SMUG,
   },
   piggy: {
@@ -224,7 +230,7 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     pose: SHY,
   },
   tophat: {
-    say: t("There's a rabbit in there. Has it EATEN?", 'Ahí adentro hay un conejo. ¿Ya COMIÓ?'),
+    say: t('Somebody lives in there. I saw the EARS.', 'Ahí adentro vive alguien. Le vi las OREJAS.'),
     pose: STARTLED,
   },
   cone: {
@@ -236,11 +242,14 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     pose: SMUG,
   },
   chandelier: {
-    say: t('A chandelier? On the SIXTH floor?', '¿Un candelabro? ¿En un SEXTO piso?'),
+    say: t('A chandelier? On the SIXTH floor?', 'Candil de la calle... y ahora de tu CASA.'),
     pose: AMAZED,
   },
   transformer: {
-    say: t("It says don't touch. Mommy touched it TWICE.", 'Dice que no se toca. Mami lo tocó DOS veces.'),
+    say: t(
+      'It says "do not touch". Mommy started reading at TOUCH.',
+      'Dice "no tocar". Mami empezó a leer en TOCAR.',
+    ),
     pose: SMUG,
   },
   ufo: {

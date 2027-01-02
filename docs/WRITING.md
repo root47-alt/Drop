@@ -15,12 +15,12 @@ In the newspaper she has two accounts: **@lumi.glows** is her painted mouth, **@
 
 Good lines to learn from (do not use them a second time):
 - "Hi, GORGEOUS!~ Mommy's HERE." to the lamps. "Oh. You come with them." to you.
-- "Is that TOAST? Tell Mommy about it.~ Start at the EDGES."
+- "Is that toast? Tell me EVERYTHING. Start with the CRUST."
 - "And the butter? What is the BUTTER doing?"
 - "A whole BUS saw me like this. I WAVED."
-- "Mommy GREW this hair while you were thinking."
+- "See this green hair, sweetie? That's from WAITING."
 - "Wings. We TALKED about this."
-- "Mommy was never in danger. Ask her KNEES."
+- "Mommy was never in danger. Ask the CHAIR."
 - in the dark, with her finger in the dust: "acting is a lot of work. i'm on my break."
 - "i saw a 9. i thought you were the bus."
 - "sorry i'm late. there was a light on."
@@ -73,7 +73,7 @@ People hear these lines on fifty evenings. So a line is **short, surprising, nev
 | Lessons | `lessons.ts` | White paper, once in a lifetime. One thing on every paper, at most three short sentences that somebody who has never played cards understands at once. Exactly true: read the rule in `src/rules/` beside it. |
 | "How it works" | `howto.ts` | Five pages of a comic. One picture and one or two sentences in every panel, `small` for whoever wants to know it exactly. |
 
-- **The dizzier she gets, the more her sentences come apart, and the friendlier and the more honest she becomes.** That is the joke of the whole game. Cool, she brags: "Mommy GREW this hair while you were thinking." Dizzy, she likes you: "Who wants a card? You? YOU? ...Oh. It's only you."
+- **The dizzier she gets, the more her sentences come apart, and the friendlier and the more honest she becomes.** That is the joke of the whole game. Cool, she brags: "See this green hair, sweetie? That's from WAITING." Dizzy, she likes you: "Who wants a card? You? YOU? ...Oh. It's only you."
 - **No line tells whether a claim is true**, or anything else about a card that you have not taken yet. Only afterwards the act may slip, and caught she says "I".
 - Her body tells on her, and she is furious with it: "Wings. We TALKED about this."
 - She is never sad about losing. She claims that she has not lost.
@@ -109,6 +109,16 @@ Players took *charge* and *light* for two different things. So a thing has one n
 | Every third one | every third pair | de cada tres pares, el tercero | *cada tercer par* (in Mexico that is every other one) |
 
 A Spanish word that is harmless in one country and rude in another is not used: that is why there is no *cachar* and no *coger*. And no word that means something else next door: the bus is an **autobús**, because a *camión* is a truck everywhere but in Mexico, and the dishes are **platos**, because *trastes* are something to sit on further south.
+
+Some harmless words hide a second sentence. Two readers went through every line with the ears of a stream chat, one for Mexico and one for everywhere else, and these came up again and again:
+
+- *polvo* alone: say **polvo de alas**, or leave the word out. Watt never just asks for *polvo*.
+- *parar* for "to stop": **detenerse**. *Pararse* is to stand up, and worse.
+- *escojas*: **elijas**. Read it aloud.
+- *partes* without a word behind it: name them, mouth, eyes, antennae, wings.
+- *Esta Mami*, *esa Mami* side by side: turn the sentence round.
+- *dámela*, *caliente*, *picar*, *botón*, *punta*, "the back of": another sentence.
+- Anything that a purr (~) comes after: read it once without knowing what she is talking about.
 
 ## Hard rules (a script checks most of them: `node tools/lint_text.ts`)
 1. The most letters, in English and in Spanish. Shorter is better. One idea, one joke, the funny word last.

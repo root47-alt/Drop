@@ -7,7 +7,10 @@ import { SMUG, BEAMING, LAUGHING, STRICT, HURT, STARTLED, BLANK, SOFT, AMAZED, C
 export const littleLight: Barks = {
   cool: [
     {
-      say: t('Did you do something? Mommy felt a DRAFT.', '¿Hiciste algo? Mami sintió una CORRIENTE.'),
+      say: t(
+        'Who opened the window? Mommy felt a DRAFT.',
+        '¿Quién abrió la ventana? Mami sintió una CORRIENTE.',
+      ),
       pose: SMUG,
     },
     {
@@ -15,7 +18,7 @@ export const littleLight: Barks = {
       pose: BLANK,
     },
     {
-      say: t("That was a snack. Where's the LIGHT?", 'Eso fue un bocadito. ¿Y la LUZ?'),
+      say: t("That was a snack. Where's the LIGHT?", 'Esa fue la probadita. ¿Y la LUZ?'),
       pose: HURT,
     },
     {
@@ -23,7 +26,7 @@ export const littleLight: Barks = {
       pose: SMUG,
     },
     {
-      say: t("Mommy isn't dizzy. Mommy's barely WARM.", 'Mami no está mareada. Está apenas TIBIA.'),
+      say: t("Dizzy? That didn't even move Mommy's HAIR.", '¿Mareada? Con eso Mami ni se DESPEINA.'),
       pose: STRICT,
     },
     {
@@ -57,7 +60,7 @@ export const goodLight: Barks = {
       pose: STARTLED,
     },
     {
-      say: t('My face is WARM. Who left it ON?', 'Tengo la cara TIBIA. ¿Quién la dejó PRENDIDA?'),
+      say: t('My face is WARM. Where do I turn it OFF?', 'Tengo la cara TIBIA. ¿Dónde se APAGA?'),
       pose: STARTLED,
     },
     {
@@ -79,7 +82,7 @@ export const goodLight: Barks = {
   ],
   giggly: [
     {
-      say: t('Everything has a little HAT now.', 'Ahora todo trae SOMBRERITO.'),
+      say: t('Everything has a MUSTACHE now.', 'Ahora todo trae BIGOTE.'),
       pose: LAUGHING,
     },
     {
@@ -110,7 +113,10 @@ export const goodLight: Barks = {
 export const muchLight: Barks = {
   always: [
     { say: t('Never talk with your HEAD full.', 'Con la CABEZA llena no se habla.'), pose: AMAZED },
-    { say: t("Mommy didn't even CHEW that.", 'Mami ni siquiera lo MASTICÓ.'), pose: AMAZED },
+    {
+      say: t("That wasn't a bite. That was a BUFFET.", 'Eso no fue un bocado. Fue un BUFFET.'),
+      pose: AMAZED,
+    },
     {
       say: t('Did anybody get the number of that LIGHT?', '¿Alguien le vio las PLACAS a esa luz?'),
       pose: AMAZED,

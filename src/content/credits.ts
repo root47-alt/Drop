@@ -31,7 +31,7 @@ export const CREDITS: readonly BillLine[] = [
   {
     id: 'mouth',
     who: t('Her mouth', 'Su boca'),
-    what: t('as Mommy, holds 24 hours', 'en el papel de Mami, dura 24 horas'),
+    what: t('as Mommy, soup-proof', 'en el papel de Mami, a prueba de sopa'),
     watts: 100,
   },
   { id: 'lamp', who: t('The lamp', 'La lámpara'), what: t('no comment', 'sin comentarios'), watts: 60 },

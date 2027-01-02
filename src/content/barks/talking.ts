@@ -28,7 +28,7 @@ export const rightWord: Barks = {
       pose: STARTLED,
     },
     {
-      say: t("Fine. Give it here. ...Now it's COLD.", 'Bueno. Dámela. ...Ya se puso FRÍA.'),
+      say: t("Fine. Give it here. ...Now it's COLD.", 'Bueno. Trae acá. ...Ya se puso FRÍA.'),
       pose: HURT,
     },
     {

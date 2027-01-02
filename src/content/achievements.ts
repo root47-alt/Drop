@@ -133,7 +133,7 @@ const DEED_NAMES: Record<DeedId, T> = {
   stickers: t('Do Not Peel', 'No despegar'),
   trickKinds: t('Up Both Sleeves', 'Bajo las dos mangas'),
   tricks: t('Technically Legal', 'Técnicamente legal'),
-  rich: t('Nobody Vacuums Here', 'Aquí nadie aspira'),
+  rich: t('Nobody Vacuums Here', 'Aquí nadie barre'),
   blind: t('Benefit of the Doubt', 'El beneficio de la duda'),
   manyJackpots: t('Empty Hands', 'Con las manos vacías'),
   collector: t('Nearly the Whole Catalog', 'Casi todo el catálogo'),
@@ -144,7 +144,7 @@ const DEED_NAMES: Record<DeedId, T> = {
   comeback: t("Fourth Time's the Charm", 'A la cuarta es la vencida'),
   dark: t('Saving Electricity', 'Ahorro de energía'),
   hugeCharge: t('The Whole Street Went Out', 'Se fue la luz en toda la calle'),
-  hardTariff: t('Peak Hours', 'Hora pico'),
+  hardTariff: t('Peak Hours', 'Hora punta'),
   hugeOverload: t('Oh. Hello, Everything.', 'Ah. Hola, todo.'),
 };
 

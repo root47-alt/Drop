@@ -28,12 +28,15 @@ export const BEFORE_SHE_COMES = {
 // ------------------------------------------------------------------ when she sees you again
 /** To somebody she has never met. */
 export const TO_A_STRANGER = [
-  t("Can't sleep? LOVELY.~ Is that lamp TAKEN?", '¿No duermes? ¡BIEN!~ ¿La lámpara está LIBRE?'),
+  t(
+    "Can't sleep? LOVELY.~ Is that lamp TAKEN?",
+    '¿No puedes dormir? ¡Qué BUENO!~ ¿Está OCUPADA esa lámpara?',
+  ),
 ];
 export const WELCOME_BACK = [
   t('Same table? SAME table.', '¿La misma mesa? La MISMA mesa.'),
-  t('Mommy kept your chair warm.~ With a LAMP.', 'Mami te calentó la silla.~ Con una LÁMPARA.'),
-  t('You came BACK. I had a bet with the clock.', 'VOLVISTE. Hice una apuesta con el reloj.'),
+  t('Mommy kept your chair warm.~ With a LAMP.', 'Mami te apartó la silla.~ Con una LÁMPARA.'),
+  t('You came BACK. I had a bet with the clock.', 'VOLVISTE. Le gané la apuesta al RELOJ.'),
 ];
 /** A run is still on the table. */
 export const YOUR_CARDS_WAITED = [
@@ -56,7 +59,7 @@ export const NOBODY_MOVES = [
 ];
 /** Somebody keeps clicking on her eye. */
 export const POKED = [
-  t('OW. I use that one for WINKING.', 'AY. Con ese guiño a la GENTE.'),
+  t('OW. I use that one for WINKING.', 'AY. Ese es el que uso para GUIÑAR.'),
   t("Poke the LAMP. It's TICKLISH.", 'Pícale a la LÁMPARA. Le da COSQUILLAS.'),
   t('That is my GOOD eye. The other one is BETTER.', 'Ese es mi ojo BUENO. El otro es MEJOR.'),
 ];

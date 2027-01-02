@@ -165,7 +165,7 @@ export const deal: Barks = {
       pose: FAR_AWAY,
     },
     {
-      say: t("I'm not dizzy. I'm a CHANDELIER.~", 'No estoy mareada. Soy un CANDELABRO.~'),
+      say: t("I'm not dizzy. I'm a CHANDELIER.~", 'No estoy mareada. Soy un CANDIL.~'),
       pose: CONTENT,
     },
     {

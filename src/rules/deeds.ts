@@ -66,8 +66,8 @@ export const DEEDS = {
   },
   confession: {
     text: t(
-      'Catch all four parts of her lying in one round.',
-      'Atrapa a sus cuatro partes mintiendo en una sola ronda.',
+      'Catch her mouth, eyes, antennae and wings lying in one round.',
+      'En una sola ronda, atrapa mintiendo a su boca, ojos, antenas y alas.',
     ),
     inOneRun: ({ stats }) => stats.fullConfessions,
     goal: 1,

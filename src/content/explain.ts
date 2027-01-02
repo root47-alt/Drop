@@ -46,8 +46,8 @@ export const EXPLAIN = {
   noStickers: t('Tonight it does nothing.', 'Esta noche no hace nada.'),
 
   dust: t(
-    'Dust is money. Watt sells for it, and she takes bribes.',
-    'El polvo es dinero. Con él le compras a Watt y la sobornas a ella.',
+    'Wing dust is money. Watt sells for it, and she takes bribes.',
+    'El polvo de alas es dinero. Con él le compras a Watt y la sobornas a ella.',
   ),
   fuse: t(
     'Spare fuse. If she stays awake, you get this night once more.',

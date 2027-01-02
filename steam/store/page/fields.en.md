@@ -171,7 +171,7 @@ Tick only what works in the version you upload. Reviewers test every tick.
 | Spanish - Latin America | yes | no | no |
 
 - Nobody speaks, so there is nothing to subtitle. Many games with a lot of text tick "Subtitles" all the same. If a reviewer asks for it, tick it.
-- Do **not** tick "Spanish - Spain" in this table. It is a separate entry, and the text says *tú, cobija, clóset* and *foco*.
+- Do **not** tick "Spanish - Spain" in this table. It is a separate entry, and the text says *tú, cobija, refrigerador* and *foco*.
 - The **texts of the page** are another matter: paste the Spanish ones under "Spanish - Latin America" and again under "Spanish - Spain". In November 2026 about 4.7% of Steam users had the Spanish of Spain and 0.9% the Latin American one. We assume that many of the first group live in Latin America. Valve does not say.
 - For the same reason the game itself starts in Spanish for both settings (Steam calls them `latam` and `spanish`).
 - For each new language: a row here, both big texts, the pictures with words, and all 54 achievements. An unfinished language stays off the list, and out of the game's own menu.

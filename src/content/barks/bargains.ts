@@ -11,7 +11,7 @@ export const bribe: Barks = {
       say: t('Paying under the TABLE? Mommy saw that.', '¿Pagos por debajo de la MESA? Mami lo vio.'),
       pose: STRICT,
     },
-    { say: t("We don't take dust from STRANGERS!", '¡No se acepta polvo de EXTRAÑOS!'), pose: STARTLED },
+    { say: t("We don't take dust from STRANGERS!", '¡No se acepta nada de EXTRAÑOS!'), pose: STARTLED },
     { say: t("And I've been paying them in BUTTONS!", '¡Y yo que les pagaba con BOTONES!'), pose: STARTLED },
     { say: t('That is NOT how I raised them.', 'Yo no las eduqué ASÍ.'), pose: HURT },
     {
@@ -30,7 +30,10 @@ export const bribe: Barks = {
   ],
   dizzy: [
     { say: t("Shh. They're doing BUSINESS.", 'Shhh. Están haciendo NEGOCIOS.'), pose: AMAZED },
-    { write: t("it's my own dust. i recognized it.", 'es mi propio polvo. lo reconocí.'), pose: SOFT },
+    {
+      write: t('it came off my own wings. i recognized it.', 'salió de mis propias alas. lo reconocí.'),
+      pose: SOFT,
+    },
   ],
 };
 
@@ -74,9 +77,7 @@ export const askedAgain: Barks = {
       pose: BEAMING,
     },
   ],
-  giggly: [
-    { say: t('Again? Mommy KNOWS this one!~', '¿Otra vez? Esta Mami ya se la SABE.~'), pose: LAUGHING },
-  ],
+  giggly: [{ say: t('Again? Mommy KNOWS this one!~', '¿Otra vez? ¡Mami ya se sabe ESTA!~'), pose: LAUGHING }],
   dizzy: [
     {
       say: t(
@@ -87,8 +88,8 @@ export const askedAgain: Barks = {
     },
     {
       write: t(
-        "i left the question out. i thought you'd be back.",
-        'dejé la pregunta afuera. pensé que ibas a volver.',
+        "i didn't put the question away. i thought you'd be back.",
+        'no guardé la pregunta. pensé que ibas a volver.',
       ),
       pose: SOFT,
     },

@@ -242,7 +242,7 @@ She falls asleep in the middle of a wo
 Picture 5 the first time, then no picture at all. One sentence each time, and the number in brackets goes up by one.
 
 ```
-my best friend is a bat. she wants to eat me. she never cancels.
+my best friend is a bat. i'm on her menu. she never cancels.
 
 (Things she says in her sleep, 1 of 109. You hear them by winning.)
 ```

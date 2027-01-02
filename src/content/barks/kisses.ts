@@ -25,8 +25,8 @@ export const kiss: Barks = {
     },
     {
       say: t(
-        "Mommy left her mouth on your lamp. Don't WASH it.",
-        'Mami dejó la boca en tu lámpara. No la LAVES.',
+        "A kiss from Mommy on your lamp. That's the WARRANTY.",
+        'Beso de Mami en tu lámpara. Es la GARANTÍA.',
       ),
       pose: STRICT,
     },
@@ -46,7 +46,7 @@ export const kiss: Barks = {
     {
       say: t(
         "Mommy LOVES this one.~ Don't tell the OTHERS.",
-        'A esta Mami la QUIERE.~ No les digas a las OTRAS.',
+        'Esta es la consentida de MAMI.~ No les digas a las OTRAS.',
       ),
       pose: SMUG,
     },
@@ -162,7 +162,10 @@ export const gift: Barks = {
       pose: SOFT,
     },
     {
-      say: t("For MOMMY? You shouldn't have.~ Give it HERE.", '¿Para MAMI? No era necesario.~ DÁMELA.'),
+      say: t(
+        "For MOMMY? You shouldn't have.~ Give it HERE.",
+        '¿Para MAMI? No te hubieras molestado.~ Trae ACÁ.',
+      ),
       pose: BEAMING,
     },
     {
@@ -185,7 +188,7 @@ export const underGlass: Barks = {
     {
       say: t(
         'You FRAMED it? ...Mommy has dust in her eye.',
-        '¿Lo ENMARCASTE? ...A Mami se le metió polvo en el ojo.',
+        '¿Lo ENMARCASTE? ...A Mami se le metió una BASURITA en el ojo.',
       ),
       pose: AMAZED,
     },
@@ -197,8 +200,8 @@ export const underGlass: Barks = {
   giggly: [
     {
       say: t(
-        "That's my mouth! In THERE!~ How did it get IN?",
-        '¡Esa es mi boca! ¡Ahí ADENTRO!~ ¿Cómo ENTRÓ?',
+        "That's my mouth! Under GLASS!~ So where's my NOSE?",
+        '¡Esa es mi boca! ¡Bajo VIDRIO!~ ¿Y mi NARIZ?',
       ),
       pose: STARTLED,
     },

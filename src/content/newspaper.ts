@@ -26,16 +26,13 @@ export const POSTS: readonly Post[] = [
   },
   {
     photo: 'd2b',
-    glows: t(
-      'Mommy had cake for lunch. The WHOLE cake. Very ROUND.',
-      'Mami almorzó pastel. El pastel ENTERO. Muy REDONDO.',
-    ),
+    glows: t('Mommy only had ONE slice. It was ROUND.', 'Mami solo se comió UNA rebanada. Era REDONDA.'),
   },
   {
     photo: 'd1b',
     glows: t(
-      'This is my ONLY account. Stop LOOKING for the other one.',
-      'Esta es mi ÚNICA cuenta. Dejen de BUSCAR la otra.',
+      "The account with the LEAVES isn't Mommy's. Stop ASKING.",
+      'La cuenta de las HOJAS no es de Mami. Dejen de PREGUNTAR.',
     ),
   },
   {

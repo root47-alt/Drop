@@ -94,7 +94,7 @@ export const allFour: Barks = {
       pose: BLANK,
     },
     {
-      say: t("That's the whole FAMILY. Are you happy now?", 'Ya cayó la FAMILIA entera. ¿Te gustó?'),
+      say: t("That's the whole FAMILY. Are you happy now?", 'Ya cayó la familia entera. ¿Ya estás a GUSTO?'),
       pose: HURT,
     },
     {
@@ -161,7 +161,7 @@ export const inARow: Barks = {
       pose: LAUGHING,
     },
     {
-      say: t("I'll lie SLOWER. Tell me when you're ready.", 'Voy a mentir más DESPACIO. Tú me dices cuándo.'),
+      say: t("I'll lie SLOWER. So you can write it down.", 'Voy a mentir más DESPACIO. Para que apuntes.'),
       pose: LAUGHING,
     },
     {
@@ -200,7 +200,7 @@ export const inARow: Barks = {
 export const gotAway: Barks = {
   cool: [
     { say: t('Your streak? Mommy put it in the WASH.', '¿Tu racha? Mami la puso a LAVAR.'), pose: SMUG },
-    { say: t('Slipped right past you.~ Like SOAP.', 'Se te resbaló.~ Como JABÓN.'), pose: SMUG },
+    { say: t('It got away.~ Like a BALLOON.', 'Se te escapó.~ Como GLOBO.'), pose: SMUG },
     { say: t('Somebody blinked. It was not MOMMY.~', 'Alguien parpadeó. Y no fue MAMI.~'), pose: BEAMING },
     {
       say: t('And there goes the streak, sweetie. WAVE.', 'Y ahí va la racha, mi cielo. DESPÍDETE.'),

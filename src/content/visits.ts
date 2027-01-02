@@ -90,8 +90,8 @@ const THE_TOAST: readonly Beat[] = [
   { fx: 'plate' },
   {
     say: t(
-      'Is that TOAST? Tell Mommy about it.~ Start at the EDGES.',
-      '¿Eso es PAN TOSTADO? Cuéntale a Mami.~ Empieza por los BORDES.',
+      'Is that toast? Tell me EVERYTHING. Start with the CRUST.',
+      '¿Eso es pan tostado? Cuéntamelo TODO. Empieza por la ORILLA.',
     ),
     pose: { body: 'lean', eyes: 'wide', mouth: 'smile', ant: 'up', wings: 'calm', hands: 'chin' },
   },
@@ -238,11 +238,11 @@ const THE_WARDROBE: readonly Beat[] = [
   {
     tell: t(
       'Three polite knocks, from inside your wardrobe. "Come in," you say, out of habit.',
-      'Tres golpes muy educados, desde adentro de tu clóset. "Adelante", dices, por costumbre.',
+      'Tres golpes muy educados, desde adentro de tu ropero. "Adelante", dices, por costumbre.',
     ),
   },
   {
-    say: t("Mommy isn't knocking to come IN.", 'Mami no toca para ENTRAR.'),
+    say: t("Mommy isn't knocking to come IN.", '¿Cuál adelante? ¡Mami quiere SALIR!'),
     from: 'wardrobe',
   },
   { fx: 'door' },
@@ -287,7 +287,7 @@ const THE_WARDROBE: readonly Beat[] = [
   {
     tell: t(
       'She looks in your spoon. Then in the back of the spoon, for a second opinion.',
-      'Se mira en tu cuchara. Luego en la parte de atrás, para tener una segunda opinión.',
+      'Se mira en tu cuchara. Luego la voltea, para tener una segunda opinión.',
     ),
   },
   {
@@ -346,8 +346,8 @@ const THE_CEILING: readonly Beat[] = [
         then: [
           {
             say: t(
-              "There's a crack that looks like a DUCK. We got to talking.",
-              'Hay una grieta que parece un PATO. Nos pusimos a platicar.',
+              "There's a crack that looks like a GIRAFFE. We got to talking.",
+              'Hay una grieta que parece una JIRAFA. Nos pusimos a platicar.',
             ),
             pose: { eyes: 'away', mouth: 'smile', ant: 'droop' },
           },
@@ -405,7 +405,7 @@ const THE_CANDLE: readonly Beat[] = [
   },
   { write: t('i was going to the moon.', 'yo iba a la luna.'), pose: { eyes: 'calm' }, on: 'table' },
   { wait: 700 },
-  { write: t('i stopped for a minute.', 'paré un minuto.'), on: 'table' },
+  { write: t('i stopped for a minute.', 'me detuve un minuto.'), on: 'table' },
   {
     ask: [
       {

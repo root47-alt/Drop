@@ -11,7 +11,7 @@ export const FIRST_LINE = t(
 export const WELCOME_LINES = [
   t('You again. Good. For me.', 'Otra vez tú. Qué bien. Para mí.'),
   t('She sleeps? Then we whisper. Whispering is free.', '¿Ya se durmió? Hablemos bajito. Eso es gratis.'),
-  t('Still open. Barely.', 'Sigue abierto. Apenas.'),
+  t('Still open. Barely.', 'Sigue abierto. De milagro.'),
   t('Long week. Good thing I charge by the lamp.', 'Semana larga. Menos mal que cobro por lámpara.'),
   t('I heard your jar on the stairs.', 'Oí tu frasco desde la escalera.'),
   t('Look as long as you like. Then pay.', 'Mira lo que quieras. Luego paga.'),
@@ -34,9 +34,9 @@ export const WELCOME_LINES = [
     'Sin prisa. Cobro las lámparas, no las visitas.',
   ),
   t('I heard her hit the table. From here.', 'Oí cuando cayó en la mesa. Desde aquí.'),
-  t('Dust, yes. Stories, no.', 'Polvo, sí. Cuentos, no.'),
+  t('No credit today. No credit tomorrow.', 'Hoy no se fía. Mañana tampoco.'),
   t('If it glows, I sell it. If it burns out, it is yours.', 'Si brilla, lo vendo. Si se quema, ya es tuyo.'),
-  t('Same dust, same counter. Other lamps.', 'El mismo polvo, el mismo mostrador. Otras lámparas.'),
+  t('Same shop, same me. Other lamps.', 'La misma tienda, el mismo yo. Otras lámparas.'),
 ];
 
 /** Last night had many times the light that she can take. The whole street has seen it. */
@@ -84,7 +84,7 @@ export const LAST_EVENING_LINES = [
 export const AFTER_THE_WEEK_LINES = [
   t('The week is over. Nobody told her.', 'La semana ya se acabó. Nadie le avisó.'),
   t('I wanted to close for a week. Then I heard wings.', 'Iba a cerrar una semana. Luego oí alas.'),
-  t('Another night. I stopped counting. Not the dust.', 'Otra noche. Ya no las cuento. El polvo sí.'),
+  t('Another night. I stopped counting. Not the sales.', 'Otra noche. Ya no las cuento. Las ventas, sí.'),
 ];
 
 // ------------------------------------------------------------------ you sell him a lamp
@@ -94,21 +94,21 @@ export const SELLING_LINES = [
   t("I'll find it a quiet shelf.", 'Le voy a buscar una repisa tranquila.'),
   t('It was a good lamp. Now it is a cheap one.', 'Era una buena lámpara. Ahora es barata.'),
   t('No tears on the counter. I just wiped it.', 'Sin llorar en el mostrador. Lo acabo de limpiar.'),
-  t('I have paid more for worse.', 'He pagado más por peores.'),
-  t('Still warm. That is not worth more.', 'Todavía está caliente. No por eso vale más.'),
+  t('I have paid more for burnt-out ones.', 'He pagado más por focos fundidos.'),
+  t('Still shines. That does not raise the price.', 'Todavía alumbra. Eso no sube el precio.'),
   t('I knew you would. I kept the hook.', 'Sabía que ibas a venderla. Guardé el gancho.'),
   t('Somebody will love it. At my price.', 'Alguien la va a querer. A mi precio.'),
   t('I do not ask why. It does not either.', 'No pregunto por qué. Ella tampoco.'),
-  t('Hardly used. Only at night.', 'Poco uso. Solo de noche.'),
+  t("It has a scratch. Today I mention it. Tomorrow I won't.", 'Tiene un rayón. Hoy lo menciono. Mañana no.'),
   t('Does it bite? No? Pity. That sells.', '¿Muerde? ¿No? Lástima. Eso se vende.'),
   t('It is looking at you. Do not look back.', 'Te está viendo. No voltees.'),
-  t('Into the window with it. People like the sad ones.', 'A la vitrina. La gente quiere a las tristes.'),
+  t('Into the window with it. People like the sad ones.', 'A la vitrina. La gente compra lámparas tristes.'),
   t('I will say it was always mine.', 'Voy a decir que siempre fue mía.'),
 ];
 /** You bought it this evening. */
 export const QUICK_RETURN_LINE = t(
-  'That was quick. Now it counts as used.',
-  'Qué rápido. Ahora ya cuenta como usada.',
+  'A minute ago it was new. Now it is second-hand.',
+  'Hace un minuto era nueva. Ahora es de segunda mano.',
 );
 /** Nothing hangs on your string any more. */
 export const LAST_LAMP_LINE = t(
@@ -146,7 +146,7 @@ export const NOTE_LINES = [
   t('You may still change your mind. She does.', 'Todavía puedes cambiar de idea. Ella cambia mucho.'),
   t('I read both. I would stay in bed.', 'Leí las dos. Yo me quedaría en la cama.'),
   t('Good choice. I say that about both.', 'Buena elección. Lo digo de las dos.'),
-  t('She wrote them. I only sharpened the pencil.', 'Las escribió ella. Yo solo le saqué punta al lápiz.'),
+  t('She wrote them. I only sold her the pencil.', 'Las escribió ella. Yo solo le vendí el lápiz.'),
   t('I would frame one and burn the other.', 'Yo enmarcaría una y quemaría la otra.'),
   t('Paper is cheap. Tomorrow is not.', 'El papel es barato. Mañana no.'),
 ];
@@ -155,7 +155,7 @@ export const NOTE_LINES = [
 
 /** You point at something you cannot pay. */
 export const NO_CREDIT_LINES = [
-  t('No dust, no light.', 'Sin polvo no hay luz.'),
+  t('No dust, no light.', 'Sin pago, apagón.'),
   t('It waits. I do not lend.', 'Ella espera. Yo no fío.'),
   t('I can count. So can you.', 'Yo sé contar. Tú también.'),
   t('The jar does not lie. It is too empty.', 'El frasco no miente. Está muy vacío.'),
@@ -171,5 +171,5 @@ export const STRING_FULL_LINES = [
 export const POCKETS_FULL_LINES = [
   t('Three pockets. All of them full.', 'Tres bolsillos. Todos llenos.'),
   t('Use one first. Or sew a fourth pocket.', 'Usa uno primero. O cósete otro bolsillo.'),
-  t('And put it where? In your ear?', '¿Y dónde lo pones? ¿En la oreja?'),
+  t('And keep it where? In your shoe?', '¿Y dónde lo guardas? ¿En el zapato?'),
 ];

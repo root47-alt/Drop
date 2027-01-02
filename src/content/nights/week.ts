@@ -11,8 +11,8 @@ export const WEEK: readonly (readonly NightText[])[] = [
     {
       training: t('A fridge, with the door open.', 'Un refrigerador con la puerta abierta.'),
       arrival: t(
-        'Her hands are ice cold. She blames the milk.',
-        'Tiene las manos heladas. Le echa la culpa a la leche.',
+        'Her hands are ice cold. She blames the lettuce.',
+        'Tiene las manos heladas. Le echa la culpa a la lechuga.',
       ),
       hello: t(
         'Mommy held the door for a fridge all day. Not one THANK you.',
@@ -25,8 +25,8 @@ export const WEEK: readonly (readonly NightText[])[] = [
         'La lucecita de un horno, durante toda una lasaña.',
       ),
       arrival: t(
-        'She smells of cheese and will not talk about it.',
-        'Huele a queso y no quiere hablar de eso.',
+        'She smells of lasagna and will not talk about it.',
+        'Huele a lasaña y no quiere hablar de eso.',
       ),
       hello: t(
         'Mommy watched a whole lasagna.~ She CRIED at the cheese.',
@@ -41,7 +41,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
       arrival: t('She got off eleven stops too late.', 'Se bajó once paradas después.'),
       hello: t(
         "Eleven stops, and he didn't press SEND.~ So Mommy DID.",
-        'Once paradas, y él no le daba ENVIAR.~ Le dio MAMI.',
+        'En todo el camino no mandó el mensaje.~ Lo mandó MAMI.',
       ),
     },
     {
@@ -226,12 +226,12 @@ export const WEEK: readonly (readonly NightText[])[] = [
         'Una máquina de peluches. Desde adentro.',
       ),
       arrival: t(
-        'A plush duck is sitting on your stairs. It came with her.',
-        'En tu escalera hay un pato de peluche. Vino con ella.',
+        'A plush elephant is sitting on your stairs. It came with her.',
+        'En tu escalera hay un elefante de peluche. Vino con ella.',
       ),
       hello: t(
-        'The claw came down eleven times.~ Mommy kept the DUCK.',
-        'La garra bajó once veces.~ Mami se quedó con el PATO.',
+        'The claw came down eleven times.~ Mommy kept the ELEPHANT.',
+        'La garra bajó once veces.~ Mami se quedó con el ELEFANTE.',
       ),
     },
     {
@@ -241,8 +241,8 @@ export const WEEK: readonly (readonly NightText[])[] = [
         'Son las 3:04. Ya llevan un buen rato siendo las 3:04.',
       ),
       hello: t(
-        "Mommy sat on the clock's big hand.~ Everybody was LATE.",
-        'Mami se sentó en la manecilla grande.~ Todos llegaron TARDE.',
+        "Mommy hung from the clock's hand.~ Everybody was LATE.",
+        'Mami se colgó de la manecilla.~ Todos llegaron TARDE.',
       ),
     },
   ],
@@ -255,8 +255,8 @@ export const WEEK: readonly (readonly NightText[])[] = [
         'Se sabe la película de memoria. Hasta las toses.',
       ),
       hello: t(
-        'Mommy sat on the projector.~ The film got WINGS.',
-        'Mami se sentó en el proyector.~ A la película le salieron ALAS.',
+        'Mommy flew past the projector.~ The film got WINGS.',
+        'Mami voló frente al proyector.~ A la película le salieron ALAS.',
       ),
     },
     {
@@ -269,8 +269,8 @@ export const WEEK: readonly (readonly NightText[])[] = [
         'En tu fregadero hay flores. La tarjeta dice Hamlet.',
       ),
       hello: t(
-        'They all stood up for Mommy.~ She was in the WAY.',
-        'Todos se pararon a ver a Mami.~ Es que TAPABA.',
+        'A standing ovation for Mommy!~ She was in the WAY.',
+        '¡Ovación de pie para Mami!~ Es que TAPABA.',
       ),
     },
     {
@@ -359,7 +359,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
     {
       training: t(
         'The night market. Two hundred bulbs and a man with corn.',
-        'El mercado nocturno. Doscientos focos y un señor con elotes.',
+        'El mercado nocturno. Doscientos focos y el señor de los elotes.',
       ),
       arrival: t('She has bought everything. She paid with leaves.', 'Lo compró todo. Pagó con hojas.'),
       hello: t('Mommy haggled like a tiger.~ She paid DOUBLE.', 'Mami regateó como fiera.~ Pagó el DOBLE.'),
@@ -386,8 +386,8 @@ export const WEEK: readonly (readonly NightText[])[] = [
     {
       training: t('The moon. She says it was an accident.', 'La luna. Dice que fue un accidente.'),
       arrival: t(
-        'There is moon dust in your kitchen. She says it is flour.',
-        'En tu cocina hay polvo de luna. Dice que es harina.',
+        'There are white footprints in your kitchen. She says it is flour.',
+        'En tu cocina hay huellas blancas. Dice que es harina.',
       ),
       hello: t(
         'Moon? WHAT moon? Mommy was at the dentist.',
@@ -425,8 +425,8 @@ export const WEEK: readonly (readonly NightText[])[] = [
       training: t('A power plant. They asked her to leave.', 'Una planta de luz. Le pidieron que se fuera.'),
       arrival: t('Your electricity meter is running backwards.', 'Tu medidor de luz está girando al revés.'),
       hello: t(
-        'Mommy pressed one little button.~ It was the TOWN.',
-        'Mami apretó un botoncito.~ Era el PUEBLO.',
+        'Mommy leaned on a switch.~ It was the TOWN.',
+        'Mami se recargó en un interruptor.~ Era el PUEBLO.',
       ),
     },
     {

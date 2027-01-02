@@ -46,7 +46,7 @@ export const tooSafe: Barks = {
       pose: LAUGHING,
     },
     {
-      say: t("That's it? I was still doing the INTRO.", '¿Eso es todo? Yo apenas iba en la INTRODUCCIÓN.'),
+      say: t("But we hadn't even seen the TITLE yet!", '¡Pero si todavía no salía ni el TÍTULO!'),
       pose: STARTLED,
     },
   ],
@@ -54,7 +54,7 @@ export const tooSafe: Barks = {
     {
       write: t(
         "you stopped early. now i'll never know what i'd have done.",
-        'paraste pronto. ahora nunca sabré qué iba a hacer.',
+        'te detuviste pronto. ahora nunca sabré qué iba a hacer.',
       ),
       pose: SOFT,
     },
@@ -66,8 +66,8 @@ export const tooBold: Barks = {
   cool: [
     {
       say: t(
-        'That was ENOUGH, sweetie. Who is going to finish it?',
-        'Ya ALCANZABA, mi cielo. ¿Quién se va a acabar eso?',
+        'That was ENOUGH, sweetie. We have leftovers until THURSDAY.',
+        'Ya ALCANZABA, mi cielo. Hay sobras hasta el JUEVES.',
       ),
       pose: STRICT,
     },
@@ -103,7 +103,7 @@ export const tooBold: Barks = {
     {
       write: t(
         "you could have stopped. i would have. no. i wouldn't.",
-        'podías parar. yo habría parado. no. yo tampoco.',
+        'podías detenerte. yo me habría detenido. no. yo tampoco.',
       ),
       pose: SOFT,
     },
@@ -168,8 +168,8 @@ export const countedOut: Barks = {
   dizzy: [
     {
       write: t(
-        'you knew that one. you sat up a little first.',
-        'esa la sabías. antes te enderezaste un poquito.',
+        'you knew that one. you raised an eyebrow first.',
+        'esa la sabías. antes levantaste una ceja.',
       ),
       pose: SOFT,
     },

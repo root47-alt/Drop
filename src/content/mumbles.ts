@@ -92,7 +92,7 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
     busDriver: t('the driver of the nine waves first now.', 'el chofer del nueve ya saluda primero.'),
     bicycle: t(
       'a man leaned his bicycle on me once. he thought i was the tree. i held it until six.',
-      'una vez un señor me recargó su bicicleta. creyó que yo era el árbol. se la cuidé hasta las seis.',
+      'una vez un señor recargó en mí la bicicleta. creyó que yo era el árbol. se la cuidé hasta las seis.',
     ),
     leaf: t(
       "if you stand still long enough, people call you a leaf. i've been called worse.",
@@ -107,8 +107,8 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
       'hay noventa y una ventanas en esta calle. la tuya es la amarilla.',
     ),
     baker: t(
-      'the baker gives me the end of the bread at four. i give it to a pigeon. he thinks i like bread.',
-      'a las cuatro el panadero me da la punta del pan. yo se la doy a una paloma. él cree que me gusta el pan.',
+      'the baker gives me the end of the bread at four. i take it to the sparrows. he thinks i like bread.',
+      'a las cuatro el panadero me regala un pan. se lo llevo a los gorriones. él cree que me gusta el pan.',
     ),
     dog: t(
       "the dog on the second floor knows what i am. he hasn't told anybody.",
@@ -212,7 +212,7 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
     ),
     heights: t(
       "the neighbor is afraid of heights. he lives on the fifth floor. he's the bravest man i know.",
-      'el vecino le tiene miedo a la altura. vive en el quinto piso. es el hombre más valiente que conozco.',
+      'el vecino les tiene miedo a las alturas. vive en el quinto piso. es el hombre más valiente que conozco.',
     ),
     noiseNote: t(
       'the neighbor wrote you a note about the noise. i fixed the spelling. then i kept it.',
@@ -254,7 +254,7 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
     ),
     fridge: t(
       'the back of your fridge is warm. we have an agreement.',
-      'tu refrigerador es calientito por atrás. él y yo tenemos un acuerdo.',
+      'detrás de tu refrigerador hace calorcito. tenemos un acuerdo.',
     ),
     table: t(
       'your table smells of oranges. somebody was kind to it.',
@@ -266,8 +266,8 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
     ),
     breathe: t("you can breathe. i'm a heavy sleeper.", 'puedes respirar. tengo el sueño pesado.'),
     laugh: t(
-      "when you laugh, your nose starts. i've practiced it. i can't do it.",
-      'cuando te ríes, empieza tu nariz. lo he ensayado. no me sale.',
+      "when you laugh, your nose goes first. i've practiced it. i can't do it.",
+      'cuando te ríes, primero se te arruga la nariz. lo he ensayado. no me sale.',
     ),
     passingBy: t(
       'i always say i was just passing by. you live on the sixth floor.',
@@ -301,7 +301,10 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
       'i usually sleep upside down. this is all very flat.',
       'casi siempre duermo de cabeza. aquí todo es muy plano.',
     ),
-    dust: t("the dust is me. don't sweep too fast.", 'el polvo soy yo. no barras tan rápido.'),
+    dust: t(
+      "the sparkle on your floor is me. don't sweep too fast.",
+      'lo que brilla en el piso soy yo. no barras tan rápido.',
+    ),
     learned: t(
       'i learned it all from windows. the scolding and the blankets.',
       'todo lo aprendí de las ventanas. los regaños y las cobijas.',
@@ -311,8 +314,8 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
       'cumplí veintiséis debajo de un farol. parpadeó. pedí un deseo.',
     ),
     bat: t(
-      'my best friend is a bat. she wants to eat me. she never cancels.',
-      'mi mejor amiga es un murciélago. me quiere comer. nunca cancela.',
+      "my best friend is a bat. i'm on her menu. she never cancels.",
+      'mi mejor amiga es un murciélago. estoy en su menú. nunca cancela.',
     ),
     change: t(
       'i pay for everything with leaves. nobody has ever given me change.',
@@ -372,7 +375,7 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
     ),
     beforeYouPick: t(
       'my favorite part is before you pick. nobody has lost yet.',
-      'lo que más me gusta es antes de que escojas. todavía nadie ha perdido.',
+      'lo que más me gusta es antes de que elijas. todavía nadie ha perdido.',
     ),
     onPurpose: t(
       'i never lose on purpose. i thought about it tonight.',
@@ -457,8 +460,8 @@ const FROM_FAR_DOWN: Partial<Record<Subject, Record<string, T>>> = {
   },
   lamps: {
     lampOn: t(
-      'it never had to be this bright. it only had to be on.',
-      'nunca tuvo que brillar tanto. solo tenía que estar prendida.',
+      'your light never had to be this bright. it only had to be on.',
+      'tu luz nunca tuvo que brillar tanto. solo tenía que estar prendida.',
     ),
   },
   you: {

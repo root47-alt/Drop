@@ -171,7 +171,7 @@ Marca solo lo que funciona en la versión que subes. Quien revisa prueba cada ca
 | Español de Latinoamérica (Spanish - Latin America) | sí | no | no |
 
 - Nadie habla, así que no hay nada que subtitular. Muchos juegos con mucho texto marcan "Subtítulos" de todos modos. Si quien revisa lo pide, márcalo.
-- En esta tabla **no** marques "Spanish - Spain", el español de España. Es una entrada aparte, y el texto dice *tú, cobija, clóset* y *foco*.
+- En esta tabla **no** marques "Spanish - Spain", el español de España. Es una entrada aparte, y el texto dice *tú, cobija, refrigerador* y *foco*.
 - Los **textos de la página** son otra cosa: pega los de español en "Spanish - Latin America" y otra vez en "Spanish - Spain". En noviembre de 2026 cerca del 4.7% de la gente en Steam tenía el español de España y el 0.9% el de Latinoamérica. Suponemos que muchos de los primeros viven en Latinoamérica. Valve no lo dice.
 - Por lo mismo, el juego arranca en español con los dos ajustes (Steam los llama `latam` y `spanish`).
 - Cada idioma nuevo pide: una fila aquí, los dos textos grandes, las imágenes que tienen palabras y los 54 logros. Un idioma a medias se queda fuera de la lista, y también fuera del menú del juego.

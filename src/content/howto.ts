@@ -159,7 +159,7 @@ export const HOW_IT_WORKS = {
       watt: {
         words: t(
           'After every night, Watt sells lamps for dust. They work from left to right, and you can only move them here.',
-          'Después de cada noche, Watt vende lámparas a cambio de polvo. Funcionan de izquierda a derecha, y solo aquí puedes moverlas.',
+          'Después de cada noche, Watt te vende lámparas y tú pagas con polvo de alas. Funcionan de izquierda a derecha, y solo aquí puedes moverlas.',
         ),
       },
       dust: {
@@ -171,7 +171,7 @@ export const HOW_IT_WORKS = {
       house: {
         words: t(
           'Later in the week, every night has a house rule. You choose one of two: the nasty ones pay dust, or she can take less.',
-          'Más adelante, cada noche tiene una regla de la casa. Tú eliges una de dos: las más malas pagan polvo, o ella aguanta menos.',
+          'Más adelante, cada noche tiene una regla de la casa. Tú eliges una de dos: las más difíciles pagan polvo, o ella aguanta menos.',
         ),
       },
       tariffs: {

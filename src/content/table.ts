@@ -74,7 +74,7 @@ export const TABLE = {
     socket: t('Which lamp?', '¿Qué lámpara?'),
     /** She has kissed more than one lamp, and the lipstick moves one kiss. */
     kiss: t('Which kiss?', '¿Qué beso?'),
-    part: t('Which part of her?', '¿Qué parte de ella?'),
+    part: t('Mouth, eyes, antennae or wings?', '¿Boca, ojos, antenas o alas?'),
   },
   night: t('Night {n}', 'Noche {n}'),
   sheCanTake: t('She can take', 'Aguanta'),
@@ -117,13 +117,13 @@ export const TABLE = {
   },
   /** While you look at a part in the notebook that has said nothing about the two words. */
   payPart: {
-    mouth: t('For {n} dust, her mouth points at a word.', 'Por {n} de polvo, su boca señala una palabra.'),
-    eyes: t('For {n} dust, her eyes point at a word.', 'Por {n} de polvo, sus ojos señalan una palabra.'),
+    mouth: t('Her mouth points at a word for {n} dust.', 'Su boca señala una palabra por {n} de polvo.'),
+    eyes: t('Her eyes point at a word for {n} dust.', 'Sus ojos señalan una palabra por {n} de polvo.'),
     antennae: t(
-      'For {n} dust, her antennae point at a word.',
-      'Por {n} de polvo, sus antenas señalan una palabra.',
+      'Her antennae point at a word for {n} dust.',
+      'Sus antenas señalan una palabra por {n} de polvo.',
     ),
-    wings: t('For {n} dust, her wings point at a word.', 'Por {n} de polvo, sus alas señalan una palabra.'),
+    wings: t('Her wings point at a word for {n} dust.', 'Sus alas señalan una palabra por {n} de polvo.'),
   },
   /** Below it, if that is more than you have. */
   tooDear: t('You have {n}.', 'Tienes {n}.'),

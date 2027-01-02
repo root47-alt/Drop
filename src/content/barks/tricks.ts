@@ -37,7 +37,10 @@ export const tricks: Record<TrickId, Barks> = {
     always: [
       { say: t("Not so close. I've got PORES.", 'No tan cerca. Tengo POROS.'), pose: SHY },
       {
-        say: t("Is that your eye? It's as big as a PLATE.", '¿Ese es tu ojo? Es del tamaño de un PLATO.'),
+        say: t(
+          'Are those your eyelashes? They look like BROOMS.',
+          '¿Esas son tus pestañas? Parecen ESCOBAS.',
+        ),
         pose: STARTLED,
       },
     ],
@@ -49,7 +52,10 @@ export const tricks: Record<TrickId, Barks> = {
         pose: BLANK,
       },
       {
-        say: t('Mmm. Part of me is on YOUR side now.', 'Mmm. Una parte de mí ya está de TU lado.'),
+        say: t(
+          "Wonderful. Now there's a SPY in the family.",
+          'Qué bonito. Ya tengo una ESPÍA en la familia.',
+        ),
         pose: CONTENT,
       },
     ],
@@ -77,8 +83,8 @@ export const tricks: Record<TrickId, Barks> = {
       },
       {
         say: t(
-          'Are we doing the dishes? Good. Mommy will WATCH.',
-          '¿Vamos a lavar los platos? Qué bien. Mami MIRA.',
+          'Are we doing the dishes? Good. Mommy will SUPERVISE.',
+          '¿Vamos a lavar los platos? Qué bien. Mami SUPERVISA.',
         ),
         pose: SMUG,
       },
@@ -91,7 +97,10 @@ export const tricks: Record<TrickId, Barks> = {
         pose: { eyes: 'fluster', mouth: 'wobble', ant: 'up', blush: 1 },
       },
       {
-        say: t("There's a stain on it. Is it a tear or SOUP?", 'Tiene una mancha. ¿Es lágrima o SOPA?'),
+        say: t(
+          'This word is all BLURRY. Did you cry, or was it SOUP?',
+          'Esta palabra está BORROSA. ¿Lloraste o fue SOPA?',
+        ),
         pose: SHY,
       },
       {
@@ -118,7 +127,10 @@ export const tricks: Record<TrickId, Barks> = {
   cord: {
     always: [
       {
-        say: t('A longer cord? So it can reach ME?', '¿Un cable más largo? ¿Para que llegue hasta MÍ?'),
+        say: t(
+          'Another cord? Mommy is going to TRIP over that.',
+          '¿Otro cable? Un día de estos Mami se TROPIEZA.',
+        ),
         pose: AMAZED,
       },
       {
