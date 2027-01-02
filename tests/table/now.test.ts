@@ -48,6 +48,7 @@ describe('what a lamp on your string does right now', () => {
   it('knows whose work a copying lamp does', () => {
     expect(nowOf(atTheCounter('toast', 'fairy'), 1)).toMatchObject({ copies: 'toast' });
     expect(nowOf(atTheCounter('mirror', 'toast'), 0)).toMatchObject({ copies: 'toast' });
+    expect(nowOf(atTheCounter('mirror', 'taped'), 0)).toMatchObject({ copies: 'taped', times: 2 });
     expect(nowOf(atTheCounter('toast', 'fairy', 'fairy'), 2)).toMatchObject({ copies: 'toast' });
     expect(nowOf(atTheCounter(null, 'fairy'), 1)).toEqual({ copies: null, volts: 0, amps: 0, times: 1 });
   });

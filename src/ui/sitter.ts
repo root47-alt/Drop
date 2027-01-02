@@ -10,7 +10,7 @@ import { mothArt } from './parts/moth.ts';
 import { svg } from './scrawl.ts';
 import './sitter.css';
 
-/** What was chosen has been gone for so many seconds, sold or answered: then something else is chosen. */
+/** What was chosen has been gone for so many seconds, sold or answered: then something else is chosen. Not on a calm page: there she waits at its empty place. */
 const LOST = 0.35;
 
 let isAwake = false;
@@ -33,14 +33,16 @@ export function sit(g: Game): void {
     const seconds = Math.min(0.1, (now - last) / 1000);
     last = now;
     const screen = g.input.mode === 'keys' ? g.navs.findLast((nav) => nav.on) : undefined;
-    lost = screen?.el && !screen.open(screen.el) ? lost + seconds : 0;
+    const isGone = !!screen?.el && !screen.open(screen.el);
+    const waits = isGone && !!screen.o.calm;
+    lost = isGone && !waits ? lost + seconds : 0;
     if (lost > LOST) {
       lost = 0;
       screen!.rest();
     }
     const place = screen && placeIn(screen);
     if (place) her.flyTo(place, seconds, g.ui.root);
-    else her.leave();
+    else if (!waits) her.leave();
   };
   requestAnimationFrame(step);
 }

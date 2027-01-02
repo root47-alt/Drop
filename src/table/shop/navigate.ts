@@ -25,10 +25,9 @@ export function navigate(counter: Counter): Nav {
 
   /** With nothing chosen, Enter only shows where you are. */
   const looksFirst = (key: Key): boolean => {
-    if (key !== 'ok' || !nav || (nav.el && nav.open(nav.el))) return false;
-    const isFirst = !nav.el;
+    if (key !== 'ok' || !nav || nav.el) return false;
     nav.focus(first?.());
-    nav.grace.begin(isFirst ? FIRST_LOOK_MS : 0);
+    nav.grace.begin(FIRST_LOOK_MS);
     return true;
   };
 

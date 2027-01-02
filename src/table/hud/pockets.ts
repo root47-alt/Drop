@@ -29,6 +29,7 @@ export class Pockets {
   private readonly slots = h('div.tb-tricks');
   /** With keys the moth sits on top of it, or she would hide the number of your dust. */
   readonly fuse = h('i.tb-fuse', { html: spareFuse(), 'data-perch': 'middle' });
+  private usable: ReadonlySet<TrickId> = new Set();
   /** You press a trick, look at it, or look away again. */
   onUse: (trick: TrickId) => void = () => {};
   onLook: (trick: TrickId, pocket: HTMLElement) => void = () => {};
@@ -73,7 +74,7 @@ export class Pockets {
   }
 
   private trick(id: TrickId): HTMLElement {
-    const pocket = h('button.tb-trick', {
+    const pocket = h(`button.tb-trick${this.usable.has(id) ? '' : '.idle'}`, {
       'aria-label': this.g.tr(trickKind(id).name),
       'data-trick': id,
       'data-perch': 'none', // it has a frame of its own
@@ -91,6 +92,7 @@ export class Pockets {
 
   /** Only these can be used now. The others can still be looked at. */
   allow(usable: ReadonlySet<TrickId>): void {
+    this.usable = usable;
     for (const button of this.buttons) {
       button.classList.toggle('idle', !usable.has(button.dataset.trick as TrickId));
     }

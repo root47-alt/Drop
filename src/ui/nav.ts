@@ -30,7 +30,10 @@ export interface NavOpt {
   bare?: boolean;
   /** A menu: one thing is always chosen, from the beginning, and also when the mouse is somewhere else. */
   stay?: boolean;
-  /** A wrong choice hurts here, so nothing is chosen before the first key. Whoever still hammers on Enter to hurry the last show only sees where he is. */
+  /**
+   * A wrong choice hurts here, so nothing is ever chosen for you: nothing before the first key, and nothing after something was sold.
+   * The arrows go on from its empty place. Whoever still hammers on Enter to hurry the last show only sees where he is.
+   */
   calm?: boolean;
 }
 
@@ -93,12 +96,9 @@ export class Nav {
     return boxOnStage(this.g.stage, e);
   }
 
-  private rows(): HTMLElement[][] | null {
-    const rows = this.o.rows?.();
-    if (!rows) return null;
-    return rows
-      .map((row) => row.filter((e): e is HTMLElement => !!e && this.open(e)))
-      .filter((row) => row.length);
+  /** It can be pressed, or it was sold a moment ago and one still stands at its empty place. */
+  private isPlace(e: HTMLElement): boolean {
+    return this.open(e) || (!!this.o.calm && e.isConnected && e.getClientRects().length > 0);
   }
 
   // ---------------------------------------------------------------- choosing
@@ -130,7 +130,8 @@ export class Nav {
   private start(towards?: Dir): HTMLElement | null {
     const first = this.o.first?.(towards);
     if (first && this.open(first)) return first;
-    return this.rows()?.[0]?.[0] ?? this.list()[0] ?? null;
+    const inRows = this.o.rows?.().flatMap((row) => this.openOf(row));
+    return inRows?.[0] ?? this.list()[0] ?? null;
   }
 
   // ---------------------------------------------------------------- mouse and keys
@@ -186,8 +187,9 @@ export class Nav {
   private press(): void {
     if (!this.grace.counts()) {
       if (this.el) this.nod(0, 5);
-    } else if (this.el && this.open(this.el)) this.el.click();
-    else this.focus(this.start());
+    } else if (!this.el || !this.isPlace(this.el)) this.focus(this.start());
+    else if (this.open(this.el)) this.el.click();
+    else this.nod(0, 5);
   }
 
   /** Q and E, both shoulders of a pad, and Tab (with Shift backwards) turn to the next tab or page, in every screen that has some. */
@@ -210,7 +212,7 @@ export class Nav {
   // ---------------------------------------------------------------- the arrows
   private move(way: Dir): boolean {
     const { el } = this;
-    if (!el || !this.open(el)) {
+    if (!el || !this.isPlace(el)) {
       this.focus(this.start(way));
       return true;
     }
@@ -224,16 +226,21 @@ export class Nav {
 
   private nextTo(el: HTMLElement, way: Dir, step: 1 | -1): HTMLElement | null {
     const boxOf = (e: HTMLElement): Box => this.box(e);
-    const rows = this.rows();
-    const at = rows ? rows.findIndex((row) => row.includes(el)) : -1;
-    if (!rows || at < 0) {
+    const rows = this.o.rows?.() ?? [];
+    const here = rows.find((row) => row.includes(el));
+    if (!here) {
       const others = this.list().filter((other) => other !== el);
       return nearest(boxOf(el), others, boxOf, way);
     }
-    if (way === 'left' || way === 'right') return rows[at][rows[at].indexOf(el) + step] ?? null;
-    const otherEnd = this.o.round && rows.length > 1 ? rows.at(step > 0 ? 0 : -1) : undefined;
-    const row = rows[at + step] ?? otherEnd;
+    if (way === 'left' || way === 'right') return this.openOf(ahead(here, here.indexOf(el), step))[0] ?? null;
+    const otherRows = ahead(rows, rows.indexOf(here), step);
+    if (this.o.round) otherRows.push(...ahead(rows, rows.indexOf(here), -step as 1 | -1).reverse());
+    const row = otherRows.map((others) => this.openOf(others)).find((others) => others.length);
     return row ? nearestToColumn(this.column, row, boxOf) : null;
+  }
+
+  private openOf(row: readonly (HTMLElement | null | undefined)[]): HTMLElement[] {
+    return row.filter((e): e is HTMLElement => !!e && this.open(e));
   }
 
   /** Nothing there: it leans that way and comes back. */
@@ -245,5 +252,9 @@ export class Nav {
     this.lastNod = now;
   }
 }
+
+/** Everything in a row that lies ahead, the nearest first. */
+const ahead = <A>(row: readonly A[], place: number, step: 1 | -1): A[] =>
+  step > 0 ? row.slice(place + 1) : row.slice(0, place).reverse();
 
 const isPainted = (e: HTMLElement | null): boolean => e?.dataset.painted !== undefined;

@@ -1,4 +1,4 @@
-/** Keys at Watt's counter: what is chosen after you have bought something, and where the rows lead. */
+/** Keys at Watt's counter: where they begin, and where the rows lead. */
 import { describe, expect, it } from 'vitest';
 import { ways } from '../../src/table/shop/keys.ts';
 
@@ -24,25 +24,16 @@ function counter(
   return ways(all, () => chosen);
 }
 
-describe('what is chosen next at the counter', () => {
+describe('what the keys choose first at the counter', () => {
   const goods = [trick, sticker, bell];
 
-  it('begins with the first lamp that is still there', () => {
+  it('is the first lamp that is still there', () => {
     expect(counter(null, [sold, second, third], goods).first!()).toBe(second);
   });
 
-  it('is the next lamp when one was bought, or the one before it at the end of the cable', () => {
-    expect(counter(sold, [first, sold, third], goods).first!()).toBe(third);
-    expect(counter(sold, [first, second, sold], goods).first!()).toBe(second);
-  });
-
-  it('stays on the counter when something was bought there', () => {
-    expect(counter(sold, [first], [sold, sticker, bell]).first!()).toBe(sticker);
-  });
-
   it('is a thing on the counter when no lamp is left, and the way out when nothing is left', () => {
-    expect(counter(sold, [sold], goods).first!()).toBe(trick);
-    expect(counter(sold, [sold], [sold]).first!()).toBe(wayOut);
+    expect(counter(null, [sold], goods).first!()).toBe(trick);
+    expect(counter(null, [sold], [sold]).first!()).toBe(wayOut);
   });
 });
 
@@ -63,6 +54,11 @@ describe('the rows of the counter', () => {
     expect(at(bell).beyond('right')).toBe(wayOut);
     expect(at(wayOut).beyond('left')).toBe(bell);
     expect(counter(sticker, [first], [trick, sticker, sold]).beyond('right')).toBe(wayOut);
+  });
+
+  it('lead to the way out from the place of something that was sold as well', () => {
+    expect(counter(sold, [first], [trick, sold]).beyond('right')).toBe(wayOut);
+    expect(counter(sold, [first], [sold, sticker]).beyond('right')).toBeUndefined();
   });
 
   it('end everywhere else', () => {

@@ -20,6 +20,9 @@ const COUNTING: Partial<Record<LampId, Moment>> = {
   fireflies: 'switch',
 };
 
+/** These always answer the same, so only a lamp that copies them has to say what they do. */
+const STEADY: Partial<Record<LampId, Moment>> = { candle: 'switch', taped: 'switch' };
+
 /** They do the work of the lamp beside them. */
 const COPYING: readonly LampId[] = ['fairy', 'mirror'];
 
@@ -75,7 +78,7 @@ export function nowOf(run: Run, socket: number): Now | null {
 function answerOf(run: Run, socket: number, id: LampId, collected = 0): Omit<Now, 'copies'> {
   const { label } = lampKind(id);
   if (label) return { volts: label === 'V' ? collected : 0, amps: label === 'A' ? collected : 0, times: 1 };
-  const moment = COUNTING[id];
+  const moment = COUNTING[id] ?? STEADY[id];
   const answer = { volts: 0, amps: 0, times: 1 };
   const listen = (event: Event): void => {
     if (event.type !== 'lamp' || event.socket !== socket) return;

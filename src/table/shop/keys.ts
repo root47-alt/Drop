@@ -1,4 +1,4 @@
-/** Keys and pad at Watt's counter: where the arrows lead, and what is chosen when nothing is. */
+/** Keys and pad at Watt's counter: where the arrows lead, and where they begin. */
 import type { Dir, NavOpt } from '../../ui/nav.ts';
 
 /** Everything that can be chosen, row by row from top to bottom, and from the left to the right. */
@@ -22,7 +22,7 @@ export interface Ways extends Pick<NavOpt, 'rows' | 'first'> {
 }
 
 /**
- * `chosen` is what the moth sits on. It may have been sold a moment ago.
+ * `chosen` is what the moth sits on. It may have been sold a moment ago: then she still sits at its empty place.
  * The way out is a row of its own: whoever comes down from the lamps meets the goods first. Along the counter it is the last thing on the right.
  */
 export function ways(places: Places, chosen: () => HTMLElement | null): Ways {
@@ -32,26 +32,14 @@ export function ways(places: Places, chosen: () => HTMLElement | null): Ways {
   const onTheCounter = [...notes, ...goods];
   return {
     rows: () => [above, [newspaper, ...onTheCable, ...inYourPockets()], onTheCounter, [wayOut]],
-    first: () =>
-      besideSold(above, chosen()) ??
-      besideSold(onTheCable, chosen()) ??
-      besideSold(goods, chosen()) ??
-      onTheCable.find(isThere) ??
-      goods.find(isThere) ??
-      wayOut,
+    first: () => onTheCable.find(isThere) ?? goods.find(isThere) ?? wayOut,
     beyond: (dir) => {
-      const last = onTheCounter.findLast(isThere);
-      if (dir === 'right' && chosen() === last) return wayOut;
-      return dir === 'left' && chosen() === wayOut ? last : undefined;
+      const place = onTheCounter.indexOf(chosen()!);
+      const isLast = place >= 0 && !onTheCounter.slice(place + 1).some(isThere);
+      if (dir === 'right' && isLast) return wayOut;
+      return dir === 'left' && chosen() === wayOut ? onTheCounter.findLast(isThere) : undefined;
     },
   };
-}
-
-/** Whoever has just bought or sold something stays there: its neighbour is next. */
-function besideSold(row: readonly HTMLElement[], sold: HTMLElement | null): HTMLElement | undefined {
-  const place = row.indexOf(sold!);
-  if (place < 0) return undefined;
-  return row.slice(place).find(isThere) ?? row.slice(0, place).findLast(isThere);
 }
 
 /** The place of something that has been sold is still there, but nobody can choose it. */

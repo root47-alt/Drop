@@ -73,7 +73,7 @@
   border-color: rgba(183, 169, 214, 0.4);
   background: none;
 }
-.tb-trick.idle {
+.tb:not(.shop) .tb-trick.idle {
   filter: grayscale(0.7) brightness(0.6);
 }
 .tb-trick.aimed {
