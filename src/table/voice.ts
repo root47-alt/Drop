@@ -4,7 +4,7 @@
  */
 import type { Bark, Pose } from '../content/types.ts';
 import { nightText, type NightText } from '../content/nights.ts';
-import { JUST_CARDS } from '../content/justcards.ts';
+import { GREETINGS, JUST_CARDS } from '../content/justcards.ts';
 import { SHOP } from '../content/shop.ts';
 import { TABLE } from '../content/table.ts';
 import type { T } from '../engine/i18n.ts';
@@ -98,7 +98,9 @@ export class Voice {
   private greeting(): T | null {
     const night = this.steps.find(({ event }) => event.type === 'night')?.run;
     this.hasAnEntrance = !!night && isVisitDue(this.table, night.night);
-    return night && !this.hasAnEntrance ? nightText({ ...night, again: this.again }).hello : null;
+    if (!night || this.hasAnEntrance) return null;
+    if (!this.tellsHerStory) return this.table.g.bag('just cards.hello', GREETINGS) ?? null;
+    return nightText({ ...night, again: this.again }).hello;
   }
 
   /** Whoever wants nothing but the cards hears nothing about her days, and nothing in her sleep. */

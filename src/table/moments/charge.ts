@@ -16,7 +16,7 @@ const WARM = [1, 0.86, 0.55] as const;
 const LAMPS_IN_A_CHASE = 16;
 const NEXT_IN_THE_CHASE_MS = 38;
 /** The word stands over her hair, where the lamps run round it, and stays there while the sum comes onto the table. */
-const JACKPOT_AT: Place = [960, 262];
+const JACKPOT_AT: Place = [960, 222];
 const JACKPOT_MS = 1900;
 /** The finished pairs, between your pictures and the switch. */
 const PAIRS: Place = [1466, 900];

@@ -34,6 +34,8 @@ export interface CardArt {
   /** A spark of wing dust. */
   star: Tex;
   bow: Tex;
+  /** It runs down the card that her bow is tied to. */
+  ribbon: Tex;
   /** The print of her lips, on a lamp that she has kissed. */
   kiss: Tex;
   /** The fronts once more, as CSS pictures for the pages. */
@@ -58,6 +60,7 @@ export async function loadCards(gfx: Gfx): Promise<CardArt> {
     dot: picture(softLight(64, [[0, 1], [0.35, 0.8], [1, 0]])), // prettier-ignore
     star: picture(iconCanvas('dust', 96)),
     bow: picture(iconCanvas('bow', 128)),
+    ribbon: picture(ribbon()),
     kiss: picture(withRim(kiss())),
     urls: forEach(faces, (id) => `url(${fronts[id].toDataURL()})`),
   };
@@ -106,6 +109,23 @@ function whiteCard(): HTMLCanvasElement {
   pen.beginPath();
   pen.roundRect(0, 0, canvas.width, canvas.height, 21 * SHARPNESS);
   pen.fill();
+  return canvas;
+}
+
+/** A pink ribbon from the upper edge of a card to the lower one. */
+function ribbon(): HTMLCanvasElement {
+  const middle = 30;
+  const [canvas, pen] = newCanvas(2 * middle, CH * SHARPNESS);
+  const edge = (side: -1 | 1, width: number): P3[] =>
+    [0, 0.3, 0.62, 1].map((k, i) => [
+      middle + side * (19 + 2 * Math.sin(i * 2.6 + side)),
+      k * canvas.height,
+      width,
+    ]);
+  const [left, right] = [edge(-1, 5), edge(1, 6)];
+  const outlineOf = [...left, ...right.toReversed()].map(([x, y]): P2 => [x, y]);
+  shape(pen, outlineOf, '#ff3d8b', false);
+  for (const line of [left, right]) stroke(pen, line, INK, 0.5, 7);
   return canvas;
 }
 

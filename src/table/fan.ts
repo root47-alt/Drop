@@ -219,9 +219,10 @@ export class Fan {
     }
   }
 
-  /** Her bow jumps to this card, or to none. */
+  /** Her bow jumps to this card, or to none. The card shows more of itself, like one with a tag. */
   tieBow(card: number | null): void {
     for (let i = 0; i < this.size; i++) this.view(i).bow = i === card;
+    this.world.layout();
   }
 
   // ------------------------------------------------------------------ taking a card

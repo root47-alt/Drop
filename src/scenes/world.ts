@@ -24,7 +24,17 @@ import { H, W, type Pt } from '../engine/stage.ts';
 import { Arms } from './arms.ts';
 import { Drapes } from './drapes.ts';
 import { DustWriting } from './dustwriting.ts';
-import { FAN, isOnTag, liftOf, stripFor, tagPlace, turnsOf } from './fanshape.ts';
+import {
+  BOW,
+  FAN,
+  isOnBow,
+  isOnTag,
+  liftOf,
+  stripFor,
+  tagPlace,
+  turnsOf,
+  type TagPlace,
+} from './fanshape.ts';
 import { Flyer } from './flyer.ts';
 import { Rain } from './rain.ts';
 import { tableToStage } from './tabletop.ts';
@@ -80,8 +90,8 @@ const CORNER = 140;
 const STILL_ITS_PLACE = 60;
 /** A little beside the fan still counts (radians). */
 const BESIDE_THE_FAN = 0.04;
-/** The middle of the strip that the next card leaves free, in units of the card. */
-const STRIP_MIDDLE = -CW / 2 + tagPlace(0, 1).x;
+/** Where her bow sits on a card, seen from the middle of it. */
+const KNOT = { x: BOW.x - CW / 2, y: BOW.y - CH / 2, turn: -0.08, size: 0.64 } as const;
 /** On a card that lies open they hang at the corners, so that nothing covers its picture: left, right, left again. */
 const TAG_STEP = 98;
 const atTheCorner = (i: number): Mat =>
@@ -526,7 +536,7 @@ export class World {
   private hersAt(p: Pt): number {
     if (!this.hers.length) return -1;
     const [x, y] = apply(invert(this.view()), p.x, p.y);
-    const tagged = this.hers.findLast((id) => this.hasTagAt(this.cards.get(id)!, x, y));
+    const tagged = this.hers.findLast((id) => this.hasSignAt(this.cards.get(id)!, x, y));
     if (tagged !== undefined) return tagged;
     const aside = x - W / 2 - this.drift.x;
     const up = FAN.y + this.drift.y - y;
@@ -537,16 +547,21 @@ export class World {
     return this.cardUnder(Math.atan2(aside, up), Math.asin((CW * FAN.size) / 2 / distance));
   }
 
-  /** A tag reaches over the edge of its card. Whoever clicks on it means the card that it hangs on, and not the one below it. */
-  private hasTagAt(card: CardView, x: number, y: number): boolean {
-    const { tags, tagged, id } = card;
+  /** A tag or her bow reaches over the edge of its card. Whoever clicks on it means the card that it hangs on, and not the one below it. */
+  private hasSignAt(card: CardView, x: number, y: number): boolean {
     const at = place(card.x.x + this.drift.x, card.y.x + this.drift.y, card.r.x, card.s.x, card.s.x);
     const [fromMiddle, below] = apply(invert(at), x, y);
     const spot = { x: fromMiddle + CW / 2, y: below + CH / 2 };
-    const all = tagged + (this.hasCorner(card) ? 1 : 0);
-    return tags.some(({ tex }, nth) =>
-      isOnTag(spot, tex, [nth, all], id === this.selected ? STILL_ITS_PLACE : 0),
+    if (card.bow && isOnBow(spot)) return true;
+    const isLifted = card.id === this.selected;
+    return card.tags.some(({ tex }, nth) =>
+      isOnTag(spot, tex, this.tagOn(card, nth), isLifted ? STILL_ITS_PLACE : 0),
     );
+  }
+
+  /** Where the nth tag of this card hangs. The painting of an open card stands beside them like one more tag. */
+  private tagOn(card: CardView, nth: number): TagPlace {
+    return tagPlace(nth, card.tagged + (this.hasCorner(card) ? 1 : 0), card.bow);
   }
 
   /** Where to point at one of her cards: the middle of the strip that shows. */
@@ -568,8 +583,8 @@ export class World {
   /** How far each of her cards is turned. The one you look at gets some more room (`chosen`), and only the places that something points at stay where they were. */
   private turns(chosen: boolean): number[] {
     const strips = this.hers.map((id) => {
-      const { tagged, open } = this.cards.get(id)!;
-      return stripFor({ tags: tagged, open, chosen: chosen && id === this.selected });
+      const { tagged, open, bow } = this.cards.get(id)!;
+      return stripFor({ tags: tagged, open, bow, chosen: chosen && id === this.selected });
     });
     return turnsOf(strips, FAN.step, FAN.angle);
   }
@@ -1310,12 +1325,13 @@ export class World {
     }
     const tint = light.map((v) => Math.min(1.1, v * (1 - card.dim * 0.5) + card.hotNow * 0.06)) as RGB;
     g.sprite(tex, mul(at, onCard(tex)), { tint });
-    if (card.bow) {
-      const knot = place(isHers ? STRIP_MIDDLE : 0, -CH / 2 + 4, -0.08, 0.58, 0.58, 64, 64);
-      g.sprite(art.bow, mul(at, knot), { tint: [brightness, brightness, brightness] });
-    }
+    const isTiedUp = card.bow && isHers;
+    if (isTiedUp)
+      g.sprite(art.ribbon, mul(at, place(KNOT.x, 0, 0, 0.5, 0.5, art.ribbon.w / 2, CH)), { tint });
     if (isHers && isOpen && this.hasCorner(card)) this.cornerOf(card, at, light);
     this.tagsOf(card, at);
+    const knot = place(isHers ? KNOT.x : 0, KNOT.y, KNOT.turn, KNOT.size, KNOT.size, 64, 64);
+    if (card.bow) g.sprite(art.bow, mul(at, knot), { tint });
   }
 
   /** Nothing lies on the last card of her fan, so one sees its painting anyway. */
@@ -1324,9 +1340,10 @@ export class World {
   }
 
   /** An open card behind another one: its painting stands on the strip that shows, like the sign in the corner of a playing card. When you look at the card, you see the large one again. */
-  private cornerOf({ corner, tagged, hotNow }: CardView, at: Mat, light: RGB): void {
+  private cornerOf(card: CardView, at: Mat, light: RGB): void {
     const { edge } = this.art;
-    const { x, y, size } = tagPlace(tagged, tagged + 1);
+    const { corner, tagged, hotNow } = card;
+    const { x, y, size } = this.tagOn(card, tagged);
     const k = (size * CORNER) / corner!.w;
     const alpha = 1 - hotNow;
     const painting = place(0, 0, 0, PAINTING.w / edge.w, PAINTING.h / edge.h, edge.w / 2, edge.h / 2);
@@ -1340,14 +1357,14 @@ export class World {
   private tagsOf(card: CardView, at: Mat): void {
     const { tags, clip, zone } = card;
     if (zone === 'held') {
-      return tags.forEach((tag, nth) => this.tag(tag, mul(at, atTheCorner(nth)), tagPlace(0, 1).size));
+      const { size } = tagPlace(0, 1, false);
+      return tags.forEach((tag, nth) => this.tag(tag, mul(at, atTheCorner(nth)), size));
     }
-    const all = card.tagged + (this.hasCorner(card) ? 1 : 0);
     const onCard = (nth: number, right = 0): Mat => {
-      const { x, y } = tagPlace(nth, all);
+      const { x, y } = this.tagOn(card, nth);
       return mul(at, place(x + right - CW / 2, y - CH / 2));
     };
-    tags.forEach((tag, nth) => this.tag(tag, onCard(nth), tagPlace(nth, all).size));
+    tags.forEach((tag, nth) => this.tag(tag, onCard(nth), this.tagOn(card, nth).size));
     if (!clip || tags.length < 2) return;
     this.g.sprite(clip, mul(onCard(0, 37), place(0, -31, 0.06, 0.42, 0.42, clip.w / 2, clip.h / 2)));
   }

@@ -13,6 +13,8 @@ export interface FanCard {
   readonly tags: number;
   /** It lies open, so its picture stands on the strip once more, as if it were one more tag. */
   readonly open: boolean;
+  /** Her bow is tied to it. */
+  readonly bow: boolean;
   /** You look at it. */
   readonly chosen: boolean;
 }
@@ -27,15 +29,15 @@ const NARROWEST = 0.1;
 const LAST_FEW = 0.84;
 
 /** The strip that a card needs, or 0 if it takes what is left. */
-export function stripFor({ tags, open, chosen }: FanCard): number {
+export function stripFor({ tags, open, bow, chosen }: FanCard): number {
   const things = tags + (open ? 1 : 0);
-  const needed = things > 1 ? STRIP.more : things === 1 ? STRIP.one : 0;
+  const needed = things > 1 ? STRIP.more : things === 1 || bow ? STRIP.one : 0;
   return chosen ? Math.max(needed, STRIP.chosen) + EXTRA : needed;
 }
 
 /**
  * How far every card is turned, from left to right and the same to both sides.
- * `needs` are the strips from `stripFor`; the other cards share the rest, and get `step` at most, or more if they are few.
+ * `needs` are the strips from `stripFor`, and nothing gets less than that; the other cards share the rest, and get `step` at most, or more if they are few.
  * From the first to the last card the hand opens as far as `widest`. Nothing covers the last card, so it needs no strip.
  */
 export function turnsOf(needs: readonly number[], step: number, widest: number): number[] {
@@ -43,7 +45,7 @@ export function turnsOf(needs: readonly number[], step: number, widest: number):
   const plain = covered.filter((need) => need === 0).length;
   const most = Math.max(step, LAST_FEW / needs.length);
   const share = clamp((widest - sum(covered)) / Math.max(1, plain), NARROWEST, most);
-  const strips = covered.map((need) => need || share);
+  const strips = covered.map((need) => Math.max(need, share));
   const squeeze = Math.min(1, widest / Math.max(widest, sum(strips)));
   let turn = (-sum(strips) * squeeze) / 2;
   return needs.map((_, card) => {
@@ -69,11 +71,20 @@ export interface TagPlace {
   readonly size: number;
 }
 
+/** Her bow sits on the upper edge of its card, over the middle of the strip. The tags hang lower for it. */
+export const BOW = { x: 54, y: 3, reach: 36, needs: 19 } as const;
+
+/** Where the tags of a card hang. */
+export function tagPlace(nth: number, all: number, hasBow: boolean): TagPlace {
+  const { x, y, size } = placeWithoutBow(nth, all);
+  return { x, y: y + (hasBow ? BOW.needs : 0), size };
+}
+
 /**
  * One tag alone is large. Two are smaller and hang side by side. With a second row all of them have to stay above her fingers.
  * The left edge of the card stays free: a tag that covers it seems to hang on the card before as well.
  */
-export function tagPlace(nth: number, all: number): TagPlace {
+function placeWithoutBow(nth: number, all: number): TagPlace {
   if (all < 2) return { x: 54, y: 71, size: 0.6 };
   const isRight = nth % 2;
   const row = Math.floor(nth / 2);
@@ -88,17 +99,19 @@ export interface SpotOnCard {
 }
 
 /**
- * Does this spot of a card lie on its tag number `nth` of `all`? A card that you look at has come out of the fan, and its
- * tag with it. The place where the tag was still counts (`below`), or the card would slip back in from under the mouse.
+ * Does this spot of a card lie on a tag that hangs there? A card that you look at has come out of the fan, and its tag
+ * with it. The place where the tag was still counts (`below`), or the card would slip back in from under the mouse.
  */
 export function isOnTag(
   spot: SpotOnCard,
   tag: { readonly w: number; readonly h: number },
-  [nth, all]: readonly [nth: number, all: number],
+  { x, y, size }: TagPlace,
   below = 0,
 ): boolean {
-  const { x, y, size } = tagPlace(nth, all);
   const down = spot.y - y;
   const halfHeight = (tag.h * size) / 2;
   return Math.abs(spot.x - x) <= (tag.w * size) / 2 && down >= -halfHeight && down <= halfHeight + below;
 }
+
+/** The same for her bow. */
+export const isOnBow = ({ x, y }: SpotOnCard): boolean => Math.hypot(x - BOW.x, y - BOW.y) <= BOW.reach;

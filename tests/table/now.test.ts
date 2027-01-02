@@ -75,7 +75,12 @@ describe('what a lamp on your string does right now', () => {
   it('counts for a lamp on the counter as well, even if every socket is taken', () => {
     expect(nowOnTheCounter(atTheCounter('warm', 'moon'), 'chandelier')!.amps).toBe(3 * each('chandelier'));
     const full = atTheCounter('warm', 'warm', 'warm', 'warm', 'warm', 'warm', 'warm', 'warm');
-    expect(nowOnTheCounter(full, 'chandelier')!.amps).toBeGreaterThan(0);
+    expect(nowOnTheCounter(full, 'chandelier')!.amps).toBe(8 * each('chandelier'));
+  });
+
+  it('says nothing about a full string if it depends on the lamp that goes', () => {
+    const full = atTheCounter('red', 'rose', 'mint', 'violet', 'warm', 'warm', 'warm', 'warm');
+    expect(nowOnTheCounter(full, 'prism')).toBeNull();
   });
 
   it('says nothing about a copying lamp before one knows who hangs beside it', () => {

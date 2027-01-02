@@ -89,24 +89,6 @@ export class Floats {
     el.remove();
   }
 
-  /** A present. On its way it stays for a moment where everybody can look at it. */
-  async present(url: string, from: Place, stage: Place, to: Place, ms: number): Promise<void> {
-    const el = h('div.tb-carried', { style: { backgroundImage: `url(${url})` } });
-    this.layer.append(el);
-    const at = ([x, y]: Place): string => `translate(${x}px, ${y}px) translate(-50%, -50%)`;
-    el.animate(
-      [
-        { transform: `${at(from)} scale(.6)`, easing: 'cubic-bezier(.3, 1.3, .5, 1)' },
-        { transform: `${at(stage)} rotate(-8deg)`, offset: 0.34, easing: 'ease-in-out' },
-        { transform: `${at(stage)} scale(1.06) rotate(7deg)`, offset: 0.72, easing: 'ease-in' },
-        { transform: `${at(to)} scale(.6) rotate(12deg)` },
-      ],
-      { duration: this.time(ms), fill: 'forwards' },
-    );
-    await this.g.wait(ms);
-    el.remove();
-  }
-
   private make(text: string, look: string): HTMLElement {
     const el = h(`div.tb-float${look ? `.${look}` : ''}`, null, text);
     this.layer.append(el);

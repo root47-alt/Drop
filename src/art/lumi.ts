@@ -992,7 +992,8 @@ export class Lumi {
 
   /** `changed`: how far the old mouth has become the new one, 0 to 1. In between it is narrow. */
   private paintMouth(changed: number, { glow, seed }: FaceLook): void {
-    const height = changed < 0.5 ? 1 - changed * 1.5 : 0.25 + (changed - 0.5) * 1.5;
+    const narrowest = this.drawn?.length ? 0.8 : 0.25; // the one that you have drawn stays the same, it only bends
+    const height = 1 - (1 - narrowest) * (1 - Math.abs(2 * changed - 1));
     const look = {
       shape: this.mouthNow,
       talk: this.talkNow,

@@ -57,7 +57,7 @@
   translate: 60% 24px;
 }
 /* The run is over: only she is left, and what she has to say about it. */
-.tb.gone > :not(.tb-say, .tb-write, .tb-asleep) {
+.tb.gone > :not(.tb-say, .tb-write, .tb-asleep, .tb-weekwon) {
   opacity: 0;
   transition: opacity 0.5s;
 }

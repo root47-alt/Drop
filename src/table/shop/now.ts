@@ -39,18 +39,25 @@ export function withLamp(run: Run, id: LampId, socket: number): Run {
   return richer;
 }
 
-/** The same lamp on your string, where it would hang if you bought it now. Without a free socket: behind the last one. */
+/** The same lamp on your string, where it would hang if you bought it now. Without a free socket: behind the last one, only to see what fits to it. */
 export function triedOut(run: Run, id: LampId): { string: Run; socket: number } {
   const socket = socketFor(run, id) ?? run.sockets.length;
   return { string: withLamp(run, id, socket), socket };
 }
 
-/** What does a lamp on the counter do as soon as it is yours? As long as every socket is taken, nobody knows who its neighbour will be. */
+/**
+ * What does a lamp on the counter do as soon as it is yours? If every socket is taken, one of your lamps has to go first.
+ * Then only that can be said which is true without any of them.
+ */
 export function nowOnTheCounter(run: Run, id: LampId): Now | null {
-  if (COPYING.includes(id) && !run.sockets.includes(null)) return null;
   const { string, socket } = triedOut(run, id);
-  return nowOf(string, socket);
+  if (run.sockets.includes(null)) return nowOf(string, socket);
+  const [one, ...others] = run.sockets.map((_, place) => nowOf(withLamp(run, id, place), place));
+  return others.every((other) => isSame(one, other)) ? one : null;
 }
+
+const isSame = (a: Now | null, b: Now | null): boolean =>
+  a?.copies === b?.copies && a?.volts === b?.volts && a?.amps === b?.amps && a?.times === b?.times;
 
 /** Nothing for a lamp whose sentence says it all. */
 export function nowOf(run: Run, socket: number): Now | null {
