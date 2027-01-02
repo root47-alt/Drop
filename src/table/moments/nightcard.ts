@@ -9,11 +9,12 @@ import { SHOP } from '../../content/shop.ts';
 import { TABLE } from '../../content/table.ts';
 import { h } from '../../engine/dom.ts';
 import { inCubic, lerp, outBack } from '../../engine/ease.ts';
-import { getLang } from '../../engine/i18n.ts';
+import { getLang, tr } from '../../engine/i18n.ts';
 import { glue } from '../../engine/words.ts';
 import type { Game } from '../../game.ts';
 import { houseRule } from '../../rules/houserules.ts';
 import type { Run } from '../../rules/model.ts';
+import { NIGHTS } from '../../rules/night.ts';
 import { note } from '../../ui/parts.ts';
 import { INK, PINK, group, swash, uri } from '../../ui/scrawl.ts';
 import type { CardTable } from '../cardtable.ts';
@@ -48,7 +49,7 @@ export async function showNightCard(table: CardTable, run: Run, paid: number): P
     h(
       'div.first',
       null,
-      h('h2', null, g.tr(again ? SHOP.onceMore : TABLE.night, { n: run.night + 1 })),
+      h('h2', null, nameOf(run, again)),
       h('div.limit', null, g.tr(TABLE.sheCanTake), limit),
       paid > 0 && h('div.paid', null, `+${paid}`, h('i.jar')),
     ),
@@ -71,6 +72,13 @@ export async function showNightCard(table: CardTable, run: Run, paid: number): P
   await toRead;
   if (paid) await payDust(table, paid);
   await makeRoom();
+}
+
+/** In the week one sees how far it is to the end. "Just cards" has none, and no more has the time after the week. */
+function nameOf({ night, justCards }: Run, again: boolean): string {
+  const n = night + 1;
+  const isInTheWeek = n <= NIGHTS && !justCards;
+  return again ? tr(SHOP.onceMore, { n }) : tr(isInTheWeek ? TABLE.nightOf : TABLE.night, { n, all: NIGHTS });
 }
 
 /**

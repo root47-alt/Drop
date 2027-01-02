@@ -1,0 +1,4 @@
+# Written by tools/fonts.mjs
+src/ui/fonts/*.css
+# A table in Markdown that is padded to equal columns cannot be read in a diff
+*.md

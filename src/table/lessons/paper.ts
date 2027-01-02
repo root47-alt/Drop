@@ -23,6 +23,8 @@ const LEAVES_IN = 150;
 /** Seconds to find the paper and to read it. */
 const TO_FIND_IT = 1.4;
 const PER_LETTER = 0.045;
+/** Nobody reads faster than this part of that time. */
+const AT_A_GLANCE = 0.35;
 
 /** This lesson needs more than words. */
 const PICTURES: { [Id in LessonId]?: (g: Game) => HTMLElement } = {
@@ -34,7 +36,8 @@ export class LessonPaper {
   private readonly paper: HTMLElement;
   private readonly box: Box;
   private arrow: HTMLElement | null = null;
-  /** From this moment on, in seconds of the show, everybody has read it. */
+  /** From these moments on, in seconds of the show, one can have read it, and everybody has. */
+  private readonly seenAt: number;
   readonly readAt: number;
 
   constructor(
@@ -48,7 +51,9 @@ export class LessonPaper {
     const text = h('p', null, ...withMarks(keepUnits(g.tr(LESSONS[id], values))));
     const paper = h(`div.paper.${side}${wide ? '.wide' : ''}`, null, text, PICTURES[id]?.(g));
     this.paper = paper;
-    this.readAt = g.dir.now + TO_FIND_IT + PER_LETTER * paper.textContent!.length;
+    const toRead = TO_FIND_IT + PER_LETTER * paper.textContent!.length;
+    this.readAt = g.dir.now + toRead;
+    this.seenAt = g.dir.now + toRead * AT_A_GLANCE;
     this.el.append(paper);
     host.append(this.el);
     const beside = side === 'left' ? STAGE.w / 2 - FROM_HER - paper.offsetWidth : STAGE.w / 2 + FROM_HER;
@@ -71,6 +76,14 @@ export class LessonPaper {
       el.style.opacity = `${Math.min(1, k * 2)}`;
       el.style.transform = `translateY(${(1 - k) ** 2 * -60}px) rotate(${(1 - k) * -4}deg)`;
     });
+  }
+
+  get isSeen(): boolean {
+    return this.g.dir.now >= this.seenAt;
+  }
+
+  get isRead(): boolean {
+    return this.g.dir.now >= this.readAt;
   }
 
   /** What it points at is about to change. The words stay for whoever is still reading. */

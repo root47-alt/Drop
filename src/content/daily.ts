@@ -52,6 +52,6 @@ export const TARIFFS_TOGETHER = {
   ),
   onePart: t(
     'She can take a quarter more light, and only one part of her points at a word.',
-    'Ella aguanta un cuarto más de luz, y solo una parte de ella señala una palabra.',
+    'Ella aguanta más luz (x1.25), y solo una parte de ella señala una palabra.',
   ),
 };

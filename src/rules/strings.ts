@@ -62,7 +62,7 @@ export const STRINGS = {
     name: t('STICKER ALBUM', 'ÁLBUM DE CALCOMANÍAS'),
     text: t(
       'One warm bulb. Six of your twelve pictures already have a sticker.',
-      'Un foco cálido. Seis de tus doce imágenes ya tienen calcomanía.',
+      'Un foco cálido. Seis de tus doce dibujos ya tienen calcomanía.',
     ),
     lamps: ['warm'],
     stickers: 6,

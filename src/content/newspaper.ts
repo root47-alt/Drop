@@ -17,7 +17,7 @@ export const POSTS: readonly Post[] = [
     photo: 'd2a',
     glows: t(
       'Last stop was an HOUR ago. Then he turned off the LIGHTS. Rude.',
-      'La última parada fue hace una HORA. Luego apagó las LUCES. Qué grosero.',
+      'La última parada fue hace una HORA. Luego el chofer apagó las LUCES. Grosero.',
     ),
   },
   {

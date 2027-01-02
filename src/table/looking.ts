@@ -22,6 +22,8 @@ export class Looking {
   private readOnly = '';
   /** What the paper is about, if it is something on the page. */
   private glowing: HTMLElement | null = null;
+  /** The sign on the table speaks about the card that is lifted. */
+  private isSignTaken = false;
 
   constructor(
     private readonly table: CardTable,
@@ -41,6 +43,8 @@ export class Looking {
     this.readOnly = '';
     this.glowing?.classList.remove('looked');
     this.glowing = null;
+    if (this.isSignTaken) this.table.hud.askForACard(this.table.run);
+    this.isSignTaken = false;
   }
 
   /** There is nothing to choose here. But your pictures and everything on the table can say what they are. */
@@ -99,6 +103,14 @@ export class Looking {
     sounds.lookAtCard();
   }
 
+  /** What follows from more than one tag on this card. */
+  explainTags(card: number): void {
+    const { fan, hud, g } = this.table;
+    if (fan.tags.accusers(card).length < 2) return;
+    this.isSignTaken = true;
+    hud.say(g.tr(TABLE.sameCard));
+  }
+
   atLamp(socket: number): void {
     const { strand, mood, run, sounds } = this.table;
     const lamp = run.sockets[socket];
@@ -136,6 +148,14 @@ export class Looking {
     const { g, sounds } = this.table;
     sounds.question();
     return this.tips.ask(g.tr(TABLE.useTrick), {}, yes);
+  }
+
+  /** The same for the switch, which ends the round. */
+  askToFlip(yes: () => void): HTMLElement {
+    const { g, sounds } = this.table;
+    this.atSwitch();
+    sounds.question();
+    return this.tips.ask(g.tr(TABLE.flipNow), {}, yes);
   }
 
   /** The parts that point at this card glow, in the notebook and on her. */

@@ -4,38 +4,46 @@ import { FIRST_RUN_SEED, LESSONS, type LessonId } from '../../src/content/lesson
 import { nightText } from '../../src/content/nights.ts';
 import { WEEK } from '../../src/content/nights/week.ts';
 import type { Event, Run } from '../../src/rules/model.ts';
-import { bribePrice } from '../../src/rules/round.ts';
 import { play } from '../../src/rules/run.ts';
 import { missingAt, type Thing } from '../../src/table/lessons/opening.ts';
 import { stepAside } from '../../src/table/lessons/places.ts';
-import { nextLesson, refilled, temptation } from '../../src/table/lessons/plan.ts';
+import { nextLesson, type Reveal } from '../../src/table/lessons/plan.ts';
 import { cardOfMouth, firstRun, fitsAsFirstRun } from '../../tools/run/firstrun.ts';
-import { letPoint, listen, setSlips, tableWith } from '../rules/table.ts';
+import { readTheFirstRun } from '../../tools/run/papers.ts';
+import { setSlips, tableWith } from '../rules/table.ts';
 
 const ALL = Object.keys(LESSONS) as LessonId[];
 
+interface Before {
+  events?: readonly Event[];
+  lastCard?: Reveal;
+}
+
 /** The next paper for somebody who has read these and has just had a turn without one. */
-const lesson = (run: Run, known: readonly LessonId[], events: readonly Event[] = []): LessonId | null =>
-  nextLesson({ run, events }, (id) => known.includes(id), true);
+const lesson = (
+  run: Run,
+  known: readonly LessonId[],
+  { events = [], lastCard }: Before = {},
+): LessonId | null =>
+  nextLesson({ run, events, lastCard: lastCard ?? null }, (id) => known.includes(id), true);
 /** The same, right after another paper. */
 const lessonAtOnce = (run: Run, known: readonly LessonId[]): LessonId | null =>
-  nextLesson({ run, events: [] }, (id) => known.includes(id), false);
+  nextLesson({ run, events: [], lastCard: null }, (id) => known.includes(id), false);
 /** Somebody who has read everything but this. */
 const allBut = (...ids: LessonId[]): LessonId[] => ALL.filter((id) => !ids.includes(id));
 
 /** What the arrows point at, if it can be missing in the first night. */
 const POINTS_AT: [LessonId, Thing][] = [
-  ['light', 'charge'],
   ['row', 'row'],
   ['switch', 'switch'],
   ['enough', 'switch'],
   ['more', 'switch'],
-  ['notebook', 'notebook'],
-  ['fresh', 'notebook'],
+  ['pinkRow', 'notebook'],
   ['learned', 'notebook'],
-  ['trick', 'tricks'],
-  ['rule', 'night'],
 ];
+
+const average = (numbers: readonly number[]): number =>
+  numbers.reduce((sum, one) => sum + one, 0) / numbers.length;
 
 describe('the very first run', () => {
   it('begins with one certain lie, and then shows both signs, whatever you take first', () => {
@@ -71,66 +79,59 @@ describe('the very first run', () => {
       play(run, { do: 'take', card: cardOfMouth(run) });
     }
   });
+
+  it('is never a pile of papers, and what one needs comes in the first three nights', () => {
+    // Players had eight of them in the third night, each about something that they had found out long ago.
+    const runs = Array.from({ length: 12 }, (_, nth) =>
+      readTheFirstRun(FIRST_RUN_SEED + 5 ** 7 * nth, 'reader'),
+    );
+    const perNight = (night: number): number =>
+      average(runs.map(({ papers }) => papers.filter((paper) => paper.night === night).length));
+    expect(perNight(0)).toBeLessThanOrEqual(5);
+    expect(perNight(1)).toBeLessThanOrEqual(5.5);
+    for (const night of [2, 3, 4, 5, 6]) expect(perNight(night)).toBeLessThanOrEqual(3);
+    for (const id of ['learned', 'kiss', 'pinkRow'] as const) {
+      const nights = runs.flatMap(({ papers }) => papers.filter((paper) => paper.id === id));
+      expect(average(nights.map(({ night }) => night + 1))).toBeLessThan(3);
+    }
+  });
 });
 
 describe('one paper after the other', () => {
   it('explains the words when you hold the Blackout, and nothing else then', () => {
     const run = firstRun(FIRST_RUN_SEED);
     run.phase = 'word';
-    expect(lesson(run, [])).toBe('word');
-    expect(lesson(run, ['word'])).toBeNull();
+    expect(lesson(run, allBut('word', 'take', 'truth', 'switch'))).toBe('word');
+    expect(lesson(run, allBut('take', 'truth', 'switch'))).toBeNull();
   });
 
   it('gives you a turn without a paper before something that is not urgent', () => {
     const run = tableWith(['rose'], 5);
     setSlips(run, { mouth: { lies: 2, truths: 0 } });
-    expect(lessonAtOnce(run, allBut('notebook'))).toBeNull();
-    expect(lesson(run, allBut('notebook'))).toBe('notebook');
+    expect(lessonAtOnce(run, allBut('pinkRow'))).toBeNull();
+    expect(lesson(run, allBut('pinkRow'))).toBe('pinkRow');
   });
 
-  it('talks about the pink row of the notebook only while there is one', () => {
+  it('talks about a pink row only while there is one', () => {
     const run = tableWith(['rose'], 5);
     setSlips(run, { mouth: { lies: 2, truths: 0 } });
-    expect(lesson(run, allBut('notebook'))).toBe('notebook');
+    expect(lesson(run, allBut('pinkRow'))).toBe('pinkRow');
     for (const slips of Object.values(run.table.slips)) slips.truths = 1;
-    expect(lesson(run, allBut('notebook'))).toBeNull();
+    expect(lesson(run, allBut('pinkRow'))).toBeNull();
   });
 
-  it('waits for the light with everything that is not urgent: in the dark no row is pink', () => {
+  it('says nothing about it in the dark, where no row is pink', () => {
     const run = tableWith(['rose'], 5);
     setSlips(run, { mouth: { lies: 2, truths: 0 } });
     run.tonight = ['looseContact'];
     run.table.pairs = 2;
-    expect(lesson(run, allBut('notebook'))).toBeNull();
+    expect(lesson(run, allBut('pinkRow'))).toBeNull();
     run.table.pairs = 3;
-    expect(lesson(run, allBut('notebook'))).toBe('notebook');
+    expect(lesson(run, allBut('pinkRow'))).toBe('pinkRow');
   });
 
-  it('tells where to look everything up right after the light, before there is more to look up', () => {
-    const run = tableWith(['rose'], 5);
-    setSlips(run, { mouth: { lies: 2, truths: 0 } });
-    run.table.pairs = 1;
-    expect(lesson(run, allBut('light', 'help', 'notebook'))).toBe('light');
-    expect(lesson(run, allBut('help', 'notebook'))).toBe('help');
-    expect(lesson(run, allBut('notebook'))).toBe('notebook');
-  });
-
-  it('explains two tags at one card only while nobody can know whether they lie', () => {
+  it('does not wait with what is about this very moment: whether to stop or to go on', () => {
     const run = tableWith([], 5);
-    letPoint(run, ['mouth', 1], ['eyes', 1]);
-    setSlips(run, { mouth: { lies: 1, truths: 1 }, eyes: { lies: 1, truths: 1 } });
-    expect(lesson(run, allBut('both'))).toBe('both');
-    setSlips(run, { eyes: { lies: 1, truths: 0 } });
-    expect(lesson(run, allBut('both'))).toBeNull();
-    letPoint(run, ['mouth', 1], ['antennae', 2]);
-    setSlips(run, { antennae: { lies: 1, truths: 1 } });
-    expect(lesson(run, allBut('both'))).toBeNull();
-  });
-
-  it('does not wait with what is about this very moment: the row, and whether to stop or to go on', () => {
-    const run = tableWith([], 5);
-    run.inARow = 2;
-    expect(lessonAtOnce(run, allBut('row'))).toBe('row');
     run.table.pairs = 2;
     run.table.meter.volts = 10;
     run.head = run.limit - 1;
@@ -162,64 +163,59 @@ describe('one paper after the other', () => {
     run.sockets[0]!.underGlass = true;
     expect(lessonAtOnce(run, allBut('last'))).toBeNull();
   });
+});
 
-  it('says that dust loosens her tongue only while nobody can know the right word', () => {
+describe('while you look for the right word', () => {
+  /** You hold the Blackout, her mouth points at a word, and there is so much dust in your jar. */
+  function atTheWords(dust: number): Run {
     const run = tableWith([], 5);
-    run.dust = bribePrice(run);
+    run.dust = dust;
     run.phase = 'word';
     run.table.wordClaims = [{ part: 'mouth', word: 'yours', lie: true }];
+    return run;
+  }
+
+  it('says that dust loosens her tongue only while nobody can know the right word', () => {
+    const run = atTheWords(9);
     setSlips(run, { mouth: { lies: 2, truths: 0 } });
     expect(lesson(run, allBut('bribe'))).toBeNull();
     setSlips(run, { mouth: { lies: 2, truths: 1 } });
     expect(lesson(run, allBut('bribe'))).toBe('bribe');
   });
 
-  it('shows a lamp that tempts exactly one part of her, close to her head', () => {
-    const lamps = tableWith(['rose', 'mint', 'rainbow', 'warm']);
-    expect(temptation(lamps)).toEqual({ socket: 1, part: 'antennae' });
-    expect(temptation(tableWith(['warm']))).toBeNull();
+  it('tells whoever has no dust left what it would have been good for', () => {
+    const run = atTheWords(0);
+    setSlips(run, { mouth: { lies: 2, truths: 1 } });
+    expect(lesson(run, allBut('bribe', 'noDust'))).toBe('noDust');
+    setSlips(run, { mouth: { lies: 2, truths: 0 } });
+    expect(lesson(run, allBut('bribe', 'noDust'))).toBeNull();
+    expect(lesson(atTheWords(9), allBut('noDust'))).toBeNull();
   });
 
-  it('rather shows a lamp without her kiss, which could be taken for the little sign', () => {
-    const run = tableWith(['rose', 'mint', 'violet']);
-    run.table.kissed = [2];
-    expect(temptation(run)).toEqual({ socket: 1, part: 'antennae' });
-    const theOnlyOne = tableWith(['rose', 'warm']);
-    theOnlyOne.table.kissed = [0];
-    expect(temptation(theOnlyOne)).toEqual({ socket: 0, part: 'eyes' });
+  it('does not talk about dust when she cannot hear you', () => {
+    const run = atTheWords(0);
+    run.tonight = ['earsShut'];
+    expect(lesson(run, allBut('noDust'))).toBeNull();
   });
 });
 
-describe('a part of her that takes everything back', () => {
-  it('is worth a paper as soon as its last lie has been used', () => {
-    const run = tableWith([], 5);
-    setSlips(run, { eyes: { lies: 1, truths: 2 } });
-    const harmless = run.table.fan.findIndex(({ picture }) => picture);
-    letPoint(run, ['eyes', harmless]);
-    const events = listen((tell) => play(run, { do: 'take', card: harmless }, tell));
-    expect(refilled({ run, events })).toBe('eyes');
-    expect(lesson(run, allBut('fresh'), events)).toBe('fresh');
+describe('a Blackout that nobody pointed at', () => {
+  const taken = (card: number, lies: readonly boolean[]): Reveal => ({
+    type: 'reveal',
+    card: 3,
+    blackouts: [3],
+    claims: lies.map((lie, nth) => ({ part: nth ? 'eyes' : 'mouth', card: lie ? card : 3, lie })),
   });
 
-  it('waits until you know what the notebook is for', () => {
+  it('is explained: when all of her lies, the Blackout has no tag', () => {
     const run = tableWith([], 5);
-    setSlips(run, { eyes: { lies: 1, truths: 2 } });
-    const harmless = run.table.fan.findIndex(({ picture }) => picture);
-    letPoint(run, ['eyes', harmless]);
-    const events = listen((tell) => play(run, { do: 'take', card: harmless }, tell));
-    expect(lesson(run, allBut('fresh', 'notebook'), events)).not.toBe('fresh');
+    expect(lesson(run, allBut('noTag'), { lastCard: taken(1, [true, true]) })).toBe('noTag');
   });
 
-  it('is nothing new if it has had no lie at all', () => {
-    const run = firstRun(FIRST_RUN_SEED);
-    const truth: Event = {
-      type: 'reveal',
-      card: 0,
-      blackouts: [],
-      claims: [{ part: 'eyes', card: 1, lie: false }],
-    };
-    const events: Event[] = [truth, { type: 'fresh slips', part: 'eyes' }];
-    expect(refilled({ run, events })).toBeNull();
+  it('is nothing to explain if one of the tags was true', () => {
+    const run = tableWith([], 5);
+    expect(lesson(run, allBut('noTag'), { lastCard: taken(1, [true, false]) })).toBeNull();
+    expect(lesson(run, allBut('noTag'))).toBeNull();
   });
 });
 

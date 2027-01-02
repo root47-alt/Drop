@@ -101,6 +101,16 @@ export const SOBER_LINES = [
   t('I have one just like it. Almost. It is a candle.', 'Tengo una igualita. Casi. Es una vela.'),
 ];
 
+/** None of your lamps multiplies anything yet, and one of his does. */
+export const TIMES_LINES = [
+  t('Plus is nice. Times is nicer.', 'Sumar está bien. Multiplicar está mejor.'),
+  t('Tomorrow she takes a lot more. I would look for an x.', 'Mañana aguanta mucho más. Yo buscaría una x.'),
+  t(
+    'A lamp with an x pays for itself. After it pays me.',
+    'Una lámpara con x se paga sola. Después de pagarme a mí.',
+  ),
+];
+
 export const LAST_EVENING_LINES = [
   t('Tomorrow is the last one. Same prices.', 'Mañana es la última. Mismos precios.'),
   t(

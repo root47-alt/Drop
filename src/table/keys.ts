@@ -14,6 +14,8 @@ export interface Waiting {
   readonly doubt: Doubt;
   readonly duel: Duel | null;
   stepBack: () => void;
+  /** The switch, without any question. */
+  flip: () => void;
 }
 
 /** Number keys lift a card, or one of the two words. The same number again takes it. */
@@ -23,6 +25,8 @@ export class Keys {
   readonly nav: Nav;
   /** What you were looking at when Backspace closed its paper. */
   private left: HTMLElement | null = null;
+  /** Since it is your turn. */
+  private hasPressedAnything = false;
 
   constructor(
     private readonly table: CardTable,
@@ -30,7 +34,8 @@ export class Keys {
   ) {
     const { doubt, spots } = waiting;
     this.nav = new Nav(table.g, table.hud.el, {
-      calm: true,
+      // Of her cards one is always lifted, so one can count the steps to another. But no word is nearer than the other.
+      calm: table.run.phase === 'word',
       first: (towards) => this.start(towards),
       rows: () => (doubt.isOpen ? doubt.rows(spots) : rowsFrom(this.nav.el, this.onTheTable)),
       edge: (towards) => this.stepAside(towards),
@@ -104,13 +109,25 @@ export class Keys {
   private shortCut(key: Key): boolean {
     const { doubt, duel, stepBack } = this.waiting;
     const numbered = this.onTheTable.middle[NUMBERS.indexOf(key)];
-    if (numbered) this.liftOrPress(numbered);
+    if (this.isAboutThePaper(key)) this.closeThePaper();
+    else if (numbered) this.liftOrPress(numbered);
     else if (key === 'light') this.pullSwitch();
     else if (key === 'trick') this.nextTrick();
     else if (key === 'menu' && doubt.isOpen) stepBack();
     else if (key === 'ok' && !this.nav.el && duel) duel.nod();
     else return false;
     return true;
+  }
+
+  /** Somebody has read what is new, and says so. Only after another key they mean the card that is lifted. */
+  private isAboutThePaper(key: Key): boolean {
+    const isFirst = !this.hasPressedAnything;
+    if (key !== 'ok') this.hasPressedAnything = true;
+    return key === 'ok' && isFirst && this.table.lessons.isOpen;
+  }
+
+  private closeThePaper(): void {
+    if (this.nav.grace.counts()) this.table.lessons.finish();
   }
 
   liftOrPress(thing: HTMLElement): void {
@@ -125,9 +142,8 @@ export class Keys {
   }
 
   private pullSwitch(): void {
-    const { lever } = this.table.hud.meter;
-    if (lever.disabled) tooEarly(this.table);
-    else lever.click();
+    if (this.table.hud.meter.lever.disabled) tooEarly(this.table);
+    else this.waiting.flip();
   }
 
   private nextTrick(): void {

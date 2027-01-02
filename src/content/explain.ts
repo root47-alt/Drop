@@ -14,8 +14,8 @@ export const EXPLAIN = {
     bolt: t('This pair: +{volts} V.', 'Este par: +{volts} V.'),
     star: t('This pair: +{amps} A.', 'Este par: +{amps} A.'),
     glitter: t('This pair pays {dust} dust.', 'Este par da {dust} de polvo.'),
-    corner: t('You always see this picture in her fan.', 'En su abanico siempre ves esta imagen.'),
-    magnet: t('This picture is in her fan every round.', 'Esta imagen está siempre en su abanico.'),
+    corner: t('You always see this picture in her fan.', 'En su abanico siempre ves este dibujo.'),
+    magnet: t('This picture is in her fan every round.', 'Este dibujo está siempre en su abanico.'),
     bell: t(
       'This pair counts twice. Its lies count only once.',
       'Este par cuenta doble. Sus mentiras, solo una vez.',
@@ -56,6 +56,11 @@ export const EXPLAIN = {
   noFuse: t(
     'No spare fuse. If she stays awake, the run is over.',
     'Sin fusible de repuesto. Si sigue despierta, se acaba la partida.',
+  ),
+  /** Her list. ∿ and ▮ are painted like on her tags. */
+  list: t(
+    'This is what she has left: lies ∿ and truths ▮. A pink row can only lie!',
+    'Esto es lo que le queda: mentiras ∿ y verdades ▮. ¡Una fila rosa solo puede mentir!',
   ),
   nextLie: t('The next lie you catch gives {n} A.', 'La próxima mentira que atrapes da {n} A.'),
   head: t(

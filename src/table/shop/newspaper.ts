@@ -89,6 +89,7 @@ export function readIssue(g: Game, post: Post): Pane {
     key: (key) => (key === 'ok' || key === 'note') && (putAway(), true),
   });
   pane.page.append(
+    h('span.sp-away', null, cap('back')),
     h('b.sp-masthead', null, g.tr(SHOP.newspaper)),
     h(
       'div.dateline',

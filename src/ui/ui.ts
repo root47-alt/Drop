@@ -191,8 +191,8 @@ export class Ui {
   }
 
   // ------------------------------------------------------------------ answers
-  /** Big buttons at the bottom. Resolves with the number of the chosen one. */
-  choose(options: Option[]): Promise<number> {
+  /** Big buttons at the bottom. Resolves with the number of the chosen one. Keys begin with the `suggested` one. */
+  choose(options: Option[], suggested = 0): Promise<number> {
     return new Promise((resolve) => {
       const box = h('div.choices');
       const answer = (nth: number): void => {
@@ -214,7 +214,7 @@ export class Ui {
       this.layer.append(box);
       label();
       this.pick = { buttons, marked: -1, age: 0, label, answer };
-      if (this.input.mode === 'keys') this.mark(0);
+      if (this.input.mode === 'keys') this.mark(suggested);
     });
   }
 

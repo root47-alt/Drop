@@ -12,6 +12,16 @@
 .sp-paper p.sp-finger {
   color: #d9155a;
 }
+/* What the keys do with it. Whoever has a mouse just drags it. */
+.sp-paper p.sp-keys {
+  display: none;
+}
+html[data-input='keys'] .sp-paper p.sp-keys {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #4b2a86;
+}
 /* What Watt pays stands beside the name, or below it if the name is long. */
 .sp-head {
   display: flex;

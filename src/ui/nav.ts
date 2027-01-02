@@ -72,6 +72,7 @@ export class Nav {
 
   end(): void {
     this.stopListening();
+    if (this.o.modal) this.g.windowClosedAt = performance.now();
     this.focus(null, true);
     this.g.navs = this.g.navs.filter((nav) => nav !== this);
   }

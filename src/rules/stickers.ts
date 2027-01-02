@@ -47,7 +47,7 @@ export const STICKERS = {
     name: t('Magnet', 'Imán'),
     text: t(
       'The picture you stick it on is in her fan every round.',
-      'La imagen donde lo pegas está siempre en su abanico.',
+      'El dibujo donde lo pegas está siempre en su abanico.',
     ),
     price: 2,
   },

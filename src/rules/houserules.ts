@@ -28,6 +28,9 @@ export interface HouseRuleKind {
   dust?: number;
 }
 
+/** Whoever has never held the Blackout cannot know what it means that she does not hear you. */
+const hasSaidAWord = ({ gentle, stats }: Run): boolean => !gentle || stats.returned + stats.lostRounds > 0;
+
 export const HOUSE_RULES = {
   eyesShut: {
     name: t('EYES SHUT', 'OJOS CERRADOS'),
@@ -64,7 +67,7 @@ export const HOUSE_RULES = {
     ),
     text: t(
       'Before every card, one more part points. She can take a quarter more.',
-      'Antes de cada carta señala una parte más. Ella aguanta un cuarto más.',
+      'Antes de cada carta señala una parte más. Ella aguanta más: x1.25.',
     ),
     advice: t(
       'More lies to catch! But fewer cards without a tag.',
@@ -91,8 +94,8 @@ export const HOUSE_RULES = {
     name: t('FULL MOON', 'LUNA LLENA'),
     sign: t('The moon shines through one of her cards.', 'La luna atraviesa una de sus cartas.'),
     text: t(
-      'You see one picture all round long. She can take a quarter more.',
-      'Ves una imagen durante toda la ronda. Ella aguanta un cuarto más.',
+      'One picture lies open in her fan all round long. She can take a quarter more.',
+      'En su abanico, un dibujo se ve toda la ronda. Ella aguanta más: x1.25.',
     ),
     advice: t(
       'If a tag hangs on it, that tag is a lie: catch it!',
@@ -110,7 +113,7 @@ export const HOUSE_RULES = {
     ),
     text: t(
       'Whenever you take the card with the bow: amps x1.5. She can take 1.5 times as much.',
-      'Cada vez que tomes la carta del moño: amperes x1.5. Ella aguanta la mitad más.',
+      'Cada vez que tomes la carta del moño: amperes x1.5. Ella también aguanta x1.5.',
     ),
     advice: t(
       'It is worth most when you have many amps. It can sit on the Blackout, too!',
@@ -123,14 +126,15 @@ export const HOUSE_RULES = {
     name: t('FINGERS IN HER EARS', 'DEDOS EN LOS OÍDOS'),
     sign: t('She puts her fingers in her ears and hums.', 'Ella se tapa los oídos y tararea.'),
     text: t(
-      'You cannot say "Mine!" or "Yours!" tonight: she does not hear you.',
-      'Esta noche no puedes decir "¡Mía!" ni "¡Tuya!": no te oye.',
+      'No word gives the Blackout back tonight: she cannot hear "Mine!" or "Yours!".',
+      'Esta noche ninguna palabra le devuelve el Apagón: no oye ni "¡Mía!" ni "¡Tuya!".',
     ),
     advice: t(
-      'Stop earlier. A love letter still works: she can read.',
-      'Detente antes. Una carta de amor sí sirve: sabe leer.',
+      'Stop earlier. Only a love letter still works: she can read.',
+      'Detente antes. Solo sirve una carta de amor: sabe leer.',
     ),
     from: 1,
+    onlyIf: hasSaidAWord,
     dust: 3,
   },
   stickyFinger: {
@@ -158,7 +162,7 @@ export const HOUSE_RULES = {
     name: t('CLEAN CARDS', 'CARTAS LIMPIAS'),
     sign: t('She has wiped every card.', 'Ella limpió todas las cartas.'),
     text: t('Stickers do nothing tonight.', 'Esta noche las calcomanías no hacen nada.'),
-    advice: t('Trust your lamps, not your pictures.', 'Confía en tus lámparas, no en tus imágenes.'),
+    advice: t('Trust your lamps, not your pictures.', 'Confía en tus lámparas, no en tus dibujos.'),
     from: 1,
     onlyIf: (run) => run.pictures.some(({ sticker }) => sticker),
     dust: 2,
@@ -182,7 +186,7 @@ export const HOUSE_RULES = {
     ),
     text: t(
       'Only your best round counts. She can take a quarter less.',
-      'Solo cuenta tu mejor ronda. Ella aguanta un cuarto menos.',
+      'Solo cuenta tu mejor ronda. Ella aguanta menos: x0.75.',
     ),
     advice: t(
       'Only one round has to be big. Go for the jackpot.',

@@ -49,7 +49,7 @@ export class MyString {
     this.sockets = table.run.sockets.map((_, socket) => {
       const [x, y] = this.hookOf(socket);
       const style = { left: `${x}px`, top: `${y}px` };
-      return h('button.sp-socket', { style, onclick: () => press(socket) });
+      return h('button.sp-socket', { style, onclick: () => press(socket), 'data-perch': 'middle' });
     });
     this.makeRoom = h('b.sp-make-room', null, table.g.tr(COUNTER.makeRoom));
     onScrap(this.makeRoom, 27);
@@ -203,7 +203,7 @@ export class MyString {
     this.paper = null;
     if (socket === null || !lamp) return this.highlight([]);
     this.highlight([socket, ...friendsOf(lamp.id, lampsOf(run), socket)]);
-    this.paper = paperAbout(this.table, socket);
+    this.paper = paperAbout(this.table, socket, this.inTheAir.has(lamp));
     this.el.append(this.paper);
   }
 

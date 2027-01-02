@@ -15,10 +15,13 @@ import './album.css';
 const IN_A_ROW = 6;
 /** The sticker comes from the counter below. */
 const FROM_BELOW = [960, 900] as const;
-/** Until then a press means nothing: it is the second half of a double click on the sticker. */
-const DOUBLE_CLICK_MS = 450;
-/** The sticker is shown on its picture for a moment before the pictures go away. */
-const ADMIRE_MS = 620;
+/**
+ * Twelve pictures have to be seen before one of them can be meant. Until then only a click counts for which the mouse has
+ * gone somewhere: everything else is the second half of a double click on the sticker.
+ */
+const FIRST_LOOK_MS = 1100;
+/** The sticker is shown on its picture before the pictures go away: nobody should have to guess where it is now. */
+const ADMIRE_MS = 1150;
 
 export class Album {
   readonly el = h('div.sp-album');
@@ -76,7 +79,7 @@ export class Album {
       rows: () => [this.cards.slice(0, IN_A_ROW), this.cards.slice(IN_A_ROW), [this.notNow]],
     });
     this.nav = nav;
-    nav.grace.begin(DOUBLE_CLICK_MS);
+    nav.grace.beginUntilAimed(FIRST_LOOK_MS);
     return new Promise((resolve) => {
       this.answer = (picture) => {
         if (!nav.grace.counts()) return;

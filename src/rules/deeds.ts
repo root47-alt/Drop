@@ -184,7 +184,7 @@ export const DEEDS = {
     goal: 1,
   },
   stickers: {
-    text: t('Put stickers on five pictures.', 'Pon calcomanías en cinco imágenes.'),
+    text: t('Put stickers on five pictures.', 'Pon calcomanías en cinco dibujos.'),
     inOneRun: ({ stats }) => stats.stuckOn.length,
     goal: 5,
   },

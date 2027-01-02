@@ -4,6 +4,7 @@ import type { Game } from '../../game.ts';
 import type { Run } from '../../rules/model.ts';
 import { POCKETS } from '../../rules/shop.ts';
 import { trickKind, type TrickId } from '../../rules/tricks.ts';
+import { cap } from '../../ui/parts.ts';
 import { spareFuse } from '../shop/drawings.ts';
 import { trickUrl } from '../trickart.ts';
 import { middleOf } from './middleof.ts';
@@ -26,8 +27,8 @@ export class Pockets {
   private readonly dust = h('b');
   readonly purse: HTMLElement;
   private readonly slots = h('div.tb-tricks');
-  /** With keys the moth sits on its right shoulder, or she would hide the number of your dust. */
-  readonly fuse = h('i.tb-fuse', { html: spareFuse(), 'data-perch': 'right' });
+  /** With keys the moth sits on top of it, or she would hide the number of your dust. */
+  readonly fuse = h('i.tb-fuse', { html: spareFuse(), 'data-perch': 'middle' });
   /** You press a trick, look at it, or look away again. */
   onUse: (trick: TrickId) => void = () => {};
   onLook: (trick: TrickId, pocket: HTMLElement) => void = () => {};
@@ -35,7 +36,7 @@ export class Pockets {
 
   constructor(private readonly g: Game) {
     this.purse = h('div.tb-dust', null, h('i'), this.dust);
-    this.el.append(this.purse, this.fuse, this.slots);
+    this.el.append(this.purse, this.fuse, cap('trick'), this.slots);
   }
 
   show(run: Run): void {
@@ -75,6 +76,7 @@ export class Pockets {
     const pocket = h('button.tb-trick', {
       'aria-label': this.g.tr(trickKind(id).name),
       'data-trick': id,
+      'data-perch': 'none', // it has a frame of its own
       style: { backgroundImage: `url(${trickUrl(id)})` },
       onclick: () => this.onUse(id),
     });

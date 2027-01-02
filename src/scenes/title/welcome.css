@@ -60,8 +60,9 @@
 .lang.sel {
   transform: rotate(-2deg) scale(1.06);
 }
+/* Chosen, but it does not count yet: pink belongs to the one that does. */
 .lang.sel:not(.yes) {
-  color: #d9155a;
+  color: #17101f;
 }
 .lang.yes.sel > span:first-child {
   filter: var(--edge-ink);
@@ -133,6 +134,13 @@
   padding-right: 150px;
   min-height: 160px;
   font-size: 80px;
+}
+/* Enter only presses what is chosen. */
+.tm-hello .start:not(.sel) .kc {
+  display: none;
+}
+html[data-input='keys'] .tm-hello .start.sel {
+  padding-right: 110px;
 }
 .tm-hello .later {
   position: absolute;

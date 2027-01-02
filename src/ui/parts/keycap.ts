@@ -14,18 +14,21 @@ const CAPS = {
   del: ['B', KEYS.backspace],
   prev: ['LB', 'Q'],
   next: ['RB', 'E'],
+  /** To your pockets, at the table. */
+  trick: ['Y', 'E'],
   help: ['LB', 'H'],
   /** To look at something more closely. */
   note: ['LB', 'N'],
   skip: ['RB', 'Shift'],
   arrows: ['PAD', '◀ ▶'],
   updown: ['PAD', '▲ ▼'],
+  down: ['PAD', '▼'],
 } as const;
 
 export type CapName = keyof typeof CAPS;
 
 export function cap(name: CapName): HTMLElement {
   const [button, key] = CAPS[name];
-  const pointsUp = name === 'updown' ? '.up' : '';
-  return h(`kbd.kc${pointsUp}`, { 'data-b': button }, typeof key === 'string' ? key : tr(key));
+  const way = name === 'updown' || name === 'down' ? `.${name}` : '';
+  return h(`kbd.kc${way}`, { 'data-b': button }, typeof key === 'string' ? key : tr(key));
 }

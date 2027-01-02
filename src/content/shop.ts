@@ -41,10 +41,10 @@ export const SHOP = {
   ),
   /** The price stands behind it. */
   wattPays: t('Watt pays', 'Watt te paga'),
-  whichPicture: t('Which picture gets it?', '¿A qué carta se la pones?'),
+  whichPicture: t('Which picture gets it?', '¿A qué dibujo se la pones?'),
   aboutStickers: t(
-    'Every round, six of these twelve are dealt. Each has room for one sticker.',
-    'En cada ronda salen seis de estas doce. En cada una cabe una sola calcomanía.',
+    'It stays there for the whole run. Every round, six of these twelve are dealt. Each has room for one sticker.',
+    'Ahí se queda toda la partida. En cada ronda salen seis de estos doce, y en cada uno cabe una sola calcomanía.',
   ),
   /** On a picture that has one already. */
   replaces: t('{name} comes off!', 'Se despega: {name}'),

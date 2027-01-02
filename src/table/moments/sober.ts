@@ -9,6 +9,9 @@ import { flyToHerHand } from './inherhand.ts';
 type StillSober = Extract<Event, { type: 'still sober' }>;
 type TakenLamp = StillSober['takes'][number];
 
+/** So long the words about her dust stay when the last flake lies in your jar. */
+const SHE_LEAVES_MS = 900;
+
 export async function stillSober(table: CardTable, { takes, dust }: StillSober, run: Run): Promise<void> {
   const { g, fan, partners, hud, mood, signs, sounds, voice } = table;
   signs.contact(true); // Whoever calls it a night at a dark card should see which lamp she takes.
@@ -29,8 +32,9 @@ export async function stillSober(table: CardTable, { takes, dust }: StillSober, 
   hud.say(g.tr(TABLE.sheTakes[takes.length]), 'low');
   await voice.sayIt();
   hud.pockets.show({ ...run, dust: run.dust - dust });
+  hud.say(g.tr(TABLE.sheLeavesDust, { n: dust }), 'low');
   await payDust(table, dust);
-  await g.wait(300);
+  await g.wait(SHE_LEAVES_MS);
   hud.say(null);
   mood.letGo();
 }

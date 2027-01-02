@@ -5,7 +5,6 @@
  * The sentences: src/content/lessons.ts. Which one comes when: src/table/lessons/plan.ts.
  */
 import { keyOfLesson, KISSED, type LessonId } from '../content/lessons.ts';
-import { TABLE } from '../content/table.ts';
 import type { Pt } from '../engine/stage.ts';
 import type { Event } from '../rules/model.ts';
 import { afterSwitch } from '../rules/odds.ts';
@@ -19,21 +18,18 @@ import { Arrivals } from './lessons/arrivals.ts';
 import { HelpButton } from './lessons/helpbutton.ts';
 import { LessonPaper } from './lessons/paper.ts';
 import { placeOf } from './lessons/places.ts';
-import { nextLesson, temptation } from './lessons/plan.ts';
+import { nextLesson, type Moment, type Reveal } from './lessons/plan.ts';
 import { amount, watts } from './numbers.ts';
 import type { Step } from './steps.ts';
 import type { Side } from './voice/bubbleart.ts';
 import './lessons.css';
 
-/** These talk about something that is gone as soon as you have chosen. */
-const ABOUT_THIS_CHOICE: ReadonlySet<LessonId> = new Set<LessonId>(['take', 'both', 'word', 'bribe', 'give']);
-/** When one of these begins, nobody reads any more. */
-const BIG_MOMENTS: ReadonlySet<Event['type']> = new Set<Event['type']>([
-  ...(['blackout', 'words', 'switch', 'jackpot', 'to her head'] as const),
-  ...(['she flops', 'still sober', 'lights out'] as const),
-]);
+/** Whoever reads slowly may go on while the card flies. Then the lamps and the numbers begin, and nothing may hide them. */
+const ONLY_A_CARD_FLIES: Event['type'] = 'reveal';
+/** A paper that one has hardly seen comes a second time. */
+const AT_MOST_TWICE = 2;
 /** Outside of your turn the game goes on by itself, so many seconds after everybody has read the paper. */
-const A_LITTLE_LONGER = 1.5;
+const A_LITTLE_LONGER = 1;
 
 interface OnTheTable {
   id: LessonId;
@@ -50,6 +46,9 @@ export class Lessons {
   private lastTurnWithPaper = -1;
   /** What your last choice has set off. */
   private events: readonly Event[] = [];
+  private lastCard: Reveal | null = null;
+  /** How often each paper has lain here. */
+  private readonly laid = new Map<LessonId, number>();
 
   constructor(private readonly table: CardTable) {
     this.arrivals = new Arrivals(table);
@@ -59,12 +58,24 @@ export class Lessons {
   /** All steps of a choice are known before the first one is shown. */
   prepare(steps: readonly Step[]): void {
     this.events = steps.map(({ event }) => event);
+    this.lastCard = this.events.find((event) => event.type === 'reveal') ?? this.lastCard;
   }
 
   /** Right before a step is shown. */
-  before(step: Step): void {
+  async before(step: Step): Promise<void> {
+    const { type } = step.event;
     this.arrivals.before(step);
-    if (BIG_MOMENTS.has(step.event.type)) this.putAway();
+    if (type !== ONLY_A_CARD_FLIES) this.putAway();
+    if (type === 'points' && this.hasCounted) await this.tell('light');
+  }
+
+  /** The numbers have just moved, and she has not pointed again yet. So one can read what they are. */
+  private get hasCounted(): boolean {
+    return this.events.some(({ type }) => type === 'pair');
+  }
+
+  private get moment(): Moment {
+    return { run: this.table.run, events: this.events, lastCard: this.lastCard };
   }
 
   /** Robots do not read. */
@@ -76,7 +87,7 @@ export class Lessons {
   get next(): LessonId | null {
     if (this.isRobot) return null;
     const isRested = this.lastTurnWithPaper < this.turn;
-    return nextLesson({ run: this.table.run, events: this.events }, (id) => this.isKnown(id), isRested);
+    return nextLesson(this.moment, (id) => this.isKnown(id), isRested);
   }
 
   /** Is there a paper to read right now? */
@@ -104,17 +115,18 @@ export class Lessons {
     this.lay(id);
   }
 
-  /** You have chosen. Whoever is still reading may finish that, while the game goes on. */
+  /** You have chosen. */
   close(): void {
     this.isYourTurn = false;
     const { now } = this;
     if (!now) return;
     const { g } = this.table;
-    g.first(keyOfLesson(now.id));
-    g.store();
-    if (ABOUT_THIS_CHOICE.has(now.id)) return this.putAway();
-    now.paper.letGo();
-    void g.dir.until(() => g.dir.now > now.paper.readAt).then(() => this.now === now && this.putAway());
+    if (now.paper.isSeen || this.laid.get(now.id) === AT_MOST_TWICE) {
+      g.first(keyOfLesson(now.id));
+      g.store();
+    }
+    if (now.paper.isRead) this.putAway();
+    else now.paper.letGo();
   }
 
   /** A lesson outside of your turn. Tells whether there is something new to read. */
@@ -147,10 +159,10 @@ export class Lessons {
   }
 
   private lay(id: LessonId): void {
-    const { table } = this;
-    const moment = { run: table.run, events: this.events };
-    const place = placeOf(id, table, moment);
+    const { table, laid } = this;
+    const place = placeOf(id, table);
     this.putAway();
+    laid.set(id, (laid.get(id) ?? 0) + 1);
     this.now = {
       id,
       paper: new LessonPaper(table.g, table.hud.el, id, this.values(), place),
@@ -166,7 +178,6 @@ export class Lessons {
   /** What stands in the gaps of the sentences (src/content/lessons.ts). */
   private values(): Record<string, string | number> {
     const { g, run } = this.table;
-    const tempted = temptation(run)?.part;
     const prospect = afterSwitch(run);
     const { dust, next } = prospect;
     return {
@@ -178,7 +189,7 @@ export class Lessons {
       bribe: bribePrice(run),
       often: g.tr(isLit(run, 'heart') ? KISSED.withHeartBulb : KISSED.twice),
       loss: g.tr(isLit(run, 'fuse') ? KISSED.withSafetyBulb : KISSED.goesOut),
-      more: tempted ? g.tr(TABLE.oneMoreLie[tempted]) : '',
+      have: run.dust,
     };
   }
 

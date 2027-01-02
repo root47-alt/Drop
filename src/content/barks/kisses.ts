@@ -91,7 +91,7 @@ export const kiss: Barks = {
 export const kissedOut: Barks = {
   always: [
     {
-      say: t('It was going to blink ANYWAY.', 'Iba a parpadear de TODOS modos.'),
+      say: t('It was going to blink ANYWAY.', '¡Si ya estaba por FUNDIRSE!'),
       pose: BLANK,
     },
     {

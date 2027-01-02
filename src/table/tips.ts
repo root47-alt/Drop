@@ -84,15 +84,24 @@ export class Tips {
     ]);
   }
 
-  /** What a trick does, and why it does not help now. The paper hangs below the pocket, or at the edge of the table. */
+  /**
+   * What a trick does, and why it does not help now. The paper hangs to the left of your pockets, because nobody can
+   * decide without the numbers below them. While the two words stand there, it hangs at the edge of the table instead.
+   */
   trick(id: TrickId, pocket: HTMLElement, reason: Reason | null, isAtTheEdge = false): void {
     const { g } = this;
     const { name, text } = trickKind(id);
-    const { left, bottom } = boxOf(g, pocket);
-    this.show(
-      (width) => [isAtTheEdge ? STAGE.width : left - width / 2, bottom + 18],
-      [h('b', null, g.tr(name)), h('p', null, g.tr(text)), reason && h('p.why', null, g.tr(NOT_NOW[reason]))],
-    );
+    const { top, bottom } = boxOf(g, pocket);
+    const { left } = boxOf(g, pocket.parentElement!);
+    const besideThem: Hang = (width, height) => [
+      left - GAP - width,
+      Math.min(top, HER_ARM.shoulder - height),
+    ];
+    this.show(isAtTheEdge ? () => [STAGE.width, bottom + 18] : besideThem, [
+      h('b', null, g.tr(name)),
+      h('p', null, g.tr(text)),
+      h('p.why', null, g.tr(reason ? NOT_NOW[reason] : TABLE.worksOnce)),
+    ]);
   }
 
   /** What one of your pictures brings, or its sticker. The paper lies across the lower half of your cards, so all volts stay in sight. */

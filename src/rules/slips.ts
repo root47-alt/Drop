@@ -35,6 +35,12 @@ export const allFreshSlips = (run: Run): Record<Part, Slips> => ({
   wings: freshSlips(run, 'wings'),
 });
 
+/** This part has no truths left, so the next thing it says is a lie. */
+export const mustLie = ({ lies, truths }: Slips): boolean => truths === 0 && lies > 0;
+
+/** This part has no lies left, so the next thing it says is the truth. */
+export const mustBeTrue = ({ lies, truths }: Slips): boolean => lies === 0 && truths > 0;
+
 /** Draws one of the slips a part has left, without showing it. */
 export function drawsALie(run: Run, part: Part): boolean {
   const { slips, magic } = run.table;

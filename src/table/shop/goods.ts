@@ -1,6 +1,7 @@
 /** What stands on Watt's counter: a trick, a sticker, a spare fuse, the bell that calls for other lamps, and after the week a kiss of hers. */
 import { COUNTER } from '../../content/counter.ts';
 import { SHOP } from '../../content/shop.ts';
+import { TABLE } from '../../content/table.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
 import { kissPrice, socketsForGlass } from '../../rules/kisses.ts';
@@ -74,7 +75,7 @@ export class Goods {
     const { name, text, price } = trickKind(id);
     return {
       name: this.g.tr(name),
-      text: this.g.tr(text),
+      text: `${this.g.tr(text)} ${this.g.tr(TABLE.worksOnce)}`,
       forTheList: forTheList(this.g, run, 'tricks', id),
       problem: canCarryMore(run) ? undefined : this.g.tr(COUNTER.pocketsFull),
       isFresh: run.shop!.fresh.tricks.includes(id),
@@ -144,7 +145,8 @@ export class Good {
     this.tag = new PriceTag(g, seed);
     this.top = h('div.sp-top', null, this.thing, this.tag.el);
     const below = h('div.sp-below', null, this.paper);
-    this.el = h(`button.sp-good.the-${name}`, { onclick: press }, this.top, below);
+    // Without the moth of the keys: here is a price wherever she could sit.
+    this.el = h(`button.sp-good.the-${name}`, { onclick: press, 'data-perch': 'none' }, this.top, below);
   }
 
   show(ware: Ware | null, dust: number): void {

@@ -1,7 +1,7 @@
 /** Her parts speak one after the other: each moves, a chalk line shows where it points, and a tag stays there. */
 import type { Claim, Part, Run, WordClaim } from '../rules/model.ts';
 import type { CardTable } from './cardtable.ts';
-import { mustLie } from './tags.ts';
+import { mustLie } from '../rules/slips.ts';
 
 const TO_THE_TAG_MS = 130;
 /** From a tag to the next part of her. If there are many of them, they follow each other faster. */

@@ -8,12 +8,12 @@
   white-space: nowrap;
   font: 400 40px/1 var(--num);
   color: var(--cream);
-  text-shadow:
-    0 0 6px #000,
-    0 0 16px #000,
-    0 3px 0 var(--ink);
+  /* The tuft of her hair stands right behind it. */
+  -webkit-text-stroke: 12px var(--ink);
+  paint-order: stroke fill;
 }
 .tb-head b {
+  margin-right: 8px;
   font-weight: 400;
   font-size: 60px;
   color: #ff8fbe;

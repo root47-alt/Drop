@@ -1,5 +1,6 @@
 /** How she comes in: a short scene, once for every night that a player reaches. (The scenes: src/content/visits.ts) */
 import './visit.css';
+import { keyOfLesson } from '../content/lessons.ts';
 import { BEFORE_THE_FIRST_CARD, VISITS } from '../content/visits.ts';
 import type { Game } from '../game.ts';
 import { drawMouth } from '../scenes/drawing/drawmouth.ts';
@@ -58,11 +59,13 @@ export async function playVisit(table: CardTable, night: number): Promise<void> 
 /** She has asked: "Cards?" Whoever wants to see first how it works gets the first page of the comic. */
 async function offerTheRules(g: Game): Promise<void> {
   const { justDeal, showMe, theRules, andNow } = BEFORE_THE_FIRST_CARD;
-  const answer = await g.ui.choose([{ t: justDeal }, { t: showMe }]);
+  const suggested = 1;
+  const answer = await g.ui.choose([{ t: justDeal }, { t: showMe }], suggested);
   g.ui.hush();
-  if (answer === 0) return;
+  if (answer !== suggested) return;
   await play(g, theRules);
   await readTheFirstPage(g);
+  g.first(keyOfLesson('light')); // the page has told about volts and amps
   await play(g, andNow);
 }
 

@@ -106,7 +106,7 @@
   font: 400 38px/1.02 var(--num);
 }
 .tb-prize .needs {
-  font-size: 30px;
+  font-size: 34px;
 }
 .tb-prize p {
   display: flex;
@@ -121,7 +121,7 @@
   color: var(--dust);
 }
 .tb-prize .next {
-  opacity: 0.7;
+  opacity: 0.88;
 }
 .tb .jar {
   display: inline-block;

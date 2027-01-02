@@ -37,12 +37,12 @@ export const HOW_IT_WORKS = {
       },
       claims: {
         words: t(
-          'Parts of her point at a card. A lie ∿ points at a good card, the truth ▮ at the Blackout. Follow her lies!',
-          'Partes de ella señalan una carta. La mentira ∿ señala una carta buena; la verdad ▮, el Apagón. ¡Sigue sus mentiras!',
+          'Her mouth, eyes, antennae and wings point at cards. A lie ∿ points at a good card, the truth ▮ at the Blackout. Follow her lies!',
+          'Su boca, sus ojos, sus antenas y sus alas señalan cartas. La mentira ∿ señala una carta buena; la verdad ▮, el Apagón. ¡Sigue sus mentiras!',
         ),
         small: t(
-          'After every card she shuffles and points again. With only two pictures left, one part fewer points.',
-          'Después de cada carta, ella baraja y vuelve a señalar. Con solo dos imágenes, señala una parte menos.',
+          'After every card she shuffles and points again.',
+          'Después de cada carta, ella baraja y vuelve a señalar.',
         ),
       },
       switch: {
@@ -82,7 +82,7 @@ export const HOW_IT_WORKS = {
       jackpot: {
         words: t(
           'Take all her pictures: JACKPOT! The switch flips by itself, and all your light doubles.',
-          'Quítale todas sus imágenes: ¡PREMIO MAYOR! El interruptor baja solo y toda tu luz se duplica.',
+          'Quítale todos sus dibujos: ¡PREMIO MAYOR! El interruptor baja solo y toda tu luz se duplica.',
         ),
       },
     },
@@ -164,6 +164,10 @@ export const HOW_IT_WORKS = {
         words: t(
           'After every night, Watt sells lamps for dust. They work from left to right, and you can only move them here.',
           'Después de cada noche, Watt te vende lámparas y tú pagas con polvo de alas. Funcionan de izquierda a derecha, y solo aquí puedes moverlas.',
+        ),
+        small: t(
+          'A trick works once. A sticker stays on its picture for the whole run.',
+          'Un truco sirve una sola vez. Una calcomanía se queda en su dibujo toda la partida.',
         ),
       },
       dust: {

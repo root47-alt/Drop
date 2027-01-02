@@ -16,13 +16,21 @@
 .tb.gone .corner.help {
   pointer-events: none;
 }
+/* In the gap between the lamps and the paper with the moons of the night. */
 .nook.help {
-  left: 128px;
-  top: 146px;
+  left: 28px;
+  top: 262px;
+  padding: 14px 24px 18px;
+  font-size: 32px;
 }
-.corner.help:is(:hover, .sel) + .nook {
+.corner.help:is(:hover, .sel) + .nook,
+.nook.help.stays {
   opacity: 1;
   transform: rotate(-1.4deg);
+}
+/* A scene is played, or you are at Watt's. */
+.tb:is(.gone, .shop) .nook.help.stays {
+  opacity: 0;
 }
 /* Whoever plays with the mouse has the keys right beside it. */
 html:not([data-input='touch']) .nook.help .kc {

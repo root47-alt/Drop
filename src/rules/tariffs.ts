@@ -67,7 +67,7 @@ const STEPS: readonly Step[] = [
     changes: { firstCardIsFree: false },
   },
   {
-    text: t('She can take a quarter more light.', 'Ella aguanta un cuarto más de luz.'),
+    text: t('She can take a quarter more light.', 'Ella aguanta más luz: x1.25.'),
     changes: { limit: 1.25 },
   },
   {

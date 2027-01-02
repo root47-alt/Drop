@@ -122,7 +122,7 @@ export class Offer {
 
   private hangUp(lamp: LampView): HTMLElement[] {
     const { g } = this;
-    this.paper = h('div.sp-paper');
+    this.paper = h('div.sp-paper', { 'data-seat': '' });
     keepOnPaper(this.paper, this.place + 11);
     this.price.hangBeside(lamp.edge * OFFER_SIZE);
     this.el.setAttribute('aria-label', g.tr(lampKind(lamp.id).name));

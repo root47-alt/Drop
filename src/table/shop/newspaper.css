@@ -73,6 +73,12 @@
   color: var(--ink);
   text-align: center;
 }
+/* The key that puts it away. */
+.sp-front .sp-away {
+  position: absolute;
+  top: 34px;
+  right: 30px;
+}
 .sp-front .sp-masthead {
   position: relative;
   font-size: 92px;

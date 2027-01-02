@@ -44,7 +44,7 @@ Every achievement has two pictures in `pictures/`, for example `END_GOODNIGHT_AC
 | `DEED_SLEEPTALK` |  | **Off the Record**<br>Hear sixty different things that she says in her sleep. | **Que no salga de aquí**<br>Escucha sesenta cosas distintas que ella dice dormida. |
 | `DEED_FOURCOLOURS` |  | **Mood Lighting**<br>Have a red, a rose, a mint and a violet lamp lit at the same time. | **Luz de ambiente**<br>Ten prendidas a la vez una lámpara roja, una rosa, una menta y una violeta. |
 | `DEED_CLOSECALL` | yes | **Missing: One Toaster**<br>Lose a night by less than a tenth of the watts she can take. | **Faltó un tostador**<br>Pierde una noche por menos de la décima parte de los watts que ella aguanta. |
-| `DEED_STICKERS` |  | **Do Not Peel**<br>Put stickers on five pictures. | **No despegar**<br>Pon calcomanías en cinco imágenes. |
+| `DEED_STICKERS` |  | **Do Not Peel**<br>Put stickers on five pictures. | **No despegar**<br>Pon calcomanías en cinco dibujos. |
 | `DEED_TRICKKINDS` |  | **Up Both Sleeves**<br>Own eight different tricks, across all your runs. | **Bajo las dos mangas**<br>Consigue ocho trucos distintos, entre todas tus partidas. |
 | `DEED_TRICKS` |  | **Technically Legal**<br>Use four tricks in one run. | **Técnicamente legal**<br>Usa cuatro trucos en una partida. |
 | `DEED_RICH` |  | **Nobody Vacuums Here**<br>Have twenty dust in your jar. | **Aquí nadie barre**<br>Junta veinte de polvo en tu frasco. |

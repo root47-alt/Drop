@@ -1,10 +1,9 @@
 /** Where a lesson lies, and what its arrow points at. The free space is over her wings, to the left and right of her head. */
 import type { LessonId } from '../../content/lessons.ts';
-import type { Part } from '../../rules/model.ts';
 import type { CardTable } from '../cardtable.ts';
 import type { Side } from '../voice/bubbleart.ts';
 import type { Spot } from './arrow.ts';
-import { cardWithTwoTags, certainLie, refilled, temptation, type Moment } from './plan.ts';
+import { certainLie, pinkRow } from './plan.ts';
 
 export interface Place {
   side: Side;
@@ -44,15 +43,13 @@ const TALL = 96;
 const ABOVE_THE_TAGS = 76;
 /** Things that never move (hud/switch.css, hud/pockets.css). */
 const SWITCH: Spot = [1534, 890];
-const POCKET: Spot = [1616, 548];
 /** Right above the fuse, or above its empty place. */
 const FUSE: Spot = [1846, 324];
 /** The slip over the amps, and the edge of the table in front of her: her sentences come up below it, however long they are. */
 const NEXT_LIE: Spot = [1752, 572];
 const SLEEP_TALK: Spot = [528, 866];
-/** The corner with the button for the menu, and the question mark below it. */
+/** The corner with the button for the menu. */
 const MENU: Spot = [132, 92];
-const HELP: Spot = [116, 214];
 /** The room between the night note and the notebook. */
 const BELOW_THE_NOTE = { left: 20, top: 458 };
 /** While you look for the right word, nobody needs the night note. Here a paper hides neither the words nor her tags. */
@@ -64,8 +61,8 @@ const TAG = { out: 24, up: 16, half: 58 };
 /** Further out the paper would hide more than it shows: the number of the night, or the light. */
 const ASIDE_AT_MOST = 96;
 
-export const placeOf = (id: LessonId, table: CardTable, moment: Moment): Place => ({
-  ...usualPlace(id, table, moment),
+export const placeOf = (id: LessonId, table: CardTable): Place => ({
+  ...usualPlace(id, table),
   tags: tagsOnHerCards(table),
 });
 
@@ -85,14 +82,13 @@ function tagsOnHerCards({ run, fan }: CardTable): Spot[] {
   });
 }
 
-function usualPlace(id: LessonId, table: CardTable, moment: Moment): Place {
+function usualPlace(id: LessonId, table: CardTable): Place {
   const { run, hud } = table;
   switch (id) {
     case 'take':
       return besideCard(table, certainLie(run)?.card ?? 0);
-    case 'both':
-      return besideCard(table, cardWithTwoTags(run) ?? 0);
     case 'truth':
+    case 'noTag':
       return { side: 'right', top: TALL };
     case 'jackpot':
       return { side: 'right', top: HIGHER };
@@ -103,18 +99,17 @@ function usualPlace(id: LessonId, table: CardTable, moment: Moment): Place {
     case 'row':
       // Between your pockets and the numbers there is just room for an arrow that runs almost straight.
       return { side: 'right', top: TALL, arrow: { to: NEXT_LIE, bend: -0.08 } };
-    case 'notebook':
-      return { side: 'left', top: FREE, arrow: { to: endOf(hud.slips.el, '.must-lie'), bend: 0.2 } };
-    case 'fresh':
-      return { side: 'left', top: FREE, arrow: { to: rowOf(hud.slips.el, refilled(moment)), bend: 0.2 } };
+    case 'pinkRow': {
+      const row = `[data-part='${pinkRow(run) ?? 'mouth'}']`;
+      return { side: 'left', top: FREE, arrow: { to: endOf(hud.slips.el, row), bend: 0.2 } };
+    }
     case 'learned':
       return { side: 'left', top: FREE, arrow: { to: endOf(hud.slips.el, 'h3'), bend: 0.2 } };
     case 'bribe':
+    case 'noDust':
       return { side: 'left', ...OVER_THE_NOTE, arrow: { to: endOf(hud.slips.el, 'h3'), bend: 0.2 } };
     case 'word':
       return besideWord(table);
-    case 'tempt':
-      return besideLamp(table, temptation(run)?.socket ?? 0);
     case 'kiss':
     case 'give':
       return besideLamp(table, run.table.kissed[0]);
@@ -122,23 +117,11 @@ function usualPlace(id: LessonId, table: CardTable, moment: Moment): Place {
       const [x, y] = hud.meter.voltsAt;
       return { side: 'right', top: HIGHER, arrow: { to: [x - 74, y - 20], bend: -0.2 } };
     }
-    case 'trick':
-      return { side: 'right', top: 330, arrow: { from: 1460, to: POCKET, bend: -0.6 } };
     case 'fuse':
     case 'last':
       return { side: 'right', top: HIGHER, arrow: { to: FUSE, bend: 0.24 } };
-    case 'rule': {
-      const { offsetTop, offsetHeight } = hud.night.el;
-      return {
-        side: 'left',
-        top: FREE,
-        arrow: { to: [290, offsetTop + offsetHeight + 16], bend: 0.7 },
-      };
-    }
     case 'tenth':
       return { side: 'left', top: FREE, arrow: { to: MENU, bend: 0.2 } };
-    case 'help':
-      return { side: 'left', top: FREE, arrow: { to: HELP, bend: 0.2 } };
     case 'sleep':
       return { side: 'left', ...BELOW_THE_NOTE, arrow: { to: SLEEP_TALK, bend: 0.2 } };
   }
@@ -161,9 +144,6 @@ function endOf(notebook: HTMLElement, line: string): Spot {
   const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = notebook.querySelector<HTMLElement>(line)!;
   return [notebook.offsetLeft + offsetLeft + offsetWidth, notebook.offsetTop + offsetTop + offsetHeight / 2];
 }
-
-const rowOf = (notebook: HTMLElement, part: Part | null): Spot =>
-  endOf(notebook, `[data-part='${part ?? 'mouth'}']`);
 
 /**
  * Above the right word there is room for a paper, but not for a lamp as well that you could give her now. Above the left

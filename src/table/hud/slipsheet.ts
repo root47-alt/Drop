@@ -8,7 +8,7 @@ import { loop, note, paint } from '../../ui/parts.ts';
 import { PINK } from '../../ui/scrawl.ts';
 import { PriceTag } from '../shop/pricetag.ts';
 import { markPicture } from '../slipmarks.ts';
-import { mustBeTrue, mustLie } from '../tags.ts';
+import { mustBeTrue, mustLie } from '../../rules/slips.ts';
 import { trickUrl } from '../trickart.ts';
 import { middleOf } from './middleof.ts';
 

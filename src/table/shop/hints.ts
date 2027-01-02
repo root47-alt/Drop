@@ -43,19 +43,25 @@ export class Hints {
     const friends = friendsOf(id, lampsOf(run), socket);
     mine.highlight(friends);
     for (const friend of friends) table.hud.chalk.draw([x, y + 40], table.strand.at(friend));
-    if (socket !== null) this.showItsPlace(id, socket, friends.length);
+    if (socket !== null) this.hangItsGhost(id, socket);
+    if (friends.length) this.countItsFriends(friends.length, socket ?? run.sockets.length - 1);
   }
 
-  /** Its ghost hangs in the first free socket, and says in words what the chalk means: chalk fades. */
-  private showItsPlace(id: LampId, socket: number, friends: number): void {
-    const { g, run, mine, pictures } = this.counter;
+  /** It hangs in the first free socket. */
+  private hangItsGhost(id: LampId, socket: number): void {
+    const { run, mine, pictures } = this.counter;
     const [x, y] = mine.hookOf(socket);
     const ghost = new LampView(pictures, id);
     ghost.el.classList.toggle('too-dear', run.dust < lampKind(id).price);
     ghost.hang(x, y, mine.size);
     this.el.append(ghost.el);
-    if (!friends) return;
+  }
+
+  /** What the chalk means, in words: chalk fades. They stand above this socket. */
+  private countItsFriends(count: number, socket: number): void {
+    const { g, mine } = this.counter;
+    const [x, y] = mine.hookOf(socket);
     const place = { left: `max(${BESIDE_THE_PAUSE}px, ${x}px)`, top: `${y}px` };
-    this.el.append(h('b.sp-works-with', { style: place }, g.tr(SHOP.worksWith, { n: friends })));
+    this.el.append(h('b.sp-works-with', { style: place }, g.tr(SHOP.worksWith, { n: count })));
   }
 }

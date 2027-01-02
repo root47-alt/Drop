@@ -87,8 +87,8 @@ export class Hand {
     this.y.snap(y);
     this.y.to = y + LIFTED;
     this.swing.kick(2);
-    mine.read(socket); // whoever sells a lamp wants to know what it does
     mine.lift(lamp);
+    mine.read(socket); // whoever sells a lamp wants to know what it does
     flights.el.append(view.el);
     till.open();
     till.offer(sellingPrice(lamp.id));

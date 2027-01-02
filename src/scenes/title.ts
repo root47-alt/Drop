@@ -1,9 +1,8 @@
 import { ALL_NIGHTS, NOTHING_IS_SAVED } from '../allnights.ts';
-import type { P2, P3 } from '../art/brush.ts';
+import type { P3 } from '../art/brush.ts';
 import type { CardFace } from '../art/cards.ts';
 import {
   AT_THREE,
-  BEFORE_SHE_COMES,
   CAUGHT_BY_THE_LIGHT,
   DO_NOT_GO,
   DO_NOT_PULL,
@@ -18,15 +17,14 @@ import {
 import type { Pose } from '../content/types.ts';
 import { DEMO } from '../demo.ts';
 import { h } from '../engine/dom.ts';
-import { speak, spoken } from '../engine/langs.ts';
 import { load } from '../engine/store.ts';
 import type { Game, Scene } from '../game.ts';
 import { isTimeToKnock } from '../rules/endings.ts';
 import { isNewcomer } from '../rules/profile.ts';
 import { LOGO, sign } from '../ui/logo.ts';
-import { snug, whole } from '../ui/loud.ts';
+import { snug } from '../ui/loud.ts';
 import { Nav } from '../ui/nav.ts';
-import { btn, flip, lettering, mothArt, pic } from '../ui/parts.ts';
+import { lettering, mothArt } from '../ui/parts.ts';
 import { getPagesReady } from '../table/frame/ready.ts';
 import { knockKnock } from '../table/knock.ts';
 import { hangHouseLamps } from '../table/frame/houselamps.ts';
@@ -34,7 +32,7 @@ import { goToTheTable } from '../table/frame/tothetable.ts';
 import { Sleeper } from '../table/sleeper.ts';
 import type { Strand } from '../table/strand.ts';
 import { layOutTheWaitingRun } from '../table/waiting.ts';
-import { CREAM, INK, PINK, area, ink, line, paper, ring, solid, spot, svg, swash, tape } from '../ui/scrawl.ts';
+import { CREAM, INK, PINK, ink, line, paper, ring, spot, svg, tape } from '../ui/scrawl.ts';
 import { credits } from './credits.ts';
 import { openOptions } from './options.ts';
 import '../engine/shell.ts';
@@ -46,7 +44,7 @@ import './title.css';
 import './title/sign.css';
 import './title/entries.css';
 import './title/cord.css';
-import './title/welcome.css';
+import { welcome } from './title/welcome.ts';
 
 /** Where she sits on the title: to the right, just far enough away that feathers and wings are in the picture. */
 const SEAT = { x: -402, y: 4, z: 0.98 };
@@ -433,21 +431,3 @@ function tassel(): string {
   const hair = Array.from({ length: 9 }, (_, i) => line([[62 + i * 3.4, 74, 6], [52 + i * 6, 124, 13], [40 + i * 9, 176 + Math.sin(i * 2) * 12, 5]], INK, i + 2)).join(''), pink = Array.from({ length: 9 }, (_, i) => line([[62 + i * 3.4, 74, 3], [52 + i * 6, 122, 8], [41 + i * 8.7, 168 + Math.sin(i * 2) * 12, 3]], i % 3 ? PINK : '#ff9dc0', i + 2)).join('');
   return hair + pink + spot(75, 34, 30, INK, 2) + spot(74, 32, 22.5, '#ffc861', 3) + spot(66, 24, 7, '#fff3dc', 4) + line([[88, 46, 3], [92, 32, 7], [84, 18, 3]], '#e08a2b', 5) + line([[52, 66, 7], [75, 72, 13], [98, 65, 7]], INK, 6) + line([[56, 65, 3], [75, 69, 6], [94, 64, 3]], CREAM, 7);
 }
-
-// ================================================================ the very first start
-/** One page before anything else: the language and the two switches that matter. */
-async function welcome(g: Game): Promise<void> {
-  const w = g.world, s = g.data.settings; w.outside = true; w.peek = true; w.showTable = 0; w.dusk = 0.5; w.look(-470, -96, 1.7, true); w.lumi.pose({ eyes: 'wide', ant: 'up', wings: 'open', body: 'sit' }); w.lumi.snap(); g.gfx.post.fade = 0; g.snd.ambience('night');
-  const root = h('div.tm.tm-hello'), W = 1010, H = 850; g.ui.hud.append(root); let done: () => void = () => {}; const over = new Promise<void>((r) => { done = r; }); let nav: Nav | null = null;
-  const draw = (): void => {
-    root.replaceChildren(h('div.sheet0', { html: svg(W, H, paper(W, H, { seed: 21, torn: 'b', drop: 16, line: 6.5, eaten: 'br', bites: [[846, 664, 17], [742, 772, 11]] })) }, h('div.tp', { html: svg(230, 64, tape(230, 64, 7)) }), h('h1', null, lettering(g.tr(BEFORE_SHE_COMES.title), 5)),
-      h(`div.langs${spoken.length > 2 ? '.many' : ''}`, null, ...spoken.map(({ id: l, name }, i) => h(`button.lang.lang-${l}${s.lang === l ? '.yes' : ''}`, { 'data-lang': l, onclick: () => { g.snd.sfx('stamp'); g.snd.sfx('pencil'); /* yes, this one: with keys that is an answer too, and it leads on */ if (s.lang === l && g.input.mode === 'keys') nav?.focus(root.querySelector<HTMLElement>('.start')); if (s.lang !== l) void speak(l).then((ok) => { if (!ok) return; s.lang = l; g.apply(); g.store(); if (!root.isConnected || g.data.taught.includes('start')) return; draw(); nav?.focus(root.querySelector<HTMLElement>(`[data-lang="${l}"]`), true); }); } }, h('span'), lettering(name, i * 2 + 2)))),
-      row(flip(() => s.flash, (v) => { s.flash = v; g.apply(); }, g.tr(BEFORE_SHE_COMES.flashes), g, 2), g.tr(BEFORE_SHE_COMES.flashesMean)), row(flip(() => s.shake, (v) => { s.shake = v; g.apply(); if (v) { w.shake(0.7); root.firstElementChild?.animate([{ transform: 'translate(-9px,4px) rotate(-2deg)' }, { transform: 'translate(8px,-5px) rotate(-.6deg)' }, { transform: 'rotate(-1.4deg)' }], { duration: 260 }); } }, g.tr(BEFORE_SHE_COMES.shake), g, 3), g.tr(BEFORE_SHE_COMES.shakeMeans)),
-      h('p.phones', null, pic(phones(), 128, 122), h('span', null, ...whole(g.tr(BEFORE_SHE_COMES.headphones)))), h('p.later', null, ...whole(g.tr(BEFORE_SHE_COMES.later)))), btn(g.tr(BEFORE_SHE_COMES.openTheWindow), () => { g.first('start'); g.store(); g.snd.sfx('ui_ok'); done(); }, { seed: 7, go: 'start', cls: 'start' }));
-    snug(root.querySelector<HTMLElement>('.phones span:last-child')!, 92); const mine = root.querySelector<HTMLElement>('.lang.yes'); if (mine) { const many = spoken.length > 2, tall = many ? 104 : 120, wide = mine.offsetWidth + (many ? 62 : 0); /* a little longer than the word, or its last letter would lie where the brush runs dry */ mine.firstElementChild!.innerHTML = svg(wide, tall, swash(wide, tall, { seed: s.lang === 'es' ? 8 : 3, fill: PINK, edge: INK, run: many ? 0.06 : 0.25 })); }
-  };
-  const row = (x: HTMLElement, sub: string): HTMLElement => { x.querySelector('.lb')!.append(h('small', null, sub)); return x; };
-  const eyes = (): void => { const p = g.input.p; w.lumi.gaze = p.x > -999 ? { x: (p.x - 1360) / 900, y: (p.y - 330) / 600 } : { x: -0.5, y: 0.3 }; }; g.ticks.add(eyes);
-  draw(); nav = new Nav(g, root, { first: () => root.querySelector<HTMLElement>(`[data-lang="${s.lang}"]`) }); root.animate([{ transform: 'translateY(900px) rotate(6deg)' }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.2,1.2,.4,1)' }); await over; nav.end(); g.snd.sfx('window_open'); root.animate([{ transform: 'none' }, { transform: 'translateY(1100px) rotate(-7deg)' }], { duration: 320, easing: 'ease-in', fill: 'forwards' }); await g.dir.tween(420, (k) => { g.gfx.post.fade = k; }); root.remove(); g.ticks.delete(eyes); w.outside = w.peek = false; w.showTable = 1; w.dusk = 0;
-}
-const phones = (): string => { const cup = (f: number): string => solid(([[2, 60], [18, 54], [27, 62], [28, 92], [20, 104], [4, 100], [-4, 80]] as P2[]).map(([x, y]) => [64 + f * (30 + x), y] as P2), PINK, area([[f > 0 ? 112 : 34, 50], [f > 0 ? 130 : 52, 60], [f > 0 ? 124 : 46, 110], [f > 0 ? 100 : 24, 110]], '#a3215f') + line([[64 + f * 38, 66, 0], [64 + f * 34, 78, 6], [64 + f * 38, 92, 0]], '#ffb3cf', 3), 8, f > 0 ? 3 : 6); return line([[26, 66, 9], [25, 36, 13], [62, 13, 15], [103, 34, 14], [103, 66, 10]], INK, 2) + line([[28, 44, 0], [46, 24, 4], [70, 17, 0]], '#b7a9d6', 3) + cup(-1) + cup(1) + line([[20, 106, 4], [18, 116, 5], [34, 118, 5], [44, 112, 1]], INK, 5); };

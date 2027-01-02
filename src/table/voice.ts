@@ -6,6 +6,7 @@ import type { Bark, Pose } from '../content/types.ts';
 import { nightText, type NightText } from '../content/nights.ts';
 import { JUST_CARDS } from '../content/justcards.ts';
 import { SHOP } from '../content/shop.ts';
+import { TABLE } from '../content/table.ts';
 import type { T } from '../engine/i18n.ts';
 import { TILDE } from '../engine/words.ts';
 import type { Event, Run } from '../rules/model.ts';
@@ -116,7 +117,8 @@ export class Voice {
     const { training, arrival, sound } = nightText({ ...run, again });
     // Before the very first night there was no paper at Watt's that has told about her training.
     const isBeginning = run.night === 0 && !again;
-    return isBeginning ? { again, story: [SHOP.trainedWith, training] } : { again, story: [arrival], sound };
+    if (isBeginning) return { again, story: run.gentle ? [TABLE.theGoal] : [SHOP.trainedWith, training] };
+    return { again, story: [arrival], sound };
   }
 
   private isAbout(type: Event['type']): boolean {

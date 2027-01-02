@@ -22,6 +22,9 @@ import { pokeHer } from './poking.ts';
 import { askAtTheCounter } from './shop.ts';
 import { Spots } from './spots.ts';
 
+/** Before a round there is a scene, or the card of the night. Whoever still hurries that has not seen one of her cards yet. */
+const NEW_ROUND_MS = 700;
+
 export function askForChoice(table: CardTable): Promise<Choice> {
   if (table.run.phase === 'shop') return askAtTheCounter();
   return new Promise((resolve) => new Asking(table, resolve));
@@ -56,6 +59,7 @@ class Asking implements Waiting {
     this.nav = this.keys.nav;
     this.mouse = new Mouse(table, this.spots, this.nav);
     if (run.phase === 'word') this.duel = this.offerWords();
+    else if (!run.table.pairs) this.nav.grace.beginUntilAimed(NEW_ROUND_MS);
     leaveOpen((choice) => this.done(choice));
     this.stopListening = g.listen({
       move: (p, touch) => void (!touch && this.look(p)),
@@ -76,7 +80,7 @@ class Asking implements Waiting {
 
   private offerCardsAndLamps(): Spots {
     const spots = new Spots(this.table, {
-      onCard: (card) => this.eyes.atCard(card),
+      onCard: (card) => this.lookAtCard(card),
       onLamp: (socket) => this.eyes.atLamp(socket),
       onPicture: (picture) => this.eyes.atPicture(picture),
       onThing: (thing) => this.eyes.atThing(thing),
@@ -91,9 +95,9 @@ class Asking implements Waiting {
 
   private offerSwitch(): void {
     const { meter } = this.table.hud;
-    const flip = this.find((choice) => choice.do === 'switch');
-    meter.allow(!!flip, flip ? null : () => tooEarly(this.table));
-    meter.onFlip = () => flip && this.done(flip);
+    const isPossible = !!this.find((choice) => choice.do === 'switch');
+    meter.allow(isPossible, isPossible ? null : () => tooEarly(this.table));
+    meter.onFlip = () => this.pressSwitch();
     meter.onLook = () => this.eyes.atSwitch();
     meter.onLeave = () => this.lookAway();
   }
@@ -119,6 +123,12 @@ class Asking implements Waiting {
     if (thing) return;
     if (this.doubt.aiming) this.doubt.aiming.lookAtHer(p);
     else if (!this.nav.el) this.eyes.wander(p);
+  }
+
+  /** In the first run the sign on the table helps with a card that has more than one tag. */
+  private lookAtCard(card: number): void {
+    this.eyes.atCard(card);
+    if (this.table.run.gentle && !this.doubt.isOpen) this.eyes.explainTags(card);
   }
 
   private isOnCard(p: Pt): boolean {
@@ -148,10 +158,10 @@ class Asking implements Waiting {
     return this.table.g.input.mode === 'touch';
   }
 
-  /** With keys you still stand on the card that your trick has just told you about. */
+  /** With keys you still stand on the card that your trick has just told you about. But nobody wants to take the Blackout. */
   private goBackToTheCard(): void {
-    const { trickOn } = this.table;
-    if (trickOn !== null) this.nav.focus(this.spots.cards[trickOn], true);
+    const { trickOn, run } = this.table;
+    if (trickOn !== null && run.table.fan[trickOn]?.picture) this.nav.focus(this.spots.cards[trickOn], true);
   }
 
   /** One of the painted things. A finger lifts a card before it takes it. */
@@ -166,6 +176,15 @@ class Asking implements Waiting {
     const { aiming } = this.doubt;
     if (aiming) aiming.at({ card });
     else this.done({ do: 'take', card });
+  }
+
+  readonly flip = (): void => this.done({ do: 'switch' });
+
+  /** The arrows lead from her last card to the switch, and then one step too many would end the round. So they are asked. */
+  private pressSwitch(): void {
+    const { g } = this.table;
+    if (g.input.mode === 'keys') this.ask(this.eyes.askToFlip(this.flip));
+    else this.flip();
   }
 
   private pressLamp(socket: number): void {

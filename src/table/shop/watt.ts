@@ -24,6 +24,7 @@ import {
   SELLING_LINES,
   SOBER_LINES,
   STRING_FULL_LINES,
+  TIMES_LINES,
   WELCOME_LINES,
 } from '../../content/wattchat.ts';
 import type { T } from '../../engine/i18n.ts';
@@ -41,6 +42,11 @@ const MANY_RINGS = 4;
 const BRIGHT = 20;
 /** After the week almost every night is that bright, and he has other things to say as well. */
 const AFTER_THE_WEEK = 0.5;
+
+/** In the shop before this night he looks at your string. */
+const TIMES_COUNT_FROM = 4;
+/** Is there an x on its paper? */
+const multiplies = (id: LampId): boolean => /\bx\d/.test(lampKind(id).text.en);
 
 /** Why you cannot have something. */
 export type Refusal = 'no dust' | 'no socket' | 'no pocket' | 'no lamp';
@@ -68,10 +74,24 @@ export class Watt {
     else if (run.night === NIGHTS - 2 && !run.justCards)
       this.say(this.oneOf('last evening', LAST_EVENING_LINES));
     else if (g.first('shop.welcome')) this.say(FIRST_LINE);
+    else if (this.seesWhatIsMissing) this.say(this.oneOf('times', TIMES_LINES));
     // The light of last night is still in her head.
     else if (isBright && !isUsedToIt) this.say(this.oneOf('bright', BRIGHT_LINES));
     else if (isUsedToIt) this.say(this.oneOf('after', AFTER_THE_WEEK_LINES));
     else this.say(this.oneOf('welcome', WELCOME_LINES));
+  }
+
+  /**
+   * From the fourth night on more volts and amps alone are not enough. He tells it once in a run, and only as long as
+   * you have never made it through a week: then you know.
+   */
+  private get seesWhatIsMissing(): boolean {
+    const { g, run } = this;
+    if (run.night !== TIMES_COUNT_FROM - 2 || g.data.profile.wins) return false;
+    return (
+      run.shop!.lamps.some((id) => id && multiplies(id)) &&
+      !run.sockets.some((lamp) => lamp && multiplies(lamp.id))
+    );
   }
 
   sellsLamp(id: LampForSale): void {

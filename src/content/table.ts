@@ -61,7 +61,15 @@ export const TABLE = {
   freeCard: t('The Blackout costs nothing yet', 'El Apagón aún no cuesta nada'),
   pickCard: t('Pick a card', 'Elige una carta'),
   /** Instead of it, as soon as she pulls herself together (rules/claims.ts, claimsPerCard). */
-  fewerParts: t('Two pictures left: one part fewer points', 'Quedan dos dibujos: señala una parte menos'),
+  fewerTags: {
+    one: t('Two pictures left: only one tag now', 'Quedan dos dibujos: ahora solo un papelito'),
+    many: t('Two pictures left: only {n} tags now', 'Quedan dos dibujos: ahora solo {n} papelitos'),
+  },
+  /** Instead of it in the first run, while you look at a card with more than one tag. */
+  sameCard: t(
+    'Tags on the same card: all of them lie, or none',
+    'Papelitos en la misma carta: mienten todos o ninguno',
+  ),
   /** Before she points: so nobody believes that a card stays in its place. */
   shuffles: t('She shuffles the cards', 'Ella baraja las cartas'),
   /** In the corner of the first long shows, for the mouse, for a finger, and behind the cap of a key. */
@@ -79,6 +87,13 @@ export const TABLE = {
     part: t('Mouth, eyes, antennae or wings?', '¿Boca, ojos, antenas o alas?'),
   },
   night: t('Night {n}', 'Noche {n}'),
+  /** On the card of a new night, as long as the week is not over. */
+  nightOf: t('Night {n} of {all}', 'Noche {n} de {all}'),
+  /** On the card of the very first night: what this is all about. */
+  theGoal: t(
+    'Make so much light that she falls asleep on the table.',
+    'Haz tanta luz que ella se quede dormida en la mesa.',
+  ),
   sheCanTake: t('She can take', 'Aguanta'),
   mine: t('Mine!', '¡Mía!'),
   yours: t('Yours!', '¡Tuya!'),
@@ -98,12 +113,12 @@ export const TABLE = {
   /** She asks again in the same round, and fewer parts of her point at a word than before. */
   sheHasLearned: {
     one: t(
-      'She has learned: only one part says "not this one!" now.',
-      'Ya aprendió: ahora solo una parte dice "¡esta no!".',
+      'She has learned: this round, only one part still says "not this one!".',
+      'Ya aprendió: en esta ronda solo una parte dice todavía "¡esta no!".',
     ),
     many: t(
-      'She has learned: only {n} parts say "not this one!" now.',
-      'Ya aprendió: ahora solo {n} partes dicen "¡esta no!".',
+      'She has learned: this round, only {n} parts still say "not this one!".',
+      'Ya aprendió: en esta ronda solo {n} partes dicen todavía "¡esta no!".',
     ),
   },
   /** She has got a lamp from you. */
@@ -158,6 +173,10 @@ export const TABLE = {
   freeOne: t('That one was free', 'Esa fue gratis'),
   /** On the paper of a trick, before it is used up. */
   useTrick: t('Use it now', 'Usarlo ya'),
+  /** On every paper of a trick, also at Watt's. */
+  worksOnce: t('Works once.', 'Sirve una sola vez.'),
+  /** On the paper of the switch, if somebody got there with the arrow keys. */
+  flipNow: t('Flip it now', 'Bajarlo ya'),
   giveLamp: t('Give her this lamp', 'Darle esta lámpara'),
   giveLampWhy: t(
     'Hers for good. But every tag is true until your next card.',
@@ -215,5 +234,7 @@ export const TABLE = {
     t('She is still awake, and she takes a lamp home.', 'Sigue despierta, y se lleva una lámpara.'),
     t('She is still awake, and she takes two lamps home.', 'Sigue despierta, y se lleva dos lámparas.'),
   ],
+  /** Then it snows on your table, and your jar is not empty any more. */
+  sheLeavesDust: t('Her wings leave {n} dust on the table.', 'Sus alas dejan {n} de polvo en la mesa.'),
   won: t('You made it through the week', 'Sobreviviste a la semana'),
 };

@@ -181,9 +181,10 @@ export class Signs {
     }
   }
 
-  /** She cannot hear you, she is busy with a song. */
+  /** She cannot hear you, she is busy with a song. The notes never fly over something that has to be read. */
   private hum(): void {
-    const { hud, mood } = this.table;
+    const { g, hud, mood } = this.table;
+    if (g.ui.waiting || document.querySelector('.tb-lesson, .tb-tip, .tb-tonight')) return;
     const [x, y] = mood.mouthOf('mouth', 0);
     const side = Math.random() < 0.5 ? -1 : 1;
     hud.floats.pop(

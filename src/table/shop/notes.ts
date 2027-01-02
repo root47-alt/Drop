@@ -50,7 +50,7 @@ function oneNote(g: Game, run: Run, note: number, take: () => void): HTMLButtonE
   const dust = dustWith(run, rules);
   const el = h(
     `button.sp-note${rules.length > 1 ? '.two-rules' : ''}`,
-    { onclick: take, disabled: isTheOnlyOne },
+    { onclick: take, disabled: isTheOnlyOne, 'data-perch': 'middle' },
     h('i.sp-tick', { html: tickBox(note) }),
     dust > 0 && reward(dust, note),
     ...rules.map((id) => ruleText(g, id)),

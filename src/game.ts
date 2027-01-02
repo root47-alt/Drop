@@ -63,6 +63,8 @@ export class Game {
   covered = false;
   /** Open pages with buttons, the newest last. */
   navs: Nav[] = [];
+  /** When the last of those that lie over the game was closed, in milliseconds. */
+  windowClosedAt = -Infinity;
   /** The menu key was pressed, on the keyboard or on a pad (scenes/menu.ts). */
   onMenu: () => void = () => {};
   /** When the last picture was drawn, and how many of them were late. tools/film.mjs holds `slow` at 0. */

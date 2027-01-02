@@ -8,6 +8,7 @@ import { INK, shape, stroke, type P2, type P3 } from '../art/brush.ts';
 import { drawIcon } from '../art/icons.ts';
 import type { Gfx, Tex } from '../engine/gfx.ts';
 import type { Part, Slips } from '../rules/model.ts';
+import { mustBeTrue, mustLie } from '../rules/slips.ts';
 import { LIE_PINK, paintMark, type SlipMark } from './slipmarks.ts';
 
 const W = 140;
@@ -28,11 +29,6 @@ const CAUGHT = '#ffb7d2';
 
 /** What a tag turned out to be. */
 export type Verdict = SlipMark;
-
-/** This part has no truths left, so it must be a lie. */
-export const mustLie = ({ lies, truths }: Slips): boolean => truths === 0 && lies > 0;
-/** This part has no lies left, so it must be the truth. */
-export const mustBeTrue = ({ lies, truths }: Slips): boolean => lies === 0 && truths > 0;
 
 export class TagPictures {
   private readonly made = new Map<string, Tex>();

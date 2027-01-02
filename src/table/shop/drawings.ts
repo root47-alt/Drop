@@ -4,9 +4,8 @@ import { lerp } from '../../engine/ease.ts';
 import { at, blob, edges, INK, kissed, poly, rim, spot, svg, uri } from '../../ui/scrawl.ts';
 import { filled, points, stroke } from '../ink.ts';
 
-const BRASS = '#c79a4e';
-const DARK_BRASS = '#86602f';
-const LIGHT_BRASS = '#f0cd84';
+const TIN = '#c3bfd6';
+const DARK_TIN = '#7d769c';
 /** Like the painted till in the light of the lamps. */
 const WOOD = '#6e543a';
 const DARK_WOOD = '#43321f';
@@ -16,13 +15,13 @@ const DUST = '#d3edb4';
 const LIGHT_DUST = '#f4ffe0';
 const HEAP = '#a9c884';
 
-/** A glass tube with a thin wire between two caps. It stands on the counter. */
+/** A glass tube with a thin wire between two caps of tin. It lies aslant: standing upright it would be a spool of thread. */
 export function spareFuse(): string {
-  const glass = points('24,34 76,32 78,118 22,120');
-  const wire = stroke(points('50,38 44,62 56,82 49,114'), 3.4, '#ff8a2b', 3);
-  const light = stroke(points('33,46 32,76 34,104'), 6, '#ffffff', 2);
-  const body = at(poly(glass), '#ffe9b0', 'opacity=".6"') + wire + light + edges(glass, 4, 3, 2);
-  return svg(100, 150, body + cap(8, 40) + cap(112, 144));
+  const glass = points('31,30 69,30 69,120 31,120');
+  const wire = stroke(points('50,30 50,52 43,62 57,74 43,86 50,96 50,120'), 4.6, '#ff6a1f', 3);
+  const light = stroke(points('39,46 38,76 39,102'), 5, '#ffffff', 2);
+  const body = at(poly(glass), '#a9e4ff', 'opacity=".72"') + wire + light + edges(glass, 4.5, 3, 1);
+  return svg(100, 150, `<g transform="translate(50 75) rotate(27) scale(.88) translate(-50 -75)">${body}${cap(2, 38)}${cap(112, 148)}</g>`);
 }
 
 /** A glass bell on a wooden foot. Under it hangs a kiss of hers. */
@@ -36,14 +35,12 @@ export function glassBell(): string {
   return svg(152, 176, spot(76, 11, 9, WOOD) + glass + at(blob(foot), WOOD) + rim(foot, 4.5));
 }
 
-/** A brass cap of the fuse, between two heights. */
+/** A tin cap of the fuse, between two heights. It is hardly wider than the glass. */
 function cap(top: number, bottom: number): string {
-  const shape = points(
-    `18,${top + 4} 50,${top} 82,${top + 4} 83,${bottom - 3} 50,${bottom} 17,${bottom - 3}`,
-  );
-  const shade = points(`62,${top + 2} 82,${top + 5} 82,${bottom - 4} 60,${bottom - 1}`);
-  const light = stroke(points(`28,${top + 8} 27,${bottom - 9}`), 6, LIGHT_BRASS, 2);
-  return at(blob(shape), BRASS) + filled(shade, DARK_BRASS) + light + rim(shape, 4.5);
+  const shape = points(`26,${top + 2} 74,${top} 75,${bottom} 25,${bottom}`);
+  const shade = points(`57,${top + 2} 74,${top + 1} 75,${bottom} 57,${bottom}`);
+  const light = stroke(points(`34,${top + 7} 34,${bottom - 7}`), 6, '#ffffff', 2);
+  return filled(shape, TIN) + filled(shade, DARK_TIN) + light + edges(shape, 5, 4, 1);
 }
 
 /** A grain of the dust from her wings: a star with four points. This one is a background picture. */

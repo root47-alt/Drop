@@ -76,7 +76,7 @@ function things({ pockets, meter, slips, night }: Hud, run: Run): Thing[] {
   return [
     { place: 'head', at: TUBE, side: 'below', way: 'up', text: aboutHerHead },
     { place: 'night', at: night.moons, side: 'below', way: 'left', text: aboutTheRounds },
-    { place: 'notebook', at: slips.el, side: 'above', way: 'left', text: () => tr(LESSONS.notebook) },
+    { place: 'notebook', at: slips.el, side: 'above', way: 'left', text: () => tr(EXPLAIN.list) },
     { place: 'dust', at: pockets.purse, side: 'left', way: 'right', text: () => tr(EXPLAIN.dust) },
     { place: 'fuse', at: pockets.fuse, side: 'left', way: 'right', text: aboutTheFuse },
     { place: 'row', at: meter.row, ...besideTheMeter, way: 'right', text: aboutTheNextLie },

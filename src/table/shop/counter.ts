@@ -26,8 +26,8 @@ import { wayOut } from './wayout.ts';
 import type { WhichLamp } from './whichlamp.ts';
 import { Wishes } from './wishes.ts';
 
-/** Nobody can see something new and want it in less time, also with a mouse. */
-const A_LOOK_MS = 450;
+/** Nobody can see something new and want it in less time, also with a mouse. With keys its neighbour is chosen by itself. */
+const A_LOOK_MS = { mouse: 450, touch: 450, keys: FIRST_LOOK_MS };
 /** After everything else that you can do here, something new lies where your hand is. */
 const NOTHING_NEW: readonly Choice['do'][] = ['sell', 'swap', 'choose note'];
 
@@ -171,7 +171,7 @@ export class Counter {
     void this.table.perform(choice);
     showDeal(this, choice, before, from);
     this.refresh();
-    if (!NOTHING_NEW.includes(choice.do)) this.grace.beginUntilAimed(A_LOOK_MS);
+    if (!NOTHING_NEW.includes(choice.do)) this.grace.beginUntilAimed(A_LOOK_MS[this.g.input.mode]);
   }
 
   /** Brings prices, papers and lamps up to date. */

@@ -57,11 +57,26 @@ function placeIn(screen: Nav): P2 | null {
     const { x0, y0, y1 } = screen.box(label);
     return [Math.max(4, x0 - 98), (y0 + y1) / 2 - 50];
   }
-  const { x0, x1, y0 } = screen.box(chosen);
-  // On the back of a painted card, below the paper that hangs on it.
-  if (perch === 'low') return [x0 + 26, y0 + 20];
+  // What is written about it hangs on a paper of its own. She holds on to the lower corner of that: nothing stands there.
+  const paper = chosen.querySelector<HTMLElement>('[data-seat]');
+  if (paper) {
+    const { x0, y1 } = screen.box(paper);
+    return [x0 - 54, y1 - 36];
+  }
+  const { x0, x1, y0, y1 } = screen.box(chosen);
   const above = Math.max(4, y0 - 40);
-  return perch === 'right' ? [Math.min(1824, x1 - 40), above] : [Math.max(4, x0 - 62), above];
+  switch (perch) {
+    case 'low': // on the back of a painted card, below the paper that hangs on it
+      return [x0 + 26, y0 + 20];
+    case 'inside': // at its left end
+      return [x0 - 10, (y0 + y1) / 2 - 46];
+    case 'middle': // on top of it, between two things that stand in its corners
+      return [(x0 + x1) / 2 - 46, Math.max(4, y0 - 68)];
+    case 'right':
+      return [Math.min(1824, x1 - 40), above];
+    default:
+      return [Math.max(4, x0 - 62), above];
+  }
 }
 
 /** The moth herself. */

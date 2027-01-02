@@ -2,7 +2,6 @@
 import { loadGestures } from '../../art/load.ts';
 import { BUTTONS } from '../../content/buttons.ts';
 import { FIRST_PAGE, HOW_IT_WORKS, type PanelWords } from '../../content/howto.ts';
-import { keyOfLesson } from '../../content/lessons.ts';
 import { h } from '../../engine/dom.ts';
 import type { T } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
@@ -44,9 +43,13 @@ export async function openHowItWorks(g: Game): Promise<void> {
   await new Comic(g, await getComicReady(g), PAGES, BUTTONS.gotIt).closed;
 }
 
-/** The same from the table, which stands still meanwhile. From now on nobody has to tell you where it is. */
+/** This is what stands in the save as soon as somebody has opened it from the table. */
+const FOUND = 'howto.found';
+export const hasFoundTheComic = (g: Game): boolean => g.data.taught.includes(FOUND);
+
+/** The same from the table, which stands still meanwhile. */
 export async function lookItUp(g: Game): Promise<void> {
-  g.first(keyOfLesson('help'));
+  g.first(FOUND);
   standStill(g, true);
   await openHowItWorks(g);
   standStill(g, false);

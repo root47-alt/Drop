@@ -49,8 +49,11 @@ html:is([data-pad='xbox'], [data-pad='ps'], [data-pad='nin'])
 html:is([data-pad='xbox'], [data-pad='ps'], [data-pad='nin']) kbd.kc[data-b='PAD']::before {
   content: '\25C0 \25B6';
 }
-html:is([data-pad='xbox'], [data-pad='ps'], [data-pad='nin']) kbd.kc.up[data-b='PAD']::before {
+html:is([data-pad='xbox'], [data-pad='ps'], [data-pad='nin']) kbd.kc.updown[data-b='PAD']::before {
   content: '\25B2 \25BC';
+}
+html:is([data-pad='xbox'], [data-pad='ps'], [data-pad='nin']) kbd.kc.down[data-b='PAD']::before {
+  content: '\25BC';
 }
 [data-pad='ps'] kbd.kc[data-b='LB']::before {
   content: 'L1' !important;

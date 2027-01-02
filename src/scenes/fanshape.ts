@@ -69,13 +69,16 @@ export interface TagPlace {
   readonly size: number;
 }
 
-/** One tag alone is large. Two are smaller and hang side by side. With a second row all of them have to stay above her fingers. */
+/**
+ * One tag alone is large. Two are smaller and hang side by side. With a second row all of them have to stay above her fingers.
+ * The left edge of the card stays free: a tag that covers it seems to hang on the card before as well.
+ */
 export function tagPlace(nth: number, all: number): TagPlace {
-  if (all < 2) return { x: 48, y: 71, size: 0.6 };
+  if (all < 2) return { x: 54, y: 71, size: 0.6 };
   const isRight = nth % 2;
   const row = Math.floor(nth / 2);
-  if (all === 2) return { x: 43 + 73 * isRight, y: 60 + 4 * isRight, size: 0.5 };
-  return { x: 39 + 65 * isRight, y: 52 + 4 * isRight + 83 * row, size: 0.45 };
+  if (all === 2) return { x: 49 + 74 * isRight, y: 60 + 4 * isRight, size: 0.5 };
+  return { x: 45 + 66 * isRight, y: 52 + 4 * isRight + 83 * row, size: 0.45 };
 }
 
 /** The same spot on a card, seen from its upper left corner. */

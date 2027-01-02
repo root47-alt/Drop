@@ -53,5 +53,5 @@ export const NEWS = {
     "Every evening there is another issue on Watt's counter.",
     'Cada noche hay otra edición en el mostrador de Watt.',
   ),
-  read: t('Read it', 'Leerla'),
+  read: t('Read it', 'Leer'),
 };

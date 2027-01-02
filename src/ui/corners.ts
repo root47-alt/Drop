@@ -6,6 +6,8 @@ import type { Game } from '../game.ts';
 import { cap, note } from './parts.ts';
 import './corners.css';
 
+/** The same key closes windows. Whoever presses it once too often for that does not want to leave the scene below. */
+const ONE_TOO_MANY_MS = 600;
 /** The scrap of paper leaves again after so many seconds. While the mouse is on the button it is there, too (corners.css). */
 const TAG_STAYS_S = 6;
 
@@ -38,7 +40,7 @@ export function wayOut(g: Game, { leave, esc = false, go }: WayOut): () => void 
     g.listen({
       key: (key) => {
         const isOut = key === 'back' || (esc && key === 'menu');
-        if (isOut) leave();
+        if (isOut && performance.now() - g.windowClosedAt > ONE_TOO_MANY_MS) leave();
         return isOut;
       },
     }),

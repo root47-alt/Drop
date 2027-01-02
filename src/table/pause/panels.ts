@@ -73,7 +73,7 @@ const A_ROUND: Record<keyof Pages['round']['panels'], Picture> = {
   switch: (g) => [
     prop.her(g, { pose: DIZZY, dizzy: 1, ...HER_FACE }),
     put(prop.lightSwitch(), 324, 376),
-    put(prop.arrow(124, prop.YELLOW_PEN), 336, 226, -92),
+    put(prop.arrow(136, prop.YELLOW_PEN), 300, 236, -124), // from the switch to her head
     put(number('17 V', 'volts'), 122, 340, -3),
     put(number('x 5 A', 'amps'), 130, 426, -3),
   ],

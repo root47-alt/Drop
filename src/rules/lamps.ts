@@ -341,8 +341,8 @@ export const LAMPS = {
   timer: lamp({
     name: t('Egg timer', 'Reloj de cocina'),
     text: t(
-      'Flip the switch after exactly as many pairs as it shows: amps x4.',
-      'Baja el interruptor justo con los pares que marca: amperes x4.',
+      'Flip the switch after exactly as many pairs as it shows (2 to 5): amps x4.',
+      'Baja el interruptor justo con los pares que marca (de 2 a 5): amperes x4.',
     ),
     colour: 'rose',
     price: 5,

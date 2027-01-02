@@ -167,7 +167,7 @@ const THE_SOCKET: readonly Beat[] = [
     on: 'table',
   },
   { wait: 1200 },
-  { tell: t('It lasts four seconds.', 'Dura cuatro segundos.') },
+  { tell: t('It lasts four seconds.', 'La oscuridad dura cuatro segundos.') },
   { fx: 'power-on' },
   { fx: 'music' },
   {

@@ -51,19 +51,28 @@ html .tm-options .rush kbd.kc {
 html[data-input='touch'] .tm-options .rush {
   display: none;
 }
-/* Five of them stand side by side, and their names have two or three lines. */
+/* The switches in two columns, each with its name on the right. */
 .tm-options .flips {
-  display: flex;
-  justify-content: space-between;
-  width: 872px;
-  margin: 74px 0 0 -44px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 24px;
+  width: 850px;
+  margin: 46px 0 0 -40px;
 }
-.tm-options .flips .tm-flip.panel,
-.tm-options .flips .tm-flip.panel .lb {
-  width: 172px;
+.tm-options .flips .tm-flip.panel {
+  flex-direction: row;
+  gap: 18px;
+  width: auto;
+  height: 108px;
+  text-align: left;
 }
 .tm-options .flips .tm-flip.panel .lb {
-  font-size: 34px;
+  width: 240px;
+  margin: 0;
+  font-size: 40px;
+}
+.tm-options .flips .tm-flip.panel.sel .lb {
+  transform: translateX(8px);
 }
 
 /* ---- below: she asks you to leave her voice on, with a kiss ---- */

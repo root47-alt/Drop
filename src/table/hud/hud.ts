@@ -1,6 +1,7 @@
 /** Everything on the table that is made of paper, neon and numbers. */
 import { h } from '../../engine/dom.ts';
 import { TABLE } from '../../content/table.ts';
+import { plural } from '../../engine/i18n.ts';
 import type { Game } from '../../game.ts';
 import { picturesIn } from '../../rules/claims.ts';
 import type { Magic, Run } from '../../rules/model.ts';
@@ -86,9 +87,12 @@ export class Hud {
 
   /** It is your turn. */
   askForACard({ table }: Run): void {
-    const pointsLess = picturesIn(table) === 2 && table.claims.length > 0;
-    const usual = pointsLess ? TABLE.fewerParts : TABLE.pickCard;
-    this.say(this.g.tr(table.free ? TABLE.freeCard : usual));
+    const { g } = this;
+    const tags = table.claims.length;
+    const hasFewer = picturesIn(table) === 2 && tags > 0;
+    const { one, many } = TABLE.fewerTags;
+    const usual = hasFewer ? plural(tags, g.tr(one), g.tr(many)) : g.tr(TABLE.pickCard);
+    this.say(table.free ? g.tr(TABLE.freeCard) : usual);
   }
 
   /** The night is over: the papers of the round and the switch slip off the table. Only the jar stays, for her dust. */
