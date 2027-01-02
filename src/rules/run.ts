@@ -12,7 +12,7 @@ import { callItANight, SOCKETS, startNight } from './night.ts';
 import { PICTURE_IDS } from './pictures.ts';
 import { pickSome, randomFrom } from './random.ts';
 import { canFlipSwitch, flipSwitch, takeCard } from './round.ts';
-import { canTalk, silentAtTheWords } from './claims.ts';
+import { canTalk, isDarkCard, silentAtTheWords } from './claims.ts';
 import {
   arrangeLamps,
   buyFuse,
@@ -161,10 +161,13 @@ function choicesAtACard(run: Run): Choice[] {
   return list;
 }
 
-/** She wants no other lamp than the one she has kissed, and one is enough until your next card. */
+/**
+ * She wants no other lamp than the one she has kissed, and one is enough until your next card. In the dark nobody points:
+ * there is nothing that a present could make true.
+ */
 function presents(run: Run): Choice[] {
   const { magic, kissed } = run.table;
-  if (magic.honest) return [];
+  if (magic.honest || (run.phase === 'card' && isDarkCard(run))) return [];
   const lit = litSockets(run);
   return kissed.filter((socket) => lit.includes(socket)).map((socket) => ({ do: 'give', socket }));
 }

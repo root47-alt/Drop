@@ -33,8 +33,8 @@ const GREEN = '#2a8a5c';
 
 export interface RowActions {
   pick: () => void;
-  /** Somebody wants to know what this lamp does. Null: nobody does any longer. */
-  look: (lamp: LampId | null) => void;
+  /** Somebody points at one of its lamps or at the whole string, and wants to know more. Null: nobody does any longer. */
+  look: (at: LampId | 'the string' | null) => void;
 }
 
 export class StringRow {
@@ -64,9 +64,20 @@ export class StringRow {
     const tag = h('div.sr-tag', null, name);
     this.mark = isOpen ? bestStamp(g, g.data.profile, id, nth) : padlock();
     tag.append(this.mark);
-    this.lamps.onLook((lamp) => actions.look(stringKind(id).lamps[lamp] ?? null));
-    this.el = h(`div.sr${isOpen ? '' : '.locked'}`, { style: `--nth:${nth}`, onclick: actions.pick });
-    this.el.append(brushStroke(nth), this.lamps.el, tag, ...pegs(), h('span.sr-key', null, cap('note')));
+    this.lamps.onLook((lamp) => actions.look(stringKind(id).lamps[lamp] ?? 'the string'));
+    this.el = h(`div.sr${isOpen ? '' : '.locked'}`, {
+      style: `--nth:${nth}`,
+      onclick: actions.pick,
+      onpointerenter: () => actions.look('the string'),
+      onpointerleave: () => actions.look(null),
+    });
+    this.el.append(
+      brushStroke(nth),
+      this.lamps.el,
+      tag,
+      ...pegs(),
+      h('span.sr-key', null, cap('note'), g.tr(START.itsLamps)),
+    );
     requestAnimationFrame(() => snug(name, NAME_HEIGHT, name.clientWidth));
     onPaper(tag, { seed: nth * 7 + 3, fill: isOpen ? '#fff3dc' : '#b7a9cc', drop: 6, line: 4.5 });
   }

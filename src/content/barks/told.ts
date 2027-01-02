@@ -9,7 +9,7 @@ export const toldYou: Barks = {
     {
       say: t(
         'Mommy pointed right at it. Did you want a DRAWING?',
-        'Mami te la señaló. ¿Querías un DIBUJITO?',
+        'Mami te la señaló. ¿Te hago un DIBUJITO?',
       ),
       pose: STRICT,
     },
@@ -45,7 +45,7 @@ export const toldYou: Barks = {
       pose: STRICT,
     },
     {
-      say: t('Mommy tells the truth ONCE, and look at you.', 'Mami dice la verdad UNA vez, y mira.'),
+      say: t("Mommy said 'glass'. You still went BONK.", 'Mami te dijo "vidrio". Y tú: ¡PUM!'),
       pose: SMUG,
     },
     {

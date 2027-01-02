@@ -58,7 +58,7 @@ export const TABLE = {
   moreWatts: t('{watts} more:', '{watts} más:'),
   liesLeft: t('What she still has', 'Lo que le queda'),
   /** The first card of a round is free. Players asked: free of what? */
-  freeCard: t('The Blackout costs nothing yet', 'El Apagón aún no cuesta nada'),
+  freeCard: t('The Blackout costs nothing yet', 'El Apagón todavía no cuesta nada'),
   pickCard: t('Pick a card', 'Elige una carta'),
   /** Instead of it, as soon as she pulls herself together (rules/claims.ts, claimsPerCard). */
   fewerTags: {
@@ -188,13 +188,13 @@ export const TABLE = {
   flipNow: t('Flip it now', 'Bajarlo ya'),
   giveLamp: t('Give her this lamp', 'Darle esta lámpara'),
   giveLampWhy: t(
-    'Hers for good. But every tag is true until your next card.',
-    'Será suya para siempre. Pero todos los papelitos son verdad hasta tu próxima carta.',
+    'Hers for good. In return, every tag is true until your next card.',
+    'Será suya para siempre. A cambio, todos los papelitos son verdad hasta tu próxima carta.',
   ),
   /** The same paper on the right side hides the sum that you could save with it. */
   atStake: t('On the table: {watts}', 'En la mesa: {watts}'),
   /** The paper of a lamp that she has kissed (src/table/kisses.ts). The first one: while you look for the right word. */
-  canBeGiven: t('You can give it to her now.', 'Ahora puedes regalársela.'),
+  canBeGiven: t('You can give it to her now, for good.', 'Ahora puedes regalársela para siempre.'),
   kissedTwice: t('With her kiss it works twice.', 'Con su beso funciona dos veces.'),
   kissedThrice: t('With her kiss it works three times.', 'Con su beso funciona tres veces.'),
   /** Two lamps let a pair count more often. There "twice" would leave open how often that is in the end. */
@@ -230,8 +230,8 @@ export const TABLE = {
   stopAfter: t('This round: {n} pairs', 'Esta ronda: {n} pares'),
   /** A candle burns down. */
   roundsLeft: {
-    one: t('It burns for 1 more round', 'Le queda 1 ronda'),
-    many: t('It burns for {n} more rounds', 'Le quedan {n} rondas'),
+    one: t('It burns for 1 more round.', 'Le queda 1 ronda.'),
+    many: t('It burns for {n} more rounds.', 'Le quedan {n} rondas.'),
   },
   /** She has fallen asleep on the table: the night is won. */
   asleep: t('Out like a light!', '¡Se le fue la luz!'),

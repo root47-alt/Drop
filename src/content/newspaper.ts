@@ -60,7 +60,7 @@ export const POSTS: readonly Post[] = [
     photo: 'd4b',
     glows: t(
       'Some ME time on the ceiling. Great view. Nobody ever looks UP.',
-      'Un tiempito para MÍ en el techo. Gran vista. Nadie voltea para ARRIBA.',
+      'Un ratito para MÍ en el techo. Gran vista. Nadie voltea para ARRIBA.',
     ),
   },
   {
@@ -92,7 +92,7 @@ export const POSTS: readonly Post[] = [
     photo: 'shop',
     glows: t(
       'He sells the sun in PIECES. He did not want a photo.',
-      'Vende el sol en PEDACITOS. No quería que le tomara foto.',
+      'Vende el sol en PEDACITOS. No quiso que le tomara foto.',
     ),
   },
 ];

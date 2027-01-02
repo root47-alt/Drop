@@ -54,8 +54,8 @@ export const STICKERS = {
   bell: {
     name: t('Bell sticker', 'Calcomanía de campana'),
     text: t(
-      'The pair you stick it on counts twice. Its lies count only once.',
-      'El par donde la pegas cuenta doble. Sus mentiras, solo una vez.',
+      'The pair you stick it on counts twice. Caught lies count as usual.',
+      'El par donde la pegas cuenta doble. Las mentiras atrapadas cuentan normal.',
     ),
     price: 3,
   },

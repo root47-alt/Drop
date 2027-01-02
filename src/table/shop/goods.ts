@@ -4,6 +4,7 @@ import { SHOP } from '../../content/shop.ts';
 import { TABLE } from '../../content/table.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
+import { isTonight } from '../../rules/houserules.ts';
 import { kissPrice, socketsForGlass } from '../../rules/kisses.ts';
 import type { Run } from '../../rules/model.ts';
 import { canCarryMore, fusePrice, MOST_FUSES, rerollPrice } from '../../rules/shop.ts';
@@ -12,10 +13,12 @@ import { trickKind } from '../../rules/tricks.ts';
 import { writeSmaller } from '../frame/writesmaller.ts';
 import { stickerUrl } from '../stickerart.ts';
 import { trickUrl } from '../trickart.ts';
+import { tomorrowWith } from './ahead.ts';
 import { glassBell, spareFuse } from './drawings.ts';
 import type { Place } from './flights.ts';
 import { forTheList, listLine } from './forthelist.ts';
 import { aboutTheFuse } from './fusepaper.ts';
+import { notTomorrow, warning } from './lampwords.ts';
 import { inColours, onPaper } from './paper.ts';
 import { PriceTag } from './pricetag.ts';
 import { ribbon } from './ribbon.ts';
@@ -32,6 +35,8 @@ interface Ware {
   text?: string;
   /** Written below: it would help with a goal on your list. */
   forTheList?: string;
+  /** You can have it, but tomorrow it does nothing. */
+  warning?: string;
   /** Written on its paper: why you cannot take it, even with all the dust of the world. */
   problem?: string;
   /** A deed has just brought it. */
@@ -96,6 +101,7 @@ export class Goods {
       name: this.g.tr(name),
       text: this.g.tr(text),
       forTheList: forTheList(this.g, run, 'stickers', id),
+      warning: isTonight(tomorrowWith(run), 'cleanBacks') ? notTomorrow(this.g, 'cleanBacks') : undefined,
       price,
       picture: { backgroundImage: stickerUrl(id) },
     };
@@ -164,8 +170,8 @@ export class Good {
     this.write(ware);
   }
 
-  private write({ name, text, problem, forTheList, isFresh, picture }: Ware): void {
-    const says = `${name} ${problem} ${forTheList}`;
+  private write({ name, text, problem, warning: about, forTheList, isFresh, picture }: Ware): void {
+    const says = `${name} ${problem} ${about} ${forTheList}`;
     if (says === this.shown) return;
     const isAnotherThing = !this.shown.startsWith(name);
     this.shown = says;
@@ -176,6 +182,7 @@ export class Good {
     this.paper.replaceChildren(
       ...(text ? whatItDoes : [h('b.sp-only', null, name)]),
       ...(problem ? [h('p.sp-problem', null, problem)] : []),
+      ...(about ? [warning(about)] : []),
       ...(forTheList && !problem ? [listLine(forTheList)] : []),
     );
     writeSmaller(this.paper, () => this.paper.offsetHeight <= TALLEST_PAPER);

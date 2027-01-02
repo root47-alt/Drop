@@ -23,6 +23,8 @@ export const COUNTER = {
   nothing: t('nothing', 'nada'),
   /** The first lamp, if you have chosen the note with the sticky finger. */
   underHerFinger: t('Her finger is on it tomorrow.', 'Mañana le pone el dedo encima.'),
+  /** Tomorrow's house rule keeps it from doing anything: a lamp that waits for her eyes, if she keeps them shut. */
+  notTomorrow: t('Not tomorrow: {rule}', 'Mañana no: {rule}'),
   /** Beside the keys that do it: what one can do with a lamp on your own string, and then with the lamp in your hand. */
   takeItDown: t('Take it down', 'Descolgarla'),
   anotherPlace: t('Another socket', 'Otro sóquet'),

@@ -68,6 +68,7 @@
 }
 /* Her brush was in a hurry: every loud letter stands a little differently. */
 .tb-say .loud {
+  margin-left: 0.1em;
   color: #ff5c9f;
   font-size: 1.22em;
   line-height: 1;

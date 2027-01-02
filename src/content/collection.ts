@@ -12,8 +12,8 @@ export const ON_ITS_WAY = {
   nowAndThen: t('Watt gets one now and then.', 'A Watt le llega de vez en cuando.'),
   /** You have done what it takes before it was on the list. */
   comesSoon: t(
-    'Done already. It comes after one of your next runs.',
-    'Ya está hecho. Llega después de una de tus próximas partidas.',
+    'You have already done what it takes. It comes after one of your next runs.',
+    'Ya hiciste lo que pide. Llega después de una de tus próximas partidas.',
   ),
   neverYours: t('You know it, but it was never yours.', 'Esto ya lo conoces, pero nunca fue tuyo.'),
   /** About something that she says only in her deepest sleep. */
@@ -48,7 +48,7 @@ export const DEVELOPING = {
 /** The issues of the Evening Bulb that you have taken home. */
 export const NEWS = {
   tab: t('News', 'Noticias'),
-  notRead: t('Not read yet', 'Aún sin leer'),
+  notRead: t('Not read yet', 'Todavía sin leer'),
   whereToGet: t(
     "One of these evenings it lies on Watt's counter.",
     'Una de estas noches estará en el mostrador de Watt.',

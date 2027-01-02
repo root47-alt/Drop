@@ -256,7 +256,10 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
         ),
       },
       {
-        tell: t('"Thirty years," he says. It is nearly a wing.', '"Treinta años", dice. Ya casi es un ala.'),
+        tell: t(
+          '"Thirty years," he says. It is nearly a wing.',
+          '"Treinta años", dice Watt. Ya casi es un ala.',
+        ),
       },
     ],
     closer: t('A moth has four.', 'Una polilla tiene cuatro.'),

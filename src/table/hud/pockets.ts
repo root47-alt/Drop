@@ -90,6 +90,11 @@ export class Pockets {
     return [...this.slots.querySelectorAll<HTMLButtonElement>('button')];
   }
 
+  /** The pockets with nothing in them. */
+  get empty(): HTMLElement[] {
+    return [...this.slots.querySelectorAll<HTMLElement>('.empty')];
+  }
+
   /** Only these can be used now. The others can still be looked at. */
   allow(usable: ReadonlySet<TrickId>): void {
     this.usable = usable;

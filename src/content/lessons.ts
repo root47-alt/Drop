@@ -110,8 +110,8 @@ export const LESSONS = {
   ),
   /** In the endless nights: here begins the picture of two who have stayed up far too long. */
   tenth: t(
-    'Night ten! Whenever you have had enough: "Menu", then "Go to bed". Another ending waits for you there.',
-    '¡Noche diez! Cuando ya no quieras más: "Menú" y luego "Irme a dormir". Ahí te espera otro final.',
+    'Night ten! Whenever you have had enough: the three lines in the corner, then "Go to bed". Another ending waits for you there.',
+    '¡Noche diez! Cuando ya no quieras más: las tres rayitas de la esquina y luego "Irme a dormir". Ahí te espera otro final.',
   ),
 } as const;
 

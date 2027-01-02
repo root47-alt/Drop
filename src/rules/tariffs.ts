@@ -42,8 +42,8 @@ const STEPS: readonly Step[] = [
   { text: t('The normal week.', 'La semana normal.'), changes: {} },
   {
     text: t(
-      'Every night has two house rules. You get dust only for the milder one.',
-      'Cada noche tiene dos reglas de la casa. Solo te dan polvo por la más suave.',
+      'Two house rules every night. Together they pay only as much as the milder one.',
+      'Dos reglas de la casa cada noche. Juntas pagan solo lo que paga la más suave.',
     ),
     changes: { houseRulesFrom: { one: 0, two: 0 } },
   },

@@ -120,7 +120,10 @@ export const WEEK: readonly (readonly NightText[])[] = [
         'She keeps saying a number. It is not hers.',
         'Repite un número todo el tiempo. No es suyo.',
       ),
-      hello: t('It asked for FOUR numbers. I gave it NINE.', 'Me pidió CUATRO números. Le di NUEVE.'),
+      hello: t(
+        'The ATM asked for FOUR numbers. I gave it NINE.',
+        'El cajero me pidió CUATRO números. Le di NUEVE.',
+      ),
     },
   ],
   // ---- night 2
@@ -248,7 +251,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
     {
       training: t(
         'A parked car that had left its lights on.',
-        'Un auto estacionado con las luces prendidas.',
+        'Un coche estacionado con las luces prendidas.',
       ),
       arrival: t('Downstairs a man is calling a tow truck.', 'Allá abajo un señor está llamando a la grúa.'),
       hello: t(

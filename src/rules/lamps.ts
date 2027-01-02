@@ -7,7 +7,7 @@
 import { t } from '../content/t.ts';
 import type { T } from '../engine/i18n.ts';
 import type { DeedId } from './deeds.ts';
-import { isTonight, speaksTonight } from './houserules.ts';
+import { isTonight, speaksTonight, type HouseRuleId } from './houserules.ts';
 import type { Colour, Lamp, Part, Picture, Round, Run } from './model.ts';
 import { isLastNight } from './night.ts';
 import { PICTURES, type PictureId } from './pictures.ts';
@@ -81,6 +81,8 @@ export interface LampKind {
   deed?: DeedId;
   /** It lives on the free first card. Watt does not sell it on a tariff that has none. */
   needsFreeCard?: boolean;
+  /** It does nothing in a night with this house rule. Watt says so before you pay for it. */
+  uselessWith?: HouseRuleId;
   /** Growing lamps carry a label with what they have collected. */
   label?: 'V' | 'A';
   /** What it counts while you play, for the little paper beside it: "3/5", or "x3" for what it is going to do. */
@@ -161,6 +163,7 @@ export const LAMPS = {
     colour: 'rose',
     price: 3,
     on: { lie: (flare) => flare.part === 'eyes' && flare.amps(10) },
+    uselessWith: 'eyesShut',
     canWork: speaks('eyes'),
   }),
   radio: lamp({
@@ -172,6 +175,7 @@ export const LAMPS = {
     colour: 'mint',
     price: 5,
     on: { lie: (flare) => flare.part === 'antennae' && flare.volts(20) },
+    uselessWith: 'flatAntennae',
     canWork: speaks('antennae'),
   }),
   moth: lamp({
@@ -189,6 +193,7 @@ export const LAMPS = {
         flare.dust(1);
       },
     },
+    uselessWith: 'foldedWings',
     canWork: speaks('wings'),
   }),
   lipstick: lamp({
@@ -289,7 +294,7 @@ export const LAMPS = {
     name: t('Traffic light', 'Semáforo'),
     text: t(
       'A card with a tag after one without, or the other way around: +8 A.',
-      'Una carta con papelito después de una sin papelito, o al revés: +8 A.',
+      'Cada vez que cambias entre carta con papelito y carta sin papelito: +8 A.',
     ),
     colour: 'mint',
     price: 4,
@@ -317,8 +322,8 @@ export const LAMPS = {
   toast: lamp({
     name: t('Toast bulb', 'Foco tostador'),
     text: t(
-      'The fourth pair of a round counts three times. Its lies count only once.',
-      'El cuarto par de la ronda cuenta triple. Sus mentiras, solo una vez.',
+      'The fourth pair of a round counts three times. Caught lies count as usual.',
+      'El cuarto par de la ronda cuenta triple. Las mentiras atrapadas cuentan normal.',
     ),
     colour: 'mint',
     price: 4,
@@ -485,12 +490,13 @@ export const LAMPS = {
   black: lamp({
     name: t('Black light', 'Luz negra'),
     text: t(
-      'Take the Blackout as the free first card: +20 A.',
-      'Toma el Apagón como primera carta gratis: +20 A.',
+      'If your free first card is the Blackout: +20 A.',
+      'Si tu primera carta, la gratis, es el Apagón: +20 A.',
     ),
     colour: 'violet',
     price: 3,
     needsFreeCard: true,
+    uselessWith: 'coldStart',
     on: { blackout: (flare) => flare.free && flare.amps(20) },
     canWork: ({ table }) => table.free,
   }),
@@ -498,7 +504,7 @@ export const LAMPS = {
     name: t('Ship lantern', 'Farol de barco'),
     text: t(
       'Lose a round, and the next one starts with twice its volts.',
-      'Si pierdes una ronda, la siguiente empieza con el doble de sus volts.',
+      'Si pierdes una ronda, la siguiente empieza con el doble de los volts que perdiste.',
     ),
     colour: 'mint',
     price: 3,
@@ -515,12 +521,13 @@ export const LAMPS = {
     name: t('Telephone lamp', 'Lámpara teléfono'),
     text: t(
       'At the switch: amps x3 if a Blackout went back to her this round. Not the free one.',
-      'Al bajar el interruptor: amperes x3 si un Apagón volvió a ella en la ronda. No el gratis.',
+      'Al bajar el interruptor: amperes x3 si un Apagón volvió a ella en la ronda. El gratis no.',
     ),
     colour: 'red',
     price: 7,
     deed: 'returned',
     on: { switch: (flare) => flare.round.returned > 0 && flare.times(3) },
+    uselessWith: 'earsShut',
     canWork: canHearYou,
   }),
 
@@ -630,6 +637,7 @@ export const LAMPS = {
     colour: 'red',
     price: 4,
     on: { pair: (flare) => flare.sticker && flare.amps(10) },
+    uselessWith: 'cleanBacks',
     canWork: (run) => !isTonight(run, 'cleanBacks') && inHerFan(({ sticker }) => !!sticker)(run),
   }),
 
@@ -675,8 +683,8 @@ export const LAMPS = {
   cuckoo: lamp({
     name: t('Cuckoo clock', 'Reloj cucú'),
     text: t(
-      'Every third pair of the night counts twice. Its lies count only once.',
-      'Los pares 3, 6, 9... de la noche cuentan doble. Sus mentiras, solo una vez.',
+      'Every third pair of the night counts twice. Caught lies count as usual.',
+      'Los pares 3, 6, 9... de la noche cuentan doble. Las mentiras atrapadas cuentan normal.',
     ),
     colour: 'mint',
     price: 4,
@@ -689,8 +697,8 @@ export const LAMPS = {
   ring: lamp({
     name: t('Ring light', 'Aro de luz'),
     text: t(
-      'Each pair, after your other lamps: +4 A for every tag that told the truth.',
-      'Cada par, después de tus demás lámparas: +4 A por cada papelito que dijo la verdad.',
+      'At the end of each pair: +4 A for every tag that told the truth.',
+      'Al final de cada par: +4 A por cada papelito que dijo la verdad.',
     ),
     colour: 'clear',
     price: 3,
@@ -719,6 +727,7 @@ export const LAMPS = {
     deed: 'manyReturned',
     label: 'V',
     on: { deal: (flare) => flare.volts(flare.lamp.grown), returned: (flare) => flare.grow(10) },
+    uselessWith: 'earsShut',
     canWork: (run, { grown }) => grown > 0 || canHearYou(run),
   }),
 

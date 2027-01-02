@@ -27,7 +27,7 @@ describe('a tariff in plain words', () => {
       const says = (what: RegExp, isTrue: boolean): void =>
         expect(what.test(words), `tariff ${tariff}: ${what}`).toBe(isTrue);
       says(/a quarter more light/, terms.limit === 1.25);
-      says(/Every night has two house rules/, terms.houseRulesFrom.two === 0);
+      says(/Two house rules every night/, terms.houseRulesFrom.two === 0);
       says(/no free card/i, !terms.firstCardIsFree);
       says(/only one part of her points at a word/, terms.firstHints === 1);
       says(/one round shorter|one less round/i, terms.roundsLess === 1);

@@ -50,7 +50,7 @@ export interface Thing {
   side: Paper['side'];
   /** The paper hangs beside this, so that it covers none of the numbers around. */
   partOf?: Box;
-  /** Null: it is a button, and the keys get there anyway. */
+  /** Null: the keys get there anyway, or nobody misses it there. */
   way: Way | null;
   text: (run: Run) => string;
 }
@@ -83,6 +83,7 @@ function things({ pockets, meter, slips, night }: Hud, run: Run): Thing[] {
     { place: 'notebook', at: slips.el, side: 'above', way: 'left', text: () => tr(EXPLAIN.list) },
     { place: 'dust', at: pockets.purse, side: 'left', way: 'right', text: () => tr(EXPLAIN.dust) },
     { place: 'fuse', at: pockets.fuse, side: 'left', way: 'right', text: aboutTheFuse },
+    ...pockets.empty.map((pocket) => anEmptyPocket(pocket)),
     { place: 'row', at: meter.row, ...besideTheMeter, way: 'right', text: aboutTheNextLie },
     ...meter.badges.map((badge) =>
       aboutTheBadge(badge, run, { ...meter.room, left: BADGE_PAPER[isWord ? 'word' : 'card'] }),
@@ -95,6 +96,14 @@ function things({ pockets, meter, slips, night }: Hud, run: Run): Thing[] {
 const aboutHerHead = ({ limit }: Run): string => tr(EXPLAIN.head, { watts: watts(limit) });
 
 const aboutTheFuse = ({ fuses }: Run): string => tr(fuses ? EXPLAIN.fuse : EXPLAIN.noFuse);
+
+const anEmptyPocket = (at: HTMLElement): Thing => ({
+  place: 'tricks',
+  at,
+  side: 'left',
+  way: null,
+  text: () => tr(EXPLAIN.pocket),
+});
 
 const aboutTheNextLie = ({ inARow }: Run): string => tr(EXPLAIN.nextLie, { n: inARow + 1 });
 

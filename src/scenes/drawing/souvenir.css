@@ -39,6 +39,11 @@
   height: 920px;
   transform: translate(-50%, 0) rotate(2deg);
 }
+.tm-souvenir-curtain .away {
+  position: absolute;
+  top: 64px;
+  right: 72px;
+}
 /* The flash of the camera. */
 .tm-snap {
   position: absolute;

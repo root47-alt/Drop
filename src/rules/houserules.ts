@@ -217,8 +217,8 @@ export const HOUSE_RULES = {
       'Su abanico es más grande esta noche, y ella se ríe.',
     ),
     text: t(
-      'Two of her eight cards are Blackouts. She can take only half the light.',
-      'Dos de sus ocho cartas son Apagones. Ella aguanta solo la mitad de la luz.',
+      'Two of her eight cards are Blackouts. She can take half as much.',
+      'Dos de sus ocho cartas son Apagones. Ella aguanta menos: x0.5.',
     ),
     advice: t(
       'Every card is riskier tonight. Only a lie is safe. Stop earlier.',

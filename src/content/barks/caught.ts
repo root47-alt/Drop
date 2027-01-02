@@ -103,7 +103,10 @@ export const eyes: Barks = {
       pose: SHY,
     },
     {
-      say: t("My eyes went for a walk. They're not BACK yet.", 'Mis ojos salieron a pasear. Aún no VUELVEN.'),
+      say: t(
+        "My eyes went for a walk. They're not BACK yet.",
+        'Mis ojos salieron a pasear. Todavía no VUELVEN.',
+      ),
       pose: { eyes: 'closed', mouth: 'pout', ant: 'flat' },
     },
   ],

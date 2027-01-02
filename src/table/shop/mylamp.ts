@@ -12,7 +12,7 @@ import type { CardTable } from '../cardtable.ts';
 import { growthAtWatts } from '../growth.ts';
 import { whatTheGlassDoes } from '../kisses.ts';
 import { tomorrowWith } from './ahead.ts';
-import { lampWords, nowLine } from './lampwords.ts';
+import { lampWords, nowLine, stoppedLine, warning } from './lampwords.ts';
 import { closeUp, inColours } from './paper.ts';
 import './mylamp.css';
 
@@ -31,7 +31,8 @@ export function paperAbout({ g, run }: CardTable, socket: number, isInYourHand: 
     nowLine(g, run, socket) ?? false,
     !!growth && h('p.sp-now', null, growth),
     !!lamp.underGlass && h('p.sp-now', null, g.tr(whatTheGlassDoes(run, socket))),
-    isUnderHerFinger(run, socket) && h('p.sp-finger', null, g.tr(COUNTER.underHerFinger)),
+    isUnderHerFinger(run, socket) && warning(g.tr(COUNTER.underHerFinger)),
+    stoppedLine(g, run, lamp) ?? false,
     !knowsTheOrder && h('p.sp-order', null, ...inColours(g.tr(SHOP.order))),
     ...(isInYourHand ? letItGo(g) : [h('p.sp-keys', null, cap('ok'), g.tr(COUNTER.takeItDown))]),
   ]);

@@ -50,7 +50,7 @@ export const lastWordsOfARecord: Barks = {
     {
       say: t(
         "Brighter than the streetlight! He'll be so JEAL...",
-        '¡Más que el farol de la calle! Se va a poner CELOS...',
+        '¡Más que el farol de la calle! Le va a dar una ENVI...',
       ),
       pose: { ...AMAZED, hands: 'hush' },
     },

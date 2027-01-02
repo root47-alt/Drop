@@ -9,9 +9,6 @@
   font-size: 28px;
   color: #6b4aa0;
 }
-.sp-paper p.sp-finger {
-  color: #d9155a;
-}
 /* What the keys do with it. Whoever has a mouse just drags it. */
 .sp-paper p.sp-keys {
   display: none;

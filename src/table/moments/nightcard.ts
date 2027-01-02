@@ -64,18 +64,28 @@ export async function showNightCard(table: CardTable, run: Run, paid: number): P
   letHear(table, sound);
   const rules = run.tonight.length ? rulesOfTonight(table, run) : null;
   const isPinned = rules && pin(g, rules);
-  if (!isAtOnce) await isPinned;
-  const letters = (stroke.textContent + (rules?.textContent ?? '')).length;
-  const toRead = g.wait(STAND + PER_LETTER * letters);
-  const makeRoom = () => Promise.all([wipeAway(g, stroke), rules && flyToTheWall(g, rules)]);
-  if (isAtOnce) {
-    void Promise.race([toRead, aCardIsTaken(table)]).then(makeRoom);
-    return;
-  }
-  await toRead;
-  if (paid) await payDust(table, paid);
-  await makeRoom();
+  const wipe = (): Promise<void> => wipeAway(g, stroke);
+  const hang = (): Promise<void> | null => rules && flyToTheWall(g, rules);
+  if (isAtOnce) return void whileSheDeals(table, [stroke, rules], () => Promise.all([wipe(), hang()]));
+
+  await isPinned;
+  const isRulePaperNews = !knowsTheRules(run);
+  if (!isRulePaperNews) void whileSheDeals(table, [stroke, rules], hang);
+  await Promise.all([toRead(g, isRulePaperNews ? [stroke, rules] : [stroke]), payDust(table, paid)]);
+  await Promise.all([wipe(), isRulePaperNews && hang()]);
 }
+
+type Papers = readonly (HTMLElement | null)[];
+
+const toRead = (g: Game, papers: Papers): Promise<void> =>
+  g.wait(STAND + PER_LETTER * papers.map((paper) => paper?.textContent ?? '').join('').length);
+
+/** You can choose a card already, and when you do, the papers make room. */
+const whileSheDeals = (table: CardTable, papers: Papers, makeRoom: () => unknown): Promise<unknown> =>
+  Promise.race([toRead(table.g, papers), aCardIsTaken(table)]).then(makeRoom);
+
+/** They stood on her note at Watt's. In the very first run there is time to read them once more. */
+const knowsTheRules = ({ gentle }: Run): boolean => !gentle;
 
 /** "Just cards": from tonight on your light is enough for something bigger. A postcard comes from there. */
 function newPlace({ night, justCards }: Run): HTMLElement | null {

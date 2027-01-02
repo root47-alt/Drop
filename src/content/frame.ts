@@ -43,6 +43,8 @@ export const START = {
   ),
   stringLocked: t('What opens it:', 'Para tenerlas:'),
   /** About the empty cables. */
+  /** Beside the key that lights up one lamp of the string after the other, and tells what each of them does. */
+  itsLamps: t('lamps', 'lámparas'),
   roomForMore: t(
     'Room for more lights. Do what is on your list, and sooner or later it tells you how to get them.',
     'Aquí caben más luces. Cumple lo de tu lista y tarde o temprano te dirá cómo conseguirlas.',
@@ -116,7 +118,7 @@ export const RESULT = {
   collectionToo: t('and your collection', 'y tu colección'),
   stayUp: t('Endless nights', 'Noches sin fin'),
   /** The paper about it, as soon as you touch the button. */
-  notTired: t('Not tired yet?', '¿Aún sin sueño?'),
+  notTired: t('Not tired yet?', '¿Todavía sin sueño?'),
 };
 
 export const NOTE = {

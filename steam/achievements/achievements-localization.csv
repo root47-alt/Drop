@@ -38,19 +38,19 @@ DEED_HALFWAY,description,Reach night four.,Llega a la noche cuatro.,Llega a la n
 DEED_JACKPOTS,name,"All Six, Five Times","Las seis, cinco veces","Las seis, cinco veces"
 DEED_JACKPOTS,description,Win five jackpots in one run.,Gana cinco premios mayores en una partida.,Gana cinco premios mayores en una partida.
 DEED_NIGHTS,name,Night Shift,Turno de noche,Turno de noche
-DEED_NIGHTS,description,"Make her fall asleep ten times, across all your runs.","Haz que se duerma diez veces, entre todas tus partidas.","Haz que se duerma diez veces, entre todas tus partidas."
+DEED_NIGHTS,description,"Make her fall asleep ten times, across all your runs.","Haz que se duerma diez veces, sumando todas tus partidas.","Haz que se duerma diez veces, sumando todas tus partidas."
 DEED_STICKERKINDS,name,Stuck on You,Tienes pegue,Tienes pegue
-DEED_STICKERKINDS,description,"Own six different stickers, across all your runs.","Consigue seis calcomanías distintas, entre todas tus partidas.","Consigue seis calcomanías distintas, entre todas tus partidas."
+DEED_STICKERKINDS,description,"Own six different stickers, across all your runs.","Consigue seis calcomanías distintas, sumando todas tus partidas.","Consigue seis calcomanías distintas, sumando todas tus partidas."
 DEED_CONFESSION,name,Four-Part Harmony,Coro a cuatro voces,Coro a cuatro voces
-DEED_CONFESSION,description,"Catch her mouth, eyes, antennae and wings lying in one round.","En una sola ronda, atrapa mintiendo a su boca, ojos, antenas y alas.","En una sola ronda, atrapa mintiendo a su boca, ojos, antenas y alas."
+DEED_CONFESSION,description,"Catch her mouth, eyes, antennae and wings lying in one round.","En una sola ronda, atrápale una mentira a cada parte: boca, ojos, antenas y alas.","En una sola ronda, atrápale una mentira a cada parte: boca, ojos, antenas y alas."
 DEED_PRESENT,name,Hers Anyway,Ya era suya,Ya era suya
 DEED_PRESENT,description,Give her a lamp that she has kissed.,Regálale una lámpara que ella haya besado.,Regálale una lámpara que ella haya besado.
 DEED_FULLSTRING,name,The Neighbors Got Curtains,Los vecinos pusieron cortinas,Los vecinos pusieron cortinas
 DEED_FULLSTRING,description,Have a lamp in every socket.,Ten una lámpara en cada sóquet.,Ten una lámpara en cada sóquet.
 DEED_LAMPKINDS,name,"Just Looking, Thanks","Solo estoy viendo, gracias","Solo estoy viendo, gracias"
-DEED_LAMPKINDS,description,"Hang up twenty-five different lamps, across all your runs.","Cuelga veinticinco lámparas distintas, entre todas tus partidas.","Cuelga veinticinco lámparas distintas, entre todas tus partidas."
+DEED_LAMPKINDS,description,"Hang up twenty-five different lamps, across all your runs.","Cuelga veinticinco lámparas distintas, sumando todas tus partidas.","Cuelga veinticinco lámparas distintas, sumando todas tus partidas."
 DEED_BLACKOUTS,name,The Opposite of a Moth,Lo contrario de una polilla,Lo contrario de una polilla
-DEED_BLACKOUTS,description,Take twenty Blackouts in one run.,Toma veinte Apagones en una partida.,Toma veinte Apagones en una partida.
+DEED_BLACKOUTS,description,Take twenty Blackouts in one run.,Que te salgan veinte Apagones en una partida.,Que te salgan veinte Apagones en una partida.
 DEED_FIRSTROUND,name,Early Night,Hoy se duerme temprano,Hoy se duerme temprano
 DEED_FIRSTROUND,description,"Win three nights in the first round, all in one run.","Gana tres noches en la primera ronda, todas en una partida.","Gana tres noches en la primera ronda, todas en una partida."
 DEED_LASTROUND,name,Never in Doubt,Nunca lo dudé,Nunca lo dudé
@@ -60,7 +60,7 @@ DEED_KISSEDOUT,description,Have eight kissed lamps go out in one run.,Que se te 
 DEED_BIGLOSS,name,"I Had It, Though",Pero ya la tenía,Pero ya la tenía
 DEED_BIGLOSS,description,"Lose a round with 3,000 W or more.","Pierde una ronda con 3,000 W o más.","Pierde una ronda con 3,000 W o más."
 DEED_RULEKINDS,name,Terms and Conditions,Términos y condiciones,Términos y condiciones
-DEED_RULEKINDS,description,"Play with twelve different house rules, across all your runs.","Juega con doce reglas de la casa distintas, entre todas tus partidas.","Juega con doce reglas de la casa distintas, entre todas tus partidas."
+DEED_RULEKINDS,description,"Play with twelve different house rules, across all your runs.","Juega con doce reglas de la casa distintas, sumando todas tus partidas.","Juega con doce reglas de la casa distintas, sumando todas tus partidas."
 DEED_BIGCHARGE,name,Straight to Her Head,Se le subió a la cabeza,Se le subió a la cabeza
 DEED_BIGCHARGE,description,"Send 20,000 W to her head in one round.","Mándale 20,000 W a la cabeza en una ronda.","Mándale 20,000 W a la cabeza en una ronda."
 DEED_MANYRETURNED,name,Not My Card,Esa no es mía,Esa no es mía
@@ -78,7 +78,7 @@ DEED_CLOSECALL,description,Lose a night by less than a tenth of the watts she ca
 DEED_STICKERS,name,Do Not Peel,No despegar,No despegar
 DEED_STICKERS,description,Put stickers on five pictures.,Pon calcomanías en cinco dibujos.,Pon calcomanías en cinco dibujos.
 DEED_TRICKKINDS,name,Up Both Sleeves,Bajo las dos mangas,Bajo las dos mangas
-DEED_TRICKKINDS,description,"Own eight different tricks, across all your runs.","Consigue ocho trucos distintos, entre todas tus partidas.","Consigue ocho trucos distintos, entre todas tus partidas."
+DEED_TRICKKINDS,description,"Own eight different tricks, across all your runs.","Consigue ocho trucos distintos, sumando todas tus partidas.","Consigue ocho trucos distintos, sumando todas tus partidas."
 DEED_TRICKS,name,Technically Legal,Técnicamente legal,Técnicamente legal
 DEED_TRICKS,description,Use four tricks in one run.,Usa cuatro trucos en una partida.,Usa cuatro trucos en una partida.
 DEED_RICH,name,Nobody Vacuums Here,Aquí nadie barre,Aquí nadie barre
@@ -88,7 +88,7 @@ DEED_BLIND,description,Win a night without catching a lie.,Gana una noche sin at
 DEED_MANYJACKPOTS,name,Empty Hands,Con las manos vacías,Con las manos vacías
 DEED_MANYJACKPOTS,description,Win ten jackpots in one run.,Gana diez premios mayores en una partida.,Gana diez premios mayores en una partida.
 DEED_COLLECTOR,name,Nearly the Whole Catalog,Casi todo el catálogo,Casi todo el catálogo
-DEED_COLLECTOR,description,"Hang up fifty-five different lamps, across all your runs.","Cuelga cincuenta y cinco lámparas distintas, entre todas tus partidas.","Cuelga cincuenta y cinco lámparas distintas, entre todas tus partidas."
+DEED_COLLECTOR,description,"Hang up fifty-five different lamps, across all your runs.","Cuelga cincuenta y cinco lámparas distintas, sumando todas tus partidas.","Cuelga cincuenta y cinco lámparas distintas, sumando todas tus partidas."
 DEED_ROW,name,Under Oath,Bajo juramento,Bajo juramento
 DEED_ROW,description,Catch ten lies in a row.,Atrapa diez mentiras seguidas.,Atrapa diez mentiras seguidas.
 DEED_WIN,name,I'm NOT Tired,NO tengo sueño,NO tengo sueño
@@ -96,7 +96,7 @@ DEED_WIN,description,Win a run.,Gana una partida.,Gana una partida.
 DEED_OVERLOAD,name,"Hello, Ceiling","Hola, techo","Hola, techo"
 DEED_OVERLOAD,description,Send her eight times the light she can take.,Mándale ocho veces la luz que aguanta.,Mándale ocho veces la luz que aguanta.
 DEED_MANYNIGHTS,name,Permanent Position,Plaza fija,Plaza fija
-DEED_MANYNIGHTS,description,"Make her fall asleep ninety times, across all your runs.","Haz que se duerma noventa veces, entre todas tus partidas.","Haz que se duerma noventa veces, entre todas tus partidas."
+DEED_MANYNIGHTS,description,"Make her fall asleep ninety times, across all your runs.","Haz que se duerma noventa veces, sumando todas tus partidas.","Haz que se duerma noventa veces, sumando todas tus partidas."
 DEED_COMEBACK,name,Fourth Time's the Charm,A la cuarta es la vencida,A la cuarta es la vencida
 DEED_COMEBACK,description,Win a night after losing three of its rounds.,Gana una noche después de perder tres de sus rondas.,Gana una noche después de perder tres de sus rondas.
 DEED_DARK,name,Saving Electricity,Ahorro de energía,Ahorro de energía

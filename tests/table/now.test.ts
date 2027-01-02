@@ -1,9 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { lampKind, type LampId } from '../../src/rules/lamps.ts';
+import { HOUSE_RULE_IDS, type HouseRuleId } from '../../src/rules/houserules.ts';
+import { LAMP_IDS, lampKind, type LampId } from '../../src/rules/lamps.ts';
 import type { Run } from '../../src/rules/model.ts';
-import { openShop } from '../../src/rules/shop.ts';
+import { newRun } from '../../src/rules/run.ts';
+import { newLamp, openShop } from '../../src/rules/shop.ts';
 import { tomorrowWith } from '../../src/table/shop/ahead.ts';
-import { nowOf, nowOnTheCounter, withLamp } from '../../src/table/shop/now.ts';
+import { nowOf, nowOnTheCounter, stoppedBy, withLamp } from '../../src/table/shop/now.ts';
 import { tableWith } from '../rules/table.ts';
 
 /** You stand at Watt's counter, with these lamps on your string. */
@@ -97,5 +99,55 @@ describe('what a lamp on your string does right now', () => {
     nowOf(run, 2);
     expect(withLamp(run, 'moon', 5).sockets[5]!.id).toBe('moon');
     expect(run).toEqual(before);
+  });
+});
+
+describe('a lamp that can do nothing tomorrow', () => {
+  /** You stand at the counter, every picture wears a sticker, and she has chosen these house rules. */
+  function beforeANightWith(rules: HouseRuleId[], seed: number): Run {
+    const run = atTheCounter();
+    run.random = newRun(seed).random;
+    for (const picture of run.pictures) picture.sticker = 'star';
+    run.shop!.notes = [rules, []];
+    return run;
+  }
+  /** What can be done depends on the pictures that she deals. So many evenings are tried. */
+  const EVENINGS = Array.from({ length: 20 }, (_, seed) => seed + 1);
+  const canDoSomething = (id: LampId, rules: HouseRuleId[]): boolean =>
+    EVENINGS.some((seed) => {
+      const evening = tomorrowWith(beforeANightWith(rules, seed));
+      return lampKind(id).canWork?.(evening, newLamp(id)) ?? true;
+    });
+
+  it('names the house rule that stops it, for every lamp and every rule', () => {
+    for (const id of LAMP_IDS.filter((lamp) => canDoSomething(lamp, []))) {
+      for (const rule of HOUSE_RULE_IDS) {
+        const isStopped = !canDoSomething(id, [rule]);
+        expect(stoppedBy(beforeANightWith([rule], 1), newLamp(id)), `${id}, ${rule}`).toBe(
+          isStopped ? rule : null,
+        );
+      }
+    }
+  });
+
+  it('finds it among two rules, and only in the note that you have chosen', () => {
+    const run = beforeANightWith(['hurry', 'eyesShut'], 1);
+    expect(stoppedBy(run, newLamp('eye'))).toBe('eyesShut');
+    run.shop!.chosenNote = 1;
+    expect(stoppedBy(run, newLamp('eye'))).toBeNull();
+  });
+
+  it('knows that she can read, even with her fingers in her ears', () => {
+    const run = beforeANightWith(['earsShut'], 1);
+    expect(stoppedBy(run, newLamp('phone'))).toBe('earsShut');
+    run.tricks = ['letter'];
+    expect(stoppedBy(run, newLamp('phone'))).toBeNull();
+  });
+
+  it('knows what a lamp of yours has collected already', () => {
+    const run = beforeANightWith(['earsShut'], 1);
+    const microphone = newLamp('microphone');
+    expect(stoppedBy(run, microphone)).toBe('earsShut');
+    expect(stoppedBy(run, { ...microphone, grown: 20 })).toBeNull();
   });
 });

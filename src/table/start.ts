@@ -69,6 +69,8 @@ class StartPage {
   private mode: Mode;
   /** Counts the looks: only the last one decides what stands on the slip. */
   private looks = 0;
+  /** The slip says why something cannot be chosen yet. It is not what the switch would start. */
+  private isAboutALock = false;
 
   constructor(private readonly g: Game) {
     const { profile } = g.data;
@@ -86,6 +88,7 @@ class StartPage {
     this.modes = CAN_BE_WON ? new ModeTags(g, mayChoose, (mode) => this.turnToMode(mode)) : null;
     this.slip = new Slip(g);
     this.lights = new LightSwitch(g.tr(START.lightsOn), () => void this.begin());
+    this.lights.el.addEventListener('pointerenter', () => this.isAboutALock && this.writeSlip());
     this.rows = this.hangUpTheStrings();
     this.toDo = goalList(g, this.goals, { seed: 9, torn: 'b', drop: 12, line: 5 });
     setTheScene(g, this.sounds);
@@ -133,7 +136,8 @@ class StartPage {
     return STRINGS_HERE.filter(isKnown).map((id) => {
       const actions = {
         pick: () => this.choose(id),
-        look: (lamp: LampId | null) => this.lookAt(lamp && (() => this.slip.showLamp(lamp))),
+        look: (at: LampId | 'the string' | null) =>
+          this.lookAt(at && (() => (at === 'the string' ? this.writeAbout(id) : this.slip.showLamp(at)))),
       };
       return new StringRow(this.g, id, STRINGS_HERE.indexOf(id), open.includes(id), actions);
     });
@@ -185,8 +189,14 @@ class StartPage {
   /** What is chosen. */
   private writeSlip(): void {
     this.looks++;
-    if (this.chosenRow.isOpen) this.slip.show(this.start, this.tariff);
-    else this.slip.showLocked(this.start);
+    this.isAboutALock = false;
+    this.writeAbout(this.start);
+  }
+
+  private writeAbout(start: StringId): void {
+    const { isOpen } = this.rows.find(({ id }) => id === start)!;
+    if (isOpen) this.slip.show(start, this.tariff);
+    else this.slip.showLocked(start);
   }
 
   private showDial(): void {
@@ -209,9 +219,14 @@ class StartPage {
     return true;
   }
 
-  /** Enter flips the switch, but not while somebody still hammers on it from the page before. */
+  /**
+   * Enter flips the switch, but not while somebody still hammers on it from the page before. And what one reads there is
+   * what begins: if that is something locked, Enter only brings back what is chosen.
+   */
   private pressEnter(): void {
-    if (this.nav.grace.counts()) void this.begin();
+    if (!this.nav.grace.counts()) return;
+    if (this.isAboutALock) this.writeSlip();
+    else void this.begin();
   }
 
   private step(by: 1 | -1): void {
@@ -234,6 +249,7 @@ class StartPage {
     if (mode === 'just cards' && !mayPlayJustCards(profile)) {
       this.modes!.rattle();
       this.slip.showLockedMode();
+      this.isAboutALock = true;
       return this.sounds.isLocked();
     }
     const isNew = mode !== this.mode;
@@ -250,6 +266,7 @@ class StartPage {
     if (tariff > this.hardest) {
       this.dial.refuse(this.tariff, tariff);
       this.slip.showLockedTariff(this.start, tariff);
+      this.isAboutALock = true;
       return this.sounds.isLocked();
     }
     this.tariff = tariff;

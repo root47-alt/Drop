@@ -321,6 +321,11 @@ describe('a round', () => {
     expect(gifts()).toEqual([]);
     run.table.kissed = [1];
     expect(gifts()).toEqual([{ do: 'give', socket: 1 }]);
+    run.tonight = ['looseContact'];
+    run.table.pairs = 2; // Now nobody points, so a present would make nothing true...
+    expect(gifts()).toEqual([]);
+    run.phase = 'word'; // ...but they still point at the two words.
+    expect(gifts()).toEqual([{ do: 'give', socket: 1 }]);
   });
 
   it('a lamp as a present still hangs in its socket when one hears about it: from there it flies to her', () => {

@@ -25,18 +25,18 @@ Every achievement has two pictures in `pictures/`, for example `END_GOODNIGHT_AC
 | `DEED_UNLUCKY` | yes | **All Part of the Plan**<br>Lose five rounds in one run. | **Todo es parte del plan**<br>Pierde cinco rondas en una partida. |
 | `DEED_HALFWAY` |  | **Halfway to Sunday**<br>Reach night four. | **A medio camino del domingo**<br>Llega a la noche cuatro. |
 | `DEED_JACKPOTS` |  | **All Six, Five Times**<br>Win five jackpots in one run. | **Las seis, cinco veces**<br>Gana cinco premios mayores en una partida. |
-| `DEED_NIGHTS` |  | **Night Shift**<br>Make her fall asleep ten times, across all your runs. | **Turno de noche**<br>Haz que se duerma diez veces, entre todas tus partidas. |
-| `DEED_STICKERKINDS` |  | **Stuck on You**<br>Own six different stickers, across all your runs. | **Tienes pegue**<br>Consigue seis calcomanías distintas, entre todas tus partidas. |
-| `DEED_CONFESSION` |  | **Four-Part Harmony**<br>Catch her mouth, eyes, antennae and wings lying in one round. | **Coro a cuatro voces**<br>En una sola ronda, atrapa mintiendo a su boca, ojos, antenas y alas. |
+| `DEED_NIGHTS` |  | **Night Shift**<br>Make her fall asleep ten times, across all your runs. | **Turno de noche**<br>Haz que se duerma diez veces, sumando todas tus partidas. |
+| `DEED_STICKERKINDS` |  | **Stuck on You**<br>Own six different stickers, across all your runs. | **Tienes pegue**<br>Consigue seis calcomanías distintas, sumando todas tus partidas. |
+| `DEED_CONFESSION` |  | **Four-Part Harmony**<br>Catch her mouth, eyes, antennae and wings lying in one round. | **Coro a cuatro voces**<br>En una sola ronda, atrápale una mentira a cada parte: boca, ojos, antenas y alas. |
 | `DEED_PRESENT` |  | **Hers Anyway**<br>Give her a lamp that she has kissed. | **Ya era suya**<br>Regálale una lámpara que ella haya besado. |
 | `DEED_FULLSTRING` |  | **The Neighbors Got Curtains**<br>Have a lamp in every socket. | **Los vecinos pusieron cortinas**<br>Ten una lámpara en cada sóquet. |
-| `DEED_LAMPKINDS` |  | **Just Looking, Thanks**<br>Hang up twenty-five different lamps, across all your runs. | **Solo estoy viendo, gracias**<br>Cuelga veinticinco lámparas distintas, entre todas tus partidas. |
-| `DEED_BLACKOUTS` |  | **The Opposite of a Moth**<br>Take twenty Blackouts in one run. | **Lo contrario de una polilla**<br>Toma veinte Apagones en una partida. |
+| `DEED_LAMPKINDS` |  | **Just Looking, Thanks**<br>Hang up twenty-five different lamps, across all your runs. | **Solo estoy viendo, gracias**<br>Cuelga veinticinco lámparas distintas, sumando todas tus partidas. |
+| `DEED_BLACKOUTS` |  | **The Opposite of a Moth**<br>Take twenty Blackouts in one run. | **Lo contrario de una polilla**<br>Que te salgan veinte Apagones en una partida. |
 | `DEED_FIRSTROUND` |  | **Early Night**<br>Win three nights in the first round, all in one run. | **Hoy se duerme temprano**<br>Gana tres noches en la primera ronda, todas en una partida. |
 | `DEED_LASTROUND` |  | **Never in Doubt**<br>Win a night in the last round. | **Nunca lo dudé**<br>Gana una noche en la última ronda. |
 | `DEED_KISSEDOUT` | yes | **Kiss Goodnight**<br>Have eight kissed lamps go out in one run. | **Beso de buenas noches**<br>Que se te apaguen ocho lámparas besadas en una partida. |
 | `DEED_BIGLOSS` | yes | **I Had It, Though**<br>Lose a round with 3,000 W or more. | **Pero ya la tenía**<br>Pierde una ronda con 3,000 W o más. |
-| `DEED_RULEKINDS` |  | **Terms and Conditions**<br>Play with twelve different house rules, across all your runs. | **Términos y condiciones**<br>Juega con doce reglas de la casa distintas, entre todas tus partidas. |
+| `DEED_RULEKINDS` |  | **Terms and Conditions**<br>Play with twelve different house rules, across all your runs. | **Términos y condiciones**<br>Juega con doce reglas de la casa distintas, sumando todas tus partidas. |
 | `DEED_BIGCHARGE` |  | **Straight to Her Head**<br>Send 20,000 W to her head in one round. | **Se le subió a la cabeza**<br>Mándale 20,000 W a la cabeza en una ronda. |
 | `DEED_MANYRETURNED` |  | **Not My Card**<br>Make her take the Blackout back twelve times in one run. | **Esa no es mía**<br>Regrésale el Apagón doce veces en una partida. |
 | `DEED_LASTNIGHT` |  | **It Is Already Sunday**<br>Reach night seven. | **Ya es domingo**<br>Llega a la noche siete. |
@@ -45,16 +45,16 @@ Every achievement has two pictures in `pictures/`, for example `END_GOODNIGHT_AC
 | `DEED_FOURCOLOURS` |  | **Mood Lighting**<br>Have a red, a rose, a mint and a violet lamp lit at the same time. | **Luz de ambiente**<br>Ten prendidas a la vez una lámpara roja, una rosa, una menta y una violeta. |
 | `DEED_CLOSECALL` | yes | **Missing: One Toaster**<br>Lose a night by less than a tenth of the watts she can take. | **Faltó un tostador**<br>Pierde una noche por menos de la décima parte de los watts que ella aguanta. |
 | `DEED_STICKERS` |  | **Do Not Peel**<br>Put stickers on five pictures. | **No despegar**<br>Pon calcomanías en cinco dibujos. |
-| `DEED_TRICKKINDS` |  | **Up Both Sleeves**<br>Own eight different tricks, across all your runs. | **Bajo las dos mangas**<br>Consigue ocho trucos distintos, entre todas tus partidas. |
+| `DEED_TRICKKINDS` |  | **Up Both Sleeves**<br>Own eight different tricks, across all your runs. | **Bajo las dos mangas**<br>Consigue ocho trucos distintos, sumando todas tus partidas. |
 | `DEED_TRICKS` |  | **Technically Legal**<br>Use four tricks in one run. | **Técnicamente legal**<br>Usa cuatro trucos en una partida. |
 | `DEED_RICH` |  | **Nobody Vacuums Here**<br>Have twenty dust in your jar. | **Aquí nadie barre**<br>Junta veinte de polvo en tu frasco. |
 | `DEED_BLIND` |  | **Benefit of the Doubt**<br>Win a night without catching a lie. | **El beneficio de la duda**<br>Gana una noche sin atrapar ninguna mentira. |
 | `DEED_MANYJACKPOTS` |  | **Empty Hands**<br>Win ten jackpots in one run. | **Con las manos vacías**<br>Gana diez premios mayores en una partida. |
-| `DEED_COLLECTOR` |  | **Nearly the Whole Catalog**<br>Hang up fifty-five different lamps, across all your runs. | **Casi todo el catálogo**<br>Cuelga cincuenta y cinco lámparas distintas, entre todas tus partidas. |
+| `DEED_COLLECTOR` |  | **Nearly the Whole Catalog**<br>Hang up fifty-five different lamps, across all your runs. | **Casi todo el catálogo**<br>Cuelga cincuenta y cinco lámparas distintas, sumando todas tus partidas. |
 | `DEED_ROW` |  | **Under Oath**<br>Catch ten lies in a row. | **Bajo juramento**<br>Atrapa diez mentiras seguidas. |
 | `DEED_WIN` |  | **I'm NOT Tired**<br>Win a run. | **NO tengo sueño**<br>Gana una partida. |
 | `DEED_OVERLOAD` |  | **Hello, Ceiling**<br>Send her eight times the light she can take. | **Hola, techo**<br>Mándale ocho veces la luz que aguanta. |
-| `DEED_MANYNIGHTS` |  | **Permanent Position**<br>Make her fall asleep ninety times, across all your runs. | **Plaza fija**<br>Haz que se duerma noventa veces, entre todas tus partidas. |
+| `DEED_MANYNIGHTS` |  | **Permanent Position**<br>Make her fall asleep ninety times, across all your runs. | **Plaza fija**<br>Haz que se duerma noventa veces, sumando todas tus partidas. |
 | `DEED_COMEBACK` |  | **Fourth Time's the Charm**<br>Win a night after losing three of its rounds. | **A la cuarta es la vencida**<br>Gana una noche después de perder tres de sus rondas. |
 | `DEED_DARK` |  | **Saving Electricity**<br>Win night four or a later one with three lit lamps or fewer. | **Ahorro de energía**<br>Gana la noche cuatro o una posterior con tres lámparas prendidas o menos. |
 | `DEED_HUGECHARGE` |  | **The Whole Street Went Out**<br>Send 100,000 W to her head in one round. | **Se fue la luz en toda la calle**<br>Mándale 100,000 W a la cabeza en una ronda. |

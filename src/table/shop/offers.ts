@@ -5,13 +5,14 @@ import { damp, Spring } from '../../engine/ease.ts';
 import type { Game } from '../../game.ts';
 import { lampKind, type LampId } from '../../rules/lamps.ts';
 import type { Run } from '../../rules/model.ts';
+import { newLamp } from '../../rules/shop.ts';
 import { writeSmaller } from '../frame/writesmaller.ts';
 import type { LampPictures } from '../lampart.ts';
 import { cable, HOOKS } from './cable.ts';
 import type { Place } from './flights.ts';
 import { forTheList, listLine } from './forthelist.ts';
 import { LampView } from './lampview.ts';
-import { counterLine, lampWords } from './lampwords.ts';
+import { counterLine, lampWords, stoppedLine } from './lampwords.ts';
 import { triedOut } from './now.ts';
 import { keepOnPaper } from './paper.ts';
 import { ribbon } from './ribbon.ts';
@@ -97,13 +98,9 @@ export class Offer {
   /** What it says depends on your string, and that changes with everything that you buy and sell. */
   private write(id: LampId, run: Run): void {
     const { g, paper } = this;
-    const now = counterLine(g, run, id);
     const helps = forTheList(g, run, 'lamps', id);
-    paper.replaceChildren(
-      ...lampWords(g, id, triedOut(run, id).string),
-      ...(now ? [now] : []),
-      ...(helps ? [listLine(helps)] : []),
-    );
+    const more = [counterLine(g, run, id), stoppedLine(g, run, newLamp(id)), helps && listLine(helps)];
+    paper.replaceChildren(...lampWords(g, id, triedOut(run, id).string), ...more.filter((line) => !!line));
     writeSmaller(paper, () => paper.offsetHeight <= TALLEST_PAPER);
   }
 

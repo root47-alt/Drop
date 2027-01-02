@@ -3,8 +3,9 @@
  * A copy of the run goes on to tomorrow and the lamp answers there. So a paper never says anything else than the rules.
  */
 import { fire } from '../../rules/flares.ts';
+import { isTonight, type HouseRuleId } from '../../rules/houserules.ts';
 import { lampKind, type LampId, type Moment } from '../../rules/lamps.ts';
-import type { Event, Run } from '../../rules/model.ts';
+import type { Event, Lamp, Run } from '../../rules/model.ts';
 import { newLamp, socketFor } from '../../rules/shop.ts';
 import { actingLamp } from '../../rules/sockets.ts';
 import { tomorrowWith } from './ahead.ts';
@@ -88,6 +89,14 @@ function answerOf(run: Run, socket: number, id: LampId, collected = 0): Omit<Now
   };
   if (moment) fire({ run: quietEvening(run), tell: listen }, moment);
   return answer;
+}
+
+/** The house rule that keeps this lamp from doing anything tomorrow, if there is one. */
+export function stoppedBy(run: Run, lamp: Lamp): HouseRuleId | null {
+  const { uselessWith: rule, canWork } = lampKind(lamp.id);
+  if (!rule) return null;
+  const evening = tomorrowWith(run);
+  return isTonight(evening, rule) && !canWork?.(evening, lamp) ? rule : null;
 }
 
 /** Tomorrow without her kisses and her house rules, and with the dust that you have now. */

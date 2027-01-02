@@ -4,11 +4,12 @@ import { COUNTER } from '../../content/counter.ts';
 import type { T } from '../../engine/i18n.ts';
 import { h } from '../../engine/dom.ts';
 import type { Game } from '../../game.ts';
+import { houseRule, type HouseRuleId } from '../../rules/houserules.ts';
 import { lampKind, type LampId } from '../../rules/lamps.ts';
-import { PARTS, type Part, type Run } from '../../rules/model.ts';
+import { PARTS, type Lamp, type Part, type Run } from '../../rules/model.ts';
 import { colourDot, ON_PAPER, signUrl } from '../colours.ts';
 import { lampsOf, partsOf } from './matches.ts';
-import { nowOf, nowOnTheCounter, type Now } from './now.ts';
+import { nowOf, nowOnTheCounter, stoppedBy, type Now } from './now.ts';
 import { inColours } from './paper.ts';
 import './lampwords.css';
 
@@ -55,6 +56,17 @@ export const nowLine = (g: Game, run: Run, socket: number): HTMLElement | null =
 /** The same for a lamp that Watt still has. */
 export const counterLine = (g: Game, run: Run, id: LampId): HTMLElement | null =>
   lineAbout(g, nowOnTheCounter(run, id), COUNTER.onYourString);
+
+/** Her house rule for tomorrow stops this lamp. */
+export function stoppedLine(g: Game, run: Run, lamp: Lamp): HTMLElement | null {
+  const rule = stoppedBy(run, lamp);
+  return rule && warning(notTomorrow(g, rule));
+}
+
+export const notTomorrow = (g: Game, rule: HouseRuleId): string =>
+  g.tr(COUNTER.notTomorrow, { rule: g.tr(houseRule(rule).name) });
+
+export const warning = (text: string): HTMLElement => h('p.sp-warning', null, text);
 
 const lineAbout = (g: Game, now: Now | null, words: T): HTMLElement | null =>
   now && h('p.sp-now', null, ...inColours(g.tr(words, { what: what(g, now) })));

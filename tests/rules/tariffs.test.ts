@@ -52,8 +52,10 @@ describe('what a tariff says', () => {
       expect(inTheShopAfter(night, from).dust).toBe(inTheShopAfter(night, before).dust - 1);
   });
 
-  it('every night has two house rules, and you get dust only for the milder one', () => {
-    const { before, from } = around('Every night has two house rules. You get dust only for the milder one');
+  it('every night has two house rules, and together they pay only as much as the milder one', () => {
+    const { before, from } = around(
+      'Two house rules every night. Together they pay only as much as the milder one',
+    );
     const rulesInTheNights = (tariff: number): number[] => [
       newRun(1, { tariff }).tonight.length,
       ...[1, 2, 3, 6].map((night) => inTheShopAfter(night - 1, tariff).shop!.notes[0].length),

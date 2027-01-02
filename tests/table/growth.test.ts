@@ -17,8 +17,8 @@ describe('what has become of a lamp', () => {
   });
 
   test('a candle collects nothing: it says how many rounds it still burns', () => {
-    expect(growthOf(newLamp('candle'))).toBe('It burns for 4 more rounds');
-    expect(growthOf({ id: 'candle', grown: 1 })).toBe('It burns for 1 more round');
+    expect(growthOf(newLamp('candle'))).toBe('It burns for 4 more rounds.');
+    expect(growthOf({ id: 'candle', grown: 1 })).toBe('It burns for 1 more round.');
   });
 
   test("an egg timer says what it wants, but not at Watt's, where nobody plays", () => {

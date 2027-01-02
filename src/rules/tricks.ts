@@ -64,8 +64,8 @@ export const TRICKS = {
   letter: {
     name: t('Love letter', 'Carta de amor'),
     text: t(
-      'She always takes the Blackout back, even with her fingers in her ears.',
-      'Ella siempre se queda con el Apagón, aunque se tape los oídos.',
+      'Instead of a word: she always takes the Blackout back.',
+      'En vez de una palabra: ella siempre se queda con el Apagón.',
     ),
     price: 3,
     afterBlackout: true,
@@ -79,8 +79,8 @@ export const TRICKS = {
   cord: {
     name: t('Extension cord', 'Extensión'),
     text: t(
-      'The next pair counts three times. Its lies count only once.',
-      'El próximo par cuenta triple. Sus mentiras, solo una vez.',
+      'The next pair counts three times. Caught lies count as usual.',
+      'El próximo par cuenta triple. Las mentiras atrapadas cuentan normal.',
     ),
     price: 3,
     deed: 'overload',

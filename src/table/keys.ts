@@ -96,8 +96,14 @@ export class Keys {
     this.left = null;
     if (towards && left && this.nav.open(left)) return left;
     if (duel && !doubt.isOpen) return duel.start(towards) ?? this.lampAbove;
-    const row = doubt.isOpen ? doubt.rows(spots)[0] : spots.cards;
+    const row = doubt.isOpen ? doubt.rows(spots)[0] : this.cardsToTake;
     return row[middleOf(row.length, towards)];
+  }
+
+  /** Without the Blackout, if it lies open in her fan: whoever has just paid to see it must not take it with one Enter too many. */
+  private get cardsToTake(): HTMLElement[] {
+    const { fan } = this.table.run.table;
+    return this.waiting.spots.cards.filter((_, card) => fan[card].picture || !fan[card].open);
   }
 
   /** In a duel the way up leads to a lamp that helps, if there is one. */

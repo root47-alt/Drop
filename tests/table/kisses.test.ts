@@ -18,7 +18,7 @@ describe('the paper of a lamp that she has kissed', () => {
   test('while you hold the Blackout, it says that you can give the lamp away', () => {
     const run = stringOf('rose', 'mint');
     run.phase = 'word';
-    expect(kissOn(run, 0)).toBe('You can give it to her now.');
+    expect(kissOn(run, 0)).toBe('You can give it to her now, for good.');
     expect(kissOn(run, 1)).toBe('');
     run.table.magic.honest = true; // One is enough until your next card.
     expect(kissOn(run, 0)).toContain('works twice');

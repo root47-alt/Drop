@@ -71,8 +71,8 @@ export const STRINGS = {
   shortCord: {
     name: t('SHORT CORD', 'CABLE CORTO'),
     text: t(
-      'Only four sockets, but five rounds a night. She can take half as much light.',
-      'Solo cuatro sóquets, pero cinco rondas por noche. Ella aguanta la mitad de la luz.',
+      'Only four sockets, but one more round every night. She falls asleep with half the light.',
+      'Solo cuatro sóquets, pero una ronda más cada noche. Ella se duerme con la mitad de la luz.',
     ),
     lamps: ['warm', 'warm'],
     sockets: 4,
@@ -83,8 +83,8 @@ export const STRINGS = {
   jumpStart: {
     name: t('JUMP START', 'PASAR CORRIENTE'),
     text: t(
-      'A battery lamp, a safety bulb and a red bulb.',
-      'Una lámpara de pilas, un foco de seguridad y un foco rojo.',
+      'A battery lamp, a safety bulb and a red bulb. Every lost round makes you stronger.',
+      'Una lámpara de pilas, un foco de seguridad y un foco rojo. Cada ronda perdida te hace más fuerte.',
     ),
     lamps: ['battery', 'fuse', 'red'],
     deed: 'blackouts',
