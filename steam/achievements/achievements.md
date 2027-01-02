@@ -6,7 +6,7 @@ Every achievement has two pictures in `pictures/`, for example `END_GOODNIGHT_AC
 
 | Name for the program | Hidden | English | Español |
 |---|---|---|---|
-| `END_GOODNIGHT` |  | **Best Performance in a Blanket**<br>Ending 1: GOOD NIGHT. | **Mejor actuación bajo una cobija**<br>Final 1: BUENAS NOCHES. |
+| `END_GOODNIGHT` |  | **Best Performance in a Blanket**<br>Ending 1: GOOD NIGHT. | **Mejor actuación con cobija**<br>Final 1: BUENAS NOCHES. |
 | `END_LIGHTSOUT` |  | **It Was Here Somewhere**<br>Ending 2: LIGHTS OUT. | **Por aquí estaba**<br>Final 2: SIN LUZ. |
 | `END_WRAPPED` | yes | **Do Not Unplug**<br>Ending 3: WRAPPED UP. | **No desconectar**<br>Final 3: PARA REGALO. |
 | `END_WINDOW` | yes | **Nothing Personal**<br>Ending 4: SOMEONE ELSE'S WINDOW. | **Nada personal**<br>Final 4: LA VENTANA DE ALGUIEN MÁS. |
@@ -19,13 +19,13 @@ Every achievement has two pictures in `pictures/`, for example `END_GOODNIGHT_AC
 | `END_STAIRS` | yes | **Good Step**<br>Ending 11: THE STAIRS. | **Buen escalón**<br>Final 11: LAS ESCALERAS. |
 | `END_MOONRISE` | yes | **There Was a Light On**<br>Ending 12: MOONRISE. | **Había una luz prendida**<br>Final 12: SALE LA LUNA. |
 | `END_KNOCK` | yes | **You Had a Door**<br>Ending 13: KNOCK KNOCK. | **Tenías puerta**<br>Final 13: TOC TOC. |
-| `END_OLDMAIDS` | yes | **Since the Second Fridge**<br>Ending 14: OLD MAIDS. | **Desde el segundo refrigerador**<br>Final 14: LA SOLTERONA. |
+| `END_OLDMAIDS` | yes | **Since the Second Fridge**<br>Ending 14: OLD FRIENDS. | **Desde el segundo refrigerador**<br>Final 14: VIEJAS AMISTADES. |
 | `DEED_RETURNED` |  | **Return to Sender**<br>Make her take the Blackout back twice in one run. | **Devolver al remitente**<br>Regrésale el Apagón dos veces en una partida. |
 | `DEED_MOUTH` |  | **Read Her Lips**<br>Catch her mouth lying five times in one run. | **De dientes para afuera**<br>Atrapa a su boca mintiendo cinco veces en una partida. |
 | `DEED_UNLUCKY` | yes | **All Part of the Plan**<br>Lose five rounds in one run. | **Todo es parte del plan**<br>Pierde cinco rondas en una partida. |
 | `DEED_HALFWAY` |  | **Halfway to Sunday**<br>Reach night four. | **A medio camino del domingo**<br>Llega a la noche cuatro. |
 | `DEED_JACKPOTS` |  | **All Six, Five Times**<br>Win five jackpots in one run. | **Las seis, cinco veces**<br>Gana cinco premios mayores en una partida. |
-| `DEED_NIGHTS` |  | **Night Shift**<br>Put her to sleep ten times, across all your runs. | **Turno de noche**<br>Duérmela diez veces, entre todas tus partidas. |
+| `DEED_NIGHTS` |  | **Night Shift**<br>Make her fall asleep ten times, across all your runs. | **Turno de noche**<br>Haz que se duerma diez veces, entre todas tus partidas. |
 | `DEED_STICKERKINDS` |  | **Stuck on You**<br>Own six different stickers, across all your runs. | **Tienes pegue**<br>Consigue seis calcomanías distintas, entre todas tus partidas. |
 | `DEED_CONFESSION` |  | **Four-Part Harmony**<br>Catch all four parts of her lying in one round. | **Coro a cuatro voces**<br>Atrapa a sus cuatro partes mintiendo en una sola ronda. |
 | `DEED_PRESENT` |  | **Hers Anyway**<br>Give her a lamp that she has kissed. | **Ya era suya**<br>Regálale una lámpara que ella haya besado. |
@@ -53,10 +53,10 @@ Every achievement has two pictures in `pictures/`, for example `END_GOODNIGHT_AC
 | `DEED_COLLECTOR` |  | **Nearly the Whole Catalog**<br>Hang up fifty-five different lamps, across all your runs. | **Casi todo el catálogo**<br>Cuelga cincuenta y cinco lámparas distintas, entre todas tus partidas. |
 | `DEED_ROW` |  | **Under Oath**<br>Catch ten lies in a row. | **Bajo juramento**<br>Atrapa diez mentiras seguidas. |
 | `DEED_WIN` |  | **I'm NOT Tired**<br>Win a run. | **NO tengo sueño**<br>Gana una partida. |
-| `DEED_OVERLOAD` |  | **Hello, Ceiling**<br>Give her eight times what she can take. | **Hola, techo**<br>Dale ocho veces lo que aguanta. |
-| `DEED_MANYNIGHTS` |  | **Permanent Position**<br>Put her to sleep ninety times, across all your runs. | **Plaza fija**<br>Duérmela noventa veces, entre todas tus partidas. |
+| `DEED_OVERLOAD` |  | **Hello, Ceiling**<br>Send her eight times the light she can take. | **Hola, techo**<br>Mándale ocho veces la luz que aguanta. |
+| `DEED_MANYNIGHTS` |  | **Permanent Position**<br>Make her fall asleep ninety times, across all your runs. | **Plaza fija**<br>Haz que se duerma noventa veces, entre todas tus partidas. |
 | `DEED_COMEBACK` |  | **Fourth Time's the Charm**<br>Win a night after losing three of its rounds. | **A la cuarta es la vencida**<br>Gana una noche después de perder tres de sus rondas. |
 | `DEED_DARK` |  | **Saving Electricity**<br>Win night four or a later one with three lit lamps or fewer. | **Ahorro de energía**<br>Gana la noche cuatro o una posterior con tres lámparas prendidas o menos. |
 | `DEED_HUGECHARGE` |  | **The Whole Street Went Out**<br>Send 100,000 W to her head in one round. | **Se fue la luz en toda la calle**<br>Mándale 100,000 W a la cabeza en una ronda. |
 | `DEED_HARDTARIFF` |  | **Peak Hours**<br>Win a run on tariff three or a harder one. | **Hora pico**<br>Gana una partida con la tarifa tres o una más difícil. |
-| `DEED_HUGEOVERLOAD` |  | **Oh. Hello, Everything.**<br>Give her twenty times what she can take. | **Ah. Hola, todo.**<br>Dale veinte veces lo que aguanta. |
+| `DEED_HUGEOVERLOAD` |  | **Oh. Hello, Everything.**<br>Send her twenty times the light she can take. | **Ah. Hola, todo.**<br>Mándale veinte veces la luz que aguanta. |

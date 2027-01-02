@@ -74,10 +74,7 @@ export const kiss: Barks = {
   ],
   dizzy: [
     {
-      say: t(
-        "I kissed one. Or all of them. It's a very LONG lamp.",
-        'Besé una. O todas. Es una lámpara muy LARGA.',
-      ),
+      say: t('I kissed one. Or all of them. They MOVED.', 'Besé una. O todas. Se MOVIERON.'),
       pose: CONTENT,
     },
     {

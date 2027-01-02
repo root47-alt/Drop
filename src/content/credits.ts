@@ -63,7 +63,7 @@ export const CREDITS: readonly BillLine[] = [
   {
     id: 'hole',
     who: t('Wardrobe', 'Vestuario'),
-    what: t('has a hole in it. Not her', 'tiene un agujero. No fue ella'),
+    what: t("has a hole in it. She says it wasn't her", 'tiene un agujero. Ella dice que no fue'),
   },
   {
     id: 'plug',
@@ -125,7 +125,7 @@ export const CORRECTION: readonly BillLine[] = [
   {
     id: 'lamp',
     who: t('The lamp', 'La lámpara'),
-    what: t('off. Somebody came anyway', 'apagada. Alguien vino igual'),
+    what: t('off. Somebody knocked anyway', 'apagada. Tocaron de todos modos'),
   },
   { id: 'moon', who: t('The moon', 'La luna'), what: t('says hello', 'manda saludos') },
   { id: 'you', who: t('You', 'Tú'), what: t('in person', 'en persona') },

@@ -128,11 +128,11 @@ export const COLLECTION = {
 
   /** At the end of the page about her sleep. */
   howToHear: t(
-    'Make her so dizzy that she falls asleep, and listen.',
-    'Maréala hasta que se duerma y escucha.',
+    'She talks in her sleep. Win a night, and listen.',
+    'Ella habla dormida. Gana una noche y escucha.',
   ),
   /** In her own hand, like the names of the subjects above it. */
-  yourMouths: t('mouths from you', 'bocas que dibujaste'),
+  yourMouths: t('mouths you drew', 'bocas que dibujaste'),
   herLipstick: t('Her own lipstick', 'Su propio labial'),
   itsColor: t('The color is called MOMMY.', 'El color se llama MAMI.'),
   yourDrawing: t('Drawn by you', 'La dibujaste tú'),
@@ -165,7 +165,7 @@ export const OUT_OF_BREATH = [
   t('That was an HOUR!~', '¡Eso fue una HORA!~'),
   t('Mommy only stopped to look at YOU.', 'Mami solo paró para mirarte a TI.'),
   t('Your clock is BROKEN.', 'Tu reloj está MAL.'),
-  t('I could do this ALL night.', 'Así aguanto TODA la noche.'),
+  t('Who needs AIR? ...Mommy. A little.', '¿Quién necesita AIRE? ...Mami. Un poquito.'),
   t('That one was only PRACTICE.', 'Esa fue de PRÁCTICA.'),
 ];
 

@@ -28,8 +28,8 @@ export const stillSober: Barks = {
     },
     {
       say: t(
-        "This one's coming home with Mommy.~ It ASKED.",
-        'Esta se viene a casa con Mami.~ Ella lo PIDIÓ.',
+        "This one's coming home with Mommy.~ It was the LAMP'S idea.",
+        'Esta se va a casa con Mami.~ Fue idea de ELLA.',
       ),
       pose: { ...BEAMING, hands: 'dangle' },
     },
@@ -68,7 +68,7 @@ export const stillSober: Barks = {
   ],
   dizzy: [
     {
-      say: t('Mommy wins. Somebody tell her KNEES.', 'Ganó Mami. Que alguien les avise a sus RODILLAS.'),
+      say: t('Mommy wins. The lamp is holding HER up.', 'Ganó Mami. La lámpara la sostiene a ELLA.'),
       pose: { ...CONTENT, hands: 'dangle' },
     },
     {
@@ -103,11 +103,11 @@ export const nothingToTake: Barks = {
       pose: { ...STRICT, hands: 'chin' },
     },
     {
-      say: t('Not even Mommy can steal THIS.', 'Esto no lo puede robar ni MAMI.'),
+      say: t("You can't steal NOTHING. Mommy TRIED.", 'La nada no se puede ROBAR. Mami lo INTENTÓ.'),
       pose: { ...BLANK, hands: 'cheek' },
     },
     {
-      say: t("You live like this? Mommy's bringing a CANDLE.", '¿Así vives? Mami te trae una VELA.'),
+      say: t("So dark in here! Mommy's bringing a CANDLE.", '¡Qué oscuro está aquí! Mami te trae una VELA.'),
       pose: { ...STARTLED, hands: 'point' },
     },
     {
@@ -147,7 +147,7 @@ export const lightsOut: Barks = {
     },
     {
       say: t(
-        'Beating Mommy is EASY, sweetie. You only need...',
+        'Winning against Mommy is EASY, sweetie. You only need...',
         'Ganarle a Mami es FÁCIL, mi cielo. Solo necesitas...',
       ),
       pose: { ...SMUG, hands: 'pinky' },

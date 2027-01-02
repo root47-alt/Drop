@@ -14,7 +14,7 @@ export const WELCOME_LINES = [
   t('Still open. Barely.', 'Sigue abierto. Apenas.'),
   t('Long week. Good thing I charge by the lamp.', 'Semana larga. Menos mal que cobro por lámpara.'),
   t('I heard your jar on the stairs.', 'Oí tu frasco desde la escalera.'),
-  t('Touch what you like. Then pay for it.', 'Toca lo que quieras. Luego págalo.'),
+  t('Look as long as you like. Then pay.', 'Mira lo que quieras. Luego paga.'),
   t(
     'The stairs are free. Everything after that costs.',
     'La escalera es gratis. De ahí en adelante, todo cuesta.',
@@ -59,7 +59,7 @@ export const SOBER_LINES = [
     'Still awake? The lamps are fine. It must be her.',
     '¿Sigue despierta? Las lámparas están bien. Es ella.',
   ),
-  t('She comes again tomorrow. So will you. I stay open.', 'Ella vuelve mañana. Tú también. Yo no cierro.'),
+  t('She is back tomorrow. So are you. I stay open.', 'Ella vuelve mañana. Tú también. Yo no cierro.'),
   t('A fuse burned out. I smelled it. I also sell those.', 'Se quemó un fusible. Lo olí. También los vendo.'),
   t('She won tonight. I always win.', 'Hoy ganó ella. Yo gano siempre.'),
   t('She left with one of yours. No receipt.', 'Se fue con una de las tuyas. Sin recibo.'),
@@ -77,7 +77,7 @@ export const LAST_EVENING_LINES = [
     'I would buy now. I always say that. Tonight I mean it.',
     'Yo compraría hoy. Siempre lo digo. Hoy es en serio.',
   ),
-  t('Tomorrow she comes with everything. Bring everything.', 'Mañana viene con todo. Llévate todo.'),
+  t('Tomorrow is the last night. Bring everything.', 'Mañana es la última noche. Lleva todo.'),
 ];
 
 /** She keeps coming after the week, and so do you. */
@@ -93,7 +93,7 @@ export const SELLING_LINES = [
   t('About half. It has a past now.', 'Más o menos la mitad. Ahora tiene un pasado.'),
   t("I'll find it a quiet shelf.", 'Le voy a buscar una repisa tranquila.'),
   t('It was a good lamp. Now it is a cheap one.', 'Era una buena lámpara. Ahora es barata.'),
-  t('No tears on the counter. The wood swells.', 'Sin llorar en el mostrador. La madera se hincha.'),
+  t('No tears on the counter. I just wiped it.', 'Sin llorar en el mostrador. Lo acabo de limpiar.'),
   t('I have paid more for worse.', 'He pagado más por peores.'),
   t('Still warm. That is not worth more.', 'Todavía está caliente. No por eso vale más.'),
   t('I knew you would. I kept the hook.', 'Sabía que ibas a venderla. Guardé el gancho.'),
@@ -129,7 +129,7 @@ export const OTHERS_LINES = [
   t('These were in the back. The back is this room.', 'Estas estaban atrás. Atrás es este mismo cuarto.'),
   t('The old ones are not offended. Much.', 'Las otras no se ofendieron. Casi.'),
   t('Fresh from the same box.', 'Recién salidas de la misma caja.'),
-  t('I can do this all night. So can the price.', 'Puedo seguir toda la noche. El precio también.'),
+  t('I have all night. So does the price.', 'Tengo toda la noche. El precio también.'),
   t('Do not tell these about the others.', 'A estas no les cuentes de las otras.'),
   t('That was the whole shelf. I have two shelves.', 'Esa era toda la repisa. Tengo dos repisas.'),
 ];
@@ -155,7 +155,7 @@ export const NOTE_LINES = [
 
 /** You point at something you cannot pay. */
 export const NO_CREDIT_LINES = [
-  t('Dust first. Then light.', 'Primero el polvo. Luego la luz.'),
+  t('No dust, no light.', 'Sin polvo no hay luz.'),
   t('It waits. I do not lend.', 'Ella espera. Yo no fío.'),
   t('I can count. So can you.', 'Yo sé contar. Tú también.'),
   t('The jar does not lie. It is too empty.', 'El frasco no miente. Está muy vacío.'),
@@ -166,7 +166,7 @@ export const NO_CREDIT_LINES = [
 export const STRING_FULL_LINES = [
   t('No free socket. I counted twice.', 'No hay sóquet libre. Los conté dos veces.'),
   t('Full is full. Sell me one first.', 'Lleno es lleno. Véndeme una primero.'),
-  t('You would have to hold it yourself. All night.', 'Tendrías que sostenerla tú. Toda la noche.'),
+  t('No free socket. You would have to hold it.', 'No hay sóquet libre. Tendrías que cargarla.'),
 ];
 export const POCKETS_FULL_LINES = [
   t('Three pockets. All of them full.', 'Tres bolsillos. Todos llenos.'),

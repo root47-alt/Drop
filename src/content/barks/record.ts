@@ -41,7 +41,10 @@ export const lastWordsOfARecord: Barks = {
       pose: { ...CONTENT, hands: 'heart' },
     },
     {
-      say: t('Mommy is taking this one home. Wrap it U...', 'Esta Mami se la lleva a casa. ENVUÉLVE...'),
+      say: t(
+        'Mommy is taking this one home. Keep the RECEI...',
+        'Esta Mami se la lleva a casa. Guarda el RECIB...',
+      ),
       pose: { ...CONTENT, hands: 'cheek' },
     },
     {

@@ -48,7 +48,10 @@ export const deal: Barks = {
       pose: BEAMING,
     },
     {
-      say: t("Don't play with your light. Mommy's HUNGRY.", 'No juegues con la luz. Mami tiene HAMBRE.'),
+      say: t(
+        "Elbows off the LAMP, sweetie. Mommy's HUNGRY.",
+        'Los codos no van en la LÁMPARA. Mami tiene HAMBRE.',
+      ),
       pose: STRICT,
     },
     {
@@ -78,7 +81,7 @@ export const deal: Barks = {
       pose: BLANK,
     },
     {
-      say: t("Go on, sweetie. Nobody's WATCHING. ...I am.", 'Anda, mi cielo. Nadie está VIENDO. ...Yo sí.'),
+      say: t("Go on, sweetie. Nobody's COUNTING. ...I am.", 'Anda, mi cielo. Nadie está CONTANDO. ...Yo sí.'),
       pose: SMUG,
     },
     {
@@ -146,7 +149,7 @@ export const deal: Barks = {
   ],
   dizzy: [
     {
-      say: t('There are two of you. Mommy will tuck in BOTH.~', 'Te veo doble. Mami te arropa DOS veces.~'),
+      say: t('Is anybody cold? Mommy brought a SOCK.', '¿Alguien tiene frío? Mami trajo un CALCETÍN.'),
       pose: CONTENT,
     },
     {
@@ -173,7 +176,7 @@ export const deal: Barks = {
       pose: AMAZED,
     },
     {
-      say: t("LAMPY. Lampy. ...You're so YELLOW.~", 'LAMPARITA. Lamparita. ...Cuánto AMARILLO.~'),
+      say: t("LAMPY. Lampy. ...You're so SHINY.~", 'LAMPARITA. Lamparita. ...Cuánto BRILLAS.~'),
       pose: AMAZED,
     },
     {
@@ -220,7 +223,10 @@ export const lastRound: Barks = {
       pose: BEAMING,
     },
     {
-      say: t('Last round. Your lamps are already PACKING.', 'Última ronda. Tus lámparas ya están EMPACANDO.'),
+      say: t(
+        'Last round. Your lamps already have their COATS on.',
+        'Última ronda. Tus lámparas ya traen el ABRIGO puesto.',
+      ),
       pose: SMUG,
     },
     {
@@ -234,7 +240,10 @@ export const lastRound: Barks = {
       pose: HURT,
     },
     {
-      say: t('One more round.~ Mommy says that every ROUND.', 'Una ronda más.~ Mami dice eso en cada RONDA.'),
+      say: t(
+        'And after the last one comes ANOTHER one.~ Right?',
+        'Y después de la última viene OTRA.~ ¿Verdad?',
+      ),
       pose: LAUGHING,
     },
     {
@@ -252,7 +261,7 @@ export const lastRound: Barks = {
       pose: AMAZED,
     },
     {
-      say: t('Go home? The floor is coming to ME.', '¿Irme a casa? Si el piso ya viene a MÍ.'),
+      say: t('The floor is coming, too? Who INVITED it?', '¿El piso también viene? ¿Quién lo INVITÓ?'),
       pose: CONTENT,
     },
     {

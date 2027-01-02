@@ -33,7 +33,7 @@ export const poked: Barks = {
       pose: STRICT,
     },
     {
-      say: t('Did you just wipe your hand on MOMMY?', '¿Te acabas de limpiar la mano en MAMI?'),
+      say: t("There's no BUTTON there. Mommy CHECKED.", 'Ahí no hay ningún BOTÓN. Mami ya BUSCÓ.'),
       pose: HURT,
     },
     {
@@ -86,8 +86,8 @@ export const flicked: Barks = {
   cool: [
     {
       say: t(
-        "That's how you pick a melon, sweetie. Not a LAMP.",
-        'Así se escoge un melón, mi cielo. No una LÁMPARA.',
+        "That's how you call a waiter, sweetie. Not a LAMP.",
+        'Así se llama a un mesero, mi cielo. No a una LÁMPARA.',
       ),
       pose: STRICT,
     },

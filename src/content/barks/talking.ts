@@ -105,15 +105,15 @@ export const rightWord: Barks = {
 export const wrongWord: Barks = {
   cool: [
     {
-      say: t('The magic word? That was a VEGETABLE.', '¿La palabra mágica? Eso era una VERDURA.'),
+      say: t('That word works on DOORS, sweetie.', 'Esa palabra es para PUERTAS, mi cielo.'),
       pose: LAUGHING,
     },
     {
-      say: t('Louder, sweetie.~ And DIFFERENT.', 'Más fuerte, mi cielo.~ Y DISTINTO.'),
+      say: t('Almost, sweetie.~ Now something DIFFERENT.', 'Casi, mi cielo.~ Ahora algo DISTINTO.'),
       pose: SMUG,
     },
     {
-      say: t("That word's been out of order since MAY.", 'Esa palabra está descompuesta desde MAYO.'),
+      say: t('That word is on its lunch BREAK.', 'Esa palabra salió a COMER.'),
       pose: BLANK,
     },
     {
@@ -177,13 +177,13 @@ export const itWorkedOnce: Barks = {
       pose: SMUG,
     },
     {
-      say: t('Use your words, sweetie. ...Oh. You DID.', 'Usa tus palabras, mi cielo. ...Ah. Ya las USASTE.'),
+      say: t('So nicely said, sweetie.~ Still NO.', 'Qué bien dicho, mi cielo.~ Pero NO.'),
       pose: SMUG,
     },
   ],
   giggly: [
     {
-      say: t('Shhh.~ Let it be dark a MINUTE.', 'Shhh.~ Un MINUTITO a oscuras.'),
+      say: t('Shhh. The dark was here FIRST.', 'Shhh. La oscuridad llegó PRIMERO.'),
       pose: FAR_AWAY,
     },
   ],

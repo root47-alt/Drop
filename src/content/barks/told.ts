@@ -26,7 +26,10 @@ export const toldYou: Barks = {
       pose: BEAMING,
     },
     {
-      say: t('Mommy said NO. And what did you do?', 'Mami dijo que NO. ¿Y tú qué hiciste?'),
+      say: t(
+        "Mommy SAID so. She'll say it again at BREAKFAST.",
+        'Mami te lo DIJO. Y te lo va a decir en el DESAYUNO.',
+      ),
       pose: STRICT,
     },
     {

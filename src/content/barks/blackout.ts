@@ -14,7 +14,7 @@ export const freeOne: Barks = {
       pose: SMUG,
     },
     {
-      say: t('Mommy was only SHOWING it to you.~', 'Mami solo te la estaba ENSEÑANDO.~'),
+      say: t('Mommy just wanted you two to MEET.~', 'Mami solo quería que se CONOCIERAN.~'),
       pose: BEAMING,
     },
     {
@@ -29,7 +29,10 @@ export const freeOne: Barks = {
       pose: STRICT,
     },
     {
-      say: t('That was a sample.~ They come BIGGER.', 'Esa era una muestra.~ Las hay más GRANDES.'),
+      say: t(
+        'That was the free sample.~ The next one COSTS.',
+        'Esa fue la muestra gratis.~ La próxima se PAGA.',
+      ),
       pose: SMUG,
     },
     {
@@ -56,7 +59,7 @@ export const freeOne: Barks = {
 export const lostSmall: Barks = {
   always: [
     {
-      say: t('Mommy has seen FRUIT with more light than that.', 'Mami ha visto FRUTAS con más luz que esa.'),
+      say: t('That was a light? Mommy thought it was a CRUMB.', '¿Eso era luz? Mami creyó que era una MIGA.'),
       pose: { ...SMUG, hands: 'hold' },
     },
     {
@@ -71,15 +74,18 @@ export const lostSmall: Barks = {
       say: t('Did you drop something? Check under the TABLE.', '¿Se te cayó algo? Busca debajo de la MESA.'),
       pose: { ...BLANK, hands: 'chin' },
     },
-    { say: t('There, there. It was only a LITTLE one.', 'Ya pasó, ya pasó. Era CHIQUITA.'), pose: BEAMING },
+    { say: t('There, there. It was only a LAMP.', 'Ya pasó, ya pasó. Era solo una LÁMPARA.'), pose: BEAMING },
     {
-      say: t('Did you try turning it OFF and on again?', '¿Ya probaste apagarla y volverla a PRENDER?'),
+      say: t(
+        "Did you look BEHIND the dark? It's often THERE.",
+        '¿Ya buscaste DETRÁS de la oscuridad? Ahí suele ESTAR.',
+      ),
       pose: SMUG,
     },
     {
       say: t(
-        'Mommy has lost bigger ones behind the SOFA.',
-        'A Mami se le han perdido más grandes detrás del SOFÁ.',
+        'Mommy has lost brighter lamps behind the SOFA.',
+        'A Mami se le han perdido lámparas mejores detrás del SOFÁ.',
       ),
       pose: SMUG,
     },

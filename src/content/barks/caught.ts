@@ -217,10 +217,7 @@ export const wings: Barks = {
   ],
   giggly: [
     {
-      say: t(
-        "Down. DOWN. ...They do that when they're happy.",
-        'Abajo. ABAJO. ...Así se ponen de contentas.',
-      ),
+      say: t('Down. DOWN. ...They heard MUSIC.', 'Abajo. ABAJO. ...Es que oyeron MÚSICA.'),
       pose: { eyes: 'cross', mouth: 'pout', ant: 'flat', wings: 'flap' },
     },
     {

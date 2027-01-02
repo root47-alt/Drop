@@ -53,7 +53,7 @@ export const lastWords: Barks = {
       pose: { ...AMAZED, hands: 'chin' },
     },
     {
-      say: t('One more round! One MORE! One m...', '¡Otra ronda! ¡OTRA! Ot...'),
+      say: t('One more LAMP! One MORE! One m...', '¡Otra LÁMPARA! ¡OTRA! Ot...'),
       pose: { ...BEAMING, hands: 'cheer' },
     },
     {
@@ -94,7 +94,7 @@ export const lastWordsBright: Barks = {
     { say: t("Oh. That's a LOT of morning.", 'Ay. Es MUCHA mañana.'), pose: { ...AMAZED, hands: 'hide' } },
     { say: t('Who turned on the WALL?', '¿Quién prendió la PARED?'), pose: AMAZED },
     { say: t('I can see my HOUSE from here.', 'Desde aquí veo mi CASA.'), pose: AMAZED },
-    { say: t('Wait. Wait. WAI...', 'Espera. Espera. ESPE...'), pose: { ...STARTLED, hands: 'hide' } },
+    { say: t('Nobody ordered a SUNRI...', 'Nadie pidió un AMANEC...'), pose: { ...STARTLED, hands: 'hide' } },
     {
       say: t('I think I swallowed a BUS.', 'Creo que me tragué un AUTOBÚS.'),
       pose: { ...BLANK, hands: 'hush' },
@@ -128,7 +128,7 @@ export const lastWordsBlinding: Barks = {
       pose: { ...AMAZED, hands: 'point' },
     },
     {
-      say: t('Quick! Ask me what six times nine IS.', '¡Rápido! Pregúntame cuánto es seis por NUEVE.'),
+      say: t('Quick! Ask me what seven times eight IS.', '¡Rápido! Pregúntame cuánto es siete por OCHO.'),
       pose: { ...AMAZED, hands: 'cheer' },
     },
     {
@@ -181,7 +181,10 @@ export const lastWordsOfACity: Barks = {
       pose: { ...CONTENT, hands: 'cheer' },
     },
     {
-      write: t("so this is all of it. it's quiet in here.", 'así que esto es todo. qué silencio hay aquí.'),
+      write: t(
+        "so this is a million watts. it's very yellow in here.",
+        'así que esto es un millón de watts. aquí adentro todo es amarillo.',
+      ),
       pose: SOFT,
     },
   ],

@@ -90,8 +90,8 @@ export const LESSONS = {
     'Tú dices una de estas dos palabras.\n∿ es mentira: es la correcta.\n▮ es verdad: ¡no la digas!',
   ),
   bribe: t(
-    'Dust loosens her tongue: for {bribe} dust, one more part points at a word. It can still lie.',
-    'El polvo suelta la lengua: por {bribe} de polvo, otra parte señala una palabra. También puede mentir.',
+    'For {bribe} dust, one more part points at a word. It can still lie.',
+    'Por {bribe} de polvo, otra parte señala una palabra. También puede mentir.',
   ),
   give: t(
     'You can give her this lamp. It is hers for good, but every tag is true until your next card.',

@@ -47,10 +47,7 @@ export const quiet: Barks = {
       pose: HURT,
     },
     {
-      say: t(
-        'You like the quiet ones? What do you want with MOMMY?',
-        '¿Te gustan las calladas? ¿Y qué haces con MAMI?',
-      ),
+      say: t("A quiet card? At MOMMY'S table?", '¿Una carta callada? ¿En la mesa de MAMI?'),
       pose: SMUG,
     },
     { say: t('Now the other cards are JEALOUS.', 'Ahora las otras cartas están CELOSAS.'), pose: HURT },

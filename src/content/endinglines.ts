@@ -115,14 +115,14 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
       { write: t('is there an elevator?', '¿hay elevador?') },
       {
         tell: t(
-          'There is, but it has a light in it. She takes the stairs, up to the roof.',
-          'Hay, pero tiene una luz adentro. Ella sube por las escaleras, hasta la azotea.',
+          'There is, but it has a light in it. She takes the stairs.',
+          'Hay, pero tiene una luz adentro. Ella sube por las escaleras.',
         ),
       },
       {
         write: t(
-          'sat down halfway. good step. the moon waited. buses never do',
-          'me senté a la mitad. buen escalón. la luna esperó. los autobuses nunca esperan',
+          'sat down halfway. good step. the moon waited. buses never do. see you tomorrow',
+          'me senté a la mitad. buen escalón. la luna esperó. los autobuses nunca esperan. hasta mañana',
         ),
       },
     ],
@@ -278,7 +278,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
         ),
       },
     ],
-    closer: t('She asks you not to unplug her.', 'Te pide que no la desconectes.'),
+    closer: t('She asks you not to press any key.', 'Te pide que no toques ninguna tecla.'),
   },
   winner: {
     name: t('WINNER', 'GANASTE'),
@@ -305,7 +305,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
   },
   // ------------------------------------------------------------------ one more
   oldmaids: {
-    name: t('OLD MAIDS', 'LA SOLTERONA'),
+    name: t('OLD FRIENDS', 'VIEJAS AMISTADES'),
     music: 'candle',
     lines: [
       {
@@ -377,7 +377,7 @@ export const ENDING_WORDS: Record<EndingId, EndingWords> = {
         tell: t('A knock. The door, not the window.', 'Tocan. A la puerta, no a la ventana.'),
         sound: 'knock',
       },
-      { write: t('your light was off. i came anyway.', 'tu luz estaba apagada. aun así vine.') },
+      { write: t('your light was off. i knocked anyway.', 'tu luz estaba apagada. toqué de todos modos.') },
       { write: t('can i come in?', '¿puedo pasar?'), sound: 'door' },
     ],
     closer: t(

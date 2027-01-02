@@ -8,7 +8,7 @@ export const bribe: Barks = {
   cool: [
     { say: t('Hey! That one works for MOMMY.', '¡Oye! Esa trabaja para MAMI.'), pose: STRICT },
     {
-      say: t('Dust, under the TABLE? Mommy saw that.', '¿Polvo por debajo de la MESA? Mami lo vio.'),
+      say: t('Paying under the TABLE? Mommy saw that.', '¿Pagos por debajo de la MESA? Mami lo vio.'),
       pose: STRICT,
     },
     { say: t("We don't take dust from STRANGERS!", '¡No se acepta polvo de EXTRAÑOS!'), pose: STARTLED },
@@ -16,8 +16,8 @@ export const bribe: Barks = {
     { say: t('That is NOT how I raised them.', 'Yo no las eduqué ASÍ.'), pose: HURT },
     {
       say: t(
-        'Who else in here takes dust? Show of HANDS.',
-        '¿Quién más acepta polvo aquí? Levanten la MANO.',
+        'Who else in here takes BRIBES? Show of HANDS.',
+        '¿Quién más acepta SOBORNOS aquí? Levanten la MANO.',
       ),
       pose: STRICT,
     },
@@ -75,7 +75,7 @@ export const askedAgain: Barks = {
     },
   ],
   giggly: [
-    { say: t('We did this one already!~ I LIKED it.', '¡Esta ya la hicimos!~ Me GUSTÓ.'), pose: LAUGHING },
+    { say: t('Again? Mommy KNOWS this one!~', '¿Otra vez? Esta Mami ya se la SABE.~'), pose: LAUGHING },
   ],
   dizzy: [
     {

@@ -23,7 +23,7 @@ export interface Achievement {
 const FOR_ENDINGS: readonly Achievement[] = [
   {
     id: 'end.goodnight',
-    name: t('Best Performance in a Blanket', 'Mejor actuación bajo una cobija'),
+    name: t('Best Performance in a Blanket', 'Mejor actuación con cobija'),
     desc: t('Ending 1: GOOD NIGHT.', 'Final 1: BUENAS NOCHES.'),
   },
   {
@@ -100,7 +100,7 @@ const FOR_ENDINGS: readonly Achievement[] = [
   {
     id: 'end.oldmaids',
     name: t('Since the Second Fridge', 'Desde el segundo refrigerador'),
-    desc: t('Ending 14: OLD MAIDS.', 'Final 14: LA SOLTERONA.'),
+    desc: t('Ending 14: OLD FRIENDS.', 'Final 14: VIEJAS AMISTADES.'),
     hidden: true,
   },
 ];

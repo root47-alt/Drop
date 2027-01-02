@@ -28,10 +28,7 @@ export const SHE_WON: readonly Bark[] = [
     pose: SMUG,
   },
   {
-    say: t(
-      "Again? NOW? ...Mommy thought you'd never ask.~",
-      '¿Otra vez? ¿YA? ...Mami pensó que nunca se lo ibas a pedir.~',
-    ),
+    say: t('Again? NOW? ...Mommy already SHUFFLED.', '¿Otra vez? ¿YA? ...Mami ya BARAJÓ.'),
     pose: STARTLED,
   },
   {
@@ -157,10 +154,7 @@ export const WON_WITH_TARIFF: readonly Bark[] = [
     pose: STARTLED,
   },
   {
-    say: t(
-      'One round less! I had PLANS for that round.',
-      '¡Una ronda menos! Yo tenía PLANES para esa ronda.',
-    ),
+    say: t('One round less! Who ATE it?', '¡Una ronda menos! ¿Quién se la COMIÓ?'),
     pose: HURT,
   },
   {
@@ -180,7 +174,7 @@ export const WON_WITH_TARIFF: readonly Bark[] = [
   {
     say: t(
       "Not even the first card was free. And who's on the TABLE? Me.",
-      'Ni la primera carta era gratis. ¿Y quién acabó en la MESA? Yo.',
+      'Ni la primera carta era gratis. ¿Y quién se quedó DORMIDA? Yo.',
     ),
     pose: SHY,
   },

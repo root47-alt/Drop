@@ -36,7 +36,7 @@ export const jackpot: Barks = {
   ],
   giggly: [
     {
-      say: t('You emptied me like a FRIDGE.', 'Me vaciaste como REFRIGERADOR.'),
+      say: t('You emptied my hand like a FRIDGE.', 'Me vaciaste la mano como REFRIGERADOR.'),
       pose: LAUGHING,
     },
     { say: t('Where did everybody GO?', '¿A dónde se fueron TODAS?'), pose: AMAZED },
@@ -51,7 +51,7 @@ export const jackpot: Barks = {
   ],
   dizzy: [
     {
-      say: t('All gone!~ Do it AGAIN!', '¡Ya no hay!~ ¡OTRA vez!'),
+      say: t("Not a card left.~ Where's the APPLAUSE?", 'Ni una carta.~ ¿Y los APLAUSOS?'),
       pose: CONTENT,
     },
     {
@@ -60,11 +60,11 @@ export const jackpot: Barks = {
     },
     { say: t("Did we win? Who's the OTHER one?", '¿Ganamos? ¿Quién es la OTRA?'), pose: CONTENT },
     {
-      say: t('Everything twice! Are there two of YOU, too?', '¡Todo doble! ¿De ti también hay DOS?'),
+      say: t('Ten FINGERS! They were here the whole TIME!', '¡Diez DEDOS! ¡Siempre estuvieron AHÍ!'),
       pose: AMAZED,
     },
     {
-      say: t('So this is what EMPTY feels like. Roomy.', 'Así que así se siente estar VACÍA. Qué amplio.'),
+      say: t('An empty HAND! So much ROOM.', '¡La mano VACÍA! Cuánto ESPACIO.'),
       pose: AMAZED,
     },
     {

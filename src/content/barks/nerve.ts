@@ -36,7 +36,7 @@ export const tooSafe: Barks = {
       pose: SMUG,
     },
     {
-      say: t('You took it out of the oven too EARLY.', 'Lo sacaste demasiado pronto del HORNO.'),
+      say: t('That one needed more OVEN.', 'A esa le faltaba HORNO.'),
       pose: BLANK,
     },
   ],
@@ -76,11 +76,14 @@ export const tooBold: Barks = {
       pose: STARTLED,
     },
     {
-      say: t("You had me already. What's the rest FOR?", 'Ya me tenías. ¿Y lo demás para QUÉ?'),
+      say: t("That was plenty. What's the rest FOR?", 'Con eso bastaba. ¿Y lo demás para QUÉ?'),
       pose: STARTLED,
     },
     {
-      say: t('Save some for LATER. I mean it. Please.', 'Guarda algo para DESPUÉS. En serio. Por favor.'),
+      say: t(
+        'Save some for LATER. Later is in five MINUTES.',
+        'Guarda algo para DESPUÉS. O sea, en cinco MINUTOS.',
+      ),
       pose: SHY,
     },
     {
@@ -90,11 +93,11 @@ export const tooBold: Barks = {
   ],
   giggly: [
     { say: t('More? Are you ALLOWED to do that?', '¿Más? ¿Eso se VALE?'), pose: LAUGHING },
-    { say: t('I said WHEN! ...Did I say when?', '¡Dije HASTA AHÍ! ...¿Sí lo dije?'), pose: LAUGHING },
+    { say: t('Seconds? Who wants SECONDS? ...Oh. ME.', '¿Quién quiere REPETIR? ...Ah. YO.'), pose: LAUGHING },
   ],
   dizzy: [
     {
-      say: t("Go on.~ I've still got one KNEE left.", 'Dale.~ Todavía me queda una RODILLA.'),
+      say: t("Go on.~ I've still got one WING left.", 'Dale.~ Todavía me queda un ALA.'),
       pose: CONTENT,
     },
     {

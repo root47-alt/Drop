@@ -233,8 +233,8 @@ const SENTENCES: Record<Subject, Record<string, T>> = {
       'me he sentado en otras sillas. no me acuerdo de ninguna.',
     ),
     lightOff: t(
-      "sometimes your light was off. i came anyway. i didn't touch anything.",
-      'a veces tu luz estaba apagada. aun así vine. no toqué nada.',
+      'sometimes your light was off. i flew over anyway. i sat on the sill.',
+      'a veces tu luz estaba apagada. de todos modos vine. me senté en el marco de la ventana.',
     ),
     window: t(
       "the window isn't hard to open. i just like it when you do it.",
@@ -475,8 +475,8 @@ const FROM_FAR_DOWN: Partial<Record<Subject, Record<string, T>>> = {
   },
   cards: {
     dealForTwo: t(
-      'if you ever lose everything, sit down anyway. i still deal for two.',
-      'si un día lo pierdes todo, siéntate de todos modos. yo sigo repartiendo para dos.',
+      'if the string is ever empty, sit down anyway. i still deal for two.',
+      'si un día no te queda ni una lámpara, siéntate de todos modos. yo sigo repartiendo para dos.',
     ),
   },
   dreams: {
@@ -485,8 +485,8 @@ const FROM_FAR_DOWN: Partial<Record<Subject, Record<string, T>>> = {
       'en mi sueño es mediodía y a nadie le molesto.',
     ),
     dreamEverybody: t(
-      "it's so bright in here. i can see everybody i ever sat next to.",
-      'hay tanta luz aquí adentro. veo a todos los que alguna vez tuve al lado.',
+      'in my dream every window is lit. i still come to yours.',
+      'en mi sueño todas las ventanas tienen luz. de todos modos voy a la tuya.',
     ),
   },
 };

@@ -126,7 +126,10 @@ export const WEEK: readonly (readonly NightText[])[] = [
   // ---- night 2
   [
     {
-      training: t('A street lamp. She stood right under it.', 'Un farol de la calle. Se paró justo debajo.'),
+      training: t(
+        'A street lamp. She looked up at it for nine hours.',
+        'Un farol de la calle. Lo miró nueve horas.',
+      ),
       arrival: t(
         'Three small moths are waiting outside for an autograph.',
         'Afuera, tres polillas chiquitas esperan un autógrafo.',
@@ -182,10 +185,10 @@ export const WEEK: readonly (readonly NightText[])[] = [
   // ---- night 3
   [
     {
-      training: t('A shop window on the corner.', 'Una vitrina en la esquina.'),
+      training: t('A shop window. She held very still.', 'Una vitrina. Se quedó quietecita.'),
       arrival: t(
-        'They marked her down twice. She is still offended.',
-        'La rebajaron dos veces. Sigue ofendida.',
+        'They dusted her twice. She is still offended.',
+        'Le pasaron el plumero dos veces. Sigue ofendida.',
       ),
       hello: t(
         'Three people waved at Mommy.~ Two were PLASTIC.',
@@ -202,8 +205,8 @@ export const WEEK: readonly (readonly NightText[])[] = [
         'En el bolsillo trae una calcomanía. Dice MUY VALIENTE.',
       ),
       hello: t(
-        'He said open wide.~ So Mommy opened her WINGS.',
-        'Dijo "abra grande".~ Y Mami abrió las ALAS.',
+        "The dentist looked for Mommy's teeth.~ For an HOUR.",
+        'El dentista le buscó los dientes a Mami.~ Una HORA.',
       ),
     },
     {
@@ -226,7 +229,10 @@ export const WEEK: readonly (readonly NightText[])[] = [
         'A plush duck is sitting on your stairs. It came with her.',
         'En tu escalera hay un pato de peluche. Vino con ella.',
       ),
-      hello: t('They paid eleven times and never GOT Mommy.~', 'Pagaron once veces y nunca SACARON a Mami.~'),
+      hello: t(
+        'The claw came down eleven times.~ Mommy kept the DUCK.',
+        'La garra bajó once veces.~ Mami se quedó con el PATO.',
+      ),
     },
     {
       training: t('The big clock at the train station.', 'El reloj grande de la estación.'),
@@ -235,7 +241,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
         'Son las 3:04. Ya llevan un buen rato siendo las 3:04.',
       ),
       hello: t(
-        'Mommy sat on the big hand.~ Everybody was LATE.',
+        "Mommy sat on the clock's big hand.~ Everybody was LATE.",
         'Mami se sentó en la manecilla grande.~ Todos llegaron TARDE.',
       ),
     },
@@ -269,7 +275,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
     },
     {
       training: t('A carousel, nineteen times around.', 'Un carrusel, diecinueve vueltas.'),
-      arrival: t('She is still going up and down a little.', 'Todavía sube y baja un poquito.'),
+      arrival: t('She still sways a little.', 'Todavía se mece un poquito.'),
       hello: t(
         "Nineteen rounds.~ Mommy's horse came in FOURTH.",
         'Diecinueve vueltas.~ El caballo de Mami llegó CUARTO.',
@@ -278,8 +284,8 @@ export const WEEK: readonly (readonly NightText[])[] = [
     {
       training: t('The ice rink. The light comes from below.', 'La pista de hielo. La luz viene de abajo.'),
       arrival: t(
-        'Her knees are wet, and she is very proud of them.',
-        'Trae las rodillas mojadas y está muy orgullosa.',
+        'Her shoes are wet, and she is very proud of them.',
+        'Trae los zapatos mojados y está muy orgullosa.',
       ),
       hello: t(
         'Mommy did one spin.~ The ice did the other NINE.',
@@ -292,8 +298,8 @@ export const WEEK: readonly (readonly NightText[])[] = [
         'El letrero de la farmacia de 24 horas. Los tres colores.',
       ),
       arrival: t(
-        'They gave her a prescription. It says: less light.',
-        'Le dieron una receta. Dice: menos luz.',
+        'They gave her a prescription. She says it says: more light.',
+        'Le dieron una receta. Según ella dice: más luz.',
       ),
       hello: t(
         'They asked where it hurts. Mommy said on TUESDAYS.',
@@ -319,7 +325,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
         'A film crew that was making daylight at midnight.',
         'Una filmación que hacía luz de día a medianoche.',
       ),
-      arrival: t('Somebody has powdered her nose.', 'Alguien le empolvó la nariz.'),
+      arrival: t('Somebody has put blush on her blush.', 'Alguien le puso rubor sobre el rubor.'),
       hello: t(
         'They shouted CUT. Mommy had only just started.~',
         'Gritaron CORTE. Y Mami apenas iba empezando.~',
@@ -433,7 +439,7 @@ export const WEEK: readonly (readonly NightText[])[] = [
         'Ahora llega el trueno. Ella dice que siempre se tarda.',
       ),
       sound: 'thunder',
-      hello: t('Lightning never comes twice. SNOB.', 'El rayo nunca cae dos veces. Qué CREÍDO.'),
+      hello: t('Lightning never strikes twice. SNOB.', 'El rayo nunca cae dos veces. Qué CREÍDO.'),
     },
     {
       training: t(

@@ -50,8 +50,8 @@ export const DEEDS = {
   },
   nights: {
     text: t(
-      'Put her to sleep ten times, across all your runs.',
-      'Duérmela diez veces, entre todas tus partidas.',
+      'Make her fall asleep ten times, across all your runs.',
+      'Haz que se duerma diez veces, entre todas tus partidas.',
     ),
     inAllRuns: nightsWon,
     goal: 10,
@@ -237,14 +237,14 @@ export const DEEDS = {
     goal: 1,
   },
   overload: {
-    text: t('Give her eight times what she can take.', 'Dale ocho veces lo que aguanta.'),
+    text: t('Send her eight times the light she can take.', 'Mándale ocho veces la luz que aguanta.'),
     inOneRun: ({ stats }) => Math.floor(stats.mostOverload),
     goal: 8,
   },
   manyNights: {
     text: t(
-      'Put her to sleep ninety times, across all your runs.',
-      'Duérmela noventa veces, entre todas tus partidas.',
+      'Make her fall asleep ninety times, across all your runs.',
+      'Haz que se duerma noventa veces, entre todas tus partidas.',
     ),
     inAllRuns: nightsWon,
     goal: 90,
@@ -281,7 +281,7 @@ export const DEEDS = {
     goal: 3,
   },
   hugeOverload: {
-    text: t('Give her twenty times what she can take.', 'Dale veinte veces lo que aguanta.'),
+    text: t('Send her twenty times the light she can take.', 'Mándale veinte veces la luz que aguanta.'),
     inOneRun: ({ stats }) => Math.floor(stats.mostOverload),
     goal: 20,
   },

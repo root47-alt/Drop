@@ -40,10 +40,7 @@ export const littleLight: Barks = {
   ],
   dizzy: [
     {
-      say: t(
-        "Just a little one won't... what were we DOING?",
-        'Una chiquita no hace... ¿qué estábamos HACIENDO?',
-      ),
+      say: t('That was cute. Was it a light or a FRECKLE?', 'Qué linda. ¿Era una luz o una PECA?'),
       pose: AMAZED,
     },
   ],
@@ -60,7 +57,7 @@ export const goodLight: Barks = {
       pose: STARTLED,
     },
     {
-      say: t('Who turned on my CHEEKS?', '¿Quién me prendió los CACHETES?'),
+      say: t('My face is WARM. Who left it ON?', 'Tengo la cara TIBIA. ¿Quién la dejó PRENDIDA?'),
       pose: STARTLED,
     },
     {
@@ -68,11 +65,14 @@ export const goodLight: Barks = {
       pose: BLANK,
     },
     {
-      say: t('That went straight to my KNEES.', 'Esa se me fue directo a las RODILLAS.'),
+      say: t('That went straight to my ANTENNAE.', 'Esa se me fue directo a las ANTENAS.'),
       pose: AMAZED,
     },
     {
-      say: t("Mommy's fine. Who put a SECOND you there?", 'Mami está bien. ¿Quién te puso DOS veces?'),
+      say: t(
+        "Mommy's fine. The CHAIR is worried, though.",
+        'Mami está bien. La que se preocupa es la SILLA.',
+      ),
       pose: STARTLED,
     },
     { say: t('Is this what LUNCH feels like?', '¿Así se siente un ALMUERZO?'), pose: STARTLED },
@@ -96,11 +96,11 @@ export const goodLight: Barks = {
   ],
   dizzy: [
     {
-      say: t('I can hear YELLOW.', 'Estoy oyendo el AMARILLO.'),
+      say: t('So bright! Even my ears are SQUINTING.', 'Con tanta luz entrecerré hasta los OÍDOS.'),
       pose: AMAZED,
     },
     {
-      say: t("You're so nice. Both of you. And the TABLE.", 'Qué gente tan linda. Tú. Y tú. Y la MESA.'),
+      say: t("You're so nice. So is the CHAIR. So is the TABLE.", 'Qué linda gente. Tú. La SILLA. La MESA.'),
       pose: CONTENT,
     },
   ],

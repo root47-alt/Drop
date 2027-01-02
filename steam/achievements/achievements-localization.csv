@@ -1,5 +1,5 @@
 api_name,field,english,latam,spanish
-END_GOODNIGHT,name,Best Performance in a Blanket,Mejor actuación bajo una cobija,Mejor actuación bajo una cobija
+END_GOODNIGHT,name,Best Performance in a Blanket,Mejor actuación con cobija,Mejor actuación con cobija
 END_GOODNIGHT,description,Ending 1: GOOD NIGHT.,Final 1: BUENAS NOCHES.,Final 1: BUENAS NOCHES.
 END_LIGHTSOUT,name,It Was Here Somewhere,Por aquí estaba,Por aquí estaba
 END_LIGHTSOUT,description,Ending 2: LIGHTS OUT.,Final 2: SIN LUZ.,Final 2: SIN LUZ.
@@ -26,7 +26,7 @@ END_MOONRISE,description,Ending 12: MOONRISE.,Final 12: SALE LA LUNA.,Final 12: 
 END_KNOCK,name,You Had a Door,Tenías puerta,Tenías puerta
 END_KNOCK,description,Ending 13: KNOCK KNOCK.,Final 13: TOC TOC.,Final 13: TOC TOC.
 END_OLDMAIDS,name,Since the Second Fridge,Desde el segundo refrigerador,Desde el segundo refrigerador
-END_OLDMAIDS,description,Ending 14: OLD MAIDS.,Final 14: LA SOLTERONA.,Final 14: LA SOLTERONA.
+END_OLDMAIDS,description,Ending 14: OLD FRIENDS.,Final 14: VIEJAS AMISTADES.,Final 14: VIEJAS AMISTADES.
 DEED_RETURNED,name,Return to Sender,Devolver al remitente,Devolver al remitente
 DEED_RETURNED,description,Make her take the Blackout back twice in one run.,Regrésale el Apagón dos veces en una partida.,Regrésale el Apagón dos veces en una partida.
 DEED_MOUTH,name,Read Her Lips,De dientes para afuera,De dientes para afuera
@@ -38,7 +38,7 @@ DEED_HALFWAY,description,Reach night four.,Llega a la noche cuatro.,Llega a la n
 DEED_JACKPOTS,name,"All Six, Five Times","Las seis, cinco veces","Las seis, cinco veces"
 DEED_JACKPOTS,description,Win five jackpots in one run.,Gana cinco premios mayores en una partida.,Gana cinco premios mayores en una partida.
 DEED_NIGHTS,name,Night Shift,Turno de noche,Turno de noche
-DEED_NIGHTS,description,"Put her to sleep ten times, across all your runs.","Duérmela diez veces, entre todas tus partidas.","Duérmela diez veces, entre todas tus partidas."
+DEED_NIGHTS,description,"Make her fall asleep ten times, across all your runs.","Haz que se duerma diez veces, entre todas tus partidas.","Haz que se duerma diez veces, entre todas tus partidas."
 DEED_STICKERKINDS,name,Stuck on You,Tienes pegue,Tienes pegue
 DEED_STICKERKINDS,description,"Own six different stickers, across all your runs.","Consigue seis calcomanías distintas, entre todas tus partidas.","Consigue seis calcomanías distintas, entre todas tus partidas."
 DEED_CONFESSION,name,Four-Part Harmony,Coro a cuatro voces,Coro a cuatro voces
@@ -94,9 +94,9 @@ DEED_ROW,description,Catch ten lies in a row.,Atrapa diez mentiras seguidas.,Atr
 DEED_WIN,name,I'm NOT Tired,NO tengo sueño,NO tengo sueño
 DEED_WIN,description,Win a run.,Gana una partida.,Gana una partida.
 DEED_OVERLOAD,name,"Hello, Ceiling","Hola, techo","Hola, techo"
-DEED_OVERLOAD,description,Give her eight times what she can take.,Dale ocho veces lo que aguanta.,Dale ocho veces lo que aguanta.
+DEED_OVERLOAD,description,Send her eight times the light she can take.,Mándale ocho veces la luz que aguanta.,Mándale ocho veces la luz que aguanta.
 DEED_MANYNIGHTS,name,Permanent Position,Plaza fija,Plaza fija
-DEED_MANYNIGHTS,description,"Put her to sleep ninety times, across all your runs.","Duérmela noventa veces, entre todas tus partidas.","Duérmela noventa veces, entre todas tus partidas."
+DEED_MANYNIGHTS,description,"Make her fall asleep ninety times, across all your runs.","Haz que se duerma noventa veces, entre todas tus partidas.","Haz que se duerma noventa veces, entre todas tus partidas."
 DEED_COMEBACK,name,Fourth Time's the Charm,A la cuarta es la vencida,A la cuarta es la vencida
 DEED_COMEBACK,description,Win a night after losing three of its rounds.,Gana una noche después de perder tres de sus rondas.,Gana una noche después de perder tres de sus rondas.
 DEED_DARK,name,Saving Electricity,Ahorro de energía,Ahorro de energía
@@ -106,4 +106,4 @@ DEED_HUGECHARGE,description,"Send 100,000 W to her head in one round.","Mándale
 DEED_HARDTARIFF,name,Peak Hours,Hora pico,Hora pico
 DEED_HARDTARIFF,description,Win a run on tariff three or a harder one.,Gana una partida con la tarifa tres o una más difícil.,Gana una partida con la tarifa tres o una más difícil.
 DEED_HUGEOVERLOAD,name,"Oh. Hello, Everything.","Ah. Hola, todo.","Ah. Hola, todo."
-DEED_HUGEOVERLOAD,description,Give her twenty times what she can take.,Dale veinte veces lo que aguanta.,Dale veinte veces lo que aguanta.
+DEED_HUGEOVERLOAD,description,Send her twenty times the light she can take.,Mándale veinte veces la luz que aguanta.,Mándale veinte veces la luz que aguanta.

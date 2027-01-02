@@ -32,7 +32,7 @@ export const TO_A_STRANGER = [
 ];
 export const WELCOME_BACK = [
   t('Same table? SAME table.', '¿La misma mesa? La MISMA mesa.'),
-  t('Mommy kept your chair warm.~ With her FEET.', 'Mami te guardó la silla.~ Con los PIES.'),
+  t('Mommy kept your chair warm.~ With a LAMP.', 'Mami te calentó la silla.~ Con una LÁMPARA.'),
   t('You came BACK. I had a bet with the clock.', 'VOLVISTE. Hice una apuesta con el reloj.'),
 ];
 /** A run is still on the table. */
@@ -57,7 +57,7 @@ export const NOBODY_MOVES = [
 /** Somebody keeps clicking on her eye. */
 export const POKED = [
   t('OW. I use that one for WINKING.', 'AY. Con ese guiño a la GENTE.'),
-  t('Poke the lamp in the eye. It LIKES that.', 'Pícale el ojo a la LÁMPARA. A ella le GUSTA.'),
+  t("Poke the LAMP. It's TICKLISH.", 'Pícale a la LÁMPARA. Le da COSQUILLAS.'),
   t('That is my GOOD eye. The other one is BETTER.', 'Ese es mi ojo BUENO. El otro es MEJOR.'),
 ];
 /** Written in the dark, after somebody has pulled the cord. Always true. */
@@ -77,7 +77,7 @@ export const CAUGHT_BY_THE_LIGHT = [
   t('Nothing happened. Ask the LAMP.', 'No pasó nada. Pregúntale a la LÁMPARA.'),
   t('The light is not a TOY. ...Do it AGAIN.', 'Con la luz no se JUEGA. ...Hazlo OTRA vez.'),
   t('You were gone for AGES.', 'Te fuiste SIGLOS.'),
-  t("Do as Mommy SAYS. Mommy says don't LOOK.", 'Haz lo que Mami DICE. Y dice que no MIRES.'),
+  t('Do as I SAY, not as I... were you WATCHING?', 'Haz lo que DIGO, no lo que... ¿estabas MIRANDO?'),
   t('That noise was the chair.', 'Ese ruido fue la silla.'),
   t('This is my GOOD side.', 'Este es mi lado BUENO.'),
   t('I can explain. I will NOT.', 'Puedo explicarlo. NO lo haré.'),

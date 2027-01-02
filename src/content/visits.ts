@@ -34,7 +34,7 @@ const THE_WINDOW: readonly Beat[] = [
   },
   { tell: t('She is talking to the lamps.', 'Les está hablando a las lámparas.') },
   { say: t('Oh.', 'Ah.'), pose: { eyes: 'calm', mouth: 'flat', ant: 'calm' } },
-  { say: t('You come with them.', 'Tú vienes en el paquete.'), pose: { eyes: 'sly', mouth: 'smirk' } },
+  { say: t('You come with them.', 'Tú vienes con ellas.'), pose: { eyes: 'sly', mouth: 'smirk' } },
   { fx: 'window-shut' },
   { show: 'id' },
   {
@@ -46,8 +46,8 @@ const THE_WINDOW: readonly Beat[] = [
   { show: null },
   {
     say: t(
-      'Mommy can take ALL your light.~ Nobody has EVER made her dizzy. Cards?',
-      'Mami aguanta TODA tu luz.~ Nadie la ha mareado NUNCA. ¿Cartas?',
+      'All that light? EASY.~ Nobody has EVER made Mommy dizzy. Cards?',
+      '¿Toda esa luz? FÁCIL.~ A Mami no la ha mareado NADIE. ¿Cartas?',
     ),
     pose: { body: 'lean', eyes: 'sly', mouth: 'grin', ant: 'twitch' },
     near: 'grin',
@@ -90,8 +90,8 @@ const THE_TOAST: readonly Beat[] = [
   { fx: 'plate' },
   {
     say: t(
-      'Is that TOAST? Tell Mommy about it.~ SLOWLY. Start at the edges.',
-      '¿Eso es PAN TOSTADO? Cuéntale a Mami.~ DESPACIO. Empieza por los bordes.',
+      'Is that TOAST? Tell Mommy about it.~ Start at the EDGES.',
+      '¿Eso es PAN TOSTADO? Cuéntale a Mami.~ Empieza por los BORDES.',
     ),
     pose: { body: 'lean', eyes: 'wide', mouth: 'smile', ant: 'up', wings: 'calm', hands: 'chin' },
   },
@@ -135,7 +135,10 @@ const THE_TOAST: readonly Beat[] = [
   { fx: 'no-plate' },
   { fx: 'crumbs' },
   {
-    say: t("Good LAMPY!~ Mommy's so FULL. Deal!", '¡Esa es mi LAMPARITA!~ Mami quedó LLENÍSIMA. ¡Reparte!'),
+    say: t(
+      "THANK you, lampy!~ Mommy couldn't eat another CRUMB. Deal!",
+      '¡GRACIAS, lamparita!~ Mami no puede comer ni una MIGA más. ¡Reparte!',
+    ),
     pose: { body: 'sit', eyes: 'happy', mouth: 'smile', ant: 'droop', wings: 'calm' },
   },
 ];
@@ -239,7 +242,7 @@ const THE_WARDROBE: readonly Beat[] = [
     ),
   },
   {
-    say: t('Mommy IS in. Mommy would like to come OUT.', 'Mami ya está ADENTRO. Ahora quisiera SALIR.'),
+    say: t("Mommy isn't knocking to come IN.", 'Mami no toca para ENTRAR.'),
     from: 'wardrobe',
   },
   { fx: 'door' },
@@ -460,8 +463,8 @@ const THE_LAST_NIGHT: readonly Beat[] = [
   { fx: 'wind' },
   {
     tell: t(
-      '3:04. The lamps are off tonight. She came anyway.',
-      'Las 3:04. Hoy las lámparas están apagadas. Aun así vino.',
+      '3:04. The lamps are off tonight. She is here anyway.',
+      'Las 3:04. Hoy las lámparas están apagadas. Ella vino de todos modos.',
     ),
     meanwhile: [{ fx: 'near' }],
   },
@@ -518,8 +521,8 @@ const THE_LAST_NIGHT: readonly Beat[] = [
   { pose: { body: 'sit', eyes: 'wide', mouth: 'laugh', ant: 'up', wings: 'open' }, ms: 300 },
   {
     say: t(
-      'Mommy trained ALL week for this, lampy!~ Give her EVERYTHING!',
-      '¡Mami entrenó TODA la semana para esto!~ ¡Dale con TODO, lamparita!',
+      'Mommy trained ALL week for this, lampy!~ Every lamp ON!',
+      '¡Mami entrenó TODA la semana para esto!~ ¡Que brille TODO, lamparita!',
     ),
     near: 'laugh',
   },

@@ -90,7 +90,7 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     pose: BLANK,
   },
   timer: {
-    say: t("Ding! Who's in the oven? Is it ME?", '¡Ding! ¿Quién está en el horno? ¿YO?'),
+    say: t('Ding! Am I DONE?', '¡Ding! ¿Ya estoy LISTA?'),
     pose: STARTLED,
   },
   doorbell: {
@@ -122,7 +122,7 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     pose: CONTENT,
   },
   spark: {
-    say: t('It grows when you lose. Mommy LIKES it.', 'Crece cuando pierdes. A Mami le cae BIEN.'),
+    say: t('Every Blackout makes it brighter. SUSPICIOUS.', 'Con cada Apagón brilla más. SOSPECHOSO.'),
     pose: SMUG,
   },
   battery: {
@@ -161,7 +161,7 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     pose: BLANK,
   },
   prism: {
-    say: t('Every color at once? Pick a SIDE.', '¿Todos los colores a la vez? ESCOGE uno.'),
+    say: t('Every color at once? SHOW-OFF.', '¿Todos los colores a la vez? PRESUMIDA.'),
     pose: STRICT,
   },
   snail: {
@@ -231,7 +231,10 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     say: t('A cone? Are they repairing your CEILING?', '¿Un cono? ¿Te están arreglando el TECHO?'),
     pose: BLANK,
   },
-  genie: { say: t('You made a wish? Was it MOMMY?~', '¿Pediste un deseo? ¿Era MAMI?~'), pose: SMUG },
+  genie: {
+    say: t('You made a wish? Say more LAMPS!~', '¿Pediste un deseo? ¡Pide más LÁMPARAS!~'),
+    pose: SMUG,
+  },
   chandelier: {
     say: t('A chandelier? On the SIXTH floor?', '¿Un candelabro? ¿En un SEXTO piso?'),
     pose: AMAZED,
@@ -248,5 +251,8 @@ export const firstFlare: Partial<Record<LampId, Bark>> = {
     say: t("Who's SHE? ...Oh. Hello, Mommy.~", '¿Y ESA quién es? ...Ah. Hola, Mami.~'),
     pose: STARTLED,
   },
-  keyhole: { say: t('No peeking! ...Fine. A LITTLE.', '¡No se espía! ...Bueno. Un POQUITO.'), pose: SMUG },
+  keyhole: {
+    say: t('No peeking at the CARDS! ...Fine. TWO.', '¡No se espían las CARTAS! ...Bueno. DOS.'),
+    pose: SMUG,
+  },
 };

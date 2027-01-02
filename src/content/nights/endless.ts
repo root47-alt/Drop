@@ -17,7 +17,7 @@ export const ENDLESS: readonly NightText[] = [
   {
     training: t('The sun again. They have an understanding.', 'Otra vez el sol. Ya se entienden.'),
     arrival: t('She says she has a tan now. On the inside.', 'Dice que ya se bronceó. Por dentro.'),
-    hello: t('The sun goes down when it sees MOMMY.~', 'El sol se esconde cuando ve a MAMI.~'),
+    hello: t('The sun HIDES when it sees Mommy.~', 'El sol se esconde cuando ve a MAMI.~'),
   },
   {
     training: t('The sun, once around. She flew after it.', 'El sol, la vuelta completa. Lo siguió volando.'),

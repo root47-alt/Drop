@@ -41,7 +41,7 @@ export const POSTS: readonly Post[] = [
   {
     photo: 'd3b',
     glows: t(
-      "The roof has a ROPE now. It's for the FANS.~ The pigeons respect it.",
+      "The roof has a VELVET rope now. It's for the FANS.~ The pigeons respect it.",
       'La azotea ya tiene CORDÓN. Es por los FANS.~ Las palomas lo respetan.',
     ),
   },
@@ -55,8 +55,8 @@ export const POSTS: readonly Post[] = [
   {
     photo: 'd4a',
     glows: t(
-      'Mommy is resting her mouth. It does ALL the work around here.',
-      'Mami descansa la boca. Es la única que TRABAJA aquí.',
+      "Mommy isn't talking today. This POST doesn't count.",
+      'Hoy Mami no habla. Este POST no cuenta.',
     ),
   },
   {

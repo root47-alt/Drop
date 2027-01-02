@@ -28,8 +28,8 @@ export const BILL = {
   /** As soon as you touch the other buttons. */
   chooseAnew: t('Choose your lights and your tariff.', 'Elige tus luces y tu tarifa.'),
   endless: t(
-    'The week is won. She comes back every night, and every night she can take twice as much. How far will you get?',
-    'Ganaste la semana. Ella vuelve cada noche, y cada noche aguanta el doble. ¿Hasta dónde llegas?',
+    'The week is won, but she comes back every night, and every night she can take twice as much light. How many nights can you win?',
+    'Ganaste la semana, pero ella vuelve cada noche, y cada noche aguanta el doble de luz. ¿Cuántas noches más puedes ganar?',
   ),
 };
 
@@ -51,8 +51,8 @@ export const SHE_WON_LATE: readonly Bark[] = [
   },
   {
     say: t(
-      'Off to bed, sweetie. Mommy gets the lights... oh. All OFF.~',
-      'A dormir, mi cielo. Mami apaga las luces... ah. Ya están APAGADAS.~',
+      'Mommy gets the lights on her way out.~ ...Oh. She DID.',
+      'Mami apaga las luces al salir.~ ...Ah. Ya las APAGÓ.',
     ),
     pose: BEAMING,
   },
