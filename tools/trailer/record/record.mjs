@@ -9,7 +9,7 @@
  * A shot that only takes stills (camera.still) leaves <name>.png and its <name>.json.
  */
 import { spawn } from 'node:child_process';
-import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
+import { mkdirSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { listen } from '../../browser.mjs';
 import { Camera } from './camera.mjs';
@@ -52,7 +52,7 @@ export async function record(browser, shot, how) {
 
 /** Returns the grain that was taken off the picture. */
 async function openGame(page, shot, { base, language }) {
-  if (shot.save) await page.addInitScript(layDownSave, readFileSync(shot.save, 'utf8'));
+  if (shot.save) await page.addInitScript(layDownSave, JSON.stringify(shot.save));
   await page.addInitScript(clock);
   await page.addInitScript(offlineSound, [RATE, LONGEST]);
   await page.addInitScript(loadDice, shot.dice);
@@ -70,7 +70,17 @@ class FilmFile {
 
   start() {
     const pictures = ['-f', 'image2pipe', '-c:v', 'mjpeg', '-r', String(this.fps), '-i', '-'];
-    const film = ['-c:v', 'libx264', '-preset', 'veryfast', '-crf', '9', '-pix_fmt', 'yuv420p', this.unfinished];
+    const film = [
+      '-c:v',
+      'libx264',
+      '-preset',
+      'veryfast',
+      '-crf',
+      '9',
+      '-pix_fmt',
+      'yuv420p',
+      this.unfinished,
+    ];
     const ffmpeg = spawn('ffmpeg', ['-y', '-loglevel', 'error', ...pictures, ...film], {
       stdio: ['pipe', 'inherit', 'inherit'],
     });

@@ -7,6 +7,8 @@ const LOOKS_EVERY = 0.1;
 /** Her eyelids: 0 is open. Nobody wants a still of her with half open eyes. */
 const EYES_OPEN = 0.02;
 const JPEG = { format: 'jpeg', quality: 97 };
+/** The arrow that page.mjs has put onto the stage. */
+const POINTER = '#film-pointer';
 
 const smooth = (part) => part * part * (3 - 2 * part);
 
@@ -113,9 +115,13 @@ export class Camera {
   /** The table waits for a choice. */
   ready = (most) => this.until(() => window.game.spot === 'table', most);
 
-  /** Hides what does not belong into this shot. */
+  /** Hides what does not belong into this shot, until `show`. */
   hide(css) {
-    return this.ask(addStyle, `${css} { visibility: hidden !important; }`);
+    return this.ask(addStyle, css);
+  }
+
+  show(css) {
+    return this.ask(removeStyle, css);
   }
 
   // ---------------------------------------------------------------- the pointer
@@ -139,12 +145,22 @@ export class Camera {
   }
 
   async click(seconds = 0.12) {
+    await this.press();
+    await this.run(seconds);
+    await this.letGo();
+  }
+
+  async press() {
     await this.ask(pressPointer, true);
     await this.page.mouse.down();
-    await this.run(seconds);
+  }
+
+  async letGo() {
     await this.page.mouse.up();
     await this.ask(pressPointer, false);
   }
+
+  hidePointer = () => this.hide(POINTER);
 
   /** Moves to the middle of an element. */
   async pointAt(css, seconds) {
@@ -153,9 +169,13 @@ export class Camera {
     await this.point(...place, seconds);
   }
 
-  /** Moves to one card of her hand and takes it. The first card on the left is 0. */
-  async take(card, seconds = 0.45, pause = 0.25) {
+  /** Moves to one card of her hand. The first one on the left is 0. */
+  async pointAtCard(card, seconds) {
     await this.point(...(await this.ask(placeOfCard, card)), seconds);
+  }
+
+  async take(card, seconds, pause) {
+    await this.pointAtCard(card, seconds);
     await this.run(pause);
     await this.click();
   }
@@ -178,8 +198,13 @@ const areHerEyesMoving = (open) => window.game.world.lumi.blink > open;
 
 function addStyle(css) {
   const style = document.createElement('style');
-  style.textContent = css;
+  style.dataset.hides = css;
+  style.textContent = `${css} { visibility: hidden !important; }`;
   document.head.append(style);
+}
+
+function removeStyle(css) {
+  for (const style of document.querySelectorAll('style')) if (style.dataset.hides === css) style.remove();
 }
 
 function movePointerTo([x, y]) {

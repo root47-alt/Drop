@@ -29,7 +29,9 @@ export const offlineSound = ([RATE, seconds]) => {
     let since = 0;
     let goal = null;
     const reached = (at) =>
-      goal ? goal.value + (value - goal.value) * Math.exp(-(at - since) / Math.max(1e-4, goal.slowness)) : value;
+      goal
+        ? goal.value + (value - goal.value) * Math.exp(-(at - since) / Math.max(1e-4, goal.slowness))
+        : value;
     for (const order of ordersOf(param)) {
       if (order.at > time) {
         if (order.kind !== 'ramp') return reached(time);
