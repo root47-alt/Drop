@@ -39,9 +39,9 @@ Node 22.18 or newer runs the tools and the tests without a build. That is why `s
 | `src/lab/` | Three pages for looking at single things (chapter 7). They are not in the finished game. |
 | `public/art`, `public/audio` | Pictures and sounds. `docs/AUDIO.md` is about the sounds. |
 | `art-src/` | The drawing that every picture of her follows. |
-| `tests/` | One file for one subject, in the same folders as `src`. |
+| `tests/` | One file for one subject, in the same folders as `src`. `desktop/` is about `electron/` and `steam/`. |
 | `tools/` | Programs for us (chapter 7). |
-| `electron/`, `steam/`, `build-res/` | The desktop program, everything for Steam, the icon. |
+| `electron/`, `steam/`, `build-res/` | The desktop program (chapter 10), everything for Steam, the icon. |
 
 A subject that needs more than one file has a folder with its own name beside it: `shop.ts`, `shop/`, `shop.css`. Style sheets are imported by the file that needs them, and their classes begin with two letters of their own (`sp-` for the shop).
 
@@ -183,7 +183,24 @@ Three pages show single things while `npm run dev` is running: `lab.html` (Lumi 
 
 At the moment nothing is taken out: the demo is the whole game with another plate on the title and a door to the store.
 
-## 10. Traps
+## 10. The desktop program
+
+On a computer the game runs in a program of its own. It is Electron: a browser that shows nothing but the game and does not reach the internet. `electron/main.cjs` is the start, one step after the other, and every step has a file in `electron/main/`. Some steps have to come before Electron is ready, in this order; the comment there says why. Everything that was learned on the way stands in `docs/steam/desktop-shell.md`, above all in chapter 21.
+
+| What you want to change | Where |
+|---|---|
+| the name of the studio, the numbers from Steam | `electron/config.cjs`, made to be changed by hand. `steam/README.md` leads from there to the upload |
+| how a save gets onto the disk, and what happens when it is broken | `electron/saves.cjs` |
+| what a player reads when there is no page to say it | `electron/main/messages.cjs`, in five languages |
+| something new that the game wants from the computer | three places: `src/engine/shell.ts` asks, `electron/preload.cjs` lets the question through, `electron/main/door.cjs` answers |
+| what a button of a pad does on Steam | `steam/files/pads.mjs` (which key it presses), `src/engine/steam.ts` (what the game does then), `src/content/pad.ts` (what Steam writes beside it). Then `npm run steam:files` |
+| what goes into the package | `electron/pack/contents.mjs`: only what is named there |
+
+The `.cjs` files are the program, the `.mjs` files are tools for us and never get into the package.
+
+`npm run check:desktop` plays with the packed game as a player would, and as an accident would. Every check has a file in `electron/check/`. After a small change you do not have to pack: `npm run build`, then `npm run check:desktop -- dev`.
+
+## 11. Traps
 
 - The small drawings on the bill of the credits, the bell on Watt's counter, the lipstick for drawing and the figure that flies to the moon are pictures now, but a program drew them. To change one, draw a new picture.
 - `world.lumi.pose({ eyes })` lets her look at you again. Set `gaze` afterwards.

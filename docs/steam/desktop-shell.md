@@ -730,7 +730,7 @@ GitHub issue pages could not be opened from this machine, so every [W] entry des
 
 ## 21. What the finished program taught (tests of 26 December 2026)
 
-Everything here was seen on the packages in `release/`, on Linux and with the Windows package under Wine 9. A real Windows computer is still missing.
+Everything here was seen on the packages in `release/`, on Linux and with the Windows package under Wine 9. On 28 December 2026 the package also passed every check of `npm run check:desktop` on a Windows 11 machine at GitHub (build 26100, no graphics card, "Microsoft Basic Render Driver"): 3.4 seconds from the start to the title, full screen, five screen sizes, F11 and Alt+Enter, a crash, a full disk, a save that cannot be opened, Chinese letters. The workflow "Desktop packages" does it again (`.github/workflows/desktop.yml`, "only a test on Windows"). Still missing: a computer with a real graphics card, sound that somebody hears, a real pad, and the real Steam.
 
 1. **"No save" and "a save that cannot be opened" are two things.** A virus scanner, a backup or OneDrive can hold a file on Windows (`EBUSY`, `EPERM`). The first version took that for "no save", began with an empty save and wrote it over the real one. Now the program waits for a second and a half, and then says so and ends (`electron/saves.cjs`, `load`). The `.bak` only stands in for a file that is broken or gone, not for one that is held: the cloud carries only `*.json`, so the `.bak` of a second computer can be weeks old.
 2. **A deleted save stays a file.** It says `null`. A file that is newer wins on all computers; a file that is missing may be brought back by the cloud (Valve's page does not say what happens to it).
